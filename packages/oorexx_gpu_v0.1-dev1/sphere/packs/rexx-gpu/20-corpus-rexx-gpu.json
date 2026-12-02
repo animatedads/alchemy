@@ -1,0 +1,116 @@
+{
+  "kind": "corpus",
+  "id": "rexx-gpu.contracts",
+  "sphere": "rexx-gpu",
+  "title": "GPU interface, provider contract and live proof gates",
+  "records": [
+    {
+      "topic": "scope",
+      "aliases": [
+        "Gpu",
+        "GpuTask",
+        "GpuTensor",
+        "GpuJob",
+        "GpuProvider"
+      ],
+      "rule": "Native ooRexx application interface; no provider-specific Python, shell, HTTP or Gradio logic at caller boundary. No live adapter in dev1.",
+      "plane": "oorexx_gpu v0.1-dev1"
+    },
+    {
+      "topic": "composition",
+      "aliases": [
+        "Colab",
+        "Hugging Face",
+        "ZeroGPU"
+      ],
+      "rule": "Provider is explicitly bound; same ooRexx application task for both. GPU is hard requirement. Never silently fall back to CPU. FIXTURE mode needs opt-in and is not live acceptance.",
+      "plane": "oorexx_gpu v0.1-dev1"
+    },
+    {
+      "topic": "tasks",
+      "aliases": [
+        "matrix.matmul@1",
+        "operation",
+        "kernel"
+      ],
+      "rule": "Versioned allowlisted operations, typed inputs, output names, explicit maxGpuSeconds, model and VRAM constraints. Adapter validates operation signatures and allowlist; no arbitrary source or secret injection.",
+      "plane": "oorexx_gpu v0.1-dev1"
+    },
+    {
+      "topic": "tensor",
+      "aliases": [
+        "dtype",
+        "shape",
+        "GpuArtifact"
+      ],
+      "rule": "Typed row-major tensor, finite numeric inline arrays or a Storage Fabric object ref; canonical contiguous little-endian binary for artifacts, verified independently.",
+      "plane": "oorexx_gpu v0.1-dev1"
+    },
+    {
+      "topic": "identity",
+      "aliases": [
+        "requestId",
+        "attach",
+        "idempotency"
+      ],
+      "rule": "Persist canonical request identity before effectful submit. Same request ID with same task resolves existing dispatch; differing payload rejected. Ambiguous submission may only be reconciled with exact original ID and task; no blind retry.",
+      "plane": "oorexx_gpu v0.1-dev1"
+    },
+    {
+      "topic": "lifecycle",
+      "aliases": [
+        "QUEUED",
+        "RUNNING",
+        "UNCERTAIN",
+        "LOST",
+        "CANCEL_REQUESTED"
+      ],
+      "rule": "Status is provider-authoritative and sequenced; uncertain/lost and cancel requested are not terminal. Terminal success only after verified output commit. Wait expiration does not cancel.",
+      "plane": "oorexx_gpu v0.1-dev1"
+    },
+    {
+      "topic": "quota",
+      "aliases": [
+        "40 minutes",
+        "WLU",
+        "GPU_SECONDS",
+        "CHARGED_SECONDS"
+      ],
+      "rule": "Report real account metering source and reset window, limit/available/reserved/consumed/charged seconds or UNKNOWN; observation is not admission. Explicit GPU budget and WLU reservation before dispatch; separate GPU seconds from billing and queue time.",
+      "plane": "oorexx_gpu v0.1-dev1"
+    },
+    {
+      "topic": "evidence",
+      "aliases": [
+        "CUDA",
+        "device",
+        "receipt",
+        "result"
+      ],
+      "rule": "Successful job requires observed GPU name, positive bounded measured GPU time, meter source, distinct provider charge or UNKNOWN, and verified committed output receipt. Interface validates structure only; live acceptance needs independent evidence.",
+      "plane": "oorexx_gpu v0.1-dev1"
+    },
+    {
+      "topic": "integration",
+      "aliases": [
+        "Remote Compute MU",
+        "Job-to-Node",
+        "Storage Fabric",
+        "Secret Broker"
+      ],
+      "rule": "Existing authoritative services retain placement, lease, entitlement, secret, durability and reconciliation roles; do not create competing control plane. Reuse Colab Job v0.3-dev1 and HF Space Job v0.3-dev1.",
+      "plane": "oorexx_gpu v0.1-dev1"
+    },
+    {
+      "topic": "acceptance",
+      "aliases": [
+        "canary",
+        "matrix",
+        "live GPU",
+        "qualification"
+      ],
+      "rule": "Same matrix multiply on both actual authorised accounts: expected 19,22,43,50; observe device execution, usage before/after, exact identities and digest receipt, negative tests and verified release. Fixture acceptance alone cannot qualify either provider.",
+      "plane": "oorexx_gpu v0.1-dev1"
+    }
+  ]
+}
