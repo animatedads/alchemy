@@ -1,0 +1,54 @@
+{
+  "schema": "alchemy.autobuild.integration/0.2",
+  "package": {
+    "name": "oorexx_gpu_provider_kit",
+    "version": "0.1-dev1",
+    "kind": "oorexx"
+  },
+  "working_directory": ".",
+  "environment": {
+    "set": {
+      "REXX_PATH": "${PACKAGE_ROOT}/src"
+    },
+    "prepend_path": []
+  },
+  "tests": [
+    {
+      "name": "provider-kit",
+      "argv": [
+        "sh",
+        "tests/run.sh",
+        "${REPO_ROOT}"
+      ],
+      "timeout_seconds": 300
+    }
+  ],
+  "publish": {
+    "tree": {
+      "source": ".",
+      "path": "packages/oorexx_gpu_provider_kit_v0.1-dev1"
+    },
+    "files": [
+      {
+        "source": "sphere/REXX_GPU_PROVIDER_KIT_SPHERE.md",
+        "path": "spheres/oorexx_gpu_provider_kit_sphere_v0.1-dev1/REXX_GPU_PROVIDER_KIT_SPHERE.md"
+      },
+      {
+        "source": "sphere/packs/rexx-gpu-provider-kit/00-sphere-rexx-gpu-provider-kit.json",
+        "path": "spheres/oorexx_gpu_provider_kit_sphere_v0.1-dev1/packs/rexx-gpu-provider-kit/00-sphere-rexx-gpu-provider-kit.json"
+      },
+      {
+        "source": "sphere/packs/rexx-gpu-provider-kit/01-access-policy-rexx-gpu-provider-kit.json",
+        "path": "spheres/oorexx_gpu_provider_kit_sphere_v0.1-dev1/packs/rexx-gpu-provider-kit/01-access-policy-rexx-gpu-provider-kit.json"
+      },
+      {
+        "source": "sphere/packs/rexx-gpu-provider-kit/20-corpus-rexx-gpu-provider-kit.json",
+        "path": "spheres/oorexx_gpu_provider_kit_sphere_v0.1-dev1/packs/rexx-gpu-provider-kit/20-corpus-rexx-gpu-provider-kit.json"
+      },
+      {
+        "source": "sphere/profiles/rexx-gpu-provider-kit.json",
+        "path": "spheres/oorexx_gpu_provider_kit_sphere_v0.1-dev1/profiles/rexx-gpu-provider-kit.json"
+      }
+    ]
+  }
+}
