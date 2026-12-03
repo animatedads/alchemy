@@ -1,0 +1,40 @@
+{
+ "kind": "article",
+ "id": "slam-bostoncrab.authority",
+ "sphere": "slam-bostoncrab",
+ "version": "0.4",
+ "section": "architecture",
+ "title": "What Boston Crab decides, and what it leaves to others",
+ "authority": "project-artifact",
+ "summary": "The reader takes text into concepts and reasons on concepts only. It never predicts strings: English comes back out by realising the concept graph (realiser.cls), so a reply can be checked against what was read. Concepts are language neutral (Tom Dyer's rule): a Ukrainian order and an English situation are compared as concepts, and the checker never notices which language either is in. The world is open: anything not ruled out counts as identifiable, and an unknown is not a false. When it cannot support an answer it says CANNOT TELL, and an order it cannot read in full is NOT FULLY CHECKED or NOT CHECKED, never CLEAR. The order checker answers one question: can the recipient resolve each reference the writer made, from where the recipient stands? It does not decide whether an order may be carried out (for fetches that is Legal Effect's rules of engagement, for SLAM 450 its own referee), and it executes nothing.",
+ "invariants": [
+  "Reason on concepts, never on strings; say things back by realising concepts.",
+  "One concept for one meaning in every language: lexicon_uk.src points Ukrainian forms at the concept an English word has; it never adds Ukrainian-only concepts for things English already names.",
+  "Open world: a thing not ruled out is identifiable; unknown is not false.",
+  "An unread word or sentence is reported, never skipped: 'Situation not read' lists situation lines, NOT FULLY CHECKED lists unread words of an order.",
+  "Group and member: 'the north pylon' with two north pylons in the situation is AMBIGUOUS; 'the north pylons' names the pair and is CLEAR (Tom Dyer, v0.13).",
+  "Whether a fetch or an action is allowed is not the reader's question.",
+  "A cast name is a name even when it is also a word (Scarlet the drone is not the colour)."
+ ],
+ "topics": [
+  "concepts",
+  "open world",
+  "authority"
+ ],
+ "related": [
+  "slam-bostoncrab.orders",
+  "slam-bostoncrab.ukrainian"
+ ],
+ "provenance": [
+  {
+   "artifact": "packages/oorexx_slam_bostoncrab_v0.29/README.md",
+   "sha256": "ed34ed26c49f69fb9004aaa8f31501816c4b24e8c9a6f4d88fc1aa51d9e73368",
+   "claim": "Reader principles and the v0.13 group rule."
+  },
+  {
+   "artifact": "packages/oorexx_slam_bostoncrab_v0.29/reader.cls",
+   "sha256": "daf70d6346feb29d59d9801a4a8852515452a98edabbe832287e584095db076b",
+   "claim": "The reader."
+  }
+ ]
+}
