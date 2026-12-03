@@ -1,0 +1,97 @@
+ooRexx Git 17d0d8c3a3ea2ce6e4c63fa31a62d837b11d3820 (5.3.0 r0 local build, excluding optional ncurses).
+Published Gpu.cls dev2, provider kit dev1, HF dev4, Storage Fabric dev23-precision1; native tests only.
+PASS: bad output withheld: SOURCE_RECEIPT_INVALID
+PASS: specific refusal: SOURCE_RECEIPT_INVALID
+PASS: no fabricated Fabric receipt: SOURCE_RECEIPT_INVALID
+PASS: status did not redispatch: SOURCE_RECEIPT_INVALID
+PASS: cancel cannot undo completed compute: SOURCE_RECEIPT_INVALID
+PASS: bad output withheld: SOURCE_BYTES_MISMATCH
+PASS: specific refusal: SOURCE_BYTES_MISMATCH
+PASS: no fabricated Fabric receipt: SOURCE_BYTES_MISMATCH
+PASS: status did not redispatch: SOURCE_BYTES_MISMATCH
+PASS: cancel cannot undo completed compute: SOURCE_BYTES_MISMATCH
+PASS: bad output withheld: OUTPUT_SHAPE
+PASS: specific refusal: OUTPUT_SHAPE
+PASS: no fabricated Fabric receipt: OUTPUT_SHAPE
+PASS: status did not redispatch: OUTPUT_SHAPE
+PASS: cancel cannot undo completed compute: OUTPUT_SHAPE
+PASS: bad output withheld: UNSUPPORTED_OUTPUT
+PASS: specific refusal: UNSUPPORTED_OUTPUT
+PASS: no fabricated Fabric receipt: UNSUPPORTED_OUTPUT
+PASS: status did not redispatch: UNSUPPORTED_OUTPUT
+PASS: cancel cannot undo completed compute: UNSUPPORTED_OUTPUT
+PASS: base non-success passed through: FAILED
+PASS: non-success cannot bind: FAILED
+PASS: base non-success passed through: REJECTED
+PASS: non-success cannot bind: REJECTED
+PASS: base non-success passed through: CANCELLED
+PASS: non-success cannot bind: CANCELLED
+PASS: base non-success passed through: UNCERTAIN
+PASS: non-success cannot bind: UNCERTAIN
+PASS: base non-success passed through: RUNNING
+PASS: non-success cannot bind: RUNNING
+PASS: negative cases made no catalogue
+PASS: unbound artifact input refused before dispatch
+PASS: unsupported input did not invoke compute
+PASS: damaged existing authority is not an empty authority
+PASS: unknown binding state did not invoke compute
+PASS 35 independent storage completion gate assertions
+PASS: fixture mode survives composition
+PASS: storage requirement advertised
+PASS: quota delegates unchanged
+PASS: unready storage refuses before dispatch
+PASS: no provider binding made
+PASS: compute completion withheld while storage locked
+PASS: no false durable success
+PASS: storage failure classification
+PASS: result inaccessible before Storage commit
+PASS: underlying provider completed exactly one event
+PASS: compute success recorded separately
+PASS: compute reservation not artificially retained by storage
+PASS: status commits without new GPU dispatch
+PASS: monotone wrapper sequence
+PASS: fixture bound explicitly distinguished
+PASS: exactly one verified safe fixture location
+PASS: real Fabric receipt
+PASS: source receipt retained
+PASS: ordinary inline result preserved
+PASS: content addressed identity
+PASS: actual canonical bytes in designated storage
+PASS: typed artifact-backed tensor
+PASS: artifact is native GpuArtifact
+PASS: typed artifact references Fabric object
+PASS: dtype/shape/bytes preserved
+PASS: typed artifact preserves content hash
+PASS: reopened physical authority
+PASS: durable read-only namespace binding
+PASS: binding points to content ID
+PASS: actual persisted replica policy
+PASS: stable composition identity
+PASS: fresh objects attach to existing Fabric commit
+PASS: no duplicate registration on attach
+PASS: no repeat compute on storage retry
+PASS: same-id submit reuses compute and storage
+PASS: same-id submit leaves catalogue unchanged
+PASS: same logical composition with missing journal
+PASS: existing Fabric binding prevents redispatch with lost compute journal
+PASS: no replacement compute journal made
+PASS: one content object
+PASS: base task identity conflict still enforced
+PASS: second job committed
+PASS: identical content deduplicated
+PASS: different request has distinct binding
+PASS: same content remains one object
+PASS: authority rejects paths outside GPU namespace
+PASS: authority rejects supplied wrong content digest
+PASS: existing request binding cannot be replaced
+PASS: live/fixture authority cannot mix
+PASS: UNKNOWN safety cannot be designated durable
+PASS: unsupported operation refuses before compute
+PASS: tampered committed Fabric object fails closed
+PASS: artifact extraction does not return tampered storage
+PASS: tampered object not silently overwritten
+PASS: no GPU replay on corruption
+PASS 55 managed Storage Fabric assertions; fixture compute, real local storage objects
+PASS no ooRexx pitfalls in 3 file(s)
+90 assertions (35 independent completion gate, 55 actual detached HF fixture + real local Storage Fabric). ALL PASS.
+No HF account access, GPU allocation, live storage root, cross-site replica, or power-loss qualification.
