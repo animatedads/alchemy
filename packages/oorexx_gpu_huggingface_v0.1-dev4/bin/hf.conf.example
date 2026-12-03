@@ -1,0 +1,11 @@
+# Copy to a private operator-owned file; placeholders are not credentials.
+MODE LIVE
+ACCOUNT_EXCLUSIVE YES
+STATE_DIR /private/rexx-hf-account
+TOKEN_FILE /private/secret-broker/hf-token
+REPO OWNER/SPACE
+WORKER_REXX /opt/oorexx-5.3.0-beta-17d0d8c/bin/rexx
+BRIDGE_DIRECTORY /installed/api-client/bridge
+CA_FILE /approved/ca-bundle.pem
+# Optional explicit path; otherwise discover the installed crypto definition.
+# CRYPTO_BRIDGE /installed/crypto/native/openssl_direct.bridge.json
