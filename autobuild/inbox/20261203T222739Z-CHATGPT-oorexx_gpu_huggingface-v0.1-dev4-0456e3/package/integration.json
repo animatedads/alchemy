@@ -1,0 +1,111 @@
+{
+  "schema": "alchemy.autobuild.integration/0.2",
+  "package": {
+    "name": "oorexx_gpu_huggingface",
+    "version": "0.1-dev4",
+    "kind": "oorexx"
+  },
+  "working_directory": ".",
+  "environment": {
+    "rexx_path": {
+      "mode": "replace",
+      "entries": [
+        "${PACKAGE_ROOT}/src",
+        "${REPO_ROOT}/packages/oorexx_gpu_v0.1-dev2/src",
+        "${REPO_ROOT}/packages/oorexx_api_client_v0.4.1/src",
+        "${REPO_ROOT}/packages/oorexx_huggingface_space_job_v0.3-dev1/src",
+        "${REPO_ROOT}/packages/oorexx_crypto_v0.8.3/src",
+        "${REPO_ROOT}/packages/oorexx_foreign_runtime_v0.22.6/rexx",
+        "${REPO_ROOT}/packages/oorexx_gpu_provider_kit_v0.1-dev1/src",
+        "${REPO_ROOT}/packages/oorexx_logging_v0.7/src",
+        "${REPO_ROOT}/packages/runtime_reference_v0.4/src"
+      ],
+      "require_entries": true
+    }
+  },
+  "tests": [
+    {
+      "name": "native-zero-gpu-quota-fixture",
+      "argv": [
+        "rexx",
+        "tests/test_quota.rex"
+      ],
+      "timeout_seconds": 60
+    },
+    {
+      "name": "native-matrix-wire-fixture",
+      "argv": [
+        "rexx",
+        "tests/test_matrix.rex"
+      ],
+      "timeout_seconds": 60
+    },
+    {
+      "name": "native-receipt-hash-evidence",
+      "argv": [
+        "rexx",
+        "tests/test_hash.rex"
+      ],
+      "timeout_seconds": 60,
+      "environment": {
+        "set": {
+          "LD_LIBRARY_PATH": "${REPO_ROOT}/packages/oorexx_foreign_runtime_v0.22.6/build"
+        }
+      }
+    },
+    {
+      "name": "native-space-job-worker-fixture",
+      "argv": [
+        "rexx",
+        "tests/test_worker.rex"
+      ],
+      "timeout_seconds": 60,
+      "environment": {
+        "set": {
+          "LD_LIBRARY_PATH": "${REPO_ROOT}/packages/oorexx_foreign_runtime_v0.22.6/build"
+        }
+      }
+    },
+    {
+      "name": "native-managed-detached-hf-provider-fixture",
+      "argv": [
+        "rexx",
+        "tests/test_provider.rex"
+      ],
+      "timeout_seconds": 150,
+      "environment": {
+        "set": {
+          "LD_LIBRARY_PATH": "${REPO_ROOT}/packages/oorexx_foreign_runtime_v0.22.6/build"
+        }
+      }
+    }
+  ],
+  "publish": {
+    "tree": {
+      "source": ".",
+      "path": "packages/oorexx_gpu_huggingface_v0.1-dev4"
+    },
+    "files": [
+      {
+        "source": "sphere/REXX_GPU_HUGGINGFACE_SPHERE.md",
+        "path": "spheres/oorexx_gpu_huggingface_sphere_v0.1-dev4/REXX_GPU_HUGGINGFACE_SPHERE.md"
+      },
+      {
+        "source": "sphere/packs/rexx-gpu-huggingface/00-sphere-rexx-gpu-huggingface.json",
+        "path": "spheres/oorexx_gpu_huggingface_sphere_v0.1-dev4/packs/rexx-gpu-huggingface/00-sphere-rexx-gpu-huggingface.json"
+      },
+      {
+        "source": "sphere/packs/rexx-gpu-huggingface/01-access-policy-rexx-gpu-huggingface.json",
+        "path": "spheres/oorexx_gpu_huggingface_sphere_v0.1-dev4/packs/rexx-gpu-huggingface/01-access-policy-rexx-gpu-huggingface.json"
+      },
+      {
+        "source": "sphere/packs/rexx-gpu-huggingface/20-corpus-rexx-gpu-huggingface.json",
+        "path": "spheres/oorexx_gpu_huggingface_sphere_v0.1-dev4/packs/rexx-gpu-huggingface/20-corpus-rexx-gpu-huggingface.json"
+      },
+      {
+        "source": "sphere/profiles/rexx-gpu-huggingface.json",
+        "path": "spheres/oorexx_gpu_huggingface_sphere_v0.1-dev4/profiles/rexx-gpu-huggingface.json"
+      }
+    ]
+  }
+}
