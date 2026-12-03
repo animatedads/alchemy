@@ -1,0 +1,80 @@
+{
+  "kind": "corpus",
+  "id": "rexx-gpu-huggingface.contracts",
+  "sphere": "rexx-gpu-huggingface",
+  "title": "Native quota, managed Space operation and proof",
+  "records": [
+    {
+      "topic": "scope",
+      "aliases": [
+        "HFGpuSpaceWorker",
+        "GpuTask",
+        "HFGpuMatrix",
+        "HFGpuProvider",
+        "GpuProviderKit"
+      ],
+      "rule": "Managed .Gpu provider on accepted Gpu.cls dev2 and shared GpuProviderKit dev1; local verified receipt, Storage Fabric unbound. Never equate fixture with hardware.",
+      "plane": "oorexx_gpu_huggingface v0.1-dev3"
+    },
+    {
+      "topic": "quota",
+      "aliases": [
+        "HFZeroGpuQuotaReader",
+        "ZeroGPU",
+        "40 minutes"
+      ],
+      "rule": "Native API Client authenticated quota GET. Observe base/current/resetsAt/overquotaUsed; xlarge costs twice large. Exclusive owner-operated state root and atomic reservation; unknown paid-use state fails closed. Local lock cannot fence external account consumers.",
+      "plane": "oorexx_gpu_huggingface v0.1-dev3"
+    },
+    {
+      "topic": "execution",
+      "aliases": [
+        "HFGpuTorchBridge",
+        "PyTorch",
+        "CUDA",
+        "matrix.matmul@1"
+      ],
+      "rule": "Rexx validates EXACT FLOAT32 task and canonical little-endian input bytes, calls resident PyTorch directly through upstream bridge with CUDA events, requires actual output bytes and validates typed values. No Python workload program or subprocess.",
+      "plane": "oorexx_gpu_huggingface v0.1-dev3"
+    },
+    {
+      "topic": "space",
+      "aliases": [
+        "host_binding.py",
+        "dispatch.rex",
+        "spaces.GPU"
+      ],
+      "rule": "Small Gradio SDK library only, fixed callback to installed Rexx native routine. Authorised Space and runtime >= r13704 and upstream bridge required. v2 protocol must be deployed together.",
+      "plane": "oorexx_gpu_huggingface v0.1-dev3"
+    },
+    {
+      "topic": "transport",
+      "aliases": [
+        "HFSpaceJobRunner",
+        "SSE",
+        "event_id"
+      ],
+      "rule": "Reuse native Space Job v0.3-dev1 and API Client; write dispatch marker before possible POST and exact event ID, reserve account until confirmed completion. A lost remote event remains UNCERTAIN; never blindly retry or claim remote cancellation.",
+      "plane": "oorexx_gpu_huggingface v0.1-dev3"
+    },
+    {
+      "topic": "qualification",
+      "aliases": [
+        "Gradio 6.5.1",
+        "ooRexxPython",
+        "local fixture"
+      ],
+      "rule": "111 native test assertions, 4 real embedded bridge checks, 5 real local HTTPS/Gradio journaled adapter cases, all with fixture or mock hardware. See VALIDATION.txt and QUALIFICATION.md. No live HF account or GPU; unknown outcome retains reservation.",
+      "plane": "oorexx_gpu_huggingface v0.1-dev3"
+    },
+    {
+      "topic": "canary",
+      "aliases": [
+        "hf_quota.rex",
+        "hf_gpu_canary.rex"
+      ],
+      "rule": "Read-only quota before explicit operator-approved exclusive 20s canary via hf_gpu_canary.rex and ordinary .Gpu job, C=19 22 43 50, event evidence, local verified receipt. No paid mutation or stored credential.",
+      "plane": "oorexx_gpu_huggingface v0.1-dev3"
+    }
+  ]
+}
