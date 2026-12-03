@@ -1,0 +1,85 @@
+{
+  "schema": "alchemy.autobuild.integration/0.2",
+  "package": {
+    "name": "oorexx_gpu_storage",
+    "version": "0.1-dev1",
+    "kind": "oorexx"
+  },
+  "working_directory": ".",
+  "environment": {
+    "rexx_path": {
+      "mode": "replace",
+      "entries": [
+        "${PACKAGE_ROOT}/src",
+        "${REPO_ROOT}/packages/oorexx_gpu_v0.1-dev2/src",
+        "${REPO_ROOT}/packages/oorexx_gpu_provider_kit_v0.1-dev1/src",
+        "${REPO_ROOT}/packages/oorexx_logging_v0.7/src",
+        "${REPO_ROOT}/packages/oorexx_crypto_v0.8.3/src",
+        "${REPO_ROOT}/packages/runtime_reference_v0.4/src",
+        "${REPO_ROOT}/packages/oorexx_foreign_runtime_v0.22.6/rexx",
+        "${REPO_ROOT}/packages/oorexx_storage_fabric_v0.1-dev23-precision1",
+        "${REPO_ROOT}/packages/oorexx_storage_fabric_v0.1-dev23-precision1/src",
+        "${REPO_ROOT}/packages/oorexx_gpu_huggingface_v0.1-dev4/src",
+        "${REPO_ROOT}/packages/oorexx_huggingface_space_job_v0.3-dev1/src",
+        "${REPO_ROOT}/packages/oorexx_api_client_v0.4.1/src"
+      ],
+      "require_entries": true
+    }
+  },
+  "tests": [
+    {
+      "name": "independent-storage-completion-gate",
+      "argv": [
+        "rexx",
+        "tests/test_rejection.rex"
+      ],
+      "timeout_seconds": 90,
+      "environment": {
+        "set": {
+          "LD_LIBRARY_PATH": "${REPO_ROOT}/packages/oorexx_foreign_runtime_v0.22.6/build"
+        }
+      }
+    },
+    {
+      "name": "managed-hf-storage-fabric-commit",
+      "argv": [
+        "rexx",
+        "tests/test_storage.rex"
+      ],
+      "timeout_seconds": 150,
+      "environment": {
+        "set": {
+          "LD_LIBRARY_PATH": "${REPO_ROOT}/packages/oorexx_foreign_runtime_v0.22.6/build"
+        }
+      }
+    }
+  ],
+  "publish": {
+    "tree": {
+      "source": ".",
+      "path": "packages/oorexx_gpu_storage_v0.1-dev1"
+    },
+    "files": [
+      {
+        "source": "sphere/REXX_GPU_STORAGE_SPHERE.md",
+        "path": "spheres/oorexx_gpu_storage_sphere_v0.1-dev1/REXX_GPU_STORAGE_SPHERE.md"
+      },
+      {
+        "source": "sphere/packs/rexx-gpu-storage/00-sphere-rexx-gpu-storage.json",
+        "path": "spheres/oorexx_gpu_storage_sphere_v0.1-dev1/packs/rexx-gpu-storage/00-sphere-rexx-gpu-storage.json"
+      },
+      {
+        "source": "sphere/packs/rexx-gpu-storage/01-access-policy-rexx-gpu-storage.json",
+        "path": "spheres/oorexx_gpu_storage_sphere_v0.1-dev1/packs/rexx-gpu-storage/01-access-policy-rexx-gpu-storage.json"
+      },
+      {
+        "source": "sphere/packs/rexx-gpu-storage/20-corpus-rexx-gpu-storage.json",
+        "path": "spheres/oorexx_gpu_storage_sphere_v0.1-dev1/packs/rexx-gpu-storage/20-corpus-rexx-gpu-storage.json"
+      },
+      {
+        "source": "sphere/profiles/rexx-gpu-storage.json",
+        "path": "spheres/oorexx_gpu_storage_sphere_v0.1-dev1/profiles/rexx-gpu-storage.json"
+      }
+    ]
+  }
+}

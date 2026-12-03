@@ -1,0 +1,68 @@
+{
+  "kind": "corpus",
+  "id": "rexx-gpu-storage.contracts",
+  "sphere": "rexx-gpu-storage",
+  "title": "GPU Storage Fabric completion contract",
+  "records": [
+    {
+      "topic": "scope",
+      "aliases": [
+        "GpuStorageProvider",
+        "GpuProvider",
+        "Gpu"
+      ],
+      "rule": "Provider decorator for the current shared-kit matrix C FLOAT32 envelope. No provider fork. Explicit authority composition, fixture opt-in.",
+      "plane": "oorexx_gpu_storage v0.1-dev1"
+    },
+    {
+      "topic": "authority",
+      "aliases": [
+        "GpuFabricOutputAuthority",
+        "StorageCommandService",
+        "StorageAuthorityStore"
+      ],
+      "rule": "Only an operator-designated SAFE/STABLE local replica; dedicated private exclusive writer roots; guard retained on hard crash. Register actual content, reload actual persisted authority, no independent GPU catalogue.",
+      "plane": "oorexx_gpu_storage v0.1-dev1"
+    },
+    {
+      "topic": "receipt",
+      "aliases": [
+        "StorageReplicaPolicy",
+        "GpuFloat32",
+        "SHA256"
+      ],
+      "rule": "Reconstruct canonical FLOAT32 bytes and require exact existing LOCAL-VERIFIED receipt digest and size. Content address, read-only request binding, physical readback, exact one configured safe replica and actual authority readback before SUCCEEDED.",
+      "plane": "oorexx_gpu_storage v0.1-dev1"
+    },
+    {
+      "topic": "reconcile",
+      "aliases": [
+        "COMMITTING",
+        "UNCERTAIN",
+        "storage guard"
+      ],
+      "rule": "Preflight before compute; after compute success storage failures hold COMMITTING, no result, same ID status retries storage only. Existing content/binding never overwritten; bound corruption fails closed. Existing Fabric binding forces base status, never submit; unreadable existing authority prevents dispatch.",
+      "plane": "oorexx_gpu_storage v0.1-dev1"
+    },
+    {
+      "topic": "artifact",
+      "aliases": [
+        "GpuArtifact",
+        "GpuTensor",
+        "storedTensor"
+      ],
+      "rule": "Inline result preserved; storedTensor(job) verifies the actual authority and bytes again and returns native artifact-backed tensor with dtype, shape, bytes, content hash. Artifact inputs and lost original compute journal recovery are not supported.",
+      "plane": "oorexx_gpu_storage v0.1-dev1"
+    },
+    {
+      "topic": "qualification",
+      "aliases": [
+        "HFGpuProvider",
+        "fixture",
+        "Storage Fabric"
+      ],
+      "rule": "Real published HF native detached fixture composed with real local filesystem Storage Fabric authority; independent synthetic rejection tests. No GPU/account or production storage proof. One replica, not power-loss or cross-site qualification.",
+      "plane": "oorexx_gpu_storage v0.1-dev1"
+    }
+  ]
+}
