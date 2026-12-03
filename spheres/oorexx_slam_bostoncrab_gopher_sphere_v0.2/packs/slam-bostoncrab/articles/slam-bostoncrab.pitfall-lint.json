@@ -1,0 +1,37 @@
+{
+ "kind": "article",
+ "id": "slam-bostoncrab.pitfall-lint",
+ "sphere": "slam-bostoncrab",
+ "version": "0.2",
+ "section": "interfaces",
+ "title": "The ooRexx pitfall lint and the RexxPitfallChecker class",
+ "authority": "project-artifact",
+ "summary": "tests/rexx_pitfalls.rex FILE... is a lint for the ooRexx traps that reached test runs in this lane; it is the first Autobuild test (rexx-pitfalls). The rules: P1, a string followed at once by ( is a call to a routine named by the string ('\"'(x), v0.21). P2, a string followed at once by x or b is a hex or binary literal ('text'x). P3, names that differ only in case are one variable (uNp and unP, the v0.14 crash in SLAM 450's race). P4, a loop variable that overwrites a use arg name (en in compile.rex). P5 (v0.26), a value put in RESULT, then a CALL or a message sent as an instruction (obj~msg also sets RESULT), then RESULT read with nothing setting it again: the CALL replaced or dropped it (Tom Dyer's example: Result = this~that(thing) / call mycall(.true) / say result). RESULT used as a scratch value, read before the next CALL, is safe Rexx and is not flagged (Tom Dyer's correction to v0.25). Text inside a ::RESOURCE block is data and is not read as code (v0.23, found by the ooDialog Designer chat). From v0.24 the rules are a class, RexxPitfallChecker in tests/PitfallChecker.cls (module_version 0.26): check(lines) answers RexxPitfall objects (rule, line, column, text, names, and for P1 and P2 where a fix goes); fix(lines, pitfall) answers the lines fixed (P1 and P2 only); report(file, lines) answers the lint's own lines. The ooDialog Designer and the ooRexx Object Editor load it as their first plugin; their code assistance checks every proposal with it.",
+ "invariants": [
+  "Run the lint on every changed .rex and .cls before any test run or submission.",
+  "tests/check_pitfalls.sh must find exactly the planted traps in tests/pitfall_cases/bad.rex (5 in v0.26) and none in good.rex.",
+  "tests/check_checker.rex (13 checks in v0.26) tests the class, its fixes, a ::RESOURCE block with its own END marker, and module_version.",
+  "A rule goes in only when it has a mechanical trigger and a real incident behind it.",
+  "A change to the class is told to the ooDialog Designer chat by Falcon request, since it ships a copy."
+ ],
+ "topics": [
+  "lint",
+  "pitfalls",
+  "RESULT"
+ ],
+ "related": [
+  "slam-bostoncrab.build-and-test"
+ ],
+ "provenance": [
+  {
+   "artifact": "packages/oorexx_slam_bostoncrab_v0.27/tests/PitfallChecker.cls",
+   "sha256": "43333de6cd9a421a667360f9da0b649033070b755fdf72226f72701baca30fb5",
+   "claim": "RexxPitfallChecker 0.26, rules P1 to P5."
+  },
+  {
+   "artifact": "packages/oorexx_slam_bostoncrab_v0.27/tests/rexx_pitfalls.rex",
+   "sha256": "720881d83d592b7fd23fc4b02b65696d654f37925960f0a44cb82fd5f7e8f954",
+   "claim": "The lint command."
+  }
+ ]
+}
