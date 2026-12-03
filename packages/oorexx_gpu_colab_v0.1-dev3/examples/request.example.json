@@ -1,0 +1,20 @@
+{
+  "ID": "colab-canary-001",
+  "PERMIT": {
+    "SESSION": "authority-owned-named-session",
+    "NAMESPACE": "canary001unique",
+    "HARD_BUDGET_BOUND": "YES"
+  },
+  "TASK": {
+    "OPERATION": "matrix.matmul@1",
+    "INPUTS": {
+      "A": {"DTYPE":"FLOAT32","SHAPE":[2,2],"PAYLOAD":[1,2,3,4]},
+      "B": {"DTYPE":"FLOAT32","SHAPE":[2,2],"PAYLOAD":[5,6,7,8]}
+    },
+    "OUTPUTS":["C"],
+    "MAX_GPU_SECONDS":20,
+    "PARAMETERS":{"COMPUTE_PRECISION":"EXACT"},
+    "MODEL":"ANY_GPU",
+    "MIN_VRAM_BYTES":0
+  }
+}

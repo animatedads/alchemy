@@ -1,0 +1,131 @@
+oorexx_gpu_colab 0.1-dev3 qualification, Thu Dec  3 19:21:26 UTC 2026
+Open Object Rexx Version 5.3.0 r0
+(bridge build: Josep Maria Blasco ooRexx/Python; google-colab-cli 0.8.0)
+PASS no ooRexx pitfalls in 11 file(s)
+PASS: remote observed CUDA device
+PASS: explicit precision and event milliseconds converted
+PASS: no invented provider charge
+PASS: native typed result
+PASS: one timed CUDA library call
+PASS: events bracket operation within one request
+PASS: resident library objects used
+PASS: objective namespace cleanup in one request
+PASS: released namespace cannot be reused
+PASS: fail closed: cpu
+PASS: reject before matmul: cpu
+PASS: fail closed: wrong-model
+PASS: reject before matmul: wrong-model
+PASS: fail closed: low-vram
+PASS: reject before matmul: low-vram
+PASS: fail closed: bad-precision
+PASS: reject before matmul: bad-precision
+PASS: fail closed: cpu-output
+PASS: fail closed: bad-dtype
+PASS: fail closed: over-budget
+PASS: fail closed: bad-shape
+PASS: fail closed: kernel-error
+PASS: fail closed: bad-marker
+PASS: unsupported arithmetic precision before dispatch
+PASS: wrong output binding before dispatch
+PASS: no cross-runtime reference use
+PASS: module not allowlisted
+PASS: invalid member cannot inject code
+PASS: literal string encoded safely
+PASS: output also returned as the VM's little-endian bytes
+PASS: both inputs sent as exact canonical bytes, not decimal literals
+PASS: A[1]=1 as FLOAT32 bytes 0000803F
+PASS: FLOAT64 refused until its receipt check exists
+PASS 33 Colab adapter assertions (FIXTURE; zero live GPU execution)
+PASS: COLABGPUCONFIG module_version
+PASS: COLABGPUPROVIDER module_version
+PASS: COLABWORKERKIT module_version
+PASS: COLABFIXTURECONTROL module_version
+PASS: SUCCEEDED (The NIL object The NIL object)
+PASS: C = 19 22 43 50
+PASS: says FIXTURE, never LIVE
+PASS: session release confirmed
+PASS: values checked against the VM's bytes, bytes hashed
+PASS: one session asked for and given back
+PASS: charge UNKNOWN, not invented
+PASS: p-bf16 REJECTED before dispatch
+PASS: p-bf16 reason NOT_OFFERED : Colab initial matrix implementation requires EXACT.
+PASS: p-v100 REJECTED before dispatch
+PASS: p-v100 reason NOT_OFFERED : Unknown Colab GPU model requirement.
+PASS: p-l4 REJECTED before dispatch
+PASS: p-l4 reason MODEL_NOT_ENTITLED : L4 is not in this account's allowed GPUs (T4); set allowed_gpus in the config if the account has it
+PASS: p-quota REJECTED before dispatch
+PASS: p-quota reason QUOTA_EXHAUSTED : this job may need 260 session seconds; the owner's daily limit leaves 100
+PASS: no refusal asked Colab for a session
+PASS: same ID + same task returns the committed result
+PASS: no second session
+PASS: same ID + different task is refused
+PASS: allocation refused is FAILED
+PASS: reason COLAB_ALLOCATE_FAILED: fixture: Allocation refused (precondition failed).
+PASS: refused: the account gained nothing, so nothing to release (no endpoint recorded, and the account gained no assignment while this job allocated: nothing to release)
+PASS: allocation failed after assignment is FAILED
+PASS: release NOT confirmed when an assignment appeared (allocation failed, but the account gained fixture-orphan-rexxgpu-92db1d390383a971 while this job allocated. Not released automatically: it cannot be proved this job's. Check `colab status`)
+PASS: the stray endpoint is named: fixture-orphan-rexxgpu-92db1d390383a971
+PASS: and not unassigned automatically (it cannot be proved this job's)
+PASS: remote library error is FAILED
+PASS: reason COLAB_EXECUTION_FAILED
+PASS: session released after the failure
+PASS: fixture ledger shows the release
+PASS: no CUDA is FAILED
+PASS: reason names CUDA: Colab execution failed: CUDA unavailable; CPU fallback forbidden..
+PASS: session released
+PASS: values that are not the bytes: FAILED
+PASS: reason OUTPUT_INTEGRITY: output value 4 (50) is not the FLOAT32 in the bytes
+PASS: unconfirmed release is never SUCCEEDED
+PASS: reason RELEASE_UNCONFIRMED
+PASS: no result while the session may still be running
+PASS: reaper releases the stuck session it started
+PASS: reaper leaves a session it did not start alone
+PASS: and never unassigns it
+PASS: killed worker is LOST: LOST
+PASS: the provider released the abandoned session, confirmed
+PASS: fixture ledger shows that release
+PASS: cancel answers CANCEL_REQUESTED
+PASS: cancel ends CANCELLED: CANCELLED
+PASS: cancelled job's session released, confirmed
+PASS: compute units from the control program
+PASS: charged UNKNOWN
+PASS: session seconds on the ledger: 0.002
+RESULT 54 PASS, 0 FAIL
+PASS: A: stop by name, release confirmed (attempt 1: stop OK)
+PASS: A: endpoint gone from the assignments
+PASS: B: no local record, still released (attempt 1: stop OK; endpoint still assigned; direct unassign OK)
+PASS: B: by unassigning the recorded endpoint directly
+PASS: C: an unassign that never takes is reported unconfirmed (attempt 2: stop OK; endpoint still assigned; direct unassign OK)
+PASS: C: after the attempts asked for
+RESULT 6 PASS, 0 FAIL
+PASS: canary SUCCEEDED (The NIL object The NIL object)
+PASS: C = 19 22 43 50
+PASS: the LIVE code path ran (MODE LIVE)
+PASS: and the device says it is the stand-in: STANDIN T4 (CPU test double, not a GPU)
+PASS: release confirmed (attempt 1: stop OK)
+PASS: account has no assignment after the job
+PASS: values checked against the VM's bytes
+PASS: nothing left assigned
+PASS: one assignment, one unassign
+PASS: 3x4 times 4x2 SUCCEEDED (The NIL object The NIL object)
+PASS: C equals the ooRexx reference -6 20 -59 51 2 30
+PASS: nothing left assigned
+PASS: no CUDA is FAILED
+PASS: reason names CUDA: Colab execution failed: CUDA unavailable; CPU fallback forbidden..
+PASS: session released after the failure
+PASS: nothing left assigned
+PASS: refused allocation is FAILED
+PASS: reason COLAB_ALLOCATE_FAILED: Python error: Exit.
+PASS: nothing was assigned, and that is proved (no endpoint recorded, and the account gained no assignment while this job allocated: nothing to release)
+PASS: unconfirmed release is FAILED
+PASS: reason RELEASE_UNCONFIRMED
+PASS: the stuck session is still assigned
+PASS: reaper releases the session its job left
+PASS: reaper leaves a session it did not start alone
+PASS: only the foreign session remains
+PASS: compute units through the control program: 98.5
+PASS: charged UNKNOWN
+PASS: transport quota has OBSERVED_AT 2026-12-03T19:22:04.360516
+PASS: and sees the one session
+PASS: test session released
+RESULT 30 PASS, 0 FAIL
