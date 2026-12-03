@@ -1,0 +1,41 @@
+{
+  "kind": "article",
+  "id": "qt6.licence",
+  "version": "0.10",
+  "title": "Licence: the Common Public License v1.0, as ooDialog",
+  "summary": "On 3 Dec 2026 Tom ruled that this work is under the same licence as the ooDialog code: the Common Public License Version 1.0, the licence of ooRexx and upstream ooDialog. CPLv1.0.txt is in oodialog-qt6/. Every source file (.rex, .cls, .cpp, .h) carries upstream's header block, after a #! line if there is one, with the copyright line Copyright (c) 2026 Rexx Language Association. All rights reserved., as upstream's files and the files contributed to ooRexx since carry; CMakeLists.txt and .steps files carry a three-line # form of the same terms. tools/license.rex puts the header on (rexx tools/license.rex [--year YYYY] DIR...) and checks for it (--check); it takes the header from its own source, so the text lives in one place. On v0.16.0: 61 source files, 0 without. The copyright holder (RexxLA) follows upstream practice; Tom can change it, and license.rex would then need only its own header edited and a rerun on files that do not yet name the CPL (it skips files that already do, so a change of holder means editing those by hand or extending the tool). The Linux kit adds NOTICE.txt (written by tools/mkkit.rex): the kit's own files are CPL; the KDE Breeze icons that oodialog-wasm uses are LGPL-3.0-or-later (COPYING-ICONS is carried); the ooRexx/WASM runtime in the Designer page is CPL and Apache; the Rexx Parser is Apache 2.0; polygon-clipping is MIT. Not stated: oodialog-wasm itself has no licence file or headers, and the alchemy packages in the kit state none; both are listed in NOTICE.txt as not stated, for their owners to settle.",
+  "invariants": [
+    "Every new source file gets the header before its branch is pushed: rexx tools/license.rex --check . must report 0 without.",
+    "Do not write a licence onto another chat's files (oodialog-wasm, the Designer, the alchemy packages): report the gap to its owner through Tom."
+  ],
+  "related": [
+    "qt6.linux-kit",
+    "qt6.continuation"
+  ],
+  "provenance": [
+    {
+      "member": "oodialog-qt6/README.md",
+      "find": "## Licence",
+      "lines": 5,
+      "claim": "The renderer's licence and what the kit carries."
+    },
+    {
+      "member": "oodialog-qt6/tools/license.rex",
+      "find": "license.rex -- put ooDialog",
+      "lines": 12,
+      "claim": "The tool and the header it puts on."
+    },
+    {
+      "member": "oodialog-qt6/CPLv1.0.txt",
+      "find": "Common Public License",
+      "lines": 1,
+      "claim": "The licence text."
+    },
+    {
+      "member": "oodialog-qt6/kit/README.md",
+      "find": "## Licence",
+      "lines": 3,
+      "claim": "The kit README's licence section."
+    }
+  ]
+}
