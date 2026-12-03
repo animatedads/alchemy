@@ -1,0 +1,57 @@
+{
+  "schema": "alchemy.autobuild.integration/0.2",
+  "package": {
+    "name": "oorexx_gpu_colab",
+    "version": "0.1-dev1",
+    "kind": "oorexx"
+  },
+  "working_directory": ".",
+  "environment": {
+    "rexx_path": {
+      "mode": "replace",
+      "entries": [
+        "${PACKAGE_ROOT}/src",
+        "${REPO_ROOT}/packages/oorexx_gpu_v0.1-dev2/src"
+      ],
+      "require_entries": true
+    }
+  },
+  "tests": [
+    {
+      "name": "native-colab-interface-fixture",
+      "argv": [
+        "rexx",
+        "tests/test_colab.rex"
+      ],
+      "timeout_seconds": 60
+    }
+  ],
+  "publish": {
+    "tree": {
+      "source": ".",
+      "path": "packages/oorexx_gpu_colab_v0.1-dev1"
+    },
+    "files": [
+      {
+        "source": "sphere/REXX_GPU_COLAB_SPHERE.md",
+        "path": "spheres/oorexx_gpu_colab_sphere_v0.1-dev1/REXX_GPU_COLAB_SPHERE.md"
+      },
+      {
+        "source": "sphere/packs/rexx-gpu-colab/00-sphere-rexx-gpu-colab.json",
+        "path": "spheres/oorexx_gpu_colab_sphere_v0.1-dev1/packs/rexx-gpu-colab/00-sphere-rexx-gpu-colab.json"
+      },
+      {
+        "source": "sphere/packs/rexx-gpu-colab/01-access-policy-rexx-gpu-colab.json",
+        "path": "spheres/oorexx_gpu_colab_sphere_v0.1-dev1/packs/rexx-gpu-colab/01-access-policy-rexx-gpu-colab.json"
+      },
+      {
+        "source": "sphere/packs/rexx-gpu-colab/20-corpus-rexx-gpu-colab.json",
+        "path": "spheres/oorexx_gpu_colab_sphere_v0.1-dev1/packs/rexx-gpu-colab/20-corpus-rexx-gpu-colab.json"
+      },
+      {
+        "source": "sphere/profiles/rexx-gpu-colab.json",
+        "path": "spheres/oorexx_gpu_colab_sphere_v0.1-dev1/profiles/rexx-gpu-colab.json"
+      }
+    ]
+  }
+}
