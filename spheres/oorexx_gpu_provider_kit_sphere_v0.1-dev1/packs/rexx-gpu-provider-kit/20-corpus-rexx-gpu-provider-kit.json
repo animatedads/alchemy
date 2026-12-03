@@ -1,0 +1,72 @@
+{
+  "kind": "corpus",
+  "id": "rexx-gpu-provider-kit.lifecycle",
+  "sphere": "rexx-gpu-provider-kit",
+  "title": "Provider lifecycle: journal, worker, status, verification, hooks",
+  "records": [
+    {
+      "topic": "scope",
+      "aliases": [
+        "GpuDetachedProvider",
+        "provider kit",
+        "lifecycle"
+      ],
+      "rule": "Shared lifecycle for rexx-gpu providers that run each job in a detached ooRexx worker. Extracted unchanged from oorexx_gpu_intel 0.1-dev1 (qualified live on AMX); used by the Intel and Colab providers.",
+      "plane": "oorexx_gpu_provider_kit v0.1-dev1"
+    },
+    {
+      "topic": "journal",
+      "aliases": [
+        "GpuRequestJournal",
+        "request ID",
+        "idempotent",
+        "SEQUENCE"
+      ],
+      "rule": "One directory per request ID; mkdir is the atomic claim; exact canonical task text bound; same ID + same task returns the existing job; different task refused; SEQUENCE persisted.",
+      "plane": "oorexx_gpu_provider_kit v0.1-dev1"
+    },
+    {
+      "topic": "worker",
+      "aliases": [
+        "worker.pid",
+        "outcome.txt",
+        "progress.log"
+      ],
+      "rule": "Detached worker started by nohup with its pid file written by the same shell command. Outcome written atomically: STATE, key=value evidence, OUTPUT C FLOAT32 rows,cols C.txt C.f32 sha256 bytes. Progress lines relayed into the oorexx_logging run log.",
+      "plane": "oorexx_gpu_provider_kit v0.1-dev1"
+    },
+    {
+      "topic": "status",
+      "aliases": [
+        "LOST",
+        "CANCELLED",
+        "BUDGET_EXCEEDED",
+        "onAbandon"
+      ],
+      "rule": "Worker gone without outcome = LOST (not terminal, never resubmitted). Cancel = SIGTERM, then CANCELLED. Budget kill after maxGpuSeconds + grace_seconds. onAbandon hook lets a remote provider release what a dead worker held (Colab stops its session).",
+      "plane": "oorexx_gpu_provider_kit v0.1-dev1"
+    },
+    {
+      "topic": "verification",
+      "aliases": [
+        "SHA-256",
+        "OUTPUT_INTEGRITY",
+        "GpuFloat32"
+      ],
+      "rule": "SHA-256 recomputed with the crypto package (Foreign Runtime found next to crypto.cls, proven on a known digest), size checked, each FLOAT32 decoded and checked against its text; RESULT rebuilt and re-verified on every read. Inputs encoded exactly (ties to even).",
+      "plane": "oorexx_gpu_provider_kit v0.1-dev1"
+    },
+    {
+      "topic": "hooks",
+      "aliases": [
+        "choose",
+        "writeJob",
+        "workerCommand",
+        "chargeFacts",
+        "ledgerSeconds"
+      ],
+      "rule": "A provider supplies choose, writeJob, workerCommand, capabilities, quota, chargeFacts, ledgerSeconds and optionally onAbandon. Everything else is the kit's.",
+      "plane": "oorexx_gpu_provider_kit v0.1-dev1"
+    }
+  ]
+}
