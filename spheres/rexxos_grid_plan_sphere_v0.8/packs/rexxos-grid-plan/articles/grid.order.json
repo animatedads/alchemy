@@ -1,0 +1,31 @@
+{
+ "kind": "article",
+ "id": "grid.order",
+ "sphere": "rexxos-grid-plan",
+ "version": "0.8",
+ "title": "Rules that keep the plan kept, approvals, and the v0.7 mapping",
+ "section": "rollout",
+ "summary": "Rules: 1 one milestone at a time; no new tools, refactors or side packages unless the current exit test needs them, anything else goes on the parked list unless Tom says otherwise. 2 nothing is done without evidence in the mailbox; each milestone ends with a PASS or FAIL report to Tom. 3 two failures on one milestone stop the work; Claude reports cause and options to Tom. 4 the plan changes only on Tom's continue, as a new version of the package and this sphere. Approvals Tom gives directly: A1 (G1) ed209k host firewall admits ED209M 185.195.106.30 for IP protocol 36 and UDP 62801, R8 work, port 22 untouched; A2 (G4) the node deployer on ed209k; A3 (G4) creating the Auth key material; A4 (G6) each further node, one at a time. Already covered: ED209M (R9), cats2 (R1), xtpd on ed209k (R6) and cats1 (R7), the cloud firewalls (orders E and J). v0.7 mapping: ChatGPT 1 xtpd at boot done on cats2 25 Nov, carried to ED209M by G1; Claude 1 controller is G3 in its smallest form; ChatGPT 2 Auth is G4; ChatGPT 3 and 4 and Claude 2, 3 and 5 are G5 in smallest forms; Claude 4 enforcing audit, ChatGPT 5 Storage Fabric and ChatGPT 6 pump events are parked until G5 passes. Claude builds every item; a ChatGPT component delivered first is qualified and used.",
+ "authority": "plan v0.8 agreed by Tom Dyer (continue, 3 Dec 2026 20:19); plan and writing Claude (Opus 5.5); v0.7 hitlist Claude (Fable 5.2)",
+ "invariants": [
+  "Two failures on one milestone stop the work",
+  "The plan changes only on Tom's continue"
+ ],
+ "procedure": [
+  "Each milestone reports its exit evidence"
+ ],
+ "provenance": [
+  {
+   "artifact": "packages/rexxos_grid_plan_v0.8/docs/PLAN.md",
+   "sha256": "d95a238d7910056fd4592ef5cdce72653d3a10f7fd8a4bb17db3f29cb18ae7d6",
+   "claim": "rules, approvals and mapping"
+  }
+ ],
+ "related": [
+  "grid.plan"
+ ],
+ "qualification_boundaries": {
+  "status": "agreed plan v0.8; G0 under way",
+  "field": "ED209M and cats2 (ed209l) are the proving nodes; ed209k is LDAP.main"
+ }
+}
