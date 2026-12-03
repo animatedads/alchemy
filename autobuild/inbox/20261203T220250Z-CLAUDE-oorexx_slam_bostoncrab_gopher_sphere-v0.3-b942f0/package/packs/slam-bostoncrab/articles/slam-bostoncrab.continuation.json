@@ -1,0 +1,41 @@
+{
+ "kind": "article",
+ "id": "slam-bostoncrab.continuation",
+ "sphere": "slam-bostoncrab",
+ "version": "0.3",
+ "section": "qualification",
+ "title": "What is open, 3 Dec 2026 (after v0.28)",
+ "authority": "project-artifact",
+ "summary": "Done in v0.28: Meta Muse's reader work, integrated by Claude (Opus 5.5) (story by Meta AI; D1 inline speech and unknown-not-false in checkSpeech, D2 number lists, D3 mass nouns, D4 'is called', D6 nounSense, D7 past forms, vocab_probe.rex). Mara's words are by name in concepts.src and lexicon.src; her first throw is now said 'in her hand' where Muse's baseline said 'in her right hand' ('right hand' is one noun, because an adjective 'right' changed story1). Done in v0.27 (Claude (Opus 5.5)): ALCHEMYFETCH's readings (REQ-00003421). Open: 1, a compile from empty WordNet files fails on *light|lightclass|^conduct (lexicon.src, since v0.14); give *light and the other classes hand or anchored concepts and add a from-scratch build test. 2, ALCHEMYFETCH's reading 5 ('X was at https://...' unread) is not reproduced; waiting for the failing line. 3, a story's passive is unread (the realiser cannot say one; read in orders only from v0.27). 4, the realiser says 'Mara say' for 'Mara says:' (speech verb past form). 5, Mara's question in speech ('where are the other stones?') is unread, as story7's are. 6, the stories' vocabulary gaps found by vocab_probe (for, when). 7, Ukrainian clauses are read word by word, not parsed for who does what; reports in English only; independent order cases still wanted.",
+ "invariants": [
+  "Credit the Mara story to Meta AI and the v0.28 reader changes to Meta Muse.",
+  "Nothing goes in with a hard-coded concept number."
+ ],
+ "procedure": [
+  "Open item 1 first: it is a latent build fault."
+ ],
+ "topics": [
+  "backlog",
+  "ALCHEMYFETCH",
+  "Meta Muse",
+  "Mara",
+  "from-scratch build"
+ ],
+ "related": [
+  "slam-bostoncrab.orders",
+  "slam-bostoncrab.build-and-test",
+  "slam-bostoncrab.start"
+ ],
+ "provenance": [
+  {
+   "artifact": "packages/oorexx_slam_bostoncrab_v0.28/README.md",
+   "sha256": "70f2c996002c0c9a337bfebdf7beedd0f1ed9dc01af1546488a3f4aa471b7467",
+   "claim": "v0.21 fetch reading that the five readings report on."
+  },
+  {
+   "artifact": "packages/oorexx_slam_bostoncrab_v0.28/vocab_probe.rex",
+   "sha256": "27d8723b39435e1ec25a48e6feff40c2c157f3aa7a591e0721c71a0578597725",
+   "claim": "Meta Muse's vocabulary probe."
+  }
+ ]
+}
