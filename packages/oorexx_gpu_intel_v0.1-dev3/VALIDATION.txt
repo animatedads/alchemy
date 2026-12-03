@@ -1,0 +1,124 @@
+oorexx_gpu_intel 0.1-dev3 qualification, Thu Dec  3 21:54:16 UTC 2026
+Open Object Rexx Version 5.3.0 r0
+PASS no ooRexx pitfalls in 5 file(s)
+PASS: INTELACCELCONFIG module_version
+PASS: INTELACCELCONFIG module_lastChanged
+PASS: INTELACCELERATORPROBE module_version
+PASS: INTELACCELERATORPROBE module_lastChanged
+PASS: INTELACCELERATORPROVIDER module_version
+PASS: INTELACCELERATORPROVIDER module_lastChanged
+PASS: GPUKITCONFIG kit module_version
+PASS: GPUKITCONFIG kit module_lastChanged
+PASS: GPUDETACHEDPROVIDER kit module_version
+PASS: GPUDETACHEDPROVIDER kit module_lastChanged
+PASS: GPUREQUESTJOURNAL kit module_version
+PASS: GPUREQUESTJOURNAL kit module_lastChanged
+PASS: GPUFLOAT32 kit module_version
+PASS: GPUFLOAT32 kit module_lastChanged
+PASS: GPUKITLOG kit module_version
+PASS: GPUKITLOG kit module_lastChanged
+PASS: GPUKITFILES kit module_version
+PASS: GPUKITFILES kit module_lastChanged
+PASS: instance module_version
+PASS: encode 0.1 -> cdcccc3d (Python/numpy reference cdcccc3d)
+PASS: decode agrees 0.1
+PASS: encode 1 -> 0000803f (Python/numpy reference 0000803f)
+PASS: decode agrees 1
+PASS: encode -2.5 -> 000020c0 (Python/numpy reference 000020c0)
+PASS: decode agrees -2.5
+PASS: encode 3.4028234663852886E38 -> ffff7f7f (Python/numpy reference ffff7f7f)
+PASS: decode agrees 3.4028234663852886E38
+PASS: encode 1E-45 -> 01000000 (Python/numpy reference 01000000)
+PASS: decode agrees 1E-45
+PASS: encode 16777217 -> 0000804b (Python/numpy reference 0000804b)
+PASS: decode agrees 16777217
+PASS: encode 16777219 -> 0200804b (Python/numpy reference 0200804b)
+PASS: decode agrees 16777219
+PASS: encode 0.30000000000000004 -> 9a99993e (Python/numpy reference 9a99993e)
+PASS: decode agrees 0.30000000000000004
+PASS: encode -0 -> 00000080 (Python/numpy reference 00000080)
+PASS: decode agrees -0
+PASS: encode 1.17549435E-38 -> 00008000 (Python/numpy reference 00008000)
+PASS: decode agrees 1.17549435E-38
+PASS: encode 7E-46 -> 00000000 (Python/numpy reference 00000000)
+PASS: decode agrees 7E-46
+PASS: encode 8E-46 -> 01000000 (Python/numpy reference 01000000)
+PASS: decode agrees 8E-46
+PASS: encode 123456.789 -> 6520f147 (Python/numpy reference 6520f147)
+PASS: decode agrees 123456.789
+PASS: encode 1.000000059604644775390625 -> 0000803f (Python/numpy reference 0000803f)
+PASS: decode agrees 1.000000059604644775390625
+PASS: encode 1.0000000596046447753906251 -> 0100803f (Python/numpy reference 0100803f)
+PASS: decode agrees 1.0000000596046447753906251
+PASS: encode 0.99999997 -> ffff7f3f (Python/numpy reference ffff7f3f)
+PASS: decode agrees 0.99999997
+PASS: decode 19
+PASS: decode rejects a different float
+PASS: capabilities name matrix.matmul@1
+PASS: capabilities LIVE
+PASS: capabilities carry provenance
+PASS: local hardware is not billed
+PASS: owner limit from config
+INFO engines on this host: INTEL_AMX | tags accel=INTEL_AMX
+PASS: rq-float64 REJECTED before dispatch (DTYPE_NOT_OFFERED)
+PASS: rq-float64 reason DTYPE_NOT_OFFERED : FLOAT64 matmul is not offered by an Intel accelerator through OpenVINO; FLOAT32 is
+PASS: rq-float64 started no worker
+PASS: rq-int8 REJECTED before dispatch (PRECISION_NOT_OFFERED)
+PASS: rq-int8 reason PRECISION_NOT_OFFERED : INT8 needs a quantised operation; matrix.matmul@1 on FLOAT32 is offered at EXACT, BF16 or FP16
+PASS: rq-int8 started no worker
+PASS: rq-t4 REJECTED before dispatch (MODEL_NOT_OFFERED)
+PASS: rq-t4 reason MODEL_NOT_OFFERED : NVIDIA_T4 is not an Intel engine; use ANY, ANY_GPU, INTEL_XE, INTEL_AMX or INTEL_NPU
+PASS: rq-t4 started no worker
+PASS: rq-op REJECTED before dispatch (UNSUPPORTED_OPERATION)
+PASS: rq-op reason UNSUPPORTED_OPERATION : matrix.add@1 is not offered; this provider offers matrix.matmul@1
+PASS: rq-op started no worker
+PASS: rq-exact REJECTED before dispatch (NO_ELIGIBLE_ACCELERATOR)
+PASS: rq-exact reason NO_ELIGIBLE_ACCELERATOR : no engine on vm does EXACT for model ANY. This host has: INTEL_AMX(BF16); FLOAT32 EXACT needs an Intel GPU, AMX computes BF16: set COMPUTE_PRECISION=BF16 to use it
+PASS: rq-exact started no worker
+PASS: EXACT refusal tells the caller how to use AMX
+PASS: rq-anygpu REJECTED before dispatch (NO_ELIGIBLE_ACCELERATOR)
+PASS: rq-anygpu reason NO_ELIGIBLE_ACCELERATOR : no engine on vm does BF16 for model ANY_GPU. This host has: INTEL_AMX(BF16)
+PASS: rq-anygpu started no worker
+PASS: AMX canary SUCCEEDED (SUCCEEDED The NIL object)
+PASS: AMX canary C = 19 22 43 50
+PASS: AMX reports MATRIX_ENGINE, not GPU
+PASS: device profiler names an AMX kernel: brgemm_avx512_amx_bf16
+PASS: actual precision BF16
+PASS: measured accelerator seconds in budget: 0.000249
+PASS: verified local receipt
+PASS: Storage Fabric gap stated, not hidden
+PASS: 2x2 padded to engage AMX
+PASS: same ID + same task returns the existing result
+PASS: no second worker started
+PASS: same ID + different task is refused
+PASS: refusal dispatched nothing
+PASS: a restarted provider attaches to the committed job
+PASS: attached result re-verified from its receipt
+PASS: amx-int-48x40x24 SUCCEEDED (SUCCEEDED The NIL object)
+PASS: amx-int-48x40x24 matches the ooRexx reference (worst abs error 0)
+PASS: amx-int-48x40x24 ran on AMX: brgemm_avx512_amx_bf16
+PASS: amx-dec-33x17x9 SUCCEEDED (SUCCEEDED The NIL object)
+PASS: amx-dec-33x17x9 matches the ooRexx reference (worst abs error 0.080071828434578)
+PASS: amx-dec-33x17x9 ran on AMX: brgemm_avx512_amx_bf16
+PASS: amx-tamper-bytes tampered BIN is FAILED: FAILED
+PASS: amx-tamper-bytes reason OUTPUT_INTEGRITY: SHA-256 of the output bytes is 7e14d5172853a10c02cf516aa0ae8baf22e6493ea2c37b449279e61a7b54e1c7, worker claimed 52b8d99475b6e4e8072ba9d54090a02f7ffb4f46b7d29a383883a087414e9fa4
+PASS: amx-tamper-bytes carries no result
+PASS: amx-tamper-text tampered TXT is FAILED: FAILED
+PASS: amx-tamper-text reason OUTPUT_INTEGRITY: output value 2 (23) is not the FLOAT32 in the bytes
+PASS: amx-tamper-text carries no result
+PASS: cancel answers CANCEL_REQUESTED (or the race already committed)
+PASS: cancel ends CANCELLED (or SUCCEEDED by the allowed race): CANCELLED
+PASS: a cancelled job has no result
+PASS: killed worker is LOST: LOST
+PASS: LOST is not terminal for .Gpu
+PASS: LOST is not resubmitted
+PASS: measured seconds reach the ledger: 0.000724
+PASS: available falls with use: 3599.99928
+RESULT 112 PASS, 0 FAIL, 0 SKIPPED
+      add16       COMPILE OK (0.018s)  INFER OK  first value 2.0 (expected 2)
+      mm16        COMPILE OK (0.026s)  INFER OK  first value 16.0 (expected 16)
+      mm2         COMPILE OK (0.024s)  INFER OK  first value 2.0 (expected 2)
+      mm16const   COMPILE OK (0.017s)  INFER OK  first value 16.0 (expected 16)
+      mm16f16     COMPILE OK (0.020s)  INFER OK  first value 16.0 (expected 16)
+      mm2cfg      COMPILE OK (0.016s)  INFER OK  first value 2.0 (expected 2)
+PASS npu_diagnose.rex ladder compiles and runs on CPU
