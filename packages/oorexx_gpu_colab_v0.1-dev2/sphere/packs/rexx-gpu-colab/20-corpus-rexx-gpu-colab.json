@@ -1,0 +1,128 @@
+{
+  "kind": "corpus",
+  "id": "rexx-gpu-colab.contracts",
+  "sphere": "rexx-gpu-colab",
+  "title": "Colab provider, bridge, authority and live gates",
+  "records": [
+    {
+      "topic": "ownership",
+      "aliases": [
+        "owner",
+        "ChatGPT",
+        "Claude",
+        "handover"
+      ],
+      "rule": "Architecture Tom Dyer. ChatGPT wrote 0.1-dev1 (transport, kernel, operation, fixtures). Claude (Opus 5.5) owns the package from 0.1-dev2 on Tom's instruction (3 Dec 2026); ChatGPT moved to Hugging Face.",
+      "plane": "oorexx_gpu_colab v0.1-dev2"
+    },
+    {
+      "topic": "scope",
+      "aliases": [
+        "ColabGpuProvider",
+        "Colab",
+        "GpuProvider"
+      ],
+      "rule": "A script gives .Gpu a GpuTask; the provider allocates a Colab session for the job, runs it through the resident library transport, releases the session with confirmation, and commits a verified result. The script never names a session, GPU or Python.",
+      "plane": "oorexx_gpu_colab v0.1-dev2"
+    },
+    {
+      "topic": "authority",
+      "aliases": [
+        "AUTHORITY.md",
+        "begin",
+        "launch",
+        "lookup",
+        "uncertain",
+        "cancel",
+        "quota"
+      ],
+      "rule": "ChatGPT's AUTHORITY.md interface is implemented in 0.1-dev2: kit journal (exact binding), detached r13704+ worker, kit status (LOST never resubmitted, budget kill), CANCELLED only after confirmed release, quota from colab_cli consumption info plus the owner's ledger.",
+      "plane": "oorexx_gpu_colab v0.1-dev2"
+    },
+    {
+      "topic": "session",
+      "aliases": [
+        "ColabSessionControl",
+        "allocate",
+        "release",
+        "confirm",
+        "unassign",
+        "reap"
+      ],
+      "rule": "Replaces the estate runner oorexx_colab_job. Allocation calls google-colab-cli's own `new` through the bridge. Release calls the library `stop`, then requires the endpoint to be gone from list_assignments; if not, unassigns the recorded endpoint directly and checks again. The CLI's own stop does nothing when the local record is missing. Reaper releases only sessions this provider started.",
+      "plane": "oorexx_gpu_colab v0.1-dev2"
+    },
+    {
+      "topic": "worker",
+      "aliases": [
+        "colab_worker.rex",
+        "session.txt",
+        "RELEASE_CONFIRMED"
+      ],
+      "rule": "Order: session name recorded before allocation; allocate; endpoint recorded; execute; release and confirm whatever happened; outcome last. SUCCEEDED only with a confirmed release; otherwise FAILED RELEASE_UNCONFIRMED with no result.",
+      "plane": "oorexx_gpu_colab v0.1-dev2"
+    },
+    {
+      "topic": "execution",
+      "aliases": [
+        "ColabKernel",
+        "ColabMatrixOperation",
+        "resident objects",
+        "no uploaded Python"
+      ],
+      "rule": "ChatGPT's typed library calls: no .py uploaded, hex-quoted strings (no injection), CUDA required, GPU model and VRAM checked, TF32 off (EXACT), CUDA events around the matmul in one request. 0.1-dev2: FLOAT32 inputs as exact canonical bytes via torch.frombuffer; output returned as values and as the VM's bytes.",
+      "plane": "oorexx_gpu_colab v0.1-dev2"
+    },
+    {
+      "topic": "receipts",
+      "aliases": [
+        "RECEIPT",
+        "OUTPUT_INTEGRITY",
+        "bytes"
+      ],
+      "rule": "The provider checks every output value against the VM's bytes and hashes the bytes with the estate crypto package before committing; any mismatch FAILS OUTPUT_INTEGRITY. Storage Fabric not bound: RECEIPT is LOCAL-VERIFIED and says so.",
+      "plane": "oorexx_gpu_colab v0.1-dev2"
+    },
+    {
+      "topic": "quota",
+      "aliases": [
+        "compute units",
+        "CHARGED_SECONDS",
+        "ledger"
+      ],
+      "rule": "Compute-unit balance, hourly rate and assignment count from colab_cli. CHARGED_SECONDS is UNKNOWN (no per-session charge reported). Session seconds, including failed jobs, go to the owner's daily ledger.",
+      "plane": "oorexx_gpu_colab v0.1-dev2"
+    },
+    {
+      "topic": "interpreters",
+      "aliases": [
+        "r13704",
+        "r13196",
+        "bridge"
+      ],
+      "rule": "Provider class runs on r13196. Worker and control program need ooRexx r13704+ with Josep Maria Blasco's ooRexx/Python bridge and google-colab-cli in the bridge's Python (worker_rexx in the config).",
+      "plane": "oorexx_gpu_colab v0.1-dev2"
+    },
+    {
+      "topic": "qualification",
+      "aliases": [
+        "33 PASS",
+        "49 PASS",
+        "6 PASS",
+        "FIXTURE"
+      ],
+      "rule": "test_colab.rex 33 PASS (ChatGPT's, adapted). test_provider.rex 49 PASS (whole lifecycle, FIXTURE). test_release_library.rex 6 PASS (real colab_cli stop code). Lint clean. No live Colab run yet: CODEX-PC REQ-00007687 (named-session canary), then the full lifecycle.",
+      "plane": "oorexx_gpu_colab v0.1-dev2"
+    },
+    {
+      "topic": "limits",
+      "aliases": [
+        "FLOAT64",
+        "65536",
+        "not claimed"
+      ],
+      "rule": "EXACT FLOAT32 only; FLOAT64 needs its own receipt check. Inline tensors up to 65,536 elements. No Storage Fabric. Not yet live.",
+      "plane": "oorexx_gpu_colab v0.1-dev2"
+    }
+  ]
+}
