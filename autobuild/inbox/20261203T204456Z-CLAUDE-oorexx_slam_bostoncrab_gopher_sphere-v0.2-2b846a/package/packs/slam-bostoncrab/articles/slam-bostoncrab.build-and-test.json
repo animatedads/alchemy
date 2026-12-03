@@ -1,0 +1,60 @@
+{
+ "kind": "article",
+ "id": "slam-bostoncrab.build-and-test",
+ "sphere": "slam-bostoncrab",
+ "version": "0.2",
+ "section": "operations",
+ "title": "Building, testing and submitting a version",
+ "authority": "project-artifact",
+ "summary": "Sources: concepts.src, lexicon.src, lexicon_uk.src, rules.src, qa_rules.src and wordnet/*_wn.src are compiled by compile.rex into concepts.words, lexicon.words and rules.words. The WordNet sources are imported once from Open English WordNet 2025 held in SQLite through the estate's Rexx/SQL backend (DatabaseBackendSelector, provider REXXSQL-SQLITE): wordnet/build_oewn.rex and wordnet/load_sql.rex rebuild the 33 MB database, which is not shipped; wordnet/reimport.sh runs the import from the words the stories and orders use (orders/order_vocab.txt adds order words). wordnet/wn_map.words records which words were imported and must name only concepts the concept files define. Environment for tests: ALCHEMY_REPO_ROOT set to an alchemy checkout, RT_SRC to its packages/oorexx_reasoned_thought_v0.1/src, REXX_PATH to the package root, its wordnet folder, its tests folder and RT_SRC. The eleven Autobuild tests, in order: rexx-pitfalls (sh tests/check_pitfalls.sh), pitfall-checker (rexx tests/check_checker.rex), module-version (rexx tests/check_module_version.rex, from v0.27), manifest (sha256sum -c --quiet MANIFEST.sha256), wn-map (sh tests/check_wn_map.sh), uk-forms (sh tests/check_uk_forms.sh), stories (sh tests/run_stories.sh), gloss-scramble (sh tests/run_scramble.sh, which renumbers concepts on purpose to prove nothing depends on their numbers), testimony-cases, qa-cases and order-cases (sh <dir>/run.sh). The package has no Python. Submit with alchemy_submit.py from an alchemy checkout: --repo . --package <dir> --submitted-by CLAUDE.",
+ "invariants": [
+  "Concept numbers are not stable: hand concepts are numbered before WordNet ones, so appending a hand concept moves every WordNet concept after it by one (Meta Muse found this in v0.25 work). Never hard-code a compiled C.nnnn; name concepts in the .src files.",
+  "A new hand concept hangs off a hand concept or an anchored one (wordnet/anchors.src), never off a WordNet concept: wordnet/reimport.sh compiles before it imports, so a pin on a WordNet concept fails a build from scratch (v0.17's fault).",
+  "Ship the current wordnet/wn_map.words with every package (v0.18 shipped a stale one).",
+  "Test on a clean copy of the package, and also import-first: link oewn.db and lib into a fresh copy, run wn_import, then compile (the order SLAM 450 uses).",
+  "Regenerate MANIFEST.sha256 last, after every file is final.",
+  "Bump the version in four places together: the folder name, integration.json's version and publish path, module_version, and the README title.",
+  "Give each internal label routine its own variable prefix: labels share the caller's variables (nameEnt once reused e).",
+  "A word wn_import.rex marks form=past may be an -ing form (lying): a rule on past forms excludes -ing.",
+  "A new order case goes in tests/run_scramble.sh's list too.",
+  "Every order runs under its own crash guard (signal on syntax): a fault in one order gives fail|n|reason and NOT CHECKED, and the batch goes on."
+ ],
+ "procedure": [
+  "Fetch alchemy main; copy the newest published package to a new version folder; bump the four version marks.",
+  "Make the change; run rexx tests/rexx_pitfalls.rex on each changed .rex and .cls.",
+  "Run the eleven tests on a clean copy, then the import-first build.",
+  "Regenerate MANIFEST.sha256; submit; read the receipt in autobuild/receipts; update this sphere in the same piece of work."
+ ],
+ "topics": [
+  "build",
+  "tests",
+  "WordNet",
+  "submission"
+ ],
+ "related": [
+  "slam-bostoncrab.pitfall-lint",
+  "slam-bostoncrab.qualification"
+ ],
+ "provenance": [
+  {
+   "artifact": "packages/oorexx_slam_bostoncrab_v0.27/integration.json",
+   "sha256": "cc87f58fb89ff58b8d6391da668f683d9dcf013589cd582cb9e18ce3431f1475",
+   "claim": "Environment and the ten tests."
+  },
+  {
+   "artifact": "packages/oorexx_slam_bostoncrab_v0.27/wordnet/reimport.sh",
+   "sha256": "7c57c1ff0fc24e0b9bfc00314a3055e97a3e7c5e9ad70c4cbaafc1ebc068e082",
+   "claim": "The WordNet re-import."
+  },
+  {
+   "artifact": "packages/oorexx_slam_bostoncrab_v0.27/wordnet/anchors.src",
+   "sha256": "463fb0b3b289ac0460094bab11f4b40d1ec81cfe5c68fad2d4544a906f1d06bc",
+   "claim": "Anchored hand concepts (aircraft)."
+  },
+  {
+   "artifact": "packages/oorexx_slam_bostoncrab_v0.27/tests/check_module_version.rex",
+   "sha256": "74a9593313e4b0f2906948635ee36ca30af8d33c8d39ba693d01667b69ca1423",
+   "claim": "The module-version test."
+  }
+ ]
+}

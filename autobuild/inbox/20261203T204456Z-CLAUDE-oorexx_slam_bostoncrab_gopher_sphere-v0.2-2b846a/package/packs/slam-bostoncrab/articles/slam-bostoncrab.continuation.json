@@ -1,0 +1,36 @@
+{
+ "kind": "article",
+ "id": "slam-bostoncrab.continuation",
+ "sphere": "slam-bostoncrab",
+ "version": "0.2",
+ "section": "qualification",
+ "title": "What is open, 3 Dec 2026 (after v0.27)",
+ "authority": "project-artifact",
+ "summary": "Done in v0.27 (Claude (Opus 5.5)), ALCHEMYFETCH's readings (REQ-00003421, from the ALCHEMYFETCH chat, lane browser-ui-fixtures): 'Fetch the README' with several READMEs is AMBIGUOUS; BSF4ooRexx is a name; 'read me X' reads as 'read X'; a Message section gives kind|n|message after its order| line (not message|n|..., which would have broken SLAM 450's reader). Open from that list: 5, 'X was at https://...' silently unread, is not reproduced (both such lines in orders/fetch2 are read, in v0.26 too); ALCHEMYFETCH is asked for the failing line. v0.28 (Meta Muse, reviewed and integrated by Claude (Opus 5.5)): the story 'Mara and the Five Stones' by Meta AI; D1 inline dialogue as speech and checkSpeech recording an unknown location as unknown, not false; D2 a number list attached to the count before it; D3 a mass noun as a copula complement; D4 'is called <name>'; D6 nounSense, the noun sense that is part of something in the scene (river bank by water); D7 realiser past forms; vocab_probe.rex. Muse's files are in boston-crab-muse-changes-v0.25.zip, held by Tom Dyer; Muse built them on v0.24 and called them v0.25, a number since used. To do in v0.28: rebase onto v0.27 (Muse's files are on v0.24); take Mara's words through wordnet/reimport.sh instead of mara_additions with hard-coded concept numbers, and drop the step in run_stories.sh that re-applies them. Older: a story's passive is unread (the realiser cannot say one; v0.27 reads it in orders only); the stories' 66 vocabulary gaps found by vocab_probe (for, when); Ukrainian clauses read word by word, not parsed for who does what; reports in English only; independent order cases still wanted.",
+ "invariants": [
+  "Credit the Mara story to Meta AI.",
+  "Meta Muse's v0.25 commit (72c874b, never pushed) is not a submission; the version it becomes is v0.28.",
+  "Nothing of Muse's work goes in with a hard-coded concept number."
+ ],
+ "procedure": [
+    "v0.28: needs the zip from Tom Dyer."
+ ],
+ "topics": [
+  "backlog",
+  "ALCHEMYFETCH",
+  "Meta Muse",
+  "Mara"
+ ],
+ "related": [
+  "slam-bostoncrab.orders",
+  "slam-bostoncrab.build-and-test",
+  "slam-bostoncrab.start"
+ ],
+ "provenance": [
+  {
+   "artifact": "packages/oorexx_slam_bostoncrab_v0.27/README.md",
+   "sha256": "4264153dbe0c2b85a94939bd6fce44912fcfee2041dc1871a0cda589f74f5123",
+   "claim": "v0.21 fetch reading that the five readings report on."
+  }
+ ]
+}
