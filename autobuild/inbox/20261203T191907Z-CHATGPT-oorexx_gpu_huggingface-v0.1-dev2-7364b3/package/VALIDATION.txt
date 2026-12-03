@@ -1,0 +1,105 @@
+ooRexx 5.3.0 r13196 (native controller fixtures; no physical GPU)
+PASS: read official Hub response
+PASS: included base
+PASS: actual current
+PASS: consumed within window
+PASS: authority reset
+PASS: does not invent reservation
+PASS: does not fabricate per-job charge
+PASS: actual cumulative paid use
+PASS: large tier cost
+PASS: large correct GiB boundary
+PASS: xlarge double cost
+PASS: exact quota admission advisory
+PASS: insufficient quota fails closed
+PASS: double quota considered
+PASS: fresh window
+PASS: no invented midnight reset
+PASS: unknown paid usage fails closed
+PASS: paid usage observed
+PASS: no credit spillover
+PASS: reject malformed quota
+PASS: reject malformed quota
+PASS: reject malformed quota
+PASS: reject malformed quota
+PASS: reject malformed quota
+PASS: reject malformed quota
+PASS: reject malformed quota
+PASS: reject malformed quota
+PASS: reject malformed quota
+PASS: reject malformed quota
+PASS: unknown on AUTH
+PASS: no dispatch on AUTH
+PASS: unknown on REDIRECT
+PASS: no dispatch on REDIRECT
+PASS: unknown on ERROR
+PASS: no dispatch on ERROR
+PASS: unknown on OVERSIZE
+PASS: no dispatch on OVERSIZE
+PASS 37 native quota assertions. Fixture only; no account read.
+PASS: wire operation
+PASS: wire values
+PASS: wire shape
+PASS: wire budget
+PASS: wire device requirement
+PASS: uncommitted result
+PASS: typed result
+PASS: no fabricated billable time
+PASS: observed accelerator kind
+PASS: reject mismatched id
+PASS: reject mismatched device_type
+PASS: reject mismatched dtype
+PASS: reject mismatched meter_source
+PASS: reject mismatched cleanup
+PASS: reject mismatched actual_precision
+PASS: reject mismatched operation_id
+PASS: reject zero duration
+PASS: reject over budget
+PASS: reject shape mismatch
+PASS: reject output count mismatch
+PASS: reject unsupported model before dispatch
+PASS: reject unsupported precision before dispatch
+PASS: reject wrong output before dispatch
+PASS: reject duration above envelope before dispatch
+PASS 24 native matrix protocol assertions. Fixture only.
+PASS: actual HFSpaceJobRunner, fixed operation, endpoint and included accounting
+PASS: exact worker evidence and typed output
+PASS: invalid task did not dispatch
+PASS: insufficient quota did not dispatch
+PASS: ambiguous result stays unresolved, no resubmission
+PASS 5 worker assertions. Existing runner executed over fixture, no remote GPU.
+GpuDetachedProvider: Foreign Runtime crypto not installed rc=43 line 146 SYNTAX 
+PASS: fixture quota
+PASS: native detached submit
+SUCCEEDED
+PASS: verified commit
+PASS: typed output
+PASS: no invented charges
+PASS: reservation released
+PASS: same id attaches to completed job
+GpuDetachedProvider: Foreign Runtime crypto not installed rc=43 line 146 SYNTAX 
+PASS: fresh provider attaches
+GpuDetachedProvider: Foreign Runtime crypto not installed rc=43 line 146 SYNTAX 
+PASS: remote ambiguous
+PASS: ambiguous reservation retained
+PASS: no redispatch
+PASS: account prevents another dispatch
+PASS: uncertain cancellation not claimed
+GpuDetachedProvider: Foreign Runtime crypto not installed rc=43 line 146 SYNTAX 
+PASS: remote byte mismatch rejected
+PASS: terminal failure releases reservation
+GpuDetachedProvider: Foreign Runtime crypto not installed rc=97 line 148 SYNTAX 
+PASS: pre-effect cancellation confirmed by worker
+PASS: pre-effect cancellation no remote dispatch
+PASS: pre-effect cancel releases reservation
+PASS 18 managed provider assertions; no physical GPU
+ooRexx Git 17d0d8c3a3ea2ce6e4c63fa31a62d837b11d3820, upstream bridge 11020abea554d6392e2f27c3cd50b7be3ad102e3, mock CUDA
+PASS: real embedded Rexx round trip, mock CUDA and event sequence
+PASS: CPU-only refusal before any matmul
+PASS: request identity mismatch fails closed
+PASS: budget mismatch fails closed
+PASS 4 embedded upstream bridge tests; mocked CUDA, no device usage.
+PASS: actual native HTTPS API Client, Gradio SSE, upstream ooRexx/Python bridge, mock CUDA oracle
+Live account quota, Space deployment and physical GPU: NOT RUN. Storage Fabric: NOT BOUND. Shared detached provider kit: BOUND. Local accelerated SHA-256 loader fell back to native ooRexx; inspect worker platform before large inputs.
+
+Repeated managed detached suite on Git-built ooRexx 17d0d8c (r0): PASS 18/18.
