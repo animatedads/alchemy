@@ -1,0 +1,45 @@
+{
+ "kind": "article",
+ "id": "slam-bostoncrab.continuation",
+ "sphere": "slam-bostoncrab",
+ "version": "0.6",
+ "section": "qualification",
+ "title": "What is open, 4 Dec 2026 (after v0.31)",
+ "authority": "project-artifact",
+ "summary": "Done in v0.31 (Claude (Opus 5.5)): the five rules that close the reasoning gap Meta AI exposed with, and named after, 'Barnaby and the Three Tide Keys, v2' (HOLDS, NEED, ONLY, TIME, WHEN, in story_rules.cls). v2 went from 0 findings to 13, and all five planted faults are found, plus two inconsistencies the story carries from v1. Done in v0.30: Barnaby's vocabulary. Done in v0.29: the WordNet vocabulary rebuilds from nothing. Open: 1, 'Sal gave Barnaby a shrimp' (two objects) is unread, so HOLDS cannot count a gift. 2, 'it' across sentences (Barnaby v1 'took it out' read 'it' as the door, which gives one wrong HOLDS finding). 3, the realiser says 'Tuesday Barnaby was hungry' for a claim with a time, and 'Barnaby had the keys' where the count matters (the finding states the number itself). 4, HOLDS tracks counts per holder and kind only; the members (which keys) are not tracked. 5, WHEN reads only '<time> when S'; 'when S, T' and 'S when T' are not read. 6, ALCHEMYFETCH reading 5; 'Mara say'; questions in speech; story passives; Ukrainian clauses word by word; English-only reports. A v3 of Barnaby from Meta AI that tests the rules staying quiet is suggested in the report sent to Tom Dyer.",
+ "invariants": [
+  "Credit the Mara story to Meta AI and the v0.28 reader changes to Meta Muse.",
+  "Nothing goes in with a hard-coded concept number."
+ ],
+ "procedure": [
+  "Start with item 1: a gift is the commonest change of holding the rules cannot yet count."
+ ],
+ "topics": [
+  "backlog",
+  "story rules",
+  "Barnaby",
+  "Meta AI"
+ ],
+ "related": [
+  "slam-bostoncrab.orders",
+  "slam-bostoncrab.build-and-test",
+  "slam-bostoncrab.start"
+ ],
+ "provenance": [
+  {
+   "artifact": "packages/oorexx_slam_bostoncrab_v0.31/README.md",
+   "sha256": "46cffe996e8aebf281490d8de77ce032c8646d2586b3ccbaf9d1242a759c52e1",
+   "claim": "v0.21 fetch reading that the five readings report on."
+  },
+  {
+   "artifact": "packages/oorexx_slam_bostoncrab_v0.31/vocab_probe.rex",
+   "sha256": "27d8723b39435e1ec25a48e6feff40c2c157f3aa7a591e0721c71a0578597725",
+   "claim": "Meta Muse's vocabulary probe."
+  },
+  {
+   "artifact": "packages/oorexx_slam_bostoncrab_v0.31/tests/expected/story_barnaby2/findings.txt",
+   "sha256": "f62ec0b11b90f62ba148de35d43d27632ea578981bcd48deeaf3a0e39077db81",
+   "claim": "Barnaby v2's 13 findings."
+  }
+ ]
+}
