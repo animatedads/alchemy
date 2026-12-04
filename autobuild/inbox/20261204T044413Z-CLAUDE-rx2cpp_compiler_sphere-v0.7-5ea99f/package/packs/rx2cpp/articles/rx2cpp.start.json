@@ -1,0 +1,73 @@
+{
+  "kind": "article",
+  "id": "rx2cpp.start",
+  "version": "0.7",
+  "sphere": "rx2cpp",
+  "section": "start",
+  "title": "Start here: what rx2cpp is and the rules every change keeps",
+  "summary": "rx2cpp compiles ooRexx 5.3 programs, routines and classes into C++17 and builds them as native ooRexx libraries (.so) that the interpreter loads like any other package. The interpreter is the oracle: compiled output must be byte-identical to interpreted output, including error messages and the order of side effects. Since 2026-12-03 the reference interpreter is ooRexx trunk r13762 (GitHub mirror github.com/ooRexx/ooRexx; Debug build for the tests, Release build for the second benchmark lane); before that r13550 (2026-11-20) and r13196. Source: github.com/animatedads/oorexx, folder oorexx2cpp; work on branch wip-2026-10-29. Continuity notes: HANDOFF_2026-10-13.md (newest sections at the end). Baseline of this sphere: commit baf9135 on wip-2026-10-29 (the gate records of db29905); its code is main 43e0018, the merge --no-ff of db29905 after the full regression (141 of 141), the ooTest CATCH / FINALLY / THROW groups, the self-build fixed point and pbench2 passed (archive: git archive --format=zip baf9135 oorexx2cpp; oorexx2cpp/ differs from main 43e0018 only in HANDOFF_2026-10-13.md and ootest/parser_bench/README.md).",
+  "procedure": [
+    "Read HANDOFF_2026-10-13.md, at least its last sections (from '## CATCH (RFE #31)'), before changing anything.",
+    "Check ooRexx trunk (git mirror) for new revisions before starting after a pause and before any interpreter ticket; a trunk change in compiled-code behaviour is ported, with a fixture, before the reference moves.",
+    "Set up the reference interpreter (rx2cpp.build-and-run), g++ 13 or clang++, and the Boost headers.",
+    "Reproduce the problem as a small .rex fixture; run it interpreted to get the oracle output.",
+    "Fix by porting the interpreter's algorithm; add the fixture to a native/test_*.sh script.",
+    "Run the affected test scripts, then the gate (rx2cpp.qualification) before merging to main."
+  ],
+  "invariants": [
+    "Byte-identical to the reference interpreter. A difference is a bug in rx2cpp unless it is listed in rx2cpp.known-differences.",
+    "Port the interpreter's own algorithm (NumberString::addSub, RexxActivation::checkFinallyExit, RexxInstructionCatch::handles, ...) step for step. Never special-case a test, never approximate.",
+    "A native fast path checks its case at run time and otherwise does exactly what the interpreter would.",
+    "Every fix comes with a fixture that compares compiled against interpreted output.",
+    "Work happens on the wip branch; main is updated only by git merge --no-ff -F <message file> of the exact gated commit, after the whole gate passed; then the merged commit is benchmarked too.",
+    "Every update credits: architecture Tom Dyer; coding ChatGPT / Claude (whoever coded it); the writer by model name; and the tools used. A model signs its own work as itself.",
+    "Commands handed to Tom Dyer go on their own lines with no trailing period."
+  ],
+  "authority": "project-artifact",
+  "topics": [
+    "baseline",
+    "rules",
+    "oracle",
+    "trunk r13762"
+  ],
+  "provenance": [
+    {
+      "artifact": "rx2cpp-baf9135.zip",
+      "sha256": "2a5664e56747568c79e84e22f0bce7e55fb8c1657da61f28a032af1e548af650",
+      "member": "oorexx2cpp/HANDOFF_2026-10-13.md",
+      "line_start": 5,
+      "line_end": 6,
+      "claim": "The oracle is the interpreter; identical means byte-identical."
+    },
+    {
+      "artifact": "rx2cpp-baf9135.zip",
+      "sha256": "2a5664e56747568c79e84e22f0bce7e55fb8c1657da61f28a032af1e548af650",
+      "member": "oorexx2cpp/HANDOFF_2026-10-13.md",
+      "line_start": 3,
+      "line_end": 3,
+      "claim": "Credits."
+    },
+    {
+      "artifact": "rx2cpp-baf9135.zip",
+      "sha256": "2a5664e56747568c79e84e22f0bce7e55fb8c1657da61f28a032af1e548af650",
+      "member": "oorexx2cpp/HANDOFF_2026-10-13.md",
+      "line_start": 1142,
+      "line_end": 1186,
+      "claim": "Reference interpreter moved to trunk r13762; builds and env files."
+    },
+    {
+      "artifact": "rx2cpp-baf9135.zip",
+      "sha256": "2a5664e56747568c79e84e22f0bce7e55fb8c1657da61f28a032af1e548af650",
+      "member": "oorexx2cpp/HANDOFF_2026-10-13.md",
+      "line_start": 1188,
+      "line_end": 1208,
+      "claim": "Gate of db29905 and its merge as 43e0018."
+    },
+    {
+      "artifact": "rx2cpp-baf9135.zip",
+      "sha256": "2a5664e56747568c79e84e22f0bce7e55fb8c1657da61f28a032af1e548af650",
+      "member": "oorexx2cpp/VERSION",
+      "claim": "Version 0.30.18."
+    }
+  ]
+}

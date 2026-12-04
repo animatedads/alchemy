@@ -1,0 +1,56 @@
+{
+  "kind": "article",
+  "id": "rx2cpp.interpreter-bugs",
+  "version": "0.7",
+  "sphere": "rx2cpp",
+  "section": "references",
+  "title": "ooRexx interpreter bugs found by rx2cpp, and checking trunk first",
+  "summary": "Compiling real code exercises the native API harder than most users and has found interpreter bugs (reproductions and patches: ootest/interpreter_bugs/). Fixed upstream: ReleaseGlobalReference (#2100, r13257), the uninit count (#2102, r13259, before we found it), SysStemSort (#2120, r13284), the per-call /proc/self/maps read (#2106, r13267). Ready to file, as recorded (Tom Dyer files; TICKET_bug2.md with ooRexx-native-arg-error.patch, verified on a trunk a4210fc build): an argument error from processArguments of a native method called by native code leaves a NativeActivation pointing at an unwound C stack. The reference is now trunk r13762, so those fixes are in the oracle; trunk changes that alter compiled-code behaviour are ported before the reference moves (r13762: ThrowObject, FR #892, #1743, #2202; same output with no change: #2199, #2180, #2200, #2198, #2179).",
+  "procedure": [
+    "Reproduce with a minimal program and a control.",
+    "Check ooRexx trunk (git mirror github.com/ooRexx/ooRexx; git-svn-id gives the revision) for a fix first.",
+    "Build trunk and run the reproduction unpatched and patched; record both results in the ticket.",
+    "If not fixed, write the ticket with the reproduction and a patch; Tom Dyer files it."
+  ],
+  "invariants": [
+    "A ticket written without checking trunk was stale once (bug 5) and must not happen again.",
+    "rx2cpp must be correct with or without an upstream fix."
+  ],
+  "authority": "project-artifact",
+  "topics": [
+    "interpreter bugs",
+    "trunk",
+    "upstream",
+    "tickets"
+  ],
+  "provenance": [
+    {
+      "artifact": "rx2cpp-baf9135.zip",
+      "sha256": "2a5664e56747568c79e84e22f0bce7e55fb8c1657da61f28a032af1e548af650",
+      "member": "oorexx2cpp/HANDOFF_2026-10-13.md",
+      "line_start": 716,
+      "line_end": 744,
+      "claim": "Interpreter bug status against trunk."
+    },
+    {
+      "artifact": "rx2cpp-baf9135.zip",
+      "sha256": "2a5664e56747568c79e84e22f0bce7e55fb8c1657da61f28a032af1e548af650",
+      "member": "oorexx2cpp/ootest/interpreter_bugs/TICKET_bug2.md",
+      "claim": "Bug 2 ticket checked against trunk a4210fc."
+    },
+    {
+      "artifact": "rx2cpp-baf9135.zip",
+      "sha256": "2a5664e56747568c79e84e22f0bce7e55fb8c1657da61f28a032af1e548af650",
+      "member": "oorexx2cpp/ootest/interpreter_bugs/BUG_REPORTS.md",
+      "claim": "Status of every bug."
+    },
+    {
+      "artifact": "rx2cpp-baf9135.zip",
+      "sha256": "2a5664e56747568c79e84e22f0bce7e55fb8c1657da61f28a032af1e548af650",
+      "member": "oorexx2cpp/HANDOFF_2026-10-13.md",
+      "line_start": 1142,
+      "line_end": 1186,
+      "claim": "Trunk r13554-r13762 changes ported or checked."
+    }
+  ]
+}

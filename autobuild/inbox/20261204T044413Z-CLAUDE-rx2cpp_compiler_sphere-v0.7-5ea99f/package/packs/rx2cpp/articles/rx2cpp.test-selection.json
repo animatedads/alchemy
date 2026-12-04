@@ -1,0 +1,47 @@
+{
+  "kind": "article",
+  "id": "rx2cpp.test-selection",
+  "version": "0.7",
+  "sphere": "rx2cpp",
+  "section": "operations",
+  "title": "Test selection by measured reads and coverage (work in progress only)",
+  "summary": "The blast-radius check (Tom Dyer's idea): ootest/test_reads.tsv records, for each test script, the tracked files it read during a full regression and its duration; ootest/test_coverage.tsv records, per C/C++ file, function ranges and the lines each script ran (tools/record_coverage.sh builds with --coverage). tools/select_tests.rex reads changed files (and changed lines) and prints RUN / ALL / NONE with a TIME estimate; tools/run_selected.sh [BASE] runs the selection, JOBS=N at a time, BASE=ALL everything. A changed function selects only the scripts that ran it (median 35 scripts against 120-133 by file); a mutation check (opMul off by one) failed 19 scripts, all among the 43 selected. For checks while working; the merge gate stays the full regression.",
+  "procedure": [
+    "Changed since main: tools/run_selected.sh",
+    "Everything, two at a time: BASE=ALL JOBS=2 tools/run_selected.sh",
+    "Refresh test_reads.tsv and test_coverage.tsv from a full regression after merging C/C++ changes."
+  ],
+  "invariants": [
+    "The coverage speaks for a BASE only while no C/C++ file differs from the commit it was measured at; otherwise the selector falls back to selection by file and says so.",
+    "Nothing runs beside a timed benchmark: a selector trial during a merge gate made the gate run again."
+  ],
+  "authority": "project-artifact",
+  "topics": [
+    "test selection",
+    "coverage",
+    "blast radius",
+    "run_selected"
+  ],
+  "provenance": [
+    {
+      "artifact": "rx2cpp-baf9135.zip",
+      "sha256": "2a5664e56747568c79e84e22f0bce7e55fb8c1657da61f28a032af1e548af650",
+      "member": "oorexx2cpp/HANDOFF_2026-10-13.md",
+      "line_start": 807,
+      "line_end": 838,
+      "claim": "Reads, coverage, selector, soundness check."
+    },
+    {
+      "artifact": "rx2cpp-baf9135.zip",
+      "sha256": "2a5664e56747568c79e84e22f0bce7e55fb8c1657da61f28a032af1e548af650",
+      "member": "oorexx2cpp/tools/select_tests.rex",
+      "claim": "The selector."
+    },
+    {
+      "artifact": "rx2cpp-baf9135.zip",
+      "sha256": "2a5664e56747568c79e84e22f0bce7e55fb8c1657da61f28a032af1e548af650",
+      "member": "oorexx2cpp/tools/run_selected.sh",
+      "claim": "Runs the selection."
+    }
+  ]
+}

@@ -1,0 +1,529 @@
+# Content of the rx2cpp sphere v0.7 (exec'd by build.py; uses sec / row / whole / article, H, PB, BASE, SHA, AN).
+# Claude (Opus 5.5), 2026-12-04. Architecture of rx2cpp: Tom Dyer.
+
+MAIN = '43e0018'
+GATED = 'db29905'
+H_CATCH = '## CATCH (RFE #31)'
+H_R13550 = '### Update 2026-11-19 (Claude (Opus 5.5)): trunk r13550'
+H_CATCHCODED = '### Update 2026-11-19, later'
+H_GATE_B446 = '### Gate 2026-11-20'
+H_FINALLY = '### Update 2026-11-20, evening'
+H_GATE_EA5 = '### Gate 2026-11-21 (Claude (Opus 5.5)): ea5e323'
+H_OPTIONS = '### Update 2026-11-21 (Claude (Opus 5.5)): ::OPTIONS'
+H_GATE_E92 = '### Gate 2026-11-21 (Claude (Opus 5.5)): e92d96a'
+H_R13762 = '### Update 2026-12-03'
+H_GATE_DB2 = '### Gate 2026-12-04'
+
+PURPOSE = ("Let an LLM continue work on rx2cpp, the ooRexx 5.3 to C++17 compiler (architecture: Tom Dyer; coding: "
+           "ChatGPT and Claude), without re-learning its rules: output byte-identical to the reference interpreter "
+           "(ooRexx trunk r13762 since 2026-12-03), the interpreter's own algorithms ported rather than approximated, "
+           "how to build, test and qualify it (the seven-step gate), how its runtime cooperates with the interpreter "
+           "(epoch, environment symbols, security managers, conditions: CATCH / FINALLY / THROW / ::OPTIONS SYNTAX), "
+           "what is known to differ, and the lessons that cost time.")
+
+START_HERE = ['rx2cpp.start', 'rx2cpp.build-and-run', 'rx2cpp.qualification', 'rx2cpp.conditions']
+
+SECTIONS = [
+    {'id': 'start', 'title': 'Start / current baseline and standing rules'},
+    {'id': 'operations', 'title': 'Building, running and testing'},
+    {'id': 'architecture', 'title': 'Architecture: lanes, native objects, interpreter cooperation, conditions'},
+    {'id': 'security', 'title': 'Security managers in compiled code'},
+    {'id': 'qualification', 'title': 'Qualification, performance and known differences'},
+    {'id': 'references', 'title': 'Interpreter bugs, upstream and people'},
+]
+
+ARTICLES = []
+
+ARTICLES.append(article(
+    'rx2cpp.start', 'start', 'Start here: what rx2cpp is and the rules every change keeps',
+    "rx2cpp compiles ooRexx 5.3 programs, routines and classes into C++17 and builds them as native ooRexx libraries "
+    "(.so) that the interpreter loads like any other package. The interpreter is the oracle: compiled output must be "
+    "byte-identical to interpreted output, including error messages and the order of side effects. Since 2026-12-03 the "
+    "reference interpreter is ooRexx trunk r13762 (GitHub mirror github.com/ooRexx/ooRexx; Debug build for the tests, "
+    "Release build for the second benchmark lane); before that r13550 (2026-11-20) and r13196. Source: "
+    "github.com/animatedads/oorexx, folder oorexx2cpp; work on branch wip-2026-10-29. Continuity notes: "
+    "HANDOFF_2026-10-13.md (newest sections at the end). Baseline of this sphere: commit " + BASE + " on wip-2026-10-29 "
+    "(the gate records of " + GATED + "); its code is main " + MAIN + ", the merge --no-ff of " + GATED + " after the "
+    "full regression (141 of 141), the ooTest CATCH / FINALLY / THROW groups, the self-build fixed point and pbench2 "
+    "passed (archive: git archive --format=zip " + BASE + " oorexx2cpp; oorexx2cpp/ differs from main " + MAIN + " only "
+    "in HANDOFF_2026-10-13.md and ootest/parser_bench/README.md).",
+    [
+        "Read HANDOFF_2026-10-13.md, at least its last sections (from '## CATCH (RFE #31)'), before changing anything.",
+        "Check ooRexx trunk (git mirror) for new revisions before starting after a pause and before any interpreter "
+        "ticket; a trunk change in compiled-code behaviour is ported, with a fixture, before the reference moves.",
+        "Set up the reference interpreter (rx2cpp.build-and-run), g++ 13 or clang++, and the Boost headers.",
+        "Reproduce the problem as a small .rex fixture; run it interpreted to get the oracle output.",
+        "Fix by porting the interpreter's algorithm; add the fixture to a native/test_*.sh script.",
+        "Run the affected test scripts, then the gate (rx2cpp.qualification) before merging to main.",
+    ],
+    [
+        "Byte-identical to the reference interpreter. A difference is a bug in rx2cpp unless it is listed in "
+        "rx2cpp.known-differences.",
+        "Port the interpreter's own algorithm (NumberString::addSub, RexxActivation::checkFinallyExit, "
+        "RexxInstructionCatch::handles, ...) step for step. Never special-case a test, never approximate.",
+        "A native fast path checks its case at run time and otherwise does exactly what the interpreter would.",
+        "Every fix comes with a fixture that compares compiled against interpreted output.",
+        "Work happens on the wip branch; main is updated only by git merge --no-ff -F <message file> of the exact gated "
+        "commit, after the whole gate passed; then the merged commit is benchmarked too.",
+        "Every update credits: architecture Tom Dyer; coding ChatGPT / Claude (whoever coded it); the writer by model "
+        "name; and the tools used. A model signs its own work as itself.",
+        "Commands handed to Tom Dyer go on their own lines with no trailing period.",
+    ],
+    ['baseline', 'rules', 'oracle', 'trunk r13762'],
+    [
+        span(H, 'The oracle is the ooRexx 5.3.0', 2, "The oracle is the interpreter; identical means byte-identical."),
+        row(H, 'Architecture: Tom Dyer. Coding: ChatGPT / Claude.', 'Credits.'),
+        sec(H, H_R13762, 'Reference interpreter moved to trunk r13762; builds and env files.'),
+        sec(H, H_GATE_DB2, 'Gate of ' + GATED + ' and its merge as ' + MAIN + '.'),
+        whole('oorexx2cpp/VERSION', 'Version 0.30.18.'),
+    ]))
+
+ARTICLES.append(article(
+    'rx2cpp.build-and-run', 'operations', 'Build a program, a package, or the compiler itself',
+    "Requirements: ooRexx 5.3 with include/oorexxapi.h (OO_ROOT names its prefix, default /usr/local); for the tests, "
+    "the reference interpreter (trunk r13762, built from the GitHub mirror with cmake, -DORX_BLD_LVL=13762 so that "
+    "rexx -v names the revision); a C++17 compiler (g++ 13 by default, CXX= chooses clang++), and the Boost headers "
+    "(libboost-dev). Whole program: native/compile_program.sh prog.rex outdir, then LD_LIBRARY_PATH=outdir rexx "
+    "outdir/prog.rex. One class package: native/build.sh pkg.cls outdir name. The compiler compiled by itself: "
+    "native/build_self.sh outdir builds outdir/librx2cppc.so and fails unless the fixed point holds; "
+    "RX2CPP_COMPILER_LIB=outdir makes build.sh generate with it. Large programs are built in parts (89dda49).",
+    [
+        "Whole program into one library and a launcher: native/compile_program.sh prog.rex outdir",
+        "Run it: LD_LIBRARY_PATH=outdir rexx outdir/prog.rex",
+        "One library per required file: RX2CPP_SEPARATE_PACKAGES=1 native/compile_program.sh prog.rex outdir",
+        "Keep a required package interpreted (BSF.CLS, python.cls, the ooTest framework): "
+        "RX2CPP_KEEP_INTERPRETED=\"ooTest.frm ooTestShim.cls FileUtils.cls\"",
+        "Keep the generated C++ for inspection: RX2CPP_KEEP_STAGE=1; per-phase timings: RX2CPP_PROGRESS=1",
+        "Tests need the interpreter's library and the source root: export REXX_LIB=$OO_ROOT/lib OO_ROOT=<prefix> "
+        "(from the oorexx2cpp folder)",
+        "Build the compiler with itself and check the fixed point: native/build_self.sh outdir",
+    ],
+    [
+        "A ::REQUIRES that is not compiled is loaded by the interpreter at run time; the build prints a warning.",
+        "By default the program and its required files share one package; RX2CPP_SEPARATE_PACKAGES=1 gives the "
+        "interpreter's visibility.",
+        "Build large libraries alone on small machines (the build machine has 2 CPUs): cc1plus was OOM-killed beside "
+        "other builds, and timings taken beside other jobs are worthless.",
+        "A library built against one interpreter's headers must not run on an interpreter whose thread-interface table "
+        "moved under the same version number (r13550 -> r13554: ThrowObject); rx_api_epoch.hpp accepts 103 to 105.",
+    ],
+    ['build', 'compile_program', 'build_self', 'environment'],
+    [
+        sec('oorexx2cpp/README.md', '## Getting started', 'Requirements and compile_program.sh usage.'),
+        sec(H, '## rx2cpp compiles itself', 'build_self.sh, RX2CPP_COMPILER_LIB, RX2CPP_PROGRESS.'),
+        sec(H, H_R13762, 'Trunk r13762 builds; interface version 105; ThrowObject.'),
+        whole('oorexx2cpp/native/compile_program.sh', 'The whole-program build.'),
+    ]))
+
+ARTICLES.append(article(
+    'rx2cpp.qualification', 'qualification',
+    'Qualify a change: the seven-step gate',
+    "The gate, in order, on one exact commit: (1) the full regression, 141 test scripts each diffing compiled against "
+    "interpreted output (tools/run_all_recording.sh, two at a time, from a snapshot, resumable on the same output "
+    "folder); (2) the ooTest groups of RFE #31 compiled against the reference (on " + GATED + ": CATCH 146/148, FINALLY "
+    "188/204, THROW 36/37, every failure a recorded gap); (3) the self-build fixed point (native/build_self.sh, 4 files "
+    "byte-identical); (4) pbench2 on the Debug and the Release reference, dumps identical first; (5) the HANDOFF gate "
+    "section and parser_bench README rows, committed; (6) git merge --no-ff -F <file> of the exact gated commit into "
+    "main, push, fetch; (7) pbench2 on the merged commit and its rows. The test selector serves work in progress, "
+    "never the gate.",
+    [
+        "Run the test scripts touched by the change first (for example native/test_program_constructs5.sh for "
+        "conditions and INTERPRET).",
+        "Full regression from a snapshot: copy the tree (or git worktree) at the commit, then "
+        "bash tools/run_all_recording.sh SNAPSHOT OUT 2 ; run it again with the same OUT to resume after the "
+        "two-hour limit (passes are kept).",
+        "ooTest groups: build the group with RX2CPP_KEEP_INTERPRETED=\"ooTest.frm ooTestShim.cls FileUtils.cls\" and run "
+        "it with LD_LIBRARY_PATH including the output directory; compare totals and failures with the interpreted run "
+        "(the group runners used so far live outside the repository: see HANDOFF '### Update 2026-11-19, later').",
+        "native/build_self.sh outdir; the script fails unless the fixed point holds.",
+        "pbench2 alone on the machine (no other job: 2 CPUs), Debug and Release reference, dumps compared first.",
+        "Before pushing main, fetch it explicitly (git fetch origin main:refs/remotes/origin/main): other projects "
+        "push to main too.",
+        "After the merge, pbench2 on the merged commit; record rows in HANDOFF and ootest/parser_bench/README.md.",
+    ],
+    [
+        "A test passes only when compiled output equals interpreted output byte for byte. A SKIP is not a PASS.",
+        "Delete old output files before a comparison: a stale dump once gave a false 'DUMPS IDENTICAL'.",
+        "Gates qualify the commit they ran on; a merge commit needs its own benchmark.",
+        "Count failures by name, not only by total: FINALLY stayed 186/204 while four of its failures had changed to "
+        "a new defect (44.1), found only by reading the reasons (fixed in " + GATED + ").",
+        "Compare benchmark ratios within one run: container spread moved an unchanged interpreter's lane by 20%.",
+    ],
+    ['regression', 'gate', 'fixed point', 'ooTest', 'CATCH', 'FINALLY', 'THROW', 'benchmark'],
+    [
+        sec(H, H_GATE_DB2, 'Gate of ' + GATED + ': regression, ooTest groups, fixed point, pbench2.'),
+        sec(H, H_GATE_E92, 'Previous gate (e92d96a against r13550), the same procedure.'),
+        sec(H, H_CATCHCODED, 'How the CATCH group is built and run compiled.'),
+        whole('oorexx2cpp/tools/run_all_recording.sh', 'Resumable full regression, N at a time.'),
+        whole('oorexx2cpp/native/build_self.sh', 'The fixed-point script.'),
+        sec(PB, '## Results', 'pbench2 rows, one per gate and merge gate.'),
+    ]))
+
+ARTICLES.append(article(
+    'rx2cpp.conditions', 'architecture',
+    'Conditions in compiled code: CATCH, FINALLY, THROW, ::OPTIONS SYNTAX, INTERPRET traps, RAISE HALT',
+    "RFE #31 (trunk r13514 onwards) added block CATCH and FINALLY clauses and the THROW instruction; rx2cpp compiles "
+    "all three, as well as ::OPTIONS condition SYNTAX, trap changes made by an INTERPRET string, and an untrapped RAISE "
+    "HALT / NOMETHOD becoming its error where it is raised (#2202, r13762). Each is a port of the interpreter's own "
+    "code (RexxInstructionCatch, RexxActivation::checkFinallyExit / finallyBeforeTrap / trapOn / trapOff / "
+    "raiseBecomesError, Activity::checkConditionSyntaxOptions). The mechanics, one per entry, are under invariants; "
+    "the gaps still open are the first invariant. Acceptance is Josep Maria Blasco's ooTest groups compiled against "
+    "the reference (CATCH 146/148, FINALLY 188/204, THROW 36/37 on " + GATED + ") plus the program_constructs fixtures.",
+    [
+        "To port a trunk change in condition handling: read the trunk commit, find the RexxActivation / Activity "
+        "function it changes, port it step for step, write a fixture run against the trunk build, add it to "
+        "native/test_program_constructs5.sh.",
+        "Run the CATCH, FINALLY and THROW ooTest groups compiled after any change here; read every failure's reason.",
+    ],
+    [
+        "Gaps recorded, not fixed: INTERPRET that calls the method's internal routines (43.1) or SIGNALs to its labels "
+        "(16.1); an EXIT or RAISE EXIT in an INTERPRET string reported as RETURN; CALL ON in an INTERPRET string; a "
+        "condition raised by the string before it ends; TRACE R (refused in compiled programs, 98.900); an interpreter "
+        "caller's traps are not visible to rx::raiseBecomesError.",
+        "A RETURN or EXIT without a value comes back from rx::interpretInActivation as rx::noResult(), which marks the "
+        "thread: code that drops such a value must clear the mark (rx::noResultPending() = false), or a later internal "
+        "call reports 44.1.",
+        "CATCH: rules/CatchClauses.cls opens and closes the clauses around DO / LOOP / SELECT; rx::CatchBlock and "
+        "MethodTraps (include/rx_object_bridge.hpp) port RexxInstructionCatch::handles / sameCode / errorNumber and "
+        "findCatch: a CATCH wins over SIGNAL ON / CALL ON of the same activation; an internal routine's own trap wins "
+        "over its caller's CATCH, an inherited one does not.",
+        "FINALLY: the clause is a lambda emitted before its block; rx::FinallyClause runs it once on every way out "
+        "(end, condition, RETURN, EXIT, LEAVE / ITERATE out, SIGNAL); rules checked at translation (99.951, 99.952) "
+        "and at run time (98.953).",
+        "THROW: rules/StmtThrow.cls; the interpreter makes the condition object (THROWN, PROPAGATED), compiled code "
+        "carries it as rx::ThrownCondition; leaving compiled code it goes through ThrowObject (interface 105, r13554).",
+        "::OPTIONS NOVALUE / ERROR / FAILURE / LOSTDIGITS / NOSTRING / NOTREADY / ALL SYNTAX or CONDITION: "
+        "native/NativePackageOptions.cls; rx::optionSyntax decides as Activity::checkConditionSyntaxOptions.",
+        "INTERPRET: the string runs in the interpreter with the activation's variables; SIGNAL ON / OFF and CALL OFF in "
+        "it change the activation's traps afterwards (rx::interpretTrapClauses, rx::applyInterpretTraps, label table "
+        "rx::InterpretLabels); in a FINALLY clause a RETURN or EXIT in the string is 98.953 (" + GATED + ").",
+        "RAISE HALT / NOMETHOD untrapped becomes its error where it is raised, with the blocks still active "
+        "(rx::raiseBecomesError, bug #2202, r13762).",
+    ],
+    ['CATCH', 'FINALLY', 'THROW', 'RFE 31', '::OPTIONS', 'INTERPRET', 'traps', '2202', 'noResult'],
+    [
+        sec(H, H_CATCH, 'What CATCH must do, from the trunk tests.'),
+        sec(H, H_R13550, 'CATCH design.'),
+        sec(H, H_CATCHCODED, 'CATCH coded: rules, CatchBlock, MethodTraps; open items.'),
+        sec(H, H_FINALLY, 'FINALLY and THROW coded; rules; acceptance.'),
+        sec(H, H_OPTIONS, '::OPTIONS condition SYNTAX compiled.'),
+        sec(H, H_R13762, 'ThrowObject, FR #892, #1743, #2202, INTERPRET traps.'),
+        whole('oorexx2cpp/rules/CatchClauses.cls', 'CATCH clause rules.'),
+        whole('oorexx2cpp/rules/StmtThrow.cls', 'THROW instruction rule.'),
+        whole('oorexx2cpp/native/NativePackageOptions.cls', '::OPTIONS condition policies.'),
+        whole('oorexx2cpp/hybrid/rules/HybridInterpret.cls', 'INTERPRET emission: label table, FINALLY exit, no-result mark.'),
+        row('oorexx2cpp/include/rx_object_bridge.hpp', 'struct CatchBlock {', 'rx::CatchBlock.'),
+        row('oorexx2cpp/include/rx_object_bridge.hpp', 'template <class Code> struct FinallyClause {', 'rx::FinallyClause.'),
+        row('oorexx2cpp/include/rx_object_bridge.hpp', 'inline void raiseBecomesError(RaiseToCaller &r) {', 'rx::raiseBecomesError (#2202).'),
+        row('oorexx2cpp/include/minirexx_runtime.hpp', 'inline Value noResult() {', 'rx::noResult marks the thread.'),
+        whole('oorexx2cpp/native/fixtures/program_constructs/finally_interpret_return.rex', 'Fixture for the 44.1 fix.'),
+        whole('oorexx2cpp/native/fixtures/program_constructs/interpret_traps.rex', 'Fixture for INTERPRET traps.'),
+        whole('oorexx2cpp/native/fixtures/program_constructs/raise_halt_error.rex', 'Fixture for #2202, cases A-J.'),
+        whole('oorexx2cpp/native/test_program_constructs5.sh', 'Script running the ::OPTIONS and r13762 fixtures.'),
+    ]))
+
+# Carried from v0.6 (summaries as they were; provenance recomputed against the new archive).
+CARRY = {
+    'rx2cpp.lanes': [
+        sec(H, "## Performance: the IBM REXX compiler's techniques", 'Native fast paths keep interpreter results byte for byte.'),
+        whole('oorexx2cpp/native/NativeLibraryEmitter.cls', 'Native library emitter: dispatch tables, constants, PROTECTED handling.'),
+        whole('oorexx2cpp/native/fixtures/program_constructs/string_match.rex', 'Native STARTSWITH / ENDSWITH / MAKEARRAY, identical to the interpreter.'),
+        whole('oorexx2cpp/native/fixtures/program_constructs/nil_compare.rex', 'Comparisons with .nil answered natively, identical to the interpreter.'),
+        whole('oorexx2cpp/native/fixtures/cycles_array/xheap.rex', 'A cycle through a natively made Array subclass is collected.'),
+        whole('oorexx2cpp/native/fixtures/program_constructs/stem_object_values.rex', 's.[tail] = object and ITEMS answered by the native stem.'),
+        whole('oorexx2cpp/native/fixtures/program_constructs/collection_union.rex', 'StringTable / Directory UNION natively, interpreter order.'),
+        whole('oorexx2cpp/native/fixtures/program_constructs/internal_exit.rex', 'EXIT in internal routines reached by CALL without a C++ exception.'),
+    ],
+    'rx2cpp.epoch': [
+        whole('oorexx2cpp/include/rx_api_epoch.hpp', 'Epoch design, PURE/BUMPS lists (ThrowObject bumps) and static asserts.'),
+        sec(H, '## The interpreter epoch and environment symbols', 'Epoch and environment-symbol cache summary.'),
+    ],
+    'rx2cpp.environment-symbols': [
+        sec(H, '## The interpreter epoch and environment symbols', 'Environment cache, calibration, fixed class tables taken at load.'),
+        row('oorexx2cpp/include/rx_object_bridge.hpp', 'struct FixedClassTables {', 'FixedClassTables: copies taken once, read with StringTableAt.'),
+        whole('oorexx2cpp/native/fixtures/program_constructs/env_epoch.rex', 'Fixture for the cache with method entries and UNKNOWN.'),
+        row('oorexx2cpp/include/rx_api_epoch.hpp', 'struct QuietEpoch {', 'QuietEpoch: a kept lookup does not move the epoch.'),
+    ],
+    'rx2cpp.security-managers': [
+        sec(H, '## Security managers in compiled code', 'Every check, manager taken at activation start, checked cases, gaps.'),
+        whole('oorexx2cpp/native/fixtures/program_constructs/security_manager.rex', 'Fixture identical to the interpreter.'),
+        whole('oorexx2cpp/native/fixtures/program_constructs/security_same_activation.rex', 'Same-activation protected send not checked; later routine checked.'),
+        whole('oorexx2cpp/native/fixtures/program_constructs/security_internal_sends.rex', 'Protected MAKESTRING and = reached by language operations.'),
+        row('oorexx2cpp/native/test_program_constructs3.sh', 'check security_manager ', 'Test script running the security fixtures.'),
+    ],
+}
+for aid, prov in CARRY.items():
+    a = json.load(open(os.path.join(V6, 'packs', 'rx2cpp', 'articles', aid + '.json')))
+    a['version'] = VERSION
+    a['provenance'] = prov
+    if aid == 'rx2cpp.epoch':
+        a['summary'] += (" Interface version 105 (trunk r13554, r13568) adds ThrowObject (it bumps the epoch); "
+                         "rx_api_epoch.hpp accepts versions 103 to 105.")
+    ARTICLES.append(a)
+
+ARTICLES.append(article(
+    'rx2cpp.performance', 'qualification', 'Performance: where compiled code wins and how it was measured',
+    "Gains come from not tokenising, direct calls and the IBM REXX/370 compiler's techniques (Tom Dyer's brief): stems "
+    "as arrays, machine-integer loop counters and operators, native registers. A "
+    "callgrind-led series (2026-10-29 to 11-06) cut the native compiler compiling rexxcps.rex from 6,705 M to "
+    "2,968 M instructions (-55.7%; steps in the HANDOFF sections cited) and pbench2 one pass 50.94 G -> 40.88 G. "
+    "Benchmark pbench2 (Josep Maria Blasco's Rexx Parser benchmark, 3 passes): on " + GATED + " against trunk r13762, "
+    "Debug 24.8 s compiled against 101.9 s interpreted (4.11x), Release 23.1 s against 33.9 s (1.47x). These rows "
+    "start a new baseline: r13640 changed the interpreter's memory allocator and the Release interpreted lane fell "
+    "from ~52-61 s (r13550) to 33.9 s while the compiled lane went 24.8 -> 23.1 s; ratios against r13550 rows are not "
+    "comparable. Merge gate of main " + MAIN + ": 4.05x Debug, 1.48x Release. Quote the Release ratio.",
+    None,
+    [
+        "Every fast path keeps the interpreter's results byte for byte; it checks its case at run time and otherwise "
+        "falls back; it needs a fixture that fails when the path is not taken, or a profile that shows it taken.",
+        "Time on an idle machine, one job at a time; report interpreted and compiled side by side, Debug and Release.",
+        "Report numbers with the commit and the reference interpreter they were measured on.",
+        "When a ratio moves by less than ~6%, the check is a same-host interleaved A/B of the two libraries.",
+        "Use callgrind (valgrind --tool=callgrind; callgrind_annotate --tree=caller) on one pass: instruction counts "
+        "are exact and unaffected by load.",
+    ],
+    ['performance', 'benchmark', 'pbench2', 'callgrind', 'rexxcps', 'allocator'],
+    [
+        sec(H, '## Compact strings (2026-10-29)', 'Compact strings: Value 56 bytes, rexxcps instructions.'),
+        sec(H, '## BIF dispatch without strlen chains', 'The callgrind series, instruction counts per commit, rexxcps 1.16x.'),
+        sec(H, '## Call-path costs (callgrind, 2026-10-27)', 'Earlier call-path work.'),
+        sec(H, '## Trips to the interpreter (2026-10-24)', 'Trip cost and counting.'),
+        row(PB, '2026-12-04, db29905 (wip;', 'pbench2 Debug r13762 row, new baseline.'),
+        row(PB, '2026-12-04, db29905, **Release interpreter**', 'pbench2 Release r13762 row.'),
+        row(PB, '2026-12-04, 43e0018 (main', 'Merge gate, Debug r13762: 4.05x.'),
+        row(PB, '2026-12-04, 43e0018, **Release interpreter**', 'Merge gate, Release r13762: 1.48x.'),
+        sec(H, H_GATE_EA5, 'A/B check method: no cost from FINALLY / THROW; container spread.'),
+    ]))
+
+ARTICLES.append(article(
+    'rx2cpp.test-selection', 'operations', 'Test selection by measured reads and coverage (work in progress only)',
+    "The blast-radius check (Tom Dyer's idea): ootest/test_reads.tsv records, for each test script, the tracked files "
+    "it read during a full regression and its duration; ootest/test_coverage.tsv records, per C/C++ file, function "
+    "ranges and the lines each script ran (tools/record_coverage.sh builds with --coverage). tools/select_tests.rex "
+    "reads changed files (and changed lines) and prints RUN / ALL / NONE with a TIME estimate; tools/run_selected.sh "
+    "[BASE] runs the selection, JOBS=N at a time, BASE=ALL everything. A changed function selects only the scripts that "
+    "ran it (median 35 scripts against 120-133 by file); a mutation check (opMul off by one) failed 19 scripts, all "
+    "among the 43 selected. For checks while working; the merge gate stays the full regression.",
+    [
+        "Changed since main: tools/run_selected.sh",
+        "Everything, two at a time: BASE=ALL JOBS=2 tools/run_selected.sh",
+        "Refresh test_reads.tsv and test_coverage.tsv from a full regression after merging C/C++ changes.",
+    ],
+    [
+        "The coverage speaks for a BASE only while no C/C++ file differs from the commit it was measured at; otherwise "
+        "the selector falls back to selection by file and says so.",
+        "Nothing runs beside a timed benchmark: a selector trial during a merge gate made the gate run again.",
+    ],
+    ['test selection', 'coverage', 'blast radius', 'run_selected'],
+    [
+        sec(H, '## Test selection by measured reads', 'Reads, coverage, selector, soundness check.'),
+        whole('oorexx2cpp/tools/select_tests.rex', 'The selector.'),
+        whole('oorexx2cpp/tools/run_selected.sh', 'Runs the selection.'),
+    ]))
+
+ARTICLES.append(article(
+    'rx2cpp.known-differences', 'qualification', 'Known differences from the interpreter',
+    "The authoritative list is the section 'Known differences that remain' of HANDOFF_2026-10-13.md plus the gaps "
+    "recorded in its later update sections. Among them: PARSE SOURCE in a compiled routine called by the interpreter is "
+    "a run-time error (call type unknown); a run-time error inside compiled code shows '*-* Compiled routine' instead "
+    "of the source line; a failing command under TRACE NORMAL is traced from the command helper's frame; a CALL of an "
+    "internal label inside an INTERPRET string is 43.1, a SIGNAL to one 16.1; an EXIT in an INTERPRET string run by a "
+    "FINALLY clause is reported as RETURN; CALL ON handlers for conditions inside an INTERPRET string run after the "
+    "whole string; TRACE R is refused in compiled programs (98.900); in a combined library all files share one "
+    "package; SUPER as a value is unset; REPLY runs the code before the reply on the method's own thread; GUARD WHEN "
+    "may evaluate its expression more often. RAISE HALT / NOMETHOD into an interpreted caller: since " + GATED + " "
+    "(#2202, r13762) the error is made where it is raised when compiled code knows the sender; an interpreter caller's "
+    "traps are still not visible.",
+    None,
+    [
+        "A difference not on the list is a bug: fix it or add it to the list with the reason.",
+        "Remove an entry only with a fixture that proves the behaviour now matches.",
+    ],
+    ['known differences', 'limitations', 'gaps'],
+    [
+        sec(H, '## Known differences that remain', 'Known differences that remain.'),
+        sec(H, H_R13762, '#2202 port and its gaps; INTERPRET traps not taken.'),
+        sec(H, H_GATE_DB2, 'The 16 FINALLY failures by cause.'),
+    ]))
+
+ARTICLES.append(article(
+    'rx2cpp.interpreter-bugs', 'references', 'ooRexx interpreter bugs found by rx2cpp, and checking trunk first',
+    "Compiling real code exercises the native API harder than most users and has found interpreter bugs (reproductions "
+    "and patches: ootest/interpreter_bugs/). Fixed upstream: ReleaseGlobalReference (#2100, r13257), the uninit count "
+    "(#2102, r13259, before we found it), SysStemSort (#2120, r13284), the per-call /proc/self/maps read (#2106, "
+    "r13267). Ready to file, as recorded (Tom Dyer files; TICKET_bug2.md with ooRexx-native-arg-error.patch, verified "
+    "on a trunk a4210fc build): an argument error from processArguments of a native method called by native code "
+    "leaves a NativeActivation pointing at an unwound C stack. The reference is now trunk r13762, so those fixes are "
+    "in the oracle; trunk changes that alter compiled-code behaviour are ported before the reference moves "
+    "(r13762: ThrowObject, FR #892, #1743, #2202; same output with no change: #2199, #2180, #2200, #2198, #2179).",
+    [
+        "Reproduce with a minimal program and a control.",
+        "Check ooRexx trunk (git mirror github.com/ooRexx/ooRexx; git-svn-id gives the revision) for a fix first.",
+        "Build trunk and run the reproduction unpatched and patched; record both results in the ticket.",
+        "If not fixed, write the ticket with the reproduction and a patch; Tom Dyer files it.",
+    ],
+    [
+        "A ticket written without checking trunk was stale once (bug 5) and must not happen again.",
+        "rx2cpp must be correct with or without an upstream fix.",
+    ],
+    ['interpreter bugs', 'trunk', 'upstream', 'tickets'],
+    [
+        sec(H, '## Interpreter bugs found', 'Interpreter bug status against trunk.'),
+        whole('oorexx2cpp/ootest/interpreter_bugs/TICKET_bug2.md', 'Bug 2 ticket checked against trunk a4210fc.'),
+        whole('oorexx2cpp/ootest/interpreter_bugs/BUG_REPORTS.md', 'Status of every bug.'),
+        sec(H, H_R13762, 'Trunk r13554-r13762 changes ported or checked.'),
+    ]))
+
+ARTICLES.append(article(
+    'rx2cpp.people-and-upstream', 'references', 'People, roles and related upstream work',
+    "Architecture and direction: Tom Dyer (hc3). Coding: ChatGPT sessions (object features, built-ins) and Claude "
+    "sessions (threading, operators, external libraries, numeric, signal/raise, library support, performance, security "
+    "managers, CATCH / FINALLY / THROW, ::OPTIONS SYNTAX, the trunk r13550 and r13762 moves). Josep Maria Blasco "
+    "(EPBCN) wrote the Rexx Parser and pbench2, the RFE #31 prototypes and their test groups (CATCH, FINALLY, THROW), "
+    "and RexxCallback (FR #881, Rony G. Flatscher), which rx2cpp will test rather than reimplement. The Rexx Parser is "
+    "now in trunk (extensions/parser 1.0); pbench2 keeps its pinned rexx-parser copy. SLAM (Tom Dyer's ooRexx_slam) "
+    "found dead code and runs its ooTest groups against rx2cpp-compiled routines. BSF4ooRexx (Rony G. Flatscher) and "
+    "oorexxpython are tested from compiled code.",
+    None,
+    [
+        "Credit the architecture to Tom Dyer, the coding to the model or person who did it, and the tools used, in "
+        "every update.",
+        "Do not reimplement work another contributor has in progress upstream (FR #881).",
+    ],
+    ['people', 'credits', 'FR 881', 'RFE 31', 'SLAM', 'BSF4ooRexx', 'oorexxpython'],
+    [
+        sec(H, '## Feature request #881', 'FR #881 position.'),
+        sec(H, '## BSF4ooRexx (Java) from compiled code', 'BSF4ooRexx from compiled code.'),
+        sec(H, '## Dead code removed', 'SLAM finds and SLAM ooTest groups against compiled routines.'),
+        sec(H, H_CATCH, 'RFE #31 prototypes and test groups (Josep Maria Blasco).'),
+    ]))
+
+ORDER = ['rx2cpp.start', 'rx2cpp.build-and-run', 'rx2cpp.qualification', 'rx2cpp.conditions', 'rx2cpp.lanes',
+         'rx2cpp.epoch', 'rx2cpp.environment-symbols', 'rx2cpp.security-managers', 'rx2cpp.performance',
+         'rx2cpp.test-selection', 'rx2cpp.known-differences', 'rx2cpp.interpreter-bugs', 'rx2cpp.people-and-upstream']
+ARTICLES.sort(key=lambda a: ORDER.index(a['id']))
+assert [a['id'] for a in ARTICLES] == ORDER
+
+LESSONS_ADD = [
+    {'topic': 'failures by name',
+     'rule': "Compare test-group failures by name and reason, not by count: FINALLY stayed 186/204 while four failures "
+             "had become a new 44.1 defect (the no-result mark left by a dropped INTERPRET RETURN)."},
+    {'topic': 'dropped no-result value',
+     'rule': "rx::noResult() marks the thread (noResultPending); code that drops such a value must clear the mark, or "
+             "the next internal call reports 44.1 'No data returned from function'."},
+    {'topic': 'fast path never taken',
+     'rule': "An early return inside a switch on the name's length hid quickStringBif's SUBSTR path for weeks; a fast "
+             "path needs a fixture that fails when the path is not taken, or a profile that shows it taken."},
+    {'topic': 'copy in a hot accessor',
+     'rule': "After compact strings, rxbif's str() helper returned a copy: the self-compile got 46% slower (callgrind: "
+             "3.75 G of 10.5 G instructions). After a change to a runtime type, syntax-check every tracked C++ source."},
+    {'topic': 'unbuilt commit',
+     'rule': "6b9b0cd was committed unbuilt and segfaulted three scripts; the regression caught it. Build before commit."},
+    {'topic': 'allocator moves the baseline',
+     'rule': "Trunk r13640 changed the memory allocator: interpreted pbench2 lanes got much faster, so ratios fell with "
+             "no compiled-code change. Start a new baseline when the reference moves; compare within one run."},
+    {'topic': 'interface table under one version',
+     'rule': "r13554 inserted ThrowObject after RaiseConditionObject under the same interface version as r13550: a "
+             "library built against one must not run on the other."},
+]
+
+CONTINUITY_DROP = ('baseline', 'oracle', 'fixed point', 'regression', 'pbench2', 'trunk')
+CONTINUITY_ADD = [
+    {'topic': 'baseline',
+     'value': "rx2cpp " + BASE + " on wip-2026-10-29 (gate records of " + GATED + "); code = main " + MAIN + ", the merge "
+              "--no-ff of " + GATED + "; VERSION 0.30.18", 'sha256': SHA},
+    {'topic': 'oracle',
+     'rule': "The reference interpreter is the oracle; compiled output must be byte-identical. Reference: ooRexx trunk "
+             "r13762 (2026-12-03; Debug for tests, Release as the second benchmark lane); before: r13550, r13196."},
+    {'topic': 'fixed point',
+     'rule': "native/build_self.sh: native and interpreted compiler output byte-identical; on " + GATED + " "
+             "librx2cppc.so 814 s, native 170 s, interpreted 300 s."},
+    {'topic': 'regression',
+     'rule': "141 test scripts (native/test_*.sh, tests/test_*.sh), tools/run_all_recording.sh SNAPSHOT OUT 2, resumable "
+             "on the same OUT; " + GATED + ": 141 of 141 in two sittings."},
+    {'topic': 'ooTest RFE 31 groups',
+     'rule': "Compiled against r13762 on " + GATED + ": CATCH 146/148, FINALLY 188/204, THROW 36/37; every failure a "
+             "recorded gap (INTERPRET labels, EXIT as RETURN, TRACE R, THROW TEST_PARSE_ERRORS)."},
+    {'topic': 'pbench2',
+     'rule': "Rexx Parser benchmark on " + GATED + " (r13762, new baseline after the r13640 allocator): Debug 24.8 s "
+             "compiled / 101.9 s interpreted (4.11x), Release 23.1 / 33.9 s (1.47x), dumps identical over 162,260 "
+             "elements."},
+    {'topic': 'trunk',
+     'rule': "Check ooRexx trunk (git mirror github.com/ooRexx/ooRexx) before any interpreter ticket and after a pause. "
+             "Fixed upstream: r13257 #2100, r13259 #2102, r13267 #2106, r13284 #2120. Ported from r13554-r13762: "
+             "ThrowObject (interface 105), FR #892, #1743, #2202."},
+    {'topic': 'test selection',
+     'rule': "tools/run_selected.sh [BASE] runs the scripts whose measured reads or coverage (ootest/test_reads.tsv, "
+             "ootest/test_coverage.tsv) touch the changed files or functions; BASE=ALL JOBS=2 runs everything. For "
+             "work in progress; the gate stays the full regression."},
+    {'topic': 'gate order',
+     'rule': "Full regression; ooTest CATCH / FINALLY / THROW; self-build fixed point; pbench2 Debug and Release; "
+             "HANDOFF and README rows; merge --no-ff -F <file> of the gated commit; merge-gate pbench2 and its rows."},
+]
+
+README = """# rx2cpp compiler sphere v0.7
+
+Knowledge and continuity sphere for **rx2cpp**, the ooRexx 5.3 to C++17 compiler
+(github.com/animatedads/oorexx, folder `oorexx2cpp`).
+
+Architecture: Tom Dyer. Coding: ChatGPT and Claude. Sphere written by Claude (Opus 5.5).
+
+Grounded baseline:
+- commit `""" + BASE + """` on `wip-2026-10-29`: the gate records of `""" + GATED + """`; its code is main `""" + MAIN + """`
+  (merge --no-ff of `""" + GATED + """` after the full regression 141/141, ooTest CATCH 146/148, FINALLY 188/204,
+  THROW 36/37, the self-build fixed point and pbench2 passed; reference interpreter ooRexx trunk r13762)
+- artifact `""" + AN + """`, made with
+  `git archive --format=zip """ + BASE + """ oorexx2cpp > """ + AN + """`
+- SHA-256 `""" + SHA + """`
+
+Every article's `provenance[]` names a member of that archive (with lines where the claim is a section or a row).
+The archive is not vendored here; regenerate it from the repository with the command above and check the digest.
+
+This sphere is documentation/continuity, not the compiler. It inherits the shared ooRexx source-navigation
+services of the `oorexx` sphere.
+
+Start:
+
+    gopher --profile rx2cpp context rx2cpp --full
+    gopher --profile rx2cpp search 'FINALLY' --sphere rx2cpp
+
+Articles: start, build-and-run, qualification, conditions, lanes, epoch, environment-symbols, security-managers,
+performance, test-selection, known-differences, interpreter-bugs, people-and-upstream.
+Corpora: rx2cpp.lessons, rx2cpp.continuity.
+"""
+
+CHANGELOG = """# Changelog
+
+## 0.7 (2026-12-04)
+- Rebased on rx2cpp """ + BASE + """ (archive sha256 """ + SHA[:8] + """...""" + SHA[-6:] + """): the gate records of
+  """ + GATED + """, merged to main as """ + MAIN + """. Reference interpreter now ooRexx trunk r13762 (was r13196 in 0.6).
+- New article conditions: CATCH / FINALLY / THROW (RFE #31), ::OPTIONS condition SYNTAX, INTERPRET traps, #2202,
+  the no-result mark fix (""" + GATED + """).
+- New article test-selection: reads and coverage, run_selected.sh (work in progress only).
+- qualification: the seven-step gate (141 scripts; ooTest CATCH 146/148, FINALLY 188/204, THROW 36/37; fixed point;
+  pbench2 Debug and Release; records; merge --no-ff -F; merge-gate pbench2).
+- performance: the callgrind series (rexxcps compile 6,705 M -> 2,968 M); pbench2 new baseline on r13762
+  (4.11x Debug, 1.47x Release; the r13640 allocator).
+- known-differences, interpreter-bugs, people-and-upstream, build-and-run, epoch updated; 7 lessons added;
+  continuity records replaced (baseline, oracle, fixed point, regression, pbench2, trunk) and added (ooTest, gate order).
+- Provenance recomputed from section headings and rows of the new archive.
+- README of 0.6 still named the 0.4 baseline (e3d8d00) while its articles used 462b445: corrected here.
+
+"""
+
+RUN_SH = """#!/bin/sh
+set -eu
+: "${GOPHER:?set GOPHER to LLM Gopher v0.21+}"
+T=${TMPDIR:-/tmp}/rx2cpp-sphere.$$
+"$GOPHER" --profile rx2cpp context rx2cpp --full > $T.ctx
+for id in """ + ' '.join(ORDER) + """; do
+    grep -q "\\"$id\\"" $T.ctx || { echo "FAIL context lacks $id"; exit 1; }
+done
+for term in baseline 'merged commit' 'flat profiles' 'security manager' epoch 'fixed point' trunk pbench2 plan42 \\
+            CATCH FINALLY THROW 'no-result' r13762 allocator 'test selection'; do
+    "$GOPHER" --profile rx2cpp search "$term" --sphere rx2cpp > $T.s
+    grep -q '"class": "FOUND"' $T.s || { echo "FAIL search $term"; exit 1; }
+done
+rm -f $T.ctx $T.s
+echo "PASS RX2CPP SPHERE v0.7"
+"""

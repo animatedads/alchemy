@@ -1,0 +1,117 @@
+{
+  "kind": "corpus",
+  "id": "rx2cpp.lessons",
+  "version": "0.7",
+  "sphere": "rx2cpp",
+  "title": "rx2cpp lessons that cost time",
+  "records": [
+    {
+      "topic": "Directory probing",
+      "rule": "Do not detect SETMETHOD entries by sending INDEX or HASINDEX: the entry's method runs. Detect object state by calibrated field offsets read without sending messages."
+    },
+    {
+      "topic": "FORWARD in a routine",
+      "rule": "FORWARD inside a ::ROUTINE helper raises 98.947; a helper that re-sends a message uses sendWith."
+    },
+    {
+      "topic": "security manager timing",
+      "rule": "An activation takes its package's security manager when it starts. Setting a manager mid-routine does not cover that routine's own calls or commands."
+    },
+    {
+      "topic": "invisible machinery",
+      "rule": "Helper routines must not use dot symbols (.context, .local): each is a LOCAL request the user's security manager would see. Use RX2CPP_CALLER_CONTEXT and RX2CPP_TAKE."
+    },
+    {
+      "topic": "string value of objects",
+      "rule": "An object's string value is REQUEST('STRING') first, then STRING with NOSTRING (RexxInternalObject::requestString); calling STRING twice printed an extra NOMETHOD message."
+    },
+    {
+      "topic": "first read of a method entry",
+      "rule": "FindClass on a name whose .environment entry is a SETMETHOD method runs it; look classes up in the package's own class directories first (packageClass)."
+    },
+    {
+      "topic": "stale comparisons",
+      "rule": "Delete previous output before comparing: an old dump file gave a false IDENTICAL."
+    },
+    {
+      "topic": "build memory",
+      "rule": "Large generated libraries (Rexx Parser) need the machine to themselves: cc1plus was OOM-killed beside other builds."
+    },
+    {
+      "topic": "stale tickets",
+      "rule": "Check ooRexx trunk before writing an interpreter ticket: bug 5 had been fixed in r13259."
+    },
+    {
+      "topic": "thread interface size",
+      "rule": "RexxThreadInterface ends with four object fields (RexxNil, RexxTrue, RexxFalse, RexxNullString); the size assert counts them."
+    },
+    {
+      "topic": "line endings",
+      "rule": "A source file ending in a lone CR (the Rexx Parser's Elements.cls) needs a final LF added when copied for a build."
+    },
+    {
+      "topic": "allocation changes collection timing",
+      "rule": "Allocating interpreter objects where the interpreter allocates none (copies of a package's class tables at each first class lookup) changes when an object becomes collectable (test_object_lifetime.sh: after 1 GC instead of 2). Take such copies once at load; look up without allocating."
+    },
+    {
+      "topic": "never-kept cache",
+      "rule": ".environment always has one SETMETHOD entry (LOCAL, ActivityManager::getLocalRexx), so 'no method table' meant nothing was ever kept (3.46 million lookups a parser pass). Decide per name: a Directory runs a method entry only for a name it has no entry for. Count cache hits before trusting a cache."
+    },
+    {
+      "topic": "string compared with .nil",
+      "rule": "The String comparison methods answer a .nil operand directly (CompareOperator, notEqual, primitiveIsEqual); asking .nil for a string sent MAKESTRING (NOMETHOD) and could raise a NOSTRING the interpreter never raises."
+    },
+    {
+      "topic": "benchmark the merged commit",
+      "rule": "A gate qualifies the commit it ran on. e3d8d00 was merged on a benchmark of 61285d6; fa1179f's speed regression (55 s to 103 s on pbench2) had passed the full regression and the fixed point. After every merge, run pbench2 on the exact merged commit (e3d8d00: 54.1 s against 144.8 s interpreted, 2.68x)."
+    },
+    {
+      "topic": "exceptions in hot paths",
+      "rule": "A C++ exception scans the unwind table of every frame it crosses; a generated method body is one huge function, so each throw cost about 300,000 instructions. EXIT in internal routines threw MethodExit 9,110 times a pass of the Rexx Parser (10% of the run): a CALL now returns it through _rxExitPending."
+    },
+    {
+      "topic": "cycles through the interpreter",
+      "rule": "A native object made into an interpreter object (an interpreter Stem, StringTable, Set holds it) is held from outside; if native garbage holds that collection, neither collector can free it. Keep collections native (stem []= of an object, ITEMS, UNION) and find the roots with RX2CPP_GC_STATS=3."
+    },
+    {
+      "topic": "statistics when off",
+      "rule": "A statistic counter must cost nothing when off: test the flag before making its name (bifStatsOn). A literal name turned into std::string first cost 3.4 million allocations a pass."
+    },
+    {
+      "topic": "flat profiles",
+      "rule": "When gdb sampling shows no hotspot, callgrind's exact instruction counts and caller tree do: the remaining costs were thread-local lookups, mutexes, string copies and exception unwinding, each a few percent."
+    },
+    {
+      "topic": "memory of parallel builds",
+      "rule": "Two pbench2 builds at once run out of memory (cc1plus killed): build one at a time; a regression beside one build is fine."
+    },
+    {
+      "topic": "failures by name",
+      "rule": "Compare test-group failures by name and reason, not by count: FINALLY stayed 186/204 while four failures had become a new 44.1 defect (the no-result mark left by a dropped INTERPRET RETURN)."
+    },
+    {
+      "topic": "dropped no-result value",
+      "rule": "rx::noResult() marks the thread (noResultPending); code that drops such a value must clear the mark, or the next internal call reports 44.1 'No data returned from function'."
+    },
+    {
+      "topic": "fast path never taken",
+      "rule": "An early return inside a switch on the name's length hid quickStringBif's SUBSTR path for weeks; a fast path needs a fixture that fails when the path is not taken, or a profile that shows it taken."
+    },
+    {
+      "topic": "copy in a hot accessor",
+      "rule": "After compact strings, rxbif's str() helper returned a copy: the self-compile got 46% slower (callgrind: 3.75 G of 10.5 G instructions). After a change to a runtime type, syntax-check every tracked C++ source."
+    },
+    {
+      "topic": "unbuilt commit",
+      "rule": "6b9b0cd was committed unbuilt and segfaulted three scripts; the regression caught it. Build before commit."
+    },
+    {
+      "topic": "allocator moves the baseline",
+      "rule": "Trunk r13640 changed the memory allocator: interpreted pbench2 lanes got much faster, so ratios fell with no compiled-code change. Start a new baseline when the reference moves; compare within one run."
+    },
+    {
+      "topic": "interface table under one version",
+      "rule": "r13554 inserted ThrowObject after RaiseConditionObject under the same interface version as r13550: a library built against one must not run on the other."
+    }
+  ]
+}

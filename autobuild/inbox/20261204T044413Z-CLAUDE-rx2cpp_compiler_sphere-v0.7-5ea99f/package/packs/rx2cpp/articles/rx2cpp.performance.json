@@ -1,0 +1,99 @@
+{
+  "kind": "article",
+  "id": "rx2cpp.performance",
+  "version": "0.7",
+  "sphere": "rx2cpp",
+  "section": "qualification",
+  "title": "Performance: where compiled code wins and how it was measured",
+  "summary": "Gains come from not tokenising, direct calls and the IBM REXX/370 compiler's techniques (Tom Dyer's brief): stems as arrays, machine-integer loop counters and operators, native registers. A callgrind-led series (2026-10-29 to 11-06) cut the native compiler compiling rexxcps.rex from 6,705 M to 2,968 M instructions (-55.7%; steps in the HANDOFF sections cited) and pbench2 one pass 50.94 G -> 40.88 G. Benchmark pbench2 (Josep Maria Blasco's Rexx Parser benchmark, 3 passes): on db29905 against trunk r13762, Debug 24.8 s compiled against 101.9 s interpreted (4.11x), Release 23.1 s against 33.9 s (1.47x). These rows start a new baseline: r13640 changed the interpreter's memory allocator and the Release interpreted lane fell from ~52-61 s (r13550) to 33.9 s while the compiled lane went 24.8 -> 23.1 s; ratios against r13550 rows are not comparable. Merge gate of main 43e0018: 4.05x Debug, 1.48x Release. Quote the Release ratio.",
+  "invariants": [
+    "Every fast path keeps the interpreter's results byte for byte; it checks its case at run time and otherwise falls back; it needs a fixture that fails when the path is not taken, or a profile that shows it taken.",
+    "Time on an idle machine, one job at a time; report interpreted and compiled side by side, Debug and Release.",
+    "Report numbers with the commit and the reference interpreter they were measured on.",
+    "When a ratio moves by less than ~6%, the check is a same-host interleaved A/B of the two libraries.",
+    "Use callgrind (valgrind --tool=callgrind; callgrind_annotate --tree=caller) on one pass: instruction counts are exact and unaffected by load."
+  ],
+  "authority": "project-artifact",
+  "topics": [
+    "performance",
+    "benchmark",
+    "pbench2",
+    "callgrind",
+    "rexxcps",
+    "allocator"
+  ],
+  "provenance": [
+    {
+      "artifact": "rx2cpp-baf9135.zip",
+      "sha256": "2a5664e56747568c79e84e22f0bce7e55fb8c1657da61f28a032af1e548af650",
+      "member": "oorexx2cpp/HANDOFF_2026-10-13.md",
+      "line_start": 775,
+      "line_end": 788,
+      "claim": "Compact strings: Value 56 bytes, rexxcps instructions."
+    },
+    {
+      "artifact": "rx2cpp-baf9135.zip",
+      "sha256": "2a5664e56747568c79e84e22f0bce7e55fb8c1657da61f28a032af1e548af650",
+      "member": "oorexx2cpp/HANDOFF_2026-10-13.md",
+      "line_start": 841,
+      "line_end": 944,
+      "claim": "The callgrind series, instruction counts per commit, rexxcps 1.16x."
+    },
+    {
+      "artifact": "rx2cpp-baf9135.zip",
+      "sha256": "2a5664e56747568c79e84e22f0bce7e55fb8c1657da61f28a032af1e548af650",
+      "member": "oorexx2cpp/HANDOFF_2026-10-13.md",
+      "line_start": 657,
+      "line_end": 678,
+      "claim": "Earlier call-path work."
+    },
+    {
+      "artifact": "rx2cpp-baf9135.zip",
+      "sha256": "2a5664e56747568c79e84e22f0bce7e55fb8c1657da61f28a032af1e548af650",
+      "member": "oorexx2cpp/HANDOFF_2026-10-13.md",
+      "line_start": 571,
+      "line_end": 631,
+      "claim": "Trip cost and counting."
+    },
+    {
+      "artifact": "rx2cpp-baf9135.zip",
+      "sha256": "2a5664e56747568c79e84e22f0bce7e55fb8c1657da61f28a032af1e548af650",
+      "member": "oorexx2cpp/ootest/parser_bench/README.md",
+      "line_start": 75,
+      "line_end": 75,
+      "claim": "pbench2 Debug r13762 row, new baseline."
+    },
+    {
+      "artifact": "rx2cpp-baf9135.zip",
+      "sha256": "2a5664e56747568c79e84e22f0bce7e55fb8c1657da61f28a032af1e548af650",
+      "member": "oorexx2cpp/ootest/parser_bench/README.md",
+      "line_start": 76,
+      "line_end": 76,
+      "claim": "pbench2 Release r13762 row."
+    },
+    {
+      "artifact": "rx2cpp-baf9135.zip",
+      "sha256": "2a5664e56747568c79e84e22f0bce7e55fb8c1657da61f28a032af1e548af650",
+      "member": "oorexx2cpp/ootest/parser_bench/README.md",
+      "line_start": 77,
+      "line_end": 77,
+      "claim": "Merge gate, Debug r13762: 4.05x."
+    },
+    {
+      "artifact": "rx2cpp-baf9135.zip",
+      "sha256": "2a5664e56747568c79e84e22f0bce7e55fb8c1657da61f28a032af1e548af650",
+      "member": "oorexx2cpp/ootest/parser_bench/README.md",
+      "line_start": 78,
+      "line_end": 78,
+      "claim": "Merge gate, Release r13762: 1.48x."
+    },
+    {
+      "artifact": "rx2cpp-baf9135.zip",
+      "sha256": "2a5664e56747568c79e84e22f0bce7e55fb8c1657da61f28a032af1e548af650",
+      "member": "oorexx2cpp/HANDOFF_2026-10-13.md",
+      "line_start": 1075,
+      "line_end": 1094,
+      "claim": "A/B check method: no cost from FINALLY / THROW; container spread."
+    }
+  ]
+}
