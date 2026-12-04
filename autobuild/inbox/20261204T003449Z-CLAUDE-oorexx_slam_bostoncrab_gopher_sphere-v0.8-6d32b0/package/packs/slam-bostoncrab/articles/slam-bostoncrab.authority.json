@@ -1,0 +1,49 @@
+{
+ "kind": "article",
+ "id": "slam-bostoncrab.authority",
+ "sphere": "slam-bostoncrab",
+ "version": "0.8",
+ "section": "architecture",
+ "title": "What Boston Crab decides, and what it leaves to others",
+ "authority": "project-artifact",
+ "summary": "The reader takes text into concepts and reasons on concepts only. It never predicts strings: English comes back out by realising the concept graph (realiser.cls), so a reply can be checked against what was read. Concepts are language neutral (Tom Dyer's rule): a Ukrainian order and an English situation are compared as concepts, and the checker never notices which language either is in. The world is open: anything not ruled out counts as identifiable, and an unknown is not a false. When it cannot support an answer it says CANNOT TELL, and an order it cannot read in full is NOT FULLY CHECKED or NOT CHECKED, never CLEAR. The order checker answers one question: can the recipient resolve each reference the writer made, from where the recipient stands? It does not decide whether an order may be carried out (for fetches that is Legal Effect's rules of engagement, for SLAM 450 its own referee), and it executes nothing. From v0.31, once a story is read, story_rules.cls runs five rules over it in story order and adds findings of type RULE. HOLDS: a count stated with 'had N X' persists; acts whose rules.src rule gives the agent the thing (patient.holder<-agent) add, acts that take it away (patient.holder<-none) subtract, and the next 'had N X' is checked. A gain counts only when the thing is known not to have been the agent's, and putting a thing in one's own hand keeps it. NEED: 'needed N X to do A' against the doing of A with fewer X; sentences in a row about one act are one act. ONLY: 'Only X does A to Y' (the word only marks the proposition) against doing A to Y with something else, or with nothing said while the doer is known not to have X. TIME: arriving and leaving at the same minute with an act in between (having and being are states). WHEN: '<time> when S' gives the claim S that time; a claim narrated only at other times is unsupported, a claim narrated as not so at that time is a conflict. ACCESS (v0.32): a door is whatever is opened, closed or locked, and belongs to the place the agent last arrived at; a thing worked on there while the door is open (not a carried thing) is inside; working on a thing inside while the door is locked or closed conflicts, and so does opening a door already open; rules ('only') and habits ('every morning') change no door. Leaving a thing somewhere ('left the driftwood key in the clock', a patient and a place) puts it down, for HOLDS, TIME and ACCESS (v0.33). HOLDS unsure (v0.34): when a sentence, or the unread part of one, between two counts names the kind counted, or a gain of a thing not known to have been away lies between, a mismatch is reported as unsure with what may have changed it, not as a conflict. The reader records where each unread sentence falls among the propositions (unreadAt) for this.",
+ "invariants": [
+  "Reason on concepts, never on strings; say things back by realising concepts.",
+  "One concept for one meaning in every language: lexicon_uk.src points Ukrainian forms at the concept an English word has; it never adds Ukrainian-only concepts for things English already names.",
+  "Open world: a thing not ruled out is identifiable; unknown is not false.",
+  "An unread word or sentence is reported, never skipped: 'Situation not read' lists situation lines, NOT FULLY CHECKED lists unread words of an order.",
+  "Group and member: 'the north pylon' with two north pylons in the situation is AMBIGUOUS; 'the north pylons' names the pair and is CLEAR (Tom Dyer, v0.13).",
+  "Whether a fetch or an action is allowed is not the reader's question.",
+  "A cast name is a name even when it is also a word (Scarlet the drone is not the colour).",
+  "The story rules fire only on what the story says: an unknown never makes a conflict, so WHEN says 'unsupported' where the story is silent.",
+  "A rule's finding names the sentences it rests on (WHY), so a person can check it; a wrong finding from a misreading shows the misread sentence (Barnaby v1: 'took it out' read 'it' as the door).",
+  "A story written to pass (story_barnaby3, Gemini) is kept as a test with its expected findings, so a rule that starts firing falsely is caught.",
+  "An unread sentence between two facts a rule compares, if it names the thing compared, makes the rule unsure rather than in conflict."
+ ],
+ "topics": [
+  "concepts",
+  "open world",
+  "authority"
+ ],
+ "related": [
+  "slam-bostoncrab.orders",
+  "slam-bostoncrab.ukrainian"
+ ],
+ "provenance": [
+  {
+   "artifact": "packages/oorexx_slam_bostoncrab_v0.34/README.md",
+   "sha256": "466a96e4e0e0cee49f714fe208c0af788463639b24009481e5fcfe857facd25d",
+   "claim": "Reader principles and the v0.13 group rule."
+  },
+  {
+   "artifact": "packages/oorexx_slam_bostoncrab_v0.34/reader.cls",
+   "sha256": "f21aab0e7cfd97e0c8e417f8a18f2eef926ed670fb370bd9a50f5f5fa9a6318c",
+   "claim": "The reader."
+  },
+  {
+   "artifact": "packages/oorexx_slam_bostoncrab_v0.34/story_rules.cls",
+   "sha256": "0ca1b5ade44563af67d95b86e7a223af67f2fc6063b469d29c7ac9b81d548571",
+   "claim": "The five story rules."
+  }
+ ]
+}

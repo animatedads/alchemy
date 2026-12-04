@@ -1,0 +1,51 @@
+{
+ "kind": "article",
+ "id": "slam-bostoncrab.continuation",
+ "sphere": "slam-bostoncrab",
+ "version": "0.8",
+ "section": "qualification",
+ "title": "What is open, 4 Dec 2026 (after v0.34)",
+ "authority": "project-artifact",
+ "summary": "Done in v0.34 (Claude (Opus 5.5)): Gemini's v4 (story_barnaby4; paragraphs, fuller prose): 68 propositions, 14 unread lines, 0 conflicts, 2 unsure key counts, both caused by the unread 'the driftwood key stayed in the clock'; HOLDS now says unsure when something unread or unproven lies between. Barnaby v1's planted 'four keys' became unsure for the same reason (an unread winding sentence names a key). Done in v0.33: Gemini's 'Barnaby and the Three Tide Keys, v3', written to pass, gives 0 conflicts and two consistent key counts ('left X in Y' now puts X down; 'Wednesday, when' reads). Done in v0.32: ACCESS, from a frontier LLM's review of v2. Its suggested fix took the driftwood key from the clock before opening the lighthouse door; by the story's own sentences the door was left open on Wednesday, so that is not a fault, and ACCESS finds the door opened twice instead. Done in v0.31: HOLDS, NEED, ONLY, TIME, WHEN (closing the reasoning gap Meta AI exposed with v2). Open: 0, 'S, and S2' sentences ('Barnaby pulled, and the driftwood key stayed in the clock') and 'worried about', 'mending nets', 'rose and fell twice every day' (v4). 1, a list after 'with' ('with the brass key, the iron key, and the driftwood key', and 'X and Y') is unread, so NEED says nothing on v3 and on the frontier LLM's fix. 2, 'Sal gave Barnaby a shrimp' (two objects), so HOLDS cannot count a gift. 3, 'it' across sentences (Barnaby v1: one wrong HOLDS finding). 4, the realiser says 'Tuesday Barnaby was hungry' and 'Barnaby had the keys' (the findings state the numbers). 5, HOLDS tracks counts per holder and kind, not which members. 6, ALCHEMYFETCH reading 5; 'Mara say'; questions in speech; story passives; Ukrainian clauses word by word; English-only reports.",
+ "invariants": [
+  "Credit the Mara story to Meta AI and the v0.28 reader changes to Meta Muse.",
+  "Nothing goes in with a hard-coded concept number."
+ ],
+ "procedure": [
+  "Start with item 1: a list after 'with' is in every Barnaby version from v3 on."
+ ],
+ "topics": [
+  "backlog",
+  "story rules",
+  "Barnaby",
+  "Gemini",
+  "Meta AI"
+ ],
+ "related": [
+  "slam-bostoncrab.orders",
+  "slam-bostoncrab.build-and-test",
+  "slam-bostoncrab.start"
+ ],
+ "provenance": [
+  {
+   "artifact": "packages/oorexx_slam_bostoncrab_v0.34/README.md",
+   "sha256": "466a96e4e0e0cee49f714fe208c0af788463639b24009481e5fcfe857facd25d",
+   "claim": "v0.21 fetch reading that the five readings report on."
+  },
+  {
+   "artifact": "packages/oorexx_slam_bostoncrab_v0.34/vocab_probe.rex",
+   "sha256": "27d8723b39435e1ec25a48e6feff40c2c157f3aa7a591e0721c71a0578597725",
+   "claim": "Meta Muse's vocabulary probe."
+  },
+  {
+   "artifact": "packages/oorexx_slam_bostoncrab_v0.34/tests/expected/story_barnaby2/findings.txt",
+   "sha256": "b61a799e748efc415bc6299c0d47cc6a4164cf8a6aeab9084bfa3b41b4e4b7d0",
+   "claim": "Barnaby v2's 13 findings."
+  },
+  {
+   "artifact": "packages/oorexx_slam_bostoncrab_v0.34/tests/expected/story_barnaby3/findings.txt",
+   "sha256": "521a155d8cc6aae052205393e8c14d64bb53c331494804e428f31a93485b29fd",
+   "claim": "Gemini's v3: two consistent counts, no conflicts."
+  }
+ ]
+}
