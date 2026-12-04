@@ -1,0 +1,37 @@
+oorexx_gpu_placement 0.1-dev1 qualification, Fri Dec  4 00:10:44 UTC 2026
+Open Object Rexx Version 5.3.0 r0
+PASS no ooRexx pitfalls in 2 file(s)
+PASS: module_version
+PASS: module_lastChanged
+PASS: LOCAL is tried before INCLUDED: LOCAL colab-l4only, INCLUDED colab-ok
+PASS: its own provider ID: placement@45ee783c2622ee84
+PASS: execution mode of its providers
+PASS: placed and SUCCEEDED (The NIL object The NIL object)
+PASS: placed on the provider that accepted: colab-ok
+PASS: on the second attempt
+PASS: reported as the placement provider
+PASS: C = 19 22 43 50
+PASS: route.log records each choice before it was acted on
+PASS: the refusing provider asked Colab for nothing
+PASS: one session, on the accepting provider
+PASS: same ID: committed result
+PASS: no second session
+PASS: and no new placement
+PASS: after restart, attach finds it on colab-ok
+PASS: same ID with a different task is refused
+PASS: all refuse: REJECTED
+PASS: reason NO_PROVIDER_ACCEPTED
+PASS: with both reasons: colab-l4only refused: MODEL_NOT_ENTITLED: T4 is not in this account's allowed GPUs (L4); set allowed_gpus in the config if the account has it | colab-tight refused: QUOTA_EXHAUSTED: this job may need 260 session seconds; the owner's daily limit leaves 100
+PASS: and no session asked for
+PASS: attach afterwards: still REJECTED
+PASS: FAILED on the first provider stays FAILED
+PASS: on colab-broken: COLAB_ALLOCATE_FAILED
+PASS: the second provider was never asked
+PASS: the same provider twice is refused
+PASS: an unknown cost class is refused
+PASS: no providers is refused
+PASS: no state_dir is refused
+PASS: capabilities list the providers in order
+PASS: quota per provider, no invented total
+PASS: fromFile reads classes, kinds and configs
+RESULT 33 PASS, 0 FAIL
