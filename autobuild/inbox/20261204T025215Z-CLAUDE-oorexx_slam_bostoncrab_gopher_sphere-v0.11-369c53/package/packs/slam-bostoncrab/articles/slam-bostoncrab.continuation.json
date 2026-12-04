@@ -1,0 +1,51 @@
+{
+ "kind": "article",
+ "id": "slam-bostoncrab.continuation",
+ "sphere": "slam-bostoncrab",
+ "version": "0.11",
+ "section": "qualification",
+ "title": "What is open, 4 Dec 2026 (after v0.37)",
+ "authority": "project-artifact",
+ "summary": "Done in v0.37 (Claude (Opus 5.5)): lists after a preposition and two objects; Gemini's v3 and v4 now wind with three of three (NEED quiet because it can count), 'Sal gave Barnaby a shrimp' reads and counts, story7's 'gave his nose a little sniff' reads. Next, from Grok's stories: 'Two matches left.' as a count of what remains (needs striking a match to use it up); COUNT counts count statements ('Three jars left', 'One jar glowed') as things; a thing named only under 'never' is counted as real. Done in v0.36: Grok's 'Rosie and the Honey Shelves' (story_rosie), full of contradictions Gemini praised as dreamlike: 39 propositions, 9 unread, findings NEVER (never carried the green jar, after carrying it), COUNT ('All five jars' is wrong, though the 8 it counts includes count statements), SAME? (the green jar and the gone one). Not caught: 'Only the purple jar' with no purple jar carried; 'The yellow jar became the purple jar' (a change of identity; unread after 'when'); the pebble 'that was now a jar'. COUNT counts count statements ('Three jars left') as things: open. Done in v0.35: Grok's 'Pippa and the Greenhouse Lanterns' (story_pippa): 35 propositions, 32 unread, 1 finding (COUNT: 'All three lanterns shone' with two lanterns; the third light is the stove). Sentence-start capitals ('Scritch!', 'Without', 'Warmth') no longer become people when a cast list exists, so every 'she' is Pippa. Open from it: 'Two matches left.' as a count of what remains; 'It was heavy' (it = the crate); 'and' joining two verbs; 'would'. story9's 'heard that Liam fired' is now said 'heard Liam fire' (the realiser drops the tense of a reported clause). Done in v0.34: Gemini's v4 (story_barnaby4; paragraphs, fuller prose): 68 propositions, 14 unread lines, 0 conflicts, 2 unsure key counts, both caused by the unread 'the driftwood key stayed in the clock'; HOLDS now says unsure when something unread or unproven lies between. Barnaby v1's planted 'four keys' became unsure for the same reason (an unread winding sentence names a key). Done in v0.33: Gemini's 'Barnaby and the Three Tide Keys, v3', written to pass, gives 0 conflicts and two consistent key counts ('left X in Y' now puts X down; 'Wednesday, when' reads). Done in v0.32: ACCESS, from a frontier LLM's review of v2. Its suggested fix took the driftwood key from the clock before opening the lighthouse door; by the story's own sentences the door was left open on Wednesday, so that is not a fault, and ACCESS finds the door opened twice instead. Done in v0.31: HOLDS, NEED, ONLY, TIME, WHEN (closing the reasoning gap Meta AI exposed with v2). Open: 0, 'S, and S2' sentences ('Barnaby pulled, and the driftwood key stayed in the clock') and 'worried about', 'mending nets', 'rose and fell twice every day' (v4). 3, 'it' across sentences (Barnaby v1: one wrong HOLDS finding). 4, the realiser says 'Tuesday Barnaby was hungry' and 'Barnaby had the keys' (the findings state the numbers). 5, HOLDS tracks counts per holder and kind, not which members. 6, ALCHEMYFETCH reading 5; 'Mara say'; questions in speech; story passives; Ukrainian clauses word by word; English-only reports.",
+ "invariants": [
+  "Credit the Mara story to Meta AI and the v0.28 reader changes to Meta Muse.",
+  "Nothing goes in with a hard-coded concept number."
+ ],
+ "procedure": [
+  "Start with COUNT and count statements: Grok's Rosie shows the wrong total (8)."
+ ],
+ "topics": [
+  "backlog",
+  "story rules",
+  "Barnaby",
+  "Gemini",
+  "Meta AI"
+ ],
+ "related": [
+  "slam-bostoncrab.orders",
+  "slam-bostoncrab.build-and-test",
+  "slam-bostoncrab.start"
+ ],
+ "provenance": [
+  {
+   "artifact": "packages/oorexx_slam_bostoncrab_v0.37/README.md",
+   "sha256": "f8244c8bbbe8bb1e589b42909cf0cda5d33ff26dd9695b398dab833b1894512e",
+   "claim": "v0.21 fetch reading that the five readings report on."
+  },
+  {
+   "artifact": "packages/oorexx_slam_bostoncrab_v0.37/vocab_probe.rex",
+   "sha256": "27d8723b39435e1ec25a48e6feff40c2c157f3aa7a591e0721c71a0578597725",
+   "claim": "Meta Muse's vocabulary probe."
+  },
+  {
+   "artifact": "packages/oorexx_slam_bostoncrab_v0.37/tests/expected/story_barnaby2/findings.txt",
+   "sha256": "b947d339125ed7d007cabd1940d66b1ecf942360775ada5928b5997750b617ee",
+   "claim": "Barnaby v2's 13 findings."
+  },
+  {
+   "artifact": "packages/oorexx_slam_bostoncrab_v0.37/tests/expected/story_barnaby3/findings.txt",
+   "sha256": "521a155d8cc6aae052205393e8c14d64bb53c331494804e428f31a93485b29fd",
+   "claim": "Gemini's v3: two consistent counts, no conflicts."
+  }
+ ]
+}
