@@ -1,0 +1,98 @@
+{
+  "kind": "corpus",
+  "id": "rexx-gpu-storage.contracts",
+  "sphere": "rexx-gpu-storage",
+  "title": "GPU Storage Fabric completion and input pipeline contract",
+  "records": [
+    {
+      "topic": "scope",
+      "aliases": [
+        "GpuStorageProvider",
+        "GpuProvider",
+        "Gpu"
+      ],
+      "rule": "Provider decorator for matrix.matmul@1 rank-two FLOAT32, 65536 elements. Old GpuStorageProvider is output-only; opt-in pipeline accepts verified artifact inputs; no provider fork or binary remote transport.",
+      "plane": "oorexx_gpu_storage v0.1-dev2"
+    },
+    {
+      "topic": "authority",
+      "aliases": [
+        "GpuFabricOutputAuthority",
+        "StorageCommandService",
+        "StorageAuthorityStore"
+      ],
+      "rule": "Only an operator-designated SAFE/STABLE local replica; dedicated private exclusive writer roots; guard retained on hard crash. Register actual content, reload actual persisted authority, no independent GPU catalogue.",
+      "plane": "oorexx_gpu_storage v0.1-dev2"
+    },
+    {
+      "topic": "receipt",
+      "aliases": [
+        "StorageReplicaPolicy",
+        "GpuFloat32",
+        "SHA256"
+      ],
+      "rule": "Reconstruct canonical FLOAT32 bytes and require exact existing LOCAL-VERIFIED receipt digest and size. Content address, read-only request binding, physical readback, exact one configured safe replica and actual authority readback before SUCCEEDED.",
+      "plane": "oorexx_gpu_storage v0.1-dev2"
+    },
+    {
+      "topic": "reconcile",
+      "aliases": [
+        "COMMITTING",
+        "UNCERTAIN",
+        "storage guard"
+      ],
+      "rule": "Preflight before compute; after compute success storage failures hold COMMITTING, no result, same ID status retries storage only. Existing content/binding never overwritten; bound corruption fails closed. Existing Fabric binding forces base status, never submit; unreadable existing authority prevents dispatch.",
+      "plane": "oorexx_gpu_storage v0.1-dev2"
+    },
+    {
+      "topic": "artifact",
+      "aliases": [
+        "GpuArtifact",
+        "GpuTensor",
+        "storedTensor"
+      ],
+      "rule": "storedTensor(job) re-verifies committed object and returns native artifact-backed GpuTensor. GpuStoragePipelineProvider uses typed artifact shape and exact content identity; bare artifact invalid. No lost child journal recovery.",
+      "plane": "oorexx_gpu_storage v0.1-dev2"
+    },
+    {
+      "topic": "qualification",
+      "aliases": [
+        "HFGpuProvider",
+        "fixture",
+        "Storage Fabric"
+      ],
+      "rule": "Native managed HF fixture, placement dev2 and real local Storage Fabric, plus synthetic ambiguity; chained and mixed inputs, snapshot cancellation, replica refusal, integrity, exact finite FLOAT32 roundtrip and native/fallback SHA. No new real GPU or account access.",
+      "plane": "oorexx_gpu_storage v0.1-dev2"
+    },
+    {
+      "topic": "input_verification",
+      "aliases": [
+        "GpuFabricInputProvider",
+        "readArtifact",
+        "GpuFabricFloat32"
+      ],
+      "rule": "Reopen catalogue exact metadata and qualified SAFE/STABLE local replica; exact returned bytes hash, finite FLOAT32 decode including signed zero; bounded current matrix envelope.",
+      "plane": "oorexx_gpu_storage v0.1-dev2"
+    },
+    {
+      "topic": "input_journal",
+      "aliases": [
+        "GpuStoragePipelineProvider",
+        "GpuPlacementTaskKey",
+        "GpuPlacementJournal"
+      ],
+      "rule": "Dedicated new stable input authority, atomic claim + guard; exact original and materialised task and raw verified input snapshot before dispatch. Deterministic separate child ID; repeat goes only to status; cancel/attach from retained snapshot even if original replica unavailable. No replay, no guard stealing or root recreation.",
+      "plane": "oorexx_gpu_storage v0.1-dev2"
+    },
+    {
+      "topic": "digest",
+      "aliases": [
+        "GpuFabricDigest",
+        "CryptoForeignRuntimeTarget",
+        "SHA256"
+      ],
+      "rule": "Use estate resident OpenSSL PURE exact-byte SHA256 after known-answer probes; no global switch; correct explicit estate fallback. Isolated local 256KiB digest matched: 0.003158s resident vs 189.838831s unaccelerated. No total GPU timing or zero-copy claim.",
+      "plane": "oorexx_gpu_storage v0.1-dev2"
+    }
+  ]
+}
