@@ -1,0 +1,77 @@
+{
+  "schema": "alchemy.autobuild.integration/0.2",
+  "package": {
+    "name": "oorexx_gpu_provider_kit",
+    "version": "0.1-dev2",
+    "kind": "oorexx"
+  },
+  "working_directory": ".",
+  "environment": {
+    "set": {
+      "ALCHEMY_REPO_ROOT": "${REPO_ROOT}",
+      "OOREXX_GPU_ROOT": "${REPO_ROOT}/packages/oorexx_gpu_v0.1-dev2",
+      "OOREXX_LOGGING_ROOT": "${REPO_ROOT}/packages/oorexx_logging_v0.7",
+      "OOREXX_CRYPTO_ROOT": "${REPO_ROOT}/packages/oorexx_crypto_v0.8.3",
+      "OOREXX_SLAM_BOSTONCRAB_ROOT": "${REPO_ROOT}/packages/oorexx_slam_bostoncrab_v0.25"
+    },
+    "rexx_path": {
+      "mode": "replace",
+      "entries": [
+        "${PACKAGE_ROOT}/src"
+      ],
+      "require_entries": true
+    },
+    "require_dirs": [
+      "ALCHEMY_REPO_ROOT",
+      "OOREXX_GPU_ROOT",
+      "OOREXX_LOGGING_ROOT",
+      "OOREXX_CRYPTO_ROOT",
+      "OOREXX_SLAM_BOSTONCRAB_ROOT"
+    ],
+    "report": [
+      "ALCHEMY_REPO_ROOT",
+      "OOREXX_GPU_ROOT",
+      "OOREXX_LOGGING_ROOT",
+      "OOREXX_CRYPTO_ROOT",
+      "OOREXX_SLAM_BOSTONCRAB_ROOT"
+    ]
+  },
+  "tests": [
+    {
+      "name": "provider-kit",
+      "argv": [
+        "sh",
+        "tests/run.sh"
+      ],
+      "timeout_seconds": 300
+    }
+  ],
+  "publish": {
+    "tree": {
+      "source": ".",
+      "path": "packages/oorexx_gpu_provider_kit_v0.1-dev2"
+    },
+    "files": [
+      {
+        "source": "sphere/REXX_GPU_PROVIDER_KIT_SPHERE.md",
+        "path": "spheres/oorexx_gpu_provider_kit_sphere_v0.1-dev2/REXX_GPU_PROVIDER_KIT_SPHERE.md"
+      },
+      {
+        "source": "sphere/packs/rexx-gpu-provider-kit/00-sphere-rexx-gpu-provider-kit.json",
+        "path": "spheres/oorexx_gpu_provider_kit_sphere_v0.1-dev2/packs/rexx-gpu-provider-kit/00-sphere-rexx-gpu-provider-kit.json"
+      },
+      {
+        "source": "sphere/packs/rexx-gpu-provider-kit/01-access-policy-rexx-gpu-provider-kit.json",
+        "path": "spheres/oorexx_gpu_provider_kit_sphere_v0.1-dev2/packs/rexx-gpu-provider-kit/01-access-policy-rexx-gpu-provider-kit.json"
+      },
+      {
+        "source": "sphere/packs/rexx-gpu-provider-kit/20-corpus-rexx-gpu-provider-kit.json",
+        "path": "spheres/oorexx_gpu_provider_kit_sphere_v0.1-dev2/packs/rexx-gpu-provider-kit/20-corpus-rexx-gpu-provider-kit.json"
+      },
+      {
+        "source": "sphere/profiles/rexx-gpu-provider-kit.json",
+        "path": "spheres/oorexx_gpu_provider_kit_sphere_v0.1-dev2/profiles/rexx-gpu-provider-kit.json"
+      }
+    ]
+  }
+}
