@@ -1,0 +1,14 @@
+#!/bin/sh
+# nsh-xtp -- the newshell.ro XTP hook: runs bin/nsh_xtp.rex as user nobody.
+# xtpd starts it with the session on stdin and stdout.  Architecture: Tom Dyer.
+# Coding: Claude (Opus 5.5), 4 December 2026 (grid plan v0.8, G2).
+K="$(cd "$(dirname "$0")/.." && pwd)"
+# The node deployer's ooRexx (oorexx step) at /opt/rexxos/oorexx; its bin holds json.cls.
+R=/opt/rexxos/oorexx
+REXX_PATH="$K/src:$R/bin"; LD_LIBRARY_PATH="$K/lib:$R/lib"; HOSTNAME="$(hostname)"
+export REXX_PATH LD_LIBRARY_PATH HOSTNAME
+cd /tmp || exit 1
+if [ "$(id -u)" = 0 ]; then
+  exec setpriv --reuid=nobody --regid=nogroup --clear-groups "$R/bin/rexx" "$K/bin/nsh_xtp.rex"
+fi
+exec "$R/bin/rexx" "$K/bin/nsh_xtp.rex"
