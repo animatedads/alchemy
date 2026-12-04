@@ -1,0 +1,220 @@
+{
+  "kind": "corpus",
+  "id": "rexx-gpu-intel.provider",
+  "sphere": "rexx-gpu-intel",
+  "title": "Intel accelerator provider: engines, honesty rules, worker, lifecycle, operation",
+  "records": [
+    {
+      "topic": "scope",
+      "aliases": [
+        "IntelAcceleratorProvider",
+        "rexx-gpu-intel",
+        "Intel AI accelerator"
+      ],
+      "rule": "GpuProvider (ChatGPT's Gpu.cls contract) for Intel engines: Xe GPU, NPU (AI Boost), AMX tiles. A script gives .Gpu a GpuTask and never names a device. Operation offered: matrix.matmul@1 on FLOAT32.",
+      "plane": "oorexx_gpu_intel v0.1-dev4"
+    },
+    {
+      "topic": "engines",
+      "aliases": [
+        "INTEL_XE",
+        "INTEL_NPU",
+        "INTEL_AMX",
+        "DEVICE_KIND",
+        "MATRIX_ENGINE"
+      ],
+      "rule": "INTEL_XE = GPU, EXACT(FP32)/FP16. INTEL_NPU = NPU, FP16. INTEL_AMX = MATRIX_ENGINE, BF16 (FP16 with amx_fp16). Task model ANY = any engine, ANY_GPU/INTEL_GPU = Xe only, or an exact engine name. Found by IntelAcceleratorProbe: /proc/cpuinfo flags, /sys/class/accel, /sys/class/drm, OpenVINO available_devices.",
+      "plane": "oorexx_gpu_intel v0.1-dev4"
+    },
+    {
+      "topic": "precision",
+      "aliases": [
+        "COMPUTE_PRECISION",
+        "ACTUAL_PRECISION",
+        "BF16",
+        "FP16",
+        "EXACT"
+      ],
+      "rule": "Task parameter COMPUTE_PRECISION = EXACT (default) | BF16 | FP16 | INT8 (INT8 refused for matmul@1). Inputs/outputs keep declared dtype; only arithmetic is reduced, only when asked. ACTUAL_PRECISION is reported from the compiled model. No fitting engine -> REJECTED before dispatch with the reason and the fix. Reported as contract tokens: f32->EXACT, f16->FP16, bf16->BF16; the NPU is compiled without a precision hint (FP16 by design).",
+      "plane": "oorexx_gpu_intel v0.1-dev4"
+    },
+    {
+      "topic": "honesty",
+      "aliases": [
+        "ACCELERATOR_NOT_ENGAGED",
+        "KERNEL",
+        "padding",
+        "brgemm_avx512_amx_bf16"
+      ],
+      "rule": "CPU work is never accelerator success. For AMX the OpenVINO profiler must name an AMX kernel or the job FAILS ACCELERATOR_NOT_ENGAGED. Matrices are zero-padded to multiples of 16 so AMX engages (a 2x2 otherwise runs plain AVX-512 BF16); padding leaves real elements of C unchanged.",
+      "plane": "oorexx_gpu_intel v0.1-dev4"
+    },
+    {
+      "topic": "evidence",
+      "aliases": [
+        "GPU_SECONDS",
+        "METER_SOURCE",
+        "CHARGED_SECONDS",
+        "RECEIPT",
+        "STORAGE_FABRIC"
+      ],
+      "rule": "GPU_SECONDS = device profiler real_time of accelerator nodes; METER_SOURCE names profiler, nodes, device, kernel. CHARGED_SECONDS=0 with CHARGE_SOURCE: local hardware is not billed. RECEIPT=LOCAL-VERIFIED sha256 bytes; STORAGE_FABRIC=NOT_BOUND stated, not hidden.",
+      "plane": "oorexx_gpu_intel v0.1-dev4"
+    },
+    {
+      "topic": "worker",
+      "aliases": [
+        "intel_accel_worker.rex",
+        "python.cls",
+        "Josep Maria Blasco",
+        "ooRexx/Python bridge",
+        "r13704"
+      ],
+      "rule": "Device work runs in a detached ooRexx process that drives OpenVINO through Josep Maria Blasco's ooRexx/Python bridge (no Python source). Separate process so a native OpenVINO/driver crash kills only the worker, the job outlives its submitter, and the budget is enforced by kill. Worker needs ooRexx r13704+ (bridge uses CATCH/FINALLY/THROW); the provider runs on r13196. Config worker_rexx names the worker's rexx.",
+      "plane": "oorexx_gpu_intel v0.1-dev4"
+    },
+    {
+      "topic": "lifecycle",
+      "aliases": [
+        "journal",
+        "SEQUENCE",
+        "LOST",
+        "CANCELLED",
+        "idempotent"
+      ],
+      "rule": "One directory per request ID; mkdir is the atomic claim; exact canonical task text bound. Same ID + same task returns the existing job, starts nothing. Different task refused. SEQUENCE persisted. Worker gone without outcome = LOST (not terminal, never resubmitted). Cancel = SIGTERM then CANCELLED, or SUCCEEDED if already committed.",
+      "plane": "oorexx_gpu_intel v0.1-dev4"
+    },
+    {
+      "topic": "receipts",
+      "aliases": [
+        "SHA-256",
+        "crypto",
+        "Foreign Runtime",
+        "OUTPUT_INTEGRITY"
+      ],
+      "rule": "Worker hash is a claim. Provider recomputes SHA-256 with the estate crypto package (Foreign Runtime/OpenSSL found automatically next to crypto.cls, proven on a known digest; WARNING logged if only ooRexx SHA is available, minutes for large outputs), checks size, decodes every FLOAT32 and checks the text is that float. Any mismatch FAILS OUTPUT_INTEGRITY.",
+      "plane": "oorexx_gpu_intel v0.1-dev4"
+    },
+    {
+      "topic": "inputs",
+      "aliases": [
+        "application/x-rexx-gpu-tensor-le",
+        "encode",
+        "ties to even"
+      ],
+      "rule": "Inline tensors are written as canonical little-endian FLOAT32, rounded from the exact decimal (ties to even, subnormals, signed zero) in ooRexx; worker reads them with numpy.fromfile. GpuArtifact inputs need Storage Fabric: REJECTED ARTIFACT_STORAGE_UNBOUND in 0.1-dev1.",
+      "plane": "oorexx_gpu_intel v0.1-dev4"
+    },
+    {
+      "topic": "operate",
+      "aliases": [
+        "intel_accel.rex",
+        "probe",
+        "canary",
+        "config",
+        "tags",
+        "node.selftest"
+      ],
+      "rule": "rexx bin/intel_accel.rex probe [CONFIG] (read-only). rexx bin/intel_accel.rex canary REPORT [CONFIG] runs the 2x2 canary on each engine/precision through .Gpu and writes a report. Optional plain config file, no environment variables. probe~tags gives accel=INTEL_AMX,... for node.selftest so Job-to-Node can place accelerator pieces.",
+      "plane": "oorexx_gpu_intel v0.1-dev4"
+    },
+    {
+      "topic": "logging",
+      "aliases": [
+        "oorexx_logging",
+        "provider.log",
+        "progress.log"
+      ],
+      "rule": "Running log through oorexx_logging v0.7 (one LogService, one INTERNAL rule, one file target) in state_dir/provider.log; worker progress lines are relayed into it, so a run is never a black box.",
+      "plane": "oorexx_gpu_intel v0.1-dev4"
+    },
+    {
+      "topic": "contract-changes",
+      "aliases": [
+        "REQ-00007409",
+        "Gpu.cls overlay",
+        "GpuPlacement"
+      ],
+      "rule": "ChatGPT's oorexx_gpu 0.1-dev2 adopted DEVICE_KIND GPU|NPU|MATRIX_ENGINE, COMPUTE_PRECISION/ACTUAL_PRECISION, no private, no RESULT variable, module_version. This package runs on it unmodified; the old test overlay is gone. Lifecycle lives in oorexx_gpu_provider_kit 0.1-dev1.",
+      "plane": "oorexx_gpu_intel v0.1-dev4"
+    },
+    {
+      "topic": "qualification",
+      "aliases": [
+        "108 PASS",
+        "AMX",
+        "test_intel.rex"
+      ],
+      "rule": "Live on Xeon with amx_tile/amx_bf16/amx_int8, OpenVINO 2026.5.0: 108 PASS 0 FAIL. Canary 19 22 43 50 on brgemm_avx512_amx_bf16. Unmodified Gpu.cls refuses an honest AMX success. Inline BF16 matmul end to end: 128^2 1.9 s, 256^2 4.5 s, 512^2 19 s (device about 1 ms; rest is Rexx per-element handling).",
+      "plane": "oorexx_gpu_intel v0.1-dev4"
+    },
+    {
+      "topic": "npu compiler",
+      "aliases": [
+        "NPU_COMPILER",
+        "ZE_RESULT_ERROR_UNSUPPORTED_FEATURE",
+        "PLUGIN",
+        "driver compiler"
+      ],
+      "rule": "On Tom's PC (Core Ultra 7 155H, NPU 3720, openSUSE OpenVINO 2026.4 rpm, linux-npu-driver 1.38.0) the NPU driver's compiler reports NPU_COMPILER_VERSION 0 and rejects every graph, even a 1x16 Add (ZE_RESULT_ERROR_UNSUPPORTED_FEATURE 0x78000003). OpenVINO's own compiler (NPU_COMPILER_TYPE PLUGIN) compiles and runs a 16x16 MatMul correctly. 0.1-dev3: npu_compiler AUTO (default) uses the driver's compiler only when it reports a version, else PLUGIN; DRIVER or PLUGIN forces one; NPU_COMPILER is recorded in the evidence. Proven by bin/npu_diagnose.rex, a read-only ladder of seven graphs (CODEX-PC REQ-00007907).",
+      "plane": "oorexx_gpu_intel v0.1-dev4"
+    },
+    {
+      "topic": "npu diagnose",
+      "aliases": [
+        "npu_diagnose.rex",
+        "diagnostic"
+      ],
+      "rule": "bin/npu_diagnose.rex [DEVICE] [REPORT]: read-only. Prints OpenVINO and NPU driver/compiler versions, then compiles and runs seven small graphs one at a time (Add, MatMul 16 and 2, constant weights, f16, the worker's config, the plugin compiler) and says which fail. Needs ooRexx r13704+ with the bridge. Qualified on CPU in tests/run.sh.",
+      "plane": "oorexx_gpu_intel v0.1-dev4"
+    },
+    {
+      "topic": "limits",
+      "aliases": [
+        "not claimed",
+        "Xe",
+        "NPU",
+        "inference"
+      ],
+      "rule": "Xe GPU and NPU both live on Tom's PC (Core Ultra 7 155H) since 4 Dec 2026, through the upstream OpenVINO 2026.4.0 wheel; no AMX there. Concurrent GPU+NPU work and remote estate dispatch not qualified. Budget kill not tested on a device. Only matrix.matmul@1.",
+      "plane": "oorexx_gpu_intel v0.1-dev4"
+    },
+    {
+      "topic": "cache namespace",
+      "aliases": [
+        "CACHE_NAMESPACE",
+        "NAMESPACE.txt",
+        "cache_dir",
+        "blob cache",
+        "PRECISION_NOT_HONOURED"
+      ],
+      "rule": "The worker's OpenVINO blob cache is CACHE_DIR/<16 hex>, the SHA-256 of OpenVINO build and install, device plugin build, device and full name, requested precision, NPU compiler type and version. NAMESPACE.txt records it; CACHE_NAMESPACE is in the evidence. A compiled model not at the requested precision fails PRECISION_NOT_HONOURED. Cause: Tom's Arc GPU rerun on one shared cache failed the contract precision check (4 Dec 2026).",
+      "plane": "oorexx_gpu_intel v0.1-dev4"
+    },
+    {
+      "topic": "openvino path",
+      "aliases": [
+        "openvino_path",
+        "PYTHONPATH",
+        "OPENVINO_ROOT",
+        "OPENVINO_BUILD",
+        "upstream wheel"
+      ],
+      "rule": "config openvino_path: the OpenVINO install the worker imports, first on its PYTHONPATH (caller's kept after). Not a directory -> refused at config time. OPENVINO_BUILD and OPENVINO_ROOT in probe and evidence. Tom's PC: /home/hc3/alchemy-runtime/openvino-2026.4.0-upstream (system OpenVINO lacks the GPU plugin).",
+      "plane": "oorexx_gpu_intel v0.1-dev4"
+    },
+    {
+      "topic": "detected and qualified",
+      "aliases": [
+        "qualified",
+        "detected",
+        "qualified.txt",
+        "ENGINE.x.QUALIFIED",
+        "canary"
+      ],
+      "rule": "Detected = OpenVINO lists the device. Qualified = canary passed for that engine and precision on the same OpenVINO build (STATE_DIR/qualified.txt, written by intel_accel.rex canary). Probe report shows both; capabilities ENGINE.x.QUALIFIED = qualified precisions or NONE.",
+      "plane": "oorexx_gpu_intel v0.1-dev4"
+    }
+  ]
+}
