@@ -1,0 +1,39 @@
+{
+ "kind": "article",
+ "id": "slam-bostoncrab.ukrainian",
+ "sphere": "slam-bostoncrab",
+ "version": "0.6",
+ "section": "interfaces",
+ "title": "Reading Ukrainian orders against language-neutral concepts",
+ "authority": "project-artifact",
+ "summary": "From v0.13 Boston Crab reads orders in Ukrainian against a situation in English (SLAM 450's Red commands in Ukrainian, Blue in English). lexicon_uk.src lines are label|pos|=english[:pos]|feats: compile.rex resolves =word through the English lexicons to that word's concept (=orbit:verb picks the verb's concept) and marks the entry lang=uk, so the realiser never says Ukrainian by mistake. Adjectives are declined from a stem (adjhard, adjsoft) with the standard ending tables, nominatives tagged case=nom;gen=m/f/n. Nouns are declined from a stem by class: nm masculine hard (g= а or у), nf feminine -а (к г х become ц з с before і), nfi -ія, nn -я, nne -е, with gpl= where the genitive plural cannot be made by rule; irregular nouns are listed form by form. About 975 forms are read. Ukrainian has no article: a noun phrase is a reference to check when it names a kind the situation has, carries a slot value, is a name, follows a place word (place=yes: між, біля, до, від, навколо, над, на, у/в, під, з) or is the object of a command, except after a search verb (*searchverb), where the thing sought may not be known yet. Only a command (form=imp) starts an order part; words with no command of their own belong to the next command. Не negates the word after it.",
+ "invariants": [
+  "A Cyrillic letter is two bytes in UTF-8: any rule on letters (cyrLower, к→ц) works on whole letters, never on bytes one at a time.",
+  "Every form in tests/uk_forms.txt (226, mostly from SLAM 450 commanders' orders) must still be read: test uk-forms.",
+  "Part and region nouns (*partnoun: area, territory, zone, side, part) are not checked themselves; the thing they are part of is.",
+  "Always-there things (*ambient: water, sky, air, ground, shoreline) are CLEAR without a line in the situation.",
+  "Abstract things (*abstract: acts, events, properties) after a place word are not references.",
+  "Glosses for Tom Dyer are given in English alongside the Ukrainian."
+ ],
+ "topics": [
+  "Ukrainian",
+  "lexicon_uk.src",
+  "declension"
+ ],
+ "related": [
+  "slam-bostoncrab.orders",
+  "slam-bostoncrab.authority"
+ ],
+ "provenance": [
+  {
+   "artifact": "packages/oorexx_slam_bostoncrab_v0.31/lexicon_uk.src",
+   "sha256": "a93c166d67b159f8c72c9161b8070e96c70781d24e8afd97efe43c080995fda3",
+   "claim": "Ukrainian forms and stems."
+  },
+  {
+   "artifact": "packages/oorexx_slam_bostoncrab_v0.31/compile.rex",
+   "sha256": "626cf531ba7545f5ee5f88a29918c5211ce6d3a4afc11b882bd2af8a0274deda",
+   "claim": "convertUk: =word resolution, declension tables, lang=uk."
+  }
+ ]
+}

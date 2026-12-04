@@ -1,0 +1,91 @@
+{
+ "kind": "article",
+ "id": "slam-bostoncrab.build-and-test",
+ "sphere": "slam-bostoncrab",
+ "version": "0.6",
+ "section": "operations",
+ "title": "Building, testing and submitting a version",
+ "authority": "project-artifact",
+ "summary": "Sources: concepts.src, lexicon.src, lexicon_uk.src, rules.src, qa_rules.src and wordnet/*_wn.src are compiled by compile.rex into concepts.words, lexicon.words and rules.words. The WordNet sources are imported once from Open English WordNet 2025 held in SQLite through the estate's Rexx/SQL backend (DatabaseBackendSelector, provider REXXSQL-SQLITE): wordnet/build_oewn.rex and wordnet/load_sql.rex rebuild the 33 MB database, which is not shipped; wordnet/reimport.sh runs the import from the words the stories and orders use (orders/order_vocab.txt adds order words). wordnet/wn_map.words records which words were imported and must name only concepts the concept files define. Environment for tests: ALCHEMY_REPO_ROOT set to an alchemy checkout, RT_SRC to its packages/oorexx_reasoned_thought_v0.1/src, REXX_PATH to the package root, its wordnet folder, its tests folder and RT_SRC. The twelve Autobuild tests, in order: rexx-pitfalls (sh tests/check_pitfalls.sh), pitfall-checker (rexx tests/check_checker.rex), module-version (rexx tests/check_module_version.rex, from v0.27), manifest (sha256sum -c --quiet MANIFEST.sha256), wn-map (sh tests/check_wn_map.sh), before-import (sh tests/check_before_import.sh, from v0.29), uk-forms (sh tests/check_uk_forms.sh), stories (sh tests/run_stories.sh), gloss-scramble (sh tests/run_scramble.sh, which renumbers concepts on purpose to prove nothing depends on their numbers), testimony-cases, qa-cases and order-cases (sh <dir>/run.sh). The package has no Python. Submit with alchemy_submit.py from an alchemy checkout: --repo . --package <dir> --submitted-by CLAUDE. wordnet/reimport.sh compiles with 'rexx compile.rex . before-import' before and between imports (a class line or Ukrainian word whose concept WordNet will bring is left out and counted; anything else unknown stops it) and ends with a strict compile. wordnet/check_reimport.sh (bash; needs wordnet/oewn.db and wordnet/lib, so not an Autobuild test) rebuilds the WordNet files from nothing in a copy and must find the shipped lines; it passed for v0.29. The database is rebuilt from the Open English WordNet 2025 JSON by wordnet/build_oewn.rex and wordnet/load_sql.rex (about 4 minutes) with librexxsql.so from packages/oorexx_rexxsql_backend_v0.1/tools/build_rexxsql.sh.",
+ "invariants": [
+  "Concept numbers are not stable: hand concepts are numbered before WordNet ones, so appending a hand concept moves every WordNet concept after it by one (Meta Muse found this in v0.25 work). Never hard-code a compiled C.nnnn; name concepts in the .src files.",
+  "A class line (*light, *partnoun, ...) or a rules.src line may name WordNet concepts: before import it waits (compile.rex before-import; rules.src from v0.31, for ^take). Any other hand line, concept or lexicon, points only at hand or anchored concepts (wordnet/anchors.src): v0.17 and v0.28 both broke this, and v0.28 anchored body of water, shore, mud and rock.",
+  "A story's words go into concepts.src and lexicon.src by name. Never append to compiled .words files in a story folder (v0.28 removed Mara's concepts_add and lexicon_add).",
+  "Add a story to wordnet/reimport.sh only if its import does not bring senses that change how other text reads: story_mara is left out, because WordNet's noun senses of goes and sinks made 'the stone sinks' a noun phrase.",
+  "A hand lexicon entry for a common verb form can change what SLAM 450 reads: hold as the hand concept (grasp) turned 'hold near the base' into grasping, so the base form hold is left to WordNet. The order cases catch this.",
+  "Ship the current wordnet/wn_map.words with every package (v0.18 shipped a stale one).",
+  "Test on a clean copy of the package, and also import-first: link oewn.db and lib into a fresh copy, run wn_import, then compile (the order SLAM 450 uses).",
+  "Regenerate MANIFEST.sha256 last, after every file is final.",
+  "Bump the version in four places together: the folder name, integration.json's version and publish path, module_version, and the README title.",
+  "Give each internal label routine its own variable prefix: labels share the caller's variables (nameEnt once reused e).",
+  "A word wn_import.rex marks form=past may be an -ing form (lying): a rule on past forms excludes -ing.",
+  "A new order case goes in tests/run_scramble.sh's list too.",
+  "Every order runs under its own crash guard (signal on syntax): a fault in one order gives fail|n|reason and NOT CHECKED, and the batch goes on.",
+  "wn_import.rex gives a word form (standing, acorns) the hand concept, and nothing else, only when its stem is in lexicon.src. So a base form added to lexicon.src takes over every -ing and -s form in every story: v0.28's 'stand' cost story9 the adjective 'standing'. Add only the forms a story uses.",
+  "The shipped wordnet/*_wn.src are what a fresh reimport.sh makes (check_reimport.sh). Never hand-edit them.",
+  "A new story goes at the end of wordnet/reimport.sh's list. Imported earlier, its words can rename WordNet glosses that class lines name (v0.30: story_barnaby renamed search~01318273-v and the final compile stopped)."
+ ],
+ "procedure": [
+  "Fetch alchemy main; copy the newest published package to a new version folder; bump the four version marks.",
+  "Make the change; run rexx tests/rexx_pitfalls.rex on each changed .rex and .cls.",
+  "Run the eleven tests on a clean copy, then the import-first build.",
+  "Regenerate MANIFEST.sha256; submit; read the receipt in autobuild/receipts; update this sphere in the same piece of work."
+ ],
+ "topics": [
+  "build",
+  "tests",
+  "WordNet",
+  "submission"
+ ],
+ "related": [
+  "slam-bostoncrab.pitfall-lint",
+  "slam-bostoncrab.qualification"
+ ],
+ "provenance": [
+  {
+   "artifact": "packages/oorexx_slam_bostoncrab_v0.31/integration.json",
+   "sha256": "411e4db5a7e9e1c042c0e92af20e06a443afd895c180447fd48435a1fa3c88d3",
+   "claim": "Environment and the ten tests."
+  },
+  {
+   "artifact": "packages/oorexx_slam_bostoncrab_v0.31/wordnet/reimport.sh",
+   "sha256": "e21ad918369ead45e57995b31eef6a22e7d29806047501022d69c3254ab652d9",
+   "claim": "The WordNet re-import."
+  },
+  {
+   "artifact": "packages/oorexx_slam_bostoncrab_v0.31/wordnet/anchors.src",
+   "sha256": "f618dfc3a24cc6d82b91a1b8c7cd67cd7278738cfe27d8aabc6efb618560a0f2",
+   "claim": "Anchored hand concepts (aircraft)."
+  },
+  {
+   "artifact": "packages/oorexx_slam_bostoncrab_v0.31/tests/check_module_version.rex",
+   "sha256": "74a9593313e4b0f2906948635ee36ca30af8d33c8d39ba693d01667b69ca1423",
+   "claim": "The module-version test."
+  },
+  {
+   "artifact": "packages/oorexx_slam_bostoncrab_v0.31/lexicon.src",
+   "sha256": "ce4f5331fb94b76ec6aaca623ed8543c89ec97c090d13a0dde6327d1d41e6516",
+   "claim": "*light|lightclass|^conduct; Mara's words by name."
+  },
+  {
+   "artifact": "packages/oorexx_slam_bostoncrab_v0.31/concepts.src",
+   "sha256": "9f3abf7c7896ea2a58c45a3359f7cc64c671ee554000bee030ae67b90806cf1a",
+   "claim": "Anchored hand concepts added in v0.28."
+  },
+  {
+   "artifact": "packages/oorexx_slam_bostoncrab_v0.31/wordnet/wn_import.rex",
+   "sha256": "64347c6e28a15ca38b58262e31cf7be20cd81a5bf81b76be544bf304340833f7",
+   "claim": "Hand forms only from lexicon.src stems."
+  },
+  {
+   "artifact": "packages/oorexx_slam_bostoncrab_v0.31/tests/check_before_import.sh",
+   "sha256": "65c78a1fa28db244d2261956d71544e10634ffe433e196d0a0fe9cae428f620f",
+   "claim": "The before-import test."
+  },
+  {
+   "artifact": "packages/oorexx_slam_bostoncrab_v0.31/wordnet/check_reimport.sh",
+   "sha256": "8ac84314755e4fbba5c324b03b9d4f843971821d39f84d3ff0fb98bc7bf687a0",
+   "claim": "The fresh-import check."
+  }
+ ]
+}
