@@ -1,0 +1,3 @@
+const http=require('http'),fs=require('fs'),path=require('path');
+const mime={'.html':'text/html','.js':'text/javascript','.json':'application/json','.wasm':'application/wasm','.glb':'model/gltf-binary','.wav':'audio/wav','.txt':'text/plain','.jpg':'image/jpeg','.png':'image/png'};
+http.createServer((req,res)=>{const u=new URL(req.url,'http://localhost'),p=path.join(process.cwd(),u.pathname==='/'?'index.html':u.pathname);if(!fs.existsSync(p)||!fs.statSync(p).isFile()){res.writeHead(404);return res.end()}res.setHeader('Content-Type',mime[path.extname(p)]||'application/octet-stream');fs.createReadStream(p).pipe(res)}).listen(8765,'127.0.0.1')
