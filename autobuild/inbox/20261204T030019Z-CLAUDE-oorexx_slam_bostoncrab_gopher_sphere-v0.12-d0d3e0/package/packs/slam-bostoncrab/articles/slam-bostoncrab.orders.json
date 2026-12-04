@@ -1,0 +1,46 @@
+{
+ "kind": "article",
+ "id": "slam-bostoncrab.orders",
+ "sphere": "slam-bostoncrab",
+ "version": "0.12",
+ "section": "interfaces",
+ "title": "Checking orders, and the out/orders.words report",
+ "authority": "project-artifact",
+ "summary": "rexx order_check.rex <dir> reads <dir>/story.txt. A '# Situation' section is plain narration read into the world: what is where, and what each person cannot see. '# Order — A to B' and '# Message — A to B' sections are read from the recipient's position and never into the world. cast.words lists the people, one lower-case name a line. Visibility is typed in, or comes from a map: sight.words (sight lines, with a 'source' line the report repeats) tied to the situation by bind.words. Results: out/orders.txt for people and out/orders.words for programs. orders.words, one fact a line, fields split by |, lines starting -- are comments: order|n|from|to|words; kind|n|message (from v0.27, only for a # Message section; a # Order section has no kind line); part|n|i|verb|action|how|words (verb, action and how are concept names, the same in English and Ukrainian; how may hold not, if, without X, or an adverb); ref|n|i|verdict|words|writer|reader (a URL gives 'url <URL as written>', a grid reference 'grid E x N y'); say|n|i|uk|writer|reader (the same things in Ukrainian, nominative, for read-backs; - where there are no Ukrainian words yet); tone|n|frustration|count; fail|n|reason; end|n|verdict. Verdicts include CLEAR, AMBIGUOUS, NO REFERENT, NOT VISIBLE, UNKNOWN NAME (with the nearest known name), MEANS DIFFERENT THINGS, WRITER AMBIGUOUS, ACTION OR PLACE, ACK DOES NOT RESOLVE, REQUIRES CLARIFICATION, NOTHING FOUND, BUT NOT FULLY CHECKED, and NOT CHECKED (the order failed inside Boston Crab; the next order is still checked). Cases: orders/ (15: light_brigade, light_brigade_clear, light_brigade_map, harbour, harbour_names, harbour_uk, slam450_gaps, slam450_race, slam450_race2, slam450_red, slam450_v097, slam450_v098, fetch, fetch2, tenerife, tenerife_clear; 16 from v0.27). A name that is the end of longer names (\"the README\" with the ooRexx and NetRexx READMEs) means one of them: one such is that thing, two or more AMBIGUOUS (v0.27). \"Read me X\" reads as \"read X\". In orders and messages, \"was\" with a past form is the passive (\"was updated yesterday\": part verb update); in stories a passive is still unread.",
+ "invariants": [
+  "Only end|n|CLEAR means the order was understood. Anything else goes back to the writer with the lines of out/orders.txt for that order as the clarification question.",
+  "A part whose how holds not forbids the act: never execute it as an order to do it.",
+  "A condition (if ...) is not an order; it belongs to the command after it.",
+  "A Message section is not an order: from v0.27 its order|n|... line is followed by kind|n|message. The order| line is kept so SLAM 450's reader is unchanged; a Message section can still carry commands (radio traffic).",
+  "A named reference is looked up by the receiver in its own catalogue from the writer field, never guessed; a url reference is used as written.",
+  "Filler and swearing (блін, блять) carry no order: they give tone|n|frustration|1, or extreme frustration when said twice or more."
+ ],
+ "procedure": [
+  "Make a folder with cast.words and story.txt (# Situation, then # Order — Writer to Reader sections).",
+  "Copy concepts.words, lexicon.words and rules.words from the compiled package into the folder.",
+  "rexx order_check.rex <folder>",
+  "Read <folder>/out/orders.words; check 'Situation not read' at the top of out/orders.txt first."
+ ],
+ "topics": [
+  "orders",
+  "orders.words",
+  "SLAM 450",
+  "ALCHEMYFETCH"
+ ],
+ "related": [
+  "slam-bostoncrab.ukrainian",
+  "slam-bostoncrab.continuation"
+ ],
+ "provenance": [
+  {
+   "artifact": "packages/oorexx_slam_bostoncrab_v0.38/orders/README.md",
+   "sha256": "7ccee80d147ee07d751dcb7eb9015fb8166948c69ac6f0e7b60632c2988547a7",
+   "claim": "Order sections, visibility from typed situations and from maps, the cases."
+  },
+  {
+   "artifact": "packages/oorexx_slam_bostoncrab_v0.38/order_check.rex",
+   "sha256": "6f12e1c7e3de07ce94a0077123673acf23b8932ff96a3beb754a1ccd136faa89",
+   "claim": "The checker, its verdicts and the orders.words lines."
+  }
+ ]
+}
