@@ -1,0 +1,82 @@
+{
+  "kind": "article",
+  "id": "rx2cpp.qualification",
+  "version": "0.7",
+  "sphere": "rx2cpp",
+  "section": "qualification",
+  "title": "Qualify a change: the seven-step gate",
+  "summary": "The gate, in order, on one exact commit: (1) the full regression, 141 test scripts each diffing compiled against interpreted output (tools/run_all_recording.sh, two at a time, from a snapshot, resumable on the same output folder); (2) the ooTest groups of RFE #31 compiled against the reference (on db29905: CATCH 146/148, FINALLY 188/204, THROW 36/37, every failure a recorded gap); (3) the self-build fixed point (native/build_self.sh, 4 files byte-identical); (4) pbench2 on the Debug and the Release reference, dumps identical first; (5) the HANDOFF gate section and parser_bench README rows, committed; (6) git merge --no-ff -F <file> of the exact gated commit into main, push, fetch; (7) pbench2 on the merged commit and its rows. The test selector serves work in progress, never the gate.",
+  "procedure": [
+    "Run the test scripts touched by the change first (for example native/test_program_constructs5.sh for conditions and INTERPRET).",
+    "Full regression from a snapshot: copy the tree (or git worktree) at the commit, then bash tools/run_all_recording.sh SNAPSHOT OUT 2 ; run it again with the same OUT to resume after the two-hour limit (passes are kept).",
+    "ooTest groups: build the group with RX2CPP_KEEP_INTERPRETED=\"ooTest.frm ooTestShim.cls FileUtils.cls\" and run it with LD_LIBRARY_PATH including the output directory; compare totals and failures with the interpreted run (the group runners used so far live outside the repository: see HANDOFF '### Update 2026-11-19, later').",
+    "native/build_self.sh outdir; the script fails unless the fixed point holds.",
+    "pbench2 alone on the machine (no other job: 2 CPUs), Debug and Release reference, dumps compared first.",
+    "Before pushing main, fetch it explicitly (git fetch origin main:refs/remotes/origin/main): other projects push to main too.",
+    "After the merge, pbench2 on the merged commit; record rows in HANDOFF and ootest/parser_bench/README.md."
+  ],
+  "invariants": [
+    "A test passes only when compiled output equals interpreted output byte for byte. A SKIP is not a PASS.",
+    "Delete old output files before a comparison: a stale dump once gave a false 'DUMPS IDENTICAL'.",
+    "Gates qualify the commit they ran on; a merge commit needs its own benchmark.",
+    "Count failures by name, not only by total: FINALLY stayed 186/204 while four of its failures had changed to a new defect (44.1), found only by reading the reasons (fixed in db29905).",
+    "Compare benchmark ratios within one run: container spread moved an unchanged interpreter's lane by 20%."
+  ],
+  "authority": "project-artifact",
+  "topics": [
+    "regression",
+    "gate",
+    "fixed point",
+    "ooTest",
+    "CATCH",
+    "FINALLY",
+    "THROW",
+    "benchmark"
+  ],
+  "provenance": [
+    {
+      "artifact": "rx2cpp-baf9135.zip",
+      "sha256": "2a5664e56747568c79e84e22f0bce7e55fb8c1657da61f28a032af1e548af650",
+      "member": "oorexx2cpp/HANDOFF_2026-10-13.md",
+      "line_start": 1188,
+      "line_end": 1208,
+      "claim": "Gate of db29905: regression, ooTest groups, fixed point, pbench2."
+    },
+    {
+      "artifact": "rx2cpp-baf9135.zip",
+      "sha256": "2a5664e56747568c79e84e22f0bce7e55fb8c1657da61f28a032af1e548af650",
+      "member": "oorexx2cpp/HANDOFF_2026-10-13.md",
+      "line_start": 1126,
+      "line_end": 1140,
+      "claim": "Previous gate (e92d96a against r13550), the same procedure."
+    },
+    {
+      "artifact": "rx2cpp-baf9135.zip",
+      "sha256": "2a5664e56747568c79e84e22f0bce7e55fb8c1657da61f28a032af1e548af650",
+      "member": "oorexx2cpp/HANDOFF_2026-10-13.md",
+      "line_start": 1000,
+      "line_end": 1017,
+      "claim": "How the CATCH group is built and run compiled."
+    },
+    {
+      "artifact": "rx2cpp-baf9135.zip",
+      "sha256": "2a5664e56747568c79e84e22f0bce7e55fb8c1657da61f28a032af1e548af650",
+      "member": "oorexx2cpp/tools/run_all_recording.sh",
+      "claim": "Resumable full regression, N at a time."
+    },
+    {
+      "artifact": "rx2cpp-baf9135.zip",
+      "sha256": "2a5664e56747568c79e84e22f0bce7e55fb8c1657da61f28a032af1e548af650",
+      "member": "oorexx2cpp/native/build_self.sh",
+      "claim": "The fixed-point script."
+    },
+    {
+      "artifact": "rx2cpp-baf9135.zip",
+      "sha256": "2a5664e56747568c79e84e22f0bce7e55fb8c1657da61f28a032af1e548af650",
+      "member": "oorexx2cpp/ootest/parser_bench/README.md",
+      "line_start": 23,
+      "line_end": 80,
+      "claim": "pbench2 rows, one per gate and merge gate."
+    }
+  ]
+}
