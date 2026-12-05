@@ -1,0 +1,31 @@
+{
+ "kind": "article",
+ "id": "grid.order",
+ "sphere": "rexxos-grid-plan",
+ "version": "0.10",
+ "title": "Rules that keep the plan kept, approvals, and the v0.7 mapping",
+ "section": "rollout",
+ "summary": "Rules: 1 one milestone at a time; no new tools, refactors or side packages unless the current exit test needs them, anything else goes on the parked list unless Tom says otherwise. 2 nothing is done without evidence in the mailbox; each milestone ends with a PASS or FAIL report to Tom. 3 two failures on one milestone stop the work; Claude reports cause and options to Tom. 4 the plan changes only on Tom's continue, as a new version of the package and this sphere. Approvals Tom gives directly: A0 (G1, given 4 Dec) and A0b (G2) creating service keys and copying key files between nodes; A1 (G1, given 4 Dec) ed209k host firewall admits ED209M 185.195.106.30 for IP protocol 36 and UDP 62801, R8 work, port 22 untouched; A2 (G4) the node deployer on ed209k; A3 (G4) creating the Auth key material; A4 (G6) each further node, one at a time. Already covered: ED209M (R9, also the witness under R7 as amended 5 Dec), cats2 (R1), xtpd on ed209k (R6), the cloud firewalls (orders E and J). v0.7 mapping: ChatGPT 1 xtpd at boot done on cats2 25 Nov, carried to ED209M by G1; Claude 1 controller is G3 in its smallest form; ChatGPT 2 Auth is G4; ChatGPT 3 and 4 and Claude 2, 3 and 5 are G5 in smallest forms; Claude 4 enforcing audit, ChatGPT 5 Storage Fabric and ChatGPT 6 pump events are parked until G5 passes. Claude builds every item; a ChatGPT component delivered first is qualified and used.",
+ "authority": "plan v0.8 agreed by Tom Dyer (continue, 3 Dec 2026 20:19), v0.9 changes (continue, 4 Dec 2026 18:33); witness to ED209M (5 Dec 2026 10:39); plan and writing Claude (Opus 5.5); v0.7 hitlist Claude (Fable 5.2)",
+ "invariants": [
+  "Two failures on one milestone stop the work",
+  "The plan changes only on Tom's continue"
+ ],
+ "procedure": [
+  "Each milestone reports its exit evidence"
+ ],
+ "provenance": [
+  {
+   "artifact": "packages/rexxos_grid_plan_v0.10/docs/PLAN.md",
+   "sha256": "788eb9d879c597f9ce766362ba2ab1eda143281b8b0f47c624ae0cdc8adde2cf",
+   "claim": "rules, approvals and mapping"
+  }
+ ],
+ "related": [
+  "grid.plan"
+ ],
+ "qualification_boundaries": {
+  "status": "plan v0.10; G0, G1 and G2 PASS; G3 ordered; witness on ED209M",
+  "field": "ED209M and cats2 (ed209l) are the proving nodes; ed209k is LDAP.main"
+ }
+}
