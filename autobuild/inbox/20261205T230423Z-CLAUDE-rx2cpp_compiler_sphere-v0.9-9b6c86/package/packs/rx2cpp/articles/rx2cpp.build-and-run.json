@@ -1,0 +1,78 @@
+{
+  "kind": "article",
+  "id": "rx2cpp.build-and-run",
+  "version": "0.9",
+  "sphere": "rx2cpp",
+  "section": "operations",
+  "title": "Build a program, a package, or the compiler itself",
+  "summary": "Requirements: ooRexx 5.3 with include/oorexxapi.h (OO_ROOT names its prefix, default /usr/local); for the tests, the reference interpreter (trunk r13811, built from the GitHub mirror with cmake, -DORX_BLD_LVL=13811 so that rexx -v names the revision); a C++17 compiler (g++ 13 by default, CXX= chooses clang++), and the Boost headers (libboost-dev). Whole program: native/compile_program.sh prog.rex outdir, then LD_LIBRARY_PATH=outdir rexx outdir/prog.rex. One class package: native/build.sh pkg.cls outdir name. The compiler compiled by itself: native/build_self.sh outdir builds outdir/librx2cppc.so and fails unless the fixed point holds; RX2CPP_COMPILER_LIB=outdir makes build.sh generate with it. Large programs are built in parts (89dda49).",
+  "procedure": [
+    "Whole program into one library and a launcher: native/compile_program.sh prog.rex outdir",
+    "Run it: LD_LIBRARY_PATH=outdir rexx outdir/prog.rex",
+    "One library per required file: RX2CPP_SEPARATE_PACKAGES=1 native/compile_program.sh prog.rex outdir",
+    "Keep a required package interpreted (BSF.CLS, python.cls, the ooTest framework): RX2CPP_KEEP_INTERPRETED=\"ooTest.frm ooTestShim.cls FileUtils.cls\"",
+    "Keep the generated C++ for inspection: RX2CPP_KEEP_STAGE=1; per-phase timings: RX2CPP_PROGRESS=1",
+    "Tests need the interpreter's library and the source root: export REXX_LIB=$OO_ROOT/lib OO_ROOT=<prefix> (from the oorexx2cpp folder)",
+    "Build the compiler with itself and check the fixed point: native/build_self.sh outdir"
+  ],
+  "invariants": [
+    "A ::REQUIRES that is not compiled is loaded by the interpreter at run time; the build prints a warning.",
+    "By default the program and its required files share one package; RX2CPP_SEPARATE_PACKAGES=1 gives the interpreter's visibility.",
+    "Build large libraries alone on small machines (the build machine has 2 CPUs): cc1plus was OOM-killed beside other builds, and timings taken beside other jobs are worthless.",
+    "A library built against one interpreter's headers must not run on an interpreter whose thread-interface table moved under the same version number (r13550 -> r13554: ThrowObject); rx_api_epoch.hpp accepts 103 to 105.",
+    "The standalone tier's message texts (include/extlib_messages.inc) are generated from the reference's rexxmsg.xml: rexx tools/gen_extlib_messages.rex rexxmsg.xml include/extlib_messages.inc --check (each text equal to ERRORTEXT); regenerate when the reference moves."
+  ],
+  "authority": "project-artifact",
+  "topics": [
+    "build",
+    "compile_program",
+    "build_self",
+    "environment"
+  ],
+  "provenance": [
+    {
+      "artifact": "rx2cpp-f75ed8c.zip",
+      "sha256": "445d7b446adf77fbc7699e1ebc6b57b6e9fcf7ef47da33f6c4a3c09ed0f8012e",
+      "member": "oorexx2cpp/README.md",
+      "line_start": 1,
+      "line_end": 35,
+      "claim": "Requirements and compile_program.sh usage."
+    },
+    {
+      "artifact": "rx2cpp-f75ed8c.zip",
+      "sha256": "445d7b446adf77fbc7699e1ebc6b57b6e9fcf7ef47da33f6c4a3c09ed0f8012e",
+      "member": "oorexx2cpp/HANDOFF_2026-10-13.md",
+      "line_start": 8,
+      "line_end": 25,
+      "claim": "build_self.sh, RX2CPP_COMPILER_LIB, RX2CPP_PROGRESS."
+    },
+    {
+      "artifact": "rx2cpp-f75ed8c.zip",
+      "sha256": "445d7b446adf77fbc7699e1ebc6b57b6e9fcf7ef47da33f6c4a3c09ed0f8012e",
+      "member": "oorexx2cpp/HANDOFF_2026-10-13.md",
+      "line_start": 1142,
+      "line_end": 1186,
+      "claim": "Trunk r13762 builds; interface version 105; ThrowObject."
+    },
+    {
+      "artifact": "rx2cpp-f75ed8c.zip",
+      "sha256": "445d7b446adf77fbc7699e1ebc6b57b6e9fcf7ef47da33f6c4a3c09ed0f8012e",
+      "member": "oorexx2cpp/HANDOFF_2026-10-13.md",
+      "line_start": 1210,
+      "line_end": 1240,
+      "claim": "Trunk r13811 builds; extlib_messages.inc generated."
+    },
+    {
+      "artifact": "rx2cpp-f75ed8c.zip",
+      "sha256": "445d7b446adf77fbc7699e1ebc6b57b6e9fcf7ef47da33f6c4a3c09ed0f8012e",
+      "member": "oorexx2cpp/tools/gen_extlib_messages.rex",
+      "claim": "Generates the standalone message texts from rexxmsg.xml."
+    },
+    {
+      "artifact": "rx2cpp-f75ed8c.zip",
+      "sha256": "445d7b446adf77fbc7699e1ebc6b57b6e9fcf7ef47da33f6c4a3c09ed0f8012e",
+      "member": "oorexx2cpp/native/compile_program.sh",
+      "claim": "The whole-program build."
+    }
+  ]
+}

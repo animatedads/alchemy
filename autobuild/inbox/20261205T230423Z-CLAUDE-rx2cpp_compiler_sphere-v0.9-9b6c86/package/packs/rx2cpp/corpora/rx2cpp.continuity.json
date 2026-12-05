@@ -1,0 +1,78 @@
+{
+  "kind": "corpus",
+  "id": "rx2cpp.continuity",
+  "version": "0.9",
+  "sphere": "rx2cpp",
+  "title": "rx2cpp continuity records (searchable facts)",
+  "records": [
+    {
+      "topic": "credits",
+      "rule": "Architecture: Tom Dyer. Coding: ChatGPT and Claude. Each update names its writer by model; a model signs as itself."
+    },
+    {
+      "topic": "epoch",
+      "rule": "include/rx_api_epoch.hpp: thread-context function table replaced while compiled code runs; non-pure API calls bump the interpreter epoch; caches valid while it has not moved."
+    },
+    {
+      "topic": "environment cache",
+      "rule": "rx::envValue keeps a .NAME value per name and epoch unless a directory computes that name (an UNKNOWN method, or a SETMETHOD entry of that very name, checked with StringTableAt on the method table); a kept lookup runs under QuietEpoch, so it does not move the epoch."
+    },
+    {
+      "topic": "security manager protocol",
+      "rule": "Result required (91.999), exactly 0 or 1 (34.903); 1 = handled. Checks: LOCAL ENVIRONMENT CALL COMMAND STREAM METHOD, and INTERPRET's CALLs."
+    },
+    {
+      "topic": "security manager scope",
+      "rule": "The manager in force is the package's manager when the activation started (ActivationScope::security)."
+    },
+    {
+      "topic": "FR 881",
+      "rule": "RexxCallback (feature request #881): Josep Maria Blasco's implementation is used; rx2cpp tests it and will need a label table for compiled code."
+    },
+    {
+      "topic": "plan42",
+      "rule": "Downstream consumer: Alchemy's Plan42 bridge (autobuild submission 20261023T151214Z-CHATGPT-plan42-alchemy-bridge-dev4) pins rx2cpp main 9047f0e (2026-10-15, VERSION 0.30.18) and needs oorexx2cpp/build.sh, native/build.sh, rx2cpp.rex, rx2cpp_native_library.rex, core/RxWhenDealingWith.cls, core/RxRexxRuleSelection.cls, inspector/inspect.rex. Keep those interfaces when changing rx2cpp; tell the Plan42 owner when main moves (fa1179f on 2026-10-24, e3d8d00 on 2026-10-25)."
+    },
+    {
+      "topic": "mailbox",
+      "rule": "Project mailbox (rasen falcon MCP): the rx2cpp session works in component rx2cpp only. CLAUDE-PC / CODEX-PC are mailed only for testing work with exact commands; Tom approves anything outside their brief."
+    },
+    {
+      "topic": "baseline",
+      "value": "rx2cpp f75ed8c on wip-2026-10-29 (gate records of 3463038); code = main 787eba2, the merge --no-ff of 3463038; VERSION 0.30.18",
+      "sha256": "445d7b446adf77fbc7699e1ebc6b57b6e9fcf7ef47da33f6c4a3c09ed0f8012e"
+    },
+    {
+      "topic": "oracle",
+      "rule": "The reference interpreter is the oracle; compiled output must be byte-identical. Reference: ooRexx trunk r13811 (2026-12-05; Debug for tests, Release as the second benchmark lane); before: r13762, r13550, r13196."
+    },
+    {
+      "topic": "fixed point",
+      "rule": "native/build_self.sh: native and interpreted compiler output byte-identical; on 3463038 librx2cppc.so 750 s, native 138 s, interpreted 277 s."
+    },
+    {
+      "topic": "regression",
+      "rule": "141 test scripts (native/test_*.sh, tests/test_*.sh), tools/run_all_recording.sh SNAPSHOT OUT 2, resumable on the same OUT; 3463038: 141 of 141 in two sittings."
+    },
+    {
+      "topic": "ooTest RFE 31 groups",
+      "rule": "ootest/rfe31/run_group.sh, interpreted and compiled side by side. Compiled against r13811 on 3463038: CATCH 146/148, FINALLY 203/204, THROW 36/37; every failure a recorded gap (TRACE R; THROW TEST_PARSE_ERRORS fails interpreted too)."
+    },
+    {
+      "topic": "pbench2",
+      "rule": "Rexx Parser benchmark on 3463038 (r13811): Debug 21.0 s compiled / 85.6 s interpreted (4.07x), Release 20.3 / 29.2 s (1.44x), dumps identical over 162,260 elements; merge gate 787eba2 4.07x / 1.44x."
+    },
+    {
+      "topic": "trunk",
+      "rule": "Check ooRexx trunk (git mirror github.com/ooRexx/ooRexx) before any interpreter ticket and after a pause. Fixed upstream: r13257 #2100, r13259 #2102, r13267 #2106, r13284 #2120. Ported from r13554-r13762: ThrowObject (interface 105), FR #892, #1743, #2202; r13811: #2203 messages, message table generated."
+    },
+    {
+      "topic": "test selection",
+      "rule": "tools/run_selected.sh [BASE] runs the scripts whose measured reads or coverage (ootest/test_reads.tsv, ootest/test_coverage.tsv) touch the changed files or functions; BASE=ALL JOBS=2 runs everything. For work in progress; the gate stays the full regression."
+    },
+    {
+      "topic": "gate order",
+      "rule": "Full regression; ooTest CATCH / FINALLY / THROW; self-build fixed point; pbench2 Debug and Release; HANDOFF and README rows; merge --no-ff -F <file> of the gated commit; merge-gate pbench2 and its rows."
+    }
+  ]
+}

@@ -1,0 +1,101 @@
+/* test_sphere.rex: structural check of the rx2cpp sphere (no Gopher, no network).
+ * Architecture of rx2cpp: Tom Dyer.  Coding: Claude (Opus 5.5), 4 December 2026 (v0.7), 5 December 2026 (v0.8, v0.9).
+ * Shape taken from the slam-bostoncrab sphere's test (Claude (Opus 5.5)).
+ * Prints FAIL lines and one PASS or FAIL summary; exit 0 only if all pass.
+ * JSON objects come back from json.cls as directories: keys are read with [] (exact case). */
+parse source . . me
+root = filespec('location', me)'..'
+sid = 'rx2cpp'
+pack = root'/packs/'sid
+artifact = 'rx2cpp-f75ed8c.zip'
+sha = '445d7b446adf77fbc7699e1ebc6b57b6e9fcf7ef47da33f6c4a3c09ed0f8012e'
+fails = 0
+
+sphere  = readJson(pack'/00-sphere.json')
+policy  = readJson(pack'/01-access-policy.json')
+profile = readJson(root'/profiles/'sid'.json')
+integ   = readJson(root'/integration.json')
+
+call check sphere['id'] = sid, 'sphere id'
+call check sphere['kind'] = 'sphere', 'sphere kind'
+call check policy['id'] = sphere['access_policy'], 'access policy matches the sphere'
+writes = 0
+do rule over policy['rules']
+  if rule['actions']~hasItem('write') then writes = writes + 1
+end
+call check writes = 0, 'access policy grants no write'
+call check profile['id'] = sid, 'profile id'
+call check profile['version'] = sphere['version'], 'profile version is the sphere version'
+call check profile['packs']~hasItem('packs/'sid), 'profile names packs/'sid
+call check integ['package']['kind'] = 'sphere', 'integration kind is sphere'
+call check integ['publish']['tree']['path'] = 'spheres/rx2cpp_compiler_sphere_v'sphere['version'], 'publish path carries the sphere version'
+
+sections = .set~new
+do s over sphere['sections']
+  sections~put(s['id'])
+end
+
+call SysFileTree pack'/articles/*.json', 'files.', 'FO'
+articles = .directory~new
+do i = 1 to files.0
+  aname = filespec('name', files.i)
+  aname = left(aname, length(aname) - 5)
+  articles[aname] = readJson(files.i)
+end
+call check articles~items = 13, '13 articles ('articles~items')'
+do id over sphere['start_here']
+  call check articles~hasIndex(id), 'start_here' id 'exists'
+end
+provs = 0
+do aname over articles~allIndexes
+  art = articles[aname]
+  call check art['id'] = aname, aname': id is the file name'
+  call check art['sphere'] = sid, aname': sphere'
+  call check art['kind'] = 'article', aname': kind'
+  call check art['version'] = sphere['version'], aname': version'
+  call check sections~hasIndex(art['section']), aname': section exists'
+  call check art['summary']~length > 200 & art['summary']~length <= 1200, aname': summary 200-1200 characters'
+  call check art['invariants']~items > 0, aname': has invariants'
+  call check art['provenance']~items > 0, aname': has provenance'
+  do p over art['provenance']
+    provs = provs + 1
+    call check p['artifact'] = artifact & p['sha256'] = sha, aname': provenance names' artifact
+    call check p['member']~startsWith('oorexx2cpp/'), aname': member inside the archive folder'
+    if p~hasIndex('line_start') then
+      call check p['line_start'] >= 1 & p['line_end'] >= p['line_start'], aname': line range' p['member']
+  end
+end
+call check provs = 91, '91 provenance entries ('provs')'
+
+do cid over .array~of('rx2cpp.lessons', 'rx2cpp.continuity')
+  c = readJson(pack'/corpora/'cid'.json')
+  call check c['id'] = cid & c['version'] = sphere['version'], cid': id and version'
+  call check c['records']~items > 10, cid': records ('c['records']~items')'
+end
+
+address system 'cd "'root'" && sha256sum -c --quiet qualification/MANIFEST.sha256'
+call check rc = 0, 'qualification/MANIFEST.sha256 matches every file'
+
+if fails = 0 then do
+  say 'PASS rx2cpp sphere v'sphere['version']': structure, provenance pins and manifest'
+  exit 0
+end
+say 'FAIL rx2cpp sphere:' fails 'check(s) failed'
+exit 1
+
+check: procedure expose fails
+  use arg ok, what
+  if \ok then do
+    fails = fails + 1
+    say 'FAIL' what
+  end
+  return
+
+readJson: procedure
+  use arg path
+  s = .stream~new(path)
+  text = s~charin(1, s~chars)
+  s~close
+  return .json~new~fromJson(text)
+
+::requires 'json.cls'
