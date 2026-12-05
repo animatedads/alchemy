@@ -80,3 +80,14 @@ problem, as demonstrated by Phoebe's acoustic-only comparison.
   the saved v0.23 archive; all 735 face rows identical.
 - Node dependencies restored, and the original ooRexx-hosted static player
   answered HTTP 200 on loopback. This is not a live TTS latency qualification.
+
+The recovered browser player subsequently passed a fresh Chromium
+smoke test (seven sampled wide-shot frames, including the preparation
+and final stroke). No browser errors, zero proxy contacts, all sampled
+hand points in frame; the browser independently checked the 735-frame
+rate caps. See `evidence/browser-smoke.json`. Run the restored player's
+`rexx serve.rex` on loopback and, with Playwright installed, invoke
+`node tests/browser_smoke.cjs http://127.0.0.1:8765/ /tmp/browser-smoke.json`
+with `CHROMIUM_PATH` set if needed. The recorded run used a private
+headless Chromium binary because the environment's system executable
+was missing. The smoke test is not a complete visual re-review.
