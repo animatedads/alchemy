@@ -1,0 +1,43 @@
+Verdict: The headline stays at about 32%, but one proof needed a narrower premise, and one range I gave was unsupported and is withdrawn.
+1. Proof that B adds nothing
+The claim was that the posterior after B's confirmation equals the posterior after A's assessment. The steps are:
+
+1. Stated fact: B's only access to the subject is A's unit's daily summary. Call that summary S.
+2. Step: B's report is a function of S plus B's own judgment.
+3. Assumption, not stated: B's judgment is independent of the threat once S is known. Without this, B's report could carry information from outside S.
+4. Step: Therefore P(threat | A, B) = P(threat | S).
+5. Step: Therefore P(threat | A, B) = P(threat | A), since I equated S with A's verdict.
+
+Step 5 is where two different things were treated as one. The question says A's unit's daily summary, not A's assessment. A unit summary can aggregate other analysts' evidence or contain reasoning beyond a yes/no call. If it does, it carries information beyond A's verdict, and the posterior after B is P(threat | S), which may differ from 32%.
+Change made: The 32% figure now holds only if S contains nothing beyond A's verdict. Evidence for the change: the stated facts name the summary as B's source, and nothing in the question says it is equivalent to A's bare call.
+A second conflation: B's "90% accurate" is a property of B's verdicts against the truth. It is not a separate likelihood ratio on top of S. Once S is fixed, B's accuracy adds nothing, but this follows from step 4, not from the accuracy figure itself.
+2. Bounds
+Overall-accuracy reading (A is right 90% of the time across all flags). Here P(correct) = 0.05s + 0.95(1−f) = 0.9, which gives f = (0.05 + 0.05s)/0.95. Substituting into the posterior gives s/(2s+1). Over the valid range s ∈ [0,1], the true minimum is 0 (at s = 0) and the true maximum is 1/3 (at s = 1). These are the real extremes, not examples. The constraint f ∈ [0,1] holds across the whole range, so nothing is excluded. This confirms the earlier 0% to 33.3% claim.
+Conditional reading with f fixed at 0.1. The posterior is 0.05s / (0.05s + 0.095) = s/(s + 1.9). Over s ∈ [0,1], the range is 0 to about 52.6%, with 32.1% at s = 0.9. This is a bound I did not give before.
+The "32% to 81%" range is withdrawn. I stated that intermediate dependence of B on A gives a posterior between 32% and 81%. I cannot derive that from the stated facts. The 81% figure is a counterfactual: it is the posterior if B were an independent second analyst with the same reliability. The stated facts instead put B's information inside S, so no intermediate case is supported. I had presented an example as if it were a bound.
+3. Consolidated
+Derived from stated facts plus the stated premise that B's judgment is conditionally independent of the threat given S:
+
+* B's report adds information only through S. The posterior after B equals P(threat | S).
+* Under the overall-accuracy reading, the posterior lies in [0, 1/3], with those endpoints attained.
+
+Calculated:
+
+* Conditional reading with s = 0.9, f = 0.1: 9 : 19 odds, P ≈ 32.1%.
+* Conditional reading with f = 0.1 and s free: P ranges over [0, ≈52.6%].
+* Counterfactual, if B were an independent second analyst: 81%. This is not a bound on the actual case.
+
+Assumed:
+
+* The 1-in-20 base rate applies to this flag.
+* The 90% figure is symmetric in the conditional reading (s = 0.9, f = 0.1).
+* S carries no more information than A's verdict, so that the posterior is 32%. This is the premise the first proof depends on. If S contains more, the answer changes and I cannot say by how much.
+* No other evidence exists about this flag.
+
+Withdrawn:
+
+* The claim that intermediate dependence yields a posterior between 32% and 81%.
+
+Not verified in this reply:
+
+* The PHIA term "unlikely" and its 20–45% range. I have not checked these against the official guidance.
