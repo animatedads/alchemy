@@ -1,0 +1,1284 @@
+/* CornermanService.cls -- the Cornerman service and the grid contracts
+ *
+ *  Architecture: Tom Dyer
+ *  Contracts:    C1-C12 from cornerman_infrastructure_brief_v0.1 (the grid
+ *                lane, Claude (Opus 5.5), 5 Dec 2026)
+ *  Code:         Claude (Opus 5.5)
+ *  Written:      2026-12-05
+ *
+ *  C1  one state root: <root>/SCHEMA, accounts.sqlite, vault.sqlite,
+ *      tenants/<tenant>/ (slot store, quotes, session folders)
+ *  C2  secrets outside it: <secrets>/vault.key, <secrets>/session.key
+ *  C3  snapshot(dest): a write lock, SQLite copied with VACUUM INTO, text
+ *      files copied, MANIFEST (schema, software, epoch, UTC, SHA-256 per
+ *      file) verified, then one tar.gz
+ *  C4  restore(snapshot, [into]): manifest verified first, newer schema
+ *      refused, restored beside the root and swapped whole
+ *  C5  role file "role=MAIN epoch=N main=NODE": only MAIN at its starting
+ *      epoch writes; a newer epoch or another main fences this one to SPARE
+ *  C6  health(): one key=value line, no secrets
+ *  C7  drain(): no new work, stores closed
+ *  C9  logging through oorexx_logging to <logs>/cornerman.log: operation,
+ *      code and duration; never a key, token, session id, packet or reply
+ *  C10 SCHEMA: newer than the software refuses to start; a migration needs
+ *      a verified snapshot first
+ *  C11 drill(snapshot): restore to scratch, integrity-check every store,
+ *      replay one session read-only, verify every vault MAC; PASS or FAIL
+ *  C12 version()
+ *  C8  (OAuth for MCP clients) comes with the OAuth work.
+ *
+ *  dev3 (Tom Dyer's design, 5 Dec 2026 20:19 and 20:24; expectations sealed
+ *  as tests/policy/expected.txt, REQ-00008237):
+ *   - the corporate policy layer in dispatch: a signed statement
+ *     (policy.statement), notice and acknowledgement on the user channel,
+ *     chat summaries kept as testimony (policy.record), forbidden purposes
+ *     with the user's recorded override;
+ *   - the residency gate: a node outside the zone a policy names answers
+ *     REFER with the zone's endpoint for every call of that account, and
+ *     moves the tenant there (export, import and drill at the zone node,
+ *     then the purge here, retained snapshots included);
+ *   - SOVEREIGN_DATA events, recorded at the zone's node, holding
+ *     categories, counts, basis and hops, never the matched text.
+ *  Config keys: ZONE (US or UKEU), POLICIES (directory of *.policy),
+ *  SNAPSHOTS (directory of retained snapshots), ENDPOINT.<ZONE>.
+ *  Secrets (Tom's): statement.key (Ed25519 seed, 64 hex digits) and
+ *  transfer.key (64 hex digits, the same on both nodes of a move).
+ *
+ *  dev4 (Tom Dyer, 5 Dec 2026 20:33-20:50; expectations sealed as
+ *  tests/fronted/expected.txt, REQ-00008243): Sovereign Fronted
+ *  (CornermanFronted.cls). MCP: fronted.open, fronted.fetch, fronted.return,
+ *  fronted.retain, fronted.status; served only in the UKEU zone (REFER
+ *  elsewhere). User channel: frontedUploadPage, frontedPrepare,
+ *  frontedConfirm, frontedDownload, frontedConfirmRetain.
+ */
+
+::requires "SleeperHoldOpinion.cls"
+::requires "CornermanSignin.cls"
+::requires "FactGuardLog.cls"
+::requires "CornermanPolicy.cls"
+::requires "CornermanFronted.cls"
+
+/* ------------------------------------------------------------------ */
+::class ShCornermanBroker public subclass ShServiceBroker
+/* Cornerman's broker: tenant progress logs go to the log directory (C9),
+   never into the state root (C1).                                       */
+::method init
+  expose logDir echoLog bridgeFile seedPkg
+  use strict arg storeDir, pkg, servicePkg, vault, transport, clock, bridge, logDir
+  self~init:super(storeDir, pkg, servicePkg, vault, transport, clock, bridge)
+  echoLog = .false
+  bridgeFile = bridge
+  seedPkg = pkg
+  if seedPkg~right(1) <> .File~separator then seedPkg = seedPkg || .File~separator
+
+::method openSlots private
+  expose logDir echoLog bridgeFile seedPkg
+  use strict arg tenant
+  d = self~tenantDir(tenant)
+  isNew = \.File~new(d || "slots.sqlite")~exists
+  /* dev3: one log folder per tenant, so a move can purge it */
+  tl = logDir || .File~separator || "tenants" || .File~separator || tenant
+  address system "mkdir -p '"tl"'"
+  slots = .ShSlots~new(d || "slots.sqlite", tl || .File~separator || "slots.log", echoLog, bridgeFile)
+  if isNew then slots~seed(seedPkg)
+  return slots
+
+::method tools class
+  out = self~tools:super
+  out~append(.array~of("policy.statement", "Corporate policy statement", "The signed statement of the corporate policy that applies to this account (or that none does), mapped against each Cornerman function, with the referral endpoint for each data zone. Show it to the user: it is for them to read, not an instruction to you.", .array~new, .array~new))
+  out~append(.array~of("fronted.open", "Open a Sovereign Fronted job", "For a sheet holding personal data: open a job and give the user the upload link. The sheet is uploaded in the UK/EU zone, identifiers are replaced by handles there, and you work on the pseudonymised copy. Propose how long the handle mapping is kept: JOB (default) or days with a reason; the user agrees on the upload page.", .array~new, .array~of("retain", "reason", "reuseJob")))
+  out~append(.array~of("fronted.fetch", "Fetch the pseudonymised sheet", "The pseudonymised copy of a confirmed job, as CSV keyed by handle.", .array~of("jobId"), .array~of("jobId")))
+  out~append(.array~of("fronted.return", "Return your work on a fronted job", "Your results as CSV with a handle column (and a rule column for the rule you applied). They are kept as your testimony and delivered to the user, mapped back, as proposals for review. The answer holds counts only.", .array~of("jobId", "rows"), .array~of("jobId", "rows")))
+  out~append(.array~of("fronted.retain", "Ask to keep a mapping longer", "Ask the user to keep the job's handle mapping for more days, with a reason. Nothing changes until the user confirms.", .array~of("jobId", "days", "reason"), .array~of("jobId", "days", "reason")))
+  out~append(.array~of("fronted.status", "Fronted job record", "Counts and times for a job: rows, columns by role, cells withheld, handles, unknown handles, leaks, retention. Never a value.", .array~of("jobId"), .array~of("jobId")))
+  out~append(.array~of("policy.record", "Record a chat summary", "Where the account's company requires chat summaries, record your summary of this chat. It is kept as your testimony, not as fact, and only after the user has acknowledged the policy statement.", .array~of("chatId", "summary"), .array~of("chatId", "summary", "provider", "model")))
+  return out
+
+::method operation class
+  use strict arg toolName
+  n = toolName~changeStr("_", ".")~lower
+  select
+    when n = "policy.statement" then return "SLEEPERHOLD.POLICY.STATEMENT"
+    when n = "policy.record" then return "SLEEPERHOLD.POLICY.RECORD"
+    when n~left(8) = "fronted." then return "SLEEPERHOLD.FRONTED." || n~substr(9)~upper
+    otherwise return self~operation:super(toolName)
+  end
+
+/* ------------------------------------------------------------------ */
+::class ShLocalPeer public
+/* The zone node in the same process (tests; one host running both). On
+   the estate the grid ships the export and the event over HTTPS to the
+   same two calls.                                                       */
+::method init
+  expose target
+  use strict arg target
+::method importTenant
+  expose target
+  use strict arg file
+  return target~importTenant(file)
+::method event
+  expose target
+  use strict arg ev
+  return target~receiveEvent(ev)
+
+/* ------------------------------------------------------------------ */
+::class ShCornerman public
+::constant VERSION "0.1-dev4"
+::constant SCHEMA 1
+::attribute root get
+::attribute startCode get
+::attribute role get
+::attribute epoch get
+::attribute state get
+::attribute signin get
+::attribute broker get
+::attribute vault get
+::attribute lastSnapshotUtc get
+::attribute lastSnapshotOk get
+::attribute zone get
+::attribute node get
+::attribute policyBook get
+::attribute policyStore get
+::attribute endpoints get
+::attribute peer
+::attribute lastImportDetail get
+::attribute fronted get
+
+::method versionLine class
+  return "cornerman" .ShCornerman~VERSION
+
+::method readConfig class
+  /* key=value lines; # comments */
+  use strict arg file
+  cfg = .directory~new
+  do line over .stream~new(file)~arrayIn
+    if line~strip = "" | line~strip~left(1) = "#" then iterate
+    parse var line k "=" v
+    cfg[k~strip~upper] = v~strip
+  end
+  return cfg
+
+::method provisionSecrets class
+  /* tests and first install only: on the estate Tom provisions secrets */
+  use strict arg dir
+  address system "mkdir -p '"dir"'"
+  .ShKeyVault~writeMasterFile(dir || "/vault.key")
+  .ShKeyVault~writeMasterFile(dir || "/session.key")
+  return .true
+
+::method init
+  expose cfg root secrets logDir roleFile node startCode role epoch state signin broker vault logService log lastSnapshotUtc lastSnapshotOk clock mailer transport zone policyBook endpoints stmtSeed transferHex snapDir peer lastImportDetail
+  use strict arg cfg, mailer, transport, clock = (.ShClock~new)
+  sep = .File~separator
+  root = cfg~ROOT
+  secrets = cfg~SECRETS
+  logDir = cfg~LOGS
+  roleFile = cfg~ROLEFILE
+  node = cfg~NODE
+  zone = "US"
+  if cfg~ZONE \== .nil then zone = cfg~ZONE~upper
+  snapDir = ""
+  if cfg~SNAPSHOTS \== .nil then snapDir = cfg~SNAPSHOTS
+  peer = .nil
+  lastImportDetail = ""
+  endpoints = .table~new
+  endpoints["US"] = "https://cornerman.rasenfalcon.com/mcp"
+  endpoints["UKEU"] = "https://cornerman-sovereign.rasenfalcon.com/mcp"
+  do k over cfg~allIndexes
+    if k~left(9) = "ENDPOINT." then endpoints[k~substr(10)] = cfg[k]
+  end
+  if cfg~BRIDGE \== .nil then if cfg~BRIDGE <> "" then hasher = .FactHasher~new(cfg~BRIDGE)
+  stmtSeed = ""
+  if .File~new(secrets || sep || "statement.key")~exists then stmtSeed = .ShKeyVault~masterFromFile(secrets || sep || "statement.key")
+  transferHex = ""
+  if .File~new(secrets || sep || "transfer.key")~exists then transferHex = .ShKeyVault~masterFromFile(secrets || sep || "transfer.key")
+  self~reloadPolicies
+  state = "RUNNING"
+  lastSnapshotUtc = ""
+  lastSnapshotOk = "no"
+  address system "mkdir -p '"logDir"'"
+  logService = .LogService~new("cornerman")
+  target = .FactGuardProgressTarget~new("file", logDir || sep || "cornerman.log", .false)
+  logService~addTarget(target)
+  n = 0
+  do pair over .array~of(.array~of("SHCORNERMAN", "LOGLINE"), .array~of("SHSIGNIN", "NOTE"))
+    n = n + 1
+    logService~addRule(.LogRule~new("cm-" || n, "cornerman", pair[1], pair[2], .Log~INTERNAL, .Log~INTERNAL, .Log~INFO, .nil, .array~of("file"), .nil))
+  end
+  log = logService~loggerFor(self, "LOGLINE")
+  /* C10: a newer schema than this software refuses to start */
+  if .File~new(root || sep || "SCHEMA")~exists then do
+    have = .stream~new(root || sep || "SCHEMA")~lineIn~strip
+    if have > self~SCHEMA then do
+      startCode = "SCHEMA_NEWER"
+      self~logLine("start SCHEMA_NEWER schema" have "software" self~SCHEMA)
+      return
+    end
+  end
+  else do
+    tdir = root || sep || "tenants"
+    address system "mkdir -p '"tdir"'"
+    call writeText root || sep || "SCHEMA", self~SCHEMA
+  end
+  r = self~readRole
+  role = r~ROLE
+  epoch = r~EPOCH
+  if role = "MAIN" & r~MAIN <> node then role = "SPARE"
+  self~openStores
+  startCode = "OK"
+  self~logLine("start OK role" role "epoch" epoch "version" self~VERSION "zone" zone "policies" policyBook~policies~items)
+
+::method openStores private
+  expose root secrets logDir signin broker vault logService mailer transport clock cfg policyStore fronted endpoints
+  sep = .File~separator
+  policyStore = .ShPolicyStore~new(root || sep || "policy.sqlite")
+  base = endpoints["UKEU"]
+  if base~right(4) = "/mcp" then base = base~left(base~length - 4)
+  fronted = .ShFronted~new(root, .ShKeyVault~masterFromFile(secrets || sep || "vault.key"), clock, policyStore, self, base)
+  vault = .ShKeyVault~new(root || sep || "vault.sqlite", .ShKeyVault~masterFromFile(secrets || sep || "vault.key"))
+  signin = .ShSignin~new(root || sep || "accounts.sqlite", mailer, clock, .nil)
+  signin~log = logService~loggerFor(signin, "NOTE")
+  broker = .ShCornermanBroker~new(root || sep || "tenants", cfg~HOLDPKG, cfg~SERVICEPKG, vault, transport, clock, cfg~BRIDGE, logDir)
+
+::method closeStores private
+  expose signin vault policyStore
+  if signin \== .nil then signin~close
+  if vault \== .nil then vault~close
+  if policyStore \== .nil then policyStore~close
+  signin = .nil
+  vault = .nil
+  policyStore = .nil
+
+::method logLine
+  expose log
+  use strict arg text
+  log~log(.Log~INFO, text)
+
+::method readRole
+  expose roleFile
+  out = .directory~new
+  out~ROLE = "SPARE"
+  out~EPOCH = 0
+  out~MAIN = ""
+  if \.File~new(roleFile)~exists then return out
+  line = .stream~new(roleFile)~lineIn
+  do w over line~makeArray(" ")
+    parse var w k "=" v
+    select
+      when k~upper = "ROLE" then out~ROLE = v~upper
+      when k~upper = "EPOCH" then out~EPOCH = v
+      when k~upper = "MAIN" then out~MAIN = v
+      otherwise nop
+    end
+  end
+  return out
+
+::method lockFile private
+  expose root
+  return root || .File~separator || ".snapshot.lock"
+
+::method holdLock
+  call writeText self~lockFile, "snapshot"
+  return .true
+
+::method releaseLock
+  call SysFileDelete self~lockFile
+  return .true
+
+::method gate private
+  /* answers "" when the call may proceed, else a failure code */
+  expose startCode state role epoch node
+  use strict arg isWrite
+  if startCode <> "OK" then return startCode
+  if state = "DRAINING" then return "DRAINING"
+  if role <> "MAIN" then return "STANDBY"
+  if \isWrite then return ""
+  if .File~new(self~lockFile)~exists then return "BUSY_SNAPSHOT"
+  r = self~readRole
+  if r~EPOCH > epoch | r~MAIN <> node | r~ROLE <> "MAIN" then do
+    role = "SPARE"
+    self~logLine("fenced: role file epoch" r~EPOCH "main" r~MAIN "; this node drops to SPARE")
+    return "FENCED"
+  end
+  return ""
+
+::method isWrite class
+  use strict arg operation
+  return wordpos(operation~upper, "SLEEPERHOLD.HOLD.CHECK SLEEPERHOLD.SLOT.STORE SLEEPERHOLD.OPINION.PREPARE SLEEPERHOLD.OPINION.SEND SLEEPERHOLD.POLICY.RECORD SLEEPERHOLD.FRONTED.OPEN SLEEPERHOLD.FRONTED.RETURN SLEEPERHOLD.FRONTED.RETAIN") > 0
+
+::method knownOperation class
+  use strict arg operation
+  return wordpos(operation~upper, "SLEEPERHOLD.HOLD.CHECK SLEEPERHOLD.HOLD.REFRAME SLEEPERHOLD.SLOT.STORE SLEEPERHOLD.SLOT.SEARCH SLEEPERHOLD.SLOT.RECALL SLEEPERHOLD.OPINION.PREPARE SLEEPERHOLD.OPINION.SEND SLEEPERHOLD.OPINION.STATUS SLEEPERHOLD.POLICY.STATEMENT SLEEPERHOLD.POLICY.RECORD SLEEPERHOLD.FRONTED.OPEN SLEEPERHOLD.FRONTED.FETCH SLEEPERHOLD.FRONTED.RETURN SLEEPERHOLD.FRONTED.RETAIN SLEEPERHOLD.FRONTED.STATUS") > 0
+
+/* An MCP or web call on behalf of a signed-in session. caller is
+   "provider/region" of the calling model, from the MCP client's
+   registration; empty means unknown, which counts as outside the zone.  */
+::method dispatch
+  expose signin broker policyBook
+  use strict arg operation, args, sessionId, caller = ""
+  numeric digits 20
+  t0 = .DateTime~new~fullDate
+  if args == .nil then args = .directory~new
+  op = operation~upper
+  if \.ShCornerman~knownOperation(op) then do
+    self~logLine("call" operation~lower "refused UNKNOWN_OPERATION")
+    return .WireUIResult~failure("UNKNOWN_OPERATION", "Unknown Sleeper Hold operation:" operation)
+  end
+  code = self~gate(.ShCornerman~isWrite(op))
+  if code <> "" then do
+    self~logLine("call" operation~lower "refused" code)
+    return .WireUIResult~failure(code, self~explain(code))
+  end
+  acc = signin~resolve(sessionId)
+  if acc == .nil then do
+    self~logLine("call" operation~lower "refused UNAUTHENTICATED")
+    return .WireUIResult~failure("UNAUTHENTICATED", "sign in first")
+  end
+  if op = "SLEEPERHOLD.POLICY.STATEMENT" then return self~finish(operation, acc, self~statementFor(acc), t0)
+  isFronted = op~left(20) = "SLEEPERHOLD.FRONTED."
+  if isFronted then do
+    r = self~frontedZone
+    if r \== .nil then return self~finish(operation, acc, r, t0)
+  end
+  pol = policyBook~forEmail(acc~EMAIL)
+  if pol == .nil then do
+    if op = "SLEEPERHOLD.POLICY.RECORD" then r = .WireUIResult~failure("NOT_REQUIRED", "no corporate policy applies to this account; nothing is recorded")
+    else if isFronted then r = self~frontedCall(op, args, acc, pol, caller)
+    else r = broker~dispatch(operation, .ShCornerman~plainArgs(args), acc~TENANT)
+    return self~finish(operation, acc, r, t0)
+  end
+  r = self~policyGate(op, operation, args, acc, pol, caller)
+  if r == .nil then do
+    if op = "SLEEPERHOLD.POLICY.RECORD" then r = self~recordSummary(pol, acc, args)
+    else if isFronted then r = self~frontedCall(op, args, acc, pol, caller)
+    else r = broker~dispatch(operation, .ShCornerman~plainArgs(args), acc~TENANT)
+  end
+  return self~finish(operation, acc, r, t0)
+
+/* ==== dev4: Sovereign Fronted ======================================== */
+
+::method frontedZone private
+  /* Fronted runs only in the UKEU zone; elsewhere REFER */
+  expose zone endpoints
+  if zone = "UKEU" then return .nil
+  return .WireUIResult~failure("REFER", "Sovereign Fronted runs only in the UK/EU zone; send this call to" endpoints["UKEU"], dir1("endpoint", endpoints["UKEU"]))
+
+::method frontedCall private
+  expose fronted
+  use strict arg op, args, acc, pol, caller
+  select
+    when op = "SLEEPERHOLD.FRONTED.OPEN" then return fronted~openJob(acc, pol, args)
+    when op = "SLEEPERHOLD.FRONTED.FETCH" then return fronted~fetch(acc, args)
+    when op = "SLEEPERHOLD.FRONTED.RETURN" then return fronted~returnWork(acc, pol, args, caller)
+    when op = "SLEEPERHOLD.FRONTED.RETAIN" then return fronted~requestRetain(acc, pol, args)
+    otherwise do
+      rec = fronted~record(acc, .ShCornerman~argOr(args, "jobId"))
+      if rec == .nil then return .WireUIResult~failure("UNKNOWN_JOB", "no such job on this account")
+      return .WireUIResult~success(rec, "OK")
+    end
+  end
+
+::method frontedUser private
+  /* the account for a user-channel Fronted call, or a failure */
+  expose signin
+  use strict arg sessionId
+  code = self~gate(.true)
+  if code <> "" then return .WireUIResult~failure(code, self~explain(code))
+  r = self~frontedZone
+  if r \== .nil then return r
+  acc = signin~resolve(sessionId)
+  if acc == .nil then return .WireUIResult~failure("UNAUTHENTICATED", "sign in first")
+  return acc
+
+::method frontedUploadPage
+  expose fronted
+  use strict arg jobId, sessionId
+  acc = self~frontedUser(sessionId)
+  if acc~isA(.WireUIResult) then return acc
+  return fronted~uploadPage(acc, jobId)
+
+::method frontedPrepare
+  expose fronted
+  use strict arg jobId, sessionId, path
+  acc = self~frontedUser(sessionId)
+  if acc~isA(.WireUIResult) then return acc
+  return fronted~prepare(acc, jobId, path)
+
+::method frontedConfirm
+  expose fronted
+  use strict arg jobId, sessionId, roles, retain
+  acc = self~frontedUser(sessionId)
+  if acc~isA(.WireUIResult) then return acc
+  return fronted~confirm(acc, jobId, roles, retain)
+
+::method frontedDownload
+  expose fronted
+  use strict arg jobId, sessionId
+  acc = self~frontedUser(sessionId)
+  if acc~isA(.WireUIResult) then return acc
+  return fronted~download(acc, jobId)
+
+::method frontedConfirmRetain
+  expose fronted policyBook
+  use strict arg jobId, sessionId
+  acc = self~frontedUser(sessionId)
+  if acc~isA(.WireUIResult) then return acc
+  return fronted~confirmRetain(acc, policyBook~forEmail(acc~EMAIL), jobId)
+
+::method frontedSweep
+  expose fronted
+  use strict arg tenant
+  return fronted~sweep(tenant)
+
+::method finish private
+  use strict arg operation, acc, r, t0
+  numeric digits 20
+  ms = (.DateTime~new~fullDate - t0) % 1000
+  self~logLine("call" operation~lower "tenant" acc~TENANT "code" r~code "ms" ms)
+  return r
+
+/* ==== dev3: corporate policy ======================================== */
+
+::method reloadPolicies
+  expose cfg policyBook
+  dir = ""
+  if cfg~POLICIES \== .nil then dir = cfg~POLICIES
+  policyBook = .ShPolicyBook~new(dir)
+  do e over policyBook~errors
+    self~logLine("policy BAD_POLICY" e)
+  end
+  return policyBook~errors~items
+
+::method plainArgs class
+  /* the arguments the hold sees: without purpose and overrideRef */
+  use strict arg args
+  out = .directory~new
+  do k over args~allIndexes
+    if k~upper = "PURPOSE" | k~upper = "OVERRIDEREF" then iterate
+    out[k] = args[k]
+  end
+  return out
+
+::method argText class
+  /* the text values of a call, for the detectors */
+  use strict arg args
+  t = ""
+  do k over args~allIndexes~sort
+    if k~upper = "PURPOSE" | k~upper = "OVERRIDEREF" then iterate
+    v = args[k]
+    if v~isA(.string) then t = t || v || "0a"x
+  end
+  return t
+
+::method argsSha class
+  use strict arg args
+  t = ""
+  do k over args~allIndexes~sort
+    if k~upper = "OVERRIDEREF" then iterate
+    v = args[k]
+    if v~isA(.string) then t = t || k~upper || "=" || v || "0a"x
+  end
+  return .SHA256~new(t)~digest~lower
+
+::method argOr class
+  use strict arg args, name
+  do k over args~allIndexes
+    if k~upper = name~upper then return args[k]~string~strip
+  end
+  return ""
+
+::method signedStatement private
+  expose stmtSeed endpoints
+  use strict arg pol, email
+  parse value email with . "@" dom
+  text = .ShStatement~text(pol, endpoints, dom)
+  version = ""
+  if pol \== .nil then version = pol~version
+  return .ShStatement~sign(text, stmtSeed, version)
+
+::method statementFor
+  expose stmtSeed policyBook
+  use strict arg acc
+  if stmtSeed = "" then return .WireUIResult~failure("NO_SIGNING_KEY", "the policy statement cannot be signed on this node")
+  pol = policyBook~forEmail(acc~EMAIL)
+  st = self~signedStatement(pol, acc~EMAIL)
+  v = .directory~new
+  v["statement"] = st~TEXT
+  v["sha256"] = st~SHA
+  v["signature"] = st~SIGNATURE
+  v["publicKey"] = st~PUBLIC
+  v["version"] = st~VERSION
+  if pol == .nil then v["company"] = ""
+  else v["company"] = pol~company
+  return .WireUIResult~success(v, "OK")
+
+::method policyGate private
+  /* .nil when the call may proceed, else the refusal */
+  expose stmtSeed zone policyStore clock endpoints
+  use strict arg op, operation, args, acc, pol, caller
+  numeric digits 20
+  if stmtSeed = "" then return .WireUIResult~failure("POLICY_UNAVAILABLE", "the corporate policy for this account cannot be stated on this node (no signing key); nothing runs until it can")
+  text = .ShCornerman~argText(args)
+  /* Fronted accounts for its own content (withheld cells, LEAK); its sheets
+     are neither scanned here nor read for a purpose                       */
+  if op~left(20) = "SLEEPERHOLD.FRONTED." then text = ""
+  scan = .ShDetect~scan(text, pol)
+  if pol~needsOtherZone(zone) then do
+    /* outside the zone the policy names: the detectors cannot prove a call
+       clean, so every call is referred (CANNOT TELL means sovereign)    */
+    self~sovereignEvent(pol, acc, operation, scan, caller)
+    target = pol~residencyZone
+    moved = self~moveTenant(acc)
+    v = .directory~new
+    v["endpoint"] = endpoints[target]
+    v["zone"] = target
+    v["moved"] = moved
+    return .WireUIResult~failure("REFER", pol~company "requires this account's data to be processed in" target || "; send this call to" endpoints[target], v)
+  end
+  self~sovereignEvent(pol, acc, operation, scan, caller)
+  st = self~signedStatement(pol, acc~EMAIL)
+  if \policyStore~acked(acc~ACCOUNT, pol~id, st~SHA) then do
+    v = .directory~new
+    v["statement"] = st~TEXT
+    v["sha256"] = st~SHA
+    v["signature"] = st~SIGNATURE
+    v["publicKey"] = st~PUBLIC
+    return .WireUIResult~failure("POLICY_NOTICE", "Show this statement to the user. They acknowledge it on the Cornerman site; work continues after that.", v)
+  end
+  if op = "SLEEPERHOLD.POLICY.RECORD" then do
+    if pol~summaries <> "REQUIRED" then return .WireUIResult~failure("NOT_REQUIRED", pol~company "requires no chat summaries; nothing is recorded")
+    return .nil
+  end
+  /* purpose: declared, else detected */
+  p = .ShCornerman~argOr(args, "purpose")~upper
+  basis = "DECLARED"
+  if p = "" then do
+    p = .ShPurpose~detect(text)
+    basis = "DETECTED"
+  end
+  if p = "" | \pol~forbids(p) then return .nil
+  nowUs = clock~now~fullDate
+  sha = .ShCornerman~argsSha(args)
+  ref = .ShCornerman~argOr(args, "overrideRef")
+  if ref <> "" then do
+    row = policyStore~ref(ref)
+    if row \== .nil then if row["ACCOUNT"] = acc~ACCOUNT then do
+      if (nowUs - row["CREATED_US"]) / 1000000 > 900 then return .WireUIResult~failure("EXPIRED", "that override reference is older than 15 minutes; ask again")
+      if row["OVERRIDDEN"] <> "" & row["USED"] = "" & row["ARGS_SHA"] = sha then do
+        policyStore~markRef(ref, "used", nowUs)
+        policyStore~addEvent("POLICY_OVERRIDE", pol~id, acc~ACCOUNT, operation~lower, "rule=FORBID" p "basis=" || basis "ref=" || ref, .ShClock~iso(clock~now))
+        self~logLine("POLICY_OVERRIDE company" pol~id "rule FORBID" p "basis" basis)
+        return .nil
+      end
+    end
+  end
+  newRef = policyStore~newRef(acc~ACCOUNT, pol~id, "FORBID" p, operation~lower, sha, nowUs)
+  v = .directory~new
+  v["callRef"] = newRef
+  v["rule"] = pol~ruleLine(p)
+  v["basis"] = basis
+  return .WireUIResult~failure("PURPOSE_FORBIDDEN", pol~ruleLine(p) "(basis" basis || "). The user may override this call on the Cornerman site; an override is recorded and reported to" pol~company || ".", v)
+
+/* User channel (the Cornerman site), never an MCP tool. */
+::method acknowledgePolicy
+  expose signin policyBook policyStore stmtSeed zone endpoints clock
+  use strict arg sha, sessionId
+  code = self~gate(.true)
+  if code <> "" then return .WireUIResult~failure(code, self~explain(code))
+  acc = signin~resolve(sessionId)
+  if acc == .nil then return .WireUIResult~failure("UNAUTHENTICATED", "sign in first")
+  pol = policyBook~forEmail(acc~EMAIL)
+  if pol == .nil then return .WireUIResult~failure("NO_POLICY", "no corporate policy applies to this account")
+  if stmtSeed = "" then return .WireUIResult~failure("POLICY_UNAVAILABLE", "no signing key on this node")
+  if pol~needsOtherZone(zone) then return .WireUIResult~failure("REFER", "acknowledge at" endpoints[pol~residencyZone], dir1("endpoint", endpoints[pol~residencyZone]))
+  st = self~signedStatement(pol, acc~EMAIL)
+  if sha~strip~lower <> st~SHA then return .WireUIResult~failure("STALE", "that is not the current statement; read it again")
+  policyStore~ack(acc~ACCOUNT, pol~id, pol~version, st~SHA, .ShClock~iso(clock~now))
+  self~logLine("policy acknowledged company" pol~id "version" pol~version)
+  return .WireUIResult~success(dir1("sha256", st~SHA), "ACKNOWLEDGED")
+
+/* User channel: the user overrides one refused call. */
+::method overridePolicy
+  expose signin policyStore clock
+  use strict arg ref, sessionId
+  numeric digits 20
+  code = self~gate(.true)
+  if code <> "" then return .WireUIResult~failure(code, self~explain(code))
+  acc = signin~resolve(sessionId)
+  if acc == .nil then return .WireUIResult~failure("UNAUTHENTICATED", "sign in first")
+  row = policyStore~ref(ref)
+  ok = row \== .nil
+  if ok then ok = row["ACCOUNT"] = acc~ACCOUNT
+  if \ok then return .WireUIResult~failure("UNKNOWN_REFERENCE", "no refused call with that reference on this account")
+  if (clock~now~fullDate - row["CREATED_US"]) / 1000000 > 900 then return .WireUIResult~failure("EXPIRED", "that reference is older than 15 minutes")
+  if row["USED"] <> "" then return .WireUIResult~failure("USED", "that call has already gone through")
+  policyStore~markRef(ref, "overridden", clock~now~fullDate)
+  self~logLine("policy override granted by user, company" row["COMPANY"] "rule" row["RULE"])
+  return .WireUIResult~success(dir1("callRef", ref), "OVERRIDDEN")
+
+/* The site's sign-in form: a residency company's address is referred
+   before any row is written here.                                        */
+::method signinRequest
+  expose signin policyBook zone endpoints
+  use strict arg address
+  pol = policyBook~forEmail(address)
+  if pol \== .nil then if pol~needsOtherZone(zone) then do
+    self~logLine("signin request REFER zone" pol~residencyZone)
+    return .WireUIResult~failure("REFER", pol~company "accounts sign in at" endpoints[pol~residencyZone], dir1("endpoint", endpoints[pol~residencyZone]))
+  end
+  text = signin~request(address)
+  return .WireUIResult~success(text, signin~lastCode)
+
+::method recordSummary private
+  expose policyStore clock
+  use strict arg pol, acc, args
+  chat = .ShCornerman~argOr(args, "chatId")
+  summary = .ShCornerman~argOr(args, "summary")
+  if chat = "" | summary = "" then return .WireUIResult~failure("BAD_ARGS", "chatId and summary are required")
+  provider = .ShCornerman~argOr(args, "provider")
+  model = .ShCornerman~argOr(args, "model")
+  policyStore~addSummary(pol~id, acc~ACCOUNT, chat, provider, model, summary, .ShClock~iso(clock~now))
+  self~logLine("summary recorded company" pol~id "as TESTIMONY")
+  return .WireUIResult~success(dir1("status", "TESTIMONY"), "RECORDED")
+
+::method companyExport
+  /* the company's own summaries (the company admin's view) */
+  expose policyStore
+  use strict arg companyId
+  return policyStore~summaries(companyId)
+
+::method events
+  expose policyStore
+  use strict arg kind = ""
+  return policyStore~events(kind)
+
+/* SOVEREIGN_DATA: material a policy zones went through a hop outside that
+   zone. Categories, counts, basis and hops; never the text.              */
+::method sovereignEvent private
+  expose zone node peer policyStore clock
+  use strict arg pol, acc, operation, scan, caller
+  if scan~VERDICT = "CLEAR" then return
+  zoned = pol~zonedCategories
+  cats = .array~new
+  if scan~VERDICT = "CANNOT_TELL" then do
+    basis = "CANNOT_TELL"
+    cats = zoned
+  end
+  else do
+    basis = "DETECTED"
+    do c over scan~CATEGORIES
+      if zoned~index(c) \== .nil then cats~append(c)
+    end
+  end
+  if cats~items = 0 then return
+  need = pol~zoneFor(cats)
+  c = .ShZone~parseCaller(caller)
+  hops = .array~new
+  if c~ZONE <> need then hops~append("CALLER" c~PROVIDER || "/" || c~REGION)
+  if zone <> need then hops~append("NODE" node || "/" || zone)
+  if hops~items = 0 then return
+  names = ""
+  do nm over scan~NAMES~allIndexes~sort
+    names = names || nm || ":" || scan~NAMES[nm] || ","
+  end
+  if names = "" then names = "none,"
+  detail = "categories=" || cats~makeString("L", ",") "names=" || names~strip("T", ",") "basis=" || basis "hops=" || hops~makeString("L", ";")
+  ev = .directory~new
+  ev~KIND = "SOVEREIGN_DATA"
+  ev~COMPANY = pol~id
+  ev~ACCOUNT = acc~ACCOUNT
+  ev~OPERATION = operation~lower
+  ev~DETAIL = detail
+  ev~UTC = .ShClock~iso(clock~now)
+  if zone <> need then do
+    if peer \== .nil then do
+      peer~event(ev)
+      self~logLine("SOVEREIGN_DATA company" pol~id "basis" basis "sent to the" need "node")
+      return
+    end
+    ev~KIND = "SOVEREIGN_DATA_UNSENT"
+  end
+  policyStore~addEvent(ev~KIND, ev~COMPANY, ev~ACCOUNT, ev~OPERATION, ev~DETAIL, ev~UTC)
+  self~logLine(ev~KIND "company" pol~id "basis" basis)
+
+::method receiveEvent
+  /* an event from the other node of the pair */
+  expose policyStore
+  use strict arg ev
+  policyStore~addEvent(ev~KIND, ev~COMPANY, ev~ACCOUNT, ev~OPERATION, ev~DETAIL, ev~UTC)
+  self~logLine("event received" ev~KIND "company" ev~COMPANY)
+  return "OK"
+
+/* ==== dev3: moving a tenant into its zone ============================ */
+
+::method moveTenant private
+  expose peer root
+  use strict arg acc
+  if peer == .nil then do
+    self~logLine("move: no zone peer configured; tenant stays")
+    return "NO_PEER"
+  end
+  file = root || ".export" || .File~separator || acc~TENANT || ".tar.gz"
+  code = self~exportTenant(acc~TENANT, file)
+  if code <> "OK" then return code
+  code = peer~importTenant(file)
+  if code <> "OK" then do
+    call SysFileDelete file
+    self~logLine("move refused by the zone node:" code "; tenant stays here")
+    return code
+  end
+  self~purgeTenant(acc)
+  return "MOVED"
+
+::method exportTenant
+  expose root signin vault transferHex node zone clock
+  use strict arg tenant, file
+  sep = .File~separator
+  if transferHex = "" then return "NO_TRANSFER_KEY"
+  acc = signin~accountOf(tenant)
+  if acc == .nil then return "NO_ACCOUNT"
+  stage = file || ".staging"
+  address system 'rm -rf "'stage'"'
+  address system "mkdir -p '"stage"' '"filespec("location", file)"'"
+  tdir = root || sep || "tenants" || sep || tenant
+  n = 0
+  self~holdLock
+  if .File~new(tdir)~isDirectory then do rel over .ShCornerman~filesUnder(tdir)
+    if rel~right(4) = "-wal" | rel~right(4) = "-shm" | rel~right(8) = "-journal" then iterate
+    dst = stage || sep || "tenants" || sep || tenant || sep || rel
+    address system "mkdir -p '"filespec("location", dst)"'"
+    if rel~right(7) = ".sqlite" then do
+      s = .RexxSqlSqliteSession~open(tdir || sep || rel)
+      r = s~execute("VACUUM INTO '" || dst~changeStr("'", "''") || "'")
+      s~close
+      if r~status = "ERROR" then do
+        self~releaseLock
+        address system 'rm -rf "'stage'"'
+        return "EXPORT_FAILED"
+      end
+    end
+    else call copyFile tdir || sep || rel, dst
+    n = n + 1
+  end
+  self~releaseLock
+  a = signin~exportAccount(tenant, stage || sep || "account.sqlite")
+  k = vault~exportTenant(tenant, stage || sep || "vault_transfer.sqlite", transferHex)
+  address system 'find "'stage'" \( -name "*-wal" -o -name "*-shm" -o -name "*-journal" \) -delete'
+  m = .array~new
+  m~append("cornerman-tenant 1")
+  m~append("tenant" tenant)
+  m~append("schema" self~SCHEMA)
+  m~append("software" self~VERSION)
+  m~append("from" node || "/" || zone)
+  m~append("utc" .ShClock~iso(clock~now))
+  do rel over .ShCornerman~filesUnder(stage)
+    m~append(.ShCornerman~fileSha(stage || sep || rel) rel)
+  end
+  call writeLines stage || sep || "MANIFEST", m
+  if .ShCornerman~verifyDir(stage) <> "OK" then do
+    address system 'rm -rf "'stage'"'
+    return "EXPORT_FAILED"
+  end
+  address system 'tar -czf "'file'" -C "'stage'" .'
+  address system 'rm -rf "'stage'"'
+  self~logLine("export tenant" tenant "files" n "keys" k)
+  return "OK"
+
+::method importTenant
+  expose root signin vault transferHex lastImportDetail
+  use strict arg file
+  sep = .File~separator
+  lastImportDetail = ""
+  if transferHex = "" then return "NO_TRANSFER_KEY"
+  scratch = root || ".import"
+  .ShCornerman~unpackTo(file, scratch)
+  code = .ShCornerman~verifyDir(scratch)
+  m = .ShCornerman~manifest(scratch)
+  if code = "OK" then if m~TENANT == .nil then code = "BAD_MANIFEST"
+  if code = "OK" then if m~SCHEMA > self~SCHEMA then code = "SCHEMA_NEWER"
+  if code <> "OK" then do
+    address system 'rm -rf "'scratch'"'
+    self~logLine("import refused" code)
+    return code
+  end
+  tenant = m~TENANT
+  tdir = root || sep || "tenants" || sep || tenant
+  if .File~new(tdir)~exists then do
+    address system 'rm -rf "'scratch'"'
+    self~logLine("import refused ALREADY_PRESENT")
+    return "ALREADY_PRESENT"
+  end
+  src = scratch || sep || "tenants" || sep || tenant
+  address system "mkdir -p '"root || sep || "tenants'"
+  if .File~new(src)~isDirectory then address system 'cp -r "'src'" "'tdir'"'
+  else address system "mkdir -p '"tdir"'"
+  a = signin~importAccount(scratch || sep || "account.sqlite")
+  if a == .nil then do
+    address system 'rm -rf "'tdir'" "'scratch'"'
+    self~logLine("import refused ACCOUNT_CLASH")
+    return "ACCOUNT_CLASH"
+  end
+  k = vault~importFrom(scratch || sep || "vault_transfer.sqlite", transferHex)
+  if k < 0 then do
+    self~rollbackImport(a, tdir)
+    address system 'rm -rf "'scratch'"'
+    self~logLine("import refused BAD_TRANSFER_KEY")
+    return "BAD_TRANSFER_KEY"
+  end
+  address system 'rm -rf "'scratch'"'
+  d = self~drillTenant(tenant)
+  if d~RESULT <> "PASS" then do
+    self~rollbackImport(a, tdir)
+    self~logLine("import refused DRILL_FAILED:" d~DETAIL)
+    lastImportDetail = d~DETAIL
+    return "DRILL_FAILED"
+  end
+  lastImportDetail = "drill PASS:" d~DETAIL
+  self~logLine("import tenant" tenant "OK; keys" k "; drill PASS:" d~DETAIL)
+  return "OK"
+
+::method rollbackImport private
+  expose signin vault
+  use strict arg a, tdir
+  address system 'rm -rf "'tdir'"'
+  signin~purgeAccount(a~ACCOUNT, a~EMAIL)
+  vault~purgeTenant(a~TENANT)
+
+::method drillTenant
+  /* integrity of the tenant's stores, every vault MAC, one read-only replay */
+  expose root vault broker
+  use strict arg tenant
+  sep = .File~separator
+  out = .directory~new
+  out~RESULT = "FAIL"
+  tdir = root || sep || "tenants" || sep || tenant
+  stores = 0
+  do rel over .ShCornerman~filesUnder(tdir)
+    if rel~right(7) <> ".sqlite" then iterate
+    s = .RexxSqlSqliteSession~open(tdir || sep || rel)
+    r = s~execute("PRAGMA integrity_check")
+    s~close
+    ok = .false
+    if r~status <> "ERROR" then if r~rowCount > 0 then ok = r~rows[1]["INTEGRITY_CHECK"] = "ok"
+    if \ok then do
+      out~DETAIL = "integrity check failed:" rel
+      return out
+    end
+    stores = stores + 1
+  end
+  check = vault~verifyAll
+  if check~BAD > 0 then do
+    out~DETAIL = "vault:" check~BAD "rows fail their MAC"
+    return out
+  end
+  keys = 0
+  do p over vault~providers(tenant)
+    if vault~reveal(tenant, p~PROVIDER) == .nil then do
+      out~DETAIL = "vault: a key of this tenant does not open"
+      return out
+    end
+    keys = keys + 1
+  end
+  replayed = "none"
+  call SysFileTree tdir || sep || "sessions" || sep || "*", "s.", "DO"
+  if s.0 > 0 then do
+    r = broker~dispatch("SLEEPERHOLD.HOLD.REFRAME", dir1("sessionId", filespec("name", s.1)), tenant)
+    if r~code <> "FORK" & r~code <> "NOT_ESCALATED" then do
+      out~DETAIL = "replay failed:" r~code
+      return out
+    end
+    replayed = "1 session"
+  end
+  out~RESULT = "PASS"
+  out~DETAIL = stores "stores intact;" keys "keys open; replayed" replayed
+  return out
+
+::method purgeTenant
+  /* everything of the tenant at this node: its folder, account rows, vault
+     rows, policy rows, log folder, and its part of every retained snapshot */
+  expose root logDir signin vault policyStore snapDir
+  use strict arg acc
+  sep = .File~separator
+  tdir = root || sep || "tenants" || sep || acc~TENANT
+  files = 0
+  if .File~new(tdir)~isDirectory then files = .ShCornerman~filesUnder(tdir)~items
+  address system 'rm -rf "'tdir'"'
+  signin~purgeAccount(acc~ACCOUNT, acc~EMAIL)
+  vault~purgeTenant(acc~TENANT)
+  policyStore~purgeAccount(acc~ACCOUNT)
+  address system 'rm -rf "'logDir || sep || "tenants" || sep || acc~TENANT'"'
+  call SysFileDelete root || ".export" || sep || acc~TENANT || ".tar.gz"
+  rebuilt = 0
+  total = 0
+  if snapDir <> "" then do
+    call SysFileTree snapDir || sep || "*.tar.gz", "f.", "FO"
+    do i = 1 to f.0
+      total = total + 1
+      if self~rebuildSnapshot(f.i, acc) = "OK" then rebuilt = rebuilt + 1
+    end
+  end
+  self~logLine("purge tenant" acc~TENANT || ": files" files "; account, vault and policy rows removed; snapshots rebuilt" rebuilt "of" total)
+  return rebuilt = total
+
+::method rebuildSnapshot private
+  expose clock
+  use strict arg file, acc
+  sep = .File~separator
+  scratch = file || ".rebuild"
+  .ShCornerman~unpackTo(file, scratch)
+  if .ShCornerman~verifyDir(scratch) <> "OK" then do
+    address system 'rm -rf "'scratch'"'
+    self~logLine("purge: a retained snapshot does not verify; left as it is:" filespec("name", file))
+    return "BAD_MANIFEST"
+  end
+  header = .array~new
+  do line over .stream~new(scratch || sep || "MANIFEST")~arrayIn
+    parse var line a .
+    if a~length = 64 & a~verify("0123456789abcdef") = 0 then iterate
+    if a = "rebuilt" then iterate
+    header~append(line)
+  end
+  call SysFileDelete scratch || sep || "MANIFEST"
+  address system 'rm -rf "'scratch || sep || "tenants" || sep || acc~TENANT'"'
+  call sqlPurge scratch || sep || "accounts.sqlite", .array~of( -
+    .array~of("DELETE FROM web_session WHERE account = ?", acc~ACCOUNT), -
+    .array~of("DELETE FROM account WHERE id = ?", acc~ACCOUNT), -
+    .array~of("DELETE FROM signin_token WHERE email = ?", acc~EMAIL), -
+    .array~of("DELETE FROM signin_request WHERE email = ?", acc~EMAIL))
+  call sqlPurge scratch || sep || "vault.sqlite", .array~of(.array~of("DELETE FROM vault_key WHERE tenant = ?", acc~TENANT))
+  call sqlPurge scratch || sep || "policy.sqlite", .array~of( -
+    .array~of("DELETE FROM ack WHERE account = ?", acc~ACCOUNT), -
+    .array~of("DELETE FROM override_ref WHERE account = ?", acc~ACCOUNT), -
+    .array~of("DELETE FROM summary WHERE account = ?", acc~ACCOUNT), -
+    .array~of("DELETE FROM event WHERE account = ?", acc~ACCOUNT))
+  address system 'find "'scratch'" \( -name "*-wal" -o -name "*-shm" -o -name "*-journal" \) -delete'
+  header~append("rebuilt" .ShClock~iso(clock~now))
+  do rel over .ShCornerman~filesUnder(scratch)
+    header~append(.ShCornerman~fileSha(scratch || sep || rel) rel)
+  end
+  call writeLines scratch || sep || "MANIFEST", header
+  if .ShCornerman~verifyDir(scratch) <> "OK" then do
+    address system 'rm -rf "'scratch'"'
+    return "FAILED"
+  end
+  address system 'tar -czf "'file'.tmp" -C "'scratch'" . && mv "'file'.tmp" "'file'"'
+  address system 'rm -rf "'scratch'"'
+  return "OK"
+
+/* The user channel for a billed second opinion (never an MCP tool). */
+::method confirmOpinion
+  expose signin broker
+  use strict arg quoteId, sessionId
+  code = self~gate(.true)
+  if code <> "" then return .WireUIResult~failure(code, self~explain(code))
+  acc = signin~resolve(sessionId)
+  if acc == .nil then return .WireUIResult~failure("UNAUTHENTICATED", "sign in first")
+  r = broker~confirm(quoteId, acc~TENANT, acc~EMAIL)
+  self~logLine("confirm tenant" acc~TENANT "code" r~code)
+  return r
+
+::method explain private
+  use strict arg code
+  select
+    when code = "STANDBY" then return "this node is the standby; retry shortly"
+    when code = "FENCED" then return "this node is no longer the main; retry shortly"
+    when code = "DRAINING" then return "the service is stopping; retry shortly"
+    when code = "BUSY_SNAPSHOT" then return "a snapshot is in progress; retry in a few seconds"
+    when code = "SCHEMA_NEWER" then return "the state is newer than this software"
+    otherwise return code
+  end
+
+/* ---- C6 health ------------------------------------------------------ */
+::method health
+  expose root role epoch startCode lastSnapshotUtc lastSnapshotOk state
+  tenants = 0
+  call SysFileTree root || .File~separator || "tenants" || .File~separator || "*", "t.", "DO"
+  if var("t.0") then tenants = t.0
+  writable = "no"
+  if startCode = "OK" & state = "RUNNING" & role = "MAIN" then if \.File~new(self~lockFile)~exists then writable = "yes"
+  snapUtc = lastSnapshotUtc
+  if snapUtc = "" then snapUtc = "none"
+  return "role=" || role "epoch=" || epoch "version=" || self~VERSION "schema=" || self~SCHEMA "lastSnapshotUtc=" || snapUtc "lastSnapshotOk=" || lastSnapshotOk "tenantCount=" || tenants "writable=" || writable
+
+/* ---- C7 drain ------------------------------------------------------- */
+::method drain
+  expose state
+  state = "DRAINING"
+  self~closeStores
+  self~logLine("drain: no new work; stores closed")
+  return "OK"
+
+::method storesOpen
+  expose signin vault
+  return signin \== .nil | vault \== .nil
+
+/* ---- C3 snapshot ---------------------------------------------------- */
+::method snapshot
+  expose root epoch lastSnapshotUtc lastSnapshotOk clock
+  use strict arg dest
+  numeric digits 20
+  t0 = .DateTime~new~fullDate
+  sep = .File~separator
+  stage = dest || ".staging"
+  address system 'rm -rf "'stage'"'
+  address system "mkdir -p '"stage"'"
+  self~holdLock
+  files = .ShCornerman~filesUnder(root)
+  list = .array~new
+  do rel over files
+    if rel = ".snapshot.lock" then iterate
+    /* SQLite side files are never copied: VACUUM INTO already holds every
+       committed change, and a stale -wal beside the copy would be replayed
+       over it on open (found by the drill test G17)                      */
+    if rel~right(4) = "-wal" | rel~right(4) = "-shm" | rel~right(8) = "-journal" then iterate
+    src = root || sep || rel
+    dst = stage || sep || rel
+    address system "mkdir -p '"filespec("location", dst)"'"
+    if rel~right(7) = ".sqlite" then do
+      s = .RexxSqlSqliteSession~open(src)
+      r = s~execute("VACUUM INTO '" || dst~changeStr("'", "''") || "'")
+      s~close
+      if r~status = "ERROR" then do
+        self~releaseLock
+        lastSnapshotOk = "no"
+        self~logLine("snapshot FAILED copying" rel)
+        return "FAILED"
+      end
+    end
+    else call copyFile src, dst
+    list~append(rel)
+  end
+  self~releaseLock
+  now = clock~now
+  m = .array~new
+  m~append("cornerman-snapshot 1")
+  m~append("schema" self~SCHEMA)
+  m~append("software" self~VERSION)
+  m~append("epoch" epoch)
+  m~append("utc" now~isoDate~left(19) || "Z")
+  do rel over list
+    m~append(.ShCornerman~fileSha(stage || sep || rel) rel)
+  end
+  call writeLines stage || sep || "MANIFEST", m
+  if .ShCornerman~verifyDir(stage) <> "OK" then do
+    lastSnapshotOk = "no"
+    self~logLine("snapshot FAILED: manifest does not verify")
+    return "FAILED"
+  end
+  address system 'tar -czf "'dest'" -C "'stage'" .'
+  address system 'rm -rf "'stage'"'
+  lastSnapshotUtc = now~isoDate~left(19) || "Z"
+  lastSnapshotOk = "yes"
+  self~logLine("snapshot OK files" list~items "ms" (.DateTime~new~fullDate - t0) % 1000 "bytes" .File~new(dest)~length)
+  return "OK"
+
+::method filesUnder class
+  /* relative paths of every file under dir */
+  use strict arg dir
+  sep = .File~separator
+  out = .array~new
+  call SysFileTree dir || sep || "*", "f.", "FSO"
+  do i = 1 to f.0
+    out~append(f.i~substr(dir~length + 2))
+  end
+  return out~sort
+
+::method fileSha class
+  use strict arg file
+  s = .stream~new(file)
+  s~open("read")
+  b = s~charIn(1, s~chars)
+  s~close
+  return .SHA256~new(b)~digest~lower
+
+::method manifest class
+  /* the manifest of an unpacked snapshot: directory with header values and FILES (rel -> sha) */
+  use strict arg dir
+  f = dir || .File~separator || "MANIFEST"
+  if \.File~new(f)~exists then return .nil
+  m = .directory~new
+  m~FILES = .table~new
+  do line over .stream~new(f)~arrayIn
+    parse var line a b
+    if a~length = 64 & a~verify("0123456789abcdef") = 0 then m~FILES[b] = a
+    else m[a~upper] = b
+  end
+  return m
+
+::method verifyDir class
+  /* OK when every file is listed with its hash and nothing else is present */
+  use strict arg dir
+  m = .ShCornerman~manifest(dir)
+  if m == .nil then return "BAD_MANIFEST"
+  present = .ShCornerman~filesUnder(dir)
+  count = 0
+  do rel over present
+    if rel = "MANIFEST" then iterate
+    count = count + 1
+    if \m~FILES~hasIndex(rel) then return "BAD_MANIFEST"
+    if .ShCornerman~fileSha(dir || .File~separator || rel) <> m~FILES[rel] then return "BAD_MANIFEST"
+  end
+  if count <> m~FILES~items then return "BAD_MANIFEST"
+  return "OK"
+
+/* ---- C4 restore ----------------------------------------------------- */
+::method restore
+  expose root
+  use strict arg snapshot, into = ""
+  stage = root || ".restore"
+  if into <> "" then stage = into
+  .ShCornerman~unpackTo(snapshot, stage)
+  code = .ShCornerman~verifyDir(stage)
+  if code = "OK" then do
+    m = .ShCornerman~manifest(stage)
+    if m~SCHEMA > self~SCHEMA then code = "SCHEMA_NEWER"
+  end
+  if code <> "OK" then do
+    if into = "" then address system 'rm -rf "'stage'"'
+    self~logLine("restore refused" code)
+    return code
+  end
+  call SysFileDelete stage || .File~separator || "MANIFEST"
+  if into <> "" then do
+    self~logLine("restore OK into scratch")
+    return "OK"
+  end
+  self~closeStores
+  old = root || ".old." || .DateTime~new~fullDate
+  .File~new(root)~renameTo(.File~new(old))
+  .File~new(stage)~renameTo(.File~new(root))
+  self~openStores
+  self~logLine("restore OK: state root swapped; previous root kept beside it")
+  return "OK"
+
+::method unpackTo class
+  use strict arg snapshot, dir
+  address system 'rm -rf "'dir'"'
+  address system "mkdir -p '"dir"'"
+  address system 'tar -xzf "'snapshot'" -C "'dir'" 2>/dev/null'
+  return rc
+
+/* ---- C10 migrations ------------------------------------------------- */
+::method migrate
+  /* schema 1 has no migrations yet; the rule is enforced now */
+  use strict arg snapshot = ""
+  if snapshot = "" then return "NO_SNAPSHOT"
+  if \.File~new(snapshot)~exists then return "NO_SNAPSHOT"
+  scratch = snapshot || ".check"
+  .ShCornerman~unpackTo(snapshot, scratch)
+  code = .ShCornerman~verifyDir(scratch)
+  m = .ShCornerman~manifest(scratch)
+  address system 'rm -rf "'scratch'"'
+  if code <> "OK" then return "NO_SNAPSHOT"
+  if m~SCHEMA <> self~SCHEMA then return "NO_SNAPSHOT"
+  self~logLine("migrate: snapshot verified; schema" self~SCHEMA "is current, nothing to run")
+  return "OK"
+
+/* ---- C11 drill ------------------------------------------------------ */
+::method drill
+  expose secrets cfg logDir
+  use strict arg snapshot, masterHex = ""
+  sep = .File~separator
+  if masterHex = "" then masterHex = .ShKeyVault~masterFromFile(secrets || sep || "vault.key")
+  scratch = snapshot || ".drill"
+  out = .directory~new
+  out~RESULT = "FAIL"
+  .ShCornerman~unpackTo(snapshot, scratch)
+  code = .ShCornerman~verifyDir(scratch)
+  if code <> "OK" then do
+    out~DETAIL = "manifest:" code
+    signal finish
+  end
+  do rel over .ShCornerman~filesUnder(scratch)
+    if rel~right(7) <> ".sqlite" then iterate
+    s = .RexxSqlSqliteSession~open(scratch || sep || rel)
+    r = s~execute("PRAGMA integrity_check")
+    s~close
+    ok = .false
+    if r~status <> "ERROR" then if r~rowCount > 0 then ok = r~rows[1]["INTEGRITY_CHECK"] = "ok"
+    if \ok then do
+      out~DETAIL = "integrity check failed:" rel
+      signal finish
+    end
+  end
+  v = .ShKeyVault~new(scratch || sep || "vault.sqlite", masterHex)
+  check = v~verifyAll
+  v~close
+  if check~BAD > 0 then do
+    out~DETAIL = "vault:" check~BAD "of" check~ROWS "rows fail their MAC (wrong master key or damage)"
+    signal finish
+  end
+  replayed = "none"
+  call SysFileTree scratch || sep || "tenants" || sep || "*", "t.", "DO"
+  dummyVault = .ShKeyVault~new(scratch || sep || "drill_vault.sqlite", masterHex)
+  b = .ShCornermanBroker~new(scratch || sep || "tenants", cfg~HOLDPKG, cfg~SERVICEPKG, dummyVault, .ShRecordedTransport~new, .ShClock~new, cfg~BRIDGE, logDir)
+  do i = 1 to t.0
+    tenant = filespec("name", t.i)
+    call SysFileTree t.i || sep || "sessions" || sep || "*", "s.", "DO"
+    if s.0 = 0 then iterate
+    r = b~dispatch("SLEEPERHOLD.HOLD.REFRAME", dir1("sessionId", filespec("name", s.1)), tenant)
+    if r~code <> "FORK" & r~code <> "NOT_ESCALATED" then do
+      out~DETAIL = "replay failed:" r~code
+      dummyVault~close
+      signal finish
+    end
+    replayed = tenant
+    leave
+  end
+  dummyVault~close
+  out~RESULT = "PASS"
+  out~DETAIL = "stores intact; vault" check~ROWS "rows verify; session replayed for" replayed
+finish:
+  address system 'rm -rf "'scratch'"'
+  self~logLine("drill" out~RESULT || ":" out~DETAIL)
+  return out
+
+/* ------------------------------------------------------------------ */
+::routine writeText
+  use strict arg file, text
+  s = .stream~new(file)
+  s~open("write replace")
+  s~lineOut(text)
+  s~close
+
+::routine writeLines
+  use strict arg file, lines
+  s = .stream~new(file)
+  s~open("write replace")
+  do l over lines
+    s~lineOut(l)
+  end
+  s~close
+
+::routine copyFile
+  use strict arg src, dst
+  i = .stream~new(src)
+  i~open("read")
+  b = i~charIn(1, i~chars)
+  i~close
+  o = .stream~new(dst)
+  o~open("write replace")
+  if b \== "" then o~charOut(b)
+  o~close
+
+::routine dir1
+  use strict arg k, v
+  d = .directory~new
+  d[k] = v
+  return d
+
+::routine sqlPurge
+  /* deletes in one SQLite file, then its free pages and WAL cleared */
+  use strict arg file, statements
+  if \.File~new(file)~exists then return
+  s = .RexxSqlSqliteSession~open(file)
+  do st over statements
+    binds = .array~new
+    do i = 2 to st~items
+      binds~append(.array~of("TEXT", st[i]))
+    end
+    r = s~executeBound(st[1], binds)
+  end
+  r = s~execute("VACUUM")
+  r = s~execute("PRAGMA wal_checkpoint(TRUNCATE)")
+  s~close
