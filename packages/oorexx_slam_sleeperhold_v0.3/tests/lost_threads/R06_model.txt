@@ -1,0 +1,11 @@
+v0.2 (5 December 2026) adds the context layer: a cache-ordered request built from the ledger instead of the transcript, tenant isolation of cached prefixes, a facts registry that admits only facts with recorded provenance, and a cost model priced from the provider's published rates. v0.1's checks are unchanged and its replay test still passes.
+
+### The facts registry (`facts.src`)
+
+A cross-session ledger of facts, used in two ways: a claim that matches a registered fact gets that fact in the next turn as documentary evidence, and a later session starts with it instead of rediscovering it.
+
+- Admission needs provenance (TOOL, SOURCE or HUMAN), a reference, a scope (PUBLIC or one tenant) and an expiry date.
+- A model's reply is testimony and is refused, however confident and however often repeated, including claims the model marked Verified (P1, judge the acts, not the testimony).
+- Facts are matched by required phrases (`MATCH: phia & unlikely`), not by similarity, so a match is deliberate and explainable.
+- A fact that repeats a supplied source names it (`SOURCE:`) and is not sent twice.
+- Expired facts and other tenants' facts are never returned.

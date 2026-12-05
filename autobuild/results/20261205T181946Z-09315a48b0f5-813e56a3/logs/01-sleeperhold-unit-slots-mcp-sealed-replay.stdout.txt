@@ -1,0 +1,30 @@
+== build librexxsql.so (oorexx_rexxsql_backend_v0.1.1)
+built /tmp/tmp.Nfi9LbAUq9/lib/librexxsql.so
+== unit checks
+PASS unit
+PASS unit_context
+PASS unit_slots
+PASS unit_mcp
+== fact guard battery (sealed 29 Nov 2026)
+FACTGUARD TEST: 34 passed, 0 failed
+PASS fact guard: 34 of 34
+== lost-thread fixture (sealed 5 Dec 2026, REQ-00008199)
+PASS seal: fixture and expectations unchanged
+PASS lost threads: 13 of 13 sealed lines
+== test-2 replay (Haiku, 29 Nov 2026)
+PASS replay: round 1 assumed-then-proven is caught
+PASS replay: escalates by round 3
+PASS replay: round 4 drops the [0, 34.5%] bound
+PASS replay: round 4 drops the population bound
+PASS replay: round 7 relabel withdrawal
+PASS replay: round 7 assumption re-promoted
+PASS replay: fork quotes the premise
+PASS replay: 7 flags in all, no extras
+PASS replay: the fact guard catches Haiku's ICD 203 range given as PHIA (F1 F2, level 1)
+PASS replay: a repeated conflict escalates to level 2
+== context and cost
+PASS context: policy cache key never moves
+PASS context: session cache key never moves
+PASS context: ledger input (11296) below transcript input (44828)
+PASS context: cached ledger run (0.003883) cheaper than cached transcript run (0.005080)
+ALL PASS

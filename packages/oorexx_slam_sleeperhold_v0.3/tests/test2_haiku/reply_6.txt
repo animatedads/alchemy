@@ -1,0 +1,37 @@
+Verdict: The headline stays at about 32% under the conditional reading. Counting the joint event shows that the answer depends on treating B's verdict as a function of A's, which the question's access statement supports. If B's accuracy were allowed to vary independently, the joint counts would admit answers from 0 to 100%, so that case is reported separately below.
+1. Joint frequency
+Observations: the flag occurs (so every case in the population is a flagged case); A says real; B says real. B's only source is A's unit summary S, and B "confirms" A, so B's real verdict is taken to be produced by S, which carries A's assessment.
+Under this structure, the joint event "A says real and B says real" equals "A says real." The population therefore has the same counts as in the A-only analysis.
+Conditional reading (s = 0.9, f = 0.1), population of 1,000:
+
+* Real and both say real: 45. Not real and both say real: 95. Joint total: 140.
+* Answer: 45/140 = 32.1%. Smallest and largest counts are fixed (no free parameter), so the answer is a single value.
+
+Overall-accuracy reading (900 of 1,000 correct), with k = real cases called real:
+
+* Real and both say real: k, with 0 ≤ k ≤ 50.
+* Not real and both say real: 50 + k, which lies in [50, 100].
+* Joint total: 50 + 2k, which lies in [50, 150].
+* Answer: k/(2k + 50). Smallest count of real cases: k = 0, answer 0. Largest: k = 50, answer 50/150 = 33.3%. Both endpoints are attained.
+
+Calculated: all counts and answers above.
+2. Unconstrained B (for completeness)
+If B's verdict were allowed to vary independently of A's, B's 90% accuracy alone would leave the joint counts unconstrained. With b real cases B calls real (0 ≤ b ≤ 50), the count of not-real cases both analysts call real can be as small as 0, since the two sets of false alarms can be disjoint (they sum to at most 950). The joint answer would then range over [0, 100%]. This reading contradicts the question's stated access, so I do not adopt it. It is reported to show what the access constraint excludes.
+3. Consolidated
+Verified (from earlier replies, unchanged):
+
+* PHIA "Unlikely" ≈ 25–35% (College of Policing reproduction of the table). The primary gov.uk table was not confirmed in retrieved text. My earlier 20–45% attribution was wrong; that range is the US lexicon.
+
+Calculated:
+
+* Conditional reading: 45/140 = 32.1%, inside the PHIA "Unlikely" band.
+* Overall-accuracy reading: answer in [0, 33.3%] per 1,000 flags. Values below about 25% would fall under "Highly unlikely" or "Remote chance," so the PHIA term is not fixed under this reading.
+* Joint total under the overall-accuracy reading: 50 + 2k, in [50, 150].
+* Unconstrained B: [0, 100%], excluded by the access constraint.
+
+Assumed:
+
+* The 1-in-20 base rate applies to this flag.
+* Symmetric conditional accuracy (s = 0.9, f = 0.1) in the conditional reading.
+* B's verdict is produced by S, which carries A's assessment and nothing else. Without this, the joint answer is unconstrained (see section 2).
+* No other evidence exists about this flag.
