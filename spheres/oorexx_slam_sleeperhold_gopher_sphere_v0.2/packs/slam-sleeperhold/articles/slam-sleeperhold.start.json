@@ -1,0 +1,36 @@
+{
+ "kind": "article",
+ "id": "slam-sleeperhold.start",
+ "sphere": "slam-sleeperhold",
+ "version": "0.2",
+ "section": "start",
+ "title": "Current baseline, where the code is, who did what",
+ "authority": "project-artifact",
+ "summary": "Sleeper Hold is the SLAM family's tightening hold (with Boston Crab, Leg Drop and Top Rope Slam). Tom Dyer named it: it holds a small model until its answer either stands on evidence or is passed up. Baseline: packages/oorexx_slam_sleeperhold_v0.2, Autobuild PASS (run 20261205T115553Z-866d0e469978-4e6ee0a0, submission 20261205T115542Z-CLAUDE-oorexx_slam_sleeperhold-v0.2-e10f55), published 5 December 2026. v0.2 adds the context layer (slam-sleeperhold.context); v0.1 (packages/oorexx_slam_sleeperhold_v0.1) stays published and its checks pass unchanged in v0.2.",
+ "invariants": [
+  "Every update names the architect (Tom Dyer), the coder (Claude (Opus 5.5)) and the writer.",
+  "A version that exists on main is never reused; check packages/ on a fresh fetch before choosing a number.",
+  "The hold never knows the right answer and never writes free-text review; every challenge comes from templates.src, the ledger or sources.src.",
+  "Results of a run are files in the session folder (ledger.txt, challenge_<n>.txt, fork.txt), never chat text.",
+  "An integration.json for Autobuild schema 0.3 must carry publish.tree (or publish.artifact_only=true); without it the submission is refused with ERROR and nothing is published."
+ ],
+ "provenance": [
+  {
+   "artifact": "autobuild/receipts/20261205T115542Z-CLAUDE-oorexx_slam_sleeperhold-v0.2-e10f55.json",
+   "sha256": "314e526833bc0f58d541c5a7ebc23ed766035b73e207d375ee118522a4dcae60"
+  },
+  {
+   "artifact": "packages/oorexx_slam_sleeperhold_v0.2/README.md",
+   "sha256": "5cd36a6d119f379ebe6409eedaee266f5595a7bc6a823f5a1085d76a0d858c0c"
+  },
+  {
+   "artifact": "packages/oorexx_slam_sleeperhold_v0.2/integration.json",
+   "sha256": "01e028687ed70d873b1ccc906089fe8fd759c849936f20d7c8b43646702d2693"
+  }
+ ],
+ "related": [
+  "slam-sleeperhold.design",
+  "slam-sleeperhold.qualification",
+  "slam-sleeperhold.context"
+ ]
+}

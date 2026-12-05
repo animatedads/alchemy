@@ -1,0 +1,42 @@
+{
+ "kind": "sphere",
+ "id": "slam-sleeperhold",
+ "version": "0.2",
+ "title": "Sleeper Hold SLAM: the tightening hold for small models, in ooRexx",
+ "access_policy": "slam-sleeperhold-access",
+ "inherits_services_from": [
+  "oorexx"
+ ],
+ "purpose": "What Sleeper Hold (packages/oorexx_slam_sleeperhold_v0.2) is: an ooRexx hold that reads a small model's answer into claims with a status, keeps a ledger of those claims round by round, checks the ledger with code (regression, relabel, re-promotion, arithmetic, cycles), writes the next challenge from fixed templates chosen by claim type, injects registered sources, forks a cycling premise to a fresh model, and (v0.2) builds each request in cache order from the ledger, with tenant-isolated prefixes, a provenance-only facts registry and a cost model. It never knows the right answer; it checks how the answer was established. Read before changing the package, before running a tightening test with it, and before building the API-level Sleeper Hold policy layer on it. Architecture: Tom Dyer. Code: Claude (Opus 5.5). Sphere written by Claude (Opus 5.5).",
+ "start_here": [
+  "slam-sleeperhold.start",
+  "slam-sleeperhold.design",
+  "slam-sleeperhold.checks",
+  "slam-sleeperhold.challenges",
+  "slam-sleeperhold.context",
+  "slam-sleeperhold.escalation",
+  "slam-sleeperhold.qualification"
+ ],
+ "sections": [
+  {
+   "id": "start",
+   "title": "Start / current baseline"
+  },
+  {
+   "id": "architecture",
+   "title": "What it decides, and what it does not"
+  },
+  {
+   "id": "interfaces",
+   "title": "Session folders, ledger, challenges, fork packets"
+  },
+  {
+   "id": "operations",
+   "title": "Build, test, submit"
+  },
+  {
+   "id": "qualification",
+   "title": "Qualification and continuation"
+  }
+ ]
+}

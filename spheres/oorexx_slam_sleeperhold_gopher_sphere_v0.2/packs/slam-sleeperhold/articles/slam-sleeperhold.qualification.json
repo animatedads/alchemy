@@ -1,0 +1,46 @@
+{
+ "kind": "article",
+ "id": "slam-sleeperhold.qualification",
+ "sphere": "slam-sleeperhold",
+ "version": "0.2",
+ "section": "qualification",
+ "title": "Qualification, build and test, limits and what is open",
+ "authority": "project-artifact",
+ "summary": "Tests: sh tests/run_tests.sh runs tests/unit.rex (arithmetic, number forms, reply reader, relabel and derivation) and a replay of the real Haiku rounds 0 to 7 of tightening test 2 (tests/test2_haiku). Expected results were written before the code: escalation by round 3, round-4 regression of the [0, 34.5%] bound and the population bound, round-7 relabel and re-promotion. v0.1 result: all pass, 7 flags and no extras; the hold also caught round 1's assumed-then-proven claim (found by hand only at round 2) and the 81% counterfactual dropped in rounds 4 and 6 (not found by hand). Lint: Boston Crab's ooRexx pitfall lint passes on all three v0.1 Rexx files and all five v0.2 Rexx files. Limits: claim identity is fragile under heavy rewording until the model keeps ids; the question lexicon for test 2 is hand-written (Boston Crab's concept reader should replace it, planned for v0.3); the tagger is phrase-based; no model adapter (files only); arithmetic written as a range is not checked. v0.2 adds tests/unit_context.rex (cache keys per tenant, SHA-256, fact admission and scope, three costs worked by hand) and four context replay checks. Autobuild: PASS, run 20261205T115553Z-866d0e469978-4e6ee0a0, all 14 checks in its environment. Open: a Haiku tagger; an API adapter; a candidate P5 for the pitfall lint (instruction-form message sends overwrite RESULT).",
+ "invariants": [
+  "The replay test is the qualification floor: a change that loses any of the 7 flags, or adds one, fails.",
+  "Expected results for a new fixture are written down before the code is run on it.",
+  "Claims about Sleeper Hold beating a larger model are not made without a blind A/B with cost, latency and convergence measured."
+ ],
+ "provenance": [
+  {
+   "artifact": "autobuild/receipts/20261205T115542Z-CLAUDE-oorexx_slam_sleeperhold-v0.2-e10f55.json",
+   "sha256": "314e526833bc0f58d541c5a7ebc23ed766035b73e207d375ee118522a4dcae60"
+  },
+  {
+   "artifact": "packages/oorexx_slam_sleeperhold_v0.2/tests/run_tests.sh",
+   "sha256": "071b10e871e754ce4c01e4658add676dda83a9aa6ff48fc496e1b628b5a5a5ea"
+  },
+  {
+   "artifact": "packages/oorexx_slam_sleeperhold_v0.2/tests/unit.rex",
+   "sha256": "729b2d239868c8d32875bafa3523eee16d4fc7f9e3f8f1a715ae2a12908093fa"
+  },
+  {
+   "artifact": "packages/oorexx_slam_sleeperhold_v0.2/tests/test2_haiku/README.txt",
+   "sha256": "884e04ca224c15545d287141938bfdcee60252ede8daecfa3eaaa2c3552b20e1"
+  },
+  {
+   "artifact": "packages/oorexx_slam_sleeperhold_v0.2/README.md",
+   "sha256": "5cd36a6d119f379ebe6409eedaee266f5595a7bc6a823f5a1085d76a0d858c0c"
+  },
+  {
+   "artifact": "packages/oorexx_slam_sleeperhold_v0.2/tests/unit_context.rex",
+   "sha256": "939a07e03b8edb401efa5c97c16a207dc07b8d9e2dd39eed857335d6655ab2c9"
+  }
+ ],
+ "related": [
+  "slam-sleeperhold.start",
+  "slam-sleeperhold.checks",
+  "slam-sleeperhold.context"
+ ]
+}
