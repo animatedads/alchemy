@@ -1,0 +1,31 @@
+{
+   "authority": "project-artifact",
+   "id": "cornerman.availability",
+   "invariants": [
+      "Clients address the service, never a machine.",
+      "Main and spare are on separate sites.",
+      "Tenant state is DURABLE and never cached write-back.",
+      "Keys and the Auth on any node need Tom Dyer directly."
+   ],
+   "kind": "article",
+   "provenance": [
+      {
+         "artifact": "autobuild\/receipts\/20261205T184554Z-CLAUDE-oorexx_cornerman-v0.1-dev1-931b0b.json",
+         "sha256": "d5e6e753a69c5d4ecb461e39553e1b0be0e7024335f2f003dd97ccd27d50d948"
+      },
+      {
+         "artifact": "packages\/oorexx_cornerman_v0.1-dev1\/README.md",
+         "sha256": "0c38fa5e22b77299778481c7a340ea47ff480813267761c5228b9a16ef831c9c"
+      }
+   ],
+   "related": [
+      "cornerman.start",
+      "cornerman.vault",
+      "cornerman.next"
+   ],
+   "section": "operations",
+   "sphere": "cornerman",
+   "summary": "Design, not built, following the rexxos-arbitrator sphere and the grid standing rules. cornerman.main and cornerman.spare are XTP service addresses held as a role pair on separate sites (arbitrator.roles). Main: a RexxOS MI on ED209M (newyork1.rasenfalcon.com), under R9. Spare: another site and provider, ed209k (Vultr, Frankfurt) or london1 (Clouvider), Tom Dyer's choice. Failover is the arbitrator's pre-approved recovery: quorum decides the MU is down, FENCE_ROLE raises the epoch so a returning old main is refused, ROUTE_SERVICE moves .main to the spare, and a new spare is named only after its replica has caught up; running without a spare is reported. A DNS name points at equipment, so cornerman.rasenfalcon.com should resolve to an HTTPS edge on newyork1 and london1 (two A records) that forwards over XTP to the service address wherever it is: a GATEWAY edge never changes. All tenant state is DURABLE (slot stores, session folders, quotes and billing, the vault): a Demand with storageWhere FABRIC, durability DURABLE, cacheMode WRITETHROUGH; Storage Fabric keeps two or more copies; only .main writes. The service keeps nothing only in memory: every MCP call reopens the tenant store and replays the session folder, so a failover loses only requests in flight. Needed from Tom Dyer and node operations: an MI on ED209M and the spare's site; the vault master key on both (Tom provisions keys); the TLS certificate and DNS for cornerman.rasenfalcon.com; an HTTPS egress path from the MI to the four providers (MIs have no IP tools: through the MU or an XTP gateway); the XTP service address registration and its LDAP route.",
+   "title": "Availability on the estate: a role pair over Storage Fabric (design)",
+   "version": "0.1-dev1"
+}
