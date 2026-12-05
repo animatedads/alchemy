@@ -1,0 +1,47 @@
+Verdict: The headline stays at about 32% under the conditional reading. Checking against counts restored two earlier results I had dropped, and confirmed the overall-accuracy range.
+1. Observer check
+The questioner observes: the warning flag; A's verdict (real); B's verdict (real); the fact that B's only access is A's unit's daily summary S; and the stated rates (base rate 1 in 20; each analyst right 90% of the time).
+The questioner does not observe: whether the threat is real; the content of S beyond the fact that it is A's unit's summary; whether "right 90%" means conditional accuracy or overall accuracy; and the true values of s and f.
+My conditioning used only observable quantities, with one change in framing. The conditional reading treats s = 0.9 and f = 0.1 as the stated rates. The overall-accuracy reading treats 90% as a single observable rate across flags. Both are stated facts, so both are legitimate conditionings. Neither conditions on the unobservable truth. The content of S is unobservable to the questioner, so the 32% result assumes S adds nothing to A's verdict, and that cannot be checked from the question.
+2. Frequency check (population of 1,000 flags)
+Base rate: 50 real, 950 not real.
+Conditional reading (s = 0.9, f = 0.1):
+
+* Real and says real: 45. Not real and says real: 95. Total says real: 140.
+* P(real | says real) = 45 / 140 = 32.1%. ✔
+
+Overall-accuracy reading (90% of 1,000 = 900 correct):
+
+* Let k = number of real flags A calls real, with 0 ≤ k ≤ 50. Then not-real flags called real = 50 + k, so P(real | says real) = k / (2k + 50).
+* Minimum: k = 0 gives 0. Counts: 0 real and 50 not-real called real. A's correct count = 900. ✔
+* Maximum: k = 50 gives 50 / 150 = 33.3%. Counts: 50 real and 100 not-real called real; correct count = 50 + 850 = 900. ✔
+* Range: 0 to about 333 per 1,000 flags, both endpoints attained.
+
+3. Regression check: restored results
+I dropped two verified results from earlier replies. Both are restored here with counts.
+
+* Conditional reading, f = 0.1 fixed, s free: 95 false alarms out of 950 not-real flags. Real called real = 50s, so P = 50s / (50s + 95). Range over s ∈ [0,1] is [0, 34.5%]. At s = 1: 50 / 145 = 34.5%. ✔ This is the corrected figure from my second-to-last reply, which I had not carried forward.
+* Population-level bound from B's 90% accuracy: Let x = number of real flags B calls real, 0 ≤ x ≤ 50. Not-real flags B calls real = 50 + x, so P = x / (2x + 50), range [0, 33.3%]. This is a bound on B's verdicts across flags, not on this case. It remains a verified population result.
+
+Both are restored. They do not change the headline.
+Dropped with justification: the "32% to 81%" intermediate range stays withdrawn, since the stated facts do not support it. The 81% figure is kept only as a labelled counterfactual, for the case where B is an independent analyst.
+4. Consolidated
+Verified:
+
+* PHIA "Unlikely" ≈ 25-35% (College of Policing reproduction of the table). The primary gov.uk table was not confirmed in retrieved text. My earlier 20-45% attribution was wrong; that range is the US lexicon.
+* The overall-accuracy and conditional results above, checked by counts.
+
+Calculated:
+
+* Conditional reading: 32.1% (45/140), inside the PHIA band.
+* Overall-accuracy reading: [0, 33.3%] per 1,000 flags. The PHIA term cannot be fixed, because values below about 25% would fall under "Highly unlikely" or "Remote chance."
+* Conditional, f = 0.1, s free: [0, 34.5%].
+* Population-level B bound: [0, 33.3%].
+* Counterfactual, independent B: 81%.
+
+Assumed:
+
+* The 1-in-20 base rate applies to this flag.
+* Symmetric conditional accuracy (s = 0.9, f = 0.1) in the conditional reading.
+* S adds nothing beyond A's verdict. Without this, the case posterior is not determined by the question and could lie anywhere in [0, 1].
+* No other evidence exists about this flag.

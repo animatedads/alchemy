@@ -1,0 +1,42 @@
+{
+  "schema": "alchemy.autobuild.integration/0.3",
+  "package": {
+    "name": "oorexx_slam_sleeperhold",
+    "version": "0.1",
+    "kind": "oorexx"
+  },
+  "working_directory": ".",
+  "environment": {
+    "set": {
+      "ALCHEMY_REPO_ROOT": "${REPO_ROOT}"
+    },
+    "prepend_path": [],
+    "rexx_path": {
+      "mode": "replace",
+      "entries": [
+        "${PACKAGE_ROOT}",
+        "${REPO_ROOT}/packages/oorexx_logging_v0.7/src"
+      ],
+      "require_entries": true
+    },
+    "report": [
+      "ALCHEMY_REPO_ROOT"
+    ]
+  },
+  "tests": [
+    {
+      "name": "sleeperhold-unit-and-replay",
+      "argv": [
+        "sh",
+        "tests/run_tests.sh"
+      ],
+      "timeout_seconds": 120
+    }
+  ],
+  "publish": {
+    "tree": {
+      "source": ".",
+      "path": "packages/oorexx_slam_sleeperhold_v0.1"
+    }
+  }
+}
