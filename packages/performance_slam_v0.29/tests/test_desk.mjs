@@ -1,0 +1,25 @@
+import { strict as assert } from 'node:assert';
+import * as THREE from 'three';
+import { parseDesk,makeDeskAudit,createDesk,qualifyDesk } from '../code/scene_desk.js';
+const hash='a'.repeat(64), manifest={schema:'performance-slam.scene-desk/1',units:'cm',source:'author-calibrated',trackSha256:hash,min:[-40,80,10],max:[40,83,50]};
+const bounds=parseDesk(manifest,hash);
+assert.throws(()=>parseDesk(manifest,'b'.repeat(64)));
+assert.throws(()=>parseDesk({...manifest,source:'estimated'},hash));
+assert.throws(()=>parseDesk({...manifest,min:[0,81,0],max:[30,85,30]},hash));
+const desk=createDesk(bounds); desk.updateMatrixWorld(true);
+assert.deepEqual(new THREE.Box3().setFromObject(desk).min.toArray(),manifest.min);
+assert.deepEqual(new THREE.Box3().setFromObject(desk).max.toArray(),manifest.max);
+const g=new THREE.BufferGeometry();
+g.setAttribute('position',new THREE.Float32BufferAttribute([-5,0,30,5,0,30,0,0,35],3));
+const finger=new THREE.Mesh(g);finger.name='triangle';
+const pose=(y)=>{finger.position.y=y;finger.updateMatrixWorld(true);};
+const audit=makeDeskAudit(bounds,[finger]);
+pose(83); assert.equal(audit(),null); // actual surface contact
+pose(82); assert.equal(audit(),'triangle');
+pose(84); assert.equal(audit(),null);
+pose(71); assert.equal(audit(),null);
+const yes=await qualifyDesk({box:bounds,meshes:[finger],frames:3,pose:i=>pose([90,83,92][i])});
+assert.deepEqual(yes,{enabled:true,checkedFrames:3});
+const no=await qualifyDesk({box:bounds,meshes:[finger],frames:3,pose:i=>pose([90,82,92][i])});
+assert.equal(no.enabled,false);assert.equal(no.frame,1);
+console.log('PASS: calibrated scope, static world geometry, permitted contact, penetration rejection, whole-take gate');
