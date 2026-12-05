@@ -1,0 +1,61 @@
+{
+ "kind": "article",
+ "id": "slam-sleeperhold.slots",
+ "sphere": "slam-sleeperhold",
+ "version": "0.3",
+ "section": "architecture",
+ "title": "Knowledge slots: fact slots and theme slots, so a conversation cannot lose its threads (v0.3)",
+ "authority": "project-artifact",
+ "summary": "Architecture: Tom Dyer (knowledge slots). Code: Claude (Opus 5.5). Why: on 5 December 2026 the chat that built Sleeper Hold lost three threads. Claude could not find the optimising-LLM-queries work without Tom's hint, forgot it owed code, and built v0.2's facts registry from scratch, duplicating its own tested fact guard of 29 November and ignoring Tom's slot schema. The information existed in memory and on disk; nothing forced a lookup before a build. Fact slots: the fact guard (FactRegistry.cls, FactGuard.cls, FactGuardLog.cls) is merged in and supersedes v0.2's facts.src and ShFactRegistry. Tom's schema: slot, fact node (subject, predicate, object), text, reference, datum, Admiralty grade, scope, provider/model/version for audit only, hash; Claude added status, corroboration by distinct reference, and supersedes. The guard injects only on a conflict (CONFLICT, CONFUSION with the confusable sibling, POINT_OUTSIDE_BAND, UNREGISTERED_TERM), at level 1 the first time and level 2 when the slot was injected before. A term unregistered two rounds running is a level-3 registry candidate, logged and never admitted (P1). On the real test-2 replies it catches Haiku's ICD 203 20-45% given as PHIA, in rounds 0 to 2. Theme slots (ShThemeRegister, SleeperHoldSlots.cls): each holds id, name, status, aliases with weights, decisions (who decided, when, and the terms a build must carry), artefacts (location, SHA-256, state, names), commitments (owner, state, made) and linked fact slots. A theme matches when its alias weights reach 2, found longest first and never by recency. The gateway emits RELOAD, MATCH and COMMITMENT before the model sees a message, and DUPLICATE, CONTRADICTS-DECISION and COMMITMENT-CANDIDATE after a reply. Both kinds of slot share one SQLite file through Rexx/SQL, one connection, with SHA-256 through crypto.cls. The SLOTS block (index, then the slots loaded this session) is the third cached block, after SESSION. Proof: tests/lost_threads replays Tom's real messages and the real v0.2 README text, with expectations sealed before coding (REQ-00008199, SEAL.sha256). The first run matched all 13 lines, including R06 DUPLICATE TH2 A1 and CONTRADICTS-DECISION TH2 D1 missing=slot,datum,grade,hash.",
+ "invariants": [
+  "A model reply never becomes a fact slot (P1): new facts come through ShSlots~storeFact with VIA TOOL, SOURCE or HUMAN, a reference and an Admiralty grade.",
+  "Themes are found by alias weight, never by recency: one weight-1 alias is not a match.",
+  "A COMMITMENT-CANDIDATE is reported, never stored by the hold; the user's acceptance stores it.",
+  "Expected results for a new fixture are sealed (hash on the lane) before the code is run on it.",
+  "The fact guard's 34-check battery runs unchanged against its sealed 29 November expectations.",
+  "Three changes were made to FactRegistry.cls (session accessor, readAll on open, aliases kept on load); each is recorded in its header."
+ ],
+ "provenance": [
+  {
+   "artifact": "autobuild/receipts/20261205T181931Z-CLAUDE-oorexx_slam_sleeperhold-v0.3-9d95b2.json",
+   "sha256": "f79725b0e723a266d4ba25bc02e55c5d61d5047261ac05e827b747d4540fb35b"
+  },
+  {
+   "artifact": "packages/oorexx_slam_sleeperhold_v0.3/SleeperHoldSlots.cls",
+   "sha256": "efe4590c0a16c6a0090940cfa3492ddca8988aeda2a641cea378c944a50ca302"
+  },
+  {
+   "artifact": "packages/oorexx_slam_sleeperhold_v0.3/FactRegistry.cls",
+   "sha256": "474984523af3cf2ebfedd4f4c8e93d5ab9089286255574951a1706d4df5aa754"
+  },
+  {
+   "artifact": "packages/oorexx_slam_sleeperhold_v0.3/SleeperHold.cls",
+   "sha256": "e82e4e7ba4b726fc173c03230fdece9d5af6aeffef71bcb40ac3630cb7c45bd0"
+  },
+  {
+   "artifact": "packages/oorexx_slam_sleeperhold_v0.3/tests/lost_threads/expected.txt",
+   "sha256": "067aa357a21f7f846019ec3d95091aa73eb495a1992a8d6d363bac381b917577"
+  },
+  {
+   "artifact": "packages/oorexx_slam_sleeperhold_v0.3/tests/lost_threads/themes.src",
+   "sha256": "ed9f18ee34c77c33c47226f6acf9e6fe4e144bd215c30beb2a3e3fb0f99b5f5f"
+  },
+  {
+   "artifact": "packages/oorexx_slam_sleeperhold_v0.3/tests/lost_threads/SEAL.sha256",
+   "sha256": "a9b0a1c93fede1ae26f2c41789e5d321f5104878dff405321b9df1fd012e64db"
+  },
+  {
+   "artifact": "packages/oorexx_slam_sleeperhold_v0.3/factguard/data/expected.txt",
+   "sha256": "a76652886523e012af35695247bc2288aa07a1a4795b31c6f51ea3dcba481e24"
+  },
+  {
+   "artifact": "packages/oorexx_slam_sleeperhold_v0.3/README.md",
+   "sha256": "e77a4eaa880c237eafd771954c13ba6cf581827a6bb9280e44e169d730bed9f0"
+  }
+ ],
+ "related": [
+  "slam-sleeperhold.context",
+  "slam-sleeperhold.mcp",
+  "slam-sleeperhold.qualification"
+ ]
+}

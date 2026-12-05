@@ -1,0 +1,40 @@
+{
+ "kind": "article",
+ "id": "slam-sleeperhold.mcp",
+ "sphere": "slam-sleeperhold",
+ "version": "0.3",
+ "section": "interfaces",
+ "title": "MCP broker: hold.check, hold.reframe, slot.store, slot.search, slot.recall (v0.3)",
+ "authority": "project-artifact",
+ "summary": "Architecture: Tom Dyer (an MCP so chat LLMs can check their logic, reframe a cycle, and store, search and recall knowledge slots). Code: Claude (Opus 5.5). ShMcpBroker (SleeperHoldMcp.cls) follows the broker contract of the ooRexx MCP Project Service (oorexx_mcp_service_v0.2-dev9): dispatch(operation, args, actorId) returns a WireUIResult (wire_ui_server_v0.17 WireUIProtocol.cls). The service injects it the way it injects the Qualification Execution Broker, and with no broker configured there are no Sleeper Hold tools. The service owns transport, HTTPS identity and the tool list; ShMcpBroker~tools gives each tool's name, title, description and argument names, and ShMcpBroker~operation maps canonical and compat names. The tools: hold.check (sessionId and reply; question and optional concepts on the first call) answers the verdict, flags, fact injection, theme events and the next challenge. hold.reframe answers the fork packet once the session has escalated. slot.store stores a theme, alias, artefact (64-digit SHA-256 required), decision, commitment, commitment-state or fact (P1 at the door). slot.search finds themes by alias weight, and with as=build reports DUPLICATE and CONTRADICTS-DECISION before anything is built. slot.recall returns a theme slot in full, or one fact slot with its corroboration count. Authority: the tenant is actorId, the authenticated principal, never MCP clientInfo. Each tenant has its own slot store and session folders, and a principal that is not a plain id is refused. Sessions are stateless on the server side: hold.check appends reply_<n>.txt to the session folder and replays it, the relay format of sleeperhold.rex. tests/unit_mcp.rex drives dispatch with the real test-2 replies: round 0 continues with F1 F2 at level 1, round 1 has one flag and level 2, round 3 escalates, and hold.reframe returns the fork with its premise. The same test checks that tenant B cannot find tenant A's theme, fact or session. Wiring into the MCP service belongs to the agent-mailbox lane, which owns that service.",
+ "invariants": [
+  "The tenant is the authenticated principal passed by the MCP service; MCP clientInfo never selects a store.",
+  "No tenant can read another tenant's slots, facts or sessions.",
+  "No broker configured, no Sleeper Hold tools: the MCP service's surface is otherwise unchanged.",
+  "An artefact is registered only with its SHA-256.",
+  "hold.check replays the session folder; it keeps no session state in memory between calls."
+ ],
+ "provenance": [
+  {
+   "artifact": "autobuild/receipts/20261205T181931Z-CLAUDE-oorexx_slam_sleeperhold-v0.3-9d95b2.json",
+   "sha256": "f79725b0e723a266d4ba25bc02e55c5d61d5047261ac05e827b747d4540fb35b"
+  },
+  {
+   "artifact": "packages/oorexx_slam_sleeperhold_v0.3/SleeperHoldMcp.cls",
+   "sha256": "e3a9adb0ff643df1f4e2514e66d83489e387eded2e46dbdafea3adfc3097928d"
+  },
+  {
+   "artifact": "packages/oorexx_slam_sleeperhold_v0.3/tests/unit_mcp.rex",
+   "sha256": "4db5ca1b952debf2da42ce119b39c55efadc8b6b6cd85e7594a669a3fd8b27de"
+  },
+  {
+   "artifact": "packages/oorexx_slam_sleeperhold_v0.3/integration.json",
+   "sha256": "b69b254da6153ede728f777bc9381c81b002ed1b7f786d61e9753b924f725f59"
+  }
+ ],
+ "related": [
+  "slam-sleeperhold.slots",
+  "slam-sleeperhold.escalation",
+  "slam-sleeperhold.qualification"
+ ]
+}
