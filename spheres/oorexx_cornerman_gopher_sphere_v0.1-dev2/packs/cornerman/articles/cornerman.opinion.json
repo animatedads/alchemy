@@ -1,0 +1,38 @@
+{
+   "authority": "project-artifact",
+   "id": "cornerman.opinion",
+   "invariants": [
+      "A model never confirms its own billed call.",
+      "A second opinion is testimony (P1): nothing in it becomes a fact slot without verification.",
+      "The packet carries no transcript and no API key.",
+      "A quote is sent once, within 15 minutes, and only while the session still gives the same packet."
+   ],
+   "kind": "article",
+   "provenance": [
+      {
+         "artifact": "autobuild\/receipts\/20261205T184554Z-CLAUDE-oorexx_cornerman-v0.1-dev1-931b0b.json",
+         "sha256": "d5e6e753a69c5d4ecb461e39553e1b0be0e7024335f2f003dd97ccd27d50d948"
+      },
+      {
+         "artifact": "packages\/oorexx_cornerman_v0.1-dev1\/SleeperHoldOpinion.cls",
+         "sha256": "14fbf8a5caf409d021cdd652d1109412b0ef4f1815bf947650071f336ae7490c"
+      },
+      {
+         "artifact": "packages\/oorexx_cornerman_v0.1-dev1\/providers.src",
+         "sha256": "2da5d57cc8647cf068b512f48ff3763fe02a78bde869afa18941a0f922281ab1"
+      },
+      {
+         "artifact": "packages\/oorexx_cornerman_v0.1-dev1\/tests\/opinion\/expected.txt",
+         "sha256": "2b63d164c33921542f65bd9a28536ed5dea53143c3f05806637efd580638fc61"
+      }
+   ],
+   "related": [
+      "cornerman.vault",
+      "cornerman.next"
+   ],
+   "section": "architecture",
+   "sphere": "cornerman",
+   "summary": "Tom Dyer: second opinion is a Sleeper Hold gated query inherently, so it is a worked-over example; it lets a model with the MCP and a suitable account make a sensible billed enquiry for a user, marked and confirmed as such, sharing only the knowledge needed to short-cut a repeating cycle. opinion.prepare(sessionId, ask, [provider], [model], [callerFamily], [maxOutputTokens]): the gate is the hold's own verdict, ESCALATE or BUDGET; otherwise GATE_NOT_MET, and the model keeps answering the hold. The hold, not the model, builds the packet: question, the one clarification asked, rounds answered, the disputed premise, the ledger claims by id and status, the fact slots in play with reference, datum and grade, the open flags, and a fixed reply format (AGREE, DISAGREE or CANNOT TELL per claim id; PREMISE; ANSWER; NEW; REFERENCES; LIKELIHOOD on the PHIA yardstick). No transcript: on test 2 the packet is under half the replies it summarises. The default provider is the first with a registered key whose family differs from the caller's. The quote carries the packet, its SHA-256, provider, model and an estimate at the dearer rate with the full output cap; it is refused over the per-call or daily cap. confirm(quoteId, tenant, who) is called only from the user channel (MCP elicitation answered by the user, or the confirmation page), never as a tool. opinion.send refuses NOT_CONFIRMED, EXPIRED (15 minutes), STALE (the session moved on: the packet hash no longer matches) and ALREADY_SENT. The reply is stored as opinion_<n>.txt marked SECOND OPINION (testimony, not fact); its URLs come back as candidates to verify; the fact registry is unchanged (P1). opinion.status gives the billing record: provider, model, tokens in, cached and out, cost, packet and reply SHA-256, who confirmed and when. Prices come from each provider's own page (providers.src, read 2026-12-05): grok-4.7 2\/6; gpt-6.2-sol 2\/0.10\/10; claude-opus-5-5 4\/0.20\/20; deepseek-v4-pro 0.66\/1.32 in, 1.98\/3.96 out, off-peak\/peak, peak Mon-Fri 01:00-04:00 and 06:00-10:00 UTC.",
+   "title": "Second opinion: hold-gated, user-confirmed, billed to the user's key",
+   "version": "0.1-dev1"
+}

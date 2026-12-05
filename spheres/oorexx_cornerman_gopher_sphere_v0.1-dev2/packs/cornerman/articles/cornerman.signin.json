@@ -1,0 +1,38 @@
+{
+   "authority": "project-artifact",
+   "id": "cornerman.signin",
+   "invariants": [
+      "No stored passwords.",
+      "A GET never signs in or spends a token.",
+      "Only hashes of tokens and session ids are stored.",
+      "No log line holds a token, session id or address."
+   ],
+   "kind": "article",
+   "provenance": [
+      {
+         "artifact": "autobuild\/receipts\/20261205T193955Z-CLAUDE-oorexx_cornerman-v0.1-dev2-801ba7.json",
+         "sha256": "68af8052d1eac06f7aeb7f638aaf795e772a288e961596b64c893fd217d2b67a"
+      },
+      {
+         "artifact": "packages\/oorexx_cornerman_v0.1-dev2\/CornermanSignin.cls",
+         "sha256": "4f91b78d680fce128dfd3931f0726e40f19e6657c235bca4264a31c692b5e2f0"
+      },
+      {
+         "artifact": "packages\/oorexx_cornerman_v0.1-dev2\/tests\/signin\/expected.txt",
+         "sha256": "ec9d0a2562155968f9e30e6f5158c1d170b20fea6117e2e35718712a73f5268d"
+      },
+      {
+         "artifact": "packages\/oorexx_cornerman_v0.1-dev2\/tests\/unit_signin.rex",
+         "sha256": "2215e0bc0316b4607265da9d7281bdb34bb3ce10bf9447b1573212517da37349"
+      }
+   ],
+   "related": [
+      "cornerman.contracts",
+      "cornerman.next"
+   ],
+   "section": "architecture",
+   "sphere": "cornerman",
+   "summary": "Tom Dyer, 5 Dec 2026: sign-in is an e-mailed one-time link, with no stored passwords. ShSignin (CornermanSignin.cls): the request answers the same text for every valid address (no account enumeration); a malformed address is refused INVALID_ADDRESS and a sixth request for one address within the hour RATE_LIMITED, neither sending mail. The token is 256 bits from \/dev\/urandom, base64url, 43 characters, in one link https:\/\/cornerman.rasenfalcon.com\/signin\/confirm?t=TOKEN; only its SHA-256 is stored. A GET on the link answers a page with a button and spends nothing, because mail scanners fetch links on arrival; the POST signs in: once (USED), within 15 minutes (EXPIRED). A new address gets an account and a random tenant id; addresses compare case-insensitively. The session id is 256 bits in a cookie with HttpOnly, Secure and SameSite=Lax for 14 days; only its SHA-256 is stored; sign-out revokes it. Logs carry events and codes, never a token, session id or address. Mail goes through a seam, send(to, subject, text): a recorded mailer for tests, later an SMTP mailer over oorexx_smtp_secure_stack. Delivery needs, before it can work (REQ-00008223 to the grid lane): DKIM signing, which the SMTP stack lacks; SPF, DKIM and DMARC records; a Cornerman mail principal with EMAIL_SEND and an S\/MIME certificate (the stack's relay rule); outbound port 25 on the sending node; reverse DNS matching HELO. Keys among these are Tom's to provision.",
+   "title": "Sign-in by e-mailed one-time link",
+   "version": "0.1-dev2"
+}
