@@ -1,0 +1,34 @@
+{
+   "authority": "project-artifact",
+   "id": "cornerman.availability",
+   "invariants": [
+      "Clients address the service name, never a machine.",
+      "Main and spare are on separate sites.",
+      "The flip is a command Tom runs; it is not automatic.",
+      "Keys and the Auth on any node need Tom Dyer directly."
+   ],
+   "kind": "article",
+   "provenance": [
+      {
+         "artifact": "autobuild\/receipts\/20261205T193955Z-CLAUDE-oorexx_cornerman-v0.1-dev2-801ba7.json",
+         "sha256": "68af8052d1eac06f7aeb7f638aaf795e772a288e961596b64c893fd217d2b67a"
+      },
+      {
+         "artifact": "packages\/oorexx_cornerman_v0.1-dev2\/README.md",
+         "sha256": "30a9d0b285b77cd8a4e372a6f93c08faa4f4e6f53cd367a263f2934c3ad7d8da"
+      },
+      {
+         "artifact": "packages\/cornerman_infrastructure_brief_v0.1\/BRIEF.md",
+         "sha256": "2d047b3314f24af5d60b6b4200a77ef75d23593d5afa34dff10af09c5a2eb3c6"
+      }
+   ],
+   "related": [
+      "cornerman.contracts",
+      "cornerman.next"
+   ],
+   "section": "operations",
+   "sphere": "cornerman",
+   "summary": "From the grid lane's brief, which replaces dev1's design. Main: a guest on ED209M (newyork1), a RexxOS MI after grid milestone G5 or a plain KVM guest before it if Tom says go; Cornerman is not installed on the MU's host OS (thin MU); TLS terminates in the guest; the MU forwards 443. Spare: a guest on another site, london1 recommended (ed209k is too small, cats2 is Spot), Tom's choice. Backup: every 15 minutes cornerman snapshot on MAIN, shipped to the spare over XTP through an authenticated service cornerman.snap, retention 24 hours of 15-minute snapshots, 14 daily, 8 weekly, a daily third copy on another provider, and a daily cornerman drill on the spare whose FAIL alerts Tom; RPO 15 minutes, RTO under 10. Flip: Tom's one command cornerman_flip.rex (grid lane): read the target's health, drain the old main and ship a final snapshot if it answers, raise the epoch so C5 fences the old main, repoint the CNAME (60-second TTL), check from outside, report. Not automatic: the arbitrator's recovery rule excludes DNS repoints. Later: Storage Fabric replaces shipping; an XTP HTTPS edge replaces the CNAME flip. DNS for rasenfalcon.com is at Fasthosts now and moves to the estate's own servers on Tom Dyer's design.",
+   "title": "Availability on the estate, phase 1: snapshot shipping and a CNAME flip",
+   "version": "0.1-dev4"
+}

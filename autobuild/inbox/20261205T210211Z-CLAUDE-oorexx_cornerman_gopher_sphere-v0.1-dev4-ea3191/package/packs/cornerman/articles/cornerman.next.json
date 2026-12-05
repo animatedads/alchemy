@@ -1,0 +1,45 @@
+{
+   "authority": "project-artifact",
+   "id": "cornerman.next",
+   "invariants": [
+      "The sealed expectations are the floor: a change that loses any of the 122 fails.",
+      "No live-provider or live-mail claim is made until a live call or delivery has been made and recorded."
+   ],
+   "kind": "article",
+   "provenance": [
+      {
+         "artifact": "autobuild\/receipts\/20261205T210033Z-CLAUDE-oorexx_cornerman-v0.1-dev4-ef4fb6.json",
+         "sha256": "4085ee6bacee3fef60fb712935909aa5c98ca41703a5140137d6e691ce0157eb"
+      },
+      {
+         "artifact": "packages\/oorexx_cornerman_v0.1-dev4\/tests\/run_tests.sh",
+         "sha256": "877a730d807cc0cb865006ad3d8e82a01011b596207ca15f8005a10370b2db03"
+      },
+      {
+         "artifact": "packages\/oorexx_cornerman_v0.1-dev4\/tests\/fronted\/SEAL.sha256",
+         "sha256": "13df202a60a0bec78cd18acbf05e50595516bbff0601e86c487a649f890e9747"
+      },
+      {
+         "artifact": "packages\/oorexx_cornerman_v0.1-dev4\/tests\/fronted\/expected.txt",
+         "sha256": "c2aeef29c3fee2e07592076df5e98ee00831d6637a05b370f5425ce3f50eefa3"
+      },
+      {
+         "artifact": "packages\/oorexx_cornerman_v0.1-dev4\/tests\/unit_fronted.rex",
+         "sha256": "2468e0a91c8ec49ebdd68963de416b7700d1a313d6530d646e2ceb96f2b00765"
+      },
+      {
+         "artifact": "packages\/oorexx_cornerman_v0.1-dev4\/README.md",
+         "sha256": "15ce6b73d3ec904f3fb4cd7c21c7a4b209b26d6ab0f8b9abbb94a53d66a44610"
+      }
+   ],
+   "related": [
+      "cornerman.start",
+      "cornerman.fronted",
+      "cornerman.policy"
+   ],
+   "section": "qualification",
+   "sphere": "cornerman",
+   "summary": "Tests: sh tests\/run_tests.sh verifies four seals and checks 122 expectations written by hand before the code: 34 second opinion and vault (REQ-00008207), 14 sign-in and 19 grid contracts (REQ-00008221), 34 corporate policy, residency and tenant move (REQ-00008237), 21 Sovereign Fronted (REQ-00008243, unit_fronted.rex on 52 rows of invented patients through .csv, .xlsx and .ods). All 122 pass on the runner (run 20261205T210055Z-b5bd79026442-ec98bb54). Defects found by the tests and fixed before publishing: DeepSeek's peak window never matched (dev1); the snapshot copied live SQLite WAL files (dev2, G17); directory keys named AT and UNKNOWN clashed with Directory methods (dev3, dev4); a test variable base clashed with BASE (Rexx is case-insensitive) (dev4). Limits: provider responses are recorded fixtures; mail is captured by a recorded mailer; the two nodes of a move talk in-process in the tests; the upload and download pages are methods on the user channel, the website is not built; snapshot shipping, the flip and deployment are node tasks. Next: C8 OAuth for MCP clients; the live provider transport over oorexx_api_client_v0.4.1; the SMTP mailer once the stack runs with DKIM; the rasenfalcon.com website with the sign-in, key, acknowledgement, override, confirmation, Fronted upload and download pages; the Sleeper Hold dialogue-mode checks against the sealed Ab Fab fixture.",
+   "title": "Tests, limits and what is next",
+   "version": "0.1-dev4"
+}

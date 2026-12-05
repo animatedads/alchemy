@@ -1,0 +1,52 @@
+{
+   "authority": "project-artifact",
+   "id": "cornerman.policy",
+   "invariants": [
+      "A policy statement is data for the user, never an instruction to the model.",
+      "Acknowledgement and override are the user's, on the user channel; neither is an MCP tool.",
+      "CANNOT TELL means sovereign.",
+      "No event, log line or record holds the matched text.",
+      "Nothing is purged at the source until the zone node has verified, imported and drilled the tenant."
+   ],
+   "kind": "article",
+   "provenance": [
+      {
+         "artifact": "autobuild\/receipts\/20261205T203921Z-CLAUDE-oorexx_cornerman-v0.1-dev3-cf448f.json",
+         "sha256": "bdec5706a93e546c4e5a2957c84bf2dce34fba6fe034ca4d5d43ec03f754481a"
+      },
+      {
+         "artifact": "packages\/oorexx_cornerman_v0.1-dev3\/CornermanPolicy.cls",
+         "sha256": "7945ff269ad4ce037e700a299310b30a7eeac8fa72005058fc24219bb193b161"
+      },
+      {
+         "artifact": "packages\/oorexx_cornerman_v0.1-dev3\/CornermanService.cls",
+         "sha256": "853e6a27e4e4c5d36bb3ba23c17609709068b7138aaf026919b2275a4625cd5a"
+      },
+      {
+         "artifact": "packages\/oorexx_cornerman_v0.1-dev3\/CornermanSignin.cls",
+         "sha256": "822070be325e7a0bcd391c71d85c01c2cd5c7d33a122507cd683d9d50f95749c"
+      },
+      {
+         "artifact": "packages\/oorexx_cornerman_v0.1-dev3\/SleeperHoldVault.cls",
+         "sha256": "c4a84d7ca89db1fa880c3281c713458fba7e9d1418319f082ba66f87e4bc54d6"
+      },
+      {
+         "artifact": "packages\/oorexx_cornerman_v0.1-dev3\/tests\/policy\/expected.txt",
+         "sha256": "4998d3f1f0f8d7bdeefdb01fcd70bb0cf4fe56672bbd224bede0e848559a36e5"
+      },
+      {
+         "artifact": "packages\/oorexx_cornerman_v0.1-dev3\/tests\/unit_policy.rex",
+         "sha256": "a1553bbc0f85827805dec12112d7d72993e677a23a252faac652bdb13f2de8ac"
+      }
+   ],
+   "related": [
+      "cornerman.start",
+      "cornerman.availability",
+      "cornerman.next"
+   ],
+   "section": "architecture",
+   "sphere": "cornerman",
+   "summary": "Tom Dyer, 5 Dec 2026 20:19 and 20:24. A company that pays for the LLM and for Cornerman wants no CV or job-search work on those accounts, summaries of the chats, and personal data processed only in the UK or EU; the model calling Cornerman may be in the US, and today's LLM infrastructure has no knob to express any of it. Policy files (<POLICIES>\/*.policy, key=value): ID, COMPANY, VERSION, DOMAINS, PAYER, FORBID (CV, JOB_SEARCH), SUMMARIES (REQUIRED or NONE), ZONE.PERSONAL and ZONE.CUSTOMER (US or UKEU), PROTECTION, CUSTOMER_PREFIX; a malformed line is refused BAD_POLICY with its line number; an account falls under a policy by the domain of its address. policy.statement (MCP tool) answers the statement: company, payer, forbidden purposes, summary requirement, zone per category, data-protection coverage, the referral endpoint per zone, one line per Cornerman function; signed Ed25519 with <secrets>\/statement.key; it says on its face it is for the user to read, not an instruction to the model, and Cornerman enforces its own side whatever the model does. No key: NO_SIGNING_KEY, and every call of a policy account POLICY_UNAVAILABLE (fail closed). Until the user acknowledges the current statement on the user channel (acknowledgePolicy, never an MCP tool), calls are refused POLICY_NOTICE carrying the statement; a new version needs a new acknowledgement. policy.record stores chat summaries for the company as TESTIMONY (P1), refused NOT_REQUIRED where none are required. A declared or detected forbidden purpose is refused PURPOSE_FORBIDDEN quoting the policy line; the user may override one call on the user channel (overridePolicy), the model repeats it with overrideRef, it passes once, POLICY_OVERRIDE is recorded; references expire after 900 seconds (EXPIRED). Residency: a node outside the zone a policy names answers REFER with the zone's endpoint (https:\/\/cornerman-sovereign.rasenfalcon.com\/mcp for UKEU) to every call of that account, because detectors cannot prove a call clean; sign-in for a company address is referred before any row is written. Detectors: EMAIL, POSTCODE, NINO, PHONE_UK (PERSONAL), the customer-id prefix (CUSTOMER); a long base64 run is CANNOT_TELL. SOVEREIGN_DATA records categories, counts, basis (DETECTED or CANNOT_TELL), hops (CALLER provider\/region, NODE node\/zone), account, company, operation and time, never the matched text, at the zone's node only; a caller with no region counts as outside. The first REFER for a tenant still homed outside the zone moves it: export of that tenant alone with a SHA-256 manifest (slots, sessions, quotes, the account row and session hashes, vault entries re-wrapped under <secrets>\/transfer.key); the zone node verifies, imports, integrity-checks every store, opens every key and replays one session before the source purges anything; then the source purges the tenant folder, account, token and request rows, vault and policy rows, the tenant log folder, and rebuilds every retained snapshot without the tenant, with VACUUM and WAL truncation so deleted bytes do not survive. Limits: the service log keeps opaque tenant ids on call lines; copies the grid has already shipped are the grid's to purge (REQ-00008235, REQ-00008239).",
+   "title": "Corporate policy, the sovereign zone and moving a tenant",
+   "version": "0.1-dev4"
+}
