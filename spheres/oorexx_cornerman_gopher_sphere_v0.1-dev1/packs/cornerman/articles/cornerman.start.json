@@ -1,0 +1,39 @@
+{
+   "authority": "project-artifact",
+   "id": "cornerman.start",
+   "invariants": [
+      "Every update names the architect (Tom Dyer), the coder and the writer.",
+      "Expectations for new behaviour are sealed (hash on the sleeper-hold lane) before the code is written.",
+      "Cornerman is not part of the Rasen Falcon agent mailbox and is not injected into oorexx_mcp_service."
+   ],
+   "kind": "article",
+   "provenance": [
+      {
+         "artifact": "autobuild\/receipts\/20261205T184554Z-CLAUDE-oorexx_cornerman-v0.1-dev1-931b0b.json",
+         "sha256": "d5e6e753a69c5d4ecb461e39553e1b0be0e7024335f2f003dd97ccd27d50d948"
+      },
+      {
+         "artifact": "packages\/oorexx_cornerman_v0.1-dev1\/README.md",
+         "sha256": "0c38fa5e22b77299778481c7a340ea47ff480813267761c5228b9a16ef831c9c"
+      },
+      {
+         "artifact": "packages\/oorexx_cornerman_v0.1-dev1\/integration.json",
+         "sha256": "af554e1550cdd43354b24d14c5bdfffa1395f7129d5e148c370012606f71171d"
+      },
+      {
+         "artifact": "packages\/oorexx_slam_sleeperhold_v0.3\/SleeperHoldMcp.cls",
+         "sha256": "e3a9adb0ff643df1f4e2514e66d83489e387eded2e46dbdafea3adfc3097928d"
+      }
+   ],
+   "related": [
+      "cornerman.opinion",
+      "cornerman.vault",
+      "cornerman.availability",
+      "cornerman.next"
+   ],
+   "section": "start",
+   "sphere": "cornerman",
+   "summary": "Cornerman is an assistant for AI assistants; Tom Dyer named it from boxing: the cornerman works between rounds, says what is going wrong and sends the fighter back out with a different angle, and never throws a punch himself. Baseline: packages\/oorexx_cornerman_v0.1-dev1, Autobuild PASS (run 20261205T184612Z-d39547738fe5-1747e769), 34 of 34 sealed expectations on the runner. It extends packages\/oorexx_slam_sleeperhold_v0.3 (the hold, the knowledge slots and the MCP broker ShMcpBroker): ShServiceBroker adds opinion.prepare, opinion.send and opinion.status, and confirm() on the user channel. Built: the BYOK key vault and the hold-gated second opinion, tested against recorded provider responses. Not yet built: the live HTTPS transport to the providers, the website, accounts and sign-in, OAuth for MCP clients, and the deployment on the estate (cornerman.availability). Tom Dyer's decisions, 5 Dec 2026: the MCP is a product separate from Rasen Falcon; BYOK; cornerman.rasenfalcon.com on newyork1 with a backup MCP elsewhere on the estate, using the estate's movable-job features; the product website is rasenfalcon.com.",
+   "title": "Current baseline, where the code is, who did what",
+   "version": "0.1-dev1"
+}

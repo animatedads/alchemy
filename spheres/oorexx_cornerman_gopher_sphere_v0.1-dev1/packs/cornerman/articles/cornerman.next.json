@@ -1,0 +1,40 @@
+{
+   "authority": "project-artifact",
+   "id": "cornerman.next",
+   "invariants": [
+      "The sealed expectations are the floor: a change that loses any of the 34 fails.",
+      "No live-provider claim is made until a live call has been made and recorded."
+   ],
+   "kind": "article",
+   "provenance": [
+      {
+         "artifact": "autobuild\/receipts\/20261205T184554Z-CLAUDE-oorexx_cornerman-v0.1-dev1-931b0b.json",
+         "sha256": "d5e6e753a69c5d4ecb461e39553e1b0be0e7024335f2f003dd97ccd27d50d948"
+      },
+      {
+         "artifact": "packages\/oorexx_cornerman_v0.1-dev1\/tests\/run_tests.sh",
+         "sha256": "1d6a0b00250706c3919826cc22e3887692c95b4fe24911e89415678c5ee40355"
+      },
+      {
+         "artifact": "packages\/oorexx_cornerman_v0.1-dev1\/tests\/unit_opinion.rex",
+         "sha256": "820b6b74518c76ba244a59b6e83ec8c8797f2576e43e5f2289a7f535fa0dce8b"
+      },
+      {
+         "artifact": "packages\/oorexx_cornerman_v0.1-dev1\/tests\/opinion\/SEAL.sha256",
+         "sha256": "955aff3f1734c8561a04f529cd9b77fcb89a64922b2108fd6c7273efa1587974"
+      },
+      {
+         "artifact": "packages\/oorexx_cornerman_v0.1-dev1\/tests\/opinion\/expected.txt",
+         "sha256": "2b63d164c33921542f65bd9a28536ed5dea53143c3f05806637efd580638fc61"
+      }
+   ],
+   "related": [
+      "cornerman.start",
+      "cornerman.opinion"
+   ],
+   "section": "qualification",
+   "sphere": "cornerman",
+   "summary": "Tests: sh tests\/run_tests.sh checks the seal (REQ-00008207, expected.txt SHA-256 2b63d164...) and 34 expectations written by hand before the code: vault V01-V05, gate G01-G03, packet P01-P07, provider choice and caps C01-C03, confirmation K01-K05, billing B01-B08 (xAI 0.0048 in both usage shapes; DeepSeek V4 Pro 0.00165 off-peak, 0.0033 at peak; Opus 5.5 0.014; gpt-6.2-sol 0.007), and P1 R01-R03. All 34 pass on the runner. One defect was found and fixed before publishing: DateTime~weekDay answers a number, so the peak window never matched (dayName now). Limits: recorded responses are synthetic, with shapes from each provider's documentation; the first live call to each provider must confirm its usage fields (the Anthropic paths are inferred from its schema); DeepSeek's Chinese public holidays are priced at peak. Next: the live transport over oorexx_api_client_v0.4.1; the rasenfalcon.com website with accounts, the key page, the confirmation page and MCP elicitation; Cornerman's OAuth for MCP clients from oorexx_callback_auth's OidcProvider (authorization code with PKCE); sign-in without stored passwords (an external identity provider through OidcClient or an e-mailed one-time link, plus TOTP), proposed because the estate's crypto bridge binds no password KDF; the HTTPS service on oorexx_https_server; then the deployment above.",
+   "title": "Tests, limits and what is next",
+   "version": "0.1-dev1"
+}
