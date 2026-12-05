@@ -1,0 +1,50 @@
+{
+   "authority": "project-artifact",
+   "id": "cornerman.contracts",
+   "invariants": [
+      "Nothing durable lives outside the state root, and no secret lives inside it.",
+      "Only MAIN at the current epoch writes.",
+      "A snapshot never contains SQLite side files.",
+      "A backup that has not been drilled is not a backup."
+   ],
+   "kind": "article",
+   "provenance": [
+      {
+         "artifact": "autobuild\/receipts\/20261205T193955Z-CLAUDE-oorexx_cornerman-v0.1-dev2-801ba7.json",
+         "sha256": "68af8052d1eac06f7aeb7f638aaf795e772a288e961596b64c893fd217d2b67a"
+      },
+      {
+         "artifact": "packages\/oorexx_cornerman_v0.1-dev2\/CornermanService.cls",
+         "sha256": "7a76bbca10ed4ff61268a5e0199ad1ab8a72fccb68e406bcd181b56ca11d03f8"
+      },
+      {
+         "artifact": "packages\/oorexx_cornerman_v0.1-dev2\/cornerman.rex",
+         "sha256": "5a31011644d37e4179cf92b76f66107a0b58d5cf8cd03d283a935dcfea91d54e"
+      },
+      {
+         "artifact": "packages\/oorexx_cornerman_v0.1-dev2\/SleeperHoldVault.cls",
+         "sha256": "97a1e8978ecbbc9d71ce24ef5551eead4581619fb6bb1b755eb981b5e2ffbf8e"
+      },
+      {
+         "artifact": "packages\/oorexx_cornerman_v0.1-dev2\/tests\/signin\/expected.txt",
+         "sha256": "ec9d0a2562155968f9e30e6f5158c1d170b20fea6117e2e35718712a73f5268d"
+      },
+      {
+         "artifact": "packages\/oorexx_cornerman_v0.1-dev2\/tests\/unit_grid.rex",
+         "sha256": "f37a45b5ce05417573d6ed885dd74efda90a57ebdeee6a6b75a60144a6de5553"
+      },
+      {
+         "artifact": "packages\/cornerman_infrastructure_brief_v0.1\/BRIEF.md",
+         "sha256": "2d047b3314f24af5d60b6b4200a77ef75d23593d5afa34dff10af09c5a2eb3c6"
+      }
+   ],
+   "related": [
+      "cornerman.availability",
+      "cornerman.next"
+   ],
+   "section": "operations",
+   "sphere": "cornerman",
+   "summary": "The grid lane's brief (cornerman_infrastructure_brief_v0.1, Claude (Opus 5.5), grid chat) sets twelve contracts; dev2 implements C1-C7 and C9-C12 in ShCornerman (CornermanService.cls) and the command cornerman.rex, tested G01-G19. C1: one state root holding SCHEMA, accounts.sqlite, vault.sqlite and tenants\/<tenant>\/; tenant progress logs go to the log directory (ShCornermanBroker). C2: vault.key and session.key in the secrets directory, never in a snapshot. C3: snapshot(dest) takes a write lock (writes refused BUSY_SNAPSHOT), copies SQLite with VACUUM INTO and text files as they are, writes a MANIFEST (schema, software, epoch, UTC, SHA-256 per file), verifies it, writes one tar.gz. SQLite -wal, -shm and -journal files are never copied: the drill test found that a stale WAL beside a copy is replayed over it on open, which hid a damaged database and could resurrect a state that never existed. C4: restore verifies the manifest first (BAD_MANIFEST), refuses a newer schema (SCHEMA_NEWER), restores beside the root and swaps it whole. C5: role file role=MAIN epoch=N main=NODE; only MAIN at its starting epoch on the named node writes; a newer epoch or another main is FENCED and the node drops to SPARE; a SPARE answers STANDBY. C6: one health line with role, epoch, version, schema, lastSnapshotUtc, lastSnapshotOk, tenantCount, writable. C7: drain refuses new work (DRAINING) and closes the stores. C9: oorexx_logging to <logs>\/cornerman.log, operation, tenant, code and milliseconds, never a key, token, session id, packet or provider reply. C10: a newer schema refuses to start; migrate needs a verified snapshot (NO_SNAPSHOT). C11: drill restores to scratch, checks every database's integrity, verifies every vault MAC without decrypting, replays one session read-only; PASS or FAIL. C12: cornerman.rex version. C8 (OAuth for MCP clients, issuer cornerman.rasenfalcon.com, shared signing key) is next.",
+   "title": "The grid contracts C1-C12 in the software",
+   "version": "0.1-dev3"
+}
