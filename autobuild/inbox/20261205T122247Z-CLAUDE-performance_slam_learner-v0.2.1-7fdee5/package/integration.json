@@ -1,0 +1,67 @@
+{
+  "schema": "alchemy.autobuild.integration/0.2",
+  "package": {
+    "name": "performance_slam_learner",
+    "version": "0.2.1",
+    "kind": "oorexx"
+  },
+  "working_directory": ".",
+  "environment": {
+    "set": {
+      "ALCHEMY_REPO_ROOT": "${REPO_ROOT}"
+    },
+    "rexx_path": {
+      "mode": "prepend",
+      "entries": [
+        "${PACKAGE_ROOT}/src",
+        "${PACKAGE_ROOT}/vendor",
+        "${PACKAGE_ROOT}/tests"
+      ],
+      "require_entries": true
+    },
+    "require_dirs": [
+      "ALCHEMY_REPO_ROOT"
+    ],
+    "report": [
+      "ALCHEMY_REPO_ROOT"
+    ]
+  },
+  "tests": [
+    {
+      "name": "learner-lint-selftest-suites",
+      "argv": [
+        "sh",
+        "tests/run.sh"
+      ],
+      "timeout_seconds": 1200
+    }
+  ],
+  "publish": {
+    "tree": {
+      "source": ".",
+      "path": "packages/performance_slam_learner_v0.2.1"
+    },
+    "files": [
+      {
+        "source": "sphere/PERFORMANCE_SLAM_LEARNER_SPHERE.md",
+        "path": "spheres/performance_slam_learner_sphere_v0.2.1/PERFORMANCE_SLAM_LEARNER_SPHERE.md"
+      },
+      {
+        "source": "sphere/packs/performance-slam-learner/00-sphere-performance-slam-learner.json",
+        "path": "spheres/performance_slam_learner_sphere_v0.2.1/packs/performance-slam-learner/00-sphere-performance-slam-learner.json"
+      },
+      {
+        "source": "sphere/packs/performance-slam-learner/01-access-policy-performance-slam-learner.json",
+        "path": "spheres/performance_slam_learner_sphere_v0.2.1/packs/performance-slam-learner/01-access-policy-performance-slam-learner.json"
+      },
+      {
+        "source": "sphere/packs/performance-slam-learner/20-corpus-performance-slam-learner.json",
+        "path": "spheres/performance_slam_learner_sphere_v0.2.1/packs/performance-slam-learner/20-corpus-performance-slam-learner.json"
+      },
+      {
+        "source": "sphere/profiles/performance-slam-learner.json",
+        "path": "spheres/performance_slam_learner_sphere_v0.2.1/profiles/performance-slam-learner.json"
+      }
+    ]
+  }
+}
