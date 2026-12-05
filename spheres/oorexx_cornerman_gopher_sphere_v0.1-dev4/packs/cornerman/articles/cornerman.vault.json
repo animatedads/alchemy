@@ -1,0 +1,33 @@
+{
+   "authority": "project-artifact",
+   "id": "cornerman.vault",
+   "invariants": [
+      "Keys enter through the website only, never an MCP tool.",
+      "A key that fails its MAC is not decrypted.",
+      "No broker result carries key text."
+   ],
+   "kind": "article",
+   "provenance": [
+      {
+         "artifact": "autobuild\/receipts\/20261205T184554Z-CLAUDE-oorexx_cornerman-v0.1-dev1-931b0b.json",
+         "sha256": "d5e6e753a69c5d4ecb461e39553e1b0be0e7024335f2f003dd97ccd27d50d948"
+      },
+      {
+         "artifact": "packages\/oorexx_cornerman_v0.1-dev1\/SleeperHoldVault.cls",
+         "sha256": "958f798e02ae66406c887e511abc5c93cb4eaa5cbefb83e0bc95227391b0c218"
+      },
+      {
+         "artifact": "packages\/oorexx_cornerman_v0.1-dev1\/tests\/opinion\/expected.txt",
+         "sha256": "2b63d164c33921542f65bd9a28536ed5dea53143c3f05806637efd580638fc61"
+      }
+   ],
+   "related": [
+      "cornerman.opinion",
+      "cornerman.availability"
+   ],
+   "section": "architecture",
+   "sphere": "cornerman",
+   "summary": "Users register provider keys on the website, never through an MCP tool, so no model ever sees or handles a key. ShKeyVault (SleeperHoldVault.cls) stores each key encrypt-then-MAC with the estate's crypto.cls: ChaCha20 with a fresh 96-bit nonce from \/dev\/urandom (crypto.cls has no random source), and HMAC-SHA-512 over tenant, provider, nonce and ciphertext, so a row copied to another tenant or provider fails its MAC. The encryption and MAC keys are derived from one 256-bit master key, kept in a file outside the database (mode 600); on the estate the master key is a key, so Tom Dyer provisions it directly. reveal() is the only way a key comes out, and only opinion.send calls it, to put the key in one request header. Each key has a per-call and a daily cap in USD. Tests: a key round-trips; no key text in the vault file; a one-byte change fails the MAC and nothing is decrypted; another tenant cannot read a key; no broker result carries key text.",
+   "title": "The BYOK key vault",
+   "version": "0.1-dev4"
+}
