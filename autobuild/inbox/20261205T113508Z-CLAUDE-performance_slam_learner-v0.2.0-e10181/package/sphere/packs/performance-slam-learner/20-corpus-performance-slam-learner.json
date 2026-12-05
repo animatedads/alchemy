@@ -1,0 +1,179 @@
+{
+  "kind": "corpus",
+  "id": "performance-slam-learner.learner",
+  "sphere": "performance-slam-learner",
+  "title": "performance_slam Learner: what it does, how to run it, rules, findings",
+  "records": [
+    {
+      "topic": "scope",
+      "aliases": [
+        "performance_slam_learner",
+        "Learner",
+        "slam learner"
+      ],
+      "rule": "Claude's work stream (Tom Dyer's split, 4 Dec 2026): video ingestion, cut detection, landmark extraction, movement segmentation, learning-method evaluation, character movement libraries. ChatGPT's Engine (lane performance-slam) composes, lip-syncs, constrains and plays. Rasen Falcon lane: performance-slam-learner.",
+      "plane": "performance_slam_learner v0.2.0"
+    },
+    {
+      "topic": "run",
+      "aliases": [
+        "learn.rex",
+        "setup.sh",
+        "env.sh"
+      ],
+      "rule": "Install: sh setup.sh (venv ~/.venvs/slam_learner, MediaPipe models with SHA-256 recorded, env.sh, check, selftest). Run: . ./env.sh then rexx bin/learn.rex all | plan | ingest | learn | status | check | selftest | cuts | extract | phones | tidy [channel]. Progress through oorexx_logging to stderr and work/learner.log.",
+      "plane": "performance_slam_learner v0.2.0"
+    },
+    {
+      "topic": "ingest rule",
+      "aliases": [
+        "FETCH",
+        "INGESTED",
+        "stage.FETCH.done",
+        "done marker"
+      ],
+      "rule": "Tom's standing rule (4 Dec 2026): fully ingest each video before downloading the next; never download a video twice. PLAN lists the whole source first; FETCH downloads, verifies end to end (video packets cover 98% of duration x frame rate), writes provenance and stage.FETCH.done; cuts, landmarks, phones; stage.INGESTED.done; media deleted (keepMedia false); next video. A FETCH marker in any channel's folder blocks a second download forever.",
+      "plane": "performance_slam_learner v0.2.0"
+    },
+    {
+      "topic": "sources policy",
+      "aliases": [
+        "channels.json",
+        "keepMedia",
+        "requireLicence",
+        "consentNote"
+      ],
+      "rule": "Only channels listed and enabled in config/channels.json are fetched. Licence recorded per video; requireLicence creative-commons available. Media deleted once ingested; derived numbers and provenance (URL, licence, SHA-256) kept. No voice, face texture or likeness learnt. Local channels (own/consented recordings) are linked, never moved; captions beside a local video (name.en.vtt) go with it.",
+      "plane": "performance_slam_learner v0.2.0"
+    },
+    {
+      "topic": "extraction",
+      "aliases": [
+        "MediaPipe",
+        "FaceLandmarker",
+        "PoseLandmarker",
+        "HandLandmarker",
+        "landmarks_NNN.npz"
+      ],
+      "rule": "Per shot at 25 fps: 52 blendshapes (rig order, browDownLeft -> browDown_L), 478 face landmarks, head matrix, 33 pose landmarks (normalised and metric), both hands assigned by nearest pose wrist. NaN when unseen. About 1.5x real time on Tom's workstation; face 76-93%, pose 92-99%, a hand 67-89% of frames on Adventures and Naps.",
+      "plane": "performance_slam_learner v0.2.0"
+    },
+    {
+      "topic": "phones",
+      "aliases": [
+        "PocketSphinx",
+        "forced alignment",
+        "captions",
+        "allphone",
+        "maxAlignMs"
+      ],
+      "rule": "Forced alignment to the video's captions (two-pass PocketSphinx 5: set_align_text, set_alignment); numbers spoken as words; words boxed as str (the bridge turns '11' into an int); chunks of up to 30 s tried whole, then cue by cue; a cue belongs to the shot holding its midpoint; all-phone recognition only where alignment fails. 78% / 88% of phones forced-aligned on two Adventures and Naps videos. All-phone alone agrees with forced alignment on only 50% of frames (61% by mouth-shape class).",
+      "plane": "performance_slam_learner v0.2.0"
+    },
+    {
+      "topic": "visemes",
+      "aliases": [
+        "viseme_library.json",
+        "mouthRange",
+        "neutral",
+        "trajectoryDelta"
+      ],
+      "rule": "Per phone (39 ARPAbet + sil) and per 15 mouth-shape classes: centre P10/P50/P90 of the 51 rig channels and a 5-point trajectory as deltas from the performer's neutral face; mouthRange P1-P99 per mouth channel; coverage (missing, thin). From forced-aligned phones only once a performer has 3000 of them.",
+      "plane": "performance_slam_learner v0.2.0"
+    },
+    {
+      "topic": "expressions",
+      "aliases": [
+        "expression_library.json",
+        "gainReference",
+        "events"
+      ],
+      "rule": "Brow/eye/cheek/smile/frown/dimple/press events with onset, apex, offset, co-activation and caption words at the apex; blink rate; head yaw/pitch/roll ranges; gainReference = performer P10/P90 on the Engine's motionWeights.referenceP10P90 keys.",
+      "plane": "performance_slam_learner v0.2.0"
+    },
+    {
+      "topic": "gestures",
+      "aliases": [
+        "gesture_candidates.json",
+        "gesture_motion.npz",
+        "handShape"
+      ],
+      "rule": "Movement phrases between holds by wrist speed (metric pose); traits under the composer's source names (sourceWristSpeed, sourceMeanHeight, sourceAsymmetry, sourceHighFraction, sourceNearFaceFraction, handCoverage, handShape); motion = 6 arm joints + both hands, metres.",
+      "plane": "performance_slam_learner v0.2.0"
+    },
+    {
+      "topic": "evaluation",
+      "aliases": [
+        "articulation_evaluation.json",
+        "held-out"
+      ],
+      "rule": "Mouth predicted from phones alone on held-out videos (every fifth) or shot tails: neutral vs viseme-class vs phone tables, Pearson r and RMSE per channel. A library that cannot beat neutral is not shipped. Fixture: phone table r 0.62 vs neutral 0.00.",
+      "plane": "performance_slam_learner v0.2.0"
+    },
+    {
+      "topic": "engine gap",
+      "aliases": [
+        "xbot-capture-replay/2",
+        "frozen interface v0.23",
+        "retargeting"
+      ],
+      "rule": "ChatGPT froze the Engine's input at v0.23 (LEARNER_HANDOVER.md): motion documents with Mixamo bone quaternions (v0.14 calibration) and candidates with passId/trackId. Learner 0.1.4 stops at landmarks and source traits; producing xbot-capture-replay/2 documents and using the v0.17 SQLite capture store is the next Learner step, agreed with ChatGPT on the lane before either side changes its interface.",
+      "plane": "performance_slam_learner v0.2.0"
+    },
+    {
+      "topic": "tests",
+      "aliases": [
+        "selftest",
+        "test_extract_stub",
+        "test_ingest_youtube",
+        "test_captions",
+        "tests/run.sh"
+      ],
+      "rule": "tests/run.sh: Boston Crab lint, selftest T1-T6 (T6 = face round trip on the v0.22 close-up render with the real models), stub extraction (19), YouTube ingest rule against fake_ytdlp.sh (13), captions (9). Bridge suites SKIPPED when the Learner's Python is absent.",
+      "plane": "performance_slam_learner v0.2.0"
+    },
+    {
+      "topic": "performers",
+      "aliases": [
+        "performers",
+        "crop",
+        "split screen",
+        "sourcesFor",
+        "landmarks_<id>_NNN.npz"
+      ],
+      "rule": "A channel may list performers with a crop [x0,y0,x1,y1]; each gets its own detectors and landmark files. Libraries are per performer and gather every channel the performer appears in (Ollie: WWE video whole frame + WrestleTalk podcasts right half; Luke: left half). learn/all learn each performer once.",
+      "plane": "performance_slam_learner v0.2.0"
+    },
+    {
+      "topic": "speaker attribution",
+      "aliases": [
+        "credit",
+        "who is speaking",
+        "jaw activity"
+      ],
+      "rule": "In a shot shared by performers a speech phone is credited to the performer whose jawOpen changes most during it (mean |delta| over its frames), and only if it moves; silence is everyone's. Test: split-screen stub video, 35/0 and 0/25 phones to the correct sides.",
+      "plane": "performance_slam_learner v0.2.0"
+    },
+    {
+      "topic": "listening",
+      "aliases": [
+        "listening",
+        "listener",
+        "nods"
+      ],
+      "rule": "Phones credited to another performer mark this one as listening. expression_library.json listening: minutes, blinks per minute, head yaw/pitch/roll ranges and speeds, expression events per minute while listening. Tom (5 Dec 2026): the WrestleTalk podcasts are some of the best listening faces he has found; they are the reference for how an avatar listens.",
+      "plane": "performance_slam_learner v0.2.0"
+    },
+    {
+      "topic": "channel options",
+      "aliases": [
+        "youtube-video",
+        "titleMatch",
+        "maxDurationSec",
+        "url list"
+      ],
+      "rule": "url may be a list; kinds youtube-channel, youtube-playlist, youtube-video, local-dir (folder or one file); maxDurationSec per channel; titleMatch keeps only matching titles; captions from YouTube, name.en.vtt beside a local file, or the video's own subtitle track.",
+      "plane": "performance_slam_learner v0.2.0"
+    }
+  ]
+}
