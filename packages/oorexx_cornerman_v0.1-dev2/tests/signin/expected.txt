@@ -1,0 +1,43 @@
+# Cornerman v0.1-dev2: e-mail one-time-link sign-in and the grid contracts
+# C1-C12 (cornerman_infrastructure_brief_v0.1). Expectations sealed before
+# any of this code was written.
+# Architecture: Tom Dyer (sign-in by e-mailed one-time link, 5 Dec 2026 19:00;
+# contracts from the grid lane's brief). Expectations: Claude (Opus 5.5),
+# 2026-12-05, worked by hand. Mail is captured by a recorded mailer: the
+# estate SMTP stack is written but not running.
+#
+# Sign-in
+S01 a sign-in request answers the same text for a known and an unknown address (no enumeration)
+S02 the mail carries one link https://cornerman.rasenfalcon.com/signin/confirm?t=TOKEN, TOKEN 43 characters of base64url (256 bits)
+S03 the store holds the token's SHA-256, never the token
+S04 GET on the link signs nothing in: it answers a confirm page, and the token still works afterwards (mail scanners fetch links)
+S05 POST of the confirm form with the token signs in: a new address gets a new account, and a session is issued
+S06 the same token a second time: refused, code USED
+S07 a token older than 15 minutes: refused, code EXPIRED
+S08 a sixth request for one address within an hour: refused, code RATE_LIMITED, and no mail is sent
+S09 addresses are compared case-insensitively: Tom@RasenFalcon.com and tom@rasenfalcon.com are one account
+S10 a malformed address: refused, code INVALID_ADDRESS, and no mail is sent
+S11 the session cookie is HttpOnly, Secure and SameSite=Lax; the store holds the session id's SHA-256, never the id
+S12 after sign-out the session no longer resolves
+S13 a session older than 14 days no longer resolves
+S14 no log line holds a token or a session id
+# Grid contracts (brief sections 3 and 8)
+G01 C1: all durable state is under the state root, one directory per tenant
+G02 C2: a snapshot holds none of the secrets (vault master key, session-signing key)
+G03 C3: the snapshot's manifest lists every file with its SHA-256, schema version, software version, role epoch and UTC time, and verifies
+G04 C3: a write attempted while the snapshot holds the write lock is refused, code BUSY_SNAPSHOT
+G05 C3: every SQLite file in the snapshot opens and passes PRAGMA integrity_check
+G06 C4: restore refuses a snapshot with one changed file, code BAD_MANIFEST, and the state root is untouched
+G07 C4: restore refuses a snapshot whose schema is newer than the software, code SCHEMA_NEWER
+G08 C4: a good restore swaps the state root whole: every tenant store opens afterwards
+G09 C5: role SPARE: MCP calls are refused, code STANDBY
+G10 C5: MAIN at epoch N writes; after the role file moves to epoch N+1 naming another node, the next write is refused, code FENCED, and the service reports SPARE
+G11 C6: the health line holds role, epoch, version, schema, lastSnapshotUtc, lastSnapshotOk, tenantCount, writable, and no secret
+G12 C7: after drain, new work is refused, code DRAINING, and the stores are closed
+G13 C9: the log holds no API key, no provider response body and no packet text at INFO or above
+G14 C10: the software refuses to start on a schema newer than it knows, code SCHEMA_NEWER
+G15 C10: a migration does not run without a snapshot taken just before it, code NO_SNAPSHOT
+G16 C11: the drill passes on a good snapshot
+G17 C11: the drill fails on a snapshot with a corrupted database
+G18 C11: the drill fails with the wrong master key, and reveals no key either way
+G19 C12: cornerman version prints the package version
