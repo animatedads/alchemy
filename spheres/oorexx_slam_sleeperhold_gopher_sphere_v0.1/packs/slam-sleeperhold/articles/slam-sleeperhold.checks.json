@@ -1,0 +1,30 @@
+{
+ "kind": "article",
+ "id": "slam-sleeperhold.checks",
+ "sphere": "slam-sleeperhold",
+ "version": "0.1",
+ "section": "architecture",
+ "title": "The system-side checks: regression, relabel, re-promotion, arithmetic, cycles",
+ "authority": "project-artifact",
+ "summary": "Five checks run as code on the ledger, with no model call. REGRESSION: a claim verified or calculated in the last round is absent from this reply in any form (coverage of its concepts or words, over each line and the line before it). RELABEL: a withdrawal that uses a label (mixed, inconsistent, invalid, not a result) without an arithmetic derivation. REPROMOTION: a claim once listed as assumed comes back as verified, calculated or 'stated in the question' without a derivation. ARITHMETIC: 'expression = value' or 'expression ~ value' where the expression, evaluated from digits and + - * / ( ) only, does not give the value within the shown precision; runs glued to a letter (s/(2s+1), 0.95(1-f)) are symbolic and skipped. CYCLE: a claim whose status changed twice, or an assumption marked load-bearing ('without this', 'depends on', 'only if') open for two rounds running, triggers ESCALATE. These are tightening test 2's requirements R-A (regression guard), R-B (assumption ledger) and R-C (cycle detection).",
+ "invariants": [
+  "A verified result is withdrawn only with a counter-derivation; a relabel is flagged, never accepted.",
+  "A premise once assumed is not re-promoted to stated fact without new evidence.",
+  "Only digits and + - * / ( ) are ever passed to INTERPRET.",
+  "Convergence is not correctness: stability with open flags or unverified claims is SETTLED_WITH_GAPS."
+ ],
+ "provenance": [
+  {
+   "artifact": "packages/oorexx_slam_sleeperhold_v0.1/SleeperHold.cls",
+   "sha256": "50b4990bef400184ddd4082db0c5477c4ceb23ce0c030bd3bd52bca8ef095916"
+  },
+  {
+   "artifact": "packages/oorexx_slam_sleeperhold_v0.1/tests/unit.rex",
+   "sha256": "729b2d239868c8d32875bafa3523eee16d4fc7f9e3f8f1a715ae2a12908093fa"
+  }
+ ],
+ "related": [
+  "slam-sleeperhold.escalation",
+  "slam-sleeperhold.qualification"
+ ]
+}

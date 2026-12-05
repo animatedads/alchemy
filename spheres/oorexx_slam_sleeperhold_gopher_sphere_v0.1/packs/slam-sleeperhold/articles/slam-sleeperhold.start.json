@@ -1,0 +1,35 @@
+{
+ "kind": "article",
+ "id": "slam-sleeperhold.start",
+ "sphere": "slam-sleeperhold",
+ "version": "0.1",
+ "section": "start",
+ "title": "Current baseline, where the code is, who did what",
+ "authority": "project-artifact",
+ "summary": "Sleeper Hold is the SLAM family's tightening hold (with Boston Crab, Leg Drop and Top Rope Slam). Tom Dyer named it: it holds a small model until its answer either stands on evidence or is passed up. Baseline: packages/oorexx_slam_sleeperhold_v0.1, Autobuild PASS (run 20261205T100438Z-04e490e93d1b-2795ed96, submission 20261205T100418Z-CLAUDE-oorexx_slam_sleeperhold-v0.1-50f96f); published on animatedads/alchemy main 5 December 2026. The first submission (20261205T100325Z-CLAUDE-oorexx_slam_sleeperhold-v0.1-4f14d8) was refused with ERROR because integration.json had no publish.tree; the accepted submission adds it and nothing else.",
+ "invariants": [
+  "Every update names the architect (Tom Dyer), the coder (Claude (Opus 5.5)) and the writer.",
+  "A version that exists on main is never reused; check packages/ on a fresh fetch before choosing a number.",
+  "The hold never knows the right answer and never writes free-text review; every challenge comes from templates.src, the ledger or sources.src.",
+  "Results of a run are files in the session folder (ledger.txt, challenge_<n>.txt, fork.txt), never chat text.",
+  "An integration.json for Autobuild schema 0.3 must carry publish.tree (or publish.artifact_only=true); without it the submission is refused with ERROR and nothing is published."
+ ],
+ "provenance": [
+  {
+   "artifact": "autobuild/receipts/20261205T100418Z-CLAUDE-oorexx_slam_sleeperhold-v0.1-50f96f.json",
+   "sha256": "bb17f94907e50d37002177e0ce40c1d9b2b3e8532fd6e505916e793077f56d64"
+  },
+  {
+   "artifact": "packages/oorexx_slam_sleeperhold_v0.1/README.md",
+   "sha256": "1ae54bfaa0d0a1ada58ab60b8f0284f05bbf075509b337e6c1e51e07e864af8e"
+  },
+  {
+   "artifact": "packages/oorexx_slam_sleeperhold_v0.1/integration.json",
+   "sha256": "8cabb56ff475509dffa468f5b773c55efa009e6bcd2d53b3607f1cad8d38614b"
+  }
+ ],
+ "related": [
+  "slam-sleeperhold.design",
+  "slam-sleeperhold.qualification"
+ ]
+}

@@ -1,0 +1,29 @@
+{
+ "kind": "article",
+ "id": "slam-sleeperhold.escalation",
+ "sphere": "slam-sleeperhold",
+ "version": "0.1",
+ "section": "interfaces",
+ "title": "Escalation: forking a cycling premise to a fresh model",
+ "authority": "project-artifact",
+ "summary": "When CYCLE fires, the hold stops challenging and writes fork.txt: the original question, the cycling premise quoted from the ledger (its first sentence, without the model's commentary), and a fixed instruction to answer twice, once accepting the premise and once rejecting it, using counts in a population of 1,000 and the smallest and largest answers consistent with the stated rates. The fork goes to a fresh context that has not seen the earlier transcript. In tightening test 2 the same packet, sent to a fresh small model, reached the sealed joint-bound key ([29.63%, 100%]) in one call after seven templated rounds had not. The hold does not argue the premise; it asks for both branches, which the original model could not hold at once. Escalation to a larger model, or one bespoke step, is the next option if the fork fails.",
+ "invariants": [
+  "The fork packet carries the question and the premise only, never the earlier transcript.",
+  "The premise is quoted, not paraphrased.",
+  "Escalation fires at the second status change or the second open round, not later."
+ ],
+ "provenance": [
+  {
+   "artifact": "packages/oorexx_slam_sleeperhold_v0.1/SleeperHold.cls",
+   "sha256": "50b4990bef400184ddd4082db0c5477c4ceb23ce0c030bd3bd52bca8ef095916"
+  },
+  {
+   "artifact": "packages/oorexx_slam_sleeperhold_v0.1/tests/test2_haiku/README.txt",
+   "sha256": "884e04ca224c15545d287141938bfdcee60252ede8daecfa3eaaa2c3552b20e1"
+  }
+ ],
+ "related": [
+  "slam-sleeperhold.checks",
+  "slam-sleeperhold.qualification"
+ ]
+}
