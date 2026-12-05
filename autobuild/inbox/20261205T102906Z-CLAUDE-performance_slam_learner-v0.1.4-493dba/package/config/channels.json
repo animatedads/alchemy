@@ -1,0 +1,45 @@
+{
+  "schema": "performance-slam.learner-channels/1",
+  "note": "Allow-list of sources. The Learner fetches nothing that is not listed here and enabled. Fill in url for each channel you choose; leave enabled false until then.",
+  "policy": {
+    "keepMedia": false,
+    "requireLicence": "any",
+    "maxVideosPerChannel": 12,
+    "minDurationSec": 20,
+    "maxDurationSec": 1800,
+    "maxHeight": 720,
+    "subtitleLanguages": "en"
+  },
+  "channels": [
+    {
+      "id": "an",
+      "displayName": "Adventures and Naps",
+      "kind": "youtube-channel",
+      "url": "",
+      "use": ["face", "body"],
+      "language": "en",
+      "consentNote": "",
+      "enabled": false
+    },
+    {
+      "id": "ph",
+      "displayName": "Phoebe",
+      "kind": "youtube-channel",
+      "url": "",
+      "use": ["face", "body"],
+      "language": "en",
+      "consentNote": "",
+      "enabled": false
+    },
+    {
+      "id": "inbox",
+      "displayName": "Local inbox (own or consented recordings)",
+      "kind": "local-dir",
+      "path": "~/Videos/slam_learner_inbox",
+      "use": ["face", "body"],
+      "language": "en",
+      "consentNote": "Own recordings or recordings made with the speaker's consent.",
+      "enabled": false
+    }
+  ]
+}

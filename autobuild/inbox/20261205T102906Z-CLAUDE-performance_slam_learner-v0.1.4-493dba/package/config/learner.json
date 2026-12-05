@@ -1,0 +1,53 @@
+{
+  "schema": "performance-slam.learner-config/1",
+  "workDir": "work",
+  "libraryDir": "libraries",
+  "channels": "config/channels.json",
+  "python": "~/.venvs/slam_learner/bin/python",
+  "ytDlp": "~/.venvs/slam_learner/bin/yt-dlp",
+  "ffmpeg": "ffmpeg",
+  "cryptoHome": "",
+  "notifyCommand": "",
+  "models": {
+    "face": "models/face_landmarker.task",
+    "pose": "models/pose_landmarker_full.task",
+    "hand": "models/hand_landmarker.task"
+  },
+  "cuts": {
+    "sceneThreshold": 0.3,
+    "minShotMs": 1500
+  },
+  "extract": {
+    "fps": 25,
+    "maxSide": 960,
+    "faceMinConfidence": 0.5,
+    "poseMinConfidence": 0.5,
+    "handMinConfidence": 0.5,
+    "numHands": 2
+  },
+  "phones": {
+    "mode": "captions-then-allphone",
+    "minPhoneMs": 30,
+    "dictionaryAdditions": "config/dictionary_additions.txt",
+    "maxAlignMs": 30000
+  },
+  "visemes": {
+    "minFacePresence": 0.8,
+    "minSamplesPerPhone": 25,
+    "trajectoryPoints": 5,
+    "heldOutFraction": 0.2,
+    "minAlignedPhones": 3000
+  },
+  "expressions": {
+    "baselinePercentile": 20,
+    "eventZ": 2.0,
+    "minEventMs": 120,
+    "minApexDelta": 0.05
+  },
+  "gestures": {
+    "holdSpeed": 0.25,
+    "minGestureMs": 400,
+    "maxGestureMs": 4000,
+    "minHandCoverage": 0.22
+  }
+}
