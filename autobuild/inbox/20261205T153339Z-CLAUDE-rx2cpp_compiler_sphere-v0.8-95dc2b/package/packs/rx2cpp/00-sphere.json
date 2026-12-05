@@ -1,0 +1,43 @@
+{
+  "kind": "sphere",
+  "id": "rx2cpp",
+  "version": "0.8",
+  "title": "rx2cpp ooRexx-to-C++ compiler: engineering and continuity",
+  "access_policy": "rx2cpp-access",
+  "inherits_services_from": [
+    "oorexx"
+  ],
+  "purpose": "Let an LLM continue work on rx2cpp, the ooRexx 5.3 to C++17 compiler (architecture: Tom Dyer; coding: ChatGPT and Claude), without re-learning its rules: output byte-identical to the reference interpreter (ooRexx trunk r13811 since 2026-12-05), the interpreter's own algorithms ported rather than approximated, how to build, test and qualify it (the seven-step gate), how its runtime cooperates with the interpreter (epoch, environment symbols, security managers, conditions: CATCH / FINALLY / THROW / ::OPTIONS SYNTAX), what is known to differ, and the lessons that cost time.",
+  "start_here": [
+    "rx2cpp.start",
+    "rx2cpp.build-and-run",
+    "rx2cpp.qualification",
+    "rx2cpp.conditions"
+  ],
+  "sections": [
+    {
+      "id": "start",
+      "title": "Start / current baseline and standing rules"
+    },
+    {
+      "id": "operations",
+      "title": "Building, running and testing"
+    },
+    {
+      "id": "architecture",
+      "title": "Architecture: lanes, native objects, interpreter cooperation, conditions"
+    },
+    {
+      "id": "security",
+      "title": "Security managers in compiled code"
+    },
+    {
+      "id": "qualification",
+      "title": "Qualification, performance and known differences"
+    },
+    {
+      "id": "references",
+      "title": "Interpreter bugs, upstream and people"
+    }
+  ]
+}
