@@ -1,0 +1,44 @@
+{
+   "access_policy": "slam-sleeperhold-access",
+   "id": "slam-sleeperhold",
+   "inherits_services_from": [
+      "oorexx"
+   ],
+   "kind": "sphere",
+   "purpose": "What Sleeper Hold (packages\/oorexx_slam_sleeperhold_v0.3) is: an ooRexx hold that reads a small model's answer into claims with a status, and keeps a ledger of those claims round by round. It checks the ledger with code (regression, relabel, re-promotion, arithmetic, cycles), writes the next challenge from fixed templates chosen by claim type, injects registered sources, and forks a cycling premise to a fresh model. v0.2 builds each request in cache order from the ledger, with tenant-isolated prefixes and a cost model. v0.3 adds knowledge slots: fact slots on Tom Dyer's schema, injected on a conflict, and theme slots that reload lost threads, surface open commitments and flag duplicate builds. It also adds an MCP broker so chat LLMs can use the hold and the slots. It never knows the right answer; it checks how the answer was established. Read before changing the package, before running a tightening test with it, and before building anything the slots may already hold. Architecture: Tom Dyer. Code: Claude (Opus 5.5). Sphere written by Claude (Opus 5.5).",
+   "sections": [
+      {
+         "id": "start",
+         "title": "Start \/ current baseline"
+      },
+      {
+         "id": "architecture",
+         "title": "What it decides, and what it does not"
+      },
+      {
+         "id": "interfaces",
+         "title": "Session folders, ledger, challenges, fork packets"
+      },
+      {
+         "id": "operations",
+         "title": "Build, test, submit"
+      },
+      {
+         "id": "qualification",
+         "title": "Qualification and continuation"
+      }
+   ],
+   "start_here": [
+      "slam-sleeperhold.start",
+      "slam-sleeperhold.slots",
+      "slam-sleeperhold.design",
+      "slam-sleeperhold.checks",
+      "slam-sleeperhold.challenges",
+      "slam-sleeperhold.context",
+      "slam-sleeperhold.mcp",
+      "slam-sleeperhold.escalation",
+      "slam-sleeperhold.qualification"
+   ],
+   "title": "Sleeper Hold SLAM: the tightening hold for small models, in ooRexx",
+   "version": "0.3"
+}

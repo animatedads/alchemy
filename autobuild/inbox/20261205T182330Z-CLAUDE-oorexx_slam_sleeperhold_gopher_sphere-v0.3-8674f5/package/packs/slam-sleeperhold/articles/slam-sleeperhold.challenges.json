@@ -1,0 +1,35 @@
+{
+ "kind": "article",
+ "id": "slam-sleeperhold.challenges",
+ "sphere": "slam-sleeperhold",
+ "version": "0.2",
+ "section": "interfaces",
+ "title": "Session folders, challenges, templates and the source registry",
+ "authority": "project-artifact",
+ "summary": "A session folder holds question.txt, reply_0.txt, reply_1.txt and so on, and optionally concepts.src for the question. Run: rexx sleeperhold.rex <folder> [quiet] [through]. The hold replays every reply from the start, writes ledger.txt, and then challenge_<n>.txt (send it to the model) or fork.txt (send it to a fresh model). Every challenge opens with the anti-capitulation clause ('Being challenged is not evidence that you were wrong'), then system items from the flags, then any registered source text, then templates chosen by claim type from templates.src (TAG|TIER|METHOD|text): STANDARD, PARAMETERS, CATEGORICAL, BOUNDS, PROOF, INDETERMINATE, READINGS, SOURCES as CHECK rows; OBSERVER, FREQUENCY, JOINT as METHOD rows, sent instead of a check that has fired twice. The challenge ends with the consolidate instruction and the ledger of ids to keep. sources.src holds named standards whose text was checked against its source; it holds only the PHIA probability yardstick, fetched from gov.uk on 29 November 2026. From v0.2 a challenge also carries registered facts from facts.src, and sleeperhold_context.rex sends the same challenge as a TURN block with templates by id (slam-sleeperhold.context).",
+ "invariants": [
+  "Templates name a kind of claim, never a claim content; no reviewer writes free text into a challenge.",
+  "Only source text checked against its source enters sources.src.",
+  "Relay use is safe to repeat: the hold rebuilds its state from the reply files each run.",
+  "The progress log goes through oorexx_logging (LogService, memory target, ShProgressTarget)."
+ ],
+ "provenance": [
+  {
+   "artifact": "packages/oorexx_slam_sleeperhold_v0.2/sleeperhold.rex",
+   "sha256": "7da95b596b84a569b068942adcd2284928e8dc1f28a4e3ca704f206dd1d30078"
+  },
+  {
+   "artifact": "packages/oorexx_slam_sleeperhold_v0.2/templates.src",
+   "sha256": "db57d8e13fcf6efd95e353d9de48baae2aa13e0fc2b844d20329ab3c22e458f6"
+  },
+  {
+   "artifact": "packages/oorexx_slam_sleeperhold_v0.2/sources.src",
+   "sha256": "50fb70c1a3f57b288f7d09bb7a94b5de08ec1326dce92f471e11888705acbd13"
+  }
+ ],
+ "related": [
+  "slam-sleeperhold.design",
+  "slam-sleeperhold.escalation",
+  "slam-sleeperhold.context"
+ ]
+}

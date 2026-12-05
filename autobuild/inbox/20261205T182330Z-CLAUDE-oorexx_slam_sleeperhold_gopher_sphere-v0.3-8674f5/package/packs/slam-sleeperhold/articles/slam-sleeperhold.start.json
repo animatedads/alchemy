@@ -1,0 +1,39 @@
+{
+   "authority": "project-artifact",
+   "id": "slam-sleeperhold.start",
+   "invariants": [
+      "Every update names the architect (Tom Dyer), the coder (Claude (Opus 5.5)) and the writer.",
+      "A version that exists on main is never reused; check packages\/ on a fresh fetch before choosing a number.",
+      "The hold never knows the right answer and never writes free-text review; every challenge comes from templates.src, the ledger or sources.src.",
+      "Results of a run are files in the session folder (ledger.txt, challenge_<n>.txt, fork.txt), never chat text.",
+      "An integration.json for Autobuild schema 0.3 must carry publish.tree (or publish.artifact_only=true); without it the submission is refused with ERROR and nothing is published.",
+      "Before building in a theme, search the slots (slot.search with as=build, or the theme register) and reuse, extend or supersede the existing artefact; never rebuild it unseen."
+   ],
+   "kind": "article",
+   "provenance": [
+      {
+         "artifact": "autobuild\/receipts\/20261205T181931Z-CLAUDE-oorexx_slam_sleeperhold-v0.3-9d95b2.json",
+         "sha256": "f79725b0e723a266d4ba25bc02e55c5d61d5047261ac05e827b747d4540fb35b"
+      },
+      {
+         "artifact": "packages\/oorexx_slam_sleeperhold_v0.3\/README.md",
+         "sha256": "e77a4eaa880c237eafd771954c13ba6cf581827a6bb9280e44e169d730bed9f0"
+      },
+      {
+         "artifact": "packages\/oorexx_slam_sleeperhold_v0.3\/integration.json",
+         "sha256": "b69b254da6153ede728f777bc9381c81b002ed1b7f786d61e9753b924f725f59"
+      }
+   ],
+   "related": [
+      "slam-sleeperhold.design",
+      "slam-sleeperhold.qualification",
+      "slam-sleeperhold.context",
+      "slam-sleeperhold.slots",
+      "slam-sleeperhold.mcp"
+   ],
+   "section": "start",
+   "sphere": "slam-sleeperhold",
+   "summary": "Sleeper Hold is the SLAM family's tightening hold (with Boston Crab, Leg Drop and Top Rope Slam). Tom Dyer named it: it holds a small model until its answer either stands on evidence or is passed up. Baseline: packages\/oorexx_slam_sleeperhold_v0.3, Autobuild PASS (run 20261205T181946Z-09315a48b0f5-813e56a3, submission 20261205T181931Z-CLAUDE-oorexx_slam_sleeperhold-v0.3-9d95b2), published 5 December 2026, with all 21 checks passing on the runner and librexxsql.so built there. v0.3 adds knowledge slots (slam-sleeperhold.slots). Fact slots: the fact guard's slotted registry, on Tom Dyer's schema, supersedes v0.2's facts.src. Theme slots: the gateway emits RELOAD, COMMITMENT, DUPLICATE and CONTRADICTS-DECISION. v0.3 also adds an MCP broker for chat LLMs (slam-sleeperhold.mcp). v0.2 (the context layer, slam-sleeperhold.context) and v0.1 stay published, and their checks pass unchanged in v0.3. Read slam-sleeperhold.slots before building anything here: v0.2's facts registry duplicated existing work because no lookup was forced.",
+   "title": "Current baseline, where the code is, who did what",
+   "version": "0.3"
+}
