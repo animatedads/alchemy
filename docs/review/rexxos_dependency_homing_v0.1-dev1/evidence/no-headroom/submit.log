@@ -1,0 +1,13 @@
+10:16:01.007933 MANAGER NODE Node2 LIVE maxobj=2 mu=A udp=0
+10:16:01.008149 MANAGER NODE Node1 LIVE maxobj=2 mu=A udp=0
+10:16:01.009209 MANAGER JOB /workspace/scratch/cc8b3126cbab/homeable-proof/jobs/homeable.rex class=EXAMPLE population=3
+10:16:01.009350 MANAGER BLOCK P1 objects 1..2 provider=Node1 maxobj=2
+10:16:01.009412 MANAGER BLOCK P2 objects 3..3 provider=Node2 maxobj=2
+10:16:01.031608 MANAGER ROUND 1 PREPARE 
+10:16:01.054770 MANAGER PLAN P1 round=1 exec=Node1 cost=0 processing-to-data reads[UNKNOWN] cost[Node1:0] 
+10:16:01.054817 MANAGER PLAN P2 round=1 exec=Node2 cost=0 processing-to-data reads[UNKNOWN] cost[Node2:0] 
+10:16:01.077385 MANAGER ROUND_DONE 1
+10:16:01.077704 MANAGER ROUND 2 EXTERNAL 
+10:16:01.110001 MANAGER CAPABILITY Node1 Homeable.cls:Homeable available=0
+10:16:01.120367 MANAGER CAPABILITY Node2 Homeable.cls:Homeable available=1
+MANAGER FAILED NO_ELIGIBLE_EXECUTOR P1 Homeable.cls:Homeable  Node1:BLOCKED(dependency) Node2:BLOCKED(free=1<2).

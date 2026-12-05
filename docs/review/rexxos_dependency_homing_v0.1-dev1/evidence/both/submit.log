@@ -1,0 +1,24 @@
+10:15:56.430113 MANAGER NODE Node2 LIVE maxobj=4 mu=A udp=0
+10:15:56.430273 MANAGER NODE Node1 LIVE maxobj=2 mu=A udp=0
+10:15:56.431137 MANAGER JOB /workspace/scratch/cc8b3126cbab/homeable-proof/jobs/homeable.rex class=EXAMPLE population=3
+10:15:56.431234 MANAGER BLOCK P1 objects 1..2 provider=Node1 maxobj=2
+10:15:56.431263 MANAGER BLOCK P2 objects 3..3 provider=Node2 maxobj=4
+10:15:56.452489 MANAGER ROUND 1 PREPARE 
+10:15:56.474634 MANAGER PLAN P1 round=1 exec=Node1 cost=0 processing-to-data reads[UNKNOWN] cost[Node1:0] 
+10:15:56.474659 MANAGER PLAN P2 round=1 exec=Node2 cost=0 processing-to-data reads[UNKNOWN] cost[Node2:0] 
+10:15:56.496435 MANAGER ROUND_DONE 1
+10:15:56.496586 MANAGER ROUND 2 EXTERNAL 
+10:15:56.528044 MANAGER CAPABILITY Node1 Homeable.cls:Homeable available=1
+10:15:56.528147 MANAGER CAPABILITY Node2 Homeable.cls:Homeable available=1
+10:15:56.529360 MANAGER PLAN P1 round=2 exec=Node1 cost=0 processing-to-data reads[UNKNOWN] cost[Node1:0] requires=Homeable.cls:Homeable 
+10:15:56.529417 MANAGER PLAN P2 round=2 exec=Node2 cost=0 processing-to-data reads[UNKNOWN] cost[Node2:0] requires=Homeable.cls:Homeable 
+10:15:56.552266 MANAGER ROUND_DONE 2
+10:15:56.552378 MANAGER ROUND 3 FINISH 
+10:15:56.575302 MANAGER PLAN P1 round=3 exec=Node1 cost=0 processing-to-data reads[UNKNOWN] cost[Node1:0] 
+10:15:56.575351 MANAGER PLAN P2 round=3 exec=Node2 cost=0 processing-to-data reads[UNKNOWN] cost[Node2:0] 
+10:15:56.598415 MANAGER ROUND_DONE 3
+values 140 143 146
+10:15:56.620783 MANAGER FINAL P1 provider=Node1 epoch=1 objects=2
+10:15:56.621525 MANAGER FINAL P2 provider=Node2 epoch=1 objects=1
+10:15:56.621581 MANAGER RESULT rounds=3 digest=870 objects=3
+rounds 3 digest 870

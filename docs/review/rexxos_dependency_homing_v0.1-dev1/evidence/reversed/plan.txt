@@ -1,0 +1,6 @@
+PLAN P1 round=1 exec=Node2 cost=0 processing-to-data reads[UNKNOWN] cost[Node2:0]
+PLAN P2 round=1 exec=Node1 cost=0 processing-to-data reads[UNKNOWN] cost[Node1:0]
+PLAN P1 round=2 exec=Node1 cost=5 data-to-processing(replicas 2 on Node1) reads[UNKNOWN] cost[Node1:5 Node2:BLOCKED(dependency)] requires=Homeable.cls:Homeable MOVE Node2->Node1
+PLAN P2 round=2 exec=Node1 cost=0 processing-to-data reads[UNKNOWN] cost[Node1:0 Node2:BLOCKED(dependency)] requires=Homeable.cls:Homeable
+PLAN P1 round=3 exec=Node2 cost=1 processing-to-data reads[UNKNOWN] cost[Node2:1] MOVE Node1->Node2
+PLAN P2 round=3 exec=Node1 cost=0 processing-to-data reads[UNKNOWN] cost[Node1:0]

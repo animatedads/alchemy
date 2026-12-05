@@ -1,0 +1,213 @@
+--- a/src/Manager.cls
++++ b/src/Manager.cls
+@@ -55,8 +55,9 @@
+   leaseUs = 3000000
+ 
+ ::method start
+-  expose f root log blocks planner pview
++  expose f root log blocks planner pview jobClass
+   use strict arg n, cls
++  jobClass = cls
+   self~discover
+   lines = f~readLines(self~jobPath)
+   f~publishLines(root'/job.rex', lines)
+@@ -141,10 +142,14 @@
+ 
+ /* one distributed round: every object of the population receives name(args) */
+ ::method round
+-  expose f root log blocks assign prev roundArgs roundName
++  expose f root log blocks assign prev roundArgs roundName jobClass
+   use strict arg r, name, args
+   argText = args~makeString('L', ' ')
+   roundName = name; roundArgs = argText
++  req = ''
++  if jobClass~hasMethod('PLACEMENTREQUIREMENTS') then req = jobClass~placementRequirements(name)
++  if req == .nil then raise syntax 93.900 array('invalid placement requirements')
++  if req \== '' then f~publish(root'/requirements.'r, req)
+   log~event('ROUND', r name argText)
+   self~plan(r)
+   t0 = f~now
+@@ -152,7 +157,14 @@
+     self~watchLeases
+     done = 1
+     do b over blocks
+-      if f~latestStep(b[1]) < r then done = 0
++      if f~latestStep(b[1]) < r then do
++        done = 0
++        a = assign[b[1]'.'r]
++        if a \== .nil then do
++          refusal = f~read(root'/dependency-refusal.'||b[1]'.'r'.'a[2])
++          if refusal \== .nil then raise syntax 93.900 array('DEPENDENCY_REVOKED' b[1] refusal)
++        end
++      end
+     end
+     if done then leave
+     if f~since(t0) > 600000000 then raise syntax 93.900 array('round' r 'timed out')
+@@ -163,6 +175,7 @@
+     if a \== .nil then prev[b[1]] = a[1]
+   end
+   log~event('ROUND_DONE', r)
++  drop roundName
+ 
+ ::method profiles                 -- ask each provider what its block will read
+   expose f root blocks roundName roundArgs
+@@ -201,8 +214,16 @@
+ ::method plan
+   expose f root log blocks assign planner prev roundName roundArgs nodes
+   use strict arg r
++  prof = self~profiles(r)
+   self~refreshView
+-  plan = planner~plan(r, self~profiles(r), prev)
++  req = f~read(root'/requirements.'r)
++  if req == .nil then req = ''
++  capabilities = .directory~new
++  if req \== '' then do
++    capabilities = self~dependencyView(r, req)
++    self~refreshView
++  end
++  plan = planner~plan(r, prof, prev, req, capabilities)
+   out = .array~new
+   do e over plan
+     parse value e[1] e[2] e[3] e[4] with P s nd cost
+@@ -228,6 +249,33 @@
+   end
+   f~publishLines(root'/plan.txt', old)
+ 
++/* Local proof: fresh request per planning attempt; bounded wait. No claim
++   of production capability inventory or admission lease. */
++::method dependencyView
++  expose f root nodes log probeSequence
++  use strict arg r, req
++  if \var('probeSequence') then probeSequence = 0
++  probeSequence = probeSequence + 1
++  key = r'.'probeSequence
++  pending = .array~new
++  do nd over nodes~allIndexes~sort
++    if nodes[nd][1] \== 'LIVE' then iterate
++    pending~append(nd)
++    f~send(nd, 'MANAGER', 'CAPABILITY' key req)
++  end
++  out = .directory~new
++  t0 = f~now
++  do nd over pending
++    file = root'/capability.'key'.'nd
++    do while \f~exists(file)
++      if f~since(t0) > 10000000 then raise syntax 93.900 array('CAPABILITY_PROBE_TIMEOUT' nd)
++      call SysSleep .01
++    end
++    out[nd] = f~read(file)
++    log~event('CAPABILITY', nd req 'available='out[nd])
++  end
++  return out
++
+ ::method watchLeases
+   expose f nodes leaseUs
+   do n over nodes~allIndexes
+--- a/src/Planner.cls
++++ b/src/Planner.cls
+@@ -57,7 +57,7 @@
+    prev:     directory block -> executor of the previous round            */
+ ::method plan
+   expose blocks nodes moveCost
+-  use strict arg r, profiles, prev
++  use strict arg r, profiles, prev, requirements="", eligible=(.directory~new)
+   out = .array~new
+   do b over blocks
+     P = b[1]; count = b[3]; home = b[4]
+@@ -65,7 +65,17 @@
+     best = .nil; bestCost = 0; alts = ''
+     do nd over nodes~allIndexes~sort
+       if nodes[nd][1] \== 'LIVE' then iterate
+-      if nd \== home & prof == .nil then iterate
++      if requirements \== '' then do
++        if eligible[nd] \== 1 then do
++          alts = alts nd':BLOCKED(dependency)'
++          iterate
++        end
++      end
++      -- Unknown read locality is not permission to execute on an incapable home.
++      -- Keep home when possible; otherwise explicitly price state transfer only.
++      if nd \== home & prof == .nil then do
++        if requirements == '' | eligible[home] == 1 then iterate
++      end
+       if nd \== home & self~free(nd) < count then do
+         alts = alts nd':BLOCKED(free='self~free(nd)'<'count')'
+         iterate
+@@ -82,7 +92,10 @@
+       else if c < bestCost then do; best = nd; bestCost = c; end
+       else if c = bestCost & nd == home then best = nd  -- tie: stay with the data
+     end
+-    if best == .nil then raise syntax 93.900 array('no live node can execute' P)
++    if best == .nil then do
++      if requirements \== '' then raise syntax 93.900 array('NO_ELIGIBLE_EXECUTOR' P requirements alts)
++      raise syntax 93.900 array('no live node can execute' P)
++    end
+     reads = 'UNKNOWN'
+     if prof \== .nil then do
+       reads = ''
+@@ -93,6 +106,7 @@
+     if best == home then how = 'processing-to-data'
+     else how = 'data-to-processing(replicas' count 'on' best')'
+     why = how 'reads['strip(reads)'] cost['strip(alts)']'
++    if requirements \== '' then why = why 'requires='requirements
+     if prev[P] \== .nil & prev[P] \== best then why = why 'MOVE' prev[P]'->'best
+     out~append(.array~of(P, r, best, bestCost, why))
+   end
+--- a/src/Runner.cls
++++ b/src/Runner.cls
+@@ -17,6 +17,7 @@
+ ::requires 'Fabric.cls'
+ ::requires 'Block.cls'
+ ::requires 'Cluster.cls'
++::requires 'Dependency.cls'
+ 
+ ::class RunnerRuntime public subclass ClusterRuntime
+ ::method init
+@@ -189,6 +190,7 @@
+   use strict arg m
+   parse value m[1] with kind reqid .
+   select
++    when kind == 'CAPABILITY' then self~onCapability(m)
+     when kind == 'PROVIDE' then self~onProvide(m)
+     when kind == 'TASK'    then self~onTask(m)
+     when kind == 'PROFILE' then self~onProfile(m)
+@@ -199,6 +201,13 @@
+     otherwise nop
+   end
+ 
++::method onCapability
++  expose f root node log
++  parse value arg(1)[1] with . key requirements
++  ok = .Dependency~available(requirements)
++  f~publish(root'/capability.'key'.'node, ok)
++  log~event('DEPENDENCY_PROBE', requirements 'available='ok)
++
+ ::method onProvide
+   expose f node role cap log arena blocks standby root rt
+   parse value arg(1)[1] with . P epoch resume first count mode className
+@@ -481,6 +490,13 @@
+     log~event('TASK_DROPPED', P 'round='s 'gen='t['GEN'] 'superseded before start')
+     return 1
+   end
++  requirements = f~read(root'/requirements.'s)
++  if requirements \== .nil then if \.Dependency~available(requirements) then do
++    f~publish(root'/dependency-refusal.'P'.'s'.'t['GEN'], node requirements)
++    t['STATE'] = 'DROPPED'
++    log~event('DEPENDENCY_REFUSED', P 'round='s requirements)
++    return 1
++  end
+   local = self~isLocal(P)
+   replicated = 0
+   if local then do
+@@ -540,6 +556,11 @@
+   end
+   -- the application's own message, sent to every object of the block
+   name = t['NAME']
++  if requirements \== .nil then if \.Dependency~available(requirements) then do
++    f~publish(root'/dependency-refusal.'P'.'s'.'t['GEN'], node requirements)
++    log~event('DEPENDENCY_REFUSED', P 'round='s requirements)
++    return self~abandon(t, replicated)
++  end
+   started = f~now
+   values = .array~new(count)
+   do k = 1 to count
