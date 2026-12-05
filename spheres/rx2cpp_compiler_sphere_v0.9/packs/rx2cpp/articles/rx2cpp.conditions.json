@@ -1,0 +1,217 @@
+{
+  "kind": "article",
+  "id": "rx2cpp.conditions",
+  "version": "0.9",
+  "sphere": "rx2cpp",
+  "section": "architecture",
+  "title": "Conditions in compiled code: CATCH, FINALLY, THROW, ::OPTIONS SYNTAX, INTERPRET traps and labels, RAISE HALT",
+  "summary": "RFE #31 (trunk r13514 onwards) added block CATCH and FINALLY clauses and the THROW instruction; rx2cpp compiles all three, as well as ::OPTIONS condition SYNTAX, trap changes made by an INTERPRET string, CALL and SIGNAL from an INTERPRET string to the method's own labels, and an untrapped RAISE HALT / NOMETHOD becoming its error where it is raised (#2202, r13762). Each is a port of the interpreter's own code (RexxInstructionCatch, RexxActivation::checkFinallyExit / finallyBeforeTrap / trapOn / trapOff / raiseBecomesError, Activity::checkConditionSyntaxOptions). The mechanics, one per entry, are under invariants; the gaps still open are the first invariant. Acceptance is Josep Maria Blasco's ooTest groups compiled against the reference (CATCH 146/148, FINALLY 203/204, THROW 36/37 on 3463038, r13811) plus the program_constructs fixtures.",
+  "procedure": [
+    "To port a trunk change in condition handling: read the trunk commit, find the RexxActivation / Activity function it changes, port it step for step, write a fixture run against the trunk build, add it to native/test_program_constructs5.sh.",
+    "Run the CATCH, FINALLY and THROW ooTest groups compiled after any change here; read every failure's reason."
+  ],
+  "invariants": [
+    "Gaps recorded, not fixed: outside a FINALLY clause, an EXIT or RAISE ... EXIT in an INTERPRET string ends the string as a RETURN would, and a plain RAISE of a non-SYNTAX condition in a string run by an internal routine is ignored (the interpreter ends the method): the helper is an activation of its own; CALL ON in an INTERPRET string; a condition raised by the string before it ends; TRACE R (refused in compiled programs, 98.900); an interpreter caller's traps are not visible to rx::raiseBecomesError.",
+    "A RETURN or EXIT without a value comes back from rx::interpretInActivation as rx::noResult(), which marks the thread: code that drops such a value must clear the mark (rx::noResultPending() = false), or a later internal call reports 44.1.",
+    "CATCH: rules/CatchClauses.cls opens and closes the clauses around DO / LOOP / SELECT; rx::CatchBlock and MethodTraps (include/rx_object_bridge.hpp) port RexxInstructionCatch::handles / sameCode / errorNumber and findCatch: a CATCH wins over SIGNAL ON / CALL ON of the same activation; an internal routine's own trap wins over its caller's CATCH, an inherited one does not.",
+    "FINALLY: the clause is a lambda emitted before its block; rx::FinallyClause runs it once on every way out (end, condition, RETURN, EXIT, LEAVE / ITERATE out, SIGNAL); rules checked at translation (99.951, 99.952) and at run time (98.953).",
+    "THROW: rules/StmtThrow.cls; the interpreter makes the condition object (THROWN, PROPAGATED), compiled code carries it as rx::ThrownCondition; leaving compiled code it goes through ThrowObject (interface 105, r13554).",
+    "::OPTIONS NOVALUE / ERROR / FAILURE / LOSTDIGITS / NOSTRING / NOTREADY / ALL SYNTAX or CONDITION: native/NativePackageOptions.cls; rx::optionSyntax decides as Activity::checkConditionSyntaxOptions.",
+    "INTERPRET: the string runs in the interpreter with the activation's variables; SIGNAL ON / OFF and CALL OFF in it change the activation's traps afterwards (rx::interpretTrapClauses, rx::applyInterpretTraps, label table rx::InterpretLabels). In a FINALLY clause (3463038) the string runs in a FINALLY clause of the helper, so the interpreter's own run-time rule names what would leave it (98.953 EXIT, RAISE, RETURN, SIGNAL); the helper catches the 98.953 at once and compiled code raises it with the clause's line.",
+    "An EXIT, RAISE ... EXIT or end of the code of an internal routine while a FINALLY clause of its caller runs (up to the top-level call) is 98.953 raised in the routine, where its inherited trap takes it (ActivationScope::finallyRunning, rx::finallyBodyCheck). A condition the method traps that crosses RX2CPP_ICALL back into an INTERPRET string is raised again as itself (raiseCarriedIn).",
+    "INTERPRET labels (3463038): every label of the method becomes a stub label of the helper's code calling RX2CPP_ICALL (rx::interpretCallback). From a CALL or function call (INTERNALCALL frame: item 2 of .context~stackFrames, item 1 is ICALL's own) the compiled internal routine runs through rx::InterpretCall with the string's variables, NUMERIC settings and arguments; reached by SIGNAL, the helper ends and C++ throws SignalJump. An INTERPRET makes every label of its method callable (the _rxBody form).",
+    "An internal routine that runs off the end of the code ends the program or method, as EXIT (exitFrom); RAISE PROPAGATE with no active condition is 98.918; only a RAISE ... EXIT written (RaiseToCaller::exitKeyword), not every RAISE without RETURN, is 98.953 RAISE when it leaves a FINALLY clause.",
+    "RAISE HALT / NOMETHOD untrapped becomes its error where it is raised, with the blocks still active (rx::raiseBecomesError, bug #2202, r13762)."
+  ],
+  "authority": "project-artifact",
+  "topics": [
+    "CATCH",
+    "FINALLY",
+    "THROW",
+    "RFE 31",
+    "::OPTIONS",
+    "INTERPRET",
+    "traps",
+    "labels",
+    "2202",
+    "noResult"
+  ],
+  "provenance": [
+    {
+      "artifact": "rx2cpp-f75ed8c.zip",
+      "sha256": "445d7b446adf77fbc7699e1ebc6b57b6e9fcf7ef47da33f6c4a3c09ed0f8012e",
+      "member": "oorexx2cpp/HANDOFF_2026-10-13.md",
+      "line_start": 946,
+      "line_end": 971,
+      "claim": "What CATCH must do, from the trunk tests."
+    },
+    {
+      "artifact": "rx2cpp-f75ed8c.zip",
+      "sha256": "445d7b446adf77fbc7699e1ebc6b57b6e9fcf7ef47da33f6c4a3c09ed0f8012e",
+      "member": "oorexx2cpp/HANDOFF_2026-10-13.md",
+      "line_start": 973,
+      "line_end": 998,
+      "claim": "CATCH design."
+    },
+    {
+      "artifact": "rx2cpp-f75ed8c.zip",
+      "sha256": "445d7b446adf77fbc7699e1ebc6b57b6e9fcf7ef47da33f6c4a3c09ed0f8012e",
+      "member": "oorexx2cpp/HANDOFF_2026-10-13.md",
+      "line_start": 1000,
+      "line_end": 1017,
+      "claim": "CATCH coded: rules, CatchBlock, MethodTraps; open items."
+    },
+    {
+      "artifact": "rx2cpp-f75ed8c.zip",
+      "sha256": "445d7b446adf77fbc7699e1ebc6b57b6e9fcf7ef47da33f6c4a3c09ed0f8012e",
+      "member": "oorexx2cpp/HANDOFF_2026-10-13.md",
+      "line_start": 1038,
+      "line_end": 1073,
+      "claim": "FINALLY and THROW coded; rules; acceptance."
+    },
+    {
+      "artifact": "rx2cpp-f75ed8c.zip",
+      "sha256": "445d7b446adf77fbc7699e1ebc6b57b6e9fcf7ef47da33f6c4a3c09ed0f8012e",
+      "member": "oorexx2cpp/HANDOFF_2026-10-13.md",
+      "line_start": 1096,
+      "line_end": 1124,
+      "claim": "::OPTIONS condition SYNTAX compiled."
+    },
+    {
+      "artifact": "rx2cpp-f75ed8c.zip",
+      "sha256": "445d7b446adf77fbc7699e1ebc6b57b6e9fcf7ef47da33f6c4a3c09ed0f8012e",
+      "member": "oorexx2cpp/HANDOFF_2026-10-13.md",
+      "line_start": 1142,
+      "line_end": 1186,
+      "claim": "ThrowObject, FR #892, #1743, #2202, INTERPRET traps."
+    },
+    {
+      "artifact": "rx2cpp-f75ed8c.zip",
+      "sha256": "445d7b446adf77fbc7699e1ebc6b57b6e9fcf7ef47da33f6c4a3c09ed0f8012e",
+      "member": "oorexx2cpp/HANDOFF_2026-10-13.md",
+      "line_start": 1210,
+      "line_end": 1240,
+      "claim": "INTERPRET calls and SIGNALs the labels; implicit EXIT; 98.918; FINALLY RAISE EXIT."
+    },
+    {
+      "artifact": "rx2cpp-f75ed8c.zip",
+      "sha256": "445d7b446adf77fbc7699e1ebc6b57b6e9fcf7ef47da33f6c4a3c09ed0f8012e",
+      "member": "oorexx2cpp/HANDOFF_2026-10-13.md",
+      "line_start": 1264,
+      "line_end": 1286,
+      "claim": "The FINALLY rule for INTERPRET strings and internal routines; ICALL conditions."
+    },
+    {
+      "artifact": "rx2cpp-f75ed8c.zip",
+      "sha256": "445d7b446adf77fbc7699e1ebc6b57b6e9fcf7ef47da33f6c4a3c09ed0f8012e",
+      "member": "oorexx2cpp/native/fixtures/program_constructs/interpret_finally_rule.rex",
+      "claim": "Fixture, cases A-P."
+    },
+    {
+      "artifact": "rx2cpp-f75ed8c.zip",
+      "sha256": "445d7b446adf77fbc7699e1ebc6b57b6e9fcf7ef47da33f6c4a3c09ed0f8012e",
+      "member": "oorexx2cpp/rules/CatchClauses.cls",
+      "claim": "CATCH clause rules."
+    },
+    {
+      "artifact": "rx2cpp-f75ed8c.zip",
+      "sha256": "445d7b446adf77fbc7699e1ebc6b57b6e9fcf7ef47da33f6c4a3c09ed0f8012e",
+      "member": "oorexx2cpp/rules/StmtThrow.cls",
+      "claim": "THROW instruction rule."
+    },
+    {
+      "artifact": "rx2cpp-f75ed8c.zip",
+      "sha256": "445d7b446adf77fbc7699e1ebc6b57b6e9fcf7ef47da33f6c4a3c09ed0f8012e",
+      "member": "oorexx2cpp/native/NativePackageOptions.cls",
+      "claim": "::OPTIONS condition policies."
+    },
+    {
+      "artifact": "rx2cpp-f75ed8c.zip",
+      "sha256": "445d7b446adf77fbc7699e1ebc6b57b6e9fcf7ef47da33f6c4a3c09ed0f8012e",
+      "member": "oorexx2cpp/hybrid/rules/HybridInterpret.cls",
+      "claim": "INTERPRET emission: label table, FINALLY exit, no-result mark."
+    },
+    {
+      "artifact": "rx2cpp-f75ed8c.zip",
+      "sha256": "445d7b446adf77fbc7699e1ebc6b57b6e9fcf7ef47da33f6c4a3c09ed0f8012e",
+      "member": "oorexx2cpp/include/rx_object_bridge.hpp",
+      "line_start": 2061,
+      "line_end": 2061,
+      "claim": "rx::CatchBlock."
+    },
+    {
+      "artifact": "rx2cpp-f75ed8c.zip",
+      "sha256": "445d7b446adf77fbc7699e1ebc6b57b6e9fcf7ef47da33f6c4a3c09ed0f8012e",
+      "member": "oorexx2cpp/include/rx_object_bridge.hpp",
+      "line_start": 2181,
+      "line_end": 2181,
+      "claim": "rx::FinallyClause."
+    },
+    {
+      "artifact": "rx2cpp-f75ed8c.zip",
+      "sha256": "445d7b446adf77fbc7699e1ebc6b57b6e9fcf7ef47da33f6c4a3c09ed0f8012e",
+      "member": "oorexx2cpp/include/rx_object_bridge.hpp",
+      "line_start": 2387,
+      "line_end": 2387,
+      "claim": "rx::raiseBecomesError (#2202)."
+    },
+    {
+      "artifact": "rx2cpp-f75ed8c.zip",
+      "sha256": "445d7b446adf77fbc7699e1ebc6b57b6e9fcf7ef47da33f6c4a3c09ed0f8012e",
+      "member": "oorexx2cpp/include/rx_object_bridge.hpp",
+      "line_start": 4578,
+      "line_end": 4578,
+      "claim": "rx::InterpretFrame: one per INTERPRET that can call labels."
+    },
+    {
+      "artifact": "rx2cpp-f75ed8c.zip",
+      "sha256": "445d7b446adf77fbc7699e1ebc6b57b6e9fcf7ef47da33f6c4a3c09ed0f8012e",
+      "member": "oorexx2cpp/include/minirexx_runtime.hpp",
+      "line_start": 462,
+      "line_end": 462,
+      "claim": "rx::noResult marks the thread."
+    },
+    {
+      "artifact": "rx2cpp-f75ed8c.zip",
+      "sha256": "445d7b446adf77fbc7699e1ebc6b57b6e9fcf7ef47da33f6c4a3c09ed0f8012e",
+      "member": "oorexx2cpp/native/fixtures/program_constructs/finally_interpret_return.rex",
+      "claim": "Fixture for the 44.1 fix."
+    },
+    {
+      "artifact": "rx2cpp-f75ed8c.zip",
+      "sha256": "445d7b446adf77fbc7699e1ebc6b57b6e9fcf7ef47da33f6c4a3c09ed0f8012e",
+      "member": "oorexx2cpp/native/fixtures/program_constructs/interpret_traps.rex",
+      "claim": "Fixture for INTERPRET traps."
+    },
+    {
+      "artifact": "rx2cpp-f75ed8c.zip",
+      "sha256": "445d7b446adf77fbc7699e1ebc6b57b6e9fcf7ef47da33f6c4a3c09ed0f8012e",
+      "member": "oorexx2cpp/native/fixtures/program_constructs/raise_halt_error.rex",
+      "claim": "Fixture for #2202, cases A-J."
+    },
+    {
+      "artifact": "rx2cpp-f75ed8c.zip",
+      "sha256": "445d7b446adf77fbc7699e1ebc6b57b6e9fcf7ef47da33f6c4a3c09ed0f8012e",
+      "member": "oorexx2cpp/native/fixtures/program_constructs/interpret_calls.rex",
+      "claim": "Fixture for INTERPRET labels, cases A-I."
+    },
+    {
+      "artifact": "rx2cpp-f75ed8c.zip",
+      "sha256": "445d7b446adf77fbc7699e1ebc6b57b6e9fcf7ef47da33f6c4a3c09ed0f8012e",
+      "member": "oorexx2cpp/native/fixtures/program_constructs/internal_offend.rex",
+      "claim": "Fixture for the implicit EXIT, cases A-D."
+    },
+    {
+      "artifact": "rx2cpp-f75ed8c.zip",
+      "sha256": "445d7b446adf77fbc7699e1ebc6b57b6e9fcf7ef47da33f6c4a3c09ed0f8012e",
+      "member": "oorexx2cpp/native/fixtures/program_constructs/raise_propagate_none.rex",
+      "claim": "Fixture for 98.918."
+    },
+    {
+      "artifact": "rx2cpp-f75ed8c.zip",
+      "sha256": "445d7b446adf77fbc7699e1ebc6b57b6e9fcf7ef47da33f6c4a3c09ed0f8012e",
+      "member": "oorexx2cpp/native/test_program_constructs5.sh",
+      "claim": "Script running the ::OPTIONS, r13762 and r13811 fixtures."
+    }
+  ]
+}

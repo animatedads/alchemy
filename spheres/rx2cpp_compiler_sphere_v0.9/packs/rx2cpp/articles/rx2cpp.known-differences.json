@@ -1,0 +1,54 @@
+{
+  "kind": "article",
+  "id": "rx2cpp.known-differences",
+  "version": "0.9",
+  "sphere": "rx2cpp",
+  "section": "qualification",
+  "title": "Known differences from the interpreter",
+  "summary": "The authoritative list is the section 'Known differences that remain' of HANDOFF_2026-10-13.md plus the gaps recorded in its later update sections. Among them: PARSE SOURCE in a compiled routine called by the interpreter is a run-time error (call type unknown); a run-time error inside compiled code shows '*-* Compiled routine' instead of the source line; a failing command under TRACE NORMAL is traced from the command helper's frame; EXIT, RAISE ... EXIT in an INTERPRET string outside a FINALLY clause end the string as a RETURN would (in an internal routine it returns from it), and a plain RAISE there of a non-SYNTAX condition is ignored; CALL ON handlers for conditions inside an INTERPRET string run after the whole string; TRACE R is refused in compiled programs (98.900); in a combined library all files share one package; SUPER as a value is unset; REPLY runs the code before the reply on the method's own thread; GUARD WHEN may evaluate its expression more often. RAISE HALT / NOMETHOD into an interpreted caller: since db29905 (#2202, r13762) the error is made where it is raised when compiled code knows the sender; an interpreter caller's traps are still not visible.",
+  "invariants": [
+    "CALL and SIGNAL from an INTERPRET string to the method's labels match the interpreter since 3463038 (they were 43.1 and 16.1).",
+    "A difference not on the list is a bug: fix it or add it to the list with the reason.",
+    "Remove an entry only with a fixture that proves the behaviour now matches."
+  ],
+  "authority": "project-artifact",
+  "topics": [
+    "known differences",
+    "limitations",
+    "gaps"
+  ],
+  "provenance": [
+    {
+      "artifact": "rx2cpp-f75ed8c.zip",
+      "sha256": "445d7b446adf77fbc7699e1ebc6b57b6e9fcf7ef47da33f6c4a3c09ed0f8012e",
+      "member": "oorexx2cpp/HANDOFF_2026-10-13.md",
+      "line_start": 746,
+      "line_end": 773,
+      "claim": "Known differences that remain."
+    },
+    {
+      "artifact": "rx2cpp-f75ed8c.zip",
+      "sha256": "445d7b446adf77fbc7699e1ebc6b57b6e9fcf7ef47da33f6c4a3c09ed0f8012e",
+      "member": "oorexx2cpp/HANDOFF_2026-10-13.md",
+      "line_start": 1142,
+      "line_end": 1186,
+      "claim": "#2202 port and its gaps; INTERPRET traps not taken."
+    },
+    {
+      "artifact": "rx2cpp-f75ed8c.zip",
+      "sha256": "445d7b446adf77fbc7699e1ebc6b57b6e9fcf7ef47da33f6c4a3c09ed0f8012e",
+      "member": "oorexx2cpp/HANDOFF_2026-10-13.md",
+      "line_start": 1264,
+      "line_end": 1286,
+      "claim": "The FINALLY rule matched; EXIT and plain RAISE in a string outside FINALLY still open."
+    },
+    {
+      "artifact": "rx2cpp-f75ed8c.zip",
+      "sha256": "445d7b446adf77fbc7699e1ebc6b57b6e9fcf7ef47da33f6c4a3c09ed0f8012e",
+      "member": "oorexx2cpp/HANDOFF_2026-10-13.md",
+      "line_start": 1288,
+      "line_end": 1305,
+      "claim": "The FINALLY failure left (TRACE)."
+    }
+  ]
+}
