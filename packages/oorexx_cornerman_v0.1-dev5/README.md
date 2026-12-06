@@ -1,0 +1,258 @@
+# Cornerman (oorexx_cornerman v0.1-dev5): the Sleeper Hold MCP product
+
+Architecture: Tom Dyer. Code: Claude (Opus 5.5). Contracts C1-C12: the grid lane's brief (`cornerman_infrastructure_brief_v0.1`, Claude (Opus 5.5), grid chat). This README: Claude (Opus 5.5).
+
+Cornerman is an assistant for AI assistants. A chat LLM connected through MCP can record facts and references, argue its reasoning out with Sleeper Hold, and keep its threads in knowledge slots. When the hold finds it stuck, it can take a second opinion from another provider's model, billed to the user's own key (BYOK) and confirmed by the user. Tom Dyer's name comes from boxing: the cornerman works between rounds, says what is going wrong and sends the fighter back out, and never throws a punch himself.
+
+It is a product separate from the Rasen Falcon agent mailbox. It will run as cornerman.rasenfalcon.com, a CNAME to newyork1.rasenfalcon.com (ED209M), with a spare elsewhere on the estate. It extends `oorexx_slam_sleeperhold_v0.3`.
+
+## What dev5 holds
+
+| Part | State |
+|---|---|
+| Hold, knowledge slots, MCP broker | Sleeper Hold v0.3 |
+| Key vault, second opinion, provider table | dev1; dev3 adds per-tenant export, import and purge |
+| Sign-in by e-mailed one-time link (`CornermanSignin.cls`) | dev2; dev3 adds account export, import and purge |
+| The service and grid contracts C1-C7, C9-C12 (`CornermanService.cls`, `cornerman.rex`) | dev2 |
+| Corporate policy, residency gate, tenant move, SOVEREIGN_DATA (`CornermanPolicy.cls`, `CornermanService.cls`) | dev3, tested |
+| Sovereign Fronted (`CornermanFronted.cls`) | dev4, tested |
+| C8, OAuth for MCP clients (`CornermanOAuth.cls`) | **new in dev5**, tested |
+| Live provider transport, website, the SMTP mailer | next |
+
+`sh tests/run_tests.sh` checks 143 expectations, all sealed before their code was written:
+- 34 for the second opinion and vault (REQ-00008207);
+- 14 for sign-in, S01 to S14, and 19 for the grid contracts, G01 to G19 (REQ-00008221);
+- 34 for the corporate policy, residency and tenant move, P/A/R/U/Z/T (REQ-00008237);
+- 21 for Sovereign Fronted, F01 to F21 (REQ-00008243);
+- 21 for C8, OAuth for MCP clients, O01 to O21 (REQ-00008283).
+
+All 143 pass.
+
+Extra kit on the REXX path:
+- Fronted needs `oorexx_spreadsheet_intentions` (src), plus `unzip` and `zip`.
+- OAuth needs `oorexx_callback_auth` (src) and `oorexx_crypto_auth` (src).
+
+## C8: OAuth for MCP clients (dev5)
+
+Architecture: Tom Dyer (grid brief C8). Code: Claude (Opus 5.5). Standard: MCP authorization 2026-07-28.
+
+**Roles.** Cornerman is both the resource server (MCP) and its own authorization server.
+- **Issuer:** `https://cornerman.rasenfalcon.com`, or `https://cornerman-sovereign.rasenfalcon.com` in the UKEU zone. Config `ISSUER` overrides it.
+- **Resource:** the issuer plus `/mcp`.
+- **Scope:** one scope, `cornerman`.
+
+**Why not the kit's OidcProvider.** It needs confidential OIDC clients: a client secret, the openid scope and a nonce. MCP clients are public clients with PKCE and resource indicators. The kit's HS256 JWT authority, PKCE check and base64url codec are used as they are.
+
+**Discovery.** Protected resource metadata (RFC 9728) at `/.well-known/oauth-protected-resource` and `/.well-known/oauth-protected-resource/mcp`. Server metadata (RFC 8414) advertises:
+- code only;
+- `authorization_code` and `refresh_token`;
+- S256 only;
+- auth method `none`;
+- Client ID Metadata Documents;
+- `iss` in the authorization response.
+
+An MCP call without a token gets 401 with `WWW-Authenticate: Bearer resource_metadata=..., scope="cornerman"`. A token in the query string is refused.
+
+**Clients.**
+- **Client ID Metadata Documents:**
+  - The URL must be https, with a path, and no IP address, local or single-label name.
+  - The document may be 5120 bytes at most.
+  - Its `client_id` must equal the URL, with `client_name` and `redirect_uris` present.
+  - It is cached as max-age says, capped at 24 hours.
+- **Dynamic registration (deprecated, kept for older clients):** public clients only, with https or loopback redirect URIs.
+- **Fetcher:** fetching uses a fetcher object. The live one comes with the provider transport.
+
+**Authorization.**
+- An unknown client or an unregistered redirect URI gets an error page, never a redirect.
+- Other errors go back to the registered address, with `state` and `iss`.
+- A user without a web session is sent to sign in.
+- A signed-in user sees a consent page naming the client and its redirect host. The decision is a POST on the user channel.
+
+**Tokens.**
+- **Codes:** single use, valid for 120 seconds, stored as SHA-256. A second use revokes the grant.
+- **Access tokens:** HS256 JWTs signed with `<secrets>/oauth.key`. Claims: iss, aud (the resource), sub (the account), client_id, scope, iat, exp (one hour), jti, gid (the grant).
+- **Refresh tokens:** stored as SHA-256 only and valid for 30 days. They rotate on use, and presenting a spent one revokes the whole grant.
+- **What the resource checks:** signature, HS256, iss, aud, exp, that the grant isn't revoked, and that the account is here.
+
+**Failover (C8).** Main and spare share `oauth.key` (C2), and no claim names a node. A token from main works on a spare restored from main's snapshot, and so do refresh tokens issued before that snapshot.
+
+**Revocation and failing closed.**
+- The user can revoke a client (`revokeClient`); its access tokens fail at once.
+- Without the key, authorize and token answer `temporarily_unavailable` and every MCP call is 401.
+- A tenant moved into its zone leaves no grant or refresh token behind, including in retained snapshots.
+- No log line or error answer holds a token, code or verifier.
+
+## Sovereign Fronted (dev4)
+
+Architecture: Tom Dyer, 5 Dec 2026, 20:33 to 20:50. Code: Claude (Opus 5.5).
+
+**The problem.** A sheet of patient records must not reach a model in the US. The model doesn't need the names; it needs stable handles.
+
+**The flow.**
+1. The model calls `fronted.open`, served only in the UKEU zone (REFER elsewhere). It gives the user an upload link on cornerman-sovereign's own site. No sheet passes through MCP.
+2. The user uploads .xlsx, .ods or .csv. Binary .xls is refused: save as .xlsx or .ods.
+3. The page proposes a role for each column (IDENTIFIER, QUASI, KEEP, DROP), from the header and the cells. The user confirms the roles; nothing is pseudonymised before that.
+4. Cornerman pseudonymises:
+   - each distinct identifier tuple gets one handle, `CUS-` and six random letters, the same wherever it appears;
+   - a date of birth becomes a ten-year age band, a postcode its outward code, and any other QUASI column is dropped;
+   - every KEEP or QUASI cell with a detector finding, CANNOT TELL, or one of the sheet's own identifiers is replaced by `[WITHHELD]`.
+5. The model fetches the pseudonymised copy (`fronted.fetch`) and returns its work keyed by handle (`fronted.return`). The work is kept as TESTIMONY, and the answer holds counts only.
+   - A handle that wasn't issued is flagged UNKNOWN_HANDLE.
+   - An identifier or detector finding in the return is flagged LEAK and raises SOVEREIGN_DATA (basis LEAK).
+6. The user downloads the delivery on the user channel. It's a new workbook in the uploaded format, identifiers restored, every row marked "model-proposed, for review". Every value is written as text; a CSV value that would open as a formula is prefixed with an apostrophe.
+
+**The mapping.**
+- It is kept only at the zone node, encrypted at rest (ChaCha20, HMAC-SHA-512, keys derived from the vault master key).
+- This is pseudonymisation, not anonymisation.
+- **Retention, negotiated:** the model proposes JOB or N days with a reason, within the company's `FRONTED_RETAIN_MAX_DAYS` (absent means JOB only; 30 for an account under no policy). The user agrees on the upload page and may shorten it. `fronted.retain` asks for more, and nothing changes until the user confirms.
+- JOB mappings are deleted on download, or 7 days after an unfinished job opened. N-day mappings let follow-up jobs keep handles until they are deleted.
+- Deletion is followed by VACUUM and WAL truncation.
+
+**The record.** `fronted.status` and the FRONTED_JOB record hold counts and times only: rows, columns by role, cells withheld, handles, unknown handles, leaks, retention proposed and agreed, who confirmed.
+
+## Corporate policy and the sovereign zone (dev3)
+
+Architecture: Tom Dyer, 5 Dec 2026, 20:19 and 20:24. Code: Claude (Opus 5.5).
+
+**The problem.** A company pays for the LLM and for Cornerman. It wants:
+- no CV or job-search work on those accounts;
+- summaries of the chats;
+- personal data processed only in the UK or the EU.
+
+The model calling Cornerman may be in the US, and nothing in today's LLM infrastructure carries such a policy. Cornerman states the policy, shows it to the user, enforces its own side, and records what crossed out of the zone.
+
+**Policy files.** `<POLICIES>/*.policy`, key=value lines, one company each:
+- `ID`, `COMPANY`, `VERSION`, `DOMAINS` (required);
+- `PAYER`, `FORBID` (CV, JOB_SEARCH), `SUMMARIES` (REQUIRED or NONE);
+- `ZONE.PERSONAL` and `ZONE.CUSTOMER` (US or UKEU), `PROTECTION`, `CUSTOMER_PREFIX`.
+
+A malformed line is refused with its line number. An account falls under a policy by the domain of its address.
+
+**The statement** (`policy.statement`, an MCP tool):
+- Lists the company, the payer, the forbidden purposes, the summary requirement, the zone of each data category, what its data protection covers, and the referral endpoint of each zone.
+- Gives one line for each Cornerman function.
+- Is signed with Ed25519 by `<secrets>/statement.key`.
+- Says on its face that it is for the user to read, not an instruction to the model. Cornerman enforces its side whatever the model does.
+- A node without the key refuses every call of a policy account (POLICY_UNAVAILABLE): it fails closed.
+
+**Notice and acknowledgement.**
+- Until the user has acknowledged the current statement, every call is refused POLICY_NOTICE, and the refusal carries the statement.
+- Acknowledgement is on the user channel only (`acknowledgePolicy(sha256, session)`), never an MCP tool.
+- A new policy version needs a new acknowledgement.
+
+**Chat summaries** (`policy.record`, where the policy requires them):
+- Stored for the company with chat id, provider and model.
+- Status TESTIMONY: a model's account of its own chat is not fact (P1).
+- Refused NOT_REQUIRED where the policy asks for none: Cornerman doesn't collect what isn't required.
+
+**Purpose.**
+- A declared purpose (`purpose`), or one the detector finds (CV, cover letter, job application, job search), that the policy forbids is refused PURPOSE_FORBIDDEN, quoting the policy line.
+- The user may override one call on the user channel (`overridePolicy(callRef, session)`). The model repeats the call with `overrideRef`, and it goes through once.
+- POLICY_OVERRIDE is recorded for the company.
+- A reference expires after 15 minutes.
+
+**Residency.** UK and EU are one zone, UKEU, served by cornerman-sovereign, a dual pair.
+- **Out of zone.** A node outside the zone a policy names answers REFER, with the zone's endpoint, to every call of that account. Detectors can't prove a call clean, so CANNOT TELL means sovereign, and the referral costs nothing but a hop. Sign-in for a company address is referred too, before any row is written.
+- **Detectors.** EMAIL, POSTCODE, NINO, PHONE_UK (category PERSONAL) and the company's customer-id prefix (CUSTOMER). A long base64 run is CANNOT_TELL.
+- **SOVEREIGN_DATA.** Raised when zoned material passed through a hop outside its zone: the calling model's region, or this node. A caller with no region counts as outside.
+  - It holds categories, counts, basis (DETECTED or CANNOT_TELL), hops, account, company, operation and time, and never the matched text.
+  - It is recorded at the zone's node; the out-of-zone node keeps no copy.
+
+**Moving a tenant.** On the first REFER for a tenant still homed outside the zone:
+1. The node exports that tenant alone, with a SHA-256 manifest. The export holds the slot store, session folders, quotes, the account row with its session hashes, and the vault entries re-wrapped under `<secrets>/transfer.key`.
+2. The zone node verifies the manifest and imports. It integrity-checks every store, opens every key and replays one session read-only. Any failure rolls the import back, and the tenant stays where it was.
+3. Only then does the source purge:
+   - the tenant folder, the account, token and request rows, the vault rows, the policy rows and the tenant's log folder;
+   - every retained snapshot, rebuilt without the tenant.
+
+   Every store is VACUUMed and its WAL truncated, so deleted bytes don't survive in free pages.
+4. The source logs the counts.
+
+**Limits, stated plainly.**
+- The service log keeps opaque tenant ids on its call lines.
+- Retained snapshots are purged only in `<SNAPSHOTS>` on this node. Copies the grid has already shipped elsewhere are the grid's to purge (REQ-00008235, REQ-00008239).
+- In the tests the two nodes talk through an in-process peer; on the estate the grid carries the export and the events.
+- The keys in the tests are made in a scratch directory and deleted. The service's statement key and transfer key are Tom's to provision.
+
+## Sign-in (Tom Dyer, 5 Dec 2026: e-mailed one-time link, no stored passwords)
+
+- **Request.** The answer is the same for every valid address, so nobody can probe for accounts. A malformed address is refused (INVALID_ADDRESS), and a sixth request in an hour for one address is refused (RATE_LIMITED). Neither sends mail.
+- **Token.** 256 random bits from `/dev/urandom`, base64url, 43 characters, carried in one link: `https://cornerman.rasenfalcon.com/signin/confirm?t=TOKEN`. Only its SHA-256 is stored.
+- **GET versus POST.** A GET on the link answers a page with a button and spends nothing. Mail scanners (Outlook Safe Links, Gmail) fetch links on arrival, and a single-use link spent on GET would be dead before the user clicked it. The POST from that page signs in.
+- **Limits.** A link works once (USED) and for 15 minutes (EXPIRED).
+- **Accounts.** A new address gets an account and a random tenant id. Addresses are compared case-insensitively.
+- **Session.** A 256-bit id in a cookie: `HttpOnly; Secure; SameSite=Lax`, 14 days. Only the id's SHA-256 is stored, and sign-out revokes it.
+- **Logs.** Events and codes only: never a token, session id or address.
+
+Mail goes through a seam, `send(to, subject, text)`. The recorded mailer serves the tests. The SMTP mailer will wrap `oorexx_smtp_secure_stack` once it runs.
+
+**Needed before sign-in mail can be delivered** (sent to the grid lane, REQ-00008223):
+1. DKIM signing. The SMTP stack has none, and Gmail and Outlook reject or junk unauthenticated mail from a new IP.
+2. SPF, DKIM and DMARC records for rasenfalcon.com.
+3. A Cornerman mail principal with EMAIL_SEND and an S/MIME signing certificate, which the stack's relay rule requires.
+4. Outbound port 25 open on the sending node.
+5. Reverse DNS matching the HELO name.
+
+Items 1 and 3 involve keys, so they are Tom's to provision.
+
+## The service and the grid contracts
+
+`ShCornerman` is configured from a file of key=value lines with no secrets: root, secrets, logs, rolefile, node, holdpkg, servicepkg, bridge.
+
+| Contract | What the code does | Tests |
+|---|---|---|
+| C1 one state root | `SCHEMA`, `accounts.sqlite`, `vault.sqlite` and `tenants/<tenant>/` (slot store, quotes, session folders) are all under the root. Tenant progress logs go to the log directory, never into the root (`ShCornermanBroker`). | G01 |
+| C2 secrets outside | `<secrets>/vault.key` and `<secrets>/session.key`. Tom provisions them on the estate; `provisionSecrets` is for tests and first install. | G02 |
+| C3 snapshot | `snapshot(dest)` holds a write lock (writes are refused with BUSY_SNAPSHOT), copies each SQLite file with `VACUUM INTO` and each text file as is, writes a MANIFEST (schema, software, epoch, UTC, SHA-256 per file), verifies it, then writes one tar.gz. | G02 to G05 |
+| C4 restore | `restore(snapshot, [into])` verifies the manifest before touching anything (BAD_MANIFEST) and refuses a newer schema (SCHEMA_NEWER). It restores beside the root, then swaps it whole, keeping the previous root beside it. | G06 to G08 |
+| C5 role and fence | The role file reads `role=MAIN epoch=N main=NODE`. Only MAIN at its starting epoch, on the named node, writes. A newer epoch or another main gets FENCED, and the node drops to SPARE. A SPARE refuses MCP calls with STANDBY. | G09, G10 |
+| C6 health | One line: `role= epoch= version= schema= lastSnapshotUtc= lastSnapshotOk= tenantCount= writable=`, with no secrets. Also available as `cornerman.rex health`. | G11 |
+| C7 drain | `drain()`: new work is refused (DRAINING) and the stores are closed. | G12 |
+| C9 logging | Through oorexx_logging to `<logs>/cornerman.log`: operation, tenant, code and milliseconds. Never a key, token, session id, packet or provider reply. | G13 |
+| C10 schema | A root with a newer schema refuses to start (SCHEMA_NEWER). `migrate()` refuses without a verified snapshot of the current schema (NO_SNAPSHOT). | G14, G15 |
+| C11 drill | `drill(snapshot)` restores to scratch, runs PRAGMA integrity_check on every database, verifies every vault MAC without decrypting, and replays one session read-only. It answers PASS or FAIL. | G16 to G18 |
+| C12 version | `cornerman.rex version` prints `cornerman 0.1-dev2`. | G19 |
+
+```
+rexx cornerman.rex version
+rexx cornerman.rex health --config /etc/cornerman/cornerman.conf
+rexx cornerman.rex snapshot /var/backups/cornerman/now.tar.gz --config /etc/cornerman/cornerman.conf
+rexx cornerman.rex restore /var/backups/cornerman/now.tar.gz --config /etc/cornerman/cornerman.conf
+rexx cornerman.rex drill /var/backups/cornerman/now.tar.gz --config /etc/cornerman/cornerman.conf
+```
+
+**Found by the drill test (G17) and fixed before publishing.** The databases run in WAL mode. The first snapshot copied the live `-wal` and `-shm` files raw, beside the `VACUUM INTO` copies. When the test damaged a database header, SQLite rebuilt the damaged page from the stale WAL frame, so the drill passed a broken snapshot. In real use, a stale WAL beside a fresh copy can also replay a state that never existed. Snapshots now leave out `-wal`, `-shm` and `-journal` files, because `VACUUM INTO` already holds every committed change.
+
+## Availability (from the grid lane's brief; this replaces dev1's design)
+
+- **Main:** a guest on ED209M: a RexxOS MI after grid milestone G5, or a plain KVM guest before that if Tom says go. TLS terminates inside the guest.
+- **Spare:** a guest on another site. london1 is recommended; Tom decides.
+- **Backup:** every 15 minutes, `cornerman snapshot` on MAIN, shipped to the spare over XTP (`cornerman.snap`), with retention and a third copy on another provider. The spare runs a daily `cornerman drill`. Targets: RPO 15 minutes, RTO under 10.
+- **Flip:** Tom's one command (`cornerman_flip.rex`, built by the grid lane).
+  1. Check the target's health.
+  2. Drain the old main and ship a final snapshot.
+  3. Raise the epoch, so C5 fences the old main.
+  4. Repoint the CNAME.
+  5. Check from outside.
+- **Later:** Storage Fabric replaces snapshot shipping, and an XTP HTTPS edge replaces the CNAME flip.
+
+## Second opinion and vault (dev1, unchanged)
+
+See the `cornerman.opinion` and `cornerman.vault` sphere articles. In brief:
+- The hold's verdict gates the call (ESCALATE or BUDGET).
+- The hold builds the packet; it contains no transcript.
+- The user confirms on the user channel, never through an MCP tool.
+- A quote must be sent within 15 minutes, and only while the session still gives the same packet.
+- The reply is testimony (P1).
+- The billing record holds tokens, cost, both SHA-256 hashes, and who confirmed and when.
+- Keys are stored ChaCha20 plus HMAC-SHA-512, encrypt-then-MAC, with caps per key.
+
+## Files
+
+- `CornermanService.cls`: `ShCornerman` (the contracts) and `ShCornermanBroker`.
+- `CornermanSignin.cls`: `ShSignin` and `ShRecordedMailer`.
+- `cornerman.rex`: the command.
+- `SleeperHoldOpinion.cls`, `SleeperHoldVault.cls`, `providers.src`: from dev1.
+- `tests/`: `run_tests.sh`, `unit_opinion.rex`, `unit_signin.rex`, `unit_grid.rex`, sealed expectations in `tests/opinion` and `tests/signin`.
+
+Tools used: all package code is ooRexx 5.3; snapshots use `tar`. Edits were made with ooRexx scripts, perl and sed; none of them ships.
