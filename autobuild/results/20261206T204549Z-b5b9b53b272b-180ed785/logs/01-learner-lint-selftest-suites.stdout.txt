@@ -1,0 +1,24 @@
+PASS no ooRexx pitfalls in 17 file(s)
+20261206 20:46:05.424 INFO  [SELFTEST] PASS T1 forced alignment - 312 of 312 phones aligned to the caption text
+20261206 20:46:05.441 INFO  [SELFTEST] PASS T2 v0.22 all-phone vs forced alignment - phone agreement 50.3%, mouth-shape class agreement 60.9% over 2572 speech frames
+20261206 20:46:05.637 INFO  [SELFTEST] PASS T3 viseme learner predicts held-out mouth - held-out mean r: phone 0.619 viseme 0.593 neutral 0.000 ; RMSE phone 0.0109 neutral 0.0247
+20261206 20:46:05.670 INFO  [SELFTEST] PASS T4 expression learner - 71 events, 24.5 blinks/min, mouthSmile P10/P90 0.0073/0.0384
+20261206 20:46:05.673 INFO  [SELFTEST] PASS T5 provenance hash - coreutils sha256sum: 626dfa3300a76e05...
+20261206 20:46:05.673 INFO  [SELFTEST] T6 skipped: MediaPipe model(s) not installed: face pose hand (run setup.sh)
+20261206 20:46:05.678 INFO  [SELFTEST] 5 of 5 passed
+PASS test_captions (12 checks)
+FAIL test_extract_stub
+FAIL ingest adds the local video - 0
+test_extract_stub: SYNTAX rc=97 line 56 SYNTAX 
+FAIL test_ingest_youtube
+FAIL vidA FETCH and INGESTED markers - 
+FAIL vidA landmarks and phones kept - 
+FAIL vidB ingested without captions (429) - 
+FAIL vidA fully ingested before vidB is fetched - 
+FAIL second run: vidA and vidB not downloaded again - vidA vidB vidBroken vidA vidB vidBroken
+FAIL other channel fetches none of the same videos again - vidA vidB vidBroken vidA vidB vidBroken vidA vidB vidBroken
+FAIL earlier fetch adopted and ingested, not downloaded - vidA vidB vidBroken vidA vidB vidBroken vidA vidB vidBroken vidA vidB vidBroken
+FAIL adopted video's provenance has its real SHA-256 - captions-hash-as
+FAIL test_performers
+test_performers: SYNTAX rc=97 line 60 Object "The NIL object" does not understand message "DONE".
+FAIL: 3 suite(s)
