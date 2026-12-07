@@ -1,0 +1,61 @@
+PASS SMTP durable local delivery: INBOX alice@example.test
+PASS SMTP durable local delivery: INBOX alice@example.test
+PASS SMTP durable local delivery: INBOX bob@example.test
+PASS SMTP durable local delivery: INBOX-UNSIGNED alice@example.test
+PASS exact principal binding
+PASS exact domain
+PASS missing state fails closed (no automatic generation)
+PASS trusted provision: ALICE INBOX
+PASS trusted provision: ALICE INBOX-UNSIGNED
+PASS trusted provision: BOB INBOX
+PASS trusted provision: BOB INBOX-UNSIGNED
+PASS cannot reinitialize existing state
+PASS writable selected mailbox
+PASS independent second session
+PASS persist seen and flagged
+PASS stale selected state rejects conflicting update
+PASS other session gets flag change
+PASS refresh unseen count
+PASS remove flag
+PASS mark deleted
+PASS unsupported flags denied
+PASS malformed set denied
+PASS UID EXPUNGE removes membership only
+PASS sequence renumbered; surviving UID unchanged
+PASS expunged UID unavailable
+PASS immutable object and original SMTP delivery receipt intact
+PASS other session sees expunge
+PASS expunge does not reuse UID
+PASS SMTP durable local delivery: INBOX alice@example.test
+PASS new SMTP delivery seen
+PASS new delivery allocated UID 3
+PASS UID star after tombstone
+PASS UID search preserves gaps
+PASS EXAMINE read-only
+PASS EXAMINE denies STORE
+PASS EXAMINE denies EXPUNGE
+PASS unsigned classification remains separate
+PASS no APPEND into managed mailboxes
+PASS cannot promote unsigned message
+PASS cannot move into signed mailbox
+PASS restart preserves UIDVALIDITY, holes and UIDNEXT
+PASS restart preserves exact surviving UIDs
+PASS other recipient unaffected
+PASS other recipient only own bytes
+PASS persist flag across reopen
+PASS new provider sees persisted seen
+PASS native lock opened
+PASS independent exclusive lock acquired
+PASS contended authority fails without partial write
+PASS native lock released
+PASS same state usable after release
+PASS abandoned temporary checkpoint ignored
+PASS mark two UIDs deleted
+PASS CLOSE expunges flagged memberships
+PASS CLOSE hides both memberships
+PASS CLOSE does not recycle UIDs
+PASS corrupt checkpoint rejected
+PASS corrupt state never silently reprovisioned
+PASS corruption isolated to recipient/mailbox
+PASS lost checkpoint rejected rather than UID reset
+PASS durable flags, expunge tombstones, stable UID and recipient isolation
