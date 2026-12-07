@@ -1,0 +1,44 @@
+{
+  "kind": "article",
+  "id": "qual.sip.java-interop",
+  "version": "0.2",
+  "sphere": "oorexx-sip",
+  "title": "Independent Java SIP interoperability using BSF4ooRexx",
+  "authority": "project-authority",
+  "summary": "Real NIST JAIN-SIP RI 1.3.0-91 peer in ooRexx via BSF4ooRexx850 20261204 refresh and Java 21. Dev20 six normal/loss suites passed across native, Foreign Runtime and Crypto backends.",
+  "invariants": [
+    "The Java peer uses its own SIP transactions and dialogs and independently computes SHA-256 Digest using Java MessageDigest.",
+    "BSF/JAIN are test-only dependencies, not production SIP server dependencies.",
+    "REGISTER 401/200 and BYE 200 loss cause three JAIN retries. After 100 Trying, final INVITE 200 is retransmitted by the server, not the client.",
+    "No production LDAP, external calls, PSTN, or full COTS qualification claimed.",
+    "Explicit dependency artifact hashes are checked by the gate; ordinary Autobuild core does not execute the BSF gate.",
+    "The server must report actual accelerated dispatch for selected non-native variants; each backend repeats the normal scenario and the scenario dropping four SIP responses."
+  ],
+  "procedure": [
+    "Run packages/oorexx_sip_v0.1-dev20/qualification/run_java_interop.sh with selected pinned absolute paths; missing dependencies fail closed.",
+    "Run normal and packet-loss paths; check exact peer and server state markers.",
+    "Extend reverse UAS testing and additional independent stacks; forks of NIST code are not independent protocol implementations."
+  ],
+  "provenance": [
+    {
+      "artifact": "animatedads/alchemy",
+      "member": "packages/oorexx_sip_v0.1-dev19/docs/JAVA_INTEROP_DEV19.md",
+      "claim": "Pinned test-bed reproduction instructions, test boundaries."
+    },
+    {
+      "artifact": "animatedads/alchemy",
+      "member": "packages/oorexx_sip_v0.1-dev19/qualification/DEV19.txt",
+      "claim": "Actual local ooRexx BSF/JAIN runtime and packet-loss output."
+    },
+    {
+      "artifact": "animatedads/alchemy",
+      "member": "packages/oorexx_sip_v0.1-dev20/qualification/DEV20.txt",
+      "claim": "Executed six local independent Java suites."
+    },
+    {
+      "artifact": "animatedads/alchemy",
+      "member": "packages/oorexx_sip_v0.1-dev20/qualification/run_java_interop.sh",
+      "claim": "Repeat all three crypto backends with pinned dependency paths."
+    }
+  ]
+}
