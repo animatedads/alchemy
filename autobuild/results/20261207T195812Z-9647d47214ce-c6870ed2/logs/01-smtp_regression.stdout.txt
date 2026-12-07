@@ -1,0 +1,39 @@
+SMTP policy tests
+PASS no message signature => no relay
+PASS signature but EMAIL_SEND denied => no relay
+PASS signed + EMAIL_SEND authorized => relay
+PASS inbound verified signature => INBOX
+PASS inbound unsigned => INBOX-UNSIGNED
+PASS inbound invalid signature => INBOX-UNSIGNED
+PASS required model unavailable fails closed
+PASS ingress inspector sees signature evidence
+PASS egress event carries signature/policy provenance
+PASS 9 tests
+test_mixed_recipient_atomicity: PASS
+ACCESS PERMISSIONS SMTP ADAPTER: OK
+EXPECTED setter rejection rc= 97 sigl= 27 condition= SYNTAX detail= 
+PASS MAS/MAIL secure binding and non-configurable signed relay
+CMS_NATIVE count=100 elapsed_seconds=0.051050 verified_operations=105
+OPENSSL NATIVE S/MIME VERIFIER + SMTP POLICY: OK
+CMS_COMMAND_REFERENCE count=30 elapsed_seconds=0.369339
+PASS SMTP SocketProvider v0.1 connector
+wire smoke PASS
+test_durable_delivery: PASS
+test_mail_store_restart: PASS
+test_outbound_dispatcher: PASS
+test_smtp_delivered_store: PASS
+test_post_data_cleanup_exception: PASS
+test_outbound_live_starttls: PASS
+outbound_starttls_smoke: PASS
+test_outbound_socketprovider_starttls: PASS
+outbound_socketprovider_starttls_smoke: PASS
+EOF_GUARD: SAFE_NIL
+OVERLONG_COMPLETED: REJECTED
+MULTILINE_BOUND: REJECTED
+review_repro_io: COMPLETE
+JOURNAL_RESULT ok=0 code=SPOOL_STATE_WRITE_FAILED detail=lineout rc=1
+QUIT_REPRO ok=1 code=REMOTE_ATTEMPT detail=
+recipient state=DELIVERED code=250
+review_cleanup_exception: PASS
+review_protocol_regressions: PASS
+SMTP secure stack test suite: PASS
