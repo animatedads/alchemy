@@ -1,0 +1,15 @@
+# 0.1-dev3 — 2026-12-07
+
+- Explicit CPU_REFERENCE last tier in FIXTURE only, after LOCAL and INCLUDED. Pure Alchemy Maths v0.21 matrix.matmul@1, EXACT FLOAT32 inline; model ANY, zero minimum VRAM. No fallback after possible dispatch. CPU wall time separate; zero accelerator seconds and charges. Never a live qualification.
+
+# 0.1-dev2 — 2026-12-04
+
+- Claude's published 0.1-dev1 remains unchanged. Preserve .GpuPlacement~fromFile,
+  providers and PLACED_ON; explicit new authority configuration and empty root.
+  Never reinitialize a dev1 journal.
+- Native .GpuProvider composition: local-first and included-only selection.
+- Exact request binding, persistent immutable route before single child
+  dispatch, read-only planning, non-additive quota and per-route observation.
+- Intel local, HF included and explicitly ineligible Colab included adapters.
+- Fail-closed repeat, restart, uncertainty, cancellation and sequence checks;
+  native real provider fixture composed with the actual Storage Fabric gate.
