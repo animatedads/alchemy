@@ -1,0 +1,8 @@
+{
+  "schema": "alchemy.autobuild.integration/0.3",
+  "package": {"name":"oorexx_cornerman_code_assist","version":"0.1-dev1","kind":"oorexx"},
+  "working_directory": ".",
+  "environment":{"rexx_path":{"mode":"replace","entries":["${PACKAGE_ROOT}","${PACKAGE_ROOT}/src","${PACKAGE_ROOT}/vendor/ssc","${PACKAGE_ROOT}/vendor/ssc/src","${PACKAGE_ROOT}/vendor/bostoncrab"],"require_entries":true}},
+  "tests":[{"name":"code-assist-semantic-graph","argv":["sh","tests/run.sh"],"timeout_seconds":180}],
+  "publish":{"tree":{"source":".","path":"packages/oorexx_cornerman_code_assist_v0.1-dev1"}}
+}
