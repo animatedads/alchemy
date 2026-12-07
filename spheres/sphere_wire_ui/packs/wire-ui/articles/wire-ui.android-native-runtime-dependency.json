@@ -13,7 +13,9 @@
     "Treat APK package installation, Java library load, JNI invocation, interpreter creation, CallProgram and Wire activation as distinct qualification gates.",
     "Use dev22-fixed as the last handset-confirmed JNI proof; dev23 and dev24 are not accepted runtime or packaging baselines.",
     "Do not claim handset qualification from an archive inspection, static readelf audit or build success.",
-    "Runtime Reference execution routing, Runtime Registry module generation and Deployment reconciliation are distinct contracts."
+    "Runtime Reference execution routing, Runtime Registry module generation and Deployment reconciliation are distinct contracts.",
+    "Production semantic packages require qualified sealed SSC deployment identities and resolved dependencies; Deployment target load/use is the native acceptance authority.",
+    "RasenFalcon Office authentication and mTLS remain estate controlled; Android must not substitute client-side application or identity authority."
   ],
   "evidence": [
     {
@@ -35,11 +37,15 @@
     {
       "source": "RexxOS RTO2 Grid v0.1-dev9 DEPENDENCIES_GRID.json",
       "status": "dependency closure precedent; not an Android runtime artifact"
+    },
+    {
+      "source": "packages/oorexx_android_native/ESTATE_ALIGNMENT_20261207.md",
+      "status": "dev24 layout repaired and development-signed; static gates passed; target use unverified"
     }
   ],
   "known_open_items": [
     "Confirm Java/JNI signature correspondence for dev23 failure.",
-    "Investigate dev24 Android package installation rejection.",
+    "Install repaired dev24 on ARM64 handset; malformed root DEX fixed, signature and alignment verified; actual install not yet observed.",
     "Rebuild with qualified Android ooRexx source and verify interpreter compound-variable behavior on handset.",
     "Normalize native SONAME/DT_NEEDED for APK loader and verify against packaged files.",
     "Qualify semantic Wire renderer events and lifecycle after interpreter bootstrap."
