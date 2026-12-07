@@ -1,0 +1,54 @@
+{
+ "kind": "article",
+ "id": "slam-bostoncrab.observations",
+ "sphere": "slam-bostoncrab",
+ "version": "0.15",
+ "section": "interfaces",
+ "title": "Concept objects, and reading another program's observed sentences (readObservations)",
+ "authority": "project-artifact",
+ "summary": "From v0.40 (Claude (Opus 5.5), for ChatGPT's Topic Follower, REQ-00008485). Load the classes with ::requires 'reader.cls' and make r = .Reader~new(dir), where dir holds the compiled concepts.words, lexicon.words and rules.words (the package folder after rexx compile.rex . works, and then OEWN synset ids work too). Concepts: cs = r~cs; c = cs~concept(name) gives the one Concept for a source name (a hand concept by name: river-bank; a WordNet concept by the synset member the import named it after: battle), or .nil; cs~concept('oewn:00955670-n') finds it by OEWN synset id. c~id and c~string are the name; c~word is the lexicon's word; c~parent, c~wholeOf, c~isA(conceptOrName). c~cid (C.nnnn) is internal and changes between builds. cs~extend(name, parentName) adds a coined concept under a known one, for that store only. Sentences: res = r~readObservations(sentence), sentence any ordered collection; each item answers ~string and may answer ~concept (Concept, name, oewn: id, or an object with ~id and ~parent) or ~senses (objects with ~concept and ~probability). A choice narrows the parse at its word; a narrower coined concept is carried into the reading; a contradicted or unknown choice keeps the word, leaves the sentence unread and adds a note. res['PROPS'] (each with HEADS: verb and role -> item index), res['UNREAD'] (FROM, TO, TEXT), res['NOTES'] (ITEM, WORD, TEXT). r~observeConcept(c) puts a concept in the scene; r~cast(name) names a person; r~check runs the story rules. Senses beyond WordNet's first come in through wordnet/senses.src (lemma|pos|rank); engagement 3 (betrothal) is the first.",
+ "invariants": [
+  "The compiled id C.nnnn never crosses the boundary: name a concept by its source name or its oewn: synset id.",
+  "One Concept instance per concept per ConceptStore: == is identity. A Concept from one Reader's store is resolved by name in another's.",
+  "A chosen sense narrows the parse; it never bypasses it. Boston never silently overrides a choice and never silently drops one: a choice no lexicon sense agrees with leaves the word unread with a note at its item.",
+  "Concept~isA(aClass) is ooRexx's class test; Concept~isA(conceptOrName) is the concept hierarchy.",
+  "A word sense Boston has not imported is not in its lexicon: an observation cannot choose it until the word (and, past the first sense, a senses.src line) is imported.",
+  "Entities and propositions stay in the Reader between readObservations calls: one Reader is one session."
+ ],
+ "procedure": [
+  "rexx compile.rex . in the package folder (or use a folder holding the three compiled .words files).",
+  "r = .Reader~new(dir); r~cast('Pippa') for each person; optionally r~observeConcept(c) for what is present.",
+  "res = r~readObservations(sentence) for each sentence, in order.",
+  "Read res['NOTES'] first: a note means a choice was not used. Then res['PROPS'] and res['UNREAD'].",
+  "New words: send them, or a sample text, on lane boston-crab; they go into the import (wordnet/reimport.sh) and, for later senses, wordnet/senses.src.",
+  "The worked examples are tests/check_observations.rex (43 checks): run sh tests/check_observations.sh."
+ ],
+ "topics": [
+  "concept objects",
+  "readObservations",
+  "Topic Follower",
+  "OEWN synset ids",
+  "senses.src"
+ ],
+ "related": [
+  "slam-bostoncrab.authority",
+  "slam-bostoncrab.continuation"
+ ],
+ "provenance": [
+  {
+   "artifact": "packages/oorexx_slam_bostoncrab_v0.41/reader.cls",
+   "sha256": "2addecb914fcb48791e3720e7d447462da5959ed27457a93aa5d5ed98822eb6f",
+   "claim": "Concept, ConceptStore~concept/extend/loadSynsetMap, Lexicon observation constraints, Reader~readObservations/observeConcept/cast/check."
+  },
+  {
+   "artifact": "packages/oorexx_slam_bostoncrab_v0.41/tests/check_observations.rex",
+   "sha256": "15a0d604b4124cd5d79b6de4155fd5b738223a04b5f3a6b704ac35227b20b784",
+   "claim": "The 43 checks, and worked examples of every call."
+  },
+  {
+   "artifact": "packages/oorexx_slam_bostoncrab_v0.41/wordnet/senses.src",
+   "sha256": "88fb104088bbb631be5196ba0e0f3698f746ea2680e0d9599cc7fcc2cc6e88dc",
+   "claim": "Senses beyond the first that the import brings in."
+  }
+ ]
+}
