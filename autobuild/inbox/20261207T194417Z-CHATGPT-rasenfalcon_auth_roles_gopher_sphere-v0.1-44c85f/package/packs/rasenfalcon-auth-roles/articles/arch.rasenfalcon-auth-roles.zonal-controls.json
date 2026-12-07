@@ -1,0 +1,67 @@
+{
+  "kind": "article",
+  "id": "arch.rasenfalcon-auth-roles.zonal-controls",
+  "sphere": "rasenfalcon-auth-roles",
+  "version": "0.1",
+  "title": "Role, domain and digest-bound data zoning",
+  "summary": "Zoning is a mandatory additional restriction on every authorized operation. Uses exactly the shared StorageZoneBook and StorageZonePolicy from Memory Fabric candidate8, not application geography.",
+  "authority": "project-integration-evidence",
+  "topics": [
+    "data-zoning",
+    "sovereign-cloud",
+    "storage-fabric",
+    "memory-fabric",
+    "country",
+    "role",
+    "workgroup",
+    "method"
+  ],
+  "invariants": [
+    "Domain, role, binding and every input data policy must all permit the actual footprint. Explicit GLOBAL still requires verified known endpoints; GB and EU are distinct.",
+    "No cross-role zone lending: a US READ role cannot authorize a GB-only DROP grant. Applicable DENYs are never removed by zonal exclusion.",
+    "Data required by default; trusted authority resolves exact object ID/SHA-256, all forward and reverse route legs and current workgroup/profile/incarnation evidence. Unknown/stale/missing/mismatched denies.",
+    "Recheck evidence, current book, exact method/args and role epoch at actual Security Manager callback, including after PermissionAuthority. Query is not reusable permission.",
+    "Storage and Memory retain their own per-operation/per-page zoning and output derivation; no inference from IP or client labels.",
+    "Current shared book requires positive unexpired endpoint evidence; suspension/quarantine deny even data-free actions. Physical NODE, PROVIDER, WORKSPACE and staging footprints are independently admitted.",
+    "Actual MemoryZoneDataRef sha256:hex digest is preserved exactly for book lookup."
+  ],
+  "procedure": [
+    "Read memory-fabric article arch.memory-fabric.zoning and storage-fabric integration boundaries.",
+    "Pass the same deployment-owned live book through zoneAuthority~zoneBook and verified contextFor contract, not a second application book.",
+    "Use defineDomain/defineRole/bindRole with explicit countries; bindRole cannot widen role; invoke still enforces data policy.",
+    "Read ZONAL_AUTHORIZATION.md for evidence schema; deploy a real trusted adapter to actual transport, object and lineage authority."
+  ],
+  "provenance": [
+    {
+      "artifact": "alchemy_secured_dispatch_v0.1-dev6",
+      "member": "src/AuthorizationZones.cls",
+      "claim": "Shared country policy, exact input/route checks and checkpoint revalidation.",
+      "sha256": "fae8f28a8fbfaa0b2a6a8a2b3ccc862cbefe83abfbc91f191adf4f4d7bc82ac6"
+    },
+    {
+      "artifact": "alchemy_secured_dispatch_v0.1-dev6",
+      "member": "ZONAL_AUTHORIZATION.md",
+      "claim": "Deployment-owned zone authority and evidence schema.",
+      "sha256": "8597c7f349d5a014c180722aa8a7f9ec8ee3a67a96a3fea5da6b723061b19c56"
+    },
+    {
+      "artifact": "oorexx_access_roles_v0.1-dev3",
+      "member": "src/AccessRoles.cls",
+      "claim": "Canonical role and binding zone metadata, eligibility cache, retained DENY.",
+      "sha256": "bcc70d07ab8c6b2c26d6598811a39427a0310a724ebb44be9cd0ac571d2bd3c3"
+    },
+    {
+      "artifact": "oorexx_memory_fabric_xtp_candidate8",
+      "member": "vendor/storage-zoning/StorageZoning.cls",
+      "claim": "Identical shared Storage policy/book source.",
+      "sha256": "2f16a6ce055505b1b55e59746a2119cdd54d5b2c54ea78b97b3b516ca7f94b87"
+    },
+    {
+      "artifact": "oorexx_memory_fabric_xtp_candidate8",
+      "member": "src/MemoryZoneDataRef.cls",
+      "claim": "Actual generation/digest reference exercised in dev6 qualification.",
+      "sha256": "73a42be21c0ffc77c38228e1f4907c0a2b5907d05abb2de3337f4546926142ca"
+    }
+  ],
+  "selectors": []
+}
