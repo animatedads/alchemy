@@ -1,0 +1,61 @@
+QEMU_EXEC node=MN2-ED209T binary=/usr/bin/qemu-system-x86_64 source=/home/claude/g5/mi/stage-t1/kernel/bzImage
+serio: i8042 KBD port at 0x60,0x64 irq 1
+serio: i8042 AUX port at 0x60,0x64 irq 12
+NET: Registered PF_PACKET protocol family
+9pnet: Installing 9P2000 support
+sched_clock: Marking stable (471456099, 10431139)->(484555579, -2668341)
+input: AT Translated Set 2 keyboard as /devices/platform/i8042/serio0/input/input0
+Freeing initrd memory: 31420K
+Freeing unused kernel image (initmem) memory: 560K
+Write protecting the kernel read-only data: 8192k
+Freeing unused kernel image (rodata/data gap) memory: 1664K
+Run /init as init process
+RexxOS GRID MI: boot
+RexxOS GRID MI: XTP L2 READY interface=eth0 ip=none
+QF_XTP_RPC_READY carrier=l2 iface=eth0 mac=02:52:00:01:02:01 ethertype=0x817d framed=1152
+input: ImExPS/2 Generic Explorer Mouse as /devices/platform/i8042/serio1/input/input2
+clocksource: tsc: mask: 0xffffffffffffffff max_cycles: 0x21273ac4d85, max_idle_ns: 440795266965 ns
+clocksource: Switched to clocksource tsc
+RexxOS GRID MI: Queue Fabric over XTP dev18 / Socket Provider dev14 agents STARTED
+clocksource: timekeeping watchdog on CPU0: Marking clocksource 'tsc' as unstable because the skew is too large:
+clocksource:                       'refined-jiffies' wd_nsec: 508031750 wd_now: fffee4d8 wd_last: fffee459 mask: ffffffff
+clocksource:                       'tsc' cs_nsec: 609991715 cs_now: 5d616c662 cs_last: 58276edfc mask: ffffffffffffffff
+clocksource:                       Clocksource 'tsc' skewed 101959965 ns (101 ms) over watchdog 'refined-jiffies' interval of 508031750 ns (508 ms)
+clocksource:                       'tsc' is current clocksource.
+tsc: Marking TSC unstable due to clocksource watchdog
+TSC found unstable after boot, most likely due to broken BIOS. Use 'tsc=unstable'.
+sched_clock: Marking unstable (10263255429, 10435956)<-(10276362362, -2668341)
+clocksource: Not enough CPUs to check clocksource 'tsc'.
+clocksource: Switched to clocksource refined-jiffies
+GRID LINK DOWN from=MN2-ED209T to=MN1-ED209T code=XTP_FRAME_INVALID detail=
+GRID NODE LINKS source=MN2-ED209T up=0 total=1 transport=xtp
+QF_XTP_L2_RESPONSE_EGRESS mac=02:52:00:01:01:01 tap=eth0 request_bytes=784
+GRID MI REGISTER-ACK grid=REXXOS-GRID-1 node=MN2-ED209T mu=MU-ED209T route=2 transport=queue.transport/2-over-xtp route_provider=SocketProvider
+GRID MI PROFILE {"declared":{"grid_id":"REXXOS-GRID-1","incarnation":"commissioned","memory_fabric_paging_api":"memory.fabric.paging\/0.1","mu_id":"MU-ED209T","node_id":"MN2-ED209T","queue_fabric_transport":"xtp","socket_provider_version":"0.1-dev14","xtp_api":"xtp\/0.1-dev18","xtp_multicast_capability":1,"xtp_multicast_grid_control_use":"NOT_COMMISSIONED","xtp_path_health":"persistent-generation-fenced","xtp_peer":"GRID.MU.MU-ED209T","xtp_route_file":"\/etc\/grid\/xtp.routes.tsv","xtp_route_id":2,"xtp_route_provider":"SocketProvider","xtp_wire_filter_envelope":"XWF1"},"derived":{"grid_registration_eligible":1,"memory_fabric_block_consumer_ready":0,"memory_fabric_paging_attachable":0,"rto2_eligible":1},"grid_id":"REXXOS-GRID-1","incarnation":"commissioned","measured_at":"20261207T21:46:06.868776","mu_id":"MU-ED209T","node_id":"MN2-ED209T","observed":{"cpu_count":0,"crypto_provider":"foreign.openssl.crypto","memory_bytes":0,"memory_fabric_block_access":0,"memory_fabric_block_api":"memory.fabric.block\/0.1","memory_fabric_paging_api":"memory.fabric.paging\/0.1","memory_fabric_paging_class_present":1,"queue_fabric_state":"READY","rto2_state":"READY"},"schema":"rexxos.grid.mesh-node-profile\/0.1"}
+GRID LINK DOWN from=MN2-ED209T to=MN1-ED209T code=XTP_FRAME_INVALID detail=
+GRID NODE LINKS source=MN2-ED209T up=0 total=1 transport=xtp
+QF_XTP_L2_RESPONSE_EGRESS mac=02:52:00:01:01:01 tap=eth0 request_bytes=784
+GRID MI HEARTBEAT-ACK grid=REXXOS-GRID-1 node=MN2-ED209T mu=MU-ED209T route=2 transport=queue.transport/2-over-xtp route_provider=SocketProvider
+GRID MI PROFILE {"declared":{"grid_id":"REXXOS-GRID-1","incarnation":"commissioned","memory_fabric_paging_api":"memory.fabric.paging\/0.1","mu_id":"MU-ED209T","node_id":"MN2-ED209T","queue_fabric_transport":"xtp","socket_provider_version":"0.1-dev14","xtp_api":"xtp\/0.1-dev18","xtp_multicast_capability":1,"xtp_multicast_grid_control_use":"NOT_COMMISSIONED","xtp_path_health":"persistent-generation-fenced","xtp_peer":"GRID.MU.MU-ED209T","xtp_route_file":"\/etc\/grid\/xtp.routes.tsv","xtp_route_id":2,"xtp_route_provider":"SocketProvider","xtp_wire_filter_envelope":"XWF1"},"derived":{"grid_registration_eligible":1,"memory_fabric_block_consumer_ready":0,"memory_fabric_paging_attachable":0,"rto2_eligible":1},"grid_id":"REXXOS-GRID-1","incarnation":"commissioned","measured_at":"20261207T21:46:49.332241","mu_id":"MU-ED209T","node_id":"MN2-ED209T","observed":{"cpu_count":0,"crypto_provider":"foreign.openssl.crypto","memory_bytes":0,"memory_fabric_block_access":0,"memory_fabric_block_api":"memory.fabric.block\/0.1","memory_fabric_paging_api":"memory.fabric.paging\/0.1","memory_fabric_paging_class_present":1,"queue_fabric_state":"READY","rto2_state":"READY"},"schema":"rexxos.grid.mesh-node-profile\/0.1"}
+GRID LINK DOWN from=MN2-ED209T to=MN1-ED209T code=XTP_FRAME_INVALID detail=
+GRID NODE LINKS source=MN2-ED209T up=0 total=1 transport=xtp
+QF_XTP_L2_RESPONSE_EGRESS mac=02:52:00:01:01:01 tap=eth0 request_bytes=784
+GRID LINK DOWN from=MN2-ED209T to=MN1-ED209T code=XTP_FRAME_INVALID detail=
+GRID NODE LINKS source=MN2-ED209T up=0 total=1 transport=xtp
+QF_XTP_L2_RESPONSE_EGRESS mac=02:52:00:01:01:01 tap=eth0 request_bytes=784
+GRID MI HEARTBEAT-ACK grid=REXXOS-GRID-1 node=MN2-ED209T mu=MU-ED209T route=2 transport=queue.transport/2-over-xtp route_provider=SocketProvider
+GRID MI PROFILE {"declared":{"grid_id":"REXXOS-GRID-1","incarnation":"commissioned","memory_fabric_paging_api":"memory.fabric.paging\/0.1","mu_id":"MU-ED209T","node_id":"MN2-ED209T","queue_fabric_transport":"xtp","socket_provider_version":"0.1-dev14","xtp_api":"xtp\/0.1-dev18","xtp_multicast_capability":1,"xtp_multicast_grid_control_use":"NOT_COMMISSIONED","xtp_path_health":"persistent-generation-fenced","xtp_peer":"GRID.MU.MU-ED209T","xtp_route_file":"\/etc\/grid\/xtp.routes.tsv","xtp_route_id":2,"xtp_route_provider":"SocketProvider","xtp_wire_filter_envelope":"XWF1"},"derived":{"grid_registration_eligible":1,"memory_fabric_block_consumer_ready":0,"memory_fabric_paging_attachable":0,"rto2_eligible":1},"grid_id":"REXXOS-GRID-1","incarnation":"commissioned","measured_at":"20261207T21:47:34.227047","mu_id":"MU-ED209T","node_id":"MN2-ED209T","observed":{"cpu_count":0,"crypto_provider":"foreign.openssl.crypto","memory_bytes":0,"memory_fabric_block_access":0,"memory_fabric_block_api":"memory.fabric.block\/0.1","memory_fabric_paging_api":"memory.fabric.paging\/0.1","memory_fabric_paging_class_present":1,"queue_fabric_state":"READY","rto2_state":"READY"},"schema":"rexxos.grid.mesh-node-profile\/0.1"}
+GRID LINK DOWN from=MN2-ED209T to=MN1-ED209T code=XTP_FRAME_INVALID detail=
+GRID NODE LINKS source=MN2-ED209T up=0 total=1 transport=xtp
+QF_XTP_L2_RESPONSE_EGRESS mac=02:52:00:01:01:01 tap=eth0 request_bytes=784
+GRID MI HEARTBEAT-ACK grid=REXXOS-GRID-1 node=MN2-ED209T mu=MU-ED209T route=2 transport=queue.transport/2-over-xtp route_provider=SocketProvider
+GRID MI PROFILE {"declared":{"grid_id":"REXXOS-GRID-1","incarnation":"commissioned","memory_fabric_paging_api":"memory.fabric.paging\/0.1","mu_id":"MU-ED209T","node_id":"MN2-ED209T","queue_fabric_transport":"xtp","socket_provider_version":"0.1-dev14","xtp_api":"xtp\/0.1-dev18","xtp_multicast_capability":1,"xtp_multicast_grid_control_use":"NOT_COMMISSIONED","xtp_path_health":"persistent-generation-fenced","xtp_peer":"GRID.MU.MU-ED209T","xtp_route_file":"\/etc\/grid\/xtp.routes.tsv","xtp_route_id":2,"xtp_route_provider":"SocketProvider","xtp_wire_filter_envelope":"XWF1"},"derived":{"grid_registration_eligible":1,"memory_fabric_block_consumer_ready":0,"memory_fabric_paging_attachable":0,"rto2_eligible":1},"grid_id":"REXXOS-GRID-1","incarnation":"commissioned","measured_at":"20261207T21:48:17.669762","mu_id":"MU-ED209T","node_id":"MN2-ED209T","observed":{"cpu_count":0,"crypto_provider":"foreign.openssl.crypto","memory_bytes":0,"memory_fabric_block_access":0,"memory_fabric_block_api":"memory.fabric.block\/0.1","memory_fabric_paging_api":"memory.fabric.paging\/0.1","memory_fabric_paging_class_present":1,"queue_fabric_state":"READY","rto2_state":"READY"},"schema":"rexxos.grid.mesh-node-profile\/0.1"}
+GRID LINK DOWN from=MN2-ED209T to=MN1-ED209T code=XTP_FRAME_INVALID detail=
+GRID NODE LINKS source=MN2-ED209T up=0 total=1 transport=xtp
+QF_XTP_L2_RESPONSE_EGRESS mac=02:52:00:01:01:01 tap=eth0 request_bytes=784
+GRID LINK DOWN from=MN2-ED209T to=MN1-ED209T code=XTP_FRAME_INVALID detail=
+GRID NODE LINKS source=MN2-ED209T up=0 total=1 transport=xtp
+QF_XTP_L2_RESPONSE_EGRESS mac=02:52:00:01:01:01 tap=eth0 request_bytes=784
+GRID MI HEARTBEAT-ACK grid=REXXOS-GRID-1 node=MN2-ED209T mu=MU-ED209T route=2 transport=queue.transport/2-over-xtp route_provider=SocketProvider
+GRID MI PROFILE {"declared":{"grid_id":"REXXOS-GRID-1","incarnation":"commissioned","memory_fabric_paging_api":"memory.fabric.paging\/0.1","mu_id":"MU-ED209T","node_id":"MN2-ED209T","queue_fabric_transport":"xtp","socket_provider_version":"0.1-dev14","xtp_api":"xtp\/0.1-dev18","xtp_multicast_capability":1,"xtp_multicast_grid_control_use":"NOT_COMMISSIONED","xtp_path_health":"persistent-generation-fenced","xtp_peer":"GRID.MU.MU-ED209T","xtp_route_file":"\/etc\/grid\/xtp.routes.tsv","xtp_route_id":2,"xtp_route_provider":"SocketProvider","xtp_wire_filter_envelope":"XWF1"},"derived":{"grid_registration_eligible":1,"memory_fabric_block_consumer_ready":0,"memory_fabric_paging_attachable":0,"rto2_eligible":1},"grid_id":"REXXOS-GRID-1","incarnation":"commissioned","measured_at":"20261207T21:49:01.384494","mu_id":"MU-ED209T","node_id":"MN2-ED209T","observed":{"cpu_count":0,"crypto_provider":"foreign.openssl.crypto","memory_bytes":0,"memory_fabric_block_access":0,"memory_fabric_block_api":"memory.fabric.block\/0.1","memory_fabric_paging_api":"memory.fabric.paging\/0.1","memory_fabric_paging_class_present":1,"queue_fabric_state":"READY","rto2_state":"READY"},"schema":"rexxos.grid.mesh-node-profile\/0.1"}
+qemu-system-x86_64: terminating on signal 15 from pid 20839 (bash)

@@ -1,0 +1,22 @@
+QF_XTP_L2_PEER_MAP_READY mu=MU-ED209T bridge=rexxos-xtp0 entries=2
+QF_XTP_RPC_READY carrier=l2 iface=rexxos-xtp0 mac=02:52:00:01:00:01 ethertype=0x817d framed=1152
+QF_XTP_L2_RESPONSE_EGRESS mac=02:52:00:01:02:01 tap=xtp0002 request_bytes=27918
+QF_XTP_L2_RESPONSE_EGRESS mac=02:52:00:01:01:01 tap=xtp0001 request_bytes=27918
+QF_XTP_L2_RESPONSE_EGRESS mac=02:52:00:01:02:01 tap=xtp0002 request_bytes=27934
+QF_XTP_L2_RESPONSE_EGRESS mac=02:52:00:01:01:01 tap=xtp0001 request_bytes=27934
+QF_XTP_L2_RESPONSE_EGRESS mac=02:52:00:01:02:01 tap=xtp0002 request_bytes=27934
+QF_XTP_L2_RESPONSE_EGRESS mac=02:52:00:01:01:01 tap=xtp0001 request_bytes=27934
+QF_XTP_L2_RESPONSE_EGRESS mac=02:52:00:01:02:01 tap=xtp0002 request_bytes=27934
+QF_XTP_L2_RESPONSE_EGRESS mac=02:52:00:01:01:01 tap=xtp0001 request_bytes=27900
+QF_XTP_L2_RESPONSE_EGRESS mac=02:52:00:01:02:01 tap=xtp0002 request_bytes=27934
+   574 *-* sum = int64 + other~int
+   265 *-*   W.i = W.im16 + s0 + W.im7 + s1
+   193 *-*       self~_nativeUpdate(chunk)
+       *-* Compiled method "NEW" with scope "Object".
+   653 *-* innerDigest = x2c(.SHA512~new(innerPad || message)~digest)
+    44 *-* return .HMACSHA512~digest(keyHex, message)
+    49 *-* expected=.QueueHmacSha512~digest(macKey,rootText||"0a"x||cipherHex)
+    86 *-* r=.QueueXTPCrypto~open(keyHex,direction,d["correlation"],d["source_manager"],d["destination_manager"],d["receiver_channel"],d["principal"],d["key_id"],d["nonce"],d["cipher"],d["tag"])
+    39 *-* opened=.QueueXTPWire~open(peer["key_hex"],frame,"REQ")
+Error 4 running /home/claude/g5/mi/work/grid/deps/crypto.cls line 574:  Program interrupted.
+Error 4.1:  Program interrupted with HALT condition.
