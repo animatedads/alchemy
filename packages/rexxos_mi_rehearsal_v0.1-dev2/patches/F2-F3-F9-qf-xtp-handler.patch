@@ -1,0 +1,50 @@
+--- grid/host/qf-xtp-handler.rex
++++ grid/host/qf-xtp-handler.rex
+@@ -3,6 +3,9 @@
+  * Peer manifest rows:
+  * SOURCE_MANAGER|PRINCIPAL|KEY_ID|KEY_HEX|CARRIER|ALLOWED_SOURCE|RECEIVER_CHANNEL|DEST_QUEUE|SECURITY_DOMAIN
+  */
++/* F9 (Claude (Opus 5.5)): install FAST crypto as the MI agent does; without it
++ * ChaCha20/HMAC run in pure Rexx and the reply misses the MI's 18 s budget. */
++fast=.RexxOSFastCryptoProbe~require("grid-mu-handler")
+ requestFile=value("QF_XTP_REQUEST_FILE",,"ENVIRONMENT")
+ actualCarrier=value("QF_XTP_CARRIER",,"ENVIRONMENT")~lower
+ actualSource=value("QF_XTP_SOURCE",,"ENVIRONMENT")~lower
+@@ -48,10 +51,12 @@
+ end
+ if command[1]<>"DELIVER" | command~items<>3 then do; call emitFailure peer,"DELIVERY_INVALID",""; exit 0; end
+ codec=.QueueGraphPayloadCodec~new
++/* The manager registers the transmission-envelope type with the codec, so it
++   must exist before the envelope is decoded (fix found in rehearsal, Claude (Opus 5.5)). */
++mgr=.ObjectQueueManager~new(root,codec,admin)
+ signal on syntax name decodeFailed
+ envelope=codec~decode(command[3])
+ signal off syntax
+-mgr=.ObjectQueueManager~new(root,codec,admin)
+ if mgr~queue(peer["dest_queue"])==.nil then do
+   cr=mgr~createQueue(peer["dest_queue"],"TEMPORARY",peer["security_domain"],64,admin)
+   if \cr~ok then do; call emitFailure peer,cr~code,cr~detail; exit 0; end
+@@ -114,11 +119,12 @@
+   if payload["schema"]<>"rexxos.grid.registration.message/0.1" then return
+   reg=.RexxOSGridRegistration~new(gridId,muId)
+   obs=.Directory~new; obs["transport"]="queue.transport/2-over-xtp"; obs["xtp_carrier"]=observedCarrier; obs["observed_source"]=observedSource; obs["queue_fabric_manager"]=p["source_manager"]; obs["observed_state"]="REACHABLE"
+-  result=reg~registerProfileData(payload["profile"],p["source_manager"],obs)
+-  if result["state"]<>"REGISTERED" then return
++  /* not "result": out~open below is a message instruction and resets RESULT to "READY:" */
++  registered=reg~registerProfileData(payload["profile"],p["source_manager"],obs)
++  if registered["state"]<>"REGISTERED" then return
+   address system "mkdir -p -- "||quote(snapshotDir)
+   nodePath=snapshotDir||"/"||payload["node_id"]||".json"
+-  tmp=nodePath||".tmp"; out=.stream~new(tmp); out~open("write replace"); out~charout(.json~toJson(result)); out~close
++  tmp=nodePath||".tmp"; out=.stream~new(tmp); out~open("write replace"); out~charout(.json~toJson(registered)); out~close
+   address system "mv -- "||quote(tmp)||" "||quote(nodePath)
+   return
+ 
+@@ -126,6 +132,7 @@
+   use arg x
+   return "'"||x~changestr("'","'\\''")||"'"
+ 
++::requires "RexxOSFastCryptoProbe.cls"
+ ::requires "ObjectQueueXTPTransport.cls"
+ ::requires "RexxOSGridRegistration.cls"
+ ::requires "json.cls"

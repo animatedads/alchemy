@@ -1,0 +1,24 @@
+--- grid/installer/provision_prerequisites.sh
++++ grid/installer/provision_prerequisites.sh
+@@ -2,10 +2,10 @@
+ # Host-native package provisioning only. No commissioning, kernel build,
+ # QEMU startup, service activation, firewall or SSH changes.
+ set -euo pipefail
+-usage(){ echo "usage: $0 ed209f|ed209h --plan|--apply [--no-qemu]" >&2; exit 64; }
++usage(){ echo "usage: $0 ed209f|ed209h|ed209m --plan|--apply [--no-qemu]" >&2; exit 64; }
+ [[ $# -ge 2 && $# -le 3 ]] || usage
+ node=$1; mode=$2; qemu=1
+-[[ $node == ed209f || $node == ed209h ]] || usage
++[[ $node == ed209f || $node == ed209h || $node == ed209m ]] || usage
+ [[ $mode == --plan || $mode == --apply ]] || usage
+ if [[ $# == 3 ]]; then [[ $3 == --no-qemu ]] || usage; qemu=0; fi
+ [[ $(uname -m) == x86_64 ]] || { echo 'UNSUPPORTED_ARCH' >&2; exit 65; }
+@@ -13,7 +13,7 @@
+ # shellcheck source=/dev/null
+ source /etc/os-release
+ case "$node:$ID" in
+- ed209f:almalinux|ed209f:rhel|ed209f:rocky) distro=rpm ;;
++ ed209f:almalinux|ed209f:rhel|ed209f:rocky|ed209m:almalinux) distro=rpm ;;   # ed209m: Claude (Opus 5.5), G5
+  ed209h:ubuntu) distro=deb ;;
+  *) echo "OS_MISMATCH node=$node os=$ID" >&2; exit 65 ;;
+ esac
