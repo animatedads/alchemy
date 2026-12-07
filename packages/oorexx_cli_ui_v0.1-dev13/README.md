@@ -1,0 +1,97 @@
+# ooRexx CLI UI v0.1-dev13
+
+Renderer-neutral semantic CLI UI for NewShell and ordinary ooRexx applications.
+
+Historical dev7 baseline was driven by the Mini NotNotes list/detail/action integration. It keeps application truth in ooRexx and makes the ANSI renderer directly usable from ooRexx through a native package built against the ooRexx package API.
+
+## Dev7 additions
+
+- `CliUiAnsiRenderer.cls`: ooRexx-facing renderer over the native ANSI ABI.
+- `src/cliui_oorexx.cpp`: renderer-only ooRexx native package. It opens/closes the ANSI renderer, draws semantic projections, sets caret, resizes and converts native key events to normalized key arrays. It contains no application/domain authority.
+- `CliUiTableModel`: stable row identity, selected identity, viewport and deterministic navigation.
+- `CliUiTableProjection`: column names, visible selection and bounded viewport rendering.
+- `CliUiDetailModel` / `CliUiDetailProjection`: read-only title, field/value and section projection without pretending details are an editable document.
+- `CliUiPromptModel` / `CliUiPromptProjection`: reusable command line with edit buffer, caret, history, completion candidate storage, submit and cancel.
+- `CliUiActionMap`: application-owned key/chord to semantic command mapping.
+- list -> select -> detail -> action -> list-refresh acceptance fixture.
+- strict environment qualification from an unrelated current working directory.
+
+The renderer still deliberately does **not** enable alternate-screen mode, mouse tracking, bracketed-paste capture or terminal-global selection interception.
+
+## Package resolution
+
+Until the Alchemy package registry/loader is the deployment authority, the supported deterministic arrangement is:
+
+```sh
+export REXX_PATH=/path/to/oorexx_cli_ui/rexx${REXX_PATH:+:$REXX_PATH}
+export LD_LIBRARY_PATH=/path/to/oorexx_cli_ui/lib:/path/to/oorexx/lib${LD_LIBRARY_PATH:+:$LD_LIBRARY_PATH}
+```
+
+Applications can then be launched by absolute path from an unrelated working directory. `qualify_environment.sh` proves this arrangement rather than relying on cwd-relative `::requires` resolution.
+
+## Build and qualification
+
+Point `REXX_HOME` at the exact ooRexx installation prefix:
+
+```sh
+REXX_HOME=/usr/local sh qualify_environment.sh
+```
+
+Qualification requires a real `rexx` executable and fails if it is absent. It compiles the C ANSI core and C++ ooRexx native package with warnings as errors, runs the original dev6 tests, the new semantic models, list/detail/action fixture, prompt fixture and a real ooRexx -> native ANSI projection. The curses provider is deliberately unavailable; it is not qualified.
+
+## Semantic boundary
+
+```text
+application truth in ooRexx
+        |
+semantic models/controllers
+        |
+semantic projections
+     /       \
+headless    ANSI
+              |
+       native renderer ABI
+              |
+           CliUiIo
+```
+
+No `Window/Dialog/Button/widget-tree` application hierarchy is introduced.
+
+## Dev9
+Composite screen projection allocates a bounded table region before detail/form content rather than overlaying at row four. Footer rows remain reserved.
+
+## dev10 bounded composite projection
+Screen projection now uses a presentation-only clipping adapter for all nested
+projections. Detail/long forms cannot paint over the final status/prompt rows;
+columns are clipped and caret coordinates clamped. Prompt uses a dedicated
+semantic style token mapped to the renderer default color. This does not
+change domain identity, transport, or native terminal ownership.
+
+Qualification caveat: the r13196 Debian runtime was not downloadable in this
+execution environment. The dev10 changes are source/static qualified only,
+not an ooRexx runtime-qualified release. Re-run qualify_environment.sh with
+a real ooRexx installation before acceptance.
+
+## dev11 candidate
+Adds CliUiBoundedRenderer to enforce content clipping and footer reservation during composite screen projection. This candidate requires ooRexx runtime requalification; ANSI PTY visual equivalence is not yet proven.
+
+## dev12 correction (2026-10-29)
+
+The composite screen now partitions its available content area into disjoint table, detail and form regions. `CliUiBoundedRenderer~region(first,last)` clips each projection to its assigned rows, preventing detail and form content from overwriting each other or the reserved footer. The release remains a source candidate until ooRexx runtime qualification.
+
+## Dev13 — estate reconciliation (2026-12-07)
+
+Architecture: Tom Dyer. Coding and qualification: ChatGPT.
+
+- Complete dev12 source recovered (archive SHA-256 700488b02dad2b6ee844a6b3c8a8734664ad04e0961ce9d5f587f302120c16ca), plus the completion-presentation adapter and regression from the earlier Git branch.
+- One-based Rexx coordinates are translated at the native bridge into the ABI's zero-based coordinates. Native bounds and control-byte sanitisation prevent a text projection from escaping its region.
+- Key bursts are queued in order; incomplete CSI input is retained across reads, with an ESC disambiguation timeout. The ANSI provider never changes host terminal modes.
+- Bounded footer prompt keeps the caret visible, even with a long buffer; multiline detail sections use separate rows. Small screens reserve status/prompt.
+- Source Editor dev9 owns the source completion provider and candidate objects. The presentation adapter retains those exact objects and ordering. The original CLI UI word completion fixture remains a generic demonstration, not a source authority.
+- The package has a manifest-first identity, versioned immutable publication destination and fail-closed Autobuilder tests. The source-only package builds the native library against the target ooRexx headers, without shipping a binary.
+- Qualification selects an explicit namespace (no ambient REXX_PATH), builds in a temporary directory and runs from an unrelated working directory. The estate test resolves accepted Source Editor dev9 and Atomic File dev1 from ALCHEMY_REPO_ROOT, builds Atomic File's bridge in a temporary copy, then exercises actual SourceCompletionCandidate objects.
+- Python PTY qualification reconstructs the ANSI screen and compares text cells, cursor and command trace with Headless at 80x24, 48x16 and 10x3. It uses the same fixture and action map, including a batched DOWN/ENTER/A/Q input stream.
+
+Local qualification uses the genuine supplied 5.3.0 r13196 Linux runtime. The current estate build host (from a 2026-12-07 PASS receipt) runs ooRexx 5.3.0 beta 17d0d8c. Only a new Autobuilder PASS receipt establishes dev13 qualification on that host.
+
+Limitations: the ANSI geometry/key decoder is byte-oriented and the fixture qualifies ASCII single-column text, not Unicode grapheme/display width. Terminal mode and input timing remain the responsibility of the host; no alternate screen, mouse capture, or bracketed paste mode is enabled. The curses backend remains fail-closed. No live NotNotes or NewShell deployment is asserted.
