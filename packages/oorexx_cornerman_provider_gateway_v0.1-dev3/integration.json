@@ -1,0 +1,35 @@
+{
+  "schema": "alchemy.autobuild.integration/0.3",
+  "package": {
+    "name": "oorexx_cornerman_provider_gateway",
+    "version": "0.1-dev3",
+    "kind": "oorexx"
+  },
+  "working_directory": ".",
+  "environment": {
+    "rexx_path": {
+      "mode": "replace",
+      "entries": [
+        "${PACKAGE_ROOT}",
+        "${PACKAGE_ROOT}/vendor/storage-zoning"
+      ],
+      "require_entries": true
+    }
+  },
+  "tests": [
+    {
+      "name": "cornerman-provider-data-zone-routing",
+      "argv": [
+        "sh",
+        "tests/run_tests.sh"
+      ],
+      "timeout_seconds": 90
+    }
+  ],
+  "publish": {
+    "tree": {
+      "source": ".",
+      "path": "packages/oorexx_cornerman_provider_gateway_v0.1-dev3"
+    }
+  }
+}

@@ -1,0 +1,15 @@
+# id|service|operation|lifecycle|credential|submit method|submit route|encoding|result mapping|continuation
+openai-transcribe|openai-audio|TRANSCRIBE|SYNC|BEARER|POST|/v1/audio/transcriptions|MULTIPART|TEXT_OR_JSON|NONE
+openai-tts|openai-audio|TTS|SYNC|BEARER|POST|/v1/audio/speech|JSON|AUDIO_BYTES|NONE
+openai-opinion|openai-models|REASON|SYNC|BEARER|POST|/v1/responses|JSON|RESPONSES|NONE
+anthropic-opinion|anthropic|REASON|SYNC|ANTHROPIC_KEY|POST|/v1/messages|JSON|MESSAGES|NONE
+azure-speech-batch|azure-speech|TRANSCRIBE|ASYNC|AZURE_KEY_OR_ENTRA|POST|/speechtotext/transcriptions:submit?api-version=2025-10-15|JSON_APPROVED_OBJECT|AZURE_SPEECH_JOB|PRIVATE_LOCATION
+azure-document|azure-document|DOCUMENT_EXTRACT|ASYNC|AZURE_KEY_OR_ENTRA|POST|/documentintelligence/documentModels/{model}:analyze?api-version=2024-11-30|BINARY|AZURE_DOCUMENT_JOB|PRIVATE_LOCATION
+aws-transcribe|aws-transcribe|TRANSCRIBE|ASYNC|SIGV4|POST|/|AWS_JSON_1_1|AWS_TRANSCRIBE_JOB|SIGNED_JOB_NAME
+google-stt|google-stt|TRANSCRIBE|SYNC|OAUTH_BEARER|POST|/v2/projects/{project}/locations/{location}/recognizers/{recognizer}:recognize|JSON_AUDIO|GOOGLE_STT|NONE
+mistral-transcribe|mistral|TRANSCRIBE|SYNC|BEARER|POST|/v1/audio/transcriptions|MULTIPART|TEXT_OR_JSON|NONE
+deepgram-transcribe|deepgram|TRANSCRIBE|SYNC|DEEPGRAM_TOKEN|POST|/v1/listen|BINARY|DEEPGRAM_STT|NONE
+assemblyai-batch|assemblyai|TRANSCRIBE|ASYNC|ASSEMBLYAI_KEY|POST|/v2/transcript|JSON_APPROVED_OBJECT|ASSEMBLY_JOB|PRIVATE_JOB_ID
+azure-opinion|azure-foundry|REASON|SYNC|AZURE_KEY_OR_ENTRA|POST|/openai/v1/responses|JSON|RESPONSES|NONE
+aws-bedrock-opinion|aws-bedrock|REASON|SYNC|SIGV4|POST|/model/{model}/converse|JSON|BEDROCK_CONVERSE|NONE
+deepl-text|deepl|TRANSLATE|SYNC|DEEPL_KEY|POST|/v2/translate|JSON|DEEPL_TRANSLATIONS|NONE

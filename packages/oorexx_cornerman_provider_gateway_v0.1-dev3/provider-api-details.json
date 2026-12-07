@@ -1,0 +1,2081 @@
+{
+  "schema": "cornerman.provider-api-reference/0.2",
+  "research_date": "2026-12-07",
+  "scope": "Public documentation for representative operations, never authorizes dispatch.",
+  "summary": {
+    "services": 79,
+    "provider_identities": 56,
+    "external_documented": 77,
+    "internal_estate": 2,
+    "live_qualified": 0,
+    "candidate_operations": 27
+  },
+  "services": [
+    {
+      "service_id": "openai-models",
+      "provider": "OpenAI",
+      "candidate_operations": [
+        "REASON",
+        "TEXT",
+        "CODE",
+        "VISION",
+        "EMBED",
+        "MODERATE"
+      ],
+      "protocol_family": "RESPONSES",
+      "credential_kind": "API_KEY",
+      "discovery_source": "https://developers.openai.com/api/docs/models",
+      "evidence_status": "DOCUMENTED",
+      "source_urls": [
+        "https://developers.openai.com/api/reference/resources/responses/methods/create",
+        "https://developers.openai.com/api/docs/models"
+      ],
+      "base_endpoint_template": "https://api.openai.com/v1",
+      "authentication": "Authorization: Bearer <key>",
+      "registration_fields": "project; organization optional; exact model/revision; access tier",
+      "representative_routes": "POST /responses; POST /embeddings; POST /moderations; GET /models",
+      "request_response_mapping": "responses: model,input,instructions,max_output_tokens -> output items,usage,input/output tokens; embeddings: model,input -> data[].embedding; moderation: input -> results[]",
+      "lifecycle": "JSON; SSE where supported; stored responses retrieve/delete if enabled",
+      "metering_vector": "input output cached tokens; embedding tokens; tool charges",
+      "custody_qualification": "Check project data residency, regional API host, processing eligibility, tool execution, stored response policy. No remote tools by default.",
+      "dispatch_authorized": false
+    },
+    {
+      "service_id": "openai-audio",
+      "provider": "OpenAI",
+      "candidate_operations": [
+        "TRANSCRIBE",
+        "TTS",
+        "REALTIME_TRANSCRIBE"
+      ],
+      "protocol_family": "MULTIPART_AUDIO",
+      "credential_kind": "API_KEY",
+      "discovery_source": "https://developers.openai.com/api/docs/guides/speech-to-text",
+      "evidence_status": "DOCUMENTED",
+      "source_urls": [
+        "https://developers.openai.com/api/reference/resources/audio/subresources/transcriptions/methods/create",
+        "https://developers.openai.com/api/docs/guides/speech-to-text"
+      ],
+      "base_endpoint_template": "https://api.openai.com/v1",
+      "authentication": "Authorization: Bearer <key>",
+      "registration_fields": "project; exact audio model; response format; realtime entitlement",
+      "representative_routes": "POST /audio/transcriptions; POST /audio/speech; realtime endpoint is separately qualified",
+      "request_response_mapping": "multipart file,model,language and response_format where supported -> text/segments or stream; TTS JSON model,input,voice -> audio bytes",
+      "lifecycle": "HTTP multipart/JSON; realtime WS separately",
+      "metering_vector": "audio seconds or audio tokens; TTS characters/tokens depending on model",
+      "custody_qualification": "Check audio model residency, retention of uploaded files and any realtime session.",
+      "dispatch_authorized": false
+    },
+    {
+      "service_id": "openai-image",
+      "provider": "OpenAI",
+      "candidate_operations": [
+        "IMAGE_GENERATE",
+        "IMAGE_EDIT"
+      ],
+      "protocol_family": "MEDIA_HTTP",
+      "credential_kind": "API_KEY",
+      "discovery_source": "https://developers.openai.com/api/docs/models",
+      "evidence_status": "DOCUMENTED",
+      "source_urls": [
+        "https://developers.openai.com/api/reference/resources/images/methods/generate",
+        "https://developers.openai.com/api/docs/models"
+      ],
+      "base_endpoint_template": "https://api.openai.com/v1",
+      "authentication": "Authorization: Bearer <key>",
+      "registration_fields": "project; exact image model; supported size/quality",
+      "representative_routes": "POST /images/generations; POST /images/edits",
+      "request_response_mapping": "generation JSON model,prompt,size,quality -> image data or URL depending on model; edit multipart input image plus prompt",
+      "lifecycle": "synchronous or streaming per model; fetch output only via approved host",
+      "metering_vector": "image output units or input/output image tokens",
+      "custody_qualification": "Check image input, output, CDN and storage residency; do not assume text residency applies.",
+      "dispatch_authorized": false
+    },
+    {
+      "service_id": "openai-video",
+      "provider": "OpenAI",
+      "candidate_operations": [
+        "VIDEO_GENERATE"
+      ],
+      "protocol_family": "ASYNC_MEDIA",
+      "credential_kind": "API_KEY",
+      "discovery_source": "https://developers.openai.com/api/docs/models",
+      "evidence_status": "DOCUMENTED",
+      "source_urls": [
+        "https://developers.openai.com/api/reference/resources/videos/methods/create"
+      ],
+      "base_endpoint_template": "https://api.openai.com/v1",
+      "authentication": "Authorization: Bearer <key>",
+      "registration_fields": "project; exact video model; asset allowance",
+      "representative_routes": "POST /videos; GET /videos/{video_id}; GET /videos/{video_id}/content",
+      "request_response_mapping": "prompt,model,seconds,size and permitted reference -> job id,status; content -> video bytes",
+      "lifecycle": "asynchronous status polling and content retrieval; delete where supported",
+      "metering_vector": "video seconds/quality/model",
+      "custody_qualification": "Check access and availability; video processing, generated asset storage and retention separately.",
+      "dispatch_authorized": false
+    },
+    {
+      "service_id": "anthropic",
+      "provider": "Anthropic",
+      "candidate_operations": [
+        "REASON",
+        "TEXT",
+        "CODE",
+        "VISION"
+      ],
+      "protocol_family": "MESSAGES",
+      "credential_kind": "API_KEY",
+      "discovery_source": "https://platform.claude.com/docs/en/api/overview",
+      "evidence_status": "DOCUMENTED",
+      "source_urls": [
+        "https://platform.claude.com/docs/en/api/messages/create",
+        "https://platform.claude.com/docs/en/manage-claude/data-residency"
+      ],
+      "base_endpoint_template": "https://api.anthropic.com/v1",
+      "authentication": "x-api-key: <key> or supported OAuth/bearer; anthropic-version pinned to the chosen API contract",
+      "registration_fields": "workspace; organization; model; version header; service tier",
+      "representative_routes": "POST /messages; POST /messages/count_tokens; GET /models",
+      "request_response_mapping": "model,max_tokens,messages,system -> content blocks,stop_reason,usage; tool calls are proposals only",
+      "lifecycle": "JSON or SSE; batch and file APIs separate and opt-in",
+      "metering_vector": "input output cache write/read tokens; tools",
+      "custody_qualification": "Confirm region and processing/retention for chosen version and workspace; disable built-in tools if not qualified. Hosted Claude on Azure or Bedrock is a distinct deployment, not a different underlying family. inference_geo support is model-specific and must be bound to the actual request.",
+      "dispatch_authorized": false
+    },
+    {
+      "service_id": "xai",
+      "provider": "xAI",
+      "candidate_operations": [
+        "REASON",
+        "TEXT",
+        "CODE",
+        "VISION",
+        "IMAGE_GENERATE"
+      ],
+      "protocol_family": "RESPONSES",
+      "credential_kind": "API_KEY",
+      "discovery_source": "https://docs.grok.com/developers",
+      "evidence_status": "DOCUMENTED",
+      "source_urls": [
+        "https://docs.grok.com/developers/rest-api-reference/inference"
+      ],
+      "base_endpoint_template": "https://api.x.ai/v1",
+      "authentication": "Authorization: Bearer <inference key>",
+      "registration_fields": "team; model; scope; separate management key must not be used for inference",
+      "representative_routes": "POST /responses; POST /chat/completions; POST /images/generations; GET /models",
+      "request_response_mapping": "model,input or messages -> output items or choices,usage; image prompt/model -> asset",
+      "lifecycle": "JSON/SSE; image API separate schema",
+      "metering_vector": "input output cached tokens; image units; tool calls",
+      "custody_qualification": "Global host alone proves no location; require provider deployment and tool/CDN restrictions.",
+      "dispatch_authorized": false
+    },
+    {
+      "service_id": "deepseek",
+      "provider": "DeepSeek",
+      "candidate_operations": [
+        "REASON",
+        "TEXT",
+        "CODE"
+      ],
+      "protocol_family": "CHAT",
+      "credential_kind": "API_KEY",
+      "discovery_source": "https://api-docs.deepseek.com/",
+      "evidence_status": "DOCUMENTED",
+      "source_urls": [
+        "https://api-docs.deepseek.com/api/create-chat-completion/",
+        "https://api-docs.deepseek.com/api/list-models/",
+        "https://api-docs.deepseek.com/quick_start/pricing/"
+      ],
+      "base_endpoint_template": "https://api.deepseek.com",
+      "authentication": "Authorization: Bearer <key>",
+      "registration_fields": "account; exact model identifier; budget; context and reasoning settings",
+      "representative_routes": "POST /chat/completions; GET /models",
+      "request_response_mapping": "model,messages,max_tokens,stream -> choices[].message.content or reasoning_content,usage",
+      "lifecycle": "JSON or SSE",
+      "metering_vector": "input cache hit/miss and output tokens",
+      "custody_qualification": "Do not presume geography from API domain; default unknown and exclude restricted data.",
+      "dispatch_authorized": false
+    },
+    {
+      "service_id": "google-gemini",
+      "provider": "Google Gemini",
+      "candidate_operations": [
+        "REASON",
+        "TEXT",
+        "CODE",
+        "VISION",
+        "AUDIO_UNDERSTAND",
+        "VIDEO_UNDERSTAND",
+        "EMBED"
+      ],
+      "protocol_family": "GEMINI",
+      "credential_kind": "API_KEY",
+      "discovery_source": "https://ai.google.dev/gemini-api/docs",
+      "evidence_status": "DOCUMENTED",
+      "source_urls": [
+        "https://aistudio.google.com/api-reference/generate-content",
+        "https://aistudio.google.com/api-reference/models"
+      ],
+      "base_endpoint_template": "https://generativelanguage.googleapis.com/v1beta",
+      "authentication": "x-goog-api-key: <key>",
+      "registration_fields": "AI Studio project; model ID; API version; billing tier",
+      "representative_routes": "POST /models/{model}:generateContent; POST /models/{model}:streamGenerateContent; POST /models/{model}:embedContent; GET /models",
+      "request_response_mapping": "contents[].parts with text or supported inline/file data; generationConfig -> candidates[].content.parts,usageMetadata",
+      "lifecycle": "JSON/SSE; file upload and live API separate",
+      "metering_vector": "modality-specific input output tokens; embeddings; tool calls",
+      "custody_qualification": "Consumer/free or paid API terms differ; no sovereign qualification from API key alone. Verify files, grounding and tools.",
+      "dispatch_authorized": false
+    },
+    {
+      "service_id": "google-vertex",
+      "provider": "Google Cloud",
+      "candidate_operations": [
+        "REASON",
+        "TEXT",
+        "CODE",
+        "VISION",
+        "EMBED",
+        "IMAGE_GENERATE",
+        "VIDEO_GENERATE"
+      ],
+      "protocol_family": "VERTEX",
+      "credential_kind": "OAUTH_SERVICE_ACCOUNT",
+      "discovery_source": "https://cloud.google.com/products/ai",
+      "evidence_status": "DOCUMENTED",
+      "source_urls": [
+        "https://docs.cloud.google.com/gemini-enterprise-agent-platform/reference/rest/v1beta1/projects.locations.publishers.models",
+        "https://docs.cloud.google.com/gemini-enterprise-agent-platform/models/start",
+        "https://docs.cloud.google.com/gemini/platform/resources/locations",
+        "https://docs.cloud.google.com/gemini/platform/resources/data-residency"
+      ],
+      "base_endpoint_template": "https://{location}-aiplatform.googleapis.com/{version}",
+      "authentication": "Authorization: Bearer <Google OAuth access token>",
+      "registration_fields": "project; location; publisher/model; endpoint or deployment; service-account/workload identity",
+      "representative_routes": "POST /projects/{project}/locations/{location}/publishers/{publisher}/models/{model}:generateContent (v1); :predict or :predictLongRunning (version/model-specific); poll operation",
+      "request_response_mapping": "contents and generationConfig or instances/parameters -> candidates or predictions; async operation name and output",
+      "lifecycle": "JSON, SSE or long-running operation; media model schemas separately verified",
+      "metering_vector": "tokens; images; video seconds; GPU/storage",
+      "custody_qualification": "Regional endpoint alone does not prove residency; qualify actual model/feature processing geography, storage, GCS, and long-running operation retention; no global fallback.",
+      "dispatch_authorized": false
+    },
+    {
+      "service_id": "google-stt",
+      "provider": "Google Cloud",
+      "candidate_operations": [
+        "TRANSCRIBE",
+        "REALTIME_TRANSCRIBE"
+      ],
+      "protocol_family": "GOOGLE_SPEECH",
+      "credential_kind": "OAUTH_SERVICE_ACCOUNT",
+      "discovery_source": "https://cloud.google.com/speech-to-text",
+      "evidence_status": "DOCUMENTED",
+      "source_urls": [
+        "https://docs.cloud.google.com/speech-to-text/docs/reference/rest/v2/projects.locations.recognizers/recognize",
+        "https://docs.cloud.google.com/speech-to-text/docs/reference/rest/v2/projects.locations.recognizers/batchRecognize"
+      ],
+      "base_endpoint_template": "https://{qualified-speech-endpoint}/v2",
+      "authentication": "Authorization: Bearer <Google OAuth access token>",
+      "registration_fields": "project; location; recognizer ID; service account; model/language; GCS bucket for batch",
+      "representative_routes": "POST /projects/{project}/locations/{location}/recognizers/{recognizer}:recognize; :batchRecognize; GET operation name; StreamingRecognize gRPC",
+      "request_response_mapping": "config,content or uri -> results[].alternatives; batch files,recognitionOutputConfig -> operation; collect result",
+      "lifecycle": "synchronous or LRO; bidirectional RPC separately",
+      "metering_vector": "audio seconds/channels/model; batch and storage",
+      "custody_qualification": "Use documented regional speech host and recognizer; same-zone GCS and output. Global endpoint not approved by location label alone.",
+      "dispatch_authorized": false
+    },
+    {
+      "service_id": "google-tts",
+      "provider": "Google Cloud",
+      "candidate_operations": [
+        "TTS"
+      ],
+      "protocol_family": "GOOGLE_SPEECH",
+      "credential_kind": "OAUTH_SERVICE_ACCOUNT",
+      "discovery_source": "https://cloud.google.com/text-to-speech",
+      "evidence_status": "DOCUMENTED",
+      "source_urls": [
+        "https://docs.cloud.google.com/text-to-speech/docs/reference/rest/v1/text/synthesize"
+      ],
+      "base_endpoint_template": "https://texttospeech.googleapis.com/v1",
+      "authentication": "Authorization: Bearer <Google OAuth access token>",
+      "registration_fields": "project; voice/language; audio config; eligible region",
+      "representative_routes": "POST /text:synthesize; GET /voices",
+      "request_response_mapping": "input.text or ssml,voice,audioConfig -> audioContent base64",
+      "lifecycle": "synchronous; long audio separate",
+      "metering_vector": "characters or tokens by voice/model",
+      "custody_qualification": "Qualify voice endpoint and audio handling; global default is illustrative not sovereign.",
+      "dispatch_authorized": false
+    },
+    {
+      "service_id": "google-docai",
+      "provider": "Google Cloud",
+      "candidate_operations": [
+        "OCR",
+        "DOCUMENT_EXTRACT"
+      ],
+      "protocol_family": "ASYNC_DOCUMENT",
+      "credential_kind": "OAUTH_SERVICE_ACCOUNT",
+      "discovery_source": "https://cloud.google.com/document-ai",
+      "evidence_status": "DOCUMENTED",
+      "source_urls": [
+        "https://docs.cloud.google.com/document-ai/docs/reference/rest/v1/projects.locations.processors/batchProcess",
+        "https://docs.cloud.google.com/document-ai/docs/setup",
+        "https://docs.cloud.google.com/document-ai/docs/send-request"
+      ],
+      "base_endpoint_template": "https://{location}-documentai.googleapis.com/v1",
+      "authentication": "Authorization: Bearer <Google OAuth access token>",
+      "registration_fields": "project; processor ID/version; location; GCS bucket; IAM role",
+      "representative_routes": "POST /projects/{project}/locations/{location}/processors/{processor}:process; :batchProcess; GET operation name",
+      "request_response_mapping": "rawDocument bytes/mime or GCS reference -> document text,entities,pages; batch -> LRO + GCS output",
+      "lifecycle": "sync or long-running",
+      "metering_vector": "pages and processor type; storage",
+      "custody_qualification": "EU processor location documented for storage/processing; separately verify GCS, client access, support, backups, retention and every hop.",
+      "dispatch_authorized": false
+    },
+    {
+      "service_id": "google-vision",
+      "provider": "Google Cloud",
+      "candidate_operations": [
+        "OCR",
+        "VISION"
+      ],
+      "protocol_family": "DOCUMENT_HTTP",
+      "credential_kind": "OAUTH_SERVICE_ACCOUNT",
+      "discovery_source": "https://cloud.google.com/vision",
+      "evidence_status": "DOCUMENTED",
+      "source_urls": [
+        "https://docs.cloud.google.com/vision/docs/reference/rest/v1/images/annotate"
+      ],
+      "base_endpoint_template": "https://vision.googleapis.com/v1",
+      "authentication": "Authorization: Bearer <Google OAuth access token>",
+      "registration_fields": "project; features; custom endpoint/location if supported",
+      "representative_routes": "POST /images:annotate",
+      "request_response_mapping": "requests[].image.content/uri,features -> responses[].textAnnotations/fullTextAnnotation/labels",
+      "lifecycle": "sync; async image/file routes separately",
+      "metering_vector": "feature invocations and images/pages",
+      "custody_qualification": "Require location-specific feature support and storage proof; do not use global endpoint for restricted data without evidence.",
+      "dispatch_authorized": false
+    },
+    {
+      "service_id": "google-translate",
+      "provider": "Google Cloud",
+      "candidate_operations": [
+        "TRANSLATE"
+      ],
+      "protocol_family": "DOCUMENT_HTTP",
+      "credential_kind": "OAUTH_SERVICE_ACCOUNT",
+      "discovery_source": "https://cloud.google.com/translate",
+      "evidence_status": "DOCUMENTED",
+      "source_urls": [
+        "https://docs.cloud.google.com/translate/docs/reference/rest/v3/projects/translateText"
+      ],
+      "base_endpoint_template": "https://translation.googleapis.com/v3",
+      "authentication": "Authorization: Bearer <Google OAuth access token>",
+      "registration_fields": "project; location; glossary/model; target languages",
+      "representative_routes": "POST /projects/{project}/locations/{location}:translateText; batchTranslateText per location",
+      "request_response_mapping": "contents,sourceLanguageCode,targetLanguageCode,mimeType -> translations[]; batch -> LRO/GCS",
+      "lifecycle": "sync or LRO",
+      "metering_vector": "characters/tokens/model; pages or document units; storage",
+      "custody_qualification": "Check location, glossary, batch object stores and model tier.",
+      "dispatch_authorized": false
+    },
+    {
+      "service_id": "azure-foundry",
+      "provider": "Microsoft Azure",
+      "candidate_operations": [
+        "REASON",
+        "TEXT",
+        "CODE",
+        "VISION",
+        "EMBED",
+        "IMAGE_GENERATE",
+        "TRANSCRIBE",
+        "TTS"
+      ],
+      "protocol_family": "AZURE_DEPLOYMENT",
+      "credential_kind": "KEY_OR_ENTRA",
+      "discovery_source": "https://learn.microsoft.com/en-us/azure/ai-foundry/how-to/integrate-with-other-apps",
+      "evidence_status": "DOCUMENTED",
+      "source_urls": [
+        "https://learn.microsoft.com/en-us/azure/foundry/openai/latest",
+        "https://learn.microsoft.com/en-us/azure/ai-foundry/how-to/integrate-with-other-apps",
+        "https://learn.microsoft.com/en-us/azure/ai-services/openai/how-to/deployment-types"
+      ],
+      "base_endpoint_template": "https://{resource}.openai.azure.com/openai/v1",
+      "authentication": "api-key: <resource key> or Bearer <Entra token> audience https://cognitiveservices.azure.com/.default (verify endpoint)",
+      "registration_fields": "subscription; tenant; resource; region; deployment name; model deployment type; version; key or service principal",
+      "representative_routes": "POST /responses; POST /chat/completions; /embeddings; model-specific /audio/transcriptions and /images/generations only where supported",
+      "request_response_mapping": "OpenAI-like schema but model means Azure deployment; output/usage mapped per API; no automatic cross-resource switch",
+      "lifecycle": "JSON/SSE; audio multipart and image/media per deployment contract",
+      "metering_vector": "tokens; audio units; images; provisioned capacity",
+      "custody_qualification": "Regional vs global/data-zone deployments materially differ. Register actual resource and deployment processing geography, not subscription billing country. Data Zone deploys to a specified zone; Global processing may occur in any supported region. Storage at rest and processing must be assessed independently.",
+      "dispatch_authorized": false
+    },
+    {
+      "service_id": "azure-speech",
+      "provider": "Microsoft Azure",
+      "candidate_operations": [
+        "TRANSCRIBE",
+        "REALTIME_TRANSCRIBE",
+        "TTS"
+      ],
+      "protocol_family": "AZURE_SPEECH",
+      "credential_kind": "KEY_OR_ENTRA",
+      "discovery_source": "https://learn.microsoft.com/en-us/azure/ai-services/speech-service/",
+      "evidence_status": "DOCUMENTED",
+      "source_urls": [
+        "https://learn.microsoft.com/en-us/rest/api/speechtotext/transcriptions/submit?view=rest-speechtotext-2025-10-15",
+        "https://learn.microsoft.com/en-us/azure/ai-services/speech-service/rest-text-to-speech"
+      ],
+      "base_endpoint_template": "https://{region}.api.cognitive.microsoft.com ; https://{region}.tts.speech.microsoft.com",
+      "authentication": "Ocp-Apim-Subscription-Key: <key> or supported bearer/Entra token",
+      "registration_fields": "subscription; resource; region; locale; voice/model; version; input/output Blob containers",
+      "representative_routes": "POST /speechtotext/transcriptions:submit?api-version=2025-10-15; GET returned Location and files; POST /cognitiveservices/v1 on TTS host",
+      "request_response_mapping": "batch JSON contentUrls or container + locale/properties -> created job,self; TTS SSML with output-format header -> audio",
+      "lifecycle": "batch polling/status/file retrieval; fast or realtime STT separately; TTS sync binary",
+      "metering_vector": "audio duration/channels; TTS characters; storage",
+      "custody_qualification": "Check speech regional processing, signed Blob URLs, output location and result retention; no arbitrary URL.",
+      "dispatch_authorized": false
+    },
+    {
+      "service_id": "azure-document",
+      "provider": "Microsoft Azure",
+      "candidate_operations": [
+        "OCR",
+        "DOCUMENT_EXTRACT"
+      ],
+      "protocol_family": "ASYNC_DOCUMENT",
+      "credential_kind": "KEY_OR_ENTRA",
+      "discovery_source": "https://learn.microsoft.com/en-us/azure/ai-services/document-intelligence/",
+      "evidence_status": "DOCUMENTED",
+      "source_urls": [
+        "https://learn.microsoft.com/en-us/azure/ai-services/document-intelligence/quickstarts/get-started-sdks-rest-api?view=doc-intel-4.0.0"
+      ],
+      "base_endpoint_template": "https://{resource}.cognitiveservices.azure.com",
+      "authentication": "Ocp-Apim-Subscription-Key: <key> or supported Entra token",
+      "registration_fields": "resource; region; modelId; API version; storage if used",
+      "representative_routes": "POST /documentintelligence/documentModels/{modelId}:analyze?api-version=2024-11-30; GET /documentintelligence/documentModels/{modelId}/analyzeResults/{resultId}?api-version=2024-11-30",
+      "request_response_mapping": "binary or JSON base64/urlSource as allowed -> Operation-Location; status and analyzeResult documents,pages,fields",
+      "lifecycle": "202 async, poll operation, retrieve; deletion if supported",
+      "metering_vector": "pages/model; optional features",
+      "custody_qualification": "Pin resource+API; enforce same-zone URL/source, poll location, service retention.",
+      "dispatch_authorized": false
+    },
+    {
+      "service_id": "azure-vision",
+      "provider": "Microsoft Azure",
+      "candidate_operations": [
+        "VISION",
+        "OCR"
+      ],
+      "protocol_family": "DOCUMENT_HTTP",
+      "credential_kind": "KEY_OR_ENTRA",
+      "discovery_source": "https://learn.microsoft.com/en-us/azure/ai-services/computer-vision/",
+      "evidence_status": "DOCUMENTED",
+      "source_urls": [
+        "https://learn.microsoft.com/en-us/rest/api/computervision/image-analysis/analyze-image"
+      ],
+      "base_endpoint_template": "https://{resource}.cognitiveservices.azure.com",
+      "authentication": "Ocp-Apim-Subscription-Key: <key> or supported Entra",
+      "registration_fields": "resource; region; features; API version",
+      "representative_routes": "POST /computervision/imageanalysis:analyze?api-version=2024-02-01&features={features} (version route must match selected reference)",
+      "request_response_mapping": "binary or JSON URL -> requested feature objects and metadata",
+      "lifecycle": "sync; version-specific",
+      "metering_vector": "image and feature transaction",
+      "custody_qualification": "Check current version availability and model/feature custody; no public URL storage by default.",
+      "dispatch_authorized": false
+    },
+    {
+      "service_id": "azure-translator",
+      "provider": "Microsoft Azure",
+      "candidate_operations": [
+        "TRANSLATE"
+      ],
+      "protocol_family": "DOCUMENT_HTTP",
+      "credential_kind": "KEY_OR_ENTRA",
+      "discovery_source": "https://learn.microsoft.com/en-us/azure/ai-services/translator/",
+      "evidence_status": "DOCUMENTED",
+      "source_urls": [
+        "https://learn.microsoft.com/en-gb/azure/ai-services/translator/text-translation/quickstart/rest-api",
+        "https://learn.microsoft.com/en-us/azure/ai-services/translator/document-translation/latest/rest-api/guide-overview"
+      ],
+      "base_endpoint_template": "https://api.cognitive.microsofttranslator.com ; https://{resource}.cognitiveservices.azure.com",
+      "authentication": "Ocp-Apim-Subscription-Key and region header where required; supported bearer alternatives",
+      "registration_fields": "subscription; regional/custom resource; source/target language; glossary; storage",
+      "representative_routes": "POST /translate?api-version=3.0&to={language}; POST /translator/document:translate?api-version=2026-03-01; batch document operations per version",
+      "request_response_mapping": "JSON array Text -> translations; document multipart -> translated file or batch job",
+      "lifecycle": "sync text/document; batch async with Blob",
+      "metering_vector": "characters; document/custom-model units; storage",
+      "custody_qualification": "Global translator not automatically zonal. Verify regional resource, translation model and input/output containers.",
+      "dispatch_authorized": false
+    },
+    {
+      "service_id": "azure-search",
+      "provider": "Microsoft Azure",
+      "candidate_operations": [
+        "SEARCH",
+        "RETRIEVE"
+      ],
+      "protocol_family": "SEARCH_HTTP",
+      "credential_kind": "KEY_OR_ENTRA",
+      "discovery_source": "https://learn.microsoft.com/en-us/azure/search/",
+      "evidence_status": "DOCUMENTED",
+      "source_urls": [
+        "https://learn.microsoft.com/en-us/rest/api/searchservice/indexer-operations",
+        "https://learn.microsoft.com/azure/search/search-security-api-keys"
+      ],
+      "base_endpoint_template": "https://{service}.search.windows.net",
+      "authentication": "api-key: <query key> or scoped Entra bearer; never admin key for read-only",
+      "registration_fields": "search resource; region; index; API version; query role",
+      "representative_routes": "POST /indexes/{index}/docs/search?api-version={version}; GET /indexes/{index}/docs/{key}?api-version={version}",
+      "request_response_mapping": "search,filter,top or vectorQueries where supported -> value[] with scores/documents",
+      "lifecycle": "sync; index ingestion separate restricted role",
+      "metering_vector": "service capacity/SU; semantic ranking and embedding add-ons",
+      "custody_qualification": "Index and integrated vectorizer locations, private data and indexing/backup policy; no uncontrolled connector.",
+      "dispatch_authorized": false
+    },
+    {
+      "service_id": "aws-bedrock",
+      "provider": "Amazon AWS",
+      "candidate_operations": [
+        "REASON",
+        "TEXT",
+        "CODE",
+        "VISION",
+        "EMBED",
+        "IMAGE_GENERATE",
+        "VIDEO_GENERATE"
+      ],
+      "protocol_family": "BEDROCK",
+      "credential_kind": "SIGV4_OR_BEARER",
+      "discovery_source": "https://docs.aws.amazon.com/bedrock/latest/userguide/models-supported.html",
+      "evidence_status": "DOCUMENTED",
+      "source_urls": [
+        "https://docs.aws.amazon.com/bedrock/latest/APIReference/API_runtime_Converse.html",
+        "https://docs.aws.amazon.com/bedrock/latest/APIReference/API_runtime_StartAsyncInvoke.html",
+        "https://docs.aws.amazon.com/bedrock/latest/userguide/models-endpoint-availability.html",
+        "https://docs.aws.amazon.com/bedrock/latest/userguide/inference-profiles-support.html"
+      ],
+      "base_endpoint_template": "https://bedrock-runtime.{region}.amazonaws.com",
+      "authentication": "AWS SigV4 signing service bedrock; supported Bedrock bearer API keys where documented",
+      "registration_fields": "AWS account; IAM role/session credentials or scoped bearer; region; modelId/inference profile; output bucket",
+      "representative_routes": "POST /model/{modelId}/converse; /model/{modelId}/invoke; /async-invoke; GetAsyncInvoke; model availability discovery",
+      "request_response_mapping": "messages,system,inferenceConfig -> output.message.content,usage,metrics; invoke provider-specific body; async outputDataConfig -> invocationArn",
+      "lifecycle": "sync/stream or async S3",
+      "metering_vector": "tokens/images/video units; provisioned throughput; storage",
+      "custody_qualification": "No global endpoint/fallback or cross-region profile unless all destinations qualified; verify model vendor, S3, logs and guardrails. Resolve actual GetInferenceProfile destinations from each source region.",
+      "dispatch_authorized": false
+    },
+    {
+      "service_id": "aws-transcribe",
+      "provider": "Amazon AWS",
+      "candidate_operations": [
+        "TRANSCRIBE",
+        "REALTIME_TRANSCRIBE"
+      ],
+      "protocol_family": "AWS_JOB",
+      "credential_kind": "SIGV4",
+      "discovery_source": "https://docs.aws.amazon.com/transcribe/",
+      "evidence_status": "DOCUMENTED",
+      "source_urls": [
+        "https://docs.aws.amazon.com/transcribe/latest/APIReference/API_StartTranscriptionJob.html",
+        "https://docs.aws.amazon.com/transcribe/latest/APIReference/API_GetTranscriptionJob.html"
+      ],
+      "base_endpoint_template": "https://transcribe.{region}.amazonaws.com",
+      "authentication": "AWS SigV4 service transcribe; session token if temporary",
+      "registration_fields": "account; role; region; input/output S3/KMS; language; unique job name",
+      "representative_routes": "AWS JSON StartTranscriptionJob; GetTranscriptionJob; DeleteTranscriptionJob; streaming separate StartStreamTranscription",
+      "request_response_mapping": "TranscriptionJobName,Media.MediaFileUri,LanguageCode/identify-language settings,OutputBucketName -> TranscriptionJob; poll status then transcript URI",
+      "lifecycle": "submit/poll/collect; stream separately",
+      "metering_vector": "audio seconds/channels; storage",
+      "custody_qualification": "Mandate approved output bucket and KMS, not default unmanaged output; pin streaming endpoint independently.",
+      "dispatch_authorized": false
+    },
+    {
+      "service_id": "aws-polly",
+      "provider": "Amazon AWS",
+      "candidate_operations": [
+        "TTS"
+      ],
+      "protocol_family": "AWS_BINARY",
+      "credential_kind": "SIGV4",
+      "discovery_source": "https://docs.aws.amazon.com/polly/",
+      "evidence_status": "DOCUMENTED",
+      "source_urls": [
+        "https://docs.aws.amazon.com/polly/latest/APIReference/API_SynthesizeSpeech.html"
+      ],
+      "base_endpoint_template": "https://polly.{region}.amazonaws.com",
+      "authentication": "AWS SigV4 service polly",
+      "registration_fields": "account; role; region; engine; voice; output format",
+      "representative_routes": "POST /v1/speech (SynthesizeSpeech); DescribeVoices; long synthesis task separately",
+      "request_response_mapping": "Text,VoiceId,OutputFormat,Engine -> audio stream; speech marks if requested",
+      "lifecycle": "sync bytes; async task for longer jobs",
+      "metering_vector": "characters/engine; storage for async",
+      "custody_qualification": "Regional engine/voice support, S3 for long output and key policy.",
+      "dispatch_authorized": false
+    },
+    {
+      "service_id": "aws-textract",
+      "provider": "Amazon AWS",
+      "candidate_operations": [
+        "OCR",
+        "DOCUMENT_EXTRACT"
+      ],
+      "protocol_family": "AWS_JOB",
+      "credential_kind": "SIGV4",
+      "discovery_source": "https://docs.aws.amazon.com/textract/",
+      "evidence_status": "DOCUMENTED",
+      "source_urls": [
+        "https://docs.aws.amazon.com/textract/latest/APIReference/API_StartDocumentAnalysis.html"
+      ],
+      "base_endpoint_template": "https://textract.{region}.amazonaws.com",
+      "authentication": "AWS SigV4 service textract",
+      "registration_fields": "account; role; region; input/output S3; KMS; feature types",
+      "representative_routes": "AWS JSON AnalyzeDocument/DetectDocumentText; StartDocumentAnalysis; GetDocumentAnalysis",
+      "request_response_mapping": "Document bytes or S3Object,FeatureTypes -> Blocks; async DocumentLocation -> JobId; paginate NextToken",
+      "lifecycle": "sync or async poll; SNS optional and must be qualified",
+      "metering_vector": "pages and analysis features; storage",
+      "custody_qualification": "Input/output S3, SNS/SQS, KMS and regional endpoint; no cross-zone callback.",
+      "dispatch_authorized": false
+    },
+    {
+      "service_id": "aws-rekognition",
+      "provider": "Amazon AWS",
+      "candidate_operations": [
+        "VISION",
+        "VIDEO_UNDERSTAND"
+      ],
+      "protocol_family": "AWS_JOB",
+      "credential_kind": "SIGV4",
+      "discovery_source": "https://docs.aws.amazon.com/rekognition/",
+      "evidence_status": "DOCUMENTED",
+      "source_urls": [
+        "https://docs.aws.amazon.com/rekognition/latest/APIReference/API_StartLabelDetection.html"
+      ],
+      "base_endpoint_template": "https://rekognition.{region}.amazonaws.com",
+      "authentication": "AWS SigV4 service rekognition",
+      "registration_fields": "account; role; region; S3; operation",
+      "representative_routes": "AWS JSON DetectLabels; StartLabelDetection; GetLabelDetection",
+      "request_response_mapping": "image bytes or S3Object; video Video.S3Object -> JobId; labels with timestamps",
+      "lifecycle": "sync images; async video; paginate results",
+      "metering_vector": "images/video minutes; feature units",
+      "custody_qualification": "Qualify S3/KMS and notifications; no biometric identification beyond separately authorised specifications.",
+      "dispatch_authorized": false
+    },
+    {
+      "service_id": "aws-translate",
+      "provider": "Amazon AWS",
+      "candidate_operations": [
+        "TRANSLATE"
+      ],
+      "protocol_family": "AWS_JSON",
+      "credential_kind": "SIGV4",
+      "discovery_source": "https://docs.aws.amazon.com/translate/",
+      "evidence_status": "DOCUMENTED",
+      "source_urls": [
+        "https://docs.aws.amazon.com/translate/latest/APIReference/API_TranslateText.html"
+      ],
+      "base_endpoint_template": "https://translate.{region}.amazonaws.com",
+      "authentication": "AWS SigV4 service translate",
+      "registration_fields": "account; role; region; language; terminology",
+      "representative_routes": "AWS JSON TranslateText; StartTextTranslationJob/DescribeTextTranslationJob separately",
+      "request_response_mapping": "Text,SourceLanguageCode,TargetLanguageCode -> TranslatedText,language codes",
+      "lifecycle": "sync or batch S3",
+      "metering_vector": "characters; storage",
+      "custody_qualification": "Check regional language/model and terminology storage; batch requires same-zone buckets.",
+      "dispatch_authorized": false
+    },
+    {
+      "service_id": "aws-comprehend",
+      "provider": "Amazon AWS",
+      "candidate_operations": [
+        "CLASSIFY",
+        "ENTITY_EXTRACT"
+      ],
+      "protocol_family": "AWS_JSON",
+      "credential_kind": "SIGV4",
+      "discovery_source": "https://docs.aws.amazon.com/comprehend/",
+      "evidence_status": "DOCUMENTED",
+      "source_urls": [
+        "https://docs.aws.amazon.com/comprehend/latest/APIReference/API_DetectEntities.html"
+      ],
+      "base_endpoint_template": "https://comprehend.{region}.amazonaws.com",
+      "authentication": "AWS SigV4 service comprehend",
+      "registration_fields": "account; role; region; feature/model or endpoint ARN",
+      "representative_routes": "AWS JSON DetectEntities; DetectSentiment; ClassifyDocument for custom classifier",
+      "request_response_mapping": "Text,LanguageCode -> Entities with offsets/scores; classification -> Classes/Labels",
+      "lifecycle": "sync or batch job per operation",
+      "metering_vector": "text units/characters; custom endpoint hours",
+      "custody_qualification": "Check regional model endpoints and S3/KMS for batch; feature and custom classifier contracts separately qualified.",
+      "dispatch_authorized": false
+    },
+    {
+      "service_id": "oci-genai",
+      "provider": "Oracle Cloud",
+      "candidate_operations": [
+        "REASON",
+        "TEXT",
+        "EMBED"
+      ],
+      "protocol_family": "OCI_SIGNATURE",
+      "credential_kind": "SIGNING_KEY",
+      "discovery_source": "https://docs.oracle.com/en-us/iaas/Content/generative-ai/",
+      "evidence_status": "DOCUMENTED",
+      "source_urls": [
+        "https://docs.oracle.com/en-us/iaas/Content/generative-ai/openai-compatible-api.htm",
+        "https://docs.oracle.com/en-us/iaas/Content/generative-ai/chat-completions-api.htm"
+      ],
+      "base_endpoint_template": "https://inference.generativeai.{region}.oci.oraclecloud.com/openai/v1",
+      "authentication": "OCI API key/IAM session for compatible API; OCI request signing for native inference",
+      "registration_fields": "tenancy; compartment; user/principal; region; model or endpoint OCID; credential kind",
+      "representative_routes": "POST /chat/completions; POST /responses; native Chat/EmbedText separate API",
+      "request_response_mapping": "model,messages or input -> choices/output items and usage; native format differs",
+      "lifecycle": "JSON/SSE; native route per model",
+      "metering_vector": "tokens; dedicated cluster hours",
+      "custody_qualification": "Explicit OCI region, compartment, hosted family and endpoint; native signatures and key lifecycle distinct.",
+      "dispatch_authorized": false
+    },
+    {
+      "service_id": "oci-speech",
+      "provider": "Oracle Cloud",
+      "candidate_operations": [
+        "TRANSCRIBE"
+      ],
+      "protocol_family": "OCI_SIGNATURE",
+      "credential_kind": "SIGNING_KEY",
+      "discovery_source": "https://docs.oracle.com/en/cloud/paas/application-integration/integrations-user/oci-ai-services-category.html",
+      "evidence_status": "DOCUMENTED",
+      "source_urls": [
+        "https://docs.oracle.com/iaas/Content/speech/using/create-trans-job.htm",
+        "https://docs.oracle.com/en-us/iaas/api/"
+      ],
+      "base_endpoint_template": "https://{OCI Speech regional endpoint from API reference}",
+      "authentication": "OCI HTTP signature or authorized instance/resource principal",
+      "registration_fields": "tenancy; compartment; region; input/output Object Storage; speech model",
+      "representative_routes": "CreateTranscriptionJob; GetTranscriptionJob; DeleteTranscriptionJob (resolve current REST path from API schema)",
+      "request_response_mapping": "inputLocation,outputLocation,model/language -> job id,status; collect text from approved bucket",
+      "lifecycle": "asynchronous jobs",
+      "metering_vector": "audio duration and storage",
+      "custody_qualification": "Resolve registered regional API host and object storage/KMS; no guessed REST path.",
+      "dispatch_authorized": false
+    },
+    {
+      "service_id": "oci-docvision",
+      "provider": "Oracle Cloud",
+      "candidate_operations": [
+        "OCR",
+        "DOCUMENT_EXTRACT",
+        "VISION"
+      ],
+      "protocol_family": "OCI_SIGNATURE",
+      "credential_kind": "SIGNING_KEY",
+      "discovery_source": "https://docs.oracle.com/en/cloud/paas/application-integration/integrations-user/oci-ai-services-category.html",
+      "evidence_status": "DOCUMENTED",
+      "source_urls": [
+        "https://docs.oracle.com/en-us/iaas/Content/document-understanding/using/api_models.htm",
+        "https://docs.oracle.com/en-us/iaas/api/"
+      ],
+      "base_endpoint_template": "https://{OCI Document/Vision regional endpoint from API reference}",
+      "authentication": "OCI HTTP signature/instance principal",
+      "registration_fields": "tenancy; compartment; region; feature/pretrained/custom model; object storage",
+      "representative_routes": "AnalyzeDocument or CreateProcessorJob/GetProcessorJob; Vision AnalyzeImage/CreateImageJob (verify operation schema)",
+      "request_response_mapping": "document/image inline or object location and features -> structured result or jobId then output",
+      "lifecycle": "sync/async",
+      "metering_vector": "pages/images/features; object storage",
+      "custody_qualification": "Separate Document Understanding and Vision resource hosts in actual registrations; no arbitrary URLs.",
+      "dispatch_authorized": false
+    },
+    {
+      "service_id": "oci-language",
+      "provider": "Oracle Cloud",
+      "candidate_operations": [
+        "TRANSLATE",
+        "CLASSIFY",
+        "ENTITY_EXTRACT"
+      ],
+      "protocol_family": "OCI_SIGNATURE",
+      "credential_kind": "SIGNING_KEY",
+      "discovery_source": "https://docs.oracle.com/en/cloud/paas/application-integration/integrations-user/oci-ai-services-category.html",
+      "evidence_status": "DOCUMENTED",
+      "source_urls": [
+        "https://docs.oracle.com/en-us/iaas/Content/language/using/translate-text.htm",
+        "https://docs.oracle.com/en-us/iaas/api/"
+      ],
+      "base_endpoint_template": "https://{OCI Language regional endpoint from API reference}",
+      "authentication": "OCI HTTP signature/instance principal",
+      "registration_fields": "tenancy; compartment; region; model endpoint; source/target languages",
+      "representative_routes": "BatchLanguageTranslation; entity/classification operation contracts from Language API",
+      "request_response_mapping": "documents with keys/text/language and target language -> translated documents/results",
+      "lifecycle": "sync batch request; async document job separate",
+      "metering_vector": "text characters/units",
+      "custody_qualification": "Verify service/location and storage before processing.",
+      "dispatch_authorized": false
+    },
+    {
+      "service_id": "ibm-watsonx",
+      "provider": "IBM",
+      "candidate_operations": [
+        "REASON",
+        "TEXT",
+        "CODE",
+        "EMBED"
+      ],
+      "protocol_family": "IAM_HTTP",
+      "credential_kind": "IAM_API_KEY",
+      "discovery_source": "https://www.ibm.com/docs/en/watsonx",
+      "evidence_status": "DOCUMENTED",
+      "source_urls": [
+        "https://cloud.ibm.com/docs/apis/watsonx-ai"
+      ],
+      "base_endpoint_template": "https://{region}.ml.cloud.ibm.com",
+      "authentication": "Authorization: Bearer <IBM IAM access token minted from API key>",
+      "registration_fields": "account; project_id or space_id; region; model_id; version date",
+      "representative_routes": "POST /ml/v1/text/generation?version={date}; /ml/v1/text/chat; /ml/v1/text/embeddings",
+      "request_response_mapping": "model_id,project_id/space_id,input/messages/inputs -> results or choices/embedding,counts",
+      "lifecycle": "JSON/SSE where supported",
+      "metering_vector": "tokens/resource units; deployment capacity",
+      "custody_qualification": "Check IAM token endpoint, regional instance and foundation-model processing agreement.",
+      "dispatch_authorized": false
+    },
+    {
+      "service_id": "ibm-speech",
+      "provider": "IBM",
+      "candidate_operations": [
+        "TRANSCRIBE",
+        "TTS"
+      ],
+      "protocol_family": "IAM_HTTP",
+      "credential_kind": "IAM_API_KEY",
+      "discovery_source": "https://www.ibm.com/docs/en/speech-to-text",
+      "evidence_status": "DOCUMENTED",
+      "source_urls": [
+        "https://cloud.ibm.com/docs/apis/speech-to-text?locale=en",
+        "https://cloud.ibm.com/docs/text-to-speech?topic=text-to-speech-usingHTTP"
+      ],
+      "base_endpoint_template": "https://{speech-service-instance-url}",
+      "authentication": "Authorization: Bearer <IBM IAM token>; API-key Basic only in supported flows",
+      "registration_fields": "service instance URL; region; API key; model/voice; content type",
+      "representative_routes": "POST /v1/recognize; POST /v1/synthesize; GET /v1/voices on TTS instance",
+      "request_response_mapping": "audio bytes and model settings -> results[].alternatives; text JSON/SSML -> binary",
+      "lifecycle": "sync; WS where supported",
+      "metering_vector": "audio minutes; characters",
+      "custody_qualification": "STT and TTS instances separate; qualify data logging/retention and location.",
+      "dispatch_authorized": false
+    },
+    {
+      "service_id": "alibaba-modelstudio",
+      "provider": "Alibaba Cloud",
+      "candidate_operations": [
+        "REASON",
+        "TEXT",
+        "CODE",
+        "VISION",
+        "EMBED",
+        "TRANSCRIBE",
+        "TTS",
+        "IMAGE_GENERATE",
+        "VIDEO_GENERATE"
+      ],
+      "protocol_family": "DASHSCOPE",
+      "credential_kind": "API_KEY",
+      "discovery_source": "https://www.alibabacloud.com/help/en/model-studio/models",
+      "evidence_status": "DOCUMENTED",
+      "source_urls": [
+        "https://www.alibabacloud.com/help/en/model-studio/qwen-api-via-openai-chat-completions",
+        "https://www.alibabacloud.com/help/en/model-studio/wan-video-to-video-api-reference",
+        "https://www.alibabacloud.com/help/en/model-studio/manage-asynchronous-tasks"
+      ],
+      "base_endpoint_template": "https://{WorkspaceId}.{region}.maas.aliyuncs.com",
+      "authentication": "Authorization: Bearer <Model Studio API key>; X-DashScope-Async when documented",
+      "registration_fields": "workspace; region; model ID; scope; native vs compatible API",
+      "representative_routes": "POST /compatible-mode/v1/chat/completions; POST /api/v1/services/aigc/video-generation/video-synthesis; GET /api/v1/tasks/{task_id}; image/audio model-specific",
+      "request_response_mapping": "messages -> choices/usage; native model,input,parameters -> output.task_id/result; asset URLs",
+      "lifecycle": "JSON or SSE/WS/async per operation",
+      "metering_vector": "tokens; audio seconds/characters; images/video duration",
+      "custody_qualification": "Region and routing modes specific to workspace; no automatic model routing on restricted data.",
+      "dispatch_authorized": false
+    },
+    {
+      "service_id": "mistral",
+      "provider": "Mistral AI",
+      "candidate_operations": [
+        "REASON",
+        "TEXT",
+        "CODE",
+        "EMBED",
+        "OCR",
+        "DOCUMENT_EXTRACT",
+        "TRANSCRIBE",
+        "TTS"
+      ],
+      "protocol_family": "MISTRAL",
+      "credential_kind": "API_KEY",
+      "discovery_source": "https://docs.mistral.ai/api",
+      "evidence_status": "DOCUMENTED",
+      "source_urls": [
+        "https://docs.mistral.ai/api",
+        "https://docs.mistral.ai/studio/audio/speech-to-text/transcribe-files",
+        "https://docs.mistral.ai/inference/pricing",
+        "https://docs.mistral.ai/inference/regional-inference"
+      ],
+      "base_endpoint_template": "https://api.mistral.ai/v1",
+      "authentication": "Authorization: Bearer <key>",
+      "registration_fields": "workspace; exact model; endpoint/compliance tier; output language",
+      "representative_routes": "POST /chat/completions; /embeddings; /ocr; /audio/transcriptions; /audio/speech; GET /models",
+      "request_response_mapping": "JSON model,messages/input/document -> choices,data,pages; audio multipart -> text/segments; TTS response bytes",
+      "lifecycle": "sync JSON/multipart, SSE where supported; batch jobs separate",
+      "metering_vector": "input output tokens; pages; audio minutes; TTS characters",
+      "custody_qualification": "Establish contract/processing location and file retention; provider headquarters insufficient. api.eu.mistral.ai offers EU/EFTA locations; non-EU EFTA territories are not automatically UKEU.",
+      "dispatch_authorized": false
+    },
+    {
+      "service_id": "cohere",
+      "provider": "Cohere",
+      "candidate_operations": [
+        "REASON",
+        "TEXT",
+        "EMBED",
+        "RERANK"
+      ],
+      "protocol_family": "COHERE",
+      "credential_kind": "API_KEY",
+      "discovery_source": "https://docs.cohere.com/docs/models",
+      "evidence_status": "DOCUMENTED",
+      "source_urls": [
+        "https://docs.cohere.com/reference/rerank",
+        "https://docs.cohere.com/v2/docs/rag-complete-example"
+      ],
+      "base_endpoint_template": "https://api.cohere.com/v2",
+      "authentication": "Authorization: Bearer <key>",
+      "registration_fields": "account; model; deployment platform; context and output options",
+      "representative_routes": "POST /chat; /embed; /rerank",
+      "request_response_mapping": "model,messages -> message and usage; texts,input_type,embedding_types -> embeddings; query,documents,top_n -> result indices/scores",
+      "lifecycle": "sync/SSE where documented",
+      "metering_vector": "tokens; rerank search units; embeddings",
+      "custody_qualification": "Separate hosted SaaS and private deployments; data custody for retrieval documents.",
+      "dispatch_authorized": false
+    },
+    {
+      "service_id": "huggingface",
+      "provider": "Hugging Face",
+      "candidate_operations": [
+        "REASON",
+        "TEXT",
+        "CODE",
+        "EMBED",
+        "TRANSCRIBE",
+        "TTS",
+        "IMAGE_GENERATE",
+        "VISION",
+        "CLASSIFY"
+      ],
+      "protocol_family": "HF_ROUTER",
+      "credential_kind": "API_KEY",
+      "discovery_source": "https://huggingface.co/docs/inference-providers/en/index",
+      "evidence_status": "DOCUMENTED",
+      "source_urls": [
+        "https://huggingface.co/docs/inference-providers/index",
+        "https://huggingface.co/docs/huggingface_hub/main/guides/inference"
+      ],
+      "base_endpoint_template": "https://router.huggingface.co/v1",
+      "authentication": "Authorization: Bearer <HF token with inference permissions>",
+      "registration_fields": "HF account/org; exact model; explicitly pinned provider; endpoint; permitted billing mode",
+      "representative_routes": "POST /chat/completions; GET /models; other task routes per provider-specific REST contract",
+      "request_response_mapping": "model,messages -> choices/usage; other tasks may be binary or model-specific JSON",
+      "lifecycle": "JSON/SSE; task-specific media",
+      "metering_vector": "tokens/images/compute by downstream supplier; HF charges",
+      "custody_qualification": "Router is a third party hop; no automatic provider selection, no unverified supplier/fallback; dedicated Inference Endpoint separately.",
+      "dispatch_authorized": false
+    },
+    {
+      "service_id": "openrouter",
+      "provider": "OpenRouter",
+      "candidate_operations": [
+        "REASON",
+        "TEXT",
+        "CODE",
+        "VISION",
+        "EMBED",
+        "RERANK"
+      ],
+      "protocol_family": "ROUTER",
+      "credential_kind": "API_KEY",
+      "discovery_source": "https://openrouter.ai/docs/guides/get-started/sovereign-ai",
+      "evidence_status": "DOCUMENTED",
+      "source_urls": [
+        "https://openrouter.ai/docs/guides/get-started/sovereign-ai",
+        "https://openrouter.ai/business/eu/"
+      ],
+      "base_endpoint_template": "https://openrouter.ai/api/v1 or qualified regional host",
+      "authentication": "Authorization: Bearer <key>",
+      "registration_fields": "account; business/enterprise or BYOK; explicit underlying model and endpoint; data collection controls",
+      "representative_routes": "POST /chat/completions; GET /models; other supported endpoints separately",
+      "request_response_mapping": "model,messages,provider order/allowlist and no fallback -> choices,usage; provider metadata for audit",
+      "lifecycle": "JSON/SSE; do not assume batch or media regional",
+      "metering_vector": "tokens; provider and routing/tool fees",
+      "custody_qualification": "EU-labelled service can include Switzerland; confirm UK/EU-only exact route and all hops. Disable automatic fallback and unqualified tools.",
+      "dispatch_authorized": false
+    },
+    {
+      "service_id": "groq",
+      "provider": "Groq",
+      "candidate_operations": [
+        "REASON",
+        "TEXT",
+        "CODE",
+        "TRANSCRIBE",
+        "TTS"
+      ],
+      "protocol_family": "CHAT_AUDIO",
+      "credential_kind": "API_KEY",
+      "discovery_source": "https://huggingface.co/docs/huggingface_hub/package_reference/inference_client",
+      "evidence_status": "DOCUMENTED",
+      "source_urls": [
+        "https://console.groq.com/docs/api-reference",
+        "https://console.groq.com/docs/speech-to-text",
+        "https://console.groq.com/docs/text-to-speech/"
+      ],
+      "base_endpoint_template": "https://api.groq.com/openai/v1",
+      "authentication": "Authorization: Bearer <key>",
+      "registration_fields": "project; model; supported language/voice; retention policy",
+      "representative_routes": "POST /chat/completions; /audio/transcriptions; /audio/speech; GET /models",
+      "request_response_mapping": "OpenAI-like JSON and multipart; output choices,usage,transcript/audio bytes",
+      "lifecycle": "JSON/SSE or multipart/binary",
+      "metering_vector": "tokens; audio seconds; TTS characters/tokens",
+      "custody_qualification": "Verify deployment and data lifecycle independently; not all models support every route.",
+      "dispatch_authorized": false
+    },
+    {
+      "service_id": "together",
+      "provider": "Together AI",
+      "candidate_operations": [
+        "REASON",
+        "TEXT",
+        "CODE",
+        "EMBED",
+        "IMAGE_GENERATE"
+      ],
+      "protocol_family": "CHAT_MEDIA",
+      "credential_kind": "API_KEY",
+      "discovery_source": "https://huggingface.co/docs/huggingface_hub/package_reference/inference_client",
+      "evidence_status": "DOCUMENTED",
+      "source_urls": [
+        "https://docs.together.ai/reference/chat-completions"
+      ],
+      "base_endpoint_template": "https://api.together.xyz/v1",
+      "authentication": "Authorization: Bearer <key>",
+      "registration_fields": "account; project/deployment; model identifier; dedicated/serverless",
+      "representative_routes": "POST /chat/completions; embedding/image endpoints separately confirm current schema",
+      "request_response_mapping": "model,messages,max_tokens -> choices,usage; embeddings/image schemas separate",
+      "lifecycle": "JSON/SSE; media per model",
+      "metering_vector": "tokens, images or dedicated GPU hours",
+      "custody_qualification": "Qualify actual host and selected model endpoint; dedicated deployment separate custody.",
+      "dispatch_authorized": false
+    },
+    {
+      "service_id": "fireworks",
+      "provider": "Fireworks AI",
+      "candidate_operations": [
+        "REASON",
+        "TEXT",
+        "CODE",
+        "EMBED",
+        "TRANSCRIBE"
+      ],
+      "protocol_family": "CHAT_AUDIO",
+      "credential_kind": "API_KEY",
+      "discovery_source": "https://huggingface.co/docs/huggingface_hub/package_reference/inference_client",
+      "evidence_status": "DOCUMENTED",
+      "source_urls": [
+        "https://docs.fireworks.ai/api-reference/post-chatcompletions",
+        "https://docs.fireworks.ai/"
+      ],
+      "base_endpoint_template": "https://api.fireworks.ai/inference/v1",
+      "authentication": "Authorization: Bearer <key>",
+      "registration_fields": "account; model path; deployment; region; audio endpoint if available",
+      "representative_routes": "POST /chat/completions; embeddings/audio use separate documented endpoints",
+      "request_response_mapping": "model,messages -> choices,usage; audio endpoint multipart only when verified",
+      "lifecycle": "JSON/SSE; audio separate",
+      "metering_vector": "tokens; audio/compute units per service",
+      "custody_qualification": "Check model deployment, separate media hosts and region; no assumption from compatibility.",
+      "dispatch_authorized": false
+    },
+    {
+      "service_id": "cerebras",
+      "provider": "Cerebras",
+      "candidate_operations": [
+        "REASON",
+        "TEXT",
+        "CODE"
+      ],
+      "protocol_family": "CHAT",
+      "credential_kind": "API_KEY",
+      "discovery_source": "https://huggingface.co/docs/huggingface_hub/package_reference/inference_client",
+      "evidence_status": "DOCUMENTED",
+      "source_urls": [
+        "https://inference-docs.cerebras.ai/api-reference/chat-completions"
+      ],
+      "base_endpoint_template": "https://api.cerebras.ai/v1",
+      "authentication": "Authorization: Bearer <key>",
+      "registration_fields": "account; model; service tier",
+      "representative_routes": "POST /chat/completions; GET /models",
+      "request_response_mapping": "model,messages -> choices,usage; stream chunks",
+      "lifecycle": "JSON/SSE",
+      "metering_vector": "tokens or reserved capacity",
+      "custody_qualification": "Check region and deployment policy, no task capability beyond qualified model.",
+      "dispatch_authorized": false
+    },
+    {
+      "service_id": "sambanova",
+      "provider": "SambaNova",
+      "candidate_operations": [
+        "REASON",
+        "TEXT",
+        "CODE"
+      ],
+      "protocol_family": "CHAT",
+      "credential_kind": "API_KEY",
+      "discovery_source": "https://huggingface.co/docs/huggingface_hub/package_reference/inference_client",
+      "evidence_status": "DOCUMENTED",
+      "source_urls": [
+        "https://cloud.sambanova.ai/dashboard",
+        "https://docs.sambanova.ai/docs/en/integrations/vscode"
+      ],
+      "base_endpoint_template": "https://api.sambanova.ai/v1",
+      "authentication": "Authorization: Bearer <key>",
+      "registration_fields": "account; model; cloud vs private stack",
+      "representative_routes": "POST /chat/completions; GET /models",
+      "request_response_mapping": "model,messages -> choices,usage",
+      "lifecycle": "JSON/SSE",
+      "metering_vector": "tokens or dedicated capacity",
+      "custody_qualification": "Private stack host is separately registered; no automatic location assumption.",
+      "dispatch_authorized": false
+    },
+    {
+      "service_id": "deepinfra",
+      "provider": "DeepInfra",
+      "candidate_operations": [
+        "REASON",
+        "TEXT",
+        "CODE",
+        "EMBED",
+        "TRANSCRIBE",
+        "IMAGE_GENERATE"
+      ],
+      "protocol_family": "HOSTED_INFERENCE",
+      "credential_kind": "API_KEY",
+      "discovery_source": "https://huggingface.co/docs/huggingface_hub/package_reference/inference_client",
+      "evidence_status": "DOCUMENTED",
+      "source_urls": [
+        "https://docs.deepinfra.com/chat/overview"
+      ],
+      "base_endpoint_template": "https://api.deepinfra.com/v1/openai",
+      "authentication": "Authorization: Bearer <key>",
+      "registration_fields": "account; model; exact inference API and version",
+      "representative_routes": "POST /chat/completions; native/model-specific inference routes separate",
+      "request_response_mapping": "model,messages -> choices,usage; media endpoints require model's API page",
+      "lifecycle": "JSON/SSE; model-dependent",
+      "metering_vector": "tokens; media/compute by model",
+      "custody_qualification": "Verify actual host and downstream provider/model processing.",
+      "dispatch_authorized": false
+    },
+    {
+      "service_id": "nvidia-nim",
+      "provider": "NVIDIA",
+      "candidate_operations": [
+        "REASON",
+        "TEXT",
+        "CODE",
+        "EMBED",
+        "RERANK",
+        "VISION"
+      ],
+      "protocol_family": "HOSTED_INFERENCE",
+      "credential_kind": "API_KEY",
+      "discovery_source": "https://build.nvidia.com/",
+      "evidence_status": "DOCUMENTED",
+      "source_urls": [
+        "https://docs.api.nvidia.com/nim/reference/llm-apis"
+      ],
+      "base_endpoint_template": "https://integrate.api.nvidia.com/v1 or approved self-hosted NIM",
+      "authentication": "Authorization: Bearer <NVIDIA API key> for hosted; local auth separately",
+      "registration_fields": "hosted account or private deployment; model; NIM version; resource capacity",
+      "representative_routes": "POST /chat/completions; embedding/reranking endpoints defined by model card",
+      "request_response_mapping": "model,messages -> choices/usage; model-specific input/output formats",
+      "lifecycle": "JSON/SSE where supported",
+      "metering_vector": "tokens or deployed GPU capacity",
+      "custody_qualification": "Hosted service and private NIM are distinct; check telemetry/model licensing, registry pulls and data path.",
+      "dispatch_authorized": false
+    },
+    {
+      "service_id": "replicate",
+      "provider": "Replicate",
+      "candidate_operations": [
+        "REASON",
+        "TEXT",
+        "TRANSCRIBE",
+        "TTS",
+        "IMAGE_GENERATE",
+        "IMAGE_EDIT",
+        "VIDEO_GENERATE"
+      ],
+      "protocol_family": "ASYNC_MODEL",
+      "credential_kind": "API_KEY",
+      "discovery_source": "https://huggingface.co/docs/huggingface_hub/package_reference/inference_client",
+      "evidence_status": "DOCUMENTED",
+      "source_urls": [
+        "https://replicate.com/docs/reference/http/",
+        "https://replicate.com/docs/topics/predictions/create-a-prediction/"
+      ],
+      "base_endpoint_template": "https://api.replicate.com/v1",
+      "authentication": "Authorization: Bearer <key>",
+      "registration_fields": "account; model owner/name/version or deployment; approved output host",
+      "representative_routes": "POST /predictions or /models/{owner}/{name}/predictions; GET /predictions/{id}; POST /predictions/{id}/cancel",
+      "request_response_mapping": "version/input or model input -> id,status,output,metrics; output may be URL array",
+      "lifecycle": "async polling or Prefer wait; webhooks normally disabled",
+      "metering_vector": "per prediction, output or compute seconds (model-specific)",
+      "custody_qualification": "Qualify provider/model/deployment and external input/output URLs, retention.",
+      "dispatch_authorized": false
+    },
+    {
+      "service_id": "fal",
+      "provider": "fal.ai",
+      "candidate_operations": [
+        "IMAGE_GENERATE",
+        "IMAGE_EDIT",
+        "VIDEO_GENERATE",
+        "TRANSCRIBE",
+        "TTS"
+      ],
+      "protocol_family": "ASYNC_MEDIA",
+      "credential_kind": "API_KEY",
+      "discovery_source": "https://huggingface.co/docs/huggingface_hub/package_reference/inference_client",
+      "evidence_status": "DOCUMENTED",
+      "source_urls": [
+        "https://fal.ai/docs/documentation/model-apis/inference/queue"
+      ],
+      "base_endpoint_template": "https://queue.fal.run",
+      "authentication": "Authorization: Key <key>",
+      "registration_fields": "account; endpoint model ID; revision; input/output storage",
+      "representative_routes": "POST /{model-id}; GET /{model-id}/requests/{id}/status; GET /{model-id}/requests/{id}; cancel per API",
+      "request_response_mapping": "model-specific JSON -> request_id/status_url/response_url; result media references",
+      "lifecycle": "async queue/status/result; direct endpoint separately",
+      "metering_vector": "images, video seconds, compute/per model",
+      "custody_qualification": "Pin queue and result hosts, storage and downstream models; do not follow URLs unchecked.",
+      "dispatch_authorized": false
+    },
+    {
+      "service_id": "baseten",
+      "provider": "Baseten",
+      "candidate_operations": [
+        "REASON",
+        "TEXT",
+        "TRANSCRIBE",
+        "VISION"
+      ],
+      "protocol_family": "HOSTED_INFERENCE",
+      "credential_kind": "API_KEY",
+      "discovery_source": "https://huggingface.co/docs/huggingface_hub/package_reference/inference_client",
+      "evidence_status": "DOCUMENTED",
+      "source_urls": [
+        "https://docs.baseten.co/inference/calling-your-model"
+      ],
+      "base_endpoint_template": "https://model-{model_id}.api.baseten.co",
+      "authentication": "Authorization: Api-Key <key>",
+      "registration_fields": "account; model ID; deployment ID/environment; Truss schema/version",
+      "representative_routes": "POST /production/predict or /deployment/{deployment_id}/predict per deployed model URL",
+      "request_response_mapping": "custom JSON request and response contract; validate schema from deployment",
+      "lifecycle": "sync or streaming/model-specific async",
+      "metering_vector": "deployment GPU/CPU seconds; reserved capacity",
+      "custody_qualification": "User deployment region, worker and autoscaling, logging and artifact storage.",
+      "dispatch_authorized": false
+    },
+    {
+      "service_id": "novita",
+      "provider": "Novita AI",
+      "candidate_operations": [
+        "REASON",
+        "TEXT",
+        "IMAGE_GENERATE"
+      ],
+      "protocol_family": "HOSTED_INFERENCE",
+      "credential_kind": "API_KEY",
+      "discovery_source": "https://huggingface.co/docs/huggingface_hub/package_reference/inference_client",
+      "evidence_status": "DOCUMENTED",
+      "source_urls": [
+        "https://blogs.novita.ai/typingmind-novita-ai-integration/",
+        "https://novita.ai/docs/api-reference/model-apis-glm-image"
+      ],
+      "base_endpoint_template": "https://api.novita.ai/openai/v1 ; https://api.novita.ai/v3",
+      "authentication": "Authorization: Bearer <key>",
+      "registration_fields": "account; model; LLM vs media endpoint",
+      "representative_routes": "POST /chat/completions on OpenAI host; POST /async/glm-image on media base; task result per API",
+      "request_response_mapping": "messages -> choices/usage; model-specific image config -> task_id, poll result",
+      "lifecycle": "sync/SSE or async media",
+      "metering_vector": "tokens; images/compute units",
+      "custody_qualification": "Separate media and LLM custody, regional deployment and result host.",
+      "dispatch_authorized": false
+    },
+    {
+      "service_id": "nebius",
+      "provider": "Nebius",
+      "candidate_operations": [
+        "REASON",
+        "TEXT",
+        "EMBED",
+        "IMAGE_GENERATE"
+      ],
+      "protocol_family": "HOSTED_INFERENCE",
+      "credential_kind": "API_KEY",
+      "discovery_source": "https://huggingface.co/docs/huggingface_hub/package_reference/inference_client",
+      "evidence_status": "DOCUMENTED",
+      "source_urls": [
+        "https://docs.tokenfactory.nebius.com/quickstart",
+        "https://docs.tokenfactory.nebius.com/data-lab/batch-inference"
+      ],
+      "base_endpoint_template": "https://api.tokenfactory.nebius.com/v1",
+      "authentication": "Authorization: Bearer <key>",
+      "registration_fields": "Token Factory account; model; project; service tier",
+      "representative_routes": "POST /chat/completions; other operations verify endpoint and model",
+      "request_response_mapping": "OpenAI-compatible messages -> choices/usage; batch per separate API",
+      "lifecycle": "JSON/SSE; batch separate",
+      "metering_vector": "tokens, reserved throughput or model-specific units",
+      "custody_qualification": "Verify exact processing region, batch files and any external storage.",
+      "dispatch_authorized": false
+    },
+    {
+      "service_id": "featherless",
+      "provider": "Featherless AI",
+      "candidate_operations": [
+        "REASON",
+        "TEXT",
+        "CODE"
+      ],
+      "protocol_family": "HOSTED_INFERENCE",
+      "credential_kind": "API_KEY",
+      "discovery_source": "https://huggingface.co/docs/huggingface_hub/package_reference/inference_client",
+      "evidence_status": "DOCUMENTED",
+      "source_urls": [
+        "https://featherless.ai/docs/completions",
+        "https://featherless.ai/docs/api-overview-and-common-options",
+        "https://featherless.ai/docs/api-reference-models"
+      ],
+      "base_endpoint_template": "https://api.featherless.ai/v1",
+      "authentication": "Authorization: Bearer <key>",
+      "registration_fields": "account plan; exact model; tier/concurrency",
+      "representative_routes": "POST /chat/completions; GET /models; GET /plan",
+      "request_response_mapping": "model,messages -> choices/usage; plan and model metadata",
+      "lifecycle": "JSON/SSE",
+      "metering_vector": "subscription limits/concurrency or current tariff",
+      "custody_qualification": "Documentation of no logs does not establish location. Verify actual operator and processing.",
+      "dispatch_authorized": false
+    },
+    {
+      "service_id": "ovhcloud",
+      "provider": "OVHcloud",
+      "candidate_operations": [
+        "REASON",
+        "TEXT",
+        "EMBED"
+      ],
+      "protocol_family": "HOSTED_INFERENCE",
+      "credential_kind": "API_KEY",
+      "discovery_source": "https://huggingface.co/docs/huggingface_hub/package_reference/inference_client",
+      "evidence_status": "DOCUMENTED",
+      "source_urls": [
+        "https://docs.ovhcloud.com/en/guides/public-cloud/ai-machine-learning/ai-endpoints-responses-api",
+        "https://docs.ovhcloud.com/en/guides/public-cloud/ai-machine-learning/ai-endpoints-function-calling"
+      ],
+      "base_endpoint_template": "https://oai.endpoints.kepler.ai.cloud.ovh.net/v1",
+      "authentication": "Authorization: Bearer <AI Endpoints access token>",
+      "registration_fields": "Public Cloud project; exact model; region/cluster; access token",
+      "representative_routes": "POST /chat/completions; POST /responses (compatible models); other endpoints per catalogue",
+      "request_response_mapping": "model,messages/input -> choices/output,usage",
+      "lifecycle": "JSON/SSE",
+      "metering_vector": "tokens; model-specific compute",
+      "custody_qualification": "Verify actual cluster and regional data custody; endpoint name not sufficient.",
+      "dispatch_authorized": false
+    },
+    {
+      "service_id": "scaleway",
+      "provider": "Scaleway",
+      "candidate_operations": [
+        "REASON",
+        "TEXT",
+        "EMBED"
+      ],
+      "protocol_family": "HOSTED_INFERENCE",
+      "credential_kind": "API_KEY",
+      "discovery_source": "https://huggingface.co/docs/huggingface_hub/package_reference/inference_client",
+      "evidence_status": "DOCUMENTED",
+      "source_urls": [
+        "https://www.scaleway.com/en/docs/generative-apis/api-cli/using-chat-api/"
+      ],
+      "base_endpoint_template": "https://api.scaleway.ai/v1",
+      "authentication": "Authorization: Bearer <secret API key>",
+      "registration_fields": "organization/project; model; service region and scope",
+      "representative_routes": "POST /chat/completions; embeddings separately verify current schema",
+      "request_response_mapping": "model,messages -> choices and usage",
+      "lifecycle": "JSON/SSE",
+      "metering_vector": "tokens or compute",
+      "custody_qualification": "Qualify actual model provider, location and any add-ons.",
+      "dispatch_authorized": false
+    },
+    {
+      "service_id": "nscale",
+      "provider": "Nscale",
+      "candidate_operations": [
+        "REASON",
+        "TEXT",
+        "IMAGE_GENERATE"
+      ],
+      "protocol_family": "HOSTED_INFERENCE",
+      "credential_kind": "API_KEY",
+      "discovery_source": "https://huggingface.co/docs/huggingface_hub/package_reference/inference_client",
+      "evidence_status": "DOCUMENTED",
+      "source_urls": [
+        "https://docs.nscale.com/api-reference/inference/create-a-chat-completion"
+      ],
+      "base_endpoint_template": "https://inference.api.nscale.com/v1",
+      "authentication": "Authorization: Bearer <token>",
+      "registration_fields": "account; model/deployment; region; endpoint; API product",
+      "representative_routes": "POST /chat/completions; media operation needs separate reference and qualification",
+      "request_response_mapping": "model,messages,stream -> choices,usage; partial completion or stream error possible",
+      "lifecycle": "JSON/SSE; handle missing terminal marker on error",
+      "metering_vector": "tokens or GPU capacity per product; verify tariff",
+      "custody_qualification": "Shared API does not prove accelerator location; pin deployment, model, processing, logs, volumes and fallback.",
+      "dispatch_authorized": false
+    },
+    {
+      "service_id": "wavespeed",
+      "provider": "WaveSpeed",
+      "candidate_operations": [
+        "IMAGE_GENERATE",
+        "VIDEO_GENERATE"
+      ],
+      "protocol_family": "ASYNC_MEDIA",
+      "credential_kind": "API_KEY",
+      "discovery_source": "https://huggingface.co/docs/huggingface_hub/package_reference/inference_client",
+      "evidence_status": "DOCUMENTED",
+      "source_urls": [
+        "https://wavespeed.ai/docs/predictions-api",
+        "https://wavespeed.ai/docs/get-result"
+      ],
+      "base_endpoint_template": "https://api.wavespeed.ai/api/v3",
+      "authentication": "Authorization: Bearer <key>",
+      "registration_fields": "account; model endpoint; output specs",
+      "representative_routes": "POST /predictions or provider catalogue model-specific submit; GET /predictions/{task-id}/result",
+      "request_response_mapping": "model-specific input -> task-id; status and output URLs",
+      "lifecycle": "async polling; no callback unless separately qualified",
+      "metering_vector": "per generation, media duration or model tariff",
+      "custody_qualification": "Pin input/output asset hosts and provider's actual compute region.",
+      "dispatch_authorized": false
+    },
+    {
+      "service_id": "publicai",
+      "provider": "PublicAI",
+      "candidate_operations": [
+        "REASON",
+        "TEXT"
+      ],
+      "protocol_family": "HOSTED_INFERENCE",
+      "credential_kind": "API_KEY",
+      "discovery_source": "https://huggingface.co/docs/huggingface_hub/package_reference/inference_client",
+      "evidence_status": "DOCUMENTED",
+      "source_urls": [
+        "https://platform.publicai.co/api/~endpoints",
+        "https://platform.publicai.co/api/~schemas",
+        "https://platform.publicai.co/inference-partners-faq"
+      ],
+      "base_endpoint_template": "https://api.publicai.co/v1",
+      "authentication": "Authorization: Bearer <key>",
+      "registration_fields": "account; gateway; pinned model and underlying provider; deployment evidence",
+      "representative_routes": "GET /models; POST /chat/completions",
+      "request_response_mapping": "model,messages -> choices[],usage",
+      "lifecycle": "JSON/SSE according to selected model",
+      "metering_vector": "tokens or service plan; verify tariff",
+      "custody_qualification": "Worldwide inference partners and gateway failover: restricted payload excluded until all underlying hops pinned and individually qualified.",
+      "dispatch_authorized": false
+    },
+    {
+      "service_id": "zai",
+      "provider": "Z.ai",
+      "candidate_operations": [
+        "REASON",
+        "TEXT",
+        "CODE",
+        "VISION"
+      ],
+      "protocol_family": "CHAT",
+      "credential_kind": "API_KEY",
+      "discovery_source": "https://huggingface.co/docs/huggingface_hub/package_reference/inference_client",
+      "evidence_status": "DOCUMENTED",
+      "source_urls": [
+        "https://docs.z.ai/api-reference/llm/chat-completion"
+      ],
+      "base_endpoint_template": "https://api.z.ai/api/paas/v4",
+      "authentication": "Authorization: Bearer <key>",
+      "registration_fields": "account; model; API product; rate tier",
+      "representative_routes": "POST /chat/completions",
+      "request_response_mapping": "model,messages -> choices,usage; SSE when stream true",
+      "lifecycle": "JSON/SSE",
+      "metering_vector": "tokens",
+      "custody_qualification": "Check dedicated/coding plans and actual underlying processing, no presumption about region.",
+      "dispatch_authorized": false
+    },
+    {
+      "service_id": "deepgram",
+      "provider": "Deepgram",
+      "candidate_operations": [
+        "TRANSCRIBE",
+        "REALTIME_TRANSCRIBE",
+        "TTS"
+      ],
+      "protocol_family": "SPEECH_HTTP",
+      "credential_kind": "API_KEY",
+      "discovery_source": "https://developers.deepgram.com/reference/speech-to-text/listen-pre-recorded",
+      "evidence_status": "DOCUMENTED",
+      "source_urls": [
+        "https://developers.deepgram.com/reference/speech-to-text/listen-pre-recorded",
+        "https://developers.deepgram.com/reference/speech-to-text/listen-streaming",
+        "https://developers.deepgram.com/trust-security/your-data"
+      ],
+      "base_endpoint_template": "https://api.deepgram.com/v1 or https://api.eu.deepgram.com/v1",
+      "authentication": "Authorization: Token <key> or authorized bearer token flow",
+      "registration_fields": "project; region-specific endpoint if offered; model; language; diarization/features",
+      "representative_routes": "POST /listen?model={model}; WSS /listen for streaming; POST /speak for supported TTS",
+      "request_response_mapping": "audio binary or JSON url -> results.channels[].alternatives words/transcript; streaming events; TTS text -> bytes",
+      "lifecycle": "sync or websocket; callbacks default off",
+      "metering_vector": "audio duration/channels; TTS characters",
+      "custody_qualification": "Verify regional host and processing/storage; don't leak audio via URL or unqualified callback. Global endpoint has no residency guarantee; regional host AND mip_opt_out=true required for full in-region guarantee per provider. EU excludes Whisper; recheck model/feature coverage.",
+      "dispatch_authorized": false
+    },
+    {
+      "service_id": "assemblyai",
+      "provider": "AssemblyAI",
+      "candidate_operations": [
+        "TRANSCRIBE",
+        "REALTIME_TRANSCRIBE"
+      ],
+      "protocol_family": "ASYNC_SPEECH",
+      "credential_kind": "API_KEY",
+      "discovery_source": "https://www.assemblyai.com/docs/pre-recorded-audio/label-speakers",
+      "evidence_status": "DOCUMENTED",
+      "source_urls": [
+        "https://www.assemblyai.com/docs/pre-recorded-audio/check-transcript-status",
+        "https://www.assemblyai.com/docs/pre-recorded-audio/label-speakers",
+        "https://www.assemblyai.com/docs/pre-recorded-audio/select-the-region"
+      ],
+      "base_endpoint_template": "https://api.assemblyai.com/v2 or https://api.eu.assemblyai.com/v2",
+      "authentication": "Authorization: <API key> (not assumed Bearer)",
+      "registration_fields": "account; model; locale; speaker labels; storage region",
+      "representative_routes": "POST /upload; POST /transcript; GET /transcript/{id}; DELETE /transcript/{id} per API",
+      "request_response_mapping": "audio bytes -> upload_url; audio_url and options -> id,status; completed -> text,words,utterances",
+      "lifecycle": "upload/submit/poll/delete; realtime separate",
+      "metering_vector": "audio duration; additional features",
+      "custody_qualification": "EU pre-recorded endpoint documented; separately verify streaming, model coverage, upload, provider storage, generated transcript and deletion.",
+      "dispatch_authorized": false
+    },
+    {
+      "service_id": "elevenlabs",
+      "provider": "ElevenLabs",
+      "candidate_operations": [
+        "TRANSCRIBE",
+        "TTS",
+        "DUB",
+        "SOUND_GENERATE",
+        "MUSIC_GENERATE"
+      ],
+      "protocol_family": "SPEECH_HTTP",
+      "credential_kind": "API_KEY",
+      "discovery_source": "https://elevenlabs.io/docs/api-reference",
+      "evidence_status": "DOCUMENTED",
+      "source_urls": [
+        "https://elevenlabs.io/docs/api-reference/speech-to-text/convert",
+        "https://elevenlabs.io/docs/api-reference"
+      ],
+      "base_endpoint_template": "https://api.elevenlabs.io/v1",
+      "authentication": "xi-api-key: <key>",
+      "registration_fields": "workspace; model; voice ID and consent; plan; output format",
+      "representative_routes": "POST /speech-to-text; POST /text-to-speech/{voice_id}; dubbing/sound-effects/music routes from exact product reference",
+      "request_response_mapping": "multipart file,model_id -> text,words,speaker tags; TTS JSON text,model_id -> binary; dub -> project/job",
+      "lifecycle": "sync/stream, dubbing async",
+      "metering_vector": "audio minutes, text characters, credits or music seconds",
+      "custody_qualification": "Check retention/logging and processing per product, voice authorisation, separate media assets/jobs.",
+      "dispatch_authorized": false
+    },
+    {
+      "service_id": "luma",
+      "provider": "Luma AI",
+      "candidate_operations": [
+        "IMAGE_GENERATE",
+        "VIDEO_GENERATE"
+      ],
+      "protocol_family": "ASYNC_MEDIA",
+      "credential_kind": "API_KEY",
+      "discovery_source": "https://docs.lumalabs.ai/docs/api",
+      "evidence_status": "DOCUMENTED",
+      "source_urls": [
+        "https://docs.lumalabs.ai/docs/api",
+        "https://docs.lumalabs.ai/docs/image-generation",
+        "https://docs.lumalabs.ai/docs/video-generation"
+      ],
+      "base_endpoint_template": "https://api.lumalabs.ai/dream-machine/v1",
+      "authentication": "Authorization: Bearer <key>",
+      "registration_fields": "account; exact API family (legacy Dream Machine vs current Luma Agents); model; media parameters",
+      "representative_routes": "POST /generations/image; POST /generations (video documented legacy); GET /generations/{id}",
+      "request_response_mapping": "prompt,model,aspect_ratio and references -> id,state,assets; collect output URLs",
+      "lifecycle": "async polling; legacy API compatibility must be rechecked",
+      "metering_vector": "images or video seconds/credits per model",
+      "custody_qualification": "Current Luma guidance points to Agents API; do not assume legacy routes enabled. CDN assets and region separately qualify.",
+      "dispatch_authorized": false
+    },
+    {
+      "service_id": "runway",
+      "provider": "Runway",
+      "candidate_operations": [
+        "IMAGE_GENERATE",
+        "VIDEO_GENERATE"
+      ],
+      "protocol_family": "ASYNC_MEDIA",
+      "credential_kind": "API_KEY",
+      "discovery_source": "https://docs.runwayml.com/",
+      "evidence_status": "DOCUMENTED",
+      "source_urls": [
+        "https://docs.dev.runwayml.com/api/",
+        "https://docs.dev.runwayml.com/assets/inputs/"
+      ],
+      "base_endpoint_template": "https://api.dev.runwayml.com/v1",
+      "authentication": "Authorization: Bearer <key>; X-Runway-Version pinned from API reference",
+      "registration_fields": "organization/workspace; model; version; output dimensions/duration",
+      "representative_routes": "POST /image_to_video; /text_to_image or other current operation per reference; GET /tasks/{id}; DELETE /tasks/{id} where supported",
+      "request_response_mapping": "model,promptText,promptImage,ratio,duration -> id; task status and output URLs",
+      "lifecycle": "async tasks poll and collect",
+      "metering_vector": "credits per generated image/video second/model",
+      "custody_qualification": "Check product version and result URL custody, input reference licences and storage.",
+      "dispatch_authorized": false
+    },
+    {
+      "service_id": "bfl",
+      "provider": "Black Forest Labs",
+      "candidate_operations": [
+        "IMAGE_GENERATE",
+        "IMAGE_EDIT"
+      ],
+      "protocol_family": "ASYNC_MEDIA",
+      "credential_kind": "API_KEY",
+      "discovery_source": "https://docs.bfl.ai/",
+      "evidence_status": "DOCUMENTED",
+      "source_urls": [
+        "https://docs.bfl.ai/api-reference/utility/get-result"
+      ],
+      "base_endpoint_template": "https://api.bfl.ai/v1",
+      "authentication": "x-key: <key>",
+      "registration_fields": "account; FLUX model route; region-specific service if offered",
+      "representative_routes": "POST /{model-route}; GET /get_result?id={id} or verified polling_url",
+      "request_response_mapping": "prompt,width,height,input_image where supported -> id,polling_url; status,result.sample",
+      "lifecycle": "async polling; result URL short-lived",
+      "metering_vector": "images/pixels/credits per model",
+      "custody_qualification": "Actual model route verified per generation/edit; poll URL and output host require allowlist.",
+      "dispatch_authorized": false
+    },
+    {
+      "service_id": "stability",
+      "provider": "Stability AI",
+      "candidate_operations": [
+        "IMAGE_GENERATE",
+        "IMAGE_EDIT"
+      ],
+      "protocol_family": "MEDIA_HTTP",
+      "credential_kind": "API_KEY",
+      "discovery_source": "https://platform.stability.ai/docs",
+      "evidence_status": "DOCUMENTED",
+      "source_urls": [
+        "https://platform.stability.ai/docs/api-reference/",
+        "https://platform.stability.ai/pricing"
+      ],
+      "base_endpoint_template": "https://api.stability.ai/v2beta",
+      "authentication": "Authorization: Bearer <key>",
+      "registration_fields": "account; model/engine/route; output format",
+      "representative_routes": "POST /stable-image/generate/core; edit routes per API",
+      "request_response_mapping": "multipart prompt,output_format,model-specific image -> image bytes or JSON/base64; async where documented",
+      "lifecycle": "sync media; async other products",
+      "metering_vector": "credits by operation/model; current published rate must be fetched",
+      "custody_qualification": "Prove hosted processing and output facilities; don't infer region.",
+      "dispatch_authorized": false
+    },
+    {
+      "service_id": "perplexity",
+      "provider": "Perplexity",
+      "candidate_operations": [
+        "SEARCH",
+        "REASON",
+        "TEXT"
+      ],
+      "protocol_family": "SEARCH_HTTP",
+      "credential_kind": "API_KEY",
+      "discovery_source": "https://docs.perplexity.ai/",
+      "evidence_status": "DOCUMENTED",
+      "source_urls": [
+        "https://docs.perplexity.ai/docs/agent-api/quickstart",
+        "https://docs.perplexity.ai/docs/agent-api/openai-compatibility",
+        "https://docs.perplexity.ai/docs/search/quickstart"
+      ],
+      "base_endpoint_template": "https://api.perplexity.ai",
+      "authentication": "Authorization: Bearer <key>",
+      "registration_fields": "project; API type; pinned model/provider; approved tools and search",
+      "representative_routes": "POST /search; POST /v1/agent (alias /v1/responses); GET /v1/models",
+      "request_response_mapping": "search query,max_results -> results[] title,url,snippet; agent model,input -> response status,output[],usage",
+      "lifecycle": "JSON; agent SSE where supported",
+      "metering_vector": "requests; tokens; search/context tool charges",
+      "custody_qualification": "Do not hardcode retired Sonar path. Automatic model selection, search/tool egress and all underlying providers require qualification; disable unapproved tools.",
+      "dispatch_authorized": false
+    },
+    {
+      "service_id": "tavily",
+      "provider": "Tavily",
+      "candidate_operations": [
+        "SEARCH",
+        "WEB_EXTRACT"
+      ],
+      "protocol_family": "SEARCH_HTTP",
+      "credential_kind": "API_KEY",
+      "discovery_source": "https://docs.tavily.com/",
+      "evidence_status": "DOCUMENTED",
+      "source_urls": [
+        "https://docs.tavily.com/documentation/api-reference/endpoint/search"
+      ],
+      "base_endpoint_template": "https://api.tavily.com",
+      "authentication": "Authorization: Bearer <key>",
+      "registration_fields": "project; endpoint search/extract; depth; budget",
+      "representative_routes": "POST /search; POST /extract per API",
+      "request_response_mapping": "query,search_depth,max_results -> results,url,content,score; extract input URLs -> extracted text",
+      "lifecycle": "sync; crawl separate",
+      "metering_vector": "credits per search/extract and mode",
+      "custody_qualification": "Search sends query externally; strip private text; query and web extraction hosts are distinct data paths.",
+      "dispatch_authorized": false
+    },
+    {
+      "service_id": "brave",
+      "provider": "Brave Search",
+      "candidate_operations": [
+        "SEARCH"
+      ],
+      "protocol_family": "SEARCH_HTTP",
+      "credential_kind": "API_KEY",
+      "discovery_source": "https://api.search.brave.com/app/documentation",
+      "evidence_status": "DOCUMENTED",
+      "source_urls": [
+        "https://api-dashboard.search.brave.com/documentation/services/web-search",
+        "https://api-dashboard.search.brave.com/documentation/quickstart"
+      ],
+      "base_endpoint_template": "https://api.search.brave.com/res/v1",
+      "authentication": "X-Subscription-Token: <key>",
+      "registration_fields": "account; plan; endpoint; search parameters",
+      "representative_routes": "GET /web/search?q={query}; context/news/image/video routes separately",
+      "request_response_mapping": "query parameters -> web.results and other result types",
+      "lifecycle": "sync JSON",
+      "metering_vector": "requests and API tier",
+      "custody_qualification": "Assess query sensitivity; no private identifiers; verify logging/caching.",
+      "dispatch_authorized": false
+    },
+    {
+      "service_id": "exa",
+      "provider": "Exa",
+      "candidate_operations": [
+        "SEARCH",
+        "WEB_EXTRACT"
+      ],
+      "protocol_family": "SEARCH_HTTP",
+      "credential_kind": "API_KEY",
+      "discovery_source": "https://docs.exa.ai/",
+      "evidence_status": "DOCUMENTED",
+      "source_urls": [
+        "https://exa.ai/docs/reference/search"
+      ],
+      "base_endpoint_template": "https://api.exa.ai",
+      "authentication": "x-api-key: <key>",
+      "registration_fields": "account; search mode; content retrieval settings",
+      "representative_routes": "POST /search; POST /contents",
+      "request_response_mapping": "query,type,numResults,contents -> results[].url,text,highlights; contents fetch by ID/URL",
+      "lifecycle": "sync; agent/batch separate",
+      "metering_vector": "search requests and content retrieval units",
+      "custody_qualification": "Query, follow-on crawling and results processing require separate evidence.",
+      "dispatch_authorized": false
+    },
+    {
+      "service_id": "deepl",
+      "provider": "DeepL",
+      "candidate_operations": [
+        "TRANSLATE"
+      ],
+      "protocol_family": "DOCUMENT_HTTP",
+      "credential_kind": "API_KEY",
+      "discovery_source": "https://developers.deepl.com/docs",
+      "evidence_status": "DOCUMENTED",
+      "source_urls": [
+        "https://developers.deepl.com/api-reference/translate/request-translation"
+      ],
+      "base_endpoint_template": "https://api.deepl.com/v2 or https://api-free.deepl.com/v2",
+      "authentication": "Authorization: DeepL-Auth-Key <key>",
+      "registration_fields": "paid/free plan; target language; glossary/model; retention terms",
+      "representative_routes": "POST /translate; POST /document; GET or POST document status/result per reference; GET /usage",
+      "request_response_mapping": "text[],target_lang -> translations[].text,billed_characters where supported; document -> document_id/document_key and result",
+      "lifecycle": "sync text, async documents",
+      "metering_vector": "characters; document minimum charges",
+      "custody_qualification": "Different free/pro or enterprise terms; document upload/output retention and contractual location.",
+      "dispatch_authorized": false
+    },
+    {
+      "service_id": "voyage",
+      "provider": "Voyage AI",
+      "candidate_operations": [
+        "EMBED",
+        "RERANK"
+      ],
+      "protocol_family": "VECTOR_HTTP",
+      "credential_kind": "API_KEY",
+      "discovery_source": "https://docs.voyageai.com/",
+      "evidence_status": "DOCUMENTED",
+      "source_urls": [
+        "https://docs.voyageai.com/reference/embeddings-api",
+        "https://docs.voyageai.com/reference/reranker-api"
+      ],
+      "base_endpoint_template": "https://api.voyageai.com/v1",
+      "authentication": "Authorization: Bearer <key>",
+      "registration_fields": "account; model; input type; dimension; provider host if via Azure",
+      "representative_routes": "POST /embeddings; POST /rerank",
+      "request_response_mapping": "input[],model,input_type -> data[].embedding; query,documents,model -> data[].index/relevance_score",
+      "lifecycle": "sync; batch separate",
+      "metering_vector": "tokens; rerank documents/tokens",
+      "custody_qualification": "Vectors are derived data still in zone; pin hosting and retrieval corpus restrictions.",
+      "dispatch_authorized": false
+    },
+    {
+      "service_id": "jina",
+      "provider": "Jina AI",
+      "candidate_operations": [
+        "EMBED",
+        "RERANK",
+        "WEB_EXTRACT"
+      ],
+      "protocol_family": "VECTOR_HTTP",
+      "credential_kind": "API_KEY",
+      "discovery_source": "https://jina.ai/",
+      "evidence_status": "DOCUMENTED",
+      "source_urls": [
+        "https://jina.ai/embeddings/",
+        "https://jina.ai/reranker/",
+        "https://jina.ai/reader/"
+      ],
+      "base_endpoint_template": "https://api.jina.ai/v1 ; https://r.jina.ai",
+      "authentication": "Authorization: Bearer <key>",
+      "registration_fields": "account; model; task mode; endpoint; target source allowlist",
+      "representative_routes": "POST /embeddings; POST /rerank; Reader URL path via approved target",
+      "request_response_mapping": "model,input -> embeddings; model,query,documents -> ranked indices; reader -> extracted text",
+      "lifecycle": "sync",
+      "metering_vector": "input/output tokens according to product",
+      "custody_qualification": "Reader proxy accesses external target; never supply secrets in URLs; embedding/vector residency separately.",
+      "dispatch_authorized": false
+    },
+    {
+      "service_id": "mathpix",
+      "provider": "Mathpix",
+      "candidate_operations": [
+        "OCR",
+        "DOCUMENT_EXTRACT"
+      ],
+      "protocol_family": "DOCUMENT_HTTP",
+      "credential_kind": "KEY_PAIR",
+      "discovery_source": "https://docs.mathpix.com/",
+      "evidence_status": "DOCUMENTED",
+      "source_urls": [
+        "https://docs.mathpix.com/reference/authentication",
+        "https://docs.mathpix.com/reference/post-v3-pdf",
+        "https://docs.mathpix.com/concepts/eu-data-residency"
+      ],
+      "base_endpoint_template": "https://api.mathpix.com/v3 or https://eu.api.mathpix.com/v3 if eligible",
+      "authentication": "app_id: <id>; app_key: <secret>",
+      "registration_fields": "application; regional host; OCR or PDF contract; plan",
+      "representative_routes": "POST /text; POST /pdf; GET /pdf/{pdf_id}; result format routes per API",
+      "request_response_mapping": "image src/base64 or PDF multipart -> text/LaTeX or pdf_id; poll status, collect conversion",
+      "lifecycle": "sync image; async PDF",
+      "metering_vector": "images/pages/document units",
+      "custody_qualification": "EU endpoint documented but check feature parity, data retention, logs, support, conversion output and corpus.",
+      "dispatch_authorized": false
+    },
+    {
+      "service_id": "mindee",
+      "provider": "Mindee",
+      "candidate_operations": [
+        "OCR",
+        "DOCUMENT_EXTRACT"
+      ],
+      "protocol_family": "ASYNC_DOCUMENT",
+      "credential_kind": "API_KEY",
+      "discovery_source": "https://developers.mindee.com/docs",
+      "evidence_status": "DOCUMENTED",
+      "source_urls": [
+        "https://docs.mindee.com/integrations/api-overview",
+        "https://docs.mindee.com/extraction-models/optional-features/raw-text-full-ocr",
+        "https://docs.mindee.com/integrations/api-keys"
+      ],
+      "base_endpoint_template": "https://api-v2.mindee.net/v2",
+      "authentication": "organization API key in Authorization header; confirm exact V2 header format with manual integration docs",
+      "registration_fields": "account; model UUID; schema/version; optional OCR; webhook setting",
+      "representative_routes": "POST /inferences/enqueue; GET /inferences/{inference_id}; exact queue polling contract from V2 API",
+      "request_response_mapping": "multipart file or approved URL,model ID -> job/inference identifiers; field results and raw text",
+      "lifecycle": "async poll; webhooks disabled by default",
+      "metering_vector": "pages/document/credits and optional features",
+      "custody_qualification": "Document region and retention evidence required; do not mix v1/v2; no URL by default.",
+      "dispatch_authorized": false
+    },
+    {
+      "service_id": "cartesia",
+      "provider": "Cartesia",
+      "candidate_operations": [
+        "TTS",
+        "TRANSCRIBE",
+        "REALTIME_TRANSCRIBE"
+      ],
+      "protocol_family": "SPEECH_HTTP",
+      "credential_kind": "API_KEY",
+      "discovery_source": "https://docs.cartesia.ai/",
+      "evidence_status": "DOCUMENTED",
+      "source_urls": [
+        "https://docs.cartesia.ai/api-reference/tts/bytes"
+      ],
+      "base_endpoint_template": "https://api.cartesia.ai",
+      "authentication": "Authorization: Bearer <key> or version-specific X-API-Key; Cartesia-Version pinned",
+      "registration_fields": "account; model; voice ID; API version; permission and consent",
+      "representative_routes": "POST /tts/bytes; SSE/WS TTS and batch/realtime STT from corresponding version",
+      "request_response_mapping": "model_id,transcript,voice,output_format -> binary audio; STT file/stream -> transcript events",
+      "lifecycle": "sync byte/SSE/WS",
+      "metering_vector": "characters/credits or audio seconds",
+      "custody_qualification": "Voice consent and assets/processing location; establish current API auth/version per operation.",
+      "dispatch_authorized": false
+    },
+    {
+      "service_id": "speechmatics",
+      "provider": "Speechmatics",
+      "candidate_operations": [
+        "TRANSCRIBE",
+        "REALTIME_TRANSCRIBE"
+      ],
+      "protocol_family": "ASYNC_SPEECH",
+      "credential_kind": "API_KEY",
+      "discovery_source": "https://docs.speechmatics.com/",
+      "evidence_status": "DOCUMENTED",
+      "source_urls": [
+        "https://docs.speechmatics.com/api-ref/batch/create-a-new-job",
+        "https://docs.speechmatics.com/get-started/authentication",
+        "https://docs.speechmatics.com/deployments"
+      ],
+      "base_endpoint_template": "https://eu1.asr.api.speechmatics.com/v2 (documented EU batch host)",
+      "authentication": "Authorization: Bearer <key or scoped temporary JWT>",
+      "registration_fields": "account; job region; language/config; deployment (SaaS/on-prem)",
+      "representative_routes": "POST /jobs; GET /jobs/{id}; GET /jobs/{id}/transcript; DELETE /jobs/{id} per reference; realtime WS separately",
+      "request_response_mapping": "multipart data_file + config JSON -> id; status; transcript JSON/text/SRT",
+      "lifecycle": "batch polling; realtime WS; private container distinct",
+      "metering_vector": "audio duration; product tier",
+      "custody_qualification": "EU hostname evidence not complete assurance; verify processing/storage/logs/support and on-prem telemetry.",
+      "dispatch_authorized": false
+    },
+    {
+      "service_id": "modal",
+      "provider": "Modal",
+      "candidate_operations": [
+        "CUSTOM_COMPUTE"
+      ],
+      "protocol_family": "CUSTOM_JOB",
+      "credential_kind": "KEY_PAIR",
+      "discovery_source": "https://modal.com/docs",
+      "evidence_status": "DOCUMENTED",
+      "source_urls": [
+        "https://modal.com/docs/guide/webhooks",
+        "https://modal.com/docs/guide/webhook-proxy-auth"
+      ],
+      "base_endpoint_template": "https://{approved-deployed-function-host}",
+      "authentication": "Modal-Key and Modal-Secret proxy token or supported combined Bearer; not general Modal API credentials",
+      "registration_fields": "workspace; deployed function; version/hash; region; GPU/CPU/memory; proxy token",
+      "representative_routes": "user-defined HTTPS endpoint, exact manifest schema; poll if job contract provides",
+      "request_response_mapping": "request schema from signed deployment; result artifact IDs/bytes from application contract",
+      "lifecycle": "sync HTTP or service-specific job API",
+      "metering_vector": "GPU/CPU seconds, memory, storage and data transfer",
+      "custody_qualification": "Verify worker accelerator location, volumes, image pulls and logs; no arbitrary code injection or arbitrary endpoint registration.",
+      "dispatch_authorized": false
+    },
+    {
+      "service_id": "runpod",
+      "provider": "RunPod",
+      "candidate_operations": [
+        "CUSTOM_COMPUTE"
+      ],
+      "protocol_family": "CUSTOM_JOB",
+      "credential_kind": "API_KEY",
+      "discovery_source": "https://docs.runpod.io/",
+      "evidence_status": "DOCUMENTED",
+      "source_urls": [
+        "https://docs.runpod.io/serverless/endpoints/send-requests"
+      ],
+      "base_endpoint_template": "https://api.runpod.ai/v2/{endpoint_id}",
+      "authentication": "Authorization: Bearer <key>",
+      "registration_fields": "account; endpoint ID; worker image hash; region; input schema and GPU constraints",
+      "representative_routes": "POST /run; POST /runsync; GET /status/{id}; POST /cancel/{id}",
+      "request_response_mapping": "input JSON -> id,status/output; poll status and collect result",
+      "lifecycle": "sync or async",
+      "metering_vector": "GPU worker seconds/active time; storage/bandwidth",
+      "custody_qualification": "Endpoint ID may schedule workers dynamically; approve placement and all volumes, logs and result stores.",
+      "dispatch_authorized": false
+    },
+    {
+      "service_id": "estate-gpu",
+      "provider": "RexxOS GPU fabric",
+      "candidate_operations": [
+        "CUSTOM_COMPUTE",
+        "TRANSCRIBE",
+        "IMAGE_GENERATE"
+      ],
+      "protocol_family": "ESTATE_GPU",
+      "credential_kind": "ESTATE_IDENTITY",
+      "discovery_source": "https://github.com/animatedads/alchemy",
+      "evidence_status": "ESTATE",
+      "source_urls": [
+        "https://github.com/animatedads/alchemy"
+      ],
+      "base_endpoint_template": "no third-party API endpoint; RexxOS GPU job placement and provider kit",
+      "authentication": "estate scoped service identity via role/authentication catalogue",
+      "registration_fields": "tenant; qualified job/provider; node/fabric zone; GPU capability; storage/memory fabric refs",
+      "representative_routes": "estate job submission, status and result operations; resolve current package API",
+      "request_response_mapping": "typed job and file handles -> status/result refs",
+      "lifecycle": "estate queue and job execution",
+      "metering_vector": "actual allocated accelerator seconds/resources",
+      "custody_qualification": "Use common zonal storage/memory/job allocator and authentication roles. Colab/HF backends remain external and separately qualified.",
+      "dispatch_authorized": false
+    },
+    {
+      "service_id": "estate-local",
+      "provider": "RexxOS node fabric",
+      "candidate_operations": [
+        "CUSTOM_COMPUTE",
+        "TRANSCRIBE",
+        "OCR"
+      ],
+      "protocol_family": "ESTATE_JOB",
+      "credential_kind": "ESTATE_IDENTITY",
+      "discovery_source": "https://github.com/animatedads/alchemy",
+      "evidence_status": "ESTATE",
+      "source_urls": [
+        "https://github.com/animatedads/alchemy"
+      ],
+      "base_endpoint_template": "no third-party API endpoint; RexxOS runner/placement",
+      "authentication": "estate scoped service identity via role/authentication catalogue",
+      "registration_fields": "tenant; qualified job; node/fabric zone; CPU/available dependencies; storage/memory refs",
+      "representative_routes": "estate job submission/status/collect through approved interfaces",
+      "request_response_mapping": "typed job and opaque artifact refs -> result refs",
+      "lifecycle": "estate queue and job execution",
+      "metering_vector": "allocated CPU seconds/resources",
+      "custody_qualification": "Local/CPU fallback permitted only when explicitly specified and qualified; preserve data-zone guards.",
+      "dispatch_authorized": false
+    }
+  ]
+}
