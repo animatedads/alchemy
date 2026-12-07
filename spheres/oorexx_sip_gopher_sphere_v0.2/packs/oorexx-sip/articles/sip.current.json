@@ -1,0 +1,35 @@
+{
+  "kind": "article",
+  "id": "sip.current",
+  "version": "0.3",
+  "sphere": "oorexx-sip",
+  "title": "Current SIP/RTP baseline and LDAP identity integration",
+  "authority": "project-authority",
+  "summary": "SIP 0.1-dev18 is the locally qualified recovery candidate; prior accepted Git dev17 was truncated. RTP 0.1-dev7 remains independent.",
+  "invariants": [
+    "The complete dev17 source was recovered from the verified Library artifact before modification.",
+    "REGISTER and INVITE require Digest for every user, with fail-closed role/identity checks on the estate adapter.",
+    "SocketProvider owns signalling and media transport; SIP and RTP remain separate.",
+    "Qualification against Git and recovered Library dependencies has different provenance and must not be conflated."
+  ],
+  "provenance": [
+    {
+      "artifact": "oorexx_sip_v0.1-dev17.zip",
+      "sha256": "3fd4edc6b7fddbbd1aef4490a5168cf8092cb7665d9004f6a57bd4942a0be3a6",
+      "member": "VERSION",
+      "claim": "SIP development baseline is 0.1-dev17.",
+      "note": "Current source archive identity."
+    },
+    {
+      "artifact": "oorexx_rtp_v0.1-dev7.zip",
+      "sha256": "0eb69d0c09192a731c6c52c3fe8504030bdd846daf52ec9d89715896bdd77bda",
+      "member": "PACKAGE.json",
+      "claim": "RTP baseline is 0.1-dev7."
+    },
+    {
+      "artifact": "animatedads/alchemy",
+      "member": "packages/oorexx_sip/qualification/DEV18.txt",
+      "claim": "dev18 isolated runtime evidence; acceptance requires Autobuild receipt."
+    }
+  ]
+}
