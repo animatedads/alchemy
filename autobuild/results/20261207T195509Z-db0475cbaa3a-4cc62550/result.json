@@ -1,0 +1,121 @@
+{
+  "artifact_path": "autobuild/artifacts/notnotes_mini_approval_app/0.1-dev22/db0475cbaa3ab050efb5069ccc5abe07a641aa0e77cccfb407636af75b6f4ad3.zip",
+  "package": {
+    "kind": "oorexx",
+    "name": "notnotes_mini_approval_app",
+    "version": "0.1-dev22"
+  },
+  "run": {
+    "elapsed_ms": 21382.996,
+    "ended_at": "2026-12-07T19:55:30.397Z",
+    "started_at": "2026-12-07T19:55:09.014Z"
+  },
+  "run_id": "20261207T195509Z-db0475cbaa3a-4cc62550",
+  "runner": {
+    "started_at": "2026-12-04T19:04:49.804Z",
+    "started_ns": 1796411089804256074
+  },
+  "schema": "alchemy.autobuild.result/0.5",
+  "source": {
+    "arrival_ns": null,
+    "ctime_ns": null,
+    "filename": null,
+    "kind": "git-branch",
+    "mtime_ns": null,
+    "sha256": "db0475cbaa3ab050efb5069ccc5abe07a641aa0e77cccfb407636af75b6f4ad3",
+    "size": 394361,
+    "source_branch": "autobuild-submit/20261207T195000Z-CHATGPT-notnotes-local-signing-dev22-a9a722",
+    "source_commit": "422d65ca41b29a02871a81baa434ce4a0ca6bf0f",
+    "source_path": "autobuild/inbox/20261207T195000Z-CHATGPT-notnotes-local-signing-dev22-a9a722/package",
+    "source_ref": "refs/remotes/origin/autobuild-submit/20261207T195000Z-CHATGPT-notnotes-local-signing-dev22-a9a722",
+    "submission_id": "20261207T195000Z-CHATGPT-notnotes-local-signing-dev22-a9a722",
+    "tree_sha256": "db0475cbaa3ab050efb5069ccc5abe07a641aa0e77cccfb407636af75b6f4ad3"
+  },
+  "status": "FAIL",
+  "tests": [
+    {
+      "argv": [
+        "bash",
+        "tools/run_candidate_qualification.sh"
+      ],
+      "elapsed_ms": 9895.162,
+      "ended_at": "2026-12-07T19:55:18.958Z",
+      "environment": {
+        "ALCHEMY_PACKAGE_ROOT": "/home/hc3/alchemy-autobuild/staging/run-jb_vson5",
+        "ALCHEMY_REPO_ROOT": "/home/hc3/alchemy-autobuild/repo",
+        "PATH": "/opt/oorexx-5.3.0-beta-17d0d8c/bin:/usr/local/sbin:/usr/local/bin:/usr/sbin:/usr/bin",
+        "REXX_PATH": null
+      },
+      "name": "native-core-candidate",
+      "returncode": 0,
+      "started_at": "2026-12-07T19:55:09.063Z",
+      "status": "PASS",
+      "stderr_path": "autobuild/results/20261207T195509Z-db0475cbaa3a-4cc62550/logs/01-native-core-candidate.stderr.txt",
+      "stdout_path": "autobuild/results/20261207T195509Z-db0475cbaa3a-4cc62550/logs/01-native-core-candidate.stdout.txt",
+      "timed_out": false
+    },
+    {
+      "argv": [
+        "bash",
+        "tools/run_secured_read_gate.sh"
+      ],
+      "elapsed_ms": 1208.658,
+      "ended_at": "2026-12-07T19:55:20.167Z",
+      "environment": {
+        "ALCHEMY_PACKAGE_ROOT": "/home/hc3/alchemy-autobuild/staging/run-jb_vson5",
+        "ALCHEMY_REPO_ROOT": "/home/hc3/alchemy-autobuild/repo",
+        "PATH": "/opt/oorexx-5.3.0-beta-17d0d8c/bin:/usr/local/sbin:/usr/local/bin:/usr/sbin:/usr/bin",
+        "REXX_PATH": "/home/hc3/alchemy-autobuild/repo/packages/alchemy_secured_dispatch_v0.1-dev3/src:/home/hc3/alchemy-autobuild/repo/packages/oorexx_access_roles_v0.1-dev2/src:/home/hc3/alchemy-autobuild/repo/packages/oorexx_access_permissions_v0.2/src:/home/hc3/alchemy-autobuild/repo/packages/alchemy_objects_v0.8/src:/home/hc3/alchemy-autobuild/repo/packages/oorexx_crypto_v0.8.5/src:/home/hc3/alchemy-autobuild/repo/packages/runtime_reference_v0.4/src:/home/hc3/alchemy-autobuild/repo/packages/oorexx_foreign_runtime_v0.22.6/rexx:/home/hc3/alchemy-autobuild/repo/packages/institutional_policy_v0.8/src:/home/hc3/alchemy-autobuild/repo/packages/security_effect_v0.14/src:/home/hc3/alchemy-autobuild/repo/packages/wire_ui_server_v0.17/src:/home/hc3/alchemy-autobuild/staging/run-jb_vson5/src"
+      },
+      "name": "secured-read-native-crypto",
+      "returncode": 0,
+      "started_at": "2026-12-07T19:55:18.958Z",
+      "status": "PASS",
+      "stderr_path": "autobuild/results/20261207T195509Z-db0475cbaa3a-4cc62550/logs/02-secured-read-native-crypto.stderr.txt",
+      "stdout_path": "autobuild/results/20261207T195509Z-db0475cbaa3a-4cc62550/logs/02-secured-read-native-crypto.stdout.txt",
+      "timed_out": false
+    },
+    {
+      "argv": [
+        "bash",
+        "tools/run_detached_signing_gate.sh"
+      ],
+      "elapsed_ms": 131.139,
+      "ended_at": "2026-12-07T19:55:20.299Z",
+      "environment": {
+        "ALCHEMY_PACKAGE_ROOT": "/home/hc3/alchemy-autobuild/staging/run-jb_vson5",
+        "ALCHEMY_REPO_ROOT": "/home/hc3/alchemy-autobuild/repo",
+        "PATH": "/opt/oorexx-5.3.0-beta-17d0d8c/bin:/usr/local/sbin:/usr/local/bin:/usr/sbin:/usr/bin",
+        "REXX_PATH": "/home/hc3/alchemy-autobuild/repo/packages/alchemy_secured_dispatch_v0.1-dev3/src:/home/hc3/alchemy-autobuild/repo/packages/oorexx_access_roles_v0.1-dev2/src:/home/hc3/alchemy-autobuild/repo/packages/oorexx_access_permissions_v0.2/src:/home/hc3/alchemy-autobuild/repo/packages/alchemy_objects_v0.8/src:/home/hc3/alchemy-autobuild/repo/packages/oorexx_crypto_v0.8.5/src:/home/hc3/alchemy-autobuild/repo/packages/runtime_reference_v0.4/src:/home/hc3/alchemy-autobuild/repo/packages/oorexx_foreign_runtime_v0.22.6/rexx:/home/hc3/alchemy-autobuild/repo/packages/institutional_policy_v0.8/src:/home/hc3/alchemy-autobuild/repo/packages/security_effect_v0.14/src:/home/hc3/alchemy-autobuild/repo/packages/wire_ui_server_v0.17/src:/home/hc3/alchemy-autobuild/staging/run-jb_vson5/src"
+      },
+      "name": "detached-ed25519-native-provider",
+      "returncode": 159,
+      "started_at": "2026-12-07T19:55:20.167Z",
+      "status": "FAIL",
+      "stderr_path": "autobuild/results/20261207T195509Z-db0475cbaa3a-4cc62550/logs/03-detached-ed25519-native-provider.stderr.txt",
+      "stdout_path": "autobuild/results/20261207T195509Z-db0475cbaa3a-4cc62550/logs/03-detached-ed25519-native-provider.stdout.txt",
+      "timed_out": false
+    },
+    {
+      "argv": [
+        "bash",
+        "tools/run_native_sql_gate.sh"
+      ],
+      "elapsed_ms": 10096.243,
+      "ended_at": "2026-12-07T19:55:30.395Z",
+      "environment": {
+        "ALCHEMY_PACKAGE_ROOT": "/home/hc3/alchemy-autobuild/staging/run-jb_vson5",
+        "ALCHEMY_REPO_ROOT": "/home/hc3/alchemy-autobuild/repo",
+        "PATH": "/opt/oorexx-5.3.0-beta-17d0d8c/bin:/usr/local/sbin:/usr/local/bin:/usr/sbin:/usr/bin",
+        "REXX_PATH": null
+      },
+      "name": "existing-native-sql-driver",
+      "returncode": 0,
+      "started_at": "2026-12-07T19:55:20.299Z",
+      "status": "PASS",
+      "stderr_path": "autobuild/results/20261207T195509Z-db0475cbaa3a-4cc62550/logs/04-existing-native-sql-driver.stderr.txt",
+      "stdout_path": "autobuild/results/20261207T195509Z-db0475cbaa3a-4cc62550/logs/04-existing-native-sql-driver.stdout.txt",
+      "timed_out": false
+    }
+  ]
+}
