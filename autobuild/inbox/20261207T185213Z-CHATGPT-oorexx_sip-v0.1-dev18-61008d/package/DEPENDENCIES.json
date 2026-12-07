@@ -1,0 +1,85 @@
+{
+  "schema": "oorexx.sip.dependencies/1",
+  "component": "oorexx_sip",
+  "version": "0.1-dev18",
+  "requires": [
+    {
+      "name": "ooRexx",
+      "version": "5.3.0-r13196-executed"
+    },
+    {
+      "name": "oorexx_socket_provider",
+      "version": "0.1-dev14 (Git gate), 0.1-dev16 (Library full gate)",
+      "api": "socket.provider/0.1"
+    },
+    {
+      "name": "oorexx_socket_isolation_telemetry",
+      "version": "0.1-dev2",
+      "api": "socket.telemetry/0.1",
+      "role": "socket isolation observation; no protocol authority",
+      "optional": true
+    },
+    {
+      "name": "oorexx_rtp",
+      "version": "0.1-dev7",
+      "api": "rtp/0.1"
+    },
+    {
+      "name": "ooRexx Logging Framework",
+      "version": "0.7 (test fixture adapter exercised)",
+      "api": "shared logging dependency"
+    },
+    {
+      "name": "oorexx_instrumentation_mesh",
+      "version": "0.1-dev8",
+      "api": "instrumentation.mesh/0.1",
+      "role": "operational observations only"
+    },
+    {
+      "name": "oorexx_speech",
+      "version": "0.1-dev10",
+      "api": "oorexx.speech/0.1",
+      "role": "optional PCM STT/TTS bridge; no SIP/RTP/control authority"
+    },
+    {
+      "name": "oorexx_ldap_identity",
+      "version": "0.1-dev9 (Git gate), 0.1-dev22 (Library real-object gate)",
+      "api": "identity.credentials/0.1",
+      "role": "optional SIP Digest principal/credential metadata authority; Secret Broker materialization remains separate",
+      "optional": true
+    },
+    {
+      "name": "oorexx_rasenfalcon_auth_roles",
+      "version": "0.1-dev2",
+      "role": "RFDirectoryRoles live SIP_REGISTER/SIP_INVITE mapping"
+    },
+    {
+      "name": "oorexx_secret_broker",
+      "version": "0.2"
+    },
+    {
+      "name": "oorexx_crypto",
+      "version": "0.8.5",
+      "role": "Directory hashing through Foreign Runtime OpenSSL provider; native SIP Digest remains OpenSSL EVP"
+    },
+    {
+      "name": "oorexx_foreign_runtime",
+      "version": "0.22.6"
+    }
+  ],
+  "spiral1Access": {
+    "standards": [
+      "RFC3261",
+      "RFC4566",
+      "RFC8760"
+    ],
+    "accessClass": "SipProtocolAccess",
+    "media": "rtp/0.1"
+  },
+  "notes": [
+    "Git dev17 sip.cls was truncated after line 999; recovered complete prefix-identical source from checksum-verified Library dev17.",
+    "REGISTER and initial INVITE always require Digest, with no unknown-user fallback.",
+    "Identity-backed credentials are removed from native map after each request; never log raw packet or provider condition details.",
+    "Autobuild uses Git-resident dependencies; separately executed full qualification uses Library SocketProvider dev16, telemetry dev2 and RTP dev7."
+  ]
+}
