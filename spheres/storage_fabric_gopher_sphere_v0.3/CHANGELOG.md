@@ -54,3 +54,6 @@
 
 ## v0.1 — 2026-09-05
 - Initial Storage Fabric architecture/continuity sphere.
+
+## 2026-12-07 — mandatory data zoning candidate
+- Added residency contract, enforcement and test evidence. Explicitly not live estate admission.

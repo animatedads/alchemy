@@ -73,7 +73,7 @@
 
 ::method init
   expose manager queueName adminPrincipal submitPrincipal workerPrincipal instrumentation
-  use strict arg managerArg,queueNameArg=.StorageRepairQueueBuild~QUEUE_DEFAULT,adminPrincipalArg="storage-admin",submitPrincipalArg="storage-repair-submit",workerPrincipalArg="storage-repair-worker",instrumentationArg=.nil
+  use strict arg managerArg,queueNameArg="STORAGE.REPAIR",adminPrincipalArg="storage-admin",submitPrincipalArg="storage-repair-submit",workerPrincipalArg="storage-repair-worker",instrumentationArg=.nil
   if managerArg==.nil then raise syntax 88.900 array("STORAGE_REPAIR_QUEUE_MANAGER_REQUIRED")
   manager=managerArg
   queueName=queueNameArg~string
@@ -126,11 +126,12 @@
 ::attribute planner get
 ::attribute instrumentation get
 ::method init
-  expose manager planner instrumentation policy
-  use strict arg storageManagerArg,plannerArg,instrumentationArg=.nil
+  expose manager planner instrumentation policy zones
+  use strict arg storageManagerArg,plannerArg,instrumentationArg=.nil,zonesArg=.nil
+  zones=zonesArg
   if storageManagerArg==.nil | plannerArg==.nil then raise syntax 88.900 array("STORAGE_REPAIR_MANAGER_PLANNER_REQUIRED")
   manager=storageManagerArg; planner=plannerArg; instrumentation=instrumentationArg
-  policy=.StorageReplicaPolicy~new
+  policy=.StorageReplicaPolicy~new(zones)
 
 ::method requirementFromPayload private
   use strict arg payload
@@ -146,7 +147,7 @@
   return .StorageReplicaRequirement~new(safe,vendors,sites,domains)
 
 ::method execute
-  expose manager planner instrumentation policy
+  expose manager planner instrumentation policy zones
   use strict arg payload
   if payload==.nil | \payload~isA(.Directory) then return .StorageRepairResult~failure("INVALID_REPAIR_PAYLOAD","repair payload must be Directory")
   if payload["schema"]<>.StorageRepairQueueBuild~WORK_SCHEMA | payload["kind"]<>"STORAGE_REPLICA_REPAIR" then return .StorageRepairResult~failure("INVALID_REPAIR_SCHEMA","unsupported repair payload")
@@ -154,6 +155,8 @@
   objectId=payload["object_id"]~string
   object=manager~catalogue~get(objectId)
   if object==.nil then return .StorageRepairResult~failure("OBJECT_NOT_FOUND",objectId)
+  if zones==.nil then return .StorageRepairResult~failure("ZONE_AUTHORITY_REQUIRED")
+  if zones~policy(object~ref)==.nil then return .StorageRepairResult~failure("ZONE_POLICY_MISSING")
   requirement=self~requirementFromPayload(payload)
   if requirement==.nil then return .StorageRepairResult~failure("REPLICA_REQUIREMENT_MISSING","repair work carries no authoritative replica requirement")
   before=policy~assess(object,requirement)
@@ -188,12 +191,14 @@
 ::attribute authority get
 ::attribute binding get
 ::method init
-  expose manager authority binding policy submitted fallbackRequirement
+  expose manager authority binding policy submitted fallbackRequirement zones
   use strict arg storageManagerArg,authorityArg,bindingArg,fallbackRequirementArg=.nil
   if storageManagerArg==.nil | bindingArg==.nil then raise syntax 88.900 array("STORAGE_REPAIR_RECONCILER_MANAGER_BINDING_REQUIRED")
   manager=storageManagerArg; authority=authorityArg; binding=bindingArg
   fallbackRequirement=fallbackRequirementArg
-  policy=.StorageReplicaPolicy~new
+  zones=.StorageZoneBook~new
+  if authority<>.nil then if authority~hasMethod("ZONES") then zones=authority~zones
+  policy=.StorageReplicaPolicy~new(zones)
   submitted=.directory~new
 
 ::method requirementFor private
@@ -215,7 +220,7 @@
   return object~ref~objectId || ":" || assessment~reason || ":" || policyRevision~string
 
 ::method providerTransitionCommitted
-  expose manager binding policy submitted
+  expose manager binding policy submitted zones
   use strict arg providerIdArg,newStateArg,policyRevisionArg="",preferredProviderKindArg=""
   providerId=providerIdArg~string~strip
   newState=newStateArg~string~upper~strip
@@ -225,7 +230,7 @@
   queued=0; alreadyProtected=0; duplicateSuppressed=0; failed=0; policyMissing=0
   do object over affected
     requirement=self~requirementFor(object)
-    if requirement==.nil then do
+    if requirement==.nil | zones~policy(object~ref)==.nil then do
       policyMissing+=1
       iterate
     end
@@ -293,7 +298,7 @@
 
 ::method init
   expose manager queueName workerPrincipal execution
-  use strict arg managerArg,executionArg,queueNameArg=.StorageRepairQueueBuild~QUEUE_DEFAULT,workerPrincipalArg="storage-repair-worker"
+  use strict arg managerArg,executionArg,queueNameArg="STORAGE.REPAIR",workerPrincipalArg="storage-repair-worker"
   if managerArg==.nil | executionArg==.nil then raise syntax 88.900 array("STORAGE_REPAIR_WORKER_MANAGER_EXECUTION_REQUIRED")
   manager=managerArg
   execution=executionArg

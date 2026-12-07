@@ -157,8 +157,11 @@
 ::attribute nodeId get
 ::attribute registry get
 ::method init
-  expose nodeId registry maximumReadBytes
-  use strict arg nodeArg,registryArg=.nil,maximumReadArg=1048576
+  expose nodeId registry maximumReadBytes zones peerRoutes
+  use strict arg nodeArg,registryArg=.nil,maximumReadArg=1048576,zonesArg=.nil,peerRoutesArg=.nil
+  zones=zonesArg
+  if peerRoutesArg==.nil then peerRoutes=.table~new
+  else peerRoutes=peerRoutesArg
   nodeId=nodeArg~string~strip
   if registryArg==.nil then registry=.StoragePeerExportRegistry~new; else registry=registryArg
   maximumReadBytes=maximumReadArg+0
@@ -197,11 +200,26 @@
  * claimed from_node.  handle() remains available for in-process/local use; a
  * network adapter must use handleFrom(). */
 ::method handleFrom
-  expose nodeId
+  expose nodeId zones peerRoutes
   use strict arg authenticatedPeerNodeId,request
   peer=authenticatedPeerNodeId~string~strip
   if peer="" then return .StoragePeerCodec~response(request,nodeId,"ERROR","AUTHENTICATED_PEER_REQUIRED")
   if .StoragePeerCodec~value(request,"from_node","")<>peer then return .StoragePeerCodec~response(request,nodeId,"ERROR","PEER_IDENTITY_MISMATCH")
+  op=.StoragePeerCodec~value(request,"operation","")~upper
+  if op<>.StoragePeerOperation~HELLO then do
+    if zones==.nil then return .StoragePeerCodec~response(request,nodeId,"ERROR","ZONE_AUTHORITY_REQUIRED")
+    ref=.StoragePeerCodec~refFromDirectory(request["ref"])
+    if ref==.nil then return .StoragePeerCodec~response(request,nodeId,"ERROR","REF_REQUIRED")
+    path=peerRoutes[peer]
+    if path==.nil then return .StoragePeerCodec~response(request,nodeId,"ERROR","ZONE_ROUTE_MISSING")
+    if path~items=0 then return .StoragePeerCodec~response(request,nodeId,"ERROR","ZONE_ROUTE_MISSING")
+    route=.array~of("NODE:"||nodeId,"NODE:"||peer)
+    do hop over path
+      route~append(hop)
+    end
+    decision=zones~check(ref,route)
+    if \decision~allowed then return .StoragePeerCodec~response(request,nodeId,"ERROR",decision~code)
+  end
   return self~handle(request)
 
 ::method handleRead private

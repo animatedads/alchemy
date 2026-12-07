@@ -1,4 +1,4 @@
-obj=.StorageObject~new(.StorageRef~new("sha256:media"),"media.mov",100,"video/quicktime")
+obj=.StorageObject~new(.StorageRef~new("sha256:media","sha256:"||copies("a",64)),"media.mov",100,"video/quicktime")
 local=.StorageLocation~new("tom-space","/srv/space/media.mov","posixfs:root",.StorageLocationState~AVAILABLE,"",.false,"")
 obj~addLocation(local)
 policy=.StorageReplicaPolicy~new
@@ -12,7 +12,12 @@ verified=.StorageLocation~new("google-drive","drive:file123","gdrive:default",.S
 obj~addLocation(verified)
 call assertTrue policy~safeToEvict(obj,local),"verified remote replica authorizes eviction"
 
-t=.StorageTransfer~new("xfer-1",obj~ref,local,"google-drive","drive:file123",100)
+zones=.StorageZoneBook~new
+zones~putPolicy(.StorageZonePolicy~new(obj~ref~objectId,obj~ref~digest,"GB","synthetic-test"))
+zones~putEndpoint(.StorageZoneEndpoint~new("PROVIDER:"||local~providerId,"GB","synthetic-test"))
+zones~putEndpoint(.StorageZoneEndpoint~new("PROVIDER:google-drive","GB","synthetic-test"))
+guard=.StorageZoneTransferGuard~new(zones,obj~ref,.array~of("PROVIDER:"||local~providerId,"PROVIDER:google-drive"))
+t=.StorageTransfer~new("xfer-1",obj~ref,local,"google-drive","drive:file123",100,guard)
 call assertTrue t~begin,"begin"
 call assertTrue t~progress(100),"progress"
 call assertTrue t~copied,"copied"

@@ -18,20 +18,30 @@ metadata["source_peer"]="NODE-B"
 
 allocator=.FakePathAllocator~new("/tmp/peer-repair-test")
 materialiser=.FakeMaterialiser~new(ref)
-resolver=.StoragePeerRepairSourceResolver~new(.FakeClient~new,materialiser,selector,allocator)
-result=resolver~resolve(obj,payload)
-call assert result~ok,"resolver succeeds"
-call assert result~verified,"resolver returns verified source"
-call assert result~temporary,"resolver marks source temporary"
-call assert result~verificationRef="sha256:"||copies("b",64),"verification ref"
+zones=.StorageZoneBook~new
+zones~putPolicy(.StorageZonePolicy~new(ref~objectId,ref~digest,"GB","test"))
+zones~putEndpoint(.StorageZoneEndpoint~new("NODE:NODE-B","GB","test"))
+zones~putEndpoint(.StorageZoneEndpoint~new("STAGE:local","GB","test"))
+zones~putEndpoint(.StorageZoneEndpoint~new("ROUTE:peer","GB","test"))
+routes=.table~new
+routes["NODE-B"]=.array~of("STAGE:local","ROUTE:peer")
+resolver=.StoragePeerRepairSourceResolver~new(.FakeClient~new,materialiser,selector,allocator,routes,zones)
+resolved=resolver~resolve(obj,payload)
+call assert resolved~ok,"resolver succeeds"
+call assert resolved~verified,"resolver returns verified source"
+call assert resolved~temporary,"resolver marks source temporary"
+call assert resolved~verificationRef="sha256:"||copies("b",64),"verification ref"
 call assert materialiser~peer="NODE-B","materialiser receives selected peer"
 
+zones~putEndpoint(.StorageZoneEndpoint~new("NODE:NODE-B","US","revoked"))
+denied=resolver~resolve(obj,payload)
+call assert denied~code="ZONE_FORBIDDEN","source peer denied after jurisdiction change"
 say "PASS Storage peer repair-source resolver semantic smoke"
 exit 0
 
 assert: procedure
   use strict arg condition,label
-  if \\condition then do
+  if \condition then do
     say "FAIL" label
     exit 1
   end

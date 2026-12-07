@@ -14,9 +14,14 @@ http~enqueue(.FakeHttpResponse~new(200,h,''))
 h1=.directory~new; h1['range']='bytes=0-524287'
 http~enqueue(.FakeHttpResponse~new(308,h1,''))
 
-ref=.StorageRef~new('obj:reconcile')
+ref=.StorageRef~new('obj:reconcile',"sha256:"||.StoragePosixSha256Verifier~new~digestFile(src))
 loc=.StorageLocation~new('local',src,'posix:test')
-t1=.StorageTransfer~new('drive-reconcile',ref,loc,'google-drive:test','',size)
+zones=.StorageZoneBook~new
+zones~putPolicy(.StorageZonePolicy~new(ref~objectId,ref~digest,"GB","synthetic-test"))
+zones~putEndpoint(.StorageZoneEndpoint~new("PROVIDER:"||loc~providerId,"GB","synthetic-test"))
+zones~putEndpoint(.StorageZoneEndpoint~new("PROVIDER:google-drive:test","GB","synthetic-test"))
+guard=.StorageZoneTransferGuard~new(zones,ref,.array~of("PROVIDER:"||loc~providerId,"PROVIDER:google-drive:test"))
+t1=.StorageTransfer~new('drive-reconcile',ref,loc,'google-drive:test','',size,guard)
 sink1=.GoogleDriveResumableByteSink~new(adapter,store,'resume-key','google-drive:test','root','resume.bin')
 engine=.StorageResumableTransferEngine~new(524288)
 r1=engine~copy(t1,.StorageLocalFileByteSource~new(src),sink1,ck,1)
@@ -39,7 +44,7 @@ http~enqueue(.FakeHttpResponse~new(308,hq,''))
 sha=.StoragePosixSha256Verifier~new~digestFile(src)
 body='{"id":"drive-reconciled","sha256Checksum":"'||sha||'"}'
 http~enqueue(.FakeHttpResponse~new(200,.directory~new,body))
-t2=.StorageTransfer~new('drive-reconcile',ref,loc,'google-drive:test','',size)
+t2=.StorageTransfer~new('drive-reconcile',ref,loc,'google-drive:test','',size,guard)
 sink2=.GoogleDriveResumableByteSink~new(adapter,store,'resume-key','google-drive:test','root','resume.bin')
 r2=engine~copy(t2,.StorageLocalFileByteSource~new(src),sink2,ck,0,.GoogleDriveSha256Verifier~new)
 call assertEq .StorageTransferRunStatus~COMPLETED,r2~status,'reconciled resume completes'

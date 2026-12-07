@@ -106,8 +106,10 @@
 ::attribute allocator get
 
 ::method init
-  expose client materialiser selector allocator
-  use strict arg clientArg,materialiserArg,selectorArg,allocatorArg
+  expose client materialiser selector allocator routes zones
+  use strict arg clientArg,materialiserArg,selectorArg,allocatorArg,routesArg=.nil,zonesArg=.nil
+  zones=zonesArg
+  routes=routesArg
   if clientArg==.nil | materialiserArg==.nil | selectorArg==.nil | allocatorArg==.nil then -
     raise syntax 88.900 array("STORAGE_REPAIR_PEER_SOURCE_DEPENDENCIES_REQUIRED")
   client=clientArg
@@ -115,12 +117,31 @@
   selector=selectorArg
   allocator=allocatorArg
 
+::method zoneRoute
+  expose selector routes
+  use strict arg object,payload=.nil
+  if routes==.nil then return .nil
+  peer=selector~select(object,payload)
+  if peer="" then return .nil
+  route=routes[peer]
+  if route==.nil then return .nil
+  result=route~copy
+  result~append("NODE:"||peer)
+  return result
 ::method resolve
-  expose client materialiser selector allocator
+  expose client materialiser selector allocator routes zones
   use strict arg object,payload=.nil
   if object==.nil then return .StorageRepairSourceResult~failure("OBJECT_REQUIRED")
   peer=selector~select(object,payload)
   if peer="" then return .StorageRepairSourceResult~failure("NO_ELIGIBLE_SOURCE_PEER")
+  if zones==.nil then return .StorageRepairSourceResult~failure("ZONE_AUTHORITY_REQUIRED")
+  if routes==.nil then return .StorageRepairSourceResult~failure("ZONE_ROUTE_MISSING")
+  path=routes[peer]
+  if path==.nil then return .StorageRepairSourceResult~failure("ZONE_ROUTE_MISSING")
+  route=path~copy
+  route~append("NODE:"||peer)
+  z=zones~check(object~ref,route)
+  if \z~allowed then return .StorageRepairSourceResult~failure(z~code)
   target=allocator~allocate(object,payload)
   if target="" then return .StorageRepairSourceResult~failure("SOURCE_STAGE_ALLOCATION_FAILED")
 

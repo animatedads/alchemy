@@ -707,14 +707,26 @@
 ::attribute verificationRef get
 ::attribute failure get
 ::method init
-  expose transferId sourceRef sourceLocation targetProviderId targetLocator sizeBytes bytesTransferred state verificationRef failure
-  use arg idArg, refArg, sourceArg, targetProviderArg, targetLocatorArg="", sizeArg=0
+  expose transferId sourceRef sourceLocation targetProviderId targetLocator sizeBytes bytesTransferred state verificationRef failure zoneGuard
+  use arg idArg, refArg, sourceArg, targetProviderArg, targetLocatorArg="", sizeArg=0, zoneGuardArg=.nil
+  zoneGuard=zoneGuardArg
   transferId=idArg~string~strip; sourceRef=refArg; sourceLocation=sourceArg
   targetProviderId=targetProviderArg~string~strip; targetLocator=targetLocatorArg~string
   sizeBytes=sizeArg+0; bytesTransferred=0; state=.StorageTransferState~PLANNED; verificationRef=""; failure=""
   if transferId="" | sourceRef==.nil | sourceLocation==.nil | targetProviderId="" then raise syntax 88.900 array("invalid transfer")
+::method zoneDecision
+  expose sourceRef sourceLocation targetProviderId zoneGuard
+  if zoneGuard==.nil then return .StorageZoneDecision~new(.false,"ZONE_AUTHORITY_REQUIRED")
+  if \zoneGuard~includes("PROVIDER:"||sourceLocation~providerId) then return .StorageZoneDecision~new(.false,"ZONE_SOURCE_MISMATCH")
+  if sourceLocation~nodeId<>"" then if \zoneGuard~includes("NODE:"||sourceLocation~nodeId) then return .StorageZoneDecision~new(.false,"ZONE_SOURCE_MISMATCH")
+  if \zoneGuard~includes("PROVIDER:"||targetProviderId) then return .StorageZoneDecision~new(.false,"ZONE_TARGET_MISMATCH")
+  return zoneGuard~checkRef(sourceRef)
+::method governed
+  expose zoneGuard
+  return zoneGuard<>.nil
 ::method begin
   expose state
+  if \self~zoneDecision~allowed then return .false
   if state<>.StorageTransferState~PLANNED then return .false
   state=.StorageTransferState~COPYING; return .true
 ::method progress
@@ -738,6 +750,7 @@
   state=.StorageTransferState~VERIFIED; return .true
 ::method commit
   expose state
+  if \self~zoneDecision~allowed then return .false
   if state<>.StorageTransferState~VERIFIED then return .false
   state=.StorageTransferState~COMMITTED; return .true
 ::method fail
@@ -773,6 +786,15 @@
   satisfied=(satisfiedArg==.true); durableReplicas=replicasArg+0; vendors=vendorsArg+0; sites=sitesArg+0; failureDomains=domainsArg+0; reason=reasonArg~string
 
 ::class StorageReplicaPolicy public
+::method init
+  expose zones
+  use strict arg zonesArg=.nil
+  zones=zonesArg
+::method zoneEligible private
+  expose zones
+  use strict arg object,location
+  if zones==.nil then return .true
+  return zones~checkLocation(object~ref,location)~allowed
 ::method safeToEvict
   use arg object, locationToRemove
   if object==.nil | locationToRemove==.nil then return .false
@@ -780,7 +802,7 @@
    * Never evict unless another AVAILABLE, VERIFIED, SAFE durable location exists. */
   do l over object~locations
     same=(l~providerId=locationToRemove~providerId & l~locator=locationToRemove~locator)
-    if \same & l~countsAsDurable then return .true
+    if \same & l~countsAsDurable then if self~zoneEligible(object,l) then return .true
   end
   return .false
 ::method durableReplicaCount
@@ -788,18 +810,24 @@
   if object==.nil then return 0
   n=0
   do l over object~locations
-    if l~countsAsDurable then n+=1
+    if l~countsAsDurable then if self~zoneEligible(object,l) then n+=1
   end
   return n
 ::method requiredDurabilitySatisfied
   use arg object, requiredArg=1
   return self~durableReplicaCount(object)>=(requiredArg+0)
 ::method assess
+  expose zones
   use arg object, requirement=.nil
+  if zones<>.nil then do
+    if object==.nil then return .StorageReplicaAssessment~new(.false,0,0,0,0,"ZONE_POLICY_MISSING")
+    if zones~policy(object~ref)==.nil then return .StorageReplicaAssessment~new(.false,0,0,0,0,"ZONE_POLICY_MISSING")
+  end
   if requirement==.nil then requirement=.StorageReplicaRequirement~new(1)
   replicas=0; vendors=.directory~new; sites=.directory~new; domains=.directory~new
   if object<>.nil then do l over object~locations
     if l~countsAsDurable then do
+      if \self~zoneEligible(object,l) then iterate
       replicas+=1
       if l~vendorId<>"" then vendors[l~vendorId]=1
       if l~siteId<>"" then sites[l~siteId]=1
@@ -1763,7 +1791,12 @@
   message=messageArg~string
 
 ::class StoragePlacementAdvisor public
+::method init
+  expose zones
+  use strict arg zonesArg=.nil
+  zones=zonesArg
 ::method assessCandidate
+  expose zones
   use arg nodeArg, inputObjects, workspaceBytesArg, jobPackageBytesArg=0, expectedOutputBytesArg=0, workspaceManager
   node=nodeArg~string~strip
   workspaceBytes=workspaceBytesArg+0
@@ -1775,10 +1808,15 @@
   inputBytes=0; localBytes=0
   do obj over inputObjects
     if obj==.nil then iterate
+    if zones<>.nil then do
+      z=zones~check(obj~ref,.array~of("NODE:"||node))
+      if \z~allowed then return .StoragePlacementEvidence~new(node,.false,.nil,workspaceBytes,0,0,0,0,jobBytes,outputBytes,0,.StoragePlacementAction~INFEASIBLE,z~code)
+    end
     inputBytes+=obj~sizeBytes
     local=.false
     do loc over obj~locations
       if loc~state=.StorageLocationState~AVAILABLE & loc~nodeId=node then do
+        if zones<>.nil then if \zones~checkLocation(obj~ref,loc)~allowed then iterate
         local=.true
         leave
       end
@@ -1788,6 +1826,11 @@
   materialize=inputBytes-localBytes
   pool=workspaceManager~bestWorkspacePoolForNode(node,workspaceBytes)
   if pool==.nil then return .StoragePlacementEvidence~new(node,.false,.nil,workspaceBytes,0,inputBytes,localBytes,materialize,jobBytes,outputBytes,0,.StoragePlacementAction~INFEASIBLE,"no single workspace pool on node satisfies reservation")
+  if zones<>.nil then do obj over inputObjects
+    if obj==.nil then iterate
+    z=zones~check(obj~ref,.array~of("WORKSPACE:"||pool~poolId))
+    if \z~allowed then return .StoragePlacementEvidence~new(node,.false,.nil,workspaceBytes,0,inputBytes,localBytes,materialize,jobBytes,outputBytes,0,.StoragePlacementAction~INFEASIBLE,z~code)
+  end
   avail=workspaceManager~availableForPool(pool~poolId)
   /* A non-durable/disposable workspace must export required output before the
    * output can count as durable completion.  Count that byte movement here. */
@@ -1992,11 +2035,16 @@
   return a
 
 ::class StorageFleetPlacementAdvisor public
+::method init
+  expose zones
+  use strict arg zonesArg=.nil
+  zones=zonesArg
 ::method assessInventory
+  expose zones
   use arg inventory, inputObjects, workspaceBytesArg, jobPackageBytesArg=0, expectedOutputBytesArg=0, workspaceManager
   if inventory==.nil | workspaceManager==.nil then raise syntax 88.900 array("inventory and workspace manager are mandatory")
   matrix=.StoragePlacementMatrix~new
-  advisor=.StoragePlacementAdvisor~new
+  advisor=.StoragePlacementAdvisor~new(zones)
   do n over inventory~allNodes
     matrix~put(advisor~assessCandidate(n~nodeId,inputObjects,workspaceBytesArg,jobPackageBytesArg,expectedOutputBytesArg,workspaceManager))
   end
@@ -2170,3 +2218,5 @@
 ::method loadChangeSet
   use arg idArg
   return .StorageChangeSet~load(self~changeSetPath(idArg))
+
+::requires "StorageZoning.cls"

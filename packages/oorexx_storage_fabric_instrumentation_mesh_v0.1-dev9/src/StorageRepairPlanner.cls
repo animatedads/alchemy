@@ -108,12 +108,16 @@
 ::attribute preferenceScore get
 
 ::method init
-  expose provider preferenceScore
-  use strict arg providerArg,preferenceArg=0
+  expose provider preferenceScore route
+  use strict arg providerArg,preferenceArg=0,routeArg=.nil
+  route=routeArg
   if providerArg==.nil then raise syntax 88.900 array("STORAGE_REPAIR_GIT_PROVIDER_REQUIRED")
   provider=providerArg
   preferenceScore=preferenceArg
 
+::method zoneRoute
+  expose route
+  return route
 ::method kind
   return "GIT"
 
@@ -158,12 +162,14 @@
 ::attribute instrumentation get
 
 ::method init
-  expose sourceResolver destinations instrumentation policy
-  use strict arg sourceResolverArg,destinationsArg=.nil,instrumentationArg=.nil
+  expose sourceResolver destinations instrumentation policy zones stageRoute
+  use strict arg sourceResolverArg,destinationsArg=.nil,instrumentationArg=.nil,zonesArg=.nil,stageRouteArg=.nil
+  zones=zonesArg
+  stageRoute=stageRouteArg
   if sourceResolverArg==.nil then raise syntax 88.900 array("STORAGE_REPAIR_SOURCE_RESOLVER_REQUIRED")
   sourceResolver=sourceResolverArg
   instrumentation=instrumentationArg
-  policy=.StorageReplicaPolicy~new
+  policy=.StorageReplicaPolicy~new(zones)
   if destinationsArg==.nil then destinations=.array~new
   else destinations=destinationsArg
 
@@ -175,11 +181,15 @@
   return self
 
 ::method repair
-  expose sourceResolver destinations instrumentation policy
+  expose sourceResolver destinations instrumentation policy zones stageRoute
   use strict arg object,requirement,payload=.nil
   if object==.nil then return .StorageRepairPlannerResult~failure("OBJECT_REQUIRED")
   if requirement==.nil then return .StorageRepairPlannerResult~failure("REPLICA_REQUIREMENT_MISSING")
 
+  if zones==.nil then return .StorageRepairPlannerResult~failure("ZONE_AUTHORITY_REQUIRED")
+  if stageRoute==.nil then return .StorageRepairPlannerResult~failure("ZONE_ROUTE_MISSING")
+  z=zones~check(object~ref,stageRoute)
+  if \z~allowed then return .StorageRepairPlannerResult~failure(z~code)
   before=policy~assess(object,requirement)
   if before~satisfied then return .StorageRepairPlannerResult~success("ALREADY_SATISFIED",object)
 
@@ -192,6 +202,10 @@
     preview=destination~previewLocation
     if preview==.nil then iterate
     if \preview~countsAsDurable then iterate
+    if \zones~checkLocation(object~ref,preview)~allowed then iterate
+    if \destination~hasMethod("ZONEROUTE") then iterate
+    route=destination~zoneRoute
+    if \zones~check(object~ref,route)~allowed then iterate
     shadow=self~shadowWith(object,preview)
     after=policy~assess(shadow,requirement)
     gain=self~policyGain(before,after,requirement)
@@ -219,6 +233,10 @@
 
   if selected==.nil then return .StorageRepairPlannerResult~failure("NO_ELIGIBLE_REPAIR_DESTINATION",before~reason)
 
+  if \sourceResolver~hasMethod("ZONEROUTE") then return .StorageRepairPlannerResult~failure("ZONE_SOURCE_ROUTE_REQUIRED")
+  sourceRoute=sourceResolver~zoneRoute(object,payload)
+  z=zones~check(object~ref,sourceRoute)
+  if \z~allowed then return .StorageRepairPlannerResult~failure(z~code)
   source=sourceResolver~resolve(object,payload)
   if source==.nil then return .StorageRepairPlannerResult~failure("SOURCE_RESOLUTION_FAILED","nil source result")
   if \source~ok then return .StorageRepairPlannerResult~failure(source~code,source~detail)
@@ -226,6 +244,16 @@
   if source~path="" then return .StorageRepairPlannerResult~failure("SOURCE_PATH_REQUIRED")
   if source~verificationRef="" then return .StorageRepairPlannerResult~failure("SOURCE_VERIFICATION_REQUIRED")
 
+  z=zones~check(object~ref,selected~zoneRoute)
+  if \z~allowed then do
+    discard=source~cleanup
+    return .StorageRepairPlannerResult~failure(z~code)
+  end
+  z=zones~check(object~ref,stageRoute)
+  if \z~allowed then do
+    discard=source~cleanup
+    return .StorageRepairPlannerResult~failure(z~code)
+  end
   observedAt=.DateTime~new~string
   stored=selected~store(object,source~path,observedAt)
   cleanupOk=source~cleanup
@@ -236,6 +264,8 @@
   if location==.nil then return .StorageRepairPlannerResult~failure("REPAIR_LOCATION_MISSING")
   if location~providerId<>selected~providerId then return .StorageRepairPlannerResult~failure("REPAIR_PROVIDER_MISMATCH")
   if \location~countsAsDurable then return .StorageRepairPlannerResult~failure("REPAIR_LOCATION_NOT_DURABLE")
+  z=zones~checkLocation(object~ref,location)
+  if \z~allowed then return .StorageRepairPlannerResult~failure(z~code)
 
   /* Admit only after the provider returns independently verified durable
    * location evidence. The execution boundary performs the final policy

@@ -109,3 +109,5 @@ promoted into a durable replica merely because transfer succeeded.
 This is the concrete consumer seam for MU↔MI Storage networking. XTP named
 service admission and carrier selection remain owned below `StoragePeerClient`;
 repair code contains no L2/raw36/UDP/IP/port authority.
+
+Critical continuation: read arch.storage-fabric.data-zoning. Storage/Memory Fabric must apply the same object-residency policy and verified route footprint.

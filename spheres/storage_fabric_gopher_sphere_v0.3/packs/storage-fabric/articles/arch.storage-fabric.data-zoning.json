@@ -1,0 +1,47 @@
+{
+  "kind": "article",
+  "id": "arch.storage-fabric.data-zoning",
+  "sphere": "storage-fabric",
+  "version": "0.3-continuation-20261207-zoning",
+  "title": "Mandatory data residency zoning across Storage and Memory Fabric",
+  "authority": "project-doctrine",
+  "summary": "Storage authority maintains object digest-bound allowed countries and verified endpoint/route footprints. Residency is hard eligibility, before durability, speed, locality or cost. Missing classification or route evidence denies movement. Memory Fabric and Job-to-Node must consume the same policy model, not invent separate geography.",
+  "topics": [
+    "data zoning",
+    "residency",
+    "jurisdiction",
+    "EU",
+    "UK",
+    "Memory Fabric",
+    "Job-to-Node",
+    "Security Manager",
+    "provider",
+    "repair"
+  ],
+  "invariants": [
+    "UK-only GB and EU-only are distinct sets; explicit EU+UK permits only their configured union. GLOBAL must be explicit; unknown endpoint evidence always fails closed.",
+    "Every receiving, processing, cache, staging, backup, replication, logging and data-handling transport footprint is covered by authenticated endpoint evidence; provider and hostname are not jurisdiction.",
+    "An out-of-zone replica is recorded but cannot count as durable protection or justify eviction of the last compliant replica.",
+    "Output policy is the intersection of all input restrictions; never relax a policy through derivation, cache, dedup, failover or temporary storage.",
+    "Persist zoning authority with catalogue authority; recovered old authority must quarantine policies, not resurrect revoked permissions. Check policy before transfer, resume, chunks and commit.",
+    "Memory Fabric checks stable block identity and digest/generation at allocation, read/write, migration and spill; Queue Fabric carries references and policy identity, not payload. Job-to-Node rejects an ineligible jurisdiction before ranking.",
+    "Only security-authorised estate identity may classify data, register route evidence or revoke it. Requester-supplied country and routes are never authority.",
+    "Do not deploy mixed-version or raw unguarded providers. Gate Security Manager permissions, isolate Git repositories by compatible zone, and attest actual provider footprints. No live rollout until closure and field evidence."
+  ],
+  "procedure": [
+    "Classify on ingest; missing policy quarantines the object.",
+    "Bind actual source, destination and intermediaries to authoritative endpoint records.",
+    "Require current policy for every object-bearing operation and re-evaluate before movement/resume.",
+    "Reject unknown or incompatible routes; choose another eligible destination or leave work blocked.",
+    "Derive output restrictions, persist policy and re-assess before durable admission."
+  ],
+  "provenance": [
+    {
+      "artifact": "packages/oorexx_storage_fabric",
+      "member": "src/StorageZoning.cls",
+      "claim": "Digest-bound country-set contract; local ooRexx r13196 synthetic zoning tests.",
+      "sha256": "9a8aeae2be69ad8ec617edecc2b023dc838ce71ff296692f8d735d2a129e1e16"
+    }
+  ],
+  "selectors": []
+}

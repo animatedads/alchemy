@@ -5,7 +5,14 @@ call charout tmp,"0123456789abcdef"
 call stream tmp,"c","close"
 reg=.StoragePeerExportRegistry~new
 reg~publish(.StoragePeerExport~new(ref,16,.StoragePeerLocalFileSourceFactory~new(tmp),"application/octet-stream"))
-service=.StoragePeerService~new("B",reg,8)
+zones=.StorageZoneBook~new
+zones~putPolicy(.StorageZonePolicy~new(ref~objectId,ref~digest,"GB","test-classification"))
+zones~putEndpoint(.StorageZoneEndpoint~new("NODE:A","GB","test"))
+zones~putEndpoint(.StorageZoneEndpoint~new("NODE:B","GB","test"))
+zones~putEndpoint(.StorageZoneEndpoint~new("ROUTE:AB","GB","test"))
+routes=.table~new
+routes["A"]=.array~of("ROUTE:AB")
+service=.StoragePeerService~new("B",reg,8,zones,routes)
 transport=.StoragePeerInProcessTransport~new~bind("B",service)
 client=.StoragePeerClient~new("A",transport)
 hello=client~hello("B"); call ok hello<>.nil & hello["status"]="OK","HELLO"

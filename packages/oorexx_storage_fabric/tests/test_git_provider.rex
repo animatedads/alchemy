@@ -6,14 +6,24 @@ if repoUrl="" | workRoot="" | sourcePath="" | digest="" | targetPath="" then do
 end
 
 ref=.StorageRef~new('audio:test:git-provider','sha256:'||digest)
+zones=.StorageZoneBook~new
+zones~putPolicy(.StorageZonePolicy~new(ref~objectId,ref~digest,"GB","synthetic-test"))
+route=.array~of("PROVIDER:git-test","STAGE:git-checkout")
+do endpoint over route
+  zones~putEndpoint(.StorageZoneEndpoint~new(endpoint,"GB","synthetic-test"))
+end
 lifecycle=.StorageServiceLifecycle~new(.StorageSafetyClass~SAFE,.StorageLifecycleState~STABLE)
-p=.StorageGitProvider~new('git-test',repoUrl,branch,workRoot,'TEST-VENDOR','TEST-SITE','TEST-VENDOR/TEST-SITE',lifecycle,65536)
+p=.StorageGitProvider~new('git-test',repoUrl,branch,workRoot,'TEST-VENDOR','TEST-SITE','TEST-VENDOR/TEST-SITE',lifecycle,65536,"/usr/bin/git",zones,route)
 call assertEq 'storage.fabric.git/0.1',p~api,'api'
 call assertEq .StorageGitCapacityModel~ELASTIC,p~capacityModel,'elastic capacity'
 call assertTrue p~canDurable,'durable capability'
 call assertFalse p~canWorkspace,'not execution workspace'
 call assertTrue p~supportsChunkDeduplication,'chunk dedup capability'
 
+unconfigured=.StorageGitProvider~new('git-test',repoUrl,branch,workRoot||'-blocked')
+blocked=unconfigured~store(ref,sourcePath,'test-observation')
+call assertEq 'ZONE_AUTHORITY_REQUIRED',blocked~code,'unguarded direct Git store denied'
+call assertFalse unconfigured~refresh~ok,'unclassified refresh denied'
 put=p~store(ref,sourcePath,'test-observation')
 call assertTrue put~ok,'store succeeds'
 call assertTrue put~location<>.nil,'location returned'
@@ -23,7 +33,7 @@ call assertEq 'TEST-SITE',put~location~siteId,'site metadata'
 call assertTrue put~commitId<>"",'commit identity'
 call assertTrue p~has(ref,put~commitId),'object manifest exists at commit'
 
-reader=.StorageGitProvider~new('git-test',repoUrl,branch,workRoot||'-reader','TEST-VENDOR','TEST-SITE','TEST-VENDOR/TEST-SITE',lifecycle,65536)
+reader=.StorageGitProvider~new('git-test',repoUrl,branch,workRoot||'-reader','TEST-VENDOR','TEST-SITE','TEST-VENDOR/TEST-SITE',lifecycle,65536,"/usr/bin/git",zones,route)
 mat=reader~materialiseLocation(ref,put~location,targetPath)
 call assertTrue mat~ok,'materialise exact commit through fresh clone' 
 call assertEq 'sha256:'||digest||';git-commit:'||put~commitId,mat~verificationRef,'materialise verification'

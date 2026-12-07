@@ -116,3 +116,19 @@ represented by such a location.
 The peer transport itself remains injected behind `StoragePeerClient`. A named
 Storage XTP service may implement that transport, but this resolver has no
 carrier/IP/port knowledge.
+
+## Zoning candidate, 2026-12-07
+
+This branch now requires the sibling unversioned Storage Fabric candidate's
+StorageZoning.cls and zone-aware StorageReplicaPolicy. The historical dev23
+source pin is not sufficient for the zoning path; do not promote it by label.
+Pass the same current committed StorageZoneBook into the planner, execution
+boundary, peer resolver, reconciliation and instrumentation. Stage/route
+configuration must be authoritative and complete. See
+packages/oorexx_storage_fabric/DATA_ZONING.md. This is an isolated development
+candidate, not a qualified live rollout.
+
+Planner constructor adds zonesArg and stageRouteArg; Git destinations require
+a routeArg; peer-source resolver adds routesArg and zonesArg; repair execution
+adds zonesArg. Repair and observation must fail closed on absence of residency
+authority. Supply a current book at restart instead of trusting queued metadata.
