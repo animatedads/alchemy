@@ -1,0 +1,22 @@
+--- grid/installer/run_mu_foreground.sh
++++ grid/installer/run_mu_foreground.sh
+@@ -3,14 +3,17 @@
+ [[ $# -eq 1 && ( $1 == queue || $1 == forwarder ) ]] || exit 64
+ : "${GRID_AUTHORITY:?}" "${GRID_PACKAGE_ROOT:?}" "${GRID_RUNTIME:?}" "${GRID_MU_ID:?}"
+ PKG=$GRID_PACKAGE_ROOT; ROOT=$GRID_AUTHORITY; MU=$GRID_MU_ID
++set -a   # F6 (Claude (Opus 5.5)): the server is exec'd, so mu.env must be exported (it holds no keys)
+ source "$ROOT/mus/$MU/mu.env"
++set +a
+ [[ $GRID_MU_ID == "$MU" ]] || exit 65
+ export QF_XTP_PACKAGE_ROOT=$PKG
+ export REXX=/opt/rexxos-grid/current/bin/rexx_runtime.sh
+ export QF_XTP_BIN=/opt/rexxos-grid/current/bin/qf_rpc_runtime.sh
+ export GRID_FORWARDER_BIN=/opt/rexxos-grid/current/bin/grid_forwarder_runtime.sh
+-export LD_LIBRARY_PATH="$PKG/xtp/upstream-dev18/lib:$PKG/deps/fast/native${LD_LIBRARY_PATH:+:$LD_LIBRARY_PATH}"
+-export REXX_PATH="$PKG/xtp/upstream-dev18/rexx:$PKG/deps/socket-provider-dev14/src:$PKG/deps/qf:$PKG/deps:$PKG/deps/alchemy:$PKG/grid:$PKG/rto2:$PKG/host${REXX_PATH:+:$REXX_PATH}"
++export LD_LIBRARY_PATH="$PKG/xtp/upstream-dev18/lib:$PKG/deps/fast:$PKG/deps/fast/native${LD_LIBRARY_PATH:+:$LD_LIBRARY_PATH}"
++# F8 (Claude (Opus 5.5)): deps/fast holds libforeign_runtime.so and deps/fast/lib its classes (FAST crypto)
++export REXX_PATH="$PKG/xtp/upstream-dev18/rexx:$PKG/deps/socket-provider-dev14/src:$PKG/deps/qf:$PKG/deps:$PKG/deps/fast/lib:$PKG/deps/alchemy:$PKG/grid:$PKG/rto2:$PKG/host${REXX_PATH:+:$REXX_PATH}"
+ export GRID_ROOT="/var/lib/rexxos-grid/$MU"
+ export GRID_MU_ADMISSION_MANIFEST="$ROOT/mus/$MU/admission.manifest"
+ export GRID_XTP_ROUTE_FILE="$ROOT/mus/$MU/xtp.routes.tsv"
