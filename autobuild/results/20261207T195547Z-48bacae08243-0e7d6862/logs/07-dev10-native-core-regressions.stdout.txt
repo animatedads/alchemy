@@ -1,0 +1,32 @@
+make: Entering directory '/tmp/tmp.EKuCctzAe3/core/native'
+rm -f ../build/libmemory_block_connector.so
+mkdir -p ../build
+g++ -O3 -fPIC -std=c++17 -Wall -Wextra -I/opt/oorexx-5.3.0-beta-17d0d8c/include -o ../build/libmemory_block_connector.so memory_block_connector.cpp -shared
+make: Leaving directory '/tmp/tmp.EKuCctzAe3/core/native'
+Memory Fabric environment qualification
+package: /tmp/tmp.EKuCctzAe3/core
+Open Object Rexx Version 5.3.0 r13762
+Build date: Dec  3 2026
+Addressing mode: 64
+Copyright (c) 1995, 2004 IBM Corporation. All rights reserved.
+Copyright (c) 2005-2026 Rexx Language Association. All rights reserved.
+This program and the accompanying materials are made available under the terms
+of the Common Public License v1.0 which accompanies this distribution or at
+https://www.oorexx.org/license.html
+PASS memory.fabric/0.1
+RUNNER START -> memory-1
+PASS memory.fabric object snapshot epoch
+PASS memory block connector
+PASS memory fabric provider lifecycle
+PASS memory block lifecycle + MI attachment fencing
+PASS memory.fabric.paging/0.1 RexxOS MI large-page backing contract
+PASS memory.fabric.sparse-array/0.1 arbitrary ordinal + multi-reader event horizons
+PASS memory.fabric horizon AT live behaviour projection + coalesced selected-block events
+PASS adaptive event horizon from observed consumption rate and transfer latency
+PASS sparse backing crunch: 10^80 logical space, six real pages, exact transfer vector
+PASS memory.fabric.telemetry/0.1
+PASS Memory Fabric -> Instrumentation Mesh v0.1-dev3 projection
+PASS registered.job.economic/0.1
+PASS memory.fabric multi-provider capacity
+PASS registered.job.execution-context/0.1
+PASS: Memory Fabric snapshot epochs + native MU memory-block bag + provider/bag lifecycle + MI attachment fencing + RexxOS paging + sparse arbitrary-ordinal read windows + live horizon behaviour projection + adaptive horizons + sparse backing crunch + telemetry + service/economic/execution-context qualification
