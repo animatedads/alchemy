@@ -59,3 +59,5 @@
 - Added residency contract, enforcement and test evidence. Explicitly not live estate admission.
 
 - Secured continuation: exact reference-bound evidence, expiry, authenticated peer/source admission, protected estate dispatch, pending journal quarantine. No live activation.
+
+- Dev24-zoning1 forward port to exact dev23-precision1; peer /2 catalogue residency, dev4 authorization, Security Effect v0.14 commit gate, effective expiry and route-expiry contract. Synthetic qualification only.

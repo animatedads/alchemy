@@ -113,3 +113,5 @@ repair code contains no L2/raw36/UDP/IP/port authority.
 Critical continuation: read arch.storage-fabric.data-zoning. Storage/Memory Fabric must apply the same object-residency policy and verified route footprint.
 
 Secured zoning continuation: immutable peer/resource binding, evidence expiry, non-widening classification, pending-update quarantine and estate Secured Dispatch are part of the same hard eligibility contract.
+
+Canonical zoning release candidate: `packages/oorexx_storage_fabric_v0.1-dev24-zoning1`. Require peer contract /2, sealed dev4 session, live commit evidence, effective zoning reads and bounded route expiry. See package qualification and remaining rollout gates.

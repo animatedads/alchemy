@@ -2,7 +2,7 @@
   "kind": "article",
   "id": "arch.storage-fabric.data-zoning",
   "sphere": "storage-fabric",
-  "version": "0.3-continuation-20261207-secured-zoning",
+  "version": "0.3-continuation-20261207-dev24-zoning1",
   "title": "Mandatory data residency zoning across Storage and Memory Fabric",
   "authority": "project-doctrine",
   "summary": "Storage authority maintains object digest-bound allowed countries and verified endpoint/route footprints. Residency is hard eligibility, before durability, speed, locality or cost. Missing classification or route evidence denies movement. Memory Fabric and Job-to-Node must consume the same policy model, not invent separate geography.",
@@ -30,7 +30,10 @@
     "Endpoint evidence carries a positive expiry; expired or legacy undated evidence grants no access even for GLOBAL. The serving peer's underlying export source is part of the route, not merely its node name.",
     "Classification and evidence mutations are protected estate methods; the host stages exact, revision-bound one-use evidence. A restrictive policy cannot be widened by ordinary administration. A pending update suspends live zoning and restart admission until the exact committed state is recovered.",
     "Network ingress must use host-bound Secured Dispatch, with the actual peer and immutable resource bound; raw peer service or unsigned geography cannot authorize data. Queue spools need explicit footprints and authenticated per-peer provenance.",
-    "Single resident logical journal and native crypto invocation were tested; distributed fencing, Security Effect irreversible commit validation, durable evidence issuance/replay and verified live site/provider admission remain mandatory rollout gates."
+    "Single resident journal and native crypto qualified. Security Effect v0.14 continuation/commit bridge and current Permission Authority exercised through synthetic host evidence; authentic production origin binding, distributed fencing, durable replay and verified live provider admission remain mandatory rollout gates.",
+    "Remote peer contract /2 is mandatory; filter incompatible or unknown records before search, locate, page or fanout; redact ineligible replica locations and pin both catalogue revision and zoning generation. No downgrade to /1.",
+    "Secured Dispatch dev4 sealed authorization sessions bind the actual peer or protected catalogue collection; commitment requires current Security Effect allow, current Permission Authority allow and exact staged-state SHA-256 plus operation revision. Missing authority fails closed.",
+    "Effective book reads exclude expired and suspended records. Lease issuers must cap lease end at earliest policy and endpoint expiry. Recorded journal views are host-only and not authorization."
   ],
   "procedure": [
     "Classify on ingest; missing policy quarantines the object.",
@@ -39,26 +42,33 @@
     "Reject unknown or incompatible routes; choose another eligible destination or leave work blocked.",
     "Derive output restrictions, persist policy and re-assess before durable admission.",
     "Apply only validated evidence through protected authority operations. Reject expired, stale-revision or replayed evidence, digest substitution and policy widening.",
-    "Fence the live book during mutation; never clear a pending marker by hand. Reconcile through the trusted authority before serving bytes."
+    "Fence the live book during mutation; never clear a pending marker by hand. Reconcile through the trusted authority before serving bytes.",
+    "At commitment consume current host-bound continuation and invocation evidence; compare exact resulting state before reopening admission. On uncertainty retain pending fence and quarantine."
   ],
   "provenance": [
     {
-      "artifact": "packages/oorexx_storage_fabric",
+      "artifact": "packages/oorexx_storage_fabric_v0.1-dev24-zoning1",
       "member": "src/StorageZoning.cls",
-      "claim": "Digest-bound policy and expiring endpoint evidence",
-      "sha256": "2f16a6ce055505b1b55e59746a2119cdd54d5b2c54ea78b97b3b516ca7f94b87"
+      "claim": "Digest-bound policy, expiring endpoint evidence, effective read and route expiry fences",
+      "sha256": "c38e0f0d8c708074ae52328f1dc3f41746e6ecc7d53f56a8de93f0e394481ff7"
     },
     {
-      "artifact": "packages/oorexx_storage_fabric",
+      "artifact": "packages/oorexx_storage_fabric_v0.1-dev24-zoning1",
       "member": "src/StorageZoneSecured.cls",
-      "claim": "Actual estate-secured administrative and peer surfaces; synthetic native-crypto qualification",
-      "sha256": "79c4551a6a80e5b2da040a14738c3a7b96ca1cb982e609f5941d11613fb6d832"
+      "claim": "Sealed dev4 authorization session, protected surfaces and mandatory native commit bridge",
+      "sha256": "65e8188876a7e82aae32528bc17c79ac7fdc441e74caa9039ef59646302244f5"
     },
     {
-      "artifact": "packages/oorexx_storage_fabric",
+      "artifact": "packages/oorexx_storage_fabric_v0.1-dev24-zoning1",
       "member": "src/StorageAuthority.cls",
       "claim": "Resident pending update fence and quarantine recovery",
-      "sha256": "375f8ab60ea87f7454f6fde7f8819ed4b4d26f28a3fb7df91b320ed85e3f2f1e"
+      "sha256": "9513861fa803f151f95c92f12262783660d5113148a093b792adff20135caea0"
+    },
+    {
+      "artifact": "packages/oorexx_storage_fabric_v0.1-dev24-zoning1",
+      "member": "src/StoragePeer.cls",
+      "claim": "Peer /2, policy-gated catalogue discovery, replica redaction and pinned fanout",
+      "sha256": "4bc271e6eefbb5cf091715f6a5d648825d7fb6ce302db430021dd12a51359e8d"
     }
   ],
   "selectors": []
