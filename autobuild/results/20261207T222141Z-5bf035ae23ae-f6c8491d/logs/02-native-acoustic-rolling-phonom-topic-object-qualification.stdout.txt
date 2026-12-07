@@ -1,0 +1,423 @@
+PASS exact
+PASS substitution
+PASS deletion
+PASS insertion
+PASS rejection
+PASS no reference
+PASS empty pair
+PASS strict token equality
+PASS WER may exceed 100 percent
+PASS valid manifest
+PASS training count
+PASS sealed test count
+PASS per-speaker duration
+PASS score valid predictions
+PASS S D I N error reject
+PASS micro WER
+PASS macro WER
+PASS unseen macro WER
+PASS no enrolled-speaker test
+PASS unseen speaker count
+PASS reject leak
+PASS reject permission
+PASS reject unverified
+PASS reject duplicate
+PASS reject overlap
+PASS reject unknown
+PASS reject partial_overlap
+PASS reject dev_speaker_leak
+PASS reject empty
+PASS reject invalid_columns
+PASS missing prediction refused
+PASS no score on incomplete submission
+PASS invalid corpus refused
+PASS reject duplicate_predictions
+PASS no score duplicate_predictions
+PASS reject non_test_predictions
+PASS no score non_test_predictions
+PASS reject reject_text
+PASS no score reject_text
+PASS mixed seen and unseen validation
+PASS seen speaker macro WER
+PASS unseen speaker unaffected by known voice
+PASS actual source SHA-256 with quoted path
+PASS actual source SHA-256 mismatch refused
+PASS 961 exhaustive edit-distance cross-checks
+45 checks; 0 failures
+PASS synthetic index
+PASS separate recording groups
+PASS 6 training and 6 independent test clips
+PASS two independent experts
+PASS pooled control sees exactly both expert corpora
+PASS equal corpus phone AA
+PASS equal corpus phone IY
+PASS equal corpus phone UW
+PASS model serialization count
+PASS feature frame count and dimension
+PASS model serialization score
+DECODE A te01 => charlie delta bravo
+DECODE A te02 => bravo alpha delta
+DECODE A te03 => delta alpha charlie
+DECODE A te04 => charlie bravo alpha
+DECODE A te05 => alpha alpha bravo
+DECODE A te06 => delta delta charlie
+PASS complete scored test for A
+SYNTHETIC_RESULT A MICRO_WER 0 KNOWN_MACRO 0 UNSEEN_MACRO 0 SECONDS 0.546267
+PASS A recognizes own and similar artificial profile
+DECODE B te01 => charlie delta bravo
+DECODE B te02 => bravo alpha delta
+DECODE B te03 => delta alpha charlie
+DECODE B te04 => charlie bravo alpha
+DECODE B te05 => alpha alpha bravo
+DECODE B te06 => delta delta charlie
+PASS complete scored test for B
+SYNTHETIC_RESULT B MICRO_WER 0 KNOWN_MACRO 0 UNSEEN_MACRO 0 SECONDS 0.482527
+PASS B recognizes own and similar artificial profile
+DECODE U0 te01 => charlie delta bravo
+DECODE U0 te02 => bravo alpha delta
+DECODE U0 te03 => delta alpha charlie
+DECODE U0 te04 => charlie bravo alpha
+DECODE U0 te05 => alpha alpha bravo
+DECODE U0 te06 => delta delta charlie
+PASS complete scored test for U0
+SYNTHETIC_RESULT U0 MICRO_WER 0 KNOWN_MACRO 0 UNSEEN_MACRO 0 SECONDS 0.515127
+PASS pooled decodes artificial held-outs
+PASS trainer refuses test labels
+PASS short PCM rejected
+PASS missing phone coverage rejected
+PASS invalid model refused
+21 checks; 0 failures
+PASS routing fixture index
+PASS disjoint development and test unseen keys
+PASS all synthetic source hashes
+PASS equal corpus
+PASS two complete profiles
+DEV dv01 BEST ref-A COST 5.96542849 MARGIN 188.06723551 GAIN 5.59803021
+PASS dev acoustic proximity dv01
+DEV dv02 BEST ref-B COST 10.5022693 MARGIN 198.9136557 GAIN 1.5154858
+PASS dev acoustic proximity dv02
+DEV dv03 BEST ref-A COST 13.5724340 MARGIN 205.5923950 GAIN 4.2418943
+PASS dev acoustic proximity dv03
+DEV dv04 BEST ref-B COST 13.2569909 MARGIN 230.4742481 GAIN 5.3173939
+PASS dev acoustic proximity dv04
+DEV dv05 BEST ref-B COST 200.533597 MARGIN 102.815249 GAIN -116.5524717
+DEV dv06 BEST ref-B COST 167.552687 MARGIN 92.535977 GAIN -116.1835879
+PASS development thresholds separable
+FROZEN_SYNTHETIC_POLICY gain=0.7577429 margin=94.033617755 maxcost=90.5625605
+PASS policy serialization
+TEST ht01 ROUTE ref-A EXPERT COST 3.81096821 TEXT bravo delta charlie
+TEST ht02 ROUTE ref-B EXPERT COST 5.30457270 TEXT alpha alpha delta
+TEST ht03 ROUTE ref-A EXPERT COST 5.71298668 TEXT delta charlie bravo
+TEST ht04 ROUTE ref-B EXPERT COST 7.78134051 TEXT charlie alpha delta
+TEST ht05 ROUTE ref-A EXPERT COST 9.15698159 TEXT bravo alpha charlie
+TEST ht06 ROUTE ref-B EXPERT COST 9.69192391 TEXT delta delta alpha
+TEST ht07 ROUTE @POOLED OUT_OF_PROFILE COST 164.403226 TEXT delta charlie charlie
+TEST ht08 ROUTE @POOLED OUT_OF_PROFILE COST 222.177397 TEXT charlie delta
+PASS held-out routing ht01
+PASS held-out routing ht02
+PASS held-out routing ht03
+PASS held-out routing ht04
+PASS held-out routing ht05
+PASS held-out routing ht06
+PASS held-out routing ht07
+PASS held-out routing ht08
+PASS complete WER for both arms
+SYNTHETIC_ONLY routed micro WER 0.208333333 unseen macro 0.277777778
+SYNTHETIC_ONLY pooled micro WER 0.208333333 unseen macro 0.277777778
+PASS short calibration window fallback
+PASS identical experts do not win by sort order
+PASS single expert requires comparison
+PASS incomplete inventory fallback
+PASS snapshot isolation
+PASS invalid policy refused
+PASS unknown expert refused
+PASS empty feature input refused
+PASS bounded deterministic sampling
+PASS deterministic repeated score
+PASS 256-profile bounded exhaustive routing
+SYNTHETIC_SCALE profiles=256 sampled=103 elapsed_seconds=0.129763
+31 checks; 0 failures
+PASS native WER parity 961 pairs
+PASS native lexical decoding
+PASS caption normalization
+3 checks; 0 failures
+PASS acoustic path exact, no words passed
+PASS exact pronunciation mapping
+PASS separate word mapping
+PASS silence makes no words
+PASS 961 exact PER parity comparisons
+5 phonetic checks passed
+PASS two separated allophone clusters
+PASS deterministic cluster assignments
+PASS collapse unsupported empty clusters
+PASS two T variants retain common parent, distinct acoustics
+4 variant checks passed
+PASS 5 ms center ticks
+PASS phase counts reconcile
+PASS brief events include body or onset/release
+PASS sparse cluster reduces to one prototype
+PASS sparse cluster reduces to one prototype
+PASS temporal decoder covers waveform and distinguishes both labels
+PASS acoustic order preserved
+PASS nonempty result
+PASS two distinct acoustic prototypes retain all support
+PASS deterministic fit
+10 temporal checks passed
+PASS exact same canonical context across seam
+PASS nearby matching boundary
+PASS bounded seam fallback
+PASS compact moments numerical fit parity (1e-6 relative)
+4 rolling checks passed
+PASS same path size
+PASS both canonical alternatives retained
+PASS deltas nonnegative and sorted
+PASS one selected arc
+PASS both canonical alternatives retained
+PASS deltas nonnegative and sorted
+PASS one selected arc
+PASS native path and score decomposition parity
+PASS bounded candidate export preserves path
+PASS selected path retained even outside local top K
+PASS zero predictor weight preserves local score ranking
+PASS predictor can resolve closely matched evidence
+PASS strong acoustic disagreement stays expensive
+PASS prediction cannot insert unsupported candidates
+PASS cap constrains an overconfident predictor
+PASS no prediction is neutral
+PASS language support never creates silence
+PASS invalid predictor support rejected
+PASS duplicate canonical arc fails closed
+19 hypothesis checks passed
+PASS exact 120-second two-slice assembly
+ROLLING_WINDOWS 2 SEAMS 1 EXACT 1 FALLBACK 0 MAX_SHIFT_MS 0
+PHONES 627 ELAPSED 0.357081 STATES 3 EVENT_PENALTY 1.5
+ROLLING_WINDOWS 2 SEAMS 1 EXACT 1 FALLBACK 0 MAX_SHIFT_MS 0
+PHONES 627 ELAPSED 0.442234 STATES 3 EVENT_PENALTY 1.5
+PASS exact path, variants, seams when exporting hypotheses
+PASS unique candidates, ordered acoustic deltas and full timeline
+ROLLING_WINDOWS 1 SEAMS 0 EXACT 0 FALLBACK 0 MAX_SHIFT_MS 0
+PHONES 0 ELAPSED 0.000097 STATES 3 EVENT_PENALTY 1.5
+PASS no-frame fallback does not permit predictor fusion
+PASS real Phonom context resolves there are two
+PASS one chosen acoustic candidate per interval
+PASS same T UW resolved to contextual to
+PASS prediction selects acoustically plausible T
+PASS revision is an observed alternative
+PASS deterministic joint beam
+PASS selected-only acoustic control
+PASS shifted overlap arc is never revised
+PASS unmatched sound retained
+PASS unmatched sound explicitly unknown
+PASS incorrect graph digest fails closed
+11 joint checks passed
+PASS zero-weight acoustic control
+PASS language cannot turn silence into speech
+PASS projection emits supported phones only, no words
+PASS zero arc cap excludes acoustic alternative
+PASS deterministic projection
+5 projection checks passed
+PASS 40 scores match actual PhonomPredictor API
+PASS upstream vocabulary 124101
+PASS verified GB profile
+PASS verified US profile retained
+PASS actual British predictor loaded
+PASS 45 canonical British phones; Q not canonical
+PASS explicit lossy compatibility mapping
+PASS US mapping is identity
+PASS actual Q alias returns canonical T
+PASS British cot and caught remain distinct in Phonom
+PASS 16 British scores match actual Phonom API
+PASS Q cannot be silently introduced into acoustic canonical stream
+9 GB functional checks passed
+PASS neutral graph
+PASS military activates military conflict via graph edge
+PASS wedding activates independent marriage branch
+PASS parent state immutable
+PASS additional distinct evidence reinforces graph region
+PASS genre and subject coexist
+PASS competing subjects coexist
+PASS elapsed-time decay
+PASS expired evidence neutral
+PASS homograph retains two objects
+PASS sense array defensive copy
+PASS evidence array defensive copy
+PASS actual Phonom military returns lexical sense object
+PASS mere recognition prediction cannot self-confirm
+PASS verified branch receives graph evidence
+PASS sibling and root remain unaffected
+PASS phone arrays immutable by defensive copying
+PASS military engagement preferred
+PASS marriage engagement preferred
+PASS same audio/word, two distinct concepts
+PASS only topic score distinguishes homophonous senses
+PASS separate bounded score affects ranking
+PASS no prior from self-predicted context
+PASS competing histories never merge by spelling
+PASS branch objects share immutable ancestor
+PASS semantic rank itself adds no evidence
+PASS recent context retains object identities
+PASS semantic zero-weight control
+PASS unknown audio retained without semantic invention
+PASS acoustic cap rejects unsupported alternative
+PASS seam-ineligible alternative excluded
+PASS bounded semantic ranking selects only supplied path
+PASS partial phone forecast predicts military sense
+PASS partial phone forecast predicts marriage sense
+PASS forecast offers next expected phoneme
+PASS forecast has distinct speculative type
+PASS forecasts leave observation state unchanged
+PASS rejected forecast
+PASS bounded evidence history
+PASS rejected speculative
+PASS rejected duplicate
+PASS rejected foreign
+PASS rejected mismatch
+PASS rejected clock
+en-US-CMU: 44 topic object checks passed
+PASS neutral graph
+PASS military activates military conflict via graph edge
+PASS wedding activates independent marriage branch
+PASS parent state immutable
+PASS additional distinct evidence reinforces graph region
+PASS genre and subject coexist
+PASS competing subjects coexist
+PASS elapsed-time decay
+PASS expired evidence neutral
+PASS homograph retains two objects
+PASS sense array defensive copy
+PASS evidence array defensive copy
+PASS actual Phonom military returns lexical sense object
+PASS mere recognition prediction cannot self-confirm
+PASS verified branch receives graph evidence
+PASS sibling and root remain unaffected
+PASS phone arrays immutable by defensive copying
+PASS military engagement preferred
+PASS marriage engagement preferred
+PASS same audio/word, two distinct concepts
+PASS only topic score distinguishes homophonous senses
+PASS separate bounded score affects ranking
+PASS no prior from self-predicted context
+PASS competing histories never merge by spelling
+PASS branch objects share immutable ancestor
+PASS semantic rank itself adds no evidence
+PASS recent context retains object identities
+PASS semantic zero-weight control
+PASS unknown audio retained without semantic invention
+PASS acoustic cap rejects unsupported alternative
+PASS seam-ineligible alternative excluded
+PASS bounded semantic ranking selects only supplied path
+PASS partial phone forecast predicts military sense
+PASS partial phone forecast predicts marriage sense
+PASS forecast offers next expected phoneme
+PASS forecast has distinct speculative type
+PASS forecasts leave observation state unchanged
+PASS rejected forecast
+PASS bounded evidence history
+PASS rejected speculative
+PASS rejected duplicate
+PASS rejected foreign
+PASS rejected mismatch
+PASS rejected clock
+en-GB-RP: 44 topic object checks passed
+PASS native alternatives retained
+PASS neutral unresolved concept not guessed
+PASS canonical native lexical identity
+PASS real graph concept reference
+PASS Phonom wedding phones mapped
+PASS speculation does not update state
+PASS real follower warfare topic
+PASS real follower marriage topic
+PASS military engagement object
+PASS marriage engagement object
+PASS same word and acoustic span
+PASS both native sense alternatives retained
+PASS unverified word cannot determine meaning
+PASS provider sense probability used
+PASS native sentence collection
+PASS native word objects
+PASS native evidence flag reflects independently verified observation
+PASS blank concatenation
+PASS explicit concatenation
+PASS sentence string
+PASS export keeps original concept reference
+PASS concept string output
+PASS concept array is actual objects
+PASS sibling context independent
+SENTENCE: military engagement
+military  -  military
+engagement  -  combat engagement
+PASS ambiguous word slot not dropped
+PASS export mutation does not change branch sense snapshot
+PASS session replay isolates external mutation
+PASS expired evidence neutral
+PASS forecast military sense
+PASS forecast marriage sense
+PASS forecast next phoneme
+PASS forecast nonmutation
+PASS same acoustic candidate pool
+PASS topic gain bounded
+PASS independent acoustic and phonetic control
+PASS topic gain bounded
+PASS independent acoustic and phonetic control
+PASS real topic word-likelihood affects ranking
+PASS unknown retained and acoustic cap enforced
+PASS seam eligibility preserved
+PASS direct concept identity preserved
+PASS concept alone does not invent genre
+PASS rejected speculative
+PASS rejected duplicate
+PASS rejected foreign
+PASS rejected forecast
+PASS rejected misaligned
+en-US-CMU: 47 released-provider checks passed
+PASS native alternatives retained
+PASS neutral unresolved concept not guessed
+PASS canonical native lexical identity
+PASS real graph concept reference
+PASS Phonom wedding phones mapped
+PASS speculation does not update state
+PASS real follower warfare topic
+PASS real follower marriage topic
+PASS military engagement object
+PASS marriage engagement object
+PASS same word and acoustic span
+PASS both native sense alternatives retained
+PASS unverified word cannot determine meaning
+PASS provider sense probability used
+PASS native sentence collection
+PASS native word objects
+PASS native evidence flag reflects independently verified observation
+PASS blank concatenation
+PASS explicit concatenation
+PASS sentence string
+PASS export keeps original concept reference
+PASS concept string output
+PASS concept array is actual objects
+PASS sibling context independent
+SENTENCE: military engagement
+military  -  military
+engagement  -  combat engagement
+PASS ambiguous word slot not dropped
+PASS export mutation does not change branch sense snapshot
+PASS session replay isolates external mutation
+PASS expired evidence neutral
+PASS forecast military sense
+PASS forecast marriage sense
+PASS forecast next phoneme
+PASS forecast nonmutation
+PASS same acoustic candidate pool
+PASS topic gain bounded
+PASS independent acoustic and phonetic control
+PASS topic gain bounded
+PASS independent acoustic and phonetic control
+PASS real topic word-likelihood affects ranking
+PASS unknown retained and acoustic cap enforced
+PASS seam eligibility preserved
+PASS direct concept identity preserved
+PASS concept alone does not invent genre
+PASS rejected speculative
+PASS rejected duplicate
+PASS rejected foreign
+PASS rejected forecast
+PASS rejected misaligned
+en-GB-RP: 47 released-provider checks passed
