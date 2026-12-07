@@ -1,0 +1,11 @@
+{
+  "schema": "alchemy.autobuild.integration/0.3",
+  "package": {"name": "oorexx_cli_ui", "version": "0.1-dev13", "kind": "oorexx-native"},
+  "working_directory": ".",
+  "tests": [
+    {"name": "source-integrity", "argv": ["sha256sum", "--check", "--quiet", "MANIFEST.sha256"], "timeout_seconds": 30},
+    {"name": "native-and-semantic-qualification", "argv": ["sh", "qualify_environment.sh"], "timeout_seconds": 300},
+    {"name": "estate-source-editor-dev9-binding", "argv": ["sh", "tests/test_source_editor_binding.sh"], "timeout_seconds": 180}
+  ],
+  "publish": {"tree": {"source": ".", "path": "packages/oorexx_cli_ui_v0.1-dev13"}}
+}
