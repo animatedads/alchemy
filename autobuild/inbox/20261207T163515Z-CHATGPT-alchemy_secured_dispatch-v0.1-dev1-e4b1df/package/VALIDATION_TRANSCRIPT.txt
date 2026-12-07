@@ -1,0 +1,115 @@
+=== unaccelerated fallback and source admission against Crypto 0.8.4 ===
+PASS RB07 package-level gateway manager observed
+PASS reader binding
+PASS admin binding
+PASS compiled actual sealed PermissionPolicy
+PASS RB16 deterministic policy identity
+PASS exact tenant/method expansion
+PASS exact subject and method
+PASS actual object identity
+PASS reader allowed via real PermissionAuthority
+PASS RB01 MCP denied at checkpoint
+PASS RB01 Wire denied at checkpoint
+PASS denied method body never ran
+PASS RB11 permitted action advisory
+PASS RB11 forbidden action advisory
+PASS advisory never executes
+PASS real MCP adapter
+PASS MCP ignores forged identity
+PASS real Wire application subclass
+PASS Wire ignores forged identity
+PASS adapters no denied side effects
+PASS RB03 other tenant object denied
+PASS RB04 scope ceiling forbids user method
+PASS ceiling denial no body
+PASS RB09 missing capability refused
+PASS RB09 ticket subject bound
+PASS web scope and capability allow user method
+PASS RB09 ticket replay denied
+PASS web body once
+PASS RB02 authorized drop
+PASS authorized body once
+PASS raw method name is not route
+PASS invalid credential refused
+PASS RB10 account state blocks entry
+PASS binding revoked
+PASS RB02 revoked role next request denied
+PASS revocation no body
+PASS RB14 retained decisions
+PASS audit attribution
+PASS audit policy identity and no raw arguments
+PASS gateway locked
+PASS gateway reaches only secured dispatcher
+PASS RB07 direct gateway 98.948
+PASS direct gateway side effect blocked
+PASS RB05 public business method rejected
+PASS test_secured_dispatch
+PASS RB06 dynamic gateway send flagged
+PASS RB06 interpreted request flagged
+PASS RB08 gateway surface reference flagged
+PASS RB12 authority branch flagged
+PASS ordinary business argument validation
+PASS approved dispatcher zone
+PASS R7 nominated dependency hash verified
+PASS modified source denied
+PASS test_source_admission
+=== accelerated fixture ===
+PASS accelerated SHA256 vector
+PASS actual foreign SHA256 result
+PASS accelerated HMAC vector
+PASS actual foreign HMAC result
+PASS RB07 package-level gateway manager observed
+PASS reader binding
+PASS admin binding
+PASS compiled actual sealed PermissionPolicy
+PASS RB16 deterministic policy identity
+PASS exact tenant/method expansion
+PASS exact subject and method
+PASS actual object identity
+PASS reader allowed via real PermissionAuthority
+PASS RB01 MCP denied at checkpoint
+PASS RB01 Wire denied at checkpoint
+PASS denied method body never ran
+PASS RB11 permitted action advisory
+PASS RB11 forbidden action advisory
+PASS advisory never executes
+PASS real MCP adapter
+PASS MCP ignores forged identity
+PASS real Wire application subclass
+PASS Wire ignores forged identity
+PASS adapters no denied side effects
+PASS RB03 other tenant object denied
+PASS RB04 scope ceiling forbids user method
+PASS ceiling denial no body
+PASS RB09 missing capability refused
+PASS RB09 ticket subject bound
+PASS web scope and capability allow user method
+PASS RB09 ticket replay denied
+PASS web body once
+PASS RB02 authorized drop
+PASS authorized body once
+PASS raw method name is not route
+PASS invalid credential refused
+PASS RB10 account state blocks entry
+PASS binding revoked
+PASS RB02 revoked role next request denied
+PASS revocation no body
+PASS RB14 retained decisions
+PASS audit attribution
+PASS audit policy identity and no raw arguments
+PASS gateway locked
+PASS gateway reaches only secured dispatcher
+PASS RB07 direct gateway 98.948
+PASS direct gateway side effect blocked
+PASS RB05 public business method rejected
+PASS benchmark warmup
+PROVIDER completed=400 failed=0 crypto.sha256.digest/1=100 crypto.siphash128.mac/1=300
+PASS no provider fallback during measured calls
+PASS actual SipHash provider invoked
+BENCH no per-permission MAC 100 calls; 7.198 ms/call full request
+PASS benchmark warmup
+PROVIDER completed=500 failed=0 crypto.sha256.digest/1=100 crypto.siphash128.mac/1=400
+PASS no provider fallback during measured calls
+PASS actual SipHash provider invoked
+BENCH per-permission MAC 100 calls; 7.427 ms/call full request
+PASS test_secured_dispatch
