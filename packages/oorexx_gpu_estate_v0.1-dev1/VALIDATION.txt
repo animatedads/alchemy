@@ -1,0 +1,6 @@
+2026-12-07: native ooRexx interpreter, rebuilt from upstream git (r0).
+tests/test_estate.rex: exit 0; 38 individual PASS checks.
+Queue Fabric in-process, two logical queue managers; no live accelerator,
+cloud allocation or paid compute. Same allocator instance, fixed trusted clock.
+The test also verifies failure on stale sequence, wrong owner, changed exact task,
+expired lease and conflicting terminal state. No second submit on replay/restart.
