@@ -14,6 +14,7 @@ Exact inputs and digests: DEPENDENCIES.json. Git source reconciled against anima
 | dev29.24/.25 browser static import tests | PASS: test_dev29_24_import.py and test_dev29_25_collector_join.py; static test alone insufficient. |
 | dev29.25 actual browser join function in Node | FAIL integrity: fixture returns SOURCE_OBSERVATIONS; newer partial metrics retain old cpuPct and queueDepth with new timestamp; unmatched observations silently discarded; browser Date.parse/Date.now is not estate Time Service authority. |
 | Native fixture-only correction | PASS: test_keynote_fixture.rex, explicit fixture classification, exact refs, time authority marker, latest single record, retained unmatched/unobserved, no invented correlation. Not integrated into old browser. |
+| Maths v0.21 compatibility probe | PASS native adapter + workbench, exact Git source blob identities and semantic scene equality against v0.8; production pin unchanged. See MATHS_V021_COMPATIBILITY.md. |
 | Deployment/auth/live telemetry | NOT EXECUTED; exact production closure, admission, LDAP/mTLS/HTTPS, rendered-revision Wire actions, real resolver and live browser proof outstanding. |
 
 NOC live integration must use Wire3DInstrumentationNoc over the authorized collector, not browser-side joining or freshness decisions. The fixture correction deliberately does not claim that its simplified schema is a replacement for actual Instrumentation producer exports. Neither test fixture nor source hashes authenticate a live producer.
