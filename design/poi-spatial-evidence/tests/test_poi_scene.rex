@@ -1,5 +1,4 @@
 /* POI dev2 semantic tests. Run: rexx tests/test_poi_scene.rex */
-::requires '../src/PoiSceneProjection.cls'
 p = .PoiSceneProjection~new
 call check p~libraryVisible, 'library defaults visible'
 o = .PoiSceneObservation~new('obs-1','subject-A','glasgow-central','2028-12-01','DATE_ONLY','media-1','run-1','PENDING','DIRECT_OBSERVATION')
@@ -25,3 +24,5 @@ check: procedure
     exit 1
   end
   return
+
+::requires 'PoiSceneProjection.cls'

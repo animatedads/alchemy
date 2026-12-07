@@ -15,7 +15,7 @@ test:
   c = .PoiEvidenceRecord~new('r3','subjectB','glasgow','2028-12-01T12:00Z','RESOLVED_INTERVAL','media:3','REVIEWED','')
   d = .PoiEvidenceRecord~new('r4','subjectA','glasgow','2028-12-01T12:00Z','RESOLVED_INTERVAL','media:4','REVIEWED','')
   call assertTrue (a~candidateWith(b) = .false), 'date only never implies overlap'
-  call assertTrue (c~candidateWith(d) = .true), 'explicit identical interval is candidate'
+  call assertTrue (c~candidateWith(d) = .false), 'matching labels are not time authority'
   call assertTrue (a~candidateWith(c) = .false), 'mixed resolution does not overlap'
   ledger~append(a)
   ledger~append(d)
@@ -25,7 +25,7 @@ test:
   call assertTrue (rows[1]~at('temporalCertainty') == 'NOT_ASSESSED'), 'certainty not invented'
   call assertTrue (presentation~mediaPanel(.false) == 'HIDDEN_PRESENTATION_ONLY'), 'hide is presentation only'
   edge = presentation~edgeCandidate(c,d)
-  call assertTrue (edge~at('classification') == 'TEMPORAL_SPATIAL_CANDIDATE'), 'never contact'
+  call assertTrue (edge~at('classification') == 'NO_RELATIONSHIP'), 'no candidate from unqualified labels'
   edge = presentation~edgeCandidate(a,b)
   call assertTrue (edge~at('classification') == 'NO_RELATIONSHIP'), 'date only no relationship'
   say 'POI TESTS PASSED:' .local~testPassed 'FAILED:' .local~testFailed
@@ -41,5 +41,6 @@ assertTrue:
   say 'FAIL:' label
   return
 
-::requires '../src/PoiEvidenceLedger.cls'
-::requires '../src/PoiEvidencePresentation.cls'
+
+::requires 'PoiEvidenceLedger.cls'
+::requires 'PoiEvidencePresentation.cls'

@@ -1,0 +1,24 @@
+<!doctype html>
+<html lang="en">
+<head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Alchemy | POI evidence demonstrator</title>
+<style>
+:root{color-scheme:dark;--bg:#071015;--panel:#101d24;--line:#28434f;--ink:#d9e8ed;--muted:#8ba8b3;--cyan:#71ccd6;--amber:#e3b978}
+*{box-sizing:border-box}body{margin:0;background:var(--bg);color:var(--ink);font:14px system-ui,sans-serif}
+header{padding:16px 24px;border-bottom:1px solid var(--line);display:flex;justify-content:space-between;gap:12px;flex-wrap:wrap}h1{font-size:17px;margin:0;letter-spacing:.08em}h2{font-size:12px;letter-spacing:.12em;color:var(--cyan);margin:0 0 12px}small,.muted{color:var(--muted)}.status{color:var(--amber);font-size:12px}main{padding:16px;display:grid;grid-template-columns:minmax(0,1fr) 330px;gap:14px}.panel{background:var(--panel);border:1px solid var(--line);padding:14px}.scene{position:relative;padding:0;min-height:380px}canvas{width:100%;height:420px;display:block;touch-action:none}.scene .overlay{position:absolute;top:12px;left:12px;right:12px;pointer-events:none}.scene small{display:block;margin-top:4px}.controls{padding:10px;display:flex;gap:8px;flex-wrap:wrap}button{background:#152b35;border:1px solid #31525f;color:var(--ink);padding:9px 12px;cursor:pointer;font:inherit}button:hover,button:focus-visible,button[aria-pressed=true]{border-color:var(--cyan);background:#20424d}.dates{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px}.dates button{text-align:left;min-width:0}.dates span{display:block;color:var(--cyan);font-size:12px}.dates strong{display:block;font-size:14px;margin-top:5px}.facts{display:grid;grid-template-columns:1fr;gap:7px;margin:0}.facts div{padding:5px 0;border-bottom:1px solid #243943}.facts dt{font-size:11px;color:var(--muted);text-transform:uppercase;letter-spacing:.05em}.facts dd{margin:3px 0 0;overflow-wrap:anywhere}.pill{display:inline-block;padding:5px 7px;border:1px solid #61563b;color:var(--amber);font-size:11px}.library{margin-top:12px}.library article{border-top:1px solid var(--line);padding:9px 0}.library strong{display:block}.stack{display:grid;gap:14px;align-content:start}footer{padding:10px 18px;color:var(--muted);font-size:12px}#error{color:#f7a69a} [hidden]{display:none!important}@media(max-width:780px){main{grid-template-columns:1fr}.dates{grid-template-columns:1fr}canvas{height:350px}}
+</style></head>
+<body>
+<header><div><h1>ALCHEMY / POI SPATIAL EVIDENCE</h1><small>Wire3D · evidence inspection · demonstration</small></div><span class="status">SYNTHETIC FIXTURE / LOCAL ONLY</span></header>
+<main>
+<div class="stack">
+<section class="panel scene" aria-label="Spatial scene"><canvas id="scene"></canvas><div class="overlay"><h2>SPATIAL / TEMPORAL SCHEMATIC</h2><small id="renderInfo">Loading renderer…</small><small>Illustrative positions, not geographic coordinates. No movement or contact implied.</small></div>
+<div class="controls" id="nav"><button data-nav="home">Reset view</button><button id="toggleLibrary" aria-controls="library" aria-expanded="true">Hide media library</button></div></section>
+<section class="panel"><h2>DATE MARKERS / UNRESOLVED CIVIL DATES</h2><div id="markers" class="dates"></div><p class="muted">No time zone or instant supplied. A date-only marker never establishes co-presence.</p></section>
+<section class="panel"><h2>ASSOCIATIONS</h2><span class="pill">NONE ESTABLISHED</span><p class="muted">No inferred connection, identity match or contact. The scene is a view, not an evidence authority.</p></section>
+<section id="library" class="panel library"><h2>MEDIA LIBRARY / FIXTURE REFERENCES</h2><div id="media"></div><p class="muted">References only. No media has been linked or loaded. Hide this panel without changing any evidence record.</p></section>
+</div>
+<aside class="panel"><h2>EVIDENCE INSPECTOR</h2><div id="selectedTitle" style="font-size:20px;margin-bottom:12px">Select a marker</div><span class="pill">UNREVIEWED · NO CLAIM</span><dl class="facts" id="facts"></dl></aside>
+</main>
+<footer>Maths v0.8 / Wire3D dev29.25 exact renderer pin · production admission not granted <span id="error" role="alert"></span></footer>
+<script type="module" src="./workbench.js"></script>
+</body></html>

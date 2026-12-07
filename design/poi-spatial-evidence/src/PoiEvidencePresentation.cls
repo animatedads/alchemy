@@ -9,11 +9,11 @@
 ::method subjectRows
   expose ledger
   use strict arg subjectId
-  result = .array
+  rows = .array~new
   records = ledger~forSubject(subjectId)
   do i = 1 to records~items
     r = records[i]
-    row = .directory
+    row = .directory~new
     row~put(r~recordId, 'recordId')
     row~put(r~subjectId, 'subjectId')
     row~put(r~placeId, 'placeId')
@@ -26,21 +26,23 @@
     row~put('NOT_ASSESSED', 'spatialCertainty')
     row~put('NOT_ASSESSED', 'temporalCertainty')
     row~put('NOT_ASSESSED', 'methodQualification')
-    result~append(row)
+    rows~append(row)
   end
-  return result
+  return rows
 ::method edgeCandidate
   use strict arg left, right
-  result = .directory
-  result~put('NO_RELATIONSHIP', 'classification')
-  result~put('UNQUALIFIED', 'qualification')
-  result~put('No contact or identity inference', 'warning')
-  if left~candidateWith(right) then
-    result~put('TEMPORAL_SPATIAL_CANDIDATE', 'classification')
-    result~put('NEEDS_INDEPENDENT_REVIEW', 'qualification')
+  rows = .directory~new
+  rows~put('NO_RELATIONSHIP', 'classification')
+  rows~put('UNQUALIFIED', 'qualification')
+  rows~put('No contact or identity inference', 'warning')
+  if left~candidateWith(right) then do
+    rows~put('TEMPORAL_SPATIAL_CANDIDATE', 'classification')
+    rows~put('NEEDS_INDEPENDENT_REVIEW', 'qualification')
   end
-  return result
+  return rows
 ::method mediaPanel
   use strict arg visible
   if visible then return 'VISIBLE'
   return 'HIDDEN_PRESENTATION_ONLY'
+
+::requires 'PoiEvidenceLedger.cls'

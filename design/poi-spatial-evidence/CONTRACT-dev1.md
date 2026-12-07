@@ -1,6 +1,6 @@
 # POI Spatial Evidence Workbench — dev1 contract (2026-10-23)
 
-Status: **implementation candidate**, not runtime-qualified. Repository: Alchemy. This is a POI-centred application over Wire3D, not a media-search application.
+Historical dev1 intention; see README.md and qualification/QUALIFICATION.md for the dev3 locally runtime-qualified subset and still-open estate gates. Repository: Alchemy. This is a POI-centred application over Wire3D, not a media-search application.
 
 ## Authority and objects
 

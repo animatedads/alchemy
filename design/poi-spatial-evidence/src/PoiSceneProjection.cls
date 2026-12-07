@@ -2,19 +2,24 @@
  * No external Time Service calls: unresolved dates stay unresolved.
  */
 ::class PoiSceneProjection public
-::attribute observations get
+::method observations
+  expose observations
+  return observations~copy
 ::attribute libraryVisible get
 ::attribute selectedRecordId get
 ::method init
   expose observations libraryVisible selectedRecordId
-  observations = .array
+  observations = .array~new
   libraryVisible = .true
   selectedRecordId = ''
 ::method addObservation
   expose observations
   use strict arg observation
   if \observation~isA(.PoiSceneObservation) then
-    raise syntax 93.914 array ('PoiSceneObservation required')
+    raise syntax 93.900 array ('PoiSceneObservation required')
+  do existing over observations
+    if existing~recordId == observation~recordId then return 0
+  end
   observations~append(observation)
   return observations~items
 ::method showLibrary
@@ -63,16 +68,10 @@
 ::attribute reviewState get
 ::attribute relationClass get
 ::method init
+  expose recordId subjectId placeId dateExpression timeResolution evidenceRef methodRunRef reviewState relationClass
   use strict arg recordId, subjectId, placeId, dateExpression, timeResolution, evidenceRef, methodRunRef, reviewState, relationClass
-  self~recordId = recordId
-  self~subjectId = subjectId
-  self~placeId = placeId
-  self~dateExpression = dateExpression
-  self~timeResolution = timeResolution
-  self~evidenceRef = evidenceRef
-  self~methodRunRef = methodRunRef
-  self~reviewState = reviewState
-  self~relationClass = relationClass
+
+
 ::method semanticState
   state = .directory~new
   state['recordId'] = self~recordId

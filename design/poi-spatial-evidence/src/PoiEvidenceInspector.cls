@@ -2,7 +2,10 @@
  * All data is supplied by the case authority and media resolver.
  */
 ::class PoiEvidenceInspector public
-::attribute selected get
+::method selected
+  expose selected
+  if selected == .nil then return .nil
+  return selected~copy
 ::method init
   expose selected
   selected = .nil
@@ -10,27 +13,27 @@
   expose selected
   use strict arg observation, sourceIntegrity, spatialPrecision, temporalPrecision, identityStatus, methodStatus, contradictionStatus
   if \observation~isA(.PoiSceneObservation) then
-    raise syntax 93.914 array ('PoiSceneObservation required')
-  result = .directory~new
-  result['recordId'] = observation~recordId
-  result['subjectId'] = observation~subjectId
-  result['placeId'] = observation~placeId
-  result['dateExpression'] = observation~dateExpression
-  result['timeResolution'] = observation~timeResolution
-  result['evidenceRef'] = observation~evidenceRef
-  result['methodRunRef'] = observation~methodRunRef
-  result['reviewState'] = observation~reviewState
-  result['relationClass'] = observation~relationClass
-  result['sourceIntegrity'] = sourceIntegrity
-  result['spatialPrecision'] = spatialPrecision
-  result['temporalPrecision'] = temporalPrecision
-  result['identityStatus'] = identityStatus
-  result['methodStatus'] = methodStatus
-  result['contradictionStatus'] = contradictionStatus
-  result['reproducibility'] = 'NOT_EVALUATED'
-  result['contactProven'] = .false
-  selected = result
-  return result
+    raise syntax 93.900 array ('PoiSceneObservation required')
+  details = .directory~new
+  details['recordId'] = observation~recordId
+  details['subjectId'] = observation~subjectId
+  details['placeId'] = observation~placeId
+  details['dateExpression'] = observation~dateExpression
+  details['timeResolution'] = observation~timeResolution
+  details['evidenceRef'] = observation~evidenceRef
+  details['methodRunRef'] = observation~methodRunRef
+  details['reviewState'] = observation~reviewState
+  details['relationClass'] = observation~relationClass
+  details['sourceIntegrity'] = sourceIntegrity
+  details['spatialPrecision'] = spatialPrecision
+  details['temporalPrecision'] = temporalPrecision
+  details['identityStatus'] = identityStatus
+  details['methodStatus'] = methodStatus
+  details['contradictionStatus'] = contradictionStatus
+  details['reproducibility'] = 'NOT_EVALUATED'
+  details['contactProven'] = .false
+  selected = details~copy
+  return details
 ::method clear
   expose selected
   selected = .nil
