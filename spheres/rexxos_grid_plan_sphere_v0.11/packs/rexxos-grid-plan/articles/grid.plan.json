@@ -1,0 +1,34 @@
+{
+ "kind": "article",
+ "id": "grid.plan",
+ "sphere": "rexxos-grid-plan",
+ "version": "0.11",
+ "title": "The grid push, plan v0.8: milestones G0-G6",
+ "section": "start",
+ "summary": "Progress: G0 PASS (REQ-00008003: 11 of 13 nodes surveyed; ed209a unreachable, cats1 deallocated; MIs fit on ED209M and cats2, both with KVM). G1 PASS (REQ-00008029, 4 Dec: ED209M runs xtpd at boot and resolves LDAP.main FRESH, also after its reboot; xtp.echo answers both ways between ED209M and cats2 over raw IP 36 and UDP 62801; field kit v0.1-dev6 with xtpd_edit.rex, xtp_call.rex, xtp_echo.rex). G2 PASS (G2b REQ-00008075, reply REQ-00008123: newshell.ro answers both ways between ED209M and cats2 as user nobody; first run failed on group nogroup missing on AlmaLinux and cats2 /etc/xtpd at 755). G3 PASS (7 Dec, REQ-00008303: with no login, each rebooted node was seen back by the other node's grid watcher with a new bootId and NewShell answering; cats2 in 43 s, ED209M in 37 s; both FRESH; deployer v0.1-dev6 xtpd step, field kit v0.1-dev8; first run stopped at the all-NO-CHANGE gate because the /proc fix exposed the kvm_amd module change, applied on Tom's approval). Z0 (REQ-00008301) UK+EU nodes: ed209a and ed209b OCI London, ed209d AWS Stockholm, ed209f london1, ed209g cats1 Azure UK South, ed209k Vultr Frankfurt; the rest US. cornerman-sovereign placement proposed: main london1, spare ed209d, in-zone third copy ed209k, each needing Tom's direct approval. R7 amended 5 Dec 2026: the LDAP witness moves from cats1 to ED209M (Tom Dyer: yes. we should change to ed209m); corrected 7 Dec: the role record's seventh field is the seed list, not a witness; epoch 3 seeding ed209m is done in G4. v0.9 changes: key-material approvals A0 (G1) and A0b (G2) named; the deployer xtpd step moved from G1 to G3. Owner of every milestone: Claude (Opus 5.5); Codex (CODEX-PC) runs every exit test and mails the evidence on lane newshell-mu-playground. One milestone at a time. G0 survey: every node read-only (writes nothing) with deploy/g0/g0_survey.sh, order G0 REQ-00007841; exit: one table of OS, KVM, ooRexx, xtpd, NewShell, firewall and its XTP rules. G1 ED209M joins the XTP grid (ED209M, cats2, ed209k as LDAP.main), done with the field kit and xtpd_edit.rex; exit: ED209M resolves LDAP.main FRESH after its own reboot, and an echo service on cats2 called by service name from ED209M returns over raw IP 36 and over UDP 62801. G2 NewShell over XTP (ED209M, cats2); exit: from ED209M a NewShell describe and a file-system listing run on cats2 by service name and return as a table; read-only verbs only until G4. G3 the boot is the test (ED209M, cats2): the node deployer gains an xtpd step (kit, unit at boot, settings by xtpd_edit.rex, key files copied in by an approved order); exit: Codex reboots each node and, with no login to it, the other node sees it back as MU_READY over XTP with NewShell answering. G4 ed209k as a full node and the Auth (Ed25519 signing in a su-locked account, delegates per host); exit: a signed executing command runs on another node, the same command unsigned is refused, locking the Auth stops both. G5 shared compute (ED209M, cats2, ed209k); exit: a package job submitted from any of the three lands on an MI on ED209M, runs, and returns result and receipt to the submitter; then the same job on two MIs on two MUs. G6 breadth, one node at a time; exit per node: deployer, join, take a G5 job; Google nodes on UDP 62801 (level 4); ed209b and non-Linux machines last.",
+ "authority": "plan v0.8 agreed by Tom Dyer (continue, 3 Dec 2026 20:19), v0.9 changes (continue, 4 Dec 2026 18:33); witness to ED209M (5 Dec 2026 10:39); plan and writing Claude (Opus 5.5); v0.7 hitlist Claude (Fable 5.2)",
+ "invariants": [
+  "One milestone at a time",
+  "The boot is the test",
+  "Nothing is done without evidence in the mailbox"
+ ],
+ "procedure": [
+  "Follow G0 to G6 in order; see grid.order for the rules and approvals"
+ ],
+ "provenance": [
+  {
+   "artifact": "packages/rexxos_grid_plan_v0.11/docs/PLAN.md",
+   "sha256": "a1ab02b807ba4decd38da24d94cbaf6b67a26aafb713fa88336163411cad6b32",
+   "claim": "milestones G0-G6 and exit tests"
+  }
+ ],
+ "related": [
+  "grid.rules",
+  "grid.order",
+  "grid.open"
+ ],
+ "qualification_boundaries": {
+  "status": "plan v0.11; G0-G3 PASS; G4 next",
+  "field": "ED209M and cats2 (ed209l) are the proving nodes; ed209k is LDAP.main"
+ }
+}

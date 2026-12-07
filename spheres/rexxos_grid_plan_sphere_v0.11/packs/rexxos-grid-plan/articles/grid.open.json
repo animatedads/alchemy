@@ -1,0 +1,31 @@
+{
+ "kind": "article",
+ "id": "grid.open",
+ "sphere": "rexxos-grid-plan",
+ "version": "0.11",
+ "title": "Where things stand, 3 Dec 2026, and the parked list",
+ "section": "rollout",
+ "summary": "Working: xtpd at boot on cats2 with role lookup to ed209k (25 Nov, state unchecked since); the cloud side of R8 including ED209M (orders E and J); ED209M deployed by the node deployer v0.1-dev2 (order K: default-drop nftables with TCP 22 accepted, ooRexx 5.3.0, NewShell, QEMU with a VM started under KVM, re-apply all NO CHANGE). Missing: no service other than role lookup has crossed XTP; NewShell is not reachable over XTP; the grid has started no MI; no job has been placed. Parked: the deployer SSH-keys step (needs Tom and keys); kvm_probe.rex for oorexx_foreign_runtime; the mailbox list fix on the live server (ChatGPT, REQ-00006145); enforcing audit, Storage Fabric and pump events after G5.",
+ "authority": "plan v0.8 agreed by Tom Dyer (continue, 3 Dec 2026 20:19), v0.9 changes (continue, 4 Dec 2026 18:33); witness to ED209M (5 Dec 2026 10:39); plan and writing Claude (Opus 5.5); v0.7 hitlist Claude (Fable 5.2)",
+ "invariants": [
+  "Survey read-only before building on assumptions"
+ ],
+ "procedure": [
+  "Codex runs G0"
+ ],
+ "provenance": [
+  {
+   "artifact": "packages/rexxos_grid_plan_v0.11/docs/PLAN.md",
+   "sha256": "a1ab02b807ba4decd38da24d94cbaf6b67a26aafb713fa88336163411cad6b32",
+   "claim": "status and parked list"
+  }
+ ],
+ "related": [
+  "grid.rules",
+  "grid.plan"
+ ],
+ "qualification_boundaries": {
+  "status": "open",
+  "field": "ED209M and cats2 (ed209l) are the proving nodes; ed209k is LDAP.main"
+ }
+}
