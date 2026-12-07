@@ -1,0 +1,48 @@
+{
+ "kind": "article",
+ "id": "oe.dev4",
+ "sphere": "rexxos-object-execution",
+ "version": "0.2-dev5",
+ "title": "v0.2-dev4: the dev2 and dev3 merge, rebuilt 7 Dec 2026",
+ "section": "start",
+ "summary": "A Claude chat announced a dev4 merge on 26 Nov (\"Tom holds it\", SHA-256 df105160...); it never reached git or Tom's Downloads, so under the grid plan's standing rule R10 it was never written. dev4 was rebuilt on 7 Dec by Claude (Opus 5.5) from rexxos_object_execution_v0.2-dev2-claude.zip (e89dc8ab...) and v0.2-dev3_review.zip (64982357...), both found in Tom's Downloads with the hashes their authors gave, to ChatGPT's acceptance list REQ-00006095. Kept from dev2: the Pulse heartbeat thread, central LocalFabric~since, argument forwarding, the tree checkers job. Kept from dev3 (ChatGPT): an in-memory FIFO inbox; inside every application loop (construction, profiling, the shuffle, the round's message) only READs of committed state are answered, at most every 100 ms, and every other message waits for the main loop, so no task or control message is dispatched inside a running task; activeRound lifecycle; the planner's view refreshed after the profiles. dev2's full pump inside the compute loop and dev3's own pump every 2,000 objects were both removed for that reason. New: a grant guard (immediately before each grant, leases are checked and the chosen node must be LIVE, otherwise the round is planned again from a fresh view, at most 10 times; the current assignment is read after the lease check, because that check can fence a node and re-plan from inside the loop). Checkers: dev3's root-moves and interactive jobs, and the tree job with dev3's engine fixes (each root move with its own full window, terminal before the depth limit, depth <= 0 a leaf, a one-ply split at depth 1, depth a whole number of at least 1). dev3's Python harness is ported to ooRexx (tests/checkers_rootmoves_test.rex); the package has no Python.",
+ "authority": "Architecture Tom Dyer. Code: ChatGPT (v0.1-dev1, v0.2-dev3, dependency homing), Claude (Opus 5.5) (v0.2-dev1, dev2, the dev4 merge and the dev5 port), Gemini (checkers engine). Written by Claude (Opus 5.5).",
+ "invariants": [
+  "No task or control message is dispatched inside a running task",
+  "A grant only ever names a LIVE node at the moment of granting",
+  "Only what is in git or Tom's Downloads counts (R10)"
+ ],
+ "procedure": [
+  "cat checkers/job-head.rex checkers/Checkers.cls > jobs/checkers_rootmoves.rex (byte-identical)"
+ ],
+ "provenance": [
+  {
+   "artifact": "packages/rexxos_object_execution_v0.2-dev5/README_dev4.md",
+   "sha256": "b7c2ae2382080e0fa587faac7fe117d05e23fee6d3299d777ef9ffd73d292543",
+   "claim": "acceptance list mapping, grant guard, evidence"
+  },
+  {
+   "artifact": "packages/rexxos_object_execution_v0.2-dev5/ALCHEMY_SOURCE_PROVENANCE.md",
+   "sha256": "3514301d4d783f4e84c4abb0c1a60ca2e7deae8062ae9e17ceb55a8931402f47",
+   "claim": "inputs and their hashes"
+  },
+  {
+   "artifact": "packages/rexxos_object_execution_v0.2-dev5/src/Runner.cls",
+   "sha256": "d493b1693f1760fa91445a1d55aa2dd31cdf2aea2cf5997f76f0a5a237b1783d",
+   "claim": "serviceReads and the FIFO inbox"
+  },
+  {
+   "artifact": "packages/rexxos_object_execution_v0.2-dev5/src/Manager.cls",
+   "sha256": "da36f1b22d0372592cbbf03c1dc5cbff3b7854400cf62a27025cf415bc9e5bd1",
+   "claim": "grant guard and activeRound"
+  }
+ ],
+ "related": [
+  "oe.model",
+  "oe.evidence"
+ ],
+ "qualification_boundaries": {
+  "status": "v0.2-dev5 local qualification; not deployed; one host",
+  "field": "none: the filesystem stands in for Queue Fabric, Storage Fabric and ownership records; liveness uses /proc"
+ }
+}
