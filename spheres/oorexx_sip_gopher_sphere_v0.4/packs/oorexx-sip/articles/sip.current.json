@@ -1,0 +1,61 @@
+{
+  "kind": "article",
+  "id": "sip.current",
+  "version": "0.5",
+  "sphere": "oorexx-sip",
+  "title": "Current SIP/RTP baseline and LDAP identity integration",
+  "authority": "project-authority",
+  "summary": "SIP 0.1-dev19 is the Autobuild-accepted UDP transaction-reliability baseline following accepted dev18; RTP dev7 remains independent.",
+  "invariants": [
+    "The complete dev17 source was recovered from the verified Library artifact before modification.",
+    "REGISTER and INVITE require Digest for every user, with fail-closed role/identity checks on the estate adapter.",
+    "SocketProvider owns signalling and media transport; SIP and RTP remain separate.",
+    "Qualification against Git and recovered Library dependencies has different provenance and must not be conflated.",
+    "Exact byte-identical retransmissions replay a cached result without renewing authentication leases, registrations or calls. New transactions authenticate independently."
+  ],
+  "provenance": [
+    {
+      "artifact": "oorexx_sip_v0.1-dev17.zip",
+      "sha256": "3fd4edc6b7fddbbd1aef4490a5168cf8092cb7665d9004f6a57bd4942a0be3a6",
+      "member": "VERSION",
+      "claim": "SIP development baseline is 0.1-dev17.",
+      "note": "Historical source archive recovered before dev18."
+    },
+    {
+      "artifact": "oorexx_rtp_v0.1-dev7.zip",
+      "sha256": "0eb69d0c09192a731c6c52c3fe8504030bdd846daf52ec9d89715896bdd77bda",
+      "member": "PACKAGE.json",
+      "claim": "RTP baseline is 0.1-dev7."
+    },
+    {
+      "artifact": "animatedads/alchemy",
+      "member": "packages/oorexx_sip_v0.1-dev18/qualification/DEV18.txt",
+      "claim": "dev18 isolated local runtime evidence; remote acceptance separately recorded."
+    },
+    {
+      "artifact": "animatedads/alchemy",
+      "member": "autobuild/receipts/20261207T185422Z-CHATGPT-oorexx_sip-v0.1-dev18-fe345f.json",
+      "claim": "PASS; published packages/oorexx_sip_v0.1-dev18."
+    },
+    {
+      "artifact": "animatedads/alchemy",
+      "member": "autobuild/results/20261207T185456Z-88855734e31c-da36d9c5/result.json",
+      "claim": "Remote runner gate evidence; not production qualification."
+    },
+    {
+      "artifact": "animatedads/alchemy",
+      "member": "packages/oorexx_sip_v0.1-dev19/qualification/DEV19.txt",
+      "claim": "Executed local core and independent BSF/JAIN-SIP gate evidence."
+    },
+    {
+      "artifact": "animatedads/alchemy",
+      "member": "autobuild/receipts/20261207T192233Z-CHATGPT-oorexx_sip-v0.1-dev19-e3672d.json",
+      "claim": "PASS; published packages/oorexx_sip_v0.1-dev19."
+    },
+    {
+      "artifact": "animatedads/alchemy",
+      "member": "autobuild/results/20261207T192303Z-b0a8cf400d02-2d7b392a/result.json",
+      "claim": "Remote runner core gate, distinct from the local BSF/JAIN gate."
+    }
+  ]
+}

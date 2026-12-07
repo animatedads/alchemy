@@ -1,0 +1,57 @@
+{
+  "kind": "article",
+  "id": "qual.sip.current",
+  "version": "0.4",
+  "sphere": "oorexx-sip",
+  "title": "Current qualification evidence and limits",
+  "authority": "project-authority",
+  "summary": "Dev19 core gate locally passed, preserving all prior estate-auth checks. Real BSF4ooRexx/JAIN-SIP normal and packet-loss gate independently executed; ordinary Autobuild does not install that Java gate. Estate Autobuild core gate also passed and published dev19.",
+  "invariants": [
+    "Actual UDP 401/200 REGISTER; unknown user, reused nonce, incorrect password and revoked roles denied.",
+    "Actual INVITE challenge, denial without role, successful SDP/RTP allocation with role, outbound INVITE/ACK/BYE teardown.",
+    "Identity directory, secret broker and role source are actual estate classes with fixture data; no claim of production LDAP or COTS live qualification.",
+    "Do not promote a source shape or local gate to an accepted remote build claim.",
+    "Cross-endpoint challenge replay, foreign endpoint BYE, suspended principal and malformed packet denial proven; valid BYE closes RTP.",
+    "Loss of REGISTER 401/200 and BYE 200 recovered by JAIN-SIP request retries; loss of INVITE 200 after 100 Trying recovered by UAS timer.",
+    "Wrong ACK cannot stop timer; matching ACK stops retry; 32-second no-ACK expiry closes RTP. Stale BYE CSeq cannot terminate dialog."
+  ],
+  "procedure": [
+    "Use packages/oorexx_sip_v0.1-dev19/qualification/run_autobuild.sh with explicit dependencies.",
+    "Use packages/oorexx_sip_v0.1-dev19/qualification/run_java_interop.sh to execute the separate pinned BSF/JAIN-SIP peer gate.",
+    "Use separate full telemetry suite if recovered dependencies are available.",
+    "Read ops.sip.dev18-launch-gate for unresolved items."
+  ],
+  "provenance": [
+    {
+      "artifact": "oorexx_sip_v0.1-dev16.zip",
+      "sha256": "d70e3c53a7b4c5aef70fcd095c94952fdc3430d2d38ac1861cab1073ef18e3e2",
+      "member": "QUALIFICATION_DEV16.txt",
+      "claim": "Dev16 records implemented outbound control and the remaining live-COTS gap."
+    },
+    {
+      "artifact": "animatedads/alchemy",
+      "member": "autobuild/receipts/20261207T185422Z-CHATGPT-oorexx_sip-v0.1-dev18-fe345f.json",
+      "claim": "PASS; published packages/oorexx_sip_v0.1-dev18."
+    },
+    {
+      "artifact": "animatedads/alchemy",
+      "member": "autobuild/results/20261207T185456Z-88855734e31c-da36d9c5/result.json",
+      "claim": "Remote runner gate evidence; not production qualification."
+    },
+    {
+      "artifact": "animatedads/alchemy",
+      "member": "packages/oorexx_sip_v0.1-dev19/qualification/DEV19.txt",
+      "claim": "Actual local core gate and separate Java interoperability logs."
+    },
+    {
+      "artifact": "animatedads/alchemy",
+      "member": "autobuild/receipts/20261207T192233Z-CHATGPT-oorexx_sip-v0.1-dev19-e3672d.json",
+      "claim": "PASS; published packages/oorexx_sip_v0.1-dev19."
+    },
+    {
+      "artifact": "animatedads/alchemy",
+      "member": "autobuild/results/20261207T192303Z-b0a8cf400d02-2d7b392a/result.json",
+      "claim": "Remote runner core gate, distinct from the local BSF/JAIN gate."
+    }
+  ]
+}
