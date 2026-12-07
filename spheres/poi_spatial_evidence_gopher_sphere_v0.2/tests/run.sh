@@ -11,7 +11,7 @@ profile=json.loads((r/'profiles/poi-spatial-evidence.json').read_text()); assert
 articles={f.stem:json.loads(f.read_text()) for f in (p/'articles').glob('*.json')}
 assert set(s['start_here'])==set(articles)
 for k, a in articles.items():
- assert k==a['id'] and a['kind']=='article' and a['provenance'] and a['invariants']
+ assert k==a['id'] and a['kind']=='article' and a['sphere']==s['id'] and a['provenance'] and a['invariants']
  for e in a['provenance']:
   assert len(e['sha256'])==64
   source=r.parents[1]/e['artifact']
