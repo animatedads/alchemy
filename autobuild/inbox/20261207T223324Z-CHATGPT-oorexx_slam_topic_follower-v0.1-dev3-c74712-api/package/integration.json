@@ -1,0 +1,107 @@
+{
+  "schema": "alchemy.autobuild.integration/0.3",
+  "package": {
+    "name": "oorexx_slam_topic_follower",
+    "version": "0.1-dev3",
+    "kind": "oorexx"
+  },
+  "working_directory": ".",
+  "environment": {
+    "set": {
+      "BC_ROOT": "${REPO_ROOT}/packages/oorexx_slam_bostoncrab_v0.40",
+      "PHONOM_ROOT": "${REPO_ROOT}/packages/oorexx_slam_phonom_v0.1-dev3",
+      "PHONOM4_ROOT": "${REPO_ROOT}/packages/oorexx_slam_phonom_v0.1-dev4"
+    },
+    "prepend_path": [],
+    "rexx_path": {
+      "mode": "replace",
+      "entries": [
+        "${PACKAGE_ROOT}",
+        "${REPO_ROOT}/packages/oorexx_slam_bostoncrab_v0.40",
+        "${REPO_ROOT}/packages/oorexx_slam_bostoncrab_v0.40/tests",
+        "${REPO_ROOT}/packages/oorexx_slam_phonom_v0.1-dev3/src"
+      ],
+      "require_entries": true
+    },
+    "require_dirs": [
+      "BC_ROOT",
+      "PHONOM_ROOT",
+      "PHONOM4_ROOT"
+    ],
+    "report": [
+      "BC_ROOT",
+      "PHONOM_ROOT",
+      "PHONOM4_ROOT"
+    ]
+  },
+  "tests": [
+    {
+      "name": "manifest",
+      "argv": [
+        "sha256sum",
+        "-c",
+        "--quiet",
+        "MANIFEST.sha256"
+      ],
+      "timeout_seconds": 60
+    },
+    {
+      "name": "standalone",
+      "argv": [
+        "rexx",
+        "tests/qualify.rex"
+      ],
+      "timeout_seconds": 120
+    },
+    {
+      "name": "boston-object-graph",
+      "argv": [
+        "sh",
+        "-c",
+        "rexx tests/qualify.rex \"$BC_ROOT\""
+      ],
+      "timeout_seconds": 120
+    },
+    {
+      "name": "boston-v040-real-reader",
+      "argv": [
+        "sh",
+        "tests/check_boston40.sh"
+      ],
+      "timeout_seconds": 120
+    },
+    {
+      "name": "phonom-dev3-cross",
+      "argv": [
+        "sh",
+        "-c",
+        "rexx tests/qualify_phonom.rex \"$PHONOM_ROOT\""
+      ],
+      "timeout_seconds": 120
+    },
+    {
+      "name": "phonom-dev4-cross",
+      "argv": [
+        "sh",
+        "-c",
+        "REXX_PATH=\"$PWD:$PHONOM4_ROOT/src\" rexx tests/qualify_phonom.rex \"$PHONOM4_ROOT\""
+      ],
+      "timeout_seconds": 120
+    },
+    {
+      "name": "rexx-pitfalls",
+      "argv": [
+        "sh",
+        "-c",
+        "rexx \"$BC_ROOT/tests/rexx_pitfalls.rex\" TopicFollower.cls demo.rex tests/qualify.rex tests/qualify_phonom.rex tests/qualify_boston40.rex"
+      ],
+      "timeout_seconds": 60
+    }
+  ],
+  "publish": {
+    "tree": {
+      "source": ".",
+      "path": "packages/oorexx_slam_topic_follower_v0.1-dev3"
+    }
+  }
+}
