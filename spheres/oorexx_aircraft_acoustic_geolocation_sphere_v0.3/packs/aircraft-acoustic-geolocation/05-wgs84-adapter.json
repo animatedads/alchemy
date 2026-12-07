@@ -1,0 +1,29 @@
+{
+  "kind": "article",
+  "id": "aircraft-acoustic.wgs84-adapter",
+  "version": "0.3",
+  "sphere": "aircraft-acoustic-geolocation",
+  "title": "WGS84 flight sample projection, altitude authority and Doppler interoperation",
+  "summary": "A separate native ooRexx WGS84/ECEF conversion adapter v0.1 supplies the existing receiver-relative 9-column samples consumed by the accepted aircraft-acoustic dev4 predictor, without taking ownership of ADS-B ingest, original audio or receiver location truth. Work is LOCAL_PASS pending Autobuilder receipt.",
+  "invariants": [
+    "Input flight IDs are source-bound hypotheses, not aircraft-to-audio identifications; sample UTC is the original emission UTC, not microphone arrival UTC.",
+    "Flight heights and receiver heights MUST both be WGS84 ellipsoid metres. ADS-B barometric/pressure altitude, height above MSL and geoid heights are NOT interchangeable. Obtain a qualified conversion or ABSTAIN.",
+    "Angles are degrees and positions convert to WGS84 ECEF metres; velocities are ECEF finite differences of timestamped points, not ground-speed scalar and not calibrated physical state uncertainty.",
+    "Flights are grouped and strictly time ordered. Reject duplicate times, unbounded sampling gaps, reappearing IDs, malformed coordinates or excessive row expansion. Never interpolate or fabricate missing ADS-B observations.",
+    "The adapter never receives raw audio, creates virtual microphones or asserts a field geolocation. All private receiver cells and source geometries are local to the authorised data zone; do not export coordinates to Git or cross-zone workers.",
+    "The adapter's output must be checked by the accepted `src/DopplerTrackPredictor.rex`; only the Audio V9 original-clock, uncertainty-bound observations can subsequently be fitted by `ClockLockedRidgeFit.rex`."
+  ],
+  "procedure": [
+    "Inspect current `aircraft-acoustic.start`, `aircraft-acoustic.index`, `aircraft-acoustic.ridge-fit` and the production Alchemy SQLite/RexxSQL backend before connecting a historical source.",
+    "Load the existing read-only Paphos historical SQLite index through the registered database class, selecting bounded UTC/space ranges. Do not reingest the 1.7GB daily archive if source identity and index evidence remain valid.",
+    "Verify source altitude datum and recording UTC independently; if barometric/geoid to ellipsoid conversion lacks a qualified provider, refuse the trajectory and report the blocker rather than relabel numbers.",
+    "Supply two typed TSV inputs: receivers(cell_id,lat_deg,lon_deg,h_ellipsoid_m) and flights(flight_id,emission_utc_s,lat_deg,lon_deg,h_ellipsoid_m). Fix an explicit maximum sample gap and source lineage outside the TSV.",
+    "Run `rexx src/AdsbWgs84ToRelative.rex receivers.tsv flights.tsv max_gap_s > relative.tsv` in `packages/oorexx_aircraft_wgs84_adapter_v0.1`, then run the accepted Doppler predictor on `relative.tsv` to obtain received-time predictions.",
+    "Run `sh run_tests.sh` in the adapter, verify six rejection fixtures and two-source/two-cell crossing predictions. Check Autobuilder PASS receipt before claiming integrated; synthetic pass never constitutes FIELD_PASS.",
+    "Pass predictions to shared-clock `ClockLockedRidgeFit` only with source-hashed original Audio ridge measurements, held-out intervals, control curves and explicit coverage gaps. Retain alternative locations and ABSTAIN where unobservable."
+  ],
+  "provenance": [
+    {"artifact":"animatedads/alchemy","member":"packages/oorexx_aircraft_wgs84_adapter_v0.1/src/AdsbWgs84ToRelative.rex","claim":"Source candidate: native bounded ECEF projection and finite-difference ECEF velocity; qualification requires Autobuilder receipt."},
+    {"artifact":"animatedads/alchemy","member":"packages/oorexx_aircraft_acoustic_geolocation_v0.1-dev4/src/DopplerTrackPredictor.rex","claim":"Accepted receiver-relative prediction schema and retarded-time Doppler emission-to-arrival projection."}
+  ]
+}
