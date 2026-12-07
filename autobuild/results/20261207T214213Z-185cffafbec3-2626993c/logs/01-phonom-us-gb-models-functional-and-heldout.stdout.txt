@@ -1,0 +1,81 @@
+PASS: model SHA256 checks
+PASS: model-gb SHA256 checks
+COLD_LOAD_SECONDS=3.653354
+PASS: vocabulary
+PASS: phoneme prefix and context
+PASS: homophone two
+PASS: homophone to
+PASS: T9 home
+PASS: T9 good
+PASS: combined evidence
+PASS: contradictory evidence
+PASS: ambiguous phone slots: complete filter and dedup
+PASS: case and stress normalization
+PASS: sorted deterministic top K
+PASS: unmatched phoneme
+PASS: limit 1
+PASS: unigram-only explicit baseline
+PASS: context-only next word
+PASS: invalid phone rejected
+PASS: empty alternative rejected
+PASS: invalid key rejected
+PASS: invalid limit rejected
+PASS: invalid phone mode rejected
+FUNCTIONAL_PASS=20
+OPTIMISED_EXHAUSTIVE_EQUIVALENCE=144
+HELDOUT_SAMPLES=240
+mode 	 top1_count 	 top5_count 	 mean_ms
+NEXT	26	63	1.678
+PHONE1	85	136	1.998
+PHONE2	137	190	0.899
+PHONE_FULL	237	240	2.178
+T9_PREFIX3	136	187	0.812
+T9_FULL	238	240	3.249
+T9_BASELINE	237	240	1.894
+PHONE_BASELINE	234	240	1.546
+GB_COLD_LOAD_SECONDS=0.639028
+PASS: British profile ID
+PASS: British vocabulary
+PASS: British phone inventory
+PASS: BATH broad vowel
+PASS: RP model does not claim Northern BATH
+PASS: TRAP vowel preserved
+PASS: LOT preserved
+PASS: LOT distinct from THOUGHT
+PASS: THOUGHT preserved
+PASS: non-rhotic CAR
+PASS: post-vocalic R not required
+PASS: British yod
+PASS: NEAR diphthong
+PASS: SQUARE diphthong
+PASS: CURE diphthong
+PASS: happY vowel
+PASS: British schedule
+PASS: British lieutenant
+PASS: British tomato
+PASS: colour spelling priority
+PASS: centre spelling priority
+PASS: theatre spelling priority
+PASS: favourite spelling priority
+PASS: explicit T9 evidence not rewritten
+PASS: brit-ish glottal T
+PASS: button glottal T
+PASS: water glottal T
+PASS: glottal alias deduplicated
+PASS: unrecognised phone rejected
+PASS: empty slot rejected
+PASS: contradictory evidence
+PASS: context-only candidates
+PASS: deterministic replay
+GB_FUNCTIONAL_PASS=33
+OPTIMISED_EXHAUSTIVE_EQUIVALENCE=288
+HELDOUT_SAMPLES=480
+mode 	 top1_count 	 top5_count 	 mean_ms
+NEXT	69	147	0.634
+PHONE1	203	326	0.609
+PHONE2	323	415	0.209
+PHONE_FULL	470	480	0.205
+T9_PREFIX3	316	412	0.188
+T9_FULL	467	480	0.634
+T9_BASELINE	463	480	0.232
+PHONE_BASELINE	470	480	0.161
