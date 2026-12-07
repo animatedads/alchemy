@@ -1,0 +1,56 @@
+{
+  "kind": "article",
+  "id": "cli-ui.qualification",
+  "version": "0.2",
+  "sphere": "oorexx-cli-ui",
+  "title": "Exact runtime and Autobuilder evidence",
+  "summary": "PASS autobuild/receipts/20261207T192754Z-CHATGPT-oorexx_cli_ui-v0.1-dev14-7b09ab.json. Estate field run on ooRexx 5.3.0 r13762 (3 December 2026): source-integrity, native-and-semantic-qualification, estate-source-editor-dev9-binding and estate-notnotes-dev19-ui. Local actual r13196 and strict enforcer also PASS: 40 sources, zero errors/warnings. Six actual PTY/Headless comparisons (ASCII and UTF-8) at 80x24, 48x16, 10x3 matched cells, caret and stable command traces.",
+  "authority": "implementation-record",
+  "section": "qualification",
+  "topics": [
+    "semantic-ui",
+    "ooRexx",
+    "estate"
+  ],
+  "procedure": [
+    "Use sh qualify_environment.sh with target interpreter/headers; compiled files live only in temporary build directories.",
+    "All tests fail if runtime/dependency closure is absent.",
+    "Use exact integration.json identity and submit through ready-last immutable Git protocol."
+  ],
+  "invariants": [
+    "No qualification of Windows, curses, full Unicode grapheme shaping, source-editor Unicode movement, or live NotNotes/NewShell service deployment.",
+    "Use a current receipt, not stale service state."
+  ],
+  "provenance": [
+    {
+      "artifact": "animatedads/alchemy@main",
+      "member": "autobuild/receipts/20261207T192754Z-CHATGPT-oorexx_cli_ui-v0.1-dev14-7b09ab.json",
+      "claim": "Actual PASS, ready commit b61cc801549545f7837e80aa5e0462c1761d149b, published tree SHA-256 2309cb9e6dd1f0cccf8ebf2c152d01c95ab032d64a8fa1bb6e8c33a1612213dd"
+    },
+    {
+      "artifact": "animatedads/alchemy@main",
+      "member": "autobuild/results/20261207T192828Z-2309cb9e6dd1-11329ff6/result.json",
+      "claim": "All four declared tests passed on ooRexx 5.3.0 r13762"
+    },
+    {
+      "artifact": "animatedads/alchemy@main",
+      "member": "packages/oorexx_cli_ui_v0.1-dev14/qualification/LOCAL.md",
+      "claim": "Local interpreter and strict enforcer evidence"
+    },
+    {
+      "artifact": "animatedads/alchemy@main",
+      "member": "autobuild/results/20261207T192828Z-2309cb9e6dd1-11329ff6/logs/02-native-and-semantic-qualification.stdout.txt",
+      "claim": "Field runtime and all six PTY comparisons"
+    },
+    {
+      "artifact": "animatedads/alchemy@main",
+      "member": "autobuild/results/20261207T192828Z-2309cb9e6dd1-11329ff6/logs/03-estate-source-editor-dev9-binding.stdout.txt",
+      "claim": "Real Source Editor completion candidates"
+    },
+    {
+      "artifact": "animatedads/alchemy@main",
+      "member": "autobuild/results/20261207T192828Z-2309cb9e6dd1-11329ff6/logs/04-estate-notnotes-dev19-ui.stdout.txt",
+      "claim": "Real consumer differential"
+    }
+  ]
+}

@@ -1,0 +1,36 @@
+{
+  "kind": "article",
+  "id": "cli-ui.start",
+  "version": "0.2",
+  "sphere": "oorexx-cli-ui",
+  "title": "Start here: current CLI UI on the estate",
+  "summary": "CLI UI dev14 accepted and published at packages/oorexx_cli_ui_v0.1-dev14 on 7 December 2026. Architecture: Tom Dyer. Implementation and qualification: ChatGPT. Adds renderer-only UTF-8 scalar screen geometry and fragmented input decoding, retains ABI 2, and qualifies actual Mini NotNotes dev19 and Source Editor dev9 on estate ooRexx 5.3.0 r13762. Application/domain truth stays in ooRexx.",
+  "authority": "implementation-record",
+  "section": "start",
+  "topics": [
+    "semantic-ui",
+    "ooRexx",
+    "estate"
+  ],
+  "procedure": [
+    "Read cli-ui.contract before writing a renderer or adapter.",
+    "Read cli-ui.qualification before claiming runtime or integration evidence.",
+    "Read cli-ui.consumers before changing a NotNotes or NewShell package lock."
+  ],
+  "invariants": [
+    "The accepted package is immutable; new work uses a new version.",
+    "Autobuilder receipt, not direct push, is qualification evidence."
+  ],
+  "provenance": [
+    {
+      "artifact": "animatedads/alchemy@main",
+      "member": "autobuild/receipts/20261207T192754Z-CHATGPT-oorexx_cli_ui-v0.1-dev14-7b09ab.json",
+      "claim": "Actual PASS, ready commit b61cc801549545f7837e80aa5e0462c1761d149b, published tree SHA-256 2309cb9e6dd1f0cccf8ebf2c152d01c95ab032d64a8fa1bb6e8c33a1612213dd"
+    },
+    {
+      "artifact": "animatedads/alchemy@main",
+      "member": "autobuild/results/20261207T192828Z-2309cb9e6dd1-11329ff6/result.json",
+      "claim": "All four declared tests passed on ooRexx 5.3.0 r13762"
+    }
+  ]
+}
