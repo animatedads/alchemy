@@ -93,8 +93,7 @@ labels on about 51% of the forced-speech frames; agreement alone is not
 ground-truth accuracy. The new articulation layer uses forced labels.
 
 The original v0.28 guarded motion track was used for a controlled face-only
-A/B in the original character player (not a new qualification of v0.30
-gesture retiming). Both passes tested all 735 frames. All body, head and
+A/B in the original character player. Both passes tested all 735 frames. All body, head and
 plan values and all 22,050 non-articulation weights in the final face
 channel array were preserved exactly. Both passes had zero detected
 contacts, full hand coverage in all frames, and a verified head-parented
@@ -103,6 +102,14 @@ silence frames with no fallback, and exercised the bilabial guard on 26
 frames. Maximum one-frame articulation weight step reduced from 0.3900
 to 0.3745. This checks the actual browser playback, not only arrays.
 The 13 policy test scenarios and the conversation policy tests passed.
+
+The full v0.30 timing search was also rebuilt, selecting the same winning
+refine candidate. Applying the new articulation to this candidate and
+repeating both actual browser playback passes confirmed the same exact
+non-articulation preservation, zero detected contacts, full hand coverage,
+trajectory-rate caps, head-parented hair and zero overlay fallback. Thus
+this overlay is qualified on the latest v0.30 gesture timing as well. The
+close-up preview was made from the earlier v0.28 controlled A/B.
 
 The full two-person podcast corpus was not yet available for this
 qualification. Test new cohorts independently, including actual
@@ -113,4 +120,5 @@ The separate sign-language project requires its own authorised source
 materials and community validation.
 
 See `evidence/articulation_qualification.json` and
-`evidence/browser_qualification.json` for aggregate measurements.
+`evidence/browser_qualification.json` and
+`evidence/browser_qualification_v030.json` for aggregate measurements.
