@@ -2,17 +2,19 @@
   "id": "wire-ui-builder.qualification",
   "title": "Qualification and readiness claims",
   "section": "qualification",
-  "summary": "Dev4 isolated local qualification produced 48 PASS results with ooRexx 5.3.0 r13196, both exact Server 0.17.1 editions, Queue Fabric 0.9-dev6, Web Gateway 0.2 and JS 0.4-dev6. All six perspectives and semantic actions passed. The real BrowserRenderer was exercised using a minimal DOM fixture; Chromium and deployed HTTPS/WSS/authentication were NOT RUN. Autobuild core source-admission was locally reproduced; remote receipt is separate. Autobuild returned PASS for core/offline Web source admission and published the identical source tree to main; this is not field deployment acceptance.",
+  "summary": "Dev5 strict local suite produced 49 PASS result lines including real Chromium 158.0.8127.0. Both exact Server 0.17.1 editions completed all six perspectives, visible SOURCE row click/filter, FLOW selection and semantic keyboard resize; incompatible JS dev7 refused before connection. Autobuild core/offline Web separately submitted; receipt pending; deployed HTTPS/WSS/authentication/zone still NOT_RUN.",
   "invariants": [
     "Keep WEB-READINESS open until authoritative snapshot/render/action evidence exists on a real host.",
     "Do not report WebSocket connected as Live/View ready.",
     "Do not claim full v0.12 executable qualification from browser-only checks.",
     "Do not equate DOM fixture evidence with real browser rendering or deployed field qualification.",
     "November REQ-00003491 was NOT_RUN; prior Autobuild submission failed preparation, not Builder testing.",
-    "The source-admission contract covers core Rexx and offline Web tests only. Even its PASS leaves WEB-READINESS open."
+    "The source-admission contract covers core Rexx and offline Web tests only. Even its PASS leaves WEB-READINESS open.",
+    "Record actual rendered visibility and semantic DOM event roundtrip, not just nonzero match counts.",
+    "Do not treat the isolated loopback fixture as deployed server security qualification."
   ],
   "kind": "article",
-  "version": "0.4",
+  "version": "0.5",
   "sphere": "wire-ui-builder",
   "authority": "project-continuity",
   "provenance": [
@@ -34,7 +36,15 @@
       "member": "wire_ui_builder_v0.12-dev4-estate/VALIDATION.txt",
       "git_commit": "c97b13d7568ab35cf89c17868197a63ea2c1edad",
       "git_path": "autobuild/inbox/20261207T184207Z-CHATGPT-wire-ui-builder-v012-dev4-792418/package/VALIDATION.txt",
-      "claim": "Current local qualification and explicitly open gates."
+      "claim": "Historical dev4 evidence: Current local qualification and explicitly open gates."
+    },
+    {
+      "artifact": "wire_ui_builder_v0.12-dev5-estate.zip",
+      "sha256": "5c48865b16311613329dd272237660fb631ff51f35990d3db0383fdc4dad6a0b",
+      "member": "wire_ui_builder_v0.12-dev5-estate/VALIDATION_DEV5_CHROMIUM_INTEGRATION.txt",
+      "git_commit": "9e8f7e0978798c0e923c2624e1416cc9882e864e",
+      "git_path": "autobuild/inbox/20261207T194210Z-CHATGPT-wire-ui-builder-v012-dev5-f96c22/package/VALIDATION_DEV5_CHROMIUM_INTEGRATION.txt",
+      "claim": "Actual Chromium user-event qualification on integration Server edition."
     }
   ]
 }

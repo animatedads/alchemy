@@ -1,5 +1,9 @@
 # Changelog
 
+## 0.5 — 2026-12-07
+- Record actual Chromium qualification on both Server editions and SOURCE nested-row visibility repair.
+- Record dev5 exact source, Autobuild submission and still-open deployed authentication/zone gate.
+
 ## 0.4 — 2026-12-07
 - Record dev4 isolated executable qualification, exact dependency closure and immutable source-admission submission and verified PASS/published tree.
 - Explain missing composition metadata, authoritative readiness/action gating and JS dev7 version incompatibility.

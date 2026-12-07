@@ -1,21 +1,26 @@
-# Wire UI Builder engineering sphere v0.4
+# Wire UI Builder engineering sphere v0.5
 
-Current development candidate: **Wire UI Builder v0.12-dev4-estate**
-- Local executable and isolated integration qualification: PASS (48 PASS lines)
-- Autobuild core source-admission: PASS; published to Git main
-- Exact [source package](https://github.com/animatedads/alchemy/tree/c97b13d7568ab35cf89c17868197a63ea2c1edad/autobuild/inbox/20261207T184207Z-CHATGPT-wire-ui-builder-v012-dev4-792418/package)
-- Git package tree: `60011d387183c220f71fe4a3a3f4f0d82b083727`
-- Ready commit: `c97b13d7568ab35cf89c17868197a63ea2c1edad`
-- Package ZIP SHA-256: `4db41abd0d1d95da071b720ad3940bf861286e19fb0e459a0d21a7d8be14db4a`
-- Autobuild: `20261207T184207Z-CHATGPT-wire-ui-builder-v012-dev4-792418` (PASS; [receipt](https://github.com/animatedads/alchemy/blob/main/autobuild/receipts/20261207T184207Z-CHATGPT-wire-ui-builder-v012-dev4-792418.json))
-- WIRE-UI-DESIGN/0.7 and WIRE-UI/0.1
+Current development candidate: **Wire UI Builder v0.12-dev5-estate**
 
-Accepted historical broader executable baseline: v0.11.
-Dev1 integration, dev2 readiness and dev3 estate evidence remain historical.
-The identical source tree is [published to main](https://github.com/animatedads/alchemy/tree/main/packages/wire_ui_builder_v0.12-dev4-estate). Source admission is not acceptance of an estate deployment.
+- strict local executable qualification: 49 PASS result lines
+- actual Chromium 158.0.8127.0: PASS with both exact Server 0.17.1 editions
+- Autobuild core/offline Web source admission: PENDING; [receipt location when generated](https://github.com/animatedads/alchemy/blob/main/autobuild/receipts/20261207T194210Z-CHATGPT-wire-ui-builder-v012-dev5-f96c22.json)
+- immutable [submitted source](https://github.com/animatedads/alchemy/tree/9e8f7e0978798c0e923c2624e1416cc9882e864e/autobuild/inbox/20261207T194210Z-CHATGPT-wire-ui-builder-v012-dev5-f96c22/package)
+- source ready commit: `9e8f7e0978798c0e923c2624e1416cc9882e864e`
+- Git package tree: `b88b7b3d570509a20363dca93c95096d7206a3fa`
+- package ZIP SHA-256: `5c48865b16311613329dd272237660fb631ff51f35990d3db0383fdc4dad6a0b`
+- unchanged WIRE-UI-DESIGN/0.7 and WIRE-UI/0.1
 
-Exact closure, compatibility repairs, test transcripts and reproduction are in the package's ESTATE_COMPATIBILITY.md and VALIDATION_DEV4_* reports.
-Both Server 0.17.1 editions passed; JS 0.4-dev6 qualified, dev7 refused as incompatible.
-**WEB-READINESS remains OPEN**: real Chromium, deployed HTTPS/WSS, auth/roles and the existing estate workstation path have not been qualified. REQ-00003491 was NOT_RUN.
+Dev5 fixes a genuine CSS-visible SOURCE problem: nested source rows were
+incorrectly considered inactive top-level Studio panels despite authoritative
+data delivery. Actual Chromium completed all six perspectives, row selection
+and filtering, exact FLOW state selection and keyboard resize.
 
-This sphere documents engineering continuity; it is not an executable package or installation instruction.
+v0.11 broader executable baseline, dev1–dev4 are retained as historical
+evidence. Exact closure and reproduction: ESTATE_COMPATIBILITY.md.
+The local fixture is not deployed security: read SECURED_DEPLOYMENT.md.
+Current estate authorization path is central ApplicationAuthorization, now
+Secured Dispatch v0.1-dev5 with shared StorageZoneBook and mandatory zonal
+configuration; not a local role table. The Builder package reviewed dev4
+prior to that parallel publication; use current dev5 for field integration. WEB-READINESS remains open for deployed HTTPS/WSS,
+auth/roles, data-zone and approved workstation qualification; REQ-00003491 NOT_RUN.

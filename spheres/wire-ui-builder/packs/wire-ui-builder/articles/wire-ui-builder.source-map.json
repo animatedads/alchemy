@@ -2,16 +2,17 @@
   "id": "wire-ui-builder.source-map",
   "title": "Source map and current development line",
   "section": "operations",
-  "summary": "The current development candidate is the exact v0.12-dev4-estate package tree in the immutable Git Autobuild submission. v0.11 is the accepted historical executable baseline; older recovery versions and dev1\u2013dev3 remain historical. Autobuild returned PASS for core/offline Web source admission and published the identical source tree to main; this is not field deployment acceptance.",
+  "summary": "Current development source is the immutable dev5 Autobuild submission; core receipt pending. v0.11 and dev1\u2013dev4 remain historical. Dev5 adds real-browser row visibility repair and evidence without wire contract or shared runtime changes.",
   "invariants": [
     "Use exact package identity when comparing v0.11 and recovery-line source.",
     "Do not merge consumer-specific notNotes behaviour into Builder core.",
     "HTTP-front qualification tools are test/operations material, not application authority.",
     "Use the precise source tree and Git commit in continuity records; do not reconstruct patch carriers.",
-    "Autobuild submission uses direct immutable package source and a separate ready.json commit, not a text patch."
+    "Autobuild submission uses direct immutable package source and a separate ready.json commit, not a text patch.",
+    "Use exact source/receipt and dependency identity; no version-number-only substitution."
   ],
   "kind": "article",
-  "version": "0.4",
+  "version": "0.5",
   "sphere": "wire-ui-builder",
   "authority": "project-continuity",
   "provenance": [
@@ -39,7 +40,15 @@
       "member": "wire_ui_builder_v0.12-dev4-estate/ESTATE_COMPATIBILITY.md",
       "git_commit": "c97b13d7568ab35cf89c17868197a63ea2c1edad",
       "git_path": "autobuild/inbox/20261207T184207Z-CHATGPT-wire-ui-builder-v012-dev4-792418/package/ESTATE_COMPATIBILITY.md",
-      "claim": "Source identity, closure and reproduction."
+      "claim": "Historical dev4 evidence: Source identity, closure and reproduction."
+    },
+    {
+      "artifact": "wire_ui_builder_v0.12-dev5-estate.zip",
+      "sha256": "5c48865b16311613329dd272237660fb631ff51f35990d3db0383fdc4dad6a0b",
+      "member": "wire_ui_builder_v0.12-dev5-estate/VALIDATION.txt",
+      "git_commit": "9e8f7e0978798c0e923c2624e1416cc9882e864e",
+      "git_path": "autobuild/inbox/20261207T194210Z-CHATGPT-wire-ui-builder-v012-dev5-f96c22/package/VALIDATION.txt",
+      "claim": "Current exact qualification summary."
     }
   ]
 }

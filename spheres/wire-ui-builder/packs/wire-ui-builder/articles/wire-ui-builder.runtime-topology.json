@@ -2,7 +2,7 @@
   "id": "wire-ui-builder.runtime-topology",
   "title": "Real runtime topology",
   "section": "integration",
-  "summary": "The local dev4 qualification ran the real ooRexx Server, Queue Fabric and Web Gateway via the unchanged shared JS authority-compatible dev6 runtime. The isolated host is a loopback-only fixture, not an estate deployment or a replacement HTTP front. Production topology retains the estate front and authentication/roles security-manager enforcement.",
+  "summary": "The isolated dev5 browser-qualified topology uses Chromium, shared JS dev6, Gateway v0.2, Queue Fabric dev6 and both Server 0.17.1 editions, unchanged except Builder's own composition presentation. The local loopback-only host is not deployment authority; estate deployment must use verified HTTPS/WSS identity, exact session scope and central protected-method enforcement.",
   "invariants": [
     "A browser shell loading is not proof that Queue backend/semantic state is alive.",
     "A WebSocket 101 upgrade proves transport establishment, not synchronized Wire state.",
@@ -10,10 +10,12 @@
     "Browser must not choose arbitrary Queue Fabric queues or receive claim tokens.",
     "Changing the HTTP front for qualification must not simultaneously change Browser JS, gateway, definitions or application state.",
     "Do not deploy the unauthenticated local loopback fixture to shared interfaces.",
-    "The exact two Server 0.17.1 archive editions are distinguished by their manifests; do not resolve same-name archives ambiguously."
+    "The exact two Server 0.17.1 archive editions are distinguished by their manifests; do not resolve same-name archives ambiguously.",
+    "Use current zonal ApplicationAuthorization/AuthorizationConfiguration in alchemy_secured_dispatch dev5; sealed ingress query/available/invoke only at front door, no application-local role evaluator.",
+    "No source/project facts or bootstrap queue ownership before trusted auth and zone admission."
   ],
   "kind": "article",
-  "version": "0.4",
+  "version": "0.5",
   "sphere": "wire-ui-builder",
   "authority": "project-continuity",
   "provenance": [
@@ -35,7 +37,15 @@
       "member": "wire_ui_builder_v0.12-dev4-estate/ESTATE_COMPATIBILITY.md",
       "git_commit": "c97b13d7568ab35cf89c17868197a63ea2c1edad",
       "git_path": "autobuild/inbox/20261207T184207Z-CHATGPT-wire-ui-builder-v012-dev4-792418/package/ESTATE_COMPATIBILITY.md",
-      "claim": "Actual isolated topology with field qualification limits."
+      "claim": "Historical dev4 evidence: Actual isolated topology with field qualification limits."
+    },
+    {
+      "artifact": "wire_ui_builder_v0.12-dev5-estate.zip",
+      "sha256": "5c48865b16311613329dd272237660fb631ff51f35990d3db0383fdc4dad6a0b",
+      "member": "wire_ui_builder_v0.12-dev5-estate/SECURED_DEPLOYMENT.md",
+      "git_commit": "9e8f7e0978798c0e923c2624e1416cc9882e864e",
+      "git_path": "autobuild/inbox/20261207T194210Z-CHATGPT-wire-ui-builder-v012-dev5-f96c22/package/SECURED_DEPLOYMENT.md",
+      "claim": "Reviewed central authorization API and field acceptance gates."
     }
   ]
 }

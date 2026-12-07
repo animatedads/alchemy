@@ -51,7 +51,7 @@
       "sha256": "261be4f023bb5ed2adc3e8621fa61d921713ec6280860813bb82749d757a0f9a"
     },
     {
-      "topic": "current development candidate",
+      "topic": "historical dev4 development candidate",
       "value": "Wire UI Builder v0.12-dev4-estate",
       "git_commit": "c97b13d7568ab35cf89c17868197a63ea2c1edad",
       "git_tree": "60011d387183c220f71fe4a3a3f4f0d82b083727",
@@ -60,7 +60,7 @@
       "status": "LOCAL_PASS and AUTOBUILD_CORE_PASS; estate deployment acceptance and WEB-READINESS OPEN"
     },
     {
-      "topic": "Autobuild submission",
+      "topic": "historical dev4 Autobuild submission",
       "submission_id": "20261207T184207Z-CHATGPT-wire-ui-builder-v012-dev4-792418",
       "branch": "autobuild-submit/20261207T184207Z-CHATGPT-wire-ui-builder-v012-dev4-792418",
       "ready_commit": "c97b13d7568ab35cf89c17868197a63ea2c1edad",
@@ -76,12 +76,42 @@
       "rule": "ooRexx 5.3.0 r13196, Objects 0.8, Crypto 0.8.5 Git source, both Server 0.17.1 archive editions, Queue Fabric 0.9-dev6, Gateway 0.2 and JS 0.4-dev6. See ESTATE_COMPATIBILITY.md for exact hashes. No accelerated Crypto claim."
     },
     {
-      "topic": "live qualification",
+      "topic": "historical dev4 isolated qualification",
       "rule": "Initial DESIGN rev1 matches9; SOURCE rev6 matches5; DESIGN rev11 matches9; COMPONENTS rev13 matches6; MATERIALS rev15 matches5; FLOW rev17 matches9; PUBLISH rev19 matches5; DESIGN rev21 matches9. FLOW.SELECT and RESIZE 3->4, SOURCE filter/selection passed; target revision24->25. DOM fixture is not real Chromium."
     },
     {
       "topic": "field gates",
       "rule": "REQ-00003491 NOT_RUN. Existing estate HTTP front, HTTPS/WSS, authentication/roles, deployed host and real browser still require independent qualification; do not infer them from local pass."
+    },
+    {
+      "topic": "current development candidate",
+      "value": "Wire UI Builder v0.12-dev5-estate",
+      "git_commit": "9e8f7e0978798c0e923c2624e1416cc9882e864e",
+      "git_tree": "b88b7b3d570509a20363dca93c95096d7206a3fa",
+      "git_path": "autobuild/inbox/20261207T194210Z-CHATGPT-wire-ui-builder-v012-dev5-f96c22/package",
+      "sha256": "5c48865b16311613329dd272237660fb631ff51f35990d3db0383fdc4dad6a0b",
+      "status": "LOCAL_BROWSER_PASS; AUTOBUILD_CORE_PENDING; deployed WEB-READINESS OPEN"
+    },
+    {
+      "topic": "Autobuild submission",
+      "submission_id": "20261207T194210Z-CHATGPT-wire-ui-builder-v012-dev5-f96c22",
+      "ready_commit": "9e8f7e0978798c0e923c2624e1416cc9882e864e",
+      "receipt": "autobuild/receipts/20261207T194210Z-CHATGPT-wire-ui-builder-v012-dev5-f96c22.json",
+      "scope": "BUILDER_CORE_AND_OFFLINE_WEB_ONLY",
+      "status": "PENDING",
+      "expected_published_tree": "packages/wire_ui_builder_v0.12-dev5-estate"
+    },
+    {
+      "topic": "dev5 actual Chromium",
+      "rule": "Both Server 0.17.1 editions PASS in Chromium 158.0.8127.0. DESIGN rev1 matches9; SOURCE rev4 matches5, actual row click and filter; DESIGN rev9 matches9; COMPONENTS rev11 matches6; MATERIALS rev13 matches5; FLOW rev15 matches9; PUBLISH rev17 matches5; DESIGN rev19 matches9; exact SUMMARY selection, keyboard resize 3->4 target rev24->25. dev7 rejected before connection."
+    },
+    {
+      "topic": "nested composition boundary",
+      "rule": "Only direct semantic children of WUIB_SHELL are authored Studio panels; region wrappers are transparent. Preserve nested collection instance parentage and native visibility. Nonzero top-level match count alone did not prove row visibility."
+    },
+    {
+      "topic": "secured deployment boundary",
+      "rule": "Use central alchemy_secured_dispatch v0.1-dev5 ApplicationAuthorization (Git tree 6e559f73981e86ccb82d73cab096bc0638ae5b44), sealed ingress and actual interpreter protected METHOD checkpoint. Dev5 introduces mandatory shared StorageZoneBook, explicit domain/role/binding country ceilings, digest-bound DATA and complete forward/reverse route evidence for each operation. No legacy unzoned mode for sovereign data. The Builder package SECURED_DEPLOYMENT.md recorded dev4 while dev5 was publishing in parallel; integrate against current dev5, not the older reference RFRolePolicy. Host must verify identity/exact scope/zone BEFORE bootstrap/source/project data. No live estate host changed."
     }
   ],
   "provenance": [
@@ -104,6 +134,14 @@
       "git_commit": "c97b13d7568ab35cf89c17868197a63ea2c1edad",
       "git_path": "autobuild/inbox/20261207T184207Z-CHATGPT-wire-ui-builder-v012-dev4-792418/package/VALIDATION_DEV4_BROWSER_RENDERER_FIXTURE.txt",
       "claim": "Authority and all six perspectives through real BrowserRenderer with minimal DOM fixture."
+    },
+    {
+      "artifact": "wire_ui_builder_v0.12-dev5-estate.zip",
+      "sha256": "5c48865b16311613329dd272237660fb631ff51f35990d3db0383fdc4dad6a0b",
+      "member": "wire_ui_builder_v0.12-dev5-estate/VALIDATION_DEV5_CHROMIUM_RESOURCE.txt",
+      "git_commit": "9e8f7e0978798c0e923c2624e1416cc9882e864e",
+      "git_path": "autobuild/inbox/20261207T194210Z-CHATGPT-wire-ui-builder-v012-dev5-f96c22/package/VALIDATION_DEV5_CHROMIUM_RESOURCE.txt",
+      "claim": "Actual Chromium interactions on resource Server edition."
     }
   ]
 }
