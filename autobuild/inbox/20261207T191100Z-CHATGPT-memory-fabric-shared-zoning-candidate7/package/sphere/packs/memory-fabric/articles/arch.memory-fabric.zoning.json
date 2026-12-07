@@ -1,0 +1,78 @@
+{
+  "kind": "article",
+  "id": "arch.memory-fabric.zoning",
+  "sphere": "memory-fabric",
+  "version": "0.6",
+  "authority": "project-integration-evidence",
+  "title": "Sovereign memory data zoning and workgroup admission",
+  "summary": "Candidate7 replaces independent zone labels with the exact upstream StorageZoneBook country-set, digest-bound data identity and stable typed endpoint/route authority, retaining Memory workgroup, provider-incarnation, freshness, local attachment and XTP per-page gates.",
+  "topics": [
+    "data-zoning",
+    "sovereign-cloud",
+    "cluster-workgroups",
+    "security",
+    "placement",
+    "storage-fabric",
+    "memory-fabric"
+  ],
+  "invariants": [
+    "One current Security Manager-owned StorageZoneBook: explicit allowed country set, typed endpoint/route footprint, immutable object ID plus digest. GB and EU distinct; explicit GLOBAL only with known endpoints.",
+    "MemoryZoneDataRef binds fabric/kind/subject/generation to sha256 digest; MemoryZonedBlockRef rejects undigested legacy publication and MOVE that changes digest.",
+    "All input policies (Storage and Memory) must intersect via StorageZonePolicy~derive; empty or unknown lineage denies. New generation cannot widen predecessor policy.",
+    "Unknown, stale, revoked, mismatched or multi-country foreign provider/route denies before locality, cost, capacity or recovery ranking.",
+    "Both data and reverse control paths must contain attested route IDs, actual endpoint incarnation, workgroup, profile and policy digest/revision; selected socket recheck mandatory.",
+    "Local attachment checks both workload and exact resident block before native bag exposure. Raw dev10 mechanisms are privileged, not a sovereign service.",
+    "All existing ACL, lease, capacity, digest verification and receipt gates still apply. Storage owns durable backing, Job-to-Node placement, RTO2 recovery, Memory resident identity. No claim of live sovereign deployment."
+  ],
+  "procedure": [
+    "Use the single current StorageZoneBook authority snapshot; vendor code is pinned from Storage candidate commit 4e6d29bfc57fb9032248c782b75facd47638b673.",
+    "Issue exact digested job/block policy through Security Manager and trusted lineage; no customer-set policy, endpoint or IP inference.",
+    "Check all actual MI/MU provider and route footprints before local allocation, native attachment, transfer and every page; check exact selected socket and before commit.",
+    "Qualify live LDAP/identity, anti-rollback, native digest and isolation, cluster/RTO service wiring, route and spill/checkpoint paths before activation."
+  ],
+  "provenance": [
+    {
+      "artifact": "oorexx_memory_fabric_xtp_candidate7",
+      "member": "src/MemoryZoneDataRef.cls",
+      "sha256": "73a42be21c0ffc77c38228e1f4907c0a2b5907d05abb2de3337f4546926142ca",
+      "claim": "Digest-bound reference and shared Storage derivation."
+    },
+    {
+      "artifact": "oorexx_memory_fabric_xtp_candidate7",
+      "member": "src/MemoryZoneGate.cls",
+      "sha256": "86771b2911449b629aecb1886572fe5e212b1da8c5fd321f71a4cce11fb60019",
+      "claim": "Exact StorageZoneBook policy and endpoint checking with additional freshness, incarnation and route fences."
+    },
+    {
+      "artifact": "oorexx_memory_fabric_xtp_candidate7",
+      "member": "src/MemoryZonedFabric.cls",
+      "sha256": "c813c79f1dc5c58b08c4f083e64eb4de019adaf5047cfbf990a5705ae5b2f8d4",
+      "claim": "Capacity, local attachment, resident publication and move checks."
+    },
+    {
+      "artifact": "oorexx_memory_fabric_xtp_candidate7",
+      "member": "src/MemoryXtpReadIngress.cls",
+      "sha256": "348eafb4bca33c332bd803cf9292df0c56dc1ac880d8ee0300eef7a2d5dfda94",
+      "claim": "Existing per-page gate invokes current zoning policy."
+    },
+    {
+      "artifact": "oorexx_memory_fabric_xtp_candidate7",
+      "member": "src/MemoryXtpAdmission.cls",
+      "sha256": "1031359e0dcfe952b1e4164b153d161f57c0ccd656a1977ca690edf853594b41",
+      "claim": "Actual selected socket check."
+    },
+    {
+      "artifact": "oorexx_memory_fabric_xtp_candidate7",
+      "member": "tests/test_zones.rex",
+      "sha256": "5d0f803a0261e92060a187173d49dc6083f15d931010457042bac420ccc0f009",
+      "claim": "89 local zoning assertions."
+    },
+    {
+      "artifact": "oorexx_memory_fabric_xtp_candidate7",
+      "member": "vendor/storage-zoning/StorageZoning.cls",
+      "sha256": "9a8aeae2be69ad8ec617edecc2b023dc838ce71ff296692f8d735d2a129e1e16",
+      "claim": "Exact upstream Storage candidate source from 4e6d29bfc57fb9032248c782b75facd47638b673."
+    }
+  ],
+  "selectors": []
+}
