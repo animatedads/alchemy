@@ -1,0 +1,32 @@
+{
+  "kind": "article",
+  "id": "imap-server.shared-membership",
+  "sphere": "imap-server",
+  "version": "0.1",
+  "title": "Shared SMTP store, persistent flags and expunge",
+  "authority": "implementation-contract",
+  "section": "storage",
+  "summary": "SMTP dev7.7 is the sole RFC822 object and delivery authority. Dev18 adds a metadata-only durable IMAP lifecycle projection.",
+  "invariants": [
+    "Delivery-managed INBOX and INBOX-UNSIGNED retain SMTP verified-signature versus unsigned/invalid classification. APPEND, COPY or MOVE must never promote into those inboxes.",
+    "ImapSmtpWritableFactory takes an exact trusted principal-to-recipient Table and authoritative StorageFabricSmtpStore. The private metadata root, native POSIX bridge and generation are host configuration. Provision each mailbox explicitly once.",
+    "Immutable SMTP object IDs remain in delivery order; deduplicated ordinal is UID. Checkpoint stores only IDs, flags and tombstones; no new RFC822 body, no second delivery journal. Expunge hides membership but must not delete original object or delivery receipt.",
+    "UIDNEXT never reuses tombstoned UIDs. Reject truncated or reordered source prefix. Restore/rebuild requires new UIDVALIDITY and closure of sessions. Missing or corrupt checkpoint fails closed, no silent reprovision.",
+    "Native flock + revision CAS reject contention and stale selected snapshots; mode 0600 temp, exact readback, native SHA256 checksum, fsync file, atomic rename, fsync directory. Checksum is not a signature; keep the directory private and zoned. Uncertain post-rename failure requires refresh.",
+    "All consumers of live mailbox state must use the same writable projection after opt-in. Original SMTP membership count represents delivery receipts, not visible IMAP count.",
+    "No physical message garbage collection, ordinary folder APPEND/COPY/MOVE/subscription, indexed large mailbox or distributed catalogue coherence claimed."
+  ],
+  "implementation": [
+    "packages/oorexx_imap_v0.1-dev18/src/ImapSmtpMembershipState.cls",
+    "packages/oorexx_imap_v0.1-dev18/src/ImapSmtpWritableProvider.cls",
+    "packages/oorexx_imap_v0.1-dev18/tests/test_smtp_writable_provider.rex",
+    "packages/oorexx_smtp_secure_stack_v0.1-dev7.7/src/SmtpDurableDelivery.cls"
+  ],
+  "provenance": [
+    {
+      "artifact": "animatedads/alchemy",
+      "member": "autobuild/receipts/20261207T222600Z-CHATGPT-imap-dev18-durable-membership.json",
+      "claim": "Dev18 independent source qualification"
+    }
+  ]
+}
