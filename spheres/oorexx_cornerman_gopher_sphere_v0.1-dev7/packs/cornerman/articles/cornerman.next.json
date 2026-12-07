@@ -1,0 +1,49 @@
+{
+   "authority": "project-artifact",
+   "id": "cornerman.next",
+   "invariants": [
+      "The sealed expectations are the floor: a change that loses any of the 177 fails.",
+      "No live-provider, live-mail or live-OAuth claim is made until a live call has been made and recorded."
+   ],
+   "kind": "article",
+   "provenance": [
+      {
+         "artifact": "autobuild\/receipts\/20261207T172514Z-CLAUDE-oorexx_cornerman-v0.1-dev7-fd26e7.json",
+         "sha256": "029a7447df981c158a0d73e492cc7163402388730456b1b8e83b2eced0b5863c"
+      },
+      {
+         "artifact": "packages\/oorexx_cornerman_v0.1-dev7\/tests\/run_tests.sh",
+         "sha256": "e3655ff15744a606b3c86dc799bf92837f89d9ecaac31707e9b9dd98852d1810"
+      },
+      {
+         "artifact": "packages\/oorexx_cornerman_v0.1-dev7\/tests\/files\/SEAL.sha256",
+         "sha256": "d37f679fe9ab7f2550513d5d502809f15fd3a65810329a0fb4e1b6cd1bfa59cd"
+      },
+      {
+         "artifact": "packages\/oorexx_cornerman_v0.1-dev7\/tests\/files\/expected.txt",
+         "sha256": "76831fae5893d352e4c6b899048616873d51b89f9b30b89f6029eca3f133771e"
+      },
+      {
+         "artifact": "packages\/oorexx_cornerman_v0.1-dev7\/tests\/admin\/expected.txt",
+         "sha256": "ccb45f9295377ebee885a36fceccf8355f729634685ac906aa60feb787ea0eb0"
+      },
+      {
+         "artifact": "packages\/oorexx_cornerman_v0.1-dev7\/tests\/unit_files.rex",
+         "sha256": "4b15e37d61494e1f31e6ef356b2c7e1c343e0f74ed927f3d4620ba3ceef09690"
+      },
+      {
+         "artifact": "packages\/oorexx_cornerman_v0.1-dev7\/README.md",
+         "sha256": "de17d1037ac309c91cdc19375f45b8bf94a941362f05a2d8443bc5e46f55aa17"
+      }
+   ],
+   "related": [
+      "cornerman.start",
+      "cornerman.files",
+      "cornerman.secured"
+   ],
+   "section": "qualification",
+   "sphere": "cornerman",
+   "summary": "Tests: sh tests\/run_tests.sh verifies seven seals and checks 177 expectations written by hand before the code: 34 second opinion and vault (REQ-00008207), 14 sign-in and 19 grid contracts (REQ-00008221), 34 corporate policy, residency and tenant move (REQ-00008237), 21 Sovereign Fronted (REQ-00008243), 21 C8 OAuth for MCP clients (REQ-00008283), 18 front doors (REQ-00008323; CS17 is the 143 before), 16 files and storage (REQ-00008337; FS16 is the 161 before). Every battery runs under tests\/with_crypto.rex with the Crypto v0.8.4 provider. All 177 pass on the runner (run 20261207T172525Z-37689eb14501-027f8fe9). Sealed next: AD01-AD15, the company admin's Wire console (scope CORNERMAN.ADMIN, role CORNERMAN.COMPANY.ADMIN bound by the operator's CLI, TOTP second factor), confirmed by Tom 7 Dec 17:12. Defects found and fixed before publishing: DeepSeek's peak window (dev1); live SQLite WAL in snapshots (dev2, G17); Directory key clashes (dev3, dev4); BASE variable clash (dev4); .JSON~true (dev5); dev6 cross-package visibility, constant as public surface method, one action map for two doors, audit lines de-duplicated by content; dev7: a hex literal written as PK0304 instead of 504B0304, and the doors report loop placed between an IF and its ELSE. Limits: recorded provider and client-metadata fixtures; recorded mailer; the HTTPS listener is not built, its maxBodyBytes must be at least 16 MiB and its access log prints the ticket in the target; tickets live in the process. Next: the admin console; the live transport; the HTTPS listener and website; the SMTP mailer; dialogue-mode checks.",
+   "title": "Tests, limits and what is next",
+   "version": "0.1-dev7"
+}

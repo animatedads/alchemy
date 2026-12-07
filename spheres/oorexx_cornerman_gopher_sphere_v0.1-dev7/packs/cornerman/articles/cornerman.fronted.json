@@ -1,0 +1,47 @@
+{
+   "authority": "project-artifact",
+   "id": "cornerman.fronted",
+   "invariants": [
+      "No sheet passes through MCP; uploads and deliveries are on the user channel, in the zone.",
+      "The model never sees an identifier; its work is testimony, delivered for review.",
+      "The model proposes the retention; the user agrees, within the company's ceiling.",
+      "No answer, log line or record holds an identifier."
+   ],
+   "kind": "article",
+   "provenance": [
+      {
+         "artifact": "autobuild\/receipts\/20261205T210033Z-CLAUDE-oorexx_cornerman-v0.1-dev4-ef4fb6.json",
+         "sha256": "4085ee6bacee3fef60fb712935909aa5c98ca41703a5140137d6e691ce0157eb"
+      },
+      {
+         "artifact": "packages\/oorexx_cornerman_v0.1-dev4\/CornermanFronted.cls",
+         "sha256": "71db3e7b9beab38712fae8bcddda5ce3b23c470addf3ddb373cf98cb7bad52ab"
+      },
+      {
+         "artifact": "packages\/oorexx_cornerman_v0.1-dev4\/CornermanService.cls",
+         "sha256": "c3dd48b086f27a0a420d1811c3b1c91bdb3f1bbbe744cce51976abe2c45c493e"
+      },
+      {
+         "artifact": "packages\/oorexx_cornerman_v0.1-dev4\/CornermanPolicy.cls",
+         "sha256": "07fff5504c1a1e50ae71945de7a58ae948dfe800021744cae3f2597b502bad79"
+      },
+      {
+         "artifact": "packages\/oorexx_cornerman_v0.1-dev4\/tests\/fronted\/expected.txt",
+         "sha256": "c2aeef29c3fee2e07592076df5e98ee00831d6637a05b370f5425ce3f50eefa3"
+      },
+      {
+         "artifact": "packages\/oorexx_cornerman_v0.1-dev4\/tests\/unit_fronted.rex",
+         "sha256": "2468e0a91c8ec49ebdd68963de416b7700d1a313d6530d646e2ceb96f2b00765"
+      }
+   ],
+   "related": [
+      "cornerman.policy",
+      "cornerman.start",
+      "cornerman.next"
+   ],
+   "section": "architecture",
+   "sphere": "cornerman",
+   "summary": "Tom Dyer, 5 Dec 2026 20:33-20:50: a model in the USA must not process a sheet of patient records; the model needs handles, not names. CornermanFronted.cls. fronted.open (MCP, UKEU zone only; REFER elsewhere) answers a job id and an upload link on cornerman-sovereign's own site; no sheet passes through MCP. The user uploads .xlsx, .ods or .csv (binary .xls refused UNSUPPORTED_FORMAT: save as .xlsx or .ods); the page proposes a role per column, IDENTIFIER, QUASI, KEEP or DROP, from header names and the detectors, and the user confirms before anything is pseudonymised. Each distinct identifier tuple gets one handle, CUS- and six random letters (no digits, so no row number fits), the same wherever it appears; handles do not follow row order. QUASI: date of birth to a ten-year age band, postcode to its outward code, any other QUASI column dropped. Every KEEP and QUASI cell with a detector finding, CANNOT_TELL, or one of the sheet's own identifiers becomes [WITHHELD]. fronted.fetch gives the model the pseudonymised CSV; fronted.return takes its rows keyed by handle, kept as TESTIMONY, answering counts only; an unissued handle is UNKNOWN_HANDLE; an identifier or detector finding in the return is LEAK and raises SOVEREIGN_DATA basis LEAK with the hop CALLER. The delivery, on the user channel only, to the uploader only, is a new workbook in the uploaded format with identifiers restored and every row marked model-proposed, for review; every value is written as text, a CSV value that would open as a formula gets an apostrophe. The mapping lives only at the zone node, encrypted at rest under keys derived from the vault master key (ChaCha20, HMAC-SHA-512); this is pseudonymisation, not anonymisation. Retention is negotiated: the model proposes JOB or N days with a reason within the policy's FRONTED_RETAIN_MAX_DAYS (absent: JOB only; no policy: 30); the user agrees on the upload page and may shorten it; fronted.retain asks for more and takes effect only when the user confirms. JOB mappings are deleted on download or 7 days after an unfinished job opened; N-day mappings let follow-up jobs (reuseJob) keep handles until deleted (MAPPING_EXPIRED after). Deletion: VACUUM and WAL truncation. fronted.status and the FRONTED_JOB record: counts and times, never a value.",
+   "title": "Sovereign Fronted: pseudonymise in the zone, work on handles, map back in the zone",
+   "version": "0.1-dev7"
+}
