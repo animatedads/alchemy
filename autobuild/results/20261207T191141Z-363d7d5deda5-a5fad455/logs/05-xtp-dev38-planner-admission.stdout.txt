@@ -1,0 +1,31 @@
+make: Entering directory '/tmp/tmp.YSuXFzak5j/planner'
+rm -rf build lib/*.a lib/*.so bin/opctl tests/test_planner.bin tests/test_pressure.bin tests/test_capacity.bin tests/test_capacity_governor.bin
+mkdir -p lib build
+g++ -Iinclude -O2 -std=c++17 -Wall -Wextra -Werror -fPIC -c src/operational_planner.cpp -o build/operational_planner.o
+ar rcs lib/liboperational_planner.a build/operational_planner.o
+mkdir -p lib
+g++ -Iinclude -O2 -std=c++17 -Wall -Wextra -Werror -fPIC -shared src/operational_planner.cpp -o lib/liboperational_planner.so
+mkdir -p bin
+g++ -Iinclude -O2 -std=c++17 -Wall -Wextra -Werror -fPIC src/opctl.cpp lib/liboperational_planner.a -o bin/opctl
+make: Leaving directory '/tmp/tmp.YSuXFzak5j/planner'
+make: Entering directory '/tmp/tmp.YSuXFzak5j/xtp'
+rm -rf build lib/libxtp.a lib/libxtp.so lib/liboorexx_xtp_native.so bin/xtp-admin bin/xtp-connect bin/xtp-listen bin/xtp-multipath bin/xtp-multicast bin/xtp-local
+make: Leaving directory '/tmp/tmp.YSuXFzak5j/xtp'
+make: Entering directory '/tmp/tmp.YSuXFzak5j/xtp'
+mkdir -p build
+mkdir -p lib
+g++ -Iinclude -O2 -std=c++17 -Wall -Wextra -Werror -fPIC -c -o build/xtp_security.o src/xtp_security.cpp
+g++ -Iinclude -I/tmp/tmp.YSuXFzak5j/planner/include -O2 -std=c++17 -Wall -Wextra -Werror -fPIC -c -o build/xtp_operational.o src/xtp_operational.cpp
+g++ -Iinclude -O2 -std=c++17 -Wall -Wextra -Werror -fPIC -c -o build/xtp_service.o src/xtp_service.cpp
+g++ -Iinclude -O2 -std=c++17 -Wall -Wextra -Werror -fPIC -c -o build/xtp_priority.o src/xtp_priority.cpp
+g++ -Iinclude -O2 -std=c++17 -Wall -Wextra -Werror -fPIC -c -o build/xtp_wire.o src/xtp_wire.cpp
+g++ -Iinclude -O2 -std=c++17 -Wall -Wextra -Werror -fPIC -c -o build/xtp_route.o src/xtp_route.cpp
+g++ -Iinclude -O2 -std=c++17 -Wall -Wextra -Werror -fPIC -c -o build/xtp_transport.o src/xtp_transport.cpp
+g++ -Iinclude -O2 -std=c++17 -Wall -Wextra -Werror -fPIC -c -o build/xtp_multipath.o src/xtp_multipath.cpp
+g++ -Iinclude -O2 -std=c++17 -Wall -Wextra -Werror -fPIC -c -o build/xtp_socket.o src/xtp_socket.cpp
+ar rcs lib/libxtp.a build/xtp_security.o build/xtp_service.o build/xtp_priority.o build/xtp_wire.o build/xtp_route.o build/xtp_transport.o build/xtp_multipath.o build/xtp_socket.o build/xtp_operational.o
+g++ -Iinclude -I/opt/oorexx-5.3.0-beta-17d0d8c/include -O2 -std=c++17 -Wall -Wextra -Werror -fPIC -Wno-unused-parameter -shared -o lib/liboorexx_xtp_native.so src/xtp_rexx_native.cpp lib/libxtp.a /tmp/tmp.YSuXFzak5j/planner/lib/liboperational_planner.a -lcrypto
+make: Leaving directory '/tmp/tmp.YSuXFzak5j/xtp'
+PASS Memory XTP planning: 2x30/60, aligned slices, fencing and REAL named-service registry; unzoned control blocked
+PASS real ServiceDescriptor + Operational Planner dev2 memory class and scoped capacity
+PASS Memory XTP dev25 admission: block authority, replica verifier, rate, reconcile, fencing, rollback, aggregate
