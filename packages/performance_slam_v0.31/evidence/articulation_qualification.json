@@ -1,0 +1,68 @@
+{
+  "source": "one previously transferred solo-recording cohort (not the podcast pair)",
+  "learnerVersion": "0.2.7",
+  "runtimeCommit": "3b5febd72dc3d26b90051de411a1d1b30fbbb3cd",
+  "bridgeCommit": "721a576936d8bb818d27ed6f642c710d346d2275",
+  "training": {
+    "alignedPhones": 6405,
+    "observedPhoneSamples": 3951,
+    "phonesSeen": 38,
+    "phoneSet": 39,
+    "thinCount": 5
+  },
+  "learnerHoldout": {
+    "frames": 1465,
+    "split": "last 20% of each shot held out",
+    "methods": {
+      "neutral": {
+        "meanR": 0,
+        "meanRmse": 0.1219
+      },
+      "phone": {
+        "meanR": 0.26,
+        "meanRmse": 0.1071
+      },
+      "viseme": {
+        "meanR": 0.222,
+        "meanRmse": 0.1086
+      }
+    }
+  },
+  "engineHoldout": {
+    "channelCount": 14,
+    "methods": {
+      "class-centre": {
+        "meanR": 0.2435563557512464,
+        "meanRmse": 0.08477023881323514
+      },
+      "neutral": {
+        "meanR": 0,
+        "meanRmse": 0.09328225876490542
+      },
+      "phone-centre": {
+        "meanR": 0.2750954479653294,
+        "meanRmse": 0.08369232678317029
+      },
+      "phone-trajectory": {
+        "meanR": 0.2890260831649319,
+        "meanRmse": 0.08272308532154629
+      }
+    },
+    "observedAlignedSpeechFrames": 1135,
+    "predictionCoveredFrames": 1135,
+    "schema": "performance-slam.engine-articulation-evaluation/1",
+    "split": "last 20% of each shot held out",
+    "trainingAlignedPhones": 5219
+  },
+  "authorAlignment": {
+    "words": 80,
+    "phones": 312,
+    "durationMs": 29400,
+    "coveredMs": 29390,
+    "maxGapMs": 10,
+    "oldAllPhoneAgreementOnForcedSpeechFrames": 0.5093603744149766,
+    "forcedSpeechFrames": 1282
+  },
+  "enginePolicyTests": 13,
+  "conversationPolicyTests": "pass"
+}
