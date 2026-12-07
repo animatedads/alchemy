@@ -29,6 +29,11 @@ provider or a qualified cross-host accelerator.
   trusted clock and local admission candidate. The root is an existing empty
   private durable directory or its exact prior journal. This release explicitly
   rejects LIVE providers.
+- `GpuEstateFixtureProvider` is an ordinary `GpuProvider` for a single
+  pre-admitted fixture request. It verifies the remote job, provider, owner,
+  execution node and placement identities, then presents the original caller
+  request ID to `.Gpu`. The supplied exchange owns the dedicated request/reply
+  channel; no automatic placement or lease acquisition is implied.
 - `GpuEstateFixtureQueueService` demonstrates Queue Fabric request/reply with
   fixed-owner queues. The owner binding is supplied by the composition root,
   never admitted from message data. Sender ACLs and remote queue configuration
@@ -51,7 +56,8 @@ the existing GpuJob validation; success must be uncharged.
 
 The test uses two separate Queue Fabric managers, a real JobNodeAllocator,
 the QueueGraphPayloadCodec, durable receiver journal, and a fixture local
-GpuProvider. The typed output reaches the caller and is validated by GpuJob.
+GpuProvider. The typed output reaches the caller and is validated by GpuJob. The second
+request goes end to end using ordinary `.Gpu~submit` and `GpuJob~refresh`.
 
 No real GPU work, remote socket, cloud quota or billing is claimed. Inline
 tensors are capped at 16,384 elements per value and 64 named values; this is
@@ -64,6 +70,6 @@ authoritative ownership/lease checks; this fixture uses one allocator instance.
 
 Next: authenticated cross-host Queue Fabric composition, qualification-backed
 NodeCapabilityStatement publication and trusted-clock lease lifecycle, Storage
-Fabric staging/result custody, client GpuProvider with durable routing and
+Fabric staging/result custody, general client GpuProvider with durable routing and
 uncertainty handling, then ESTATE tier integration (between LOCAL and INCLUDED).
 Only after a workstation canary should LIVE advertising be enabled.

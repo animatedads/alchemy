@@ -92,9 +92,23 @@ p~seq=1
 call check refused(recv,wire,"OWNER-A"),"stale child sequence refused"
 p~seq=2; p~state="RUNNING"
 call check refused(recv,wire,"OWNER-A"),"terminal conflict refused"
+/* An ordinary .Gpu caller uses the fixture provider, not the wire API. */
+p~state="RUNNING"; p~seq=1
+pr2=.GpuEstateBinding~request("OWNER-A","REQUEST-B",task,req)
+dec2=alloc~allocate(pr2,now,30000)
+call check dec2~placed,"second pre-admitted fixture request"
+exchange=.TestQueueExchange~new(fa,fb,ma,service)
+proxy=.GpuEstateFixtureProvider~new("estate-fixture","OWNER-A","REQUEST-B",task,dec2~lease,p~id,exchange)
+gpu=.Gpu~new(proxy,.true)
+j2=gpu~submit(task,"REQUEST-B")
+call check j2~state=="RUNNING" & p~submissions=2,"ordinary Gpu submit across queue"
+p~state="SUCCEEDED"; p~seq=2
+j2~refresh
+call check j2~state=="SUCCEEDED" & j2~result["C"]~payload[1]=6,"ordinary Gpu refresh returns typed result"
+call check j2~evidence["REMOTE_PROVIDER"]==p~id & j2~evidence["ESTATE_NODE"]=="NODE-B","caller preserves actual provider and node"
 clock~nowEpochMs=now+30001
 call check refused(recv,wire,"OWNER-A"),"expired lease refused"
-call check p~submissions=1,"no resubmission"
+call check p~submissions=2,"no resubmission"
 say "PASS estate GPU codec, allocator binding, custody, restart, typed result and fail-closed gates"
 exit 0
 
@@ -122,6 +136,22 @@ refused: procedure
   return .false
 refusedOK:
   return .true
+
+::class TestQueueExchange
+::method init
+  expose fa fb ma service
+  use strict arg fa,fb,ma,service
+::method transact
+  expose fa fb ma service
+  use strict arg wire
+  options=.table~new; options["securityDomain"]="GPU"; options["persistent"]=.true
+  if \fa~put("B.GPU.REQUEST",wire,options,"client-a")~ok then raise syntax 88.900 array("Request staging failed")
+  if \fa~pump("A.TO.B",1,"admin")~ok then raise syntax 88.900 array("Request pump failed")
+  if \service~processOne~ok then raise syntax 88.900 array("Service failed")
+  if \fb~pump("B.TO.A",1,"admin")~ok then raise syntax 88.900 array("Response pump failed")
+  r=ma~get("REPLY","client-a")
+  if \r~ok then raise syntax 88.900 array("Reply get failed")
+  return r~value~payload
 
 ::class TestClock
 ::attribute nowEpochMs

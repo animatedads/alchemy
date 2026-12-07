@@ -200,6 +200,61 @@ failed:
   journal~unlock(dir)
   raise syntax 88.900 array("Estate operation not verified; preserve binding; do not redispatch")
 
+/* Pre-admitted, single-request caller fixture. A transport exchange must
+   return the exact response from this dedicated owner's Queue Fabric reply
+   route. Allocation/release and cross-host authority are not emulated. */
+::class GpuEstateFixtureProvider public subclass GpuProvider
+::constant module_version "0.1-dev1"
+::constant module_lastChanged "2026-12-07"
+::constant executionMode "FIXTURE"
+::attribute id get
+::method init
+  expose id owner requestId taskKey lease exchange remoteProvider jobId
+  use strict arg id,owner,requestId,task,lease,remoteProvider,exchange
+  call estateToken id
+  call estateToken remoteProvider
+  taskKey=.GpuPlacementTaskKey~encode(task)
+  jobId=.GpuEstateBinding~jobId(owner,requestId,task)
+  if lease~jobId\==jobId | lease~ownerNodeId\==owner then raise syntax 88.900 array("Lease identity does not bind fixture request")
+::method capabilities
+  expose lease
+  d=.directory~new
+  d["PROVIDER"]=self~id; d["EXECUTION_MODE"]="FIXTURE"
+  d["ESTATE_NODE"]=lease~nodeId
+  d["ADMISSION"]="PREALLOCATED_FIXTURE_ONLY"
+  return d
+::method quota
+  d=.directory~new
+  d["SOURCE"]="Fixture: not a billable allocation"
+  d["OBSERVED_AT"]=.GpuKitFiles~stamp
+  do key over "PERIOD_START PERIOD_END LIMIT_SECONDS AVAILABLE_SECONDS RESERVED_SECONDS CONSUMED_SECONDS CHARGED_SECONDS"~makeArray(" ")
+    d[key]="UNKNOWN"
+  end
+  return d
+::method submit
+  use strict arg task,rid
+  return self~operate("SUBMIT",task,rid)
+::method status
+  use strict arg rid,task,timeoutSeconds
+  return self~operate("STATUS",task,rid)
+::method cancel
+  use strict arg rid,task
+  return self~operate("CANCEL",task,rid)
+::method operate
+  expose owner requestId taskKey lease exchange remoteProvider jobId
+  use strict arg action,task,rid
+  if wordpos(action,"SUBMIT STATUS CANCEL")=0 | words(action)\=1 then raise syntax 88.900 array("Estate action")
+  if rid\==requestId | .GpuPlacementTaskKey~encode(task)\==taskKey then raise syntax 88.900 array("Fixture lease bound to a different request")
+  response=exchange~transact(.GpuEstateBinding~envelope(action,owner,rid,task,lease))
+  call estateFields response,"SCHEMA CODE SNAPSHOT"
+  if response["SCHEMA"]\=="rexx.gpu.estate.response/1" | response["CODE"]\=="OBSERVED" then raise syntax 88.900 array("Estate dispatch not observed; do not fall through")
+  out=.GpuEstateCodec~decodeSnapshot(response["SNAPSHOT"])
+  if out["ID"]\==jobId | out["PROVIDER"]\==remoteProvider | out["EXECUTION_MODE"]\=="FIXTURE" then raise syntax 88.900 array("Remote provider identity mismatch")
+  if out["ESTATE_OWNER"]\==owner | out["ESTATE_NODE"]\==lease~nodeId | out["ESTATE_PLACEMENT"]\==lease~placementId | out["ESTATE_REQUEST"]\==rid then raise syntax 88.900 array("Remote placement identity mismatch")
+  out["REMOTE_JOB_ID"]=out["ID"]; out["REMOTE_PROVIDER"]=out["PROVIDER"]
+  out["ID"]=rid; out["PROVIDER"]=self~id
+  return out
+
 /* Fixed owner queue fixture. Queue provisioning (including sender ACL)
    is outside this class. It never derives identity from the payload.
    Reply is staged before ack; a redelivery cannot re-submit the GPU task. */

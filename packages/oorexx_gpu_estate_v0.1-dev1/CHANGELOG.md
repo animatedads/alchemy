@@ -4,3 +4,4 @@
 - Exact-task JobNodeAllocator binding and durable fail-closed dispatch receiver.
 - Fixed-owner Queue Fabric fixture request/reply, with reply staged before ACK.
 - First fixture tests across two logical queue managers; LIVE intentionally refused.
+- Ordinary .Gpu caller fixture against the pre-admitted remote lease.
