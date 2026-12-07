@@ -1,0 +1,41 @@
+{
+  "kind": "article",
+  "id": "imap-server.qualification",
+  "sphere": "imap-server",
+  "version": "0.1",
+  "title": "Current qualification and release continuity",
+  "authority": "qualification",
+  "section": "qualification",
+  "summary": "Autobuild-accepted IMAP v0.1-dev18 is the versioned source baseline for subsequent server work.",
+  "invariants": [
+    "Eight mandatory local and independent estate suites cover core, RF auth native, crypto failures, estate adapters, SMTP read-only restart, native IMAPS read-only, writable metadata restart and native IMAPS mutation.",
+    "Native writable wire local fixture records 441 completed native crypto operations, zero failures/fallback plus 10 startup known-answer operations.",
+    "No production service installed or activated. Next work: durable ordinary-folder membership and COPY/MOVE, TLS IDLE decrypted readiness, indexed mailbox state, bounded streaming and real concurrent deployment qualification."
+  ],
+  "implementation": [
+    "packages/oorexx_imap_v0.1-dev18/QUALIFICATION_DEV18.md",
+    "packages/oorexx_imap_v0.1-dev18/integration.json",
+    "packages/oorexx_imap_v0.1-dev18/KNOWN_GAPS.md"
+  ],
+  "provenance": [
+    {
+      "artifact": "animatedads/alchemy",
+      "member": "autobuild/receipts/20261207T222600Z-CHATGPT-imap-dev18-durable-membership.json",
+      "claim": "Dev18 independent source qualification"
+    },
+    {
+      "artifact": "animatedads/alchemy",
+      "member": "autobuild/results/20261207T222913Z-46245f38fdf0-3d69588e/result.json",
+      "claim": "All eight independent suites passed"
+    }
+  ],
+  "qualification": {
+    "source_status": "Autobuild-accepted dev18",
+    "production_status": "SOURCE_READY_NOT_INSTALLED",
+    "autobuilder": "PASS",
+    "runtime": "ooRexx 5.3.0",
+    "local_wire_native_operations": 441,
+    "independent_elapsed_ms": 13202.095,
+    "mandatory_suites": 8
+  }
+}
