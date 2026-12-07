@@ -1,0 +1,54 @@
+{
+  "kind": "article",
+  "id": "sip.crypto-acceleration",
+  "version": "0.1",
+  "sphere": "oorexx-sip",
+  "title": "Selectable native, Foreign Runtime and estate Crypto acceleration",
+  "authority": "project-authority",
+  "summary": "Dev20 qualifies native OpenSSL EVP, direct Foreign Runtime v0.22.6 and Crypto v0.8.5 backed by Foreign Runtime; Runtime Reference v0.4 is pinned. No interpreted or remote fallback.",
+  "invariants": [
+    "SIP owns Digest semantics, not primitive implementation; common Crypto SHA-256 and Ed25519 use the shared in-process provider; unsupported MD5, SHA-512/256, CSPRNG and constant-time compare bind directly to libcrypto.",
+    "Default SHA-256 preferred; MD5 legacy compatibility only. All requested backend failures deny success; credential-derived exact byte strings have additional resident lifetimes in the accelerated paths.",
+    "On local ooRexx 5.3.0 r13196/OpenSSL 3.5.9, mean SHA-256 native/foreign/crypto = 0.006/0.133/0.218 ms; detached sign foreign/crypto = 0.741/1.077 ms; verify = 0.807/0.580 ms. These are not production SLA figures.",
+    "Do not conflate detached Ed25519 signing with SIP Identity, TLS or SRTP. No public listener or live production LDAP qualification.",
+    "Crypto methods can run across independent Rexx activities; this does not qualify same-server concurrent dialog handling.",
+    "Independent Autobuild remote SHA-256 native/foreign/crypto = 0.003/0.127/0.210 ms; detached signing foreign/crypto = 0.594/0.607 ms, verify = 0.540/0.546 ms. Separate local BSF/JAIN peer gate."
+  ],
+  "procedure": [
+    "Read packages/oorexx_sip_v0.1-dev20/docs/CRYPTO_ACCELERATION_DEV20.md before deploying.",
+    "Select SIP_CRYPTO_BACKEND=foreign or crypto in trusted startup before endpoints; default native. Use examples/accelerated_start.rex; never change backend on a running service.",
+    "Run qualification/run_autobuild.sh and separately qualification/run_java_interop.sh; fail if the selected provider is absent, mismatched or unhealthy."
+  ],
+  "provenance": [
+    {
+      "artifact": "animatedads/alchemy",
+      "member": "packages/oorexx_sip_v0.1-dev20/docs/CRYPTO_ACCELERATION_DEV20.md",
+      "claim": "Complete backend matrix, trusted startup, limits and performance gate."
+    },
+    {
+      "artifact": "animatedads/alchemy",
+      "member": "packages/oorexx_sip_v0.1-dev20/qualification/DEV20.txt",
+      "claim": "Executed local timings, independent authentication, stress and BSF peer evidence."
+    },
+    {
+      "artifact": "animatedads/alchemy",
+      "member": "packages/oorexx_crypto_v0.8.5",
+      "claim": "Shared accelerated Crypto target."
+    },
+    {
+      "artifact": "animatedads/alchemy",
+      "member": "packages/oorexx_foreign_runtime_v0.22.6",
+      "claim": "Pinned Foreign Runtime dependency."
+    },
+    {
+      "artifact": "animatedads/alchemy",
+      "member": "autobuild/receipts/20261207T213456Z-CHATGPT-oorexx_sip-v0.1-dev20-734992.json",
+      "claim": "Autobuild core PASS (distinct from local Java gate)."
+    },
+    {
+      "artifact": "animatedads/alchemy",
+      "member": "autobuild/results/20261207T213539Z-62675a37530e-0caece59/result.json",
+      "claim": "Independent Autobuild remote core PASS, 215 PASS markers, 51.82 s elapsed; Java gate local and separate."
+    }
+  ]
+}
