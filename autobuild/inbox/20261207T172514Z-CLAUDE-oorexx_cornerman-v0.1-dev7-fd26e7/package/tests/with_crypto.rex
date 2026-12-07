@@ -1,0 +1,22 @@
+/* with_crypto.rex -- run one Cornerman test with the Crypto v0.8.4 Foreign
+ * Runtime provider installed (SHA-256, HMAC-SHA-512 and SipHash-2-4-128 by
+ * OpenSSL 3), as the dev6 front doors are qualified with it.
+ * Architecture: Tom Dyer. Code: Claude (Opus 5.5), 2026-12-07; the bridge
+ * path rebuild follows alchemy_secured_dispatch_v0.1-dev2's launcher.
+ * Usage: rexx tests/with_crypto.rex tests/<test>.rex [arguments]
+ * Crypto's defaultDirectBridge is "<crypto>/src//../native/..."; ooRexx
+ * normalises "//.." lexically, so the path is rebuilt from Crypto's src.  */
+parse arg test rest
+named = .CryptoForeignRuntimeInstaller~defaultDirectBridge
+src = named~left(named~pos('/../native/') - 1)~strip('T', '/')
+bridge = src~left(src~lastPos('/')) || 'native/openssl_direct.bridge.json'
+if stream(bridge, 'c', 'query exists') = '' then do
+  say 'FAIL Crypto v0.8.4 direct bridge not found:' bridge
+  exit 1
+end
+installed = .CryptoForeignRuntimeInstaller~install(bridge)
+say 'crypto provider installed: foreign.openssl.crypto (Crypto v0.8.4, Foreign Runtime v0.22.6)'
+r = .Routine~newFile(test)
+x = r~callWith(.array~of(rest~strip))
+exit 0
+::requires 'CryptoForeignRuntimeProvider.cls'

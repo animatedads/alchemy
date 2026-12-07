@@ -1,0 +1,60 @@
+{
+  "schema": "alchemy.autobuild.integration/0.3",
+  "package": {
+    "name": "oorexx_cornerman",
+    "version": "0.1-dev7",
+    "kind": "oorexx"
+  },
+  "working_directory": ".",
+  "environment": {
+    "set": {
+      "ALCHEMY_REPO_ROOT": "${REPO_ROOT}",
+      "LD_LIBRARY_PATH": "${REPO_ROOT}/packages/oorexx_foreign_runtime_v0.22.6/build:${REPO_ROOT}/packages/oorexx_crypto_v0.8.4/native:/usr/local/lib:/usr/lib"
+    },
+    "prepend_path": [],
+    "rexx_path": {
+      "mode": "replace",
+      "entries": [
+        "${PACKAGE_ROOT}",
+        "${REPO_ROOT}/packages/oorexx_slam_sleeperhold_v0.3",
+        "${REPO_ROOT}/packages/oorexx_spreadsheet_intentions/src",
+        "${REPO_ROOT}/packages/oorexx_callback_auth/src",
+        "${REPO_ROOT}/packages/oorexx_crypto_auth/src",
+        "${REPO_ROOT}/packages/oorexx_https_server_v0.4.4/rexx",
+        "${REPO_ROOT}/packages/alchemy_secured_dispatch_v0.1-dev2/src",
+        "${REPO_ROOT}/packages/oorexx_access_roles_v0.1-dev2/src",
+        "${REPO_ROOT}/packages/oorexx_access_permissions_v0.2/src",
+        "${REPO_ROOT}/packages/alchemy_objects_v0.8/src",
+        "${REPO_ROOT}/packages/institutional_policy_v0.8/src",
+        "${REPO_ROOT}/packages/security_effect_v0.14/src",
+        "${REPO_ROOT}/packages/wire_ui_server_v0.17/src",
+        "${REPO_ROOT}/packages/oorexx_logging_v0.7/src",
+        "${REPO_ROOT}/packages/oorexx_crypto_v0.8.4/src",
+        "${REPO_ROOT}/packages/oorexx_rexxsql_backend_v0.1.1/src",
+        "${REPO_ROOT}/packages/oorexx_native_database_backends/src",
+        "${REPO_ROOT}/packages/runtime_reference_v0.4/src",
+        "${REPO_ROOT}/packages/oorexx_foreign_runtime_v0.22.6/rexx"
+      ],
+      "require_entries": true
+    },
+    "report": [
+      "ALCHEMY_REPO_ROOT"
+    ]
+  },
+  "tests": [
+    {
+      "name": "cornerman-opinion-signin-grid-policy-fronted-oauth-secured-files-sealed",
+      "argv": [
+        "sh",
+        "tests/run_tests.sh"
+      ],
+      "timeout_seconds": 900
+    }
+  ],
+  "publish": {
+    "tree": {
+      "source": ".",
+      "path": "packages/oorexx_cornerman_v0.1-dev7"
+    }
+  }
+}

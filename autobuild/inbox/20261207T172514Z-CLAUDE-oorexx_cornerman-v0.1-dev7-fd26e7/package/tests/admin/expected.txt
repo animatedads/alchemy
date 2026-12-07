@@ -1,0 +1,47 @@
+# Cornerman v0.1-dev7 (built after tests/files): the company admin's Wire
+# console behind the front doors. Sealed before any of this code was
+# written.
+# Architecture: Tom Dyer (7 Dec 2026 15:05: roles, method by method, Wire
+# keeps the logic on the server; 17:08: examine the Wire side for the
+# admin). Expectations: Claude (Opus 5.5), 2026-12-07, worked by hand from
+# the examination of wire_ui_server_v0.17 (workspace query, selection and
+# command context, evidence entries), alchemy_secured_dispatch_v0.1-dev2
+# (WireUISecuredApplication, SecuredIngress) and oorexx_callback_auth
+# (TotpVerifier, RFC 6238).
+#
+# Readings taken by Claude, for Tom to overturn:
+#  - a third scope, CORNERMAN.ADMIN, for a company's admin: the company
+#    that owns a policy file (dev3). The operator (Tom) stays on the local
+#    CLI; there is no operator scope on the web.
+#  - role CORNERMAN.COMPANY.ADMIN on scope COMPANY:<policy id>, bound only
+#    by the operator's CLI. Nothing on the web or over MCP makes an admin.
+#  - the second factor is TOTP (RFC 6238) from oorexx_callback_auth, the
+#    seed in the vault under the vault key. Not an e-mailed code: the mail
+#    path is not live, and an admin's mailbox is the account's sign-in.
+#  - an admin sees who the company's accounts are and what they did by
+#    count and category, never what they wrote.
+#
+# The console and its route
+AD01 the admin console is a Wire application (the kit's WireUISecuredApplication) in scope CORNERMAN.ADMIN; every semantic action goes through SecuredIngress, the dispatcher and one PROTECTED method of the company surface (CmCompanySurface, logical scope COMPANY:<policy id>), and its audit record names that class and method
+AD02 CORNERMAN.COMPANY.ADMIN is bound only by the operator (rexx cornerman.rex bind ACCOUNT CORNERMAN.COMPANY.ADMIN COMPANY), and only to an account whose address falls under that company's policy; no Wire, web or MCP action binds or raises an admin
+AD03 an account holding only CORNERMAN.USER is refused METHOD_DENIED on every admin action; the MCP and web scopes' ceilings exclude the company surface
+#
+# Second factor
+AD04 enrolment is on the user channel: the otpauth URI is shown once, the seed is kept in the vault encrypted under the vault key, and enrolment completes only with one valid code
+AD05 the admin scope is entered only with a current TOTP code; a code is accepted once (replay fenced); the elevation lasts 15 minutes of that web session and ends at sign-out
+AD06 without a current elevation every admin action is refused SECOND_FACTOR_REQUIRED at Access Control, and no method runs
+#
+# What an admin sees
+AD07 the accounts workspace holds the company's accounts only (address, state, roles, created), as server-owned query and selection state (WireUIWorkspaceQueryState, WireUIWorkspaceSelection); an account of another company or of no company never appears, whatever the filter
+AD08 the event timeline shows the company's SOVEREIGN_DATA, POLICY_OVERRIDE, FRONTED_JOB and ADMIN_ACTION records as WireUIEvidenceEntry facts: categories, counts, basis, hops, operation and time; never matched text
+AD09 the summaries export is the company's own chat summaries, each marked TESTIMONY, served through a one-use download ticket under the FS07 and FS08 rules
+AD10 the company surface reads none of a tenant's content: no slot, hold session, quote reply, Fronted sheet, mapping or delivery, key, token or session; its source passes the source admission check
+#
+# What an admin does
+AD11 bulk suspend and resume carry the workspace command context; a context older than the current query, selection or result revision is refused before anything changes
+AD12 the admin binds and revokes CORNERMAN.USER and CORNERMAN.USER.READONLY for the company's accounts on their own tenants; a binding for another company's account or tenant, or for any admin role, is refused
+AD13 every admin action leaves the dev6 audit record and an ADMIN_ACTION policy event naming the admin by account digest, the action and the target by account digest
+AD14 an admin who is suspended, revoked or whose address leaves the company's policy loses the admin scope on the next action
+#
+# The rest
+AD15 all earlier sealed expectations still pass
