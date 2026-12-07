@@ -1,0 +1,135 @@
+=== test_siphash128 ===
+PASS test_siphash128
+=== test_input_validation ===
+PASS test_input_validation
+=== test_hmac_sha512 ===
+PASS test_hmac_sha512
+=== test_sha256 ===
+PASS test_sha256
+=== test_hashes ===
+PASS test_hashes
+=== test_foreign_runtime_sha ===
+PASS foreign runtime SHA-256/SHA-512 provider
+=== test_foreign_runtime_siphash128 ===
+PASS 144 native/Foreign exact comparisons
+PASS 8 activities x 50 MACs
+PASS SipHash-2-4-128 exact compatibility, authorization proof, fallback and concurrency
+PASS thread-safe Foreign Runtime SHA-256/SHA-512 rocket skates
+
+=== five-call secured-dispatch fixture ===
+PASS accelerated SHA256 vector
+PASS actual foreign SHA256 result
+PASS accelerated HMAC vector
+PASS actual foreign HMAC result
+PASS RB07 package-level gateway manager observed
+PASS reader binding
+PASS admin binding
+PASS compiled actual sealed PermissionPolicy
+PASS RB16 deterministic policy identity
+PASS exact tenant/method expansion
+PASS exact subject and method
+PASS actual object identity
+PASS reader allowed via real PermissionAuthority
+PASS RB01 MCP denied at checkpoint
+PASS RB01 Wire denied at checkpoint
+PASS denied method body never ran
+PASS RB11 permitted action advisory
+PASS RB11 forbidden action advisory
+PASS advisory never executes
+PASS real MCP adapter
+PASS MCP ignores forged identity
+PASS real Wire application subclass
+PASS Wire ignores forged identity
+PASS adapters no denied side effects
+PASS RB03 other tenant object denied
+PASS RB04 scope ceiling forbids user method
+PASS ceiling denial no body
+PASS RB09 missing capability refused
+PASS RB09 ticket subject bound
+PASS web scope and capability allow user method
+PASS RB09 ticket replay denied
+PASS web body once
+PASS RB02 authorized drop
+PASS authorized body once
+PASS raw method name is not route
+PASS invalid credential refused
+PASS RB10 account state blocks entry
+PASS binding revoked
+PASS RB02 revoked role next request denied
+PASS revocation no body
+PASS RB14 retained decisions
+PASS audit attribution
+PASS audit policy identity and no raw arguments
+PASS gateway locked
+PASS gateway reaches only secured dispatcher
+PASS RB07 direct gateway 98.948
+PASS direct gateway side effect blocked
+PASS RB05 public business method rejected
+PASS benchmark warmup
+PROVIDER completed=20 failed=0 crypto.sha256.digest/1=5 crypto.siphash128.mac/1=15
+PASS no provider fallback during measured calls
+BENCH no per-permission MAC 5 calls; 5.498 ms/call full request
+PASS benchmark warmup
+PROVIDER completed=25 failed=0 crypto.sha256.digest/1=5 crypto.siphash128.mac/1=20
+PASS no provider fallback during measured calls
+BENCH per-permission MAC 5 calls; 7.804 ms/call full request
+PASS test_secured_dispatch
+
+=== 100-call secured-dispatch fixture ===
+PASS accelerated SHA256 vector
+PASS actual foreign SHA256 result
+PASS accelerated HMAC vector
+PASS actual foreign HMAC result
+PASS RB07 package-level gateway manager observed
+PASS reader binding
+PASS admin binding
+PASS compiled actual sealed PermissionPolicy
+PASS RB16 deterministic policy identity
+PASS exact tenant/method expansion
+PASS exact subject and method
+PASS actual object identity
+PASS reader allowed via real PermissionAuthority
+PASS RB01 MCP denied at checkpoint
+PASS RB01 Wire denied at checkpoint
+PASS denied method body never ran
+PASS RB11 permitted action advisory
+PASS RB11 forbidden action advisory
+PASS advisory never executes
+PASS real MCP adapter
+PASS MCP ignores forged identity
+PASS real Wire application subclass
+PASS Wire ignores forged identity
+PASS adapters no denied side effects
+PASS RB03 other tenant object denied
+PASS RB04 scope ceiling forbids user method
+PASS ceiling denial no body
+PASS RB09 missing capability refused
+PASS RB09 ticket subject bound
+PASS web scope and capability allow user method
+PASS RB09 ticket replay denied
+PASS web body once
+PASS RB02 authorized drop
+PASS authorized body once
+PASS raw method name is not route
+PASS invalid credential refused
+PASS RB10 account state blocks entry
+PASS binding revoked
+PASS RB02 revoked role next request denied
+PASS revocation no body
+PASS RB14 retained decisions
+PASS audit attribution
+PASS audit policy identity and no raw arguments
+PASS gateway locked
+PASS gateway reaches only secured dispatcher
+PASS RB07 direct gateway 98.948
+PASS direct gateway side effect blocked
+PASS RB05 public business method rejected
+PASS benchmark warmup
+PROVIDER completed=400 failed=0 crypto.sha256.digest/1=100 crypto.siphash128.mac/1=300
+PASS no provider fallback during measured calls
+BENCH no per-permission MAC 100 calls; 5.111 ms/call full request
+PASS benchmark warmup
+PROVIDER completed=500 failed=0 crypto.sha256.digest/1=100 crypto.siphash128.mac/1=400
+PASS no provider fallback during measured calls
+BENCH per-permission MAC 100 calls; 5.658 ms/call full request
+PASS test_secured_dispatch
