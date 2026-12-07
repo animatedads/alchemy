@@ -1,0 +1,48 @@
+{
+   "authority": "project-artifact",
+   "id": "cornerman.oauth",
+   "invariants": [
+      "Tokens carry the service issuer, never a node name.",
+      "Consent and revocation are the user's, on the user channel.",
+      "Codes and refresh tokens are stored as SHA-256 only.",
+      "Without the signing key nothing is issued and every MCP call is 401."
+   ],
+   "kind": "article",
+   "provenance": [
+      {
+         "artifact": "autobuild\/receipts\/20261206T203338Z-CLAUDE-oorexx_cornerman-v0.1-dev5-bb41fb.json",
+         "sha256": "ac71cd212ec47fc31495ebbb5b1c69104d91828fbaf2a9b27d1e9fa99d69a7b1"
+      },
+      {
+         "artifact": "packages\/oorexx_cornerman_v0.1-dev5\/CornermanOAuth.cls",
+         "sha256": "2052be93c28a17f9ed4e6c6516ca9244511d42044cc0cd6dafb029999dcba82a"
+      },
+      {
+         "artifact": "packages\/oorexx_cornerman_v0.1-dev5\/CornermanService.cls",
+         "sha256": "328d061d6b191cf577f54d18e479b2a7c8e18b6caa68f11493072d16497099c6"
+      },
+      {
+         "artifact": "packages\/oorexx_cornerman_v0.1-dev5\/CornermanSignin.cls",
+         "sha256": "66ded01bb7abe668d0101f6c2c26a3f94d9128f8805cb832b233b52108a553c2"
+      },
+      {
+         "artifact": "packages\/oorexx_cornerman_v0.1-dev5\/tests\/oauth\/expected.txt",
+         "sha256": "579e18d44e708b80d8fc16aee5ce5ee776130a338890c0227f25d39a54fc5a2c"
+      },
+      {
+         "artifact": "packages\/oorexx_cornerman_v0.1-dev5\/tests\/unit_oauth.rex",
+         "sha256": "9775b0e64f9b773d9bfd7c388982e05967c47b4cab868907f38e58ae8beb110f"
+      }
+   ],
+   "related": [
+      "cornerman.contracts",
+      "cornerman.availability",
+      "cornerman.start",
+      "cornerman.next"
+   ],
+   "section": "architecture",
+   "sphere": "cornerman",
+   "summary": "Grid brief C8 (Tom Dyer): MCP survives a failover; tokens stay valid across main and spare; the signing key is shared (C2); tokens carry the service's issuer, never a node name. CornermanOAuth.cls, per MCP authorization 2026-07-28. Cornerman is resource server and authorization server. Issuer https:\/\/cornerman.rasenfalcon.com (UKEU: https:\/\/cornerman-sovereign.rasenfalcon.com; config ISSUER overrides), resource issuer\/mcp, one scope cornerman. The kit's OidcProvider is not used because it needs confidential OIDC clients (secret, openid scope, nonce); the kit's HS256 JWT authority, PKCE check and base64url codec are. Discovery: RFC 9728 protected resource metadata at \/.well-known\/oauth-protected-resource and ...\/mcp; RFC 8414 server metadata with code only, authorization_code and refresh_token, S256 only, auth method none, client_id_metadata_document_supported and authorization_response_iss_parameter_supported. No token: 401, WWW-Authenticate Bearer resource_metadata and scope; a token in the query string is refused. Clients: Client ID Metadata Documents (https URL with a path, no IP address or local name, at most 5120 bytes, client_id equal to the URL, client_name and redirect_uris; cached per max-age up to 24 h) through a fetcher object; Dynamic Client Registration (deprecated) for public clients with https or loopback redirects. Authorize: unknown client or unregistered redirect gets an error page, never a redirect; other errors go back with state and iss; no web session leads to sign-in; consent names the client and redirect host and the decision is a POST on the user channel. Codes: single use, 120 s, SHA-256 stored; a second use revokes the grant. Access tokens: HS256 JWT with <secrets>\/oauth.key (Tom's, the same on main and spare), claims iss, aud, sub, client_id, scope, iat, exp (1 h), jti, gid; checked for signature, alg, iss, aud, exp, grant not revoked, account present. Refresh tokens: SHA-256 stored, 30 days, rotate; a spent one revokes the grant. Failover: a token from main works on a spare restored from main's snapshot. The user revokes a client on the user channel (revokeClient), effective at once. Without the key: temporarily_unavailable and 401 (fail closed). A tenant moved into its zone leaves no grant behind, snapshots included. No log line or error answer holds a token, code or verifier.",
+   "title": "C8: OAuth for MCP clients",
+   "version": "0.1-dev7"
+}

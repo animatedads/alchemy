@@ -1,0 +1,61 @@
+{
+   "authority": "project-artifact",
+   "id": "cornerman.secured",
+   "invariants": [
+      "No front door reaches a business method except through the gateway, the dispatcher and one PROTECTED surface method.",
+      "The MCP scope never reaches the user-channel surface.",
+      "A sensitive action runs once per ticket, and only for the account, surface and method it was minted for.",
+      "Without the door keys nothing runs."
+   ],
+   "kind": "article",
+   "provenance": [
+      {
+         "artifact": "autobuild\/receipts\/20261207T170200Z-CLAUDE-oorexx_cornerman-v0.1-dev6-c0af9b.json",
+         "sha256": "4e3411b236c29d96490b03d80fa3797183a899122b09a8d426824eb230890ea1"
+      },
+      {
+         "artifact": "packages\/oorexx_cornerman_v0.1-dev6\/CornermanAuthority.cls",
+         "sha256": "f87ad08297db39081cfd74aa2c404292f4fd41834ec79b35a5b33edde635014a"
+      },
+      {
+         "artifact": "packages\/oorexx_cornerman_v0.1-dev6\/CornermanGateway.cls",
+         "sha256": "c9214779ecd329fd84695f2474758576cb804cc4e0aeb1889be30115665c5cf6"
+      },
+      {
+         "artifact": "packages\/oorexx_cornerman_v0.1-dev6\/CornermanSurfaces.cls",
+         "sha256": "43160501d37370ed8d16083d7f1acc7ec13fa7d849d4c4646eff89eb193b062e"
+      },
+      {
+         "artifact": "packages\/oorexx_cornerman_v0.1-dev6\/CornermanRoles.cls",
+         "sha256": "91f8233c5db496da2499a209e4107f0609405ce86e84b0c72b179e1387bc8c76"
+      },
+      {
+         "artifact": "packages\/oorexx_cornerman_v0.1-dev6\/CornermanService.cls",
+         "sha256": "a0d338c60b658b5e85396de103ccb3fc0da77a989e4e08efd4f67864d892c3b0"
+      },
+      {
+         "artifact": "packages\/oorexx_cornerman_v0.1-dev6\/CornermanSignin.cls",
+         "sha256": "adb7aa6a3acf87c2350114cb9d5f19c23c9f2e995d493c14c82500bec516ef5d"
+      },
+      {
+         "artifact": "packages\/oorexx_cornerman_v0.1-dev6\/tests\/secured\/expected.txt",
+         "sha256": "3506cadd723f1e3ffe5d5ff9cc6c18d52eeb61c5bc3035937365e2f13cc171c1"
+      },
+      {
+         "artifact": "packages\/oorexx_cornerman_v0.1-dev6\/tests\/unit_secured.rex",
+         "sha256": "098e7f31fa36814d0f91d283bb5e3ccd531b9cb5a6b00f74feac4228cbabc10c"
+      }
+   ],
+   "related": [
+      "cornerman.oauth",
+      "cornerman.policy",
+      "cornerman.fronted",
+      "cornerman.start",
+      "cornerman.next"
+   ],
+   "section": "architecture",
+   "sphere": "cornerman",
+   "summary": "Tom Dyer, 7 Dec 2026 15:05: lock features down with Alchemy and the Security Manager, role based, method by method, so the only route is the approved route; Wire keeps the logic on the server. Specification cornerman_frontend_roles_spec_v0.1 (Claude); kit by ChatGPT (alchemy_secured_dispatch and oorexx_access_roles v0.1-dev2, packaged by Claude). Two scopes: CORNERMAN.MCP (OAuth bearer) and CORNERMAN.WEB (web session, the user channel). Route: CmGateway (CornermanGateway.cls) turns a call into an action name and text values; the kit's SessionDispatcher for the scope authenticates again (CmAuthenticator: the bearer through ShOAuth, the session through ShSignin, ACCOUNT_STATE from the account), compiles the account's role bindings into a sealed PermissionPolicy, enters Access Control (ALLOW only for ACCOUNT_STATE ACTIVE) and runs one fixed routine under the Security Manager to one PROTECTED method of the account's own surface (CornermanSurfaces.cls: CmTenantSurface, fifteen MCP tools; CmUserSurface, nine user-channel actions), which calls the business methods serveTenant and user*. One action map per door; a name outside it is UNKNOWN_ACTION. The gateway package is locked with a deny-all manager; at start the service checks that a direct protected call from it is refused 98.948 and logs it, else the doors stay shut. Roles (CornermanRoles.cls): CORNERMAN.USER (both own surfaces), CORNERMAN.USER.READONLY (search, recall, statement, opinion and Fronted status). The MCP ceiling holds only the tenant surface. Bindings in <root>\/roles.sqlite: a new account is bound at creation, earlier accounts once at start; snapshots carry them; a tenant moved into its zone leaves none behind, retained snapshots included, and is bound at the zone node. Revocation bites on the next call; suspend and resume by the operator give ACCESS_DENIED at both doors. Sensitive actions (opinion confirm, policy override, Fronted download, OAuth client revocation) need a one-use 60-second ticket minted by the site's page handler for that account, surface and method: CAPABILITY_REQUIRED without it or on replay. One audit record per call reaching a surface (principal, scope, class, method, object, decision, policy and catalogue identity, epoch; no argument values), carried in the service log with the principal as a digest. Keys (Tom's): <secrets>\/attribution.key and <secrets>\/access.key, 32 hex digits each; without either the service starts and both doors answer AUTHORITY_UNAVAILABLE. ShCornerman~dispatch stays as the trusted test harness. Measured on the runner with the Crypto provider: 60.8 ms per slot search through the gateway against 21.2 ms for the business method alone; locally 30 to 40 against 15. No target claimed.",
+   "title": "dev6: the front doors through roles and the Security Manager",
+   "version": "0.1-dev7"
+}

@@ -1,0 +1,53 @@
+{
+   "authority": "project-artifact",
+   "id": "cornerman.files",
+   "invariants": [
+      "No front door takes a path, file name or URL as a location.",
+      "File bytes never travel in a Wire or MCP answer.",
+      "A ticket is one use, ten minutes, and its account's only.",
+      "Fronted files are sealed at rest and live and die with the mapping."
+   ],
+   "kind": "article",
+   "provenance": [
+      {
+         "artifact": "autobuild\/receipts\/20261207T172514Z-CLAUDE-oorexx_cornerman-v0.1-dev7-fd26e7.json",
+         "sha256": "029a7447df981c158a0d73e492cc7163402388730456b1b8e83b2eced0b5863c"
+      },
+      {
+         "artifact": "packages\/oorexx_cornerman_v0.1-dev7\/CornermanFiles.cls",
+         "sha256": "1e80e08c1fe9e52927a83851940db258bbc04454a41b1486d3fea5799c676e77"
+      },
+      {
+         "artifact": "packages\/oorexx_cornerman_v0.1-dev7\/CornermanRoutes.cls",
+         "sha256": "7c7b9f568fbc15f6d4c01c2a572b63a835408d63c21735dd12a3dc89b065336a"
+      },
+      {
+         "artifact": "packages\/oorexx_cornerman_v0.1-dev7\/CornermanFronted.cls",
+         "sha256": "6928f663a733660ebecf2aa110af9dbd32090e97e76cf0d18cea4a61d99c0a8f"
+      },
+      {
+         "artifact": "packages\/oorexx_cornerman_v0.1-dev7\/CornermanService.cls",
+         "sha256": "c99e42cac0e645ff2b803fbdda8b431957179a213170f91d474465c02f7fa6cd"
+      },
+      {
+         "artifact": "packages\/oorexx_cornerman_v0.1-dev7\/tests\/files\/expected.txt",
+         "sha256": "76831fae5893d352e4c6b899048616873d51b89f9b30b89f6029eca3f133771e"
+      },
+      {
+         "artifact": "packages\/oorexx_cornerman_v0.1-dev7\/tests\/unit_files.rex",
+         "sha256": "4b15e37d61494e1f31e6ef356b2c7e1c343e0f74ed927f3d4620ba3ceef09690"
+      }
+   ],
+   "related": [
+      "cornerman.fronted",
+      "cornerman.secured",
+      "cornerman.policy",
+      "cornerman.start",
+      "cornerman.next"
+   ],
+   "section": "architecture",
+   "sphere": "cornerman",
+   "summary": "Tom Dyer, 7 Dec 2026 17:08 and 17:12. Examination: Wire carries no bytes (scalar action detail; the dev6 dispatcher's answer is capped at 1 MiB); dev6 defect, the web door's FRONTED.PREPARE took a client path that Fronted copied with a shell cp (never exposed: no listener), removed; the uploaded sheet, the pseudonymised copy and the model's return sat in clear; oorexx_https_server_v0.4.4 has exact routes and binary-exact bodies bounded by maxBodyBytes; Storage Fabric dev23 has no residency placement, no encryption at rest and keeps the last safe replica, so tenant files stay in Cornerman's state root. Transfer tickets (CornermanFiles.cls ShTransfers): minted through the web door by FRONTED.UPLOADTICKET (job, display label) or FRONTED.DOWNLOADTICKET (a sensitive action, CS09); 256 random bits, kept as SHA-256, one use, 10 minutes, bound to account, job and direction. Routes (CornermanRoutes.cls CmTransferRoutes, an interceptor on oorexx_https_server because its routes are exact): POST \/fronted\/upload\/<ticket> takes the raw sheet; GET \/fronted\/download\/<ticket> serves the delivery whole; the cm_session cookie must be the ticket's account's and the account active; every refused ticket is 404 with one body. Upload checks: format from the bytes (zip with ODS or XLSX markers, UTF-8 CSV without NUL; OLE .xls refused UNSUPPORTED_FORMAT), 16 MiB (413), 256 MiB per tenant (QUOTA, 507), config UPLOAD_MAX_BYTES, TENANT_FILES_MAX_BYTES, TRANSFER_SECONDS; the server names the file, the client's name is a label of at most 120 printable characters. At rest (ShFileBox): upload, pseudonymised copy, model return and delivery sealed with ChaCha20 and HMAC-SHA-512 under keys derived from the vault master key, the tag binding tenant and name; clear copies only in the state root's scratch, briefly. Files go with the job's mapping; snapshots, restores, moves and purges take them with the tenant; an imported manifest's tenant id must be a safe id. Health carries frontedFiles and frontedBytes; rexx cornerman.rex doors lists them per tenant id. One log line per transfer event, never a ticket, label or value.",
+   "title": "dev7: files and storage behind the front doors",
+   "version": "0.1-dev7"
+}
