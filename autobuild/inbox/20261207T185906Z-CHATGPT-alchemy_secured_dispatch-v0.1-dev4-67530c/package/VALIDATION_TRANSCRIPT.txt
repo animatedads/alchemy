@@ -1,0 +1,264 @@
+dev4 — local qualification, source-built ooRexx 5.3.0 r0
+Interpreter Git commit 3b5febd72dc3d26b90051de411a1d1b30fbbb3cd
+Crypto v0.8.5 + Foreign Runtime v0.22.6; explicit plain fallback runs
+
+=== config-fallback ===
+PASS RB07 package-level gateway manager observed
+PASS duplicate action rejected
+PASS unknown domain rejected
+PASS weakened account state rejected
+PASS sealed configuration immutable
+PASS reader binding via configuration
+PASS admin binding via configuration
+PASS unknown role rejected centrally
+PASS duplicate binding rejected centrally
+PASS domain-bound transport rejected
+PASS sealed session mapping cannot change
+PASS Wire visibility calls central query
+PASS Wire visibility denied by central query
+PASS structured allow via same authority
+PASS boolean projection of central query
+PASS MCP shared route and argument mapping; original field map copied
+PASS Wire shared route and argument mapping
+PASS structured deny despite forged principal, role and method
+PASS MCP execution independently enforced
+PASS Wire execution independently enforced
+PASS query and denied execution never enter drop
+PASS raw method not route
+PASS missing field denies query
+PASS missing field denies invocation
+PASS structured auth rejection
+PASS cross-tenant query rejected
+PASS cross-tenant invoke rejected
+PASS same API for additional protocol
+PASS protocol cannot select unconfigured method
+PASS domain ceiling enforced in query
+PASS domain ceiling enforced at METHOD checkpoint
+PASS missing capability field refused
+PASS cross-subject capability query rejected
+PASS query doesn't consume capability
+PASS query no sensitive body
+PASS authorized capability accepted
+PASS consumed ticket rejected by query
+PASS consumed ticket rejected by invoke
+PASS sensitive body exactly once
+PASS admin initially allowed
+PASS deny role assigned
+PASS higher priority DENY via existing permissions
+PASS same DENY enforced
+PASS deny role revoked
+PASS live revocation changes query
+PASS live revocation changes actual method access
+PASS authorized body exactly once
+PASS suspended account denied centrally
+PASS suspended account cannot execute
+PASS missing account state denies query
+PASS missing account state denies invocation
+PASS resumed account query
+PASS admin revoked via configuration
+PASS previous allow query not reusable after revocation
+PASS revocation reflected immediately in new query
+PASS no revoked/suspended body execution
+PASS expired grant stored
+PASS expired role denied
+PASS canonical role store snapshot
+PASS snapshot detached
+PASS host audit available
+PASS audit subject/domain/method
+PASS audit no raw args
+PASS RB07 direct gateway 98.948
+PASS gateway cannot bypass approved path
+PASS RB05 public business method rejected
+PASS test_application_authorization
+
+=== config-accelerated ===
+PASS Crypto v0.8.5 default bridge and native provider startup
+PASS RB07 package-level gateway manager observed
+PASS duplicate action rejected
+PASS unknown domain rejected
+PASS weakened account state rejected
+PASS sealed configuration immutable
+PASS reader binding via configuration
+PASS admin binding via configuration
+PASS unknown role rejected centrally
+PASS duplicate binding rejected centrally
+PASS domain-bound transport rejected
+PASS sealed session mapping cannot change
+PASS Wire visibility calls central query
+PASS Wire visibility denied by central query
+PASS structured allow via same authority
+PASS boolean projection of central query
+PASS MCP shared route and argument mapping; original field map copied
+PASS Wire shared route and argument mapping
+PASS structured deny despite forged principal, role and method
+PASS MCP execution independently enforced
+PASS Wire execution independently enforced
+PASS query and denied execution never enter drop
+PASS raw method not route
+PASS missing field denies query
+PASS missing field denies invocation
+PASS structured auth rejection
+PASS cross-tenant query rejected
+PASS cross-tenant invoke rejected
+PASS same API for additional protocol
+PASS protocol cannot select unconfigured method
+PASS domain ceiling enforced in query
+PASS domain ceiling enforced at METHOD checkpoint
+PASS missing capability field refused
+PASS cross-subject capability query rejected
+PASS query doesn't consume capability
+PASS query no sensitive body
+PASS authorized capability accepted
+PASS consumed ticket rejected by query
+PASS consumed ticket rejected by invoke
+PASS sensitive body exactly once
+PASS admin initially allowed
+PASS deny role assigned
+PASS higher priority DENY via existing permissions
+PASS same DENY enforced
+PASS deny role revoked
+PASS live revocation changes query
+PASS live revocation changes actual method access
+PASS authorized body exactly once
+PASS suspended account denied centrally
+PASS suspended account cannot execute
+PASS missing account state denies query
+PASS missing account state denies invocation
+PASS resumed account query
+PASS admin revoked via configuration
+PASS previous allow query not reusable after revocation
+PASS revocation reflected immediately in new query
+PASS no revoked/suspended body execution
+PASS expired grant stored
+PASS expired role denied
+PASS canonical role store snapshot
+PASS snapshot detached
+PASS host audit available
+PASS audit subject/domain/method
+PASS audit no raw args
+PASS RB07 direct gateway 98.948
+PASS gateway cannot bypass approved path
+PASS RB05 public business method rejected
+PASS test_application_authorization
+PROVIDER completed=182 failed=0 crypto.sha256.digest/1=69 crypto.siphash128.mac/1=113
+PASS actual native crypto execution without fallback
+
+=== legacy-fallback ===
+PASS RB07 package-level gateway manager observed
+PASS reader binding
+PASS admin binding
+PASS compiled actual sealed PermissionPolicy
+PASS RB16 deterministic policy identity
+PASS exact tenant/method expansion
+PASS exact subject and method
+PASS actual object identity
+PASS reader allowed via real PermissionAuthority
+PASS RB01 MCP denied at checkpoint
+PASS RB01 Wire denied at checkpoint
+PASS denied method body never ran
+PASS RB11 permitted action advisory
+PASS RB11 forbidden action advisory
+PASS advisory never executes
+PASS real MCP adapter
+PASS MCP ignores forged identity
+PASS real Wire application subclass
+PASS Wire ignores forged identity
+PASS adapters no denied side effects
+PASS RB03 other tenant object denied
+PASS RB04 scope ceiling forbids user method
+PASS ceiling denial no body
+PASS RB09 missing capability refused
+PASS RB09 ticket subject bound
+PASS web scope and capability allow user method
+PASS RB09 ticket replay denied
+PASS web body once
+PASS RB02 authorized drop
+PASS authorized body once
+PASS raw method name is not route
+PASS invalid credential refused
+PASS RB10 account state blocks entry
+PASS binding revoked
+PASS RB02 revoked role next request denied
+PASS revocation no body
+PASS RB14 retained decisions
+PASS audit attribution
+PASS audit policy identity and no raw arguments
+PASS gateway locked
+PASS gateway reaches only secured dispatcher
+PASS RB07 direct gateway 98.948
+PASS direct gateway side effect blocked
+PASS RB05 public business method rejected
+PASS test_secured_dispatch
+
+=== legacy-accelerated ===
+PASS Crypto v0.8.5 default bridge and native provider startup
+PASS RB07 package-level gateway manager observed
+PASS reader binding
+PASS admin binding
+PASS compiled actual sealed PermissionPolicy
+PASS RB16 deterministic policy identity
+PASS exact tenant/method expansion
+PASS exact subject and method
+PASS actual object identity
+PASS reader allowed via real PermissionAuthority
+PASS RB01 MCP denied at checkpoint
+PASS RB01 Wire denied at checkpoint
+PASS denied method body never ran
+PASS RB11 permitted action advisory
+PASS RB11 forbidden action advisory
+PASS advisory never executes
+PASS real MCP adapter
+PASS MCP ignores forged identity
+PASS real Wire application subclass
+PASS Wire ignores forged identity
+PASS adapters no denied side effects
+PASS RB03 other tenant object denied
+PASS RB04 scope ceiling forbids user method
+PASS ceiling denial no body
+PASS RB09 missing capability refused
+PASS RB09 ticket subject bound
+PASS web scope and capability allow user method
+PASS RB09 ticket replay denied
+PASS web body once
+PASS RB02 authorized drop
+PASS authorized body once
+PASS raw method name is not route
+PASS invalid credential refused
+PASS RB10 account state blocks entry
+PASS binding revoked
+PASS RB02 revoked role next request denied
+PASS revocation no body
+PASS RB14 retained decisions
+PASS audit attribution
+PASS audit policy identity and no raw arguments
+PASS gateway locked
+PASS gateway reaches only secured dispatcher
+PASS RB07 direct gateway 98.948
+PASS direct gateway side effect blocked
+PASS RB05 public business method rejected
+PASS benchmark warmup
+BENCH no per-permission MAC 5 calls; 7.024 ms/call full request
+PASS benchmark warmup
+BENCH per-permission MAC 5 calls; 7.735 ms/call full request
+PASS test_secured_dispatch
+PROVIDER completed=158 failed=0 crypto.sha256.digest/1=52 crypto.siphash128.mac/1=106
+PASS actual native crypto execution without fallback
+
+=== source ===
+PASS Crypto v0.8.5 default bridge and native provider startup
+PASS RB06 dynamic gateway send flagged
+PASS RB06 interpreted request flagged
+PASS RB08 gateway surface reference flagged
+PASS RB12 authority branch flagged
+PASS ordinary business argument validation
+PASS approved dispatcher zone
+PASS application-built policy flagged
+PASS gateway rule builder flagged
+PASS central query accepted in gateway
+PASS central invocation accepted in gateway
+PASS trusted configuration zone accepted
+PASS R7 nominated dependency hash verified
+PASS modified source denied
+PASS test_source_admission
+PROVIDER completed=3 failed=0 crypto.sha256.digest/1=3
+PASS actual native crypto execution without fallback
