@@ -1,0 +1,42 @@
+{
+  "kind": "article",
+  "id": "cli-ui.contract",
+  "version": "0.1",
+  "sphere": "oorexx-cli-ui",
+  "title": "Semantic terminal presentation and ownership",
+  "summary": "The ooRexx application owns identity, document revisions, commands and authorization. Semantic models are bounded document/table/detail/form/prompt/action projections. Headless and ANSI receive the same projection. Native C/C++ owns only ANSI encoding, byte transport, input decoding and geometry; its ABI is 2 (zero-based native coordinates, one-based Rexx coordinates).",
+  "authority": "implementation-record",
+  "section": "architecture",
+  "topics": [
+    "semantic-ui",
+    "ooRexx",
+    "estate"
+  ],
+  "procedure": [
+    "Use CliUiTableModel selection identity rather than row position.",
+    "Render through CliUiScreenProjection; allocate disjoint content regions and reserved status/prompt rows.",
+    "Map semantic keys to application commands via CliUiActionMap."
+  ],
+  "invariants": [
+    "No alternate screen, mouse capture, bracketed-paste takeover or process-global terminal mode changes.",
+    "No parallel widget hierarchy or business rules in C.",
+    "Fields, labels, selection identities, bounded prompts and caret are semantic state."
+  ],
+  "provenance": [
+    {
+      "artifact": "animatedads/alchemy@main",
+      "member": "packages/oorexx_cli_ui_v0.1-dev13/docs/ARCHITECTURE.md",
+      "claim": "Renderer boundary"
+    },
+    {
+      "artifact": "animatedads/alchemy@main",
+      "member": "packages/oorexx_cli_ui_v0.1-dev13/rexx/CliUiScreen.cls",
+      "claim": "Composite screen region allocation"
+    },
+    {
+      "artifact": "animatedads/alchemy@main",
+      "member": "packages/oorexx_cli_ui_v0.1-dev13/include/oorexx_cli_ui.h",
+      "claim": "Host-neutral ANSI ABI"
+    }
+  ]
+}
