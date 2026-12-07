@@ -1,0 +1,114 @@
+# Alchemy Secured Dispatch v0.1-dev3
+
+Architecture: Tom Dyer. Implementation: CHATGPT. Stream: rasenfalcon-auth-roles.
+
+Wire presents, the server executes: an action cannot name an arbitrary method.
+This is the estate-native composition of Access Roles, Alchemy Objects,
+Access Permissions and Security Effect, not a second permission engine.
+
+```
+verified server session / OAuth bearer
+    -> AccessPrincipal + service-signed AuthenticationAssertion
+    -> AlchemyAccessControlledDomain (signed Access Control ALLOW required)
+    -> RoleAuthority -> sealed per-request PermissionPolicy
+    -> fixed-source Routine under AlchemySecurityManager
+    -> actual protected METHOD checkpoint
+    -> AlchemyPermissionPolicyAdapter + real Security Effect + PermissionAuthority
+    -> protected operation (no session/role branches in ordinary business code)
+```
+
+At boot SessionDispatcher requires a sealed ActionMap, sealed AccessControlPolicy,
+trusted factories/key ring/authorities, and a nonempty list of actual gateway
+packages. It observes METHOD semantics and package-level Security Manager
+coverage then attaches a deny-all NO-SESSION manager to each gateway package.
+A secured gateway's direct protected send is blocked; the approved dispatcher
+has its own session-specific manager. Keep infrastructure in audited packages
+and never allow broad gateway rights.
+
+SecuredSurfaceRegistry admits only SECURE_READY AlchemyObject descendants,
+rejects unprotected public business methods, pins the actual effective
+Method objects, binds logical scope to actual Alchemy object ID and exposes
+metadata only to the role compiler. Registry, ActionMap and role catalogue
+are immutable once sealed. ActionMap accepts exact front-door names and maps
+only to configured kind+method. The routine is constant source, uses
+base Object~sendWith with **only the stored method name**, and the client
+supplies only dense arrays of scalar data. A handler result is projected into
+detached bounded data; privileged Rexx objects cannot escape.
+
+SessionDispatcher authenticator contract: resolve(credential,fixedDomain)
+returns Directory PRINCIPAL, APPLICATION and optional trusted ATTRIBUTES,
+or .nil. Supply an existing OAuth/web session verifier or RFAuthentication.
+Use one dispatcher per application scope, and host factories that create
+or return isolated per-principal surface registries and real per-invocation
+Security Effect resolvers. The dispatcher rechecks authentication, compiles
+current bindings and enters Access Control on every call. No cached role
+permission after revocation/expiry; epoch rechecked prior to invocation.
+In-flight authorization is not a distributed transaction.
+
+SecuredAdapters.cls contains McpSecuredAdapter, WireUISecuredApplication
+(real WireUIApplication subclass), SecuredIngress and WireSecuredVisibilityPolicy.
+Bind the credential on the server's authenticated connection/session, map
+specific detail fields to scalar arguments, and use available()/wouldAllow()
+for advisory UI visibility. The query does not execute a method and the
+actual request is separately re-admitted; time/argument dependent policy can
+change between UI display and execution. Existing Wire session/AP/revision
+validation remains intact.
+
+Sensitive operations: registry~requireCapability(kind,method,purpose) marks
+the operation; trusted CapabilityTicketBroker issues short-lived CSPRNG tickets
+for exact subject/object/operation/purpose via AlchemyCapabilityAuthority.
+The dispatcher resolves the final scalar ticket to a trusted capability,
+the METHOD checkpoint requires Permission AND non-consuming capability
+verification, and the sensitive method MUST consume the capability before
+side effects. The ticket retires on an admitted attempt. Only trusted
+user-channel code can mint tickets. Production Cornerman defines and maps
+its own R6 methods; no generic ticket-minting public route.
+
+Audit: bounded detached in-memory record contains principal, domain, object,
+class, method, allowed, reason, policy and catalogue SHA-256, epoch and time;
+no raw request args or credentials. Production logging/export, persistence,
+multi-node expiry, trusted catalogue/closure signature verification and
+deployment-wide source-inspector integration remain required for field qualification.
+SourceAdmission.cls provides conservative source-zone flags and SHA-256 verification
+of a nominated closure; it does not discover the closure, prove arbitrary Rexx
+information-flow properties, or establish that a real deployment used the checks.
+No claim that interpreter Security Manager is a general process sandbox:
+unprotected public code, static ::requires and unconstrained trusted-package
+calls are outside this checkpoint boundary. No arbitrary client code runs
+inside the service. Business delegates must not be confused deputies;
+review private and inherited base surfaces, return projections and deny
+authority-changing instrumentation.
+
+Current tests exercise real Access Control proofs, Security Effect,
+PermissionAuthority, actual Wire/MCP adapters, RB01-RB05, RB07, RB09-RB11,
+RB14 and RB16. Role snapshot tests live in Access Roles. See VALIDATION.md
+for precise scope and remaining acceptance work.
+
+
+## v0.1-dev2 (packaging, 7 Dec 2026)
+
+Architecture: Tom Dyer. Implementation: ChatGPT (v0.1-dev1, unchanged). Packaging for dev2: Claude (Opus 5.5).
+
+- Dependency moved from Crypto v0.8.3 to **Crypto v0.8.4**, which runs SHA-256, HMAC-SHA-512 and SipHash-2-4-128 in OpenSSL 3 through **Foreign Runtime v0.22.6** and Runtime Reference v0.4.
+- Every test runs through `tests/with_crypto_provider.rex`, which installs the provider first. If the bridge is missing the run fails, so a qualification without the provider can't pass silently.
+- No source file, test assertion or security check is changed. Measured locally with the provider (Linux x86_64, ooRexx 5.3.0 r0, five warmed full requests): 4.479 ms/call without per-permission MAC, 5.066 ms/call with it. Without the provider, ChatGPT measured 1017.866 and 1239.850 ms/call.
+
+
+## v0.1-dev3 — regression and qualification correction
+
+Based on Claude's dev2 packaging. Crypto v0.8.5 corrects the
+installer's default bridge paths, so the launcher no longer reconstructs
+them using string slicing. It verifies both paths through ordinary
+ooRexx existence checks before default installation.
+
+The native ooRexx fallback runs as a separate plain process, followed
+by an accelerated run that records actual provider completions and
+fails on provider fallback. The original fixture and production
+dispatch sources remain unchanged. Access Roles remains pinned to
+v0.1-dev2. The older dev2 test-only benchmark is preserved for the
+accelerated run; no performance threshold is imposed.
+
+Boston Crab P3 variable/class spelling pairs (e.g. actionMap/ActionMap
+and securedIngress/SecuredIngress) are accepted here; ooRexx simple
+variables and dot-prefixed class environment symbols occupy distinct
+namespaces. No production source changes made for this lint warning.
