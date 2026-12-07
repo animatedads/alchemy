@@ -1,0 +1,47 @@
+{
+ "kind": "article",
+ "id": "oe.model",
+ "sphere": "rexxos-object-execution",
+ "version": "0.2-dev5",
+ "title": "The model: an ordinary ooRexx job that runs on a cluster",
+ "section": "start",
+ "summary": "A job is a normal ooRexx script. Its objects inherit the ClusterObject mixin and live in a ClusterArray; any message the ClusterArray does not understand becomes one bulk-synchronous round across the cluster: value reads the previous round, value= writes the current one, so every layout gives the digest of the single-process run. The same file runs with src/local.rex (one process, the reference) or src/submit.rex FABRIC (the manager inside the submitter, runners elsewhere). Runners are providers (resident blocks of objects, serve READs of committed rounds, commit WRITEs after checking owner epoch and task generation, answer PROFILE by calling the objects' optional INPUTS), executors (run a granted block and round; a block that lives elsewhere comes over as transient replicas counted against MAXOBJ; declared remote inputs are prefetched, undeclared ones fetched on demand through RemoteRef) and, for spares, standbys (keep the latest checkpoint of blocks they could adopt). Plan by memory: per round and block the planner prices processing-to-data against data-to-processing using link costs 0 same node, 1 same MU (L2), 4 MU to MU (L3), 6 UDP only (L4), plus a continuation hop, and writes its reasoning to fabric/plan.txt. Fencing: 3 s leases (dev2 Pulse heartbeat thread, beating while the main loop shows progress within 60 s); append-only own.P.epoch and task.P.round.gen records; a checkpoint is valid only at the current epoch or before the resume point; a fenced node sees fenced.NODE and stops; failure and movement share one path: bump the epoch, restore from standby or storage, re-plan the round in flight.",
+ "authority": "Architecture Tom Dyer. Code: ChatGPT (v0.1-dev1, v0.2-dev3, dependency homing), Claude (Opus 5.5) (v0.2-dev1, dev2, the dev4 merge and the dev5 port), Gemini (checkers engine). Written by Claude (Opus 5.5).",
+ "invariants": [
+  "The job names no node, block, placement or failover",
+  "Every layout gives the single-process digest",
+  "A fenced writer can never extend history",
+  "Execution follows memory unless moving the data is cheaper"
+ ],
+ "procedure": [
+  "rexx src/local.rex jobs/life.rex",
+  "rexx src/submit.rex /path/fabric jobs/life.rex",
+  "rexx source/runner.rex Node1 live maxobj=100 /path/fabric mu=A"
+ ],
+ "provenance": [
+  {
+   "artifact": "packages/rexxos_object_execution_v0.2-dev5/README_dev4.md",
+   "sha256": "b7c2ae2382080e0fa587faac7fe117d05e23fee6d3299d777ef9ffd73d292543",
+   "claim": "model, runners, plan by memory, fencing"
+  },
+  {
+   "artifact": "packages/rexxos_object_execution_v0.2-dev5/src/Manager.cls",
+   "sha256": "da36f1b22d0372592cbbf03c1dc5cbff3b7854400cf62a27025cf415bc9e5bd1",
+   "claim": "planning, leases, failover"
+  },
+  {
+   "artifact": "packages/rexxos_object_execution_v0.2-dev5/src/Runner.cls",
+   "sha256": "d493b1693f1760fa91445a1d55aa2dd31cdf2aea2cf5997f76f0a5a237b1783d",
+   "claim": "provider, executor, standby, Pulse"
+  }
+ ],
+ "related": [
+  "oe.dev4",
+  "oe.homing",
+  "oe.evidence"
+ ],
+ "qualification_boundaries": {
+  "status": "v0.2-dev5 local qualification; not deployed; one host",
+  "field": "none: the filesystem stands in for Queue Fabric, Storage Fabric and ownership records; liveness uses /proc"
+ }
+}

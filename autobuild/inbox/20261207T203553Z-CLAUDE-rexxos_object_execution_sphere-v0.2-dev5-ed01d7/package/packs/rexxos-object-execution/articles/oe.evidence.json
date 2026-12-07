@@ -1,0 +1,50 @@
+{
+ "kind": "article",
+ "id": "oe.evidence",
+ "sphere": "rexxos-object-execution",
+ "version": "0.2-dev5",
+ "title": "Evidence and controls (7 Dec 2026)",
+ "section": "qualification",
+ "summary": "Build: ooRexx 5.3.0 built 23 Nov 2026, Ubuntu 22.04 container, 2 CPUs. dev2 as delivered: life 32/32, tree checkers 18/18. dev4: life 41/41 (adds slow-method and two hung checks), tree checkers 24/24 (adds split against sequential at depths 1 to 5 and the depth-0 refusal), root-moves 26/26 (dev3 scenarios single, split, failover, hung, play-split, ported from Python), dev3 rules suite PASS, dev3 inbox test PASS (run as an unprivileged user with a new fabric folder). dev5: homing 73/73 plus every dev4 suite (41, 24, 26, rules, inbox). ChatGPT's homing proof on its own dev2 base: 73/73 (REQ-00008433). Controls, each breaking one thing on a fresh copy: heartbeat thread removed: slow-method fails 1 of 4 with the dev3 cascade (Node1 fenced at 3.0 s, spare promoted, spare fenced); probe always available: 53/73; planner ignores eligibility: 53/73; runner skips its recheck: 71/73 (the same three counts on ChatGPT's dev2 base). Autobuild: dev4's first run passed life 41/41, tree 24/24, root-moves 26/26 and rules on the estate host, and failed the inbox test, which had been run without its fabric folder argument; as root here it had silently written to /inbox.*; the test now refuses to run without a new folder, and dev4 and dev5 were resubmitted. Not shown: the two new hung checks do not reproduce dev3's stale-view bug, since dev2 passes them too; no test forces a grant to a fenced node.",
+ "authority": "Architecture Tom Dyer. Code: ChatGPT (v0.1-dev1, v0.2-dev3, dependency homing), Claude (Opus 5.5) (v0.2-dev1, dev2, the dev4 merge and the dev5 port), Gemini (checkers engine). Written by Claude (Opus 5.5).",
+ "invariants": [
+  "A suite counts only with a control that makes it fail",
+  "Evidence states the interpreter build and the host"
+ ],
+ "procedure": [
+  "rexx tests/qualify.rex",
+  "rexx tests/checkers_tree_test.rex",
+  "rexx tests/checkers_rootmoves_test.rex"
+ ],
+ "provenance": [
+  {
+   "artifact": "packages/rexxos_object_execution_v0.2-dev5/tests/qualify.rex",
+   "sha256": "930ef92236523edc89b374030eab790c592048a6d1fc6d09d1f7063b31f25de2",
+   "claim": "life suite with slow-method"
+  },
+  {
+   "artifact": "packages/rexxos_object_execution_v0.2-dev5/tests/checkers_rootmoves_test.rex",
+   "sha256": "93d0054b28a786261ac08579d03ff46e49bb7517434e36d8d37159fb3868d982",
+   "claim": "ooRexx port of dev3 harness"
+  },
+  {
+   "artifact": "packages/rexxos_object_execution_v0.2-dev5/README.md",
+   "sha256": "845a860eac273267937d3160b285cd4a433abe412dbddd0dbdb20c1b5981547a",
+   "claim": "dev5 evidence and controls"
+  },
+  {
+   "artifact": "packages/rexxos_object_execution_v0.2-dev5/README_dev4.md",
+   "sha256": "b7c2ae2382080e0fa587faac7fe117d05e23fee6d3299d777ef9ffd73d292543",
+   "claim": "dev4 evidence"
+  }
+ ],
+ "related": [
+  "oe.dev4",
+  "oe.homing",
+  "oe.grid"
+ ],
+ "qualification_boundaries": {
+  "status": "local PASS; autobuild resubmitted 7 Dec 2026 20:32",
+  "field": "none: the filesystem stands in for Queue Fabric, Storage Fabric and ownership records; liveness uses /proc"
+ }
+}

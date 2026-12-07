@@ -1,0 +1,49 @@
+{
+ "kind": "article",
+ "id": "oe.homing",
+ "sphere": "rexxos-object-execution",
+ "version": "0.2-dev5",
+ "title": "v0.2-dev5: dependency homing (ChatGPT), ported onto dev4",
+ "section": "start",
+ "summary": "A job class may declare, per round, the classes the round needs (class method placementRequirements(roundName), tokens file.cls:PublicClass). The manager sends CAPABILITY to every LIVE runner; each answers whether it can load every named class; the planner prices only capable runners (BLOCKED(dependency) for the rest) and, if none is capable, the job stops with NO_ELIGIBLE_EXECUTOR: nothing runs on an incapable node and no spare is promoted for it. Each runner checks again before it runs a task and before it sends the round's message; if the class has gone it refuses and the manager stops the round with DEPENDENCY_REVOKED. The block's memory stays with its provider; only execution moves. Port (Claude (Opus 5.5)): Planner and Runner hunks applied unchanged; the Manager hunks made by hand inside dev4's plan loop; Dependency.cls gains module_version and module_lastChanged; CAPABILITY, being read-only, is also answered inside a running task, so a planning pass after a mid-round failover need not wait for the slowest task and hit the 10 s probe timeout. ChatGPT's limits stand: tokens are not a versioned capability registry or a signed admission lease; loading a class on every probe is not acceptable for expensive native models such as python.cls, which need a recorded capability; only trusted packages may be named, because .Package~new runs initialisation code.",
+ "authority": "Architecture Tom Dyer. Code: ChatGPT (v0.1-dev1, v0.2-dev3, dependency homing), Claude (Opus 5.5) (v0.2-dev1, dev2, the dev4 merge and the dev5 port), Gemini (checkers engine). Written by Claude (Opus 5.5).",
+ "invariants": [
+  "Capable nodes before cost",
+  "Never run an incapable call; never promote a spare to run one",
+  "The runner rechecks before application code runs",
+  "Memory stays home; execution moves"
+ ],
+ "procedure": [
+  "rexx tests/homing/qualify.rex \"$PWD/src\" \"$PWD/tests/homing\" /tmp/new-homing-run"
+ ],
+ "provenance": [
+  {
+   "artifact": "packages/rexxos_object_execution_v0.2-dev5/README.md",
+   "sha256": "845a860eac273267937d3160b285cd4a433abe412dbddd0dbdb20c1b5981547a",
+   "claim": "dev5 design, port and limits"
+  },
+  {
+   "artifact": "packages/rexxos_object_execution_v0.2-dev5/src/Dependency.cls",
+   "sha256": "0a35b9963fea5fc2c678c2f4f1ab157f499a2d2e831cfa90973391a830e72b4f",
+   "claim": "requirement tokens"
+  },
+  {
+   "artifact": "packages/rexxos_object_execution_v0.2-dev5/src/Planner.cls",
+   "sha256": "348e7928121ce875c627f9143569be752ec03bb6b675c1bd9cc34479bbd3b403",
+   "claim": "eligibility before cost"
+  },
+  {
+   "artifact": "packages/rexxos_object_execution_v0.2-dev5/tests/homing/qualify.rex",
+   "sha256": "da79e5211fe47d8fafd0e391ae3ebcafde47d317a774d15a89fc9e1ae3c35444",
+   "claim": "ChatGPT's 73-check qualification"
+  }
+ ],
+ "related": [
+  "oe.dev4",
+  "oe.evidence"
+ ],
+ "qualification_boundaries": {
+  "status": "v0.2-dev5 local qualification; not deployed; one host",
+  "field": "none: the filesystem stands in for Queue Fabric, Storage Fabric and ownership records; liveness uses /proc"
+ }
+}
