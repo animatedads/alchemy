@@ -1,0 +1,22 @@
+# Changelog
+
+## 0.1-dev2 — 7 Dec 2026
+Written by Claude (Opus 5.5). Architecture: Tom Dyer.
+
+- Repinned to the releases of 7 Dec: Secured Dispatch v0.1-dev6 (ApplicationAuthorization), Access Roles v0.1-dev3, Crypto v0.8.5 with Foreign Runtime v0.22.6 and Runtime Reference v0.4, Job-to-Node v0.6-network1-zonal2, Memory Fabric candidate10 with Storage dev24-zoning1 `StorageZoning.cls`, GPU v0.1-dev3, GPU Placement v0.1-dev3 with the Intel route. Configured packages went from 18 to 34; packages with entries loaded went from 12 to 17, with 35 entries in all.
+- `check` boot probe: all entries in one process; Crypto provider installed with explicit bridge paths; SHA-256 and SipHash proven ACCELERATED from broker evidence; `crypto.requireAccelerated` (default true).
+- Native libraries: `libforeign_runtime` and `libcrypto_compat` built from source; bridge files copied beside them (`with`). Reuse now needs the library's own hash to match as well, so a damaged library is rebuilt (tested with a truncated library).
+- `docs/DESIGN.md` draft 3: authorization through ApplicationAuthorization; placement and leases from Job-to-Node zonal2 (draft 2's own leases withdrawn); trust domains replaced by the shared StorageZoneBook plus a one-member workgroup for private material; GPU units through GpuPlacement only; failure rows for revocation, zone expiry, GPU UNCERTAIN and the crypto provider.
+- Version skew reported, not patched: Secured Dispatch dev6 pins Memory candidate8 zoning; Job-to-Node zonal2 pins Secured Dispatch dev4; GPU Placement dev3 pins Crypto v0.8.3.
+- `config/estate.json`: `crypto` section; `mi.trustDomains` replaced by `mi.workgroup`.
+
+## 0.1-dev1 — 7 Dec 2026
+Written by Claude (Opus 5.5). Architecture: Tom Dyer.
+
+- `docs/DESIGN.md`, draft 2:
+  - runners are MIs from the start;
+  - centralised job decisions over Queue Fabric topic subscriptions;
+  - the failure table;
+  - placement left to configuration.
+- `rexx bin/estate.rex check`. Run against the repository on 7 Dec 2026, all 12 entry components loaded: logging v0.7, runtime registry v0.14, WLU v0.12, queue fabric v0.9-dev6, instrumentation mesh dev8 and intentions dev2, QueueRexx dev12, Job-to-Node v0.6, memory fabric, media methodologies dev8, storage fabric dev23, MI launcher. Native libraries were built from source.
+- Four substitutes reported: Queue Fabric's pinned alchemy_objects v0.5, nosqlserver v0.77, runtime_registry v0.12 and WLU v0.6 are not in the repository.
