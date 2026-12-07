@@ -1,0 +1,60 @@
+test_crypto_profile_startup: PASS
+PASS Crypto v0.8.5 default bridge and native provider startup
+PASS directory ALICE
+PASS credential ALICE
+PASS directory BOB
+PASS credential BOB
+PASS send group
+PASS Alice group
+PASS LDAP authentication; independent roles
+PASS explicit method grant
+PASS central advisory path
+PASS authenticated Bob denied by central query
+PASS advisory query has no draft/provider side effects
+PASS authentication alone cannot submit
+PASS denied method body not executed
+PASS raw methods unavailable
+PASS stale draft revision denied before body
+PASS denied data never reached provider
+PASS foreign execution denied
+PASS foreign route never loaded body
+PASS GB-only data denied public Internet
+PASS restricted body never read by SMTP
+PASS changed draft bytes denied
+PASS method role does not replace EMAIL_SEND
+PASS authorized role and signer cannot impersonate another From address
+PASS certificate identity must match trusted mapping even when signer string equals principal
+PASS policy deferral cannot authorize send
+submit SPOOLED_DURABLE
+PASS signed draft submitted under actual protected METHOD checkpoint
+PASS current DNS route allowed
+PASS attested MX route
+PASS numeric destination pinned but TLS hostname retained
+PASS revoked route fails closed
+PASS unregistered route fails closed
+PASS MX without registered route denied
+PASS second durable submission
+PASS revoked DNS route holds real dispatcher without connection
+PASS third durable submission
+PASS reclassified draft held on durable release
+PASS checkpoint audit exists
+PASS can query before binding revocation
+PASS trusted role binding revoked
+PASS query cannot authorize after binding revocation
+PASS revoked binding changes advisory result
+PASS role revoked before network release
+PASS owning worker tick requires current directory role before queued egress
+PASS actual CMS verified in protected submission and release
+test_secured_submission: PASS
+PROVIDER completed=192 failed=0 crypto.sha256.digest/1=141 crypto.siphash128.mac/1=51
+PASS actual native crypto execution without fallback
+PASS Crypto v0.8.5 default bridge and native provider startup
+PASS accelerated DKIM digest
+PASS both profiles sign
+PASS byte-identical direct EVP and estate Crypto/EVP
+DKIM_ACCELERATED count=30 message_bytes=263372 elapsed_seconds=0.117205
+PASS missing accelerated provider fails closed
+test_dkim_crypto_provider: PASS
+PROVIDER completed=34 failed=0 crypto.sha256.digest/1=33 crypto.siphash128.mac/1=1
+PASS actual native crypto execution without fallback
+DKIM independent OpenSSL verification + tamper negatives: PASS
