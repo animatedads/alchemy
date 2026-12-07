@@ -1,5 +1,9 @@
 # ooRexx Storage Fabric
 
+## Mandatory zoning candidate — 7 December 2026
+
+Residency is a hard authority constraint, not preference. See [DATA_ZONING.md](DATA_ZONING.md) for digest-bound policy, expiring endpoint evidence, fail-closed recovery, estate-secured administration and peer ingress. The legacy raw peer server CLI is disabled; no production deployment is claimed.
+
 ## v0.1-dev21 surface-neutral authority persistence
 
 dev21 moves restart persistence below presentation surfaces. `StorageAuthorityStore` now checkpoints catalogue, environments, namespaces, provider/failure-domain records and replica requirements using two retained slots with a publish-last `CURRENT` pointer. FUSE is one consumer, not the authority.

@@ -42,6 +42,9 @@ call check port~sender('ed209c','READ')==.nil,'governor rejects oversubscribed c
 gov~permit=.true
 call check port~listener('ed209c')<>.nil & manager~lastListener='ed209c','named listener via registry manager'
 
+rawGuard=.StorageNamedInboundGuard~new(.StoragePeerService~new("B"))
+rawRequest=.directory~new; rawRequest["operation"]="READ"
+call check rawGuard~handle("A",rawRequest)["code"]="SECURED_INGRESS_REQUIRED","raw peer service denied at network boundary"
 peerService=.FakePeerService~new
 guard=.StorageNamedInboundGuard~new(peerService)
 guard~bind('READ','storage.acquire.C')
@@ -162,7 +165,7 @@ check: procedure
   expose released
   use strict arg ticket
   released+=1
-::class FakePeerService public
+::class FakePeerService subclass StoragePeerNetworkIngress public
 ::attribute lastIdentity get
 ::method handleFrom
   expose lastIdentity
@@ -214,4 +217,5 @@ check: procedure
   multicast=value
 
 ::requires "StorageNetworkServices.cls"
+::requires "StoragePeer.cls"
 ::requires "ServiceDescriptors.cls"

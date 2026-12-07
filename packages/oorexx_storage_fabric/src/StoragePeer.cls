@@ -113,10 +113,15 @@
 ::attribute sourceFactory get
 ::attribute disposition get
 ::method init
-  expose ref sizeBytes mediaType sourceFactory disposition
-  use strict arg refArg,sizeArg,sourceFactoryArg,mediaArg="application/octet-stream",dispositionArg="AVAILABLE"
+  expose ref sizeBytes mediaType sourceFactory disposition sourceEndpoints
+  use strict arg refArg,sizeArg,sourceFactoryArg,mediaArg="application/octet-stream",dispositionArg="AVAILABLE",sourceEndpointsArg=.nil
+  if sourceEndpointsArg==.nil then sourceEndpoints=.array~new
+  else sourceEndpoints=sourceEndpointsArg~copy
   ref=refArg; sizeBytes=sizeArg+0; sourceFactory=sourceFactoryArg; mediaType=mediaArg~string; disposition=dispositionArg~string~upper
   if ref==.nil | sourceFactory==.nil | sizeBytes<0 then raise syntax 88.900 array("invalid Storage peer export")
+::method sourceEndpointIds
+  expose sourceEndpoints
+  return sourceEndpoints~copy
 ::method source
   expose sourceFactory
   if sourceFactory~hasMethod("NEWSOURCE") then return sourceFactory~newSource
@@ -153,6 +158,13 @@
   expose exports
   return exports~items
 
+/* Nominal host admission interface. Only the estate-secured adapter or a
+ * trusted wrapper of it belongs at network boundaries. The base denies. */
+::class StoragePeerNetworkIngress public
+::method handleFrom
+  use strict arg authenticatedPeer,request
+  return .StoragePeerCodec~response(request,"","ERROR","SECURED_INGRESS_REQUIRED")
+
 ::class StoragePeerService public
 ::attribute nodeId get
 ::attribute registry get
@@ -167,8 +179,11 @@
   maximumReadBytes=maximumReadArg+0
   if nodeId="" | maximumReadBytes<1 then raise syntax 88.900 array("invalid Storage peer service")
 ::method handle
-  expose nodeId registry maximumReadBytes
   use strict arg request
+  return self~handleRequest(request,.nil)
+::method handleRequest private
+  expose nodeId registry maximumReadBytes zones
+  use strict arg request,route
   if request==.nil | \request~isA(.Directory) then return .StoragePeerCodec~response(.directory~new,nodeId,"ERROR","REQUEST_INVALID")
   if .StoragePeerCodec~value(request,"schema","")<>.StoragePeerContract~REQUEST_SCHEMA | .StoragePeerCodec~value(request,"api","")<>.StoragePeerContract~API then return .StoragePeerCodec~response(request,nodeId,"ERROR","CONTRACT_MISMATCH")
   if .StoragePeerCodec~value(request,"to_node","")<>nodeId then return .StoragePeerCodec~response(request,nodeId,"ERROR","DESTINATION_MISMATCH")
@@ -181,6 +196,18 @@
   ref=.StoragePeerCodec~refFromDirectory(request["ref"])
   if ref==.nil then return .StoragePeerCodec~response(request,nodeId,"ERROR","REF_REQUIRED")
   export=registry~resolve(ref)
+  if route<>.nil then do
+    fullRoute=route~copy
+    if export<>.nil then do
+      sourceIds=export~sourceEndpointIds
+      if sourceIds~items=0 then return .StoragePeerCodec~response(request,nodeId,"ERROR","ZONE_EXPORT_SOURCE_REQUIRED")
+      do hop over sourceIds
+        fullRoute~append(hop)
+      end
+    end
+    decision=zones~check(ref,fullRoute)
+    if \decision~allowed then return .StoragePeerCodec~response(request,nodeId,"ERROR",decision~code)
+  end
   if op=.StoragePeerOperation~HAVE then do
     p=.directory~new; p["ref"]=.StoragePeerCodec~refDirectory(ref)
     if export==.nil then p["disposition"]=.StoragePeerDisposition~NOT_PRESENT
@@ -193,7 +220,15 @@
     p=.directory~new; p["ref"]=.StoragePeerCodec~refDirectory(export~ref); p["size_bytes"]=export~sizeBytes; p["media_type"]=export~mediaType; p["disposition"]=export~disposition
     return .StoragePeerCodec~response(request,nodeId,"OK","STAT",p)
   end
-  if op=.StoragePeerOperation~READ then return self~handleRead(request,export,maximumReadBytes,nodeId)
+  if op=.StoragePeerOperation~READ then do
+    answer=self~handleRead(request,export,maximumReadBytes,nodeId)
+    if route<>.nil then do
+      if registry~resolve(ref)\==export then return .StoragePeerCodec~response(request,nodeId,"ERROR","EXPORT_CHANGED")
+      decision=zones~check(ref,fullRoute)
+      if \decision~allowed then return .StoragePeerCodec~response(request,nodeId,"ERROR",decision~code)
+    end
+    return answer
+  end
   return .StoragePeerCodec~response(request,nodeId,"ERROR","OPERATION_UNSUPPORTED")
 
 /* Authenticated transports must bind their authenticated peer identity to the
@@ -220,7 +255,8 @@
     decision=zones~check(ref,route)
     if \decision~allowed then return .StoragePeerCodec~response(request,nodeId,"ERROR",decision~code)
   end
-  return self~handle(request)
+  if op=.StoragePeerOperation~HELLO then return self~handleRequest(request,.nil)
+  return self~handleRequest(request,route)
 
 ::method handleRead private
   use strict arg request,export,maximumReadBytes,nodeId
@@ -459,6 +495,7 @@ copyFailed:
   return .StoragePeerBindingResult~success(transport,d)
 ::method bindServer class
   use strict arg peerMesh,peerNodeId,clientId,service,servicePrincipal="storage-service",remoteReplyQueue="STORAGE.PEER.REPLY."
+  if \service~isA(.StoragePeerNetworkIngress) then return .StoragePeerBindingResult~failure("SECURED_INGRESS_REQUIRED")
   requestQueue="STORAGE.PEER.REQUEST"
   remoteReply=remoteReplyQueue||clientId~string~translate
   route=peerMesh~bindServiceRoute(peerNodeId,"STORAGE.REPLY."||clientId,requestQueue,remoteReply,.StoragePeerContract~SECURITY_DOMAIN,servicePrincipal)
@@ -527,6 +564,7 @@ copyFailed:
   use strict arg peerMeshArg,expectedPeerArg,serviceArg,requestQueueArg,replyAliasArg,replyChannelArg,principalArg
   peerMesh=peerMeshArg; expectedPeerNodeId=expectedPeerArg~string~strip; service=serviceArg; requestQueue=requestQueueArg~string; replyAlias=replyAliasArg~string; replyChannel=replyChannelArg~string; servicePrincipal=principalArg~string
   if expectedPeerNodeId="" then raise syntax 88.900 array("Storage peer QueueRexx server requires authenticated peer identity")
+  if \service~isA(.StoragePeerNetworkIngress) then raise syntax 88.900 array("SECURED_INGRESS_REQUIRED")
   manager=peerMesh~queueManager; channels=peerMesh~channels; admin=peerMesh~adminPrincipal
 ::method processOne
   expose service expectedPeerNodeId requestQueue replyAlias replyChannel servicePrincipal manager channels admin

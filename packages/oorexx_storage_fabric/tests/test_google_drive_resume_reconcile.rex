@@ -18,8 +18,8 @@ ref=.StorageRef~new('obj:reconcile',"sha256:"||.StoragePosixSha256Verifier~new~d
 loc=.StorageLocation~new('local',src,'posix:test')
 zones=.StorageZoneBook~new
 zones~putPolicy(.StorageZonePolicy~new(ref~objectId,ref~digest,"GB","synthetic-test"))
-zones~putEndpoint(.StorageZoneEndpoint~new("PROVIDER:"||loc~providerId,"GB","synthetic-test"))
-zones~putEndpoint(.StorageZoneEndpoint~new("PROVIDER:google-drive:test","GB","synthetic-test"))
+zones~putEndpoint(.StorageZoneEndpoint~new("PROVIDER:"||loc~providerId,"GB","synthetic-test",(.DateTime~new~ticks+3600)))
+zones~putEndpoint(.StorageZoneEndpoint~new("PROVIDER:google-drive:test","GB","synthetic-test",(.DateTime~new~ticks+3600)))
 guard=.StorageZoneTransferGuard~new(zones,ref,.array~of("PROVIDER:"||loc~providerId,"PROVIDER:google-drive:test"))
 t1=.StorageTransfer~new('drive-reconcile',ref,loc,'google-drive:test','',size,guard)
 sink1=.GoogleDriveResumableByteSink~new(adapter,store,'resume-key','google-drive:test','root','resume.bin')

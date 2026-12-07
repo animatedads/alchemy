@@ -39,3 +39,7 @@ surface-neutral authority checkpoint is the durable control/catalogue state;
 FUSE persistence is a compatible projection-state checkpoint for the current
 in-process generation implementation while provider-backed object persistence
 continues to move underneath it.
+
+## Zoning continuation
+
+A zoning mutation must use the single resident authority's pending marker, suspend the shared in-memory book, commit and reread the saved revision and exact zone state, then resume. Interrupted or mismatched authority is quarantined rather than falling back to old zoning permissions. Positive expiry is persisted for endpoint evidence; legacy undated records do not authorize access. See DATA_ZONING.md. Distributed fencing, filesystem durability/power-cut qualification and separate Security Effect commit revalidation remain field gates.

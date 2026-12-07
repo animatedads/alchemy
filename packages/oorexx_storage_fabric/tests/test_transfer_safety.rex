@@ -14,8 +14,8 @@ call assertTrue policy~safeToEvict(obj,local),"verified remote replica authorize
 
 zones=.StorageZoneBook~new
 zones~putPolicy(.StorageZonePolicy~new(obj~ref~objectId,obj~ref~digest,"GB","synthetic-test"))
-zones~putEndpoint(.StorageZoneEndpoint~new("PROVIDER:"||local~providerId,"GB","synthetic-test"))
-zones~putEndpoint(.StorageZoneEndpoint~new("PROVIDER:google-drive","GB","synthetic-test"))
+zones~putEndpoint(.StorageZoneEndpoint~new("PROVIDER:"||local~providerId,"GB","synthetic-test",(.DateTime~new~ticks+3600)))
+zones~putEndpoint(.StorageZoneEndpoint~new("PROVIDER:google-drive","GB","synthetic-test",(.DateTime~new~ticks+3600)))
 guard=.StorageZoneTransferGuard~new(zones,obj~ref,.array~of("PROVIDER:"||local~providerId,"PROVIDER:google-drive"))
 t=.StorageTransfer~new("xfer-1",obj~ref,local,"google-drive","drive:file123",100,guard)
 call assertTrue t~begin,"begin"

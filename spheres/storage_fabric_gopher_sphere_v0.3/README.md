@@ -111,3 +111,5 @@ service admission and carrier selection remain owned below `StoragePeerClient`;
 repair code contains no L2/raw36/UDP/IP/port authority.
 
 Critical continuation: read arch.storage-fabric.data-zoning. Storage/Memory Fabric must apply the same object-residency policy and verified route footprint.
+
+Secured zoning continuation: immutable peer/resource binding, evidence expiry, non-widening classification, pending-update quarantine and estate Secured Dispatch are part of the same hard eligibility contract.

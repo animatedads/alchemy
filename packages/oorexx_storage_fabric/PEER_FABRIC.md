@@ -29,8 +29,7 @@ StorageRef(objectId, digest)
 Provider locators and peer-local paths are never identity.
 
 A network carrier must bind authenticated transport identity to Storage's
-`from_node`.  The QueueRexx adapter therefore calls
-`StoragePeerService~handleFrom(authenticatedPeerNodeId, request)`; a payload
+`from_node`.  The zoning candidate requires the host-bound `StoragePeerSecuredIngress~handleFrom(authenticatedPeerNodeId, request)`, which invokes the protected, resource-bound peer surface through estate Secured Dispatch; a payload
 claiming another node fails `PEER_IDENTITY_MISMATCH` before the Storage
 operation runs.
 
@@ -109,11 +108,7 @@ At no point does a peer's path or provider locator become object identity.
 external QueueRexx/Queue Fabric/Crypto dependency path can load together and
 compiles the two live helper programs.
 
-`bin/storage-peer-queuerexx-server.rex` and
-`bin/storage-peer-queuerexx-client.rex` construct an explicit QueueRexx peer
-endpoint for bounded two-node qualification.  They are qualification helpers,
-not topology authority.  Production integration should bind the same
-`StoragePeerQueueRexxBinding` service to the resident QueueRexx peer mesh.
+`bin/storage-peer-queuerexx-server.rex` is deliberately disabled in the zoning candidate: it cannot independently prove the site identity, permissible source geography or complete route. The client helper is only an inert client until an authenticated and zoned server is commissioned. Production integration must construct the host-bound `StoragePeerSecuredIngress` and verify per-peer queue provenance and every persistent spool location; see DATA_ZONING.md.
 
 The recommended first ED209 proof is A server -> B verified materialisation,
 then reverse the roles and materialise the exact object B -> A.  Both

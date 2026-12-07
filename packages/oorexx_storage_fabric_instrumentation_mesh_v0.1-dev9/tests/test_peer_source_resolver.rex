@@ -20,9 +20,9 @@ allocator=.FakePathAllocator~new("/tmp/peer-repair-test")
 materialiser=.FakeMaterialiser~new(ref)
 zones=.StorageZoneBook~new
 zones~putPolicy(.StorageZonePolicy~new(ref~objectId,ref~digest,"GB","test"))
-zones~putEndpoint(.StorageZoneEndpoint~new("NODE:NODE-B","GB","test"))
-zones~putEndpoint(.StorageZoneEndpoint~new("STAGE:local","GB","test"))
-zones~putEndpoint(.StorageZoneEndpoint~new("ROUTE:peer","GB","test"))
+zones~putEndpoint(.StorageZoneEndpoint~new("NODE:NODE-B","GB","test",(.DateTime~new~ticks+3600)))
+zones~putEndpoint(.StorageZoneEndpoint~new("STAGE:local","GB","test",(.DateTime~new~ticks+3600)))
+zones~putEndpoint(.StorageZoneEndpoint~new("ROUTE:peer","GB","test",(.DateTime~new~ticks+3600)))
 routes=.table~new
 routes["NODE-B"]=.array~of("STAGE:local","ROUTE:peer")
 resolver=.StoragePeerRepairSourceResolver~new(.FakeClient~new,materialiser,selector,allocator,routes,zones)
@@ -33,7 +33,7 @@ call assert resolved~temporary,"resolver marks source temporary"
 call assert resolved~verificationRef="sha256:"||copies("b",64),"verification ref"
 call assert materialiser~peer="NODE-B","materialiser receives selected peer"
 
-zones~putEndpoint(.StorageZoneEndpoint~new("NODE:NODE-B","US","revoked"))
+zones~putEndpoint(.StorageZoneEndpoint~new("NODE:NODE-B","US","revoked",(.DateTime~new~ticks+3600)))
 denied=resolver~resolve(obj,payload)
 call assert denied~code="ZONE_FORBIDDEN","source peer denied after jurisdiction change"
 say "PASS Storage peer repair-source resolver semantic smoke"

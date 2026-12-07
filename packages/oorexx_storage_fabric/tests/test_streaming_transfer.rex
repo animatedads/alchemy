@@ -18,8 +18,8 @@ ref=.StorageRef~new('test:streaming-object',"sha256:"||.StoragePosixSha256Verifi
 loc=.StorageLocation~new('local-test',src,'posixfs:test',.StorageLocationState~AVAILABLE)
 zones=.StorageZoneBook~new
 zones~putPolicy(.StorageZonePolicy~new(ref~objectId,ref~digest,"GB","synthetic-test"))
-zones~putEndpoint(.StorageZoneEndpoint~new("PROVIDER:"||loc~providerId,"GB","synthetic-test"))
-zones~putEndpoint(.StorageZoneEndpoint~new("PROVIDER:local-target","GB","synthetic-test"))
+zones~putEndpoint(.StorageZoneEndpoint~new("PROVIDER:"||loc~providerId,"GB","synthetic-test",(.DateTime~new~ticks+3600)))
+zones~putEndpoint(.StorageZoneEndpoint~new("PROVIDER:local-target","GB","synthetic-test",(.DateTime~new~ticks+3600)))
 guard=.StorageZoneTransferGuard~new(zones,ref,.array~of("PROVIDER:"||loc~providerId,"PROVIDER:local-target"))
 t1=.StorageTransfer~new('stream-xfer-1',ref,loc,'local-target',dst,size,guard)
 source1=.StorageLocalFileByteSource~new(src)

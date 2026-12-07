@@ -76,7 +76,7 @@
   providers=.directory~new
 ::method quarantineZones
   expose zones
-  zones=.StorageZoneBook~new
+  zones~quarantine
   return self
 ::method setRevision
   expose revision
@@ -204,24 +204,76 @@
     call lineout at,"ZONE_POLICY"||"09"x||.StorageCodec~enc(z~objectId)||"09"x||.StorageCodec~enc(z~digest)||"09"x||.StorageCodec~enc(z~countries)||"09"x||.StorageCodec~enc(z~evidenceRef)
   end
   do z over snapshot~zones~allEndpoints
-    call lineout at,"ZONE_ENDPOINT"||"09"x||.StorageCodec~enc(z~endpointId)||"09"x||.StorageCodec~enc(z~countries)||"09"x||.StorageCodec~enc(z~evidenceRef)
+    call lineout at,"ZONE_ENDPOINT"||"09"x||.StorageCodec~enc(z~endpointId)||"09"x||.StorageCodec~enc(z~countries)||"09"x||.StorageCodec~enc(z~evidenceRef)||"09"x||z~expiresAt
   end
   call lineout at,"END"||"09"x||revision
   call stream at,"c","close"
   call stream ct,"c","close"
   /* Publish data files before the tiny CURRENT pointer.  The previous slot is
    * retained so a torn/newest checkpoint never destroys the last complete one. */
-  call SysFileDelete cp; call SysFileMove ct,cp
-  call SysFileDelete ap; call SysFileMove at,ap
+  call SysFileDelete cp; if SysFileMove(ct,cp)<>0 then return .nil
+  call SysFileDelete ap; if SysFileMove(at,ap)<>0 then return .nil
   curTmp=self~currentPath||".tmp"
   call SysFileDelete curTmp
   call lineout curTmp,slot||"09"x||revision
   call stream curTmp,"c","close"
   call SysFileDelete self~currentPath
-  call SysFileMove curTmp,self~currentPath
+  if SysFileMove(curTmp,self~currentPath)<>0 then return .nil
   snapshot~setRevision(revision)
   return revision
+/* Single resident authority/writer. A pending marker fences new service
+ * checks before mutation and invalidates zoning rights on restart. Do not
+ * clear it by hand or allow multiple independent writers to share this root. */
+::method pendingPath private
+  expose root
+  return root||"/ZONING.PENDING"
+::method hasPending
+  return stream(self~pendingPath,"c","query exists")<>""
+::method beginZoneUpdate
+  use strict arg snapshot,expectedRevision
+  if self~hasPending then do
+    snapshot~quarantineZones
+    return .false
+  end
+  if snapshot~revision<>expectedRevision then return .false
+  signal on syntax name beginFailed
+  committed=self~loadCommitted
+  if committed==.nil then signal beginFailed
+  if committed~revision<>expectedRevision then signal beginFailed
+  if \snapshot~zones~sameState(committed~zones) then signal beginFailed
+  snapshot~zones~suspend
+  marker=self~pendingPath
+  if lineout(marker,expectedRevision)<>0 then signal beginFailed
+  call stream marker,"c","close"
+  if \self~hasPending then signal beginFailed
+  return .true
+beginFailed:
+  snapshot~quarantineZones
+  return .false
+::method finishZoneUpdate
+  use strict arg snapshot
+  signal on syntax name finishFailed
+  if \self~hasPending then signal finishFailed
+  revision=self~save(snapshot)
+  if revision==.nil then signal finishFailed
+  committed=self~loadCommitted
+  if committed==.nil then signal finishFailed
+  if committed~revision<>revision then signal finishFailed
+  if \snapshot~zones~sameState(committed~zones) then signal finishFailed
+  if SysFileDelete(self~pendingPath)<>0 then signal finishFailed
+  if self~hasPending then signal finishFailed
+  snapshot~zones~resume
+  return .true
+finishFailed:
+  snapshot~quarantineZones
+  return .false
 ::method load
+  s=self~loadCommitted
+  if s<>.nil then do
+    if self~hasPending then s~quarantineZones
+  end
+  return s
+::method loadCommitted private
   cur=self~currentPath
   preferred=""; other=""; pointerRevision=""
   if stream(cur,"c","query exists")<>"" then do
@@ -318,6 +370,7 @@
       end
       when kind="ZONE_POLICY" & f~items=5 then snap~zones~putPolicy(.StorageZonePolicy~new(.StorageCodec~dec(f[2]),.StorageCodec~dec(f[3]),.StorageCodec~dec(f[4]),.StorageCodec~dec(f[5])))
       when kind="ZONE_ENDPOINT" & f~items=4 then snap~zones~putEndpoint(.StorageZoneEndpoint~new(.StorageCodec~dec(f[2]),.StorageCodec~dec(f[3]),.StorageCodec~dec(f[4])))
+      when kind="ZONE_ENDPOINT" & f~items=5 then snap~zones~putEndpoint(.StorageZoneEndpoint~new(.StorageCodec~dec(f[2]),.StorageCodec~dec(f[3]),.StorageCodec~dec(f[4]),f[5]))
       when kind="POLICY" & f~items>=6 then snap~replicaPolicies~put(.StorageCodec~dec(f[2]),.StorageReplicaRequirement~new(f[3]+0,f[4]+0,f[5]+0,f[6]+0))
       otherwise nop
     end

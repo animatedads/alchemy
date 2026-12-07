@@ -81,13 +81,22 @@
 ::attribute endpointId get
 ::attribute countries get
 ::attribute evidenceRef get
+::attribute expiresAt get
 ::method init
-  expose endpointId countries evidenceRef
-  use strict arg idArg,countriesArg,evidenceArg
+  expose endpointId countries evidenceRef expiresAt
+  use strict arg idArg,countriesArg,evidenceArg,expiresArg=0
+  numeric digits 30
+  if \expiresArg~datatype("W") | expiresArg<0 then raise syntax 88.900 array("ZONE_ENDPOINT_EXPIRY_INVALID")
+  expiresAt=expiresArg
   endpointId=idArg~string
   evidenceRef=evidenceArg~string
   if endpointId="" | evidenceRef="" then raise syntax 88.900 array("ZONE_ENDPOINT_EVIDENCE_REQUIRED")
   countries=.StorageZoneCountries~canonical(countriesArg)
+
+::method expired
+  expose expiresAt
+  numeric digits 30
+  return expiresAt=0 | .DateTime~new~ticks>=expiresAt
 
 ::class StorageZoneBook public
 /* Private authority-owned registries, not caller-supplied request attributes.
@@ -96,9 +105,44 @@
  * at which that endpoint/route can expose data, not just a primary region.
  */
 ::method init
-  expose policies endpoints
+  expose policies endpoints suspended
   policies=.table~new
   endpoints=.table~new
+  suspended=.false
+::method suspend
+  expose suspended
+  suspended=.true
+::method resume
+  expose suspended
+  suspended=.false
+::method quarantine
+  expose policies endpoints suspended
+  policies~empty
+  endpoints~empty
+  suspended=.false
+::method classification
+  expose policies
+  use strict arg id
+  return policies[id]
+::method endpoint
+  expose endpoints
+  use strict arg id
+  return endpoints[id]
+::method sameState
+  expose policies endpoints
+  use strict arg other
+  if policies~items<>other~allPolicies~items | endpoints~items<>other~allEndpoints~items then return .false
+  do policy over policies~allItems
+    candidate=other~policy(policy)
+    if candidate==.nil then return .false
+    if candidate~countries\==policy~countries | candidate~evidenceRef\==policy~evidenceRef then return .false
+  end
+  do ep over endpoints~allItems
+    candidate=other~endpoint(ep~endpointId)
+    if candidate==.nil then return .false
+    if candidate~countries\==ep~countries | candidate~evidenceRef\==ep~evidenceRef | candidate~expiresAt\==ep~expiresAt then return .false
+  end
+  return .true
 ::method putPolicy
   expose policies
   use strict arg policy
@@ -129,8 +173,9 @@
   expose endpoints
   return endpoints~allItems
 ::method check
-  expose endpoints
+  expose endpoints suspended
   use strict arg ref,route
+  if suspended then return .StorageZoneDecision~new(.false,"ZONE_AUTHORITY_SUSPENDED")
   if ref==.nil then return .StorageZoneDecision~new(.false,"ZONE_POLICY_MISSING")
   policy=self~policy(ref)
   if policy==.nil then return .StorageZoneDecision~new(.false,"ZONE_POLICY_MISSING")
@@ -139,6 +184,7 @@
   do endpointId over route
     endpoint=endpoints[endpointId]
     if endpoint==.nil then return .StorageZoneDecision~new(.false,"ZONE_ENDPOINT_UNKNOWN")
+    if endpoint~expired then return .StorageZoneDecision~new(.false,"ZONE_ENDPOINT_EXPIRED")
     if \policy~permits(endpoint~countries) then return .StorageZoneDecision~new(.false,"ZONE_FORBIDDEN")
   end
   return .StorageZoneDecision~new(.true,"OK")

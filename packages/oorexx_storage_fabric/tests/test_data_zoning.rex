@@ -4,15 +4,15 @@ ref=.StorageRef~new("restricted","sha256:"||copies("a",64))
 book=.StorageZoneBook~new
 p=.StorageZonePolicy~new(ref~objectId,ref~digest,.StorageZoneCountries~euUk,"authority-001")
 book~putPolicy(p)
-book~putEndpoint(.StorageZoneEndpoint~new("NODE:uk","GB","attest-uk"))
-book~putEndpoint(.StorageZoneEndpoint~new("NODE:eu","DE","attest-eu"))
-book~putEndpoint(.StorageZoneEndpoint~new("NODE:us","US","attest-us"))
-book~putEndpoint(.StorageZoneEndpoint~new("ROUTE:euuk","GB DE","attest-route"))
-book~putEndpoint(.StorageZoneEndpoint~new("ROUTE:via-us","GB US DE","attest-route-us"))
-book~putEndpoint(.StorageZoneEndpoint~new("PROVIDER:uk","GB","provider-uk"))
-book~putEndpoint(.StorageZoneEndpoint~new("PROVIDER:eu","DE","provider-eu"))
-book~putEndpoint(.StorageZoneEndpoint~new("PROVIDER:us","US","provider-us"))
-book~putEndpoint(.StorageZoneEndpoint~new("PROVIDER:multiregion","GB US","provider-multi"))
+book~putEndpoint(.StorageZoneEndpoint~new("NODE:uk","GB","attest-uk",(.DateTime~new~ticks+3600)))
+book~putEndpoint(.StorageZoneEndpoint~new("NODE:eu","DE","attest-eu",(.DateTime~new~ticks+3600)))
+book~putEndpoint(.StorageZoneEndpoint~new("NODE:us","US","attest-us",(.DateTime~new~ticks+3600)))
+book~putEndpoint(.StorageZoneEndpoint~new("ROUTE:euuk","GB DE","attest-route",(.DateTime~new~ticks+3600)))
+book~putEndpoint(.StorageZoneEndpoint~new("ROUTE:via-us","GB US DE","attest-route-us",(.DateTime~new~ticks+3600)))
+book~putEndpoint(.StorageZoneEndpoint~new("PROVIDER:uk","GB","provider-uk",(.DateTime~new~ticks+3600)))
+book~putEndpoint(.StorageZoneEndpoint~new("PROVIDER:eu","DE","provider-eu",(.DateTime~new~ticks+3600)))
+book~putEndpoint(.StorageZoneEndpoint~new("PROVIDER:us","US","provider-us",(.DateTime~new~ticks+3600)))
+book~putEndpoint(.StorageZoneEndpoint~new("PROVIDER:multiregion","GB US","provider-multi",(.DateTime~new~ticks+3600)))
 call expect book~check(ref,.array~of("NODE:uk","NODE:eu","ROUTE:euuk"))~allowed,"UK-EU permitted"
 call expect book~check(ref,.array~of("NODE:us"))~code="ZONE_FORBIDDEN","US node denied"
 call expect book~check(ref,.array~of("ROUTE:via-us"))~code="ZONE_FORBIDDEN","US transit denied"
@@ -30,6 +30,10 @@ globalPolicy=.StorageZonePolicy~new("global",ref~digest,"GLOBAL","explicit-globa
 book~putPolicy(globalPolicy)
 call expect book~check(.StorageRef~new("global",ref~digest),.array~of("NODE:us"))~allowed,"explicit global allowed"
 call expect book~check(.StorageRef~new("global",ref~digest),.array~of("NODE:missing"))~code="ZONE_ENDPOINT_UNKNOWN","global still requires evidence"
+book~putEndpoint(.StorageZoneEndpoint~new("NODE:expired","GB","expired",1))
+book~putEndpoint(.StorageZoneEndpoint~new("NODE:legacy","GB","legacy"))
+call expect book~check(ref,.array~of("NODE:expired"))~code="ZONE_ENDPOINT_EXPIRED","expired attestation denied"
+call expect book~check(ref,.array~of("NODE:legacy"))~code="ZONE_ENDPOINT_EXPIRED","legacy undated endpoint denied"
 /* The persisted policy/attestation book is an authority snapshot, not an EA. */
 root=SysTempFileName("/tmp/storage-zones-??????")
 call SysMkDir root
@@ -84,12 +88,12 @@ call expect unguarded~handleFrom("eu",req)["code"]="ZONE_AUTHORITY_REQUIRED","mi
 wm=.StorageWorkspaceManager~new
 wm~registerPool(.StoragePool~new("uspool","us","/tmp","usd",.StoragePoolMode~WORKSPACE,0,"us"))
 wm~observeCapacity(.StorageCapacityObservation~new("usd",10000,10000))
-book~putEndpoint(.StorageZoneEndpoint~new("WORKSPACE:uspool","US","test"))
+book~putEndpoint(.StorageZoneEndpoint~new("WORKSPACE:uspool","US","test",(.DateTime~new~ticks+3600)))
 placed=.StoragePlacementAdvisor~new(book)~assessCandidate("us",.array~of(obj),1,0,0,wm)
 call expect \placed~feasible,"US placement denied despite sufficient space"
 wm~registerPool(.StoragePool~new("ukpool","uk","/tmp","ukd",.StoragePoolMode~WORKSPACE,0,"uk"))
 wm~observeCapacity(.StorageCapacityObservation~new("ukd",10000,10000))
-book~putEndpoint(.StorageZoneEndpoint~new("WORKSPACE:ukpool","GB","test"))
+book~putEndpoint(.StorageZoneEndpoint~new("WORKSPACE:ukpool","GB","test",(.DateTime~new~ticks+3600)))
 placed=.StoragePlacementAdvisor~new(book)~assessCandidate("uk",.array~of(obj),1,0,0,wm)
 call expect placed~feasible,"UK placement allowed with admitted pool"
 /* Revoked checkpoint is rejected before source/sink are contacted. */

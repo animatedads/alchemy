@@ -10,7 +10,7 @@ zones=.StorageZoneBook~new
 zones~putPolicy(.StorageZonePolicy~new(ref~objectId,ref~digest,"GB","synthetic-test"))
 route=.array~of("PROVIDER:git-test","STAGE:git-checkout")
 do endpoint over route
-  zones~putEndpoint(.StorageZoneEndpoint~new(endpoint,"GB","synthetic-test"))
+  zones~putEndpoint(.StorageZoneEndpoint~new(endpoint,"GB","synthetic-test",(.DateTime~new~ticks+3600)))
 end
 lifecycle=.StorageServiceLifecycle~new(.StorageSafetyClass~SAFE,.StorageLifecycleState~STABLE)
 p=.StorageGitProvider~new('git-test',repoUrl,branch,workRoot,'TEST-VENDOR','TEST-SITE','TEST-VENDOR/TEST-SITE',lifecycle,65536,"/usr/bin/git",zones,route)

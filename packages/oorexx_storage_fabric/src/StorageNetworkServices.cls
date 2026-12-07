@@ -153,6 +153,7 @@
     if acceptedSocket~hasMethod("SERVICENAME") then return self~reject("SERVICE_OPERATION_MISMATCH")
   end
   if authenticatedNodeId~string~strip="" then return self~reject("AUTHENTICATED_PEER_REQUIRED")
+  if \peerService~isA(.StoragePeerNetworkIngress) then return self~reject("SECURED_INGRESS_REQUIRED")
   return peerService~handleFrom(authenticatedNodeId,request)
 ::method reject
   use strict arg code
@@ -274,3 +275,5 @@
   if \datatype(byteOffset,"W") | \datatype(rangeBytes,"W") then raise syntax 88.900 array("integer byte range required")
   if byteOffset<0 | rangeBytes<1 then raise syntax 88.900 array("invalid byte range")
   offset=byteOffset; byteCount=rangeBytes
+
+::requires "StoragePeer.cls"

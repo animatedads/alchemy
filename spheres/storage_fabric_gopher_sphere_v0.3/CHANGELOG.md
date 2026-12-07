@@ -57,3 +57,5 @@
 
 ## 2026-12-07 — mandatory data zoning candidate
 - Added residency contract, enforcement and test evidence. Explicitly not live estate admission.
+
+- Secured continuation: exact reference-bound evidence, expiry, authenticated peer/source admission, protected estate dispatch, pending journal quarantine. No live activation.

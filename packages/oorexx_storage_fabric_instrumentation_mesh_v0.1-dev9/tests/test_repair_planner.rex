@@ -11,9 +11,9 @@ betterProvider=.FakeGitProvider~new("git-better","VENDOR-B","SITE-B","VENDOR-B/S
 zones=.StorageZoneBook~new
 zones~putPolicy(.StorageZonePolicy~new(ref~objectId,ref~digest,"GB DE","test-policy"))
 do id over .array~of("PROVIDER:local-a","NODE:node-a","STAGE:local","PROVIDER:git-same","PROVIDER:git-better","ROUTE:git")
-  zones~putEndpoint(.StorageZoneEndpoint~new(id,"GB","test"))
+  zones~putEndpoint(.StorageZoneEndpoint~new(id,"GB","test",(.DateTime~new~ticks+3600)))
 end
-zones~putEndpoint(.StorageZoneEndpoint~new("PROVIDER:git-us","US","test"))
+zones~putEndpoint(.StorageZoneEndpoint~new("PROVIDER:git-us","US","test",(.DateTime~new~ticks+3600)))
 usProvider=.FakeGitProvider~new("git-us","VENDOR-C","SITE-C","VENDOR-C/SITE-C")
 usDest=.StorageGitRepairDestination~new(usProvider,99999,.array~of("PROVIDER:git-us","ROUTE:git"))
 sameDest=.StorageGitRepairDestination~new(sameProvider,999,.array~of("PROVIDER:git-same","ROUTE:git"))
