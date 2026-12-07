@@ -1,0 +1,97 @@
+#!/usr/bin/env rexx
+/* cornerman.rex -- the Cornerman command (C3, C4, C6, C11, C12)
+ *
+ *  Architecture: Tom Dyer
+ *  Code:         Claude (Opus 5.5)
+ *  Written:      2026-12-05
+ *
+ *  rexx cornerman.rex version
+ *  rexx cornerman.rex health   [--config FILE]
+ *  rexx cornerman.rex snapshot DEST [--config FILE]
+ *  rexx cornerman.rex restore  SNAPSHOT [--into DIR] [--config FILE]
+ *  rexx cornerman.rex drill    SNAPSHOT [--config FILE]
+ *  rexx cornerman.rex doors    [--config FILE]           (dev6: front doors assembled?)
+ *  rexx cornerman.rex suspend  ACCOUNT [--config FILE]   (dev6: both doors refuse it)
+ *  rexx cornerman.rex resume   ACCOUNT [--config FILE]
+ *
+ *  The config file (default /etc/cornerman/cornerman.conf) holds key=value
+ *  lines: root, secrets, logs, rolefile, node, holdpkg, servicepkg, bridge.
+ *  It holds no secrets. Exit 0 on success, 1 on a refusal or FAIL.
+ */
+parse arg cmd rest
+cmd = cmd~lower
+if cmd = "version" then do
+  say .ShCornerman~versionLine
+  exit 0
+end
+config = "/etc/cornerman/cornerman.conf"
+into = ""
+args = .array~new
+do w over rest~makeArray(" ")
+  if w = "" then iterate
+  args~append(w)
+end
+i = 1
+pos1 = ""
+do while i <= args~items
+  select
+    when args[i] = "--config" then do
+      config = args[i + 1]
+      i = i + 2
+    end
+    when args[i] = "--into" then do
+      into = args[i + 1]
+      i = i + 2
+    end
+    otherwise do
+      if pos1 = "" then pos1 = args[i]
+      i = i + 1
+    end
+  end
+end
+if \.File~new(config)~exists then do
+  say "no config file:" config
+  exit 2
+end
+cfg = .ShCornerman~readConfig(config)
+svc = .ShCornerman~new(cfg, .ShRecordedMailer~new, .ShRecordedTransport~new)
+select
+  when cmd = "health" then do
+    say svc~health
+    exit 0
+  end
+  when cmd = "snapshot" then do
+    code = svc~snapshot(pos1)
+    say "snapshot" code
+    exit code <> "OK"
+  end
+  when cmd = "restore" then do
+    code = svc~restore(pos1, into)
+    say "restore" code
+    exit code <> "OK"
+  end
+  when cmd = "drill" then do
+    r = svc~drill(pos1)
+    say r~RESULT r~DETAIL
+    exit r~RESULT <> "PASS"
+  end
+  when cmd = "doors" then do
+    if svc~doorsReady then say "doors READY scopes CORNERMAN.MCP CORNERMAN.WEB; gateway lock verified"
+    else if svc~authority == .nil then say "doors AUTHORITY_UNAVAILABLE: stores not open"
+    else say "doors AUTHORITY_UNAVAILABLE:" svc~authority~problem
+    exit \svc~doorsReady
+  end
+  when cmd = "suspend" | cmd = "resume" then do
+    if cmd = "suspend" then ok = svc~suspendAccount(pos1)
+    else ok = svc~resumeAccount(pos1)
+    if ok then say cmd "OK"
+    else say cmd "NO_ACCOUNT"
+    exit \ok
+  end
+  otherwise do
+    say "usage: rexx cornerman.rex version | health | doors | snapshot DEST | restore SNAPSHOT [--into DIR] | drill SNAPSHOT | suspend ACCOUNT | resume ACCOUNT  [--config FILE]"
+    exit 2
+  end
+end
+
+::requires "CornermanService.cls"
