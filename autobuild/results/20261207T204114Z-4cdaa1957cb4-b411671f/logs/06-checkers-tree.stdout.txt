@@ -1,0 +1,37 @@
+20:43:58.192114 QUALIFY START checkers opening=6,1-5,2 depth=9 work=/tmp/rexxos-checkers-74638
+20:43:58.216928 QUALIFY PASS depth 1: split agrees with sequential: Black plays 3,2-4,1 eval 10
+20:43:58.286093 QUALIFY PASS depth 2: split agrees with sequential: Black plays 3,2-4,1 eval 0
+20:43:58.401239 QUALIFY PASS depth 3: split agrees with sequential: Black plays 3,4-4,3 eval 15
+20:43:58.614624 QUALIFY PASS depth 4: split agrees with sequential: Black plays 3,4-4,3 eval 5
+20:43:59.213664 QUALIFY PASS depth 5: split agrees with sequential: Black plays 3,4-4,3 eval 15
+20:43:59.221668 QUALIFY PASS depth 0 refused, not searched
+20:44:15.691118 QUALIFY PASS sequential alpha-beta (Gemini engine, one process): Black plays 3,4-4,3 eval 15
+20:44:39.140568 QUALIFY PASS split search in one process agrees: Black plays 3,4-4,3 eval 15 (23.4s, digest 65713)
+20:44:39.140673 QUALIFY SCENARIO one-node nodes=1 fault=The NIL object
+20:45:15.345348 QUALIFY PASS one-node: digest 65713 equals reference 65713 (34.7s)
+20:45:15.345449 QUALIFY PASS one-node: Node1 peak resident 47 <= maxobj 47
+20:45:15.345510 QUALIFY SCENARIO three-node nodes=3 fault=The NIL object
+20:45:32.626662 QUALIFY PASS three-node: digest 65713 equals reference 65713 (15.7s)
+20:45:32.626829 QUALIFY PASS three-node: Node1 peak resident 16 <= maxobj 16
+20:45:32.626915 QUALIFY PASS three-node: Node2 peak resident 16 <= maxobj 16
+20:45:32.626964 QUALIFY PASS three-node: Node3 peak resident 15 <= maxobj 16
+20:45:32.627191 QUALIFY SCENARIO three-node-kill nodes=4 fault=KILL
+20:45:34.743539 QUALIFY FAULT SIGKILL Node2 pid=2676675 2s after task.P2.1.1
+20:45:50.401518 QUALIFY PASS three-node-kill: digest 65713 equals reference 65713 (16.2s)
+20:45:50.401616 QUALIFY PASS three-node-kill: Node1 peak resident 16 <= maxobj 16
+20:45:50.401710 QUALIFY PASS three-node-kill: Node3 peak resident 15 <= maxobj 16
+20:45:50.401854 QUALIFY PASS three-node-kill: Node4 peak resident 16 <= maxobj 16
+20:45:50.401968 QUALIFY PASS one-node: cluster chose 3,4-4,3 eval 15
+20:45:50.402041 QUALIFY WORK one-node Node1 COMPUTED P1 round=1 objects=47 replicas=0 shuffled=0 onDemand=0 secs=34.58
+20:45:50.402150 QUALIFY PASS three-node: cluster chose 3,4-4,3 eval 15
+20:45:50.402210 QUALIFY WORK three-node Node1 COMPUTED P1 round=1 objects=16 replicas=0 shuffled=0 onDemand=0 secs=12.11
+20:45:50.402271 QUALIFY WORK three-node Node2 COMPUTED P2 round=1 objects=16 replicas=0 shuffled=0 onDemand=0 secs=12.21
+20:45:50.402326 QUALIFY WORK three-node Node3 COMPUTED P3 round=1 objects=15 replicas=0 shuffled=0 onDemand=0 secs=15.64
+20:45:50.402419 QUALIFY PASS three-node-kill: cluster chose 3,4-4,3 eval 15
+20:45:50.402476 QUALIFY WORK three-node-kill Node1 COMPUTED P1 round=1 objects=16 replicas=0 shuffled=0 onDemand=0 secs=13.72
+20:45:50.402579 QUALIFY WORK three-node-kill Node3 COMPUTED P3 round=1 objects=15 replicas=0 shuffled=0 onDemand=0 secs=16.16
+20:45:50.402640 QUALIFY WORK three-node-kill Node4 COMPUTED P2 round=1 objects=16 replicas=0 shuffled=0 onDemand=0 secs=13.15
+20:45:50.402721 QUALIFY PASS kill: Node2 fenced mid-search
+20:45:50.402803 QUALIFY PASS kill: spare Node4 adopted P2 from round 0
+20:45:50.402879 QUALIFY PASS kill: Node4 re-ran P2's lines and committed them
+20:45:50.402895 QUALIFY SUMMARY 24 of 24 checks passed; evidence in /tmp/rexxos-checkers-74638

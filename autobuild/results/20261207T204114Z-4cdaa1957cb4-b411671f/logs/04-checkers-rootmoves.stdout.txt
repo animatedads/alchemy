@@ -1,0 +1,35 @@
+20:41:16.260349 QUALIFY START rootmoves work=/tmp/rexxos-rootmoves-74476
+20:41:16.464560 QUALIFY PASS reference: single-process run of the unchanged job, 33 result lines
+20:41:16.465288 QUALIFY SCENARIO single nodes=1 fault=
+20:41:18.398692 QUALIFY PASS single: every candidate score, search count, best move and digest match the reference
+20:41:18.398919 QUALIFY PASS single: Node1 peak resident 7 <= maxobj 7
+20:41:18.399054 QUALIFY SCENARIO split nodes=2 fault=
+20:41:20.280820 QUALIFY PASS split: every candidate score, search count, best move and digest match the reference
+20:41:20.280910 QUALIFY PASS split: Node1 peak resident 2 <= maxobj 2
+20:41:20.280963 QUALIFY PASS split: Node2 peak resident 5 <= maxobj 5
+20:41:20.281214 QUALIFY SCENARIO failover nodes=3 fault=kill
+20:41:20.610656 QUALIFY FAULT SIGKILL Node1 after its committed round and the standby acknowledgement
+20:41:22.429631 QUALIFY PASS failover: fault timing reached (victim committed, spare acknowledged)
+20:41:22.429876 QUALIFY PASS failover: every candidate score, search count, best move and digest match the reference
+20:41:22.429997 QUALIFY PASS failover: Node2 peak resident 5 <= maxobj 5
+20:41:22.430055 QUALIFY PASS failover: Node3 peak resident 2 <= maxobj 2
+20:41:22.430155 QUALIFY PASS failover: spare Node3 promoted for P1 at epoch 2
+20:41:22.430228 QUALIFY PASS failover: Node3 was promoted before it computed
+20:41:22.430235 QUALIFY PASS failover: Node3 restored P1 from its standby copy
+20:41:22.430337 QUALIFY SCENARIO hung nodes=3 fault=hung
+20:41:25.454335 QUALIFY FAULT SIGCONT Node1 after P1 moved to epoch 2
+20:41:27.423082 QUALIFY PASS hung: fault timing reached (victim committed, spare acknowledged)
+20:41:27.423326 QUALIFY PASS hung: every candidate score, search count, best move and digest match the reference
+20:41:27.423501 QUALIFY PASS hung: Node2 peak resident 5 <= maxobj 5
+20:41:27.423580 QUALIFY PASS hung: Node3 peak resident 2 <= maxobj 2
+20:41:27.423719 QUALIFY PASS hung: spare Node3 promoted for P1 at epoch 2
+20:41:27.423788 QUALIFY PASS hung: Node3 was promoted before it computed
+20:41:27.423796 QUALIFY PASS hung: Node3 restored P1 from its standby copy
+20:41:27.423877 QUALIFY PASS hung: Node1 fenced by lease expiry
+20:41:27.423931 QUALIFY PASS hung: resumed Node1 saw its fence and stopped
+20:41:27.467954 QUALIFY PASS play reference: single-process interactive run, 4 result lines
+20:41:27.468066 QUALIFY SCENARIO play-split nodes=2 fault=
+20:41:29.143564 QUALIFY PASS play-split: every candidate score, search count, best move and digest match the reference
+20:41:29.143666 QUALIFY PASS play-split: Node1 peak resident 2 <= maxobj 2
+20:41:29.143718 QUALIFY PASS play-split: Node2 peak resident 5 <= maxobj 5
+20:41:29.143738 QUALIFY SUMMARY 26 of 26 checks passed; evidence in /tmp/rexxos-rootmoves-74476
