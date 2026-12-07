@@ -1,0 +1,13 @@
+{
+  "schema": "oorexx.foreign/0.11",
+  "library": {"provider":"native","names":["libcrypto.so.3","libcrypto-3-x64.dll"]},
+  "types": {
+    "SizeTBox": {"kind":"struct","size":8,"alignment":8,"fields":[{"name":"value","type":"u64","offset":0}]}
+  },
+  "functions": {
+    "sha256": {"symbol":"SHA256","return":"pointer","args":["bytes","u64",{"type":"pointer","direction":"out"}]},
+    "digest": {"symbol":"EVP_Q_digest","return":"i32","args":["pointer","utf8","pointer","bytes","u64",{"type":"pointer","direction":"out"},{"type":"pointer","direction":"out"}]},
+    "random": {"symbol":"RAND_bytes","return":"i32","args":[{"type":"pointer","direction":"out"},"i32"]},
+    "equal": {"symbol":"CRYPTO_memcmp","return":"i32","args":["bytes","bytes","u64"]}
+  }
+}
