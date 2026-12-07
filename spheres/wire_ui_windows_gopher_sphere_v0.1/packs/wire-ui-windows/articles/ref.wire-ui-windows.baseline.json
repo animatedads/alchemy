@@ -1,0 +1,35 @@
+{
+  "kind": "article",
+  "id": "ref.wire-ui-windows.baseline",
+  "sphere": "wire-ui-windows",
+  "version": "0.1",
+  "title": "Windows ABI 6 and resident bridge",
+  "summary": "Dev10 standalone and dev8 NotNotes reconcile the two exact source lines; same native renderer, projection validator and host.",
+  "authority": "renderer-runtime-invariant",
+  "invariants": [
+    "Native HWNDs never become semantic identity.",
+    "Capture event-time revision and definition-bound text before queueing.",
+    "Validate entire envelope, fence native input while applying, discard on failure.",
+    "Range windows are bounded, revision correlated and stable-identity keyed.",
+    "NotNotes smoke data is local only; no fake document rows or alternate authentication."
+  ],
+  "provenance": [
+    {
+      "artifact": "wire_ui_windows_v0.1-dev9.zip",
+      "sha256": "952a518c4ac8f53207cda19a76ff32e3c45ae8a5933d2c82d4aa6cf6f8e97ea2",
+      "member": "wire_ui_windows_v0.1-dev9/src/wire_windows_host.cpp",
+      "claim": "Recovered local renderer ancestor."
+    },
+    {
+      "artifact": "notnotes_windows_client_v0.1-dev7.zip",
+      "sha256": "8b8522e211e64be2db5fa20371483774ae16c92ac12ae9b8bbd253cc50a25ac9",
+      "member": "notnotes_windows_client_v0.1-dev7/src/wire_windows_renderer.cpp",
+      "claim": "Recovered ABI 5 event/input and UTF8 ancestor."
+    }
+  ],
+  "related_spheres": [
+    "wire-ui-runtime",
+    "wire-ui-swing",
+    "wire-ui"
+  ]
+}
