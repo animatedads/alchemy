@@ -1,0 +1,13 @@
+--- a/TimeValidityWindow.cls
++++ b/TimeValidityWindow.cls
+@@ -13,10 +13,6 @@
+   if sourceId == '' | sourceId~length > 128 then raise syntax 93.900 array ('bounded clock source id required')
+   if authorityState \== 'UNVERIFIED' & authorityState \== 'POLICY_AUTHORISED' then
+     raise syntax 93.900 array ('unsupported clock authority state')
+-  self~lower = lower
+-  self~upper = upper
+-  self~sourceId = sourceId
+-  self~authorityState = authorityState
+ ::attribute lower get
+ ::attribute upper get
+ ::attribute sourceId get
