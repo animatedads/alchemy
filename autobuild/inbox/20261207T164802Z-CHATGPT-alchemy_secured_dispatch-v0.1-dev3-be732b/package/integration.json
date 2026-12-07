@@ -1,0 +1,65 @@
+{
+  "schema": "alchemy.autobuild.integration/0.3",
+  "package": {
+    "name": "alchemy_secured_dispatch",
+    "version": "0.1-dev3",
+    "kind": "oorexx"
+  },
+  "working_directory": ".",
+  "environment": {
+    "set": {
+      "LD_LIBRARY_PATH": "${REPO_ROOT}/packages/oorexx_foreign_runtime_v0.22.6/build:${REPO_ROOT}/packages/oorexx_crypto_v0.8.5/native:/usr/local/lib:/usr/lib",
+      "RF_BENCH": "0"
+    },
+    "rexx_path": {
+      "mode": "replace",
+      "entries": [
+        "${PACKAGE_ROOT}/src",
+        "${REPO_ROOT}/packages/oorexx_access_roles_v0.1-dev2/src",
+        "${REPO_ROOT}/packages/oorexx_access_permissions_v0.2/src",
+        "${REPO_ROOT}/packages/alchemy_objects_v0.8/src",
+        "${REPO_ROOT}/packages/oorexx_crypto_v0.8.5/src",
+        "${REPO_ROOT}/packages/runtime_reference_v0.4/src",
+        "${REPO_ROOT}/packages/oorexx_foreign_runtime_v0.22.6/rexx",
+        "${REPO_ROOT}/packages/institutional_policy_v0.8/src",
+        "${REPO_ROOT}/packages/security_effect_v0.14/src",
+        "${REPO_ROOT}/packages/wire_ui_server_v0.17/src"
+      ],
+      "require_entries": true
+    }
+  },
+  "tests": [
+    {
+      "name": "test_secured_dispatch_fallback",
+      "argv": [
+        "rexx",
+        "tests/test_secured_dispatch.rex"
+      ],
+      "timeout_seconds": 300
+    },
+    {
+      "name": "test_secured_dispatch_accelerated",
+      "argv": [
+        "rexx",
+        "tests/with_crypto_provider.rex",
+        "tests/test_secured_dispatch.rex benchmark"
+      ],
+      "timeout_seconds": 300
+    },
+    {
+      "name": "test_source_admission",
+      "argv": [
+        "rexx",
+        "tests/with_crypto_provider.rex",
+        "tests/test_source_admission.rex"
+      ],
+      "timeout_seconds": 60
+    }
+  ],
+  "publish": {
+    "tree": {
+      "source": ".",
+      "path": "packages/alchemy_secured_dispatch_v0.1-dev3"
+    }
+  }
+}
