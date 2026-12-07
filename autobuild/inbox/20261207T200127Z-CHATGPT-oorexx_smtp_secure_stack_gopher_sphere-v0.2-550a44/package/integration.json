@@ -1,0 +1,25 @@
+{
+  "schema": "alchemy.autobuild.integration/0.3",
+  "package": {
+    "name": "oorexx_smtp_secure_stack_gopher_sphere",
+    "version": "0.2",
+    "kind": "oorexx"
+  },
+  "working_directory": ".",
+  "tests": [
+    {
+      "name": "sphere-continuity",
+      "argv": [
+        "python3",
+        "tests/check_sphere.py"
+      ],
+      "timeout_seconds": 30
+    }
+  ],
+  "publish": {
+    "tree": {
+      "source": ".",
+      "path": "spheres/oorexx_smtp_secure_stack_gopher_sphere_v0.2"
+    }
+  }
+}
