@@ -1,0 +1,115 @@
+{
+  "kind": "article",
+  "id": "arch.memory-fabric.zoning",
+  "sphere": "memory-fabric",
+  "version": "0.8",
+  "authority": "project-integration-evidence",
+  "title": "Sovereign memory data zoning and workgroup admission",
+  "summary": "Candidate9 protects native owner-side read slices through actual Secured Dispatch, exact peer/route scope, and content digest verification; retains expiring Storage endpoint footprint and permissioned reservation.",
+  "topics": [
+    "data-zoning",
+    "sovereign-cloud",
+    "cluster-workgroups",
+    "security",
+    "placement",
+    "storage-fabric",
+    "memory-fabric"
+  ],
+  "invariants": [
+    "One current Security Manager-owned StorageZoneBook: explicit allowed country set, typed endpoint/route footprint, immutable object ID plus digest. GB and EU distinct; explicit GLOBAL only with known endpoints.",
+    "MemoryZoneDataRef binds fabric/kind/subject/generation to sha256 digest; MemoryZonedBlockRef rejects undigested legacy publication and MOVE that changes digest.",
+    "All input policies (Storage and Memory) must intersect via StorageZonePolicy~derive; empty or unknown lineage denies. New generation cannot widen predecessor policy.",
+    "Unknown, stale, revoked, mismatched or multi-country foreign provider/route denies before locality, cost, capacity or recovery ranking.",
+    "Both data and reverse control paths must contain attested route IDs, actual endpoint incarnation, workgroup, profile and policy digest/revision; selected socket recheck mandatory.",
+    "Local attachment checks both workload and exact resident block before native bag exposure. Raw dev10 mechanisms are privileged, not a sovereign service.",
+    "All existing ACL, lease, capacity, digest verification and receipt gates still apply. Storage owns durable backing, Job-to-Node placement, RTO2 recovery, Memory resident identity. No claim of live sovereign deployment.",
+    "Endpoint evidence has positive UTC Unix-second expiry; undated, expired, missing, suspended or quarantined authority denies.",
+    "Physical source and destination footprint must include actual PROVIDER and WORKSPACE IDs independently of NODE. Both full paths and footprints are checked after route resolution.",
+    "Protected reserve uses actual Security Manager METHOD checkpoint and exact job, provider incarnation, workgroup, profile and geographic scope compiled by Access Roles; role alone cannot override zoning.",
+    "Read scope binds authenticated peer, both incarnations, exact block digest and physical paths, including all backing and route country sets. Any substantive scope change invalidates the surface.",
+    "Actual native bag bytes are verified against whole-block-authorized slice hashes, with admission before native read and before result release; quarantine any detected corruption. Read role cannot authorize write or movement."
+  ],
+  "procedure": [
+    "Use the single current StorageZoneBook authority snapshot; vendor code is pinned from Storage candidate commit 700a8567cf5371031eaf95a3ba543bfa6ebd3559.",
+    "Issue exact digested job/block policy through Security Manager and trusted lineage; no customer-set policy, endpoint or IP inference.",
+    "Check all actual MI/MU provider and route footprints before local allocation, native attachment, transfer and every page; check exact selected socket and before commit.",
+    "Register exact MemorySecuredReservation resource scope using trusted ApplicationAuthorization configuration, then invoke through credential-bound ingress; role and zone checks independently required.",
+    "Use MemoryReadSurfaceFactory to register only the permit-bound page object for the same canonical credential principal/domain; never grant an untrusted gateway raw access to the native owner or authority.",
+    "Qualify live LDAP/identity, anti-rollback, native digest and isolation, cluster/RTO service wiring, route and spill/checkpoint paths before activation."
+  ],
+  "provenance": [
+    {
+      "artifact": "oorexx_memory_fabric_xtp_candidate9",
+      "member": "src/MemoryZoneDataRef.cls",
+      "sha256": "73a42be21c0ffc77c38228e1f4907c0a2b5907d05abb2de3337f4546926142ca",
+      "claim": "Digest-bound reference and shared Storage derivation."
+    },
+    {
+      "artifact": "oorexx_memory_fabric_xtp_candidate9",
+      "member": "src/MemoryZoneGate.cls",
+      "sha256": "dcc1113f2cb3bbbb0be0ac14fb90f37a93686be880647a117f1c38b7d8339e26",
+      "claim": "Exact StorageZoneBook policy and endpoint checking with additional freshness, incarnation and route fences."
+    },
+    {
+      "artifact": "oorexx_memory_fabric_xtp_candidate9",
+      "member": "src/MemoryZonedFabric.cls",
+      "sha256": "4b8d4e923a092412917677d9761f0ff340d84dd3ab87b6b881739d282a2662c1",
+      "claim": "Capacity, local attachment, resident publication and move checks."
+    },
+    {
+      "artifact": "oorexx_memory_fabric_xtp_candidate9",
+      "member": "src/MemoryXtpReadIngress.cls",
+      "sha256": "1f45d89730dc4c073146f7a6477d632472d96d311ec3706a627c9c6b1a425af0",
+      "claim": "Existing per-page gate invokes current zoning policy."
+    },
+    {
+      "artifact": "oorexx_memory_fabric_xtp_candidate9",
+      "member": "src/MemoryXtpAdmission.cls",
+      "sha256": "1031359e0dcfe952b1e4164b153d161f57c0ccd656a1977ca690edf853594b41",
+      "claim": "Actual selected socket check."
+    },
+    {
+      "artifact": "oorexx_memory_fabric_xtp_candidate9",
+      "member": "tests/test_zones.rex",
+      "sha256": "f308e3c659705f81dc99995a16908511307506ba98d3507620f9c615446dc228",
+      "claim": "101 local zoning assertions."
+    },
+    {
+      "artifact": "oorexx_memory_fabric_xtp_candidate9",
+      "member": "vendor/storage-zoning/StorageZoning.cls",
+      "sha256": "2f16a6ce055505b1b55e59746a2119cdd54d5b2c54ea78b97b3b516ca7f94b87",
+      "claim": "Exact upstream Storage candidate source from 700a8567cf5371031eaf95a3ba543bfa6ebd3559."
+    },
+    {
+      "artifact": "oorexx_memory_fabric_xtp_candidate9",
+      "member": "src/MemorySecuredReservation.cls",
+      "sha256": "257f98f4ffe3ba19fb3ecb588131ce9cdc806e606ea8721d16533745e6177ab9",
+      "claim": "Actual exact-zone reservation protected by estate Secured Dispatch."
+    },
+    {
+      "artifact": "oorexx_memory_fabric_xtp_candidate9",
+      "member": "tests/test_secured_reservation.rex",
+      "sha256": "e7aeb952ddc59357a8b81c9f41ee7be71b13ab9a96e23b8f2da850bb76dbe458",
+      "claim": "Real checkpoint, cross-zone roles, policy and scope drift, revocation, direct-gateway denial."
+    },
+    {
+      "artifact": "oorexx_memory_fabric_xtp_candidate9",
+      "member": "tests/test_read_ingress.rex",
+      "sha256": "82faa263bf6b61b4a7301066328111613f3e25edc5792148b91ca1b2c6bdd01c",
+      "claim": "Pending-policy and backing drift fences outstanding page permits."
+    },
+    {
+      "artifact": "oorexx_memory_fabric_xtp_candidate9",
+      "member": "src/MemorySecuredPageRead.cls",
+      "sha256": "049d02dc34542e9e76b67ecf35d73bdcc5c89216ed98db755343f0cef79ee8fb",
+      "claim": "Actual protected verified native read slice and quarantine."
+    },
+    {
+      "artifact": "oorexx_memory_fabric_xtp_candidate9",
+      "member": "tests/test_secured_page_read.rex",
+      "sha256": "279b30522bda9cba4472c7124aafe054e53df842aa5e259967c77bc07bac8538",
+      "claim": "Real native bag, actual role checkpoint, peer/route binding, digest tamper refusal, fallback and accelerated provider."
+    }
+  ],
+  "selectors": []
+}

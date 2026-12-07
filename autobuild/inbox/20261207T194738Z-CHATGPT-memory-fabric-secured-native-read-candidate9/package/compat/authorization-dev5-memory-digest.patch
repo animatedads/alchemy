@@ -1,0 +1,13 @@
+--- a/src/AuthorizationZones.cls
++++ b/src/AuthorizationZones.cls
+@@ -30,7 +30,9 @@
+   use strict arg objectId,digest
+   if objectId~class \== .String | objectId == "" | digest~class \== .String then raise syntax 88.900 array("Invalid zonal data identity")
+   digest = digest~lower
+-  if digest~length \== 64 | digest~verify("0123456789abcdef") \== 0 then raise syntax 88.900 array("SHA256 data identity required")
++  hex = digest
++  if digest~left(7) == "sha256:" then hex = digest~substr(8)
++  if hex~length \== 64 | hex~verify("0123456789abcdef") \== 0 then raise syntax 88.900 array("SHA256 data identity required")
+ 
+ /* A trusted request-local snapshot; no data/authority object is exposed
+  * through query, result projection or an application role. */
