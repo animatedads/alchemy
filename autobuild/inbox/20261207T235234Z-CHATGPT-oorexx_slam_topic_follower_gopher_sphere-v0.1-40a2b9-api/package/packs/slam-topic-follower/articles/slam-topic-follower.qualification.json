@@ -1,0 +1,52 @@
+{
+  "kind": "article",
+  "id": "slam-topic-follower.qualification",
+  "sphere": "slam-topic-follower",
+  "version": "0.1",
+  "section": "qualification",
+  "title": "Qualification and remaining boundaries",
+  "authority": "project-artifact",
+  "summary": "Autobuilder accepted dev6 with 13/13 gates; 47 source files matched submission. Native v0.43 graph 32/32, Structured Utterance 41/41, segment 37/37 and reading 44/44. Earlier real Phonom 480-row short-history neutrality remains gated. Still open: general graph coverage, independently labelled long-form evaluation and calibrated lexical likelihood. GraphTopicSession is distinct from the coarse Phonom bridge.",
+  "invariants": [
+    "No claims of natural-corpus accuracy from authored fixtures",
+    "No user transcript data in the public package",
+    "Re-run source pinned gates when interfaces evolve"
+  ],
+  "procedure": [
+    "rexx tests/qualify_context.rex",
+    "sh tests/check_boston43_reading.sh with BC43_ROOT etc from integration.json",
+    "Use tools/alchemy_submit.py canonical sender or correct immutable Autobuilder Git protocol"
+  ],
+  "topics": [
+    "Autobuild",
+    "qualification",
+    "continuation"
+  ],
+  "related": [
+    "slam-topic-follower.start",
+    "slam-topic-follower.graph",
+    "slam-topic-follower.archive"
+  ],
+  "provenance": [
+    {
+      "artifact": "packages/oorexx_slam_topic_follower_v0.1-dev6/qualification.txt",
+      "sha256": "086452ffa7ab567bd5fbd637d4f2fa90e2c03e21eca57d5e02d12466dfbba52c",
+      "claim": "Published source or qualification evidence for Qualification and remaining boundaries"
+    },
+    {
+      "artifact": "packages/oorexx_slam_topic_follower_v0.1-dev6/integration.json",
+      "sha256": "0a6f4ca3860e0a02b3a0c8ac2cc1d261e1f26a809275508220e60447b9fe079e",
+      "claim": "Published source or qualification evidence for Qualification and remaining boundaries"
+    },
+    {
+      "artifact": "autobuild/results/20261207T234731Z-6e6c8b12ba81-4182b287/result.json",
+      "sha256": "7bc4fa3d43fe93b22019bdfb2bf27dc64b49788cdacd11f5df524db1c6c5b2fb",
+      "claim": "Published source or qualification evidence for Qualification and remaining boundaries"
+    },
+    {
+      "artifact": "packages/oorexx_slam_topic_follower_v0.1-dev6/tests/check_phonom_holdout.sh",
+      "sha256": "8997e5d769e71d65e14eacb34afe7c1395fe99719bc91815d534e7e64ee666f3",
+      "claim": "Published source or qualification evidence for Qualification and remaining boundaries"
+    }
+  ]
+}
