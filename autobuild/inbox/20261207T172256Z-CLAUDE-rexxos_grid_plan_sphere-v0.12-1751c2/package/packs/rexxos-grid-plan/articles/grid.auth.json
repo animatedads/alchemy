@@ -1,0 +1,37 @@
+{
+ "kind": "article",
+ "id": "grid.auth",
+ "sphere": "rexxos-grid-plan",
+ "version": "0.12",
+ "title": "G4: the Auth (signed scripts that run on another node)",
+ "section": "start",
+ "summary": "Built 7 Dec 2026 by Claude (Fable 5.2) to the rulings of Tom Dyer of 24 Nov 2026; full text in packages/xtpd_field_kit_v0.1-dev9/docs/AUTH.md. Rulings and how each is built: the shell never holds the key (the key is /var/lib/rexxos-auth/auth.key, mode 600, owned by the locked account rexxos-auth; the client nsh_remote.rex holds no key); a locked account signs by a single means (the only way to a signature is the unix socket /run/rexxos-auth/sign.sock, where systemd starts one auth_sign.rex per connection as rexxos-auth); requests are signed for n (a grant is a count AND a time window, GRANT N SECONDS, one holder at a time); the script runs under the delegate of the Auth on the target (each receiver names one local account per Auth in /etc/rexxos/auth/delegates; nsh_run.rex runs the script as that account with setpriv; root is never accepted); no delegate, reject (REFUSED NO_DELEGATE); signing is sufficient (the receiver checks the Ed25519 signature with the public key it holds and does not call the Auth); one lockout point (auth_admin.rex lock on the signer: no grant and no signature). Envelope, one line: NSRUN/1|AUTH|KEYID|GRANT|SEQ|FROM|TO|NOTAFTER|SHA256, signed with Ed25519; the request is RUN ENVELOPE SIGNATURE SCRIPTHEX in an xtpd session at protection encrypt on the service newshell.run; a script is at most 32768 bytes. The receiver checks, in order: well formed (UNSIGNED stops here); Auth and key trusted (UNKNOWN_AUTH, UNKNOWN_KEY); script matches the hash (HASH_MISMATCH); signature verifies (BAD_SIGNATURE); TO is this node (WRONG_TARGET); not expired, measured when it arrived (EXPIRED), not dated more than 300 s ahead (TOO_FAR); a delegate exists and is not root (NO_DELEGATE, DELEGATE_INVALID); SEQ is higher than any seen for that grant (REPLAY). Then it runs the script as the delegate with an empty environment, a 60 s limit and output capped at 256 KB, and logs ACCEPTED, RAN and REFUSED, never the script. Placement in G4: signer on ED209M (R9); receivers cats2 and ed209k; ED209M registers no newshell.run, because the node that holds the key takes no remote scripts; the Auth is left locked after the exit test. Limits: a signed request lives 60 s, so a request already signed can still run once after a lock; FROM is not checked against the session peer, because xtpd does not tell a hook who opened the session; only the node of the signer can ask for signatures (how other nodes obtain them is a G5 design question); clocks must agree within 60 s; Ed25519 in ooRexx takes about 4 s to sign and 4 s to check; the role record still uses the test HMAC key. Tests: rehearse_g4.sh on three network namespaces from the shipped tarball, 65 checks PASS; the signer behind systemd-socket-activate, 5 PASS; the signer alone with no root, 16 PASS. Not testable on the build host: the unit files under a real systemd and SELinux on ED209M; order G4 tests the socket locally first.",
+ "authority": "plan v0.8 agreed by Tom Dyer (continue, 3 Dec 2026 20:19), v0.9 changes (continue, 4 Dec 2026 18:33); witness to ED209M (5 Dec 2026 10:39); plan and writing Claude (Opus 5.5) to v0.11 and Claude (Fable 5.2) from v0.12; v0.7 hitlist Claude (Fable 5.2)",
+ "invariants": [
+  "The shell never holds the key",
+  "No delegate, reject; the delegate is never root",
+  "Signing is sufficient; one lockout point",
+  "The node that holds the Auth key takes no remote scripts"
+ ],
+ "procedure": [
+  "Signer: auth_admin.rex setup-signer NODE, init NAME (needs the direct approval of Tom Dyer), start",
+  "Receiver: auth_admin.rex setup-host, trust NAME KEYID PUBLICKEY, delegate NAME USER; register newshell.run with xtpd_edit.rex",
+  "Use: nsh_remote.rex grant N SECONDS, run PEER FILE, release; auth_admin.rex lock"
+ ],
+ "provenance": [
+  {
+   "artifact": "packages/rexxos_grid_plan_v0.12/docs/PLAN.md",
+   "sha256": "78e197aef9e7ec6b0f4d79dd1184e15c37097f16824b80cc4a0d229315ab7381",
+   "claim": "G4 built and ordered; plan changes in v0.12"
+  }
+ ],
+ "related": [
+  "grid.plan",
+  "grid.rules",
+  "grid.order"
+ ],
+ "qualification_boundaries": {
+  "status": "plan v0.12; G0-G3 PASS; G4 built and ordered, waiting for Tom Dyer and Codex",
+  "field": "ED209M and cats2 (ed209l) are the proving nodes; ed209k is LDAP.main"
+ }
+}
