@@ -1,0 +1,40 @@
+   799 *-* if temporal \\== .nil then descriptor["TEMPORAL_EVIDENCE"] = temporal
+  1323 *-* ::requires 'src/MiniNotesApp.cls'
+    26 *-* ::requires 'src/MiniNotesCliUi.cls'
+Error 35 running /tmp/tmp.IVFO3T1oJH/app/src/MiniNotesApp.cls line 799:  Invalid expression.
+Error 35.1:  Incorrect expression detected at "\".
+BLOCKED unmodified original-vendor: upstream MiniNotesApp.cls parse error rc=221
+   799 *-* if temporal \\== .nil then descriptor["TEMPORAL_EVIDENCE"] = temporal
+  1323 *-* ::requires 'src/MiniNotesApp.cls'
+    26 *-* ::requires 'src/MiniNotesCliUi.cls'
+Error 35 running /tmp/tmp.IVFO3T1oJH/app/src/MiniNotesApp.cls line 799:  Invalid expression.
+Error 35.1:  Incorrect expression detected at "\".
+BLOCKED unmodified dev13-vendor: upstream MiniNotesApp.cls parse error rc=221
+PASS same pre-existing parse blocker with both UI versions
+   494 *-* if restoredDocument = \== .nil then restoredIndex[record["DOC_KEY"]~string~upper] = restoredDocument
+  2358 *-* ::requires 'src/MiniNotesPersistence.cls'
+  1323 *-* ::requires 'src/MiniNotesApp.cls'
+    26 *-* ::requires 'src/MiniNotesCliUi.cls'
+Error 35 running /tmp/tmp.IVFO3T1oJH/app/src/MiniNotesPersistence.cls line 494:  Invalid expression.
+Error 35.1:  Incorrect expression detected at "\==".
+   494 *-* if restoredDocument = \== .nil then restoredIndex[record["DOC_KEY"]~string~upper] = restoredDocument
+  2358 *-* ::requires 'src/MiniNotesPersistence.cls'
+  1323 *-* ::requires 'src/MiniNotesApp.cls'
+    53 *-* ::requires 'src/MiniNotesCliUi.cls'
+Error 35 running /tmp/tmp.IVFO3T1oJH/app/src/MiniNotesPersistence.cls line 494:  Invalid expression.
+Error 35.1:  Incorrect expression detected at "\==".
+   494 *-* if restoredDocument = \== .nil then restoredIndex[record["DOC_KEY"]~string~upper] = restoredDocument
+  2358 *-* ::requires 'src/MiniNotesPersistence.cls'
+  1323 *-* ::requires 'src/MiniNotesApp.cls'
+    26 *-* ::requires 'src/MiniNotesCliUi.cls'
+Error 35 running /tmp/tmp.IVFO3T1oJH/app/src/MiniNotesPersistence.cls line 494:  Invalid expression.
+Error 35.1:  Incorrect expression detected at "\==".
+   494 *-* if restoredDocument = \== .nil then restoredIndex[record["DOC_KEY"]~string~upper] = restoredDocument
+  2358 *-* ::requires 'src/MiniNotesPersistence.cls'
+  1323 *-* ::requires 'src/MiniNotesApp.cls'
+    53 *-* ::requires 'src/MiniNotesCliUi.cls'
+Error 35 running /tmp/tmp.IVFO3T1oJH/app/src/MiniNotesPersistence.cls line 494:  Invalid expression.
+Error 35.1:  Incorrect expression detected at "\==".
+BLOCKED syntax-only corrected consumer screen: original rc=221 dev13 rc=221; no consumer acceptance asserted
+BLOCKED syntax-only corrected consumer designer: original rc=221 dev13 rc=221; no consumer acceptance asserted
+PASS diagnostic: upstream source defect reproduced; temporary differential evidence above
