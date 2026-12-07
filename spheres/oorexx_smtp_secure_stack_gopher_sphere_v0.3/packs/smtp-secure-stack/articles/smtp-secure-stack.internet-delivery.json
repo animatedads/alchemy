@@ -1,0 +1,56 @@
+{
+  "kind": "article",
+  "id": "smtp-secure-stack.internet-delivery",
+  "version": "0.2",
+  "sphere": "smtp-secure-stack",
+  "title": "Autobuild-accepted Internet SMTP relay and crypto profile",
+  "summary": "Dev7.8 retains dev7.7 native MX DNS/TCP, strict STARTTLS, native RSA-SHA256 DKIM/CMS and estate authorization; adds shared zoning, route pinning and durable worker recovery. Local and independent Autobuild qualification passed; deployment remains open.",
+  "authority": "implementation-contract",
+  "invariants": [
+    "Native P21 Network lookup/TCPSocket preferred; legacy ooSockets Socket plus compiled Foreign Runtime/libresolv MX provider is explicitly qualified.",
+    "MX priority, safe alternate MX failover, implicit MX only on valid NODATA, null MX and DNS errors handled distinctly.",
+    "Native TLS memory BIO uses explicit public CA, hostname verification, SNI, TLS >=1.2; no plaintext fallback.",
+    "Estate Crypto provider SHA-256/SipHash-128 known answers are checked at startup. Default DKIM Crypto SHA-256 plus native EVP RSA; direct EVP variant byte-identical. Native CMS/X.509 is in-process, and the estate CA remains separate.",
+    "Verified user signature plus current release authority are mandatory independently of transport DKIM.",
+    "No actual Gmail/Outlook/Yahoo acceptance, DNS/PTR/SPF/DKIM/DMARC publication, fleet queue lease fence or installation is claimed.",
+    "Public egress requires explicit GLOBAL immutable data classification, actual current DNS and MX evidence in both directions, pinned numeric connection address and original MX TLS identity.",
+    "Native local fence tested after process death; distributed lease fencing not claimed."
+  ],
+  "procedure": [
+    "Read packages/oorexx_smtp_secure_stack_v0.1-dev7.8/PUBLIC_INTERNET_DELIVERY.md and INTEGRATION.md.",
+    "Provision real host/identity/key/trust config and Queue Fabric owning worker; do not expose raw service objects.",
+    "Run P21 egress preflight on owning node; verify DNS alignment, port 25 access, and controlled live peer receipt with owner authorization."
+  ],
+  "provenance": [
+    {
+      "artifact": "animatedads/alchemy",
+      "member": "packages/oorexx_smtp_secure_stack_v0.1-dev7.7/PUBLIC_INTERNET_DELIVERY.md",
+      "claim": "Release architecture and deployment gates."
+    },
+    {
+      "artifact": "animatedads/alchemy",
+      "member": "packages/oorexx_smtp_secure_stack_v0.1-dev7.7/VALIDATION_DEV7_7.txt",
+      "claim": "Local performance and qualification evidence."
+    },
+    {
+      "artifact": "animatedads/alchemy",
+      "member": "autobuild/receipts/20261207T195902Z-CHATGPT-oorexx_smtp_secure_stack-v0.1-dev7.7-e672e5.json",
+      "claim": "Independent acceptance and publication."
+    },
+    {
+      "artifact": "animatedads/alchemy",
+      "member": "packages/oorexx_smtp_secure_stack_v0.1-dev7.8/PUBLIC_INTERNET_DELIVERY.md",
+      "claim": "Current public profile and deployment-owned attestation contract."
+    },
+    {
+      "artifact": "animatedads/alchemy",
+      "member": "packages/oorexx_smtp_secure_stack_v0.1-dev7.8/VALIDATION_DEV7_8.txt",
+      "claim": "Native provider and route/queue qualification."
+    },
+    {
+      "artifact": "animatedads/alchemy",
+      "member": "autobuild/receipts/20261207T223447Z-CHATGPT-oorexx_smtp_secure_stack-v0.1-dev7.8-c66f07.json",
+      "claim": "Independent acceptance."
+    }
+  ]
+}
