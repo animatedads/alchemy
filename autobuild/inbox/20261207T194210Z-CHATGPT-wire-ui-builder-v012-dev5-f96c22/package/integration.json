@@ -1,0 +1,22 @@
+{
+  "schema": "alchemy.autobuild.integration/0.3",
+  "package": {
+    "name": "wire_ui_builder",
+    "version": "0.12-dev5-estate",
+    "kind": "oorexx"
+  },
+  "working_directory": ".",
+  "tests": [
+    {
+      "name": "builder-core-source-admission-and-offline-web",
+      "argv": ["bash", "run_autobuild_tests.sh"],
+      "timeout_seconds": 600
+    }
+  ],
+  "publish": {
+    "tree": {
+      "source": ".",
+      "path": "packages/wire_ui_builder_v0.12-dev5-estate"
+    }
+  }
+}
