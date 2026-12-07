@@ -1,0 +1,105 @@
+{
+  "schema": "alchemy.autobuild.integration/0.3",
+  "package": {
+    "name": "oorexx_crypto",
+    "version": "0.8.5",
+    "kind": "oorexx"
+  },
+  "working_directory": ".",
+  "environment": {
+    "set": {
+      "LD_LIBRARY_PATH": "${REPO_ROOT}/packages/oorexx_foreign_runtime_v0.22.6/build:${PACKAGE_ROOT}/native:/usr/local/lib:/usr/lib"
+    },
+    "rexx_path": {
+      "mode": "replace",
+      "entries": [
+        "${PACKAGE_ROOT}/src",
+        "${REPO_ROOT}/packages/runtime_reference_v0.4/src",
+        "${REPO_ROOT}/packages/oorexx_foreign_runtime_v0.22.6/rexx"
+      ],
+      "require_entries": true
+    }
+  },
+  "tests": [
+    {
+      "name": "test_siphash128",
+      "argv": [
+        "rexx",
+        "tests/test_siphash128.rex"
+      ],
+      "timeout_seconds": 300
+    },
+    {
+      "name": "test_input_validation",
+      "argv": [
+        "rexx",
+        "tests/test_input_validation.rex"
+      ],
+      "timeout_seconds": 300
+    },
+    {
+      "name": "test_hmac_sha512",
+      "argv": [
+        "rexx",
+        "tests/test_hmac_sha512.rex"
+      ],
+      "timeout_seconds": 300
+    },
+    {
+      "name": "test_sha256",
+      "argv": [
+        "rexx",
+        "tests/test_sha256.rex"
+      ],
+      "timeout_seconds": 300
+    },
+    {
+      "name": "test_hashes",
+      "argv": [
+        "rexx",
+        "tests/test_hashes.rex"
+      ],
+      "timeout_seconds": 300
+    },
+    {
+      "name": "test_foreign_runtime_sha",
+      "argv": [
+        "rexx",
+        "tests/test_foreign_runtime_sha.rex",
+        "native/openssl_direct.bridge.json"
+      ],
+      "timeout_seconds": 300
+    },
+    {
+      "name": "test_foreign_runtime_siphash128",
+      "argv": [
+        "rexx",
+        "tests/test_foreign_runtime_siphash128.rex"
+      ],
+      "timeout_seconds": 300
+    },
+    {
+      "name": "test_foreign_runtime_sha_threads",
+      "argv": [
+        "rexx",
+        "tests/test_foreign_runtime_sha_threads.rex",
+        "native/openssl_direct.bridge.json"
+      ],
+      "timeout_seconds": 300
+    },
+    {
+      "name": "test_default_foreign_bridges",
+      "argv": [
+        "rexx",
+        "tests/test_default_foreign_bridges.rex"
+      ],
+      "timeout_seconds": 60
+    }
+  ],
+  "publish": {
+    "tree": {
+      "source": ".",
+      "path": "packages/oorexx_crypto_v0.8.5"
+    }
+  }
+}
