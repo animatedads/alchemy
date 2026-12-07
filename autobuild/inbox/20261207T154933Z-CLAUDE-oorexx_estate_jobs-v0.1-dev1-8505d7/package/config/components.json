@@ -1,0 +1,214 @@
+{
+  "schema": "estate.jobs.components/1",
+  "note": "The estate packages the framework loads. Each entry is resolved through its ::requires graph against these components only; anything else is an issue. Versions follow each package's own pins where the pinned version exists in the repository; a substitute is recorded in 'substitutes' and reported by check.",
+  "components": [
+    {
+      "id": "logging",
+      "package": "oorexx_logging_v0.7",
+      "src": [
+        "src"
+      ],
+      "entries": [
+        "src/LoggingCore.cls"
+      ]
+    },
+    {
+      "id": "crypto",
+      "package": "oorexx_crypto_v0.1",
+      "src": [
+        "src"
+      ],
+      "entries": []
+    },
+    {
+      "id": "alchemy_objects",
+      "package": "alchemy_objects_v0.8",
+      "src": [
+        "src"
+      ],
+      "entries": [],
+      "substitutes": "alchemy_objects_v0.5 (pinned by queue fabric v0.9-dev6; not in the repository)"
+    },
+    {
+      "id": "nosqlserver",
+      "package": "nosqlserver_v0.79",
+      "src": [
+        "src"
+      ],
+      "entries": [],
+      "substitutes": "nosqlserver_v0.77 (pinned by queue fabric v0.9-dev6; not in the repository)"
+    },
+    {
+      "id": "runtime_registry",
+      "package": "runtime_registry_v0.14",
+      "src": [
+        "src"
+      ],
+      "entries": [
+        "src/RuntimeRegistry.cls"
+      ],
+      "substitutes": "runtime_registry_v0.12 (pinned by queue fabric v0.9-dev6; not in the repository)"
+    },
+    {
+      "id": "wlu",
+      "package": "oorexx_work_load_units_v0.12",
+      "src": [
+        "src"
+      ],
+      "entries": [
+        "src/WorkLoadUnits.cls"
+      ],
+      "substitutes": "oorexx_work_load_units_v0.6 (pinned by queue fabric v0.9-dev6; not in the repository)"
+    },
+    {
+      "id": "queue_fabric",
+      "package": "oorexx_queue_fabric_v0.9-dev6",
+      "src": [
+        "src"
+      ],
+      "entries": [
+        "src/ObjectQueueFabric.cls",
+        "src/ObjectQueueTopics.cls",
+        "src/ObjectQueueDistributedTopics.cls",
+        "src/ObjectQueueChannels.cls",
+        "src/ObjectQueueSocketTransport.cls",
+        "src/ObjectQueueBrokerService.cls"
+      ]
+    },
+    {
+      "id": "instrumentation",
+      "package": "oorexx_instrumentation_mesh",
+      "src": [
+        "src"
+      ],
+      "entries": [
+        "src/InstrumentationMesh.cls",
+        "src/InstrumentationServiceAdapters.cls",
+        "src/InstrumentationQueueRexx.cls"
+      ]
+    },
+    {
+      "id": "instrumentation_intentions",
+      "package": "oorexx_instrumentation_intentions",
+      "src": [
+        "src"
+      ],
+      "entries": [
+        "src/InstrumentationIntentions.cls"
+      ]
+    },
+    {
+      "id": "queuerexx",
+      "package": "queuerexx_v0.1-dev12",
+      "src": [
+        "src"
+      ],
+      "entries": [
+        "src/QueueRexxExecution.cls"
+      ]
+    },
+    {
+      "id": "job_node",
+      "package": "job_node_allocator_v0.6-network1",
+      "src": [
+        "src"
+      ],
+      "entries": [
+        "src/JobNodeAllocator.cls"
+      ]
+    },
+    {
+      "id": "memory_fabric",
+      "package": "oorexx_memory_fabric",
+      "src": [
+        "src"
+      ],
+      "entries": [
+        "src/RegisteredJobExecutionContext.cls"
+      ]
+    },
+    {
+      "id": "media_methodologies",
+      "package": "oorexx_media_methodologies_v0.1-dev8",
+      "src": [
+        "src"
+      ],
+      "entries": [
+        "src/MediaMethodologyExecution.cls"
+      ]
+    },
+    {
+      "id": "storage_fabric",
+      "package": "oorexx_storage_fabric_v0.1-dev23-precision1",
+      "src": [
+        "src"
+      ],
+      "entries": [
+        "src/StorageFabric.cls"
+      ]
+    },
+    {
+      "id": "process",
+      "package": "oorexx_process_v0.1-dev2",
+      "src": [
+        "src",
+        "src/providers"
+      ],
+      "entries": [],
+      "natives": [
+        {
+          "library": "rxprocessnative",
+          "build": "make -C native OOREXX_ROOT=${OOREXX_ROOT}",
+          "output": "native/librxprocessnative.so"
+        }
+      ]
+    },
+    {
+      "id": "native_providers",
+      "package": "newshell_native_providers_v0.1-dev18",
+      "src": [
+        "src"
+      ],
+      "entries": [],
+      "note": "the MI launcher is qualified against native providers dev18 (its README)",
+      "natives": [
+        {
+          "library": "rxshellposix",
+          "build": "REXX_INCLUDE=${OOREXX_INCLUDE} sh build.sh",
+          "output": "lib/librxshellposix.so"
+        }
+      ]
+    },
+    {
+      "id": "newshell",
+      "package": "newshell_llm_v0.1-dev6",
+      "src": [
+        "src"
+      ],
+      "entries": [],
+      "note": "NewShell dev6, which the MI launcher is qualified against (its README)"
+    },
+    {
+      "id": "mi_launcher",
+      "package": "rexxos_mi_launcher_v0.1-dev1",
+      "src": [
+        "src"
+      ],
+      "entries": [
+        "src/MiLauncher.cls"
+      ]
+    }
+  ],
+  "tools": [
+    {
+      "id": "deployment",
+      "package": "oorexx_deployment_v0.1-dev5",
+      "uses": [
+        "bin/materialize_dependency_namespace.sh",
+        "bin/verify_dependency_namespace.sh",
+        "bin/launch_oorexx_namespace.sh"
+      ]
+    }
+  ],
+  "nativesNote": "Native libraries are built from the component's own source into a copy under state/native (never in the repository), reused while the source tree hash is unchanged, and found through LD_LIBRARY_PATH in every launch (General ooRexx Deployment's NativeDeployment rule: reuse when the probe succeeds, otherwise rebuild from source)."
+}

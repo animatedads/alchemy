@@ -1,0 +1,12 @@
+{
+  "schema": "estate.jobs.config/1",
+  "repoRoot": "",
+  "repoRootNote": "empty: $ESTATE_REPO, else ~/alchemy-autobuild/repo",
+  "stateDir": "state",
+  "decider": {"role": "main", "queueManager": "QM.ESTATE.JOBS", "listenHost": "127.0.0.1", "listenPort": 47191, "peers": []},
+  "mi": {"id": "", "idNote": "empty: mi-<hostname>", "runners": 2, "trustDomains": ["PUBLIC", "LOCAL_ONLY"], "abilities": []},
+  "topics": {"name": "ESTATE.JOBS", "root": "estate/jobs"},
+  "leases": {"seconds": 300, "heartbeatSeconds": 30},
+  "units": {"stallSeconds": 900, "maxAttempts": 2, "splitOnKill": true, "minFreeMemoryPercent": 8, "minFreeDiskMB": 2048},
+  "placementNote": "Where the decider main, its spare and each MI run is configuration, decided after the framework is written and tested (Tom Dyer, 7 Dec 2026)."
+}

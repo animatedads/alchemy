@@ -1,0 +1,51 @@
+{
+  "kind": "corpus",
+  "id": "estate-jobs.framework",
+  "sphere": "estate-jobs",
+  "title": "Estate Jobs framework: why, design, the kit check, findings",
+  "records": [
+    {
+      "topic": "why",
+      "aliases": [
+        "estate jobs",
+        "framework app",
+        "belt and braces"
+      ],
+      "rule": "Tom Dyer, 7 Dec 2026: no quick fix; design belt and braces with estate features, as a model other tasks can use; start with a framework app that gets everything ready once, then extend. Runs on MIs from the start; Queue Fabric topic subscriptions give centralised job decision control (R4: controllers advertise, one decider decides). Placement (decider main/spare, which MIs) is configuration, decided after the framework is written and tested.",
+      "plane": "oorexx_estate_jobs v0.1-dev1"
+    },
+    {
+      "topic": "design",
+      "aliases": [
+        "DESIGN.md",
+        "topics",
+        "decider",
+        "assign",
+        "capacity"
+      ],
+      "rule": "docs/DESIGN.md: topic ESTATE.JOBS root estate/jobs: capacity/<mi> (retained, MI only), demand/<app>/<plan>, assign/<mi> (decider only; each MI subscribes to its own), control/<mi>|all (decider only), progress/<plan>/<unit> (instrumentation.event/1), result/<plan>/<unit>, decision/<plan> (retained). Unit ledger in the decider's PERMANENT queues; assignment = GET + publish in one UOW; leases with epochs; old-epoch results refused; units run as process groups via QueueRexx; failure table: error, kill (split and retry), memory floor, stall, MI death, decider death, refusal.",
+      "plane": "oorexx_estate_jobs v0.1-dev1"
+    },
+    {
+      "topic": "check",
+      "aliases": [
+        "estate.rex check",
+        "kit check",
+        "namespace",
+        "line and parachute"
+      ],
+      "rule": "rexx bin/estate.rex check: resolves every configured component's ::requires graph against config/components.json only (unresolved = required issue listing where the repository has the file), writes a dependency lock in General ooRexx Deployment's format, materialises and verifies the exact namespace with its materialize_dependency_namespace.sh, builds native libraries from the components' own source into state/native (reused while the source tree hash is unchanged), then loads each component's entries in a clean process through launch_oorexx_namespace.sh. Ambient REXX_PATH is never used.",
+      "plane": "oorexx_estate_jobs v0.1-dev1"
+    },
+    {
+      "topic": "kit findings",
+      "aliases": [
+        "substitutes",
+        "pins",
+        "queue fabric pins"
+      ],
+      "rule": "7 Dec 2026 against the repository: Queue Fabric v0.9-dev6 pins alchemy_objects v0.5, nosqlserver v0.77, runtime_registry v0.12 and WLU v0.6, none of which is in the repository; v0.8, v0.79, v0.14 and v0.12 are used and reported as substitutes. The MI launcher needs NewShell dev6 (newshell_llm_v0.1-dev6), oorexx_process v0.1-dev2 (src/providers) and native providers dev18, plus native libraries rxprocessnative and rxshellposix, built from source. All 12 entry components load.",
+      "plane": "oorexx_estate_jobs v0.1-dev1"
+    }
+  ]
+}

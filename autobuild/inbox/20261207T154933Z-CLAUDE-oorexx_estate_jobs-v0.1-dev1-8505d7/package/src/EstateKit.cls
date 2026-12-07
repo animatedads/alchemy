@@ -1,0 +1,509 @@
+/* EstateKit.cls - the Estate Jobs framework: configuration, the kit
+ * resolver, the dependency namespace and the kit check.
+ *
+ * Architecture: Tom Dyer.  Code: Claude (Opus 5.5).  7 Dec 2026.
+ *
+ * "Check your line and your parachute": before anything runs, every estate
+ * package the framework uses is found, hashed, resolved through its
+ * ::requires graph against the configured components only, materialised
+ * into an exact dependency namespace by the estate's own deployment tool
+ * (General ooRexx Deployment v0.1-dev5, materialize_dependency_namespace.sh)
+ * and loaded in a clean child process under that namespace.  Ambient
+ * REXX_PATH is never consulted.  Anything that does not resolve is an issue
+ * with its candidates listed, not a guess.
+ */
+
+/* a shell command, its rc and both outputs */
+::class EstateCommand public
+
+::method run class
+  use strict arg cmd
+  out = .array~new
+  err = .array~new
+  trace off
+  address system cmd with output using (out) error using (err)
+  d = .directory~new
+  d["rc"] = rc
+  d["out"] = out
+  d["err"] = err
+  d["ok"] = (rc = 0)
+  return d
+
+::method quote class
+  use strict arg s
+  return "'" || s~changeStr("'", "'\''") || "'"
+
+::method module_version class
+  return "0.1-dev1"
+
+::class EstateFiles public
+
+::method readJson class
+  use strict arg path
+  s = .stream~new(path)
+  if s~open("read") \= "READY:" then raise syntax 88.900 array("cannot read" path)
+  text = s~charIn(1, s~chars)
+  s~close
+  return .json~new~fromJSON(text)
+
+::method writeLines class
+  use strict arg path, lines
+  tmp = path || ".tmp"
+  s = .stream~new(tmp)
+  s~open("write replace")
+  do line over lines
+    s~lineout(line)
+  end
+  s~close
+  r = .EstateCommand~run("mv -f" .EstateCommand~quote(tmp) .EstateCommand~quote(path))
+  if \r["ok"] then raise syntax 88.900 array("cannot write" path)
+
+::method readLines class
+  use strict arg path
+  s = .stream~new(path)
+  if s~open("read") \= "READY:" then return .array~new
+  lines = s~arrayIn
+  s~close
+  return lines
+
+::method exists class
+  use strict arg path
+  return SysFileExists(path) & \SysIsFileDirectory(path)
+
+::method isDir class
+  use strict arg path
+  return SysIsFileDirectory(path)
+
+::method mkdirs class
+  use strict arg path
+  r = .EstateCommand~run("mkdir -p" .EstateCommand~quote(path))
+  return r["ok"]
+
+::method join class
+  use strict arg a, b
+  if b~left(1) == "/" then return b
+  return a~strip("T", "/") || "/" || b
+
+::method sha256 class
+  use strict arg path
+  r = .EstateCommand~run("sha256sum" .EstateCommand~quote(path))
+  if \r["ok"] | r["out"]~items = 0 then return ""
+  return r["out"][1]~word(1)
+
+/* content identity of a directory tree: the SHA-256 of its sorted
+   per-file SHA-256 list (paths relative to the tree) */
+::method treeHash class
+  use strict arg dir
+  r = .EstateCommand~run("cd" .EstateCommand~quote(dir) "&& find . -type f -print0 | LC_ALL=C sort -z | xargs -0 sha256sum | sha256sum")
+  if \r["ok"] | r["out"]~items = 0 then return ""
+  return r["out"][1]~word(1)
+
+/* ------------------------------------------------------------------ */
+
+::class EstateConfig public
+::attribute root get
+::attribute repoRoot get
+::attribute stateDir get
+::attribute data get
+::attribute components get
+::attribute tools get
+
+::method init
+  expose root repoRoot stateDir data components tools
+  use strict arg root
+  data = .EstateFiles~readJson(.EstateFiles~join(root, "config/estate.json"))
+  kit = .EstateFiles~readJson(.EstateFiles~join(root, "config/components.json"))
+  components = kit["components"]
+  tools = kit["tools"]
+  repoRoot = data["repoRoot"]
+  if repoRoot == "" then repoRoot = value("ESTATE_REPO", , "ENVIRONMENT")
+  if repoRoot == "" then repoRoot = value("HOME", , "ENVIRONMENT") || "/alchemy-autobuild/repo"
+  stateDir = .EstateFiles~join(root, data["stateDir"])
+  ignore = .EstateFiles~mkdirs(stateDir)
+
+::method component
+  expose components
+  use strict arg id
+  do c over components
+    if c["id"] == id then return c
+  end
+  return .nil
+
+::method componentDir
+  expose repoRoot
+  use strict arg c
+  return repoRoot || "/packages/" || c["package"]
+
+::method tool
+  expose tools
+  use strict arg id
+  do t over tools
+    if t["id"] == id then return t
+  end
+  return .nil
+
+::method toolDir
+  expose repoRoot
+  use strict arg t
+  return repoRoot || "/packages/" || t["package"]
+
+/* ------------------------------------------------------------------ */
+
+/* Walks every entry's ::requires graph and writes a dependency lock in
+   the format General ooRexx Deployment's materialiser consumes:
+     artifact  <comp> <package> - - <tree sha256>
+     component <comp> <package> - - - - - 1
+     package   <consumer comp> <consumer file> <required> <provider comp> <provider file> 1 <reason>
+     issue     <comp> <required 1|0> <text>
+   This is the development-intake path; a sealed SSC deployment replaces it
+   when the components are qualified in SSC. */
+::class EstateResolver public
+::attribute issues get
+::attribute rows get
+::attribute roots get
+::attribute entries get
+::attribute systemFiles get
+::attribute natives get
+
+::method init
+  expose config issues rows roots entries seen systemFiles natives systemDirs used
+  use strict arg config
+  issues = .array~new
+  rows = .array~new
+  roots = .array~new
+  entries = .array~new
+  seen = .set~new
+  systemFiles = .set~new
+  natives = .set~new
+  used = .array~new
+  /* ooRexx's own class files (json.cls, socket.cls ...) live with the interpreter */
+  systemDirs = .array~new
+  r = .EstateCommand~run("command -v rexx")
+  if r["ok"] & r["out"]~items > 0 then do
+    bin = filespec("location", r["out"][1])~strip("T", "/")
+    systemDirs~append(bin)
+    systemDirs~append(bin~left(bin~lastPos("/") - 1) || "/share/ooRexx")
+    systemDirs~append(bin~left(bin~lastPos("/") - 1) || "/lib/ooRexx")
+  end
+
+::method resolve
+  expose config issues rows roots entries used
+  do c over config~components
+    dir = config~componentDir(c)
+    if \.EstateFiles~isDir(dir) then do
+      self~issue(c["id"], 1, "package" c["package"] "is not in the repository (" || dir || ")")
+      iterate
+    end
+    do e over c["entries"]
+      if \.EstateFiles~exists(.EstateFiles~join(dir, e)) then do
+        self~issue(c["id"], 1, "entry" e "is missing from" c["package"])
+        iterate
+      end
+      entries~append(c["id"] || ":" || e)
+      self~walk(c, e)
+    end
+  end
+  /* every component reached gets its artifact identity and root */
+  do id over used
+    c = config~component(id)
+    dir = config~componentDir(c)
+    h = .EstateFiles~treeHash(dir)
+    rows~append("artifact" || "09"x || id || "09"x || c["package"] || "09"x || "-" || "09"x || "-" || "09"x || h)
+    rows~append("component" || "09"x || id || "09"x || c["package"] || "09"x || "-" || "09"x || "-" || "09"x || "-" || "09"x || "-" || "09"x || "-" || "09"x || "1")
+    roots~append(id || "09"x || dir || "09"x || h)
+    if c~hasIndex("substitutes") then self~issue(id, 0, "substitute in use for" c["substitutes"])
+  end
+  return self~requiredIssues = 0
+
+::method walk private
+  expose config rows seen used systemFiles natives
+  use strict arg c, rel
+  key = c["id"] || ":" || rel
+  if seen~hasIndex(key) then return
+  seen~put(key)
+  if used~index(c["id"]) == .nil then used~append(c["id"])
+  path = .EstateFiles~join(config~componentDir(c), rel)
+  do line over .EstateFiles~readLines(path)
+    t = line~strip
+    if t~caselessPos("::requires") \= 1 then iterate
+    rest = t~substr(11)~strip
+    if rest~left(1) == '"' | rest~left(1) == "'" then do
+      q = rest~left(1)
+      parse var rest (q) name (q) tail
+    end
+    else parse var rest name tail
+    if tail~caselessPos("LIBRARY") > 0 then do
+      natives~put(name)
+      iterate
+    end
+    found = self~find(name, c, rel)
+    if found == .nil then iterate
+    if found[1] == "SYSTEM" then do
+      systemFiles~put(name)
+      iterate
+    end
+    pc = config~component(found[1])
+    rows~append("package" || "09"x || c["id"] || "09"x || rel || "09"x || name || "09"x || found[1] || "09"x || found[2] || "09"x || "1" || "09"x || "resolved by ::requires")
+    self~walk(pc, found[2])
+  end
+
+/* same component first (beside the consumer, then its source folders),
+   then the other configured components, then ooRexx's own files */
+::method find private
+  expose config systemDirs
+  use strict arg name, c, rel
+  here = filespec("location", rel)
+  candidates = .array~new
+  if here \== "" then candidates~append(here || name)
+  do s over c["src"]
+    candidates~append(s || "/" || name)
+  end
+  candidates~append(name)
+  do rp over candidates
+    if .EstateFiles~exists(.EstateFiles~join(config~componentDir(c), rp)) then return .array~of(c["id"], self~clean(rp))
+  end
+  do o over config~components
+    if o["id"] == c["id"] then iterate
+    do s over o["src"]
+      if .EstateFiles~exists(.EstateFiles~join(config~componentDir(o), s || "/" || name)) then return .array~of(o["id"], s || "/" || name)
+    end
+  end
+  do d over systemDirs
+    if .EstateFiles~exists(d || "/" || name) then return .array~of("SYSTEM", d || "/" || name)
+  end
+  /* unresolved: name where the repository has it, so the configuration can choose */
+  r = .EstateCommand~run("ls -d" .EstateCommand~quote(config~repoRoot || "/packages") || "/*/src/" || .EstateCommand~quote(name) "2>/dev/null | head -8")
+  where = ""
+  do f over r["out"]
+    where = where f~substr(config~repoRoot~length + 11)~left(f~substr(config~repoRoot~length + 11)~pos("/") - 1)
+  end
+  if where == "" then where = " nowhere in the repository"
+  self~issue(c["id"], 1, rel "requires" name "- not in any configured component; found in:" || where)
+  return .nil
+
+::method clean private
+  use strict arg p
+  do while p~left(2) == "./"
+    p = p~substr(3)
+  end
+  return p
+
+::method issue
+  expose issues rows
+  use strict arg comp, required, text
+  d = .directory~new
+  d["component"] = comp
+  d["required"] = required
+  d["text"] = text
+  issues~append(d)
+  rows~append("issue" || "09"x || comp || "09"x || required || "09"x || text)
+
+::method requiredIssues
+  expose issues
+  n = 0
+  do i over issues
+    if i["required"] = 1 then n += 1
+  end
+  return n
+
+/* ------------------------------------------------------------------ */
+
+/* The exact load path, built and verified by the estate's deployment tool. */
+::class EstateNamespace public
+::attribute dir get
+::attribute lastOutput get
+
+::method init
+  expose config dir
+  use strict arg config
+  dir = .EstateFiles~join(config~stateDir, "namespace")
+
+::method build
+  expose config dir lastOutput
+  use strict arg resolver
+  deps = .EstateFiles~join(config~stateDir, "deps")
+  ignore = .EstateFiles~mkdirs(deps)
+  lock = deps || "/dependency.lock.tsv"
+  roots = deps || "/component-roots.tsv"
+  .EstateFiles~writeLines(lock, resolver~rows)
+  .EstateFiles~writeLines(roots, resolver~roots)
+  tool = config~tool("deployment")
+  script = config~toolDir(tool) || "/bin/materialize_dependency_namespace.sh"
+  cmd = "sh" .EstateCommand~quote(script) "--lock" .EstateCommand~quote(lock) "--roots" .EstateCommand~quote(roots) "--output" .EstateCommand~quote(dir)
+  do e over resolver~entries
+    cmd = cmd "--entry" .EstateCommand~quote(e)
+  end
+  r = .EstateCommand~run(cmd)
+  lastOutput = r["out"]~makeString("L", " ") r["err"]~makeString("L", " ")
+  return r["ok"]
+
+/* run a program under the namespace, through the deployment tool's launcher */
+::method launch
+  expose config dir
+  use strict arg program, args = ""
+  tool = config~tool("deployment")
+  script = config~toolDir(tool) || "/bin/launch_oorexx_namespace.sh"
+  rexxBin = .EstateCommand~run("command -v rexx")["out"]
+  rexxPath = "rexx"
+  if rexxBin~items > 0 then rexxPath = rexxBin[1]
+  libs = .EstateNatives~new(config)~libDir
+  ld = value("LD_LIBRARY_PATH", , "ENVIRONMENT")
+  if ld \== "" then ld = libs || ":" || ld
+  else ld = libs
+  return .EstateCommand~run("LD_LIBRARY_PATH=" || .EstateCommand~quote(ld) "OOREXX_REXX=" || .EstateCommand~quote(rexxPath) "sh" .EstateCommand~quote(script) .EstateCommand~quote(dir) .EstateCommand~quote(program) args)
+
+/* ------------------------------------------------------------------ */
+
+/* Native libraries a component needs (::requires ... LIBRARY), built from
+   that component's own source in a private copy, never in the repository.
+   Reused while the component's tree hash is unchanged and the library is
+   present; otherwise rebuilt. */
+::class EstateNatives public
+::attribute libDir get
+
+::method init
+  expose config base libDir
+  use strict arg config
+  base = .EstateFiles~join(config~stateDir, "native")
+  libDir = base || "/lib"
+  ignore = .EstateFiles~mkdirs(libDir)
+
+::method prepare
+  expose config base libDir
+  stage = "NATIVE"
+  ok = .true
+  r = .EstateCommand~run("command -v rexx")
+  prefix = "/usr/local"
+  if r["ok"] & r["out"]~items > 0 then do
+    bin = filespec("location", r["out"][1])~strip("T", "/")
+    prefix = bin~left(bin~lastPos("/") - 1)
+  end
+  do c over config~components
+    if \c~hasIndex("natives") then iterate
+    dir = config~componentDir(c)
+    h = .EstateFiles~treeHash(dir)
+    do n over c["natives"]
+      lib = libDir || "/" || filespec("name", n["output"])
+      stamp = lib || ".source-sha256"
+      if .EstateFiles~exists(lib) & .EstateFiles~readLines(stamp)~makeString("L", "") == h then do
+        .EstateLog~progress(stage, n["library"] "reused (" || c["package"] "unchanged)")
+        iterate
+      end
+      work = base || "/build/" || c["id"]
+      r = .EstateCommand~run("rm -rf" .EstateCommand~quote(work) "&& mkdir -p" .EstateCommand~quote(work) "&& cp -r" .EstateCommand~quote(dir) || "/." .EstateCommand~quote(work))
+      cmd = n["build"]~changeStr("${OOREXX_INCLUDE}", prefix || "/include")~changeStr("${OOREXX_ROOT}", prefix)
+      .EstateLog~progress(stage, n["library"] "building from" c["package"] "source")
+      r = .EstateCommand~run("cd" .EstateCommand~quote(work) "&&" cmd)
+      if \r["ok"] then do
+        .EstateLog~error(stage, n["library"] "build failed:" r["err"]~makeString("L", " | ")~left(400))
+        ok = .false
+        iterate
+      end
+      r = .EstateCommand~run("cp -f" .EstateCommand~quote(work || "/" || n["output"]) .EstateCommand~quote(lib))
+      if \r["ok"] then do
+        .EstateLog~error(stage, n["library"] "built but its output" n["output"] "is missing")
+        ok = .false
+        iterate
+      end
+      .EstateFiles~writeLines(stamp, .array~of(h))
+      .EstateLog~progress(stage, n["library"] "built:" lib)
+    end
+  end
+  return ok
+
+/* ------------------------------------------------------------------ */
+
+/* Check the line and the parachute: resolve, materialise, then load each
+   component's entries in a clean child under the namespace. */
+::class EstateCheck public
+::attribute results get
+
+::method init
+  expose config results
+  use strict arg config
+  results = .array~new
+
+::method run
+  expose config results
+  stage = "CHECK"
+  .EstateLog~progress(stage, "repository" config~repoRoot)
+  if \.EstateFiles~isDir(config~repoRoot || "/packages") then do
+    .EstateLog~error(stage, "no packages/ under" config~repoRoot "- set ESTATE_REPO or repoRoot in config/estate.json")
+    return .false
+  end
+  res = .EstateResolver~new(config)
+  ok = res~resolve
+  do i over res~issues
+    if i["required"] = 1 then .EstateLog~error(stage, i["component"] || ":" i["text"])
+    else .EstateLog~warn(stage, i["component"] || ":" i["text"])
+  end
+  .EstateLog~progress(stage, res~entries~items "entry package(s);" res~rows~items "lock row(s);" res~requiredIssues "required issue(s); ooRexx system files:" self~list(res~systemFiles))
+  if res~natives~items > 0 then .EstateLog~progress(stage, "native libraries required:" self~list(res~natives))
+  if \ok then do
+    .EstateLog~error(stage, "kit not complete; the namespace is not built")
+    return .false
+  end
+  ns = .EstateNamespace~new(config)
+  if \ns~build(res) then do
+    .EstateLog~error(stage, "namespace refused by the deployment tool:" ns~lastOutput)
+    return .false
+  end
+  .EstateLog~progress(stage, "namespace built and verified:" ns~lastOutput~strip)
+  if \.EstateNatives~new(config)~prepare then do
+    .EstateLog~error(stage, "native libraries could not be prepared; see the lines above")
+    return .false
+  end
+  /* each component: its entries load together in a fresh process */
+  probes = .EstateFiles~join(config~stateDir, "probes")
+  ignore = .EstateFiles~mkdirs(probes)
+  allOk = .true
+  do c over config~components
+    if c["entries"]~items = 0 then iterate
+    p = probes || "/probe_" || c["id"] || ".rex"
+    lines = .array~of("say 'LOADED'")
+    lines~append("exit 0")
+    do e over c["entries"]
+      lines~append('::requires "' || filespec("name", e) || '"')
+    end
+    .EstateFiles~writeLines(p, lines)
+    r = ns~launch(p)
+    loaded = r["ok"] & r["out"]~makeString("L", " ")~pos("LOADED") > 0
+    v = self~versionOf(c)
+    d = .directory~new
+    d["id"] = c["id"]
+    d["package"] = c["package"]
+    d["version"] = v
+    d["loaded"] = loaded
+    results~append(d)
+    if loaded then .EstateLog~progress(stage, "PASS" c["id"]~left(26) c["package"] "(" || v || ")")
+    else do
+      allOk = .false
+      why = r["err"]~makeString("L", " | ")
+      .EstateLog~error(stage, "FAIL" c["id"]~left(26) c["package"] "-" why~left(min(400, why~length)))
+    end
+  end
+  return allOk
+
+/* the Build VERSION constant of a component's first entry, if it has one */
+::method versionOf private
+  expose config
+  use strict arg c
+  do e over c["entries"]
+    do line over .EstateFiles~readLines(.EstateFiles~join(config~componentDir(c), e))
+      t = line~strip
+      if t~caselessPos("::constant VERSION") = 1 then return t~word(3)~strip("B", '"')
+    end
+  end
+  return "no version constant"
+
+::method list private
+  use strict arg s
+  out = ""
+  do x over s~allIndexes~sort
+    out = out x
+  end
+  if out == "" then return "none"
+  return out~strip
+
+::requires "EstateLog.cls"
+::requires "json.cls"
