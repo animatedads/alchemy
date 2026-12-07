@@ -1,0 +1,40 @@
+{
+  "schema": "alchemy.autobuild.integration/0.3",
+  "package": {
+    "name": "oorexx_access_roles",
+    "version": "0.1-dev1",
+    "kind": "oorexx"
+  },
+  "working_directory": ".",
+  "environment": {
+    "set": {},
+    "rexx_path": {
+      "mode": "replace",
+      "entries": [
+        "${PACKAGE_ROOT}/src",
+        "${REPO_ROOT}/packages/oorexx_access_permissions_v0.2/src",
+        "${REPO_ROOT}/packages/alchemy_objects_v0.8/src",
+        "${REPO_ROOT}/packages/oorexx_crypto_v0.8.4/src",
+        "${REPO_ROOT}/packages/institutional_policy_v0.8/src",
+        "${REPO_ROOT}/packages/security_effect_v0.14/src"
+      ],
+      "require_entries": true
+    }
+  },
+  "tests": [
+    {
+      "name": "test_access_roles",
+      "argv": [
+        "rexx",
+        "tests/test_access_roles.rex"
+      ],
+      "timeout_seconds": 300
+    }
+  ],
+  "publish": {
+    "tree": {
+      "source": ".",
+      "path": "packages/oorexx_access_roles_v0.1-dev1"
+    }
+  }
+}
