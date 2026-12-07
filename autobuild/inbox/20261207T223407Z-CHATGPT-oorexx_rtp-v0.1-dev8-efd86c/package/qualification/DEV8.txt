@@ -1,0 +1,24 @@
+make: Entering directory '/tmp/tmp.1pWNaWp09A'
+mkdir -p build
+g++ -I/workspace/scratch/333d15697100/oo-install/usr/local/include -O2 -fPIC -std=c++17 -Wall -Wextra -Wpedantic -shared -o build/liboorexx_rtp.so native/oorexx_rtp.cpp
+make: Leaving directory '/tmp/tmp.1pWNaWp09A'
+Open Object Rexx Version 5.3.0 r13196 - Internal Test Version
+Build date: Aug  3 2026
+Addressing mode: 64
+Copyright (c) 1995, 2004 IBM Corporation. All rights reserved.
+Copyright (c) 2005-2026 Rexx Language Association. All rights reserved.
+This program and the accompanying materials are made available under the terms
+of the Common Public License v1.0 which accompanies this distribution or at
+https://www.oorexx.org/license.html
+CARRIER udp UDP
+PORTS 50773 36590
+FRAME 320 160 0 1 0
+PASS RTP over SocketProvider UDP
+EVENTS 3 RTP.ENDPOINT.OPENED
+PASS RTP instrumentation.mesh/0.1 dev7 adapter + event timeline
+PASS RTP padding, invalid padding and unsigned metadata
+PASS RTP PT0: all 65,536 PCM inputs + 256 decode codewords; max error 644
+PASS RTP PT8: all 65,536 PCM inputs + 256 decode codewords; max error 512
+PASS shared RTP dev8 Autobuild gate
+SOCKET_RTP_BYTES 172 172
+PASS RTP over observed SocketProvider UDP
