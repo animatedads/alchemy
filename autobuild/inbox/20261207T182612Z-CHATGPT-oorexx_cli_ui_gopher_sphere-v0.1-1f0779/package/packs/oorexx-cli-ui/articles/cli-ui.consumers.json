@@ -1,0 +1,59 @@
+{
+  "kind": "article",
+  "id": "cli-ui.consumers",
+  "version": "0.1",
+  "sphere": "oorexx-cli-ui",
+  "title": "Consumer compatibility and migration boundaries",
+  "summary": "Source Editor dev9 is the source-completion authority; CLI UI presents its actual SourceCompletionCandidate objects. NewShell retains transport/command authority. Mini NotNotes dev18 pins an older CLI UI vendor tree. The actual dev18 test on r13762 failed before any UI ran because MiniNotesApp.cls line 799 contains a doubled backslash operator. Git dev17 and dev17-compat1 have the same three malformed escape sites. Consumer acceptance is BLOCKED by this independent source defect, not by dev13 qualification. The diagnostic gate reproduces the pre-existing parse failure with the original vendor and the accepted dev13 vendor. A separate temporary syntax-only diagnostic then compares the original and replacement renderer against the existing screen and TPS designer tests; its logs report PASS or BLOCKED explicitly. No accepted consumer file or vendor lock is changed.",
+  "authority": "implementation-record",
+  "section": "integration",
+  "topics": [
+    "semantic-ui",
+    "ooRexx",
+    "estate"
+  ],
+  "procedure": [
+    "Read the first failed consumer receipt before asserting compatibility.",
+    "Use tests/test_notnotes_consumer.sh to reproduce the identical parse failure on a disposable copy, then compare the temporary syntax-only corrected app against both vendors. A diagnostic may report BLOCKED; this does not qualify NotNotes.",
+    "Only the NotNotes lane may repair and promote the actual immutable application package and dependency lock."
+  ],
+  "invariants": [
+    "No duplicate Source Editor candidate model in CLI UI.",
+    "No change to NotNotes domain truth or its default SQLite provider.",
+    "A successful isolated consumer test is not a full native SQL or product deployment gate.",
+    "The diagnostic gate is evidence of an upstream blocker and a differential probe, never a claim of unmodified dev18 compatibility.",
+    "The known source syntax defect is pinned to Git blob 41ce8e206f8bd7f2a623c2564dfbedebf6ac4cbb and three doubled backslash locations. Correction is made only in a temporary test copy."
+  ],
+  "provenance": [
+    {
+      "artifact": "animatedads/alchemy@main",
+      "member": "packages/notnotes_mini_approval_app_v0.1-dev18/DEPENDENCY_LOCK.json",
+      "claim": "Existing consumer vendor lock."
+    },
+    {
+      "artifact": "animatedads/alchemy@main",
+      "member": "packages/notnotes_mini_approval_app_v0.1-dev18/tests/test_cli_ui_screen.rex",
+      "claim": "Unchanged real application screen/list/detail/action/query fixture."
+    },
+    {
+      "artifact": "animatedads/alchemy@main",
+      "member": "packages/oorexx_cli_ui_v0.1-dev13/tests/test_source_editor_binding.rex",
+      "claim": "Actual Source Editor dev9 completion object integration."
+    },
+    {
+      "artifact": "animatedads/alchemy@main",
+      "member": "autobuild/receipts/20261207T182351Z-CHATGPT-oorexx_cli_ui_gopher_sphere-v0.1-3419f8.json",
+      "claim": "Actual FAIL on NotNotes dev18 unmodified consumer test; CLI UI dev13 independently PASS."
+    },
+    {
+      "artifact": "animatedads/alchemy@main",
+      "member": "autobuild/results/20261207T182429Z-097ad2e356c4-b28b486b/result.json",
+      "claim": "Manifest/structure passed; consumer failure was ooRexx Error 35.1 on MiniNotesApp.cls line 799."
+    },
+    {
+      "artifact": "animatedads/alchemy@main",
+      "member": "packages/notnotes_mini_approval_app_v0.1-dev18/src/MiniNotesApp.cls",
+      "claim": "Source blob 41ce8e206f8bd7f2a623c2564dfbedebf6ac4cbb; malformed operators lines 59, 799 and 1207."
+    }
+  ]
+}
