@@ -1,0 +1,101 @@
+{
+  "artifact_path": "autobuild/artifacts/notnotes_windows_client/0.1-dev8/b7f80c05bc613dd8f1b1d2394a4b52636cbd16d307193e59bb824ab3d5b26e5e.zip",
+  "package": {
+    "kind": "windows-client",
+    "name": "notnotes_windows_client",
+    "version": "0.1-dev8"
+  },
+  "published_tree": "packages/notnotes_windows_client_v0.1-dev8",
+  "run": {
+    "elapsed_ms": 1329.543,
+    "ended_at": "2026-12-07T18:26:39.144Z",
+    "started_at": "2026-12-07T18:26:37.815Z"
+  },
+  "run_id": "20261207T182637Z-b7f80c05bc61-cdd73cbf",
+  "runner": {
+    "started_at": "2026-12-04T19:04:49.804Z",
+    "started_ns": 1796411089804256074
+  },
+  "schema": "alchemy.autobuild.result/0.5",
+  "source": {
+    "arrival_ns": null,
+    "ctime_ns": null,
+    "filename": null,
+    "kind": "git-branch",
+    "mtime_ns": null,
+    "sha256": "b7f80c05bc613dd8f1b1d2394a4b52636cbd16d307193e59bb824ab3d5b26e5e",
+    "size": 480517,
+    "source_branch": "autobuild-submit/20261207T182600Z-CHATGPT-notnotes-windows-dev8-b4e7d1",
+    "source_commit": "6963894095ab70f1d9cb3a67eea7c9f8a9b8089c",
+    "source_path": "autobuild/inbox/20261207T182600Z-CHATGPT-notnotes-windows-dev8-b4e7d1/package",
+    "source_ref": "refs/remotes/origin/autobuild-submit/20261207T182600Z-CHATGPT-notnotes-windows-dev8-b4e7d1",
+    "submission_id": "20261207T182600Z-CHATGPT-notnotes-windows-dev8-b4e7d1",
+    "tree_sha256": "b7f80c05bc613dd8f1b1d2394a4b52636cbd16d307193e59bb824ab3d5b26e5e"
+  },
+  "status": "PASS",
+  "tests": [
+    {
+      "argv": [
+        "python3",
+        "tests/run_source_tests.py"
+      ],
+      "elapsed_ms": 96.823,
+      "ended_at": "2026-12-07T18:26:37.952Z",
+      "environment": {
+        "ALCHEMY_PACKAGE_ROOT": "/home/hc3/alchemy-autobuild/staging/run-hypsh7zy",
+        "ALCHEMY_REPO_ROOT": "/home/hc3/alchemy-autobuild/repo",
+        "PATH": "/opt/oorexx-5.3.0-beta-17d0d8c/bin:/usr/local/sbin:/usr/local/bin:/usr/sbin:/usr/bin",
+        "REXX_PATH": "/home/hc3/alchemy-autobuild/staging/run-hypsh7zy/rexx"
+      },
+      "name": "source-contract",
+      "returncode": 0,
+      "started_at": "2026-12-07T18:26:37.855Z",
+      "status": "PASS",
+      "stderr_path": "autobuild/results/20261207T182637Z-b7f80c05bc61-cdd73cbf/logs/01-source-contract.stderr.txt",
+      "stdout_path": "autobuild/results/20261207T182637Z-b7f80c05bc61-cdd73cbf/logs/01-source-contract.stdout.txt",
+      "timed_out": false
+    },
+    {
+      "argv": [
+        "sh",
+        "tests/run_projection.sh"
+      ],
+      "elapsed_ms": 858.541,
+      "ended_at": "2026-12-07T18:26:38.811Z",
+      "environment": {
+        "ALCHEMY_PACKAGE_ROOT": "/home/hc3/alchemy-autobuild/staging/run-hypsh7zy",
+        "ALCHEMY_REPO_ROOT": "/home/hc3/alchemy-autobuild/repo",
+        "PATH": "/opt/oorexx-5.3.0-beta-17d0d8c/bin:/usr/local/sbin:/usr/local/bin:/usr/sbin:/usr/bin",
+        "REXX_PATH": "/home/hc3/alchemy-autobuild/staging/run-hypsh7zy/rexx"
+      },
+      "name": "portable-projection",
+      "returncode": 0,
+      "started_at": "2026-12-07T18:26:37.952Z",
+      "status": "PASS",
+      "stderr_path": "autobuild/results/20261207T182637Z-b7f80c05bc61-cdd73cbf/logs/02-portable-projection.stderr.txt",
+      "stdout_path": "autobuild/results/20261207T182637Z-b7f80c05bc61-cdd73cbf/logs/02-portable-projection.stdout.txt",
+      "timed_out": false
+    },
+    {
+      "argv": [
+        "sh",
+        "tests/run_bootstrap.sh"
+      ],
+      "elapsed_ms": 277.703,
+      "ended_at": "2026-12-07T18:26:39.089Z",
+      "environment": {
+        "ALCHEMY_PACKAGE_ROOT": "/home/hc3/alchemy-autobuild/staging/run-hypsh7zy",
+        "ALCHEMY_REPO_ROOT": "/home/hc3/alchemy-autobuild/repo",
+        "PATH": "/opt/oorexx-5.3.0-beta-17d0d8c/bin:/usr/local/sbin:/usr/local/bin:/usr/sbin:/usr/bin",
+        "REXX_PATH": "/home/hc3/alchemy-autobuild/staging/run-hypsh7zy/rexx"
+      },
+      "name": "resident-oorexx-bridge",
+      "returncode": 0,
+      "started_at": "2026-12-07T18:26:38.811Z",
+      "status": "PASS",
+      "stderr_path": "autobuild/results/20261207T182637Z-b7f80c05bc61-cdd73cbf/logs/03-resident-oorexx-bridge.stderr.txt",
+      "stdout_path": "autobuild/results/20261207T182637Z-b7f80c05bc61-cdd73cbf/logs/03-resident-oorexx-bridge.stdout.txt",
+      "timed_out": false
+    }
+  ]
+}

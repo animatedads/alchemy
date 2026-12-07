@@ -1,0 +1,50 @@
+{
+  "schema": "alchemy.autobuild.integration/0.2",
+  "package": {
+    "name": "notnotes_windows_client",
+    "version": "0.1-dev8",
+    "kind": "windows-client"
+  },
+  "working_directory": ".",
+  "environment": {
+    "rexx_path": {
+      "mode": "replace",
+      "entries": [
+        "${PACKAGE_ROOT}/rexx"
+      ],
+      "require_entries": true
+    }
+  },
+  "tests": [
+    {
+      "name": "source-contract",
+      "argv": [
+        "python3",
+        "tests/run_source_tests.py"
+      ],
+      "timeout_seconds": 60
+    },
+    {
+      "name": "portable-projection",
+      "argv": [
+        "sh",
+        "tests/run_projection.sh"
+      ],
+      "timeout_seconds": 120
+    },
+    {
+      "name": "resident-oorexx-bridge",
+      "argv": [
+        "sh",
+        "tests/run_bootstrap.sh"
+      ],
+      "timeout_seconds": 120
+    }
+  ],
+  "publish": {
+    "tree": {
+      "source": ".",
+      "path": "packages/notnotes_windows_client_v0.1-dev8"
+    }
+  }
+}
