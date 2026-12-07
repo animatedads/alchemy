@@ -2,14 +2,16 @@
   "id": "wire-ui-builder.source-map",
   "title": "Source map and current development line",
   "section": "operations",
-  "summary": "The accepted v0.11 package remains the principal source map. Recovery ergonomics8 adds WireUIResourceBridge and a broader renderer-neutral Web control catalogue; ergonomics9 adds HTTP-front capture/compare tooling and session-readiness handling. Inspect these recovery additions as development evidence, not as an automatic replacement for v0.11.",
+  "summary": "The current development candidate is the exact v0.12-dev4-estate package tree in the immutable Git Autobuild submission. v0.11 is the accepted historical executable baseline; older recovery versions and dev1\u2013dev3 remain historical. Autobuild returned PASS for core/offline Web source admission and published the identical source tree to main; this is not field deployment acceptance.",
   "invariants": [
     "Use exact package identity when comparing v0.11 and recovery-line source.",
     "Do not merge consumer-specific notNotes behaviour into Builder core.",
-    "HTTP-front qualification tools are test/operations material, not application authority."
+    "HTTP-front qualification tools are test/operations material, not application authority.",
+    "Use the precise source tree and Git commit in continuity records; do not reconstruct patch carriers.",
+    "Autobuild submission uses direct immutable package source and a separate ready.json commit, not a text patch."
   ],
   "kind": "article",
-  "version": "0.2",
+  "version": "0.4",
   "sphere": "wire-ui-builder",
   "authority": "project-continuity",
   "provenance": [
@@ -30,6 +32,14 @@
       "sha256": "a8ca9460297bab286cadf42193d5058779468c49faf3b88caf2351422632f1cf",
       "member": "wire_ui_builder_v0.6/HTTP_FRONT_QUALIFICATION.md",
       "claim": "Development/recovery evidence; does not supersede the accepted v0.11 executable baseline."
+    },
+    {
+      "artifact": "wire_ui_builder_v0.12-dev4-estate.zip",
+      "sha256": "4db41abd0d1d95da071b720ad3940bf861286e19fb0e459a0d21a7d8be14db4a",
+      "member": "wire_ui_builder_v0.12-dev4-estate/ESTATE_COMPATIBILITY.md",
+      "git_commit": "c97b13d7568ab35cf89c17868197a63ea2c1edad",
+      "git_path": "autobuild/inbox/20261207T184207Z-CHATGPT-wire-ui-builder-v012-dev4-792418/package/ESTATE_COMPATIBILITY.md",
+      "claim": "Source identity, closure and reproduction."
     }
   ]
 }

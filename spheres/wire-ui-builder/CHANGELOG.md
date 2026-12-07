@@ -1,5 +1,10 @@
 # Changelog
 
+## 0.4 — 2026-12-07
+- Record dev4 isolated executable qualification, exact dependency closure and immutable source-admission submission and verified PASS/published tree.
+- Explain missing composition metadata, authoritative readiness/action gating and JS dev7 version incompatibility.
+- Preserve v0.11 and dev1–dev3 evidence; keep real-browser and estate field admission open.
+
 ## 0.3 — 2026-11-11
 - Rebased Builder continuity to current integration evidence `wire_ui_builder_v0.12-dev1.zip` / `WIRE-UI-DESIGN/0.7`.
 - Preserved v0.11 as the historical broadly executable-qualified baseline rather than pretending it is still the current integration head.

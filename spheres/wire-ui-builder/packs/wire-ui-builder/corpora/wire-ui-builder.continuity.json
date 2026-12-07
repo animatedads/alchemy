@@ -10,15 +10,15 @@
       "sha256": "dd48908e49e8ee00c94f931c3a1cfdfc8d5324e2e0fbf64e2cdd7d82c510ad3f"
     },
     {
-      "topic": "current integration evidence",
+      "topic": "historical integration evidence dev1",
       "value": "Wire UI Builder v0.12-dev1 / WIRE-UI-DESIGN/0.7",
       "sha256": "73dea2f650dddeba862b8402b52b0a7c97d6d385b970ebaf746814174aa3b88c"
     },
     {
-      "topic": "readiness candidate",
+      "topic": "historical readiness candidate dev2",
       "value": "Wire UI Builder v0.12-dev2-readiness",
       "sha256": "1660178dc73674de9968f3372c2d3a7ead1cfb1a325c7a22e0f5af0651738623",
-      "rule": "Browser-readiness candidate only until live host and executable qualification close the gate."
+      "rule": "Superseded for continuation by dev4; no live host qualification."
     },
     {
       "topic": "journey state",
@@ -30,7 +30,7 @@
     },
     {
       "topic": "row collections",
-      "rule": "v0.12 row-collection semantics are preserved unchanged by the readiness candidate."
+      "rule": "Preserve v0.12 row-collection semantics unchanged."
     },
     {
       "topic": "resource objects",
@@ -42,7 +42,46 @@
     },
     {
       "topic": "SOURCE vs DESIGN",
-      "rule": "Working SOURCE does not prove DESIGN composition is populated; diagnose state/definition/composition independently."
+      "rule": "Dev4 reproduces DESIGN-empty as missing compositionHints at definition registration and repairs this in Builder; retain authority and diagnose independently on the field host."
+    },
+    {
+      "topic": "historical dev3 candidate",
+      "value": "Wire UI Builder v0.12-dev3-estate",
+      "git_commit": "481a02f00bdde921a5d91bec4a10173e3c26a2ea",
+      "sha256": "261be4f023bb5ed2adc3e8621fa61d921713ec6280860813bb82749d757a0f9a"
+    },
+    {
+      "topic": "current development candidate",
+      "value": "Wire UI Builder v0.12-dev4-estate",
+      "git_commit": "c97b13d7568ab35cf89c17868197a63ea2c1edad",
+      "git_tree": "60011d387183c220f71fe4a3a3f4f0d82b083727",
+      "git_path": "autobuild/inbox/20261207T184207Z-CHATGPT-wire-ui-builder-v012-dev4-792418/package",
+      "sha256": "4db41abd0d1d95da071b720ad3940bf861286e19fb0e459a0d21a7d8be14db4a",
+      "status": "LOCAL_PASS and AUTOBUILD_CORE_PASS; estate deployment acceptance and WEB-READINESS OPEN"
+    },
+    {
+      "topic": "Autobuild submission",
+      "submission_id": "20261207T184207Z-CHATGPT-wire-ui-builder-v012-dev4-792418",
+      "branch": "autobuild-submit/20261207T184207Z-CHATGPT-wire-ui-builder-v012-dev4-792418",
+      "ready_commit": "c97b13d7568ab35cf89c17868197a63ea2c1edad",
+      "scope": "BUILDER_CORE_AND_OFFLINE_WEB_ONLY",
+      "status": "PASS; core and offline Web source-admission only",
+      "receipt": "autobuild/receipts/20261207T184207Z-CHATGPT-wire-ui-builder-v012-dev4-792418.json",
+      "result": "autobuild/results/20261207T184227Z-818b7fa1f568-ea6cb8b9/result.json",
+      "published_tree": "packages/wire_ui_builder_v0.12-dev4-estate",
+      "autobuild_tree_sha256": "818b7fa1f568df883fe7f76c5e527e6ec75d4f535a7919fa6f4582c05ef61eb5"
+    },
+    {
+      "topic": "exact closure",
+      "rule": "ooRexx 5.3.0 r13196, Objects 0.8, Crypto 0.8.5 Git source, both Server 0.17.1 archive editions, Queue Fabric 0.9-dev6, Gateway 0.2 and JS 0.4-dev6. See ESTATE_COMPATIBILITY.md for exact hashes. No accelerated Crypto claim."
+    },
+    {
+      "topic": "live qualification",
+      "rule": "Initial DESIGN rev1 matches9; SOURCE rev6 matches5; DESIGN rev11 matches9; COMPONENTS rev13 matches6; MATERIALS rev15 matches5; FLOW rev17 matches9; PUBLISH rev19 matches5; DESIGN rev21 matches9. FLOW.SELECT and RESIZE 3->4, SOURCE filter/selection passed; target revision24->25. DOM fixture is not real Chromium."
+    },
+    {
+      "topic": "field gates",
+      "rule": "REQ-00003491 NOT_RUN. Existing estate HTTP front, HTTPS/WSS, authentication/roles, deployed host and real browser still require independent qualification; do not infer them from local pass."
     }
   ],
   "provenance": [
@@ -50,13 +89,21 @@
       "artifact": "wire_ui_builder_v0.12-dev1.zip",
       "sha256": "73dea2f650dddeba862b8402b52b0a7c97d6d385b970ebaf746814174aa3b88c",
       "member": "wire_ui_builder_v0.12-dev1/ROW_COLLECTIONS.md",
-      "claim": "Current integration evidence and row-collection semantics."
+      "claim": "Historical integration evidence and row-collection semantics."
     },
     {
       "artifact": "wire_ui_builder_v0.12-dev2-readiness.zip",
       "sha256": "1660178dc73674de9968f3372c2d3a7ead1cfb1a325c7a22e0f5af0651738623",
       "member": "wire_ui_builder_v0.12-dev2-readiness/VALIDATION_READINESS_DEV2.txt",
       "claim": "Readiness/state-decoding candidate evidence."
+    },
+    {
+      "artifact": "wire_ui_builder_v0.12-dev4-estate.zip",
+      "sha256": "4db41abd0d1d95da071b720ad3940bf861286e19fb0e459a0d21a7d8be14db4a",
+      "member": "wire_ui_builder_v0.12-dev4-estate/VALIDATION_DEV4_BROWSER_RENDERER_FIXTURE.txt",
+      "git_commit": "c97b13d7568ab35cf89c17868197a63ea2c1edad",
+      "git_path": "autobuild/inbox/20261207T184207Z-CHATGPT-wire-ui-builder-v012-dev4-792418/package/VALIDATION_DEV4_BROWSER_RENDERER_FIXTURE.txt",
+      "claim": "Authority and all six perspectives through real BrowserRenderer with minimal DOM fixture."
     }
   ]
 }

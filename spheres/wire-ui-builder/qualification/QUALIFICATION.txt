@@ -1,24 +1,30 @@
-# Wire UI Builder engineering sphere v0.3 qualification
+# Wire UI Builder engineering sphere v0.4 qualification
 
-Current integration evidence:
-- wire_ui_builder_v0.12-dev1.zip
-- SHA-256 73dea2f650dddeba862b8402b52b0a7c97d6d385b970ebaf746814174aa3b88c
-- WIRE-UI-DESIGN/0.7
+Local candidate: v0.12-dev4-estate
+Source ready commit: c97b13d7568ab35cf89c17868197a63ea2c1edad
+Git package tree: 60011d387183c220f71fe4a3a3f4f0d82b083727
+ZIP SHA-256: 4db41abd0d1d95da071b720ad3940bf861286e19fb0e459a0d21a7d8be14db4a
+Autobuild submission: 20261207T184207Z-CHATGPT-wire-ui-builder-v012-dev4-792418
+Scope: BUILDER_CORE_AND_OFFLINE_WEB_ONLY
+Remote status: PASS (exit 0; core and offline Web only).
+Receipt: autobuild/receipts/20261207T184207Z-CHATGPT-wire-ui-builder-v012-dev4-792418.json
+Result: autobuild/results/20261207T184227Z-818b7fa1f568-ea6cb8b9/result.json
+Published to main: packages/wire_ui_builder_v0.12-dev4-estate
+Published Git tree exactly matches all 131 locally verified source blobs.
 
-Readiness candidate:
-- wire_ui_builder_v0.12-dev2-readiness.zip
-- SHA-256 1660178dc73674de9968f3372c2d3a7ead1cfb1a325c7a22e0f5af0651738623
-
-Local candidate checks:
-- composition controller PASS, including qualified planId -> DESIGN
-- session readiness PASS
-- Builder Web shell PASS
-- Web JS syntax PASS
-- package manifest PASS
-- ZIP integrity PASS
+Local executable evidence:
+- ooRexx 5.3.0 r13196; full strict suite 48 PASS lines
+- both exact Server 0.17.1 editions PASS; JS dev6 PASS, dev7 rejected before connection
+- real isolated Server / Queue Fabric / Gateway / JS semantic roundtrip
+- DESIGN 9, SOURCE 5, COMPONENTS 6, MATERIALS 5, FLOW 9, PUBLISH 5 composition matches
+- all six perspectives ready and return to DESIGN revision 21
+- SOURCE filter/selection, FLOW.SELECT, resize 3->4 target revision 24->25
+- BrowserRenderer exercised with minimal DOM fixture; no actual Chromium executable
+- local Autobuild core source-admission runner PASS
+- package manifest, archive integrity and 131 source blob identities verified
 
 Limits:
-- no ooRexx executable was available in the authoring environment; full Rexx suite was not rerun
-- live Node-to-ooRexx HTTP-front substitution not run
-- live authoritative HTTPS/WSS browser semantic roundtrip not run
-- WEB-READINESS remains OPEN
+- prior REQ-00003491 NOT_RUN
+- actual browser, deployed HTTPS/WSS, authentication/roles and existing HTTP-front qualification NOT_RUN
+- WEB-READINESS remains OPEN; candidate not promoted to accepted estate
+- sphere JSON references and manifest checked locally; Gopher live test not run locally

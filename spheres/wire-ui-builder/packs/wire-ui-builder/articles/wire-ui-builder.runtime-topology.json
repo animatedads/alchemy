@@ -2,16 +2,18 @@
   "id": "wire-ui-builder.runtime-topology",
   "title": "Real runtime topology",
   "section": "integration",
-  "summary": "The live Studio path separates the HTTP front from the semantic application path: an HTTP/HTTPS front serves browser assets and bootstrap configuration; the browser Wire runtime uses WebSocket to the Queue Fabric Web Gateway; the gateway bridges privately to the same authoritative ObjectQueueManager/Wire UI Server/Builder application. The HTTP front may be Node, ooRexx HTTP/HTTPS or another conforming implementation if it preserves the exact URL/MIME/bootstrap contract.",
+  "summary": "The local dev4 qualification ran the real ooRexx Server, Queue Fabric and Web Gateway via the unchanged shared JS authority-compatible dev6 runtime. The isolated host is a loopback-only fixture, not an estate deployment or a replacement HTTP front. Production topology retains the estate front and authentication/roles security-manager enforcement.",
   "invariants": [
     "A browser shell loading is not proof that Queue backend/semantic state is alive.",
     "A WebSocket 101 upgrade proves transport establishment, not synchronized Wire state.",
     "The HTTP front must not contain Builder business truth or become a JSON business API.",
     "Browser must not choose arbitrary Queue Fabric queues or receive claim tokens.",
-    "Changing the HTTP front for qualification must not simultaneously change Browser JS, gateway, definitions or application state."
+    "Changing the HTTP front for qualification must not simultaneously change Browser JS, gateway, definitions or application state.",
+    "Do not deploy the unauthenticated local loopback fixture to shared interfaces.",
+    "The exact two Server 0.17.1 archive editions are distinguished by their manifests; do not resolve same-name archives ambiguously."
   ],
   "kind": "article",
-  "version": "0.2",
+  "version": "0.4",
   "sphere": "wire-ui-builder",
   "authority": "project-continuity",
   "provenance": [
@@ -26,6 +28,14 @@
       "sha256": "a8ca9460297bab286cadf42193d5058779468c49faf3b88caf2351422632f1cf",
       "member": "wire_ui_builder_v0.6/HTTP_FRONT_QUALIFICATION.md",
       "claim": "Development/recovery evidence; does not supersede the accepted v0.11 executable baseline."
+    },
+    {
+      "artifact": "wire_ui_builder_v0.12-dev4-estate.zip",
+      "sha256": "4db41abd0d1d95da071b720ad3940bf861286e19fb0e459a0d21a7d8be14db4a",
+      "member": "wire_ui_builder_v0.12-dev4-estate/ESTATE_COMPATIBILITY.md",
+      "git_commit": "c97b13d7568ab35cf89c17868197a63ea2c1edad",
+      "git_path": "autobuild/inbox/20261207T184207Z-CHATGPT-wire-ui-builder-v012-dev4-792418/package/ESTATE_COMPATIBILITY.md",
+      "claim": "Actual isolated topology with field qualification limits."
     }
   ]
 }

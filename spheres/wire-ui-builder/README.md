@@ -1,19 +1,21 @@
-# Wire UI Builder engineering sphere v0.3
+# Wire UI Builder engineering sphere v0.4
 
-Historical executable baseline:
-- Wire UI Builder v0.11
-- artifact `wire_ui_builder_v0.11.zip`
-- SHA-256 `dd48908e49e8ee00c94f931c3a1cfdfc8d5324e2e0fbf64e2cdd7d82c510ad3f`
+Current development candidate: **Wire UI Builder v0.12-dev4-estate**
+- Local executable and isolated integration qualification: PASS (48 PASS lines)
+- Autobuild core source-admission: PASS; published to Git main
+- Exact [source package](https://github.com/animatedads/alchemy/tree/c97b13d7568ab35cf89c17868197a63ea2c1edad/autobuild/inbox/20261207T184207Z-CHATGPT-wire-ui-builder-v012-dev4-792418/package)
+- Git package tree: `60011d387183c220f71fe4a3a3f4f0d82b083727`
+- Ready commit: `c97b13d7568ab35cf89c17868197a63ea2c1edad`
+- Package ZIP SHA-256: `4db41abd0d1d95da071b720ad3940bf861286e19fb0e459a0d21a7d8be14db4a`
+- Autobuild: `20261207T184207Z-CHATGPT-wire-ui-builder-v012-dev4-792418` (PASS; [receipt](https://github.com/animatedads/alchemy/blob/main/autobuild/receipts/20261207T184207Z-CHATGPT-wire-ui-builder-v012-dev4-792418.json))
+- WIRE-UI-DESIGN/0.7 and WIRE-UI/0.1
 
-Current integration evidence:
-- `wire_ui_builder_v0.12-dev1.zip`
-- SHA-256 `73dea2f650dddeba862b8402b52b0a7c97d6d385b970ebaf746814174aa3b88c`
-- contract `WIRE-UI-DESIGN/0.7`
+Accepted historical broader executable baseline: v0.11.
+Dev1 integration, dev2 readiness and dev3 estate evidence remain historical.
+The identical source tree is [published to main](https://github.com/animatedads/alchemy/tree/main/packages/wire_ui_builder_v0.12-dev4-estate). Source admission is not acceptance of an estate deployment.
 
-Current Builder readiness candidate:
-- `wire_ui_builder_v0.12-dev2-readiness.zip`
-- SHA-256 `1660178dc73674de9968f3372c2d3a7ead1cfb1a325c7a22e0f5af0651738623`
+Exact closure, compatibility repairs, test transcripts and reproduction are in the package's ESTATE_COMPATIBILITY.md and VALIDATION_DEV4_* reports.
+Both Server 0.17.1 editions passed; JS 0.4-dev6 qualified, dev7 refused as incompatible.
+**WEB-READINESS remains OPEN**: real Chromium, deployed HTTPS/WSS, auth/roles and the existing estate workstation path have not been qualified. REQ-00003491 was NOT_RUN.
 
-The readiness candidate rebases only browser state decoding and staged readiness onto v0.12-dev1. It preserves v0.12 row-collection semantics and is not a live-host qualification claim.
-
-This sphere is documentation/continuity, not a replacement executable package.
+This sphere documents engineering continuity; it is not an executable package or installation instruction.

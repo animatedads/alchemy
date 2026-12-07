@@ -2,15 +2,17 @@
   "id": "wire-ui-builder.qualification",
   "title": "Qualification and readiness claims",
   "section": "qualification",
-  "summary": "v0.12-dev2-readiness passes local browser composition, qualified journey-state decoding, staged session-readiness, Web shell, syntax, manifest and ZIP integrity checks over the exact v0.12-dev1 source tree. No ooRexx executable was present in the authoring environment, and no live Node-to-ooRexx HTTP-front or authoritative browser semantic roundtrip is claimed.",
+  "summary": "Dev4 isolated local qualification produced 48 PASS results with ooRexx 5.3.0 r13196, both exact Server 0.17.1 editions, Queue Fabric 0.9-dev6, Web Gateway 0.2 and JS 0.4-dev6. All six perspectives and semantic actions passed. The real BrowserRenderer was exercised using a minimal DOM fixture; Chromium and deployed HTTPS/WSS/authentication were NOT RUN. Autobuild core source-admission was locally reproduced; remote receipt is separate. Autobuild returned PASS for core/offline Web source admission and published the identical source tree to main; this is not field deployment acceptance.",
   "invariants": [
     "Keep WEB-READINESS open until authoritative snapshot/render/action evidence exists on a real host.",
     "Do not report WebSocket connected as Live/View ready.",
     "Do not claim full v0.12 executable qualification from browser-only checks.",
-    "SOURCE-working/DESIGN-empty remains a state/definition/composition diagnostic until live evidence identifies the exact failure."
+    "Do not equate DOM fixture evidence with real browser rendering or deployed field qualification.",
+    "November REQ-00003491 was NOT_RUN; prior Autobuild submission failed preparation, not Builder testing.",
+    "The source-admission contract covers core Rexx and offline Web tests only. Even its PASS leaves WEB-READINESS open."
   ],
   "kind": "article",
-  "version": "0.3",
+  "version": "0.4",
   "sphere": "wire-ui-builder",
   "authority": "project-continuity",
   "provenance": [
@@ -18,13 +20,21 @@
       "artifact": "wire_ui_builder_v0.12-dev1.zip",
       "sha256": "73dea2f650dddeba862b8402b52b0a7c97d6d385b970ebaf746814174aa3b88c",
       "member": "wire_ui_builder_v0.12-dev1/VALIDATION.txt",
-      "claim": "Current integration evidence baseline."
+      "claim": "Historical integration evidence baseline."
     },
     {
       "artifact": "wire_ui_builder_v0.12-dev2-readiness.zip",
       "sha256": "1660178dc73674de9968f3372c2d3a7ead1cfb1a325c7a22e0f5af0651738623",
       "member": "wire_ui_builder_v0.12-dev2-readiness/VALIDATION_READINESS_DEV2.txt",
       "claim": "Browser readiness/state parser candidate; live qualification not claimed."
+    },
+    {
+      "artifact": "wire_ui_builder_v0.12-dev4-estate.zip",
+      "sha256": "4db41abd0d1d95da071b720ad3940bf861286e19fb0e459a0d21a7d8be14db4a",
+      "member": "wire_ui_builder_v0.12-dev4-estate/VALIDATION.txt",
+      "git_commit": "c97b13d7568ab35cf89c17868197a63ea2c1edad",
+      "git_path": "autobuild/inbox/20261207T184207Z-CHATGPT-wire-ui-builder-v012-dev4-792418/package/VALIDATION.txt",
+      "claim": "Current local qualification and explicitly open gates."
     }
   ]
 }
