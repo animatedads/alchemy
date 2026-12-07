@@ -1,0 +1,39 @@
+{
+  "id": "cornerman-code-assist.zones",
+  "sphere": "cornerman-code-assist",
+  "kind": "article",
+  "version": "0.1-dev2",
+  "section": "architecture",
+  "authority": "project-artifact",
+  "title": "Reuse ApplicationAuthorization and the shared zone book",
+  "summary": "REQ-00008461 sealed the zone contract before code. CaTenantIndex digest binds tenant+generation and exact serialized shard bytes. CaQueryRoutes specifies six fixed data-required actions into public PROTECTED CaQuerySurface methods, using actual Secured Dispatch dev6 ApplicationAuthorization and StorageZoneBook from Memory Fabric candidate8. Test permitted GB; denied US, bad digest, missing data (including STATS), invalid credential, wrong tenant role and locked direct gateway. Native Crypto provider recorded 41 completed and zero failures. Trusted contextFor must resolve actual index ref, principal, routes, footprints and policy; synthetic test evidence is not deployed host security.",
+  "invariants": [
+    "Never homebrew another permission or geography evaluator.",
+    "No raw graph, index, policy book, caller-selected tenant, arbitrary path or digest escapes to a gateway.",
+    "ZONE_DENIED before query packet."
+  ],
+  "provenance": [
+    {
+      "artifact": "packages/oorexx_cornerman_code_assist_v0.1-dev2/tests/zones/expected.txt",
+      "sha256": "6f8dd85fc10f0a413b1ce806341639f861527b00d386642a143dae25dc4931e2"
+    },
+    {
+      "artifact": "packages/oorexx_cornerman_code_assist_v0.1-dev2/src/CodeAssistAuthorization.cls",
+      "sha256": "5b7bedcad864f4d5ed5dc40c1d8367c4c92f68aab4530ee0289cdba9984bf775"
+    },
+    {
+      "artifact": "packages/oorexx_cornerman_code_assist_v0.1-dev2/tests/zones/NATIVE-RESULTS.txt",
+      "sha256": "1c42253016ef7dbc26ca73f8725276a7c14726f5e24028914721c634ebe5cc19"
+    },
+    {
+      "artifact": "packages/oorexx_cornerman_code_assist_v0.1-dev2/CODE_ASSIST_SPEC.md",
+      "sha256": "d5347bae7f2b550d23edd3758841ba240b0e090432d686f414cd497a1fb99f72"
+    }
+  ],
+  "related": [
+    "cornerman-code-assist.start",
+    "cornerman-code-assist.precision",
+    "cornerman-code-assist.dev8",
+    "cornerman-code-assist.workflow"
+  ]
+}
