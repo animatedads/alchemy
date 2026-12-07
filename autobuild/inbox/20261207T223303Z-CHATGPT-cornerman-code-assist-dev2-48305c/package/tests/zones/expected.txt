@@ -1,0 +1,8 @@
+Code-Assist zone integration qualification, against Secured Dispatch dev6 and shared StorageZoneBook, pre-implementation.
+Z01 Index is keyed by tenant+generation and digest of the exact ordered immutable serialized shard bytes. A different generation or shard content yields different digest. No separate geography or authorization evaluator.
+Z02 Each query is a distinct public PROTECTED surface method; fixed dataRequired=.true routes, tenant-scoped trusted registry, no arbitrary selector for method dispatch or filesystem paths.
+Z03 Actual ApplicationAuthorization invocation on a permitted GB route and known digest returns same ranked query proof as local graph.
+Z04 Same role and object but US route for GB index returns ZONE_DENIED, no query packet.
+Z05 Wrong index digest or missing data record returns ZONE_DENIED; no result.
+Z06 Invalid credential or missing tenant role cannot query; no result. Direct send from a locked gateway package cannot reach protected query.
+Z07 No production gateway deployment or cross-zone routing claim; qualification tests real dispatch, real shared zone book and synthetic trusted identities, route evidence and index. Live trusted server context and authorization provisioning remain integration-owned.
