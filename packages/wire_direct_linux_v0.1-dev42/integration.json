@@ -1,0 +1,33 @@
+{
+  "schema": "alchemy.autobuild.integration/0.3",
+  "package": {"name": "wire_direct_linux", "version": "0.1-dev42", "kind": "oorexx"},
+  "working_directory": ".",
+  "environment": {
+    "set": {
+      "WIRE_CONFORMANCE_ROOT": "${REPO_ROOT}/packages/wire_ui_renderer_conformance_v0.4",
+      "WIRE_SERVER_SRC": "${REPO_ROOT}/packages/wire_ui_server_v0.17/src",
+      "ALCHEMY_OBJECTS_SRC": "${REPO_ROOT}/packages/alchemy_objects_v0.8/src",
+      "CRYPTO_SRC": "${REPO_ROOT}/packages/oorexx_crypto_v0.8.5/src",
+      "IMAP_SRC": "${REPO_ROOT}/packages/oorexx_imap/src"
+    },
+    "rexx_path": {
+      "mode": "replace",
+      "entries": [
+        "${PACKAGE_ROOT}/rexx",
+        "${REPO_ROOT}/packages/wire_ui_server_v0.17/src",
+        "${REPO_ROOT}/packages/alchemy_objects_v0.8/src",
+        "${REPO_ROOT}/packages/oorexx_crypto_v0.8.5/src",
+        "${REPO_ROOT}/packages/oorexx_imap/src"
+      ],
+      "require_entries": true
+    },
+    "require_dirs": ["WIRE_CONFORMANCE_ROOT", "WIRE_SERVER_SRC", "ALCHEMY_OBJECTS_SRC", "CRYPTO_SRC", "IMAP_SRC"],
+    "report": ["WIRE_CONFORMANCE_ROOT", "WIRE_SERVER_SRC", "ALCHEMY_OBJECTS_SRC", "CRYPTO_SRC", "IMAP_SRC"]
+  },
+  "tests": [
+    {"name": "manifest", "argv": ["sha256sum", "-c", "MANIFEST.sha256"], "timeout_seconds": 60},
+    {"name": "direct-renderer-regression", "argv": ["sh", "scripts/build.sh"], "timeout_seconds": 180},
+    {"name": "estate-native-callback-server-roundtrip", "argv": ["sh", "scripts/qualify-estate.sh"], "timeout_seconds": 180}
+  ],
+  "publish": {"tree": {"source": ".", "path": "packages/wire_direct_linux_v0.1-dev42"}}
+}
