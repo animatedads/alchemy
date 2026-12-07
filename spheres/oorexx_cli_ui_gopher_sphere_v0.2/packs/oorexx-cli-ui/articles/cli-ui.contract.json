@@ -1,0 +1,49 @@
+{
+  "kind": "article",
+  "id": "cli-ui.contract",
+  "version": "0.2",
+  "sphere": "oorexx-cli-ui",
+  "title": "Semantic terminal presentation and ownership",
+  "summary": "The ooRexx application owns identity, document revisions, commands and authorization. Semantic models are bounded document/table/detail/form/prompt/action projections. Headless and ANSI receive the same projection. Native C/C++ owns only ANSI encoding, byte transport, input decoding and geometry; its ABI is 2 (zero-based native coordinates, one-based Rexx coordinates). Dev14 bounded text geometry is measured in terminal cells, with UTF-8 scalar-safe clipping and cell-based prompt caret. The model caret remains a one-based byte offset. Native TEXT codepoint is a Unicode scalar; use CliUiAnsiRenderer~keyText(key) to encode it into UTF-8 bytes.",
+  "authority": "implementation-record",
+  "section": "architecture",
+  "topics": [
+    "semantic-ui",
+    "ooRexx",
+    "estate"
+  ],
+  "procedure": [
+    "Use CliUiTableModel selection identity rather than row position.",
+    "Render through CliUiScreenProjection; allocate disjoint content regions and reserved status/prompt rows.",
+    "Map semantic keys to application commands via CliUiActionMap.",
+    "Use CliUiTextGeometry for bounded screen cell width, clipping and scalar encoding. Unicode 15.0.0 fixed tables in Rexx and C share a generated provenance."
+  ],
+  "invariants": [
+    "No alternate screen, mouse capture, bracketed-paste takeover or process-global terminal mode changes.",
+    "No parallel widget hierarchy or business rules in C.",
+    "Fields, labels, selection identities, bounded prompts and caret are semantic state.",
+    "No promise of grapheme segmentation, ambiguous-width shaping, or Unicode source editor cursor/selection. ASCII is compatible."
+  ],
+  "provenance": [
+    {
+      "artifact": "animatedads/alchemy@main",
+      "member": "packages/oorexx_cli_ui_v0.1-dev14/docs/ARCHITECTURE.md",
+      "claim": "Renderer boundary"
+    },
+    {
+      "artifact": "animatedads/alchemy@main",
+      "member": "packages/oorexx_cli_ui_v0.1-dev14/docs/DEV14_CHANGELOG.md",
+      "claim": "Unicode scalar geometry scope"
+    },
+    {
+      "artifact": "animatedads/alchemy@main",
+      "member": "packages/oorexx_cli_ui_v0.1-dev14/rexx/CliUiScreen.cls",
+      "claim": "Composite screen region allocation"
+    },
+    {
+      "artifact": "animatedads/alchemy@main",
+      "member": "packages/oorexx_cli_ui_v0.1-dev14/include/oorexx_cli_ui.h",
+      "claim": "Host-neutral ANSI ABI 2"
+    }
+  ]
+}

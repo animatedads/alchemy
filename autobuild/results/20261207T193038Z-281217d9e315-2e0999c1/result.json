@@ -1,0 +1,104 @@
+{
+  "artifact_path": "autobuild/artifacts/oorexx_cli_ui_gopher_sphere/0.2/281217d9e315ce2b3983de9e40d42a9916a960c4769be35de5e33967e429cce0.zip",
+  "package": {
+    "kind": "oorexx",
+    "name": "oorexx_cli_ui_gopher_sphere",
+    "version": "0.2"
+  },
+  "published_tree": "spheres/oorexx_cli_ui_gopher_sphere_v0.2",
+  "run": {
+    "elapsed_ms": 3971.844,
+    "ended_at": "2026-12-07T19:30:42.129Z",
+    "started_at": "2026-12-07T19:30:38.157Z"
+  },
+  "run_id": "20261207T193038Z-281217d9e315-2e0999c1",
+  "runner": {
+    "started_at": "2026-12-04T19:04:49.804Z",
+    "started_ns": 1796411089804256074
+  },
+  "schema": "alchemy.autobuild.result/0.5",
+  "source": {
+    "arrival_ns": null,
+    "ctime_ns": null,
+    "filename": null,
+    "kind": "git-branch",
+    "mtime_ns": null,
+    "sha256": "281217d9e315ce2b3983de9e40d42a9916a960c4769be35de5e33967e429cce0",
+    "size": 10193,
+    "source_branch": "autobuild-submit/20261207T192948Z-CHATGPT-oorexx_cli_ui_gopher_sphere-v0.2-e0d053",
+    "source_commit": "d43c4673f967407d57916d46418b7e4485337c9b",
+    "source_path": "autobuild/inbox/20261207T192948Z-CHATGPT-oorexx_cli_ui_gopher_sphere-v0.2-e0d053/package",
+    "source_ref": "refs/remotes/origin/autobuild-submit/20261207T192948Z-CHATGPT-oorexx_cli_ui_gopher_sphere-v0.2-e0d053",
+    "submission_id": "20261207T192948Z-CHATGPT-oorexx_cli_ui_gopher_sphere-v0.2-e0d053",
+    "tree_sha256": "281217d9e315ce2b3983de9e40d42a9916a960c4769be35de5e33967e429cce0"
+  },
+  "status": "PASS",
+  "tests": [
+    {
+      "argv": [
+        "sha256sum",
+        "--check",
+        "--quiet",
+        "MANIFEST.sha256"
+      ],
+      "elapsed_ms": 2.489,
+      "ended_at": "2026-12-07T19:30:38.163Z",
+      "environment": {
+        "ALCHEMY_PACKAGE_ROOT": "/home/hc3/alchemy-autobuild/staging/run-s2burutx",
+        "ALCHEMY_REPO_ROOT": "/home/hc3/alchemy-autobuild/repo",
+        "PATH": "/opt/oorexx-5.3.0-beta-17d0d8c/bin:/usr/local/sbin:/usr/local/bin:/usr/sbin:/usr/bin",
+        "REXX_PATH": null
+      },
+      "name": "manifest",
+      "returncode": 0,
+      "started_at": "2026-12-07T19:30:38.161Z",
+      "status": "PASS",
+      "stderr_path": "autobuild/results/20261207T193038Z-281217d9e315-2e0999c1/logs/01-manifest.stderr.txt",
+      "stdout_path": "autobuild/results/20261207T193038Z-281217d9e315-2e0999c1/logs/01-manifest.stdout.txt",
+      "timed_out": false
+    },
+    {
+      "argv": [
+        "rexx",
+        "tests/check_sphere.rex",
+        "."
+      ],
+      "elapsed_ms": 10.639,
+      "ended_at": "2026-12-07T19:30:38.174Z",
+      "environment": {
+        "ALCHEMY_PACKAGE_ROOT": "/home/hc3/alchemy-autobuild/staging/run-s2burutx",
+        "ALCHEMY_REPO_ROOT": "/home/hc3/alchemy-autobuild/repo",
+        "PATH": "/opt/oorexx-5.3.0-beta-17d0d8c/bin:/usr/local/sbin:/usr/local/bin:/usr/sbin:/usr/bin",
+        "REXX_PATH": null
+      },
+      "name": "sphere-structure",
+      "returncode": 0,
+      "started_at": "2026-12-07T19:30:38.163Z",
+      "status": "PASS",
+      "stderr_path": "autobuild/results/20261207T193038Z-281217d9e315-2e0999c1/logs/02-sphere-structure.stderr.txt",
+      "stdout_path": "autobuild/results/20261207T193038Z-281217d9e315-2e0999c1/logs/02-sphere-structure.stdout.txt",
+      "timed_out": false
+    },
+    {
+      "argv": [
+        "sh",
+        "tests/test_notnotes_consumer.sh"
+      ],
+      "elapsed_ms": 3950.982,
+      "ended_at": "2026-12-07T19:30:42.125Z",
+      "environment": {
+        "ALCHEMY_PACKAGE_ROOT": "/home/hc3/alchemy-autobuild/staging/run-s2burutx",
+        "ALCHEMY_REPO_ROOT": "/home/hc3/alchemy-autobuild/repo",
+        "PATH": "/opt/oorexx-5.3.0-beta-17d0d8c/bin:/usr/local/sbin:/usr/local/bin:/usr/sbin:/usr/bin",
+        "REXX_PATH": null
+      },
+      "name": "dev14-accepted-evidence-and-notnotes-reproduction",
+      "returncode": 0,
+      "started_at": "2026-12-07T19:30:38.174Z",
+      "status": "PASS",
+      "stderr_path": "autobuild/results/20261207T193038Z-281217d9e315-2e0999c1/logs/03-dev14-accepted-evidence-and-notnotes-reproduction.stderr.txt",
+      "stdout_path": "autobuild/results/20261207T193038Z-281217d9e315-2e0999c1/logs/03-dev14-accepted-evidence-and-notnotes-reproduction.stdout.txt",
+      "timed_out": false
+    }
+  ]
+}
