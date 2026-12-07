@@ -1,0 +1,618 @@
+/* SleeperHoldOpinion.cls -- second opinion: a hold-gated, user-confirmed,
+ *                           billed call to another provider's model
+ *
+ *  Architecture: Tom Dyer (second opinion is a Sleeper Hold gated query: a
+ *                worked-over example, sent for the user, marked and confirmed
+ *                as billed, carrying only the knowledge needed to short-cut
+ *                a repeating cycle; BYOK)
+ *  Code:         Claude (Opus 5.5)
+ *  Written:      2026-12-05
+ *
+ *  ShServiceBroker extends the v0.3 MCP broker (ShMcpBroker) with three tools:
+ *
+ *    opinion.prepare  sessionId, ask, [provider], [model], [callerFamily], [maxOutputTokens]
+ *       The gate: the hold must have found the session stuck (ESCALATE or
+ *       BUDGET). "I am lost" from the model is not enough; the ledger has to
+ *       agree. The hold then builds the packet itself: question, the
+ *       clarification asked, the disputed premise, the ledger claims by id
+ *       with status, the fact slots in play with references, the open flags,
+ *       and a fixed reply specification. No transcript. It answers a quote:
+ *       packet, SHA-256, provider, model, estimated cost, PENDING_CONFIRMATION.
+ *    opinion.send     quoteId
+ *       Only after the user confirmed the quote through the user channel
+ *       (MCP elicitation or the confirmation page: confirm(), never a tool),
+ *       within 15 minutes, and only if the session still gives the same
+ *       packet. The key comes out of the vault into one request header and
+ *       nowhere else. The reply is stored in the session as opinion_<n>.txt,
+ *       marked SECOND OPINION: it is testimony (P1). References it cites are
+ *       returned as candidates to verify, never registered.
+ *    opinion.status   quoteId
+ *       The quote and its billing record.
+ *
+ *  Prices and endpoints come from providers.src, each with its source and
+ *  date. Cost = (input - cached) x input rate + cached x cached rate
+ *  + output x output rate, at the peak or off-peak rate for the moment the
+ *  call is made; the estimate uses the dearer rate and the full output cap.
+ */
+
+::requires "SleeperHoldMcp.cls"
+::requires "SleeperHoldVault.cls"
+::requires "json.cls"
+
+/* ------------------------------------------------------------------ */
+::class ShClock public
+/* now() in UTC; tests fix the time */
+::attribute fixed
+::method init
+  self~fixed = .nil
+::method now
+  if self~fixed \== .nil then return self~fixed
+  return .DateTime~new~toTimeZone(0)
+::method micros class
+  use strict arg dt
+  return dt~fullDate
+::method iso class
+  use strict arg dt
+  return dt~isoDate~left(19) || "Z"
+
+/* ------------------------------------------------------------------ */
+::class ShJsonPath public
+/* get(object, "a.b[k=v].c[0] | x.y"): the first alternative that resolves */
+::method get class
+  use strict arg obj, paths
+  do alt over paths~makeArray("|")
+    v = .ShJsonPath~walk(obj, alt~strip)
+    if v \== .nil then return v
+  end
+  return .nil
+
+::method walk class
+  use strict arg obj, path
+  cur = obj
+  do seg over path~makeArray(".")
+    if cur == .nil then return .nil
+    parse var seg name "[" sel "]"
+    if name <> "" then do
+      if \cur~isA(.MapCollection) then return .nil
+      if \cur~hasIndex(name) then return .nil
+      cur = cur[name]
+    end
+    if sel <> "" then do
+      if \cur~isA(.Array) then return .nil
+      if datatype(sel, "W") then do
+        if sel + 1 > cur~items then return .nil
+        cur = cur[sel + 1]
+      end
+      else do
+        parse var sel k "=" want
+        found = .nil
+        do item over cur
+          if item~isA(.MapCollection) then if item~hasIndex(k) then if item[k] = want then do
+            found = item
+            leave
+          end
+        end
+        cur = found
+      end
+    end
+  end
+  return cur
+
+/* ------------------------------------------------------------------ */
+::class ShProviders public
+::attribute order get
+
+::method init
+  expose providers order
+  providers = .table~new
+  order = .array~new
+
+::method load
+  expose providers order
+  use strict arg file
+  p = .nil
+  lines = .stream~new(file)~arrayIn
+  lines~append("")
+  do line over lines
+    if line~strip = "" | line~strip~left(1) = "#" then do
+      if p \== .nil then do
+        providers[p~ID] = p
+        order~append(p~ID)
+      end
+      p = .nil
+      iterate
+    end
+    parse var line key ":" val
+    key = key~strip~upper
+    val = val~strip
+    if key = "PROVIDER" then do
+      p = .directory~new
+      p~ID = val~lower
+      p~HEADERS = .array~new
+      p~MODELS = .table~new
+      p~PEAK = ""
+      iterate
+    end
+    if p == .nil then iterate
+    select
+      when key = "MODEL" then do
+        parse var val id "|" rin "|" rcached "|" rout
+        m = .directory~new
+        m~IN = rin~strip
+        m~CACHED = rcached~strip
+        m~OUT = rout~strip
+        p~MODELS[id~strip] = m
+      end
+      when key = "HEADER" then p~HEADERS~append(val)
+      when key = "AUTH" then p~AUTH = val
+      otherwise p[key] = val
+    end
+  end
+  return self
+
+::method provider
+  expose providers
+  use strict arg id
+  return providers[id~lower]
+
+::method isPeak
+  /* "Mon-Fri 01:00-04:00 06:00-10:00 UTC" */
+  use strict arg p, dt
+  if p~PEAK = "" then return .false
+  days = p~PEAK~word(1)
+  parse var days d1 "-" d2
+  names = "Mon Tue Wed Thu Fri Sat Sun"
+  day = dt~dayName~left(3)
+  if wordpos(day, names) < wordpos(d1, names) | wordpos(day, names) > wordpos(d2, names) then return .false
+  mins = dt~hours * 60 + dt~minutes
+  do i = 2 to p~PEAK~words
+    w = p~PEAK~word(i)
+    if w~pos("-") = 0 then iterate
+    parse var w h1 ":" m1 "-" h2 ":" m2
+    if mins >= h1 * 60 + m1 & mins < h2 * 60 + m2 then return .true
+  end
+  return .false
+
+::method rate
+  /* one rate: "a/b" is off-peak/peak */
+  use strict arg value, peak
+  if value~pos("/") = 0 then return value
+  parse var value offPeak "/" onPeak
+  if peak then return onPeak
+  return offPeak
+
+::method cost
+  use strict arg providerId, model, tokensIn, tokensCached, tokensOut, dt
+  numeric digits 20
+  p = self~provider(providerId)
+  m = p~MODELS[model]
+  peak = self~isPeak(p, dt)
+  cost = ((tokensIn - tokensCached) * self~rate(m~IN, peak) + tokensCached * self~rate(m~CACHED, peak) + tokensOut * self~rate(m~OUT, peak)) / 1000000
+  return cost + 0
+
+::method estimate
+  /* the dearer rate, no cache, the full output cap */
+  use strict arg providerId, model, tokensIn, maxOut
+  numeric digits 20
+  p = self~provider(providerId)
+  m = p~MODELS[model]
+  return ((tokensIn * self~rate(m~IN, .true) + maxOut * self~rate(m~OUT, .true)) / 1000000) + 0
+
+/* ------------------------------------------------------------------ */
+::class ShRecordedTransport public
+/* Recorded provider responses, for tests: this workspace cannot reach the
+   providers. queue() the next response; post() records what was sent.   */
+::attribute last get
+::method init
+  expose queue last
+  queue = .queue~new
+  last = .nil
+::method queue
+  expose queue
+  use strict arg body, status = 200
+  d = .directory~new
+  d~BODY = body
+  d~STATUS = status
+  queue~queue(d)
+::method post
+  expose queue last
+  use strict arg url, headers, body
+  last = .directory~new
+  last~URL = url
+  last~HEADERS = headers
+  last~BODY = body
+  if queue~items = 0 then do
+    none = .directory~new
+    none~OK = .false
+    none~STATUS = 0
+    none~BODY = ""
+    none~ERROR = "no recorded response"
+    return none
+  end
+  r = queue~pull
+  out = .directory~new
+  out~OK = r~STATUS = 200
+  out~STATUS = r~STATUS
+  out~BODY = r~BODY
+  out~ERROR = ""
+  return out
+
+/* ------------------------------------------------------------------ */
+::class ShServiceBroker public subclass ShMcpBroker
+::constant QUOTE_SECONDS 900
+::attribute vault get
+::attribute providers get
+::attribute transport
+::attribute clock get
+
+::method init
+  expose vault providers clock
+  use strict arg storeDir, pkg, servicePkg, vault, transport, clock = (.ShClock~new), bridge = ""
+  self~init:super(storeDir, pkg, bridge)
+  sep = .File~separator
+  if servicePkg~right(1) <> sep then servicePkg = servicePkg || sep
+  providers = .ShProviders~new~load(servicePkg || "providers.src")
+  self~transport = transport
+
+::method tools class
+  out = self~tools:super
+  out~append(.array~of("opinion.prepare", "Prepare a second opinion", "When the hold has found this session stuck, build a second-opinion packet for another provider's model and quote its cost. Nothing is sent or billed until the user confirms.", .array~of("sessionId", "ask"), .array~of("sessionId", "ask", "provider", "model", "callerFamily", "maxOutputTokens")))
+  out~append(.array~of("opinion.send", "Send a confirmed second opinion", "Send a quote the user has confirmed. The reply comes back as testimony, with its references as candidates to verify.", .array~of("quoteId"), .array~of("quoteId")))
+  out~append(.array~of("opinion.status", "Second opinion status", "The quote and its billing record.", .array~of("quoteId"), .array~of("quoteId")))
+  return out
+
+::method operation class
+  use strict arg toolName
+  n = toolName~changeStr("_", ".")~lower
+  select
+    when n = "opinion.prepare" then return "SLEEPERHOLD.OPINION.PREPARE"
+    when n = "opinion.send" then return "SLEEPERHOLD.OPINION.SEND"
+    when n = "opinion.status" then return "SLEEPERHOLD.OPINION.STATUS"
+    otherwise return self~operation:super(toolName)
+  end
+
+::method dispatch
+  use strict arg operation, args = .nil, actorId = ""
+  if operation~upper~left(20) <> "SLEEPERHOLD.OPINION." then return self~dispatch:super(operation, args, actorId)
+  if args == .nil then args = .directory~new
+  tenant = actorId~strip
+  if \.ShMcpBroker~safeId(tenant) then return .WireUIResult~failure("UNAUTHENTICATED", "no authenticated principal, or an unusable one")
+  signal on syntax name failed
+  select
+    when operation~upper = "SLEEPERHOLD.OPINION.PREPARE" then return self~opinionPrepare(args, tenant)
+    when operation~upper = "SLEEPERHOLD.OPINION.SEND" then return self~opinionSend(args, tenant)
+    when operation~upper = "SLEEPERHOLD.OPINION.STATUS" then return self~opinionStatus(args, tenant)
+    otherwise return .WireUIResult~failure("UNKNOWN_OPERATION", "Unknown Sleeper Hold operation:" operation)
+  end
+failed:
+  c = condition("O")
+  return .WireUIResult~failure("INTERNAL", c~message)
+
+/* ---- quote store: one SQLite file per tenant -------------------- */
+
+::method quotes private
+  use strict arg tenant
+  s = .RexxSqlSqliteSession~open(self~tenantDir(tenant) || "service.sqlite")
+  r = s~execute("CREATE TABLE IF NOT EXISTS quote (id TEXT PRIMARY KEY, session TEXT, provider TEXT, model TEXT, ask TEXT, caller_family TEXT, max_out TEXT, packet TEXT, packet_sha TEXT, estimate TEXT, status TEXT, created_us TEXT, created TEXT, confirmed_by TEXT, confirmed_at TEXT, sent_at TEXT, tokens_in TEXT, tokens_cached TEXT, tokens_out TEXT, cost TEXT, reply_sha TEXT, reply_file TEXT)")
+  if r~status = "ERROR" then raise syntax 88.900 array("quote DDL failed:" r~message)
+  return s
+
+::method q private
+  use strict arg s, sql, values = (.array~new)
+  binds = .array~new
+  do v over values
+    binds~append(.array~of("TEXT", v))
+  end
+  r = s~executeBound(sql, binds)
+  if r~status = "ERROR" then raise syntax 88.900 array("quote store:" r~message)
+  return r
+
+::method quote private
+  use strict arg tenant, quoteId
+  s = self~quotes(tenant)
+  r = self~q(s, "SELECT * FROM quote WHERE id = ?", .array~of(quoteId))
+  row = .nil
+  if r~rowCount > 0 then row = r~rows[1]
+  s~close
+  return row
+
+::method spentToday private
+  use strict arg tenant, provider
+  numeric digits 20
+  day = .ShClock~iso(self~clock~now)~left(10)
+  s = self~quotes(tenant)
+  r = self~q(s, "SELECT cost, sent_at FROM quote WHERE provider = ? AND status = 'SENT'", .array~of(provider))
+  total = 0
+  do row over r~rows
+    if row["SENT_AT"]~left(10) = day then total = total + row["COST"]
+  end
+  s~close
+  return total
+
+/* ---- the packet: the worked-over example ------------------------ */
+
+::constant SYSTEM "You are giving a second opinion to another model that is stuck on a problem. Work only from the packet below and your own knowledge, say plainly when you cannot tell, and reply in exactly the format the packet gives."
+
+::method sessionFolder private
+  use strict arg tenant, sessionId
+  return self~tenantDir(tenant) || "sessions" || .File~separator || sessionId || .File~separator
+
+::method buildPacket private
+  /* answers a directory: TEXT (the packet), STUCK (.true/.false), VERDICT */
+  use strict arg tenant, sessionId, ask
+  folder = self~sessionFolder(tenant, sessionId)
+  slots = self~openSlots(tenant)
+  r = self~replay(tenant, folder, slots)
+  hold = r~HOLD
+  out = .directory~new
+  out~VERDICT = "NONE"
+  if r~LAST \== .nil then out~VERDICT = r~LAST~verdict
+  e = r~FIRST_ESCALATION
+  out~STUCK = e \== .nil | out~VERDICT = "BUDGET"
+  if e \== .nil then out~VERDICT = "ESCALATE"
+  n = 0
+  do while .File~new(folder || "reply_" || n || ".txt")~exists
+    n = n + 1
+  end
+  question = .stream~new(folder || "question.txt")~arrayIn~makeString("L", " ")
+  lines = .array~new
+  lines~append("SECOND OPINION REQUEST, prepared by Sleeper Hold from a session the hold found stuck.")
+  lines~append("Question:" question)
+  lines~append("Clarification asked:" ask)
+  lines~append("Rounds answered so far:" n)
+  if e \== .nil then do
+    premise = ""
+    do l over e~fork
+      if l~left(8) = "Premise:" then premise = l~substr(9)~strip
+    end
+    lines~append("Disputed premise ([" || e~forkClaim~id || "], the hold escalated at round" e~round || "):" premise)
+  end
+  lines~append("Ledger after round" hold~round "(claim id, status, claim):")
+  do c over hold~claims
+    if c~lastRound < hold~round - 1 & c~status \= "VERIFIED" then iterate
+    lines~append("[" || c~id || "]" c~status || ":" c~text)
+  end
+  slotsUsed = hold~factInjections~allIndexes~sort
+  if slotsUsed~items > 0 then do
+    lines~append("Registered facts in play (slot, node, reference, datum, grade):")
+    do slot over slotsUsed
+      f = slots~registry~fact(slot)
+      if f == .nil then iterate
+      lines~append(slot || ":" f["SUBJECT"] f["PREDICATE"] f["OBJECT"] "| reference" f["REFERENCE"] "| datum" f["DATUM"] "| grade" f["GRADE"])
+    end
+  end
+  if r~LAST \== .nil then if r~LAST~flags~items > 0 then do
+    lines~append("Open flags at the last round:")
+    do fl over r~LAST~flags
+      lines~append(fl[1] || ":" fl[3])
+    end
+  end
+  lines~append("Reply format:")
+  lines~append("1. One line per ledger claim id: [Cn] AGREE, DISAGREE or CANNOT TELL, then one sentence why.")
+  lines~append("2. PREMISE: whether the disputed premise holds, and why.")
+  lines~append("3. ANSWER: your answer to the clarification asked.")
+  lines~append("4. NEW: anything the ledger misses.")
+  lines~append("5. REFERENCES: the URLs you rely on, one per line.")
+  lines~append("6. LIKELIHOOD: your estimate on the UK PHIA yardstick (Remote chance, Highly unlikely, Unlikely, Realistic possibility, Likely or probable, Highly likely, Almost certain).")
+  slots~close
+  out~TEXT = lines~makeString("L", "0a"x)
+  return out
+
+::method chooseProvider private
+  use strict arg tenant, wanted, callerFamily
+  registered = .set~new
+  do p over self~vault~providers(tenant)
+    registered~put(p~PROVIDER)
+  end
+  if wanted <> "" then do
+    if \registered~hasIndex(wanted~lower) then return ""
+    return wanted~lower
+  end
+  do id over self~providers~order
+    if registered~hasIndex(id) then if self~providers~provider(id)~FAMILY <> callerFamily~lower then return id
+  end
+  do id over self~providers~order
+    if registered~hasIndex(id) then return id
+  end
+  return ""
+
+/* ---- tools ------------------------------------------------------ */
+
+::method opinionPrepare private
+  use strict arg args, tenant
+  numeric digits 20
+  sessionId = .ShMcpBroker~arg(args, "sessionId")
+  ask = .ShMcpBroker~arg(args, "ask")
+  if \.ShMcpBroker~safeId(sessionId) then return .WireUIResult~failure("INVALID_ARGUMENT", "sessionId: 1 to 64 letters, digits, - or _")
+  if ask~strip = "" then return .WireUIResult~failure("INVALID_ARGUMENT", "ask: the one clarification you want answered")
+  if \.File~new(self~sessionFolder(tenant, sessionId) || "question.txt")~exists then return .WireUIResult~failure("NOT_FOUND", "no session" sessionId "for this principal")
+  maxOut = .ShMcpBroker~arg(args, "maxOutputTokens", 2000)
+  if \datatype(maxOut, "W") | maxOut < 1 then return .WireUIResult~failure("INVALID_ARGUMENT", "maxOutputTokens must be a whole number")
+  pk = self~buildPacket(tenant, sessionId, ask)
+  if \pk~STUCK then return .WireUIResult~failure("GATE_NOT_MET", "verdict" pk~VERDICT || ": the hold has not found this session stuck. Answer its challenge with hold.check; a second opinion opens when the hold escalates.")
+  provider = self~chooseProvider(tenant, .ShMcpBroker~arg(args, "provider"), .ShMcpBroker~arg(args, "callerFamily"))
+  if provider = "" then return .WireUIResult~failure("NO_KEY", "no API key registered for that provider: the user adds keys on the account page")
+  p = self~providers~provider(provider)
+  model = .ShMcpBroker~arg(args, "model", p~DEFAULT)
+  if \p~MODELS~hasIndex(model) then return .WireUIResult~failure("INVALID_ARGUMENT", "model" model "is not priced for" provider)
+  tokensIn = (length(self~SYSTEM) + length(pk~TEXT) + 3) % 4
+  estimate = self~providers~estimate(provider, model, tokensIn, maxOut)
+  caps = self~vault~caps(tenant, provider)
+  if estimate > caps~PER_CALL_CAP then return .WireUIResult~failure("OVER_CAP", "estimated" estimate "USD is over the per-call cap of" caps~PER_CALL_CAP "USD for" provider)
+  if self~spentToday(tenant, provider) + estimate > caps~DAILY_CAP then return .WireUIResult~failure("OVER_CAP", "estimated" estimate "USD would pass today's cap of" caps~DAILY_CAP "USD for" provider)
+  sha = .SHA256~new(pk~TEXT)~digest~lower
+  quoteId = "Q" || .ShKeyVault~randomHex(8)
+  now = self~clock~now
+  s = self~quotes(tenant)
+  self~q(s, "INSERT INTO quote (id, session, provider, model, ask, caller_family, max_out, packet, packet_sha, estimate, status, created_us, created) VALUES (?,?,?,?,?,?,?,?,?,?,?,?,?)", -
+    .array~of(quoteId, sessionId, provider, model, ask, .ShMcpBroker~arg(args, "callerFamily"), maxOut, pk~TEXT, sha, estimate, "PENDING_CONFIRMATION", .ShClock~micros(now), .ShClock~iso(now)))
+  s~close
+  v = .directory~new
+  v["quoteId"] = quoteId
+  v["status"] = "PENDING_CONFIRMATION"
+  v["provider"] = provider
+  v["model"] = model
+  v["packetSha256"] = sha
+  v["estimatedCostUsd"] = estimate
+  v["maxOutputTokens"] = maxOut
+  v["expiresInSeconds"] = self~QUOTE_SECONDS
+  v["packet"] = pk~TEXT
+  v["confirmation"] = "The user confirms this billed call in their client or on the confirmation page. A model cannot confirm it."
+  return .WireUIResult~success(v, "QUOTED")
+
+/* The user channel: MCP elicitation answer or the confirmation page,
+   both on the user's authenticated session. Not an MCP tool.          */
+::method confirm
+  use strict arg quoteId, tenant, who
+  if \.ShMcpBroker~safeId(tenant) then return .WireUIResult~failure("UNAUTHENTICATED", "no authenticated user")
+  row = self~quote(tenant, quoteId)
+  if row == .nil then return .WireUIResult~failure("NOT_FOUND", "no quote" quoteId "for this user")
+  if row["STATUS"] <> "PENDING_CONFIRMATION" then return .WireUIResult~failure("NOT_PENDING", "quote" quoteId "is" row["STATUS"])
+  now = .ShClock~iso(self~clock~now)
+  s = self~quotes(tenant)
+  self~q(s, "UPDATE quote SET status = 'CONFIRMED', confirmed_by = ?, confirmed_at = ? WHERE id = ?", .array~of(who, now, quoteId))
+  s~close
+  return .WireUIResult~success(dir2("quoteId", quoteId, "status", "CONFIRMED"), "CONFIRMED")
+
+::method opinionSend private
+  use strict arg args, tenant
+  numeric digits 20
+  quoteId = .ShMcpBroker~arg(args, "quoteId")
+  row = self~quote(tenant, quoteId)
+  if row == .nil then return .WireUIResult~failure("NOT_FOUND", "no quote" quoteId "for this principal")
+  if row["STATUS"] = "SENT" then return .WireUIResult~failure("ALREADY_SENT", "quote" quoteId "was sent at" row["SENT_AT"])
+  if row["STATUS"] <> "CONFIRMED" then return .WireUIResult~failure("NOT_CONFIRMED", "the user has not confirmed quote" quoteId)
+  now = self~clock~now
+  if (.ShClock~micros(now) - row["CREATED_US"]) / 1000000 > self~QUOTE_SECONDS then return .WireUIResult~failure("EXPIRED", "quote" quoteId "is older than" self~QUOTE_SECONDS "seconds: prepare a new one")
+  pk = self~buildPacket(tenant, row["SESSION"], row["ASK"])
+  if .SHA256~new(pk~TEXT)~digest~lower <> row["PACKET_SHA"] then return .WireUIResult~failure("STALE", "the session has moved on since the quote: prepare a new one")
+  provider = row["PROVIDER"]
+  model = row["MODEL"]
+  p = self~providers~provider(provider)
+  key = self~vault~reveal(tenant, provider)
+  if key == .nil then return .WireUIResult~failure("NO_KEY", "the key for" provider "is missing or failed its integrity check")
+  parse value p~AUTH with hname ":" hprefix
+  headers = .directory~new
+  headers[hname~strip~lower] = (hprefix~strip key)~strip
+  headers["content-type"] = "application/json"
+  do h over p~HEADERS
+    parse var h hn ":" hv
+    headers[hn~strip~lower] = hv~strip
+  end
+  key = ""
+  body = self~requestBody(p, model, row["PACKET"], row["MAX_OUT"])
+  resp = self~transport~post(p~URL, headers, body)
+  headers = .nil
+  if \resp~OK then return .WireUIResult~failure("PROVIDER_ERROR", provider "answered status" resp~STATUS || "; nothing was recorded as billed")
+  doc = .json~fromJSON(resp~BODY)
+  text = .ShJsonPath~get(doc, p~TEXT)
+  if text == .nil then text = ""
+  tin = .ShJsonPath~get(doc, p~USAGE_IN)
+  tout = .ShJsonPath~get(doc, p~USAGE_OUT)
+  tcached = .ShJsonPath~get(doc, p~USAGE_CACHED)
+  if tin == .nil then tin = 0
+  if tout == .nil then tout = 0
+  if tcached == .nil then tcached = 0
+  cost = self~providers~cost(provider, model, tin, tcached, tout, now)
+  folder = self~sessionFolder(tenant, row["SESSION"])
+  n = 1
+  do while .File~new(folder || "opinion_" || n || ".txt")~exists
+    n = n + 1
+  end
+  fileName = "opinion_" || n || ".txt"
+  stored = "SECOND OPINION (testimony, not fact) from" provider model "| quote" quoteId "| cost" cost "USD" || "0a"x || text
+  call writeFile folder || fileName, stored
+  replySha = .SHA256~new(text)~digest~lower
+  s = self~quotes(tenant)
+  self~q(s, "UPDATE quote SET status = 'SENT', sent_at = ?, tokens_in = ?, tokens_cached = ?, tokens_out = ?, cost = ?, reply_sha = ?, reply_file = ? WHERE id = ?", -
+    .array~of(.ShClock~iso(now), tin, tcached, tout, cost, replySha, fileName, quoteId))
+  s~close
+  v = .directory~new
+  v["quoteId"] = quoteId
+  v["provider"] = provider
+  v["model"] = model
+  v["text"] = text
+  v["references"] = urlsIn(text)
+  v["tokensIn"] = tin
+  v["tokensCached"] = tcached
+  v["tokensOut"] = tout
+  v["costUsd"] = cost
+  v["storedAs"] = fileName
+  v["note"] = "A second opinion is testimony (P1). Verify its references before registering any of them as a fact slot."
+  return .WireUIResult~success(v, "SENT")
+
+::method requestBody private
+  use strict arg p, model, packet, maxOut
+  b = .directory~new
+  b["model"] = model
+  select
+    when p~SHAPE = "responses" then do
+      b["instructions"] = self~SYSTEM
+      b["input"] = packet
+      b["max_output_tokens"] = maxOut + 0
+      b["store"] = .json~false
+    end
+    when p~SHAPE = "chat" then do
+      b["messages"] = .array~of(dir2("role", "system", "content", self~SYSTEM), dir2("role", "user", "content", packet))
+      b["max_tokens"] = maxOut + 0
+    end
+    otherwise do
+      b["messages"] = .array~of(dir2("role", "system", "content", self~SYSTEM), dir2("role", "user", "content", packet))
+      b["max_tokens"] = maxOut + 0
+    end
+  end
+  return .json~toJSON(b)
+
+::method opinionStatus private
+  use strict arg args, tenant
+  quoteId = .ShMcpBroker~arg(args, "quoteId")
+  row = self~quote(tenant, quoteId)
+  if row == .nil then return .WireUIResult~failure("NOT_FOUND", "no quote" quoteId "for this principal")
+  v = .directory~new
+  map = .array~of(.array~of("quoteId", "ID"), .array~of("sessionId", "SESSION"), .array~of("status", "STATUS"), .array~of("provider", "PROVIDER"), .array~of("model", "MODEL"), -
+    .array~of("packetSha256", "PACKET_SHA"), .array~of("estimatedCostUsd", "ESTIMATE"), .array~of("created", "CREATED"), .array~of("confirmedBy", "CONFIRMED_BY"), -
+    .array~of("confirmedAt", "CONFIRMED_AT"), .array~of("sentAt", "SENT_AT"), .array~of("tokensIn", "TOKENS_IN"), .array~of("tokensCached", "TOKENS_CACHED"), -
+    .array~of("tokensOut", "TOKENS_OUT"), .array~of("costUsd", "COST"), .array~of("replySha256", "REPLY_SHA"), .array~of("storedAs", "REPLY_FILE"))
+  do m over map
+    val = row[m[2]]
+    if val == .nil then val = ""
+    v[m[1]] = val
+  end
+  return .WireUIResult~success(v, "STATUS")
+
+/* ------------------------------------------------------------------ */
+::routine urlsIn
+  use strict arg text
+  out = .array~new
+  t = text
+  do forever
+    p = t~pos("http")
+    if p = 0 then leave
+    t = t~substr(p)
+    if t~left(8) <> "https://" & t~left(7) <> "http://" then do
+      t = t~substr(5)
+      iterate
+    end
+    stop = t~verify(" " || "0a"x || "0d"x || "09"x || ")]>""'", "M")
+    if stop = 0 then url = t
+    else url = t~left(stop - 1)
+    url = url~strip("T", ".,;:")
+    if out~index(url) == .nil then out~append(url)
+    t = t~substr(url~length + 1)
+  end
+  return out
+
+::routine writeFile
+  use strict arg file, text
+  s = .stream~new(file)
+  s~open("write replace")
+  s~charOut(text)
+  if text~right(1) <> "0a"x then s~charOut("0a"x)
+  s~close
+
+::routine dir2
+  use strict arg k1, v1, k2, v2
+  d = .directory~new
+  d[k1] = v1
+  d[k2] = v2
+  return d
