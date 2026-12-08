@@ -1,0 +1,33 @@
+{
+  "schema": "alchemy.autobuild.integration/0.3",
+  "package": {
+    "name": "wire_ui_builder",
+    "version": "0.12-dev6-estate",
+    "kind": "oorexx"
+  },
+  "working_directory": ".",
+  "tests": [
+    {
+      "name": "builder-core-source-admission-and-offline-web",
+      "argv": [
+        "bash",
+        "run_autobuild_tests.sh"
+      ],
+      "timeout_seconds": 600
+    },
+    {
+      "name": "secured-authoring-native-and-fallback-fixture",
+      "argv": [
+        "bash",
+        "run_secured_authoring_tests.sh"
+      ],
+      "timeout_seconds": 1200
+    }
+  ],
+  "publish": {
+    "tree": {
+      "source": ".",
+      "path": "packages/wire_ui_builder_v0.12-dev6-estate"
+    }
+  }
+}
