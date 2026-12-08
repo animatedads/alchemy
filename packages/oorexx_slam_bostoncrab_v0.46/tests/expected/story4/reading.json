@@ -1,0 +1,1392 @@
+{
+   "entities": {
+      "E01": {
+         "concept": {"concept":"living"},
+         "loc": {
+            "to": {"entity":"E26"},
+            "via": {"concept":"rel-in"}
+         },
+         "name": "barnaby"
+      },
+      "E02": {
+         "attrs": [
+            {"concept":"back"}
+         ],
+         "concept": {"concept":"yard"}
+      },
+      "E03": {
+         "attrs": [
+            {"concept":"morning"},
+            {"concept":"cool"},
+            {"concept":"wet"}
+         ],
+         "concept": {"concept":"lawn"}
+      },
+      "E04": {
+         "attrs": [
+            {"concept":"tiny"},
+            {"concept":"water"}
+         ],
+         "concept": {"concept":"droplet"},
+         "loc": {
+            "to": {"entity":"E05"},
+            "via": {"concept":"rel-on"}
+         },
+         "plural": true
+      },
+      "E05": {
+         "concept": {"concept":"blade"},
+         "partOf": {"entity":"E03"},
+         "plural": true
+      },
+      "E06": {
+         "concept": {"concept":"nose"},
+         "loc": {
+            "to": {"entity":"E07"},
+            "via": {"concept":"rel-at"}
+         },
+         "owner": {"entity":"E01"}
+      },
+      "E07": {
+         "attrs": [
+            {"concept":"dark"}
+         ],
+         "concept": {"concept":"soil"}
+      },
+      "E08": {
+         "attrs": [
+            {"concept":"pink"}
+         ],
+         "concept": {"concept":"worm"},
+         "loc": {
+            "to": {"entity":"E07"},
+            "via": {"concept":"rel-through"}
+         }
+      },
+      "E09": {
+         "attrs": [
+            {"concept":"small"},
+            {"concept":"air"}
+         ],
+         "concept": {"concept":"hole"},
+         "loc": {
+            "to": {"entity":"E07"},
+            "via": {"concept":"rel-in"}
+         },
+         "plural": true
+      },
+      "E10": {
+         "attrs": [
+            {"concept":"tall"},
+            {"concept":"oak"}
+         ],
+         "concept": {"concept":"tree"}
+      },
+      "E11": {
+         "concept": {"concept":"squirrel"},
+         "loc": {
+            "to": {"entity":"E19"},
+            "via": {"concept":"rel-at"}
+         },
+         "name": "pip"
+      },
+      "E12": {
+         "attrs": [
+            {"concept":"fence"}
+         ],
+         "concept": {"concept":"post"},
+         "partOf": {"entity":"E13"}
+      },
+      "E13": {
+         "concept": {"concept":"fence"}
+      },
+      "E14": {
+         "attrs": [
+            {"concept":"brown"}
+         ],
+         "concept": {"concept":"acorn"},
+         "holder": {"entity":"E11"},
+         "loc": {
+            "to": {"entity":"E07"},
+            "via": {"concept":"rel-in"}
+         }
+      },
+      "E15": {
+         "concept": {"concept":"paw"},
+         "owner": {"entity":"E11"},
+         "plural": true
+      },
+      "E16": {
+         "concept": {"concept":"trunk"},
+         "partOf": {"entity":"E10"}
+      },
+      "E17": {
+         "attrs": [
+            {"concept":"small"}
+         ],
+         "concept": {"concept":"hole"},
+         "loc": {
+            "to": {"entity":"E07"},
+            "via": {"concept":"rel-in"}
+         }
+      },
+      "E18": {
+         "amount": {"concept":"three"},
+         "attrs": [
+            {"concept":"dead"}
+         ],
+         "concept": {"concept":"leaf"},
+         "plural": true
+      },
+      "E19": {
+         "attrs": [
+            {"concept":"high"}
+         ],
+         "concept": {"concept":"branch"},
+         "partOf": {"entity":"E10"}
+      },
+      "E20": {
+         "attrs": [
+            {"concept":"yellow"}
+         ],
+         "concept": {"concept":"bee"},
+         "loc": {
+            "to": {"entity":"E25"},
+            "via": {"concept":"rel-at"}
+         }
+      },
+      "E21": {
+         "attrs": [
+            {"concept":"purple"}
+         ],
+         "concept": {"concept":"flower"}
+      },
+      "E22": {
+         "attrs": [
+            {"concept":"sweet"}
+         ],
+         "concept": {"concept":"nectar"}
+      },
+      "E23": {
+         "attrs": [
+            {"concept":"yellow"},
+            {"concept":"pollen"}
+         ],
+         "concept": {"concept":"dust"},
+         "loc": {
+            "to": {"entity":"E24"},
+            "via": {"concept":"rel-at"}
+         }
+      },
+      "E24": {
+         "concept": {"concept":"leg"},
+         "owner": {"entity":"E20"},
+         "plural": true
+      },
+      "E25": {
+         "attrs": [
+            {"concept":"purple"}
+         ],
+         "concept": {"concept":"flower"}
+      },
+      "E26": {
+         "attrs": [
+            {"concept":"warm"}
+         ],
+         "concept": {"concept":"sunlight"}
+      },
+      "E27": {
+         "attrs": [
+            {"concept":"big"}
+         ],
+         "concept": {"concept":"ear"},
+         "owner": {"entity":"E01"},
+         "plural": true
+      },
+      "E28": {
+         "concept": {"concept":"buzz"}
+      },
+      "E29": {
+         "concept": {"concept":"eye"},
+         "owner": {"entity":"E01"},
+         "plural": true
+      },
+      "E30": {
+         "concept": {"concept":"paw"},
+         "owner": {"entity":"E01"},
+         "plural": true
+      }
+   },
+   "findings": [
+      {
+         "chosen": {"entity":"E11"},
+         "event": {"concept":"descend"},
+         "loc": {
+            "to": {"entity":"E12"},
+            "via": {"concept":"rel-on"}
+         },
+         "pre": "agent.on-same=path",
+         "text": "NEEDS     Pip ran down the trunk. - but Pip was on the post, not on that.",
+         "type": "PRECONDITION-FAILS"
+      }
+   ],
+   "lines": [
+      {
+         "line": 1,
+         "read": [
+            {
+               "ref": {"proposition":"P01"},
+               "said": "Barnaby trotted out into the back yard."
+            }
+         ],
+         "text": "Barnaby trotted out into the back yard."
+      },
+      {
+         "line": 2,
+         "read": [
+            {
+               "ref": {"proposition":"P02"},
+               "said": "The morning lawn felt cool and wet."
+            }
+         ],
+         "text": "The morning grass felt cool and wet."
+      },
+      {
+         "line": 3,
+         "read": [
+            {
+               "ref": {"proposition":"P03"},
+               "said": "Tiny water drops sat on the blades."
+            }
+         ],
+         "text": "Tiny water drops sat on the blades."
+      },
+      {
+         "line": 4,
+         "read": [
+            {
+               "ref": {"proposition":"P04"},
+               "said": "Barnaby put his nose to the dirt."
+            }
+         ],
+         "text": "Barnaby put his nose down to the dirt."
+      },
+      {
+         "line": 5,
+         "read": [
+            {
+               "ref": {"proposition":"P05"},
+               "said": "Barnaby smelled a pink worm under the dirt."
+            }
+         ],
+         "text": "He smelled a pink worm under the ground."
+      },
+      {
+         "line": 6,
+         "read": [
+            {
+               "ref": {"proposition":"P06"},
+               "said": "The worm wiggled through the dirt."
+            }
+         ],
+         "text": "The worm wiggled through the dark soil."
+      },
+      {
+         "line": 7,
+         "read": [
+            {
+               "ref": {"proposition":"P07"},
+               "said": "The worm pushed small air holes into the dirt."
+            }
+         ],
+         "text": "It pushed small air holes into the earth."
+      },
+      {
+         "line": 8,
+         "read": [
+            {
+               "ref": {"proposition":"P08"},
+               "said": "Barnaby walked over to the tall oak tree."
+            }
+         ],
+         "text": "Barnaby walked over to the tall oak tree."
+      },
+      {
+         "line": 9,
+         "read": [
+            {
+               "ref": {"proposition":"P09"},
+               "said": "Pip sat on a fence post."
+            }
+         ],
+         "text": "Pip the squirrel sat on a fence post."
+      },
+      {
+         "line": 10,
+         "read": [
+            {
+               "ref": {"proposition":"P10"},
+               "said": "Pip held a brown acorn in his paws."
+            }
+         ],
+         "text": "Pip held a brown acorn in his paws."
+      },
+      {
+         "line": 11,
+         "read": [
+            {
+               "ref": {"proposition":"P11"},
+               "said": "Pip ran down the trunk."
+            }
+         ],
+         "text": "Pip ran down the trunk of the tree."
+      },
+      {
+         "line": 12,
+         "read": [
+            {
+               "ref": {"proposition":"P12"},
+               "said": "Pip dug a small hole in the dirt."
+            }
+         ],
+         "text": "He dug a small hole in the dirt."
+      },
+      {
+         "line": 13,
+         "read": [
+            {
+               "ref": {"proposition":"P13"},
+               "said": "Pip pushed the acorn into the dirt."
+            }
+         ],
+         "text": "Pip pushed the acorn into the dark ground."
+      },
+      {
+         "line": 14,
+         "read": [
+            {
+               "ref": {"proposition":"P14"},
+               "said": "Pip covered the small hole with three dead leaves."
+            }
+         ],
+         "text": "He covered the hole with three dead leaves."
+      },
+      {
+         "line": 15,
+         "read": [
+            {
+               "ref": {"proposition":"P16"},
+               "said": "Barnaby watched Pip hide the acorn."
+            }
+         ],
+         "text": "Barnaby watched Pip hide the acorn."
+      },
+      {
+         "line": 16,
+         "read": [
+            {
+               "ref": {"proposition":"P17"},
+               "said": "Pip scampered back up to a high branch."
+            }
+         ],
+         "text": "Pip scampered back up to a high branch."
+      },
+      {
+         "line": 17,
+         "read": [
+            {
+               "ref": {"proposition":"P18"},
+               "said": "A yellow bee landed on a purple flower."
+            }
+         ],
+         "text": "A yellow bee landed on a purple flower."
+      },
+      {
+         "line": 18,
+         "read": [
+            {
+               "ref": {"proposition":"P19"},
+               "said": "The bee drank sweet nectar from the flower."
+            }
+         ],
+         "text": "The bee drank sweet nectar from the blossom."
+      },
+      {
+         "line": 19,
+         "read": [
+            {
+               "ref": {"proposition":"P20"},
+               "said": "Yellow pollen dust stuck to the bee's legs."
+            }
+         ],
+         "text": "Yellow pollen dust stuck to the bee's legs."
+      },
+      {
+         "line": 20,
+         "read": [
+            {
+               "ref": {"proposition":"P21"},
+               "said": "The bee flew to another purple flower."
+            }
+         ],
+         "text": "The bee flew to another purple flower."
+      },
+      {
+         "line": 21,
+         "read": [
+            {
+               "ref": {"proposition":"P22"},
+               "said": "Barnaby lay down in the warm sunlight."
+            }
+         ],
+         "text": "Barnaby lay down in the warm sunlight."
+      },
+      {
+         "line": 22,
+         "read": [
+            {
+               "ref": {"proposition":"P23"},
+               "said": "Barnaby twitched his big ears at the buzzing."
+            }
+         ],
+         "text": "He twitched his big ears at the buzzing."
+      },
+      {
+         "line": 23,
+         "read": [
+            {
+               "ref": {"proposition":"P24"},
+               "said": "Barnaby closed his eyes."
+            },
+            {
+               "ref": {"proposition":"P25"},
+               "said": "Barnaby rested his paws."
+            }
+         ],
+         "text": "Barnaby closed his eyes and rested his paws."
+      }
+   ],
+   "propositions": {
+      "P01": {
+         "act": "narrate",
+         "event": {"concept":"trot"},
+         "line": 1,
+         "roles": {
+            "agent": {"entity":"E01"},
+            "dir": {"concept":"rel-out"},
+            "to": {
+               "to": {"entity":"E02"},
+               "via": {"concept":"rel-in"}
+            }
+         },
+         "said": "Barnaby trotted out into the back yard.",
+         "segments": [
+            {
+               "refers": {"entity":"E01"},
+               "sep": "",
+               "text": "Barnaby"
+            },
+            {
+               "concept": {"concept":"trot"},
+               "text": "trotted"
+            },
+            {
+               "text": "out into"
+            },
+            {
+               "refers": {"entity":"E02"},
+               "text": "the back yard"
+            },
+            {
+               "sep": "",
+               "text": "."
+            }
+         ],
+         "words": "barnaby trotted out into the back yard ."
+      },
+      "P02": {
+         "act": "narrate",
+         "event": {"concept":"feel"},
+         "line": 2,
+         "roles": {
+            "attr": [
+               {"concept":"cool"},
+               {"concept":"wet"}
+            ],
+            "holder": {"entity":"E03"}
+         },
+         "said": "The morning lawn felt cool and wet.",
+         "segments": [
+            {
+               "refers": {"entity":"E03"},
+               "sep": "",
+               "text": "The morning lawn"
+            },
+            {
+               "concept": {"concept":"feel"},
+               "text": "felt"
+            },
+            {
+               "text": "cool and wet."
+            }
+         ],
+         "words": "the morning grass felt cool and wet ."
+      },
+      "P03": {
+         "act": "narrate",
+         "event": {"concept":"sit"},
+         "line": 3,
+         "roles": {
+            "agent": {"entity":"E04"},
+            "at": {
+               "to": {"entity":"E05"},
+               "via": {"concept":"rel-on"}
+            }
+         },
+         "said": "Tiny water drops sat on the blades.",
+         "segments": [
+            {
+               "refers": {"entity":"E04"},
+               "sep": "",
+               "text": "Tiny water drops"
+            },
+            {
+               "concept": {"concept":"sit"},
+               "text": "sat"
+            },
+            {
+               "text": "on"
+            },
+            {
+               "refers": {"entity":"E05"},
+               "text": "the blades"
+            },
+            {
+               "sep": "",
+               "text": "."
+            }
+         ],
+         "words": "tiny water drops sat on the blades ."
+      },
+      "P04": {
+         "act": "narrate",
+         "event": {"concept":"put"},
+         "line": 4,
+         "roles": {
+            "agent": {"entity":"E01"},
+            "patient": {"entity":"E06"},
+            "to": {
+               "to": {"entity":"E07"},
+               "via": {"concept":"rel-at"}
+            }
+         },
+         "said": "Barnaby put his nose to the dirt.",
+         "segments": [
+            {
+               "refers": {"entity":"E01"},
+               "sep": "",
+               "text": "Barnaby"
+            },
+            {
+               "concept": {"concept":"put"},
+               "text": "put"
+            },
+            {
+               "refers": {"entity":"E06"},
+               "text": "his nose"
+            },
+            {
+               "text": "to"
+            },
+            {
+               "refers": {"entity":"E07"},
+               "text": "the dirt"
+            },
+            {
+               "sep": "",
+               "text": "."
+            }
+         ],
+         "words": "barnaby put his nose down to the dirt ."
+      },
+      "P05": {
+         "act": "narrate",
+         "event": {"concept":"smell"},
+         "line": 5,
+         "roles": {
+            "agent": {"entity":"E01"},
+            "at": {
+               "to": {"entity":"E07"},
+               "via": {"concept":"rel-under"}
+            },
+            "patient": {"entity":"E08"}
+         },
+         "said": "Barnaby smelled a pink worm under the dirt.",
+         "segments": [
+            {
+               "refers": {"entity":"E01"},
+               "sep": "",
+               "text": "Barnaby"
+            },
+            {
+               "concept": {"concept":"smell"},
+               "text": "smelled"
+            },
+            {
+               "refers": {"entity":"E08"},
+               "text": "a pink worm"
+            },
+            {
+               "text": "under"
+            },
+            {
+               "refers": {"entity":"E07"},
+               "text": "the dirt"
+            },
+            {
+               "sep": "",
+               "text": "."
+            }
+         ],
+         "words": "he smelled a pink worm under the ground ."
+      },
+      "P06": {
+         "act": "narrate",
+         "event": {"concept":"wiggle"},
+         "line": 6,
+         "roles": {
+            "agent": {"entity":"E08"},
+            "path": {
+               "to": {"entity":"E07"},
+               "via": {"concept":"rel-through"}
+            }
+         },
+         "said": "The worm wiggled through the dirt.",
+         "segments": [
+            {
+               "refers": {"entity":"E08"},
+               "sep": "",
+               "text": "The worm"
+            },
+            {
+               "concept": {"concept":"wiggle"},
+               "text": "wiggled"
+            },
+            {
+               "text": "through"
+            },
+            {
+               "refers": {"entity":"E07"},
+               "text": "the dirt"
+            },
+            {
+               "sep": "",
+               "text": "."
+            }
+         ],
+         "words": "the worm wiggled through the dark soil ."
+      },
+      "P07": {
+         "act": "narrate",
+         "event": {"concept":"push"},
+         "line": 7,
+         "roles": {
+            "agent": {"entity":"E08"},
+            "patient": {"entity":"E09"},
+            "to": {
+               "to": {"entity":"E07"},
+               "via": {"concept":"rel-in"}
+            }
+         },
+         "said": "The worm pushed small air holes into the dirt.",
+         "segments": [
+            {
+               "refers": {"entity":"E08"},
+               "sep": "",
+               "text": "The worm"
+            },
+            {
+               "concept": {"concept":"push"},
+               "text": "pushed"
+            },
+            {
+               "refers": {"entity":"E09"},
+               "text": "small air holes"
+            },
+            {
+               "text": "into"
+            },
+            {
+               "refers": {"entity":"E07"},
+               "text": "the dirt"
+            },
+            {
+               "sep": "",
+               "text": "."
+            }
+         ],
+         "words": "it pushed small air holes into the earth ."
+      },
+      "P08": {
+         "act": "narrate",
+         "event": {"concept":"walk"},
+         "line": 8,
+         "roles": {
+            "agent": {"entity":"E01"},
+            "dir": {"concept":"rel-over"},
+            "to": {
+               "to": {"entity":"E10"},
+               "via": {"concept":"rel-at"}
+            }
+         },
+         "said": "Barnaby walked over to the tall oak tree.",
+         "segments": [
+            {
+               "refers": {"entity":"E01"},
+               "sep": "",
+               "text": "Barnaby"
+            },
+            {
+               "concept": {"concept":"walk"},
+               "text": "walked"
+            },
+            {
+               "text": "over to"
+            },
+            {
+               "refers": {"entity":"E10"},
+               "text": "the tall oak tree"
+            },
+            {
+               "sep": "",
+               "text": "."
+            }
+         ],
+         "words": "barnaby walked over to the tall oak tree ."
+      },
+      "P09": {
+         "act": "narrate",
+         "event": {"concept":"sit"},
+         "line": 9,
+         "roles": {
+            "agent": {"entity":"E11"},
+            "at": {
+               "to": {"entity":"E12"},
+               "via": {"concept":"rel-on"}
+            }
+         },
+         "said": "Pip sat on a fence post.",
+         "segments": [
+            {
+               "refers": {"entity":"E11"},
+               "sep": "",
+               "text": "Pip"
+            },
+            {
+               "concept": {"concept":"sit"},
+               "text": "sat"
+            },
+            {
+               "text": "on"
+            },
+            {
+               "refers": {"entity":"E12"},
+               "text": "a fence post"
+            },
+            {
+               "sep": "",
+               "text": "."
+            }
+         ],
+         "words": "pip the squirrel sat on a fence post ."
+      },
+      "P10": {
+         "act": "narrate",
+         "event": {"concept":"hold"},
+         "line": 10,
+         "roles": {
+            "agent": {"entity":"E11"},
+            "at": {
+               "to": {"entity":"E15"},
+               "via": {"concept":"rel-in"}
+            },
+            "patient": {"entity":"E14"}
+         },
+         "said": "Pip held a brown acorn in his paws.",
+         "segments": [
+            {
+               "refers": {"entity":"E11"},
+               "sep": "",
+               "text": "Pip"
+            },
+            {
+               "concept": {"concept":"hold"},
+               "text": "held"
+            },
+            {
+               "refers": {"entity":"E14"},
+               "text": "a brown acorn"
+            },
+            {
+               "text": "in"
+            },
+            {
+               "refers": {"entity":"E15"},
+               "text": "his paws"
+            },
+            {
+               "sep": "",
+               "text": "."
+            }
+         ],
+         "words": "pip held a brown acorn in his paws ."
+      },
+      "P11": {
+         "act": "narrate",
+         "event": {"concept":"descend"},
+         "line": 11,
+         "roles": {
+            "agent": {"entity":"E11"},
+            "path": {
+               "to": {"entity":"E16"},
+               "via": {"concept":"rel-down"}
+            }
+         },
+         "said": "Pip ran down the trunk.",
+         "segments": [
+            {
+               "refers": {"entity":"E11"},
+               "sep": "",
+               "text": "Pip"
+            },
+            {
+               "concept": {"concept":"descend"},
+               "text": "ran"
+            },
+            {
+               "text": "down"
+            },
+            {
+               "refers": {"entity":"E16"},
+               "text": "the trunk"
+            },
+            {
+               "sep": "",
+               "text": "."
+            }
+         ],
+         "words": "pip ran down the trunk of the tree ."
+      },
+      "P12": {
+         "act": "narrate",
+         "event": {"concept":"dig"},
+         "line": 12,
+         "roles": {
+            "agent": {"entity":"E11"},
+            "at": {
+               "to": {"entity":"E07"},
+               "via": {"concept":"rel-in"}
+            },
+            "patient": {"entity":"E17"}
+         },
+         "said": "Pip dug a small hole in the dirt.",
+         "segments": [
+            {
+               "refers": {"entity":"E11"},
+               "sep": "",
+               "text": "Pip"
+            },
+            {
+               "concept": {"concept":"dig"},
+               "text": "dug"
+            },
+            {
+               "refers": {"entity":"E17"},
+               "text": "a small hole"
+            },
+            {
+               "text": "in"
+            },
+            {
+               "refers": {"entity":"E07"},
+               "text": "the dirt"
+            },
+            {
+               "sep": "",
+               "text": "."
+            }
+         ],
+         "words": "he dug a small hole in the dirt ."
+      },
+      "P13": {
+         "act": "narrate",
+         "event": {"concept":"push"},
+         "line": 13,
+         "roles": {
+            "agent": {"entity":"E11"},
+            "patient": {"entity":"E14"},
+            "to": {
+               "to": {"entity":"E07"},
+               "via": {"concept":"rel-in"}
+            }
+         },
+         "said": "Pip pushed the acorn into the dirt.",
+         "segments": [
+            {
+               "refers": {"entity":"E11"},
+               "sep": "",
+               "text": "Pip"
+            },
+            {
+               "concept": {"concept":"push"},
+               "text": "pushed"
+            },
+            {
+               "refers": {"entity":"E14"},
+               "text": "the acorn"
+            },
+            {
+               "text": "into"
+            },
+            {
+               "refers": {"entity":"E07"},
+               "text": "the dirt"
+            },
+            {
+               "sep": "",
+               "text": "."
+            }
+         ],
+         "words": "pip pushed the acorn into the dark ground ."
+      },
+      "P14": {
+         "act": "narrate",
+         "event": {"concept":"cover"},
+         "line": 14,
+         "roles": {
+            "agent": {"entity":"E11"},
+            "instrument": {"entity":"E18"},
+            "patient": {"entity":"E17"}
+         },
+         "said": "Pip covered the small hole with three dead leaves.",
+         "segments": [
+            {
+               "refers": {"entity":"E11"},
+               "sep": "",
+               "text": "Pip"
+            },
+            {
+               "concept": {"concept":"cover"},
+               "text": "covered"
+            },
+            {
+               "refers": {"entity":"E17"},
+               "text": "the small hole"
+            },
+            {
+               "text": "with"
+            },
+            {
+               "refers": {"entity":"E18"},
+               "text": "three dead leaves"
+            },
+            {
+               "sep": "",
+               "text": "."
+            }
+         ],
+         "words": "he covered the hole with three dead leaves ."
+      },
+      "P15": {
+         "act": "content",
+         "event": {"concept":"hide"},
+         "inside": true,
+         "line": 15,
+         "roles": {
+            "agent": {"entity":"E11"},
+            "patient": {"entity":"E14"}
+         }
+      },
+      "P16": {
+         "act": "narrate",
+         "event": {"concept":"watch"},
+         "line": 15,
+         "roles": {
+            "agent": {"entity":"E01"},
+            "content": {"proposition":"P15"},
+            "patient": {"entity":"E11"}
+         },
+         "said": "Barnaby watched Pip hide the acorn.",
+         "segments": [
+            {
+               "refers": {"entity":"E01"},
+               "sep": "",
+               "text": "Barnaby"
+            },
+            {
+               "concept": {"concept":"watch"},
+               "text": "watched"
+            },
+            {
+               "refers": {"entity":"E11"},
+               "text": "Pip"
+            },
+            {
+               "concept": {"concept":"hide"},
+               "text": "hide"
+            },
+            {
+               "refers": {"entity":"E14"},
+               "text": "the acorn"
+            },
+            {
+               "sep": "",
+               "text": "."
+            }
+         ],
+         "words": "barnaby watched pip hide the acorn ."
+      },
+      "P17": {
+         "act": "narrate",
+         "event": {"concept":"scamper"},
+         "line": 16,
+         "roles": {
+            "agent": {"entity":"E11"},
+            "dir": [
+               {"concept":"rel-back"},
+               {"concept":"rel-up"}
+            ],
+            "to": {
+               "to": {"entity":"E19"},
+               "via": {"concept":"rel-at"}
+            }
+         },
+         "said": "Pip scampered back up to a high branch.",
+         "segments": [
+            {
+               "refers": {"entity":"E11"},
+               "sep": "",
+               "text": "Pip"
+            },
+            {
+               "concept": {"concept":"scamper"},
+               "text": "scampered"
+            },
+            {
+               "text": "back up to"
+            },
+            {
+               "refers": {"entity":"E19"},
+               "text": "a high branch"
+            },
+            {
+               "sep": "",
+               "text": "."
+            }
+         ],
+         "words": "pip scampered back up to a high branch ."
+      },
+      "P18": {
+         "act": "narrate",
+         "event": {"concept":"land"},
+         "line": 17,
+         "roles": {
+            "agent": {"entity":"E20"},
+            "at": {
+               "to": {"entity":"E21"},
+               "via": {"concept":"rel-on"}
+            }
+         },
+         "said": "A yellow bee landed on a purple flower.",
+         "segments": [
+            {
+               "refers": {"entity":"E20"},
+               "sep": "",
+               "text": "A yellow bee"
+            },
+            {
+               "concept": {"concept":"land"},
+               "text": "landed"
+            },
+            {
+               "text": "on"
+            },
+            {
+               "refers": {"entity":"E21"},
+               "text": "a purple flower"
+            },
+            {
+               "sep": "",
+               "text": "."
+            }
+         ],
+         "words": "a yellow bee landed on a purple flower ."
+      },
+      "P19": {
+         "act": "narrate",
+         "event": {"concept":"drink"},
+         "line": 18,
+         "roles": {
+            "agent": {"entity":"E20"},
+            "patient": {"entity":"E22"},
+            "source": {
+               "to": {"entity":"E21"},
+               "via": {"concept":"rel-at"}
+            }
+         },
+         "said": "The bee drank sweet nectar from the flower.",
+         "segments": [
+            {
+               "refers": {"entity":"E20"},
+               "sep": "",
+               "text": "The bee"
+            },
+            {
+               "concept": {"concept":"drink"},
+               "text": "drank"
+            },
+            {
+               "refers": {"entity":"E22"},
+               "text": "sweet nectar"
+            },
+            {
+               "text": "from"
+            },
+            {
+               "refers": {"entity":"E21"},
+               "text": "the flower"
+            },
+            {
+               "sep": "",
+               "text": "."
+            }
+         ],
+         "words": "the bee drank sweet nectar from the blossom ."
+      },
+      "P20": {
+         "act": "narrate",
+         "event": {"concept":"stick"},
+         "line": 19,
+         "roles": {
+            "agent": {"entity":"E23"},
+            "to": {
+               "to": {"entity":"E24"},
+               "via": {"concept":"rel-at"}
+            }
+         },
+         "said": "Yellow pollen dust stuck to the bee's legs.",
+         "segments": [
+            {
+               "refers": {"entity":"E23"},
+               "sep": "",
+               "text": "Yellow pollen dust"
+            },
+            {
+               "concept": {"concept":"stick"},
+               "text": "stuck"
+            },
+            {
+               "text": "to"
+            },
+            {
+               "refers": {"entity":"E20"},
+               "text": "the bee",
+               "within": [
+                  {"entity":"E24"}
+               ]
+            },
+            {
+               "refers": {"entity":"E24"},
+               "sep": "",
+               "text": "'s legs"
+            },
+            {
+               "sep": "",
+               "text": "."
+            }
+         ],
+         "words": "yellow pollen dust stuck to the bee 's legs ."
+      },
+      "P21": {
+         "act": "narrate",
+         "event": {"concept":"fly"},
+         "line": 20,
+         "roles": {
+            "agent": {"entity":"E20"},
+            "to": {
+               "to": {"entity":"E25"},
+               "via": {"concept":"rel-at"}
+            }
+         },
+         "said": "The bee flew to another purple flower.",
+         "segments": [
+            {
+               "refers": {"entity":"E20"},
+               "sep": "",
+               "text": "The bee"
+            },
+            {
+               "concept": {"concept":"fly"},
+               "text": "flew"
+            },
+            {
+               "text": "to"
+            },
+            {
+               "refers": {"entity":"E25"},
+               "text": "another purple flower"
+            },
+            {
+               "sep": "",
+               "text": "."
+            }
+         ],
+         "words": "the bee flew to another purple flower ."
+      },
+      "P22": {
+         "act": "narrate",
+         "event": {"concept":"lie"},
+         "line": 21,
+         "roles": {
+            "agent": {"entity":"E01"},
+            "at": {
+               "to": {"entity":"E26"},
+               "via": {"concept":"rel-in"}
+            },
+            "dir": {"concept":"rel-down"}
+         },
+         "said": "Barnaby lay down in the warm sunlight.",
+         "segments": [
+            {
+               "refers": {"entity":"E01"},
+               "sep": "",
+               "text": "Barnaby"
+            },
+            {
+               "concept": {"concept":"lie"},
+               "text": "lay"
+            },
+            {
+               "text": "down in"
+            },
+            {
+               "refers": {"entity":"E26"},
+               "text": "the warm sunlight"
+            },
+            {
+               "sep": "",
+               "text": "."
+            }
+         ],
+         "words": "barnaby lay down in the warm sunlight ."
+      },
+      "P23": {
+         "act": "narrate",
+         "event": {"concept":"twitch"},
+         "line": 22,
+         "roles": {
+            "agent": {"entity":"E01"},
+            "at": {
+               "to": {"entity":"E28"},
+               "via": {"concept":"rel-at"}
+            },
+            "patient": {"entity":"E27"}
+         },
+         "said": "Barnaby twitched his big ears at the buzzing.",
+         "segments": [
+            {
+               "refers": {"entity":"E01"},
+               "sep": "",
+               "text": "Barnaby"
+            },
+            {
+               "concept": {"concept":"twitch"},
+               "text": "twitched"
+            },
+            {
+               "refers": {"entity":"E27"},
+               "text": "his big ears"
+            },
+            {
+               "text": "at"
+            },
+            {
+               "refers": {"entity":"E28"},
+               "text": "the buzzing"
+            },
+            {
+               "sep": "",
+               "text": "."
+            }
+         ],
+         "words": "he twitched his big ears at the buzzing ."
+      },
+      "P24": {
+         "act": "narrate",
+         "event": {"concept":"close"},
+         "line": 23,
+         "roles": {
+            "agent": {"entity":"E01"},
+            "patient": {"entity":"E29"}
+         },
+         "said": "Barnaby closed his eyes.",
+         "segments": [
+            {
+               "refers": {"entity":"E01"},
+               "sep": "",
+               "text": "Barnaby"
+            },
+            {
+               "concept": {"concept":"close"},
+               "text": "closed"
+            },
+            {
+               "refers": {"entity":"E29"},
+               "text": "his eyes"
+            },
+            {
+               "sep": "",
+               "text": "."
+            }
+         ],
+         "words": "barnaby closed his eyes ."
+      },
+      "P25": {
+         "act": "narrate",
+         "event": {"concept":"rest"},
+         "line": 23,
+         "roles": {
+            "agent": {"entity":"E01"},
+            "patient": {"entity":"E30"}
+         },
+         "said": "Barnaby rested his paws.",
+         "segments": [
+            {
+               "refers": {"entity":"E01"},
+               "sep": "",
+               "text": "Barnaby"
+            },
+            {
+               "concept": {"concept":"rest"},
+               "text": "rested"
+            },
+            {
+               "refers": {"entity":"E30"},
+               "text": "his paws"
+            },
+            {
+               "sep": "",
+               "text": "."
+            }
+         ],
+         "words": "barnaby rested his paws ."
+      }
+   },
+   "reader": {
+      "package": "oorexx_slam_bostoncrab",
+   },
+   "schema": "alchemy.bostoncrab.reading\/1",
+   "source": {
+      "file": "story4\/story.txt"
+   }
+}
