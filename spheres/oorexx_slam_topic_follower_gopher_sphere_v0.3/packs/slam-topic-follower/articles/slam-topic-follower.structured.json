@@ -1,0 +1,54 @@
+{
+  "kind": "article",
+  "id": "slam-topic-follower.structured",
+  "sphere": "slam-topic-follower",
+  "version": "0.3",
+  "section": "interfaces",
+  "title": "Structured Utterance native companion",
+  "authority": "project-artifact",
+  "summary": "TopicUtteranceBridge retains sealed StructuredUtterance objects and per-segment source references in FULL_INTERNAL, and attaches one TopicSpanObservation per lexical item. A TopicSegmentSlice records original ordinal, offset, length and observation-relative offset. A composite word or phrase spans multiple segments and votes only on completion. Per-segment local ranks are causal, while the eventual observation list can include a later-completed phrase.",
+  "invariants": [
+    "No mutation to original sealed source",
+    "Scope is observed semantics, never generation intent or privacy authority",
+    "Public-only projection excludes protected, lineage-bearing and information-use-target segments; withheld gaps reset local context",
+    "PUBLIC_ONLY is not de-identification certification"
+  ],
+  "procedure": [
+    "res = bridge~analyseInternal(u) in authorized in-process use",
+    "Inspect res~value~observations for unique native objects",
+    "Inspect o~slices; do not double count shared observations",
+    "Bridge constructor .TopicUtteranceBridge~new(model,160) explicitly sets the local content-event window; protected gaps still reset local context"
+  ],
+  "topics": [
+    "Structured Utterance",
+    "span provenance",
+    "privacy",
+    "cross-segment"
+  ],
+  "related": [
+    "slam-topic-follower.graph",
+    "slam-topic-follower.archive"
+  ],
+  "provenance": [
+    {
+      "artifact": "packages/oorexx_slam_topic_follower_v0.1-dev7/STRUCTURED_UTTERANCE.md",
+      "sha256": "49572d91df80eea1247a59ec33f59db7e53fa373f7de98f8e079a0f9d6d24e3d",
+      "claim": "Published source or qualification evidence for Structured Utterance native companion"
+    },
+    {
+      "artifact": "packages/oorexx_slam_topic_follower_v0.1-dev7/TopicUtteranceBridge.cls",
+      "sha256": "7636e6f8a266b4d5769a7f2e62a8c347cba11b83dc5d6ecf21730c3b7c5c4dc5",
+      "claim": "Published source or qualification evidence for Structured Utterance native companion"
+    },
+    {
+      "artifact": "packages/oorexx_slam_topic_follower_v0.1-dev7/tests/qualify_utterance.rex",
+      "sha256": "d160ae39d135cfd24a8faffc9cd06d9014edce855825803bdcf6bcd888d65f92",
+      "claim": "Published source or qualification evidence for Structured Utterance native companion"
+    },
+    {
+      "artifact": "packages/oorexx_slam_topic_follower_v0.1-dev7/tests/qualify_segments.rex",
+      "sha256": "e821482033fec4bd8f3e9b7dd5f395143ebc56d0a7b7d5d73e2c27eea9cebeea",
+      "claim": "Published source or qualification evidence for Structured Utterance native companion"
+    }
+  ]
+}
