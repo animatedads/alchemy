@@ -1,0 +1,74 @@
+Storage Fabric v0.1-dev23-precision2 — local qualification 2026-12-08
+Architecture Tom Dyer; code ChatGPT. REQ-00008837.
+ooRexx 5.3.0 r0, upstream Git 756fbdf15a9882f5f868651e8636e754f82aa8b4.
+Optional ncurses target omitted; Linux x86-64. Not r13196.
+Baseline precision1: error 43.901, src/StorageStreaming.cls:589, exit 213.
+Candidate isolated namespace:
+PASS isolated namespace StorageStreaming
+PASS isolated namespace StorageBinding
+PASS isolated namespace StorageFuse
+PASS isolated namespace StorageFuseRpc
+PASS isolated namespace StorageGoogleDrive
+PASS isolated namespace StorageRelation
+PASS isolated namespace StorageApiClientBridge
+PASS large-file exact byte precision and tail read
+PASS transfer checkpoint recovery/identity fencing
+PASS bounded-memory resumable streaming transfer
+PASS STORAGE FABRIC isolated deployment namespace
+Core:
+PASS capacity-domain dedup
+PASS catalogue search/persistence
+PASS surface-neutral Storage authority restart persistence
+PASS FUSE projection restart persistence including binary/named streams
+PASS transfer/replica safety
+PASS disposable service lifecycle / replica safety
+PASS data-locality placement evidence / separate node capacity
+PASS node identity/provider/endpoint/device admission inventory
+PASS ED209 fleet storage-placement matrix / no invented capacity
+PASS provider contracts
+PASS posix df probe posixfs:tmpfs 5225660416
+PASS local scan
+PASS namespace query views / EA / safe exclusion
+PASS route-specific write semantics
+PASS LIVE/TEST overlay and generation-pinned promotion
+PASS namespace inheritance/list/collision
+PASS removable provider identity / performance / offline catalogue
+PASS fluid path aliases and route semantics
+PASS ordered TVFS-style union search path
+PASS FUSE colon paths and streams
+PASS FUSE atomic generation snapshot
+PASS FUSE prepared snapshot reference
+PASS FUSE RPC dispatcher
+PASS relation query projection read-only and snapshot-bound
+PASS relation query through FUSE RPC composite core
+PASS persistent environment/change-set journal
+PASS bounded-memory resumable streaming transfer
+PASS transfer checkpoint recovery/identity fencing
+PASS large-file exact byte precision and tail read
+PASS Google Drive resumable/range protocol primitives
+PASS Google Drive HTTP/auth/resumable/range adapter
+PASS Google Drive bounded sink partial-ack recovery / verify / commit safety
+PASS provider-authoritative Drive resume reconciliation
+PASS application StorageRef sets/materialisation leases/output intents
+PASS generic virtual-media/random-access compatibility contract
+PASS sequential cards/paper/tape media contract
+PASS Hercules card reader/punch Storage bridge
+PASS Hercules printer/AWSTAPE Storage bridge
+PASS Storage peer protocol identity/HAVE/STAT/bounded READ
+PASS Storage peer verified materialisation / fail-closed digest admission
+PASS Storage peer QueueRexx service-route adapter contract
+PASS Storage mesh ACTIVE/SPARE/epoch authority projection
+PASS comprehensive dynamic Storage intentions / ACTIVE-SPARE gating
+PASS Storage two-centre/two-vendor failure-domain replication policy
+PASS Storage Git provider chunked durable store/materialise
+PASS Storage Git provider local bare-repository integration
+PASS storage_fuse3 protocol helpers
+PASS storage_fuse3 full adapter syntax against FUSE3 signature stub
+storage-fuse3.probe/1 api=storage.fabric.fuse.native/0.1 protocol=SF1 fuse_use_version=35 libfuse_runtime=399 io=direct_io authority=rpc
+PASS storage_fuse3 self-probe contract against linked FUSE3 stub
+PASS Storage -> API Client v0.3+ finite-request bridge
+PASS optional Storage -> API Client bridge
+PASS ALL STORAGE FABRIC v0.1-dev21 CORE TESTS
+Parallel fetch pressure (Operational Planner dev5 built from accepted source):
+PASS Storage pressure: two-source 100MB plan, live 60->15->0->60 policy, 1000 admission cycles
+Local PASS only. Autobuild/Tom's r13196 not yet run.
