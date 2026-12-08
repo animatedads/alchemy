@@ -1,0 +1,45 @@
+{
+   "authority": "project-artifact",
+   "id": "cornerman.next",
+   "invariants": [
+      "The sealed expectations are the floor: a change that loses any of the 272 fails.",
+      "No live-provider, live-mail or live-OAuth claim is made until a live call has been made and recorded."
+   ],
+   "kind": "article",
+   "provenance": [
+      {
+         "artifact": "autobuild\/receipts\/20261208T183350Z-CLAUDE-oorexx_cornerman-v0.1-dev13-169dd2.json",
+         "sha256": "1dc63c0e41d2c5a3aee8871f181059e4a1a67cdacb55c1a35b79546ea87ee03e"
+      },
+      {
+         "artifact": "packages\/oorexx_cornerman_v0.1-dev13\/tests\/run_tests.sh",
+         "sha256": "45913fdc1c64822e0a8732a8ef69322f728a5efe1aed4cc0d03096cac7ad3efb"
+      },
+      {
+         "artifact": "packages\/oorexx_cornerman_v0.1-dev13\/tests\/sovereign\/SEAL.sha256",
+         "sha256": "31985d083e139244911f400ca59d33446e9b1eeb301146bda06990549945d721"
+      },
+      {
+         "artifact": "packages\/oorexx_cornerman_v0.1-dev13\/tests\/sovereign\/expected.txt",
+         "sha256": "e1be0e0ed9af5a5f49458e10b9d52931ff4d5d60474470675ed3b345dbc254af"
+      },
+      {
+         "artifact": "packages\/oorexx_cornerman_v0.1-dev13\/tests\/unit_sovereign.rex",
+         "sha256": "af4f58b1828dd8bdaec3885a8ff0d26b131f352828423d426c34219b6454ebac"
+      },
+      {
+         "artifact": "packages\/oorexx_cornerman_v0.1-dev13\/README.md",
+         "sha256": "ea3c2360a94b817f759bb88ffebf0791356616dd53a49677266b12db477dfdcc"
+      }
+   ],
+   "related": [
+      "cornerman.start",
+      "cornerman.sovereign",
+      "cornerman.books"
+   ],
+   "section": "qualification",
+   "sphere": "cornerman",
+   "summary": "Tests: sh tests\/run_tests.sh verifies fourteen seals and checks 272 expectations written by hand before the code: 34 second opinion and vault (REQ-00008207), 14 sign-in and 19 grid contracts (REQ-00008221), 34 corporate policy, residency and tenant move (REQ-00008237), 21 Sovereign Fronted (REQ-00008243), 21 C8 OAuth for MCP clients (REQ-00008283), 18 front doors (REQ-00008323), 16 files and storage (REQ-00008337), 15 company admin console (AD01-AD15, REQ-00008337), 10 zonal role authorization (REQ-00008427), 16 zonal front doors (REQ-00008609) 16 service routing (REQ-00008685), 16 operator book tool (REQ-00008733), 17 per-node zone.book script (REQ-00008757) and 5 sovereign node public name (REQ-00008769); CS17, FS16, AD15, ZN10, DZ16, SV16, BK16, NB17 and SN05 are the earlier ones run again. Every battery runs under tests\/with_crypto.rex with the Crypto provider. All 272 pass on the runner (run 20261208T183418Z-994c64f9c934-e5a9c5ba), and the module_version gate passes (51 classes, none held). Z04 and Z06 remain true of the business layer behind the doors (the test harness); DZ05 and DZ06 supersede them at the doors. Limits: the zone file's placements are Tom's declarations, not live route attestation; an OAuth client is named by its client_id host, verified by the OAuth flow; the tenant record carries the personal-data zone only (CUSTOMER and other categories are not separate records yet); elevation lives in the process; recorded provider fixtures and mailer; no HTTPS listener. Until each node has a zone file with the doors' lines, both doors on it refuse everything. Service routing limits: recorded transport, no credential probe, WAV only, one SYNC adapter. Next: Tom signs each node's zone.book with the per-node script (facts in git for newyork1 and london1); the HTTPS listener with certificates for cornerman.rasenfalcon.com and cornerman-sovereign.rasenfalcon.com; live transport and synthetic credential probes behind Tom's operations gate; the asynchronous adapters; second opinions moved onto the gateway's router; the SMTP mailer on SMTP Secure Stack dev7.7 (live delivery is an operations gate); the HTTPS listener and website.",
+   "title": "Tests, limits and what is next",
+   "version": "0.1-dev13"
+}
