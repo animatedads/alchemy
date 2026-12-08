@@ -1,0 +1,41 @@
+RexxOS DNS v0.1-dev5, 2026-12-07, isolated development container.
+Architecture: Tom Dyer. Implementation and documentation: ChatGPT.
+Core: ooRexx 5.3.0 r13196 internal-test debug runtime.
+Signed leaf-zone profile: ECDSA P-256/SHA-256, NSEC or NSEC3.
+Raw evidence: qualification/evidence/dev5-*.log.
+
+Independent public-only fixture and separate ooRexx-generated signed zone:
+23 signed RRsets NSEC; 26 NSEC3, all verified before publication.
+Libunbound 1.26.2 validates 11 secure answers per transport/profile
+(88 for each fixture source, 176 total), plus 4 raw wire checks per
+transport/profile (64 total). IPv4/IPv6 and TCP/UDP; includes positive
+A/AAAA/MX/TXT/CNAME/DNSKEY, large TXT, NODATA, empty nonterminal, NXDOMAIN,
+nested nonexistent, DO-clear and truncation/retry.
+Incremental test: initial 22/25 signatures; unchanged republish generates 0;
+A/SOA change generates 2; new ACME name generates 3 in either profile.
+Reject tampered revision, unsigned downgrade, expired signature window,
+indeterminate trusted time; active generation switch and explicit withdraw.
+Provider failure: NSEC3 negative SERVFAIL; positive answer unchanged.
+Both signed profiles also passed 5,000 deterministic malformed wire cases each.
+All signed responses: no online verification or signing. NSEC no online
+hash; nested NSEC3 NXDOMAIN two hashes; positive no hashes either mode.
+
+Existing full regressions: byte-exact 182 fixtures, 12 TCP bounded contract,
+18 typed data, 30 gated RR/reverse vectors and 101 registry types, 20
+generation, 17 control, 11 snapshot, 5000 malformed, 1047 UDP guard and
+926 local convergence checks; 364 actual network vectors, TCP deadline
+and backpressure, concurrent generation flip/ACME and simultaneous
+dual-stack transports, UDP guard with TCP retry. See dev5-regression.log.
+Historical dev4 evidence retained, including independent ED209M dev2
+baseline and UDP4 diagnostics. These are not dev5 socket throughput.
+
+See docs/DNSSEC.md for exact supported profile and remaining gates:
+production trusted clock/expiry timer, accepted crypto and signer/key custody,
+key rollover, real Auth/quorum/LDAP/nudge/emergency-store, production
+IPv6 socket closure and fair admission, external chain and dnsperf.
+No live infrastructure changes or external DNS traffic. No public exposure.
+
+Serial in-process benchmark: 10,000 packets per case, matching ordinary
+records; dev5-bench.log records queries/s, response bytes and crypto counts.
+DO-clear and signed positive path have zero online crypto; absolute rates
+subject to host/debug runtime scheduling, no network comparison inferred.
