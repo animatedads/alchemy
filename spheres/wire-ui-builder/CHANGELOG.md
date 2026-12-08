@@ -2,7 +2,7 @@
 
 ## 0.6 — 2026-12-08
 - Record confirmed dev5 Autobuild core PASS and published exact tree.
-- Record dev6 secure authoring native+fallback test and 36-line core/offline PASS, exact corrected immutable submission with R1 startup path failure recorded.
+- Record dev6 secure authoring native+fallback test and 36-line core/offline PASS, exact corrected immutable submission with R1 startup path failure recorded; R2 Autobuild core and secured fixture PASS, published exact Git tree.
 - Pin Secured Dispatch dev6 and separate synthetic two-operation fixture from deployed authentication/data-zone/snapshot/field admission.
 
 ## 0.5 — 2026-12-07
