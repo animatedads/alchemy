@@ -1,0 +1,41 @@
+{
+  "kind": "article",
+  "id": "queue-fabric.dev7-recovery",
+  "version": "0.4",
+  "sphere": "queue-fabric",
+  "section": "qualification",
+  "authority": "project-artifact",
+  "title": "Dev7 Estate Jobs recovery and receipt correctness",
+  "summary": "Local development candidate addresses the three Estate Jobs dev3 broker blockers, plus matching receipt validation; not released or deployed.",
+  "invariants": [
+    "StreamSocket charOut returns bytes not written; zero is success.",
+    "No QueueChannelFabric guard across transport I/O. Single active pump per sender channel; pause/stop must win over an in-flight result.",
+    "Stop must wake the blocked accept; a stopped listener will not auto-start; explicit start is required. Active handshake/read deadlines remain separate.",
+    "XMIT ACK requires matched QueueTransferReceipt and trusted application-level transport result; wrong, absent or exceptional delivery must RELEASE without application backout. TCP result must authenticate and match transfer/source and destination queue. Transport-local XTP ACK never counts.",
+    "Unchanged aggregate queue.fabric/0.9, encrypted queue.transport/2 and durable wire/record identities; exact legacy sources load in separate compatibility subprocess only.",
+    "New pinned dependencies: Alchemy Objects 0.8; Crypto 0.8.5 + Foreign Runtime 0.22.6 + Runtime Reference 0.4; Runtime Registry 0.14; WLU 0.12; NoSQL 0.92-dev1.",
+    "Do not infer cross-host, LDAP-bound protected XTP receipts, zoning or production cutover from localhost qualification."
+  ],
+  "provenance": [
+    {
+      "artifact": "animatedads/alchemy",
+      "member": "packages/oorexx_estate_jobs_v0.1-dev3/docs/DESIGN.md",
+      "claim": "Three reported blockers and exact stage2 boundary."
+    },
+    {
+      "artifact": "oorexx_queue_fabric_v0.9-dev7",
+      "member": "VALIDATION.txt",
+      "claim": "Local executable qualification and remaining gates."
+    },
+    {
+      "artifact": "oorexx_queue_fabric_v0.9-dev7",
+      "member": "src/ObjectQueueChannels.cls",
+      "claim": "Per-sender pump and receipt boundary."
+    },
+    {
+      "artifact": "oorexx_queue_fabric_v0.9-dev7",
+      "member": "src/ObjectQueueSocketTransport.cls",
+      "claim": "Correct stream contract and blocked accept shutdown."
+    }
+  ]
+}
