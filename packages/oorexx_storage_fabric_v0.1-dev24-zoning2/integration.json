@@ -1,0 +1,93 @@
+{
+  "schema": "alchemy.autobuild.integration/0.3",
+  "package": {
+    "name": "oorexx_storage_fabric",
+    "version": "0.1-dev24-zoning2",
+    "kind": "oorexx"
+  },
+  "working_directory": ".",
+  "environment": {
+    "set": {
+      "OP_PLANNER_ROOT": "${REPO_ROOT}/packages/oorexx_operational_degradation_planner_v0.1-dev5",
+      "SERVICE_DESCRIPTOR_ROOT": "${REPO_ROOT}/packages/ssh_over_xtp_v0.1-candidate4/vendor/oorexx_service_descriptors_v0.1-dev2",
+      "STORAGE_API_CLIENT_SRC": "${REPO_ROOT}/packages/oorexx_api_client_v0.4.1/src",
+      "ALCHEMY_PACKAGES": "${REPO_ROOT}/packages"
+    }
+  },
+  "tests": [
+    {
+      "name": "isolated-deployment-namespace",
+      "argv": [
+        "bash",
+        "tests/run_deployment_namespace.sh"
+      ],
+      "timeout_seconds": 120
+    },
+    {
+      "name": "zoning-core",
+      "argv": [
+        "bash",
+        "tests/run.sh"
+      ],
+      "timeout_seconds": 300
+    },
+    {
+      "name": "secured-zoning-native",
+      "argv": [
+        "bash",
+        "tests/run_secured_zoning.sh"
+      ],
+      "timeout_seconds": 180
+    },
+    {
+      "name": "native-bounded-file-hash",
+      "argv": [
+        "python3",
+        "tests/test_storage_native_file_hash.py"
+      ],
+      "timeout_seconds": 180,
+      "environment": {
+        "rexx_path": {
+          "mode": "replace",
+          "entries": [
+            "${PACKAGE_ROOT}/src",
+            "${REPO_ROOT}/packages/oorexx_crypto_v0.8.6/src",
+            "${REPO_ROOT}/packages/runtime_reference_v0.4/src",
+            "${REPO_ROOT}/packages/oorexx_foreign_runtime_v0.22.6/rexx"
+          ],
+          "require_entries": true
+        },
+        "set": {
+          "LD_LIBRARY_PATH": "${REPO_ROOT}/packages/oorexx_foreign_runtime_v0.22.6/build:${REPO_ROOT}/packages/oorexx_crypto_v0.8.6/native:/usr/local/lib:/usr/lib"
+        }
+      }
+    },
+    {
+      "name": "large-file-precision",
+      "argv": [
+        "bash",
+        "tests/run_precision.sh"
+      ],
+      "environment": {
+        "set": {
+          "REXX_BIN": "/usr/local/bin/rexx"
+        }
+      },
+      "timeout_seconds": 300
+    },
+    {
+      "name": "parallel-fetch-pressure",
+      "argv": [
+        "bash",
+        "tests/run_parallel_fetch_pressure.sh"
+      ],
+      "timeout_seconds": 180
+    }
+  ],
+  "publish": {
+    "tree": {
+      "source": ".",
+      "path": "packages/oorexx_storage_fabric_v0.1-dev24-zoning2"
+    }
+  }
+}

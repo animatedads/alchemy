@@ -61,3 +61,5 @@
 - Secured continuation: exact reference-bound evidence, expiry, authenticated peer/source admission, protected estate dispatch, pending journal quarantine. No live activation.
 
 - Dev24-zoning1 forward port to exact dev23-precision1; peer /2 catalogue residency, dev4 authorization, Security Effect v0.14 commit gate, effective expiry and route-expiry contract. Synthetic qualification only.
+
+2026-12-08 dev24-zoning2: REQ-00008837 sibling-import compatibility; 92 core, 61 secured under both Crypto versions, 181 native crypto operations zero failures per secured run, 8/256 MiB real-file incremental hash reference equality and stable peak RSS. Static doctrine only; no field deployment or accepted Autobuild publication.

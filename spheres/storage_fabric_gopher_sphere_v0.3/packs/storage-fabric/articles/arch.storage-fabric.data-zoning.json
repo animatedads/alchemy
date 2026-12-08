@@ -2,7 +2,7 @@
   "kind": "article",
   "id": "arch.storage-fabric.data-zoning",
   "sphere": "storage-fabric",
-  "version": "0.3-continuation-20261207-dev24-zoning1",
+  "version": "0.3-continuation-20261208-dev24-zoning2",
   "title": "Mandatory data residency zoning across Storage and Memory Fabric",
   "authority": "project-doctrine",
   "summary": "Storage authority maintains object digest-bound allowed countries and verified endpoint/route footprints. Residency is hard eligibility, before durability, speed, locality or cost. Missing classification or route evidence denies movement. Memory Fabric and Job-to-Node must consume the same policy model, not invent separate geography.",
@@ -33,7 +33,9 @@
     "Single resident journal and native crypto qualified. Security Effect v0.14 continuation/commit bridge and current Permission Authority exercised through synthetic host evidence; authentic production origin binding, distributed fencing, durable replay and verified live provider admission remain mandatory rollout gates.",
     "Remote peer contract /2 is mandatory; filter incompatible or unknown records before search, locate, page or fanout; redact ineligible replica locations and pin both catalogue revision and zoning generation. No downgrade to /1.",
     "Secured Dispatch dev4 sealed authorization sessions bind the actual peer or protected catalogue collection; commitment requires current Security Effect allow, current Permission Authority allow and exact staged-state SHA-256 plus operation revision. Missing authority fails closed.",
-    "Effective book reads exclude expired and suspended records. Lease issuers must cap lease end at earliest policy and endpoint expiry. Recorded journal views are host-only and not authorization."
+    "Effective book reads exclude expired and suspended records. Lease issuers must cap lease end at earliest policy and endpoint expiry. Recorded journal views are host-only and not authorization.",
+    "Installed package directories resolve sibling ::requires by leaf filename; no assumption that a package root is on the deployment namespace path.",
+    "File digests must use bounded incremental native hashing in the admitted data-handling footprint, never an unqualified remote hash provider. An external one-shot digest fallback is not implicitly eligible."
   ],
   "procedure": [
     "Classify on ingest; missing policy quarantines the object.",
@@ -47,28 +49,34 @@
   ],
   "provenance": [
     {
-      "artifact": "packages/oorexx_storage_fabric_v0.1-dev24-zoning1",
+      "artifact": "packages/oorexx_storage_fabric_v0.1-dev24-zoning2",
       "member": "src/StorageZoning.cls",
       "claim": "Digest-bound policy, expiring endpoint evidence, effective read and route expiry fences",
       "sha256": "c38e0f0d8c708074ae52328f1dc3f41746e6ecc7d53f56a8de93f0e394481ff7"
     },
     {
-      "artifact": "packages/oorexx_storage_fabric_v0.1-dev24-zoning1",
+      "artifact": "packages/oorexx_storage_fabric_v0.1-dev24-zoning2",
       "member": "src/StorageZoneSecured.cls",
       "claim": "Sealed dev4 authorization session, protected surfaces and mandatory native commit bridge",
-      "sha256": "65e8188876a7e82aae32528bc17c79ac7fdc441e74caa9039ef59646302244f5"
+      "sha256": "83c2c7dc1cd8b2542465a0b9c206ea87675fc65874a24d2c77a82849b9329e06"
     },
     {
-      "artifact": "packages/oorexx_storage_fabric_v0.1-dev24-zoning1",
+      "artifact": "packages/oorexx_storage_fabric_v0.1-dev24-zoning2",
       "member": "src/StorageAuthority.cls",
       "claim": "Resident pending update fence and quarantine recovery",
-      "sha256": "9513861fa803f151f95c92f12262783660d5113148a093b792adff20135caea0"
+      "sha256": "ad46b7163a85d84e881c210a15486cf9b9ad4337a67314abdcc7b991d1661ae8"
     },
     {
-      "artifact": "packages/oorexx_storage_fabric_v0.1-dev24-zoning1",
+      "artifact": "packages/oorexx_storage_fabric_v0.1-dev24-zoning2",
       "member": "src/StoragePeer.cls",
       "claim": "Peer /2, policy-gated catalogue discovery, replica redaction and pinned fanout",
-      "sha256": "4bc271e6eefbb5cf091715f6a5d648825d7fb6ce302db430021dd12a51359e8d"
+      "sha256": "de67195aa0541339341e32e66abc43e8f3efa809ab404d7214477146aa78d28a"
+    },
+    {
+      "artifact": "packages/oorexx_storage_fabric_v0.1-dev24-zoning2",
+      "member": "tests/test_storage_native_file_hash.rex",
+      "claim": "Isolated namespace real-file bounded read, native SHA-256 and identity fence qualification",
+      "sha256": "bb7001813d08aa4ab76c609c6347781ab18780b6c243317c314b00be6256deaf"
     }
   ],
   "selectors": []
