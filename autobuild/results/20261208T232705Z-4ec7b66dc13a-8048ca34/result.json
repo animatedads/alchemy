@@ -1,0 +1,101 @@
+{
+  "artifact_path": "autobuild/artifacts/oorexx_storage_fabric/0.1-dev23-precision2/4ec7b66dc13a5bd396d57fb077269da118b2c4ec50031d40cc284d6b6e4c3fac.zip",
+  "package": {
+    "kind": "oorexx",
+    "name": "oorexx_storage_fabric",
+    "version": "0.1-dev23-precision2"
+  },
+  "published_tree": "packages/oorexx_storage_fabric_v0.1-dev23-precision2",
+  "run": {
+    "elapsed_ms": 5263.882,
+    "ended_at": "2026-12-08T23:27:10.509Z",
+    "started_at": "2026-12-08T23:27:05.245Z"
+  },
+  "run_id": "20261208T232705Z-4ec7b66dc13a-8048ca34",
+  "runner": {
+    "started_at": "2026-12-04T19:04:49.804Z",
+    "started_ns": 1796411089804256074
+  },
+  "schema": "alchemy.autobuild.result/0.5",
+  "source": {
+    "arrival_ns": null,
+    "ctime_ns": null,
+    "filename": null,
+    "kind": "git-branch",
+    "mtime_ns": null,
+    "sha256": "4ec7b66dc13a5bd396d57fb077269da118b2c4ec50031d40cc284d6b6e4c3fac",
+    "size": 326146,
+    "source_branch": "autobuild-submit/20261208T232650Z-CHATGPT-storage-precision2-r2-17def7",
+    "source_commit": "26be63a4b8437f1de3fd61f23f9a089ced9c232e",
+    "source_path": "autobuild/inbox/20261208T232650Z-CHATGPT-storage-precision2-r2-17def7/package",
+    "source_ref": "refs/remotes/origin/autobuild-submit/20261208T232650Z-CHATGPT-storage-precision2-r2-17def7",
+    "submission_id": "20261208T232650Z-CHATGPT-storage-precision2-r2-17def7",
+    "tree_sha256": "4ec7b66dc13a5bd396d57fb077269da118b2c4ec50031d40cc284d6b6e4c3fac"
+  },
+  "status": "PASS",
+  "tests": [
+    {
+      "argv": [
+        "bash",
+        "tests/run_deployment_namespace.sh"
+      ],
+      "elapsed_ms": 1247.788,
+      "ended_at": "2026-12-08T23:27:06.539Z",
+      "environment": {
+        "ALCHEMY_PACKAGE_ROOT": "/home/hc3/alchemy-autobuild/staging/run-r5scrme6",
+        "ALCHEMY_REPO_ROOT": "/home/hc3/alchemy-autobuild/repo",
+        "PATH": "/opt/oorexx-5.3.0-beta-17d0d8c/bin:/usr/local/sbin:/usr/local/bin:/usr/sbin:/usr/bin",
+        "REXX_PATH": null
+      },
+      "name": "isolated-deployment-namespace",
+      "returncode": 0,
+      "started_at": "2026-12-08T23:27:05.292Z",
+      "status": "PASS",
+      "stderr_path": "autobuild/results/20261208T232705Z-4ec7b66dc13a-8048ca34/logs/01-isolated-deployment-namespace.stderr.txt",
+      "stdout_path": "autobuild/results/20261208T232705Z-4ec7b66dc13a-8048ca34/logs/01-isolated-deployment-namespace.stdout.txt",
+      "timed_out": false
+    },
+    {
+      "argv": [
+        "bash",
+        "tests/run_precision.sh"
+      ],
+      "elapsed_ms": 1209.408,
+      "ended_at": "2026-12-08T23:27:07.749Z",
+      "environment": {
+        "ALCHEMY_PACKAGE_ROOT": "/home/hc3/alchemy-autobuild/staging/run-r5scrme6",
+        "ALCHEMY_REPO_ROOT": "/home/hc3/alchemy-autobuild/repo",
+        "PATH": "/opt/oorexx-5.3.0-beta-17d0d8c/bin:/usr/local/sbin:/usr/local/bin:/usr/sbin:/usr/bin",
+        "REXX_PATH": null
+      },
+      "name": "large-file-precision",
+      "returncode": 0,
+      "started_at": "2026-12-08T23:27:06.540Z",
+      "status": "PASS",
+      "stderr_path": "autobuild/results/20261208T232705Z-4ec7b66dc13a-8048ca34/logs/02-large-file-precision.stderr.txt",
+      "stdout_path": "autobuild/results/20261208T232705Z-4ec7b66dc13a-8048ca34/logs/02-large-file-precision.stdout.txt",
+      "timed_out": false
+    },
+    {
+      "argv": [
+        "bash",
+        "tests/run_parallel_fetch_pressure.sh"
+      ],
+      "elapsed_ms": 2721.075,
+      "ended_at": "2026-12-08T23:27:10.470Z",
+      "environment": {
+        "ALCHEMY_PACKAGE_ROOT": "/home/hc3/alchemy-autobuild/staging/run-r5scrme6",
+        "ALCHEMY_REPO_ROOT": "/home/hc3/alchemy-autobuild/repo",
+        "PATH": "/opt/oorexx-5.3.0-beta-17d0d8c/bin:/usr/local/sbin:/usr/local/bin:/usr/sbin:/usr/bin",
+        "REXX_PATH": null
+      },
+      "name": "parallel-fetch-pressure",
+      "returncode": 0,
+      "started_at": "2026-12-08T23:27:07.749Z",
+      "status": "PASS",
+      "stderr_path": "autobuild/results/20261208T232705Z-4ec7b66dc13a-8048ca34/logs/03-parallel-fetch-pressure.stderr.txt",
+      "stdout_path": "autobuild/results/20261208T232705Z-4ec7b66dc13a-8048ca34/logs/03-parallel-fetch-pressure.stdout.txt",
+      "timed_out": false
+    }
+  ]
+}
