@@ -84,22 +84,25 @@
       "rule": "REQ-00003491 NOT_RUN. Existing estate HTTP front, HTTPS/WSS, authentication/roles, deployed host and real browser still require independent qualification; do not infer them from local pass."
     },
     {
-      "topic": "current development candidate",
+      "topic": "published dev5 browser-qualified baseline",
       "value": "Wire UI Builder v0.12-dev5-estate",
       "git_commit": "9e8f7e0978798c0e923c2624e1416cc9882e864e",
       "git_tree": "b88b7b3d570509a20363dca93c95096d7206a3fa",
-      "git_path": "autobuild/inbox/20261207T194210Z-CHATGPT-wire-ui-builder-v012-dev5-f96c22/package",
+      "git_path": "packages/wire_ui_builder_v0.12-dev5-estate",
       "sha256": "5c48865b16311613329dd272237660fb631ff51f35990d3db0383fdc4dad6a0b",
-      "status": "LOCAL_BROWSER_PASS; AUTOBUILD_CORE_PENDING; deployed WEB-READINESS OPEN"
+      "status": "LOCAL_BROWSER_PASS; AUTOBUILD_CORE_PASS; published on main; deployed WEB-READINESS OPEN"
     },
     {
-      "topic": "Autobuild submission",
+      "topic": "dev5 Autobuild submission",
       "submission_id": "20261207T194210Z-CHATGPT-wire-ui-builder-v012-dev5-f96c22",
       "ready_commit": "9e8f7e0978798c0e923c2624e1416cc9882e864e",
       "receipt": "autobuild/receipts/20261207T194210Z-CHATGPT-wire-ui-builder-v012-dev5-f96c22.json",
       "scope": "BUILDER_CORE_AND_OFFLINE_WEB_ONLY",
-      "status": "PENDING",
-      "expected_published_tree": "packages/wire_ui_builder_v0.12-dev5-estate"
+      "status": "PASS",
+      "expected_published_tree": "packages/wire_ui_builder_v0.12-dev5-estate",
+      "published_tree": "packages/wire_ui_builder_v0.12-dev5-estate",
+      "result": "autobuild/results/20261207T195230Z-39bcca6e0cec-f613e5bd/result.json",
+      "autobuild_tree_sha256": "39bcca6e0cec472102f628f5f2ed9825a6450904a36ed6f6299e7d33b04e0ba9"
     },
     {
       "topic": "dev5 actual Chromium",
@@ -111,7 +114,30 @@
     },
     {
       "topic": "secured deployment boundary",
-      "rule": "Use central alchemy_secured_dispatch v0.1-dev5 ApplicationAuthorization (Git tree 6e559f73981e86ccb82d73cab096bc0638ae5b44), sealed ingress and actual interpreter protected METHOD checkpoint. Dev5 introduces mandatory shared StorageZoneBook, explicit domain/role/binding country ceilings, digest-bound DATA and complete forward/reverse route evidence for each operation. No legacy unzoned mode for sovereign data. The Builder package SECURED_DEPLOYMENT.md recorded dev4 while dev5 was publishing in parallel; integrate against current dev5, not the older reference RFRolePolicy. Host must verify identity/exact scope/zone BEFORE bootstrap/source/project data. No live estate host changed."
+      "rule": "Central alchemy_secured_dispatch v0.1-dev6 Git tree 34cb0ef20dd146814e9466e3d2196f8a8f5dc764. Shared StorageZoneBook, exact role/binding country ceilings, digest-bound data, verified forward/reverse routes and provider/workspace footprints. Dev6 private fixture has two protected operations, not whole host integration. No raw Builder/surface exposed, no local role evaluator, no unauthenticated bootstrap or data disclosure."
+    },
+    {
+      "topic": "current development candidate",
+      "value": "Wire UI Builder v0.12-dev6-estate",
+      "git_commit": "8bfdb79c05cd4bb719b15c390f1c6f4be41ea415",
+      "git_tree": "160d3045036680865d7be625e79cf950717221f0",
+      "git_path": "autobuild/inbox/20261208T131435Z-CHATGPT-wire-ui-builder-v012-dev6-160d30/package",
+      "manifest_sha256": "acb10cbbcb1c2a54e020f310e1e82e1b6da2df0959c3f6bc484cf2d67967bc5d",
+      "status": "PRIVATE_SECURED_AUTHORING_LOCAL_PASS; CORE_OFFLINE_LOCAL_PASS; AUTOBUILD_PENDING; deployed WEB-READINESS OPEN"
+    },
+    {
+      "topic": "dev6 Autobuild submission",
+      "submission_id": "20261208T131435Z-CHATGPT-wire-ui-builder-v012-dev6-160d30",
+      "branch": "autobuild-submit/20261208T131435Z-CHATGPT-wire-ui-builder-v012-dev6-160d30",
+      "ready_commit": "8bfdb79c05cd4bb719b15c390f1c6f4be41ea415",
+      "receipt": "autobuild/receipts/20261208T131435Z-CHATGPT-wire-ui-builder-v012-dev6-160d30.json",
+      "scope": "BUILDER_CORE_AND_OFFLINE_WEB plus PRIVATE_SECURED_AUTHORING_NATIVE_AND_FALLBACK_FIXTURE",
+      "status": "PENDING",
+      "expected_published_tree": "packages/wire_ui_builder_v0.12-dev6-estate"
+    },
+    {
+      "topic": "dev6 executable protected authorization",
+      "rule": "Actual WireUIBuilderApplication receive via finite SECURE_READY AlchemyObject draftComponent/publishRelease. Original renderedRevision retained, trusted message identity, detached ok/code. Anonymous/cross-project, role forgery, zone drift, stale replay, revocation, suspension and direct gateway denial verified with no mutation. Actual published disposable release. Native completed74/failed0, 31 SipHash MAC, pure ooRexx pass. Test credentials and data/zone evidence synthetic. Snapshot/SOURCE/read admission and full route inventory NOT_RUN."
     }
   ],
   "provenance": [
@@ -142,6 +168,14 @@
       "git_commit": "9e8f7e0978798c0e923c2624e1416cc9882e864e",
       "git_path": "autobuild/inbox/20261207T194210Z-CHATGPT-wire-ui-builder-v012-dev5-f96c22/package/VALIDATION_DEV5_CHROMIUM_RESOURCE.txt",
       "claim": "Actual Chromium interactions on resource Server edition."
+    },
+    {
+      "artifact": "wire_ui_builder_v0.12-dev6-estate/MANIFEST.sha256",
+      "sha256": "acb10cbbcb1c2a54e020f310e1e82e1b6da2df0959c3f6bc484cf2d67967bc5d",
+      "git_commit": "8bfdb79c05cd4bb719b15c390f1c6f4be41ea415",
+      "git_tree": "160d3045036680865d7be625e79cf950717221f0",
+      "git_path": "autobuild/inbox/20261208T131435Z-CHATGPT-wire-ui-builder-v012-dev6-160d30/package/MANIFEST.sha256",
+      "claim": "Exact 143-file Git package inventory; private secured authoring native and fallback PASS; core local PASS. Autobuild receipt pending."
     }
   ]
 }

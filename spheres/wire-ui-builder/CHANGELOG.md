@@ -1,5 +1,10 @@
 # Changelog
 
+## 0.6 — 2026-12-08
+- Record confirmed dev5 Autobuild core PASS and published exact tree.
+- Record dev6 secure authoring native+fallback test and 36-line core/offline PASS, exact immutable submission.
+- Pin Secured Dispatch dev6 and separate synthetic two-operation fixture from deployed authentication/data-zone/snapshot/field admission.
+
 ## 0.5 — 2026-12-07
 - Record actual Chromium qualification on both Server editions and SOURCE nested-row visibility repair.
 - Record dev5 exact source, Autobuild submission and still-open deployed authentication/zone gate.

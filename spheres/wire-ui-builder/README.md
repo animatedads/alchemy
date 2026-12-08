@@ -1,26 +1,21 @@
-# Wire UI Builder engineering sphere v0.5
+# Wire UI Builder engineering sphere v0.6
 
-Current development candidate: **Wire UI Builder v0.12-dev5-estate**
+Current development candidate: **Wire UI Builder v0.12-dev6-estate**
 
-- strict local executable qualification: 49 PASS result lines
-- actual Chromium 158.0.8127.0: PASS with both exact Server 0.17.1 editions
-- Autobuild core/offline Web source admission: PENDING; [receipt location when generated](https://github.com/animatedads/alchemy/blob/main/autobuild/receipts/20261207T194210Z-CHATGPT-wire-ui-builder-v012-dev5-f96c22.json)
-- immutable [submitted source](https://github.com/animatedads/alchemy/tree/9e8f7e0978798c0e923c2624e1416cc9882e864e/autobuild/inbox/20261207T194210Z-CHATGPT-wire-ui-builder-v012-dev5-f96c22/package)
-- source ready commit: `9e8f7e0978798c0e923c2624e1416cc9882e864e`
-- Git package tree: `b88b7b3d570509a20363dca93c95096d7206a3fa`
-- package ZIP SHA-256: `5c48865b16311613329dd272237660fb631ff51f35990d3db0383fdc4dad6a0b`
-- unchanged WIRE-UI-DESIGN/0.7 and WIRE-UI/0.1
+- Dev5: actual Chromium 49 PASS lines, both exact Server 0.17.1 editions, published [package](https://github.com/animatedads/alchemy/tree/main/packages/wire_ui_builder_v0.12-dev5-estate), [Autobuild receipt PASS](https://github.com/animatedads/alchemy/blob/main/autobuild/receipts/20261207T194210Z-CHATGPT-wire-ui-builder-v012-dev5-f96c22.json).
+- Dev6: private secured authoring through actual Server 0.17 and central Secured Dispatch dev6, native and independent pure ooRexx PASS. 74 native operations, 0 failed. Core/offline Web rerun 36 PASS lines.
+- [Exact submitted source](https://github.com/animatedads/alchemy/tree/8bfdb79c05cd4bb719b15c390f1c6f4be41ea415/autobuild/inbox/20261208T131435Z-CHATGPT-wire-ui-builder-v012-dev6-160d30/package), ready commit `8bfdb79c05cd4bb719b15c390f1c6f4be41ea415`, tree `160d3045036680865d7be625e79cf950717221f0`.
+- Dev6 Autobuild receipt pending: `autobuild/receipts/20261208T131435Z-CHATGPT-wire-ui-builder-v012-dev6-160d30.json`.
+- WIRE-UI-DESIGN/0.7 and WIRE-UI/0.1 unchanged.
 
-Dev5 fixes a genuine CSS-visible SOURCE problem: nested source rows were
-incorrectly considered inactive top-level Studio panels despite authoritative
-data delivery. Actual Chromium completed all six perspectives, row selection
-and filtering, exact FLOW state selection and keyboard resize.
+Use SECURED_AUTHORING_FIXTURE.md, SECURED_DEPLOYMENT.md and the exact
+validation transcripts in the candidate. The fixture implements only finite
+component drafting and compiled publication. It uses the actual interpreter
+protected checkpoint with a trusted role scope and shared StorageZoneBook
+evidence, but synthetic identities and data/route references. No actual
+production authentication, bootstrap/snapshot/source admission, browser
+dispatch or live HTTP front change. Keep WEB-READINESS and the deployed
+authenticated gate OPEN. REQ-00003491 NOT_RUN.
 
-v0.11 broader executable baseline, dev1–dev4 are retained as historical
-evidence. Exact closure and reproduction: ESTATE_COMPATIBILITY.md.
-The local fixture is not deployed security: read SECURED_DEPLOYMENT.md.
-Current estate authorization path is central ApplicationAuthorization, now
-Secured Dispatch v0.1-dev5 with shared StorageZoneBook and mandatory zonal
-configuration; not a local role table. The Builder package reviewed dev4
-prior to that parallel publication; use current dev5 for field integration. WEB-READINESS remains open for deployed HTTPS/WSS,
-auth/roles, data-zone and approved workstation qualification; REQ-00003491 NOT_RUN.
+Dev5 is the released isolated browser baseline; nested source rows keep their
+native renderer parent and visibility. v0.11 and dev1–dev4 remain historical.
