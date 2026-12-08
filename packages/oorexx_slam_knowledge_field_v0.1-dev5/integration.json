@@ -1,0 +1,144 @@
+{
+  "schema": "alchemy.autobuild.integration/0.3",
+  "package": {
+    "name": "oorexx_slam_knowledge_field",
+    "version": "0.1-dev5",
+    "kind": "oorexx"
+  },
+  "working_directory": ".",
+  "environment": {
+    "set": {
+      "BC_ROOT": "${REPO_ROOT}/packages/oorexx_slam_bostoncrab_v0.47"
+    },
+    "rexx_path": {
+      "mode": "replace",
+      "entries": [
+        "${PACKAGE_ROOT}",
+        "${REPO_ROOT}/packages/oorexx_slam_bostoncrab_v0.47",
+        "${REPO_ROOT}/packages/oorexx_reasoned_thought_v0.1/src",
+        "${REPO_ROOT}/packages/structured_utterance_v0.3/src",
+        "${REPO_ROOT}/packages/alchemy_objects_v0.8/src",
+        "${REPO_ROOT}/packages/oorexx_crypto_v0.1/src"
+      ],
+      "require_entries": true
+    },
+    "require_dirs": [
+      "BC_ROOT"
+    ]
+  },
+  "tests": [
+    {
+      "name": "manifest",
+      "argv": [
+        "sha256sum",
+        "-c",
+        "--quiet",
+        "MANIFEST.sha256"
+      ],
+      "timeout_seconds": 60
+    },
+    {
+      "name": "native-and-streaming",
+      "argv": [
+        "rexx",
+        "tests/qualify.rex"
+      ],
+      "timeout_seconds": 60
+    },
+    {
+      "name": "boston47-native-concepts",
+      "argv": [
+        "rexx",
+        "tests/qualify_boston.rex"
+      ],
+      "timeout_seconds": 60
+    },
+    {
+      "name": "boston47-native-reference-bridge",
+      "argv": [
+        "rexx",
+        "tests/qualify_bridge.rex"
+      ],
+      "timeout_seconds": 60
+    },
+    {
+      "name": "hostile-input-and-bounded-stream",
+      "argv": [
+        "sh",
+        "tests/check_streams.sh"
+      ],
+      "timeout_seconds": 120
+    },
+    {
+      "name": "byte-hash-and-read-only-audit",
+      "argv": [
+        "sh",
+        "tests/check_audit.sh"
+      ],
+      "timeout_seconds": 60
+    },
+    {
+      "name": "compressed-stream-with-integrity-and-expanded-bound",
+      "argv": [
+        "bash",
+        "tests/check_bzip2.sh"
+      ],
+      "timeout_seconds": 120
+    },
+    {
+      "name": "lost-revision-native-objects",
+      "argv": [
+        "rexx",
+        "tests/qualify_missing.rex"
+      ],
+      "timeout_seconds": 60
+    },
+    {
+      "name": "lost-revision-raw-and-compressed-audit",
+      "argv": [
+        "bash",
+        "tests/check_missing.sh"
+      ],
+      "timeout_seconds": 120
+    },
+    {
+      "name": "quarantine-native-objects",
+      "argv": [
+        "rexx",
+        "tests/qualify_quarantine.rex"
+      ],
+      "timeout_seconds": 60
+    },
+    {
+      "name": "bounded-quarantine-audit",
+      "argv": [
+        "bash",
+        "tests/check_quarantine.sh"
+      ],
+      "timeout_seconds": 120
+    },
+    {
+      "name": "unicode-literal-validation-and-byte-fidelity",
+      "argv": [
+        "bash",
+        "tests/check_unicode.sh"
+      ],
+      "timeout_seconds": 120
+    },
+    {
+      "name": "rexx-pitfalls",
+      "argv": [
+        "sh",
+        "-c",
+        "rexx \"$BC_ROOT/tests/rexx_pitfalls.rex\" KnowledgeField.cls WikiExport.cls KnowledgeBostonBridge.cls audit_export.rex audit_stream.rex tests/qualify.rex tests/qualify_boston.rex tests/qualify_bridge.rex tests/reject.rex tests/stress.rex tests/qualify_missing.rex tests/qualify_quarantine.rex tests/qualify_unicode.rex"
+      ],
+      "timeout_seconds": 60
+    }
+  ],
+  "publish": {
+    "tree": {
+      "source": ".",
+      "path": "packages/oorexx_slam_knowledge_field_v0.1-dev5"
+    }
+  }
+}
