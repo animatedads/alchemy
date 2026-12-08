@@ -1,0 +1,272 @@
+# rexxos_node_deploy v0.1-dev14: G5.3, MIs pull jobs from their MU over Level 2
+
+- **Architecture:** Tom Dyer. Rule R11: MU to MI is Level 2. G5.3 approved by Tom, 8 Dec 2026 ("continue", 23:02).
+- **Coding:** Claude (Opus 5.5), 8 Dec 2026. The machine install (candidate3) is ChatGPT's; the G5.3 changes J1-J9 and F13 to it are Claude's.
+- **Written by:** Claude (Opus 5.5).
+
+## What G5.3 does
+
+- **Submit (on the MU, root):** `sh grid_jobs.sh submit DIR` (or the release's own `grid_job.sh`) puts a job into the MU's job store, `/var/lib/rexxos-grid/MU/jobs`. A job is the regular files of DIR: at most 16 files, 5000 bytes, an entry `.rex` file, a time limit of at most 600 s.
+- **Pull (from the MI):** each MI's fourth agent, the job runner, asks its MU for work with `JOB-POLL` over the Level 2 channel and pairwise key it already registers with. No new keys. The MU leases its oldest job to that MI, named by the authenticated peer row, not by the request. A lease lasts the job's time limit plus 60 s; a job whose lease runs out three times fails.
+- **Run (in the MI):** `busybox timeout -s KILL T rexx ENTRY` in a folder holding the job's files. The first 2000 bytes of output are kept.
+- **Return:** the result goes back as a Queue Fabric message. Its transfer receipt is the job's receipt. A result under a lease that has run out is kept apart (`late/`) and does not complete the job.
+- **Exit test:** `sh grid_jobs.sh exit-test` submits one job, then ten at once, and passes when all are done with rc 0, each output names the MI that ran it, each has a receipt, and the ten ran on every MI of the MU.
+
+Not in G5.3: submitting from another node (remote execution waits on the Auth, G4); running each job on two MIs, preferably on two MUs (Tom's RTO2 design; needs MU to MU); jobs bigger than one XTP message (Storage Fabric); killing a timed-out job's own child processes (init reaps them).
+
+## Changes
+
+- **Kit** (`grid/rexxos-machine-install-candidate3-g5.tar.gz`, its `CHANGES-G5.md` rows J1-J9 and F13): the job store class, `JOB-POLL` and the result path in the Queue Fabric handler, `QueueXTPClientTransport~call`, the MI job runner, init starting it and reaping orphans, BusyBox `rm` and `timeout` in the MI, `grid_job.sh`, and tests.
+- **F13** (in ChatGPT's MI agent): one lost XTP exchange used to end the registration agent and so the MI, which stays down (its unit has `Restart=no`). The agent now restarts its channel and sends the same message again; five failures in a row still end it.
+- **MI memory:** an MI now needs 192 MB by default. The step's memory rule adds 64 MB for the job runner and its job; `grid_mi_memory=128` now stops the step.
+- **`grid_jobs.sh`** (new, ooRexx, logged through NdLog): `submit`, `status`, `result`, `wait`, `list`, `summary` (job counts through NewShell) and `exit-test`.
+- **NewShell kit dev8** (newshell_llm v0.1-dev11): `XtpGrid~jobs(mu)` and `XtpGrid~job(mu, id)`.
+- **ED209M** names release `ed209m-g5-5`.
+
+## Rehearsal (Claude's build container, Ubuntu 24.04, TCG, test authority MU-ED209T)
+
+Five faults were found and fixed here before anything went to ED209M:
+
+1. A 128 MB MI with the job runner was killed out of memory within a minute. Now 192 MB.
+2. Results went to a queue the MU does not have (`QUEUE_NOT_FOUND:GRID.JOBRESULT.MN1`): the MU names one destination queue per MI. Results now go to `GRID.REG.node`.
+3. The lease clock divided `DateTime~ticks` (already seconds) by a million, so no lease ever ran out. Fixed; a test now checks the clock against Unix time.
+4. A 4000-byte output made a 74918-byte DELIVER, over the 49152 limit, and the failed message then blocked the channel. The output kept is now 2000 bytes (42918-byte frame, measured by a test), and the runner drains and restarts its channel after a failure.
+5. Under load at boot both MIs lost one registration exchange and stopped for good; the job runner also ignored SIGTERM, so one MI hung half-alive. Fixed by F13, the runner stopping on HALT, and the runner waiting 20 s after boot.
+
+Evidence:
+
+- `evidence/apply-g53-final.log`: the grid step on the final kit, `GRID: every MI registered with heartbeat acks, MI-to-MI links up`.
+- `evidence/exit-test-final.log`: `EXIT-TEST PASS`, 1 + 10 jobs, both MIs used.
+- `evidence/edge-jobs.txt`: a job killed at its 5 s limit (`rc=-9 timed_out=1`), one with 10 KB of output (`truncated=1`, 2000 bytes kept), one ending `exit 7` (`rc=7`), and one leaving a child process behind (no MI reboot).
+- `evidence/f13-mu-outage.txt`: the MU queue was stopped for 45 s; each MI logged one failed exchange (`consecutive=1`), then heartbeat acks again, and neither rebooted.
+- `evidence/plan-g53.log`: a later plan, NO CHANGE.
+
+---
+
+# rexxos_node_deploy v0.1-dev13: MI to MI works (fix F4); the grid check includes the MI-to-MI links
+
+- **Architecture:** Tom Dyer. Standing rule R11: "running mi to mi is a level 2 operation".
+- **Coding:** Claude (Opus 5.5), 8 Dec 2026. The machine install (candidate3) is ChatGPT's.
+- **Written by:** Claude (Opus 5.5).
+
+## G5.1 passed on ED209M (Codex, REQ-00008819)
+
+With NewShell kit dev6 the grid check gave NO CHANGE: both MIs active and registered, with 197 heartbeat acks each using `foreign.openssl.crypto`. The read-only XTP check from cats2 passed.
+
+## F4: MI to MI
+
+- **Symptom:** every MI's probe of its peer failed (`GRID LINK DOWN ... code=XTP_FRAME_INVALID`), both in my container and on ED209M.
+- **Showing the real error:** kit fix F12 makes the client show what the peer actually sent back: `QF_XTP_HANDLER_ERROR:handler failed rc=127`.
+- **Cause:** candidate3 builds the MI kernel with `BINFMT_SCRIPT` off, so the MI cannot run `#!` scripts. The MI's Queue Fabric server handler was the script `/boot/qf-xtp-handler.sh`. `qf-xtp-rpc`'s `execl()` failed and the child exited 127.
+- **Fix F4:** the handler is now a small static ELF program, `guest/qf-xtp-handler-exec.c`, that runs `rexx /boot/qf-xtp-handler.rex`. The kernel keeps `BINFMT_SCRIPT` off. `init-grid.c`, `build_grid_mn_initramfs.sh` and `verify_image.py` name the new handler.
+- **Rehearsal:** `GRID LINK UP` in both directions (`evidence/mi-links-f4.txt`).
+
+## The grid check now includes the links
+
+- **NewShell kit dev7** (newshell_llm v0.1-dev10): an MI is healthy only when its own probe shows every peer up (`MI links U/T`).
+- **Rehearsal:** `MI links 1/1` on both MIs, `GRID: every MI registered with heartbeat acks, MI-to-MI links up`, and a later plan gives NO CHANGE.
+- **ED209M:** its node file names release `ed209m-g5-4`.
+
+---
+
+# rexxos_node_deploy v0.1-dev12: NewShell kit dev6, so the grid check counts the running MIs' heartbeats
+
+- **Architecture:** Tom Dyer.
+- **Coding:** Claude (Opus 5.5), 8 Dec 2026.
+- **Written by:** Claude (Opus 5.5).
+
+## G5.1e on ED209M (Codex, REQ-00008795)
+
+- **Forwarder cause:** confirmed. `rexxos-mu-forwarder` had restarted 536 times with `grid router udp bind: Address already in use` on UDP 62801, which `xtpd.service` holds (PID 1227). Each restart restarted both MIs.
+- **The new release fixed it:** release `ed209m-g5-3` (kit F11) removed the MIs' dependency on the forwarder, and dev11 stopped it. Both MIs registered under KVM and logged nine HEARTBEAT-ACKs each, with `foreign.openssl.crypto`.
+- **Why the check still failed:** the grid check counted 0 acks. NewShell's `XtpGrid` read each MI's whole journal, and after 536 restarts that was more than oorexx_process's 1 MB output cap. The cap keeps the oldest lines, so the acks were cut off. That code was mine (NewShell dev8).
+
+## The fix
+
+- **NewShell kit dev6** (newshell_llm v0.1-dev9): an MI's journal is read for its running instance only, by its systemd InvocationID.
+- **Fails loudly:** a read that is cut off or times out raises an error instead of answering 0.
+- **Nothing else changed.** The grid step and ED209M's release (ed209m-g5-3) are the same as dev11.
+- **Standing rule R11** (grid plan v0.15) records Tom's layer model: MIs route by XTP Level 2 on their own machine, and the MU has Level 3 TCP and Level 4 UDP outward, which are xtpd's on a node.
+
+---
+
+# rexxos_node_deploy v0.1-dev11: MIs no longer bound to the MU-to-MU forwarder
+
+- **Architecture:** Tom Dyer.
+- **Coding:** Claude (Opus 5.5), 8 Dec 2026. The machine install (candidate3) is ChatGPT's.
+- **Written by:** Claude (Opus 5.5).
+
+## G5.1d on ED209M (Codex, REQ-00008785)
+
+- **What F10 achieved:** both MIs ran under KVM (`QEMU_ACCEL accel=kvm cpu=host`) and registered with the MU about 1 s after boot (`GRID MI REGISTER-ACK`).
+- **What went wrong:** about 6 to 10 s later systemd itself restarted them (`Stopping rexxos-mi@MN1-ED209M ... Started`, `qemu-kvm: terminating on signal 15 from pid 1`). This repeated every ~10 s, so no MI lived to its first 30 s heartbeat.
+- **Why:** the MU queue process stayed the same throughout. Candidate3's MI unit `Requires=` `rexxos-mu-forwarder.service`, so starting an MI also starts the forwarder. A restart of a required unit restarts the units that require it, and the forwarder's own `Restart=on-failure` (RestartSec=10) fits the 10 s period.
+- **Confidence:** highly likely, not confirmed. The forwarder's own journal was not in the evidence.
+- **Earlier miss:** my orders said "never start rexxos-mu-forwarder" without my having read that the MI unit starts it. My container rehearsal's systemctl ignored `Requires=`, so it could not show this.
+
+## The fixes
+
+- **Kit fix F11:** `rexxos-mi@.service` requires only `rexxos-mu-l2` and `rexxos-mu-queue`. The forwarder links MUs to each other, and a lone MU has none.
+- **Grid step:** `grid_forwarder=yes` runs the forwarder. Otherwise a forwarder found running is stopped, and the MIs are restarted after it (the stop may take them down too). The forwarder is never started without `grid_forwarder=yes`.
+- **Release:** ED209M's node file names release `ed209m-g5-3`.
+- **Rehearsal systemctl:** it now starts the units named by `Requires=`, as systemd does. With the old unit it pulled the forwarder in. The dev11 apply stopped it, installed release ed209t-g5k with F11, and both layered MIs registered with heartbeat acks (`evidence/apply-f11.log`). A second run gave NO CHANGE.
+
+`test_grid_plan.rex` now has 27 checks. The four new ones:
+- a forwarder found running is stopped;
+- the MIs are restarted after it;
+- the forwarder is never started without `grid_forwarder=yes`;
+- with everything running and no forwarder, nothing is done.
+
+---
+
+# rexxos_node_deploy v0.1-dev10: MI library builds on a temporary builder MI, and layered MI images
+
+- **Architecture:** Tom Dyer, 8 Dec 2026: "add the necessary commands to control building and installing dependency libraries for mi's. this might require you starting a temporary mi, installing necessary software on it to run the build. this is so that you can build a different mi, with libraries assembled on it."
+- **Coding:** Claude (Opus 5.5). The machine install (candidate3) is ChatGPT's.
+- **Written by:** Claude (Opus 5.5).
+
+## Commands: `sh mi_build.sh COMMAND` (mi_build.rex, src/NdMiBuild.cls, logged through oorexx_logging)
+
+The MI userland is candidate3's base image: Debian 13 (trixie) glibc 2.41, ooRexx 5.3 and BusyBox. A library for an MI is therefore built inside a Debian MI.
+
+| Command | What it does |
+|---|---|
+| `prereq [--apply]` | Checks the host packages this needs through NewShell `SystemPackager`: debootstrap, the Debian keyring, cpio, binutils, qemu, curl, xz, and EPEL on AlmaLinux. `--apply` installs what is missing. |
+| `base` | Runs debootstrap for a minimal Debian rootfs (default trixie, signature checked), adds the builder `/init`, and packs it as the builder MI's initramfs. |
+| `kernel [LINUX_SRC]` | Builds the builder MI kernel: candidate3's MI settings plus what a build userland needs (shell scripts, tmpfs, procfs, devtmpfs, SMP, virtio disk). It checks every required option is `=y` and fails if any is missing. |
+| `fetch RECIPE` | Downloads the recipe's build packages and its source on the host: apt in a chroot of the base, so apt checks signatures. A `url:` source needs a sha256. |
+| `build RECIPE` | Runs fetch, then starts a **temporary builder MI** (KVM if the host offers it, otherwise TCG; no network; killed after `timeout=`). The job is appended to its initramfs. In the MI, dpkg installs the packages offline, the recipe builds, and every library the result needs that the MI base lacks is copied in (ldd). The result comes back as a tar on a virtio disk. On the host, every ELF's NEEDED is checked against the MI base plus the layer, and the layer is packed as `layers/NAME.cpio` with a manifest, a deps list and a sha256. |
+| `check LAYER` | Checks every ELF's NEEDED in a layer against the MI base and the layer itself. |
+| `test LAYER` | Boots a **temporary MI** on the MI kernel with the MI base, BusyBox and the layer. The MI's own loader, with the MI's own `LD_LIBRARY_PATH`, must resolve every library in the layer. |
+| `assemble NODE_CPIO OUT LAYER...` | Appends layers to a node's MI image. The kernel unpacks concatenated initramfs archives, each padded to 4 bytes. |
+| `contents IMAGE` | Lists every archive in an MI image and the `usr/local/lib` libraries each one holds. |
+| `list` | Lists the layers built here, with their sha256. |
+
+A recipe is a set of `key=value` lines: `name`, `packages`, `source=apt:PKG | url:URL` with `sha256=`, `none`, repeatable `build=` lines (run in the source folder, with `$OUT` and `$JOBS`), `collect=` globs under `$OUT`, and `timeout=`. `mibuild/recipes/lz4.recipe` builds liblz4 from the Debian source package.
+
+There is no 9p: RHEL's qemu-kvm leaves it out. Input travels in the initramfs and output comes back on a raw virtio disk.
+
+## Installing layers: the grid step
+
+- **`grid_layers=NAME...`** appends those layers to every MI image of the release. In the stage this means:
+  - the manifest is hashed again and `LAYERS.txt` is written;
+  - running units are restarted on the new release;
+  - changing layers on the current release needs a new `grid_release`.
+- **`grid_mi_memory=64|96|128|192|256`**: an MI unpacks its whole image into memory. The step stops when the layered image needs more than that: about twice its size plus 48 MB, calibrated in the rehearsal (31 MB runs in 128 MB; 68 MB in 128 MB panics with out of memory).
+- **Native helper rebuild:** a fresh kit now always rebuilds the native XTP helper. In dev9 this was missed when the kit changed.
+
+## G5.1c on ED209M (Codex, REQ-00008747)
+
+- **SELinux cause:** confirmed. `prepare_l2.sh` had `var_lib_t` where the policy wants `bin_t`. dev9's relabel fixed the 203/EXEC.
+- **New problem:** the MIs then booted but did not register:
+  - the first registration request reached the MU about 3 minutes after start;
+  - the MU's reply was not acknowledged inside the MI's 18 s.
+- **Fix F10** in the bundled kit (`run_mi_foreground.sh`): MIs run under KVM when `/dev/kvm` is usable (`GRID_MI_ACCEL=auto`, `-cpu host`). Candidate3 always used TCG. `GRID_MI_ACCEL=tcg` or `kvm` forces either. ED209M's node file now names release `ed209m-g5-2`. That KVM is the cause is likely, not yet proven: under TCG in Claude's container the same MIs registered within 30 s.
+
+## Evidence (Claude's build container: Ubuntu 24.04, 2 cores, TCG, no KVM)
+
+`evidence/mibuild/` and `evidence/apply-layers*.log`:
+- **lz4:** Ubuntu noble builder base, 87 MB. Builder kernel built in 4 min 11 s. lz4 built from the Debian source package on a temporary builder MI in 243 s. The layer passed check, and on a temporary MI the MI loader resolved 3 of 3 libraries.
+- **libxml2 (packaged mode):** packaged libxml2 harvested with the three libraries the MI base lacks (ICU data, ICU uc, lzma). The MI loader resolved 4 of 4.
+- **Negative checks:** a layer with libcurl fails check (9 missing) and fails the MI test (`bad=1`).
+- **Grid step with `grid_layers=lz4 libxml2`:**
+  - at 128 MB the step stops (needs 180 MB);
+  - at 256 MB, release ed209t-g5j has layered images of 68 MB each, and both MIs registered with heartbeat acks;
+  - `contents` shows the node image's archives plus the two layers;
+  - a second run gives NO CHANGE.
+
+The rehearsal builder suite was Ubuntu noble, because this container cannot reach deb.debian.org. Libraries built on noble (glibc 2.39) run on the MI's glibc 2.41. On ED209M the default is trixie, matching the MI exactly.
+
+`tests/test_mi_build.rex` (10 checks) covers recipe validation, the job script, archive concatenation and listing, and the NEEDED check. `test_grid_plan.rex` now has 23 checks. `tests/check.sh` runs all of them.
+
+---
+
+# rexxos_node_deploy v0.1-dev9: the grid step relabels the release for SELinux
+
+- **Architecture:** Tom Dyer.
+- **Coding:** Claude (Opus 5.5), 8 Dec 2026.
+- **Written by:** Claude (Opus 5.5).
+
+## What went wrong in G5.1b on ED209M (Codex, REQ-00008719)
+
+The dev8 grid step got through every build step on ED209M (AlmaLinux 10.3, SELinux enforcing): kit, Linux 6.12.111 fetched, verified and built, native XTP helper, commissioning keys made on the node, stage, and release ed209m-g5-1 activated. Then `systemctl start rexxos-mu-l2` failed:
+
+    Unable to locate executable '/opt/rexxos-grid/current/bin/prepare_l2.sh': Permission denied
+    status=203/EXEC
+
+The unit runs as root, so file modes cannot cause this. The likely cause, not yet confirmed, is SELinux labels:
+- the stage is built under /var/lib/rexxos-deploy/grid, which is labelled var_lib_t;
+- candidate3's install_host.sh copies it with `cp -a`, which keeps that label;
+- systemd (init_t) may not run var_lib_t files.
+
+No AVC line was returned; the denial may be dontaudit, or the query may have missed it. The container rehearsal had no SELinux, so it could not show this. Building the stage under /var/lib was my decision.
+
+## The fix
+
+Where `getenforce` exists and does not say Disabled, the grid step:
+- runs `restorecon -RF /opt/rexxos-grid /etc/rexxos-grid` straight after installing a release;
+- when the release is already current, asks `matchpathcon -V` about `bin/prepare_l2.sh`. If the label is not verified, it logs the wrong label as a NOTE and plans the same relabel.
+
+On ED209M the next run plans only the relabel and the four unit starts, then the grid check. The NOTE line shows the label actually found, which confirms or rules out the cause.
+
+`tests/test_grid_plan.rex` now has 17 checks. The four new ones:
+- a new release is relabelled after install;
+- a mislabelled current release is seen and relabelled;
+- it is not installed again;
+- a correctly labelled release is left alone.
+
+The fake AlmaLinux APPLY (37 checks) is unchanged. ED209M's apply log and diagnostics are in `evidence/ed209m-g5.1b-*`.
+
+---
+
+# rexxos_node_deploy v0.1-dev8: the grid step (an MU and its MIs), read through NewShell
+
+- **Architecture:** Tom Dyer.
+- **Coding:** Claude (Opus 5.5), 8 Dec 2026. This builds on dev1 to dev6 by Claude (Opus 5.5) and dev7 by Claude (Fable 5.2). The machine install (candidate3) is ChatGPT's, with the G5 fixes F1–F3 and F5–F9 by Claude (Opus 5.5); see rexxos_mi_rehearsal_v0.1-dev2. NewShell's native providers and source editor are ChatGPT's.
+- **Written by:** Claude (Opus 5.5).
+
+Tom, 8 Dec: "Get rexx on the machines. Get your shell on the machines. Use it." G5.0 and G5.1 used bash scripts and shell lines over sshnode. This release makes the MU and MI install a deployer step, written in ooRexx and logged through oorexx_logging, that reads the node through NewShell.
+
+## What is new
+
+- **Step 7, `grid`**, runs on a node whose file sets `grid_mu`. ED209M's file now sets `grid_mu=MU-ED209M`, `grid_mis=2`, `grid_provider=clouvider`, `grid_release=ed209m-g5-1` and `grid_kernel=6.12.111`. The plan covers:
+  - room, read through NewShell `Storage`: 6000 MB free under /var/lib and 1024 MB of memory, or it stops;
+  - the bundled candidate3-g5 kit (`grid/`, with its sha256) and the static BusyBox, both unpacked to `/var/lib/rexxos-deploy/grid` (mode 0700);
+  - packages, checked one by one through NewShell `SystemPackager` and installed through the deployer's own distro layer;
+  - Linux 6.12.111, fetched from kernel.org with its signature checked by candidate3's fetcher, then built;
+  - the native XTP helper, built on this host;
+  - the commissioning keys, **only with `--grid-keys`**. Without it the step stops and says why. The keys are made on the node and never read, printed or copied;
+  - building the host stage, then `install_host.sh ... activate` (activate only);
+  - starting rexxos-mu-l2, rexxos-mu-queue and each rexxos-mi@MN*n*, **never enabling them**.
+- **Verify:** after the plan comes back empty, `gridCheck` reads every MI through NewShell `XtpGrid`. It waits up to 240 s for each MI to be active, registered and acknowledged by heartbeat, then logs one line per MI and the bridge, and fails the step if any MI is not healthy.
+- **NewShell kit dev5** (newshell_llm v0.1-dev8): `tools/build_newshell_kit.rex` now takes `bin/nsh-xtp` and `bin/nsh_xtp.rex` from `newshell/bin` and puts them in the class closure. Before, they were added to the kit by hand. The read-only XTP service `newshell.ro` gains:
+  - `packages NAME...`;
+  - `storage [PATH]`;
+  - `grid MU`. When user nobody cannot read the registration records or the journal, the answer says so rather than showing them as absent.
+- **deploy.sh** puts NewShell's `src` and `lib` (from `/opt/newshell`, or `NODEDEPLOY_NEWSHELL` for a test) after the bundle's own paths.
+
+## Evidence
+
+The whole grid step ran in Claude's build container (Ubuntu 24.04, TCG) for rehearsal node `ed209t`, with test authority MU-ED209T. `tests/rehearsal/systemctl` runs the units' ExecStart lines as background processes, and `tests/rehearsal/journalctl` reads their logs.
+
+- `evidence/apply1.log`: 15 changes (kit, BusyBox, packages, native helper, stage, release ed209t-g5g, four unit starts), then `GRID: every MI registered with heartbeat acks`, with crypto foreign.openssl.crypto on both MIs. Took 1 min 22 s.
+- `evidence/apply2.log`: the MU and MIs were stopped and the registration records deleted. A second apply started the three units again, and both MIs registered afresh at 11:49:37 and 11:49:39.
+- `evidence/plan3.log`: a third run gives NO CHANGE, and the grid check still passes.
+- `evidence/nsh_grid_root.txt` and `nsh_grid_nobody.txt`: `grid MU-ED209T` through newshell.ro, as root and as nobody. As nobody, the registration folder is unreadable and says so. The units show inactive there because the rehearsal systemctl tracks processes by PID; real systemd answers `is-active` to any user.
+
+The kernel was not fetched in the rehearsal: the build container cannot reach kernel.org, so the earlier build was put in the work folder first. On ED209M the step fetches and builds it.
+
+## Tests
+
+`tests/check.sh` runs the bundle checksum, the fake AlmaLinux APPLY (37 checks, unchanged), the /proc read test, and the new `test_grid_plan.rex` (13 checks). That test plans the grid step for ed209m on a fake AlmaLinux 10.3 root:
+- without NewShell it stops;
+- with the kit it reads memory and packages through NewShell;
+- it plans kernel 6.12.111 and release ed209m-g5-1, and starts both MIs without enabling them;
+- it plans no keys without `--grid-keys`, and plans them with it;
+- in PLAN mode it changes nothing.
+
+## Limits
+
+- Files still reach a node by `sshnode.sh --transfer`. NewShell over XTP is read-only until the Auth (G4) lets it carry a run.
+- Packages have two implementations: NewShell `SystemPackager` reads, and the deployer's `NdDistro` installs. `NdDistro` should move onto `SystemPackager`.
+- F4, the MI-to-MI probe, is still open.
