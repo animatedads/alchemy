@@ -1,0 +1,48 @@
+{
+  "kind": "article",
+  "id": "slam-topic-follower.concepts",
+  "sphere": "slam-topic-follower",
+  "version": "0.2",
+  "section": "interfaces",
+  "title": "Native observations and context gating",
+  "authority": "project-artifact",
+  "summary": "TopicModel and TopicSession provide ordered observations, selected Concept objects, ranked SenseHypothesis objects, and the coarse subject/register likelihood interface. Word score is neutral while tracking; the separate GraphTopicSession projects actual WordNet roots. Consumers must keep lexical form and concept distinct, preserve unresolved and competing senses, and use normal Rexx string conversion only for display.",
+  "invariants": [
+    "Actual Boston Concept identity within its ConceptStore",
+    "Compiled concept id C.nnnn never crosses stores",
+    "~wordScore neutral until independent context lock",
+    "No speech predictions as independent cues"
+  ],
+  "procedure": [
+    "session = model~session",
+    "sentence = session~observeSentence(text)",
+    "do o over sentence; say o \" - \" o~concept; end"
+  ],
+  "topics": [
+    "concept objects",
+    "context lock",
+    "Phonom",
+    "SPEAR"
+  ],
+  "related": [
+    "slam-topic-follower.start",
+    "slam-topic-follower.graph"
+  ],
+  "provenance": [
+    {
+      "artifact": "packages/oorexx_slam_topic_follower_v0.1-dev7/TopicFollower.cls",
+      "sha256": "9793019f23aaa4cf77fb2612cc248383e11debb9deba7467c00c2f954c0f4500",
+      "claim": "Published source or qualification evidence for Native observations and context gating"
+    },
+    {
+      "artifact": "packages/oorexx_slam_topic_follower_v0.1-dev7/tests/qualify_context.rex",
+      "sha256": "b0dac05f2f11337f9f6e4fbb2d9a21832368de900fe5c00f6d147a146a07a85b",
+      "claim": "Published source or qualification evidence for Native observations and context gating"
+    },
+    {
+      "artifact": "packages/oorexx_slam_topic_follower_v0.1-dev7/tests/check_phonom_holdout.sh",
+      "sha256": "8997e5d769e71d65e14eacb34afe7c1395fe99719bc91815d534e7e64ee666f3",
+      "claim": "Published source or qualification evidence for Native observations and context gating"
+    }
+  ]
+}
