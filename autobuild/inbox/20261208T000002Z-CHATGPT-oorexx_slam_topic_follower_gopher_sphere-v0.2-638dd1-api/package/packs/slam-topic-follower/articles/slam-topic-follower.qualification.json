@@ -1,0 +1,58 @@
+{
+  "kind": "article",
+  "id": "slam-topic-follower.qualification",
+  "sphere": "slam-topic-follower",
+  "version": "0.2",
+  "section": "qualification",
+  "title": "Qualification and remaining boundaries",
+  "authority": "project-artifact",
+  "summary": "Autobuilder accepted dev7 with 14/14 gates; 56 source files matched submission. Native v0.43 graph 32/32, Structured Utterance 41/41, segment 37/37 and reading 44/44. Earlier real Phonom 480-row short-history neutrality remains gated. Still open: general graph coverage, independently labelled long-form evaluation and calibrated lexical likelihood. GraphTopicSession is distinct from the coarse Phonom bridge. Optional profile and configurable window tests 25/25; this authored qualification is not an independent natural-text accuracy test.",
+  "invariants": [
+    "No claims of natural-corpus accuracy from authored fixtures",
+    "No user transcript data in the public package",
+    "Re-run source pinned gates when interfaces evolve"
+  ],
+  "procedure": [
+    "rexx tests/qualify_context.rex",
+    "sh tests/check_boston43_reading.sh with BC43_ROOT etc from integration.json",
+    "Use tools/alchemy_submit.py canonical sender or correct immutable Autobuilder Git protocol",
+    "sh tests/check_transport.sh with BC43_ROOT"
+  ],
+  "topics": [
+    "Autobuild",
+    "qualification",
+    "continuation"
+  ],
+  "related": [
+    "slam-topic-follower.start",
+    "slam-topic-follower.graph",
+    "slam-topic-follower.archive"
+  ],
+  "provenance": [
+    {
+      "artifact": "packages/oorexx_slam_topic_follower_v0.1-dev7/qualification.txt",
+      "sha256": "ea8293bbb84f9a142e5cc88615a51e6e701337d14a89b3b9799af38ea9412ba7",
+      "claim": "Published source or qualification evidence for Qualification and remaining boundaries"
+    },
+    {
+      "artifact": "packages/oorexx_slam_topic_follower_v0.1-dev7/integration.json",
+      "sha256": "724a78114b77884de61d66a126fec7d7707d2c23b15d4a1b977cb2e22d44770b",
+      "claim": "Published source or qualification evidence for Qualification and remaining boundaries"
+    },
+    {
+      "artifact": "autobuild/results/20261207T235840Z-44d1e2c339ae-29e17a13/result.json",
+      "sha256": "2f6e18f352fc3657c7e317113a3f2bbf1f48154626d32d74236eb2d8fbc8e635",
+      "claim": "Published source or qualification evidence for Qualification and remaining boundaries"
+    },
+    {
+      "artifact": "packages/oorexx_slam_topic_follower_v0.1-dev7/tests/check_phonom_holdout.sh",
+      "sha256": "8997e5d769e71d65e14eacb34afe7c1395fe99719bc91815d534e7e64ee666f3",
+      "claim": "Published source or qualification evidence for Qualification and remaining boundaries"
+    },
+    {
+      "artifact": "packages/oorexx_slam_topic_follower_v0.1-dev7/tests/qualify_transport.rex",
+      "sha256": "54eb76e7117510036ca6ab2d7beccb3eb3c63bdcef8cba0989123d9e91c07e5b",
+      "claim": "Authored profile qualification"
+    }
+  ]
+}
