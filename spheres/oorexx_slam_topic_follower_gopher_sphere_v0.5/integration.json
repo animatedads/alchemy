@@ -1,0 +1,44 @@
+{
+  "schema": "alchemy.autobuild.integration/0.3",
+  "package": {
+    "name": "oorexx_slam_topic_follower_gopher_sphere",
+    "version": "0.5",
+    "kind": "sphere"
+  },
+  "working_directory": ".",
+  "environment": {
+    "set": {
+      "ESTATE_ROOT": "${REPO_ROOT}",
+      "SPHERE_PACKAGE_ROOT": "${PACKAGE_ROOT}"
+    },
+    "require_dirs": [
+      "ESTATE_ROOT",
+      "SPHERE_PACKAGE_ROOT"
+    ]
+  },
+  "tests": [
+    {
+      "name": "topic-follower-sphere-structure",
+      "argv": [
+        "rexx",
+        "tests/test_sphere.rex"
+      ],
+      "timeout_seconds": 120
+    },
+    {
+      "name": "source-pins",
+      "argv": [
+        "sh",
+        "-c",
+        "cd \"$ESTATE_ROOT\" && sha256sum -c \"$SPHERE_PACKAGE_ROOT/SOURCE_PINS.sha256\""
+      ],
+      "timeout_seconds": 120
+    }
+  ],
+  "publish": {
+    "tree": {
+      "source": ".",
+      "path": "spheres/oorexx_slam_topic_follower_gopher_sphere_v0.5"
+    }
+  }
+}

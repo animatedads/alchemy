@@ -1,0 +1,68 @@
+{
+  "kind": "article",
+  "id": "slam-topic-follower.graph",
+  "sphere": "slam-topic-follower",
+  "version": "0.5",
+  "section": "architecture",
+  "title": "WordNet subject projection",
+  "authority": "project-artifact",
+  "summary": "GraphTopicModel reads actual OEWN 2025 synsets, native Boston concept objects, and configurable topical anchors. GraphTopicSession distinguishes configurable local content-event window (48 default) from cumulative distinct-lemma evidence. Primary taxonomy, domain_topic and weaker verified part-of edges propagate affinities. Topic branches may overlap, unlike exclusive document classes. Broad anchors require independently tested refinement; the sample graph is not universal. Dev7 adds an optional 35-node transport and industry graph projection. Attached hyphens can join known compounds, never arbitrary adjacent tokens. Long-window coverage is not topic accuracy.",
+  "invariants": [
+    "Repeated lemma is one cue",
+    "Three independent weighted cues and aggregate weight >=1.5 lock a branch",
+    "Part-of is not is-a; no repeated path amplification",
+    "Rank scores not trained or calibrated probabilities",
+    "Valid local windows 1..10000; default 48 unchanged",
+    "Optional transport/industry profile is separate from the default graph"
+  ],
+  "procedure": [
+    "Prepare OEWN overlay on a private copy of published Boston sources using tools/prepare_wordnet.py",
+    "Compile overlay with Boston compiler",
+    "Observe caption or utterance and query ~snapshot/~active; inspect rank~sources",
+    "Use data/graph-topics-transport-industry.txt as --topics when preparing a separate graph overlay",
+    "model~session(160) uses a wider window; compare with the short window"
+  ],
+  "topics": [
+    "graph",
+    "WordNet",
+    "subject",
+    "local context"
+  ],
+  "related": [
+    "slam-topic-follower.concepts",
+    "slam-topic-follower.structured",
+    "slam-topic-follower.qualification"
+  ],
+  "provenance": [
+    {
+      "artifact": "packages/oorexx_slam_topic_follower_v0.1-dev7/GRAPH_TOPIC.md",
+      "sha256": "18a13ea955ede5068b43653acd7d47d3f0cd7c02eb5d6d632a16f6f540425152",
+      "claim": "Published source or qualification evidence for WordNet subject projection"
+    },
+    {
+      "artifact": "packages/oorexx_slam_topic_follower_v0.1-dev7/GraphTopicFollower.cls",
+      "sha256": "127da5c63bce3cd623c325357a491e3b39ea761d409f665113b76a12f0851cf7",
+      "claim": "Published source or qualification evidence for WordNet subject projection"
+    },
+    {
+      "artifact": "packages/oorexx_slam_topic_follower_v0.1-dev7/data/graph-topics.txt",
+      "sha256": "41a6673fd88b89eef9b8244a7f8d4b6ec418211b198271e261a16992795a9cad",
+      "claim": "Published source or qualification evidence for WordNet subject projection"
+    },
+    {
+      "artifact": "packages/oorexx_slam_topic_follower_v0.1-dev7/tests/qualify_graph.rex",
+      "sha256": "4b45203e9ece2943f610574c1268b0181a53c8d5d338dbdf484f7786da02b659",
+      "claim": "Published source or qualification evidence for WordNet subject projection"
+    },
+    {
+      "artifact": "packages/oorexx_slam_topic_follower_v0.1-dev7/data/graph-topics-transport-industry.txt",
+      "sha256": "7912c002f169d480886d35a874396514877d60b85f5034598976856ad96f0f83",
+      "claim": "Dev7 optional profile and authored qualification"
+    },
+    {
+      "artifact": "packages/oorexx_slam_topic_follower_v0.1-dev7/tests/qualify_transport.rex",
+      "sha256": "54eb76e7117510036ca6ab2d7beccb3eb3c63bdcef8cba0989123d9e91c07e5b",
+      "claim": "Dev7 optional profile and authored qualification"
+    }
+  ]
+}
