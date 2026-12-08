@@ -1,0 +1,322 @@
+# Estate Jobs sphere, v0.1-dev3
+
+Architecture: Tom Dyer. Design and code: Claude (Opus 5.5). 7 Dec 2026.
+
+One framework app that gets every estate service a long job needs ready once, so jobs declare their work instead of rebuilding queues, logs and recovery each time. The performance_slam Learner is its first user. The design, with the topics, the decider, authorization, zones, GPU units and the failure table, is in `docs/DESIGN.md` (draft 3).
+
+## Stage 1: the kit check (dev2: the 7 Dec security, fabric, GPU and placement releases)
+
+```
+. ./env.sh
+rexx bin/estate.rex check
+```
+
+`check` does seven things:
+1. Finds every estate package in `config/components.json` in the repository (`$ESTATE_REPO`, default `~/alchemy-autobuild/repo`), read-only.
+2. Resolves each entry package's `::requires` graph against those components only. Anything else is a required issue, listing where the repository has the file.
+3. Writes a dependency lock, and has General ooRexx Deployment v0.1-dev5 materialise and verify an exact namespace (`state/namespace`).
+4. Builds native libraries (`libforeign_runtime`, `libcrypto_compat`, `rxprocessnative`, `rxshellposix`) from their components' own source in `state/native`. It never builds in the repository. It reuses a library only while both the source tree hash and the library's own hash match, so a damaged library is rebuilt.
+5. Loads each component in a clean process under that namespace.
+6. Reports each component's version, and every substitute used where a pinned version is not in the repository.
+7. Boot probe: loads all 35 entries together in one process (one crypto.cls, one StorageZoning class). It installs the Crypto Foreign Runtime provider as `up` will, and proves from the broker's evidence that a published SHA-256 and SipHash-2-4-128 vector were answered by OpenSSL. With `crypto.requireAccelerated` true (the default), the native fallback fails the check.
+
+Everything goes through oorexx_logging v0.7, to stderr and `state/estate.log`.
+
+`check` also probes Queue Fabric's encrypted transport between two brokers on this machine, one way and both ways at once, under a hard time limit (`state/transport.txt`). A failed probe does not fail `check`, because the kit is still sound, but it stops `up`.
+
+## Stage 2: nodes (dev3)
+
+Nodes and their addresses are in `config/estate.json`. Run each node in its own terminal (or under systemd):
+
+```
+. ./env.sh
+rexx bin/estate.rex up decider
+rexx bin/estate.rex up pc
+```
+
+Then, from any terminal on the same machine:
+
+```
+rexx bin/estate.rex status
+rexx bin/estate.rex ping pc
+rexx bin/estate.rex assign-test pc
+rexx bin/estate.rex down all
+```
+
+Each node writes `state/nodes/<id>/node.log` and `status.txt`. Link keys are in `state/secrets` (mode 600). Setting `ESTATE_TRACE=1` logs every step of a node's loop.
+
+`tests/stage2.rex` runs three nodes in a scratch copy, including a SIGKILL of the decider. Queue Fabric v0.9-dev6 needs three fixes before nodes can talk (docs/DESIGN.md); until those are published, `up` refuses with the reason.
+
+## Next stage
+
+`submit`, units, leases (Job-to-Node), ApplicationAuthorization front doors: see `docs/DESIGN.md`.
+
+## Why
+
+Tom (7 Dec 2026): "no quick fix when it should be designed belt and braces correctly. Getting this to work properly, utilising estate features, is important as it provides a model other tasks can then use." And: "start by making a framework app which gets everything ready, which you can then extend. One time is better than 30 times."
+
+The Learner's long runs failed in four ways in three days:
+- killed by the kernel with no error line;
+- hours of silent work;
+- the whole process lost on one failure;
+- the same failure met again on every rerun.
+
+Each failure was patched inside the Learner. That rebuilt by hand what the estate already provides. This framework does the wiring once, so the Learner and any later long job can just declare its work.
+
+## What the framework is
+
+One ooRexx application, `bin/estate.rex`, with a host class `EstateJobHost`. It brings up the estate services a long job needs, checks each one, and keeps them running. Jobs then plug in through one small interface (below).
+
+```
+rexx bin/estate.rex check      every component found, its version, loadable, self-test
+rexx bin/estate.rex up         bring up (or join) the services below, then wait
+rexx bin/estate.rex status     services, queues, runners, operations in flight
+rexx bin/estate.rex submit <app> <args>   plan an app's work into units and queue it
+rexx bin/estate.rex down       quiesce runners, drain, stop the services it started
+```
+
+## Topology: MIs from the start, one decider
+
+```
+            ┌───────────────────────── decider (main) ── QM.ESTATE.JOBS ─────────────────────────┐
+            │  Job-to-Node placement · WLU reservations · unit ledger (durable PERMANENT queues) │
+            │  Instrumentation collector · subscriptions: capacity/#, demand/#, progress/#,     │
+            │  result/#  · the only principal allowed to publish assign/* and control/*         │
+            └───────────────▲─────────────────────────────┬──────────────────────────────────────┘
+       distributed topics   │ advertise, report           │ assign, control
+       (queue.transport/2)  │                             ▼
+   ┌────────────────────────┴───┐   ┌────────────────────────────┐   ┌──────────────────────────┐
+   │ MI on Tom's PC  QM.MI.<id>  │   │ MI on ED209M   QM.MI.<id>  │   │ decider spare (other site)│
+   │ runner: executes only what  │   │ same runner, same code     │   │ follows retained topics;  │
+   │ is assigned to it           │   │                            │   │ takes over by epoch       │
+   └─────────────────────────────┘   └────────────────────────────┘   └──────────────────────────┘
+```
+
+Every runner is an MI, from the first cut. A run on Tom's PC alone is one MI plus the decider, using the same code, topics and protocol as a run across the grid.
+
+- An MI on Tom's PC is started by `rexxos_mi_launcher`. It is a real MI, not a special local mode.
+- Units name their inputs and outputs as Storage Fabric material references, not local paths. On Tom's PC the material provider is local disk; elsewhere, Storage Fabric moves the material.
+- Each unit carries the locked dependency namespace (General ooRexx Deployment dev5). The MI materialises and verifies the exact code before running it.
+- Private material (a channel marked private) carries a data policy in the shared zone book, plus a workgroup that contains only Tom's PC (Zones, below). A unit that reads it is admitted only where every endpoint and route satisfies that policy.
+
+## Centralised decision control over Queue Fabric subscriptions
+
+Standing rule R4 (grid plan): "controllers advertise capacity, a cluster arbitrator decides; no bidding without a decider." The jobs layer follows it:
+- runners never pick work for themselves;
+- they advertise, they execute what is assigned to them, and they report;
+- one decider decides.
+
+Queue Fabric topics carry all of it, under the root `estate/jobs`, with distributed topic interest between the decider's queue manager and every MI's. Queue Fabric grants PUBLISH per **named** topic, not per topic string, so each row below is its own named topic (`ESTATE.CAPACITY`, `ESTATE.DEMAND`, `ESTATE.ASSIGN`, `ESTATE.CONTROL`, `ESTATE.PROGRESS`, `ESTATE.RESULT`, `ESTATE.DECISION`). That is what makes "decider only" and "that MI only" enforceable by the fabric.
+
+| Topic string | Publisher (ACL) | Subscribers | Durability | Carries |
+|---|---|---|---|---|
+| `estate/jobs/capacity/<mi>` | that MI only | decider, decider spare, status | **retained**, persistent | abilities (incl. GPU_ROOT:<id>), workgroup, free memory and disk, CPU load average and the busiest local process (so the decider sees a box saturated by other work, such as the ooRexx compiler), WLU/s, units running, health. A new or failed-over decider sees the current estate at once |
+| `estate/jobs/demand/<app>/<plan>` | submitters | decider | persistent | a plan: units (core and read ranges), requirements, WLU quote, reduce step |
+| `estate/jobs/assign/<mi>` | **decider only** | that MI only (PERMANENT subscription into its local queue) | persistent | a unit envelope plus the Job-to-Node signed lease, and the unit's data references (object id, sha256 digest). This is the centralised control: nothing else can put work on an MI, and the runner still checks the lease itself before it starts |
+| `estate/jobs/control/<mi>`, `estate/jobs/control/all` | decider only | MIs | persistent | drain, cancel unit, quiesce, resume |
+| `estate/jobs/progress/<plan>/<unit>` | the assigned MI | decider, collector, status | non-persistent, except state changes | `instrumentation.event/1`: STARTED, progress and memory gauges, COMPLETED, FAILED, REFUSED |
+| `estate/jobs/result/<plan>/<unit>` | the assigned MI | decider | persistent | output references (object id, sha256 digest) and the lease they ran under |
+| `estate/jobs/decision/<plan>` | decider only | status, Tom | **retained** | each decision and its reason (assigned, re-planned, split, sent to the dead-letter queue) |
+
+How the decider decides:
+- It holds the unit ledger in durable PERMANENT queues: READY, ASSIGNED, DONE and a dead-letter queue.
+- An assignment takes a unit from READY and publishes it to `assign/<mi>` in **one unit of work**, so the two happen together or not at all. Queue Fabric UOW covers GET plus topic fan-out.
+- The choice belongs to Job-to-Node zonal2, called through its secured ingress: PLAN, then ALLOCATE, which returns the signed lease. Hard eligibility (abilities, zone, memory and liveness) comes first and is never outweighed by idle CPU or cost. Then come the WLU reservation and the memory reservation ceiling. Then the assignment is published.
+
+Leases and fencing (Job-to-Node's, not the framework's own):
+- The assignment carries the allocator's signed lease. Its expiry is clamped to `MemoryZonedFabric~reservationLeaseUntil` and to the earliest endpoint-evidence expiry in the zone book.
+- Before starting, the runner calls CHECK through its own sealed ingress. Its progress heartbeat calls RENEW. Roles, account state, zone and hard assessors are re-resolved on every call, so a revoked role or a quarantined endpoint stops the next RENEW.
+- When a lease lapses, the decider RELEASEs it and allocates again. A late result is refused unless it carries the current lease.
+- Outputs are idempotent by unit id and input digest.
+
+Decider main and spare:
+- The spare (another site, as for LDAP.main and spare) subscribes to everything and keeps the same retained view.
+- It takes over by epoch, as the arbitrator model does. Its ledger comes from the main's journal through Storage Fabric.
+- The first cut runs the main only, with spare takeover specified and tested offline.
+
+## Services, and which estate package owns each
+
+| Need | Estate package (newest in the repo) | Used for |
+|---|---|---|
+| Exact dependencies | oorexx_deployment v0.1-dev5 | Materialise a locked package namespace (REXX_PATH) and verify it before launch; never the ambient path |
+| Service lifecycle | runtime_registry v0.14 | Stage, self-test, activate and acquire each service generation; quiesce and stop on `down` or replacement |
+| Queue, topics and broker | oorexx_queue_fabric v0.9-dev6 | The decider's queue manager holds the unit ledger. Each MI has its own queue manager. They are joined by distributed topics over `queue.transport/2` (above), with `QueueBrokerService` under Runtime Registry pumping channels and heartbeats. Restart recovery returns INFLIGHT to READY |
+| Process execution | queuerexx v0.1-dev12 (QueueBash 0.18.144 compatible) | Each unit runs as its own process group. PID and exit code are written durably, and reconciliation after a crash never relaunches blind. Cancellation is confirmed by observation |
+| Instrumentation | oorexx_instrumentation_mesh v0.1-dev8, oorexx_instrumentation_intentions v0.1-dev2 | `InstrumentationOperationObserver` per unit: STARTED, progress, COMPLETED or FAILED, with correlation id = run and causation id = plan. Memory and progress gauges. Collector in the host, published over the Queue Fabric carrier. `status` reads through Intentions |
+| Logging | oorexx_logging | Unchanged: the evidence log. Instrumentation does not replace it (estate rule) |
+| Work accounting | oorexx_work_load_units v0.12 | Each unit is quoted in WLU (work) and WLU/s (pace); admission before claim through the broker's admission policy |
+| Authorization | alchemy_secured_dispatch v0.1-dev6 (ApplicationAuthorization), oorexx_access_roles v0.1-dev3, oorexx_access_permissions v0.2, security_effect v0.14 | One sealed configuration for the domain `ESTATE.JOBS`; each front door gets only a credential-bound `SecuredIngress` |
+| Crypto | oorexx_crypto v0.8.5, oorexx_foreign_runtime v0.22.6, runtime_reference v0.4 | Provider installed at boot. Native libraries built from source by `check` |
+| Placement and leases | job_node_allocator v0.6-network1-zonal2 | PLAN / ALLOCATE / CHECK / RENEW / RELEASE behind the secured ingress. Hard requirements per unit: abilities PYTHON_BRIDGE, MEDIAPIPE, POCKETSPHINX, GPU_ROOT:<id>; zone admission; minimum memory |
+| Zones | StorageZoning.cls (Storage dev24-zoning1, vendored in Memory candidate10) | The one shared StorageZoneBook, supplied by the deployment, not owned by the framework |
+| GPU | oorexx_gpu v0.1-dev3, oorexx_gpu_placement v0.1-dev3, oorexx_gpu_intel v0.1-dev3 | `.Gpu~configureDefault(router)` at the MI's composition root; GPU units call `.Gpu` |
+| MIs | rexxos_mi_launcher, rexxos_rto2_grid | Runners are MIs from the first cut: on Tom's PC, and on ED209M under R9 |
+| Memory | oorexx_memory_fabric_xtp candidate10 | `RegisteredJobExecutionProfile` per unit kind (minimum and preferred memory) as admission evidence. `MemorySecuredReservation` for allocation and `reservationLeaseUntil` as the lease ceiling. Block storage is not used in the first cut: units are sized to fit |
+| Work split | oorexx_media_methodologies v0.1-dev9 | `MediaWorkShape` and `MediaMethodologyExecutionPlanner`: core range plus halo, so neighbouring units read overlapping material and own non-overlapping output (Tom's blocks plus overlap) |
+| Material | oorexx_storage_fabric v0.1-dev23-precision1 (dev24-zoning1 when published) | Unit inputs and outputs as digest-bound immutable object references, local on Tom's PC and moved elsewhere |
+| Later | migratable_job v0.2.5, oorexx_generalized_compute_intentions | Moving a running checkpointed unit between MIs; route planning |
+
+## Authorization: one configuration, sealed ingresses only
+
+One `AuthorizationConfiguration` ("ESTATE.JOBS", version 1), built at decider boot from reviewed configuration and sealed. A rule change means a new reviewed version, not a live edit.
+
+| Domain | Front doors | Actions (methods on protected surfaces) | Data |
+|---|---|---|---|
+| `ESTATE.JOBS.CONTROL` | cli, mcp | submit, cancel, drain, resume | required: the plan's input references |
+| `ESTATE.JOBS.CONTROL` | cli, mcp, wire | status | data-free (explicit `.false`), so it still passes domain, role and route geography |
+| `ESTATE.JOBS.RUNNER` | queue | advertise, report, result | result is data-bearing: output references and digests |
+
+| Role | Grants | Countries (decided by Tom; GB shown) |
+|---|---|---|
+| SUBMITTER | submit, status | GB |
+| OPERATOR | cancel, drain, resume, status | GB |
+| VIEWER | status | GB |
+| MI_RUNNER | advertise, report, result, for its own MI scope only (`MI:<id>`) | that MI's footprint |
+
+- A binding is made by trusted role administration only (`bindRole` / `revokeRole`). Revocation takes effect on the next call, including a runner's next RENEW.
+- The Queue Fabric listener's PSK proves the transport, not the principal. A runner's messages are admitted by its own credential through its sealed ingress, so a stolen PSK alone cannot submit or report.
+- `zoneAuthority` is the deployment's adapter over the shared book (`contextFor`, `zoneBook`). The framework does not own a book and never invents country defaults (open point 7).
+
+## Zones (replacing draft 2's trust domains)
+
+- Each unit input is a digest-bound reference with a `StorageZonePolicy` in the book. A derived output's policy is the intersection of its inputs' policies (`StorageZonePolicy~derive`). Missing or disjoint lineage denies.
+- The union of every endpoint footprint a unit touches must lie within the intersection of the data, application, role and binding country ceilings. That covers the ingress, the execution MI (node, provider and workspace), staging, spill and the reverse control route. Unknown or expired evidence denies.
+- Private material: country zoning alone cannot say "this one machine". A GB policy admits any GB endpoint. Private material therefore also needs a WORKGROUP with one member, Tom's PC, which the deployment adapter enforces (`contextFor` WORKGROUP and PROFILE). Whether that should become a first-class node-pinned policy in Storage zoning is open point 8. Until it is settled, no unit reads private material anywhere but the MI on Tom's PC, and `mi.workgroup` is empty on every other MI.
+- A zone denial is never re-planned to a wider place. The unit is held, with ZONE_ADMISSION in `decision/<plan>`.
+
+## GPU units
+
+- A unit kind that needs acceleration declares ability `GPU_ROOT:<placementId>`. The MI that owns that GpuPlacement root advertises it; on Tom's PC that is the Intel local route. Hugging Face is added in the MI's GPU configuration only when Tom grants that account.
+- Inside the unit, `.Gpu` submits with the unit's stable request id. GpuPlacement is the only GPU dispatcher: there is no second router, no CPU fallback (CPU reference is FIXTURE only) and no paid tier.
+- A GPU request that ends UNCERTAIN is held, never resubmitted under the same id (GPU Placement dev2 rule). A new id is an explicit operator decision.
+
+## Crypto at boot
+
+`check` and `up` install the Crypto Foreign Runtime provider with explicit bridge paths in `state/native/lib`, where `check` built the libraries. `check` proves the provider served a published SHA-256 and SipHash-2-4-128 vector, from the broker's own evidence and not from timing. A damaged or replaced native library is rebuilt: reuse needs both the source tree hash and the library's own hash to match.
+
+## The broker rule (as built in dev3)
+
+Every node, the decider and each MI, is a broker of its own: one queue manager with a durable store, its own listener, and channels to its peers. They "register" with each other through configuration (the nodes in `config/estate.json`) and Queue Fabric's own wiring, not through a registration message.
+
+`rexx bin/estate.rex up <node>`:
+1. runs `check` first, every time. It reuses the native libraries, so this costs seconds. A node therefore runs only on a namespace that matches the repository and this package as they are now. Concurrent `up`s on one machine take turns through a check lock.
+2. refuses to start if `check`'s transport probe failed. The probe runs two brokers in one process, on 127.0.0.1, and makes one delivery one way, then both ways at once, under a hard time limit. A broken Queue Fabric transport therefore stops a node with a clear message, instead of starting one that can never talk.
+3. if a node is already running (`state/nodes/<id>/broker.txt`), the node's own listener bind fails and it says so.
+4. builds or recovers that node's queue manager: the queues, the seven topics with their grants and subscriptions, sender and receiver channels per peer, remote queues, and distributed topic peers. All of it is idempotent, so a restart recovers the same wiring from the journal.
+5. link keys: one 256-bit key per decider-MI link in `state/secrets/<a>-<b>.psk`. It is created with umask 077 from /dev/urandom, and the mode must be 600 or the node refuses to start. It is never logged or written to status. For a link that crosses machines, the same file goes on the other machine by hand, never through git.
+6. installs the Crypto provider, then stages and activates `QueueBrokerService` as a Runtime Registry module (`estate.broker.service`).
+
+An MI whose decider is down still starts. Its adverts wait in its transmission queue, store-and-forward, until the decider answers. It never decides for itself.
+
+`down <node|all>` puts a stop request in the node's request folder (mode 700), then waits for the node to drain and for its process to exit. `all` stops the MIs first, then the decider. `status [node]` prints what each node last wrote. `ping <mi>` and `assign-test <mi>` go decider to MI and back through CONTROL or ASSIGN and then PROGRESS, and wait for the answer.
+
+The request folder is the local operator's door only. Remote and application doors are ApplicationAuthorization (stage 3).
+
+## Runners (on each MI)
+
+A runner advertises its capacity (retained) and subscribes to its own `assign/<mi>` and to the control topics. For each assignment:
+1. call CHECK on the lease through its own sealed ingress, then its own admission (memory profile against free memory, disk);
+2. publish STARTED;
+3. launch the unit as its own process group through the QueueRexx direct runner provider, so the unit's memory is freed when it ends;
+4. watch the process, publishing progress and gauges; each heartbeat is a RENEW, and a refused RENEW stops the unit (cancel confirmed by observation);
+5. publish the result, or FAILED with evidence.
+
+Two runner slots on Tom's PC's MI by default: Tom's two task runners. More MIs simply add slots to the decider's view.
+
+## The app interface (what the Learner implements)
+
+```rexx
+::class SomeApp subclass EstateApp
+::method plan        -- returns MediaExecutionPlan(s): units with core/read ranges and parameters
+::method requirements-- per unit kind: abilities (incl. GPU_ROOT:<id>), memory profile, WLU quote; data policy comes from the book
+::method runUnit     -- executed inside the unit process; reports through the given observer
+::method reduce      -- runs when every unit of a plan is ACKed
+```
+
+A unit writes its output beside its final name and renames it into place when whole. Its result names the output and its SHA-256. Rerunning a unit whose output already exists and verifies is a no-op.
+
+## Failure handling: every case, its detection, its action
+
+| Failure | Detected by | Action | Evidence kept |
+|---|---|---|---|
+| Error raised in the unit | exit code nonzero; FAILED event with the condition text | NACK; retry once if classed ENVIRONMENT, not if DATA | condition, stage, last progress, memory gauges |
+| Unit killed (signal 9 or other) | durable exit locator (137 etc.) or a dead process group with no exit code | NACK. On SIGKILL, assume memory: re-plan the unit as two halves (core range split) and retry. Second kill of a half goes to the dead-letter queue | signal, last gauges (memory used, free) before death |
+| Memory about to run out | memory gauge against the unit's profile and machine free memory | unit stops itself cleanly with FAILED (MEMORY_LOW) before the kernel kills it; treated as SIGKILL above | gauges |
+| Unit hangs | no progress for `stallSeconds` | cancel through the provider, confirmed by observation; FAILED (STALLED); retry once | last progress |
+| MI or runner dies | its lease expires (no progress heartbeat); its retained capacity advert goes stale | decider RELEASEs and ALLOCATEs again (new signed lease); a late result under the lapsed lease is refused | MI id, unit id, both leases |
+| Decider dies | MIs see no decisions or heartbeat; the spare sees the main's advert go stale | MIs finish what they hold and report (results queue up in their own queue managers via store-and-forward); the spare takes over by epoch, or the main recovers its durable ledger on restart | recovery warnings, epochs |
+| MI refuses an assignment | REFUSED on progress (reason: memory, disk, trust, missing ability) | decider re-plans elsewhere, or holds the unit with the reason in `decision/<plan>` | refusal reason |
+| Same unit fails repeatedly | backout count reaches threshold | dead-letter queue; the plan's reduce is held; `status` lists it with its evidence | full history |
+| Disk nearly full | free-space gauge before each claim | runner pauses admission, says so | gauge |
+| Role revoked or account not ACTIVE mid-run | the next CHECK or RENEW is denied | unit cancelled (confirmed by observation); result refused; plan held | detached audit event, no credential |
+| Zone evidence expired, endpoint suspended or quarantined | the next RENEW (book generation changed) | as role revoked; never re-placed to a wider zone | ZONE_ADMISSION decision |
+| GPU request UNCERTAIN | GpuPlacement status | held; no resubmission under the same id | route journal entry |
+| Crypto provider unavailable at boot | `check` boot probe | with `requireAccelerated` true: refuse to start; with false: warn and run on the fallback | broker evidence |
+
+Nothing fails silently. A unit is either ACKed with output, or NACKed with a reason that `status` can show.
+
+## Learner on the framework (first client)
+
+| Unit kind | Split by | Size |
+|---|---|---|
+| EXTRACT | video × time range (the existing 5-minute pieces) | memory profile ≈ 600 MB |
+| PHONES | video × caption chunk | |
+| LEARN.MAP | performer × video × 10-minute core, 5 s halo | viseme samples, expression statistics and events, speaker turns, gestures (the 3.6 MB-per-gesture leak fixed and measured) |
+| LEARN.REDUCE | performer | merge into the library; held-out evaluation |
+| EXPORT | run | as today |
+
+Speaker turns and reactions-to-what-was-heard are written by LEARN.MAP per unit. The words stay private and the export carries timing only.
+
+## Qualification before anything is called done
+
+- `check` on Tom's machine lists every component and version, and passes their self-tests.
+- Tests kill a unit with signal 9, kill an MI's runner, and kill the decider. Each must recover as the table says, with no lost or duplicated output, and a late result under a lapsed lease must be refused.
+- A two-MI run (Tom's PC plus ED209M under R9) must show public material spread across both, with private material only on Tom's PC.
+- Authorization: a revoked runner role stops its unit at the next RENEW. A VIEWER cannot submit. A stolen PSK without a credential cannot report.
+- Zones: an expired endpoint denies, and a quarantine mid-run stops the unit.
+- Stage 2 bring-up: done (see Stage 2 qualification).
+- `check` boot: done here. 35 entries load in one process, and SHA-256 and SipHash are answered by the OpenSSL provider. A truncated library is rebuilt.
+- A memory test drives a unit to its memory floor and expects a clean FAILED (MEMORY_LOW).
+- A stall test expects cancel and retry.
+- A real run: the two ingested podcasts (two performers), two runners, with `status` showing every unit.
+
+## Open points for Tom
+
+1. (unchanged) QueueRexx keeps its public submit/run CLI disabled; its execution service is a qualified internal API. The host would call that API directly. Is that right?
+2. PSK storage: the file (mode 600) is a stand-in until a secret authority is wired. Which authority should it be?
+3. Package name: `oorexx_estate_jobs` (proposed).
+4. I could not see whether a broker is running on your machine. Access to `~/.queuebash` and `~/alchemy-runtime` was refused here. `up` checks for itself on your machine.
+5. Where should the decider main live: your PC, or ED209M (R9)? And where should the spare be, later?
+6. Should ED209M be the second MI for the two-MI qualification, under R9?
+7. The zone book on your estate: which service supplies the deployment `zoneAuthority` (the shared StorageZoneBook plus `contextFor`) on your PC and ED209M? The secured packages ship fixture authorities only, and a real adapter is a field gate in each of them.
+8. Private material: should it be a node-pinned policy in Storage zoning (Storage and Memory owners), or a one-member workgroup enforced by the adapter? Draft 3 uses the workgroup.
+9. Role countries: GB for every role, or EU+UK for OPERATOR?
+
+## Stage 2 qualification (8 Dec 2026)
+
+`tests/stage2.rex` runs three real node processes in a scratch copy: the decider, `pc` and `pc2`, on their own ports. With the Queue Fabric fixes below (a scratch copy only), it passes 12 of 12, six runs out of six:
+- both MIs' adverts reach the decider;
+- `ping pc` is answered by pc, and pc2 never sees it;
+- `assign-test pc2` is answered by pc2;
+- the decider is killed with SIGKILL and started again: its view comes back from the two retained adverts at once, and `ping pc` works again;
+- `down all` stops every node, and no node process is left;
+- no link key appears in any log or status file, and the key file has mode 600.
+
+A round trip, decider to MI and back, takes 1.8 to 2.0 s. `tests/run.sh` runs this test only when `check`'s transport probe passed on the machine. Otherwise it says NOT RUN, and why.
+
+## Queue Fabric v0.9-dev6 defects found by stage 2 (reported, not patched)
+
+1. **Every encrypted socket write fails on stock ooRexx 5.3.** `QueueSocketFramer~writeAll` treats `charOut`'s answer as the number of characters written. ooRexx streams answer the number left, so success is 0. All Queue Fabric socket suites fail unpatched, and pass with a one-line fix (REQ-00008709).
+2. **Two brokers sending to each other deadlock.** `QueueChannelFabric~pump` holds the fabric guard across `transport~deliver`, and the peer's `receiveEnvelope` needs its own fabric's guard (REQ-00008717). The transport probe's "both ways at once" step exists to catch this.
+3. **`QueueSocketListener~stop` cannot wake a blocked accept**, because it is guarded like `serveOne`. The framework works around it by connecting to itself while the broker quiesces.
+
+Estate Jobs will pin Queue Fabric dev7 when it carries 1 to 3. Until then, `up` refuses to start on a machine where the probe fails.
+
+## Version skew found while repinning (reported, not patched)
+
+The current set does not agree on one version of each shared class. One process must load one copy, so `check` now proves all 35 entries load together:
+- Secured Dispatch dev6 pins Memory candidate8's `StorageZoning.cls`. Candidate10's copy is a superset (generation fencing, effective views) and is the one loaded.
+- Job-to-Node zonal2 pins Secured Dispatch dev4. Dev6 is loaded, and its README states the application API is unchanged.
+- GPU Placement dev3 pins Crypto v0.8.3. v0.8.5 is loaded.
+
+Each owner should repin, so that the estate converges on Storage dev24-zoning1 once it is published.
