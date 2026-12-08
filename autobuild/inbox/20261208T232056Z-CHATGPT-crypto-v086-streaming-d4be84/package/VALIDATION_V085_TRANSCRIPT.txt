@@ -1,0 +1,40 @@
+=== test_siphash128 ===
+PASS test_siphash128
+=== test_input_validation ===
+PASS test_input_validation
+=== test_hmac_sha512 ===
+PASS test_hmac_sha512
+=== test_sha256 ===
+PASS test_sha256
+=== test_hashes ===
+PASS test_hashes
+=== test_foreign_runtime_sha ===
+PASS foreign runtime SHA-256/SHA-512 provider
+=== test_foreign_runtime_siphash128 ===
+PASS 144 native/Foreign exact comparisons
+PASS 8 activities x 50 MACs
+PASS SipHash-2-4-128 exact compatibility, authorization proof, fallback and concurrency
+=== test_foreign_runtime_sha_threads ===
+PASS thread-safe Foreign Runtime SHA-256/SHA-512 rocket skates
+=== test_default_foreign_bridges ===
+PASS default alias
+PASS File~exists: /workspace/scratch/814cc8ba9743/alchemy/packages/oorexx_crypto_v0.8.5/native/openssl_direct.bridge.json
+PASS stream QUERY EXISTS: /workspace/scratch/814cc8ba9743/alchemy/packages/oorexx_crypto_v0.8.5/native/openssl_direct.bridge.json
+PASS normalized absolute path
+PASS native directory
+PASS no parent traversal
+PASS no doubled separators (allow UNC prefix)
+PASS File~exists: /workspace/scratch/814cc8ba9743/alchemy/packages/oorexx_crypto_v0.8.5/native/openssl_compat.bridge.json
+PASS stream QUERY EXISTS: /workspace/scratch/814cc8ba9743/alchemy/packages/oorexx_crypto_v0.8.5/native/openssl_compat.bridge.json
+PASS normalized absolute path
+PASS native directory
+PASS no parent traversal
+PASS no doubled separators (allow UNC prefix)
+PASS location independent of cwd
+PASS compat independent of cwd
+PASS compat bridge opens through Foreign Runtime
+PASS default direct SHA
+PASS direct provider evidence
+PASS default SipHash
+PASS SipHash provider evidence
+PASS default Direct and Compat bridge path regression
