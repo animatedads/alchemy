@@ -1,0 +1,22 @@
+RexxOS DNS v0.1-dev4, 2026-12-07, isolated development container.
+Architecture: Tom Dyer. Implementation and documentation: ChatGPT.
+Core: ooRexx 5.3.0 r13196 internal-test debug runtime.
+
+Core and existing regressions: see qualification/evidence/dev4-tests.log.
+Deadline contract: see final test log in same folder.
+UDP4 16-cell isolated differential probe: qualification/evidence/udp4-probe.csv.
+See docs/TRANSPORT_BOUNDS.md for complete interpretation and method.
+Previous dev3 performance is preserved in evidence/dev3-historical-validation.txt.
+Independent ED209M dev2 benchmark: REQ-00008335, exact original artifacts,
+historical provider closure only; not a dev4 result. See TRANSPORT_BOUNDS.md.
+
+All listeners restricted to IPv4/IPv6 loopback and ephemeral ports. No global
+socket tuning, public ingress, LDAP, Auth/quorum, live nudge, emergency
+durable-store, MI deployment, accepted-main or other infrastructure changes.
+Lab authenticators and durable-store doubles do not confer real authority.
+No production IPv6 claim for absent provider dev3/native 0.1.2 source closure.
+No new production native dependency, fair multi-worker admission or
+trusted estate freshness implementation. The new deadline adapter is a
+Linux qualification witness; the production provider/runtime must implement
+the same contract under approved authority. Raw unbounded baseline remains
+unchanged for comparability and must not be exposed.
