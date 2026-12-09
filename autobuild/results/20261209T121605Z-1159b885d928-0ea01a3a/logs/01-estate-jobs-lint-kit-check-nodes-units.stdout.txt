@@ -1,0 +1,49 @@
+PASS no ooRexx pitfalls in 20 file(s)
+scratch copy: /tmp/estate-stage2-20261209-82236
+PASS decider sees capacity adverts from pc and pc2
+PASS ping pc answered by pc
+PASS pc2 never received pc's ping
+PASS assign-test pc2 answered by pc2
+PASS found exactly one decider process
+PASS decider started again after SIGKILL
+PASS restarted decider seeded its view from 2 retained adverts
+PASS ping pc answered after the decider restart
+PASS down all stopped every node
+PASS no node process left
+PASS no link key in any log or status file
+PASS link key file has mode 600
+stage2: 12 passed, 0 failed
+PASS oorexx_estate_jobs stage 2 (three nodes)
+scratch copy: /tmp/estate-stage3-20261209-62330
+wc says: lines 30000 words 179674 bytes 1035048
+PASS decider sees pc and pc2
+PASS the text is in the material store as sha256:6741d7e33af23ecaacc0bb43beff4d23c7e5356352fb7e9c57a8b1957d7a2e86
+PASS 256 MiB digest through Storage Fabric and OpenSSL equals sha256sum
+PASS 256 MiB digest in bounded memory (peak 31500 kB before hashing, 35680 kB after)
+PASS 6-unit count plan COMMITTED
+PASS 6-unit count equals wc: lines 30000 words 179674 bytes 1035048
+PASS units were assigned to both MIs
+PASS crashOnce: retried and still equal to wc (COMMITTED)
+PASS crashOnce: the killed attempt was queued again
+PASS failInput: plan FAILED
+PASS failInput: the reason names the INPUT failure
+PASS failInput: dead-lettered without a retry
+PASS oomAbove: split until it fits, still equal to wc (COMMITTED)
+PASS oomAbove: 6 split(s), now 8 leaves
+PASS MI kill: pc is running a unit of plan-471b899f8e8c
+PASS MI kill: pc's unit processes share no socket or pipe with pc (0 shared of 5)
+PASS MI kill: found exactly one pc process
+PASS MI kill: plan COMMITTED on pc2 after the leases ran out (COMMITTED)
+PASS MI kill: the decider saw the leases run out
+PASS MI kill: pc restarted and cleared its dead run's unit folders
+PASS decider kill: units of plan-5aff50d3a2a0 assigned
+PASS decider kill: found exactly one decider process
+PASS decider kill: decider started again
+PASS decider kill: the plan was resumed from its record
+PASS decider kill: plan COMMITTED after the restart (COMMITTED)
+PASS down all stopped every node
+PASS no node process left
+PASS no unit process left
+stage3: 28 passed, 0 failed
+PASS oorexx_estate_jobs stage 3 (units, leases, failures)
+PASS oorexx_estate_jobs 0.1-dev7
