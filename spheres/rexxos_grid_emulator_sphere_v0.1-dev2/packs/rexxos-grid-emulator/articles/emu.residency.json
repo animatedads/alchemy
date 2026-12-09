@@ -1,0 +1,36 @@
+{
+ "kind": "article",
+ "id": "emu.residency",
+ "sphere": "rexxos-grid-emulator",
+ "version": "0.1-dev2",
+ "title": "Residency: UK-RESIDENT never reaches a US MI",
+ "section": "residency",
+ "summary": "Labels in dev1: UK-RESIDENT (UK zone only) and ANY. Every message about a part carries its label. Three checks: the hub refuses an unlawful send before it is queued (logged REFUSED ... residency); the receiving MI refuses unlawful data; placement and backup choice consider only lawful MIs, at first placement and after every loss. PROBE label mi tries a labelled item on purpose. At the end the audit lists every labelled item each MI was ever given; the pass line is AUDIT UK-RESIDENT items on non-UK MIs: 0. Aggregates may leave: COMBINE joins two jobs from their six sums only (count, sums, cross products), not rows. Not yet: a signed zone book and EU zones (dev1 has the labels built in).",
+ "authority": "architecture Tom Dyer (9 Dec 2026: MI emulators under an MU emulator, a grid emulator, MU control sockets, a KILL command, faults on the upstream; WHERE and WHAT IP is irrelevant); coding and writing Claude (Opus 5.5), grid chat",
+ "invariants": [
+  "Refused before queueing, refused on receipt, never placed",
+  "Zero UK-RESIDENT items on non-UK MIs is the pass"
+ ],
+ "procedure": [
+  "EXPECT AUDIT UK-RESIDENT items on non-UK MIs: 0"
+ ],
+ "provenance": [
+  {
+   "artifact": "packages/rexxos_grid_emulator_v0.1-dev2/src/GridEmulator.cls",
+   "sha256": "e76422b5d9b1f88c8f6b6564db23fb2ef2d0f2fd132f0b2cd59958ede14a7b3d",
+   "claim": "lawful, send, deliver audit, PROBE"
+  },
+  {
+   "artifact": "packages/rexxos_grid_emulator_v0.1-dev2/examples/customer_files.scn",
+   "sha256": "4803197c8aa2e653989a2e5cf355e624cc0b73e4fb8c919f9d661fb5afc9dc37",
+   "claim": "the residency expectations"
+  }
+ ],
+ "related": [
+  "emu.jobs"
+ ],
+ "qualification_boundaries": {
+  "status": "dev1 submitted 9 Dec 2026; scenario customer_files.scn PASS locally on ooRexx 5.3.0 with foreign.openssl.crypto",
+  "field": "sandbox only: one ooRexx process, threads per MI"
+ }
+}
