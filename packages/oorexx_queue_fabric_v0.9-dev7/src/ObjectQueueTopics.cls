@@ -256,7 +256,7 @@
   subscriptions = .table~new
   subscriptionOrder = .array~new
   retained = .table~new
-  traffic = .array~new
+  traffic = queueManager~newTrafficWindow
   authority = .QueueTopicAuthority~new
   topicIdGenerator = .QueueIdGenerator~new("topic")
   subscriptionIdGenerator = .QueueIdGenerator~new("sub")
@@ -278,7 +278,7 @@
   self~recordRelationship("QUEUE_MANAGER", queueManager, "queue-backed delivery and local UOW authority", "INTERNAL")
 
   do event over queueManager~traffic
-    if event~eventType~startsWith("TOPIC_") then traffic~append(event)
+    if event~eventType~startsWith("TOPIC_") then ignore = traffic~remember(event, event~retentionWeight)
   end
   if queueManager~durableStore \== .nil then self~recover
   registerResult = queueManager~registerQueueReferenceGuard(self, queueManager~adminPrincipal)
@@ -380,11 +380,11 @@
 
 ::method traffic
   expose traffic
-  copied = .array~new
-  do event over traffic
-    copied~append(event)
-  end
-  return copied
+  return traffic~snapshot
+
+::method trafficStatistics
+  expose traffic
+  return traffic~statistics
 
 ::method defineTopic
   expose queueManager topics topicOrder authority topicIdGenerator recovering
@@ -801,7 +801,7 @@
   expose traffic
   use strict arg principal
   rows = .array~new
-  do event over traffic
+  do event over traffic~snapshot
     topicObject = self~topic(event~queueName)
     if topicObject == .nil then do
       if self~isAdmin(principal) then rows~append(event)
@@ -1073,7 +1073,7 @@ topicRecoveryFailure:
   expose traffic queueManager eventIdGenerator
   use strict arg eventType, topicName, publicationId, principal, detail, source, destination, success
   event = .QueueTrafficEvent~new(eventIdGenerator~next, eventType, topicName, publicationId, principal, detail, source, destination, success)
-  traffic~append(event)
+  ignore = traffic~remember(event, event~retentionWeight)
   if queueManager~durableStore \== .nil then ignore = queueManager~durableStore~appendTraffic(event)
   return event
 

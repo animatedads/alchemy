@@ -1244,13 +1244,19 @@ badRecord:
 ::attribute recordProtector get
 ::attribute recoveryMode get
 ::attribute recoveryWarnings get
+::attribute localTrafficEnabled get
 
 ::method init
-  expose root journalPath trafficPath recordProtector recoveryMode recoveryWarnings
-  use arg root, recordProtector = .nil, recoveryMode = "STRICT"
+  expose root journalPath trafficPath recordProtector recoveryMode recoveryWarnings localTrafficEnabled
+  use arg root, recordProtector = .nil, recoveryMode = "STRICT", localTrafficEnabled = .true
+  if localTrafficEnabled \== .true & localTrafficEnabled \== .false then raise syntax 88.900 array("Invalid local traffic mode")
   root = root~string
   journalPath = root || "/queue.journal"
   trafficPath = root || "/traffic.log"
+  if \localTrafficEnabled then do
+    if recordProtector \== .nil then raise syntax 88.900 array("Protected traffic migration required")
+    if .stream~new(trafficPath)~query("exists") \= "" then raise syntax 88.900 array("Existing traffic archive requires migration")
+  end
   recordProtector = recordProtector
   recoveryMode = recoveryMode~string~strip~translate
   if recoveryMode \= .QueueRecoveryMode~STRICT then do
@@ -1280,8 +1286,9 @@ badRecord:
   return self~appendProtectedLine(journalPath, "JOURNAL", .QueueRecordCodec~encode(tag, fields))
 
 ::method appendTraffic
-  expose trafficPath
+  expose trafficPath localTrafficEnabled
   use arg trafficEvent
+  if \localTrafficEnabled then return .false
   fields = .array~of(trafficEvent~eventId, trafficEvent~timestamp, trafficEvent~eventType, trafficEvent~queueName, trafficEvent~packageId, trafficEvent~principal, trafficEvent~detail, trafficEvent~sourceQueue, trafficEvent~destinationQueue, trafficEvent~success)
   return self~appendProtectedLine(trafficPath, "TRAFFIC", .QueueRecordCodec~encode("TRAFFIC", fields))
 
@@ -1319,7 +1326,8 @@ badRecord:
   return self~readRecords(journalPath, "JOURNAL")
 
 ::method readTraffic
-  expose trafficPath
+  expose trafficPath localTrafficEnabled
+  if \localTrafficEnabled then return .array~new
   return self~readRecords(trafficPath, "TRAFFIC")
 
 ::method readRecords private
@@ -1466,7 +1474,7 @@ recordReadFailure:
       existingTraffic = .stream~new(storeRoot || "/traffic.log")~query("exists")
       if existingTraffic \= "" then raise syntax 88.900 array("MI traffic mode requires verified legacy traffic archive or fresh store")
     end
-    durableStore = .QueueDurableStore~new(storeRoot, recordProtector, recoveryMode)
+    durableStore = .QueueDurableStore~new(storeRoot, recordProtector, recoveryMode, miRetention == .nil)
   end
 
   limitations = .array~of("No distributed XA; each queue manager commits only local durable state", "Alchemy metadata is runtime observability and is not journaled into queue payload graphs")
@@ -1568,6 +1576,19 @@ recordReadFailure:
 ::method traffic
   expose traffic
   return traffic~snapshot
+
+/* Immutable bootstrap configuration, no queue-manager guard acquisition from
+   topic fabric. The returned window is independent and bounded. */
+::method newTrafficWindow unguarded
+  expose miRetention
+  if miRetention == .nil then return .QueueTrafficWindow~new
+  return .QueueTrafficWindow~new(miRetention~maxEvents, miRetention~maxBytes)
+
+::method allowsReceiptIdentity unguarded
+  expose miRetention
+  use strict arg currentCount, transferId, queueName, sourceManager
+  if miRetention == .nil then return .true
+  return miRetention~allowsNewReceipt(currentCount, transferId, queueName, sourceManager)
 
 ::method trafficStatistics
   expose traffic miRetention durableStore transferReceipts
@@ -2950,7 +2971,8 @@ recoveryRecordError:
         if transferReceipts~hasIndex(transferId) then raise syntax 88.900 array("Duplicate transfer acceptance record in MI recovery")
         if \miRetention~allowsNewReceipt(transferReceipts~items, transferId, packageRow[2], row[5]) then raise syntax 88.900 array("MI receipt capacity exceeded during recovery")
       end
-      ignore = self~applyRecoveryRecord(packageRow)
+      applied = self~applyRecoveryRecord(packageRow)
+      if miRetention \== .nil & \applied then raise syntax 88.900 array("MI transfer package recovery failed")
       transferReceipts[transferId] = .QueueTransferReceipt~new(transferId, packageRow[3], packageRow[2], row[4], row[5], .false)
     end
     when tag = "TREGISTER" then do

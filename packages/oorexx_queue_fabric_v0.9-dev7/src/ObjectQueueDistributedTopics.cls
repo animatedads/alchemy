@@ -370,7 +370,7 @@
   txRevisions = .table~new
   dirty = .table~new
   receipts = .table~new
-  traffic = .array~new
+  traffic = queueManager~newTrafficWindow
   idGenerator = .QueueIdGenerator~new("dt-" || managerName)
   recovering = .false
 
@@ -450,11 +450,11 @@
 
 ::method traffic
   expose traffic
-  rows = .array~new
-  do event over traffic
-    rows~append(event)
-  end
-  return rows
+  return traffic~snapshot
+
+::method trafficStatistics
+  expose traffic
+  return traffic~statistics
 
 ::method authorisedPeers
   expose queueManager
@@ -767,6 +767,13 @@
       ignore = self~recordTraffic("DT_LOOP_SUPPRESSED", remotePublication~destinationTopicName, remotePublication~publicationId, principal, remotePublication~originManager, remotePublication~sourceManager, managerName, .true)
       iterate
     end
+    /* A known duplicate or loop does not consume a new receipt. Never
+       evict a receipt to make room for a new one. Refuse before fan-out. */
+    if \queueManager~allowsReceiptIdentity(receipts~items, remotePublication~publicationId, remotePublication~destinationTopicName, remotePublication~originManager || remotePublication~sourceManager) then do
+      released = queueManager~release(publicationIngressQueue, package~packageId, package~claimToken, brokerPrincipal, "distributed receipt capacity")
+      if \released~ok then return .QueueOperationResult~failure("PUBLICATION_RELEASE_FAILED", released~code)
+      return .QueueOperationResult~failure("DISTRIBUTED_RECEIPT_CAPACITY_OR_IDENTITY_LIMIT")
+    end
     path~append(managerName)
     localTopic = topicFabric~topic(remotePublication~destinationTopicName)
     headers = remotePublication~headers~copy
@@ -995,7 +1002,11 @@
     end
     when tag = "DTPUBRECEIPT" then do
       if row~items < 6 then return .false
-      receipts[self~receiptKey(row[2], row[3], row[4])] = row
+      key = self~receiptKey(row[2], row[3], row[4])
+      if \receipts~hasIndex(key) then do
+        if \queueManager~allowsReceiptIdentity(receipts~items, row[3], row[4], row[2] || row[5]) then raise syntax 88.900 array("Distributed receipt capacity exceeded during recovery")
+      end
+      receipts[key] = row
     end
     otherwise nop
   end
@@ -1089,7 +1100,7 @@
   expose traffic queueManager idGenerator
   use strict arg eventType, topicName, publicationId, principal, detail, source, destination, success
   event = .QueueTrafficEvent~new(idGenerator~next, eventType, topicName, publicationId, principal, detail, source, destination, success)
-  traffic~append(event)
+  ignore = traffic~remember(event, event~retentionWeight)
   if queueManager~durableStore \== .nil then ignore = queueManager~durableStore~appendTraffic(event)
   return event
 

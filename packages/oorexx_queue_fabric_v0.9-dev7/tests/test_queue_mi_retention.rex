@@ -1,6 +1,7 @@
 /* Test-only MI retention integration against actual ObjectQueueManager.
  * Run in a fresh private work directory; no live service roots. */
-use strict arg root, n = 3000
+parse arg root n
+if n = "" then n = 3000
 policy = .QueueMiRetentionPolicy~new('STANDALONE',64,32768,2,128)
 manager = .ObjectQueueManager~new(root||'/sender',.nil,'admin',.nil,.nil,'STRICT',.nil,policy)
 call ok manager~createQueue('WORK','TEMPORARY','OPS',2,'admin'),'create'
@@ -95,7 +96,7 @@ refused: procedure
   signal off syntax
   return .false
 denied:
-  description=condition('D')
+  description=condition('O')['MESSAGE']
   signal off syntax
   return description~pos(expected)>0
 ::requires 'ObjectQueueFabric.cls'
