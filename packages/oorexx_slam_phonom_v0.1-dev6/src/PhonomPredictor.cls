@@ -150,6 +150,58 @@
   use strict arg history='',evidence='',keys='',limit=8,phoneMode='PREFIX',keyMode='PREFIX',profile=.nil
   return self~predict(history,self~allophonesToPhonemes(evidence,profile),keys,limit,phoneMode,keyMode)
 
+
+::method compatibleWeightedCandidates
+  /* Evidence is an Array of Tables: surface token -> relative likelihood.
+     Do not turn classifier posteriors into likelihoods implicitly. */
+  use strict arg history,slots,keys='',phoneMode='PREFIX',keyMode='PREFIX',profile=.nil
+  numeric digits 18
+  profile = self~requireAccent(profile)
+  evidence = .PhonomAcousticEvidence~new(profile,slots)
+  candidates = self~compatibleCandidates(history,evidence~canonical,keys,phoneMode,keyMode)
+  answer = .array~new
+  do row over candidates
+    best = 0
+    selected = ''
+    do variant over self~wordToPhonemes(row['WORD'],profile)
+      factor = evidence~likelihood(variant,phoneMode)
+      if factor > best then do
+        best = factor
+        selected = variant
+      end
+    end
+    if best <= 0 then iterate
+    row['BASE_SCORE'] = row['SCORE']
+    row['ACOUSTIC_FACTOR'] = best
+    row['SCORE'] = row['BASE_SCORE'] * best
+    row['PHONES'] = selected
+    answer~append(row)
+  end
+  return answer
+
+::method predictWeightedAllophones
+  use strict arg history,slots,keys='',limit=8,phoneMode='PREFIX',keyMode='PREFIX',profile=.nil
+  numeric digits 18
+  if \datatype(limit,'W') then raise syntax 93.900 array('limit must be an integer')
+  if limit < 1 | limit > 100 then raise syntax 93.900 array('limit must be 1..100')
+  best = .array~new
+  do row over self~compatibleWeightedCandidates(history,slots,keys,phoneMode,keyMode,profile)
+    at = best~items + 1
+    do i = 1 to best~items
+      old = best[i]
+      if row['SCORE'] > old['SCORE'] | (row['SCORE'] = old['SCORE'] & row['WORD'] << old['WORD']) then do
+        at = i
+        leave
+      end
+    end
+    if at > limit then iterate
+    do i = min(limit,best~items+1) to at+1 by -1
+      best[i] = best[i-1]
+    end
+    best[at] = row
+  end
+  return best
+
 ::method loadProfile private
   expose profileName inventory aliases
   use strict arg modelDirectory
@@ -555,5 +607,60 @@
   entry['BIGRAM'] = bc
   entry['TRIGRAM'] = tc
   return entry
+
+
+/* Independent phone-slot likelihoods. Max pooling preserves ambiguous
+   parents without multiplying evidence for synonymous labels. */
+::class PhonomAcousticEvidence public
+::attribute canonical get
+::attribute profile get
+::method init
+  expose profile canonical factors
+  use strict arg profile,slots
+  numeric digits 18
+  if \profile~isA(.PhonomAccentProfile) then raise syntax 93.900 array('Expected PhonomAccentProfile')
+  if \slots~isA(.Array) then raise syntax 93.900 array('Expected evidence Array')
+  if slots~items < 1 | slots~items > 48 then raise syntax 93.900 array('Expected 1..48 evidence slots')
+  factors = .array~new
+  canonical = ''
+  do i = 1 to slots~items
+    if \slots~hasIndex(i) then raise syntax 93.900 array('Sparse evidence Array')
+    slot = slots[i]
+    if \slot~isA(.Table) then raise syntax 93.900 array('Expected evidence Table')
+    if slot~items = 0 then raise syntax 93.900 array('Empty evidence slot')
+    parents = .table~new
+    do symbol over slot~allIndexes
+      weight = slot[symbol]
+      if \datatype(weight,'N') then raise syntax 93.900 array('Non-numeric acoustic likelihood')
+      if weight <= 0 | weight > 1 then raise syntax 93.900 array('Likelihood must be greater than 0 and at most 1')
+      do code over profile~parentCodes(symbol)
+        if parents~hasIndex(code) then parents[code] = max(parents[code],weight)
+        else parents[code] = weight
+      end
+    end
+    codes = .array~new
+    do j = 1 to words(profile~inventory)
+      code = word(profile~inventory,j)
+      if parents~hasIndex(code) then codes~append(code)
+    end
+    canonical = (canonical codes~toString('L','|'))~space
+    factors~append(parents)
+  end
+::method likelihood
+  expose factors
+  use strict arg pronunciation,mode='PREFIX'
+  numeric digits 18
+  mode = mode~upper
+  if mode \== 'PREFIX' & mode \== 'COMPLETE' then raise syntax 93.900 array('Invalid phone mode')
+  n = words(pronunciation)
+  if n < factors~items then return 0
+  if mode == 'COMPLETE' & n \= factors~items then return 0
+  resultValue = 1
+  do i = 1 to factors~items
+    code = word(pronunciation,i)
+    if \factors[i]~hasIndex(code) then return 0
+    resultValue *= factors[i][code]
+  end
+  return resultValue
 
 ::requires 'PhonomAccentProfile.cls'
