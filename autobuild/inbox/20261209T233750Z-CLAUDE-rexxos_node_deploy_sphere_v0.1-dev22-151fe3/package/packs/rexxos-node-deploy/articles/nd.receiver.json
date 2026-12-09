@@ -1,0 +1,38 @@
+{
+ "kind": "article",
+ "id": "nd.receiver",
+ "sphere": "rexxos-node-deploy",
+ "version": "0.1-dev22",
+ "title": "Receiving: one rexx process per MU and MI",
+ "section": "model",
+ "summary": "host/qf-xtp-session-server.rex runs QueueXtpSessionService (deps/qf) with QueueXtpRequestHandler (host). It listens with XtpSessionListener on the routes named in QF_XTP_LISTEN_PEERS (MI: GRID.MU.<mu> on eth0; MU: the first enabled l2 route through GRID_XTP_INTERFACE, the bridge rexxos-xtp0), service queue.transport, carriers l2 and raw36 only. Each session: one request message under a 10 s deadline (QF_XTP_REQUEST_MS) and 49152 bytes, handler~handle(frame, carrier, source) in the same process, the reply as one message, close. Requests are served one at a time as before; a slow peer holds it at most the deadline. An error in a request is logged and answered, never fatal. The handler is ChatGPT candidate3 qf-xtp-handler.rex as a class: same checks in the same order (peer row by source manager, principal and key id; carrier; source binding against the session PEER; destination manager; receiver channel; seal), PROBE, GridServices, JOB-POLL, DELIVER. Its mkdir and mv are SysMkDir and SysFileMove. Lines go to STDERR as QF XTP SESSION SERVED/DROPPED for the unit journal.",
+ "authority": "architecture Tom Dyer; coding Claude (Opus 5.5), with ChatGPT's QueueXtpSessionWire candidate1 and candidate3 request handler; writing Claude (Opus 5.5), rexxos-node-deploy lane",
+ "invariants": [
+  "A trickling request is dropped at its deadline and the next sender is served",
+  "Source binding uses the address libxtp observed for the session"
+ ],
+ "procedure": [
+  "MI: init-grid.c starts /usr/local/bin/rexx /boot/qf-xtp-session-server.rex",
+  "MU: run_mu_foreground.sh queue -> scripts/grid_mu_xtp_server.sh"
+ ],
+ "provenance": [
+  {
+   "artifact": "packages/rexxos_node_deploy_v0.1-dev22/evidence/g6-deadline.log",
+   "sha256": "c0f262e5f53362b183cb0e9ed34692f623355c3cb888f1b07ff0714c2c91bd29",
+   "claim": "trickled request dropped at 1500 ms, next served"
+  },
+  {
+   "artifact": "packages/rexxos_node_deploy_v0.1-dev22/evidence/g6-l2-bridge-tap.log",
+   "sha256": "5e0adede674eb695f4afed47ad396495d5369f1f78aedd93d5ad3dfaeb62ba7d",
+   "claim": "600 deliveries, two MIs on one bridge with a TAP each"
+  }
+ ],
+ "related": [
+  "nd.transport",
+  "nd.noshell"
+ ],
+ "qualification_boundaries": {
+  "status": "open",
+  "field": "cloud workspace and namespaces only; no field run yet"
+ }
+}

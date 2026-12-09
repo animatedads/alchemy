@@ -1,0 +1,39 @@
+{
+ "kind": "article",
+ "id": "nd.transport",
+ "sphere": "rexxos-node-deploy",
+ "version": "0.1-dev22",
+ "title": "Sending: one XTP dev38 session per transaction, in process",
+ "section": "model",
+ "summary": "ObjectQueueXTPTransport.cls 0.1-dev4: QueueXTPSessionRpc replaces QueueXTPNativeRpc. Each transaction is one XtpSession (XTP dev38, liboorexx_xtp_native.so) through QueueXtpSessionWire dev2: open to the named service queue.transport on the route of the endpoint peer, write the queue.transport/2 frame as one message, read one message back, close. The first constructor argument is the service name; a path there is refused. QueueXtpSessionWire dev2 (ChatGPT candidate1 plus Claude): D1 one absolute deadline for open, write, every read and close (candidate1 timed each read, so a trickling peer kept it alive); D2 the session PEER (an address: a MAC on L2, ip:port on UDP) is compared with the route DESTINATION from XtpSession~serviceEvidence (candidate1 compared it with the route name and failed every real session); D3 minimum protection is a parameter, a weaker session is XTP_SESSION_PROTECTION_TOO_WEAK; D4 exchange(bytes); D5 the session evidence line is kept. Grid clients come from GridXtpTransport~client: service QF_XTP_SERVICE, minimum QF_XTP_SESSION_PROTECTION (init and the MU scripts set none; unset means encrypt). The QFXTP frame keeps its own HMAC-SHA512 and ChaCha20 seal under the commissioned pairwise key.",
+ "authority": "architecture Tom Dyer; coding Claude (Opus 5.5), with ChatGPT's QueueXtpSessionWire candidate1 and candidate3 request handler; writing Claude (Opus 5.5), rexxos-node-deploy lane",
+ "invariants": [
+  "One deadline per exchange: endpoint timeoutMs x retries (18 s for 3000 x 6)",
+  "A session to another address or service is refused, never used",
+  "Transport memory is flat: 4 kB over 250 transactions"
+ ],
+ "procedure": [
+  "tr=.GridXtpTransport~client",
+  "tr~registerEndpoint(manager, xtpPeer, routeFile, principal, keyId, keyHex, 3000, 6, route, 0, \"none\")"
+ ],
+ "provenance": [
+  {
+   "artifact": "packages/rexxos_node_deploy_v0.1-dev22/evidence/g6-wire-unit.log",
+   "sha256": "5660ad3eac14c3306c3c004fa8bcd578abf1eb3cc02c94527f2326448eb32b3b",
+   "claim": "dev2 18 of 18, candidate1 5 of 5, receipt gate 11 of 11"
+  },
+  {
+   "artifact": "packages/rexxos_node_deploy_v0.1-dev22/evidence/g6-deadline.log",
+   "sha256": "c0f262e5f53362b183cb0e9ed34692f623355c3cb888f1b07ff0714c2c91bd29",
+   "claim": "trickled reply cut off at 2000 ms"
+  }
+ ],
+ "related": [
+  "nd.receiver",
+  "nd.hazards"
+ ],
+ "qualification_boundaries": {
+  "status": "open",
+  "field": "cloud workspace and namespaces only; no field run yet"
+ }
+}

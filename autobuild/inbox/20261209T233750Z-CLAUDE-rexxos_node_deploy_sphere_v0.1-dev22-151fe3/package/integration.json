@@ -1,0 +1,25 @@
+{
+ "schema": "alchemy.autobuild.integration/0.3",
+ "package": {
+  "name": "rexxos_node_deploy_sphere",
+  "version": "0.1-dev22",
+  "kind": "sphere"
+ },
+ "working_directory": ".",
+ "tests": [
+  {
+   "name": "node-deploy-sphere-structural",
+   "argv": [
+    "rexx",
+    "tests/test_sphere.rex"
+   ],
+   "timeout_seconds": 120
+  }
+ ],
+ "publish": {
+  "tree": {
+   "source": ".",
+   "path": "spheres/rexxos_node_deploy_sphere_v0.1-dev22"
+  }
+ }
+}
