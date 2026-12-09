@@ -1,0 +1,45 @@
+{
+   "authority": "project-artifact",
+   "id": "cornerman.next",
+   "invariants": [
+      "The sealed expectations are the floor: a change that loses any of the 308 fails.",
+      "No live-provider, live-mail or live-OAuth claim is made until a live call has been made and recorded."
+   ],
+   "kind": "article",
+   "provenance": [
+      {
+         "artifact": "autobuild\/receipts\/20261209T145006Z-CLAUDE-oorexx_cornerman-v0.1-dev16-74e7ad.json",
+         "sha256": "619f39aaa2667406a6bada2a24361bd9a3309f47f823d81e165633bc63400357"
+      },
+      {
+         "artifact": "packages\/oorexx_cornerman_v0.1-dev16\/tests\/run_tests.sh",
+         "sha256": "6caca8fc53212e1d4c38641515304d59ef2249b13a1870bbb49813c27892d9cd"
+      },
+      {
+         "artifact": "packages\/oorexx_cornerman_v0.1-dev16\/tests\/noshell\/SEAL.sha256",
+         "sha256": "f478a4bacb58da8cd5526c9c3b54718986318ea687cd0eb9a0a1c9a7d0f82879"
+      },
+      {
+         "artifact": "packages\/oorexx_cornerman_v0.1-dev16\/tests\/noshell\/expected.txt",
+         "sha256": "b97e3c1bf855989205c43cc73e3c15c6d1059a39eb06774fec2f8cb36dedda79"
+      },
+      {
+         "artifact": "packages\/oorexx_cornerman_v0.1-dev16\/tests\/unit_noshell.rex",
+         "sha256": "b91ef0994e3a0a7501c70fc7baaf61f2ee15fa27a8b08ecad008c83bbbbd4ce3"
+      },
+      {
+         "artifact": "packages\/oorexx_cornerman_v0.1-dev16\/README.md",
+         "sha256": "e8fc6b9f801c8d25ff74bcd437556983e55e0f97a6a08950a019b82b620ed003"
+      }
+   ],
+   "related": [
+      "cornerman.start",
+      "cornerman.noshell",
+      "cornerman.keys"
+   ],
+   "section": "qualification",
+   "sphere": "cornerman",
+   "summary": "Tests: sh tests\/run_tests.sh verifies seventeen seals and checks 308 expectations written by hand before the code: 34 second opinion and vault (REQ-00008207), 14 sign-in and 19 grid contracts (REQ-00008221), 34 corporate policy, residency and tenant move (REQ-00008237), 21 Sovereign Fronted (REQ-00008243), 21 C8 OAuth for MCP clients (REQ-00008283), 18 front doors (REQ-00008323), 16 files and storage (REQ-00008337), 15 company admin console (AD01-AD15, REQ-00008337), 10 zonal role authorization (REQ-00008427), 16 zonal front doors (REQ-00008609) 16 service routing (REQ-00008685), 16 operator book tool (REQ-00008733), 17 per-node zone.book script (REQ-00008757), 5 sovereign node public name (REQ-00008769) 11 sign-in mail through the SMTP Secure Stack (REQ-00008883) 16 key check (REQ-00008899) and 9 no shell (REQ-00009009); CS17, FS16, AD15, ZN10, DZ16, SV16, BK16, NB17, SN05, ML11, KY16 and NS09 are the earlier ones run again. Every battery runs under tests\/with_crypto.rex with the Crypto provider and, from dev16, the no-shell guard on Cornerman's packages. All 308 pass on the runner (run 20261209T145032Z-155d4a5f5ad9-02b5c9b3), and the module_version gate passes (62 classes, none held). Z04 and Z06 remain true of the business layer behind the doors (the test harness); DZ05 and DZ06 supersede them at the doors. Limits: the zone file's placements are Tom's declarations, not live route attestation; an OAuth client is named by its client_id host, verified by the OAuth flow; the tenant record carries the personal-data zone only (CUSTOMER and other categories are not separate records yet); elevation lives in the process; recorded provider fixtures and mailer; no HTTPS listener. Until each node has a zone file with the doors' lines, both doors on it refuse everything. Service routing limits: recorded transport, no credential probe, WAV only, one SYNC adapter. Next: dev17, key work inside the MI on Foreign Runtime and libcrypto (mail.key, dkim.key and the certificate request made in the MI; the estate mail CA's root key on Tom's PC, only certificates crossing); mail handed to the SMTP MIs over Queue Fabric once the stack has a Queue Fabric ingress (REQ-00008961); operator commands as estate jobs (oorexx_estate_jobs); the MI contract (REQ-00008955) and placement (REQ-00009003); the estate wiring for mail (LDAP principal CORNERMAN, EMAIL_SEND authority, egress policy, Queue Fabric, DNS and MX route attestation) and the stack's operator acceptance; the HTTPS listener with certificates for cornerman.rasenfalcon.com and cornerman-sovereign.rasenfalcon.com; live transport and synthetic credential probes behind Tom's operations gate; the asynchronous adapters; second opinions moved onto the gateway's router; the HTTPS listener and website.",
+   "title": "Tests, limits and what is next",
+   "version": "0.1-dev16"
+}
