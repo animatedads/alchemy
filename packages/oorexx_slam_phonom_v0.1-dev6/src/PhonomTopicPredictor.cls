@@ -160,6 +160,7 @@
 
 ::method predictWeightedAllophones
   use strict arg history,slots,keys='',limit=8,phoneMode='PREFIX',keyMode='PREFIX',profile=.nil
+  if slots == .nil then raise syntax 93.900 array('Expected evidence Array')
   return self~rank(history,'',keys,limit,phoneMode,keyMode,.false,slots,profile)
 
 ::method predictExhaustive
