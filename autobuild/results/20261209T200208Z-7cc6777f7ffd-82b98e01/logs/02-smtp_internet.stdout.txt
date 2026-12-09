@@ -1,0 +1,64 @@
+PASS MX plan
+PASS lowest preference first
+PASS backup MX
+PASS strict TLS required
+PASS implicit MX only on NODATA
+PASS null MX permanent
+PASS DNS temporary not permanent
+PASS invalid domain rejected
+PASS failover to alternate MX on connect failure
+PASS used alternate MX
+PASS EOF returns explicit recipient outcomes
+PASS EOF preserves prior rejected recipient
+PASS EOF first recipient UNCERTAIN
+PASS canonical reverse path
+PASS canonical forward path
+PASS dot-stuffing
+PASS TERMINATOR returns explicit recipient outcomes
+PASS TERMINATOR preserves prior rejected recipient
+PASS TERMINATOR first recipient UNCERTAIN
+PASS canonical reverse path
+PASS canonical forward path
+PASS dot-stuffing
+PASS FINAL250 returns explicit recipient outcomes
+PASS FINAL250 preserves prior rejected recipient
+PASS FINAL250 first recipient DELIVERED
+PASS canonical reverse path
+PASS canonical forward path
+PASS dot-stuffing
+PASS FINAL451 returns explicit recipient outcomes
+PASS FINAL451 preserves prior rejected recipient
+PASS FINAL451 first recipient DEFERRED
+PASS canonical reverse path
+PASS canonical forward path
+PASS dot-stuffing
+PASS FINAL550 returns explicit recipient outcomes
+PASS FINAL550 preserves prior rejected recipient
+PASS FINAL550 first recipient FAILED
+PASS canonical reverse path
+PASS canonical forward path
+PASS dot-stuffing
+PASS SMTPUTF8 and 8BITMIME used
+PASS missing capability refuses signed bytes
+PASS not transmitted without capability
+test_internet_relay: PASS
+DNS profile: foreign.libresolv
+PASS native MX priority
+PASS native empty MX
+PASS native null MX
+PASS native NXDOMAIN
+PASS native SERVFAIL
+PASS invalid mixed null MX defers
+PASS canonical MX answer
+PASS CNAME-only is not implicit MX
+PASS unrelated MX never used
+PASS malformed MX defers
+test_native_dns: PASS
+Default resolver: foreign.libresolv
+test_dkim_signer: PASS
+DKIM independent OpenSSL verification + tamper negatives: PASS
+tls wire smoke PASS
+test_mx_ingress_boundary: PASS
+TCP profile: oosockets.legacy
+test_outbound_live_starttls: PASS
+outbound_starttls_smoke: PASS
