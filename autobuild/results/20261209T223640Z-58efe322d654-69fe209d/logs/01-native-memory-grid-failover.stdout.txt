@@ -1,0 +1,69 @@
+make: Entering directory '/tmp/mf-grid.l1snVt/core/native'
+rm -f ../build/libmemory_block_connector.so
+mkdir -p ../build
+g++ -O3 -fPIC -std=c++17 -Wall -Wextra -I/opt/oorexx-5.3.0-beta-17d0d8c/include -o ../build/libmemory_block_connector.so memory_block_connector.cpp -shared
+make: Leaving directory '/tmp/mf-grid.l1snVt/core/native'
+MF_NATIVE_OWNER allocated=67108864 pageChunk=524288 staleOwnerAttachmentDenied=1
+PASS US reader denied before native attachment
+SMOKE result pages=128 bytes=67108864 byteSum=4328521728
+MF_NATIVE_READS SMOKE-1 64
+MF_NATIVE_READS SMOKE-2 64
+MF_NATIVE_AUDIT distinctPages=128 actualBytes=67108864 maxChunk=524288 allocated=67108864 readerCount=2
+MF_NATIVE_RELEASE allocated=0
+MF_NATIVE_OWNER allocated=67108864 pageChunk=524288 staleOwnerAttachmentDenied=1
+22:36:41.477 GRID          scenario memory_pages.scn, crypto provider foreign.openssl.crypto
+22:36:41.477 MU-LON    UK  MU up at uk-london
+22:36:41.477 MU-MAN    UK  MU up at uk-manchester
+22:36:41.479 MU-EDI    UK  MU up at uk-edinburgh
+22:36:41.479 MU-NYC    US  MU up at us-newyork
+22:36:41.479 MI-LON    UK  ALIVE at uk-london in MU-LON, incarnation 1, service address MI.MI-LON, crypto foreign.openssl.crypto
+22:36:41.531 MI-MAN    UK  ALIVE at uk-manchester in MU-MAN, incarnation 1, service address MI.MI-MAN, crypto foreign.openssl.crypto
+22:36:41.581 MI-EDI    UK  ALIVE at uk-edinburgh in MU-EDI, incarnation 1, service address MI.MI-EDI, crypto foreign.openssl.crypto
+22:36:41.632 MI-NYC    US  ALIVE at us-newyork in MU-NYC, incarnation 1, service address MI.MI-NYC, crypto foreign.openssl.crypto
+22:36:43.081 SUB.MF    UK  SUBMIT MemoryGridPageJob over 128 rows as UK-RESIDENT in 1 parts, from uk-london, to placer MI-LON
+22:36:43.137 MI-LON    UK  PLACE MF.P1 UK-RESIDENT live MI-LON (uk-london) backup MI-EDI (uk-edinburgh)
+22:36:43.138 MI-LON    UK  RUNNING MF.P1 UK-RESIDENT (128 steps), backup MI-EDI
+22:36:43.238 MI-EDI    UK  BACKUP  MF.P1 UK-RESIDENT for MI-LON at epoch 1, holding state, running nothing
+22:36:44.084 MU-NYC    US  REFUSED STORE-PROBE PROBE UK-RESIDENT from PROBE to MI-NYC (us-newyork, zone US): residency
+22:36:44.185 MU-LON    UK  KILL MI-LON (by scenario): process gone, no warning
+22:36:51.009 MI-NYC    US  NO HEARTBEAT from MI-LON for 6.8s: down
+22:36:51.059 MI-MAN    UK  NO HEARTBEAT from MI-LON for 6.9s: down
+22:36:51.110 MI-EDI    UK  NO HEARTBEAT from MI-LON for 6.9s: down
+22:36:51.159 MI-EDI    UK  PROMOTED: now RUNNING MF.P1 at epoch 2 from committed step 5
+22:36:51.161 MI-EDI    UK  NEW BACKUP for MF.P1 on MI-MAN (uk-manchester), baseline sent at step 5
+22:36:51.412 MI-MAN    UK  BACKUP  MF.P1 UK-RESIDENT for MI-EDI at epoch 2, holding state, running nothing
+22:36:51.464 MI-MAN    UK  <- BASELINE MF.P1 from MI-EDI, state at step 5, backup is up
+22:36:51.613 MI-EDI    UK  PAIRED MF.P1 with backup MI-MAN
+22:36:56.574 MI-EDI    UK  MF.P1 step 25 committed, mirrored to MI-MAN
+22:37:03.181 MI-EDI    UK  MF.P1 step 50 committed, mirrored to MI-MAN
+22:37:09.100 MI-EDI    UK  MF.P1 step 75 committed, mirrored to MI-MAN
+22:37:14.772 MI-EDI    UK  MF.P1 step 100 committed, mirrored to MI-MAN
+22:37:20.591 MI-EDI    UK  MF.P1 step 125 committed, mirrored to MI-MAN
+22:37:21.394 MI-EDI    UK  FINISHED MF.P1 at step 128
+22:37:21.753 GRID          MF.P1 steps 1-128 each committed once, run by MI-LON MI-EDI
+22:37:21.754 GRID          PASS MF UK-RESIDENT pages=128 bytes=67108864 byteSum=4328521728 = the unsplit, undisturbed run
+22:37:21.754 GRID          AUDIT MI-EDI (uk-edinburgh, zone UK) was given: MF.P1=UK-RESIDENT
+22:37:21.754 GRID          AUDIT MI-LON (uk-london, zone UK) was given: MF=UK-RESIDENT MF.P1=UK-RESIDENT
+22:37:21.754 GRID          AUDIT MI-MAN (uk-manchester, zone UK) was given: MF.P1=UK-RESIDENT
+22:37:21.754 GRID          AUDIT MI-NYC (us-newyork, zone US) was given: 
+22:37:21.754 GRID          AUDIT UK-RESIDENT items on non-UK MIs: 0; residency refusals at the hub: 1
+EXPECT ok       crypto provider foreign.openssl.crypto
+EXPECT ok       KILL MI-LON (by scenario)
+EXPECT ok       PROMOTED: now RUNNING MF.P1
+EXPECT ok       NEW BACKUP for MF.P1
+EXPECT ok       PASS MF UK-RESIDENT pages=128 bytes=67108864 byteSum=4328521728
+EXPECT ok       REFUSED STORE-PROBE PROBE UK-RESIDENT from PROBE to MI-NYC
+EXPECT ok       AUDIT UK-RESIDENT items on non-UK MIs: 0
+EXPECT-NOT ok   PROMOTED: now RUNNING MF.P1 at epoch 2 from committed step 0
+EXPECT-NOT ok   JOB ERROR
+EXPECT-NOT ok   COMMIT REFUSED
+EXPECT-NOT ok   FAIL
+GRID SCENARIO PASS
+MF_NATIVE_READS MI-EDI 123
+MF_NATIVE_READS MI-LON 6
+MF_NATIVE_AUDIT distinctPages=128 actualBytes=67633152 maxChunk=524288 allocated=67108864 readerCount=2
+MF_NATIVE_RELEASE allocated=0
+GRID SCENARIO PASS
+PASS scripted kill preceded nonzero-step promotion
+MF_NATIVE_RELEASE allocated=0
+PASS Memory Fabric native-core grid witness
