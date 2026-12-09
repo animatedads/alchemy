@@ -1,0 +1,38 @@
+# processes.scn -- each MI its own OS process under its MU; Queue Fabric between MI and MU.  Architecture: Tom Dyer.
+# Written by Claude (Opus 5.5), 9 Dec 2026.  One job split over four MIs: two run, two back up.  A live is killed
+# with SIGKILL; another is frozen with SIGSTOP and thawed with SIGCONT.  A UK job stays in the UK.
+MODE processes noshell memory 512
+MU MU-LON uk-london
+MU MU-MAN uk-manchester
+MU MU-NYC us-newyork
+MU MU-SJC us-sanjose
+MI MI1 MU-LON
+MI MI2 MU-MAN
+MI MI3 MU-NYC
+MI MI4 MU-SJC
+LINK MU-LON MU-MAN
+LINK MU-LON MU-NYC
+LINK MU-LON MU-SJC
+LINK MU-MAN MU-NYC
+LINK MU-MAN MU-SJC
+LINK MU-NYC MU-SJC
+CONTROL MU-LON 7711
+JOB J1 us-newyork CustomerFile.cls CustomerFile mock_customers.csv ANY 2 10
+JOB J2 uk-london CustomerFile.cls CustomerFile mock_uk_customers.csv UK-RESIDENT 1 25
+AT J1.P1 5 KILL @live
+AT J1.P2 8 FREEZE @live 15
+AFTER 1 PROBE UK-RESIDENT MI4
+TIMEOUT 400
+EXPECT SPAWN MI4 incarnation 1: OS process
+EXPECT RUNNING J1.P1 ANY
+EXPECT BACKUP  J1.P1 ANY
+EXPECT PROMOTED: now RUNNING J1.P1
+EXPECT PROMOTED: now RUNNING J1.P2
+EXPECT RTO_FENCED
+EXPECT stands down
+EXPECT PASS J1 ANY
+EXPECT PASS J2 UK-RESIDENT
+EXPECT REFUSED STORE-PROBE PROBE UK-RESIDENT from PROBE to MI4
+EXPECT AUDIT UK-RESIDENT items on non-UK MIs: 0
+EXPECT-NOT COMMIT REFUSED
+EXPECT-NOT FAIL

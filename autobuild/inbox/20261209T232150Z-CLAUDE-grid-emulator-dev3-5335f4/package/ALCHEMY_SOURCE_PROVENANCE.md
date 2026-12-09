@@ -1,0 +1,24 @@
+# Provenance: rexxos_grid_emulator v0.1-dev3
+
+New package, 9 Dec 2026. Architecture: Tom Dyer. All files by Claude (Opus 5.5), grid chat, except:
+- `src/ClusterPart.cls`: by Claude (Opus 5.5) for the G5.5 rehearsal, on `AlchemyClusteredApp`.
+- `examples/mock_uk_customers.csv`, `examples/mock_customers.csv`: mock data supplied by Tom Dyer.
+
+Requires (read, not copied): `alchemy_rto_core_v0.1-dev6`, `oorexx_crypto_v0.8.6`,
+`runtime_reference_v0.4`, `oorexx_foreign_runtime_v0.22.6`, `oorexx_logging_v0.7`, and ooRexx's
+own `socket.cls`. The scenario was run on ooRexx 5.3.0 with Foreign Runtime crypto: PASS.
+
+## dev2 (9 Dec 2026)
+
+Base: v0.1-dev1 (Autobuild 20261209T215547Z). New: `src/GridProcess.cls`, `bin/mi-process.rex`,
+`examples/processes.scn`, `examples/noshell.scn`, `examples/ShellProbe.cls`. Changed: `src/GridEmulator.cls`
+(process mode, placement lives first, stand-down only for a known MI), `bin/grid-emulator.rex` (MODE, noref),
+`bin/grid-emulator`, `tests/run_tests.sh`, `README.md`, `integration.json`. Also requires
+`oorexx_queue_fabric_v0.9-dev7` and `alchemy_objects_v0.8`. dev2: Claude (Opus 5.5).
+
+## dev3 (9 Dec 2026)
+
+Base: v0.1-dev2 (Autobuild PASS). Changed: `src/GridEmulator.cls` (MI root, security manager with rxunixsys and
+root-confined files, NUMERIC DIGITS 20 for the time checks: fault found by another Claude chat), `bin/mi-process.rex`,
+`bin/grid-emulator.rex` (COMBINE location and UK rule), `examples/ShellProbe.cls`, `examples/noshell.scn`,
+`examples/customer_files.scn`, `README.md`, `integration.json`. dev3: Claude (Opus 5.5).
