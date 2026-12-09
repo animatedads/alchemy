@@ -1,0 +1,56 @@
+{
+   "authority": "project-artifact",
+   "id": "cornerman.mail",
+   "invariants": [
+      "A sign-in answers SENT only when the stack has durably spooled the mail.",
+      "Cornerman reaches SMTP only through the stack's protected ingress; it holds no raw service, dispatcher or surface.",
+      "mail.key and dkim.key are read, never made, printed, logged or written.",
+      "A sign-in mail carries the fixed text and one link, nothing else of the user's."
+   ],
+   "kind": "article",
+   "provenance": [
+      {
+         "artifact": "autobuild\/receipts\/20261209T001519Z-CLAUDE-oorexx_cornerman-v0.1-dev14-0e5bc2.json",
+         "sha256": "d87250a3d69b22f45e85c4fda31821fc02375f362b56c7dfc10091539dba0a31"
+      },
+      {
+         "artifact": "packages\/oorexx_cornerman_v0.1-dev14\/CornermanMail.cls",
+         "sha256": "7ce4a2c1c6cff7b78d579dc322dccf08732c1f4e35e430344e4be0fc4d1a0582"
+      },
+      {
+         "artifact": "packages\/oorexx_cornerman_v0.1-dev14\/bridge\/cornerman_smime_sign.bridge.json",
+         "sha256": "796fe63e136ce211c6c9d7bc9ca2735a2583dca4390779e612d396c079466265"
+      },
+      {
+         "artifact": "packages\/oorexx_cornerman_v0.1-dev14\/CornermanSignin.cls",
+         "sha256": "38783c8d41e17d2c2b9583615647e13de5e1739728f80faa5f8ccc1e672c8a58"
+      },
+      {
+         "artifact": "packages\/oorexx_cornerman_v0.1-dev14\/tests\/mail\/expected.txt",
+         "sha256": "d8296ef9f15b6caa270c9e5fa18e245df43e5df0c0229cf1d907b837d7a5aa1e"
+      },
+      {
+         "artifact": "packages\/oorexx_cornerman_v0.1-dev14\/tests\/mail\/SEAL.sha256",
+         "sha256": "252f808b7674afe41b6d07decc8937919dea80d113146b829201478f20a7d1ff"
+      },
+      {
+         "artifact": "packages\/oorexx_cornerman_v0.1-dev14\/tests\/unit_mail.rex",
+         "sha256": "8ec3dbd3544cb3e82dfbebe278f39e313a598b07396c3fd482098101649d565b"
+      },
+      {
+         "artifact": "packages\/oorexx_cornerman_v0.1-dev14\/tests\/mail_mx_fixture.rex",
+         "sha256": "0769d35f58d20ed3029d14fbe76e1cd67541de35246f5c0f2de1de7ce3d36438"
+      }
+   ],
+   "related": [
+      "cornerman.signin",
+      "cornerman.sovereign",
+      "cornerman.start",
+      "cornerman.next"
+   ],
+   "section": "architecture",
+   "sphere": "cornerman",
+   "summary": "Tom Dyer, 8 Dec 2026 23:25: mail should work; it needs to be on a RexxOS MI. Answers: the SMTP stack runs in the same MI as Cornerman; the sender is cornerman@rasenfalcon.com; a sign-in mail is classified GLOBAL, link only. SMTP stack: oorexx_smtp_secure_stack_v0.1-dev7.8 (ChatGPT), composed as its own tests\/test_secured_submission.rex does. MAIL=SMTP in cornerman.conf turns it on (off: the recorded mailer, health mail=RECORDED). CmMail~start checks the kit first: mail.key and dkim.key mode 600, mail.crt (S\/MIME for cornerman@rasenfalcon.com from the estate CA), the CA file (MAILCA, default mail-ca.pem), the signed zone.book and the MI's estate wiring; Tom's files, read never made; anything missing gives an UNAVAILABLE mailer with the reason, and sign-in answers MAIL_UNAVAILABLE, never SENT. Path: an RFC 5322 message (From and envelope cornerman@rasenfalcon.com, To the user, Subject, Date, Message-ID @rasenfalcon.com, text\/plain body with the fixed text and one link); S\/MIME signed (CMS, detached, SHA-256) by CmSmimeSigner through Foreign Runtime and OpenSSL 3 with Cornerman's own bridge\/cornerman_smime_sign.bridge.json, because the stack only verifies and nothing else in the estate signs; only OpenSSL's streaming form (CMS_STREAM, signing while SMIME_write_CMS writes) works, every non-streaming form crashed inside SMIME_write_CMS; OpenSSL leaves bare LFs that DKIM refuses (DKIM_CRLF_REQUIRED), so bare LFs become CRLF, which leaves the CRLF signed entity unchanged; a draft owned by principal CORNERMAN, revision 1 (CmMailDrafts), its policy GLOBAL in the zone book the stack's zone gate uses; submitted through the stack's protected ingress (SEND, draftId, revision) from a locked gateway package that holds only the ingress (the stack puts every gateway package under a DENY Security Manager, so it must not be Cornerman's own package, which runs commands); SENT only once durably spooled, else MAIL_NOT_SENT with the stack's code logged; the owning worker's tick (CmSmtpMailer~tick) dispatches through CmMailRelay, SmtpInternetRelay part for part with the MX DNS and port passed in (SmtpInternetRelay builds SmtpMxDns inside its constructor). Zone facts: an in-process ingress is this node, with its full physical footprint (NODE, PROVIDER, WORKSPACE); the UKEU domain countries are StorageZoneCountries~euUk (EUUK is not accepted as a country list). Tested: delivery on loopback over STARTTLS with DKIM to the stack's own SmtpWireServer as the MX (250 Accepted), the delivered message still verifies; route revoked: HELD, nothing connects; EMAIL_SEND denied, policy deferral, MAIL_SEND binding revoked (mailer~stopSending), bytes changed after classification: each refused with the stack's code; london1 and newyork1 both send from cornerman@rasenfalcon.com with their own link host. Logging: oorexx_logging to cornerman-mail.log, mail id, spool id and codes; never address, link, token or key. NOT YET: the MI's estate wiring (live LDAP principal CORNERMAN with group MAIL_SEND and bind secret, the EMAIL_SEND access authority with signed policy, the egress policy inspector, Queue Fabric wakeups, the deployment's DNS and MX route attestation with its zone book endpoints); until then MAIL=SMTP starts as MAIL_ESTATE_UNWIRED. Live external delivery also needs the stack's operator acceptance: PTR, SPF, DKIM DNS record, DMARC, port 25, test recipients.",
+   "title": "dev14: sign-in mail through the SMTP Secure Stack in the same RexxOS MI",
+   "version": "0.1-dev14"
+}
