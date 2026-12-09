@@ -1,0 +1,146 @@
+== scenario customer_files.scn
+EXPECT ok       PASS J1 ANY
+EXPECT ok       PASS J2 UK-RESIDENT
+EXPECT ok       PROMOTED: now RUNNING J2.P1
+EXPECT ok       PROMOTED: now RUNNING J1.P1
+EXPECT ok       RTO_FENCED
+EXPECT ok       stands down
+EXPECT ok       REVIVE MI1
+EXPECT ok       REFUSED STORE-PROBE PROBE UK-RESIDENT from PROBE to MI3
+EXPECT ok       PROBE UK-RESIDENT on MI5 delivered
+EXPECT ok       AUDIT UK-RESIDENT items on non-UK MIs: 0
+EXPECT-NOT ok   COMMIT REFUSED
+EXPECT-NOT ok   REFUSED COMMIT J1.P2
+EXPECT-NOT ok   REFUSED COMMIT J2
+EXPECT-NOT ok   FAIL
+EXPECT-NOT ok   JOB ERROR (default)
+GRID SCENARIO PASS
+== the events file holds every line, one event per line
+== scenario job_error.scn must fail, early, on JOB ERROR
+23:48:08.447 MI2       UK  FINISHED G.P1 at step 30
+23:48:11.698 GRID          G.P1 steps 1-30 each committed once, run by MI1 MI2
+23:48:11.699 GRID          PASS G ANY sum=1830 = the unsplit, undisturbed run
+23:48:11.700 GRID          AUDIT MI1 (uk-london, zone UK) was given: E=ANY E.P1=ANY G=ANY G.P1=ANY H=ANY H.P1=ANY
+23:48:11.700 GRID          AUDIT MI2 (uk-manchester, zone UK) was given: E.P1=ANY G.P1=ANY H.P1=ANY
+23:48:11.700 GRID          AUDIT MI3 (uk-london, zone UK) was given: G.P1=ANY
+23:48:11.701 GRID          AUDIT UK-RESIDENT items on non-UK MIs: 0; residency refusals at the hub: 0
+EXPECT ok       KILL MI
+EXPECT ok       PROMOTED: now RUNNING G.P1
+EXPECT ok       PASS G ANY sum=1830
+EXPECT-NOT FAILED JOB ERROR (default) -> 23:47:56.476 MI1       UK  JOB ERROR H.P1 HOST 93.900: class NoSuchJob is not in the job's source
+GRID SCENARIO FAIL
+PASS job_error.scn failed as it must, in 18s
+== scenario job_error_expected.scn must pass
+EXPECT ok       JOB ERROR E.P1 step 1 88.900: JOB_TEST_RAISE
+EXPECT ok       STOPPED E by JOB ERROR in E.P1
+EXPECT ok       FAILED E.P1 on
+EXPECT-NOT ok   PROMOTED: now RUNNING E.P1
+EXPECT-NOT ok   FAIL E
+GRID SCENARIO PASS
+== scenario heartbeat.scn: a frozen live is declared down in under 6 seconds
+EXPECT ok       KILL MI1 (by scenario)
+EXPECT ok       FREEZE MI3 (by scenario)
+EXPECT ok       MI4       US  NO HEARTBEAT from MI3 for 5.
+EXPECT ok       MI1       UK  NO HEARTBEAT from MI3 for 5.
+EXPECT ok       PROMOTED: now RUNNING J1.P1
+EXPECT ok       PASS J1 ANY sum=80200
+EXPECT-NOT ok   JOB ERROR (default)
+GRID SCENARIO PASS
+== unit_jobs.rex
+crypto provider foreign.openssl.crypto
+PASS E8 ClusterPart 0.1-dev1 2026-12-09
+PASS E8 Grid 0.1-dev4 2026-12-09
+PASS E8 GridEvent 0.1-dev1 2026-12-09
+PASS E8 GridLineTarget 0.1-dev1 2026-12-09
+PASS E8 GridLog 0.1-dev1 2026-12-09
+PASS E8 GridMiHandle 0.1-dev2 2026-12-09
+PASS E8 GridProxy 0.1-dev2 2026-12-09
+PASS E8 GridQf 0.1-dev2 2026-12-09
+PASS E8 GridSpawn 0.1-dev2 2026-12-09
+PASS E8 MiEmulator 0.1-dev4 2026-12-09
+PASS E8 MiSecurityManager 0.1-dev2 2026-12-09
+PASS E6 MIX UK MI ERROR 98.900: fake grid lost its heartbeat table, this MI's thread has stopped
+PASS unit_jobs
+== (dev2 sections follow: process mode)
+== scenario processes.scn: one OS process per MI, Queue Fabric MI to MU
+20261209 23:48:14.830 SUB.E         STOPPED E by JOB ERROR in E.P1 step 1 88.900: JOB_TEST_RAISE (StepJob row 1)
+20261209 23:48:14.835 MI2       UK  BACKUP  E.P1 ANY for MI1 at epoch 1, holding state, running nothing
+20261209 23:48:14.835 MI2       UK  FAILED E.P1 on MI1: backup stands down, nothing to take over
+20261209 23:48:14.931 GRID          AUDIT MI1 (uk-london, zone UK) was given: E=ANY E.P1=ANY
+20261209 23:48:14.932 GRID          AUDIT MI2 (uk-manchester, zone UK) was given: E.P1=ANY
+20261209 23:48:14.932 GRID          AUDIT UK-RESIDENT items on non-UK MIs: 0; residency refusals at the hub: 0
+20261209 23:48:16.253 GRID          scenario heartbeat.scn, crypto provider foreign.openssl.crypto
+20261209 23:48:16.253 MU-NYC    US  MU up at us-newyork
+20261209 23:48:16.254 MU-SJC    US  MU up at us-sanjose
+20261209 23:48:16.254 MU-LON    UK  MU up at uk-london
+20261209 23:48:16.256 MI3       US  ALIVE at us-newyork in MU-NYC, incarnation 1, service address MI.MI3, crypto foreign.openssl.crypto
+20261209 23:48:16.308 MI4       US  ALIVE at us-sanjose in MU-SJC, incarnation 1, service address MI.MI4, crypto foreign.openssl.crypto
+20261209 23:48:16.309 MI1       UK  ALIVE at uk-london in MU-LON, incarnation 1, service address MI.MI1, crypto foreign.openssl.crypto
+20261209 23:48:17.828 SUB.J1    US  SUBMIT StepJob over 400 rows as ANY in 1 parts, from us-newyork, to placer MI3
+20261209 23:48:17.918 MI3       US  PLACE J1.P1 ANY live MI3 (us-newyork) backup MI4 (us-sanjose)
+20261209 23:48:17.970 MI3       US  RUNNING J1.P1 ANY (200 steps), backup MI4
+20261209 23:48:18.017 MI4       US  BACKUP  J1.P1 ANY for MI3 at epoch 1, holding state, running nothing
+20261209 23:48:18.072 MU-LON    UK  KILL MI1 (by scenario): process gone, no warning
+20261209 23:48:23.716 MI3       US  J1.P1 step 25 committed, mirrored to MI4
+20261209 23:48:24.022 MI4       US  NO HEARTBEAT from MI1 for 6.0s: down
+20261209 23:48:24.048 MI3       US  NO HEARTBEAT from MI1 for 6.0s: down
+20261209 23:48:27.066 MU-NYC    US  FREEZE MI3 (by scenario): stopped, holding its state
+20261209 23:48:27.090 MU-LON    UK  REVIVE MI1 (by scenario): a new incarnation 2, empty
+20261209 23:48:27.103 MI1       UK  ALIVE at uk-london in MU-LON, incarnation 2, service address MI.MI1, crypto foreign.openssl.crypto
+20261209 23:48:28.059 MI4       US  SEES MI1 again
+20261209 23:48:32.059 MI1       UK  NO HEARTBEAT from MI3 for 5.1s: down
+20261209 23:48:32.062 MI4       US  NO HEARTBEAT from MI3 for 5.1s: down
+20261209 23:48:32.062 MI4       US  PROMOTED: now RUNNING J1.P1 at epoch 2 from committed step 40
+20261209 23:48:32.066 MI4       US  NEW BACKUP for J1.P1 on MI1 (uk-london), baseline sent at step 40
+20261209 23:48:32.269 MI1       UK  BACKUP  J1.P1 ANY for MI4 at epoch 2, holding state, running nothing
+20261209 23:48:32.324 MI1       UK  <- BASELINE J1.P1 from MI4, state at step 40, backup is up
+20261209 23:48:32.421 MI4       US  PAIRED J1.P1 with backup MI1
+20261209 23:48:34.656 MI4       US  J1.P1 step 50 committed, mirrored to MI1
+20261209 23:48:35.029 MU-NYC    US  THAW MI3 (by scenario): running again with the state it had
+20261209 23:48:35.174 MI3       US  STALE: J1.P1 is now live on MI4; this MI stands down at epoch 1
+20261209 23:48:35.176 MI3       US  SEES MI1 again
+20261209 23:48:35.199 SUB.J1        J1.P1 step 41 again from MI3 epoch 1, same result, kept once
+20261209 23:48:35.201 MI1       UK  REFUSED COMMIT J1.P1 step 41 epoch 1: FENCED or out of order
+20261209 23:48:35.204 MI1       UK  REFUSED DELTA J1.P1 from MI3 epoch 1: RTO_FENCED: envelope epoch 1 is older than the replica's 2                                          
+20261209 23:48:36.094 MI1       UK  SEES MI3 again
+20261209 23:48:36.095 MI4       US  SEES MI3 again
+20261209 23:48:39.928 MI4       US  J1.P1 step 75 committed, mirrored to MI1
+20261209 23:48:45.229 MI4       US  J1.P1 step 100 committed, mirrored to MI1
+20261209 23:48:50.831 MI4       US  J1.P1 step 125 committed, mirrored to MI1
+20261209 23:48:56.455 MI4       US  J1.P1 step 150 committed, mirrored to MI1
+20261209 23:49:02.130 MI4       US  J1.P1 step 175 committed, mirrored to MI1
+20261209 23:49:07.989 MI4       US  FINISHED J1.P1 at step 200
+20261209 23:49:07.990 MI4       US  J1.P1 step 200 committed, mirrored to MI1
+20261209 23:49:08.298 GRID          J1.P1 steps 1-200 each committed once, run by MI3 MI4
+20261209 23:49:08.299 GRID          PASS J1 ANY sum=80200 = the unsplit, undisturbed run
+20261209 23:49:08.301 GRID          AUDIT MI1 (uk-london, zone UK) was given: J1.P1=ANY
+20261209 23:49:08.301 GRID          AUDIT MI3 (us-newyork, zone US) was given: J1=ANY J1.P1=ANY
+20261209 23:49:08.301 GRID          AUDIT MI4 (us-sanjose, zone US) was given: J1.P1=ANY
+20261209 23:49:08.302 GRID          AUDIT UK-RESIDENT items on non-UK MIs: 0; residency refusals at the hub: 0
+20261209 23:49:10.016 GRID          scenario processes.scn, crypto provider foreign.openssl.crypto
+20261209 23:49:10.024 GRID          NO-SHELL at run time: each MI process gets an empty /usr/bin, /usr/sbin, /bin and /sbin
+20261209 23:49:10.025 MU-LON    UK  MU up at uk-london
+20261209 23:49:10.025 MU-MAN    UK  MU up at uk-manchester
+20261209 23:49:10.025 MU-NYC    US  MU up at us-newyork
+20261209 23:49:10.026 MU-SJC    US  MU up at us-sanjose
+20261209 23:49:10.028 MU-LON        CONTROL socket listening (try: rexx gridctl.rex 7711 STATUS)
+20261209 23:49:10.067 MU-LON        Queue Fabric listener up for MI1
+20261209 23:49:10.071 MU-LON    UK  SPAWN MI1 incarnation 1: OS process 1907740, memory ceiling 512 MB
+20261209 23:49:10.091 MU-MAN        Queue Fabric listener up for MI2
+20261209 23:49:10.095 MU-MAN    UK  SPAWN MI2 incarnation 1: OS process 1907748, memory ceiling 512 MB
+20261209 23:49:10.164 MU-NYC        Queue Fabric listener up for MI3
+20261209 23:49:10.168 MU-NYC    US  SPAWN MI3 incarnation 1: OS process 1907756, memory ceiling 512 MB
+20261209 23:49:10.191 MU-SJC        Queue Fabric listener up for MI4
+20261209 23:49:10.194 MU-SJC    US  SPAWN MI4 incarnation 1: OS process 1907764, memory ceiling 512 MB
+20261209 23:49:10.643 MI1       UK  ALIVE at uk-london in MU-LON, incarnation 1, service address MI.MI1, crypto foreign.openssl.crypto
+20261209 23:49:10.765 MI2       UK  ALIVE at uk-manchester in MU-MAN, incarnation 1, service address MI.MI2, crypto foreign.openssl.crypto
+20261209 23:49:10.875 MI3       US  ALIVE at us-newyork in MU-NYC, incarnation 1, service address MI.MI3, crypto foreign.openssl.crypto
+20261209 23:49:10.939 MI4       US  ALIVE at us-sanjose in MU-SJC, incarnation 1, service address MI.MI4, crypto foreign.openssl.crypto
+20261209 23:49:16.199 SUB.J1    US  SUBMIT CustomerFile over 1000 rows as ANY in 2 parts, from us-newyork, to placer MI3
+20261209 23:49:16.201 SUB.J2    UK  SUBMIT CustomerFile over 1000 rows as UK-RESIDENT in 1 parts, from uk-london, to placer MI1
+20261209 23:49:17.069 MU-SJC    US  REFUSED STORE-PROBE PROBE UK-RESIDENT from PROBE to MI4 (us-sanjose, zone US): residency
+20261209 23:49:19.881 MI1       UK  PLACE J2.P1 UK-RESIDENT live MI1 (uk-london) backup MI2 (uk-manchester)
+20261209 23:49:20.024 MI3       US  PLACE J1.P1 ANY live MI3 (us-newyork) backup MI1 (uk-london)
+20261209 23:49:20.062 MI2       UK  BACKUP  J2.P1 UK-RESIDENT for MI1 at epoch 1, holding state, running nothing
+20261209 23:49:21.001 MI1       UK  BACKUP  J1.P1 ANY for MI3 at epoch 1, holding state, running nothing
+FAIL processes scenario
