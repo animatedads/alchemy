@@ -1,0 +1,183 @@
+/* grid-emulator.rex SCENARIO [--quiet] -- run a scenario on the grid emulator; exit 0 when every expectation holds.
+   Architecture: Tom Dyer.  Coding: Claude (Opus 5.5), 9 Dec 2026.  rexxos_grid_emulator v0.1-dev2.
+
+   Scenario lines (# starts a comment; words are blank-separated):
+     MU name location              an MU emulator; location like uk-london (zone = the first two letters)
+     MI name mu                    an MI emulator in that MU
+     LINK mu-a mu-b                an upstream link between two MUs
+     CONTROL mu port               the MU's control socket on 127.0.0.1:port (rexx gridctl.rex port STATUS)
+     JOB id location classfile class datafile label parts rows
+                                   submit from that location: label ANY or UK-RESIDENT
+     AT part step command          when the part reports that step; @live = the MI that reported it
+                                   FREEZE mi seconds thaws by itself after that many seconds
+     AFTER seconds command         seconds after the jobs are submitted
+     COMBINE name job job rate     one report over two jobs, the second scaled by rate (currency)
+     EXPECT text                   a log line must contain the text
+     EXPECT-NOT text               no log line may contain the text
+     TIMEOUT seconds
+     MODE processes [noshell] [memory MB]   each MI its own OS process (put it before the MI lines)
+   Commands: KILL mi, FREEZE mi [s], THAW mi, REVIVE mi, CUT a b, HEAL a b, DELAY a b ms, DROP a b pct, STATUS */
+parse arg scn opts
+if scn=="" then do; say "usage: rexx grid-emulator.rex SCENARIO [--quiet]"; exit 2; end
+numeric digits 40
+quiet=(pos("--quiet", opts)>0)
+here=filespec("L", scn)
+provider=gridInstallCrypto()
+logFile=value("GRID_EVENTS",,"ENVIRONMENT")
+grid=.Grid~new(logFile, provider, quiet)
+grid~say("GRID", "", "scenario" filespec("N", scn)", crypto provider" provider)
+mis=.array~new; jobs=.array~new; ats=.array~new; afters=.array~new; expects=.array~new; nots=.array~new
+combine=""; timeout=300
+s=.stream~new(scn); s~open("read")
+do while s~lines>0
+  line=s~linein~strip; if line=="" | line~left(1)=="#" then iterate
+  parse var line kw rest; kw=kw~upper
+  select
+    when kw=="MODE" then do
+      parse lower var rest md opt
+      if md=="processes" then do
+        mem=512; if wordpos("memory", opt)>0 then mem=word(opt, wordpos("memory", opt)+1)
+        parse source . . me
+        pdir=value("GRID_WORK",,"ENVIRONMENT"); if pdir=="" then pdir=value("TMPDIR",,"ENVIRONMENT"); if pdir=="" then pdir="/tmp"
+        pdir=pdir"/grid-emu."date("S")time("S")random(1000,9999)
+        call SysMkDir pdir
+        grid~processMode(pdir, value("GRID_REXX",,"ENVIRONMENT"), filespec("L", me)"mi-process.rex", wordpos("noshell", opt)>0, mem)
+      end
+    end
+    when kw=="MU" then do; parse var rest n loc .; grid~addMu(n, loc~lower); end
+    when kw=="MI" then do; parse var rest n mu .; mis~append(grid~addMi(n, mu)); end
+    when kw=="LINK" then do; parse var rest a z .; grid~link(a, z); end
+    when kw=="CONTROL" then do; parse var rest mu port .; grid~serve(mu, port); end
+    when kw=="JOB" then do
+      parse var rest id loc cf cn df label parts rows flag .
+      j=.directory~new; j["noref"]=(flag~lower=="noref"); j["id"]=id; j["loc"]=loc~lower; j["label"]=label~upper; j["parts"]=parts; j["rows"]=rows
+      j["src"]=readAll(here||cf); j["class"]=cn; d=readAll(here||df); j["data"]=substr(d, pos("0a"x, d)+1)
+      j["seen"]=.directory~new; j["by"]=.directory~new; j["final"]=.directory~new; j["n"]=""
+      jobs~append(j)
+    end
+    when kw=="AT" then do; parse var rest p st cmd; ats~append(.array~of(p, st, cmd)); end
+    when kw=="AFTER" then do; parse var rest sec cmd; afters~append(.array~of(sec, cmd)); end
+    when kw=="COMBINE" then combine=rest
+    when kw=="EXPECT" then expects~append(rest)
+    when kw=="EXPECT-NOT" then nots~append(rest)
+    when kw=="TIMEOUT" then timeout=rest~word(1)
+    otherwise grid~say("GRID", "", "scenario: unknown line" line)
+  end
+end
+s~close
+grid~ticker
+do mi over mis; mi~start; end
+if grid~mode=="processes" then call SysSleep 6; else call SysSleep 1.5   /* the MIs come up and see each other */
+do j over jobs
+  client="SUB."j["id"]; mu=grid~muAt(j["loc"]); grid~addClient(client, mu); grid~publish("JOB."j["id"], client)
+  placer=""
+  do pass=1 to 3 while placer==""
+    do u over grid~mis
+      if \grid~lawful(j["label"], u) | \grid~isUp(u) then iterate
+      if pass=1 & grid~site(u)\==j["loc"] then iterate
+      if pass=2 & grid~zone(u)\==grid~zoneOfSite(j["loc"]) then iterate
+      placer=u; leave
+    end
+  end
+  m=.directory~new; m["type"]="SUBMIT"; m["job"]=j["id"]; m["src"]=j["src"]; m["className"]=j["class"]
+  m["data"]=j["data"]; m["label"]=j["label"]; m["parts"]=j["parts"]; m["rows"]=j["rows"]; m["loc"]=j["loc"]
+  grid~say(client, grid~zoneOfSite(j["loc"]), "SUBMIT" j["class"] "over" j["data"]~makeArray("0a"x)~items "rows as" j["label"] "in" j["parts"] "parts, from" j["loc"]", to placer" placer)
+  ignore=grid~send(client, placer, m)
+end
+t0=time("T")
+do until done | time("T")-t0>timeout
+  done=1
+  do i=1 to afters~items
+    if afters[i]==.nil then iterate
+    if time("T")-t0>=afters[i][1] then do; call act afters[i][2], ""; afters[i]=.nil; end
+  end
+  do j over jobs
+    do forever
+      m=grid~recv("SUB."j["id"]); if m==.nil then leave
+      if m["type"]=="PLACED" then do; j["n"]=m["parts"]; iterate; end
+      key=m["part"]; st=m["seq"]
+      if \j["seen"]~hasIndex(key) then j["seen"][key]=.directory~new
+      if j["seen"][key]~hasIndex(st) then do
+        if j["seen"][key][st]\==m["acc"] then grid~say("SUB."j["id"], "", "FAIL" key "step" st "came twice with different results")
+        else grid~say("SUB."j["id"], "", key "step" st "again from" m["from"] "epoch" m["epoch"]", same result, kept once")
+        iterate
+      end
+      j["seen"][key][st]=m["acc"]; j["by"][key st]=m["from"]
+      if m["done"] then j["final"][key]=m["acc"]
+      do i=1 to ats~items
+        if ats[i]==.nil then iterate
+        if ats[i][1]==key & st>=ats[i][2] then do; call act ats[i][3], m["from"]; ats[i]=.nil; end
+      end
+    end
+    if j["n"]=="" | j["final"]~items<j["n"] then done=0
+  end
+  call SysSleep 0.1
+end
+/* results: each job against an unsplit, undisturbed run of the same class over the same data */
+fails=0
+do j over jobs
+  cls=.Package~new(j["class"], j["src"]~makeArray("0a"x))~findClass(j["class"])
+  job=cls~new(j["data"], j["rows"]); ref=job~zero; total=job~zero
+  do k=1 to job~steps; ref=job~add(ref, job~compute(k)); end
+  do key over j["final"]~allIndexes; total=job~add(total, j["final"][key]); end
+  do key over j["seen"]~allIndexes~sort
+    who=""; last=0; do st over j["seen"][key]~allIndexes; last=max(last, st); end
+    do st=1 to last
+      if \j["seen"][key]~hasIndex(st) then do; grid~say("GRID", "", "FAIL" key "step" st "missing"); total="missing"; iterate; end
+      if wordpos(j["by"][key st], who)=0 then who=who j["by"][key st]
+    end
+    grid~say("GRID", "", key "steps 1-"last "each committed once, run by" who~strip)
+  end
+  if j["n"]=="" | j["final"]~items<j["n"] then do; grid~say("GRID", "", "FAIL" j["id"] "did not finish"); fails+=1; iterate; end
+  if j["noref"] then do; grid~say("GRID", "", "RESULT" j["id"] job~report(total)); j["total"]=total; j["job"]=job; iterate; end
+  if total==ref then grid~say("GRID", "", "PASS" j["id"] j["label"] job~report(total) "= the unsplit, undisturbed run")
+  else do; grid~say("GRID", "", "FAIL" j["id"] "got" total "expected" ref); fails+=1; end
+  j["total"]=total; j["job"]=job
+end
+if combine\=="" & fails=0 then do
+  parse var combine cname ja jb rate .
+  a=.nil; b=.nil; do j over jobs; if j["id"]==ja then a=j; if j["id"]==jb then b=j; end
+  parse value b["total"] with n sx sy sxy sxx syy
+  all=a["job"]~add(a["total"], n sx sy*rate sxy*rate sxx syy*rate*rate)
+  grid~say("GRID", "", "COMBINED" ja "+" jb "("cname", rate" rate"), from the two aggregates only:" a["job"]~report(all))
+end
+/* audit: every labelled item each MI was ever given, against its zone */
+bad=0
+do u over grid~mis
+  h=grid~held(u); list=""
+  do p over h~allIndexes~sort
+    list=list p"="h[p]
+    if \grid~lawful(h[p], u) then bad+=1
+  end
+  grid~say("GRID", "", "AUDIT" u "("grid~site(u)", zone" grid~zone(u)") was given:" list~strip)
+end
+grid~say("GRID", "", "AUDIT UK-RESIDENT items on non-UK MIs:" bad"; residency refusals at the hub:" grid~refused)
+grid~stop
+call SysSleep 1
+/* expectations over the whole log */
+lines=grid~log~lines; ok=1
+do e over expects
+  hit=0; do l over lines; if pos(e, l)>0 then do; hit=1; leave; end; end
+  if hit then say "EXPECT ok      " e; else do; say "EXPECT FAILED  " e; ok=0; end
+end
+do e over nots
+  hit=""; do l over lines; if pos(e, l)>0 then do; hit=l; leave; end; end
+  if hit=="" then say "EXPECT-NOT ok  " e; else do; say "EXPECT-NOT FAILED" e "->" hit; ok=0; end
+end
+if ok & fails=0 then do; say "GRID SCENARIO PASS"; exit 0; end
+say "GRID SCENARIO FAIL"; exit 1
+
+act: procedure expose grid afters t0
+  use arg cmd, live
+  cmd=cmd~changestr("@live", live)
+  parse upper var cmd verb a sec .
+  if verb=="FREEZE" & datatype(sec, "W") then afters~append(.array~of(time("T")-t0+sec, "THAW" a))
+  ans=grid~command("scenario", cmd)
+  if ans~left(3)=="ERR" then grid~say("GRID", "", "scenario command" cmd "->" ans)
+  return
+readAll: procedure
+  use arg f
+  s=.stream~new(f); if s~open("read")\=="READY:" then raise syntax 93.900 array("cannot read" f)
+  t=s~charin(1, s~chars); s~close
+  return t
+::requires "GridEmulator.cls"
