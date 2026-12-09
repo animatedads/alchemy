@@ -61,10 +61,11 @@
 ::attribute t9 get
 ::attribute session get
 ::attribute topicLock get
+::attribute acousticFactor get
 
 ::method init
-  expose hypothesis baseScore topicFactor score phones t9 session topicLock
-  use strict arg hypothesis, baseScore, topicFactor, score, phones, t9, session, topicLock=.nil
+  expose hypothesis baseScore topicFactor score phones t9 session topicLock acousticFactor
+  use strict arg hypothesis, baseScore, topicFactor, score, phones, t9, session, topicLock=.nil, acousticFactor=1
 
 ::method form
   expose hypothesis
@@ -156,6 +157,11 @@
   use strict arg history='',evidence='',keys='',limit=8,phoneMode='PREFIX',keyMode='PREFIX',profile=.nil
   return self~predict(history,predictor~allophonesToPhonemes(evidence,profile),keys,limit,phoneMode,keyMode)
 
+
+::method predictWeightedAllophones
+  use strict arg history,slots,keys='',limit=8,phoneMode='PREFIX',keyMode='PREFIX',profile=.nil
+  return self~rank(history,'',keys,limit,phoneMode,keyMode,.false,slots,profile)
+
 ::method predictExhaustive
   /* Dev3 scan retained as a reference path, including complete normalisation. */
   use strict arg history='', evidence='', keys='', limit=8, phoneMode='PREFIX', keyMode='PREFIX'
@@ -163,7 +169,7 @@
 
 ::method rank private
   expose predictor session
-  use strict arg history,evidence,keys,limit,phoneMode,keyMode,fast
+  use strict arg history,evidence,keys,limit,phoneMode,keyMode,fast,slots=.nil,profile=.nil
   numeric digits 18
   if \datatype(limit,'W') then raise syntax 93.900 array('limit must be an integer')
   if limit < 1 | limit > 100 then raise syntax 93.900 array('limit must be 1..100')
@@ -176,7 +182,8 @@
     ranked = predictor~nextWithFactors(history,self~completeFactors,limit)
     return self~makeAnswer(ranked[1],ranked[2])
   end
-  candidates = predictor~compatibleCandidates(history,evidence,keys,phoneMode,keyMode)
+  if slots == .nil then candidates = predictor~compatibleCandidates(history,evidence,keys,phoneMode,keyMode)
+  else candidates = predictor~compatibleWeightedCandidates(history,slots,keys,phoneMode,keyMode,profile)
   best = .array~new
   total = 0
   do candidate over candidates
@@ -218,7 +225,11 @@
     form = session~model~form(w)
     senses = session~senses(w)
     hypothesis = .WordHypothesis~new(form,pick[2]/total,senses)
-    answer~append(.PhonomTopicCandidate~new(hypothesis,row['SCORE'],pick[3],pick[2],row['PHONES'],row['T9'],session,lockSnapshot))
+    base = row['SCORE']
+    acoustic = 1
+    if row~hasIndex('BASE_SCORE') then base = row['BASE_SCORE']
+    if row~hasIndex('ACOUSTIC_FACTOR') then acoustic = row['ACOUSTIC_FACTOR']
+    answer~append(.PhonomTopicCandidate~new(hypothesis,base,pick[3],pick[2],row['PHONES'],row['T9'],session,lockSnapshot,acoustic))
   end
   return answer
 
