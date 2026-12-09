@@ -1,0 +1,28 @@
+# Architecture: Tom Dyer. Test scenario: ChatGPT.
+# Actual native owner is bootstrapped in the host interpreter by memory_grid_witness.rex.
+MU MU-LON uk-london
+MU MU-MAN uk-manchester
+MU MU-EDI uk-edinburgh
+MU MU-NYC us-newyork
+MI MI-LON MU-LON
+MI MI-MAN MU-MAN
+MI MI-EDI MU-EDI
+MI MI-NYC MU-NYC
+LINK MU-LON MU-MAN
+LINK MU-LON MU-EDI
+LINK MU-LON MU-NYC
+LINK MU-MAN MU-EDI
+LINK MU-MAN MU-NYC
+LINK MU-EDI MU-NYC
+JOB MF uk-london MemoryGridPageJob.cls MemoryGridPageJob page_manifest.txt UK-RESIDENT 1 1
+AT MF.P1 5 KILL @live
+AFTER 1 PROBE UK-RESIDENT MI-NYC
+TIMEOUT 180
+EXPECT crypto provider foreign.openssl.crypto
+EXPECT PROMOTED: now RUNNING MF.P1
+EXPECT NEW BACKUP for MF.P1
+EXPECT PASS MF UK-RESIDENT pages=128 bytes=67108864 byteSum=4328521728
+EXPECT REFUSED STORE-PROBE PROBE UK-RESIDENT from PROBE to MI-NYC
+EXPECT AUDIT UK-RESIDENT items on non-UK MIs: 0
+EXPECT-NOT COMMIT REFUSED
+EXPECT-NOT FAIL
