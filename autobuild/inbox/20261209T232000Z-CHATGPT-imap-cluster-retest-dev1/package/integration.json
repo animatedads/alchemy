@@ -1,0 +1,57 @@
+{
+  "schema": "alchemy.autobuild.integration/0.3",
+  "package": {
+    "name": "imap_cluster_retest",
+    "version": "0.1-dev1",
+    "kind": "oorexx"
+  },
+  "working_directory": ".",
+  "tests": [
+    {
+      "name": "imap_crypto086_regression",
+      "argv": [
+        "python3",
+        "retest.py",
+        "regression",
+        "crypto086"
+      ],
+      "timeout_seconds": 300
+    },
+    {
+      "name": "imap_shared_store_process_failover",
+      "argv": [
+        "python3",
+        "retest.py",
+        "cluster",
+        "crypto086"
+      ],
+      "timeout_seconds": 180
+    },
+    {
+      "name": "imap_current_estate_regression",
+      "argv": [
+        "python3",
+        "retest.py",
+        "regression",
+        "current"
+      ],
+      "timeout_seconds": 300
+    },
+    {
+      "name": "imap_current_estate_process_failover",
+      "argv": [
+        "python3",
+        "retest.py",
+        "cluster",
+        "current"
+      ],
+      "timeout_seconds": 180
+    }
+  ],
+  "publish": {
+    "tree": {
+      "source": ".",
+      "path": "packages/imap_cluster_retest_v0.1-dev1"
+    }
+  }
+}
