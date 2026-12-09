@@ -31,6 +31,42 @@ call check f~likelihood('D') = .4,'ambiguous flap D'
 call check f~likelihood('K') = 0,'unadmitted parent'
 t['T'] = .1
 call check f~likelihood('T') = .9,'snapshot independent of caller mutation'
+
+/* Reverse the acoustic preference between two real dictionary words. */
+bat = p~wordToPhonemes('bat')[1]
+pat = p~wordToPhonemes('pat')[1]
+call check subword(bat,2) == subword(pat,2),'minimal pair fixture'
+slots = .array~new
+first = .table~new
+first['B'] = 1
+first['P'] = .000000001
+slots~append(first)
+do i = 2 to words(bat)
+  t = .table~new
+  t[word(bat,i)] = 1
+  slots~append(t)
+end
+a = p~predictWeightedAllophones(.nil,slots,'',100,'COMPLETE')
+call check positionOf(a,'bat') < positionOf(a,'pat'),'B-weight favours bat'
+first['B'] = .000000001
+first['P'] = 1
+b = p~predictWeightedAllophones(.nil,slots,'',100,'COMPLETE')
+call check positionOf(b,'pat') < positionOf(b,'bat'),'P-weight favours pat'
+first['B'] = 1
+first['P'] = 1
+a = p~predictWeightedAllophones(.nil,slots,'',100,'COMPLETE')
+b = p~predict(.nil,'B|P' subword(bat,2),'',100,'COMPLETE')
+call check a~items = b~items,'neutral evidence candidate count'
+do i = 1 to a~items
+  call check a[i]['WORD'] == b[i]['WORD'] & a[i]['SCORE'] = b[i]['SCORE'],'neutral evidence rank and score'
+end
+first['B'] = 0
+call check rejects(p,slots),'zero weight rejected'
+first['B'] = 2
+call check rejects(p,slots),'out-of-range weight rejected'
+first['B'] = 'not numeric'
+call check rejects(p,slots),'non-numeric weight rejected'
+
 /* Check existing topic bridge with actual dev3 model. */
 use arg root
 if root == '' then do
@@ -67,4 +103,20 @@ check: procedure
     exit 1
   end
   return
+
+positionOf: procedure
+  use strict arg a,w
+  do i = 1 to a~items
+    if a[i]['WORD'] == w then return i
+  end
+  say 'FAIL: missing minimal pair word' w
+  exit 1
+rejects: procedure
+  use strict arg p,slots
+  signal on syntax name rejected
+  a = p~predictWeightedAllophones(.nil,slots)
+  return .false
+rejected:
+  return .true
+
 ::requires 'PhonomTopicPredictor.cls'
