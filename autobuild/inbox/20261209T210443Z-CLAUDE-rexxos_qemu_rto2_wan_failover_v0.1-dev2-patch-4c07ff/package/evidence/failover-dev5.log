@@ -1,0 +1,21 @@
+--- LIVE ---
+RUN1 1
+RUN1 2
+RUN1 3
+RUN1 4
+RUN1 5
+RTO2 LIVE READY-FOR-PLUG committed=5 value=5
+--- SPARE ---
+RTO2 SPARE COMMITTED seq=1 value=1
+RTO2 SPARE COMMITTED seq=2 value=2
+RTO2 SPARE COMMITTED seq=3 value=3
+RTO2 SPARE COMMITTED seq=4 value=4
+RTO2 SPARE COMMITTED seq=5 value=5
+RTO2 SPARE PROMOTED logical=RUN1 node=B epoch=2 from=5 value=5
+RUN1 6
+RUN1 7
+RUN1 8
+RUN1 9
+RUN1 10
+RTO2 WAN FAILOVER PASS logical=RUN1 final=10 epoch=2
+PASS local RTO2 ACTIVE/SPARE external kill -> promoted continuation 1..5 -> 6..10
