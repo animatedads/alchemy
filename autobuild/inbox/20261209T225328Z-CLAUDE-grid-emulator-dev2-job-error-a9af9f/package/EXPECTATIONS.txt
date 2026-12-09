@@ -1,0 +1,22 @@
+rexxos_grid_emulator v0.1-dev2 -- sealed expectations (REQ-00009333). Architecture: Tom Dyer. Coding: Claude (Opus 5.5), Cornerman chat, 9 Dec 2026.
+E1 A syntax condition raised by a job during an MI's step is trapped in that MI. The MI logs
+   "JOB ERROR <part> step <n> <code>: <message>" (message at most 100 characters, no row data), marks the part failed,
+   stops stepping it, and keeps heartbeating. The MI is not seen as down, and no promotion follows from the error.
+E2 The live MI sends the job's client an OUT carrying the error. Without EXPECT JOB ERROR in the scenario, the driver logs
+   "FAIL <job> JOB ERROR in <part>: ..." and counts the job as failed. It does not wait for TIMEOUT.
+E3 A syntax condition while hosting a part (Package~new, findClass, class~new, context=, ClusterPart~new) logs
+   "JOB ERROR <part> HOST <code>: <message>". The part is not registered. If the role was ACTIVE, the client is told (E2).
+E4 The live tells its backup FAILED. The backup logs "FAILED <part> on <live>: backup stands down, nothing to take over",
+   marks the part down, and never promotes it.
+E5 Unless the scenario has an EXPECT line containing "JOB ERROR", "JOB ERROR" is an implicit EXPECT-NOT, printed as
+   "EXPECT-NOT ok   JOB ERROR (default)". With such an EXPECT, a failed job is logged "STOPPED <job> by JOB ERROR in <part>"
+   and is not counted as a failure.
+E6 Any other syntax condition on an MI's thread logs "MI ERROR <code>: <message>, this MI's thread has stopped" before
+   the thread ends. A thread no longer dies silently.
+E7 Regression examples/job_error.scn: job G (with a KILL at step 5), job E (raises at step 1), job H (class not found).
+   The scenario FAILS (exit 1) without timing out. It shows: PROMOTED G.P1; JOB ERROR E.P1 step 1; JOB ERROR H.P1 HOST;
+   FAILED E.P1 on the backup; FAIL E JOB ERROR; EXPECT-NOT FAILED JOB ERROR. It does not show PROMOTED E.P1.
+   examples/job_error_expected.scn: job E with EXPECT JOB ERROR passes (exit 0).
+E8 Every class answers ~module_version and ~module_lastChanged. MiEmulator, and the driver header, are 0.1-dev2;
+   unchanged classes are 0.1-dev1.
+E9 examples/customer_files.scn behaviour is unchanged.
