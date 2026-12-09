@@ -1,0 +1,30 @@
+#!/bin/sh
+# check_presubmit_gate.sh - the pre-submit gate passes on this package and
+# fails where it should (v0.49). Architecture: Tom Dyer. Code: Claude (Opus 5.5).
+#   1. verify . passes (the gate ran on this code);
+#   2. a planted routine that hand-rolls SHA-256 fails;
+#   3. a changed class's file edited after the gate ran fails;
+#   4. no PRESUBMIT_GATE.json fails.
+# Needs ALCHEMY_REPO_ROOT and the environment of integration.json.
+fails=0
+rexx tools/presubmit_gate.rex verify . || { echo "FAIL the gate does not verify on this package"; fails=$((fails+1)); }
+t=$(mktemp -d)
+expect_fail () {
+  if rexx tools/presubmit_gate.rex verify "$1" > "$t/out.txt" 2>&1; then
+    echo "FAIL $2: the gate passed"; fails=$((fails+1))
+  else
+    echo "gate refused, as it should: $2 ($(grep 'FAIL' "$t/out.txt" | head -1 | cut -c16-))"
+  fi
+}
+cp -r . "$t/planted"
+printf '::routine plantedSha256\n  use arg m\n  return c2x(m)\n' > "$t/planted/planted.cls"
+expect_fail "$t/planted" "a hand-rolled SHA-256"
+cp -r . "$t/edited"
+echo "/* edited after the gate ran */" >> "$t/edited/tools/PresubmitGate.cls"
+expect_fail "$t/edited" "a changed class edited after the gate ran"
+cp -r . "$t/nogate"
+rm -f "$t/nogate/PRESUBMIT_GATE.json"
+expect_fail "$t/nogate" "no gate record"
+rm -rf "$t"
+if [ $fails -gt 0 ]; then echo "FAIL presubmit gate: $fails"; exit 1; fi
+echo "PASS presubmit gate (passes here, refuses hand-rolled crypto, late edits and a missing record)"
