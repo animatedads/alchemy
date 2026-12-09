@@ -849,6 +849,98 @@ runtimeTriggerError:
   if routingKey = "*" then return .true
   return routingKey = wantedKey~string
 
+/* Queue Fabric operational retention only; not a physical memory allocator. */
+::class QueueTrafficWindow public
+::attribute maxEvents get
+::attribute maxBytes get
+::attribute retainedBytes get
+::attribute evictedCount get
+::attribute omittedCount get
+::attribute observedCount get
+::attribute count get
+::method init
+  expose slots costs head count maxEvents maxBytes retainedBytes evictedCount omittedCount observedCount
+  use strict arg maxEvents = 256, maxBytes = 131072
+  if \datatype(maxEvents, 'W') | maxEvents < 0 | maxEvents > 65536 then raise syntax 88.900 array('Invalid traffic event limit')
+  if \datatype(maxBytes, 'W') | maxBytes < 0 | maxBytes > 67108864 then raise syntax 88.900 array('Invalid traffic byte budget')
+  slots = .array~new(maxEvents)
+  costs = .array~new(maxEvents)
+  head = 1
+  count = 0
+  retainedBytes = 0
+  evictedCount = 0
+  omittedCount = 0
+  observedCount = 0
+::method remember
+  expose slots costs head count maxEvents maxBytes retainedBytes evictedCount omittedCount observedCount
+  use strict arg event, weight
+  numeric digits 20
+  if \datatype(weight, 'W') | weight < 1 then raise syntax 88.900 array('Invalid traffic event weight')
+  observedCount += 1
+  if maxEvents = 0 | weight > maxBytes then do
+    omittedCount += 1
+    return .false
+  end
+  do while count >= maxEvents | retainedBytes + weight > maxBytes
+    retainedBytes -= costs[head]
+    ignore = slots~remove(head)
+    ignore = costs~remove(head)
+    head = head // maxEvents + 1
+    count -= 1
+    evictedCount += 1
+  end
+  tail = (head + count - 1) // maxEvents + 1
+  slots[tail] = event
+  costs[tail] = weight
+  count += 1
+  retainedBytes += weight
+  return .true
+::method snapshot
+  expose slots head count maxEvents
+  copied = .array~new(count)
+  do i = 0 to count - 1
+    index = (head + i - 1) // maxEvents + 1
+    ignore = copied~append(slots[index])
+  end
+  return copied
+::method statistics
+  expose count maxEvents maxBytes retainedBytes evictedCount omittedCount observedCount
+  stats = .directory~new
+  stats['OBSERVED'] = observedCount
+  stats['RETAINED'] = count
+  stats['RETAINED_BYTES'] = retainedBytes
+  stats['EVICTED'] = evictedCount
+  stats['OMITTED'] = omittedCount
+  stats['MAX_EVENTS'] = maxEvents
+  stats['MAX_BYTES'] = maxBytes
+  return stats
+
+/* Explicit trusted-bootstrap selection. MF is not an unverified mode label. */
+::class QueueMiRetentionPolicy public
+::attribute memoryMode get
+::attribute maxEvents get
+::attribute maxBytes get
+::attribute maxReceipts get
+::attribute maxReceiptIdentityBytes get
+::method init
+  expose memoryMode maxEvents maxBytes maxReceipts maxReceiptIdentityBytes
+  use strict arg memoryMode, maxEvents = 256, maxBytes = 131072, maxReceipts = 1024, maxReceiptIdentityBytes = 1024
+  numeric digits 20
+  memoryMode = memoryMode~translate
+  if memoryMode = 'MF_CONSUMER' then raise syntax 88.900 array('MF_CONSUMER requires a verified host allocation adapter; not bound in this candidate')
+  if memoryMode \= 'STANDALONE' then raise syntax 88.900 array('Explicit MI memory mode required')
+  if \datatype(maxEvents, 'W') | maxEvents < 0 | maxEvents > 65536 then raise syntax 88.900 array('Invalid traffic event limit')
+  if \datatype(maxBytes, 'W') | maxBytes < 0 | maxBytes > 67108864 then raise syntax 88.900 array('Invalid traffic byte budget')
+  if \datatype(maxReceipts, 'W') | maxReceipts < 0 | maxReceipts > 65536 then raise syntax 88.900 array('Invalid receipt count limit')
+  if \datatype(maxReceiptIdentityBytes, 'W') | maxReceiptIdentityBytes < 1 | maxReceiptIdentityBytes > 16384 then raise syntax 88.900 array('Invalid receipt identity byte limit')
+  if maxReceipts * (maxReceiptIdentityBytes + 512) > 16777216 then raise syntax 88.900 array('Receipt weighted budget exceeds 16 MiB')
+::method allowsNewReceipt
+  expose maxReceipts maxReceiptIdentityBytes
+  use strict arg currentCount, transferId, queueName, sourceManager
+  numeric digits 20
+  if currentCount >= maxReceipts then return .false
+  return (transferId~length + queueName~length + sourceManager~length) <= maxReceiptIdentityBytes
+
 ::class QueueTrafficEvent public
 ::attribute eventId get
 ::attribute timestamp get
@@ -875,6 +967,11 @@ runtimeTriggerError:
   sourceQueue = sourceQueue~string
   destinationQueue = destinationQueue~string
   success = success
+
+::method retentionWeight
+  expose eventId timestamp eventType queueName packageId principal detail sourceQueue destinationQueue
+  numeric digits 20
+  return 256 + eventId~length + timestamp~string~length + eventType~length + queueName~length + packageId~length + principal~length + detail~length + sourceQueue~length + destinationQueue~length
 
 /* ----------------------------------------------------------------------- */
 /* Persistent payload graph codec                                         */
@@ -1332,13 +1429,17 @@ recordReadFailure:
 ::attribute timeSource get
 
 ::method init
-  expose queues queueOrder triggers routes traffic packageIndex transferReceipts idGenerator eventIdGenerator uowIdGenerator sequence durableStore payloadCodec adminPrincipal runtimeRegistry recoveryWarnings recovering authority deadLetterQueue timeSource unitsOfWork queueReferenceGuards
-  use arg storeRoot = "", payloadCodec = .nil, adminPrincipal = "queue-admin", runtimeRegistry = .nil, recordProtector = .nil, recoveryMode = "STRICT", timeSource = .nil
+  expose queues queueOrder triggers routes traffic packageIndex transferReceipts idGenerator eventIdGenerator uowIdGenerator sequence durableStore payloadCodec adminPrincipal runtimeRegistry recoveryWarnings recovering authority deadLetterQueue timeSource unitsOfWork queueReferenceGuards miRetention
+  use arg storeRoot = "", payloadCodec = .nil, adminPrincipal = "queue-admin", runtimeRegistry = .nil, recordProtector = .nil, recoveryMode = "STRICT", timeSource = .nil, miRetention = .nil
   queues = .table~new
   queueOrder = .array~new
   triggers = .array~new
   routes = .array~new
-  traffic = .array~new
+  if miRetention == .nil then traffic = .QueueTrafficWindow~new
+  else do
+    if miRetention~class \== .QueueMiRetentionPolicy then raise syntax 88.900 array("Invalid MI retention policy")
+    traffic = .QueueTrafficWindow~new(miRetention~maxEvents, miRetention~maxBytes)
+  end
   packageIndex = .table~new
   transferReceipts = .table~new
   idGenerator = .QueueIdGenerator~new("pkg")
@@ -1358,7 +1459,15 @@ recordReadFailure:
   queueReferenceGuards = .array~new
   if timeSource == .nil then timeSource = .QueueTimeSource~new
   if storeRoot = "" then durableStore = .nil
-  else durableStore = .QueueDurableStore~new(storeRoot, recordProtector, recoveryMode)
+  else do
+    if miRetention \== .nil then do
+      /* Never silently discard an existing traffic file or protected audit stream. */
+      if recordProtector \== .nil then raise syntax 88.900 array("MI traffic mode requires explicit protected audit migration")
+      existingTraffic = .stream~new(storeRoot || "/traffic.log")~query("exists")
+      if existingTraffic \= "" then raise syntax 88.900 array("MI traffic mode requires verified legacy traffic archive or fresh store")
+    end
+    durableStore = .QueueDurableStore~new(storeRoot, recordProtector, recoveryMode)
+  end
 
   limitations = .array~of("No distributed XA; each queue manager commits only local durable state", "Alchemy metadata is runtime observability and is not journaled into queue payload graphs")
   meta = .QueueFabricAlchemyMetadata~standard("Queue manager and local queue/UOW authority", "queue.manager/0.9-dev3", limitations)
@@ -1378,7 +1487,10 @@ recordReadFailure:
   if runtimeRegistry \== .nil then self~recordRelationship("RUNTIME_REGISTRY", runtimeRegistry, "optional persistent trigger target registry", "INTERNAL")
   if durableStore \== .nil then self~recordRelationship("DURABLE_STORE", durableStore, "append-only queue journal and traffic store", "INTERNAL")
 
-  if durableStore \== .nil then self~recover
+  if durableStore \== .nil then do
+    recovered = self~recover
+    if miRetention \== .nil & recovered \== .true then raise syntax 88.900 array("MI recovery refused; durable state exceeds admitted capacity or is invalid")
+  end
 
 ::method setRuntimeRegistry
   expose runtimeRegistry
@@ -1455,11 +1567,20 @@ recordReadFailure:
 
 ::method traffic
   expose traffic
-  copied = .array~new
-  do event over traffic
-    copied~append(event)
+  return traffic~snapshot
+
+::method trafficStatistics
+  expose traffic miRetention durableStore transferReceipts
+  stats = traffic~statistics
+  stats["MEMORY_MODE"] = "LEGACY"
+  stats["LOCAL_TRAFFIC_FILE"] = (durableStore \== .nil & miRetention == .nil)
+  stats["TRANSFER_RECEIPTS"] = transferReceipts~items
+  if miRetention \== .nil then do
+    stats["MEMORY_MODE"] = miRetention~memoryMode
+    stats["MAX_RECEIPTS"] = miRetention~maxReceipts
+    stats["MAX_RECEIPT_IDENTITY_BYTES"] = miRetention~maxReceiptIdentityBytes
   end
-  return copied
+  return stats
 
 ::method activeUnitOfWorkCount
   expose unitsOfWork
@@ -2255,7 +2376,7 @@ uowJournalFailure:
   return .QueueOperationResult~success(package, detail, failures)
 
 ::method acceptTransfer
-  expose idGenerator sequence durableStore payloadCodec packageIndex transferReceipts authority timeSource
+  expose idGenerator sequence durableStore payloadCodec packageIndex transferReceipts authority timeSource miRetention
   use arg transferId, queueName, payload, options = .nil, principal = ""
   transferId = transferId~string~strip
   if transferId = "" then return .QueueOperationResult~failure("INVALID_TRANSFER_ID")
@@ -2295,6 +2416,13 @@ uowJournalFailure:
     if existingReceipt~queueName \= q~name then return .QueueOperationResult~failure("TRANSFER_ID_CONFLICT", transferId)
     if existingReceipt~sourceManager \= "" & sourceManager \= "" & existingReceipt~sourceManager \= sourceManager then return .QueueOperationResult~failure("TRANSFER_ID_CONFLICT", transferId)
     return .QueueOperationResult~success(existingReceipt~asDuplicate, "duplicate transfer")
+  end
+  if miRetention \== .nil then do
+    /* No eviction of live deduplication evidence. Refuse before mutation. */
+    if \miRetention~allowsNewReceipt(transferReceipts~items, transferId, q~name, sourceManager) then do
+      guard off
+      return .QueueOperationResult~failure("RECEIPT_CAPACITY_OR_IDENTITY_LIMIT")
+    end
   end
   if \q~canAccept then do
     guard off
@@ -2667,15 +2795,17 @@ payloadEncodeFailure:
   return durableStore~appendJournal(tag, fields)
 
 ::method recordTrafficLocked private
-  expose traffic durableStore eventIdGenerator
+  expose traffic durableStore eventIdGenerator miRetention
   use arg eventType, queueName, packageId, principal, detail, sourceQueue, destinationQueue, success
   event = .QueueTrafficEvent~new(eventIdGenerator~next, eventType, queueName, packageId, principal, detail, sourceQueue, destinationQueue, success)
-  traffic~append(event)
-  if durableStore \== .nil then ignore = durableStore~appendTraffic(event)
+  ignore = traffic~remember(event, event~retentionWeight)
+  /* MI diagnostic retention is bounded and pull-only; no collector callback
+     under the manager guard, and no RAM-file append or retry backlog. */
+  if durableStore \== .nil & miRetention == .nil then ignore = durableStore~appendTraffic(event)
   return event
 
 ::method recover private
-  expose durableStore recovering recoveryWarnings traffic
+  expose durableStore recovering recoveryWarnings traffic miRetention
   recovering = .true
   rows = durableStore~readJournal
   do row over rows
@@ -2684,11 +2814,16 @@ payloadEncodeFailure:
     signal off syntax
   end
   recovering = .false
-  trafficRows = durableStore~readTraffic
-  do row over trafficRows
-    if row~items < 11 then iterate
-    if row[1] \= "TRAFFIC" then iterate
-    traffic~append(.QueueTrafficEvent~new(row[2], row[4], row[5], row[6], row[7], row[8], row[9], row[10], self~truth(row[11]), row[3]))
+  if miRetention == .nil then do
+    /* Preserve existing authenticated traffic recovery; legacy startup peak
+       still depends on file size. Explicit MI mode has no traffic file. */
+    trafficRows = durableStore~readTraffic
+    do row over trafficRows
+      if row~items < 11 then iterate
+      if row[1] \= "TRAFFIC" then iterate
+      event = .QueueTrafficEvent~new(row[2], row[4], row[5], row[6], row[7], row[8], row[9], row[10], self~truth(row[11]), row[3])
+      ignore = traffic~remember(event, event~retentionWeight)
+    end
   end
   do warning over durableStore~recoveryWarnings
     recoveryWarnings~append(warning)
@@ -2701,7 +2836,7 @@ recoveryRecordError:
   return .false
 
 ::method applyRecoveryRecord private
-  expose queues queueOrder triggers routes packageIndex transferReceipts payloadCodec sequence authority deadLetterQueue
+  expose queues queueOrder triggers routes packageIndex transferReceipts payloadCodec sequence authority deadLetterQueue miRetention
   use arg row
   tag = row[1]
   select
@@ -2811,6 +2946,10 @@ recoveryRecordError:
       packageRow = payloadCodec~decode(row[3])
       if packageRow == .nil | packageRow~items < 3 then return .false
       if packageRow[1] \= "PPUT" then return .false
+      if miRetention \== .nil then do
+        if transferReceipts~hasIndex(transferId) then raise syntax 88.900 array("Duplicate transfer acceptance record in MI recovery")
+        if \miRetention~allowsNewReceipt(transferReceipts~items, transferId, packageRow[2], row[5]) then raise syntax 88.900 array("MI receipt capacity exceeded during recovery")
+      end
       ignore = self~applyRecoveryRecord(packageRow)
       transferReceipts[transferId] = .QueueTransferReceipt~new(transferId, packageRow[3], packageRow[2], row[4], row[5], .false)
     end
@@ -2910,7 +3049,7 @@ recoveryRecordError:
   expose traffic
   use arg principal
   rows = .array~new
-  do event over traffic
+  do event over traffic~snapshot
     q = self~queue(event~queueName)
     if q == .nil then do
       if self~isAdmin(principal) then rows~append(event)
