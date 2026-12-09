@@ -1,0 +1,60 @@
+== interpreter: Open Object Rexx Version 5.3.0 r13196 - Internal Test Version
+== send (process 1)
+crypto: foreign.openssl.crypto installed
+sender: value 42 committedSequence 2
+PASS capture digest answered by the Foreign Runtime
+PASS HMAC-SHA-512 seal answered by the Foreign Runtime
+PASS Ed25519 seal answered by the Foreign Runtime
+sender: 3 envelopes written
+== receive (process 2)
+crypto: foreign.openssl.crypto installed
+PASS round trip
+PASS state arrived: value 42, committed 42
+PASS lifecycle recorded: RECONSTRUCTED (was not recorded in dev3)
+PASS reconstruction is inert: not ACTIVE (NEGOTIATING)
+PASS bind then activate: lifecycle ACTIVE
+PASS envelope applied to another object -> RTO_WRONG_TARGET: envelope is for "C1:MI-A" but the target is "OTHER:M
+PASS foreign schema -> RTO_SCHEMA: envelope schema "not.rto/9" is not alchemy.rto/0.1        
+PASS state changed after capture -> RTO_DIGEST: the envelope does not match its digest (changed after capt
+PASS an older capture over newer state -> RTO_STALE: envelope committedSequence 2 is older than the target's 3  
+PASS no digest at all -> RTO_DIGEST: envelope carries no digest                                
+PASS sequence not a number -> RTO_SEQUENCE: sequence "x" and committedSequence "2" must be whole num
+PASS committed after sequence -> RTO_SEQUENCE: committedSequence 9 is after sequence 2                 
+PASS forged digest with no verifier is accepted (by design: no key, no authentication)
+PASS a verifier requires a seal -> RTO_SEAL: a seal is required and the envelope has none                
+PASS HMAC seal verifies
+PASS HMAC: state changed and digest recomputed -> RTO_SEAL: the seal does not verify                                    
+PASS HMAC: key not trusted here -> RTO_SEAL: key "k-tom-1" (HMAC-SHA-512) is not trusted here            
+PASS Ed25519 seal verifies with the public key
+PASS Ed25519: another public key -> RTO_SEAL: the seal does not verify                                    
+PASS Ed25519: state changed and digest recomputed -> RTO_SEAL: the seal does not verify                                    
+PASS alchemy_rto_core dev5
+== gate control (process 3): the pure-ooRexx path must be refused
+crypto: foreign.openssl.crypto installed
+PASS control: capture answered by the Foreign Runtime
+PASS gate refuses the pure-ooRexx path: no crypto evidence (pure ooRexx path?)
+== replay envelopes between replicas: epoch fence, logical identity, digest, seal, stale (process 4)
+crypto: foreign.openssl.crypto installed
+PASS an epoch-1 image to an epoch-2 replica -> RTO_FENCED: envelope epoch 1 is older than the replica's 2                                                    
+PASS an image for another logical job -> RTO_WRONG_TARGET: envelope is for "RUN2" but the target is "RUN1"                                             
+PASS state changed after capture -> RTO_DIGEST: the envelope does not match its digest (changed after capture)                                    
+PASS sealed with another key -> RTO_SEAL: the seal does not verify                                                                            
+PASS the replica is untouched after every refusal
+PASS a current-epoch image over the wire is applied (value 7)
+PASS a commit notice from epoch 1 is refused
+PASS the commit notice from epoch 2 commits
+PASS an image older than what the replica committed -> RTO_STALE: envelope committedSequence 0 is older than the target's 1                                          
+PASS every digest and seal answered by foreign.openssl.crypto 
+RESULT pass=10 fail=0
+== a promoted replica rolls its sequence back with its state (process 5)
+crypto: foreign.openssl.crypto installed
+PASS step 1 applied and committed on the spare
+PASS the live commits step 1 after the ACK
+PASS step 2 applied, not committed (the live dies here)
+PASS the spare is promoted at epoch 2
+PASS it rolls back to the committed step 1 (value 5)
+PASS its next mirrored commit, step 2, is accepted
+PASS committed sequence is now 2
+PASS every digest and seal answered by foreign.openssl.crypto 
+RESULT pass=8 fail=0
+PASS alchemy_rto_core v0.1-dev6
