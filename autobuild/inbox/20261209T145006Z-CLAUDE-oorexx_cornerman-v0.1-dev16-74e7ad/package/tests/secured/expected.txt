@@ -1,0 +1,60 @@
+# Cornerman v0.1-dev6: the MCP and web user-channel front doors go through
+# roles and the Security Manager, method by method. Expectations sealed
+# before any of this code was written.
+# Architecture: Tom Dyer (7 Dec 2026 15:05: the Security Manager knows the
+# user, the roles and the application scope and locks the system down method
+# by method; the only route is the approved route; Wire keeps the logic on
+# the server. 16:42: continue).
+# Specification: cornerman_frontend_roles_spec_v0.1 (Claude). Kit:
+# oorexx_access_roles, alchemy_secured_dispatch and
+# oorexx_rasenfalcon_auth_roles v0.1-dev2 (ChatGPT; packaging Claude),
+# alchemy_objects_v0.8, oorexx_access_permissions_v0.2, security_effect_v0.14,
+# Crypto v0.8.4 with Foreign Runtime v0.22.6.
+# Expectations: Claude (Opus 5.5), 2026-12-07, worked by hand.
+#
+# Readings taken by Claude, for Tom to overturn:
+#  - two application scopes in dev6: CORNERMAN.MCP (OAuth bearer) and
+#    CORNERMAN.WEB (web session, the user channel). Company admin and
+#    operator scopes come later; the operator stays on the local CLI.
+#  - the MCP ceiling holds the tenant surface only; the web ceiling holds the
+#    tenant surface and the user-channel surface.
+#  - roles: CORNERMAN.USER (everything on its own tenant's surfaces) and
+#    CORNERMAN.USER.READONLY (searches, recalls, statements and status only).
+#    A new account is bound to CORNERMAN.USER for its own tenant when it is
+#    created; bindings live in the state root and are snapshotted with it.
+#  - sensitive user-channel methods (confirming a billed opinion, overriding
+#    a forbidden purpose, downloading a Fronted delivery, revoking an OAuth
+#    client) need a one-use ticket minted by the user-channel page handler.
+#  - ShCornerman~dispatch(operation, args, sessionId) stays as the trusted
+#    test harness for business logic; no front door reaches it. mcpCall and
+#    the user-channel methods are the front doors and go through the gateway.
+#  - the attribution and access-control MAC keys are <secrets>/attribution.key
+#    and <secrets>/access.key, Tom's; tests make their own.
+#
+# The route
+CS01 an MCP tool call runs only as the gateway, the session dispatcher, and one PROTECTED method on the account's own tenant surface; its audit record names that surface class and method
+CS02 a user-channel call (acknowledge, override, Fronted pages, confirm, revoke) runs the same way on the account's user-channel surface, in the web scope
+CS03 a name not in the action map is refused UNKNOWN_ACTION, and no method runs
+#
+# The drop test and its relatives
+CS04 an account bound only to CORNERMAN.USER.READONLY: slot.store over MCP is refused METHOD_DENIED at the checkpoint, and nothing is stored; slot.search runs
+CS05 a binding for another tenant's scope grants nothing on the account's own surface: every call is refused METHOD_DENIED
+CS06 the user-channel surface is outside the MCP ceiling: mapped into the MCP scope it is refused METHOD_DENIED even for an account holding CORNERMAN.USER
+CS07 revoking an account's binding: its next call is refused METHOD_DENIED and the method body does not run; binding it again restores it
+CS08 a suspended account is refused ACCESS_DENIED on both doors; resumed, it works again
+#
+# Sensitive methods
+CS09 confirming a billed opinion, overriding a forbidden purpose, a Fronted download and revoking an OAuth client need a one-use ticket bound to the account, the surface and the method: without one, CAPABILITY_REQUIRED; with one, the call runs once; the same ticket again is refused
+#
+# The gateway and the surfaces
+CS10 at start the gateway package is locked: its own direct call to a protected surface method is refused 98.948 and has no effect, and the service records that it checked
+CS11 every surface is admitted SECURE_READY; a surface class with a public business method is refused admission
+CS12 the gateway and surface sources pass the source admission check: no dynamic dispatch in either, no surface class named in the gateway, no authority reads in the surfaces
+#
+# Roles, state and failure
+CS13 a new account is bound to CORNERMAN.USER for its own tenant at creation; the binding survives a restart and a snapshot restored on the spare
+CS14 moving a tenant into its zone (dev3) removes its bindings at the node it left, the retained snapshots included, and binds it at the zone node
+CS15 without the attribution or access key the service starts, the MCP door answers AUTHORITY_UNAVAILABLE and the user channel refuses; nothing runs
+CS16 each call through the gateway leaves one audit record with principal, scope, class, method, object, decision, policy and catalogue identity and epoch, and no argument values; the service log carries it
+CS17 all 143 earlier sealed expectations still pass, with mcpCall and the user-channel methods going through the gateway
+CS18 the time of an MCP call through the gateway is measured and recorded, with the Crypto provider installed; no target is claimed
