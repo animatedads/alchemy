@@ -1,0 +1,30 @@
+PASS Foreign Runtime native EVP RSA and X509 fixtures
+PASS Cornerman CMS signer via Foreign Runtime, verified with SMTP native CMS provider
+PASS Crypto v0.8.5 default bridge and native provider startup
+PASS directory ALICE
+PASS credential ALICE
+PASS directory BOB
+PASS credential BOB
+PASS send group
+PASS Alice group
+PASS LDAP authentication; independent roles
+PASS explicit method grant
+22:47:08.078 MU-APP    UK  MU up at uk-london
+22:47:08.078 MU-MAIL   UK  MU up at uk-manchester
+PASS two distinct emulated MUs; named SMTP service
+PASS permanent Queue Fabric relay queue
+PASS forged submission enters emulated link
+22:47:08.174 SMTP1     UK  SUBMISSION_REFUSED unbound emulated origin
+PASS unbound origin refused before draft read
+22:47:08.175 APP1      UK  APP submitted signed draft D1/R1 to SMTP.SUBMIT
+22:47:08.296 SMTP1     UK  SMTP durable admission smtp-out-secured:ALICE:20261209:22:47:08.292226-1
+22:47:08.528 SMTP1     UK  SMTP DELIVERED smtp-out-secured:ALICE:20261209:22:47:08.292226-1 duplicate wakeup DISPATCH_REPLAY_DELIVERED
+PASS separate app MI received admission and delivery responses
+PASS one durable spool ID end to end
+PASS one delivery with real Queue Fabric duplicate-wakeup replay
+PASS durable spool confirms delivered
+PASS actual in-process S/MIME verification
+PASS one DNS lookup, no duplicate remote dispatch
+SMTP_GRID_DEMO PASS
+PROVIDER completed=40 failed=0 crypto.sha256.digest/1=32 crypto.sha512.digest/1=1 crypto.siphash128.mac/1=7
+PASS actual native crypto execution without fallback
