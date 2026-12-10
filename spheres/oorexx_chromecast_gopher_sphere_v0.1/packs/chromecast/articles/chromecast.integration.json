@@ -1,0 +1,29 @@
+{
+  "kind": "article",
+  "id": "chromecast.integration",
+  "version": "0.1",
+  "sphere": "chromecast",
+  "title": "CASTV2 and mDNS integration boundaries",
+  "summary": "CASTV2 and DNS-SD are native ooRexx semantics; SocketProvider dev16 owns acquisition, TLS engine owns authentication; current Git additions need native and live qualification.",
+  "invariants": [
+    "Do not open UDP, TLS or multicast sockets from Chromecast; use SocketSelector and accepted provider backend.",
+    "Maintain multicast membership with explicit join/leave; plain RxSock UDP is not a multicast-join implementation.",
+    "No outgoing CONNECT, PING or GET_STATUS transmission proves peer acceptance, PONG or RECEIVER_STATUS.",
+    "Split PTR/SRV/TXT/A/AAAA records may arrive in distinct DNS packets; short-window collector coalesces them but does not claim TTL ageing.",
+    "Do not conflate Git commit, Library ZIP, native compilation, grid emulator, physical Chromecast live tests and deployment."
+  ],
+  "provenance": [
+    {
+      "artifact": "packages/oorexx_chromecast",
+      "member": "README.md"
+    },
+    {
+      "artifact": "packages/oorexx_socket_provider",
+      "member": "CURRENT_PROVIDER_COMPATIBILITY.md"
+    },
+    {
+      "artifact": "packages/oorexx_chromecast",
+      "member": "tests/environment_test.sh"
+    }
+  ]
+}
