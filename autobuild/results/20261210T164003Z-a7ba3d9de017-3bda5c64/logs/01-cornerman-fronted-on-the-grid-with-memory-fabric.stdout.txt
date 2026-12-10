@@ -1,0 +1,55 @@
+== SMOKE (GW06)
+16:40:06.180 INFO  CMGRIDWITNESS~NOTE: MF owner wrote 32 row pages and 256 map pages; handles 512 ; allocated 4194304
+16:40:06.180 INFO  CMGRIDWITNESS~NOTE: crypto provider foreign.openssl.crypto
+16:40:07.420 INFO  CMGRIDWITNESS~NOTE: SMOKE reference rows=512 mapped=512 missing=0 withheld=207 digest=73578646643511417
+16:40:08.665 INFO  CMGRIDWITNESS~NOTE: SMOKE two readers rows=512 mapped=512 missing=0 withheld=207 digest=73578646643511417
+16:40:08.666 INFO  CMGRIDWITNESS~NOTE: PASS SMOKE US reader refused before any attachment
+16:40:08.666 INFO  CMGRIDWITNESS~NOTE: MF audit mode SMOKE distinct row pages 0 row readers 0 map readers 0 non-UK refusals 1
+16:40:08.668 INFO  CMGRIDWITNESS~NOTE: MF release allocated 0
+16:40:08.668 INFO  CMGRIDWITNESS~NOTE: PASS witness audit SMOKE
+== GRID fronted_grid.scn (GW07, GW08)
+16:40:09.857 MI-NYC    US  ALIVE at us-newyork in MU-NYC, incarnation 1, service address MI.MI-NYC, crypto foreign.openssl.crypto
+16:40:11.356 SUB.FR    UK  SUBMIT FrontedGridJob over 32 rows as UK-RESIDENT in 1 parts, from uk-london, to placer MI-LON
+16:40:11.362 MI-LON    UK  PLACE FR.P1 UK-RESIDENT live MI-LON (uk-london) backup MI-EDI (uk-edinburgh)
+16:40:11.448 MI-LON    UK  RUNNING FR.P1 UK-RESIDENT (32 steps), backup MI-EDI
+16:40:11.451 MI-EDI    UK  BACKUP  FR.P1 UK-RESIDENT for MI-LON at epoch 1, holding state, running nothing
+16:40:12.076 MU-NYC    US  REFUSED STORE-PROBE PROBE UK-RESIDENT from PROBE to MI-NYC (us-newyork, zone US): residency
+16:40:13.998 MU-LON    UK  KILL MI-LON (by scenario): process gone, no warning
+16:40:19.023 MI-MAN    UK  NO HEARTBEAT from MI-LON for 5.1s: down
+16:40:19.060 MI-NYC    US  NO HEARTBEAT from MI-LON for 5.1s: down
+16:40:19.061 MI-EDI    UK  NO HEARTBEAT from MI-LON for 5.1s: down
+16:40:19.061 MI-EDI    UK  PROMOTED: now RUNNING FR.P1 at epoch 2 from committed step 9
+16:40:19.067 MI-EDI    UK  NEW BACKUP for FR.P1 on MI-MAN (uk-manchester), baseline sent at step 9
+16:40:19.126 MI-MAN    UK  BACKUP  FR.P1 UK-RESIDENT for MI-EDI at epoch 2, holding state, running nothing
+16:40:19.130 MI-MAN    UK  <- BASELINE FR.P1 from MI-EDI, state at step 9, backup is up
+16:40:19.268 MI-EDI    UK  PAIRED FR.P1 with backup MI-MAN
+16:40:25.269 MI-EDI    UK  FINISHED FR.P1 at step 32
+16:40:26.787 GRID          FR.P1 steps 1-32 each committed once, run by MI-LON MI-EDI
+16:40:26.788 GRID          PASS FR UK-RESIDENT rows=512 mapped=512 missing=0 withheld=207 digest=77131284731106479 = the unsplit, undisturbed run
+16:40:26.788 GRID          AUDIT MI-EDI (uk-edinburgh, zone UK) was given: FR.P1=UK-RESIDENT
+16:40:26.789 GRID          AUDIT MI-LON (uk-london, zone UK) was given: FR=UK-RESIDENT FR.P1=UK-RESIDENT
+16:40:26.789 GRID          AUDIT MI-MAN (uk-manchester, zone UK) was given: FR.P1=UK-RESIDENT
+16:40:26.789 GRID          AUDIT MI-NYC (us-newyork, zone US) was given: 
+16:40:26.790 GRID          AUDIT UK-RESIDENT items on non-UK MIs: 0; residency refusals at the hub: 1
+EXPECT ok       crypto provider foreign.openssl.crypto
+EXPECT ok       KILL MI-LON (by scenario)
+EXPECT ok       PROMOTED: now RUNNING FR.P1
+EXPECT ok       NEW BACKUP for FR.P1
+EXPECT ok       PASS FR UK-RESIDENT rows=512 mapped=512 missing=0
+EXPECT ok       REFUSED STORE-PROBE PROBE UK-RESIDENT from PROBE to MI-NYC
+EXPECT ok       AUDIT UK-RESIDENT items on non-UK MIs: 0
+EXPECT-NOT ok   PROMOTED: now RUNNING FR.P1 at epoch 2 from committed step 0
+EXPECT-NOT ok   JOB ERROR
+EXPECT-NOT ok   FAIL
+GRID SCENARIO PASS
+16:40:27.791 INFO  CMGRIDWITNESS~NOTE: grid scenario exit 0
+16:40:27.792 INFO  CMGRIDWITNESS~NOTE: MF reads MI-EDI row pages 23 map pages 185
+16:40:27.792 INFO  CMGRIDWITNESS~NOTE: MF reads MI-LON row pages 10 map pages 110
+16:40:27.792 INFO  CMGRIDWITNESS~NOTE: MF audit mode GRID distinct row pages 32 row readers 2 map readers 2 non-UK refusals 0
+16:40:27.794 INFO  CMGRIDWITNESS~NOTE: MF release allocated 0
+16:40:27.794 INFO  CMGRIDWITNESS~NOTE: PASS witness audit GRID
+== GW09: the promotion follows the scripted KILL, from a committed step of 9 to 31
+PASS GW09
+== GW10: no raw data in the grid log
+PASS GW10
+PASS oorexx_cornerman_grid_witness v0.1-dev1
