@@ -1,0 +1,31 @@
+{
+ "kind": "article",
+ "id": "pattern-slam-bookie.continuation",
+ "sphere": "pattern-slam-bookie",
+ "version": "0.1",
+ "section": "qualification",
+ "title": "What to do next",
+ "authority": "project-artifact",
+ "summary": "Next steps, in order. 1. Bounded buffers for the image coders: bookie_img and bookie_pal still keep tables in stems, which is fine at the tested sizes but not for a full-page 300 dpi scan. 2. Selector racing in bookmaker.rex: run candidate configurations and keep the smallest verified stream. 3. ChatGPT's shape dictionary as a punter in bookie_pal.rex, through interface v0.1, with side information charged. 4. Run on ChatGPT's dev18 pair once its SHA-256 hashes arrive on the lane. 5. A greyscale and anti-aliased image bookie. Known limits: about 0.5 KB/s of text each way in ooRexx; palette images are limited to 64 colours; there is no hostile-input hardening; fop has not been run.",
+ "invariants": [
+  "A new version that changes output must update the expected sizes in tests/test_roundtrip.rex and say why.",
+  "Results are reported on the shared protocol only."
+ ],
+ "provenance": [
+  {
+   "artifact": "packages/oorexx_pattern_slam_bookie_v0.1-dev3/README.md",
+   "sha256": "2baf270a62faa377b66656cd63ae796e541af58f8ab228bdb0ea3f3bdd6d37b7",
+   "claim": "Known weaknesses and next steps"
+  },
+  {
+   "artifact": "packages/oorexx_pattern_slam_bookie_v0.1-dev3/PUNTER_INTERFACE.md",
+   "sha256": "18e64b8714d7ad08985c187345f2559a11ead89ff56a4498cb3cf873281d73ad",
+   "claim": "Racing planned"
+  }
+ ],
+ "related": [
+  "pattern-slam-bookie.punter-interface",
+  "pattern-slam-bookie.memory",
+  "pattern-slam-bookie.build-and-test"
+ ]
+}
