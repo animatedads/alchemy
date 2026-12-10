@@ -1,0 +1,100 @@
+{
+  "schema": "alchemy.autobuild.integration/0.3",
+  "package": {
+    "name": "notnotes_mini_approval_app",
+    "version": "0.1-dev24",
+    "kind": "oorexx"
+  },
+  "working_directory": ".",
+  "tests": [
+    {
+      "name": "native-core-candidate",
+      "argv": [
+        "bash",
+        "tools/run_candidate_qualification.sh"
+      ],
+      "timeout_seconds": 300
+    },
+    {
+      "name": "secured-read-native-crypto",
+      "argv": [
+        "bash",
+        "tools/run_secured_read_gate.sh"
+      ],
+      "timeout_seconds": 300,
+      "environment": {
+        "set": {
+          "REPO_ROOT": "${REPO_ROOT}",
+          "LD_LIBRARY_PATH": "${REPO_ROOT}/packages/oorexx_foreign_runtime_v0.22.6/build:${REPO_ROOT}/packages/oorexx_crypto_v0.8.6/native:/usr/local/lib:/usr/lib"
+        },
+        "rexx_path": {
+          "mode": "replace",
+          "entries": [
+            "${REPO_ROOT}/packages/alchemy_secured_dispatch_v0.1-dev3/src",
+            "${REPO_ROOT}/packages/oorexx_access_roles_v0.1-dev2/src",
+            "${REPO_ROOT}/packages/oorexx_access_permissions_v0.2/src",
+            "${REPO_ROOT}/packages/alchemy_objects_v0.8/src",
+            "${REPO_ROOT}/packages/oorexx_crypto_v0.8.6/src",
+            "${REPO_ROOT}/packages/runtime_reference_v0.4/src",
+            "${REPO_ROOT}/packages/oorexx_foreign_runtime_v0.22.6/rexx",
+            "${REPO_ROOT}/packages/institutional_policy_v0.8/src",
+            "${REPO_ROOT}/packages/security_effect_v0.14/src",
+            "${REPO_ROOT}/packages/wire_ui_server_v0.17/src",
+            "${PACKAGE_ROOT}/src"
+          ],
+          "require_entries": true
+        }
+      }
+    },
+    {
+      "name": "detached-ed25519-native-provider",
+      "argv": [
+        "bash",
+        "tools/run_detached_signing_gate.sh"
+      ],
+      "timeout_seconds": 300,
+      "environment": {
+        "set": {
+          "REPO_ROOT": "${REPO_ROOT}",
+          "LD_LIBRARY_PATH": "${REPO_ROOT}/packages/oorexx_foreign_runtime_v0.22.6/build:${REPO_ROOT}/packages/oorexx_crypto_v0.8.6/native:/usr/local/lib:/usr/lib"
+        },
+        "rexx_path": {
+          "mode": "replace",
+          "entries": [
+            "${REPO_ROOT}/packages/alchemy_secured_dispatch_v0.1-dev3/src",
+            "${REPO_ROOT}/packages/oorexx_access_roles_v0.1-dev2/src",
+            "${REPO_ROOT}/packages/oorexx_access_permissions_v0.2/src",
+            "${REPO_ROOT}/packages/alchemy_objects_v0.8/src",
+            "${REPO_ROOT}/packages/oorexx_crypto_v0.8.6/src",
+            "${REPO_ROOT}/packages/runtime_reference_v0.4/src",
+            "${REPO_ROOT}/packages/oorexx_foreign_runtime_v0.22.6/rexx",
+            "${REPO_ROOT}/packages/institutional_policy_v0.8/src",
+            "${REPO_ROOT}/packages/security_effect_v0.14/src",
+            "${REPO_ROOT}/packages/wire_ui_server_v0.17/src",
+            "${PACKAGE_ROOT}/src"
+          ],
+          "require_entries": true
+        }
+      }
+    },
+    {
+      "name": "existing-native-sql-driver",
+      "argv": [
+        "bash",
+        "tools/run_native_sql_gate.sh"
+      ],
+      "timeout_seconds": 300,
+      "environment": {
+        "set": {
+          "REPO_ROOT": "${REPO_ROOT}"
+        }
+      }
+    }
+  ],
+  "publish": {
+    "tree": {
+      "source": ".",
+      "path": "packages/notnotes_mini_approval_app_v0.1-dev24"
+    }
+  }
+}
