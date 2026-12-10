@@ -11,7 +11,7 @@
       "mode": "replace",
       "entries": [
         "${PACKAGE_ROOT}/src",
-        "${REPO_ROOT}/packages/oorexx_crypto_v0.8.5/src",
+        "${REPO_ROOT}/packages/oorexx_crypto_v0.8.6/src",
         "${REPO_ROOT}/packages/oorexx_queue_fabric_v0.9-dev6/src",
         "${REPO_ROOT}/packages/alchemy_objects_v0.8/src",
         "${REPO_ROOT}/packages/oorexx_work_load_units_v0.12/src",
@@ -24,7 +24,8 @@
         "${REPO_ROOT}/packages/oorexx_foreign_runtime_v0.22.6/rexx",
         "${REPO_ROOT}/packages/oorexx_access_roles_v0.1-dev3/src",
         "${REPO_ROOT}/packages/alchemy_secured_dispatch_v0.1-dev4/src",
-        "${REPO_ROOT}/packages/wire_ui_server_v0.17/src"
+        "${REPO_ROOT}/packages/wire_ui_server_v0.17/src",
+        "${REPO_ROOT}/packages/oorexx_memory_fabric_xtp_candidate11/vendor/storage-zoning"
       ],
       "require_entries": true
     }
@@ -160,7 +161,35 @@
       "timeout_seconds": 150,
       "environment": {
         "set": {
-          "LD_LIBRARY_PATH": "${REPO_ROOT}/packages/oorexx_foreign_runtime_v0.22.6/build:${REPO_ROOT}/packages/oorexx_crypto_v0.8.5/native:/usr/local/lib:/usr/lib"
+          "LD_LIBRARY_PATH": "${REPO_ROOT}/packages/oorexx_foreign_runtime_v0.22.6/build:${REPO_ROOT}/packages/oorexx_crypto_v0.8.6/native:/usr/local/lib:/usr/lib"
+        }
+      }
+    },
+    {
+      "name": "zonal-lease-accelerated",
+      "argv": [
+        "rexx",
+        "tests/with_crypto_provider.rex",
+        "tests/test_zonal_allocator.rex"
+      ],
+      "timeout_seconds": 300,
+      "environment": {
+        "set": {
+          "LD_LIBRARY_PATH": "${REPO_ROOT}/packages/oorexx_foreign_runtime_v0.22.6/build:${REPO_ROOT}/packages/oorexx_crypto_v0.8.6/native:/usr/local/lib:/usr/lib"
+        }
+      }
+    },
+    {
+      "name": "storage-zone-book-expiry-accelerated",
+      "argv": [
+        "rexx",
+        "tests/with_crypto_provider.rex",
+        "tests/test_storage_zoning_adapter.rex"
+      ],
+      "timeout_seconds": 300,
+      "environment": {
+        "set": {
+          "LD_LIBRARY_PATH": "${REPO_ROOT}/packages/oorexx_foreign_runtime_v0.22.6/build:${REPO_ROOT}/packages/oorexx_crypto_v0.8.6/native:/usr/local/lib:/usr/lib"
         }
       }
     }
