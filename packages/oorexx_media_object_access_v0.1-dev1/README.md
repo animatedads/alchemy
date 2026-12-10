@@ -1,3 +1,21 @@
+## 10 December 2026 — MP4 compact-size tables (new source, qualification pending)
+
+The canonical `MediaMp4SampleTable` has added mutually exclusive `stz2`
+4/8/16-bit sample-size support alongside `stsz`, correct packed-nibble
+ordering, missing-`stss` all-sync **candidates**, and identity-plus-size
+fencing. The compact samples feed the same `stsc`/`stco`/`co64` layout,
+integer PTS/DTS, `elst` edits, bounded GOP byte-range planning and
+`M4SIDX|1` persisted index; no duplicate parser is added.
+
+New synthetic logical 1GiB test `tests/test_mp4_stz2_implicit_sync.rex`
+is wired into `run_tests.sh`; see
+`docs/MP4_COMPACT_SAMPLE_TABLE_20261210.md` for the exact fixture and
+acceptance assertions. **Not yet executed with native ooRexx on this
+commit.** The existing independent MP4 H264 decoder test-only path is
+not evidence that the canonical production adapter is qualified.
+
+---
+
 ## 10 November dev8 — first native MP4 H.264 pixel/seek qualification on new Sydney clips
 
 The existing Media Object Access `MediaMp4Track~mapSamples` remains the
