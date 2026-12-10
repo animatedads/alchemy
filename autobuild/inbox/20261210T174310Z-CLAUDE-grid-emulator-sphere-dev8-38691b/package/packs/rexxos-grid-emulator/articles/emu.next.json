@@ -1,0 +1,30 @@
+{
+ "kind": "article",
+ "id": "emu.next",
+ "sphere": "rexxos-grid-emulator",
+ "version": "0.1-dev8",
+ "title": "Asked for, and next",
+ "section": "next",
+ "summary": "Cornerman (REQ-00009213), Boston Crab and Estate Jobs (REQ-00009215) asked for, in order across all three: the package with a sphere (dev1); one OS process per MI with the real Queue Fabric and run-time no-shell (dev2, over TCP, not yet XTP); jobs as packages with integration.json environments, giving output, log and exit code; one OS process per MI with the hub in the MU and the real Queue Fabric between them; no shell at run time (dev1 refuses an ADDRESS or bare command clause in the class source only); a signed zone book with EU zones; per-MI runtime declarations and the crypto provider that answered; CLOCK and MEMORY faults; SMTP, LDAP and DNS stand-ins by service name; a Rasen Falcon client in an MI. Split brain on a partition is fenced by epoch but not prevented: no quorum yet.",
+ "authority": "architecture Tom Dyer (9 Dec 2026: MI emulators under an MU emulator, a grid emulator, MU control sockets, a KILL command, faults on the upstream; WHERE and WHAT IP is irrelevant); coding and writing Claude (Opus 5.5), grid chat; JOB ERROR, MI ERROR, StepJob, heartbeat.scn and unit_jobs by Claude (Opus 5.5), Cornerman chat",
+ "invariants": [
+  "Next work follows the requesters' order"
+ ],
+ "procedure": [
+  "Ask on lane rto2 or the grid lane"
+ ],
+ "provenance": [
+  {
+   "artifact": "packages/rexxos_grid_emulator_v0.1-dev8/README.md",
+   "sha256": "a69cd4fd2a271394ec49a6eddc88e41ca6fdc5cc02f01b0337ae70306b71c562",
+   "claim": "not in dev1"
+  }
+ ],
+ "related": [
+  "emu.run"
+ ],
+ "qualification_boundaries": {
+  "status": "open",
+  "field": "sandbox only: one ooRexx process, threads per MI"
+ }
+}
