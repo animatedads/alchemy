@@ -703,7 +703,14 @@ unavailable:
   if digestProvider~digest(c~canonical)<>lease~capabilityDigest then return .false
   if digestProvider~digest(o~canonical)<>lease~capacityDigest then return .false
   if proofAuthority<>.nil then if \proofAuthority~verify(lease~canonical,lease~signature) then return .false
-  if eligibilityPolicy~zoneReasons(placementRequest,c,nowEpochMs)~items>0 then return .false
+  zoneAdmission=eligibilityPolicy~zoneDecision(placementRequest,c,nowEpochMs)
+  if zoneAdmission~reasons~items>0 then return .false
+  /* Even a still-eligible route can now have a shorter attestation horizon.
+   * Do not honor or replay a lease beyond current authority's bound. */
+  if eligibilityPolicy~requiresZoning then do
+    if zoneAdmission~validUntil<=nowEpochMs then return .false
+    if lease~expiresEpochMs>zoneAdmission~validUntil then return .false
+  end
   if eligibilityPolicy~requiresZoning then if eligibilityPolicy~hardAuthorityReasons(placementRequest,c,o,nowEpochMs)~items>0 then return .false
   return .true
 
