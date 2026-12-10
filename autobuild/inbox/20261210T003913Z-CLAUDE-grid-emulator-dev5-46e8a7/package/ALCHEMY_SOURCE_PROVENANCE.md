@@ -1,0 +1,40 @@
+# Provenance: rexxos_grid_emulator v0.1-dev5
+
+New package, 9 Dec 2026. Architecture: Tom Dyer. All files by Claude (Opus 5.5), grid chat, except:
+- `src/ClusterPart.cls`: by Claude (Opus 5.5) for the G5.5 rehearsal, on `AlchemyClusteredApp`.
+- `examples/mock_uk_customers.csv`, `examples/mock_customers.csv`: mock data supplied by Tom Dyer.
+
+Requires (read, not copied): `alchemy_rto_core_v0.1-dev6`, `oorexx_crypto_v0.8.6`,
+`runtime_reference_v0.4`, `oorexx_foreign_runtime_v0.22.6`, `oorexx_logging_v0.7`, and ooRexx's
+own `socket.cls`. The scenario was run on ooRexx 5.3.0 with Foreign Runtime crypto: PASS.
+
+## dev2 (9 Dec 2026)
+
+Base: v0.1-dev1 (Autobuild 20261209T215547Z). New: `src/GridProcess.cls`, `bin/mi-process.rex`,
+`examples/processes.scn`, `examples/noshell.scn`, `examples/ShellProbe.cls`. Changed: `src/GridEmulator.cls`
+(process mode, placement lives first, stand-down only for a known MI), `bin/grid-emulator.rex` (MODE, noref),
+`bin/grid-emulator`, `tests/run_tests.sh`, `README.md`, `integration.json`. Also requires
+`oorexx_queue_fabric_v0.9-dev7` and `alchemy_objects_v0.8`. dev2: Claude (Opus 5.5).
+
+## dev3 (9 Dec 2026)
+
+Base: v0.1-dev2 (Autobuild PASS). Changed: `src/GridEmulator.cls` (MI root, security manager with rxunixsys and
+root-confined files, NUMERIC DIGITS 20 for the time checks: fault found by another Claude chat), `bin/mi-process.rex`,
+`bin/grid-emulator.rex` (COMBINE location and UK rule), `examples/ShellProbe.cls`, `examples/noshell.scn`,
+`examples/customer_files.scn`, `README.md`, `integration.json`. dev3: Claude (Opus 5.5).
+
+## dev4 (9 Dec 2026)
+
+Base: v0.1-dev3. Changed: `src/GridEmulator.cls` (NewShell verbs in every MI, NSH and NSH-VIA commands, MI policy
+file, SysKill to the process group), `src/GridProcess.cls` (setsid, PID namespace), `bin/grid-emulator`
+(newshell_llm on REXX_PATH), `tests/run_tests.sh`, `README.md`, `integration.json`. New:
+`examples/newshell_grid.scn`. Requires also `newshell_llm_v0.1-dev11` (NewShell: Claude (Opus 5.5); Computer.cls
+v0.1 by ChatGPT). dev4: Claude (Opus 5.5).
+
+## dev5 (10 Dec 2026)
+
+Base: the grid chat's v0.1-dev4 (submission 20261209T234846Z, Autobuild FAIL: processes.scn stalled) merged with the
+Cornerman chat's v0.1-dev4 (branch autobuild-submit/20261209T234624Z-CLAUDE-grid-emulator-dev4-job-error-heartbeat-4ec2c8:
+JOB ERROR, MI ERROR, module_version, StepJob.cls, job_error*.scn, heartbeat.scn, tests/unit_jobs.rex; Claude (Opus 5.5),
+Cornerman chat). dev5 changes by Claude (Opus 5.5), grid chat: newest-view-only, thread traps and DIAG, send errors
+visible, the merge.
