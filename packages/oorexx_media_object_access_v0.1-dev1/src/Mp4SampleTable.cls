@@ -108,16 +108,18 @@
 ::attribute timeScale get
 ::attribute trackId get
 ::attribute sourceIdentity get
+::attribute sourceSize get
 ::attribute indexStatus get
 ::attribute hasCompositionOffsets get
 ::attribute hasSyncTable get
 ::method init
-  expose source sourceIdentity trackId timeScale samples presented syncOrdinals sampleCount presentationCount -
+  expose source sourceIdentity sourceSize trackId timeScale samples presented syncOrdinals sampleCount presentationCount -
          indexStatus hasCompositionOffsets hasSyncTable
   use strict arg stblAtom,id,scale,editAtom=.nil,movieScale=0
   if stblAtom~kind<>'stbl' then raise syntax 88.900 array('MP4 sample table expected stbl')
   if datatype(scale,'W')=0 | scale<1 then raise syntax 88.900 array('invalid MP4 media timescale')
   source=stblAtom~source; sourceIdentity=source~sourceIdentity
+  sourceSize=source~sizeBytes
   trackId=id; timeScale=scale
   samples=.array~new; presented=.array~new; syncOrdinals=.array~new
   sampleCount=0; presentationCount=0; indexStatus='BUILDING'
@@ -156,8 +158,8 @@
     ignored=timeline~applyToSamples(samples)
   end
   self~sortPresentation
-  if source~sourceIdentity<>sourceIdentity then -
-    raise syntax 88.900 array('MP4 source changed during metadata index construction')
+  if source~sourceIdentity<>sourceIdentity | source~sizeBytes<>sourceSize then -
+    raise syntax 88.900 array('MP4 source identity or size changed during metadata index construction')
   indexStatus='CANDIDATE_ONLY'
 ::method readSampleSizes private
   expose sampleCount
@@ -387,9 +389,9 @@
     width=width*2
   end
 ::method assertSource
-  expose source sourceIdentity
-  if source~sourceIdentity<>sourceIdentity then -
-    raise syntax 88.900 array('MP4 source identity changed after indexing')
+  expose source sourceIdentity sourceSize
+  if source~sourceIdentity<>sourceIdentity | source~sizeBytes<>sourceSize then -
+    raise syntax 88.900 array('MP4 source identity or size changed after indexing')
   return self
 /* Publish only at resident MU after a complete metadata-map build.
  * The sidecar stores edited presentation order and exact byte/sample clocks.
