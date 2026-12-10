@@ -59,22 +59,22 @@
   pitch=o~atan2(q,o~sqrt(max(0,1-q*q)))-o~atan2(b,1)
   relativeAz=o~atan2(a,o~cos(pitch)-b*o~sin(pitch))
   yaw=o~norm(bodyAz-relativeAz)
-  result=.directory~new
-  result['BEARING_TRUE']=yaw
-  result['PITCH_DEG']=pitch
-  result['ASSUMED_ROLL_DEG']=rollDeg
-  result['FOCAL_PIXELS']=focal
-  result['PRINCIPAL_X']=principalX
-  result['PRINCIPAL_Y']=principalY
-  result['BODY_AZIMUTH_TRUE']=bodyAz
-  result['BODY_ELEVATION_TRUE']=bodyAlt
-  result['PIXEL_X']=x
-  result['PIXEL_Y']=y
-  result['STATUS']='CONDITIONAL_ATTITUDE_NOT_LOCATION'
-  result['ONE_NM_CERTIFIED']=.false
-  result['GPS_POSITION_INFERRED']=.false
-  result['CAMERA_ROLL_MEASURED']=.false
-  return result
+  poseOut=.directory~new
+  poseOut['BEARING_TRUE']=yaw
+  poseOut['PITCH_DEG']=pitch
+  poseOut['ASSUMED_ROLL_DEG']=rollDeg
+  poseOut['FOCAL_PIXELS']=focal
+  poseOut['PRINCIPAL_X']=principalX
+  poseOut['PRINCIPAL_Y']=principalY
+  poseOut['BODY_AZIMUTH_TRUE']=bodyAz
+  poseOut['BODY_ELEVATION_TRUE']=bodyAlt
+  poseOut['PIXEL_X']=x
+  poseOut['PIXEL_Y']=y
+  poseOut['STATUS']='CONDITIONAL_ATTITUDE_NOT_LOCATION'
+  poseOut['ONE_NM_CERTIFIED']=.false
+  poseOut['GPS_POSITION_INFERRED']=.false
+  poseOut['CAMERA_ROLL_MEASURED']=.false
+  return poseOut
 
 ::method fromMoon class
   use strict arg utc,latitude,longitude,width,height,x,y,equivalentMm, -
@@ -115,22 +115,27 @@
   d['ELEVATION_TRUE']=o~atan2(up,o~sqrt(east*east+north*north))
   return d
 
-/* Deterministic finite sensitivity sampling. NOT a guaranteed continuous
- * bound or a statistical confidence interval. No hidden 'GPS found' status.
- * 3^6 combinations: roll, lens, cx, cy, centroid x, centroid y. */
-::method moonSensitivity class
-  use strict arg utc,latitude,longitude,width,height,x,y,equivalentMm, -
+/* A deterministic finite sample of pinhole solutions. This is not a
+ * continuous bounded interval and it must never certify navigation.
+ * Azimuth deltas are unwrapped ABOUT THE NOMINAL BEARING, which also
+ * works when the interval crosses 0/360 degrees true. */
+::method directionSensitivity class
+  use strict arg bodyAz,bodyAlt,width,height,x,y,equivalentMm, -
       maxAbsRoll=10,equivalentFraction=0.10,principalFraction=0.02, -
       centroidTolerance=3
   numeric digits 20
+  if \datatype(maxAbsRoll,'N') | \datatype(equivalentFraction,'N') | -
+     \datatype(principalFraction,'N') | \datatype(centroidTolerance,'N') then -
+    raise syntax 88.900 array('numeric camera uncertainty allowances')
   if maxAbsRoll<0 | maxAbsRoll>45 | equivalentFraction<0 | -
      equivalentFraction>0.50 | principalFraction<0 | -
      principalFraction>0.10 | centroidTolerance<0 | centroidTolerance>50 then -
-    raise syntax 88.900 array('bounded uncertainty assumptions')
+    raise syntax 88.900 array('bounded camera uncertainty allowances')
   o=.MoonsaultAngle;ignore=o~load
-  pred=.MoonsaultEphemeris~sunMoon(utc,latitude,longitude)
-  moon=pred['moon']
-  lowAz=1e10;highAz=-1e10;lowPitch=1e10;highPitch=-1e10
+  reference=self~solveDirection(bodyAz,bodyAlt,width,height,x,y,equivalentMm)
+  referenceAz=reference['BEARING_TRUE']
+  lowOffset=1e10;highOffset=-1e10
+  lowPitch=1e10;highPitch=-1e10
   count=0
   do rollIndex=-1 to 1
     do lensIndex=-1 to 1
@@ -141,18 +146,17 @@
               px=x+pxIndex*centroidTolerance
               py=y+pyIndex*centroidTolerance
               if px>=0 & px<width & py>=0 & py<height then do
-                r=self~solveDirection(moon['azimuthTrueDeg'], -
-                  moon['altitudeTrueDeg'],width,height,px,py, -
+                sample=self~solveDirection(bodyAz,bodyAlt, -
+                  width,height,px,py, -
                   equivalentMm*(1+lensIndex*equivalentFraction), -
-                  rollIndex*maxAbsRoll,width/2+cxIndex*width*principalFraction, -
+                  rollIndex*maxAbsRoll, -
+                  width/2+cxIndex*width*principalFraction, -
                   height/2+cyIndex*height*principalFraction)
-                /* The expected bearing is near east; no azimuth wrap in this
-                 * finite sample. For general usage unwrap about nominal. */
-                az=r['BEARING_TRUE']
-                if az>180 then az=az-360
-                lowAz=min(lowAz,az);highAz=max(highAz,az)
-                lowPitch=min(lowPitch,r['PITCH_DEG'])
-                highPitch=max(highPitch,r['PITCH_DEG'])
+                offset=(sample['BEARING_TRUE']-referenceAz+540)//360-180
+                lowOffset=min(lowOffset,offset)
+                highOffset=max(highOffset,offset)
+                lowPitch=min(lowPitch,sample['PITCH_DEG'])
+                highPitch=max(highPitch,sample['PITCH_DEG'])
                 count=count+1
               end
             end
@@ -161,14 +165,37 @@
       end
     end
   end
-  result=.directory~new
-  result['LOW_BEARING_TRUE']=o~norm(lowAz)
-  result['HIGH_BEARING_TRUE']=o~norm(highAz)
-  result['LOW_PITCH_DEG']=lowPitch
-  result['HIGH_PITCH_DEG']=highPitch
-  result['SAMPLES']=count
-  result['STATUS']='SENSITIVITY_SAMPLES_NOT_CONFIDENCE_INTERVAL'
-  result['ONE_NM_CERTIFIED']=.false
-  result['GPS_POSITION_INFERRED']=.false
-  return result
+  if count=0 then -
+    raise syntax 88.900 array('no in-frame camera sensitivity samples')
+  lower=o~norm(referenceAz+lowOffset)
+  upper=o~norm(referenceAz+highOffset)
+  sweepOut=.directory~new
+  sweepOut['NOMINAL_BEARING_TRUE']=referenceAz
+  sweepOut['LOW_BEARING_TRUE']=lower
+  sweepOut['HIGH_BEARING_TRUE']=upper
+  sweepOut['LOW_BEARING_OFFSET_DEG']=lowOffset
+  sweepOut['HIGH_BEARING_OFFSET_DEG']=highOffset
+  sweepOut['BEARING_WRAPS_NORTH']=lower>upper
+  sweepOut['LOW_PITCH_DEG']=lowPitch
+  sweepOut['HIGH_PITCH_DEG']=highPitch
+  sweepOut['SAMPLES']=count
+  sweepOut['STATUS']='SENSITIVITY_SAMPLES_NOT_CONFIDENCE_INTERVAL'
+  sweepOut['ONE_NM_CERTIFIED']=.false
+  sweepOut['GPS_POSITION_INFERRED']=.false
+  return sweepOut
+
+::method moonSensitivity class
+  use strict arg utc,latitude,longitude,width,height,x,y,equivalentMm, -
+      maxAbsRoll=10,equivalentFraction=0.10,principalFraction=0.02, -
+      centroidTolerance=3
+  prediction=.MoonsaultEphemeris~sunMoon(utc,latitude,longitude)
+  if prediction['status'] \= 'PREDICTION_ONLY' then -
+    raise syntax 88.900 array('Moon prediction authority mismatch')
+  moon=prediction['moon']
+  sweep=self~directionSensitivity(moon['azimuthTrueDeg'], -
+    moon['altitudeTrueDeg'],width,height,x,y,equivalentMm, -
+    maxAbsRoll,equivalentFraction,principalFraction,centroidTolerance)
+  sweep['BODY']='MOON'
+  sweep['PREDICTION_STATUS']='PREDICTION_ONLY'
+  return sweep
 ::requires 'MoonsaultEphemeris.cls'
