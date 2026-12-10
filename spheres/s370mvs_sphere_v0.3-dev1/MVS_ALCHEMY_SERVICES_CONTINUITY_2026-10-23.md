@@ -129,3 +129,8 @@ Current reviewed platform inputs are ConnectSelector dev8 (`1cc89a61...`), LDAP 
 PRE25 also adds a split read-only ED209C preflight with one explicit `sshnode.sh --job-id` per gate and Python matching for literal `$HASP`; this addresses CLAUDE-PC REQ-00000851 where the earlier composite preflight stopped after Hercules service active and shell expansion removed the HASP term.
 
 Construction static checks PASS (nine package checkers plus bash/card/JCL gates). PRE25 host route-authority runtime and ED209Z/JES remain NOT_RUN until the sealed artifact is rerun. PRE24 independent evidence from CODEX-PC REQ-00000883 remains historical: exact hash verified, eight static checks PASS, package host gateway suite PASS under ooRexx r13196.
+
+
+## 2026-12-10 — separate read-only preflight repair
+
+PRE25 remains the sealed MAS baseline. Rasen Falcon REQ-00002577 records PRE25 host qualification BLOCKED by SSH configuration permissions, not by an observed MAS runtime defect. The PRE25 preflight contains two shell bugs: dependent local assignment before name is available and outer-shell expansion of literal $HASP. The replacement at `tools/mvs-mas-preflight/preflight_ed209c_readonly.sh` is a separate maintenance tool, not a modification to the sealed release. It uses separate 3270/3505 gates, unique default job IDs, quoted heredoc and explicit BLOCKED reporting. Local bash mock regression passed success, all six first-failure cases and unsafe path rejection. Historical log markers do not prove current guest readiness. Live ED209Z, current ooRexx runtime and Grid Emulator integration NOT_RUN. Grid Emulator dev8 is available; it does not substitute for a real MVS guest X'75' test. No production service authority is granted by this tool.
