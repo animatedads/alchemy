@@ -3,7 +3,7 @@ parse arg profile
 profile = "MI"
 assertions = 0
 policy = .nil
-if profile == "MI" then policy = .QueueMiRetentionPolicy~new("STANDALONE",64,32768,128,512)
+if profile == "MI" then policy = .QueueMiRetentionPolicy~new("STANDALONE",64,32768,1024,512)
 stamp = .DateTime~new~microseconds
 rootA = "./tmp_dtopic_A_" || stamp
 rootB = "./tmp_dtopic_B_" || stamp
@@ -145,6 +145,39 @@ call assertOk managerB2~put("DT.PUB", duplicate, duplicateOptions, "admin"), "qu
 call assertOk remoteB2~pumpPublicationIngress(0, "admin"), "post-restart duplicate suppressed"
 call assertEqual 1, managerB2~depth("B.SUB", "admin")~value["ready"], "duplicate does not create second subscriber package"
 call assertEqual 1, remoteB2~receipts~items, "duplicate does not create second receipt"
+
+/* Actual repeated distributed publication, consumed on arrival. */
+call assertOk managerB2~get("B.SUB","admin"),"consume original subscriber delivery"
+do i=1 to 300
+  payload["order"] = i
+  call assertOk topicsA2~publish("ORDERS",payload,options,"producer"),"renew publication"
+  call assertOk remoteA2~pumpDistribution(0,"admin"),"stage publication"
+  call assertOk channelsA2~pump("A.TO.B",0,"admin"),"deliver publication"
+  call assertOk remoteB2~pumpPublicationIngress(0,"admin"),"commit publication"
+  call assertOk managerB2~get("B.SUB","admin"),"consume publication"
+end
+call assertEqual 301, remoteB2~receipts~items,"all publication receipts before compaction"
+transferCount = managerB2~transferReceiptCount
+call assertEqual 301, transferCount,"all transfer receipts before compaction"
+firstReceipt = managerB2~authorisedTransferReceipts("admin")[1]
+call assertEqual 0, managerB2~depth("B.SUB","admin")~value["total"],"subscriber empty"
+rootB = compactRoot(managerB2,rootB)
+codecB3 = .QueueGraphPayloadCodec~new
+ignore = .QueueDistributedTopicSupport~registerTypes(codecB3)
+managerB3 = .ObjectQueueManager~new(rootB,codecB3,"admin",.nil,.nil,"STRICT",.nil,policy)
+channelsB3 = .QueueChannelFabric~new("QM.B",managerB3,transport,"admin")
+topicsB3 = .QueueTopicFabric~new(managerB3,"admin")
+remoteB3 = .QueueDistributedTopicFabric~new("QM.B",managerB3,topicsB3,channelsB3,"DT.CTRL","DT.PUB","DT.DIST","admin")
+call assertEqual transferCount,managerB3~transferReceiptCount,"all transfer receipts recovered"
+call assertEqual 301,remoteB3~receipts~items,"all publication receipts recovered"
+call assertEqual 0,managerB3~depth("B.SUB","admin")~value["total"],"no consumed work resurrected"
+call assertEqual 1,topicsB3~retainedPublications~items,"one latest retained publication"
+call assertEqual 300,topicsB3~retainedPublications[1]~payload["order"],"latest retained payload"
+old = managerB3~transferReceipt(firstReceipt~transferId)
+call assertEqual firstReceipt~packageId,old~packageId,"receipt package identity"
+call assertEqual firstReceipt~acceptedAt,old~acceptedAt,"receipt original accepted time"
+call assertEqual firstReceipt~sourceManager,old~sourceManager,"receipt source manager"
+call assertEqual firstReceipt~queueName,old~queueName,"receipt destination"
 
 say "OBJECT QUEUE FABRIC V0.8 DISTRIBUTED TOPIC RECOVERY: OK"
 say "assertions=" || assertions
