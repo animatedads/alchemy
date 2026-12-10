@@ -48,7 +48,7 @@
   expose reads
   return reads
 
-/* 16,384 synthetic pages x 65,307 bytes = 1,070,399,488 source bytes.
+/* 16,512 synthetic pages x 65,307 bytes = 1,078,349,184 source bytes.
  * Payload bytes are VIRTUAL: only the requested 27-byte header and 255 laces
  * exist in memory. A 1 GiB sparse-index test, NOT valid Vorbis/audio decode.
  */
@@ -59,7 +59,7 @@
   expose requests fetched
   requests=0;fetched=0
 ::method sizeBytes
-  return 16384*65307
+  return 16512*65307
 ::method sourceIdentity
   return 'VIRTUAL_OGG_1GIB_IMMUTABLE_REV1'
 ::method readAt
@@ -73,7 +73,7 @@
   if delta=0 & n=27 then do
     f=0
     if index=0 then f=2
-    if index=16383 then f=4
+    if index=16511 then f=4
     return 'OggS'||'00'x||d2c(f,1)||.OggTestFixture~le(index*1024,8)|| -
       .OggTestFixture~le(37,4)||.OggTestFixture~le(index,4)||'00000000'x||'FF'x
   end
