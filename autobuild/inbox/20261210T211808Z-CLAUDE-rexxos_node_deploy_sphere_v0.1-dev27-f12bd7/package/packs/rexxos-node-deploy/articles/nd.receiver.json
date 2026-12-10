@@ -1,0 +1,66 @@
+{
+ "kind": "article",
+ "id": "nd.receiver",
+ "sphere": "rexxos-node-deploy",
+ "version": "0.1-dev27",
+ "title": "Receiving: one rexx process per MU and MI, one Queue Fabric manager for its life",
+ "section": "model",
+ "summary": "host/qf-xtp-session-server.rex runs QueueXtpSessionService (deps/qf) with QueueXtpRequestHandler (host). It listens with XtpSessionListener on the routes named in QF_XTP_LISTEN_PEERS (MI: GRID.MU.<mu> on eth0; MU: the first enabled l2 route through GRID_XTP_INTERFACE, the bridge rexxos-xtp0), service queue.transport, carriers l2 and raw36 only. Each session: one request message under a 10 s deadline (QF_XTP_REQUEST_MS) and 49152 bytes, handler~handle(frame, carrier, source) in the same process, the reply as one message, close. Requests are served one at a time as before; a slow peer holds it at most the deadline. An error in a request is logged and answered, never fatal. The handler is ChatGPT candidate3 qf-xtp-handler.rex as a class: same checks in the same order (peer row by source manager, principal and key id; carrier; source binding against the session PEER; destination manager; receiver channel; seal), PROBE, GridServices, JOB-POLL, DELIVER. Its mkdir and mv are SysMkDir and SysFileMove. Lines go to STDERR as QF XTP SESSION SERVED/DROPPED for the unit journal. G6 Q3 (10 Dec): the handler opens one ObjectQueueManager and one QueueChannelFabric on the first delivery and keeps them; a fresh manager per delivery (dev22-dev24) replayed the root journal each time (9 ms to 1,093 ms per session by delivery 3,760). The handler is its TEMPORARY destination queue's only reader and takes each new package off with mgr~get once the registration or job result is recorded (without it the queue filled at 64). H7 and its stopgap S1 (Tom Dyer, 10 Dec): Queue Fabric dev8 has no receipt retirement, so a long-lived receiver kept every receipt (11.8 kB of RSS per delivery). S1 runs the receiver in Queue Fabric MI mode (QF_XTP_RECEIVER_RECEIPTS: MU 8192, MI 1024; no traffic.log) on a root of its own (MU: qf-mu-receiver; the G5 root qf-mu is kept as an archive) and opens a fresh manager on the same root every QF_XTP_RECEIPT_RENEW receipts (MU 2048, MI 512), only with its destination queue empty and never deleting the root. A transfer resent across a renewal is accepted as new, as after a process restart. Measured: 30,000 real sends, receiver RSS 81.2 MB at 10,000 and 81.3 MB at 30,000, 4.4-5.1 ms per session, empty root.",
+ "authority": "architecture Tom Dyer; coding Claude (Opus 5.5), with ChatGPT Queue Fabric v0.9-dev8 and QueueXtpMonotonicClock; writing Claude (Opus 5.5), rexxos-node-deploy lane",
+ "invariants": [
+  "A trickling request is dropped at its deadline and the next sender is served",
+  "Source binding uses the address libxtp observed for the session",
+  "One receiver manager per process, never one per delivery",
+  "A duplicate delivery puts nothing on the destination queue and takes nothing off",
+  "The receiver renews its manager only with its destination queue empty and never deletes a root"
+ ],
+ "procedure": [
+  "MI: init-grid.c starts /usr/local/bin/rexx /boot/qf-xtp-session-server.rex",
+  "MU: run_mu_foreground.sh queue -> scripts/grid_mu_xtp_server.sh"
+ ],
+ "provenance": [
+  {
+   "artifact": "packages/rexxos_node_deploy_v0.1-dev27/evidence/g6-deadline.log",
+   "sha256": "c0f262e5f53362b183cb0e9ed34692f623355c3cb888f1b07ff0714c2c91bd29",
+   "claim": "trickled request dropped at 1500 ms, next served"
+  },
+  {
+   "artifact": "packages/rexxos_node_deploy_v0.1-dev27/evidence/g6-l2-bridge-tap.log",
+   "sha256": "5e0adede674eb695f4afed47ad396495d5369f1f78aedd93d5ad3dfaeb62ba7d",
+   "claim": "600 deliveries, two MIs on one bridge with a TAP each"
+  },
+  {
+   "artifact": "packages/rexxos_node_deploy_v0.1-dev27/evidence/g6-qualify-30000.log",
+   "sha256": "3869199bb68c9b32df61909cbb39a0cbce16e16c4e7ade68530894587f783b4e",
+   "claim": "30,000 deliveries through QueueXtpRequestHandler; receiver RSS 57 to 445 MB"
+  },
+  {
+   "artifact": "packages/rexxos_node_deploy_v0.1-dev27/tests/qualify/receiver-growth/README.md",
+   "sha256": "10abf4448c1ec7f0bb81314747fcd8279d67596379843a482eea8db6d49b4846",
+   "claim": "receipts account for the receiver growth"
+  },
+  {
+   "artifact": "packages/rexxos_node_deploy_v0.1-dev27/evidence/g6-receiver-per-request-comparison.log",
+   "sha256": "69818a0bb74d66fec9a4a2def348fc159a5d9a2a0ea0f8201dbdab97aab81660",
+   "claim": "per-delivery manager: time grows with every delivery"
+  },
+  {
+   "artifact": "packages/rexxos_node_deploy_v0.1-dev27/evidence/g6-qualify-30000-s1.log",
+   "sha256": "fa45f5c08137c9b2736254032a8582537d82a09125fe13027fb925e0acc2aa66",
+   "claim": "S1 receiver flat over 30,000 sends"
+  },
+  {
+   "artifact": "packages/rexxos_node_deploy_v0.1-dev27/evidence/g6-receiver-s1-60000.log",
+   "sha256": "c8b7d907f52ddeb6414e25df019e9ba0b9ece98b60e74da73744bad98fabf525",
+   "claim": "S1 handler RSS levels at 98 MB over 60,000 frames"
+  }
+ ],
+ "related": [
+  "nd.transport",
+  "nd.noshell"
+ ],
+ "qualification_boundaries": {
+  "status": "open",
+  "field": "S1 is a stopgap until Queue Fabric receipt retirement (ChatGPT); not yet run in the field"
+ }
+}
