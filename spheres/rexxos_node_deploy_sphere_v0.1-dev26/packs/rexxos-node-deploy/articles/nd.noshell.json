@@ -1,0 +1,32 @@
+{
+ "kind": "article",
+ "id": "nd.noshell",
+ "sphere": "rexxos-node-deploy",
+ "version": "0.1-dev26",
+ "title": "No shell anywhere in the MI",
+ "section": "model",
+ "summary": "The job runner (grid-mn-jobs.rex) and the NSH service (GridServices.cls) run their program with ooRexx ADDRESS PATH, which execve()s the program directly with no /bin/sh (strace checked); the job still runs under busybox timeout, exec'd directly; the job environment and folder are set in the runner process for the run and put back. NSH passes its request and answer through arrays, no temporary files. busybox rm -rf through a shell is GridXtpTransport~removeTree (SysFileTree, SysFileDelete, SysRmDir). XTP dev38 XTP.cls (XTPManager runs xtp-admin through ADDRESS COMMAND) is not copied into the MI. installer/verify_image.py refuses ADDRESS SYSTEM or ADDRESS COMMAND in /boot or /opt/rexxos/lib, the qf-xtp-rpc helper, and an XtpSocketProvider.cls older than dev35. ooRexx Unix extensions (rxunixsys: SysChmod, SysStat, SysUmask, SysKill, SysGetpid, SysUname) cover the rest.",
+ "authority": "architecture Tom Dyer; coding Claude (Opus 5.5), with ChatGPT's QueueXtpSessionWire candidate1 and candidate3 request handler; writing Claude (Opus 5.5), rexxos-node-deploy lane",
+ "invariants": [
+  "ADDRESS PATH, never ADDRESS SYSTEM, for a program an MI must run",
+  "A job stdout is .out, stderr .err; the result is .out then .err"
+ ],
+ "procedure": [
+  "python3 grid/installer/verify_image.py --image MI.cpio ... checks no_shell_in_mi_programs"
+ ],
+ "provenance": [
+  {
+   "artifact": "packages/rexxos_node_deploy_v0.1-dev26/evidence/g6-image-grid-dev26.log",
+   "sha256": "6444c5fc595d97daf63036cd144f1336974bb60fba749e119dde02fd1870e058",
+   "claim": "job ran and called the other MI NSH service; no child process"
+  }
+ ],
+ "related": [
+  "nd.receiver",
+  "nd.tests"
+ ],
+ "qualification_boundaries": {
+  "status": "open",
+  "field": "cloud workspace and namespaces only; no field run yet"
+ }
+}
