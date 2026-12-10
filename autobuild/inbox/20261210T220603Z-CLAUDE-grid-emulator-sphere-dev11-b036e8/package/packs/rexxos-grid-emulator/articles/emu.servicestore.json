@@ -1,0 +1,60 @@
+{
+ "kind": "article",
+ "id": "emu.servicestore",
+ "sphere": "rexxos-grid-emulator",
+ "version": "0.1-dev11",
+ "title": "dev10: service state in the Storage Fabric: immutable objects at two sites before the result is journalled",
+ "section": "model",
+ "summary": "Architecture Tom Dyer; coding Claude (Opus 5.5); asked by the IMAP chat (REQ-00009849). A service reads and writes named objects: world~read(name) returns this request own write first, then the committed object, else empty; world~write(name, data) is buffered. Names are letters, digits, - _ . (1 to 100). After handle returns and its effects are confirmed, each write becomes an immutable object SVC.<service>/<name>@<request id>.e<epoch>, sent to two Storage Fabric nodes in two lawful sites and admitted only when StorageReplicaPolicy (2 replicas, 2 sites, 2 failure domains) holds, counting each ACK only while its incarnation stands; then the result is journalled to the backup carrying pointers (name to object and digest), not data; then the client is answered. A reply the client holds always points at data already at two sites. A write whose request never reached the journal leaves an unreferenced object; the request runs again (NONE) or is UNCERTAIN (EXTERNAL) with its writes dropped. After takeover the new live reads every pointed-to object back from a standing node, checks SHA-256, and serves nothing until all are LOADED; with no standing copy it logs LOAD WAITING and waits. The reply digest covers the state string and every pointer digest. Acceptance adds a disk check: each document the reference ends with is on the standing nodes as the newest object from an answered request, right SHA-256, two lawful sites; admissions audited against destroyed incarnations. Passed: service_store.scn (160 requests; London destroyed at r61:stored, Manchester at r105:executed, live killed at r140:committed), service_store_commit.scn (London destroyed at r31:committed), service_store_processes.scn; negative control GRID_NEGATIVE_CONTROL=single-copy fails with LOAD WAITING. Not yet: old versions are not collected; no read-only fast path; catalogue not replicated; one request at a time; partition fenced by epoch.",
+ "authority": "architecture Tom Dyer (9 Dec 2026: MI emulators under an MU emulator, a grid emulator, MU control sockets, a KILL command, faults on the upstream; WHERE and WHAT IP is irrelevant); coding and writing Claude (Opus 5.5), grid chat; JOB ERROR, MI ERROR, StepJob, heartbeat.scn and unit_jobs by Claude (Opus 5.5), Cornerman chat",
+ "invariants": [
+  "A reply the client holds points only at data already at two sites",
+  "Objects are immutable: a write and a takeover cannot disagree about the bytes",
+  "A takeover serves nothing until every pointed-to object is read back and checked"
+ ],
+ "procedure": [
+  "bin/grid-emulator examples/service_store.scn",
+  "GRID_NEGATIVE_CONTROL=single-copy GRID_TIMEOUT=60 bin/grid-emulator examples/service_store_commit.scn"
+ ],
+ "provenance": [
+  {
+   "artifact": "packages/rexxos_grid_emulator_v0.1-dev11/examples/DocStore.cls",
+   "sha256": "44bd2a0ff969520dca4f2131b720ae583d8bd38142a9cd64bb0f39d7c893d349",
+   "claim": "a service with its documents in the Storage Fabric"
+  },
+  {
+   "artifact": "packages/rexxos_grid_emulator_v0.1-dev11/examples/service_store.scn",
+   "sha256": "6aa9f3a52578c15bab99eeeb49765f66a21cfc7c71a98f3251485515c30cbde1",
+   "claim": "three faults"
+  },
+  {
+   "artifact": "packages/rexxos_grid_emulator_v0.1-dev11/examples/service_store_commit.scn",
+   "sha256": "a9c7634e0ef73ddeb13fd2a6faf156bc170dd3f7bedcf7bb795dba31ae5be756",
+   "claim": "site loss after the journal"
+  },
+  {
+   "artifact": "packages/rexxos_grid_emulator_v0.1-dev11/src/GridService.cls",
+   "sha256": "b5afc877a96b49553c11232d974563ecdfc3b4b6e11251baade087db91359284",
+   "claim": "pointers, read, write"
+  },
+  {
+   "artifact": "packages/rexxos_grid_emulator_v0.1-dev11/src/GridEmulator.cls",
+   "sha256": "bbaafbbde4fc4562d175540ac7308a5df1e61cb02d65bb362be03b6bd7e3816a",
+   "claim": "serviceStore, serviceSfAck, serviceLoad"
+  },
+  {
+   "artifact": "packages/rexxos_grid_emulator_v0.1-dev11/bin/grid-emulator.rex",
+   "sha256": "640a12503cb4c58d6d7407f68d64a011c2ed0866227a479209d11e97bbf70f70",
+   "claim": "the disk check"
+  }
+ ],
+ "related": [
+  "emu.service",
+  "emu.bulldozer",
+  "emu.review8"
+ ],
+ "qualification_boundaries": {
+  "status": "dev1 submitted 9 Dec 2026; scenario customer_files.scn PASS locally on ooRexx 5.3.0 with foreign.openssl.crypto",
+  "field": "sandbox only: one ooRexx process, threads per MI"
+ }
+}
