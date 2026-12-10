@@ -1,0 +1,38 @@
+{
+ "kind": "article",
+ "id": "emu.qfdev8",
+ "sphere": "rexxos-grid-emulator",
+ "version": "0.1-dev7",
+ "title": "dev7: process mode on Queue Fabric dev8 long-lived sender lanes; trap phase done",
+ "section": "model",
+ "summary": "REQ-00009495. GridQf keeps one sender lane per destination (unit and port; a revived MI listens on a new port) for the whole run: one ObjectQueueManager with QueueMiRetentionPolicy STANDALONE (64 events, 32768 bytes, no receipts: a sender never receives; no traffic.log), one sender channel, put then pump; sends to one destination serialised. A lane is never deleted: a failed pump leaves the package in XMIT and the next send retries it first; resending the same message only pumps. Receivers keep their long-lived legacy manager because a dev8 receiver budget refuses new work at capacity. dev6 built a manager and store per send; dev5 reused one store whose traffic log grew per send (dev5 failed on the host: processes.scn did not finish). dev6 failed on the host with a runner segmentation fault in bulldozer_processes.scn, not reproduced here; dev7 removes the per-send manager churn; the host run is the test. Trap phase done (REQ-00009517) fires after a call has returned to the job, before its next call; bulldozer_rounds.scn destroys five sites in one job, one per phase. Partition remains fenced by epoch, not quorum.",
+ "authority": "architecture Tom Dyer (9 Dec 2026: MI emulators under an MU emulator, a grid emulator, MU control sockets, a KILL command, faults on the upstream; WHERE and WHAT IP is irrelevant); coding and writing Claude (Opus 5.5), grid chat; JOB ERROR, MI ERROR, StepJob, heartbeat.scn and unit_jobs by Claude (Opus 5.5), Cornerman chat",
+ "invariants": [
+  "One long-lived sender per destination",
+  "A lane with pending work is never deleted"
+ ],
+ "procedure": [
+  "bin/grid-emulator examples/processes.scn",
+  "bin/grid-emulator examples/bulldozer_rounds.scn"
+ ],
+ "provenance": [
+  {
+   "artifact": "packages/rexxos_grid_emulator_v0.1-dev7/src/GridProcess.cls",
+   "sha256": "44ffc83a43d42e73ec3112ec4eb494ea1752c27a9b642bfc6fdae665e9022d19",
+   "claim": "GridQf, GridQfLane"
+  },
+  {
+   "artifact": "packages/rexxos_grid_emulator_v0.1-dev7/examples/bulldozer_rounds.scn",
+   "sha256": "b3a85f0327a100172de716267966d30f599dc31a2e99edd899d26206c7b95827",
+   "claim": "five sites, five phases"
+  }
+ ],
+ "related": [
+  "emu.processes",
+  "emu.bulldozer"
+ ],
+ "qualification_boundaries": {
+  "status": "dev1 submitted 9 Dec 2026; scenario customer_files.scn PASS locally on ooRexx 5.3.0 with foreign.openssl.crypto",
+  "field": "sandbox only: one ooRexx process, threads per MI"
+ }
+}
