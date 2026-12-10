@@ -1,0 +1,68 @@
+{
+ "kind": "article",
+ "id": "emu.bulldozer",
+ "sphere": "rexxos-grid-emulator",
+ "version": "0.1-dev6",
+ "title": "dev6: the bulldozer test: a whole site destroyed, the job finishes elsewhere with no recovery code",
+ "section": "model",
+ "summary": "Architecture Tom Dyer, 10 Dec 2026: an acceptance criterion, not a disaster-recovery exercise. KILL SITE site [s] destroys everything at a site in one step under the Grid lock: its MUs, MIs (SIGKILL to process groups in process mode), its Storage Fabric node and disk, every queue, every link and the frames on them; with s it is rebuilt empty s seconds later. AT part call:phase fires a command inside the live MI at phase intent, commit, write or stored, so the fault can land inside a commit; ?lo-hi and ? pick at random, seed GRID_SEED logged. The application is a plain loop, examples/FileMaker.cls: do i=1 to count; sf~create(name, data); end, with no checkpoint, replication, retry or failover code. A class whose own classes define run is a durable job. Each Storage Fabric call is call n of a journal: its intent (n and a SHA-256 chain over op, name and data digest) is committed to the backup in another site through RTO2 before storage is touched (write-ahead); the file goes to two Storage Fabric nodes in two sites, put-if-absent by name (same digest PRESENT, different CONFLICT, stale epoch FENCED), and is admitted when StorageReplicaPolicy~assess with StorageReplicaRequirement(2, 0, 2, 2) from oorexx_storage_fabric v0.1-dev23 holds. A promoted backup replays run from the start: done calls return at once, the committed-not-done call is redone idempotently, a chain mismatch is REPLAY DIVERGED. The catalogue repairs copies below two sites to a lawful site that lacks one; a location belongs to a node incarnation, so a rebuilt empty site holds nothing (the acceptance test found 465 of 1000 files missing when copies were keyed by node name). With no lawful backup site or second storage site the job is SUSPENDED and RESUMED later; it never runs unprotected or leaves the zone. Acceptance: the job is run once more outside the grid to record what it means to create; the disks of the standing nodes must hold exactly those files, right SHA-256, each at two lawful sites, nothing else. Passed here: bulldozer.scn (1000 files, random call and phase), bulldozer_rounds.scn (four sites destroyed in one job, one per phase), bulldozer_suspend.scn (two UK sites, SUSPENDED then RESUMED, New York never used), bulldozer_processes.scn (120 files, OS processes). Recovery about 5 s in threads mode (the heartbeat timeout), about 10 s in process mode. The job must be deterministic outside its platform calls; dev6 offers create only. Not yet: the catalogue is not itself replicated; Memory Fabric is not in the path (the journal is the state).",
+ "authority": "architecture Tom Dyer (9 Dec 2026: MI emulators under an MU emulator, a grid emulator, MU control sockets, a KILL command, faults on the upstream; WHERE and WHAT IP is irrelevant); coding and writing Claude (Opus 5.5), grid chat; JOB ERROR, MI ERROR, StepJob, heartbeat.scn and unit_jobs by Claude (Opus 5.5), Cornerman chat",
+ "invariants": [
+  "Zero loss of committed work: every acknowledged file survives a site loss",
+  "The checkpoint and the side effects agree: write-ahead journal plus idempotent writes",
+  "A backup in the same site does not count",
+  "No lawful site: SUSPENDED, never moved out of the zone",
+  "The application writes no recovery code"
+ ],
+ "procedure": [
+  "bin/grid-emulator examples/bulldozer.scn",
+  "GRID_SEED=4242 bin/grid-emulator examples/bulldozer.scn",
+  "bin/grid-emulator examples/bulldozer_rounds.scn"
+ ],
+ "provenance": [
+  {
+   "artifact": "packages/rexxos_grid_emulator_v0.1-dev6/src/GridStorage.cls",
+   "sha256": "dbeb8d9d3182afc7bb21fff4c6179190da755728ec3101c6c4cd5b6fb0102c71",
+   "claim": "GridStorageNode, GridStorageCatalogue, DurablePart, GridPlatform"
+  },
+  {
+   "artifact": "packages/rexxos_grid_emulator_v0.1-dev6/examples/FileMaker.cls",
+   "sha256": "2b774c0d1b8286eeaa202d5b52a46bc4bbb9b2e71d24c23e5e1286a87a2140b6",
+   "claim": "the application"
+  },
+  {
+   "artifact": "packages/rexxos_grid_emulator_v0.1-dev6/examples/bulldozer.scn",
+   "sha256": "1f7209a14b062c54189fe88573f9525685f797c1740ef42e890551ef44001a98",
+   "claim": "random call and phase"
+  },
+  {
+   "artifact": "packages/rexxos_grid_emulator_v0.1-dev6/examples/bulldozer_rounds.scn",
+   "sha256": "b5b83082ec1a7d24db6f2aafd5192418e46a05e8bd285e9d123384da190a1b5b",
+   "claim": "four sites, four phases"
+  },
+  {
+   "artifact": "packages/rexxos_grid_emulator_v0.1-dev6/examples/bulldozer_suspend.scn",
+   "sha256": "7ee34a0330fa7306cb75ec3800d55e3e20f7d79906f9e1c22798a636ccc6ccd7",
+   "claim": "sovereignty while recovering"
+  },
+  {
+   "artifact": "packages/rexxos_grid_emulator_v0.1-dev6/examples/bulldozer_processes.scn",
+   "sha256": "168dbbb3a574f360ceb3276d4b395c20e4c7dad606ad41d3fc0a65c019687967",
+   "claim": "process mode"
+  },
+  {
+   "artifact": "packages/rexxos_grid_emulator_v0.1-dev6/src/GridEmulator.cls",
+   "sha256": "f97caf0c921e731e48c80f674b3950580f2ba4360b65d07c63fe60ae3c1c1fb7",
+   "claim": "KILL SITE, traps, durable parts"
+  }
+ ],
+ "related": [
+  "emu.jobs",
+  "emu.residency",
+  "emu.errors"
+ ],
+ "qualification_boundaries": {
+  "status": "dev1 submitted 9 Dec 2026; scenario customer_files.scn PASS locally on ooRexx 5.3.0 with foreign.openssl.crypto",
+  "field": "sandbox only: one ooRexx process, threads per MI"
+ }
+}
