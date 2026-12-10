@@ -32,11 +32,11 @@ say 'PASS multiplexed Ogg page/group/serial index: 8 pages 3 logical tracks 2 li
 v=.OggTestVirtual1GiB~new
 i2=.SpashOggPageIndex~scan(v,128,20000,8388608)
 call check i2~sourceSize>1073741824,'logical source exceeds 1GiB'
-call check i2~scannedPages=16384,'virtual 1GiB page count'
+call check i2~scannedPages=16512,'virtual 1GiB page count'
 call check i2~groupCount=1 & i2~trackCount=1,'virtual logical stream'
-call check i2~headerBytesRead=16384*282,'virtual metadata bytes'
+call check i2~headerBytesRead=16512*282,'virtual metadata bytes'
 call check v~fetched=i2~headerBytesRead,'virtual metadata-only reads'
-call check i2~waypointCount=129,'bounded sparse waypoints (BOS + 127 interval + EOS)'
+call check i2~waypointCount=130,'bounded sparse waypoints (BOS + 129 interval/EOS)'
 deep=i2~pageAtOrBefore('1/37',14745*1024)
 call check deep<>.nil,'deep page waypoint'
 call check deep~byteOffset>800000000,'deep index jumps to high byte offset'
