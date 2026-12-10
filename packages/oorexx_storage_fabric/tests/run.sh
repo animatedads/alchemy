@@ -7,6 +7,7 @@ for t in \
   tests/test_capacity_domains.rex \
   tests/test_catalogue.rex \
   tests/test_authority_persistence.rex \
+  tests/test_data_zoning.rex \
   tests/test_fuse_persistence.rex \
   tests/test_transfer_safety.rex \
   tests/test_disposable_lifecycle.rex \

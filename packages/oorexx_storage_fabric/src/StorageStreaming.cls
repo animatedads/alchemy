@@ -380,6 +380,11 @@
   expose chunkBytes
   use arg transfer, source, sink, checkpointRootArg="", maxChunksArg=0, verifier=.nil
   if transfer==.nil | source==.nil | sink==.nil then return .StorageTransferRunResult~new(.StorageTransferRunStatus~FAILED,0,0,.false,"","MISSING_ARGUMENT")
+  decision=transfer~zoneDecision
+  if \decision~allowed then do
+    transfer~fail(decision~code)
+    return .StorageTransferRunResult~new(.StorageTransferRunStatus~FAILED,0,0,.false,"",decision~code)
+  end
   total=source~sizeBytes
   if transfer~sizeBytes<>total then do
     transfer~fail("SOURCE_SIZE_MISMATCH")
@@ -436,6 +441,13 @@
   sink~openAt(offset,total)
   chunks=0; maxChunks=maxChunksArg+0
   do while offset<total
+    if transfer~governed then do
+      decision=transfer~zoneDecision
+      if \decision~allowed then do
+        source~close; sink~close; transfer~fail(decision~code)
+        return .StorageTransferRunResult~new(.StorageTransferRunStatus~FAILED,offset,chunks,resumed,"",decision~code)
+      end
+    end
     remain=total-offset
     ask=chunkBytes
     if ask>remain then ask=remain
@@ -550,4 +562,4 @@
   if datatype(last,"W")=0 then return -1
   return last+1
 
-::requires "src/StorageFabric.cls"
+::requires "StorageFabric.cls"

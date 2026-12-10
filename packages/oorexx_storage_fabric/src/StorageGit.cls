@@ -64,8 +64,10 @@
 ::attribute chunkBytes get
 
 ::method init
-  expose providerId repositoryUrl branch checkoutRoot vendorId siteId failureDomainId lifecycle chunkBytes gitBinary
-  use arg providerArg, repositoryArg, branchArg="storage-fabric", checkoutArg="", vendorArg="", siteArg="", failureArg="", lifecycleArg=.nil, chunkArg=8388608, gitBinaryArg="/usr/bin/git"
+  expose providerId repositoryUrl branch checkoutRoot vendorId siteId failureDomainId lifecycle chunkBytes gitBinary zones zoneRoute
+  use arg providerArg, repositoryArg, branchArg="storage-fabric", checkoutArg="", vendorArg="", siteArg="", failureArg="", lifecycleArg=.nil, chunkArg=8388608, gitBinaryArg="/usr/bin/git", zonesArg=.nil, routeArg=.nil
+  zones=zonesArg
+  zoneRoute=routeArg
   providerId=providerArg~string~strip
   repositoryUrl=repositoryArg~string~strip
   branch=branchArg~string~strip
@@ -108,10 +110,23 @@
 ::method api
   return .StorageGitBuild~API
 
+::method zoneRoute
+  expose zoneRoute
+  if zoneRoute==.nil then return .nil
+  return zoneRoute~copy
+::method zoneDecision private
+  expose providerId zones zoneRoute
+  use strict arg ref
+  if zones==.nil then return .StorageZoneDecision~new(.false,"ZONE_AUTHORITY_REQUIRED")
+  if zoneRoute==.nil then return .StorageZoneDecision~new(.false,"ZONE_ROUTE_MISSING")
+  if \zoneRoute~hasItem("PROVIDER:"||providerId) then return .StorageZoneDecision~new(.false,"ZONE_TARGET_MISMATCH")
+  return zones~check(ref,zoneRoute)
 ::method store
   expose checkoutRoot chunkBytes branch providerId vendorId siteId failureDomainId lifecycle
   use arg ref, sourcePathArg, observedAtArg=""
   if ref==.nil then return .StorageGitPutResult~new(.false,"MISSING_REF")
+  decision=self~zoneDecision(ref)
+  if \decision~allowed then return .StorageGitPutResult~new(.false,decision~code)
   sourcePath=sourcePathArg~string
   if stream(sourcePath,"c","query exists")="" then return .StorageGitPutResult~new(.false,"SOURCE_NOT_FOUND")
   expected=self~expectedSha256(ref)
@@ -133,6 +148,8 @@
   verifier=.StoragePosixSha256Verifier~new
   chunks=.array~new; offset=0; index=0; written=0; reused=0
   do while offset<size
+    decision=self~zoneDecision(ref)
+    if \decision~allowed then return .StorageGitPutResult~new(.false,decision~code)
     index+=1
     remain=size-offset
     n=chunkBytes
@@ -186,6 +203,8 @@
   commitResult=self~runGit("-C "||qroot||" rev-parse HEAD")
   if \commitResult~ok then return .StorageGitPutResult~new(.false,"GIT_COMMIT_ID_FAILED:"||commitResult~error)
   commitId=word(commitResult~output,1)
+  decision=self~zoneDecision(ref)
+  if \decision~allowed then return .StorageGitPutResult~new(.false,decision~code)
   push=self~runGit("-C "||qroot||" push origin HEAD:refs/heads/"||self~quoteRef(branch))
   if \push~ok then return .StorageGitPutResult~new(.false,"GIT_PUSH_FAILED:"||push~error)
   remote=self~runGit("-C "||qroot||" ls-remote --heads origin "||self~quote("refs/heads/"||branch))
@@ -207,6 +226,8 @@
 ::method materialise
   use arg ref, targetPathArg, commitArg=""
   if ref==.nil then return .StorageGitMaterialiseResult~new(.false,"MISSING_REF")
+  decision=self~zoneDecision(ref)
+  if \decision~allowed then return .StorageGitMaterialiseResult~new(.false,decision~code)
   target=targetPathArg~string
   if target="" then return .StorageGitMaterialiseResult~new(.false,"MISSING_TARGET")
   expected=self~expectedSha256(ref)
@@ -228,6 +249,11 @@
   chunks=manifest["chunkList"]
   total=0
   do entry over chunks
+    decision=self~zoneDecision(ref)
+    if \decision~allowed then do
+      call SysFileDelete target
+      return .StorageGitMaterialiseResult~new(.false,decision~code)
+    end
     fields=.StorageCodec~splitTabs(entry)
     if fields~items<>5 then do; call SysFileDelete target; return .StorageGitMaterialiseResult~new(.false,"MANIFEST_CHUNK_INVALID"); end
     n=fields[3]+0; digest=fields[4]; rel=fields[5]
@@ -255,6 +281,7 @@
 ::method has
   use arg ref, commitArg=""
   if ref==.nil then return .false
+  if \self~zoneDecision(ref)~allowed then return .false
   expected=self~expectedSha256(ref)
   if expected="" then return .false
   ready=self~prepareCheckout
@@ -269,6 +296,10 @@
 
 ::method refresh
   expose checkoutRoot branch
+  use strict arg ref=.nil
+  if ref==.nil then return .StorageGitCommandResult~new(1,"","ZONE_POLICY_MISSING")
+  decision=self~zoneDecision(ref)
+  if \decision~allowed then return .StorageGitCommandResult~new(1,"",decision~code)
   if stream(checkoutRoot,"c","query exists")="" then return self~prepareCheckout
   fetch=self~runGit("-C "||self~quote(checkoutRoot)||" fetch origin "||self~quoteRef(branch))
   if \fetch~ok then return fetch

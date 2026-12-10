@@ -1,0 +1,60 @@
+Storage Fabric secured zoning continuation — 7 December 2026
+Architecture Tom Dyer; implementation and qualification ChatGPT.
+Candidate baseline: unversioned dev21-derived package, prior commit 4e6d29bfc57fb9032248c782b75facd47638b673 (draft PR #152).
+Test environment: isolated Linux ooRexx 5.3.0 r13196; synthetic reference, endpoint records and 8-byte file only.
+No real restricted user/estate bytes, live provider calls, network transfers or live deployment.
+
+PASS full tests/run.sh (89 PASS lines, including data-zoning, local bare Git integration and FUSE3 stub).
+PASS named network context and raw-ingress refusal using Service Descriptors dev2.
+PASS dev9 repair planner, peer-source resolver, Queue Fabric worker, and durable repair payload using instrumentation dev8 and Queue Fabric v0.9-dev6.
+PASS legacy undated and actually expired endpoint evidence denied.
+PASS core peer export-source geography denies a US provider even with both nodes and route GB.
+PASS raw QueueRexx server binding denial (nominal ingress required; base denies).
+PASS estate secured continuation, exact listed versions: Secured Dispatch dev3, Access Roles dev2, Access Permissions v0.2, Alchemy Objects v0.8, Crypto v0.8.5, Foreign Runtime v0.22.6, Runtime Reference v0.4, Institutional Policy v0.8, Security Effect v0.14, Wire UI v0.17.
+The native provider evidence launcher and package test entrypoint were exercised. See transcript below.
+
+Not qualified: actual physical locations; real authenticated QueueRexx message provenance and spool isolation; gateway installation on estate; Security Effect v0.14 irreversible-commit continuation; distributed authority/fencing/anti-rollback; filesystem fsync and sudden-power-loss; dev23/precision1/dev24 line reconciliation; whole-estate inventory/remediation.
+No live admission or assumption of globally compliant estate.
+PASS Crypto v0.8.5 default bridge and native provider startup
+PASS initial authority
+PASS reader role
+PASS admin role
+PASS gateway manager installed
+PASS direct gateway blocked
+PASS stage exact verified classification
+PASS reader cannot alter classification
+PASS denial leaves revision unchanged
+CLASSIFY CLASSIFICATION_COMMITTED
+PASS authorized administrator commits
+PASS classification persisted
+PASS evidence replay denied
+PASS stage proposed widening
+PASS admin cannot widen
+PASS stage mismatched digest
+PASS digest mismatch denied
+PASS non-expiring evidence refused
+PASS permission plus zone admit peer bytes
+PASS forged peer denied
+PASS misbound host peer projection denied
+PASS zone admin not a peer reader
+PASS resource substitution denied
+PASS stage stale revision
+PASS stale authority revision denied
+PASS stage provider move
+PASS attestation committed
+PASS authorized reader cannot read US backing source
+PASS expiry persisted
+PASS revocation staged
+PASS endpoint revoked
+PASS live route invalidated
+PASS admin role revoked
+PASS revoked role denied
+PASS pending update starts
+PASS live guard fenced
+PASS interrupted update restart fails closed
+PASS live fence survives recovery probe
+PASS second writer refused while pending
+PASS stale object guard quarantined
+PASS secured zoning end-to-end
+PROVIDER completed=73 failed=0 crypto.sha256.digest/1=27 crypto.siphash128.mac/1=46
+PASS actual native crypto execution without fallback

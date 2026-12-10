@@ -185,7 +185,7 @@
 /* Guards a StoragePeerService with mesh authority. Reads may be served by
  * ACTIVE/SPARE/REPLAY, but a FORENSIC node is frozen. Peer protocol itself is
  * still StoragePeerService authority. */
-::class StorageMeshPeerService public
+::class StorageMeshPeerService subclass StoragePeerNetworkIngress public
 ::method init
   expose authority delegate
   use strict arg authorityArg,delegateArg
@@ -199,9 +199,12 @@
   expose authority delegate
   use strict arg authenticatedPeerId,request
   if \authority~canServePeerRead then return self~rejected(request,"NODE_FROZEN")
+  if \delegate~isA(.StoragePeerNetworkIngress) then return self~rejected(request,"SECURED_INGRESS_REQUIRED")
   return delegate~handleFrom(authenticatedPeerId,request)
 ::method rejected
   use strict arg request,code
   d=.directory~new; d["status"]="ERROR"; d["code"]=code
   if request<>.nil then if request~isA(.Directory) then if request~hasIndex("request_id") then d["request_id"]=request["request_id"]
   return d
+
+::requires "StoragePeer.cls"

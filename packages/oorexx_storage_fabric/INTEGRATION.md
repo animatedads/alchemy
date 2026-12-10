@@ -193,7 +193,7 @@ deploy/fuse-soak.sh /mnt/storage 0
 
 ## QueueRexx peer carrier
 
-When a QueueRexx peer relationship already exists, `StoragePeerQueueRexxBinding` creates isolated STORAGE service routes with `bindServiceRoute()`. Storage does not create another socket or trust relationship. The server binds the route's authenticated peer node to the Storage request `from_node`; mismatches fail as `PEER_IDENTITY_MISMATCH`.
+When a QueueRexx peer relationship already exists, `StoragePeerQueueRexxBinding` creates isolated STORAGE service routes with `bindServiceRoute()`. Storage does not create another socket or trust relationship. The zoning candidate requires host-bound `StoragePeerSecuredIngress`, and the separately authenticated peer must match the Storage request `from_node`. Raw service binding fails `SECURED_INGRESS_REQUIRED`. Actual per-peer queue provenance/isolation and persistent spool residency must be attested before field activation.
 
 For an ED209 qualification checkout, first set the dependency `REXX_PATH` and target-compatible Foreign Runtime/Crypto bridge environment, then run:
 
@@ -201,7 +201,7 @@ For an ED209 qualification checkout, first set the dependency `REXX_PATH` and ta
 deploy/peer-queuerexx-preflight.sh
 ```
 
-That compiles both qualification helpers and proves QueueRexx's default SHA-256 digest provider is usable. A target may report the accelerated Foreign Runtime provider or the pure-ooRexx fallback; transport/application qualification decides whether the latter is acceptable for the intended workload.
+That compiles the helpers and checks QueueRexx's default SHA-256 digest provider. The raw server helper now exits before opening a queue/socket; this preflight is not zoning admission. A target may report the accelerated Foreign Runtime provider or the pure-ooRexx fallback; transport/application qualification decides whether the latter is acceptable for the intended workload.
 
 ## RexxOS mesh + estate sockets + intentions (dev18)
 

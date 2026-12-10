@@ -176,11 +176,13 @@
 ::class StorageFabricMeshSource public
 ::attribute events get
 ::method init
-  expose base manager authority policy events sequence fallbackRequirement
+  expose base manager authority policy events sequence fallbackRequirement zones
   use strict arg identityArg, managerArg, nodeIdArg="", authorityArg=.nil, fallbackRequirementArg=.nil
   if identityArg==.nil | managerArg==.nil then raise syntax 88.900 array("STORAGE_INSTRUMENTATION_IDENTITY_MANAGER_REQUIRED")
   manager=managerArg; authority=authorityArg; fallbackRequirement=fallbackRequirementArg
-  policy=.StorageReplicaPolicy~new
+  zones=.StorageZoneBook~new
+  if authority<>.nil then if authority~hasMethod("ZONES") then zones=authority~zones
+  policy=.StorageReplicaPolicy~new(zones)
   base=.StorageFabricInstrumentationSource~new(identityArg,managerArg,nodeIdArg)
   events=.StorageFabricMeshEvents~new(identityArg)
   sequence=0
@@ -200,7 +202,7 @@
   return fallbackRequirement
 
 ::method appendProtectionSamples private
-  expose manager policy
+  expose manager policy zones
   use strict arg samples,observedAt
   objects=manager~catalogue~all
   objectCount=0; protected=0; degraded=0; policyMissing=0; durable=0
@@ -211,7 +213,7 @@
   do object over objects
     objectCount+=1
     req=self~replicaRequirement(object)
-    if req==.nil then policyMissing+=1
+    if req==.nil | zones~policy(object~ref)==.nil then policyMissing+=1
     else do
       assessment=policy~assess(object,req)
       if assessment~satisfied then protected+=1
@@ -229,6 +231,7 @@
       if loc~safetyClass=.StorageSafetyClass~SAFE then safe+=1
       else if loc~safetyClass=.StorageSafetyClass~DISPOSABLE then disposable+=1
       if loc~countsAsDurable then do
+        if \zones~checkLocation(object~ref,loc)~allowed then iterate
         durable+=1
         if loc~vendorId<>"" then vendors[loc~vendorId]=1
         if loc~siteId<>"" then sites[loc~siteId]=1

@@ -109,3 +109,11 @@ promoted into a durable replica merely because transfer succeeded.
 This is the concrete consumer seam for MU↔MI Storage networking. XTP named
 service admission and carrier selection remain owned below `StoragePeerClient`;
 repair code contains no L2/raw36/UDP/IP/port authority.
+
+Critical continuation: read arch.storage-fabric.data-zoning. Storage/Memory Fabric must apply the same object-residency policy and verified route footprint.
+
+Secured zoning continuation: immutable peer/resource binding, evidence expiry, non-widening classification, pending-update quarantine and estate Secured Dispatch are part of the same hard eligibility contract.
+
+Canonical zoning release candidate: `packages/oorexx_storage_fabric_v0.1-dev24-zoning1`. Require peer contract /2, sealed dev4 session, live commit evidence, effective zoning reads and bounded route expiry. See package qualification and remaining rollout gates.
+
+2026-12-08 dev24-zoning2: REQ-00008837 sibling-import compatibility; 92 core, 61 secured under both Crypto versions, 181 native crypto operations zero failures per secured run, 8/256 MiB real-file incremental hash reference equality and stable peak RSS. Static doctrine only; no field deployment or accepted Autobuild publication.

@@ -8,24 +8,33 @@ req=.StorageReplicaRequirement~new(2,2,2,2)
 
 sameProvider=.FakeGitProvider~new("git-same","VENDOR-A","SITE-A","VENDOR-A/SITE-A")
 betterProvider=.FakeGitProvider~new("git-better","VENDOR-B","SITE-B","VENDOR-B/SITE-B")
-sameDest=.StorageGitRepairDestination~new(sameProvider,999)
-betterDest=.StorageGitRepairDestination~new(betterProvider,1)
+zones=.StorageZoneBook~new
+zones~putPolicy(.StorageZonePolicy~new(ref~objectId,ref~digest,"GB DE","test-policy"))
+do id over .array~of("PROVIDER:local-a","NODE:node-a","STAGE:local","PROVIDER:git-same","PROVIDER:git-better","ROUTE:git")
+  zones~putEndpoint(.StorageZoneEndpoint~new(id,"GB","test",(.DateTime~new~ticks+3600)))
+end
+zones~putEndpoint(.StorageZoneEndpoint~new("PROVIDER:git-us","US","test",(.DateTime~new~ticks+3600)))
+usProvider=.FakeGitProvider~new("git-us","VENDOR-C","SITE-C","VENDOR-C/SITE-C")
+usDest=.StorageGitRepairDestination~new(usProvider,99999,.array~of("PROVIDER:git-us","ROUTE:git"))
+sameDest=.StorageGitRepairDestination~new(sameProvider,999,.array~of("PROVIDER:git-same","ROUTE:git"))
+betterDest=.StorageGitRepairDestination~new(betterProvider,1,.array~of("PROVIDER:git-better","ROUTE:git"))
 resolver=.FakeSourceResolver~new(.true)
-planner=.StorageRepairDestinationPlanner~new(resolver,.array~of(sameDest,betterDest))
-result=planner~repair(obj,req,.directory~new)
-call assert result~ok,"planner repaired"
-call assert result~value~providerId="git-better","policy gain beats preference"
-assessment=.StorageReplicaPolicy~new~assess(obj,req)
+planner=.StorageRepairDestinationPlanner~new(resolver,.array~of(usDest,sameDest,betterDest),.nil,zones,.array~of("STAGE:local"))
+repaired=planner~repair(obj,req,.directory~new)
+call assert repaired~ok,"planner repaired"
+call assert repaired~value~providerId="git-better","policy gain beats preference"
+assessment=.StorageReplicaPolicy~new(zones)~assess(obj,req)
 call assert assessment~satisfied,"requirement satisfied after admitted replica"
 call assert betterProvider~storeCount=1,"better provider stored once"
 call assert sameProvider~storeCount=0,"same-domain provider not selected"
+call assert usProvider~storeCount=0,"US provider denied despite higher preference"
 
 obj2=.StorageObject~new(ref,"repair-test-2",100,"application/octet-stream")
 obj2~addLocation(locA)
 resolver2=.FakeSourceResolver~new(.false)
-planner2=.StorageRepairDestinationPlanner~new(resolver2,.array~of(betterDest))
+planner2=.StorageRepairDestinationPlanner~new(resolver2,.array~of(betterDest),.nil,zones,.array~of("STAGE:local"))
 failed=planner2~repair(obj2,req,.directory~new)
-call assert \\failed~ok,"unverified source rejected"
+call assert \failed~ok,"unverified source rejected"
 call assert failed~code="SOURCE_NOT_VERIFIED","unverified source code"
 
 say "PASS Storage repair destination planner semantic smoke"
@@ -33,7 +42,7 @@ exit 0
 
 assert: procedure
   use strict arg condition,label
-  if \\condition then do
+  if \condition then do
     say "FAIL" label
     exit 1
   end
@@ -44,6 +53,9 @@ assert: procedure
   expose verified
   use strict arg verifiedArg
   verified=verifiedArg
+::method zoneRoute
+  use strict arg object,payload
+  return .array~of("PROVIDER:local-a","NODE:node-a","STAGE:local")
 ::method resolve
   expose verified
   use strict arg object,payload

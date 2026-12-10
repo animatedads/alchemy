@@ -14,9 +14,14 @@ end
 call stream src,'c','close'
 size=stream(src,'c','query size')+0
 
-ref=.StorageRef~new('test:streaming-object')
+ref=.StorageRef~new('test:streaming-object',"sha256:"||.StoragePosixSha256Verifier~new~digestFile(src))
 loc=.StorageLocation~new('local-test',src,'posixfs:test',.StorageLocationState~AVAILABLE)
-t1=.StorageTransfer~new('stream-xfer-1',ref,loc,'local-target',dst,size)
+zones=.StorageZoneBook~new
+zones~putPolicy(.StorageZonePolicy~new(ref~objectId,ref~digest,"GB","synthetic-test"))
+zones~putEndpoint(.StorageZoneEndpoint~new("PROVIDER:"||loc~providerId,"GB","synthetic-test",(.DateTime~new~ticks+3600)))
+zones~putEndpoint(.StorageZoneEndpoint~new("PROVIDER:local-target","GB","synthetic-test",(.DateTime~new~ticks+3600)))
+guard=.StorageZoneTransferGuard~new(zones,ref,.array~of("PROVIDER:"||loc~providerId,"PROVIDER:local-target"))
+t1=.StorageTransfer~new('stream-xfer-1',ref,loc,'local-target',dst,size,guard)
 source1=.StorageLocalFileByteSource~new(src)
 sink1=.StorageLocalFileByteSink~new(dst)
 engine=.StorageResumableTransferEngine~new(65536)
@@ -30,7 +35,7 @@ call assertTrue stream(ck||'.a','c','query exists')<>'' | stream(ck||'.b','c','q
 call assertTrue stream(dst,'c','query size')+0>=partial,'partial sink persisted'
 
 /* Fresh objects simulate process restart. */
-t2=.StorageTransfer~new('stream-xfer-1',ref,loc,'local-target',dst,size)
+t2=.StorageTransfer~new('stream-xfer-1',ref,loc,'local-target',dst,size,guard)
 source2=.StorageLocalFileByteSource~new(src)
 sink2=.StorageLocalFileByteSink~new(dst)
 verifier=.StoragePosixSha256Verifier~new
@@ -43,7 +48,7 @@ call assertTrue left(r2~verificationRef,7)='sha256:','verification ref'
 call assertEq size,stream(dst,'c','query size')+0,'target exact size'
 
 /* Reopening the same completed checkpoint performs no byte copy. */
-t3=.StorageTransfer~new('stream-xfer-1',ref,loc,'local-target',dst,size)
+t3=.StorageTransfer~new('stream-xfer-1',ref,loc,'local-target',dst,size,guard)
 r3=engine~copy(t3,.StorageLocalFileByteSource~new(src),.StorageLocalFileByteSink~new(dst),ck,0,verifier)
 call assertEq .StorageTransferRunStatus~COMPLETED,r3~status,'completed checkpoint reusable'
 call assertEq 0,r3~chunks,'no recopy after verified checkpoint'

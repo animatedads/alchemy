@@ -1,0 +1,83 @@
+{
+  "kind": "article",
+  "id": "arch.storage-fabric.data-zoning",
+  "sphere": "storage-fabric",
+  "version": "0.3-continuation-20261208-dev24-zoning2",
+  "title": "Mandatory data residency zoning across Storage and Memory Fabric",
+  "authority": "project-doctrine",
+  "summary": "Storage authority maintains object digest-bound allowed countries and verified endpoint/route footprints. Residency is hard eligibility, before durability, speed, locality or cost. Missing classification or route evidence denies movement. Memory Fabric and Job-to-Node must consume the same policy model, not invent separate geography.",
+  "topics": [
+    "data zoning",
+    "residency",
+    "jurisdiction",
+    "EU",
+    "UK",
+    "Memory Fabric",
+    "Job-to-Node",
+    "Security Manager",
+    "provider",
+    "repair"
+  ],
+  "invariants": [
+    "UK-only GB and EU-only are distinct sets; explicit EU+UK permits only their configured union. GLOBAL must be explicit; unknown endpoint evidence always fails closed.",
+    "Every receiving, processing, cache, staging, backup, replication, logging and data-handling transport footprint is covered by authenticated endpoint evidence; provider and hostname are not jurisdiction.",
+    "An out-of-zone replica is recorded but cannot count as durable protection or justify eviction of the last compliant replica.",
+    "Output policy is the intersection of all input restrictions; never relax a policy through derivation, cache, dedup, failover or temporary storage.",
+    "Persist zoning authority with catalogue authority; recovered old authority must quarantine policies, not resurrect revoked permissions. Check policy before transfer, resume, chunks and commit.",
+    "Memory Fabric checks stable block identity and digest/generation at allocation, read/write, migration and spill; Queue Fabric carries references and policy identity, not payload. Job-to-Node rejects an ineligible jurisdiction before ranking.",
+    "Only security-authorised estate identity may classify data, register route evidence or revoke it. Requester-supplied country and routes are never authority.",
+    "Do not deploy mixed-version or raw unguarded providers. Gate Security Manager permissions, isolate Git repositories by compatible zone, and attest actual provider footprints. No live rollout until closure and field evidence.",
+    "Endpoint evidence carries a positive expiry; expired or legacy undated evidence grants no access even for GLOBAL. The serving peer's underlying export source is part of the route, not merely its node name.",
+    "Classification and evidence mutations are protected estate methods; the host stages exact, revision-bound one-use evidence. A restrictive policy cannot be widened by ordinary administration. A pending update suspends live zoning and restart admission until the exact committed state is recovered.",
+    "Network ingress must use host-bound Secured Dispatch, with the actual peer and immutable resource bound; raw peer service or unsigned geography cannot authorize data. Queue spools need explicit footprints and authenticated per-peer provenance.",
+    "Single resident journal and native crypto qualified. Security Effect v0.14 continuation/commit bridge and current Permission Authority exercised through synthetic host evidence; authentic production origin binding, distributed fencing, durable replay and verified live provider admission remain mandatory rollout gates.",
+    "Remote peer contract /2 is mandatory; filter incompatible or unknown records before search, locate, page or fanout; redact ineligible replica locations and pin both catalogue revision and zoning generation. No downgrade to /1.",
+    "Secured Dispatch dev4 sealed authorization sessions bind the actual peer or protected catalogue collection; commitment requires current Security Effect allow, current Permission Authority allow and exact staged-state SHA-256 plus operation revision. Missing authority fails closed.",
+    "Effective book reads exclude expired and suspended records. Lease issuers must cap lease end at earliest policy and endpoint expiry. Recorded journal views are host-only and not authorization.",
+    "Installed package directories resolve sibling ::requires by leaf filename; no assumption that a package root is on the deployment namespace path.",
+    "File digests must use bounded incremental native hashing in the admitted data-handling footprint, never an unqualified remote hash provider. An external one-shot digest fallback is not implicitly eligible."
+  ],
+  "procedure": [
+    "Classify on ingest; missing policy quarantines the object.",
+    "Bind actual source, destination and intermediaries to authoritative endpoint records.",
+    "Require current policy for every object-bearing operation and re-evaluate before movement/resume.",
+    "Reject unknown or incompatible routes; choose another eligible destination or leave work blocked.",
+    "Derive output restrictions, persist policy and re-assess before durable admission.",
+    "Apply only validated evidence through protected authority operations. Reject expired, stale-revision or replayed evidence, digest substitution and policy widening.",
+    "Fence the live book during mutation; never clear a pending marker by hand. Reconcile through the trusted authority before serving bytes.",
+    "At commitment consume current host-bound continuation and invocation evidence; compare exact resulting state before reopening admission. On uncertainty retain pending fence and quarantine."
+  ],
+  "provenance": [
+    {
+      "artifact": "packages/oorexx_storage_fabric_v0.1-dev24-zoning2",
+      "member": "src/StorageZoning.cls",
+      "claim": "Digest-bound policy, expiring endpoint evidence, effective read and route expiry fences",
+      "sha256": "c38e0f0d8c708074ae52328f1dc3f41746e6ecc7d53f56a8de93f0e394481ff7"
+    },
+    {
+      "artifact": "packages/oorexx_storage_fabric_v0.1-dev24-zoning2",
+      "member": "src/StorageZoneSecured.cls",
+      "claim": "Sealed dev4 authorization session, protected surfaces and mandatory native commit bridge",
+      "sha256": "83c2c7dc1cd8b2542465a0b9c206ea87675fc65874a24d2c77a82849b9329e06"
+    },
+    {
+      "artifact": "packages/oorexx_storage_fabric_v0.1-dev24-zoning2",
+      "member": "src/StorageAuthority.cls",
+      "claim": "Resident pending update fence and quarantine recovery",
+      "sha256": "ad46b7163a85d84e881c210a15486cf9b9ad4337a67314abdcc7b991d1661ae8"
+    },
+    {
+      "artifact": "packages/oorexx_storage_fabric_v0.1-dev24-zoning2",
+      "member": "src/StoragePeer.cls",
+      "claim": "Peer /2, policy-gated catalogue discovery, replica redaction and pinned fanout",
+      "sha256": "de67195aa0541339341e32e66abc43e8f3efa809ab404d7214477146aa78d28a"
+    },
+    {
+      "artifact": "packages/oorexx_storage_fabric_v0.1-dev24-zoning2",
+      "member": "tests/test_storage_native_file_hash.rex",
+      "claim": "Isolated namespace real-file bounded read, native SHA-256 and identity fence qualification",
+      "sha256": "bb7001813d08aa4ab76c609c6347781ab18780b6c243317c314b00be6256deaf"
+    }
+  ],
+  "selectors": []
+}

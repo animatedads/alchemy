@@ -4,7 +4,9 @@ c=.StoragePeerQueueRexxBinding~bindClient(mesh,"B","A")
 call ok c~ok,"client route binds"
 call ok mesh~lastService="STORAGE.REQUEST.A","client service id"
 call ok mesh~lastSecurity="STORAGE","Storage security domain"
-s=.StoragePeerQueueRexxBinding~bindServer(mesh,"A","A",.StoragePeerService~new("B"))
+raw=.StoragePeerQueueRexxBinding~bindServer(mesh,"A","A",.StoragePeerService~new("B"))
+call ok \raw~ok & raw~code="SECURED_INGRESS_REQUIRED","raw peer service rejected"
+s=.StoragePeerQueueRexxBinding~bindServer(mesh,"A","A",.StoragePeerNetworkIngress~new)
 call ok s~ok,"server route binds"
 call ok mesh~lastService="STORAGE.REPLY.A","server service id"
 say "PASS Storage peer QueueRexx service-route adapter contract"
