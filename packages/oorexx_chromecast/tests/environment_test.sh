@@ -25,6 +25,7 @@ cd "$ROOT/tests"
 "$REXX" test_mdns_codec.rex
 "$REXX" test_device_objects.rex
 "$REXX" test_cast_live_probe.rex
+"$REXX" test_discovery_collector.rex
 
 echo "== live environment gate =="
 if [[ -n "${CAST_TARGET_IP:-}" ]]; then
