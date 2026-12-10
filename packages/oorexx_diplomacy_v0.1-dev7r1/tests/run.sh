@@ -44,6 +44,7 @@ sha256sum "$work"/PRESS-DIRECTED.log "$work"/PRESS-DIRECTED-replay.log "$work"/P
 rexx review/game_audit.rex 5 1000 RICH "$work/audit"
 # Step 7 offline: provider protocol, isolation, one game year and replay.
 rexx tests/player.rex "$work"
+rexx tests/engine_boundary.rex
 sha256sum "$work"/PLAYER.log "$work"/PLAYER-replay.log
 # Trusted transport has no real network; fake curl verifies stdin and argv.
 mkdir "$work/fake-bin"
