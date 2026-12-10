@@ -1,0 +1,323 @@
+{
+  "schema": "oorexx.foreign/0.14",
+  "library": {
+    "provider": "native",
+    "names": [
+      "libcrypto.so.3",
+      "libcrypto.so"
+    ],
+    "threading": "thread-safe",
+    "affinity": "none"
+  },
+  "functions": {
+    "keyctx": {
+      "symbol": "EVP_PKEY_CTX_new_id",
+      "return": {
+        "type": "pointer",
+        "object": "EVP_PKEY_CTX",
+        "ownership": "owned",
+        "destructor": "EVP_PKEY_CTX_free"
+      },
+      "args": [
+        "i32",
+        "pointer"
+      ]
+    },
+    "keyinit": {
+      "symbol": "EVP_PKEY_keygen_init",
+      "return": "i32",
+      "args": [
+        "pointer"
+      ]
+    },
+    "keybits": {
+      "symbol": "EVP_PKEY_CTX_set_rsa_keygen_bits",
+      "return": "i32",
+      "args": [
+        "pointer",
+        "i32"
+      ]
+    },
+    "keygen": {
+      "symbol": "EVP_PKEY_keygen",
+      "return": "i32",
+      "args": [
+        "pointer",
+        {
+          "name": "key",
+          "type": "pointer",
+          "direction": "out",
+          "pointerDepth": 2,
+          "object": "EVP_PKEY",
+          "ownership": "owned",
+          "destructor": "EVP_PKEY_free"
+        }
+      ]
+    },
+    "certnew": {
+      "symbol": "X509_new",
+      "return": {
+        "type": "pointer",
+        "object": "X509",
+        "ownership": "owned",
+        "destructor": "X509_free"
+      },
+      "args": []
+    },
+    "version": {
+      "symbol": "X509_set_version",
+      "return": "i32",
+      "args": [
+        "pointer",
+        "long"
+      ]
+    },
+    "serial": {
+      "symbol": "X509_get_serialNumber",
+      "return": {
+        "type": "pointer",
+        "object": "ASN1_INTEGER",
+        "ownership": "borrowed"
+      },
+      "args": [
+        "pointer"
+      ]
+    },
+    "setserial": {
+      "symbol": "ASN1_INTEGER_set",
+      "return": "i32",
+      "args": [
+        "pointer",
+        "long"
+      ]
+    },
+    "notbefore": {
+      "symbol": "X509_getm_notBefore",
+      "return": {
+        "type": "pointer",
+        "object": "ASN1_TIME",
+        "ownership": "borrowed"
+      },
+      "args": [
+        "pointer"
+      ]
+    },
+    "notafter": {
+      "symbol": "X509_getm_notAfter",
+      "return": {
+        "type": "pointer",
+        "object": "ASN1_TIME",
+        "ownership": "borrowed"
+      },
+      "args": [
+        "pointer"
+      ]
+    },
+    "adjust": {
+      "symbol": "X509_gmtime_adj",
+      "return": "pointer",
+      "args": [
+        "pointer",
+        "long"
+      ]
+    },
+    "pubkey": {
+      "symbol": "X509_set_pubkey",
+      "return": "i32",
+      "args": [
+        "pointer",
+        "pointer"
+      ]
+    },
+    "subject": {
+      "symbol": "X509_get_subject_name",
+      "return": {
+        "type": "pointer",
+        "object": "X509_NAME",
+        "ownership": "borrowed"
+      },
+      "args": [
+        "pointer"
+      ]
+    },
+    "nameadd": {
+      "symbol": "X509_NAME_add_entry_by_txt",
+      "return": "i32",
+      "args": [
+        "pointer",
+        "utf8",
+        "i32",
+        "bytes",
+        "i32",
+        "i32",
+        "i32"
+      ]
+    },
+    "issuer": {
+      "symbol": "X509_set_issuer_name",
+      "return": "i32",
+      "args": [
+        "pointer",
+        "pointer"
+      ]
+    },
+    "extnew": {
+      "symbol": "X509V3_EXT_conf_nid",
+      "return": {
+        "type": "pointer",
+        "object": "X509_EXTENSION",
+        "ownership": "owned",
+        "destructor": "X509_EXTENSION_free"
+      },
+      "args": [
+        "pointer",
+        "pointer",
+        "i32",
+        "utf8"
+      ]
+    },
+    "extadd": {
+      "symbol": "X509_add_ext",
+      "return": "i32",
+      "args": [
+        "pointer",
+        "pointer",
+        "i32"
+      ]
+    },
+    "sha256": {
+      "symbol": "EVP_sha256",
+      "return": {
+        "type": "pointer",
+        "object": "EVP_MD",
+        "ownership": "borrowed"
+      },
+      "args": []
+    },
+    "certsign": {
+      "symbol": "X509_sign",
+      "return": "i32",
+      "args": [
+        "pointer",
+        "pointer",
+        "pointer"
+      ]
+    },
+    "writekey": {
+      "symbol": "PEM_write_bio_PrivateKey",
+      "return": "i32",
+      "args": [
+        "pointer",
+        "pointer",
+        "pointer",
+        "pointer",
+        "i32",
+        "pointer",
+        "pointer"
+      ]
+    },
+    "writecert": {
+      "symbol": "PEM_write_bio_X509",
+      "return": "i32",
+      "args": [
+        "pointer",
+        "pointer"
+      ]
+    },
+    "check_key": {
+      "symbol": "X509_check_private_key",
+      "return": "i32",
+      "args": [
+        "pointer",
+        "pointer"
+      ]
+    },
+    "check_ca": {
+      "symbol": "X509_check_ca",
+      "return": "i32",
+      "args": [
+        "pointer"
+      ]
+    },
+    "bio_s_mem": {
+      "symbol": "BIO_s_mem",
+      "return": {
+        "type": "pointer",
+        "object": "BIO_METHOD",
+        "ownership": "borrowed"
+      },
+      "args": []
+    },
+    "bio_new": {
+      "symbol": "BIO_new",
+      "return": {
+        "type": "pointer",
+        "object": "BIO",
+        "ownership": "owned",
+        "destructor": "BIO_free"
+      },
+      "args": [
+        "pointer"
+      ]
+    },
+    "bio_ctrl": {
+      "symbol": "BIO_ctrl",
+      "return": "long",
+      "args": [
+        "pointer",
+        "i32",
+        "long",
+        "pointer"
+      ]
+    },
+    "bio_read": {
+      "symbol": "BIO_read",
+      "return": "i32",
+      "args": [
+        "pointer",
+        "pointer",
+        "i32"
+      ]
+    },
+    "time_current": {
+      "symbol": "X509_cmp_current_time",
+      "return": "i32",
+      "args": [
+        "pointer"
+      ]
+    },
+    "time_compare": {
+      "symbol": "ASN1_TIME_compare",
+      "return": "i32",
+      "args": [
+        "pointer",
+        "pointer"
+      ]
+    },
+    "writepub": {
+      "symbol": "PEM_write_bio_PUBKEY",
+      "return": "i32",
+      "args": [
+        "pointer",
+        "pointer"
+      ]
+    },
+    "set_ext_ctx": {
+      "symbol": "X509V3_set_ctx",
+      "return": "void",
+      "args": [
+        "pointer",
+        "pointer",
+        "pointer",
+        "pointer",
+        "pointer",
+        "i32"
+      ]
+    },
+    "openssl_version_num": {
+      "symbol": "OpenSSL_version_num",
+      "return": "u64",
+      "args": []
+    }
+  }
+}

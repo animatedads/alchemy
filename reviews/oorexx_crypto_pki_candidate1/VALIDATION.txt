@@ -1,0 +1,9 @@
+PASS native RSA generation, CA/mail/TLS PEM and invalid inputs
+mail.pem: OK
+tls.pem: OK
+Key is valid
+PASS: expected refusal: openssl verify -x509_strict -purpose smimesign -verify_email wrong@example.test -CAfile ca.pem mail.pem
+PASS: expected refusal: openssl verify -x509_strict -purpose sslserver -verify_hostname wrong.test -CAfile ca.pem tls.pem
+PASS: expected refusal: openssl verify -x509_strict -purpose sslserver -CAfile ca.pem mail.pem
+PASS: expected refusal: openssl verify -x509_strict -purpose smimesign -CAfile ca.pem tls.pem
+PASS strict X.509 native PKI qualification
