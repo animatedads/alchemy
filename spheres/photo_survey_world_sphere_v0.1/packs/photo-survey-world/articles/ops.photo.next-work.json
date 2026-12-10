@@ -1,17 +1,18 @@
 {
   "kind": "article",
   "id": "ops.photo.next-work",
-  "version": "0.2",
+  "version": "0.3",
   "sphere": "photo-survey-world",
   "title": "Next implementation gates",
-  "summary": "Advance from orientation evidence to metric multi-view reconstruction while rebasing shared dependencies explicitly and preserving the survey/provider authority boundary.",
+  "summary": "Dev22 now supplies explicit feature tracks and a Maths-backed translation solver; the next gates are native execution and binding real room correspondences before solving chimney/alcove geometry.",
   "authority": "project-authoritative",
   "procedure": [
-    "Bind persistent structural corner/edge identities across the indoor views.",
-    "Use Maths-backed camera geometry and measured room constraints to solve camera translations/stations.",
+    "Run the exact dev22 `tests/test_camera_translation.rex` under an estate ooRexx runtime and record PASS/FAIL; do not inherit dev21 qualification.",
+    "Bind persistent structural corner/edge identities across the six indoor views using explicit Photo World observations rather than automatic semantic guesses.",
+    "Feed those real correspondences into the dev22 translation solver with accepted intrinsics/orientations and measured room constraints to solve camera stations.",
     "Solve left/right alcove breakpoints and chimney projection depth under the authoritative chimney-breast topology.",
     "Reject solutions that require distorting measured constraints or silently reclassifying their endpoint meaning.",
-    "Requalify Photo World numerical use against canonical Maths v0.19 before changing the dev21 v0.14 lock.",
+    "Requalify Photo World numerical use against the last qualified canonical Maths v0.19 before changing the dev21 v0.14 lock; track current v0.20 candidate separately until qualified.",
     "Reconcile the Photo World/Physics seam against canonical Physics World dev50.2 and preserve its NOT RUN qualification distinction.",
     "Move future Python-provider crossings to alchemy_oorexxpython_upstream_adapter_v0.2 / upstream ooRexxPython; do not extend the retired Macrospace native line.",
     "Qualify the replacement Python bridge on the upstream-required ooRexx runtime before claiming equivalence to the dev21 Macrospace crossing.",
@@ -19,10 +20,10 @@
   ],
   "provenance": [
     {
-      "artifact": "oorexx_photo_world_v0.1-dev21.zip",
-      "sha256": "ab63a8fcd453623cc371ccfda71f60588256260251d6f71deb338a6e85b97707",
-      "member": "IMAGE_GEOMETRY.md",
-      "claim": "Current image-geometry state and unresolved translation gate."
+      "artifact": "oorexx_photo_world_v0.1-dev22.zip",
+      "sha256": "bb8242c85da6ff39378b73a640da1401a9e1bcb0832e19899082bf897cd87787",
+      "member": "CORRESPONDENCE_SOLVER.md",
+      "claim": "Translation-solver infrastructure and explicit remaining real-correspondence gate."
     },
     {
       "artifact": "packages/alchemy_oorexxpython_upstream_adapter_v0.2/UPSTREAM_ADOPTION.md",
@@ -30,11 +31,11 @@
     },
     {
       "artifact": "packages/oorexx_maths/README.md",
-      "claim": "Current reusable mathematics baseline."
+      "claim": "Current Maths v0.20 candidate and v0.19 qualified baseline context."
     },
     {
       "artifact": "packages/oorexx_physics_world/VERSION.txt",
-      "claim": "Current physical-world source baseline."
+      "claim": "Current physical-world source baseline dev50.2."
     }
   ]
 }

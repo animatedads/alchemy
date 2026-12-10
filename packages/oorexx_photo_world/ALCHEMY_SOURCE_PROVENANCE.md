@@ -1,30 +1,17 @@
 # Alchemy source provenance: `oorexx_photo_world`
 
-- Source delivery: `oorexx_photo_world_v0.1-dev21.zip`
-- Delivery SHA-256: `ab63a8fcd453623cc371ccfda71f60588256260251d6f71deb338a6e85b97707`
-- Delivery size: 1,102,144 bytes
-- Current Library status: `Photo World v0.1-dev21` / `CURRENT_LIBRARY` (Project Alchemy Package Register v0.4, 2026-10-09)
-- Published text/source files from delivery: 96
-- Embedded dependency ZIPs omitted from Git source: 6
-- Generated binary diagnostics omitted from Git source: 1
+- Current development delivery: `oorexx_photo_world_v0.1-dev22.zip`
+- Delivery SHA-256: `bb8242c85da6ff39378b73a640da1401a9e1bcb0832e19899082bf897cd87787`
+- Library path: `/oorexx_photo_world_v0.1-dev22.zip`
+- Qualification state: standards/archive gates PASS; native dev22 camera-translation regression NOT RUN in the ChatGPT container.
+- Last fully native-qualified delivery: `oorexx_photo_world_v0.1-dev21.zip`, SHA-256 `ab63a8fcd453623cc371ccfda71f60588256260251d6f71deb338a6e85b97707`.
 
-## Omitted sealed dependency snapshots
+## Source authority
 
-The release ZIP carries exact dependency snapshots for reproducibility. They remain external package authorities and are not duplicated into Git source:
+Git source carries the dev22 correspondence/translation solver, regression and qualification metadata. The release ZIP retains dev21's exact sealed dependency snapshots for reproducibility; those copies do not become source authority and are not duplicated into Git.
 
-- `deps/oorexx_maths_v0.14.zip`
-- `deps/oorexx_physics_world_v0.1-dev46.zip`
-- `deps/oorexx_python_macrospace_poc_v0.31.6.zip`
-- `deps/alchemy_objects_v0.8.2-semantic-target.zip`
-- `deps/alchemy_foreign_object_v0.2.zip`
-- `deps/oorexx_crypto_v0.8.3.zip`
+Current estate source has moved to Maths v0.20 candidate (v0.19 last qualified canonical baseline recorded by the sphere), Physics World dev50.2, and the upstream ooRexxPython adapter v0.2. dev22 deliberately does not silently rebase those dependencies.
 
-Their exact release hashes remain recorded in `compatibility-lock.json`, `DEPENDENCIES.md`, and the release manifest/qualification evidence.
+## Estate applicability
 
-## Omitted generated binary file
-
-- `output/indoor_room_topology.png` — generated diagnostic; the deterministic SVG source is committed.
-
-## Repository-only evidence
-
-`qualification/oorexx_photo_world_v0.1-dev21.receipt.json` is the post-build sidecar receipt for the exact final ZIP. It is committed beside source for audit but is not a member of the ZIP, avoiding circular artifact identity.
+The dev22 delta has no MI/MU placement, Queue/Storage Fabric, XTP, LDAP, HTTPS or service-failover path. Grid emulator v0.1-dev8 was checked and is not an applicable execution harness for this solver-only change; native ooRexx execution of `tests/test_camera_translation.rex` is the outstanding executable gate.

@@ -1,4 +1,4 @@
-# ooRexx Photo Survey World v0.1-dev21
+# ooRexx Photo Survey World v0.1-dev22
 
 Geometry-first multi-photo world reconstruction. Photographs are independent calibrated observations of one world; they are never pixel-stitched into a panorama.
 
@@ -192,3 +192,11 @@ This still does **not** dimension the chimney breast or alcoves. It supplies the
 missing structured image-geometry evidence needed for the next stage: persistent
 corner/line correspondences and camera translations against the corrected
 central-chimney/two-alcove topology.
+
+## dev22 — persistent feature tracks and camera translation
+
+Dev22 implements the next metric reconstruction gate without introducing automatic feature guessing. `SurveyFeatureTrack` binds one persistent point identity to explicit per-photo image observations. `SurveyCameraTranslationSolver` takes known 3-D points, image pixels, fixed camera intrinsics and fixed orientation, forms the perpendicular point-to-ray normal equations, and delegates the 3x3 solve to ooRexx Maths.
+
+The solve returns a non-mutating `SurveyCameraTranslationSolution`; applying the position to a camera is a separate explicit action. This preserves the evidence/authority distinction: a numerical solve is not itself permission to rewrite survey state.
+
+The current room's chimney/alcove breakpoints are still unresolved. Dev22 provides the station-solve infrastructure needed once persistent corner correspondences are explicitly bound across the room views; it does not invent those correspondences from LSD lines. See `CORRESPONDENCE_SOLVER.md` and `QUALIFICATION_DEV22.md`.

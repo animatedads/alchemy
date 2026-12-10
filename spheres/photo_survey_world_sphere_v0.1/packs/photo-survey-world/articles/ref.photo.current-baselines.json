@@ -1,29 +1,30 @@
 {
   "kind": "article",
   "id": "ref.photo.current-baselines",
-  "version": "0.2",
+  "version": "0.3",
   "sphere": "photo-survey-world",
   "title": "Current baselines and dependency drift",
-  "summary": "Photo World dev21 remains the qualified Library authority while current Maths, Physics and Python-bridge source heads are tracked as explicit requalification candidates.",
+  "summary": "Photo World dev22 is the current development candidate while dev21 remains the last fully native-qualified baseline; newer Maths, Physics and Python-bridge heads remain explicit requalification work.",
   "authority": "project-authoritative",
   "baselines": {
     "photo_world": {
-      "version": "0.1-dev21",
-      "artifact": "oorexx_photo_world_v0.1-dev21.zip",
-      "sha256": "ab63a8fcd453623cc371ccfda71f60588256260251d6f71deb338a6e85b97707",
-      "status": "CURRENT_QUALIFIED_LIBRARY"
+      "development_candidate": "0.1-dev22",
+      "candidate_artifact": "oorexx_photo_world_v0.1-dev22.zip",
+      "candidate_sha256": "bb8242c85da6ff39378b73a640da1401a9e1bcb0832e19899082bf897cd87787",
+      "candidate_status": "LIBRARY_UPLOADED_STATIC_PASS_NATIVE_NOT_RUN",
+      "last_native_qualified": "0.1-dev21",
+      "last_native_qualified_sha256": "ab63a8fcd453623cc371ccfda71f60588256260251d6f71deb338a6e85b97707"
     },
     "maths": {
       "dev21_qualified": "0.14",
-      "current_canonical": "0.19",
-      "current_sha256": "cf92eac71498450fb688569328833b33b122942de89450a4022d9d824c778f40",
-      "current_qualification": "666 PASS under ooRexx r13196 with documented skips/not-run lanes",
-      "status": "REQUALIFICATION_REQUIRED_BEFORE_PHOTO_REBASE"
+      "last_canonical_qualified": "0.19",
+      "current_source": "0.20-candidate",
+      "status": "PHOTO_REQUALIFICATION_REQUIRED_BEFORE_DEPENDENCY_LOCK_CHANGE"
     },
     "physics_world": {
       "dev21_qualified": "0.1-dev46",
       "current_canonical": "0.1-dev50.2",
-      "current_qualification": "dev50.2 source/regression committed; r13196 and package-wide gate NOT RUN",
+      "current_qualification": "dev50.2 source/regression committed; relevant Photo integration not qualified",
       "status": "REQUALIFICATION_REQUIRED_BEFORE_PHOTO_REBASE"
     },
     "python_bridge": {
@@ -34,40 +35,44 @@
       "runtime_gate": "ooRexx 5.3.0 r13265+ for upstream thread tests",
       "status": "MIGRATION_AND_REQUALIFICATION_REQUIRED"
     },
+    "grid_emulator": {
+      "current_estate": "rexxos_grid_emulator v0.1-dev8",
+      "dev22_applicability": "NOT_APPLICABLE_TO_CAMERA_TRANSLATION_SOLVER_DELTA"
+    },
     "oorexx": {
       "dev21_qualification_runtime": "5.3.0-r13196",
-      "upstream_python_thread_gate": "5.3.0-r13265+",
-      "status": "RUNTIME_SPLIT_MUST_BE_RESOLVED_EXPLICITLY"
+      "dev22_local_state": "NO_INTERPRETER_IN_CHATGPT_CONTAINER",
+      "upstream_python_thread_gate": "5.3.0-r13265+"
     }
   },
   "invariants": [
     "A newer package does not silently replace an exact qualified dependency.",
     "Sealed dependency snapshots are reproducibility material, not source authority.",
     "A retired bridge may remain historical qualification evidence without remaining development authority.",
-    "NOT RUN dependency qualification cannot be inherited as PASS by Photo World."
+    "NOT RUN dependency or dev22 runtime qualification cannot be inherited as PASS."
   ],
   "provenance": [
     {
-      "artifact": "oorexx_photo_world_v0.1-dev21.zip",
-      "sha256": "ab63a8fcd453623cc371ccfda71f60588256260251d6f71deb338a6e85b97707",
-      "member": "compatibility-lock.json",
-      "claim": "Exact dev21 qualified dependency lock."
+      "artifact": "oorexx_photo_world_v0.1-dev22.zip",
+      "sha256": "bb8242c85da6ff39378b73a640da1401a9e1bcb0832e19899082bf897cd87787",
+      "member": "QUALIFICATION_DEV22.md",
+      "claim": "Current dev22 development candidate and qualification boundary."
     },
     {
       "artifact": "packages/oorexx_maths/README.md",
-      "claim": "Current canonical Maths v0.19 baseline."
+      "claim": "Current v0.20 candidate source and v0.19 qualification context."
     },
     {
       "artifact": "packages/oorexx_physics_world/VERSION.txt",
-      "claim": "Current canonical Physics World v0.1-dev50.2 source version."
-    },
-    {
-      "artifact": "packages/oorexx_physics_world/VALIDATION_DEV50_2.txt",
-      "claim": "dev50.2 source/regression evidence and explicit NOT RUN qualification gates."
+      "claim": "Current Physics World v0.1-dev50.2 source version."
     },
     {
       "artifact": "packages/alchemy_oorexxpython_upstream_adapter_v0.2/UPSTREAM_ADOPTION.md",
       "claim": "Current upstream Python bridge adoption and retirement of Macrospace native development line."
+    },
+    {
+      "artifact": "spheres/rexxos_grid_emulator_sphere_v0.1-dev8",
+      "claim": "Current estate grid emulator scope and version."
     }
   ]
 }

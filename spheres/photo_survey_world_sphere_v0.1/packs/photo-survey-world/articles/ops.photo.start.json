@@ -1,25 +1,42 @@
 {
-  "kind":"article",
-  "id":"ops.photo.start",
-  "version":"0.1",
-  "sphere":"photo-survey-world",
-  "title":"Start here: current Photo Survey World state",
-  "summary":"Photo Survey World dev21 is the current Library head. It reconstructs one world from independent photo observations and keeps model/provider output subordinate to explicit survey evidence and Maths-backed geometry.",
-  "authority":"project-authoritative",
-  "current_baseline":{
-    "artifact":"oorexx_photo_world_v0.1-dev21.zip",
-    "sha256":"ab63a8fcd453623cc371ccfda71f60588256260251d6f71deb338a6e85b97707",
-    "semantic_api":"photo-survey-world/0.1",
-    "runtime":"Open Object Rexx 5.3.0 r13196 Internal Test Version"
+  "kind": "article",
+  "id": "ops.photo.start",
+  "version": "0.2",
+  "sphere": "photo-survey-world",
+  "title": "Start here: current Photo Survey World state",
+  "summary": "Photo Survey World dev22 is the current development candidate in Library and Git source; dev21 remains the last fully native-qualified release. dev22 adds explicit persistent point tracks and a Maths-backed camera-translation solve without changing room authority or provider boundaries.",
+  "authority": "project-authoritative",
+  "current_development_candidate": {
+    "artifact": "oorexx_photo_world_v0.1-dev22.zip",
+    "sha256": "bb8242c85da6ff39378b73a640da1401a9e1bcb0832e19899082bf897cd87787",
+    "semantic_api": "photo-survey-world/0.1",
+    "qualification": "STATIC_AND_ARCHIVE_PASS_NATIVE_DEV22_NOT_RUN"
   },
-  "invariants":[
+  "last_native_qualified_baseline": {
+    "artifact": "oorexx_photo_world_v0.1-dev21.zip",
+    "sha256": "ab63a8fcd453623cc371ccfda71f60588256260251d6f71deb338a6e85b97707",
+    "runtime": "Open Object Rexx 5.3.0 r13196 Internal Test Version"
+  },
+  "invariants": [
     "One world, multiple independent camera observations; never pixel-stitch photographs into panorama truth.",
     "Measured constraints outrank monocular/model-derived evidence.",
     "Maths owns reusable mathematics; Photo World owns survey meaning.",
     "Foreign providers submit evidence and cannot mutate SurveyWorld.",
-    "Unknown geometry remains unknown rather than being filled with plausible dimensions."
+    "Unknown geometry remains unknown rather than being filled with plausible dimensions.",
+    "A numerical camera-translation solution is non-mutating until explicitly applied."
   ],
-  "provenance":[
-    {"artifact":"oorexx_photo_world_v0.1-dev21.zip","sha256":"ab63a8fcd453623cc371ccfda71f60588256260251d6f71deb338a6e85b97707","member":"README.md","claim":"Current Photo Survey World implementation and dev21 scope."}
+  "provenance": [
+    {
+      "artifact": "oorexx_photo_world_v0.1-dev22.zip",
+      "sha256": "bb8242c85da6ff39378b73a640da1401a9e1bcb0832e19899082bf897cd87787",
+      "member": "CORRESPONDENCE_SOLVER.md",
+      "claim": "Dev22 persistent correspondence and translation-solver design."
+    },
+    {
+      "artifact": "oorexx_photo_world_v0.1-dev21.zip",
+      "sha256": "ab63a8fcd453623cc371ccfda71f60588256260251d6f71deb338a6e85b97707",
+      "member": "QUALIFICATION_DEV21.md",
+      "claim": "Last fully native-qualified Photo World baseline."
+    }
   ]
 }

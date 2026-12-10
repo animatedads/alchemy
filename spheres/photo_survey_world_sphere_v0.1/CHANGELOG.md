@@ -14,3 +14,12 @@
 - Current canonical Physics World source is v0.1-dev50.2; its dev50.2 journal preflight record is source/regression evidence with r13196/package-wide execution still NOT RUN.
 - The historical Macrospace v0.31.x native development line is retired. Future Photo World Python-provider work must target the upstream ooRexxPython adapter rather than creating or advancing a competing native bridge.
 - Upstream ooRexxPython thread qualification currently requires ooRexx 5.3.0 r13265+, so the existing Photo World r13196 qualification cannot be treated as proof of the replacement bridge.
+
+## 2026-12-10 dev22 camera-translation increment
+- Added `SurveyFeatureTrack` for explicit persistent image-point identity across photographs.
+- Added a non-mutating, Maths-backed camera-translation solver from known 3-D point/image-point correspondences; applying a solution is an explicit domain action.
+- Added a synthetic ooRexx regression but records it NOT RUN in the ChatGPT container because no interpreter is installed there.
+- The final dev22 ZIP passes the standards enforcer with zero errors and the same six reviewed private-method warnings; ZIP integrity and 108-entry manifest verification pass.
+- Uploaded `oorexx_photo_world_v0.1-dev22.zip` to Library, SHA-256 `bb8242c85da6ff39378b73a640da1401a9e1bcb0832e19899082bf897cd87787`.
+- Grid emulator dev8 was checked and is not an applicable harness for this solver-only delta because no MI/MU, Fabric, XTP, LDAP, HTTPS or failover path changed.
+- Current Maths source has advanced to a v0.20 candidate while v0.19 remains the last canonical qualified baseline named by this sphere; dev22 does not silently rebase its sealed v0.14 dependency.
