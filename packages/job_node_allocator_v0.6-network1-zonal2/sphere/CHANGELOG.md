@@ -19,3 +19,7 @@ Added data-zone hard constraint and authority/lease contract.
 ## 0.4 candidate (2026-12-07)
 
 New JobNodeRoleSurfaceFactory and standard ApplicationAuthorization dev4 credential-bound protected PLAN/ALLOCATE/CHECK/RENEW/RELEASE; fixed job and owner, actual role scope bound by trusted host, raw network disabled; additional immutable country ceiling on every route footprint; data policy remains hard. Current role/binding zonal metadata does not fall back to unzoned compilation. Dynamic zonal admission API and live worker integration pending.
+
+## Next candidate — review only (2026-12-10)
+
+REQ-00008403: shared StorageZoneBook candidate11 routeExpiryMillis caps lease validity over every actual endpoint, with a pinned live book generation and fresh current-lease horizon verification. Missing, expired, revoked or suspended authority fails closed. Explicit renewal is required when the previous lease exceeds the new horizon. See REVIEW_EXPIRY.md in the package for dependency pin, new test entries and unqualified status. Not yet published; no test results or new sphere version claimed.
