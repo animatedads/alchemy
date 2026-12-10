@@ -1,0 +1,24 @@
+{
+  "schema": "alchemy.autobuild.integration/0.3",
+  "package": {"name": "slam450_archive_preflight_replay", "version": "0.1", "kind": "oorexx"},
+  "working_directory": ".",
+  "environment": {
+    "set": {
+      "SLAM450_ARCHIVE_DIR": "${REPO_ROOT}/packages/oorexx_slam450_v0.92/evidence/v092_races/v92D_haiku_wing_seat_45046"
+    },
+    "rexx_path": {
+      "mode": "replace",
+      "entries": [
+        "${PACKAGE_ROOT}/src",
+        "${REPO_ROOT}/packages/slam450_safety_preflight_v0.2/src"
+      ],
+      "require_entries": true
+    },
+    "require_dirs": ["SLAM450_ARCHIVE_DIR"]
+  },
+  "tests": [
+    {"name": "archive_fixture_onboard_observations", "argv": ["rexx", "tests/test_archive_fixture450.rex"], "timeout_seconds": 60},
+    {"name": "archive_real_haiku_wing_collision_replay", "argv": ["rexx", "tests/test_archive_full450.rex"], "timeout_seconds": 60}
+  ],
+  "publish": {"tree": {"source": ".", "path": "packages/slam450_archive_preflight_replay_v0.1"}}
+}
