@@ -1,0 +1,52 @@
+2026-12-09T18:50:39Z [deploy0] node ed209t: ubuntu 24.04 (debian), x86_64; mode APPLY
+2026-12-09T18:50:39Z [deploy0] ooRexx already installed at /opt/rexxos/oorexx
+[deploy] INFO  node ed209t on ubuntu 24.04 (debian) x86_64 init=systemd cpu=intel - mode APPLY
+[deploy] INFO  == step grid: RexxOS grid MU and MIs (machine install candidate3-g5)
+[deploy] INFO    NOTE room: 12623 MB free under /var/lib, 7685 MB memory, 2 cpus, kvm 0
+[deploy] INFO    CHANGE grid work folder /var/lib/rexxos-deploy/grid
+[deploy] INFO    CHANGE remove an older unpacked kit
+[deploy] INFO    CHANGE unpack the grid kit (candidate3-g5)
+[deploy] INFO    CHANGE kit marker
+[deploy] INFO    CHANGE build the native XTP helper here
+[deploy] INFO    CHANGE remove an older stage
+[deploy] INFO    CHANGE build the host stage for MU-ED209T
+[deploy] INFO    CHANGE MI memory 256 MB in the stage host.env
+[deploy] INFO    CHANGE stage manifest: the files it lists, hashed again
+[deploy] INFO    CHANGE stage LAYERS.txt
+[deploy] INFO    CHANGE stage to owner only
+[deploy] INFO    CHANGE install and activate release ed209t-g6i (units not started)
+[deploy] INFO    CHANGE restart rexxos-mu-l2 on release ed209t-g6i (not enabled)
+[deploy] INFO    CHANGE start rexxos-mu-queue (not enabled)
+[deploy] INFO    CHANGE start rexxos-mi@MN1-ED209T (not enabled)
+[deploy] INFO    CHANGE start rexxos-mi@MN2-ED209T (not enabled)
+[deploy] INFO    CHANGE start rexxos-mi@MN3-ED209T (not enabled)
+[deploy] INFO    CHANGE start rexxos-mu-forwarder (not enabled)
+[deploy] INFO    apply: grid work folder /var/lib/rexxos-deploy/grid
+[deploy] INFO    apply: remove an older unpacked kit
+[deploy] INFO    apply: unpack the grid kit (candidate3-g5)
+[deploy] INFO    apply: kit marker
+[deploy] INFO    apply: build the native XTP helper here
+[deploy] INFO    apply: remove an older stage
+[deploy] INFO    apply: build the host stage for MU-ED209T
+[deploy] INFO    apply: MI memory 256 MB in the stage host.env
+[deploy] INFO    apply: stage manifest: the files it lists, hashed again
+[deploy] INFO    apply: stage LAYERS.txt
+[deploy] INFO    apply: stage to owner only
+[deploy] INFO    apply: install and activate release ed209t-g6i (units not started)
+[deploy] INFO    apply: restart rexxos-mu-l2 on release ed209t-g6i (not enabled)
+[deploy] INFO    apply: start rexxos-mu-queue (not enabled)
+[deploy] INFO    apply: start rexxos-mi@MN1-ED209T (not enabled)
+[deploy] INFO    apply: start rexxos-mi@MN2-ED209T (not enabled)
+[deploy] INFO    apply: start rexxos-mi@MN3-ED209T (not enabled)
+[deploy] INFO    apply: start rexxos-mu-forwarder (not enabled)
+[deploy] INFO    MI MN1-ED209T: unit active, registered 1, heartbeat acks 1, crypto foreign.openssl.crypto, MI links 2/2
+[deploy] INFO    MI MN2-ED209T: unit active, registered 1, heartbeat acks 1, crypto foreign.openssl.crypto, MI links 2/2
+[deploy] INFO    MI MN3-ED209T: unit active, registered 1, heartbeat acks 1, crypto foreign.openssl.crypto, MI links 2/2
+[deploy] INFO    bridge rexxos-xtp0 up: 3 of 3 TAPs attached, 6 rexxos units active
+[deploy] INFO    GRID: every MI registered with heartbeat acks, MI-to-MI links up
+[deploy] INFO  == summary ed209t APPLY
+[deploy] INFO    grid      DONE 18 change(s)
+EXIT 0
+== /tmp/rehearse-units/rexxos-mu-forwarder.log (rehearsal stub journal)
+GRID_CARRIER_PLAN_VALID routes=3 remote_mus=0 raw36_peers=0 udp_peers=0 udp_port=0 native_enabled=1
+GRID_XTP_FORWARDER_READY iface=rexxos-xtp0 mac=02:52:00:01:00:01 routes=3 carriers=l2,raw36 udp_port=0
