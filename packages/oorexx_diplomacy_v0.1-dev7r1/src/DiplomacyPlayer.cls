@@ -42,10 +42,11 @@
   started = time('E')
   signal on syntax name engineFault
   reply = engine~invoke(system,input)
-  signal off syntax
   elapsed = time('E')-started
+  reply = playerEngineReply(reply)
   parsed = playerEmpty(reply['STATUS'])
   if parsed['STATUS'] == 'OK' then parsed = diplomacyPlayerParse(reply['TEXT'],kind)
+  signal off syntax
   journal~audit('PLAYER_CALL|'gameId~c2x'|'seed'|'view['YEAR']'|'view['PHASE']'|'power'|'round'|'engine~profile~identity~c2x'|'hashes[power]'|'system~c2x'|'input~c2x'|'reply['TEXT']~c2x'|'parsed['STATUS']'|'reply['INPUT_TOKENS']'|'reply['OUTPUT_TOKENS']'|'elapsed'|'parsed['OTHER']~c2x)
   if parsed['STATUS'] == 'OK' & parsed['HAS_MEMORY'] then do
     capped = diplomacyMailCap(parsed['MEMORY'],8000)
@@ -117,6 +118,44 @@ engineFault:
   return '2026-11-27'
 ::method module_lastChanged
   return self~class~module_lastChanged
+
+::routine playerEngineReply
+  -- A runtime (including a non-LLM runtime) returns untrusted data. Do not
+  -- allow malformed fields into the operator journal or private memory.
+  -- Keep valid visible text and usage even when the envelope is rejected.
+  use strict arg raw
+  clean = .directory~new
+  clean['STATUS'] = 'BAD_RESPONSE'
+  clean['TEXT'] = ''
+  clean['INPUT_TOKENS'] = '-'
+  clean['OUTPUT_TOKENS'] = '-'
+  if \raw~isA(.directory) then return clean
+  valid = .true
+  if raw~hasIndex('TEXT') then do
+    if raw['TEXT']~isA(.string) then clean['TEXT'] = raw['TEXT']
+    else valid = .false
+  end
+  else valid = .false
+  do field over .array~of('INPUT_TOKENS','OUTPUT_TOKENS')
+    if raw~hasIndex(field) then do
+      value = raw[field]
+      if value~isA(.string) then do
+        if value == '-' then iterate
+        if value \== '' & value~verify('0123456789') = 0 then do
+          clean[field] = value
+          iterate
+        end
+      end
+    end
+    valid = .false
+  end
+  if \raw~hasIndex('STATUS') then return clean
+  status = raw['STATUS']
+  if \status~isA(.string) then return clean
+  if \.array~of('OK','BAD_RESPONSE','ERROR','TIMEOUT')~hasItem(status) then return clean
+  if status == 'OK' then if clean['INPUT_TOKENS'] == '-' | clean['OUTPUT_TOKENS'] == '-' then valid = .false
+  if valid then clean['STATUS'] = status
+  return clean
 
 ::routine playerEmpty
   use strict arg status
