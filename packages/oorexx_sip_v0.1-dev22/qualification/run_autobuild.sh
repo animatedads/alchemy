@@ -20,6 +20,7 @@ export LD_LIBRARY_PATH="$work/sip/build:$work/rtp/build:$OOREXX_ROOT/lib:$P/oore
 export REXX_PATH="$ROOT/src:$P/oorexx_rtp_v0.1-dev8/src:$P/oorexx_socket_provider/src:$P/oorexx_ldap_identity_v0.1-dev9/src:$P/oorexx_secret_broker_v0.2/src:$P/alchemy_objects_v0.8/src:$P/oorexx_crypto_v0.8.5/src:$P/oorexx_rasenfalcon_auth_roles_v0.1-dev2/src:$P/runtime_reference_v0.4/src:$P/oorexx_foreign_runtime_v0.22.6/rexx:$P/oorexx_instrumentation_mesh/src:$ROOT/tests/logging_stub:$OOREXX_ROOT/bin:$P/alchemy_secured_dispatch_v0.1-dev6/src:$P/oorexx_access_roles_v0.1-dev3/src:$P/oorexx_access_permissions_v0.2/src:$P/institutional_policy_v0.8/src:$P/security_effect_v0.14/src:$P/wire_ui_server_v0.17/src:$P/oorexx_memory_fabric_xtp_candidate8/vendor/storage-zoning"
 "$REXX" -v
 cd "$ROOT/tests"
+"$REXX" service_lifecycle_probe.rex
 for test in twinkle_register_fixture.rex twinkle_options_fixture.rex ldap_credential_provider_probe.rex logging_auth_trace_probe.rex registration_inspector_probe.rex logging_observability_probe.rex peer_lifecycle_probe.rex transaction_retransmit_probe.rex invite_ack_timer_probe.rex; do
   "$REXX" "$test"
 done
