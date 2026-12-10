@@ -4,19 +4,22 @@
   "version": "0.1",
   "sphere": "apron-slam",
   "title": "Apron SLAM qualification and unclosed gates",
-  "summary": "Synthetic ooRexx regression qualification only. No validated real plate-reading probability or independently surveyed camera calibration.",
+  "summary": "Dev4 native synthetic baseline: 147/147 PASS (11 Nov). Dev5 uncertainty-envelope extension committed 10 Dec; 5 static source checks and 6 sphere static checks PASS, new native ooRexx tests NOT_RUN.",
   "authority": "test-report",
   "invariants": [
     "Synthetic perfect-fit regression does not validate camera calibration from a real fixed camera.",
     "Residual rankings are not probabilities and may not be described as match likelihoods.",
     "The initial reference glyph experiments depend on permitted local non-distributed font usage; no generated face/plate/source images are published.",
     "Canonical MathsBootstrap runtime linkage, rolling shutter, optical distortion, MP4 access-unit seek qualification and real labelled ground-truth character recall remain open.",
-    "No Gopher runtime sphere registration is claimed from a Git folder alone."
+    "No Gopher runtime sphere registration is claimed from a Git folder alone.",
+    "A favourable geometric sampling verdict requires all comparably fitting camera/road hypotheses to remain within frame and pass stroke/motion gates; it is not registration likelihood.",
+    "At least two independently surveyed road stations separated by 2 metres are necessary but do not independently certify full 6DoF calibration."
   ],
   "procedure": [
     "Run all native ooRexx Apron SLAM synthetic test groups under the r13196 interpreter.",
     "Independently run static Gopher pack cross-reference tests and document the branch/SHA tested.",
     "Qualify MathsBootstrap dependency with the complete accepted Maths source and pin that revision.",
-    "Calibrate camera intrinsics and physical road anchors before evaluating plate-character recall on controlled consenting footage."
+    "Calibrate camera intrinsics and physical road anchors before evaluating plate-character recall on controlled consenting footage.",
+    "Run tests/test_sampling_envelope.rex and tests/test_sampling_envelope_guards.rex under a qualified interpreter; compare to independently held-out camera/plate imagery only in an authorised ephemeral test."
   ]
 }
