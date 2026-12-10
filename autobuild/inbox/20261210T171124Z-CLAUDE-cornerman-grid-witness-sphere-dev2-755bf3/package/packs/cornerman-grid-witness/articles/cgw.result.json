@@ -1,0 +1,32 @@
+{
+ "id": "cgw.result",
+ "section": "result",
+ "title": "Result: kill at step 9, promoted from 9, identical to the unsplit run",
+ "summary": "On the Cornerman sandbox, 10 Dec 2026, three runs in a row. SMOKE: two UK readers equal the reference (rows=512 mapped=512 missing=0 withheld=207); the US reader refused before any attachment. GRID: KILL MI-LON (by scenario) at step 9; MI-EDI NO HEARTBEAT after 5.4 s and PROMOTED from committed step 9; NEW BACKUP on MI-MAN; FINISHED at step 32, each step committed once by MI-LON then MI-EDI; PASS FR UK-RESIDENT rows=512 mapped=512 missing=0 withheld=207 = the unsplit, undisturbed run; the UK-RESIDENT probe to MI-NYC REFUSED at the hub; AUDIT UK-RESIDENT items on non-UK MIs: 0. Witness: MI-LON read 10 row pages and MI-EDI 23 (page 10 twice: the step MI-LON had read but not committed), both read the map, 0 non-UK reads, the bag released to 0 bytes. The digest differs between runs because Cornerman's handles are random per run; each run is compared with its own unsplit reference. Autobuild: submission 20261210T170114Z-CLAUDE-cornerman-grid-witness-dev2-b015ae.",
+ "invariants": [
+  "A step read but not committed is read again by the promoted MI: at-least-once reads, exactly-once commits"
+ ],
+ "procedure": [
+  "grep PASS on the run_tests.sh output"
+ ],
+ "related": [
+  "cgw.run",
+  "cgw.limits"
+ ],
+ "provenance": [
+  {
+   "artifact": "packages/oorexx_cornerman_grid_witness_v0.1-dev2/README.md",
+   "sha256": "fe2b674da38e3fafa080291e95d8a2143c807719bebbb7aac5a1a34442b1bc6d",
+   "claim": "the result as recorded"
+  },
+  {
+   "artifact": "packages/oorexx_cornerman_grid_witness_v0.1-dev2/fronted_grid.scn",
+   "sha256": "89b05d3e7a6ba3133b4b50575204babc785e4208d8f943141b07fbabe984eda8",
+   "claim": "the expectations the run met"
+  }
+ ],
+ "kind": "article",
+ "sphere": "cornerman-grid-witness",
+ "version": "0.1-dev2",
+ "authority": "architecture Tom Dyer; coding and writing Claude (Opus 5.5), Cornerman chat, 10 Dec 2026"
+}
