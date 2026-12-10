@@ -1022,7 +1022,10 @@ journalReplayFailure:
       headers = queueManager~payloadCodec~decode(row[5])
       payload = queueManager~payloadCodec~decode(row[6])
       publication = .QueueRetainedPublication~new(row[4], row[2], row[3], payload, headers, row[7], self~truth(row[8]), row[9], row[10], row[11], row[12], row[13])
-      if \publication~isExpired(queueManager~timeSource) then retained[self~retainedKey(publication~topicName, publication~topicString)] = publication
+      key = self~retainedKey(publication~topicName, publication~topicString)
+      /* An expired newer observation must not resurrect an older value. */
+      if publication~isExpired(queueManager~timeSource) then ignore = retained~remove(key)
+      else retained[key] = publication
     end
     when tag = "TOPICCLEAR" then do
       if row~items < 3 then return .false
