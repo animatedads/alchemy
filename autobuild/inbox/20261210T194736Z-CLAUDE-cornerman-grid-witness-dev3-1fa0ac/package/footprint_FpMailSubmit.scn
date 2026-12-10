@@ -1,0 +1,18 @@
+MODE processes noshell memory 512
+# footprint_FpMailSubmit.scn -- oorexx_cornerman_grid_witness v0.1-dev3 (GW18).  Architecture: Tom Dyer.
+# Coding: Claude (Fable 5.2), Cornerman chat, 10 Dec 2026.  rexxos_grid_emulator v0.1-dev8, unchanged.
+# Two MIs, each its own OS process.  The job holds Cornerman's remote-submission mail element (CornermanMailSubmit.cls, dev18).
+MU MU-A uk-london
+MU MU-B uk-manchester
+MI MI-A MU-A
+MI MI-B MU-B
+LINK MU-A MU-B
+JOB FP uk-london FpMailSubmit.cls FpMailSubmit footprint_steps.txt ANY 1 1 grant=CornermanMailSubmit.cls
+AT FP.P1 2 NSH @live processes
+TIMEOUT 200
+EXPECT SPAWN MI-A incarnation 1: OS process
+EXPECT NSH processes: 1 process(es) in this MI (own PID namespace)
+EXPECT PASS FP ANY steps=14
+EXPECT-NOT SECURITY NOTE
+EXPECT-NOT JOB ERROR
+EXPECT-NOT FAIL
