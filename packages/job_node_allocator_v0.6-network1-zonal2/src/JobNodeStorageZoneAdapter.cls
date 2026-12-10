@@ -18,8 +18,9 @@
   return wordpos(country,.StorageZoneCountries~known)>0
 ::method constraintFor
   expose book
-  use strict arg ref
+  use strict arg ref,expectedGeneration=.nil
   generation=book~generation
+  if expectedGeneration\==.nil then if expectedGeneration\==generation then raise syntax 88.900 array("Storage zone generation changed")
   p=book~policy(ref)
   if p==.nil then raise syntax 88.900 array("Storage zone policy missing or changed digest")
   if p~global then countries=.StorageZoneCountries~known
@@ -51,10 +52,12 @@
   expose book
   use strict arg request,capability,executionIds,memoryIds,storageIds,transitIds,routeMode,validUntil,proofRef,expectedGeneration=.nil
   /* Caller is trusted topology authority. Capture one book generation across
-   * all footprints; it may also pin a generation obtained with policy lookup.
+   * all footprints; require the generation captured by the trusted resolver
+   * before reading its input policies.
    * No raw recorded/journal endpoint can authorize a route. */
   generation=book~generation
-  if expectedGeneration\==.nil then if expectedGeneration\==generation then raise syntax 88.900 array("Storage zone generation changed")
+  if expectedGeneration==.nil then raise syntax 88.900 array("Storage zone generation pin required")
+  if expectedGeneration\==generation then raise syntax 88.900 array("Storage zone generation changed")
   if book~suspended then raise syntax 88.900 array("Storage zone authority suspended")
   if \datatype(validUntil,"W") | validUntil<=0 then raise syntax 88.900 array("Positive policy/route validity required")
   if proofRef~class\==.string | proofRef=="" then raise syntax 88.900 array("Route attestation required")
@@ -85,7 +88,10 @@
   if book~suspended | book~generation\==generation then raise syntax 88.900 array("Storage zone authority changed")
   bound=min(validUntil,expiry,fresh)
   if bound<=.DateTime~new~ticks*1000 then raise syntax 88.900 array("Storage route validity expired")
-  return .JobNodeZoneRouteEvidence~new(.SHA256~new(request~canonical)~digest~upper,capability~nodeId,capability~generation,execution,memory,storage,transit,routeMode,bound,proofRef)
+  evidence=.JobNodeZoneRouteEvidence~new(.SHA256~new(request~canonical)~digest~upper,capability~nodeId,capability~generation,execution,memory,storage,transit,routeMode,bound,proofRef)
+  if book~suspended | book~generation\==generation then raise syntax 88.900 array("Storage zone authority changed")
+  if bound<=.DateTime~new~ticks*1000 then raise syntax 88.900 array("Storage route validity expired")
+  return evidence
 ::requires "JobNodeZoning.cls"
 ::requires "StorageZoning.cls"
 ::requires "crypto.cls"
