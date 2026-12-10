@@ -32,6 +32,14 @@ call assert sweep['LOW_BEARING_TRUE']<87 & -
 call assert sweep['LOW_PITCH_DEG']< -5 & -
    sweep['HIGH_PITCH_DEG']>1,'principal point pitch sensitivity'
 call assert \sweep['ONE_NM_CERTIFIED'],'sweep cannot certify position'
+/* A body due north must not produce a false 350-degree interval. */
+cross=pose~directionSensitivity(0.3,18,1152,1536,576,510,26)
+call assert cross['BEARING_WRAPS_NORTH'], 'true north wrap flagged'
+call assert cross['LOW_BEARING_OFFSET_DEG']<0, 'lower offset below nominal'
+call assert cross['HIGH_BEARING_OFFSET_DEG']>0, 'upper offset above nominal'
+call assert cross['LOW_BEARING_TRUE']>350, 'low heading is just west of north'
+call assert cross['HIGH_BEARING_TRUE']<10, 'high heading is just east of north'
+call assert cross['SAMPLES']=729, 'north wrap sample count'
 say 'SINGLE-BODY CONDITIONAL ATTITUDE REGRESSION PASS'
 exit 0
 near: procedure
