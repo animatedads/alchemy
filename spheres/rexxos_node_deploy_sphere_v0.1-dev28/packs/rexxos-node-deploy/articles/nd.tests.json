@@ -1,0 +1,62 @@
+{
+ "kind": "article",
+ "id": "nd.tests",
+ "sphere": "rexxos-node-deploy",
+ "version": "0.1-dev28",
+ "title": "Tests and evidence",
+ "section": "use",
+ "summary": "tests/check.sh (autobuild): bundle checksum, fake AlmaLinux apply, grid plan, mi_build, then from the bundled kit: builds XTP dev38 native, job store, result frame (FrameSizeSession double), JOB-POLL handler, request handler, path health through libxtp dev38, install contract, no shell call in grid programs, no qf-xtp-rpc, and the G6 evidence. evidence/g6-image-grid.log: one MU and two MIs from real G6 images in network namespaces, the MU bridge with a TAP per MI, 180 s: registrations, MI to MI both ways on one MU, cross-MU refused, a job with an NSH call, no child process but rxapi, receiver RSS about 38 to 39 MB. evidence/g6-l2-bridge-tap.log: 600 deliveries, transport memory flat. evidence/g6-deadline.log and g6-wire-unit.log. The integration tests are in queue_fabric_xtp_session_v0.1-dev1 (cloud, root). dev25-dev26: tests/qualify/it_qualify.sh (30,000 real XTP sends from one MI-mode manager to the grid receiver, every 997th RESULT lost), it_image_grid_soak.sh (1 s mesh probes, agent restart on its own root), receiver-growth probes, grid/tests/test_estate_decider_keys.sh (9 seeds against OpenSSL, 17/17). dev27: it_qualify.sh with QF_XTP_RECEIVER_RECEIPTS=8192 QF_XTP_RECEIPT_RENEW=2048 (S1), image grid with renewals every 12 receipts. dev28: the image test does a STORE-GET through the MU receiver and, with G54_HOME, the full G5.4 split job (Storage Fabric, Memory Fabric, a peer's memory, partials, combine, NewShell reducer). The plan test gives a rehearsal the node's free space through NODEDEPLOY_REHEARSAL_FREE_MB (only under --root): the Autobuild runner had 5813 MB free and the 6000 MB room check stopped 33 checks. The test is 50/50.",
+ "authority": "architecture Tom Dyer; coding Claude (Opus 5.5), with ChatGPT Queue Fabric v0.9-dev8 and QueueXtpMonotonicClock; writing Claude (Opus 5.5), rexxos-node-deploy lane",
+ "invariants": [
+  "check.sh passes in the cloud workspace with the bundle runtime",
+  "Qualification uses the grid's own receiver and real XTP sessions",
+  "A rehearsal test never depends on the test machine's own free disk"
+ ],
+ "procedure": [
+  "sh tests/check.sh"
+ ],
+ "provenance": [
+  {
+   "artifact": "packages/rexxos_node_deploy_v0.1-dev28/tests/check.sh",
+   "sha256": "b55b35513c72e73bcf6e3a3810df8deef037902f089ff06ba507d6fddc8b61a6",
+   "claim": "dev22 check"
+  },
+  {
+   "artifact": "packages/rexxos_node_deploy_v0.1-dev28/evidence/g6-image-grid-dev28.log",
+   "sha256": "a547de7f7afd4a629d2d25f9af6bdeaddeabdeabcfe753632bbbcc9ef638b60d",
+   "claim": "image grid PASS"
+  },
+  {
+   "artifact": "packages/rexxos_node_deploy_v0.1-dev28/evidence/g6-l2-bridge-tap.log",
+   "sha256": "5e0adede674eb695f4afed47ad396495d5369f1f78aedd93d5ad3dfaeb62ba7d",
+   "claim": "L2 PASS"
+  },
+  {
+   "artifact": "packages/rexxos_node_deploy_v0.1-dev28/tests/qualify/it_qualify.sh",
+   "sha256": "f93bed802158d88f2fb8823e2fac28f0336df21b50f7754c69e8994d74ade2b4",
+   "claim": "the qualification script"
+  },
+  {
+   "artifact": "packages/rexxos_node_deploy_v0.1-dev28/evidence/g6-image-grid-soak-dev25.log",
+   "sha256": "9cbbfc36647dd6f8a4d03a4c998eaba2b43da642a2ee84849ceda368cf529e8f",
+   "claim": "480 s soak with restart"
+  },
+  {
+   "artifact": "packages/rexxos_node_deploy_v0.1-dev28/evidence/g6-qualify-30000-s1.log",
+   "sha256": "fa45f5c08137c9b2736254032a8582537d82a09125fe13027fb925e0acc2aa66",
+   "claim": "S1 qualification"
+  },
+  {
+   "artifact": "packages/rexxos_node_deploy_v0.1-dev28/evidence/g6-image-grid-dev28.log",
+   "sha256": "a547de7f7afd4a629d2d25f9af6bdeaddeabdeabcfe753632bbbcc9ef638b60d",
+   "claim": "image grid with STORE-GET and G5.4 (dev28)"
+  }
+ ],
+ "related": [
+  "nd.noshell"
+ ],
+ "qualification_boundaries": {
+  "status": "open",
+  "field": "cloud workspace and namespaces only; no field run yet"
+ }
+}

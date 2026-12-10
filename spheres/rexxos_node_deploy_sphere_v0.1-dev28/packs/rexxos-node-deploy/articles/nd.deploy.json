@@ -1,0 +1,44 @@
+{
+ "kind": "article",
+ "id": "nd.deploy",
+ "sphere": "rexxos-node-deploy",
+ "version": "0.1-dev28",
+ "title": "Rolling G6 out (dev28)",
+ "section": "use",
+ "summary": "rexxos_node_deploy v0.1-dev28 carries grid kit G6 with D7 as release ed209m-g6-2. dev27 (release ed209m-g6-1) was deployed on ED209M on 10 Dec 2026 by CODEX-PC: G6_A steps 1-7 passed, step 8 (G5.4) failed on D7, and the rollback stopped because the deployer could not switch to an installed release. The deployer notices the new kit by its tar SHA-256 (file names unchanged, candidate3-g5), unpacks it, rebuilds native XTP on the host (dev38 from grid/xtp/dev38 with /opt/rexxos/oorexx/include; dev18 for the forwarder), and on the next image build issues one lease-signing key per MI into the authority. The MU queue unit runs the in-process receiver; library path puts xtp/dev38/lib first (the runtime usr/local/lib holds the base image dev18 liboorexx_xtp_native.so). Watch: QF XTP SESSION SERVICE READY in the rexxos-mu-queue journal, MI HEARTBEAT-ACK, MI links on the same MU. Tom Dyer ruled on 10 Dec for stopgap S1; the field order runs G6_A.order, whose step 2B checks the MU receiver root (qf-mu-receiver present, no traffic.log) and step 9 its memory and renewals. Rollback (dev28): sh deploy.sh ed209m --apply --only=grid --rollback switches current to the release named on the first line of current/PREVIOUS_RELEASE (g6-2 to g6-1, g6-1 to g5-8), after checking that release against its manifest, then relabels and restarts the units; --reactivate switches back to grid_release. Neither builds nor deletes anything. After a rollback a plain run stops and names --reactivate.",
+ "authority": "architecture Tom Dyer; coding Claude (Opus 5.5), with ChatGPT Queue Fabric v0.9-dev8 and QueueXtpMonotonicClock; writing Claude (Opus 5.5), rexxos-node-deploy lane",
+ "invariants": [
+  "No commissioning change; lease keys are added, none changed",
+  "The G5 receiver root qf-mu is kept, never deleted",
+  "A rollback or reactivation switches the current link only to an installed release that passes its manifest check, and deletes nothing",
+  "A changed kit always gets a new release name (ed209m-g6-2 for D7)"
+ ],
+ "procedure": [
+  "deploy dev22 to ED209M with the existing orders; read the queue unit journal"
+ ],
+ "provenance": [
+  {
+   "artifact": "packages/rexxos_node_deploy_v0.1-dev28/rexxos-node-deploy-0.1-dev28.tar.gz",
+   "sha256": "44bb70eca90ebc8a1df04bdeefc5eb5e2d0f0ecfd3f8f623e9d9c0a3a64f39bd",
+   "claim": "dev22 bundle"
+  },
+  {
+   "artifact": "packages/rexxos_node_deploy_v0.1-dev28/tests/qualify/receiver-growth/README.md",
+   "sha256": "10abf4448c1ec7f0bb81314747fcd8279d67596379843a482eea8db6d49b4846",
+   "claim": "dev22 notes"
+  },
+  {
+   "artifact": "packages/rexxos_node_deploy_v0.1-dev28/tests/check.sh",
+   "sha256": "b55b35513c72e73bcf6e3a3810df8deef037902f089ff06ba507d6fddc8b61a6",
+   "claim": "the package check runs the rollback and reactivation plan checks (dev28)"
+  }
+ ],
+ "related": [
+  "nd.hazards",
+  "nd.leasekeys"
+ ],
+ "qualification_boundaries": {
+  "status": "open",
+  "field": "cloud workspace and namespaces only; no field run yet"
+ }
+}
