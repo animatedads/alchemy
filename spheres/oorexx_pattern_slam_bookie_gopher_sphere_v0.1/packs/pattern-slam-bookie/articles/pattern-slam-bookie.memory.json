@@ -1,0 +1,31 @@
+{
+ "kind": "article",
+ "id": "pattern-slam-bookie.memory",
+ "sphere": "pattern-slam-bookie",
+ "version": "0.1",
+ "section": "architecture",
+ "title": "Bounded memory (dev3)",
+ "authority": "project-artifact",
+ "summary": "dev2 kept one Rexx stem entry per context per bit. At roughly 300 bytes of ooRexx object overhead each, it used 1.36 GB for a 55 KB file. The time cost was garbage collection repeatedly walking millions of live objects. dev3 keeps every growing table in a fixed MutableBuffer of 4-byte records, read with substr and c2d and written in place with overlay. Each record holds a check byte, a count byte and a 16-bit probability. Hashed punters get 2**20 slots each (option hash, default 20; hash=0 restores exact stems). The hash is computed 4 bytes at a time modulo the prime 4294967291 and finishes with a multiply modulo the prime for avalanche: without it, short contexts lost their first byte and collided massively. On a collision, a slot with count 3 or more keeps its place, and the newcomer bets from even odds and does not write. The match table (2**18 slots, candidates verified against the 5 bytes) and the order-1 punter and APM also live in buffers. Peak RSS is flat at about 110 MB. 55 KB encodes in 95 s against dev2's 186 s, for 0.1% in size.",
+ "invariants": [
+  "Memory is bounded by table sizes, not by input size.",
+  "A buffer stem must not share a name with any other stem, because ooRexx names are case-insensitive (T. and t. are the same stem).",
+  "Changing the hash, slot sizes or replacement rule changes the output; such a change needs a new version, and the exact-size test will catch it."
+ ],
+ "provenance": [
+  {
+   "artifact": "packages/oorexx_pattern_slam_bookie_v0.1-dev3/bookie.rex",
+   "sha256": "0b714e7f798e7c5ae9e510d5fa4f33691e17b9cb9157b38be6bff0ff66d32031",
+   "claim": "Buffer tables, hash, replacement rule"
+  },
+  {
+   "artifact": "packages/oorexx_pattern_slam_bookie_v0.1-dev3/results/d3_results.txt",
+   "sha256": "329a17060c7205ca8bc7167c4ce6b961a25473a84dcb273d141ecacf3d61c883",
+   "claim": "dev3 verified runs with peak RSS"
+  }
+ ],
+ "related": [
+  "pattern-slam-bookie.method",
+  "pattern-slam-bookie.results"
+ ]
+}

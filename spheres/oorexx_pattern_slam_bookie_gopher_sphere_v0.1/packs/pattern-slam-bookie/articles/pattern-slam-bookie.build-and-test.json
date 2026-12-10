@@ -1,0 +1,36 @@
+{
+ "kind": "article",
+ "id": "pattern-slam-bookie.build-and-test",
+ "sphere": "pattern-slam-bookie",
+ "version": "0.1",
+ "section": "operations",
+ "title": "Build, test, submit",
+ "authority": "project-artifact",
+ "summary": "There is no build step. The tests run from the package root with REXX_PATH set to the package and packages/oorexx_logging_v0.7/src, and BOSTONCRAB_TESTS set to packages/oorexx_slam_bostoncrab_v0.54/tests. They run in this order: rexx-pitfalls (sh tests/check_pitfalls.sh, the estate's ooRexx pitfall lint over every source file), module-version (rexx tests/check_module_version.rex; BkRun and BkProgressTarget answer ~module_version and ~module_lastChanged, class and instance), and roundtrip-exact-sizes (rexx tests/test_roundtrip.rex: 8 cases covering text 5 KB, JSON 6 KB, XML 6 KB, a bilevel crop, a palette crop, a two-image set, a 3-byte stored file, and overwriting a longer file; each checks the selector byte, the exact encoded size and an exact decode). Progress logging goes through oorexx_logging (BookieLog.cls: a LogService with an INFO rule on class BKRUN method RUN, delivered to a stderr progress target); BOOKIE_QUIET=1 silences it. Submit with python3 tools/alchemy_submit.py --repo . --package <dir> --submitted-by CLAUDE --json from your own clone, never from Autobuild's checkout.",
+ "invariants": [
+  "The exact-size test is the behaviour lock: any change to the betting changes a size.",
+  "Package and sphere change together.",
+  "Work in your own clone, never in Autobuild's checkout."
+ ],
+ "provenance": [
+  {
+   "artifact": "packages/oorexx_pattern_slam_bookie_v0.1-dev3/integration.json",
+   "sha256": "ebb352a1da23be55beb76214a5072b87ea0abed06dac0c821cfca93cbc0d3362",
+   "claim": "Autobuild tests and environment"
+  },
+  {
+   "artifact": "packages/oorexx_pattern_slam_bookie_v0.1-dev3/tests/test_roundtrip.rex",
+   "sha256": "ec5f287fc20540f338553d3a7d203b1d7a33009e44d662766bc18317e2535340",
+   "claim": "Round-trip cases and expected sizes"
+  },
+  {
+   "artifact": "packages/oorexx_pattern_slam_bookie_v0.1-dev3/BookieLog.cls",
+   "sha256": "93121bf3b12596e77f6883bb96375ef6ccbd3dc5fa6150c8fa524597d7b2714c",
+   "claim": "Logging wiring"
+  }
+ ],
+ "related": [
+  "pattern-slam-bookie.start",
+  "pattern-slam-bookie.continuation"
+ ]
+}
