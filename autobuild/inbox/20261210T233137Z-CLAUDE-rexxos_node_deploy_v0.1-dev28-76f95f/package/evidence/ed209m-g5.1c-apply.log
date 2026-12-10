@@ -1,0 +1,22 @@
+2026-12-08T13:22:04Z [deploy0] node ed209m: almalinux 10.3 (rhel), x86_64; mode APPLY
+2026-12-08T13:22:04Z [deploy0] ooRexx already installed at /opt/rexxos/oorexx
+[deploy] INFO  node ed209m on almalinux 10.3 (rhel) x86_64 init=systemd cpu=amd - mode APPLY
+[deploy] INFO  == step grid: RexxOS grid MU and MIs (machine install candidate3-g5)
+[deploy] INFO    NOTE room: 344791 MB free under /var/lib, 15009 MB memory, 8 cpus, kvm 1
+[deploy] INFO    NOTE SELinux label wrong: /opt/rexxos-grid/current/bin/prepare_l2.sh has context unconfined_u:object_r:var_lib_t:s0, should be system_u:object_r:bin_t:s0                                 
+[deploy] INFO    CHANGE SELinux: relabel /opt/rexxos-grid and /etc/rexxos-grid to the policy's labels
+[deploy] INFO    CHANGE start rexxos-mu-l2 (not enabled)
+[deploy] INFO    CHANGE start rexxos-mu-queue (not enabled)
+[deploy] INFO    CHANGE start rexxos-mi@MN1-ED209M (not enabled)
+[deploy] INFO    CHANGE start rexxos-mi@MN2-ED209M (not enabled)
+[deploy] INFO    apply: SELinux: relabel /opt/rexxos-grid and /etc/rexxos-grid to the policy's labels
+[deploy] INFO    apply: start rexxos-mu-l2 (not enabled)
+[deploy] INFO    apply: start rexxos-mu-queue (not enabled)
+[deploy] INFO    apply: start rexxos-mi@MN1-ED209M (not enabled)
+[deploy] INFO    apply: start rexxos-mi@MN2-ED209M (not enabled)
+[deploy] INFO    MI MN1-ED209M: unit active, registered 0, heartbeat acks 0, crypto 
+[deploy] INFO    MI MN2-ED209M: unit active, registered 1, heartbeat acks 0, crypto 
+[deploy] INFO    bridge rexxos-xtp0 up: 2 of 2 TAPs attached, 5 rexxos units active
+[deploy] ERROR   GRID: not healthy: MN1-ED209M(unit active, registered 0, acks 0) MN2-ED209M(unit active, registered 1, acks 0)
+[deploy] INFO  == summary ed209m APPLY
+[deploy] INFO    grid      VERIFY FAILED (GRID)
