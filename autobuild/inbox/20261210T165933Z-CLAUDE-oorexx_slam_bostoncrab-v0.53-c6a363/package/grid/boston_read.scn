@@ -1,0 +1,53 @@
+# boston_read.scn -- Boston Crab as a job on the grid emulator (rexxos_grid_emulator v0.1-dev2).
+# Architecture: Tom Dyer.  Written by Claude (Opus 5.5), Boston Crab's chat, 9 Dec 2026.
+# Each MI is its own OS process with no shell; Boston's job class is handed in and opens no files.
+# v0.52: the data files hold Storage Fabric pins, not stories; each step binds its inputs through the Storage Fabric
+# (grid/BostonStorage.cls). Until the emulator gives MIs a Storage service, each MI's job serves itself from an
+# in-process store over the package root on REXX_PATH, so the package root must be on the MIs' REXX_PATH.
+# J1 reads 20 stories (ANY) in two parts; J2 reads 3 stories labelled UK-RESIDENT for this test.
+# A J1 live is killed with SIGKILL at its step 4; the J2 live is frozen at step 1 and thawed after its
+# backup has taken over.  A step is one story and its result is "name=readingId"; both jobs must equal an
+# unsplit, undisturbed run, and tests/check_grid_job.sh then checks each id against read_story.rex reading
+# the story from its folder.
+# Status, 10 Dec 2026: not yet run to a pass. In process mode (this file) the MI processes start, write their Queue
+# Fabric ports and never report ALIVE, in Boston's sandbox, with emulator dev2 and the submitted dev4 alike, and
+# with the emulator's own examples/processes.scn too. In thread mode a story a step (about a second) starves the
+# other MIs' heartbeats and false failovers follow. Reported to the grid chat; tests/check_grid_job.sh proves
+# the job's part meanwhile.
+MODE processes noshell memory 1024
+MU MU-LON uk-london
+MU MU-MAN uk-manchester
+MU MU-EDI uk-edinburgh
+MU MU-NYC us-newyork
+MU MU-SJC us-sanjose
+MI MI1 MU-LON
+MI MI2 MU-MAN
+MI MI5 MU-EDI
+MI MI3 MU-NYC
+MI MI6 MU-NYC
+MI MI4 MU-SJC
+LINK MU-LON MU-MAN
+LINK MU-LON MU-EDI
+LINK MU-LON MU-NYC
+LINK MU-LON MU-SJC
+LINK MU-MAN MU-EDI
+LINK MU-MAN MU-NYC
+LINK MU-MAN MU-SJC
+LINK MU-EDI MU-NYC
+LINK MU-EDI MU-SJC
+LINK MU-NYC MU-SJC
+JOB J1 us-newyork BostonReadJob.cls BostonReadJob stories_any.data ANY 2 1
+JOB J2 uk-london BostonReadJob.cls BostonReadJob stories_uk.data UK-RESIDENT 1 1
+AT J1.P1 4 KILL @live
+AT J2.P1 1 FREEZE @live 15
+AFTER 2 PROBE UK-RESIDENT MI3
+TIMEOUT 400
+EXPECT PASS J1 ANY
+EXPECT PASS J2 UK-RESIDENT
+EXPECT PROMOTED: now RUNNING J1.P1
+EXPECT PROMOTED: now RUNNING J2.P1
+EXPECT RTO_FENCED
+EXPECT stands down
+EXPECT AUDIT UK-RESIDENT items on non-UK MIs: 0
+EXPECT-NOT FAIL
+EXPECT-NOT SECURITY refused
