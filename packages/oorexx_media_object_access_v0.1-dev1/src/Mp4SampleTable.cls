@@ -130,8 +130,11 @@
     if boxes~hasIndex(key) then raise syntax 88.900 array('duplicate MP4 sample-table atom',key)
     boxes[key]=atom
   end
-  if \boxes~hasIndex('stts') | \boxes~hasIndex('stsc') | \boxes~hasIndex('stsz') then -
+  if \boxes~hasIndex('stts') | \boxes~hasIndex('stsc') then -
     raise syntax 88.900 array('incomplete flat MP4 sample tables')
+  if (boxes~hasIndex('stsz') & boxes~hasIndex('stz2')) | -
+     (\boxes~hasIndex('stsz') & \boxes~hasIndex('stz2')) then -
+    raise syntax 88.900 array('MP4 requires exactly one stsz/stz2 sample-size table')
   if (boxes~hasIndex('stco') & boxes~hasIndex('co64')) | -
      (\boxes~hasIndex('stco') & \boxes~hasIndex('co64')) then -
     raise syntax 88.900 array('MP4 requires exactly one chunk-offset table')
@@ -141,11 +144,13 @@
   descriptions=stsd~unsigned(4,4)
   if descriptions<1 then raise syntax 88.900 array('MP4 has no sample descriptions')
 
-  self~readSampleSizes(boxes['stsz'])
+  if boxes~hasIndex('stsz') then self~readSampleSizes(boxes['stsz'])
+  else self~readSampleSizes(boxes['stz2'])
   self~mapChunkOffsets(boxes,descriptions)
   self~mapDecodeTime(boxes['stts'])
   if boxes~hasIndex('ctts') then self~mapComposition(boxes['ctts'])
   if boxes~hasIndex('stss') then self~mapSyncCandidates(boxes['stss'])
+  else self~markImplicitSync
   if editAtom<>.nil then do
     timeline=.MediaMp4EditTimeline~new(editAtom,movieScale,timeScale)
     ignored=timeline~applyToSamples(samples)
@@ -155,22 +160,56 @@
     raise syntax 88.900 array('MP4 source changed during metadata index construction')
   indexStatus='CANDIDATE_ONLY'
 ::method readSampleSizes private
-  expose samples sampleCount
+  expose sampleCount
   use strict arg atom
   b=.Mp4BoxReader~new(atom)
   b~requireBytes(12)
-  if b~version<>0 then raise syntax 88.900 array('unsupported stsz version')
-  fixed=b~unsigned(4,4)
+  if b~version<>0 then -
+    raise syntax 88.900 array('unsupported MP4 sample-size table version',atom~kind,b~version)
   sampleCount=b~unsigned(8,4)
   if sampleCount<1 | sampleCount>.Mp4SampleTableBuild~MAX_SAMPLES then -
     raise syntax 88.900 array('MP4 sample count exceeds safe bound',sampleCount)
-  if fixed=0 then b~requireBytes(12+sampleCount*4)
   sizes=.array~new
-  do i=1 to sampleCount
-    sz=fixed
-    if fixed=0 then sz=b~unsigned(12+(i-1)*4,4)
-    if sz<1 then raise syntax 88.900 array('zero-sized MP4 sample unsupported',i)
-    sizes~append(sz)
+  select
+    when atom~kind='stsz' then do
+      fixed=b~unsigned(4,4)
+      if fixed=0 then b~requireBytes(12+sampleCount*4)
+      do i=1 to sampleCount
+        sz=fixed
+        if fixed=0 then sz=b~unsigned(12+(i-1)*4,4)
+        if sz<1 then raise syntax 88.900 array('zero-sized MP4 sample unsupported',i)
+        sizes~append(sz)
+      end
+    end
+    when atom~kind='stz2' then do
+      /* ISO BMFF CompactSampleSizeBox:
+       * version/flags(4), reserved(3), field_size(1), sample_count(4),
+       * then 4-bit packed / 8-bit / 16-bit unsigned sample sizes.
+       * A 4-bit table packs the first sample in the HIGH nibble. */
+      fieldBytes=b~unsigned(7,1)
+      if fieldBytes<>4 & fieldBytes<>8 & fieldBytes<>16 then -
+        raise syntax 88.900 array('unsupported stz2 sample size width',fieldBytes)
+      select
+        when fieldBytes=4 then required=12+(sampleCount+1)%2
+        when fieldBytes=8 then required=12+sampleCount
+        otherwise required=12+sampleCount*2
+      end
+      b~requireBytes(required)
+      do i=1 to sampleCount
+        select
+          when fieldBytes=4 then do
+            octet=b~unsigned(12+(i-1)%2,1)
+            if i//2=1 then sz=octet%16
+            else sz=octet//16
+          end
+          when fieldBytes=8 then sz=b~unsigned(12+i-1,1)
+          otherwise sz=b~unsigned(12+(i-1)*2,2)
+        end
+        if sz<1 then raise syntax 88.900 array('zero-sized stz2 sample unsupported',i)
+        sizes~append(sz)
+      end
+    end
+    otherwise raise syntax 88.900 array('unsupported MP4 sample-size atom',atom~kind)
   end
   self~setSizes(sizes)
 ::method setSizes private
@@ -282,6 +321,16 @@
   end
   if ordinal<>sampleCount+1 then raise syntax 88.900 array('ctts does not cover sample count')
   hasCompositionOffsets=.true
+/* ISO BMFF: absent stss means every sample is a sync sample. Still
+ * only a candidate for codec-dependent random access / open-GOP decoding.
+ * Keep the persisted source-bound index faithful to this convention. */
+::method markImplicitSync private
+  expose samples sampleCount syncOrdinals hasSyncTable
+  hasSyncTable=.false
+  do i=1 to sampleCount
+    samples[i]~markSyncCandidate
+    syncOrdinals~append(i)
+  end
 ::method mapSyncCandidates private
   expose samples sampleCount syncOrdinals hasSyncTable
   use strict arg atom
