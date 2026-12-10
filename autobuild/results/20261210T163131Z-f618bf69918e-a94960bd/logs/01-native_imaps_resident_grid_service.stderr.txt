@@ -1,0 +1,11 @@
+Traceback (most recent call last):
+  File "/home/hc3/alchemy-autobuild/staging/run-jwuaanal/run.py", line 116, in <module>
+    start("MI-LON",True,True)
+    ~~~~~^^^^^^^^^^^^^^^^^^^^
+  File "/home/hc3/alchemy-autobuild/staging/run-jwuaanal/run.py", line 57, in start
+    wait_file(work/(name+".ready"))
+    ~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^
+  File "/home/hc3/alchemy-autobuild/staging/run-jwuaanal/run.py", line 39, in wait_file
+    assert time.monotonic()<deadline,("timeout",str(path),log.read_text())
+           ^^^^^^^^^^^^^^^^^^^^^^^^^
+AssertionError: ('timeout', '/tmp/imap-resident-grid-krn33hcf/MI-LON.ready', '16:31:32.591 GRID          NO-SHELL at run time: each MI process gets an empty /usr/bin, /usr/sbin, /bin and /sbin\n16:31:32.592 MU-LON    UK  MU up at uk-london\n16:31:32.593 MU-EDI    UK  MU up at uk-edinburgh\n16:31:32.593 MU-MAN    UK  MU up at uk-manchester\n16:31:32.692 MU-LON        Queue Fabric listener up for MI-LON\n16:31:32.696 MU-LON    UK  SPAWN MI-LON incarnation 1: OS process 2403867, memory ceiling 768 MB\n')
