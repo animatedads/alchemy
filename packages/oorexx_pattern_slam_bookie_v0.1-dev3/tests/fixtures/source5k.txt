@@ -1,0 +1,168 @@
+/* Pattern SLAM curve event probe dev4. Architecture: Tom Dyer. */
+numeric digits 18
+parse arg mode file
+if mode='decode' then do
+  call decode file
+  exit 0
+end
+if mode<>'fit' then exit 2
+/* Native fitting, three actual image crops, fixed 16 x 16 sample grid. */
+samples=.array~new
+ do i=1 to 3
+  name='loop'i'.rgb'; raw=charin(name,1,768)
+  call stream name,'c','close'
+  if length(raw)<>768 then exit 2
+  samples~append(raw)
+ end
+s=samples[1]; obs=observations(s)
+best=.nil; be=1e30
+/* Low-number curve families: diamond, quadratic ellipse, quartic loop. */
+do family=1 to 3
+  p=.array~of(512,512,300,300,700,700)
+  path=.array~new; old=score(obs,family,p)
+  do zoom=3 to 9
+    step=1024%2**zoom
+    corrections=.array~new(6)
+    do k=1 to 6
+      v=p[k]; winner=0; e0=old
+      do shift=-1 to 1 by 2
+        p[k]=v+shift*step
+        if p[k]<64 | p[k]>1536 then iterate
+        e=score(obs,family,p)
+        if e<e0 then do; winner=shift; e0=e; end
+      end
+      p[k]=v+winner*step; corrections[k]=winner; old=e0
+    end
+    path~append(.array~of(zoom,corrections))
+    say 'family' family 'zoom' zoom 'gray RMS' root(old/256)
+  end
+  if old<be then do; be=old; best=.array~of(family,p~copy,path); end
+end
+family=best[1]; p=best[2]; path=best[3]
+say 'dictionary ID 1, family' family 'parameters' p~toString('L',',')
+if stream(file,'c','query exists')<>'' then call stream file,'c','close'
+call stream file,'c','open write replace'
+call lineout file,'PSCURVE1 16 16 1 3'
+call lineout file,'D 1' family '512 512 300 300 700 700'
+do rec over path
+  c=rec[2]; call lineout file,'Z' rec[1] c[1] c[2] c[3] c[4] c[5] c[6]
+end
+call lineout file,'ENDD'
+m=mask(family,p)
+do i=1 to 3
+  raw=samples[i]; fit=colours(raw,m); endpoints=fit[1]; base=fit[2]; err=fit[3]
+  say 'occurrence' i 'dictionary ID 1' 'RGB RMS flat' root(base/768) 'curve' root(err/768) 'paper/peak' endpoints
+  call lineout file,'O 1' endpoints
+end
+call stream file,'c','close'
+/* Decimal interval nesting, demonstrating a different address form. */
+lo=8.3; span=.1
+lo=lo+span*12/32; span=span/32
+lo=lo+span*11/4096; span=span/4096
+say 'nested address 8.3 / zoom5:12 / zoom12:11 interval' lo lo+span
+exit 0
+
+::routine root
+ use arg n
+ if n<=0 then return 0
+ r=max(1,n)
+ do 20; r=(r+n/r)/2; end
+ return format(r,,6)
+
+::routine observations
+ use arg raw
+ a=.array~new(256); s=0; ss=0
+ do i=1 to 256
+   j=3*i-2; v=(c2d(substr(raw,j,1))+c2d(substr(raw,j+1,1))+c2d(substr(raw,j+2,1)))/3
+   a[i]=v; s+=v; ss+=v*v
+ end
+ return .array~of(a,s,ss-s*s/256)
+
+::routine mask
+ use arg family,p
+ /* Implicit event ridge f=0. No colour in this function. */
+ cx=p[1]; cy=p[2]; rx=p[3]; ry=p[4]; inside=p[5]/1024; outside=p[6]/1024
+ a=.array~new(256)
+ do y=0 to 15
+   yy=abs((y*64+32-cy)/ry)
+   do x=0 to 15
+     xx=abs((x*64+32-cx)/rx)
+     select
+       when family=1 then f=xx+yy-1
+       when family=2 then f=xx*xx+yy*yy-1
+       otherwise f=xx**4+yy**4-1
+     end
+     if f<0 then v=max(0,1+f/inside)
+     else v=max(0,1-f/outside)
+     a[y*16+x+1]=v
+   end
+ end
+ return a
+
+::routine score
+ use arg obs,family,p
+ m=mask(family,p); pix=obs[1]; s=obs[2]; flat=obs[3]; sm=0; ss=0; dot=0
+ do i=1 to 256
+   v=m[i]; sm+=v; ss+=v*v; dot+=v*pix[i]
+ end
+ den=256*ss-sm*sm; cov=256*dot-sm*s
+ if den<=0 | cov>=0 then return flat
+ return max(0,flat-cov*cov/(256*den))
+
+::routine colours
+ use arg raw,m
+ sm=0; ss=0
+ do v over m; sm+=v; ss+=v*v; end
+ den=256*ss-sm*sm; ep=''; peak=''; flat=0; sse=0
+ do c=1 to 3
+   s=0; sums=0; dot=0
+   do i=1 to 256
+     v=c2d(substr(raw,3*i-3+c,1)); s+=v; sums+=v*v; dot+=v*m[i]
+   end
+   flat+=sums-s*s/256
+   b=0; if den>0 then b=(256*dot-sm*s)/den
+   a=(s-b*sm)/256
+   bg=min(255,max(0,trunc(a+.5))); fg=min(255,max(0,trunc(a+b+.5)))
+   ep=ep||d2x(bg,2); peak=peak||d2x(fg,2)
+   do i=1 to 256
+     v=c2d(substr(raw,3*i-3+c,1)); w=trunc(bg+(fg-bg)*m[i]+.5); sse+=(v-w)**2
+   end
+ end
+ return .array~of(ep peak,flat,sse)
+
+::routine decode
+ use arg file
+ parse value linein(file) with magic w h nd no
+ if magic<>'PSCURVE1' | w<>16 | h<>16 | nd<>1 | no<>3 then exit 3
+ parse value linein(file) with tag id family v1 v2 v3 v4 v5 v6
+ if tag<>'D' | id<>1 | family<1 | family>3 then exit 3
+ p=.array~of(v1,v2,v3,v4,v5,v6)
+ do forever
+   if lines(file)=0 then exit 3
+   row=linein(file)
+   if row='ENDD' then leave
+   parse var row tag zoom c1 c2 c3 c4 c5 c6
+   if tag<>'Z' | zoom<3 | zoom>9 then exit 3
+   c=.array~of(c1,c2,c3,c4,c5,c6)
+   do k=1 to 6
+     if abs(c[k])>1 then exit 3
+     p[k]+=c[k]*(1024%2**zoom)
+     if p[k]<64 | p[k]>1536 then exit 3
+   end
+ end
+ m=mask(family,p); rows=.array~new(3)
+ do j=1 to 3
+   parse value linein(file) with tag id bg fg
+   if tag<>'O' | id<>1 | length(bg)<>6 | length(fg)<>6 then exit 3
+   buf=''
+   do i=1 to 256
+     do c=1 to 3
+       a=x2d(substr(bg,2*c-1,2)); b=x2d(substr(fg,2*c-1,2))
+       buf=buf||d2c(trunc(a+(b-a)*m[i]+.5))
+     end
+   end
+   rows[j]=buf
+ end
+ call stream file,'c','close'
+ out='reconstructed.ppm'; call stream out,'c','open write replace'
+ call charout out,'P
