@@ -1,0 +1,37 @@
+{
+ "kind": "article",
+ "id": "nd.deploy",
+ "sphere": "rexxos-node-deploy",
+ "version": "0.1-dev27",
+ "title": "Rolling G6 out (dev27)",
+ "section": "use",
+ "summary": "rexxos_node_deploy v0.1-dev27 carries grid kit G6 as release ed209m-g6-1 (dev23-dev26 were never deployed). The deployer notices the new kit by its tar SHA-256 (file names unchanged, candidate3-g5), unpacks it, rebuilds native XTP on the host (dev38 from grid/xtp/dev38 with /opt/rexxos/oorexx/include; dev18 for the forwarder), and on the next image build issues one lease-signing key per MI into the authority. The MU queue unit runs the in-process receiver; library path puts xtp/dev38/lib first (the runtime usr/local/lib holds the base image dev18 liboorexx_xtp_native.so). Watch: QF XTP SESSION SERVICE READY in the rexxos-mu-queue journal, MI HEARTBEAT-ACK, MI links on the same MU. Rollback: the dev21 bundle. Tom Dyer ruled on 10 Dec for stopgap S1; the field order runs G6_A.order, whose step 2B checks the MU receiver root (qf-mu-receiver present, no traffic.log) and step 9 its memory and renewals. Rollback: the dev21 bundle on ED209M, release ed209m-g5-8.",
+ "authority": "architecture Tom Dyer; coding Claude (Opus 5.5), with ChatGPT Queue Fabric v0.9-dev8 and QueueXtpMonotonicClock; writing Claude (Opus 5.5), rexxos-node-deploy lane",
+ "invariants": [
+  "No commissioning change; lease keys are added, none changed",
+  "The G5 receiver root qf-mu is kept, never deleted"
+ ],
+ "procedure": [
+  "deploy dev22 to ED209M with the existing orders; read the queue unit journal"
+ ],
+ "provenance": [
+  {
+   "artifact": "packages/rexxos_node_deploy_v0.1-dev27/rexxos-node-deploy-0.1-dev27.tar.gz",
+   "sha256": "8b2210ff99030d5a512d203b3c30980ba1fc9eaf32c477462b5309bb00d9eb7e",
+   "claim": "dev22 bundle"
+  },
+  {
+   "artifact": "packages/rexxos_node_deploy_v0.1-dev27/tests/qualify/receiver-growth/README.md",
+   "sha256": "10abf4448c1ec7f0bb81314747fcd8279d67596379843a482eea8db6d49b4846",
+   "claim": "dev22 notes"
+  }
+ ],
+ "related": [
+  "nd.hazards",
+  "nd.leasekeys"
+ ],
+ "qualification_boundaries": {
+  "status": "open",
+  "field": "cloud workspace and namespaces only; no field run yet"
+ }
+}

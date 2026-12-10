@@ -1,0 +1,46 @@
+{
+ "kind": "article",
+ "id": "nd.transport",
+ "sphere": "rexxos-node-deploy",
+ "version": "0.1-dev27",
+ "title": "Sending: one XTP dev38 session per transaction, in process",
+ "section": "model",
+ "summary": "ObjectQueueXTPTransport.cls 0.1-dev4: QueueXTPSessionRpc replaces QueueXTPNativeRpc. Each transaction is one XtpSession (XTP dev38, liboorexx_xtp_native.so) through QueueXtpSessionWire dev2: open to the named service queue.transport on the route of the endpoint peer, write the queue.transport/2 frame as one message, read one message back, close. The first constructor argument is the service name; a path there is refused. QueueXtpSessionWire dev2 (ChatGPT candidate1 plus Claude): D1 one absolute deadline for open, write, every read and close (candidate1 timed each read, so a trickling peer kept it alive); D2 the session PEER (an address: a MAC on L2, ip:port on UDP) is compared with the route DESTINATION from XtpSession~serviceEvidence (candidate1 compared it with the route name and failed every real session); D3 minimum protection is a parameter, a weaker session is XTP_SESSION_PROTECTION_TOO_WEAK; D4 exchange(bytes); D5 the session evidence line is kept. Grid clients come from GridXtpTransport~client: service QF_XTP_SERVICE, minimum QF_XTP_SESSION_PROTECTION (init and the MU scripts set none; unset means encrypt). The QFXTP frame keeps its own HMAC-SHA512 and ChaCha20 seal under the commissioned pairwise key. G6 Q2 (10 Dec): the MI agent and job runner keep one MI-mode manager for life, .QueueMiRetentionPolicy~new(\"STANDALONE\",64,32768,0,128) (ChatGPT REQ-00009493), Queue Fabric v0.9-dev8 as accepted by Autobuild; the reset every 100 messages (F14) is gone and the agent never deletes its root. D6/D6b: deadlines run on ChatGPT's QueueXtpMonotonicClock (clock_gettime CLOCK_MONOTONIC through the Foreign Runtime), bound on the first reading, not at load.",
+ "authority": "architecture Tom Dyer; coding Claude (Opus 5.5), with ChatGPT Queue Fabric v0.9-dev8 and QueueXtpMonotonicClock; writing Claude (Opus 5.5), rexxos-node-deploy lane",
+ "invariants": [
+  "One deadline per exchange: endpoint timeoutMs x retries (18 s for 3000 x 6)",
+  "A session to another address or service is refused, never used",
+  "Transport memory is flat: 4 kB over 250 transactions",
+  "No reset or root deletion of a Queue Fabric manager in an MI",
+  "Deadlines use the monotonic clock, never the wall clock"
+ ],
+ "procedure": [
+  "tr=.GridXtpTransport~client",
+  "tr~registerEndpoint(manager, xtpPeer, routeFile, principal, keyId, keyHex, 3000, 6, route, 0, \"none\")"
+ ],
+ "provenance": [
+  {
+   "artifact": "packages/rexxos_node_deploy_v0.1-dev27/evidence/g6-wire-unit.log",
+   "sha256": "5660ad3eac14c3306c3c004fa8bcd578abf1eb3cc02c94527f2326448eb32b3b",
+   "claim": "dev2 18 of 18, candidate1 5 of 5, receipt gate 11 of 11"
+  },
+  {
+   "artifact": "packages/rexxos_node_deploy_v0.1-dev27/evidence/g6-deadline.log",
+   "sha256": "c0f262e5f53362b183cb0e9ed34692f623355c3cb888f1b07ff0714c2c91bd29",
+   "claim": "trickled reply cut off at 2000 ms"
+  },
+  {
+   "artifact": "packages/rexxos_node_deploy_v0.1-dev27/evidence/g6-qualify-30000.log",
+   "sha256": "3869199bb68c9b32df61909cbb39a0cbce16e16c4e7ade68530894587f783b4e",
+   "claim": "30,000 sends, one MI-mode manager, 30 lost RESULTs recovered, nothing pending, sender +1.1 MB"
+  }
+ ],
+ "related": [
+  "nd.receiver",
+  "nd.hazards"
+ ],
+ "qualification_boundaries": {
+  "status": "open",
+  "field": "cloud workspace and namespaces only; no field run yet"
+ }
+}
