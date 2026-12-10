@@ -93,7 +93,7 @@ call check .SmtpXtpFixture~bound(ses,"acceptor",.SmtpXtpFixture~ALICE,.SmtpXtpFi
 call check .SmtpXtpFixture~receive(ses)=="SUBMIT|restricted|RESTRICTED|R1|GLOBAL","restricted reference attempted as GLOBAL"
 detail=.table~new; detail["draftId"]="RESTRICTED"; detail["revision"]="R1"
 denial=aliceIngress~invoke("SEND",detail)
-call check denial~ok & \denial~value["ok"],"actual protected admission refused classified draft"
+call check denial~ok & \denial~value["ok"] & denial~value["code"]=="SMTP_PUBLIC_ZONE_RESTRICTED","actual protected admission refused classified draft"
 call check drafts~calls=0 & store~spoolIds~items=0,"actual zone policy denied before draft read, no spool"
 call check .SmtpXtpFixture~transmit(ses,"REFUSED|ZONE_DENIED"),"encrypted zone refusal"
 call check .SmtpXtpFixture~finish(ses),"restricted session closed"
@@ -112,6 +112,7 @@ call check server~outcome=="DELIVERED" & server~replay=="DISPATCH_REPLAY_DELIVER
 call check store~loadSpool(server~spoolId)~value~state=="DELIVERED","durable spool confirms delivered"
 call check nativeVerifier~verifiedOperations>0 & dns~calls=1,"native CMS and one DNS lookup"
 call check .SmtpXtpFixture~finish(ses),"successful XTP session closed"
+call check \listener~waitReady(2500),"no session accepted following client key revocation"
 ignore=listener~close
 relay~close; nativeVerifier~close
 say "SMTP_XTP_MI_SERVER PASS"

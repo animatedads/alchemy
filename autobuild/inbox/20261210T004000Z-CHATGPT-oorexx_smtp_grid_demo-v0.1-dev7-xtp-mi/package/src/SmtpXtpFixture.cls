@@ -30,6 +30,9 @@
   if loaded["SOURCE"]<>"file" | loaded["COUNT"]<>count then raise syntax 88.900 array("Native XTP fixture keys not loaded")
   if keys~protectionOf(self~SERVICE)<>"encrypt" then raise syntax 88.900 array("XTP encryption profile missing")
   return keys
+::method route class
+  use strict arg principal
+  return .XtpSession~serviceEvidence("MAILMI",self~SERVICE,principal,"encrypt","session")
 ::method bound class
   use strict arg session,role,principal,keyid
   e=session~evidence

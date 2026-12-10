@@ -39,7 +39,8 @@ export SMTP_TEST_PORT
 : "${XTP_ROOT:?}" "${GRID_ROOT:?}" "${PLANNER_ROOT:?}"
 export GRID_REXX="$(command -v "$REXX_BIN")"
 cp -a "$XTP_ROOT" "$WORK/xtp"
-make -s -C "$WORK/xtp" -j2 OPERATIONAL_PLANNER_DIR="$PLANNER_ROOT" REXX_BIN="$GRID_REXX" native bin/xtp-admin
+make -s -C "$WORK/xtp" -j2 OPERATIONAL_PLANNER_DIR="$PLANNER_ROOT" REXX_BIN="$GRID_REXX" native
+make -s -C "$WORK/xtp" OPERATIONAL_PLANNER_DIR="$PLANNER_ROOT" REXX_BIN="$GRID_REXX" bin/xtp-admin
 test -s "$WORK/xtp/lib/liboorexx_xtp_native.so"
 export LD_LIBRARY_PATH="$WORK/xtp/lib:$LD_LIBRARY_PATH"
 export REXX_PATH="$GRID_ROOT/src:$XTP_ROOT/rexx:$REXX_PATH"

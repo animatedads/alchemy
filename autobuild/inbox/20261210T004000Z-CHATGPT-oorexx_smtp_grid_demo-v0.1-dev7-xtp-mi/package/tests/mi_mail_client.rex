@@ -21,8 +21,12 @@ if name<>"MI-APP" | loc<>"uk-london" then exit 2
 keys=.SmtpXtpFixture~keys(work||"/alice.keys",1)
 /* Caller cannot select another client's key even with the same service name. */
 bad=.SmtpXtpFixture~provider(.SmtpXtpFixture~BOB)
+e=.SmtpXtpFixture~route(.SmtpXtpFixture~BOB)
+call check e["OPENABLE"]=="0" & e["REASON"]=="no_active_key_for_principal","native route explicitly denies missing principal key"
 call check refusedOpen(bad),"principal without its key cannot open native XTP"
 sp=.SmtpXtpFixture~provider(.SmtpXtpFixture~ALICE)
+e=.SmtpXtpFixture~route(.SmtpXtpFixture~ALICE)
+call check e["BOUND"]=="route" & e["MODE"]=="session" & e["OPENABLE"]=="1" & e["PROTECTION"]=="encrypt" & e["KEYID"]==.SmtpXtpFixture~ALICE_KEY & e["KEYPRINCIPAL"]==.SmtpXtpFixture~ALICE,"actual protected route permits only commissioned key"
 sock=sp~streamSender(.SmtpXtpFixture~ALIAS)~endpoint
 ses=sock~session
 call check .SmtpXtpFixture~bound(ses,"opener",.SmtpXtpFixture~ALICE,.SmtpXtpFixture~ALICE_KEY),"Alice encrypted session evidence"
@@ -42,6 +46,8 @@ call check kind=="SMTP.ACCEPTED" & req=="demo-001" & spool<>"","durable admissio
 call check kind2=="SMTP.DELIVERED" & req2==req & spool2==spool & code2=="DELIVERED","peer acceptance response, same spool ID"
 call check .SmtpXtpFixture~finish(ses),"delivered native session closed"
 ignore=xtpNativeKeyClearSource("file")
+e=.SmtpXtpFixture~route(.SmtpXtpFixture~ALICE)
+call check e["OPENABLE"]=="0" & e["PROTECTION"]=="encrypt" & (e["REASON"]=="no_active_key_for_principal" | e["REASON"]=="no_active_key"),"sticky native encrypt profile with no key fails closed"
 call check refusedOpen(sp),"revoked client key refused, no clear fallback"
 say "SMTP_XTP_MI_APP PASS"
 return 0
