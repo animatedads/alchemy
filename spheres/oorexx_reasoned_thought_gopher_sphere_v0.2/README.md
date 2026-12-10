@@ -1,0 +1,5 @@
+# Reasoned Thought — warrant-bound evidence and philosophical audit
+
+Use `gopher --profile reasoned-thought context reasoned-thought` after installing/loading this sphere.
+
+Version 0.2 adds `reasoned-thought.invalid-derivation`, a reusable audit lesson and a native negative control. It distinguishes accepted v0.1 from the locally qualified v0.2-dev1 runtime submission; check the terminal receipt before consuming the successor.
