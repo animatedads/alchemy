@@ -1,0 +1,38 @@
+{
+  "kind": "article",
+  "id": "qual.poi.current",
+  "version": "0.4",
+  "title": "Executed qualification and Keynote findings",
+  "summary": "Native POI and five NOC regressions PASS on r13196; collector browser join integrity defects reproduced; replacement fixture adapter native PASS. Browser interactive and production gates remain open. Exact Maths v0.21 native subset also passed and scene equality was proven; provider contract migration remains open. Dev4 adds a native collector read model and canonical Secured Dispatch tests (candidate Time patch only), fixture-only renderer DOM-contract test. Dev5 subsequently passes actual Chromium fixture interaction and layout tests with injected fetch; see qual.poi.browser. Network, production and full renderer conformance remain unqualified.",
+  "authority": "project-continuity",
+  "invariants": [
+    "Fixtures never become live evidence.",
+    "Keep freshness and health distinct; unmatched evidence remains inspectable.",
+    "Live projection uses Instrumentation authority, not fixture adapter."
+  ],
+  "provenance": [
+    {
+      "artifact": "design/poi-spatial-evidence/qualification/QUALIFICATION.md",
+      "sha256": "e76754d71bc612fdd9b953eeb5517f0134e304b112953b023d3030d2acb77f24",
+      "claim": "Executed results and explicit limitations"
+    },
+    {
+      "artifact": "design/poi-spatial-evidence/src/KeynoteCollectorFixtureProjection.cls",
+      "sha256": "0d183783febf6c1666a47cc17a8009c938c579731ce05ce8b2d14358867953f9",
+      "claim": "Read-only fixture-only correction"
+    },
+    {
+      "artifact": "design/poi-spatial-evidence/qualification/DEV4_NATIVE_RUN.txt",
+      "sha256": "4fd9b12cef52f3d107afa2eee7d8b40938e477fdf7041366f74a0fef5b7cbc0e",
+      "claim": "Executed native and DOM-contract results"
+    },
+    {
+      "artifact": "design/poi-spatial-evidence/qualification/DEV5_BROWSER_RUN.txt",
+      "sha256": "cb54f5a34c38f0bcff2d2e3e804fd28c2e4d893451d74d1dbf5c637846da0b2e",
+      "claim": "Executed browser results"
+    }
+  ],
+  "selectors": [],
+  "sphere": "poi-spatial-evidence",
+  "section": "qualification"
+}

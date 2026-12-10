@@ -1,0 +1,34 @@
+{
+  "kind": "article",
+  "id": "qual.poi.browser",
+  "version": "0.4",
+  "title": "Dev5 Chromium fixture qualification",
+  "summary": "Real Chromium 144 verified keyboard focus, selected native gauges, mixed-time suppression, missing observations, filters, links, 390px viewport, rejected and out-of-order reloads. Baseline reproduced stale projection after failure and lost keyboard focus; dev5 clears state and uses local request generation to discard superseded results. Native data unchanged. Loopback navigation blocked; fetch is fixture-injected. No live HTTP/Wire/LDAP/MI, WebGL or production qualification.",
+  "authority": "project-continuity",
+  "invariants": [
+    "Clear previous projection at reload start and on failure; late responses cannot reinstate rejected data.",
+    "No browser clock or policy; historical horizontal axis is sample order, not elapsed time.",
+    "Fixture-only data, no real person records or live telemetry.",
+    "Time Service v0.10 defect remains unresolved; grid emulator dev8 discovered, not executed in this increment."
+  ],
+  "provenance": [
+    {
+      "artifact": "design/poi-spatial-evidence/web/noc/world-noc.js",
+      "sha256": "9ca3f883e7ce23a7c19172cb1eeea154a89b2202e663d12e034d210b6c8b8242",
+      "claim": "Tested presentation code"
+    },
+    {
+      "artifact": "design/poi-spatial-evidence/tests/test_keynote_browser.py",
+      "sha256": "067c6e7f0fba3268938e223d04c56248d0b7df4acc198dc2276711b75d2fc04b",
+      "claim": "Actual Chromium regression harness"
+    },
+    {
+      "artifact": "design/poi-spatial-evidence/qualification/DEV5_BROWSER_RUN.txt",
+      "sha256": "cb54f5a34c38f0bcff2d2e3e804fd28c2e4d893451d74d1dbf5c637846da0b2e",
+      "claim": "Executed browser results"
+    }
+  ],
+  "selectors": [],
+  "sphere": "poi-spatial-evidence",
+  "section": "qualification"
+}
