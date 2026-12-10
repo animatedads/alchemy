@@ -1,0 +1,26 @@
+# heartbeat.scn -- rexxos_grid_emulator v0.1-dev2 regression.  Architecture: Tom Dyer.
+# Coding: Claude (Opus 5.5), Cornerman chat, 9 Dec 2026.
+# dev1 compared 10-digit time("T") values at NUMERIC DIGITS 9 in MiEmulator~start, so an MI checked heartbeats
+# about every 10 seconds, not every second: a peer was declared down after 5 to 15 seconds, or not at all during
+# an 8-second freeze (customer_files.scn failed about 1 run in 4).  Here a frozen live must be declared down by
+# its backup and by a third MI in under 6 seconds, while a revive lands at the same moment.
+MU MU-NYC us-newyork
+MU MU-SJC us-sanjose
+MU MU-LON uk-london
+MI MI3 MU-NYC
+MI MI4 MU-SJC
+MI MI1 MU-LON
+LINK MU-NYC MU-SJC
+LINK MU-NYC MU-LON
+LINK MU-SJC MU-LON
+JOB J1 us-newyork StepJob.cls StepJob step_long.csv ANY 1 2
+AFTER 1 KILL MI1
+AFTER 10 FREEZE MI3 8
+AFTER 10 REVIVE MI1
+TIMEOUT 120
+EXPECT KILL MI1 (by scenario)
+EXPECT FREEZE MI3 (by scenario)
+EXPECT MI4       US  NO HEARTBEAT from MI3 for 5.
+EXPECT MI1       UK  NO HEARTBEAT from MI3 for 5.
+EXPECT PROMOTED: now RUNNING J1.P1
+EXPECT PASS J1 ANY sum=80200
