@@ -1,0 +1,58 @@
+{
+   "authority": "project-artifact",
+   "id": "cornerman.estate",
+   "invariants": [
+      "cornerman.rex installs crypto the same way the tests do, and proves it by the broker evidence.",
+      "Archives go through oorexx_archive; nothing is extracted into a directory that already existed.",
+      "One source of random bytes in Cornerman."
+   ],
+   "kind": "article",
+   "provenance": [
+      {
+         "artifact": "autobuild\/receipts\/20261209T205129Z-CLAUDE-oorexx_cornerman-v0.1-dev17-58ad60.json",
+         "sha256": "d00f2e83ab92150bf5ed3a648cc3930ebbb96420fbf582fd20608e868722fc9f"
+      },
+      {
+         "artifact": "packages\/oorexx_cornerman_v0.1-dev17\/CornermanCrypto.cls",
+         "sha256": "a402e4f9024be06234a1b2ae05e80044f2927d3e9ac89595f42a37dd2c4e6d5c"
+      },
+      {
+         "artifact": "packages\/oorexx_cornerman_v0.1-dev17\/CornermanFs.cls",
+         "sha256": "add546e22c66393872646af6b28e288a2c029d71410c77939e073a9d91579ded"
+      },
+      {
+         "artifact": "packages\/oorexx_cornerman_v0.1-dev17\/cornerman.rex",
+         "sha256": "6470e9f256c70fe6eddfa4ce409edc0b27c4b541fcac497d34118828f99fa0d9"
+      },
+      {
+         "artifact": "packages\/oorexx_cornerman_v0.1-dev17\/SleeperHoldVault.cls",
+         "sha256": "cec50378c2b4e9a8b1e5a547c9cad5c5287ad17b6ed5468f489ff14d6afb34b9"
+      },
+      {
+         "artifact": "packages\/oorexx_cornerman_v0.1-dev17\/tests\/estate\/expected.txt",
+         "sha256": "5dc20b0b1bdaf09f42152abbfff5ceecba5b44751fa7bdbcb31729b578c8042a"
+      },
+      {
+         "artifact": "packages\/oorexx_cornerman_v0.1-dev17\/tests\/estate\/SEAL.sha256",
+         "sha256": "11c241de5fc1a9aae07545069136d521408265e998ba6b578bc83447e2b29f7f"
+      },
+      {
+         "artifact": "packages\/oorexx_cornerman_v0.1-dev17\/tests\/unit_estate.rex",
+         "sha256": "a6156f4e7ebce756decaa6ba58a36ed6851af1879c65cd7decd382eadc480084"
+      },
+      {
+         "artifact": "packages\/oorexx_cornerman_v0.1-dev17\/tests\/with_crypto.rex",
+         "sha256": "86eceff23224ed0e1ecc3165aed3a6b16fc77f275d6b033e0dbfea5a1584dd26"
+      }
+   ],
+   "related": [
+      "cornerman.start",
+      "cornerman.noshell",
+      "cornerman.next"
+   ],
+   "section": "architecture",
+   "sphere": "cornerman",
+   "summary": "Tom Dyer, 9 Dec 2026 20:19: the estate-first circular from the Boston Crab chat (the estate is the memory; spheres and Body Slam before code; Body Slam blast before changing a class, named in the update; crypto in every deployment and test through Foreign Runtime, .CryptoForeignRuntimeInstaller~install in the program that starts the work, pure ooRexx the fallover; an estate tool that looks slow or wrong is checked and reported on its lane, never replaced beside it; name the kit; record what was used). Audit REQ-00009175: Body Slam ingest of origin\/main 9797a62f (16,857 Rexx files, 25,881 requires, 142,427 uses). Three breaches, Claude's: (1) dev16 CMARCHIVE\/1 duplicated oorexx_archive v0.1-dev1 (ChatGPT): ZIP32, a path policy, CRC-32 and size checks, extractFresh, no shell. (2) cornerman.rex never installed the Foreign Runtime provider; only tests\/with_crypto.rex did, so production would have run all crypto in pure ooRexx while tests ran OpenSSL. (3) dev15 key check uses the openssl CLI (the estate crypto has no X509 or CSR; that goes to the crypto owner, dev18). Also seven \/dev\/urandom readers. dev17: CmCrypto (CornermanCrypto.cls) is the one way in for cornerman.rex and with_crypto.rex; bridge from cryptobridge= in cornerman.conf, else CORNERMAN_CRYPTO_BRIDGE, else Crypto default; install is not proof, a SHA-256 is computed and RuntimeImplementationBroker~lastEvidence must say crypto.sha256.digest\/1 by foreign.openssl.crypto; version prints the provider and that evidence; health carries crypto=; with no provider Cornerman starts on pure ooRexx and says so (crypto PURE fallover: reason, crypto=PURE, one WARN in cornerman.log). CmArchive walks the tree (links refused, ARCHIVE_PATH), writes through oorexx_archive ZipWriter (Stored entries), reads through ZipArchive~extractFresh into a directory that did not exist; refusals are ARCHIVE_BAD with oorexx_archive reason in CmArchive~lastReason and the directory does not remain; snapshots and exports are .zip; a dev15 tar.gz or dev16 CMARCHIVE\/1 file is SNAPSHOT_FORMAT. Stored, not DEFLATE: oorexx_compress DEFLATE is pure ooRexx, measured 2.4 s for 115 KB, with no Foreign Runtime DEFLATE; reported to its owner, not replaced. One random source: ShKeyVault~randomBytes and ~randomHex (CSPRNG_UNAVAILABLE on a short read); the estate has no shared CSPRNG class (AuthRandomSource and WebSocketEntropySource abstract, QueueSocketNonceSource reads \/dev\/urandom itself). Blast radius (Body Slam) of CmArchive, ShCornerman, ShKeyVault, ShSignin, ShFronted, ShOAuth, ShPolicyStore: only the oorexx_cornerman family. Found for the crypto owner: in oorexx_crypto v0.8.5 and v0.8.6 the pure fallover RSA key generation builds prime candidates from Rexx random(), not a cryptographic generator; Tom routed it (20:39). Also known since: the estate RTO2 failover (rexxos_qemu_rto2_failover, ChatGPT; AlchemyClusteredApp~promote at a higher epoch) is the pattern Cornerman MAIN\/SPARE role file should move onto, rather than keep its own.",
+   "title": "dev17: the estate own tools, not copies beside them",
+   "version": "0.1-dev18"
+}
