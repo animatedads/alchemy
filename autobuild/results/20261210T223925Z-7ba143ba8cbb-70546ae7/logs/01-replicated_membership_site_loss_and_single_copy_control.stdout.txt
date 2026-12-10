@@ -1,0 +1,150 @@
+Open Object Rexx Version 5.3.0 r13762
+Build date: Dec  3 2026
+Addressing mode: 64
+Copyright (c) 1995, 2004 IBM Corporation. All rights reserved.
+Copyright (c) 2005-2026 Rexx Language Association. All rights reserved.
+This program and the accompanying materials are made available under the terms
+of the Common Public License v1.0 which accompanies this distribution or at
+https://www.oorexx.org/license.html
+PASS missing state refused
+PASS provision
+PASS one buffered write
+PASS only marker, no premature publication
+PASS new flags version
+PASS stale no write
+PASS idempotent no version
+PASS restored service expunge
+PASS buffer does not mutate committed object
+PASS no UID reuse
+PASS read no version
+PASS missing committed pointer refused
+PASS corrupt membership refused
+PASS unexpected data on empty marker refused
+PASS storage membership contract 14 assertions
+EXPECT ok       TRAP MAIL.P1 call r4 phase stored
+EXPECT ok       TRAP MAIL.P1 call r6 phase committed
+EXPECT ok       DUPLICATE MAIL.P1 request r6
+EXPECT ok       LOADED MAIL.P1
+EXPECT ok       SERVICE OBJECTS MAIL: 1 objects, each at 2 lawful sites with the right digest: 1
+EXPECT ok       counting a destroyed incarnation: 0
+EXPECT ok       PASS MAIL UK-RESIDENT service: 16 requests answered in order
+EXPECT ok       0 UNCERTAIN, not repeated; no external effect twice
+EXPECT ok       AUDIT UK-RESIDENT items on non-UK MIs: 0
+EXPECT ok       REFUSED REQ MAIL.P1 UK-RESIDENT from PROBE.MU-NYC
+EXPECT-NOT ok   FAIL
+EXPECT-NOT ok   COMMIT REFUSED
+EXPECT-NOT ok   JOB ERROR (default)
+GRID SCENARIO PASS
+20261210 22:39:55.899 GRID          SERVICE OBJECTS MAIL: 1 objects, each at 2 lawful sites with the right digest: 1; admissions 10, counting a destroyed incarnation: 0
+20261210 22:39:55.899 GRID          SERVICE OBJECTS MAIL: 1 objects, each at 2 lawful sites with the right digest: 1; admissions 10, counting a destroyed incarnation: 0
+20261210 22:39:51.107 MI3       UK  DUPLICATE MAIL.P1 request r6 from CLI.MAIL: answered from the journal, not run again
+20261210 22:39:55.899 GRID          PASS MAIL UK-RESIDENT service: 16 requests answered in order, each reply and the state after it equal to the reference; 0 UNCERTAIN, not repeated; no external effect twice; the client waited 10.6 s,7.4 s
+20261210 22:39:25.732 GRID          scenario storage.scn, crypto provider foreign.openssl.crypto
+20261210 22:39:25.740 GRID          NO-SHELL at run time: each MI process gets an empty /usr/bin, /usr/sbin, /bin and /sbin
+20261210 22:39:25.740 MU-LON    UK  MU up at uk-london
+20261210 22:39:25.741 MU-MAN    UK  MU up at uk-manchester
+20261210 22:39:25.741 MU-EDI    UK  MU up at uk-edinburgh
+20261210 22:39:25.741 MU-CAR    UK  MU up at uk-cardiff
+20261210 22:39:25.741 MU-NYC    US  MU up at us-newyork
+20261210 22:39:25.741 MU-GLA    UK  MU up at uk-glasgow
+20261210 22:39:25.741 MU-LON    UK  STORAGE node SN.UK-LONDON up at uk-london (incarnation 1)
+20261210 22:39:25.742 MU-MAN    UK  STORAGE node SN.UK-MANCHESTER up at uk-manchester (incarnation 1)
+20261210 22:39:25.792 MU-EDI    UK  STORAGE node SN.UK-EDINBURGH up at uk-edinburgh (incarnation 1)
+20261210 22:39:25.793 MU-CAR    UK  STORAGE node SN.UK-CARDIFF up at uk-cardiff (incarnation 1)
+20261210 22:39:25.803 MU-NYC    US  STORAGE node SN.US-NEWYORK up at us-newyork (incarnation 1)
+20261210 22:39:25.804 GRID          AT MAIL.P1 call r4 phase stored: KILL SITE @site 8 (trap set; GRID_SEED=19816)
+20261210 22:39:25.804 GRID          AT MAIL.P1 call r6 phase committed: KILL SITE @site (trap set; GRID_SEED=19816)
+20261210 22:39:25.809 MU-LON        Queue Fabric listener up for MI1
+20261210 22:39:25.812 MU-LON    UK  SPAWN MI1 incarnation 1: OS process 143810, memory ceiling 768 MB
+20261210 22:39:25.815 MU-MAN        Queue Fabric listener up for MI2
+20261210 22:39:25.827 MU-MAN    UK  SPAWN MI2 incarnation 1: OS process 143819, memory ceiling 768 MB
+20261210 22:39:25.831 MU-EDI        Queue Fabric listener up for MI3
+20261210 22:39:25.833 MU-EDI    UK  SPAWN MI3 incarnation 1: OS process 143826, memory ceiling 768 MB
+20261210 22:39:25.868 MU-CAR        Queue Fabric listener up for MI4
+20261210 22:39:25.871 MU-CAR    UK  SPAWN MI4 incarnation 1: OS process 143838, memory ceiling 768 MB
+20261210 22:39:25.876 MU-NYC        Queue Fabric listener up for MI5
+20261210 22:39:25.879 MU-NYC    US  SPAWN MI5 incarnation 1: OS process 143845, memory ceiling 768 MB
+20261210 22:39:26.111 MI1       UK  ALIVE at uk-london in MU-LON, incarnation 1, service address MI.MI1, crypto foreign.openssl.crypto
+20261210 22:39:26.134 MI2       UK  ALIVE at uk-manchester in MU-MAN, incarnation 1, service address MI.MI2, crypto foreign.openssl.crypto
+20261210 22:39:26.176 MI3       UK  ALIVE at uk-edinburgh in MU-EDI, incarnation 1, service address MI.MI3, crypto foreign.openssl.crypto
+20261210 22:39:26.195 MI5       US  ALIVE at us-newyork in MU-NYC, incarnation 1, service address MI.MI5, crypto foreign.openssl.crypto
+20261210 22:39:26.240 MI4       UK  ALIVE at uk-cardiff in MU-CAR, incarnation 1, service address MI.MI4, crypto foreign.openssl.crypto
+20261210 22:39:31.879 CLI.MAIL  UK  SUBMIT service ImapStorageMembershipService as UK-RESIDENT, name SVC.MAIL, from uk-london, to placer MI1; 16 requests to follow
+20261210 22:39:31.994 MI1       UK  PLACE MAIL.P1 UK-RESIDENT live MI1 (uk-london) backup MI2 (uk-manchester)
+20261210 22:39:32.132 MI1       UK  SECURITY GRANT MAIL (MAIL.P1): ImapMembershipService.cls runs outside the MI security manager, granted on the JOB line
+20261210 22:39:32.132 MI1       UK  SERVING MAIL.P1 UK-RESIDENT (resident service: a request is journalled to the backup before its reply), backup MI2
+20261210 22:39:32.139 MI2       UK  SECURITY GRANT MAIL (MAIL.P1): ImapMembershipService.cls runs outside the MI security manager, granted on the JOB line
+20261210 22:39:32.140 MI2       UK  BACKUP  MAIL.P1 UK-RESIDENT for MI1 at epoch 1, holding the service's journal and state, serving nothing
+20261210 22:39:32.447 MI1       UK  ADMITTED MAIL.P1 call SVC.MAIL/membership@r2.e1 at SN.UK-CARDIFF#1 SN.UK-LONDON#1 t=63932539172429909
+20261210 22:39:32.707 MI1       UK  ADMITTED MAIL.P1 call SVC.MAIL/membership@r3.e1 at SN.UK-CARDIFF#1 SN.UK-LONDON#1 t=63932539172684167
+20261210 22:39:33.008 MI1       UK  ADMITTED MAIL.P1 call SVC.MAIL/membership@r4.e1 at SN.UK-CARDIFF#1 SN.UK-LONDON#1 t=63932539172966287
+20261210 22:39:33.008 GRID          TRAP MAIL.P1 call r4 phase stored in MI1: firing KILL SITE uk-london 8
+20261210 22:39:33.209 GRID      UK  KILL SITE uk-london (by trap): bulldozer through MU-LON: gone at once: MI1 SN.UK-LONDON; 0 frame(s) in flight lost; no shutdown, no checkpoint, no flush
+20261210 22:39:33.213 MU-NYC    US  REFUSED REQ MAIL.P1 UK-RESIDENT from PROBE.MU-NYC (us-newyork, zone US): the caller is outside the zone
+20261210 22:39:38.238 MI2       UK  NO HEARTBEAT from MI1 for 5.2s: down
+20261210 22:39:38.240 MI3       UK  NO HEARTBEAT from MI1 for 5.2s: down
+20261210 22:39:38.259 MI2       UK  PROMOTED: now RUNNING MAIL.P1 at epoch 2 from committed step 3
+20261210 22:39:38.260 MI5       US  NO HEARTBEAT from MI1 for 5.2s: down
+20261210 22:39:38.296 MI2       UK  SERVING MAIL.P1 at epoch 2: SVC.MAIL is here now, 3 requests in the journal
+20261210 22:39:38.317 MI4       UK  NO HEARTBEAT from MI1 for 5.2s: down
+20261210 22:39:38.318 MI2       UK  NEW BACKUP for MAIL.P1 on MI3 (uk-edinburgh), baseline sent at step 3
+20261210 22:39:38.382 MI3       UK  SECURITY GRANT MAIL (MAIL.P1): ImapMembershipService.cls runs outside the MI security manager, granted on the JOB line
+20261210 22:39:38.383 MI3       UK  BACKUP  MAIL.P1 UK-RESIDENT for MI2 at epoch 2, holding the service's journal and state, serving nothing
+20261210 22:39:38.404 MI3       UK  <- BASELINE MAIL.P1 from MI2, state at step 3, backup is up
+20261210 22:39:38.465 MI2       UK  PAIRED MAIL.P1 with backup MI3 (uk-edinburgh)
+20261210 22:39:38.609 MI2       UK  LOADED MAIL.P1: every object the journal points at is read back from the Storage Fabric; 1 objects
+20261210 22:39:40.228 MI2       UK  ADMITTED MAIL.P1 call SVC.MAIL/membership@r4.e2 at SN.UK-CARDIFF#1 SN.UK-MANCHESTER#1 t=63932539180224025
+20261210 22:39:41.001 GRID      UK  REVIVE SITE uk-london (by rebuild): rebuilt empty: MU-LON
+20261210 22:39:41.001 MU-LON    UK  STORAGE node SN.UK-LONDON up at uk-london (incarnation 2)
+20261210 22:39:41.007 MU-LON        Queue Fabric listener up for MI1
+20261210 22:39:41.012 MU-LON    UK  SPAWN MI1 incarnation 2: OS process 143910, memory ceiling 768 MB
+20261210 22:39:41.012 MU-LON    UK  REVIVE MI1 (site rebuilt): a new incarnation 2, empty
+20261210 22:39:41.013 GRID          DIAG forward:MI1=0.2s forward:MI2=0.0s forward:MI3=0.0s forward:MI4=0.0s forward:MI5=0.0s pump:MU-CAR=0.0s pump:MU-EDI=0.0s pump:MU-LON=8.0s pump:MU-MAN=0.0s pump:MU-NYC=0.0s storage-repair=0.3s ticker=0.0s queued: sent=100
+20261210 22:39:41.242 MI1       UK  ALIVE at uk-london in MU-LON, incarnation 2, service address MI.MI1, crypto foreign.openssl.crypto
+20261210 22:39:42.201 MI5       US  SEES MI1 again
+20261210 22:39:42.245 MI4       UK  SEES MI1 again
+20261210 22:39:42.263 MI3       UK  SEES MI1 again
+20261210 22:39:42.756 SF.AUTHOR     REPAIR started: objects below 2 sites are being copied to a lawful site that does not hold them
+20261210 22:39:43.276 MI2       UK  SEES MI1 again
+20261210 22:39:43.449 CLI.MAIL  UK  RECOVERED MAIL on MI2 at request r4: the client waited 10.6 s, no operator
+20261210 22:39:43.758 SF.AUTHOR     REPAIR complete: 3 copies made; every object is at 2 sites again
+20261210 22:39:43.817 MI2       UK  ADMITTED MAIL.P1 call SVC.MAIL/membership@r6.e2 at SN.UK-CARDIFF#1 SN.UK-MANCHESTER#1 t=63932539183791140
+20261210 22:39:43.942 GRID          TRAP MAIL.P1 call r6 phase committed in MI2: firing KILL SITE uk-manchester
+20261210 22:39:44.144 GRID      UK  KILL SITE uk-manchester (by trap): bulldozer through MU-MAN: gone at once: MI2 SN.UK-MANCHESTER; 1 frame(s) in flight lost; no shutdown, no checkpoint, no flush
+20261210 22:39:49.148 MI3       UK  NO HEARTBEAT from MI2 for 5.4s: down
+20261210 22:39:49.153 MI4       UK  NO HEARTBEAT from MI2 for 5.4s: down
+20261210 22:39:49.155 MI5       US  NO HEARTBEAT from MI2 for 5.4s: down
+20261210 22:39:49.188 MI3       UK  PROMOTED: now RUNNING MAIL.P1 at epoch 3 from committed step 6
+20261210 22:39:49.189 MI3       UK  SERVING MAIL.P1 at epoch 3: SVC.MAIL is here now, 6 requests in the journal
+20261210 22:39:49.235 MI3       UK  NEW BACKUP for MAIL.P1 on MI1 (uk-london), baseline sent at step 6
+20261210 22:39:49.333 MI1       UK  SECURITY GRANT MAIL (MAIL.P1): ImapMembershipService.cls runs outside the MI security manager, granted on the JOB line
+20261210 22:39:49.334 MI1       UK  BACKUP  MAIL.P1 UK-RESIDENT for MI3 at epoch 3, holding the service's journal and state, serving nothing
+20261210 22:39:49.378 MI1       UK  <- BASELINE MAIL.P1 from MI3, state at step 6, backup is up
+20261210 22:39:49.379 MI1       UK  NO HEARTBEAT from MI2 for 5.4s: down
+20261210 22:39:49.397 MI3       UK  PAIRED MAIL.P1 with backup MI1 (uk-london)
+20261210 22:39:49.552 MI3       UK  LOADED MAIL.P1: every object the journal points at is read back from the Storage Fabric; 1 objects
+20261210 22:39:50.770 SF.AUTHOR     REPAIR started: objects below 2 sites are being copied to a lawful site that does not hold them
+20261210 22:39:51.000 GRID          DIAG forward:MI1=0.0s forward:MI2=0.0s forward:MI3=0.0s forward:MI4=0.0s forward:MI5=0.0s pump:MU-CAR=0.0s pump:MU-EDI=0.0s pump:MU-LON=0.0s pump:MU-NYC=0.0s storage-repair=0.2s ticker=0.0s queued: sent=161
+20261210 22:39:51.087 CLI.MAIL  UK  REPLY MAIL r6: OK REV 4 UIDVALIDITY 12345 UIDNEXT 3 VIS from MI3 epoch 3 (from the journal)
+20261210 22:39:51.096 CLI.MAIL  UK  RECOVERED MAIL on MI3 at request r6: the client waited 7.4 s, no operator
+20261210 22:39:51.107 MI3       UK  DUPLICATE MAIL.P1 request r6 from CLI.MAIL: answered from the journal, not run again
+20261210 22:39:51.274 MI3       UK  ADMITTED MAIL.P1 call SVC.MAIL/membership@r7.e3 at SN.UK-CARDIFF#1 SN.UK-EDINBURGH#1 t=63932539191255219
+20261210 22:39:51.714 MI3       UK  ADMITTED MAIL.P1 call SVC.MAIL/membership@r9.e3 at SN.UK-CARDIFF#1 SN.UK-EDINBURGH#1 t=63932539191701473
+20261210 22:39:52.760 MI3       UK  ADMITTED MAIL.P1 call SVC.MAIL/membership@r13.e3 at SN.UK-CARDIFF#1 SN.UK-EDINBURGH#1 t=63932539192727529
+20261210 22:39:53.069 MI3       UK  ADMITTED MAIL.P1 call SVC.MAIL/membership@r14.e3 at SN.UK-CARDIFF#1 SN.UK-EDINBURGH#1 t=63932539192982679
+20261210 22:39:53.428 MI3       UK  ADMITTED MAIL.P1 call SVC.MAIL/membership@r15.e3 at SN.UK-CARDIFF#1 SN.UK-EDINBURGH#1 t=63932539193393643
+20261210 22:39:54.772 SF.AUTHOR     REPAIR complete: 2 copies made; every object is at 2 sites again
+20261210 22:39:55.899 GRID          SERVICE OBJECTS MAIL: 1 objects, each at 2 lawful sites with the right digest: 1; admissions 10, counting a destroyed incarnation: 0
+20261210 22:39:55.899 GRID          SERVICE MAIL: 16 requests; replies wrong 0, state after a reply wrong 0, UNCERTAIN 0, external effects 0 seen, missing 0, done twice 0
+20261210 22:39:55.899 GRID          PASS MAIL UK-RESIDENT service: 16 requests answered in order, each reply and the state after it equal to the reference; 0 UNCERTAIN, not repeated; no external effect twice; the client waited 10.6 s,7.4 s
+20261210 22:39:55.899 GRID          AUDIT MI1 (uk-london, zone UK) was given: MAIL=UK-RESIDENT MAIL.P1=UK-RESIDENT
+20261210 22:39:55.899 GRID          AUDIT MI2 (uk-manchester, zone UK) was given: MAIL.P1=UK-RESIDENT
+20261210 22:39:55.899 GRID          AUDIT MI3 (uk-edinburgh, zone UK) was given: MAIL.P1=UK-RESIDENT
+20261210 22:39:55.899 GRID          AUDIT MI4 (uk-cardiff, zone UK) was given: 
+20261210 22:39:55.899 GRID          AUDIT MI5 (us-newyork, zone US) was given: 
+20261210 22:39:55.899 GRID          AUDIT UK-RESIDENT items on non-UK MIs: 0; residency refusals at the hub: 1
+EXPECT FAILED   PASS MAIL UK-RESIDENT service: 16 requests answered in order
+EXPECT-NOT ok   JOB ERROR (default)
+GRID SCENARIO FAIL
+20261210 22:40:16.002 MI2       UK  LOAD WAITING MAIL.P1: 1 object(s) the journal points at are on no standing node; requests wait (offline, not lost)
+PASS negative single-copy control failed on lost committed membership
