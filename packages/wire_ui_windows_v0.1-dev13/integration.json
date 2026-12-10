@@ -1,0 +1,110 @@
+{
+  "schema": "alchemy.autobuild.integration/0.2",
+  "package": {
+    "name": "wire_ui_windows",
+    "version": "0.1-dev13",
+    "kind": "native-windows-renderer"
+  },
+  "working_directory": ".",
+  "environment": {
+    "rexx_path": {
+      "mode": "replace",
+      "entries": [
+        "${PACKAGE_ROOT}/rexx",
+        "${REPO_ROOT}/packages/wire_ui_server_v0.17/src",
+        "${REPO_ROOT}/packages/alchemy_objects_v0.8/src",
+        "${REPO_ROOT}/packages/oorexx_crypto_v0.8.6/src"
+      ],
+      "require_entries": true
+    },
+    "set": {
+      "ALCHEMY_REPO_ROOT": "${REPO_ROOT}"
+    }
+  },
+  "tests": [
+    {
+      "name": "source-contract",
+      "argv": [
+        "python3",
+        "tests/run_source_tests.py"
+      ],
+      "timeout_seconds": 60
+    },
+    {
+      "name": "portable-projection",
+      "argv": [
+        "sh",
+        "tests/run_projection.sh"
+      ],
+      "timeout_seconds": 120
+    },
+    {
+      "name": "resident-oorexx-bridge",
+      "argv": [
+        "sh",
+        "tests/run_bootstrap.sh"
+      ],
+      "timeout_seconds": 120
+    },
+    {
+      "name": "estate-server-v017",
+      "argv": [
+        "sh",
+        "tests/run_estate_bridge.sh"
+      ],
+      "timeout_seconds": 120
+    },
+    {
+      "name": "strict-utf8",
+      "argv": [
+        "sh",
+        "tests/run_utf8.sh"
+      ],
+      "timeout_seconds": 60
+    }
+  ],
+  "publish": {
+    "tree": {
+      "source": ".",
+      "path": "packages/wire_ui_windows_v0.1-dev13"
+    },
+    "files": [
+      {
+        "source": "sphere/README.md",
+        "path": "spheres/wire_ui_windows_gopher_sphere_v0.4/README.md"
+      },
+      {
+        "source": "sphere/packs/wire-ui-windows/00-sphere.json",
+        "path": "spheres/wire_ui_windows_gopher_sphere_v0.4/packs/wire-ui-windows/00-sphere.json"
+      },
+      {
+        "source": "sphere/packs/wire-ui-windows/01-access-policy.json",
+        "path": "spheres/wire_ui_windows_gopher_sphere_v0.4/packs/wire-ui-windows/01-access-policy.json"
+      },
+      {
+        "source": "sphere/packs/wire-ui-windows/articles/ops.wire-ui-windows.qualification.json",
+        "path": "spheres/wire_ui_windows_gopher_sphere_v0.4/packs/wire-ui-windows/articles/ops.wire-ui-windows.qualification.json"
+      },
+      {
+        "source": "sphere/packs/wire-ui-windows/articles/ref.wire-ui-windows.baseline.json",
+        "path": "spheres/wire_ui_windows_gopher_sphere_v0.4/packs/wire-ui-windows/articles/ref.wire-ui-windows.baseline.json"
+      },
+      {
+        "source": "sphere/profiles/wire-ui-windows.json",
+        "path": "spheres/wire_ui_windows_gopher_sphere_v0.4/profiles/wire-ui-windows.json"
+      },
+      {
+        "source": "sphere/packs/wire-ui-windows/articles/ref.wire-ui-windows.estate-bridge.json",
+        "path": "spheres/wire_ui_windows_gopher_sphere_v0.4/packs/wire-ui-windows/articles/ref.wire-ui-windows.estate-bridge.json"
+      },
+      {
+        "source": "sphere/packs/wire-ui-windows/articles/ref.wire-ui-windows.collection-window.json",
+        "path": "spheres/wire_ui_windows_gopher_sphere_v0.4/packs/wire-ui-windows/articles/ref.wire-ui-windows.collection-window.json"
+      },
+      {
+        "source": "sphere/packs/wire-ui-windows/articles/ref.wire-ui-windows.published-text.json",
+        "path": "spheres/wire_ui_windows_gopher_sphere_v0.4/packs/wire-ui-windows/articles/ref.wire-ui-windows.published-text.json"
+      }
+    ]
+  }
+}
