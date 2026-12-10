@@ -1,0 +1,202 @@
+== scenario customer_files.scn
+EXPECT ok       PASS J1 ANY
+EXPECT ok       PASS J2 UK-RESIDENT
+EXPECT ok       PROMOTED: now RUNNING J2.P1
+EXPECT ok       PROMOTED: now RUNNING J1.P1
+EXPECT ok       RTO_FENCED
+EXPECT ok       stands down
+EXPECT ok       REVIVE MI1
+EXPECT ok       COMBINED J1 + J2 at uk-london (USD, rate 1.34), result UK-RESIDENT
+EXPECT ok       REFUSED STORE-PROBE PROBE UK-RESIDENT from PROBE to MI3
+EXPECT ok       PROBE UK-RESIDENT on MI5 delivered
+EXPECT ok       AUDIT UK-RESIDENT items on non-UK MIs: 0
+EXPECT-NOT ok   COMMIT REFUSED
+EXPECT-NOT ok   REFUSED COMMIT J1.P2
+EXPECT-NOT ok   REFUSED COMMIT J2
+EXPECT-NOT ok   FAIL
+EXPECT-NOT ok   JOB ERROR (default)
+GRID SCENARIO PASS
+== the events file holds every line, one event per line
+== scenario job_error.scn must fail, early, on JOB ERROR
+02:00:57.076 MI2       UK  FINISHED G.P1 at step 30
+02:01:00.374 GRID          G.P1 steps 1-30 each committed once, run by MI1 MI2
+02:01:00.375 GRID          PASS G ANY sum=1830 = the unsplit, undisturbed run
+02:01:00.375 GRID          AUDIT MI1 (uk-london, zone UK) was given: E=ANY E.P1=ANY G=ANY G.P1=ANY H=ANY H.P1=ANY
+02:01:00.375 GRID          AUDIT MI2 (uk-manchester, zone UK) was given: E.P1=ANY G.P1=ANY H.P1=ANY
+02:01:00.376 GRID          AUDIT MI3 (uk-london, zone UK) was given: G.P1=ANY
+02:01:00.376 GRID          AUDIT UK-RESIDENT items on non-UK MIs: 0; residency refusals at the hub: 0
+EXPECT ok       KILL MI
+EXPECT ok       PROMOTED: now RUNNING G.P1
+EXPECT ok       PASS G ANY sum=1830
+EXPECT-NOT FAILED JOB ERROR (default) -> 02:00:46.583 MI1       UK  JOB ERROR H.P1 HOST 93.900: class NoSuchJob is not in the job's source
+GRID SCENARIO FAIL
+PASS job_error.scn failed as it must, in 17s
+== scenario job_error_expected.scn must pass
+EXPECT ok       JOB ERROR E.P1 step 1 88.900: JOB_TEST_RAISE
+EXPECT ok       STOPPED E by JOB ERROR in E.P1
+EXPECT ok       FAILED E.P1 on
+EXPECT-NOT ok   PROMOTED: now RUNNING E.P1
+EXPECT-NOT ok   FAIL E
+GRID SCENARIO PASS
+== scenario heartbeat.scn: a frozen live is declared down in under 6 seconds
+EXPECT ok       KILL MI1 (by scenario)
+EXPECT ok       FREEZE MI3 (by scenario)
+EXPECT ok       MI4       US  NO HEARTBEAT from MI3 for 5.
+EXPECT ok       MI1       UK  NO HEARTBEAT from MI3 for 5.
+EXPECT ok       PROMOTED: now RUNNING J1.P1
+EXPECT ok       PASS J1 ANY sum=80200
+EXPECT-NOT ok   JOB ERROR (default)
+GRID SCENARIO PASS
+== scenario grant.scn: required packages run outside the MI security manager only when granted
+EXPECT ok       SECURITY GRANT G1 (G1.P1): ClusterPart.cls runs outside the MI security manager, granted on the JOB line
+EXPECT ok       PASS G1 ANY
+EXPECT ok       JOB ERROR G2.P1 HOST 98.900: MI security: the job requires ClusterPart.cls, which is not granted
+EXPECT ok       STOPPED G2 by JOB ERROR
+EXPECT ok       SECURITY NOTE G3 (G3.P1): requires ClusterPart.cls
+EXPECT ok       PASS G3 ANY
+EXPECT-NOT ok   FAIL G1
+EXPECT-NOT ok   FAIL G3
+GRID SCENARIO PASS
+== scenario bulldozer.scn: the bulldozer test
+EXPECT ok       KILL SITE uk-london
+EXPECT ok       PROMOTED: now RUNNING J1.P1
+EXPECT ok       RECOVERED J1.P1
+EXPECT ok       PASS J1 UK-RESIDENT bulldozer: 1000 files
+EXPECT ok       AUDIT UK-RESIDENT items on non-UK MIs: 0
+EXPECT-NOT ok   FAIL
+EXPECT-NOT ok   CONFLICT
+EXPECT-NOT ok   REPLAY DIVERGED
+EXPECT-NOT ok   JOB ERROR (default)
+GRID SCENARIO PASS
+20261210 02:02:01.061 GRID          AT J1.P1 call 823 phase stored: KILL SITE @site (trap set; GRID_SEED=99443)
+20261210 02:03:41.636 GRID          PASS J1 UK-RESIDENT bulldozer: 1000 files, each exactly once and correct, each at 2 sites; recovery 7.5 s
+== scenario bulldozer_rounds.scn: the bulldozer test
+EXPECT ok       TRAP J1.P1 call 200 phase write
+EXPECT ok       TRAP J1.P1 call 420 phase stored
+EXPECT ok       TRAP J1.P1 call 640 phase intent
+EXPECT ok       TRAP J1.P1 call 860 phase commit
+EXPECT ok       REDO J1.P1 call 420
+EXPECT ok       REVIVE SITE
+EXPECT ok       PASS J1 UK-RESIDENT bulldozer: 1000 files
+EXPECT ok       AUDIT UK-RESIDENT items on non-UK MIs: 0
+EXPECT-NOT ok   FAIL
+EXPECT-NOT ok   CONFLICT
+EXPECT-NOT ok   REPLAY DIVERGED
+EXPECT-NOT ok   JOB ERROR (default)
+GRID SCENARIO PASS
+20261210 02:03:43.166 GRID          AT J1.P1 call 860 phase commit: KILL SITE @site 8 (trap set; GRID_SEED=74090)
+20261210 02:05:51.015 GRID          PASS J1 UK-RESIDENT bulldozer: 1000 files, each exactly once and correct, each at 2 sites; recovery 5.5 s,5.9 s,6.7 s,14.6 s
+== scenario bulldozer_suspend.scn: the bulldozer test
+EXPECT ok       KILL SITE uk-london
+EXPECT ok       PROMOTED: now RUNNING J1.P1
+EXPECT ok       SUSPENDED J1.P1 UK-RESIDENT
+EXPECT ok       REVIVE SITE uk-london
+EXPECT ok       RESUMED J1.P1
+EXPECT ok       PASS J1 UK-RESIDENT bulldozer: 400 files
+EXPECT ok       AUDIT UK-RESIDENT items on non-UK MIs: 0
+EXPECT ok       REPAIR WAITING
+EXPECT ok       on unlawful sites 0
+EXPECT-NOT ok   FAIL
+EXPECT-NOT ok   CONFLICT
+EXPECT-NOT ok   JOB ERROR (default)
+GRID SCENARIO PASS
+20261210 02:05:52.549 GRID          AT J1.P1 call 250 phase write: KILL SITE @site 15 (trap set; GRID_SEED=88869)
+20261210 02:06:41.277 GRID          PASS J1 UK-RESIDENT bulldozer: 400 files, each exactly once and correct, each at 2 sites; recovery 16.6 s
+== unit_jobs.rex
+crypto provider foreign.openssl.crypto
+PASS E8 ClusterPart 0.1-dev1 2026-12-09
+PASS E8 DurablePart 0.1-dev6 2026-12-10
+PASS E8 Grid 0.1-dev6 2026-12-10
+PASS E8 GridEvent 0.1-dev1 2026-12-09
+PASS E8 GridLineTarget 0.1-dev1 2026-12-09
+PASS E8 GridLog 0.1-dev1 2026-12-09
+PASS E8 GridMiHandle 0.1-dev2 2026-12-09
+PASS E8 GridPlatform 0.1-dev6 2026-12-10
+PASS E8 GridProxy 0.1-dev6 2026-12-10
+PASS E8 GridQf 0.1-dev6 2026-12-10
+PASS E8 GridRecorder 0.1-dev6 2026-12-10
+PASS E8 GridSpawn 0.1-dev4 2026-12-09
+PASS E8 GridStorageCatalogue 0.1-dev6 2026-12-10
+PASS E8 GridStorageNode 0.1-dev6 2026-12-10
+PASS E8 MiEmulator 0.1-dev6 2026-12-10
+PASS E8 MiSecurityManager 0.1-dev3 2026-12-09
+PASS E6 MIX UK MI ERROR 98.900: fake grid lost its heartbeat table, this MI's thread has stopped
+PASS unit_jobs
+== (dev2 sections follow: process mode)
+== scenario processes.scn: one OS process per MI, Queue Fabric MI to MU
+EXPECT ok       SPAWN MI4 incarnation 1: OS process
+EXPECT ok       RUNNING J1.P1 ANY
+EXPECT ok       BACKUP  J1.P1 ANY
+EXPECT ok       PROMOTED: now RUNNING J1.P1
+EXPECT ok       PROMOTED: now RUNNING J1.P2
+EXPECT ok       stands down
+EXPECT ok       PASS J1 ANY
+EXPECT ok       PASS J2 UK-RESIDENT
+EXPECT ok       REFUSED STORE-PROBE PROBE UK-RESIDENT from PROBE to MI4
+EXPECT ok       AUDIT UK-RESIDENT items on non-UK MIs: 0
+EXPECT-NOT ok   COMMIT REFUSED
+EXPECT-NOT ok   FAIL
+EXPECT-NOT ok   JOB ERROR (default)
+GRID SCENARIO PASS
+== scenario bulldozer_processes.scn: the bulldozer test with OS processes (SIGKILL to every MI at the site)
+20261210 02:08:21.218 MI1       UK  J1.P1 lost its backup MI2
+20261210 02:08:22.027 MI1       UK  NEW BACKUP for J1.P1 on MI4 (us-sanjose), baseline sent at step 20
+20261210 02:08:22.237 MI4       US  BACKUP  J1.P1 ANY for MI1 at epoch 2, holding state, running nothing
+20261210 02:08:22.592 MI1       UK  PROMOTED: now RUNNING J1.P2 at epoch 3 from committed step 28
+20261210 02:08:23.037 MI4       US  <- BASELINE J1.P1 from MI1, state at step 20, backup is up
+20261210 02:08:23.616 MI1       UK  NEW BACKUP for J1.P2 on MI4 (us-sanjose), baseline sent at step 28
+20261210 02:08:23.869 MI4       US  BACKUP  J1.P2 ANY for MI1 at epoch 3, holding state, running nothing
+20261210 02:08:23.904 MI1       UK  PAIRED J1.P1 with backup MI4 (us-sanjose)
+20261210 02:08:24.499 MI4       US  <- BASELINE J1.P2 from MI1, state at step 28, backup is up
+20261210 02:08:24.801 MI1       UK  PAIRED J1.P2 with backup MI4 (us-sanjose)
+20261210 02:08:29.052 GRID          DIAG forward:MI1=0.0s forward:MI2=0.5s forward:MI3=0.2s forward:MI4=0.1s pump:MU-LON=0.0s pump:MU-MAN=0.0s pump:MU-NYC=0.0s pump:MU-SJC=0.0s ticker=0.0s queued:MI2=6 sendFailed=25 sent=579
+20261210 02:08:34.439 MI1       UK  FINISHED J2.P1 at step 40
+20261210 02:08:35.544 MI1       UK  J1.P1 step 25 committed, mirrored to MI4
+20261210 02:08:39.077 GRID          DIAG forward:MI1=0.3s forward:MI2=0.4s forward:MI3=0.2s forward:MI4=0.4s pump:MU-LON=0.0s pump:MU-MAN=0.0s pump:MU-NYC=0.0s pump:MU-SJC=0.0s ticker=0.0s queued:MI2=6 sendFailed=43 sent=626
+20261210 02:08:49.092 GRID          DIAG forward:MI1=0.1s forward:MI2=0.1s forward:MI3=0.0s forward:MI4=0.4s pump:MU-LON=0.0s pump:MU-MAN=0.0s pump:MU-NYC=0.0s pump:MU-SJC=0.0s ticker=0.0s queued:MI2=6,MI4=1 sendFailed=60 sent=673
+20261210 02:08:59.088 GRID          DIAG forward:MI1=0.1s forward:MI2=0.4s forward:MI3=0.2s forward:MI4=0.1s pump:MU-LON=0.0s pump:MU-MAN=0.0s pump:MU-NYC=0.0s pump:MU-SJC=0.0s ticker=0.0s queued:MI2=6 sendFailed=78 sent=720
+20261210 02:09:09.059 GRID          DIAG forward:MI1=0.0s forward:MI2=0.3s forward:MI3=0.2s forward:MI4=0.2s pump:MU-LON=0.0s pump:MU-MAN=0.0s pump:MU-NYC=0.0s pump:MU-SJC=0.0s ticker=0.0s queued:MI1=1,MI2=6 sendFailed=96 sent=764
+20261210 02:09:19.070 GRID          DIAG forward:MI1=0.0s forward:MI2=0.1s forward:MI3=0.1s forward:MI4=0.2s pump:MU-LON=0.0s pump:MU-MAN=0.0s pump:MU-NYC=0.0s pump:MU-SJC=0.0s ticker=0.0s queued:MI2=6 sendFailed=114 sent=808
+20261210 02:09:20.970 MI1       UK  FINISHED J1.P2 at step 50
+20261210 02:09:21.527 MI1       UK  J1.P2 step 50 committed, mirrored to MI4
+20261210 02:09:26.490 GRID          J1.P1 steps 1-50 each committed once, run by MI3 MI1
+20261210 02:09:26.492 GRID          J1.P2 steps 1-50 each committed once, run by MI4 MI2 MI1
+20261210 02:09:26.496 GRID          PASS J1 ANY customers=1000 mean_sale=1252.84 mean_name_len=13.34 sale_per_name_char=-15.09 r=-0.0432 = the unsplit, undisturbed run
+20261210 02:09:26.518 GRID          J2.P1 steps 1-40 each committed once, run by MI1
+20261210 02:09:26.521 GRID          PASS J2 UK-RESIDENT customers=1000 mean_sale=1272.40 mean_name_len=12.51 sale_per_name_char=-33.26 r=-0.1023 = the unsplit, undisturbed run
+20261210 02:09:26.524 GRID          AUDIT MI1 (uk-london, zone UK) was given: J1.P1=ANY J1.P2=ANY J2=UK-RESIDENT J2.P1=UK-RESIDENT
+20261210 02:09:26.525 GRID          AUDIT MI2 (uk-manchester, zone UK) was given: J1.P1=ANY J1.P2=ANY J2.P1=UK-RESIDENT
+20261210 02:09:26.526 GRID          AUDIT MI3 (us-newyork, zone US) was given: J1=ANY J1.P1=ANY
+20261210 02:09:26.527 GRID          AUDIT MI4 (us-sanjose, zone US) was given: J1.P1=ANY J1.P2=ANY
+20261210 02:09:26.529 GRID          AUDIT UK-RESIDENT items on non-UK MIs: 0; residency refusals at the hub: 1
+20261210 02:09:27.338 MU-SJC        SEND to MI4 not accepted, resending every 0.5 s: pump channel_delivery_failed transport_failure:socket_read_failed:notready: 0
+20261210 02:09:28.813 GRID          scenario bulldozer_processes.scn, crypto provider foreign.openssl.crypto
+20261210 02:09:28.815 MU-LON    UK  MU up at uk-london
+20261210 02:09:28.816 MU-MAN    UK  MU up at uk-manchester
+20261210 02:09:28.816 MU-EDI    UK  MU up at uk-edinburgh
+20261210 02:09:28.816 MU-NYC    US  MU up at us-newyork
+20261210 02:09:28.818 MU-LON    UK  STORAGE node SN.UK-LONDON up at uk-london (incarnation 1)
+20261210 02:09:28.819 MU-MAN    UK  STORAGE node SN.UK-MANCHESTER up at uk-manchester (incarnation 1)
+20261210 02:09:28.871 MU-EDI    UK  STORAGE node SN.UK-EDINBURGH up at uk-edinburgh (incarnation 1)
+20261210 02:09:28.872 MU-NYC    US  STORAGE node SN.US-NEWYORK up at us-newyork (incarnation 1)
+20261210 02:09:28.873 MU-GLA    UK  MU up at uk-glasgow
+20261210 02:09:28.875 GRID          AT J1.P1 call 69 phase write: KILL SITE @site (trap set; GRID_SEED=90210)
+20261210 02:09:28.894 MU-LON        Queue Fabric listener up for MI1 MI2
+20261210 02:09:28.924 MU-LON    UK  SPAWN MI1 incarnation 1: OS process 2242033, memory ceiling 512 MB
+20261210 02:09:28.928 MU-LON    UK  SPAWN MI2 incarnation 1: OS process 2242037, memory ceiling 512 MB
+20261210 02:09:28.948 MU-MAN        Queue Fabric listener up for MI3
+20261210 02:09:28.951 MU-MAN    UK  SPAWN MI3 incarnation 1: OS process 2242043, memory ceiling 512 MB
+20261210 02:09:28.994 MU-EDI        Queue Fabric listener up for MI4
+20261210 02:09:28.998 MU-EDI    UK  SPAWN MI4 incarnation 1: OS process 2242049, memory ceiling 512 MB
+20261210 02:09:29.020 MU-NYC        Queue Fabric listener up for MI5
+20261210 02:09:29.023 MU-NYC    US  SPAWN MI5 incarnation 1: OS process 2242055, memory ceiling 512 MB
+20261210 02:09:29.647 MI1       UK  ALIVE at uk-london in MU-LON, incarnation 1, service address MI.MI1, crypto foreign.openssl.crypto
+20261210 02:09:29.862 MI3       UK  ALIVE at uk-manchester in MU-MAN, incarnation 1, service address MI.MI3, crypto foreign.openssl.crypto
+20261210 02:09:29.876 MI4       UK  ALIVE at uk-edinburgh in MU-EDI, incarnation 1, service address MI.MI4, crypto foreign.openssl.crypto
+20261210 02:09:29.904 MI5       US  ALIVE at us-newyork in MU-NYC, incarnation 1, service address MI.MI5, crypto foreign.openssl.crypto
+20261210 02:09:29.921 MI2       UK  ALIVE at uk-london in MU-LON, incarnation 1, service address MI.MI2, crypto foreign.openssl.crypto
+20261210 02:09:35.089 SUB.J1    UK  SUBMIT FileMaker over 0 rows as UK-RESIDENT in 1 parts, from uk-london, to placer MI1
+20261210 02:09:36.368 MI1       UK  PLACE J1.P1 UK-RESIDENT live MI1 (uk-london) backup MI3 (uk-manchester)
+20261210 02:09:36.559 MI3       UK  BACKUP  J1.P1 UK-RESIDENT for MI1 at epoch 1, holding state, running nothing
+20261210 02:09:36.745 MI1       UK  RUNNING J1.P1 UK-RESIDENT (durable: run(sf), every Storage Fabric call journalled), backup MI3
+FAIL bulldozer_processes.scn
