@@ -1,0 +1,9 @@
+# CHANGELOG
+
+## 0.1-dev9 (2026-12-10, Claude (Fable 5.2); architecture Tom Dyer)
+
+Resident services (emu.service).
+
+## 0.1-dev1 to 0.1-dev8 (2026-12-09 and 10, Claude (Opus 5.5))
+
+The emulator, process mode, NewShell, JOB ERROR (Cornerman chat), the bulldozer test, Queue Fabric dev8 lanes, the rxsock resolver defect, dev6 review fixes.
