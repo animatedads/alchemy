@@ -3,7 +3,7 @@ set -eu
 root=$(CDPATH='' cd -- "$(dirname -- "$0")" && pwd)
 cd "$root/tests"
 runner=${REXX:-rexx}
-for test in test_sparse_mp4.rex test_seek_index.rex test_mp4_sample_table.rex test_mp4_co64.rex test_mp4_elst.rex test_mp4_track_elst.rex test_media_cache_1gb.rex test_mp4_index_snapshot.rex test_mp4_avcc_config.rex
+for test in test_sparse_mp4.rex test_seek_index.rex test_mp4_sample_table.rex test_mp4_co64.rex test_mp4_elst.rex test_mp4_track_elst.rex test_media_cache_1gb.rex test_mp4_index_snapshot.rex test_mp4_avcc_config.rex test_mp4_stz2_implicit_sync.rex
 do
   printf '%s\n' "=== $test ==="
   "$runner" "$test"
