@@ -62,13 +62,13 @@
     if sourceSize-pos<27 then raise syntax 88.900 array('truncated Ogg page header')
     h=src~readAt(pos,27)
     if h~length<>27 then raise syntax 88.900 array('short Ogg page header')
-    headerBytesRead+=27
+    headerBytesRead=headerBytesRead+27
     if substr(h,1,4)<>'OggS' | substr(h,5,1)<>'00'x then -
       raise syntax 88.900 array('invalid Ogg magic/version')
     flags=c2d(substr(h,6,1))
     if flags>7 then raise syntax 88.900 array('reserved Ogg header flags set')
     granule=self~little(substr(h,7,8))
-    if granule>=9223372036854775808 then granule-=18446744073709551616
+    if granule>=9223372036854775808 then granule=granule-18446744073709551616
     serial=self~little(substr(h,15,4))
     sequence=self~little(substr(h,19,4))
     n=c2d(substr(h,27,1))
@@ -76,10 +76,10 @@
       raise syntax 88.900 array('Ogg metadata budget exceeded')
     lace=src~readAt(pos+27,n)
     if lace~length<>n then raise syntax 88.900 array('short Ogg lacing table')
-    headerBytesRead+=n
+    headerBytesRead=headerBytesRead+n
     payload=0
     do j=1 to n
-      payload+=c2d(substr(lace,j,1))
+      payload=payload+c2d(substr(lace,j,1))
     end
     pageSize=27+n+payload
     if pos+pageSize>sourceSize then -
@@ -91,38 +91,38 @@
       if active[skey]<>.nil then -
         raise syntax 88.900 array('duplicate Ogg BOS for active serial')
       if sequence<>0 then raise syntax 88.900 array('Ogg BOS sequence is not zero')
-      if activeCount=0 then groupCount+=1
+      if activeCount=0 then groupCount=groupCount+1
       key=groupCount'/'skey
       if seen[key]<>.nil then raise syntax 88.900 array('duplicate Ogg serial in link group')
       active[skey]=key
       seen[key]=1
       waypoints[key]=.array~new
       countByTrack[key]=0
-      entries~append(key); trackCount+=1; activeCount+=1
+      entries~append(key); trackCount=trackCount+1; activeCount=activeCount+1
     end
     else do
       key=active[skey]
       if key==.nil then raise syntax 88.900 array('Ogg page lacks active BOS serial')
       prev=lastSequence[key]
-      if prev==.nil | sequence<>(prev+1)//4294967296 then -
+      if prev==.nil | sequence<>((prev+1)//4294967296) then -
         raise syntax 88.900 array('Ogg sequence discontinuity')
     end
     prevGranule=lastGranule[key]
     if granule>=0 & prevGranule<>.nil & granule<prevGranule then -
       raise syntax 88.900 array('nonmonotone Ogg granule in logical stream')
     if granule>=0 then lastGranule[key]=granule
-    countByTrack[key]+=1
+    countByTrack[key]=countByTrack[key]+1
     if granule>=0 & (isBos | isEos | countByTrack[key]//stride=0) then do
       point=.SpashOggPageWaypoint~new(key,serial,groupCount,sequence,granule,pos,pageSize,flags)
-      waypoints[key]~append(point); waypointCount+=1
+      waypoints[key]~append(point); waypointCount=waypointCount+1
     end
     lastSequence[key]=sequence
     if isEos then do
       dummy=active~remove(skey)
-      activeCount-=1
+      activeCount=activeCount-1
     end
-    scannedPages+=1
-    pos+=pageSize
+    scannedPages=scannedPages+1
+    pos=pos+pageSize
   end
   if pos<>sourceSize then raise syntax 88.900 array('Ogg page coverage incomplete')
   if activeCount<>0 then raise syntax 88.900 array('unclosed Ogg logical stream')
