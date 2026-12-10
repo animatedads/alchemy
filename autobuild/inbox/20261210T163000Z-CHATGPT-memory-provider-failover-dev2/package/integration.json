@@ -1,0 +1,77 @@
+{
+  "schema": "alchemy.autobuild.integration/0.3",
+  "package": {
+    "name": "memory_fabric_provider_failover_witness",
+    "version": "0.1-dev2",
+    "kind": "oorexx"
+  },
+  "working_directory": ".",
+  "tests": [
+    {
+      "name": "mf-provider-kill-after-1",
+      "argv": [
+        "env",
+        "MF_KILL_AFTER=1",
+        "bash",
+        "run_tests.sh"
+      ],
+      "timeout_seconds": 720,
+      "environment": {
+        "set": {
+          "REPO_ROOT": "${REPO_ROOT}"
+        }
+      }
+    },
+    {
+      "name": "mf-provider-kill-after-5",
+      "argv": [
+        "env",
+        "MF_KILL_AFTER=5",
+        "bash",
+        "run_tests.sh"
+      ],
+      "timeout_seconds": 720,
+      "environment": {
+        "set": {
+          "REPO_ROOT": "${REPO_ROOT}"
+        }
+      }
+    },
+    {
+      "name": "mf-provider-kill-after-16",
+      "argv": [
+        "env",
+        "MF_KILL_AFTER=16",
+        "bash",
+        "run_tests.sh"
+      ],
+      "timeout_seconds": 720,
+      "environment": {
+        "set": {
+          "REPO_ROOT": "${REPO_ROOT}"
+        }
+      }
+    },
+    {
+      "name": "mf-provider-kill-after-31",
+      "argv": [
+        "env",
+        "MF_KILL_AFTER=31",
+        "bash",
+        "run_tests.sh"
+      ],
+      "timeout_seconds": 720,
+      "environment": {
+        "set": {
+          "REPO_ROOT": "${REPO_ROOT}"
+        }
+      }
+    }
+  ],
+  "publish": {
+    "tree": {
+      "source": ".",
+      "path": "packages/memory_fabric_provider_failover_witness_v0.1-dev2"
+    }
+  }
+}
