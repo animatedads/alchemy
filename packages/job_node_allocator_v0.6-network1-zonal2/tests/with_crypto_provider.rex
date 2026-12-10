@@ -18,7 +18,7 @@ if tracking~failed \== 0 | tracking~completed \== 2 then do
   say "FAIL native provider startup proof" tracking~summary
   exit 1
 end
-say "PASS Crypto v0.8.5 default bridge and native provider startup"
+say "PASS Crypto default bridge and native provider startup"
 tracking~resetCounts
 if bench == "benchmark" then call value "RF_BENCH","1","ENVIRONMENT"
 else call value "RF_BENCH","0","ENVIRONMENT"
