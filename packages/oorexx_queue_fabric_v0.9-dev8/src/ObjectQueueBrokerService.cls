@@ -151,7 +151,7 @@
 ::attribute runtimeContext get
 
 ::method init
-  expose serviceName channelFabric listener admissionPolicy adminPrincipal state pumpIntervalSeconds retryBaseSeconds retryCapSeconds heartbeatIntervalSeconds cycles sentCount denialCount failureCount heartbeatCount heartbeatDenialCount heartbeatFailureCount lastHeartbeatAt lastHeartbeatError lastError runtimeContext retryAttempts retryDeadlines pumpMessage listenerMessage stopRequested drainRequested nextHeartbeatTick
+  expose serviceName channelFabric listener admissionPolicy adminPrincipal state pumpIntervalSeconds retryBaseSeconds retryCapSeconds heartbeatIntervalSeconds cycles sentCount denialCount failureCount heartbeatCount heartbeatDenialCount heartbeatFailureCount lastHeartbeatAt lastHeartbeatError lastError runtimeContext retryAttempts retryDeadlines pumpMessage listenerMessage stopRequested drainRequested nextHeartbeatTick cycleActive
   use strict arg serviceName, channelFabric, listener = .nil, admissionPolicy = .nil, adminPrincipal = "", pumpIntervalSeconds = 0.05, retryBaseSeconds = 0.25, retryCapSeconds = 30, heartbeatIntervalSeconds = 0
   if channelFabric == .nil | \channelFabric~isA(.QueueChannelFabric) then raise syntax 88.900 array("QueueBrokerService requires QueueChannelFabric")
   if admissionPolicy == .nil then admissionPolicy = .QueueBrokerAdmissionPolicy~new
@@ -182,6 +182,7 @@
   stopRequested = .false
   drainRequested = .false
   nextHeartbeatTick = 0
+  cycleActive = .false
 
   limitations = .array~of("No distributed XA; transport remains at-least-once with idempotent receiver insertion", "Heartbeat requires a transport implementing PROBE")
   meta = self~adoptionMetadata("Queue Fabric broker operational lifecycle", limitations)
@@ -326,7 +327,11 @@
   return self
 
 ::method pumpCycle public
-  expose channelFabric admissionPolicy adminPrincipal cycles sentCount denialCount failureCount lastError retryAttempts retryDeadlines
+  expose channelFabric admissionPolicy adminPrincipal cycles sentCount denialCount failureCount lastError retryAttempts retryDeadlines cycleActive
+  /* Serialize cycles, not ingress or service status. */
+  guard on when \cycleActive
+  cycleActive = .true
+  signal on any name cycleFailure
   details = .array~new
   attempted = 0
   sent = 0
@@ -346,7 +351,9 @@
       end
     end
 
+    guard off
     decision = admissionPolicy~admitPump(self, channel)
+    guard on
     if decision == .nil | \decision~hasMethod("ADMITTED") then decision = .QueueBrokerAdmissionDecision~deny("ADMISSION_CONTRACT_INVALID", "policy returned no QueueBrokerAdmissionDecision")
     if \decision~admitted then do
       denied += 1
@@ -357,8 +364,10 @@
     end
 
     attempted += 1
+    guard off
     pumpResult = channelFabric~pump(channel~channelName, 1, adminPrincipal)
     completeOk = admissionPolicy~completePump(self, channel, decision, pumpResult)
+    guard on
     if completeOk == .false then do
       failures += 1
       failureCount += 1
@@ -384,10 +393,21 @@
   end
   cycles += 1
   self~alchemyTouch("BROKER_PUMP_CYCLE")
+  cycleActive = .false
+  signal off any
   return .QueueBrokerCycleResult~new(attempted, sent, denied, deferred, failures, details)
+cycleFailure:
+  signal off any
+  guard on
+  cycleActive = .false
+  raise propagate
 
 ::method heartbeatCycle public
-  expose channelFabric admissionPolicy heartbeatIntervalSeconds heartbeatCount heartbeatDenialCount heartbeatFailureCount lastHeartbeatAt lastHeartbeatError
+  expose channelFabric admissionPolicy heartbeatIntervalSeconds heartbeatCount heartbeatDenialCount heartbeatFailureCount lastHeartbeatAt lastHeartbeatError cycleActive
+  /* Serialize cycles, not ingress or service status. */
+  guard on when \cycleActive
+  cycleActive = .true
+  signal on any name cycleFailure
   details = .array~new
   attempted = 0
   healthy = 0
@@ -395,9 +415,15 @@
   skipped = 0
   failures = 0
   transport = channelFabric~transport
-  if heartbeatIntervalSeconds = 0 then return .QueueBrokerHeartbeatResult~new(0, 0, 0, 0, 0, details)
+  if heartbeatIntervalSeconds = 0 then do
+    cycleActive = .false
+    signal off any
+    return .QueueBrokerHeartbeatResult~new(0, 0, 0, 0, 0, details)
+  end
   if \transport~hasMethod("PROBE") then do
     details~append(.array~of("", "SKIPPED", "TRANSPORT_PROBE_UNAVAILABLE", ""))
+    cycleActive = .false
+    signal off any
     return .QueueBrokerHeartbeatResult~new(0, 0, 0, 1, 0, details)
   end
 
@@ -406,7 +432,9 @@
       skipped += 1
       iterate
     end
+    guard off
     decision = admissionPolicy~admitHeartbeat(self, channel)
+    guard on
     if decision == .nil | \decision~hasMethod("ADMITTED") then decision = .QueueBrokerAdmissionDecision~deny("HEARTBEAT_ADMISSION_CONTRACT_INVALID", "policy returned no QueueBrokerAdmissionDecision")
     if \decision~admitted then do
       denied += 1
@@ -416,8 +444,10 @@
     end
 
     attempted += 1
+    guard off
     probeResult = transport~probe(channelFabric~managerName, channel~remoteManager, channel~remoteChannel, channel~remotePrincipal)
     completeOk = admissionPolicy~completeHeartbeat(self, channel, decision, probeResult)
+    guard on
     if completeOk == .false then do
       failures += 1
       heartbeatFailureCount += 1
@@ -440,7 +470,14 @@
   end
   self~scheduleNextHeartbeat
   self~alchemyTouch("BROKER_HEARTBEAT_CYCLE")
+  cycleActive = .false
+  signal off any
   return .QueueBrokerHeartbeatResult~new(attempted, healthy, denied, skipped, failures, details)
+cycleFailure:
+  signal off any
+  guard on
+  cycleActive = .false
+  raise propagate
 
 ::method retryStateRows public
   expose channelFabric retryAttempts retryDeadlines
@@ -501,11 +538,11 @@
     guard on
     stopAfter = stopRequested
     stateAfter = state
-    guard off
     if \listenerResult~ok & \stopAfter & stateAfter = .QueueBrokerServiceState~RUNNING then do
       failureCount += 1
       lastError = listenerResult~code || ":" || listenerResult~detail
     end
+    guard off
   end
   return .true
 
