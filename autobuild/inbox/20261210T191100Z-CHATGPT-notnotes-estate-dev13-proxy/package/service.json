@@ -1,0 +1,45 @@
+{
+  "schema": "alchemy.estate.service-contract/0.1",
+  "service": "NOTNOTES.READ",
+  "domain": "NOTNOTES.MI",
+  "kind": "OO-REXX-MI-SERVICE",
+  "package": "notnotes_estate_service_v0.1-dev13",
+  "application_package": "notnotes_mini_approval_app_v0.1-dev24",
+  "entrypoint": "NotNotesEstateService.cls",
+  "service_api": [
+    "list(start,count)",
+    "read(key)"
+  ],
+  "status": "NATIVE_PROCESS_MODE_QUALIFICATION_CANDIDATE",
+  "placement": {
+    "countries": [
+      "GB"
+    ],
+    "residency": "UK-RESIDENT",
+    "replicas": "NOT_QUALIFIED",
+    "recovery": "NO_AUTOMATIC_FAILOVER_CLAIM"
+  },
+  "security": {
+    "source": "alchemy_secured_dispatch_v0.1-dev6",
+    "ingress": "ApplicationAuthorization.session(verifiedCredential,'mi')",
+    "method_enforcement": "Alchemist SecurityManager PROTECTED methods",
+    "zone_authority": "deployment-supplied shared StorageZoneBook",
+    "actor_source": "trusted authentication; never message body",
+    "mutation": "DISABLED",
+    "authenticator": "RFAuthentication + RFDirectoryRoles; SecretBroker LDAP verifier injected by production host",
+    "qualification": "Real RFAuth session and identity directory fixture; LDAP wire and trusted XTP attestation not qualified",
+    "process_mode": "Real RFAuthentication/IdentityDirectory/DirectoryRoles session authority inside MI, fixture password verifier and commissioned origin map"
+  },
+  "transport": {
+    "model": "rexxos_grid_emulator_v0.1-dev2 Grid service table",
+    "production": "REQUIRES verified Queue Fabric/XTP MI incarnation + endpoint/route attestation",
+    "process_mode": "REAL MI PROCESS / QF Grid dev2 witness; native per-peer XTP UNQUALIFIED"
+  },
+  "crypto": {
+    "library": "oorexx_crypto_v0.8.6",
+    "foreign_runtime": "oorexx_foreign_runtime_v0.22.6",
+    "provider": "foreign.openssl.crypto",
+    "fallback": "native required for authentication and signing host",
+    "startup": "two fixed native SHA256+SipHash128 verified Foreign Runtime operations, reject fallback"
+  }
+}
