@@ -1,0 +1,77 @@
+PASS no ooRexx pitfalls in 29 file(s)
+scratch copy: /tmp/estate-stage2-20261210-91434
+PASS decider sees capacity adverts from pc and pc2
+PASS ping pc answered by pc
+PASS pc2 never received pc's ping
+PASS assign-test pc2 answered by pc2
+PASS found exactly one decider process
+PASS decider started again after SIGKILL
+PASS restarted decider seeded its view from 2 retained adverts
+PASS ping pc answered after the decider restart
+PASS down all stopped every node
+PASS no node process left
+PASS no link key in any log or status file
+PASS link key file has mode 600
+stage2: 12 passed, 0 failed
+PASS oorexx_estate_jobs stage 2 (three nodes)
+scratch copy: /tmp/estate-stage3-20261210-55098
+wc says: lines 30000 words 178749 bytes 1029294
+PASS decider sees pc and pc2
+PASS the text is in the material store as sha256:1c849a82490b2d453917ab4eb333e93471eef1c4e8653ce92188b757d4b19052
+PASS 256 MiB digest through Storage Fabric and OpenSSL equals sha256sum
+PASS 256 MiB digest in bounded memory (peak 30684 kB before hashing, 34872 kB after)
+PASS Job-to-Node lease probe: signing, checking, journal restore, renewal, release, fencing by epoch (0 failed)
+PASS RTO2 pair placement probe: SPARE at another site, jurisdictions never widened, promotion at the lease epoch (0 failed)
+PASS 6-unit count plan COMMITTED
+PASS 6-unit count equals wc: lines 30000 words 178749 bytes 1029294
+PASS units were assigned to both MIs
+PASS every assignment carried a Job-to-Node lease the MI checked
+PASS crashOnce: retried and still equal to wc (COMMITTED)
+PASS crashOnce: the killed attempt was queued again
+PASS failInput: plan FAILED
+PASS failInput: the reason names the INPUT failure
+PASS failInput: dead-lettered without a retry
+PASS oomAbove: split until it fits, still equal to wc (COMMITTED)
+PASS oomAbove: 6 split(s), now 8 leaves
+PASS MI kill: pc is running a unit of plan-90260d8c08ab
+PASS MI kill: pc's unit processes share no socket or pipe with pc (0 shared of 5)
+PASS MI kill: found exactly one pc process
+PASS MI kill: plan COMMITTED on pc2 after the leases ran out (COMMITTED)
+PASS MI kill: the decider saw the leases run out
+PASS MI kill: pc restarted and cleared its dead run's unit folders
+PASS decider kill: units of plan-652d28aadbf8 assigned
+PASS decider kill: found exactly one decider process
+PASS decider kill: decider started again
+PASS decider kill: the plan was resumed from its record
+PASS decider kill: attempts still under current leases were adopted, not run again
+PASS decider kill: plan COMMITTED after the restart (COMMITTED)
+PASS fencing: units of plan-480422bb90bd assigned
+PASS fencing: with the decider frozen, an MI stopped a unit whose lease ran out
+PASS fencing: after the decider resumed, the plan COMMITTED (COMMITTED)
+PASS the decider rebased its Job-to-Node journal and every later plan still committed
+PASS the Job-to-Node journal stayed small (37213 bytes)
+PASS no node loop error in the decider's log
+PASS down all stopped every node
+PASS no node process left
+PASS no unit process left
+stage3: 38 passed, 0 failed
+PASS oorexx_estate_jobs stage 3 (units, leases, failures)
+scratch copy: /tmp/estate-stage4-20261210-77974
+straight through, UK: 100 customers=1000 mean_sale=1272.40 mean_name_len=12.51 sale_per_name_char=-33.26 r=-0.1023
+straight through, US: 100 customers=1000 mean_sale=1252.84 mean_name_len=13.34 sale_per_name_char=-15.09 r=-0.0432
+PASS the CustomerFile job runs straight through in one process on both files
+PASS the decider sees lon, edi, nyc and sjc
+PASS lon can hold pair halves (its key is in its advert)
+PASS both customer files are in the material store
+PASS both plans submitted (UK plan-a35c26450675, US plan-83554ce72f25)
+PASS both parts placed as pairs
+PASS UK: LIVE edi and SPARE lon are the two GB MIs
+PASS US: LIVE nyc and SPARE sjc are the two US MIs
+PASS UK: the LIVE paired with its SPARE (baseline acknowledged)
+PASS UK: the SPARE holds state and runs nothing
+FAIL UK: the part is running (the decider saw step 0)
+stage4: 10 passed, 1 failed
+KNOWN DEFECT REPRODUCED: Queue Fabric broker deadlock (REQ-00009503, REQ-00009867): stuck brokers: lon nyc edi sjc decider; listen ports with unaccepted connections: 47695(1) 47691(4)
+NOT COUNTED oorexx_estate_jobs stage 4; scratch copy kept: /tmp/estate-stage4-20261210-77974
+KNOWN DEFECT REPRODUCED in: stage4 (Queue Fabric REQ-00009867); those stages are NOT COUNTED
+PASS oorexx_estate_jobs 0.1-dev9 (lint, kit check and every stage that ran to the end; not counted: stage4)
