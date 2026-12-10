@@ -1,0 +1,115 @@
+GRID CONTROL OK START MI-LON
+MI READY MI-LON pid 2413573
+GRID CONTROL OK START MI-EDI
+MI READY MI-EDI pid 2413583
+GRID CONTROL OK START MI-MAN
+MI READY MI-MAN pid 2413597
+GRID CONTROL OK PROMOTE MI-LON 1
+GRID CONTROL OK RESOLVE MI-LON 1
+GRID CONTROL OK KILL MI-LON
+PASS actual Grid KILL after durable command before reply MI-LON UID_STORE OK
+GRID CONTROL OK PROMOTE MI-EDI 2
+GRID CONTROL OK RESOLVE MI-EDI 2
+PASS committed STORE recovered; retry unchanged
+GRID CONTROL OK KILL MI-EDI
+PASS actual Grid KILL after durable command before reply MI-EDI UID_EXPUNGE OK
+GRID CONTROL OK PROMOTE MI-MAN 3
+GRID CONTROL OK RESOLVE MI-MAN 3
+PASS three distinct emulated MI processes, real IMAPS, STORE/EXPUNGE ambiguity, UIDs and RFC822 body hashes preserved
+GRID CONTROL OK STOP
+PASS resident IMAPS emulator service witness
+LIMIT test-controlled promotion, service-table epoch only, shared local fixture filesystem, external loopback TLS, not XTP or quorum or distributed storage
+16:34:08.048 GRID          NO-SHELL at run time: each MI process gets an empty /usr/bin, /usr/sbin, /bin and /sbin
+16:34:08.049 MU-LON    UK  MU up at uk-london
+16:34:08.050 MU-EDI    UK  MU up at uk-edinburgh
+16:34:08.050 MU-MAN    UK  MU up at uk-manchester
+16:34:08.149 MU-LON        Queue Fabric listener up for MI-LON
+16:34:08.155 MU-LON    UK  SPAWN MI-LON incarnation 1: OS process 2413573, memory ceiling 768 MB
+16:34:09.914 MU-EDI        Queue Fabric listener up for MI-EDI
+16:34:09.920 MU-EDI    UK  SPAWN MI-EDI incarnation 1: OS process 2413583, memory ceiling 768 MB
+16:34:11.455 MU-MAN        Queue Fabric listener up for MI-MAN
+16:34:11.459 MU-MAN    UK  SPAWN MI-MAN incarnation 1: OS process 2413597, memory ceiling 768 MB
+16:34:13.251 MI-LON    UK  IMAPS TEST PROMOTION epoch 1
+16:34:14.196 MU-LON    UK  KILL MI-LON (by IMAP-TEST): process gone, no warning
+16:34:14.222 MI-EDI    UK  IMAPS TEST PROMOTION epoch 2
+16:34:14.223 GRID          REFUSED PUBLISH IMAPS.LIVE -> MI-LON at epoch 1: the table holds epoch 2
+16:34:14.223 MI-EDI    UK  STALE SERVICE PUBLICATION REFUSED
+16:34:15.998 MU-EDI    UK  KILL MI-EDI (by IMAP-TEST): process gone, no warning
+16:34:16.028 MI-MAN    UK  IMAPS TEST PROMOTION epoch 3
+16:34:16.028 GRID          REFUSED PUBLISH IMAPS.LIVE -> MI-EDI at epoch 2: the table holds epoch 3
+16:34:16.029 MI-MAN    UK  STALE SERVICE PUBLICATION REFUSED
+IMAPS_GRID_CONTROLLER STOPPED
+
+MI LOG MI-LON PASS mandatory native SHA256 SHA512 SipHash128 HMACSHA512 Ed25519 RSA startup proofs
+STARTUP PROVIDER completed=10 failed=0 crypto.hmac.sha512.digest/1=1 crypto.rsa.verify/1=1 crypto.sha256.digest/1=1 crypto.rsa.sign/1=1 crypto.sha512.digest/1=1 crypto.siphash128.mac/1=1 crypto.ed25519.verify/1=2 crypto.ed25519.keypair/1=1 crypto.ed25519.sign/1=1
+IMAPS_MI_ENTRY MI-LON MU-LON uk-london 1
+PASS directory principal
+PASS credential record
+PASS read group
+PASS write group
+PASS send group
+PASS read membership
+PASS send membership
+PASS read permission binding
+PASS seeded shared SMTP object
+PASS seeded shared SMTP object
+PASS seeded shared SMTP object
+PASS provision signed metadata
+PASS provision unsigned metadata
+PASS fixture writer group
+PASS fixture writer binding
+PASS native IMAPS listening
+
+MI LOG MI-EDI PASS mandatory native SHA256 SHA512 SipHash128 HMACSHA512 Ed25519 RSA startup proofs
+STARTUP PROVIDER completed=10 failed=0 crypto.hmac.sha512.digest/1=1 crypto.rsa.verify/1=1 crypto.sha256.digest/1=1 crypto.rsa.sign/1=1 crypto.sha512.digest/1=1 crypto.siphash128.mac/1=1 crypto.ed25519.verify/1=2 crypto.ed25519.keypair/1=1 crypto.ed25519.sign/1=1
+IMAPS_MI_ENTRY MI-EDI MU-EDI uk-edinburgh 1
+PASS directory principal
+PASS credential record
+PASS read group
+PASS write group
+PASS send group
+PASS read membership
+PASS send membership
+PASS read permission binding
+PASS fixture writer group
+PASS fixture writer binding
+PASS native IMAPS listening
+
+MI LOG MI-MAN PASS mandatory native SHA256 SHA512 SipHash128 HMACSHA512 Ed25519 RSA startup proofs
+STARTUP PROVIDER completed=10 failed=0 crypto.hmac.sha512.digest/1=1 crypto.rsa.verify/1=1 crypto.sha256.digest/1=1 crypto.rsa.sign/1=1 crypto.sha512.digest/1=1 crypto.siphash128.mac/1=1 crypto.ed25519.verify/1=2 crypto.ed25519.keypair/1=1 crypto.ed25519.sign/1=1
+IMAPS_MI_ENTRY MI-MAN MU-MAN uk-manchester 1
+PASS directory principal
+PASS credential record
+PASS read group
+PASS write group
+PASS send group
+PASS read membership
+PASS send membership
+PASS read permission binding
+PASS fixture writer group
+PASS fixture writer binding
+PASS native IMAPS listening
+PASS cluster fixture session completed
+PROVIDER completed=218 failed=0 crypto.hmac.sha512.digest/1=88 crypto.sha256.digest/1=88 crypto.chacha20.crypt/1=16 crypto.siphash128.mac/1=26
+PASS actual native crypto execution without fallback
+
+GRID EVENTS 20261210 16:34:08.048 GRID          NO-SHELL at run time: each MI process gets an empty /usr/bin, /usr/sbin, /bin and /sbin
+20261210 16:34:08.049 MU-LON    UK  MU up at uk-london
+20261210 16:34:08.050 MU-EDI    UK  MU up at uk-edinburgh
+20261210 16:34:08.050 MU-MAN    UK  MU up at uk-manchester
+20261210 16:34:08.149 MU-LON        Queue Fabric listener up for MI-LON
+20261210 16:34:08.155 MU-LON    UK  SPAWN MI-LON incarnation 1: OS process 2413573, memory ceiling 768 MB
+20261210 16:34:09.914 MU-EDI        Queue Fabric listener up for MI-EDI
+20261210 16:34:09.920 MU-EDI    UK  SPAWN MI-EDI incarnation 1: OS process 2413583, memory ceiling 768 MB
+20261210 16:34:11.455 MU-MAN        Queue Fabric listener up for MI-MAN
+20261210 16:34:11.459 MU-MAN    UK  SPAWN MI-MAN incarnation 1: OS process 2413597, memory ceiling 768 MB
+20261210 16:34:13.251 MI-LON    UK  IMAPS TEST PROMOTION epoch 1
+20261210 16:34:14.196 MU-LON    UK  KILL MI-LON (by IMAP-TEST): process gone, no warning
+20261210 16:34:14.222 MI-EDI    UK  IMAPS TEST PROMOTION epoch 2
+20261210 16:34:14.223 GRID          REFUSED PUBLISH IMAPS.LIVE -> MI-LON at epoch 1: the table holds epoch 2
+20261210 16:34:14.223 MI-EDI    UK  STALE SERVICE PUBLICATION REFUSED
+20261210 16:34:15.998 MU-EDI    UK  KILL MI-EDI (by IMAP-TEST): process gone, no warning
+20261210 16:34:16.028 MI-MAN    UK  IMAPS TEST PROMOTION epoch 3
+20261210 16:34:16.028 GRID          REFUSED PUBLISH IMAPS.LIVE -> MI-EDI at epoch 2: the table holds epoch 3
+20261210 16:34:16.029 MI-MAN    UK  STALE SERVICE PUBLICATION REFUSED
+
