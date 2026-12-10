@@ -29,8 +29,14 @@ For every width, the test validates VBR byte offsets, implicit sync candidates, 
 
 ## Qualification boundary and next gate
 
-**Source committed; new test not executed on native ooRexx in this authoring session.**
-There is no `rexx` or `rexxc` in the available Debian 13 authoring environment. Earlier independent ooRexx r13196 results apply only to older commits and different fixtures. They do not qualify this increment or the canonical MP4 -> H.264 adapter.
+**Source committed; the new integrated `stz2` test has not yet run against the GitHub feature-branch source.** The Debian 13 container initially had no installed `rexx`, but both uploaded ooRexx .deb packages were recovered from the Library and extracted in an isolated, non-system test directory.
+
+- ooRexx **r13196**: original dev1 `test_seek_index.rex` PASS and `test_sparse_mp4.rex` PASS (32 bytes for sparse 1 GiB tail metadata); both rc=0.
+- ooRexx **r13938**: the same original dev1 tests PASS, rc=0.
+- ooRexx **r13938**: a separate *standalone arithmetic smoke* of the new `stz2` packed 4/8/16-bit extraction rules PASS. This was not the current package's `MediaMp4SampleTable` implementation.
+- The legacy dev1 ZIP required moving test `::requires` clauses to trailing valid positions in the isolated test **copy**; the branch had received those test corrections earlier.
+
+These results verify the available native runtimes, old sparse/index baseline and compact-width arithmetic **only**. The full new branch, `test_mp4_stz2_implicit_sync.rex`, source-fenced snapshot and canonical MP4/H.264 production adapter remain awaiting exact-HEAD end-to-end native execution.
 
 On the resident target, run `rexx tests/test_mp4_stz2_implicit_sync.rex` and then `sh run_tests.sh`, recording exact HEAD, RC, stdout, allocations and actual compressed-source reads. Then exercise two real H.264 MP4 originals through `test_mp4_production_h264.rex`; do not substitute the test-only independent mapper for production. For release, check unsupported malformed `stz2` fields, fragmented MP4, codec dependency/preroll, source mutation and Storage Fabric identity fencing separately.
 
