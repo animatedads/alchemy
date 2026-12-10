@@ -5,7 +5,7 @@
 ::class OggTestFixture public
 ::method le class
   use strict arg val,bytes
-  if val<0 then val+=18446744073709551616
+  if val<0 then val=val+18446744073709551616
   b=''
   do i=1 to bytes
     b=b||d2c(val//256,1)
