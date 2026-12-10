@@ -1,0 +1,25 @@
+{
+  "schema": "alchemy.autobuild.integration/0.3",
+  "package": {
+    "name": "imap_grid_witness",
+    "version": "0.1-dev1",
+    "kind": "oorexx"
+  },
+  "working_directory": ".",
+  "tests": [
+    {
+      "name": "imap_protocol_in_actual_grid_emulator",
+      "argv": [
+        "bash",
+        "run.sh"
+      ],
+      "timeout_seconds": 360
+    }
+  ],
+  "publish": {
+    "tree": {
+      "source": ".",
+      "path": "packages/imap_grid_witness_v0.1-dev1"
+    }
+  }
+}
