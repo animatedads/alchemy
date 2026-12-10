@@ -1,0 +1,14 @@
+EXPECT ok       SPAWN MI1 incarnation 1: OS process
+EXPECT ok       name SVC.LEDGER
+EXPECT ok       KILL SITE uk-london
+EXPECT ok       DUPLICATE LEDGER.P1 request r25
+EXPECT ok       REFUSED REQ LEDGER.P1 UK-RESIDENT from PROBE.MU-NYC
+EXPECT ok       PASS LEDGER UK-RESIDENT service: 60 requests answered in order
+EXPECT ok       0 UNCERTAIN, not repeated; no external effect twice
+EXPECT ok       AUDIT UK-RESIDENT items on non-UK MIs: 0
+EXPECT-NOT ok   FAIL
+EXPECT-NOT ok   COMMIT REFUSED
+EXPECT-NOT ok   JOB ERROR (default)
+GRID SCENARIO PASS
+GRID SCENARIO PASS
+20261210 22:01:06.188 GRID          scenario service_cross_mu.scn, crypto provider foreign.openssl.crypto
