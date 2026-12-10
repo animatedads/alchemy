@@ -1,0 +1,38 @@
+# bulldozer_ack.scn -- a copy acknowledged, then its site destroyed before the second copy is acknowledged
+# (rexxos_grid_emulator v0.1-dev8; asked by ChatGPT, REQ-00009569).  Architecture: Tom Dyer.  Claude (Opus 5.5).
+# The job's MIs are in London and Birmingham, which hold no storage; its copies go to Cardiff, Edinburgh and
+# Manchester.  At call 300, as soon as the first copy is acknowledged, that copy's site is destroyed and rebuilt empty
+# under the same name 2 s later.  The admission must not count the destroyed incarnation: it must find a second
+# standing copy.  Every admission is audited against when each storage incarnation was destroyed.
+MU MU-LON uk-london
+MU MU-BIR uk-birmingham
+MU MU-CAR uk-cardiff
+MU MU-EDI uk-edinburgh
+MU MU-MAN uk-manchester
+MU MU-GLA uk-glasgow
+MI MI1 MU-LON
+MI MI2 MU-BIR
+STORAGE MU-CAR
+STORAGE MU-EDI
+STORAGE MU-MAN
+LINK MU-LON MU-BIR
+LINK MU-LON MU-CAR
+LINK MU-LON MU-EDI
+LINK MU-LON MU-MAN
+LINK MU-BIR MU-CAR
+LINK MU-BIR MU-EDI
+LINK MU-BIR MU-MAN
+LINK MU-CAR MU-EDI
+LINK MU-CAR MU-MAN
+LINK MU-EDI MU-MAN
+LINK MU-GLA MU-LON
+LINK MU-GLA MU-BIR
+JOB J1 uk-london FileMaker.cls FileMaker - UK-RESIDENT 1 500 client=MU-GLA
+AT J1.P1 300:ack1 KILL SITE @acksite 2
+TIMEOUT 300
+EXPECT TRAP J1.P1 call 300 phase ack1
+EXPECT no longer counts: that incarnation is gone
+EXPECT REVIVE SITE
+EXPECT ADMISSIONS J1: 500 checked; counting a destroyed incarnation: 0
+EXPECT PASS J1 UK-RESIDENT bulldozer: 500 files
+EXPECT-NOT FAIL
