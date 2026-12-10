@@ -39,7 +39,7 @@
   expose data reads
   use strict arg at,n
   if at<0 | n<0 then raise syntax 88.900 array('invalid mock byte read')
-  reads+=n
+  reads=reads+n
   if at>=data~length then return ''
   have=data~length-at
   if n>have then n=have
@@ -67,7 +67,7 @@
   use strict arg at,n
   size=self~sizeBytes
   if at<0 | n<0 | at+n>size then raise syntax 88.900 array('virtual source range violation')
-  requests+=1;fetched+=n
+  requests=requests+1;fetched=fetched+n
   index=at%65307
   delta=at//65307
   if delta=0 & n=27 then do
