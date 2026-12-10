@@ -1,0 +1,21 @@
+# CHANGELOG
+
+## 0.1-dev12 (2026-12-10, Claude (Opus 5.5); architecture Tom Dyer)
+
+Durable service writes behind relays (emu.storerelay).
+
+## 0.1-dev11 (2026-12-10, Claude (Opus 5.5); architecture Tom Dyer)
+
+MU to MU routing through relays (emu.routing).
+
+## 0.1-dev10 (2026-12-10, Claude (Opus 5.5); architecture Tom Dyer)
+
+Service state in the Storage Fabric (emu.servicestore).
+
+## 0.1-dev9 (2026-12-10, Claude (Fable 5.2); architecture Tom Dyer)
+
+Resident services (emu.service).
+
+## 0.1-dev1 to 0.1-dev8 (2026-12-09 and 10, Claude (Opus 5.5))
+
+The emulator, process mode, NewShell, JOB ERROR (Cornerman chat), the bulldozer test, Queue Fabric dev8 lanes, the rxsock resolver defect, dev6 review fixes.
