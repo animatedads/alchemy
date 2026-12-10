@@ -6,7 +6,7 @@ const finite=v=>Number.isFinite(Number(v))&&v!==null&&v!=='';
 const fmt=v=>finite(v)?Number(v).toFixed(1):'UNAVAILABLE';
 const x=lon=>(Number(lon)+180)/360*1000;
 const y=lat=>260-250*Math.log(Math.tan(Math.PI/4+Number(lat)*Math.PI/360))/Math.PI;
-let data, selected=null;
+let data, selected=null, reloadRevision=0;
 let sourceLabel="Bundled fixture";
 
 function dial(value,label,max){
@@ -55,7 +55,7 @@ function centreRefs(c){
 }
 function relationshipEndpoints(nodes){const byRef=new Map();for(const c of nodes)for(const ref of centreRefs(c))byRef.set(ref,c);return byRef}
 function metricCard(name,value){const div=document.createElement('div');div.className='card';const label=document.createElement('small');label.textContent=name;const strong=document.createElement('strong');strong.textContent=value;div.append(label,strong);return div}
-function render(){
+function render(focusMarker=false){
   const nodes=filters(),ids=new Set(nodes.map(c=>c.id)),map=$('map');map.replaceChildren();
   for(let lat=-60;lat<=60;lat+=30)el('line',{x1:0,y1:y(lat),x2:1000,y2:y(lat),stroke:'#1d3b46'},map);
   for(let lon=-150;lon<=150;lon+=30)el('line',{x1:x(lon),y1:0,x2:x(lon),y2:520,stroke:'#1d3b46'},map);
@@ -75,7 +75,8 @@ function render(){
     if(!finite(c.longitude)||!finite(c.latitude))continue;
     const fill=c.observationState!=='OBSERVED'||c.freshness!=='FRESH'?'#738890':c.health==='FAILED'?'#b75d5d':c.health==='DEGRADED'?'#c9a15d':c.health==='HEALTHY'?'#71c4b6':'#738890';
     const circle=el('circle',{cx:x(c.longitude),cy:y(c.latitude),r:selected===c.id?12:8,fill,stroke:'#d8f2f2','stroke-width':1.5,tabindex:0,role:'button','aria-label':`${c.name} ${c.provider} ${c.health}`,class:'marker'},map);
-    circle.addEventListener('click',()=>select(c.id));circle.addEventListener('keydown',e=>{if(e.key==='Enter'||e.key===' '){e.preventDefault();select(c.id)}});
+    circle.addEventListener('click',()=>select(c.id));circle.addEventListener('keydown',e=>{if(e.key==='Enter'||e.key===' '){e.preventDefault();select(c.id,true)}});
+    if(focusMarker&&selected===c.id)circle.focus?.();
     text('text',c.name,{x:x(c.longitude)+13,y:y(c.latitude)-9,fill:'#cce2e8','font-size':13},map)
   }
   $('cards').replaceChildren();
@@ -109,9 +110,12 @@ function renderSeries(c){
   const s=available[0],points=s.points.filter(p=>finite(p.value)),values=points.map(p=>Number(p.value)),min=Math.min(...values),max=Math.max(...values),span=max-min||1;
   const coords=points.map((p,i)=>({x:15+(290*i/Math.max(1,points.length-1)),y:125-100*((Number(p.value)-min)/span),p}));
   for(let i=1;i<coords.length;i++)el('line',{x1:coords[i-1].x,y1:coords[i-1].y,x2:coords[i].x,y2:coords[i].y,stroke:'#70c5d0','stroke-width':2},svg);
-  for(const q of coords)el('circle',{cx:q.x,cy:q.y,r:2.5,fill:'#d8f2f2'},svg);
+  for(const q of coords){
+    const point=el('circle',{cx:q.x,cy:q.y,r:2.5,fill:'#d8f2f2'},svg);
+    const title=el('title',{},point);title.textContent=`${q.p.observed_at||'Time unavailable'} · ${q.p.value} ${q.p.unit||''}`;
+  }
   text('text',s.metric,{x:10,y:14,fill:'#91bac5','font-size':10},svg);text('text',fmt(max),{x:310,y:30,'text-anchor':'end',fill:'#8ea9b2','font-size':9},svg);text('text',fmt(min),{x:310,y:130,'text-anchor':'end',fill:'#8ea9b2','font-size':9},svg);
-  $('historyStatus').textContent=`${points.length} observed points · ${s.semanticRef||''}`;
+  $('historyStatus').textContent=`${points.length} observed points · sample order, not elapsed time · ${s.semanticRef||''}`;
 }
 function renderCorrelations(c){
   const box=$('correlations');if(!box)return;box.replaceChildren();
@@ -140,14 +144,33 @@ function details(){
   if(!c){$('details').textContent='Select a centre on the map or table.';return}
   for(const [k,v] of Object.entries(c)){const row=document.createElement('div');const b=document.createElement('b');b.textContent=k+': ';const shown=typeof v==='object'&&v!==null?JSON.stringify(v):String(v);row.append(b,document.createTextNode(shown));$('details').append(row)}
 }
-function select(id){selected=id;render()}
+function select(id,focusMarker=false){selected=id;render(focusMarker)}
 function updateStamp(){$('stamp').textContent=[data.evidence,'Synthetic POSIX clock ['+data.clockLowerPosix+', '+data.clockUpperPosix+']',data.clockAuthorityState].join(' · ')}
 function setNotice(){$('notice').textContent='QUALIFICATION FIXTURE — fictional deployment locations and telemetry. Native collector projection; time bounds are synthetic. Gauges represent only the selected centre, never a current estate total.'}
 
-async function restore(){
-  const r=await fetch('./world-noc.json',{cache:'no-store',credentials:'same-origin'});if(!r.ok)throw Error('Bundled projection unavailable');
-  installProjection(await r.json(),'Native qualification fixture');
+// No previous projection remains visible while a new one is pending or rejected.
+function clearProjection(status){
+  data=undefined;selected=null;
+  for(const id of ['map','cards','centres','dials','bars','series','correlations','events','details'])$(id).replaceChildren();
+  $('stamp').textContent='';$('historyStatus').textContent='No current projection.';
+  $('notice').textContent='QUALIFICATION FIXTURE — no current projection.';
+  $('sourceStatus').textContent=status;$('details').textContent=status;
+  for(const id of ['provider','mu','layer','connections'])$(id).disabled=true;
 }
-$('restoreFixture').addEventListener('click',()=>restore().catch(e=>{$('sourceStatus').textContent=e.message}));
+async function restore(){
+  const revision=++reloadRevision;
+  clearProjection('Loading native qualification fixture…');
+  try{
+    const r=await fetch('./world-noc.json',{cache:'no-store',credentials:'same-origin'});
+    if(!r.ok)throw Error('Bundled projection unavailable');
+    const next=await r.json();
+    if(revision!==reloadRevision)return;
+    installProjection(next,'Native qualification fixture');
+    for(const id of ['provider','mu','layer','connections'])$(id).disabled=false;
+  }catch(e){
+    if(revision===reloadRevision)clearProjection('DATA UNAVAILABLE: '+e.message);
+  }
+}
+$('restoreFixture').addEventListener('click',()=>restore());
 for(const id of ['provider','mu','layer','connections'])$(id).addEventListener('change',()=>{if(data)render()});
-restore().catch(e=>{$('details').textContent='DATA UNAVAILABLE: '+e.message});
+restore();
