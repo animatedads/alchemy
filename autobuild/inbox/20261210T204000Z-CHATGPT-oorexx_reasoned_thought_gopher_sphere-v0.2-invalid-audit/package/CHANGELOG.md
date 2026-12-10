@@ -1,0 +1,8 @@
+# Changelog
+
+## 0.1
+- Initial sphere scaffold.
+
+## 0.2
+- Record accepted v0.1 sphere receipt.
+- Add rejected-input certificate doctrine, indexed lessons, pinned candidate source and reproducible accepted-v0.1 negative control; candidate native tests separately qualified on r13196 and r13938.
