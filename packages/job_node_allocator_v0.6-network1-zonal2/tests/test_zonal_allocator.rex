@@ -67,6 +67,14 @@ lease=d~lease
 call check lease~issuedEpochMs=now,"caller time ignored"
 call check lease~expiresEpochMs=now+20000,"lease bounded by zoning evidence validity"
 call check alloc~verifyLease(lease,pr,1),"verified lease"
+auth~expiry=now+10000
+call check \alloc~verifyLease(lease,pr,1),"still-lawful route with shorter attestation invalidates existing lease"
+shortened=alloc~renewPlacement(lease,pr,1,30000)
+call check shortened~placed & shortened~lease~expiresEpochMs=now+10000,"renewal explicitly re-admits and caps shorter lease"
+call check \alloc~verifyLease(lease,pr,1),"old lease cannot return after shorter renewal"
+lease=shortened~lease
+call check alloc~verifyLease(lease,pr,1),"shorter renewed lease valid"
+auth~expiry=now+20000
 auth~mode="BAD_TRANSIT"
 call check \alloc~verifyLease(lease,pr,1),"current routing change revokes effective lease"
 call check \alloc~renewPlacement(lease,pr,1,30000)~placed,"routing change blocks renewal"
