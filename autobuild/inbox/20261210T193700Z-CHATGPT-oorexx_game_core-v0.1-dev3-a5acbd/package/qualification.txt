@@ -1,0 +1,68 @@
+Open Object Rexx Version 5.3.0 r13938
+Build date: Dec 10 2026
+Addressing mode: 64
+Copyright (c) 1995, 2004 IBM Corporation. All rights reserved.
+Copyright (c) 2005-2026 Rexx Language Association. All rights reserved.
+This program and the accompanying materials are made available under the terms
+of the Common Public License v1.0 which accompanies this distribution or at
+https://www.oorexx.org/license.html
+== test.rex ==
+PASS fixed step motion
+PASS clock count
+PASS live object identity
+PASS live velocity editing
+PASS symmetric collision
+PASS edge touch not overlap
+PASS vertical separation
+PASS third-party component dispatch
+PASS runtime introspection
+PASS scene collection isolation
+10 PASS
+== demo.rex ==
+tick=1 x=0.50 score=0
+tick=2 x=1.00 score=0
+tick=3 x=1.50 score=0
+tick=4 x=2.00 score=0
+tick=5 x=2.50 score=0
+tick=6 x=3.00 score=0
+tick=7 x=3.50 score=0
+tick=8 x=4.00 score=0
+tick=9 x=4.50 score=1
+tick=10 x=5.00 score=1
+tick=11 x=5.50 score=1
+tick=12 x=6.00 score=1
+tick=13 x=6.50 score=1
+tick=14 x=7.00 score=1
+tick=15 x=7.50 score=1
+tick=16 x=8.00 score=1
+PASS coin collected exactly once and contact exited
+== platform-test.rex ==
+PASS standing on floor
+PASS grounded jump
+PASS reject double jump
+PASS head impact awards once
+PASS lands on floor
+PASS second jump
+PASS spent block cannot award twice
+PASS swept wall prevents tunnelling
+PASS negative direction movement
+PASS camera follows player
+PASS camera clamps world edge
+PASS camera clamps origin
+PASS renderer-neutral command list
+PASS offscreen tiles culled
+14 PASS
+== input-test.rex ==
+PASS initial neutral
+PASS right held
+PASS opposing directions cancel
+PASS left remains held
+PASS jump edge available
+PASS jump edge consumed
+PASS repeat does not retrigger
+PASS release permits new jump
+PASS focus loss clears input
+PASS three simulation ticks per frame
+PASS render observes live state
+PASS stop and land
+12 PASS
