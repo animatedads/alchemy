@@ -1,0 +1,34 @@
+# Cornerman v0.1-dev16: no shell. Everything Cornerman runs, runs in a RexxOS
+# MI, and an MI has no shell and no build tools, so the service issues no host
+# command: file work goes through oorexx_posix (RxUnixSys) and RexxUtil, and
+# snapshots and tenant exports become one archive file written by Cornerman
+# itself. Expectations sealed before the code was written.
+# Architecture: Tom Dyer (9 Dec 2026: 13:59 everything runs on MIs; 14:06
+# always, so an MI can be moved, replicated and shoved around; 14:10 wire
+# processes through Queue Fabric; 14:27 continue).
+# Kit: oorexx_posix_v0.1-dev1 (Posix over RxUnixSys: mkdir, chmod,
+# statBasic, unlink, removeDirectory, listDirectory), RexxUtil (SysFileCopy,
+# SysIsFileLink, SysFileMove, SysFileTree), the ooRexx 5.3 Security Manager
+# (Package~setSecurityManager; COMMAND is refused), Crypto v0.8.5 SHA-256.
+# Expectations: Claude (Opus 5.5), 2026-12-09, worked by hand.
+#
+# Readings taken by Claude, for Tom to overturn:
+#  - the archive (CMARCHIVE/1) is Cornerman's own and uncompressed: tar and
+#    gzip are not in an MI. A dev15 .tar.gz snapshot or export is refused by
+#    name, not read; nothing is deployed, so there is none to carry over.
+#  - the host tools stay host tools in dev16 and are named as exceptions:
+#    CornermanKeys.cls (the openssl CLI key check) and tools/*.rex (the
+#    zone.book node script, the keys node script). dev17 puts the key work in
+#    the MI on Foreign Runtime and libcrypto.
+#  - packages Cornerman requires from other owners are not in this gate; a
+#    shell call found in one is reported to its lane, not patched here.
+#
+NS01 no ADDRESS instruction and no command clause in any .cls of the package or in cornerman.rex, except CornermanKeys.cls; a source scan names each file and line it finds, and finds none
+NS02 the guard is real: with the Security Manager that refuses COMMAND installed on a package, a method of that package that issues "address system" is refused (syntax 98.948), the command text is recorded, and nothing runs (a marker file it would create is absent)
+NS03 every earlier battery that runs Cornerman in-process (S, G, P, A, R, U, Z, T, F, O, CS, FS, AD, ZN, DZ, SV, BK, SN, ML) runs with that guard installed on every Cornerman package except CornermanKeys.cls, and all their expectations pass; the guard's record of refused commands is empty at the end of each battery
+NS04 CmFs (CornermanFs.cls) on oorexx_posix: makeDirs makes every missing directory of a path (drwxr-xr-x) and succeeds when all are present; setMode(file, "600") and modeOf(file) answer and set rw------- as "600"; removeTree removes a tree of nested directories and files, and removes a symbolic link inside it without following it (the link's target outside the tree is untouched); copyTree copies every file of a tree byte for byte into a new directory; each answers .false with a code in lastProblem (FS_MKDIR, FS_CHMOD, FS_REMOVE, FS_COPY) instead of raising
+NS05 CmArchive writes one file: the first line "CMARCHIVE/1", one entry per file with its relative path, size and SHA-256, the bytes, and a closing line with the entry count; it is written to <file>.tmp and renamed, so a write that fails leaves no <file>
+NS06 CmArchive reads before it writes: extract checks the whole archive (header, every entry's size and SHA-256, the count) first and extracts nothing if any check fails (ARCHIVE_BAD); it refuses an absolute path, a ".." part or an empty name (ARCHIVE_PATH) and extracts nothing; an archive extracted and written again holds the same entries and bytes
+NS07 snapshot, restore, drill, tenant export and import, tenant move and purge use CmArchive: a snapshot file holds CMARCHIVE/1 with MANIFEST among its entries; a dev15 .tar.gz snapshot or tenant export is refused as SNAPSHOT_FORMAT, and the state root is untouched
+NS08 the integration manifest puts oorexx_posix_v0.1-dev1 (src and src/providers) on REXX_PATH; CmFs and CmArchive answer module_version 0.1-dev16 and module_lastChanged 2026-12-09, and every class changed in dev16 answers 0.1-dev16; the module_version gate passes with no class held
+NS09 this script's own (run_tests.sh): the 299 earlier expectations still pass
