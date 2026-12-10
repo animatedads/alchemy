@@ -1,0 +1,39 @@
+{
+ "id": "cgw.run",
+ "section": "use",
+ "title": "Running it: Cornerman on the grid, its data in Memory Fabric",
+ "summary": "REPO_ROOT=<estate> bash run_tests.sh. It builds the Memory Fabric native core (oorexx_memory_fabric_xtp_candidate11/core, unchanged) in a temporary folder and runs two modes of cornerman_grid_witness.rex. SMOKE: the job compiled from its source, as the emulator does, run by two UK contexts over the two halves of the sheet; the totals must equal one reference run, and a US reader is refused before any attachment. GRID: the published grid emulator (rexxos_grid_emulator v0.1-dev2, unchanged, MIs as threads) is CALLed in the same interpreter on fronted_grid.scn. Then three host checks: the promotion follows the scripted KILL from a committed step of 9 to 31 (GW09, the lesson of the Memory Fabric witness dev1); no row data, identifier or handle in the grid log (GW10); the witness audit (GW08). Logging of the witness goes through oorexx_logging (FactGuardProgressTarget). Every HMAC and SHA-256 in the job must be answered by foreign.openssl.crypto, checked on the broker evidence for that very operation.",
+ "invariants": [
+  "The emulator and Memory Fabric are used unchanged (standing rule REQ-00009483)",
+  "The job is handed page ordinals only",
+  "A promotion counts only after the scripted KILL"
+ ],
+ "procedure": [
+  "REPO_ROOT=/path/to/estate bash run_tests.sh"
+ ],
+ "related": [
+  "cgw.design",
+  "cgw.result"
+ ],
+ "provenance": [
+  {
+   "artifact": "packages/oorexx_cornerman_grid_witness_v0.1-dev1/run_tests.sh",
+   "sha256": "e082bc410fd6372f0d2578117e63acd67f61ada28bc377e39860baf90721c984",
+   "claim": "the harness"
+  },
+  {
+   "artifact": "packages/oorexx_cornerman_grid_witness_v0.1-dev1/fronted_grid.scn",
+   "sha256": "6ca2335301a7571f712d618b24a80bbbbe32b1017b2e288617760b51cda35dd8",
+   "claim": "the scenario"
+  },
+  {
+   "artifact": "packages/oorexx_cornerman_grid_witness_v0.1-dev1/EXPECTATIONS.txt",
+   "sha256": "674ebc5df98d2387cfe37aa0141c49ca230bca62bf9e63de6e992783b9d047ff",
+   "claim": "GW01-GW11, sealed in REQ-00009565"
+  }
+ ],
+ "kind": "article",
+ "sphere": "cornerman-grid-witness",
+ "version": "0.1-dev1",
+ "authority": "architecture Tom Dyer; coding and writing Claude (Opus 5.5), Cornerman chat, 10 Dec 2026"
+}
