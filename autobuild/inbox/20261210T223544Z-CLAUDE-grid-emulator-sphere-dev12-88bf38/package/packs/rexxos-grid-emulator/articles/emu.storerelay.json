@@ -1,0 +1,37 @@
+{
+ "kind": "article",
+ "id": "emu.storerelay",
+ "sphere": "rexxos-grid-emulator",
+ "version": "0.1-dev12",
+ "title": "dev12: durable service writes behind relays: relay lost inside a write, client cut off, live site lost",
+ "section": "model",
+ "summary": "Architecture Tom Dyer; coding Claude (Opus 5.5); acceptance case from the Storage chat (REQ-00010145). New hooks: AT id.P1 rN:ack1 (first copy of the request writes acknowledged, none admitted; @acksite) and CUT a b s (heals itself after s seconds). service_store_relay.scn: London, Manchester, Edinburgh (MI and storage each) and the Glasgow client reach one another only through Bristol and Cardiff (UK relays) or Atlanta (US relay with MI and storage, first in name order). r41 at ack1: Bristol destroyed with a frame on it; the write is resent through Cardiff and admitted 2.8 s later. r80 replied: the client link to Cardiff cut for 8 s; with no UK route the client requests are refused at its MU (NO ROUTE) and a reply in flight is refused at Cardiff rather than sent through Atlanta; it carries on after the heal. r121 at committed: the live site destroyed; Manchester loads every document through Cardiff and answers from the journal. Result: PASS; replies and state equal the reference; 6 objects at 2 lawful sites, right digest; 146 admissions, none counting a destroyed incarnation; Bristol 288 and Cardiff 1094 UK frames, Atlanta 0; the US storage node holds nothing. Requests, replies, journal, storage PUT and SFACK, repair and load traffic are all routed and audited the same way. Not claimed: native XTP cross-MU, quorum, an EU+UK zone.",
+ "authority": "architecture Tom Dyer (9 Dec 2026: MI emulators under an MU emulator, a grid emulator, MU control sockets, a KILL command, faults on the upstream; WHERE and WHAT IP is irrelevant); coding and writing Claude (Opus 5.5), grid chat; JOB ERROR, MI ERROR, StepJob, heartbeat.scn and unit_jobs by Claude (Opus 5.5), Cornerman chat",
+ "invariants": [
+  "A write interrupted by relay loss is admitted only after two standing lawful copies acknowledge it",
+  "No UK route means no output, not a US detour"
+ ],
+ "procedure": [
+  "bin/grid-emulator examples/service_store_relay.scn"
+ ],
+ "provenance": [
+  {
+   "artifact": "packages/rexxos_grid_emulator_v0.1-dev12/examples/service_store_relay.scn",
+   "sha256": "c92915109f0841ed3901b89481d1c6e3bc5907bae6b234bf21dc64894771d859",
+   "claim": "the combined scenario"
+  },
+  {
+   "artifact": "packages/rexxos_grid_emulator_v0.1-dev12/src/GridEmulator.cls",
+   "sha256": "badb45b9d4f9c737b88679e083c2948ddfbfdf6eea02b24c30dbc3678ebdf107",
+   "claim": "ack1, timed CUT"
+  }
+ ],
+ "related": [
+  "emu.routing",
+  "emu.servicestore"
+ ],
+ "qualification_boundaries": {
+  "status": "dev1 submitted 9 Dec 2026; scenario customer_files.scn PASS locally on ooRexx 5.3.0 with foreign.openssl.crypto",
+  "field": "sandbox only: one ooRexx process, threads per MI"
+ }
+}
