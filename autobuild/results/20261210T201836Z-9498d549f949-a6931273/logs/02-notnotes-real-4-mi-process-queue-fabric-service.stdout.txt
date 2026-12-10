@@ -1,0 +1,31 @@
+PASS resident NotNotes service ready in MI-NOTES
+NOTNOTES_PROCESS_MI_QF_SERVICE_FAIL 
+--- MI-NOTES (MI process stdout) ---
+NOTNOTES_PROCESS_RESIDENT_NATIVE_READY MI-NOTES
+    22 *-* msg = grid~recv(hostMi)
+    46 *-*   reply=host~poll
+       *-* Compiled method "CALL" with scope "Routine".
+    38 *-* rc=script~call(name,proxy,work)
+Error 97 running /home/hc3/alchemy-autobuild/staging/run-iz0is1yw/src/NotNotesGridServiceHost.cls line 22:  Object method not found.
+Error 97.1:  Object "a GRIDPROXY" does not understand message "RECV".
+--- MI-ALICE (MI process stdout) ---
+       *-* Compiled method "SEND" with scope "Object".
+    16 *-* if \proxy~send(name,"NOTNOTES.READ",base) 
+       *-* Compiled method "CALL" with scope "Routine".
+    38 *-* rc=script~call(name,proxy,work)
+Error 97 running /home/hc3/alchemy-autobuild/staging/run-iz0is1yw/tests/process/mi_client.rex line 16:  Object method not found.
+Error 97.1:  Object "a GRIDPROXY" does not understand message "MI-ALICE".
+--- MI-BOB (MI process stdout) ---
+       *-* Compiled method "SEND" with scope "Object".
+    16 *-* if \proxy~send(name,"NOTNOTES.READ",base) 
+       *-* Compiled method "CALL" with scope "Routine".
+    38 *-* rc=script~call(name,proxy,work)
+Error 97 running /home/hc3/alchemy-autobuild/staging/run-iz0is1yw/tests/process/mi_client.rex line 16:  Object method not found.
+Error 97.1:  Object "a GRIDPROXY" does not understand message "MI-BOB".
+--- MI-US (MI process stdout) ---
+       *-* Compiled method "SEND" with scope "Object".
+    16 *-* if \proxy~send(name,"NOTNOTES.READ",base) 
+       *-* Compiled method "CALL" with scope "Routine".
+    38 *-* rc=script~call(name,proxy,work)
+Error 97 running /home/hc3/alchemy-autobuild/staging/run-iz0is1yw/tests/process/mi_client.rex line 16:  Object method not found.
+Error 97.1:  Object "a GRIDPROXY" does not understand message "MI-US".
