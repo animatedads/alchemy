@@ -1459,6 +1459,7 @@ readError:
   if openStatus \= "READY:" then raise syntax 88.900 array("Cannot open queue store " || path || ": " || openStatus)
   writeStatus = stream~lineOut(line)
   closeStatus = stream~close
+  if writeStatus \= 0 | closeStatus \= "READY:" then raise syntax 88.900 array("Queue store write failed: " || path)
   return .true
 
 ::method readJournal
@@ -3131,6 +3132,21 @@ recoveryRecordError:
       applied = self~applyRecoveryRecord(packageRow)
       if miRetention \== .nil & \applied then raise syntax 88.900 array("MI transfer package recovery failed")
       transferReceipts[transferId] = .QueueTransferReceipt~new(transferId, packageRow[3], packageRow[2], row[4], row[5], .false)
+    end
+    when tag = "QFSEQUENCE" then do
+      numeric digits 30
+      if row~items \= 2 then return .false
+      if \datatype(row[2],"W") | row[2] < 0 then return .false
+      sequence = max(sequence,row[2])
+    end
+    when tag = "TRANSFERRECEIPT" then do
+      /* Offline checkpoint record: receipt identity, not a new delivery. */
+      if row~items \= 6 then return .false
+      if miRetention \== .nil then do
+        if transferReceipts~hasIndex(row[2]) then return .false
+        if \miRetention~allowsNewReceipt(transferReceipts~items,row[2],row[4],row[6]) then return .false
+      end
+      transferReceipts[row[2]] = .QueueTransferReceipt~new(row[2],row[3],row[4],row[5],row[6],.false)
     end
     when tag = "TREGISTER" then do
       if row~items < 10 then return .false
