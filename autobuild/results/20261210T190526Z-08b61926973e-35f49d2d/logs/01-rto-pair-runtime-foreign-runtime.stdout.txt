@@ -1,0 +1,43 @@
+== interpreter: Open Object Rexx Version 5.3.0 r13196 - Internal Test Version
+crypto: foreign.openssl.crypto installed
+PASS REQUIRED: with no SPARE a step does nothing (SUSPENDED)
+PASS a BASELINE at step 0 pairs a new SPARE
+PASS the BASELINE's digest, seal and check were answered by the Foreign Runtime 
+PASS undisturbed: the LIVE finishes with 650 (want 650)
+PASS the SPARE holds the same committed state: 650 at step 12
+PASS every step committed once, after the SPARE's ACK (12)
+PASS every step's digest, seal and check were answered by the Foreign Runtime 
+PASS PREFERRED: with no SPARE a step is committed ALONE and counted
+PASS a lost DELTA: the LIVE waits
+PASS ... and resends it after 3 s, not before
+PASS ... and the step commits on both
+PASS a lost ACK: the SPARE holds the image, the LIVE has not committed
+PASS the resent image is a REPEAT to the SPARE (REPEAT)
+PASS ... answered again, committed once
+PASS a late or stray ACK is ignored
+PASS an ACK from another epoch is ignored
+PASS LIVE lost mid-step: the SPARE holds image 6, committed 5
+PASS promotion at the old epoch is refused; nothing changes
+PASS the SPARE is promoted at epoch 2
+PASS ... from its last commit: image 6 is rolled back (sum 55)
+PASS the new LIVE does not run unprotected (REQUIRED)
+PASS a new SPARE is brought up from a BASELINE at step 5
+PASS the job finishes with 650 (want 650), and the new SPARE agrees
+PASS the promoted LIVE itself committed 7 steps (6 to 12)
+PASS every step 1 to 12 was committed exactly once
+PASS the deposed LIVE's image is refused by the new SPARE: RTO_FENCED
+PASS ... which is left untouched
+PASS its COMMIT at the old epoch is refused
+PASS told of epoch 2, it stands down
+PASS ... having committed nothing after step 5
+PASS LIVE committed step 3; its COMMIT never reached the SPARE
+PASS the promoted SPARE redoes step 3 and finishes with 650 (want 650)
+PASS ... alone, and counted as such (10 steps)
+PASS an image changed on the way is refused: JsonError:
+PASS ... and the resent, whole image commits
+PASS an image sealed with a key this SPARE does not trust: RTO_SEAL
+PASS an image with no seal: RTO_SEAL
+PASS an image of another part: RTO_WRONG_TARGET
+PASS the SPARE's state is as it was (4 refusals)
+RESULT pass=39 fail=0
+PASS alchemy_rto_pair v0.1-dev1
