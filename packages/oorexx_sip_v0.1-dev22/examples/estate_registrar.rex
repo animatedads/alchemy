@@ -26,15 +26,17 @@ else if mode \== "" & mode \== "native" then raise syntax 88.900 array("Invalid 
 configuration = .Routine~newFile(bootstrapFile)~call
 provider = .SipZonalCredentialProvider~boot(configuration["DIRECTORY"],configuration["BROKER"],configuration["CONFIG"],configuration["DOMAIN"],configuration["SURFACE_FACTORY"],configuration["RESOLVER_FACTORY"],configuration["AUTH_RING"],configuration["ACCESS_AUTHORITY"],configuration["PERMISSION_AUTHORITY"],configuration["GATEWAY_PACKAGES"])
 server = .SipServer~new(bindAddress,port,realm,"SHA-256",configuration["LOG_SINK"],configuration["SOCKET_PROVIDER"],provider)
+service = .SipServiceLifecycle~new(server)
 signal on halt name shutdown
-say "SIP ready on" bindAddress || ":" || server~port "realm" realm
+say "SIP ready on" bindAddress || ":" || service~boundPort "realm" realm
 do forever
-  event = server~poll(1)
+  event = service~poll(1)
   if event[1] <> "timeout" then say "SIP EVENT" event[1]
 end
 shutdown:
-server~close
-exit 0
+if service~close then exit 0
+exit 1
 ::requires "sip_zonal_admission.cls"
 ::requires "sip_crypto.cls"
 ::requires "sip_estate_crypto.cls"
+::requires "sip_service_lifecycle.cls"
