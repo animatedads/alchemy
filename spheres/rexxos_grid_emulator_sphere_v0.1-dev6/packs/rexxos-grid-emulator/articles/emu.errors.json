@@ -1,0 +1,59 @@
+{
+ "kind": "article",
+ "id": "emu.errors",
+ "sphere": "rexxos-grid-emulator",
+ "version": "0.1-dev6",
+ "title": "dev5: JOB ERROR, MI ERROR, and finding a stall",
+ "section": "model",
+ "summary": "Merged from the Cornerman chat (Claude (Opus 5.5)): a job class that raises is a JOB ERROR, not a failover. The live logs JOB ERROR with job, part, step and the condition; the backup stands down rather than promoting into the same error; the scenario fails unless it says EXPECT JOB ERROR (job_error.scn fails early as it must; job_error_expected.scn passes). An error in the MI itself is MI ERROR. module_version is logged at start. StepJob.cls with step_ok, step_raise and step_long data drives these; tests/unit_jobs.rex runs them without a grid. The heartbeat check runs every 250 ms, so a silent MI is down at 5.0 to 5.3 s (heartbeat.scn). For the process-mode stall seen on one host (all MIs silent in processes.scn), the grid chat added: only the newest VIEW per MI is sent, at most once a second and ahead of data (dev4 queued every view); every MU thread traps its errors and logs THREAD DIED; a refused send logs its Queue Fabric code once per run of refusals and logs when sends work again; each MI listener logs refusals to its own log; every 10 s in process mode a DIAG line gives each thread age (!STALLED past 15 s), messages queued per MI and send counters; a failed scenario prints the tail of every MI log. From dev5 the grid chat builds and submits the emulator; others send changes as requests on lane grid-emulator.",
+ "authority": "architecture Tom Dyer (9 Dec 2026: MI emulators under an MU emulator, a grid emulator, MU control sockets, a KILL command, faults on the upstream; WHERE and WHAT IP is irrelevant); coding and writing Claude (Opus 5.5), grid chat; JOB ERROR, MI ERROR, StepJob, heartbeat.scn and unit_jobs by Claude (Opus 5.5), Cornerman chat",
+ "invariants": [
+  "A job that raises is a JOB ERROR, not a failover",
+  "A scenario fails on an unexpected JOB ERROR",
+  "DIAG names a stalled thread"
+ ],
+ "procedure": [
+  "bin/grid-emulator examples/job_error_expected.scn",
+  "rexx tests/unit_jobs.rex"
+ ],
+ "provenance": [
+  {
+   "artifact": "packages/rexxos_grid_emulator_v0.1-dev6/examples/StepJob.cls",
+   "sha256": "1f9ad86441d4239b0854e8e393fd9ed262102a2a43f0a6ca1ec9b7e0a0945370",
+   "claim": "the step job"
+  },
+  {
+   "artifact": "packages/rexxos_grid_emulator_v0.1-dev6/examples/job_error.scn",
+   "sha256": "a77e4937e5397ea090dc9fc684f5f72f7bebf2c60ac398bc5bfb29dbc4fcdcfe",
+   "claim": "unexpected error scenario"
+  },
+  {
+   "artifact": "packages/rexxos_grid_emulator_v0.1-dev6/examples/job_error_expected.scn",
+   "sha256": "bfb606f86ef6b5d93ecce08a341e6edac146dc7fa6bdc404ba906450232725ad",
+   "claim": "expected error scenario"
+  },
+  {
+   "artifact": "packages/rexxos_grid_emulator_v0.1-dev6/examples/heartbeat.scn",
+   "sha256": "9f34bd9d0700299ce0f244fa1234f3c47f6ecf5ef12732ebb940237dec8e1309",
+   "claim": "heartbeat timing"
+  },
+  {
+   "artifact": "packages/rexxos_grid_emulator_v0.1-dev6/tests/unit_jobs.rex",
+   "sha256": "e73fcd68ec7903b894c198d54fe8c9889c6a7d2bd3ccafc73be7909606607b66",
+   "claim": "unit tests"
+  },
+  {
+   "artifact": "packages/rexxos_grid_emulator_v0.1-dev6/src/GridEmulator.cls",
+   "sha256": "f97caf0c921e731e48c80f674b3950580f2ba4360b65d07c63fe60ae3c1c1fb7",
+   "claim": "jobFailed, diag, takeView"
+  }
+ ],
+ "related": [
+  "emu.jobs",
+  "emu.processes"
+ ],
+ "qualification_boundaries": {
+  "status": "dev1 submitted 9 Dec 2026; scenario customer_files.scn PASS locally on ooRexx 5.3.0 with foreign.openssl.crypto",
+  "field": "sandbox only: one ooRexx process, threads per MI"
+ }
+}
