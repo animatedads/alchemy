@@ -1,0 +1,47 @@
+{
+  "schema": "alchemy.autobuild.integration/0.3",
+  "package": {
+    "name": "single_time_service",
+    "version": "0.10.1",
+    "kind": "oorexx"
+  },
+  "working_directory": ".",
+  "tests": [
+    {
+      "name": "native-core",
+      "argv": [
+        "sh",
+        "tools/run_tests.sh"
+      ],
+      "timeout_seconds": 120
+    },
+    {
+      "name": "python-contracts",
+      "argv": [
+        "python3",
+        "-m",
+        "unittest",
+        "discover",
+        "-s",
+        "tests",
+        "-p",
+        "test_*.py"
+      ],
+      "timeout_seconds": 120
+    },
+    {
+      "name": "snapshot-tool",
+      "argv": [
+        "python3",
+        "tests/test_snapshot_tool.py"
+      ],
+      "timeout_seconds": 120
+    }
+  ],
+  "publish": {
+    "tree": {
+      "source": ".",
+      "path": "packages/single_time_service_v0.10.1"
+    }
+  }
+}
