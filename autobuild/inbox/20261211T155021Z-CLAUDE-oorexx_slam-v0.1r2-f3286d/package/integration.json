@@ -1,0 +1,61 @@
+{
+  "schema": "alchemy.autobuild.integration/0.3",
+  "package": {
+    "name": "oorexx_slam",
+    "version": "0.1r2",
+    "kind": "oorexx"
+  },
+  "working_directory": ".",
+  "environment": {
+    "set": {
+      "ALCHEMY_REPO_ROOT": "${REPO_ROOT}"
+    },
+    "prepend_path": [],
+    "rexx_path": {
+      "mode": "replace",
+      "entries": [
+        "${PACKAGE_ROOT}/src",
+        "${PACKAGE_ROOT}/vendor/rx2cpp",
+        "${REPO_ROOT}/packages/oorexx_rexxsql_backend_v0.1/src",
+        "${REPO_ROOT}/packages/oorexx_native_database_backends_v0.1/src"
+      ],
+      "require_entries": true
+    }
+  },
+  "tests": [
+    {
+      "name": "manifest",
+      "argv": [
+        "sha256sum",
+        "-c",
+        "--quiet",
+        "MANIFEST.sha256"
+      ],
+      "timeout_seconds": 120
+    },
+    {
+      "name": "admission-inputs",
+      "argv": [
+        "sh",
+        "-c",
+        "rexx tests/test_admission_inputs.rex \"$ALCHEMY_REPO_ROOT/packages/oorexx_crypto_v0.8.3/src/crypto.cls\""
+      ],
+      "timeout_seconds": 300
+    },
+    {
+      "name": "compose-needs",
+      "argv": [
+        "sh",
+        "-c",
+        "set -eu; w=$(mktemp -d); trap 'rm -rf \"$w\"' EXIT; P=\"$ALCHEMY_REPO_ROOT/packages\"; sh \"$P/oorexx_rexxsql_backend_v0.1/tools/build_rexxsql.sh\" \"$w/lib\" > \"$w/build.log\" 2>&1 || { tail -20 \"$w/build.log\"; exit 1; }; export LD_LIBRARY_PATH=\"$w/lib${LD_LIBRARY_PATH:+:$LD_LIBRARY_PATH}\"; rexx tests/test_compose.rex \"$w|$P/oorexx_crypto_v0.8.3/src/crypto.cls|$P/oorexx_adb_v0.1-dev1/src/AdbAuth.cls\"; rexx tests/test_needs.rex \"$w|$P/oorexx_crypto_v0.8.3/src/crypto.cls|$P/oorexx_adb_v0.1-dev1/src/AdbAuth.cls\""
+      ],
+      "timeout_seconds": 900
+    }
+  ],
+  "publish": {
+    "tree": {
+      "source": ".",
+      "path": "packages/oorexx_slam_v0.1r1"
+    }
+  }
+}
