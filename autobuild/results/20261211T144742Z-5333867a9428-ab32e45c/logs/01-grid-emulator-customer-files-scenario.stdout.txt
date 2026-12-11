@@ -1,0 +1,284 @@
+== scenario customer_files.scn
+EXPECT ok       PASS J1 ANY
+EXPECT ok       PASS J2 UK-RESIDENT
+EXPECT ok       PROMOTED: now RUNNING J2.P1
+EXPECT ok       PROMOTED: now RUNNING J1.P1
+EXPECT ok       stands down
+EXPECT ok       REVIVE MI1
+EXPECT ok       COMBINED J1 + J2 at uk-london (USD, rate 1.34), result UK-RESIDENT
+EXPECT ok       REFUSED STORE-PROBE PROBE UK-RESIDENT from PROBE to MI3
+EXPECT ok       PROBE UK-RESIDENT on MI5 delivered
+EXPECT ok       AUDIT UK-RESIDENT items on non-UK MIs: 0
+EXPECT-NOT ok   COMMIT REFUSED
+EXPECT-NOT ok   REFUSED COMMIT J1.P2
+EXPECT-NOT ok   REFUSED COMMIT J2
+EXPECT-NOT ok   FAIL
+EXPECT-NOT ok   JOB ERROR (default)
+GRID SCENARIO PASS
+== the events file holds every line, one event per line
+== scenario job_error.scn must fail, early, on JOB ERROR
+14:48:39.561 GRID          G.P1 steps 1-30 each committed once, run by MI1 MI2
+14:48:39.562 GRID          PASS G ANY sum=1830 = the unsplit, undisturbed run
+14:48:39.562 GRID          AUDIT MI1 (uk-london, zone UK) was given: E=ANY E.P1=ANY G=ANY G.P1=ANY H=ANY H.P1=ANY
+14:48:39.563 GRID          AUDIT MI2 (uk-manchester, zone UK) was given: E.P1=ANY G.P1=ANY H.P1=ANY
+14:48:39.563 GRID          AUDIT MI3 (uk-london, zone UK) was given: G.P1=ANY
+14:48:39.563 GRID          AUDIT UK-RESIDENT items on non-UK MIs: 0; residency refusals at the hub: 0
+14:48:39.564 GRID          AUDIT SPLIT: commits at an epoch older than one already committed: 0
+EXPECT ok       KILL MI
+EXPECT ok       PROMOTED: now RUNNING G.P1
+EXPECT ok       PASS G ANY sum=1830
+EXPECT-NOT FAILED JOB ERROR (default) -> 14:48:25.602 MI1       UK  JOB ERROR H.P1 HOST 93.900: class NoSuchJob is not in the job's source
+GRID SCENARIO FAIL
+PASS job_error.scn failed as it must, in 17s
+== scenario job_error_expected.scn must pass
+EXPECT ok       JOB ERROR E.P1 step 1 88.900: JOB_TEST_RAISE
+EXPECT ok       STOPPED E by JOB ERROR in E.P1
+EXPECT ok       FAILED E.P1 on
+EXPECT-NOT ok   PROMOTED: now RUNNING E.P1
+EXPECT-NOT ok   FAIL E
+GRID SCENARIO PASS
+== scenario heartbeat.scn: a frozen live is declared down in under 6 seconds
+EXPECT ok       KILL MI1 (by scenario)
+EXPECT ok       FREEZE MI3 (by scenario)
+EXPECT ok       MI4       US  NO HEARTBEAT from MI3 for 5.
+EXPECT ok       MI1       UK  NO HEARTBEAT from MI3 for 5.
+EXPECT ok       PROMOTED: now RUNNING J1.P1
+EXPECT ok       PASS J1 ANY sum=80200
+EXPECT-NOT ok   JOB ERROR (default)
+GRID SCENARIO PASS
+== scenario grant.scn: required packages run outside the MI security manager only when granted
+EXPECT ok       SECURITY GRANT G1 (G1.P1): ClusterPart.cls runs outside the MI security manager, granted on the JOB line
+EXPECT ok       PASS G1 ANY
+EXPECT ok       JOB ERROR G2.P1 HOST 98.900: MI security: the job requires ClusterPart.cls, which is not granted
+EXPECT ok       STOPPED G2 by JOB ERROR
+EXPECT ok       SECURITY NOTE G3 (G3.P1): requires ClusterPart.cls
+EXPECT ok       PASS G3 ANY
+EXPECT-NOT ok   FAIL G1
+EXPECT-NOT ok   FAIL G3
+GRID SCENARIO PASS
+== scenario bulldozer.scn: the bulldozer test
+EXPECT ok       KILL SITE uk-london
+EXPECT ok       PROMOTED: now RUNNING J1.P1
+EXPECT ok       RECOVERED J1.P1
+EXPECT ok       PASS J1 UK-RESIDENT bulldozer: 1000 files
+EXPECT ok       AUDIT UK-RESIDENT items on non-UK MIs: 0
+EXPECT-NOT ok   FAIL
+EXPECT-NOT ok   CONFLICT
+EXPECT-NOT ok   REPLAY DIVERGED
+EXPECT-NOT ok   JOB ERROR (default)
+GRID SCENARIO PASS
+20261211 14:50:59.930 GRID          ADMISSIONS J1: 1001 checked; counting a destroyed incarnation: 0
+20261211 14:50:59.932 GRID          PASS J1 UK-RESIDENT bulldozer: 1000 files, each exactly once and correct, each at 2 sites; recovery 5.7 s
+== scenario bulldozer_rounds.scn: the bulldozer test
+EXPECT ok       TRAP J1.P1 call 200 phase write
+EXPECT ok       TRAP J1.P1 call 420 phase stored
+EXPECT ok       TRAP J1.P1 call 640 phase intent
+EXPECT ok       TRAP J1.P1 call 860 phase commit
+EXPECT ok       TRAP J1.P1 call 950 phase done
+EXPECT ok       REDO J1.P1 call 420
+EXPECT ok       REVIVE SITE
+EXPECT ok       PASS J1 UK-RESIDENT bulldozer: 1000 files
+EXPECT ok       AUDIT UK-RESIDENT items on non-UK MIs: 0
+EXPECT-NOT ok   FAIL
+EXPECT-NOT ok   CONFLICT
+EXPECT-NOT ok   REPLAY DIVERGED
+EXPECT-NOT ok   JOB ERROR (default)
+GRID SCENARIO PASS
+20261211 14:52:55.257 GRID          ADMISSIONS J1: 1003 checked; counting a destroyed incarnation: 0
+20261211 14:52:55.270 GRID          PASS J1 UK-RESIDENT bulldozer: 1000 files, each exactly once and correct, each at 2 sites; recovery 5.7 s,6.0 s,5.9 s,9.9 s,7.0 s
+== scenario bulldozer_suspend.scn: the bulldozer test
+EXPECT ok       KILL SITE uk-london
+EXPECT ok       PROMOTED: now RUNNING J1.P1
+EXPECT ok       SUSPENDED J1.P1 UK-RESIDENT
+EXPECT ok       REVIVE SITE uk-london
+EXPECT ok       RESUMED J1.P1
+EXPECT FAILED   PASS J1 UK-RESIDENT bulldozer: 400 files
+EXPECT ok       AUDIT UK-RESIDENT items on non-UK MIs: 0
+EXPECT ok       REPAIR WAITING
+EXPECT FAILED   on unlawful sites 0
+EXPECT-NOT FAILED FAIL -> 14:53:34.006 MI2       UK  FAIL J1.P1 call 326 bulldozer/file0326.txt: storage CORRUPT at SN.UK-LONDON
+EXPECT-NOT ok   CONFLICT
+EXPECT-NOT ok   JOB ERROR (default)
+GRID SCENARIO FAIL
+20261211 14:52:55.275 GRID          AUDIT MI1 (uk-london, zone UK) was given: J1=UK-RESIDENT J1.P1=UK-RESIDENT
+20261211 14:52:55.290 GRID          AUDIT MI2 (uk-london, zone UK) was given: 
+20261211 14:52:55.291 GRID          AUDIT MI3 (uk-manchester, zone UK) was given: J1.P1=UK-RESIDENT
+20261211 14:52:55.291 GRID          AUDIT MI4 (uk-edinburgh, zone UK) was given: J1.P1=UK-RESIDENT
+20261211 14:52:55.292 GRID          AUDIT MI5 (us-newyork, zone US) was given: 
+20261211 14:52:55.293 GRID          AUDIT UK-RESIDENT items on non-UK MIs: 0; residency refusals at the hub: 0
+20261211 14:52:55.293 GRID          AUDIT SPLIT: commits at an epoch older than one already committed: 0
+20261211 14:52:56.663 GRID          CLOCK REAL source HOST:grid-emulator (UNVERIFIED), now 1797000776-1797000777 POSIX
+20261211 14:52:56.663 GRID          scenario bulldozer_suspend.scn, crypto provider foreign.openssl.crypto
+20261211 14:52:56.664 MU-LON    UK  MU up at uk-london
+20261211 14:52:56.665 MU-MAN    UK  MU up at uk-manchester
+20261211 14:52:56.665 MU-NYC    US  MU up at us-newyork
+20261211 14:52:56.665 MU-GLA    UK  MU up at uk-glasgow
+20261211 14:52:56.667 MU-LON    UK  STORAGE node SN.UK-LONDON up at uk-london (incarnation 1)
+20261211 14:52:56.668 MU-MAN    UK  STORAGE node SN.UK-MANCHESTER up at uk-manchester (incarnation 1)
+20261211 14:52:56.670 MU-NYC    US  STORAGE node SN.US-NEWYORK up at us-newyork (incarnation 1)
+20261211 14:52:56.672 GRID          AT J1.P1 call 250 phase write: KILL SITE @site 15 (trap set; GRID_SEED=83625)
+20261211 14:52:56.675 MI1       UK  ALIVE at uk-london in MU-LON, incarnation 1, service address MI.MI1, crypto foreign.openssl.crypto
+20261211 14:52:56.681 MI3       US  ALIVE at us-newyork in MU-NYC, incarnation 1, service address MI.MI3, crypto foreign.openssl.crypto
+20261211 14:52:56.691 MI2       UK  ALIVE at uk-manchester in MU-MAN, incarnation 1, service address MI.MI2, crypto foreign.openssl.crypto
+20261211 14:52:58.175 SUB.J1    UK  SUBMIT FileMaker over 0 rows as UK-RESIDENT in 1 parts, from uk-london, to placer MI1
+20261211 14:52:58.213 MI1       UK  PLACE J1.P1 UK-RESIDENT live MI1 (uk-london) backup MI2 (uk-manchester)
+20261211 14:52:58.233 MI1       UK  RUNNING J1.P1 UK-RESIDENT (durable: run(sf), every Storage Fabric call journalled), backup MI2
+20261211 14:52:58.315 MI2       UK  BACKUP  J1.P1 UK-RESIDENT for MI1 at epoch 1, holding state, running nothing
+20261211 14:53:12.776 GRID          TRAP J1.P1 call 250 phase write in MI1: firing KILL SITE uk-london 15
+20261211 14:53:12.781 GRID      UK  KILL SITE uk-london (by trap): bulldozer through MU-LON: gone at once: MI1 SN.UK-LONDON; 1 frame(s) in flight lost; no shutdown, no checkpoint, no flush
+20261211 14:53:13.070 SF.AUTHOR     REPAIR WAITING: objects below 2 sites and no lawful site without a copy is up (offline, not lost)
+20261211 14:53:17.871 MI2       UK  NO HEARTBEAT from MI1 for 5.1s: down
+20261211 14:53:17.872 MI2       UK  PROMOTED: now RUNNING J1.P1 at epoch 2 from committed step 249
+20261211 14:53:17.874 MI2       UK  REPLAY J1.P1: calls 1-249 were done before the fault and return at once; call 249 is done too; then the job carries on
+20261211 14:53:17.875 MI2       UK  SUSPENDED J1.P1 UK-RESIDENT: no lawful backup in another site is up; holding at call 249 rather than run unprotected or leave the zone
+20261211 14:53:17.936 MI3       US  NO HEARTBEAT from MI1 for 5.2s: down
+20261211 14:53:27.009 GRID      UK  REVIVE SITE uk-london (by rebuild): rebuilt empty: MU-LON
+20261211 14:53:27.011 MU-LON    UK  STORAGE node SN.UK-LONDON up at uk-london (incarnation 2)
+20261211 14:53:27.012 MU-LON    UK  REVIVE MI1 (site rebuilt): a new incarnation 2, empty
+20261211 14:53:27.015 MI1       UK  ALIVE at uk-london in MU-LON, incarnation 2, service address MI.MI1, crypto foreign.openssl.crypto
+20261211 14:53:27.030 MI3       US  SEES MI1 again
+20261211 14:53:27.085 MI2       UK  SEES MI1 again
+20261211 14:53:27.853 SF.AUTHOR     REPAIR started: objects below 2 sites are being copied to a lawful site that does not hold them
+20261211 14:53:27.857 SF.AUTHOR     REPAIR no longer waiting: a lawful site is up
+20261211 14:53:29.046 SF.AUTHOR     REPAIR complete: 249 copies made; every object is at 2 sites again
+20261211 14:53:29.055 MI2       UK  NEW BACKUP for J1.P1 on MI1 (uk-london), baseline sent at step 249
+20261211 14:53:29.057 MI1       UK  BACKUP  J1.P1 UK-RESIDENT for MI2 at epoch 2, holding state, running nothing
+20261211 14:53:29.059 MI1       UK  <- BASELINE J1.P1 from MI2, state at step 249, backup is up
+20261211 14:53:29.068 MI2       UK  PAIRED J1.P1 with backup MI1 (uk-london)
+20261211 14:53:29.068 MI2       UK  RESUMED J1.P1: a backup in another site holds the journal again
+20261211 14:53:29.208 SUB.J1        RECOVERED J1.P1 on MI2 at call 250: 16.4 s from KILL SITE to the next committed call, no operator
+20261211 14:53:34.006 MI2       UK  FAIL J1.P1 call 326 bulldozer/file0326.txt: storage CORRUPT at SN.UK-LONDON
+20261211 14:53:36.002 MI2       UK  SUSPENDED J1.P1 UK-RESIDENT at call 326: no lawful second site for its Storage Fabric write is up; holding, not leaving the zone
+20261211 14:53:44.046 SF.AUTHOR     REPAIR started: objects below 2 sites are being copied to a lawful site that does not hold them
+20261211 14:53:48.016 MI2       UK  FAIL J1.P1 call 326 bulldozer/file0326.txt: storage CORRUPT at SN.UK-LONDON
+20261211 14:54:03.022 MI2       UK  FAIL J1.P1 call 326 bulldozer/file0326.txt: storage CORRUPT at SN.UK-LONDON
+20261211 14:54:18.094 MI2       UK  FAIL J1.P1 call 326 bulldozer/file0326.txt: storage CORRUPT at SN.UK-LONDON
+20261211 14:54:33.018 MI2       UK  FAIL J1.P1 call 326 bulldozer/file0326.txt: storage CORRUPT at SN.UK-LONDON
+20261211 14:54:48.021 MI2       UK  FAIL J1.P1 call 326 bulldozer/file0326.txt: storage CORRUPT at SN.UK-LONDON
+20261211 14:55:03.023 MI2       UK  FAIL J1.P1 call 326 bulldozer/file0326.txt: storage CORRUPT at SN.UK-LONDON
+20261211 14:55:18.019 MI2       UK  FAIL J1.P1 call 326 bulldozer/file0326.txt: storage CORRUPT at SN.UK-LONDON
+20261211 14:55:33.142 MI2       UK  FAIL J1.P1 call 326 bulldozer/file0326.txt: storage CORRUPT at SN.UK-LONDON
+20261211 14:55:48.021 MI2       UK  FAIL J1.P1 call 326 bulldozer/file0326.txt: storage CORRUPT at SN.UK-LONDON
+20261211 14:56:03.018 MI2       UK  FAIL J1.P1 call 326
+-- failover history (dev14: the tail alone lost the start of a split on the host):
+20261211 14:49:38.267 GRID          AT J1.P1 call 538 phase stored: KILL SITE @site (trap set; GRID_SEED=50817)
+20261211 14:49:39.902 MI3       UK  BACKUP  J1.P1 UK-RESIDENT for MI1 at epoch 1, holding state, running nothing
+20261211 14:50:13.364 GRID          TRAP J1.P1 call 538 phase stored in MI1: firing KILL SITE uk-london
+20261211 14:50:13.373 GRID      UK  KILL SITE uk-london (by trap): bulldozer through MU-LON: gone at once: MI1 MI2 SN.UK-LONDON; 0 frame(s) in flight lost; no shutdown, no checkpoint, no flush
+20261211 14:50:18.283 MI4       UK  NO HEARTBEAT from MI2 for 5.0s: down
+20261211 14:50:18.389 MI3       UK  NO HEARTBEAT from MI1 for 5.0s: down
+20261211 14:50:18.400 MI5       US  NO HEARTBEAT from MI1 for 5.0s: down
+20261211 14:50:18.404 MI3       UK  NO HEARTBEAT from MI2 for 5.1s: down
+20261211 14:50:18.406 MI5       US  NO HEARTBEAT from MI2 for 5.1s: down
+20261211 14:50:18.410 MI3       UK  PROMOTED: now RUNNING J1.P1 at epoch 2 from committed step 538
+20261211 14:50:18.432 MI3       UK  NEW BACKUP for J1.P1 on MI4 (uk-edinburgh), baseline sent at step 538
+20261211 14:50:18.491 MI4       UK  BACKUP  J1.P1 UK-RESIDENT for MI3 at epoch 2, holding state, running nothing
+20261211 14:50:18.533 MI3       UK  PAIRED J1.P1 with backup MI4 (uk-edinburgh)
+20261211 14:50:18.541 MI4       UK  NO HEARTBEAT from MI1 for 5.2s: down
+20261211 14:50:19.094 SUB.J1        RECOVERED J1.P1 on MI3 at call 538: 5.7 s from KILL SITE to the next committed call, no operator
+20261211 14:51:01.387 GRID          AT J1.P1 call 200 phase write: KILL SITE @site 8 (trap set; GRID_SEED=69605)
+20261211 14:51:01.387 GRID          AT J1.P1 call 420 phase stored: KILL SITE @site 8 (trap set; GRID_SEED=69605)
+20261211 14:51:01.388 GRID          AT J1.P1 call 640 phase intent: KILL SITE @site 8 (trap set; GRID_SEED=69605)
+20261211 14:51:01.388 GRID          AT J1.P1 call 860 phase commit: KILL SITE @site 8 (trap set; GRID_SEED=69605)
+20261211 14:51:01.389 GRID          AT J1.P1 call 950 phase done: KILL SITE @site 8 (trap set; GRID_SEED=69605)
+20261211 14:51:02.936 MI3       UK  BACKUP  J1.P1 UK-RESIDENT for MI1 at epoch 1, holding state, running nothing
+20261211 14:51:14.551 GRID          TRAP J1.P1 call 200 phase write in MI1: firing KILL SITE uk-london 8
+20261211 14:51:14.555 GRID      UK  KILL SITE uk-london (by trap): bulldozer through MU-LON: gone at once: MI1 MI2 SN.UK-LONDON; 1 frame(s) in flight lost; no shutdown, no checkpoint, no flush
+20261211 14:51:19.706 MI3       UK  NO HEARTBEAT from MI1 for 5.2s: down
+20261211 14:51:19.707 MI3       UK  NO HEARTBEAT from MI2 for 5.2s: down
+20261211 14:51:19.725 MI3       UK  PROMOTED: now RUNNING J1.P1 at epoch 2 from committed step 199
+20261211 14:51:19.733 MI3       UK  NEW BACKUP for J1.P1 on MI4 (uk-edinburgh), baseline sent at step 199
+20261211 14:51:19.754 MI5       US  NO HEARTBEAT from MI1 for 5.2s: down
+20261211 14:51:19.764 MI4       UK  BACKUP  J1.P1 UK-RESIDENT for MI3 at epoch 2, holding state, running nothing
+20261211 14:51:19.775 MI5       US  NO HEARTBEAT from MI2 for 5.3s: down
+20261211 14:51:19.801 MI4       UK  NO HEARTBEAT from MI1 for 5.3s: down
+20261211 14:51:19.823 MI3       UK  PAIRED J1.P1 with backup MI4 (uk-edinburgh)
+20261211 14:51:19.845 MI4       UK  NO HEARTBEAT from MI2 for 5.3s: down
+20261211 14:51:20.278 SUB.J1        RECOVERED J1.P1 on MI3 at call 200: 5.7 s from KILL SITE to the next committed call, no operator
+20261211 14:51:22.029 MI3       UK  SEES MI1 again
+20261211 14:51:22.037 MI3       UK  SEES MI2 again
+20261211 14:51:22.086 MI4       UK  SEES MI1 again
+20261211 14:51:22.087 MI4       UK  SEES MI2 again
+20261211 14:51:22.195 MI5       US  SEES MI1 again
+20261211 14:51:22.291 MI5       US  SEES MI2 again
+20261211 14:51:34.672 GRID          TRAP J1.P1 call 420 phase stored in MI3: firing KILL SITE uk-manchester 8
+20261211 14:51:34.678 GRID      UK  KILL SITE uk-manchester (by trap): bulldozer through MU-MAN: gone at once: MI3 SN.UK-MANCHESTER; 0 frame(s) in flight lost; no shutdown, no checkpoint, no flush
+20261211 14:51:39.836 MI5       US  NO HEARTBEAT from MI3 for 5.2s: down
+20261211 14:51:39.866 MI1       UK  NO HEARTBEAT from MI3 for 5.2s: down
+20261211 14:51:39.881 MI4       UK  NO HEARTBEAT from MI3 for 5.2s: down
+20261211 14:51:39.882 MI4       UK  PROMOTED: now RUNNING J1.P1 at epoch 3 from committed step 420
+20261211 14:51:39.904 MI4       UK  NEW BACKUP for J1.P1 on MI1 (uk-london), baseline sent at step 420
+20261211 14:51:39.965 MI2       UK  NO HEARTBEAT from MI3 for 5.3s: down
+20261211 14:51:39.968 MI1       UK  BACKUP  J1.P1 UK-RESIDENT for MI4 at epoch 3, holding state, running nothing
+20261211 14:51:39.987 MI4       UK  PAIRED J1.P1 with backup MI1 (uk-london)
+20261211 14:51:40.676 SUB.J1        RECOVERED J1.P1 on MI4 at call 420: 6.0 s from KILL SITE to the next committed call, no operator
+20261211 14:51:42.159 MI2       UK  SEES MI3 again
+20261211 14:51:42.202 MI1       UK  SEES MI3 again
+20261211 14:51:42.225 MI4       UK  SEES MI3 again
+20261211 14:51:42.303 MI5       US  SEES MI3 again
+20261211 14:51:56.779 GRID          TRAP J1.P1 call 640 phase intent in MI4: firing KILL SITE uk-edinburgh 8
+20261211 14:51:56.790 GRID      UK  KILL SITE uk-edinburgh (by trap): bulldozer through MU-EDI: gone at once: MI4 SN.UK-EDINBURGH; 0 frame(s) in flight lost; no shutdown, no checkpoint, no flush
+20261211 14:52:01.912 MI5       US  NO HEARTBEAT from MI4 for 5.1s: down
+20261211 14:52:02.012 MI2       UK  NO HEARTBEAT from MI4 for 5.2s: down
+20261211 14:52:02.016 MI1       UK  NO HEARTBEAT from MI4 for 5.2s: down
+20261211 14:52:02.016 MI1       UK  PROMOTED: now RUNNING J1.P1 at epoch 4 from committed step 639
+20261211 14:52:02.024 MI1       UK  NEW BACKUP for J1.P1 on MI3 (uk-manchester), baseline sent at step 639
+20261211 14:52:02.076 MI3       UK  BACKUP  J1.P1 UK-RESIDENT for MI1 at epoch 4, holding state, running nothing
+20261211 14:52:02.100 MI3       UK  NO HEARTBEAT from MI4 for 5.3s: down
+20261211 14:52:02.110 MI1       UK  PAIRED J1.P1 with backup MI3 (uk-manchester)
+20261211 14:52:02.711 SUB.J1        RECOVERED J1.P1 on MI1 at call 640: 5.9 s from KILL SITE to the next committed call, no operator
+20261211 14:52:04.086 MI1       UK  SEES MI4 again
+20261211 14:52:04.192 MI3       UK  SEES MI4 again
+20261211 14:52:04.461 MI5       US  SEES MI4 again
+20261211 14:52:04.473 MI2       UK  SEES MI4 again
+20261211 14:52:21.199 GRID          TRAP J1.P1 call 860 phase commit in MI1: firing KILL SITE uk-london 8
+20261211 14:52:21.222 GRID      UK  KILL SITE uk-london (by trap): bulldozer through MU-LON: gone at once: MI1 MI2 SN.UK-LONDON; 0 frame(s) in flight lost; no shutdown, no checkpoint, no flush
+20261211 14:52:26.390 MI3       UK  NO HEARTBEAT from MI1 for 5.2s: down
+20261211 14:52:26.420 MI3       UK  NO HEARTBEAT from MI2 for 5.2s: down
+20261211 14:52:26.431 MI3       UK  PROMOTED: now RUNNING J1.P1 at epoch 5 from committed step 859
+20261211 14:52:26.455 MI3       UK  NEW BACKUP for J1.P1 on MI4 (uk-edinburgh), baseline sent at step 859
+20261211 14:52:26.472 MI5       US  NO HEARTBEAT from MI1 for 5.3s: down
+20261211 14:52:26.483 MI4       UK  BACKUP  J1.P1 UK-RESIDENT for MI3 at epoch 5, holding state, running nothing
+20261211 14:52:26.494 MI5       US  NO HEARTBEAT from MI2 for 5.3s: down
+20261211 14:52:26.530 MI4       UK  NO HEARTBEAT from MI1 for 5.3s: down
+20261211 14:52:26.532 MI4       UK  NO HEARTBEAT from MI2 for 5.4s: down
+20261211 14:52:26.544 MI3       UK  PAIRED J1.P1 with backup MI4 (uk-edinburgh)
+20261211 14:52:29.143 MI4       UK  SEES MI1 again
+20261211 14:52:29.175 MI5       US  SEES MI1 again
+20261211 14:52:29.178 MI4       UK  SEES MI2 again
+20261211 14:52:29.184 MI5       US  SEES MI2 again
+20261211 14:52:29.186 MI3       UK  SEES MI1 again
+20261211 14:52:29.189 MI3       UK  SEES MI2 again
+20261211 14:52:31.118 SUB.J1        RECOVERED J1.P1 on MI3 at call 860: 9.9 s from KILL SITE to the next committed call, no operator
+20261211 14:52:39.525 GRID          TRAP J1.P1 call 950 phase done in MI3: firing KILL SITE uk-manchester 8
+20261211 14:52:39.541 GRID      UK  KILL SITE uk-manchester (by trap): bulldozer through MU-MAN: gone at once: MI3 SN.UK-MANCHESTER; 1 frame(s) in flight lost; no shutdown, no checkpoint, no flush
+20261211 14:52:44.598 MI4       UK  NO HEARTBEAT from MI3 for 5.1s: down
+20261211 14:52:44.599 MI4       UK  PROMOTED: now RUNNING J1.P1 at epoch 6 from committed step 950
+20261211 14:52:44.602 MI5       US  NO HEARTBEAT from MI3 for 5.1s: down
+20261211 14:52:44.607 MI4       UK  NEW BACKUP for J1.P1 on MI1 (uk-london), baseline sent at step 950
+20261211 14:52:44.642 MI2       UK  NO HEARTBEAT from MI3 for 5.1s: down
+20261211 14:52:44.646 MI1       UK  BACKUP  J1.P1 UK-RESIDENT for MI4 at epoch 6, holding state, running nothing
+20261211 14:52:44.656 MI1       UK  NO HEARTBEAT from MI3 for 5.1s: down
+20261211 14:52:44.661 MI4       UK  PAIRED J1.P1 with backup MI1 (uk-london)
+20261211 14:52:46.520 SUB.J1        RECOVERED J1.P1 on MI4 at call 950: 7.0 s from KILL SITE to the next committed call, no operator
+20261211 14:52:47.070 MI1       UK  SEES MI3 again
+20261211 14:52:47.154 MI2       UK  SEES MI3 again
+20261211 14:52:47.160 MI5       US  SEES MI3 again
+20261211 14:52:47.234 MI4       UK  SEES MI3 again
+20261211 14:52:56.672 GRID          AT J1.P1 call 250 phase write: KILL SITE @site 15 (trap set; GRID_SEED=83625)
+20261211 14:52:58.315 MI2       UK  BACKUP  J1.P1 UK-RESIDENT for MI1 at epoch 1, holding state, running nothing
+20261211 14:53:12.776 GRID          TRAP J1.P1 call 250 phase write in MI1: firing KILL SITE uk-london 15
+20261211 14:53:12.781 GRID      UK  KILL SITE uk-london (by trap): bulldozer through MU-LON: gone at once: MI1 SN.UK-LONDON; 1 frame(s) in flight lost; no shutdown, no checkpoint, no flush
+20261211 14:53:17.871 MI2       UK  NO HEARTBEAT from MI1 for 5.1s: down
+20261211 14:53:17.872 MI2       UK  PROMOTED: now RUNNING J1.P1 at epoch 2 from committed step 249
+20261211 14:53:17.875 MI2       UK  SUSPENDED J1.P1 UK-RESIDENT: no lawful backup in another site is up; holding at call 249 rather than run unprotected or leave the zone
+20261211 14:53:17.936 MI3       US  NO HEARTBEAT from MI1 for 5.2s: down
+20261211 14:53:27.030 MI3       US  SEES MI1 again
+20261211 14:53:27.085 MI2       UK  SEES MI1 again
+20261211 14:53:29.055 MI2       UK  NEW BACKUP for J1.P1 on MI1 (uk-london), baseline sent at step 249
+20261211 14:53:29.057 MI1       UK  BACKUP  J1.P1 UK-RESIDENT for MI2 at epoch 2, holding state, running nothing
+20261211 14:53:29.068 MI2       UK  PAIRED J1.P1 with backup MI1 (uk-london)
+20261211 14:53:29.068 MI2       UK  RESUMED J1.P1: a backup in another site holds the journal again
+20261211 14:53:29.208 SUB.J1        RECOVERED J1.P1 on MI2 at call 250: 16.4 s from KILL SITE to the next committed call, no operator
+20261211 14:53:36.002 MI2       UK  SUSPENDED J1.P1 UK-RESIDENT at call 326: no lawful second site for its Storage Fabric write is up; holding, not leaving the zone
+FAIL bulldozer_suspend.scn (exit 1)
