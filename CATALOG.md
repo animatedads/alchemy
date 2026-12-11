@@ -1,5 +1,7 @@
 # Alchemy ooRexx Estate Catalogue
 
+> **Current estate:** see the [main README](README.md) and the [complete linked directory inventory](docs/ESTATE_INVENTORY.md) for the 11 December 2026 integrated snapshot (1,386 component/version directories). The September 2026 figures below are historical publication provenance, not today's component count.
+
 The September 2026 publication inventory contains **195 first-class component trees** prepared from the supplied current deliveries:
 
 - **93 reusable packages, runtimes, services and tools**;
