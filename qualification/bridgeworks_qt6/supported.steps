@@ -1,0 +1,22 @@
+# Exercise accepted Bridgeworks on actual Qt6; not the headless model.
+wait .ood-dlg >> text=/BUILD.*Budget 1000/
+shot bridge_empty
+click .ood-dlg >> text=Road
+wait .ood-dlg >> text=/BUILD.*Cost 160/
+shot bridge_road
+click .ood-dlg >> text=Road
+wait .ood-dlg >> text=/rejected/
+click .ood-dlg >> text=Remove
+wait .ood-dlg >> text=/BUILD.*Cost 0/
+click .ood-dlg >> text=Example
+wait .ood-dlg >> text=/BUILD.*Cost 677/
+shot bridge_truss
+click .ood-dlg >> text=Test bridge
+wait .ood-dlg >> text=/RUNNING/
+sleep 35000
+wait .ood-dlg >> text=/PASSED/
+shot bridge_passed
+click .ood-dlg >> text=Edit again
+wait .ood-dlg >> text=/BUILD.*Cost 677/
+shot bridge_edit
+press Escape
