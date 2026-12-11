@@ -1,0 +1,161 @@
+#!/usr/bin/env bash
+# rexxos_grid_emulator v0.1-dev14 tests.  Architecture: Tom Dyer.  Coding: Claude (Opus 5.5), 9-10 Dec 2026: grid chat
+# (dev1-dev5); Cornerman chat (JOB ERROR and the heartbeat check, REQ-00009333, REQ-00009387, REQ-00009413).
+# job_error.scn must FAIL early on JOB ERROR; job_error_expected.scn and heartbeat.scn must PASS;
+# tests/unit_jobs.rex checks MI ERROR and every class's module_version.
+# Runs examples/customer_files.scn: five MUs, two jobs (one UK-RESIDENT), a kill, a freeze and thaw,
+# a delayed and lossy link, a revive, residency probes.  The scenario's EXPECT lines decide; exit 0 = pass.
+# Then processes.scn (one OS process per MI) and, where user namespaces are allowed, noshell.scn.
+# dev6 (the bulldozer test, architecture Tom Dyer, 10 Dec 2026): bulldozer.scn (a whole site destroyed at a random
+# call and phase), bulldozer_rounds.scn (four sites destroyed in one job, one per phase), bulldozer_suspend.scn (no
+# lawful site left: SUSPENDED, then RESUMED when the site is rebuilt), bulldozer_processes.scn (the same with OS
+# processes), grant.scn (packages a job requires run outside the MI security manager only when granted).
+#   REPO_ROOT  estate repository (default: two folders above this package)
+set -euo pipefail
+PKG="$(cd "$(dirname "$0")/.." && pwd)"
+export REPO_ROOT="${REPO_ROOT:-$(cd "$PKG/../.." && pwd)}"
+P="$REPO_ROOT/packages"
+for d in alchemy_rto_core_v0.1-dev6 oorexx_crypto_v0.8.6 runtime_reference_v0.4 oorexx_foreign_runtime_v0.22.6 oorexx_logging_v0.7 oorexx_queue_fabric_v0.9-dev8 alchemy_objects_v0.8 newshell_llm_v0.1-dev11 oorexx_storage_fabric_v0.1-dev23 single_time_service_v0.10.1; do
+  [ -d "$P/$d" ] || { echo "FAIL needs packages/$d"; exit 2; }
+done
+WORK="$(mktemp -d "${TMPDIR:-/tmp}/grid_emu.XXXXXX")"
+# dev8: on exit, end any MI process this package started (a driver that crashed leaves them running)
+trap 'pkill -9 -f "$PKG/bin/mi-process.rex" 2>/dev/null || true; pkill -9 -f "$PKG/examples/lpar_inner.scn" 2>/dev/null || true; rm -rf "$WORK"' EXIT
+# positive SCENARIO: the scenario must exit 0 AND print GRID SCENARIO PASS (dev8, REQ-00009569: a PASS line alone
+# is not enough).  A crash (exit 128 or more) is named by its signal.
+positive() {
+  local scn="$1"; local out="$WORK/$scn.txt"; local rc
+  set +e; "$PKG/bin/grid-emulator" "$PKG/examples/$scn.scn" --quiet 2>&1 | tee "$out"; rc=${PIPESTATUS[0]}; set -e
+  if [ "$rc" != "0" ] || ! grep -q '^GRID SCENARIO PASS$' "$out"; then
+    grep -v 'admitted at\| ADMITTED ' "$GRID_EVENTS" | tail -60
+    echo "-- failover history (dev14: the tail alone lost the start of a split on the host):"
+    grep -E 'PROMOT|STALE|STANDS DOWN|stands down|NEW BACKUP|PAIRED|BACKUP  |lost its backup|NO HEARTBEAT|SEES |FREEZE|THAW|KILL|REFUSED PUBLISH|RESENT|SUSPENDED|RESUMED' "$GRID_EVENTS" | tail -120
+    if [ "$rc" -ge 128 ]; then echo "CRASH $scn.scn: the driver died on signal $((rc-128))"; fi
+    echo "FAIL $scn.scn (exit $rc)"; exit 1
+  fi
+}
+export GRID_EVENTS="$WORK/events.log"
+echo "== scenario customer_files.scn"
+positive customer_files; cp "$WORK/customer_files.txt" "$WORK/out.txt"
+echo "== the events file holds every line, one event per line"
+n=$(grep -c ' AUDIT UK-RESIDENT items on non-UK MIs: 0;' "$GRID_EVENTS" || true)
+[ "$n" = "1" ] || { echo "FAIL events file"; exit 1; }
+need() { grep -qF -- "$2" "$1" || { echo "FAIL missing: $2"; exit 1; }; }
+never() { if grep -qF -- "$2" "$1"; then echo "FAIL present: $2"; exit 1; fi; }
+need "$WORK/out.txt" 'EXPECT-NOT ok   JOB ERROR (default)'
+echo "== scenario job_error.scn must fail, early, on JOB ERROR"
+t0=$(date +%s)
+set +e; "$PKG/bin/grid-emulator" "$PKG/examples/job_error.scn" > "$WORK/je.txt" 2>&1; rc=$?; set -e
+t1=$(date +%s); grep -v 'committed, mirrored' "$WORK/je.txt" | tail -12
+[ "$rc" = "1" ] || { echo "FAIL job_error.scn exit $rc, want 1"; exit 1; }
+[ $((t1-t0)) -lt 80 ] || { echo "FAIL job_error.scn took $((t1-t0))s: it waited for TIMEOUT 90"; exit 1; }
+need "$WORK/je.txt" 'EXPECT ok       PROMOTED: now RUNNING G.P1'
+need "$WORK/je.txt" 'EXPECT ok       PASS G ANY sum=1830'
+need "$WORK/je.txt" 'JOB ERROR E.P1 step 1 88.900: JOB_TEST_RAISE (StepJob row 1)'
+need "$WORK/je.txt" 'JOB ERROR H.P1 HOST 93.900: class NoSuchJob is not in the job'
+need "$WORK/je.txt" 'FAILED E.P1 on '
+need "$WORK/je.txt" 'FAIL E JOB ERROR in E.P1 step 1'
+need "$WORK/je.txt" 'FAIL H JOB ERROR in H.P1 HOST'
+need "$WORK/je.txt" 'EXPECT-NOT FAILED JOB ERROR (default)'
+need "$WORK/je.txt" 'GRID SCENARIO FAIL'
+never "$WORK/je.txt" 'PROMOTED: now RUNNING E.P1'
+never "$WORK/je.txt" 'PROMOTED: now RUNNING H.P1'
+never "$WORK/je.txt" 'did not finish'
+never "$WORK/je.txt" 'MI ERROR'
+echo "PASS job_error.scn failed as it must, in $((t1-t0))s"
+echo "== scenario job_error_expected.scn must pass"
+positive job_error_expected; cp "$WORK/job_error_expected.txt" "$WORK/jx.txt"
+never "$WORK/jx.txt" '(default)'
+echo "== scenario heartbeat.scn: a frozen live is declared down in under 6 seconds"
+positive heartbeat
+echo "== scenario grant.scn: required packages run outside the MI security manager only when granted"
+positive grant
+for scn in bulldozer bulldozer_rounds bulldozer_suspend bulldozer_ack; do
+  echo "== scenario $scn.scn: the bulldozer test"
+  positive "$scn"
+  grep -h 'PASS J1 UK-RESIDENT bulldozer\|ADMISSIONS J1' "$GRID_EVENTS" | tail -2
+done
+echo "== negative control: bulldozer_ack.scn with stale ACKs counted must FAIL the admission audit"
+set +e; GRID_NEGATIVE_CONTROL=stale-acks "$PKG/bin/grid-emulator" "$PKG/examples/bulldozer_ack.scn" --quiet > "$WORK/neg.txt" 2>&1; rc=$?; set -e
+[ "$rc" = "1" ] || { tail -20 "$WORK/neg.txt"; echo "FAIL the negative control exited $rc, want 1"; exit 1; }
+need "$GRID_EVENTS" 'FAIL admission counted'
+need "$WORK/neg.txt" 'GRID SCENARIO FAIL'
+echo "PASS the negative control failed as it must"
+# dev9: resident services (architecture Tom Dyer; coding Claude (Fable 5.2))
+for scn in service service_suspend; do
+  echo "== scenario $scn.scn: a resident service"
+  positive "$scn"
+  grep -h 'PASS LEDGER' "$GRID_EVENTS" | tail -1
+done
+echo "== negative control: service.scn with the UNCERTAIN rule off must FAIL (an external effect happens twice)"
+set +e; GRID_NEGATIVE_CONTROL=redo-uncertain "$PKG/bin/grid-emulator" "$PKG/examples/service.scn" --quiet > "$WORK/neg2.txt" 2>&1; rc=$?; set -e
+[ "$rc" = "1" ] || { tail -20 "$WORK/neg2.txt"; echo "FAIL the service negative control exited $rc, want 1"; exit 1; }
+need "$GRID_EVENTS" 'external effect r120/statement happened 2 times'
+need "$WORK/neg2.txt" 'GRID SCENARIO FAIL'
+echo "PASS the service negative control failed as it must"
+# dev10: service state in the Storage Fabric (Claude (Opus 5.5); asked by the IMAP chat, REQ-00009849)
+for scn in service_store service_store_commit; do
+  echo "== scenario $scn.scn: a service whose documents live in the Storage Fabric"
+  positive "$scn"
+  grep -h 'SERVICE OBJECTS DOCS\|PASS DOCS' "$GRID_EVENTS" | tail -2
+done
+echo "== negative control: service_store_commit.scn storing one copy must FAIL (the only copy goes with the site)"
+set +e; GRID_NEGATIVE_CONTROL=single-copy GRID_TIMEOUT=60 "$PKG/bin/grid-emulator" "$PKG/examples/service_store_commit.scn" --quiet > "$WORK/neg3.txt" 2>&1; rc=$?; set -e
+[ "$rc" = "1" ] || { tail -20 "$WORK/neg3.txt"; echo "FAIL the storage negative control exited $rc, want 1"; exit 1; }
+need "$GRID_EVENTS" 'LOAD WAITING DOCS.P1'
+need "$WORK/neg3.txt" 'GRID SCENARIO FAIL'
+echo "PASS the storage negative control failed as it must"
+# dev11: MU to MU routing through relays (Claude (Opus 5.5); asked by the Queue Fabric chat, REQ-00010093)
+echo "== scenario service_relay.scn: a service reached only through relay MUs; the relay in use destroyed"
+positive service_relay
+grep -h 'AUDIT RELAYS' "$GRID_EVENTS" | tail -1
+# dev12: durable service writes behind relays (asked by the Storage chat, REQ-00010145)
+echo "== scenario service_store_relay.scn: relay lost between a write's first copy and its admission, client cut off, live site lost"
+positive service_store_relay
+grep -h 'AUDIT RELAYS\|SERVICE OBJECTS DOCS' "$GRID_EVENTS" | tail -2
+echo "== unit_jobs.rex"
+export REXX_PATH="$PKG/src:$P/alchemy_rto_core_v0.1-dev6/src:$P/oorexx_crypto_v0.8.6/src:$P/runtime_reference_v0.4/src:$P/oorexx_foreign_runtime_v0.22.6/rexx:$P/oorexx_logging_v0.7/src:$P/oorexx_queue_fabric_v0.9-dev8/src:$P/alchemy_objects_v0.8/src:$P/newshell_llm_v0.1-dev11/src:$P/oorexx_storage_fabric_v0.1-dev23/src:$P/single_time_service_v0.10.1/src${REXX_PATH:+:$REXX_PATH}"
+export LD_LIBRARY_PATH="$P/oorexx_foreign_runtime_v0.22.6/build:$P/oorexx_crypto_v0.8.6/native${LD_LIBRARY_PATH:+:$LD_LIBRARY_PATH}"
+"${REXX_BIN:-rexx}" "$PKG/tests/unit_jobs.rex"
+echo "== resolver_stress.rex: eight threads constructing .InetAddress at once, with the dev8 lock (must pass)"
+"${REXX_BIN:-rexx}" "$PKG/tests/resolver_stress.rex" 8 3000 serial
+echo "== the same without the lock: an ooRexx defect, reported, not counted (a crash here is the defect)"
+set +e; "${REXX_BIN:-rexx}" "$PKG/tests/resolver_stress.rex" 8 3000 > "$WORK/unser.txt" 2>&1; rc=$?; set -e
+if [ "$rc" -ge 128 ]; then echo "DEFECT REPRODUCED: unserialized .InetAddress crashed on signal $((rc-128))"; else echo "defect not reproduced this run (exit $rc)"; fi
+echo "== unit_route.rex: residency at relay MUs, rerouting round a cut link and a bulldozed relay, order kept"
+"${REXX_BIN:-rexx}" "$PKG/tests/unit_route.rex"
+echo "== unit_publish.rex: a .LIVE service at the same epoch cannot change holder"
+"${REXX_BIN:-rexx}" "$PKG/tests/unit_publish.rex"
+echo "== unit_clock.rex: the grid clock as a Single Time Service clock source, REAL and VIRTUAL (dev13)"
+"${REXX_BIN:-rexx}" "$PKG/tests/unit_clock.rex"
+echo "== virtual_replay.sh: virtual time, deterministic runs, an input journal, replay, a replay killed part-way (dev13)"
+bash "$PKG/tests/virtual_replay.sh"
+echo "== unit_lpar.rex: a gated inner grid, a takeover from its journal, a negative control (dev14)"
+GRID_PKG="$PKG" GRID_WORK="$WORK" REXX_PATH="$PKG/examples:$REXX_PATH" "${REXX_BIN:-rexx}" "$PKG/tests/unit_lpar.rex"
+echo "== scenario lpar.scn: the grid emulator as a resident service of the grid emulator, two outer takeovers (dev14)"
+positive lpar
+grep -h 'RECOVERED LPAR\|SERVICE LPAR:' "$GRID_EVENTS" | tail -3
+echo "== scenario stale_backup.scn: a replaced backup never takes over; an intent out to a lost backup is sent again (dev14)"
+positive stale_backup
+echo "== scenario stale_service.scn: the same for a resident service; a trap's FREEZE thaws itself (dev14)"
+positive stale_service
+echo "== (dev2 sections follow: process mode)"
+echo "== scenario processes.scn: one OS process per MI, Queue Fabric MI to MU"
+# dev8: process-mode drivers run under gdb where it is installed, so a crash prints every thread's stack
+if command -v gdb >/dev/null 2>&1; then export GRID_GDB=1; echo "(the driver runs under gdb: a crash prints its stacks)"; fi
+positive processes
+echo "== scenario bulldozer_processes.scn: the bulldozer test with OS processes (SIGKILL to every MI at the site)"
+positive bulldozer_processes
+echo "== scenario service_processes.scn: a resident service with OS processes"
+positive service_processes
+echo "== scenario service_store_processes.scn: Storage Fabric documents with OS processes"
+positive service_store_processes
+echo "== scenario noshell.scn: the shell refused at run time inside an MI process"
+if unshare -rm sh -c 'mount -t tmpfs none /usr/bin' >/dev/null 2>&1; then
+  positive noshell
+  echo "== scenario newshell_grid.scn: NewShell in every MI, MIs asking each other, a kill and a revive"
+  positive newshell_grid
+else
+  echo "SKIP noshell.scn and newshell_grid.scn: this host does not allow user namespaces (environmental)"
+fi
+echo "PASS rexxos_grid_emulator v0.1-dev14"
