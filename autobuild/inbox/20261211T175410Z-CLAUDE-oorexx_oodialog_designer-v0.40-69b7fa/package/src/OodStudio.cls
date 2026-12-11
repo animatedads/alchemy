@@ -1,0 +1,893 @@
+/*----------------------------------------------------------------------------*/
+/*                                                                            */
+/* Copyright (c) 2026 Tom Dyer. All rights reserved.                          */
+/*                                                                            */
+/* This program and the accompanying materials are made available under       */
+/* the terms of the Common Public License v1.0 which accompanies this         */
+/* distribution. A copy is also available at the following address:           */
+/* https://www.oorexx.org/license.html                                        */
+/*                                                                            */
+/* Redistribution and use in source and binary forms, with or                 */
+/* without modification, are permitted provided that the following            */
+/* conditions are met:                                                        */
+/*                                                                            */
+/* Redistributions of source code must retain the above copyright             */
+/* notice, this list of conditions and the following disclaimer.              */
+/* Redistributions in binary form must reproduce the above copyright          */
+/* notice, this list of conditions and the following disclaimer in            */
+/* the documentation and/or other materials provided with the distribution.   */
+/*                                                                            */
+/* Neither the name of Tom Dyer nor the names of the contributors             */
+/* may be used to endorse or promote products derived from this               */
+/* software without specific prior written permission.                        */
+/*                                                                            */
+/* THIS SOFTWARE IS PROVIDED BY THE COPYRIGHT HOLDERS AND CONTRIBUTORS        */
+/* "AS IS" AND ANY EXPRESS OR IMPLIED WARRANTIES, INCLUDING, BUT NOT          */
+/* LIMITED TO, THE IMPLIED WARRANTIES OF MERCHANTABILITY AND FITNESS          */
+/* FOR A PARTICULAR PURPOSE ARE DISCLAIMED. IN NO EVENT SHALL THE COPYRIGHT   */
+/* OWNER OR CONTRIBUTORS BE LIABLE FOR ANY DIRECT, INDIRECT, INCIDENTAL,      */
+/* SPECIAL, EXEMPLARY, OR CONSEQUENTIAL DAMAGES (INCLUDING, BUT NOT LIMITED   */
+/* TO, PROCUREMENT OF SUBSTITUTE GOODS OR SERVICES; LOSS OF USE, DATA,        */
+/* OR PROFITS; OR BUSINESS INTERRUPTION) HOWEVER CAUSED AND ON ANY THEORY     */
+/* OF LIABILITY, WHETHER IN CONTRACT, STRICT LIABILITY, OR TORT (INCLUDING    */
+/* NEGLIGENCE OR OTHERWISE) ARISING IN ANY WAY OUT OF THE USE OF THIS         */
+/* SOFTWARE, EVEN IF ADVISED OF THE POSSIBILITY OF SUCH DAMAGE.               */
+/*                                                                            */
+/*----------------------------------------------------------------------------*/
+
+/* OodStudio.cls -- the designer's native front end: a main window in
+   ooDialog with a menu bar, the palette, the form (OodFormCanvas) and its
+   properties (OodPropertyGrid), split by bars (OodSplitter).  It calls the
+   same design model the browser page uses (OodDesign, OodDesigner.cls);
+   the model does not change.  See docs/NATIVE_PLAN.md and docs/STUDIO.md.
+   Phase 2: the tree of events and methods, and the code editor (OodRichEdit).
+   The tree names events in words (Click, not CLICKED); an event or method
+   with code is bold, with its number of lines, and follows the typing.
+   Phase 3: the open method's flow chart (OodFlowChart, from OodCodeFlow.cls);
+   Run and Trace in this interpreter, on a thread of their own; breakpoints,
+   which stop a traced program in a dialog of their own; and the trace's
+   steps walked afterwards, each lit on the chart, its variables in the grid.
+
+     studio = .OodStudio~new(file)          -- file: a designer program, or "" for a new form
+     studio~execute("SHOWTOP")
+   or run oodstudio.rex [file].
+
+   OodStudioBridge (OodStudioBridge.cls; no dialog, tested by t18_studio.rex) turns the design
+   into the canvas's items and the grid's properties, and a grid or canvas
+   change back into the design's own calls.
+
+   Architecture: Tom Dyer.  Code: Claude (Opus 5.5).                        */
+::requires "ooDialog.cls"
+::requires "OodSurfaceDlg.cls"
+::requires "OodStudioBridge.cls"
+::requires "OodRichEditDlg.cls"
+::requires "OodEditRexx.cls"
+::requires "OodCodeFlow.cls"
+::requires "OodFlowChart.cls"
+
+/* ---- the main window ---- */
+::class OodStudio public subclass UserDialog inherit OodSurfaceHost OodSplitterHost OodPropertyGridHost OodRichEditHost OodFlowChartHost
+::attribute design
+::attribute bridge
+::attribute canvas
+::attribute grid
+::attribute splitter
+::attribute path                          -- the file the design was read from and is saved to ("" new)
+::attribute dirty
+::attribute kinds                         -- the palette's types, in its order
+::attribute editor                        -- the code editor (OodRichEdit), phase 2
+::attribute codeTarget                    -- what the editor holds: .nil, or .array("EVENT", control, event) / .array("METHOD", name)
+::attribute treeMap                       -- a tree node's handle -> .array(what, name, event)
+::attribute chart                         -- the open method's flow chart (OodFlowChart), phase 3
+::attribute flow                          -- the open method's OodCodeFlow, or .nil
+::attribute sink                          -- the trace run's OodTraceSink: its steps and breakpoints
+::attribute running                       -- .true while a run's program is going
+::attribute traceAt                       -- the trace step shown (0: none)
+::attribute liveNode                      -- the block a running trace is at, on the chart
+::constant IDTREE  140
+::constant IDGRAPH 160
+::constant IDPREV  131
+::constant IDNEXT  132
+::constant IDCODE  150
+::constant IDPAL   200
+::constant IDSTAT  130
+::method init
+  use strict arg path = ""
+  forward class (super) arguments (.array~new) continue
+  self~path = path; self~dirty = .false
+  if path \== "" then self~design = self~readDesign(path)
+  if self~design == .nil then do; self~design = .OodDesign~new; self~path = ""; end
+  self~bridge = .OodStudioBridge~new(self~design)
+  self~running = .false; self~traceAt = 0; self~liveNode = .nil
+  self~create(10, 10, 480, 320, "ooDialog Designer", "CENTER THICKFRAME")
+::method readDesign private               -- the design in a designer program, or .nil
+  use strict arg p
+  signal on notready name unread
+  signal on syntax name unread
+  s = .stream~new(p)
+  s~open("READ")
+  text = s~charIn(1, s~chars)
+  s~close
+  return .OodDesign~fromSource(text)
+unread:
+  return .nil
+::method defineDialog
+  self~createListBox(self~IDPAL, 0, 0, 10, 10, "VSCROLL NOTIFY")
+  self~defineSurface(100, 0, 0, 10, 10, "canvas", 101)
+  self~definePropertyGrid(110, 0, 0, 10, 10, 111, 112, 113, 114, "grid")
+  self~defineSplitBar(120, "bar1")
+  self~defineSplitBar(121, "bar2")
+  self~defineSplitBar(122, "bar3")
+  self~defineSplitBar(123, "bar4")
+  self~defineSplitBar(124, "bar5")
+  self~defineFlowChart(self~IDGRAPH, 0, 0, 10, 10)
+  self~createTreeView(self~IDTREE, 0, 0, 10, 10, "LINES BUTTONS ATROOT SHOWSELALWAYS")
+  self~defineRichEdit(self~IDCODE, 151, 0, 0, 40, 30, "code", 152, 153)
+  self~createStaticText(self~IDSTAT, 4, 308, 380, 10, "", "")
+  self~createPushButton(self~IDPREV, 388, 306, 40, 12, "", .OodUi~text("studio.stepPrev"), "onTracePrev")
+  self~createPushButton(self~IDNEXT, 432, 306, 40, 12, "", .OodUi~text("studio.stepNext"), "onTraceNext")
+::method initDialog
+  self~buildMenu
+  self~kinds = self~bridge~paletteKinds
+  lb = self~newListBox(self~IDPAL)
+  do t over self~kinds; lb~add(self~bridge~kindLabel(t)); end
+  self~connectListBoxEvent(self~IDPAL, "SELCHANGE", "onPalette")
+  self~connectListBoxEvent(self~IDPAL, "DBLCLK", "onPaletteDouble")
+  self~canvas = .OodFormCanvas~new(self~bridge~canvasModel)
+  self~canvas~listener = self
+  self~grid = .OodPropertyGrid~new(self~bridge~properties("form"))
+  self~grid~listener = self
+  self~attachSurface(100, self~canvas, 101)
+  self~attachPropertyGrid(110, self~grid)
+  self~editor = self~richEdit(self~IDCODE, 151, 152, 153)
+  self~editor~buffer~addListener(self)
+  self~scopeCode
+  self~treeMap = .table~new
+  self~connectTreeViewEvent(self~IDTREE, "SELCHANGED", "onTree")
+  self~fillTree
+  self~chart = self~flowChart(self~IDGRAPH)
+  self~chart~listener = self
+  self~sink = .OodTraceSink~new
+  self~sink~listener = self
+  pal = .OodSplitPane~new("palette"); pal~fill(lb, 2)
+  cv = .OodSplitPane~new("canvas"); cv~fill(self~newPushButton(100), 2)
+  gp = .OodSplitPane~new("grid"); gp~fill(.OodStudioGridBox~new(self, 110, 114), 2)
+  tp = .OodSplitPane~new("tree"); tp~fill(self~newTreeView(self~IDTREE), 2)
+  ep = .OodSplitPane~new("code"); ep~fill(.OodStudioCodeBox~new(self, self~IDCODE, 152, 153), 2)
+  fp = .OodSplitPane~new("graph"); fp~fill(.OodStudioChartBox~new(self, self~IDGRAPH), 2)
+  edg = .OodSplit~new("V", ep, fp, 0.6, 124)
+  edg~minFirst = 120; edg~minSecond = 80
+  code = .OodSplit~new("V", tp, edg, 150, 123)
+  code~keep = "FIRST"; code~minFirst = 80; code~minSecond = 120
+  centre = .OodSplit~new("H", cv, code, 0.55, 122)
+  centre~minFirst = 80; centre~minSecond = 80
+  inner = .OodSplit~new("V", centre, gp, 0.66, 121)
+  inner~keep = "SECOND"; inner~minSecond = 140
+  outer = .OodSplit~new("V", pal, inner, 120, 120)
+  outer~keep = "FIRST"; outer~minFirst = 80
+  self~splitter = .OodSplitter~new(outer)
+  self~splitter~margins = "2 2 2 22"
+  self~attachSplitter(self~splitter)
+  self~connectResize("onStudioResize")
+  self~placeStatus
+  self~showTitle
+  self~status(.OodUi~text("studio.ready"))
+::method placeStatus private              -- the status line along the bottom, the step buttons at its right
+  r = self~clientRect
+  bw = 64
+  s = self~newStatic(self~IDSTAT)
+  s~moveTo(6, r~bottom - 18); s~resizeTo(r~right - 12 - 2 * (bw + 4), 16)
+  b = self~newPushButton(self~IDPREV); b~moveTo(r~right - 2 * (bw + 4), r~bottom - 20); b~resizeTo(bw, 18)
+  b = self~newPushButton(self~IDNEXT); b~moveTo(r~right - (bw + 4), r~bottom - 20); b~resizeTo(bw, 18)
+::method onStudioResize unguarded
+  self~placeStatus
+  return 0
+::method buildMenu private
+  T = .OodUi
+  m = .UserMenuBar~new(300, , , .false)
+  m~addPopup(301, T~text("studio.menu.file"))
+  m~addItem(310, T~text("studio.new"), "", "onNew")
+  m~addItem(311, T~text("studio.open"), "", "onOpen")
+  m~addItem(312, T~text("studio.save"), "", "onSave")
+  m~addItem(313, T~text("studio.saveAs"), "", "onSaveAs")
+  m~addSeparator(314)
+  m~addItem(315, T~text("studio.exit"), "END", "onExit")
+  m~addPopup(302, T~text("studio.menu.edit"))
+  m~addItem(320, T~text("studio.delete"), "", "onDelete")
+  m~addItem(321, T~text("studio.selectAll"), "END", "onSelectAll")
+  m~addPopup(303, T~text("studio.menu.layout"))
+  m~addItem(330, T~text("studio.alignLeft"), "", "onAlignLeft")
+  m~addItem(331, T~text("studio.alignTop"), "", "onAlignTop")
+  m~addItem(332, T~text("studio.alignRight"), "", "onAlignRight")
+  m~addItem(333, T~text("studio.alignBottom"), "", "onAlignBottom")
+  m~addItem(334, T~text("studio.sameWidth"), "", "onSameWidth")
+  m~addItem(335, T~text("studio.sameHeight"), "", "onSameHeight")
+  m~addSeparator(336)
+  m~addItem(337, T~text("studio.grid"), "CHECKED END", "onGrid")
+  m~addPopup(305, T~text("studio.menu.run"))
+  m~addItem(350, T~text("studio.run"), "", "onRun")
+  m~addItem(351, T~text("studio.trace"), "", "onTrace")
+  m~addSeparator(352)
+  m~addItem(353, T~text("studio.toggleBreak"), "", "onToggleBreak")
+  m~addItem(354, T~text("studio.clearBreaks"), "", "onClearBreaks")
+  m~addSeparator(355)
+  m~addItem(356, T~text("studio.prevStep"), "", "onTracePrev")
+  m~addItem(357, T~text("studio.nextStep"), "", "onTraceNext")
+  m~addItem(358, T~text("studio.endTrace"), "END", "onTraceEnd")
+  m~addPopup(304, T~text("studio.menu.help"), "END")
+  m~addItem(340, T~text("studio.about"), "END", "onAbout")
+  m~complete
+  m~attachTo(self)
+  self~setMenuBar(m)
+::method setMenuBar private
+  expose menuBar
+  use arg menuBar
+::method status unguarded
+  use strict arg text
+  self~newStatic(self~IDSTAT)~setText(text)
+::method showTitle unguarded
+  t = .OodUi~text("studio.title", self~design~getProp("form", "name"))
+  if self~path \== "" then t = t "-" filespec("name", self~path)
+  if self~dirty then t = t "*"
+  self~setTitle(t)
+::method changed unguarded private        -- the design changed: the canvas and the tree follow, the title shows it
+  use strict arg treeToo = .true
+  self~dirty = .true
+  self~bridge~syncModel(self~canvas~model)
+  self~canvas~refresh
+  if treeToo then self~fillTree
+  self~showTitle
+
+/* ---- the palette ---- */
+::method onPalette unguarded
+  i = self~newListBox(self~IDPAL)~selectedIndex
+  if i < 1 then return 0
+  t = self~kinds[i]
+  if .OodCatalog~kind(t)~nonvisual then do  -- a menu item or a timer: no place on the form
+    self~addKind(t, 0, 0)
+    return 0
+  end
+  self~canvas~placeKind = t
+  self~status(.OodUi~text("studio.place", self~bridge~kindLabel(t)))
+  return 0
+::method onPaletteDouble unguarded         -- added at the form's top left, below the last one
+  i = self~newListBox(self~IDPAL)~selectedIndex
+  if i < 1 then return 0
+  self~canvas~placeKind = ""
+  self~addKind(self~kinds[i], 8, 8)
+  return 0
+::method addKind unguarded
+  use strict arg type, x, y
+  signal on syntax name refused
+  name = self~design~addControl(type, x, y)
+  self~changed
+  it = self~canvas~model~item(name)
+  if it \== .nil then self~canvas~select(it)
+  else self~showProperties(name)
+  self~status(.OodUi~text("studio.added", name))
+  return name
+refused:
+  self~status(condition("O")~message)
+  return ""
+
+/* ---- the canvas ---- */
+::method canvasDrop unguarded
+  use arg cv, kind, x, y
+  self~addKind(kind, x, y)
+::method canvasChanging unguarded         -- the design decides: setGeometry keeps controls in the form
+  use arg cv, what, changes
+  return .true
+::method canvasChanged unguarded
+  use arg cv, what, changes
+  if what == "FORM" then do
+    c = changes[1]
+    self~bridge~apply("form", "w", c[3][3])
+    self~bridge~apply("form", "h", c[3][4])
+  end
+  else do c over changes
+    r = c[3]
+    self~design~setGeometry(c[1]~id, r[1], r[2], r[3], r[4])
+  end
+  self~changed(.false)
+  sel = self~canvas~selection
+  if sel~items = 1 then self~showProperties(sel[1]~id)
+  else self~showProperties("form")
+  self~status(.OodUi~text("studio.moved", changes~items))
+::method canvasSelected unguarded
+  use arg cv, sel
+  if sel~items = 1 then self~showProperties(sel[1]~id)
+  else self~showProperties("form")
+  if sel~items > 1 then self~status(.OodUi~text("studio.selected", sel~items))
+::method canvasDelete unguarded
+  use arg cv, items
+  do it over items
+    self~design~removeControl(it~id)
+  end
+  self~changed
+  self~showProperties("form")
+  self~status(.OodUi~text("studio.deleted", items~items))
+::method canvasOpen unguarded             -- the code of the control's first event, in the editor
+  use arg cv, item
+  evs = self~design~eventNames(item~id)
+  if evs == "" then do; self~status(.OodUi~text("studio.noEvents", item~id)); return; end
+  self~openCode(.array~of("EVENT", item~id, evs~word(1)))
+  self~editor~proxy~focus
+::method showProperties unguarded
+  use strict arg name
+  self~grid~setProperties(self~bridge~properties(name))
+
+/* ---- the grid ---- */
+::method propertyChanging unguarded       -- the design decides; its reason is shown under the rows
+  use arg grid, prop, new
+  why = self~bridge~apply(prop~data, prop~name, new)
+  if why \== "" then return why
+  return .true
+::method propertyChanged unguarded
+  use arg grid, prop, old
+  name = prop~data
+  if prop~name == "name" & \name~caselessEquals("form") then do   -- renamed: the canvas item and the grid follow
+    it = self~canvas~model~item(name)
+    if it \== .nil then do; it~id = prop~value; it~data = prop~value; end
+    name = prop~value
+  end
+  self~changed
+  self~showProperties(name)
+  if \name~caselessEquals("form") then self~grid~selectName(prop~name)
+  self~status(.OodUi~text("studio.set", prop~name, name))
+
+/* ---- code (phase 2): the tree of the form, its controls, their events and
+   the form's methods; the editor holds one event's or method's code ---- */
+::method fillTree unguarded               -- the tree built again from the design
+  expose treeItems treeShown
+  tv = self~newTreeView(self~IDTREE)
+  tv~deleteAll
+  self~treeMap = .table~new
+  treeItems = .table~new                  -- "EVENT|CTL|EV" or "METHOD|NAME" -> the item's handle
+  treeShown = .table~new                  -- handle -> the label and weight it shows ("BOLD text")
+  d = self~design
+  self~treeOwner("form", .OodUi~text("studio.tree.form", d~getProp("form", "name")))
+  do c over d~controls
+    self~treeOwner(c~name, .OodUi~text("studio.tree.control", c~name, self~bridge~kindLabel(c~type)))
+  end
+  top = tv~add(.OodUi~text("studio.tree.methods"), , , "EXPANDED")
+  self~treeMap[top] = .array~of("METHODS", "", "")
+  do m over d~methodNames~makeArray(" ")
+    if m == "" then iterate
+    parse value self~treeLabel(m, d~getMethod(m)) with weight label
+    h = tv~add( , label, , , weight)
+    self~treeMap[h] = .array~of("METHOD", m, "")
+    treeItems["METHOD|"m~upper] = h
+    treeShown[h] = weight label
+  end
+  h = tv~add( , .OodUi~text("studio.tree.newMethod"))
+  self~treeMap[h] = .array~of("NEWMETHOD", "", "")
+::method treeOwner private               -- a form or control, its events under it (opened when one has code)
+  expose treeItems treeShown
+  use strict arg name, label
+  tv = self~newTreeView(self~IDTREE)
+  d = self~design
+  evs = d~eventNames(name)
+  flags = ""
+  do ev over evs~makeArray(" ")
+    if ev \== "" then if d~getEventCode(name, ev) \== "" then flags = "EXPANDED"
+  end
+  top = tv~add(label, , , flags)
+  self~treeMap[top] = .array~of("OWNER", name, "")
+  do ev over evs~makeArray(" ")
+    if ev == "" then iterate
+    parse value self~treeLabel(self~eventLabel(ev), d~getEventCode(name, ev)) with weight label
+    h = tv~add( , label, , , weight)
+    self~treeMap[h] = .array~of("EVENT", name, ev)
+    treeItems["EVENT|"name~upper"|"ev~upper] = h
+    treeShown[h] = weight label
+  end
+::method eventLabel unguarded             -- an event's name in words: Click, not CLICKED
+  use strict arg ev
+  t = .OodUi~text("studio.ev."ev~upper)
+  if t~left(1) == "<" then t = ev~left(1)~upper || ev~substr(2)~lower
+  return t
+::method treeLabel unguarded              -- "BOLD label (n lines)" for code, "NOTBOLD label" for none
+  use strict arg label, code
+  code = code~changeStr("0d0a"x, "0a"x)
+  if code~strip == "" then return "NOTBOLD" label
+  do while code~right(1) == "0a"x
+    code = code~left(code~length - 1)
+  end
+  n = code~countStr("0a"x) + 1
+  if n = 1 then return "BOLD" .OodUi~text("studio.tree.line", label)
+  return "BOLD" .OodUi~text("studio.tree.lines", label, n)
+::method markTree unguarded               -- the open event's or method's item shown as the editor's code is now
+  expose treeItems treeShown
+  t = self~codeTarget
+  if t == .nil | \var("TREEITEMS") then return
+  if t[1] == "EVENT" then do
+    h = treeItems["EVENT|"t[2]~upper"|"t[3]~upper]
+    label = self~eventLabel(t[3])
+  end
+  else do
+    h = treeItems["METHOD|"t[2]~upper]
+    label = t[2]
+  end
+  if h == .nil then return
+  shown = self~treeLabel(label, self~editor~text)
+  if treeShown[h] == shown then return
+  treeShown[h] = shown
+  parse var shown weight text
+  signal on syntax name unmarked
+  self~newTreeView(self~IDTREE)~modify(h, text, , , weight)
+unmarked:
+  return
+::method bufferLoaded unguarded           -- the editor's buffer: a new text (opened)
+::method bufferChanged unguarded          -- the editor's buffer: typed into; the tree follows
+  self~markTree
+::method onTree unguarded
+  use arg id, old, oldData, new
+  w = self~treeMap[new]
+  if w == .nil then return 0
+  select
+    when w[1] == "EVENT" then do            -- its control selected on the form too (the grid shows it)
+      it = self~canvas~model~item(w[2])
+      if it \== .nil then self~canvas~select(it)
+      self~openCode(.array~of("EVENT", w[2], w[3]))
+    end
+    when w[1] == "METHOD" then self~openCode(.array~of("METHOD", w[2]))
+    when w[1] == "OWNER" then do            -- its events shown, and it selected on the form
+      self~newTreeView(self~IDTREE)~expand(new)
+      if w[2]~caselessEquals("form") then self~canvas~select(.nil)
+      else do
+        it = self~canvas~model~item(w[2])
+        if it \== .nil then self~canvas~select(it)
+        else self~showProperties(w[2])
+      end
+    end
+    when w[1] == "NEWMETHOD" then self~newMethod
+    otherwise nop
+  end
+  return 0
+::method newMethod unguarded              -- a name asked for, then its (empty) code opened
+  name = .InputBox~new(.OodUi~text("studio.newMethodPrompt"), .OodUi~text("studio.tree.newMethod"))~execute
+  if name == "" | name == .nil then return
+  name = name~strip
+  signal on syntax name refused
+  self~design~setMethod(name, "return")
+  self~changed
+  self~openCode(.array~of("METHOD", name))
+  return
+refused:
+  self~status(condition("O")~message)
+::method openCode unguarded               -- the editor holds this event's or method's code (the one before kept)
+  use strict arg target
+  self~commitCode
+  d = self~design
+  if target[1] == "EVENT" then do
+    code = d~getEventCode(target[2], target[3])
+    args = d~eventArgs(target[2], target[3])
+    head = "::method" d~methodName(target[2], target[3])
+    if args \== "" then head = head "-- use arg" args
+  end
+  else do
+    code = d~getMethod(target[2])
+    head = "::method" target[2]
+  end
+  self~codeTarget = target
+  self~editor~setText(code)
+  self~editor~after
+  self~showFlow
+  self~status(head)
+::method commitCode unguarded             -- what the editor holds, kept in the design: .true if kept
+  t = self~codeTarget
+  if t == .nil then return .true
+  code = self~editor~text
+  d = self~design
+  signal on syntax name refused
+  if t[1] == "EVENT" then do
+    if code == d~getEventCode(t[2], t[3]) then return .true
+    d~setEventCode(t[2], t[3], code)
+  end
+  else do
+    if code == d~getMethod(t[2]) then return .true
+    d~setMethod(t[2], code)
+  end
+  self~dirty = .true
+  self~showTitle
+  return .true
+refused:
+  self~status(condition("O")~message)
+  return .false
+::method closeCode unguarded              -- the editor emptied, nothing open (a new or another design)
+  self~commitCode
+  self~codeTarget = .nil
+  self~editor~setText("")
+  self~editor~after
+  self~flow = .nil
+  self~chart~setGraph(.OodFlowGraph~new)
+  self~traceAt = 0
+::method scopeCode unguarded private      -- the editor knows ooRexx, and the form's own methods for completion
+  expose codeScope
+  codeScope = oodUseRexx(self~editor)
+  signal on syntax name noScope
+  codeScope~read(self~design~generate)
+noScope:
+  return
+
+/* ---- run and trace (phase 3) ---- */
+::method openMethod unguarded             -- the generated method name of what the editor holds, or ""
+  t = self~codeTarget
+  if t == .nil then return ""
+  if t[1] == "EVENT" then return self~design~methodName(t[2], t[3])
+  return t[2]
+::method targetOf unguarded               -- a generated method's name -> what the editor would hold, or .nil
+  use strict arg where
+  d = self~design
+  do c over d~controls
+    do ev over d~eventNames(c~name)~makeArray(" ")
+      if ev \== "" then if d~methodName(c~name, ev)~caselessEquals(where) then return .array~of("EVENT", c~name, ev)
+    end
+  end
+  do ev over d~eventNames("form")~makeArray(" ")
+    if ev \== "" then if d~methodName("form", ev)~caselessEquals(where) then return .array~of("EVENT", "form", ev)
+  end
+  do m over d~methodNames~makeArray(" ")
+    if m~caselessEquals(where) then return .array~of("METHOD", m)
+  end
+  return .nil
+::method showFlow unguarded               -- the chart of the code the editor holds, its breakpoints marked
+  if self~codeTarget == .nil then return
+  m = self~openMethod
+  f = .OodCodeFlow~new(self~editor~text, m)
+  self~flow = f
+  do b over self~sink~breaksIn(m)
+    n = f~graph~node(b)
+    if n \== .nil then if \n~breakpoint then n~toggleBreakpoint
+  end
+  self~liveNode = .nil
+  self~chart~setGraph(f~graph)
+  if f~error \== "" then self~status(f~error)
+::method flowEvent unguarded              -- the chart's listener: a click goes to the block's line; a breakpoint is kept
+  use arg chart, event, node, detail
+  if node == .nil | self~flow == .nil then return
+  if \datatype(node~id, "W") then return
+  select
+    when event == "CLICK" then do
+      line = self~flow~lineOf(node~id)
+      if line > 0 then self~editor~gotoLine(line)
+      self~status(.OodUi~text("studio.block", node~id, line))
+    end
+    when event == "COMMAND" & detail == "break" then do     -- (the chart toggles the node itself after telling)
+      on = self~sink~toggle(self~openMethod, node~id)
+      self~breakStatus(on, node~id)
+    end
+    otherwise nop
+  end
+::method breakStatus private
+  use strict arg on, id
+  line = self~flow~lineOf(id)
+  if on then self~status(.OodUi~text("studio.breakSet", id, line))
+  else self~status(.OodUi~text("studio.breakGone", id, line))
+::method onToggleBreak unguarded           -- the block chosen on the chart, else the one on the caret's line
+  if self~codeTarget == .nil then do; self~status(.OodUi~text("studio.noCode")); return; end
+  self~commitCode
+  if self~flow == .nil | self~flow~source~code \== self~editor~text then self~showFlow
+  id = 0
+  sel = self~chart~selected
+  if sel \== .nil then if datatype(sel~id, "W") then id = sel~id
+  if id = 0 then do
+    ed = self~editor
+    line = ed~buffer~posOf(ed~sel~caret)[1]
+    id = self~flow~blockAt(line)
+    if id = 0 then do; self~status(.OodUi~text("studio.noBlock", line)); return; end
+  end
+  on = self~sink~toggle(self~openMethod, id)
+  n = self~flow~graph~node(id)
+  if n \== .nil then if n~breakpoint \== on then n~toggleBreakpoint
+  self~chart~redraw
+  self~breakStatus(on, id)
+::method onClearBreaks unguarded
+  self~sink~clearBreaks
+  if self~flow \== .nil then do n over self~flow~graph~nodes
+    if n~breakpoint then n~toggleBreakpoint
+  end
+  self~chart~redraw
+  self~status(.OodUi~text("studio.breaksCleared"))
+::method onRun unguarded
+  self~startRun(.false)
+::method onTrace unguarded
+  self~startRun(.true)
+::method startRun unguarded private        -- the program generated and run here, on a thread of its own
+  use strict arg traced
+  if self~running then do; self~status(.OodUi~text("studio.runGoing")); return; end
+  if \self~commitCode then return
+  d = self~design
+  why = d~catchRefusal
+  if why \== "" then do; self~status(why); return; end
+  signal on syntax name refused
+  if traced then src = d~generate(.OodTraceFilter~new)
+  else src = d~generate
+  name = d~getProp("form", "name")".rex"
+  self~running = .true
+  self~traceEnd
+  self~sink~restart
+  if traced then .local["OOD.TRACE"] = self~sink
+  self~showFlow
+  if traced then self~status(.OodUi~text("studio.tracing", name))
+  else self~status(.OodUi~text("studio.running", name))
+  self~start("runProgram", src, name, traced)
+  return
+refused:
+  self~running = .false
+  self~status(condition("O")~message)
+::method runProgram unguarded             -- on the run's own thread: the program's main code, then what it left
+  use strict arg src, name, traced
+  rc = ""
+  signal on syntax name failed
+  r = .Routine~new(name, src~changeStr("0d0a"x, "0a"x)~makeArray("0a"x))
+  rc = r~call
+  if rc == .nil then rc = ""
+  self~runEnded(name, traced, .OodUi~text("studio.ended", name, rc))
+  return
+failed:
+  c = condition("O")
+  msg = c~at("MESSAGE")
+  if msg == .nil then msg = c~at("ERRORTEXT")
+  self~runEnded(name, traced, .OodUi~text("studio.runFailed", name, "Error" c~at("CODE") "line" c~at("POSITION")":" msg))
+::method runEnded unguarded private
+  use strict arg name, traced, text
+  if traced then .local~remove("OOD.TRACE")
+  self~running = .false
+  self~liveNode = .nil
+  if traced & self~sink~count > 0 then do
+    self~showStep(self~sink~count)
+    self~status(text "" self~stepText(self~sink~count))
+  end
+  else self~status(text)
+::method traceStep unguarded              -- the sink, on the program's thread: the block lit on the chart if its method is open
+  use arg sink, n
+  st = sink~steps[n]
+  if \st["WHERE"]~caselessEquals(self~openMethod) then return
+  node = self~chart~graph~node(st["NODE"])
+  if node == .nil then return
+  if self~liveNode \== .nil & self~liveNode \== node then self~liveNode~setState("VISITED")
+  node~setState("CURRENT")
+  self~liveNode = node
+  self~chart~redraw
+::method tracePaused unguarded            -- the sink, at a breakpoint, on the program's thread: it waits for the dialog
+  use arg sink, n
+  self~status(.OodUi~text("studio.paused") self~stepText(n))
+  .OodTraceBreakDlg~new(sink, n, self~stepText(n))~execute("SHOWTOP")
+  self~status(.OodUi~text("studio.resumed"))
+::method stepText unguarded               -- "Step n of m: method, block b (line l)"
+  use strict arg n
+  st = self~sink~steps[n]
+  t = .OodUi~text("studio.step", n, self~sink~count, st["WHERE"], st["NODE"])
+  if st["THREAD"] == "background" then t = t .OodUi~text("studio.ownThread")
+  if self~sink~dropped > 0 then t = t .OodUi~text("studio.dropped", self~sink~dropped)
+  return t
+::method showStep unguarded               -- a step shown: its method opened, its block lit and its line found, its variables in the grid
+  use strict arg n
+  if n < 1 | n > self~sink~count then return
+  self~traceAt = n
+  st = self~sink~steps[n]
+  where = st["WHERE"]
+  if \where~caselessEquals(self~openMethod) then do
+    t = self~targetOf(where)
+    if t \== .nil then self~openCode(t)
+  end
+  g = self~chart~graph
+  g~clearStates
+  if where~caselessEquals(self~openMethod) then do
+    do k = 1 to n - 1
+      s = self~sink~steps[k]
+      if s["WHERE"]~caselessEquals(where) then do
+        node = g~node(s["NODE"])
+        if node \== .nil then node~setState("VISITED")
+      end
+    end
+    node = g~node(st["NODE"])
+    if node \== .nil then node~setState("CURRENT")
+    if self~flow \== .nil then do
+      line = self~flow~lineOf(st["NODE"])
+      if line > 0 then self~editor~gotoLine(line)
+    end
+  end
+  self~chart~redraw
+  ps = .OodPropertySet~new
+  changed = self~sink~changedAt(n)
+  do v over st["VARS"]
+    parse var v name "=" val
+    cat = .OodUi~text("studio.vars")
+    if changed~hasIndex(name) then cat = .OodUi~text("studio.varsChanged")
+    p = .OodProperty~new(name, name, "TEXT", val, cat)
+    p~readOnly = .true
+    p~data = "-TRACE"
+    ps~add(p)
+  end
+  self~grid~setProperties(ps)
+  self~status(self~stepText(n))
+::method onTracePrev unguarded
+  if self~running then return
+  if self~traceAt < 2 then do; self~noTrace; return; end
+  self~showStep(self~traceAt - 1)
+::method onTraceNext unguarded
+  if self~running then return
+  if self~traceAt = 0 | self~traceAt >= self~sink~count then do; self~noTrace; return; end
+  self~showStep(self~traceAt + 1)
+::method noTrace private
+  if self~sink~count = 0 then self~status(.OodUi~text("studio.noTrace"))
+  else self~status(self~stepText(max(1, self~traceAt)))
+::method onTraceEnd unguarded
+  self~traceEnd
+  self~status(.OodUi~text("studio.traceEnded"))
+::method traceEnd unguarded private      -- the steps' marks cleared, the grid back to the form
+  if self~traceAt = 0 then return
+  self~traceAt = 0
+  self~chart~restart
+  self~showProperties("form")
+
+/* ---- the menu ---- */
+::method onNew unguarded
+  self~closeCode
+  self~design = .OodDesign~new
+  self~bridge~design = self~design
+  self~path = ""; self~dirty = .false
+  self~canvas~setModel(self~bridge~canvasModel)
+  self~showProperties("form")
+  self~fillTree
+  self~showTitle
+  self~status(.OodUi~text("studio.newDone"))
+::method onOpen unguarded
+  f = fileNameDialog("*.rex", self~hwnd, "Rexx programs (*.rex)'0'*.rex'0'All files'0'*.*'0'", "LOAD")
+  if f == "" | f == 0 then return
+  self~openFile(f)
+::method openFile unguarded
+  use strict arg f
+  d = self~readDesign(f)
+  if d == .nil then do; self~status(.OodUi~text("studio.notDesign", f)); return .false; end
+  self~closeCode
+  self~design = d; self~bridge~design = d
+  self~path = f; self~dirty = .false
+  self~canvas~setModel(self~bridge~canvasModel)
+  self~showProperties("form")
+  self~fillTree
+  self~showTitle
+  self~status(.OodUi~text("studio.opened", f))
+  return .true
+::method onSave unguarded
+  self~commitCode
+  if self~path == "" then return self~onSaveAs
+  return self~saveTo(self~path)
+::method onSaveAs unguarded
+  self~commitCode
+  f = fileNameDialog(self~design~getProp("form", "name")".rex", self~hwnd, "Rexx programs (*.rex)'0'*.rex'0'", "SAVE")
+  if f == "" | f == 0 then return .false
+  return self~saveTo(f)
+::method saveTo unguarded
+  use strict arg f
+  signal on syntax name unsaved
+  signal on notready name unsaved
+  src = self~design~generate
+  s = .stream~new(f)
+  s~open("WRITE REPLACE")
+  s~charOut(src)
+  s~close
+  self~path = f; self~dirty = .false
+  self~showTitle
+  self~status(.OodUi~text("studio.saved", f))
+  return .true
+unsaved:
+  self~status(.OodUi~text("studio.notSaved", f))
+  return .false
+::method cancel unguarded                 -- Escape: the code editor, the canvas or the grid first (a list, an editor, a drag, a selection)
+  if self~richEditTookEscape then return 0
+  if self~surfaceTookEscape then return 0
+  forward class (super)
+::method onExit unguarded
+  self~cancelNow
+::method onDelete unguarded
+  sel = self~canvas~selection
+  if sel~items > 0 then self~canvasDelete(self~canvas, sel~copy)
+::method onSelectAll unguarded
+  self~canvas~selectAll
+::method onAlignLeft unguarded
+  self~align("LEFT")
+::method onAlignTop unguarded
+  self~align("TOP")
+::method onAlignRight unguarded
+  self~align("RIGHT")
+::method onAlignBottom unguarded
+  self~align("BOTTOM")
+::method onSameWidth unguarded
+  self~align("WIDTH")
+::method onSameHeight unguarded
+  self~align("HEIGHT")
+::method align unguarded private
+  use strict arg how
+  if \self~canvas~align(how) then self~status(.OodUi~text("studio.alignNeeds"))
+::method onGrid unguarded
+  expose menuBar
+  self~canvas~showGrid = \self~canvas~showGrid
+  if self~canvas~showGrid then self~canvas~grid = 4
+  else self~canvas~grid = 0
+  signal on syntax name noCheck
+  if self~canvas~showGrid then menuBar~check(337)
+  else menuBar~uncheck(337)
+noCheck:
+  self~canvas~redraw
+::method onAbout unguarded
+  call infoDialog .OodUi~text("studio.aboutText", .OodDesign~module_version)
+
+/* the code editor, its proxy and scroll bars placed as one item */
+::class OodStudioCodeBox public
+::method init
+  expose dlg id vbarId hbarId
+  use arg dlg, id, vbarId, hbarId
+::method placeAt
+  expose dlg id vbarId hbarId
+  use arg x, y, w, h
+  sb = 14
+  v = dlg~newPushButton(id); v~moveTo(x, y); v~resizeTo(w - sb, h - sb)
+  b = dlg~newScrollBar(vbarId); b~moveTo(x + w - sb, y); b~resizeTo(sb, h - sb)
+  b = dlg~newScrollBar(hbarId); b~moveTo(x, y + h - sb); b~resizeTo(w - sb, sb)
+  ed = dlg~editor
+  if ed \== .nil then do
+    ed~view~syncBars(.true)
+    ed~view~paintAll
+  end
+
+/* the flow chart placed: moved, fitted and drawn again (the page and Qt do not
+   repaint an owner-drawn control that moved) */
+::class OodStudioChartBox public
+::method init
+  expose dlg id
+  use arg dlg, id
+::method placeAt
+  expose dlg id
+  use arg x, y, w, h
+  b = dlg~newPushButton(id); b~moveTo(x, y); b~resizeTo(w, h)
+  c = dlg~chart
+  if c \== .nil then do
+    c~fit
+    c~redraw
+  end
+
+/* A breakpoint reached: shown by the traced program's own thread, which waits
+   until it closes.  Continue (Enter or Escape), or run to the end with no
+   more stops. */
+::class OodTraceBreakDlg public subclass UserDialog
+::method init
+  expose sink n text
+  use strict arg sink, n, text
+  forward class (super) arguments (.array~new) continue
+  self~create(40, 40, 240, 150, .OodUi~text("studio.breakTitle"), "CENTER")
+::method defineDialog
+  expose text
+  self~createStaticText(10, 6, 6, 228, 18, "", text)
+  self~createListBox(11, 6, 26, 228, 96, "VSCROLL")
+  self~createPushButton(1, 6, 130, 70, 14, "DEFAULT", .OodUi~text("studio.continue"))
+  self~createPushButton(12, 82, 130, 80, 14, "", .OodUi~text("studio.toEnd"), "onToEnd")
+::method initDialog
+  expose sink n
+  lb = self~newListBox(11)
+  changed = sink~changedAt(n)
+  do v over sink~steps[n]["VARS"]
+    parse var v name "=" val
+    mark = "  "
+    if changed~hasIndex(name) then mark = "* "
+    lb~add(mark || name "=" val)
+  end
+::method onToEnd unguarded
+  expose sink
+  sink~runToEnd = .true
+  self~ok
+
+/* the grid and its scroll bar placed as one item */
+::class OodStudioGridBox public
+::method init
+  expose dlg id barId
+  use arg dlg, id, barId
+::method placeAt
+  expose dlg id barId
+  use arg x, y, w, h
+  g = dlg~newPushButton(id); g~moveTo(x, y); g~resizeTo(w - 14, h)
+  grid = dlg~surfaceControl(id)
+  if grid \== .nil then grid~clientOrigin = .array~of(x, y)   -- (mapWindowPoints to a dialog with a menu bar is off in the page)
+  b = dlg~newScrollBar(barId); b~moveTo(x + w - 14, y); b~resizeTo(14, h)
