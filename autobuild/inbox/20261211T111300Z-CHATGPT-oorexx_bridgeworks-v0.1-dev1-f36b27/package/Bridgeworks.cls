@@ -19,21 +19,23 @@
 ::attribute changed get
 
 ::method init
-  expose positions members status cost budget vehicleMass changed clock ticks failure peakUtilisation car
+  expose positions members status cost budget vehicleMass changed clock ticks failure peakUtilisation car nodes links
   use strict arg vehicleMass=120,budget=1000
   if vehicleMass<=0 | budget<=0 then raise syntax 93.900 array("positive mass and budget required")
   positions=.array~of(.array~of(0,0),.array~of(2,0),.array~of(4,0),.array~of(2,-1.5),.array~of(2,1.5))
   members=.array~new
   cost=0; ticks=0; status="BUILD"; failure=""; peakUtilisation=0
+  nodes=.nil; links=.nil
   car=.GamePosition~new(0,0)
   changed=.GameSignal~new
   clock=.GameClock~new(1/60)
 
 ::method reset
-  expose status ticks failure peakUtilisation clock car
+  expose status ticks failure peakUtilisation clock car nodes links
   status="BUILD"; ticks=0; failure=""; peakUtilisation=0
   clock=.GameClock~new(1/60)
   car~x=0; car~y=0
+  nodes=.nil; links=.nil
 
 ::method clear
   expose members cost
@@ -146,7 +148,7 @@
   body=.DeformableBody~new("bridge")
   nodes=.directory~new
   do i=1 to positions~items
-    if \active~hasIndex(i) then iterate
+    if \active~hasItem(i) then iterate
     p=positions[i]
     nodes[i]=body~addNode(.DeformableNode~new(self~vector(p[1],p[2]),masses[i],.nil,(i=1 | i=3)))
   end
@@ -219,7 +221,7 @@
   pts=.array~new
   do i=1 to positions~items
     p=positions[i]; px=p[1]; py=p[2]
-    if status<>"BUILD" & var("NODES") then do
+    if status<>"BUILD" & nodes\==.nil then do
       if nodes~hasIndex(i) then do
         pos=nodes[i]~position; px=pos~x; py=pos~y
       end
@@ -228,7 +230,7 @@
   end
   do i=1 to members~items
     m=members[i]; colour=m[3]
-    if status<>"BUILD" & var("LINKS") then do
+    if status<>"BUILD" & links\==.nil then do
       if links~hasIndex(i) then do
         link=links[i]; stress=link~lastStress
         limit=capacities[i][1]
