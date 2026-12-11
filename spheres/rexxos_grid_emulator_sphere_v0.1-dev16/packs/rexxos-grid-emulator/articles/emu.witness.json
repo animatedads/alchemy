@@ -1,0 +1,55 @@
+{
+ "kind": "article",
+ "id": "emu.witness",
+ "sphere": "rexxos-grid-emulator",
+ "version": "0.1-dev16",
+ "title": "dev16: MUs vote by their own beat; WITNESS MUs; an empty new incarnation is not a live; a lease in process mode",
+ "section": "model",
+ "summary": "Architecture Tom Dyer (a quorum of several MUs decides a dead MU); coding Claude (Opus 5.5). dev15 counted an MU as seen when one of its MIs was: a two-site grid could never take over (1 of 2), and a frozen or killed MI on a standing MU took its MU out of the count. dev16: every standing MU beats (MU:<name>), carried MU to MU like MI beats; quorum counts MU beats (a bulldozed site or the far side of a partition is out; a frozen MI on a standing MU is not). WITNESS mu: an MU with no MI votes. witness.scn: London and Manchester with a Glasgow witness; London destroyed at call 120; Manchester and Glasgow are 2 of 3 and Manchester takes over during the outage; GRID_NEGATIVE_CONTROL=no-witness: Manchester refuses (in a minority) until London is rebuilt. That control found a gap: the rebuilt London MI came back under the same name, empty, and the table still named it live, so the backup never took over; every frame now carries its sender incarnation, a backup records the incarnation it mirrors, and a live back as a new incarnation is gone (LIVE GONE). Process-mode lease: an MI process stopped by SIGSTOP wakes with its last VIEW, which still names it live, and an ACK from before the takeover in its queue; once the takeover in processes.scn was restored, it committed at epoch 1 after epoch 2 (split-brain audit failed on the host). An MI process now commits only on a VIEW at most 2.5 s old (a takeover needs the live unseen 5 s); an ACK on an older view is held (HOLD) until a fresh VIEW, by which time the replaced live stands down. Threads mode reads a current table and never waits. Host run: processes.scn PROMOTED J1.P2, stands down, AUDIT SPLIT 0. Note: the published dev16 README lacks the lease paragraph (added after submission); this article is the record.",
+ "authority": "architecture Tom Dyer (9 Dec 2026: MI emulators under an MU emulator, a grid emulator, MU control sockets, a KILL command, faults on the upstream; WHERE and WHAT IP is irrelevant); coding and writing Claude (Opus 5.5), grid chat; JOB ERROR, MI ERROR, StepJob, heartbeat.scn and unit_jobs by Claude (Opus 5.5), Cornerman chat",
+ "invariants": [
+  "Quorum counts MU beats, and WITNESS MUs vote",
+  "A live that comes back as a new incarnation holds nothing",
+  "An MI process commits only on a view at most 2.5 s old"
+ ],
+ "procedure": [
+  "bin/grid-emulator examples/witness.scn",
+  "GRID_NEGATIVE_CONTROL=no-witness bin/grid-emulator examples/witness.scn (takes over only after the rebuild)",
+  "bin/grid-emulator examples/processes.scn"
+ ],
+ "provenance": [
+  {
+   "artifact": "packages/rexxos_grid_emulator_v0.1-dev16/src/GridEmulator.cls",
+   "sha256": "7f396ced388c09c4db2d695fd3e8788f2d9d29355ed0819f97a548364a536f9e",
+   "claim": "MU beats, members, WITNESS, LIVE GONE, stillLive lease"
+  },
+  {
+   "artifact": "packages/rexxos_grid_emulator_v0.1-dev16/src/GridProcess.cls",
+   "sha256": "edc2e7e7588c5d823b2a6e5d7d7371c1150876dbadc01a81cd1f4d1953d70bc0",
+   "claim": "viewAge, members, incarnation from the VIEW"
+  },
+  {
+   "artifact": "packages/rexxos_grid_emulator_v0.1-dev16/examples/witness.scn",
+   "sha256": "e7a3a72f5b213b152750773df29d3ecd5506e0e9e230c9e6bdd14e7aeddf415c",
+   "claim": "witness scenario"
+  },
+  {
+   "artifact": "packages/rexxos_grid_emulator_v0.1-dev16/examples/processes.scn",
+   "sha256": "c2f761e0b378e41bb87a0927401db97a5d7719c8b82c61adbead29d1b162cf47",
+   "claim": "takeover restored"
+  },
+  {
+   "artifact": "packages/rexxos_grid_emulator_v0.1-dev16/tests/run_tests.sh",
+   "sha256": "6ad21b9c96dea5dc9d2a5d7968eed2a50b462d2f72591542d40b827cb06391a0",
+   "claim": "no-witness control, vanished-work tripwire"
+  }
+ ],
+ "related": [
+  "emu.partition",
+  "emu.failover14"
+ ],
+ "qualification_boundaries": {
+  "status": "dev1 submitted 9 Dec 2026; scenario customer_files.scn PASS locally on ooRexx 5.3.0 with foreign.openssl.crypto",
+  "field": "sandbox only: one ooRexx process, threads per MI"
+ }
+}
