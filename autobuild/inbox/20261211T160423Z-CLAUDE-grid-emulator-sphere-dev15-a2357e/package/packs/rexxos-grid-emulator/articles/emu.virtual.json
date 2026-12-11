@@ -1,0 +1,47 @@
+{
+ "kind": "article",
+ "id": "emu.virtual",
+ "sphere": "rexxos-grid-emulator",
+ "version": "0.1-dev15",
+ "title": "dev13: virtual time: a declared clock source, a deterministic scheduler, an input journal and replay",
+ "section": "model",
+ "summary": "Architecture Tom Dyer (11 Dec 2026: consider if virtual time is part of the Time service); coding Claude (Opus 5.5). The Single Time Service (single_time_service v0.10, ChatGPT) owns no clock: \"now\" needs a declared clock source. So the grid clock (GridClock) answers now with a Time service TimeClockInterval: REAL source HOST:<grid>, one second wide; VIRTUAL source VIRTUAL:<grid>, exact; both UNVERIFIED. Stepping, scheduling and replay belong to the platform running the grid, not to the Time service. Every time reading in the emulator goes through gridNowT/gridNowF. GRID_CLOCK=VIRTUAL (threads mode only) starts GridScheduler: each grid loop (MI, heartbeat, storage node, repairer, ticker, runner) is a participant; one holds the token; gridPause hands it back; the participant due soonest (ties by enrolment order) goes next and the clock jumps to its time. Handoff is one event semaphore per participant (a shared GUARD ON WHEN woke every participant: 18 ms a turn; now about 0.1 ms). A durable job runs in lockstep with its MI (GridPlatform settle). DROP draws come from one seeded generator. Log lines carry v+seconds and extend a SHA-256 chain. Outside inputs (control socket) are applied between dispatches and journalled (GRID_INPUTS: INPUT dispatch from command; CHECK dispatch digest every 1000); GRID_REPLAY applies them at the same dispatch and compares checkpoints (GRID REPLAY DIVERGED fails the run). Results: heartbeat and bulldozer, seed 42, twice: byte-identical, and the same digests on the Autobuild host as in the grid chat workspace (69940c1b, 6476d3f4); an outside bulldozer through MU-GLA control socket replayed byte-identical, every checkpoint matched; a replay killed part-way left a byte prefix of the live run; the input moved 100 dispatches is caught; MODE processes with VIRTUAL refused. Not yet: snapshots (resume replays from dispatch 0), inner disks in the outer Storage Fabric, nested UNCERTAIN, residency as the strictest of the contents. Found two defects in single_time_service v0.10 (REQ-00010221): TimeClockInterval init sets get-only attributes (shim GridClockInterval); TimeValidityWindow assess uses RESULT as a variable and cannot return (shown, not counted).",
+ "authority": "architecture Tom Dyer (9 Dec 2026: MI emulators under an MU emulator, a grid emulator, MU control sockets, a KILL command, faults on the upstream; WHERE and WHAT IP is irrelevant); coding and writing Claude (Opus 5.5), grid chat; JOB ERROR, MI ERROR, StepJob, heartbeat.scn and unit_jobs by Claude (Opus 5.5), Cornerman chat",
+ "invariants": [
+  "Every time reading goes through one declared clock source",
+  "In VIRTUAL mode one participant runs at a time; the run is a function of scenario, seed and journalled inputs",
+  "An input is placed by dispatch number, not by virtual time",
+  "A replay that leaves the track fails at the next checkpoint"
+ ],
+ "procedure": [
+  "GRID_CLOCK=VIRTUAL GRID_SEED=42 bin/grid-emulator examples/bulldozer.scn",
+  "GRID_CLOCK=VIRTUAL GRID_INPUTS=in.txt bin/grid-emulator examples/virtual_inputs.scn",
+  "GRID_CLOCK=VIRTUAL GRID_REPLAY=in.txt bin/grid-emulator examples/virtual_inputs.scn",
+  "bash tests/virtual_replay.sh"
+ ],
+ "provenance": [
+  {
+   "artifact": "packages/rexxos_grid_emulator_v0.1-dev15/src/GridClock.cls",
+   "sha256": "af9792b7d7eef7abed6ef82fc53084ade171c5a94e8d059b306184ac3dced62d",
+   "claim": "GridClock, GridScheduler, GridClockInterval"
+  },
+  {
+   "artifact": "packages/rexxos_grid_emulator_v0.1-dev15/src/GridEmulator.cls",
+   "sha256": "658f9c0d3d0ffa59b6fa0a2c8ac4d99b93041eacbecfa6feb5a704f50cd367a4",
+   "claim": "participants, inputs, log digest"
+  },
+  {
+   "artifact": "packages/rexxos_grid_emulator_v0.1-dev15/tests/virtual_replay.sh",
+   "sha256": "3efc6ad19d6fdc8484fc7822d29838c8af303cc1e3d9d88e5f374e95bab73b56",
+   "claim": "virtual_replay.sh"
+  }
+ ],
+ "related": [
+  "emu.bulldozer",
+  "emu.service"
+ ],
+ "qualification_boundaries": {
+  "status": "dev1 submitted 9 Dec 2026; scenario customer_files.scn PASS locally on ooRexx 5.3.0 with foreign.openssl.crypto",
+  "field": "sandbox only: one ooRexx process, threads per MI"
+ }
+}
