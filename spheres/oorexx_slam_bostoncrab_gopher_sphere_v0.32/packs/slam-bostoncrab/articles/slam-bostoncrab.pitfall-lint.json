@@ -1,0 +1,38 @@
+{
+ "kind": "article",
+ "id": "slam-bostoncrab.pitfall-lint",
+ "sphere": "slam-bostoncrab",
+ "version": "0.32",
+ "section": "interfaces",
+ "title": "The ooRexx pitfall lint and the RexxPitfallChecker class",
+ "authority": "project-artifact",
+ "summary": "tests/rexx_pitfalls.rex FILE... is a lint for the ooRexx traps that reached test runs in this lane; it is the first Autobuild test (rexx-pitfalls). The rules: P1, a string followed at once by ( is a call to a routine named by the string ('\"'(x), v0.21). P2, a string followed at once by x or b is a hex or binary literal ('text'x). P3, names that differ only in case are one variable (uNp and unP, the v0.14 crash in SLAM 450's race). P4, a loop variable that overwrites a use arg name (en in compile.rex). P5 (v0.26), a value put in RESULT, then a CALL or a message sent as an instruction (obj~msg also sets RESULT), then RESULT read with nothing setting it again: the CALL replaced or dropped it (Tom Dyer's example: Result = this~that(thing) / call mycall(.true) / say result). RESULT used as a scratch value, read before the next CALL, is safe Rexx and is not flagged (Tom Dyer's correction to v0.25). Text inside a ::RESOURCE block is data and is not read as code (v0.23, found by the ooDialog Designer chat). From v0.24 the rules are a class, RexxPitfallChecker in tests/PitfallChecker.cls (module_version 0.26): check(lines) answers RexxPitfall objects (rule, line, column, text, names, and for P1 and P2 where a fix goes); fix(lines, pitfall) answers the lines fixed (P1 and P2 only); report(file, lines) answers the lint's own lines. The ooDialog Designer and the ooRexx Object Editor load it as their first plugin; their code assistance checks every proposal with it. v0.58 (Claude (Opus 5.5)): pitfall rule P6, CALL with a message term ('call c~lift(file)' is Error 35.1 on every build, and the file never runs); RexxPitfallChecker 0.58 finds it and fixes it ('obj~msg(args)', 'obj~msg(a, b)'). Found in oorexx_slam_v0.1's tests/test_admission_inputs.rex, which stopped SLAM's run_tests.sh on every machine; Tom put that fix with Boston's chat: oorexx_slam_v0.1r1 (submission 20261210T214826Z-CLAUDE-oorexx_slam-v0.1r1-76ce68) has the fixed test and SLAM's first integration.json, and run_tests.sh finished with exit 0 here (13 min 50 s, 761 PASS lines, full git history). Seven more lines in security_effect v0.14, oorexx_architecture_intentions and oorexx_odoo_crm_provider dev12 were reported to their owners (REQ-00010101).",
+ "invariants": [
+  "Run the lint on every changed .rex and .cls before any test run or submission.",
+  "tests/check_pitfalls.sh must find exactly the planted traps in tests/pitfall_cases/bad.rex (5 in v0.26) and none in good.rex.",
+  "tests/check_checker.rex (13 checks in v0.26) tests the class, its fixes, a ::RESOURCE block with its own END marker, and module_version.",
+  "A rule goes in only when it has a mechanical trigger and a real incident behind it.",
+  "A change to the class is told to the ooDialog Designer chat by Falcon request, since it ships a copy.",
+  "P6: a CALL whose target is a message term is reported on every line it appears; the fix is offered only when the clause is alone on its line (v0.58)."
+ ],
+ "topics": [
+  "lint",
+  "pitfalls",
+  "RESULT"
+ ],
+ "related": [
+  "slam-bostoncrab.build-and-test"
+ ],
+ "provenance": [
+  {
+   "artifact": "packages/oorexx_slam_bostoncrab_v0.59/tests/PitfallChecker.cls",
+   "sha256": "261257afebcd2e1f5c422600f65e541384c9b8a393daec4d8f2de3e1cd0a0a6b",
+   "claim": "RexxPitfallChecker 0.26, rules P1 to P5."
+  },
+  {
+   "artifact": "packages/oorexx_slam_bostoncrab_v0.59/tests/rexx_pitfalls.rex",
+   "sha256": "720881d83d592b7fd23fc4b02b65696d654f37925960f0a44cb82fd5f7e8f954",
+   "claim": "The lint command."
+  }
+ ]
+}
