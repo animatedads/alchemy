@@ -2,7 +2,7 @@
 
 ## 0.16 — 2026-12-11
 
-- Renderer v0.21.0 (branch `oodialog-qt6-v0.21`, commit `9c36515`) on oodialog-wasm `16f76f0` (v0.36.0, ooPaint v0.1.0, v0.37.0): ooPaint runs on Linux (t42, t43); gdiBatch, the 20th message (t44); up-down acceleration (t41); a push button's pictures by state. 88 of 88 offscreen and on xcb; sweep 99 of 122.
+- Renderer v0.21.0 (branch `oodialog-qt6-v0.21`, release `9c36515`, head `98fd91a`) on oodialog-wasm `16f76f0` (v0.36.0, ooPaint v0.1.0, v0.37.0): ooPaint runs on Linux (t42, t43); gdiBatch, the 20th message (t44); up-down acceleration (t41); a push button's pictures by state. 88 of 88 offscreen and on xcb; sweep 99 of 122.
 - Fault fixed: a list box sent LBN_SELCHANGE for the program's own selection.
 - Updated: current state, renderer contract, failure modes, testing, continuation. Kit 0.8.
 
