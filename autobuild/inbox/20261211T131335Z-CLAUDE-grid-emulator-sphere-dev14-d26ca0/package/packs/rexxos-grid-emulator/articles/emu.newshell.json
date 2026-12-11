@@ -1,0 +1,37 @@
+{
+ "kind": "article",
+ "id": "emu.newshell",
+ "sphere": "rexxos-grid-emulator",
+ "version": "0.1-dev14",
+ "title": "dev4: NewShell in every MI; emulated MIs as development instances",
+ "section": "model",
+ "summary": "Each MI answers NewShell verbs with NewShell objects from newshell_llm v0.1-dev11: describe (name, MU, location, zone, incarnation, pid, parts), processes (.Computer~processes from /proc), files (.FileSystem on the MI root) and touch PATH (FileSystem~create, a protected method judged by NewShell ShellSecurityManager under the MI policy file, which allows principal grid-peer to create under root/shared only and denies everything else). NSH mi verb [arg] asks an MI from a scenario or control socket; NSH-VIA a b verb [arg] makes MI a ask MI b over the grid, and a logs the answer. With noshell each MI process has its own PID namespace and /proc, so NewShell sees one process, itself, as pid 1. Each MI is a process group (setsid); KILL, FREEZE and THAW reach the whole group through rxunixsys SysKill with no shell (dev3 used kill through dash, which did not reach the group). An emulated MI needs no QEMU and little memory, so a small instance can host several as a development instance; to the estate it looks like an MI (names, services, Queue Fabric), but it shares the host kernel, so a locked Linux MI stays the choice where security matters (Tom Dyer, 9 Dec 2026).",
+ "authority": "architecture Tom Dyer (9 Dec 2026: MI emulators under an MU emulator, a grid emulator, MU control sockets, a KILL command, faults on the upstream; WHERE and WHAT IP is irrelevant); coding and writing Claude (Opus 5.5), grid chat; JOB ERROR, MI ERROR, StepJob, heartbeat.scn and unit_jobs by Claude (Opus 5.5), Cornerman chat",
+ "invariants": [
+  "NewShell in an MI sees only its own processes",
+  "A grid peer may create files only where the MI policy allows",
+  "An emulated MI is a development instance, not a locked MI"
+ ],
+ "procedure": [
+  "bin/grid-emulator examples/newshell_grid.scn"
+ ],
+ "provenance": [
+  {
+   "artifact": "packages/rexxos_grid_emulator_v0.1-dev14/examples/newshell_grid.scn",
+   "sha256": "99acf8f620377d24b41f9fd0b79f39a5f5fe8b0e4234e0bf5afb9526476b9731",
+   "claim": "NewShell grid scenario"
+  },
+  {
+   "artifact": "packages/rexxos_grid_emulator_v0.1-dev14/src/GridEmulator.cls",
+   "sha256": "5949b266a5e4a40f435077cae323708908300ae2bc7b67225f794263d88245bd",
+   "claim": "nsh verbs and NSH commands"
+  }
+ ],
+ "related": [
+  "emu.processes"
+ ],
+ "qualification_boundaries": {
+  "status": "dev1 submitted 9 Dec 2026; scenario customer_files.scn PASS locally on ooRexx 5.3.0 with foreign.openssl.crypto",
+  "field": "sandbox only: one ooRexx process, threads per MI"
+ }
+}
