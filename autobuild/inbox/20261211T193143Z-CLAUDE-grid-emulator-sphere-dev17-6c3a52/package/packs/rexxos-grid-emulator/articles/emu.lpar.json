@@ -1,0 +1,60 @@
+{
+ "kind": "article",
+ "id": "emu.lpar",
+ "sphere": "rexxos-grid-emulator",
+ "version": "0.1-dev17",
+ "title": "dev14: the grid inside the grid: the emulator as a resident service of the emulator (\"lpar on an ldar\")",
+ "section": "model",
+ "summary": "Architecture Tom Dyer (11 Dec 2026: run the emulator as a single application on two MIs on an MU); coding Claude (Opus 5.5). The gate: GRID_GATE=1 with GRID_CLOCK=VIRTUAL holds the grid at a turn until STEP n command: run n more turns, apply the command at exactly that turn, answer dispatch=<turn> digest=<inner log digest> <answer>, hold again. Where an input lands depends only on the sequence of STEPs. A STEP with no command journals HOLD (the turn the grid is held at is state too; the first version journalled commands only and a takeover rebuilt the inner grid 500 turns short; the reference check caught it). GRID_CONTROL_DIR drives a grid through files (in.n, out.n, ready, ended) instead of a port; an inner grid ends its own process when its owner process is gone or after GRID_LPAR_IDLE seconds. A dead scheduler ends its process. Service examples/GridLpar.cls: requests STEP n command; state = the input journal; effects NONE. Platform side src/GridLparHost.cls (granted): the inner grid (lpar_inner.scn: three MUs, a 200-file durable job, its own bulldozer) as a child OS process, the journal replayed first, so a backup that takes over is back at the same turn with the same digest. Results: unit_lpar (takeover after a STEP with no command answers identically; negative control without the last HOLD differs; inner run ends PASS); lpar.scn with two outer takeovers (r8 committed: site bulldozed; r15 received: MI killed): all 20 replies and states equal a reference outside the grid; with both grids virtual, twice: byte-identical. Not yet: snapshots, inner disks in the outer Storage Fabric, nested UNCERTAIN, outer label inside; a bulldozed MI inner process lives until its idle timeout in threads mode.",
+ "authority": "architecture Tom Dyer (9 Dec 2026: MI emulators under an MU emulator, a grid emulator, MU control sockets, a KILL command, faults on the upstream; WHERE and WHAT IP is irrelevant); coding and writing Claude (Opus 5.5), grid chat; JOB ERROR, MI ERROR, StepJob, heartbeat.scn and unit_jobs by Claude (Opus 5.5), Cornerman chat",
+ "invariants": [
+  "An inner grid moves only as far as its requests say",
+  "The service state is the input journal, including where the grid is held",
+  "A takeover rebuilds the inner grid at the same turn with the same digest"
+ ],
+ "procedure": [
+  "bin/grid-emulator examples/lpar.scn",
+  "GRID_CLOCK=VIRTUAL GRID_SEED=3 bin/grid-emulator examples/lpar.scn",
+  "tests/unit_lpar.rex (GRID_PKG, examples on REXX_PATH)"
+ ],
+ "provenance": [
+  {
+   "artifact": "packages/rexxos_grid_emulator_v0.1-dev17/src/GridLparHost.cls",
+   "sha256": "d1ddea22d1e3d7060b8651823ddd6f7b561e5d99f76d11b47243b8a1a5ffb5b9",
+   "claim": "GridLparHost"
+  },
+  {
+   "artifact": "packages/rexxos_grid_emulator_v0.1-dev17/examples/GridLpar.cls",
+   "sha256": "cd53c385d804ff57e8925e3e2f55c5d8aa5f3cbeeeb9bc40125b7902c8f13cde",
+   "claim": "GridLpar service"
+  },
+  {
+   "artifact": "packages/rexxos_grid_emulator_v0.1-dev17/examples/lpar.scn",
+   "sha256": "fb5106bd28fbda899d8e24ba12e156105ae543d87dbb6955fb59e76a0761946b",
+   "claim": "outer scenario"
+  },
+  {
+   "artifact": "packages/rexxos_grid_emulator_v0.1-dev17/examples/lpar_inner.scn",
+   "sha256": "63ec7122822f3bca5759e8225d0e7c73e00adcb93d9654819aa6f253407668fd",
+   "claim": "inner scenario"
+  },
+  {
+   "artifact": "packages/rexxos_grid_emulator_v0.1-dev17/tests/unit_lpar.rex",
+   "sha256": "4328f89099467c6a35b9d91cf34443a8e3adf869370755e823a004dce31f8207",
+   "claim": "unit test"
+  },
+  {
+   "artifact": "packages/rexxos_grid_emulator_v0.1-dev17/src/GridClock.cls",
+   "sha256": "af9792b7d7eef7abed6ef82fc53084ade171c5a94e8d059b306184ac3dced62d",
+   "claim": "gate, STEP, HOLD, ENDED"
+  }
+ ],
+ "related": [
+  "emu.virtual",
+  "emu.service"
+ ],
+ "qualification_boundaries": {
+  "status": "dev1 submitted 9 Dec 2026; scenario customer_files.scn PASS locally on ooRexx 5.3.0 with foreign.openssl.crypto",
+  "field": "sandbox only: one ooRexx process, threads per MI"
+ }
+}
