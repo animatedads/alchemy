@@ -1,0 +1,621 @@
+run_all: ooRexx REXX-ooRexx_5.3.0(MT)_64-bit 6.07 3 Dec 2026
+run_all: 16 tests, in /tmp/oodd-tests-98729
+run_all: plugins laid out from /home/hc3/alchemy-autobuild/repo/packages
+run_all: t11 runs against the game core in /home/hc3/alchemy-autobuild/repo/packages/oorexx_game_core_v0.1-dev6
+run_all: Rexx Parser 1.0 20261126 (ooRexx's parser.cls)
+run_all: RUN t01_model
+  ok   round trip gives the same program
+  ok   round trip keeps the event code
+  ok   round trip keeps the methods
+  ok   same design lines after the round trip
+  ok   a UserDialog subclass
+  ok   controls made with createXxx
+  ok   Cancel role becomes IDCANCEL
+  ok   events connected
+  ok   accessor per control
+  ok   edit's first text is its data attribute
+  ok   background event is unguarded
+  ok   every event, form and accessor method is unguarded (oodguide 4.3.2)
+  ok   background event replies first
+  ok   background survives the round trip
+  ok   reply line is not user code
+  ok   timer thread started in initDialog
+  ok   timer sleeps its interval
+  ok   tick is unguarded
+  ok   timer round trip
+  ok   removing a control removes its events
+  ok   the area is a white rectangle
+  ok     reached as a static
+  ok     its DRAW is not connected, its _redraw calls it with a DC
+  ok     _redraw clears it with one white brush
+  ok     drawn once when the dialog is up
+  ok   KEYDOWN connects every key
+  ok     its arguments
+  ok     no arguments for INIT
+  ok   drawing area round trip
+  ok     the filled-rectangle action says FILL
+  ok     erase is on for a new area
+  ok     erase off: _redraw neither makes the white brush nor clears
+  ok     erase off round trip
+  ok     erase still off after the refusal
+  ok     erase on again: the same program as before
+  ok   useRequire replaces the bare name of the same file
+  ok     and adds a new one with nothing to replace
+  ok     using the same file again changes nothing
+  ok   removing them leaves the design as it was
+  ok   rename rewrites self~status
+  ok   rename keeps events of other controls
+  ok   rename back restores the program
+  ok   refuses a UserDialog method as a name -- Name execute is already a method of UserDialog                                            
+  ok   refuses a used name -- Name b7 is in use                                                                         
+  ok   refuses a name that is not a symbol -- Name 7up must start with a letter or _                                                    
+  ok   refuses a style the control does not take -- BOGUS is not a style of EDIT; it takes READONLY RIGHT CENTER PASSWORD MULTILINE NUMBER UPP
+  ok   refuses an event the control does not have -- lcd has no event CLICKED                                                                  
+  ok   refuses a code line starting :: -- A line of code cannot start with ::                                                       
+  ok   refuses two OK buttons -- b7 has event code: an OK button's code goes in the form's OK event                        
+  ok   refuses a background form event -- The form's events run on the dialog's thread                                              
+  ok   refuses an unknown control type -- Unknown control type: HOLOGRAM                                                            
+  ok   refuses a role for a button with event code -- bAdd has event code: an OK button's code goes in the form's OK event                      
+  ok   an OK or Cancel button has no events
+  ok   actions name the control
+  ok   list actions for a list only
+  ok   module_version
+  ok   no CATCH: no guard, may run
+  ok     catch = 1 and a label are not CATCH clauses
+  ok   a CATCH clause found
+  ok     the program asks its ooRexx: a lone CATCH clause compiled
+  ok     and refuses to start where it compiles (a command there)
+  ok     not by revision (a build from git answers r0)
+  ok     the guard comes before the dialog is made
+  ok     and the round trip keeps the code
+  ok     allowed on this ooRexx, which knows CATCH (r13762)
+  ok   knowsClause: a plain command clause is not a keyword
+  ok     FINALLY alone too, any case
+  ok     FINALLY allowed on this ooRexx, which knows it
+  ok     its guard asks for FINALLY
+  ok   module_lastChanged
+  ok   views round trip
+  ok   tab page handler connected
+  ok   page handler passes on to the user's SELCHANGE
+  ok   first page shown at start
+  ok   list view columns in dialog units
+  ok   list view rows
+  ok   menu popups and END
+  ok   menu item with its event
+  ok   separator
+  ok   menu item accessor is its id
+  ok   event arguments known
+  ok   refuses a page of a missing tab -- page is tabName:n; there is no control nope                                               
+  ok   refuses a page past the last tab -- tabMain has tabs 1 to 2                                                                   
+  ok   refuses a page for the tab itself -- tabMain cannot sit on a tab page                                                          
+  ok   refuses an unknown extended style -- SPARKLES is not an extended style of LISTVIEW; it takes FULLROWSELECT GRIDLINES CHECKBOXES
+  ok   refuses a column width that is not a number -- column Name's width is a whole number of dialog units                                     
+  ok   renaming a tab moves its pages
+  ok   removing a tab leaves its controls on no page
+  ok   gadgets round trip
+  ok   tree root expanded
+  ok   tree depth as blank arguments
+  ok   track bar range and position
+  ok   date picker event connected
+  ok   refuses a tree whose first node is a child -- The first node is a top node (no dots)                                                    
+  ok   refuses a tree node with no text -- A node needs text after its dots: ..                                                      
+  ok   library required after ooDialog.cls
+  ok   sharedScope attribute
+  ok   shared entry made in init
+  ok   shared scope round trip
+  ok   refuses sharedScope as a control name -- sharedScope is the form's shared scope                                                    
+  ok   refuses a shared entry with no value -- A value (a Rexx expression) is needed                                                     
+  ok   an up-down dropped after an entry field takes it as buddy
+  ok     and SETBUDDYINT ARROWKEYS, not AUTOBUDDY
+  ok   up-down made with createUpDown
+  ok     its buddy set in initDialog
+  ok     its range and position
+  ok     its buddy's data starts at its position (execute sets it after initDialog)
+  ok     DELTAPOS connected, with its arguments
+  ok   month calendar made and SELECT connected
+  ok   track bar DRAG connected
+  ok   one ToolTip, its id after the controls'
+  ok     a tool per tip, quotes doubled
+  ok   new kinds round trip
+  ok   refuses a buddy that is not on the form -- The buddy nobody is not another control of this form                                      
+  ok   refuses an up-down as its own buddy -- The buddy ud1 is not another control of this form                                         
+  ok   refuses a tip of two lines -- tip is one line                                                                           
+  ok   renaming the buddy follows it
+  ok   a buddy removed is a problem
+  ok   with languages, a tip is a text of the table
+  ok     a control with no tip has no key
+  ok   a new control is anchored LEFT TOP
+  ok   not resizable: no ResizingAdmin, no defineSizing
+  ok   anchor is put in order, upper case
+  ok   no edge is CENTER
+  ok   resizable: inherits ResizingAdmin
+  ok     THICKFRAME added to the style
+  ok     default: stationary left and top, own width and height
+  ok     all four: it stretches
+  ok     right and bottom: it moves, its size kept
+  ok     none: it keeps to the centre
+  ok     a control left at LEFT TOP gets no line of its own
+  ok     defineSizing returns 0
+  ok   resizable round trips
+  ok   refuses an anchor that is not an edge -- MIDDLE is not an edge: LEFT, TOP, RIGHT or BOTTOM                                         
+  ok   refuses resizable is 0 or 1 -- resizable is 0 or 1                                                                       
+  ok   on a tab page: pinned to the tab
+  ok     the tab control is given before the controls pinned to it
+  ok   an older design (no anchor) is LEFT TOP
+t01_model: 138 of 138 checks passed
+run_all: PASS t01_model (0.09s)
+run_all: RUN t02_graph
+  ok   parses
+  ok   kinds in order
+  ok   nesting: say inside the THEN's do
+  ok   labels: header of the IF
+  ok   labels: a do loop
+  ok   labels: when
+  ok   insert at top level keeps the comment
+  ok   append inside a DO, indented like its sibling
+  ok   insert inside OTHERWISE
+  ok   refuses insert into a THEN's single instruction -- A THEN, ELSE or WHEN takes one instruction: wrap it in do...end first                     
+  ok   delete a whole-line statement
+  ok   delete the second clause of a line
+  ok   delete the first clause of a line
+  ok   move out of a loop to the top, after EXPOSE
+  ok     still parses
+  ok   move down in its own slot: before the place's block (the do loop)
+  ok   refuses a block into itself -- A block cannot go inside itself                                                           
+  ok   deleting a THEN's one instruction leaves NOP
+  ok   moving the ELSE's instruction out leaves NOP and it parses
+  ok   refuses moving a WHEN out of its SELECT -- A WHEN belongs to its block (SELECT, DO or LOOP): move the block, or the instructions in i
+  ok   refuses moving an OTHERWISE out of its SELECT -- A OTHERWISE belongs to its block (SELECT, DO or LOOP): move the block, or the instructions
+  ok   refuses deleting a SELECT's only WHEN -- A SELECT needs at least one WHEN: delete the SELECT instead                               
+  ok   deleting the OTHERWISE parses
+  ok   replace a block's header keeps its body
+  ok   wrap a THEN's instruction in do...end
+  ok     then it takes a second statement
+  ok   probed code parses
+  ok   no probe before EXPOSE
+  ok   probe before a top-level statement
+  ok   probe inside a DO
+  ok   no probe before a THEN's single instruction
+  ok   traced program: probes in events
+  ok   traced program: probes in form methods
+  ok   traced program: background events marked
+  ok   traced program: the probe routine
+  ok   a saved program has no probes
+  ok   traced program: every method on the line it has untraced
+  ok   a traced run sees the SIGL and RESULT an untraced run sees
+  ok   CATCH and FINALLY parse
+  ok     a clause node each, in the DO's catch slot
+  ok     each clause's instructions are its body
+  ok     into an empty DO body: before its first CATCH, not into it
+  ok     into a FINALLY body
+  ok     a CATCH deleted with its instructions
+  ok   refuses   a CATCH cannot be moved out of its block -- A CATCH belongs to its block (SELECT, DO or LOOP): move the block, or the instructions in 
+  ok     probes in CATCH and FINALLY bodies, and the probed code parses
+  ok     LEAVE out of a FINALLY is the parser's error
+  ok   a block inserted at the top: its lines as written
+  ok     inside a DO: two further in, END and CATCH with DO
+  ok   a bad parse is reported
+t02_graph: 50 of 50 checks passed
+run_all: PASS t02_graph (0.45s)
+run_all: RUN t03_nls
+  ok   no languages: texts are literals
+  ok   refuses a bad language code -- A language is 2 or 3 letters, perhaps with _ and a region: de, de_AT, pt_BR               
+  ok   base language
+  ok   keys: title, tabs, columns, label, button, menus and items (not the entry field, not a separator)
+  ok   base text is the property
+  ok   no German yet
+  ok   a German text
+  ok   keys are caseless
+  ok   the base language's text sets the property
+  ok   refuses the base language changed -- The base language is en: its texts are the design's own                                   
+  ok   an event string is a key
+  ok   refuses a key taken -- Key MSG.COUNT is in use                                                                   
+  ok   refuses a control's key -- Keys btnClose.… are btnClose's own                                                      
+  ok   refuses removing a control's key -- Only event strings are removed; a control's go with it                                    
+  ok   argument chooses the language
+  ok   init loads the table
+  ok   title from the table
+  ok   button text from the table
+  ok   tabs from the table
+  ok   columns from the table
+  ok   menu from the table
+  ok   the entry field's text stays data
+  ok   a ::RESOURCE per language
+  ok   untranslated keys left out of de
+  ok   the program parses
+  ok   round trip gives the same program
+  ok   round trip keeps German
+  ok   round trip keeps the event string
+  ok   a hand edit of the base table is kept
+  ok   export: key = text, base above
+  ok   export: untranslated key is empty
+  ok   import sets the texts
+  ok   import reports keys the design lacks
+  ok   refuses import into the base language -- The base language's texts are edited in the design                                        
+  ok   rename: key follows
+  ok   renaming a menu renames it for all its items
+  ok     and its German stays
+  ok   remove: its keys go
+  ok   remove an event string
+  ok   a language taken out goes
+run_all: FAIL t03_nls -- exit 212 (0.33s)
+run_all: RUN t04_ui
+  ok   languages: en first, de there
+  ok   de: every key of en 
+  ok   de: no key en has not 
+  ok   de: the same %n as en 
+  ok   the tables are big enough to be the whole designer
+  ok   every key the page uses is in the table 
+  ok     (and the page uses many)
+  ok   every control kind has its label 
+  ok   every action has its label (44) 
+  ok   use de-DE: de
+  ok   a text in German
+  ok   %1 in German
+  ok   a refusal in German: Der Name 1abc muss mit einem Buchstaben oder _ beginnen
+  ok   a graph refusal in German: Ein THEN, ELSE oder WHEN nimmt eine Anweisung: erst in do...end einschließen
+  ok   use fr (none): en
+  ok   a refusal in English: Name 1abc must start with a letter or _
+t04_ui: 16 of 16 checks passed
+run_all: PASS t04_ui (0.07s)
+run_all: RUN t05_fresh
+  ok   first refusal, no setup, LANG=de_DE.UTF-8: Der Name 1abc muss mit einem Buchstaben oder _ beginnen
+t05_fresh: 1 of 1 checks passed
+run_all: PASS t05_fresh (0.02s)
+run_all: RUN t06_plugins
+  ok   the index lists Boston Crab, off
+  ok   nothing enabled
+  ok   refuses a plugin not switched on -- Plugin bostoncrab is not switched on
+  ok   refuses a plugin there is not -- No plugin nosuch
+  ok   switched on: its class
+  ok   it says what it does
+  ok   module_version
+  ok   findings, in order: 3
+  ok     P1 on line 2, with a fix: P1: a string followed at once by "(" calls a routine named by the string.  Fix: put || between them.
+  ok     fixed: say '"' || (n)'"'
+  ok     P2 on line 3: P2: a string followed at once by x is a hexadecimal or binary literal.  Fix: put || between them.
+  ok     P3, no fix: P3: TOTAL and Total differ only in case, and are one name to ooRexx.
+  ok   fixing both leaves only P3
+  ok   a fix that no longer applies changes nothing
+  ok   P5 on line 3, no fix: P5: the value put in RESULT on line 1 is lost: the CALL on line 2 sets or drops RESULT.  Keep the value in a name of its own.
+  ok     it names the two lines
+  ok   RESULT read straight after a CALL is not flagged
+  ok   a rule the plugin does not know keeps its own name
+  ok   messages in the designer's language: P1: eine Zeichenkette direkt vor "(" ruft eine Routine mit dem Namen der Zeichenkette auf.  Abhilfe: || dazwischen setzen.
+  ok   the catalogue in German
+  ok   a secret is held
+  ok   the page sees its name only
+  ok   refuses a secret not set -- Kein Geheimnis OPENAI_KEY gesetzt: in den Einstellungen des Plugins angeben
+  ok   switched off
+t06_plugins: 24 of 24 checks passed
+run_all: PASS t06_plugins (0.01s)
+run_all: RUN t07_assist
+  ok   the index lists assist, off
+run_all: FAIL t07_assist -- exit 220 (0.02s)
+run_all: RUN t08_git
+run_all: FAIL t08_git -- exit 163 (0.01s)
+run_all: RUN t09_ssc
+run_all: FAIL t09_ssc -- exit 163 (0.01s)
+run_all: RUN t10_binding
+  ok   the program opens a store, a session and the object
+  ok     takes the key as its argument, the design's when none
+  ok     requires the object layer and the class file
+  ok   the fields' first values from the object
+  ok   a check box: a flag
+  ok   a text shows a path: employer.name
+  ok   a list view shows a many-part, one attribute a column
+  ok   validate: the fields into the object, then one commit
+  ok     a path is not written back
+  ok     SAVED runs after the commit; a refusal is shown, the dialog stays
+  ok   round trip: the program reads back to the same program
+  ok     with its binding
+  ok   the problems: none
+  ok   a combo box offers a one-part's objects, the current one chosen
+  ok     validate puts the chosen object back
+  ok     the label routines: none first, labels made unique
+  ok   Add and Remove: their buttons call the list's methods
+  ok     Add: a new object of the part's class, its row, its fields
+  ok     Remove: current cleared first, a new part dropped, its row deleted
+  ok   row fields: empty at first, loaded and saved with the selection
+  ok     validate saves the selected row before the commit
+  ok     the first row is shown when the dialog opens
+  ok     a row field is not written to the object itself
+  ok   the user's own SELECTCHANGED and CLICKED: called from the bound methods, not connected twice
+  ok     and the round trip keeps them
+  ok   refuses a class name that is not a symbol -- Per son is not a class name
+  ok   refuses a database that is not name=folder -- ent: a database is name=folder
+  ok   refuses an entry field bound to a path -- txtName: employer.name can only be shown, not edited: bind it to a text
+  ok   refuses a list view bound without its attributes -- addresses: a list view binds part:attribute,attribute
+  ok   refuses an attribute that is not a name -- phone number is not an attribute name
+  ok   refuses a push button's bind that is not add: or remove: -- name: a push button binds add:list or remove:list
+  ok   refuses a combo box bound without its attribute -- employer: a combo box binds part:attribute (a one-part, shown by the attribute)
+  ok   refuses a row field without its attribute -- @lvAddresses: a field of a list's row binds @list.attribute
+  ok   refuses a check box bound to a row field -- @lvAddresses.active is not an attribute name
+  ok   refuses bind on a control that has none -- LISTBOX has no property bind
+  ok   a button naming no bound list: a problem
+  ok   a managed list without SINGLESEL: a problem
+  ok   Add with no row fields: a problem
+  ok   a list's attributes and columns differ: a problem
+  ok   an object with no databases: a problem
+  ok   bound controls with no object: a problem
+  ok   unbound: no store, no validate
+  ok   an unbound design: no bind= in its design lines
+  ok   German refusals
+t10_binding: 44 of 44 checks passed
+run_all: PASS t10_binding (0.05s)
+run_all: RUN t11_game
+  ok   a rectangle a command
+  ok     filled: rectangle's sixth argument is FILL
+  ok     rounded: 10.4, 83.6 + 16 -> 10 84 26 100
+  ok     a brush a colour, made once
+  ok     drawn again: no new brushes
+  ok     the DC's own brush back at the end
+  ok     an unknown appearance has a colour of its own
+  ok     nothing to draw: no brush, nothing selected
+  ok   background: nothing drawn, one gap, the whole area
+  ok     one rectangle in the middle: four gaps round it
+  ok     one off the edge (clipped), one outside (left out): 91 pixels
+  ok     20 random scenes, 40 x 30: every pixel painted exactly once
+  ok     draw with a background: the commands, then the gaps filled white
+  ok     the gaps as the area's own rectangle class
+  ok     without a background: nothing filled
+  ok   right arrow down: RIGHT pressed
+  ok     held: pressed once, not again
+  ok     D keeps RIGHT; space presses JUMP
+  ok     all up: both released
+  ok     clear clears the input
+  ok   the game core is here: 0.1-dev3
+  ok     right arrow held: the player moves right (x 6.00000000)
+  ok     released: it stops
+  ok     up arrow: it jumps (y 68.0000001)
+  ok     its commands drawn, the player last
+  FAIL the Platformer's INIT found the core in lib/local/ and built the level
+run_all: FAIL t11_game -- exit 159 (0.13s)
+run_all: RUN t12_richedit
+  ok   two lines
+  ok     length counts the line end
+  ok     offset of (2, 1) is 10, and back
+  ok     the end of the text is (2, 5)
+  ok   replace: the line end becomes two, a line between
+  ok     the change says what went and came
+  ok     all of it removed: one empty line
+  ok   load: CR LF and CR become line ends
+  ok   provenance: two spans
+  ok     a user edit before it moves the assist span
+  ok     cutting inside it keeps the rest of it
+  ok     a user letter inside it splits it
+  ok   typing: 'hi yo'
+  ok     undo takes back the last word
+  ok     undo again takes back 'hi '
+  ok     redo twice: 'hi yo' again
+  ok     a new edit clears redo
+  ok   rexx: keyword, string with a doubled quote, number, line comment
+  ok     a nested comment left open: state 1
+  ok     the next line closes it
+  ok     a directive
+  ok     indent after 'do'
+  ok     keywords for completion
+  ok     line states: line 2 starts inside a comment
+  ok     line 3's runs: comment then keyword
+  ok   typing: the term is BLOCKed, the refund WARNed, the order noted
+  ok     the mark covers 'duchebag'
+  ok   commit, polite but unauthorised: BLOCK for the refund
+  ok     the message names the permission
+  ok     with crm.refund.approve: allowed, and noted who approved
+  ok   a refund only mentioned: allowed (INFO)
+  ok     'we will refund': a commitment, BLOCKed
+  ok   the term guard catches d0uchebag, douuuchebag, DOUCHE-BAG, scumbags
+  ok     and not Moran, douche, idiom (short terms match exactly; allow list)
+  ok   a Luhn-valid card number: BLOCK
+  ok     sixteen digits that fail Luhn: allowed
+  ok   a steering phrase: WARN
+  ok   commit: the steering phrase the LLM wrote is BLOCKed
+  ok     the same words typed by a person stay WARN
+  ok   a request: the prefix before the caret
+  ok     the LLM sees the purpose, not the actor
+  ok     proposals: 'customer' from the words, the LLM's polite one
+  ok     the LLM's abusive proposal was dropped
+  ok     accepted: in the text, origin ASSIST:llm
+  ok     a provider that raises an error is left out, the error kept
+  ok     keywords from the language
+  ok   editor: two lines painted, the rest of the rows white
+  ok     the cell measured from the font: 8 x 16
+  ok     docEnd: caret after 'exit'
+  ok     typed through the proxy: 'exit!'
+  ok     only that line repainted
+  ok     Shift+Home: 'exit!' selected, and the proxy holds it, all selected
+  ok     typing over the selection replaces it
+  ok     Backspace after typing: left to the proxy
+  ok     the proxy's own Backspace deletes in the text
+  ok     the caret moved away from typing the proxy holds: it is reset, empty
+  ok     Backspace on an empty proxy: the key press does it
+  ok     Backspace over a selection ('et'): the key press leaves it to the proxy
+  ok     and the proxy's change deletes it
+  ok     the proxy's echo changes nothing
+  ok     typing after a deletion: in place
+  ok     End, with typing already in the proxy behind it: End runs first
+  ok     then the typing lands at the end
+  ok     Enter through the proxy runs newline: a new line, no indent
+  ok     after 'do': the new line indented
+  ok     Tab through the proxy: spaces to the next stop
+  ok     Shift+Tab takes two off
+  ok     pasted text (after Ctrl+V): origin PASTE
+  ok     Ctrl+Z undoes the paste
+  ok     Ctrl+Y redoes it
+  ok     a bound key runs an overriding command
+  ok     an unbound key is not handled
+  ok   mouse: a click at column 7
+  ok     a drag to column 11 selects 'beta'
+  ok     a double click selects 'gamma'
+  ok     a click below the text: the end
+  ok   guards: the term marked while typing
+  ok     a red mark painted under it
+  ok     at commit: BLOCK, refund and term
+  ok   assist: no proposal until asked
+  ok     Ctrl+Space: the word 'customer' proposed
+  ok     its rest drawn grey after the caret
+  ok     Ctrl+Space again: the LLM's draft (its abusive one was dropped)
+  ok     Tab accepts it: origin ASSIST:llm
+  ok     Ctrl+Z takes it back
+  ok     Esc drops a proposal
+  ok   read only: typing changes nothing
+t12_richedit: 87 of 87 checks passed
+run_all: PASS t12_richedit (0.07s)
+run_all: RUN t13_assist
+  ok   .stri: String and StringTable, built-in
+  ok     the list shows the dot, the text replaces only 'stri'
+  ok     accepted: This = .String
+  ok   .String~n: new, from the class object's own methods
+  ok     accepted: This = .String~new
+  ok   x~app, x = .Array~new above: append and appendAll, with a signature
+  ok   'abc'~le: left, length
+  ok   'a b c'~words~ri: words answers a number, a String: right
+  ok   an unknown receiver: nothing (no guessing)
+  ok   a dot after a number: no classes
+  ok   f~b, f = .Fred~new, Fred in the text: bark(times = 1)
+  ok   self~ in Fred's method: bark and wag, and Object's methods
+  ok   .Fred~: its class method sit, and new from Class
+  ok   .Fr: Fred, a class in this text
+  ok   a class the host added: .Gad -> its id (GADGET: a ::class name is upper case), from its package
+  ok     its methods, the signature from its source
+  ok   typing '.' opens it (a trigger)
+  ok     typing a letter does not
+  ok     Ctrl+Space always asks
+  ok   hover on .String: a built-in class and its methods
+  ok     on ~left: its signature
+  ok     on the variable s: an instance of String
+  ok     on .Fred: in this text, its line, its methods
+  ok     on a plain word: nothing
+  ok     on a finding: its message
+  ok     a provider that fails says nothing, the others still do
+  ok   editor: typing '.' opens the list of classes
+  ok     the list is drawn: its items' names
+  ok     typing 'stri' narrows it to String, StringTable
+  ok     Down moves to StringTable; Up back
+  ok     Enter takes String: This = .String, the list closed
+  ok     '~' opens what the class object understands
+  ok     'n' narrows it to new, nl, null (String's own class methods, from ooRexx itself)
+  ok     Tab takes it: This = .String~new (Tom's example)
+  ok     its origin is the provider
+  ok     This~le: This = .String~new above: left, length
+  ok     a blank closes the list
+  ok     Ctrl+Space opens it again where it was
+  ok     Esc closes it
+  ok   one change 'y = .stri': the list opens all the same
+  ok     'ngT' in one change: it follows, StringTable
+  ok     ' x': it closes
+  ok   '(' after a method: its signature as a tooltip
+  ok     drawn: the tooltip's words
+  ok     ')' hides it
+  ok   F1 at .String: what the class is
+  ok   F1 at the very start, on This: the variable, set on its own line
+  ok     and drawn
+  ok   Tab as a key indents once, the proxy's own tab after it let go
+  ok   the pointer resting on This: the variable's type
+  ok     off the text: the tooltip goes
+  ok   a click on the list's first row takes it
+  ok     x = .Array
+  ok   a plain editor: typing does not open the word list
+  ok     Ctrl+Space does: customer
+t13_assist: 55 of 55 checks passed
+run_all: PASS t13_assist (0.07s)
+run_all: RUN t14_search
+  ok   plain, case off: 'say' first at 1 (Say)
+  ok     all of them: Say, say, Say(ings), sa(id) no
+  ok     case on: only 'say' at 12
+  ok     whole word: Say and say, not Sayings
+  ok   regex s[a-z]+d: 'said'
+  ok     case off with a regex: hello and HELLO
+  ok     a bad pattern: check says why, find answers nothing
+  ok   backwards from 20: the 'say' at 12
+  ok     backwards from 1: nothing
+  ok   Ctrl+F opens the find bar, its field has the keys
+  ok     drawn
+  ok     typing in the bar finds as you type: the first beta selected
+  ok     the text did not change
+  ok     the status: 1 of 3
+  ok     Enter: the next, 2 of 3
+  ok     the proxy holds the field again, no line end
+  ok     F3: 3 of 3
+  ok     F3 again wraps: 1 of 3
+  ok     Shift+F3 back: 3 of 3
+  ok     Shift+Enter back: 2 of 3
+  ok     arrows in the bar are the field's, not the text's
+  ok   Esc: the bar closes, the text has the keys again
+  ok   Ctrl+H: find and replace
+  ok     Tab: the replace field
+  ok     Enter in replace: the selected match replaced, the next selected
+  ok     replace typed into the field, not into the text
+  ok     Alt+A: all replaced (case off: BETA matches too, so 3)
+  ok     Ctrl+Z undoes Replace All in one step
+  ok   regex off: '[0-9]+' is plain text, no match
+  ok     Ctrl+F selected the old pattern, so typing replaced it
+  ok     Alt+R: regex on, 5 found (1 10 22 200 3)
+  ok     as ooRexx's RegularExpression counts them
+  ok   an override handler: Replace All uses its replacementFor
+  ok   searchEnabled off: Ctrl+F does nothing
+  ok   type-ahead after Ctrl+H goes to the find field
+  ok     its own CHANGE, late, adds nothing
+  ok   type-ahead after Tab goes to the replace field
+t14_search: 37 of 37 checks passed
+run_all: PASS t14_search (0.03s)
+run_all: RUN t15_scroll_drop
+  ok   the bars: vertical 0 to lines - rows, horizontal to the longest line
+  ok   SB_LINEDOWN: one line, the caret stays
+  ok   SB_PAGEDOWN: a page less a line
+  ok   SB_THUMBTRACK to 30: line 31 at the top
+  ok   SB_BOTTOM: the last page
+  ok   SB_TOP
+  ok   horizontal SB_LINEDOWN: one column
+  ok   the wheel towards the user: 3 lines down
+  ok     with Shift: sideways (already at the left: stays)
+  ok     with Shift the other way: 4 columns
+  ok   Ctrl+Down: the view a line down, the caret where it was
+  ok   Ctrl+Up twice
+  ok   gotoLine 50: the caret there, in sight
+  ok   a drag below the edge: the view scrolls, the selection grows
+  ok   focus gone: the caret's line repainted without the caret
+  ok     focus back: the caret drawn
+  ok   matching brackets: at ( the partner )
+  ok     an unmatched [: partner 0 (drawn red)
+  ok   dropped text goes in at the offset, origin DROP:text
+  ok     and is selected
+  ok   dropped file names: one to a line
+  ok   a dropped object: its dropText
+  ok   down in the selection: no caret move yet
+  ok     moved: a drag; the drop mark at the end
+  ok     let go: moved, one step: 'one threetwo '
+  ok     Ctrl+Z puts it back in one step
+  ok     with Ctrl: copied to the start
+  ok   down and up in the selection without moving: a click there
+  ok   dropped on another editor: in there as DROP:text
+  ok     moved: out of the first
+  ok   a host's handler, asked first
+  ok   read only: nothing is dropped
+  ok   ooRexx: a dropped .cls: ::requires after the last one
+  ok     the same again: not twice
+  ok     a .txt: the file-name handler
+t15_scroll_drop: 35 of 35 checks passed
+run_all: PASS t15_scroll_drop (0.04s)
+run_all: RUN t16_flowchart
+PASS kinds of every Mermaid shape
+PASS labels: |yes|, -- no --, -. maybe .->, == loud ==>
+PASS chains and &
+PASS quotes, <br> and ;
+PASS style fill and %% ood comments
+PASS LR direction read
+PASS write and read again gives the same chart
+PASS layout: ranks follow the flow
+PASS layout: the loop's edge goes back, and only it
+PASS layout: nodes of a rank do not overlap
+PASS layout: an edge over two ranks gets a waypoint between
+PASS layout: left to right turns the axes
+PASS object source: objects and labelled edges
+PASS SLAM source: neighbourhood, scores and tiers
+PASS SLAM source: refresh keeps breakpoints and marks
+PASS SLAM source: refresh changes the graph in place
+PASS gate: a waiting thread goes on when opened
+PASS graph: state changes do not ask for a new layout
+18 of 18 checks pass
+run_all: PASS t16_flowchart (0.07s)
+run_all: 11 of 16 tests passed;  failed: t03_nls t07_assist t08_git t09_ssc t11_game
