@@ -1,0 +1,51 @@
+{
+   "authority": "project-artifact",
+   "id": "cornerman.fresh",
+   "invariants": [
+      "A stamp carries the source's date, never the date the answer was written.",
+      "A volatile figure with no tool record or fact slot behind it is labelled model knowledge, never current.",
+      "A withdrawn fact never dates a claim.",
+      "The log records result codes, never claim text."
+   ],
+   "kind": "article",
+   "provenance": [
+      {
+         "artifact": "autobuild\/receipts\/20261211T230356Z-CLAUDE-cornerman-dev19-b14-stale-facts-3e38d2.json",
+         "sha256": "9a280fd9b28494b72aa126c8346427188958ec01ed357041a66ae88a9c7376c3"
+      },
+      {
+         "artifact": "packages\/oorexx_cornerman_v0.1-dev19\/CornermanFresh.cls",
+         "sha256": "7a3affa8e9bb025c32e15d913af87df2f42026e6907a71c5f1ff99ea66396510"
+      },
+      {
+         "artifact": "packages\/oorexx_cornerman_v0.1-dev19\/volatile.src",
+         "sha256": "2b89b7778d171de519c56b6816b8ac3d14ceda868b642c82bbcede7806e2dabc"
+      },
+      {
+         "artifact": "packages\/oorexx_cornerman_v0.1-dev19\/CornermanService.cls",
+         "sha256": "b9ec3b068735e87b045c9b1fbac09f7aa8982ae80074af12337d1cb35eb49d4d"
+      },
+      {
+         "artifact": "packages\/oorexx_cornerman_v0.1-dev19\/tests\/fresh\/expected.txt",
+         "sha256": "2d6847461e9c342d807a757713082e6fc65a9529364ac273ca8e00fa719f0fa6"
+      },
+      {
+         "artifact": "packages\/oorexx_cornerman_v0.1-dev19\/tests\/fresh\/SEAL.sha256",
+         "sha256": "3ad6f913c594826ecc1259654b219d0734b9f207e6e16216d699500a3dcbfd9e"
+      },
+      {
+         "artifact": "packages\/oorexx_cornerman_v0.1-dev19\/tests\/unit_fresh.rex",
+         "sha256": "2335e8f22fdfa1d9e71ba792e8ca50e8ec458f494902e427b5442bdbdc19dda8"
+      }
+   ],
+   "related": [
+      "cornerman.start",
+      "cornerman.opinion",
+      "cornerman.next"
+   ],
+   "section": "architecture",
+   "sphere": "cornerman",
+   "summary": "Gemini, relayed by Tom Dyer 11 Dec 2026 22:14: a model is not told when each message was sent, so 'we spoke about this yesterday' can mean a week ago; and volatile figures (exchange rates, prices, tax, visa rules, office holders, versions) are saved with no as-of date, so they are repeated long after they change. Tom: continue (22:16). dev19 is Sleeper Hold check B14, stale facts, sealed FR01-FR10 in REQ-00010467 before the code. Class ShFresh (CornermanFresh.cls) with its shelf lives in volatile.src (pack 2026-12-11.1: FX 1 day; PRICE, RATE, VISA, OFFICE, VERSION, CURRENT 30 days; TAX 365 days). Three broker tools on ShCornermanBroker: turn.stamp (SLEEPERHOLD.TURN.STAMP, a write) appends the send time to the session's turns.log and answers '[sent YYYY-MM-DD HH:MM UTC; <gap> after the previous message]', the gap in minutes, hours under 48, else days, or 'first message in this session'. fresh.check (SLEEPERHOLD.FRESH.CHECK) splits the text into sentences, finds the volatile ones by category, and dates each from the tenant's own fact slots (a slot named [Fn] in the sentence, or a fact whose number matches; withdrawn facts never count): FROM_SOURCE with the fact's DATUM, or FROM_MODEL_KNOWLEDGE with the model's training cutoff, or 'date unknown'. It answers the claims and a footnote that begins 'As of (Cornerman, checked YYYY-MM-DD):', one [Vn] line per claim; mode=challenge also answers a question per unsourced claim. fresh.recheck (SLEEPERHOLD.FRESH.RECHECK) reads a footnote back later and answers each line CURRENT, EXPIRED (the source older than its shelf life) or UNSOURCED. The rule: a stamp carries the source's date, never the date the answer was written; a figure with no tool or fact behind it is labelled model knowledge, never 'as of today'. The Cornerman log records result codes only (STAMPED; CHECKED claims= sourced= categories=; <state> claims= expired=), never the claim text. NOT YET: the provider gateway stamping each forwarded turn and footnoting results (asked of its owner, ChatGPT, REQ-00010469); the opinion packet calling it; a model's training cutoff from the gateway's catalogue.",
+   "title": "dev19: Sleeper Hold check B14, stale facts",
+   "version": "0.1-dev19"
+}
