@@ -1,0 +1,87 @@
+{
+  "kind": "article",
+  "id": "qt6.current-state",
+  "version": "0.17",
+  "title": "Where the Qt6 renderer stands (v0.22.0, 11 Dec 2026)",
+  "summary": "The latest branch is oodialog-qt6-v0.22 (commit 33c031c), renderer v0.22.0 (Claude (Opus 5.5)), based on oodialog-wasm 16f76f0 (v0.37.0). New in v0.22.0: files dropped from the desktop, for the Designer chat's REQ-00010293 (OodRichEdit's drop handlers): ooDialog's proposed connectDropFiles, the API of the Windows patch sent to the RexxLA developers on 11 Dec 2026. The renderer takes a drag of local files on a subscribed dialog (DROPFILES), edits included, and sends the point, the control under it and the paths. oodWeb.cls has no connectDropFiles yet: proposals/oodWeb-v0.37.0-dropfiles.patch gives it (for the ooDialog/WASM chat, with REQ-00010291), and t45_dropfiles tests it; with the patch the suite is 89 of 89 offscreen and on xcb. Kit 0.9 carries the patch, labelled; kit tools: oodrun copies the files a program requires from beside it, kittest --only WORD. Not done: a drop from a real file manager. Before, in v0.21.0: ooPaint, the natural-media paint demo built only from ooDialog's classes (demos/oopaint), runs on Linux: t42_oopaint and t43_oopaint_tools pass (the demo, strokes, undo, pigment against light mixing counted on the canvas, watercolour, layers, opacity, eraser, palette knife, save and open, SVG), in a suite group with demos/oopaint as the tree. Batched drawing (oodialog-wasm v0.37.0): gdiBatch, the 20th message, does a frame's drawing calls in one call on Qt's thread, so a frame drawn between getDC and freeDC appears whole (t44_gdibatch). Up-down acceleration (t41_udaccel); a push button's image list drawn by state with its alignment and margins (upstream imageButton). One renderer fault found by ooPaint and fixed: a list box sent LBN_SELCHANGE for the program's own selection. The sweep: 99 of 122 shown (unchanged); the 20 errors are winsystm.cls (18) and OLE (2). Linux kit 0.8. Before, in v0.20.0: the dialog's ACTIVATE, HELP (F1), RESIZING (answered with op sizing), MOVE and POSCHANGED, as oodialog-wasm v0.35.0 produces them (t39_dlgevents passes with the page's own expected output; upstream's dlgAreaUDemoThree, up14, holds its minimum size); tool bars draw their HOT, DISABLED and PRESSED image lists (t40_ilmore); LB_SETITEMHEIGHT and LB_GETITEMHEIGHT. On 10 Dec 2026 Tom told this chat to deal with the sample failures v0.19.0 had listed for the ooDialog/WASM chat, not to relay them. They were fixed where they were: four in oodialog-wasm (v0.35.1, commit 616cd54, by Claude (Opus 5.5): an empty BinaryMenuBar~new(.nil, id) asked for a resource reader; a menu item with id IDOK connected to a method the dialog has not did nothing; il_handle overflowed numeric digits 9; LB_GETITEMHEIGHT was unanswered) and one in alchemy's resource reader (oorexx_win_resources v0.3, commit 3eae27f4 on the PR #146 branch: TOOLBAR, STATUSBAR and REBAR kinds). Upstream's toolBar, customizeToolBar, BinaryMenuBar, employe9menuDyn and imageButton now come up; the page's suite has tests for three of them (up15/BinaryMenuBar, up15/imageButton, up2/employe9menuDyn), which pass on the page and here. The sweep of upstream's samples: 99 of 122 shown (was 94); the 20 errors left are winsystm.cls (18) and OLE (2), Windows itself. Linux kit 0.7. Before, in v0.19.0: the date and time picker is drawn by the renderer as the page draws its own from v0.34.0 (format strings with callback fields, field keys, SHOWNONE, UPDOWN, CANPARSE, a drop-down calendar; t38_dtpevents and upstream's fiscalReports and userStringDTP). A program's .dll and .res resources work with oodWeb.cls unchanged: src/host/oodWeb.cls stands where ooDialog.cls looks, requires the real oodWeb.cls in ood/ and gives .oodn the renderer's reader before the program starts. A push button's image list is drawn, so upstream's AnimalGame shows its animals. The sweep of upstream's samples: 94 of 122 shown (was 87). The Linux kit carries the whole suite (kittest --suite), so it can be run on a physical desktop. Before, in v0.18.x: New in v0.18.0: a list-view's and tree-view's events as upstream's DLL sends them (t37_lvtvevents): label editing with the EDIT style (F2, a click on the selected label, the edit messages; BEGINEDIT, editCancel, ENDEDIT), BEGINDRAG and BEGINRDRAG after 4 pixels, a list-view's info tips, a tree-view's KEYDOWN, the drop highlight and makeFirstVisible. Upstream's defTreeDragHandler, unchanged, moves a tree item (up12/PropertySheetDemo). Two old faults found: a page's (child dialog's) tool tips never worked, and a list-view scrolled sideways on a click, which v0.33.0's BEGINSCROLL made a program hear. The resource reader is oorexx_win_resources v0.2 (alchemy PR #146), which answers resourceData: with it and the proposals patch upstream's AnimalGame comes up on Linux. Linux kit 0.4. On 10 Dec 2026 Tom ran kit 0.4 on his own Linux machine's display (not Xvfb): kittest --desktop on xcb, 13 of 13, the first run of the renderer on a physical display. v0.18.1: a press that begins a drag no longer selects (a tree-view selects on the release of a click that did not drag; a list-view draws the program's selection, and a press no longer counts as a keyboard move in it). In v0.17.0: pictures from image lists (up11/icons, v0.30.0): a control's NORMAL, SMALL and STATE lists, rows of image, x, y, width, height and (v0.32.0) a mask colour, drawn in list-view rows, tree items (and their selected picture), tabs, tool bar buttons and status bar parts. The ICON, SMALLICON and LIST views of a list-view are laid out (t35_imagelists, v0.32.0) by a QListView over the list-view's own tree widget, on its model and selection. STATE pictures: check boxes drawn from a STATE list, list-view state images, tree-view state pictures. The tab owner dialog from a .rc (up11/tabOwnerDemoRc), MonthCalendar getGridInfo (t34_gridinfo, mc.grid), and pictures from a real .dll (res/t36_resimage) also pass. The KDE icons are a fifth host file, dist/oodKdeIcons.txt. Two tests compare with a Qt expect file (tests/steps/NAME.qt.expect), each for a written reason: t34 (Qt's calendar grid starts a week earlier) and tabOwnerDemoRc (the samples here have its initDialog traces commented out; the page runs ooRexx trunk r13513's). The Linux kit is at 0.3 (qt6.linux-kit). In v0.16.0: the KDE Breeze icons that oodWeb uses for Windows' system images (t31_kdeimages): an image given as image/svg+xml is kept as SVG and drawn at the size it is shown, and a message box takes the KDE icon of its kind; this needs Qt's svg image plugin at run time (Debian/Ubuntu libqt6svg6), not to build. The tab owner dialog (t32_tabowner): TCM_SETCURFOCUS sends SELCHANGING and SELCHANGE. The program's own controls in a file dialog (t33_customize): read-only edits are drawn greyed. The sources now carry the Common Public License v1.0, ooDialog's own licence (see qt6.licence). The Linux kit (qt6.linux-kit) is at 0.2: this renderer, oodialog-wasm aa4cd70 and the ooDialog Designer v0.24. In v0.15.0: scroll bars (SCROLLBAR, sb.* ops, SB events; t26), property sheet pages inserted and removed while shown (t27), scattered natives (t28: list box hit tests, list-view column changes and alignment, tab rectangles, track bar selection, key state, group box title alignment, childAt, tool tip colours, margin and size), popupAsChild sheets (t29), user messages and the notifications every control has (t30), and the page calls keyDown and topDialog. In v0.14.0: the re-bar (REBAR, rb.* ops; t25_rebar) and a dialog kept within reach (t24_fit): moved into the screen's free area at first show and when that area changes; a desktop window is not scaled, so one larger than the area goes to its top left. In v0.13.0: the tool bar (TOOLBAR, tb.* ops; t23_toolbar), custom draw of list-views and tree-views (cd.on, CD ROWS events, cd.paint; upstream customDrawListview.rex with 1,000 rows and treeViewCustomDraw.rex, unchanged, as up10), tv.kids and tv.order (sortChildrenCB), lv.insRow answering the uid, and data file names in strings for the runner's Windows names (oodfiles.js 0.2.0). In v0.12.0: the standby printer of v0.20.0 (deliver: the file is written to a folder and shown in a window with Print through CUPS lp, Open through xdg-open, Save and Close; a PDF shows as pages through pdftoppm; test print/t19_print, run with --pdfkit, the PDF classes oodialog-wasm's tools/oodpdfkit.rex collects); and v0.21.0's natives: the status bar (STATUSBAR, sb.* ops; t22_statusbar), windowAt, list-view rows by uid (t20_lvrows), edit lines, cue banners, tab sizes, padding, tab stops, item uids and row heights (t21_natives), the dialog's own colour, and the focused control's id in a KEY event. The build now needs Qt6 PrintSupport. In v0.11.0: KEY events with Windows virtual-key codes (demo/calckeys), and three demo samples checked with real X input through xdotool. In v0.10.0: pagedTab. In v0.9.0: tool tips. In v0.8.0: the month calendar, ResizingAdmin. The suite is the browser harness's tests, with their .steps and .expect files, plus the three programs the ooDialog Designer generates (Calculator, Contacts, Gadgets), used unchanged as a contract test. Every one of upstream's sample programs was also started with nothing clicked: against v0.33.0 (offscreen) 87 of 122 programs showed their dialog (86 against v0.22.0 and v0.23.0, 84 against v0.19.0 to v0.21.0). 32 errors remain, all in oodWeb.cls's scope; none is in the renderer: winsystm.cls 19, resource reader not set 9, ooDialog native functions oodWeb does not have yet 2 (RI_INIT, CDI_INIT), other 2. Since 15 Nov 2026 this chat owns Linux ooDialog (Tom's rule). Earlier branches and their oodialog-wasm bases: v0.21 16f76f0, v0.20 616cd54, v0.19 87afc79, v0.18 02c3f90, v0.17 fc73f43, v0.16 c1c6bf1, v0.15 e2e7899, v0.14 191da5a, v0.13 d15b927, v0.12 be78d99, v0.2 2c861d8, v0.3 23d57b2, v0.4 155e1b0, v0.5 1d89981, v0.6 0e0e744, v0.7 fc16dfb, v0.8 2423db8, v0.9 71f3590, v0.10 ee4b515, v0.11 aad1631.",
+  "invariants": [
+    "A pass count is only quoted with the oodialog-wasm commit it was run against and the platform (offscreen or xcb).",
+    "The sweep is a coverage check, not a test: a program that shows its dialog may still draw wrongly.",
+    "Not done yet by this chat: the whole suite on a physical desktop. Tom ran kit 0.4's tests on his own display (13 of 13, 10 Dec 2026); the suite's X runs here are on Xvfb."
+  ],
+  "related": [
+    "qt6.testing",
+    "qt6.oodweb-proposals",
+    "qt6.continuation",
+    "qt6.linux-kit",
+    "qt6.licence"
+  ],
+  "provenance": [
+    {
+      "member": "oodialog-qt6/README.md",
+      "find": "## State on 11 Dec 2026 (v0.22.0): files dropped from the desktop",
+      "lines": 12,
+      "claim": "v0.22.0: connectDropFiles on Qt, the oodWeb proposal patch, t45, kit tools."
+    },
+    {
+      "member": "oodialog-qt6/README.md",
+      "find": "## State on 11 Dec 2026 (v0.21.0)",
+      "lines": 20,
+      "claim": "v0.21.0: the suite, ooPaint, batched drawing, button pictures, the list box fault, lessons."
+    },
+    {
+      "member": "oodialog-qt6/README.md",
+      "find": "## State on 10 Dec 2026 (v0.20.0)",
+      "lines": 17,
+      "claim": "v0.20.0: the suite, the dialog's events, the five faults fixed in oodialog-wasm v0.35.1 and the reader, the sweep, lessons."
+    },
+    {
+      "member": "oodialog-qt6/README.md",
+      "find": "## State on 10 Dec 2026 (v0.19.0)",
+      "lines": 17,
+      "claim": "v0.19.0: the suite, the picker, the host oodWeb.cls, button image lists, the sweep, lessons."
+    },
+    {
+      "member": "oodialog-qt6/README.md",
+      "find": "## 10 Dec 2026: v0.18.1, and the first run on a desktop",
+      "lines": 9,
+      "claim": "Tom's desktop run of kit 0.4; v0.18.1."
+    },
+    {
+      "member": "oodialog-qt6/README.md",
+      "find": "## State on 10 Dec 2026 (v0.18.0)",
+      "lines": 16,
+      "claim": "74 of 74 offscreen and on xcb against 02c3f90 (v0.33.0); what is new; lessons."
+    },
+    {
+      "member": "oodialog-qt6/README.md",
+      "find": "**Real X input (17 Nov 2026, v0.11.0).**",
+      "lines": 5,
+      "claim": "Three demo samples driven by real X input."
+    },
+    {
+      "member": "oodialog-qt6/README.md",
+      "find": "**84 of 122 programs show their dialog with no Rexx error**",
+      "lines": 8,
+      "claim": "Sweep result and the causes of the 34 errors."
+    },
+    {
+      "member": "oodialog-qt6/sweep/sweep-2026-12-11-v0.37-offscreen.md",
+      "find": "**",
+      "lines": 1,
+      "claim": "The v0.37.0 sweep (offscreen)."
+    },
+    {
+      "member": "oodialog-qt6/briefs/DESKTOP_RUN_BRIEF_20261119.md",
+      "find": "# Brief: run the ooDialog Qt6 suite",
+      "lines": 1,
+      "claim": "The desktop-run brief for v0.12."
+    },
+    {
+      "member": "oodialog-qt6/README.md",
+      "find": "## Not yet",
+      "lines": 4,
+      "claim": "What is not done."
+    }
+  ]
+}
