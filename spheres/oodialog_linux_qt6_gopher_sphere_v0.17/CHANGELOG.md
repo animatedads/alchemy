@@ -3,7 +3,7 @@
 ## 0.17 — 2026-12-11
 
 - Renderer v0.22.0 (branch `oodialog-qt6-v0.22`, commit `33c031c`) on oodialog-wasm `16f76f0`: files dropped from the desktop (DROPFILES) for the proposed ooDialog connectDropFiles, asked by the Designer chat (REQ-00010293, answered REQ-00010349); the oodWeb side as a proposal patch; t45_dropfiles; the player's dropfiles step. 89 of 89 with the patch, offscreen and on xcb.
-- Kit 0.9 (with the patch, labelled); oodrun and kittest --only. Tom ran the first real drop on it (KDE Plasma, Dolphin): right ids, full paths, the edit left empty.
+- Kit 0.9 (with the patch, labelled); oodrun and kittest --only. Tom ran the first real drops on it (KDE Plasma, Dolphin; XWayland and native Wayland): right ids, full paths, the edit left empty.
 - Updated: current state, renderer contract, oodWeb proposals, testing, Linux kit.
 
 ## 0.16 — 2026-12-11
