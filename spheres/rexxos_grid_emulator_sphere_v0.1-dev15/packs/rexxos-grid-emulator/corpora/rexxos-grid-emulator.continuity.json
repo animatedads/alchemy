@@ -1,0 +1,100 @@
+{
+ "kind": "corpus",
+ "id": "rexxos-grid-emulator.continuity",
+ "sphere": "rexxos-grid-emulator",
+ "title": "grid emulator decisions",
+ "records": [
+  {
+   "topic": "names",
+   "rule": "An MI is told names, never addresses: Tom Dyer, 9 Dec 2026 (\"WHERE and WHAT IP ADDRESS ... is irrelevant\")."
+  },
+  {
+   "topic": "test",
+   "rule": "A scenario is a test: EXPECT lines decide the exit code (Cornerman feature 8)."
+  },
+  {
+   "topic": "residency",
+   "rule": "UK-RESIDENT data never stored or held on a non-UK MI; checked by hub, MI, placement and audit (Tom Dyer, 9 Dec 2026)."
+  },
+  {
+   "topic": "backup",
+   "rule": "The backup holds state and runs nothing; promotion is from the last commit at epoch+1."
+  },
+  {
+   "topic": "fence",
+   "rule": "A returning deposed live is fenced by epoch and stands down."
+  },
+  {
+   "topic": "core",
+   "rule": "RTO2 core dev6 rolls the replay sequence back with the state on promotion; found by this emulator."
+  },
+  {
+   "topic": "logging",
+   "rule": "Every line goes through oorexx_logging v0.7."
+  },
+  {
+   "topic": "crypto",
+   "rule": "Crypto through the Foreign Runtime provider foreign.openssl.crypto (standing rule 2)."
+  },
+  {
+   "topic": "joberror",
+   "rule": "A job that raises is a JOB ERROR; the backup stands down; the scenario fails unless it expects it (Cornerman chat, merged dev5)."
+  },
+  {
+   "topic": "owner",
+   "rule": "From dev5 the grid chat builds and submits the emulator; changes come as requests on lane grid-emulator."
+  },
+  {
+   "topic": "bulldozer",
+   "rule": "A whole site destroyed without warning loses no committed work; the job finishes elsewhere with no recovery code in it (Tom Dyer, 10 Dec 2026)."
+  },
+  {
+   "topic": "wal",
+   "rule": "Intent journalled to a backup in another site before storage is touched; writes idempotent by name and digest."
+  },
+  {
+   "topic": "sovereignty",
+   "rule": "No lawful recovery site: the job is SUSPENDED, never moved out of its zone."
+  },
+  {
+   "topic": "incarnation",
+   "rule": "A storage location belongs to a node incarnation; a rebuilt site holds nothing."
+  },
+  {
+   "topic": "service",
+   "rule": "A resident service answers by a stable name; an external effect is never repeated, its request is answered UNCERTAIN (dev9)."
+  },
+  {
+   "topic": "servicestore",
+   "rule": "A service write is an immutable object at two sites before the result that points at it is journalled (dev10)."
+  },
+  {
+   "topic": "routing",
+   "rule": "Frames cross MUs by route; every hop is lawful for the label (dev11)."
+  },
+  {
+   "topic": "storerelay",
+   "rule": "Durable writes survive relay loss mid-write; no UK route means no output (dev12)."
+  },
+  {
+   "topic": "virtual",
+   "rule": "A virtual run is deterministic: same scenario, seed and input journal give a byte-identical log (dev13)."
+  },
+  {
+   "topic": "lpar",
+   "rule": "A grid can run as a service of a grid: its state is its input journal; a takeover rebuilds it at the same turn (dev14)."
+  },
+  {
+   "topic": "currentbackup",
+   "rule": "Only the current backup in the service table takes over; a replaced backup never promotes (dev14)."
+  },
+  {
+   "topic": "quorum",
+   "rule": "No takeover and no new work without a majority of MI-bearing MUs; the service table is per MU and partitions with the network (dev15)."
+  },
+  {
+   "topic": "credits",
+   "rule": "Architecture Tom Dyer; coding dev1 to dev8 and dev10 to dev15 Claude (Opus 5.5), dev9 Claude (Fable 5.2)."
+  }
+ ]
+}
