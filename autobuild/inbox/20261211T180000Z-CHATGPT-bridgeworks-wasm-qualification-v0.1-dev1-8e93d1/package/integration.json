@@ -1,0 +1,24 @@
+{
+  "schema": "alchemy.autobuild.integration/0.3",
+  "package": {
+    "name": "bridgeworks_wasm_qualification",
+    "version": "0.1-dev1",
+    "kind": "oorexx"
+  },
+  "tests": [
+    {
+      "name": "bridgeworks-wasm-browser-screenshots",
+      "argv": [
+        "sh",
+        "run_wasm.sh"
+      ],
+      "timeout_seconds": 900
+    }
+  ],
+  "publish": {
+    "tree": {
+      "source": ".",
+      "path": "packages/bridgeworks_wasm_qualification_v0.1-dev1"
+    }
+  }
+}
