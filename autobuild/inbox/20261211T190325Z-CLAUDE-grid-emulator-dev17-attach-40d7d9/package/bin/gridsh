@@ -1,0 +1,14 @@
+#!/usr/bin/env bash
+# gridsh PORT KEYFILE ROLE -- sets the estate paths and runs bin/gridsh.rex (dev17: attach to a running grid).
+# Architecture: Tom Dyer.  Coding: Claude (Opus 5.5), 9 Dec 2026.
+#   REPO_ROOT   estate repository (default: two folders above this package)
+set -euo pipefail
+PKG="$(cd "$(dirname "$0")/.." && pwd)"
+export GRID_PKG="$PKG"      # dev14: where a nested grid (GridLparHost) finds this emulator
+REPO_ROOT="${REPO_ROOT:-$(cd "$PKG/../.." && pwd)}"
+P="$REPO_ROOT/packages"
+Q="$P/oorexx_queue_fabric_v0.9-dev8/src:$P/oorexx_storage_fabric_v0.1-dev23/src:$P/alchemy_objects_v0.8/src:$P/newshell_llm_v0.1-dev11/src"
+export REXX_PATH="$PKG/src:$PKG/bin:$P/alchemy_rto_core_v0.1-dev6/src:$P/oorexx_crypto_v0.8.6/src:$P/runtime_reference_v0.4/src:$P/oorexx_foreign_runtime_v0.22.6/rexx:$P/oorexx_logging_v0.7/src:$P/single_time_service_v0.10.1/src:$Q${REXX_PATH:+:$REXX_PATH}"
+export GRID_REXX="$(command -v "${REXX_BIN:-rexx}")"
+export LD_LIBRARY_PATH="$P/oorexx_foreign_runtime_v0.22.6/build:$P/oorexx_crypto_v0.8.6/native${LD_LIBRARY_PATH:+:$LD_LIBRARY_PATH}"
+exec "${REXX_BIN:-rexx}" "$PKG/bin/gridsh.rex" "$@"
