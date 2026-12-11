@@ -1,0 +1,50 @@
+{
+   "id": "qt6.licence",
+   "invariants": [
+      "Every new source file gets the header before its branch is pushed: rexx tools\/license.rex --check . must report 0 without.",
+      "Do not write a licence onto another chat's files (oodialog-wasm, the Designer, the alchemy packages): report the gap to its owner through Tom."
+   ],
+   "kind": "article",
+   "provenance": [
+      {
+         "artifact": "animatedads\/oorexx@c1c6bf1",
+         "claim": "The renderer's licence and what the kit carries.",
+         "line_end": 32,
+         "line_start": 28,
+         "member": "oodialog-qt6\/README.md",
+         "sha256": "eee466822354eab8f288160905bd230861276191a97a62bf9e78d30c24e17e2f"
+      },
+      {
+         "artifact": "animatedads\/oorexx@c1c6bf1",
+         "claim": "The tool and the header it puts on.",
+         "line_end": 49,
+         "line_start": 38,
+         "member": "oodialog-qt6\/tools\/license.rex",
+         "sha256": "c3397b60642aaf3e9759be23aea09e83e2ec5ec5090a2d6cfdd57e7fbc4b9a05"
+      },
+      {
+         "artifact": "animatedads\/oorexx@c1c6bf1",
+         "claim": "The licence text.",
+         "line_end": 1,
+         "line_start": 1,
+         "member": "oodialog-qt6\/CPLv1.0.txt",
+         "sha256": "767ea7e0f52b86a00341d7d57a2d7cddd5274816d244ac49a93e37b129e413d7"
+      },
+      {
+         "artifact": "animatedads\/oorexx@c1c6bf1",
+         "claim": "The kit README's licence section.",
+         "line_end": 125,
+         "line_start": 123,
+         "member": "oodialog-qt6\/kit\/README.md",
+         "sha256": "73dfd40f74fca5f047cbcb0fec96ba3a73aaac8d89e12611b4496169f343254a"
+      }
+   ],
+   "related": [
+      "qt6.linux-kit",
+      "qt6.continuation"
+   ],
+   "sphere": "oodialog-linux-qt6",
+   "summary": "On 3 Dec 2026 Tom ruled that this work is under the same licence as the ooDialog code: the Common Public License Version 1.0, the licence of ooRexx and upstream ooDialog. CPLv1.0.txt is in oodialog-qt6\/. Every source file (.rex, .cls, .cpp, .h) carries upstream's header block, after a #! line if there is one, with the copyright line Copyright (c) 2026 Rexx Language Association. All rights reserved., as upstream's files and the files contributed to ooRexx since carry; CMakeLists.txt and .steps files carry a three-line # form of the same terms. tools\/license.rex puts the header on (rexx tools\/license.rex [--year YYYY] DIR...) and checks for it (--check); it takes the header from its own source, so the text lives in one place. On v0.16.0: 61 source files, 0 without. The copyright holder (RexxLA) follows upstream practice; Tom can change it, and license.rex would then need only its own header edited and a rerun on files that do not yet name the CPL (it skips files that already do, so a change of holder means editing those by hand or extending the tool). The Linux kit adds NOTICE.txt (written by tools\/mkkit.rex): the kit's own files are CPL; the KDE Breeze icons that oodialog-wasm uses are LGPL-3.0-or-later (COPYING-ICONS is carried); the ooRexx\/WASM runtime in the Designer page is CPL and Apache; the Rexx Parser is Apache 2.0; polygon-clipping is MIT. Not stated: oodialog-wasm itself has no licence file or headers, and the alchemy packages in the kit state none; both are listed in NOTICE.txt as not stated, for their owners to settle.",
+   "title": "Licence: the Common Public License v1.0, as ooDialog",
+   "version": "0.10"
+}
