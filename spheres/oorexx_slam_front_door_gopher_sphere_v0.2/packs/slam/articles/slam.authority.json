@@ -1,0 +1,34 @@
+{
+ "kind": "article",
+ "id": "slam.authority",
+ "sphere": "slam",
+ "version": "0.2",
+ "section": "architecture",
+ "title": "What SLAM decides, and what it does not",
+ "authority": "project-artifact",
+ "summary": "A SLAM result is evidence, not permission. No SLAM result by itself authorises deployment, security configuration, identity admission or service cutover. SlamComposer~run is exploratory and deliberately runs some incompatible paths to watch them fail; admit and runAdmitted are the fail-closed route, where a refused path returns BLOCKED with no result and nothing executed. Boston Crab's order checker says whether a recipient can resolve each reference; whether an order may be carried out is decided elsewhere (Legal Effect's rules of engagement, or SLAM 450's referee). Morals are not built into SLAM; a particular SLAM has them only when configured with them. When a SLAM cannot support an answer it says so (CANNOT TELL, NOT FULLY CHECKED, BLOCKED) instead of guessing.",
+ "invariants": [
+  "Evidence, not authority: no deployment or security decision rests on a SLAM result alone.",
+  "Fail closed: a refused path executes nothing.",
+  "Unknown is reported as unknown."
+ ],
+ "topics": [
+  "authority",
+  "fail-closed"
+ ],
+ "related": [
+  "slam.how-it-works"
+ ],
+ "provenance": [
+  {
+   "artifact": "spheres/oorexx_slam_sphere_v0.1/README.md",
+   "sha256": "e39224065a33d69661497d63ca80cff503ff3d5409c23787dc5e80729b00d81a",
+   "claim": "Execution gate and authority limits."
+  },
+  {
+   "artifact": "packages/oorexx_slam_bostoncrab_v0.59/README.md",
+   "sha256": "d997c14ea0eb301a0bc725578141fea3271e75a6a08f98ba04eb8d0bf4e29bf4",
+   "claim": "Order checker scope."
+  }
+ ]
+}
