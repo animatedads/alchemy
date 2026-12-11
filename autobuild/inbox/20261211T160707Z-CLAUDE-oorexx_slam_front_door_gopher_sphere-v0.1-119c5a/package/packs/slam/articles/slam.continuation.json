@@ -1,0 +1,39 @@
+{
+ "kind": "article",
+ "id": "slam.continuation",
+ "sphere": "slam",
+ "version": "0.1",
+ "section": "continuation",
+ "title": "Open: what the documentation still needs, and who owns it",
+ "authority": "project-artifact",
+ "summary": "Found on 11 December 2026 by reading SLAM as a newcomer (prompted by Meta Muse's confusion). (a) Core SLAM's own sphere (spheres/oorexx_slam_sphere_v0.1) is a 25-line README with no sphere pack, so sphere.list does not show it: owner lanes slam and slam-family. (b) The core README is a 1,076-line dated diary; Run is at line 1026 and there is no opening paragraph saying what SLAM is. Proposal: a short opening with START_HERE.md's three routes, and the dated sections moved to HISTORY.md: owners slam and slam-family. oorexx_slam_v0.1r2 (Autobuild PASS 20261211T160555Z-43937d66fc30-db6e4032) adds START_HERE.md and a pointer only. (c) 18 of the core package's 26 READMEs are Power SLAM harbour work, sharing a root with the code reader: proposal to move them under their own folder or package, owner power-slam-harbour. (d) Only Sleeper Hold has an MCP broker (slam.api). (e) Top Rope, Knowledge Field and Sleeper Hold's packages are not linked to a lane, and several members have no listed sphere. This sphere is updated when a member is added or moves; requests to lane boston-crab.",
+ "invariants": [
+  "Every open item names an owner lane.",
+  "This sphere edits no member's code or documentation; it routes."
+ ],
+ "topics": [
+  "open",
+  "owners"
+ ],
+ "related": [
+  "slam.family",
+  "slam.api"
+ ],
+ "provenance": [
+  {
+   "artifact": "spheres/oorexx_slam_sphere_v0.1/README.md",
+   "sha256": "e39224065a33d69661497d63ca80cff503ff3d5409c23787dc5e80729b00d81a",
+   "claim": "Core sphere: README only."
+  },
+  {
+   "artifact": "packages/oorexx_slam_v0.1r2/README.md",
+   "sha256": "fa5fbcd450394d760343ab3fea652916f6fae8eee85a3241998ade51e97d4d58",
+   "claim": "Core README structure."
+  },
+  {
+   "artifact": "packages/oorexx_slam_v0.1r2/README_POWER_SLAM_HARBOUR.md",
+   "sha256": "717b28d7dcfb00bb4c0a75b3208798cf77425ef5795fc46df987e977a209c456",
+   "claim": "Power SLAM files in the core root."
+  }
+ ]
+}

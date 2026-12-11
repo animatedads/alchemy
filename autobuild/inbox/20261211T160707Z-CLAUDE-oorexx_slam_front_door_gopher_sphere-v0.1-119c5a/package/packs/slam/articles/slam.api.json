@@ -1,0 +1,40 @@
+{
+ "kind": "article",
+ "id": "slam.api",
+ "sphere": "slam",
+ "version": "0.1",
+ "section": "interfaces",
+ "title": "Request API and standards: what exists and what is missing",
+ "authority": "project-artifact",
+ "summary": "The estate already speaks the standard: the ooRexx MCP service (oorexx_mcp_service_v0.2-dev9) terminates MCP JSON-RPC over Streamable HTTP and passes each call to a broker by dispatch(operation, args, actorId). Sleeper Hold v0.3 has such a broker with five tools (hold.check, hold.reframe, slot.store, slot.search, slot.recall). Cornerman dev18 puts that behind OAuth for MCP clients and a web door, and will run as cornerman.rasenfalcon.com (not yet live). Missing: no other member has a broker, so core SLAM, Body Slam, Piledriver, Boston Crab, Top Rope and the rest cannot be reached by any standard client. The fitting design is one broker per member, on the same dispatch contract, exposing what each already does as tools, for example code ingest and follows, estate blast, log read, order check, story read. A chat-completions endpoint is the wrong shape: a SLAM returns structured evidence with a tier, not free text, though an LLM front could route a chat request to the right SLAM tool.",
+ "invariants": [
+  "Standard first: a SLAM is exposed as MCP tools through the estate MCP service, not by a private protocol.",
+  "A SLAM tool returns structured evidence with its tier; flattening to text happens as late as possible."
+ ],
+ "topics": [
+  "api",
+  "mcp",
+  "standards"
+ ],
+ "related": [
+  "slam.use",
+  "slam.start"
+ ],
+ "provenance": [
+  {
+   "artifact": "packages/oorexx_mcp_service_v0.2-dev9/README.md",
+   "sha256": "90710d883711514f113ed7efd0bd6751fad050deb8d8d4cc1d11263546ef3f12",
+   "claim": "MCP JSON-RPC and Streamable HTTP."
+  },
+  {
+   "artifact": "packages/oorexx_slam_sleeperhold_v0.3/README.md",
+   "sha256": "e77a4eaa880c237eafd771954c13ba6cf581827a6bb9280e44e169d730bed9f0",
+   "claim": "The five-tool MCP broker."
+  },
+  {
+   "artifact": "packages/oorexx_cornerman_v0.1-dev18/README.md",
+   "sha256": "95814a7d7805b81927fd7205c6af9ada0653da8b03743321efb96cafe91684dd",
+   "claim": "OAuth for MCP clients, web door, not yet deployed."
+  }
+ ]
+}
