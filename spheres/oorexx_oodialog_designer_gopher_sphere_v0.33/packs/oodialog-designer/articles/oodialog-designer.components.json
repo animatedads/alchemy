@@ -1,0 +1,97 @@
+{
+  "kind": "article",
+  "id": "oodialog-designer.components",
+  "sphere": "oodialog-designer",
+  "version": "0.6",
+  "section": "integration",
+  "title": "The native designer: the kit and OodStudio (phases 1 to 3)",
+  "authority": "project-artifact",
+  "topics": [
+    "ImageList",
+    "OodCodeFlow",
+    "OodTraceSink",
+    "breakpoints",
+    "code editor",
+    "event code",
+    "form canvas",
+    "icons.rex",
+    "main window",
+    "native designer",
+    "oodstudio",
+    "owner-drawn",
+    "palette",
+    "phase 1",
+    "phase 2",
+    "phase 3",
+    "plan",
+    "property grid",
+    "run",
+    "splitter",
+    "studio",
+    "surface",
+    "trace",
+    "tree icons",
+    "tree labels",
+    "tree view"
+  ],
+  "related": [
+    "oodialog-designer.richedit",
+    "oodialog-designer.flowchart",
+    "oodialog-designer.build-and-test"
+  ],
+  "provenance": [
+    {
+      "artifact": "animatedads/oorexx@a3b64ae:oodialog-designer/docs/COMPONENTS.md",
+      "sha256": "1b2010c54a86c9edb8a5dd9235c5cbc937206910d5c671649aca90395a1769bd",
+      "claim": "Kit v0.1 in designer v0.36 (submitted as 20261211T154036Z-CLAUDE-oorexx_oodialog_designer-v0.36-78657d)."
+    },
+    {
+      "artifact": "animatedads/oorexx@eea1b47:oodialog-designer/docs/STUDIO.md",
+      "sha256": "9b45e8578cafcb4e796669594e9e38558f0b0f5b01fc069b784e2889b93c52dc",
+      "claim": "OodStudio phase 1 in designer v0.37 (submitted as 20261211T165148Z-CLAUDE-oorexx_oodialog_designer-v0.37-01d987)."
+    },
+    {
+      "artifact": "animatedads/oorexx@a0c40dd:oodialog-designer/docs/STUDIO.md",
+      "sha256": "7e45535d5f0c7758802ca8bfac435852002f699b314ef4c8c18998fedb244cf8",
+      "claim": "OodStudio phase 2 in designer v0.38 (submitted as 20261211T171308Z-CLAUDE-oorexx_oodialog_designer-v0.38-82a486)."
+    },
+    {
+      "artifact": "animatedads/oorexx@579cd09:oodialog-designer/docs/STUDIO.md",
+      "sha256": "1e4832ee23dbe9ebb3a8a3c1c8ffe89b2e337b35f6f01323832f670a33936d80",
+      "claim": "OodStudio phase 3 in designer v0.39 (submitted as 20261211T174100Z-CLAUDE-oorexx_oodialog_designer-v0.39-699a79)."
+    },
+    {
+      "artifact": "animatedads/oorexx@579cd09:oodialog-designer/src/OodCodeFlow.cls",
+      "sha256": "8f2ad73cb654f01237f49dc53860d3e5ad47630bb2c7081cf1c87d9584b40f53",
+      "claim": "OodCodeFlow (code to OodFlowGraph) and OodTraceSink."
+    },
+    {
+      "artifact": "animatedads/oorexx@76f49f2:oodialog-designer/docs/STUDIO.md",
+      "sha256": "d868ec2726577129fdb91d3c9772af8b1b4361b9bec29e6fdb3b4a0bdfce2f64",
+      "claim": "The studio tree made plainer in designer v0.40 (submitted as 20261211T175410Z-CLAUDE-oorexx_oodialog_designer-v0.40-69b7fa)."
+    },
+    {
+      "artifact": "animatedads/oorexx@4eb341e:oodialog-designer/tools/icons.rex",
+      "sha256": "d1385d562ed6992463c57f72aba4f8ab33187b23a0de0fecd70a8be3cb79b5b1",
+      "claim": "The studio tree pictures, designer v0.41 (submitted as 20261211T182823Z-CLAUDE-oorexx_oodialog_designer-v0.41-26fb5e)."
+    }
+  ],
+  "summary": "Tom Dyer (11 Dec 2026): move the designer's UI to native ooDialog. Plan (docs/NATIVE_PLAN.md, drawn by OodFlowChart in shots/native_plan_qt6.png): a second front end in ooDialog calling the same ~35 OodDesign methods the page uses; phases 1 main window/palette/form/properties, 2 code tree + OodRichEdit, 3 run/trace + OodFlowChart, 4 the smaller dialogs, 5 the page becomes a launcher. Kit v0.1 (designer v0.36, docs/COMPONENTS.md): src/OodSurface.cls (OodSurfaceControl base: paint(gfx,w,h), mouseDown/Move/Up(x,y,keys), doubleClick, rightClick, wheel, key(code,shift,control,alt), typed, setFocused, takeEscape; OodGfx fill/frame/line/box/ellipse/text/textIn/fitText with OodGfxCache; OodSurfaceLink redraw/size/capture/release/setCursor/focus); src/OodSurfaceDlg.cls (requires ooDialog.cls: OodSurfaceHost defineSurface(id,x,y,cx,cy,name,proxyId)/attachSurface(id,control,proxyId), surfacesMoved, surfaceToClient; OodSplitterHost defineSplitBar(id,name)/attachSplitter(sp); OodPropertyGridHost definePropertyGrid(id,x,y,cx,cy,proxyId,editId,comboId,barId,name)/attachPropertyGrid(id,grid)); src/OodSplitter.cls (OodSplitPane add(item,x,y,w,h,anchors LTRB)/fill; OodSplit(direction V|H, first, second, position px or fraction, barId) keep FIRST|SECOND|RATIO, minFirst/minSecond, barSize 6; OodSplitter margins, listener splitMoved, host redraws surfaces after each layout); src/OodPropertyGrid.cls (OodProperty name label kind TEXT|NUMBER|CHOICE|BOOL|COLOUR value category choices value=label readOnly help min max data; pluggable editors via setEditor; listener propertyChanging may refuse (.false or a reason), propertyChanged, propertySelected); src/OodFormCanvas.cls (OodCanvasModel formW formH title items; OodCanvasItem id kind x y w h text locked; unitX 1.5 unitY 1.625 originX originY grid 4; listener canvasChanging may refuse MOVE/RESIZE/FORM/ALIGN, canvasChanged, canvasSelected, canvasOpen, canvasDelete, canvasMenu, canvasDrop; align/nudge/grow; pluggable painters, OodClassicPainter for the catalogue kinds). Tests: t17_components 65 checks (run_all); tests/ood/ns01_shell (canvas + grid + splitter) passes on ooDialog/WASM v0.36.0 and Qt6 v0.17.0 with one steps file; with re01-03 and fc01-03, 7/7 on both. PHASE 1 (designer v0.37, docs/STUDIO.md): rexx src/oodstudio.rex [designer program] opens OodStudio (src/OodStudio.cls), a UserDialog inheriting OodSurfaceHost OodSplitterHost OodPropertyGridHost: menu bar via UserMenuBar (File New/Open/Save/Save as/Exit, Edit Delete/Select all, Layout align/same size/snap, Help About), palette ListBox (catalogue order; SELCHANGE sets canvas~placeKind, the next click on the form drops it via canvasDrop -> design~addControl; DBLCLK adds at 8,8; non-visual kinds added at once), OodFormCanvas (changes -> design~setGeometry, then bridge~syncModel), OodPropertyGrid (properties from design~propNames with OodUi labels prop.<key>; x y w h NUMBER, checked groupstart resizable erase enabled grayed BOOL as 1/0, role CHOICE; propertyChanging -> bridge~apply -> setProp/setGeometry, a refusal's condition message shown), splitters palette|form|grid, status line, title with * when dirty; Save writes design~generate (fileNameDialog for Open/Save as). src/OodStudioBridge.cls (no dialog): canvasModel, itemFor, syncModel, properties(name|form), apply(name, key, value), paletteKinds, kindLabel; tests/t18_studio.rex 17 checks. tests/ood/st01_studio: palette Check box, click on the form, set text in the grid, drag the button, File Save, File Exit, read back; PASS on ooDialog/WASM v0.36.0 and Qt6 v0.17.0 with one steps file (select .ood-dlg >> select[size] => Check box; click .ood-menubar >> text=File; click .ood-menu >> text=Save). PHASE 2 (designer v0.38): below the form, a TreeView (IDTREE 140; fillTree: Form <name> with its events, each control with its events, Methods with each method and (new method); treeMap handle -> (EVENT|METHOD|OWNER|METHODS|NEWMETHOD, name, event); an event with code marked *) and OodRichEdit (IDCODE 150, proxy 151, bars 152/153; oodUseRexx, scope~read(design~generate)). onTree SELCHANGED (id, old, oldData, new): an event selects its control on the canvas and openCode(target); canvasOpen opens a control's first event; (new method) asks an InputBox name, setMethod(name, 'return'). commitCode (setEventCode / setMethod, cleaned by the design) on switching, Save and Save as; closeCode on New/Open. Layout: palette | (form over (tree | editor)) | grid. Cancel: richEditTookEscape then surfaceTookEscape. tests/ood/st02_code: click .ood-dlg >> text=CLICKED in the tree, click in the editor, type, File Save, File Exit; PASS on ooDialog/WASM v0.36.0 and Qt6 v0.17.0 (the page's steps have no double click on a surface). PHASE 3 (designer v0.39): src/OodCodeFlow.cls (no dialog): .OodCodeFlow~new(code, methodName)~graph is an OodFlowGraph whose node ids are OodGraph's block numbers (S start, E end); body blocks follow each other; if/when DECISION (yes THEN, no ELSE/next); select -> first WHEN, WHEN no -> next WHEN / OTHERWISE body / next, OTHERWISE not drawn; DO with repetitor and LOOP: 'again' into body, body end back, 'done' out; plain DO is its body; return/exit/signal (not signal on/off) -> E; parse error -> one NOTE X. lineOf(id); blockAt(line) answers only body blocks (only they get probes). OodTraceSink: step(where,node,thread,text) keeps a directory WHERE NODE THREAD VARS (array of name=value), calls listener~traceStep(sink,n), and at a breakpoint listener~tracePaused(sink,n) on the program's thread; toggle/isBreak/breaksIn/clearBreaks keyed method|block; runToEnd; limit 5000 (dropped counted); changedAt(n). OodGraph's OodTraceFilter~extraLines: OodTraceProbe~step sends to .local['OOD.TRACE'] when set, else .js~page oodTrace as before (t02 unchanged). OodStudio (inherits OodFlowChartHost too): chart IDGRAPH 160 beside the editor (split V editor|graph, bar 124); step buttons IDPREV 131 / IDNEXT 132 right of the status line; Run menu (popup 305: Run 350, Trace 351, Toggle breakpoint 353, Clear breakpoints 354, Previous/Next step 356/357, End the trace 358). startRun: commitCode, catchRefusal, generate (with OodTraceFilter for Trace), .local['OOD.TRACE'] = sink, self~start('runProgram', src, name, traced): .Routine~new(name, lines)~call. Breakpoint: tracePaused executes OodTraceBreakDlg (variables, * changed; Continue = IDOK; Run to the end sets runToEnd) on the program's thread, because on the page the program's dialog is modal over the studio (on Qt it is not). After a trace: showStep(n) opens the step's method (targetOf), marks earlier steps VISITED and this CURRENT, caret to its line, variables read-only in the grid (categories Changed / Variables). Studio size stays 480x320: at 540x340 the page scales dialog units down to fit its viewport and st01's pixel steps missed. tests/t19_codeflow 22 checks; tests/ood/st03_trace PASS on ooDialog/WASM v0.36.0 and Qt6 v0.17.0. TREE (designer v0.40, at Tom's asking: '* does not look very user friendly'): events named in words from OodUi keys studio.ev.<EVENT> (Click, Double click, Opening, Key pressed; fallback: the name capitalised); owners '%1 (form)' / 'name (kind)'; an event or method with code is BOLD with its line count 'Click (3 lines)' (studio.tree.line/lines), without code plain; the open item follows the typing (OodStudio is a listener of the editor's buffer: bufferChanged -> markTree -> TreeView~modify(h, text, , , BOLD|NOTBOLD), only when the label changes); owners with code EXPANDED, others closed, and choosing an owner expands it. Steps choose tree items with the .ood-tv scope and unquoted text (.ood-dlg >> .ood-tv >> text=Click (5 lines)): the Qt runner's quoted text=\"X\" does not reach tree nodes. Editor 60% of its row beside the chart. PICTURES (designer v0.41): tools/icons.rex (ooRexx, no Python: shapes rect/poly/line/circle smoothed with 4x4 samples, written as 16x16 32-bit BGRA .ico with an AND mask) writes src/icons/{form,control,event,eventEmpty,methods,method,newMethod}.ico. OodStudio~treeImages: .ImageList~create(.Size~new(16,16), .Image~toID(ILC_COLOR32), 7, 0); .Image~getImage(location of OodStudio.cls || 'icons/' name '.ico', IMAGE_ICON, 16x16, LR_LOADFROMFILE); addIcon; tv~setImageList(il, TVSIL_NORMAL); any failure leaves icons empty and the tree as before. Items go in through treeAdd (sendWith ADD with the picture arguments left out when there is none) and markTree's modify the same way. Shows on ooDialog/WASM v0.36.0 and Qt6 v0.17.0 (Qt decodes the ICO data URL). Defect REQ-00010455 to oodialog_wasm: tv_modify stores new image indexes but does not send tv.icon, so the bolt's colour on the page and Qt changes only on the next rebuild.",
+  "invariants": [
+    "Move controls with moveTo + resizeTo, never setRect: an Edit's setRect is EM_SETRECT, its formatting rectangle (the page raised an error on a 4-number call).",
+    "All component methods are unguarded (as OodFlowChart): with guarded methods a paint arriving while another handler held the object's lock deadlocked in the page.",
+    "The host does not capture the mouse on a press; a control calls link~capture when a drag starts; every button release releases. Escape: the dialog gets an object-level cancel (setMethod, the saved instanceMethod('CANCEL') run with self~run) that asks each control's takeEscape first.",
+    "The page and Qt do not repaint an owner-drawn control after moveTo/resizeTo (Windows does): OodSplitter calls host~surfacesMoved after each layout.",
+    "On Qt, EM_SETSEL on a MULTILINE edit (QPlainTextEdit) is not handled, so select(1, n+1) leaves the caret at the start; ns01 presses Ctrl+A in the in-place editor. Reported to the Qt lane.",
+    "In the page, a click on another surface soon after a drag on a surface can be lost (its events go to the dragged surface); ns01 pauses 1.5 s. Reported to the ooDialog/WASM lane with traces.",
+    "The in-place Edit is MULTILINE WANTRETURN so Enter is a key, not the dialog's default button.",
+    "Escape (changed in v0.37): no object-level cancel. OodRichEditDlg (v0.34-v0.36) and OodSurfaceDlg gave the dialog a setMethod CANCEL that ran the class's cancel with self~run(method): that HANGS in ooRexx/WASM (reproduced in a 20-line dialog). forward class (super), forward class (self~class) and .Message~new(self, (name, scope)) from an object-level method either skip the class's own cancel or recurse. A dialog now writes: ::method cancel unguarded / if self~richEditTookEscape (or surfaceTookEscape) then return 0 / forward class (super). A menu's Exit calls cancelNow (past the controls).",
+    "OodPropertyGrid~clientOrigin: whoever places the grid sets its client-pixel origin; mapWindowPoints to a dialog with a menu bar was off in the page.",
+    "OodGfx~fitText never cuts inside a UTF-8 character (the page refuses invalid UTF-8 in a string sent to JavaScript).",
+    "Steps that open the grid's editor wait 0.8 s after Enter before typing: the editor opens from the key's handler.",
+    "A traced run in the studio is in-process: the generated program's OodTraceProbe finds the studio's sink through .local['OOD.TRACE']; never call OodFlowChart~reached from the studio (its gate would wait for a Continue the page's modal program window hides); breakpoints are the sink's, the chart only shows them.",
+    "OPEN: phase 4 (Libraries, Plugins, Strings, source control, binding settings); in the studio: the chart only rebuilt on open and run, no Stop for a running program, a bound design's data files not set up for a run, loop back edges can cross the next node (OodFlowLayout), Boston Crab findings, the event thread setting, undo; on the page the program's window is hidden while the breakpoint dialog is open; German texts to be checked; Windows never run.",
+    "Studio tree items are chosen in steps as '.ood-dlg >> .ood-tv >> text=LABEL' (unquoted): a quoted text=\"LABEL\" fails on the Qt runner (v0.17.0) for tree nodes, and an unscoped text=Click also matches the status line on the page.",
+    "Regenerate the tree pictures with 'rexx tools/icons.rex' (writes src/icons/); keep them .ico 32-bit with alpha: Windows ooDialog loads neither PNG nor alpha BMP in an image list, the page and Qt load .ico."
+  ]
+}
