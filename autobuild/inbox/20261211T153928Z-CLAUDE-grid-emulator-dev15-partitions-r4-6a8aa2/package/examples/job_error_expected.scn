@@ -1,0 +1,15 @@
+# job_error_expected.scn -- rexxos_grid_emulator v0.1-dev2 regression (REQ-00009333).  Architecture: Tom Dyer.
+# Coding: Claude (Opus 5.5), Cornerman chat, 9 Dec 2026.
+# A scenario that EXPECTs a JOB ERROR: the job is reported STOPPED, not counted as a failure, and the run passes.
+MU MU-A uk-london
+MU MU-B uk-manchester
+MI MI1 MU-A
+MI MI2 MU-B
+LINK MU-A MU-B
+JOB E uk-london StepJob.cls StepJob step_raise.csv ANY 1 2
+TIMEOUT 60
+EXPECT JOB ERROR E.P1 step 1 88.900: JOB_TEST_RAISE
+EXPECT STOPPED E by JOB ERROR in E.P1
+EXPECT FAILED E.P1 on
+EXPECT-NOT PROMOTED: now RUNNING E.P1
+EXPECT-NOT FAIL E
