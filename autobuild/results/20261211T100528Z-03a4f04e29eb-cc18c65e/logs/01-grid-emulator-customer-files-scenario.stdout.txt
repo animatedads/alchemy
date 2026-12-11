@@ -1,0 +1,236 @@
+== scenario customer_files.scn
+EXPECT ok       PASS J1 ANY
+EXPECT ok       PASS J2 UK-RESIDENT
+EXPECT ok       PROMOTED: now RUNNING J2.P1
+EXPECT ok       PROMOTED: now RUNNING J1.P1
+EXPECT ok       RTO_FENCED
+EXPECT ok       stands down
+EXPECT ok       REVIVE MI1
+EXPECT ok       COMBINED J1 + J2 at uk-london (USD, rate 1.34), result UK-RESIDENT
+EXPECT ok       REFUSED STORE-PROBE PROBE UK-RESIDENT from PROBE to MI3
+EXPECT ok       PROBE UK-RESIDENT on MI5 delivered
+EXPECT ok       AUDIT UK-RESIDENT items on non-UK MIs: 0
+EXPECT-NOT ok   COMMIT REFUSED
+EXPECT-NOT ok   REFUSED COMMIT J1.P2
+EXPECT-NOT ok   REFUSED COMMIT J2
+EXPECT-NOT ok   FAIL
+EXPECT-NOT ok   JOB ERROR (default)
+GRID SCENARIO PASS
+== the events file holds every line, one event per line
+== scenario job_error.scn must fail, early, on JOB ERROR
+10:06:23.319 MI2       UK  FINISHED G.P1 at step 30
+10:06:26.533 GRID          G.P1 steps 1-30 each committed once, run by MI1 MI2
+10:06:26.534 GRID          PASS G ANY sum=1830 = the unsplit, undisturbed run
+10:06:26.534 GRID          AUDIT MI1 (uk-london, zone UK) was given: E=ANY E.P1=ANY G=ANY G.P1=ANY H=ANY H.P1=ANY
+10:06:26.535 GRID          AUDIT MI2 (uk-manchester, zone UK) was given: E.P1=ANY G.P1=ANY H.P1=ANY
+10:06:26.535 GRID          AUDIT MI3 (uk-london, zone UK) was given: G.P1=ANY
+10:06:26.535 GRID          AUDIT UK-RESIDENT items on non-UK MIs: 0; residency refusals at the hub: 0
+EXPECT ok       KILL MI
+EXPECT ok       PROMOTED: now RUNNING G.P1
+EXPECT ok       PASS G ANY sum=1830
+EXPECT-NOT FAILED JOB ERROR (default) -> 10:06:11.460 MI1       UK  JOB ERROR H.P1 HOST 93.900: class NoSuchJob is not in the job's source
+GRID SCENARIO FAIL
+PASS job_error.scn failed as it must, in 18s
+== scenario job_error_expected.scn must pass
+EXPECT ok       JOB ERROR E.P1 step 1 88.900: JOB_TEST_RAISE
+EXPECT ok       STOPPED E by JOB ERROR in E.P1
+EXPECT ok       FAILED E.P1 on
+EXPECT-NOT ok   PROMOTED: now RUNNING E.P1
+EXPECT-NOT ok   FAIL E
+GRID SCENARIO PASS
+== scenario heartbeat.scn: a frozen live is declared down in under 6 seconds
+EXPECT ok       KILL MI1 (by scenario)
+EXPECT ok       FREEZE MI3 (by scenario)
+EXPECT ok       MI4       US  NO HEARTBEAT from MI3 for 5.
+EXPECT ok       MI1       UK  NO HEARTBEAT from MI3 for 5.
+EXPECT ok       PROMOTED: now RUNNING J1.P1
+EXPECT ok       PASS J1 ANY sum=80200
+EXPECT-NOT ok   JOB ERROR (default)
+GRID SCENARIO PASS
+== scenario grant.scn: required packages run outside the MI security manager only when granted
+EXPECT ok       SECURITY GRANT G1 (G1.P1): ClusterPart.cls runs outside the MI security manager, granted on the JOB line
+EXPECT ok       PASS G1 ANY
+EXPECT ok       JOB ERROR G2.P1 HOST 98.900: MI security: the job requires ClusterPart.cls, which is not granted
+EXPECT ok       STOPPED G2 by JOB ERROR
+EXPECT ok       SECURITY NOTE G3 (G3.P1): requires ClusterPart.cls
+EXPECT ok       PASS G3 ANY
+EXPECT-NOT ok   FAIL G1
+EXPECT-NOT ok   FAIL G3
+GRID SCENARIO PASS
+== scenario bulldozer.scn: the bulldozer test
+EXPECT ok       KILL SITE uk-london
+EXPECT ok       PROMOTED: now RUNNING J1.P1
+EXPECT ok       RECOVERED J1.P1
+EXPECT ok       PASS J1 UK-RESIDENT bulldozer: 1000 files
+EXPECT ok       AUDIT UK-RESIDENT items on non-UK MIs: 0
+EXPECT-NOT ok   FAIL
+EXPECT-NOT ok   CONFLICT
+EXPECT-NOT ok   REPLAY DIVERGED
+EXPECT-NOT ok   JOB ERROR (default)
+GRID SCENARIO PASS
+20261211 10:08:40.081 GRID          ADMISSIONS J1: 1000 checked; counting a destroyed incarnation: 0
+20261211 10:08:40.084 GRID          PASS J1 UK-RESIDENT bulldozer: 1000 files, each exactly once and correct, each at 2 sites; recovery 5.6 s
+== scenario bulldozer_rounds.scn: the bulldozer test
+EXPECT ok       TRAP J1.P1 call 200 phase write
+EXPECT ok       TRAP J1.P1 call 420 phase stored
+EXPECT ok       TRAP J1.P1 call 640 phase intent
+EXPECT ok       TRAP J1.P1 call 860 phase commit
+EXPECT ok       TRAP J1.P1 call 950 phase done
+EXPECT ok       REDO J1.P1 call 420
+EXPECT ok       REVIVE SITE
+EXPECT ok       PASS J1 UK-RESIDENT bulldozer: 1000 files
+EXPECT ok       AUDIT UK-RESIDENT items on non-UK MIs: 0
+EXPECT-NOT ok   FAIL
+EXPECT-NOT ok   CONFLICT
+EXPECT-NOT ok   REPLAY DIVERGED
+EXPECT-NOT ok   JOB ERROR (default)
+GRID SCENARIO PASS
+20261211 10:10:28.716 GRID          ADMISSIONS J1: 1003 checked; counting a destroyed incarnation: 0
+20261211 10:10:28.720 GRID          PASS J1 UK-RESIDENT bulldozer: 1000 files, each exactly once and correct, each at 2 sites; recovery 5.5 s,5.7 s,5.5 s,8.0 s,7.8 s
+== scenario bulldozer_suspend.scn: the bulldozer test
+EXPECT ok       KILL SITE uk-london
+EXPECT ok       PROMOTED: now RUNNING J1.P1
+EXPECT ok       SUSPENDED J1.P1 UK-RESIDENT
+EXPECT ok       REVIVE SITE uk-london
+EXPECT ok       RESUMED J1.P1
+EXPECT ok       PASS J1 UK-RESIDENT bulldozer: 400 files
+EXPECT ok       AUDIT UK-RESIDENT items on non-UK MIs: 0
+EXPECT ok       REPAIR WAITING
+EXPECT ok       on unlawful sites 0
+EXPECT-NOT ok   FAIL
+EXPECT-NOT ok   CONFLICT
+EXPECT-NOT ok   JOB ERROR (default)
+GRID SCENARIO PASS
+20261211 10:11:12.125 GRID          ADMISSIONS J1: 400 checked; counting a destroyed incarnation: 0
+20261211 10:11:12.126 GRID          PASS J1 UK-RESIDENT bulldozer: 400 files, each exactly once and correct, each at 2 sites; recovery 16.8 s
+== scenario bulldozer_ack.scn: the bulldozer test
+EXPECT ok       TRAP J1.P1 call 300 phase ack1
+EXPECT ok       no longer counts: that incarnation is gone
+EXPECT ok       REVIVE SITE
+EXPECT ok       ADMISSIONS J1: 500 checked; counting a destroyed incarnation: 0
+EXPECT ok       PASS J1 UK-RESIDENT bulldozer: 500 files
+EXPECT-NOT ok   FAIL
+EXPECT-NOT ok   JOB ERROR (default)
+GRID SCENARIO PASS
+20261211 10:11:48.143 GRID          ADMISSIONS J1: 500 checked; counting a destroyed incarnation: 0
+20261211 10:11:48.146 GRID          PASS J1 UK-RESIDENT bulldozer: 500 files, each exactly once and correct, each at 2 sites
+== negative control: bulldozer_ack.scn with stale ACKs counted must FAIL the admission audit
+PASS the negative control failed as it must
+== scenario service.scn: a resident service
+EXPECT ok       SERVING LEDGER.P1 UK-RESIDENT
+EXPECT ok       REFUSED REQ LEDGER.P1 UK-RESIDENT from PROBE.MU-NYC
+EXPECT ok       KILL SITE uk-london
+EXPECT ok       UNCERTAIN LEDGER.P1 request r120
+EXPECT ok       REPLY LEDGER r120: UNCERTAIN
+EXPECT ok       DUPLICATE LEDGER.P1 request r205
+EXPECT ok       RECOVERED LEDGER
+EXPECT ok       PASS LEDGER UK-RESIDENT service: 300 requests answered in order
+EXPECT ok       1 UNCERTAIN, not repeated; no external effect twice
+EXPECT ok       AUDIT UK-RESIDENT items on non-UK MIs: 0
+EXPECT-NOT ok   FAIL
+EXPECT-NOT ok   COMMIT REFUSED
+EXPECT-NOT ok   JOB ERROR (default)
+GRID SCENARIO PASS
+20261211 10:12:55.396 GRID          PASS LEDGER UK-RESIDENT service: 300 requests answered in order, each reply and the state after it equal to the reference; 1 UNCERTAIN, not repeated; no external effect twice; the client waited 5.5 s,5.8 s
+== scenario service_suspend.scn: a resident service
+EXPECT ok       KILL SITE uk-london
+EXPECT ok       SUSPENDED LEDGER.P1 UK-RESIDENT
+EXPECT ok       REVIVE SITE uk-london
+EXPECT ok       RESUMED LEDGER.P1
+EXPECT ok       UNCERTAIN LEDGER.P1 request r20
+EXPECT ok       PASS LEDGER UK-RESIDENT service: 60 requests answered in order
+EXPECT ok       AUDIT UK-RESIDENT items on non-UK MIs: 0
+EXPECT-NOT ok   FAIL
+EXPECT-NOT ok   JOB ERROR (default)
+GRID SCENARIO PASS
+20261211 10:13:18.749 GRID          PASS LEDGER UK-RESIDENT service: 60 requests answered in order, each reply and the state after it equal to the reference; 1 UNCERTAIN, not repeated; no external effect twice; the client waited 15.9 s
+== negative control: service.scn with the UNCERTAIN rule off must FAIL (an external effect happens twice)
+PASS the service negative control failed as it must
+== scenario service_store.scn: a service whose documents live in the Storage Fabric
+EXPECT ok       TRAP DOCS.P1 call r61 phase stored
+EXPECT ok       LOADED DOCS.P1
+EXPECT ok       UNCERTAIN DOCS.P1 request r105
+EXPECT ok       DUPLICATE DOCS.P1 request r140
+EXPECT ok       REPAIR complete
+EXPECT ok       counting a destroyed incarnation: 0
+EXPECT ok       PASS DOCS UK-RESIDENT service: 160 requests answered in order
+EXPECT ok       1 UNCERTAIN, not repeated; no external effect twice
+EXPECT-NOT ok   FAIL
+EXPECT-NOT ok   COMMIT REFUSED
+EXPECT-NOT ok   UNCERTAIN DOCS.P1 request r61
+EXPECT-NOT ok   JOB ERROR (default)
+GRID SCENARIO PASS
+20261211 10:14:24.835 GRID          SERVICE OBJECTS DOCS: 6 objects, each at 2 lawful sites with the right digest: 6; admissions 146, counting a destroyed incarnation: 0
+20261211 10:14:24.837 GRID          PASS DOCS UK-RESIDENT service: 160 requests answered in order, each reply and the state after it equal to the reference; 1 UNCERTAIN, not repeated; no external effect twice; the client waited 5.5 s,5.9 s,5.7 s
+== scenario service_store_commit.scn: a service whose documents live in the Storage Fabric
+EXPECT ok       TRAP DOCS.P1 call r31 phase committed
+EXPECT ok       LOADED DOCS.P1
+EXPECT ok       DUPLICATE DOCS.P1 request r31
+EXPECT ok       counting a destroyed incarnation: 0
+EXPECT ok       PASS DOCS UK-RESIDENT service: 160 requests answered in order
+EXPECT-NOT ok   FAIL
+EXPECT-NOT ok   LOAD WAITING
+EXPECT-NOT ok   JOB ERROR (default)
+GRID SCENARIO PASS
+20261211 10:14:48.180 GRID          SERVICE OBJECTS DOCS: 6 objects, each at 2 lawful sites with the right digest: 6; admissions 146, counting a destroyed incarnation: 0
+20261211 10:14:48.183 GRID          PASS DOCS UK-RESIDENT service: 160 requests answered in order, each reply and the state after it equal to the reference; 0 UNCERTAIN, not repeated; no external effect twice; the client waited 7.2 s
+== negative control: service_store_commit.scn storing one copy must FAIL (the only copy goes with the site)
+PASS the storage negative control failed as it must
+== scenario service_relay.scn: a service reached only through relay MUs; the relay in use destroyed
+EXPECT ok       SERVING LEDGER.P1 UK-RESIDENT
+EXPECT ok       KILL SITE uk-bristol
+EXPECT ok       MU-CAR=
+EXPECT ok       KILL SITE uk-london
+EXPECT ok       DUPLICATE LEDGER.P1 request r90
+EXPECT ok       REFUSED REQ LEDGER.P1 UK-RESIDENT from PROBE.MU-ATL
+EXPECT ok       PASS LEDGER UK-RESIDENT service: 300 requests answered in order
+EXPECT ok       frames through an MU unlawful for their label: 0
+EXPECT ok       AUDIT UK-RESIDENT items on non-UK MIs: 0
+EXPECT-NOT ok   FAIL
+EXPECT-NOT ok   COMMIT REFUSED
+EXPECT-NOT ok   JOB ERROR (default)
+GRID SCENARIO PASS
+20261211 10:16:29.789 GRID          AUDIT RELAYS: MU-ATL=1(-) MU-BRS=220(UK-RESIDENT) MU-CAR=1435(UK-RESIDENT); frames through an MU unlawful for their label: 0
+== scenario service_store_relay.scn: relay lost between a write's first copy and its admission, client cut off, live site lost
+EXPECT ok       TRAP DOCS.P1 call r41 phase ack1
+EXPECT ok       KILL SITE uk-bristol
+EXPECT ok       NO ROUTE MU-GLA -> MU-
+EXPECT ok       HEAL MU-GLA <-> MU-CAR
+EXPECT ok       TRAP DOCS.P1 call r121 phase committed
+EXPECT ok       LOADED DOCS.P1
+EXPECT ok       DUPLICATE DOCS.P1 request r121
+EXPECT ok       counting a destroyed incarnation: 0
+EXPECT ok       PASS DOCS UK-RESIDENT service: 160 requests answered in order
+EXPECT ok       frames through an MU unlawful for their label: 0
+EXPECT ok       AUDIT UK-RESIDENT items on non-UK MIs: 0
+EXPECT-NOT ok   FAIL
+EXPECT-NOT ok   COMMIT REFUSED
+EXPECT-NOT ok   LOAD WAITING
+EXPECT-NOT ok   JOB ERROR (default)
+GRID SCENARIO PASS
+20261211 10:17:10.821 GRID          SERVICE OBJECTS DOCS: 6 objects, each at 2 lawful sites with the right digest: 6; admissions 146, counting a destroyed incarnation: 0
+20261211 10:17:10.834 GRID          AUDIT RELAYS: MU-ATL=1(-) MU-BRS=288(UK-RESIDENT) MU-CAR=1094(UK-RESIDENT); frames through an MU unlawful for their label: 0
+== unit_jobs.rex
+crypto provider foreign.openssl.crypto
+PASS E8 ClusterPart 0.1-dev1 2026-12-09
+PASS E8 DurablePart 0.1-dev6 2026-12-10
+FAIL E8 Grid 0.1-dev13 2026-12-11 want 0.1-dev12
+PASS E8 GridEvent 0.1-dev1 2026-12-09
+PASS E8 GridLineTarget 0.1-dev1 2026-12-09
+PASS E8 GridLog 0.1-dev1 2026-12-09
+PASS E8 GridMiHandle 0.1-dev2 2026-12-09
+PASS E8 GridPlatform 0.1-dev6 2026-12-10
+PASS E8 GridProxy 0.1-dev9 2026-12-10
+PASS E8 GridQf 0.1-dev7 2026-12-10
+PASS E8 GridQfLane 0.1-dev7 2026-12-10
+PASS E8 GridRecorder 0.1-dev6 2026-12-10
+PASS E8 GridResolveLock 0.1-dev8 2026-12-10
+PASS E8 GridSpawn 0.1-dev8 2026-12-10
+PASS E8 GridStorageCatalogue 0.1-dev6 2026-12-10
+PASS E8 GridStorageNode 0.1-dev8 2026-12-10
+PASS E8 GridWorld 0.1-dev10 2026-12-10
+FAIL E8 MiEmulator 0.1-dev13 2026-12-11 want 0.1-dev12
+PASS E8 MiSecurityManager 0.1-dev3 2026-12-09
+PASS E8 ServicePart 0.1-dev10 2026-12-10
+PASS E6 MIX UK MI ERROR 98.900: fake grid lost its heartbeat table, this MI's thread has stopped
+FAIL unit_jobs 2
