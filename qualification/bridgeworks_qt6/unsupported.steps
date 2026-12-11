@@ -1,0 +1,14 @@
+wait .ood-dlg >> text=/BUILD.*Budget 1000/
+click .ood-dlg >> text=Road
+wait .ood-dlg >> text=/BUILD.*Cost 160/
+click .ood-dlg >> text=Node A
+wait .ood-dlg >> text=/A 2 B 2/
+click .ood-dlg >> text=Node B
+wait .ood-dlg >> text=/A 2 B 3/
+click .ood-dlg >> text=Road
+wait .ood-dlg >> text=/BUILD.*Cost 320/
+shot bridge_unbraced
+click .ood-dlg >> text=Test bridge
+wait .ood-dlg >> text=/FAILED.*Road deflection/
+shot bridge_failed
+press Escape
