@@ -1,0 +1,3 @@
+# Bridgeworks WASM browser qualification
+Architecture: Tom Dyer. Qualification: ChatGPT GPT-6.2.
+Requires the existing estate ooDialog/WASM v0.37.0 checkout with ooRexx/WASM 0.2.5 web assets and Playwright Chromium. Set OOD_WASM_ROOT and, if necessary, OOD_WASM_PYTHON on the Autobuild host. No network installs. The accepted Bridgeworks dev1 application is generated with its declared native Designer and run unchanged in the browser. Missing host assets or any test failure fails the submission. Screenshot PNGs are copied to evidence/ and also emitted losslessly into the test log with SHA-256. No local browser PASS is claimed.
