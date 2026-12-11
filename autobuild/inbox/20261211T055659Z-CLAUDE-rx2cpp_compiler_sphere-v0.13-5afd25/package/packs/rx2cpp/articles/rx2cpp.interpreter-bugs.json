@@ -1,0 +1,106 @@
+{
+  "kind": "article",
+  "id": "rx2cpp.interpreter-bugs",
+  "version": "0.13",
+  "sphere": "rx2cpp",
+  "section": "references",
+  "title": "ooRexx interpreter bugs found by rx2cpp, and checking trunk first",
+  "summary": "Compiling real code exercises the native API harder than most users and has found interpreter bugs (reproductions and patches: ootest/interpreter_bugs/). Fixed upstream: ReleaseGlobalReference (#2100, r13257), the uninit count (#2102, r13259, before we found it), SysStemSort (#2120, r13284), the per-call /proc/self/maps read (#2106, r13267). Ready to file, as recorded (Tom Dyer files; TICKET_bug2.md with ooRexx-native-arg-error.patch, verified on a trunk a4210fc build): an argument error from processArguments of a native method called by native code leaves a NativeActivation pointing at an unwound C stack. The reference is now trunk r13929, so those fixes are in the oracle; trunk changes that alter compiled-code behaviour are ported before the reference moves (r13762: ThrowObject, FR #892, #1743, #2202; r13811: #2203's messages, which compiled code never raises itself, and the message table regenerated; r13815-r13857 checked, none reaches compiled code: FR #834's FORMAT messages and RFE 894 StartOf / EndOf are the interpreter's own; r13858-r13929: #2212 and #2215 ported).",
+  "procedure": [
+    "Reproduce with a minimal program and a control.",
+    "Check ooRexx trunk (git mirror github.com/ooRexx/ooRexx; git-svn-id gives the revision) for a fix first.",
+    "Build trunk and run the reproduction unpatched and patched; record both results in the ticket.",
+    "If not fixed, write the ticket with the reproduction and a patch; Tom Dyer files it."
+  ],
+  "invariants": [
+    "A ticket written without checking trunk was stale once (bug 5) and must not happen again.",
+    "rx2cpp must be correct with or without an upstream fix.",
+    "r13858-r13929 (2026-12-10): #2212's CALL ON order and #2215's ADDRESS / TRACE through INTERPRET ported, #2210 already matched, the message table regenerated (707 texts); checking for #2215 found compiled code never passed ADDRESS or TRACE into a string at all. A RAISE SYNTAX without RETURN in an internal routine was found by the probes, not in trunk's list.",
+    "r13930-r13949 (2026-12-11): #2217 (r13934: EXIT in a CALL ON handler, pending handlers with DO ... FINALLY) to port before the reference moves; #2218 (export / set / unset) is the interpreter's command handler: nothing to port."
+  ],
+  "authority": "project-artifact",
+  "topics": [
+    "interpreter bugs",
+    "trunk",
+    "upstream",
+    "tickets"
+  ],
+  "provenance": [
+    {
+      "artifact": "rx2cpp-9324197.zip",
+      "sha256": "7fe22ab5775b07a71a056ab237d6bff43cd48fda6938d4074ae2475cc35281bc",
+      "member": "oorexx2cpp/HANDOFF_2026-10-13.md",
+      "line_start": 716,
+      "line_end": 744,
+      "claim": "Interpreter bug status against trunk."
+    },
+    {
+      "artifact": "rx2cpp-9324197.zip",
+      "sha256": "7fe22ab5775b07a71a056ab237d6bff43cd48fda6938d4074ae2475cc35281bc",
+      "member": "oorexx2cpp/ootest/interpreter_bugs/TICKET_bug2.md",
+      "claim": "Bug 2 ticket checked against trunk a4210fc."
+    },
+    {
+      "artifact": "rx2cpp-9324197.zip",
+      "sha256": "7fe22ab5775b07a71a056ab237d6bff43cd48fda6938d4074ae2475cc35281bc",
+      "member": "oorexx2cpp/ootest/interpreter_bugs/BUG_REPORTS.md",
+      "claim": "Status of every bug."
+    },
+    {
+      "artifact": "rx2cpp-9324197.zip",
+      "sha256": "7fe22ab5775b07a71a056ab237d6bff43cd48fda6938d4074ae2475cc35281bc",
+      "member": "oorexx2cpp/HANDOFF_2026-10-13.md",
+      "line_start": 1142,
+      "line_end": 1186,
+      "claim": "Trunk r13554-r13762 changes ported or checked."
+    },
+    {
+      "artifact": "rx2cpp-9324197.zip",
+      "sha256": "7fe22ab5775b07a71a056ab237d6bff43cd48fda6938d4074ae2475cc35281bc",
+      "member": "oorexx2cpp/HANDOFF_2026-10-13.md",
+      "line_start": 1210,
+      "line_end": 1240,
+      "claim": "Trunk r13763-r13811 changes checked (#2203)."
+    },
+    {
+      "artifact": "rx2cpp-9324197.zip",
+      "sha256": "7fe22ab5775b07a71a056ab237d6bff43cd48fda6938d4074ae2475cc35281bc",
+      "member": "oorexx2cpp/HANDOFF_2026-10-13.md",
+      "line_start": 1242,
+      "line_end": 1262,
+      "claim": "Trunk r13815-r13818 checked before the gate."
+    },
+    {
+      "artifact": "rx2cpp-9324197.zip",
+      "sha256": "7fe22ab5775b07a71a056ab237d6bff43cd48fda6938d4074ae2475cc35281bc",
+      "member": "oorexx2cpp/HANDOFF_2026-10-13.md",
+      "line_start": 1264,
+      "line_end": 1286,
+      "claim": "checkFinallyExit / findFinallyExit ported for INTERPRET and internal routines."
+    },
+    {
+      "artifact": "rx2cpp-9324197.zip",
+      "sha256": "7fe22ab5775b07a71a056ab237d6bff43cd48fda6938d4074ae2475cc35281bc",
+      "member": "oorexx2cpp/HANDOFF_2026-10-13.md",
+      "line_start": 1307,
+      "line_end": 1365,
+      "claim": "Trunk r13819-r13857 checked; raise / raiseExit / exitFrom read for the trampoline."
+    },
+    {
+      "artifact": "rx2cpp-9324197.zip",
+      "sha256": "7fe22ab5775b07a71a056ab237d6bff43cd48fda6938d4074ae2475cc35281bc",
+      "member": "oorexx2cpp/HANDOFF_2026-10-13.md",
+      "line_start": 1426,
+      "line_end": 1475,
+      "claim": "Trunk r13858-r13929 checked; #2210-#2216; #2212 and #2215 ported."
+    },
+    {
+      "artifact": "rx2cpp-9324197.zip",
+      "sha256": "7fe22ab5775b07a71a056ab237d6bff43cd48fda6938d4074ae2475cc35281bc",
+      "member": "oorexx2cpp/HANDOFF_2026-10-13.md",
+      "line_start": 1495,
+      "line_end": 1529,
+      "claim": "Trunk r13930-r13949 checked: #2217 to port, #2218 nothing."
+    }
+  ]
+}
