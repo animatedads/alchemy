@@ -1,0 +1,42 @@
+{
+  "schema": "alchemy.autobuild.integration/0.3",
+  "package": {
+    "name": "oorexx_slam_fullnelson",
+    "version": "0.1-dev6",
+    "kind": "oorexx"
+  },
+  "tests": [
+    {
+      "name": "native-scanner-and-grid-contract",
+      "argv": [
+        "sh",
+        "test.sh"
+      ],
+      "timeout_seconds": 120
+    },
+    {
+      "name": "estate-emulator-dev17",
+      "argv": [
+        "sh",
+        "grid/run_estate.sh",
+        "17"
+      ],
+      "timeout_seconds": 420
+    },
+    {
+      "name": "estate-emulator-dev18",
+      "argv": [
+        "sh",
+        "grid/run_estate.sh",
+        "18"
+      ],
+      "timeout_seconds": 420
+    }
+  ],
+  "publish": {
+    "tree": {
+      "source": ".",
+      "path": "packages/oorexx_slam_fullnelson_v0.1-dev6"
+    }
+  }
+}
