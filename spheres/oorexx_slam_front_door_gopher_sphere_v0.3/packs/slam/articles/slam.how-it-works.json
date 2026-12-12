@@ -1,0 +1,51 @@
+{
+ "kind": "article",
+ "id": "slam.how-it-works",
+ "sphere": "slam",
+ "version": "0.3",
+ "section": "architecture",
+ "title": "How SLAM works",
+ "authority": "project-artifact",
+ "summary": "No neural network and no text prediction. Core SLAM's segmenter splits code into units (from directive boundaries), clauses and IF/DO/SELECT nesting; each segment becomes a node with a shape, and the order code runs in becomes edges, all in its own SQLite store (Rexx/SQL). An edge first scores from how often it occurs: a PRIOR. A test that actually runs gives it a TESTED score. A task is a requirement split into steps; SLAM picks a path through the edges by multiplying edge scores, but only after checking each link against contracts: what a unit NEEDS (argument kinds, messages, guards) and what it GIVES (return kind). Ability before score: a path that cannot run is never ranked. Some results are PROVED: a certificate checked in exact rationals with ooRexx Maths. Words: SLAM's English is a closed vocabulary (the circular corpus), in which every word is defined from other words in the list, so a README in SLAM's own words (README_SLAM.md) can be read by SLAM with no unknown word. The other members apply the same method to other input. Boston Crab reads English into language-neutral concepts, reasons on concepts only and realises its answer back into words from the concept graph. Body Slam does the code reading across the whole estate to find who uses what. Piledriver keeps 'is this an error code' apart from 'have I seen this pattern in this file'. Sleeper Hold questions a model's answer against a ledger of registered facts until it holds.",
+ "invariants": [
+  "A PRIOR is not a passing test, and a TESTED score is not a proof.",
+  "Path feasibility comes before ranking.",
+  "Every decision says which rule, count or shape made it."
+ ],
+ "topics": [
+  "method",
+  "tiers",
+  "vocabulary"
+ ],
+ "related": [
+  "slam.authority",
+  "slam.start"
+ ],
+ "provenance": [
+  {
+   "artifact": "packages/oorexx_slam_v0.1r2/README.md",
+   "sha256": "fa5fbcd450394d760343ab3fea652916f6fae8eee85a3241998ade51e97d4d58",
+   "claim": "Segments, edges, weights, contracts, PROVED tier."
+  },
+  {
+   "artifact": "packages/oorexx_slam_v0.1r2/README_SLAM.md",
+   "sha256": "273f4c1f7fdab32ece4b306e6d4d1ca26ad0345b9b881cf0d061f6b2c1f20996",
+   "claim": "SLAM in its own words."
+  },
+  {
+   "artifact": "spheres/oorexx_slam_sphere_v0.1/README.md",
+   "sha256": "e39224065a33d69661497d63ca80cff503ff3d5409c23787dc5e80729b00d81a",
+   "claim": "PRIOR is not a pass; feasibility before ranking."
+  },
+  {
+   "artifact": "packages/oorexx_slam_bostoncrab_v0.59/README.md",
+   "sha256": "d997c14ea0eb301a0bc725578141fea3271e75a6a08f98ba04eb8d0bf4e29bf4",
+   "claim": "Concept reading."
+  },
+  {
+   "artifact": "packages/oorexx_slam_v0.1r2/README_PILEDRIVER.md",
+   "sha256": "b307031987f0e4f54b8653c3a5f97571a8e9f713061f33143b4f07c65c7adbde",
+   "claim": "Piledriver decisions."
+  }
+ ]
+}
