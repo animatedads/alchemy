@@ -1,0 +1,7 @@
+{
+  "schema": "alchemy.autobuild.integration/0.3",
+  "package": {"name": "oorexx_xtp_offer_projection", "version": "0.1-dev1", "kind": "oorexx"},
+  "working_directory": ".",
+  "tests": [{"name": "endpoint-capability-contract", "argv": ["rexx", "tests/test_projection.rex"], "timeout_seconds": 30, "environment": {"set": {"REXX_PATH": "${REPO_ROOT}/packages/oorexx_socket_provider/src"}}}],
+  "publish": {"tree": {"source": ".", "path": "packages/oorexx_xtp_offer_projection_v0.1-dev1"}}
+}
