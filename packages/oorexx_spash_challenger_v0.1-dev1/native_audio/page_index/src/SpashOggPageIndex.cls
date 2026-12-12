@@ -31,8 +31,7 @@
 ::attribute waypointCount get
 
 ::method init
-  expose sourceIdentity sourceSize headerBytesRead scannedPages trackCount groupCount waypointCount
-  expose waypoints entries active seen lastSequence lastGranule countByTrack
+  expose sourceIdentity sourceSize headerBytesRead scannedPages trackCount groupCount waypointCount waypoints entries active seen lastSequence lastGranule countByTrack
   use strict arg identity,bytes
   if identity=='' | \datatype(bytes,'W') | bytes<27 then -
     raise syntax 88.900 array('Ogg index requires immutable identity and source size')
@@ -53,8 +52,7 @@
   return result
 
 ::method scanPages private
-  expose sourceIdentity sourceSize headerBytesRead scannedPages trackCount groupCount waypointCount
-  expose waypoints entries active seen lastSequence lastGranule countByTrack
+  expose sourceIdentity sourceSize headerBytesRead scannedPages trackCount groupCount waypointCount waypoints entries active seen lastSequence lastGranule countByTrack
   use strict arg src,stride,maxPages,maxHeaderBytes
   pos=0; activeCount=0
   do while pos<sourceSize
