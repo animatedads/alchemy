@@ -1,0 +1,33 @@
+# X.25 dev4 — estate emulator contract, Autobuilder evidence and ownership
+
+**Architecture:** Tom Dyer. **Coding, tests and this sphere:** ChatGPT GPT-6. **Date:** 12 December 2026.
+**Lane:** `x25-gateway`. **Status:** `AUTOBUILD_SUBMITTED`, **not** `AUTOBUILD_PASS`.
+
+## Source and purpose
+
+A versioned successor to `packages/oorexx_x25_v0.1-dev3` is staged for Autobuilder publication as `packages/oorexx_x25_v0.1-dev4`, not yet merged to main. All previous user-space PLP/LAPB classes remain unchanged in the dev4 submission. Added `estate/X25EstateJob.cls`, whose ordinary ooRexx object methods match the verified `rexxos_grid_emulator_v0.1-dev17` job contract: `init(data,rows)`, `steps`, `zero`, `add(a,b)`, `compute(k)`, `report(total)`. Each step processes a bounded synthetic X.25 DATA record, uses a fresh DTE/DCE link/HDLC model, verifies exact binary Q/M and RR response and yields a replayable additive receipt. It does not own RTO2 journals, MI/MU placement, LDAP, secrets or route authority.
+
+The grid scenario `tests/estate/x25_residency.scn` introduces UK and US MUs, a two-part UK-RESIDENT job, a live kill after one step, backup promotion expectation, a forbidden US residency probe, and an explicit no-unlawful-storage audit. It runs through the **existing** dev17 grid emulator, not a homegrown emulator. The runner `tests/run_emulator.sh` requires `ALCHEMY_REPO_ROOT` and sets `GRID_CLOCK=VIRTUAL`. No full estate tree is available in this isolated ChatGPT local runtime: the grid gate is **NOT_RUN here**.
+
+## Verifiable submission
+
+- Autobuilder branch: `autobuild-submit/20261212T104918Z-CHATGPT-oorexx-x25-v0.1-dev4-021164`
+- Package commit: `aeb037d3c48604b6ae725aa8ba79d3779948b3e0`
+- Ready-marker commit: `9e7999f1734a86b02dbf9f8e7f555a24c33a4107`
+- Ready: `autobuild/inbox/20261212T104918Z-CHATGPT-oorexx-x25-v0.1-dev4-021164/ready.json`
+- Anticipated receipt: `autobuild/receipts/20261212T104918Z-CHATGPT-oorexx-x25-v0.1-dev4-021164.json`
+- `integration.json` schema `alchemy.autobuild.integration/0.3`; mandatory tests `bash tests/run.sh` and `bash tests/run_emulator.sh`. Only the Autobuilder may promote the destination source tree after both pass.
+
+## Executed evidence and limitations
+
+The supplied `oorexx-5.3.0-13938.ubuntu2404.x86_64.deb` was unpacked without system installation; `rexx -v` confirms 5.3.0 r13938 built 10 December 2026. Nine actual ooRexx script tests **PASS** locally, including six inherited PLP/LAPB checks, replay and commutative aggregation of 12 DATA records (77 PLP octets, FCS sum 499088), hostile input refusal and a `.Package~new` loader test. No mock success or unavailable-system skip is counted. Running the exact emulator script without `ALCHEMY_REPO_ROOT` returns 77 `NOT_RUN`. An Autobuilder PASS receipt is **not present at the submission checkpoint**. A Git branch is `SOURCE_PRESENT`, not qualification.
+
+The X.25 implementation remains a limited modulo-8, user-space **laboratory model**. Do not claim native XOT TCP/1998, physical LAPB/LLC2, full PLP/SVC/PVC/PAD, D-bit delivery commitment, production auth, live GatewaySession, deployed MU↔MI, LDAP/HTTPS/mail/website access or application-side effect exactly-once semantics. Native XTP and its DIAG allocation remain the XTP owner's source. Existing estate policies and placement authority are not changed.
+
+## Work continuation
+
+1. Read the Autobuilder receipt and logs before marking dev4 accepted; if there is ERROR/FAIL, inspect and resubmit with a *new* submission id. Do not alter this immutable submission.
+2. If the emulator job fails, inspect `rexxos_grid_emulator_v0.1-dev17` source/scenario and correct the binding or fixture, not the emulator owner code.
+3. After qualification, design a carrier-neutral live XOT TCP adapter only under a separate SocketProvider/gateway admission gate and independent peer tests.
+
+**Architect:** Tom Dyer. **Implementation, test and note:** ChatGPT GPT-6. **Self-score:** 8/10 for executable r13938 and correct Autobuilder submission; full estate acceptance remains unverified.
