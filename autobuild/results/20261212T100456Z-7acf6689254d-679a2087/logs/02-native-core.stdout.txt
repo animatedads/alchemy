@@ -1,0 +1,51 @@
+2026-10-01 Sydney ahead seconds: 32400 expected: 32400
+2026-10-08 Sydney ahead seconds: 36000 expected: 36000
+2026-10-31 Sydney ahead seconds: 39600 expected: 39600
+PASS: 3 scenario(s)
+PASS: gap, fold, earlier/later, unique, transitions, 30-minute changes
+Europe/London periods: 243 first: LMT
+Australia/Sydney periods: 143 first: LMT
+Australia/Brisbane periods: 18 first: LMT
+Australia/Lord_Howe periods: 116 first: LMT
+Pacific/Apia periods: 27 first: LMT
+Asia/Kathmandu periods: 3 first: LMT
+Etc/UTC periods: 1 first: UTC
+Pacific/Chatham periods: 130 first: LMT
+PASS: native TZif samples and London/Sydney 2026, UK gap/fold
+PASS: ISO civil parse/format, epoch, Gregorian leap years, gap/fold
+PASS: Lord Howe gap/fold, Samoa skipped day, Kathmandu, Brisbane, Chatham, metadata
+PASS: malformed ISO, traversal, unknown zone, bounded future
+PASS: TZif v1, v2 64-bit 2040+, fixed footer, malformed, v4 leap rejection
+PASS: daily gap, fold choices, anchored biweekly weekdays, Lord Howe, Samoa, versioned results
+PASS: rejection policies, bounded work, UTC shift across DST, closed future coverage
+PASS: contextual meals, closures, exceptions, ambiguity, no inferred current date, fold evidence
+PASS: event validation, aliases, closure precedence, evidence revisions
+PASS: persistent authority recovery, historical resolve, closure, revocation, concurrency guard
+PASS: invalid changes, external stale writer, same-sequence rewrite, corrupt and truncated journals rejected
+PASS: impact analysis, moves, closures, cancellations, withdrawn meanings, rule snapshots, replay and bounds
+PASS: DST fold impact is UTC-only for unchanged local clock and changed selection
+PASS: explicit poll/ack, at-least-once advisory replay, no-effect revision, externally checkpointed cursor
+PASS: pinned rule snapshots, explicit comparison, verified bytes, negative scenarios
+PASS change publication
+PASS validity window checks: 21
+PASS finite clock oracle: 2800 interval/state combinations
+PASS direct endpoint: fold/gap/unique, compare, recurrence, rejection, no authority/dispatch
+2026-10-01T12:00:00 BST -> 2026-10-01T21:00:00 AEST
+  Sydney ahead hours: 9 TZDB: 2025b-fixture
+2026-10-08T12:00:00 BST -> 2026-10-08T22:00:00 AEDT
+  Sydney ahead hours: 10 TZDB: 2025b-fixture
+2026-10-31T12:00:00 GMT -> 2026-10-31T23:00:00 AEDT
+  Sydney ahead hours: 11 TZDB: 2025b-fixture
+Intention: every weekday 09:00 Europe/London, no weekend occurrences
+2026-10-23T09:00:00 => POSIX: 1792742400 offset: 3600 edition: 2025b-test-snapshot
+2026-10-26T09:00:00 => POSIX: 1793005200 offset: 0 edition: 2025b-test-snapshot
+2026-10-27T09:00:00 => POSIX: 1793091600 offset: 0 edition: 2025b-test-snapshot
+The date/time intention remains stable; its UTC projection changes.
+EXAMPLE-SCHOOL RESOLVED School dinner Europe/London
+   2026-10-26T12:15:00 => UTC epoch 1793016900
+EXAMPLE-HOME RESOLVED Family dinner Australia/Sydney
+   2026-10-26T18:30:00 => UTC epoch 1792999800
+EXAMPLE-SCHOOL on 2026-10-28: CLOSED Institutional holiday (example only)
+Scanned: 3 Changed: 1 Unchanged: 2
+2026-10-26 2026-10-26T12:15:00 -> 2026-10-26T13:00:00
+  UTC shift seconds: 2700 Advice only; no dispatch
