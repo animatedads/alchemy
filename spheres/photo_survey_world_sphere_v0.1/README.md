@@ -62,3 +62,7 @@ Current canonical GitHub source has moved:
 8. Continue running the ooRexx standards enforcer directly against final release ZIPs.
 
 This sphere is documentation/project-continuity authority only. It grants no authority to alter measurements, promote model output into surveyed truth, or mutate external package authority.
+
+## 12 December 2026 — Photo World dev26
+
+Dev26 is the current development artifact (SHA-256 `8de4824b54f0175a6340c80a92aad80b814f99ac576ab89af8faa830c46f567e`). It retains the dev25 Grid Emulator dev17 three-view job adapter and UK-resident process-mode scenario and adds an explicit low-parallax rejection before the Maths solve. The exact user-supplied ooRexx 5.3.0 r13938 runtime passes 20/20 non-Python tests with sealed Maths v0.14; Maths Math3D passes 74 assertions. The Grid emulator scenario and estate Maths v0.21 qualification have **not** run in this container and must be gate-tested by Autobuilder. Real room correspondences and chimney/alcove dimensions remain unresolved. See `ref.photo.dev26-parallax-estate`.

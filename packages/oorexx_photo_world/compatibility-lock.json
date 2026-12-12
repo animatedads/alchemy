@@ -3,7 +3,7 @@
   "component": {
     "name": "ooRexx Photo Survey World",
     "semantic_api": "photo-survey-world/0.1",
-    "distribution_version": "v0.1-dev22",
+    "distribution_version": "v0.1-dev26",
     "owner": "Photo Survey World"
   },
   "runtime": {
@@ -91,7 +91,8 @@
     "indoor_room_area": "UNRESOLVED_UNTIL_CHIMNEY_ALCOVE_DIMENSIONS_SOLVE",
     "image_segments": "STRUCTURE_SEGMENTS_RAW_PROVIDER_EVIDENCE; VANISHING_GEOMETRY_OWNED_BY_PHOTO_WORLD_PLUS_MATHS",
     "persistent_feature_tracks": "EXPLICIT_CORRESPONDENCE_IDENTITY_ONLY",
-    "camera_translation_solution": "NUMERICAL_HYPOTHESIS; EXPLICIT_APPLY_REQUIRED"
+    "camera_translation_solution": "NUMERICAL_HYPOTHESIS; EXPLICIT_APPLY_REQUIRED",
+    "feature_triangulation_solution": "NUMERICAL_HYPOTHESIS; CHEIRALITY_GATED; EXPLICIT_WORLD_PROMOTION_REQUIRED"
   },
   "qualification_tools": [
     {
@@ -101,5 +102,21 @@
       "role": "STATIC_STANDARDS_GATE",
       "policy": "default mode is release gate; PRIVATE_METHOD warnings require explicit review rather than visibility weakening"
     }
-  ]
+  ],
+  "dev24_local_qualification": {
+    "runtime": "5.3.0 r13938",
+    "maths": "0.14",
+    "non_python_tests": 18,
+    "status": "LOCAL_PASS",
+    "estate_maths_0_21": "NOT_RUN",
+    "python": "NOT_RUN"
+  },
+  "estate_qualification": {
+    "job_contract": "Grid Emulator dev17 JOB",
+    "host_gate": "NOT_RUN",
+    "maths_candidate": "0.21",
+    "local_maths": "0.14",
+    "runtime": "ooRexx 5.3.0 r13938",
+    "residency": "caller supplied; fixture UK-RESIDENT"
+  }
 }

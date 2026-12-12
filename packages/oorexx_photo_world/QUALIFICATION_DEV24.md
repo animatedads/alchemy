@@ -1,0 +1,7 @@
+# Photo Survey World dev24 — native qualification
+
+Architecture: Tom Dyer. Implementation and testing: ChatGPT.
+
+Dev24 fits the five ordered chimney wall segments from six explicitly identified triangulated corners in a supplied horizontal frame. The return depths may differ; no dimensions are inferred from the real photographs until their corner identities and camera poses are established. The solution is a hypothesis, not a SurveyWorld mutation. Negative lengths, duplicate identities, rejected triangulations, excessive ray residuals and off-axis geometry are rejected. The triangulation world-point adapter refuses rejected solutions. Projection, inverse ray and triangulation scalar arithmetic explicitly use 50 digits instead of ambient 9-digit precision.
+
+Native LOCAL_PASS: 18/18 non-Python tests on ooRexx 5.3.0 r13938 with sealed Maths 0.14. The new test reconstructs six synthetic corners from three camera positions, then recovers asymmetric return depths (0.5 m and 0.7 m) and all three horizontal spans within 1 micrometre. Duplicate identity and reversed inward axis are rejected. The exact real room dimensions remain unresolved. Python provider tests NOT_RUN; current bridge direction is upstream ooRexxPython. Grid emulator NOT_APPLICABLE: no distributed service path changed. Estate Maths 0.21 qualification is a separate Autobuilder gate; do not confuse this local test with host qualification.

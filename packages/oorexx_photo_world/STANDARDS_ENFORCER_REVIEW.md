@@ -44,3 +44,15 @@ view batch example add no standards-enforcer errors. The loop structure was
 written so the enforcer's loop-invariance heuristic does not obscure genuine
 findings. The final release gate remains zero errors plus the same six reviewed
 `PRIVATE_METHOD` warnings inherited from earlier classes.
+
+## dev23 source delta
+
+`SurveyFeatureTriangulation.cls` and `test_feature_triangulation.rex` introduce no standards-enforcer finding. The initial synthetic test loop was unrolled after the heuristic correctly identified that its loop form obscured data dependence. The release gate returns zero errors and the same six previously reviewed `PRIVATE_METHOD` warnings inherited from earlier classes.
+
+## dev24 warning review
+
+Final source scan: zero errors; 11 warnings. Six historical synchronous private-method warnings remain. The five new LOOP_INVARIANT findings are false positives: delta and span depend on corner index i, feature depends on i, and photo and camera projection depend on j. No computation should be hoisted out of these loops.
+
+## dev25
+
+The new handed-job and fixture warnings are reviewed: a fresh observations array is required for each track, and the fixture camera, projection and assembled row depend on the inner view index. The inherited warnings are documented above. The duplicate-result negative test announces its caught syntax condition with rc, sigl, condition C and D. No standards warning is suppressed by altering the checker.

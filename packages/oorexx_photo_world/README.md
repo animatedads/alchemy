@@ -1,4 +1,4 @@
-# ooRexx Photo Survey World v0.1-dev22
+# ooRexx Photo Survey World v0.1-dev26
 
 Geometry-first multi-photo world reconstruction. Photographs are independent calibrated observations of one world; they are never pixel-stitched into a panorama.
 
@@ -200,3 +200,24 @@ Dev22 implements the next metric reconstruction gate without introducing automat
 The solve returns a non-mutating `SurveyCameraTranslationSolution`; applying the position to a camera is a separate explicit action. This preserves the evidence/authority distinction: a numerical solve is not itself permission to rewrite survey state.
 
 The current room's chimney/alcove breakpoints are still unresolved. Dev22 provides the station-solve infrastructure needed once persistent corner correspondences are explicitly bound across the room views; it does not invent those correspondences from LSD lines. See `CORRESPONDENCE_SOLVER.md` and `QUALIFICATION_DEV22.md`.
+
+
+## dev23 — persistent multi-view feature triangulation
+
+Dev23 adds `SurveyFeatureTriangulationSolver`, the world-point dual of dev22's camera-translation solver. Explicit observations from a `SurveyFeatureTrack` are converted through the existing camera model into world rays; the point nearest those rays is solved by ooRexx Maths. The result carries weighted perpendicular-ray RMS and a cheirality gate and does not mutate `SurveyWorld`.
+
+The synthetic regression uses three independent XCover Pro camera poses, projects one known 3-D point with Photo World's own projection code, then recovers it from the resulting pixels to sub-micrometre tolerance. This is reconstruction infrastructure only: no automatic image matching and no invented chimney/alcove dimensions.
+
+Current estate check for this increment: Maths latest source is v0.21, Physics World latest source is dev51, grid emulator is dev8, and new Python bridge work remains on `alchemy_oorexxpython_upstream_adapter_v0.2`. None is silently substituted into the sealed dev23 dependency set.
+
+## dev24 — chimney wall profile reconstruction
+
+`SurveyChimneyProfileSolver` consumes six ordered, explicit triangulated corners and two horizontal frame axes. It returns a non-mutating candidate with separate left and right projection depths; it rejects invalid geometry instead of imposing symmetry. See `QUALIFICATION_DEV24.md`. Actual room dimensions remain unresolved.
+
+## dev25 — estate feature-track job
+
+`estate/SurveyTrackJob.cls` implements the Grid Emulator JOB interface. Each work row contains three explicit camera observations for one feature; independent rows partition safely without dividing a track. Results are sorted by feature identity, duplicate merges fail, and no geometry is promoted into the world. `run_estate_geometry.sh` is the real process-mode, UK-resident failover gate, using accepted estate Maths v0.21 and emulator dev17 source. The local handed-package test is not a distributed PASS. See `ESTATE_JOB.md`.
+
+## dev26 — explicit low-parallax rejection
+
+The dev25 estate-native `SurveyTrackJob` and its UK-resident Grid emulator qualification remain intact. Feature triangulation now refuses direction sets with `1 - dot(d_i,d_j)^2 <= 1e-6` for every ray pair, returning `REJECTED_LOW_PARALLAX` without coordinates and without attempting a singular Maths matrix solve. Rejection propagates through the existing Grid job as a status record, not a promoted world point. `test_triangulation_parallax.rex` covers parallel rays and a weak synthetic baseline. Run the complete 20-test geometry gate and the process-mode emulator scenario separately.

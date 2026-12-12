@@ -1,0 +1,32 @@
+{
+  "schema": "alchemy.autobuild.integration/0.3",
+  "package": {
+    "name": "oorexx_photo_world",
+    "version": "0.1-dev26",
+    "kind": "oorexx"
+  },
+  "tests": [
+    {
+      "name": "native-geometry-maths-0.21",
+      "argv": [
+        "sh",
+        "run_native_geometry.sh"
+      ],
+      "timeout_seconds": 300
+    },
+    {
+      "name": "estate-grid-dev17-process-failover",
+      "argv": [
+        "sh",
+        "run_estate_geometry.sh"
+      ],
+      "timeout_seconds": 360
+    }
+  ],
+  "publish": {
+    "tree": {
+      "source": ".",
+      "path": "packages/oorexx_photo_world_v0.1-dev26"
+    }
+  }
+}
