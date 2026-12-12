@@ -4,14 +4,17 @@
   "id": "location-service.qualification",
   "title": "Location native qualification and blockers",
   "section": "qualification",
-  "version": "0.1",
-  "summary": "Prototype: dev1 WorldModel 17/17 synthetic native checks from prior handoff; dev2 local WorldResolver 13/13 synthetic checks and independent compact spatial slice 6/6 on ooRexx r13196. Only compact spatial slice submitted to Git autobuilder. No PASS receipt yet, nor integration with genuine source datasets.",
+  "version": "0.2",
+  "summary": "As of 2026-12-12, full dev3 native candidate is 55/55 LOCAL_PASS on ooRexx 5.3.0 r13938, comprising WorldModel 17, WorldResolver 13, Spatial 6, GridService ABI 16, unknown-time 3. A narrower resident GridService adapter is submitted as Git Autobuilder candidate 20261212T104500Z-CHATGPT-location-grid-v0.1-dev3-c731ad, with mandatory real Grid dev17 residency/failover scenario. No PASS receipt or actual Grid execution is claimed until returned. Previous published dev2 spatial adapter had Autobuilder PASS in 2026-11.",
   "invariants": [
     "Status is LOCAL_PASS or FIXTURE_PASS, never FIELD_PASS without a deployed acceptance receipt.",
-    "Autobuilder stopped historically; a ready marker is only submission, not qualification.",
     "Do not claim 40-country provider coverage, physically overlapping sovereign territory, real-world height observations, spatial index or production persistence.",
     "Regression gates: grid cell precision; unknown/rough time; historical jurisdiction; three-country journey order; Cyprus synthetic simultaneous overlays; ambiguous names; provenance; unsupported CRS; no fabricated exact border entry time.",
-    "Plan next: compile and include full dev1+dev2 object graph in versioned autobuild package; adapter qualification against IntentionService, SLAM and selected database; independently validate boundaries and historical datasets."
+    "Plan next: compile and include full dev1+dev2 object graph in versioned autobuild package; adapter qualification against IntentionService, SLAM and selected database; independently validate boundaries and historical datasets.",
+    "Native r13938 synthetic tests are local evidence; not equivalent to estate emulator PASS.",
+    "Real Grid emulator must exercise service state replication, committed-request kill, UK-RESIDENT placement and US rejection with no mock.",
+    "Do not claim resident Grid service as integrated until Autobuilder run result, stdout, stderr and receipt are reviewed.",
+    "New local candidate also refuses PlaceVersion at unknown time; never invent a historical state."
   ],
   "provenance": [
     {
@@ -21,6 +24,14 @@
     {
       "artifact": "Rasen Falcon REQ-00003315",
       "claim": "Earlier local WorldModel evidence"
+    },
+    {
+      "artifact": "autobuild/inbox/20261212T104500Z-CHATGPT-location-grid-v0.1-dev3-c731ad/ready.json",
+      "claim": "New resident GridService adapter Git submission"
+    },
+    {
+      "artifact": "packages/rexxos_grid_emulator_v0.1-dev17/examples/LedgerService.cls",
+      "claim": "Actual Grid service init/state/effects/handle contract"
     }
   ]
 }
