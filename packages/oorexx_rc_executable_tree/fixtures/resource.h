@@ -1,0 +1,13 @@
+#pragma once
+#define IDI_APP_ICON 101
+#define IDC_MAIN_CURSOR 102
+#define IDB_COMPANY_LOGO 103
+#define IDR_MAIN_MENU 201
+#define ID_FILE_EXIT 202
+#define ID_HELP_ABOUT 203
+#define IDD_ABOUTBOX 301
+#define IDC_STATIC_TEXT 302
+#define IDA_ACCEL 401
+#define IDS_APP_TITLE 501
+#define IDS_WELCOME_MSG 502
+#define IDR_RAW_DATA 601
