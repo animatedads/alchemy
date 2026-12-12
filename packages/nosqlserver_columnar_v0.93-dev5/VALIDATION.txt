@@ -1,0 +1,14 @@
+NoSQLServer columnar v0.93-dev5 - 2026-12-12
+
+PRIOR AUTOBUILDER: dev2 FAIL SQL public queryPatternLog; dev3 FAIL; dev4
+  FAIL Grid grammar after these steps PASSED on host r13762:
+  real NoSQLServer.cls compiler, columnar compiler, SQL and rollback smoke,
+  RLE/dictionary/NULL/octets, engine contract, standalone JOB (60,3660).
+SOURCE FIXES dev5: supply explicit ColumnarJob class positional token, header
+  for Grid's stripped input header, explicit MI import grants, module_version.
+LOCAL under user-supplied ooRexx r13938:
+  PASS exact Grid JOB parse var grammar.
+  PASS Python scenario validator and 4 mutated-scenario negative controls.
+AUTOBUILDER: genuine Grid v0.1-dev17 scenario must PASS before acceptance.
+NOT YET QUALIFIED: native SQLPort WAL/concurrency/abort recovery, MI process
+  residency audit, timed benchmarks or production deployment.
