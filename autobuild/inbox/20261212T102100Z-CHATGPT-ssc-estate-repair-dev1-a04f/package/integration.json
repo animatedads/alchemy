@@ -1,0 +1,29 @@
+{
+  "schema": "alchemy.autobuild.integration/0.2",
+  "package": {
+    "name": "oorexx_ssc_estate_repair",
+    "version": "0.1-dev1",
+    "kind": "oorexx"
+  },
+  "working_directory": ".",
+  "environment": {
+    "set": {},
+    "prepend_path": []
+  },
+  "tests": [
+    {
+      "name": "r13938-ssc-exact-sealed-and-mutation",
+      "argv": [
+        "sh",
+        "tests/run_native.sh"
+      ],
+      "timeout_seconds": 150
+    }
+  ],
+  "publish": {
+    "tree": {
+      "source": ".",
+      "path": "packages/oorexx_ssc_estate_repair_v0.1-dev1"
+    }
+  }
+}
