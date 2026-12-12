@@ -1,0 +1,70 @@
+{
+   "id": "qt6.linux-kit",
+   "invariants": [
+      "A kit is checked from its own tarball, unpacked in an empty directory, with env -i and the PATH the user would have, never from the source tree.",
+      "The library is linked with no RUNPATH (CMAKE_SKIP_RPATH): the kit's scripts set LD_LIBRARY_PATH.",
+      "Qt's svg plugin is optional at run time: without it the system images are empty and message boxes keep Qt's icons; kitcheck warns.",
+      "The Designer page needs Node.js only to be served (serve.mjs); the programs it writes run with ooRexx alone."
+   ],
+   "kind": "article",
+   "provenance": [
+      {
+         "artifact": "animatedads\/oorexx@97a6a5fd04ed191879c068f2ecadb8dd5e2adf51",
+         "claim": "Prerequisites.",
+         "line_end": 17,
+         "line_start": 9,
+         "member": "oodialog-qt6\/kit\/README.md",
+         "sha256": "e1fd91a0bba061fd780ff02055c81dd9ad0f39470dfe943664e44ff4cb243d95"
+      },
+      {
+         "artifact": "animatedads\/oorexx@97a6a5fd04ed191879c068f2ecadb8dd5e2adf51",
+         "claim": "What kittest runs.",
+         "line_end": 76,
+         "line_start": 52,
+         "member": "oodialog-qt6\/kit\/README.md",
+         "sha256": "e1fd91a0bba061fd780ff02055c81dd9ad0f39470dfe943664e44ff4cb243d95"
+      },
+      {
+         "artifact": "animatedads\/oorexx@97a6a5fd04ed191879c068f2ecadb8dd5e2adf51",
+         "claim": "Running a designed program with oodrun.",
+         "line_end": 123,
+         "line_start": 105,
+         "member": "oodialog-qt6\/kit\/README.md",
+         "sha256": "e1fd91a0bba061fd780ff02055c81dd9ad0f39470dfe943664e44ff4cb243d95"
+      },
+      {
+         "artifact": "animatedads\/oorexx@97a6a5fd04ed191879c068f2ecadb8dd5e2adf51",
+         "claim": "The kit builder.",
+         "line_end": 39,
+         "line_start": 39,
+         "member": "oodialog-qt6\/tools\/mkkit.rex",
+         "sha256": "32f3f2811fadd1a869b7c20debd5fb1f6b436516a8a3ca315451f417d6772869"
+      },
+      {
+         "artifact": "animatedads\/oorexx@97a6a5fd04ed191879c068f2ecadb8dd5e2adf51",
+         "claim": "No RUNPATH in the library.",
+         "line_end": 12,
+         "line_start": 12,
+         "member": "oodialog-qt6\/native\/CMakeLists.txt",
+         "sha256": "43cc0b41f5bc38378e26ec600e5cea9de03a54c348ec7b4c8aad7602a27170be"
+      },
+      {
+         "artifact": "animatedads\/oorexx@97a6a5fd04ed191879c068f2ecadb8dd5e2adf51",
+         "claim": "oodrun and Windows file names (kit 0.10).",
+         "line_end": 123,
+         "line_start": 123,
+         "member": "oodialog-qt6\/kit\/README.md",
+         "sha256": "e1fd91a0bba061fd780ff02055c81dd9ad0f39470dfe943664e44ff4cb243d95"
+      }
+   ],
+   "related": [
+      "qt6.current-state",
+      "qt6.testing",
+      "qt6.licence",
+      "qt6.continuation"
+   ],
+   "sphere": "oodialog-linux-qt6",
+   "summary": "The kit is one tarball, oodialog-linux-kit-V.tar.gz, made by tools\/mkkit.rex from a renderer checkout, an oodialog-wasm tree, a built ooDialog Designer site and the alchemy packages. It holds the prebuilt renderer (lib\/liboodqt.so, built on Ubuntu 24.04 with Qt 6.4.2; tools\/buildlib.rex builds it for another system), the Rexx classes (ooDialog.cls, oodWeb.cls, ooShapes.cls, js.cls), the renderer's sources, the Designer page with serve.mjs and its examples, the packages the programs and tools need, the tests, CPLv1.0.txt, NOTICE.txt (every component and its licence), VERSIONS.txt and MANIFEST.sha256. Tom asked for it on 23 Nov 2026 (I want to be able to test the ooDialog designer tool we have built using native Linux). The user designs a dialog in the Designer page in a browser, saves the program it writes, and runs it natively with tools\/oodrun.rex: real ooRexx and Qt windows, no browser and no WebAssembly. tools\/kitcheck.rex checks the prerequisites (ooRexx 5 with CATCH and FINALLY for the Designer's Catcher test, the library loading, Qt's svg plugin, a display, Node.js 18+ for the page, lp, xdg-open, pdftoppm) and opens, clicks and closes one dialog. tools\/kittest.rex runs the kit's own test, the Designer's Qt tests (NewKinds, Resizer, Catcher), its generated programs (Calculator, Contacts, Gadgets) and its six examples; --desktop runs them on the real display. Kit 0.1 (23 Nov 2026): renderer v0.15.0, oodialog-wasm e2e7899 for native programs, Designer v0.23 (Run in the page on oodialog-wasm 191da5a). Kit 0.2 (3 Dec 2026): renderer v0.16.0, oodialog-wasm aa4cd70 (v0.28.2), Designer v0.24, object editor 3eb0f13; checked from the tarball in a clean environment (env -i, trunk ooRexx): manifest clean, kitcheck 0 failed, kittest 13 of 13 offscreen and 13 of 13 on Xvfb with --desktop. Kit 0.3 (7 Dec 2026): renderer v0.17.0, oodialog-wasm 9617f30 (v0.32.0) with oodKdeIcons.txt in rexx\/, Designer v0.28 (alchemy aa28bd26, its page built on the same classes, Object Editor 3790473; its browser scenarios 24 of 24), and oodialog-wasm's own LICENSE and NOTICE.md and the Designer's NOTICE, as both now state the CPL; checked from the tarball like 0.2. Kit 0.4 (10 Dec 2026): renderer v0.18.0, oodialog-wasm 02c3f90 (v0.33.0), Designer v0.28 (its page built on the same classes), and the resource reader oorexx_win_resources v0.2, which mkkit now takes as the newest version in --packages and carries as packages\/oorexx_win_resources\/ (so the kit's REXX_PATH names no version). On 10 Dec 2026 Tom ran kit 0.4 on his own Linux machine's display: kittest --desktop on xcb, 13 of 13 (the kit, the Designer's Qt tests, its generated programs and its six examples, People with a fresh database). Kit 0.5 (10 Dec 2026): as 0.4 with renderer v0.18.1; checked from the tarball like 0.4. Kit 0.6 (10 Dec 2026): renderer v0.19.0, oodialog-wasm 87afc79 (v0.34.0) in rexx\/ood\/ with the host's oodWeb.cls in rexx\/, Designer v0.28, and the whole suite (suite\/: oodialog-wasm's tests, upstream's samples, the print kit; tests\/steps): kittest.rex --suite [--desktop] runs it, so the suite can be run on a physical desktop. Checked from its tarball in a clean environment (env -i, trunk ooRexx): manifest clean, kitcheck 0 failed, kittest 13 of 13 and kittest --suite 78 of 78, offscreen and on Xvfb. Its first suite run found that kits 0.1 to 0.5 left out oodPrint.cls (a printing program failed from the kit); 0.6 carries it. Kit 0.9 (11 Dec 2026) carries the proposed connectDropFiles patch in its oodWeb.cls, said so in VERSIONS.txt; oodrun copies the files a program's ::requires name from beside it; kittest --suite --only WORD. Kit 0.10 (12 Dec 2026): renderer v0.23.0 on oodialog-wasm a34ec04 with the v0.38.0 proposal patch applied, labelled in VERSIONS.txt; the Designer page as kit 0.9 (a34ec04 did not change the page's classes); tests\/qt in the suite; oodrun adds Windows file names (in its copy, or with --here beside the program for the run only) and says 'stopped by Ctrl+C'; kittest has 15 checks (oodrun's names, in a copy and with --here).",
+   "title": "The Linux kit: test the ooDialog Designer natively on Linux",
+   "version": "0.18"
+}
