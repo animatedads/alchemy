@@ -1,0 +1,43 @@
+PASS Foreign Runtime native EVP RSA and X509 fixtures
+PASS Cornerman CMS signer via Foreign Runtime, verified with SMTP native CMS provider
+PASS Crypto v0.8.5 default bridge and native provider startup
+PASS directory ALICE
+PASS credential ALICE
+PASS directory BOB
+PASS credential BOB
+PASS send group
+PASS Alice group
+PASS LDAP authentication; independent roles
+PASS explicit method grant
+10:36:14.035 MU-APP    UK  MU up at uk-london
+10:36:14.035 MU-MAIL   UK  MU up at uk-manchester
+PASS two distinct emulated MUs; named SMTP service
+PASS permanent Queue Fabric relay queue
+PASS forged submission enters emulated link
+10:36:14.086 SMTP1     UK  SUBMISSION_REFUSED unbound emulated origin
+PASS unbound origin refused before draft read
+10:36:14.087 APP1      UK  APP submitted signed draft D1/R1 to SMTP.SUBMIT
+10:36:14.148 SMTP1     UK  SMTP durable admission smtp-out-secured:ALICE:20261212:10:36:14.145907-1
+10:36:14.305 SMTP1     UK  SMTP DELIVERED smtp-out-secured:ALICE:20261212:10:36:14.145907-1 duplicate wakeup DISPATCH_REPLAY_DELIVERED
+PASS separate app MI received admission and delivery responses
+PASS one durable spool ID end to end
+PASS one delivery with real Queue Fabric duplicate-wakeup replay
+PASS durable spool confirms delivered
+PASS actual in-process S/MIME verification
+PASS one DNS lookup, no duplicate remote dispatch
+SMTP_GRID_DEMO PASS
+PROVIDER completed=40 failed=0 crypto.sha256.digest/1=32 crypto.sha512.digest/1=1 crypto.siphash128.mac/1=7
+PASS actual native crypto execution without fallback
+PASS peer captured message
+PASS relay added DKIM header
+PASS signed message unchanged byte for byte
+PASS DKIM header prepended
+PASS expected DKIM signing domain and selector
+PASS DKIM remains in outer header
+PASS native CMS verification result
+PASS received CMS verified with expected identity
+INDEPENDENT_LOOPBACK_PEER PASS: exact signed bytes with DKIM over STARTTLS
+PASS peer native crypto profile
+Stopping owned resident loopback fixture; graceful TLS/service shutdown is a separate qualification gate
+PEER_TEST_PROCESS_FORCE_STOP (graceful shutdown not qualified)
+SMTP_GRID_QUALIFICATION PASS

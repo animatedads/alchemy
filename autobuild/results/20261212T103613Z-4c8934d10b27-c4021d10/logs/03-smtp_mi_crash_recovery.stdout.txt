@@ -1,0 +1,234 @@
+==== SMTP MI CRASH PENDING ====
+PASS Foreign Runtime native EVP RSA and X509 fixtures
+PASS Cornerman CMS signer via Foreign Runtime, verified with SMTP native CMS provider
+PASS isolated per-client XTP fixture key files
+10:37:05.769 GRID          NO-SHELL at run time: each MI process gets an empty /usr/bin, /usr/sbin, /bin and /sbin
+10:37:05.770 MU-APP    UK  MU up at uk-london
+10:37:05.770 MU-MAIL   UK  MU up at uk-manchester
+10:37:05.775 MU-MAIL       Queue Fabric listener up for MI-SMTP
+10:37:05.777 MU-MAIL   UK  SPAWN MI-SMTP incarnation 1: OS process 3145979, memory ceiling 768 MB
+10:37:06.491 MU-APP        Queue Fabric listener up for MI-APP
+10:37:06.494 MU-APP    UK  SPAWN MI-APP incarnation 1: OS process 3145994, memory ceiling 768 MB
+PASS two live independent MI processes at exact fault barrier
+PASS fault is after real acknowledged admission
+PASS no peer acceptance before kill
+10:37:06.751 MU-MAIL   UK  KILL MI-SMTP (by scenario): process gone, no warning
+PASS emulator SIGKILL at PENDING
+PASS original SMTP PID dead, original application alive
+10:37:06.759 MU-MAIL   UK  SPAWN MI-SMTP incarnation 2: OS process 3146005, memory ceiling 768 MB
+10:37:06.760 MU-MAIL   UK  REVIVE MI-SMTP (by scenario): a new incarnation 2, empty
+PASS new emulator incarnation
+PASS new incarnation distinct from old
+PASS recovery process new, application PID unchanged
+PASS independent peer acceptance count exactly one after recovery
+SMTP_CRASH_PIDS PENDING app 3145994 old 3145979 new 3146005
+SMTP_MI_CRASH_CONTROLLER PASS PENDING
+---- MI-SMTP.1 ----
+PASS directory ALICE
+PASS credential ALICE
+PASS directory BOB
+PASS credential BOB
+PASS send group
+PASS Alice group
+PASS LDAP authentication; independent roles
+PASS explicit method grant
+PASS native named service listener
+PASS application native XTP session arrived
+PASS bound encrypted Alice session
+PASS exact draft reference
+PASS actual protected durable admission
+PASS one durable admission
+PASS admission receipt over native XTP
+PASS admission session closed
+ACTUAL_SMTP_CRASH_BARRIER PENDING smtp-out-secured:ALICE:20261212:10:37:06.681831-1
+---- MI-APP.1 ----
+SMTP_APP_ONE_SUBMISSION smtp-out-secured:ALICE:20261212:10:37:06.681831-1
+---- MI-SMTP.2 ----
+PASS directory ALICE
+PASS credential ALICE
+PASS directory BOB
+PASS credential BOB
+PASS send group
+PASS Alice group
+PASS LDAP authentication; independent roles
+PASS explicit method grant
+PASS one recovered spool and catalogue object
+PASS same acknowledged spool identity
+PASS recover durable spool journal
+PASS pre-dispatch admission survived
+PASS immutable signed message recovered byte exact
+PASS recovery state DELIVERED
+PASS missed wakeup recovered by owning tick
+PASS known outcome replay
+PASS no second network attempt
+PASS no application re-submission
+SMTP_MI_CRASH_RECOVERED PENDING DELIVERED
+PASS peer captured message
+PASS relay added DKIM header
+PASS signed message unchanged byte for byte
+PASS DKIM header prepended
+PASS expected DKIM signing domain and selector
+PASS DKIM remains in outer header
+PASS native CMS verification result
+PASS received CMS verified with expected identity
+INDEPENDENT_LOOPBACK_PEER PASS: exact signed bytes with DKIM over STARTTLS
+PASS peer native crypto profile
+PEER_TEST_PROCESS_FORCE_STOP (graceful shutdown not qualified)
+==== SMTP MI CRASH REMOTE_ACCEPTED ====
+PASS Foreign Runtime native EVP RSA and X509 fixtures
+PASS Cornerman CMS signer via Foreign Runtime, verified with SMTP native CMS provider
+PASS isolated per-client XTP fixture key files
+10:37:09.490 GRID          NO-SHELL at run time: each MI process gets an empty /usr/bin, /usr/sbin, /bin and /sbin
+10:37:09.491 MU-APP    UK  MU up at uk-london
+10:37:09.491 MU-MAIL   UK  MU up at uk-manchester
+10:37:09.496 MU-MAIL       Queue Fabric listener up for MI-SMTP
+10:37:09.498 MU-MAIL   UK  SPAWN MI-SMTP incarnation 1: OS process 3146063, memory ceiling 768 MB
+10:37:10.214 MU-APP        Queue Fabric listener up for MI-APP
+10:37:10.217 MU-APP    UK  SPAWN MI-APP incarnation 1: OS process 3146076, memory ceiling 768 MB
+PASS two live independent MI processes at exact fault barrier
+PASS fault is after real acknowledged admission
+PASS independent peer accepted exactly once before kill
+10:37:10.672 MU-MAIL   UK  KILL MI-SMTP (by scenario): process gone, no warning
+PASS emulator SIGKILL at REMOTE_ACCEPTED
+PASS original SMTP PID dead, original application alive
+10:37:10.675 MU-MAIL   UK  SPAWN MI-SMTP incarnation 2: OS process 3146088, memory ceiling 768 MB
+10:37:10.675 MU-MAIL   UK  REVIVE MI-SMTP (by scenario): a new incarnation 2, empty
+PASS new emulator incarnation
+PASS new incarnation distinct from old
+PASS recovery process new, application PID unchanged
+PASS independent peer acceptance count exactly one after recovery
+SMTP_CRASH_PIDS REMOTE_ACCEPTED app 3146076 old 3146063 new 3146088
+SMTP_MI_CRASH_CONTROLLER PASS REMOTE_ACCEPTED
+---- MI-SMTP.1 ----
+PASS directory ALICE
+PASS credential ALICE
+PASS directory BOB
+PASS credential BOB
+PASS send group
+PASS Alice group
+PASS LDAP authentication; independent roles
+PASS explicit method grant
+PASS native named service listener
+PASS application native XTP session arrived
+PASS bound encrypted Alice session
+PASS exact draft reference
+PASS actual protected durable admission
+PASS one durable admission
+PASS admission receipt over native XTP
+PASS admission session closed
+PASS real permanent SMTP queue
+PASS real durable notification
+ACTUAL_SMTP_CRASH_BARRIER REMOTE_ACCEPTED smtp-out-secured:ALICE:20261212:10:37:10.437298-1
+---- MI-APP.1 ----
+SMTP_APP_ONE_SUBMISSION smtp-out-secured:ALICE:20261212:10:37:10.437298-1
+---- MI-SMTP.2 ----
+PASS directory ALICE
+PASS credential ALICE
+PASS directory BOB
+PASS credential BOB
+PASS send group
+PASS Alice group
+PASS LDAP authentication; independent roles
+PASS explicit method grant
+PASS one recovered spool and catalogue object
+PASS same acknowledged spool identity
+PASS recover durable spool journal
+PASS remote result not locally committed
+PASS recipient outcome ambiguous
+PASS immutable signed message recovered byte exact
+PASS recovery state UNCERTAIN
+PASS ambiguous acceptance never retransmitted
+PASS uncertain outcome retained
+PASS no network attempt on restart
+PASS no application re-submission
+SMTP_MI_CRASH_RECOVERED REMOTE_ACCEPTED UNCERTAIN
+PASS peer captured message
+PASS relay added DKIM header
+PASS signed message unchanged byte for byte
+PASS DKIM header prepended
+PASS expected DKIM signing domain and selector
+PASS DKIM remains in outer header
+PASS native CMS verification result
+PASS received CMS verified with expected identity
+INDEPENDENT_LOOPBACK_PEER PASS: exact signed bytes with DKIM over STARTTLS
+PASS peer native crypto profile
+PEER_TEST_PROCESS_FORCE_STOP (graceful shutdown not qualified)
+==== SMTP MI CRASH LOCAL_COMMIT ====
+PASS Foreign Runtime native EVP RSA and X509 fixtures
+PASS Cornerman CMS signer via Foreign Runtime, verified with SMTP native CMS provider
+PASS isolated per-client XTP fixture key files
+10:37:13.478 GRID          NO-SHELL at run time: each MI process gets an empty /usr/bin, /usr/sbin, /bin and /sbin
+10:37:13.478 MU-APP    UK  MU up at uk-london
+10:37:13.478 MU-MAIL   UK  MU up at uk-manchester
+10:37:13.483 MU-MAIL       Queue Fabric listener up for MI-SMTP
+10:37:13.485 MU-MAIL   UK  SPAWN MI-SMTP incarnation 1: OS process 3146146, memory ceiling 768 MB
+10:37:14.099 MU-APP        Queue Fabric listener up for MI-APP
+10:37:14.101 MU-APP    UK  SPAWN MI-APP incarnation 1: OS process 3146159, memory ceiling 768 MB
+PASS two live independent MI processes at exact fault barrier
+PASS fault is after real acknowledged admission
+PASS independent peer accepted exactly once before kill
+10:37:14.559 MU-MAIL   UK  KILL MI-SMTP (by scenario): process gone, no warning
+PASS emulator SIGKILL at LOCAL_COMMIT
+PASS original SMTP PID dead, original application alive
+10:37:14.613 MU-MAIL   UK  SPAWN MI-SMTP incarnation 2: OS process 3146170, memory ceiling 768 MB
+10:37:14.613 MU-MAIL   UK  REVIVE MI-SMTP (by scenario): a new incarnation 2, empty
+PASS new emulator incarnation
+PASS new incarnation distinct from old
+PASS recovery process new, application PID unchanged
+PASS independent peer acceptance count exactly one after recovery
+SMTP_CRASH_PIDS LOCAL_COMMIT app 3146159 old 3146146 new 3146170
+SMTP_MI_CRASH_CONTROLLER PASS LOCAL_COMMIT
+---- MI-SMTP.1 ----
+PASS directory ALICE
+PASS credential ALICE
+PASS directory BOB
+PASS credential BOB
+PASS send group
+PASS Alice group
+PASS LDAP authentication; independent roles
+PASS explicit method grant
+PASS native named service listener
+PASS application native XTP session arrived
+PASS bound encrypted Alice session
+PASS exact draft reference
+PASS actual protected durable admission
+PASS one durable admission
+PASS admission receipt over native XTP
+PASS admission session closed
+PASS real permanent SMTP queue
+PASS real durable notification
+ACTUAL_SMTP_CRASH_BARRIER LOCAL_COMMIT smtp-out-secured:ALICE:20261212:10:37:14.314990-1
+---- MI-APP.1 ----
+SMTP_APP_ONE_SUBMISSION smtp-out-secured:ALICE:20261212:10:37:14.314990-1
+---- MI-SMTP.2 ----
+PASS directory ALICE
+PASS credential ALICE
+PASS directory BOB
+PASS credential BOB
+PASS send group
+PASS Alice group
+PASS LDAP authentication; independent roles
+PASS explicit method grant
+PASS one recovered spool and catalogue object
+PASS same acknowledged spool identity
+PASS recover durable spool journal
+PASS local delivery commit survived
+PASS immutable signed message recovered byte exact
+PASS recovery state DELIVERED
+PASS known delivery skipped by owning tick
+PASS known outcome replay
+PASS no network attempt on restart
+PASS no application re-submission
+SMTP_MI_CRASH_RECOVERED LOCAL_COMMIT DELIVERED
+PASS peer captured message
+PASS relay added DKIM header
+PASS signed message unchanged byte for byte
+PASS DKIM header prepended
+PASS expected DKIM signing domain and selector
+PASS DKIM remains in outer header
+PASS native CMS verification result
+PASS received CMS verified with expected identity
+INDEPENDENT_LOOPBACK_PEER PASS: exact signed bytes with DKIM over STARTTLS
+PASS peer native crypto profile
+PEER_TEST_PROCESS_FORCE_STOP (graceful shutdown not qualified)
+SMTP_MI_CRASH_QUALIFICATION PASS: three actual process faults, one external acceptance per scenario
