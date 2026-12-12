@@ -56,3 +56,16 @@ The native multicast join/listen/send loop is intentionally not duplicated here.
 ## Current boundary
 
 This dev1 is a protocol/object implementation, not a claim of live-device qualification. A real live run needs the estate TLS engine/security profile wired to the device's port 8009 and the current UDP/IP multicast provider wired for mDNS. The environment test refuses to substitute shell `openssl`, Python, or ad-hoc raw sockets for those dependencies.
+
+## December 2026 continuation (unreleased source candidate)
+
+The original v0.1-dev1 provenance above remains historical; subsequent Git commits are not a newly accepted package ZIP.
+
+- `src/CastLiveProbe.cls`: sends virtual CONNECT, heartbeat PING and receiver GET_STATUS across an already-acquired CastConnection. Its state `CONNECT_SENT` is not proof of remote acceptance.
+- `src/CastDiscoveryCollector.cls`: coalesces PTR, SRV, TXT, A and AAAA records across different mDNS responses within a single acquisition window; `reset` starts a new window, and ttl=0 removes matching entries. No cross-window TTL ageing is claimed.
+- `tests/test_cast_live_probe.rex` and `tests/test_discovery_collector.rex` are included in `tests/environment_test.sh`.
+- Estate-host qualification on r13196 and r13938 before the 2026-12-12 repair found that four deterministic tests passed but discovery collector failed at line 16. Root cause: test used ooRexx special `RESULT` variable across `CALL assert`, which overwrote it. Git commit `814c47a778abf4a2d06467b252fbde3a8018b477` changes the variable to `discoveredServices`. A complete post-fix native PASS has **not yet been evidenced**.
+- Current common Socket Provider authority is external dev16 (SHA-256 `fe2fa086bd4f1e072b8d455e6adb4475482bdb6a35118329f6b3f6e6253c8c2`); Git provider source marked dev14 is historical. Do not silently substitute its RxSock UDP binding for the RFC3678 multicast backend.
+- Actual provider multicast join/listen/send, authenticated TLS on port 8009, device PONG/RECEIVER_STATUS, estate emulator integration, Autobuilder acceptance and deployment are separate uncompleted gates.
+
+Continuity sphere source: `spheres/oorexx_chromecast_gopher_sphere_v0.1`. Sphere registration in the estate catalogue is not yet verified.
