@@ -1,0 +1,10 @@
+{
+  "schema": "alchemy.autobuild.integration/0.3",
+  "package": {"name": "oorexx_sip_mi_qualification", "version": "0.1-dev1", "kind": "oorexx"},
+  "working_directory": ".",
+  "tests": [
+    {"name": "sip_mi_local", "argv": ["bash", "qualification/run_local.sh"], "timeout_seconds": 180},
+    {"name": "sip_intent_grid_dev17", "argv": ["bash", "qualification/run_grid.sh"], "timeout_seconds": 600}
+  ],
+  "publish": {"tree": {"source": ".", "path": "packages/oorexx_sip_mi_qualification_v0.1-dev1"}}
+}
