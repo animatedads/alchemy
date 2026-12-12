@@ -4,8 +4,8 @@
   "id": "location-service.qualification",
   "title": "Location native qualification and blockers",
   "section": "qualification",
-  "version": "0.3",
-  "summary": "2026-12-12 native r13938 world candidate 55/55 LOCAL_PASS. Estate adapter first Git submission c731ad: FAIL, native test PASS, real Grid emulator rc=163 because scenario classfile LocationGridService.cls was searched relative to tests/emulator and was not present there. Immutable correction r2 submission 20261212T104200Z-CHATGPT-location-grid-v0.1-dev3-r2-6b44df changes scenario classfile to ../../src/LocationGridService.cls. New receipt pending at authorship; do not claim integrated until PASS.",
+  "version": "0.4",
+  "summary": "2026-12-12: full local dev3 object/resolver candidate 55/55 native ooRexx 5.3.0 r13938 synthetic PASS. Narrow estate LocationGridService v0.1-dev3 Autobuilder r2 PASS: 16/16 native adapter checks and actual rexxos GridEmulator dev17 scenario PASS with UK-RESIDENT RTO2 live+backup, KILL live at committed r10, PROMOTED epoch2, new backup on third UK MI, DUPLICATE journal replay, US request refused, 20/20 requests reference-equal and zero state mismatches, zero duplicated external effects, zero UK-resident items on non-UK MIs. Receipt autobuild/receipts/20261212T104200Z-CHATGPT-location-grid-v0.1-dev3-r2-6b44df.json; result autobuild/results/20261212T104129Z-949c08b58426-6cc33327/result.json. Prior r1 c731ad FAIL preserved as packaging path regression. This establishes emulator integration for the narrow Grid service, not full GIS/SLAM/database deployment.",
   "invariants": [
     "Status is LOCAL_PASS or FIXTURE_PASS, never FIELD_PASS without a deployed acceptance receipt.",
     "Do not claim 40-country provider coverage, physically overlapping sovereign territory, real-world height observations, spatial index or production persistence.",
@@ -14,7 +14,11 @@
     "Native r13938 synthetic tests are local evidence; not equivalent to estate emulator PASS.",
     "Real Grid emulator must exercise service state replication, committed-request kill, UK-RESIDENT placement and US rejection with no mock.",
     "Do not claim resident Grid service as integrated until Autobuilder run result, stdout, stderr and receipt are reviewed.",
-    "New local candidate also refuses PlaceVersion at unknown time; never invent a historical state."
+    "New local candidate also refuses PlaceVersion at unknown time; never invent a historical state.",
+    "Qualification must distinguish r13938 local world model vs Autobuilder host interpreter (/opt/oorexx-5.3.0-beta-17d0d8c); do not claim the host was r13938 without host evidence.",
+    "The dev3 accepted Grid adapter is narrower than the full 55-check local world-object candidate; full graph is not yet published through Autobuilder.",
+    "Latest r2 real Grid scenario: reference reply/state equality, no double effects, UK-resident audit zero non-UK MIs; production site loss and network partition are not yet qualified.",
+    "Local source includes unknown-time fail closed; real jurisdiction boundaries, Storage Fabric and postcodes remain absent."
   ],
   "provenance": [
     {
@@ -40,6 +44,18 @@
     {
       "artifact": "autobuild/inbox/20261212T104200Z-CHATGPT-location-grid-v0.1-dev3-r2-6b44df/ready.json",
       "claim": "Corrected second submission"
+    },
+    {
+      "artifact": "autobuild/receipts/20261212T104200Z-CHATGPT-location-grid-v0.1-dev3-r2-6b44df.json",
+      "claim": "Autobuilder PASS publication receipt and source commit b67117305271aec320348d0c2135c47901189ae4"
+    },
+    {
+      "artifact": "autobuild/results/20261212T104129Z-949c08b58426-6cc33327/result.json",
+      "claim": "Two mandatory tests PASS with return code 0"
+    },
+    {
+      "artifact": "autobuild/results/20261212T104129Z-949c08b58426-6cc33327/logs/02-real-estate-Grid-dev17-UK-resident-failover.stdout.txt",
+      "claim": "Actual UK live failover, duplicated response replay, US denial, zero illegal residency"
     }
   ]
 }
