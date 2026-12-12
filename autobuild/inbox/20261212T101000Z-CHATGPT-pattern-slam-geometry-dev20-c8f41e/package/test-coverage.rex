@@ -1,0 +1,71 @@
+/* Independent coverage fixtures and loss bounds. Architecture Tom Dyer; ChatGPT. */
+numeric digits 18
+w=17;h=19;raw=''
+do y=0 to h-1;do x=0 to w-1
+ select
+  when x<8 then do;v=(x*255+3)%7;rgb=d2c(v)||d2c(v)||d2c(v);end
+  when x<16 then do;v=((x*13+y*29)//16)*17;rgb=d2c(v)||d2c(v)||d2c(v);end
+  otherwise rgb=d2c((y*19)//256)||d2c((y*41)//256)||d2c((y*67)//256)
+ end
+ raw=raw||rgb
+end;end
+inv=translate(raw,reverse(xrange()),xrange())
+call writefile 'a.rgb',raw;call writefile 'b.rgb',inv
+checks=0
+do q over .array~of(0,6,24)
+ address system 'rexx coverage.rex encode test.pgc2' w h q 'a.rgb b.rgb b.rgb'
+ if rc<>0 then exit 1
+ address system 'rexx coverage.rex decode test.pgc2 out-'
+ if rc<>0 then exit 1
+ s=readfile('test.pgc2');if c2d(substr(s,11,1))<>7 then do;say 'analytic ramp not selected';exit 1;end
+ do f=1 to 3
+  a=raw;if f>1 then a=inv
+  b=readfile('out-'||f||'.rgb');if length(a)<>length(b) then exit 1
+  do y=0 to h-1 by 8;do x=0 to w-1 by 8
+   spread=0;err=0
+   do c=1 to 3
+    lo=255;hi=0
+    do yy=y to min(y+7,h-1);do xx=x to min(x+7,w-1)
+     p=(yy*w+xx)*3+c;v=c2d(substr(a,p,1));lo=min(lo,v);hi=max(hi,v)
+     err=max(err,abs(v-c2d(substr(b,p,1))))
+    end;end
+    spread=max(spread,hi-lo)
+   end
+   tol=q;if spread>=80 then tol=q%4;else if spread>=30 then tol=q%2
+   if err>tol then do;say 'bound failed' f q x y err tol;exit 1;end
+   checks+=1
+  end;end
+ end
+end
+/* Validate all strict prefixes of a small analytic-only stream. */
+g='PGC2'||'000800080100'x||'0700000000FFFFFF'x
+call writefile 'tiny.pgc2',g
+address system 'rexx coverage.rex decode tiny.pgc2 tiny-'
+if rc<>0 then exit 1
+expected='';do y=1 to 8;do x=0 to 7;v=(x*255+3)%7;expected=expected||copies(d2c(v),3);end;end
+if readfile('tiny-1.rgb')\==expected then exit 1
+bad=0
+do k=0 to length(g)-1
+ call writefile 'bad.pgc2',left(g,k)
+ address system 'rexx coverage.rex decode bad.pgc2 rejected- > /dev/null 2>&1'
+ if rc=0 then exit 1
+ bad+=1
+end
+/* Unknown opcode, first-frame previous, invalid shape/curve aliases, trailing data. */
+do s over .array~of(left(g,10)||'FF'x,left(g,10)||'01'x,left(g,10)||'0600'x||'000000FFFFFF'x,left(g,10)||'07FF'x||'000000FFFFFF'x,g||'00'x)
+ call writefile 'bad.pgc2',s
+ address system 'rexx coverage.rex decode bad.pgc2 rejected- > /dev/null 2>&1'
+ if rc=0 then exit 1
+ bad+=1
+end
+if stream('rejected-1.rgb','c','query exists')<>'' then exit 1
+say 'PASS: local error checks' checks 'malformed rejections' bad
+exit 0
+::routine writefile
+ use arg f,b
+ call stream f,'c','open write replace';if charout(f,b)<>0 then exit 1
+ call stream f,'c','close'
+::routine readfile
+ use arg f
+ n=stream(f,'c','query size');if \datatype(n,'W') then exit 1
+ b=charin(f,1,n);call stream f,'c','close';return b
