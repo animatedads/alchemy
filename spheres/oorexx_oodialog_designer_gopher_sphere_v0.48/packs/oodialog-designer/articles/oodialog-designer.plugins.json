@@ -1,0 +1,73 @@
+{
+  "kind": "article",
+  "id": "oodialog-designer.plugins",
+  "sphere": "oodialog-designer",
+  "version": "0.8",
+  "section": "integration",
+  "title": "Plugins: optional extras, secrets, code assistance and source control",
+  "authority": "project-artifact",
+  "summary": "src/OodPlugins.cls is the host (OodPluginHost); a plugin is an ooRexx class, a subclass of OodPlugin, in its own folder, listed in plugins/index.txt, loaded only when switched on (the choice is kept in the browser). A plugin declares what it provides: diagnose, fix, assist, scm. Host calls: assist(id, task, code, context, kind = BODY), scm(id, op, a1..a4) with ops LIST, OPEN, STATUS, COMMIT (path text message ref), HISTORY, AT; enabledFor(word). Plugins: Boston Crab (pitfall checks P1-P4, fixes for P1 and P2), Code assistance (Ask...; Anthropic through AnthropicFetchMessageClient or any OpenAI-compatible endpoint through OpenAICompatFetchTransport; proposal shown as a diff or as a Graph, Apply only when it compiles as a method body, has no :: line and passes Boston Crab; v0.15: kind DOC proposes one ooRexxDoc comment for a member from its directive and body, Apply only for one /** ... */ block or lines that all start with --- (AssistPlugin docCommentError), the task may be empty), Git (GitHub REST from the page, or the git command outside a browser), Semantic Source Control (SSC MCP endpoint: source.get_package, objects_in, history, propose_edit; a commit is cut into directives and proposed per changed object). The Object Editor shares the panel (site/plugins.js). Boston Crab plugin 0.9.0 (designer v0.24) takes RexxPitfallChecker from oorexx_slam_bostoncrab v0.26 (P1 to P5). P5: a value put in RESULT, then a CALL or a message sent as an instruction, then RESULT read; no fix; names = (line RESULT was set, line of the CALL). Each rule has its own text; a rule the plugin does not name is shown as \"<rule>: ...\" under its own name, never under another rule's text. SVN AND CVS (designer v0.46; design and code Muse (Meta Muse)): plugins/svn/SvnPlugin.cls (settings workdir, folder, username; ref = last-changed revision; reads by repository URL; commit refused when moved, nothing to commit refused) and plugins/cvs/CvsPlugin.cls (settings workdir, cvsroot, folder; ref = per-file revision such as 1.2; open/at with -kk so keywords stay unexpanded; list = the working copy's files CVS knows); both by ADDRESS SYSTEM with no password setting (the tool's own credentials, --non-interactive). Indexed in plugins/index.txt; tools/plugins.rex lays them out (one file each, needing only OodPlugins.cls). Muse's 76 checks against stand-ins as tests/t24_scm_plugins with tests/fakesvn and tests/fakecvs; tests/t25_scm_real (Claude) drives both against real svn 1.14.3 and cvs 1.12.13 in scratch repositories, 24 of 24 with the code unchanged; skipped, saying so, where a tool is missing; both POSIX-only in run_all. GitPlugin list filter fixed: '\\wordpos(...) > 0' raised 34.901 for .cls/.rexx (Muse found it); t08_git lists a .cls beside a .rex. v0.47: plugin wire (provides wire): Alchemy Wire applications on ooDialog, with Wire's own ooRexx runtime from the estate (see oodialog-designer.wire); tools/plugins.rex now follows the ::requires of a plugin's own files. AGENT BOX (designer v0.49; architecture Tom Dyer, design and code Claude (Opus 5.5); docs/AGENTBOX.md): plugins/agentbox, provides assist agent, native only. AgentboxPlugin (agents.txt registry; adapter(id) loads the adapter's own file; agentLines id TAB title TAB 1|0 TAB reason; newJob(task, code, context, kind BODY|DOC|ASK, member Class.method, program, programName) with Boston Crab's findings; ask(job, agentId, listener) -> AgentRun, refused 93.900 by AgentManners; stop; mayApply(codeNow); propose for OodPluginHost~assist; progress: a LogService with a memory target 'agentbox' and a rule for AgentRun RUN, progressLines(runId)). AgentCore.cls: AgentJob, AgentCommand (line: cd DIR && OODAGENT_RUN=id exec prog args, each quoted), AgentAdapter (program, programPath, unavailable, proposes, settingLines, commands, begin, readLine, finish, json via ooRexx's json.cls loaded lazily), AgentRun (launch: TASK.md code.rexx program.rex findings.txt in a scratch folder; steps on its own thread, ADDRESS SYSTEM WITH INPUT USING the prompt OUTPUT/ERROR USING an OutputStream subclass whose lineout gets each line as it comes; watch thread for the time limit; states READY RUNNING DONE FAILED STOPPED TIMEOUT; outcome STATUS ok|refused|failed|answer|evidence CODE NOTES SAID MODEL COST BASE ANSWER AGENT), AgentProcesses (find by OODAGENT_RUN in /proc/N/environ; kill TERM then KILL via rxunixsys SysKill), AgentProposal (codeOf, saidOf, compileError, docCommentError, Boston Crab), AgentManners (mayStart: one at a time, a task, a kind, available; mayApply: DONE, ok, base unchanged; noteLines 3). Adapters: ClaudeCodeAgent (claude -p --output-format stream-json --verbose --permission-mode dontAsk --tools Read,Grep,Glob --no-session-persistence --max-budget-usd B [--model]; system/init, assistant tool_use, result total_cost_usd is_error subtype error_max_budget_usd), CodexAgent (codex exec --json --sandbox read-only --skip-git-repo-check --ephemeral --color never -C DIR -o DIR/last.txt [-m] -; thread.started, item.* command_execution reasoning agent_message file_change, turn.completed usage, turn.failed), GeminiAgent (gemini -p 'Answer the task above.' --output-format stream-json --approval-mode plan --skip-trust [-m]; init, message deltas, tool_use, error, result stats), CornermanAgent (Code-Assist bin/code-assist scan/query lookup/query impact on the generated program, selector form.Class.method; evidence lines; proposes .false; runs first when cornerman.first is 1 and a method is open; cornerman.home or the newest in ESTATE_PACKAGES). Flags checked against claude 2.1.346, codex-cli 0.177.3 and Gemini CLI 0.73.0; streams against the programs. Studio: the box under the class explorer (IDs 180-188, bar 126). Tests: t27_agentbox (83 checks: stand-ins tests/fakeagent.rex in each agent's format; the real claude, codex and gemini signed out; the real Code-Assist), st06_agentbox on the Qt6 renderer. PORTABLE (designer v0.52): plugins/portable (provides diagnose fix port) finds what ties code to Windows or Unix and what the other platforms have; see oodialog-designer.portable. v0.54 (parity batch 3): the native studio has the page's plugin UI. Tools > Plugins... (OodPluginsDlg over OodPluginHost: catalogueLines, enable/disable, settingLines/setSetting; a secret from a password field into OodSecrets, never shown again). Findings: the studio's plugins() host diagnoses the open code on openCode and commitCode; IDFIND 135 beside the output; Code > Fix a finding (392; the chosen finding, else the first with a fix; double-click too) calls host~fix; Code > Check the code (391). Code > Ask... (390, OodAskDlg): host~enabledFor('assist') — natively that includes the agent box — the proposal beside the code with status, model, cost and notes; Apply only on STATUS ok and a change; the studio remembers askPlugin. Test tests/ood/st10_plugins with a stand-in assist plugin written by the test.",
+  "invariants": [
+    "Secrets: OodSecrets (page memory only, never saved, never shown again) -> OodSecretsProvider (plugins/common/OodBroker.cls) -> the estate SecretBroker -> a lease -> secretForTrustedConsumer. A key is never on argv, never on disk, and the page never sees a secret value.",
+    "A key is sent as an ADDRESS FETCH header from a variable for one request (HEADER name FROM var), then dropped.",
+    "A plugin that calls out names, in index.txt, the estate folders it needs on REXX_PATH (paths =); the page sets REXX_PATH when ooRexx starts, appending /usr/lib/ooRexx, because ooRexx reads REXX_PATH only then and the env replaces the default.",
+    "Assistance never changes the code itself; the user applies a proposal.",
+    "Network plugins need ADDRESS FETCH (ooRexx/WASM only): under native ooRexx they report err.noFetch and their tests say SKIP. A path is checked before a backend is made.",
+    "A proposal of kind DOC is checked as a comment, not compiled: one /** */ block with no */ before its end, or --- lines only. The model is shown the member's own code only, and told to say only what the code shows.",
+    "BostonCrabPlugin~message names every rule it describes; an unknown rule falls to the \"other\" text with its own name. Before 0.9.0 the otherwise branch was P4's text, which would have mislabelled P5.",
+    "In ooRexx, prefix \\ binds tighter than >: write wordpos(...) = 0, never \\wordpos(...) > 0 (it raises 34.901 when wordpos answers 2 or more).",
+    "The agent box never changes the code: Apply only a proposal that compiles as a method body, has no :: line, passes Boston Crab, and whose base is the code as it still is (AgentManners~mayApply); Put back undoes it until the person types.",
+    "The agent box starts nothing unasked and runs one ask at a time; each agent in its own read-only mode, in a scratch folder holding only the task, the code and the program; no session kept; a time limit.",
+    "An agent program's output is read line by line through an OutputStream subclass given to ADDRESS ... WITH OUTPUT USING (its lineout gets each line as the program writes it); a custom object that is not an OutputStream is refused (98.996).",
+    "Never name a method of your own start (Object~start is then shadowed: self~start('x') calls yours); never name an attribute result (RESULT is the special variable, dropped by CALL and message instructions).",
+    "/proc files cannot be sought: charIn(, n), not charIn(1, n), which answers nothing.",
+    "rxunixsys loaded at run time with .context~package~loadLibrary('rxunixsys'), an instance method; .Package~loadLibrary does not exist. SysChmod takes the symbolic mode ('rwxr-xr-x'), not a decimal.",
+    "A plugin method that waits for a run (propose) must be unguarded: the run's thread calls back into the same object (progress, nls) and would deadlock.",
+    "Cornerman Code-Assist's evidence is evidence, never a certificate: SAFE_TO_CHANGE is 0 and the box says to review."
+  ],
+  "topics": [
+    "Boston Crab",
+    "CVS",
+    "Muse",
+    "OodPluginHost",
+    "SSC",
+    "Subversion",
+    "assist",
+    "cvs",
+    "git",
+    "scm",
+    "secrets",
+    "svn",
+    "agentbox",
+    "Claude Code",
+    "Codex",
+    "Gemini CLI",
+    "Cornerman"
+  ],
+  "related": [
+    "oodialog-designer.build-and-test",
+    "oodialog-designer.wire"
+  ],
+  "provenance": [
+    {
+      "artifact": "packages/oorexx_oodialog_designer_v0.24/README.md",
+      "sha256": "07a02430eba4102adf84cd2f29700da8f0d821343c2e977407227f16599701f9",
+      "claim": "Package README of v0.24."
+    },
+    {
+      "artifact": "animatedads/oorexx@2413fac:oodialog-designer/docs/SCM_PLUGINS.md",
+      "sha256": "e2567a9b41dea490100c7ec08527925c62fe0ac1e0ed46502aab3a3b7f27f6bf",
+      "claim": "Muse's svn and cvs plugins taken into designer v0.46."
+    },
+    {
+      "artifact": "animatedads/oorexx@45558fb:oodialog-designer/docs/AGENTBOX.md",
+      "claim": "The agent box, designer v0.49.",
+      "sha256": "2b2854f591e5eaf93b70f6f6ccff10bc762e5bdece8b6856ead4e185aa0c9914"
+    },
+    {
+      "artifact": "animatedads/oorexx@45558fb:oodialog-designer/plugins/agentbox/AgentCore.cls",
+      "claim": "The agent box's parts with no dialog.",
+      "sha256": "24f2501ab313ac08f752233ade1c3880ec0ecb6836fefcfaf6347b3da4a8d36e"
+    }
+  ]
+}
