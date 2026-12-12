@@ -1,0 +1,24 @@
+{
+  "schema": "alchemy.autobuild.integration/0.3",
+  "package": {
+    "name": "photo_survey_world_sphere",
+    "version": "0.2",
+    "kind": "sphere"
+  },
+  "tests": [
+    {
+      "name": "photo-world-sphere-continuity",
+      "argv": [
+        "sh",
+        "tests/run.sh"
+      ],
+      "timeout_seconds": 120
+    }
+  ],
+  "publish": {
+    "tree": {
+      "source": ".",
+      "path": "spheres/photo_survey_world_sphere_v0.2"
+    }
+  }
+}
