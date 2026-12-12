@@ -1,0 +1,116 @@
+oorexx_cornerman_grid_witness v0.1-dev1 -- sealed expectations.  Architecture: Tom Dyer.  Coding: Claude (Opus 5.5),
+Cornerman chat, 10 Dec 2026.  Cornerman's Sovereign Fronted step, run as a job on the published grid emulator
+(rexxos_grid_emulator v0.1-dev2, unchanged), with its working data in Memory Fabric (native core of
+oorexx_memory_fabric_xtp_candidate11, unchanged).  Pattern after ChatGPT's memory_fabric_grid_witness dev2.
+
+GW01 A host witness builds a synthetic UK sheet: 512 rows; columns name, email (IDENTIFIER), dob, postcode
+     (QUASI), notes, spend (KEEP); a fixed seed, so the same sheet every run; no real person.  Some notes carry
+     the row's own email or name.
+GW02 The witness holds the working data in one native MemoryBlockBag.  ROWS: 32 pages of 4096 bytes, 16 rows a
+     page.  MAP: 256 bucket pages of 4096 bytes, each line "keyhash handle", keyhash =
+     HMAC-SHA-512(macKey, mapping|tuple), as in ShFronted~handleFor; handles from ShFronted~handle.  macKey is a
+     scratch key from ShKeyVault~randomHex, made per run; no production key is read.
+GW03 The job (FrontedGridJob) receives only page ordinals.  Per step it reads one row page and the map pages it
+     needs, through the witness, which attaches to the bag as the calling MI (name, incarnation) and detaches.
+     For each row it builds Cornerman's model-facing row: the handle for the IDENTIFIER tuple, QUASI columns
+     coarsened by ShFronted~coarsen, KEEP columns withheld by ShFronted~mustWithhold.  The step's result is
+     counts and a digest: rows, mapped, missing, withheld, the sum of the first 12 hex digits of SHA-256 over
+     each output row.
+GW04 Every HMAC and SHA-256 in the job must be answered by foreign.openssl.crypto (broker evidence);
+     otherwise the step raises CRYPTO_NOT_FOREIGN.
+GW05 The witness refuses a reader whose zone is not UK (FAIL_NON_UK_READER) and gives macKey only to UK readers.
+GW06 SMOKE: the job run by two UK contexts over halves of the sheet gives the same totals as one reference
+     run; a US context is refused before any attachment.
+GW07 GRID scenario fronted_grid.scn: MUs uk-london, uk-manchester, uk-edinburgh, us-newyork; the job FR
+     (UK-RESIDENT, 1 part, 1 page per step, 32 steps) from uk-london; KILL @live at step 9; a UK-RESIDENT
+     probe to the US MI.  Must show: crypto provider foreign.openssl.crypto; KILL MI-LON (by scenario);
+     PROMOTED FR.P1 from a committed step of 9 or more and below 32; NEW BACKUP for FR.P1; PASS FR UK-RESIDENT
+     rows=512 mapped=512 missing=0; the probe REFUSED; AUDIT UK-RESIDENT items on non-UK MIs: 0.
+GW08 Witness audit after GRID: all 32 row pages read by grid MIs; at least two grid MIs read rows; MI-LON read
+     9 or more and fewer than 32 row pages; map pages read by at least two grid MIs; no read by a non-UK
+     MI; both allocations released to 0 bytes.
+GW09 A promotion that does not follow the scripted KILL fails the test (the dev1 witness lesson).
+GW10 No raw row, identifier, handle or key in any scenario message or log line; only ordinals, counts and digests.
+GW11 Not claimed: one OS process per MI, per-MI memory limits, real geographical zoning, XTP page transfer,
+     Cornerman's SQL mapping store or the vault.  Those wait for a published emulator with process mode.
+oorexx_cornerman_grid_witness v0.1-dev2 -- sealed expectations.  Architecture: Tom Dyer.  Coding: Claude (Opus 5.5),
+Cornerman chat, 10 Dec 2026.  dev1's GW01-GW11 hold, with these changes and additions.
+
+Tom Dyer, 10 Dec 2026 16:47, of the unpublished emulator dev6: "you can use it anyway".
+GW12 The emulator is rexxos_grid_emulator v0.1-dev6 as submitted by the grid chat
+     (autobuild-submit/20261210T015910Z-CLAUDE-grid-emulator-dev6-bulldozer-2372ac), carried unchanged in
+     vendor/rexxos_grid_emulator_v0.1-dev6.  run_tests.sh checks every vendored file's git blob against
+     pins/emulator-dev6.blobs, taken from that branch, and refuses to run on any difference.  When a version
+     with process mode is published, the vendored copy is dropped and the estate's copy is used.
+GW13 Threads mode: fronted_grid.scn (dev1's scenario: Memory Fabric in the path) runs on dev6 with
+     grant=crypto.cls,CornermanFronted.cls on the JOB line.  It must meet GW07-GW10 and also show no
+     SECURITY NOTE and no JOB ERROR (dev6 reports both).
+GW14 Process mode: fronted_processes.scn, MODE processes noshell memory 512, one OS process per MI (MI-LON,
+     MI-MAN, MI-EDI, MI-NYC).  The job FrontedRowsJob (UK-RESIDENT, 32 steps of 16 rows) carries the sheet in
+     its data, as the emulator's jobs do.  Memory Fabric is not in this path: the core has no way for a second
+     process to take up a block made by the MU (finding sent to its owner).  Per row: Cornerman's coarsen and
+     mustWithhold, an HMAC-SHA-512 keyhash with a fixed test key written in the job (the same work as
+     ShFronted~handleFor; not a handle map), SHA-256 digest; all crypto must be foreign.openssl.crypto.
+     Must show: SPAWN of each MI; KILL MI-LON (by scenario) at step 9; PROMOTED FR.P1 from a committed step
+     of 9 to 31; NEW BACKUP; PASS FR UK-RESIDENT rows=512 withheld=207; the UK-RESIDENT probe to MI-NYC
+     REFUSED; AUDIT 0; no SECURITY NOTE, no JOB ERROR, no FAIL.
+GW15 Memory: at step 20 the live MI is asked "NSH processes"; it must answer that it is the one process in its
+     own PID namespace, with its rssKiB.  The test prints that MI's resident memory in MB and fails if it is
+     112 MB or more (a 128 MB MI less 16 MB headroom).  Running Cornerman's Fronted code, the crypto provider
+     and the emulator's MI in one process must fit a small MI.
+GW16 Process mode cannot run in the Cornerman sandbox (every Queue Fabric listener refuses with
+     SOCKET_WRITE_FAILED, with dev2 and dev6 alike); there GW14 and GW15 are SKIPPED with that reason, never
+     PASSED.  Only an Autobuild run on the host can pass them.
+
+oorexx_cornerman_grid_witness v0.1-dev3 -- sealed additions.  Architecture: Tom Dyer.  Coding: Claude (Fable 5.2),
+Cornerman chat, 10 Dec 2026.  GW12 is met and retired: a version with process mode is published.
+GW17 The emulator is the estate's published rexxos_grid_emulator v0.1-dev8, pinned by git blob (grid-emulator.rex,
+     GridEmulator.cls); nothing is vendored.  Cornerman is oorexx_cornerman v0.1-dev18, and its search path is read
+     from its own integration.json (cm_path.rex), with crypto 0.8.6 for 0.8.5.  GW13-GW16 hold on dev8.
+GW18 Footprint map, process mode (one OS process per MI, noshell): one scenario for each of FpBase (no Cornerman
+     code), FpMailSubmit (CornermanMailSubmit.cls, dev18 remote submission), FpMailSmtp (CornermanMail.cls, the
+     SMTP stack in the MI) and FpService (CornermanService.cls).  In each, the job requires the element, the
+     live MI is asked NSH processes at step 2 and must answer as one process in its own PID namespace; the test
+     prints "FOOTPRINT <element> <n> MB".  All four must be measured.
+GW19 An MI holding the remote-submission element resides at least 15 MB below one holding the SMTP stack, and
+     below 112 MB.
+
+oorexx_cornerman_grid_witness v0.1-dev4 -- sealed additions: Cornerman as a resident service on the estate
+emulator.  Architecture: Tom Dyer (12 Dec 2026 11:54: "you want to see how cornerman runs using the estate
+emulator").  Expectations: Claude (Opus 5.5), Cornerman chat, 12 Dec 2026, written before any code.
+Emulator: rexxos_grid_emulator v0.1-dev18 (grid chat), used unchanged.  Cornerman: oorexx_cornerman v0.1-dev20,
+used unchanged.  The service contract is the emulator's own (emu.service, emu.servicestore).
+GW20 The published sources: grid-emulator.rex, GridEmulator.cls and GridService.cls of emulator dev18, and
+     CornermanService.cls, SleeperHoldOpinion.cls and CornermanFresh.cls of Cornerman dev20, pinned by git blob.
+GW21 CornermanGridService.cls keeps the emulator's service contract (init; state get and set as one string;
+     effects; handle with world~read, world~write) and drives ShCornermanBroker through its own dispatch.  It
+     answers effects NONE for every request in the file.  Its code has no retry, checkpoint, failover, takeover
+     or recovery logic, and it runs no shell command (process-mode MIs have none).
+GW22 The service's tenant files live in the Storage Fabric as the emulator's named objects; its state string is
+     the manifest of them (object, path, SHA-256), and every file is checked against its SHA-256 when read back.
+GW23 Determinism: the request file run twice through the service class outside the grid gives the same reply
+     and the same state digest after every request.  (Without this the emulator's acceptance means nothing.)
+GW24 Fidelity: each reply the service gives in that run equals the reply of a plain ShCornermanBroker over one
+     ordinary store folder, given the same requests in the same order with the same clock.
+GW25 The request file: two tenants; Sleeper Hold sessions from test2_haiku rounds 0-3, which escalate at round 3;
+     fact slots stored and recalled; turn stamps; fresh.check on volatile figures; a fresh.recheck that finds
+     an EXPIRED figure; tenant B recalling tenant A's slot gets none of A's facts.  Every request carries its own
+     time (fixed clock), so a takeover cannot change an answer.
+GW26 Threads mode, cornerman_service.scn: service CORNERMAN, UK-RESIDENT, four UK MUs with storage, client in
+     Glasgow.  London is destroyed at a request whose writes are stored and whose result is not yet journalled
+     (phase stored): LOADED on the new live, the request runs again, and no UNCERTAIN.
+GW27 The new live MI is killed at a request already journalled (phase committed): it is answered DUPLICATE from
+     the journal.
+GW28 A call from a US MU is REFUSED at the hub; AUDIT UK-RESIDENT items on non-UK MIs: 0.
+GW29 The emulator's acceptance passes: PASS CORNERMAN UK-RESIDENT service: every request answered in order, with
+     replies and state equal to a fresh instance outside the grid; 0 UNCERTAIN; every service object at 2
+     lawful sites with the right digest; counting a destroyed incarnation: 0; GRID SCENARIO PASS.
+GW30 An escalating session spans the site loss: some of its rounds are answered by the first live and the rest,
+     including the escalation, by the new one, and the escalation reply equals the reference.
+GW31 Process mode, cornerman_service_processes.scn: the same on one OS process per MI.  Only the Autobuild host can
+     pass it; a sandbox whose Queue Fabric sockets refuse (SOCKET_WRITE_FAILED) reports it SKIPPED with that
+     reason, never PASS (as GW16).
+GW32 Not claimed, and said in the README: Cornerman's operations that act outside (opinion.send, mail) are not in
+     the request file.  They mint random identifiers (a quote ID, tokens), so a replay cannot reproduce them, and
+     their EXTERNAL path (UNCERTAIN rather than a repeated effect) is not witnessed for Cornerman here.
+GW33 Everything sealed for dev1-dev3 (GW01-GW19, on emulator dev8 and Cornerman dev18) still passes.
