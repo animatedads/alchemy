@@ -1,0 +1,20 @@
+== interpreter
+Open Object Rexx Version 5.3.0 r13762
+Build date: Dec  3 2026
+Addressing mode: 64
+Copyright (c) 1995, 2004 IBM Corporation. All rights reserved.
+== real class compilation
+PASS compile: src/NoSQLServer.cls
+PASS compile: src/NoSQLServerColumnar.cls
+PASS compile: tests/v093_columnar_smoke.rex
+PASS compile: tests/v093_columnar_segment_layout_smoke.rex
+PASS compile: tests/v093_columnar_dictionary_smoke.rex
+PASS compile: estate/ColumnarJob.cls
+== standalone codec/layout tests with real classes (no standins)
+PASS v0.93-dev1 segmented late materialisation and layout
+== adaptive dictionary codec and corrupt-segment tests
+PASS v0.93 dictionary/run/plain encodings, NULL/octets and corruption rejection
+== public NoSQLServerSQL interface and rollback
+COLUMNAR_SQL_DIAGNOSTIC status= NOTEXECUTED error= SQLPARSEERROR message= Object "a NOSQLCOLUMNARENGINE" does not understand message "QUERYPATTERNLOG".
+COLUMNAR_SQL_DIAGNOSTIC accessPath= UNPLANNED returned= 0
+FAIL: SQL status
