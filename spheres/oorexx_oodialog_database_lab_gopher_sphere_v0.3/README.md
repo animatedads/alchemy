@@ -15,3 +15,9 @@ to the existing Alchemy model. The old Graph tab remains supported during
 transition and its REQ-00003757 issue/PR #4 remain separately reviewable.
 
 Offline validation: python3 tests/validate_sphere.py
+
+Follow-on immutable native addon v0.2 is submitted at Alchemy Git inbox
+20261212T100001Z-CHATGPT-oorexx_oodialog_database_lab_native-v0.2-a8941e. It corrects graph initialization and supplies
+OodDbNativeLayout with 24 nonoverlapping interactive control rectangles.
+There are 37 model and geometry assertions in the managed smoke gate.
+Both managed receipts were still pending when this section was updated.

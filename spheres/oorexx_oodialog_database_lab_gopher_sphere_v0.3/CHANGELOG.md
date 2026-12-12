@@ -1,3 +1,4 @@
+- 2026-12-12, native v0.2 addendum: writable owner-drawn model and 24 ooDialog DLU controls repositioned without overlap; expanded 37-check Autobuilder smoke; accepted-status still pending.
 - 2026-12-12, v0.3: native ooDialog Database Lab add-on with owner-drawn OodSurface, typed table authoring and mouse-driven FK intents; model Autobuilder submission pending; preserved browser articles.
 # Changelog
 
