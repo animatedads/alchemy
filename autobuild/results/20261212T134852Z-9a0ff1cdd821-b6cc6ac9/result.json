@@ -1,0 +1,149 @@
+{
+  "artifact_path": "autobuild/artifacts/wire_direct_linux/0.1-dev47/9a0ff1cdd821ea5364a2bad57f8f8a5b89a0caf1731c8cc00dd399c8afbb497d.zip",
+  "package": {
+    "kind": "oorexx",
+    "name": "wire_direct_linux",
+    "version": "0.1-dev47"
+  },
+  "published_tree": "packages/wire_direct_linux_v0.1-dev47",
+  "run": {
+    "elapsed_ms": 10120.748,
+    "ended_at": "2026-12-12T13:49:02.418Z",
+    "started_at": "2026-12-12T13:48:52.297Z"
+  },
+  "run_id": "20261212T134852Z-9a0ff1cdd821-b6cc6ac9",
+  "runner": {
+    "started_at": "2026-12-10T20:18:18.276Z",
+    "started_ns": 1796933898276598063
+  },
+  "schema": "alchemy.autobuild.result/0.5",
+  "source": {
+    "arrival_ns": null,
+    "ctime_ns": null,
+    "filename": null,
+    "kind": "git-branch",
+    "mtime_ns": null,
+    "sha256": "9a0ff1cdd821ea5364a2bad57f8f8a5b89a0caf1731c8cc00dd399c8afbb497d",
+    "size": 159054,
+    "source_branch": "autobuild-submit/20261212T132900Z-CHATGPT-wire-direct-linux-dev47-031f72",
+    "source_commit": "fd9a934d056d0a583ead3d27e08dbfb8185d57c0",
+    "source_path": "autobuild/inbox/20261212T132900Z-CHATGPT-wire-direct-linux-dev47-031f72/package",
+    "source_ref": "refs/remotes/origin/autobuild-submit/20261212T132900Z-CHATGPT-wire-direct-linux-dev47-031f72",
+    "submission_id": "20261212T132900Z-CHATGPT-wire-direct-linux-dev47-031f72",
+    "tree_sha256": "9a0ff1cdd821ea5364a2bad57f8f8a5b89a0caf1731c8cc00dd399c8afbb497d"
+  },
+  "status": "PASS",
+  "tests": [
+    {
+      "argv": [
+        "sha256sum",
+        "-c",
+        "MANIFEST.sha256"
+      ],
+      "elapsed_ms": 13.107,
+      "ended_at": "2026-12-12T13:48:52.368Z",
+      "environment": {
+        "ALCHEMY_OBJECTS_SRC": "/home/hc3/alchemy-autobuild/repo/packages/alchemy_objects_v0.8/src",
+        "ALCHEMY_PACKAGE_ROOT": "/home/hc3/alchemy-autobuild/staging/run-125k4ye7",
+        "ALCHEMY_REPO_ROOT": "/home/hc3/alchemy-autobuild/repo",
+        "CRYPTO_SRC": "/home/hc3/alchemy-autobuild/repo/packages/oorexx_crypto_v0.8.6/src",
+        "IMAP_SRC": "/home/hc3/alchemy-autobuild/repo/packages/oorexx_imap/src",
+        "PATH": "/opt/oorexx-5.3.0-beta-17d0d8c/bin:/home/hc3/.local/bin:/home/hc3/.local/share/../bin:/home/hc3/.local/bin:/usr/local/bin:/usr/bin:/bin",
+        "REXX_PATH": "/home/hc3/alchemy-autobuild/staging/run-125k4ye7/rexx:/home/hc3/alchemy-autobuild/repo/packages/wire_ui_server_v0.17/src:/home/hc3/alchemy-autobuild/repo/packages/alchemy_objects_v0.8/src:/home/hc3/alchemy-autobuild/repo/packages/oorexx_crypto_v0.8.6/src:/home/hc3/alchemy-autobuild/repo/packages/oorexx_imap/src",
+        "WIRE_CONFORMANCE_ROOT": "/home/hc3/alchemy-autobuild/repo/packages/wire_ui_renderer_conformance_v0.4",
+        "WIRE_SERVER_SRC": "/home/hc3/alchemy-autobuild/repo/packages/wire_ui_server_v0.17/src"
+      },
+      "name": "manifest",
+      "returncode": 0,
+      "started_at": "2026-12-12T13:48:52.355Z",
+      "status": "PASS",
+      "stderr_path": "autobuild/results/20261212T134852Z-9a0ff1cdd821-b6cc6ac9/logs/01-manifest.stderr.txt",
+      "stdout_path": "autobuild/results/20261212T134852Z-9a0ff1cdd821-b6cc6ac9/logs/01-manifest.stdout.txt",
+      "timed_out": false
+    },
+    {
+      "argv": [
+        "env",
+        "WIRE_REQUIRE_GTK4=1",
+        "sh",
+        "scripts/build.sh"
+      ],
+      "elapsed_ms": 4979.704,
+      "ended_at": "2026-12-12T13:48:57.349Z",
+      "environment": {
+        "ALCHEMY_OBJECTS_SRC": "/home/hc3/alchemy-autobuild/repo/packages/alchemy_objects_v0.8/src",
+        "ALCHEMY_PACKAGE_ROOT": "/home/hc3/alchemy-autobuild/staging/run-125k4ye7",
+        "ALCHEMY_REPO_ROOT": "/home/hc3/alchemy-autobuild/repo",
+        "CRYPTO_SRC": "/home/hc3/alchemy-autobuild/repo/packages/oorexx_crypto_v0.8.6/src",
+        "IMAP_SRC": "/home/hc3/alchemy-autobuild/repo/packages/oorexx_imap/src",
+        "PATH": "/opt/oorexx-5.3.0-beta-17d0d8c/bin:/home/hc3/.local/bin:/home/hc3/.local/share/../bin:/home/hc3/.local/bin:/usr/local/bin:/usr/bin:/bin",
+        "REXX_PATH": "/home/hc3/alchemy-autobuild/staging/run-125k4ye7/rexx:/home/hc3/alchemy-autobuild/repo/packages/wire_ui_server_v0.17/src:/home/hc3/alchemy-autobuild/repo/packages/alchemy_objects_v0.8/src:/home/hc3/alchemy-autobuild/repo/packages/oorexx_crypto_v0.8.6/src:/home/hc3/alchemy-autobuild/repo/packages/oorexx_imap/src",
+        "WIRE_CONFORMANCE_ROOT": "/home/hc3/alchemy-autobuild/repo/packages/wire_ui_renderer_conformance_v0.4",
+        "WIRE_SERVER_SRC": "/home/hc3/alchemy-autobuild/repo/packages/wire_ui_server_v0.17/src"
+      },
+      "name": "direct-renderer-strict-gtk4-compile",
+      "returncode": 0,
+      "started_at": "2026-12-12T13:48:52.369Z",
+      "status": "PASS",
+      "stderr_path": "autobuild/results/20261212T134852Z-9a0ff1cdd821-b6cc6ac9/logs/02-direct-renderer-strict-gtk4-compile.stderr.txt",
+      "stdout_path": "autobuild/results/20261212T134852Z-9a0ff1cdd821-b6cc6ac9/logs/02-direct-renderer-strict-gtk4-compile.stdout.txt",
+      "timed_out": false
+    },
+    {
+      "argv": [
+        "env",
+        "WIRE_REQUIRE_GTK4=1",
+        "sh",
+        "scripts/qualify-estate.sh"
+      ],
+      "elapsed_ms": 2880.584,
+      "ended_at": "2026-12-12T13:49:00.231Z",
+      "environment": {
+        "ALCHEMY_OBJECTS_SRC": "/home/hc3/alchemy-autobuild/repo/packages/alchemy_objects_v0.8/src",
+        "ALCHEMY_PACKAGE_ROOT": "/home/hc3/alchemy-autobuild/staging/run-125k4ye7",
+        "ALCHEMY_REPO_ROOT": "/home/hc3/alchemy-autobuild/repo",
+        "CRYPTO_SRC": "/home/hc3/alchemy-autobuild/repo/packages/oorexx_crypto_v0.8.6/src",
+        "IMAP_SRC": "/home/hc3/alchemy-autobuild/repo/packages/oorexx_imap/src",
+        "PATH": "/opt/oorexx-5.3.0-beta-17d0d8c/bin:/home/hc3/.local/bin:/home/hc3/.local/share/../bin:/home/hc3/.local/bin:/usr/local/bin:/usr/bin:/bin",
+        "REXX_PATH": "/home/hc3/alchemy-autobuild/staging/run-125k4ye7/rexx:/home/hc3/alchemy-autobuild/repo/packages/wire_ui_server_v0.17/src:/home/hc3/alchemy-autobuild/repo/packages/alchemy_objects_v0.8/src:/home/hc3/alchemy-autobuild/repo/packages/oorexx_crypto_v0.8.6/src:/home/hc3/alchemy-autobuild/repo/packages/oorexx_imap/src",
+        "WIRE_CONFORMANCE_ROOT": "/home/hc3/alchemy-autobuild/repo/packages/wire_ui_renderer_conformance_v0.4",
+        "WIRE_SERVER_SRC": "/home/hc3/alchemy-autobuild/repo/packages/wire_ui_server_v0.17/src"
+      },
+      "name": "estate-headless-native-callback-server-roundtrip",
+      "returncode": 0,
+      "started_at": "2026-12-12T13:48:57.350Z",
+      "status": "PASS",
+      "stderr_path": "autobuild/results/20261212T134852Z-9a0ff1cdd821-b6cc6ac9/logs/03-estate-headless-native-callback-server-roundtrip.stderr.txt",
+      "stdout_path": "autobuild/results/20261212T134852Z-9a0ff1cdd821-b6cc6ac9/logs/03-estate-headless-native-callback-server-roundtrip.stdout.txt",
+      "timed_out": false
+    },
+    {
+      "argv": [
+        "env",
+        "WIRE_REQUIRE_GTK4=1",
+        "sh",
+        "scripts/qualify-application-host.sh"
+      ],
+      "elapsed_ms": 2126.168,
+      "ended_at": "2026-12-12T13:49:02.357Z",
+      "environment": {
+        "ALCHEMY_OBJECTS_SRC": "/home/hc3/alchemy-autobuild/repo/packages/alchemy_objects_v0.8/src",
+        "ALCHEMY_PACKAGE_ROOT": "/home/hc3/alchemy-autobuild/staging/run-125k4ye7",
+        "ALCHEMY_REPO_ROOT": "/home/hc3/alchemy-autobuild/repo",
+        "CRYPTO_SRC": "/home/hc3/alchemy-autobuild/repo/packages/oorexx_crypto_v0.8.6/src",
+        "IMAP_SRC": "/home/hc3/alchemy-autobuild/repo/packages/oorexx_imap/src",
+        "PATH": "/opt/oorexx-5.3.0-beta-17d0d8c/bin:/home/hc3/.local/bin:/home/hc3/.local/share/../bin:/home/hc3/.local/bin:/usr/local/bin:/usr/bin:/bin",
+        "REXX_PATH": "/home/hc3/alchemy-autobuild/staging/run-125k4ye7/rexx:/home/hc3/alchemy-autobuild/repo/packages/wire_ui_server_v0.17/src:/home/hc3/alchemy-autobuild/repo/packages/alchemy_objects_v0.8/src:/home/hc3/alchemy-autobuild/repo/packages/oorexx_crypto_v0.8.6/src:/home/hc3/alchemy-autobuild/repo/packages/oorexx_imap/src",
+        "WIRE_CONFORMANCE_ROOT": "/home/hc3/alchemy-autobuild/repo/packages/wire_ui_renderer_conformance_v0.4",
+        "WIRE_SERVER_SRC": "/home/hc3/alchemy-autobuild/repo/packages/wire_ui_server_v0.17/src"
+      },
+      "name": "runnable-oorexx-mailreader-host",
+      "returncode": 0,
+      "started_at": "2026-12-12T13:49:00.231Z",
+      "status": "PASS",
+      "stderr_path": "autobuild/results/20261212T134852Z-9a0ff1cdd821-b6cc6ac9/logs/04-runnable-oorexx-mailreader-host.stderr.txt",
+      "stdout_path": "autobuild/results/20261212T134852Z-9a0ff1cdd821-b6cc6ac9/logs/04-runnable-oorexx-mailreader-host.stdout.txt",
+      "timed_out": false
+    }
+  ]
+}
