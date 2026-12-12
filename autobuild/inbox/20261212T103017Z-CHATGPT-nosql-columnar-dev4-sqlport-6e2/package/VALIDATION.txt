@@ -1,0 +1,13 @@
+NoSQLServer columnar v0.93-dev4 - 2026-12-12
+LOCAL r13938:
+  PASS NoSQLServerColumnar.cls rexxc
+  PASS isolated v093_columnar_segment_layout_smoke.rex
+  PASS adaptive dictionary/NULL/octet/corruption tests
+  PASS ColumnarJob.cls standalone 120-row (60 matches, sum 3660)
+  PASS queryPatternLog compatibility smoke with test-only NoSQL stand-ins
+SOURCE DIAGNOSIS: NoSQLServerSQL SELECT with WHERE invokes engine~queryPatternLog;
+  column engine attribute queryLog was insufficient. Dev4 exposes a public method.
+AUTOBUILDER PENDING at authoring: strict actual NoSQLServer SQL smoke, Grid
+  emulator UK-resident MI-KILL/backup/takeover and all declared tests.
+NON-CLAIMS: no native SQLPort WAL, multiwriter, crash, backend-equivalence
+  benchmark, real emulator PASS or production deployment yet.
