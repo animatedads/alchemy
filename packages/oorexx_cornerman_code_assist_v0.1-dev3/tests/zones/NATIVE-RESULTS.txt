@@ -1,0 +1,21 @@
+tests/zones/expected.txt: OK
+PASS Z02 security manager observed
+PASS Z01 digest binds tenant, generation and exact bytes
+PASS Z02 tenant-scoped authorization
+PASS Z06 other-tenant binding
+PASS Z03 existing ApplicationAuthorization accepted the pinned GB index
+PASS Z03 same two proof-tier findings, not caller-supplied tenant/digest
+PASS Z02 distinct STATS action
+PASS Z02 distinct LOOKUP action
+PASS Z02 distinct OUTBOUND action
+PASS Z02 distinct ENTRYPOINTS action
+PASS Z02 distinct DEPENDENCIES action
+PASS Z04 US route denied without query result
+PASS Z05 digest mismatch denied
+PASS Z05 missing data record denies even STATS
+PASS Z06 other tenant cannot query
+PASS Z06 invalid credential denied
+PASS Z06 direct gateway protected query denied
+PASS Code-Assist zone authorization
+NATIVE_CRYPTO completed=41 failed=0
+PASS zone test used actual native provider without fallback
