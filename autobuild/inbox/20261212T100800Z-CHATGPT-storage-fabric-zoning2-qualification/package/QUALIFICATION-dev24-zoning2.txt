@@ -1,0 +1,30 @@
+2026-12-08  REQ-00008837 independent provider compatibility regression
+Candidate source: exact dev24-zoning1 Git commit a22fdac440a5751ce4de4856b1e7e630c4b28838, namespace-only functional changes plus qualification.
+Parallel package maintenance candidate code checked against commit 3055b0e94768dbc5100f67bbadf39e92050eaa39.
+Runtime: ooRexx 5.3.0 r0 locally built, actual Foreign Runtime v0.22.6, Crypto 0.8.5 and 0.8.6, Secured Dispatch dev4/Security Effect v0.14/Permission Authority. Synthetic test files and security evidence only.
+Baseline failure: Storage dev23-precision1 src/StorageStreaming.cls:589 ::requires "src/StorageFabric.cls" => 43.901 in src-only namespace.
+Baseline Crypto 0.8.5 exact digests: 8 MiB peak RSS 72.9 MiB; 32 MiB peak RSS 235.1 MiB.
+Crypto 0.8.6: native incremental open, exact bytes, repeat digest, provider affinity, close and portable fallback PASS.
+8 MiB peak RSS 23.5 MiB; 128 MiB peak RSS 26.3 MiB, exact hashes (+2.8 MiB).
+Real-file worker uses Storage source, bounded 64 KiB reads, source size/identity and native provider check; independent Python reference.
+Do not use this raw test worker as a production zoning authority or assume remote crypto provider routing is permitted.
+PASS real 8 MiB + 13 bytes: matching SHA-256; peak RSS 26.6 MiB
+PASS real 256 MiB + 13 bytes: matching SHA-256; peak RSS 26.4 MiB
+PASS native bounded file hashing: peak RSS growth -0.1 MiB
+PASS isolated namespace StorageStreaming
+PASS isolated namespace StorageBinding
+PASS isolated namespace StorageFuse
+PASS isolated namespace StorageFuseRpc
+PASS isolated namespace StorageGoogleDrive
+PASS isolated namespace StorageRelation
+PASS isolated namespace StorageApiClientBridge
+PASS large-file exact byte precision and tail read
+PASS transfer checkpoint recovery/identity fencing
+PASS bounded-memory resumable streaming transfer
+PASS STORAGE FABRIC isolated deployment namespace
+
+Core checks PASS: 92
+Secured Crypto 0.8.5 checks PASS: 61
+Secured Crypto 0.8.6 checks PASS: 61
+PROVIDER completed=181 failed=0 crypto.sha256.digest/1=117 crypto.siphash128.mac/1=64
+No field deployment, actual site authority evidence, or accepted Autobuild result. Upstream release acceptance pending. Rasen reply REQ-00008859.
