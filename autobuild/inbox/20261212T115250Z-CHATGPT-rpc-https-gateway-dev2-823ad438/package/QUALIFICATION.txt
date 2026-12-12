@@ -1,0 +1,21 @@
+RPC HTTPS GATEWAY v0.1-dev2 — 2026-12-12
+
+Uploaded interpreter: oorexx-5.3.0-13938.ubuntu2404.x86_64.deb
+Interpreter output: Open Object Rexx Version 5.3.0 r13938
+Source dependencies: RPC Service Core v0.1-dev1; JSON-RPC Fabric v0.1-dev3.
+Test HTTP objects: tests/fixtures/https_server.cls (TEST ONLY; NO TLS).
+
+PASS 38 native ooRexx gateway checks
+PASS 27 RPC Service Core registry/dispatcher checks (unchanged upstream)
+PASS 36 JSON-RPC Fabric codec/dispatcher checks (unchanged upstream)
+PASS 17 static source invariants and 8 fixture assertions
+
+Critical dev1 failure reproduced on r13938: Runtime Error 97.1:
+ Object ".JSONRPCCODEC" does not understand message "NEW" inside the
+ gateway module, despite main program importing JSON-RPC; scope local import
+ missing in the independently loaded package. Fixed by module-local requires.
+
+PENDING: live HTTPS Server with Foreign Runtime and private CA;
+         platform LDAP authority; actual estate emulator MI deployment;
+         multi-node failover/cancellation and production activation.
+No other runtime or host claims are made. Native transport is platform-owned.

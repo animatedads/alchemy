@@ -1,0 +1,44 @@
+# ooRexx RPC HTTPS Gateway v0.1-dev2
+
+**RPC service ingress with mandatory trusted authentication**, above the estate's own HTTPS Server. This package is ordinary ooRexx, and neither replaces nor embeds HTTP/TLS, LDAP, JSON-RPC, RPC Service Core, Serialization Selector or Connect Selector.
+
+## Confirmed correction
+
+The dev1 gateway's constructor referenced `.JsonRpcCodec` and `.JsonRpcDispatcher` from a different ooRexx package without having a `::requires` declaration in the gateway's own module. `::requires` in a caller script does not make classes automatically available to independently loaded package scope under ooRexx 5.3.0 r13938. The constructor failed at `JsonRpcCodec~new` until these declarations were added in `src/RpcHttpsJsonGateway.cls`.
+
+## Wiring into the platform
+
+```rexx
+/* Exact source roots are supplied by the platform's deterministic package loader.
+ * Never let tests/fixtures appear in production REXX_PATH. */
+::requires 'https_server.cls'
+::requires 'RpcHttpsJsonGateway.cls'
+
+core=.RpcServiceRegistry~new
+core~registerMethod('catalog','lookup',catalogObject,'fetch')
+core~freeze
+engine=.RpcServiceDispatcher~new(core)
+/* platformAuthority MUST verify real LDAP/peer identity and HTTPS session. */
+gateway=.RpcHttpsJsonGateway~new(core,engine,platformAuthority)
+gateway~registry~registerOperation('catalog.lookup','catalog','lookup')
+gateway~registry~freeze
+server~route('POST','/rpc',gateway,'handle')
+```
+
+`platformAuthority~authenticate(request, exchange)` must return a `.RpcHttpsIdentityAttestation` derived from the authenticated peer/session, or `.nil`; `authorizeOperation(identity,service,operation,exchange)` must return **exactly** `.true`. Only operations explicitly registered in the frozen RPC Service Core and gateway publication are accessible; callback entries are rejected from synchronous JSON-RPC ingress. Notifications do not prove delivery or execution; client retries remain a separate authorized decision.
+
+## Runtime checks, r13938
+
+With the ooRexx 5.3.0 r13938 runtime installed and exact package roots resolved:
+
+```sh
+export OOREXX_RPC_CORE_SRC=/installed/versioned/rpc-core/src
+export OOREXX_JSON_RPC_SRC=/installed/versioned/json-rpc/src
+sh tests/run.sh
+```
+
+`tests/run.sh` automatically uses the accepted portfolio roots under `${REPO_ROOT}` when the two versioned source roots are not explicitly exported. It rejects absent dependencies and pre-r13938 interpreters. The `tests/fixtures/https_server.cls` file supplies **only** HTTP object test doubles for an isolated invocation test; it must never be deployed, placed on production `REXX_PATH`, or interpreted as an HTTPS/TLS qualification.
+
+For the production HTTPS server, the package also requires the correct Foreign Runtime and private-CA/trust configuration, satisfied by the platform's own HTTPS deployment. No live TLS, LDAP or RTO2/MI placement is qualified by this source-only cut.
+
+See `docs/ESTATE_EMULATOR.md` and `docs/SECURITY.md`. Checksums: `MANIFEST.sha256`.

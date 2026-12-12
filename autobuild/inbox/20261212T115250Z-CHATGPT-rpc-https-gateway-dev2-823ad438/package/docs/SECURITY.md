@@ -1,0 +1,9 @@
+# RPC HTTPS ingress security contract
+
+- The HTTPS server **must** attach trusted `HttpExchangeContext` from the actual accepted TCP/TLS session, not a client header. `RpcHttpsJsonGateway` rejects missing context, non-TLS requests and session-bound mismatches (request ID, peer address, TLS generation).
+- `RpcHttpsIdentityAttestation` is a local evidence object returned **only** by a trusted authority that has already verified principal identity with the estate's LDAP and private-CA trust sources. Public constructor availability is not evidence of actual authentication.
+- The authority's `authorizeOperation` decision must be `.true` for each published method invocation, including each batch element. An exception or non-true decision rejects execution with a JSON-RPC fault; authenticate failure returns HTTP 401.
+- The body is bounded; content encoding other than identity is rejected; unknown published methods and callback operations are not exposed via JSON-RPC HTTP.
+- No X-Forwarded-For or claimed user/role header is authentication. A TLS-established connection alone is not proof of LDAP identity.
+- A service error must not leak implementation backtraces, passwords, or runtime paths. Secret-bearing diagnostics remain off by default.
+- Negative tests cover forged identity headers, stale request/peer/generation evidence, authorization faults, malformed JSON and mixed batches. **They are isolated object tests**, not proof of live CA, TLS, LDAP or emulator deployment.
