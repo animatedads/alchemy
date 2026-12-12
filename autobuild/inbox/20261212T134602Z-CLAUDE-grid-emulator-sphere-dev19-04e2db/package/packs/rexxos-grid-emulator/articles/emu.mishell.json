@@ -1,0 +1,54 @@
+{
+ "kind": "article",
+ "id": "emu.mishell",
+ "sphere": "rexxos-grid-emulator",
+ "version": "0.1-dev19",
+ "title": "dev18: NewShell as a service in every MI: NSHRUN, from a scenario and from an attached client",
+ "section": "use",
+ "summary": "Architecture Tom Dyer, 12 Dec 2026 (\"work on newshell ... so we can use newshell on mi effectively\"); coding Claude (Opus 5.5); NewShell side newshell_llm dev13 (MiShell, sphere newshell-llm dev5). Every MI keeps a MiShell with its own mi.policy and a job store in its root, and sets the NewShell MI profile, so NewShell in an MI starts no programs. NSHRUN mi id code sends one proposal (one line of ooRexx, ; between clauses): checked, run as the principal under the MI policy, answered RAN, REJECTED, REFUSED or FAILED with a text. A proposal sees mi (name, mu, zone, profile; mi~services is the parts the MI holds, LIVE or SPARE, answered by MiEmulator), fs (the MI root) and jobs (the principal JobBoard, kept for the incarnation). From a scenario the principal is sysop and the answer is logged as NSHRUN id principal STATE then NSHRUN id: line. From a client attached through the dev17 socket the principal is the role, USER may send NSHRUN, and the answer comes back by id (RESULT id, gridsh WAIT id s). mi.policy lets sysop create under shared/ and submit plans; user reads. Not resent: a proposal can have effects and no id journal exists yet. Faults found: mi.policy was written with lineout, which appends, so an old root kept its old rules first (now deleted first); in threads mode an MI root came from TMPDIR alone and the host has none, so roots were /grid-emu-roots and every NSHRUN failed on the host (Autobuild 20261212T104843Z, FAIL); roots now follow GRID_WORK, TMPDIR, /tmp. Passed on the host: mishell.scn (threads) and mishell_processes.scn (one OS process per MI), attach.sh section 2b (USER read; USER create REFUSED; SYSOP create RAN). Not yet: a long proposal holds the MI message thread; plans do not survive an MI kill; nsh does not speak the attach protocol (gridsh does).",
+ "authority": "architecture Tom Dyer (9 Dec 2026: MI emulators under an MU emulator, a grid emulator, MU control sockets, a KILL command, faults on the upstream; WHERE and WHAT IP is irrelevant); coding and writing Claude (Opus 5.5), grid chat; JOB ERROR, MI ERROR, StepJob, heartbeat.scn and unit_jobs by Claude (Opus 5.5), Cornerman chat",
+ "invariants": [
+  "A proposal reaching an MI is checked, then run as its principal under that MI policy",
+  "In an MI NewShell starts no program",
+  "NSHRUN is never resent automatically"
+ ],
+ "procedure": [
+  "NSHRUN MI2 n1 return mi~services, from a scenario or gridsh",
+  "gridsh: WAIT n1 20"
+ ],
+ "provenance": [
+  {
+   "artifact": "packages/rexxos_grid_emulator_v0.1-dev19/README.md",
+   "sha256": "873f163341c3aa9f0c1e53850864def0cb82718d814d82653066d598a8e5c59c",
+   "claim": "dev18 section"
+  },
+  {
+   "artifact": "packages/rexxos_grid_emulator_v0.1-dev19/src/GridEmulator.cls",
+   "sha256": "6c738eb2179188c9a497a40a273255bb93143c1c03ce5fb89950097d4909ce7b",
+   "claim": "NSHRUN, nshRun, services, shell"
+  },
+  {
+   "artifact": "packages/rexxos_grid_emulator_v0.1-dev19/examples/mishell.scn",
+   "sha256": "650a56ccec75c14942d6ca4c6426f3e0f98d1ee44279ec911371867e19b2ced6",
+   "claim": "threads"
+  },
+  {
+   "artifact": "packages/rexxos_grid_emulator_v0.1-dev19/examples/mishell_processes.scn",
+   "sha256": "73e22ba3b3401310b0c9daadcd8756835e1cab06dcaf255522ae09b535d9036f",
+   "claim": "process mode"
+  },
+  {
+   "artifact": "packages/rexxos_grid_emulator_v0.1-dev19/tests/attach.sh",
+   "sha256": "bee9c2752476c2008f2cf648ef8c503c9d8f1400a1889619a5f5b6fb1fbe419d",
+   "claim": "section 2b"
+  }
+ ],
+ "related": [
+  "emu.attach",
+  "emu.newshell"
+ ],
+ "qualification_boundaries": {
+  "status": "dev18 Autobuild PASS 20261212T111601Z-e6fb51fde98c-02e26027 (1700 s)",
+  "field": "sandbox only: one ooRexx process, threads per MI"
+ }
+}

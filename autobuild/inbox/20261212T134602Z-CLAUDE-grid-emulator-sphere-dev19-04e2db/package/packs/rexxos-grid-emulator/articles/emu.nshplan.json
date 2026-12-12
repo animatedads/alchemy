@@ -1,0 +1,65 @@
+{
+ "kind": "article",
+ "id": "emu.nshplan",
+ "sphere": "rexxos-grid-emulator",
+ "version": "0.1-dev19",
+ "title": "dev19: NewShell plans as a resident service: a step per request, SAFE run again, ONCE never twice",
+ "section": "use",
+ "summary": "Architecture Tom Dyer, 12 Dec 2026 (NewShell on an MI; plan item 4); coding Claude (Opus 5.5); the service class is NewShell own (newshell_llm dev14 NshPlanService; sphere newshell-llm dev6, newshell.plans). examples/NshPlans.cls names it for a SERVICE line (grant=ShellPlanService.cls). Each plan step is its own request: SAFE steps only write the store and run again after a takeover; ONCE steps act outside, their intent is journalled first, and a takeover between intent and result answers UNCERTAIN; the plan is then HELD until resolve NAME K done. nshplan.scn and nshplan_processes.scn: 23 requests, three plans; r3 SAFE with its site destroyed after it ran (run again), r4 ONCE with its live killed after the backup held the result (answered from the journal, ops told once), r9 ONCE with its live killed before its result was journalled (UNCERTAIN; r10 HELD; r12 resolves; r13 finishes). Acceptance against a fresh instance; objects at two lawful sites; negative control redo-uncertain fails (security told twice). attach.sh 2c: SYSOP defines a plan with CALL, runs step 1, kills the plan live MI, step 2 is QUEUED and answered by the new live, status 2/2. New flag SERVICE ... replies: every reply in the log. Not yet: the client drives; nothing in the grid sends the next step itself.",
+ "authority": "architecture Tom Dyer (9 Dec 2026: MI emulators under an MU emulator, a grid emulator, MU control sockets, a KILL command, faults on the upstream; WHERE and WHAT IP is irrelevant); coding and writing Claude (Opus 5.5), grid chat; JOB ERROR, MI ERROR, StepJob, heartbeat.scn and unit_jobs by Claude (Opus 5.5), Cornerman chat",
+ "invariants": [
+  "A finished step is never run again after a takeover",
+  "A ONCE step in doubt is UNCERTAIN, never run twice",
+  "A plan after an UNCERTAIN step is HELD until an operator resolves it"
+ ],
+ "procedure": [
+  "SERVICE NSHPLANS uk-london NshPlans.cls NshPlans requests.txt UK-RESIDENT client=MU-GLA grant=ShellPlanService.cls replies",
+  "gridsh: CALL NSHPLANS p1 define NAME SAFE: ... ;; ONCE: ...; WAIT p1 20"
+ ],
+ "provenance": [
+  {
+   "artifact": "packages/rexxos_grid_emulator_v0.1-dev19/README.md",
+   "sha256": "873f163341c3aa9f0c1e53850864def0cb82718d814d82653066d598a8e5c59c",
+   "claim": "dev19 section"
+  },
+  {
+   "artifact": "packages/rexxos_grid_emulator_v0.1-dev19/examples/NshPlans.cls",
+   "sha256": "fdfb05950934060caf77607499665fff1841b9e3356f233810c66dd9a0ae912d",
+   "claim": "the SERVICE class"
+  },
+  {
+   "artifact": "packages/rexxos_grid_emulator_v0.1-dev19/examples/nshplan.scn",
+   "sha256": "898aff6bdf011b8e932de5b801ddde181331b97aefb1bae5205feecd21328769",
+   "claim": "three faults"
+  },
+  {
+   "artifact": "packages/rexxos_grid_emulator_v0.1-dev19/examples/nshplan_processes.scn",
+   "sha256": "c44b3d6c940544cde121e5114880843d1e02ef09deec5f2c0697e6ba89422566",
+   "claim": "process mode"
+  },
+  {
+   "artifact": "packages/rexxos_grid_emulator_v0.1-dev19/examples/nshplan_requests.txt",
+   "sha256": "bce8f7f8521b12e4b83ab8220692a9149189318fa2871248eb9caea932d15859",
+   "claim": "23 requests"
+  },
+  {
+   "artifact": "packages/rexxos_grid_emulator_v0.1-dev19/tests/attach.sh",
+   "sha256": "bee9c2752476c2008f2cf648ef8c503c9d8f1400a1889619a5f5b6fb1fbe419d",
+   "claim": "section 2c"
+  },
+  {
+   "artifact": "packages/rexxos_grid_emulator_v0.1-dev19/bin/grid-emulator.rex",
+   "sha256": "080fe847c535d4495c4b3497959f8869c07837b82b037fce33208969a928296c",
+   "claim": "the replies flag"
+  }
+ ],
+ "related": [
+  "emu.mishell",
+  "emu.service",
+  "emu.servicestore"
+ ],
+ "qualification_boundaries": {
+  "status": "dev19 Autobuild PASS 20261212T131218Z-489f33c48b01-80f458e6 (1955 s)",
+  "field": "sandbox only: one ooRexx process, threads per MI"
+ }
+}
