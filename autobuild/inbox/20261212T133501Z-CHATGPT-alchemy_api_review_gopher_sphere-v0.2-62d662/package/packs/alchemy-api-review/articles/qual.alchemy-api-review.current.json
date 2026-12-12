@@ -1,0 +1,32 @@
+{
+  "kind": "article",
+  "id": "qual.alchemy-api-review.current",
+  "sphere": "alchemy-api-review",
+  "version": "0.2",
+  "title": "Rasen Falcon source reconciliation",
+  "summary": "0.4.6 reconciles the public role and HTTPS fixture using 0.4.4 as the reference. Both 0.4.5 variants changed only two files differently: README and CHANGELOG.",
+  "authority": "project-integration-evidence",
+  "topics": [
+    "website",
+    "https",
+    "oorexx",
+    "failover"
+  ],
+  "invariants": [
+    "Local website tests 18 + 51 passed with General Deployment dev4, no skips. This is not a live deployment.",
+    "API review dev2: local ooRexx r13938 grid dev18, 87 requests, replay at r4, no mismatches."
+  ],
+  "procedure": [
+    "Check autobuild/receipts/20261212T133301Z-CHATGPT-rasenfalcon_delivery-v0.4.6-0a8c95.json and autobuild/receipts/20261212T133423Z-CHATGPT-alchemy_api_review-v0.1-dev2-a8e770.json for publication.",
+    "Use REPO_ROOT and bash run.sh in alchemy_api_review_v0.1-dev2. For website tests set RF_GENERAL_DEPLOYMENT_ROOT to packages/oorexx_deployment_v0.1-dev4 under the estate root."
+  ],
+  "provenance": [
+    {
+      "artifact": "alchemy_api_review_gopher_sphere_v0.2",
+      "member": "evidence.txt",
+      "claim": "Local grid, reconciliation and website test excerpts",
+      "sha256": "6ece119b4eefc3efd974d905505c2a94aef7c8af7b4efa1c6f31ba7a43d2d323"
+    }
+  ],
+  "selectors": []
+}
