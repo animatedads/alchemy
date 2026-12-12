@@ -1,0 +1,28 @@
+{
+  "schema": "alchemy.autobuild.integration/0.3",
+  "package": {"name": "oorexx_social_media", "version": "0.1-dev8", "kind": "oorexx"},
+  "working_directory": ".",
+  "environment": {
+    "set": {"REXX_PATH": "${PACKAGE_ROOT}/src"},
+    "prepend_path": []
+  },
+  "tests": [
+    {
+      "name": "social-r13938-core-and-recovery",
+      "argv": ["bash", "tests/run_all.sh"],
+      "timeout_seconds": 180
+    },
+    {
+      "name": "social-estate-emulator-dev17",
+      "argv": ["bash", "tests/estate_emulator.sh"],
+      "timeout_seconds": 900,
+      "environment": {
+        "set": {
+          "REPO_ROOT": "${REPO_ROOT}",
+          "SOCIAL_EMULATOR_REQUIRED": "1"
+        }
+      }
+    }
+  ],
+  "publish": {"tree": {"source": ".", "path": "packages/oorexx_social_media_v0.1-dev8"}}
+}

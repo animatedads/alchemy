@@ -1,0 +1,38 @@
+# Social Media dev8: RexxOS grid emulator dev17 resident service qualification.
+# The EXTERNAL effect is simulated via world~send; it MUST NOT be repeated.
+# UK-resident workload: no frames or derived state through the US MU.
+MU MU-LON uk-london
+MU MU-MAN uk-manchester
+MU MU-EDI uk-edinburgh
+MU MU-GLA uk-glasgow
+MU MU-NYC us-newyork
+MI MI1 MU-LON
+MI MI2 MU-MAN
+MI MI3 MU-EDI
+MI MI4 MU-NYC
+LINK MU-LON MU-MAN
+LINK MU-LON MU-EDI
+LINK MU-LON MU-NYC
+LINK MU-MAN MU-EDI
+LINK MU-MAN MU-NYC
+LINK MU-EDI MU-NYC
+LINK MU-GLA MU-LON
+LINK MU-GLA MU-MAN
+LINK MU-GLA MU-EDI
+LINK MU-GLA MU-NYC
+SERVICE SOCIAL uk-london SocialEstateService.cls SocialEstateService social_requests.txt UK-RESIDENT client=MU-GLA
+AT SOCIAL.P1 r35:executed KILL SITE @site 8
+AT SOCIAL.P1 r65:committed KILL @live
+AFTER 4 PROBE-CALL SOCIAL MU-NYC
+TIMEOUT 300
+EXPECT SERVING SOCIAL.P1 UK-RESIDENT
+EXPECT REFUSED REQ SOCIAL.P1 UK-RESIDENT from PROBE.MU-NYC
+EXPECT UNCERTAIN SOCIAL.P1 request r35
+EXPECT REPLY SOCIAL r35: UNCERTAIN
+EXPECT DUPLICATE SOCIAL.P1 request r65
+EXPECT RECOVERED SOCIAL
+EXPECT PASS SOCIAL UK-RESIDENT service: 100 requests answered in order
+EXPECT 1 UNCERTAIN, not repeated; no external effect twice
+EXPECT AUDIT UK-RESIDENT items on non-UK MIs: 0
+EXPECT-NOT FAIL
+EXPECT-NOT COMMIT REFUSED
