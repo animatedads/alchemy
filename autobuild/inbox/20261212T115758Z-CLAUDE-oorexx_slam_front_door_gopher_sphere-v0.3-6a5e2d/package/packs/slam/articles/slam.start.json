@@ -1,0 +1,60 @@
+{
+ "kind": "article",
+ "id": "slam.start",
+ "sphere": "slam",
+ "version": "0.3",
+ "section": "start",
+ "title": "Start here: six questions a newcomer asks, answered",
+ "authority": "project-artifact",
+ "summary": "Read this first. SLAM is a family of small, deterministic ooRexx programs, not a large language model. (1) Why the wrestling names? Tom Dyer's naming theme: Body Slam came first, as a nod to how LLMs get named, and the rest followed (Leg Drop, Top Rope, Piledriver, Boston Crab, Sleeper Hold, Heel Turn, Moonsault). A name says how a part feels, not what it does; slam.family says what each one does. (2) Who wrote it? Architecture: Tom Dyer. Core SLAM (the code reader), Body Slam, Piledriver, Top Rope, Boston Crab, Sleeper Hold, Heel Turn and Cornerman: Claude (Opus 5.5), with later versions by other Claude models where a README says so. Power SLAM, SLAM 450, SPEAR, SPASH, Phonom, Topic Follower, Knowledge Field, Pattern SLAM geometry and the Performance SLAM engine: ChatGPT. Each row of slam.family names its author. (3) How does it work? Core SLAM reads source code (ooRexx, Java, C++, NetRexx) into a database of pieces and the links between them; links score from how often they occur (PRIOR) and from tests that ran (TESTED), and a few results are checked mathematically (PROVED). Words come from a closed vocabulary in which every word is defined from other words. Boston Crab reads English into concepts and reasons on the concepts. See slam.how-it-works. (4) Where is the website? There is none for SLAM itself. Cornerman, the product around Sleeper Hold, has its web and MCP doors built and tested (oorexx_cornerman v0.1-dev18) and will run as cornerman.rasenfalcon.com; it is not yet live. Everything else is used from the command line or from ooRexx code: slam.use. (5) Why no standard request API? Two members have MCP brokers ready: Sleeper Hold (five tools) and, from Boston Crab v0.59, Boston Crab (boston.read, boston.orders, boston.lint). No running service carries either yet. The estate's ooRexx MCP service (MCP JSON-RPC over Streamable HTTP) has its tools written into its adapter and takes no domain broker, and Cornerman's MCP door, which is not yet live, serves Sleeper Hold's tools only (REQ-00010929, REQ-00010931). Core SLAM, Body Slam, Piledriver and the rest have no broker. A SLAM does not generate free text, so the standard that fits is MCP tools, not a chat-completions endpoint: slam.api. (6) What is going on? SLAM is an LLM turned inside out: tiny, deterministic, a closed vocabulary, and evidence behind every answer. LLMs write the SLAMs; the SLAMs test the code LLMs write, check their orders, question their reasoning and tighten small models. It is meant to be the part you can trust, not a replacement for the LLM.",
+ "invariants": [
+  "SLAM is not a chat model and does not predict text; any SLAM answer carries its evidence tier.",
+  "In this estate SLAM means Small Language Autonomous Model; Power SLAM and SLAM 450 also do localisation and mapping in the usual robotics sense (slam.names).",
+  "A newcomer reads slam.start, then slam.family, then the member's own sphere."
+ ],
+ "topics": [
+  "front door",
+  "newcomer",
+  "faq"
+ ],
+ "related": [
+  "slam.names",
+  "slam.family",
+  "slam.how-it-works",
+  "slam.use",
+  "slam.api",
+  "slam.authors"
+ ],
+ "provenance": [
+  {
+   "artifact": "packages/oorexx_slam_v0.1r2/START_HERE.md",
+   "sha256": "a04c2f4cfbb4c153e4e578b5d4d275368136f067f37a76d113d5804bcef68ec8",
+   "claim": "START_HERE.md, the package front page."
+  },
+  {
+   "artifact": "packages/oorexx_slam_v0.1r2/README.md",
+   "sha256": "fa5fbcd450394d760343ab3fea652916f6fae8eee85a3241998ade51e97d4d58",
+   "claim": "Core SLAM: authors, file table, Run section."
+  },
+  {
+   "artifact": "packages/oorexx_cornerman_v0.1-dev18/README.md",
+   "sha256": "95814a7d7805b81927fd7205c6af9ada0653da8b03743321efb96cafe91684dd",
+   "claim": "Cornerman dev18: MCP and web doors, not yet deployed."
+  },
+  {
+   "artifact": "packages/oorexx_slam_sleeperhold_v0.3/README.md",
+   "sha256": "e77a4eaa880c237eafd771954c13ba6cf581827a6bb9280e44e169d730bed9f0",
+   "claim": "Sleeper Hold v0.3 MCP broker, five tools."
+  },
+  {
+   "artifact": "packages/oorexx_mcp_service_v0.2-dev9/README.md",
+   "sha256": "90710d883711514f113ed7efd0bd6751fad050deb8d8d4cc1d11263546ef3f12",
+   "claim": "The estate MCP service terminates MCP JSON-RPC."
+  },
+  {
+   "artifact": "packages/oorexx_slam_bostoncrab_v0.59/BostonMcp.cls",
+   "sha256": "20ffb2131cfe9142122367717da66333f2e66fb286ad8a771ef0fafe59873c8d",
+   "claim": "Boston Crab v0.59 MCP broker, three tools."
+  }
+ ]
+}
