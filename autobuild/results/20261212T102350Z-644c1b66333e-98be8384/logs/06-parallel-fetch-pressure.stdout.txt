@@ -1,0 +1,8 @@
+make: Entering directory '/tmp/tmp.fF3JDGK5hQ/planner'
+mkdir -p lib build
+g++ -Iinclude -O2 -std=c++17 -Wall -Wextra -Werror -fPIC -c src/operational_planner.cpp -o build/operational_planner.o
+ar rcs lib/liboperational_planner.a build/operational_planner.o
+mkdir -p bin
+g++ -Iinclude -O2 -std=c++17 -Wall -Wextra -Werror -fPIC src/opctl.cpp lib/liboperational_planner.a -o bin/opctl
+make: Leaving directory '/tmp/tmp.fF3JDGK5hQ/planner'
+PASS Storage pressure: two-source 100MB plan, live 60->15->0->60 policy, 1000 admission cycles

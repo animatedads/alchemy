@@ -1,0 +1,114 @@
+Storage Fabric dev24-zoning1 — 7 December 2026
+Architecture Tom Dyer; implementation and qualification ChatGPT.
+
+Forward port from exact main tree da0f0e2480b37474034a52b309d8154bad6a01aa
+(oorexx_storage_fabric_v0.1-dev23-precision1; all 154 file Git blob IDs
+matched before copying). Prior zoning PR #152 commit 700a8567cf5371031eaf95a3ba543bfa6ebd3559.
+Current estate checked at main dc08d6a7fdd020ed2d01bc01cc20cf9f256287bd.
+Local runtime ooRexx 5.3.0 r13196. Synthetic data only.
+
+PASS core tests/run.sh: 92 PASS lines after forward port, preserving the
+large-file 2,005,735,208 byte precision and native FUSE protocol/stub gates.
+PASS precision regression bundle (3 tests).
+PASS zoned metadata catalogue, path/EA suppression, source footprint,
+pagination/fanout and zoning generation fencing.
+PASS named-service optional network contract and raw-ingress refusal.
+PASS storage command native register/locate/persistence/fail-closed.
+PASS dynamic storage catalogue intentions bridge (Management Intention Discovery).
+PASS CLI 7 mock tests + 7 actual ooRexx local file/authority tests.
+PASS repair dev9 planner, peer-source resolver, queue worker and payload,
+using actual Instrumentation Mesh dev8 and Queue Fabric v0.9-dev6.
+PASS real latest JobNodeStorageZoneAdapter (zonal1) compatibility, effective
+read API rejects expired/pending/revoked records, route expiry milliseconds.
+PASS actual dev4 common AuthorizationConfiguration and credential-bound
+SecuredIngress, 61 PASS lines with 181 successful native cryptographic
+operations, zero failure/fallback. Actual Security Effect guard and
+Access Permissions commit bridge exercised with synthetic host resolver;
+new Security HOLD, Permission denial, wrong staged state, replay, missing
+commit authority and legacy protocol downgrade denied.
+
+No actual live estate bytes transported. Tests use explicit synthetic
+country/location attestations. This is NOT deployment accreditation:
+live site/host origin execution evidence and current commit permission policy,
+distributed fencing / anti-rollback and durable replay, filesystem power loss,
+provider and queue spool geography, authenticated peer provenance, unmanaged
+local CLI/OS boundaries, inventory and quarantine remain live commissioning gates.
+The two-sided wire /2 change requires an explicit coordinated deployment;
+do not accept schema /1 for protected data.
+
+Secured test transcript:
+PASS Crypto v0.8.5 default bridge and native provider startup
+PASS initial authority
+PASS reader role
+PASS admin role
+PASS gateway manager installed
+PASS direct gateway blocked
+PASS stage exact verified classification
+PASS shared advisory denies reader
+PASS shared advisory permits administrator
+PASS reader cannot alter classification
+PASS denial leaves revision unchanged
+CLASSIFY CLASSIFICATION_COMMITTED
+PASS authorized administrator commits
+PASS classification persisted
+PASS actual Security continuation and Permission commit prepared
+PASS unconfigured commit authority denies
+PASS synthetic origin ALLOW for commit permission test
+PASS current Permission deny blocks despite Security ALLOW
+PASS synthetic origin for state mismatch
+PASS commit evidence mismatched state denied
+PASS synthetic origin for one-use commit
+PASS fresh exact synthetic commit approved
+PASS commit continuation replay denied
+PASS evidence replay denied
+PASS stage proposed widening
+PASS admin cannot widen
+PASS stage mismatched digest
+PASS digest mismatch denied
+PASS non-expiring evidence refused
+PASS permission plus zone admit peer bytes
+PASS secured catalogue projection
+PASS catalogue projected exact ref
+PASS admin scope cannot read catalogue
+PASS legacy wire downgrade denied
+PASS forged peer denied
+PASS misbound host peer projection denied
+PASS zone admin not a peer reader
+PASS resource substitution denied
+PASS stage stale revision
+PASS stale authority revision denied
+PASS stage provider move
+PASS attestation committed
+PASS authorized reader cannot read US backing source
+PASS expiry persisted
+PASS US catalogue backing source cannot leak metadata
+PASS revocation staged
+PASS endpoint revoked
+PASS live route invalidated
+PASS admin role revoked
+PASS revoked role denied
+PASS restore fixture admin for fresh commit test
+PASS stage new valid endpoint
+PASS fresh Security HOLD blocks irreversible commit after invocation ALLOW
+PASS failed commit leaves pending fence
+PASS live guard quarantined
+PASS no commit publication on HOLD
+PASS interrupted update restart fails closed
+PASS live fence survives recovery probe
+PASS second writer refused while pending
+PASS stale object guard quarantined
+PASS secured zoning end-to-end
+PROVIDER completed=181 failed=0 crypto.sha256.digest/1=117 crypto.siphash128.mac/1=64
+PASS actual native crypto execution without fallback
+
+Allocator bridge qualification:
+PASS current object constraint
+PASS current node footprint
+PASS attestation bounds allocator milliseconds
+PASS rejected endpoint NODE:expired
+PASS suspended policy hidden
+PASS rejected endpoint NODE:uk
+PASS suspended route expiry denies
+PASS committed route visible
+PASS rejected endpoint NODE:uk
+PASS actual Job-to-Node zoning adapter compatibility
