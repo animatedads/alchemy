@@ -1,0 +1,28 @@
+{
+  "schema": "alchemy.autobuild.integration/0.3",
+  "package": {
+    "name": "website_publisher_gopher_sphere",
+    "version": "0.3",
+    "kind": "oorexx"
+  },
+  "working_directory": ".",
+  "environment": {
+    "set": {}
+  },
+  "tests": [
+    {
+      "name": "sphere_native_rexx_contract",
+      "argv": [
+        "bash",
+        "tests/run_sphere.sh"
+      ],
+      "timeout_seconds": 60
+    }
+  ],
+  "publish": {
+    "tree": {
+      "source": ".",
+      "path": "spheres/website_publisher_gopher_sphere_v0.3"
+    }
+  }
+}
