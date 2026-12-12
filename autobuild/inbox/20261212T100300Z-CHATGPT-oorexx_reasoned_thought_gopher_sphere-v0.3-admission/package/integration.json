@@ -1,0 +1,51 @@
+{
+  "schema": "alchemy.autobuild.integration/0.3",
+  "package": {
+    "name": "oorexx_reasoned_thought_gopher_sphere",
+    "version": "0.3",
+    "kind": "oorexx"
+  },
+  "working_directory": ".",
+  "tests": [
+    {
+      "name": "manifest",
+      "argv": [
+        "sha256sum",
+        "--check",
+        "--quiet",
+        "qualification/MANIFEST.sha256"
+      ],
+      "timeout_seconds": 30
+    },
+    {
+      "name": "gopher-activation",
+      "argv": [
+        "sh",
+        "tests/check_sphere.sh"
+      ],
+      "timeout_seconds": 60
+    },
+    {
+      "name": "reasoned-thought-native",
+      "argv": [
+        "sh",
+        "tests/run.sh"
+      ],
+      "timeout_seconds": 300
+    },
+    {
+      "name": "accepted-v01-negative-control",
+      "argv": [
+        "sh",
+        "tests/check_invalid_baseline.sh"
+      ],
+      "timeout_seconds": 60
+    }
+  ],
+  "publish": {
+    "tree": {
+      "source": ".",
+      "path": "spheres/oorexx_reasoned_thought_gopher_sphere_v0.3"
+    }
+  }
+}
