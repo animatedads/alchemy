@@ -1,0 +1,135 @@
+/* check_constructions.rex -- the constructions v0.60 and v0.61 read, and
+ * the misreadings they removed, each pinned by its say-back or its unread
+ * reason. Architecture: Tom Dyer. Code: Claude (Opus 5.5), 2026-12-12.
+ * Usage: rexx tests/check_constructions.rex   (from the package root)
+ * Each case is one story line: SAID means the line is read and said back
+ * as given; UNREAD means it is unread and its entry contains the text
+ * given (a reason, or the words); NOTSAID means no proposition of the
+ * line is said back as given (a misreading that must not come back). */
+parse source . . me
+pkg = filespec('location', me)'..'
+sep = .File~separator
+work = '/tmp/boston_constructions_' || date('S') || time('L')~changeStr(':', '')~changeStr('.', '')
+call SysMkDir work
+cases = .array~new
+/* v0.60: lists */
+call add 'Mara ate bread and milk.',                    'SAID',    'Mara ate bread and milk.'
+call add 'Mara drank milk, water and milk.',            'SAID',    'Mara drank milk, water and milk.'
+call add 'Tom, Mara and Leo were friends.',             'SAID',    'Tom, Mara and Leo were friends.'
+call add 'Tom and Mara were friends.',                  'SAID',    'Tom and Mara were friends.'
+call add 'Tom, Mara ran.',                              'UNREAD',  'unread front: tom'
+/* v0.60: commas */
+call add 'Mara sat, Tom ran.',                          'SAID',    'Mara sat.'
+call add 'In 1943, Tom ran.',                           'UNREAD',  'unread front: in 1943'
+call add 'Seen from the hill, the dog sat.',            'UNREAD',  'unread front: seen from the hill'
+call add 'Tom reached the house, where the dog sat.',   'NOTSAID', 'Where do'
+call add 'They were enormous, gleaming engines.',       'NOTSAID', 'They were enormous.'
+/* v0.60: misreadings removed */
+call add 'The work done.',                              'UNREAD',  'participle with no auxiliary: done'
+call add 'The work done.',                              'NOTSAID', 'The work made.'
+call add 'Tom took command of a submarine.',            'NOTSAID', 'Tom took of a submarine command.'
+call add 'Tom took command of a submarine.',            'UNREAD',  'unread words: command of a submarine'
+/* v0.60: words */
+call add 'Mara ate bread for breakfast.',               'SAID',    'Mara ate bread for breakfast.'
+call add 'Mara ate bread for Tom.',                     'UNREAD',  'unread words: for tom'
+call add 'Tom had 0.5 dogs.',                           'SAID',    'Tom had 0.5 dogs.'
+call add 'Tom had 03 dogs.',                            'UNREAD',  'unread words: 03 dogs'
+call add 'The sun shone.',                              'SAID',    'The sun shone.'
+/* v0.61: spans of time */
+call add 'Tom ran for 3 hours.',                        'SAID',    'Tom ran for three hours.'
+call add 'Tom ran for an hour.',                        'SAID',    'Tom ran for an hour.'
+call add 'Tom ran for two days.',                       'SAID',    'Tom ran for two days.'
+call add 'Tom ran for 2.5 minutes.',                    'SAID',    'Tom ran for 2.5 minutes.'
+call add 'Tom ran 3 hours.',                            'SAID',    'Tom ran for three hours.'
+call add 'Tom ran an hour.',                            'SAID',    'Tom ran for an hour.'
+call add 'Tom took the hours.',                         'SAID',    'Tom took the hours.'
+
+/* one story, one line a case; the vocabulary compiled beside it */
+lines = .array~new
+do c over cases
+  lines~append(c[1])
+end
+call writeLines work || sep'story.txt', lines
+do f over .array~of('concepts.src', 'lexicon.src', 'lexicon_uk.src', 'rules.src')
+  call copyFile pkg || sep || f, work || sep || f
+end
+call SysMkDir work || sep'wordnet'
+do f over .array~of('concepts_wn.src', 'lexicon_wn.src', 'wn_map.words', 'wn_ili.words')
+  call copyFile pkg || sep'wordnet'sep || f, work || sep'wordnet'sep || f
+end
+call (pkg || sep'compile.rex') work 'quiet'
+call (pkg || sep'read_story.rex') work work || sep'out quiet'
+r = .json~fromJsonFile(work || sep'out'sep'reading.json')
+
+checks = 0
+fails = 0
+do i = 1 to cases~items
+  c = cases[i]
+  ln = .nil
+  do l over r['lines']
+    if l['line'] = i then ln = l
+  end
+  said = ''
+  unread = ''
+  if ln \== .nil then do
+    if ln~hasIndex('read') then do x over ln['read']
+      said = said '|' x['said']
+    end
+    if ln~hasIndex('unread') then do u over ln['unread']
+      unread = unread '|' u
+    end
+  end
+  checks = checks + 1
+  select
+    when c[2] == 'SAID' then ok = said~pos('|' c[3]) > 0
+    when c[2] == 'NOTSAID' then ok = said~pos(c[3]) = 0
+    otherwise ok = unread~pos(c[3]) > 0
+  end
+  if \ok then do
+    fails = fails + 1
+    say 'FAIL line' i '"'c[1]'"' c[2] '"'c[3]'"; said:' said~strip '; unread:' unread~strip
+  end
+end
+call removeTree work
+if fails = 0 then say 'PASS constructions:' checks 'checks'
+else say 'FAIL constructions:' fails 'of' checks 'checks failed'
+exit (fails > 0)
+
+add:
+  cases~append(.array~of(arg(1), arg(2), arg(3)))
+  return
+
+writeLines: procedure
+  use arg path, a
+  s = .Stream~new(path)~~open('write replace')
+  do l over a
+    s~lineout(l)
+  end
+  s~close
+  return
+
+copyFile: procedure
+  use arg from, to
+  s = .Stream~new(from)~~open('read')
+  t = s~charin(1, s~chars)
+  s~close
+  call SysFileDelete to
+  o = .Stream~new(to)~~open('write replace')
+  o~charout(t)
+  o~close
+  return
+
+removeTree: procedure
+  use arg dir
+  call SysFileTree dir'/*', 'f.', 'FOS'
+  do i = 1 to f.0
+    call SysFileDelete f.i
+  end
+  call SysFileTree dir'/*', 'g.', 'DOS'
+  do i = g.0 to 1 by -1
+    call SysRmDir g.i
+  end
+  call SysRmDir dir
+  return
+
+::requires 'json.cls'
