@@ -1,0 +1,125 @@
+{
+  "artifact_path": "autobuild/artifacts/oorexx_queue_fabric_crossmu_qualification/0.1-dev2/2bf2d952c1fa3a2e925006399c085200409b308be42bfaabe377cbfe25482758.zip",
+  "package": {
+    "kind": "oorexx",
+    "name": "oorexx_queue_fabric_crossmu_qualification",
+    "version": "0.1-dev2"
+  },
+  "published_tree": "packages/oorexx_queue_fabric_crossmu_qualification_v0.1-dev2",
+  "run": {
+    "elapsed_ms": 141077.557,
+    "ended_at": "2026-12-12T10:01:59.624Z",
+    "started_at": "2026-12-12T09:59:38.546Z"
+  },
+  "run_id": "20261212T095938Z-2bf2d952c1fa-4b25b8ad",
+  "runner": {
+    "started_at": "2026-12-10T20:18:18.276Z",
+    "started_ns": 1796933898276598063
+  },
+  "schema": "alchemy.autobuild.result/0.5",
+  "source": {
+    "arrival_ns": null,
+    "ctime_ns": null,
+    "filename": null,
+    "kind": "git-branch",
+    "mtime_ns": null,
+    "sha256": "2bf2d952c1fa3a2e925006399c085200409b308be42bfaabe377cbfe25482758",
+    "size": 6813,
+    "source_branch": "autobuild-submit/20261212T095700Z-CHATGPT-qf-crossmu-dev2-84bfde",
+    "source_commit": "53905c5b91c7f99db3615be54904e6879380329e",
+    "source_path": "autobuild/inbox/20261212T095700Z-CHATGPT-qf-crossmu-dev2-84bfde/package",
+    "source_ref": "refs/remotes/origin/autobuild-submit/20261212T095700Z-CHATGPT-qf-crossmu-dev2-84bfde",
+    "submission_id": "20261212T095700Z-CHATGPT-qf-crossmu-dev2-84bfde",
+    "tree_sha256": "2bf2d952c1fa3a2e925006399c085200409b308be42bfaabe377cbfe25482758"
+  },
+  "status": "PASS",
+  "tests": [
+    {
+      "argv": [
+        "sha256sum",
+        "-c",
+        "MANIFEST.sha256"
+      ],
+      "elapsed_ms": 3.287,
+      "ended_at": "2026-12-12T09:59:38.551Z",
+      "environment": {
+        "ALCHEMY_PACKAGE_ROOT": "/home/hc3/alchemy-autobuild/staging/run-3lmxg34p",
+        "ALCHEMY_REPO_ROOT": "/home/hc3/alchemy-autobuild/repo",
+        "PATH": "/opt/oorexx-5.3.0-beta-17d0d8c/bin:/home/hc3/.local/bin:/home/hc3/.local/share/../bin:/home/hc3/.local/bin:/usr/local/bin:/usr/bin:/bin",
+        "REXX_PATH": null
+      },
+      "name": "manifest",
+      "returncode": 0,
+      "started_at": "2026-12-12T09:59:38.548Z",
+      "status": "PASS",
+      "stderr_path": "autobuild/results/20261212T095938Z-2bf2d952c1fa-4b25b8ad/logs/01-manifest.stderr.txt",
+      "stdout_path": "autobuild/results/20261212T095938Z-2bf2d952c1fa-4b25b8ad/logs/01-manifest.stdout.txt",
+      "timed_out": false
+    },
+    {
+      "argv": [
+        "bash",
+        "tests/run_cross_mu.sh",
+        "direct"
+      ],
+      "elapsed_ms": 31689.556,
+      "ended_at": "2026-12-12T10:00:10.241Z",
+      "environment": {
+        "ALCHEMY_PACKAGE_ROOT": "/home/hc3/alchemy-autobuild/staging/run-3lmxg34p",
+        "ALCHEMY_REPO_ROOT": "/home/hc3/alchemy-autobuild/repo",
+        "PATH": "/opt/oorexx-5.3.0-beta-17d0d8c/bin:/home/hc3/.local/bin:/home/hc3/.local/share/../bin:/home/hc3/.local/bin:/usr/local/bin:/usr/bin:/bin",
+        "REXX_PATH": null
+      },
+      "name": "cross-mu-direct-service-failover",
+      "returncode": 0,
+      "started_at": "2026-12-12T09:59:38.551Z",
+      "status": "PASS",
+      "stderr_path": "autobuild/results/20261212T095938Z-2bf2d952c1fa-4b25b8ad/logs/02-cross-mu-direct-service-failover.stderr.txt",
+      "stdout_path": "autobuild/results/20261212T095938Z-2bf2d952c1fa-4b25b8ad/logs/02-cross-mu-direct-service-failover.stdout.txt",
+      "timed_out": false
+    },
+    {
+      "argv": [
+        "bash",
+        "tests/run_cross_mu.sh",
+        "relay"
+      ],
+      "elapsed_ms": 90.877,
+      "ended_at": "2026-12-12T10:00:10.332Z",
+      "environment": {
+        "ALCHEMY_PACKAGE_ROOT": "/home/hc3/alchemy-autobuild/staging/run-3lmxg34p",
+        "ALCHEMY_REPO_ROOT": "/home/hc3/alchemy-autobuild/repo",
+        "PATH": "/opt/oorexx-5.3.0-beta-17d0d8c/bin:/home/hc3/.local/bin:/home/hc3/.local/share/../bin:/home/hc3/.local/bin:/usr/local/bin:/usr/bin:/bin",
+        "REXX_PATH": null
+      },
+      "name": "cross-mu-relay-service-route",
+      "returncode": 0,
+      "started_at": "2026-12-12T10:00:10.241Z",
+      "status": "PASS",
+      "stderr_path": "autobuild/results/20261212T095938Z-2bf2d952c1fa-4b25b8ad/logs/03-cross-mu-relay-service-route.stderr.txt",
+      "stdout_path": "autobuild/results/20261212T095938Z-2bf2d952c1fa-4b25b8ad/logs/03-cross-mu-relay-service-route.stdout.txt",
+      "timed_out": false
+    },
+    {
+      "argv": [
+        "bash",
+        "tests/run_relay_bulldozer.sh"
+      ],
+      "elapsed_ms": 109285.869,
+      "ended_at": "2026-12-12T10:01:59.618Z",
+      "environment": {
+        "ALCHEMY_PACKAGE_ROOT": "/home/hc3/alchemy-autobuild/staging/run-3lmxg34p",
+        "ALCHEMY_REPO_ROOT": "/home/hc3/alchemy-autobuild/repo",
+        "PATH": "/opt/oorexx-5.3.0-beta-17d0d8c/bin:/home/hc3/.local/bin:/home/hc3/.local/share/../bin:/home/hc3/.local/bin:/usr/local/bin:/usr/bin:/bin",
+        "REXX_PATH": null
+      },
+      "name": "cross-mu-relay-bulldozer-process-mode",
+      "returncode": 0,
+      "started_at": "2026-12-12T10:00:10.332Z",
+      "status": "PASS",
+      "stderr_path": "autobuild/results/20261212T095938Z-2bf2d952c1fa-4b25b8ad/logs/04-cross-mu-relay-bulldozer-process-mode.stderr.txt",
+      "stdout_path": "autobuild/results/20261212T095938Z-2bf2d952c1fa-4b25b8ad/logs/04-cross-mu-relay-bulldozer-process-mode.stdout.txt",
+      "timed_out": false
+    }
+  ]
+}

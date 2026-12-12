@@ -1,0 +1,20 @@
+EXPECT ok       SERVING LEDGER.P1 UK-RESIDENT
+EXPECT ok       KILL SITE uk-bristol
+EXPECT ok       MU-CAR=
+EXPECT ok       KILL SITE uk-london
+EXPECT ok       DUPLICATE LEDGER.P1 request r90
+EXPECT ok       REFUSED REQ LEDGER.P1 UK-RESIDENT from PROBE.MU-ATL
+EXPECT ok       PASS LEDGER UK-RESIDENT service: 300 requests answered in order
+EXPECT ok       frames through an MU unlawful for their label: 0
+EXPECT ok       AUDIT UK-RESIDENT items on non-UK MIs: 0
+EXPECT-NOT ok   FAIL
+EXPECT-NOT ok   COMMIT REFUSED
+EXPECT-NOT ok   JOB ERROR (default)
+GRID SCENARIO PASS
+GRID SCENARIO PASS
+20261212 10:00:10.424 GRID          scenario service_relay_processes.scn, crypto provider foreign.openssl.crypto
+20261212 10:00:10.433 MU-LON    UK  SPAWN MI1 incarnation 1: OS process 3118449, memory ceiling 512 MB
+20261212 10:00:10.440 MU-MAN    UK  SPAWN MI2 incarnation 1: OS process 3118455, memory ceiling 512 MB
+20261212 10:00:10.455 MU-EDI    UK  SPAWN MI3 incarnation 1: OS process 3118462, memory ceiling 512 MB
+20261212 10:01:57.958 GRID          AUDIT RELAYS: MU-ATL=1(-) MU-BRS=221(UK-RESIDENT) MU-CAR=1436(UK-RESIDENT); frames through an MU unlawful for their label: 0
+PASS lawful original and alternate relays both used; no UK frames through US relay
