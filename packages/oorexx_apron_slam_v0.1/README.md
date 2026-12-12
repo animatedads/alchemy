@@ -115,12 +115,45 @@ exposure, angle, depth and compression.
    all 36 inverse candidates with uncertainty, per-glyph ambiguity and abstain.
 5. Multi-frame character track fusion: account for correlations and preserve
    every source frame and model digest.
-## 11 November 2026 — dev4 road calibration and Gopher sphere candidate
 
-`ApronRoadCalibration.cls` scores ephemeral source-time box observations against candidate camera/vehicle models and optional independently surveyed road-edge anchors. It reports `INSUFFICIENT`, `HIGH_RESIDUAL`, `AMBIGUOUS`, `UNANCHORED`, or `MODEL_CONSISTENT`, none of which is a plate match probability. `ApronPlateSamplingGate` reports geometric undersampling, unknown exposure, and motion domination; frame rate is not shutter duration. The source-time integer clock is monotonic, track buffers are cleared on close and no real footage/plate/font enters Git. Tests: 147/147 synthetic ooRexx r13196, plus six static checks for `spheres/apron_slam_gopher_sphere_v0.1/`. See `docs/ROAD_CALIBRATION_DEV4.md`. The Gopher pack is a candidate, not a registered sphere. Canonical MathsBootstrap integration and measured real-camera calibration remain unqualified.
+## Consolidated v0.1-dev4 (11 November 2026)
+
+- dev2: `ApronTransientMotion.cls` for anonymous, monotonic source-PTS
+  centroid tracks; `~close` clears them.
+- dev3: `ApronRoadGeometry.cls` for 3D road strip, elevated camera and cuboid
+  vehicle box with a blank plate plane. Model parameters are hypotheses.
+- dev4: `ApronRoadCalibration.cls` for bounded road/box candidates with
+  uncertainty, independent surveyed-anchor distinction, ambiguity gates and
+  projected character/stroke/shutter sampling thresholds.
+
+See `docs/ROAD_CALIBRATION_DEV4.md` for limitations and ownership. The eight
+native synthetic suites pass 147 checks with ooRexx 5.3.0 r13196. The Gopher
+sphere candidate is shipped alongside the runtime in the ZIP, and its six
+static contract checks pass. It is NOT registered on the live Gopher server.
+
+Neither real plate pixels/text nor the privately provided typeface are included.
 
 ## 10 December 2026 — dev5 uncertainty-envelope increment
 
 `src/ApronSamplingEnvelope.cls` evaluates *every* plausibly fitted camera/road/vehicle model through the existing `ApronPlateSamplingGate` rather than permitting a single favourable camera hypothesis to decide readability. It adds full-plate image-boundary checks, worst-case glyph/stroke sampling and shutter-smear assessment, and an explicit distinction between surveyed road stations and visually estimated anchors. Status `GEOMETRY_SAMPLED_ONLY` is not a plate-reading or identity probability. See `docs/SAMPLING_ENVELOPE_DEV5.md`.
 
 The new synthetic ooRexx tests are present but **NOT_RUN here**: the previously supplied runtime Debian attachment could not be opened from the current container despite a materialisation response, and no system `rexx` interpreter is installed. The 147 executed native checks belong to dev4 (11 Nov), not dev5. Five Python static source checks and six Gopher-pack static checks pass locally. Live Gopher still reports `UNKNOWN_SPHERE` for `apron-slam`. Font and private videos/plates remain outside Git.
+
+## 12 December 2026 — dev6 physical plate slot exposure and Autobuilder
+
+- Added `ApronPlateExposure.cls`: projects seven empty 50 × 79 mm glyph rectangles,
+  14 mm stroke sampling references and their 3D plate locations at nine
+  shutter sub-times. It interpolates in world coordinates **before** camera
+  projection to preserve perspective. It does not contain plate text, video,
+  licensed fonts, crops, real identities, or OCR probabilities.
+- A front plate whose outward normal faces away from the camera is `FACE_AWAY`.
+  Out-of-frame, undersampled, unknown exposure and motion-dominated statuses
+  remain separate; motion is measured across the whole shutter rather than
+  multiplying vehicle-centroid image velocity by an assumed exposure.
+- `integration.json` configures the Git-driven Alchemy Autobuilder (schema
+  0.3) with all native synthetic suites and a **separate, non-skippable**
+  canonical `oorexx_maths_v0.21` integration test. No pure-Rexx Maths shim.
+- Until Autobuilder reports its receipt, the remote MathsBootstrap and
+  cross-package tests are NOT_RUN; native local tests use ooRexx r13938.
+- No video/plate/font data is included. No actual registration match accuracy
+  has been qualified. The source remains on draft PR #142.
