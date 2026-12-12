@@ -49,3 +49,8 @@ The previous statements that **no LAPB source exists** apply only through dev2; 
 **Still not implemented/qualified:** physical sync serial or LLC2 driver, actual modem timing/clock, modulo-128, full PLP facilities/VC peer interoperability, real XOT TCP/1998, SocketProvider registration, XTP authenticated foreign ingress, persistent gateway session, MU↔MI rollout, LDAP or HTTPS integration. No privilege transfer from this lab code to XTP owner, Firewall Controller, QueueRexx MANAGEMENT or telemetry. The XTP owner has accepted DIAG 16–23 in dev30; do not invent a duplicate implementation here.
 
 **Architecture:** Tom Dyer. **Coding and this sphere entry:** ChatGPT GPT-6. **Lane:** `x25-gateway`.
+
+
+## 12 December 2026 — X.25 estate emulator submission
+
+[`DEV4_ESTATE.md`](DEV4_ESTATE.md) identifies the immutable Git Autobuilder submission of `oorexx_x25_v0.1-dev4` and its real grid emulator dev17 JOB scenario. It is **not** a claim that the estate emulator has passed: the full emulator dependencies are absent from the isolated local environment, and the required `tests/run_emulator.sh` failed closed as NOT_RUN. The r13938 local interpreter passes nine scripts, including the dynamic `.Package~new` grid contract, deterministic replay and split-part aggregation. Publication awaits an actual `autobuild/receipts/<id>.json` PASS; the Autobuilder branch and spec/spec-source evidence are not substitutes. Architecture: Tom Dyer. Code/sphere: ChatGPT GPT-6.
