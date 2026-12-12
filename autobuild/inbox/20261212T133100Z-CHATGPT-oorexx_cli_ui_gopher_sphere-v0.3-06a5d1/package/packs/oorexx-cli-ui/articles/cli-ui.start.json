@@ -1,0 +1,36 @@
+{
+  "kind": "article",
+  "id": "cli-ui.start",
+  "version": "0.3",
+  "sphere": "oorexx-cli-ui",
+  "title": "Start here: current CLI UI on the estate",
+  "summary": "CLI UI dev16 accepted on 12 December 2026. Preserves native ABI 2 and application-owned semantics; dev15 added bounded form focus and scalar prompt/history, dev16 added scalar editor movement and cell scrolling, stale completion range rejection and current NotNotes dev24 differential. All five gates passed on ooRexx 5.3.0 r13762. Architecture: Tom Dyer. Implementation: ChatGPT.",
+  "authority": "implementation-record",
+  "section": "start",
+  "topics": [
+    "semantic-ui",
+    "ooRexx",
+    "estate"
+  ],
+  "procedure": [
+    "Read cli-ui.contract before writing a renderer or adapter.",
+    "Read cli-ui.qualification before claiming runtime or integration evidence.",
+    "Read cli-ui.consumers before changing a NotNotes or NewShell package lock."
+  ],
+  "invariants": [
+    "The accepted package is immutable; new work uses a new version.",
+    "Autobuilder receipt, not direct push, is qualification evidence."
+  ],
+  "provenance": [
+    {
+      "artifact": "animatedads/alchemy@main",
+      "member": "autobuild/receipts/20261212T100700Z-CHATGPT-oorexx_cli_ui-v0.1-dev16-14da63.json",
+      "claim": "PASS ready commit a2887a6271b79bad860e09f599c6391cd00cf384, tree SHA-256 2435f58128fb1d693e6f3608755131470192f5ebf795769814a482d2a1244694"
+    },
+    {
+      "artifact": "animatedads/alchemy@main",
+      "member": "autobuild/results/20261212T102245Z-2435f58128fb-b71d068e/result.json",
+      "claim": "All five declared gates PASS"
+    }
+  ]
+}

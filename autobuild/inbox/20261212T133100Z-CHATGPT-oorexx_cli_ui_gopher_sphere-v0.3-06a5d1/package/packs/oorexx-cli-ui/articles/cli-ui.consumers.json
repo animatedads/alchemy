@@ -1,0 +1,57 @@
+{
+  "kind": "article",
+  "id": "cli-ui.consumers",
+  "version": "0.3",
+  "sphere": "oorexx-cli-ui",
+  "title": "Consumer compatibility and migration boundaries",
+  "summary": "Actual unmodified NotNotes dev19 and current dev24 CLI regression gates pass with both their original vendor and CLI UI dev16 on r13762; dev24 tests screen/list/detail/action/query, projection and bounded corpus of 1,103 identities in 23 pages. Dev19 also tests TPS designer. Explicit isolated file-backend fixtures only. Source Editor dev9 remains the completion authority; NewShell transport/commands remain application-owned.",
+  "authority": "implementation-record",
+  "section": "integration",
+  "topics": [
+    "semantic-ui",
+    "ooRexx",
+    "estate"
+  ],
+  "procedure": [
+    "Use tests/test_notnotes_dev19.sh and tests/test_notnotes_dev24.sh from accepted CLI UI dev16 to repeat isolated two-vendor tests.",
+    "Read NotNotes sphere notnotes.recovery and notnotes.security before consumer deployment or authority changes.",
+    "Only NotNotes lane may change actual app vendor lock and promote its package."
+  ],
+  "invariants": [
+    "No source patch, live store migration, or automatic vendor upgrade. No duplicate Source Editor candidate model.",
+    "No claim about production SQL, durable document identity across reopen, secured production actions or live deployment. Test identity stays in the current session.",
+    "No default-provider change; explicit file database only for this existing regression fixture."
+  ],
+  "provenance": [
+    {
+      "artifact": "animatedads/alchemy@main",
+      "member": "autobuild/receipts/20261212T100700Z-CHATGPT-oorexx_cli_ui-v0.1-dev16-14da63.json",
+      "claim": "PASS ready commit a2887a6271b79bad860e09f599c6391cd00cf384, tree SHA-256 2435f58128fb1d693e6f3608755131470192f5ebf795769814a482d2a1244694"
+    },
+    {
+      "artifact": "animatedads/alchemy@main",
+      "member": "autobuild/results/20261212T102245Z-2435f58128fb-b71d068e/result.json",
+      "claim": "All five declared gates PASS"
+    },
+    {
+      "artifact": "animatedads/alchemy@main",
+      "member": "autobuild/results/20261212T102245Z-2435f58128fb-b71d068e/logs/04-estate-notnotes-dev19-ui.stdout.txt",
+      "claim": "Unchanged dev19 differential"
+    },
+    {
+      "artifact": "animatedads/alchemy@main",
+      "member": "autobuild/results/20261212T102245Z-2435f58128fb-b71d068e/logs/05-estate-notnotes-dev24-ui.stdout.txt",
+      "claim": "Unchanged dev24 differential"
+    },
+    {
+      "artifact": "animatedads/alchemy@main",
+      "member": "packages/oorexx_cli_ui_v0.1-dev16/tests/test_notnotes_dev24.sh",
+      "claim": "Reproduction script"
+    },
+    {
+      "artifact": "animatedads/alchemy@main",
+      "member": "packages/oorexx_cli_ui_v0.1-dev16/tests/test_source_editor_binding.sh",
+      "claim": "Real Source Editor object binding"
+    }
+  ]
+}

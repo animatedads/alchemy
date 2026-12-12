@@ -1,0 +1,44 @@
+{
+  "schema": "alchemy.autobuild.integration/0.3",
+  "package": {
+    "name": "oorexx_cli_ui_gopher_sphere",
+    "version": "0.3",
+    "kind": "oorexx"
+  },
+  "working_directory": ".",
+  "tests": [
+    {
+      "name": "manifest",
+      "argv": [
+        "sha256sum",
+        "--check",
+        "--quiet",
+        "MANIFEST.sha256"
+      ],
+      "timeout_seconds": 30
+    },
+    {
+      "name": "sphere-structure",
+      "argv": [
+        "rexx",
+        "tests/check_sphere.rex",
+        "."
+      ],
+      "timeout_seconds": 60
+    },
+    {
+      "name": "dev16-accepted-evidence-and-notnotes-dev24-reproduction",
+      "argv": [
+        "sh",
+        "tests/test_notnotes_consumer.sh"
+      ],
+      "timeout_seconds": 300
+    }
+  ],
+  "publish": {
+    "tree": {
+      "source": ".",
+      "path": "spheres/oorexx_cli_ui_gopher_sphere_v0.3"
+    }
+  }
+}
