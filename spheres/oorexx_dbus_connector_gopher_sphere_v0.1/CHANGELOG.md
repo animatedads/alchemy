@@ -8,3 +8,6 @@ New source authority gates: 11 static ooRexx API inventory tests and 4 safety-ga
 
 ## v0.3 — 2026-12-12
 Native ooRexx C++ extension ABI smoke on supplied r13938: three local Rexx programs PASS. Separate source-only qualifier submitted to Autobuilder, acceptance pending. Original dbusoorexx C++/bus/emulator remain NOT_RUN. SourceForge native-source tree located and security warning recorded.
+
+## v0.4 — 2026-12-12
+Actual estate Grid emulator v0.1-dev18 MI native extension test PASS via GitHub Autobuilder (dev3). Dev2 failure exposed the Grid JOB CSV-header requirement. Added evidence-rich Grid article, updated status and acceptance links. Original native D-Bus binding remains NOT_RUN.

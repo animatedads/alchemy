@@ -1,0 +1,52 @@
+{
+  "kind": "article",
+  "id": "ops.oo-rexx-dbus.grid-emulator",
+  "version": "0.4",
+  "sphere": "oo-rexx-dbus",
+  "title": "Estate emulator qualification of a standalone ooRexx native extension",
+  "summary": "Real Grid emulator v0.1-dev18 MI job invokes test-only C++ native ooRexx extension; dev2 fixture FAIL led to dev3 PASS with exact Autobuilder receipts.",
+  "authority": "autobuilder-accepted-executable-evidence",
+  "invariants": [
+    "The Grid job must run inside a real MI and invoke the native routine; merely running a script named estate_job locally does not qualify emulator execution.",
+    "The Grid JOB reader discards the first CSV line as a header; source fixture must include a header before numerical rows.",
+    "Autobuilder PASS applies to the ABI test fixture only, never to original dbusoorexx D-Bus methods/signals/native binding.",
+    "Autobuilder test binary runtime reports ooRexx 5.3.0 3 Dec 2026; local deb r13938 reports 10 Dec 2026. Exact same host revision is NOT_PROVEN.",
+    "The native qualifier must remain independently usable without Alchemy; Grid harness is a separate environment-specific test only."
+  ],
+  "procedure": [
+    "Use the verified package at packages/oorexx_dbus_native_qualifier_v0.1-dev3.",
+    "Run sh run_tests.sh under exact independently chosen ooRexx environment; assert four direct test PASS lines.",
+    "Then run sh tests/run_grid.sh with ALCHEMY_REPO_ROOT resolved to a Grid emulator v0.1-dev18 installation; confirm Grid SCENARIO PASS and PASS D ANY sum=3.",
+    "Review the full durable Autobuilder result and stdout before claiming the qualification. Preserve dev2 negative regression receipt separately.",
+    "Do not infer original native D-Bus compatibility; acquire its C++ source and execute independent private-bus method/signal tests."
+  ],
+  "evidence": {
+    "direct_local_r13938": "PASS_4_REXX_PROGRAMS",
+    "dev2": {
+      "submission": "20261212T115200Z-CHATGPT-dbus-grid-dev2-9c8a21",
+      "status": "FAIL",
+      "reason": "CSV fixture lacked header; only numeric row 2 received",
+      "run_id": "20261212T115259Z-ded1c7ff103b-19c4aff3"
+    },
+    "dev3": {
+      "submission": "20261212T115630Z-CHATGPT-dbus-grid-dev3-437d1a",
+      "status": "PASS",
+      "run_id": "20261212T115623Z-0bc779b9f3d9-1ef89545",
+      "tree_sha256": "0bc779b9f3d9b4b32f2505d07a7003f9bea467ad37269d318a0fbab5371e31ce",
+      "published_tree": "packages/oorexx_dbus_native_qualifier_v0.1-dev3",
+      "test_count": 2,
+      "stderr": "EMPTY",
+      "grid_stdout": [
+        "EXPECT ok       PASS D ANY sum=3",
+        "GRID SCENARIO PASS",
+        "PASS real Grid emulator MI job with native ooRexx marker"
+      ]
+    },
+    "original_dbus": "NOT_RUN"
+  },
+  "related": [
+    "ops.oo-rexx-dbus.r13938-abi",
+    "ops.oo-rexx-dbus.qualification",
+    "ref.oo-rexx-dbus.source-authority"
+  ]
+}

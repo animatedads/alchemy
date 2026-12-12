@@ -1,4 +1,4 @@
-# ooRexx D-Bus connector — Gopher sphere v0.3
+# ooRexx D-Bus connector — Gopher sphere v0.4
 
 **Core architectural invariant:** modernise the existing native `dbusoorexx` ooRexx connector; never reinvent the native D-Bus implementation or require BSF4ooRexx. The native package MUST remain installable, testable and usable without Alchemy, ConnectSelector, RPC, Queue Fabric, LDAP or Instrumentation Mesh. All integration adapters are optional external packages.
 
@@ -56,3 +56,13 @@ A standalone test-only C++ ooRexx routine was compiled using exact headers from 
 The ooRexx SourceForge SVN tree visibly contains both the 2022 `dev/dbusoorexx.cc` native source and an April 2026 `dev/dbusoorexx.zip` candidate. Source binaries are not available locally; no original native C++ compilation claimed. A historical build-note fragment proposes broad allow-all D-Bus system-bus policies; those are **not approved** for estate testing.
 
 **Autobuilder source submission:** `20261212T114636Z-CHATGPT-dbus-native-qualifier-dev1-eadf82`; ready commit `787d955e433724816a543fcda5d4b550984b7946`. **Autobuilder PASS confirmed 12 December 2026:** [durable receipt](https://github.com/animatedads/alchemy/blob/main/autobuild/receipts/20261212T114636Z-CHATGPT-dbus-native-qualifier-dev1-eadf82.json), result run `20261212T114734Z-4dc04f04abb0-6b531b6f`, exact promoted source `packages/oorexx_dbus_native_qualifier_v0.1-dev1`. Three ooRexx programs returned PASS and stderr was empty. The Autobuilder interpreter reports 3 Dec 2026, versus 10 Dec 2026 for locally extracted r13938; do **not** claim that the Autobuilder used the same revision.
+
+## 12 December 2026 — actual estate emulator PASS (dev3)
+
+**Verified GitHub Autobuilder PASS** for the native qualifier [dev3 accepted package](https://github.com/animatedads/alchemy/tree/main/packages/oorexx_dbus_native_qualifier_v0.1-dev3), [receipt](https://github.com/animatedads/alchemy/blob/main/autobuild/receipts/20261212T115630Z-CHATGPT-dbus-grid-dev3-437d1a.json) and [real Grid MI stdout](https://github.com/animatedads/alchemy/blob/main/autobuild/results/20261212T115623Z-0bc779b9f3d9-1ef89545/logs/02-real_grid_emulator_mi_job.stdout.txt).
+
+Four direct native ooRexx tests passed on the Autobuilder host. The separate real Grid emulator v0.1-dev18 scenario exercised `GridAbiJob~compute` on an emulated MI and produced `PASS D ANY sum=3`, `GRID SCENARIO PASS`; stderr empty. Both declared tests returned zero.
+
+Dev2 **failed** its first Grid assertion because the JOB CSV fixture omitted a header: the Grid parser discards the first row. Dev3's corrected data is `value\n1\n2\n` and the failed receipt remains retained. `ops.oo-rexx-dbus.grid-emulator` documents exact provenance and the fix.
+
+The source is **only a native ooRexx test fixture**, not the original `dbusoorexx`. Original C++ source qualification, actual D-Bus method/signal behavior and native service authorization remain NOT_RUN. Local r13938 and Autobuilder's ooRexx 5.3 build have differing build dates; exact host runtime identity is not asserted.
