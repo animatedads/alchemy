@@ -1,0 +1,41 @@
+{
+  "kind": "article",
+  "id": "slam-phonom.start",
+  "sphere": "slam-phonom",
+  "version": "0.1",
+  "section": "start",
+  "title": "Current accepted baseline and ownership",
+  "authority": "project-artifact",
+  "summary": "Phonom SLAM v0.1-dev8 is independently accepted, all twelve gates PASS in run 20261210T214846Z-844046ac9983-bb731ef2. Architecture Tom Dyer; implementation and qualification ChatGPT. Phonom owns dictionary pronunciation, T9 and lexical candidate ranking. SPEAR owns acoustic paths and timing; Topic Follower owns context and native senses; Boston Crab owns concept interpretation. Dev9 is a submitted candidate, not an accepted baseline.",
+  "invariants": [
+    "Canonical phone inventory and loaded accent profile are explicit",
+    "No invented learned acoustic labels or topic evidence",
+    "Use ordinary ooRexx native objects; no duplicate acoustic search"
+  ],
+  "procedure": [
+    "Read accents and ranking articles before integration",
+    "Load the accepted package src on REXX_PATH with the explicitly qualified topic dependency"
+  ],
+  "topics": [
+    "baseline",
+    "SLAM",
+    "ownership"
+  ],
+  "related": [
+    "slam-phonom.accents",
+    "slam-phonom.ranking",
+    "slam-phonom.qualification"
+  ],
+  "provenance": [
+    {
+      "artifact": "packages/oorexx_slam_phonom_v0.1-dev8/integration.json",
+      "sha256": "8512f72cd094199cd213faa02148150bf11ab8bf77dd16d741f977d81124aaf1",
+      "claim": "Published source or qualification contract for Current accepted baseline and ownership"
+    },
+    {
+      "artifact": "packages/oorexx_slam_phonom_v0.1-dev8/src/PhonomPredictor.cls",
+      "sha256": "906b79513fd3ab815edf8056cab105b307f0bfefc81b2ca31eee9f2b6fd81ed8",
+      "claim": "Published source or qualification contract for Current accepted baseline and ownership"
+    }
+  ]
+}

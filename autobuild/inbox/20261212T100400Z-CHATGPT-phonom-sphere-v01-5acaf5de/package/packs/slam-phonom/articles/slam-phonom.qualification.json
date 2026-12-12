@@ -1,0 +1,55 @@
+{
+  "kind": "article",
+  "id": "slam-phonom.qualification",
+  "sphere": "slam-phonom",
+  "version": "0.1",
+  "section": "qualification",
+  "title": "Estate qualification, dependencies and next work",
+  "authority": "project-artifact",
+  "summary": "The accepted dev8 run passed 12/12 gates, including complete US/GB model checks, 32,048 British pronunciation round-trips, neutral model comparisons and the SPEAR dev15 lock contract. Body Slam scanned 19,365 of 71,867 files; PhonomPredictor 71 definite and 100 possible affected files; accent 33/62; topic predictor and candidate 33/53 each. Current estate crypto baseline is 0.8.6 via Foreign Runtime. No new crypto in Phonom. Dev9 submitted with 13 gates, retaining the accepted dependency pins and adding a separate Topic Follower dev7 provider gate. Local protocol test and compilation do not substitute for independent integration qualification.",
+  "invariants": [
+    "Never treat a submission or local unit fixture as a release",
+    "Preserve prior immutable packages and regression gates",
+    "Consult spheres and Body Slam before changes",
+    "No private audio, speaker weights or identifiers in published source"
+  ],
+  "procedure": [
+    "Check latest receipts and result logs",
+    "Run Body Slam with the estate Rexx/SQL backend",
+    "Qualify all existing consumers before changing default provider policy",
+    "Use the estate emulator when testing distributed placement or failover; not needed for these in-process calls"
+  ],
+  "topics": [
+    "Autobuild",
+    "Body Slam",
+    "dependencies",
+    "qualification"
+  ],
+  "related": [
+    "slam-phonom.start",
+    "slam-phonom.accents",
+    "slam-phonom.ranking"
+  ],
+  "provenance": [
+    {
+      "artifact": "packages/oorexx_slam_phonom_v0.1-dev8/integration.json",
+      "sha256": "8512f72cd094199cd213faa02148150bf11ab8bf77dd16d741f977d81124aaf1",
+      "claim": "Published source or qualification contract for Estate qualification, dependencies and next work"
+    },
+    {
+      "artifact": "packages/oorexx_slam_phonom_v0.1-dev8/tests/test_spear_lock.rex",
+      "sha256": "1c9a46a972c84cc143f30c4b1ba4bbbf46845a2a137a8ea9155157189bf007e7",
+      "claim": "Published source or qualification contract for Estate qualification, dependencies and next work"
+    },
+    {
+      "artifact": "packages/oorexx_slam_phonom_v0.1-dev8/tests/test_neutral_control.rex",
+      "sha256": "35160f5624c238b4866f6563bc6481bc8847602d168664f8b8fe7365ce859e50",
+      "claim": "Published source or qualification contract for Estate qualification, dependencies and next work"
+    },
+    {
+      "artifact": "packages/oorexx_slam_phonom_v0.1-dev8/NEUTRAL_CONTROL.md",
+      "sha256": "b247c2a0c8f60ae0774e47c5e200086fa5715b0f40bf418fec1c39d186dda0b7",
+      "claim": "Published source or qualification contract for Estate qualification, dependencies and next work"
+    }
+  ]
+}

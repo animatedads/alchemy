@@ -1,0 +1,54 @@
+{
+  "kind": "article",
+  "id": "slam-phonom.ranking",
+  "sphere": "slam-phonom",
+  "version": "0.1",
+  "section": "interfaces",
+  "title": "Topic locks, neutral controls and native concepts",
+  "authority": "project-artifact",
+  "summary": "Dev8 exposes predictNeutral, predictAllophonesNeutral and predictWeightedAllophonesNeutral on the native topic bridge. These disable lexical topic weighting before truncation and full-set normalisation; they preserve current semantic senses and lock snapshot. A semantic-context-off experiment is a different control. Default dev8 lock policy is cumulative confirmed evidence, probability and margin, qualified against Topic Follower dev3. The submitted dev9 optional policy delegates to Topic Follower dev7 native subject context, including distinct cue support and hysteresis; it is not yet accepted.",
+  "invariants": [
+    "Prediction never learns from its own outputs",
+    "Senses may resolve before lexical topic lock",
+    "No topic contribution before lock",
+    "Neutral lexical control preserves acoustic factors and actual concept identity"
+  ],
+  "procedure": [
+    "Use bridge~predictNeutral(...) for a topic-neutral shortlist",
+    "Keep ~concept and ~senses as native objects; ~string for display only",
+    "Confirm independent observations with the existing accept method",
+    "For future provider-lock migration consult the dev9 receipt, not merely the submission branch"
+  ],
+  "topics": [
+    "topic lock",
+    "neutral control",
+    "concepts"
+  ],
+  "related": [
+    "slam-phonom.start",
+    "slam-phonom.accents",
+    "slam-phonom.qualification"
+  ],
+  "provenance": [
+    {
+      "artifact": "packages/oorexx_slam_phonom_v0.1-dev8/NEUTRAL_CONTROL.md",
+      "sha256": "b247c2a0c8f60ae0774e47c5e200086fa5715b0f40bf418fec1c39d186dda0b7",
+      "claim": "Published source or qualification contract for Topic locks, neutral controls and native concepts"
+    },
+    {
+      "artifact": "packages/oorexx_slam_phonom_v0.1-dev8/TOPIC_LOCK.md",
+      "sha256": "38cd3cb6989a77d41f5876d3fecd9e8580cc44ecc818f7061b8888fdb67306fd",
+      "claim": "Published source or qualification contract for Topic locks, neutral controls and native concepts"
+    },
+    {
+      "artifact": "packages/oorexx_slam_phonom_v0.1-dev8/src/PhonomTopicPredictor.cls",
+      "sha256": "5a37c2c3f2fea5264724924f5b21c479636637efa91e06149144f26c2ba96eef",
+      "claim": "Published source or qualification contract for Topic locks, neutral controls and native concepts"
+    },
+    {
+      "artifact": "packages/oorexx_slam_phonom_v0.1-dev8/tests/test_neutral_control.rex",
+      "sha256": "35160f5624c238b4866f6563bc6481bc8847602d168664f8b8fe7365ce859e50",
+      "claim": "Published source or qualification contract for Topic locks, neutral controls and native concepts"
+    }
+  ]
+}
