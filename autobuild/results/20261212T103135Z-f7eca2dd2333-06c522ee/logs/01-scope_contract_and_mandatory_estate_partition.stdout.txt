@@ -1,0 +1,47 @@
+Open Object Rexx Version 5.3.0 r13762
+Build date: Dec  3 2026
+Addressing mode: 64
+Copyright (c) 1995, 2004 IBM Corporation. All rights reserved.
+Copyright (c) 2005-2026 Rexx Language Association. All rights reserved.
+This program and the accompanying materials are made available under the terms
+of the Common Public License v1.0 which accompanies this distribution or at
+https://www.oorexx.org/license.html
+PASS unprovisioned
+PASS write signed
+PASS write unsigned
+PASS write other recipient
+PASS independent scope reads
+PASS three object keys
+PASS no cross-scope mutation
+PASS unrecognised object read
+PASS unrecognised object write
+PASS scope traversal refused
+PASS ambiguous delimiter refused
+PASS empty scope refused
+PASS wrong-scope stored bytes refused
+PASS empty bound payload refused
+PASS 14 scoped membership assertions
+PASS 16 independent expected replies and three object scopes
+EXPECT ok       TRAP MAIL.P1 call r6 phase committed
+EXPECT ok       PARTITION MU-LON MU-EDI | MU-MAN MU-CAR MU-BRS MU-GLA MU-US
+EXPECT ok       MI1       UK  QUORUM LOST: sees 2 of 5 MUs
+EXPECT ok       MI2       UK  PROMOTED: now RUNNING MAIL.P1 at epoch 2
+EXPECT ok       DUPLICATE MAIL.P1 request r6
+EXPECT ok       MI1       UK  STALE
+EXPECT ok       LOADED MAIL.P1
+EXPECT ok       REFUSED REQ MAIL.P1 UK-RESIDENT from PROBE.MU-US
+EXPECT ok       SERVICE OBJECTS MAIL: 3 objects, each at 2 lawful sites with the right digest: 3
+EXPECT ok       counting a destroyed incarnation: 0
+EXPECT ok       PASS MAIL UK-RESIDENT service: 16 requests answered in order
+EXPECT ok       0 UNCERTAIN, not repeated; no external effect twice
+EXPECT ok       AUDIT SPLIT: commits at an epoch older than one already committed: 0
+EXPECT ok       AUDIT UK-RESIDENT items on non-UK MIs: 0
+EXPECT-NOT ok   FAIL
+EXPECT-NOT ok   COMMIT REFUSED
+EXPECT-NOT ok   JOB ERROR (default)
+GRID SCENARIO PASS
+20261212 10:32:23.094 GRID          SERVICE OBJECTS MAIL: 3 objects, each at 2 lawful sites with the right digest: 3; admissions 8, counting a destroyed incarnation: 0
+20261212 10:32:23.104 GRID          AUDIT SPLIT: commits at an epoch older than one already committed: 0
+20261212 10:32:23.095 GRID          PASS MAIL UK-RESIDENT service: 16 requests answered in order, each reply and the state after it equal to the reference; 0 UNCERTAIN, not repeated; no external effect twice; the client waited 7.8 s
+20261212 10:31:51.228 MI2       UK  DUPLICATE MAIL.P1 request r6 from CLI.MAIL: answered from the journal, not run again
+PASS three independent scopes through process-mode estate partition
