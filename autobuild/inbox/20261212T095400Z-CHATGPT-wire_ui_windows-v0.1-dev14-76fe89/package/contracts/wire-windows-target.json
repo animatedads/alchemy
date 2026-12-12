@@ -1,0 +1,32 @@
+{
+  "protocol": "WIRE-UI/0.1",
+  "rendererAbi": 6,
+  "eventModel": [
+    "SelectionChanged",
+    "Activated",
+    "ValueChanged",
+    "Command"
+  ],
+  "semanticAuthority": "ooRexx application/controller",
+  "rendererAuthority": "Win32 presentation only",
+  "actionRule": "native event -> queued UI_ACTION -> WireApplicationEvent -> ooRexx controller",
+  "foreignObjects": "through the same ooRexx/Alchemy foreign-object layer, not renderer-specific dispatch",
+  "version": "0.1-dev14",
+  "virtualListDemand": "RangeRequested",
+  "maxRangeRows": 100,
+  "localBridge": "revisioned embedded ooRexx; not canonical remote Wire transport",
+  "eventTimeRevision": true,
+  "rangeResponse": "revision+list+start+count+total; hexadecimal row fields",
+  "fullRendererConformance": false,
+  "estateQualification": {
+    "flag": "--estate-qualification",
+    "server": "wire_ui_server_v0.17",
+    "objects": "alchemy_objects_v0.8",
+    "crypto": "oorexx_crypto_v0.8.6",
+    "scope": "locally admitted decoded messages; injected published text authority; no live transport, production auth or Win64",
+    "collection": "one SEMANTIC_COLLECTION, leaf PANEL rows, 100 max; actual v0.17 LIST_APPEND/LIST_MOVE/LIST_REMOVE/SET_SLOT",
+    "resources": "PRIMARY_CONTENT text/plain TEXT/STATUS; exact reference and SHA-512; host authority; no fallback"
+  },
+  "estateWindowEnvelope": "same revision state + WIRE_WINDOW then hex WIRE_ROW; preflight all and stage target while fenced",
+  "nativeLayout": "ordered flat semantic root children, hidden controls consume no space, flexible lists, vertical scrolling; no semantic-ID geometry"
+}
