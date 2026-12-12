@@ -1,0 +1,19 @@
+# DOCY/PDF writer as a deterministic, failover-safe estate emulator job.
+# All three MIs are in UK; no external publish side effect happens in compute.
+# From the emulator repo, use REPO_ROOT, and put this package's src and examples
+# plus the oorexx_font_manager src directories on REXX_PATH.
+MU MU-LON uk-london
+MU MU-MAN uk-manchester
+MU MU-EDI uk-edinburgh
+MI MI1 MU-LON
+MI MI2 MU-MAN
+MI MI3 MU-EDI
+LINK MU-LON MU-MAN
+LINK MU-LON MU-EDI
+LINK MU-MAN MU-EDI
+JOB PDF1 uk-london PdfEscapeJob.cls PdfEscapeJob pdf_escape_cases.txt UK-RESIDENT 1 1 grant=PdfCore.cls,PdfDeflate.cls,PdfManagedFonts.cls,FontManager.cls,FontProviders.cls
+AT PDF1.P1 2 KILL @live
+TIMEOUT 120
+EXPECT PASS PDF1 UK-RESIDENT
+EXPECT AUDIT UK-RESIDENT items on non-UK MIs: 0
+EXPECT-NOT FAIL PDF1
