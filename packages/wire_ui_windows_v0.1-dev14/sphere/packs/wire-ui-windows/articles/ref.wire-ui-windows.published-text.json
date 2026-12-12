@@ -1,0 +1,33 @@
+{
+  "kind": "article",
+  "id": "ref.wire-ui-windows.published-text",
+  "sphere": "wire-ui-windows",
+  "version": "0.4",
+  "title": "Dev13 published text consumption and native preflight",
+  "summary": "Injected authority, exact ResourceRef and SHA-512, no inline fallback. Strict UTF-8 and full state preflight.",
+  "authority": "renderer-runtime-invariant",
+  "invariants": [
+    "Host-configured publication authority independent of Wire definition. PRIMARY_CONTENT TEXT/STATUS, text/plain, max 1 MiB, exact resourceId/version/contentAddress/resourceClass/locale.",
+    "Use estate Crypto 0.8.6 SHA512; no alternative crypto or publication authority.",
+    "Reject ambiguous bindings, URL fields, identity/media/digest mismatch, multiline and NUL. Strict native UTF-8 validates decoded row fields before mutation.",
+    "Full estate state requires text or itemCount and visible/enabled per native node.",
+    "Local exhaustive UTF-8 test PASS with UBSan. Real server fixture and integrated tests require receiver results. No production resolver, LDAP/HTTPS, Queue Fabric or Win64 claim."
+  ],
+  "provenance": [
+    {
+      "artifact": "wire_ui_swing_v0.2-dev17",
+      "member": "src/main/java/org/alchemy/wireui/swing/WireSwingResourceText.java",
+      "claim": "Existing resource consumer authority pattern."
+    },
+    {
+      "artifact": "wire_ui_windows_v0.1-dev12",
+      "member": "include/wire_projection.h",
+      "claim": "Accepted projection ancestor."
+    }
+  ],
+  "related_spheres": [
+    "wire-ui-runtime",
+    "wire-ui-swing",
+    "wire-ui-builder"
+  ]
+}
