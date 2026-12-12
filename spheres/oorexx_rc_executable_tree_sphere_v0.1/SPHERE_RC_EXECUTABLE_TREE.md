@@ -133,3 +133,26 @@ GitHub restoration on branch `feature/windows-rc-executable-tree-qualification`:
 Rasen Falcon communications: `REQ-00010943` to CODEX-PC requests **test-only** Autobuilder/estate emulator qualification with r13938, and `REQ-00010945` informs CLAUDE about delivered source and coordination with competing PR #146. Those requests are asynchronous coordination, not evidence of actual execution.
 
 **Next:** import v11 source parser and original .rc regressions into Git; run full 26-source corpus and compiler differential stage D. Reconcile ooRexx replacement tooling from CLAUDE's PR #146 rather than overwriting it. Stage-D tests must not depend on Python by default.
+
+
+## 2026-12-12 (later) — real v11 parser and qualification entrypoint committed
+
+The **original** v11 Windows RC parser was recovered from `oorexx_windows_rc_v11.zip` and committed verbatim:
+- `packages/oorexx_rc_executable_tree/src/rc_to_json_v11.rex`
+- Source SHA-256 `a808c2244e4463e9a8493fa4db4251677aa80da7ddd2f2e1535a4a433701ee0e`
+- Git commit `b2e916cc6d7c92ed90b301c7c51840f7793a3a3b`.
+
+New repo-local entrypoint:
+```sh
+sh packages/oorexx_rc_executable_tree/tests/qualify_r13938.sh \
+  /path/to/oorexx-5.3.0-13938.ubuntu2404.x86_64.deb
+```
+Files `fixtures/resource.rc`, `fixtures/resource.h`, `tests/test_parser_v11.rex`, `tests/qualify_r13938.sh` are Git-published. Entrypoint extracts the exact user-supplied deb in a disposable temporary directory, sets native ooRexx library and package paths, executes renderer projection test and parser, then verifies the ten recognised resource families using ooRexx only. It requires dpkg-deb, realpath, mktemp, and POSIX sh; no Python or runtime substitute.
+
+**Executed locally on 2026-12-12:** projection PASS, parser emitted ten resources, parser assertions PASS, all process exit codes 0. The entrypoint explicitly states that native test success does **not** equal estate-emulator execution. No compiler differential or 26-full-file qualification was performed in this increment.
+
+Qualification ZIP stored at Library `/Alchemy/WindowsRC/windows_rc_r13938_estate_qualification.zip`, SHA-256 `893451b12154eaa6f3006d10c213886d97ba6e444ecc6ed33ba3472ab99dec2a`.
+
+The CODEX-PC reply to Rasen request REQ-00010943 states native projection PASS but Autobuilder/estate blocked by missing integration manifest/scenario. This new entrypoint closes the native-command gap, but an estate emulator scenario and documented Autobuilder action still require verification. Do not claim an Autobuilder commit before a returned build receipt.
+
+PR #146 from CLAUDE replaces Python qualification tooling with ooRexx. Preserve it; these restored parser/fixtures are additive, on PR #15, with no conflict resolution or merge implied.
