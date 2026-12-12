@@ -1,0 +1,35 @@
+#!/bin/sh
+set -eu
+PKG=$(CDPATH= cd -- "$(dirname -- "$0")/.." && pwd)
+REPO=${ALCHEMY_REPO_ROOT:-${REPO_ROOT:-}}
+if [ -z "$REPO" ]; then
+  echo 'BLOCKED: ALCHEMY_REPO_ROOT or REPO_ROOT required' >&2; exit 77
+fi
+GRID="$REPO/packages/rexxos_grid_emulator_v0.1-dev18"
+if [ ! -f "$GRID/bin/grid-emulator" ]; then
+  echo "BLOCKED: Grid emulator dev18 missing at $GRID" >&2; exit 77
+fi
+if [ ! -f "$PKG/.build/libdbusqual.so" ]; then
+  echo 'BLOCKED: compile native ABI fixture first' >&2; exit 77
+fi
+REXX_PATH="$PKG/src${REXX_PATH:+:$REXX_PATH}"
+LD_LIBRARY_PATH="$PKG/.build${LD_LIBRARY_PATH:+:$LD_LIBRARY_PATH}"
+export REXX_PATH LD_LIBRARY_PATH
+WORK=$(mktemp -d "${TMPDIR:-/tmp}/dbus-grid.XXXXXX")
+trap 'rm -rf "$WORK"' EXIT HUP INT TERM
+export GRID_WORK="$WORK" GRID_EVENTS="$WORK/events.log"
+set +e
+"$GRID/bin/grid-emulator" "$PKG/examples/grid_native_abi.scn" --quiet >"$WORK/out.txt" 2>&1
+rc=$?
+set -e
+cat "$WORK/out.txt"
+if [ "$rc" -ne 0 ]; then
+  echo "FAIL: real Grid emulator exited $rc" >&2; exit "$rc"
+fi
+if ! grep -q '^GRID SCENARIO PASS$' "$WORK/out.txt"; then
+  echo 'FAIL: no exact GRID SCENARIO PASS' >&2; exit 1
+fi
+if ! grep -q 'PASS D ANY sum=3' "$WORK/out.txt"; then
+  echo 'FAIL: no actual native Grid job result' >&2; exit 1
+fi
+echo 'PASS real Grid emulator MI job with native ooRexx marker'
