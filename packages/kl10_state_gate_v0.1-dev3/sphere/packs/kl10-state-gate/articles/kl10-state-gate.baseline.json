@@ -1,0 +1,23 @@
+{
+  "kind": "article",
+  "id": "kl10-state-gate.baseline",
+  "sphere": "kl10-state-gate",
+  "version": "0.1-dev3",
+  "title": "Native KL10 checkpoint integrity/compare gate",
+  "section": "baseline",
+  "summary": "ooRexx r13938 reads current-schema KL10_STATE/1 text, hashes canonical PAGE/WORD stream independently, validates mandatory APR/PI/PAG fields plus DTE/RH20 attachment state, and compares all serialized architectural fields; matching state is INTEGRITY_VERIFIED_CANDIDATE, never QUALIFIED.",
+  "invariants": [
+    "Current e99f... schema only; no guessed defaults",
+    "Exact 128 AC slots, mandatory APR/PI/PAG BUS/state fields and 512-word pages",
+    "Canonical memory digest is recomputed via sha256sum and checked before comparing",
+    "No real guest effects; no source/media/UPT/TLB provenance is implied",
+    "A matching verified digest still does not qualify a checkpoint"
+  ],
+  "provenance": [
+    {
+      "repository": "animatedads/alchemy",
+      "path": "packages/kl10_state_gate_v0.1-dev3/src/KL10StateGate.cls",
+      "claim": "standalone native source and synthetic tests; guest replay not performed"
+    }
+  ]
+}

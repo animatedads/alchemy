@@ -1,0 +1,29 @@
+{
+  "kind": "article",
+  "id": "kl10-state-gate.integrity",
+  "sphere": "kl10-state-gate",
+  "version": "0.1-dev3",
+  "title": "Canonical frozen-memory integrity contract",
+  "section": "integrity",
+  "summary": "PAGE/WORD canonical lines must hash to stored MEMSHA256; structural equality without memory hashing is unsafe. A successful hash remains candidate-only.",
+  "invariants": [
+    "Each PAGE is followed by exactly 512 WORD entries at physical offsets 0..511",
+    "Hash the literal PAGE/WORD text with one LF after every line; for PAGES 0 the upstream writer emits a single LF",
+    "sha256sum must succeed; rejected memory is not compared or promoted",
+    "All 128 AC words, CPU mode EXEC/USER, APR/PI/PAG schemas are mandatory",
+    "DTE and RH20 records must be paired with their BUS attachment; orphan Massbus tape is refused",
+    "A full 512K synthetic image is a stress test, not evidence of a real guest boot"
+  ],
+  "provenance": [
+    {
+      "repository": "animatedads/alchemy",
+      "path": "packages/kl10_ipl_oorexx_v0.31-dev5-journal1/KL10IPL.cls",
+      "claim": "upstream KL10State~freeze PAGE/WORD/MEMSHA256 writer and schema fields inspected"
+    },
+    {
+      "repository": "animatedads/alchemy",
+      "path": "packages/kl10_state_gate_v0.1-dev3/tests/test_512k_profile.rex",
+      "claim": "synthetic 524288-word profile stress only"
+    }
+  ]
+}
