@@ -1,4 +1,4 @@
-# SPASH Ogg page catalogue and sparse granule waypoints — v0.2
+# SPASH Ogg page catalogue, sparse waypoints and source-bound sidecar — v0.3
 
 Architecture: Tom Dyer. Implementation and qualification script: ChatGPT GPT-6.
 
@@ -25,3 +25,11 @@ Reference: Rasen Falcon sphere spash-ogg-seek, articles ogg.seek.start and ogg.s
 ## v0.2 native qualification correction (12 December 2026)
 
 The first immutable v0.1 Autobuilder submission returned FAIL, not PASS: ooRexx error 99.907, because two separate EXPOSE statements appeared at the beginning of `init` and `scanPages`. The corrected version uses one initial EXPOSE statement per method, checks no-granule cases without numeric conversion of `.nil`, enforces the metadata budget BEFORE header reads, and adds the changing-source negative case. Its independent source compilation/fixture PASS must be established by a **new** Autobuilder receipt for v0.2. Prior v0.1 failure must never be erased or relabelled.
+
+## v0.3 compact source-bound sidecar (12 December 2026)
+
+Class `src/SpashOggIndexSnapshot.cls` serializes the complete structural sparse waypoint catalogue to a bounded text snapshot with a binary-safe hexadecimal source identity, source size, link-group/serial track keys and physical page offsets. Restore checks exact immutable source identity and source size, count/format/bounds/ordering and rejects altered or stale snapshots; every in-memory lookup checks the version fence. Sidecar publication (atomic write, checksum, access control and StorageRef authorization) remains Storage Fabric's responsibility.
+
+`tests/test_snapshot.rex` exercises synthetic multiple logical streams and a virtual 1 GiB+ recording: no source reads on restore or further hot lookups, and a compact text payload. Seven additional negative cases cover malformed text, alternate source identity, changed length, point count, trailing bytes, out-of-range offsets and source mutation after restore. The snapshot still encodes only Ogg **page candidates**, never certified codec/preroll access points; decoding must use the native libav provider and independent PCM timing validation.
+
+v0.2 and v0.3 are separate immutable Autobuilder submissions. Their qualification states are determined only by their respective receipts, never by a PR source commit.
