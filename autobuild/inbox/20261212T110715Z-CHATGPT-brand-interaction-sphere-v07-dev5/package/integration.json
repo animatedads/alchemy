@@ -1,0 +1,34 @@
+{
+  "schema": "alchemy.autobuild.integration/0.3",
+  "package": {
+    "name": "brand_interaction_stack_sphere",
+    "version": "0.7",
+    "kind": "sphere"
+  },
+  "working_directory": ".",
+  "tests": [
+    {
+      "name": "sphere-manifest",
+      "argv": [
+        "sha256sum",
+        "-c",
+        "qualification/MANIFEST.sha256"
+      ],
+      "timeout_seconds": 60
+    },
+    {
+      "name": "sphere-source-contract",
+      "argv": [
+        "sh",
+        "tests/run.sh"
+      ],
+      "timeout_seconds": 120
+    }
+  ],
+  "publish": {
+    "tree": {
+      "source": ".",
+      "path": "spheres/brand_interaction_stack_sphere_v0.7"
+    }
+  }
+}
