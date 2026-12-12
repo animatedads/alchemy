@@ -1,0 +1,95 @@
+CHANGED CHANGELOG.md
+CHANGED README.md
+LEFT_ONLY handoff/deployment/PUBLIC_ROLE_SLICE_V0.4.5.md
+LEFT_ONLY handoff/deployment/public_role_slice.py
+CHANGED handoff/public_site/github_source.lock.json
+RIGHT_ONLY handoff/tests/test_public_https_integrity.py
+LEFT_ONLY handoff/tests/test_public_role_slice.py
+CHANGED handoff/tests/test_source_lock_workflow.py
+CHANGED run_tests.sh
+RIGHT_ONLY website/deploy/HTTPS_CONTENT_QUALIFICATION.md
+RIGHT_ONLY website/deploy/public_https_integrity_probe.py
+CHANGED website/deploy/site_contract_probe.sh
+82 0 0 0 0 ; 73 6 3 3 0
+PASS native review
+PASS replay, truncation, ordering, deletion and edit conflicts
+TOTAL 73 6 3 3 0
+INVALID same
+INVALID PATH same
+CONFLICT CHANGELOG.md
+CONFLICT README.md
+LEFT handoff/deployment/PUBLIC_ROLE_SLICE_V0.4.5.md
+LEFT handoff/deployment/public_role_slice.py
+RIGHT handoff/public_site/github_source.lock.json
+RIGHT handoff/tests/test_public_https_integrity.py
+LEFT handoff/tests/test_public_role_slice.py
+RIGHT handoff/tests/test_source_lock_workflow.py
+SHARED integration.json
+RIGHT run_tests.sh
+RIGHT website/deploy/HTTPS_CONTENT_QUALIFICATION.md
+RIGHT website/deploy/public_https_integrity_probe.py
+RIGHT website/deploy/site_contract_probe.sh
+REVIEW 72 1 3 7 2
+REVIEW 72 1 3 7 2
+CONFLICT README.md
+CONFLICT CHANGELOG.md
+13:51:28.549 GRID          CLOCK REAL source HOST:grid-emulator (UNVERIFIED), now 1797083488-1797083489 POSIX
+13:51:28.550 GRID          scenario review.scn, crypto provider foreign.openssl.crypto
+13:51:28.551 MU-LON    UK  MU up at uk-london
+13:51:28.551 MU-MAN    UK  MU up at uk-manchester
+13:51:28.551 MU-EDI    UK  MU up at uk-edinburgh
+13:51:28.552 MU-CAR    UK  MU up at uk-cardiff
+13:51:28.552 MU-GLA    UK  MU up at uk-glasgow
+13:51:28.553 GRID          AT REVIEW.P1 call r4 phase committed: KILL SITE @site (trap set; GRID_SEED=8098)
+13:51:28.570 MU-LON        Queue Fabric listener up for MI1
+13:51:28.573 MU-LON    UK  SPAWN MI1 incarnation 1: OS process 3531705, memory ceiling 512 MB
+13:51:28.577 MU-MAN        Queue Fabric listener up for MI2
+13:51:28.579 MU-MAN    UK  SPAWN MI2 incarnation 1: OS process 3531711, memory ceiling 512 MB
+13:51:28.583 MU-EDI        Queue Fabric listener up for MI3
+13:51:28.585 MU-EDI    UK  SPAWN MI3 incarnation 1: OS process 3531718, memory ceiling 512 MB
+13:51:28.644 MU-CAR        Queue Fabric listener up for MI4
+13:51:28.647 MU-CAR    UK  SPAWN MI4 incarnation 1: OS process 3531725, memory ceiling 512 MB
+13:51:28.836 MI2       UK  ALIVE at uk-manchester in MU-MAN, incarnation 1, service address MI.MI2, crypto foreign.openssl.crypto
+13:51:28.899 MI3       UK  ALIVE at uk-edinburgh in MU-EDI, incarnation 1, service address MI.MI3, crypto foreign.openssl.crypto
+13:51:28.989 MI1       UK  ALIVE at uk-london in MU-LON, incarnation 1, service address MI.MI1, crypto foreign.openssl.crypto
+13:51:29.011 MI4       UK  ALIVE at uk-cardiff in MU-CAR, incarnation 1, service address MI.MI4, crypto foreign.openssl.crypto
+13:51:34.651 CLI.REVIE UK  SUBMIT service ThreeWay as UK-RESIDENT, name SVC.REVIEW, from uk-london, to placer MI1; 87 requests to follow
+13:51:34.877 MI1       UK  PLACE REVIEW.P1 UK-RESIDENT live MI1 (uk-london) backup MI2 (uk-manchester)
+13:51:34.972 MI2       UK  BACKUP  REVIEW.P1 UK-RESIDENT for MI1 at epoch 1, holding the service's journal and state, serving nothing
+13:51:35.023 MI1       UK  SERVING REVIEW.P1 UK-RESIDENT (resident service: a request is journalled to the backup before its reply), backup MI2
+13:51:35.698 GRID          TRAP REVIEW.P1 call r4 phase committed in MI1: firing KILL SITE uk-london
+13:51:35.901 GRID      UK  KILL SITE uk-london (by trap): bulldozer through MU-LON: gone at once: MI1; 0 frame(s) in flight lost; no shutdown, no checkpoint, no flush
+13:51:41.170 MI4       UK  NO HEARTBEAT from MI1 for 5.7s: down
+13:51:41.171 MI2       UK  NO HEARTBEAT from MI1 for 5.7s: down
+13:51:41.172 MI2       UK  PROMOTED: now RUNNING REVIEW.P1 at epoch 2 from committed step 4
+13:51:41.193 MI2       UK  SERVING REVIEW.P1 at epoch 2: SVC.REVIEW is here now, 4 requests in the journal
+13:51:41.232 MI3       UK  NO HEARTBEAT from MI1 for 5.7s: down
+13:51:41.308 MI2       UK  NEW BACKUP for REVIEW.P1 on MI3 (uk-edinburgh), baseline sent at step 4
+13:51:41.345 MI3       UK  BACKUP  REVIEW.P1 UK-RESIDENT for MI2 at epoch 2, holding the service's journal and state, serving nothing
+13:51:41.366 MI3       UK  <- BASELINE REVIEW.P1 from MI2, state at step 4, backup is up
+13:51:41.401 MI2       UK  PAIRED REVIEW.P1 with backup MI3 (uk-edinburgh)
+13:51:41.488 MI3       UK  NOT PROMOTED REVIEW.P1: the live MI1 is down, but the current backup is MI2, not this MI
+13:51:43.127 CLI.REVIE UK  REPLY REVIEW r4: UNCHANGED from MI2 epoch 2 (from the journal)
+13:51:43.127 CLI.REVIE UK  RECOVERED REVIEW on MI2 at request r4: the client waited 7.6 s, no operator
+13:51:43.130 MI2       UK  DUPLICATE REVIEW.P1 request r4 from CLI.REVIEW: answered from the journal, not run again
+13:51:44.007 GRID          DIAG forward:MI1=0.1s forward:MI2=0.0s forward:MI3=0.0s forward:MI4=0.0s pump:MU-CAR=0.0s pump:MU-EDI=0.0s pump:MU-MAN=0.0s ticker=0.0s queued: sent=95
+13:51:54.007 GRID          DIAG forward:MI1=0.2s forward:MI2=0.0s forward:MI3=0.1s forward:MI4=0.0s pump:MU-CAR=0.0s pump:MU-EDI=0.0s pump:MU-MAN=0.0s ticker=0.0s queued: sent=290
+13:51:54.192 MI2       UK  REVIEW.P1 request r50 answered: 50 in the journal, mirrored to MI3
+13:51:54.222 CLI.REVIE UK  REPLY REVIEW r50: UNCHANGED from MI2 epoch 2
+13:52:04.673 GRID          SERVICE REVIEW: 87 requests; replies wrong 0, state after a reply wrong 0, UNCERTAIN 0, external effects 0 seen, missing 0, done twice 0
+13:52:04.673 GRID          PASS REVIEW UK-RESIDENT service: 87 requests answered in order, each reply and the state after it equal to the reference; 0 UNCERTAIN, not repeated; no external effect twice; the client waited 7.6 s
+13:52:04.673 GRID          AUDIT MI1 (uk-london, zone UK) was given: REVIEW=UK-RESIDENT REVIEW.P1=UK-RESIDENT
+13:52:04.674 GRID          AUDIT MI2 (uk-manchester, zone UK) was given: REVIEW.P1=UK-RESIDENT
+13:52:04.674 GRID          AUDIT MI3 (uk-edinburgh, zone UK) was given: REVIEW.P1=UK-RESIDENT
+13:52:04.674 GRID          AUDIT MI4 (uk-cardiff, zone UK) was given: 
+13:52:04.674 GRID          AUDIT UK-RESIDENT items on non-UK MIs: 0; residency refusals at the hub: 0
+13:52:04.674 GRID          AUDIT SPLIT: commits at an epoch older than one already committed: 0
+EXPECT ok       TRAP REVIEW.P1 call r4 phase committed
+EXPECT ok       KILL SITE uk-london
+EXPECT ok       DUPLICATE REVIEW.P1 request r4
+EXPECT ok       PASS REVIEW UK-RESIDENT service: 87 requests answered in order
+EXPECT ok       0 UNCERTAIN, not repeated; no external effect twice
+EXPECT ok       AUDIT UK-RESIDENT items on non-UK MIs: 0
+EXPECT-NOT ok   FAIL
+EXPECT-NOT ok   JOB ERROR (default)
+GRID SCENARIO PASS
