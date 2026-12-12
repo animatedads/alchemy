@@ -1,0 +1,48 @@
+{
+  "package_id": "oorexx.rpc_https_gateway",
+  "package_version": "0.1-dev3",
+  "api_version": "0.1",
+  "entrypoint": "src/RpcHttpsJsonGateway.cls",
+  "exports": [
+    "RpcHttpsIdentityAttestation",
+    "RpcHttpsCallContext",
+    "RpcHttpsPublishedRegistry",
+    "RpcHttpsJsonGateway"
+  ],
+  "runtime": {
+    "name": "ooRexx",
+    "minimum_tested_revision": "r13762 (CI compatibility), r13938 (estate target)",
+    "platform": "ooRexx 5.3.0 on Linux x86_64 and estate emulator hosted ooRexx worker",
+    "native_extension_in_this_package": false
+  },
+  "dependencies": [
+    {
+      "package_id": "oorexx.rpc_service_core",
+      "version": "0.1-dev1",
+      "entrypoint": "RpcServiceCore.cls",
+      "required": true
+    },
+    {
+      "package_id": "oorexx.json_rpc_fabric",
+      "version": "0.1-dev3",
+      "entrypoint": "JsonRpcFabric.cls",
+      "required": true
+    },
+    {
+      "package_id": "oorexx.https_server",
+      "tested_version": "0.4.8",
+      "entrypoint": "https_server.cls",
+      "required": true,
+      "runtime_dependency": "Foreign Runtime required by HTTPS Server"
+    }
+  ],
+  "security_authority": "caller-injected platform authority with authenticate(request,exchange) and authorizeOperation(principal,service,operation,exchange)",
+  "qualification": {
+    "ooRexx_r13938": "51 isolated gateway checks incl batch cardinality, plus baseline 27 Core and 36 JSON-RPC",
+    "live_tls_ldap": "PENDING",
+    "estate_emulator_full_deployment": "PENDING",
+    "no_implicit_retry": true,
+    "ooRexx_r13762": "Autobuild r13762 compatibility PASS in dev2r1; dev2r2 revision-neutral test label to be confirmed"
+  },
+  "security_batch_maximum": "64 default; configurable 1..4096 top-level JSON-RPC batch entries"
+}
