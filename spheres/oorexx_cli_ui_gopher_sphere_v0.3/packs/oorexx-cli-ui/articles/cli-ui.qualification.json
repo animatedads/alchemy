@@ -1,0 +1,51 @@
+{
+  "kind": "article",
+  "id": "cli-ui.qualification",
+  "version": "0.3",
+  "sphere": "oorexx-cli-ui",
+  "title": "Exact runtime and Autobuilder evidence",
+  "summary": "Dev16 accepted: all five gates on ooRexx 5.3.0 r13762. Manifest, native and semantic runtime (including scalar editor and form/prompt tests), Source Editor dev9, NotNotes dev19 and NotNotes dev24 differential. Six PTY/headless comparisons at 80x24, 48x16 and 10x3 pass. Earlier dev14 strict/local evidence is historical, not dev16 evidence.",
+  "authority": "implementation-record",
+  "section": "qualification",
+  "topics": [
+    "semantic-ui",
+    "ooRexx",
+    "estate"
+  ],
+  "procedure": [
+    "Use sh qualify_environment.sh with target interpreter/headers; compiled files live only in temporary build directories.",
+    "All tests fail if runtime/dependency closure is absent.",
+    "Use exact integration.json identity and submit through ready-last immutable Git protocol."
+  ],
+  "invariants": [
+    "No Windows, curses, grapheme shaping, latest r13938 runtime, or live NewShell/NotNotes deployment qualification asserted by this receipt.",
+    "Use a current receipt, not stale service state."
+  ],
+  "provenance": [
+    {
+      "artifact": "animatedads/alchemy@main",
+      "member": "autobuild/receipts/20261212T100700Z-CHATGPT-oorexx_cli_ui-v0.1-dev16-14da63.json",
+      "claim": "PASS ready commit a2887a6271b79bad860e09f599c6391cd00cf384, tree SHA-256 2435f58128fb1d693e6f3608755131470192f5ebf795769814a482d2a1244694"
+    },
+    {
+      "artifact": "animatedads/alchemy@main",
+      "member": "autobuild/results/20261212T102245Z-2435f58128fb-b71d068e/result.json",
+      "claim": "All five declared gates PASS"
+    },
+    {
+      "artifact": "animatedads/alchemy@main",
+      "member": "autobuild/results/20261212T102245Z-2435f58128fb-b71d068e/logs/02-native-and-semantic-qualification.stdout.txt",
+      "claim": "Actual interpreter and scalar editor/form/prompt tests, six PTY comparisons"
+    },
+    {
+      "artifact": "animatedads/alchemy@main",
+      "member": "autobuild/results/20261212T102245Z-2435f58128fb-b71d068e/logs/03-estate-source-editor-dev9-binding.stdout.txt",
+      "claim": "Actual source completion integration"
+    },
+    {
+      "artifact": "animatedads/alchemy@main",
+      "member": "packages/oorexx_cli_ui_v0.1-dev16/qualification/LOCAL.md",
+      "claim": "Historical local evidence only"
+    }
+  ]
+}
