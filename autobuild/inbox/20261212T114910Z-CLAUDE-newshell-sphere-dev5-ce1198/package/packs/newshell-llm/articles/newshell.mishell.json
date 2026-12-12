@@ -1,0 +1,59 @@
+{
+ "kind": "article",
+ "id": "newshell.mishell",
+ "sphere": "newshell-llm",
+ "version": "0.1-dev5",
+ "title": "NewShell as a service inside an MI: MiShell, NSHRUN, and the console off the machine",
+ "section": "agent",
+ "summary": "An MI has no console. newshell_llm dev13 adds MiShell (ShellMiService.cls): the runtime of an MI keeps one and hands it each request that reaches the MI over the grid, a principal and a proposal (ooRexx code); it is nsh-agent without a process per request. answer(principal, code) gives state RAN, REJECTED (ProposalCheck problems: dot names, ADDRESS, a method no object has), REFUSED (the policy said no) or FAILED (the code raised), text (a table, the problems or the reason) and jobs (names submitted). The proposal sees mi, fs (the MI root) and jobs (the principal's JobBoard, one agent per principal for the MI's life, its JobStore in the MI's storage). It and every step of its plans are decided by the MI's own policy file, not the process's: Proposal~run(policy) and a plan uses its owner's policy (Agent~usePolicy). Before dev13 a plan step always used the process policy. In the grid emulator dev18 every MI keeps a MiShell; NSHRUN mi id code sends one proposal; from a scenario the principal is sysop and the answer is logged (NSHRUN id principal STATE, then one line per line of text); from a client attached through the dev17 authenticated socket the principal is the role (user or sysop) and the answer comes back by id (RESULT id, gridsh WAIT id s). The MI policy lets sysop create under shared/ and submit plans; user reads. A fault found: the emulator wrote mi.policy with lineout, which appends, so a root left by an earlier run kept its old rules first; it is deleted before writing now.",
+ "authority": "architecture Tom Dyer (12 Dec 2026: \"work on newshell to improve the way that newshell operates, so we can use newshell on mi effectively\"); coding and writing Claude (Opus 5.5); native providers (statvfs, process handles) ChatGPT, used not changed",
+ "invariants": [
+  "A proposal reaching an MI is checked, then run as its principal under that MI's policy",
+  "Two MIs in one process keep their own policies",
+  "NSHRUN is not resent: a proposal can have effects"
+ ],
+ "procedure": [
+  "NSHRUN MI2 n1 return mi~name mi~zone mi~profile (from gridsh as USER or SYSOP)",
+  "WAIT n1 20"
+ ],
+ "provenance": [
+  {
+   "artifact": "packages/newshell_llm_v0.1-dev13/src/ShellMiService.cls",
+   "sha256": "4af08bcd83eddd73d6f11b1950322f51c68eefa658882b23a347ba6335d46b50",
+   "claim": "MiShell"
+  },
+  {
+   "artifact": "packages/newshell_llm_v0.1-dev13/tests/test_mi_service.rex",
+   "sha256": "fe63a33332acc1e8f1189c46f4f069949a42190bd4a2e46c1183c04843b2790b",
+   "claim": "RAN, REJECTED, REFUSED, FAILED; per-MI policy; a plan seen PASSED"
+  },
+  {
+   "artifact": "packages/rexxos_grid_emulator_v0.1-dev18/README.md",
+   "sha256": "07629105e11954f1286b9bd7c11032b3a54a4c9062c609cec23c7ba941970bb7",
+   "claim": "NSHRUN"
+  },
+  {
+   "artifact": "packages/rexxos_grid_emulator_v0.1-dev18/examples/mishell.scn",
+   "sha256": "650a56ccec75c14942d6ca4c6426f3e0f98d1ee44279ec911371867e19b2ced6",
+   "claim": "threads mode"
+  },
+  {
+   "artifact": "packages/rexxos_grid_emulator_v0.1-dev18/examples/mishell_processes.scn",
+   "sha256": "73e22ba3b3401310b0c9daadcd8756835e1cab06dcaf255522ae09b535d9036f",
+   "claim": "one OS process per MI"
+  },
+  {
+   "artifact": "packages/rexxos_grid_emulator_v0.1-dev18/tests/attach.sh",
+   "sha256": "dceb5b22d79796c002d0c29d379b7a14e9fcd492d5ce2ed4d3a6af99b1d66b7e",
+   "claim": "section 2b: from outside"
+  }
+ ],
+ "related": [
+  "newshell.mi",
+  "newshell.next"
+ ],
+ "qualification_boundaries": {
+  "status": "newshell_llm dev13 and emulator dev18 submitted",
+  "field": "emulated MIs only"
+ }
+}

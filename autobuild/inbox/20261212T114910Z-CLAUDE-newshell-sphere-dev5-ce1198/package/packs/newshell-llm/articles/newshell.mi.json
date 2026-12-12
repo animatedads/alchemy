@@ -1,0 +1,55 @@
+{
+ "kind": "article",
+ "id": "newshell.mi",
+ "sphere": "newshell-llm",
+ "version": "0.1-dev5",
+ "title": "NewShell on an MI: the MI profile, one gate to programs, readers without programs, the Mi object",
+ "section": "agent",
+ "summary": "An MI is stripped Linux with ooRexx and no shell or programs. Up to dev11 NewShell worked by starting ip, nft, systemctl, df and rpm. newshell_llm dev12 adds ShellPlatform: the profile is MI (set by useProfile, NEWSHELL_PROFILE=MI, or no /bin/sh) or HOST, and every program NewShell starts goes through .ShellPlatform~run(spec, purpose) (run_tests fails on ProcessRunner~new anywhere else). On an MI, ~which answers empty and ~run refuses with \"MI profile: NewShell starts no programs here (wanted NAME for PURPOSE)\", logs MI REFUSED through oorexx_logging and counts it, even when NEWSHELL_<PROGRAM> names a program. Storage reads /proc/self/mountinfo (pseudo file systems left out, \\040 decoded, the separator is \" - \" because a mount point can hold a dash) and sizes mounts by statvfs through ChatGPT's native providers; network already had /proc readers; the firewall, SystemPackager and Services (systemd) answer with the MI reason. The Mi object (ShellMi.cls): name, mu, incarnation, zone, profile, kernel, uptime; computer, net, storage, files (the MI root), services (from the MI runtime in .local NEWSHELL.MI.RUNTIME: context and services). dev13 removes every ::requires of Process.cls: ShellPlatform loads oorexx_process only when a host first needs it, ~spec replaces .ProcessSpec~new, so an MI kit can leave the native process library out; the MI tests run with it off REXX_PATH and LD_LIBRARY_PATH.",
+ "authority": "architecture Tom Dyer (12 Dec 2026: \"work on newshell to improve the way that newshell operates, so we can use newshell on mi effectively\"); coding and writing Claude (Opus 5.5); native providers (statvfs, process handles) ChatGPT, used not changed",
+ "invariants": [
+  "On an MI NewShell starts no program: one gate, refused with the reason, counted",
+  "A host-only action on an MI says why, it does not fail somewhere else",
+  "An MI kit needs no oorexx_process"
+ ],
+ "procedure": [
+  "env PATH=/nonexistent NEWSHELL_PROFILE=MI rexx tests/test_mi.rex ROOT",
+  "bash tests/run_tests.sh (MI sections run with oorexx_process off the paths)"
+ ],
+ "provenance": [
+  {
+   "artifact": "packages/newshell_llm_v0.1-dev12/README.md",
+   "sha256": "8e24e38f58a4914eaa4360b31ef38da46202d90514e5708bb95b50f94f98d9a2",
+   "claim": "dev12 section: the MI profile"
+  },
+  {
+   "artifact": "packages/newshell_llm_v0.1-dev13/src/ShellPlatform.cls",
+   "sha256": "08230108aac285d5d92aa2aac058cd7233b1028203e31d70821ebf58ce659e44",
+   "claim": "ShellPlatform: profile, which, spec, run, the lazy load"
+  },
+  {
+   "artifact": "packages/newshell_llm_v0.1-dev13/src/ShellMi.cls",
+   "sha256": "455acf8c23bf52ae89f5b84d4db0098d74fc4489bd24b07fb61418b58d7d12dc",
+   "claim": "the Mi object and MiServices"
+  },
+  {
+   "artifact": "packages/newshell_llm_v0.1-dev13/tests/test_mi.rex",
+   "sha256": "1e2b3f96a629565e5767e29cb51ffb0babe090816775143b9b5b44f68091c19e",
+   "claim": "the objects with no PATH; spawned = 0"
+  },
+  {
+   "artifact": "packages/newshell_llm_v0.1-dev13/tests/test_mi_agent.sh",
+   "sha256": "e2cb73b754a223cf11b0cba3544f7a231115cd93b13eabcbbd7a5c372d98116e",
+   "claim": "nsh-agent proposals on an MI"
+  }
+ ],
+ "related": [
+  "newshell.mishell",
+  "newshell.next",
+  "newshell.mu-objects"
+ ],
+ "qualification_boundaries": {
+  "status": "newshell_llm dev12 Autobuild PASS; dev13 submitted",
+  "field": "emulated MIs and this workspace; not yet on an ED209 MI"
+ }
+}
