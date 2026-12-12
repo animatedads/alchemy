@@ -1,0 +1,93 @@
+{
+  "schema": "alchemy.autobuild.integration/0.3",
+  "package": {
+    "name": "alchemy_event_continuation",
+    "version": "0.1-dev8",
+    "kind": "oorexx"
+  },
+  "working_directory": ".",
+  "environment": {
+    "set": {
+      "REXX_PATH": "${PACKAGE_ROOT}/src"
+    },
+    "prepend_path": []
+  },
+  "tests": [
+    {
+      "name": "continuation-core-and-package",
+      "argv": [
+        "sh",
+        "run_tests.sh"
+      ],
+      "timeout_seconds": 120
+    }
+  ],
+  "publish": {
+    "tree": {
+      "source": ".",
+      "path": "packages/alchemy_event_continuation_v0.1-dev8"
+    },
+    "files": [
+      {
+        "source": "sphere/README.md",
+        "path": "spheres/alchemy_event_continuation_gopher_sphere_v0.3/README.md",
+        "when": "pass"
+      },
+      {
+        "source": "sphere/packs/event-continuation/00-sphere.json",
+        "path": "spheres/alchemy_event_continuation_gopher_sphere_v0.3/packs/event-continuation/00-sphere.json",
+        "when": "pass"
+      },
+      {
+        "source": "sphere/packs/event-continuation/01-access-policy.json",
+        "path": "spheres/alchemy_event_continuation_gopher_sphere_v0.3/packs/event-continuation/01-access-policy.json",
+        "when": "pass"
+      },
+      {
+        "source": "sphere/packs/event-continuation/articles/evc.boundary.json",
+        "path": "spheres/alchemy_event_continuation_gopher_sphere_v0.3/packs/event-continuation/articles/evc.boundary.json",
+        "when": "pass"
+      },
+      {
+        "source": "sphere/packs/event-continuation/articles/evc.browser.json",
+        "path": "spheres/alchemy_event_continuation_gopher_sphere_v0.3/packs/event-continuation/articles/evc.browser.json",
+        "when": "pass"
+      },
+      {
+        "source": "sphere/packs/event-continuation/articles/evc.current.json",
+        "path": "spheres/alchemy_event_continuation_gopher_sphere_v0.3/packs/event-continuation/articles/evc.current.json",
+        "when": "pass"
+      },
+      {
+        "source": "sphere/packs/event-continuation/articles/evc.next.json",
+        "path": "spheres/alchemy_event_continuation_gopher_sphere_v0.3/packs/event-continuation/articles/evc.next.json",
+        "when": "pass"
+      },
+      {
+        "source": "sphere/packs/event-continuation/articles/evc.nudge.json",
+        "path": "spheres/alchemy_event_continuation_gopher_sphere_v0.3/packs/event-continuation/articles/evc.nudge.json",
+        "when": "pass"
+      },
+      {
+        "source": "sphere/packs/event-continuation/articles/evc.qualification.json",
+        "path": "spheres/alchemy_event_continuation_gopher_sphere_v0.3/packs/event-continuation/articles/evc.qualification.json",
+        "when": "pass"
+      },
+      {
+        "source": "sphere/packs/event-continuation/articles/evc.recovery.json",
+        "path": "spheres/alchemy_event_continuation_gopher_sphere_v0.3/packs/event-continuation/articles/evc.recovery.json",
+        "when": "pass"
+      },
+      {
+        "source": "sphere/packs/event-continuation/articles/evc.review.json",
+        "path": "spheres/alchemy_event_continuation_gopher_sphere_v0.3/packs/event-continuation/articles/evc.review.json",
+        "when": "pass"
+      },
+      {
+        "source": "sphere/packs/event-continuation/articles/evc.outbox.json",
+        "path": "spheres/alchemy_event_continuation_gopher_sphere_v0.3/packs/event-continuation/articles/evc.outbox.json",
+        "when": "pass"
+      }
+    ]
+  }
+}
