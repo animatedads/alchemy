@@ -1,0 +1,10 @@
+{
+  "schema":"alchemy.autobuild.integration/0.3",
+  "package":{"name":"jdorfx_bsf_estate_witness","version":"0.1-dev2","kind":"oorexx"},
+  "working_directory":".",
+  "tests":[
+    {"name":"estate-service-unit-runtime","argv":["bash","tests/run_unit.sh"],"timeout_seconds":90},
+    {"name":"grid-dev18-process-mode-failover","argv":["bash","tests/run_estate.sh"],"timeout_seconds":420,"environment":{"set":{"REPO_ROOT":"${REPO_ROOT}"}}}
+  ],
+  "publish":{"tree":{"source":".","path":"packages/jdorfx_bsf_estate_witness_v0.1-dev2"}}
+}
