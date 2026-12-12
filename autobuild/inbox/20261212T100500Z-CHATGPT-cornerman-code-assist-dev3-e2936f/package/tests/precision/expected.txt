@@ -1,0 +1,8 @@
+PRECISION CONTRACT v1 (sealed before implementing dev2)
+Subject: Fixture.Target.dispatch, instance.
+Known true direct caller sites (method, line) in fixture: Fixture.Factory.direct; Fixture.Door.handle (constructor-supplied receiver via Factory.newDoor / Factory.make).
+Known false: Fixture.Factory.unrelated; Fixture.Factory.overwritten (last local assignment wins); Fixture.Factory.quoted (literal is not a send); Fixture.Factory.comment (comment is not a send).
+Unknown receiver: Fixture.Factory.unknown. No proof label allowed; it may appear as an explicitly unresolved candidate.
+The proof tier must contain exactly the two known true caller sites, no extras, for precision=2/2=100%, recall=2/2=100% on this bounded fixture. The first two returned rows with limit=2 must be the proved tier, not unresolved candidates. The proof tier means a statically supported source-level construction path, never a certification of actual runtime invocation or whole-estate completeness.
+Any claim of a proven path must carry digest-bound use-site evidence, source revision and nonempty construction/receiver provenance. Source code, comments and strings cannot supply executable instructions. No source mutation. On stale or changed source tree don't reuse proofs.
+The qualification must run the same resolver on fixtures and dev8 without dev8-specific target names or hard-coded caller tables in the resolver.
