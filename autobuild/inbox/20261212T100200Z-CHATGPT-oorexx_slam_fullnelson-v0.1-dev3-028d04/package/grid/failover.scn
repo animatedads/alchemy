@@ -1,0 +1,30 @@
+# Synthetic only: separate process MIs, UK-only relay and shorter US alternative.
+MODE processes memory 128
+MU LON uk-london
+MU MAN uk-manchester
+MU EDI uk-edinburgh
+MU BRI uk-bristol
+MU CAR uk-cardiff
+MU NYC us-newyork
+MI L1 LON
+MI M1 MAN
+MI E1 EDI
+MI U1 NYC
+LINK LON BRI
+LINK BRI CAR
+LINK CAR MAN
+LINK CAR EDI
+LINK LON NYC
+LINK NYC MAN
+LINK NYC EDI
+JOB FN uk-london NelsonScanJob.cls NelsonScanJob synthetic_records.txt UK-RESIDENT 1 1 client=MAN
+AT FN.P1 1 KILL @live
+AFTER 1 PROBE UK-RESIDENT U1
+TIMEOUT 180
+EXPECT PASS FN UK-RESIDENT NELSON records=14 restrict=8 review=6 gaps=4 release=0
+EXPECT PROMOTED: now RUNNING FN.P1
+EXPECT AUDIT UK-RESIDENT items on non-UK MIs: 0
+EXPECT-NOT JOB ERROR
+EXPECT-NOT FAIL
+EXPECT-NOT synthetic-secret
+EXPECT-NOT 73796E7468657469632D736563726574
