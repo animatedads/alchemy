@@ -1,0 +1,30 @@
+{
+  "schema": "alchemy.autobuild.integration/0.3",
+  "package": {
+    "name": "mvs_intention_runner",
+    "version": "0.1-dev12",
+    "kind": "oorexx"
+  },
+  "working_directory": ".",
+  "tests": [
+    {
+      "name": "offline-r13938-jes-evidence-and-intentions",
+      "argv": [
+        "bash",
+        "tools/estate_qualify.sh"
+      ],
+      "timeout_seconds": 180,
+      "environment": {
+        "set": {
+          "INTENTION_SRC": "${REPO_ROOT}/packages/oorexx_intention_service/src"
+        }
+      }
+    }
+  ],
+  "publish": {
+    "tree": {
+      "source": ".",
+      "path": "packages/mvs_intention_runner_v0.1-dev12"
+    }
+  }
+}

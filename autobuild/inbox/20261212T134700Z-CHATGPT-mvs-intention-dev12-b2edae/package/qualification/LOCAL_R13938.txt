@@ -1,0 +1,43 @@
+Open Object Rexx Version 5.3.0 r13938
+Build date: Dec 10 2026
+Addressing mode: 64
+Copyright (c) 1995, 2004 IBM Corporation. All rights reserved.
+Copyright (c) 2005-2026 Rexx Language Association. All rights reserved.
+This program and the accompanying materials are made available under the terms
+of the Common Public License v1.0 which accompanies this distribution or at
+https://www.oorexx.org/license.html
+== test_discovery_first.rex ==
+PASS discovery-first MVS intention follows live scope
+== test_evidence_gates.rex ==
+PASS false READY is blocked when MVS/JES evidence is absent
+== test_job_evidence_order.rex ==
+PASS job evidence order/conflict/scope/legacy: 18 assertions
+== test_mas_pre23_completion_gate.rex ==
+PASS MAS PRE23 JES completion gate
+== test_read_intentions.rex ==
+PASS read-only MVS intention surface
+== test_reference_tso_evidence.rex ==
+PASS authenticated reference TSO evidence remains bounded
+== test_reference_x3270_evidence.rex ==
+PASS reference x3270 evidence remains independently authoritative
+== test_terminal_machine_native_evidence.rex ==
+PASS native Terminal Machine evidence projection
+== test_three_plane_discovery.rex ==
+PASS three-plane discovery, contradiction retention and scope refresh
+== test_tsv_discovery.rex ==
+PASS provider-neutral TSV discovery feed
+== test_x3270_structural_evidence.rex ==
+PASS x3270 structural reference evidence
+MVS INTENTION - ED209Z
+DISCOVERY: three-plane qualification fixture
+Plain English in; safe discovery occurs before every proposal. Empty line exits.
+> STATUS: READY
+DISCOVERY_PROBES: 17
+INTENTION: SYSTEM_IDENTITY
+ED209Z | MVS 3.8J TK5 | TSO=HERC01
+> STATUS: READY
+DISCOVERY_PROBES: 17
+INTENTION: FIND_LAST_FAILED_COMPILE
+JOB00140 | PAYCOMP | FRED | CC 0012 | outcome=FAILED_LEGACY | FRED.COBOL(PAYROLL)
+> PASS MVS Intention dev12 offline evidence qualification
+5610f2dc6369fb26995668d66d075192b9cde6b0d8f7fff273a4680aecb1ea94  /mnt/data/oorexx-5.3.0-13938.ubuntu2404.x86_64.deb
