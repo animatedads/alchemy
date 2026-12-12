@@ -1,0 +1,69 @@
+PASS 23 resident task state assertions
+10:32:59.730 GRID          CLOCK REAL source HOST:grid-emulator (UNVERIFIED), now 1797071579-1797071580 POSIX
+10:32:59.730 GRID          scenario mi-tasks.scn, crypto provider foreign.openssl.crypto
+10:32:59.731 MU-LON    UK  MU up at uk-london
+10:32:59.731 MU-MAN    UK  MU up at uk-manchester
+10:32:59.731 MU-EDI    UK  MU up at uk-edinburgh
+10:32:59.731 MU-CAR    UK  MU up at uk-cardiff
+10:32:59.732 MU-GLA    UK  MU up at uk-glasgow
+10:32:59.732 MU-LON    UK  STORAGE node SN.UK-LONDON up at uk-london (incarnation 1)
+10:32:59.733 MU-MAN    UK  STORAGE node SN.UK-MANCHESTER up at uk-manchester (incarnation 1)
+10:32:59.735 MU-EDI    UK  STORAGE node SN.UK-EDINBURGH up at uk-edinburgh (incarnation 1)
+10:32:59.786 MU-CAR    UK  STORAGE node SN.UK-CARDIFF up at uk-cardiff (incarnation 1)
+10:32:59.787 GRID          AT DIPTASKS.P1 call r8 phase committed: KILL SITE @site (trap set; GRID_SEED=65170)
+10:32:59.791 MU-LON        Queue Fabric listener up for MI1
+10:32:59.793 MU-LON    UK  SPAWN MI1 incarnation 1: OS process 3144486, memory ceiling 512 MB
+10:32:59.800 MU-MAN        Queue Fabric listener up for MI2
+10:32:59.802 MU-MAN    UK  SPAWN MI2 incarnation 1: OS process 3144492, memory ceiling 512 MB
+10:32:59.806 MU-EDI        Queue Fabric listener up for MI3
+10:32:59.808 MU-EDI    UK  SPAWN MI3 incarnation 1: OS process 3144497, memory ceiling 512 MB
+10:32:59.859 MU-CAR        Queue Fabric listener up for MI4
+10:32:59.861 MU-CAR    UK  SPAWN MI4 incarnation 1: OS process 3144504, memory ceiling 512 MB
+10:33:00.070 MI2       UK  ALIVE at uk-manchester in MU-MAN, incarnation 1, service address MI.MI2, crypto foreign.openssl.crypto
+10:33:00.116 MI1       UK  ALIVE at uk-london in MU-LON, incarnation 1, service address MI.MI1, crypto foreign.openssl.crypto
+10:33:00.145 MI3       UK  ALIVE at uk-edinburgh in MU-EDI, incarnation 1, service address MI.MI3, crypto foreign.openssl.crypto
+10:33:00.165 MI4       UK  ALIVE at uk-cardiff in MU-CAR, incarnation 1, service address MI.MI4, crypto foreign.openssl.crypto
+10:33:05.863 CLI.DIPTA UK  SUBMIT service DiplomacyMiTasks as UK-RESIDENT, name SVC.DIPTASKS, from uk-london, to placer MI1; 16 requests to follow
+10:33:06.007 MI1       UK  PLACE DIPTASKS.P1 UK-RESIDENT live MI1 (uk-london) backup MI2 (uk-manchester)
+10:33:06.140 MI1       UK  SERVING DIPTASKS.P1 UK-RESIDENT (resident service: a request is journalled to the backup before its reply), backup MI2
+10:33:06.269 MI2       UK  BACKUP  DIPTASKS.P1 UK-RESIDENT for MI1 at epoch 1, holding the service's journal and state, serving nothing
+10:33:06.311 MI1       UK  ADMITTED DIPTASKS.P1 call SVC.DIPTASKS/task.G1.T1@r1.e1 at SN.UK-CARDIFF#1 SN.UK-LONDON#1 t=63932668386217969
+10:33:08.016 MI1       UK  ADMITTED DIPTASKS.P1 call SVC.DIPTASKS/task.G1.T1@r8.e1 at SN.UK-CARDIFF#1 SN.UK-LONDON#1 t=63932668387993567
+10:33:08.191 GRID          TRAP DIPTASKS.P1 call r8 phase committed in MI1: firing KILL SITE uk-london
+10:33:08.396 GRID      UK  KILL SITE uk-london (by trap): bulldozer through MU-LON: gone at once: MI1 SN.UK-LONDON; 0 frame(s) in flight lost; no shutdown, no checkpoint, no flush
+10:33:13.123 MI4       UK  NO HEARTBEAT from MI1 for 5.2s: down
+10:33:13.183 MI2       UK  NO HEARTBEAT from MI1 for 5.2s: down
+10:33:13.208 MI2       UK  PROMOTED: now RUNNING DIPTASKS.P1 at epoch 2 from committed step 8
+10:33:13.230 MI2       UK  SERVING DIPTASKS.P1 at epoch 2: SVC.DIPTASKS is here now, 8 requests in the journal
+10:33:13.275 MI2       UK  NEW BACKUP for DIPTASKS.P1 on MI3 (uk-edinburgh), baseline sent at step 8
+10:33:13.342 MI3       UK  BACKUP  DIPTASKS.P1 UK-RESIDENT for MI2 at epoch 2, holding the service's journal and state, serving nothing
+10:33:13.364 MI3       UK  <- BASELINE DIPTASKS.P1 from MI2, state at step 8, backup is up
+10:33:13.385 MI3       UK  NO HEARTBEAT from MI1 for 5.2s: down
+10:33:13.408 MI3       UK  NOT PROMOTED DIPTASKS.P1: the live MI1 is down, but the current backup is MI2, not this MI
+10:33:13.464 MI2       UK  PAIRED DIPTASKS.P1 with backup MI3 (uk-edinburgh)
+10:33:13.659 MI2       UK  LOADED DIPTASKS.P1: every object the journal points at is read back from the Storage Fabric; 1 objects
+10:33:15.006 GRID          DIAG forward:MI1=0.1s forward:MI2=0.0s forward:MI3=0.0s forward:MI4=0.0s pump:MU-CAR=0.0s pump:MU-EDI=0.0s pump:MU-MAN=0.0s storage-repair=0.3s ticker=0.0s queued: sent=102
+10:33:15.170 MI2       UK  DUPLICATE DIPTASKS.P1 request r8 from CLI.DIPTASKS: answered from the journal, not run again
+10:33:15.171 CLI.DIPTA UK  REPLY DIPTASKS r8: SUBMITTED from MI2 epoch 2 (from the journal)
+10:33:15.172 CLI.DIPTA UK  RECOVERED DIPTASKS on MI2 at request r8: the client waited 7.3 s, no operator
+10:33:15.870 MI2       UK  ADMITTED DIPTASKS.P1 call SVC.DIPTASKS/task.G2.T1@r12.e2 at SN.UK-CARDIFF#1 SN.UK-MANCHESTER#1 t=63932668395845044
+10:33:16.250 MI2       UK  ADMITTED DIPTASKS.P1 call SVC.DIPTASKS/task.G2.T1@r13.e2 at SN.UK-CARDIFF#1 SN.UK-MANCHESTER#1 t=63932668396219708
+10:33:16.750 SF.AUTHOR     REPAIR started: objects below 2 sites are being copied to a lawful site that does not hold them
+10:33:18.752 SF.AUTHOR     REPAIR complete: 2 copies made; every object is at 2 sites again
+10:33:19.098 GRID          SERVICE OBJECTS DIPTASKS: 2 objects, each at 2 lawful sites with the right digest: 2; admissions 4, counting a destroyed incarnation: 0
+10:33:19.098 GRID          SERVICE DIPTASKS: 16 requests; replies wrong 0, state after a reply wrong 0, UNCERTAIN 0, external effects 0 seen, missing 0, done twice 0
+10:33:19.098 GRID          PASS DIPTASKS UK-RESIDENT service: 16 requests answered in order, each reply and the state after it equal to the reference; 0 UNCERTAIN, not repeated; no external effect twice; the client waited 7.3 s
+10:33:19.099 GRID          AUDIT MI1 (uk-london, zone UK) was given: DIPTASKS=UK-RESIDENT DIPTASKS.P1=UK-RESIDENT
+10:33:19.099 GRID          AUDIT MI2 (uk-manchester, zone UK) was given: DIPTASKS.P1=UK-RESIDENT
+10:33:19.099 GRID          AUDIT MI3 (uk-edinburgh, zone UK) was given: DIPTASKS.P1=UK-RESIDENT
+10:33:19.099 GRID          AUDIT MI4 (uk-cardiff, zone UK) was given: 
+10:33:19.099 GRID          AUDIT UK-RESIDENT items on non-UK MIs: 0; residency refusals at the hub: 0
+10:33:19.099 GRID          AUDIT SPLIT: commits at an epoch older than one already committed: 0
+EXPECT ok       LOADED DIPTASKS.P1
+EXPECT ok       DUPLICATE DIPTASKS.P1 request r8
+EXPECT ok       PASS DIPTASKS UK-RESIDENT service: 16 requests answered in order
+EXPECT ok       AUDIT UK-RESIDENT items on non-UK MIs: 0
+EXPECT-NOT ok   FAIL
+EXPECT-NOT ok   UNCERTAIN DIPTASKS.P1
+EXPECT-NOT ok   JOB ERROR (default)
+GRID SCENARIO PASS
