@@ -1,0 +1,10 @@
+# Distributed object execution probe gate v0.1-dev1
+
+Architecture: Tom Dyer. Coding, qualification and writing: ChatGPT (GPT-6.2).
+This is an independent local qualification package, not a new object framework or emulator. Pinned published rexxos_object_execution v0.2-dev5 Manager blob 5016bdb1b89f0c419668191a20bb1f1932f789f0; candidate 0d3c494a2e7286e736cb72bb5bb456149b4a44b4. Patch and probe originally delivered to common owner in REQ-00008753 (8 December). No accepted source modified.
+
+Autobuild tests an isolated exact dev5 copy and requires its known capability-probe failure (submitter exit 1), then applies the candidate patch to a second copy and requires correct output, actual submitter exit 0, promotion and exactly two commits, ordered values, survivor resource peaks and eight corrupted-evidence controls. Runs original 73-check homing suite against corrected copy. The shell is only host fixture orchestration. The oracle is ooRexx and operates on actual process evidence. No cryptographic operations are implemented by this gate; existing dev5 local filesystem stand-in, not real fabric/crypto/authority qualification.
+
+12 December local evidence: user-supplied ooRexx 5.3.0 r13938 (10 Dec build) executed archived dev2 plus original dependency-placement proof, 73/73; exact audit.rex blob 10aaaffb58adfe9f1bc2c0ff29c3984f8df7b699 executed on archived corrected-dev5 evidence, 10/10. Earlier r13196 exact dev5 negative and corrected positive were executed (REQ-00008753); the full new host gate, submit-exit addition and exact dev5 r13938 run are not locally executed in this sandbox because the Git connector does not mount the estate checkout and direct Git is unavailable. Host Autobuild is required. No claim of emulator dev17 integration, cross-MU transport, real quorum, native XTP or O4 concurrent remote-read safety. Those remain separate work. Grid-emulator dev17 provides process mode and modeled witness/quorum; see REQ-00010463/10465. Common implementation ownership stays with Claude.
+
+Run from package root: ALCHEMY_REPO_ROOT=/absolute/estate/repo sh run_tests.sh. Fresh owned temporary root is removed on exit.
