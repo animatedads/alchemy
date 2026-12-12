@@ -83,14 +83,14 @@
   expose moduleService packageService
   use strict arg deploymentId,projectId='default'
   root=moduleService~deployment(deploymentId)
-  result=.DeploymentSscSealedResolution~new(deploymentId,root['module_id'],root['deployment_sequence'],root['manifest_sha256'])
+  resolution=.DeploymentSscSealedResolution~new(deploymentId,root['module_id'],root['deployment_sequence'],root['manifest_sha256'])
   if root['status']<>'QUALIFIED' then do
-    result~addIssue(.DeploymentSscSealedIssue~new('SSC_DEPLOYMENT_NOT_QUALIFIED','root deployment is not QUALIFIED: '||deploymentId))
-    return result
+    resolution~addIssue(.DeploymentSscSealedIssue~new('SSC_DEPLOYMENT_NOT_QUALIFIED','root deployment is not QUALIFIED: '||deploymentId))
+    return resolution
   end
   if root['manifest_sha256']==.nil | root['manifest_sha256']='' then do
-    result~addIssue(.DeploymentSscSealedIssue~new('SSC_DEPLOYMENT_UNSEALED','root deployment has no manifest SHA-256: '||deploymentId))
-    return result
+    resolution~addIssue(.DeploymentSscSealedIssue~new('SSC_DEPLOYMENT_UNSEALED','root deployment has no manifest SHA-256: '||deploymentId))
+    return resolution
   end
 
   queue=.queue~new
@@ -101,11 +101,11 @@
     if seen~hasIndex(current) then iterate
     dep=moduleService~deployment(current)
     if dep['status']<>'QUALIFIED' then do
-      result~addIssue(.DeploymentSscSealedIssue~new('SSC_DEPENDENCY_NOT_QUALIFIED','deployment in sealed closure is not QUALIFIED: '||current))
+      resolution~addIssue(.DeploymentSscSealedIssue~new('SSC_DEPENDENCY_NOT_QUALIFIED','deployment in sealed closure is not QUALIFIED: '||current))
       iterate
     end
     if dep['manifest_sha256']==.nil | dep['manifest_sha256']='' then do
-      result~addIssue(.DeploymentSscSealedIssue~new('SSC_DEPENDENCY_UNSEALED','deployment in sealed closure has no manifest SHA-256: '||current))
+      resolution~addIssue(.DeploymentSscSealedIssue~new('SSC_DEPENDENCY_UNSEALED','deployment in sealed closure has no manifest SHA-256: '||current))
       iterate
     end
     seen[current]=dep
@@ -114,37 +114,37 @@
       childId=row['resolved_deployment_id']
       child=moduleService~deployment(childId)
       if child['module_id']<>row['target_module_id'] then do
-        result~addIssue(.DeploymentSscSealedIssue~new('SSC_DEPENDENCY_MODULE_MISMATCH','resolved deployment '||childId||' belongs to '||child['module_id']||', expected '||row['target_module_id']))
+        resolution~addIssue(.DeploymentSscSealedIssue~new('SSC_DEPENDENCY_MODULE_MISMATCH','resolved deployment '||childId||' belongs to '||child['module_id']||', expected '||row['target_module_id']))
         iterate
       end
       if child['status']<>'QUALIFIED' then do
-        result~addIssue(.DeploymentSscSealedIssue~new('SSC_DEPENDENCY_NOT_QUALIFIED','resolved deployment is not QUALIFIED: '||childId))
+        resolution~addIssue(.DeploymentSscSealedIssue~new('SSC_DEPENDENCY_NOT_QUALIFIED','resolved deployment is not QUALIFIED: '||childId))
         iterate
       end
       if child['manifest_sha256']==.nil | child['manifest_sha256']='' then do
-        result~addIssue(.DeploymentSscSealedIssue~new('SSC_DEPENDENCY_UNSEALED','resolved deployment has no manifest SHA-256: '||childId))
+        resolution~addIssue(.DeploymentSscSealedIssue~new('SSC_DEPENDENCY_UNSEALED','resolved deployment has no manifest SHA-256: '||childId))
         iterate
       end
-      result~addDependency(.DeploymentSscSealedDependency~new(current,row['target_module_id'],childId,child['deployment_sequence'],child['manifest_sha256'],row['requirement_summary']))
+      resolution~addDependency(.DeploymentSscSealedDependency~new(current,row['target_module_id'],childId,child['deployment_sequence'],child['manifest_sha256'],row['requirement_summary']))
       queue~queue(childId)
     end
   end
 
-  if result~issues~items>0 then return result
+  if resolution~issues~items>0 then return resolution
   package=packageService~getDeploymentPackage(deploymentId,projectId)
-  result~setPackage(package)
+  resolution~setPackage(package)
   if package~resolutionPolicy<>'sealed-deployment-exact-closure' then do
-    result~addIssue(.DeploymentSscSealedIssue~new('SSC_PACKAGE_FLOATING','package service returned non-sealed resolution policy: '||package~resolutionPolicy))
-    return result
+    resolution~addIssue(.DeploymentSscSealedIssue~new('SSC_PACKAGE_FLOATING','package service returned non-sealed resolution policy: '||package~resolutionPolicy))
+    return resolution
   end
 
   /* Every semantic object in the returned package must belong to a deployment
      proven reachable through the exact sealed dependency graph above. */
   do item over package~manifest
     itemDeployment=item['deployment_id']
-    if \seen~hasIndex(itemDeployment) then result~addIssue(.DeploymentSscSealedIssue~new('SSC_PACKAGE_OUTSIDE_SEALED_CLOSURE','package contains deployment not in sealed closure: '||itemDeployment))
-    if item['resolution']<>'sealed' then result~addIssue(.DeploymentSscSealedIssue~new('SSC_PACKAGE_FLOATING','package object is not marked sealed: '||item['object_id']))
+    if \seen~hasIndex(itemDeployment) then resolution~addIssue(.DeploymentSscSealedIssue~new('SSC_PACKAGE_OUTSIDE_SEALED_CLOSURE','package contains deployment not in sealed closure: '||itemDeployment))
+    if item['resolution']<>'sealed' then resolution~addIssue(.DeploymentSscSealedIssue~new('SSC_PACKAGE_FLOATING','package object is not marked sealed: '||item['object_id']))
   end
-  return result
+  return resolution
 
 ::requires 'DeploymentDependencies.cls'
