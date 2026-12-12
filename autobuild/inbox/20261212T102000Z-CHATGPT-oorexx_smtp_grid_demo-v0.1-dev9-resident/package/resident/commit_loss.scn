@@ -1,0 +1,51 @@
+# SMTP witness: synthetic peer effects; real grid service journal/replica admission.
+# Architecture Tom Dyer; coding ChatGPT; use accepted grid dev17 without changes.
+MODE processes noshell
+MU MU-LON uk-london
+MU MU-MAN uk-manchester
+MU MU-EDI uk-edinburgh
+MU MU-BIR uk-birmingham
+MU MU-GLA uk-glasgow
+MU MU-ATL us-atlanta
+MI MI1 MU-LON
+MI MI2 MU-MAN
+MI MI3 MU-EDI
+MI MI4 MU-BIR
+MI MI5 MU-ATL
+WITNESS MU-GLA
+STORAGE MU-LON
+STORAGE MU-MAN
+STORAGE MU-EDI
+STORAGE MU-BIR
+STORAGE MU-ATL
+LINK MU-LON MU-MAN
+LINK MU-LON MU-EDI
+LINK MU-LON MU-BIR
+LINK MU-LON MU-GLA
+LINK MU-LON MU-ATL
+LINK MU-MAN MU-EDI
+LINK MU-MAN MU-BIR
+LINK MU-MAN MU-GLA
+LINK MU-MAN MU-ATL
+LINK MU-EDI MU-BIR
+LINK MU-EDI MU-GLA
+LINK MU-EDI MU-ATL
+LINK MU-BIR MU-GLA
+LINK MU-BIR MU-ATL
+LINK MU-GLA MU-ATL
+SERVICE MAIL uk-london SmtpGridSpoolWitness.cls SmtpGridSpoolWitness requests.txt UK-RESIDENT client=MU-GLA
+AT MAIL.P1 r11:committed KILL SITE @site 8
+AFTER 1 PROBE-CALL MAIL MU-ATL
+TIMEOUT 240
+EXPECT SERVICE OBJECTS MAIL: 3 objects, each at 2 lawful sites with the right digest: 3
+EXPECT counting a destroyed incarnation: 0
+EXPECT PASS MAIL UK-RESIDENT service: 20 requests answered in order
+EXPECT AUDIT SPLIT: commits at an epoch older than one already committed: 0
+EXPECT AUDIT UK-RESIDENT items on non-UK MIs: 0
+EXPECT-NOT PROBE-CALL MAIL from MU-ATL: sent
+EXPECT-NOT FAIL
+EXPECT-NOT COMMIT REFUSED
+EXPECT TRAP MAIL.P1 call r11 phase committed
+EXPECT LOADED MAIL.P1
+EXPECT DUPLICATE MAIL.P1 request r11
+EXPECT 0 UNCERTAIN, not repeated; no external effect twice
