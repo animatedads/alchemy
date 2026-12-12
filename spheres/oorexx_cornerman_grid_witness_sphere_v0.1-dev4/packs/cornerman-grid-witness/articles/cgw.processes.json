@@ -1,0 +1,40 @@
+{
+ "id": "cgw.processes",
+ "section": "processes",
+ "title": "dev2: one OS process per MI, and how much memory the MI uses",
+ "summary": "Tom Dyer, 10 Dec 2026 16:47, of the unpublished emulator dev6: \"you can use it anyway\". dev2 carries the grid chat's dev6 submission unchanged in vendor/ and checks all 36 files against the blobs of autobuild-submit/20261210T015910Z-CLAUDE-grid-emulator-dev6-bulldozer-2372ac before running (GW12). Threads mode, Memory Fabric in the path, passes on dev6 with grant=crypto.cls,CornermanFronted.cls (SECURITY GRANT logged, no SECURITY NOTE, no JOB ERROR). Process mode (fronted_processes.scn, noshell, 512 MB ceiling, one OS process per MI): FrontedRowsJob carries the sheet in its data; per row Cornerman's coarsen and mustWithhold and an HMAC-SHA-512 keyhash with a fixed test key, on foreign.openssl.crypto. On the Autobuild host (run 20261210T170851Z-8191511841bb, 94 s): KILL MI-LON at step 9, MI-EDI PROMOTED from committed step 9, PASS FR UK-RESIDENT rows=512 keyhashes=512 withheld=207 = the unsplit run; at step 20 MI-EDI answered NSH processes: 1 process in its own PID namespace, rexx, 4 threads, rssKiB=85020. So an MI running Cornerman's Fronted step, the Foreign Runtime crypto provider and the emulator's MI resides in about 84 MB: it fits a 128 MB MI with about 44 MB to spare (the test fails at 112 MB). Memory Fabric is not in this path: the core cannot yet let a second process take up an MU-made block (REQ-00009755 to its owner). The Cornerman sandbox cannot run process mode (Queue Fabric listeners refuse with SOCKET_WRITE_FAILED); there it is SKIPPED only with CGW_ALLOW_PROCESS_SKIP=1.",
+ "invariants": [
+  "The vendored emulator is checked blob by blob before every run",
+  "Process mode is never skipped on the host",
+  "An MI running the Fronted step must reside below 112 MB"
+ ],
+ "procedure": [
+  "REPO_ROOT=/path/to/estate bash run_tests.sh",
+  "grep MEMORY in its output"
+ ],
+ "related": [
+  "cgw.run",
+  "cgw.limits"
+ ],
+ "provenance": [
+  {
+   "artifact": "packages/oorexx_cornerman_grid_witness_v0.1-dev2/FrontedRowsJob.cls",
+   "sha256": "e84a60b13170851d741b3c3222e4dc26b68ae0aa653e5361fa806b86cda6ea0b",
+   "claim": "the process-mode job"
+  },
+  {
+   "artifact": "packages/oorexx_cornerman_grid_witness_v0.1-dev2/fronted_processes.scn",
+   "sha256": "c7b14aeebc6a2a5f33e930e58914f9e2f7a54d8d9aaa0c5923e54de5f322174e",
+   "claim": "the process-mode scenario"
+  },
+  {
+   "artifact": "packages/oorexx_cornerman_grid_witness_v0.1-dev2/pins/emulator-dev6.blobs",
+   "sha256": "90bc381ca0095adc97872f2617bc5a642f5ac6da700f1514464e146d99e766e9",
+   "claim": "the dev6 blobs checked"
+  }
+ ],
+ "kind": "article",
+ "sphere": "cornerman-grid-witness",
+ "version": "0.1-dev2",
+ "authority": "architecture Tom Dyer; coding and writing Claude (Opus 5.5), Cornerman chat, 10 Dec 2026"
+}
