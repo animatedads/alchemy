@@ -1,0 +1,2 @@
+# Native perception work
+Development candidate 0.1-dev2. Library owns observation provenance and half-open source PTS ranges; services use existing Compute Layer, Job-to-Node, Migratable Job and Storage Fabric. Native class validates basic work fields and matches observation source/model/operation. No dispatch or identity inference. Local seven checks pass on r13938. Estate emulator and actual model execution remain NOT_RUN. This is an article draft, not a registered sphere.
