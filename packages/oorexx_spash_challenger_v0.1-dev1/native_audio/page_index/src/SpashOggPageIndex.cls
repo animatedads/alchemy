@@ -47,9 +47,9 @@
      \datatype(maxPages,'W') | maxPages<1 | maxPages>10000000 | -
      \datatype(maxHeaderBytes,'W') | maxHeaderBytes<1024 | maxHeaderBytes>134217728 then -
     raise syntax 88.900 array('invalid Ogg sparse scan limits')
-  result=self~new(byteSource~sourceIdentity,byteSource~sizeBytes)
-  result~scanPages(byteSource,stride,maxPages,maxHeaderBytes)
-  return result
+  indexObject=self~new(byteSource~sourceIdentity,byteSource~sizeBytes)
+  indexObject~scanPages(byteSource,stride,maxPages,maxHeaderBytes)
+  return indexObject
 
 ::method scanPages private
   expose sourceIdentity sourceSize headerBytesRead scannedPages trackCount groupCount waypointCount waypoints entries active seen lastSequence lastGranule countByTrack
