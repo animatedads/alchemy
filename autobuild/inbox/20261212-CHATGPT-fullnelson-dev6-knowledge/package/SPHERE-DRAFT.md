@@ -1,0 +1,16 @@
+# Full Nelson SLAM — continuation and contract
+Architecture Tom Dyer; implementation ChatGPT GPT-6.2. Sphere ID proposed: slam-fullnelson.
+
+- `FullNelson.cls`: additive native scanner, structured counts and bounded `inspectSegments` for a single logical document; `evidenceStatus` separates evidence from mandatory REVIEW/DENY. No matched text, external calls or release tokens.
+- `grid/NelsonScanJob.adapter`: estate row contract `init,steps,zero,compute,add,report`; generated `NelsonScanJob.cls` is exact concatenation checked in test.sh. Synthetic rows only. All aggregates inherit input residency.
+- `integration.json`: mandatory native and actual emulator dev17 and dev18 gates. `grid/run_estate.sh` uses ALCHEMY_REPO_ROOT (or REPO_ROOT) and fails if emulator is unavailable. Dev3 native 154/154, host FAIL due to MI naming contract. Dev4 scenarios use MI-prefixed identifiers and add native topology admission regression. Actual distributed qualification pending receipt.
+- Estate references: `rexxos-grid-emulator` (emu.jobs, emu.residency, emu.processes, emu.routing, emu.run), `cornerman` (cornerman.policy), `slam` (slam.api), `slam-bostoncrab` (slam-bostoncrab.reading), `memory-fabric` (arch.memory-fabric.zoning), `alchemy-autobuild` (autobuild.submit-git, autobuild.integration-contract). Emulator dev17 runner blob 67e025b7081a62cb45de2aa53213b39071a4e11c.
+- REQ-00010421: independently sealed 51 items (30 restricted,21 unrestricted); do not alter labels. REQ-00010453: dev2 workstation transfer blocked. Do not claim host acceptance until receipt.
+- Next: exact Storage Fabric pin and local Crypto/Foreign Runtime digest admission, current policy/route binding, semantic provider and independent acceptance, actual MI budget. No competing authority. Unknown/partial stays restricted or review.
+- REQ-00010955: Grid owner informed of MI naming constraint. REQ-00010935: independent diagnostic 16/30 restricted detected, 3/21 false DENY; all 51 withheld. Do not replace existing Cornerman enforcement.
+
+- Dev4 host PASS REQ-00011007. Dev5 adds bank/ISIN patterns, contextual person-event evidence, claimed document markings, intersected country ceilings, and public intelligence-agency topic recognition (including CIC-A). Native 548/548; actual dev17/dev18 and independent consumer gate remain pending. ASCII subset, not clearance authority, no release.
+
+## Dev6 institutional knowledge contract
+
+Separate compiled knowledge component `knowledge/InstitutionalKnowledge.cls`, revision `nelson-institutions-20261212-r1`; scanner revision `fullnelson-text-dev6`. Stable candidate IDs and detached arrays, 26 rows including unresolved CIC. Full names are consumed before shorter overlapping aliases, exact-case and qualified aliases are separate. The knowledge record country field is a public institutional hint only, never a residency permit. `institutionCandidates` and `institutionalRevision` are additive; segment gaps preserve evidence; no releases. Source assembly is checked for standalone and dynamic Package parity. Snapshot is lexical, not a sourced historical register; effective dates and statutory relationships remain future work. 677/677 native checks, host qualification pending.
