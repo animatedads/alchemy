@@ -1,0 +1,107 @@
+{
+  "artifact_path": "autobuild/artifacts/slam450_warning_response_audit/0.1/a1e37a47c791ba51619e715965732a2630831edcbdd3537b71392c0fb495fbc2.zip",
+  "package": {
+    "kind": "oorexx",
+    "name": "slam450_warning_response_audit",
+    "version": "0.1"
+  },
+  "published_tree": "packages/slam450_warning_response_audit_v0.1",
+  "run": {
+    "elapsed_ms": 63.141,
+    "ended_at": "2026-12-12T10:05:01.205Z",
+    "started_at": "2026-12-12T10:05:01.141Z"
+  },
+  "run_id": "20261212T100501Z-a1e37a47c791-70936c6c",
+  "runner": {
+    "started_at": "2026-12-10T20:18:18.276Z",
+    "started_ns": 1796933898276598063
+  },
+  "schema": "alchemy.autobuild.result/0.5",
+  "source": {
+    "arrival_ns": null,
+    "ctime_ns": null,
+    "filename": null,
+    "kind": "git-branch",
+    "mtime_ns": null,
+    "sha256": "a1e37a47c791ba51619e715965732a2630831edcbdd3537b71392c0fb495fbc2",
+    "size": 11314,
+    "source_branch": "autobuild-submit/20261212T100125Z-CHATGPT-slam450-warning-response-v01-d0c451",
+    "source_commit": "68d69e979b1b7314e2ee471b4ed05e32f94ed2ba",
+    "source_path": "autobuild/inbox/20261212T100125Z-CHATGPT-slam450-warning-response-v01-d0c451/package",
+    "source_ref": "refs/remotes/origin/autobuild-submit/20261212T100125Z-CHATGPT-slam450-warning-response-v01-d0c451",
+    "submission_id": "20261212T100125Z-CHATGPT-slam450-warning-response-v01-d0c451",
+    "tree_sha256": "a1e37a47c791ba51619e715965732a2630831edcbdd3537b71392c0fb495fbc2"
+  },
+  "status": "PASS",
+  "tests": [
+    {
+      "argv": [
+        "rexx",
+        "tests/test_warning_response450.rex"
+      ],
+      "elapsed_ms": 15.076,
+      "ended_at": "2026-12-12T10:05:01.159Z",
+      "environment": {
+        "ALCHEMY_PACKAGE_ROOT": "/home/hc3/alchemy-autobuild/staging/run-ie78zjf7",
+        "ALCHEMY_REPO_ROOT": "/home/hc3/alchemy-autobuild/repo",
+        "PATH": "/opt/oorexx-5.3.0-beta-17d0d8c/bin:/home/hc3/.local/bin:/home/hc3/.local/share/../bin:/home/hc3/.local/bin:/usr/local/bin:/usr/bin:/bin",
+        "REXX_PATH": "/home/hc3/alchemy-autobuild/staging/run-ie78zjf7/src:/home/hc3/alchemy-autobuild/repo/packages/slam450_archive_preflight_replay_v0.1/src:/home/hc3/alchemy-autobuild/repo/packages/slam450_safety_preflight_v0.2/src",
+        "SLAM450_ARCHIVE_DIR": "/home/hc3/alchemy-autobuild/repo/packages/oorexx_slam450_v0.92/evidence/v092_races/v92D_haiku_wing_seat_45046",
+        "SLAM450_FIXTURE_DIR": "/home/hc3/alchemy-autobuild/repo/packages/slam450_archive_preflight_replay_v0.1/tests/fixtures/v92D_window"
+      },
+      "name": "warning_response_fixture",
+      "returncode": 0,
+      "started_at": "2026-12-12T10:05:01.144Z",
+      "status": "PASS",
+      "stderr_path": "autobuild/results/20261212T100501Z-a1e37a47c791-70936c6c/logs/01-warning_response_fixture.stderr.txt",
+      "stdout_path": "autobuild/results/20261212T100501Z-a1e37a47c791-70936c6c/logs/01-warning_response_fixture.stdout.txt",
+      "timed_out": false
+    },
+    {
+      "argv": [
+        "rexx",
+        "tests/test_warning_response_stress450.rex"
+      ],
+      "elapsed_ms": 11.2,
+      "ended_at": "2026-12-12T10:05:01.171Z",
+      "environment": {
+        "ALCHEMY_PACKAGE_ROOT": "/home/hc3/alchemy-autobuild/staging/run-ie78zjf7",
+        "ALCHEMY_REPO_ROOT": "/home/hc3/alchemy-autobuild/repo",
+        "PATH": "/opt/oorexx-5.3.0-beta-17d0d8c/bin:/home/hc3/.local/bin:/home/hc3/.local/share/../bin:/home/hc3/.local/bin:/usr/local/bin:/usr/bin:/bin",
+        "REXX_PATH": "/home/hc3/alchemy-autobuild/staging/run-ie78zjf7/src:/home/hc3/alchemy-autobuild/repo/packages/slam450_archive_preflight_replay_v0.1/src:/home/hc3/alchemy-autobuild/repo/packages/slam450_safety_preflight_v0.2/src",
+        "SLAM450_ARCHIVE_DIR": "/home/hc3/alchemy-autobuild/repo/packages/oorexx_slam450_v0.92/evidence/v092_races/v92D_haiku_wing_seat_45046",
+        "SLAM450_FIXTURE_DIR": "/home/hc3/alchemy-autobuild/repo/packages/slam450_archive_preflight_replay_v0.1/tests/fixtures/v92D_window"
+      },
+      "name": "warning_response_deterministic_stress",
+      "returncode": 0,
+      "started_at": "2026-12-12T10:05:01.160Z",
+      "status": "PASS",
+      "stderr_path": "autobuild/results/20261212T100501Z-a1e37a47c791-70936c6c/logs/02-warning_response_deterministic_stress.stderr.txt",
+      "stdout_path": "autobuild/results/20261212T100501Z-a1e37a47c791-70936c6c/logs/02-warning_response_deterministic_stress.stdout.txt",
+      "timed_out": false
+    },
+    {
+      "argv": [
+        "rexx",
+        "tests/test_warning_response_full450.rex"
+      ],
+      "elapsed_ms": 29.107,
+      "ended_at": "2026-12-12T10:05:01.200Z",
+      "environment": {
+        "ALCHEMY_PACKAGE_ROOT": "/home/hc3/alchemy-autobuild/staging/run-ie78zjf7",
+        "ALCHEMY_REPO_ROOT": "/home/hc3/alchemy-autobuild/repo",
+        "PATH": "/opt/oorexx-5.3.0-beta-17d0d8c/bin:/home/hc3/.local/bin:/home/hc3/.local/share/../bin:/home/hc3/.local/bin:/usr/local/bin:/usr/bin:/bin",
+        "REXX_PATH": "/home/hc3/alchemy-autobuild/staging/run-ie78zjf7/src:/home/hc3/alchemy-autobuild/repo/packages/slam450_archive_preflight_replay_v0.1/src:/home/hc3/alchemy-autobuild/repo/packages/slam450_safety_preflight_v0.2/src",
+        "SLAM450_ARCHIVE_DIR": "/home/hc3/alchemy-autobuild/repo/packages/oorexx_slam450_v0.92/evidence/v092_races/v92D_haiku_wing_seat_45046",
+        "SLAM450_FIXTURE_DIR": "/home/hc3/alchemy-autobuild/repo/packages/slam450_archive_preflight_replay_v0.1/tests/fixtures/v92D_window"
+      },
+      "name": "warning_response_full_archive",
+      "returncode": 0,
+      "started_at": "2026-12-12T10:05:01.171Z",
+      "status": "PASS",
+      "stderr_path": "autobuild/results/20261212T100501Z-a1e37a47c791-70936c6c/logs/03-warning_response_full_archive.stderr.txt",
+      "stdout_path": "autobuild/results/20261212T100501Z-a1e37a47c791-70936c6c/logs/03-warning_response_full_archive.stdout.txt",
+      "timed_out": false
+    }
+  ]
+}
