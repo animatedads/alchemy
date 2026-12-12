@@ -1,0 +1,50 @@
+{
+  "kind": "article",
+  "id": "ops.oo-rexx-dbus.r13938-abi",
+  "version": "0.3",
+  "sphere": "oo-rexx-dbus",
+  "title": "Native ooRexx 5.3 r13938 extension ABI proof and emulator entrypoint",
+  "summary": "Test-only C++ extension built with the user-provided ooRexx 5.3 r13938 headers and executed from real ooRexx; not the native dbusoorexx binding.",
+  "authority": "local-runtime-qualification-2026-12-12",
+  "invariants": [
+    "The test module has unique symbol/package names; never replace or shadow libdbusoorexx and dbus.cls.",
+    "A native extension ABI smoke PASS does NOT establish original D-Bus library compilation, bus IPC, callbacks, or native ABI compatibility.",
+    "The MI-style ooRexx script ran locally only. It is not evidence of estate emulator scheduling, failover, or residency admission.",
+    "No Alchemy, BSF4ooRexx, Java, LDAP, Queue Fabric, RPC, or D-Bus C library is required by this qualifier.",
+    "Build binaries are transient. Use explicit runtime selection and dependency registry when installed; test-only LD_LIBRARY_PATH is scoped to invocation.",
+    "Missing compiler/interpreter/header must be reported as BLOCKED (exit 77), not silently skipped or accepted."
+  ],
+  "procedure": [
+    "Extract the exact supplied oorexx-5.3.0-13938.ubuntu2404.x86_64.deb with dpkg-deb -x to an isolated root.",
+    "Set REXX_BIN and OO_REXX_INCLUDE to the extracted interpreter and headers, and run sh run_tests.sh from the qualifier package.",
+    "Expect native ABI, independence and MI-entrypoint three PASS cases; retain test logs and compiler diagnostics.",
+    "Submit the source-only, root integration.json package through Alchemy Autobuilder git submission, retaining ready marker as second commit.",
+    "Require a separate acceptance run with the historical original dbusoorexx sources and D-Bus runtime."
+  ],
+  "provenance": [
+    {
+      "artifact": "oorexx-5.3.0-13938.ubuntu2404.x86_64.deb",
+      "sha256": "5610f2dc6369fb26995668d66d075192b9cde6b0d8f7fff273a4680aecb1ea94",
+      "member": "usr/local/include/oorexxapi.h",
+      "claim": "Exact user-supplied ooRexx native API header and runtime used for three local Rexx programs."
+    },
+    {
+      "artifact": "oorexx_dbus_native_qualifier_v0.1-dev1.zip",
+      "sha256": "eadf82ddb0865b4c06fe81619cd47a89cfdadfc93274250c560371592b709fd5",
+      "member": "native/dbusqual.cpp",
+      "claim": "Test-only compiled native C++ ooRexx routine, separate from original dbusoorexx."
+    }
+  ],
+  "qualification": {
+    "native_abi_smoke": "PASS_LOCAL_3_REXX_PROGRAMS",
+    "original_native_dbus_cpp": "NOT_RUN",
+    "dbus_ipc": "NOT_RUN",
+    "estate_emulator": "NOT_RUN",
+    "autobuilder": "SUBMITTED_PENDING_RECEIPT",
+    "gopher_runtime": "NOT_RUN"
+  },
+  "related": [
+    "ops.oo-rexx-dbus.qualification",
+    "ref.oo-rexx-dbus.source-authority"
+  ]
+}

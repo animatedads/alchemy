@@ -97,3 +97,8 @@ The companion BashQueues source is published in its own repository: <https://git
 - [Standalone D-Bus qualification tools](packages/oorexx-dbus-qualification/README.md): v0.6 archive preflight, content-hash comparison and static ooRexx API inventory/diff (29 local synthetic-fixture unit tests passed; original C++/ooRexx build NOT_RUN; GitHub CI NOT_RUN).
 - [D-Bus Gopher sphere](spheres/oorexx_dbus_connector_gopher_sphere_v0.1/SPHERE_OOREXX_DBUS.md): v0.2 with six evidence/architecture articles and strict native standalone core boundary. Sphere references checked on GitHub; actual Gopher runtime NOT_RUN.
 - Rasen Falcon oorexx-dbus coordination lane, request REQ-00001903 to CLAUDE. 2015/2026 native source comparison still NOT_RUN; no code for the platform website, HTTPS, LDAP, mail or XTP was changed by this component. Autobuilder NOT_RUNNING.
+
+## Native ooRexx D-Bus qualification — 12 December 2026
+
+- [Gopher sphere v0.3](spheres/oorexx_dbus_connector_gopher_sphere_v0.1/SPHERE_OOREXX_DBUS.md) now records the exact supplied r13938 runtime ABI proof, native source authority, estate-emulator status and independent package boundary.
+- Source-only qualification package submitted as Git branch `autobuild-submit/20261212T114636Z-CHATGPT-dbus-native-qualifier-dev1-eadf82` (ready marker `787d955`). Three native ooRexx programs passed locally; autobuilder receipt pending and original D-Bus C++ not compiled.

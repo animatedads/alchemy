@@ -1,4 +1,4 @@
-# ooRexx D-Bus connector — Gopher sphere v0.2
+# ooRexx D-Bus connector — Gopher sphere v0.3
 
 **Core architectural invariant:** modernise the existing native `dbusoorexx` ooRexx connector; never reinvent the native D-Bus implementation or require BSF4ooRexx. The native package MUST remain installable, testable and usable without Alchemy, ConnectSelector, RPC, Queue Fabric, LDAP or Instrumentation Mesh. All integration adapters are optional external packages.
 
@@ -48,3 +48,11 @@ This D-Bus work has no demonstrated dependency needed to start the Rasen Falcon 
 ## Attribution
 
 Architecture: project owner. Qualification tooling and sphere update: ChatGPT (GPT-6). No native package code authored or altered.
+
+## 12 December 2026 — native ABI/estate entrypoint increment
+
+A standalone test-only C++ ooRexx routine was compiled using exact headers from the supplied r13938 package; three native ooRexx programs passed locally, including an MI-style entrypoint. This **does not qualify** the original `dbusoorexx.cc` or D-Bus transport, and no estate emulator scenario was executed. See `ops.oo-rexx-dbus.r13938-abi`.
+
+The ooRexx SourceForge SVN tree visibly contains both the 2022 `dev/dbusoorexx.cc` native source and an April 2026 `dev/dbusoorexx.zip` candidate. Source binaries are not available locally; no original native C++ compilation claimed. A historical build-note fragment proposes broad allow-all D-Bus system-bus policies; those are **not approved** for estate testing.
+
+**Autobuilder source submission:** `20261212T114636Z-CHATGPT-dbus-native-qualifier-dev1-eadf82`; ready commit `787d955e433724816a543fcda5d4b550984b7946`. Receipt PENDING at the time of writing. Do not call this accepted until `autobuild/receipts/<submission_id>.json` is present and PASS.

@@ -5,3 +5,6 @@ Initial standalone-native D-Bus connector Gopher knowledge sphere: architecture,
  
 ## v0.2 — 2026-10-29
 New source authority gates: 11 static ooRexx API inventory tests and 4 safety-gated archive comparison tests. 29 total local tests passed with no original native source, ooRexx runtime or Gopher interpreter run. Rasen Falcon oorexx-dbus lane established; CLAUDE coordination REQ-00001903. Autobuilder not running.
+
+## v0.3 — 2026-12-12
+Native ooRexx C++ extension ABI smoke on supplied r13938: three local Rexx programs PASS. Separate source-only qualifier submitted to Autobuilder, acceptance pending. Original dbusoorexx C++/bus/emulator remain NOT_RUN. SourceForge native-source tree located and security warning recorded.
