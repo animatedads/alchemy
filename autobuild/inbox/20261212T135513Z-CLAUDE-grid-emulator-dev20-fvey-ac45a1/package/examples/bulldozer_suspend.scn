@@ -1,0 +1,35 @@
+# bulldozer_suspend.scn -- sovereignty holds while the estate recovers (architecture Tom Dyer, 10 Dec 2026).
+# Written by Claude (Opus 5.5).  UK-RESIDENT work on only two UK sites, with New York up and idle.  The bulldozer
+# takes London mid-write.  Manchester takes over, but no second lawful site is left for a backup or for the second
+# copy of each file: the job must SUSPEND, not run unprotected and not use New York.  London is rebuilt empty after
+# 15 s: a backup pairs there, the copies held only in Manchester are repaired to the new London node, the job
+# RESUMES and finishes.  New York must hold nothing.
+MU MU-LON uk-london
+MU MU-MAN uk-manchester
+MU MU-NYC us-newyork
+MU MU-GLA uk-glasgow
+MI MI1 MU-LON
+MI MI2 MU-MAN
+MI MI3 MU-NYC
+STORAGE MU-LON
+STORAGE MU-MAN
+STORAGE MU-NYC
+LINK MU-LON MU-MAN
+LINK MU-LON MU-NYC
+LINK MU-MAN MU-NYC
+LINK MU-GLA MU-LON
+LINK MU-GLA MU-MAN
+JOB J1 uk-london FileMaker.cls FileMaker - UK-RESIDENT 1 400 client=MU-GLA
+AT J1.P1 250:write KILL SITE @site 15
+TIMEOUT 300
+EXPECT KILL SITE uk-london
+EXPECT PROMOTED: now RUNNING J1.P1
+EXPECT SUSPENDED J1.P1 UK-RESIDENT
+EXPECT REVIVE SITE uk-london
+EXPECT RESUMED J1.P1
+EXPECT PASS J1 UK-RESIDENT bulldozer: 400 files
+EXPECT AUDIT UK-RESIDENT items on non-UK MIs: 0
+EXPECT-NOT FAIL
+EXPECT-NOT CONFLICT
+EXPECT REPAIR WAITING
+EXPECT on unlawful sites 0

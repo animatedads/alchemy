@@ -1,0 +1,59 @@
+# nshplan.scn -- NewShell plans that survive an MI kill (rexxos_grid_emulator v0.1-dev19, newshell_llm v0.1-dev14).
+# Architecture: Tom Dyer (12 Dec 2026: use NewShell on an MI effectively; plan item 4).  Written by Claude (Opus 5.5).
+# NshPlans is NewShell's plan service as a resident grid service: each step of a plan is its own request, journalled
+# to the backup in another site; a step's stored objects are at two sites before its result is journalled.
+# Three faults, one in each kind of step:
+#  - r3, a SAFE step (stores only): after it has run and before its result is journalled, the live's whole site is
+#    destroyed (rebuilt empty 8 s later).  The backup takes over and runs it again: it only writes the store.
+#  - r4, a ONCE step (tells ops): after the backup holds its result and before the client is answered, the live MI is
+#    killed.  The new live answers r4 from the journal: ops is told once.
+#  - r9, a ONCE step: after it has run and before its result is journalled, the live MI is killed.  It is answered
+#    UNCERTAIN, never run again; the plan is HELD at step 2 (r10) until an operator resolves it (r12); then it ends.
+# Acceptance: every reply and the state after it equal to a fresh instance given the same requests (an UNCERTAIN one
+# left out); every stored object at two lawful sites; no effect on the outside world twice.
+MU MU-LON uk-london
+MU MU-MAN uk-manchester
+MU MU-EDI uk-edinburgh
+MU MU-CAR uk-cardiff
+MU MU-GLA uk-glasgow
+MI MI1 MU-LON
+MI MI2 MU-MAN
+MI MI3 MU-EDI
+MI MI4 MU-CAR
+STORAGE MU-LON
+STORAGE MU-MAN
+STORAGE MU-EDI
+STORAGE MU-CAR
+LINK MU-LON MU-MAN
+LINK MU-LON MU-EDI
+LINK MU-LON MU-CAR
+LINK MU-MAN MU-EDI
+LINK MU-MAN MU-CAR
+LINK MU-EDI MU-CAR
+LINK MU-GLA MU-LON
+LINK MU-GLA MU-MAN
+LINK MU-GLA MU-EDI
+LINK MU-GLA MU-CAR
+SERVICE NSHPLANS uk-london NshPlans.cls NshPlans nshplan_requests.txt UK-RESIDENT client=MU-GLA grant=ShellPlanService.cls replies
+AT NSHPLANS.P1 r3:executed KILL SITE @site 8
+AT NSHPLANS.P1 r4:committed KILL @live
+AT NSHPLANS.P1 r9:executed KILL @live
+TIMEOUT 300
+EXPECT SERVING NSHPLANS.P1 UK-RESIDENT
+EXPECT REPLY NSHPLANS r1: defined deploy 4 steps
+EXPECT REPLY NSHPLANS r3: step deploy 2 SAFE RAN: one+two
+EXPECT DUPLICATE NSHPLANS.P1 request r4
+EXPECT REPLY NSHPLANS r4: step deploy 3 ONCE RAN: told ops
+EXPECT UNCERTAIN NSHPLANS.P1 request r9
+EXPECT REPLY NSHPLANS r9: UNCERTAIN
+EXPECT REPLY NSHPLANS r10: HELD audit at step 2
+EXPECT REPLY NSHPLANS r11: plan audit 1/3
+EXPECT REPLY NSHPLANS r12: plan audit step 2 resolved done
+EXPECT REPLY NSHPLANS r13: step audit 3 SAFE RAN: closed
+EXPECT REPLY NSHPLANS r15: step deploy 2 done earlier: one+two
+EXPECT REPLY NSHPLANS r22: plan rotate 5/5
+EXPECT PASS NSHPLANS UK-RESIDENT service
+EXPECT 1 UNCERTAIN, not repeated; no external effect twice
+EXPECT AUDIT UK-RESIDENT items on non-UK MIs: 0
+EXPECT-NOT FAIL
+EXPECT-NOT COMMIT REFUSED
