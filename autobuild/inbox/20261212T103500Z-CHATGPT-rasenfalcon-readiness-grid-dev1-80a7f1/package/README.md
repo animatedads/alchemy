@@ -1,0 +1,13 @@
+# Rasen Falcon readiness grid witness v0.1-dev1
+
+Architecture: Tom Dyer. Implementation and qualification: ChatGPT (GPT-6.2). Existing Architecture Intentions catalogue and Grid Emulator are reused, not modified.
+
+A read-only consumer of ArchitectureRasenFalconBaseline and ArchitectureServiceReadiness: the resident service exposes the real missing-proof catalogue and rejects activation and malformed requests. The only mutable state is a deterministic request counter; no external effects, credentials, live claims, receipt admission or deployment. The scenario exercises the existing dev17 SERVICE interface in process mode, with site loss after a committed result and continued reads via the service name. The host test runs an independent fixed oracle first, then the existing grid runner. The runner supplies native Crypto 0.8.6; this witness performs no crypto itself. The synthetic UK administrative label is not a verified physical zone attestation.
+
+## Evidence and limits
+
+- Main inspected f786954f3dba18d5b47154dea05c448a860c8bad. Exact baseline blob e97098f9de3f94cab3b43b0eecd52be70c887132 and readiness blob b5a282af8a9433ff4300bbb4fc24a946270a3510 recovered and hash verified. Grid dev17 tree ca03e50e78ccb2b43bb7c917de4a8bc1950bca46. Read deployment, Rasen Falcon and emulator spheres (emu.service, emu.grants, emu.run). No existing class modified, no blast change to existing APIs. Full Body Slam execution blocked: complete estate checkout unavailable in sandbox (DNS for GitHub unavailable); new consumer only, no duplicate gate model.
+- Local interpreter supplied by Tom: ooRexx 5.3.0 r13938, extracted privately from SHA256 5610f2dc6369fb26995668d66d075192b9cde6b0d8f7fff273a4680aecb1ea94. Native local fixed oracle PASS 13/13; exact dependencies verified. Actual process-mode emulator gate is NOT RUN locally: complete pinned estate dependency closure unavailable. Autobuild must run it before acceptance. No production readiness implied.
+- REQ-00010187 field inventory (10 Dec): London1 public :443 runs native public-serve.rex in /opt/rasenfalcon-www-stage; HTTP redirect currently Python. www CNAME London1 TTL 3600; NewYork1 no :80/:443 TCP listeners at survey. Existing live content must be preserved. Older preview package v0.4.5 is not evidence of the deployed source. This fixture is not a web server and does not qualify HTTPS, DNS, content parity or MI deployment. No live state altered.
+
+Run on full accepted estate checkout: `REPO_ROOT=/path/to/alchemy bash run.sh`. Use the exact dependency versions and require actual emulator exit zero. Do not infer physical service deployment from this witness.
