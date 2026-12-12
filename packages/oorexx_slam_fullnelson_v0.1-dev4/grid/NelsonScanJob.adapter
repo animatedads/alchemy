@@ -1,0 +1,84 @@
+/* Architecture Tom Dyer; implementation ChatGPT GPT-6.2.
+   Estate emulator dev17 row job. SYNTHETIC qualification only.
+   Bundle includes the native scanner; no requires, file access, external
+   calls, shell, or cross-MI knowledge. Never an authorisation token. */
+::class NelsonScanJob public
+::constant module_version '0.1-dev3'
+::constant module_lastChanged '2026-12-12'
+::constant CATEGORIES 'IDENTITY CUSTOMER GOVID MEDID FINANCIAL CREDENTIAL MEDICAL MEDICAL_TOPIC GENETIC EMPLOYMENT LEGAL SPECIAL LOCATION POLICY_INSTRUCTION'
+::constant WIDTH 18
+::method init
+  expose records rows
+  use strict arg data, rows
+  if \data~isA(.String) | \rows~isA(.String) then raise syntax 88.900 array('NELSON_JOB_INPUT')
+  if \datatype(rows,'W') then raise syntax 88.900 array('NELSON_JOB_ROWS')
+  if rows < 1 | rows > 1024 then raise syntax 88.900 array('NELSON_JOB_ROWS')
+  records = .array~new
+  /* Dev17 JOB strips the header before passing data. Only a single final
+     newline is framing; an internal empty record is an inspection gap. */
+  if data == '' then return
+  if data~right(1) == '0a'x then data = data~left(data~length-1)
+  do ln over data~makeArray('0a'x)
+    records~append(ln~strip('T','0d'x))
+  end
+::method steps
+  expose records rows
+  return (records~items+rows-1)%rows
+::method zero
+  return ('0 '~copies(self~WIDTH))~strip
+::method add
+  use strict arg a,b
+  numeric digits 40
+  if \self~validVector(a) | \self~validVector(b) then raise syntax 88.900 array('NELSON_JOB_VECTOR')
+  out = ''
+  do i=1 to self~WIDTH
+    out = out (a~word(i)+b~word(i))
+  end
+  return out~strip
+::method validVector private
+  use strict arg v
+  if \v~isA(.String) then return .false
+  if v~words <> self~WIDTH then return .false
+  do w over v~subWords
+    if w~length > 30 | w~verify('0123456789') > 0 then return .false
+  end
+  return .true
+::method compute
+  expose records rows
+  use strict arg k
+  if \datatype(k,'W') then raise syntax 88.900 array('NELSON_JOB_STEP')
+  if k < 1 | k > self~steps then raise syntax 88.900 array('NELSON_JOB_STEP')
+  scanner = .FullNelson~new
+  out = self~zero
+  do i=(k-1)*rows+1 to min(k*rows,records~items)
+    ln = records[i]
+    /* FNH1:<hex bytes> is a complete independent synthetic record.
+       Malformed records count as REVIEW with a coverage gap. */
+    if ln~left(5) \== 'FNH1:' | ln~length > 524293 then do
+      out = self~add(out, '1 0 1 1' ('0 '~copies(self~WIDTH-4))~strip)
+      iterate
+    end
+    hex = ln~substr(6)
+    if hex~length = 0 | hex~length // 2 <> 0 | hex~upper~verify('0123456789ABCDEF') > 0 then do
+      out = self~add(out, '1 0 1 1' ('0 '~copies(self~WIDTH-4))~strip)
+      iterate
+    end
+    assessment = scanner~inspect(hex~x2c)
+    restr = (assessment~verdict == 'RESTRICT')
+    gap = (assessment~coverage \== 'ASCII_TEXT_ONLY')
+    cats = assessment~categories
+    v = '1' restr (\restr) gap
+    do cat over self~CATEGORIES~subWords
+      v = v (cats~hasIndex(cat))
+    end
+    out = self~add(out, v)
+  end
+  return out
+::method report
+  use strict arg v
+  if \self~validVector(v) then raise syntax 88.900 array('NELSON_JOB_VECTOR')
+  out = 'NELSON records='v~word(1) 'restrict='v~word(2) 'review='v~word(3) 'gaps='v~word(4) 'release=0'
+  do i=1 to self~CATEGORIES~words
+    out = out self~CATEGORIES~word(i)'='v~word(i+4)
+  end
+  return out
