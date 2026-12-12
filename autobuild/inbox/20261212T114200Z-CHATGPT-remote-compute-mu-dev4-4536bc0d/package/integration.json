@@ -1,0 +1,72 @@
+{
+  "schema": "alchemy.autobuild.integration/0.3",
+  "package": {
+    "name": "remote_compute_mu",
+    "version": "0.1-dev4",
+    "kind": "oorexx"
+  },
+  "working_directory": ".",
+  "environment": {
+    "set": {
+      "REXX_PATH": "${PACKAGE_ROOT}/src"
+    },
+    "prepend_path": []
+  },
+  "tests": [
+    {
+      "name": "native-r13938-controller-mesh-and-legacy",
+      "argv": [
+        "sh",
+        "run_tests.sh"
+      ],
+      "timeout_seconds": 150,
+      "environment": {
+        "set": {
+          "REXX_PATH": "${PACKAGE_ROOT}/src"
+        }
+      }
+    },
+    {
+      "name": "estate-grid-emulator-dev17-uk-failover",
+      "argv": [
+        "bash",
+        "tests/estate/run_grid_scenario.sh"
+      ],
+      "timeout_seconds": 240,
+      "environment": {
+        "set": {
+          "ALCHEMY_REPO_ROOT": "${REPO_ROOT}",
+          "REXX_PATH": "${PACKAGE_ROOT}/src"
+        }
+      }
+    }
+  ],
+  "publish": {
+    "tree": {
+      "source": ".",
+      "path": "packages/remote_compute_mu_v0.1-dev4"
+    },
+    "files": [
+      {
+        "source": "sphere/REMOTE_COMPUTE_MU_SPHERE.md",
+        "path": "spheres/remote_compute_mu_sphere_v0.1-dev2/REMOTE_COMPUTE_MU_SPHERE.md"
+      },
+      {
+        "source": "sphere/packs/remote-compute-mu/00-sphere-remote-compute-mu.json",
+        "path": "spheres/remote_compute_mu_sphere_v0.1-dev2/packs/remote-compute-mu/00-sphere-remote-compute-mu.json"
+      },
+      {
+        "source": "sphere/packs/remote-compute-mu/01-access-policy-remote-compute-mu.json",
+        "path": "spheres/remote_compute_mu_sphere_v0.1-dev2/packs/remote-compute-mu/01-access-policy-remote-compute-mu.json"
+      },
+      {
+        "source": "sphere/packs/remote-compute-mu/20-corpus-remote-compute-mu.json",
+        "path": "spheres/remote_compute_mu_sphere_v0.1-dev2/packs/remote-compute-mu/20-corpus-remote-compute-mu.json"
+      },
+      {
+        "source": "sphere/profiles/remote-compute-mu.json",
+        "path": "spheres/remote_compute_mu_sphere_v0.1-dev2/profiles/remote-compute-mu.json"
+      }
+    ]
+  }
+}

@@ -1,3 +1,0 @@
-# Public judgment / grid emulator dev3 addendum
-
-This release overlays the accepted `oorexx_reasoned_thought_v0.2-dev2` tree; all prior files remain byte-identical except `integration.json`. See `docs/ESTATE_JUDGMENT_ANCHOR_AUDIT.md` for architecture, source caveats, reproducible native r13938 testing, and an actual estate Grid emulator scenario. `tests/run_judgment_anchor.sh` is a native Gate (17 + 10 + 7 checks); `tests/run_grid_emulator.sh` is a separate estate-host gate, **not** a mock and not automatically counted as PASS in Autobuilder. Public anonymised case data only; no private case material.

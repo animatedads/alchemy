@@ -1,8 +1,0 @@
-# Pattern SLAM geometry v0.1-dev19
-Architecture: Tom Dyer. Implementation: ChatGPT. PGS2 is a lossless grouping layer over canonical PGC1 geometry streams (dev17/dev18). Native ooRexx, tested r13196. No network or estate runtime dependency.
-
-`rexx shape-stream.rex pack output.pgs frame1.pgc frame2.pgc` then `rexx shape-stream.rex unpack output.pgs output-` restores the original canonical PGC1 streams. Decode those with the existing dev17 graphic.rex. Global colourless shape and RGB palette dictionaries; local aliases retained for byte-identical PGC1; per-frame occurrence fields split into ID, X, Y and colour streams; X/Y choose raw or zigzag differences by packed byte cost. PGS2 has no new lossy mode; inherited loss settings of upstream streams are unchanged. The separate dev18 bounded-loss tile codec is not modified.
-
-Synthetic related lettering pair: PGS1 12068 B, gzip 4614 B, xz 3780 B; PGS2 9396 B, gzip 2726 B, xz 2524 B. Three unrelated graphics: PGS1 16713 B, gzip 5581 B, xz 4772 B; PGS2 15070 B, gzip 4539 B, xz 4100 B. All PGC1 and RGB reconstructions exact. xz -9 and gzip -9 -n, full container sizes. Tests deliberately generated; no general photo compression claim. No Bookie code incorporated.
-
-Qualification: `sh run_tests.sh` uses independent small PGC1 fixtures, exact reconstruction and all 60 nonempty strict prefixes plus trailing byte rejection (61 malformed inputs). Decoder checks structural boundaries, but remains experimental and not a hardened hostile-input service. No grid emulator needed: no MU/MI, queue or storage service used. Integration with those services is out of scope. Existing PGS1 files require the old decoder.

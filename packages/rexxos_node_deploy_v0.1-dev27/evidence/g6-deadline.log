@@ -1,7 +1,0 @@
-# it_deadline.sh -- 2026-12-09T23:12:32Z
-RESULT ok=0 code=XTP_DEADLINE_EXCEEDED ms=2007
-PASS D-client: trickled reply cut off at the 2000 ms deadline (2007 ms)
-PROBE ok=0 code=XTP_HEALTH_INVALID detail=
-  QF XTP SESSION DROPPED source=127.0.0.1:47012 reason=DEADLINE 8 bytes after 1500 ms
-  QF XTP SESSION SERVED carrier=udp source=127.0.0.1:57023 request_bytes=738 reply_bytes=1100 ms=3
-PASS D-server: trickling request dropped at the 1500 ms deadline, next sender served (3928 ms in all)
