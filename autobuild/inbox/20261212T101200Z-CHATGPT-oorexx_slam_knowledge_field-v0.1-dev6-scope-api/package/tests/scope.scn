@@ -1,0 +1,16 @@
+# Synthetic scope admission and RTO2 promotion, no live services.
+MU MU-NYC us-newyork
+MU MU-SJC us-sanjose
+MU MU-BOS us-boston
+MI MI1 MU-NYC
+MI MI2 MU-SJC
+MI MI3 MU-BOS
+LINK MU-NYC MU-SJC
+LINK MU-NYC MU-BOS
+LINK MU-SJC MU-BOS
+JOB WIKI us-newyork ScopeJob.cls ScopeJob scope_records.txt ANY 1 1 grant=WikiRevisionGate.cls
+AT WIKI.P1 5 KILL @live
+TIMEOUT 180
+EXPECT PROMOTED: now RUNNING WIKI.P1
+EXPECT PASS WIKI ANY verified=40 excluded=40
+EXPECT-NOT FAIL
