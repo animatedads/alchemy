@@ -1,0 +1,44 @@
+{
+  "schema": "alchemy.autobuild.integration/0.3",
+  "package": {
+    "name": "notnotes_designer_browser",
+    "version": "0.1-dev2",
+    "kind": "oorexx"
+  },
+  "working_directory": ".",
+  "environment": {
+    "rexx_path": {
+      "mode": "replace",
+      "entries": [
+        "${PACKAGE_ROOT}/src",
+        "${PACKAGE_ROOT}/tests",
+        "${REPO_ROOT}/packages/oorexx_oodialog_designer_v0.46/src"
+      ],
+      "require_entries": true
+    }
+  },
+  "tests": [
+    {
+      "name": "notnotes-ui-read-model-native",
+      "argv": [
+        "rexx",
+        "tests/test_read_model.rex"
+      ],
+      "timeout_seconds": 120
+    },
+    {
+      "name": "notnotes-oodialog-designer-source-native",
+      "argv": [
+        "rexx",
+        "tests/test_designer_form.rex"
+      ],
+      "timeout_seconds": 120
+    }
+  ],
+  "publish": {
+    "tree": {
+      "source": ".",
+      "path": "packages/notnotes_designer_browser_v0.1-dev2"
+    }
+  }
+}
