@@ -1,0 +1,41 @@
+{
+  "kind": "article",
+  "id": "oodialog-database-lab.native-host",
+  "sphere": "oodialog-database-lab",
+  "version": "0.3",
+  "section": "integration",
+  "title": "Native ooDialog Database Lab: OodSurface graph and NoSQLServer-backed intentions",
+  "authority": "project-artifact",
+  "summary": "Tom Dyer's native OodStudio direction (Designer v0.46) replaces browser-specific CSS layouts with upstream ooDialog controls. Database Lab's separate addon package oorexx_oodialog_database_lab_native_v0.1 was submitted via Alchemy Git inbox 20261212T101000Z-CHATGPT-oorexx_oodialog_database_lab_native-v0.1-74d2ac (source commit 15da777, ready commit fd6f6a8; at writing Autobuilder receipt pending). OodDatabaseLabNativeModel.cls is toolkit-free: it reads OodDatabaseLab~graphLines TABLE/COLUMN/FK, arranges deterministic boxes/hit targets, records pending typed-column definitions and delegates creation/replacement/FK to the accepted OodDatabaseLab v0.1.3 model. OodDatabaseLabNative.cls provides OodDatabaseLabNativeDlg (UserDialog, OodSurfaceHost), OodDbGraphSurface (OodSurfaceControl mouse drag, click-to-connect, scroll, rendering via OodGfx), OodDbPreviewDlg. It uses native ooDialog ListBoxes, Edits, CheckBoxes, PushButtons and a native OodSurface owner-drawn graph; no CSS, HTML, SVG or browser database API. bin/native-database-lab.rex starts it with one explicit disposable root. Tests/native_graph_smoke.rex contains 33 real FileDatabaseEngine assertions, submitted to managed Autobuilder; static package/source checks 17/17 only, not renderer qualification. The optional UI requires ooDialog.cls from Windows/ooDialog-WASM/Qt6, OodSurface classes from Designer v0.46. Model tests do not load native dialog classes on headless hosts. Later Designer integration should add a Tools menu launcher using this package, not edit OodStudio's existing handlers without its lane approval.",
+  "invariants": [
+    "Native controls and pointer handling live in ooDialog classes, not CSS/DOM/JavaScript.",
+    "Typed table and relationship operations are delegated to OodDatabaseLab/NoSQLServer, not reconstructed with SQL text.",
+    "Each test uses a new disposable file root; do not point at real databases.",
+    "Separate UI module may require ooDialog.cls, but the native model must run on an Autobuild host without a display.",
+    "Do not claim the UI is qualified until an ooDialog/WASM and Qt6 renderer has run the host scenario.",
+    "Do not change the already published model v0.1.3 or silently republish an immutable package."
+  ],
+  "topics": [
+    "native ooDialog",
+    "OodSurface",
+    "Database Lab",
+    "NoSQLServer",
+    "OodStudio",
+    "drag and drop",
+    "foreign keys",
+    "Autobuild"
+  ],
+  "related": [
+    "oodialog-designer.components",
+    "oodialog-database-lab.start",
+    "oodialog-database-lab.graph-tab",
+    "oodialog-database-lab.drag-relationships"
+  ],
+  "provenance": [
+    {
+      "artifact": "autobuild/inbox/20261212T101000Z-CHATGPT-oorexx_oodialog_database_lab_native-v0.1-74d2ac/package/README.md",
+      "sha256": "fc373f1bf443e5264c1a5062d9a6ea741a7d01685388167c909a783caca34216",
+      "claim": "Managed Git submission of native Database Lab addon (qualification pending)."
+    }
+  ]
+}
