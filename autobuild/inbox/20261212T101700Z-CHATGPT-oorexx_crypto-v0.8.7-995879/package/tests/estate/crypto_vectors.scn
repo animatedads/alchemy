@@ -1,0 +1,20 @@
+# Crypto deterministic fixture service; no real credentials.
+MODE processes
+MU MU-LON uk-london
+MU MU-MAN uk-manchester
+MU MU-EDI uk-edinburgh
+MI MI1 MU-LON
+MI MI2 MU-MAN
+MI MI3 MU-EDI
+LINK MU-LON MU-MAN
+LINK MU-MAN MU-EDI
+LINK MU-LON MU-EDI
+SERVICE CRYPTOVECTOR uk-london CryptoVectorService.cls CryptoVectorService requests.txt UK-RESIDENT grant=crypto.cls
+AT CRYPTOVECTOR.P1 r2:committed KILL @live
+TIMEOUT 180
+EXPECT crypto provider foreign.openssl.crypto
+EXPECT DUPLICATE CRYPTOVECTOR.P1 request r2
+EXPECT PASS CRYPTOVECTOR UK-RESIDENT service: 4 requests answered in order
+EXPECT 0 UNCERTAIN, not repeated; no external effect twice
+EXPECT AUDIT SPLIT 0
+EXPECT-NOT FAIL
