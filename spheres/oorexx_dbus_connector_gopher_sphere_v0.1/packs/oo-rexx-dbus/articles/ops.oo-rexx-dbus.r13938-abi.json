@@ -19,7 +19,8 @@
     "Set REXX_BIN and OO_REXX_INCLUDE to the extracted interpreter and headers, and run sh run_tests.sh from the qualifier package.",
     "Expect native ABI, independence and MI-entrypoint three PASS cases; retain test logs and compiler diagnostics.",
     "Submit the source-only, root integration.json package through Alchemy Autobuilder git submission, retaining ready marker as second commit.",
-    "Require a separate acceptance run with the historical original dbusoorexx sources and D-Bus runtime."
+    "Require a separate acceptance run with the historical original dbusoorexx sources and D-Bus runtime.",
+    "Preserve actual Autobuilder PASS receipt and note its 3 Dec 2026 interpreter differs from local 10 Dec 2026 r13938 package; exact host build identity has not been reconciled."
   ],
   "provenance": [
     {
@@ -40,8 +41,10 @@
     "original_native_dbus_cpp": "NOT_RUN",
     "dbus_ipc": "NOT_RUN",
     "estate_emulator": "NOT_RUN",
-    "autobuilder": "SUBMITTED_PENDING_RECEIPT",
-    "gopher_runtime": "NOT_RUN"
+    "autobuilder": "PASS_3_NATIVE_OOREXX_PROGRAMS",
+    "gopher_runtime": "NOT_RUN",
+    "autobuilder_host_exact_r13938": "NOT_PROVEN",
+    "emulator": "NOT_RUN"
   },
   "related": [
     "ops.oo-rexx-dbus.qualification",

@@ -102,3 +102,5 @@ The companion BashQueues source is published in its own repository: <https://git
 
 - [Gopher sphere v0.3](spheres/oorexx_dbus_connector_gopher_sphere_v0.1/SPHERE_OOREXX_DBUS.md) now records the exact supplied r13938 runtime ABI proof, native source authority, estate-emulator status and independent package boundary.
 - Source-only qualification package submitted as Git branch `autobuild-submit/20261212T114636Z-CHATGPT-dbus-native-qualifier-dev1-eadf82` (ready marker `787d955`). Three native ooRexx programs passed locally; autobuilder receipt pending and original D-Bus C++ not compiled.
+
+- **Autobuilder verification (12 December):** [native qualifier PASS receipt](https://github.com/animatedads/alchemy/blob/main/autobuild/receipts/20261212T114636Z-CHATGPT-dbus-native-qualifier-dev1-eadf82.json) and [published source](packages/oorexx_dbus_native_qualifier_v0.1-dev1/README.md). Host executes three ooRexx programs successfully, but its interpreter reports 3 Dec 2026 rather than the locally verified r13938 package's 10 Dec 2026 build date. Actual D-Bus native binding and estate emulator tests remain NOT_RUN.
