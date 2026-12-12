@@ -155,13 +155,20 @@
 ::method calibratedFovY
   expose _imageWidth _imageHeight
   lens=self~lensSpecification
-  if lens==.nil | \lens~hasFov then return self~fovY
+  if lens==.nil then return self~fovY
+  if \lens~hasFov then return self~fovY
   return lens~verticalFov(_imageWidth,_imageHeight,self~pose~context)
 ::method calibratedFovX
   expose _imageWidth _imageHeight
   lens=self~lensSpecification
-  if lens==.nil | \lens~hasFov then return .nil
-  return lens~horizontalFov(_imageWidth,_imageHeight,self~pose~context)
+  if lens<>.nil then do
+    if lens~hasFov then return lens~horizontalFov(_imageWidth,_imageHeight,self~pose~context)
+  end
+  numeric digits 50
+  ctx=self~pose~context
+  half=.MathAngle~degrees(self~fovY,ctx)~radiansValue/2
+  angle=.Maths~atan2(_imageWidth*.Maths~tan(half,ctx),_imageHeight,ctx)
+  return 2*angle~degreesValue
 ::method moveBy; use strict arg dx,dy,dz=0; self~pose~moveBy(dx,dy,dz); return self
 ::method moveTo; use strict arg x,y,z; self~pose~moveTo(x,y,z); return self
 ::method placeOnGround

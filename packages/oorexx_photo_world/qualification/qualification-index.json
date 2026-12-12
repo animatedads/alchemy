@@ -2,7 +2,7 @@
   "schema": "photo-world.qualification-index/1",
   "artifact": {
     "name": "ooRexx Photo Survey World",
-    "version": "v0.1-dev22"
+    "version": "v0.1-dev25"
   },
   "receipts": [
     {
@@ -179,17 +179,70 @@
     },
     {
       "test_id": "camera_translation_dev22",
+      "status": "PASS",
+      "executed": true,
+      "executed_in": "v0.1-dev23-r13938",
+      "reason": "Forward-runtime execution of unchanged dev22 solver under r13938; historical dev22 release identity remains r13196."
+    },
+    {
+      "test_id": "feature_triangulation_dev23",
+      "status": "PASS",
+      "executed": true,
+      "executed_in": "v0.1-dev23-r13938"
+    },
+    {
+      "test_id": "direct_non_python_r13938_dev23",
+      "status": "PASS",
+      "executed": true,
+      "executed_in": "v0.1-dev23-r13938",
+      "count": 17
+    },
+    {
+      "test_id": "maths_v0_14_math3d_r13938_dev23",
+      "status": "PASS",
+      "executed": true,
+      "executed_in": "v0.1-dev23-r13938",
+      "assertions": 74
+    },
+    {
+      "test_id": "archive_integrity_dev23",
+      "status": "PASS",
+      "executed": true,
+      "executed_in": "v0.1-dev23-final-zip",
+      "manifest_entries": 118
+    },
+    {
+      "test_id": "oorexx_standards_enforcer_dev23",
+      "status": "PASS",
+      "executed": true,
+      "executed_in": "v0.1-dev23-final-zip",
+      "errors": 0,
+      "warnings": 6
+    },
+    {
+      "test_id": "dev24_native_geometry",
+      "status": "PASS",
+      "executed": true,
+      "executed_in": "v0.1-dev24",
+      "runtime": "r13938",
+      "maths": "0.14",
+      "count": 18
+    },
+    {
+      "test_id": "estate_track_job_dev25",
+      "status": "LOCAL_PASS",
+      "executed": true,
+      "executed_in": "v0.1-dev25"
+    },
+    {
+      "test_id": "estate_grid_dev17_process_failover",
       "status": "NOT_RUN",
-      "executed": false,
-      "executed_in": "v0.1-dev22",
-      "reason": "No ooRexx interpreter installed in ChatGPT execution container; native Rasen Falcon lane qualification requested."
+      "executed": false
+    },
+    {
+      "test_id": "maths_0_21_native_host",
+      "status": "NOT_RUN",
+      "executed": false
     }
-  ],
-  "summary": {
-    "pass": 24,
-    "not_run": 1,
-    "fail": 0,
-    "executed_this_increment": 2,
-    "inherited_pass": 22
-  }
+  ]
 }

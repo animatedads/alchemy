@@ -72,6 +72,7 @@
      Camera yaw=0 looks +X; positive yaw rotates towards +Y.
      pitch positive looks upward; roll positive clockwise in image convention. */
   use strict arg camera,point
+  numeric digits 50
   cp=camera~pose~position
   dx=point~x-cp~x; dy=point~y-cp~y; dz=point~z-cp~z
   ctx=camera~pose~context
@@ -127,6 +128,7 @@
 ::class SurveyCameraGeometry public
 ::method pixelRay class
   use strict arg camera,px,py
+  numeric digits 50
   ctx=camera~pose~context
   fovX=.MathAngle~degrees(camera~calibratedFovX,ctx)~radiansValue
   fovY=.MathAngle~degrees(camera~calibratedFovY,ctx)~radiansValue
