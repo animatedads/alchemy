@@ -1,0 +1,42 @@
+PASS dynamic package cues=20 gainCent=900
+v+    0.000  GRID          CLOCK VIRTUAL source VIRTUAL:grid-emulator (UNVERIFIED), origin 1765411200 POSIX, seed 41031; the scheduler decides every turn
+v+    0.000  GRID          scenario emphasis.scn, crypto provider foreign.openssl.crypto
+v+    0.000  MU-LON    UK  MU up at uk-london
+v+    0.000  MU-MAN    UK  MU up at uk-manchester
+v+    0.000  MU-EDI    UK  MU up at uk-edinburgh
+v+    0.000  MU-NYC    US  MU up at us-newyork
+v+    0.000  MI1       UK  ALIVE at uk-london in MU-LON, incarnation 1, service address MI.MI1, crypto foreign.openssl.crypto
+v+    0.000  MI2       UK  ALIVE at uk-manchester in MU-MAN, incarnation 1, service address MI.MI2, crypto foreign.openssl.crypto
+v+    0.000  MI3       UK  ALIVE at uk-edinburgh in MU-EDI, incarnation 1, service address MI.MI3, crypto foreign.openssl.crypto
+v+    0.000  MI4       US  ALIVE at us-newyork in MU-NYC, incarnation 1, service address MI.MI4, crypto foreign.openssl.crypto
+v+    1.500  SUB.J1    UK  SUBMIT EmphasisFold over 39 rows as UK-RESIDENT in 1 parts, from uk-london, to placer MI1
+v+    1.500  MI1       UK  PLACE J1.P1 UK-RESIDENT live MI1 (uk-london) backup MI2 (uk-manchester)
+v+    1.500  MI1       UK  RUNNING J1.P1 UK-RESIDENT (39 steps), backup MI2
+v+    1.600  MI2       UK  BACKUP  J1.P1 UK-RESIDENT for MI1 at epoch 1, holding state, running nothing
+v+    2.000  MU-LON    UK  KILL MI1 (by scenario): process gone, no warning
+v+    6.900  MI2       UK  NO HEARTBEAT from MI1 for 5.0s: down
+v+    6.900  MI2       UK  PROMOTED: now RUNNING J1.P1 at epoch 2 from committed step 2
+v+    6.900  MI2       UK  NEW BACKUP for J1.P1 on MI3 (uk-edinburgh), baseline sent at step 2
+v+    6.900  MI3       UK  NO HEARTBEAT from MI1 for 5.0s: down
+v+    6.900  MI4       US  NO HEARTBEAT from MI1 for 5.0s: down
+v+    7.000  MI3       UK  BACKUP  J1.P1 UK-RESIDENT for MI2 at epoch 2, holding state, running nothing
+v+    7.000  MI3       UK  <- BASELINE J1.P1 from MI2, state at step 2, backup is up
+v+    7.100  MI2       UK  PAIRED J1.P1 with backup MI3 (uk-edinburgh)
+v+   11.700  MI2       UK  J1.P1 step 25 committed, mirrored to MI3
+v+   14.500  MI2       UK  FINISHED J1.P1 at step 39
+v+   14.700  GRID          J1.P1 steps 1-39 each committed once, run by MI1 MI2
+v+   14.700  GRID          PASS J1 UK-RESIDENT cues=19 gainCent=840 = the unsplit, undisturbed run
+v+   14.700  GRID          AUDIT MI1 (uk-london, zone UK) was given: J1=UK-RESIDENT J1.P1=UK-RESIDENT
+v+   14.700  GRID          AUDIT MI2 (uk-manchester, zone UK) was given: J1.P1=UK-RESIDENT
+v+   14.700  GRID          AUDIT MI3 (uk-edinburgh, zone UK) was given: J1.P1=UK-RESIDENT
+v+   14.700  GRID          AUDIT MI4 (us-newyork, zone US) was given: 
+v+   14.700  GRID          AUDIT UK-RESIDENT items on non-UK MIs: 0; residency refusals at the hub: 0
+v+   14.700  GRID          AUDIT SPLIT: commits at an epoch older than one already committed: 0
+EXPECT ok       PROMOTED: now RUNNING J1.P1
+EXPECT FAILED   PASS J1 UK-RESIDENT cues=20 gainCent=900
+EXPECT ok       AUDIT UK-RESIDENT items on non-UK MIs: 0
+EXPECT ok       AUDIT SPLIT: commits at an epoch older than one already committed: 0
+EXPECT-NOT ok   FAIL
+EXPECT-NOT ok   JOB ERROR (default)
+GRID VIRTUAL TIME: run ended at v+   15.700 after 2169 dispatches; log digest 8f3955bc5c1154b3
+GRID SCENARIO FAIL
