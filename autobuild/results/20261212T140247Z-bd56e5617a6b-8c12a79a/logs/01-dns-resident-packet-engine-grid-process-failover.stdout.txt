@@ -1,0 +1,192 @@
+Open Object Rexx Version 5.3.0 r13762
+Build date: Dec  3 2026
+Addressing mode: 64
+Copyright (c) 1995, 2004 IBM Corporation. All rights reserved.
+Copyright (c) 2005-2026 Rexx Language Association. All rights reserved.
+This program and the accompanying materials are made available under the terms
+of the Common Public License v1.0 which accompanies this distribution or at
+https://www.oorexx.org/license.html
+PASS 12 DNS grid fixture requests; state restore after requests 4 and 8
+14:02:47.993 GRID          CLOCK REAL source HOST:grid-emulator (UNVERIFIED), now 1797084167-1797084168 POSIX
+14:02:47.993 GRID          scenario dns_processes.scn, crypto provider foreign.openssl.crypto
+14:02:47.993 MU-LON    UK  MU up at uk-london
+14:02:47.994 MU-MAN    UK  MU up at uk-manchester
+14:02:47.994 MU-EDI    UK  MU up at uk-edinburgh
+14:02:47.994 MU-CAR    UK  MU up at uk-cardiff
+14:02:48.005 MU-GLA    UK  MU up at uk-glasgow
+14:02:48.005 MU-GLA    UK  WITNESS: votes in the quorum, hosts no MI
+14:02:48.006 GRID          AT DNS.P1 call r4 phase committed: KILL SITE @site 8 (trap set; GRID_SEED=80357)
+14:02:48.006 GRID          AT DNS.P1 call r8 phase committed: KILL @live (trap set; GRID_SEED=80357)
+14:02:48.024 MU-LON        Queue Fabric listener up for MI1
+14:02:48.028 MU-LON    UK  SPAWN MI1 incarnation 1: OS process 3534395, memory ceiling 512 MB
+14:02:48.033 MU-MAN        Queue Fabric listener up for MI2
+14:02:48.035 MU-MAN    UK  SPAWN MI2 incarnation 1: OS process 3534401, memory ceiling 512 MB
+14:02:48.041 MU-EDI        Queue Fabric listener up for MI3
+14:02:48.060 MU-EDI    UK  SPAWN MI3 incarnation 1: OS process 3534407, memory ceiling 512 MB
+14:02:48.145 MU-CAR        Queue Fabric listener up for MI4
+14:02:48.153 MU-CAR    UK  SPAWN MI4 incarnation 1: OS process 3534414, memory ceiling 512 MB
+14:02:48.452 MI4       UK  ALIVE at uk-cardiff in MU-CAR, incarnation 1, service address MI.MI4, crypto foreign.openssl.crypto
+14:02:48.468 MI3       UK  ALIVE at uk-edinburgh in MU-EDI, incarnation 1, service address MI.MI3, crypto foreign.openssl.crypto
+14:02:48.471 MI1       UK  ALIVE at uk-london in MU-LON, incarnation 1, service address MI.MI1, crypto foreign.openssl.crypto
+14:02:48.472 MI2       UK  ALIVE at uk-manchester in MU-MAN, incarnation 1, service address MI.MI2, crypto foreign.openssl.crypto
+14:02:54.155 CLI.DNS   UK  SUBMIT service DnsGridProbe as ANY, name SVC.DNS, from uk-london, to placer MI1; 12 requests to follow
+14:02:54.372 MI1       UK  PLACE DNS.P1 ANY live MI1 (uk-london) backup MI2 (uk-manchester)
+14:02:54.416 MI2       UK  SECURITY GRANT DNS (DNS.P1): DnsSnapshot.cls runs outside the MI security manager, granted on the JOB line
+14:02:54.440 MI1       UK  SECURITY GRANT DNS (DNS.P1): DnsSnapshot.cls runs outside the MI security manager, granted on the JOB line
+14:02:54.461 MI2       UK  BACKUP  DNS.P1 ANY for MI1 at epoch 1, holding the service's journal and state, serving nothing
+14:02:54.468 MI1       UK  SERVING DNS.P1 ANY (resident service: a request is journalled to the backup before its reply), backup MI2
+14:02:55.442 GRID          TRAP DNS.P1 call r4 phase committed in MI1: firing KILL SITE uk-london 8
+14:02:55.643 GRID      UK  KILL SITE uk-london (by trap): bulldozer through MU-LON: gone at once: MI1; 0 frame(s) in flight lost; no shutdown, no checkpoint, no flush
+14:03:01.054 MI2       UK  NO HEARTBEAT from MI1 for 5.6s: down
+14:03:01.055 MI2       UK  PROMOTED: now RUNNING DNS.P1 at epoch 2 from committed step 4
+14:03:01.085 MI2       UK  SERVING DNS.P1 at epoch 2: SVC.DNS is here now, 4 requests in the journal
+14:03:01.107 MI2       UK  NEW BACKUP for DNS.P1 on MI3 (uk-edinburgh), baseline sent at step 4
+14:03:01.127 MI4       UK  NO HEARTBEAT from MI1 for 5.6s: down
+14:03:01.145 MI3       UK  NO HEARTBEAT from MI1 for 5.6s: down
+14:03:01.319 MI3       UK  SECURITY GRANT DNS (DNS.P1): DnsSnapshot.cls runs outside the MI security manager, granted on the JOB line
+14:03:01.321 MI3       UK  BACKUP  DNS.P1 ANY for MI2 at epoch 2, holding the service's journal and state, serving nothing
+14:03:01.342 MI3       UK  <- BASELINE DNS.P1 from MI2, state at step 4, backup is up
+14:03:01.360 MI2       UK  PAIRED DNS.P1 with backup MI3 (uk-edinburgh)
+14:03:01.383 MI3       UK  NOT PROMOTED DNS.P1: the live MI1 is down, but the current backup is MI2, not this MI
+14:03:03.001 GRID      UK  REVIVE SITE uk-london (by rebuild): rebuilt empty: MU-LON
+14:03:03.004 MU-LON        Queue Fabric listener up for MI1
+14:03:03.009 MU-LON    UK  SPAWN MI1 incarnation 2: OS process 3534447, memory ceiling 512 MB
+14:03:03.009 MU-LON    UK  REVIVE MI1 (site rebuilt): a new incarnation 2, empty
+14:03:03.126 CLI.DNS   UK  REPLY DNS r4: WIRE 43218500000100010000000003577757074 from MI2 epoch 2 (from the journal)
+14:03:03.127 CLI.DNS   UK  RECOVERED DNS on MI2 at request r4: the client waited 7.9 s, no operator
+14:03:03.138 MI2       UK  DUPLICATE DNS.P1 request r4 from CLI.DNS: answered from the journal, not run again
+14:03:03.219 MI1       UK  ALIVE at uk-london in MU-LON, incarnation 2, service address MI.MI1, crypto foreign.openssl.crypto
+14:03:03.239 MI1       UK  QUORUM LOST: sees 0 of 0 MUs (a majority is 1); live parts hold, no new backup, no takeover
+14:03:03.964 GRID          TRAP DNS.P1 call r8 phase committed in MI2: firing KILL MI2
+14:03:03.964 MU-MAN    UK  KILL MI2 (by trap): process gone, no warning
+14:03:04.002 GRID          DIAG forward:MI1=0.0s forward:MI2=0.0s forward:MI3=0.0s forward:MI4=0.0s pump:MU-CAR=0.0s pump:MU-EDI=0.0s pump:MU-LON=0.0s pump:MU-MAN=0.0s ticker=0.0s queued: sent=95
+14:03:04.167 MI1       UK  QUORUM BACK: sees 5 of 5 MUs
+14:03:04.168 MI4       UK  SEES MI1 again
+14:03:04.168 MI3       UK  SEES MI1 again
+14:03:09.197 MI3       UK  NO HEARTBEAT from MI2 for 5.5s: down
+14:03:09.209 MI3       UK  PROMOTED: now RUNNING DNS.P1 at epoch 3 from committed step 8
+14:03:09.240 MI3       UK  SERVING DNS.P1 at epoch 3: SVC.DNS is here now, 8 requests in the journal
+14:03:09.305 MI1       UK  NO HEARTBEAT from MI2 for 5.5s: down
+14:03:09.311 MI4       UK  NO HEARTBEAT from MI2 for 5.5s: down
+14:03:09.395 MI3       UK  NEW BACKUP for DNS.P1 on MI1 (uk-london), baseline sent at step 8
+14:03:09.435 MI1       UK  SECURITY GRANT DNS (DNS.P1): DnsSnapshot.cls runs outside the MI security manager, granted on the JOB line
+14:03:09.435 MI1       UK  BACKUP  DNS.P1 ANY for MI3 at epoch 3, holding the service's journal and state, serving nothing
+14:03:09.483 MI1       UK  <- BASELINE DNS.P1 from MI3, state at step 8, backup is up
+14:03:09.522 MI3       UK  PAIRED DNS.P1 with backup MI1 (uk-london)
+14:03:09.541 MI1       UK  NOT PROMOTED DNS.P1: the live MI2 is down, but the current backup is MI3, not this MI
+14:03:11.126 MI3       UK  DUPLICATE DNS.P1 request r8 from CLI.DNS: answered from the journal, not run again
+14:03:11.137 CLI.DNS   UK  REPLY DNS r8: WIRE 43218500000100000001000003777777076 from MI3 epoch 3 (from the journal)
+14:03:11.137 CLI.DNS   UK  RECOVERED DNS on MI3 at request r8: the client waited 7.3 s, no operator
+14:03:13.609 GRID          SERVICE DNS: 12 requests; replies wrong 0, state after a reply wrong 0, UNCERTAIN 0, external effects 0 seen, missing 0, done twice 0
+14:03:13.609 GRID          PASS DNS ANY service: 12 requests answered in order, each reply and the state after it equal to the reference; 0 UNCERTAIN, not repeated; no external effect twice; the client waited 7.9 s,7.3 s
+14:03:13.610 GRID          AUDIT MI1 (uk-london, zone UK) was given: DNS=ANY DNS.P1=ANY
+14:03:13.610 GRID          AUDIT MI2 (uk-manchester, zone UK) was given: DNS.P1=ANY
+14:03:13.610 GRID          AUDIT MI3 (uk-edinburgh, zone UK) was given: DNS.P1=ANY
+14:03:13.610 GRID          AUDIT MI4 (uk-cardiff, zone UK) was given: 
+14:03:13.610 GRID          AUDIT UK-RESIDENT items on non-UK MIs: 0; residency refusals at the hub: 0
+14:03:13.610 GRID          AUDIT SPLIT: commits at an epoch older than one already committed: 0
+EXPECT ok       KILL SITE uk-london
+EXPECT ok       DUPLICATE DNS.P1 request r4
+EXPECT ok       DUPLICATE DNS.P1 request r8
+EXPECT ok       PASS DNS ANY service: 12 requests answered in order
+EXPECT ok       AUDIT SPLIT: commits at an epoch older than one already committed: 0
+EXPECT ok       SERVICE DNS: 12 requests; replies wrong 0, state after a reply wrong 0, UNCERTAIN 0, external effects 0 seen, missing 0, done twice 0
+EXPECT ok       PROMOTED: now RUNNING DNS.P1 at epoch 2
+EXPECT ok       PROMOTED: now RUNNING DNS.P1 at epoch 3
+EXPECT ok       crypto provider foreign.openssl.crypto
+EXPECT-NOT ok   FAIL
+EXPECT-NOT ok   JOB ERROR
+EXPECT-NOT ok   JOB ERROR (default)
+GRID SCENARIO PASS
+14:03:15.546 GRID          CLOCK REAL source HOST:grid-emulator (UNVERIFIED), now 1797084195-1797084196 POSIX
+14:03:15.546 GRID          scenario dns_uncommitted_switch.scn, crypto provider foreign.openssl.crypto
+14:03:15.547 MU-LON    UK  MU up at uk-london
+14:03:15.547 MU-MAN    UK  MU up at uk-manchester
+14:03:15.547 MU-EDI    UK  MU up at uk-edinburgh
+14:03:15.547 MU-CAR    UK  MU up at uk-cardiff
+14:03:15.547 MU-GLA    UK  MU up at uk-glasgow
+14:03:15.548 MU-GLA    UK  WITNESS: votes in the quorum, hosts no MI
+14:03:15.548 GRID          AT DNS.P1 call r3 phase executed: KILL SITE @site 8 (trap set; GRID_SEED=53171)
+14:03:15.548 GRID          AT DNS.P1 call r8 phase committed: KILL @live (trap set; GRID_SEED=53171)
+14:03:15.560 MU-LON        Queue Fabric listener up for MI1
+14:03:15.563 MU-LON    UK  SPAWN MI1 incarnation 1: OS process 3534474, memory ceiling 512 MB
+14:03:15.570 MU-MAN        Queue Fabric listener up for MI2
+14:03:15.572 MU-MAN    UK  SPAWN MI2 incarnation 1: OS process 3534480, memory ceiling 512 MB
+14:03:15.575 MU-EDI        Queue Fabric listener up for MI3
+14:03:15.577 MU-EDI    UK  SPAWN MI3 incarnation 1: OS process 3534486, memory ceiling 512 MB
+14:03:15.592 MU-CAR        Queue Fabric listener up for MI4
+14:03:15.594 MU-CAR    UK  SPAWN MI4 incarnation 1: OS process 3534493, memory ceiling 512 MB
+14:03:15.830 MI1       UK  ALIVE at uk-london in MU-LON, incarnation 1, service address MI.MI1, crypto foreign.openssl.crypto
+14:03:15.935 MI4       UK  ALIVE at uk-cardiff in MU-CAR, incarnation 1, service address MI.MI4, crypto foreign.openssl.crypto
+14:03:15.935 MI3       UK  ALIVE at uk-edinburgh in MU-EDI, incarnation 1, service address MI.MI3, crypto foreign.openssl.crypto
+14:03:15.936 MI2       UK  ALIVE at uk-manchester in MU-MAN, incarnation 1, service address MI.MI2, crypto foreign.openssl.crypto
+14:03:21.596 CLI.DNS   UK  SUBMIT service DnsGridProbe as ANY, name SVC.DNS, from uk-london, to placer MI1; 12 requests to follow
+14:03:21.823 MI1       UK  PLACE DNS.P1 ANY live MI1 (uk-london) backup MI2 (uk-manchester)
+14:03:21.947 MI1       UK  SECURITY GRANT DNS (DNS.P1): DnsSnapshot.cls runs outside the MI security manager, granted on the JOB line
+14:03:21.975 MI1       UK  SERVING DNS.P1 ANY (resident service: a request is journalled to the backup before its reply), backup MI2
+14:03:21.992 MI2       UK  SECURITY GRANT DNS (DNS.P1): DnsSnapshot.cls runs outside the MI security manager, granted on the JOB line
+14:03:21.992 MI2       UK  BACKUP  DNS.P1 ANY for MI1 at epoch 1, holding the service's journal and state, serving nothing
+14:03:22.571 GRID          TRAP DNS.P1 call r3 phase executed in MI1: firing KILL SITE uk-london 8
+14:03:22.773 GRID      UK  KILL SITE uk-london (by trap): bulldozer through MU-LON: gone at once: MI1; 0 frame(s) in flight lost; no shutdown, no checkpoint, no flush
+14:03:28.261 MI3       UK  NO HEARTBEAT from MI1 for 5.6s: down
+14:03:28.281 MI4       UK  NO HEARTBEAT from MI1 for 5.6s: down
+14:03:28.331 MI2       UK  NO HEARTBEAT from MI1 for 5.6s: down
+14:03:28.332 MI2       UK  PROMOTED: now RUNNING DNS.P1 at epoch 2 from committed step 2
+14:03:28.354 MI2       UK  SERVING DNS.P1 at epoch 2: SVC.DNS is here now, 2 requests in the journal
+14:03:28.396 MI2       UK  NEW BACKUP for DNS.P1 on MI3 (uk-edinburgh), baseline sent at step 2
+14:03:28.474 MI3       UK  SECURITY GRANT DNS (DNS.P1): DnsSnapshot.cls runs outside the MI security manager, granted on the JOB line
+14:03:28.475 MI3       UK  BACKUP  DNS.P1 ANY for MI2 at epoch 2, holding the service's journal and state, serving nothing
+14:03:28.516 MI3       UK  <- BASELINE DNS.P1 from MI2, state at step 2, backup is up
+14:03:28.517 MI3       UK  NOT PROMOTED DNS.P1: the live MI1 is down, but the current backup is MI2, not this MI
+14:03:28.538 MI2       UK  PAIRED DNS.P1 with backup MI3 (uk-edinburgh)
+14:03:30.010 GRID      UK  REVIVE SITE uk-london (by rebuild): rebuilt empty: MU-LON
+14:03:30.013 MU-LON        Queue Fabric listener up for MI1
+14:03:30.020 MU-LON    UK  SPAWN MI1 incarnation 2: OS process 3534526, memory ceiling 512 MB
+14:03:30.020 MU-LON    UK  REVIVE MI1 (site rebuilt): a new incarnation 2, empty
+14:03:30.331 MI1       UK  ALIVE at uk-london in MU-LON, incarnation 2, service address MI.MI1, crypto foreign.openssl.crypto
+14:03:30.351 MI1       UK  QUORUM LOST: sees 0 of 0 MUs (a majority is 1); live parts hold, no new backup, no takeover
+14:03:31.006 GRID          DIAG forward:MI1=0.0s forward:MI2=0.0s forward:MI3=0.0s forward:MI4=0.0s pump:MU-CAR=0.0s pump:MU-EDI=0.0s pump:MU-LON=0.0s pump:MU-MAN=0.0s ticker=0.0s queued: sent=72
+14:03:31.259 MI1       UK  QUORUM BACK: sees 5 of 5 MUs
+14:03:31.312 MI3       UK  SEES MI1 again
+14:03:31.314 MI4       UK  SEES MI1 again
+14:03:33.355 CLI.DNS   UK  RECOVERED DNS on MI2 at request r3: the client waited 10.8 s, no operator
+14:03:33.495 MI2       UK  SEES MI1 again
+14:03:34.738 GRID          TRAP DNS.P1 call r8 phase committed in MI2: firing KILL MI2
+14:03:34.739 MU-MAN    UK  KILL MI2 (by trap): process gone, no warning
+14:03:40.081 MI1       UK  NO HEARTBEAT from MI2 for 5.5s: down
+14:03:40.163 MI3       UK  NO HEARTBEAT from MI2 for 5.5s: down
+14:03:40.197 MI3       UK  PROMOTED: now RUNNING DNS.P1 at epoch 3 from committed step 8
+14:03:40.220 MI3       UK  SERVING DNS.P1 at epoch 3: SVC.DNS is here now, 8 requests in the journal
+14:03:40.241 MI3       UK  NEW BACKUP for DNS.P1 on MI1 (uk-london), baseline sent at step 8
+14:03:40.360 MI4       UK  NO HEARTBEAT from MI2 for 5.5s: down
+14:03:40.378 MI1       UK  SECURITY GRANT DNS (DNS.P1): DnsSnapshot.cls runs outside the MI security manager, granted on the JOB line
+14:03:40.408 MI1       UK  BACKUP  DNS.P1 ANY for MI3 at epoch 3, holding the service's journal and state, serving nothing
+14:03:40.451 MI1       UK  <- BASELINE DNS.P1 from MI3, state at step 8, backup is up
+14:03:40.451 MI1       UK  NOT PROMOTED DNS.P1: the live MI2 is down, but the current backup is MI3, not this MI
+14:03:40.539 MI3       UK  PAIRED DNS.P1 with backup MI1 (uk-london)
+14:03:41.001 GRID          DIAG forward:MI1=0.0s forward:MI2=0.1s forward:MI3=0.0s forward:MI4=0.0s pump:MU-CAR=0.0s pump:MU-EDI=0.0s pump:MU-LON=0.0s pump:MU-MAN=0.0s ticker=0.0s queued: sent=133
+14:03:42.043 CLI.DNS   UK  REPLY DNS r8: WIRE 43218500000100000001000003777777076 from MI3 epoch 3 (from the journal)
+14:03:42.044 CLI.DNS   UK  RECOVERED DNS on MI3 at request r8: the client waited 7.5 s, no operator
+14:03:42.062 MI3       UK  DUPLICATE DNS.P1 request r8 from CLI.DNS: answered from the journal, not run again
+14:03:44.402 GRID          SERVICE DNS: 12 requests; replies wrong 0, state after a reply wrong 0, UNCERTAIN 0, external effects 0 seen, missing 0, done twice 0
+14:03:44.403 GRID          PASS DNS ANY service: 12 requests answered in order, each reply and the state after it equal to the reference; 0 UNCERTAIN, not repeated; no external effect twice; the client waited 10.8 s,7.5 s
+14:03:44.403 GRID          AUDIT MI1 (uk-london, zone UK) was given: DNS=ANY DNS.P1=ANY
+14:03:44.403 GRID          AUDIT MI2 (uk-manchester, zone UK) was given: DNS.P1=ANY
+14:03:44.403 GRID          AUDIT MI3 (uk-edinburgh, zone UK) was given: DNS.P1=ANY
+14:03:44.403 GRID          AUDIT MI4 (uk-cardiff, zone UK) was given: 
+14:03:44.403 GRID          AUDIT UK-RESIDENT items on non-UK MIs: 0; residency refusals at the hub: 0
+14:03:44.403 GRID          AUDIT SPLIT: commits at an epoch older than one already committed: 0
+EXPECT ok       KILL SITE uk-london
+EXPECT ok       TRAP DNS.P1 call r3 phase executed
+EXPECT ok       RECOVERED DNS on MI2 at request r3
+EXPECT ok       DUPLICATE DNS.P1 request r8
+EXPECT ok       PASS DNS ANY service: 12 requests answered in order
+EXPECT ok       AUDIT SPLIT: commits at an epoch older than one already committed: 0
+EXPECT ok       SERVICE DNS: 12 requests; replies wrong 0, state after a reply wrong 0, UNCERTAIN 0, external effects 0 seen, missing 0, done twice 0
+EXPECT ok       PROMOTED: now RUNNING DNS.P1 at epoch 2
+EXPECT ok       PROMOTED: now RUNNING DNS.P1 at epoch 3
+EXPECT ok       crypto provider foreign.openssl.crypto
+EXPECT-NOT ok   FAIL
+EXPECT-NOT ok   JOB ERROR
+EXPECT-NOT ok   JOB ERROR (default)
+GRID SCENARIO PASS
