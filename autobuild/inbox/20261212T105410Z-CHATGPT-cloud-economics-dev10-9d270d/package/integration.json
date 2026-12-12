@@ -1,0 +1,77 @@
+{
+  "schema": "alchemy.autobuild.integration/0.3",
+  "package": {
+    "name": "cloud_economics",
+    "version": "0.1-dev10",
+    "kind": "oorexx"
+  },
+  "working_directory": ".",
+  "tests": [
+    {
+      "name": "native-forecast",
+      "argv": [
+        "bash",
+        "tests/qualify_forecast.sh"
+      ],
+      "timeout_seconds": 180
+    },
+    {
+      "name": "status-observer",
+      "argv": [
+        "python3",
+        "tests/test_migration_status.py"
+      ],
+      "timeout_seconds": 90
+    },
+    {
+      "name": "financial-evidence",
+      "argv": [
+        "python3",
+        "tests/test_financial_evidence.py"
+      ],
+      "timeout_seconds": 120
+    },
+    {
+      "name": "shell-syntax",
+      "argv": [
+        "bash",
+        "-n",
+        "tools/cloud-cost",
+        "tools/poll-providers",
+        "tests/run.sh"
+      ],
+      "timeout_seconds": 30
+    },
+    {
+      "name": "native-core",
+      "argv": [
+        "bash",
+        "tests/run.sh"
+      ],
+      "timeout_seconds": 900
+    },
+    {
+      "name": "estate-grid-scenario",
+      "argv": [
+        "bash",
+        "tests/emulator/run_emulator.sh"
+      ],
+      "timeout_seconds": 480,
+      "environment": {
+        "set": {
+          "REPO_ROOT": "${REPO_ROOT}",
+          "GRID_EMULATOR_ROOT": "${REPO_ROOT}/packages/rexxos_grid_emulator_v0.1-dev17"
+        },
+        "require_dirs": [
+          "GRID_EMULATOR_ROOT"
+        ]
+      }
+    }
+  ],
+  "publish": {
+    "tree": {
+      "source": ".",
+      "path": "packages/cloud_economics_v0.1-dev10"
+    }
+  }
+}
