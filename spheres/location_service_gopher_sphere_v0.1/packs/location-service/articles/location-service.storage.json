@@ -1,0 +1,33 @@
+{
+  "kind": "article",
+  "sphere": "location-service",
+  "id": "location-service.storage",
+  "version": "0.1",
+  "title": "Location storage provider, database selection and durability gates",
+  "section": "integration",
+  "authority": "architecture Tom Dyer; implementation proposal ChatGPT GPT-6",
+  "summary": "Logical world Place/Event/Geometry/Relationship/TimeRef records and operator/provenance/hash chain remain independent of physical database engine. Storage Fabric enforces lawful zoning, RTO2 manages live/backup; indexed Rexx/SQL and NoSQLServer providers must be compared with representative spatial and temporal workloads, not chosen by an old incomparable benchmark.",
+  "invariants": [
+    "The fastest database request requires same-host tests on spatial containment candidate filtering, (place_id,time) version lookup, append-only events, postcode lookup, range tile scans and concurrent revision CAS.",
+    "Keep NoSQLServer v0.93 columnar shadow draft PR141 unpromoted; sphere describes memory-port 9 vs 16 segment reads, not a measured latency win or approved durable backend.",
+    "Native NoSQLServer v0.92 rowid seek is not equal to durable scalable SQL; its writable SQLite implementation may snapshot whole database per statement.",
+    "Use `WorldStoreProvider` with capability discovery, transactional revision admission, `readAt`, `lookupByReference`, bounded `fetchTile`, lineage read and operator scoped writes; do not direct-couple domain classes to SQLite.",
+    "Persist immutable evidence with source version and license; do not write private zoned coordinates outside authorized storage zone.",
+    "An actual GridService state string is only the replica journal state: do not persist a national geometry catalogue by serializing it into every service reply.",
+    "Load high-resolution terrain and building geometry on demand near event sites; country/jurisdiction index requires full coverage and historical versions."
+  ],
+  "provenance": [
+    {
+      "artifact": "Rasen Falcon nosqlserver.columnar-v093",
+      "claim": "Draft v0.93 columnar source and unrun gates"
+    },
+    {
+      "artifact": "Rasen Falcon nosqlserver.sqlite-rowid-v092",
+      "claim": "NoSQLServer performance limitations and separate indexed Rexx/SQL"
+    },
+    {
+      "artifact": "Rasen Falcon emu.service",
+      "claim": "RTO2 resident service request replay and protection"
+    }
+  ]
+}
