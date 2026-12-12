@@ -1,0 +1,34 @@
+{
+  "kind": "article",
+  "id": "cloud-economics.grid-emulator-dev10",
+  "version": "0.3-dev10",
+  "sphere": "cloud-economics",
+  "title": "Portable Grid Emulator economic workload and residency qualification",
+  "section": "qualification",
+  "summary": "Cloud Economics provides an ordinary ooRexx GridJob that reports PAPER_ONLY aggregated modeled costs. The real Grid Emulator dev17 owns MI/MU placement, routing, failover, fencing and residency, including UK-RESIDENT refusal at non-UK MIs.",
+  "implementation_status": "EMULATOR_SCENARIO_SUBMITTED_NOT_YET_HOST_QUALIFIED",
+  "authority": "project-architecture",
+  "invariants": [
+    "Job API init(data,rows)/steps/zero/add/compute/report is implemented and checked under native r13938.",
+    "GridJob add is commutative/associative at NUMERIC DIGITS 30 for the fixture input; location and execution plan are not embedded in job code.",
+    "UK-RESIDENT is a mandatory grid label, not an economic score; US quotes cannot undo it.",
+    "Grid scenario KILL live, PROBE lawful/unlawful and EXPECT AUDIT demonstrate estate-level requirements only when the real emulator returns PASS.",
+    "Container-local class contract PASS is not a Grid Emulator scenario PASS; no claim of field or native XTP interop.",
+    "Neither the job class nor scenario buys resources, allocates leases or writes provider financial books."
+  ],
+  "procedure": [
+    "Use packages/rexxos_grid_emulator_v0.1-dev17 (actual estate package) with its own runtime dependencies.",
+    "Set REXX_BIN to ooRexx r13938 and REPO_ROOT to the estate checkout.",
+    "Run tests/emulator/run_emulator.sh from the dev10 source, requiring GRID SCENARIO PASS.",
+    "Check EXPECT AUDIT UK-RESIDENT items on non-UK MIs: 0, PROMOTED and no FAIL.",
+    "Retain stdout, exit code, revision and source digest as independent qualification evidence."
+  ],
+  "provenance": [
+    {
+      "artifact": "cloud_economics_v0.1-dev10.zip",
+      "sha256": "9d270d7ed2b69a711e68838b6b7e1ead528d431046cf43b147e255107ef72abb",
+      "member": "tests/emulator/cloud_economics.scn",
+      "claim": "Code and tests in Cloud Economics v0.1-dev10; conditional qualification boundaries remain explicit."
+    }
+  ]
+}

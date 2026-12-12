@@ -1,0 +1,49 @@
+{
+  "schema": "cloud.economics.sphere.provenance/0.3",
+  "sphere": "cloud-economics",
+  "source": {
+    "artifact": "cloud_economics_v0.1-dev10.zip",
+    "sha256": "9d270d7ed2b69a711e68838b6b7e1ead528d431046cf43b147e255107ef72abb",
+    "mode": "PAPER_ONLY",
+    "api": "cloud.economics.forecast-qualification/0.1"
+  },
+  "runtime": {
+    "interpreter": "Open Object Rexx 5.3.0 r13938",
+    "native_regression": "PASS",
+    "native_grid_job_interface": "PASS",
+    "grid_emulator_dev17_scenario": "SUBMITTED_NOT_EXECUTED_LOCALLY"
+  },
+  "tests": {
+    "planner": 22,
+    "financial_observer": 17,
+    "status_observer": 11,
+    "native_forecast": true,
+    "price_backtest_cli": true,
+    "native_authority_integrations": true
+  },
+  "upstream": {
+    "job_node_allocator": "0.6-network5 tested locally; newer versions not repinned",
+    "memory_fabric": "0.1-dev10",
+    "migratable_job": "0.2.2",
+    "generalized_compute_intentions": "0.1-dev3",
+    "instrumentation_mesh": "0.1-dev3",
+    "crypto": "RTO2 Grid dev13 SHA256 class"
+  },
+  "claims": {
+    "cloud_purchases": false,
+    "job_migration_execution": false,
+    "provider_invoice_authenticity": false,
+    "realized_savings": false,
+    "independent_grid_scenario_qualified": false
+  },
+  "source_files": [
+    "src/CloudForecastQualification.cls",
+    "src/CloudEconomics.cls",
+    "cli/cloud_cost.rex",
+    "cli/forecast_backtest.rex",
+    "tests/test_forecast_qualification.rex",
+    "tests/emulator/CloudEconomicGridJob.cls",
+    "tests/emulator/cloud_economics.scn",
+    "docs/ESTATE_EMULATOR_DEV10.md"
+  ]
+}

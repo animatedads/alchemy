@@ -1,0 +1,33 @@
+{
+  "kind": "article",
+  "id": "cloud-economics.forecast-walkforward-dev10",
+  "version": "0.3-dev10",
+  "sphere": "cloud-economics",
+  "title": "Walk-forward forecast qualification and economic scheduling gate",
+  "section": "architecture",
+  "summary": "Source-qualified ooRexx r13938 enhancement: fix lagging-mean projection so a constant-slope price trend does not collapse to persistence. Validate chronological held-out exact-horizon predictions against no-change baseline. A statistically credible opportunity is still not a purchase or capacity authority.",
+  "implementation_status": "IMPLEMENTED_NATIVE_QUALIFIED",
+  "authority": "project-architecture",
+  "invariants": [
+    "The source timestamp cutoff is an explicit argument; newer observations never train a past forecast.",
+    "Equal timestamp repeated or contradictory observations fail closed; current bound is 512 retained samples.",
+    "At least 10 observations and 5 held-out 1-hour folds; model MAE must improve >=5% over no-change persistence.",
+    "Predicted saving must exceed error MAE × job hours plus 5% of feasible execution cost before PAPER_HOLD.",
+    "No trained neural network, live tariff authenticity, price-booked capacity or live purchase permission is claimed.",
+    "No economics ranking reverses hard policy, WLU, allocator or zoning exclusion."
+  ],
+  "procedure": [
+    "Read docs/ESTATE_EMULATOR_DEV10.md and src/CloudForecastQualification.cls.",
+    "Run native tests/test_forecast_qualification.rex with r13938 and src path.",
+    "Run cloud-cost forecast-backtest OFFER_ID HISTORY.tsv EPOCH and inspect status, folds, MAEs, skill.",
+    "Use generated forecast only as advisory; failures preserve eligible execution instead of an unjustified hold."
+  ],
+  "provenance": [
+    {
+      "artifact": "cloud_economics_v0.1-dev10.zip",
+      "sha256": "9d270d7ed2b69a711e68838b6b7e1ead528d431046cf43b147e255107ef72abb",
+      "member": "src/CloudForecastQualification.cls",
+      "claim": "Code and tests in Cloud Economics v0.1-dev10; conditional qualification boundaries remain explicit."
+    }
+  ]
+}
