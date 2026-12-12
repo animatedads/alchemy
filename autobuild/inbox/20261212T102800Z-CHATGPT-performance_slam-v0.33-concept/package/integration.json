@@ -1,0 +1,17 @@
+{
+  "schema":"alchemy.autobuild.integration/0.3",
+  "package":{"name":"performance_slam","version":"0.33","kind":"oorexx"},
+  "working_directory":".",
+  "environment":{"set":{"REPO_ROOT":"${REPO_ROOT}"}},
+  "tests":[
+    {"name":"concept-emphasis-policy","argv":["sh","tests/run.sh"],"timeout_seconds":120},
+    {"name":"native-inter-slam-emphasis","argv":["sh","tests/run_native.sh"],"timeout_seconds":600},
+    {"name":"grid-emulator-emphasis-recovery","argv":["sh","tests/run_grid.sh"],"timeout_seconds":300}
+  ],
+  "publish":{"tree":{"source":".","path":"packages/performance_slam_v0.33"},"files":[
+    {"source":"sphere/packs/performance-slam/00-sphere-performance-slam.json","path":"spheres/performance_slam_sphere_v0.33/packs/performance-slam/00-sphere-performance-slam.json"},
+    {"source":"sphere/packs/performance-slam/01-access-policy-performance-slam.json","path":"spheres/performance_slam_sphere_v0.33/packs/performance-slam/01-access-policy-performance-slam.json"},
+    {"source":"sphere/packs/performance-slam/20-corpus-performance-slam.json","path":"spheres/performance_slam_sphere_v0.33/packs/performance-slam/20-corpus-performance-slam.json"},
+    {"source":"sphere/profiles/performance-slam.json","path":"spheres/performance_slam_sphere_v0.33/profiles/performance-slam.json"}
+  ]}
+}
