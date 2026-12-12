@@ -1,0 +1,25 @@
+{
+  "schema": "alchemy.autobuild.integration/0.3",
+  "package": {
+    "name": "nosqlserver_columnar",
+    "version": "0.93-dev4",
+    "kind": "oorexx"
+  },
+  "working_directory": ".",
+  "tests": [
+    {
+      "name": "nosqlserver-columnar-dev4-sql-engine-grid",
+      "argv": [
+        "sh",
+        "run_tests.sh"
+      ],
+      "timeout_seconds": 900
+    }
+  ],
+  "publish": {
+    "tree": {
+      "source": ".",
+      "path": "packages/nosqlserver_columnar_v0.93-dev4"
+    }
+  }
+}
