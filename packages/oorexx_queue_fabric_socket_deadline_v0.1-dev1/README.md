@@ -1,0 +1,6 @@
+# Queue Fabric bounded socket stream qualification dev1
+Architecture: Tom Dyer. Implementation and qualification: ChatGPT.
+
+Candidate stream adapter for the existing QueueSocketFramer; one injected monotonic deadline per connected socket. Nonblocking Socket messages, partial read/write handling, deadline recheck and clock-regression refusal. No raw socket routine calls, shell inside the application, wall-clock fallback, wire change or authentication change. The caller owns cleanup after a failed constructor and must close after any failed operation. No concurrent access to the same connected socket.
+
+Local ooRexx r13938: 48 assertions x5 on real loopback; the local fixture clock uses wall time explicitly as a test dependency, and the QueueSocketFramer was reconstructed from the accepted dev10 method source in the Library dev6 transport. The actual native monotonic provider and unmodified accepted dev10 framer are mandatory in the Autobuild test; not qualified locally in this increment. The existing monotonic binding and ABI metadata are reused from the earlier XTP deadline work. This is a standalone candidate, not yet connected to the live TCP listener/client or native XTP. Connect, DNS, crypto processing, service shutdown, receipt matching and failover still need integrated qualification. No field deployment.
