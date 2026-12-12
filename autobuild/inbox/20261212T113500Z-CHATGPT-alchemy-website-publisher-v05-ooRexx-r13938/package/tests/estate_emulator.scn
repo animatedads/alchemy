@@ -1,0 +1,27 @@
+# Website Publisher native read-only candidate admission under RexxOS Grid.
+# All service objects restricted to UK; a US probe must be denied at the hub.
+# No deployment, external effect, authentication bypass or production release.
+MU MU-LON uk-london
+MU MU-MAN uk-manchester
+MU MU-GLA uk-glasgow
+MU MU-NYC us-newyork
+MI MI1 MU-LON
+MI MI2 MU-MAN
+MI MI3 MU-NYC
+LINK MU-LON MU-MAN
+LINK MU-LON MU-GLA
+LINK MU-MAN MU-GLA
+LINK MU-LON MU-NYC
+LINK MU-MAN MU-NYC
+LINK MU-GLA MU-NYC
+SERVICE PUBLISHER uk-london CmsPublisherGridService.cls CmsPublisherGridService publisher_requests.txt UK-RESIDENT client=MU-GLA
+AT PUBLISHER.P1 r3:committed KILL @live
+AFTER 3 PROBE-CALL PUBLISHER MU-NYC
+TIMEOUT 180
+EXPECT SERVING PUBLISHER.P1 UK-RESIDENT
+EXPECT REFUSED REQ PUBLISHER.P1 UK-RESIDENT from PROBE.MU-NYC
+EXPECT DUPLICATE PUBLISHER.P1 request r3
+EXPECT PASS PUBLISHER UK-RESIDENT service: 6 requests answered in order
+EXPECT AUDIT UK-RESIDENT items on non-UK MIs: 0
+EXPECT-NOT FAIL
+EXPECT-NOT COMMIT REFUSED

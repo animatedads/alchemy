@@ -1,0 +1,50 @@
+{
+  "schema": "alchemy.autobuild.integration/0.3",
+  "package": {
+    "name": "alchemy_website_publisher",
+    "version": "0.5-dev1",
+    "kind": "oorexx"
+  },
+  "working_directory": ".",
+  "environment": {
+    "set": {}
+  },
+  "tests": [
+    {
+      "name": "native_r13938_candidate_stage_preview",
+      "argv": [
+        "bash",
+        "tests/run_native.sh"
+      ],
+      "timeout_seconds": 300
+    },
+    {
+      "name": "publisher_js_syntax",
+      "argv": [
+        "node",
+        "--check",
+        "publisher.js"
+      ],
+      "timeout_seconds": 30
+    },
+    {
+      "name": "rexxos_grid_dev17_residency_failover",
+      "argv": [
+        "bash",
+        "tests/run_estate_emulator.sh"
+      ],
+      "timeout_seconds": 600,
+      "environment": {
+        "set": {
+          "REPO_ROOT": "${REPO_ROOT}"
+        }
+      }
+    }
+  ],
+  "publish": {
+    "tree": {
+      "source": ".",
+      "path": "packages/alchemy_website_publisher_v0.5-dev1"
+    }
+  }
+}
