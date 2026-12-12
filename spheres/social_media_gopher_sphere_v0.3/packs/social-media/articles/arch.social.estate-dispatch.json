@@ -1,0 +1,57 @@
+{
+  "kind": "article",
+  "id": "arch.social.estate-dispatch",
+  "version": "0.3",
+  "sphere": "social-media",
+  "title": "Dev8 durable dispatch-reservation seam and estate emulator qualification",
+  "summary": "The authenticated platform adapter is not callable without a successful atomic dispatch reservation; a proper estate lease epoch/journal implementation is still pending. The Grid emulator exercises the platform external-effect contract with site loss and lawful zones.",
+  "authority": "project-authoritative",
+  "invariants": [
+    "SocialDispatchFence.reserve(request, checkpoint) is required before SocialAdapter.dispatch; missing fence denies by default.",
+    "The built-in SocialTestDispatchFence is single-process test-only; never use it for live services or treat it as a distributed lock.",
+    "The actual estate must enforce MI lease epoch, partition-safe claim, Storage/Queue journal durability and lawful zones before outward side effects.",
+    "Grid SERVICE fixture exposes state and declares effects(publish) as EXTERNAL, so an uncertain outward effect is never blindly replayed.",
+    "The emulator scenario is mandatory at Autobuilder acceptance; local fixture tests alone are not a pass of the Grid emulator.",
+    "No real provider credentials, outbound HTTP, ads spend, LDAP binding or production crash-safe lease are implemented."
+  ],
+  "procedure": [
+    "Run ooRexx 5.3.0 r13938 core test suite (the old RESULT variable test was repaired).",
+    "Configure SocialDispatchGuard(authority,resolver,policy,journal,fence) with an estate-backed atomic reservation, never the test fence.",
+    "Run estate emulator dev17 with estate/social_grid.scn and require GRID SCENARIO PASS; enforce UK residency, UNCERTAIN without replay, and site failover.",
+    "Keep publication authority and account/surface capability checks independently live and current."
+  ],
+  "provenance": [
+    {
+      "artifact": "oorexx_social_media_v0.1-dev8.zip",
+      "sha256": "1f4c272c61e127ba125b2e983b3c4d2875aebfaced1c98360b2199b881ccd8e0",
+      "member": "docs/DEV8_ESTATE_DISPATCH.md",
+      "line_start": 1,
+      "line_end": 30,
+      "claim": "Dispatch fence and RESULT regression"
+    },
+    {
+      "artifact": "oorexx_social_media_v0.1-dev8.zip",
+      "sha256": "1f4c272c61e127ba125b2e983b3c4d2875aebfaced1c98360b2199b881ccd8e0",
+      "member": "src/SocialAdapterContract.cls",
+      "line_start": 55,
+      "line_end": 115,
+      "claim": "Abstract and test-only reservation fences"
+    },
+    {
+      "artifact": "oorexx_social_media_v0.1-dev8.zip",
+      "sha256": "1f4c272c61e127ba125b2e983b3c4d2875aebfaced1c98360b2199b881ccd8e0",
+      "member": "estate/social_grid.scn",
+      "line_start": 1,
+      "line_end": 20,
+      "claim": "UK-resident Grid SERVICE scenario"
+    },
+    {
+      "artifact": "oorexx_social_media_v0.1-dev8.zip",
+      "sha256": "1f4c272c61e127ba125b2e983b3c4d2875aebfaced1c98360b2199b881ccd8e0",
+      "member": "tests/dispatch_fence.rex",
+      "line_start": 1,
+      "line_end": 31,
+      "claim": "Competing-MI reservation assertions"
+    }
+  ]
+}
