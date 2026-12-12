@@ -6,25 +6,25 @@ main:
   inst='Study TV._googlecast._tcp.local'
   host='study.local'
   ptr=.MdnsRecord~new(svc,.MdnsRecordType~PTR,1,120,inst)
-  result=collector~ingestMessage(single(ptr))
-  call assert result~items=0,'PTR alone is not a complete service'
+  discoveredServices=collector~ingestMessage(single(ptr))
+  call assert discoveredServices~items=0,'PTR alone is not a complete service'
   sd=.directory~new
   sd['priority']=0; sd['weight']=0; sd['port']=8009; sd['target']=host
   srv=.MdnsRecord~new(inst,.MdnsRecordType~SRV,1,120,sd)
-  result=collector~ingestMessage(single(srv))
-  call assert result~items=1,'SRV completes named service'
-  call assert result[1]~host=host,'target preserved'
+  discoveredServices=collector~ingestMessage(single(srv))
+  call assert discoveredServices~items=1,'SRV completes named service'
+  call assert discoveredServices[1]~host=host,'target preserved'
   txt=.directory~new; txt['fn']='Study TV'; txt['md']='Chromecast'
-  result=collector~ingestMessage(single(.MdnsRecord~new(inst,.MdnsRecordType~TXT,1,120,txt)))
-  call assert result[1]~friendlyName='Study TV','late TXT merged'
+  discoveredServices=collector~ingestMessage(single(.MdnsRecord~new(inst,.MdnsRecordType~TXT,1,120,txt)))
+  call assert discoveredServices[1]~friendlyName='Study TV','late TXT merged'
   addr='c0a80164'x
-  result=collector~ingestMessage(single(.MdnsRecord~new(host,.MdnsRecordType~A,1,120,'192.168.1.100',addr)))
-  call assert result[1]~primaryAddress='192.168.1.100','late IPv4 merged'
+  discoveredServices=collector~ingestMessage(single(.MdnsRecord~new(host,.MdnsRecordType~A,1,120,'192.168.1.100',addr)))
+  call assert discoveredServices[1]~primaryAddress='192.168.1.100','late IPv4 merged'
   call assert collector~recordCount=4,'four unique records'
   collector~ingestMessage(single(.MdnsRecord~new(host,.MdnsRecordType~A,1,120,'192.168.1.100',addr)))
   call assert collector~recordCount=4,'duplicate coalesced'
-  result=collector~ingestMessage(single(.MdnsRecord~new(inst,.MdnsRecordType~SRV,1,0,sd)))
-  call assert result~items=0,'goodbye SRV removes service'
+  discoveredServices=collector~ingestMessage(single(.MdnsRecord~new(inst,.MdnsRecordType~SRV,1,0,sd)))
+  call assert discoveredServices~items=0,'goodbye SRV removes service'
   collector~reset
   call assert collector~recordCount=0,'reset discards unaged records'
   say 'PASS Chromecast split-response discovery collector'
