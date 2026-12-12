@@ -1,0 +1,24 @@
+{
+  "kind": "article",
+  "id": "jdorfx-bsf.r13938-native",
+  "sphere": "jdorfx-bsf",
+  "version": "0.3",
+  "title": "ooRexx r13938: native argument activation and GC regression",
+  "summary": "Real ooRexx 5.3.0 r13938 extracted from the 10 Dec 2026 Ubuntu 24.04 x86_64 Debian package executes the native EXTERNAL-method fixture. Failed native argument send returns CheckCondition=1; a forced GC survives; a later SYNTAX 88.922 is delivered. LOCAL_PASS on 2026-12-12; Java bridge and other crash types untested.",
+  "invariants": [
+    "Regression compiles native oorexxapi.h fixture, then calls a Rexx program using the same r13938 librexx library.",
+    "Coredumps disabled and per-run timeout enforced.",
+    "No upstream fix status claim is made solely from a local binary test."
+  ],
+  "related": [
+    "jdorfx-bsf.current",
+    "jdorfx-bsf.remaining-gates"
+  ],
+  "provenance": [
+    {
+      "repository": "animatedads/alchemy",
+      "path": "autobuild/inbox/20261212T121500Z-CHATGPT-jdorfx-bsf-estate-witness-r13938-d8a671/package/qualification/LOCAL_20261212.txt",
+      "claim": "Native regression result captured using supplied r13938 Debian package"
+    }
+  ]
+}
