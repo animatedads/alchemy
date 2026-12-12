@@ -1,0 +1,24 @@
+{
+  "kind": "article",
+  "id": "notnotes.signing",
+  "sphere": "notnotes",
+  "version": "0.3",
+  "section": "signing",
+  "title": "Detached Ed25519 evidence, native-required Foreign Runtime",
+  "authority": "project-artifact",
+  "summary": "Dev20 adds canonical detached signature evidence via shared Crypto v0.8.5/Runtime Reference v0.4/Foreign Runtime v0.22.6 without substituting the Boolean SIGN workflow.",
+  "body": "2026-12-07. NotNotes dev20 source candidate reuses existing shared Crypto Ed25519 keypair/sign/verify, SHA-256, HMAC-SHA-512 and SipHash-128 through foreign.openssl.crypto. The new NotNotesDetachedSignature class signs storeId/documentId/revision/document SHA256/authenticated actor/decision/issuedAt/keyId in an unambiguous byte-length and hex canonical record. Default NATIVE_REQUIRED refuses when no reference switch; explicit REFERENCE_TEST is solely for portable differential vectors. Tests use existing with_crypto_provider.rex and require completed Foreign Runtime operations without fallback. SHA-256/SHA-512, Ed25519, RSA, ChaCha20, HMAC-SHA-512 and SipHash have shared portable+foreign implementations. MD5 is legacy and unsuitable for signing; experimental Ed448 is not a production signature. Most importantly, the existing MiniNotesApp~approval('SIGN') is BOOLEAN only, not cryptographic, and the fixed demo reviewer prevents secure user approval. This module is detached evidence infrastructure only. Host must bind authenticated SecurityManager actor and exact method permission, zonal store policy, trusted signing key and revocation, atomic proof+revision persistence and audit. No live mutation is exposed, no migration or document identity fix claimed.",
+  "invariants": [
+    "Crypto primitives must come from the shared Crypto/Foreign Runtime provider; do not copy algorithms into NotNotes.",
+    "Actual native provider completions must be measured; installed provider alone is insufficient.",
+    "A MAC is not a digital signature and verification does not grant permission.",
+    "A detached proof must not be described as a durable approval until committed atomically with the document revision.",
+    "The old SIGN Boolean must not be treated as cryptographic proof.",
+    "No untrusted UI, client-provided actor or raw signer secret may authorise mutation."
+  ],
+  "related": [
+    "notnotes.security",
+    "notnotes.recovery",
+    "ref.notnotes.authority"
+  ]
+}
