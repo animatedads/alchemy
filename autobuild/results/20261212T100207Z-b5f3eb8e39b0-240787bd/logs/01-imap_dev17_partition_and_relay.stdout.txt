@@ -1,0 +1,89 @@
+Open Object Rexx Version 5.3.0 r13762
+Build date: Dec  3 2026
+Addressing mode: 64
+Copyright (c) 1995, 2004 IBM Corporation. All rights reserved.
+Copyright (c) 2005-2026 Rexx Language Association. All rights reserved.
+This program and the accompanying materials are made available under the terms
+of the Common Public License v1.0 which accompanies this distribution or at
+https://www.oorexx.org/license.html
+RUN majority with accepted grid dev17 and membership storage dev1
+EXPECT ok       TRAP MAIL.P1 call r6 phase committed
+EXPECT ok       PARTITION MU-LON MU-EDI | MU-MAN MU-CAR MU-BRS MU-GLA MU-US
+EXPECT ok       MI1       UK  QUORUM LOST: sees 2 of 5 MUs
+EXPECT ok       MI2       UK  PROMOTED: now RUNNING MAIL.P1 at epoch 2
+EXPECT ok       DUPLICATE MAIL.P1 request r6
+EXPECT ok       MI1       UK  STALE
+EXPECT ok       LOADED MAIL.P1
+EXPECT ok       REFUSED REQ MAIL.P1 UK-RESIDENT from PROBE.MU-US
+EXPECT ok       SERVICE OBJECTS MAIL: 1 objects, each at 2 lawful sites with the right digest: 1
+EXPECT ok       counting a destroyed incarnation: 0
+EXPECT ok       PASS MAIL UK-RESIDENT service: 16 requests answered in order
+EXPECT ok       0 UNCERTAIN, not repeated; no external effect twice
+EXPECT ok       AUDIT SPLIT: commits at an epoch older than one already committed: 0
+EXPECT ok       AUDIT UK-RESIDENT items on non-UK MIs: 0
+EXPECT-NOT ok   FAIL
+EXPECT-NOT ok   COMMIT REFUSED
+EXPECT-NOT ok   JOB ERROR (default)
+GRID SCENARIO PASS
+GRID SCENARIO PASS
+20261212 10:02:55.073 GRID          AUDIT SPLIT: commits at an epoch older than one already committed: 0
+20261212 10:02:55.040 GRID          SERVICE OBJECTS MAIL: 1 objects, each at 2 lawful sites with the right digest: 1; admissions 9, counting a destroyed incarnation: 0
+20261212 10:02:55.041 GRID          PASS MAIL UK-RESIDENT service: 16 requests answered in order, each reply and the state after it equal to the reference; 0 UNCERTAIN, not repeated; no external effect twice; the client waited 7.9 s
+20261212 10:02:55.041 GRID          PASS MAIL UK-RESIDENT service: 16 requests answered in order, each reply and the state after it equal to the reference; 0 UNCERTAIN, not repeated; no external effect twice; the client waited 7.9 s
+20261212 10:02:55.066 GRID          AUDIT UK-RESIDENT items on non-UK MIs: 0; residency refusals at the hub: 1
+PASS IMAP majority
+RUN minority with accepted grid dev17 and membership storage dev1
+EXPECT ok       TRAP MAIL.P1 call r4 phase stored
+EXPECT ok       MI1       UK  QUORUM LOST: sees 2 of 5 MUs
+EXPECT ok       MI1       UK  QUORUM BACK
+EXPECT ok       REFUSED REQ MAIL.P1 UK-RESIDENT from PROBE.MU-US
+EXPECT ok       SERVICE OBJECTS MAIL: 1 objects, each at 2 lawful sites with the right digest: 1
+EXPECT ok       counting a destroyed incarnation: 0
+EXPECT ok       PASS MAIL UK-RESIDENT service: 16 requests answered in order
+EXPECT ok       0 UNCERTAIN, not repeated; no external effect twice
+EXPECT ok       AUDIT SPLIT: commits at an epoch older than one already committed: 0
+EXPECT ok       AUDIT UK-RESIDENT items on non-UK MIs: 0
+EXPECT-NOT ok   PROMOTED
+EXPECT-NOT ok   FAIL
+EXPECT-NOT ok   COMMIT REFUSED
+EXPECT-NOT ok   JOB ERROR (default)
+GRID SCENARIO PASS
+GRID SCENARIO PASS
+20261212 10:03:26.091 GRID          AUDIT SPLIT: commits at an epoch older than one already committed: 0
+20261212 10:03:26.089 GRID          SERVICE OBJECTS MAIL: 1 objects, each at 2 lawful sites with the right digest: 1; admissions 9, counting a destroyed incarnation: 0
+20261212 10:03:26.089 GRID          PASS MAIL UK-RESIDENT service: 16 requests answered in order, each reply and the state after it equal to the reference; 0 UNCERTAIN, not repeated; no external effect twice
+20261212 10:03:26.089 GRID          PASS MAIL UK-RESIDENT service: 16 requests answered in order, each reply and the state after it equal to the reference; 0 UNCERTAIN, not repeated; no external effect twice
+20261212 10:03:26.091 GRID          AUDIT UK-RESIDENT items on non-UK MIs: 0; residency refusals at the hub: 1
+PASS IMAP minority
+RUN relay with accepted grid dev17 and membership storage dev1
+EXPECT ok       TRAP MAIL.P1 call r4 phase ack1
+EXPECT ok       KILL SITE uk-bristol
+EXPECT ok       NO ROUTE MU-GLA -> MU-
+EXPECT ok       HEAL MU-GLA <-> MU-CAR
+EXPECT ok       TRAP MAIL.P1 call r6 phase committed
+EXPECT ok       LOADED MAIL.P1
+EXPECT ok       DUPLICATE MAIL.P1 request r6
+EXPECT ok       frames through an MU unlawful for their label: 0
+EXPECT ok       REFUSED REQ MAIL.P1 UK-RESIDENT from PROBE.MU-ATL
+EXPECT ok       SERVICE OBJECTS MAIL: 1 objects, each at 2 lawful sites with the right digest: 1
+EXPECT ok       counting a destroyed incarnation: 0
+EXPECT ok       PASS MAIL UK-RESIDENT service: 16 requests answered in order
+EXPECT ok       0 UNCERTAIN, not repeated; no external effect twice
+EXPECT ok       AUDIT SPLIT: commits at an epoch older than one already committed: 0
+EXPECT ok       AUDIT UK-RESIDENT items on non-UK MIs: 0
+EXPECT-NOT ok   FAIL
+EXPECT-NOT ok   COMMIT REFUSED
+EXPECT-NOT ok   JOB ERROR (default)
+GRID SCENARIO PASS
+GRID SCENARIO PASS
+20261212 10:03:59.297 GRID          AUDIT SPLIT: commits at an epoch older than one already committed: 0
+20261212 10:03:59.296 GRID          SERVICE OBJECTS MAIL: 1 objects, each at 2 lawful sites with the right digest: 1; admissions 9, counting a destroyed incarnation: 0
+20261212 10:03:59.297 GRID          PASS MAIL UK-RESIDENT service: 16 requests answered in order, each reply and the state after it equal to the reference; 0 UNCERTAIN, not repeated; no external effect twice; the client waited 15.4 s
+20261212 10:03:59.297 GRID          PASS MAIL UK-RESIDENT service: 16 requests answered in order, each reply and the state after it equal to the reference; 0 UNCERTAIN, not repeated; no external effect twice; the client waited 15.4 s
+20261212 10:03:59.297 GRID          AUDIT UK-RESIDENT items on non-UK MIs: 0; residency refusals at the hub: 1
+20261212 10:03:59.297 GRID          AUDIT RELAYS: MU-ATL=1(-) MU-BRS=24(UK-RESIDENT) MU-CAR=91(UK-RESIDENT); frames through an MU unlawful for their label: 0
+20261212 10:03:27.741 GRID          AT MAIL.P1 call r4 phase ack1: KILL SITE uk-bristol (trap set; GRID_SEED=59416)
+20261212 10:03:35.307 GRID          TRAP MAIL.P1 call r4 phase ack1 in MI1: firing KILL SITE uk-bristol
+20261212 10:03:35.308 GRID      UK  KILL SITE uk-bristol (by trap): bulldozer through MU-BRS: gone at once:; 0 frame(s) in flight lost; no shutdown, no checkpoint, no flush
+20261212 10:03:46.010 MU-GLA        HEAL MU-GLA <-> MU-CAR  (by timer)
+PASS IMAP relay

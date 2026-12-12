@@ -1,0 +1,50 @@
+MODE processes noshell memory 768
+MU MU-LON uk-london
+MU MU-MAN uk-manchester
+MU MU-EDI uk-edinburgh
+MU MU-GLA uk-glasgow
+MU MU-CAR uk-cardiff
+MU MU-BRS uk-bristol
+MU MU-ATL us-atlanta
+MI MI1 MU-LON
+MI MI2 MU-MAN
+MI MI3 MU-EDI
+STORAGE MU-LON
+STORAGE MU-MAN
+STORAGE MU-EDI
+STORAGE MU-ATL
+LINK MU-LON MU-BRS
+LINK MU-MAN MU-BRS
+LINK MU-EDI MU-BRS
+LINK MU-GLA MU-BRS
+LINK MU-LON MU-CAR
+LINK MU-MAN MU-CAR
+LINK MU-EDI MU-CAR
+LINK MU-GLA MU-CAR
+LINK MU-LON MU-ATL
+LINK MU-MAN MU-ATL
+LINK MU-EDI MU-ATL
+LINK MU-GLA MU-ATL
+SERVICE MAIL uk-london ImapStorageMembershipService.cls ImapStorageMembershipService requests.txt UK-RESIDENT client=MU-GLA grant=ImapMembershipService.cls
+AT MAIL.P1 r4:ack1 KILL SITE uk-bristol
+AT MAIL.P1 r5:replied CUT MU-GLA MU-CAR 8
+AT MAIL.P1 r6:committed KILL SITE @site
+AFTER 2 PROBE-CALL MAIL MU-ATL
+TIMEOUT 240
+EXPECT TRAP MAIL.P1 call r4 phase ack1
+EXPECT KILL SITE uk-bristol
+EXPECT NO ROUTE MU-GLA -> MU-
+EXPECT HEAL MU-GLA <-> MU-CAR
+EXPECT TRAP MAIL.P1 call r6 phase committed
+EXPECT LOADED MAIL.P1
+EXPECT DUPLICATE MAIL.P1 request r6
+EXPECT frames through an MU unlawful for their label: 0
+EXPECT REFUSED REQ MAIL.P1 UK-RESIDENT from PROBE.MU-ATL
+EXPECT SERVICE OBJECTS MAIL: 1 objects, each at 2 lawful sites with the right digest: 1
+EXPECT counting a destroyed incarnation: 0
+EXPECT PASS MAIL UK-RESIDENT service: 16 requests answered in order
+EXPECT 0 UNCERTAIN, not repeated; no external effect twice
+EXPECT AUDIT SPLIT: commits at an epoch older than one already committed: 0
+EXPECT AUDIT UK-RESIDENT items on non-UK MIs: 0
+EXPECT-NOT FAIL
+EXPECT-NOT COMMIT REFUSED
