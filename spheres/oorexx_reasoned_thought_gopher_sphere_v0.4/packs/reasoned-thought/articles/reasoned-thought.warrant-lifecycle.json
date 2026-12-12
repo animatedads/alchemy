@@ -1,0 +1,36 @@
+{
+  "kind": "article",
+  "id": "reasoned-thought.warrant-lifecycle",
+  "version": "0.4",
+  "sphere": "reasoned-thought",
+  "title": "Bind warrant consumption to exact proposition meaning and revision",
+  "summary": "The optional WarrantLifecycle candidate extends the accepted evidence admission audit with a host-owned, in-memory lifecycle. Exact source and regression passed 25/25 independently on r13196 and r13938. Candidate dev5 carries forward dev4 including judgment-anchor and Grid launcher qualification. Estate acceptance remains a separate gate.",
+  "authority": "project-qualification / component source scope",
+  "invariants": [
+    "A warrant bound to a target ID is not transferable to altered proposition text or a changed policy revision. A trusted host assigns and maintains the revision token; the class cannot verify its meaning.",
+    "Consume only after every record has passed exact admission, lifecycle and live claim checks. A rejected batch leaves pending ledger entries unchanged.",
+    "Withdrawal preserves consumption history and prevents future use in this instance. It does not automatically retract grounds or establish their falsity.",
+    "Keep snapshots and authority under host control. No durable or cross-instance replay protection, authentication, transactional ThoughtNetwork projection, or raw API enforcement is claimed.",
+    "A failed downstream projection after consumption requires reconciliation, not blind retry. No migration of existing consumers is included."
+  ],
+  "procedure": [
+    "Construct WarrantLifecycle from independently verified grant records and binding triples [warrant ID, exact proposition text, policy revision]. Pass model proposals and a trusted live snapshot [target ID, exact proposition text, policy revision] to consume.",
+    "Require approved and CONSUMED before projecting returned records. Inspect returns a detached lifecycle snapshot. Withdraw marks the warrant without clearing consumption history.",
+    "Run sh tests/run_warrant_lifecycle.sh in the dev5 package. Check the exact runtime receipt autobuild/receipts/20261212T132900Z-CHATGPT-oorexx_reasoned_thought-v0.2-dev5-lifecycle.json before consuming accepted dev5.",
+    "Do not mistake the existing Grid launcher transport-only test for an estate emulator scenario."
+  ],
+  "provenance": [
+    {
+      "artifact": "animatedads/alchemy@9cb5ccd55eb265f1b7577d85ff114e7f0520eecd:autobuild/inbox/20261212T132900Z-CHATGPT-oorexx_reasoned_thought-v0.2-dev5-lifecycle/package/src/WarrantLifecycle.cls",
+      "sha256": "6427f7f34265ab4d1417c5665e358ed5d6e8c3a4fff25c622e38da4e43ea37f3",
+      "member": "src/WarrantLifecycle.cls",
+      "claim": "Exact locally tested class, Git blob b6b34cbaa9344ccd02ada1c270a88309c5c31f4e"
+    },
+    {
+      "artifact": "animatedads/alchemy@9cb5ccd55eb265f1b7577d85ff114e7f0520eecd:autobuild/inbox/20261212T132900Z-CHATGPT-oorexx_reasoned_thought-v0.2-dev5-lifecycle/package/tests/test_warrant_lifecycle_gpt6.rex",
+      "sha256": "6ae30c2be040316795eb8776e83804b5d1edb0a363e7aaebf58fb588f6d2c64b",
+      "member": "tests/test_warrant_lifecycle_gpt6.rex",
+      "claim": "25 assertions passed on both interpreter revisions, Git blob b135e41e7b39bdce30c2dbe3eca3f8bafa7d3411"
+    }
+  ]
+}
