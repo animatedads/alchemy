@@ -1,0 +1,28 @@
+{
+  "kind":"article",
+  "id":"aircraft-acoustic.emulator-qualification",
+  "version":"0.4",
+  "sphere":"aircraft-acoustic-geolocation",
+  "title":"GridEmulator dev17 scenarios — UK residency, live takeover and reproducible ooRexx",
+  "summary":"The WGS84 v0.2 package includes a real Grid job with the platform init/steps/zero/add/compute/report ABI, and two scenarios for UK-RESIDENT zoning and killed-live RTO2 backup promotion. Its mandatory Autobuilder test runs the accepted estate GridEmulator; source presence, local class unit tests and scenario text are not emulated FIELD_PASS.",
+  "invariants":[
+    "GridAircraftJob executes the same Wgs84Trajectory.cls WGS84 projection as the standalone adapter: no duplicate maths implementation, no Python subprocess or raw private recordings.",
+    "GridEmulator v0.1-dev17 controls legal placement, relay, replication, epoch fencing and the UK-RESIDENT audit. Application code must never emulate its own policy or report virtual microphones as observations.",
+    "Real Grid scenario RESULT is PASS only if the process exit is zero, the literal GRID SCENARIO PASS appears and every EXPECT/EXPECT-NOT and UK-residency audit is satisfied.",
+    "A disappearing live must be replaced by a lawful UK MI; a non-UK MI must never receive UK-RESIDENT source rows. No scenario transports the actual Paphos apartment receiver or source audio.",
+    "The build host uses accepted Alchemy main providers and actual ooRexx; a missing emulator or native runtime is BLOCKED/FAIL rather than skipped."
+  ],
+  "procedure":[
+    "Read sphere rexxos-grid-emulator v0.1-dev17 articles emu.run, emu.jobs, emu.grants, emu.residency and emu.virtual for the platform contracts.",
+    "The local source test sh run_tests.sh proves .Package~new dynamic class loading, additive replay and strict token admission on ooRexx r13938.",
+    "On an estate runner with ALCHEMY_REPO_ROOT set to accepted main, run sh tests/emulator/run_grid_scenarios.sh. It runs examples/grid_residency.scn and examples/grid_failover.scn, never a substitute stub.",
+    "Verify the Grid RUN receipt and attached log, preserve transcript/exit/command, and identify the actual runtime revision and provider set.",
+    "Run an independent host test from CODEX-PC to reproduce the control-byte negatives and grid RTO2 scenarios. Leave private SQLite/FC/FD evidence inside its lawful zone.",
+    "Do not mark the aircraft/audio match FIELD_PASS without source-pinned original media PTS and a qualified barometric-to-ellipsoid conversion or geometric altitude authority."
+  ],
+  "provenance":[
+    {"artifact":"animatedads/alchemy","member":"packages/rexxos_grid_emulator_v0.1-dev17/bin/grid-emulator.rex","claim":"Scenario language and expected result exit semantics"},
+    {"artifact":"animatedads/alchemy","member":"packages/oorexx_aircraft_wgs84_adapter_v0.2/examples/GridAircraftJob.cls","claim":"Actual arithmetic executing through emulator job ABI"},
+    {"artifact":"animatedads/alchemy","member":"packages/oorexx_aircraft_wgs84_adapter_v0.2/tests/emulator/run_grid_scenarios.sh","claim":"Mandatory real scenario tests against accepted emulator"}
+  ]
+}
