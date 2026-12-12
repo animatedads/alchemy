@@ -1,4 +1,4 @@
-# SPASH Ogg page catalogue, sparse waypoints and source-bound sidecar — v0.3
+# SPASH Ogg page catalogue, sparse waypoints and source-bound sidecar — v0.4
 
 Architecture: Tom Dyer. Implementation and qualification script: ChatGPT GPT-6.
 
@@ -33,3 +33,7 @@ Class `src/SpashOggIndexSnapshot.cls` serializes the complete structural sparse 
 `tests/test_snapshot.rex` exercises synthetic multiple logical streams and a virtual 1 GiB+ recording: no source reads on restore or further hot lookups, and a compact text payload. Seven additional negative cases cover malformed text, alternate source identity, changed length, point count, trailing bytes, out-of-range offsets and source mutation after restore. The snapshot still encodes only Ogg **page candidates**, never certified codec/preroll access points; decoding must use the native libav provider and independent PCM timing validation.
 
 v0.2 and v0.3 are separate immutable Autobuilder submissions. Their qualification states are determined only by their respective receipts, never by a PR source commit.
+
+## v0.4 ooRexx execution-state hygiene
+
+The class-level scan uses `indexObject`, never the special ooRexx variable `RESULT`, so nested message invocations cannot replace the reference held by the application. The immutable v0.2/v0.3 submissions are not modified; v0.4 is a new complete source/test package. Its native ooRexx PASS status must be established by a v0.4 Autobuilder receipt. All previous version results remain separate.
