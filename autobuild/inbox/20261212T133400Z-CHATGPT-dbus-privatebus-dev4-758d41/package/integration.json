@@ -1,0 +1,53 @@
+{
+  "schema": "alchemy.autobuild.integration/0.2",
+  "package": {
+    "name": "oorexx_dbus_native_qualifier",
+    "version": "0.1-dev4",
+    "kind": "oorexx"
+  },
+  "working_directory": ".",
+  "environment": {
+    "set": {},
+    "prepend_path": []
+  },
+  "tests": [
+    {
+      "name": "native_ooRexx_abi",
+      "argv": [
+        "sh",
+        "run_tests.sh"
+      ],
+      "timeout_seconds": 120
+    },
+    {
+      "name": "native_private_bus_method",
+      "argv": [
+        "sh",
+        "tests/run_private_bus.sh"
+      ],
+      "timeout_seconds": 120
+    },
+    {
+      "name": "real_grid_native_abi_mi",
+      "argv": [
+        "sh",
+        "tests/run_grid.sh"
+      ],
+      "timeout_seconds": 180
+    },
+    {
+      "name": "real_grid_native_private_bus_mi",
+      "argv": [
+        "sh",
+        "tests/run_grid_bus.sh"
+      ],
+      "timeout_seconds": 180
+    }
+  ],
+  "publish": {
+    "tree": {
+      "source": ".",
+      "path": "packages/oorexx_dbus_native_qualifier_v0.1-dev4"
+    }
+  }
+}
