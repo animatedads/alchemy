@@ -1,0 +1,48 @@
+10:41:29.945 GRID          CLOCK REAL source HOST:grid-emulator (UNVERIFIED), now 1797072089-1797072090 POSIX
+10:41:29.953 GRID          scenario location_service.scn, crypto provider foreign.openssl.crypto
+10:41:29.953 MU-LON    UK  MU up at uk-london
+10:41:29.953 MU-MAN    UK  MU up at uk-manchester
+10:41:29.953 MU-EDI    UK  MU up at uk-edinburgh
+10:41:29.953 MU-NYC    US  MU up at us-newyork
+10:41:29.954 MU-GLA    UK  MU up at uk-glasgow
+10:41:29.955 GRID          AT LOCATION.P1 call r10 phase committed: KILL @live (trap set; GRID_SEED=81097)
+10:41:30.007 MI1       UK  ALIVE at uk-london in MU-LON, incarnation 1, service address MI.MI1, crypto foreign.openssl.crypto
+10:41:30.059 MI2       UK  ALIVE at uk-manchester in MU-MAN, incarnation 1, service address MI.MI2, crypto foreign.openssl.crypto
+10:41:30.110 MI3       UK  ALIVE at uk-edinburgh in MU-EDI, incarnation 1, service address MI.MI3, crypto foreign.openssl.crypto
+10:41:30.161 MI4       US  ALIVE at us-newyork in MU-NYC, incarnation 1, service address MI.MI4, crypto foreign.openssl.crypto
+10:41:31.558 CLI.LOCAT UK  SUBMIT service LocationGridService as UK-RESIDENT, name SVC.LOCATION, from uk-london, to placer MI1; 20 requests to follow
+10:41:31.563 MI1       UK  PLACE LOCATION.P1 UK-RESIDENT live MI1 (uk-london) backup MI2 (uk-manchester)
+10:41:31.564 MI1       UK  SERVING LOCATION.P1 UK-RESIDENT (resident service: a request is journalled to the backup before its reply), backup MI2
+10:41:31.665 MI2       UK  BACKUP  LOCATION.P1 UK-RESIDENT for MI1 at epoch 1, holding the service's journal and state, serving nothing
+10:41:32.169 GRID          TRAP LOCATION.P1 call r10 phase committed in MI1: firing KILL MI1
+10:41:32.170 MU-LON    UK  KILL MI1 (by trap): process gone, no warning
+10:41:35.005 MU-NYC    US  REFUSED REQ LOCATION.P1 UK-RESIDENT from PROBE.MU-NYC (us-newyork, zone US): the caller is outside the zone
+10:41:37.146 MI2       UK  NO HEARTBEAT from MI1 for 5.0s: down
+10:41:37.146 MI2       UK  PROMOTED: now RUNNING LOCATION.P1 at epoch 2 from committed step 10
+10:41:37.147 MI2       UK  SERVING LOCATION.P1 at epoch 2: SVC.LOCATION is here now, 10 requests in the journal
+10:41:37.149 MI2       UK  NEW BACKUP for LOCATION.P1 on MI3 (uk-edinburgh), baseline sent at step 10
+10:41:37.178 MI3       UK  BACKUP  LOCATION.P1 UK-RESIDENT for MI2 at epoch 2, holding the service's journal and state, serving nothing
+10:41:37.183 MI3       UK  <- BASELINE LOCATION.P1 from MI2, state at step 10, backup is up
+10:41:37.184 MI3       UK  NO HEARTBEAT from MI1 for 5.1s: down
+10:41:37.185 MI4       US  NO HEARTBEAT from MI1 for 5.1s: down
+10:41:37.194 MI2       UK  PAIRED LOCATION.P1 with backup MI3 (uk-edinburgh)
+10:41:38.016 MI2       UK  DUPLICATE LOCATION.P1 request r10 from CLI.LOCATION: answered from the journal, not run again
+10:41:38.027 CLI.LOCAT UK  REPLY LOCATION r10: ADDED C from MI2 epoch 2 (from the journal)
+10:41:38.041 CLI.LOCAT UK  RECOVERED LOCATION on MI2 at request r10: the client waited 6.0 s, no operator
+10:41:40.232 GRID          SERVICE LOCATION: 20 requests; replies wrong 0, state after a reply wrong 0, UNCERTAIN 0, external effects 0 seen, missing 0, done twice 0
+10:41:40.233 GRID          PASS LOCATION UK-RESIDENT service: 20 requests answered in order, each reply and the state after it equal to the reference; 0 UNCERTAIN, not repeated; no external effect twice; the client waited 6.0 s
+10:41:40.233 GRID          AUDIT MI1 (uk-london, zone UK) was given: LOCATION=UK-RESIDENT LOCATION.P1=UK-RESIDENT
+10:41:40.233 GRID          AUDIT MI2 (uk-manchester, zone UK) was given: LOCATION.P1=UK-RESIDENT
+10:41:40.233 GRID          AUDIT MI3 (uk-edinburgh, zone UK) was given: LOCATION.P1=UK-RESIDENT
+10:41:40.233 GRID          AUDIT MI4 (us-newyork, zone US) was given: 
+10:41:40.233 GRID          AUDIT UK-RESIDENT items on non-UK MIs: 0; residency refusals at the hub: 1
+10:41:40.233 GRID          AUDIT SPLIT: commits at an epoch older than one already committed: 0
+EXPECT ok       SERVING LOCATION.P1 UK-RESIDENT
+EXPECT ok       REFUSED REQ LOCATION.P1 UK-RESIDENT from PROBE.MU-NYC
+EXPECT ok       DUPLICATE LOCATION.P1 request r10
+EXPECT ok       PASS LOCATION UK-RESIDENT service: 20 requests answered in order
+EXPECT ok       AUDIT UK-RESIDENT items on non-UK MIs: 0
+EXPECT-NOT ok   FAIL
+EXPECT-NOT ok   COMMIT REFUSED
+EXPECT-NOT ok   JOB ERROR (default)
+GRID SCENARIO PASS
