@@ -39,7 +39,6 @@ Dev3 host receipt FAIL: all MIs saw 0 of 0 voting MUs. Grid~miNames in dev17 and
 
 129 additional native checks; mandatory dev17 and dev18 estate gates retained. Independent classification rescore requested for dev5; dev6 does not claim an improved measured recall on the sealed corpus.
 
-
 ## Dev7 — sentence-local contextual evidence
 
 Contextual person/event association now operates within bounded sentence or semicolon scopes rather than the entire document. Decimal points and common abbreviated titles/initials are preserved; newlines remain within a scope for extracted fields. Document-wide identifier shapes, agency evidence, markings and policy instructions remain additive. Expanded local predicates cover lab tests, clinical procedures, employment actions, legal proceedings, membership and indirect identity. General topics no longer borrow a person mention from an unrelated sentence. This is a surface grammar, not identity or coreference resolution; cross-sentence facts may be missed and all outputs remain non-release. No independent corpus labels were used to create the new 28 synthetic development examples.
