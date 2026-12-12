@@ -1,0 +1,31 @@
+# Architecture Tom Dyer; witness ChatGPT. Synthetic administrative readiness, not live site.
+MODE processes
+MU MU-LON uk-london
+MU MU-MAN uk-manchester
+MU MU-EDI uk-edinburgh
+MU MU-CAR uk-cardiff
+MU MU-GLA uk-glasgow
+MI MI1 MU-LON
+MI MI2 MU-MAN
+MI MI3 MU-EDI
+MI MI4 MU-CAR
+LINK MU-LON MU-MAN
+LINK MU-LON MU-EDI
+LINK MU-LON MU-CAR
+LINK MU-MAN MU-EDI
+LINK MU-MAN MU-CAR
+LINK MU-EDI MU-CAR
+LINK MU-GLA MU-LON
+LINK MU-GLA MU-MAN
+LINK MU-GLA MU-EDI
+LINK MU-GLA MU-CAR
+SERVICE READINESS uk-london src/RasenFalconReadinessWitness.cls RasenFalconReadinessWitness requests.txt UK-RESIDENT client=MU-GLA grant=ArchitectureRasenFalconBaseline.cls,ArchitectureServiceReadiness.cls,json.cls
+AT READINESS.P1 r4:committed KILL SITE @site
+TIMEOUT 240
+EXPECT TRAP READINESS.P1 call r4 phase committed
+EXPECT KILL SITE uk-london
+EXPECT DUPLICATE READINESS.P1 request r4
+EXPECT PASS READINESS UK-RESIDENT service: 12 requests answered in order
+EXPECT 0 UNCERTAIN, not repeated; no external effect twice
+EXPECT AUDIT UK-RESIDENT items on non-UK MIs: 0
+EXPECT-NOT FAIL
