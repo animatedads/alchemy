@@ -1,0 +1,13 @@
+KL10 State Gate v0.1-dev3 — locally qualified research component
+Date: 2026-12-12
+Interpreter: user-supplied ooRexx 5.3.0 r13938 (Dec 10 2026), extracted without system installation
+Test: bash run_tests.sh — PASS
+  - compilation by rexxc of gate/CLI/unit/full-profile source
+  - native candidate comparison and tampering/divergence regressions
+  - malformed CPU mode/mandatory APR-PI-PAG/DTE attachment checks
+  - canonical PAGE/WORD memory SHA-256 mismatch rejection
+  - 256K vs 512K page-profile boundary
+  - full synthetic 512K-word stress 1024 pages/524288 words with precomputed SHA256
+  - no guest media, no live KL10 boot, no executable CPU modification
+Result classification: INTEGRITY_VERIFIED_CANDIDATE, qualified=0
+Qualification limits: authentic 512K TOPS-20 replay, MI execution, independent state provenance and autobuilder receipt not included in local testing.
