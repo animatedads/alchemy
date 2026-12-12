@@ -1,0 +1,64 @@
+v+    0.000  GRID          CLOCK VIRTUAL source VIRTUAL:grid-emulator (UNVERIFIED), origin 1765411200 POSIX, seed 7926; the scheduler decides every turn
+v+    0.000  GRID          scenario x25_residency.scn, crypto provider foreign.openssl.crypto
+v+    0.000  MU-LON    UK  MU up at uk-london
+v+    0.000  MU-MAN    UK  MU up at uk-manchester
+v+    0.000  MU-EDI    UK  MU up at uk-edinburgh
+v+    0.000  MU-NYC    US  MU up at us-newyork
+v+    0.000  MI1       UK  ALIVE at uk-london in MU-LON, incarnation 1, service address MI.MI1, crypto foreign.openssl.crypto
+v+    0.000  MI2       UK  ALIVE at uk-manchester in MU-MAN, incarnation 1, service address MI.MI2, crypto foreign.openssl.crypto
+v+    0.000  MI3       UK  ALIVE at uk-edinburgh in MU-EDI, incarnation 1, service address MI.MI3, crypto foreign.openssl.crypto
+v+    0.000  MI4       US  ALIVE at us-newyork in MU-NYC, incarnation 1, service address MI.MI4, crypto foreign.openssl.crypto
+v+    1.500  SUB.X25   UK  SUBMIT X25EstateJob over 12 rows as UK-RESIDENT in 2 parts, from uk-london, to placer MI1
+v+    1.500  MI1       UK  PLACE X25.P1 UK-RESIDENT live MI1 (uk-london) backup MI3 (uk-edinburgh)
+v+    1.500  MI1       UK  PLACE X25.P2 UK-RESIDENT live MI2 (uk-manchester) backup MI1 (uk-london)
+v+    1.500  MI1       UK  SECURITY NOTE X25 (X25.P1): requires X25Packet.cls; it runs outside the MI security manager (no grant= on the JOB line)
+v+    1.500  MI1       UK  SECURITY NOTE X25 (X25.P1): requires X25Lapb.cls; it runs outside the MI security manager (no grant= on the JOB line)
+v+    1.500  MI1       UK  RUNNING X25.P1 UK-RESIDENT (3 steps), backup MI3
+v+    1.500  MI1       UK  SECURITY NOTE X25 (X25.P2): requires X25Packet.cls; it runs outside the MI security manager (no grant= on the JOB line)
+v+    1.500  MI1       UK  SECURITY NOTE X25 (X25.P2): requires X25Lapb.cls; it runs outside the MI security manager (no grant= on the JOB line)
+v+    1.500  MI1       UK  BACKUP  X25.P2 UK-RESIDENT for MI2 at epoch 1, holding state, running nothing
+v+    1.600  MI2       UK  SECURITY NOTE X25 (X25.P2): requires X25Packet.cls; it runs outside the MI security manager (no grant= on the JOB line)
+v+    1.600  MI2       UK  SECURITY NOTE X25 (X25.P2): requires X25Lapb.cls; it runs outside the MI security manager (no grant= on the JOB line)
+v+    1.600  MI2       UK  RUNNING X25.P2 UK-RESIDENT (3 steps), backup MI1
+v+    1.600  MI3       UK  SECURITY NOTE X25 (X25.P1): requires X25Packet.cls; it runs outside the MI security manager (no grant= on the JOB line)
+v+    1.600  MI3       UK  SECURITY NOTE X25 (X25.P1): requires X25Lapb.cls; it runs outside the MI security manager (no grant= on the JOB line)
+v+    1.600  MI3       UK  BACKUP  X25.P1 UK-RESIDENT for MI1 at epoch 1, holding state, running nothing
+v+    1.800  MU-LON    UK  KILL MI1 (by scenario): process gone, no warning
+v+    3.000  MU-NYC    US  REFUSED STORE-PROBE PROBE UK-RESIDENT from PROBE to MI4 (us-newyork, zone US): residency
+v+    6.900  MI2       UK  NO HEARTBEAT from MI1 for 5.2s: down
+v+    6.900  MI2       UK  X25.P2 lost its backup MI1
+v+    6.900  MI2       UK  NEW BACKUP for X25.P2 on MI3 (uk-edinburgh), baseline sent at step 1
+v+    6.900  MI3       UK  NO HEARTBEAT from MI1 for 5.2s: down
+v+    6.900  MI3       UK  PROMOTED: now RUNNING X25.P1 at epoch 2 from committed step 1
+v+    6.900  MI3       UK  NEW BACKUP for X25.P1 on MI2 (uk-manchester), baseline sent at step 1
+v+    6.900  MI4       US  NO HEARTBEAT from MI1 for 5.2s: down
+v+    7.000  MI2       UK  SECURITY NOTE X25 (X25.P1): requires X25Packet.cls; it runs outside the MI security manager (no grant= on the JOB line)
+v+    7.000  MI2       UK  SECURITY NOTE X25 (X25.P1): requires X25Lapb.cls; it runs outside the MI security manager (no grant= on the JOB line)
+v+    7.000  MI2       UK  BACKUP  X25.P1 UK-RESIDENT for MI3 at epoch 2, holding state, running nothing
+v+    7.000  MI2       UK  <- BASELINE X25.P1 from MI3, state at step 1, backup is up
+v+    7.000  MI3       UK  SECURITY NOTE X25 (X25.P2): requires X25Packet.cls; it runs outside the MI security manager (no grant= on the JOB line)
+v+    7.000  MI3       UK  SECURITY NOTE X25 (X25.P2): requires X25Lapb.cls; it runs outside the MI security manager (no grant= on the JOB line)
+v+    7.000  MI3       UK  BACKUP  X25.P2 UK-RESIDENT for MI2 at epoch 1, holding state, running nothing
+v+    7.000  MI3       UK  <- BASELINE X25.P2 from MI2, state at step 1, backup is up
+v+    7.100  MI2       UK  PAIRED X25.P2 with backup MI3 (uk-edinburgh)
+v+    7.100  MI3       UK  PAIRED X25.P1 with backup MI2 (uk-manchester)
+v+    7.500  MI2       UK  FINISHED X25.P2 at step 3
+v+    7.500  MI3       UK  FINISHED X25.P1 at step 3
+v+    7.700  GRID          X25.P1 steps 1-3 each committed once, run by MI1 MI3
+v+    7.700  GRID          X25.P2 steps 1-3 each committed once, run by MI2
+v+    7.700  GRID          PASS X25 UK-RESIDENT X25_FRAMES=12 PLP_BYTES=77 FCS_SUM=499088 = the unsplit, undisturbed run
+v+    7.700  GRID          AUDIT MI1 (uk-london, zone UK) was given: X25=UK-RESIDENT X25.P1=UK-RESIDENT X25.P2=UK-RESIDENT
+v+    7.700  GRID          AUDIT MI2 (uk-manchester, zone UK) was given: X25.P1=UK-RESIDENT X25.P2=UK-RESIDENT
+v+    7.700  GRID          AUDIT MI3 (uk-edinburgh, zone UK) was given: X25.P1=UK-RESIDENT X25.P2=UK-RESIDENT
+v+    7.700  GRID          AUDIT MI4 (us-newyork, zone US) was given: 
+v+    7.700  GRID          AUDIT UK-RESIDENT items on non-UK MIs: 0; residency refusals at the hub: 1
+v+    7.700  GRID          AUDIT SPLIT: commits at an epoch older than one already committed: 0
+EXPECT ok       PASS X25 UK-RESIDENT
+EXPECT ok       PROMOTED: now RUNNING X25.P1
+EXPECT ok       REFUSED STORE-PROBE PROBE UK-RESIDENT from PROBE to MI4
+EXPECT ok       AUDIT UK-RESIDENT items on non-UK MIs: 0
+EXPECT-NOT ok   JOB ERROR
+EXPECT-NOT ok   FAIL
+EXPECT-NOT ok   JOB ERROR (default)
+GRID VIRTUAL TIME: run ended at v+    8.700 after 1145 dispatches; log digest 03e562cda63a5a40
+GRID SCENARIO PASS
