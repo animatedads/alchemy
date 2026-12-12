@@ -12,6 +12,7 @@ select
   when test='REVERSE_GRANULE' then source=.OggTestMemorySource~new(p~page(2,17,0,100)||p~page(4,17,1,99))
   when test='UNCLOSED' then source=.OggTestMemorySource~new(p~page(2,17,0,0)||p~page(0,17,1,10))
   when test='NO_SOURCE_ID' then source=.OggTestMemorySource~new(good,'')
+  when test='CHANGING_SOURCE' then source=.OggTestMemorySource~new(good,'MUTABLE_TEST',27)
   when test='BAD_STRIDE' then do
     source=.OggTestMemorySource~new(good)
     candidate=.SpashOggPageIndex~scan(source,0)
