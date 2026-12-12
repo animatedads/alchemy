@@ -1,0 +1,62 @@
+{
+   "authority": "project-artifact",
+   "id": "cornerman.doors",
+   "invariants": [
+      "Stored data under a residency policy never reaches an out-of-zone model.",
+      "No country set is written in code: every one comes from the zone file Tom signs.",
+      "The gateway holds only sealed ingresses; it never sees a credential, service or configuration.",
+      "A client's own claim about its region is never zone evidence."
+   ],
+   "kind": "article",
+   "provenance": [
+      {
+         "artifact": "autobuild\/receipts\/20261208T000249Z-CLAUDE-oorexx_cornerman-v0.1-dev9-a5e3c0.json",
+         "sha256": "f93398eb1e629bc91f9457d41f0d75a94be53f48c4be1b8ab71fd4af5e523438"
+      },
+      {
+         "artifact": "packages\/oorexx_cornerman_v0.1-dev9\/CornermanAuthority.cls",
+         "sha256": "8fda532619e7ff353bd0456a9aa5cd6c10e1aa163bbedf62396d461c8fe48f86"
+      },
+      {
+         "artifact": "packages\/oorexx_cornerman_v0.1-dev9\/CornermanGateway.cls",
+         "sha256": "5835119dd603bca1681c9b5c6c79e2cc428e8d588f6e01cddcaa399d5cb7ea38"
+      },
+      {
+         "artifact": "packages\/oorexx_cornerman_v0.1-dev9\/CornermanZones.cls",
+         "sha256": "ad3cc730f95c4947b855ceb64f1c2659fb8b694c6c58e5d824bae99e921d2785"
+      },
+      {
+         "artifact": "packages\/oorexx_cornerman_v0.1-dev9\/CornermanService.cls",
+         "sha256": "393832bb6a568b354921e1e3faadb764a9fe2a0968323947ac8e10d63a2d5661"
+      },
+      {
+         "artifact": "packages\/oorexx_cornerman_v0.1-dev9\/tests\/doors\/expected.txt",
+         "sha256": "8de311706c49d683998a5d97001b309feb0d693018d210e2cc5941e307c9bca8"
+      },
+      {
+         "artifact": "packages\/oorexx_cornerman_v0.1-dev9\/tests\/doors\/SEAL.sha256",
+         "sha256": "be26e9bfa7f08ff533d06c86007316b0bfdc53dc00a6181c77e8a92d40205771"
+      },
+      {
+         "artifact": "packages\/oorexx_cornerman_v0.1-dev9\/tests\/unit_doors.rex",
+         "sha256": "0dab6834cb5d3d035c390218eed69b8a29da0483222622fd81ed18b8cb2e0dc6"
+      },
+      {
+         "artifact": "packages\/oorexx_cornerman_v0.1-dev9\/tests\/TestZones.cls",
+         "sha256": "877885f07f367ccf18d1ac90cf4a90ad35ae03fd742f69349ff28535b40ff7ea"
+      }
+   ],
+   "related": [
+      "cornerman.admin",
+      "cornerman.secured",
+      "cornerman.policy",
+      "cornerman.fronted",
+      "cornerman.start",
+      "cornerman.next"
+   ],
+   "section": "architecture",
+   "sphere": "cornerman",
+   "summary": "Tom Dyer, 7 Dec 2026 19:57, 19:58, 20:08, 23:32 and 23:4x. Kit unchanged: ChatGPT's alchemy_secured_dispatch v0.1-dev6 and oorexx_access_roles v0.1-dev3, StorageZoning.cls (Memory Fabric candidate8 pin). Call sites: ChatGPT's Code-Assist dev2 on dev8 (REQ-00008459), checked against source by Claude (REQ-00008477). Route: one zonal AuthorizationConfiguration, family CORNERMAN.DOORS, with the dev6 scopes CORNERMAN.MCP (front door mcp) and CORNERMAN.WEB (front door wire), the dev6 ceilings method by method, the roles CORNERMAN.USER and CORNERMAN.USER.READONLY and their grants; one ApplicationAuthorization service per scope; per request the host (CmDoorHost) takes a sealed ingress bound to the verified credential and hands only that to the locked gateway, which calls toolsCall or invoke and never dispatch. Zone file (<secrets>\/zone.book, Tom's): DOMAIN lines for the two scopes, ROLE lines for the two door roles, MODEL lines placing each second-opinion provider with its four endpoints, the word ANY (every country) for an endpoint footprint; without them both doors answer AUTHORITY_UNAVAILABLE. The doors and the admin scope read one live book. Data a call carries: the tenant record CORNERMAN:TENANT:<tenant> (digest-bound to tenant and company policy; the company's personal-data zone, else GLOBAL); policy.statement and policy.acknowledge carry the statement record (GLOBAL); Fronted's model-facing calls carry the fronted-file record (GLOBAL) when there is one; opinion.send adds the leg to the quote's provider as the zone file places it, and an unplaced provider is refused. Recipient: on MCP, RECIPIENT:CLIENT:<host of the OAuth client_id the token was issued to> when the zone file names it; on the web, the company's RECIPIENTS endpoint; else RECIPIENT:UNDECLARED. The caller string stays testimony, never zone evidence. Out of zone the door refuses ZONE_DENIED and mcpCall answers dev3's REFER and moves the tenant, for ACTIVE accounts only. Bindings from before dev9 are rebound once with their role's countries. Defects found and fixed: CmTotpStore~purge (dev8) sent VACUUM to an unexposed variable; opinion.send through any door (since dev6) answered HANDLER_ERROR because json.cls answers a JsonString the doors' projection refuses. Fixture changes in earlier batteries: every test node gets a scratch-signed zone file (tests\/TestZones.cls); the policy battery's ABC declares RECIPIENTS=GB; unit_secured (CS03, CS06, CS18 profile) and unit_admin (AD03) call the ingress API instead of the dev6 dispatcher, through CmAuthority~probe where a mapping outside the configuration is needed; unit_grid's version literals.",
+   "title": "dev9: the MCP and web front doors under zonal role authorization",
+   "version": "0.1-dev20"
+}
