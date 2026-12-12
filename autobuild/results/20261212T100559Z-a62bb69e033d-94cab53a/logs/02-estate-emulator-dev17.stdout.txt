@@ -1,0 +1,41 @@
+10:05:59.232 GRID          CLOCK REAL source HOST:grid-emulator (UNVERIFIED), now 1797069959-1797069960 POSIX
+10:05:59.232 GRID          scenario split.scn, crypto provider foreign.openssl.crypto
+10:05:59.232 LON       UK  MU up at uk-london
+10:05:59.233 MAN       UK  MU up at uk-manchester
+10:05:59.233 EDI       UK  MU up at uk-edinburgh
+10:05:59.233 BRI       UK  MU up at uk-bristol
+10:05:59.233 NYC       US  MU up at us-newyork
+10:05:59.289 E1        UK  ALIVE at uk-edinburgh in EDI, incarnation 1, service address MI.E1, crypto foreign.openssl.crypto
+10:05:59.301 L1        UK  ALIVE at uk-london in LON, incarnation 1, service address MI.L1, crypto foreign.openssl.crypto
+10:05:59.353 U1        US  ALIVE at us-newyork in NYC, incarnation 1, service address MI.U1, crypto foreign.openssl.crypto
+10:05:59.354 B1        UK  ALIVE at uk-bristol in BRI, incarnation 1, service address MI.B1, crypto foreign.openssl.crypto
+10:05:59.354 M1        UK  ALIVE at uk-manchester in MAN, incarnation 1, service address MI.M1, crypto foreign.openssl.crypto
+10:05:59.355 E1        UK  QUORUM LOST: sees 0 of 0 MUs (a majority is 1); live parts hold, no new backup, no takeover
+10:05:59.356 L1        UK  QUORUM LOST: sees 0 of 0 MUs (a majority is 1); live parts hold, no new backup, no takeover
+10:05:59.356 U1        US  QUORUM LOST: sees 0 of 0 MUs (a majority is 1); live parts hold, no new backup, no takeover
+10:05:59.357 B1        UK  QUORUM LOST: sees 0 of 0 MUs (a majority is 1); live parts hold, no new backup, no takeover
+10:05:59.357 M1        UK  QUORUM LOST: sees 0 of 0 MUs (a majority is 1); live parts hold, no new backup, no takeover
+10:06:00.789 SUB.FN    UK  SUBMIT NelsonScanJob over 14 rows as UK-RESIDENT in 2 parts, from uk-london, to placer L1
+10:06:00.845 L1        UK  PLACE FN.P1 UK-RESIDENT live L1 (uk-london) backup E1 (uk-edinburgh)
+10:06:00.846 L1        UK  PLACE FN.P2 UK-RESIDENT live B1 (uk-bristol) backup M1 (uk-manchester)
+10:06:00.848 L1        UK  RUNNING FN.P1 UK-RESIDENT (7 steps), backup E1
+10:06:00.849 M1        UK  BACKUP  FN.P2 UK-RESIDENT for B1 at epoch 1, holding state, running nothing
+10:06:00.861 E1        UK  BACKUP  FN.P1 UK-RESIDENT for L1 at epoch 1, holding state, running nothing
+10:06:00.946 B1        UK  RUNNING FN.P2 UK-RESIDENT (7 steps), backup M1
+10:06:01.090 NYC       US  REFUSED STORE-PROBE PROBE UK-RESIDENT from PROBE to U1 (us-newyork, zone US): residency
+10:09:01.145 GRID          FAIL FN did not finish
+10:09:01.159 GRID          AUDIT B1 (uk-bristol, zone UK) was given: FN.P2=UK-RESIDENT
+10:09:01.161 GRID          AUDIT E1 (uk-edinburgh, zone UK) was given: FN.P1=UK-RESIDENT
+10:09:01.172 GRID          AUDIT L1 (uk-london, zone UK) was given: FN=UK-RESIDENT FN.P1=UK-RESIDENT
+10:09:01.172 GRID          AUDIT M1 (uk-manchester, zone UK) was given: FN.P2=UK-RESIDENT
+10:09:01.173 GRID          AUDIT U1 (us-newyork, zone US) was given: 
+10:09:01.173 GRID          AUDIT UK-RESIDENT items on non-UK MIs: 0; residency refusals at the hub: 1
+10:09:01.173 GRID          AUDIT SPLIT: commits at an epoch older than one already committed: 0
+EXPECT FAILED   PASS FN UK-RESIDENT NELSON records=14 restrict=8 review=6 gaps=4 release=0
+EXPECT ok       AUDIT UK-RESIDENT items on non-UK MIs: 0
+EXPECT-NOT ok   JOB ERROR
+EXPECT-NOT FAILED FAIL -> 10:09:01.145 GRID          FAIL FN did not finish
+EXPECT-NOT ok   synthetic-secret
+EXPECT-NOT ok   73796E7468657469632D736563726574
+EXPECT-NOT ok   JOB ERROR (default)
+GRID SCENARIO FAIL
