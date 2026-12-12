@@ -1,0 +1,18 @@
+# Plan42 as a UK-resident pure ooRexx job on rexxos_grid_emulator dev17.
+# Strictly no native compiler, host shell, filesystem write, HTTP, queue, or RPC.
+MU MU-LON uk-london
+MU MU-MAN uk-manchester
+MU MU-NYC us-newyork
+MI MI1 MU-LON
+MI MI2 MU-MAN
+MI MI3 MU-NYC
+LINK MU-LON MU-MAN
+LINK MU-LON MU-NYC
+LINK MU-MAN MU-NYC
+JOB J1 uk-london Plan42EstateJob.cls Plan42EstateJob input.txt UK-RESIDENT 2 2
+AT J1.P1 3 KILL @live
+TIMEOUT 180
+EXPECT PASS J1 UK-RESIDENT
+EXPECT AUDIT UK-RESIDENT items on non-UK MIs: 0
+EXPECT-NOT FAIL
+EXPECT-NOT COMMIT REFUSED
