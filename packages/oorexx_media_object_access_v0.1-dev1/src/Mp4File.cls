@@ -1,6 +1,10 @@
 /* Bounded, media-centric ISO BMFF/MP4 container inspection.
  * No codec decode, no FFmpeg dependency, no sequential traversal of mdat.
- * This initial increment exposes atoms and track metadata, NOT sample seeking.
+ * This module intentionally imports ONLY native-free MP4 metadata classes:
+ * importing MediaFileProbe here would transitively load PNG/JPEG/H264 native
+ * libraries even for a cold MP4-only index query. Clients using the generic
+ * MediaFile~open() convenience dispatcher also require MediaFileProbe.cls.
+ * MediaFile~openMp4() is standalone and needs no codec installation.
  */
 ::options digits 30
 
@@ -267,6 +271,5 @@
   use strict arg pts,mode='EXACT'
   raise syntax 88.900 array('MP4 sample-index implementation is not yet qualified',pts,mode)
 
-::requires 'MediaFileProbe.cls'
 ::requires 'Mp4IndexSnapshot.cls'
 ::requires 'Mp4SampleTable.cls'
