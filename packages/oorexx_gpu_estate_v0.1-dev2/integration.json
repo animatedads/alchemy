@@ -1,0 +1,83 @@
+{
+  "schema": "alchemy.autobuild.integration/0.2",
+  "package": {
+    "name": "oorexx_gpu_estate",
+    "version": "0.1-dev2",
+    "kind": "oorexx"
+  },
+  "working_directory": ".",
+  "environment": {
+    "rexx_path": {
+      "mode": "replace",
+      "entries": [
+        "${PACKAGE_ROOT}/src",
+        "${REPO_ROOT}/packages/oorexx_gpu_placement_v0.1-dev3/src",
+        "${REPO_ROOT}/packages/oorexx_gpu_v0.1-dev3/src",
+        "${REPO_ROOT}/packages/oorexx_gpu_provider_kit_v0.1-dev2/src",
+        "${REPO_ROOT}/packages/oorexx_logging_v0.7/src",
+        "${REPO_ROOT}/packages/oorexx_maths_v0.21/rexx",
+        "${REPO_ROOT}/packages/job_node_allocator_v0.6-network1-zonal3/src",
+        "${REPO_ROOT}/packages/oorexx_crypto_v0.8.6/src",
+        "${REPO_ROOT}/packages/oorexx_queue_fabric_v0.9-dev6/src",
+        "${REPO_ROOT}/packages/alchemy_objects_v0.8/src",
+        "${REPO_ROOT}/packages/oorexx_work_load_units_v0.12/src",
+        "${REPO_ROOT}/packages/oorexx_api_client_v0.4.1/src",
+        "${REPO_ROOT}/packages/security_effect_v0.14/src",
+        "${REPO_ROOT}/packages/legal_effect_v0.14/src",
+        "${REPO_ROOT}/packages/oorexx_access_permissions_v0.2/src",
+        "${REPO_ROOT}/packages/institutional_policy_v0.8/src",
+        "${REPO_ROOT}/packages/runtime_reference_v0.4/src",
+        "${REPO_ROOT}/packages/oorexx_foreign_runtime_v0.22.6/rexx",
+        "${REPO_ROOT}/packages/oorexx_access_roles_v0.1-dev3/src",
+        "${REPO_ROOT}/packages/alchemy_secured_dispatch_v0.1-dev4/src",
+        "${REPO_ROOT}/packages/wire_ui_server_v0.17/src",
+        "${REPO_ROOT}/packages/oorexx_memory_fabric_xtp_candidate11/vendor/storage-zoning"
+      ],
+      "require_entries": true
+    }
+  },
+  "tests": [
+    {
+      "name": "estate-gpu-zoned-cpu-native",
+      "argv": [
+        "rexx",
+        "tests/with_crypto_provider.rex",
+        "tests/test_estate.rex"
+      ],
+      "timeout_seconds": 300,
+      "environment": {
+        "set": {
+          "LD_LIBRARY_PATH": "${REPO_ROOT}/packages/oorexx_foreign_runtime_v0.22.6/build:${REPO_ROOT}/packages/oorexx_crypto_v0.8.6/native:/usr/local/lib:/usr/lib"
+        }
+      }
+    }
+  ],
+  "publish": {
+    "tree": {
+      "source": ".",
+      "path": "packages/oorexx_gpu_estate_v0.1-dev2"
+    },
+    "files": [
+      {
+        "source": "sphere/REXX_GPU_ESTATE_SPHERE.md",
+        "path": "spheres/oorexx_gpu_estate_sphere_v0.1-dev2/REXX_GPU_ESTATE_SPHERE.md"
+      },
+      {
+        "source": "sphere/packs/rexx-gpu-estate/00-sphere.json",
+        "path": "spheres/oorexx_gpu_estate_sphere_v0.1-dev2/packs/rexx-gpu-estate/00-sphere.json"
+      },
+      {
+        "source": "sphere/packs/rexx-gpu-estate/01-access-policy.json",
+        "path": "spheres/oorexx_gpu_estate_sphere_v0.1-dev2/packs/rexx-gpu-estate/01-access-policy.json"
+      },
+      {
+        "source": "sphere/packs/rexx-gpu-estate/20-corpus.json",
+        "path": "spheres/oorexx_gpu_estate_sphere_v0.1-dev2/packs/rexx-gpu-estate/20-corpus.json"
+      },
+      {
+        "source": "sphere/profiles/rexx-gpu-estate.json",
+        "path": "spheres/oorexx_gpu_estate_sphere_v0.1-dev2/profiles/rexx-gpu-estate.json"
+      }
+    ]
+  }
+}

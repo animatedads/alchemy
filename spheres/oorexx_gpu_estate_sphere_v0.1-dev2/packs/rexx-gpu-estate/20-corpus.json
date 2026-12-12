@@ -1,0 +1,45 @@
+{
+  "kind": "corpus",
+  "id": "rexx-gpu-estate.contracts",
+  "sphere": "rexx-gpu-estate",
+  "title": "Estate GPU fixture contract",
+  "records": [
+    {
+      "topic": "task-identity",
+      "aliases": [
+        "GpuEstateBinding",
+        "GpuEstateCodec"
+      ],
+      "rule": "Use native GpuTask/GpuJob and length-framed identity; trusted fixed manifest digest is bound into placement request, never accepted from wire payload.",
+      "plane": "oorexx_gpu_estate_v0.1-dev2"
+    },
+    {
+      "topic": "cpu-reference",
+      "aliases": [
+        "GpuCpuReferenceProvider",
+        "GPU.TEST:CPU_REFERENCE"
+      ],
+      "rule": "Distinct fixture-only compute class, actual Maths CPU backend, explicit zoned lease, zero GPU seconds and charges. No hardware advertising.",
+      "plane": "oorexx_gpu_estate_v0.1-dev2"
+    },
+    {
+      "topic": "authority",
+      "aliases": [
+        "GpuEstateReceiver",
+        "JobNodeAllocator",
+        "StorageZoneBook"
+      ],
+      "rule": "Current lease checked before dispatch, after provider call and before returning result. Denial after a possible effect withholds snapshot; reconcile status only.",
+      "plane": "oorexx_gpu_estate_v0.1-dev2"
+    },
+    {
+      "topic": "qualification",
+      "aliases": [
+        "QueueInProcessTransport",
+        "EstateTestZoneAuthority"
+      ],
+      "rule": "Actual shared book and Maths integration test scheduled through native Crypto 0.8.6 host gate. Logical zones only, no production transport or MI no-shell claim.",
+      "plane": "oorexx_gpu_estate_v0.1-dev2"
+    }
+  ]
+}
