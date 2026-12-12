@@ -1,0 +1,18 @@
+{
+  "kind": "article",
+  "id": "door-audio-coupling.qualification",
+  "title": "Qualification and current scientific result",
+  "summary": "Local ooRexx 5.3.0 r13938 PASS for synthetic 5-frame shift; 1471 real frames, 11 bands; estate emulator PENDING. New FFmpeg RMS-log variant does not reproduce prior Hilbert-envelope result.",
+  "authority": "qualification-evidence",
+  "version": "0.1",
+  "invariants": [
+    "Do not equate a local test with estate emulator acceptance.",
+    "Do not infer that disagreement between RMS-log and Hilbert-envelope methods proves absence of vibration.",
+    "No causal verdict from user-selected time windows or pitch ranges."
+  ],
+  "procedure": [
+    "Run rexx tests/selftest.rex . on estate-provided ooRexx and inspect zero exit code.",
+    "Record interpreter revision, commit, host, MI, stdout and output CSV.",
+    "Only escalate an actual host qualification receipt after host execution; no receipt exists for dev1."
+  ]
+}
