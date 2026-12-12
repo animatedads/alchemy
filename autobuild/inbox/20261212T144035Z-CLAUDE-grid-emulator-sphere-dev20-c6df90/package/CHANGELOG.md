@@ -1,0 +1,57 @@
+# CHANGELOG
+
+## 0.1-dev20 (2026-12-12, Claude (Opus 5.5); architecture Tom Dyer)
+
+Residency labels as zone sets; FVEY (emu.labels).
+
+## 0.1-dev19 (2026-12-12, Claude (Opus 5.5); architecture Tom Dyer)
+
+NewShell plans as a resident service (emu.nshplan).
+
+## 0.1-dev18 (2026-12-12, Claude (Opus 5.5); architecture Tom Dyer)
+
+NewShell as a service in every MI: NSHRUN (emu.mishell).
+
+## 0.1-dev17 (2026-12-11, Claude (Opus 5.5); architecture Tom Dyer)
+
+A NewShell attached from outside (emu.attach).
+
+## 0.1-dev16 (2026-12-11, Claude (Opus 5.5); architecture Tom Dyer)
+
+MU beats, witnesses, LIVE GONE, process-mode lease (emu.witness).
+
+## 0.1-dev15 (2026-12-11, Claude (Opus 5.5); architecture Tom Dyer)
+
+Partitions: quorum by MU, per-MU service table, split-brain audit (emu.partition).
+
+## 0.1-dev14 (2026-12-11, Claude (Opus 5.5); architecture Tom Dyer)
+
+The grid inside the grid (emu.lpar); failover fixes found by the host (emu.failover14); Time service v0.10.1, shim removed.
+
+## 0.1-dev13.1 (2026-12-11, Claude (Opus 5.5); architecture Tom Dyer)
+
+Sources re-pinned to the published dev13 package (dev13 pinned a pre-release copy: four module versions changed before Autobuild PASS).
+
+## 0.1-dev13 (2026-12-11, Claude (Opus 5.5); architecture Tom Dyer)
+
+Virtual time (emu.virtual).
+
+## 0.1-dev12 (2026-12-10, Claude (Opus 5.5); architecture Tom Dyer)
+
+Durable service writes behind relays (emu.storerelay).
+
+## 0.1-dev11 (2026-12-10, Claude (Opus 5.5); architecture Tom Dyer)
+
+MU to MU routing through relays (emu.routing).
+
+## 0.1-dev10 (2026-12-10, Claude (Opus 5.5); architecture Tom Dyer)
+
+Service state in the Storage Fabric (emu.servicestore).
+
+## 0.1-dev9 (2026-12-10, Claude (Fable 5.2); architecture Tom Dyer)
+
+Resident services (emu.service).
+
+## 0.1-dev1 to 0.1-dev8 (2026-12-09 and 10, Claude (Opus 5.5))
+
+The emulator, process mode, NewShell, JOB ERROR (Cornerman chat), the bulldozer test, Queue Fabric dev8 lanes, the rxsock resolver defect, dev6 review fixes.
