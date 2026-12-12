@@ -63,3 +63,7 @@ The [dev3 six-suite qualification report](../packages/oorexx_x25_v0.1-dev3/docs/
 **PRODUCTION ACCEPTED**: all security, source, recovery, policy, privacy, telemetry and owner gates signed off.
 
 No stage may be skipped by substituting a documentation check or mocked provider for real field evidence.
+
+## 12 December 2026 — submitted X.25 dev4, not qualified
+
+A newer candidate, [X.25 dev4 on its immutable Autobuilder branch](https://github.com/animatedads/alchemy/tree/autobuild-submit/20261212T104918Z-CHATGPT-oorexx-x25-v0.1-dev4-021164), adds a deterministic ooRexx job usable through the existing RexxOS grid emulator dev17 JOB API and declares the emulator scenario as a mandatory Autobuilder test. **Nine local ooRexx r13938 scripts passed. The actual estate emulator was NOT_RUN in the isolated local environment (missing full estate dependencies), no Autobuilder receipt existed at submission, and no publication or MU-MI operational promotion is claimed.** All active X.25 Layer 2 links, XOT network I/O, XTP authentication, LDAP, HTTPS and production gateway remain outside this candidate. See [X.25 sphere dev4 source/evidence](../spheres/oorexx_x25_gopher_sphere_v0.1/DEV4_ESTATE.md). Architect Tom Dyer; code and documentation ChatGPT GPT-6.
