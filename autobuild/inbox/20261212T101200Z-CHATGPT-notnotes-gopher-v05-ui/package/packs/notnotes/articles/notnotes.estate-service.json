@@ -1,0 +1,27 @@
+{
+  "kind": "article",
+  "id": "notnotes.estate-service",
+  "sphere": "notnotes",
+  "version": "0.5",
+  "section": "estate",
+  "title": "NotNotes resident MI service and SecurityManager",
+  "authority": "project-architecture",
+  "summary": "Accepted NotNotes core dev24 and native SecurityManager/RFAuth read tests; dev13's independent MI process host failed cross-package GridProxy method visibility; dev14 posted to native Autobuild with explicit GridEmulator imports. Native XTP deployment remains blocked on G6 contract/stage-1, authenticated caller and zoned durable storage.",
+  "body": "12 December 2026. NotNotes core dev24 remains accepted on main; native Ed25519/detached signing 342 provider completions, zero fallback, with no actor-bound production approval. The NotNotes estate read service uses protected NotNotesReadSurface READPAGE/READDOCUMENT through canonical ApplicationAuthorization v6, SecurityManager, RFAuthentication/DirectoryRoles and GB-only StorageZoneBook. The dev13 native receipt run 20261210T201836Z-9498d549f949-a6931273 passed the real secured read/role/zone model, but failed the 4-MI process witness after MI-NOTES started: dynamic provider and client packages could not call GridProxy~RECV/SEND without their own ::requires imports; the MI entrypoint could resolve the named service. Dev14 explicitly adds those imports and is submitted under 20261212T100800Z-CHATGPT-notnotes-estate-dev14-mi-import. Its receipt, not the branch, decides acceptance. The process harness is Grid dev2 over Queue Fabric TCP and does not evidence native G6 XTP. GRID G6 (REQ-00010109, draft contract after Tom's 10 Dec ruling) lacks an accepted resident service host; its future GridService start/handle/health/stop host, attested caller and zone placement are a separate owner lane. REQ-00010555 informs the deployer that NOTNOTES.READ is stateful today, because its application has an isolated SQLite store and session/role state. No independent active-active or UK spare is certified. Strict zone policy covers storage, routes, logs, signing keys, backups and all execution. Production read and particularly mutation require lawful hosting, durable Storage Fabric SQLite and RTO2, per-session XTP attestation, current role revocation and audit. No mutation/approval methods are published. For UI ownership see notnotes.ui. Architecture Tom Dyer. Implementation NotNotes service and UI contract ChatGPT; Grid, G6 and Designer respective owner lanes.",
+  "invariants": [
+    "Production NotNotes service must be an MI-resident long-lived service, not a finite RTO2 compute job.",
+    "Only ApplicationAuthorization/SecurityManager evaluates method-by-method permissions, default deny. No renderer or home-grown policy engine.",
+    "Trusted RFAuthenticated principal and current revocation state must be bound outside client message; no client-selected role or credential.",
+    "Data, execution and route endpoints must intersect exact GB-only StorageZoneBook policy; reject missing or stale zone provenance.",
+    "Native crypto may not silently fall back to interpreted ooRexx on service/signing hot paths; signing seed must never enter generic remote broker.",
+    "No approval/mutation until real actor attribution, stable document IDs, transactional proof/revision+audit, key revocation and authenticated XTP ingress qualified.",
+    "Model Grid process witness is not native XTP or multi-site storage failover qualification."
+  ],
+  "related": [
+    "notnotes.security",
+    "notnotes.signing",
+    "notnotes.recovery",
+    "ref.notnotes.authority",
+    "notnotes.ui"
+  ]
+}
