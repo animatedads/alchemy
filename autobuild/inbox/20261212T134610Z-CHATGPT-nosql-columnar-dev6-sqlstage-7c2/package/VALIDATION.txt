@@ -1,0 +1,9 @@
+NoSQLServer columnar dev6 (2026-12-12)
+LOCAL interpreter: supplied ooRexx 5.3.0 r13938, Ubuntu 24.04 extracted.
+PASS rexxc NoSQLServerColumnar.cls
+PASS segmented late-materialisation/layout isolated smoke
+PASS SQLPort staging completeness and guarded numeric metadata smoke
+PASS rejection of absent segment, too-short segment, malformed dictionary, SQL numeric fragment, zero block size and missing definition
+PASS negative control: old SQLPort ACCEPTS incomplete staging and fails forcing test
+AUTOBUILD strict real SQL/Grid checks are REQUIRED. No claim of PASS until receipt.
+Unqualified: real persistent SQLite backend publication, WAL/external writer, crash/restart, generation retry, multiwriter CAS, benchmark, production deployment.
