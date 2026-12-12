@@ -1,0 +1,76 @@
+{
+ "kind": "article",
+ "id": "newshell.plans",
+ "sphere": "newshell-llm",
+ "version": "0.1-dev6",
+ "title": "NewShell plans that survive an MI kill: NshPlanService, a resident grid service",
+ "section": "agent",
+ "summary": "A plan made inside one MI dies with that MI. newshell_llm dev14 NshPlanService (ShellPlanService.cls) runs NewShell plans as a resident grid service: live and backup in two lawful sites, every request journalled to the backup, every stored object at two sites before its result is journalled (the RexxOS service contract, implemented by the grid emulator from dev9 and dev10). It is an ordinary service class (state string, effects, handle), with no checkpoint, replication, retry or failover code. Requests: define NAME KIND: code ;; KIND: code (every step checked by ProposalCheck at define); step NAME K (runs only when K-1 is done; a done step answers \"done earlier\"); status NAME; resolve NAME K done. A step is one line of ooRexx run as principal plan under a deny-all policy, seeing store (read, write: durable objects) and notify (notify~tell(to, text): the outside world; not ~send, which ProposalCheck refuses). SAFE steps only use the store and may run again after a takeover; ONCE steps act outside: the grid journals their intent first and a takeover between intent and result answers UNCERTAIN, never a second run; the plan is then HELD until an operator resolves it or sends the step again under a new request id. A SAFE step that tells is FAILED: the grid refuses an undeclared effect before it happens. Whoever sends the requests drives: a scenario client or an attached console (CALL, WAIT); a driver that stops can start again. Grid emulator dev19 examples/NshPlans.cls names it for a SERVICE line; nshplan.scn and nshplan_processes.scn pass with a site destroyed during a SAFE step (run again), a live killed after the backup held a ONCE result (answered from the journal, ops told once) and a live killed between a ONCE step's run and its journal (UNCERTAIN, HELD, resolved, finished); acceptance against a fresh instance; negative control redo-uncertain fails (security told twice). attach.sh 2c drives a plan from gridsh across a kill of its live MI.",
+ "authority": "architecture Tom Dyer (12 Dec 2026: NewShell on an MI; plan item 4 approved with \"continue\"); coding and writing Claude (Opus 5.5)",
+ "invariants": [
+  "A finished step is never run again after a takeover",
+  "A ONCE step is never run twice: in doubt it is UNCERTAIN and the plan is HELD",
+  "Nothing guesses an UNCERTAIN step: an operator resolves it"
+ ],
+ "procedure": [
+  "CALL NSHPLANS p1 define NAME SAFE: ... ;; ONCE: ...",
+  "CALL NSHPLANS p2 step NAME 1, then WAIT p2 20, and so on",
+  "after UNCERTAIN: CALL NSHPLANS p9 resolve NAME K done, or send step NAME K under a new id"
+ ],
+ "provenance": [
+  {
+   "artifact": "packages/newshell_llm_v0.1-dev14/src/ShellPlanService.cls",
+   "sha256": "c496052f3636ae99966a4d951dfae057a0097fec55adb9df0d7bfba745d70996",
+   "claim": "NshPlanService, PlanStore, PlanNotify"
+  },
+  {
+   "artifact": "packages/newshell_llm_v0.1-dev14/tests/test_plan_service.rex",
+   "sha256": "448963d3dd14270a43a6641e3cebef57251b0fb2b835d77a1c0f8cdeac828f9c",
+   "claim": "27 checks against a fake world"
+  },
+  {
+   "artifact": "packages/newshell_llm_v0.1-dev14/README.md",
+   "sha256": "e6b14cb1557d6ff7fb8507621bb01aa2c86d547287db84e5f7dd12093f7364af",
+   "claim": "dev14 section"
+  },
+  {
+   "artifact": "packages/rexxos_grid_emulator_v0.1-dev19/examples/NshPlans.cls",
+   "sha256": "fdfb05950934060caf77607499665fff1841b9e3356f233810c66dd9a0ae912d",
+   "claim": "the SERVICE class"
+  },
+  {
+   "artifact": "packages/rexxos_grid_emulator_v0.1-dev19/examples/nshplan.scn",
+   "sha256": "898aff6bdf011b8e932de5b801ddde181331b97aefb1bae5205feecd21328769",
+   "claim": "three faults, acceptance"
+  },
+  {
+   "artifact": "packages/rexxos_grid_emulator_v0.1-dev19/examples/nshplan_requests.txt",
+   "sha256": "bce8f7f8521b12e4b83ab8220692a9149189318fa2871248eb9caea932d15859",
+   "claim": "23 requests"
+  },
+  {
+   "artifact": "packages/rexxos_grid_emulator_v0.1-dev19/examples/nshplan_processes.scn",
+   "sha256": "c44b3d6c940544cde121e5114880843d1e02ef09deec5f2c0697e6ba89422566",
+   "claim": "process mode"
+  },
+  {
+   "artifact": "packages/rexxos_grid_emulator_v0.1-dev19/tests/attach.sh",
+   "sha256": "bee9c2752476c2008f2cf648ef8c503c9d8f1400a1889619a5f5b6fb1fbe419d",
+   "claim": "section 2c: driven from outside"
+  },
+  {
+   "artifact": "packages/rexxos_grid_emulator_v0.1-dev19/README.md",
+   "sha256": "873f163341c3aa9f0c1e53850864def0cb82718d814d82653066d598a8e5c59c",
+   "claim": "dev19 section"
+  }
+ ],
+ "related": [
+  "newshell.mishell",
+  "newshell.mi",
+  "newshell.next"
+ ],
+ "qualification_boundaries": {
+  "status": "newshell_llm dev14 Autobuild PASS 20261212T125110Z-1358cc525b16-44a3eed7; emulator dev19 Autobuild PASS 20261212T131218Z-489f33c48b01-80f458e6",
+  "field": "emulated grid only; not on an ED209 MI"
+ }
+}
