@@ -64,7 +64,7 @@
   unionIds=.table~new
   do ids over .array~of(executionIds,memoryIds,storageIds,transitIds)
     if ids~class\==.array then raise syntax 88.900 array("Explicit endpoint identities required")
-    if ids~dimension\=1 | ids~size\=ids~items then raise syntax 88.900 array("Dense endpoint list required")
+    if ids~dimension>1 | ids~size\=ids~items then raise syntax 88.900 array("Dense endpoint list required")
     do id over ids
       if id~class\==.string then raise syntax 88.900 array("Invalid endpoint identity")
       if id=="" then raise syntax 88.900 array("Invalid endpoint identity")
