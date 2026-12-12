@@ -1,0 +1,37 @@
+{
+  "kind": "article",
+  "id": "oodialog-designer.wire",
+  "sphere": "oodialog-designer",
+  "version": "0.2",
+  "section": "integration",
+  "title": "Alchemy Wire on ooDialog: the renderer, the wire plugin, the next phases",
+  "authority": "project-artifact",
+  "summary": "Designer v0.47 ports Wire Direct Linux's GTK4 renderer to ooDialog (docs/WIRE.md). Architecture: Tom Dyer; Wire, Wire Direct Linux and Wire's ooRexx runtime: ChatGPT; the port: Claude (Opus 5.5). src/OodWireDefinition.cls reads, checks and writes the .wire and XML formats and loads a definition into a renderer exactly as wire_ui_loader.c does (document-order handles, id first, then properties except source/start/count, ENOTSUP skipped, VirtualList bindList then showListRange at its declared window). src/OodWireRenderer.cls is the ABI-4 renderer contract (wire_renderer.h) in ooRexx on plain ooDialog: Window=dialog, Split=OodSplit (horizontal = side by side), Stack=children stacked (Label 22 px, Button 28, TextInput 24, the rest share), Scroll=its child, Label/Button/TextInput/Document=static/push button/edit/read-only multi-line edit, VirtualList=report list view (Subject, From, Date) over the resident window plus a scroll bar over the backing count (scaled to 16 bits). Events: Click; SelectionChanged(identity = stable id); RangeRequested(start) as demand, answered by the application's window authority with showListRange at the declared resident count; Changed(value) from a TextInput (an addition: GTK reports none). The plugin wire (plugins/wire: WirePlugin, OodWireApp; provides wire; paths estate/wire_direct_linux_v0.1-dev45/rexx) brings in Wire's own runtime unchanged (WireApplicationModel, WireApplicationController, WireRendererEventPort, WireBuilderSession, WireBehaviourRegistry, WireBindingCompiler) and composes an application as the C demo host did; bindings are made through WireBuilderSession and WireBindingCompiler, behaviours reach the UI only through event~ui. Examples: ChatGPT's MailReader (unchanged definition, 200,000 messages; a message chosen goes to Wire's own WireMailReaderBehaviour with WireSelectionProjection, WireEventSubjectProjection and WireElementTarget, unchanged, the designer adding only a resolver) and a Greeter. The plugin lays out all of Wire's ooRexx runtime, not only its closure. Tests: t26_wire (20 checks, native and WASM; submission 20261212T104627Z-...-ebb83c supersedes 20261212T104301Z-...-871ebf); tests/ood/wi01_mailreader and wi02_greeter pass on ooDialog/WASM and the Qt6 renderer (tree from tools/wiretree.rex). Next phases: a Wire design mode in the studio (structure tree, properties, per-kind events, behaviour drafts edited in OodRichEdit through WireBuilderSession, preview, save), structure editing, the web path (WIRE-UI/0.1 server and JS renderer), qualification against wire_ui_renderer_conformance.",
+  "invariants": [
+    "The Wire runtime classes are used unchanged from the estate; the designer adds a renderer and a composition, not a fork.",
+    "No ooDialog object crosses the renderer boundary: the renderer reports semantic events and takes properties and list ranges.",
+    "RangeRequested is demand; only the application's window authority decides what is shown (showListRange).",
+    "The renderer is loaded only when a window is wanted (WirePlugin~renderer), so the model, bindings and t26 run with no dialog.",
+    "Limits of v0.47: Split only as the Window's child or a Split's part; setListRowProperty only for shown rows (ESTATE otherwise); remove answers ENOTSUP, as in GTK."
+  ],
+  "topics": [
+    "wire",
+    "wire-direct-linux",
+    "renderer",
+    "plugins",
+    "oodialog",
+    "gtk-port"
+  ],
+  "related": [
+    "oodialog-designer.plugins",
+    "oodialog-designer.components",
+    "oodialog-designer.richedit",
+    "wire-direct-linux"
+  ],
+  "provenance": {
+    "package": "packages/oorexx_oodialog_designer_v0.47",
+    "branch": "animatedads/oorexx oodialog-designer 1c7d84a",
+    "written_by": "Claude (Opus 5.5)",
+    "date": "2026-12-12"
+  }
+}
