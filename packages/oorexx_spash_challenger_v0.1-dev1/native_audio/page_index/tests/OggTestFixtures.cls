@@ -23,9 +23,9 @@
 
 ::class OggTestMemorySource public
 ::method init
-  expose data identity reads
-  use strict arg binary,id='OGG-TEST-CONTENT-REV1'
-  data=binary;identity=id;reads=0
+  expose data identity reads mutateAt
+  use strict arg binary,id='OGG-TEST-CONTENT-REV1',changeAfterBytes=0
+  data=binary;identity=id;reads=0;mutateAt=changeAfterBytes
 ::method sizeBytes
   expose data
   return data~length
@@ -36,10 +36,13 @@
   expose identity
   identity='MUTATED'
 ::method readAt
-  expose data reads
+  expose data reads identity mutateAt
   use strict arg at,n
   if at<0 | n<0 then raise syntax 88.900 array('invalid mock byte read')
   reads=reads+n
+  if mutateAt>0 then do
+    if reads>=mutateAt then identity='MUTATED_DURING_READ'
+  end
   if at>=data~length then return ''
   have=data~length-at
   if n>have then n=have
