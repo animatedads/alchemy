@@ -1,0 +1,10 @@
+13:10:38 INFO  primitives the estate provides (oorexx_crypto_v0.8.6): CryptoForeignRuntimeTarget CryptoForeignSHA256Stream CryptoForeignRuntimeInstaller MD5 SHA512 SHA256 CryptoSHA256Stream HMACSHA512 SipHash128 CryptoMacProof CryptoMacKeyRing EdwardsPoint GoldilocksPoint Ed25519 Ed448 X25519 ChaCha20 RSA RSAStream
+13:10:38 INFO  0 hand-rolled primitive(s)
+13:10:39 INFO  4 blast(s) recorded, by Body Slam, database made 2026-12-12T12:39:47.523102
+13:10:39 INFO  PASS presubmit gate
+gate refused, as it should: a hand-rolled SHA-256 (FAIL hand-rolled SHA256 in planted.cls plantedSha256)
+gate refused, as it should: a file edited after the gate ran (FAIL the package changed after the gate ran: run tools/presubmit_gate.rex check again)
+gate refused, as it should: a class changed without a module_version bump
+gate refused, as it should: a build product in the manifest
+gate refused, as it should: no gate record (FAIL no PRESUBMIT_GATE.json: run tools/presubmit_gate.rex check before submitting)
+PASS presubmit gate (passes here, refuses hand-rolled crypto, late edits, unbumped classes, build products and a missing record)
