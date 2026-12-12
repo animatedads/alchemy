@@ -1,0 +1,85 @@
+{
+  "artifact_path": "autobuild/artifacts/oorexx_legal_interrogation/0.1-dev7/a0da02b055476b3ec4bdade920addb2eac9af077af5a9109b30aec30b62d939d.zip",
+  "package": {
+    "kind": "oorexx",
+    "name": "oorexx_legal_interrogation",
+    "version": "0.1-dev7"
+  },
+  "run": {
+    "elapsed_ms": 216.563,
+    "ended_at": "2026-12-12T11:13:07.147Z",
+    "started_at": "2026-12-12T11:13:06.930Z"
+  },
+  "run_id": "20261212T111306Z-a0da02b05547-387edd36",
+  "runner": {
+    "started_at": "2026-12-10T20:18:18.276Z",
+    "started_ns": 1796933898276598063
+  },
+  "schema": "alchemy.autobuild.result/0.5",
+  "source": {
+    "arrival_ns": null,
+    "ctime_ns": null,
+    "filename": null,
+    "kind": "git-branch",
+    "mtime_ns": null,
+    "sha256": "a0da02b055476b3ec4bdade920addb2eac9af077af5a9109b30aec30b62d939d",
+    "size": 56900,
+    "source_branch": "autobuild-submit/20261212T105000Z-CHATGPT-legal-interrogation-dev7-613e55",
+    "source_commit": "73fe988c2b77d77246ba3cb0f47a5c3e06be901f",
+    "source_path": "autobuild/inbox/20261212T105000Z-CHATGPT-legal-interrogation-dev7-613e55/package",
+    "source_ref": "refs/remotes/origin/autobuild-submit/20261212T105000Z-CHATGPT-legal-interrogation-dev7-613e55",
+    "submission_id": "20261212T105000Z-CHATGPT-legal-interrogation-dev7-613e55",
+    "tree_sha256": "a0da02b055476b3ec4bdade920addb2eac9af077af5a9109b30aec30b62d939d"
+  },
+  "status": "FAIL",
+  "tests": [
+    {
+      "argv": [
+        "bash",
+        "run_tests.sh"
+      ],
+      "elapsed_ms": 204.545,
+      "ended_at": "2026-12-12T11:13:07.141Z",
+      "environment": {
+        "ALCHEMY_OBJECTS_ROOT": "/home/hc3/alchemy-autobuild/repo/packages/alchemy_objects_v0.8",
+        "ALCHEMY_PACKAGE_ROOT": "/home/hc3/alchemy-autobuild/staging/run-2a728ctw",
+        "ALCHEMY_REPO_ROOT": "/home/hc3/alchemy-autobuild/repo",
+        "CRYPTO_ROOT": "/home/hc3/alchemy-autobuild/repo/packages/oorexx_crypto_v0.8.6",
+        "INTENTION_SERVICE_ROOT": "/home/hc3/alchemy-autobuild/repo/packages/oorexx_intention_service",
+        "LEGAL_EFFECT_ROOT": "/home/hc3/alchemy-autobuild/repo/packages/legal_effect_v0.14",
+        "PATH": "/opt/oorexx-5.3.0-beta-17d0d8c/bin:/home/hc3/.local/bin:/home/hc3/.local/share/../bin:/home/hc3/.local/bin:/usr/local/bin:/usr/bin:/bin",
+        "REXX_PATH": null
+      },
+      "name": "legal-interrogation-dev7-suite",
+      "returncode": 0,
+      "started_at": "2026-12-12T11:13:06.937Z",
+      "status": "PASS",
+      "stderr_path": "autobuild/results/20261212T111306Z-a0da02b05547-387edd36/logs/01-legal-interrogation-dev7-suite.stderr.txt",
+      "stdout_path": "autobuild/results/20261212T111306Z-a0da02b05547-387edd36/logs/01-legal-interrogation-dev7-suite.stdout.txt",
+      "timed_out": false
+    },
+    {
+      "argv": [
+        "bash",
+        "estate/run_grid.sh"
+      ],
+      "elapsed_ms": 3.897,
+      "ended_at": "2026-12-12T11:13:07.146Z",
+      "environment": {
+        "ALCHEMY_PACKAGE_ROOT": "/home/hc3/alchemy-autobuild/staging/run-2a728ctw",
+        "ALCHEMY_REPO_ROOT": "/home/hc3/alchemy-autobuild/repo",
+        "GRID_ROOT": "/home/hc3/alchemy-autobuild/repo/packages/rexxos_grid_emulator_v0.1-dev17",
+        "PATH": "/opt/oorexx-5.3.0-beta-17d0d8c/bin:/home/hc3/.local/bin:/home/hc3/.local/share/../bin:/home/hc3/.local/bin:/usr/local/bin:/usr/bin:/bin",
+        "REPO_ROOT": null,
+        "REXX_PATH": null
+      },
+      "name": "legal-interrogation-grid-dev17-residency-replay",
+      "returncode": 1,
+      "started_at": "2026-12-12T11:13:07.142Z",
+      "status": "FAIL",
+      "stderr_path": "autobuild/results/20261212T111306Z-a0da02b05547-387edd36/logs/02-legal-interrogation-grid-dev17-residency-replay.stderr.txt",
+      "stdout_path": "autobuild/results/20261212T111306Z-a0da02b05547-387edd36/logs/02-legal-interrogation-grid-dev17-residency-replay.stdout.txt",
+      "timed_out": false
+    }
+  ]
+}
