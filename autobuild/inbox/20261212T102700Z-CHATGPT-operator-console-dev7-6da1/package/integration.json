@@ -1,0 +1,29 @@
+{
+  "schema": "alchemy.autobuild.integration/0.2",
+  "package": {
+    "name": "rasenfalcon_operator_console",
+    "version": "0.1-dev7",
+    "kind": "oorexx"
+  },
+  "working_directory": ".",
+  "environment": {
+    "set": {},
+    "prepend_path": []
+  },
+  "tests": [
+    {
+      "name": "r13938-native-operator-domain-and-html-unit",
+      "argv": [
+        "sh",
+        "tests/run_native.sh"
+      ],
+      "timeout_seconds": 120
+    }
+  ],
+  "publish": {
+    "tree": {
+      "source": ".",
+      "path": "packages/rasenfalcon_operator_console_v0.1-dev7"
+    }
+  }
+}
