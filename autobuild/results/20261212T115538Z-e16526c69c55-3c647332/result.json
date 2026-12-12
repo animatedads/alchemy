@@ -1,0 +1,79 @@
+{
+  "artifact_path": "autobuild/artifacts/oorexx_rpc_https_gateway/0.1-dev2/e16526c69c5521ca54dbc7ff5865966e0afe3a5a1f7d3bd9aa93810203040e69.zip",
+  "package": {
+    "kind": "oorexx",
+    "name": "oorexx_rpc_https_gateway",
+    "version": "0.1-dev2"
+  },
+  "run": {
+    "elapsed_ms": 36.76,
+    "ended_at": "2026-12-12T11:55:38.211Z",
+    "started_at": "2026-12-12T11:55:38.174Z"
+  },
+  "run_id": "20261212T115538Z-e16526c69c55-3c647332",
+  "runner": {
+    "started_at": "2026-12-10T20:18:18.276Z",
+    "started_ns": 1796933898276598063
+  },
+  "schema": "alchemy.autobuild.result/0.5",
+  "source": {
+    "arrival_ns": null,
+    "ctime_ns": null,
+    "filename": null,
+    "kind": "git-branch",
+    "mtime_ns": null,
+    "sha256": "e16526c69c5521ca54dbc7ff5865966e0afe3a5a1f7d3bd9aa93810203040e69",
+    "size": 16536,
+    "source_branch": "autobuild-submit/20261212T115250Z-CHATGPT-rpc-https-gateway-dev2-823ad438",
+    "source_commit": "5dc7a74058fae208fac022a593b884abfa18f0fd",
+    "source_path": "autobuild/inbox/20261212T115250Z-CHATGPT-rpc-https-gateway-dev2-823ad438/package",
+    "source_ref": "refs/remotes/origin/autobuild-submit/20261212T115250Z-CHATGPT-rpc-https-gateway-dev2-823ad438",
+    "submission_id": "20261212T115250Z-CHATGPT-rpc-https-gateway-dev2-823ad438",
+    "tree_sha256": "e16526c69c5521ca54dbc7ff5865966e0afe3a5a1f7d3bd9aa93810203040e69"
+  },
+  "status": "FAIL",
+  "tests": [
+    {
+      "argv": [
+        "python3",
+        "tests/verify_contract.py"
+      ],
+      "elapsed_ms": 23.181,
+      "ended_at": "2026-12-12T11:55:38.200Z",
+      "environment": {
+        "ALCHEMY_PACKAGE_ROOT": "/home/hc3/alchemy-autobuild/staging/run-7154tgjj",
+        "ALCHEMY_REPO_ROOT": "/home/hc3/alchemy-autobuild/repo",
+        "PATH": "/opt/oorexx-5.3.0-beta-17d0d8c/bin:/home/hc3/.local/bin:/home/hc3/.local/share/../bin:/home/hc3/.local/bin:/usr/local/bin:/usr/bin:/bin",
+        "REXX_PATH": null
+      },
+      "name": "static_contract",
+      "returncode": 0,
+      "started_at": "2026-12-12T11:55:38.177Z",
+      "status": "PASS",
+      "stderr_path": "autobuild/results/20261212T115538Z-e16526c69c55-3c647332/logs/01-static_contract.stderr.txt",
+      "stdout_path": "autobuild/results/20261212T115538Z-e16526c69c55-3c647332/logs/01-static_contract.stdout.txt",
+      "timed_out": false
+    },
+    {
+      "argv": [
+        "sh",
+        "tests/run.sh"
+      ],
+      "elapsed_ms": 9.364,
+      "ended_at": "2026-12-12T11:55:38.210Z",
+      "environment": {
+        "ALCHEMY_PACKAGE_ROOT": "/home/hc3/alchemy-autobuild/staging/run-7154tgjj",
+        "ALCHEMY_REPO_ROOT": "/home/hc3/alchemy-autobuild/repo",
+        "PATH": "/opt/oorexx-5.3.0-beta-17d0d8c/bin:/home/hc3/.local/bin:/home/hc3/.local/share/../bin:/home/hc3/.local/bin:/usr/local/bin:/usr/bin:/bin",
+        "REXX_PATH": null
+      },
+      "name": "ooRexx_r13938_registered_invocation",
+      "returncode": 3,
+      "started_at": "2026-12-12T11:55:38.200Z",
+      "status": "FAIL",
+      "stderr_path": "autobuild/results/20261212T115538Z-e16526c69c55-3c647332/logs/02-ooRexx_r13938_registered_invocation.stderr.txt",
+      "stdout_path": "autobuild/results/20261212T115538Z-e16526c69c55-3c647332/logs/02-ooRexx_r13938_registered_invocation.stdout.txt",
+      "timed_out": false
+    }
+  ]
+}
