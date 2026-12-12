@@ -1,0 +1,56 @@
+{
+ "kind": "article",
+ "id": "slam-bostoncrab.mcp",
+ "sphere": "slam-bostoncrab",
+ "version": "0.34",
+ "section": "interfaces",
+ "title": "The MCP broker: boston.read, boston.orders, boston.lint",
+ "authority": "project-artifact",
+ "summary": "From v0.59, BostonMcp.cls holds BostonMcpBroker, Boston Crab's MCP broker. It follows the broker contract of the estate's ooRexx MCP Project Service (oorexx_mcp_service_v0.2-dev9), the one Sleeper Hold's ShMcpBroker follows. dispatch(operation, args, actorId) answers a WireUIResult (wire_ui_server_v0.17, WireUIProtocol.cls), and the class methods tools and operation give the tool list and map compat names (boston_orders) to operations. No running service carries it yet (checked 12 Dec 2026). The MCP service terminates MCP JSON-RPC over Streamable HTTP, but its adapter (McpProtocolAdapter.cls) has its own tools and the qualification broker's written into buildTools and operationForTool, and takes no other broker. Cornerman dev18's door reads one tool catalogue (.ShCornermanBroker) and maps only SLEEPERHOLD operations to methods. The exact places, and the request that each take any number of brokers giving their tools as a class method, are in REQ-00010929 (Cornerman, lane sleeper-hold) and REQ-00010931 (lane agent-mailbox). Wiring is those owners' work; Boston needs no change. Until then Boston's tools are proved through dispatch, not over HTTP. Tools: boston.read (BOSTONCRAB.READ; text, cast optional) answers reading (the object reading.json holds: lines, propositions, entities, findings, concepts by name and OEWN synset) and counts. boston.orders (BOSTONCRAB.ORDERS; text with '# Order - A to B' or '# Message - A to B' sections, cast optional) answers orders (one object per order: n, from, to, words, kind, parts with verb, action and how, refs with verdict, words, writer and reader lists, says with the Ukrainian names, tone, fail and verdict), verdicts (a count of each), and report (orders.txt's lines). boston.lint (BOSTONCRAB.LINT; source, name optional) answers pitfalls (rule, line, column, text, fixed), report and checker. Cast is an array, or names one a line or split by commas: the cast.words a story folder keeps. new BostonMcpBroker(storeDir, pkg): storeDir is made with its parents; neither path may hold a blank, because the scripts take one blank-separated argument. The broker installs crypto's OpenSSL provider through Foreign Runtime (bostonFastCrypto; ~crypto says which), compiles the vocabulary once into storeDir/vocab with compile.rex quiet, and compiles again only when the SHA-256 of the package's sources changes. Each read or order check writes story.txt (and cast.words) into storeDir/<principal>/call-<time>-<n>/, calls read_story.rex or order_check.rex in the same process with vocab= and quiet, reads the result and removes the folder before answering.",
+ "invariants": [
+  "The caller is actorId, the authenticated principal; MCP clientInfo is never used. An empty principal, or one that is not 1 to 64 letters, digits, - or _, gets UNAUTHENTICATED.",
+  "Nothing is kept between calls: a call's scratch folder is removed before it answers, on success or failure.",
+  "Limits: a text or source over 65,536 characters or 2,000 lines, or a cast over 200 names, is TOO_LARGE; a cast name with | is INVALID_ARGUMENT.",
+  "The broker writes nothing to standard output (an MCP stdio transport would break): order_check.rex, read_story.rex and compile.rex run quiet.",
+  "A reading through the broker equals read_story.rex's for the same story, and an order report equals order_check.rex's (test mcp-broker).",
+  "Boston executes nothing it reads; boston.orders says whether references resolve, never whether an order may be carried out.",
+  "Until a service carries BostonMcpBroker, its tools are proved through dispatch (test mcp-broker), not over MCP HTTP."
+ ],
+ "topics": [
+  "mcp",
+  "broker",
+  "interfaces"
+ ],
+ "related": [
+  "slam-bostoncrab.orders",
+  "slam-bostoncrab.pitfall-lint",
+  "slam-bostoncrab.authority"
+ ],
+ "provenance": [
+  {
+   "artifact": "packages/oorexx_slam_bostoncrab_v0.60/BostonMcp.cls",
+   "sha256": "20ffb2131cfe9142122367717da66333f2e66fb286ad8a771ef0fafe59873c8d",
+   "claim": "The broker: tools, dispatch, limits, scratch folders, vocabulary."
+  },
+  {
+   "artifact": "packages/oorexx_slam_bostoncrab_v0.60/tests/check_mcp.rex",
+   "sha256": "418a7bf4175fb035145673691db5554b9df4cab580bc52bc754c96853b46706e",
+   "claim": "Test mcp-broker, 42 checks."
+  },
+  {
+   "artifact": "packages/oorexx_slam_bostoncrab_v0.60/order_check.rex",
+   "sha256": "1380cf00c72743edf21ecb469bcf7ddf4996846b3606ed11d8e1a20b253cc5b4",
+   "claim": "vocab= and quiet."
+  },
+  {
+   "artifact": "packages/oorexx_slam_bostoncrab_v0.60/README.md",
+   "sha256": "575e75e6a11f22a8651290d7fbac7aaf05f0103374f4f0e0e47dcd8e73766758",
+   "claim": "New in v0.59."
+  },
+  {
+   "artifact": "autobuild/receipts/20261212T125615Z-CLAUDE-oorexx_slam_bostoncrab-v0.60-33742e.json",
+   "sha256": "801b9470cf3ead7862c43a15edc3bbd46db8dde5266b5400c982ea7ab61727f4",
+   "claim": "Autobuild PASS for v0.59."
+  }
+ ]
+}
