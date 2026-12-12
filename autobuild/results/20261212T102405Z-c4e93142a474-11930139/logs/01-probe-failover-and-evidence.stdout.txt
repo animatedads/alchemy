@@ -1,0 +1,121 @@
+patching file src/Manager.cls
+Open Object Rexx Version 5.3.0 r13762
+Build date: Dec  3 2026
+Addressing mode: 64
+Copyright (c) 1995, 2004 IBM Corporation. All rights reserved.
+Copyright (c) 2005-2026 Rexx Language Association. All rights reserved.
+This program and the accompanying materials are made available under the terms
+of the Common Public License v1.0 which accompanies this distribution or at
+https://www.oorexx.org/license.html
+CONTROL: Node1 is inside package initialization during CAPABILITY
+CONTROL: kill Node1 after marker, leave Node2 and spare running
+SUBMIT_EXIT 1
+ELAPSED_FROM_KILL_SECONDS 9.76
+JOB_FAILURE CAPABILITY_PROBE_TIMEOUT Node1.
+SPARE_PROMOTED 0
+QUALIFICATION FAIL
+JOB_FAILURE CAPABILITY_PROBE_TIMEOUT Node1.
+SUBMIT_EXIT 1
+SPARE_PROMOTED 0
+CONTROL: Node1 is inside package initialization during CAPABILITY
+CONTROL: kill Node1 after marker, leave Node2 and spare running
+SUBMIT_EXIT 0
+ELAPSED_FROM_KILL_SECONDS 0.10
+JOB_RESULT_DIGEST 38
+SPARE_PROMOTED 1
+QUALIFICATION PASS
+PASS correct promotion, exact values, two unique commits, healthy peaks
+PASS control located P1 commit
+PASS missing commit rejected
+PASS duplicate commit rejected
+PASS fenced old live commit rejected
+PASS wrong ordered values rejected
+PASS promotion without work rejected
+PASS missing survivor peak rejected
+PASS survivor cap violation rejected
+PASS duplicate final result rejected
+ORACLE SUMMARY 10/10
+PASS single-instance reference completes
+PASS single-instance values match hand calculation
+PASS single-instance digest 870
+SCENARIO node2-only
+PASS node2-only: independent round on Node1
+PASS node2-only: same distributed digest
+PASS node2-only: execution returns to memory home
+PASS node2-only: exact values
+PASS node2-only: P1 dependency moves execution
+PASS node2-only: hard exclusion of cheaper Node1
+PASS node2-only: actual transient execution on Node2
+PASS node2-only: result committed at original home
+PASS node2-only: no restricted execution on incapable home
+PASS node2-only: Node1 cap enforced and healthy shutdown
+PASS node2-only: Node2 peak reported
+PASS node2-only: Node2 cap enforced
+SCENARIO reversed
+PASS reversed: same unchanged job digest
+PASS reversed: first block owned by Node2
+PASS reversed: capability follows installation, not node identity
+PASS reversed: Node1 performs migrated computation
+PASS reversed: original provider commits results
+PASS reversed: no restricted execution on incapable home
+PASS reversed: ordinary operation returns home
+PASS reversed: both managed-object limits respected
+SCENARIO node1-only
+PASS node1-only: independent round on Node1
+PASS node1-only: explicit no eligible executor
+PASS node1-only: no success receipt
+PASS node1-only: no restricted computation
+PASS node1-only: no liveness fence or spare promotion
+PASS node1-only: Node1 cap enforced and healthy shutdown
+PASS node1-only: Node2 peak reported
+PASS node1-only: Node2 cap enforced
+SCENARIO both
+PASS both: independent round on Node1
+PASS both: same distributed digest
+PASS both: execution returns to memory home
+PASS both: exact values
+PASS both: home preferred when eligible
+PASS both: Node1 cap enforced and healthy shutdown
+PASS both: Node2 peak reported
+PASS both: Node2 cap enforced
+SCENARIO neither
+PASS neither: independent round on Node1
+PASS neither: explicit no eligible executor
+PASS neither: no success receipt
+PASS neither: no restricted computation
+PASS neither: no liveness fence or spare promotion
+PASS neither: Node1 cap enforced and healthy shutdown
+PASS neither: Node2 peak reported
+PASS neither: Node2 cap enforced
+SCENARIO no-headroom
+PASS no-headroom: independent round on Node1
+PASS no-headroom: explicit no eligible executor
+PASS no-headroom: no success receipt
+PASS no-headroom: no restricted computation
+PASS no-headroom: no liveness fence or spare promotion
+PASS no-headroom: Node1 cap enforced and healthy shutdown
+PASS no-headroom: Node2 peak reported
+PASS no-headroom: Node2 cap enforced
+SCENARIO spare-only
+PASS spare-only: independent round on Node1
+PASS spare-only: explicit no eligible executor
+PASS spare-only: no success receipt
+PASS spare-only: no restricted computation
+PASS spare-only: no liveness fence or spare promotion
+PASS spare-only: Node1 cap enforced and healthy shutdown
+PASS spare-only: Node2 peak reported
+PASS spare-only: Node2 cap enforced
+SCENARIO wrong-class
+PASS wrong-class: independent round on Node1
+PASS wrong-class: explicit no eligible executor
+PASS wrong-class: no success receipt
+PASS wrong-class: no restricted computation
+PASS wrong-class: no liveness fence or spare promotion
+PASS wrong-class: Node1 cap enforced and healthy shutdown
+PASS wrong-class: Node2 peak reported
+PASS wrong-class: Node2 cap enforced
+SCENARIO revoked-grant
+PASS revoked-grant: incapable executor rejects grant before application code
+PASS revoked-grant: no computation, runner stays alive
+SUMMARY 73/73 checks passed
+PASS pinned dev5 negative control, corrected probe, exact evidence oracle and homing

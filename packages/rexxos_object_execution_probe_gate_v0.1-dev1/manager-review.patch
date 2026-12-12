@@ -1,0 +1,142 @@
+--- a/src/Manager.cls
++++ b/src/Manager.cls
+@@ -43,7 +43,7 @@
+ ::class ExecutionManager public
+ 
+ ::method init
+-  expose f root expected jobPath log nodes blocks assign planner leaseUs pview prev
++  expose f root expected jobPath log nodes blocks assign planner leaseUs pview prev viewRevision replanNeeded
+   use strict arg f, expected, jobPath
+   root = f~root
+   log = .RunLog~new('MANAGER')
+@@ -53,6 +53,7 @@
+   pview = .directory~new
+   prev = .directory~new
+   leaseUs = 3000000
++  viewRevision = 0; replanNeeded = 0
+ 
+ ::method start
+   expose f root log blocks planner pview jobClass
+@@ -142,7 +143,7 @@
+ 
+ /* one distributed round: every object of the population receives name(args) */
+ ::method round
+-  expose f root log blocks assign prev roundArgs roundName activeRound jobClass
++  expose f root log blocks assign prev roundArgs roundName activeRound jobClass replanNeeded
+   use strict arg r, name, args
+   argText = args~makeString('L', ' ')
+   activeRound = r; roundName = name; roundArgs = argText
+@@ -156,6 +157,7 @@
+   t0 = f~now
+   do forever
+     self~watchLeases
++    if replanNeeded then self~plan(r)
+     done = 1
+     do b over blocks
+       if f~latestStep(b[1]) < r then do
+@@ -218,16 +220,19 @@
+    against the node table; if it is no longer LIVE the whole round is planned
+    again from a fresh view. */
+ ::method plan
+-  expose f root log blocks assign planner prev roundName roundArgs nodes
++  expose f root log blocks assign planner prev roundName roundArgs nodes viewRevision replanNeeded
+   use strict arg r
+   do attempt = 1
++    if attempt > 10 then raise syntax 93.900 array('round' r 'could not be granted after 10 plans')
+     profiles = self~profiles(r)
+     self~refreshView
++    planRevision = viewRevision
+     req = f~read(root'/requirements.'r)        -- dev5: capable nodes before cost
+     if req == .nil then req = ''
+     capabilities = .directory~new
+     if req \== '' then do
+       capabilities = self~dependencyView(r, req)
++      if capabilities == .nil | viewRevision \= planRevision then iterate
+       self~refreshView
+     end
+     plan = planner~plan(r, profiles, prev, req, capabilities)
+@@ -235,7 +240,11 @@
+     replan = 0
+     do e over plan
+       parse value e[1] e[2] e[3] e[4] with P s nd cost
+-      self~watchLeases           -- may fence a node and plan again from inside;
++      self~watchLeases           -- a change invalidates the whole plan, never re-enter plan
++      if viewRevision \= planRevision then do
++        replan = 1
++        leave
++      end
+       if f~latestStep(P) >= s then iterate           -- already committed
+       key = P'.'s
+       old = assign[key]          -- so the assignment is read after it
+@@ -265,18 +274,21 @@
+       old~append(l)
+     end
+     f~publishLines(root'/plan.txt', old)
+-    if \replan then return
+-    if attempt >= 10 then raise syntax 93.900 array('round' r 'could not be granted to a LIVE node after 10 plans')
++    if \replan then do
++      replanNeeded = 0
++      return
++    end
+   end
+ 
+ /* dev5, dependency homing (ChatGPT): a fresh probe per planning attempt, bounded
+    wait. Local proof: no production capability inventory or admission lease. */
+ ::method dependencyView
+-  expose f root nodes log probeSequence
++  expose f root nodes log probeSequence viewRevision
+   use strict arg r, req
+   if \var('probeSequence') then probeSequence = 0
+   probeSequence = probeSequence + 1
+   key = r'.'probeSequence
++  initialRevision = viewRevision
+   pending = .array~new
+   do nd over nodes~allIndexes~sort
+     if nodes[nd][1] \== 'LIVE' then iterate
+@@ -288,9 +300,13 @@
+   do nd over pending
+     file = root'/capability.'key'.'nd
+     do while \f~exists(file)
++      self~watchLeases
++      if viewRevision \= initialRevision then return .nil
+       if f~since(t0) > 10000000 then raise syntax 93.900 array('CAPABILITY_PROBE_TIMEOUT' nd)
+       call SysSleep .01
+     end
++    self~watchLeases
++    if viewRevision \= initialRevision then return .nil
+     out[nd] = f~read(file)
+     log~event('CAPABILITY', nd req 'available='out[nd])
+   end
+@@ -310,9 +326,12 @@
+   end
+ 
+ ::method declareDead
+-  expose f root nodes blocks assign log activeRound
++  expose f root nodes blocks assign log activeRound viewRevision replanNeeded
+   use strict arg n, why
++  if nodes[n][1] == 'DEAD' then return
+   nodes[n][1] = 'DEAD'
++  viewRevision = viewRevision + 1
++  replanNeeded = 1
+   f~publish(root'/fenced.'n, why)               -- a resumed process reads this and stops
+   log~event('FENCED', n why)
+   do b over blocks
+@@ -330,17 +349,7 @@
+     if nodes[target][1] == 'SPARE' then nodes[target][1] = 'LIVE'
+     self~waitFor('provided.'P'.'epoch)
+   end
+-  -- re-plan the round in flight, but only once its tasks have been granted:
+-  -- initial profiling may precede grants, and the outer plan sees the new
+-  -- provider (dev3, ChatGPT). Committed blocks are skipped.
+-  if var('activeRound') then do
+-    granted = 0
+-    do k over assign~allIndexes
+-      parse var k . '.' s
+-      if s = activeRound then granted = 1
+-    end
+-    if granted then self~plan(activeRound)
+-  end
++  -- The outer plan/round loop observes viewRevision/replanNeeded. No nested plan.
+ 
+ ::method chooseProvider           -- smallest spare that fits, else a live node with room
+   expose nodes blocks
