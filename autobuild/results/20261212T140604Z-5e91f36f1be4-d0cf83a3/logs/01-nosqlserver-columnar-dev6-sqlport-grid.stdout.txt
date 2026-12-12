@@ -1,0 +1,44 @@
+== interpreter
+Open Object Rexx Version 5.3.0 r13762
+Build date: Dec  3 2026
+Addressing mode: 64
+Copyright (c) 1995, 2004 IBM Corporation. All rights reserved.
+== real class compilation
+PASS compile: src/NoSQLServer.cls
+PASS compile: src/NoSQLServerColumnar.cls
+PASS compile: tests/v093_columnar_smoke.rex
+PASS compile: tests/v093_columnar_segment_layout_smoke.rex
+PASS compile: tests/v093_columnar_dictionary_smoke.rex
+PASS compile: tests/v093_columnar_engine_contract_smoke.rex
+PASS compile: tests/v093_columnar_sqlport_stage_smoke.rex
+PASS compile: estate/ColumnarJob.cls
+== standalone codec/layout tests with real classes (no standins)
+PASS v0.93-dev1 segmented late materialisation and layout
+== adaptive dictionary codec and corrupt-segment tests
+PASS v0.93 dictionary/run/plain encodings, NULL/octets and corruption rejection
+== SQL engine contract (queryPatternLog after columnar WHERE)
+PASS queryPatternLog selected-engine compatibility port
+== SQLPort stage completeness and validation
+PASS SQLPort staged completeness, SQL integer guards, failure isolation
+== public NoSQLServerSQL interface and rollback
+PASS v0.93 columnar virtual table, SQL pushdown, rollback boundary
+== estate JOB codec contract
+PASS columnar estate JOB matching=60 sum=3660
+== fail-closed Grid scenario positional/grant validation
+PASS Grid scenario preflight: 1 JOB, 1 induced MI KILL, UK residency audit
+PASS reject missing class: line 16: invalid JOB id or class identifier
+PASS reject missing data: line 16: missing or empty JOB datafile no-file.txt
+PASS reject wrong label: line 16: bad label 'US-RESIDENT'; fields may be shifted
+PASS reject missing grant: line 16: missing explicit MI grant ['NoSQLServerColumnar.cls']
+PASS Grid scenario negative controls
+PASS native Grid JOB grammar
+== real estate emulator, UK residency and forced MI failover
+EXPECT ok       PASS J1 UK-RESIDENT matching=60 sum=3660
+EXPECT ok       PROMOTED: now RUNNING J1.P1
+EXPECT ok       SECURITY GRANT J1 (J1.P1): NoSQLServerColumnar.cls runs outside the MI security manager, granted on the JOB line
+EXPECT ok       AUDIT UK-RESIDENT items on non-UK MIs: 0
+EXPECT-NOT ok   SECURITY NOTE J1
+EXPECT-NOT ok   FAIL
+EXPECT-NOT ok   JOB ERROR (default)
+GRID SCENARIO PASS
+NOSQLSERVER COLUMNAR v0.93-dev6 ESTATE AUTOBUILD: PASS
