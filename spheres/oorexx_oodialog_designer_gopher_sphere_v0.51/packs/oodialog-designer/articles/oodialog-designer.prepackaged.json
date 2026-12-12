@@ -1,0 +1,40 @@
+{
+  "kind": "article",
+  "id": "oodialog-designer.prepackaged",
+  "sphere": "oodialog-designer",
+  "version": "0.1",
+  "section": "integration",
+  "title": "Components: prepackaged elements from the plugins (logon panel, mainframe screen), with residency and the data map",
+  "authority": "project-artifact",
+  "summary": "Designer v0.57 (docs/PREPACKAGED.md). A plugin offers components through plugins/<plugin>/<id>-component.txt (component id class file builder label events flows; setting key value; member role kind x y w h text opts; handles role event call), named in plugins/index.txt by components = <id>. OodComponentShelf (src/OodComponents.cls) reads them; place(design, id, x, y) adds the members (named <component><Role>) and a nonvisual control of kind COMPONENT (palette=0) whose props keep everything the program needs: component class file events handles members settings flows. The generated program requires OodComponent.cls and the runtime file, has ::attribute <name>, makes self~<name> = .<Class>~new(self, name, settings, members, residency) in initDialog before the form's INIT, connects each handled member event to <comp>_<role>_<event> (component first, then forward to the user's on_<member>_<event>), and the component's events call on_<comp>_<event>. Rules: setProp refuses a COMPONENT setting whose key looks like a secret unless its value is secret://...; the form has residency (ANY default, LOCAL, UK, ...); oodEndpointProblem(endpoint, label, residency, plain) refuses an endpoint with another residency and any non-TLS connection to another host without plain=test, in generate (checkComponents) and again in OodComponent~init; dataMap lists COMPONENT KIND ENDPOINT FLOWS RESIDENCY PROTECTION PROBLEM; Project > Data map shows it. Studio: palette entries COMPONENT:<id> after the kinds; placing opens the plugin's builder (plugin~builder(studio, name)); Project > Set up the component; Save and Run put OodComponent.cls and the runtimes beside the design (prepareComponents) and point ESTATE_PACKAGES at plugins/estate when unset. logon: OodLogonComponent, source=ldap (LdapWireClient simple bind, oorexx_ldap_identity_v0.1-dev9, DN template with %u) or source=file (user:1:salt:HMAC-SHA-512(salt,password), tools/oodusers.rex reads the password from stdin); password dropped after the check; refusal text only; LOCKED after tries; credentials() hands user and password over once. mainframe: OodMainframeComponent over the Terminal Machine's TN3270Wire, DataStream3270 and transports (TN3270LiveSession does not parse, REQ-00011095); endpoint tn3270s://, host:23 with plain=test, or scripted:<file> (OodScriptedHost: screen/text/input/secret/on AID goto ... if N=V else ... message); signon=<logon panel>, navigate steps wait:|field:N=%u|enter|pf:N, fields NAME@row,col,len read into field(name) and members field.NAME (OodMainframeMap places them). Example examples/components (BankDemo.rex, bank-screens.txt, users.txt: TOM/demo). Tests t31_components (44, native and WASM), tests/ood/st16_components (both runners).",
+  "invariants": [
+    "No secret in a design, a program or a command line: a component setting that names a secret holds secret://... or nothing.",
+    "An endpoint is refused twice when the form's residency forbids it: when the program is made and when the component starts.",
+    "TLS to any host but this computer; plain only with plain=test, and the data map shows it PLAIN.",
+    "The design keeps a copy of what the program needs: it is made without the plugin; the shelf is needed only to place and set up.",
+    "Descriptors and recorded screens are .txt: the page runner uploads only text suffixes.",
+    "A refused logon shows only that it was refused; the reason goes to the operator's log (standard error)."
+  ],
+  "topics": [
+    "components",
+    "logon",
+    "ldap",
+    "mainframe",
+    "tn3270",
+    "terminal-machine",
+    "residency",
+    "data-map",
+    "plugins"
+  ],
+  "related": [
+    "oodialog-designer.plugins",
+    "oodialog-designer.program-format",
+    "oodialog-designer.database"
+  ],
+  "provenance": {
+    "package": "packages/oorexx_oodialog_designer_v0.57",
+    "branch": "animatedads/oorexx oodialog-designer 5d82f2c",
+    "written_by": "Claude (Opus 5.5)",
+    "date": "2026-12-12"
+  }
+}
