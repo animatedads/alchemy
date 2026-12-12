@@ -1,0 +1,48 @@
+# service_store.scn -- a service whose documents live in the Storage Fabric, through two bulldozers and a kill
+# (rexxos_grid_emulator v0.1-dev10).  Architecture: Tom Dyer.  Written by Claude (Opus 5.5).  Asked by the IMAP chat
+# (REQ-00009849).  Storage at every site.  Faults:
+#  - r61, an append: its new document is at two sites (one of them the live's own site), result not yet journalled:
+#    the live's site is destroyed and rebuilt empty 8 s later.  The request is run again on the new live; the
+#    reference must still match, and the copy lost with London is repaired to a third site.
+#  - r105, a notify: handle has run and the outside world confirmed it; its write is not yet stored: the new live's
+#    site is destroyed.  r105 is UNCERTAIN and its write is dropped.
+#  - r140, an append: result journalled, client not answered: the live MI is killed; answered from the journal.
+MU MU-LON uk-london
+MU MU-MAN uk-manchester
+MU MU-EDI uk-edinburgh
+MU MU-CAR uk-cardiff
+MU MU-GLA uk-glasgow
+MI MI1 MU-LON
+MI MI2 MU-MAN
+MI MI3 MU-EDI
+MI MI4 MU-CAR
+STORAGE MU-LON
+STORAGE MU-MAN
+STORAGE MU-EDI
+STORAGE MU-CAR
+LINK MU-LON MU-MAN
+LINK MU-LON MU-EDI
+LINK MU-LON MU-CAR
+LINK MU-MAN MU-EDI
+LINK MU-MAN MU-CAR
+LINK MU-EDI MU-CAR
+LINK MU-GLA MU-LON
+LINK MU-GLA MU-MAN
+LINK MU-GLA MU-EDI
+LINK MU-GLA MU-CAR
+SERVICE DOCS uk-london DocStore.cls DocStore doc_requests.txt UK-RESIDENT client=MU-GLA
+AT DOCS.P1 r61:stored KILL SITE @site 8
+AT DOCS.P1 r105:executed KILL SITE @site 8
+AT DOCS.P1 r140:committed KILL @live
+TIMEOUT 300
+EXPECT TRAP DOCS.P1 call r61 phase stored
+EXPECT LOADED DOCS.P1
+EXPECT UNCERTAIN DOCS.P1 request r105
+EXPECT DUPLICATE DOCS.P1 request r140
+EXPECT REPAIR complete
+EXPECT counting a destroyed incarnation: 0
+EXPECT PASS DOCS UK-RESIDENT service: 160 requests answered in order
+EXPECT 1 UNCERTAIN, not repeated; no external effect twice
+EXPECT-NOT FAIL
+EXPECT-NOT COMMIT REFUSED
+EXPECT-NOT UNCERTAIN DOCS.P1 request r61

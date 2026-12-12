@@ -1,0 +1,976 @@
+# rexxos_grid_emulator v0.1-dev19: NewShell plans that survive an MI kill
+
+- **Architecture:** Tom Dyer, 12 Dec 2026 (NewShell on an MI; plan item 4, "continue").
+- **Coding:** Claude (Opus 5.5), grid chat. The service class is NewShell's own: newshell_llm v0.1-dev14 `NshPlanService` (Claude (Opus 5.5)).
+- **Written by:** Claude (Opus 5.5).
+
+`examples/NshPlans.cls` names NewShell's plan service for a SERVICE line. It is a resident service like LEDGER and DOCS: live and backup in two lawful sites, a journal per request, objects at two sites. Each plan step is its own request:
+- **SAFE** steps only write the store, so they run again after a takeover.
+- **ONCE** steps act outside. Their intent is journalled first; a takeover between intent and result answers them UNCERTAIN, and the plan is HELD until an operator resolves it.
+
+**nshplan.scn** (threads) and **nshplan_processes.scn** (one OS process per MI) put 23 requests through three faults. Three plans run to the end:
+
+| Request | Step | Fault | Result |
+|---|---|---|---|
+| r3 | SAFE | the live's site destroyed after the step ran | run again by the new live |
+| r4 | ONCE | the live killed after the backup held the result | answered from the journal; ops told once |
+| r9 | ONCE | the live killed after it ran, before its result was journalled | UNCERTAIN; r10 HELD at step 2; r12 resolves it; r13 runs step 3 |
+
+- Acceptance: every reply, and the state after it, equal to a fresh instance (UNCERTAIN left out); every object at two lawful sites; no effect twice.
+- Negative control: `GRID_NEGATIVE_CONTROL=redo-uncertain` must FAIL (security is told twice), and does.
+
+**attach.sh section 2c** drives a plan from outside: SYSOP defines a plan and runs step 1, then KILLs the plan service's live MI. Step 2 is QUEUED, the MU asks again every 2 s, and the new live answers `step cut 2 ONCE RAN: told`; status is `plan cut 2/2`.
+
+**SERVICE ... replies** (new flag) logs every reply, not only UNCERTAIN, journal and every 50th, so EXPECT can name each one.
+
+Not yet: the driver is the client. Nothing in the grid sends the next step by itself; a client that stops can be started again.
+
+# rexxos_grid_emulator v0.1-dev18: NewShell as a service in every MI
+
+- **Architecture:** Tom Dyer, 12 Dec 2026: "work on newshell to improve the way that newshell operates, so we can use newshell on mi effectively".
+- **Coding:** Claude (Opus 5.5), grid chat. NewShell's side is newshell_llm v0.1-dev13 (Claude (Opus 5.5)).
+- **Written by:** Claude (Opus 5.5).
+
+## NSHRUN
+
+```
+NSHRUN mi id code
+```
+
+Sends a NewShell proposal (one line of ooRexx; `;` separates clauses) to that MI. The MI's MiShell (newshell_llm dev13) handles it:
+- checks it (ProposalCheck);
+- runs it as the principal under the MI's own `mi.policy`;
+- answers RAN, REJECTED, REFUSED or FAILED, with the result as text.
+
+The proposal sees:
+- `mi`: name, mu, zone, profile; `mi~services` is the parts this MI holds (LIVE or SPARE, state, epoch), answered by MiEmulator; also `mi~computer`, `mi~net`, `mi~storage`;
+- `fs`: the MI's root;
+- `jobs`: the principal's JobBoard, kept for the MI incarnation's life, its store in `root/.newshell`.
+
+Who the principal is:
+- **From a scenario:** the principal is `sysop`, and the answer goes to the log as `NSHRUN id principal STATE` plus one `NSHRUN id: line` per line.
+- **From an attached client** (dev17 socket): the principal is the role (`user` or `sysop`), and USER may send NSHRUN. The answer comes back by id like a CALL: `RESULT id` (or gridsh `WAIT id s`) gives `REPLY id from MI epoch iN: STATE` and then the text.
+- **Resending:** NSHRUN is not resent; a proposal can have effects, and MiShell keeps no journal of ids yet.
+
+**MI policy.** `mi.policy` gains `allow sysop FileSystem create ROOT/shared` and `allow sysop JobBoard submit *`; user has no protected call. A fault found here: the policy was written with `lineout`, which appends, so a root left by an earlier run kept its old rules first and they won. The file is now deleted before it is written.
+
+**A second fault, found by the host's first dev18 run** (20261212T104843Z-b3a21a89658e-ffcbac60, FAIL): in threads mode an MI's root was `TMPDIR/grid-emu-roots/...`, and the host has no TMPDIR, so the root was `/grid-emu-roots/...`. That cannot be made by an unprivileged user, and the failure was silent, so every NSHRUN FAILED with "Cannot use state directory". The NewShell touch tests never caught it because they run only in process mode, where the root is passed in. Roots now follow the storage roots: GRID_WORK, then TMPDIR, then /tmp. Checked with TMPDIR unset.
+
+**The MI profile.** An MI sets `.ShellPlatform~useProfile("MI")`, so nothing NewShell does in an MI starts a program.
+
+## Tests
+
+- `mishell.scn` (threads) and `mishell_processes.scn` (one OS process per MI) check, as sysop:
+  - RAN: `mi~services` lists DOCS.P1 LIVE on the live's MI; name, mu, zone and profile are `MI2 MU-MAN UK MI`.
+  - RAN: a file created under `shared/`.
+  - REFUSED: a file outside `shared/`.
+  - REJECTED: a dot name, and `address`.
+  - A plan is submitted, and a later request sees it PASSED.
+- `attach.sh` section 2b, from outside:
+  - USER reads `MI2 UK MI`, and its create is REFUSED (`user may not FILESYSTEM~create`).
+  - SYSOP's create RAN, and its `mi~services` shows `DOCS.P1 SPARE following`.
+- `unit_jobs.rex` pins Grid and MiEmulator at 0.1-dev18.
+
+## Not yet
+
+- A proposal runs in the MI's message thread, so a long one holds that MI.
+- No journal of NSHRUN ids, so a plan does not survive an MI kill. That is plan item 4.
+- nsh itself does not speak the attach protocol yet; gridsh is the client.
+
+# rexxos_grid_emulator v0.1-dev17: a NewShell attached from outside
+
+Architecture: Tom Dyer (11 Dec 2026: an external NewShell interacting with the running grid; what it needs and what
+shows it works). Coding: Claude (Opus 5.5), grid chat.
+
+## The control socket, authenticated
+
+With `GRID_CONTROL_KEYS=file` (lines `USER keyhex` and `SYSOP keyhex`) every MU control socket authenticates:
+- the MU sends `CHALLENGE <nonce>` (32 bytes from /dev/urandom);
+- the client answers `AUTH <role> <HMAC-SHA-512(key, nonce)>` (crypto 0.8.6).
+
+A key never crosses the socket and is never logged. Then one command a line, and each answer ends with a line
+holding only `.`.
+- USER may `STATUS`, `DISCOVER`, `CALL`, `RESULT`, `EVENTS` and `WHOAMI`.
+- SYSOP may do everything, faults included.
+- Each command is logged with its MU and role; a refused key or verb is logged too.
+
+Without a keys file the socket is the old one (gridctl).
+
+What an attached shell needs, and how each is met:
+- **Discovery.** `DISCOVER` lists the services the MU's own table names: holder, epoch, label.
+- **Calls that survive.** `CALL svc id payload` takes the client's own request id. The MU keeps the call and asks
+  again every 2 s with the same id until a reply comes. The session may drop and the live may fall; the service's
+  journal answers a repeat without running it again. `RESULT id` gives the reply or PENDING. Nothing waits inside
+  the grid, so it also runs under virtual time.
+- **UNCERTAIN.** It is reconciled the way the scenario client does it: the reply says UNCERTAIN, and the client
+  decides.
+- **Events.** `EVENTS n` gives the log lines after line n, and the next n to ask from.
+- **Fault verbs** (`KILL`, `FREEZE`, `KILL SITE`, `PARTITION` ...) for SYSOP only.
+
+`bin/gridsh` (`gridsh.rex PORT KEYFILE ROLE`) is the reference client. It reads commands on standard input, adds
+`WAIT id seconds`, `SLEEP` and `RECONNECT`, and exits 1 when a session is refused.
+
+`STAY seconds` keeps a scenario up for clients attached from outside.
+
+## tests/attach.sh (examples/attach.scn)
+
+It makes throwaway keys in its own run directory, then:
+1. A wrong key is refused.
+2. USER: `WHOAMI`, `DISCOVER` (SVC.DOCS on MI1), `CALL` and `WAIT` (`put note1 5`), and `KILL` refused (SYSOP only).
+3. SYSOP: `append note1 world` is sent, and the live's site (London) is bulldozed at once. A new session asks again by
+   the same id (QUEUED: no live yet). MI2 takes over and answers `append note1 11`. The read gives `get note1 11`:
+   "hello", a newline and "world" is 11 bytes, so the append ran exactly once.
+4. `EVENTS 0`, then only what is newer.
+
+Two faults found on the way, both mine:
+- The session method was guarded, so a connected client held the Grid's lock and frames stopped moving.
+- A client that asked again while the service had no live got "not sent", and the call was lost. The MU now keeps
+  and resends attached calls.
+
+## dev16 note (missing from the published dev16 README)
+
+A lease in process mode. An MI process stopped by SIGSTOP wakes with its last VIEW from its MU, which still names it
+live, and an ACK from before the takeover. It now commits only on a view at most 2.5 s old (a takeover needs 5 s);
+an ACK on an older view is held (`HOLD`) until a fresh VIEW, by which time the replaced live stands down.
+
+# rexxos_grid_emulator v0.1-dev16: MUs vote by their own beat; witness MUs; an empty new incarnation is not a live
+
+Architecture: Tom Dyer (a quorum of several MUs decides a dead MU). Coding: Claude (Opus 5.5), grid chat.
+
+dev15 counted an MU as seen when one of its MIs was. That cost availability twice:
+- a grid with two MI-bearing sites could never take over, because 1 of 2 is no majority;
+- a frozen or killed MI on a standing MU took the MU out of the count. `processes.scn` stopped taking over when one
+  MI was killed and another frozen.
+
+dev16:
+- **MU beats.** Every standing MU beats (`MU:<name>`), and the beat travels MU to MU like an MI's. Quorum counts MU
+  beats. A bulldozed site, or the far side of a partition, is out of the count; a frozen MI on a standing MU is not.
+  Safety for that frozen MI comes from dev15: its MU's table names the new live, and it does not commit
+  (`STALE AT COMMIT`).
+- **`WITNESS mu`.** An MU that hosts no MI votes. `witness.scn` has two MI-bearing sites and a witness in Glasgow.
+  London is destroyed at call 120; Manchester and Glasgow are 2 of 3, and Manchester takes over during the outage.
+- **Negative control** (`GRID_NEGATIVE_CONTROL=no-witness`): Manchester refuses ("in a minority") and takes over
+  only after London is rebuilt.
+- **An empty new incarnation is not a live.** The no-witness run found it: once London was rebuilt, MI1 was back
+  under the same name, empty, and the table still named it live, so the backup never took over. Every frame now
+  carries its sender's incarnation, and a backup records the incarnation it mirrors. A live that comes back as a new
+  incarnation is gone for every part it held (`LIVE GONE`), and the backup takes over.
+- `processes.scn` takes over J1.P2 again. The frozen live stands down when it thaws.
+
+# rexxos_grid_emulator v0.1-dev15: partitions: quorum by MU, a per-MU service table, the split-brain audit
+
+Architecture: Tom Dyer (quorum decides a dead MU, from several MUs; routes are distributed by LDAP, replicated and
+pluggable). Coding: Claude (Opus 5.5), grid chat. Asked for by the IMAP chat (REQ-00010177: partition-safe ownership).
+
+## Why dev14 was not enough
+
+dev14's rule that only the current backup takes over was safe in the emulator only because the service table was
+one object every MU reached, even across a partition: a coordination service that never partitions. In the estate,
+the table is the routes, and a partition splits them.
+
+## What dev15 does
+
+- **Per-MU service table.** Each MU holds its own copy. A publish lands in the publisher's MU and spreads MU to MU
+  over links that are up, as heartbeat tables do. On a merge the higher epoch wins, then the later publish; a
+  same-epoch clash on a .LIVE or SVC. key is logged as `TABLE CONFLICT`. Every resolve, publish and epoch fence
+  reads the caller's own MU's copy, and so does each storage node's write fence. Process-mode MIs get their own MU's
+  copy in the VIEW.
+- **Quorum by MU.** An MI counts the MI-bearing MUs it can see: its own, and any MU one of whose MIs it heard within
+  3 s. Without a majority:
+  - its live parts hold (no new work, no new backup);
+  - its backups never take over (`NOT PROMOTED ...: this MI is in a minority`).
+
+  A backup on the majority side needs the live unseen for 5 s, so the live has held for at least 2 s by then.
+  `QUORUM LOST` and `QUORUM BACK` are logged.
+- **`PARTITION a,b c,d [s]`** cuts every link between the two groups of MUs, healing them after s seconds.
+- **A live commits only while its MU's table still names it** (`STALE AT COMMIT`). The audit's first find was in
+  `customer_files.scn`, present since dev1 and undetected. The frozen live J1.P1 held an ACK its backup gave before
+  that backup took over; thawed, it committed record 31 at epoch 1 after epoch 2 had committed, and sent its result
+  to the client. The job is deterministic, so the client saw the same result twice and kept it once; a
+  non-deterministic job's client would have held a result the new live never made.
+- **The split-brain audit.** Every commit (a record the backup acknowledged) is reported to the Grid; process-mode
+  MIs report through their MU. A commit at an epoch older than one already committed for the part is `SPLIT BRAIN`.
+  `AUDIT SPLIT` ends every run, and any such commit fails it.
+
+## Scenarios and results here
+
+- **`partition.scn`:** London and Edinburgh are cut off at call 100 for 15 s. The live MI1 sees 2 of 5 MUs and
+  holds; MI2 in Manchester sees 3 and takes over at epoch 2. At the heal, MI1 is fenced by a storage node holding
+  epoch 2 and stands down. 400 files PASS, AUDIT SPLIT 0.
+- **Negative control** (`GRID_NEGATIVE_CONTROL=no-quorum`): MI1 takes MI3 in Edinburgh as its backup and keeps
+  committing at epoch 1 while MI2 commits at epoch 2. `SPLIT BRAIN` from the first commit, and the run fails, as it
+  must.
+- **`partition_minority.scn`:** the live and its backup are both cut off. Nobody takes over: the majority holds no
+  copy and must not invent one. At the heal the job carries on at epoch 1. PASS, AUDIT SPLIT 0.
+
+## A leak, and the second host failure
+
+The first dev15 submission failed on the host in `bulldozer_suspend.scn`: `storage CORRUPT at SN.UK-LONDON` on every
+retry of call 326. It passes here every time. The write path did not check its stream operations, so a failed write
+could only say CORRUPT. Checking it found a leak: every run since dev6 left its storage root
+(`grid-emu-storage.*`) in TMPDIR, thousands of small files a bulldozer run, never removed; this workspace held 84 of
+them. A host that ran the suite all day may well be short of disk or inodes, which would give this failure exactly.
+Unconfirmed: the host's disk cannot be seen from here.
+- Each write step is now checked, and a failure says which (open, write, read-back, digest).
+- The Grid removes its storage root when it stops (`GRID_KEEP=1` keeps it).
+- `run_tests.sh` runs everything under its own work directory, removed on exit, and prints that filesystem's space
+  and inodes. Then the host's `/tmp` quota ran out. With the operator's approval (Tom Dyer, 11 Dec 2026), the
+  suite now first removes earlier emulator leftovers: only its own name patterns, only the build user's, only
+  entries older than 60 minutes. It then lists the largest remaining entries, read-only.
+
+A consequence, by design: with an even number of MI-bearing MUs, losing half of them stops takeovers until one
+returns. `processes.scn` kills one MU's MI and freezes another's, two of four. Nobody takes over the frozen live; it
+thaws and finishes, and the other part is taken over once a majority is back. Before dev15 a backup took over while
+the frozen live stood by to resume. For availability through a loss of half, use an odd number of MUs or a witness MU.
+
+Not claimed:
+- this is the emulator's model of route replication, not LDAP itself;
+- the quorum counts MI-bearing MUs, so a relay-only MU is not a voter;
+- the membership is the MUs declared in the scenario: there is no reconfiguration;
+- minority-side storage nodes still accept writes; a writer that holds sends none.
+
+# rexxos_grid_emulator v0.1-dev14: the grid inside the grid ("lpar on an ldar")
+
+Architecture: Tom Dyer (11 Dec 2026: run the emulator as a single application on two MIs on an MU). Coding: Claude
+(Opus 5.5), grid chat.
+
+## Failover fixes found by the host (also dev14)
+
+The first dev14 submission failed on the Autobuild host in `bulldozer_processes.scn` (run 20261211T115436Z):
+- after a stall, MI1 and MI2 each ran J1.P1 at epoch 3;
+- after KILL SITE London took both, the backup MI3 never promoted, and the job stopped.
+
+Reading the code found four faults, all from before dev14:
+
+1. A backup the live had replaced still promoted when the live looked down, so two MIs could promote to one epoch.
+   Now only the CURRENT backup in the service table (`.SPARE`) takes over (`NOT PROMOTED ... the current backup
+   is ...`).
+2. Promotion was tested only at the moment the live was first seen down, and only for the peer the backup
+   recorded. A backup baselined by two lives recorded the wrong one and promoted for neither. Now it is checked on
+   every beat, against the `.LIVE` holder in the table.
+3. A refused `.LIVE` publish (another MI holds that epoch) was ignored. Now the MI stands down
+   (`PROMOTION REFUSED`). A live also stands down when the table gives its epoch to another MI, not only a newer
+   epoch (process mode learns this from the next VIEW).
+4. A durable job stopped when the live lost its backup with a call's intent in flight: the baseline replaced the
+   intent, and nothing sent it again. Now it is sent to the new backup once that backup holds the baseline
+   (`RESENT ... call n intent`).
+
+Also: `FREEZE mi s` from a trap, the control socket or a gated input never thawed; only the runner's own AT/AFTER
+lines did. The Grid now thaws it on its own timer.
+
+New scenarios: `stale_backup.scn` (durable job) and `stale_service.scn` (resident service). In each, the backup
+is frozen long enough to be replaced, then thawed, then the live is killed: only the current backup may take over,
+and the run must pass.
+- Before the fixes, `stale_backup.scn` stopped at the re-spare, in REAL and VIRTUAL mode alike.
+- `stale_service.scn` was left without a backup (`SUSPENDED`), because the frozen MI never thawed.
+
+A failed scenario in `run_tests.sh` now also prints its failover history from the whole events file. The host's
+60-line tail had lost the start of the split.
+
+Not claimed: process mode is not runnable in this workspace (the MI listener fails on loopback, for the stock
+`processes.scn` too), so the process-mode result is the host's.
+
+## Single Time Service v0.10.1
+
+ChatGPT fixed both defects (REQ-00010221). The `GridClockInterval` shim is gone: the clock uses
+`TimeClockInterval` directly, and `unit_clock.rex` checks the Time service's own `assess`. Pinned:
+`single_time_service_v0.10.1`.
+
+## The gate: a grid driven by requests
+
+`GRID_GATE=1` (with `GRID_CLOCK=VIRTUAL`) holds the grid at a turn until it is told `STEP n command`.
+- It runs n more turns, applies the command at exactly that turn, and answers
+  `dispatch=<turn> digest=<inner log digest> <answer>`.
+- It then holds again.
+
+Where an input lands depends only on the sequence of STEPs, never on when they arrive. A STEP with no command
+journals `HOLD`, because the turn the grid is held at is state too.
+
+`GRID_CONTROL_DIR=dir` drives a grid through files instead of a port:
+- `in.<n>` holds a command; the answer comes back in `out.<n>`.
+- `ready` is written when the directory is watched; `ended` holds the ENDED line once the run is over.
+
+An inner grid ends its own process when its owner process is gone, or after `GRID_LPAR_IDLE` seconds (default 300)
+with no input. A scheduler that dies now ends its process instead of leaving every participant waiting.
+
+## The service
+
+`examples/GridLpar.cls` is an ordinary resident service (dev9 contract):
+- Its requests are `STEP n command`.
+- Its whole state is the input journal.
+- effects NONE: the inner grid is its own state.
+
+`src/GridLparHost.cls` is the platform side, granted (`grant=GridLparHost.cls`). It starts the inner grid
+(`examples/lpar_inner.scn`: three MUs, a 200-file durable job, its own bulldozer) as a child OS process. It replays
+the journal first, so a backup that takes over is back at the same turn with the same log digest.
+
+## Results here
+
+- `tests/unit_lpar.rex`: a takeover right after a STEP with no command answers the next three STEPs the same: turn,
+  digest and answer. The inner run ends in GRID SCENARIO PASS.
+  - Negative control: the journal without its last line answers differently.
+- `examples/lpar.scn` (outer REAL), with two outer takeovers:
+  - r8 committed: the live's site is bulldozed. MI2 answers r8 from the journal and rebuilds its inner grid at r9.
+  - r15 received: MI2 is killed, and MI3 rebuilds its inner grid and runs r15.
+  - All 20 replies and the state after each equal a reference GridLpar outside the grid. PASS, 56 s.
+- `lpar.scn` with both grids on virtual time, twice: byte-identical outer logs.
+
+My first version journalled commands only: a takeover after `STEP 500` rebuilt the inner grid 500 turns short, and
+12 of 20 replies were wrong. The reference check caught it; HOLD fixed it.
+
+Not yet:
+- snapshots (a takeover replays from turn 1: here about 3 s);
+- the inner disks in the outer Storage Fabric (they are in the MI's work directory and rebuilt by the replay);
+- nested UNCERTAIN (no request here has an external effect);
+- the outer label applied inside (the inner grid's own labels are its own);
+- a bulldozed MI's inner process lives until its idle timeout (300 s) or the outer process ends. In process mode it
+  would die with the MI's process group; not yet tested.
+
+# rexxos_grid_emulator v0.1-dev13: virtual time
+
+Architecture: Tom Dyer (11 Dec 2026: virtual time, "consider if virtual time is part of Time service"). Coding: Claude
+(Opus 5.5), grid chat.
+
+## Is virtual time part of the Time service?
+
+Only as a declared clock source, not as a clock the Time service owns.
+
+- `single_time_service` v0.10 (ChatGPT) owns no clock. Its rule (sphere article time.domain) is that "now" needs a
+  declared clock source and must not be inferred from the transport.
+- Its clock evidence type is `TimeClockInterval`: lower and upper POSIX bounds, a source id, and an authority state.
+
+So the grid's one clock, `GridClock`, answers `now` with a `TimeClockInterval`:
+- REAL: source `HOST:<grid>`, one second wide.
+- VIRTUAL: source `VIRTUAL:<grid>`, exact.
+- Both are UNVERIFIED; the security owner decides.
+
+Stepping the clock, scheduling and replay belong to the platform running the grid, not to the Time service.
+- The Time service would only need a `VIRTUAL` source id class.
+- Its validity checks then refuse to authorise anything against a virtual clock, which is correct.
+
+## What dev13 does
+
+- Every reading of time in the emulator now goes through `gridNowT`/`gridNowF`, about 60 places. Previously these
+  were `time("T")`/`time("F")`.
+- `GRID_CLOCK=REAL` (the default) behaves as dev12.
+- `GRID_CLOCK=VIRTUAL` (threads mode only) starts `GridScheduler`. Each loop in the grid is a participant:
+  - each MI and its heartbeat;
+  - each storage node;
+  - the repairer;
+  - the upstream ticker;
+  - the scenario runner.
+- One participant holds the token at a time. A pause (`gridPause`, replacing SysSleep) hands the token back.
+- The scheduler gives the token to the participant due soonest (ties: enrolment order) and moves the virtual clock to
+  that time.
+- Each handoff is one event semaphore. A shared GUARD ON WHEN woke every participant at each turn: 18 ms a turn,
+  measured; now about 0.1 ms.
+- A durable job runs in lockstep with its MI. After starting the job, or completing a call, the MI waits until the
+  job has posted its next call or ended.
+- The grid's random draws (DROP) come from one seeded generator. A thread's own `random()` is seeded per thread.
+- Log lines carry `v+seconds`. Each line extends a SHA-256 chain: the log digest.
+
+Inputs from outside (an MU's control socket; later an external NewShell) are not participants.
+- Each is applied between two dispatches and journalled (`GRID_INPUTS=file`) as `INPUT <dispatch> <from> <command>`.
+- Every 1000 dispatches the journal also records `CHECK <dispatch> <log digest>`.
+- `GRID_REPLAY=file` applies the same inputs before the same dispatches and compares every checkpoint. A mismatch
+  prints `GRID REPLAY DIVERGED` and the run fails.
+
+## Results here (tests/virtual_replay.sh)
+
+- heartbeat.scn and bulldozer.scn, seed 42, run twice: byte-identical logs.
+  - bulldozer: KILL SITE at call 683, phase commit; recovered on MI3 5.3 virtual seconds later; 1000 files PASS.
+  - 48 virtual seconds in 47 s of wall time.
+- service_store_relay.scn under VIRTUAL: PASS, 36 virtual seconds in 25 s.
+- virtual_inputs.scn: the bulldozer came from outside (`gridctl 7731 KILL SITE uk-london 8`) and landed mid-run.
+  - The replay was byte-identical to the live run, with every checkpoint matched.
+  - A replay killed part-way (the outer site lost) left a byte prefix of the live run.
+  - Negative control: the input moved 100 dispatches is caught as DIVERGED.
+- VIRTUAL with `MODE processes` is refused.
+
+This is the base for running the emulator as a resident service on two MIs: the journal is inputs plus checkpoints.
+Not yet done:
+- snapshots (a resumed run replays from dispatch 0);
+- the inner disks kept in the outer Storage Fabric;
+- nested UNCERTAIN;
+- residency taken as the strictest of the contents.
+
+## Defects found in single_time_service v0.10 (reported, REQ-00010221)
+
+- `TimeClockInterval` cannot be constructed: its init sets attributes declared get-only.
+  - Shim: `GridClockInterval`, a subclass, until the fix lands.
+- `TimeValidityWindow~assess` uses RESULT as a variable, and cannot return.
+  - unit_clock.rex shows the defect and does not count it.
+- Both fixes were verified on a private copy; the package itself is not edited.
+
+# rexxos_grid_emulator v0.1-dev12: durable service writes behind relays
+
+Architecture: Tom Dyer. Coding: Claude (Opus 5.5), grid chat. Acceptance case asked by the Storage chat (ChatGPT,
+REQ-00010145): dev10's durable writes on dev11's relay topology, with relay loss inside a write.
+
+New hooks:
+- `AT id.P1 rN:ack1 command`: inside the service's live MI, when the first copy of request rN's writes has been
+  acknowledged and none admitted; `@acksite` is that copy's site.
+- `CUT a b s`: the link heals itself after s seconds (`HEAL ... (by timer)`).
+
+`examples/service_store_relay.scn`: London, Manchester and Edinburgh (MI and storage each) and the client in Glasgow
+reach one another only through Bristol and Cardiff (UK relays) or Atlanta (US relay, MI and storage node, first in name
+order).
+- r41 (an append) at ack1: Bristol, the relay in use, is destroyed with a frame on it. The write is sent again after
+  3 s through Cardiff and admitted (MANCHESTER#1 and LONDON#1) 2.8 s after the bulldozer.
+- r80 replied: the client's link to Cardiff is cut for 8 s. With Bristol gone and Atlanta unlawful the client has no
+  UK route: its requests are refused at its own MU (`NO ROUTE MU-GLA -> MU-LON`, four times) and a reply in flight is
+  refused at Cardiff (`NO ROUTE MU-CAR -> MU-GLA`), not sent through Atlanta. After the heal it carries on.
+- r121 (a put) at committed: the live's site (MI and storage) is destroyed; Manchester promotes, loads the 6 documents
+  through Cardiff and answers r121 from the journal (the client waited 5.6 s).
+- Result here: PASS. 160 replies and the state after each equal to the reference; 6 objects at 2 lawful sites with
+  the right digest; 146 admissions, 0 counting a destroyed incarnation; relays Bristol 288 and Cardiff 1094 UK frames,
+  Atlanta 0 UK frames; the US storage node holds 0 objects.
+
+All labelled traffic (requests, replies, journal DELTA/ACK/COMMIT, storage PUT/SFACK, repair GET/GOT, load
+GET/GOT) is routed and audited the same way. Not claimed: native XTP cross-MU forwarding, quorum, or an EU+UK zone
+(the zones are still UK and US only).
+
+# dev11: MU to MU routing through relays
+
+Architecture: Tom Dyer (seamless cross-MU: the application never knows which MU hosts its service). Coding: Claude
+(Opus 5.5), grid chat. Found by ChatGPT's Queue Fabric cross-MU gate (REQ-00010093, package
+qf-crossmu-emulator, commit 3111ff59): dev10 and earlier only delivered over a direct MU-to-MU link (`NO LINK`).
+
+## What changed
+
+- **Routes, not links.** `Grid~send` finds the shortest path from the sender's MU to the destination's MU over links
+  that are up (not cut, not bulldozed) through MUs that stand. Neighbours are taken in name order, so routes are
+  stable and reproducible.
+- **Residency holds at every hop.** Every MU on the way must be lawful for the frame's label: a UK-RESIDENT frame never
+  passes through a US MU, even when that is the only or shortest path. With no lawful path the frame is refused at the
+  sender (`NO ROUTE ... no path of lawful MUs over links that are up`), never sent the long way round a border.
+- **Store and forward, in order.** Each hop is the link's own FIFO queue with its own delay and loss, so frames on one
+  path keep their order. A relay is never an application destination.
+- **Rerouting.** A frame at a relay whose next link has gone down is routed again from there; if nothing lawful is
+  left it is lost at the relay (`NO ROUTE ... lost at the relay`), and the protocols above resend as they do for any
+  lost frame. Frames sitting on a bulldozed relay's links go with it.
+- **Heartbeats cross relays.** Each MU passes on what it has heard from beyond (the newer time wins), so MIs see each
+  other through relays and failover works when no two MI-bearing MUs are linked directly.
+- **Audit.** The run ends with `AUDIT RELAYS: MU=count(label) ...; frames through an MU unlawful for their label: n`;
+  n > 0 fails the scenario.
+- The service table, epochs and the caller-zone refusal are unchanged: the client calls `SVC.name` and never learns
+  a route or an MU.
+
+## Tests
+
+| test | what | result here |
+|---|---|---|
+| ChatGPT's `test_relay_route.rex` (their gate, run unmodified) | direct delivery, name moved by epoch, stale epoch refused, foreign caller refused, delivery through a relay with no direct link | dev11: PASS 12/12. dev10: FAIL at the relay step, as the gate intends |
+| ChatGPT's `service_cross_mu.scn` (process mode) | live site destroyed after r25 commits; same name | PASS |
+| `tests/unit_route.rex` | UK-RESIDENT refused when only a US relay connects; ANY allowed through it; 20 frames in order through a relay; a cut link routed round; frames waiting at a bulldozed relay lost with it, new ones through the other relay; no lawful path left gives none rather than the US | PASS |
+| `examples/service_relay.scn` | 300 requests; no MI-bearing MU linked to another; client, live and backup reach each other only through Bristol and Cardiff (UK) or Atlanta (US, first in name order); Bristol destroyed at r40, the live's site at r90:committed | PASS: Bristol carried 220 UK frames, Cardiff 1435 after the reroute, Atlanta 0 UK frames; r90 answered from the journal two relays away; the client waited 6.0 s |
+
+## Not in dev11
+
+- **Modelled, not native.** This is the emulator's upstream, not native XTP cross-MU forwarding (H3). The MI to MU leg
+  in process mode is still Queue Fabric over loopback.
+- **Hop count only.** Routes are chosen by hop count, not by delay or loss; there is no route preference or cost.
+- **No published route table.** There is no XTP route publication yet, so the sphere's route-publication model is
+  not exercised.
+- **Order across a reroute.** Order is kept per path; frames in flight across a reroute can be overtaken, and the
+  sequence numbers in the RTO2 and service protocols cover it.
+
+# dev10: service state in the Storage Fabric
+
+Architecture: Tom Dyer. Coding: Claude (Opus 5.5) (dev10, and dev1 to dev8); dev9 (resident services) by Claude
+(Fable 5.2). Asked for by the IMAP chat (REQ-00009849): durable mutable state at two sites, without replaying a socket.
+
+A service's own `state` string still travels with every result; anything bigger now lives in the Storage Fabric:
+
+```rexx
+old=world~read("inbox")            -- this request's own write first, then the committed object, else ""
+world~write("inbox", old"0a"x||msg)  -- buffered until handle returns
+```
+
+Names are letters, digits, `- _ .`, 1 to 100 characters. `examples/DocStore.cls` is a whole service that keeps its
+documents this way; like LedgerService it has no recovery code.
+
+## What happens to a write
+
+1. `handle` returns. Its effects (if any) go out and are confirmed, as in dev9.
+2. Each write becomes an **immutable** object `SVC.<service>/<name>@<request id>.e<epoch>`. It is sent to two
+   Storage Fabric nodes in two lawful sites (its own site first) and admitted only when the Storage Fabric's own
+   `StorageReplicaPolicy` says two replicas in two sites and two failure domains, counting each ACK only while the
+   incarnation that gave it stands (dev8). No lawful second site: SUSPENDED, holding, never leaving the zone.
+3. Only then is the result journalled to the backup, carrying **pointers** (name -> object, digest), not the data.
+4. Only then is the client answered.
+
+So a reply the client holds always points at data already at two sites. A write whose request never reached the
+journal leaves an object nothing points to; the request is run again (NONE) or answered UNCERTAIN (EXTERNAL), and
+the writes of an UNCERTAIN request are dropped with its state change. Objects are never overwritten, so a write and
+a takeover can never disagree about which bytes a name means.
+
+**After a takeover** the new live reads every object its journal points at back from a standing storage node, checks
+the SHA-256, and serves nothing until all are loaded (`LOADED ...`). If none of a pointer's copies stands it logs
+`LOAD WAITING` and waits: offline, not lost. A repeated request is still answered from the journal at once.
+
+The digest that travels with each reply now covers the state string and every pointer's digest, so the acceptance
+check compares the document contents after every request, not just the counter.
+
+## Acceptance
+
+As in dev9, plus: the reference instance keeps its own local store; at the end the runner reads the disks of every
+standing storage node, and each document the reference ends with must be there, as the newest object from an
+answered request, with the right SHA-256, at two lawful sites. Every admission is audited against when each storage
+incarnation was destroyed.
+
+| scenario | what | result here |
+|---|---|---|
+| service_store.scn | 160 requests on 5 documents; London destroyed at r61:stored (copies at two sites, result not journalled); Manchester destroyed at r105:executed (a notify); live MI killed at r140:committed | PASS: r61 run again on the new live, r105 UNCERTAIN, r140 from the journal; 6 objects at 2 lawful sites; 146 admissions, 0 counting a destroyed incarnation; the repair copied what the two sites held |
+| service_store_commit.scn | London destroyed at r31:committed (the backup holds the pointers; London held one copy) | PASS: the new live loads every document from the other copies |
+| the same with `GRID_NEGATIVE_CONTROL=single-copy` | one copy stored and counted | FAIL, as it must: `LOAD WAITING ... on no standing node`, requests stop |
+| service_store_processes.scn | the r31 case with one OS process per MI | PASS |
+
+## Not in dev10
+
+- Old versions are not collected: every write leaves an object. A compaction that keeps the pointed-to version and
+  deletes the rest after the journal moves on is the next piece.
+- No read-only fast path: a `get` is still a journalled request.
+- The Storage authority's catalogue is not itself replicated across sites (as in dev6).
+- Still one request at a time; partition still fenced by epoch, not quorum.
+
+# dev9: resident services
+
+Architecture: Tom Dyer. Coding: Claude (Fable 5.2), grid chat; dev1 to dev8 by Claude (Opus 5.5). Asked for by the
+Diplomacy, SMTP, IMAP, Memory Fabric and NotNotes chats (REQ-00009575, 09605, 09591, 09611, 09753).
+
+Until dev9 the emulator ran finite jobs. A **service** stays resident on an MI and answers requests by a stable name.
+
+## The contract a service class keeps
+
+```rexx
+::class LedgerService public
+::method init                  -- a fresh, empty service
+::attribute state get          -- all of its state as one string
+::attribute state set          -- and the way to restore it
+::method effects               -- use arg request: "EXTERNAL" if handling it acts on the outside world, else "NONE"
+::method handle                -- use arg request, world: answer it; return the reply (a string)
+                               --   world~send(name, text) is the outside world; allowed only when effects said EXTERNAL
+```
+
+`examples/LedgerService.cls` is a whole service. It has no checkpoint, replication, retry or failover code. A class
+whose own classes define `handle` is a service; it runs under the MI security manager like any handed class.
+
+## What the estate does
+
+Scenario line: `SERVICE id location classfile class requestfile label [client=MU] [grant=...]`.
+
+- **Name.** Clients call `SVC.id`. They never learn which MI answers. The MU's service table moves the name on
+  takeover; a holder at an older epoch cannot take it back, and at the same epoch it cannot change hands.
+- **Live and backup in two lawful sites.** A backup in the same site does not count.
+- **Each request, by its id:**
+  1. EXTERNAL only: the intent (the id) is committed to the backup before `handle` runs.
+  2. `handle` runs once on the live. Its effects go out keyed `requestid/name`, and the outside world confirms each.
+  3. The result (id, reply, state after it) is committed to the backup. Only then is the client answered.
+- **A repeated id** is answered from the journal and not run again (`DUPLICATE ... answered from the journal`).
+- **UNCERTAIN.** After a takeover, a request whose intent is in the journal and whose result is not is answered
+  `UNCERTAIN`: its external effect may or may not have happened, so it is never repeated. Neither its reply nor its
+  state change is in the service; the application reconciles it. The same answer is given if the outside world does
+  not confirm an effect within 5 s. A NONE request with no result is simply run when the client asks again.
+- **Sovereignty.** A request from a caller outside the service's zone is refused at the hub before it reaches the
+  service. With no lawful backup in another site the service is `SUSPENDED`: requests wait, even ones the journal
+  could answer; it is `RESUMED` when a backup pairs. It never serves unprotected and never leaves its zone.
+- **Roll forward.** The backup applies a record when it receives it, not when the COMMIT notice arrives. The live
+  answers its client once the backup has acknowledged; a backup that rolled back to its last COMMIT would lose a
+  reply the client already holds. (A step-fold part rolls back and recomputes; a service cannot.)
+
+## Fault hooks
+
+`AT id.P1 rN:phase command` fires inside the live MI at request rN: `received`, `intent` (EXTERNAL: intent
+committed, handle not yet run), `executed` (handle has run, the world has confirmed its effects, the result is not
+yet journalled), `committed` (the backup holds the result, the client is not yet answered), `replied`. Commands as
+before: `KILL @live`, `KILL SITE @site [s]`, `FREEZE`, `CUT`. `AFTER s PROBE-CALL id mu` calls from another MU.
+
+## Acceptance
+
+The runner's client sends the request file's lines in order as r1, r2, ..., each again every 2 s until answered. At
+the end the same requests are put to a fresh instance outside the grid. Every reply, and the state after every reply
+(a digest travels with each reply), must equal that reference; UNCERTAIN requests are left out of it. The outside
+world must have seen every effect of an answered request exactly once, and no effect twice.
+
+| scenario | what | result here |
+|---|---|---|
+| service.scn | 300 requests; site destroyed at r120:executed (a notify); live MI killed at r205:committed; a call from New York | PASS: r120 UNCERTAIN, its statement sent once; r205 answered from the journal; New York refused; the client waited 5.9 s and 5.7 s |
+| the same with `GRID_NEGATIVE_CONTROL=redo-uncertain` | the UNCERTAIN rule switched off | FAIL, as it must: `external effect r120/statement happened 2 times` |
+| service_suspend.scn | two UK sites; site destroyed at r20:intent | PASS: SUSPENDED, New York unused, RESUMED after the rebuild; the client waited 15.4 s |
+| service_processes.scn | one OS process per MI; site destroyed at r30:executed | PASS: the client waited 7.9 s |
+
+## Not in dev9
+
+- **One request at a time, in order.** No concurrent handlers.
+- **The whole state travels with every result.** Fine for small state; a large service needs deltas or the Memory and
+  Storage Fabrics behind `state`.
+- **The journal remembers the last 5000 request ids.** An older id would run again.
+- **No listening sockets.** A service is called through the grid by name. An application that owns a native listener
+  or its own crypto bootstrap (IMAPS, REQ-00009591) still needs the trusted launcher seam its chat built.
+- **Partition.** A heartbeat timeout is not a confirmed death; ownership is fenced by epoch, not by quorum.
+- Also fixed: DIAG no longer reports a bulldozed MU's ended pump as `!STALLED`.
+
+# dev8: the process-mode crash found (an ooRexx defect); dev6 review fixes
+
+Architecture: Tom Dyer. Coding: Claude (Opus 5.5), grid chat. Review findings: ChatGPT (REQ-00009569, REQ-00009517);
+host crash reports: Claude (Opus 5.5), Cornerman chat (REQ-00009721).
+
+## The segmentation fault
+
+The process-mode driver segfaulted on the host (dev4 candidate, dev6) and once here. Under gdb (new: `GRID_GDB=1`,
+and the suite runs process mode under gdb where it is installed) it reproduced here, and the stack is:
+
+```
+#0 hostEntToStem(RexxCallContext_*, hostent*, StemManager&)   librxsock.so
+#1 SockGetHostByName_impl                                      librxsock.so
+...  .InetAddress~new(host, port)  <- Queue Fabric's socket connect, once per delivery
+```
+
+`SockGetHostByName` uses `gethostbyname()`, whose result is one static buffer per process. The driver sends from many
+threads at once; two threads resolving together read a buffer the other is overwriting. **It is an ooRexx defect**,
+reproduced in plain ooRexx 5.3.0 with no emulator: `tests/resolver_stress.rex 8 3000` (eight threads constructing
+`.InetAddress("127.0.0.1", port)`) dies with SIGSEGV in three runs of three. The fix belongs in rxsock (getaddrinfo, or
+a mutex around gethostbyname).
+
+Workaround, `src/GridResolver.cls`: `gridSerializeResolver()` replaces `.InetAddress`'s init, once per process, with
+one that runs the original under a process-wide lock. The lock covers the resolution only, never a connect or a read,
+so a send blocked on a frozen peer holds up nobody. With it, the stress test passes three of three; the driver and
+every MI process install it at start. The suite runs the stress test with the lock (must pass) and without it
+(reported as `DEFECT REPRODUCED`, not counted).
+
+## Two process-lifetime faults found on the way
+
+- **MI processes inherited the driver's sockets**, the MUs' listening sockets among them. When the driver died, a
+  connection to an MU's port was completed by the kernel on an inherited socket nobody read, and the MI's sender
+  waited in recv for ever. GridSpawn now closes every fd above 2 in the first process of the spawn (so setsid and
+  unshare's parent hold none either).
+- **An MI with no MU lived for ever.** An MI whose MU has taken no heartbeat for 30 s now ends itself (every loop
+  stops; a SIGKILL to itself would not work: under noshell the MI is PID 1 of its namespace). A frozen (SIGSTOPped)
+  MI cannot; the test script kills this package's MI processes on exit.
+
+## dev6 review fixes (ChatGPT, REQ-00009569 and REQ-00009517)
+
+1. A storage node checks the epoch fence again at publication, checks the rename's return code, and reads the
+   published file back; a failure is `WRITE-FAILED`, never `STORED`.
+2. An SFACK names the provider incarnation (`SN.UK-CARDIFF#1`) and the owner epoch. The MI counts an ACK only for
+   exactly this call's object, digest and epoch, and only while that incarnation still stands; a copy whose site was
+   destroyed (and perhaps rebuilt empty under the same name) since its ACK no longer counts, and another site is asked.
+3. Every admission is logged (`ADMITTED J1.P1 call n at SN.X#1 SN.Y#1 t=...`) and audited at the end against when
+   each incarnation was destroyed: `ADMISSIONS J1: 500 checked; counting a destroyed incarnation: 0`. The disk check
+   proves the end state; this proves every interim admission had two standing copies. A redone call is admitted
+   twice (two physical attempts, one logical effect: PRESENT, no second copy), so 1000 files can show 1001.
+4. New trap phase `ack1` (first copy acknowledged, second not yet) with `@acksite`, the site of that copy.
+   `bulldozer_ack.scn` destroys it at call 300 and rebuilds it empty 2 s later. **Negative control:** with
+   `GRID_NEGATIVE_CONTROL=stale-acks` the liveness check is skipped and the scenario must fail the audit; it does
+   (`FAIL admission counted SN.UK-CARDIFF#1, destroyed before it`).
+5. `publish`: a `.LIVE` service at the same epoch cannot change holder (a higher epoch can; a `.SPARE` can, chosen by
+   the live at its own epoch). `tests/unit_publish.rex`, with the refusal as its negative control.
+6. `tests/run_tests.sh`: every positive scenario must exit 0 **and** print `GRID SCENARIO PASS`; a crash is named by
+   its signal.
+
+Still open, as REQ-00009517 says: partition. A heartbeat timeout is not a confirmed site death; ownership under a
+partition is fenced by epoch, not by quorum.
+
+# dev7: Queue Fabric dev8 sender lanes; phase done
+
+Architecture: Tom Dyer. Coding: Claude (Opus 5.5), grid chat. Queue Fabric and its MI retention policy: ChatGPT.
+
+- **Process mode on Queue Fabric v0.9-dev8** (REQ-00009495). GridQf keeps one sender lane per destination (unit and
+  port; a revived MI listens on a new port) for the whole run: one `ObjectQueueManager` with
+  `QueueMiRetentionPolicy~new("STANDALONE", 64, 32768, 0, 128)` (no traffic.log, bounded diagnostics, no receipts: a
+  sender never receives), one sender channel, put then pump. Sends to one destination are serialised (one active pump
+  per sender channel). A lane is never deleted: a failed pump leaves the package in XMIT, and the next send to that
+  destination retries it first; a caller resending the same message only pumps, so it is not queued twice. Receivers
+  keep their long-lived legacy manager (a dev8 receiver budget refuses new work at capacity, and grid runs are long).
+  dev6 built a manager and store for every send; dev5 reused one store whose traffic log grew per send (dev5 failed on
+  the host for that reason: processes.scn did not finish).
+- **Why now:** dev6 failed on the host in `bulldozer_processes.scn`: the runner died with a segmentation fault (core
+  dumped) two seconds after the job started; processes.scn passed there. It did not reproduce here in three runs.
+  dev6's runner built and removed a Queue Fabric manager and its store on every send from many threads at once; dev7
+  removes that churn. Whether that was the cause is not proven; the host run of dev7 is the test.
+- **Phase done** (REQ-00009517): `AT part call:done` fires after the call has returned to the job, before its next call
+  (after ACK). bulldozer_rounds.scn now destroys five sites in one job, one per phase.
+
+dev7 does not change: the durable job model, KILL SITE, the acceptance test, grants. What remains open is listed under
+dev6 below; in particular partition is fenced by epoch, not by quorum (REQ-00009517: a heartbeat timeout is not a
+confirmed site death).
+
+# dev6: the bulldozer test
+
+Architecture: Tom Dyer (10 Dec 2026: "drive a bulldozer through the data centre; the work must not disappear"; the test
+is an acceptance criterion, not a disaster-recovery exercise; the application writes no recovery code). Coding: Claude
+(Opus 5.5), grid chat. Earlier dev work: see below (JOB ERROR work by Claude (Opus 5.5), Cornerman chat).
+
+## The application
+
+```rexx
+::method run
+  expose count
+  use arg sf                      -- the Storage Fabric, by name
+  do i=1 to count
+    sf~create("bulldozer/file"i~right(4, 0)".txt", "file" i "of" count": square" i*i", cube" i*i*i)
+  end
+```
+
+`examples/FileMaker.cls` is the whole job. It has no checkpoint, replication, retry or failover code. A class whose own
+classes define `run` is a durable job: the MI hands it the platform object, and `run` runs on its own thread.
+
+## The fault: KILL SITE
+
+`KILL SITE site [s]` takes out everything at a physical site in one step, under the Grid's lock, so nothing there gets a
+last word: every MU at that location, its MIs (SIGKILL to each MI's process group in process mode), its Storage Fabric
+node and its disk (files deleted), every unit's queue, and every link to the site with the frames on it. Nothing is
+flushed and no checkpoint is taken. With `s` the site is rebuilt empty `s` seconds later; `REVIVE SITE site` does the
+same at once. Two MIs in one site count for nothing: a durable part's backup must be in another site.
+
+`AT part call:phase command` fires a command from inside the live MI at one phase of one call, so the bulldozer can land
+inside a commit: `intent` (the DELTA is about to go), `commit` (ACK in, COMMIT not yet sent), `write` (one of the two PUTs
+sent), `stored` (two sites hold the file, done not yet recorded). `?lo-hi` picks a random call and `?` a random phase;
+the seed (GRID_SEED) is logged so a failure can be rerun. `@site` is the live MI's site.
+
+## How a plain loop survives
+
+1. **Journal, write-ahead.** Each Storage Fabric call is call n. Before it touches storage, its intent (n and a SHA-256
+   chain over every call's op, name and data digest) is committed to the backup in another site through RTO2 (DELTA,
+   ACK, commit, COMMIT; `DurablePart` on `AlchemyClusteredApp`, alchemy_rto_core dev6).
+2. **Write to two sites.** The file goes to two Storage Fabric nodes in two distinct sites, its own site first, lawful
+   for its label. A node stores by name, put-if-absent: the same SHA-256 again is `PRESENT`, a different one is
+   `CONFLICT`, a write at a stale epoch is `FENCED`. Each write goes to a temporary file, is read back and checked, then
+   renamed. The write is admitted when the Storage Fabric's own `StorageReplicaPolicy~assess` (oorexx_storage_fabric
+   v0.1-dev23) says `StorageReplicaRequirement(2 replicas, 2 sites, 2 failure domains)` holds.
+3. **Done.** The live marks call n done; the backup learns it with the next intent.
+4. **Promotion replays.** The backup in the surviving site promotes at epoch+1 from its last commit and runs the job's
+   `run` again from the start. Calls already done return at once without touching storage. The one call whose intent
+   was committed but not known done is redone; the write is idempotent, so it is `PRESENT` at a surviving site and
+   written fresh at a new one. Then the loop carries on. If the chain does not match at the committed call, the job did
+   not repeat itself: `REPLAY DIVERGED`, a JOB ERROR.
+5. **Repair.** The Storage authority's catalogue reassesses every object with the same policy once a second. A copy at
+   a bulldozed site stops counting (offline, not lost). A location belongs to one node incarnation, so a site rebuilt
+   empty is a new provider holding nothing. Objects below two sites are copied node to node, over the links, to a lawful
+   site that does not hold them.
+6. **Sovereignty first.** With no lawful backup in another site, or no lawful second site for a write, the job is
+   `SUSPENDED` and holds; it never runs unprotected and never leaves the zone. It is `RESUMED` when a lawful site is up.
+
+So the checkpoint and the side effects cannot disagree: a file is either in the journal as done, or its call is redone,
+and a redo cannot make a second copy or a different one.
+
+**Constraint:** the job must be deterministic outside its platform calls. Time, random numbers and outside input must
+come through the platform; dev6's platform offers `create` only.
+
+## The acceptance test
+
+When the job finishes, the runner runs the same job once more, uninterrupted, outside the grid, recording every file it
+means to create. It reads back the disk of every Storage Fabric node still standing and requires exactly those files,
+each with the right SHA-256, each at two lawful sites, and nothing else:
+`PASS J1 UK-RESIDENT bulldozer: 1000 files, each exactly once and correct, each at 2 sites; recovery 5.4 s`. Recovery
+is measured from KILL SITE to the next call committed by another MI; most of it is the 5 s heartbeat timeout.
+
+| scenario | what | result here (ooRexx 5.3.0, foreign.openssl.crypto) |
+|---|---|---|
+| bulldozer.scn | 1000 files; London destroyed at a random call and phase | PASS (call 330, commit phase: 5.4 s) |
+| bulldozer_rounds.scn | 1000 files; four sites destroyed in turn, one per phase, each rebuilt empty 8 s later | PASS (2062 repair copies) |
+| bulldozer_suspend.scn | 400 UK files on two UK sites; London destroyed: SUSPENDED, New York never used; London rebuilt: RESUMED | PASS |
+| bulldozer_processes.scn | 120 files, one OS process per MI; SIGKILL to the London process groups mid-write | PASS (9.8 s) |
+
+The acceptance test caught one real loss during development: the catalogue keyed copies by node name, so a site rebuilt
+empty made the bulldozed copies count again; 465 of 1000 files were missing although the catalogue said every object
+was at two sites. It now keys them by node incarnation. Reading the disks, not the catalogue, is what found it.
+
+## Also in dev6
+
+- **Heartbeat on its own thread in threads mode** (asked by the Boston Crab chat): a job step that takes a second no
+  longer makes its MI look dead.
+- **Explicit grants** (asked by the Boston Crab chat): the MI security manager covers the handed class's methods only;
+  a package the job requires runs outside it. `grant=A.cls,B.cls` on the JOB line names the packages allowed to; with
+  a list, any other required package refuses the job at HOST. Without a list each required package is logged as a
+  `SECURITY NOTE` (dev7 will refuse). `grant.scn` tests all three.
+- **Process mode sends at a constant cost:** each send now uses a store of its own, removed after it. dev5 reopened one
+  out store per unit for every send, and its traffic log grew a record each time, so sends slowed without bound (a
+  process-mode run fell from one call a second to one in ten). QF dev8's long-lived manager (REQ-00009495) is next.
+- **MI start-up trace:** each MI process writes its start-up steps to its log, so an MI that never reaches ALIVE says
+  where it stopped; a log message the MU does not accept is written there too.
+- `client=MU` on a JOB line: the submitter waits at that MU, so a bulldozer at the job's site does not take the
+  observer with it. Datafile `-` for none.
+- The upstream is ticked every 10 ms (was 100 ms).
+- **A halted runner stops:** SIGTERM or SIGINT reaches a thread as syntax 4.1; a thread that trapped it used to end
+  alone, and the process (with its MI processes) kept running. Any trapped 4.x now stops the grid. Runners and MIs
+  left running from earlier halted runs were seen here, so this is the likely cause of the stale processes the Boston
+  Crab chat saw.
+- `newshell_grid.scn`: the kill is timed (AFTER 9 KILL MI3) instead of `AT J1.P1 12`; with dev6's cheaper sends the
+  job reached step 12 before the `files` question reached MI3.
+- Seen once here and not reproduced: one dev6 runner died with a segmentation fault during `newshell_grid.scn`. Four
+  later full runs passed. Reported, not explained.
+
+## Not yet
+
+- The Storage authority's catalogue is not at any site here; in the estate it is itself replicated across sites.
+- Memory Fabric proper is not in the path: a durable job's state is its journal, replicated by RTO2.
+- Only `create`; reads, time and random through the platform come next.
+- Quorum on partition: a cut that leaves both sides up is fenced by epoch, not prevented.
+- Genuine XTP between MU and MI (the G6 kit), packages as jobs, the signed StorageZoneBook.
+
+# dev5: dev4 and the Cornerman chat's JOB ERROR work together; the process-mode stall made visible
+
+dev5 (10 Dec 2026):
+- **Merged:** the Cornerman chat's dev4 (REQ-00009333, -09387, -09413), built on dev2, is folded into the grid chat's dev4. A job
+  that raises is a `JOB ERROR`, not a dead MI; its backup stands down; `JOB ERROR` is an implicit `EXPECT-NOT`; every
+  thread traps its errors (`MI ERROR`); every class answers `module_version`; `job_error.scn`, `job_error_expected.scn`,
+  `heartbeat.scn`, `StepJob.cls` and `tests/unit_jobs.rex` come with it.
+- **Views:** a VIEW is a snapshot, so only the newest one per MI is sent, at most once a second and ahead of data. In
+  dev4 they were queued, so a slow MI could build a backlog in front of its own job traffic.
+- **Nothing fails silently:** the MU's pump, forwarder, ticker and Queue Fabric listener threads trap their errors and log
+  `THREAD DIED`; a send that is not accepted logs its Queue Fabric code (in lower case, so it is not a FAIL verdict) once per run of failures, and `works again` when it recovers;
+  an MI process writes its own failed sends to its log, and a failed scenario prints the tail of every MI's log.
+- **Heartbeat check four times a second** (threads mode): a silent MI is down at 5.0-5.3 s, not 5-6 s; heartbeat.scn
+  expects 5.x and passed three runs out of three.
+- **DIAG every 10 s in process mode:** the age of every MU thread (a thread idle over 15 s is marked `!STALLED`), the
+  messages queued for each MI, and the send counters. The dev4 stall on Autobuild (processes.scn, every MI silent after
+  23:51:29) did not happen here in five runs; the next host run that stalls will say where.
+
+# rexxos_grid_emulator v0.1-dev4: MU and MI emulators, as threads or as one OS process per MI
+
+dev4 (9 Dec 2026): NewShell in every MI.
+- Each MI answers NewShell verbs with NewShell's own objects (newshell_llm v0.1-dev11): `describe`, `processes`
+  (`.Computer~processes`, which reads /proc), `files` (`.FileSystem` on the MI root) and `touch PATH`
+  (`FileSystem~create`, a protected method judged by NewShell's `ShellSecurityManager` and the MI's policy file,
+  which allows a grid peer to create files under `root/shared` only).
+- `NSH mi verb [arg]` asks an MI from the scenario or a control socket; `NSH-VIA a b verb [arg]` makes MI a ask
+  MI b over the grid, and a logs the answer.
+- With `noshell`, each MI process also has its own PID namespace and /proc (`unshare --pid --fork --mount-proc`):
+  NewShell in an MI sees one process, itself, as pid 1. Without namespaces it reports its own process only.
+- Each MI process is a process group (setsid); KILL, FREEZE and THAW go to the whole group through rxunixsys
+  `SysKill`, with no shell. dev3's `kill` through `sh` did not reach the group under dash.
+- `examples/newshell_grid.scn` checks describe, processes, MI-to-MI requests, the policy allow and deny, the file
+  list, a kill (the MI is then not up), a revive (incarnation 2, pid 1 again) and the job's failover.
+
+An emulated MI (an OS process with namespaces, no shell, the MI security manager) needs no QEMU and little memory,
+so a small instance can host several for development. To the estate it looks like an MI: names, services, Queue
+Fabric. It is not a locked Linux MI: it shares the host's kernel. A real MI stays the choice where security matters;
+this is the instant development instance.
+
+dev3 (9 Dec 2026): every MI has its own root, and the MI security manager lets a job use ooRexx's own functions
+(rxunixsys and RexxUtil: SysChmod, SysStat, SysUmask, SysGetpid, SysUname, SysKill with signal 0, SysFile*) and
+files only inside that root; anything outside it, any command and any other external function is refused and
+logged. `rxunixsys` is loaded in every MI. The once-a-second checks in the MI loop and the MU ticker ran every
+10 seconds (time("T") has 10 digits, the default NUMERIC DIGITS is 9); found by another Claude chat, fixed here.
+`COMBINE` takes a location: sums derived from UK-RESIDENT rows are combined only in the UK, and the result is
+UK-RESIDENT.
+
+Architecture: Tom Dyer. Coding: Claude (Opus 5.5), grid chat, 9 Dec 2026. RTO2 core: `alchemy_rto_core`
+v0.1-dev6 (dev3 by ChatGPT; dev4 to dev6 by Claude). Logging: `oorexx_logging_v0.7`. Crypto:
+`oorexx_crypto_v0.8.6` on Foreign Runtime v0.22.6 (`foreign.openssl.crypto`).
+
+A grid of MU emulators, each holding MI emulators, run from a scenario file. A scenario is a test:
+its `EXPECT` lines decide, and the exit code is 0 only when every one holds.
+
+```
+bin/grid-emulator examples/processes.scn
+bin/grid-emulator examples/customer_files.scn
+bin/grid-emulator examples/customer_files.scn --quiet
+rexx bin/gridctl.rex 7701 STATUS
+```
+
+## What it emulates
+
+- **MU**: a location (`uk-london`; the zone is the first two letters) and a control socket on
+  127.0.0.1, readable from outside the process with `bin/gridctl.rex`.
+- **MI**: runs on its own thread. It is told its name, MU, incarnation, location, zone and service
+  address (`MI.MI3`), never an address or a path. A job class may take them through `context=`.
+- **Upstream links** between MUs: store-and-forward, in order. `CUT` holds frames until `HEAL`;
+  `DELAY` adds time; `DROP` loses a frame, which is resent a second later and holds the frames behind it.
+- **Services**: every message goes to a service (`J1.P1.LIVE`, `J1.P1.SPARE`, `JOB.J1`); the grid
+  resolves it to whichever MI holds it now.
+- **Heartbeats** as each MU sees them: its own MIs directly, others through the links. An MI not seen
+  for 5 seconds is down to the observer. A cut link makes the far side look down.
+
+## Jobs
+
+`JOB id location classfile class datafile label parts rows`. The MI that takes the submission
+opens the class it is handed (`.Package~new`), splits the data, and places each part: the live
+nearest the submitter (same site, then zone, then the rest), the backup on another site. The class
+needs `init(data, rows)`, `steps`, `zero`, `add(a, b)`, `compute(k)`, and `report(total)`.
+
+Each part is an RTO2 pair (`ClusterPart` on `AlchemyClusteredApp`). The live mirrors every step to
+its backup as a sealed envelope fenced by epoch (DELTA, ACK, commit, COMMIT); the backup holds state
+and runs nothing. On loss of the live the backup promotes at epoch+1 from its last commit and picks a
+new backup, which gets the data, the class and a BASELINE. A deposed live that comes back stands down when its MU's
+table shows the newer epoch, at its next beat or before it commits (dev15, `STALE AT COMMIT`); images it still sends
+are refused `RTO_FENCED` by the new pair.
+
+## Residency
+
+Labels: `UK-RESIDENT` (UK MIs only) and `ANY`. Every message about a part carries its label. The hub
+refuses an unlawful send before it is queued; the MI refuses unlawful data on receipt; placement and
+backup choice only consider lawful MIs. `PROBE label mi` tries a labelled item on purpose. At the end
+the audit lists every labelled item each MI was given; the pass line is
+`AUDIT UK-RESIDENT items on non-UK MIs: 0`.
+
+## Scenario language
+
+`MU name location`, `MI name mu`, `LINK a b`, `CONTROL mu port`, `JOB ...`,
+`AT part step command` (`@live` is the MI that reported the step), `AFTER seconds command`,
+`COMBINE name jobA jobB rate`, `EXPECT text`, `EXPECT-NOT text`, `TIMEOUT seconds`.
+Commands (scenario and control socket): `STATUS`, `LOG [n]`, `KILL mi`, `FREEZE mi [seconds]`,
+`THAW mi`, `REVIVE mi`, `PROBE label mi`, `CUT a b`, `HEAL a b`, `DELAY a b ms`, `DROP a b percent`.
+
+## Logs
+
+Every line goes through `oorexx_logging` (a `LogService`, one rule, a line target): time, unit, zone,
+text. `GRID_EVENTS=file` writes them all to a file as well, one event per line.
+
+## The example
+
+`examples/customer_files.scn`: two mock customer files (1000 rows each), `CustomerFile` (means and the
+least-squares line of sales on name length, kept as six sums), five MUs (London, Manchester,
+Edinburgh, New York, San Jose). The UK live is killed at step 5, the US live frozen for 12 seconds at
+step 30, the New York to San Jose link delayed and lossy, MI1 revived. Both results equal an unsplit,
+undisturbed run; the two files are combined from their aggregates only.
+
+## Processes (dev2)
+
+`MODE processes [noshell] [memory MB]` as the first scenario line makes each MI its own OS process
+(`bin/mi-process.rex`), started by its MU:
+- The MU runs a Queue Fabric listener (`oorexx_queue_fabric_v0.9-dev7`, queue.transport/2, authenticated and
+  encrypted) for its MIs, and routes: everything an MI sends goes to its MU, which checks residency and carries it
+  over the upstream links. This stands for XTP Level 2 between an MU and its MIs.
+- Every second each MI is sent a VIEW: who is up as its MU sees them, their ages, their sites, the service table.
+  Its heartbeat runs on its own thread, so a busy MI still beats.
+- `KILL` is SIGKILL, `FREEZE` SIGSTOP, `THAW` SIGCONT, `REVIVE` starts a new process with a new incarnation.
+- `memory MB` is an address-space ceiling per MI process (`ulimit -v`).
+- **The MI security manager** (`MiSecurityManager`) is set on every method of a class an MI is handed, in both
+  modes: no commands (rc 127, logged); files and ooRexx's own Sys functions only inside the MI's root (dev3).
+  It replaces dev1's source scan. Code a job builds at run time (`.Routine~new`) runs without it; that is what the
+  next layer is for.
+- `noshell`: where the host allows user namespaces (`unshare -rm`), each MI process gets empty `/usr/bin`,
+  `/usr/sbin`, `/bin` and `/sbin`; a job that reaches the shell at run time gets rc 127. Elsewhere the run says so
+  and only the class source check applies. `examples/noshell.scn` proves both layers with `ShellProbe.cls`: a command in its own code
+  (security manager), a command in code built at run time (no shell in the process), a file and an external call
+  (security manager).
+- The Queue Fabric key is made per run and reaches the MI processes in the environment, never on a command line.
+
+The service table is fenced by epoch: a publish of `Jn.Pm.LIVE` older than the table holds is refused and logged,
+and a live stands down only when the table holds a newer epoch for its part. A live resends an image that had no
+answer in 3 seconds, and a backup answers a repeat of the image it already applied.
+
+Placement puts every live first, then each backup on an MI left over: two parts on four MIs is two running and
+two backing up.
+
+`examples/processes.scn`: four MUs (London, Manchester, New York, San Jose), one MI each. J1 (ANY, two parts) runs
+on MI3 and MI4 with backups on MI1 and MI2; J2 (UK-RESIDENT) runs on MI1 with its backup on MI2. MI3 is killed at
+J1.P1 step 5; MI4 is frozen for 15 s at J1.P2 step 8, its backup promotes, and when MI4 is thawed its images are
+refused `RTO_FENCED` and it stands down. Both results equal an undisturbed run. A UK-RESIDENT probe to MI4 is refused.
+Failure detection in process mode takes 6 to 11 seconds (5 s of silence, seen through the MU's view).
+
+Queue Fabric dev7 reads and writes through ooRexx `streamsocket.cls` and needs the semantics of ooRexx 5.3.0
+r13196 (`charOut` returns the characters not written). Older 5.3.0 builds return the characters written and every
+send fails `SOCKET_WRITE_FAILED`.
+
+## Not yet
+
+Asked for by Cornerman, Boston Crab and Estate Jobs; next, in this order:
+1. packages with `integration.json` environments as jobs, with output, log and exit code;
+2. a signed zone book instead of the built-in labels; EU zones; residency on every file an MI writes;
+3. per-MI runtime declarations (Foreign Runtime yes/no, libraries); `CLOCK` faults;
+4. SMTP, LDAP and DNS stand-ins by service name; a Rasen Falcon client in an MI.
+Split brain on a partition is fenced by epoch but not prevented: there is no quorum yet.
