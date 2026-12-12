@@ -1,0 +1,280 @@
+newshell_llm v0.1-dev12 local run, 2026-12-12T10:01Z, ooRexx 5.3.0, native providers dev18. Architecture: Tom Dyer. Coding and run: Claude (Opus 5.5).
+ok   five regular files (the link to / is not followed)
+ok   the link is listed as a link
+ok   total bytes
+ok   sortedBy size D, first 2
+ok   sortedBy relPath A (caseless)
+ok   DO OVER fs gives the files
+ok   system prompt describes fs from the class
+ok   system prompt describes the items
+ok   two rounds: draft and review
+ok   draft called ~bytes
+ok   final uses ~size after the review
+ok   fences stripped
+ok   final proposal checked
+ok   method sources checked
+ok   run returns a ShellCollection
+ok   one file
+ok   largest is media/video.bin
+ok   its size
+ok   second prompt served method sources from the cache
+ok   rejects ADDRESS
+ok   rejects CALL after THEN
+ok   rejects bare string command
+ok   rejects .File
+ok   rejects ~class
+ok   rejects INTERPRET
+ok   rejects Sys* function
+ok   rejects VALUE()
+ok   rejects directive
+ok   rejects no RETURN
+ok   rejects RESULT as a variable
+ok   ~result as a message name is fine
+ok   words inside a string are not flagged
+ok   ADDRESS NEWSHELL_NONE: command not executed (rc 30)
+ok   run refuses when a checked source changed
+NEWSHELL_LLM OFFLINE: OK
+ok   policy loaded: 4 rules
+ok   system prompt lists the protected methods
+ok   system prompt describes FileEditor (reached through relatedSamples)
+ok   allowed proposal checks
+ok   notes/test.txt holds "test 1234"
+ok   three decisions recorded
+ok   all three allowed
+ok   denied proposal still passes the lint (the manager decides)
+ok   edit of logs/app.log refused
+ok   logs/app.log unchanged
+ok   proposal state FAILED
+ok   create through notes/etclink (-> /etc) refused
+ok   nothing created in /etc
+ok   command refused for llm
+ok   command did not run
+ok   stream refused for llm
+ok   stream not written
+ok   .foo refused for llm
+ok   external call refused for llm
+ok   readme.txt still there
+ok   console create refused: no rule for console
+ok   notes2/ does not match the notes rule (falls to the catch-all deny)
+ok   malformed policy line refused
+NEWSHELL_LLM SECURITY: OK
+ok   system prompt describes Plan, PlanStep and RunResult
+ok   plan proposal checks
+ok   ~run returns the Plan at once
+ok   plan FAILED
+ok   atError: step 2, compile
+ok   error point is the compiler error line: hello.c:3:34: error: expected ';' before 'return'
+ok   report names the stage reached
+ok   report says step 3 did not run
+ok   report does not carry the build noise
+ok   the build really printed 203 lines (kept in /tmp/newshell_llm.NRZ3Ej/pkg/build/jobs_ws/.newshell/runs/002-make.out)
+ok   the LLM was told once, without polling (one follow-up: draft and review)
+ok   diagnosis (the follow-up's leading comment) kept on the plan
+ok   a follow-up proposal is waiting, checked, not run
+ok   the message to the LLM has the error point, not the output
+ok   one inbox message
+ok   good program: plan PASSED
+ok   three outcomes
+ok   a pass is posted to the inbox, not sent to the LLM
+ok   inbox has the pass
+ok   run:rm refused by the policy: the action raised 98.948: Authorization failure:  newshell policy: llm may not WORKSPACE~run:rm /tmp/newshell_llm.NRZ3Ej/pkg/build/jobs_ws.
+ok   nothing removed
+ok   deny receipt names WORKSPACE~run:rm
+ok   fileAppears watch armed
+ok   an armed watch can be tabled (poll holds no lock)
+ok   watch fired on logs/app.log: new file /tmp/newshell_llm.NRZ3Ej/pkg/build/jobs_ws/logs/app.log
+ok   the LLM was told about the event
+ok   diskFreeBelow 1e18 fires: free space under /tmp/newshell_llm.NRZ3Ej/pkg/build/jobs_ws is 11672084480 bytes, below 1E18
+ok   diskFreeBelow 1 byte stays armed
+ok   watch stopped
+ok   jobs table mixes plans and watches
+ok   lint rejects ~launch
+ok   lint rejects ~execute
+ok   security manager refuses Plan~launch from llm code
+NEWSHELL_LLM JOBS: OK
+ok   plan state DIED (not FAILED)
+ok   atError: step 2 compile DIED
+ok   killed by signal 9
+ok   report says the step DIED of SIGKILL
+ok   test run did not run
+ok   report shows what make was doing when it died (sleep 3)
+ok   log paths are relative, ready for ws~tail
+ok   the wreckage is real: hello/build.lock left behind
+ok   follow-up proposal waiting, checked
+ok   follow-up is a review plan
+ok   diagnosis: The compile step DIED: make was killed by signal 9 mid-build. / Reviewing the wreckage before changing anything: list the build tree.
+ok   review plan PASSED
+ok   review report shows what it found: build.lock
+ok   review remembers the job it follows
+ok   follow-up to the review is a cleanup plan
+ok   cleanup PASSED
+ok   lock and partial object removed
+ok   cleanup report carries the history
+ok   follow-up to the cleanup amends the original plan
+ok   amended plan: 4 steps, new step 2 clears the lock
+ok   the original plan is untouched
+ok   amended plan PASSED
+ok   its history: build hello, review, cleanup
+ok   three follow-ups, two rounds each; the LLM never polled
+ok   with a stale lock planted, the amended plan still passes
+ok   remove ../escape.txt refused
+ok   make -C /etc refused
+ok   tail /etc/passwd refused
+ok   exitIs 0 passes for a completed remove
+ok   outputHas/outputLacks read a ws~list table
+ok   continue runs on, but the plan ends FAILED; fileAbsent passes
+ok   an empty file is reported as empty
+ok   insertStep/removeStep renumber:  1:first 2:a 3:last
+ok   amend leaves the original alone
+ok   stepNamed finds by name after inserts
+NEWSHELL_LLM DIED: OK
+ok   describe lists net and jobs
+ok   the brief tells the agent how to submit
+ok   check: CHECKED
+ok   check prints the source of net~listening
+ok   run: listening sockets table
+ok   run exits 1: a job died
+ok   the report says the compile DIED of SIGKILL
+ok   the wreckage: hello/build.lock
+ok   jobs: build hello DIED, restored from the store
+ok   report: the kept report
+ok   review found build.lock
+ok   review report carries the history
+ok   cleanup PASSED
+ok   the amended plan, rebuilt from the store, PASSED
+ok   its history: build hello, review, cleanup
+ok   step 2 is the new one
+ok   xtpd~bringUp refused for codex
+ok   rejected: ADDRESS
+ok   svc~failed: xtpd.service
+ok   net~firewall~rules: the fence
+ok   net~firewall~sets: xtp_peers and its elements, including the one nft wrapped onto a second line
+ok   xtp_peers has 3 elements, not 2
+ok   chain input, policy drop
+SKIP mu~audit: MU_TOOLS_DIR has no NewShellMuAudit.cls
+ok   findings: nshinvoker marked INVOKER, ghostproc listed
+ok   audit: 1 finding counts (ghostproc), 1 is only the invoker (nshinvoker), not thin
+ok   processTree: this rexx is its own ancestor chain
+ok   processTree: the bash that ran the suite is an ancestor
+ok   processTree: kernel threads are not ancestors
+NEWSHELL_LLM AGENT: OK
+ok   page size 4096
+ok   LinuxProcess says it is page-size aware (ChatGPT override steps aside)
+ok   own rssKiB 23464
+ok   fs~folder gives an FsFolder
+ok   entries: own files, folders, link listed (file:hello.rex folder:sub link:etclink)
+ok   files and folders split
+ok   fs~file on a folder gives an FsFolder
+ok   fs~folders walks the tree (notes, notes/sub, logs)
+ok   entries(n) is bounded
+ok   mode 0640 from stat
+ok   identity carries device:inode (file:/tmp/newshell_llm.NRZ3Ej/pkg/build/dev7_fs/notes/hello.rex@65024:2967316)
+ok   a file replaced by rename is no longer current (inode changed)
+ok   and has a new identity
+ok   free bytes under the test root: 11671719936
+ok   the LLM is told about SourceFile (via FsFile~relatedSamples)
+ok   read: lineCount and line
+ok   find
+ok   grep: ? is any one character
+ok   lint finds P7 (call x~y)
+ok   check: call x~y does not compile, reported on line 2 (35.1 Incorrect expression detected at "~".)
+ok   amend-and-save proposal passes the check
+ok   notes/hello.rex amended and saved
+ok   and its lint is now clean
+ok   and it now compiles
+ok   amend outside notes/ refused by the security manager
+ok   logs/app.rex unchanged
+ok   save refuses an edit that breaks a compiling file
+ok   the broken text was not written
+NEWSHELL_LLM DEV7: OK (native)
+ok   host: bash is installed (5.2.21-2ubuntu4)
+ok   host: no-such-package-zz9 is not installed
+ok   host: check gives a row per name
+ok   host: a name with a shell character is refused (bad package name: bash;id                                             )
+ok   AlmaLinux: rpm and dnf
+ok   rpm: bash installed, version 1.0-1.el10
+ok   rpm: qemu-kvm not installed yet
+ok   install(qemu-kvm) through dnf, then installed
+ok   dnf got argv -y install qemu-kvm
+ok   remove(qemu-kvm) through dnf
+ok   install refuses a name with a space (bad package name: qemu-kvm; reboot                                    )
+ok   install and remove are the protected methods
+ok   free(/): freeMb 11130 of 258019 on /
+ok   freeMb(/) is the same number
+ok   mounts lists 3 filesystem(s)
+ok   host memoryMb 8023 cpus 2 kvm 0
+ok   free refuses a path with a shell character (bad path /tmp;id.                                                     )
+ok   fixture meminfo: 15956 MB, 15345 MB available, 4095 MB swap
+ok   fixture cpuinfo: 2 cpus; no /dev/kvm
+ok   Storage has no protected methods
+ok   Network~xtp gives an XtpGrid
+ok   bridge rexxos-xtp0 is up
+ok   two TAPs, one attached to the bridge
+ok   xtp0001 attached, xtp0002 not
+ok   three rexxos units, two active
+ok   two registration records
+ok   MN1-ED209T REGISTERED from 02:52:00:01:01:01
+ok   MN1 has 5 HEARTBEAT-ACKs in its journal
+ok   MN1 reports FAST crypto
+ok   mi(MN1): active, registered, heartbeat acks
+ok   dev10: the 7 Dec journal (before fix F4) shows MN1 to MN2 down (0/1), so MN1 is not healthy
+ok   mi(MN2): unit inactive, so not healthy
+ok   mis(MU-ED209T) lists both
+ok   startUnit returns the unit state after
+ok   systemctl got argv start rexxos-mi@MN2-ED209T.service
+ok   startUnit refuses a unit that is not a grid unit (not a grid unit: sshd                                                 )
+ok   registrations refuses a path in the MU name (bad grid name (upper case, digits, -): ../etc                         )
+ok   startUnit and stopUnit are the protected methods
+ok   asJson carries the fields
+ok   mu~packages, mu~storage, mu~grid
+ok   install and startUnit are in the NewShell log
+ok   dev9: acks counted for the running instance only (InvocationID): 2
+ok   dev9: crypto read from the running instance
+ok   dev10: links read from the last GRID NODE LINKS line: 1/1
+ok   dev10: an MI whose peer link is down (0/1) is not healthy
+ok   dev9: a journal past the output cap raises instead of counting 0 (journalctl for rexxos-mi@MN1-ED209T.service gave more than the output )
+ok   dev11: jobs counts done 2, failed 1, leased 1
+ok   dev11: a done job: node, rc 0 and its Queue Fabric receipt
+ok   dev11: a job that failed on purpose: rc 7, not timed out
+ok   dev11: a leased job names its MI and attempt
+ok   dev11: a job whose leases ran out is FAILED
+ok   dev11: an unknown id is UNKNOWN
+ok   dev11: a job id with a path is refused (not a job id: ../done/x.                                              )
+TEST_DEV8: ALL OK
+ok   the profile is MI (NEWSHELL_PROFILE=MI)
+ok   which finds no program on an MI
+ok   no runtime: name is the hostname, kernel 6.18.44-fc-v1607
+ok   no runtime: services says why (no MI runtime (.local NEWSHELL.MI.RUNTIME is not set))
+ok   runtime: name, mu, incarnation, zone
+ok   context is a copy: a job cannot change the MI's names
+ok   runtime: services, LIVE and SPARE
+ok   mi and its services print as tables
+ok   processes from /proc include this one (pid 4628)
+ok   interfaces from /sys/class/net: 4
+ok   addresses from /proc (no ip): 127.0.0.1 among 2
+ok   routes and listening sockets from /proc/net
+ok   firewall: refused with the reason (MI profile: an MI has no firewall program; its fen)
+ok   mounts from mountinfo (no df): 4
+ok   free(/) is on mount /
+ok   statvfs (native providers): 11130 MB free of 258019
+ok   memory and cpus from /proc
+ok   mountinfo fixture: /proc/x is on /proc
+ok   mountinfo fixture: \040 decodes to a space
+ok   mountinfo fixture: four real file systems, pseudo ones left out
+ok   mountinfo fixture: a dash in a mount point is not the separator
+ok   files: the MI root lists 52
+ok   SystemPackager: an MI has no package manager (MI profile: an MI has no package manager.                             )
+ok   Services (systemctl) is not ok on an MI:  MI profile: an MI has no systemd; mi~services lists the grid services it holds
+ok   a program named outright is still refused (MI profile: NewShell starts no programs here (wanted df).             )
+ok   no program was started
+ok   refusals counted: 1 (last: df)
+TEST_MI: ALL OK
+ok   MI agent: the MI and its mounts (exit 0)
+ok   MI agent: listening sockets from /proc (exit 0)
+ok   MI agent: processes from /proc (exit 0)
+ok   MI agent: a plan step that starts a program fails with the reason (exit 1)
+ok   MI agent: a protected call the policy denies is refused (exit 2)
+ok   MI agent: the refusal is in the NewShell log
+TEST_MI_AGENT: ALL OK
+SKIP live test: ANTHROPIC_API_KEY not set
+NEWSHELL_LLM v0.1-dev12: ALL OK
