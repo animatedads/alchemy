@@ -1,0 +1,7 @@
+NoSQLServer columnar v0.93-dev2 qualification boundaries
+Local: supplied ooRexx r13938 on Ubuntu x86_64 extracted without installing system-wide.
+PASS: rexxc NoSQLServerColumnar.cls; isolated v093_columnar_segment_layout_smoke.rex.
+PASS: standalone ColumnarJob codec aggregate (120 rows; 60 matches sum=3660) against r13938 and test stand-ins.
+PRIOR CODEX-PC evidence dated 2026-12-10: real dependencies compile; segment/layout smoke PASS; SQL interface smoke FAIL at SQL status.
+AUTOBUILD NOT YET RUN at authoring. integration.json requires strict real NoSQLServerSQL smoke and real grid emulator scenario; no skip if missing.
+NOT QUALIFIED: persistent SQLPort, crash/WAL/race, negative-control fencing, benchmark, production deployments.
