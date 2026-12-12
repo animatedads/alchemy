@@ -1,0 +1,11 @@
+ESTATE_INTERPRETER Open Object Rexx Version 5.3.0 r13762
+EXPECT ok       TRAP JDBSF.P1 call r5 phase committed
+EXPECT ok       KILL SITE uk-london
+EXPECT ok       DUPLICATE JDBSF.P1 request r5
+EXPECT ok       PASS JDBSF UK-RESIDENT service: 12 requests answered in order
+EXPECT ok       0 UNCERTAIN, not repeated; no external effect twice
+EXPECT ok       AUDIT UK-RESIDENT items on non-UK MIs: 0
+EXPECT ok       AUDIT SPLIT: commits at an epoch older than one already committed: 0
+EXPECT-NOT ok   FAIL
+EXPECT-NOT ok   JOB ERROR (default)
+GRID SCENARIO PASS
