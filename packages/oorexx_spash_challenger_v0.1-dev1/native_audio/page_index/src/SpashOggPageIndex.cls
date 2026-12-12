@@ -58,6 +58,8 @@
   do while pos<sourceSize
     if scannedPages>=maxPages then raise syntax 88.900 array('Ogg page count budget exceeded')
     if sourceSize-pos<27 then raise syntax 88.900 array('truncated Ogg page header')
+    if headerBytesRead+27>maxHeaderBytes then -
+      raise syntax 88.900 array('Ogg metadata budget exceeded')
     h=src~readAt(pos,27)
     if h~length<>27 then raise syntax 88.900 array('short Ogg page header')
     headerBytesRead=headerBytesRead+27
@@ -106,9 +108,13 @@
         raise syntax 88.900 array('Ogg sequence discontinuity')
     end
     prevGranule=lastGranule[key]
-    if granule>=0 & prevGranule<>.nil & granule<prevGranule then -
-      raise syntax 88.900 array('nonmonotone Ogg granule in logical stream')
-    if granule>=0 then lastGranule[key]=granule
+    if granule>=0 then do
+      if prevGranule<>.nil then do
+        if granule<prevGranule then -
+          raise syntax 88.900 array('nonmonotone Ogg granule in logical stream')
+      end
+      lastGranule[key]=granule
+    end
     countByTrack[key]=countByTrack[key]+1
     if granule>=0 & (isBos | isEos | countByTrack[key]//stride=0) then do
       point=.SpashOggPageWaypoint~new(key,serial,groupCount,sequence,granule,pos,pageSize,flags)
