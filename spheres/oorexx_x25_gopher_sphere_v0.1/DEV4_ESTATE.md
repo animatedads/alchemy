@@ -31,3 +31,7 @@ The X.25 implementation remains a limited modulo-8, user-space **laboratory mode
 3. After qualification, design a carrier-neutral live XOT TCP adapter only under a separate SocketProvider/gateway admission gate and independent peer tests.
 
 **Architect:** Tom Dyer. **Implementation, test and note:** ChatGPT GPT-6. **Self-score:** 8/10 for executable r13938 and correct Autobuilder submission; full estate acceptance remains unverified.
+
+## 12 December 2026 — provider API exact-source archive verification
+
+The provider API fallback did not change any application logic but the staged text-reader omitted a final newline from each source file. The immutable Autobuilder branch is intentionally unchanged. The **exact submitted source snapshot** is available in the ChatGPT Library as `/oorexx_x25_v0.1-dev4-submitted-source.zip`, SHA-256 `931c553c737a376b2c7a8d3d4ddc60f18aacadf76494dd482af5572185f6f70f` (20 files). All **20 Git blob SHA-1 values** on the submission branch were compared to the same 20 exact local submitted-source mirror files and matched. All nine ooRexx r13938 tests were rerun against that exact mirror and passed. The earlier `/oorexx_x25_v0.1-dev4-autobuild-candidate.zip` (`021164...`) is a pre-stage source artifact with final newlines and is **not** the byte-exact committed snapshot. The lack of a real emulator run or Autobuilder receipt remains unchanged; neither source-hash parity nor local interpreter success establishes acceptance.
