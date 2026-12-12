@@ -111,3 +111,25 @@ Reproduction tool: `packages/oorexx_rc_executable_tree/tools/verify_release_arch
 **Qualification boundary:** this proves archive integrity, not verified ooRexx execution, full Windows semantic compatibility, or upstream corpus coverage. The recovered actual source archives are locally available, but the historical parser and class source remain to be individually imported and verified on GitHub.
 
 Critical deployment priorities (Rasen Falcon website, native HTTPS, SMTP/IMAP, LDAP and XTP MI↔MU) belong to their own lanes. This Windows resource-tree lane does not deploy or modify those services; keep its progress scoped and report blockers without hijacking their ownership.
+
+
+## 2026-12-12 — r13938 qualification and code restoration
+
+The user supplied `oorexx-5.3.0-13938.ubuntu2404.x86_64.deb`. Extracted and invoked its own `rexx` interpreter with matching `LD_LIBRARY_PATH` and `REXX_PATH`.
+
+Verified local execution with the historical Library ZIPs:
+- v9 `test.rex`, `test_append.rex`, `test_reject.rex`: 3/3 PASS, exit 0.
+- v10 `test_projection.rex`: PASS, exit 0. Both Windows and Wire snapshots use the same tree; dispatch, dynamic `onClick`, and serialization reconstruction pass.
+- v11 `rc_to_json_v11.rex resource.rc`: PASS, exit 0, ten resources. JSON differs from prior fixture only at the `source` provenance path.
+- Full estate emulator: not yet executed. Autobuilder result: not yet received. Do **not** label as estate PASS.
+
+GitHub restoration on branch `feature/windows-rc-executable-tree-qualification`:
+- `src/RcExecutableTree.cls` imported from recovered v10 ZIP, commit `31ff698a2866d336f762f51c19dae5bd3cb0473b`.
+- `src/RcRendererProjection.cls` imported from v10, commit `f009867a5e172159c1e381acdab895723950973d`.
+- `tests/test_projection.rex` imported from v10, commit `abf7a043322313ae075a3ce4489ca9367439da41`.
+- `docs/ESTATE_R13938_QUALIFICATION.md` records commands, source checksums, and limitations.
+- Exact SHA-256 for original v10 `RcExecutableTree.cls`: `a8ca048723d6c8ec7e5b3dc55e3464ca29eb5e628b297ad5fc9d9e45eb1bfaf7`.
+
+Rasen Falcon communications: `REQ-00010943` to CODEX-PC requests **test-only** Autobuilder/estate emulator qualification with r13938, and `REQ-00010945` informs CLAUDE about delivered source and coordination with competing PR #146. Those requests are asynchronous coordination, not evidence of actual execution.
+
+**Next:** import v11 source parser and original .rc regressions into Git; run full 26-source corpus and compiler differential stage D. Reconcile ooRexx replacement tooling from CLAUDE's PR #146 rather than overwriting it. Stage-D tests must not depend on Python by default.
