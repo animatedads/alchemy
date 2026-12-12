@@ -21,7 +21,7 @@
  *   source.import_archive_resource | source.accept_revision | source.refuse_revision |
  *   source.accept_import | source.history | source.objects_in
  * Semantic mutation (when a SemanticSourceMutationService is injected):
- *   source.propose_edit
+ *   source.get_deployment_package (verified read-only exact sealed closure)\n *   source.propose_edit
  *
  * Every reply is a Directory with ok=1|0, operation, and either the payload or
  * error.  Nothing is raised to the transport.
@@ -40,7 +40,7 @@
 ::method operations
   expose mutator
   ops = .array~of("source.import_archive_begin", "source.import_archive_member", "source.import_archive_resource",,
-                  "source.import_archive_complete", "source.import_archive_fail", "source.get_package",,
+                  "source.import_archive_complete", "source.import_archive_fail", "source.get_package", "source.get_deployment_package",,
                   "source.accept_revision", "source.refuse_revision", "source.accept_import",,
                   "source.history", "source.objects_in")
   if mutator \== .nil then ops~append("source.propose_edit")
@@ -84,6 +84,22 @@
       reply["files"] = pkg~files
       reply["manifest"] = pkg~manifest
       reply["resolution_policy"] = pkg~resolutionPolicy
+    end
+
+    when operation = "source.get_deployment_package" then do
+      /* Caller identity originates from a verified host session, never the body. */
+      if principal == "" | principal == .nil then raise syntax 88.900 array("verified SSC session principal is required")
+      deploymentId = self~need(request, "deployment_id")
+      projectId = self~opt(request, "project_id")
+      if projectId = "" then projectId = "default"
+      pkg = reader~getDeploymentPackage(deploymentId, projectId)
+      if pkg~resolutionPolicy <> "sealed-deployment-exact-closure" then,
+        raise syntax 88.900 array("SSC_DEPLOYMENT_NOT_SEALED")
+      reply["files"] = pkg~files
+      reply["manifest"] = pkg~manifest
+      reply["resource_manifest"] = pkg~resourceManifest
+      reply["resolution_policy"] = pkg~resolutionPolicy
+      reply["deployment_id"] = deploymentId
     end
     otherwise raise syntax 88.900 array("unknown operation: " || operation)
   end
