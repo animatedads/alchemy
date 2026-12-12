@@ -1,0 +1,11 @@
+{
+  "schema":"bundyslam.fixture/0.1",
+  "origin":"user-provided-in-current-conversation",
+  "dialect_claim":"MVS-3.8J",
+  "status":"UNQUALIFIED_NO_EXECUTION_EVIDENCE",
+  "fixtures":[
+    {"file":"asm_link_user.jcl","intent":"assembler-link-edit","risk":"SITE_DEPENDENT","expected_execution":"UNKNOWN","checks":["IFOX00/Assembler XF options","SYSGO object stream, macros, and target load PDS existence","step COND semantics"]},
+    {"file":"cobol_clg_user.jcl","intent":"COBOL compile-link-go","risk":"SITE_DEPENDENT","expected_execution":"UNKNOWN","checks":["IKFCBL00 availability and options","SYS1.COBLIB","temporary load module/back-reference","link/load diagnostics"]},
+    {"file":"dataset_mgmt_user.jcl","intent":"PDS allocate-uncatalog-scratch","risk":"DESTRUCTIVE_TEST_ONLY","expected_execution":"BLOCK_UNTIL_ISOLATED","checks":["PUB001 scratch volume only","user-provided dataset name must be disposable","IEHPROGM service and syntax","CATLG/UNCATLG/SCRATCH side effects"]}
+  ]
+}

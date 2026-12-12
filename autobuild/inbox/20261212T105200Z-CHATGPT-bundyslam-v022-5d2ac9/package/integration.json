@@ -1,0 +1,37 @@
+{
+  "schema": "alchemy.autobuild.integration/0.3",
+  "package": {
+    "name": "oorexx_bundyslam",
+    "version": "0.2.2",
+    "kind": "oorexx"
+  },
+  "working_directory": ".",
+  "environment": {
+    "set": {},
+    "prepend_path": []
+  },
+  "tests": [
+    {
+      "name": "bundyslam-r13938-cards-store-spy-grid-unit-corpus",
+      "argv": [
+        "sh",
+        "run_qualification.sh"
+      ],
+      "timeout_seconds": 180
+    },
+    {
+      "name": "bundyslam-estate-grid-emulator-kill-and-replay",
+      "argv": [
+        "bash",
+        "emulator/run_grid.sh"
+      ],
+      "timeout_seconds": 600
+    }
+  ],
+  "publish": {
+    "tree": {
+      "source": ".",
+      "path": "packages/oorexx_bundyslam_v0.2.2"
+    }
+  }
+}

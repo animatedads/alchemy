@@ -1,0 +1,21 @@
+# BundySlam read-only card replay under real rexxos_grid_emulator dev17.
+# Two UK MUs; kill live at partition call 4; backup continues without forgetting card 1.
+MU MU-LONDON uk-london
+MU MU-MANCHESTER uk-manchester
+MU MU-GLASGOW uk-glasgow
+MI MI1 MU-LONDON
+MI MI2 MU-MANCHESTER
+WITNESS MU-GLASGOW
+LINK MU-LONDON MU-MANCHESTER
+LINK MU-LONDON MU-GLASGOW
+LINK MU-MANCHESTER MU-GLASGOW
+JOB BUNDY uk-london BundySlamGridJob.cls BundySlamGridJob bundy_cards.txt UK-RESIDENT 1 5 grant=BundySlam.cls
+AT BUNDY.P1 4 KILL @live
+TIMEOUT 150
+EXPECT KILL MI
+EXPECT PROMOTED: now RUNNING BUNDY.P1
+EXPECT PASS BUNDY UK-RESIDENT BUNDY VERIFIED
+EXPECT AUDIT UK-RESIDENT items on non-UK MIs: 0
+EXPECT AUDIT SPLIT 0
+EXPECT-NOT JOB ERROR
+EXPECT-NOT FAIL
