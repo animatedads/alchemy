@@ -1,0 +1,89 @@
+ooRexx WebDAV Gateway v0.1-dev7 qualification
+Date: 2026-12-12
+Runtime: supplied ooRexx 5.3.0 r13938, Ubuntu 24.04 x86_64.
+Storage dependency: Library oorexx_storage_fabric_v0.1-dev23-precision2.zip
+SHA-256: 588e7cf4eee44434fb931f6319eccc3679a5d063c2c652f8348fc6e8ca30d88b
+Exact dependency classes checked against DEPENDENCIES.sha256; all four match Git tree.
+Native suite: 15/15 PASS plus source contract static PASS.
+HTTPS and Queue test fixtures explicitly selected; real TLS, native Foreign Runtime and real Queue broker NOT_RUN.
+Estate emulator NOT_RUN. Autobuilder result not claimed. Candidate artifact only.
+
+--- inherited evidence (historical) ---
+ooRexx WebDAV Gateway v0.1-dev6 validation
+Date: 2026-10-27
+
+Dependency baseline for the dev6 delta:
+- HTTPS Server v0.4.8 streaming contract (built from exact Library v0.4.7)
+- Storage Fabric v0.1-dev17
+- storage.fabric.streaming/0.1
+
+Current-environment dev6 evidence:
+PASS WebDAV dev6 streaming integration source invariants
+PASS WebDAV dev6 HTTPS streaming static contract
+
+Prior inherited runtime evidence:
+- WebDAV v0.1-dev5: 14/14 PASS under exact ooRexx 5.3.0 r13196.
+
+New dev6 runtime evidence is NOT claimed in this execution environment because
+the exact r13196 upload is indexed but its backing file is not materializable.
+The required next gate is exact-host execution of the complete WebDAV + HTTPS
+v0.4.8 suites followed by live TLS large PUT/GET forcing cases.
+
+Dev6 forcing invariants:
+- ordinary PUT may be claimed before body buffering and fed to the staged
+  upload session in bounded chunks;
+- disconnect/abort cannot publish a partial DAV resource;
+- full GET can return HttpResponse~stream over a StorageByteSource;
+- local file sources are factory-created per request for concurrency safety;
+- sequential-media PUT stays on its representation-aware path;
+- no HET codec is invented.
+
+--- inherited dev5 validation follows ---
+ooRexx WebDAV Gateway v0.1-dev5 validation
+Date: 2026-10-09
+
+Runtime:
+- Open Object Rexx 5.3.0 r13196 (user-supplied Ubuntu debug package)
+
+Library review before continuation:
+- Current WebDAV material found: dev3 documentation plus this conversation's dev4;
+  no authoritative later WebDAV package was found in Library.
+- Current HTTPS host evidence remains ooRexx HTTPS Server v0.4.4.
+- Current Storage streaming contract remains storage.fabric.streaming/0.1.
+- Current Hercules sequential-media adapter is storage.fabric.hercules-sequential-media/0.1 dev17,
+  including AWSTAPE; HET compression is explicitly not claimed.
+
+Local qualification:
+PASS WEBDAV CORE
+PASS WEBDAV SEQUENTIAL MEDIA
+PASS WEBDAV HTTPS ADAPTER
+PASS WEBDAV DEV3 CORE FEATURES
+PASS WEBDAV DEV3 HTTPS SEMANTICS
+PASS WEBDAV DEV3 LOCK JOURNAL
+PASS WEBDAV DEV3 QUEUE OBJECTS
+PASS WEBDAV DEV4 IF/SHARED LOCKS
+PASS WEBDAV DEV4 SYNC REPORT
+PASS WEBDAV DEV4 SYNC JOURNAL
+PASS WEBDAV DEV4 BOUNDED BYTE PLANE
+PASS WEBDAV DEV5 STAGED STREAMING PUBLICATION
+PASS WEBDAV DEV5 DURABLE COLLECTION PROPERTIES
+PASS WEBDAV DEV5 AWSTAPE FIDELITY
+PASS WEBDAV DEV5 LOCAL SUITE: 14/14
+
+dev5 forcing cases:
+- bounded ingress advertises nextMaximum() and rejects oversized chunks;
+- namespace remains unpublished until exact-length commit;
+- abort removes local stage and never publishes a path;
+- incomplete commit fails and remains unpublished;
+- staged commit verifies physical byte count then streamed SHA-256;
+- collection dead properties survive restart, MOVE and REMOVE;
+- canonical tape -> AWSTAPE -> canonical tape preserves segmented record + filemark;
+- truncated AWSTAPE fails closed;
+- HET import/render remains deliberately unsupported.
+
+Qualification boundaries:
+- No live HTTPS streaming API is claimed. The current Library evidence for HTTPS Server v0.4.4
+  does not expose one in the material retrieved for this work.
+- The dev5 streaming ingress is host-neutral and ready to bind when HTTPS exposes a bounded
+  request body source/callback and response streaming writer.
+- The live Queue Fabric broker is not requalified in this local run.

@@ -1,0 +1,14 @@
+{
+  "schema": "alchemy.autobuild.integration/0.3",
+  "package": {"name":"oorexx_webdav", "version":"0.1-dev7", "kind":"oorexx"},
+  "working_directory": ".",
+  "tests": [
+    {
+      "name": "native-webdav-http-contract-r13938",
+      "argv": ["bash", "tests/run_estate.sh"],
+      "timeout_seconds": 180,
+      "environment": {"set": {"WEBDAV_STORAGE_ROOT":"${REPO_ROOT}/packages/oorexx_storage_fabric_v0.1-dev23-precision2"}}
+    }
+  ],
+  "publish": {"artifact_only": true}
+}
