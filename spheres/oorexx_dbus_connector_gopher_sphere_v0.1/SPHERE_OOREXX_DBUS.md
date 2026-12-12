@@ -1,4 +1,4 @@
-# ooRexx D-Bus connector — Gopher sphere v0.4
+# ooRexx D-Bus connector — Gopher sphere v0.5
 
 **Core architectural invariant:** modernise the existing native `dbusoorexx` ooRexx connector; never reinvent the native D-Bus implementation or require BSF4ooRexx. The native package MUST remain installable, testable and usable without Alchemy, ConnectSelector, RPC, Queue Fabric, LDAP or Instrumentation Mesh. All integration adapters are optional external packages.
 
@@ -66,3 +66,11 @@ Four direct native ooRexx tests passed on the Autobuilder host. The separate rea
 Dev2 **failed** its first Grid assertion because the JOB CSV fixture omitted a header: the Grid parser discards the first row. Dev3's corrected data is `value\n1\n2\n` and the failed receipt remains retained. `ops.oo-rexx-dbus.grid-emulator` documents exact provenance and the fix.
 
 The source is **only a native ooRexx test fixture**, not the original `dbusoorexx`. Original C++ source qualification, actual D-Bus method/signal behavior and native service authorization remain NOT_RUN. Local r13938 and Autobuilder's ooRexx 5.3 build have differing build dates; exact host runtime identity is not asserted.
+
+## 12 December 2026 — native private-session D-Bus method-call dev4
+
+Without replacing the original `dbusoorexx` implementation, a test-only C++ ooRexx routine now resolves `libdbus-1.so.3` methods and invokes `org.freedesktop.DBus.ListNames` on a disposable `dbus-run-session` bus. The native code only returns a method-reply/status marker and disposes private connection/message. The exact user-supplied r13938 interpreter passed four prior ABI fixtures, a real private-session D-Bus call, a direct Grid job class call through the native method, and a fail-closed test with an unreachable address.
+
+The actual Grid emulator MI/private-bus test is staged as [Autobuilder dev4 source/ready commit](https://github.com/animatedads/alchemy/commit/31dfec02b74a39d5dca4cd9f0a6f9926f238e047) under submission `20261212T133400Z-CHATGPT-dbus-privatebus-dev4-758d41`. **Receipt pending; do not claim MI IPC PASS.** A separate managed package is published only upon Autobuilder acceptance. The source has no dependency on Alchemy, Java or BSF4ooRexx, and no system-bus configuration is modified. See `ops.oo-rexx-dbus.private-ipc`.
+
+The original native `dbusoorexx.cc` source has not been obtained in this environment; original class API, signals and marshalling still NOT_RUN.

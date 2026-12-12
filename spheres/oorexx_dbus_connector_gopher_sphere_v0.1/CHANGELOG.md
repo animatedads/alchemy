@@ -11,3 +11,6 @@ Native ooRexx C++ extension ABI smoke on supplied r13938: three local Rexx progr
 
 ## v0.4 — 2026-12-12
 Actual estate Grid emulator v0.1-dev18 MI native extension test PASS via GitHub Autobuilder (dev3). Dev2 failure exposed the Grid JOB CSV-header requirement. Added evidence-rich Grid article, updated status and acceptance links. Original native D-Bus binding remains NOT_RUN.
+
+## v0.5 — 2026-12-12
+Real native libdbus private-session method-return and unavailable-bus negative under supplied ooRexx r13938 PASS locally. Source-only dev4 staged to Autobuilder; actual Grid MI private-bus acceptance PENDING. New standalone interoperability/qualification article. Original dbusoorexx core NOT_RUN.

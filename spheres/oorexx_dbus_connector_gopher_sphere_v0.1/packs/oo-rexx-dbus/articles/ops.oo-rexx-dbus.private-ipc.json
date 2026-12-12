@@ -1,0 +1,60 @@
+{
+  "kind": "article",
+  "id": "ops.oo-rexx-dbus.private-ipc",
+  "version": "0.5",
+  "sphere": "oo-rexx-dbus",
+  "title": "Native libdbus private bus proof on ooRexx r13938",
+  "summary": "Test-only native ooRexx C++ routine invokes system libdbus ListNames on a private session bus; direct success and unreachable-address refusal qualified locally, real Grid MI pending.",
+  "authority": "direct-local-executable-evidence",
+  "invariants": [
+    "This is NOT the original dbusoorexx C++ core or a production D-Bus connector replacement.",
+    "Call system libdbus methods, do not implement D-Bus framing.",
+    "Use only DBUS_BUS_SESSION inside dbus-run-session; never connect to the system bus or install permissive bus policies.",
+    "No bus names, message payloads, authentication tokens or host addresses recorded; return status only.",
+    "Close and unref private connection/message; bound synchronous calls to 1500 ms.",
+    "Missing libdbus symbols, missing daemon or unreachable explicit session-bus address is not a PASS.",
+    "Grid emulator success requires a separate Autobuilder result, not just local class execution."
+  ],
+  "procedure": [
+    "Extract user-supplied ooRexx r13938 .deb to isolated root; set REXX_BIN and OO_REXX_INCLUDE.",
+    "Run sh run_tests.sh, expect four direct ooRexx fixture PASS markers.",
+    "Run sh tests/run_private_bus.sh: disposable ListNames reply, equivalent direct Grid job method, explicit unreachable-address negative.",
+    "Run sh tests/run_grid.sh on accepted Grid emulator dev18.",
+    "Run sh tests/run_grid_bus.sh, which puts the real Grid emulator and native ooRexx routine inside a private bus.",
+    "Check durable Autobuilder receipt; record failed cases and exact runtime identity rather than promoting on source submission alone.",
+    "Only later retrieve original dbusoorexx source, compile it, preserve public API and qualify signals, property/marshalling and thread callbacks."
+  ],
+  "provenance": [
+    {
+      "artifact": "oorexx-5.3.0-13938.ubuntu2404.x86_64.deb",
+      "sha256": "5610f2dc6369fb26995668d66d075192b9cde6b0d8f7fff273a4680aecb1ea94",
+      "claim": "Exact locally extracted ooRexx runtime used."
+    },
+    {
+      "artifact": "oorexx_dbus_native_qualifier_v0.1-dev4.zip",
+      "sha256": "758d4101dfd84f956c5fca0b3ca0820a1fd08c91b39934de767a8fb5e4f83e8d",
+      "claim": "Local source-only acceptance payload; staged GitHub source may differ in documentation; no accepted Autobuilder receipt yet."
+    }
+  ],
+  "qualification": {
+    "direct_oorexx_abi": "PASS_4_LOCAL",
+    "private_bus_ListNames": "PASS_LOCAL_R13938",
+    "negative_unreachable_bus": "PASS_LOCAL_R13938",
+    "grid_job_class_private_bus": "PASS_LOCAL_R13938",
+    "grid_emulator_private_bus": "PENDING_AUTOBUILDER",
+    "native_dbusoorexx": "NOT_RUN",
+    "gopher_runtime": "NOT_RUN"
+  },
+  "submission": {
+    "id": "20261212T133400Z-CHATGPT-dbus-privatebus-dev4-758d41",
+    "branch": "autobuild-submit/20261212T133400Z-CHATGPT-dbus-privatebus-dev4-758d41",
+    "ready_commit": "31dfec02b74a39d5dca4cd9f0a6f9926f238e047",
+    "acceptance": "PENDING"
+  },
+  "related": [
+    "ops.oo-rexx-dbus.r13938-abi",
+    "ops.oo-rexx-dbus.grid-emulator",
+    "ref.oo-rexx-dbus.source-authority",
+    "ops.oo-rexx-dbus.qualification"
+  ]
+}

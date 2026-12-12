@@ -1,7 +1,7 @@
 {
   "kind": "article",
   "id": "ops.oo-rexx-dbus.qualification",
-  "version": "0.4",
+  "version": "0.5",
   "sphere": "oo-rexx-dbus",
   "title": "Qualification gates for native ooRexx D-Bus",
   "summary": "Distinct checks for archive integrity, ABI, interpreter, peer buses, callbacks, type fidelity and adapters.",
@@ -33,12 +33,19 @@
     "estate_emulator": "NOT_RUN",
     "autobuilder": "PASS_DEV3",
     "grid_emulator_mi_native_abi": "PASS_AUTOBUILDER_DEV3",
-    "original_dbus_transport": "NOT_RUN"
+    "original_dbus_transport": "NOT_RUN",
+    "libdbus_private_call_r13938": "PASS_LOCAL",
+    "libdbus_unreachable_bus_negative": "PASS_LOCAL",
+    "libdbus_grid_job_class": "PASS_LOCAL_DIRECT_OOREXX",
+    "libdbus_real_grid_mi": "PENDING_AUTOBUILDER_DEV4",
+    "original_dbusoorexx_source": "UNAVAILABLE",
+    "original_native_binding": "NOT_RUN"
   },
   "related": [
     "ops.oo-rexx-dbus.archive-audit",
     "ref.oo-rexx-dbus.source-authority",
     "ops.oo-rexx-dbus.r13938-abi",
-    "ops.oo-rexx-dbus.grid-emulator"
+    "ops.oo-rexx-dbus.grid-emulator",
+    "ops.oo-rexx-dbus.private-ipc"
   ]
 }
