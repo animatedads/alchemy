@@ -1,0 +1,57 @@
+{
+ "kind": "article",
+ "id": "newshell.next",
+ "sphere": "newshell-llm",
+ "version": "0.1-dev5",
+ "title": "Next: NewShell on an MI (plan of 12 Dec 2026)",
+ "section": "rollout",
+ "summary": "Plan given to Tom on 12 Dec 2026 for using NewShell on an MI. (1) The MI profile: done in newshell_llm dev12 (newshell.mi). (2) NewShell as an MI service: done in dev13 and grid emulator dev18 (newshell.mishell). (3) The console off the machine: gridsh reaches MiShell over the dev17 attach (done); nsh itself does not speak the attach protocol yet. (4) Plans that survive an MI kill: a plan journalled in the MI's storage and resumed on the promoted MI; NSHRUN ids journalled so an answer is never run twice. Also open: a long proposal holds its MI's message thread; ProposalCheck follows two levels of samples, so firewall rules are not reachable from mu. Earlier items (plans on RTO2, the Auth) stand as in dev4 of this sphere.",
+ "authority": "plan (architecture Tom Dyer; written by Claude (Opus 5.5), 12 Dec 2026)",
+ "invariants": [
+  "Every machine change goes as an order marked NEEDS TOM'S DIRECT APPROVAL",
+  "Codex asks Tom directly; an order never claims Tom approved",
+  "A class needs a job that justifies it: if you cannot justify it, it ought not be there (Tom Dyer, 2026-11-24)",
+  "On an MI NewShell starts no program"
+ ],
+ "procedure": [
+  "Prove each step on two processes in Claude's workspace before any MU"
+ ],
+ "provenance": [
+  {
+   "artifact": "packages/newshell_llm_v0.1-dev6/README.md",
+   "sha256": "35edfbe3e8992cc12d3919f0649e42eabe1d85c4067aac804cbaf8a59a412eee",
+   "claim": "dev6 section"
+  },
+  {
+   "artifact": "packages/alchemy_rto_core_v0.1-dev4/src/AlchemyRTO.cls",
+   "sha256": "b16f4263df7c9772e3f7da36b9511c0868910d77399cb6b12e0d415aac26f0c3",
+   "claim": "the RTO2 core the plans travel on"
+  },
+  {
+   "artifact": "packages/oorexx_source_editor_v0.1-dev9/README.md",
+   "sha256": "73650635eb853ce582f5c035b40a83ab80698afdc373c27510661ae36d400638",
+   "claim": "the editor dev7 wraps"
+  },
+  {
+   "artifact": "packages/newshell_llm_v0.1-dev13/README.md",
+   "sha256": "a5f0850137d0e800ded7a5b3efc833e95b3ec3127ab66ce2aa66c2d8844e5ba7",
+   "claim": "dev13: what is done and what is next"
+  },
+  {
+   "artifact": "packages/rexxos_grid_emulator_v0.1-dev18/README.md",
+   "sha256": "07629105e11954f1286b9bd7c11032b3a54a4c9062c609cec23c7ba941970bb7",
+   "claim": "emulator dev18: not yet"
+  }
+ ],
+ "related": [
+  "newshell.rto2",
+  "newshell.auth",
+  "newshell.cats1",
+  "newshell.mi",
+  "newshell.mishell"
+ ],
+ "qualification_boundaries": {
+  "status": "plan",
+  "field": "items 1-3 in emulated MIs; nothing on an ED209 MI yet"
+ }
+}
