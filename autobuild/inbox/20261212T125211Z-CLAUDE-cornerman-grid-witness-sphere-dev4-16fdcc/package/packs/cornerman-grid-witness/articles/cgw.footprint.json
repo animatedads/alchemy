@@ -1,0 +1,47 @@
+{
+ "id": "cgw.footprint",
+ "kind": "article",
+ "sphere": "cornerman-grid-witness",
+ "section": "footprint",
+ "title": "dev3: what an MI resides at with each Cornerman element (process mode, host)",
+ "version": "0.1-dev4",
+ "summary": "GW18 and GW19 (Claude (Fable 5.2), dev3; re-measured on the Autobuild host in run 20261212T124340Z-a1c97239cd5e-d112ec66). One scenario per element, process mode, noshell; at step 2 the live MI answers NSH processes with its rssKiB. FpBase (no Cornerman code) 53 MB; FpMailSubmit (CornermanMailSubmit.cls, dev18 mail by remote submission) 57 MB; FpMailSmtp (CornermanMail.cls, the SMTP stack in the MI) 81 MB; FpService (CornermanService.cls) 91 MB. Over base: submit 4 MB, SMTP stack 28 MB, service 38 MB; remote submission saves 24 MB in the MI (GW19 needs 15 MB or more, and the submit MI under 112 MB). The Fronted step MI (GW15) resides at 80 MB at step 20.",
+ "invariants": [
+  "Footprints are measured on the host, never estimated",
+  "An MI holding remote submission stays at least 15 MB below one holding the SMTP stack"
+ ],
+ "provenance": [
+  {
+   "artifact": "autobuild/receipts/20261212T124255Z-CLAUDE-cornerman-grid-witness-dev4-resident-service-fdb796.json",
+   "sha256": "351a43c572e799a66f892d35c318425a186052e2f1444ec13d4280f80a8ce789"
+  },
+  {
+   "artifact": "packages/oorexx_cornerman_grid_witness_v0.1-dev4/FpBase.cls",
+   "sha256": "7ff261f4ada1e7f36a47682b1cfbdd6745b9728c02b5957ff739acf6624aeb2f"
+  },
+  {
+   "artifact": "packages/oorexx_cornerman_grid_witness_v0.1-dev4/FpMailSubmit.cls",
+   "sha256": "bab89d1020628759c94030c273df819023c4224e15c139474a38bfe9b52f49db"
+  },
+  {
+   "artifact": "packages/oorexx_cornerman_grid_witness_v0.1-dev4/FpMailSmtp.cls",
+   "sha256": "d0b64aa5ceab0face1bea3f51a3de67b18ced7030a87d6fe897bce0507742421"
+  },
+  {
+   "artifact": "packages/oorexx_cornerman_grid_witness_v0.1-dev4/FpService.cls",
+   "sha256": "60053f682782feac03beddb3407de43723aaea7009778a6a311970a493bfe7f0"
+  },
+  {
+   "artifact": "packages/oorexx_cornerman_grid_witness_v0.1-dev4/run_tests.sh",
+   "sha256": "c0b4f4dad672b5e6e0c13e0cb512c6f2064353d8b696d98a3552c861216a4c43"
+  }
+ ],
+ "related": [
+  "cgw.processes",
+  "cgw.service"
+ ],
+ "procedure": [
+  "REPO_ROOT=/path/to/estate bash run_tests.sh"
+ ],
+ "authority": "architecture Tom Dyer; coding and writing Claude (Opus 5.5), Cornerman chat"
+}
