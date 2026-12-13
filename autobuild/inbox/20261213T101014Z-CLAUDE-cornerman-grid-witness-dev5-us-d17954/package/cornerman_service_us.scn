@@ -1,0 +1,63 @@
+# cornerman_service_us.scn -- Cornerman's own US deployment as a resident service, threads mode (GW36-GW38).
+# oorexx_cornerman_grid_witness v0.1-dev5.  Architecture: Tom Dyer.  Written by Claude (Opus 5.5), Cornerman chat,
+# 13 Dec 2026.  Emulator rexxos_grid_emulator v0.1-dev20 and Cornerman v0.1-dev21, both unchanged; the service class,
+# workspace and requests are dev4's.  Cornerman runs on newyork1, so the live starts in New York.
+# US-RESIDENT is declared here: emulator dev20 lets a scenario add a label as a set of zones (emu.labels).
+# Faults:
+#  - r7, round 2 of session a1: its files are stored at two US sites and its result is not yet journalled: New York
+#    is destroyed and rebuilt empty 8 s later.  A new live in another US site loads every object and runs r7 again.
+#  - r26: journalled, client not yet answered: the live MI is killed; r26 is answered from the journal.
+#  - calls from London (UK) and Frankfurt (EU) are refused at the hub.
+# Boston links to Chicago only, so every client frame crosses a relay MU and the relay audit has frames to judge.
+LABEL US-RESIDENT US
+MU MU-NYC us-newyork
+MU MU-CHI us-chicago
+MU MU-DAL us-dallas
+MU MU-SEA us-seattle
+MU MU-BOS us-boston
+MU MU-LON uk-london
+MU MU-FRA de-frankfurt
+MI MI1 MU-NYC
+MI MI2 MU-CHI
+MI MI3 MU-DAL
+MI MI4 MU-SEA
+MI MI5 MU-LON
+MI MI6 MU-FRA
+STORAGE MU-NYC
+STORAGE MU-CHI
+STORAGE MU-DAL
+STORAGE MU-SEA
+LINK MU-NYC MU-CHI
+LINK MU-NYC MU-DAL
+LINK MU-NYC MU-SEA
+LINK MU-CHI MU-DAL
+LINK MU-CHI MU-SEA
+LINK MU-DAL MU-SEA
+LINK MU-BOS MU-CHI
+LINK MU-LON MU-NYC
+LINK MU-LON MU-CHI
+LINK MU-FRA MU-NYC
+LINK MU-FRA MU-LON
+SERVICE CORNERMAN us-newyork CornermanGridService.cls CornermanGridService cornerman_requests.txt US-RESIDENT client=MU-BOS grant=CgwWorkspace.cls
+AT CORNERMAN.P1 r7:stored KILL SITE @site 8
+AT CORNERMAN.P1 r26:committed KILL @live
+AFTER 4 PROBE-CALL CORNERMAN MU-LON
+AFTER 4 PROBE-CALL CORNERMAN MU-FRA
+TIMEOUT 400
+EXPECT LABEL US-RESIDENT lawful in US
+EXPECT SERVING CORNERMAN.P1 US-RESIDENT
+EXPECT TRAP CORNERMAN.P1 call r7 phase stored
+EXPECT KILL SITE us-newyork
+EXPECT LOADED CORNERMAN.P1
+EXPECT DUPLICATE CORNERMAN.P1 request r26
+EXPECT REFUSED REQ CORNERMAN.P1 US-RESIDENT from PROBE.MU-LON
+EXPECT REFUSED REQ CORNERMAN.P1 US-RESIDENT from PROBE.MU-FRA
+EXPECT REPAIR complete
+EXPECT counting a destroyed incarnation: 0
+EXPECT PASS CORNERMAN US-RESIDENT service: 36 requests answered in order
+EXPECT AUDIT labelled items on MIs outside their label's zones: 0
+EXPECT frames through an MU unlawful for their label: 0
+EXPECT-NOT UNCERTAIN CORNERMAN.P1
+EXPECT-NOT FAIL
+EXPECT-NOT COMMIT REFUSED
+EXPECT-NOT LOAD WAITING
