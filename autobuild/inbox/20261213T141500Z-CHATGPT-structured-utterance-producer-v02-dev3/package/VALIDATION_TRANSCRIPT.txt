@@ -1,0 +1,14 @@
+Structured Utterance Producer v0.2-dev3 validation note
+UTC date: 2026-12-13
+
+No PASS is pre-authored for this candidate.
+
+Historical facts retained:
+- v0.1 has receiver-owned Autobuild PASS.
+- v0.2-dev1 was superseded before qualification.
+- v0.2-dev2 repaired eager nil-sensitive boolean guards but was never accepted.
+- dev2's Runtime Registry test still expected the old v0.1 generation label.
+
+dev3 preserves dev2 semantics, fixes generation identity/registry expectation,
+rebases Crypto to accepted v0.8.6, and is submitted to the live Autobuild
+receiver. Exact-r13938 execution is separate evidence.
