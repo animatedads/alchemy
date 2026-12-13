@@ -1,0 +1,41 @@
+{
+  "kind": "article",
+  "id": "oodialog-designer.business-rules",
+  "sphere": "oodialog-designer",
+  "version": "0.2",
+  "section": "integration",
+  "title": "Business rules: ChatGPT's rules engine on the studio's tabs; the rule library in Tom Dyer's three dimensions, resolved by the engine",
+  "authority": "project-artifact",
+  "summary": "Designer v0.64 (docs/RULES.md, plugins/rules: RulesPlugin.cls, RulesSet.cls). Engine: oorexx_business_rules v0.1-dev3 (ChatGPT), unchanged, loaded from plugins/estate or ESTATE_PACKAGES (.OodRulesEstate~load); all four language plugins registered (FEEL/1.5-profile2, FEEL/1.5-profile1, NUMERIC-DECISION/1, LITERAL-DECISION/1). Rule set file NAME.rules beside the project (unsaved: rules.rules in the run folder; .local['OOD.RULES.FILE'] overrides): lines bind PATH ROOT METHOD [KIND], rule ID LANGUAGE VERSION FILE [REVISION], test NAME RULE STATUS VALUE [FIXTURE] with fixtures ROOT:name=value,...;ROOT2:... ('-' none). Business rules tab: rows rule, language, check, tests passed/total, revision; the chosen rule's source is a project document (doc~kit = OodRulesKit) edited in the plugin pane above the buttons and on its own tab with Edit; highlighting from lex (keywords, vocabulary paths as directive, numbers, strings, operators; words for plugins without lex), TYPE-stage check (INVALID BLOCK at the plugin's start+length with what it expects, INCOMPLETE INFO), completion from complete's CANDIDATES with their span, placeholders never inserted; offsets one-based ooRexx units on both sides. Graph from the plugin's graph (if DECISION, vocabulary paths IO, true/false edges YES/NO) on the chart beside the view, last run's trace marked VISITED and a non-OK last step FAILED; the last good graph stays while the source is typed wrong; a click says the node's span and Edit then opens the source with it chosen. Buttons: New rule, Edit, Run (typed objects, else last, else the first test's), Run tests (RuleTestSuite on a fresh engine without monitor, as the engine README asks), Bind (engine refuses non-NUMBER at dev3), Add test. A changed source becomes a new revision at the next Run or Run tests, saved in the set. Rule runs tab: RuleMonitor snapshot newest first; Clear. Shared with programs in the studio: .local['OOD.RULES.ENGINE'] (with monitor) and .local['OOD.RULES.BINDINGS']. OodPluginView gained graph(n), graphEvent(event,node,n), doc(n), showDoc. Tests: t36_rules 62 checks native and ooRexx/WASM; tests/ood/st22_rules on Qt6 (native only, like st20). v0.65: the plugin loads the newest engine in the estate (oorexx_business_rules_v0.1-dev6, else dev3; .OodRulesEstate~version, ~hierarchies when RuleLibrary~associate exists). Rule set lines added: classes FILE (an ooRexx package of the application's classes, loaded with loadPackage, never changed; classes found with findClass), rule ... REVISION KIND (native rule class: Rule, DecisionRule, EligibilityRule, PricingRule, ConstraintRule, InferenceRule, ObligationRule, ProhibitionRule, or an application subclass of Rule), associate CLASS SLOT RULE [overridable] [overrides], group PATH RULE. The set is shared by the views (.OodRuleSet~shared(path), listeners told setChanged), reads its own sources (from the project's document of the file, else the file), and set~apply(engine) gives the engine the library (RuleLibrary~associate and addToGroup; refusals listed) and .local the bindings. Rule library tab (RulesLibrary.cls, OodRuleLibraryView), Show cycles CLASSES, KINDS, GROUPS, LANGUAGES. Classes: rows class, superclasses, resolveClass status, effectiveIds count; detail every slot's CODE and SELECTED and each candidate's RULE, OWNER, STATE (LOCAL, INHERITED, OVERRIDDEN, CONFLICT), mandatory or overridable, declares override, with the engine's reason words for PROTECTED_RULE, OVERRIDE_NOT_DECLARED, AMBIGUOUS_INHERITANCE; chart the class hierarchy from RuleClassGraph (Object left out), conflicts FAILED, the chosen class CURRENT and its ancestors VISITED; Run object = evaluateApplicable on class~new or on .local[name] (refused if not an instance), results in the detail, CONFLICT runs nothing. Kinds: lineage EligibilityRule < DecisionRule < Rule, Kind action (RULE KIND, or KIND for the chosen rule); chart the rule classes with rule leaves. Groups: groupPaths, groupRules with 'also in'; chart the engine's groupGraph. Languages: rules by LANGUAGE/VERSION with the plugin's describe (IMPLEMENTATION, CONTRACT, CAPABILITIES). Associate -CLASS SLOT and Group -PATH RULE take away. Business rules tab: Kind column, New rule ID LANG/VER KIND. Tests: t37_rule_library 58 checks against dev6 (skips, said, on an older engine), native and ooRexx/WASM; t36 passes on dev3 and dev6; tests/ood/st23_rule_library on Qt6 (native only). Engine dependency ordering and explanation graphs are ChatGPT's next target, so the dependency graph waits.",
+  "invariants": [
+    "The designer never parses a rule language: checks, tokens, completion, graph and results are the language plugin's.",
+    "Tests run on an engine of their own; the shared engine's monitor records only real runs.",
+    "Graph labels carry rule source: shown on the chart only, never sent to an agent or a shared log.",
+    "The designer resolves no inheritance, override or conflict: every resolution is the engine's (RuleLibrary~resolveClass, evaluateApplicable).",
+    "The application's classes are loaded, never changed; associations live in the rule set."
+  ],
+  "decisions": [
+    "Tom Dyer (2026-12-13): rules sit in three independent dimensions, all to be supported: (A) rules on the application's object model, inherited, extended, specialised and, only where explicitly permitted, overridden by subclasses (a mandatory regulatory rule not overridable), without modifying application classes; (B) rules as native ooRexx rule classes (Rule > DecisionRule > EligibilityRule, PricingRule; ConstraintRule, InferenceRule, ObligationRule, ProhibitionRule; developers' own), independent of the definition's language; (C) organisational groupings (a library of groups, a rule in several groups without duplication).",
+    "Class-associated rule resolution is the engine's (ChatGPT, beyond dev5's named-object bindings); the designer consumes its published class and applicability interfaces and implements no inheritance resolution itself.",
+    "Views the designer is to offer on those interfaces: object hierarchy, rule hierarchy, library explorer, dependency graph, language explorer, effective rules for a selected object (where each was inherited from, what was overridden, what is mandatory and why), execution graph."
+  ],
+  "topics": [
+    "business-rules",
+    "feel",
+    "rules-engine",
+    "plugin-views",
+    "chatgpt"
+  ],
+  "related": [
+    "oodialog-designer.plugin-views",
+    "oodialog-designer.richedit",
+    "oodialog-designer.tabs",
+    "oodialog-designer.flowchart"
+  ],
+  "provenance": {
+    "package": "packages/oorexx_oodialog_designer_v0.65",
+    "branch": "animatedads/oorexx oodialog-designer e0e6273",
+    "written_by": "Claude (Opus 5.5)",
+    "date": "2026-12-13"
+  }
+}
