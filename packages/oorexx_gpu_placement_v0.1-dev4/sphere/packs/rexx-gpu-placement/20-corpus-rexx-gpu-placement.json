@@ -1,0 +1,96 @@
+{
+  "kind": "corpus",
+  "id": "rexx-gpu-placement.contracts",
+  "sphere": "rexx-gpu-placement",
+  "title": "GPU placement contract",
+  "records": [
+    {
+      "topic": "composition",
+      "aliases": [
+        "GpuPlacementProvider",
+        "Gpu",
+        "GpuProvider"
+      ],
+      "rule": "Operator explicitly binds candidates and private persistent root; application remains .Gpu .GpuTask .GpuJob. Fixture opt-in; no mixed modes.",
+      "plane": "oorexx_gpu_placement v0.1-dev4"
+    },
+    {
+      "topic": "selection",
+      "aliases": [
+        "GpuPlacementCandidate",
+        "GpuIntelLocalCandidate",
+        "GpuHFIncludedCandidate",
+        "GpuColabIncludedCandidate"
+      ],
+      "rule": "LOCAL then INCLUDED; exact task precision/model unchanged; ties explicit array order. Intel checks actual choice and local quota, explicit unmetered local only. HF exclusive admission rechecks observed included quota and xlarge cost; Colab included proof absent, automatic dispatch refused. No paid fallback.",
+      "plane": "oorexx_gpu_placement v0.1-dev4"
+    },
+    {
+      "topic": "quota",
+      "aliases": [
+        "plan",
+        "quotaFor"
+      ],
+      "rule": "Read-only observation is not reservation. Provider quotas non-additive; aggregate UNKNOWN. HF source verified in LIVE, no paid overage, no active reservation. Local limit not enforced externally.",
+      "plane": "oorexx_gpu_placement v0.1-dev4"
+    },
+    {
+      "topic": "routing",
+      "aliases": [
+        "GpuPlacementJournal",
+        "GpuPlacementTaskKey"
+      ],
+      "rule": "Exact task and immutable route; AtomicFile FULL with readback and durable sibling claim marker before child effect. Owner-only local roots, guards, no mixed older writers or distributed lock claim.",
+      "plane": "oorexx_gpu_placement v0.1-dev4"
+    },
+    {
+      "topic": "recovery",
+      "aliases": [
+        "UNCERTAIN",
+        "REJECTED",
+        "CANCELLED"
+      ],
+      "rule": "Repeat submission is status only, no fallback after dispatch attempt. Missing route, provider or changed identity never permits new dispatch. Monotonic state/sequence; actual child receipt remains authoritative. Operator reconciles retained guards, never steals them.",
+      "plane": "oorexx_gpu_placement v0.1-dev4"
+    },
+    {
+      "topic": "storage",
+      "aliases": [
+        "GpuStorageProvider",
+        "GpuFabricOutputAuthority",
+        "GpuArtifact"
+      ],
+      "rule": "Compose Storage Fabric completion gate outside router; real verified local Fabric object in fixture qualification. Retain all journals, no artifact input materialisation.",
+      "plane": "oorexx_gpu_placement v0.1-dev4"
+    },
+    {
+      "topic": "qualification",
+      "aliases": [
+        "IntelAcceleratorProvider",
+        "HFGpuProvider",
+        "ColabGpuProvider"
+      ],
+      "rule": "Native policy and journal synthetic tests; Intel controlled observations and actual unsupported signature; real HF detached fixture plus real Fabric. No actual new GPU allocation or account access.",
+      "plane": "oorexx_gpu_placement v0.1-dev4"
+    },
+    {
+      "topic": "cpu-reference-fixture",
+      "aliases": [
+        "CPU_REFERENCE",
+        "GpuCpuReferenceProvider",
+        "GpuCpuReferenceCandidate"
+      ],
+      "rule": "Explicit CPU_REFERENCE last tier in FIXTURE only, after LOCAL and INCLUDED. Pure Alchemy Maths v0.21 matrix.matmul@1, EXACT FLOAT32 inline; model ANY, zero minimum VRAM. No fallback after possible dispatch. CPU wall time separate; zero accelerator seconds and charges. Never a live qualification.",
+      "plane": "oorexx_gpu_placement v0.1-dev4"
+    },
+    {
+      "topic": "native-journal",
+      "aliases": [
+        "GpuJournalPublication",
+        "AtomicFile"
+      ],
+      "rule": "Require existing rxatomicnative provider, FULL file/parent sync and exact readback. Refuse incomplete publication and missing request directory with retained claim. Local publisher fixture only; host integration receipt required.",
+      "plane": "oorexx_gpu_placement v0.1-dev4"
+    }
+  ]
+}
