@@ -1,0 +1,168 @@
+# ooRexx Business Rules v0.1-dev6
+
+Architecture: Tom Dyer. Implementation and documentation: ChatGPT.
+
+Native standalone ooRexx prototype, tested on 5.3.0 r13938, Linux x86-64. No external package dependencies. Run `rexx test.rex` in this directory (with the ooRexx runtime on PATH). No code is generated or evaluated from rule strings.
+
+```rexx
+engine = .BusinessRulesEngine~new
+engine~register(.NumericDecisionPlugin~new)
+engine~register(.LiteralDecisionPlugin~new)
+bindings = .RuleBindings~new
+bindings~declare('customer.age','CUSTOMER','AGE','NUMBER')
+rule = .Rule~new('age','NUMERIC-DECISION','1', -
+  'WHEN customer.age GE 18 THEN APPROVE ELSE REJECT')
+engine~library~add(rule)
+objects = .directory~new
+objects~customer = .Customer~new(18)
+engine~monitor = .RuleMonitor~new(100)
+outcome = engine~evaluate('age',objects,bindings)
+say outcome~status outcome~value
+::requires 'business_rules.cls'
+::class Customer
+::attribute age get
+::method init
+  expose age
+  use strict arg age
+```
+
+## Delivered
+
+- First-class rule objects and mixed-language in-memory library; duplicate IDs rejected. Rule identity, language ID/version, original definition and revision.
+- Plugin dispatch on language ID and version. Registration checks presence of required methods; no claim of semantic conformance merely from registration.
+- Two independent reference languages: `NUMERIC-DECISION/1` (one comparison and two outcomes), `LITERAL-DECISION/1` (ACCEPT or DECLINE, interoperability witness). Neither is a standard language implementation.
+- Shared declared native-object bindings, using ooRexx method examination and message dispatch. Numeric getter values only; one method step per binding. Rule source cannot select undeclared methods. Caller must ensure declared methods are appropriate and side-effect-free. Plugins are trusted in-process code, not sandboxed.
+- Parser validation, contextual completion, static graph and branch trace; bounded monitoring snapshot. No business object values recorded by the supplied monitor.
+- 49 executable assertions in `test.rex`; observed output in `test.log`.
+
+## Scope boundaries
+
+No full DMN or FEEL implementation, nor Datalog, SBVR, RuleSpeak, DRL, ACE, Catala or LegalRuleML implementation yet. Numeric comparisons use ooRexx numeric precision 34; no claim of arbitrary precision or legal/accounting suitability. No nested examination, multi-rule inference, publication workflow, persistence, concurrency qualification, estate emulator or actual UI integration yet. No external network services or infrastructure required for this prototype. Missing rule currently returns .nil; all selected-rule outcomes have explicit status. Only a single diagnostic is returned per validation. No formal regulatory compliance checker is implemented; parser and binding compliance are not legal compliance. Monitoring is in-memory and records selected-rule outcomes, not a durable audit log. See CONTRACT.md.
+
+## Dev2 extension
+
+`feel_rules.cls` implements a restricted FEEL 1.5-inspired profile, registered as `FEEL/1.5-profile1`, not full FEEL or OMG-certified conformance. Supports a single comparison of a declared numeric path to a signed plain decimal literal, then/else scalar literals. No comments, escaped strings, exponent notation, arbitrary expressions, functions, lists, dates, null semantics or general context navigation. The decimal profile limits the literal's unsigned textual length to 34 characters. Native ooRexx scalar strings do not retain a separate FEEL boolean/number/string type tag. Missing getter values use the common UNKNOWN result rather than full FEEL null semantics. These are explicit restrictions and compatibility gaps. `lex` publishes token kind, source text, start and length; `complete` adds structured CANDIDATES; `graph` adds SPANS. The language plugin is independent of the reference plugins.
+
+`rule_tests.cls` provides `.RuleTestCase` and `.RuleTestSuite`: expected status/value, fixture factory, actual status/value, revision and trace. Fixture factories are trusted and must create fresh objects; this does not isolate actions or guard against side effects. Comparison is ooRexx strict equality and not deep object equality. A missing rule is represented as NO_RULE within the test runner. Test runner does not pin revisions, disable engine monitors, or claim durable replay. Use a dedicated test engine and fixtures, not a production engine.
+
+Run `rexx test.rex`, `rexx test_feel.rex`, `rexx test_suite.rex`. 82 regression assertions (49 + 27 + 6); test suite includes two intentionally failing business cases to exercise failure reporting. See observed logs. Actual Qt6/WASM Designer, estate adapters, emulator, full standards conformance and compliance validation remain unqualified.
+
+## Dev3: recursive expression profile
+
+`feel_expression.cls` adds `FEEL/1.5-profile2` alongside (not replacing) profile1. Register `.FeelExpressionPlugin~new`. A recursive precedence parser constructs a typed expression tree without evaluating generated source. The supported grammar covers plain decimal and unescaped string/Boolean literals, declared numeric object paths, grouping, unary minus, `+ - * /`, comparisons, `and`, `or`, `abs(expression)`, `not(expression)`, and nested `if ... then ... else ...` expressions. Branches must have the same static type; ordering comparisons are numeric only. The two supported functions are not a general function registration interface. `and` and `or` short-circuit left-to-right; unknown input propagates when encountered. This is deliberately not complete FEEL semantics (including FEEL null and three-valued logic). Division by zero returns ERROR. ooRexx decimal arithmetic uses 34 significant digits; not an exact arbitrary-precision decimal engine.
+
+Example:
+
+```text
+if customer.age >= 18 and customer.debt < 5
+then abs(customer.debt - 10) * 2
+else 0
+```
+
+`validate` performs syntax, declared-path and static type checks. Prefix completion uses the parser to reject candidate insertions already known to be invalid, and offers operators needed to turn numeric expressions into Boolean comparisons. Completion remains a prefix service, not exhaustive grammar lookahead or proof of full-suffix validity; incomplete nested expressions can still offer candidates whose eventual types are unsuitable. Always revalidate after editing. Validation returns one diagnostic. `graph` produces AST-derived source spans (including parentheses), and trace includes only visited node IDs. `FeelTypedResult~valueKind` distinguishes NUMBER, BOOLEAN, STRING without changing the native scalar API. Results of other plugins are unchanged. AST node IDs are local to a parse; same definition and profile produce the same IDs. Source text is limited to 8192 string units, 256 tokens and nesting depth 32. Trusted getters and plugins are still not sandboxed. No standard conformance claim.
+
+Run `rexx test_expression.rex` as well as the three earlier suites. Native qualification: 131 assertions (49 + 27 + 6 + 49), all passed with ooRexx 5.3.0 r13938. The four logs in this package are the observed outputs. See integration.json for Autobuild test entry points. Datalog, full FEEL/DMN, actual ooDialog UI, external compliance checks and estate/emulator integration are outstanding.
+
+## Dev4: positive Datalog profile
+
+Register `.DatalogPlugin~new` (`DATALOG/positive-1`). This independent native ooRexx interpreter supports ground facts, positive Horn clauses, variables, conjunctive bodies, a single final query, repeated-variable unification and recursive least-fixed-point inference. No generated Rexx code is executed.
+
+```text
+owns(holding, subsidiary).
+owns(subsidiary, division).
+controls(X,Y) :- owns(X,Y).
+controls(X,Z) :- owns(X,Y), controls(Y,Z).
+?- controls(holding,Y).
+```
+
+The answer is an array of directories, one per matching variable binding; Y has values subsidiary and division. An empty array is an OK result with no matching fact; a successful ground query returns one empty directory. `valueKind` is RELATION. Proof nodes identify derived facts and their producing clause; premise edges identify the first discovered derivation, not every alternative proof. The static clause graph may contain cycles; the first-witness proof graph is acyclic. Proof nodes contain fact values, including external observations: handle as business data. The common monitor only retains clause IDs for successful Datalog evaluations, not the proof payload.
+
+The profile's extension `external age.` declares a unary predicate sourced from a caller-approved numeric getter binding named `age`; use `bindings~declare('age','CUSTOMER','age','NUMBER')`, then supply the native object under CUSTOMER. The imported value must be an unsigned integer string. All constants are exact lexical symbols or unsigned integer strings (leading zeros remain significant). No decimal coercion, quoted strings, anonymous variables, negation, aggregates, functions, arithmetic, disjunction, multi-query programs, or general relation-valued native-object adapter. Missing external data gives UNKNOWN, not an empty relation. Undefined predicates have no facts. Predicate names start lowercase and variables uppercase, both use ASCII letters/digits/underscore thereafter. `external` is reserved. This is a restricted positive Datalog implementation, not full dialect conformance.
+
+Validation checks syntax, arity consistency, head-variable range restriction and declared external bindings. Completion uses the same parser, prefix matching, known predicate names and declared external bindings. It returns structured candidates, but placeholders and prefixes do not guarantee suffix validity. Lexing exposes source locations; semantic errors currently sometimes mark the entire source. Proof graphs and static graphs have distinct node namespaces (`fN` and `cN`). Each fact node links to its static producing clause. Evaluation is bounded to 8192 source units, 1024 tokens, 16 body atoms per clause, 2048 distinct facts and 200000 matching attempts (including the query). An exceeded inference budget returns ERROR and no answer, though a partial proof may remain for diagnostic use. The naive fixed-point join is intended for small rule libraries; no performance or concurrency claim.
+
+The headless `RuleTestCase` constructor accepts an optional sixth `comparator` object implementing `matches(expected,actual)`. Existing scalar tests retain strict equality. `.DatalogAnswerComparator~new` compares unordered binding rows with multiplicity and exact key/value equality. This is not a general deep object equality service. Run `rexx test_datalog.rex`; all five test entry points in integration.json are intended for native Autobuild. No actual Qt6/WASM UI, distributed emulator, cross-language inference, compliance policy engine, or accepted estate integration is claimed.
+
+## Dev5: native object networks and relational bindings
+
+Existing plugin registrations and five regression suites are retained. The shared RuleBindings service now accepts explicitly declared getter chains and separate collection projections. No application object is required to inherit from an engine class.
+
+```rexx
+bindings~declarePath('customer.child.balance','ROOT', -
+  .array~of('child','balance'),'NUMBER')
+bindings~declareRelation('owns','ORG',.array~of('members'), -
+  .array~of(.array~of('identity'),.array~of('child','identity')))
+engine~register(.DatalogRelationPlugin~new)
+```
+
+With native objects under ROOT and ORG, the scalar path is usable by existing FEEL plugins, and DATALOG/positive-2 can infer relationships over the returned member array:
+
+```text
+external owns.
+controls(X,Y) :- owns(X,Y).
+controls(X,Z) :- controls(X,Y), owns(Y,Z).
+?- controls(holding,Y).
+```
+
+`owns` has declared arity two, visible to parser validation and editor completion. The original positive-1 profile does not accept collection bindings. The projected values are exact lexical atoms: unsigned integer strings or identifiers beginning in lowercase, excluding the reserved `external` token. Callers supply stable business identifiers using ordinary getters; object reference identity, automatic graph crawling, arbitrary collection types, joins over native references and collision detection of business identifiers are not implemented. The same finite inference budgets as dev4 apply. Each collection projection accepts a dense one-dimensional ooRexx Array (including empty), maximum 2048 rows, 1–16 columns, and at most 16 declared method steps per chain. Empty chains mean the current object. A missing root, nil intermediate/leaf, or sparse row is UNKNOWN; wrong types, missing methods, invalid atoms, getter exceptions and limits are ERROR. Each projection is fully validated before its facts enter inference. Earlier independent source facts or projections may appear in diagnostic partial proofs, but non-OK results have no answer. Getter calls are trusted and are not transactional or sandboxed; no guarantee of an atomic snapshot across changing objects or relations. Bindings copy declaration arrays. Scalar path kinds remain NUMBER only. Method names in new chains are restricted to ASCII letters, digits and underscore; legacy declare now applies the same restriction. No changes to the application object classes are required.
+
+Run `rexx test_relations.rex` as well as the existing five tests. 223 assertions total (184 retained + 39 new). Observed logs included; local native ooRexx 5.3.0 r13938 qualification only. Estate introspection adapter, object identity, monitoring integration, actual Designer UI, emulator, Autobuild acceptance and complete language standards remain outstanding.
+
+## Dev6: three independent hierarchy views
+
+Rules can be associated with actual application Class objects, subclassed as native
+Rule objects, and organised into independent named groups. Existing language
+plugins and their registration keys are unchanged.
+
+```rexx
+library = engine~library
+library~add(.EligibilityRule~new('age','NUMERIC-DECISION','1', -
+    'WHEN subject.age GE 18 THEN APPROVE ELSE REJECT'))
+library~associate(.Customer,'Age','age')
+library~add(.PricingRule~new('standard-price','LITERAL-DECISION','1','ACCEPT'))
+library~add(.PricingRule~new('premium-price','LITERAL-DECISION','1','DECLINE'))
+library~associate(.Customer,'Price','standard-price',.true)
+library~associate(.PremiumCustomer,'Price','premium-price',.false,.true)
+library~addToGroup('Finance/Credit','age')
+library~addToGroup('Compliance/UK','age')
+bindings~declare('subject.age','THIS','age','NUMBER')
+resolution = engine~resolveApplicable(customer)
+report = engine~evaluateApplicable(customer,.directory~new,bindings)
+```
+
+Associations use Class object identity, not class name. The slot is a case-sensitive
+semantic key distinct from the rule ID. All applicable ancestors, including mixins,
+are examined. An inherited slot is protected by default. Every applicable pair of
+ancestor/descendant declarations for the same slot must permit and explicitly
+request replacement, respectively; an unresolved pair of incomparable maximal
+classes is a conflict. No precedence is inferred from registration order or the
+order of superclasses. A common descendant can explicitly replace both if both
+permit it. This conservative policy rejects invalid intermediate overrides too.
+A declaration with the override flag but no applicable ancestor is treated as local.
+
+`resolveClass`/`resolveObject` return a RuleClassResolution with slot evidence,
+selected rule IDs and class graph. `effectiveIds` is empty if any slot conflicts;
+`evaluateApplicable` runs no rules in that case. A rule shared by multiple effective
+slots is evaluated once, in first-slot order (sorted slot names; not dependency
+order). Individual non-OK executions cause aggregate RULE_FAILURE; all selected
+rules are still evaluated. `THIS` is a reserved root for this entry point; a
+conflicting caller binding is rejected and the caller's directory is not changed.
+Direct `evaluate(id,...)` remains explicit evaluation independent of applicability.
+
+`DecisionRule`, `EligibilityRule`, `PricingRule`, `ConstraintRule`, `InferenceRule`,
+`ObligationRule`, and `ProhibitionRule` are native subclasses, independent of the
+language of their definitions. They are presently semantic labels, not automatic
+normative enforcement or different execution algorithms. `RuleClassGraph` may
+inspect either business classes or Rule subclasses. Its native class references
+are local process identities, not persistent or distributed identifiers.
+
+Groups are slash-separated, case-sensitive paths and do not affect execution.
+A rule can appear in many groups; the group graph has one node per rule, with
+several incoming membership edges. No implicit execution, authority or override
+permissions come from group membership. See CONTRACT.md for the callable API.
+
+Run `rexx test_classes.rex` plus all six prior suites. 297 assertions total
+(223 retained + 74 new), locally run on 5.3.0 r13938. Actual Designer rendering,
+class-aware test-suite fixtures, cross-language dependency execution, authorisation
+of association changes, durable identifiers and estate/emulator qualification are
+not implemented. Trusted in-process API, not an access-control boundary.
