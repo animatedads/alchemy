@@ -1,0 +1,8 @@
+wait .ood-dlg >> text=3D ready: 0 fault characters
+sleep 300
+shot t3d01_a_views
+expect (() => { const c = document.querySelectorAll('canvas.ood3d-view')[0]; const d = c.getContext('2d').getImageData(Math.round(c.width * 0.3), Math.round(c.height * 0.45), 1, 1).data; return d[0] > 100 && d[0] > d[2] + 50 ? 'red' : 'not red ' + Array.from(d).join(','); })() ==> red
+expect (() => { const c = document.querySelectorAll('canvas.ood3d-view')[0]; const d = c.getContext('2d').getImageData(Math.round(c.width * 0.7), Math.round(c.height * 0.45), 1, 1).data; return d[2] > 100 && d[2] > d[0] + 50 ? 'blue' : 'not blue ' + Array.from(d).join(','); })() ==> blue
+expect (() => { const c = document.querySelectorAll('canvas.ood3d-view')[1]; const d = c.getContext('2d').getImageData(2, Math.round(c.height / 2), 1, 1).data; return d[1] > 100 && d[1] > d[0] + 50 ? 'green' : 'not green ' + Array.from(d).join(','); })() ==> green
+expect document.querySelectorAll('canvas.ood3d-view').length ==> 2
+click .ood-dlg >> text=OK
