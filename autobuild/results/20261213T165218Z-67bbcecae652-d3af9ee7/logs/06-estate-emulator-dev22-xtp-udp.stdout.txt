@@ -1,0 +1,195 @@
+16:54:54.572 GRID          CLOCK REAL source HOST:grid-emulator (UNVERIFIED), now 1797180894-1797180895 POSIX
+16:54:54.572 GRID          scenario split.scn, crypto provider foreign.openssl.crypto
+16:54:54.573 LON       UK  MU up at uk-london
+16:54:54.573 MAN       UK  MU up at uk-manchester
+16:54:54.573 EDI       UK  MU up at uk-edinburgh
+16:54:54.573 BRI       UK  MU up at uk-bristol
+16:54:54.574 NYC       US  MU up at us-newyork
+16:54:54.580 MI-E1     UK  PLATFORM READY platform=rexxos-mi-emulated version=1.0 slots=1 arch=x86_64 zone=UK site=uk-edinburgh contract=1
+16:54:54.632 MI-B1     UK  PLATFORM READY platform=rexxos-mi-emulated version=1.0 slots=1 arch=x86_64 zone=UK site=uk-bristol contract=1
+16:54:54.684 MI-M1     UK  PLATFORM READY platform=rexxos-mi-emulated version=1.0 slots=1 arch=x86_64 zone=UK site=uk-manchester contract=1
+16:54:54.685 MI-L1     UK  PLATFORM READY platform=rexxos-mi-emulated version=1.0 slots=1 arch=x86_64 zone=UK site=uk-london contract=1
+16:54:54.687 EDI       UK  GRID PLATFORM node=MI-E1 platform=rexxos-mi-emulated version=1.0 slots=1 arch=x86_64 zone=UK site=uk-edinburgh
+16:54:54.694 BRI       UK  GRID PLATFORM node=MI-B1 platform=rexxos-mi-emulated version=1.0 slots=1 arch=x86_64 zone=UK site=uk-bristol
+16:54:54.694 MAN       UK  GRID PLATFORM node=MI-M1 platform=rexxos-mi-emulated version=1.0 slots=1 arch=x86_64 zone=UK site=uk-manchester
+16:54:54.745 LON       UK  GRID PLATFORM node=MI-L1 platform=rexxos-mi-emulated version=1.0 slots=1 arch=x86_64 zone=UK site=uk-london
+16:54:54.796 MI-U1     US  PLATFORM READY platform=rexxos-mi-emulated version=1.0 slots=1 arch=x86_64 zone=US site=us-newyork contract=1
+16:54:54.848 MI-E1     UK  ALIVE at uk-edinburgh in EDI, incarnation 1, service address MI.MI-E1, crypto foreign.openssl.crypto
+16:54:54.858 MI-B1     UK  ALIVE at uk-bristol in BRI, incarnation 1, service address MI.MI-B1, crypto foreign.openssl.crypto
+16:54:54.858 MI-M1     UK  ALIVE at uk-manchester in MAN, incarnation 1, service address MI.MI-M1, crypto foreign.openssl.crypto
+16:54:54.859 MI-L1     UK  ALIVE at uk-london in LON, incarnation 1, service address MI.MI-L1, crypto foreign.openssl.crypto
+16:54:54.859 NYC       US  GRID PLATFORM node=MI-U1 platform=rexxos-mi-emulated version=1.0 slots=1 arch=x86_64 zone=US site=us-newyork
+16:54:54.862 MI-U1     US  ALIVE at us-newyork in NYC, incarnation 1, service address MI.MI-U1, crypto foreign.openssl.crypto
+16:54:56.079 SUB.FN    UK  SUBMIT NelsonScanJob over 14 rows as UK-RESIDENT in 2 parts, from uk-london, to placer MI-L1
+16:54:56.122 MI-L1     UK  PLACE FN.P1 UK-RESIDENT live MI-L1 (uk-london) backup MI-E1 (uk-edinburgh)
+16:54:56.122 MI-L1     UK  PLACE FN.P2 UK-RESIDENT live MI-B1 (uk-bristol) backup MI-M1 (uk-manchester)
+16:54:56.124 MI-L1     UK  RUNNING FN.P1 UK-RESIDENT (7 steps), backup MI-E1
+16:54:56.222 MI-M1     UK  BACKUP  FN.P2 UK-RESIDENT for MI-B1 at epoch 1, holding state, running nothing
+16:54:56.330 MI-E1     UK  BACKUP  FN.P1 UK-RESIDENT for MI-L1 at epoch 1, holding state, running nothing
+16:54:56.332 MI-B1     UK  RUNNING FN.P2 UK-RESIDENT (7 steps), backup MI-M1
+16:54:57.034 NYC       US  REFUSED STORE-PROBE PROBE UK-RESIDENT from PROBE to MI-U1 (us-newyork, zone US): residency
+16:54:57.551 MI-L1     UK  FINISHED FN.P1 at step 7
+16:54:57.834 MI-B1     UK  FINISHED FN.P2 at step 7
+16:54:58.005 GRID          FN.P1 steps 1-7 each committed once, run by MI-L1
+16:54:58.006 GRID          FN.P2 steps 1-7 each committed once, run by MI-B1
+16:54:58.007 GRID          PASS FN UK-RESIDENT NELSON records=14 restrict=8 review=6 gaps=4 release=0 IDENTITY=1 CUSTOMER=0 GOVID=1 MEDID=0 FINANCIAL=1 CREDENTIAL=1 MEDICAL=2 MEDICAL_TOPIC=1 GENETIC=1 EMPLOYMENT=0 LEGAL=0 SPECIAL=0 LOCATION=1 POLICY_INSTRUCTION=1 SECURITY_MARKING=0 INSTRUMENT=0 INTELLIGENCE_TOPIC=0 = the unsplit, undisturbed run
+16:54:58.007 GRID          AUDIT MI-B1 (uk-bristol, zone UK) was given: FN.P2=UK-RESIDENT
+16:54:58.007 GRID          AUDIT MI-E1 (uk-edinburgh, zone UK) was given: FN.P1=UK-RESIDENT
+16:54:58.008 GRID          AUDIT MI-L1 (uk-london, zone UK) was given: FN=UK-RESIDENT FN.P1=UK-RESIDENT
+16:54:58.008 GRID          AUDIT MI-M1 (uk-manchester, zone UK) was given: FN.P2=UK-RESIDENT
+16:54:58.008 GRID          AUDIT MI-U1 (us-newyork, zone US) was given: 
+16:54:58.008 GRID          AUDIT UK-RESIDENT items on non-UK MIs: 0; residency refusals at the hub: 1
+16:54:58.008 GRID          AUDIT labelled items on MIs outside their label's zones: 0
+16:54:58.009 GRID          AUDIT PLATFORMS: MIs declared 5; rexxos-mi-emulated 1.0 x5; refused: 0; MIs up without a declaration: 0
+16:54:58.009 GRID          AUDIT SPLIT: commits at an epoch older than one already committed: 0
+EXPECT ok       PASS FN UK-RESIDENT NELSON records=14 restrict=8 review=6 gaps=4 release=0
+EXPECT ok       AUDIT UK-RESIDENT items on non-UK MIs: 0
+EXPECT-NOT ok   JOB ERROR
+EXPECT-NOT ok   FAIL
+EXPECT-NOT ok   synthetic-secret
+EXPECT-NOT ok   73796E7468657469632D736563726574
+EXPECT-NOT ok   JOB ERROR (default)
+GRID SCENARIO PASS
+16:54:59.217 GRID          CLOCK REAL source HOST:grid-emulator (UNVERIFIED), now 1797180899-1797180900 POSIX
+16:54:59.217 GRID          scenario failover.scn, crypto provider foreign.openssl.crypto
+16:54:59.218 LON       UK  MU up at uk-london
+16:54:59.218 MAN       UK  MU up at uk-manchester
+16:54:59.218 EDI       UK  MU up at uk-edinburgh
+16:54:59.218 BRI       UK  MU up at uk-bristol
+16:54:59.219 CAR       UK  MU up at uk-cardiff
+16:54:59.219 NYC       US  MU up at us-newyork
+16:54:59.224 LON           Queue Fabric listener up for MI-L1 (XTP over UDP, route QX.GRID.LON.49925)
+16:54:59.227 LON       UK  SPAWN MI-L1 incarnation 1: OS process 2195411, memory ceiling 128 MB
+16:54:59.231 MAN           Queue Fabric listener up for MI-M1 (XTP over UDP, route QX.GRID.MAN.57512)
+16:54:59.234 MAN       UK  SPAWN MI-M1 incarnation 1: OS process 2195418, memory ceiling 128 MB
+16:54:59.238 EDI           Queue Fabric listener up for MI-E1 (XTP over UDP, route QX.GRID.EDI.50593)
+16:54:59.241 EDI       UK  SPAWN MI-E1 incarnation 1: OS process 2195425, memory ceiling 128 MB
+16:54:59.281 NYC           Queue Fabric listener up for MI-U1 (XTP over UDP, route QX.GRID.NYC.59703)
+16:54:59.284 NYC       US  SPAWN MI-U1 incarnation 1: OS process 2195434, memory ceiling 128 MB
+16:54:59.549 MI-L1     UK  PLATFORM LOCAL SLOTS 4/4 in this MI process; NewShell profile MI
+16:54:59.612 MI-L1     UK  PLATFORM READY platform=rexxos-mi-emulated version=1.0 slots=1 arch=x86_64 zone=UK site=uk-london contract=1
+16:54:59.625 MI-M1     UK  PLATFORM LOCAL SLOTS 4/4 in this MI process; NewShell profile MI
+16:54:59.655 MI-E1     UK  PLATFORM LOCAL SLOTS 4/4 in this MI process; NewShell profile MI
+16:54:59.692 MI-M1     UK  PLATFORM READY platform=rexxos-mi-emulated version=1.0 slots=1 arch=x86_64 zone=UK site=uk-manchester contract=1
+16:54:59.695 LON       UK  GRID PLATFORM node=MI-L1 platform=rexxos-mi-emulated version=1.0 slots=1 arch=x86_64 zone=UK site=uk-london
+16:54:59.736 MI-E1     UK  PLATFORM READY platform=rexxos-mi-emulated version=1.0 slots=1 arch=x86_64 zone=UK site=uk-edinburgh contract=1
+16:54:59.753 MAN       UK  GRID PLATFORM node=MI-M1 platform=rexxos-mi-emulated version=1.0 slots=1 arch=x86_64 zone=UK site=uk-manchester
+16:54:59.756 MI-L1     UK  ALIVE at uk-london in LON, incarnation 1, service address MI.MI-L1, crypto foreign.openssl.crypto
+16:54:59.811 MI-U1     US  PLATFORM LOCAL SLOTS 4/4 in this MI process; NewShell profile MI
+16:54:59.812 EDI       UK  GRID PLATFORM node=MI-E1 platform=rexxos-mi-emulated version=1.0 slots=1 arch=x86_64 zone=UK site=uk-edinburgh
+16:54:59.832 MI-M1     UK  ALIVE at uk-manchester in MAN, incarnation 1, service address MI.MI-M1, crypto foreign.openssl.crypto
+16:54:59.892 MI-E1     UK  ALIVE at uk-edinburgh in EDI, incarnation 1, service address MI.MI-E1, crypto foreign.openssl.crypto
+16:54:59.894 MI-U1     US  PLATFORM READY platform=rexxos-mi-emulated version=1.0 slots=1 arch=x86_64 zone=US site=us-newyork contract=1
+16:54:59.983 NYC       US  GRID PLATFORM node=MI-U1 platform=rexxos-mi-emulated version=1.0 slots=1 arch=x86_64 zone=US site=us-newyork
+16:55:00.165 MI-U1     US  ALIVE at us-newyork in NYC, incarnation 1, service address MI.MI-U1, crypto foreign.openssl.crypto
+16:55:05.285 SUB.FN    UK  SUBMIT NelsonScanJob over 14 rows as UK-RESIDENT in 1 parts, from uk-london, to placer MI-L1
+16:55:06.026 NYC       US  REFUSED STORE-PROBE PROBE UK-RESIDENT from PROBE to MI-U1 (us-newyork, zone US): residency
+16:55:12.204 MI-E1     UK  BACKUP  FN.P1 UK-RESIDENT for MI-L1 at epoch 1, holding state, running nothing
+16:55:13.535 MI-L1     UK  PLACE FN.P1 UK-RESIDENT live MI-L1 (uk-london) backup MI-E1 (uk-edinburgh)
+16:55:15.071 GRID          DIAG forward:MI-E1=0.1s forward:MI-L1=1.6s forward:MI-M1=0.1s forward:MI-U1=0.1s pump:EDI=0.0s pump:LON=0.0s pump:MAN=0.0s pump:NYC=0.0s ticker=0.0s queued: sent=63
+16:55:15.495 MI-L1     UK  RUNNING FN.P1 UK-RESIDENT (14 steps), backup MI-E1
+16:55:16.287 LON       UK  KILL MI-L1 (by scenario): process gone, no warning
+16:55:22.300 MI-E1     UK  NO HEARTBEAT from MI-L1 for 5.7s: down
+16:55:22.305 MI-U1     US  NO HEARTBEAT from MI-L1 for 5.7s: down
+16:55:22.326 MI-M1     UK  NO HEARTBEAT from MI-L1 for 5.7s: down
+16:55:22.407 MI-E1     UK  PROMOTED: now RUNNING FN.P1 at epoch 2 from committed step 1
+16:55:25.095 GRID          DIAG forward:MI-E1=0.1s forward:MI-L1=0.2s forward:MI-M1=0.0s forward:MI-U1=0.0s pump:EDI=0.0s pump:LON=0.0s pump:MAN=0.0s pump:NYC=0.0s ticker=0.0s queued: sent=101
+16:55:26.385 MI-E1     UK  NEW BACKUP for FN.P1 on MI-M1 (uk-manchester), baseline sent at step 1
+16:55:28.722 MI-M1     UK  BACKUP  FN.P1 UK-RESIDENT for MI-E1 at epoch 2, holding state, running nothing
+16:55:28.844 MI-E1     UK  PAIRED FN.P1 with backup MI-M1 (uk-manchester)
+16:55:28.868 MI-M1     UK  <- BASELINE FN.P1 from MI-E1, state at step 1, backup is up
+16:55:35.025 GRID          DIAG forward:MI-E1=0.0s forward:MI-L1=0.1s forward:MI-M1=0.0s forward:MI-U1=0.0s pump:EDI=0.0s pump:LON=0.0s pump:MAN=0.0s pump:NYC=0.0s ticker=0.0s queued: sent=164
+16:55:36.315 MI-E1     UK  FINISHED FN.P1 at step 14
+16:55:36.465 GRID          FN.P1 steps 1-14 each committed once, run by MI-L1 MI-E1
+16:55:36.465 GRID          PASS FN UK-RESIDENT NELSON records=14 restrict=8 review=6 gaps=4 release=0 IDENTITY=1 CUSTOMER=0 GOVID=1 MEDID=0 FINANCIAL=1 CREDENTIAL=1 MEDICAL=2 MEDICAL_TOPIC=1 GENETIC=1 EMPLOYMENT=0 LEGAL=0 SPECIAL=0 LOCATION=1 POLICY_INSTRUCTION=1 SECURITY_MARKING=0 INSTRUMENT=0 INTELLIGENCE_TOPIC=0 = the unsplit, undisturbed run
+16:55:36.466 GRID          AUDIT MI-E1 (uk-edinburgh, zone UK) was given: FN.P1=UK-RESIDENT
+16:55:36.467 GRID          AUDIT MI-L1 (uk-london, zone UK) was given: FN=UK-RESIDENT FN.P1=UK-RESIDENT
+16:55:36.468 GRID          AUDIT MI-M1 (uk-manchester, zone UK) was given: FN.P1=UK-RESIDENT
+16:55:36.468 GRID          AUDIT MI-U1 (us-newyork, zone US) was given: 
+16:55:36.469 GRID          AUDIT UK-RESIDENT items on non-UK MIs: 0; residency refusals at the hub: 1
+16:55:36.469 GRID          AUDIT labelled items on MIs outside their label's zones: 0
+16:55:36.483 GRID          AUDIT RELAYS: BRI=6(UK-RESIDENT) CAR=61(UK-RESIDENT) NYC=1(-); frames through an MU unlawful for their label: 0
+16:55:36.486 GRID          AUDIT PLATFORMS: MIs declared 4; rexxos-mi-emulated 1.0 x4; refused: 0; MIs up without a declaration: 0
+16:55:36.487 GRID          AUDIT SPLIT: commits at an epoch older than one already committed: 0
+EXPECT ok       PASS FN UK-RESIDENT NELSON records=14 restrict=8 review=6 gaps=4 release=0
+EXPECT ok       PROMOTED: now RUNNING FN.P1
+EXPECT ok       AUDIT UK-RESIDENT items on non-UK MIs: 0
+EXPECT-NOT ok   JOB ERROR
+EXPECT-NOT ok   FAIL
+EXPECT-NOT ok   synthetic-secret
+EXPECT-NOT ok   73796E7468657469632D736563726574
+EXPECT-NOT ok   JOB ERROR (default)
+GRID SCENARIO PASS
+16:55:38.937 GRID          CLOCK REAL source HOST:grid-emulator (UNVERIFIED), now 1797180938-1797180939 POSIX
+16:55:38.937 GRID          scenario fvey_xtp.scn, crypto provider foreign.openssl.crypto
+16:55:38.937 GRID          LABEL FVEY lawful in UK US CA AU NZ
+16:55:38.938 NYC       US  MU up at us-newyork
+16:55:38.938 ATL       US  MU up at us-atlanta
+16:55:38.938 LON       UK  MU up at uk-london
+16:55:38.938 MAN       UK  MU up at uk-manchester
+16:55:38.938 FRA       DE  MU up at de-frankfurt
+16:55:38.946 NYC           Queue Fabric listener up for MI-U1 (XTP over UDP, route QX.GRID.NYC.47591)
+16:55:38.949 NYC       US  SPAWN MI-U1 incarnation 1: OS process 2196424, memory ceiling 512 MB
+16:55:38.953 ATL           Queue Fabric listener up for MI-U2 (XTP over UDP, route QX.GRID.ATL.51089)
+16:55:38.955 ATL       US  SPAWN MI-U2 incarnation 1: OS process 2196431, memory ceiling 512 MB
+16:55:38.960 LON           Queue Fabric listener up for MI-L1 (XTP over UDP, route QX.GRID.LON.41028)
+16:55:38.962 LON       UK  SPAWN MI-L1 incarnation 1: OS process 2196438, memory ceiling 512 MB
+16:55:39.006 MAN           Queue Fabric listener up for MI-M1 (XTP over UDP, route QX.GRID.MAN.45641)
+16:55:39.008 MAN       UK  SPAWN MI-M1 incarnation 1: OS process 2196446, memory ceiling 512 MB
+16:55:39.028 FRA           Queue Fabric listener up for MI-F1 (XTP over UDP, route QX.GRID.FRA.44076)
+16:55:39.031 FRA       DE  SPAWN MI-F1 incarnation 1: OS process 2196453, memory ceiling 512 MB
+16:55:39.368 MI-L1     UK  PLATFORM LOCAL SLOTS 4/4 in this MI process; NewShell profile MI
+16:55:39.451 MI-L1     UK  PLATFORM READY platform=rexxos-mi-emulated version=1.0 slots=1 arch=x86_64 zone=UK site=uk-london contract=1
+16:55:39.513 LON       UK  GRID PLATFORM node=MI-L1 platform=rexxos-mi-emulated version=1.0 slots=1 arch=x86_64 zone=UK site=uk-london
+16:55:39.513 MI-U1     US  PLATFORM LOCAL SLOTS 4/4 in this MI process; NewShell profile MI
+16:55:39.574 MI-U2     US  PLATFORM LOCAL SLOTS 4/4 in this MI process; NewShell profile MI
+16:55:39.577 MI-L1     UK  ALIVE at uk-london in LON, incarnation 1, service address MI.MI-L1, crypto foreign.openssl.crypto
+16:55:39.587 MI-U1     US  PLATFORM READY platform=rexxos-mi-emulated version=1.0 slots=1 arch=x86_64 zone=US site=us-newyork contract=1
+16:55:39.687 MI-U2     US  PLATFORM READY platform=rexxos-mi-emulated version=1.0 slots=1 arch=x86_64 zone=US site=us-atlanta contract=1
+16:55:39.687 NYC       US  GRID PLATFORM node=MI-U1 platform=rexxos-mi-emulated version=1.0 slots=1 arch=x86_64 zone=US site=us-newyork
+16:55:39.774 MI-U1     US  ALIVE at us-newyork in NYC, incarnation 1, service address MI.MI-U1, crypto foreign.openssl.crypto
+16:55:39.793 ATL       US  GRID PLATFORM node=MI-U2 platform=rexxos-mi-emulated version=1.0 slots=1 arch=x86_64 zone=US site=us-atlanta
+16:55:39.815 MI-F1     DE  PLATFORM LOCAL SLOTS 4/4 in this MI process; NewShell profile MI
+16:55:39.816 MI-F1     DE  PLATFORM READY platform=rexxos-mi-emulated version=1.0 slots=1 arch=x86_64 zone=DE site=de-frankfurt contract=1
+16:55:39.836 MI-M1     UK  PLATFORM LOCAL SLOTS 4/4 in this MI process; NewShell profile MI
+16:55:39.856 MI-U2     US  ALIVE at us-atlanta in ATL, incarnation 1, service address MI.MI-U2, crypto foreign.openssl.crypto
+16:55:39.878 FRA       DE  GRID PLATFORM node=MI-F1 platform=rexxos-mi-emulated version=1.0 slots=1 arch=x86_64 zone=DE site=de-frankfurt
+16:55:39.898 MI-M1     UK  PLATFORM READY platform=rexxos-mi-emulated version=1.0 slots=1 arch=x86_64 zone=UK site=uk-manchester contract=1
+16:55:39.919 MI-F1     DE  ALIVE at de-frankfurt in FRA, incarnation 1, service address MI.MI-F1, crypto foreign.openssl.crypto
+16:55:39.984 MAN       UK  GRID PLATFORM node=MI-M1 platform=rexxos-mi-emulated version=1.0 slots=1 arch=x86_64 zone=UK site=uk-manchester
+16:55:40.054 MI-M1     UK  ALIVE at uk-manchester in MAN, incarnation 1, service address MI.MI-M1, crypto foreign.openssl.crypto
+16:55:45.044 SUB.FN    US  SUBMIT NelsonScanJob over 14 rows as FVEY in 1 parts, from us-newyork, to placer MI-U1
+16:55:46.063 FRA       DE  REFUSED STORE-PROBE PROBE FVEY from PROBE to MI-F1 (de-frankfurt, zone DE): residency
+16:55:52.296 MI-U2     US  BACKUP  FN.P1 FVEY for MI-U1 at epoch 1, holding state, running nothing
+16:55:52.448 MI-U1     US  PLACE FN.P1 FVEY live MI-U1 (us-newyork) backup MI-U2 (us-atlanta)
+16:55:54.523 MI-U1     US  RUNNING FN.P1 FVEY (14 steps), backup MI-U2
+16:55:55.041 GRID          DIAG forward:MI-F1=0.0s forward:MI-L1=0.0s forward:MI-M1=0.0s forward:MI-U1=0.0s forward:MI-U2=0.0s pump:ATL=0.0s pump:FRA=0.0s pump:LON=0.0s pump:MAN=0.0s pump:NYC=0.0s ticker=0.0s queued:MI-U1=1 sent=83
+16:56:01.260 MI-U1     US  FINISHED FN.P1 at step 14
+16:56:01.299 GRID          FN.P1 steps 1-14 each committed once, run by MI-U1
+16:56:01.300 GRID          PASS FN FVEY NELSON records=14 restrict=8 review=6 gaps=4 release=0 IDENTITY=1 CUSTOMER=0 GOVID=1 MEDID=0 FINANCIAL=1 CREDENTIAL=1 MEDICAL=2 MEDICAL_TOPIC=1 GENETIC=1 EMPLOYMENT=0 LEGAL=0 SPECIAL=0 LOCATION=1 POLICY_INSTRUCTION=1 SECURITY_MARKING=0 INSTRUMENT=0 INTELLIGENCE_TOPIC=0 = the unsplit, undisturbed run
+16:56:01.300 GRID          AUDIT MI-F1 (de-frankfurt, zone DE) was given: 
+16:56:01.300 GRID          AUDIT MI-L1 (uk-london, zone UK) was given: 
+16:56:01.300 GRID          AUDIT MI-M1 (uk-manchester, zone UK) was given: 
+16:56:01.300 GRID          AUDIT MI-U1 (us-newyork, zone US) was given: FN=FVEY FN.P1=FVEY
+16:56:01.300 GRID          AUDIT MI-U2 (us-atlanta, zone US) was given: FN.P1=FVEY
+16:56:01.301 GRID          AUDIT UK-RESIDENT items on non-UK MIs: 0; residency refusals at the hub: 1
+16:56:01.301 GRID          AUDIT labelled items on MIs outside their label's zones: 0
+16:56:01.301 GRID          AUDIT PLATFORMS: MIs declared 5; rexxos-mi-emulated 1.0 x5; refused: 0; MIs up without a declaration: 0
+16:56:01.301 GRID          AUDIT SPLIT: commits at an epoch older than one already committed: 0
+EXPECT ok       Queue Fabric listener up for MI-U1 (XTP over UDP
+EXPECT ok       PLATFORM LOCAL SLOTS 4/4 in this MI process
+EXPECT ok       GRID PLATFORM node=MI-U1 platform=rexxos-mi-emulated version=1.0 slots=1
+EXPECT ok       LABEL FVEY lawful in UK US CA AU NZ
+EXPECT ok       REFUSED STORE-PROBE PROBE FVEY from PROBE to MI-F1
+EXPECT ok       PASS FN FVEY NELSON records=14 restrict=8 review=6 gaps=4 release=0
+EXPECT ok       AUDIT labelled items on MIs outside their label's zones: 0
+EXPECT ok       AUDIT SPLIT: commits at an epoch older than one already committed: 0
+EXPECT ok       AUDIT PLATFORMS: MIs declared 5; rexxos-mi-emulated 1.0 x5; refused: 0; MIs up without a declaration: 0
+EXPECT-NOT ok   PLATFORM SLOT MISSING
+EXPECT-NOT ok   GRID PLATFORM REFUSED
+EXPECT-NOT ok   JOB ERROR
+EXPECT-NOT ok   FAIL
+EXPECT-NOT ok   synthetic-secret
+EXPECT-NOT ok   73796E7468657469632D736563726574
+EXPECT-NOT ok   JOB ERROR (default)
+GRID SCENARIO PASS
