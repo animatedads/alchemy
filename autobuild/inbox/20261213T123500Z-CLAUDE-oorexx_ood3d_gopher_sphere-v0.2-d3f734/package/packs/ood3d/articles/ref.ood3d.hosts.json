@@ -1,0 +1,61 @@
+{
+  "kind": "article",
+  "id": "ref.ood3d.hosts",
+  "version": "0.2",
+  "sphere": "ood3d",
+  "title": "Hosts: how each platform shows a view over an ooDialog control",
+  "summary": "Browser (ooDialog/WASM): web/ood3d-web.js is window.__ood3d. One hidden WebGL2 canvas draws every view, so the page has one context and one copy of every mesh. Each view is a 2D canvas laid over a control. present draws into the hidden canvas at the view's size and copies the result across. The module is built with Emscripten as a single file and embedded with the host in dist/ood3d.cls as the resource ood3djs. Linux (ooDialog's Qt6 renderer): native/ood3d_qt.cpp is libood3dqt.so, loaded beside liboodqt.so. It has the same shape: one offscreen QOpenGLContext (OpenGL 4.1 core) draws every view into one framebuffer, the pixels are read back, and a plain QWidget over the control (object name ood3d-view) shows the frame. It uses public Qt only, and oodqt is not changed. Windows: a D3D11 swap chain on the control's window (planned).",
+  "authority": "implementation-record",
+  "invariants": [
+    "The overlay canvas takes no pointer input (pointer-events none). The control under it gets the mouse, as any ooDialog control does.",
+    "The browser host reads the ooDialog/WASM page runtime and does not change it: __ood.dialogs.get(key).ctrls.get(id).el, with key and id from .oodn~target(control). Its only change is to give a static element position: relative. A port op g3d.attach would replace this reading.",
+    "The copy to the view's canvas happens in the same task as the drawing, so the WebGL2 context does not need preserveDrawingBuffer.",
+    "Strings go into the module through _malloc, not the stack, because a mesh batch can be far larger than the stack.",
+    "A view on a dialog that is not shown yet is skipped, not forgotten. A view whose dialog has gone is forgotten.",
+    "The current ooRexx trunk needs ::END after a ::RESOURCE that is not at the end of the file. ood3d.cls has one.",
+    "Qt: every call runs on oodqt's Qt thread through QMetaObject::invokeMethod with a blocking queued connection, as oodqt runs its own calls. The GL context is made current before each call.",
+    "Qt: the control's QWidget is found from the dialog's title (op getText on the dialog) and the control's global rectangle (op rect on the control, right and bottom exclusive). The host takes the outermost widget, in the newest dialog with that title, whose mapToGlobal rectangle is the same. Both sides use the same Qt call in the same process, so this also holds on Wayland.",
+    "Qt: ood3dQt.cls, which declares the library routine, is loaded only on Qt, because ooRexx resolves an external library when the file is loaded (error 98.903 otherwise). Ood3DHost tells the platforms apart by .js~page: a Rexx directory on Qt, a page object in the browser.",
+    "Both hosts answer pixelAt (r g b of the last frame shown on a control), so a test checks its pixels itself and one .expect serves every platform.",
+    "Rexx keys a control by dialog key and control id, not by the control object: ooDialog gives a new object from each newStatic or newControl call."
+  ],
+  "procedure": [],
+  "provenance": [
+    {
+      "artifact": "oorexx_ood3d_v0.1.0-dev2.zip",
+      "sha256": "6066e76c8df9b6cff91890d6b8bd00bd0980596938c43b370e9f31a5a6771011",
+      "member": "web/ood3d-web.js",
+      "line_start": 61,
+      "line_end": 110,
+      "claim": "The browser host: attach and present.",
+      "note": "git archive of the package tree in animatedads/alchemy commit 04b6ad8 (Autobuild submission 20261213T123213Z-CLAUDE-oorexx_ood3d-v0.1.0-dev2-d74765)"
+    },
+    {
+      "artifact": "oorexx_ood3d_v0.1.0-dev2.zip",
+      "sha256": "6066e76c8df9b6cff91890d6b8bd00bd0980596938c43b370e9f31a5a6771011",
+      "member": "native/ood3d_qt.cpp",
+      "line_start": 1,
+      "line_end": 238,
+      "claim": "The Qt6 host: context, views, control lookup, calls on the Qt thread.",
+      "note": "git archive of the package tree in animatedads/alchemy commit 04b6ad8 (Autobuild submission 20261213T123213Z-CLAUDE-oorexx_ood3d-v0.1.0-dev2-d74765)"
+    },
+    {
+      "artifact": "oorexx_ood3d_v0.1.0-dev2.zip",
+      "sha256": "6066e76c8df9b6cff91890d6b8bd00bd0980596938c43b370e9f31a5a6771011",
+      "member": "src/ood3d.cls",
+      "line_start": 165,
+      "line_end": 255,
+      "claim": "Ood3DHost: platform choice, Qt routine loading, attach, pixelAt.",
+      "note": "git archive of the package tree in animatedads/alchemy commit 04b6ad8 (Autobuild submission 20261213T123213Z-CLAUDE-oorexx_ood3d-v0.1.0-dev2-d74765)"
+    },
+    {
+      "artifact": "oorexx_ood3d_v0.1.0-dev2.zip",
+      "sha256": "6066e76c8df9b6cff91890d6b8bd00bd0980596938c43b370e9f31a5a6771011",
+      "member": "README.md",
+      "line_start": 98,
+      "line_end": 104,
+      "claim": "How the Qt6 host finds a control.",
+      "note": "git archive of the package tree in animatedads/alchemy commit 04b6ad8 (Autobuild submission 20261213T123213Z-CLAUDE-oorexx_ood3d-v0.1.0-dev2-d74765)"
+    }
+  ]
+}

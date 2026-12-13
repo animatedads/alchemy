@@ -1,0 +1,339 @@
+{
+  "kind": "corpus",
+  "id": "ood3d.facts",
+  "version": "0.2",
+  "sphere": "ood3d",
+  "title": "ood3d: every statement of the articles, one a record, for search",
+  "records": [
+    {
+      "topic": "build-and-test",
+      "article": "ops.ood3d.build-and-test",
+      "field": "summary",
+      "rule": "Build and test ood3d. From the package directory: rexx scene-test.rex tests the scene class headless (23 checks). rexx tools/ood3dbuild.rex native builds and runs tests/t_core_egl.c, which draws the core on Mesa GLES3 through EGL with no display and checks pixels and picks (18 checks). rexx tools/ood3dbuild.rex qt builds libood3dqt.so with CMake (needs Qt6 Gui and Widgets, OpenGL, and ooRexx's headers from OOREXX_PREFIX). rexx tools/ood3dbuild.rex wasm builds the WebGL2 module with Emscripten and writes dist/. tests/ood/t3d01_views is one test for both renderers: two views of one scene, pixel checks through pixelAt, picks and a hide. Results on 13 Dec 2026 (package v0.1.0-dev2): scene 23 of 23; native 18 of 18 on Mesa 25.2.8 llvmpipe; t3d01 on ooDialog's Qt6 renderer (branch oodialog-qt6-v0.23, Qt 6.4, xcb under Xvfb) equals its .expect. Waiting: the browser run (Emscripten on the workstation) and the Qt run on the workstation's GPU (REQ-00011339). Windows has not been tested: no Windows machine."
+    },
+    {
+      "topic": "build-and-test",
+      "article": "ops.ood3d.build-and-test",
+      "field": "invariants",
+      "rule": "Run the Boston Crab pitfall lint (rexx_pitfalls.rex) on changed ooRexx before any test run."
+    },
+    {
+      "topic": "build-and-test",
+      "article": "ops.ood3d.build-and-test",
+      "field": "invariants",
+      "rule": "sokol is vendored in vendor/sokol at the commit in vendor/sokol/COMMIT. Do not take a newer one without rerunning every test."
+    },
+    {
+      "topic": "build-and-test",
+      "article": "ops.ood3d.build-and-test",
+      "field": "invariants",
+      "rule": "The headless EGL test needs EGL and GLESv2 headers. On openSUSE these are not installed by default, so Autobuild runs only the manifest and scene tests."
+    },
+    {
+      "topic": "build-and-test",
+      "article": "ops.ood3d.build-and-test",
+      "field": "procedure",
+      "rule": "rexx scene-test.rex"
+    },
+    {
+      "topic": "build-and-test",
+      "article": "ops.ood3d.build-and-test",
+      "field": "procedure",
+      "rule": "EGL_PLATFORM=surfaceless rexx tools/ood3dbuild.rex native"
+    },
+    {
+      "topic": "build-and-test",
+      "article": "ops.ood3d.build-and-test",
+      "field": "procedure",
+      "rule": "OOREXX_PREFIX=<ooRexx prefix> rexx tools/ood3dbuild.rex qt"
+    },
+    {
+      "topic": "build-and-test",
+      "article": "ops.ood3d.build-and-test",
+      "field": "procedure",
+      "rule": "rexx tools/ood3dbuild.rex wasm   (needs ~/emsdk or $EMSDK)"
+    },
+    {
+      "topic": "build-and-test",
+      "article": "ops.ood3d.build-and-test",
+      "field": "procedure",
+      "rule": "Qt: from oodialog-qt6, with libood3dqt.so and liboodqt.so on LD_LIBRARY_PATH: rexx tools/oodqt_test.rex --platform xcb --tree <ood3d>/src <ood3d>/tests/ood/t3d01_views.rex"
+    },
+    {
+      "topic": "build-and-test",
+      "article": "ops.ood3d.build-and-test",
+      "field": "procedure",
+      "rule": "Browser: from an ooDialog/WASM checkout: python3 tools/oodtest.py --tree <ood3d>/dist <ood3d>/tests/ood/t3d01_views.rex"
+    },
+    {
+      "topic": "scope",
+      "article": "ops.ood3d.scope",
+      "field": "summary",
+      "rule": "Version 1 scope (frozen) and how to ask for a change. Version 1 does: meshes (given or built in, with glTF 2.0 to come), unlit, lit (Blinn-Phong) and wire materials, see-through colours, four directional or point lights and ambient, perspective, orthographic or given cameras, picking, and several views of one scene. Still to come within version 1: sprites and billboards, text, glTF loading. Version 1 does not do: shadows, post-processing, skeletal animation, particles, user shaders, physically based materials, WebGPU. Version 1 is qualified when Crate Crasher, from the Game Core commands, is drawn in 3D the same way on WASM and Qt6, with Windows to follow."
+    },
+    {
+      "topic": "scope",
+      "article": "ops.ood3d.scope",
+      "field": "invariants",
+      "rule": "The scope is frozen by Tom's standing rule (REQ-00011313, 13 Dec 2026)."
+    },
+    {
+      "topic": "scope",
+      "article": "ops.ood3d.scope",
+      "field": "invariants",
+      "rule": "A change is asked for by a request on lane oodialog-3d. The request names the program that needs it now and its object counts. A future wish is not a reason."
+    },
+    {
+      "topic": "scope",
+      "article": "ops.ood3d.scope",
+      "field": "procedure",
+      "rule": "Send a request on lane oodialog-3d: what is needed, the game or tool that needs it, how many objects and how many change each frame."
+    },
+    {
+      "topic": "scope",
+      "article": "ops.ood3d.scope",
+      "field": "procedure",
+      "rule": "Wait for the answer before building around it."
+    },
+    {
+      "topic": "start",
+      "article": "ops.ood3d.start",
+      "field": "summary",
+      "rule": "Start here: ood3d, one 3D renderer for ooDialog on three platforms. ood3d gives ooDialog programs 3D views on Windows, Linux and in the browser from one C core built on sokol_gfx and one ooRexx API. The scene belongs to ooRexx: OodScene3D queues each change as a command line, a viewport sends them as one batch and draws. The core keeps GPU copies and the positions it needs for picking. Package oorexx_ood3d (v0.1.0-dev1, Autobuild), lane oodialog-3d, architecture Tom Dyer, code Claude (Opus 5.5). In v0.1.0-dev1 the core and the Rexx API are tested; the WebGL2 module is built with Emscripten by tools/ood3dbuild.rex; the Qt6 and Windows hosts come next."
+    },
+    {
+      "topic": "start",
+      "article": "ops.ood3d.start",
+      "field": "invariants",
+      "rule": "The 3D rendering layer belongs to lane oodialog-3d (standing rule from Tom, REQ-00011313): the native core, its hosts, OodViewport3D and the scene classes under it, and the g3d ops. Other lanes use the public API and do not write, fork or wrap a renderer."
+    },
+    {
+      "topic": "start",
+      "article": "ops.ood3d.start",
+      "field": "invariants",
+      "rule": "A viewport does not depend on Game Core, and Game Core does not depend on a viewport. Game Studio joins them with adapters."
+    },
+    {
+      "topic": "start",
+      "article": "ops.ood3d.start",
+      "field": "invariants",
+      "rule": "One C source for every platform. The backend is chosen at build time: SOKOL_GLES3 (WebGL2, and the headless test), SOKOL_GLCORE (Linux Qt6), SOKOL_D3D11 (Windows)."
+    },
+    {
+      "topic": "start",
+      "article": "ops.ood3d.start",
+      "field": "procedure",
+      "rule": "Read ref.ood3d.commands for what the renderer understands."
+    },
+    {
+      "topic": "start",
+      "article": "ops.ood3d.start",
+      "field": "procedure",
+      "rule": "Read ref.ood3d.rexx-api to use it from a dialog."
+    },
+    {
+      "topic": "start",
+      "article": "ops.ood3d.start",
+      "field": "procedure",
+      "rule": "Read ops.ood3d.scope for what version 1 does and does not do, and how to ask for a change."
+    },
+    {
+      "topic": "start",
+      "article": "ops.ood3d.start",
+      "field": "procedure",
+      "rule": "Read ops.ood3d.build-and-test before changing or building the code."
+    },
+    {
+      "topic": "commands",
+      "article": "ref.ood3d.commands",
+      "field": "summary",
+      "rule": "The command language between ooRexx and the renderer. Every change to a scene is one text line, and a batch is many lines joined by line feeds. Meshes: box, sphere, plane, cylinder, torus, or mesh with given vertices (x y z nx ny nz) and triangle indices. Materials: mat ID unlit|lit|wire R G B [A [SHININESS]]. Nodes: node ID MESH MAT, placed by trs (move, rotate, scale) or xform (a matrix). show, del, reset. Each viewport VP has its own camera: lookat, persp, ortho, or viewm and projm matrices, and its own clear colour. Lights 1 to 4 (dir or point) and ambient are shared by the scene. A batch answers an empty string, or one ERR line for each line refused."
+    },
+    {
+      "topic": "commands",
+      "article": "ref.ood3d.commands",
+      "field": "invariants",
+      "rule": "Matrices are column-major with OpenGL clip conventions (depth -1 to 1) on every platform. The D3D11 vertex shader maps depth to 0 to 1 itself."
+    },
+    {
+      "topic": "commands",
+      "article": "ref.ood3d.commands",
+      "field": "invariants",
+      "rule": "trs ID tx ty tz rx ry rz sx sy sz means: scale, then rotate about X, then Y, then Z (degrees), then move."
+    },
+    {
+      "topic": "commands",
+      "article": "ref.ood3d.commands",
+      "field": "invariants",
+      "rule": "Ids are whole numbers 1 to 1000000. The core keeps meshes, materials, nodes and viewports in separate tables. OodScene3D gives meshes, materials and nodes ids from one counter, and viewports from another."
+    },
+    {
+      "topic": "commands",
+      "article": "ref.ood3d.commands",
+      "field": "invariants",
+      "rule": "A refused line answers 'ERR <line> <command>: <reason>'. The other lines of the batch still take effect."
+    },
+    {
+      "topic": "commands",
+      "article": "ref.ood3d.commands",
+      "field": "invariants",
+      "rule": "Defaults: a new viewport looks from (0, 2, 6) at the origin, perspective 45 degrees, near 0.1, far 1000, grey background. Light 1 is a white directional light from above front left. Ambient is 0.2. A node whose material does not exist is drawn grey and lit."
+    },
+    {
+      "topic": "commands",
+      "article": "ref.ood3d.commands",
+      "field": "invariants",
+      "rule": "A material with alpha below 1 is drawn after every solid node."
+    },
+    {
+      "topic": "commands",
+      "article": "ref.ood3d.commands",
+      "field": "invariants",
+      "rule": "Wire draws every edge of every triangle, so a box shows its diagonals."
+    },
+    {
+      "topic": "commands",
+      "article": "ref.ood3d.commands",
+      "field": "invariants",
+      "rule": "A mesh line may hold any number of values. The core counts them first and does not use a fixed table for them."
+    },
+    {
+      "topic": "hosts",
+      "article": "ref.ood3d.hosts",
+      "field": "summary",
+      "rule": "Hosts: how each platform shows a view over an ooDialog control. Browser (ooDialog/WASM): web/ood3d-web.js is window.__ood3d. One hidden WebGL2 canvas draws every view, so the page has one context and one copy of every mesh. Each view is a 2D canvas laid over a control. present draws into the hidden canvas at the view's size and copies the result across. The module is built with Emscripten as a single file and embedded with the host in dist/ood3d.cls as the resource ood3djs. Linux (ooDialog's Qt6 renderer): native/ood3d_qt.cpp is libood3dqt.so, loaded beside liboodqt.so. It has the same shape: one offscreen QOpenGLContext (OpenGL 4.1 core) draws every view into one framebuffer, the pixels are read back, and a plain QWidget over the control (object name ood3d-view) shows the frame. It uses public Qt only, and oodqt is not changed. Windows: a D3D11 swap chain on the control's window (planned)."
+    },
+    {
+      "topic": "hosts",
+      "article": "ref.ood3d.hosts",
+      "field": "invariants",
+      "rule": "The overlay canvas takes no pointer input (pointer-events none). The control under it gets the mouse, as any ooDialog control does."
+    },
+    {
+      "topic": "hosts",
+      "article": "ref.ood3d.hosts",
+      "field": "invariants",
+      "rule": "The browser host reads the ooDialog/WASM page runtime and does not change it: __ood.dialogs.get(key).ctrls.get(id).el, with key and id from .oodn~target(control). Its only change is to give a static element position: relative. A port op g3d.attach would replace this reading."
+    },
+    {
+      "topic": "hosts",
+      "article": "ref.ood3d.hosts",
+      "field": "invariants",
+      "rule": "The copy to the view's canvas happens in the same task as the drawing, so the WebGL2 context does not need preserveDrawingBuffer."
+    },
+    {
+      "topic": "hosts",
+      "article": "ref.ood3d.hosts",
+      "field": "invariants",
+      "rule": "Strings go into the module through _malloc, not the stack, because a mesh batch can be far larger than the stack."
+    },
+    {
+      "topic": "hosts",
+      "article": "ref.ood3d.hosts",
+      "field": "invariants",
+      "rule": "A view on a dialog that is not shown yet is skipped, not forgotten. A view whose dialog has gone is forgotten."
+    },
+    {
+      "topic": "hosts",
+      "article": "ref.ood3d.hosts",
+      "field": "invariants",
+      "rule": "The current ooRexx trunk needs ::END after a ::RESOURCE that is not at the end of the file. ood3d.cls has one."
+    },
+    {
+      "topic": "hosts",
+      "article": "ref.ood3d.hosts",
+      "field": "invariants",
+      "rule": "Qt: every call runs on oodqt's Qt thread through QMetaObject::invokeMethod with a blocking queued connection, as oodqt runs its own calls. The GL context is made current before each call."
+    },
+    {
+      "topic": "hosts",
+      "article": "ref.ood3d.hosts",
+      "field": "invariants",
+      "rule": "Qt: the control's QWidget is found from the dialog's title (op getText on the dialog) and the control's global rectangle (op rect on the control, right and bottom exclusive). The host takes the outermost widget, in the newest dialog with that title, whose mapToGlobal rectangle is the same. Both sides use the same Qt call in the same process, so this also holds on Wayland."
+    },
+    {
+      "topic": "hosts",
+      "article": "ref.ood3d.hosts",
+      "field": "invariants",
+      "rule": "Qt: ood3dQt.cls, which declares the library routine, is loaded only on Qt, because ooRexx resolves an external library when the file is loaded (error 98.903 otherwise). Ood3DHost tells the platforms apart by .js~page: a Rexx directory on Qt, a page object in the browser."
+    },
+    {
+      "topic": "hosts",
+      "article": "ref.ood3d.hosts",
+      "field": "invariants",
+      "rule": "Both hosts answer pixelAt (r g b of the last frame shown on a control), so a test checks its pixels itself and one .expect serves every platform."
+    },
+    {
+      "topic": "hosts",
+      "article": "ref.ood3d.hosts",
+      "field": "invariants",
+      "rule": "Rexx keys a control by dialog key and control id, not by the control object: ooDialog gives a new object from each newStatic or newControl call."
+    },
+    {
+      "topic": "rexx-api",
+      "article": "ref.ood3d.rexx-api",
+      "field": "summary",
+      "rule": "The ooRexx API: OodScene3D, OodViewport3D, OodPick3D, Ood3DHost. OodScene3D (src/ood3dScene.cls) needs no ooDialog. It has box, sphere, plane, cylinder, torus and mesh (each answers an id), material(kind, r, g, b, [a, shininess]), node(mesh, material), place(node, x, y, z, rx, ry, rz, sx, [sy, sz]), matrix, show, hide, remove, light, ambient, takeBatch, and present(view, ...). OodViewport3D (src/ood3d.cls) is a view of a scene. It has showOn(control), hideFrom, lookAt, perspective, orthographic, background, viewMatrix, projectionMatrix, present, and pick(control, x, y), which answers .nil or an OodPick3D (node x y z). Ood3DHost is the platform's renderer, one for each process."
+    },
+    {
+      "topic": "rexx-api",
+      "article": "ref.ood3d.rexx-api",
+      "field": "invariants",
+      "rule": "A viewport's camera calls go into the scene's queue, so they reach the renderer in the same batch as the scene."
+    },
+    {
+      "topic": "rexx-api",
+      "article": "ref.ood3d.rexx-api",
+      "field": "invariants",
+      "rule": "scene~present(front, top) sends the queued changes once and then draws each view. view~present does the same for one view. Both answer an empty string or ERR lines."
+    },
+    {
+      "topic": "rexx-api",
+      "article": "ref.ood3d.rexx-api",
+      "field": "invariants",
+      "rule": "pick takes the control's client coordinates, as an ooDialog mouse event gives them. It answers the nearest visible node."
+    },
+    {
+      "topic": "rexx-api",
+      "article": "ref.ood3d.rexx-api",
+      "field": "invariants",
+      "rule": "place with one scale uses it for all three axes."
+    },
+    {
+      "topic": "rexx-api",
+      "article": "ref.ood3d.rexx-api",
+      "field": "invariants",
+      "rule": "A use arg default cannot be negative in ooRexx (y = -1 is error 35). Such defaults are set in the method body."
+    },
+    {
+      "topic": "rexx-api",
+      "article": "ref.ood3d.rexx-api",
+      "field": "invariants",
+      "rule": "On a platform with no 3D host, Ood3DHost raises syntax 98.900 naming the platform. It does not fail quietly."
+    },
+    {
+      "topic": "rexx-api",
+      "article": "ref.ood3d.rexx-api",
+      "field": "invariants",
+      "rule": "Every class answers module_version and module_lastChanged."
+    },
+    {
+      "topic": "rexx-api",
+      "article": "ref.ood3d.rexx-api",
+      "field": "procedure",
+      "rule": "In defineDialog, create any control that is to hold the view: a static text serves."
+    },
+    {
+      "topic": "rexx-api",
+      "article": "ref.ood3d.rexx-api",
+      "field": "procedure",
+      "rule": "In initDialog, create the scene, the nodes and the viewport. Then call view~showOn(control), set the camera and present."
+    },
+    {
+      "topic": "rexx-api",
+      "article": "ref.ood3d.rexx-api",
+      "field": "procedure",
+      "rule": "To animate, use a timer: change places, then call present."
+    }
+  ]
+}

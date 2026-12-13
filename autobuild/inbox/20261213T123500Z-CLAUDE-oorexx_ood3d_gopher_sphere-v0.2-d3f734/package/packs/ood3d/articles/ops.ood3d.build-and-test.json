@@ -1,0 +1,42 @@
+{
+  "kind": "article",
+  "id": "ops.ood3d.build-and-test",
+  "version": "0.2",
+  "sphere": "ood3d",
+  "title": "Build and test ood3d",
+  "summary": "From the package directory: rexx scene-test.rex tests the scene class headless (23 checks). rexx tools/ood3dbuild.rex native builds and runs tests/t_core_egl.c, which draws the core on Mesa GLES3 through EGL with no display and checks pixels and picks (18 checks). rexx tools/ood3dbuild.rex qt builds libood3dqt.so with CMake (needs Qt6 Gui and Widgets, OpenGL, and ooRexx's headers from OOREXX_PREFIX). rexx tools/ood3dbuild.rex wasm builds the WebGL2 module with Emscripten and writes dist/. tests/ood/t3d01_views is one test for both renderers: two views of one scene, pixel checks through pixelAt, picks and a hide. Results on 13 Dec 2026 (package v0.1.0-dev2): scene 23 of 23; native 18 of 18 on Mesa 25.2.8 llvmpipe; t3d01 on ooDialog's Qt6 renderer (branch oodialog-qt6-v0.23, Qt 6.4, xcb under Xvfb) equals its .expect. Waiting: the browser run (Emscripten on the workstation) and the Qt run on the workstation's GPU (REQ-00011339). Windows has not been tested: no Windows machine.",
+  "authority": "implementation-record",
+  "invariants": [
+    "Run the Boston Crab pitfall lint (rexx_pitfalls.rex) on changed ooRexx before any test run.",
+    "sokol is vendored in vendor/sokol at the commit in vendor/sokol/COMMIT. Do not take a newer one without rerunning every test.",
+    "The headless EGL test needs EGL and GLESv2 headers. On openSUSE these are not installed by default, so Autobuild runs only the manifest and scene tests."
+  ],
+  "procedure": [
+    "rexx scene-test.rex",
+    "EGL_PLATFORM=surfaceless rexx tools/ood3dbuild.rex native",
+    "OOREXX_PREFIX=<ooRexx prefix> rexx tools/ood3dbuild.rex qt",
+    "rexx tools/ood3dbuild.rex wasm   (needs ~/emsdk or $EMSDK)",
+    "Qt: from oodialog-qt6, with libood3dqt.so and liboodqt.so on LD_LIBRARY_PATH: rexx tools/oodqt_test.rex --platform xcb --tree <ood3d>/src <ood3d>/tests/ood/t3d01_views.rex",
+    "Browser: from an ooDialog/WASM checkout: python3 tools/oodtest.py --tree <ood3d>/dist <ood3d>/tests/ood/t3d01_views.rex"
+  ],
+  "provenance": [
+    {
+      "artifact": "oorexx_ood3d_v0.1.0-dev2.zip",
+      "sha256": "6066e76c8df9b6cff91890d6b8bd00bd0980596938c43b370e9f31a5a6771011",
+      "member": "tools/ood3dbuild.rex",
+      "line_start": 1,
+      "line_end": 40,
+      "claim": "The build tool and its targets.",
+      "note": "git archive of the package tree in animatedads/alchemy commit 04b6ad8 (Autobuild submission 20261213T123213Z-CLAUDE-oorexx_ood3d-v0.1.0-dev2-d74765)"
+    },
+    {
+      "artifact": "oorexx_ood3d_v0.1.0-dev2.zip",
+      "sha256": "6066e76c8df9b6cff91890d6b8bd00bd0980596938c43b370e9f31a5a6771011",
+      "member": "qualification/QUALIFICATION.txt",
+      "line_start": 1,
+      "line_end": 17,
+      "claim": "What was run for v0.1.0-dev2 and its results.",
+      "note": "git archive of the package tree in animatedads/alchemy commit 04b6ad8 (Autobuild submission 20261213T123213Z-CLAUDE-oorexx_ood3d-v0.1.0-dev2-d74765)"
+    }
+  ]
+}

@@ -1,0 +1,31 @@
+{
+  "kind": "article",
+  "id": "ops.ood3d.start",
+  "version": "0.1",
+  "sphere": "ood3d",
+  "title": "Start here: ood3d, one 3D renderer for ooDialog on three platforms",
+  "summary": "ood3d gives ooDialog programs 3D views on Windows, Linux and in the browser from one C core built on sokol_gfx and one ooRexx API. The scene belongs to ooRexx: OodScene3D queues each change as a command line, a viewport sends them as one batch and draws. The core keeps GPU copies and the positions it needs for picking. Package oorexx_ood3d (v0.1.0-dev1, Autobuild), lane oodialog-3d, architecture Tom Dyer, code Claude (Opus 5.5). In v0.1.0-dev1 the core and the Rexx API are tested; the WebGL2 module is built with Emscripten by tools/ood3dbuild.rex; the Qt6 and Windows hosts come next.",
+  "authority": "implementation-record",
+  "invariants": [
+    "The 3D rendering layer belongs to lane oodialog-3d (standing rule from Tom, REQ-00011313): the native core, its hosts, OodViewport3D and the scene classes under it, and the g3d ops. Other lanes use the public API and do not write, fork or wrap a renderer.",
+    "A viewport does not depend on Game Core, and Game Core does not depend on a viewport. Game Studio joins them with adapters.",
+    "One C source for every platform. The backend is chosen at build time: SOKOL_GLES3 (WebGL2, and the headless test), SOKOL_GLCORE (Linux Qt6), SOKOL_D3D11 (Windows)."
+  ],
+  "procedure": [
+    "Read ref.ood3d.commands for what the renderer understands.",
+    "Read ref.ood3d.rexx-api to use it from a dialog.",
+    "Read ops.ood3d.scope for what version 1 does and does not do, and how to ask for a change.",
+    "Read ops.ood3d.build-and-test before changing or building the code."
+  ],
+  "provenance": [
+    {
+      "artifact": "oorexx_ood3d_v0.1.0-dev1.zip",
+      "sha256": "d7db092d8738e6a6538f31880b3e6e335f2c2c900b5b6241de8fdcc5928b87d1",
+      "member": "README.md",
+      "line_start": 1,
+      "line_end": 34,
+      "claim": "What ood3d is, its platforms and its API.",
+      "note": "git archive of the package tree in animatedads/alchemy commit 20b3ab1 (Autobuild submission 20261213T120853Z-CLAUDE-oorexx_ood3d-v0.1.0-dev1-5af970)"
+    }
+  ]
+}
