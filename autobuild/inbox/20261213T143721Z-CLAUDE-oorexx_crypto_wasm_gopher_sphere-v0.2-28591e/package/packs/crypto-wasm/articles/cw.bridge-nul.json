@@ -1,0 +1,22 @@
+{
+  "kind": "article",
+  "id": "cw.bridge-nul",
+  "version": "0.2",
+  "sphere": "crypto-wasm",
+  "title": "Finding: .js~bytes truncates at the first 00 byte (oorexxwasm 0.2.5)",
+  "summary": "In oorexxwasm 0.2.5, .js~bytes(x) silently drops every byte from the first 00 byte on; bytes 80-FF are intact; ~js.byteString (JavaScript to Rexx) is correct. The provider probes once at load (sends 00FF00x): if 3 bytes arrive it sends raw Uint8Array, otherwise hex text decoded inside the WASM module. Fix needed in the runtime (Josep Maria Blasco); the provider then switches back by itself. Reproduction: JM_BRIDGE_NUL_BYTES.md. Still present in the newest saved build 1cfdc6870a36 (trunk r14013), checked on the workstation 13 Dec 2026: .js~bytes('00616263'x) arrives with length 0.",
+  "authority": "development-source-evidence",
+  "invariants": [
+    "Any estate code that sends binary data with .js~bytes is affected, not only crypto.",
+    "installed[\"byteMode\"] reports BYTES or HEX."
+  ],
+  "provenance": [
+    {
+      "artifact": "packages/oorexx_crypto_wasm_v0.1-dev2",
+      "member": "README.md",
+      "autobuild_receipt": "autobuild/receipts/20261213T143358Z-CLAUDE-oorexx-crypto-wasm-v0.1-dev2-f6fe48.json",
+      "result": "autobuild/results/20261213T143528Z-ba811b44322c-7dfabf07/result.json",
+      "tree_sha256": "ba811b44322c935457d005b5d8681977c7802f13e6109ade3566df3a9f84f432"
+    }
+  ]
+}

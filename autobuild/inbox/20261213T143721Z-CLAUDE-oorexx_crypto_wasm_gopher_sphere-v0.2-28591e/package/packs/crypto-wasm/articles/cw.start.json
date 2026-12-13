@@ -1,0 +1,24 @@
+{
+  "kind": "article",
+  "id": "cw.start",
+  "version": "0.2",
+  "sphere": "crypto-wasm",
+  "title": "Start here: accelerated crypto for ooRexx/WASM",
+  "summary": "oorexx_crypto_wasm v0.1-dev2 (packages/oorexx_crypto_wasm_v0.1-dev2) (architecture Tom Dyer, coding Claude Opus 5.5) is the ooRexx/WASM provider for oorexx_crypto. It registers the same 20 Runtime Reference operation ids as the desktop Foreign Runtime provider and computes them in crypto_wasm.wasm (OpenSSL libcrypto compiled to WebAssembly plus crypto_compat.c unchanged), reached through js.cls with one synchronous call per operation. crypto.cls is unchanged; pure ooRexx stays the final fallback.",
+  "authority": "development-source-evidence",
+  "invariants": [
+    "Use .CryptoWasmRuntimeInstaller~install(wasmPath, loaderPath); under Node these are file names, in the browser URLs the worker can fetch.",
+    "Do not call crypto_wasm.wasm from Rexx directly; go through crypto.cls so evidence and fallback stay intact.",
+    "Keys and RSA primes come from crypto.getRandomValues through WASI random_get; never from Rexx RANDOM.",
+    "Tests run on the estate copy of the runtime, packages/oorexxwasm_v0.2.5 (Josep Maria Blasco, CPL, unchanged npm package)."
+  ],
+  "provenance": [
+    {
+      "artifact": "packages/oorexx_crypto_wasm_v0.1-dev2",
+      "member": "README.md",
+      "autobuild_receipt": "autobuild/receipts/20261213T143358Z-CLAUDE-oorexx-crypto-wasm-v0.1-dev2-f6fe48.json",
+      "result": "autobuild/results/20261213T143528Z-ba811b44322c-7dfabf07/result.json",
+      "tree_sha256": "ba811b44322c935457d005b5d8681977c7802f13e6109ade3566df3a9f84f432"
+    }
+  ]
+}
