@@ -1,0 +1,29 @@
+binary sha256 93319e7c3bab81d75ad70222400130acdbadb05d96d0eab1dfa6c4ed0eeaebe7; node v22.23.5; oorexxwasm 0.2.5; 2-core cloud workspace, run-to-run noise about +-30%
+ooRexx 5.3.0 on EMSCRIPTEN | module: OpenSSL 4.1.1 1 Dec 2026 | byte transport: HEX
+case                         pure us/call   WASM us/call   speed-up
+SHA-256 64 B                      51988.2          216.1     240.6x
+SHA-256 1 KiB                    354496.0          206.3    1718.2x
+SHA-256 64 KiB                 24251770.0         1571.5   15432.7x
+SHA-256 1 MiB                 409987021.0        23587.7   17381.4x
+SipHash-128 64 B                   5587.5          246.8      22.6x
+HMAC-SHA-512 1 KiB               454869.3          194.2    2342.2x
+ChaCha20 4 KiB                  2419708.0          479.8    5043.5x
+Ed25519 sign 64 B               5367493.0          501.9   10694.8x
+Ed25519 verify 64 B             4711008.0          584.4    8061.0x
+RSA-2048 sign (modexp)         10476239.0        26264.0     398.9x
+
+empty Rexx loop                                      11.6 us/call  (n=3000)
+js.cls call, JS no-op                                57.2 us/call  (n=3000)
+api~sha256hex(hex), 64 B                             78.2 us/call  (n=3000)
+provider invoke, 64 B                               122.1 us/call  (n=3000)
+crypto.cls .SHA256 digest, 64 B                     161.5 us/call  (n=3000)
+WebCrypto subtle.digest ~await, 64 B                345.4 us/call  (n=2903)
+WebCrypto ~await, 1 MiB, buffer ready              1529.7 us/call  (n=20)
+WASM provider via crypto.cls, 1 MiB               21048.3 us/call  (n=20)
+c2x of 1 MiB (hex transport cost)                  1916.4 us/call  (n=20)
+
+WASM sha256, Uint8Array in                   8687 us
+WASM sha256, hex text in (decode+hash)      11329 us
+node:crypto sha256 (native, ref)              810 us
+WebCrypto subtle.digest (await)              1223 us
+EXIT=0

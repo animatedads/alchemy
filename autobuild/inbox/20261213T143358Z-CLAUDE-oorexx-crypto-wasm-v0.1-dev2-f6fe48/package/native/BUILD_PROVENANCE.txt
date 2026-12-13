@@ -1,0 +1,14 @@
+crypto_wasm.wasm build provenance
+Architecture: Tom Dyer. Coding and build: Claude (Opus 5.5). 13 Dec 2026.
+
+Module:        crypto_wasm.wasm  sha256 93319e7c3bab81d75ad70222400130acdbadb05d96d0eab1dfa6c4ed0eeaebe7  2320965 bytes
+Built by:      native/build_crypto_wasm.sh (two clean builds, different directories: identical)
+Toolchain:     Zig 0.17.1 (PyPI ziglang), target wasm32-freestanding, -mcpu=lime1+simd128
+Recipe:        github.com/jedisct1/openssl-wasm 73f0cf14ef37ce32990453b6832d8b9aa900bf02 (MIT)
+OpenSSL:       github.com/openssl/openssl e6d19b7ea82019f3b12f1dc6c291e4d7bda36e39 = OpenSSL 4.1.1 (Apache-2.0)
+               configured no-asm, no-threads, no-sock, no-stdio, rand seed getrandom (WASI random_get)
+Our sources:   crypto_wasm.c  sha256 e7362b3c86cbf7428a7c3887af54cde0adb9ab124ffdf20ebced99dd4b38658d
+               crypto_compat.c sha256 0bf1b26854024c4e692162cb1e70d4e5fcf2a23b8f64b22f839e38176bc3a0a7
+                 (byte-identical to oorexx_crypto_v0.8.6/native/crypto_compat.c)
+Imports:       wasi_snapshot_preview1.random_get, wasi_snapshot_preview1.clock_time_get (nothing else)
+SOURCE_DATE_EPOCH: the OpenSSL commit time, so "built on" is fixed.

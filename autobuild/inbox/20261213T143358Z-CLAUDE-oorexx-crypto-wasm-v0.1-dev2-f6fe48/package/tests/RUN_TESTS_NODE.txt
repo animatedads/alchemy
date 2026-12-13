@@ -1,0 +1,48 @@
+=== JavaScript self-test (published RFC vectors)
+version OpenSSL 4.1.1 1 Dec 2026
+PASS sha256 abc
+PASS sha512 abc
+PASS hmac-sha512 rfc4231#1
+PASS ed25519 pub rfc8032#1
+PASS ed25519 sig rfc8032#1
+PASS ed25519 verify
+PASS chacha20 rfc8439 2.4.2
+PASS siphash128 empty
+PASS sha256 stream non-destructive digest
+PASS rsa generate/encrypt/decrypt round trip, n digits=617
+ALL PASS
+=== test_wasm_sha
+PASS foreign runtime SHA-256/SHA-512 provider
+=== test_wasm_expensive
+PASS Foreign Runtime expensive crypto equivalence
+=== test_wasm_siphash128
+PASS 144 native/Foreign exact comparisons
+PASS 8 activities x 50 MACs
+PASS SipHash-2-4-128 exact compatibility, authorization proof, fallback and concurrency
+=== test_wasm_sha256_stream
+PASS SHA-256 incremental native stream, affinity, exact bytes and fallback
+=== test_wasm_threads
+thread 1 completed=20 providers=wasm.openssl.crypto 
+thread 2 completed=20 providers=wasm.openssl.crypto 
+thread 3 completed=20 providers=wasm.openssl.crypto 
+thread 4 completed=20 providers=wasm.openssl.crypto 
+PASS WASM provider answers from 4 other threads, 20 calls each
+=== t_crypto_wasm_browser
+LOADED OpenSSL 4.1.1 1 Dec 2026 byteMode=HEX seconds=0.019
+PASS SHA-256 exact bytes
+PASS SHA-512 exact bytes
+PASS HMAC-SHA-512
+PASS SipHash-2-4-128
+PASS ChaCha20
+PASS Ed25519 public
+PASS Ed25519 sign
+PASS Ed25519 verify
+PASS Ed25519 verify tampered
+PASS X25519 public
+PASS RSA keypair n
+PASS RSA-2048 generate
+RSA-2048 generate seconds=0.467
+PASS RSA-2048 verify
+PASS SHA-256 stream provider
+PASS crypto_wasm browser end to end
+PASS crypto_wasm: all suites

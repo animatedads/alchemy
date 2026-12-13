@@ -1,0 +1,15 @@
+Mozilla/5.0 (X11; Linux x86_64) AppleWebKit/537.36 (KHTML, like Gecko) HeadlessChrome/158.0.0.0 Safari/537.36
+version OpenSSL 4.1.1 1 Dec 2026
+load_ms 9.7
+PASS sha256 abc
+PASS sha256 hex transport with 00 bytes
+PASS hmac-sha512 rfc4231#1
+PASS ed25519 sig rfc8032#1
+PASS siphash128 empty
+PASS chacha20 rfc8439
+rsa2048_generate_ms 519
+PASS rsa round trip (randomness from getRandomValues)
+sha256_1MiB_wasm_ms 9.48
+sha256_1MiB_webcrypto_ms 1.48
+siphash_64B_wasm_us 5.80
+ed25519_sign_wasm_us 143.5
