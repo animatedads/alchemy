@@ -1,0 +1,56 @@
+{
+  "schema": "alchemy.autobuild.integration/0.3",
+  "package": {
+    "name": "oorexx_queue_fabric_graph_codecs",
+    "version": "0.1-dev1",
+    "kind": "oorexx"
+  },
+  "working_directory": ".",
+  "environment": {
+    "rexx_path": {
+      "mode": "replace",
+      "entries": [
+        "${PACKAGE_ROOT}/src",
+        "${REPO_ROOT}/packages/oorexx_queue_fabric_v0.9-dev11/src",
+        "${REPO_ROOT}/packages/alchemy_objects_v0.8/src",
+        "${REPO_ROOT}/packages/oorexx_crypto_v0.8.6/src",
+        "${REPO_ROOT}/packages/runtime_reference_v0.4/src",
+        "${REPO_ROOT}/packages/oorexx_compress_v0.1-dev5/src"
+      ],
+      "require_entries": true
+    }
+  },
+  "tests": [
+    {
+      "name": "manifest",
+      "argv": [
+        "sha256sum",
+        "-c",
+        "MANIFEST.sha256"
+      ],
+      "timeout_seconds": 30
+    },
+    {
+      "name": "binary-graph",
+      "argv": [
+        "rexx",
+        "tests/test_binary.rex"
+      ],
+      "timeout_seconds": 120
+    },
+    {
+      "name": "bounded-compressed-graph",
+      "argv": [
+        "rexx",
+        "tests/test_compressed.rex"
+      ],
+      "timeout_seconds": 180
+    }
+  ],
+  "publish": {
+    "tree": {
+      "source": ".",
+      "path": "packages/oorexx_queue_fabric_graph_codecs_v0.1-dev1"
+    }
+  }
+}
