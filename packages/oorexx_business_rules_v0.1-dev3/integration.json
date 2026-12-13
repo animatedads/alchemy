@@ -1,0 +1,53 @@
+{
+  "schema": "alchemy.autobuild.integration/0.2",
+  "package": {
+    "name": "oorexx_business_rules",
+    "version": "0.1-dev3",
+    "kind": "oorexx"
+  },
+  "working_directory": ".",
+  "environment": {
+    "set": {},
+    "prepend_path": []
+  },
+  "tests": [
+    {
+      "name": "core",
+      "argv": [
+        "rexx",
+        "test.rex"
+      ],
+      "timeout_seconds": 60
+    },
+    {
+      "name": "feel-profile",
+      "argv": [
+        "rexx",
+        "test_feel.rex"
+      ],
+      "timeout_seconds": 60
+    },
+    {
+      "name": "rule-test-suite",
+      "argv": [
+        "rexx",
+        "test_suite.rex"
+      ],
+      "timeout_seconds": 60
+    },
+    {
+      "name": "feel-expression-profile",
+      "argv": [
+        "rexx",
+        "test_expression.rex"
+      ],
+      "timeout_seconds": 60
+    }
+  ],
+  "publish": {
+    "tree": {
+      "source": ".",
+      "path": "packages/oorexx_business_rules_v0.1-dev3"
+    }
+  }
+}
