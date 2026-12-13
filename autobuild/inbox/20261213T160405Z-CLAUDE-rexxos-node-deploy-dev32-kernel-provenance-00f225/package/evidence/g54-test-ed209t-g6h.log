@@ -1,0 +1,68 @@
+[deploy] INFO  G5.4 test: reducer MN3-ED209T, wait 900s
+GRID STORE PRESENT vpath=/g54/dev19-input.dat object=sha256:c3d285a5ece0cbdd720bf8ed1f55956ed82fd97e931a0089f5a622219b14fbb1 bytes=18000
+GRID MEMORY PROVIDER MN1-ED209T lends=1048576 bytes endpoint=xtp://GRID.MN.MN1-ED209T/memory
+GRID MEMORY PROVIDER MN2-ED209T lends=1048576 bytes endpoint=xtp://GRID.MN.MN2-ED209T/memory
+GRID MEMORY PROVIDER MN3-ED209T lends=1048576 bytes endpoint=xtp://GRID.MN.MN3-ED209T/memory
+GRID MEMORY FRAGMENT 1 mi=MN1-ED209T bytes=1048576 block=block=J20261209164740-bd3cfc.f1;generation=1;provider=mem-MN1-ED209T;offset=0;length=1048576;recovery=VOLATILE;recoveryRef=;ownerEpoch=1
+GRID MEMORY FRAGMENT 2 mi=MN2-ED209T bytes=1048576 block=block=J20261209164740-bd3cfc.f2;generation=1;provider=mem-MN2-ED209T;offset=0;length=1048576;recovery=VOLATILE;recoveryRef=;ownerEpoch=1
+GRID MEMORY FRAGMENT 3 mi=MN3-ED209T bytes=1048576 block=block=J20261209164740-bd3cfc.f3;generation=1;provider=mem-MN3-ED209T;offset=0;length=1048576;recovery=VOLATILE;recoveryRef=;ownerEpoch=1
+GRID JOB SUBMITTED id=J20261209164740-ae714c part 1 of 3 group=J20261209164740-bd3cfc mi=MN1-ED209T entry=job.rex bytes=3433
+GRID JOB SUBMITTED id=J20261209164740-ea1c36 part 2 of 3 group=J20261209164740-bd3cfc mi=MN2-ED209T entry=job.rex bytes=3433
+GRID JOB SUBMITTED id=J20261209164740-402951 part 3 of 3 group=J20261209164740-bd3cfc mi=MN3-ED209T entry=job.rex bytes=3433
+GRID JOB GROUP SUBMITTED group=J20261209164740-bd3cfc parts=3 jobs=J20261209164740-ae714c,J20261209164740-ea1c36,J20261209164740-402951 reducer=MN3-ED209T
+group=J20261209164740-bd3cfc
+parts=3
+memory=3145728
+reducer=MN3-ED209T
+store=/g54/dev19-input.dat
+part.1=MN1-ED209T|J20261209164740-bd3cfc.f1|1048576|block=J20261209164740-bd3cfc.f1;generation=1;provider=mem-MN1-ED209T;offset=0;length=1048576;recovery=VOLATILE;recoveryRef=;ownerEpoch=1
+part.2=MN2-ED209T|J20261209164740-bd3cfc.f2|1048576|block=J20261209164740-bd3cfc.f2;generation=1;provider=mem-MN2-ED209T;offset=0;length=1048576;recovery=VOLATILE;recoveryRef=;ownerEpoch=1
+part.3=MN3-ED209T|J20261209164740-bd3cfc.f3|1048576|block=J20261209164740-bd3cfc.f3;generation=1;provider=mem-MN3-ED209T;offset=0;length=1048576;recovery=VOLATILE;recoveryRef=;ownerEpoch=1
+jobs=J20261209164740-ae714c J20261209164740-ea1c36 J20261209164740-402951
+GRID JOB WAITING 3 of 3 (900s left)
+GRID JOB WAITING 3 of 3 (890s left)
+GRID JOB WAITING 3 of 3 (880s left)
+GRID JOB WAITING 3 of 3 (870s left)
+GRID JOB WAITING 2 of 3 (860s left)
+GRID JOB WAITING 1 of 3 (850s left)
+GRID JOB J20261209164740-ae714c DONE node=MN1-ED209T rc=0 timed_out=0 truncated=0 attempt=1 started=2026-12-09T16:47:44Z ended=2026-12-09T16:48:33Z receipt=xfer-GRID.MN.MN1-ED209T-583228-1 accepted=2026-12-09T16:48:36.194046
+GRID JOB OUTPUT BEGIN id=J20261209164740-ae714c bytes=932
+PART 1/3 mi=MN1-ED209T
+STORAGE vpath=/g54/dev19-input.dat object=sha256:c3d285a5ece0c... bytes=18000 digest_ok=1
+MEMORY block=J20261209164740-bd3cfc.f1 bytes=1048576 sum=133888838
+NEWSHELL MN1-ED209T /var/grid/mem:
+relPath                                 size     modified                    mode
+var/grid/mem/J20261209164740-bd3cfc.f1  1048576  2026-12-09T16:47:49.988503  0644
+PEER MEMORY from=MN2-ED209T block=J20261209164740-bd3cfc.f2 read=1 content_ok=1 OK
+REDUCER MN3-ED209T partial=1 OK 
+COMBINED total=401659818 bytes=3145728 parts=3 from=MN1-ED209T,MN2-ED209T,MN3-ED209T same_file=1 reducer=MN3-ED209T
+REDUCER NEWSHELL var/grid/reduce/J20261209164740-bd3cfc/part.3 226 2026-12-09T16:48:20.632251 0644
+REDUCER NEWSHELL var/grid/reduce/J20261209164740-bd3cfc/part.1 226 2026-12-09T16:48:15.883954 0644
+REDUCER NEWSHELL var/grid/reduce/J20261209164740-bd3cfc/part.2 226 2026-12-09T16:48:11.995711 0644
+REDUCER NEWSHELL END ok
+GRID JOB OUTPUT END id=J20261209164740-ae714c
+GRID JOB J20261209164740-ea1c36 DONE node=MN2-ED209T rc=0 timed_out=0 truncated=0 attempt=1 started=2026-12-09T16:47:41Z ended=2026-12-09T16:48:12Z receipt=xfer-GRID.MN.MN2-ED209T-580590-1 accepted=2026-12-09T16:48:15.055841
+GRID JOB OUTPUT BEGIN id=J20261209164740-ea1c36 bytes=495
+PART 2/3 mi=MN2-ED209T
+STORAGE vpath=/g54/dev19-input.dat object=sha256:c3d285a5ece0c... bytes=18000 digest_ok=1
+MEMORY block=J20261209164740-bd3cfc.f2 bytes=1048576 sum=133884739
+NEWSHELL MN2-ED209T /var/grid/mem:
+relPath                                 size     modified                    mode
+var/grid/mem/J20261209164740-bd3cfc.f2  1048576  2026-12-09T16:47:48.679096  0644
+PEER MEMORY from=MN3-ED209T block=J20261209164740-bd3cfc.f3 read=1 content_ok=1 OK
+REDUCER MN3-ED209T partial=1 OK 
+GRID JOB OUTPUT END id=J20261209164740-ea1c36
+GRID JOB J20261209164740-402951 DONE node=MN3-ED209T rc=0 timed_out=0 truncated=0 attempt=1 started=2026-12-09T16:47:52Z ended=2026-12-09T16:48:20Z receipt=xfer-GRID.MN.MN3-ED209T-916269-1 accepted=2026-12-09T16:48:23.622649
+GRID JOB OUTPUT BEGIN id=J20261209164740-402951 bytes=579
+PART 3/3 mi=MN3-ED209T
+STORAGE vpath=/g54/dev19-input.dat object=sha256:c3d285a5ece0c... bytes=18000 digest_ok=1
+MEMORY block=J20261209164740-bd3cfc.f3 bytes=1048576 sum=133886241
+NEWSHELL MN3-ED209T /var/grid/mem:
+relPath                                 size     modified                    mode
+var/grid/mem/J20261209164740-bd3cfc.f3  1048576  2026-12-09T16:48:02.323107  0644
+PEER MEMORY from=MN1-ED209T block=J20261209164740-bd3cfc.f1 read=1 content_ok=1 OK
+GRID MEM PARTIAL job=J20261209164740-bd3cfc part=3/3 from=GRID.MN.MN3-ED209T have=3
+REDUCER MN3-ED209T partial=1 OK 
+GRID JOB OUTPUT END id=J20261209164740-402951
+G54-TEST PASS group=J20261209164740-bd3cfc reducer=MN3-ED209T
+[deploy] INFO  G5.4 test PASS group J20261209164740-bd3cfc
