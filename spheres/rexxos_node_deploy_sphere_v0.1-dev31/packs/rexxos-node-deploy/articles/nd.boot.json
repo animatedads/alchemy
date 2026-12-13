@@ -1,0 +1,58 @@
+{
+ "kind": "article",
+ "id": "nd.boot",
+ "sphere": "rexxos-node-deploy",
+ "version": "0.1-dev31",
+ "title": "The booted grid test: the RexxOS kernel, init-grid.c and the platform check (dev31)",
+ "section": "model",
+ "summary": "Tom Dyer, 13 Dec 2026: \"You can test your kernel on my machine with an MU and mi.\" Until dev30 the G7 image test chrooted into each MI image, so the kernel, init-grid.c as PID 1 and the platform check that init runs before any agent had never run together. tests/qualify/it_boot_grid.sh boots 1-3 MIs under QEMU (KVM where offered, TCG otherwise): the RexxOS kernel (Linux 6.12.111, kept in tests/qualify/kernel with its receipt), each MI's G7.1 initramfs, a virtio NIC on a TAP of the MU bridge in a network namespace, the MU receiver as run_mu_foreground.sh starts it. Checks per MI: init's first line, PLATFORM READY contract=1 with no slot missing, the MU's GRID PLATFORM line, REGISTER-ACK, HEARTBEAT-ACK, the registration file; MI-to-MI GRID LINK UP with two or more. tests/qualify/boot_grid.sh runs it from the bundle alone on a test machine (sudo MIS=3 bash tests/qualify/boot_grid.sh): nothing installed, no unit, no firewall, scratch and namespace removed. Cloud run under TCG with 2 MIs: PLATFORM READY 5 s after QEMU started, registration 20 s later, every check passed. Sent to CLAUDE-PC for Tom's PC (KVM, 3 MIs) as REQ-00011225.",
+ "authority": "architecture Tom Dyer (13 Dec 2026); coding and writing Claude (Opus 5.5)",
+ "invariants": [
+  "A boot test changes nothing outside its namespace and scratch folder",
+  "The kernel used is the one with a receipt"
+ ],
+ "procedure": [
+  "sudo MIS=3 bash tests/qualify/boot_grid.sh"
+ ],
+ "provenance": [
+  {
+   "artifact": "packages/rexxos_node_deploy_v0.1-dev31/README.md",
+   "sha256": "f5dd6dee12fa6e7b5ade5e9f351f1b5a4b0d8765753efa10af53dc0161a972d2",
+   "claim": "dev31 section"
+  },
+  {
+   "artifact": "packages/rexxos_node_deploy_v0.1-dev31/tests/check.sh",
+   "sha256": "750d19ea49258f433a283daf1ddbc9df56adca52307d25a7646472d4efd4e6e9",
+   "claim": "the dev31 checks"
+  },
+  {
+   "artifact": "packages/rexxos_node_deploy_v0.1-dev31/rexxos-node-deploy-0.1-dev31.tar.gz",
+   "sha256": "21e014b1a8a0de07fee6d486f9ba5cd7a0ea253b4a14eaad56c7f10db4c621a3",
+   "claim": "the bundle with the boot test and kernel"
+  },
+  {
+   "artifact": "packages/rexxos_node_deploy_v0.1-dev31/tests/qualify/it_boot_grid.sh",
+   "sha256": "dfbbee9c85138d27f6fcfd08f2baa43b5e88a3e4589de75975d89342c5f75ff2",
+   "claim": "the boot test"
+  },
+  {
+   "artifact": "packages/rexxos_node_deploy_v0.1-dev31/tests/qualify/boot_grid.sh",
+   "sha256": "cd88abc5a3588ec3337cc62ef51f408ec8f2464d8a9e15ec3dda818a5da9feea",
+   "claim": "the bundle-only runner"
+  },
+  {
+   "artifact": "packages/rexxos_node_deploy_v0.1-dev31/evidence/g7-1-boot-grid-tcg-dev31.log",
+   "sha256": "fb4cf56148c0b7d9af335034c45fecd22337ef85d84a0b6f5c0db16cc6342a66",
+   "claim": "cloud TCG run, 2 MIs, every check passed"
+  }
+ ],
+ "related": [
+  "nd.contract",
+  "nd.platform",
+  "nd.tests"
+ ],
+ "qualification_boundaries": {
+  "status": "Autobuild PASS; booted under TCG in the cloud workspace",
+  "field": "not yet run under KVM (Tom's PC) or on ED209M"
+ }
+}
