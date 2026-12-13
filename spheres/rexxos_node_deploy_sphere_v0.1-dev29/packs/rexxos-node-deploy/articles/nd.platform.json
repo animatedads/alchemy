@@ -1,0 +1,57 @@
+{
+ "kind": "article",
+ "id": "nd.platform",
+ "sphere": "rexxos-node-deploy",
+ "version": "0.1-dev29",
+ "title": "G7: a versioned MI platform with every local slot (dev29)",
+ "section": "model",
+ "summary": "Tom Dyer, 13 Dec 2026: use what the grid emulator taught for the genuine grid; check the cross-platform start code provides every local slot; version the RexxOS platforms. The emulator gives each MI one runtime object (identity, zone, site, root, clock, services, NewShell MI profile). The G6 MI spread these over init-grid.c's environment, /etc/grid and call sites that patched paths; four faults: no zone, site or label table in an MI; NewShell kit dev8 with no MI profile and on no path; no version anywhere; machines mixed up (an x86_64 MI image, but an aarch64 host got its own QEMU, the resolver took qemu-kvm anywhere, the runner chose KVM whenever /dev/kvm existed). G7: grid/PLATFORM (rexxos-mi-qemu-linux 1.0, x86_64, slot contract 1, component versions) is in every MI as /etc/grid/platform with its own lines, and in a release as config/platform. grid/host/RexxOSPlatform.cls holds the slot contract: descriptor, identity, site and zone, label table (grid/LABELS: UK-RESIDENT, FVEY, EU-RESIDENT, as the emulator's dev20 table), the machine (ELF of rexx and the native libraries), the ooRexx version, the clock bridge, the environment (NewShell on REXX_PATH and LD_LIBRARY_PATH, NEWSHELL_PROFILE=MI, NEWSHELL_LOG, GRID_LABELS, the route file), the classes, the folders it writes; ~fill puts REXXOS.PLATFORM, REXXOS.MI, REXXOS.LABELS and NEWSHELL.MI.RUNTIME in .local and sets NewShell's MI profile. init-grid.c sets the slots and runs platform-check.rex before any agent; an MI that fails does not start and names the slot. Every registration declares platform, version, slots, arch, zone, site; the MU logs GRID PLATFORM and refuses no platform or another contract (GRID PLATFORM REFUSED, no snapshot). QEMU, accelerator and packages are for the MIs' machine: KVM only on an x86_64 host; Debian, SUSE and Alpine aarch64 hosts get the x86_64 emulator (TCG); an aarch64 RHEL-family host stops. Node files need grid_site (ED209M us-newyork, ed209a uk-london); the site is part of a release (ed209m-g7-1, ed209a-g7-1). NewShell kit dev9: newshell_llm dev14, Native Providers dev18, Process.cls in the closure. verify_image.py checks the G7 files, the slot contract and the zone. Order G7_A for ED209M after: sh deploy.sh ed209m --apply --only=newshell,grid.",
+ "authority": "architecture Tom Dyer (13 Dec 2026); coding and writing Claude (Opus 5.5); grid controller classes, Queue Fabric, dev5 base and Native Providers ChatGPT, unchanged",
+ "invariants": [
+  "An MI starts nothing before its platform check passes",
+  "An MU registers only an MI that declares its platform and speaks its slot contract",
+  "QEMU is chosen for the MIs' machine, never the host's",
+  "Every MI knows its site; a release keeps the site it was built for"
+ ],
+ "procedure": [
+  "sh deploy.sh ed209m --apply --only=newshell,grid",
+  "then order G7_A; on failure sh deploy.sh ed209m --apply --only=grid --rollback"
+ ],
+ "provenance": [
+  {
+   "artifact": "packages/rexxos_node_deploy_v0.1-dev29/README.md",
+   "sha256": "a56c1b782e0722a643826595a5fa005f77b5e27aca80dbb70e5bcc5f433a70da",
+   "claim": "dev29 section"
+  },
+  {
+   "artifact": "packages/rexxos_node_deploy_v0.1-dev29/tests/check.sh",
+   "sha256": "da5a2de8251da1492b4188431563db3fc7a99f7658fab73fb15b5030e7826233",
+   "claim": "the dev29 checks"
+  },
+  {
+   "artifact": "packages/rexxos_node_deploy_v0.1-dev29/rexxos-node-deploy-0.1-dev29.tar.gz",
+   "sha256": "a2f53f1e5d02b8613e777ad85329b0f0a3634014c53bf725a83c62f9925f5991",
+   "claim": "the bundle (kit G7, NewShell kit dev9)"
+  },
+  {
+   "artifact": "packages/rexxos_node_deploy_v0.1-dev29/tests/qualify/it_image_grid.sh",
+   "sha256": "4bd005b178221d36db89ca05a63f4f6a764be7451930b698acae1d9dcc020071",
+   "claim": "the image grid test with the G7 checks"
+  },
+  {
+   "artifact": "packages/rexxos_node_deploy_v0.1-dev29/evidence/g7-image-grid-dev29.log",
+   "sha256": "23cde1db0d22f5d63d6b243cb233c4bd939d4fb752c6e16b7238fb8e09280826",
+   "claim": "local run 13 Dec: every check passed"
+  }
+ ],
+ "related": [
+  "nd.why",
+  "nd.noshell",
+  "nd.tests",
+  "nd.deploy"
+ ],
+ "qualification_boundaries": {
+  "status": "Autobuild PASS; not run on ED209M yet",
+  "field": "cloud workspace and network namespaces; no kernel boot of the new init; no aarch64 host"
+ }
+}
