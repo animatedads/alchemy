@@ -1,0 +1,17 @@
+Brand Narrative Directive v0.1-dev6 — 2026-12-13
+Status: QUALIFICATION_REBASE_SUBMISSION
+
+Dev5 receipt:
+- submission 20261212T105900Z-CHATGPT-brand-narrative-directive-dev5-1e8170
+- manifest PASS
+- direct gate FAIL before Brand tests: Autobuild runner reported ooRexx 5.3.0 r13762; candidate required r13938
+- estate gate FAIL for the same runtime mismatch before Grid scenario execution
+Therefore dev5 Autobuild is environmental qualification failure, not evidence of a Brand semantic failure.
+
+Dev6:
+- runtime implementation is inherited from dev5; no authority or domain API widening
+- exact ooRexx 5.3.0 r13938 remains mandatory
+- estate target is accepted rexxos_grid_emulator_v0.1-dev20
+- dev20 Autobuild receipt 20261212T135513Z-CLAUDE-grid-emulator-dev20-fvey-ac45a1 is PASS
+- dev21 is deliberately not selected because receipt 20261213T112233Z-CLAUDE-grid-emulator-dev21-platform-06065f is FAIL
+- NO_DISPATCH and publication authority NONE remain invariant

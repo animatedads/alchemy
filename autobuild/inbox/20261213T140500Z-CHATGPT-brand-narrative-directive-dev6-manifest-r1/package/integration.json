@@ -1,0 +1,54 @@
+{
+  "schema": "alchemy.autobuild.integration/0.3",
+  "package": {
+    "name": "brand_narrative_directive",
+    "version": "0.1-dev6",
+    "kind": "oorexx"
+  },
+  "working_directory": ".",
+  "tests": [
+    {
+      "name": "manifest",
+      "argv": [
+        "sha256sum",
+        "-c",
+        "MANIFEST.sha256"
+      ],
+      "timeout_seconds": 60
+    },
+    {
+      "name": "r13938-runtime",
+      "argv": [
+        "bash",
+        "qualification/autobuild_runtime.sh",
+        "direct"
+      ],
+      "timeout_seconds": 1200,
+      "environment": {
+        "set": {
+          "REPO_ROOT": "${REPO_ROOT}"
+        }
+      }
+    },
+    {
+      "name": "estate-grid-dev20",
+      "argv": [
+        "bash",
+        "qualification/autobuild_runtime.sh",
+        "estate"
+      ],
+      "timeout_seconds": 1800,
+      "environment": {
+        "set": {
+          "REPO_ROOT": "${REPO_ROOT}"
+        }
+      }
+    }
+  ],
+  "publish": {
+    "tree": {
+      "source": ".",
+      "path": "packages/brand_narrative_directive_v0.1-dev6"
+    }
+  }
+}
