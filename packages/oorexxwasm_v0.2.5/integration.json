@@ -1,0 +1,10 @@
+{
+  "schema": "alchemy.autobuild.integration/0.3",
+  "package": {"name": "oorexxwasm", "version": "0.2.5", "kind": "oorexx"},
+  "working_directory": ".",
+  "tests": [
+    {"name": "manifest", "argv": ["sha256sum", "--check", "--quiet", "MANIFEST.sha256"], "timeout_seconds": 60},
+    {"name": "smoke", "argv": ["node", "bin/rexx.js", "tests/smoke.rex"], "timeout_seconds": 120}
+  ],
+  "publish": {"tree": {"source": ".", "path": "packages/oorexxwasm_v0.2.5"}}
+}
