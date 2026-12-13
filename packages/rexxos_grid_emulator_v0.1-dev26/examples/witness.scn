@@ -1,0 +1,29 @@
+# witness.scn -- two sites and a witness MU (rexxos_grid_emulator v0.1-dev16).  Architecture: Tom Dyer (a quorum
+# of several MUs decides a dead MU).  Written by Claude (Opus 5.5).  Two MI-bearing sites, London and Manchester, and
+# a Glasgow MU that hosts no MI but votes (WITNESS).  London is destroyed at call 120: Manchester and Glasgow are 2 of
+# 3, a majority, so Manchester takes over during the outage.  GRID_NEGATIVE_CONTROL=no-witness drops the witness:
+# 1 of 2 is no majority, Manchester refuses ("in a minority") and takes over only once London is rebuilt and its MI
+# is seen as an empty new incarnation (LIVE GONE).  tests/run_tests.sh checks both.
+MU MU-LON uk-london
+MU MU-MAN uk-manchester
+MU MU-GLA uk-glasgow
+MI MI1 MU-LON
+MI MI2 MU-MAN
+STORAGE MU-LON
+STORAGE MU-MAN
+LINK MU-LON MU-MAN
+LINK MU-GLA MU-LON
+LINK MU-GLA MU-MAN
+WITNESS MU-GLA
+JOB J1 uk-london FileMaker.cls FileMaker - UK-RESIDENT 1 250 client=MU-GLA
+AT J1.P1 120 KILL SITE @site 10
+TIMEOUT 120
+EXPECT WITNESS: votes in the quorum
+EXPECT KILL SITE uk-london
+EXPECT MI2       UK  PROMOTED: now RUNNING J1.P1 at epoch 2
+EXPECT RECOVERED J1.P1
+EXPECT PASS J1 UK-RESIDENT bulldozer: 250 files
+EXPECT AUDIT SPLIT: commits at an epoch older than one already committed: 0
+EXPECT-NOT FAIL
+EXPECT-NOT NOT PROMOTED J1.P1: the live MI1 is down, but this MI is in a minority
+EXPECT-NOT LIVE GONE

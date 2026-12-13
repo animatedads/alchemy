@@ -1,0 +1,43 @@
+# mishell.scn -- NewShell as a service in every MI (rexxos_grid_emulator v0.1-dev18, newshell_llm v0.1-dev13).
+# Architecture: Tom Dyer (12 Dec 2026: use NewShell on an MI effectively).  Written by Claude (Opus 5.5).
+# The operator sends proposals (ooRexx code) to MIs with NSHRUN mi id code; each MI's MiShell checks them, runs them
+# under the MI's own policy as principal sysop, and logs the answer.  Reading works; writing outside shared/ is
+# refused by the policy; a dot name or ADDRESS is rejected by the check; a plan runs on and a later request sees it.
+MU MU-LON uk-london
+MU MU-MAN uk-manchester
+MU MU-EDI uk-edinburgh
+MI MI1 MU-LON
+MI MI2 MU-MAN
+MI MI3 MU-EDI
+STORAGE MU-LON
+STORAGE MU-MAN
+STORAGE MU-EDI
+LINK MU-LON MU-MAN
+LINK MU-LON MU-EDI
+LINK MU-MAN MU-EDI
+SERVICE DOCS uk-london DocStore.cls DocStore empty_requests.txt UK-RESIDENT client=MU-LON
+AFTER 4 NSHRUN MI1 r1 return mi~services
+AFTER 4 NSHRUN MI2 r2 return mi~name mi~mu mi~zone mi~profile
+AFTER 4 NSHRUN MI2 r3 f = fs~create('shared/ok.txt'); return f~relPath
+AFTER 4 NSHRUN MI2 r4 f = fs~create('private.txt'); return f~relPath
+AFTER 5 NSHRUN MI1 r5 return .File~new('x')~exists
+AFTER 5 NSHRUN MI1 r6 address system 'id'
+AFTER 5 NSHRUN MI3 r7 return mi~storage~free('/')~mount
+AFTER 6 NSHRUN MI3 r8 plan = jobs~plan('notes'); s = plan~step('one'); s~does(fs, 'create', .Array~of('shared/plan.txt')); return jobs~submit(plan)
+AFTER 9 NSHRUN MI3 r9 return jobs~find('notes')~state
+AFTER 9 NSHRUN MI3 r10 return fs~files~items~items
+STAY 12
+TIMEOUT 60
+EXPECT NSHRUN r1 sysop RAN
+EXPECT NSHRUN r1: DOCS.P1
+EXPECT NSHRUN r2: MI2 MU-MAN UK MI
+EXPECT NSHRUN r3 sysop RAN
+EXPECT NSHRUN r3: shared/ok.txt
+EXPECT NSHRUN r4 sysop REFUSED
+EXPECT NSHRUN r4: 98.948 Authorization failure:  newshell policy: sysop may not FILESYSTEM~create
+EXPECT NSHRUN r5 sysop REJECTED
+EXPECT NSHRUN r6 sysop REJECTED
+EXPECT NSHRUN r7 sysop RAN
+EXPECT NSHRUN r8 sysop RAN jobs: notes
+EXPECT NSHRUN r9: PASSED
+EXPECT-NOT FAIL
