@@ -1,0 +1,12 @@
+Brand Intervention v0.2.2 validation note
+UTC date: 2026-12-13
+
+No PASS is pre-authored for this tree. Receiver-owned acceptance must come from the Autobuild receipt for the exact immutable submission.
+
+Known predecessor evidence:
+- v0.2.1 manifest PASS.
+- v0.2.1 suite passed through test_cohort_quality_review.
+- v0.2.1 then failed test_confidence_weak_observe_only because BrandJourneyPopulation v0.3 does not implement the old full configureProvenance(...) method.
+- v0.2.2 repairs that remaining caller and the latent Runtime Registry generation expectation.
+
+Exact-r13938 qualification is tracked separately and is not inferred from Autobuild if the runner revision differs.

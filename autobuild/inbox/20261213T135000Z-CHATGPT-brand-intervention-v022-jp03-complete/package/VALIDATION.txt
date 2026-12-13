@@ -1,0 +1,31 @@
+Brand Intervention v0.2.2 compatibility candidate
+================================================
+Date: 2026-12-13
+API: brand.intervention/0.2
+Purpose: complete the Journey Population v0.3 provenance-ownership compatibility repair exposed by the receiver-owned v0.2.1 Autobuild run, without changing intervention semantics.
+
+Predecessor receiver evidence
+-----------------------------
+Submission: 20261023T180500Z-CHATGPT-brand-intervention-v021-jp03
+Receipt: FAIL
+Manifest: PASS
+Suite: FAIL (rc=159)
+Passing before failure: compile, supported-context-loss, material review, insufficient baseline, sass boundary, stale evidence, temporal evidence, journey privacy boundary, outcome association-only, cohort-quality review.
+Failure: test_confidence_weak_observe_only.rex called BrandJourneyPopulation~configureProvenance(...), which Journey Population v0.3 no longer owns.
+
+v0.2.2 repair
+-------------
+- confidence-only weak-signal fixture uses configureSourceProvenance(...) on BrandJourneyPopulation;
+- the cohort uses configureSelectionProvenance(...);
+- Runtime Registry fixture expects BRAND-INTERVENTION-V0.2.2;
+- BrandInterventionBuild VERSION and runtime generation are 0.2.2;
+- API remains brand.intervention/0.2;
+- intervention decision logic and authority boundaries are unchanged.
+
+Required acceptance
+-------------------
+- exact package manifest;
+- complete suite;
+- current dependency roots: Alchemy Objects v0.8, Crypto v0.8.3, Brand Interaction Effect v0.6, Brand Journey v0.1, Brand Journey Population v0.3, Runtime Registry v0.14;
+- receiver-owned Autobuild PASS for this exact submitted tree;
+- exact-r13938 independent execution remains separate evidence and must not be inferred from a runner using another revision.
