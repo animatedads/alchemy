@@ -1,0 +1,38 @@
+{
+  "kind": "article",
+  "id": "ref.ood3d.hosts",
+  "version": "0.1",
+  "sphere": "ood3d",
+  "title": "Hosts: how each platform shows a view over an ooDialog control",
+  "summary": "Browser (ooDialog/WASM): web/ood3d-web.js is window.__ood3d. One hidden WebGL2 canvas draws every view, so the page has one context and one copy of every mesh. Each view is a 2D canvas laid over a control. present draws into the hidden canvas at the view's size and copies the result across. The module is built with Emscripten as a single file (the .wasm is inside it) and is embedded with the host in dist/ood3d.cls as the resource ood3djs. Linux: a widget kind in oodqt drawing with SOKOL_GLCORE on the Qt thread (planned). Windows: a D3D11 swap chain on the control's window (planned).",
+  "authority": "implementation-record",
+  "invariants": [
+    "The overlay canvas takes no pointer input (pointer-events none). The control under it gets the mouse, as any ooDialog control does.",
+    "The browser host reads the ooDialog/WASM page runtime and does not change it: __ood.dialogs.get(key).ctrls.get(id).el, with key and id from .oodn~target(control). Its only change is to give a static element position: relative. A port op g3d.attach would replace this reading.",
+    "The copy to the view's canvas happens in the same task as the drawing, so the WebGL2 context does not need preserveDrawingBuffer.",
+    "Strings go into the module through _malloc, not the stack, because a mesh batch can be far larger than the stack.",
+    "A view on a dialog that is not shown yet is skipped, not forgotten. A view whose dialog has gone is forgotten.",
+    "The current ooRexx trunk needs ::END after a ::RESOURCE that is not at the end of the file. ood3d.cls has one."
+  ],
+  "procedure": [],
+  "provenance": [
+    {
+      "artifact": "oorexx_ood3d_v0.1.0-dev1.zip",
+      "sha256": "d7db092d8738e6a6538f31880b3e6e335f2c2c900b5b6241de8fdcc5928b87d1",
+      "member": "web/ood3d-web.js",
+      "line_start": 61,
+      "line_end": 110,
+      "claim": "The browser host: attach and present.",
+      "note": "git archive of the package tree in animatedads/alchemy commit 20b3ab1 (Autobuild submission 20261213T120853Z-CLAUDE-oorexx_ood3d-v0.1.0-dev1-5af970)"
+    },
+    {
+      "artifact": "oorexx_ood3d_v0.1.0-dev1.zip",
+      "sha256": "d7db092d8738e6a6538f31880b3e6e335f2c2c900b5b6241de8fdcc5928b87d1",
+      "member": "README.md",
+      "line_start": 91,
+      "line_end": 96,
+      "claim": "How the browser host finds a control.",
+      "note": "git archive of the package tree in animatedads/alchemy commit 20b3ab1 (Autobuild submission 20261213T120853Z-CLAUDE-oorexx_ood3d-v0.1.0-dev1-5af970)"
+    }
+  ]
+}

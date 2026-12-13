@@ -1,0 +1,40 @@
+{
+  "kind": "article",
+  "id": "ref.ood3d.commands",
+  "version": "0.1",
+  "sphere": "ood3d",
+  "title": "The command language between ooRexx and the renderer",
+  "summary": "Every change to a scene is one text line, and a batch is many lines joined by line feeds. Meshes: box, sphere, plane, cylinder, torus, or mesh with given vertices (x y z nx ny nz) and triangle indices. Materials: mat ID unlit|lit|wire R G B [A [SHININESS]]. Nodes: node ID MESH MAT, placed by trs (move, rotate, scale) or xform (a matrix). show, del, reset. Each viewport VP has its own camera: lookat, persp, ortho, or viewm and projm matrices, and its own clear colour. Lights 1 to 4 (dir or point) and ambient are shared by the scene. A batch answers an empty string, or one ERR line for each line refused.",
+  "authority": "implementation-record",
+  "invariants": [
+    "Matrices are column-major with OpenGL clip conventions (depth -1 to 1) on every platform. The D3D11 vertex shader maps depth to 0 to 1 itself.",
+    "trs ID tx ty tz rx ry rz sx sy sz means: scale, then rotate about X, then Y, then Z (degrees), then move.",
+    "Ids are whole numbers 1 to 1000000. The core keeps meshes, materials, nodes and viewports in separate tables. OodScene3D gives meshes, materials and nodes ids from one counter, and viewports from another.",
+    "A refused line answers 'ERR <line> <command>: <reason>'. The other lines of the batch still take effect.",
+    "Defaults: a new viewport looks from (0, 2, 6) at the origin, perspective 45 degrees, near 0.1, far 1000, grey background. Light 1 is a white directional light from above front left. Ambient is 0.2. A node whose material does not exist is drawn grey and lit.",
+    "A material with alpha below 1 is drawn after every solid node.",
+    "Wire draws every edge of every triangle, so a box shows its diagonals.",
+    "A mesh line may hold any number of values. The core counts them first and does not use a fixed table for them."
+  ],
+  "procedure": [],
+  "provenance": [
+    {
+      "artifact": "oorexx_ood3d_v0.1.0-dev1.zip",
+      "sha256": "d7db092d8738e6a6538f31880b3e6e335f2c2c900b5b6241de8fdcc5928b87d1",
+      "member": "README.md",
+      "line_start": 50,
+      "line_end": 67,
+      "claim": "The command language and the ERR answer.",
+      "note": "git archive of the package tree in animatedads/alchemy commit 20b3ab1 (Autobuild submission 20261213T120853Z-CLAUDE-oorexx_ood3d-v0.1.0-dev1-5af970)"
+    },
+    {
+      "artifact": "oorexx_ood3d_v0.1.0-dev1.zip",
+      "sha256": "d7db092d8738e6a6538f31880b3e6e335f2c2c900b5b6241de8fdcc5928b87d1",
+      "member": "native/ood3d.c",
+      "line_start": 491,
+      "line_end": 615,
+      "claim": "The core's command interpreter.",
+      "note": "git archive of the package tree in animatedads/alchemy commit 20b3ab1 (Autobuild submission 20261213T120853Z-CLAUDE-oorexx_ood3d-v0.1.0-dev1-5af970)"
+    }
+  ]
+}

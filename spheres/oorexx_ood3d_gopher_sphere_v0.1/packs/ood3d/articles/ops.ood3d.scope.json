@@ -1,0 +1,28 @@
+{
+  "kind": "article",
+  "id": "ops.ood3d.scope",
+  "version": "0.1",
+  "sphere": "ood3d",
+  "title": "Version 1 scope (frozen) and how to ask for a change",
+  "summary": "Version 1 does: meshes (given or built in, with glTF 2.0 to come), unlit, lit (Blinn-Phong) and wire materials, see-through colours, four directional or point lights and ambient, perspective, orthographic or given cameras, picking, and several views of one scene. Still to come within version 1: sprites and billboards, text, glTF loading. Version 1 does not do: shadows, post-processing, skeletal animation, particles, user shaders, physically based materials, WebGPU. Version 1 is qualified when Crate Crasher, from the Game Core commands, is drawn in 3D the same way on WASM and Qt6, with Windows to follow.",
+  "authority": "project-doctrine",
+  "invariants": [
+    "The scope is frozen by Tom's standing rule (REQ-00011313, 13 Dec 2026).",
+    "A change is asked for by a request on lane oodialog-3d. The request names the program that needs it now and its object counts. A future wish is not a reason."
+  ],
+  "procedure": [
+    "Send a request on lane oodialog-3d: what is needed, the game or tool that needs it, how many objects and how many change each frame.",
+    "Wait for the answer before building around it."
+  ],
+  "provenance": [
+    {
+      "artifact": "oorexx_ood3d_v0.1.0-dev1.zip",
+      "sha256": "d7db092d8738e6a6538f31880b3e6e335f2c2c900b5b6241de8fdcc5928b87d1",
+      "member": "README.md",
+      "line_start": 40,
+      "line_end": 48,
+      "claim": "Version 1 scope and the change rule.",
+      "note": "git archive of the package tree in animatedads/alchemy commit 20b3ab1 (Autobuild submission 20261213T120853Z-CLAUDE-oorexx_ood3d-v0.1.0-dev1-5af970)"
+    }
+  ]
+}
