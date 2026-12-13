@@ -1,0 +1,26 @@
+{
+  "kind": "article",
+  "id": "cmp.plans",
+  "version": "0.4",
+  "sphere": "scotty-computer",
+  "title": "Journalled job plans: run, status, resume, rollback",
+  "summary": "dev11: job plan draft NAME step JOB undo UNDO_JOB|noundo ... registers (after confirm) an immutable 1..16-step plan over registered jobs, bound to their definition SHA-256. job plan run NAME previews every step command; one confirmation runs the steps in order, stopping at the first failure (exit 6 = EXCEPTION). A write-ahead journal plans/PLAN_RUN_ID.json marks each step RUNNING with its run id before launch; the controller holds plans/PLAN_RUN_ID.lock. job plan status, resume and rollback reconcile a dead controller journal with job records; an open (ORPHANED) step blocks both until job stop closes it. Resume re-runs from the first step not DONE and warns if it was attempted before. Rollback runs undo jobs of attempted steps newest first, including failed or interrupted steps; noundo steps are skipped and listed.",
+  "authority": "development-source-evidence",
+  "invariants": [
+    "A plan confers no new authority: every command was attested when its job was registered.",
+    "Every step must state undo JOB or noundo; nothing is implicit.",
+    "Resume and rollback are each previewed and separately confirmed.",
+    "Resume is refused once a rollback has started.",
+    "Plan runs refuse COMPUTER_DRY_RUN=1 (would journal unexecuted steps as DONE).",
+    "Undo jobs are ordinary jobs; Computer cannot prove an undo is correct or idempotent."
+  ],
+  "provenance": [
+    {
+      "artifact": "scotty_computer_v0.1-dev11.zip",
+      "sha256": "172e58e394d6af0b130c85ffd62278b1dbace9ee4a71ccee8569a38b47bb87ae",
+      "member": "scotty_computer_v0.1-dev11/docs/DEV11_CHANGES.md",
+      "submission_branch": null,
+      "baseline_commit": "b8ec1e6 (packages/scotty_computer_v0.1-dev10)"
+    }
+  ]
+}
