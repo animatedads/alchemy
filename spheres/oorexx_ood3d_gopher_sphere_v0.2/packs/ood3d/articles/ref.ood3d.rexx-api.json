@@ -1,0 +1,43 @@
+{
+  "kind": "article",
+  "id": "ref.ood3d.rexx-api",
+  "version": "0.1",
+  "sphere": "ood3d",
+  "title": "The ooRexx API: OodScene3D, OodViewport3D, OodPick3D, Ood3DHost",
+  "summary": "OodScene3D (src/ood3dScene.cls) needs no ooDialog. It has box, sphere, plane, cylinder, torus and mesh (each answers an id), material(kind, r, g, b, [a, shininess]), node(mesh, material), place(node, x, y, z, rx, ry, rz, sx, [sy, sz]), matrix, show, hide, remove, light, ambient, takeBatch, and present(view, ...). OodViewport3D (src/ood3d.cls) is a view of a scene. It has showOn(control), hideFrom, lookAt, perspective, orthographic, background, viewMatrix, projectionMatrix, present, and pick(control, x, y), which answers .nil or an OodPick3D (node x y z). Ood3DHost is the platform's renderer, one for each process.",
+  "authority": "implementation-record",
+  "invariants": [
+    "A viewport's camera calls go into the scene's queue, so they reach the renderer in the same batch as the scene.",
+    "scene~present(front, top) sends the queued changes once and then draws each view. view~present does the same for one view. Both answer an empty string or ERR lines.",
+    "pick takes the control's client coordinates, as an ooDialog mouse event gives them. It answers the nearest visible node.",
+    "place with one scale uses it for all three axes.",
+    "A use arg default cannot be negative in ooRexx (y = -1 is error 35). Such defaults are set in the method body.",
+    "On a platform with no 3D host, Ood3DHost raises syntax 98.900 naming the platform. It does not fail quietly.",
+    "Every class answers module_version and module_lastChanged."
+  ],
+  "procedure": [
+    "In defineDialog, create any control that is to hold the view: a static text serves.",
+    "In initDialog, create the scene, the nodes and the viewport. Then call view~showOn(control), set the camera and present.",
+    "To animate, use a timer: change places, then call present."
+  ],
+  "provenance": [
+    {
+      "artifact": "oorexx_ood3d_v0.1.0-dev1.zip",
+      "sha256": "d7db092d8738e6a6538f31880b3e6e335f2c2c900b5b6241de8fdcc5928b87d1",
+      "member": "src/ood3d.cls",
+      "line_start": 32,
+      "line_end": 98,
+      "claim": "OodViewport3D.",
+      "note": "git archive of the package tree in animatedads/alchemy commit 20b3ab1 (Autobuild submission 20261213T120853Z-CLAUDE-oorexx_ood3d-v0.1.0-dev1-5af970)"
+    },
+    {
+      "artifact": "oorexx_ood3d_v0.1.0-dev1.zip",
+      "sha256": "d7db092d8738e6a6538f31880b3e6e335f2c2c900b5b6241de8fdcc5928b87d1",
+      "member": "src/ood3dScene.cls",
+      "line_start": 8,
+      "line_end": 137,
+      "claim": "OodScene3D.",
+      "note": "git archive of the package tree in animatedads/alchemy commit 20b3ab1 (Autobuild submission 20261213T120853Z-CLAUDE-oorexx_ood3d-v0.1.0-dev1-5af970)"
+    }
+  ]
+}
