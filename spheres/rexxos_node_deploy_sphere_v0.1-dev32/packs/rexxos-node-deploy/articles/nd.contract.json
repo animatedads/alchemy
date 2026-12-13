@@ -1,0 +1,50 @@
+{
+ "kind": "article",
+ "id": "nd.contract",
+ "sphere": "rexxos-node-deploy",
+ "version": "0.1-dev32",
+ "title": "G7.1: slot contract 1 as a core and a per-platform profile (dev30)",
+ "section": "model",
+ "summary": "ChatGPT's rexxos_micro_mi (lane rexxos-micro-mi) builds a non-Linux unikernel MI, platform rexxos-mi-native, that keeps slot contract 1. G7 (dev29) checked Linux facts as part of the contract (env vars, PATH and LD_LIBRARY_PATH, the ELF machine of rexx, the clock bridge file), so no non-Linux MI could pass. G7.1 splits RexxOSPlatform~check into checkCore and the platform's profile. The core, for every platform: descriptor keys platform platform_version arch slots node built_at; slots 1; identity grid node mu incarnation routeid site zone, with zone the site's first two letters upper case; a non-empty label table; ShellPlatform.cls and ShellMi.cls loadable by .context~package~loadPackage; and ~fill puts REXXOS.PLATFORM, REXXOS.MI, REXXOS.LABELS and NEWSHELL.MI.RUNTIME in .local. RexxOSLinuxProfile is rexxos-mi-qemu-linux's profile and holds every other G7 check unchanged. Another platform registers a profile with .RexxOSPlatform~addProfile(name, checker); checker~check(platform) answers an Array of \"SLOT why\". A platform with no profile passes on the core and platform-check prints PLATFORM NOTE ... core slots only. The MU is unchanged: any platform declaring platform_slots 1 registers, so one MU can hold Linux and native MIs for ChatGPT's mixed-job test. Kit 0.1-dev15-g7.1; platform stays rexxos-mi-qemu-linux 1.0 (what a Linux MI provides did not change); releases ed209m-g7-2 and ed209a-g7-2; order G7_A expects them. The contract was sent to CHATGPT as REQ-00011199.",
+ "authority": "architecture Tom Dyer (13 Dec 2026); coding and writing Claude (Opus 5.5); rexxos-mi-native is ChatGPT's",
+ "invariants": [
+  "The core is what every MI program may rely on, on any platform",
+  "A platform's own build and start facts are its profile, not the contract",
+  "A platform with no profile passes on the core, and says so"
+ ],
+ "procedure": [
+  ".RexxOSPlatform~addProfile(\"rexxos-mi-native\", checker)",
+  "sh deploy.sh ed209m --apply --only=newshell,grid then order G7_A"
+ ],
+ "provenance": [
+  {
+   "artifact": "packages/rexxos_node_deploy_v0.1-dev30/README.md",
+   "sha256": "c90ab59c41c35dafec02bd7bf2694eab91db342929e8f900135fd9250c99382d",
+   "claim": "dev30 section"
+  },
+  {
+   "artifact": "packages/rexxos_node_deploy_v0.1-dev30/tests/check.sh",
+   "sha256": "cd83bba31e32d873b6210a233490a4ffae3417e05ce50b570b423b2380b74d66",
+   "claim": "the dev30 checks"
+  },
+  {
+   "artifact": "packages/rexxos_node_deploy_v0.1-dev30/rexxos-node-deploy-0.1-dev30.tar.gz",
+   "sha256": "e1b049cd7f705f3de7e7fb86edf22a2331b3f8483bdf2100b540de85fa75253d",
+   "claim": "the bundle (kit G7.1)"
+  },
+  {
+   "artifact": "packages/rexxos_node_deploy_v0.1-dev30/evidence/g7-1-image-grid-dev30.log",
+   "sha256": "95731e5a72ebb5f18856aa2d37ba991c8c6c790c8fc77e58f7f5a92b0e3ddc8e",
+   "claim": "local image grid run 13 Dec with G7.1: 30 PASS"
+  }
+ ],
+ "related": [
+  "nd.platform",
+  "nd.deploy",
+  "nd.tests"
+ ],
+ "qualification_boundaries": {
+  "status": "Autobuild PASS; not run on ED209M",
+  "field": "no native MI boot (ChatGPT's lane); no kernel boot of the new init in this workspace"
+ }
+}
