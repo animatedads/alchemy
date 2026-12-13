@@ -1,0 +1,37 @@
+{
+ "id": "cgw.limits",
+ "section": "limits",
+ "title": "Not claimed, and what to re-pin",
+ "summary": "GW11. In threads mode (fronted_grid.scn) MIs are threads in one interpreter; dev2 adds process mode (cgw.processes), but without Memory Fabric in that path, so this does not yet show an OS-process MI reading Memory Fabric, no real geographical zoning and no XTP page transfer; the witness's UK check is test code, not the canonical zone book; Cornerman's SQL mapping store and vault are not used. The emulator's dev5 and dev6 passed process mode on Autobuild in some sections but are not published (their runs failed in other process-mode sections); when one with process mode is published, re-pin run_tests.sh (pins/grid-emulator.rex.git) and add a process-mode scenario where each MI reads Memory Fabric from its own process. The emulator dev2 has no JOB ERROR (dev5 and later have): a job that raises in an MI is not reported, so GW09 checks the promotion follows the scripted KILL. dev4 (cgw.service): Cornerman's operations that act outside (opinion.send, mail) are not witnessed as a service (GW32); its scratch folder is outside the MI root under grant=, because a service is not told its root (REQ-00010987).",
+ "invariants": [
+  "Re-pin to a published emulator only; never change the emulator from this package"
+ ],
+ "procedure": [
+  "Watch lane grid-emulator for a published version with process mode"
+ ],
+ "related": [
+  "cgw.design",
+  "cgw.result",
+  "cgw.service"
+ ],
+ "provenance": [
+  {
+   "artifact": "packages/oorexx_cornerman_grid_witness_v0.1-dev2/EXPECTATIONS.txt",
+   "sha256": "48282f0da53aee0d9f4c858c3c8cabd7d52adf3d1d8544e63a810bdf1853838d",
+   "claim": "GW11"
+  },
+  {
+   "artifact": "packages/oorexx_cornerman_grid_witness_v0.1-dev2/run_tests.sh",
+   "sha256": "814a2e30876d8f7f368950a5edfd38e244a5a642fb46ca8cd37e8bb606429d3f",
+   "claim": "the pins"
+  },
+  {
+   "artifact": "packages/oorexx_cornerman_grid_witness_v0.1-dev4/README.md",
+   "sha256": "2699a271eb2150c573413d00dc3e8674b51ad2b7d18de85a38f04ef69fa6cd39"
+  }
+ ],
+ "kind": "article",
+ "sphere": "cornerman-grid-witness",
+ "version": "0.1-dev2",
+ "authority": "architecture Tom Dyer; coding and writing Claude (Opus 5.5), Cornerman chat, 10 Dec 2026"
+}
