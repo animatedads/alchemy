@@ -1,0 +1,254 @@
+== GW17: the published sources this test was written against
+PASS GW17 emulator dev8, Memory Fabric core and Cornerman dev18 as published
+== the process-mode sheet is the witness's sheet
+PASS sheet
+== SMOKE (GW06)
+10:24:08.418 INFO  CMGRIDWITNESS~NOTE: MF owner wrote 32 row pages and 256 map pages; handles 512 ; allocated 4194304
+10:24:08.418 INFO  CMGRIDWITNESS~NOTE: crypto provider foreign.openssl.crypto
+10:24:09.275 INFO  CMGRIDWITNESS~NOTE: SMOKE reference rows=512 mapped=512 missing=0 withheld=207 digest=69596162316910482
+10:24:10.096 INFO  CMGRIDWITNESS~NOTE: SMOKE two readers rows=512 mapped=512 missing=0 withheld=207 digest=69596162316910482
+10:24:10.097 INFO  CMGRIDWITNESS~NOTE: PASS SMOKE US reader refused before any attachment
+10:24:10.097 INFO  CMGRIDWITNESS~NOTE: MF audit mode SMOKE distinct row pages 0 row readers 0 map readers 0 non-UK refusals 1
+10:24:10.098 INFO  CMGRIDWITNESS~NOTE: MF release allocated 0
+10:24:10.099 INFO  CMGRIDWITNESS~NOTE: PASS witness audit SMOKE
+== GRID threads mode, Memory Fabric in the path: fronted_grid.scn (GW07, GW08, GW13)
+10:24:12.618 MI-EDI    UK  BACKUP  FR.P1 UK-RESIDENT for MI-LON at epoch 1, holding state, running nothing
+10:24:13.017 MU-NYC    US  REFUSED STORE-PROBE PROBE UK-RESIDENT from PROBE to MI-NYC (us-newyork, zone US): residency
+10:24:14.129 MU-LON    UK  KILL MI-LON (by scenario): process gone, no warning
+10:24:19.192 MI-NYC    US  NO HEARTBEAT from MI-LON for 5.2s: down
+10:24:19.228 MI-MAN    UK  NO HEARTBEAT from MI-LON for 5.2s: down
+10:24:19.228 MI-EDI    UK  NO HEARTBEAT from MI-LON for 5.2s: down
+10:24:19.229 MI-EDI    UK  PROMOTED: now RUNNING FR.P1 at epoch 2 from committed step 9
+10:24:19.231 MI-EDI    UK  NEW BACKUP for FR.P1 on MI-MAN (uk-manchester), baseline sent at step 9
+10:24:19.353 MI-MAN    UK  SECURITY GRANT FR (FR.P1): crypto.cls runs outside the MI security manager, granted on the JOB line
+10:24:19.354 MI-MAN    UK  SECURITY GRANT FR (FR.P1): CornermanFronted.cls runs outside the MI security manager, granted on the JOB line
+10:24:19.355 MI-MAN    UK  BACKUP  FR.P1 UK-RESIDENT for MI-EDI at epoch 2, holding state, running nothing
+10:24:19.357 MI-MAN    UK  <- BASELINE FR.P1 from MI-EDI, state at step 9, backup is up
+10:24:19.454 MI-EDI    UK  PAIRED FR.P1 with backup MI-MAN (uk-manchester)
+10:24:23.274 MI-EDI    UK  FINISHED FR.P1 at step 32
+10:24:24.242 GRID          FR.P1 steps 1-32 each committed once, run by MI-LON MI-EDI
+10:24:24.242 GRID          PASS FR UK-RESIDENT rows=512 mapped=512 missing=0 withheld=207 digest=70857336887148015 = the unsplit, undisturbed run
+10:24:24.242 GRID          AUDIT MI-EDI (uk-edinburgh, zone UK) was given: FR.P1=UK-RESIDENT
+10:24:24.242 GRID          AUDIT MI-LON (uk-london, zone UK) was given: FR=UK-RESIDENT FR.P1=UK-RESIDENT
+10:24:24.242 GRID          AUDIT MI-MAN (uk-manchester, zone UK) was given: FR.P1=UK-RESIDENT
+10:24:24.243 GRID          AUDIT MI-NYC (us-newyork, zone US) was given: 
+10:24:24.243 GRID          AUDIT UK-RESIDENT items on non-UK MIs: 0; residency refusals at the hub: 1
+EXPECT ok       crypto provider foreign.openssl.crypto
+EXPECT ok       KILL MI-LON (by scenario)
+EXPECT ok       PROMOTED: now RUNNING FR.P1
+EXPECT ok       NEW BACKUP for FR.P1
+EXPECT ok       PASS FR UK-RESIDENT rows=512 mapped=512 missing=0
+EXPECT ok       REFUSED STORE-PROBE PROBE UK-RESIDENT from PROBE to MI-NYC
+EXPECT ok       AUDIT UK-RESIDENT items on non-UK MIs: 0
+EXPECT-NOT ok   PROMOTED: now RUNNING FR.P1 at epoch 2 from committed step 0
+EXPECT-NOT ok   JOB ERROR
+EXPECT-NOT ok   SECURITY NOTE
+EXPECT-NOT ok   FAIL
+EXPECT-NOT ok   JOB ERROR (default)
+GRID SCENARIO PASS
+10:24:25.244 INFO  CMGRIDWITNESS~NOTE: grid scenario exit 0
+10:24:25.244 INFO  CMGRIDWITNESS~NOTE: MF reads MI-EDI row pages 23 map pages 203
+10:24:25.244 INFO  CMGRIDWITNESS~NOTE: MF reads MI-LON row pages 10 map pages 123
+10:24:25.244 INFO  CMGRIDWITNESS~NOTE: MF audit mode GRID distinct row pages 32 row readers 2 map readers 2 non-UK refusals 0
+10:24:25.245 INFO  CMGRIDWITNESS~NOTE: MF release allocated 0
+10:24:25.246 INFO  CMGRIDWITNESS~NOTE: PASS witness audit GRID
+== GW09: the promotion follows the scripted KILL, from a committed step of 9 to 31
+PASS GW09
+== GW10: no raw data in the grid log
+PASS GW10
+== GRID process mode, one OS process per MI: fronted_processes.scn (GW14, GW15)
+10:24:32.792 MI-EDI    UK  SECURITY GRANT FR (FR.P1): crypto.cls runs outside the MI security manager, granted on the JOB line
+10:24:32.794 MI-EDI    UK  SECURITY GRANT FR (FR.P1): CornermanFronted.cls runs outside the MI security manager, granted on the JOB line
+10:24:32.816 MI-EDI    UK  BACKUP  FR.P1 UK-RESIDENT for MI-LON at epoch 1, holding state, running nothing
+10:24:32.832 MI-LON    UK  SECURITY GRANT FR (FR.P1): crypto.cls runs outside the MI security manager, granted on the JOB line
+10:24:32.854 MI-LON    UK  SECURITY GRANT FR (FR.P1): CornermanFronted.cls runs outside the MI security manager, granted on the JOB line
+10:24:32.876 MI-LON    UK  RUNNING FR.P1 UK-RESIDENT (32 steps), backup MI-EDI
+10:24:36.970 MU-LON    UK  KILL MI-LON (by scenario): process gone, no warning
+10:24:41.004 GRID          DIAG forward:MI-EDI=0.0s forward:MI-LON=0.0s forward:MI-MAN=0.0s forward:MI-NYC=0.0s pump:MU-EDI=0.0s pump:MU-LON=0.0s pump:MU-MAN=0.0s pump:MU-NYC=0.0s ticker=0.0s queued: sent=88
+10:24:42.308 MI-EDI    UK  NO HEARTBEAT from MI-LON for 5.5s: down
+10:24:42.347 MI-NYC    US  NO HEARTBEAT from MI-LON for 5.5s: down
+10:24:42.358 MI-EDI    UK  PROMOTED: now RUNNING FR.P1 at epoch 2 from committed step 9
+10:24:42.424 MI-MAN    UK  NO HEARTBEAT from MI-LON for 5.5s: down
+10:24:42.727 MI-EDI    UK  NEW BACKUP for FR.P1 on MI-MAN (uk-manchester), baseline sent at step 9
+10:24:43.042 MI-MAN    UK  SECURITY GRANT FR (FR.P1): crypto.cls runs outside the MI security manager, granted on the JOB line
+10:24:43.139 MI-MAN    UK  SECURITY GRANT FR (FR.P1): CornermanFronted.cls runs outside the MI security manager, granted on the JOB line
+10:24:43.161 MI-MAN    UK  BACKUP  FR.P1 UK-RESIDENT for MI-EDI at epoch 2, holding state, running nothing
+10:24:43.225 MI-MAN    UK  <- BASELINE FR.P1 from MI-EDI, state at step 9, backup is up
+10:24:43.385 MI-EDI    UK  PAIRED FR.P1 with backup MI-MAN (uk-manchester)
+10:24:48.471 MI-EDI    UK  NSH processes: 1 process(es) in this MI (own PID namespace)
+10:24:48.496 MI-EDI    UK  NSH processes: pid=1 comm=rexx state=S threads=4 rssKiB=81772
+10:24:51.003 GRID          DIAG forward:MI-EDI=0.0s forward:MI-LON=0.1s forward:MI-MAN=0.0s forward:MI-NYC=0.0s pump:MU-EDI=0.0s pump:MU-LON=0.0s pump:MU-MAN=0.0s pump:MU-NYC=0.0s ticker=0.0s queued:SUB.FR=1 sent=176
+10:24:53.303 MI-EDI    UK  FINISHED FR.P1 at step 32
+10:24:54.253 GRID          FR.P1 steps 1-32 each committed once, run by MI-LON MI-EDI
+10:24:54.253 GRID          PASS FR UK-RESIDENT rows=512 keyhashes=512 withheld=207 digest=71829449634159395 = the unsplit, undisturbed run
+10:24:54.254 GRID          AUDIT MI-EDI (uk-edinburgh, zone UK) was given: FR.P1=UK-RESIDENT
+10:24:54.254 GRID          AUDIT MI-LON (uk-london, zone UK) was given: FR=UK-RESIDENT FR.P1=UK-RESIDENT
+10:24:54.254 GRID          AUDIT MI-MAN (uk-manchester, zone UK) was given: FR.P1=UK-RESIDENT
+10:24:54.255 GRID          AUDIT MI-NYC (us-newyork, zone US) was given: 
+10:24:54.255 GRID          AUDIT UK-RESIDENT items on non-UK MIs: 0; residency refusals at the hub: 1
+EXPECT ok       SPAWN MI-LON incarnation 1: OS process
+EXPECT ok       SPAWN MI-EDI incarnation 1: OS process
+EXPECT ok       crypto foreign.openssl.crypto
+EXPECT ok       KILL MI-LON (by scenario)
+EXPECT ok       PROMOTED: now RUNNING FR.P1
+EXPECT ok       NEW BACKUP for FR.P1
+EXPECT ok       NSH processes: 1 process(es) in this MI (own PID namespace)
+EXPECT ok       PASS FR UK-RESIDENT rows=512 keyhashes=512 withheld=207
+EXPECT ok       REFUSED STORE-PROBE PROBE UK-RESIDENT from PROBE to MI-NYC
+EXPECT ok       AUDIT UK-RESIDENT items on non-UK MIs: 0
+EXPECT-NOT ok   PROMOTED: now RUNNING FR.P1 at epoch 2 from committed step 0
+EXPECT-NOT ok   SECURITY NOTE
+EXPECT-NOT ok   JOB ERROR
+EXPECT-NOT ok   FAIL
+EXPECT-NOT ok   JOB ERROR (default)
+GRID SCENARIO PASS
+MEMORY live MI at step 20, running Cornerman's Fronted step: resident 80 MB (81772 KiB)
+PASS GW14 GW15
+== footprint map: what an MI resides at with each Cornerman element (GW18, GW19)
+FOOTPRINT FpBase 54 MB (55164 KiB)
+FOOTPRINT FpMailSubmit 57 MB (57780 KiB)
+FOOTPRINT FpMailSmtp 78 MB (79104 KiB)
+FOOTPRINT FpService 90 MB (91824 KiB)
+PASS GW18
+FOOTPRINT mail by remote submission saves 21 MB in the MI against the SMTP stack in the MI (element over base: submit 3 MB, SMTP stack 24 MB, service 36 MB)
+PASS GW19
+PASS GW33 (dev1-dev3, GW01-GW19)
+== GW20: the published sources dev4 was written against
+PASS GW20 emulator dev18 and Cornerman dev20 as published
+== build librexxsql.so (oorexx_rexxsql_backend_v0.1.1), as Cornerman's own tests do
+== GW21: no recovery logic, no shell
+PASS GW21 CornermanGridService.cls
+PASS GW21 CgwWorkspace.cls
+== GW25: the request file is gen_requests.rex's
+wrote 36 requests to /tmp/cm-grid.MiEi8L/requests.txt
+== GW22, GW23, GW24: the service outside the grid
+PASS GW22 a changed object is refused: object f.1c9bf4fd4240f8a0e97be6a6a1c56902a77444be for TENANT-A/sessions/a1/concepts.src does not mat
+PASS GW23 two runs: the same 36 replies and the same state after each
+PASS GW24 every reply equals ShCornermanBroker's over one ordinary store folder
+PASS GW25 sessions escalate at round 3; tenants see only their own slots; the expired figure is found
+== GW26-GW30: threads mode, cornerman_service.scn on emulator dev18
+10:27:03.959 MI1       UK  SECURITY GRANT CORNERMAN (CORNERMAN.P1): CgwWorkspace.cls runs outside the MI security manager, granted on the JOB line
+10:27:03.961 MI2       UK  SECURITY GRANT CORNERMAN (CORNERMAN.P1): CgwWorkspace.cls runs outside the MI security manager, granted on the JOB line
+10:27:11.193 MI3       UK  SECURITY GRANT CORNERMAN (CORNERMAN.P1): CgwWorkspace.cls runs outside the MI security manager, granted on the JOB line
+10:27:24.597 MI1       UK  SECURITY GRANT CORNERMAN (CORNERMAN.P1): CgwWorkspace.cls runs outside the MI security manager, granted on the JOB line
+10:27:39.983 GRID          SERVICE OBJECTS CORNERMAN: 34 objects, each at 2 lawful sites with the right digest: 34; admissions 39, counting a destroyed incarnation: 0
+10:27:39.986 GRID          SERVICE CORNERMAN: 36 requests; replies wrong 0, state after a reply wrong 0, UNCERTAIN 0, external effects 0 seen, missing 0, done twice 0
+EXPECT ok       SERVING CORNERMAN.P1 UK-RESIDENT
+EXPECT ok       TRAP CORNERMAN.P1 call r7 phase stored
+EXPECT ok       KILL SITE uk-london
+EXPECT ok       LOADED CORNERMAN.P1
+EXPECT ok       DUPLICATE CORNERMAN.P1 request r26
+EXPECT ok       REFUSED REQ CORNERMAN.P1 UK-RESIDENT from PROBE.MU-NYC
+EXPECT ok       REPAIR complete
+EXPECT ok       counting a destroyed incarnation: 0
+EXPECT ok       PASS CORNERMAN UK-RESIDENT service: 36 requests answered in order
+EXPECT ok       AUDIT UK-RESIDENT items on non-UK MIs: 0
+EXPECT-NOT ok   UNCERTAIN CORNERMAN.P1
+EXPECT-NOT ok   FAIL
+EXPECT-NOT ok   COMMIT REFUSED
+EXPECT-NOT ok   LOAD WAITING
+EXPECT-NOT ok   JOB ERROR (default)
+GRID SCENARIO PASS
+PASS GW26 GW27 GW28 GW29 GW30
+PASS the grid log holds no tenant text
+== GW31: process mode, cornerman_service_processes.scn
+10:29:49.605 GRID          SERVICE CORNERMAN: 36 requests; replies wrong 0, state after a reply wrong 0, UNCERTAIN 0, external effects 0 seen, missing 0, done twice 0
+EXPECT ok       SERVING CORNERMAN.P1 UK-RESIDENT
+EXPECT ok       TRAP CORNERMAN.P1 call r7 phase stored
+EXPECT ok       KILL SITE uk-london
+EXPECT ok       LOADED CORNERMAN.P1
+EXPECT ok       DUPLICATE CORNERMAN.P1 request r26
+EXPECT ok       REFUSED REQ CORNERMAN.P1 UK-RESIDENT from PROBE.MU-NYC
+EXPECT ok       REPAIR complete
+EXPECT ok       counting a destroyed incarnation: 0
+EXPECT ok       PASS CORNERMAN UK-RESIDENT service: 36 requests answered in order
+EXPECT ok       AUDIT UK-RESIDENT items on non-UK MIs: 0
+EXPECT-NOT ok   UNCERTAIN CORNERMAN.P1
+EXPECT-NOT ok   FAIL
+EXPECT-NOT ok   COMMIT REFUSED
+EXPECT-NOT ok   LOAD WAITING
+EXPECT-NOT ok   JOB ERROR (default)
+GRID SCENARIO PASS
+PASS GW31
+PASS GW40 (dev1-dev4, GW01-GW33, on the versions those sections pin)
+== GW34: the published sources dev5 was written against
+PASS GW34 emulator dev20 and Cornerman dev21 as published
+== GW35: dev4's UK scenario on emulator dev20
+/tmp/cm-grid.MiEi8L/uk20.log:10:30:30.979 GRID          SERVICE OBJECTS CORNERMAN: 34 objects, each at 2 lawful sites with the right digest: 34; admissions 39, counting a destroyed incarnation: 0
+/tmp/cm-grid.MiEi8L/uk20.log:10:30:30.980 GRID          SERVICE CORNERMAN: 36 requests; replies wrong 0, state after a reply wrong 0, UNCERTAIN 0, external effects 0 seen, missing 0, done twice 0
+/tmp/cm-grid.MiEi8L/uk20.log:GRID SCENARIO PASS
+/tmp/cm-grid.MiEi8L/uk20-events.log:20261213 10:30:30.979 GRID          SERVICE OBJECTS CORNERMAN: 34 objects, each at 2 lawful sites with the right digest: 34; admissions 39, counting a destroyed incarnation: 0
+/tmp/cm-grid.MiEi8L/uk20-events.log:20261213 10:30:30.980 GRID          SERVICE CORNERMAN: 36 requests; replies wrong 0, state after a reply wrong 0, UNCERTAIN 0, external effects 0 seen, missing 0, done twice 0
+PASS GW35
+== GW36-GW38: Cornerman's US deployment, threads mode
+/tmp/cm-grid.MiEi8L/us.log:10:31:12.695 GRID          SERVICE OBJECTS CORNERMAN: 34 objects, each at 2 lawful sites with the right digest: 34; admissions 39, counting a destroyed incarnation: 0
+/tmp/cm-grid.MiEi8L/us.log:10:31:12.696 GRID          SERVICE CORNERMAN: 36 requests; replies wrong 0, state after a reply wrong 0, UNCERTAIN 0, external effects 0 seen, missing 0, done twice 0
+/tmp/cm-grid.MiEi8L/us.log:10:31:12.710 GRID          AUDIT RELAYS: MU-CHI=1(-) MU-CHI=36(US-RESIDENT); frames through an MU unlawful for their label: 0
+/tmp/cm-grid.MiEi8L/us.log:GRID SCENARIO PASS
+/tmp/cm-grid.MiEi8L/us-events.log:20261213 10:31:12.695 GRID          SERVICE OBJECTS CORNERMAN: 34 objects, each at 2 lawful sites with the right digest: 34; admissions 39, counting a destroyed incarnation: 0
+/tmp/cm-grid.MiEi8L/us-events.log:20261213 10:31:12.696 GRID          SERVICE CORNERMAN: 36 requests; replies wrong 0, state after a reply wrong 0, UNCERTAIN 0, external effects 0 seen, missing 0, done twice 0
+/tmp/cm-grid.MiEi8L/us-events.log:20261213 10:31:12.710 GRID          AUDIT RELAYS: MU-CHI=1(-) MU-CHI=36(US-RESIDENT); frames through an MU unlawful for their label: 0
+PASS GW36 GW37 GW38
+== GW39: process mode, cornerman_service_us_processes.scn
+10:34:08.974 GRID          SERVICE CORNERMAN: 36 requests; replies wrong 0, state after a reply wrong 0, UNCERTAIN 0, external effects 0 seen, missing 0, done twice 0
+EXPECT ok       LABEL US-RESIDENT lawful in US
+EXPECT ok       SERVING CORNERMAN.P1 US-RESIDENT
+EXPECT ok       TRAP CORNERMAN.P1 call r7 phase stored
+EXPECT ok       KILL SITE us-newyork
+EXPECT ok       LOADED CORNERMAN.P1
+EXPECT ok       DUPLICATE CORNERMAN.P1 request r26
+EXPECT ok       REFUSED REQ CORNERMAN.P1 US-RESIDENT from PROBE.MU-LON
+EXPECT ok       REFUSED REQ CORNERMAN.P1 US-RESIDENT from PROBE.MU-FRA
+EXPECT ok       REPAIR complete
+EXPECT ok       counting a destroyed incarnation: 0
+EXPECT ok       PASS CORNERMAN US-RESIDENT service: 36 requests answered in order
+EXPECT ok       AUDIT labelled items on MIs outside their label's zones: 0
+EXPECT ok       frames through an MU unlawful for their label: 0
+EXPECT-NOT ok   UNCERTAIN CORNERMAN.P1
+EXPECT-NOT ok   FAIL
+EXPECT-NOT ok   COMMIT REFUSED
+EXPECT-NOT ok   JOB ERROR (default)
+GRID SCENARIO PASS
+-- GW39 timeline: kills, repair, promotion and loading (process mode)
+10:31:14.665 MU-NYC    US  STORAGE node SN.US-NEWYORK up at us-newyork (incarnation 1)
+10:31:14.666 MU-CHI    US  STORAGE node SN.US-CHICAGO up at us-chicago (incarnation 1)
+10:31:14.719 MU-DAL    US  STORAGE node SN.US-DALLAS up at us-dallas (incarnation 1)
+10:31:14.730 MU-SEA    US  STORAGE node SN.US-SEATTLE up at us-seattle (incarnation 1)
+10:31:14.733 GRID          AT CORNERMAN.P1 call r7 phase stored: KILL SITE @site 8 (trap set; GRID_SEED=37603)
+10:31:38.736 GRID          TRAP CORNERMAN.P1 call r7 phase stored in MI1: firing KILL SITE us-newyork 8
+10:31:38.939 GRID      US  KILL SITE us-newyork (by trap): bulldozer through MU-NYC: gone at once: MI1 SN.US-NEWYORK; 0 frame(s) in flight lost; no shutdown, no checkpoint, no flush
+10:31:38.972 SF.AUTHOR     REPAIR started: objects below 2 sites are being copied to a lawful site that does not hold them
+10:31:44.546 MI2       US  PROMOTED: now RUNNING CORNERMAN.P1 at epoch 2 from committed step 6
+10:31:46.015 GRID      US  REVIVE SITE us-newyork (by rebuild): rebuilt empty: MU-NYC
+10:31:46.017 MU-NYC    US  STORAGE node SN.US-NEWYORK up at us-newyork (incarnation 2)
+10:31:46.101 MU-NYC    US  REVIVE MI1 (site rebuilt): a new incarnation 2, empty
+10:31:49.147 SF.AUTHOR     REPAIR complete: 13 copies made; every object is at 2 sites again
+10:31:54.630 MI2       US  LOADED CORNERMAN.P1: every object the journal points at is read back from the Storage Fabric; 10 objects
+10:32:46.984 GRID          TRAP CORNERMAN.P1 call r26 phase committed in MI2: firing KILL MI2
+10:32:46.987 MU-CHI    US  KILL MI2 (by trap): process gone, no warning
+10:32:52.756 MI3       US  PROMOTED: now RUNNING CORNERMAN.P1 at epoch 3 from committed step 26
+10:33:22.924 MI3       US  LOADED CORNERMAN.P1: every object the journal points at is read back from the Storage Fabric; 26 objects
+20261213 10:31:14.665 MU-NYC    US  STORAGE node SN.US-NEWYORK up at us-newyork (incarnation 1)
+20261213 10:31:14.666 MU-CHI    US  STORAGE node SN.US-CHICAGO up at us-chicago (incarnation 1)
+20261213 10:31:14.719 MU-DAL    US  STORAGE node SN.US-DALLAS up at us-dallas (incarnation 1)
+20261213 10:31:14.730 MU-SEA    US  STORAGE node SN.US-SEATTLE up at us-seattle (incarnation 1)
+20261213 10:31:14.733 GRID          AT CORNERMAN.P1 call r7 phase stored: KILL SITE @site 8 (trap set; GRID_SEED=37603)
+20261213 10:31:38.736 GRID          TRAP CORNERMAN.P1 call r7 phase stored in MI1: firing KILL SITE us-newyork 8
+20261213 10:31:38.939 GRID      US  KILL SITE us-newyork (by trap): bulldozer through MU-NYC: gone at once: MI1 SN.US-NEWYORK; 0 frame(s) in flight lost; no shutdown, no checkpoint, no flush
+20261213 10:31:38.972 SF.AUTHOR     REPAIR started: objects below 2 sites are being copied to a lawful site that does not hold them
+20261213 10:31:44.546 MI2       US  PROMOTED: now RUNNING CORNERMAN.P1 at epoch 2 from committed step 6
+20261213 10:31:46.015 GRID      US  REVIVE SITE us-newyork (by rebuild): rebuilt empty: MU-NYC
+20261213 10:31:46.017 MU-NYC    US  STORAGE node SN.US-NEWYORK up at us-newyork (incarnation 2)
+20261213 10:31:46.101 MU-NYC    US  REVIVE MI1 (site rebuilt): a new incarnation 2, empty
+20261213 10:31:49.147 SF.AUTHOR     REPAIR complete: 13 copies made; every object is at 2 sites again
+20261213 10:31:54.630 MI2       US  LOADED CORNERMAN.P1: every object the journal points at is read back from the Storage Fabric; 10 objects
+20261213 10:32:46.984 GRID          TRAP CORNERMAN.P1 call r26 phase committed in MI2: firing KILL MI2
+20261213 10:32:46.987 MU-CHI    US  KILL MI2 (by trap): process gone, no warning
+20261213 10:32:52.756 MI3       US  PROMOTED: now RUNNING CORNERMAN.P1 at epoch 3 from committed step 26
+20261213 10:33:22.924 MI3       US  LOADED CORNERMAN.P1: every object the journal points at is read back from the Storage Fabric; 26 objects
+EXPECT ok       KILL SITE us-newyork
+EXPECT ok       LOADED CORNERMAN.P1
+EXPECT ok       REPAIR complete
+INFO GW39 LOAD WAITING lines: 0
+PASS GW39
+PASS oorexx_cornerman_grid_witness v0.1-dev5
