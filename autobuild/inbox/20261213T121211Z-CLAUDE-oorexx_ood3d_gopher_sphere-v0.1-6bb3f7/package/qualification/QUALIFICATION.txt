@@ -1,0 +1,23 @@
+ood3d Gopher sphere v0.1 qualification
+======================================
+Architecture: Tom Dyer. Sphere written and qualified by Claude (Opus 5.5), 2026-12-13.
+Required engine: LLM Gopher v0.21-dev1+
+
+Authoring toolchain:
+- packages/llm_gopher_v0.21-dev1 of animatedads/alchemy (Sphere Editor): create, put, evidence, validate, lint, package
+- sphere_authoring_sphere_v0.3 (read before writing: start, provenance, qualify-version-deliver)
+
+Primary provenance:
+- oorexx_ood3d_v0.1.0-dev1.zip
+  git archive of the package tree at animatedads/alchemy commit 20b3ab11a1f6d7183db9a1ac79f710e2ae626f6b,
+  path autobuild/inbox/20261213T120853Z-CLAUDE-oorexx_ood3d-v0.1.0-dev1-5af970/package
+  SHA-256 d7db092d8738e6a6538f31880b3e6e335f2c2c900b5b6241de8fdcc5928b87d1
+  Every cited line range was checked against the files of that archive.
+
+Steps (each run on 2026-12-13, ooRexx 5.3.0 trunk e7bb62f built from source):
+1. gopher sphere edit validate ood3d            VALID
+2. gopher sphere edit lint ood3d                no findings once tests/ and qualification/ exist
+3. rexx tests/check_sphere.rex .                PASS: 10 JSON documents, 6 articles with evidence, start_here ops.ood3d.start
+3a. gopher sphere edit put corpus ood3d.facts   48 records, one for each statement of the articles (search reads them)
+4. gopher sphere edit package ood3d             PACKAGED
+5. sh tests/run.sh (resolve, load, context, three searches through Gopher)   PASS OOD3D GOPHER SPHERE v0.1

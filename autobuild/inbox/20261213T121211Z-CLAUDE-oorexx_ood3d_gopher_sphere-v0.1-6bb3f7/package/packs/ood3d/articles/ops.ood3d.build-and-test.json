@@ -1,0 +1,40 @@
+{
+  "kind": "article",
+  "id": "ops.ood3d.build-and-test",
+  "version": "0.1",
+  "sphere": "ood3d",
+  "title": "Build and test ood3d",
+  "summary": "From the package directory: rexx scene-test.rex tests the scene class headless (23 checks). rexx tools/ood3dbuild.rex native builds and runs tests/t_core_egl.c, which draws the core on Mesa GLES3 through EGL with no display and checks pixels and picks (18 checks). rexx tools/ood3dbuild.rex wasm compiles the core with Emscripten into build/ood3d-wasm.js and writes dist/ood3d.cls and dist/ood3dScene.cls. tests/ood/t3d01_views is the browser test for ooDialog/WASM's tools/oodtest.py: two views of one scene, picks, a hide, and pixel checks. Results on 13 Dec 2026: scene 23 of 23 on ooRexx trunk e7bb62f; native 18 of 18 on Mesa 25.2.8 llvmpipe. The browser test is waiting on Emscripten on the workstation. Windows has not been tested: no Windows machine.",
+  "authority": "implementation-record",
+  "invariants": [
+    "Run the Boston Crab pitfall lint (rexx_pitfalls.rex) on changed ooRexx before any test run.",
+    "sokol is vendored in vendor/sokol at the commit in vendor/sokol/COMMIT. Do not take a newer one without rerunning every test.",
+    "The headless EGL test needs EGL and GLESv2 headers. On openSUSE these are not installed by default, so Autobuild runs only the manifest and scene tests."
+  ],
+  "procedure": [
+    "rexx scene-test.rex",
+    "EGL_PLATFORM=surfaceless rexx tools/ood3dbuild.rex native",
+    "rexx tools/ood3dbuild.rex wasm   (needs ~/emsdk or $EMSDK)",
+    "python3 tools/oodtest.py --tree <ood3d>/dist <ood3d>/tests/ood/t3d01_views.rex   (from an ooDialog/WASM checkout)"
+  ],
+  "provenance": [
+    {
+      "artifact": "oorexx_ood3d_v0.1.0-dev1.zip",
+      "sha256": "d7db092d8738e6a6538f31880b3e6e335f2c2c900b5b6241de8fdcc5928b87d1",
+      "member": "tools/ood3dbuild.rex",
+      "line_start": 1,
+      "line_end": 30,
+      "claim": "The build tool and its targets.",
+      "note": "git archive of the package tree in animatedads/alchemy commit 20b3ab1 (Autobuild submission 20261213T120853Z-CLAUDE-oorexx_ood3d-v0.1.0-dev1-5af970)"
+    },
+    {
+      "artifact": "oorexx_ood3d_v0.1.0-dev1.zip",
+      "sha256": "d7db092d8738e6a6538f31880b3e6e335f2c2c900b5b6241de8fdcc5928b87d1",
+      "member": "tests/t_core_egl.c",
+      "line_start": 1,
+      "line_end": 40,
+      "claim": "The headless core test.",
+      "note": "git archive of the package tree in animatedads/alchemy commit 20b3ab1 (Autobuild submission 20261213T120853Z-CLAUDE-oorexx_ood3d-v0.1.0-dev1-5af970)"
+    }
+  ]
+}
