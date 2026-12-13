@@ -1,0 +1,71 @@
+{
+  "kind": "article",
+  "id": "ops.brand.estate-qualification",
+  "version": "0.2",
+  "sphere": "brand-interaction-stack",
+  "title": "Estate qualification and accepted emulator baseline",
+  "summary": "Brand estate qualification now targets receiver-accepted Grid Emulator dev20. Narrative Directive dev5 never reached Brand/Grid semantics in Autobuild because its exact-r13938 runtime gate refused the runner's r13762; dev6 rebases the same runtime source onto dev20 without weakening that gate.",
+  "authority": "project-authoritative",
+  "invariants": [
+    "Every split ooRexx package must explicitly require classes in its own scope.",
+    "Exact ooRexx r13938 remains a qualification requirement for the current Narrative Directive line.",
+    "Grid Emulator dev20 is accepted; dev21 is not accepted because its Autobuild receipt is FAIL.",
+    "A runtime-gate failure is a qualification failure, not a Brand semantic verdict.",
+    "The synthetic probe is non-production, uses no live customer data, grants no publication authority and performs no external dispatch.",
+    "Grid owns replay, placement, residency and epoch fencing; Brand does not invent a parallel replication mechanism."
+  ],
+  "procedure": [
+    "Qualify against packages/rexxos_grid_emulator_v0.1-dev20 until a later Grid receipt passes.",
+    "Require exact r13938 before direct or estate semantic tests.",
+    "If the runner exposes another revision, fail closed and record the environment mismatch.",
+    "Promote estate readiness only from a receiver-owned PASS receipt for the exact Brand candidate."
+  ],
+  "accepted_grid": {
+    "version": "0.1-dev20",
+    "receipt": "20261212T135513Z-CLAUDE-grid-emulator-dev20-fvey-ac45a1",
+    "status": "PASS",
+    "tree_sha256": "3a6d75500e8e3ba99633a2c4d04af93f9424218c11b703fc2bb858aa5ca56388"
+  },
+  "newer_grid_candidate": {
+    "version": "0.1-dev21",
+    "receipt": "20261213T112233Z-CLAUDE-grid-emulator-dev21-platform-06065f",
+    "status": "FAIL"
+  },
+  "brand_dev5": {
+    "receipt": "20261212T105900Z-CHATGPT-brand-narrative-directive-dev5-1e8170",
+    "status": "FAIL",
+    "manifest": "PASS",
+    "runner_runtime": "r13762",
+    "required_runtime": "r13938",
+    "direct_brand_tests_run": false,
+    "estate_grid_scenario_run": false
+  },
+  "brand_dev6": {
+    "submission": "20261213T132000Z-CHATGPT-brand-narrative-directive-dev6-dev20",
+    "ready_commit": "bf2df89c61aba54506b0d7e866a8377102be70cd",
+    "status": "RECEIPT_PENDING_AT_SPHERE_AUTHORING",
+    "estate_target": "0.1-dev20"
+  },
+  "provenance": [
+    {
+      "artifact": "github:animatedads/alchemy@main",
+      "member": "autobuild/receipts/20261212T135513Z-CLAUDE-grid-emulator-dev20-fvey-ac45a1.json",
+      "claim": "Accepted Grid dev20 PASS."
+    },
+    {
+      "artifact": "github:animatedads/alchemy@main",
+      "member": "autobuild/receipts/20261213T112233Z-CLAUDE-grid-emulator-dev21-platform-06065f.json",
+      "claim": "Grid dev21 candidate FAIL."
+    },
+    {
+      "artifact": "github:animatedads/alchemy@main",
+      "member": "autobuild/results/20261212T111403Z-b7e0e6b7e82e-66fb3fc3/result.json",
+      "claim": "Brand dev5 manifest PASS; both runtime/estate gates FAIL before semantics."
+    },
+    {
+      "artifact": "github:animatedads/alchemy@bf2df89c61aba54506b0d7e866a8377102be70cd",
+      "member": "autobuild/inbox/20261213T132000Z-CHATGPT-brand-narrative-directive-dev6-dev20/package/qualification/autobuild_runtime.sh",
+      "claim": "Dev6 exact-r13938 gate and accepted dev20 estate target."
+    }
+  ]
+}

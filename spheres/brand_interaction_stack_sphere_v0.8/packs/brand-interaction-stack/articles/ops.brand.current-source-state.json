@@ -1,0 +1,141 @@
+{
+  "kind": "article",
+  "id": "ops.brand.current-source-state",
+  "version": "0.4",
+  "sphere": "brand-interaction-stack",
+  "title": "Current source state versus executable qualification",
+  "summary": "Current Git contains accepted, failed and source-only Brand artifacts. Receiver-owned Autobuild receipts are authoritative for acceptance; source presence, manual publication and newer candidate names are not.",
+  "authority": "project-authoritative",
+  "invariants": [
+    "packages/ presence on main is not qualification evidence.",
+    "A source candidate newer than an accepted package does not supersede it until qualification/acceptance evidence exists.",
+    "The Sep-2 roll-up remains the last whole-stack executable baseline recorded here, not the current repository snapshot.",
+    "Autobuild FAIL at a runtime gate is not evidence that Brand semantics failed; it is evidence that qualification did not run.",
+    "Exact ooRexx r13938 remains a fail-closed requirement for the Narrative Directive current qualification line.",
+    "Grid Emulator dev20 is the accepted estate baseline; dev21 is a failed candidate.",
+    "NO_DISPATCH and publication authority NONE remain invariant for Brand Narrative Directive."
+  ],
+  "procedure": [
+    "Read receiver-owned receipts on main before promoting any status.",
+    "Use accepted Grid Emulator dev20 for current Brand estate qualification until a later Grid candidate passes.",
+    "Do not use Rasen Falcon index freshness as a substitute for Git receipt evidence."
+  ],
+  "manual_publication": {
+    "commit": "99f4a1b03b353c21e0f0dfa21fc873299d12055d",
+    "record": "autobuild/manual-publication/2026-10-23.json",
+    "status": "NOT_AUTOBUILD_QUALIFIED",
+    "tests_run": false,
+    "receipts_written": false
+  },
+  "producer_v01": {
+    "api": "structured.utterance.producer/0.1",
+    "version": "0.1",
+    "submission_id": "20261023T174500Z-CHATGPT-structured-utterance-producer-v01-3583dc",
+    "receipt_status": "PASS",
+    "artifact_tree_sha256": "9ea3b9f7c35833cd2dba48a497d97ac68a92c4b400b929f6a595ff968373152e"
+  },
+  "producer_v02_dev1": {
+    "path": "packages/structured_utterance_producer_v0.2-dev1",
+    "commit": "c4ebebcb0fc71e8a953e5946397460419597b41d",
+    "status": "SUPERSEDED_BEFORE_QUALIFICATION",
+    "superseded_by": "packages/structured_utterance_producer_v0.2-dev2"
+  },
+  "producer_v02_dev2": {
+    "path": "packages/structured_utterance_producer_v0.2-dev2",
+    "commit": "faa81c230408c8954ded7669a3d0e57fee246ac0",
+    "api": "structured.utterance.producer/0.1",
+    "payload_schema": "structured.utterance.production-result/0.1",
+    "status": "SOURCE_CANDIDATE_NOT_ACCEPTED",
+    "test_request": "REQ-00002161",
+    "autobuilder": "LIVE",
+    "accepted_receipt": "NONE_FOUND_AS_OF_2026-12-13"
+  },
+  "brand_intervention_v021": {
+    "path": "packages/brand_intervention_v0.2.1",
+    "api": "brand.intervention/0.2",
+    "submission_id": "20261023T180500Z-CHATGPT-brand-intervention-v021-jp03",
+    "receipt_status": "FAIL",
+    "result": "manifest PASS; suite returned rc=159"
+  },
+  "brand_narrative_directive_v01_dev5": {
+    "api": "brand.narrative.directive/0.1",
+    "submission_id": "20261212T105900Z-CHATGPT-brand-narrative-directive-dev5-1e8170",
+    "ready_commit": "ff44407b7048d295bf2aac620becc769ab42869a",
+    "receipt_status": "FAIL",
+    "manifest_status": "PASS",
+    "failure_stage": "RUNTIME_VERSION_GATE",
+    "runner_runtime": "ooRexx 5.3.0 r13762",
+    "required_runtime": "ooRexx 5.3.0 r13938",
+    "brand_semantic_tests_run": false,
+    "estate_scenario_run": false,
+    "dispatch": "NO_DISPATCH",
+    "publication_authority": "NONE"
+  },
+  "brand_narrative_directive_v01_dev6": {
+    "api": "brand.narrative.directive/0.1",
+    "submission_id": "20261213T132000Z-CHATGPT-brand-narrative-directive-dev6-dev20",
+    "package_commit": "623d34344cb5ca4fc3123386468206afcaa40880",
+    "ready_commit": "bf2df89c61aba54506b0d7e866a8377102be70cd",
+    "status": "SUBMITTED_RECEIPT_PENDING_AT_SPHERE_AUTHORING",
+    "runtime_source": "BYTE_IDENTICAL_TO_DEV5",
+    "estate_target": "rexxos_grid_emulator_v0.1-dev20",
+    "required_runtime": "ooRexx 5.3.0 r13938",
+    "dispatch": "NO_DISPATCH",
+    "publication_authority": "NONE"
+  },
+  "estate": {
+    "accepted_grid": "rexxos_grid_emulator_v0.1-dev20",
+    "accepted_grid_receipt": "20261212T135513Z-CLAUDE-grid-emulator-dev20-fvey-ac45a1",
+    "accepted_grid_status": "PASS",
+    "newer_grid_candidate": "rexxos_grid_emulator_v0.1-dev21",
+    "newer_grid_receipt": "20261213T112233Z-CLAUDE-grid-emulator-dev21-platform-06065f",
+    "newer_grid_status": "FAIL"
+  },
+  "sphere_v07": {
+    "submission_id": "20261212T110715Z-CHATGPT-brand-interaction-sphere-v07-dev5",
+    "receipt_status": "PASS",
+    "published_tree": "spheres/brand_interaction_stack_sphere_v0.7"
+  },
+  "index_state": {
+    "rasen_falcon_git_commit_observed": "bc2527a71280",
+    "github_main_commit_observed": "872932c5896d1652e40208540f0858bda091fccc",
+    "note": "Rasen Falcon index lag was observed; receipt evidence on Git main controls acceptance claims."
+  },
+  "provenance": [
+    {
+      "artifact": "github:animatedads/alchemy@main",
+      "member": "autobuild/receipts/20261023T174500Z-CHATGPT-structured-utterance-producer-v01-3583dc.json",
+      "claim": "Structured Utterance Producer v0.1 PASS."
+    },
+    {
+      "artifact": "github:animatedads/alchemy@main",
+      "member": "autobuild/receipts/20261023T180500Z-CHATGPT-brand-intervention-v021-jp03.json",
+      "claim": "Brand Intervention v0.2.1 FAIL."
+    },
+    {
+      "artifact": "github:animatedads/alchemy@main",
+      "member": "autobuild/receipts/20261212T105900Z-CHATGPT-brand-narrative-directive-dev5-1e8170.json",
+      "claim": "Narrative Directive dev5 FAIL."
+    },
+    {
+      "artifact": "github:animatedads/alchemy@main",
+      "member": "autobuild/results/20261212T111403Z-b7e0e6b7e82e-66fb3fc3/logs/02-r13938-runtime.stdout.txt",
+      "claim": "Autobuild runner reported r13762 and exact-r13938 gate refused."
+    },
+    {
+      "artifact": "github:animatedads/alchemy@main",
+      "member": "autobuild/receipts/20261212T135513Z-CLAUDE-grid-emulator-dev20-fvey-ac45a1.json",
+      "claim": "Grid Emulator dev20 PASS/published."
+    },
+    {
+      "artifact": "github:animatedads/alchemy@main",
+      "member": "autobuild/receipts/20261213T112233Z-CLAUDE-grid-emulator-dev21-platform-06065f.json",
+      "claim": "Grid Emulator dev21 FAIL."
+    },
+    {
+      "artifact": "github:animatedads/alchemy@bf2df89c61aba54506b0d7e866a8377102be70cd",
+      "member": "autobuild/inbox/20261213T132000Z-CHATGPT-brand-narrative-directive-dev6-dev20/ready.json",
+      "claim": "Narrative Directive dev6 immutable submission."
+    }
+  ]
+}
