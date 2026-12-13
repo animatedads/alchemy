@@ -1,0 +1,21 @@
+{
+  "kind": "article",
+  "id": "cw.evidence",
+  "version": "0.2",
+  "sphere": "crypto-wasm",
+  "title": "Evidence: tests and measurements",
+  "summary": "On ooRexx 5.3.0/WASM (oorexxwasm 0.2.5) under Node 22: RFC vector self-test; the desktop equivalence suites (SHA, expensive ops incl. RSA-2048 generation, SipHash 144 comparisons + 8 concurrent activities, SHA-256 stream with fallback) with only installer and provider id changed; 4 threads x 20 calls all answered by the provider and checked against pure ooRexx; an end-to-end program. Chrome 158 Web Worker: loader and module PASS. Speed-ups over pure ooRexx/WASM through crypto.cls: SipHash 64 B ~30x, SHA-256 1 KiB ~1700x, Ed25519 sign ~6000-10000x, RSA-2048 modexp ~360-530x. Per-call floor ~100-250 us is js.cls plus broker. Workstation (CODEX-PC, REQ-00011407, 13 Dec 2026): package and runtime hashes verified; Node suite rc 0; t_crypto_wasm_browser.rex inside Josep Maria Blasco's browser runtime (saved build 1cfdc6870a36, sha256 90eaf00c...) in HeadlessChrome 148, crossOriginIsolated true: RESULT PASS, every operation answered by the WASM provider, byteMode HEX, RSA-2048 generate 0.58 s. Autobuild (13 Dec 2026, receipt 20261213T143358Z-CLAUDE-oorexx-crypto-wasm-v0.1-dev2-f6fe48): manifest and the full suite PASS on the build host in 33.7 s against packages/oorexxwasm_v0.2.5, published to packages/oorexx_crypto_wasm_v0.1-dev2.",
+  "authority": "development-source-evidence",
+  "invariants": [
+    "Timings were taken on a 2-core cloud workspace with about +-30% run-to-run noise."
+  ],
+  "provenance": [
+    {
+      "artifact": "packages/oorexx_crypto_wasm_v0.1-dev2",
+      "member": "README.md",
+      "autobuild_receipt": "autobuild/receipts/20261213T143358Z-CLAUDE-oorexx-crypto-wasm-v0.1-dev2-f6fe48.json",
+      "result": "autobuild/results/20261213T143528Z-ba811b44322c-7dfabf07/result.json",
+      "tree_sha256": "ba811b44322c935457d005b5d8681977c7802f13e6109ade3566df3a9f84f432"
+    }
+  ]
+}

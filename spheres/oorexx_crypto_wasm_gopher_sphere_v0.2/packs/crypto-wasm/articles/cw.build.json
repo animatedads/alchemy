@@ -1,0 +1,22 @@
+{
+  "kind": "article",
+  "id": "cw.build",
+  "version": "0.2",
+  "sphere": "crypto-wasm",
+  "title": "Build: reproducible from pinned sources",
+  "summary": "native/build_crypto_wasm.sh builds OpenSSL 4.1.1 (commit e6d19b7) with the jedisct1/openssl-wasm recipe (commit 73f0cf14) and Zig 0.17.1 for wasm32-freestanding (lime1+simd128, no-asm), then links crypto_wasm.c and crypto_compat.c. SOURCE_DATE_EPOCH is the OpenSSL commit time; no build path enters the module. Two clean builds in different directories produced the same module (sha256 93319e7c3bab81d7...). The module imports only WASI random_get and clock_time_get. Size 2.3 MB, about 0.79 MB gzip.",
+  "authority": "development-source-evidence",
+  "invariants": [
+    "Only the base (browser-safe) libcrypto is used; the wide-arithmetic build does not run in V8 or JavaScriptCore.",
+    "The desktop runs OpenSSL 3; deterministic results are byte-identical across the two by test."
+  ],
+  "provenance": [
+    {
+      "artifact": "packages/oorexx_crypto_wasm_v0.1-dev2",
+      "member": "README.md",
+      "autobuild_receipt": "autobuild/receipts/20261213T143358Z-CLAUDE-oorexx-crypto-wasm-v0.1-dev2-f6fe48.json",
+      "result": "autobuild/results/20261213T143528Z-ba811b44322c-7dfabf07/result.json",
+      "tree_sha256": "ba811b44322c935457d005b5d8681977c7802f13e6109ade3566df3a9f84f432"
+    }
+  ]
+}

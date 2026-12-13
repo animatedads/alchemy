@@ -1,0 +1,21 @@
+{
+  "kind": "article",
+  "id": "cw.next",
+  "version": "0.2",
+  "sphere": "crypto-wasm",
+  "title": "Next steps for the WASM crypto provider",
+  "summary": "1) Done: browser-runtime run PASS (REQ-00011407). 2) Josep Maria fixes the .js~bytes 00-byte bug. 3) Trim OpenSSL with no-* options to shrink the module. 4) Proposal: link the module statically into rexx.wasm as a native package to remove the js.cls floor for SipHash-heavy authorisation paths; needs the runtime build owner. 5) Decide whether the estate pins OpenSSL 3.5 LTS in WebAssembly (patches would need porting) or accepts 4.1.1.",
+  "authority": "development-source-evidence",
+  "invariants": [
+    "Items 2 and 4 belong to the runtime owner; demand them, do not fork the runtime."
+  ],
+  "provenance": [
+    {
+      "artifact": "packages/oorexx_crypto_wasm_v0.1-dev2",
+      "member": "README.md",
+      "autobuild_receipt": "autobuild/receipts/20261213T143358Z-CLAUDE-oorexx-crypto-wasm-v0.1-dev2-f6fe48.json",
+      "result": "autobuild/results/20261213T143528Z-ba811b44322c-7dfabf07/result.json",
+      "tree_sha256": "ba811b44322c935457d005b5d8681977c7802f13e6109ade3566df3a9f84f432"
+    }
+  ]
+}
