@@ -1,0 +1,26 @@
+{
+  "schema": "alchemy.autobuild.integration/0.3",
+  "package": {
+    "name": "oorexx_ood3d",
+    "version": "0.1.0-dev2",
+    "kind": "oorexx"
+  },
+  "tests": [
+    {
+      "name": "manifest",
+      "argv": ["sha256sum", "--check", "--quiet", "MANIFEST.sha256"],
+      "timeout_seconds": 30
+    },
+    {
+      "name": "scene",
+      "argv": ["rexx", "scene-test.rex"],
+      "timeout_seconds": 60
+    }
+  ],
+  "publish": {
+    "tree": {
+      "source": ".",
+      "path": "packages/oorexx_ood3d_v0.1.0-dev2"
+    }
+  }
+}

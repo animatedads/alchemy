@@ -1,0 +1,17 @@
+oorexx_ood3d v0.1.0-dev2 qualification
+Architecture: Tom Dyer. Code and qualification: Claude (Opus 5.5), 2026-12-13.
+Runtime here: ooRexx 5.3.0 trunk e7bb62f built from source; Mesa 25.2.8 llvmpipe; Qt 6.4.2 (Ubuntu); Xvfb.
+
+1. rexx scene-test.rex                                   23 passed, 0 failed
+2. rexx tools/ood3dbuild.rex native (EGL_PLATFORM=surfaceless)
+   tests/t_core_egl.c on GLES3                           18 passed, 0 failed  (out_scene.png, out_top.png, out_wire.png)
+3. rexx tools/ood3dbuild.rex qt                          libood3dqt.so built
+4. tests/ood/t3d01_views.rex on ooDialog's Qt6 renderer (animatedads/oorexx branch oodialog-qt6-v0.23, oodqt
+   built here), staged as tools/OodQtTest.cls stages a test, QT_QPA_PLATFORM=xcb under xvfb-run, steps
+   played by oodqt: output equals t3d01_views.expect line for line, apart from the X runtime warning and
+   oodqt's own step lines. Screenshot t3d01_qt.png.
+   The Qt kit's harness itself was not run here: it needs oorexx_logging_stream_target, which is not on
+   alchemy main.
+5. Boston Crab rexx_pitfalls.rex (bostoncrab v0.61) on every ooRexx file: no pitfalls.
+
+Not run: the WASM build (Emscripten is being installed on the workstation), Windows (no Windows machine).
