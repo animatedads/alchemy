@@ -1,0 +1,6 @@
+<!doctype html><meta charset="utf-8"><title>crypto_wasm worker test</title><pre id="o">running</pre>
+<script>
+const w = new Worker('worker.js');
+w.onmessage = (m) => { document.getElementById('o').textContent = m.data.join('\n'); window.RESULT = m.data; };
+w.onerror = (e) => { window.RESULT = ['ERROR worker ' + e.message]; };
+</script>

@@ -1,0 +1,42 @@
+{
+  "schema": "alchemy.autobuild.integration/0.3",
+  "package": {
+    "name": "oorexx_crypto_wasm",
+    "version": "0.1-dev2",
+    "kind": "oorexx"
+  },
+  "working_directory": ".",
+  "environment": {
+    "set": {
+      "OOREXXWASM": "${REPO_ROOT}/packages/oorexxwasm_v0.2.5",
+      "CRYPTO_SRC": "${REPO_ROOT}/packages/oorexx_crypto_v0.8.6/src",
+      "RUNTIME_REFERENCE_SRC": "${REPO_ROOT}/packages/runtime_reference_v0.4/src"
+    }
+  },
+  "tests": [
+    {
+      "name": "manifest",
+      "argv": [
+        "sha256sum",
+        "--check",
+        "--quiet",
+        "MANIFEST.sha256"
+      ],
+      "timeout_seconds": 60
+    },
+    {
+      "name": "crypto_wasm_suites",
+      "argv": [
+        "sh",
+        "tests/run_tests.sh"
+      ],
+      "timeout_seconds": 1800
+    }
+  ],
+  "publish": {
+    "tree": {
+      "source": ".",
+      "path": "packages/oorexx_crypto_wasm_v0.1-dev2"
+    }
+  }
+}
