@@ -1,0 +1,95 @@
+09:06:56.205 GRID          CLOCK REAL source HOST:grid-emulator (UNVERIFIED), now 1797152816-1797152817 POSIX
+09:06:56.205 GRID          scenario split.scn, crypto provider foreign.openssl.crypto
+09:06:56.205 LON       UK  MU up at uk-london
+09:06:56.206 MAN       UK  MU up at uk-manchester
+09:06:56.206 EDI       UK  MU up at uk-edinburgh
+09:06:56.206 BRI       UK  MU up at uk-bristol
+09:06:56.206 NYC       US  MU up at us-newyork
+09:06:56.261 MI-L1     UK  ALIVE at uk-london in LON, incarnation 1, service address MI.MI-L1, crypto foreign.openssl.crypto
+09:06:56.323 MI-M1     UK  ALIVE at uk-manchester in MAN, incarnation 1, service address MI.MI-M1, crypto foreign.openssl.crypto
+09:06:56.374 MI-E1     UK  ALIVE at uk-edinburgh in EDI, incarnation 1, service address MI.MI-E1, crypto foreign.openssl.crypto
+09:06:56.425 MI-B1     UK  ALIVE at uk-bristol in BRI, incarnation 1, service address MI.MI-B1, crypto foreign.openssl.crypto
+09:06:56.474 MI-U1     US  ALIVE at us-newyork in NYC, incarnation 1, service address MI.MI-U1, crypto foreign.openssl.crypto
+09:06:57.811 SUB.FN    UK  SUBMIT NelsonScanJob over 14 rows as UK-RESIDENT in 2 parts, from uk-london, to placer MI-L1
+09:06:57.913 MI-L1     UK  PLACE FN.P1 UK-RESIDENT live MI-L1 (uk-london) backup MI-E1 (uk-edinburgh)
+09:06:57.913 MI-L1     UK  PLACE FN.P2 UK-RESIDENT live MI-B1 (uk-bristol) backup MI-M1 (uk-manchester)
+09:06:57.915 MI-L1     UK  RUNNING FN.P1 UK-RESIDENT (7 steps), backup MI-E1
+09:06:57.930 MI-M1     UK  BACKUP  FN.P2 UK-RESIDENT for MI-B1 at epoch 1, holding state, running nothing
+09:06:58.013 MI-B1     UK  RUNNING FN.P2 UK-RESIDENT (7 steps), backup MI-M1
+09:06:58.014 NYC       US  REFUSED STORE-PROBE PROBE UK-RESIDENT from PROBE to MI-U1 (us-newyork, zone US): residency
+09:06:58.030 MI-E1     UK  BACKUP  FN.P1 UK-RESIDENT for MI-L1 at epoch 1, holding state, running nothing
+09:06:59.035 MI-L1     UK  FINISHED FN.P1 at step 7
+09:06:59.347 MI-B1     UK  FINISHED FN.P2 at step 7
+09:06:59.548 GRID          FN.P1 steps 1-7 each committed once, run by MI-L1
+09:06:59.549 GRID          FN.P2 steps 1-7 each committed once, run by MI-B1
+09:06:59.549 GRID          PASS FN UK-RESIDENT NELSON records=14 restrict=8 review=6 gaps=4 release=0 IDENTITY=1 CUSTOMER=0 GOVID=1 MEDID=0 FINANCIAL=1 CREDENTIAL=1 MEDICAL=2 MEDICAL_TOPIC=1 GENETIC=1 EMPLOYMENT=0 LEGAL=0 SPECIAL=0 LOCATION=1 POLICY_INSTRUCTION=1 SECURITY_MARKING=0 INSTRUMENT=0 INTELLIGENCE_TOPIC=0 = the unsplit, undisturbed run
+09:06:59.549 GRID          AUDIT MI-B1 (uk-bristol, zone UK) was given: FN.P2=UK-RESIDENT
+09:06:59.549 GRID          AUDIT MI-E1 (uk-edinburgh, zone UK) was given: FN.P1=UK-RESIDENT
+09:06:59.550 GRID          AUDIT MI-L1 (uk-london, zone UK) was given: FN=UK-RESIDENT FN.P1=UK-RESIDENT
+09:06:59.550 GRID          AUDIT MI-M1 (uk-manchester, zone UK) was given: FN.P2=UK-RESIDENT
+09:06:59.550 GRID          AUDIT MI-U1 (us-newyork, zone US) was given: 
+09:06:59.550 GRID          AUDIT UK-RESIDENT items on non-UK MIs: 0; residency refusals at the hub: 1
+09:06:59.550 GRID          AUDIT SPLIT: commits at an epoch older than one already committed: 0
+EXPECT ok       PASS FN UK-RESIDENT NELSON records=14 restrict=8 review=6 gaps=4 release=0
+EXPECT ok       AUDIT UK-RESIDENT items on non-UK MIs: 0
+EXPECT-NOT ok   JOB ERROR
+EXPECT-NOT ok   FAIL
+EXPECT-NOT ok   synthetic-secret
+EXPECT-NOT ok   73796E7468657469632D736563726574
+EXPECT-NOT ok   JOB ERROR (default)
+GRID SCENARIO PASS
+09:07:00.671 GRID          CLOCK REAL source HOST:grid-emulator (UNVERIFIED), now 1797152820-1797152821 POSIX
+09:07:00.671 GRID          scenario failover.scn, crypto provider foreign.openssl.crypto
+09:07:00.672 LON       UK  MU up at uk-london
+09:07:00.672 MAN       UK  MU up at uk-manchester
+09:07:00.672 EDI       UK  MU up at uk-edinburgh
+09:07:00.672 BRI       UK  MU up at uk-bristol
+09:07:00.673 CAR       UK  MU up at uk-cardiff
+09:07:00.673 NYC       US  MU up at us-newyork
+09:07:00.680 LON           Queue Fabric listener up for MI-L1
+09:07:00.683 LON       UK  SPAWN MI-L1 incarnation 1: OS process 783224, memory ceiling 128 MB
+09:07:00.689 MAN           Queue Fabric listener up for MI-M1
+09:07:00.690 MAN       UK  SPAWN MI-M1 incarnation 1: OS process 783230, memory ceiling 128 MB
+09:07:00.696 EDI           Queue Fabric listener up for MI-E1
+09:07:00.698 EDI       UK  SPAWN MI-E1 incarnation 1: OS process 783236, memory ceiling 128 MB
+09:07:00.750 NYC           Queue Fabric listener up for MI-U1
+09:07:00.753 NYC       US  SPAWN MI-U1 incarnation 1: OS process 783243, memory ceiling 128 MB
+09:07:00.950 MI-L1     UK  ALIVE at uk-london in LON, incarnation 1, service address MI.MI-L1, crypto foreign.openssl.crypto
+09:07:00.952 MI-M1     UK  ALIVE at uk-manchester in MAN, incarnation 1, service address MI.MI-M1, crypto foreign.openssl.crypto
+09:07:00.974 MI-U1     US  ALIVE at us-newyork in NYC, incarnation 1, service address MI.MI-U1, crypto foreign.openssl.crypto
+09:07:01.056 MI-E1     UK  ALIVE at uk-edinburgh in EDI, incarnation 1, service address MI.MI-E1, crypto foreign.openssl.crypto
+09:07:06.755 SUB.FN    UK  SUBMIT NelsonScanJob over 14 rows as UK-RESIDENT in 1 parts, from uk-london, to placer MI-L1
+09:07:07.025 MI-L1     UK  PLACE FN.P1 UK-RESIDENT live MI-L1 (uk-london) backup MI-E1 (uk-edinburgh)
+09:07:07.056 NYC       US  REFUSED STORE-PROBE PROBE UK-RESIDENT from PROBE to MI-U1 (us-newyork, zone US): residency
+09:07:07.092 MI-E1     UK  BACKUP  FN.P1 UK-RESIDENT for MI-L1 at epoch 1, holding state, running nothing
+09:07:07.255 MI-L1     UK  RUNNING FN.P1 UK-RESIDENT (14 steps), backup MI-E1
+09:07:07.557 LON       UK  KILL MI-L1 (by scenario): process gone, no warning
+09:07:13.171 MI-E1     UK  NO HEARTBEAT from MI-L1 for 5.8s: down
+09:07:13.192 MI-E1     UK  PROMOTED: now RUNNING FN.P1 at epoch 2 from committed step 1
+09:07:13.298 MI-E1     UK  NEW BACKUP for FN.P1 on MI-M1 (uk-manchester), baseline sent at step 1
+09:07:13.317 MI-U1     US  NO HEARTBEAT from MI-L1 for 5.8s: down
+09:07:13.368 MI-M1     UK  NO HEARTBEAT from MI-L1 for 5.8s: down
+09:07:13.501 MI-M1     UK  BACKUP  FN.P1 UK-RESIDENT for MI-E1 at epoch 2, holding state, running nothing
+09:07:13.539 MI-M1     UK  <- BASELINE FN.P1 from MI-E1, state at step 1, backup is up
+09:07:13.620 MI-E1     UK  PAIRED FN.P1 with backup MI-M1 (uk-manchester)
+09:07:13.640 MI-M1     UK  NOT PROMOTED FN.P1: the live MI-L1 is down, but the current backup is MI-E1, not this MI
+09:07:16.094 GRID          DIAG forward:MI-E1=0.0s forward:MI-L1=0.1s forward:MI-M1=0.0s forward:MI-U1=0.0s pump:EDI=0.0s pump:LON=0.0s pump:MAN=0.0s pump:NYC=0.0s ticker=0.0s queued:SUB.FN=1 sent=95
+09:07:17.149 MI-E1     UK  FINISHED FN.P1 at step 14
+09:07:17.311 GRID          FN.P1 steps 1-14 each committed once, run by MI-L1 MI-E1
+09:07:17.312 GRID          PASS FN UK-RESIDENT NELSON records=14 restrict=8 review=6 gaps=4 release=0 IDENTITY=1 CUSTOMER=0 GOVID=1 MEDID=0 FINANCIAL=1 CREDENTIAL=1 MEDICAL=2 MEDICAL_TOPIC=1 GENETIC=1 EMPLOYMENT=0 LEGAL=0 SPECIAL=0 LOCATION=1 POLICY_INSTRUCTION=1 SECURITY_MARKING=0 INSTRUMENT=0 INTELLIGENCE_TOPIC=0 = the unsplit, undisturbed run
+09:07:17.312 GRID          AUDIT MI-E1 (uk-edinburgh, zone UK) was given: FN.P1=UK-RESIDENT
+09:07:17.312 GRID          AUDIT MI-L1 (uk-london, zone UK) was given: FN=UK-RESIDENT FN.P1=UK-RESIDENT
+09:07:17.312 GRID          AUDIT MI-M1 (uk-manchester, zone UK) was given: FN.P1=UK-RESIDENT
+09:07:17.312 GRID          AUDIT MI-U1 (us-newyork, zone US) was given: 
+09:07:17.312 GRID          AUDIT UK-RESIDENT items on non-UK MIs: 0; residency refusals at the hub: 1
+09:07:17.312 GRID          AUDIT RELAYS: BRI=7(UK-RESIDENT) CAR=62(UK-RESIDENT) NYC=1(-); frames through an MU unlawful for their label: 0
+09:07:17.312 GRID          AUDIT SPLIT: commits at an epoch older than one already committed: 0
+EXPECT ok       PASS FN UK-RESIDENT NELSON records=14 restrict=8 review=6 gaps=4 release=0
+EXPECT ok       PROMOTED: now RUNNING FN.P1
+EXPECT ok       AUDIT UK-RESIDENT items on non-UK MIs: 0
+EXPECT-NOT ok   JOB ERROR
+EXPECT-NOT ok   FAIL
+EXPECT-NOT ok   synthetic-secret
+EXPECT-NOT ok   73796E7468657469632D736563726574
+EXPECT-NOT ok   JOB ERROR (default)
+GRID SCENARIO PASS
