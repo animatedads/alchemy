@@ -1,0 +1,22 @@
+--- orig/QueueXtpSessionService.cls	2026-12-13 14:35:31.850857617 +0000
++++ patched/QueueXtpSessionService.cls	2026-12-13 14:37:56.529967074 +0000
+@@ -16,8 +16,8 @@
+  * Progress lines go to STDERR in the grid's "QF XTP ..." form, which the unit journal keeps.
+  */
+ ::class QueueXtpSessionService public
+-::attribute served get
+-::attribute refused get
++::attribute served get unguarded
++::attribute refused get unguarded
+ ::attribute carrier get
+ ::method init
+   expose listeners carrierOf service handler requestMs replyMs maxRequest stopFlag served refused clock carrier minimumProtection
+@@ -42,7 +42,7 @@
+   end
+   if listeners~items = 0 then raise syntax 88.900 array('Queue XTP session service: no listen route')
+ 
+-::method stop
++::method stop unguarded
+   expose stopFlag
+   stopFlag = .true
+ 
