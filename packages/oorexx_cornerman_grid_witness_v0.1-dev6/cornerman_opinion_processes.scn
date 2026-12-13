@@ -1,0 +1,68 @@
+# cornerman_opinion_processes.scn -- the same as cornerman_opinion_us.scn on one OS process per MI (GW47); only the
+# Autobuild host can pass it.
+# oorexx_cornerman_grid_witness v0.1-dev6.  Architecture: Tom Dyer (REQ-00011259 A and B).  Written by Claude (Opus 5.5),
+# Cornerman chat, 13 Dec 2026.  Cornerman v0.1-dev22 (ASYNC opinion.send, receive, ShRequestIds) and emulator v0.1-dev20,
+# both unchanged.  The 46 requests of cornerman_requests_opinion.txt: dev4's 36, then quote A (r37-r41) and quote B
+# (r42-r46).  Faults: dev4's or dev5's two, and a third: the live is killed at r44, quote B's send, after the outside
+# world confirmed its effect and before its result is journalled (phase executed).  r44 is answered UNCERTAIN and is
+# not sent again; r45, the provider's answer for B, is then refused NOT_DISPATCHED (the reference, which leaves
+# UNCERTAIN requests out, gives the same).  Quote A's send is the other effect, seen once.
+LABEL US-RESIDENT US
+MODE processes noshell memory 512
+MU MU-NYC us-newyork
+MU MU-CHI us-chicago
+MU MU-DAL us-dallas
+MU MU-SEA us-seattle
+MU MU-BOS us-boston
+MU MU-LON uk-london
+MU MU-FRA de-frankfurt
+MI MI1 MU-NYC
+MI MI2 MU-CHI
+MI MI3 MU-DAL
+MI MI4 MU-SEA
+MI MI5 MU-LON
+MI MI6 MU-FRA
+STORAGE MU-NYC
+STORAGE MU-CHI
+STORAGE MU-DAL
+STORAGE MU-SEA
+LINK MU-NYC MU-CHI
+LINK MU-NYC MU-DAL
+LINK MU-NYC MU-SEA
+LINK MU-CHI MU-DAL
+LINK MU-CHI MU-SEA
+LINK MU-DAL MU-SEA
+LINK MU-BOS MU-CHI
+LINK MU-LON MU-NYC
+LINK MU-LON MU-CHI
+LINK MU-FRA MU-NYC
+LINK MU-FRA MU-LON
+SERVICE CORNERMAN us-newyork CornermanGridService.cls CornermanGridService cornerman_requests_opinion.txt US-RESIDENT client=MU-BOS grant=CgwWorkspace.cls
+AT CORNERMAN.P1 r7:stored KILL SITE @site 8
+AT CORNERMAN.P1 r26:committed KILL @live
+AT CORNERMAN.P1 r44:executed KILL @live
+AFTER 4 PROBE-CALL CORNERMAN MU-LON
+AFTER 4 PROBE-CALL CORNERMAN MU-FRA
+TIMEOUT 600
+EXPECT LABEL US-RESIDENT lawful in US
+EXPECT SERVING CORNERMAN.P1 US-RESIDENT
+EXPECT TRAP CORNERMAN.P1 call r7 phase stored
+EXPECT KILL SITE us-newyork
+EXPECT LOADED CORNERMAN.P1
+EXPECT DUPLICATE CORNERMAN.P1 request r26
+EXPECT UNCERTAIN CORNERMAN.P1 request r44
+EXPECT REPLY CORNERMAN r44: UNCERTAIN
+EXPECT 1 UNCERTAIN, not repeated; no external effect twice
+EXPECT REFUSED REQ CORNERMAN.P1 US-RESIDENT from PROBE.MU-LON
+EXPECT REFUSED REQ CORNERMAN.P1 US-RESIDENT from PROBE.MU-FRA
+EXPECT REPAIR complete
+EXPECT counting a destroyed incarnation: 0
+EXPECT PASS CORNERMAN US-RESIDENT service: 46 requests answered in order
+EXPECT AUDIT labelled items on MIs outside their label's zones: 0
+EXPECT frames through an MU unlawful for their label: 0
+EXPECT-NOT FAIL
+EXPECT-NOT COMMIT REFUSED
+# No EXPECT-NOT LOAD WAITING here, unlike the threads-mode file.  The first host run (20261213T101052Z) logged
+# LOAD WAITING once: two faults about 10 s apart, and in process mode the repair after the first had not finished
+# when the second live was promoted.  The emulator documents that wait as lawful (offline, not lost, emu.servicestore)
+# and the acceptance stayed clean.  run_tests.sh prints the kill, repair and load timeline for this run.
