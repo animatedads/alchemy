@@ -1,0 +1,40 @@
+#!/usr/bin/env bash
+# Host test launcher, not MI application code.
+set -euo pipefail
+ROOT=$(cd "$(dirname "$0")/.." && pwd)
+: "${REPO_ROOT:?accepted estate checkout required}"
+P="$REPO_ROOT/packages"
+EMU="$P/rexxos_grid_emulator_v0.1-dev22"
+WORK=$(mktemp -d)
+a= b=
+cleanup() {
+  for pid in "$a" "$b"; do
+    if [[ -n "$pid" ]]; then kill "$pid" 2>/dev/null || true; wait "$pid" 2>/dev/null || true; fi
+  done
+  rm -rf "$WORK"
+}
+trap cleanup EXIT
+export GRID_XTP_NATIVE_DIR="$WORK/xtp-native"
+XLIB=$("$EMU/bin/grid-xtp-native")
+export LD_LIBRARY_PATH="$XLIB:$P/oorexx_foreign_runtime_v0.22.6/build:$P/oorexx_crypto_v0.8.6/native:${LD_LIBRARY_PATH:-}"
+export REXX_PATH="$ROOT/src:$P/oorexx_queue_fabric_producer_proof_v0.1-dev2/src:$P/oorexx_queue_fabric_v0.9-dev11/src:$EMU/src:$P/oorexx_xtp_v0.1-dev38/rexx:$P/oorexx_socket_provider/src:$P/oorexx_crypto_v0.8.6/src:$P/runtime_reference_v0.4/src:$P/oorexx_foreign_runtime_v0.22.6/rexx:$P/alchemy_objects_v0.8/src:$P/oorexx_access_permissions_v0.2/src:$P/institutional_policy_v0.8/src:$P/security_effect_v0.14/src:$(dirname "$(command -v rexx)")"
+export GRID_QF_CARRIER=xtp-udp
+test "$(git hash-object "$EMU/src/QueueXtpListener.cls")" = 02e5f1b3b693bd4a3a99475c5c1946918154088f
+test "$(git hash-object "$EMU/src/ObjectQueueXTPTransport.cls")" = 719ecef92d1bc88ec67bf05f190471b25aa7e287
+KEY=$(od -An -tx1 -N32 /dev/urandom | tr -d ' \n')
+test "${#KEY}" = 64
+mkdir "$WORK/run"
+timeout -k 2 120 rexx "$ROOT/tests/producer_task.rex" "A B $KEY $WORK/run" >"$WORK/a.log" 2>&1 &
+a=$!
+timeout -k 2 120 rexx "$ROOT/tests/producer_task.rex" "B A $KEY $WORK/run" >"$WORK/b.log" 2>&1 &
+b=$!
+set +e
+wait "$a"; ra=$?; a=
+wait "$b"; rb=$?; b=
+set -e
+cat "$WORK/a.log" "$WORK/b.log"
+test "$ra" = 0 && test "$rb" = 0
+grep -E '^PASS XTP producer proof A checks= *[0-9]+$' "$WORK/a.log"
+grep -E '^PASS XTP producer proof B checks= *[0-9]+$' "$WORK/b.log"
+grep -q $'\t4\tudp\t127.0.0.1:' "$WORK/run/routes.tsv"
+echo 'PASS native XTP/UDP two-task durable producer attribution'

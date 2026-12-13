@@ -1,0 +1,81 @@
+{
+  "artifact_path": "autobuild/artifacts/oorexx_queue_fabric_xtp_producer_qualification/0.1-dev1/b2179411b8d95f39dacd625c959994121f50b1050685cabbc66e32436f4d535a.zip",
+  "package": {
+    "kind": "oorexx",
+    "name": "oorexx_queue_fabric_xtp_producer_qualification",
+    "version": "0.1-dev1"
+  },
+  "published_tree": "packages/oorexx_queue_fabric_xtp_producer_qualification_v0.1-dev1",
+  "run": {
+    "elapsed_ms": 29029.801,
+    "ended_at": "2026-12-13T14:35:23.568Z",
+    "started_at": "2026-12-13T14:34:54.538Z"
+  },
+  "run_id": "20261213T143454Z-b2179411b8d9-3f478e80",
+  "runner": {
+    "started_at": "2026-12-10T20:18:18.276Z",
+    "started_ns": 1796933898276598063
+  },
+  "schema": "alchemy.autobuild.result/0.5",
+  "source": {
+    "arrival_ns": null,
+    "ctime_ns": null,
+    "filename": null,
+    "kind": "git-branch",
+    "mtime_ns": null,
+    "sha256": "b2179411b8d95f39dacd625c959994121f50b1050685cabbc66e32436f4d535a",
+    "size": 6265,
+    "source_branch": "autobuild-submit/20261213T141100Z-CHATGPT-qf-xtp-producer-dev1-6bca9a",
+    "source_commit": "2081d81563699e12b8975b7599855c3e8758277d",
+    "source_path": "autobuild/inbox/20261213T141100Z-CHATGPT-qf-xtp-producer-dev1-6bca9a/package",
+    "source_ref": "refs/remotes/origin/autobuild-submit/20261213T141100Z-CHATGPT-qf-xtp-producer-dev1-6bca9a",
+    "submission_id": "20261213T141100Z-CHATGPT-qf-xtp-producer-dev1-6bca9a",
+    "tree_sha256": "b2179411b8d95f39dacd625c959994121f50b1050685cabbc66e32436f4d535a"
+  },
+  "status": "PASS",
+  "tests": [
+    {
+      "argv": [
+        "sha256sum",
+        "-c",
+        "MANIFEST.sha256"
+      ],
+      "elapsed_ms": 6.382,
+      "ended_at": "2026-12-13T14:34:54.546Z",
+      "environment": {
+        "ALCHEMY_PACKAGE_ROOT": "/home/hc3/alchemy-autobuild/staging/run-5m3knj4n",
+        "ALCHEMY_REPO_ROOT": "/home/hc3/alchemy-autobuild/repo",
+        "PATH": "/opt/oorexx-5.3.0-beta-17d0d8c/bin:/home/hc3/.local/bin:/home/hc3/.local/share/../bin:/home/hc3/.local/bin:/usr/local/bin:/usr/bin:/bin",
+        "REXX_PATH": null
+      },
+      "name": "manifest",
+      "returncode": 0,
+      "started_at": "2026-12-13T14:34:54.539Z",
+      "status": "PASS",
+      "stderr_path": "autobuild/results/20261213T143454Z-b2179411b8d9-3f478e80/logs/01-manifest.stderr.txt",
+      "stdout_path": "autobuild/results/20261213T143454Z-b2179411b8d9-3f478e80/logs/01-manifest.stdout.txt",
+      "timed_out": false
+    },
+    {
+      "argv": [
+        "bash",
+        "tests/run_native.sh"
+      ],
+      "elapsed_ms": 29014.736,
+      "ended_at": "2026-12-13T14:35:23.561Z",
+      "environment": {
+        "ALCHEMY_PACKAGE_ROOT": "/home/hc3/alchemy-autobuild/staging/run-5m3knj4n",
+        "ALCHEMY_REPO_ROOT": "/home/hc3/alchemy-autobuild/repo",
+        "PATH": "/opt/oorexx-5.3.0-beta-17d0d8c/bin:/home/hc3/.local/bin:/home/hc3/.local/share/../bin:/home/hc3/.local/bin:/usr/local/bin:/usr/bin:/bin",
+        "REXX_PATH": null
+      },
+      "name": "native-xtp-two-task-producer-proof-recovery",
+      "returncode": 0,
+      "started_at": "2026-12-13T14:34:54.546Z",
+      "status": "PASS",
+      "stderr_path": "autobuild/results/20261213T143454Z-b2179411b8d9-3f478e80/logs/02-native-xtp-two-task-producer-proof-recovery.stderr.txt",
+      "stdout_path": "autobuild/results/20261213T143454Z-b2179411b8d9-3f478e80/logs/02-native-xtp-two-task-producer-proof-recovery.stdout.txt",
+      "timed_out": false
+    }
+  ]
+}
