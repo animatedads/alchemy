@@ -1,0 +1,33 @@
+Structured Utterance Producer v0.2-dev3 validation state
+=======================================================
+Date: 2026-12-13
+API: structured.utterance.producer/0.1
+Payload schema: structured.utterance.production-result/0.1
+Status: IMMUTABLE AUTOBUILD CANDIDATE; exact-r13938 evidence tracked separately.
+
+Scope
+-----
+dev3 is a qualification/admission successor to dev2, not a domain redesign.
+It preserves dev2's sequential nil-sensitive public guards, produce(plan),
+producePayload(plan), FLATTENED_REPLY_INSUFFICIENT boundary and external
+Structured Response envelope ownership.
+
+Current dependency evidence
+---------------------------
+- ooRexx Crypto v0.8.6 receipt 20261208T232143Z-CHATGPT-oorexx-crypto-v0.8.6-7a4bda: PASS and published.
+- Structured Utterance v0.3, Interaction Event v0.3, Alchemy Objects v0.8 and Runtime Registry v0.14 remain the integration line.
+- Crypto v0.8.7 is not selected because its 20261212 receipt is FAIL.
+
+dev3 repairs
+------------
+- build VERSION 0.2-dev3;
+- generation STRUCTURED-UTTERANCE-PRODUCER-V0.2-DEV3;
+- Runtime Registry regression expects that exact generation;
+- integration pins Crypto v0.8.6 and publishes the accepted tree as packages/structured_utterance_producer_v0.2-dev3;
+- stale “Autobuilder offline” statements removed.
+
+Acceptance
+----------
+Receiver-owned manifest + complete suite PASS is required for this exact tree.
+Exact ooRexx 5.3.0 r13938 execution remains additional evidence and is not
+inferred from Autobuild if its runner reports a different interpreter revision.
