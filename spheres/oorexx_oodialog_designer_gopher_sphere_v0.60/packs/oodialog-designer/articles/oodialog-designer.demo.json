@@ -1,0 +1,31 @@
+{
+  "kind": "article",
+  "id": "oodialog-designer.demo",
+  "sphere": "oodialog-designer",
+  "version": "0.1",
+  "section": "integration",
+  "title": "The demo: the studio on the page, oodserve.mjs over HTTPS, and the bundle tools/demo.rex makes",
+  "authority": "project-artifact",
+  "summary": "Designer v0.66 (docs/DEMO.md). studio.html runs oodstudio.rex (the designer written in ooDialog itself) under ooDialog/WASM: ood/ files plus the tree tools/wiretree.rex lays out into site/studio (designer classes, plugins, estate files), listed in site/studio-files.json (build.rex routine studioFiles), all put under /home/rexx/studio; an Output button shows the program's console. index.html links designer.html, studio.html and samples/oodialog.html when present. oodserve.mjs is Josep Maria Blasco's serve.mjs (ooRexx/WASM web 0.2.5, Apache 2.0, kept as its licence) with --tls (self-signed X.509 built with node:crypto at start, SAN localhost + --name + the machine's IPv4 addresses, 7 days, key in memory only, never disk or argv), --name and --log (one stdout line a request; the journal under systemd). The reason for --tls: ooRexx/WASM refuses to start without cross-origin isolation, and browsers isolate only secure contexts (https or http://localhost); plain http from another machine fails ('ooRexx/WASM needs a cross-origin isolated page'). tools/demo.rex DESIGNER_ROOT ESTATE OODIALOG_WASM_DIR OUT (oorexx_logging progress) packs OUT/ooddemo.tar.gz: the built site, a built ooDialog/WASM site as samples/ (refused if not built), start.sh (installs nodejs with dnf if missing, firewalld runtime port, transient systemd unit ooddemo running oodserve --tls --name --log) and README.txt. Deployed by Tom on newyork1.rasenfalcon.com:8080 (ed209m) on 2026-12-13 and announced on oorexx-devel; works in Chromium (dztest studio and tls) and Firefox (Tom); Safari untried. The serve.mjs the build copies from the runtime is unchanged.",
+  "invariants": [
+    "The runtime's serve.mjs is Josep Maria Blasco's and is not modified; the designer's server is its own file, oodserve.mjs, with the changes stated in it.",
+    "The TLS key exists only in the server's memory."
+  ],
+  "topics": [
+    "demo",
+    "wasm",
+    "tls",
+    "studio",
+    "oodserve"
+  ],
+  "related": [
+    "oodialog-designer.business-rules",
+    "oodialog-designer.tabs"
+  ],
+  "provenance": {
+    "package": "packages/oorexx_oodialog_designer_v0.66",
+    "branch": "animatedads/oorexx oodialog-designer f39abf9",
+    "written_by": "Claude (Opus 5.5)",
+    "date": "2026-12-13"
+  }
+}
