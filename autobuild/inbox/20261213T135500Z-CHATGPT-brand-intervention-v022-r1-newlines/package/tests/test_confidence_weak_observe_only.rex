@@ -5,7 +5,9 @@ pop=.BrandJourneyPopulation~new('confidence-weak')
 call assertTrue pop~configureSourceProvenance('ANALYTICS_STORE','NOSQLSERVER_V077','JOURNEY','ALL_ELIGIBLE','OPAQUE_JOURNEY_ID','JOURNEY_ID')~ok,'source provenance'
 b=.BrandJourneyPopulationAggregateBucket~new('b','2026-08-01T00:00:00Z','2026-08-20T23:59:59Z','UNRESOLVED_SUPPORT','HIGH_SASS','CANCELLATION',1000,20,25,1,'TONE-V8','STYLE-05','PROC-9','MODEL-7',86400)
 b~addSupportPoint('BRAND_JOURNEY:POPULATION_OBSERVATION:S'); b~addCounterPoint('BRAND_JOURNEY:POPULATION_OBSERVATION:C'); call assertTrue b~seal~ok,'bucket'; call assertTrue pop~addBucket(b)~ok,'add bucket'; call assertTrue pop~seal~ok,'population'
-c=.BrandJourneyCohortDefinition~new('c','CURRENT','UNRESOLVED_SUPPORT','2026-08-01T00:00:00Z','2026-08-20T23:59:59Z',20,'HIGH_SASS','CANCELLATION',86400,'TONE-V8','STYLE-05','PROC-9','MODEL-7')\ncall assertTrue c~configureSelectionProvenance('ALL_SUPPORT_V2','SUPPORT_SCOPE_V2','OUT_OF_SCOPE_V2','CANCELLATION_EVENT_V1')~ok,'selection provenance'\ncall assertTrue c~seal~ok,'cohort'
+c=.BrandJourneyCohortDefinition~new('c','CURRENT','UNRESOLVED_SUPPORT','2026-08-01T00:00:00Z','2026-08-20T23:59:59Z',20,'HIGH_SASS','CANCELLATION',86400,'TONE-V8','STYLE-05','PROC-9','MODEL-7')
+call assertTrue c~configureSelectionProvenance('ALL_SUPPORT_V2','SUPPORT_SCOPE_V2','OUT_OF_SCOPE_V2','CANCELLATION_EVENT_V1')~ok,'selection provenance'
+call assertTrue c~seal~ok,'cohort'
 t=.BrandEvidenceThreshold~new('CONFIDENCE-GATE',1000,25,20,1,14,1,1.25,80,95,.true,.true,100,0,0,.true)
 a=.BrandJourneyPopulationAnalyzer~new; ar=a~analyze(pop,c,t); call assertTrue ar~ok,'analysis'; ass=ar~value~assessment
 call assertTrue ass~statisticalSufficient,'size/time gate passes'
