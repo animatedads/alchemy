@@ -1,0 +1,73 @@
+{
+ "id": "cgw.opinion",
+ "kind": "article",
+ "sphere": "cornerman-grid-witness",
+ "section": "service",
+ "version": "0.1-dev6",
+ "title": "dev6: GW32 witnessed: Cornerman's outside call as a resident service (sent once, answered as a new request, UNCERTAIN never twice)",
+ "authority": "architecture Tom Dyer (REQ-00011259 A and B); coding and writing Claude (Opus 5.5), Cornerman chat",
+ "summary": "Tom Dyer approved REQ-00011259 A and B (13 Dec 2026 11:22, scratch ID keys only); Cornerman v0.1-dev22 implements them (cornerman.async). GW41-GW48 sealed in REQ-00011319 before the code; Cornerman dev22 and emulator dev20 unchanged. With CGW_IDKEY set (a scratch test key) CgwWorkspace runs Cornerman in ASYNC mode with an ShRequestIds source keyed by it and the request's RID; effects is EXTERNAL for OPINION.SEND only; a dispatched send makes one world~send to PROVIDER.<provider> carrying the request body, never a key or header (the local world refuses one that does) (GW42). cornerman_requests_opinion.txt (gen_opinion_requests.rex): dev4's 36 requests, then quote A (r37-r41: prepare, the user's confirm, send, the provider's answer, status) and quote B (r42-r46); dev4's and dev5's files and scenarios unchanged. Outside the grid: two runs equal, every reply equal to a plain broker's; with r44 left out, as the reference leaves an UNCERTAIN request out, quote B's answer is refused NOT_DISPATCHED and nothing is recorded (GW44, GW45). cornerman_opinion.scn (UK), cornerman_opinion_us.scn (US) and cornerman_opinion_processes.scn (US, one OS process per MI) add a third fault: the live is killed at r44, quote B's send, after the outside world confirmed its effect and before its result is journalled. On the host, process mode: MI3 killed at 13:35:53, MI1 PROMOTED from step 43 and answered r44 UNCERTAIN (its external effect may or may not have happened and is not repeated), LOADED 36 objects. Acceptance in all three: 46 requests; replies wrong 0, state after a reply wrong 0, UNCERTAIN 1, external effects 2 seen, missing 0, done twice 0. Autobuild run 20261213T132201Z-91a1811283a7-ba4b559a: PASS GW01-GW48, every process-mode scenario included. Not claimed: a client that sends an UNCERTAIN quote again would dispatch it a second time, because the service's state does not hold the lost dispatch; only the egress can refuse a quote ID it has already sent (asked of the provider gateway, ChatGPT, REQ-00011363).",
+ "invariants": [
+  "An outside call leaves at most once; after a lost live it is UNCERTAIN, never repeated",
+  "An effect never carries a provider key or a header",
+  "A late answer to a dispatch the service does not hold is refused, never recorded"
+ ],
+ "provenance": [
+  {
+   "artifact": "autobuild/receipts/20261213T130223Z-CLAUDE-cornerman-grid-witness-dev6-opinion-c3ba92.json",
+   "sha256": "95f3c0568e6caf480d46bb356bf032120787f16333a6dd46c07edc7b2bde5b54"
+  },
+  {
+   "artifact": "packages/oorexx_cornerman_grid_witness_v0.1-dev6/CornermanGridService.cls",
+   "sha256": "d930f4efcd86b4763f7c1c2f3845523138c315f3b806149d95cbb8cc680139ba"
+  },
+  {
+   "artifact": "packages/oorexx_cornerman_grid_witness_v0.1-dev6/CgwWorkspace.cls",
+   "sha256": "0c1e1832e0f4e5aa0591f6a9bfc25bbe781e6f8cb1b1cf68a507572be4606c0b"
+  },
+  {
+   "artifact": "packages/oorexx_cornerman_grid_witness_v0.1-dev6/gen_opinion_requests.rex",
+   "sha256": "1589486751fdd09da8c49725826bb596d3a21e0cd11a931b0313fdef628a83ba"
+  },
+  {
+   "artifact": "packages/oorexx_cornerman_grid_witness_v0.1-dev6/cornerman_requests_opinion.txt",
+   "sha256": "1b1032f3458d217ae3748701d2952c4aedbc762371baa89f7ca7b62cdc89b320"
+  },
+  {
+   "artifact": "packages/oorexx_cornerman_grid_witness_v0.1-dev6/cornerman_opinion.scn",
+   "sha256": "e28a9c50666dd74d27c48055e534aafe308f04d39e0dc187b13cc8d14018671c"
+  },
+  {
+   "artifact": "packages/oorexx_cornerman_grid_witness_v0.1-dev6/cornerman_opinion_us.scn",
+   "sha256": "a6c40b68a74b10e478b28d43b9d76fcae5b8b09d8498780843bd1a0a7b24af18"
+  },
+  {
+   "artifact": "packages/oorexx_cornerman_grid_witness_v0.1-dev6/cornerman_opinion_processes.scn",
+   "sha256": "1a48188000995c8a81e5a14bebbdcfa3449e1962438a85d3d0fb6ddf928ae63a"
+  },
+  {
+   "artifact": "packages/oorexx_cornerman_grid_witness_v0.1-dev6/service_local.rex",
+   "sha256": "522041197b02459a7b06fb4782ab9c4fea7bd4eb66bde93ded1a3234fbb88378"
+  },
+  {
+   "artifact": "packages/oorexx_cornerman_grid_witness_v0.1-dev6/run_tests.sh",
+   "sha256": "56a9b03f3889eec2527cea03379088e4873484280751bf23b2604c985bbcc183"
+  },
+  {
+   "artifact": "packages/oorexx_cornerman_grid_witness_v0.1-dev6/EXPECTATIONS.txt",
+   "sha256": "dab87f993133ba0b6a71d4156d2b645879558df68b24a161e2a1047ad8372374"
+  },
+  {
+   "artifact": "packages/oorexx_cornerman_grid_witness_v0.1-dev6/README.md",
+   "sha256": "d63a05ed5c0a187c31b421c72df2c620be2feb0c118c0b0c75beb2d0a2a0c7f9"
+  }
+ ],
+ "related": [
+  "cgw.us",
+  "cgw.service",
+  "cgw.limits"
+ ],
+ "procedure": [
+  "REPO_ROOT=/path/to/estate bash run_tests.sh"
+ ]
+}

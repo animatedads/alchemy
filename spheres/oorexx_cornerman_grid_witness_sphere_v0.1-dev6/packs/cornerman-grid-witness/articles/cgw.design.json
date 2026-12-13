@@ -1,0 +1,34 @@
+{
+ "id": "cgw.design",
+ "section": "design",
+ "title": "Design: the Fronted step as a grid job, working data in Memory Fabric",
+ "summary": "Tom Dyer, 9 Dec 2026: MIs stay small; working data goes to Memory Fabric, and Memory Fabric is tested with the testing tool (the grid emulator). The host witness makes a synthetic UK sheet (512 rows, fixed seed, no real person; name and email IDENTIFIER, dob and postcode QUASI, notes and spend KEEP; some notes carry the row's own email or name). It puts the rows (32 pages of 4096 bytes) and Cornerman's handle map (256 bucket pages; keyhash = HMAC-SHA-512 over mapping and identifier tuple, as ShFronted~handleFor; handles from ShFronted~handle) into one native MemoryBlockBag. macKey is a scratch key from ShKeyVault~randomHex, made per run. FrontedGridJob reads one row page a step and the map pages it needs through the witness, which attaches to the bag as the calling MI (name and incarnation), reads and detaches, and refuses any reader outside the UK (FAIL_NON_UK_READER). For each row the job builds the model-facing row with Cornerman's own rules: handle; dob and postcode coarsened by ShFronted~coarsen; notes and spend withheld by ShFronted~mustWithhold when they carry an identifier or a detector finding. A step returns rows, mapped, missing, withheld and a digest (sum of the first 12 hex digits of SHA-256 of each output row). The witness is trusted test code, after ChatGPT's memory_fabric_grid_witness dev2; it is not a zone book, a vault or a service.",
+ "invariants": [
+  "No raw row, identifier, handle or key leaves the witness or the job except as counts and digests",
+  "macKey goes to UK readers only",
+  "Every crypto answer is foreign.openssl.crypto"
+ ],
+ "procedure": [
+  "Read FrontedGridJob.cls, then cornerman_grid_witness.rex"
+ ],
+ "related": [
+  "cgw.run",
+  "cgw.limits"
+ ],
+ "provenance": [
+  {
+   "artifact": "packages/oorexx_cornerman_grid_witness_v0.1-dev2/FrontedGridJob.cls",
+   "sha256": "e99656f29f6f08ccd0b44561a280be55b3ef45dbca1adfddaa1e2677a2a17b7b",
+   "claim": "the job"
+  },
+  {
+   "artifact": "packages/oorexx_cornerman_grid_witness_v0.1-dev2/cornerman_grid_witness.rex",
+   "sha256": "91745b48dc1a4112302510c18f96f848b7bed102d20d0e9834d236d61e282ebf",
+   "claim": "the host witness, SMOKE and audit"
+  }
+ ],
+ "kind": "article",
+ "sphere": "cornerman-grid-witness",
+ "version": "0.1-dev2",
+ "authority": "architecture Tom Dyer; coding and writing Claude (Opus 5.5), Cornerman chat, 10 Dec 2026"
+}

@@ -1,0 +1,53 @@
+{
+ "id": "cgw.us",
+ "kind": "article",
+ "sphere": "cornerman-grid-witness",
+ "section": "service",
+ "version": "0.1-dev5",
+ "title": "dev5: Cornerman's own US deployment as a resident service (emulator dev20)",
+ "authority": "architecture Tom Dyer; coding and writing Claude (Opus 5.5), Cornerman chat",
+ "summary": "Cornerman runs on newyork1; dev4 had to run it as a UK deployment because emulator dev18 knew only UK-RESIDENT. The grid chat's emulator dev20 makes labels zone sets a scenario may declare (emu.labels), so cornerman_service_us.scn declares LABEL US-RESIDENT US. GW34-GW40 sealed in REQ-00011131 before the code; emulator dev20 and Cornerman dev21 unchanged; the service class, workspace and 36 requests are dev4's. The live starts in New York; storage at four US MUs; the Boston client links to Chicago only, so every client frame crosses a relay MU. New York destroyed at r7 between stored and journalled: Chicago PROMOTED from committed step 6, LOADED 10 objects, ran r7 again; Chicago killed after journalling r26: Dallas PROMOTED from step 26, LOADED 26 objects, r26 DUPLICATE. Calls from London and Frankfurt REFUSED at the hub; AUDIT labelled items outside their zones 0; all 36 client frames through Chicago, 0 through an MU unlawful for US-RESIDENT; 34 objects at 2 lawful sites. Acceptance: replies wrong 0, state after a reply wrong 0, UNCERTAIN 0. dev4's UK scenario also passes unchanged on dev20 (GW35). Autobuild run 20261213T102406Z-c935eb1ce96d-54ef9d3a: PASS GW01-GW40, both process-mode scenarios included; in process mode the second takeover's LOADED took 30 s after promotion. Before that, run 20261213T101052Z-f948cde9bf12-7b41f21f FAILED GW39 on a scenario line of mine, not on a sealed expectation: EXPECT-NOT LOAD WAITING (the new live logged LOAD WAITING once, then loaded; acceptance clean). The emulator documents that wait as lawful (offline, not lost). The process-mode file drops that line and GW39 now prints the kill, repair and load timeline. The cause in the failed run is NOT confirmed: the passing run shows repair complete 58 s before the second kill and no wait; a second fault before repair completes fits the failed run but was not observed. The package README states that cause as fact; that is corrected here and in the next package. dev6 correction, with data (run 20261213T132201Z-91a1811283a7-ba4b559a, GW39, GRID_SEED=9199): LOAD WAITING recurred, and the printed timeline refutes the \"second fault before repair\" idea: REPAIR complete at 13:29:30, the MI-only kill at 13:30:04, MI3 PROMOTED 13:30:10, LOAD WAITING (2 objects on no standing node) at 13:30:28, LOADED 1.6 s later; acceptance clean. The cause is the grid chat's to find (REQ-00011371).",
+ "invariants": [
+  "Cornerman's US deployment never places, stores or relays a US-RESIDENT item outside the US",
+  "A wait for an object is reported, not hidden; the acceptance decides correctness",
+  "A cause is stated only when the log shows it"
+ ],
+ "provenance": [
+  {
+   "artifact": "autobuild/receipts/20261213T102206Z-CLAUDE-cornerman-grid-witness-dev5-us-r2-99b1ce.json",
+   "sha256": "ee45941ea6a9b45643d8ffbe046c4c5c9892c29a855481bf1d770eb268759de4"
+  },
+  {
+   "artifact": "packages/oorexx_cornerman_grid_witness_v0.1-dev5/cornerman_service_us.scn",
+   "sha256": "97ecf2b61b946d2cd7cdcdf9353337d755cd04c387b50c4d61d8a9113528e9e6"
+  },
+  {
+   "artifact": "packages/oorexx_cornerman_grid_witness_v0.1-dev5/cornerman_service_us_processes.scn",
+   "sha256": "dfbc5f8b032a72a83287c754cb3166b3d29e7b80c9c4ecb91cb30dc0116a06d1"
+  },
+  {
+   "artifact": "packages/oorexx_cornerman_grid_witness_v0.1-dev5/run_tests.sh",
+   "sha256": "93a12f4057d8531c4d86a4ed60de70a9bf0a8e8c919e9585336375223cd31c3c"
+  },
+  {
+   "artifact": "packages/oorexx_cornerman_grid_witness_v0.1-dev5/EXPECTATIONS.txt",
+   "sha256": "07e297642839f91469f54bbd26a6525c955d15c4032a13e4dd32699bf6d8b28e"
+  },
+  {
+   "artifact": "packages/oorexx_cornerman_grid_witness_v0.1-dev5/README.md",
+   "sha256": "eaf65d822f6a898a36641a7de5afdf660aa77d4b7950c6a9f7e413e3e46523b3"
+  },
+  {
+   "artifact": "autobuild/receipts/20261213T130223Z-CLAUDE-cornerman-grid-witness-dev6-opinion-c3ba92.json",
+   "sha256": "95f3c0568e6caf480d46bb356bf032120787f16333a6dd46c07edc7b2bde5b54"
+  }
+ ],
+ "related": [
+  "cgw.service",
+  "cgw.run",
+  "cgw.limits"
+ ],
+ "procedure": [
+  "REPO_ROOT=/path/to/estate bash run_tests.sh"
+ ]
+}
