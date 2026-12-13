@@ -1,0 +1,31 @@
+# Queue Fabric producer proof v0.1-dev2 — canonical estate authentication adapter
+
+Architecture: Tom Dyer. Implementation: ChatGPT. REQ-00009111.
+Retains the published dev1 consumer gate and all of its qualification checks, with an additive adapter using the actual accepted Access Permissions v0.2 AuthenticationAssertion and AuthenticationVerifier classes. Uses Crypto 0.8.6 via the existing native bootstrap. No new issuer or credential authority.
+
+Host constructs QueueProducerAssertionVerifier(authenticationVerifier, producerContextAuthority), then passes that verifier to QueueProducerProofGate. QFAUTH1 is the canonical QueueRecordCodec row of key ID, algorithm, issuedAt, nonce, tag from the existing AuthenticationAssertion. Its purpose is QUEUE.PRODUCER/1, payload identity is lowercase SHA256 of the entire canonical QFPRODUCER1 statement, and nonce is the attested assertion ID. No production issuer is added. Issuer must be trusted and the subject, key and algorithm exactly equal the commissioned sealed AccessPrincipal. The existing AuthenticationVerifier checks the MAC and purpose/payload binding.
+
+The host context is mandatory and must be owned by the estate security/route authority. resolveProducerPrincipal(issuer,principalId,keyId) returns a currently commissioned sealed AccessPrincipal or nil. verifyProducerContext(statement,assertion,principal) must validate current issuer/subject status, assertion lifetime/revocation, source MI/MU incarnation, route evidence, residency and destination scope. It must not trust the fields just because their MAC verifies. The adapter does not supply this live authority or imply that actual route enforcement occurred. No mail submission or release authorization; Security Manager and SMTP policy remain independent.
+
+Exact adapter source translated successfully on supplied ooRexx r13938, Git blob be6d907c702fd16934c29e80b84594f7111c4079. New native host test uses the existing assertion classes and a synthetic commissioned context, repeats actual persistent transfer/reopen test and adds seven negative cases (wrong purpose, digest, nonce, signed stale incarnation, signed changed zone, unknown issuer, noncanonical proof). No local execution of full dependency closure; host result pending. No field deployment.
+
+# Queue Fabric producer proof consumer gate v0.1-dev1
+Architecture: Tom Dyer. Implementation and qualification: ChatGPT. REQ-00009111.
+
+This optional, additive consumer-side candidate preserves producer evidence as a persistent string in existing Queue Fabric work packages. No change to core Queue Fabric journals, receipts, transport or ACLs. It does not create a new identity authority, issue authentication assertions, grant EMAIL_SEND, or infer an originating principal from a queue claim, transport principal, header or payload.
+
+Host-only API:
+    gate = .QueueProducerProofGate~new(trustedVerifier, audience, queueName, securityDomain, consumerPrincipal)
+    checked = gate~verifyClaim(actualClaimedPackage)
+
+Only use on the actual package returned by the trusted queue manager's successful claim, inside the owning service. Do not expose the constructor, verifier, package objects or result objects to guest or network code. On success, detail is PRODUCER_ATTRIBUTION_ONLY and value is a detached Directory. On any non-OK result the caller must not submit/release mail. The caller must separately check current claim ownership, enforce Security Manager, EMAIL_SEND, user signature, egress policy, immutable draft ownership and durable idempotency. This is not a capability or proof that a message transited particular physical hops.
+
+Producer envelope (candidate schema; coordinate before adoption):
+- Canonical QueueRecordCodec row QFPRODUCER1 with exactly 16 fields: issuer, canonical principal ID, authentication assertion ID, source MI, source MI incarnation, source MU, source MU incarnation, zone, audience, destination queue, security domain, request ID, reply route, immutable draft revision, lower-case SHA-256 of exact opaque body bytes, route evidence reference.
+- An estate authority binds all these fields to verified identity and commissioned node/route context. It alone issues the proof.
+- Canonical QueueRecordCodec row QFPROOF1 holds the entire statement, opaque authority proof and body bytes. Store as persistent payload; options correlationId and replyTo must exactly match the attested request ID and reply route. Preserve the entire envelope through transfer/recovery. No unsigned fallback.
+- The injected trustedVerifier~verifyProducerProof(statement, proof) returns true only after verifying the authenticated issuer, subject binding, source incarnations, current validity/revocation, zone, audience and route evidence against trusted estate state. The production verifier is deliberately NOT implemented here. It must use existing AuthenticationAssertion/AuthenticationVerifier, commissioned MI/MU and route authority; do not infer actual path from an asserted zone. Route enforcement at every hop remains transport responsibility.
+- Evidence includes requestKey (canonical principal+request ID) and idempotencyKey (principal+request ID+draft revision+digest). Persist a unique requestKey in the application result ledger. If a prior requestKey has different revision/digest, deny conflict, do not run it as a new request. Identical retries retrieve the stored result, subject to current policy. This candidate does not implement that ledger or send mail.
+- The fixture's known SipHash key and test-only verifier are NOT production proof formats or credential sources.
+
+Local qualification: extracted r13938; exact accepted dev8 ObjectQueueFabric blob 7d5f0f11779a0b3ee92ccb00909216a0a89a4b6a and Channels bb8c08fa45398d8a25c4c0527e96b2c2bca92ab7, Alchemy Objects 0.8 and Crypto 0.8.6 from Library. 67 checks x3 PASS, 0.27/0.30/0.28 s, peak RSS 27548-27708 KiB. Actual persistent remote queue transfer via in-process channel, claim, receiver reopen/recovery, real shared CryptoMacKeyRing fixture verification, payload/subject/proof/request/reply mismatch, nonpersistent and unproved rejection, test verifier revocation/outage. This is not an actual LDAP or native XTP run. Host gate pins accepted dev10 and uses its actual native Crypto bootstrap; native host result pending. Do not claim production SMTP readiness. No deployment.
