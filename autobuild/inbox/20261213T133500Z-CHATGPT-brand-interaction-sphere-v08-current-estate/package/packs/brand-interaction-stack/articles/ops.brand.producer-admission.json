@@ -1,0 +1,49 @@
+{
+  "kind": "article",
+  "id": "ops.brand.producer-admission",
+  "version": "0.4",
+  "sphere": "brand-interaction-stack",
+  "title": "Structured Utterance Producer qualification and repository admission",
+  "summary": "Producer v0.1 is receiver-qualified and accepted. v0.2-dev2 is the later source candidate that fixes eager nil/type guards while preserving the API and Structured Response ownership; it must not inherit v0.1 acceptance.",
+  "authority": "project-authoritative",
+  "invariants": [
+    "FLATTENED_REPLY_INSUFFICIENT is a successful fail-closed result.",
+    "Producer v0.1 Autobuild PASS proves v0.1 only.",
+    "Producer v0.2-dev1 is superseded before qualification.",
+    "Producer v0.2-dev2 remains a source candidate until its own exact qualification evidence exists.",
+    "Nil/type fail-closed checks are sequential; ooRexx eager |/& evaluation is not a short-circuit guard.",
+    "Structured Response owns the common occurrence/result envelope; the Producer owns its domain payload.",
+    "Provider invocation, application authority, effect evaluation, publication and execution remain outside the Producer."
+  ],
+  "procedure": [
+    "Use accepted v0.1 for claims requiring receiver-owned qualification.",
+    "Use v0.2-dev2 only as the current development source candidate.",
+    "Track independent qualification under REQ-00002161; Autobuilder is live, so a fresh immutable submission may now be made.",
+    "Do not transfer v0.1 PASS status to v0.2-dev2."
+  ],
+  "accepted_v01": {
+    "submission_id": "20261023T174500Z-CHATGPT-structured-utterance-producer-v01-3583dc",
+    "receipt_status": "PASS",
+    "tree_sha256": "9ea3b9f7c35833cd2dba48a497d97ac68a92c4b400b929f6a595ff968373152e"
+  },
+  "candidate_v02_dev2": {
+    "path": "packages/structured_utterance_producer_v0.2-dev2",
+    "commit": "faa81c230408c8954ded7669a3d0e57fee246ac0",
+    "api": "structured.utterance.producer/0.1",
+    "payload_schema": "structured.utterance.production-result/0.1",
+    "status": "SOURCE_CANDIDATE_NOT_ACCEPTED",
+    "test_request": "REQ-00002161"
+  },
+  "provenance": [
+    {
+      "artifact": "github:animatedads/alchemy@main",
+      "member": "autobuild/receipts/20261023T174500Z-CHATGPT-structured-utterance-producer-v01-3583dc.json",
+      "claim": "v0.1 receiver PASS."
+    },
+    {
+      "artifact": "github:animatedads/alchemy@faa81c230408c8954ded7669a3d0e57fee246ac0",
+      "member": "packages/structured_utterance_producer_v0.2-dev2/CHANGELOG.md",
+      "claim": "v0.2-dev2 eager-boolean correctness repair and unchanged API."
+    }
+  ]
+}
