@@ -1,0 +1,1283 @@
+== grid emulator leftovers in /tmp (older than 60 min, this user's)
+removing 2
+tmpfs           7.6G  164M  7.5G   3% /tmp
+== the largest entries left in /tmp (read-only, for the operator)
+4.2M	/tmp/oodd-tests-19583
+7.8M	/tmp/t27-agentbox-07888
+7.8M	/tmp/t27-agentbox-41654
+7.8M	/tmp/t27-agentbox-43009
+7.8M	/tmp/t27-agentbox-62918
+7.8M	/tmp/t27-agentbox-68991
+7.8M	/tmp/t27-agentbox-72329
+7.8M	/tmp/t27-agentbox-74445
+7.8M	/tmp/t27-agentbox-79129
+7.8M	/tmp/t27-agentbox-81757
+7.8M	/tmp/t27-agentbox-85289
+7.8M	/tmp/t27-agentbox-92902
+7.8M	/tmp/t27-agentbox-94281
+7.8M	/tmp/t27-agentbox-94337
+7.8M	/tmp/t27-agentbox-97312
+== XTP dev38 native library (bin/grid-xtp-native, in the work folder)
+built /tmp/grid_emu.gL38Nf/xtp-native/lib/liboorexx_xtp_native.so
+== work space: /tmp/grid_emu.gL38Nf
+tmpfs           7.6G  170M  7.4G   3% /tmp
+tmpfs          1048576  5647 1042929    1% /tmp
+== scenario customer_files.scn
+EXPECT ok       PASS J1 ANY
+EXPECT ok       PASS J2 UK-RESIDENT
+EXPECT ok       PROMOTED: now RUNNING J2.P1
+EXPECT ok       PROMOTED: now RUNNING J1.P1
+EXPECT ok       stands down
+EXPECT ok       REVIVE MI1
+EXPECT ok       COMBINED J1 + J2 at uk-london (USD, rate 1.34), result UK-RESIDENT
+EXPECT ok       REFUSED STORE-PROBE PROBE UK-RESIDENT from PROBE to MI3
+EXPECT ok       PROBE UK-RESIDENT on MI5 delivered
+EXPECT ok       AUDIT UK-RESIDENT items on non-UK MIs: 0
+EXPECT-NOT ok   COMMIT REFUSED
+EXPECT-NOT ok   REFUSED COMMIT J1.P2
+EXPECT-NOT ok   REFUSED COMMIT J2
+EXPECT-NOT ok   FAIL
+EXPECT-NOT ok   JOB ERROR (default)
+GRID SCENARIO PASS
+== the events file holds every line, one event per line
+== scenario job_error.scn must fail, early, on JOB ERROR
+17:56:19.458 GRID          AUDIT MI1 (uk-london, zone UK) was given: E=ANY E.P1=ANY G=ANY G.P1=ANY H=ANY H.P1=ANY
+17:56:19.458 GRID          AUDIT MI2 (uk-manchester, zone UK) was given: E.P1=ANY G.P1=ANY H.P1=ANY
+17:56:19.459 GRID          AUDIT MI3 (uk-london, zone UK) was given: G.P1=ANY
+17:56:19.459 GRID          AUDIT UK-RESIDENT items on non-UK MIs: 0; residency refusals at the hub: 0
+17:56:19.459 GRID          AUDIT labelled items on MIs outside their label's zones: 0
+17:56:19.460 GRID          AUDIT PLATFORMS: MIs declared 3; rexxos-mi-emulated 1.0 x3; refused: 0; MIs up without a declaration: 0
+17:56:19.460 GRID          AUDIT SPLIT: commits at an epoch older than one already committed: 0
+EXPECT ok       KILL MI
+EXPECT ok       PROMOTED: now RUNNING G.P1
+EXPECT ok       PASS G ANY sum=1830
+EXPECT-NOT FAILED JOB ERROR (default) -> 17:56:04.353 MI1       UK  JOB ERROR H.P1 HOST 93.900: class NoSuchJob is not in the job's source
+GRID SCENARIO FAIL
+PASS job_error.scn failed as it must, in 18s
+== scenario job_error_expected.scn must pass
+EXPECT ok       JOB ERROR E.P1 step 1 88.900: JOB_TEST_RAISE
+EXPECT ok       STOPPED E by JOB ERROR in E.P1
+EXPECT ok       FAILED E.P1 on
+EXPECT-NOT ok   PROMOTED: now RUNNING E.P1
+EXPECT-NOT ok   FAIL E
+GRID SCENARIO PASS
+== scenario heartbeat.scn: a frozen live is declared down in under 6 seconds
+EXPECT ok       KILL MI1 (by scenario)
+EXPECT ok       FREEZE MI3 (by scenario)
+EXPECT ok       MI4       US  NO HEARTBEAT from MI3 for 5.
+EXPECT ok       MI1       UK  NO HEARTBEAT from MI3 for 5.
+EXPECT ok       PROMOTED: now RUNNING J1.P1
+EXPECT ok       PASS J1 ANY sum=80200
+EXPECT-NOT ok   JOB ERROR (default)
+GRID SCENARIO PASS
+== scenario grant.scn: required packages run outside the MI security manager only when granted
+EXPECT ok       SECURITY GRANT G1 (G1.P1): ClusterPart.cls runs outside the MI security manager, granted on the JOB line
+EXPECT ok       PASS G1 ANY
+EXPECT ok       JOB ERROR G2.P1 HOST 98.900: MI security: the job requires ClusterPart.cls, which is not granted
+EXPECT ok       STOPPED G2 by JOB ERROR
+EXPECT ok       SECURITY NOTE G3 (G3.P1): requires ClusterPart.cls
+EXPECT ok       PASS G3 ANY
+EXPECT-NOT ok   FAIL G1
+EXPECT-NOT ok   FAIL G3
+GRID SCENARIO PASS
+== scenario bulldozer.scn: the bulldozer test
+EXPECT ok       KILL SITE uk-london
+EXPECT ok       PROMOTED: now RUNNING J1.P1
+EXPECT ok       RECOVERED J1.P1
+EXPECT ok       PASS J1 UK-RESIDENT bulldozer: 1000 files
+EXPECT ok       AUDIT UK-RESIDENT items on non-UK MIs: 0
+EXPECT-NOT ok   FAIL
+EXPECT-NOT ok   CONFLICT
+EXPECT-NOT ok   REPLAY DIVERGED
+EXPECT-NOT ok   JOB ERROR (default)
+GRID SCENARIO PASS
+20261213 17:58:36.994 GRID          ADMISSIONS J1: 1000 checked; counting a destroyed incarnation: 0
+20261213 17:58:36.998 GRID          PASS J1 UK-RESIDENT bulldozer: 1000 files, each exactly once and correct, each at 2 sites; recovery 5.5 s
+== scenario bulldozer_rounds.scn: the bulldozer test
+EXPECT ok       TRAP J1.P1 call 200 phase write
+EXPECT ok       TRAP J1.P1 call 420 phase stored
+EXPECT ok       TRAP J1.P1 call 640 phase intent
+EXPECT ok       TRAP J1.P1 call 860 phase commit
+EXPECT ok       TRAP J1.P1 call 950 phase done
+EXPECT ok       REDO J1.P1 call 420
+EXPECT ok       REVIVE SITE
+EXPECT ok       PASS J1 UK-RESIDENT bulldozer: 1000 files
+EXPECT ok       AUDIT UK-RESIDENT items on non-UK MIs: 0
+EXPECT-NOT ok   FAIL
+EXPECT-NOT ok   CONFLICT
+EXPECT-NOT ok   REPLAY DIVERGED
+EXPECT-NOT ok   JOB ERROR (default)
+GRID SCENARIO PASS
+20261213 18:00:31.129 GRID          ADMISSIONS J1: 1003 checked; counting a destroyed incarnation: 0
+20261213 18:00:31.160 GRID          PASS J1 UK-RESIDENT bulldozer: 1000 files, each exactly once and correct, each at 2 sites; recovery 5.6 s,5.5 s,6.3 s,6.7 s,6.3 s
+== scenario bulldozer_suspend.scn: the bulldozer test
+EXPECT ok       KILL SITE uk-london
+EXPECT ok       PROMOTED: now RUNNING J1.P1
+EXPECT ok       SUSPENDED J1.P1 UK-RESIDENT
+EXPECT ok       REVIVE SITE uk-london
+EXPECT ok       RESUMED J1.P1
+EXPECT ok       PASS J1 UK-RESIDENT bulldozer: 400 files
+EXPECT ok       AUDIT UK-RESIDENT items on non-UK MIs: 0
+EXPECT ok       REPAIR WAITING
+EXPECT ok       on unlawful sites 0
+EXPECT-NOT ok   FAIL
+EXPECT-NOT ok   CONFLICT
+EXPECT-NOT ok   JOB ERROR (default)
+GRID SCENARIO PASS
+20261213 18:01:17.680 GRID          ADMISSIONS J1: 400 checked; counting a destroyed incarnation: 0
+20261213 18:01:17.683 GRID          PASS J1 UK-RESIDENT bulldozer: 400 files, each exactly once and correct, each at 2 sites; recovery 16.5 s
+== scenario bulldozer_ack.scn: the bulldozer test
+EXPECT ok       TRAP J1.P1 call 300 phase ack1
+EXPECT ok       no longer counts: that incarnation is gone
+EXPECT ok       REVIVE SITE
+EXPECT ok       ADMISSIONS J1: 500 checked; counting a destroyed incarnation: 0
+EXPECT ok       PASS J1 UK-RESIDENT bulldozer: 500 files
+EXPECT-NOT ok   FAIL
+EXPECT-NOT ok   JOB ERROR (default)
+GRID SCENARIO PASS
+20261213 18:02:00.462 GRID          ADMISSIONS J1: 500 checked; counting a destroyed incarnation: 0
+20261213 18:02:00.466 GRID          PASS J1 UK-RESIDENT bulldozer: 500 files, each exactly once and correct, each at 2 sites
+== negative control: bulldozer_ack.scn with stale ACKs counted must FAIL the admission audit
+PASS the negative control failed as it must
+== scenario service.scn: a resident service
+EXPECT ok       SERVING LEDGER.P1 UK-RESIDENT
+EXPECT ok       REFUSED REQ LEDGER.P1 UK-RESIDENT from PROBE.MU-NYC
+EXPECT ok       KILL SITE uk-london
+EXPECT ok       UNCERTAIN LEDGER.P1 request r120
+EXPECT ok       REPLY LEDGER r120: UNCERTAIN
+EXPECT ok       DUPLICATE LEDGER.P1 request r205
+EXPECT ok       RECOVERED LEDGER
+EXPECT ok       PASS LEDGER UK-RESIDENT service: 300 requests answered in order
+EXPECT ok       1 UNCERTAIN, not repeated; no external effect twice
+EXPECT ok       AUDIT UK-RESIDENT items on non-UK MIs: 0
+EXPECT-NOT ok   FAIL
+EXPECT-NOT ok   COMMIT REFUSED
+EXPECT-NOT ok   JOB ERROR (default)
+GRID SCENARIO PASS
+20261213 18:03:11.840 GRID          PASS LEDGER UK-RESIDENT service: 300 requests answered in order, each reply and the state after it equal to the reference; 1 UNCERTAIN, not repeated; no external effect twice; the client waited 5.4 s,5.7 s
+== scenario service_suspend.scn: a resident service
+EXPECT ok       KILL SITE uk-london
+EXPECT ok       SUSPENDED LEDGER.P1 UK-RESIDENT
+EXPECT ok       REVIVE SITE uk-london
+EXPECT ok       RESUMED LEDGER.P1
+EXPECT ok       UNCERTAIN LEDGER.P1 request r20
+EXPECT ok       PASS LEDGER UK-RESIDENT service: 60 requests answered in order
+EXPECT ok       AUDIT UK-RESIDENT items on non-UK MIs: 0
+EXPECT-NOT ok   FAIL
+EXPECT-NOT ok   JOB ERROR (default)
+GRID SCENARIO PASS
+20261213 18:03:34.666 GRID          PASS LEDGER UK-RESIDENT service: 60 requests answered in order, each reply and the state after it equal to the reference; 1 UNCERTAIN, not repeated; no external effect twice; the client waited 15.2 s
+== negative control: service.scn with the UNCERTAIN rule off must FAIL (an external effect happens twice)
+PASS the service negative control failed as it must
+== scenario service_store.scn: a service whose documents live in the Storage Fabric
+EXPECT ok       TRAP DOCS.P1 call r61 phase stored
+EXPECT ok       LOADED DOCS.P1
+EXPECT ok       UNCERTAIN DOCS.P1 request r105
+EXPECT ok       DUPLICATE DOCS.P1 request r140
+EXPECT ok       REPAIR complete
+EXPECT ok       counting a destroyed incarnation: 0
+EXPECT ok       PASS DOCS UK-RESIDENT service: 160 requests answered in order
+EXPECT ok       1 UNCERTAIN, not repeated; no external effect twice
+EXPECT-NOT ok   FAIL
+EXPECT-NOT ok   COMMIT REFUSED
+EXPECT-NOT ok   UNCERTAIN DOCS.P1 request r61
+EXPECT-NOT ok   JOB ERROR (default)
+GRID SCENARIO PASS
+20261213 18:04:41.174 GRID          SERVICE OBJECTS DOCS: 6 objects, each at 2 lawful sites with the right digest: 6; admissions 146, counting a destroyed incarnation: 0
+20261213 18:04:41.175 GRID          PASS DOCS UK-RESIDENT service: 160 requests answered in order, each reply and the state after it equal to the reference; 1 UNCERTAIN, not repeated; no external effect twice; the client waited 5.6 s,5.6 s,5.3 s
+== scenario service_store_commit.scn: a service whose documents live in the Storage Fabric
+EXPECT ok       TRAP DOCS.P1 call r31 phase committed
+EXPECT ok       LOADED DOCS.P1
+EXPECT ok       DUPLICATE DOCS.P1 request r31
+EXPECT ok       counting a destroyed incarnation: 0
+EXPECT ok       PASS DOCS UK-RESIDENT service: 160 requests answered in order
+EXPECT-NOT ok   FAIL
+EXPECT-NOT ok   LOAD WAITING
+EXPECT-NOT ok   JOB ERROR (default)
+GRID SCENARIO PASS
+20261213 18:05:04.880 GRID          SERVICE OBJECTS DOCS: 6 objects, each at 2 lawful sites with the right digest: 6; admissions 146, counting a destroyed incarnation: 0
+20261213 18:05:04.883 GRID          PASS DOCS UK-RESIDENT service: 160 requests answered in order, each reply and the state after it equal to the reference; 0 UNCERTAIN, not repeated; no external effect twice; the client waited 5.9 s
+== negative control: service_store_commit.scn storing one copy must FAIL (the only copy goes with the site)
+PASS the storage negative control failed as it must
+== scenario service_relay.scn: a service reached only through relay MUs; the relay in use destroyed
+EXPECT ok       SERVING LEDGER.P1 UK-RESIDENT
+EXPECT ok       KILL SITE uk-bristol
+EXPECT ok       MU-CAR=
+EXPECT ok       KILL SITE uk-london
+EXPECT ok       DUPLICATE LEDGER.P1 request r90
+EXPECT ok       REFUSED REQ LEDGER.P1 UK-RESIDENT from PROBE.MU-ATL
+EXPECT ok       PASS LEDGER UK-RESIDENT service: 300 requests answered in order
+EXPECT ok       frames through an MU unlawful for their label: 0
+EXPECT ok       AUDIT UK-RESIDENT items on non-UK MIs: 0
+EXPECT-NOT ok   FAIL
+EXPECT-NOT ok   COMMIT REFUSED
+EXPECT-NOT ok   JOB ERROR (default)
+GRID SCENARIO PASS
+20261213 18:06:48.408 GRID          AUDIT RELAYS: MU-ATL=1(-) MU-BRS=220(UK-RESIDENT) MU-CAR=1435(UK-RESIDENT); frames through an MU unlawful for their label: 0
+== scenario service_store_relay.scn: relay lost between a write's first copy and its admission, client cut off, live site lost
+EXPECT ok       TRAP DOCS.P1 call r41 phase ack1
+EXPECT ok       KILL SITE uk-bristol
+EXPECT ok       NO ROUTE MU-GLA -> MU-
+EXPECT ok       HEAL MU-GLA <-> MU-CAR
+EXPECT ok       TRAP DOCS.P1 call r121 phase committed
+EXPECT ok       LOADED DOCS.P1
+EXPECT ok       DUPLICATE DOCS.P1 request r121
+EXPECT ok       counting a destroyed incarnation: 0
+EXPECT ok       PASS DOCS UK-RESIDENT service: 160 requests answered in order
+EXPECT ok       frames through an MU unlawful for their label: 0
+EXPECT ok       AUDIT UK-RESIDENT items on non-UK MIs: 0
+EXPECT-NOT ok   FAIL
+EXPECT-NOT ok   COMMIT REFUSED
+EXPECT-NOT ok   LOAD WAITING
+EXPECT-NOT ok   JOB ERROR (default)
+GRID SCENARIO PASS
+20261213 18:07:29.096 GRID          SERVICE OBJECTS DOCS: 6 objects, each at 2 lawful sites with the right digest: 6; admissions 146, counting a destroyed incarnation: 0
+20261213 18:07:29.105 GRID          AUDIT RELAYS: MU-ATL=1(-) MU-BRS=287(UK-RESIDENT) MU-CAR=1096(UK-RESIDENT); frames through an MU unlawful for their label: 0
+== unit_jobs.rex
+crypto provider foreign.openssl.crypto
+PASS E8 ClusterPart 0.1-dev1 2026-12-09
+PASS E8 DurablePart 0.1-dev6 2026-12-10
+PASS E8 Grid 0.1-dev23 2026-12-13
+PASS E8 GridClock 0.1-dev14 2026-12-11
+PASS E8 GridEvent 0.1-dev1 2026-12-09
+PASS E8 GridLabels 0.1-dev20 2026-12-12
+PASS E8 GridLineTarget 0.1-dev1 2026-12-09
+PASS E8 GridLog 0.1-dev13 2026-12-11
+PASS E8 GridLparHost 0.1-dev14 2026-12-11
+PASS E8 GridMiHandle 0.1-dev2 2026-12-09
+PASS E8 GridMiPlatform 0.1-dev21 2026-12-13
+PASS E8 GridPlatform 0.1-dev13 2026-12-11
+PASS E8 GridProxy 0.1-dev21 2026-12-13
+PASS E8 GridQf 0.1-dev22 2026-12-13
+PASS E8 GridQfLane 0.1-dev22 2026-12-13
+PASS E8 GridRecorder 0.1-dev6 2026-12-10
+PASS E8 GridResolveLock 0.1-dev8 2026-12-10
+PASS E8 GridScheduler 0.1-dev14 2026-12-11
+PASS E8 GridSpawn 0.1-dev8 2026-12-10
+PASS E8 GridStorageCatalogue 0.1-dev13 2026-12-11
+PASS E8 GridStorageNode 0.1-dev15 2026-12-11
+PASS E8 GridWorld 0.1-dev10 2026-12-10
+PASS E8 MiEmulator 0.1-dev22 2026-12-13
+PASS E8 MiSecurityManager 0.1-dev3 2026-12-09
+PASS E8 QueueXtpListener 0.1-dev22 2026-12-13
+PASS E8 ServicePart 0.1-dev10 2026-12-10
+PASS E8 UmiHost 0.1-dev25 2026-12-13
+PASS E8 UmiJob 0.1-dev25 2026-12-13
+PASS E6 MIX UK MI ERROR 98.900: fake grid lost its heartbeat table, this MI's thread has stopped
+PASS L20 FVEY: UK and US yes, DE and IE no
+PASS L20 EU-RESIDENT: IE yes, UK and US no
+PASS L20 an unknown label is lawful nowhere; ANY everywhere
+PASS L20 UK-RESIDENT with FVEY is UK-RESIDENT; ANY with FVEY is FVEY
+PASS L20 FVEY with EU-RESIDENT: no zone left, no label
+PASS L20 LABEL UKUS UK US; FVEY with UKUS is UKUS; it goes to GRID_LABELS
+PASS unit_jobs
+== unit_platform.rex: an emulated MI's platform, slot contract 1 over the grid kit's RexxOSPlatform.cls (dev21)
+PASS a made platform meets every core slot and the emulator's profile ()
+PASS rexxos-mi-emulated has its profile registered: no core-only note
+PASS descriptor: rexxos-mi-emulated 1.0, slots 1, node MI7
+PASS identity: zone UK, site uk-london, MU, incarnation
+PASS the label table: FVEY and UK-RESIDENT lawful in UK, EU-RESIDENT not
+PASS without the MI policy the emulator's profile refuses (root: /tmp/grid-emu-unitplat.6525183848/mi.policy missing (the MI policy NewShell enforces))
+PASS a site in another zone than the MI's is a core failure
+PASS no negative control: the MI declares its own contract
+PASS GRID_EMU_PLATFORM_SLOTS changes only the named MI's declaration
+PASS the MU speaks slot contract 1 only
+RESULT pass=10 fail=0
+== unit_umi.rex: the parent MI's UmiHost and a stand-in µMI with no network, by mailbox.abi: runs, deadline, crash, hostile replies (dev24)
+PASS generation 1 started, guest alive (OS process 2399710)
+PASS the guest has no network: only a loopback, and it is down
+PASS RUN returns the routine's result through the bulk OUT half, with the parent's own digest (UmiResult OK  gen 1 inv 2: )
+PASS a 1 MB result comes back whole, hash checked
+PASS a Rexx error in the work is reported, the generation lives on (42.3 Arithmetic overflow; divisor must not be zero.                                                                                                                                                          )
+PASS past its deadline the RUN is cancelled by the parent: stopped, generation 2
+PASS the parent kept generation 1's diagnostics
+PASS a new generation holds nothing: the package must be loaded again
+PASS the guest killed mid-RUN: CRASHED, generation 3 started
+PASS a stale completion from generation 2 is ignored; the current RUN answers
+PASS a reply whose output does not match its hash is refused, and the guest restarted (reply output does not match its SHA-256)
+PASS a reply with a field the protocol has not got is refused (reply field rm                   unknown or repeated)
+PASS a reply with a leading-zero number is refused (reply field out_off is not a canonical unsigned integer)
+PASS a guest may not claim DEADLINE or CRASHED: only the parent gives those (reply status DEADLINE             is not one a guest may give)
+PASS a reply pointing past its half is refused before any read (reply output outside the bulk OUT half)
+PASS attempt 0 is refused before anything is sent
+PASS an oversized reply is refused unread (reply of 5017 bytes: more than 4096)
+PASS every broken reply restarted the guest: a guest that breaks the protocol may be hijacked
+PASS stopped
+RESULT pass=19 fail=0 restarts=8
+== scenario umi.scn: step jobs in each MI's µMI; a live killed; a job that kills its own µMI, three times, is a JOB ERROR and nothing else stops (dev25)
+EXPECT ok       UMI J1.P1: job CustomerFile runs in this MI's µMI
+EXPECT ok       started: OS process
+EXPECT ok       X.P1 compute(3) attempt 1: CRASHED
+EXPECT ok       X.P1 compute(3) attempt 3: CRASHED
+EXPECT ok       JOB ERROR X.P1 step 3 93.900: µMI gave up on X.P1 compute(3) after 3 attempts
+EXPECT ok       STOPPED X by JOB ERROR in X.P1
+EXPECT ok       PROMOTED: now RUNNING J1.P1
+EXPECT ok       PASS J1 ANY
+EXPECT-NOT ok   FAIL J1
+EXPECT-NOT ok   MI ERROR
+GRID SCENARIO PASS
+== scenario umi_processes.scn: the same with one OS process per MI; no µMI outlives its MI (dev25)
+EXPECT ok       UMI J1.P1: job CustomerFile runs in this MI's µMI
+EXPECT ok       started: OS process
+EXPECT ok       X.P1 compute(3) attempt 1: CRASHED
+EXPECT ok       X.P1 compute(3) attempt 3: CRASHED
+EXPECT ok       JOB ERROR X.P1 step 3 93.900: µMI gave up on X.P1 compute(3) after 3 attempts
+EXPECT ok       STOPPED X by JOB ERROR in X.P1
+EXPECT ok       PROMOTED: now RUNNING J1.P1
+EXPECT ok       PASS J1 ANY
+EXPECT-NOT ok   FAIL J1
+EXPECT-NOT ok   MI ERROR
+GRID SCENARIO PASS
+PASS no µMI guest outlived its MI
+== vendor_check.sh: the files taken from the grid kit are still the kit's (dev23)
+PASS src/RexxOSPlatform.cls is the kit's host/RexxOSPlatform.cls in rexxos_node_deploy_v0.1-dev31 (64d760b1551c53f9)
+PASS src/ObjectQueueXTPTransport.cls is the kit's deps/qf/ObjectQueueXTPTransport.cls in rexxos_node_deploy_v0.1-dev31 (65e121a6f99063d1)
+PASS src/QueueXtpSessionWire.cls is the kit's deps/qf/QueueXtpSessionWire.cls in rexxos_node_deploy_v0.1-dev31 (ed8a89807eb43968)
+PASS src/QueueXtpMonotonicClock.cls is the kit's deps/qf/QueueXtpMonotonicClock.cls in rexxos_node_deploy_v0.1-dev31 (4186020f0f3a7600)
+PASS src/monotonic-linux-x86_64.bridge.json is the kit's deps/qf/monotonic-linux-x86_64.bridge.json in rexxos_node_deploy_v0.1-dev31 (edaf1fbf64434e52)
+PASS vendor_check: every file taken from the grid kit is unchanged
+== negative control: names_bad.scn, an MI name that is not a unit name, must stop at once (dev23)
+PASS names_bad.scn stopped at once (rc 163)
+== unit_xtpqf.sh: two tasks carry Queue Fabric to each other over XTP sessions on UDP, both ways at once; a wrong key refused (dev22)
+A listening on route QX.GRID.A.51622 crypto foreign.openssl.crypto
+RESULT A sent 40 of 40 in 5.25s; received 40 of 40; in order 1; refused by listener 0
+B listening on route QX.GRID.B.44841 crypto foreign.openssl.crypto
+RESULT B sent 40 of 40 in 4.93s; received 40 of 40; in order 1; refused by listener 0
+PASS unit_xtpqf: two tasks, Queue Fabric both ways at once over XTP sessions on UDP, 40 each, in order
+PASS unit_xtpqf: a sender with the wrong key is refused; nothing reaches the queue
+== resolver_stress.rex: eight threads constructing .InetAddress at once, with the dev8 lock (must pass)
+serialized: 1
+PASS 8 threads x 3000 InetAddress, no crash
+== the same without the lock: an ooRexx defect, reported, not counted (a crash here is the defect)
+DEFECT REPRODUCED: unserialized .InetAddress crashed on signal 11
+== unit_route.rex: residency at relay MUs, rerouting round a cut link and a bulldozed relay, order kept
+PASS UK-RESIDENT has no route through a US MU
+PASS ANY may pass through the US MU
+PASS a UK-RESIDENT frame with no lawful route is refused at the sender
+PASS UK-RESIDENT goes through MU-R1, never MU-US
+PASS 20 frames through a relay arrive once each, in order
+PASS a cut link: the route goes round it, through MU-R2
+PASS frames after the cut arrive once each, in order
+PASS after the relay is bulldozed: its frames are lost with it, new ones go through MU-R2
+PASS the route avoids the bulldozed MU
+PASS no lawful route left: none, rather than through the US
+PASS no UK-RESIDENT frame was relayed by MU-US
+PASS unit_route
+== unit_publish.rex: a .LIVE service at the same epoch cannot change holder
+PASS first holder at epoch 1
+PASS same epoch, another holder: refused
+PASS MI1 still holds J1.P1.LIVE
+PASS same epoch, same holder: accepted
+PASS higher epoch, another holder: accepted
+PASS lower epoch: refused
+PASS spare at epoch 2
+PASS a new spare at the same epoch: accepted
+PASS unit_publish
+== unit_clock.rex: the grid clock as a Single Time Service clock source, REAL and VIRTUAL (dev13)
+PASS REAL now is a Time service TimeClockInterval
+PASS REAL source id
+PASS REAL: one second of uncertainty (time("T") truncates)
+PASS authority left to the security owner
+PASS VIRTUAL starts at its origin
+PASS VIRTUAL does not move with the host clock
+PASS advanceTo +2.5 s
+PASS the log label is virtual seconds since origin
+PASS advanceTo never moves the clock back
+PASS VIRTUAL now is exact
+PASS the Time service's TimeValidityWindow judges the grid clock's interval
+PASS an UNVERIFIED clock satisfies no time criterion
+PASS a window after the virtual now is too early
+PASS kind REAL
+PASS an unknown kind is refused
+PASS the grid's PRNG: the same seed, the same draws in any thread
+PASS unit_clock
+== virtual_replay.sh: virtual time, deterministic runs, an input journal, replay, a replay killed part-way (dev13)
+-- 1. the same seed twice
+PASS heartbeat.scn twice, seed 42: byte-identical (58 lines, sha256 a3f281ac631bc437)
+PASS bulldozer.scn twice, seed 42: byte-identical (1070 lines, sha256 f3182d3b04f1b212)
+v+   34.200  SUB.J1        RECOVERED J1.P1 on MI3 at call 683: 5.3 s from KILL SITE to the next committed call, no operator
+-- 2. live: an outside bulldozer through the control socket, journalled
+OK KILL SITE uk-london
+INPUT 4220 MU-GLA:control KILL SITE uk-london 8
+v+    4.810  GRID      UK  KILL SITE uk-london (by MU-GLA:control): bulldozer through MU-LON: gone at once: MI1 SN.UK-LONDON; 1 frame(s) in 
+v+   12.060  CLI.DOCS  UK  RECOVERED DOCS on MI2 at request r54: the client waited 7.3 s, no operator
+-- 3. the journal replayed
+GRID REPLAY: 18 of 18 checkpoints matched the journal
+PASS virtual_inputs.scn replayed from its input journal: byte-identical (225 lines, sha256 5f19cb67cf5b149f)
+-- 4. a replay killed part-way (the outer site destroyed)
+PASS the killed replay wrote 18397 of 26786 bytes, a byte prefix of the live run
+-- 5. negative control: the input moved 100 dispatches
+GRID REPLAY DIVERGED: first at dispatch 5000; matched 4 of 18
+PASS a moved input is caught at the first checkpoint after it
+-- 6. VIRTUAL with MODE processes is refused
+PASS refused: MODE processes with GRID_CLOCK=VIRTUAL: an OS process keeps its own time; virtual time is threads mode only
+-- 7. dev14: the grid inside the grid, both on virtual time, twice
+PASS lpar.scn (outer and inner grids both virtual) twice, seed 3: byte-identical (71 lines, sha256 02067d15425c557c)
+v+    9.020  CLI.LPAR  UK  RECOVERED LPAR on MI2 at request r8: the client waited 7.2 s, no operator
+v+   15.040  CLI.LPAR  UK  RECOVERED LPAR on MI3 at request r15: the client waited 5.8 s, no operator
+v+   16.750  GRID          SERVICE LPAR: 20 requests; replies wrong 0, state after a reply wrong 0, UNCERTAIN 0, external effects 0 seen, missing 0, d
+-- 8. dev14: a replaced backup refuses to take over (fixed order under virtual time)
+v+    7.610  MI1       UK  RESENT J1.P1 call 24 intent to the new backup MI4: it was out to the lost one, never committed
+v+   10.000  MU-MAN    UK  THAW MI3 (by timer): running again with the state it had
+v+   15.500  MI3       UK  NOT PROMOTED J1.P1: the live MI1 is down, but the current backup is MI4, not this MI
+v+   15.500  MI4       UK  PROMOTED: now RUNNING J1.P1 at epoch 2 from committed step 93
+v+   10.000  MU-MAN    UK  THAW MI3 (by timer): running again with the state it had
+v+   15.030  MI3       UK  NOT PROMOTED DOCS.P1: the live MI1 is down, but the current backup is MI4, not this MI
+v+   15.050  MI4       UK  PROMOTED: now RUNNING DOCS.P1 at epoch 2 from committed step 54
+PASS virtual_replay
+== unit_lpar.rex: a gated inner grid, a takeover from its journal, a negative control (dev14)
+A STEP 400 STATUS -> dispatch=401 digest=c1773ec5131041ba MI1 mu=MU-A site=uk-london zone=UK incarnation=1 state=up  | MI2 mu=MU-B 
+A STEP 900 -> dispatch=1301 digest=0c30e711d36030b3                                                                         
+A STEP 0 CUT MU-A MU-B -> dispatch=1301 digest=197d6d261d112432 OK CUT MU-A MU-B                                                        
+A STEP 1500 STATUS -> dispatch=2801 digest=0377252e9b64dbeb MI1 mu=MU-A site=uk-london zone=UK incarnation=1 state=up J1.P1=RUNNING@
+A STEP 600 HEAL MU-A MU-B -> dispatch=3401 digest=11ee3bf29444c67b OK HEAL MU-A MU-B                                                       
+A STEP 2500 STATUS -> dispatch=5901 digest=2e1135115aefe7e2 MI1 mu=MU-A site=uk-london zone=UK incarnation=1 state=down J1.P1=RUNNIN
+A STEP 300 -> dispatch=6201 digest=2e1135115aefe7e2                                                                         
+state after 7 requests: INPUT 401 lpar STATUS; INPUT 1301 lpar HOLD; INPUT 1301 lpar CUT MU-A MU-B; INPUT 2801 lpar STATUS; INPUT 3401 lpar HEAL MU-A MU-B; INPUT 5901 lpar STATUS; INPUT 6201 lpar HOLD; 
+A STEP 700 STATUS -> dispatch=6901 digest=2e1135115aefe7e2 MI1 mu=MU-A site=uk-london zone=UK incarnation=1 state=down J1.P1=RUNNIN
+PASS negative control: without its last HOLD the backup answers dispatch=6601 digest=2e1135115aefe7e2 MI
+PASS takeover answers STEP 700 STATUS the same
+A STEP 0 KILL MI3 -> dispatch=6901 digest=84a097f26cd18dde OK KILL MI3                                                             
+PASS takeover answers STEP 0 KILL MI3 the same
+A STEP 100000 STATUS -> ENDED dispatch=11711 digest=ec77beec3119e961 GRID SCENARIO PASS                                               
+PASS takeover answers STEP 100000 STATUS the same
+PASS unit_lpar
+== scenario lpar.scn: the grid emulator as a resident service of the grid emulator, two outer takeovers (dev14)
+EXPECT ok       TRAP LPAR.P1 call r8 phase committed
+EXPECT ok       DUPLICATE LPAR.P1 request r8
+EXPECT ok       PASS LPAR UK-RESIDENT service: 20 requests answered in order
+EXPECT-NOT ok   FAIL
+EXPECT-NOT ok   JOB ERROR (default)
+GRID SCENARIO PASS
+20261213 18:14:11.024 CLI.LPAR  UK  RECOVERED LPAR on MI2 at request r8: the client waited 7.1 s, no operator
+20261213 18:14:25.081 CLI.LPAR  UK  RECOVERED LPAR on MI3 at request r15: the client waited 9.8 s, no operator
+20261213 18:14:39.468 GRID          SERVICE LPAR: 20 requests; replies wrong 0, state after a reply wrong 0, UNCERTAIN 0, external effects 0 seen, missing 0, done twice 0
+== scenario stale_backup.scn: a replaced backup never takes over; an intent out to a lost backup is sent again (dev14)
+EXPECT ok       RESENT J1.P1 call
+EXPECT ok       MI4       UK  PROMOTED: now RUNNING J1.P1 at epoch 2
+EXPECT ok       PASS J1 UK-RESIDENT bulldozer: 150 files
+EXPECT-NOT ok   MI3       UK  PROMOTED
+EXPECT-NOT ok   FAIL
+EXPECT-NOT ok   JOB ERROR (default)
+GRID SCENARIO PASS
+== scenario stale_service.scn: the same for a resident service; a trap's FREEZE thaws itself (dev14)
+EXPECT ok       THAW MI3 (by timer)
+EXPECT ok       MI4       UK  PROMOTED: now RUNNING DOCS.P1 at epoch 2
+EXPECT ok       PASS DOCS UK-RESIDENT service: 70 requests answered in order
+EXPECT-NOT ok   MI3       UK  PROMOTED
+EXPECT-NOT ok   SUSPENDED
+EXPECT-NOT ok   FAIL
+EXPECT-NOT ok   JOB ERROR (default)
+GRID SCENARIO PASS
+== scenario partition.scn: live in the minority, backup in the majority; quorum by MU, the table split (dev15)
+EXPECT ok       PARTITION MU-LON MU-EDI | MU-MAN MU-CAR MU-BRS MU-GLA
+EXPECT ok       MI1       UK  QUORUM LOST: sees 2 of 5 MUs
+EXPECT ok       MI2       UK  PROMOTED: now RUNNING J1.P1 at epoch 2
+EXPECT ok       MI1       UK  STALE: J1.P1
+EXPECT ok       AUDIT SPLIT: commits at an epoch older than one already committed: 0
+EXPECT ok       PASS J1 UK-RESIDENT bulldozer: 400 files
+EXPECT-NOT ok   FAIL
+EXPECT-NOT ok   JOB ERROR (default)
+GRID SCENARIO PASS
+== scenario partition_minority.scn: live and backup both in the minority: nobody takes over (dev15)
+EXPECT ok       MI1       UK  QUORUM LOST: sees 2 of 5 MUs
+EXPECT ok       MI1       UK  QUORUM BACK
+EXPECT ok       AUDIT SPLIT: commits at an epoch older than one already committed: 0
+EXPECT ok       PASS J1 UK-RESIDENT bulldozer: 300 files
+EXPECT-NOT ok   PROMOTED
+EXPECT-NOT ok   FAIL
+EXPECT-NOT ok   JOB ERROR (default)
+GRID SCENARIO PASS
+== negative control: partition.scn with quorum off must FAIL with SPLIT BRAIN (dev15)
+20261213 18:16:54.690 GRID          SPLIT BRAIN J1.P1: MI1 committed record 205 at epoch 1 after epoch 2 had committed (100 so far)
+20261213 18:17:09.888 GRID          AUDIT SPLIT: commits at an epoch older than one already committed: 118
+PASS the no-quorum control failed by split brain, as it must
+== scenario witness.scn: two sites and a witness MU: a takeover during the outage (dev16)
+EXPECT ok       WITNESS: votes in the quorum
+EXPECT ok       KILL SITE uk-london
+EXPECT ok       MI2       UK  PROMOTED: now RUNNING J1.P1 at epoch 2
+EXPECT ok       RECOVERED J1.P1
+EXPECT ok       PASS J1 UK-RESIDENT bulldozer: 250 files
+EXPECT ok       AUDIT SPLIT: commits at an epoch older than one already committed: 0
+EXPECT-NOT ok   FAIL
+EXPECT-NOT ok   NOT PROMOTED J1.P1: the live MI1 is down, but this MI is in a minority
+EXPECT-NOT ok   LIVE GONE
+EXPECT-NOT ok   JOB ERROR (default)
+GRID SCENARIO PASS
+== negative control: witness.scn without its witness takes over only after London is rebuilt (dev16)
+20261213 18:17:54.809 MI2       UK  NOT PROMOTED J1.P1: the live MI1 is down, but this MI is in a minority
+20261213 18:17:59.135 MI2       UK  LIVE GONE J1.P1: the live MI1 came back as incarnation 2, which holds nothing (this backup mirrored incarnation 1)
+PASS without a witness: no takeover in the minority; taken over once the empty new incarnation is seen
+== scenario mishell.scn: NewShell as a service in every MI: proposals checked, run under each MI's own policy, a plan (dev18)
+[newshell] PROFILE MI (set)
+[newshell] PROFILE MI (set)
+[newshell] PROVIDE jobs a JOBBOARD identity JOBBOARD:-140652201674817
+[newshell] PROVIDE jobs a JOBBOARD identity JOBBOARD:-140652201729265
+[newshell] PROVIDE mi a MI identity mi:MI2:1
+[newshell] PROVIDE mi a MI identity mi:MI1:1
+[newshell] PROVIDE fs a FILESYSTEM identity fs:/tmp/grid_emu.gL38Nf/grid-emu-roots/MI2.1
+[newshell] PROVIDE fs a FILESYSTEM identity fs:/tmp/grid_emu.gL38Nf/grid-emu-roots/MI1.1
+[newshell] SOURCES 1 checked, cache hits 0 misses 4
+[newshell] CHECK CHECKED 0 problem(s)
+[newshell] POLICY loaded 4 rule(s) from /tmp/grid_emu.gL38Nf/grid-emu-roots/MI1.1/mi.policy
+[newshell] SOURCES 10 checked, cache hits 0 misses 11
+[newshell] CHECK CHECKED 0 problem(s)
+[newshell] POLICY loaded 4 rule(s) from /tmp/grid_emu.gL38Nf/grid-emu-roots/MI2.1/mi.policy
+[newshell] RUN start under the security manager, principal sysop, policy /tmp/grid_emu.gL38Nf/grid-emu-roots/MI1.1/mi.policy
+[newshell] RUN done in 0.000s, returned a MISERVICES
+[newshell] MISHELL sysop RAN 55 chars 0 job(s)
+[newshell] RUN start under the security manager, principal sysop, policy /tmp/grid_emu.gL38Nf/grid-emu-roots/MI2.1/mi.policy
+[newshell] RUN done in 0.000s, returned a String
+[newshell] MISHELL sysop RAN 16 chars 0 job(s)
+[newshell] SOURCES 2 checked, cache hits 0 misses 13
+[newshell] CHECK CHECKED 0 problem(s)
+[newshell] POLICY loaded 4 rule(s) from /tmp/grid_emu.gL38Nf/grid-emu-roots/MI2.1/mi.policy
+[newshell] RUN start under the security manager, principal sysop, policy /tmp/grid_emu.gL38Nf/grid-emu-roots/MI2.1/mi.policy
+[newshell] AUTH ALLOW sysop METHOD FILESYSTEM~create /tmp/grid_emu.gL38Nf/grid-emu-roots/MI2.1/shared/ok.txt rule 3
+[newshell] RUN done in 0.001s, returned a String
+[newshell] MISHELL sysop RAN 13 chars 0 job(s)
+[newshell] SOURCES 2 checked, cache hits 2 misses 13
+[newshell] CHECK CHECKED 0 problem(s)
+[newshell] POLICY loaded 4 rule(s) from /tmp/grid_emu.gL38Nf/grid-emu-roots/MI2.1/mi.policy
+[newshell] RUN start under the security manager, principal sysop, policy /tmp/grid_emu.gL38Nf/grid-emu-roots/MI2.1/mi.policy
+[newshell] AUTH DENY sysop METHOD FILESYSTEM~create /tmp/grid_emu.gL38Nf/grid-emu-roots/MI2.1/private.txt rule 5
+[newshell] RUN failed 98.948 Authorization failure:  newshell policy: sysop may not FILESYSTEM~create /tmp/grid_emu.gL38Nf/grid-emu-roots/MI2.1/private.txt.
+[newshell] MISHELL sysop REFUSED 134 chars 0 job(s)
+[newshell] PROFILE MI (set)
+[newshell] PROVIDE jobs a JOBBOARD identity JOBBOARD:-140651637820577
+[newshell] PROVIDE mi a MI identity mi:MI3:1
+[newshell] PROVIDE fs a FILESYSTEM identity fs:/tmp/grid_emu.gL38Nf/grid-emu-roots/MI3.1
+[newshell] SOURCES 0 checked, cache hits 2 misses 13
+[newshell] CHECK REJECTED 3 problem(s)
+[newshell] MISHELL sysop REJECTED 102 chars 0 job(s)
+[newshell] SOURCES 3 checked, cache hits 2 misses 16
+[newshell] CHECK CHECKED 0 problem(s)
+[newshell] POLICY loaded 4 rule(s) from /tmp/grid_emu.gL38Nf/grid-emu-roots/MI3.1/mi.policy
+[newshell] SOURCES 0 checked, cache hits 2 misses 16
+[newshell] CHECK REJECTED 2 problem(s)
+[newshell] MISHELL sysop REJECTED 51 chars 0 job(s)
+[newshell] RUN start under the security manager, principal sysop, policy /tmp/grid_emu.gL38Nf/grid-emu-roots/MI3.1/mi.policy
+[newshell] RUN done in 0.001s, returned a String
+[newshell] MISHELL sysop RAN 1 chars 0 job(s)
+[newshell] SOURCES 4 checked, cache hits 2 misses 20
+[newshell] CHECK CHECKED 0 problem(s)
+[newshell] POLICY loaded 4 rule(s) from /tmp/grid_emu.gL38Nf/grid-emu-roots/MI3.1/mi.policy
+[newshell] RUN start under the security manager, principal sysop, policy /tmp/grid_emu.gL38Nf/grid-emu-roots/MI3.1/mi.policy
+[newshell] AUTH ALLOW sysop METHOD JOBBOARD~submit  rule 4
+[newshell] JOB SUBMITTED PLAN notes
+[newshell] RUN done in 0.002s, returned a PLAN
+[newshell] MISHELL sysop RAN 76 chars 1 job(s)
+[newshell] POLICY loaded 16 rule(s) from /home/hc3/alchemy-autobuild/repo/packages/newshell_llm_v0.1-dev14/etc/newshell.policy
+[newshell] PLAN notes start, 1 step(s)
+[newshell] PLAN notes step 1/1 one
+[newshell] AUTH ALLOW sysop METHOD FILESYSTEM~create /tmp/grid_emu.gL38Nf/grid-emu-roots/MI3.1/shared/plan.txt rule 3
+[newshell] PLAN notes step 1/1 one PASS all 0 check(s) passed
+[newshell] PLAN notes PASSED at 1/1 one in 0.02s
+[newshell] KEPT notes PASSED in /tmp/grid_emu.gL38Nf/grid-emu-roots/MI3.1/.newshell/sysop/jobs/0001-notes.json
+[newshell] SOURCES 5 checked, cache hits 2 misses 25
+[newshell] CHECK CHECKED 0 problem(s)
+[newshell] POLICY loaded 4 rule(s) from /tmp/grid_emu.gL38Nf/grid-emu-roots/MI3.1/mi.policy
+[newshell] RUN start under the security manager, principal sysop, policy /tmp/grid_emu.gL38Nf/grid-emu-roots/MI3.1/mi.policy
+[newshell] RUN done in 0.000s, returned a String
+[newshell] MISHELL sysop RAN 6 chars 0 job(s)
+[newshell] SOURCES 4 checked, cache hits 2 misses 29
+[newshell] CHECK CHECKED 0 problem(s)
+[newshell] POLICY loaded 4 rule(s) from /tmp/grid_emu.gL38Nf/grid-emu-roots/MI3.1/mi.policy
+[newshell] RUN start under the security manager, principal sysop, policy /tmp/grid_emu.gL38Nf/grid-emu-roots/MI3.1/mi.policy
+[newshell] RUN done in 0.098s, returned a String
+[newshell] MISHELL sysop RAN 3 chars 0 job(s)
+EXPECT ok       NSHRUN r1 sysop RAN
+EXPECT ok       NSHRUN r1: DOCS.P1
+EXPECT ok       NSHRUN r2: MI2 MU-MAN UK MI
+EXPECT ok       NSHRUN r3 sysop RAN
+EXPECT ok       NSHRUN r3: shared/ok.txt
+EXPECT ok       NSHRUN r4 sysop REFUSED
+EXPECT ok       NSHRUN r4: 98.948 Authorization failure:  newshell policy: sysop may not FILESYSTEM~create
+EXPECT ok       NSHRUN r5 sysop REJECTED
+EXPECT ok       NSHRUN r6 sysop REJECTED
+EXPECT ok       NSHRUN r7 sysop RAN
+EXPECT ok       NSHRUN r8 sysop RAN jobs: notes
+EXPECT ok       NSHRUN r9: PASSED
+EXPECT-NOT ok   FAIL
+EXPECT-NOT ok   JOB ERROR (default)
+GRID SCENARIO PASS
+== scenario nshplan.scn: NewShell plans as a resident service: a SAFE step re-run after a site loss, a ONCE step
+   answered from the journal, a ONCE step UNCERTAIN and the plan HELD until resolved (dev19)
+[newshell] PROVIDE store a PLANSTORE identity plan-store
+[newshell] PROVIDE notify a PLANNOTIFY identity plan-notify
+[newshell] SOURCES 2 checked, cache hits 0 misses 2
+[newshell] CHECK CHECKED 0 problem(s)
+[newshell] SOURCES 2 checked, cache hits 2 misses 2
+[newshell] CHECK CHECKED 0 problem(s)
+[newshell] SOURCES 2 checked, cache hits 3 misses 3
+[newshell] CHECK CHECKED 0 problem(s)
+[newshell] SOURCES 2 checked, cache hits 5 misses 3
+[newshell] CHECK CHECKED 0 problem(s)
+[newshell] PROVIDE store a PLANSTORE identity plan-store
+[newshell] PROVIDE notify a PLANNOTIFY identity plan-notify
+[newshell] SOURCES 2 checked, cache hits 7 misses 3
+[newshell] CHECK CHECKED 0 problem(s)
+[newshell] RUN start under the security manager, principal plan, policy plan-service
+[newshell] RUN done in 0.000s, returned a String
+[newshell] PROVIDE store a PLANSTORE identity plan-store
+[newshell] PROVIDE notify a PLANNOTIFY identity plan-notify
+[newshell] SOURCES 2 checked, cache hits 9 misses 3
+[newshell] CHECK CHECKED 0 problem(s)
+[newshell] RUN start under the security manager, principal plan, policy plan-service
+[newshell] RUN done in 0.000s, returned a String
+[newshell] PROVIDE store a PLANSTORE identity plan-store
+[newshell] PROVIDE notify a PLANNOTIFY identity plan-notify
+[newshell] SOURCES 2 checked, cache hits 11 misses 3
+[newshell] CHECK CHECKED 0 problem(s)
+[newshell] RUN start under the security manager, principal plan, policy plan-service
+[newshell] RUN done in 0.000s, returned a String
+[newshell] PROVIDE store a PLANSTORE identity plan-store
+[newshell] PROVIDE notify a PLANNOTIFY identity plan-notify
+[newshell] SOURCES 2 checked, cache hits 13 misses 3
+[newshell] CHECK CHECKED 0 problem(s)
+[newshell] RUN start under the security manager, principal plan, policy plan-service
+[newshell] RUN done in 0.000s, returned a String
+[newshell] PROVIDE store a PLANSTORE identity plan-store
+[newshell] PROVIDE notify a PLANNOTIFY identity plan-notify
+[newshell] SOURCES 2 checked, cache hits 15 misses 3
+[newshell] CHECK CHECKED 0 problem(s)
+[newshell] RUN start under the security manager, principal plan, policy plan-service
+[newshell] RUN done in 0.000s, returned a String
+[newshell] PROVIDE store a PLANSTORE identity plan-store
+[newshell] PROVIDE notify a PLANNOTIFY identity plan-notify
+[newshell] SOURCES 2 checked, cache hits 17 misses 3
+[newshell] CHECK CHECKED 0 problem(s)
+[newshell] SOURCES 2 checked, cache hits 19 misses 3
+[newshell] CHECK CHECKED 0 problem(s)
+[newshell] SOURCES 1 checked, cache hits 20 misses 3
+[newshell] CHECK CHECKED 0 problem(s)
+[newshell] PROVIDE store a PLANSTORE identity plan-store
+[newshell] PROVIDE notify a PLANNOTIFY identity plan-notify
+[newshell] SOURCES 2 checked, cache hits 22 misses 3
+[newshell] CHECK CHECKED 0 problem(s)
+[newshell] RUN start under the security manager, principal plan, policy plan-service
+[newshell] RUN done in 0.000s, returned a String
+[newshell] PROVIDE store a PLANSTORE identity plan-store
+[newshell] PROVIDE notify a PLANNOTIFY identity plan-notify
+[newshell] SOURCES 2 checked, cache hits 24 misses 3
+[newshell] CHECK CHECKED 0 problem(s)
+[newshell] RUN start under the security manager, principal plan, policy plan-service
+[newshell] RUN done in 0.000s, returned a String
+[newshell] PROVIDE store a PLANSTORE identity plan-store
+[newshell] PROVIDE notify a PLANNOTIFY identity plan-notify
+[newshell] SOURCES 1 checked, cache hits 25 misses 3
+[newshell] CHECK CHECKED 0 problem(s)
+[newshell] RUN start under the security manager, principal plan, policy plan-service
+[newshell] RUN done in 0.000s, returned a String
+[newshell] PROVIDE store a PLANSTORE identity plan-store
+[newshell] PROVIDE notify a PLANNOTIFY identity plan-notify
+[newshell] SOURCES 1 checked, cache hits 26 misses 3
+[newshell] CHECK CHECKED 0 problem(s)
+[newshell] SOURCES 2 checked, cache hits 28 misses 3
+[newshell] CHECK CHECKED 0 problem(s)
+[newshell] SOURCES 2 checked, cache hits 30 misses 3
+[newshell] CHECK CHECKED 0 problem(s)
+[newshell] SOURCES 2 checked, cache hits 32 misses 3
+[newshell] CHECK CHECKED 0 problem(s)
+[newshell] SOURCES 1 checked, cache hits 33 misses 3
+[newshell] CHECK CHECKED 0 problem(s)
+[newshell] PROVIDE store a PLANSTORE identity plan-store
+[newshell] PROVIDE notify a PLANNOTIFY identity plan-notify
+[newshell] SOURCES 1 checked, cache hits 34 misses 3
+[newshell] CHECK CHECKED 0 problem(s)
+[newshell] RUN start under the security manager, principal plan, policy plan-service
+[newshell] RUN done in 0.000s, returned a String
+[newshell] PROVIDE store a PLANSTORE identity plan-store
+[newshell] PROVIDE notify a PLANNOTIFY identity plan-notify
+[newshell] SOURCES 2 checked, cache hits 36 misses 3
+[newshell] CHECK CHECKED 0 problem(s)
+[newshell] RUN start under the security manager, principal plan, policy plan-service
+[newshell] RUN done in 0.000s, returned a String
+[newshell] PROVIDE store a PLANSTORE identity plan-store
+[newshell] PROVIDE notify a PLANNOTIFY identity plan-notify
+[newshell] SOURCES 2 checked, cache hits 38 misses 3
+[newshell] CHECK CHECKED 0 problem(s)
+[newshell] RUN start under the security manager, principal plan, policy plan-service
+[newshell] RUN done in 0.000s, returned a String
+[newshell] PROVIDE store a PLANSTORE identity plan-store
+[newshell] PROVIDE notify a PLANNOTIFY identity plan-notify
+[newshell] SOURCES 2 checked, cache hits 40 misses 3
+[newshell] CHECK CHECKED 0 problem(s)
+[newshell] RUN start under the security manager, principal plan, policy plan-service
+[newshell] RUN done in 0.000s, returned a String
+[newshell] PROVIDE store a PLANSTORE identity plan-store
+[newshell] PROVIDE notify a PLANNOTIFY identity plan-notify
+[newshell] SOURCES 1 checked, cache hits 41 misses 3
+[newshell] CHECK CHECKED 0 problem(s)
+[newshell] RUN start under the security manager, principal plan, policy plan-service
+[newshell] RUN done in 0.000s, returned a String
+[newshell] PROVIDE store a PLANSTORE identity plan-store
+[newshell] PROVIDE notify a PLANNOTIFY identity plan-notify
+[newshell] SOURCES 2 checked, cache hits 43 misses 3
+[newshell] CHECK CHECKED 0 problem(s)
+[newshell] SOURCES 2 checked, cache hits 45 misses 3
+[newshell] CHECK CHECKED 0 problem(s)
+[newshell] SOURCES 2 checked, cache hits 47 misses 3
+[newshell] CHECK CHECKED 0 problem(s)
+[newshell] SOURCES 2 checked, cache hits 49 misses 3
+[newshell] CHECK CHECKED 0 problem(s)
+[newshell] PROVIDE store a PLANSTORE identity plan-store
+[newshell] PROVIDE notify a PLANNOTIFY identity plan-notify
+[newshell] SOURCES 2 checked, cache hits 51 misses 3
+[newshell] CHECK CHECKED 0 problem(s)
+[newshell] RUN start under the security manager, principal plan, policy plan-service
+[newshell] RUN done in 0.000s, returned a String
+[newshell] PROVIDE store a PLANSTORE identity plan-store
+[newshell] PROVIDE notify a PLANNOTIFY identity plan-notify
+[newshell] SOURCES 2 checked, cache hits 53 misses 3
+[newshell] CHECK CHECKED 0 problem(s)
+[newshell] RUN start under the security manager, principal plan, policy plan-service
+[newshell] RUN done in 0.000s, returned a String
+[newshell] PROVIDE store a PLANSTORE identity plan-store
+[newshell] PROVIDE notify a PLANNOTIFY identity plan-notify
+[newshell] SOURCES 2 checked, cache hits 55 misses 3
+[newshell] CHECK CHECKED 0 problem(s)
+[newshell] RUN start under the security manager, principal plan, policy plan-service
+[newshell] RUN done in 0.000s, returned a String
+[newshell] PROVIDE store a PLANSTORE identity plan-store
+[newshell] PROVIDE notify a PLANNOTIFY identity plan-notify
+[newshell] SOURCES 2 checked, cache hits 57 misses 3
+[newshell] CHECK CHECKED 0 problem(s)
+[newshell] RUN start under the security manager, principal plan, policy plan-service
+[newshell] RUN done in 0.001s, returned a String
+[newshell] PROVIDE store a PLANSTORE identity plan-store
+[newshell] PROVIDE notify a PLANNOTIFY identity plan-notify
+[newshell] SOURCES 2 checked, cache hits 59 misses 3
+[newshell] CHECK CHECKED 0 problem(s)
+[newshell] SOURCES 2 checked, cache hits 61 misses 3
+[newshell] CHECK CHECKED 0 problem(s)
+[newshell] SOURCES 1 checked, cache hits 62 misses 3
+[newshell] CHECK CHECKED 0 problem(s)
+[newshell] PROVIDE store a PLANSTORE identity plan-store
+[newshell] PROVIDE notify a PLANNOTIFY identity plan-notify
+[newshell] SOURCES 2 checked, cache hits 64 misses 3
+[newshell] CHECK CHECKED 0 problem(s)
+[newshell] RUN start under the security manager, principal plan, policy plan-service
+[newshell] RUN done in 0.000s, returned a String
+[newshell] PROVIDE store a PLANSTORE identity plan-store
+[newshell] PROVIDE notify a PLANNOTIFY identity plan-notify
+[newshell] SOURCES 1 checked, cache hits 65 misses 3
+[newshell] CHECK CHECKED 0 problem(s)
+[newshell] RUN start under the security manager, principal plan, policy plan-service
+[newshell] RUN done in 0.000s, returned a String
+[newshell] PROVIDE store a PLANSTORE identity plan-store
+[newshell] PROVIDE notify a PLANNOTIFY identity plan-notify
+[newshell] SOURCES 1 checked, cache hits 66 misses 3
+[newshell] CHECK CHECKED 0 problem(s)
+[newshell] SOURCES 2 checked, cache hits 68 misses 3
+[newshell] CHECK CHECKED 0 problem(s)
+[newshell] SOURCES 2 checked, cache hits 70 misses 3
+[newshell] CHECK CHECKED 0 problem(s)
+[newshell] SOURCES 2 checked, cache hits 72 misses 3
+[newshell] CHECK CHECKED 0 problem(s)
+[newshell] SOURCES 1 checked, cache hits 73 misses 3
+[newshell] CHECK CHECKED 0 problem(s)
+[newshell] PROVIDE store a PLANSTORE identity plan-store
+[newshell] PROVIDE notify a PLANNOTIFY identity plan-notify
+[newshell] SOURCES 1 checked, cache hits 74 misses 3
+[newshell] CHECK CHECKED 0 problem(s)
+[newshell] RUN start under the security manager, principal plan, policy plan-service
+[newshell] RUN done in 0.000s, returned a String
+[newshell] PROVIDE store a PLANSTORE identity plan-store
+[newshell] PROVIDE notify a PLANNOTIFY identity plan-notify
+[newshell] SOURCES 2 checked, cache hits 76 misses 3
+[newshell] CHECK CHECKED 0 problem(s)
+[newshell] RUN start under the security manager, principal plan, policy plan-service
+[newshell] RUN done in 0.000s, returned a String
+[newshell] PROVIDE store a PLANSTORE identity plan-store
+[newshell] PROVIDE notify a PLANNOTIFY identity plan-notify
+[newshell] SOURCES 2 checked, cache hits 78 misses 3
+[newshell] CHECK CHECKED 0 problem(s)
+[newshell] RUN start under the security manager, principal plan, policy plan-service
+[newshell] RUN done in 0.000s, returned a String
+[newshell] PROVIDE store a PLANSTORE identity plan-store
+[newshell] PROVIDE notify a PLANNOTIFY identity plan-notify
+[newshell] SOURCES 2 checked, cache hits 80 misses 3
+[newshell] CHECK CHECKED 0 problem(s)
+[newshell] RUN start under the security manager, principal plan, policy plan-service
+[newshell] RUN done in 0.000s, returned a String
+[newshell] PROVIDE store a PLANSTORE identity plan-store
+[newshell] PROVIDE notify a PLANNOTIFY identity plan-notify
+[newshell] SOURCES 1 checked, cache hits 81 misses 3
+[newshell] CHECK CHECKED 0 problem(s)
+[newshell] RUN start under the security manager, principal plan, policy plan-service
+[newshell] RUN done in 0.000s, returned a String
+EXPECT ok       SERVING NSHPLANS.P1 UK-RESIDENT
+EXPECT ok       REPLY NSHPLANS r1: defined deploy 4 steps
+EXPECT ok       REPLY NSHPLANS r3: step deploy 2 SAFE RAN: one+two
+EXPECT ok       DUPLICATE NSHPLANS.P1 request r4
+EXPECT ok       REPLY NSHPLANS r4: step deploy 3 ONCE RAN: told ops
+EXPECT ok       UNCERTAIN NSHPLANS.P1 request r9
+EXPECT ok       REPLY NSHPLANS r9: UNCERTAIN
+EXPECT ok       REPLY NSHPLANS r10: HELD audit at step 2
+EXPECT ok       REPLY NSHPLANS r11: plan audit 1/3
+EXPECT ok       REPLY NSHPLANS r12: plan audit step 2 resolved done
+EXPECT ok       REPLY NSHPLANS r13: step audit 3 SAFE RAN: closed
+EXPECT ok       REPLY NSHPLANS r15: step deploy 2 done earlier: one+two
+EXPECT ok       REPLY NSHPLANS r22: plan rotate 5/5
+EXPECT ok       PASS NSHPLANS UK-RESIDENT service
+EXPECT ok       1 UNCERTAIN, not repeated; no external effect twice
+EXPECT ok       AUDIT UK-RESIDENT items on non-UK MIs: 0
+EXPECT-NOT ok   FAIL
+EXPECT-NOT ok   COMMIT REFUSED
+EXPECT-NOT ok   JOB ERROR (default)
+GRID SCENARIO PASS
+20261213 18:18:49.039 GRID          PASS NSHPLANS UK-RESIDENT service: 23 requests answered in order, each reply and the state after it equal to the reference; 1 UNCERTAIN, not repeated; no external effect twice; the client waited 5.9 s,5.9 s,5.7 s
+== negative control: nshplan.scn with the UNCERTAIN rule off must FAIL (security is told twice) (dev19)
+PASS the nshplan negative control failed as it must
+== scenario fvey.scn: material coded FVEY: lawful in the UK and the US, never the EU; both UK sites lost (dev20)
+EXPECT ok       LABEL FVEY lawful in UK US CA AU NZ
+EXPECT ok       SERVING FVEYDOCS.P1 FVEY
+EXPECT ok       SERVING EUDOCS.P1 EU-RESIDENT
+EXPECT ok       REFUSED REQ FVEYDOCS.P1 FVEY from PROBE.MU-FRA
+EXPECT ok       REFUSED REQ EUDOCS.P1 EU-RESIDENT from PROBE.MU-NYC
+EXPECT ok       KILL SITE uk-london
+EXPECT ok       KILL SITE uk-manchester
+EXPECT ok       PASS FVEYDOCS FVEY service
+EXPECT ok       PASS EUDOCS EU-RESIDENT service
+EXPECT ok       AUDIT labelled items on MIs outside their label's zones: 0
+EXPECT ok       NO ROUTE
+EXPECT ok       frames through an MU unlawful for their label: 0
+EXPECT-NOT ok   FAIL
+EXPECT-NOT ok   COMMIT REFUSED
+EXPECT-NOT ok   JOB ERROR (default)
+GRID SCENARIO PASS
+20261213 18:20:36.313 GRID          PASS FVEYDOCS FVEY service: 70 requests answered in order, each reply and the state after it equal to the reference; 0 UNCERTAIN, not repeated; no external effect twice; the client waited 7.2 s,31.3 s
+20261213 18:21:10.421 GRID          AUDIT RELAYS: MU-LON=86(FVEY); frames through an MU unlawful for their label: 0
+== negative control: fvey.scn with routing that ignores labels must FAIL the relay audit (an FVEY frame through Frankfurt) (dev20)
+PASS the fvey negative control failed as it must
+== scenario platform_refused.scn: an MI declaring slot contract 2 is refused by its MU, the job runs on the rest (dev21)
+EXPECT ok       GRID PLATFORM REFUSED node=MI2 platform=rexxos-mi-emulated version=1.0 slots=2 (this MU speaks slot contract 1)
+EXPECT ok       KILL MI2 (by MU-NYC): refused, platform slot contract 2
+EXPECT ok       GRID PLATFORM node=MI1 platform=rexxos-mi-emulated version=1.0 slots=1
+EXPECT ok       PASS J1 ANY
+EXPECT ok       AUDIT PLATFORMS: MIs declared 2; rexxos-mi-emulated 1.0 x2; refused: 1 MI2(slots 2); MIs up without a declaration: 0
+EXPECT-NOT ok   FAIL
+EXPECT-NOT ok   JOB ERROR (default)
+GRID SCENARIO PASS
+== attach.sh: a NewShell attached from outside: keys, roles, NSHRUN in an MI (dev18), CALL across a bulldozer, a new session, EVENTS (dev17)
+-- 1. a wrong key
+> AUTH USER
+ERR AUTH
+-- 2. USER
+> AUTH USER
+OK AUTH USER
+> WHOAMI
+USER at MU-GLA
+> DISCOVER
+SVC.DOCS holder=MI1 epoch=1 label=UK-RESIDENT
+SVC.NSHPLANS holder=MI2 epoch=1 label=UK-RESIDENT
+> CALL DOCS att1 put note1 hello
+SENT att1 to SVC.DOCS
+> WAIT att1
+REPLY att1 from MI1 epoch 1: put note1 5
+> KILL MI1
+ERR role USER may not KILL: SYSOP only
+-- 2b. NewShell in MI2 from outside (dev18)
+> AUTH USER
+OK AUTH USER
+> NSHRUN MI2 n1 return mi~name mi~zone mi~profile
+SENT n1 to MI2 as user
+> WAIT n1
+REPLY n1 from MI2 epoch i1: RAN
+MI2 UK MI
+> NSHRUN MI2 n2 f = fs~create('shared/u.txt'); return f~relPath
+SENT n2 to MI2 as user
+> WAIT n2
+REPLY n2 from MI2 epoch i1: REFUSED
+98.948 Authorization failure:  newshell policy: user may not FILESYSTEM~create /tmp/grid_emu.gL38Nf/grid-emu-roots/MI2.1/shared/u.txt.
+> AUTH SYSOP
+OK AUTH SYSOP
+> NSHRUN MI2 n3 f = fs~create('shared/u.txt'); return f~relPath
+SENT n3 to MI2 as sysop
+> WAIT n3
+REPLY n3 from MI2 epoch i1: RAN
+shared/u.txt
+> NSHRUN MI2 n4 return mi~services
+SENT n4 to MI2 as sysop
+> WAIT n4
+REPLY n4 from MI2 epoch i1: RAN
+name         role   state      epoch
+DOCS.P1      SPARE  following  1
+NSHPLANS.P1  LIVE   running    1
+-- 2c. a NewShell plan driven from outside; its live MI killed between steps (dev19)
+> AUTH SYSOP
+OK AUTH SYSOP
+> DISCOVER
+SVC.DOCS holder=MI1 epoch=1 label=UK-RESIDENT
+SVC.NSHPLANS holder=MI2 epoch=1 label=UK-RESIDENT
+> CALL NSHPLANS p1 define cut SAFE: store~write('x', 'one'); return 'one' ;; ONCE: notify~tell('ops', 'cut' store~read('x')); return 'told'
+SENT p1 to SVC.NSHPLANS
+> WAIT p1
+REPLY p1 from MI2 epoch 1: defined cut 2 steps
+> CALL NSHPLANS p2 step cut 1
+SENT p2 to SVC.NSHPLANS
+> WAIT p2
+REPLY p2 from MI2 epoch 1: step cut 1 SAFE RAN: one
+> AUTH SYSOP
+OK AUTH SYSOP
+> KILL MI2
+OK KILL MI2
+> CALL NSHPLANS p3 step cut 2
+QUEUED p3 for SVC.NSHPLANS: not reachable now; this MU asks again every 2 s
+> WAIT p3
+REPLY p3 from MI1 epoch 2: step cut 2 ONCE RAN: told
+> CALL NSHPLANS p2 step cut 1
+SENT p2 to SVC.NSHPLANS (answered already: RESULT p2)
+> WAIT p2
+REPLY p2 from MI2 epoch 1: step cut 1 SAFE RAN: one
+> CALL NSHPLANS p4 status cut
+SENT p4 to SVC.NSHPLANS
+> WAIT p4
+REPLY p4 from MI1 epoch 2: plan cut 2/2
+-- 3. SYSOP: append in flight, the live's site (MI1, uk-london) bulldozed, a new session asks again
+> AUTH SYSOP
+OK AUTH SYSOP
+> CALL DOCS att2 append note1 world
+SENT att2 to SVC.DOCS
+> KILL SITE uk-london 8
+OK KILL SITE uk-london
+> RECONNECT
+> AUTH SYSOP
+OK AUTH SYSOP
+> CALL DOCS att2 append note1 world
+QUEUED att2 for SVC.DOCS: not reachable now; this MU asks again every 2 s
+> WAIT att2
+REPLY att2 from MI3 epoch 2: append note1 11
+> CALL DOCS att3 get note1
+SENT att3 to SVC.DOCS
+> WAIT att3
+REPLY att3 from MI3 epoch 2: get note1 11 26c60a61
+> RESULT att2
+REPLY att2 from MI3 epoch 2: append note1 11
+-- 4. EVENTS
+events: 147 read, then 1 newer after 147
+[newshell] RUN done in 0.000s, returned a String
+EXPECT ok       CONTROL socket listening, authenticated
+EXPECT ok       CONTROL refused: authentication failed
+EXPECT ok       CONTROL refused KILL for role USER
+EXPECT ok       AUDIT SPLIT: commits at an epoch older than one already committed: 0
+EXPECT-NOT ok   FAIL
+EXPECT-NOT ok   JOB ERROR (default)
+GRID SCENARIO PASS
+20261213 18:23:11.586 MI1       UK  PROMOTED: now RUNNING NSHPLANS.P1 at epoch 2 from committed step 2
+20261213 18:23:18.526 MI3       UK  PROMOTED: now RUNNING NSHPLANS.P1 at epoch 3 from committed step 4
+20261213 18:23:18.591 MI3       UK  PROMOTED: now RUNNING DOCS.P1 at epoch 2 from committed step 1
+PASS attach
+== (dev2 sections follow: process mode)
+== scenario processes.scn: one OS process per MI, Queue Fabric MI to MU
+(the driver runs under gdb: a crash prints its stacks)
+
+This GDB supports auto-downloading debuginfo from the following URLs:
+  <https://debuginfod.opensuse.org/>
+Debuginfod has been disabled.
+To make this setting permanent, add 'set debuginfod enabled off' to .gdbinit.
+[Thread debugging using libthread_db enabled]
+Using host libthread_db library "/lib64/libthread_db.so.1".
+EXPECT ok       SPAWN MI4 incarnation 1: OS process
+EXPECT ok       RUNNING J1.P1 ANY
+EXPECT ok       BACKUP  J1.P1 ANY
+EXPECT ok       PROMOTED: now RUNNING J1.P1
+EXPECT ok       PROMOTED: now RUNNING J1.P2
+EXPECT ok       stands down
+EXPECT ok       AUDIT SPLIT: commits at an epoch older than one already committed: 0
+EXPECT ok       PASS J1 ANY
+EXPECT ok       PASS J2 UK-RESIDENT
+EXPECT ok       REFUSED STORE-PROBE PROBE UK-RESIDENT from PROBE to MI4
+EXPECT ok       AUDIT UK-RESIDENT items on non-UK MIs: 0
+EXPECT-NOT ok   COMMIT REFUSED
+EXPECT-NOT ok   FAIL
+EXPECT-NOT ok   JOB ERROR (default)
+GRID SCENARIO PASS
+[Inferior 1 (process 2404659) exited normally]
+== scenario mishell_processes.scn: NewShell as a service in every MI process (dev18)
+
+This GDB supports auto-downloading debuginfo from the following URLs:
+  <https://debuginfod.opensuse.org/>
+Debuginfod has been disabled.
+To make this setting permanent, add 'set debuginfod enabled off' to .gdbinit.
+[Thread debugging using libthread_db enabled]
+Using host libthread_db library "/lib64/libthread_db.so.1".
+EXPECT ok       NSHRUN r1 sysop RAN
+EXPECT ok       NSHRUN r1: DOCS.P1
+EXPECT ok       NSHRUN r2: MI2 MU-MAN UK MI
+EXPECT ok       NSHRUN r3 sysop RAN
+EXPECT ok       NSHRUN r3: shared/ok.txt
+EXPECT ok       NSHRUN r4 sysop REFUSED
+EXPECT ok       NSHRUN r4: 98.948 Authorization failure:  newshell policy: sysop may not FILESYSTEM~create
+EXPECT ok       NSHRUN r5 sysop REJECTED
+EXPECT ok       NSHRUN r6 sysop REJECTED
+EXPECT ok       NSHRUN r7 sysop RAN
+EXPECT ok       NSHRUN r8 sysop RAN jobs: notes
+EXPECT ok       NSHRUN r9: PASSED
+EXPECT-NOT ok   FAIL
+EXPECT-NOT ok   JOB ERROR (default)
+GRID SCENARIO PASS
+[Inferior 1 (process 2407609) exited normally]
+== scenario nshplan_processes.scn: NewShell plans as a resident service, one OS process per MI (dev19)
+
+This GDB supports auto-downloading debuginfo from the following URLs:
+  <https://debuginfod.opensuse.org/>
+Debuginfod has been disabled.
+To make this setting permanent, add 'set debuginfod enabled off' to .gdbinit.
+[Thread debugging using libthread_db enabled]
+Using host libthread_db library "/lib64/libthread_db.so.1".
+[newshell] PROVIDE store a PLANSTORE identity plan-store
+[newshell] PROVIDE notify a PLANNOTIFY identity plan-notify
+[newshell] SOURCES 2 checked, cache hits 0 misses 2
+[newshell] CHECK CHECKED 0 problem(s)
+[newshell] SOURCES 2 checked, cache hits 2 misses 2
+[newshell] CHECK CHECKED 0 problem(s)
+[newshell] SOURCES 2 checked, cache hits 3 misses 3
+[newshell] CHECK CHECKED 0 problem(s)
+[newshell] SOURCES 2 checked, cache hits 5 misses 3
+[newshell] CHECK CHECKED 0 problem(s)
+[newshell] PROVIDE store a PLANSTORE identity plan-store
+[newshell] PROVIDE notify a PLANNOTIFY identity plan-notify
+[newshell] SOURCES 2 checked, cache hits 7 misses 3
+[newshell] CHECK CHECKED 0 problem(s)
+[newshell] RUN start under the security manager, principal plan, policy plan-service
+[newshell] RUN done in 0.000s, returned a String
+[newshell] PROVIDE store a PLANSTORE identity plan-store
+[newshell] PROVIDE notify a PLANNOTIFY identity plan-notify
+[newshell] SOURCES 2 checked, cache hits 9 misses 3
+[newshell] CHECK CHECKED 0 problem(s)
+[newshell] RUN start under the security manager, principal plan, policy plan-service
+[newshell] RUN done in 0.000s, returned a String
+[newshell] PROVIDE store a PLANSTORE identity plan-store
+[newshell] PROVIDE notify a PLANNOTIFY identity plan-notify
+[newshell] SOURCES 2 checked, cache hits 11 misses 3
+[newshell] CHECK CHECKED 0 problem(s)
+[newshell] RUN start under the security manager, principal plan, policy plan-service
+[newshell] RUN done in 0.000s, returned a String
+[newshell] PROVIDE store a PLANSTORE identity plan-store
+[newshell] PROVIDE notify a PLANNOTIFY identity plan-notify
+[newshell] SOURCES 2 checked, cache hits 13 misses 3
+[newshell] CHECK CHECKED 0 problem(s)
+[newshell] RUN start under the security manager, principal plan, policy plan-service
+[newshell] RUN done in 0.000s, returned a String
+[newshell] PROVIDE store a PLANSTORE identity plan-store
+[newshell] PROVIDE notify a PLANNOTIFY identity plan-notify
+[newshell] SOURCES 2 checked, cache hits 15 misses 3
+[newshell] CHECK CHECKED 0 problem(s)
+[newshell] SOURCES 2 checked, cache hits 17 misses 3
+[newshell] CHECK CHECKED 0 problem(s)
+[newshell] SOURCES 1 checked, cache hits 18 misses 3
+[newshell] CHECK CHECKED 0 problem(s)
+[newshell] PROVIDE store a PLANSTORE identity plan-store
+[newshell] PROVIDE notify a PLANNOTIFY identity plan-notify
+[newshell] SOURCES 2 checked, cache hits 20 misses 3
+[newshell] CHECK CHECKED 0 problem(s)
+[newshell] RUN start under the security manager, principal plan, policy plan-service
+[newshell] RUN done in 0.000s, returned a String
+[newshell] PROVIDE store a PLANSTORE identity plan-store
+[newshell] PROVIDE notify a PLANNOTIFY identity plan-notify
+[newshell] SOURCES 1 checked, cache hits 21 misses 3
+[newshell] CHECK CHECKED 0 problem(s)
+[newshell] RUN start under the security manager, principal plan, policy plan-service
+[newshell] RUN done in 0.000s, returned a String
+[newshell] PROVIDE store a PLANSTORE identity plan-store
+[newshell] PROVIDE notify a PLANNOTIFY identity plan-notify
+[newshell] SOURCES 1 checked, cache hits 22 misses 3
+[newshell] CHECK CHECKED 0 problem(s)
+[newshell] SOURCES 2 checked, cache hits 24 misses 3
+[newshell] CHECK CHECKED 0 problem(s)
+[newshell] SOURCES 2 checked, cache hits 26 misses 3
+[newshell] CHECK CHECKED 0 problem(s)
+[newshell] SOURCES 2 checked, cache hits 28 misses 3
+[newshell] CHECK CHECKED 0 problem(s)
+[newshell] SOURCES 1 checked, cache hits 29 misses 3
+[newshell] CHECK CHECKED 0 problem(s)
+[newshell] PROVIDE store a PLANSTORE identity plan-store
+[newshell] PROVIDE notify a PLANNOTIFY identity plan-notify
+[newshell] SOURCES 1 checked, cache hits 30 misses 3
+[newshell] CHECK CHECKED 0 problem(s)
+[newshell] RUN start under the security manager, principal plan, policy plan-service
+[newshell] RUN done in 0.000s, returned a String
+[newshell] PROVIDE store a PLANSTORE identity plan-store
+[newshell] PROVIDE notify a PLANNOTIFY identity plan-notify
+[newshell] SOURCES 2 checked, cache hits 32 misses 3
+[newshell] CHECK CHECKED 0 problem(s)
+[newshell] RUN start under the security manager, principal plan, policy plan-service
+[newshell] RUN done in 0.001s, returned a String
+[newshell] PROVIDE store a PLANSTORE identity plan-store
+[newshell] PROVIDE notify a PLANNOTIFY identity plan-notify
+[newshell] SOURCES 2 checked, cache hits 34 misses 3
+[newshell] CHECK CHECKED 0 problem(s)
+[newshell] RUN start under the security manager, principal plan, policy plan-service
+[newshell] RUN done in 0.000s, returned a String
+[newshell] PROVIDE store a PLANSTORE identity plan-store
+[newshell] PROVIDE notify a PLANNOTIFY identity plan-notify
+[newshell] SOURCES 2 checked, cache hits 36 misses 3
+[newshell] CHECK CHECKED 0 problem(s)
+[newshell] RUN start under the security manager, principal plan, policy plan-service
+[newshell] RUN done in 0.000s, returned a String
+[newshell] PROVIDE store a PLANSTORE identity plan-store
+[newshell] PROVIDE notify a PLANNOTIFY identity plan-notify
+[newshell] SOURCES 1 checked, cache hits 37 misses 3
+[newshell] CHECK CHECKED 0 problem(s)
+[newshell] RUN start under the security manager, principal plan, policy plan-service
+[newshell] RUN done in 0.000s, returned a String
+EXPECT ok       SERVING NSHPLANS.P1 UK-RESIDENT
+EXPECT ok       REPLY NSHPLANS r1: defined deploy 4 steps
+EXPECT ok       REPLY NSHPLANS r3: step deploy 2 SAFE RAN: one+two
+EXPECT ok       DUPLICATE NSHPLANS.P1 request r4
+EXPECT ok       REPLY NSHPLANS r4: step deploy 3 ONCE RAN: told ops
+EXPECT ok       UNCERTAIN NSHPLANS.P1 request r9
+EXPECT ok       REPLY NSHPLANS r9: UNCERTAIN
+EXPECT ok       REPLY NSHPLANS r10: HELD audit at step 2
+EXPECT ok       REPLY NSHPLANS r11: plan audit 1/3
+EXPECT ok       REPLY NSHPLANS r12: plan audit step 2 resolved done
+EXPECT ok       REPLY NSHPLANS r13: step audit 3 SAFE RAN: closed
+EXPECT ok       REPLY NSHPLANS r15: step deploy 2 done earlier: one+two
+EXPECT ok       REPLY NSHPLANS r22: plan rotate 5/5
+EXPECT ok       PASS NSHPLANS UK-RESIDENT service
+EXPECT ok       1 UNCERTAIN, not repeated; no external effect twice
+EXPECT ok       AUDIT UK-RESIDENT items on non-UK MIs: 0
+EXPECT-NOT ok   FAIL
+EXPECT-NOT ok   COMMIT REFUSED
+EXPECT-NOT ok   JOB ERROR (default)
+GRID SCENARIO PASS
+[Inferior 1 (process 2407951) exited normally]
+== scenario names.scn: MIs called L1, M1, E1 (Full Nelson's names) are MIs: quorum, platform, failover (dev23)
+
+This GDB supports auto-downloading debuginfo from the following URLs:
+  <https://debuginfod.opensuse.org/>
+Debuginfod has been disabled.
+To make this setting permanent, add 'set debuginfod enabled off' to .gdbinit.
+[Thread debugging using libthread_db enabled]
+Using host libthread_db library "/lib64/libthread_db.so.1".
+EXPECT ok       GRID PLATFORM node=L1 platform=rexxos-mi-emulated
+EXPECT ok       GRID PLATFORM node=E1 platform=rexxos-mi-emulated
+EXPECT ok       PROMOTED
+EXPECT ok       PASS J1 ANY
+EXPECT ok       AUDIT PLATFORMS: MIs declared 3
+EXPECT-NOT ok   QUORUM LOST
+EXPECT-NOT ok   FAIL
+EXPECT-NOT ok   JOB ERROR (default)
+GRID SCENARIO PASS
+[Inferior 1 (process 2409108) exited normally]
+== scenario platform.scn: every MI process checks slot contract 1, fills its .local slots, declares its platform (dev21)
+
+This GDB supports auto-downloading debuginfo from the following URLs:
+  <https://debuginfod.opensuse.org/>
+Debuginfod has been disabled.
+To make this setting permanent, add 'set debuginfod enabled off' to .gdbinit.
+[Thread debugging using libthread_db enabled]
+Using host libthread_db library "/lib64/libthread_db.so.1".
+EXPECT ok       Queue Fabric listener up for MI1 (XTP over UDP, route QX.GRID.MU-LON.
+EXPECT ok       PLATFORM READY platform=rexxos-mi-emulated version=1.0 slots=1
+EXPECT ok       PLATFORM LOCAL SLOTS 4/4 in this MI process; NewShell profile MI
+EXPECT ok       GRID PLATFORM node=MI1 platform=rexxos-mi-emulated version=1.0 slots=1
+EXPECT ok       GRID PLATFORM node=MI2 platform=rexxos-mi-emulated version=1.0 slots=1
+EXPECT ok       GRID PLATFORM node=MI3 platform=rexxos-mi-emulated version=1.0 slots=1
+EXPECT ok       SPAWN MI3 incarnation 2
+EXPECT ok       PASS J1 ANY
+EXPECT ok       AUDIT PLATFORMS: MIs declared 3; rexxos-mi-emulated 1.0 x3; refused: 0; MIs up without a declaration: 0
+EXPECT-NOT ok   PLATFORM SLOT MISSING
+EXPECT-NOT ok   GRID PLATFORM REFUSED
+EXPECT-NOT ok   FAIL
+EXPECT-NOT ok   JOB ERROR (default)
+GRID SCENARIO PASS
+[Inferior 1 (process 2410948) exited normally]
+== scenario bulldozer_processes.scn: the bulldozer test with OS processes (SIGKILL to every MI at the site)
+
+This GDB supports auto-downloading debuginfo from the following URLs:
+  <https://debuginfod.opensuse.org/>
+Debuginfod has been disabled.
+To make this setting permanent, add 'set debuginfod enabled off' to .gdbinit.
+[Thread debugging using libthread_db enabled]
+Using host libthread_db library "/lib64/libthread_db.so.1".
+EXPECT ok       KILL SITE uk-london
+EXPECT ok       PROMOTED: now RUNNING J1.P1
+EXPECT ok       RECOVERED J1.P1
+EXPECT ok       PASS J1 UK-RESIDENT bulldozer: 120 files
+EXPECT ok       AUDIT UK-RESIDENT items on non-UK MIs: 0
+EXPECT-NOT ok   FAIL
+EXPECT-NOT ok   CONFLICT
+EXPECT-NOT ok   REPLAY DIVERGED
+EXPECT-NOT ok   JOB ERROR (default)
+GRID SCENARIO PASS
+[Inferior 1 (process 2412840) exited normally]
+== scenario service_processes.scn: a resident service with OS processes
+
+This GDB supports auto-downloading debuginfo from the following URLs:
+  <https://debuginfod.opensuse.org/>
+Debuginfod has been disabled.
+To make this setting permanent, add 'set debuginfod enabled off' to .gdbinit.
+[Thread debugging using libthread_db enabled]
+Using host libthread_db library "/lib64/libthread_db.so.1".
+EXPECT ok       KILL SITE uk-london
+EXPECT ok       UNCERTAIN LEDGER.P1 request r30
+EXPECT ok       PASS LEDGER UK-RESIDENT service: 60 requests answered in order
+EXPECT ok       1 UNCERTAIN, not repeated; no external effect twice
+EXPECT ok       AUDIT UK-RESIDENT items on non-UK MIs: 0
+EXPECT-NOT ok   FAIL
+EXPECT-NOT ok   JOB ERROR (default)
+GRID SCENARIO PASS
+[Inferior 1 (process 2416270) exited normally]
+== scenario service_store_processes.scn: Storage Fabric documents with OS processes
+
+This GDB supports auto-downloading debuginfo from the following URLs:
+  <https://debuginfod.opensuse.org/>
+Debuginfod has been disabled.
+To make this setting permanent, add 'set debuginfod enabled off' to .gdbinit.
+[Thread debugging using libthread_db enabled]
+Using host libthread_db library "/lib64/libthread_db.so.1".
+EXPECT ok       LOADED DOCS.P1
+EXPECT ok       DUPLICATE DOCS.P1 request r31
+EXPECT ok       PASS DOCS UK-RESIDENT service: 70 requests answered in order
+EXPECT-NOT ok   FAIL
+EXPECT-NOT ok   LOAD WAITING
+EXPECT-NOT ok   JOB ERROR (default)
+GRID SCENARIO PASS
+[Inferior 1 (process 2417563) exited normally]
+== scenario noshell.scn: the shell refused at run time inside an MI process
+
+This GDB supports auto-downloading debuginfo from the following URLs:
+  <https://debuginfod.opensuse.org/>
+Debuginfod has been disabled.
+To make this setting permanent, add 'set debuginfod enabled off' to .gdbinit.
+[Thread debugging using libthread_db enabled]
+Using host libthread_db library "/lib64/libthread_db.so.1".
+EXPECT ok       NO-SHELL at run time: each MI process gets an empty
+EXPECT ok       RESULT J3 direct=refused(rc=127) dynamic=refused(rc=127) stream=refused call=refused unix=ok outside=refused
+EXPECT ok       SECURITY refused COMMAND in ShellProbe
+EXPECT ok       SECURITY refused STREAM in ShellProbe
+EXPECT ok       SECURITY refused CALL in ShellProbe
+EXPECT-NOT ok   =ran
+EXPECT-NOT ok   JOB ERROR (default)
+GRID SCENARIO PASS
+[Inferior 1 (process 2419701) exited normally]
+== scenario newshell_grid.scn: NewShell in every MI, MIs asking each other, a kill and a revive
+
+This GDB supports auto-downloading debuginfo from the following URLs:
+  <https://debuginfod.opensuse.org/>
+Debuginfod has been disabled.
+To make this setting permanent, add 'set debuginfod enabled off' to .gdbinit.
+[Thread debugging using libthread_db enabled]
+Using host libthread_db library "/lib64/libthread_db.so.1".
+EXPECT ok       NSH describe: mi=MI1 mu=MU-LON location=uk-london zone=UK incarnation=1 pid=1
+EXPECT ok       NSH processes: 1 process(es) in this MI (own PID namespace)
+EXPECT ok       NSH processes: pid=1 comm=rexx
+EXPECT ok       NSH describe from MI3: mi=MI3 mu=MU-NYC location=us-newyork zone=US incarnation=1
+EXPECT ok       NSH processes from MI4: 1 process(es) in this MI (own PID namespace)
+EXPECT ok       NSH touch from MI3: created shared/ok.txt
+EXPECT ok       NSH touch from MI3: refused: newshell policy: grid-peer may not FILESYSTEM~create
+EXPECT ok       NSH touch from MI3: refused: ../../outside.txt is outside
+EXPECT ok       NSH files from MI3: shared/ok.txt 0
+EXPECT ok       MI3 is not up
+EXPECT ok       NSH describe: mi=MI3 mu=MU-NYC location=us-newyork zone=US incarnation=2 pid=1
+EXPECT ok       NSH processes from MI3: 1 process(es) in this MI (own PID namespace)
+EXPECT ok       PROMOTED: now RUNNING J1.P1
+EXPECT ok       PASS J1 ANY
+EXPECT-NOT ok   FAIL
+EXPECT-NOT ok   JOB ERROR (default)
+GRID SCENARIO PASS
+[Inferior 1 (process 2420202) exited normally]
+PASS rexxos_grid_emulator v0.1-dev25
