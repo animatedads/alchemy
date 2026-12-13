@@ -1,0 +1,912 @@
+{
+   "entities": {
+      "E01": {
+         "attrs": [
+            {"concept":"northeast-dir"}
+         ],
+         "concept": {"concept":"pylon","oewn":"04035240-n"},
+         "loc": {
+            "to": {"entity":"E02"},
+            "via": {"concept":"rel-on"}
+         }
+      },
+      "E02": {
+         "attrs": [
+            {"concept":"north-dir"}
+         ],
+         "concept": {"concept":"shore"}
+      },
+      "E03": {
+         "attrs": [
+            {"concept":"northwest-dir"}
+         ],
+         "concept": {"concept":"pylon","oewn":"04035240-n"},
+         "loc": {
+            "to": {"entity":"E02"},
+            "via": {"concept":"rel-on"}
+         }
+      },
+      "E04": {
+         "attrs": [
+            {"concept":"southeast-dir"}
+         ],
+         "concept": {"concept":"pylon","oewn":"04035240-n"},
+         "loc": {
+            "to": {"entity":"E05"},
+            "via": {"concept":"rel-on"}
+         }
+      },
+      "E05": {
+         "attrs": [
+            {"concept":"south-dir"}
+         ],
+         "concept": {"concept":"shore"}
+      },
+      "E06": {
+         "attrs": [
+            {"concept":"southwest-dir"}
+         ],
+         "concept": {"concept":"pylon","oewn":"04035240-n"},
+         "loc": {
+            "to": {"entity":"E05"},
+            "via": {"concept":"rel-on"}
+         }
+      },
+      "E07": {
+         "concept": {"concept":"living"},
+         "loc": {
+            "to": {"entity":"E05"},
+            "via": {"concept":"rel-on"}
+         },
+         "name": "opera house"
+      },
+      "E08": {
+         "concept": {"concept":"station","oewn":"04313218-n"},
+         "loc": {
+            "to": {"entity":"E09"},
+            "via": {"concept":"rel-at"}
+         }
+      },
+      "E09": {
+         "concept": {"concept":"living"},
+         "name": "circular quay"
+      },
+      "E10": {
+         "attrs": [
+            {"concept":"east-dir"}
+         ],
+         "concept": {"concept":"pier","oewn":"03939805-n"},
+         "loc": {
+            "to": {"entity":"E09"},
+            "via": {"concept":"rel-at"}
+         }
+      },
+      "E11": {
+         "attrs": [
+            {"concept":"west-dir"}
+         ],
+         "concept": {"concept":"pier","oewn":"03939805-n"},
+         "loc": {
+            "to": {"entity":"E09"},
+            "via": {"concept":"rel-at"}
+         }
+      },
+      "E12": {
+         "attrs": [
+            {"concept":"red"}
+         ],
+         "concept": {"concept":"target","oewn":"07276776-n"},
+         "loc": {
+            "to": {"entity":"E08"},
+            "via": {"concept":"rel-near"}
+         }
+      },
+      "E13": {
+         "concept": {"concept":"living"},
+         "loc": {
+            "to": {"entity":"E07"},
+            "via": {"concept":"rel-near"}
+         },
+         "name": "alpha"
+      },
+      "E14": {
+         "concept": {"concept":"living"},
+         "name": "control"
+      },
+      "E15": {
+         "concept": {"concept":"living"},
+         "name": "blues point tower"
+      },
+      "E16": {
+         "concept": {"concept":"living"},
+         "name": "bravo"
+      }
+   },
+   "findings": [],
+   "lines": [
+      {
+         "line": 1,
+         "read": [
+            {
+               "ref": {"proposition":"P01"},
+               "said": "The northeast pylon was on the north shore."
+            }
+         ],
+         "text": "The northeast pylon was on the north shore."
+      },
+      {
+         "line": 2,
+         "read": [
+            {
+               "ref": {"proposition":"P02"},
+               "said": "The northwest pylon was on the shore."
+            }
+         ],
+         "text": "The northwest pylon was on the north shore."
+      },
+      {
+         "line": 3,
+         "read": [
+            {
+               "ref": {"proposition":"P03"},
+               "said": "The southeast pylon was on the south shore."
+            }
+         ],
+         "text": "The southeast pylon was on the south shore."
+      },
+      {
+         "line": 4,
+         "read": [
+            {
+               "ref": {"proposition":"P04"},
+               "said": "The southwest pylon was on the south shore."
+            }
+         ],
+         "text": "The southwest pylon was on the south shore."
+      },
+      {
+         "line": 5,
+         "read": [
+            {
+               "ref": {"proposition":"P05"},
+               "said": "Opera House was on the south shore."
+            }
+         ],
+         "text": "The Opera House was on the south shore."
+      },
+      {
+         "line": 6,
+         "read": [
+            {
+               "ref": {"proposition":"P06"},
+               "said": "The station was at Circular Quay."
+            }
+         ],
+         "text": "The station was at Circular Quay."
+      },
+      {
+         "line": 7,
+         "read": [
+            {
+               "ref": {"proposition":"P07"},
+               "said": "The east wharf was at Circular Quay."
+            }
+         ],
+         "text": "The eastern wharf was at Circular Quay."
+      },
+      {
+         "line": 8,
+         "read": [
+            {
+               "ref": {"proposition":"P08"},
+               "said": "The west wharf was at Circular Quay."
+            }
+         ],
+         "text": "The western wharf was at Circular Quay."
+      },
+      {
+         "line": 9,
+         "read": [
+            {
+               "ref": {"proposition":"P09"},
+               "said": "The red target was near the station."
+            }
+         ],
+         "text": "The red target was near the station."
+      },
+      {
+         "line": 10,
+         "read": [
+            {
+               "ref": {"proposition":"P10"},
+               "said": "Alpha was near Opera House."
+            }
+         ],
+         "text": "Alpha was near the Opera House."
+      },
+      {
+         "line": 11,
+         "read": [
+            {
+               "ref": {"proposition":"P11"},
+               "said": "Control can not see the target."
+            }
+         ],
+         "text": "Control can not see the target."
+      },
+      {
+         "line": 12,
+         "read": [
+            {
+               "ref": {"proposition":"P12"},
+               "said": "Alpha can not see Blues Point Tower."
+            }
+         ],
+         "text": "Alpha can not see Blues Point Tower."
+      },
+      {
+         "line": 13,
+         "read": [
+            {
+               "ref": {"proposition":"P13"},
+               "said": "Alpha can not see the northwest pylon."
+            }
+         ],
+         "text": "Alpha can not see the northwest pylon."
+      },
+      {
+         "line": 14,
+         "read": [
+            {
+               "ref": {"proposition":"P14"},
+               "said": "Bravo can not see the station."
+            }
+         ],
+         "text": "Bravo can not see the station."
+      },
+      {
+         "line": 15,
+         "read": [
+            {
+               "ref": {"proposition":"P15"},
+               "said": "Bravo can not see the east wharf."
+            }
+         ],
+         "text": "Bravo can not see the eastern wharf."
+      },
+      {
+         "line": 16,
+         "read": [
+            {
+               "ref": {"proposition":"P16"},
+               "said": "Bravo can not see the west wharf."
+            }
+         ],
+         "text": "Bravo can not see the western wharf."
+      },
+      {
+         "line": 17,
+         "read": [
+            {
+               "ref": {"proposition":"P17"},
+               "said": "Bravo can not see the target."
+            }
+         ],
+         "text": "Bravo can not see the target."
+      }
+   ],
+   "propositions": {
+      "P01": {
+         "act": "narrate",
+         "event": {"concept":"be"},
+         "line": 1,
+         "roles": {
+            "at": {
+               "to": {"entity":"E02"},
+               "via": {"concept":"rel-on"}
+            },
+            "holder": {"entity":"E01"}
+         },
+         "said": "The northeast pylon was on the north shore.",
+         "segments": [
+            {
+               "refers": {"entity":"E01"},
+               "sep": "",
+               "text": "The northeast pylon"
+            },
+            {
+               "concept": {"concept":"be"},
+               "text": "was"
+            },
+            {
+               "text": "on"
+            },
+            {
+               "refers": {"entity":"E02"},
+               "text": "the north shore"
+            },
+            {
+               "sep": "",
+               "text": "."
+            }
+         ],
+         "words": "the northeast pylon was on the north shore ."
+      },
+      "P02": {
+         "act": "narrate",
+         "event": {"concept":"be"},
+         "line": 2,
+         "roles": {
+            "at": {
+               "to": {"entity":"E02"},
+               "via": {"concept":"rel-on"}
+            },
+            "holder": {"entity":"E03"}
+         },
+         "said": "The northwest pylon was on the shore.",
+         "segments": [
+            {
+               "refers": {"entity":"E03"},
+               "sep": "",
+               "text": "The northwest pylon"
+            },
+            {
+               "concept": {"concept":"be"},
+               "text": "was"
+            },
+            {
+               "text": "on"
+            },
+            {
+               "refers": {"entity":"E02"},
+               "text": "the shore"
+            },
+            {
+               "sep": "",
+               "text": "."
+            }
+         ],
+         "words": "the northwest pylon was on the north shore ."
+      },
+      "P03": {
+         "act": "narrate",
+         "event": {"concept":"be"},
+         "line": 3,
+         "roles": {
+            "at": {
+               "to": {"entity":"E05"},
+               "via": {"concept":"rel-on"}
+            },
+            "holder": {"entity":"E04"}
+         },
+         "said": "The southeast pylon was on the south shore.",
+         "segments": [
+            {
+               "refers": {"entity":"E04"},
+               "sep": "",
+               "text": "The southeast pylon"
+            },
+            {
+               "concept": {"concept":"be"},
+               "text": "was"
+            },
+            {
+               "text": "on"
+            },
+            {
+               "refers": {"entity":"E05"},
+               "text": "the south shore"
+            },
+            {
+               "sep": "",
+               "text": "."
+            }
+         ],
+         "words": "the southeast pylon was on the south shore ."
+      },
+      "P04": {
+         "act": "narrate",
+         "event": {"concept":"be"},
+         "line": 4,
+         "roles": {
+            "at": {
+               "to": {"entity":"E05"},
+               "via": {"concept":"rel-on"}
+            },
+            "holder": {"entity":"E06"}
+         },
+         "said": "The southwest pylon was on the south shore.",
+         "segments": [
+            {
+               "refers": {"entity":"E06"},
+               "sep": "",
+               "text": "The southwest pylon"
+            },
+            {
+               "concept": {"concept":"be"},
+               "text": "was"
+            },
+            {
+               "text": "on"
+            },
+            {
+               "refers": {"entity":"E05"},
+               "text": "the south shore"
+            },
+            {
+               "sep": "",
+               "text": "."
+            }
+         ],
+         "words": "the southwest pylon was on the south shore ."
+      },
+      "P05": {
+         "act": "narrate",
+         "event": {"concept":"be"},
+         "line": 5,
+         "roles": {
+            "at": {
+               "to": {"entity":"E05"},
+               "via": {"concept":"rel-on"}
+            },
+            "holder": {"entity":"E07"}
+         },
+         "said": "Opera House was on the south shore.",
+         "segments": [
+            {
+               "refers": {"entity":"E07"},
+               "sep": "",
+               "text": "Opera House"
+            },
+            {
+               "concept": {"concept":"be"},
+               "text": "was"
+            },
+            {
+               "text": "on"
+            },
+            {
+               "refers": {"entity":"E05"},
+               "text": "the south shore"
+            },
+            {
+               "sep": "",
+               "text": "."
+            }
+         ],
+         "words": "the opera house was on the south shore ."
+      },
+      "P06": {
+         "act": "narrate",
+         "event": {"concept":"be"},
+         "line": 6,
+         "roles": {
+            "at": {
+               "to": {"entity":"E09"},
+               "via": {"concept":"rel-at"}
+            },
+            "holder": {"entity":"E08"}
+         },
+         "said": "The station was at Circular Quay.",
+         "segments": [
+            {
+               "refers": {"entity":"E08"},
+               "sep": "",
+               "text": "The station"
+            },
+            {
+               "concept": {"concept":"be"},
+               "text": "was"
+            },
+            {
+               "text": "at"
+            },
+            {
+               "refers": {"entity":"E09"},
+               "text": "Circular Quay"
+            },
+            {
+               "sep": "",
+               "text": "."
+            }
+         ],
+         "words": "the station was at circular quay ."
+      },
+      "P07": {
+         "act": "narrate",
+         "event": {"concept":"be"},
+         "line": 7,
+         "roles": {
+            "at": {
+               "to": {"entity":"E09"},
+               "via": {"concept":"rel-at"}
+            },
+            "holder": {"entity":"E10"}
+         },
+         "said": "The east wharf was at Circular Quay.",
+         "segments": [
+            {
+               "refers": {"entity":"E10"},
+               "sep": "",
+               "text": "The east wharf"
+            },
+            {
+               "concept": {"concept":"be"},
+               "text": "was"
+            },
+            {
+               "text": "at"
+            },
+            {
+               "refers": {"entity":"E09"},
+               "text": "Circular Quay"
+            },
+            {
+               "sep": "",
+               "text": "."
+            }
+         ],
+         "words": "the eastern wharf was at circular quay ."
+      },
+      "P08": {
+         "act": "narrate",
+         "event": {"concept":"be"},
+         "line": 8,
+         "roles": {
+            "at": {
+               "to": {"entity":"E09"},
+               "via": {"concept":"rel-at"}
+            },
+            "holder": {"entity":"E11"}
+         },
+         "said": "The west wharf was at Circular Quay.",
+         "segments": [
+            {
+               "refers": {"entity":"E11"},
+               "sep": "",
+               "text": "The west wharf"
+            },
+            {
+               "concept": {"concept":"be"},
+               "text": "was"
+            },
+            {
+               "text": "at"
+            },
+            {
+               "refers": {"entity":"E09"},
+               "text": "Circular Quay"
+            },
+            {
+               "sep": "",
+               "text": "."
+            }
+         ],
+         "words": "the western wharf was at circular quay ."
+      },
+      "P09": {
+         "act": "narrate",
+         "event": {"concept":"be"},
+         "line": 9,
+         "roles": {
+            "at": {
+               "to": {"entity":"E08"},
+               "via": {"concept":"rel-near"}
+            },
+            "holder": {"entity":"E12"}
+         },
+         "said": "The red target was near the station.",
+         "segments": [
+            {
+               "refers": {"entity":"E12"},
+               "sep": "",
+               "text": "The red target"
+            },
+            {
+               "concept": {"concept":"be"},
+               "text": "was"
+            },
+            {
+               "text": "near"
+            },
+            {
+               "refers": {"entity":"E08"},
+               "text": "the station"
+            },
+            {
+               "sep": "",
+               "text": "."
+            }
+         ],
+         "words": "the red target was near the station ."
+      },
+      "P10": {
+         "act": "narrate",
+         "event": {"concept":"be"},
+         "line": 10,
+         "roles": {
+            "at": {
+               "to": {"entity":"E07"},
+               "via": {"concept":"rel-near"}
+            },
+            "holder": {"entity":"E13"}
+         },
+         "said": "Alpha was near Opera House.",
+         "segments": [
+            {
+               "refers": {"entity":"E13"},
+               "sep": "",
+               "text": "Alpha"
+            },
+            {
+               "concept": {"concept":"be"},
+               "text": "was"
+            },
+            {
+               "text": "near"
+            },
+            {
+               "refers": {"entity":"E07"},
+               "text": "Opera House"
+            },
+            {
+               "sep": "",
+               "text": "."
+            }
+         ],
+         "words": "alpha was near the opera house ."
+      },
+      "P11": {
+         "act": "narrate",
+         "event": {"concept":"see"},
+         "line": 11,
+         "modal": {"concept":"ability"},
+         "polarity": "not",
+         "roles": {
+            "agent": {"entity":"E14"},
+            "patient": {"entity":"E12"}
+         },
+         "said": "Control can not see the target.",
+         "segments": [
+            {
+               "refers": {"entity":"E14"},
+               "sep": "",
+               "text": "Control"
+            },
+            {
+               "text": "can not"
+            },
+            {
+               "concept": {"concept":"see"},
+               "text": "see"
+            },
+            {
+               "refers": {"entity":"E12"},
+               "text": "the target"
+            },
+            {
+               "sep": "",
+               "text": "."
+            }
+         ],
+         "words": "control can not see the target ."
+      },
+      "P12": {
+         "act": "narrate",
+         "event": {"concept":"see"},
+         "line": 12,
+         "modal": {"concept":"ability"},
+         "polarity": "not",
+         "roles": {
+            "agent": {"entity":"E13"},
+            "patient": {"entity":"E15"}
+         },
+         "said": "Alpha can not see Blues Point Tower.",
+         "segments": [
+            {
+               "refers": {"entity":"E13"},
+               "sep": "",
+               "text": "Alpha"
+            },
+            {
+               "text": "can not"
+            },
+            {
+               "concept": {"concept":"see"},
+               "text": "see"
+            },
+            {
+               "refers": {"entity":"E15"},
+               "text": "Blues Point Tower"
+            },
+            {
+               "sep": "",
+               "text": "."
+            }
+         ],
+         "words": "alpha can not see blues point tower ."
+      },
+      "P13": {
+         "act": "narrate",
+         "event": {"concept":"see"},
+         "line": 13,
+         "modal": {"concept":"ability"},
+         "polarity": "not",
+         "roles": {
+            "agent": {"entity":"E13"},
+            "patient": {"entity":"E03"}
+         },
+         "said": "Alpha can not see the northwest pylon.",
+         "segments": [
+            {
+               "refers": {"entity":"E13"},
+               "sep": "",
+               "text": "Alpha"
+            },
+            {
+               "text": "can not"
+            },
+            {
+               "concept": {"concept":"see"},
+               "text": "see"
+            },
+            {
+               "refers": {"entity":"E03"},
+               "text": "the northwest pylon"
+            },
+            {
+               "sep": "",
+               "text": "."
+            }
+         ],
+         "words": "alpha can not see the northwest pylon ."
+      },
+      "P14": {
+         "act": "narrate",
+         "event": {"concept":"see"},
+         "line": 14,
+         "modal": {"concept":"ability"},
+         "polarity": "not",
+         "roles": {
+            "agent": {"entity":"E16"},
+            "patient": {"entity":"E08"}
+         },
+         "said": "Bravo can not see the station.",
+         "segments": [
+            {
+               "refers": {"entity":"E16"},
+               "sep": "",
+               "text": "Bravo"
+            },
+            {
+               "text": "can not"
+            },
+            {
+               "concept": {"concept":"see"},
+               "text": "see"
+            },
+            {
+               "refers": {"entity":"E08"},
+               "text": "the station"
+            },
+            {
+               "sep": "",
+               "text": "."
+            }
+         ],
+         "words": "bravo can not see the station ."
+      },
+      "P15": {
+         "act": "narrate",
+         "event": {"concept":"see"},
+         "line": 15,
+         "modal": {"concept":"ability"},
+         "polarity": "not",
+         "roles": {
+            "agent": {"entity":"E16"},
+            "patient": {"entity":"E10"}
+         },
+         "said": "Bravo can not see the east wharf.",
+         "segments": [
+            {
+               "refers": {"entity":"E16"},
+               "sep": "",
+               "text": "Bravo"
+            },
+            {
+               "text": "can not"
+            },
+            {
+               "concept": {"concept":"see"},
+               "text": "see"
+            },
+            {
+               "refers": {"entity":"E10"},
+               "text": "the east wharf"
+            },
+            {
+               "sep": "",
+               "text": "."
+            }
+         ],
+         "words": "bravo can not see the eastern wharf ."
+      },
+      "P16": {
+         "act": "narrate",
+         "event": {"concept":"see"},
+         "line": 16,
+         "modal": {"concept":"ability"},
+         "polarity": "not",
+         "roles": {
+            "agent": {"entity":"E16"},
+            "patient": {"entity":"E11"}
+         },
+         "said": "Bravo can not see the west wharf.",
+         "segments": [
+            {
+               "refers": {"entity":"E16"},
+               "sep": "",
+               "text": "Bravo"
+            },
+            {
+               "text": "can not"
+            },
+            {
+               "concept": {"concept":"see"},
+               "text": "see"
+            },
+            {
+               "refers": {"entity":"E11"},
+               "text": "the west wharf"
+            },
+            {
+               "sep": "",
+               "text": "."
+            }
+         ],
+         "words": "bravo can not see the western wharf ."
+      },
+      "P17": {
+         "act": "narrate",
+         "event": {"concept":"see"},
+         "line": 17,
+         "modal": {"concept":"ability"},
+         "polarity": "not",
+         "roles": {
+            "agent": {"entity":"E16"},
+            "patient": {"entity":"E12"}
+         },
+         "said": "Bravo can not see the target.",
+         "segments": [
+            {
+               "refers": {"entity":"E16"},
+               "sep": "",
+               "text": "Bravo"
+            },
+            {
+               "text": "can not"
+            },
+            {
+               "concept": {"concept":"see"},
+               "text": "see"
+            },
+            {
+               "refers": {"entity":"E12"},
+               "text": "the target"
+            },
+            {
+               "sep": "",
+               "text": "."
+            }
+         ],
+         "words": "bravo can not see the target ."
+      }
+   },
+   "reader": {
+      "package": "oorexx_slam_bostoncrab"
+   },
+   "schema": "alchemy.bostoncrab.reading\/1",
+   "source": {
+      "file": "story10\/story.txt"
+   }
+}
