@@ -1,0 +1,5 @@
+# t3d01: runs on the browser harness (oodtest.py) and the Qt6 harness (oodqt_test.rex).
+# The pixel checks are made by the program itself (Ood3DHost~pixelAt), so its .expect serves both.
+wait .ood-dlg >> text="3D ready: 0 fault characters"
+sleep 300
+click .ood-dlg >> text=OK
