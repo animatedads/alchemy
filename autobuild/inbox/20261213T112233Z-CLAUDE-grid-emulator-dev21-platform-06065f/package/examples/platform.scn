@@ -1,0 +1,32 @@
+# platform.scn -- every emulated MI meets slot contract 1 before it starts, and its MU registers its platform
+# (rexxos_grid_emulator v0.1-dev21).  Architecture: Tom Dyer (13 Dec 2026: the grid "provides all the necessary local
+# slots"; "Grid rexxos platforms need to be versioned").  Written by Claude (Opus 5.5), grid chat.
+# One OS process per MI, as on a genuine grid.  Each MI writes its platform folder (rexxos-mi-emulated 1.0), loads it
+# with the grid kit's RexxOSPlatform.cls (G7.1), checks the core slots and the emulator's profile, fills the four
+# .local slots, then declares its platform to its MU.  A job runs over the MIs; an MI killed and revived declares
+# again.  platform_refused.scn is the same grid with MI2 declaring slot contract 2 (GRID_EMU_PLATFORM_SLOTS=MI2=2).
+MODE processes memory 512
+MU MU-LON uk-london
+MU MU-NYC us-newyork
+MU MU-FRA de-frankfurt
+MI MI1 MU-LON
+MI MI2 MU-NYC
+MI MI3 MU-FRA
+LINK MU-LON MU-NYC
+LINK MU-LON MU-FRA
+LINK MU-NYC MU-FRA
+JOB J1 uk-london CustomerFile.cls CustomerFile mock_customers.csv ANY 2 10
+AFTER 6 KILL MI3
+AFTER 12 REVIVE MI3
+TIMEOUT 300
+EXPECT PLATFORM READY platform=rexxos-mi-emulated version=1.0 slots=1
+EXPECT PLATFORM LOCAL SLOTS 4/4 in this MI process; NewShell profile MI
+EXPECT GRID PLATFORM node=MI1 platform=rexxos-mi-emulated version=1.0 slots=1
+EXPECT GRID PLATFORM node=MI2 platform=rexxos-mi-emulated version=1.0 slots=1
+EXPECT GRID PLATFORM node=MI3 platform=rexxos-mi-emulated version=1.0 slots=1
+EXPECT SPAWN MI3 incarnation 2
+EXPECT PASS J1 ANY
+EXPECT AUDIT PLATFORMS: MIs declared 3; rexxos-mi-emulated 1.0 x3; refused: 0; MIs up without a declaration: 0
+EXPECT-NOT PLATFORM SLOT MISSING
+EXPECT-NOT GRID PLATFORM REFUSED
+EXPECT-NOT FAIL

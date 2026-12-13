@@ -1,0 +1,51 @@
+# newshell_grid.scn -- NewShell in every MI ("run box"): each reports itself and its processes, MIs ask each other
+# over the grid, a protected NewShell call is judged by NewShell's own security manager and the MI policy, and the
+# reports follow a kill and a revive.  Architecture: Tom Dyer.  Written by Claude (Opus 5.5), 9 Dec 2026.
+MODE processes noshell memory 512
+MU MU-LON uk-london
+MU MU-MAN uk-manchester
+MU MU-NYC us-newyork
+MU MU-SJC us-sanjose
+MI MI1 MU-LON
+MI MI2 MU-MAN
+MI MI3 MU-NYC
+MI MI4 MU-SJC
+LINK MU-LON MU-MAN
+LINK MU-LON MU-NYC
+LINK MU-LON MU-SJC
+LINK MU-MAN MU-NYC
+LINK MU-MAN MU-SJC
+LINK MU-NYC MU-SJC
+CONTROL MU-LON 7721
+JOB J1 us-newyork CustomerFile.cls CustomerFile mock_customers.csv ANY 2 10
+AFTER 2 NSH MI1 describe
+AFTER 2 NSH MI3 processes
+AFTER 3 NSH-VIA MI1 MI3 describe
+AFTER 3 NSH-VIA MI2 MI4 processes
+AFTER 4 NSH-VIA MI1 MI3 touch shared/ok.txt
+AFTER 4 NSH-VIA MI1 MI3 touch private.txt
+AFTER 4 NSH-VIA MI1 MI3 touch ../../outside.txt
+AFTER 5 NSH-VIA MI1 MI3 files
+# dev6: the kill is timed, after every question is answered.  It was AT J1.P1 12 KILL @live; with cheaper sends in
+# dev6 the job reached step 12 before the files question reached MI3, the job's live (placed nearest its submitter).
+AFTER 9 KILL MI3
+AFTER 16 NSH MI3 describe
+AFTER 17 REVIVE MI3
+AFTER 24 NSH MI3 describe
+AFTER 24 NSH-VIA MI4 MI3 processes
+TIMEOUT 300
+EXPECT NSH describe: mi=MI1 mu=MU-LON location=uk-london zone=UK incarnation=1 pid=1
+EXPECT NSH processes: 1 process(es) in this MI (own PID namespace)
+EXPECT NSH processes: pid=1 comm=rexx
+EXPECT NSH describe from MI3: mi=MI3 mu=MU-NYC location=us-newyork zone=US incarnation=1
+EXPECT NSH processes from MI4: 1 process(es) in this MI (own PID namespace)
+EXPECT NSH touch from MI3: created shared/ok.txt
+EXPECT NSH touch from MI3: refused: newshell policy: grid-peer may not FILESYSTEM~create
+EXPECT NSH touch from MI3: refused: ../../outside.txt is outside
+EXPECT NSH files from MI3: shared/ok.txt 0
+EXPECT MI3 is not up
+EXPECT NSH describe: mi=MI3 mu=MU-NYC location=us-newyork zone=US incarnation=2 pid=1
+EXPECT NSH processes from MI3: 1 process(es) in this MI (own PID namespace)
+EXPECT PROMOTED: now RUNNING J1.P1
+EXPECT PASS J1 ANY
+EXPECT-NOT FAIL
