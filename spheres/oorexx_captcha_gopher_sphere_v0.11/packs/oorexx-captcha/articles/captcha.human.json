@@ -1,0 +1,40 @@
+{
+  "kind": "article",
+  "id": "captcha.human",
+  "version": "0.11",
+  "sphere": "oorexx-captcha",
+  "title": "Human lane: precomputed button sequences",
+  "summary": "Each account owns a batch of 10 precomputed sequences (5 presses over 4 buttons), derived as HMAC-SHA-512(master key, account|batch|salt|counter) with rejection sampling. A challenge consumes one; a used-up batch refills only after refillCooldown (600 s), so a machine that burns sequences is sent to the LLM lane instead of being blocked. dev4: the flash order goes out only as an animated GIF (served once, plays once, glyphs in their own shuffled order); the challenge JSON holds buttons, press count and image URL only.",
+  "authority": "project-artifact",
+  "invariants": [
+    "Only batch, salt and next index are on disk; answers are re-derived, never written.",
+    "Button ids are opaque per challenge and the screen order is shuffled.",
+    "Challenge: 120 s expiry, 2 attempts, single use; answers faster than presses*(flash+gap)+400 ms are refused.",
+    "dev4: no flash list in any JSON (finding by Claude, Sonnet 5.5). A GIF decoder plus colour matching still solves it; that raises cost, it does not lock the door. Per-account budget and cooldown remain the volume control.",
+    "Minimum answer time = 600 ms lead-in + presses*(flash+gap) + 400 ms.",
+    "dev7: challenge window 25 s (was 120 s; Claude Sonnet 5.5 decoded the GIF by tool calls in over a minute). Press gaps are logged (min/mean/max), not enforced."
+  ],
+  "procedure": [
+    "GET /captcha/human/challenge?account=A",
+    "Flash the buttons in the order given in 'flash' (flashMillis/gapMillis).",
+    "POST /captcha/human/answer?challenge=ID with body id,id,id,...",
+    "Verify the token: GET /captcha/verify?token=T"
+  ],
+  "provenance": [
+    {
+      "artifact": "oorexx_captcha_v0.1-dev11",
+      "member": "src/CaptchaCore.cls",
+      "claim": "CaptchaSequencePool, CaptchaKeyStream, CaptchaHumanChallenge"
+    },
+    {
+      "artifact": "oorexx_captcha_v0.1-dev11",
+      "member": "src/CaptchaService.cls",
+      "claim": "humanChallenge, humanAnswer"
+    },
+    {
+      "artifact": "oorexx_captcha_v0.1-dev11",
+      "member": "www/captcha.html",
+      "claim": "human page"
+    }
+  ]
+}
