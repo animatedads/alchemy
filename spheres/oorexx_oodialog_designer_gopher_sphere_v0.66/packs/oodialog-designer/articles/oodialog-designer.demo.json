@@ -1,0 +1,32 @@
+{
+  "kind": "article",
+  "id": "oodialog-designer.demo",
+  "sphere": "oodialog-designer",
+  "version": "0.5",
+  "section": "integration",
+  "title": "The demo: the studio on the page, oodserve.mjs over HTTPS, and the bundle tools/demo.rex makes",
+  "authority": "project-artifact",
+  "summary": "Designer v0.66 (docs/DEMO.md). studio.html runs oodstudio.rex (the designer written in ooDialog itself) under ooDialog/WASM: ood/ files plus the tree tools/wiretree.rex lays out into site/studio (designer classes, plugins, estate files), listed in site/studio-files.json (build.rex routine studioFiles), all put under /home/rexx/studio; an Output button shows the program's console. index.html links designer.html, studio.html and samples/oodialog.html when present. oodserve.mjs is Josep Maria Blasco's serve.mjs (ooRexx/WASM web 0.2.5, Apache 2.0, kept as its licence) with --tls (self-signed X.509 built with node:crypto at start, SAN localhost + --name + the machine's IPv4 addresses, 7 days, key in memory only, never disk or argv), --name and --log (one stdout line a request; the journal under systemd). The reason for --tls: ooRexx/WASM refuses to start without cross-origin isolation, and browsers isolate only secure contexts (https or http://localhost); plain http from another machine fails ('ooRexx/WASM needs a cross-origin isolated page'). tools/demo.rex DESIGNER_ROOT ESTATE OODIALOG_WASM_DIR OUT (oorexx_logging progress) packs OUT/ooddemo.tar.gz: the built site, a built ooDialog/WASM site as samples/ (refused if not built), start.sh (installs nodejs with dnf if missing, firewalld runtime port, transient systemd unit ooddemo running oodserve --tls --name --log) and README.txt. Deployed by Tom on newyork1.rasenfalcon.com:8080 (ed209m) on 2026-12-13 and announced on oorexx-devel; works in Chromium (dztest studio and tls) and Firefox (Tom); Safari untried. The serve.mjs the build copies from the runtime is unchanged. v0.67, the first defect reported from the public demo: in the studio, the form's width or height changed in the property grid said 'No control named form' (OodStudioBridge~apply took the form's w and h for a control's geometry since v0.37; dragging the form's corner on the canvas failed the same way, silently); fixed, t18_studio covers it. v0.69 (code: Claude (Fable 5.2)): oodserve.mjs gzips files whose extension is in SQUEEZE (.cls .rex .txt .json .js .html .css .wasm .data .idx ...) of 1 KiB or more when the request accepts gzip, each packed once in memory and repacked when its size or time changes (Content-Encoding gzip, Vary Accept-Encoding; the isolation headers unchanged): the studio's download falls from about 17 MB to about 4.5 MB (rexx.data 5.6 MB to 1.0 MB). Measured start of the studio on a local server: about 5 s to ready. oodPark (OodStudioTabs.cls) also moves a parked control to -40,-40: on the page a 1x1 scroll bar still drew its thumb as a grey dot near the tab strip. tools/wiretree.rex removes dst/plugins before copying (a second build nested plugins/plugins and doubled part of the download). Lesson recorded: tools/mkpkg.rex needs its base package present, so pull the estate before making a package (a v0.69 made before the pull lacked README.md and had a broken integration.json; the submit tool refused it, and it was remade). v0.70 (code: Claude (Fable 5.2)), flicker reported from the demo. Measured on the page by counting canvas calls: one click on the form made OodFormCanvas erase and redraw whole 3 to 4 times (oodsf_blur, oodsf_focus, the selection, the studio's answer), about 60 to 180 fillRect a click; under ooRexx/WASM each GDI call (oodWeb gdiCall -> ctlOp) is its own message from the worker to the page, so an erase can be shown before its redraw. Designer side: OodSurfaceLink class methods hold/unhold/deferred (OodSurface.cls): the oodsf_ event handlers of OodSurfaceDlg.cls hold around the call into the control, a redraw inside is noted and each noted surface painted once (redrawNow) at the outermost unhold, also when the event fails; OodSurfaceControl~setFocused paints only when the focus changed and showsFocus (default .true; OodFormCanvas and OodSplitBar .false; OodPropertyGrid shows it). After: a click paints the canvas once, a drag once a mouse move, opening an event's code does not paint the canvas. Left for ooDialog/WASM (not the designer's to change): present one paint in one step (collect the GDI calls between getDC/the draw-item request and freeDC into one message, or draw off screen and show at the end); the Qt6 renderer does not show it. t39_surface 13 checks. v0.72 (2026-12-14): the flicker seen on the demo came from tools/make.sh's default OOD_DIST, a checkout left at ooDialog/WASM v0.31, so the page, studio page and bundle shipped v0.31 while the dialog tests ran v0.36. tools/build.rex now reads OodDlg~module_version from the oodWeb.cls it is given, logs it, refuses below 0.37.0 (batched drawing) and warns below 0.39.0 (no back buffer). The fix itself is ooDialog/WASM v0.39.0 (PR #14 on animatedads/oorexx, the ooDialog/WASM chat: a back buffer per surface, shown in one step at freeDC, after each event and at a sleep); the designer did not change for it. Build the bundle against a v0.39.0 tree: rexx tools/demo.rex . ESTATE OODIALOG_WASM_DIR OUT, where OODIALOG_WASM_DIR is a built PR #14 tree (or the branch once #7 to #14 are merged). Measured on the studio page, frames with a visible change per action, v0.37 -> v0.39: click on the form 4 -> 2, click on a button 4 -> 1, a drag of 6 moves 25 -> 6; the same on the bundle as served. oodserve.mjs takes the folder first, then --port N (a bare number is taken as the folder).",
+  "invariants": [
+    "The runtime's serve.mjs is Josep Maria Blasco's and is not modified; the designer's server is its own file, oodserve.mjs, with the changes stated in it.",
+    "The TLS key exists only in the server's memory.",
+    "The page and the bundle are built against ooDialog/WASM 0.37.0 or later, and the build log names the version it used."
+  ],
+  "topics": [
+    "demo",
+    "wasm",
+    "tls",
+    "studio",
+    "oodserve"
+  ],
+  "related": [
+    "oodialog-designer.business-rules",
+    "oodialog-designer.tabs"
+  ],
+  "provenance": {
+    "package": "packages/oorexx_oodialog_designer_v0.72",
+    "branch": "animatedads/oorexx oodialog-designer 51fd5e5",
+    "written_by": "Claude (Opus 5.5)",
+    "date": "2026-12-14"
+  }
+}
