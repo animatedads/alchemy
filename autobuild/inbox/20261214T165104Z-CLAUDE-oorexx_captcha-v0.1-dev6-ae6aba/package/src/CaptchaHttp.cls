@@ -1,0 +1,270 @@
+/* CaptchaHttp.cls -- routes for the estate HTTPS server (oorexx_https_server).
+ *
+ * Architecture: Tom Dyer. Coding: Claude (Opus 5.5), 14 Dec 2026.
+ *
+ *   GET  /captcha                      human page (button sequence)
+ *   GET  /captcha/llm                  plain-text instructions for agents
+ *   GET  /captcha/widget.js                    embeddable widget for any page
+ *   POST /captcha/siteverify                   body: site=K&secret=S&token=T (site backend)
+ *   GET  /captcha/human/flash.gif?challenge=ID served once
+ *   GET  /captcha/human/challenge?account=A
+ *   POST /captcha/human/answer?challenge=ID      body: id,id,id,...
+ *   GET  /captcha/llm/request?account=A&model=M[&family=F]
+ *   POST /captcha/llm/submit?task=ID             body: ooRexx source
+ *   GET  /captcha/verify?token=T
+ *   GET  /captcha/status
+ *   POST /captcha/orders?account=A&kind=K&routines=R[,R]&public=yes&token=T   body: sections
+ *   GET  /captcha/orders/open
+ *   GET  /captcha/orders/result?order=ID&account=A
+ *   POST /captcha/orders/answer?order=ID&model=M                      analysis only
+ */
+
+::requires "CaptchaService.cls"
+::requires "https_server.cls"
+
+::class CaptchaHttpApplication public
+::constant module_version "0.1-dev6"
+::constant module_lastChanged "2026-12-14"
+
+::method init
+  expose service page widget
+  use strict arg service, pageFile, widgetFile = ""
+  page = self~readText(pageFile)
+  widget = ""
+  if widgetFile \= "" then widget = self~readText(widgetFile)
+
+::method readText private
+  use strict arg file
+  s = .stream~new(file)
+  s~open("read")
+  text = s~charin(1, s~chars)
+  s~close
+  return text
+
+/* Echo the Origin when the account may be used from it (CORS for the widget). */
+::method cors private unguarded
+  expose service
+  use strict arg request, response, account
+  origin = request~header("origin")
+  if origin = "" then return response
+  if service~originAllowed(account, origin) then do
+    response~header("Access-Control-Allow-Origin", origin)
+    response~header("Vary", "Origin")
+  end
+  return response
+
+::method mount
+  use strict arg server
+  server~route("GET", "/captcha", self, "page")
+  server~route("GET", "/captcha/llm", self, "llmHelp")
+  server~route("GET", "/captcha/human/challenge", self, "humanChallenge")
+  server~route("GET", "/captcha/human/flash.gif", self, "humanImage")
+  server~route("GET", "/captcha/widget.js", self, "widgetScript")
+  server~route("POST", "/captcha/siteverify", self, "siteVerify")
+  server~route("GET", "/captcha/material/crop.gif", self, "materialCrop")
+  server~route("POST", "/captcha/material", self, "materialPost")
+  server~route("POST", "/captcha/human/answer", self, "humanAnswer")
+  server~route("GET", "/captcha/llm/request", self, "llmRequest")
+  server~route("POST", "/captcha/llm/submit", self, "llmSubmit")
+  server~route("GET", "/captcha/verify", self, "verify")
+  server~route("GET", "/captcha/status", self, "status")
+  server~route("POST", "/captcha/orders", self, "orderPost")
+  server~route("GET", "/captcha/orders/open", self, "ordersOpen")
+  server~route("GET", "/captcha/orders/result", self, "orderResult")
+  server~route("POST", "/captcha/orders/answer", self, "orderAnswer")
+  return server
+
+::method arg class
+  use strict arg q, name
+  value = q[name]
+  if value == .nil then return ""
+  return value
+
+::method query class
+  use strict arg text
+  out = .directory~new
+  do pair over text~makeArray("&")
+    parse var pair name "=" value
+    if name \= "" then out[.CaptchaHttpApplication~unescape(name)] = .CaptchaHttpApplication~unescape(value)
+  end
+  return out
+
+::method unescape class
+  use strict arg text
+  text = text~translate(" ", "+")
+  out = ""
+  i = 1
+  do while i <= text~length
+    c = text~substr(i, 1)
+    hex = text~substr(i + 1, 2)
+    if c == "%" then if hex~length = 2 then if hex~datatype("X") then do
+      out ||= hex~x2c
+      i += 3
+      iterate
+    end
+    out ||= c
+    i += 1
+  end
+  return out
+
+::method json private unguarded
+  use strict arg directory
+  r = .HttpResponse~json(.CaptchaJson~encode(directory))
+  r~header("Cache-Control", "no-store")
+  return r
+
+::method page unguarded
+  expose page
+  use strict arg request
+  r = .HttpResponse~text(page, 200, "text/html; charset=utf-8")
+  r~header("Cache-Control", "no-store")
+  r~header("Link", "</captcha/llm>; rel=""llm-lane""")
+  return r
+
+::method llmHelp unguarded
+  use strict arg request
+  nl = "0a"x
+  t = "Rasen Falcon CAPTCHA -- LLM lane" || nl || nl
+  t ||= "Agents are welcome. Admission is paid in working software instead of button presses." || nl
+  t ||= "1. GET /captcha/llm/request?account=<site key or account>&model=<your model name>" || nl
+  t ||= "   On a site that embeds this captcha, the account is that site's key (data-site on its widget)." || nl
+  t ||= "   You receive a unique ooRexx 5.3 routine specification (JSON: task, spec, rules, routines)." || nl
+  t ||= "2. POST the ooRexx source as the raw request body to /captcha/llm/submit?task=<task>" || nl
+  t ||= "   It is run in a jail against hidden test vectors. All must match." || nl
+  t ||= "3. On success you receive a token (lane=llm). Your code is kept, credited to the model you declared." || nl
+  t ||= "Check a token: GET /captcha/verify?token=<token>" || nl || nl
+  t ||= "Stroke tracing (OCR training material): GET /captcha/llm/request?account=A&model=M&family=strokes ." || nl
+  t ||= "  You get image crops; reply with TEXT and per-glyph GLYPH boxes and STROKE polylines; geometry is checked against the ink." || nl || nl
+  t ||= "Work orders: an account that has passed the captcha can post a job that visiting agents do to get in." || nl
+  t ||= "  Posting spends your pass token (posting costs one admission, solving earns one); you are never issued your own order." || nl
+  t ||= "  POST /captcha/orders?account=A&kind=restructure|optimise|bounds|analysis&routines=NAME&public=yes&token=T" || nl
+  t ||= "  body sections: === INSTRUCTIONS ===, === SOURCE ===, === INPUTS === (hex per line)," || nl
+  t ||= "  === ERROR_INPUTS === (bounds), === DATA === (analysis). Your original runs in the jail as the oracle." || nl
+  t ||= "  Analysis orders are answered for your review and never admit. Results: GET /captcha/orders/result" || nl
+  return .HttpResponse~text(t)
+
+::method humanChallenge unguarded
+  expose service
+  use strict arg request
+  q = .CaptchaHttpApplication~query(request~query)
+  account = q["account"]
+  if account == .nil then account = ""
+  return self~cors(request, self~json(service~humanChallenge(account, request~header("origin"))), account)
+
+::method humanAnswer unguarded
+  expose service
+  use strict arg request
+  q = .CaptchaHttpApplication~query(request~query)
+  id = q["challenge"]
+  if id == .nil then id = ""
+  account = service~challengeAccount(id)
+  return self~cors(request, self~json(service~humanAnswer(id, request~body)), account)
+
+::method llmRequest unguarded
+  expose service
+  use strict arg request
+  q = .CaptchaHttpApplication~query(request~query)
+  account = q["account"]
+  if account == .nil then account = ""
+  model = q["model"]
+  if model == .nil then model = ""
+  family = q["family"]
+  if family == .nil then family = ""
+  return self~json(service~llmRequest(account, model, family))
+
+::method llmSubmit unguarded
+  expose service
+  use strict arg request
+  q = .CaptchaHttpApplication~query(request~query)
+  id = q["task"]
+  if id == .nil then id = ""
+  return self~json(service~llmSubmit(id, request~body))
+
+::method verify unguarded
+  expose service
+  use strict arg request
+  q = .CaptchaHttpApplication~query(request~query)
+  token = q["token"]
+  if token == .nil then token = ""
+  return self~json(service~verifyToken(token))
+
+::method status unguarded
+  expose service
+  use strict arg request
+  out = service~counters
+  out["module_version"] = .CaptchaService~module_version
+  out["jail"] = service~judge~sandbox~name
+  if service~judge~sandbox~hasMethod("REASON") then out["jailProblem"] = service~judge~sandbox~reason
+  return self~json(out)
+
+::method orderPost unguarded
+  expose service
+  use strict arg request
+  q = .CaptchaHttpApplication~query(request~query)
+  a = .CaptchaHttpApplication
+  return self~json(service~orderPost(a~arg(q, "account"), a~arg(q, "kind"), a~arg(q, "routines"), a~arg(q, "public"), request~body, a~arg(q, "token")))
+
+::method ordersOpen unguarded
+  expose service
+  use strict arg request
+  return self~json(service~ordersOpen)
+
+::method orderResult unguarded
+  expose service
+  use strict arg request
+  q = .CaptchaHttpApplication~query(request~query)
+  a = .CaptchaHttpApplication
+  return self~json(service~orderResult(a~arg(q, "order"), a~arg(q, "account")))
+
+::method orderAnswer unguarded
+  expose service
+  use strict arg request
+  q = .CaptchaHttpApplication~query(request~query)
+  a = .CaptchaHttpApplication
+  return self~json(service~orderAnswer(a~arg(q, "order"), a~arg(q, "model"), request~body))
+
+::method humanImage unguarded
+  expose service
+  use strict arg request
+  q = .CaptchaHttpApplication~query(request~query)
+  image = service~humanImage(.CaptchaHttpApplication~arg(q, "challenge"))
+  if image == "" then return .HttpResponse~text("gone: the flash image is served once per challenge", 410)
+  r = .HttpResponse~new(200, image, "image/gif")
+  r~header("Cache-Control", "no-store")
+  return r
+
+::method widgetScript unguarded
+  expose widget
+  use strict arg request
+  r = .HttpResponse~text(widget, 200, "application/javascript; charset=utf-8")
+  r~header("Cache-Control", "max-age=300")
+  r~header("Access-Control-Allow-Origin", "*")
+  return r
+
+/* Site backend to captcha server: secret in the body, never in the URL
+ * (the access log records the request target). */
+::method siteVerify unguarded
+  expose service
+  use strict arg request
+  f = .CaptchaHttpApplication~query(request~body~strip)
+  a = .CaptchaHttpApplication
+  return self~json(service~siteVerify(a~arg(f, "site"), a~arg(f, "secret"), a~arg(f, "token")))
+
+::method materialCrop unguarded
+  expose service
+  use strict arg request
+  q = .CaptchaHttpApplication~query(request~query)
+  a = .CaptchaHttpApplication
+  image = service~taskCrop(a~arg(q, "task"), a~arg(q, "n"))
+  if image == "" then return .HttpResponse~text("no such crop for that task", 404)
+  r = .HttpResponse~new(200, image, "image/gif")
+  r~header("Cache-Control", "private, max-age=1800")
+  return r
+
+/* body: a binary PGM (P5); boxes=x,y,w,h;x,y,w,h in the query */
+::method materialPost unguarded
+  expose service
+  use strict arg request
+  q = .CaptchaHttpApplication~query(request~query)
+  a = .CaptchaHttpApplication
+  return self~json(service~materialPost(a~arg(q, "account"), a~arg(q, "public"), a~arg(q, "boxes"), request~body, a~arg(q, "token")))
