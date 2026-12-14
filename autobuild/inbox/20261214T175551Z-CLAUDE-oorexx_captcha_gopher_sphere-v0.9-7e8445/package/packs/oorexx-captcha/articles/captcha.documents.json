@@ -1,0 +1,34 @@
+{
+  "kind": "article",
+  "id": "captcha.documents",
+  "version": "0.9",
+  "sphere": "oorexx-captcha",
+  "title": "Document data manager: fetch, work through, delete, next",
+  "summary": "Tom Dyer, 14 Dec 2026: the captcha collects source files itself and, after finishing one completely, takes the next from a queue and deletes the original PDF. CaptchaDocumentManager: queue.txt (https on allowed hosts, default archive.org and mirrors, or a file in documents/incoming) and ledger.txt (DONE/SKIPPED/FAILED, never retried); curl https-only with allowed redirects, 20 MB cap, %PDF- check; poppler pdftoppm (150 dpi) and pdftotext -bbox-layout run in the bubblewrap jail; one crop per text line with text known from the text layer; a crop is complete with strokeSetsNeeded (2) passing stroke sets; when all are complete the PDF, pages and text layer are deleted and the next source starts.",
+  "authority": "project-artifact",
+  "invariants": [
+    "A fetched PDF is hostile input: it is parsed only inside the jail.",
+    "Court-record attachments (gov.uscourts.*.N.M.pdf, M>0) are refused: exhibits often reproduce third-party works (song lyrics in Concord v. Anthropic).",
+    "Indented block quotes and lines under 4 characters are not cut.",
+    "The original PDF is deleted only when every crop of the document is complete; samples and crop images stay.",
+    "Every source is recorded once in ledger.txt and never retried."
+  ],
+  "procedure": [
+    "Copy queue.example.txt to STATE/documents/queue.txt and add vetted sources.",
+    "Or drop a PDF in STATE/documents/incoming and add its file name to the queue.",
+    "Watch /captcha/status (document.current) and ledger.txt.",
+    "Host needs curl, poppler-utils and bwrap."
+  ],
+  "provenance": [
+    {
+      "artifact": "oorexx_captcha_v0.1-dev9",
+      "member": "src/CaptchaDocuments.cls",
+      "claim": "data manager"
+    },
+    {
+      "artifact": "oorexx_captcha_v0.1-dev9",
+      "member": "queue.example.txt",
+      "claim": "first source: Concord Music Group v. Anthropic, entry 54"
+    }
+  ]
+}

@@ -1,0 +1,32 @@
+{
+  "kind": "article",
+  "id": "captcha.road",
+  "version": "0.9",
+  "sphere": "oorexx-captcha",
+  "title": "Human test 2: cross the road",
+  "summary": "Tom Dyer, 14 Dec 2026: cross the road; the server knows the vehicle timings and the left/right/forward/back presses must meet them. 10 columns, 4 lanes of ring traffic (1-2 cell vehicles, gaps >= 2 cells, one cell per 2-4 ticks of 250 ms). The browser gets only an animated GIF (served once, plays once, 20 s) and draws the walker; it returns timed moves ms:U|D|L|R from image load. The judge checks every held cell against every tick it overlaps, passes the walk if clear for any single clock offset within +-110 ms, refuses crossings claimed faster than real time, one go per road. Every road is BFS-checked solvable with >= 6 s spare.",
+  "authority": "project-artifact",
+  "invariants": [
+    "No lane data (cells, speeds, directions) in the challenge JSON: pixels only.",
+    "One clock offset for the whole walk, never one per step.",
+    "A walker cannot slip between samples: every overlapped tick is checked.",
+    "humanGame: road (default), simon (kept), either.",
+    "Bot cost: GIF decode + vehicle extraction + planning + timed input; the test driver does it in ~60 lines. Raises cost; the LLM lane is the real gate."
+  ],
+  "procedure": [
+    "GET /captcha/human/challenge -> type road, image, cols, rows, cell, startCol, tickMs, playMillis",
+    "Show the GIF; on load start the clock; send moves to POST /captcha/human/answer?challenge=ID as ms:D,ms:D,..."
+  ],
+  "provenance": [
+    {
+      "artifact": "oorexx_captcha_v0.1-dev9",
+      "member": "src/CaptchaRoad.cls",
+      "claim": "CaptchaRoadGame, CaptchaLzw"
+    },
+    {
+      "artifact": "oorexx_captcha_v0.1-dev9",
+      "member": "www/captcha-widget.js",
+      "claim": "road UI"
+    }
+  ]
+}
