@@ -1,0 +1,28 @@
+{
+  "kind": "article",
+  "id": "captcha.http",
+  "version": "0.6",
+  "sphere": "oorexx-captcha",
+  "title": "Running it on the estate HTTPS server",
+  "summary": "bin/captcha_server.rex CERT KEY PORT STATE_DIR HTTPS_BRIDGE_DIR CRYPTO_DIRECT_BRIDGE_JSON mounts the routes on oorexx_https_server v0.4.4 (maxBodyBytes 1.1 MB). REXX_PATH: package src, crypto src, runtime_reference src, Foreign Runtime rexx, logging src, https_server rexx, ooRexx bin (socket.cls).",
+  "authority": "project-artifact",
+  "invariants": [
+    "Each submission is judged synchronously in an HTTPS worker (16 by default); service and desk guards are released while the jail runs.",
+    "Tasks, challenges and orders are held in memory in v0.1; account batches and master key survive restart."
+  ],
+  "procedure": [
+    "Routes: /captcha, /captcha/llm, /captcha/human/challenge, /captcha/human/answer, /captcha/llm/request, /captcha/llm/submit, /captcha/verify, /captcha/status, /captcha/orders, /captcha/orders/open, /captcha/orders/result, /captcha/orders/answer"
+  ],
+  "provenance": [
+    {
+      "artifact": "oorexx_captcha_v0.1-dev6",
+      "member": "src/CaptchaHttp.cls",
+      "claim": "CaptchaHttpApplication"
+    },
+    {
+      "artifact": "oorexx_captcha_v0.1-dev6",
+      "member": "bin/captcha_server.rex",
+      "claim": "server entry"
+    }
+  ]
+}
