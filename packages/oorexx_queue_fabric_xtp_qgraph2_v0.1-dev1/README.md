@@ -1,0 +1,7 @@
+# Queue Fabric QGRAPH2 carrier v0.1-dev1
+
+Architecture Tom Dyer. Implementation ChatGPT. Additive to accepted multipacket dev1 and graph codecs dev2.
+
+Explicit service queue.transport.qgraph2 uses QGRAPH2 binary envelope and a binary inner DELIVER: 5 byte QFD2! magic, 4 byte unsigned big endian graph length, exact graph bytes. 1 MiB encoded carrier limit, native XTP ordered session and end of message. Legacy journal codec stays unchanged; reuse commissioned type registry for wire restoration. Existing compact carrier and QueueXTPWire link crypto/transcript unchanged; no compression, no automatic fallback. Legacy text DELIVER refused on qgraph2 service. Control and RESULT records remain original format. Legacy services retain their existing limits and wire behaviour. Same Queue Fabric transfer receipt and channel persistence.
+
+Mandatory native gate retains accepted compact and stream tests, adds 32 binary command checks and two OS tasks exchanging 1, 40, 64, 128 KiB binary payloads each way, one queue entry per message, exact content, FIFO, sender drain and no extra get. Actual compact carrier bytes logged and required to be between application bytes and application bytes + 2048 per message. This measures the session message, not packet headers or retransmissions. No full runtime run in ChatGPT sandbox; Autobuild pending. Existing graph traversal still uses textual intermediate internally; receiver buffers in RAM. No live or protected cross-MU commissioning.
