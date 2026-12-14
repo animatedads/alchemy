@@ -1,0 +1,28 @@
+{
+  "kind": "article",
+  "id": "captcha.crypto-logging",
+  "version": "0.2",
+  "sphere": "oorexx-captcha",
+  "title": "Crypto via Foreign Runtime, logging via oorexx_logging",
+  "summary": "HMAC-SHA-512 (sequence derivation), SipHash-2-4-128 CryptoMacKeyRing (tokens <payloadHex>.<keyId>.<tag>) and SHA-256 (harvest) run through oorexx_crypto v0.8.6 with the Foreign Runtime switch installed; native ooRexx is fallover only. Progress goes through LogService rules to captcha.log and the console.",
+  "authority": "project-artifact",
+  "invariants": [
+    "bin/captcha_server.rex installs CryptoForeignRuntimeInstaller before anything else.",
+    "Service start-up logs which crypto path is active.",
+    "master.key is made owner-only with SysChmod (rxunixsys) before the key is written.",
+    "The token key is in memory: tokens expire at restart."
+  ],
+  "procedure": [],
+  "provenance": [
+    {
+      "artifact": "oorexx_captcha_v0.1-dev2",
+      "member": "src/CaptchaCore.cls",
+      "claim": "CaptchaTokenAuthority, CaptchaLog, CaptchaLineTarget"
+    },
+    {
+      "artifact": "oorexx_captcha_v0.1-dev2",
+      "member": "src/CaptchaService.cls",
+      "claim": "loadMasterKey"
+    }
+  ]
+}
