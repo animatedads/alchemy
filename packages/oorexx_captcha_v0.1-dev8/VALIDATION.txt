@@ -1,0 +1,218 @@
+oorexx_captcha v0.1-dev8 -- local qualification, 14 Dec 2026
+Architecture: Tom Dyer. Coding and qualification: Claude (Opus 5.5).
+dev8: document data manager (Tom Dyer); all private methods removed (estate rule).
+
+== 1. suite as root
+PASS HMAC-SHA-512 completed in Foreign Runtime (foreign.openssl.crypto)
+PASS HMAC-SHA-512 provider is foreign.openssl.crypto
+PASS CRC-16/ARC check BB3D
+PASS CRC-16/CCITT-FALSE check 29B1
+PASS CRC-16/KERMIT check 2189
+PASS CRC-16/UMTS check FEE8
+PASS base58 'Hello World!'
+PASS base58 leading zeros
+PASS base58 decode round trip
+PASS RLE escape, short run, 300-byte split
+PASS RLE round trip
+PASS base-N tasks draw bases 36..62 only (dev1-dev4 drew 63 from a 62-char pool): 36 62
+PASS UTF-8 text splits into characters (pound sign, curly quote)
+PASS a multi-byte glyph is one GLYPH
+PASS screen refuses ADDRESS
+PASS screen refuses INTERPRET
+PASS screen refuses Sys* functions
+PASS screen refuses value()
+PASS screen allows value/lines as variable names
+PASS CaptchaService answers module_version
+PASS CaptchaSequencePool answers module_lastChanged
+PASS challenge issued
+PASS four buttons
+PASS five presses
+PASS challenge JSON carries no flash order (Sonnet 5.5 finding)
+PASS flash order offered only as an image
+PASS flash image is a GIF89a
+PASS flash image is served once
+PASS each answer id appears once in the JSON (as its button), never as a sequence
+PASS instant answer refused as too fast
+PASS too-fast reason given
+PASS wrong sequence refused
+PASS challenge dropped after attempts used
+PASS correct sequence passes
+PASS human token verifies
+PASS token lane is human
+PASS challenge is single use
+PASS tampered token refused
+PASS third sequence of batch
+PASS batch used up: human lane closed in cooldown
+PASS exhausted reply points to the LLM lane
+PASS other account unaffected
+PASS cooldown survives restart (only batch, salt and index on disk)
+PASS next batch precomputed after cooldown
+PASS batches 1 (re-derived) and 2 precomputed
+PASS crc16 task issued
+PASS crc16 wrong routine name fails (0/10)
+PASS crc16 reference solution passes 10/10 all hidden vectors passed
+PASS crc16 token lane is llm
+PASS crc16 solution harvested with credits
+PASS crc16 solved task cannot be replayed
+PASS basen task issued
+PASS basen wrong routine name fails (0/14)
+PASS basen reference solution passes 14/14 all hidden vectors passed
+PASS basen token lane is llm
+PASS basen solution harvested with credits
+PASS basen solved task cannot be replayed
+PASS rle task issued
+PASS rle wrong routine name fails (0/13)
+PASS rle reference solution passes 13/13 all hidden vectors passed
+PASS rle token lane is llm
+PASS rle solution harvested with credits
+PASS rle solved task cannot be replayed
+PASS screened submission is never executed
+PASS infinite loop killed by CPU/wall limit: harness did not complete (compile error, crash, timeout or l
+PASS site registered with a public key
+PASS site secret checks
+PASS wrong secret refused
+PASS secret itself is not stored
+PASS registered origin allowed
+PASS other origin refused for the site
+PASS widget on an unregistered origin gets no challenge
+PASS human passes the site's captcha
+PASS siteverify refuses a bad secret
+PASS siteverify refuses another site's token
+PASS siteverify admits the site's own token
+PASS a token admits one submission
+PASS an LLM can take the LLM lane for the site
+PASS requireRegisteredSite refuses unknown accounts
+PASS material must be declared public
+CAPTCHA_MATERIAL_REFUSED rc=88 sigl=710 SYNTAX 
+PASS non-PGM material refused
+PASS material needs a captcha pass
+PASS material posted and cut into 1 crop
+PASS poster is not issued its own material
+PASS stroke task issued with 1 crop
+PASS crop served as a greyscale GIF
+PASS strokes 6 px off the ink fail: crop 1: recall 0.101 < 0.90 (ink not covered) precision 0.101 < 0.85 (
+PASS a pen far wider than the ink fails precision
+PASS a cloud of stroke fragments is refused
+PASS true strokes pass: crop 1: geometry passed (recall 1.000 precision 1.000 worst glyph 1.000)        
+PASS stroke pass earns an llm token
+PASS glyph count must match the text
+PASS a glyph with missing strokes fails: crop 1: recall 0.744 < 0.90 (ink not covered) glyph 2 covers 0.527 of 
+PASS second independent tracer passes
+PASS two accounts agreeing makes the crop gold
+PASS training sample written for the gold crop
+PASS task mixes the open inbox crop with the gold crop
+PASS wrong text on the gold crop fails
+PASS right text on gold plus good strokes pass
+PASS post without a pass token refused
+PASS post with a forged token refused
+PASS post with another account's token refused
+PASS post refused for another reason...
+PASS ...does not spend the token
+PASS post with own pass token accepted
+PASS post reports the token spent
+PASS spent token no longer verifies
+PASS a spent token cannot post again
+PASS poster is never issued its own order
+PASS another account is issued it
+PASS solver earns a pass: post cost one, solve earned one
+PASS order refused without public=yes
+PASS order with secret-looking text refused
+PASS requester source is screened too
+PASS restructure order accepted, oracle run in jail (4 vectors)
+PASS order task issued
+PASS task carries the work order
+PASS behaviour change refused by oracle (0/4)
+PASS restructured routine passes oracle: all hidden vectors passed
+PASS pass reports the order it fulfilled
+PASS order fulfilled
+PASS requester sees one solution
+PASS solution credited to its declared model
+PASS other accounts cannot read results
+PASS fulfilled order is not reissued
+PASS bounds order accepted (5 vectors)
+PASS bounds task issued
+PASS unchecked original fails the bounds order: vector 4 (PICK) input length 3: an error was requi
+PASS bounds-checked routine passes: all hidden vectors passed
+PASS optimise order with trivial inputs refused
+PASS optimise order accepted, original takes 0.211031 s
+PASS optimise task issued
+PASS unoptimised copy refused: correct but not fast enough: 0.219184 s against a limit of 0
+PASS optimised routine passes: all hidden vectors passed
+PASS requester sees the jail time of the solution
+PASS analysis order accepted
+PASS open orders listed
+PASS analysis answered
+PASS analysis answer earns no token
+PASS requester sees the answer
+PASS free text cannot answer a code order
+PASS jail self-test passes on this host
+PASS self-test reports the bwrap capabilities fault
+PASS jail fault reported as server fault: server jail failed to start (bwrap: Unexpected capabilities 
+PASS jail fault does not burn an attempt
+PASS after repair the same task judges normally
+PASS generated maths families are off by default
+PASS human challenge window is 25 s by default (was 120)
+PASS with nothing open the lane says so
+PASS and reports what is open
+PASS maths families cannot be requested by name
+PASS a real work order is posted
+PASS unspecified requests are given real work
+PASS human answer with reported press gaps passes (gaps logged, not enforced)
+PASS court-record attachments are refused
+PASS a main court document is accepted
+PASS archive.org mirrors are allowed hosts
+PASS look-alike hosts are not
+PASS local entries cannot escape documents/incoming
+PASS first queued document fetched and converted in the jail: started
+PASS the refused entry was skipped, test1 is current
+PASS five usable lines cut (header, 3 body, page 2): 5
+PASS indented block quotes are not cut
+PASS line text comes from the text layer
+PASS incoming copy moved into the work area
+PASS stroke task gives the known text
+PASS original PDF kept while the document is worked
+PASS document stays current until every crop is complete
+PASS every crop has two stroke sets
+PASS finished document retired, next one started
+PASS original PDF deleted after the document is done
+PASS the next queued document is current
+PASS ledger records DONE and SKIPPED
+PASS training samples written for the finished crops: 6
+PASS jail probe ran
+PASS jail cannot write the job directory
+PASS jail refuses file open for write
+PASS jail cannot see /etc/passwd
+PASS jail cannot see /root
+PASS jail has no network
+PASS jail has no /bin/sh
+RESULT 181 PASS 0 FAIL
+COUNTERS goldCrops harvested humanExhausted humanFailed humanIssued humanPassed llmFailed llmIssued llmPassed ordersFulfilled ordersPosted siteRefused siteVerified strokesFailed strokesPassed
+
+== 2. suite as uid 65534 with ambient CAP_NET_BIND_SERVICE
+RESULT 181 PASS 0 FAIL
+
+== 3. server (background document loop running) + e2e over TLS, as uid 65534 with ambient CAP_NET_BIND_SERVICE
+human challenge 4f0547c4537eb9d0cb92c94b has flash list: 0
+flash.gif first 200 second 410
+scripted guess {"attemptsLeft":1,"error":"answered faster than the sequence can be watched","ok":false}
+crc16 by name: {"error":"family crc16 is not offered; real work only: order or strokes","ok":false,"work":{"orders":0,"strokeCrops":2}}
+open work: {"orders":0,"strokeCrops":2}
+stroke task for e2e-agent crops 1 : {"attemptsLeft":2,"detail":"crop 1: geometry passed (recall 1.000 precision 1.000 worst glyph 1.000)","harvestSha256":"1
+order post without pass {"error":"posting a work order requires a captcha pass: add token=<your pass token>","ok":false}
+order post {"ok":true,"oracleSeconds":"0.000142","order":"c95ef4ed1388a4186ece","tokenSpent":true,"vectors":3}
+order task acad168e208bdb6977052b47
+order submit {"attemptsLeft":2,"detail":"all hidden vectors passed","harvestSha256":"90e1247aff4a67d7300bcb154faa29f1605255
+order result {"kind":"restructure","oracleSeconds":"0.000142","order":"c95ef4ed1388a4186ece","solutions":[{"at":"2026-12-14
+site origin allowed: 1
+foreign origin refused: 1
+stroke task for sk_6f70dc1db22f3cebbaa9 crops 1 : {"attemptsLeft":2,"detail":"crop 1: geometry passed (recall 1.000 precision 1.000 worst glyph 1.000)","harvestSha256":"1
+siteverify {"lane":"llm","site":"sk_6f70dc1db22f3cebbaa9","success":true}
+siteverify replay {"error":"token spent","success":false}
+status {"document":{"current":""},"goldCrops":0,"harvested":3,"humanExhausted":0,"humanFailed":1,"humanIssued":2,"humanPassed":0,"jail":"bwrap","llmFailed":0,"llmIssued":3,"llmPassed":3,"module_version":"0.1-dev8","ordersFulfilled":1,"ordersPosted":1,"siteRefused":1,"siteVerified":1,"strokesFailed":0,"strokesPassed":2}
+E2E 0 FAIL
+
+== 4. rendered PDF line (Helvetica 12, 150 dpi), stand-in polyline trace: ok, recall 0.997 precision 0.990 worst glyph 0.966
+   Network fetch from archive.org not exercised here (the workspace cannot reach it); covered by host/redirect/attachment unit checks.
+
+== 5. Boston Crab pitfall lint v0.59 (P1-P6)
+PASS no ooRexx pitfalls in 14 file(s)
