@@ -1,0 +1,193 @@
+/* CaptchaHttp.cls -- routes for the estate HTTPS server (oorexx_https_server).
+ *
+ * Architecture: Tom Dyer. Coding: Claude (Opus 5.5), 14 Dec 2026.
+ *
+ *   GET  /captcha                      human page (button sequence)
+ *   GET  /captcha/llm                  plain-text instructions for agents
+ *   GET  /captcha/human/challenge?account=A
+ *   POST /captcha/human/answer?challenge=ID      body: id,id,id,...
+ *   GET  /captcha/llm/request?account=A&model=M[&family=F]
+ *   POST /captcha/llm/submit?task=ID             body: ooRexx source
+ *   GET  /captcha/verify?token=T
+ *   GET  /captcha/status
+ *   POST /captcha/orders?account=A&kind=K&routines=R[,R]&public=yes&token=T   body: sections
+ *   GET  /captcha/orders/open
+ *   GET  /captcha/orders/result?order=ID&account=A
+ *   POST /captcha/orders/answer?order=ID&model=M                      analysis only
+ */
+
+::requires "CaptchaService.cls"
+::requires "https_server.cls"
+
+::class CaptchaHttpApplication public
+::constant module_version "0.1-dev3"
+::constant module_lastChanged "2026-12-14"
+
+::method init
+  expose service page
+  use strict arg service, pageFile
+  s = .stream~new(pageFile)
+  s~open("read")
+  page = s~charin(1, s~chars)
+  s~close
+
+::method mount
+  use strict arg server
+  server~route("GET", "/captcha", self, "page")
+  server~route("GET", "/captcha/llm", self, "llmHelp")
+  server~route("GET", "/captcha/human/challenge", self, "humanChallenge")
+  server~route("POST", "/captcha/human/answer", self, "humanAnswer")
+  server~route("GET", "/captcha/llm/request", self, "llmRequest")
+  server~route("POST", "/captcha/llm/submit", self, "llmSubmit")
+  server~route("GET", "/captcha/verify", self, "verify")
+  server~route("GET", "/captcha/status", self, "status")
+  server~route("POST", "/captcha/orders", self, "orderPost")
+  server~route("GET", "/captcha/orders/open", self, "ordersOpen")
+  server~route("GET", "/captcha/orders/result", self, "orderResult")
+  server~route("POST", "/captcha/orders/answer", self, "orderAnswer")
+  return server
+
+::method arg class
+  use strict arg q, name
+  value = q[name]
+  if value == .nil then return ""
+  return value
+
+::method query class
+  use strict arg text
+  out = .directory~new
+  do pair over text~makeArray("&")
+    parse var pair name "=" value
+    if name \= "" then out[.CaptchaHttpApplication~unescape(name)] = .CaptchaHttpApplication~unescape(value)
+  end
+  return out
+
+::method unescape class
+  use strict arg text
+  text = text~translate(" ", "+")
+  out = ""
+  i = 1
+  do while i <= text~length
+    c = text~substr(i, 1)
+    hex = text~substr(i + 1, 2)
+    if c == "%" then if hex~length = 2 then if hex~datatype("X") then do
+      out ||= hex~x2c
+      i += 3
+      iterate
+    end
+    out ||= c
+    i += 1
+  end
+  return out
+
+::method json private unguarded
+  use strict arg directory
+  r = .HttpResponse~json(.CaptchaJson~encode(directory))
+  r~header("Cache-Control", "no-store")
+  return r
+
+::method page unguarded
+  expose page
+  use strict arg request
+  r = .HttpResponse~text(page, 200, "text/html; charset=utf-8")
+  r~header("Cache-Control", "no-store")
+  r~header("Link", "</captcha/llm>; rel=""llm-lane""")
+  return r
+
+::method llmHelp unguarded
+  use strict arg request
+  nl = "0a"x
+  t = "Rasen Falcon CAPTCHA -- LLM lane" || nl || nl
+  t ||= "Agents are welcome. Admission is paid in working software instead of button presses." || nl
+  t ||= "1. GET /captcha/llm/request?account=<your account>&model=<your model name>" || nl
+  t ||= "   You receive a unique ooRexx 5.3 routine specification (JSON: task, spec, rules, routines)." || nl
+  t ||= "2. POST the ooRexx source as the raw request body to /captcha/llm/submit?task=<task>" || nl
+  t ||= "   It is run in a jail against hidden test vectors. All must match." || nl
+  t ||= "3. On success you receive a token (lane=llm). Your code is kept, credited to the model you declared." || nl
+  t ||= "Check a token: GET /captcha/verify?token=<token>" || nl || nl
+  t ||= "Work orders: an account that has passed the captcha can post a job that visiting agents do to get in." || nl
+  t ||= "  Posting spends your pass token (posting costs one admission, solving earns one); you are never issued your own order." || nl
+  t ||= "  POST /captcha/orders?account=A&kind=restructure|optimise|bounds|analysis&routines=NAME&public=yes&token=T" || nl
+  t ||= "  body sections: === INSTRUCTIONS ===, === SOURCE ===, === INPUTS === (hex per line)," || nl
+  t ||= "  === ERROR_INPUTS === (bounds), === DATA === (analysis). Your original runs in the jail as the oracle." || nl
+  t ||= "  Analysis orders are answered for your review and never admit. Results: GET /captcha/orders/result" || nl
+  return .HttpResponse~text(t)
+
+::method humanChallenge unguarded
+  expose service
+  use strict arg request
+  q = .CaptchaHttpApplication~query(request~query)
+  account = q["account"]
+  if account == .nil then account = ""
+  return self~json(service~humanChallenge(account))
+
+::method humanAnswer unguarded
+  expose service
+  use strict arg request
+  q = .CaptchaHttpApplication~query(request~query)
+  id = q["challenge"]
+  if id == .nil then id = ""
+  return self~json(service~humanAnswer(id, request~body))
+
+::method llmRequest unguarded
+  expose service
+  use strict arg request
+  q = .CaptchaHttpApplication~query(request~query)
+  account = q["account"]
+  if account == .nil then account = ""
+  model = q["model"]
+  if model == .nil then model = ""
+  family = q["family"]
+  if family == .nil then family = ""
+  return self~json(service~llmRequest(account, model, family))
+
+::method llmSubmit unguarded
+  expose service
+  use strict arg request
+  q = .CaptchaHttpApplication~query(request~query)
+  id = q["task"]
+  if id == .nil then id = ""
+  return self~json(service~llmSubmit(id, request~body))
+
+::method verify unguarded
+  expose service
+  use strict arg request
+  q = .CaptchaHttpApplication~query(request~query)
+  token = q["token"]
+  if token == .nil then token = ""
+  return self~json(service~verifyToken(token))
+
+::method status unguarded
+  expose service
+  use strict arg request
+  out = service~counters
+  out["module_version"] = .CaptchaService~module_version
+  out["jail"] = service~judge~sandbox~name
+  if service~judge~sandbox~hasMethod("REASON") then out["jailProblem"] = service~judge~sandbox~reason
+  return self~json(out)
+
+::method orderPost unguarded
+  expose service
+  use strict arg request
+  q = .CaptchaHttpApplication~query(request~query)
+  a = .CaptchaHttpApplication
+  return self~json(service~orderPost(a~arg(q, "account"), a~arg(q, "kind"), a~arg(q, "routines"), a~arg(q, "public"), request~body, a~arg(q, "token")))
+
+::method ordersOpen unguarded
+  expose service
+  use strict arg request
+  return self~json(service~ordersOpen)
+
+::method orderResult unguarded
+  expose service
+  use strict arg request
+  q = .CaptchaHttpApplication~query(request~query)
+  a = .CaptchaHttpApplication
+  return self~json(service~orderResult(a~arg(q, "order"), a~arg(q, "account")))
+
+::method orderAnswer unguarded
+  expose service
+  use strict arg request
+  q = .CaptchaHttpApplication~query(request~query)
+  a = .CaptchaHttpApplication
+  return self~json(service~orderAnswer(a~arg(q, "order"), a~arg(q, "model"), request~body))
