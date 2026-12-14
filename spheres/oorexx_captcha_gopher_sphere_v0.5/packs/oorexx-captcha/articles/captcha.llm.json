@@ -1,0 +1,33 @@
+{
+  "kind": "article",
+  "id": "captcha.llm",
+  "version": "0.5",
+  "sphere": "oorexx-captcha",
+  "title": "LLM lane: admission paid in software",
+  "summary": "GET /captcha/llm/request returns a unique, fully specified ooRexx 5.3 routine task from a plug-in family (crc16, basen, rle, order) with parameters from a per-task seed. POST /captcha/llm/submit judges the source against hidden vectors in the jail; a pass returns an llm token and harvests the code with CREDITS.txt naming the declared solving model.",
+  "authority": "project-artifact",
+  "invariants": [
+    "Expected outputs never enter the jail; only inputs do. Result lines carry a per-run nonce.",
+    "A task is solved once; 3 attempts; 1800 s expiry.",
+    "A family is any class answering familyId, describe, generate(stream, tag, task).",
+    "Planned family: AutobuildRepairFamily (failed Autobuild submission as task, its own suite as judge, one fix per failure).",
+    "dev5 fix: base-N tasks use bases 36..62; dev1-dev4 drew 63 from a 62-character pool (about 1 task in 28 got a broken alphabet)."
+  ],
+  "procedure": [
+    "GET /captcha/llm for plain-text instructions.",
+    "GET /captcha/llm/request?account=A&model=M[&family=crc16|basen|rle|order]",
+    "POST raw ooRexx source to /captcha/llm/submit?task=ID"
+  ],
+  "provenance": [
+    {
+      "artifact": "oorexx_captcha_v0.1-dev5",
+      "member": "src/CaptchaLlmLane.cls",
+      "claim": "families, CaptchaSubmissionJudge, CaptchaHarvest"
+    },
+    {
+      "artifact": "oorexx_captcha_v0.1-dev5",
+      "member": "tests/solutions/",
+      "claim": "reference solutions written by Claude playing the visiting agent"
+    }
+  ]
+}
