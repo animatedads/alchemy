@@ -1,0 +1,38 @@
+{
+  "kind": "article",
+  "id": "captcha.road",
+  "version": "0.16",
+  "sphere": "oorexx-captcha",
+  "title": "Human test 2: cross the road, then the swamp",
+  "summary": "Tom Dyer, 14 Dec 2026: cross the road; then (dev11) a swamp of salt water crocodiles that go up and down and bite. Board: kerb, 4 road lanes (pace changes), a median verge, 3 water lanes (logs and crocodiles carry the walker; heads bite; crocodiles dive; carried off the edge drowns), far bank; 10x10, 25 s. Live play (dev10, after Claude (Sonnet 5.5)): start, then one server-stamped request per press, plus /road/where polling because the water carries the walker. Traffic is released in 4-tick GIF chunks no earlier than 1 s before they play (Sonnet's proposal), so the page holds about 2 s of future at most. Boards are issued only if one-frame plans mostly fail and the median must be used (straight kerb-to-bank dashes <= 2%). One go at a time per caller.",
+  "authority": "project-artifact",
+  "invariants": [
+    "No lane data in the challenge JSON: pixels only, and only the frames the server's clock has released.",
+    "Every press time is the server's arrival stamp; the page's clock is never used.",
+    "One clock offset for the whole walk, each offset with its own carried column; every overlapped tick is checked.",
+    "Walker top speed: one cell per 120 ms.",
+    "Every issued board: BFS-solvable (carrying included) with >= 6 s spare; road dash 0.03-0.10, one-frame <= 0.15; swamp dash >= 0.02, one-frame <= 0.15; straight kerb-to-bank <= 0.02.",
+    "One go at a time per peer address (10 s doubling to 300 s; a pass clears it).",
+    "Limit: a purpose-built real-time script with the released chunks still crosses (test driver 3 of 5). The cheap routes are closed; the LLM lane is the real gate.",
+    "Each road go is logged with its press phase spread (circular, ms within the 250 ms tick): ~70 for presses at random points in the tick, ~20-30 for the tick-stepping test driver. Logged, not enforced.",
+    "dev14: the road runs 40 s (160 ticks) after the first human tester found 25 s too short; first failed or abandoned go in an hour is free, then 10 s doubling to 300 s; the widget shows the wait as a countdown."
+  ],
+  "procedure": [
+    "GET /captcha/human/challenge -> type road, image (first 4 ticks), frames URL, chunkTicks, lookaheadMs, cols, rows, cell, startCol, tickMs, playMillis",
+    "Load the image; POST /captcha/human/road/start?challenge=",
+    "GET /captcha/human/road/frames.gif?challenge=&from=K (K = 4, 8, ...) from K*tickMs - lookaheadMs; 409 before",
+    "Per press POST /captcha/human/road/move?challenge=&d=U|D|L|R&seq=n; poll POST /captcha/human/road/where; token on crossed"
+  ],
+  "provenance": [
+    {
+      "artifact": "oorexx_captcha_v0.1-dev16",
+      "member": "src/CaptchaRoad.cls",
+      "claim": "CaptchaRoadGame, CaptchaLzw"
+    },
+    {
+      "artifact": "oorexx_captcha_v0.1-dev16",
+      "member": "www/captcha-widget.js",
+      "claim": "road UI"
+    }
+  ]
+}

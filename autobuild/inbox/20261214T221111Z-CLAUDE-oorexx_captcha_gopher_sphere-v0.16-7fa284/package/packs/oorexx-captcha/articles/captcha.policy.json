@@ -1,0 +1,27 @@
+{
+  "kind": "article",
+  "id": "captcha.policy",
+  "version": "0.16",
+  "sphere": "oorexx-captcha",
+  "title": "Policy: how fiendish the games are, decided server side",
+  "summary": "STANDING DESIGN RULE (Tom Dyer, 14 Dec 2026): \"Our game settings should be designed so that users can decide by policy how fiendish they are, server side.\" Every game setting comes from a server-held policy; the page never chooses. A policy is a level (gentle, standard, fiendish) plus ;key=value overrides, each clamped to a floor and ceiling (clamps reported). Keys: library; road.lanes/swamp/seconds/dashMax/dashMin/frameMax; guitar.beatMs/cueMs/passShare/dwellMs; cave.seconds/needSeconds/torchSpeed/beam/fishSpeed/onRadius; wait.free/seconds/maxSeconds. A site sets its own with POST /captcha/sitepolicy (site, secret, policy); the operator with captcha_site.rex policy KEY SPEC; others get CaptchaConfig~defaultPolicy (env CAPTCHA_POLICY). GET /captcha/policies lists levels and bounds.",
+  "authority": "project-artifact",
+  "invariants": [
+    "New game settings must be policy keys with floor, ceiling and three level values, never page parameters.",
+    "No policy can make a game unsolvable or free: every key is clamped; dependent keys are held consistent; a road policy with no fair board falls back to standard.",
+    "The wait settings travel with the challenge: a caller's next wait follows the site they failed on.",
+    "Only the shape game draws the account's precomputed sequences (dev16 fix; since dev9 every game drew one)."
+  ],
+  "procedure": [
+    "GET /captcha/policies -> levels (all settings per level), bounds, games, spec format",
+    "POST /captcha/sitepolicy body site=KEY&secret=S&policy=fiendish%3Bcave.beam%3D18 -> ok, policy{level,spec,settings,notes}",
+    "rexx bin/captcha_site.rex STATE_DIR policy SITE_KEY SPEC   (SPEC '-' for the server default)"
+  ],
+  "provenance": [
+    {
+      "artifact": "oorexx_captcha_v0.1-dev16",
+      "member": "src/CaptchaPolicy.cls",
+      "claim": "levels, bounds, parsing"
+    }
+  ]
+}
