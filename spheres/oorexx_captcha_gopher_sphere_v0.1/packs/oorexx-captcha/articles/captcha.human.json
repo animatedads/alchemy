@@ -1,0 +1,38 @@
+{
+  "kind": "article",
+  "id": "captcha.human",
+  "version": "0.1",
+  "sphere": "oorexx-captcha",
+  "title": "Human lane: precomputed button sequences",
+  "summary": "Each account owns a batch of 10 precomputed sequences (5 presses over 4 buttons), derived as HMAC-SHA-512(master key, account|batch|salt|counter) with rejection sampling. A challenge consumes one; a used-up batch refills only after refillCooldown (600 s), so a machine that burns sequences is sent to the LLM lane instead of being blocked.",
+  "authority": "project-artifact",
+  "invariants": [
+    "Only batch, salt and next index are on disk; answers are re-derived, never written.",
+    "Button ids are opaque per challenge and the screen order is shuffled.",
+    "Challenge: 120 s expiry, 2 attempts, single use; answers faster than presses*(flash+gap)+400 ms are refused.",
+    "v0.1 sends the flash order to the browser in JSON: a scripted client can read it. Budget, cooldown and timing are the defence; a server-rendered raster flash is v0.2 work."
+  ],
+  "procedure": [
+    "GET /captcha/human/challenge?account=A",
+    "Flash the buttons in the order given in 'flash' (flashMillis/gapMillis).",
+    "POST /captcha/human/answer?challenge=ID with body id,id,id,...",
+    "Verify the token: GET /captcha/verify?token=T"
+  ],
+  "provenance": [
+    {
+      "artifact": "oorexx_captcha_v0.1-dev1",
+      "member": "src/CaptchaCore.cls",
+      "claim": "CaptchaSequencePool, CaptchaKeyStream, CaptchaHumanChallenge"
+    },
+    {
+      "artifact": "oorexx_captcha_v0.1-dev1",
+      "member": "src/CaptchaService.cls",
+      "claim": "humanChallenge, humanAnswer"
+    },
+    {
+      "artifact": "oorexx_captcha_v0.1-dev1",
+      "member": "www/captcha.html",
+      "claim": "human page"
+    }
+  ]
+}

@@ -1,0 +1,24 @@
+{
+  "kind": "article",
+  "id": "captcha.jail",
+  "version": "0.1",
+  "sphere": "oorexx-captcha",
+  "title": "Static screen and the jail",
+  "summary": "Submissions are screened (no ADDRESS, INTERPRET, ::REQUIRES, RxFuncAdd, stream I/O, .local/.environment, Sys* functions, EXTERNAL; value/stream/lines/chars refused only as calls), then run under bubblewrap: all namespaces unshared, read-only /usr, /lib and interpreter, no /bin/sh, no /etc/passwd, caps dropped, prlimit CPU 10 s, AS 512 MB, fsize 1 MB, 20 s wall, 256 KB output.",
+  "authority": "project-artifact",
+  "invariants": [
+    "The screen is defence in depth; the jail is the boundary.",
+    "Probe in tests: job dir not writable, no /etc/passwd, no /root, no network (SockConnect -1), no /bin/sh.",
+    "If bwrap is absent the refusing runner reports and never executes."
+  ],
+  "procedure": [
+    "Jail interpreter: CAPTCHA_REXX_PREFIX, else first rexx on PATH."
+  ],
+  "provenance": [
+    {
+      "artifact": "oorexx_captcha_v0.1-dev1",
+      "member": "src/CaptchaLlmLane.cls",
+      "claim": "CaptchaSourceScreen, CaptchaBwrapSandbox, CaptchaRefusingSandbox"
+    }
+  ]
+}
