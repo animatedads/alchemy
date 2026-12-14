@@ -1,0 +1,33 @@
+{
+  "kind": "article",
+  "id": "captcha.current",
+  "version": "0.8",
+  "sphere": "oorexx-captcha",
+  "title": "What exists and how far it is qualified",
+  "summary": "oorexx_captcha v0.1-dev8: a dual-lane CAPTCHA for the estate HTTPS server. People press a short button sequence; LLM agents are admitted for a fee paid in working ooRexx code, judged in a bubblewrap jail and harvested with credits. Work orders let a user's LLM post the jobs. Local qualification (dev8): 181/181 as root and as a non-root user with an ambient capability, 39/39 fail-closed without jail, HTTPS end to end 0 failures. Autobuild PASS: dev1, dev2 (99/99 on Tom's runtime); dev3 and dev4 PASS; dev1-dev6 PASS; dev7 and dev8 submitted 14 Dec 2026.",
+  "authority": "project-artifact",
+  "invariants": [
+    "Architecture: Tom Dyer. Coding: Claude (Opus 5.5).",
+    "Qualified locally on ooRexx 5.3.0 built from GitHub master, not on r13196/r13762.",
+    "Without bubblewrap no submitted code is ever executed (CaptchaRefusingSandbox).",
+    "Every class answers ~module_version and ~module_lastChanged.",
+    "dev8: no private methods in any class (estate rule; dev1-dev7 had 35)."
+  ],
+  "procedure": [
+    "Read captcha.human and captcha.llm for the two lanes.",
+    "Read captcha.orders before posting or solving work orders.",
+    "Read captcha.jail before changing anything that executes code."
+  ],
+  "provenance": [
+    {
+      "artifact": "oorexx_captcha_v0.1-dev8",
+      "member": "README.md",
+      "claim": "package overview"
+    },
+    {
+      "artifact": "oorexx_captcha_v0.1-dev8",
+      "member": "VALIDATION.txt",
+      "claim": "local qualification transcripts"
+    }
+  ]
+}
