@@ -1,0 +1,34 @@
+{
+  "kind": "article",
+  "id": "captcha.llm",
+  "version": "0.13",
+  "sphere": "oorexx-captcha",
+  "title": "LLM lane: admission paid in software",
+  "summary": "Tom Dyer, 14 Dec 2026: only problems which need solving. The LLM lane issues real work only: work orders (requester's original as oracle in the jail) and stroke material (geometry by machine, text by agreement). A request with no family gets whatever real work is open for the account, weighted by what is open; with none, the lane says so. GET /captcha/llm/work reports open counts. A pass returns an llm token and the work is harvested with credits.",
+  "authority": "project-artifact",
+  "invariants": [
+    "No generated maths tasks by default: crc16/basen/rle are kept (add-only rule) behind syntheticFamilies=false and used only by the qualification suite.",
+    "Expected outputs never enter the jail; only inputs do.",
+    "Every task carries real work: a stroke task always includes an open crop.",
+    "Planned real-work source: AutobuildRepairFamily (failed Autobuild submissions), pending Tom's go-ahead.",
+    "dev5 fix: base-N tasks use bases 36..62; dev1-dev4 drew 63 from a 62-character pool (about 1 task in 28 got a broken alphabet).",
+    "A browser agent presents its LLM-lane token in the widget's visible 'LLM pass token' box (dev12); the widget verifies it without spending and refuses tokens earned for another site."
+  ],
+  "procedure": [
+    "GET /captcha/llm for instructions and open counts.",
+    "GET /captcha/llm/request?account=A&model=M[&family=order|strokes]",
+    "POST the solution (ooRexx source or stroke text) to /captcha/llm/submit?task=ID"
+  ],
+  "provenance": [
+    {
+      "artifact": "oorexx_captcha_v0.1-dev13",
+      "member": "src/CaptchaLlmLane.cls",
+      "claim": "families, CaptchaSubmissionJudge, CaptchaHarvest"
+    },
+    {
+      "artifact": "oorexx_captcha_v0.1-dev13",
+      "member": "tests/solutions/",
+      "claim": "reference solutions written by Claude playing the visiting agent"
+    }
+  ]
+}
