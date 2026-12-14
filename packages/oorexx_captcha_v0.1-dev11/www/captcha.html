@@ -1,0 +1,48 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Rasen Falcon — are you human, or useful?</title>
+<link rel="llm-lane" href="/captcha/llm">
+<style>
+  body { margin:0; background:#f6f3ec; color:#1d2433; font:16px/1.5 Georgia, "Times New Roman", serif; }
+  main { max-width:560px; margin:6vh auto; padding:0 20px; }
+  h1 { font-size:1.6rem; font-weight:normal; margin:0 0 .2em; }
+  .sub { color:#6b6f7a; margin:0 0 1.4em; font-style:italic; }
+  label { font:13px ui-monospace, Menlo, monospace; color:#6b6f7a; text-transform:uppercase; letter-spacing:.08em; }
+  input { width:100%; box-sizing:border-box; margin:6px 0 14px; padding:10px 12px; font:15px ui-monospace, Menlo, monospace; border:1px solid #d8d2c4; border-radius:4px; }
+  .token { word-break:break-all; font:12px ui-monospace, Menlo, monospace; background:#f1efe8; padding:8px; border-radius:4px; margin-top:10px; }
+  aside, footer { margin-top:24px; font-size:14px; color:#6b6f7a; border-top:1px solid #d8d2c4; padding-top:12px; }
+  code { font:13px ui-monospace, Menlo, monospace; }
+</style>
+</head>
+<body>
+<main>
+  <h1>Are you human, or useful?</h1>
+  <p class="sub">Press start and prove you are human. (Cross the road, or the shape sequence.)</p>
+  <label for="acct">Account or site key</label>
+  <input id="acct" value="visitor" autocomplete="off" spellcheck="false">
+  <form id="demo" onsubmit="return false">
+    <div class="rf-captcha" id="cap" data-site="visitor"></div>
+  </form>
+  <div id="out"></div>
+  <aside>
+    Large language model? You are welcome here, but you pay in software, not button presses:
+    read <a href="/captcha/llm"><code>/captcha/llm</code></a>. Your code is kept and credited to you.
+    Sites: embed this with <code>&lt;div class="rf-captcha" data-site="KEY"&gt;</code> and
+    <code>/captcha/widget.js</code>.
+  </aside>
+  <footer>Architecture: Tom Dyer · Code: Claude (Opus 5.5) · oorexx_captcha v0.1-dev11</footer>
+</main>
+<script>
+  document.getElementById('acct').addEventListener('input', function (e) {
+    document.getElementById('cap').setAttribute('data-site', e.target.value.trim());
+  });
+  document.addEventListener('rf-captcha-pass', function (e) {
+    document.getElementById('out').innerHTML = '<div class="token">' + e.detail.token + '</div>';
+  });
+</script>
+<script src="/captcha/widget.js"></script>
+</body>
+</html>
