@@ -1,0 +1,22 @@
+payload=0 legacy=728 compact=280
+payload=1 legacy=744 compact=284
+payload=1000 legacy=16728 compact=4280
+payload=4000 legacy=64728 compact=16280
+payload=8000 legacy=128728 compact=32280
+payload=10000 legacy=160728 compact=40280
+PASS compact frame checks=23
+PASS compact frame checks=23
+A listening on route QX.GRID.A.54216 crypto foreign.openssl.crypto
+RESULT A sent 3 of 3 in 0.29s; received 3 of 3; in order 1; refused by listener 0
+B listening on route QX.GRID.B.46671 crypto foreign.openssl.crypto
+RESULT B sent 3 of 3 in 0.33s; received 3 of 3; in order 1; refused by listener 0
+RESULT A sent 3 of 3 in 0.29s; received 3 of 3; in order 1; refused by listener 0
+RESULT B sent 3 of 3 in 0.33s; received 3 of 3; in order 1; refused by listener 0
+PASS compact XTP/UDP two-task 8k persistent binary messages
+A listening on route QX.GRID.A.57174 crypto foreign.openssl.crypto
+RESULT A sent 3 of 3 in 0.65s; received 3 of 3; in order 1; refused by listener 0
+B listening on route QX.GRID.B.43287 crypto foreign.openssl.crypto
+RESULT B sent 3 of 3 in 0.67s; received 3 of 3; in order 1; refused by listener 0
+RESULT A sent 3 of 3 in 0.65s; received 3 of 3; in order 1; refused by listener 0
+RESULT B sent 3 of 3 in 0.67s; received 3 of 3; in order 1; refused by listener 0
+PASS stream XTP/UDP two-task 1k 16k 64k persistent binary messages
