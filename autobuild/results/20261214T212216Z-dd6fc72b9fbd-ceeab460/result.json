@@ -1,0 +1,61 @@
+{
+  "artifact_path": "autobuild/artifacts/oorexx_captcha/0.1-dev13/dd6fc72b9fbdbaaa71afa48c1c6fb2f59180ad598602a016408fca7cd36989ab.zip",
+  "package": {
+    "kind": "oorexx",
+    "name": "oorexx_captcha",
+    "version": "0.1-dev13"
+  },
+  "run": {
+    "elapsed_ms": 173822.153,
+    "ended_at": "2026-12-14T21:25:09.868Z",
+    "started_at": "2026-12-14T21:22:16.045Z"
+  },
+  "run_id": "20261214T212216Z-dd6fc72b9fbd-ceeab460",
+  "runner": {
+    "started_at": "2026-12-14T14:57:12.938Z",
+    "started_ns": 1797260232938101585
+  },
+  "schema": "alchemy.autobuild.result/0.5",
+  "source": {
+    "arrival_ns": null,
+    "ctime_ns": null,
+    "filename": null,
+    "kind": "git-branch",
+    "mtime_ns": null,
+    "sha256": "dd6fc72b9fbdbaaa71afa48c1c6fb2f59180ad598602a016408fca7cd36989ab",
+    "size": 128578,
+    "source_branch": "autobuild-submit/20261214T210122Z-CLAUDE-oorexx_captcha-v0.1-dev13-7db62d",
+    "source_commit": "1a9ed88a0dd83bcf49555adbe65ac807c73d71d8",
+    "source_path": "autobuild/inbox/20261214T210122Z-CLAUDE-oorexx_captcha-v0.1-dev13-7db62d/package",
+    "source_ref": "refs/remotes/origin/autobuild-submit/20261214T210122Z-CLAUDE-oorexx_captcha-v0.1-dev13-7db62d",
+    "submission_id": "20261214T210122Z-CLAUDE-oorexx_captcha-v0.1-dev13-7db62d",
+    "tree_sha256": "dd6fc72b9fbdbaaa71afa48c1c6fb2f59180ad598602a016408fca7cd36989ab"
+  },
+  "status": "FAIL",
+  "tests": [
+    {
+      "argv": [
+        "rexx",
+        "tests/test_captcha.rex",
+        "-",
+        "tests/solutions",
+        "default"
+      ],
+      "elapsed_ms": 173814.672,
+      "ended_at": "2026-12-14T21:25:09.866Z",
+      "environment": {
+        "ALCHEMY_PACKAGE_ROOT": "/home/hc3/alchemy-autobuild/staging/run-7vu407ui",
+        "ALCHEMY_REPO_ROOT": "/home/hc3/alchemy-autobuild/repo",
+        "PATH": "/opt/oorexx-5.3.0-beta-17d0d8c/bin:/usr/local/sbin:/usr/local/bin:/usr/sbin:/usr/bin",
+        "REXX_PATH": "/home/hc3/alchemy-autobuild/staging/run-7vu407ui/src:/home/hc3/alchemy-autobuild/repo/packages/oorexx_crypto_v0.8.6/src:/home/hc3/alchemy-autobuild/repo/packages/runtime_reference_v0.4/src:/home/hc3/alchemy-autobuild/repo/packages/oorexx_foreign_runtime_v0.22.6/rexx:/home/hc3/alchemy-autobuild/repo/packages/oorexx_logging_v0.7/src"
+      },
+      "name": "test_captcha",
+      "returncode": 1,
+      "started_at": "2026-12-14T21:22:16.052Z",
+      "status": "FAIL",
+      "stderr_path": "autobuild/results/20261214T212216Z-dd6fc72b9fbd-ceeab460/logs/01-test_captcha.stderr.txt",
+      "stdout_path": "autobuild/results/20261214T212216Z-dd6fc72b9fbd-ceeab460/logs/01-test_captcha.stdout.txt",
+      "timed_out": false
+    }
+  ]
+}
