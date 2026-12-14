@@ -1,0 +1,27 @@
+{
+  "kind": "article",
+  "id": "captcha.guitar",
+  "version": "0.18",
+  "sphere": "oorexx-captcha",
+  "title": "Human test 3: the guitar, and the game library",
+  "summary": "Tom Dyer, 14 Dec 2026: a library of fun games; a virtual guitar where the player presses or holds the string while the page strums. humanGame=library deals road or guitar at random. Guitar: 6 strings, open + frets 1-4, a public-domain 16-beat tune (six on file) transposed at random, each note at a random position sounding its pitch; 120 bpm, 4-beat count-in; the page strums every beat and sounds what is held (Karplus-Strong). A ring closes on the next position over 1 s; neck released in 1 s GIF chunks on the server's clock. Presses, slides and lifts are server-stamped; a strum counts when held within +-60 ms for a stay >= 120 ms; one offset -150..+200 ms; pass 75%. playtest account may pick the game and has no wait.",
+  "authority": "project-artifact",
+  "invariants": [
+    "No notes, positions or tune name in the challenge JSON.",
+    "Every press time is the server's; dwell >= 120 ms defeats position cycling.",
+    "A token verifies only for the account it was earned for, so playtest tokens are worthless to sites.",
+    "Limit: the closing ring names the answer; a chunk-reading script passes (Sonnet 5.5's plan, the test driver 3/3). Next: decoy rings told apart by sound (Tom: deaf users get another game)."
+  ],
+  "procedure": [
+    "GET /captcha/human/challenge?account=A[&game=guitar for playtest] -> type guitar, image, frames, strings, frets, cellW, cellH, tuning, tickMs, beatMs, leadInBeats, beats, playMillis, chunkTicks, lookaheadMs",
+    "Load the image; POST /captcha/human/guitar/start; GET /captcha/human/frames.gif?challenge=&from=K from K*tickMs - lookaheadMs",
+    "POST /captcha/human/guitar/hold?s=&f=&seq=, /lift?seq=; after playMillis POST /captcha/human/guitar/finish -> token or score"
+  ],
+  "provenance": [
+    {
+      "artifact": "oorexx_captcha_v0.1-dev18",
+      "member": "src/CaptchaGuitar.cls",
+      "claim": "game, rendering, judge"
+    }
+  ]
+}

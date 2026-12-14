@@ -1,0 +1,31 @@
+{
+  "kind": "article",
+  "id": "captcha.cave",
+  "version": "0.18",
+  "sphere": "oorexx-captcha",
+  "title": "Human test 4: the flooded cave",
+  "summary": "Tom Dyer, 14 Dec 2026, from Gemini's moving-dots idea: a dark flooded cave; the player sees only what the torch lights. The page posts the torch position ~10 times a second (/captcha/human/cave/look?x=&y=&seq=); the server answers a 48x48 4-colour GIF of the lit patch (X-Window: left,top), drawn fresh where the torch is: it glides toward the pointer at 240 px/s at most (dev15). Glints are redrawn at random every tick; the fish is specks of the same density, fixed on its body, so one frame is noise and only motion shows it. Keep the light within 16 px of the fish for 5 s of a 15 s dive; one lag 0-600 ms. No fish data and no meter in the page; verdict at /cave/finish.",
+  "authority": "project-artifact",
+  "invariants": [
+    "One frame is noise: fish speck density equals the water's (suite checks).",
+    "No progress meter: it would let a script find the fish blind by probing.",
+    "Torch positions are the server's record of the looks, stamped on arrival.",
+    "Limit: a purpose-built structure-from-motion script finds and follows the fish (test driver 5 of 7); screenshot-driven agents see noise.",
+    "dev15: the torch glides at no more than 240 px/s from the cave's middle; the server draws and judges the torch where it is, not where it was asked to be (Sonnet 5.5's hardening 1).",
+    "dev15: the fish darts (1.8x for 0.5-1 s, one heading in three) and turns up to 25 degrees a tick; its specks are exactly 31/256 of its cells.",
+    "Decoy flocks deferred until people have dived: a decoy people mistake for the fish costs passes before it costs bots.",
+    "dev18: play-test accounts get the fish's path, the torch track and the score in the finish reply (red-team calibration); other accounts get the score only where the policy allows."
+  ],
+  "procedure": [
+    "GET /captcha/human/challenge?account=A[&game=cave for playtest] -> type cave, width, height, beamRadius, tickMs, playMillis, needMillis",
+    "POST /captcha/human/cave/start; then POST /captcha/human/cave/look?challenge=&x=&y=&seq= every tick (image/gif, X-Window)",
+    "After playMillis POST /captcha/human/cave/finish -> token or time on the fish"
+  ],
+  "provenance": [
+    {
+      "artifact": "oorexx_captcha_v0.1-dev18",
+      "member": "src/CaptchaCave.cls",
+      "claim": "game, rendering, judge"
+    }
+  ]
+}
