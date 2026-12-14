@@ -1,0 +1,135 @@
+/* e2e_client.rex -- drive a running captcha server over HTTPS with curl.
+ * Real work only (dev7): the run is bootstrapped from stroke material the
+ * harness drops in STATE/material/inbox (e2e_material.rex) before start.
+ * Architecture: Tom Dyer. Coding: Claude (Opus 5.5).
+ * usage: rexx e2e_client.rex BASE_URL WORK_DIR SITE_KEY SITE_SECRET */
+parse arg base work siteKey siteSecret
+fails = 0
+nl = "0a"x
+
+/* human lane as a script sees it: no answer anywhere */
+c = get(base || "/captcha/human/challenge?account=e2e-human")
+parse var c '"challenge":"' challenge '"'
+say "human challenge" challenge "has flash list:" (c~pos('"flash"') > 0)
+if c~pos('"flash"') > 0 then fails += 1
+g1 = getStatus(base || "/captcha/human/flash.gif?challenge=" || challenge)
+g2 = getStatus(base || "/captcha/human/flash.gif?challenge=" || challenge)
+say "flash.gif first" g1 "second" g2
+if g1 \= 200 | g2 \= 410 then fails += 1
+say "human game is the road:" (c~pos('"type":"road"') > 0) "vehicle data in JSON:" (c~pos("cells") > 0)
+if c~pos('"type":"road"') = 0 | c~pos("cells") > 0 then fails += 1
+a = post(base || "/captcha/human/answer?challenge=" || challenge, "100:U,200:U,300:U,400:U,500:U", work || "/answer.txt")
+say "scripted dash" a
+if a~pos('"ok":false') = 0 then fails += 1
+
+/* the maths families are gone; real work is listed */
+r = get(base || "/captcha/llm/request?account=e2e-agent&model=test&family=crc16")
+say "crc16 by name:" r
+if r~pos("not offered") = 0 then fails += 1
+w = get(base || "/captcha/llm/work?account=e2e-agent")
+say "open work:" w
+if w~pos('"strokeCrops":2') = 0 then fails += 1
+
+/* 1. stroke material earns the first pass */
+token1 = traceCrop(base, work, "e2e-agent")
+if token1 = "" then fails += 1
+
+/* 2. that pass posts a real work order; another agent does it */
+job = "=== INSTRUCTIONS ===" || nl || "Make this readable." || nl || "=== SOURCE ===" || nl
+job ||= "::routine BYTESUM public" || nl || "  use strict arg d" || nl
+job ||= "  t = 0; do i = 1 to length(d); t = t + c2d(substr(d, i, 1)); end; return t" || nl
+job ||= "=== INPUTS ===" || nl || "00" || nl || "010203" || nl || "ffff" || nl
+o = post(base || "/captcha/orders?account=e2e-agent&kind=restructure&routines=BYTESUM&public=yes", job, work || "/order0.txt")
+say "order post without pass" o
+if o~pos("requires a captcha pass") = 0 then fails += 1
+o = post(base || "/captcha/orders?account=e2e-agent&kind=restructure&routines=BYTESUM&public=yes&token=" || token1, job, work || "/order.txt")
+say "order post" o
+parse var o '"order":"' orderId '"'
+if o~pos('"ok":true') = 0 then fails += 1
+t = get(base || "/captcha/llm/request?account=e2e-agent2&model=Claude%20(Opus%205.5)&family=order")
+parse var t '"task":"' task '"'
+say "order task" task
+fix = "::routine BYTESUM public" || nl || "  use strict arg data" || nl || "  total = 0" || nl
+fix ||= "  do i = 1 to length(data)" || nl || "    total = total + c2d(substr(data, i, 1))" || nl || "  end" || nl || "  return total" || nl
+r = post(base || "/captcha/llm/submit?task=" || task, fix, work || "/fix.rex")
+say "order submit" r~left(110)
+parse var r '"token":"' token2 '"'
+res = get(base || "/captcha/orders/result?order=" || orderId || "&account=e2e-agent")
+say "order result" res~left(110)
+if res~pos('"status":"fulfilled"') = 0 then fails += 1
+
+/* 3. a registered site: CORS for its origin only; the site's visitor does real work */
+o = getHeaders(base || "/captcha/human/challenge?account=" || siteKey, "https://shop.example")
+say "site origin allowed:" (o~pos("access-control-allow-origin: https://shop.example") > 0)
+if o~pos("access-control-allow-origin: https://shop.example") = 0 then fails += 1
+o = getHeaders(base || "/captcha/human/challenge?account=" || siteKey, "https://evil.example")
+say "foreign origin refused:" (o~pos("access-control-allow-origin") = 0)
+if o~pos("access-control-allow-origin") > 0 then fails += 1
+stoken = traceCrop(base, work, siteKey)
+v = post(base || "/captcha/siteverify", "site=" || siteKey || "&secret=" || siteSecret || "&token=" || stoken, work || "/sv1.txt")
+say "siteverify" v
+if v~pos('"success":true') = 0 then fails += 1
+v = post(base || "/captcha/siteverify", "site=" || siteKey || "&secret=" || siteSecret || "&token=" || stoken, work || "/sv2.txt")
+say "siteverify replay" v
+if v~pos('"success":false') = 0 then fails += 1
+
+say "status" get(base || "/captcha/status")
+say "E2E" fails "FAIL"
+exit fails
+
+/* Request a stroke task, fetch the crop, answer with the known synthetic
+ * strokes (LT or IT, recognised by the crop's text-free hash). */
+traceCrop: procedure
+  use strict arg base, work, account
+  nl = "0a"x
+  t = get(base || "/captcha/llm/request?account=" || account || "&model=Claude%20(Opus%205.5)&family=strokes")
+  parse var t '"task":"' task '"'
+  parse var t '"crops":' n ','
+  body = ""
+  do k = 1 to n
+    gif = getBytes(base || "/captcha/material/crop.gif?task=" || task || "&n=" || k, work || "/crop" || k || ".gif")
+    body ||= "CROP" k || nl || .E2eMaterial~answerFor(gif)
+  end
+  r = post(base || "/captcha/llm/submit?task=" || task, body, work || "/trace.txt")
+  say "stroke task for" account "crops" n ":" r~left(120)
+  parse var r '"token":"' token '"'
+  return token
+
+getBytes: procedure
+  use strict arg url, file
+  address system "curl -sk -o " || file "'" || url || "'"
+  s = .stream~new(file)
+  s~open("read")
+  data = s~charin(1, s~chars)
+  s~close
+  return data
+
+get: procedure
+  use strict arg url
+  out = .array~new
+  address system "curl -sk '" || url || "'" with output using (out)
+  return out~makeString("L", "")
+
+getStatus: procedure
+  use strict arg url
+  out = .array~new
+  address system "curl -sk -o /dev/null -w '%{http_code}' '" || url || "'" with output using (out)
+  return out~makeString("L", "")
+
+getHeaders: procedure
+  use strict arg url, origin
+  out = .array~new
+  address system "curl -sk -D - -o /dev/null -H 'Origin: " || origin || "' '" || url || "'" with output using (out)
+  return out~makeString("L", " ")~lower
+
+post: procedure
+  use strict arg url, body, file
+  s = .stream~new(file)
+  s~open("write replace")
+  s~charout(body)
+  s~close
+  out = .array~new
+  address system "curl -sk --data-binary @" || file "'" || url || "'" with output using (out)
+  return out~makeString("L", "")
+
+::requires "e2e_material.rex"
