@@ -1,0 +1,38 @@
+{
+  "kind": "article",
+  "id": "captcha.sites",
+  "version": "0.15",
+  "sphere": "oorexx-captcha",
+  "title": "Sites: the account is the page that embeds the captcha",
+  "summary": "Tom Dyer, 14 Dec 2026: sites get a free captcha, Cornerman users get coding done, LLMs get in by useful work. bin/captcha_site.rex registers a site (public siteKey, secret shown once, only its SHA-256 kept in sites.book, server reloads on change). Embed <div class=\"rf-captcha\" data-site=KEY> with /captcha/widget.js; on a pass the widget fills hidden field rf-captcha-token. The site's backend POSTs site=&secret=&token= to /captcha/siteverify, which checks the secret, that the token was issued for this site, and spends it.",
+  "authority": "project-artifact",
+  "invariants": [
+    "The account a pass is issued to is the site's key; siteverify refuses tokens issued to any other account.",
+    "One pass admits one submission: siteverify spends the token.",
+    "Site secrets travel in the request body, never the URL (the access log records URLs).",
+    "CORS echoes only the site's registered origins; a widget elsewhere gets no challenge.",
+    "The widget adds a light-DOM note giving LLMs the exact LLM-lane URL for the site and the form field to fill."
+  ],
+  "procedure": [
+    "rexx bin/captcha_site.rex STATE_DIR add NAME https://origin[,https://origin]",
+    "Embed the div and script; read rf-captcha-token from the form post.",
+    "POST site=KEY&secret=SECRET&token=TOKEN to /captcha/siteverify from the backend; admit only on success:true."
+  ],
+  "provenance": [
+    {
+      "artifact": "oorexx_captcha_v0.1-dev15",
+      "member": "src/CaptchaSites.cls",
+      "claim": "CaptchaSiteBook"
+    },
+    {
+      "artifact": "oorexx_captcha_v0.1-dev15",
+      "member": "www/captcha-widget.js",
+      "claim": "widget"
+    },
+    {
+      "artifact": "oorexx_captcha_v0.1-dev15",
+      "member": "bin/captcha_site.rex",
+      "claim": "operator tool"
+    }
+  ]
+}
