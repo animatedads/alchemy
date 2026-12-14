@@ -1,0 +1,35 @@
+{
+  "kind": "article",
+  "id": "oodialog-designer.plugin-views",
+  "sphere": "oodialog-designer",
+  "version": "0.1",
+  "section": "integration",
+  "title": "Plugin views: a plugin's own tab, drawn from data; the Queue Fabric, Storage Fabric and Inspector Clouseau on tabs",
+  "authority": "project-artifact",
+  "summary": "Designer v0.62 (docs/PLUGINVIEWS.md). A plugin with provides = view answers views (.array of .array(kind, label)) and openView(kind, context); context (OodStudioViewContext) answers design, project, runDialog, runFolder, language. An OodPluginView (src/OodPluginViews.cls, no ooDialog) answers label, columns (.array(title, width)), rows, detail(n), actions (.array(id, label), at most six), act(id, n, input) -> status text, inputCue, refresh, close; it sets chosenRow after an action and calls changed when its data changes on its own. The studio: Tools > Plugin views..., a PLUGIN tab with a list over the detail, an input line (each view its own, focused when shown) and the buttons. Estate packages via oodEstateUse(pluginsDir, dirs, file): laid-out plugins/estate/... else ESTATE_PACKAGES, put on REXX_PATH, loaded into the plugin's own package. Queue Fabric view (plugins/queues, oorexx_queue_fabric_v0.9-dev10): .local[\"OOD.QUEUE.MANAGER\"] is the manager shown and the one a program run in the studio uses (made in memory when none); triggers PUT GET CLAIM ACK NACK EXPIRE DEAD_LETTER redraw the tab; principal admin or .local[\"OOD.QUEUE.PRINCIPAL\"]. Storage Fabric view (plugins/storage, oorexx_storage_fabric_v0.1-dev24-zoning2, StorageCommandService): STORAGE_CLI_STATE_ROOT else storage-fabric-test in the run folder, node designer, DISPOSABLE; .local[\"OOD.STORAGE.SERVICE\"]; Unpublish never deletes a file or copy. Inspector Clouseau view (plugins/clouseau): snapshots of the run (.local[\"OOD.RUN.DIALOG\"]), the design or a .local object; observation only. Panes put away are sized to one pixel and redrawn with erasing (both renderers kept an owner-drawn control's old drawing; 0 by 0 made Qt warn and hid the runner's step messages). Tests: t34_views 26 checks (native and WASM); tests/ood/st20_views (native only, Qt6).",
+  "invariants": [
+    "A plugin view has no ooDialog code: the studio draws it from its data, the same on every renderer.",
+    "The Queue Fabric view shows the manager a program in the studio uses; it never invents a second one when the program has put its own in .local.",
+    "Unpublishing a Storage Fabric path never deletes a file or a copy.",
+    "Inspector Clouseau's probes stay off in the studio: it observes only."
+  ],
+  "topics": [
+    "plugin-views",
+    "queue-fabric",
+    "storage-fabric",
+    "inspector-clouseau",
+    "testing",
+    "estate"
+  ],
+  "related": [
+    "oodialog-designer.tabs",
+    "oodialog-designer.plugins",
+    "oodialog-designer.prepackaged"
+  ],
+  "provenance": {
+    "package": "packages/oorexx_oodialog_designer_v0.62",
+    "branch": "animatedads/oorexx oodialog-designer 39928cc",
+    "written_by": "Claude (Opus 5.5)",
+    "date": "2026-12-13"
+  }
+}
