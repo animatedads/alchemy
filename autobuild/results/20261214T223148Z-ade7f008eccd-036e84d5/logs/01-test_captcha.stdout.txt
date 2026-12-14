@@ -1,0 +1,305 @@
+PASS HMAC-SHA-512 completed in Foreign Runtime (foreign.openssl.crypto)
+PASS HMAC-SHA-512 provider is foreign.openssl.crypto
+PASS CRC-16/ARC check BB3D
+PASS CRC-16/CCITT-FALSE check 29B1
+PASS CRC-16/KERMIT check 2189
+PASS CRC-16/UMTS check FEE8
+PASS base58 'Hello World!'
+PASS base58 leading zeros
+PASS base58 decode round trip
+PASS RLE escape, short run, 300-byte split
+PASS RLE round trip
+PASS base-N tasks draw bases 36..62 only (dev1-dev4 drew 63 from a 62-char pool): 36 62
+PASS UTF-8 text splits into characters (pound sign, curly quote)
+PASS a multi-byte glyph is one GLYPH
+PASS screen refuses ADDRESS
+PASS screen refuses INTERPRET
+PASS screen refuses Sys* functions
+PASS screen refuses value()
+PASS screen allows value/lines as variable names
+PASS CaptchaService answers module_version
+PASS CaptchaSequencePool answers module_lastChanged
+PASS challenge issued
+PASS four buttons
+PASS five presses
+PASS challenge JSON carries no flash order (Sonnet 5.5 finding)
+PASS flash order offered only as an image
+PASS flash image is a GIF89a
+PASS flash image is served once
+PASS each answer id appears once in the JSON (as its button), never as a sequence
+PASS instant answer refused as too fast
+PASS too-fast reason given
+PASS wrong sequence refused
+PASS challenge dropped after attempts used
+PASS correct sequence passes
+PASS human token verifies
+PASS token lane is human
+PASS challenge is single use
+PASS tampered token refused
+PASS third sequence of batch
+PASS batch used up: human lane closed in cooldown
+PASS exhausted reply points to the LLM lane
+PASS other account unaffected
+PASS cooldown survives restart (only batch, salt and index on disk)
+PASS next batch precomputed after cooldown
+PASS batches 1 (re-derived) and 2 precomputed
+PASS crc16 task issued
+PASS crc16 wrong routine name fails (0/10)
+PASS crc16 reference solution passes 10/10 all hidden vectors passed
+PASS crc16 token lane is llm
+PASS crc16 solution harvested with credits
+PASS crc16 solved task cannot be replayed
+PASS basen task issued
+PASS basen wrong routine name fails (0/14)
+PASS basen reference solution passes 14/14 all hidden vectors passed
+PASS basen token lane is llm
+PASS basen solution harvested with credits
+PASS basen solved task cannot be replayed
+PASS rle task issued
+PASS rle wrong routine name fails (0/13)
+PASS rle reference solution passes 13/13 all hidden vectors passed
+PASS rle token lane is llm
+PASS rle solution harvested with credits
+PASS rle solved task cannot be replayed
+PASS screened submission is never executed
+PASS infinite loop killed by CPU/wall limit: harness did not complete (compile error, crash, timeout or l
+PASS site registered with a public key
+PASS site secret checks
+PASS wrong secret refused
+PASS secret itself is not stored
+PASS registered origin allowed
+PASS other origin refused for the site
+PASS widget on an unregistered origin gets no challenge
+PASS human passes the site's captcha
+PASS siteverify refuses a bad secret
+PASS siteverify refuses another site's token
+PASS siteverify admits the site's own token
+PASS a token admits one submission
+PASS an LLM can take the LLM lane for the site
+PASS requireRegisteredSite refuses unknown accounts
+PASS material must be declared public
+CAPTCHA_MATERIAL_REFUSED rc=88 sigl=1225 SYNTAX 
+PASS non-PGM material refused
+PASS material needs a captcha pass
+PASS material posted and cut into 1 crop
+PASS poster is not issued its own material
+PASS stroke task issued with 1 crop
+PASS crop served as a greyscale GIF
+PASS strokes 6 px off the ink fail: crop 1: recall 0.101 < 0.90 (ink not covered) precision 0.101 < 0.85 (
+PASS a pen far wider than the ink fails precision
+PASS a cloud of stroke fragments is refused
+PASS true strokes pass: crop 1: geometry passed (recall 1.000 precision 1.000 worst glyph 1.000)        
+PASS stroke pass earns an llm token
+PASS glyph count must match the text
+PASS a glyph with missing strokes fails: crop 1: recall 0.744 < 0.90 (ink not covered) glyph 2 covers 0.527 of 
+PASS second independent tracer passes
+PASS two accounts agreeing makes the crop gold
+PASS training sample written for the gold crop
+PASS task mixes the open inbox crop with the gold crop
+PASS wrong text on the gold crop fails
+PASS right text on gold plus good strokes pass
+PASS post without a pass token refused
+PASS post with a forged token refused
+PASS post with another account's token refused
+PASS post refused for another reason...
+PASS ...does not spend the token
+PASS post with own pass token accepted
+PASS post reports the token spent
+PASS spent token no longer verifies
+PASS a spent token cannot post again
+PASS poster is never issued its own order
+PASS another account is issued it
+PASS solver earns a pass: post cost one, solve earned one
+PASS order refused without public=yes
+PASS order with secret-looking text refused
+PASS requester source is screened too
+PASS restructure order accepted, oracle run in jail (4 vectors)
+PASS order task issued
+PASS task carries the work order
+PASS behaviour change refused by oracle (0/4)
+PASS restructured routine passes oracle: all hidden vectors passed
+PASS pass reports the order it fulfilled
+PASS order fulfilled
+PASS requester sees one solution
+PASS solution credited to its declared model
+PASS other accounts cannot read results
+PASS fulfilled order is not reissued
+PASS bounds order accepted (5 vectors)
+PASS bounds task issued
+PASS unchecked original fails the bounds order: vector 4 (PICK) input length 3: an error was requi
+PASS bounds-checked routine passes: all hidden vectors passed
+PASS optimise order with trivial inputs refused
+PASS optimise order accepted, original takes 0.280346 s
+PASS optimise task issued
+PASS unoptimised copy refused: correct but not fast enough: 0.330645 s against a limit of 0
+PASS optimised routine passes: all hidden vectors passed
+PASS requester sees the jail time of the solution
+PASS analysis order accepted
+PASS open orders listed
+PASS analysis answered
+PASS analysis answer earns no token
+PASS requester sees the answer
+PASS free text cannot answer a code order
+PASS jail self-test passes on this host
+PASS self-test reports the bwrap capabilities fault
+PASS jail fault reported as server fault: server jail failed to start (bwrap: Unexpected capabilities 
+PASS jail fault does not burn an attempt
+PASS after repair the same task judges normally
+PASS generated maths families are off by default
+PASS human challenge window is 25 s by default (was 120)
+PASS with nothing open the lane says so
+PASS and reports what is open
+PASS maths families cannot be requested by name
+PASS a real work order is posted
+PASS unspecified requests are given real work
+PASS human answer with reported press gaps passes (gaps logged, not enforced)
+PASS court-record attachments are refused
+PASS a main court document is accepted
+PASS archive.org mirrors are allowed hosts
+PASS look-alike hosts are not
+PASS local entries cannot escape documents/incoming
+PASS first queued document fetched and converted in the jail: started
+PASS the refused entry was skipped, test1 is current
+PASS five usable lines cut (header, 3 body, page 2): 5
+PASS indented block quotes are not cut
+PASS line text comes from the text layer
+PASS incoming copy moved into the work area
+PASS stroke task gives the known text
+PASS original PDF kept while the document is worked
+PASS document stays current until every crop is complete
+PASS every crop has two stroke sets
+PASS finished document retired, next one started
+PASS original PDF deleted after the document is done
+PASS the next queued document is current
+PASS ledger records DONE and SKIPPED
+PASS training samples written for the finished crops: 6
+PASS every generated road is solvable with time to spare (fastest 7 ticks)
+PASS CaptchaRoadGame answers module_version
+PASS issued road is not readable from one frame: dash 0.064 one-frame 0.117 windows 4
+PASS difficulty is held in a band, not left to the draw
+PASS pace changes mid-run: a cell every 2 ticks, every 4 from tick 4 (0011112222333)
+PASS vehicles follow the changed pace
+PASS gate: a new caller goes straight in
+PASS gate: the first failed go is free (people are learning the game)
+PASS gate: the second costs a wait (10 s)
+PASS gate: the wait doubles (20 s)
+PASS gate: one go left unfinished is free too
+PASS gate: a second left unfinished costs a wait
+PASS gate: a pass clears it; operator calls are not gated
+PASS fixed road: fastest crossing is 8 ticks (step left to meet the gap)
+PASS swamp board: solvable, median at band 2, two water lanes
+PASS a log is footing; open water is not
+PASS open water: fell in the swamp
+PASS the crocodile's head always bites
+PASS its back is footing while it is up (and while sinking)
+PASS standing on it when it is down is drowning
+PASS across the road to the median
+PASS onto the log as it passes the column
+PASS the log carries the walker (where: column 6, then 7)
+PASS log, crocodile's back, far bank: crossed in 1.75 s
+PASS stay on the crocodile and it dives: the crocodile dived at 2.00 s
+PASS ride the log too long and it carries you off the board: swept off the edge of the swamp at 3.50 s
+PASS step off the median into open water: fell in the swamp at 3.00 s
+PASS phase maths: sin, cos, sqrt, ln
+PASS an empty road for timing tests
+PASS presses on the tick: a metronome (5 presses, phase spread 0 ms)
+PASS presses spread across the tick (5 presses, phase spread 56 ms)
+PASS issued swamp board: 4 road lanes, median, 3 water lanes, solvable (fastest 14 ticks)
+PASS straight from kerb to bank without the median works at most 0.003 of the time
+PASS but the swamp can be crossed from the median: dash 0.032 one-frame 0.000
+PASS a 4-tick chunk is a GIF of its own (7566 bytes)
+PASS stepping into the gap while it is there, then on, crosses
+PASS walking straight out is hit: hit by a vehicle in lane 1 at 0.00 s
+PASS dawdling in the lane gets hit when the gap moves on
+PASS a quick dash through the open gap crosses
+PASS a step 70 ms early is forgiven (GIF start jitter)
+PASS a step a whole tick early is not
+PASS no slipping between ticks: a 1.4 s wait in the lane is checked every tick
+PASS stopping halfway does not pass
+PASS malformed moves are refused
+PASS road GIF built
+PASS live run: the good walk crosses
+PASS live run: stepping out into traffic is hit on the next press
+PASS a dash of presses 1 ms apart is still checked in every lane
+PASS a burst walks at top speed instead of teleporting
+PASS five presses at once cross no sooner than 4 x 120 ms (2530)
+PASS zero-length stays are checked too
+PASS a press that overtakes the one before waits for it
+PASS then both apply in order with their own arrival times
+PASS human lane serves the road game
+PASS no vehicle data in the challenge JSON
+PASS cannot start before the image is fetched
+PASS traffic served as a GIF
+PASS and only once
+PASS test: fixed lanes on the live challenge
+PASS live start stamped by the server
+PASS start only once
+PASS server-stamped presses on time cross: crossed in 3.00 s
+PASS the crossing earns a human token
+PASS the walk is over once crossed
+PASS test: fixed lanes again
+PASS live start on the real clock
+PASS presses sent at once on the real clock walk into traffic: hit by a vehicle in lane 1 at 0.00 s
+PASS a hit ends the challenge
+PASS page-reported move times are no longer accepted
+PASS the challenge names the chunk size and lookahead
+PASS no frames before the start
+PASS the first chunk is the image
+PASS start
+PASS frames from tick 4 are open at once (4 x 250 - 1000 ms)
+PASS frames from tick 8 at 0.5 s: too early
+PASS and open at 1.0 s
+PASS only whole chunks
+PASS where: still on the kerb
+PASS a caller with an address gets a challenge
+PASS a third Start without finishing the others waits: one go at a time: the last one failed or was left; wait 10 s
+PASS LZW: 160 two-part frames decode exactly (5 ended on the widening edge)
+PASS guitar: every note is placed where it sounds its pitch (Ode to Joy, transposed -10)
+PASS count-in of 4 beats, 16-beat tune, 10 s at 120 bpm
+PASS all six tunes fit the neck after transposition (MIDI 48-68)
+PASS a 1 s chunk of the neck is a GIF of its own (7430 bytes)
+PASS no verdict while the tune is playing
+PASS fretting each note just before its strum plays the tune: played 16 of 16 strums right: Ode to Joy (Beethoven)
+PASS a steady 180 ms late is within the clock offset
+PASS one fret off throughout fails: played 0 of 16 strums right (needed 12)
+PASS a script cycling through every position scores nothing (dwell under 120 ms)
+PASS the human lane deals the guitar
+PASS no notes, positions or tune name in the challenge JSON
+PASS the first second of the neck is the image
+PASS guitar started
+PASS the neck's chunks are released on the server's clock too
+PASS presses accepted
+PASS finish refused while it plays
+PASS the tune played: a human token, played 14 of 14 strums right: Amazing Grace (New Britain, 1829)
+PASS the guitar has no answer-in-one path
+PASS the fish stays in the cave for the whole dive
+PASS one frame is noise: the fish's specks (0.123) are as dense as the water's (0.123)
+PASS the torch lights a 48 x 48 patch
+PASS dark outside the beam, lit inside
+PASS the patch is a 4-colour GIF that decodes to exactly the patch
+PASS no verdict during the dive
+PASS a torch kept on the fish passes: kept the light on the fish for 15.0 s
+PASS following 0.4 s behind still counts: kept the light on the fish for 15.0 s
+PASS a torch left in a corner fails: the light was on the fish for 0.4 s (needed 5.0 s)
+PASS the torch glides at 240 px/s: asked to jump across the cave, it moved 24.0 px in 0.1 s
+PASS and gets there (0.4 s across)
+PASS the fish cruises and darts (0.2-3.2 px a tick)
+PASS the cave's challenge carries no fish
+PASS no looks before the dive starts
+PASS dive started
+PASS each look answers the lit patch and where it sits
+PASS finish refused during the dive
+PASS kept on the fish: a human token, kept the light on the fish for 15.0 s
+PASS the library deals all three games:  cave guitar road
+PASS playtest may ask for the guitar
+PASS and is not made to wait after leaving a go
+PASS other accounts still wait, and cannot pick the game
+PASS jail probe ran
+PASS jail cannot write the job directory
+PASS jail refuses file open for write
+PASS jail cannot see /etc/passwd
+PASS jail cannot see /root
+PASS jail has no network
+PASS jail has no /bin/sh
+RESULT 302 PASS 0 FAIL
+COUNTERS goldCrops harvested humanCoolingDown humanExhausted humanFailed humanIssued humanPassed llmFailed llmIssued llmPassed ordersFulfilled ordersPosted siteRefused siteVerified strokesFailed strokesPassed
