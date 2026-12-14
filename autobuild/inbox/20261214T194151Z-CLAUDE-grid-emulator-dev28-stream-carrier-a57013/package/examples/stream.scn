@@ -1,0 +1,20 @@
+# stream.scn -- run with GRID_QF_CARRIER=stream: Queue Fabric over ChatGPT's queue.transport.stream
+# (oorexx_queue_fabric_xtp_multipacket v0.1-dev1, its files unchanged in carrier/stream) (rexxos_grid_emulator dev28).
+# Architecture: Tom Dyer.  Stream service: ChatGPT.  Written by Claude (Fable 5.2), grid chat.
+# The job that GRID_QF_STRICT=1 refuses on queue.transport (strict.scn: a 126,916-byte hand-off) is sent whole here,
+# one Queue Fabric message, packetised and reassembled by XTP; a live MI is killed and the backup carries on.
+MODE processes memory 512
+MU MU-A uk-london
+MU MU-B uk-manchester
+MI MI1 MU-A
+MI MI2 MU-B
+MI MI3 MU-A
+LINK MU-A MU-B
+JOB C uk-london CustomerFile.cls CustomerFile mock_customers.csv ANY 2 100
+AT C.P1 3 KILL @live
+TIMEOUT 200
+EXPECT PASS C ANY
+EXPECT PROMOTED: now RUNNING C.P1
+EXPECT AUDIT CARRIER: queue.transport.stream (ChatGPT, multipacket dev1): every message sent whole; refused as too big: 0
+EXPECT-NOT QF TOO BIG
+EXPECT-NOT FAIL C
