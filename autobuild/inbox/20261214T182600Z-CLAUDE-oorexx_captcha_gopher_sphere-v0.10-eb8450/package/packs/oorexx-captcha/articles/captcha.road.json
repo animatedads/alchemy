@@ -1,0 +1,37 @@
+{
+  "kind": "article",
+  "id": "captcha.road",
+  "version": "0.10",
+  "sphere": "oorexx-captcha",
+  "title": "Human test 2: cross the road",
+  "summary": "Tom Dyer, 14 Dec 2026: cross the road; the server knows the vehicle timings and the presses must meet them. dev10 (design Tom Dyer, after Claude (Sonnet 5.5) found dev9 trusted page-reported move times): the road is played live. POST /captcha/human/road/start once the GIF has loaded, then POST /captcha/human/road/move?d=&seq= per press; the server stamps each arrival, judges as it goes (CaptchaRoadRun: one clock offset within +-150 ms, 60 ms jitter trim, presses applied in seq order) and answers walking/hit/crossed. A burst walks at most one cell per 120 ms. Lanes change pace every 0.75-1.75 s. A road is issued only if straight dashes from the kerb succeed 3-10% of the time and at most 15% when the column was clear at the moment of the dash (Muse Spark 1.3 crossed by reading one frame). A failed or abandoned go costs the caller 10 s doubling to 300 s (CaptchaPeerGate).",
+  "authority": "project-artifact",
+  "invariants": [
+    "No lane data (cells, speeds, directions, paces) in the challenge JSON: pixels only.",
+    "Every press time is the server's arrival stamp; the page's clock is never used (roadClientTimes = .false refuses the dev9 path).",
+    "One clock offset for the whole walk, never one per step; every overlapped tick is checked; short stays are checked at their middle instant.",
+    "Walker top speed: one cell per 120 ms.",
+    "Every issued road: BFS-solvable with >= 6 s spare, and passes fair (dash 0.03-0.10, one-frame <= 0.15, winning dashes in >= 3 quarters).",
+    "One go at a time per peer address; a pass clears the wait; peerCooldownSeconds 0 turns it off (shared NAT trade-off).",
+    "humanGame: road (default), simon (kept), either.",
+    "Limit: the GIF carries all 80 frames, so a decoder that plans and presses in real time still crosses. Closing that needs the frames streamed tick by tick (not built: needs streaming in oorexx_https_server)."
+  ],
+  "procedure": [
+    "GET /captcha/human/challenge -> type road, image, cols, rows, cell, startCol, tickMs, playMillis (or 'one go at a time ... wait N s' with retryAfterSeconds)",
+    "GET the image (served once); on load POST /captcha/human/road/start?challenge=",
+    "Per press POST /captcha/human/road/move?challenge=&d=U|D|L|R&seq=1,2,... -> {state: walking|hit|crossed, row, col, token on crossed}",
+    "Site backends verify the token with /captcha/siteverify as before"
+  ],
+  "provenance": [
+    {
+      "artifact": "oorexx_captcha_v0.1-dev10",
+      "member": "src/CaptchaRoad.cls",
+      "claim": "CaptchaRoadGame, CaptchaLzw"
+    },
+    {
+      "artifact": "oorexx_captcha_v0.1-dev10",
+      "member": "www/captcha-widget.js",
+      "claim": "road UI"
+    }
+  ]
+}
