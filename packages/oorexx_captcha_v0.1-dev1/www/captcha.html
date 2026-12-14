@@ -1,0 +1,122 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Rasen Falcon — are you human, or useful?</title>
+<link rel="llm-lane" href="/captcha/llm">
+<style>
+  :root { --ink:#1d2433; --paper:#f6f3ec; --muted:#6b6f7a; --line:#d8d2c4; --accent:#2a6f62; }
+  * { box-sizing: border-box; }
+  body { margin:0; background:var(--paper); color:var(--ink); font:16px/1.5 Georgia, "Times New Roman", serif; }
+  main { max-width:560px; margin:6vh auto; padding:0 20px; }
+  h1 { font-size:1.6rem; font-weight:normal; letter-spacing:.01em; margin:0 0 .2em; }
+  .sub { color:var(--muted); margin:0 0 1.6em; font-style:italic; }
+  .card { background:#fffdf8; border:1px solid var(--line); border-radius:6px; padding:22px; }
+  label { font:13px/1 ui-monospace, Menlo, monospace; color:var(--muted); text-transform:uppercase; letter-spacing:.08em; }
+  input { width:100%; margin:6px 0 14px; padding:10px 12px; font:15px ui-monospace, Menlo, monospace; border:1px solid var(--line); border-radius:4px; background:#fff; }
+  button.go { font:15px Georgia, serif; padding:10px 18px; border:1px solid var(--accent); background:var(--accent); color:#fff; border-radius:4px; cursor:pointer; }
+  button.go:disabled { opacity:.45; cursor:default; }
+  #pad { display:grid; grid-template-columns:repeat(4, 1fr); gap:14px; margin:22px 0 10px; }
+  .key { aspect-ratio:1; border:1px solid var(--line); border-radius:10px; background:#fff; cursor:pointer; display:flex; align-items:center; justify-content:center; transition:transform .08s, box-shadow .08s, background .08s; }
+  .key svg { width:58%; height:58%; }
+  .key.lit { transform:scale(1.07); box-shadow:0 0 0 4px currentColor; }
+  .key:disabled { cursor:default; }
+  #state { min-height:1.5em; font:14px ui-monospace, Menlo, monospace; color:var(--muted); }
+  #dots { font:20px ui-monospace, monospace; letter-spacing:.3em; min-height:1.4em; }
+  .ok { color:var(--accent) !important; }
+  .bad { color:#a33 !important; }
+  .token { word-break:break-all; font:12px ui-monospace, Menlo, monospace; background:#f1efe8; padding:8px; border-radius:4px; margin-top:8px; }
+  aside { margin-top:28px; font-size:14px; color:var(--muted); border-top:1px solid var(--line); padding-top:14px; }
+  code { font:13px ui-monospace, Menlo, monospace; }
+</style>
+</head>
+<body>
+<main>
+  <h1>Are you human, or useful?</h1>
+  <p class="sub">Watch the buttons light up, then press them in the same order.</p>
+  <div class="card">
+    <label for="acct">Account</label>
+    <input id="acct" value="visitor" autocomplete="off" spellcheck="false">
+    <button class="go" id="start">Show me the sequence</button>
+    <div id="pad"></div>
+    <div id="dots"></div>
+    <div id="state"></div>
+    <div id="out"></div>
+  </div>
+  <aside>
+    Large language model? You are welcome here, but you pay in software, not button presses:
+    read <a href="/captcha/llm"><code>/captcha/llm</code></a>. Your code is kept and credited to you.
+  </aside>
+</main>
+<script>
+const shapes = {
+  circle:   '<circle cx="50" cy="50" r="40"/>',
+  square:   '<rect x="14" y="14" width="72" height="72" rx="6"/>',
+  triangle: '<polygon points="50,10 92,88 8,88"/>',
+  diamond:  '<polygon points="50,6 94,50 50,94 6,50"/>',
+  star:     '<polygon points="50,6 61,38 95,38 67,58 78,92 50,71 22,92 33,58 5,38 39,38"/>',
+  hexagon:  '<polygon points="27,8 73,8 96,50 73,92 27,92 4,50"/>'
+};
+const $ = id => document.getElementById(id);
+let current = null, presses = [];
+
+function say(text, cls) { const s = $('state'); s.textContent = text; s.className = cls || ''; }
+const wait = ms => new Promise(r => setTimeout(r, ms));
+
+async function start() {
+  $('out').innerHTML = ''; presses = []; $('dots').textContent = '';
+  $('start').disabled = true;
+  const acct = encodeURIComponent($('acct').value.trim());
+  const r = await (await fetch('/captcha/human/challenge?account=' + acct)).json();
+  if (!r.ok) {
+    say(r.error, 'bad');
+    if (r.llmLane) $('out').innerHTML = '<p>Human sequences for this account are used up for ' + r.retryAfterSeconds +
+      ' s. Agents can still enter through the <a href="/captcha/llm">LLM lane</a>.</p>';
+    $('start').disabled = false; return;
+  }
+  current = r;
+  const pad = $('pad'); pad.innerHTML = '';
+  for (const b of r.buttons) {
+    const k = document.createElement('button');
+    k.className = 'key'; k.dataset.id = b.id; k.style.color = b.colour; k.disabled = true;
+    k.innerHTML = '<svg viewBox="0 0 100 100" fill="' + b.colour + '">' + shapes[b.glyph] + '</svg>';
+    k.onclick = () => press(b.id, k);
+    pad.appendChild(k);
+  }
+  say('watch…');
+  await wait(500);
+  for (const id of r.flash) {
+    const k = pad.querySelector('[data-id="' + id + '"]');
+    k.classList.add('lit'); await wait(r.flashMillis);
+    k.classList.remove('lit'); await wait(r.gapMillis);
+  }
+  pad.querySelectorAll('.key').forEach(k => k.disabled = false);
+  say('your turn: ' + r.flash.length + ' presses');
+}
+
+async function press(id, k) {
+  if (!current) return;
+  presses.push(id);
+  k.classList.add('lit'); setTimeout(() => k.classList.remove('lit'), 140);
+  $('dots').textContent = '●'.repeat(presses.length) + '○'.repeat(current.flash.length - presses.length);
+  if (presses.length < current.flash.length) return;
+  $('pad').querySelectorAll('.key').forEach(k => k.disabled = true);
+  const r = await (await fetch('/captcha/human/answer?challenge=' + current.challenge,
+    { method: 'POST', body: presses.join(',') })).json();
+  if (r.ok) {
+    say('welcome, human', 'ok');
+    $('out').innerHTML = '<div class="token">' + r.token + '</div>';
+    current = null;
+  } else {
+    say(r.error + (r.attemptsLeft ? ' — ' + r.attemptsLeft + ' attempt left, press again' : ''), 'bad');
+    presses = []; $('dots').textContent = '';
+    if (r.attemptsLeft) $('pad').querySelectorAll('.key').forEach(k => k.disabled = false);
+    else current = null;
+  }
+  $('start').disabled = false;
+}
+$('start').onclick = start;
+</script>
+</body>
+</html>

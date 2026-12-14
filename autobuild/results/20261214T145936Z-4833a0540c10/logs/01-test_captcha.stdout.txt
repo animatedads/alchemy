@@ -1,0 +1,96 @@
+PASS HMAC-SHA-512 completed in Foreign Runtime (foreign.openssl.crypto)
+PASS HMAC-SHA-512 provider is foreign.openssl.crypto
+PASS CRC-16/ARC check BB3D
+PASS CRC-16/CCITT-FALSE check 29B1
+PASS CRC-16/KERMIT check 2189
+PASS CRC-16/UMTS check FEE8
+PASS base58 'Hello World!'
+PASS base58 leading zeros
+PASS base58 decode round trip
+PASS RLE escape, short run, 300-byte split
+PASS RLE round trip
+PASS screen refuses ADDRESS
+PASS screen refuses INTERPRET
+PASS screen refuses Sys* functions
+PASS screen refuses value()
+PASS screen allows value/lines as variable names
+PASS CaptchaService answers module_version
+PASS CaptchaSequencePool answers module_lastChanged
+PASS challenge issued
+PASS four buttons
+PASS five presses
+PASS instant answer refused as too fast
+PASS too-fast reason given
+PASS wrong sequence refused
+PASS challenge dropped after attempts used
+PASS correct sequence passes
+PASS human token verifies
+PASS token lane is human
+PASS challenge is single use
+PASS tampered token refused
+PASS third sequence of batch
+PASS batch used up: human lane closed in cooldown
+PASS exhausted reply points to the LLM lane
+PASS other account unaffected
+PASS cooldown survives restart (only batch, salt and index on disk)
+PASS next batch precomputed after cooldown
+PASS batches 1 (re-derived) and 2 precomputed
+PASS crc16 task issued
+PASS crc16 wrong routine name fails (0/10)
+PASS crc16 reference solution passes 10/10 all hidden vectors passed
+PASS crc16 token lane is llm
+PASS crc16 solution harvested with credits
+PASS crc16 solved task cannot be replayed
+PASS basen task issued
+PASS basen wrong routine name fails (0/14)
+PASS basen reference solution passes 14/14 all hidden vectors passed
+PASS basen token lane is llm
+PASS basen solution harvested with credits
+PASS basen solved task cannot be replayed
+PASS rle task issued
+PASS rle wrong routine name fails (0/13)
+PASS rle reference solution passes 13/13 all hidden vectors passed
+PASS rle token lane is llm
+PASS rle solution harvested with credits
+PASS rle solved task cannot be replayed
+PASS screened submission is never executed
+PASS infinite loop killed by CPU/wall limit: harness did not complete (compile error, crash, timeout or l
+PASS order refused without public=yes
+PASS order with secret-looking text refused
+PASS requester source is screened too
+PASS restructure order accepted, oracle run in jail (4 vectors)
+PASS order task issued
+PASS task carries the work order
+PASS behaviour change refused by oracle (0/4)
+PASS restructured routine passes oracle: all hidden vectors passed
+PASS pass reports the order it fulfilled
+PASS order fulfilled
+PASS requester sees one solution
+PASS solution credited to its declared model
+PASS other accounts cannot read results
+PASS fulfilled order is not reissued
+PASS bounds order accepted (5 vectors)
+PASS bounds task issued
+PASS unchecked original fails the bounds order: vector 4 (PICK) input length 3: an error was requi
+PASS bounds-checked routine passes: all hidden vectors passed
+PASS optimise order with trivial inputs refused
+PASS optimise order accepted, original takes 0.224662 s
+PASS optimise task issued
+PASS unoptimised copy refused: correct but not fast enough: 0.250331 s against a limit of 0
+PASS optimised routine passes: all hidden vectors passed
+PASS requester sees the jail time of the solution
+PASS analysis order accepted
+PASS open orders listed
+PASS analysis answered
+PASS analysis answer earns no token
+PASS requester sees the answer
+PASS free text cannot answer a code order
+PASS jail probe ran
+PASS jail cannot write the job directory
+PASS jail refuses file open for write
+PASS jail cannot see /etc/passwd
+PASS jail cannot see /root
+PASS jail has no network
+PASS jail has no /bin/sh
+RESULT 94 PASS 0 FAIL
+COUNTERS harvested humanExhausted humanFailed humanIssued humanPassed llmFailed llmIssued llmPassed ordersFulfilled ordersPosted
