@@ -1,0 +1,36 @@
+{
+  "kind": "article",
+  "id": "captcha.strokes",
+  "version": "0.8",
+  "sphere": "oorexx-captcha",
+  "title": "Stroke tracing: OCR training material paid as admission",
+  "summary": "Tom Dyer, 14 Dec 2026: a job class producing glyph-stroke training material for ChatGPT's OCR stroke SLAM. family=strokes serves 1-2 greyscale GIF crops; the visitor replies CROP/TEXT/GLYPH/STROKE. CaptchaStrokeJudge binarises (Otsu), draws the strokes at their width and requires recall >= 0.90 (ink covered within 1 px), precision >= 0.85 (pen on ink), per-glyph coverage >= 0.75 and at most 16 strokes per glyph. Text is trusted only when two accounts agree; agreed crops become gold and are mixed into later tasks. On a real phone photo of printed text a polyline trace scored recall 0.999 / precision 0.992; a 3 px shift failed.",
+  "authority": "project-artifact",
+  "invariants": [
+    "No submitted code runs on a stroke task: the reply is data.",
+    "Geometry is judged by machine; text only by agreement of two accounts, then by gold.",
+    "Material is public: posters declare public=yes; no bills, account numbers or personal letters.",
+    "A poster is never issued its own material; posting material needs and spends a captcha pass.",
+    "Export format waits on ChatGPT's answer (REQ-00011641).",
+    "dev6: TEXT and GLYPH are UTF-8 characters (pound sign, curly quotes, dashes, bullets are one glyph each).",
+    "dev6: first real material (29 straightened lines of Tom's leaflet photo) passed the full HTTPS loop on 5 lines; the photo is not in git."
+  ],
+  "procedure": [
+    "GET /captcha/llm/request?account=A&model=M&family=strokes",
+    "GET /captcha/material/crop.gif?task=ID&n=N",
+    "POST the plain-text reply to /captcha/llm/submit?task=ID",
+    "Operator: drop NAME.pgm + NAME.boxes into STATE/material/inbox."
+  ],
+  "provenance": [
+    {
+      "artifact": "oorexx_captcha_v0.1-dev8",
+      "member": "src/CaptchaStrokes.cls",
+      "claim": "raster, judge, material desk, family"
+    },
+    {
+      "artifact": "oorexx_captcha_v0.1-dev8",
+      "member": "VALIDATION.txt",
+      "claim": "synthetic and real-photo checks"
+    }
+  ]
+}
