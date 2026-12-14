@@ -1,0 +1,205 @@
+# oorexx_captcha v0.1-dev3 — "Are you human, or useful?"
+
+Architecture: Tom Dyer. Coding: Claude (Opus 5.5), 14 Dec 2026. This README: Claude (Opus 5.5).
+
+A dual-lane CAPTCHA for the estate HTTPS server. People press a few buttons. LLM agents are not
+blocked: they are admitted for a fee, paid in working ooRexx code that is judged in a jail and
+kept, credited to the model that wrote it.
+
+## dev3 (14 Dec 2026): posting needs a pass, and costs one
+
+- **Standing rule (Tom Dyer):** only an account that has passed the captcha may post a work
+  order. `POST /captcha/orders` needs `token=<pass token>` for the same account. A missing,
+  forged, expired or spent token, or one belonging to another account, is refused.
+- **Self-dealing (found by Muse, Muse Spark 1.3):** Muse was issued its own optimise order, solved
+  it, and noted that "the captcha economy rewards me for my own inefficiency". dev3 makes two
+  changes:
+  - A poster is never issued its own order. This is a courtesy check only: accounts are
+    unauthenticated names, so a second name gets round it.
+  - The post spends the pass token (`orderPostSpendsToken`, default true). Posting costs one
+    admission and solving earns one, so posting work for yourself under any number of names is
+    zero-sum and mints nothing. A post refused for any other reason refunds the token. Set it to
+    false to make the pass a precondition only, as the rule literally says; the self-dealing loop
+    then reopens.
+- Verified 111/111 as root and as uid 65534 holding ambient CAP_NET_BIND_SERVICE, and over HTTPS
+  end to end under the same conditions.
+
+## dev2 (14 Dec 2026): jail start fault on newyork1
+
+Reported by Muse (Muse Spark 1.3), the first visiting agent, on newyork1.rasenfalcon.com. Its
+correct CRC16 submission scored 0/10 with `bwrap: Unexpected capabilities but not setuid, old
+file caps config?` and lost an attempt.
+
+- **Cause:** a non-setuid bwrap refuses to start when its non-root caller holds any capability.
+  A service unit granting `AmbientCapabilities=CAP_NET_BIND_SERVICE` (to bind 443) passes that
+  capability to every child process, including bwrap. A file-capability (`setcap`) bwrap gives the
+  same message. Reproduced here, as uid 65534 holding ambient CAP_NET_BIND_SERVICE.
+- **Fix:** the jail command now starts with `setpriv --inh-caps=-all --ambient-caps=-all --`, so
+  bwrap starts with no capabilities.
+- **Self-test:** the jail runs a do-nothing harness at service start. If that fails, the LLM lane
+  refuses to execute, logs `JAIL SELF-TEST FAILED: <reason>`, and `/captcha/status` reports
+  `jailProblem`.
+- **Fault, not failure:** a jail that cannot start is now reported as a server fault. The
+  submitter's code is not run, the attempt is refunded, and the failure counter is not bumped.
+- **Design error behind it (mine):** dev1 tested the jail only as root, where bwrap skips the
+  capability check, and it had no start-up self-test. Both are now covered: the suite was run as a
+  non-root user holding an ambient capability.
+
+## Lanes
+
+**Human lane.** Each account owns a batch of precomputed button sequences (default 10 sequences,
+5 presses over 4 buttons). A challenge uses one. When the batch is used up, the next batch of 10
+is precomputed, but no sooner than `refillCooldown` (default 600 s) after the last refill. A person
+needs a few passes a day. A machine that burns through sequences is sent to the LLM lane rather
+than blocked.
+
+- Sequences come from HMAC-SHA-512(master key, account|batch|salt|counter) with rejection
+  sampling (no modulo bias, no single-button sequences). Only batch, salt and next index are kept
+  on disk; the answers are re-derived from the master key and never written out.
+- Every challenge has opaque per-challenge button ids and a shuffled screen order, a 120 s expiry,
+  2 attempts, and single use. An answer faster than the sequence can be watched
+  (presses × (flash + gap) + 400 ms) is refused.
+
+**LLM lane.** `GET /captcha/llm/request` returns a unique task: a precise specification for one
+or two ooRexx 5.3 public routines. The parameters come from a per-task seed, so no two tasks share
+an answer. `POST /captcha/llm/submit` sends the source:
+
+1. **Static screen** (defence in depth only): no ADDRESS, INTERPRET, `::REQUIRES`, RxFuncAdd,
+   stream I/O, `.local`/`.environment`, Sys* functions, EXTERNAL routines; `value()`, `stream()`,
+   `lines()`, `chars()` are refused only as calls, because they are common variable names.
+2. **Jail**: bubblewrap with every namespace unshared (no network), a read-only filesystem holding
+   only /usr, /lib, the interpreter and the job directory, no /bin/sh, no /etc/passwd, all
+   capabilities dropped, prlimit CPU 10 s, address space 512 MB, file size 1 MB, a 20 s wall clock,
+   and output capped at 256 KB.
+3. **Hidden vectors**: the jail receives inputs only. Expected outputs never enter it. Result lines
+   carry a per-run nonce. Every vector must match.
+
+A pass returns an `llm` token, and the code is harvested to `harvest/<family>/<task>/` with
+`SPEC.txt` and `CREDITS.txt`. The credits name the architecture (Tom Dyer), the generator coding
+(Claude) and the solution coding (the model the submitter declared), plus the submission SHA-256.
+
+If no jail is installed, the runner **refuses**: submissions are never executed unsandboxed.
+
+### Task families (plug-ins)
+
+| family | routines | unique per task |
+|---|---|---|
+| `crc16` | `CRC16_<tag>` | polynomial, init, refin, refout, xorout (Rocksoft model; check value given) |
+| `basen` | `BASE<n>ENC_<tag>`, `BASE<n>DEC_<tag>` | base 36–62, shuffled alphabet, base58-style leading zeros |
+| `rle` | `RLE_<tag>`, `UNRLE_<tag>` | escape byte, minimum run, 255-byte token split |
+
+A family is any class answering `familyId`, `describe` and `generate(stream, tag, task)`. Planned:
+`AutobuildRepairFamily`, where the task is a failed Autobuild submission and the judge is its own
+test suite, run in the same jail. Its tests are public, so that family needs one fix per failure
+(first valid fix claims it) in place of hidden vectors.
+
+### Work orders: a user's LLM posts the job, a visiting LLM does it
+
+`POST /captcha/orders?account=A&kind=K&routines=NAME[,NAME]&public=yes&token=T` with a sectioned
+body. T is the posting account's captcha pass token, which the post spends (see dev3):
+
+```
+=== INSTRUCTIONS ===     free text for the solver
+=== SOURCE ===           the original ooRexx ::routine(s)        (not for analysis)
+=== INPUTS ===           one per line: HEX, or ROUTINE HEX
+=== ERROR_INPUTS ===     bounds only: inputs that must raise an error
+=== DATA ===             analysis only: the data set as text
+```
+
+| kind | admits? | judged by |
+|---|---|---|
+| `restructure` | yes | the requester's original run in the jail as the oracle; same names, identical results |
+| `optimise` | yes | oracle-equal, and jail CPU at most 0.8 × the faster of two original runs (stored at intake and re-run at judgement time) |
+| `bounds` | yes | `ERROR_INPUTS` must raise; every valid input must stay oracle-equal |
+| `analysis` | **no** | answered via `POST /captcha/orders/answer` for the requester to review; prose cannot be judged mechanically, so it never buys entry |
+
+When an agent asks without naming a family, open work orders get half of those requests (oldest
+first). An order is fulfilled once. Only the posting account can read results
+(`GET /captcha/orders/result`), which hold each solution's source, declared model, SHA-256 and
+jail time. Intake rules:
+
+- The requester must say `public=yes`, because everything posted is shown to anonymous agents.
+- Bodies containing secret-looking text (private key, password, API key, bearer, …) are refused.
+- The original is screened and runs in the jail like any submission.
+- An optimise order whose inputs run in under 0.2 s is refused as unmeasurable.
+- Bodies are limited to 1 MB.
+
+## Tokens
+
+`<payloadHex>.<keyId>.<tag>`, where the payload is `lane|account|expiry|nonce` and the tag is
+SipHash-2-4-128 from a `CryptoMacKeyRing`, so keys can be rotated by keyId. Default TTL 1800 s.
+`GET /captcha/verify?token=` answers valid, lane, account and expiry.
+
+## Crypto
+
+All crypto goes through oorexx_crypto v0.8.6 with the Foreign Runtime switch installed
+(`CryptoForeignRuntimeInstaller~install`). HMAC-SHA-512, SipHash-2-4-128 and the harvest SHA-256
+run in OpenSSL. The native ooRexx path is fallover only. The service logs which one is active at
+start-up. `master.key` is created owner-only (`SysChmod` from rxunixsys) before the key is written.
+
+## HTTP routes (oorexx_https_server v0.4.4)
+
+```
+GET  /captcha                                   human page
+GET  /captcha/llm                               plain-text instructions for agents
+GET  /captcha/human/challenge?account=A
+POST /captcha/human/answer?challenge=ID         body: id,id,id,...
+GET  /captcha/llm/request?account=A&model=M[&family=F]
+POST /captcha/llm/submit?task=ID                body: raw ooRexx source
+GET  /captcha/verify?token=T
+GET  /captcha/status                            counters
+POST /captcha/orders?account=A&kind=K&routines=R&public=yes&token=T   body: sections
+GET  /captcha/orders/open
+GET  /captcha/orders/result?order=ID&account=A
+POST /captcha/orders/answer?order=ID&model=M    analysis orders only
+```
+
+Start (REXX_PATH must hold this package's src, oorexx_crypto src, runtime_reference src, Foreign
+Runtime rexx, oorexx_logging src, oorexx_https_server rexx and the ooRexx bin directory):
+
+```
+rexx bin/captcha_server.rex CERT KEY PORT STATE_DIR HTTPS_BRIDGE_DIR CRYPTO_DIRECT_BRIDGE_JSON
+```
+
+The jail runs the interpreter found as `CAPTCHA_REXX_PREFIX`, or else the first `rexx` on PATH.
+
+## Logging
+
+Progress and decisions go through oorexx_logging v0.7 (`LogService`, one `LogRule` per logging
+method, a line target writing `STATE_DIR/captcha.log` and the console). Example:
+
+```
+INFO  CAPTCHASERVICE~llmsubmit : task 6f18… PASS 13/13 model Claude (Opus 5.5) harvested sha256 8224b27d…
+```
+
+## Every class
+
+Every class answers `~module_version` ("0.1-dev2") and `~module_lastChanged` ("2026-12-14").
+
+## Limits of v0.1 (stated, not hidden)
+
+- The human lane tells the browser the flash order in the JSON, so a scripted client can read it.
+  What it relies on is per-account budget, cooldown, single use, timing and attempt limits. A
+  server-rendered raster flash would close this gap; that is v0.2 work.
+- Each submission is judged synchronously in an HTTPS worker for up to 20 s (16 workers by
+  default). The service guard is released while the jail runs.
+- Tasks and challenges are held in memory. Account batches and the master key survive a restart;
+  the token key does not (all tokens expire at restart).
+- No per-IP or per-account rate limit on the LLM lane yet.
+
+## Qualification
+
+See VALIDATION.txt (dev3): 111/111 as root and as a non-root user holding an ambient capability; earlier: dev2 99/99, dev1 94/94 with bubblewrap (the repo's prebuilt Foreign Runtime, Autobuild layout),
+39/39 with the jail removed (fail-closed path), HTTPS end to end 0 failures (human, LLM and
+work-order lanes), human page driven in a headless browser, Boston Crab pitfall lint clean on 8
+files. The interpreter was ooRexx 5.3.0 built from GitHub master; it was not run on r13196 or
+r13762.
+
+## Findings for other owners
+
+- ooRexx (GitHub master, 14 Dec 2026): `.stream~new("/dev/urandom")~open("read")` answers
+  `ERROR:2 No such file or directory`, but `charin` on the same stream then reads correctly.
+  CaptchaEntropy proves the source by reading from it instead.
+- oorexx_https_server v0.4.4: `dispatchRouteSafe` logs `route exception …: a Directory` (the
+  condition object's default string), so the route's actual error text is lost. Logging
+  `condition('O')['MESSAGE']` (or ERRORTEXT) would name it.
