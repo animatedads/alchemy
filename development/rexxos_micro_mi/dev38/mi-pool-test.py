@@ -65,7 +65,7 @@ extern "C" void kernel_main(uint32_t magic,uint32_t){
 '''
 FLAGS = "-m64 -O2 -ffreestanding -fno-builtin -fno-exceptions -fno-rtti -fno-stack-protector -fno-pic -fno-pie -mno-red-zone -Wall -Wextra -Werror".split()
 
-def build(base, work, heap_mib=64):
+def build(base, work, heap_mib=64, bank_mode=False):
     if heap_mib not in (4,8,16,32,64):
         raise ValueError('unsupported commissioning heap class')
     shutil.copytree(base, work, dirs_exist_ok=True)
@@ -92,7 +92,8 @@ def build(base, work, heap_mib=64):
         raise RuntimeError("Unexpected dev37 runner source")
     runner = 'extern "C" long umi_wire_io(long,long,void*,__SIZE_TYPE__);\n' + runner.replace(old,new).replace(eof,'unsigned char trailing;if(!input(&trailing,1)||trailing!=0xa5)return 21;')
     (out/"runner.cpp").write_text(runner)
-    (out/"entry.cpp").write_text(ENTRY)
+    entry=Path(__file__).with_name("bank-entry.cpp").read_text() if bank_mode else ENTRY
+    (out/"entry.cpp").write_text(entry)
     cxx=os.environ.get("CXX","g++")
     ld=os.environ.get("LD","ld")
     objcopy=os.environ.get("OBJCOPY","objcopy")
@@ -101,7 +102,23 @@ def build(base, work, heap_mib=64):
     compile_cpp(out/"entry.cpp",out/"entry.o")
     compile_cpp(out/"runner.cpp",out/"runner.o","-Iport","-Isrc",f"-I{up}/api",f"-I{up}/api/platform/unix")
     compile_cpp("port/NativeBoundary.cpp",out/"boundary.o","-Iport")
-    run(cxx,"-m64","-c","src/boot.S","-o",str(out/"boot.o"))
+    boot="src/boot.S"
+    if bank_mode:
+        # Map only the 32 MiB of directional banks at 4 GiB.
+        asm=(work/boot).read_text()
+        changes=[
+            ("$(3*4096/4)","$(4*4096/4)"),
+            ("mov %eax, pdpt\n","mov %eax, pdpt\n    mov $(pd2+3), %eax\n    mov %eax, pdpt+32\n"),
+            ("    mov %cr4, %eax\n","    mov $pd2, %ebx\n    mov $0x83, %eax\n    mov $16, %ecx\n3:  mov %eax, (%ebx)\n    movl $1, 4(%ebx)\n    add $0x200000, %eax\n    add $8, %ebx\n    loop 3b\n    mov %cr4, %eax\n"),
+            ("pd: .skip 4096\n","pd: .skip 4096\npd2: .skip 4096\n"),
+        ]
+        for old,new in changes:
+            # CR4 appears in both 32 and 64-bit blocks, but only eax in 32-bit.
+            if asm.count(old)!=1: raise RuntimeError("Unexpected boot source: "+old)
+            asm=asm.replace(old,new)
+        boot=str(out/"bank-boot.S")
+        Path(boot).write_text(asm)
+    run(cxx,"-m64","-c",boot,"-o",str(out/"boot.o"))
     run(cxx,"-c","tests/native_full_image.S","-o",str(out/"image.o"))
     elf64=out/"guest.elf64"
     run(ld,"-m","elf_x86_64","--eh-frame-hdr","-T","tests/eh_host.ld","-o",str(elf64),
@@ -238,11 +255,13 @@ def main():
     ap.add_argument("--accel",choices=("tcg","kvm"),default="tcg")
     ap.add_argument("--qemu",default="qemu-system-x86_64")
     ap.add_argument("--build-only",action="store_true")
+    ap.add_argument("--bank-build",action="store_true",help="Build directional bank ELF for ooRexx driver; requires --build-only")
     ap.add_argument("--heap",type=int,choices=(4,8,16,32,64),default=64,help="Interpreter arena MiB; commissioning class only")
     ap.add_argument("--ram",type=int,default=128,help="Guest MiB; below 85 is diagnostic only for the original image")
     ap.add_argument("--diagnostic-exit",action="store_true",help="Rebuild with separate native runner failure exit codes")
     args=ap.parse_args()
     if not 32<=args.ram<=1024: ap.error("RAM must be 32..1024 MiB")
+    if args.bank_build and (not args.build_only or args.diagnostic_exit): ap.error("--bank-build requires --build-only, without --diagnostic-exit")
     if args.diagnostic_exit:
         global ENTRY
         old="finish(eh_host_main()==0);"
@@ -260,7 +279,7 @@ def main():
         subprocess.run([args.qemu,"--version"],check=True,timeout=10)
     work=Path(tempfile.mkdtemp(prefix="umi-pool-"))
     print(f"Private evidence directory: {work}",flush=True)
-    guest,out=build(base,work,args.heap)
+    guest,out=build(base,work,args.heap,args.bank_build)
     if args.build_only:
         print(f"Static guest build only: {guest}")
         return
