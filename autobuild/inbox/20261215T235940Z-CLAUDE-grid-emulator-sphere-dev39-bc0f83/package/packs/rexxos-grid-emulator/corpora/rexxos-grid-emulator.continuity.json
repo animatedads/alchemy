@@ -1,0 +1,196 @@
+{
+ "kind": "corpus",
+ "id": "rexxos-grid-emulator.continuity",
+ "sphere": "rexxos-grid-emulator",
+ "title": "grid emulator decisions",
+ "records": [
+  {
+   "topic": "names",
+   "rule": "An MI is told names, never addresses: Tom Dyer, 9 Dec 2026 (\"WHERE and WHAT IP ADDRESS ... is irrelevant\")."
+  },
+  {
+   "topic": "test",
+   "rule": "A scenario is a test: EXPECT lines decide the exit code (Cornerman feature 8)."
+  },
+  {
+   "topic": "residency",
+   "rule": "UK-RESIDENT data never stored or held on a non-UK MI; checked by hub, MI, placement and audit (Tom Dyer, 9 Dec 2026)."
+  },
+  {
+   "topic": "backup",
+   "rule": "The backup holds state and runs nothing; promotion is from the last commit at epoch+1."
+  },
+  {
+   "topic": "fence",
+   "rule": "A returning deposed live is fenced by epoch and stands down."
+  },
+  {
+   "topic": "core",
+   "rule": "RTO2 core dev6 rolls the replay sequence back with the state on promotion; found by this emulator."
+  },
+  {
+   "topic": "logging",
+   "rule": "Every line goes through oorexx_logging v0.7."
+  },
+  {
+   "topic": "crypto",
+   "rule": "Crypto through the Foreign Runtime provider foreign.openssl.crypto (standing rule 2)."
+  },
+  {
+   "topic": "joberror",
+   "rule": "A job that raises is a JOB ERROR; the backup stands down; the scenario fails unless it expects it (Cornerman chat, merged dev5)."
+  },
+  {
+   "topic": "owner",
+   "rule": "From dev5 the grid chat builds and submits the emulator; changes come as requests on lane grid-emulator."
+  },
+  {
+   "topic": "bulldozer",
+   "rule": "A whole site destroyed without warning loses no committed work; the job finishes elsewhere with no recovery code in it (Tom Dyer, 10 Dec 2026)."
+  },
+  {
+   "topic": "wal",
+   "rule": "Intent journalled to a backup in another site before storage is touched; writes idempotent by name and digest."
+  },
+  {
+   "topic": "sovereignty",
+   "rule": "No lawful recovery site: the job is SUSPENDED, never moved out of its zone."
+  },
+  {
+   "topic": "incarnation",
+   "rule": "A storage location belongs to a node incarnation; a rebuilt site holds nothing."
+  },
+  {
+   "topic": "service",
+   "rule": "A resident service answers by a stable name; an external effect is never repeated, its request is answered UNCERTAIN (dev9)."
+  },
+  {
+   "topic": "servicestore",
+   "rule": "A service write is an immutable object at two sites before the result that points at it is journalled (dev10)."
+  },
+  {
+   "topic": "routing",
+   "rule": "Frames cross MUs by route; every hop is lawful for the label (dev11)."
+  },
+  {
+   "topic": "storerelay",
+   "rule": "Durable writes survive relay loss mid-write; no UK route means no output (dev12)."
+  },
+  {
+   "topic": "virtual",
+   "rule": "A virtual run is deterministic: same scenario, seed and input journal give a byte-identical log (dev13)."
+  },
+  {
+   "topic": "lpar",
+   "rule": "A grid can run as a service of a grid: its state is its input journal; a takeover rebuilds it at the same turn (dev14)."
+  },
+  {
+   "topic": "currentbackup",
+   "rule": "Only the current backup in the service table takes over; a replaced backup never promotes (dev14)."
+  },
+  {
+   "topic": "quorum",
+   "rule": "No takeover and no new work without a majority of MI-bearing MUs; the service table is per MU and partitions with the network (dev15)."
+  },
+  {
+   "topic": "witness",
+   "rule": "MUs vote by their own beat; a WITNESS MU votes; a live back as a new incarnation holds nothing; an MI process commits only on a fresh view (dev16)."
+  },
+  {
+   "topic": "attach",
+   "rule": "An outside shell attaches with a challenge and an HMAC; its calls carry its own ids and survive a fallen live and a dropped session (dev17)."
+  },
+  {
+   "topic": "mishell",
+   "rule": "Every MI runs NewShell as a service: proposals checked, run under the MI policy; NewShell starts no programs in an MI (dev18)."
+  },
+  {
+   "topic": "nshplan",
+   "rule": "NewShell plans run as a resident service, one request per step: SAFE steps run again after a takeover, ONCE steps never twice; UNCERTAIN holds the plan (dev19)."
+  },
+  {
+   "topic": "labels",
+   "rule": "A residency label is a set of zones (GridLabels); FVEY is UK US CA AU NZ, never the EU; every check asks the table (dev20)."
+  },
+  {
+   "topic": "platform",
+   "rule": "Every emulated MI checks slot contract 1 with the grid kit's RexxOSPlatform.cls and declares rexxos-mi-emulated 1.0; its MU refuses another contract (dev21)."
+  },
+  {
+   "topic": "xtpqf",
+   "rule": "Queue Fabric between emulator processes and tasks runs over XTP sessions on UDP (QueueXTPClientTransport, QueueXtpListener); TCP only on request (dev22)."
+  },
+  {
+   "topic": "names",
+   "rule": "An MI is whatever the scenario made an MI, any unit name; copies from the grid kit are checked for drift (dev23)."
+  },
+  {
+   "topic": "umi",
+   "rule": "A \u00b5MI has no network and no slots; the parent MI alone supervises it, judges every reply as hostile, and restarts it on any breach (dev24, mailbox.abi by ChatGPT)."
+  },
+  {
+   "topic": "umijob",
+   "rule": "JOB ... umi runs a step job only in the \u00b5MI; pure steps are retried on a new generation up to three times; outside effects wait for the HELD rule (dev25)."
+  },
+  {
+   "topic": "qflimit",
+   "rule": "The emulator receives through the grid kit's own QueueXtpSessionService and never hides the genuine sender's frame limit: QF TOO BIG, GRID_QF_STRICT, AUDIT CARRIER (dev26)."
+  },
+  {
+   "topic": "umipool",
+   "rule": "An MI's \u00b5MIs are a pool; work items run on any free \u00b5MI, results in the order added; a \u00b5MI belongs to its own MI (dev27)."
+  },
+  {
+   "topic": "replicate-work",
+   "rule": "Replicate the work, not the worker: a wave of \u00b5MI steps is one RTO step; a \u00b5MI failure rolls state back to the committed state first; a backup MI reruns uncommitted work with its own pool (Tom Dyer, dev27)."
+  },
+  {
+   "topic": "directives-only",
+   "rule": "A \u00b5MI loads a package's directives only; no caller's or job's main program runs in a \u00b5MI (dev27)."
+  },
+  {
+   "topic": "carriers",
+   "rule": "GRID_QF_CARRIER picks Queue Fabric's transport: xtp-udp (the grid kit's, default), stream or qgraph2 (ChatGPT's, unchanged in carrier/); both send any message whole (dev28, dev29)."
+  },
+  {
+   "topic": "\u00b5MI-no-effects",
+   "rule": "A \u00b5MI never does an outside effect: every effect is a service request its MI does under its own journal, so a \u00b5MI death leaves nothing uncertain (dev30)."
+  },
+  {
+   "topic": "HELD",
+   "rule": "A ONCE effect whose intent was committed and whose done is unknown after an MI fault is never simply redone: CHECK at the service, else HELD until an operator says DONE or NOTDONE (dev30)."
+  },
+  {
+   "topic": "lease",
+   "rule": "A ONCE effect needs a lease from the backup that could take over, asked at the call; a backup waits out a lease it granted before deciding an uncertain call; the lease is not the live's own clock (dev31)."
+  },
+  {
+   "topic": "fence-at-service",
+   "rule": "A process stopped after its last check can send late; only the outside service can refuse it, by epoch (OUTSIDE target FENCE) (dev31)."
+  },
+  {
+   "topic": "provision",
+   "rule": "A \u00b5MI generation is given its injected libraries, file slots and log slots before it starts; a library only as the bytes of its SHA-256; log slots read by the parent from outside (dev32)."
+  },
+  {
+   "topic": "bank-guest",
+   "rule": "A \u00b5MI may be a real QEMU guest per invocation, the frame through the DOWN/UP banks; every artefact pinned; no accelerator fallback (dev35)."
+  },
+  {
+   "topic": "native-guest",
+   "rule": "The \u00b5MI guest may be ChatGPT's genuine native ooRexx (dev37 transport v1), one fresh child per invocation, judged as hostile input; never a silent fallback (dev34)."
+  },
+  {
+   "topic": "personality",
+   "rule": "One parent, several guest languages: the transport, lifecycle and judge are shared; only the program builder and boot rules differ per personality; the job brings its own code (dev36 to dev39)."
+  },
+  {
+   "topic": "suite-split",
+   "rule": "The suite outgrew one 3000 s Autobuild test (dev31 timed out); dev33 runs it as two tests, GRID_PART A and B; nothing removed (dev33)."
+  },
+  {
+   "topic": "credits",
+   "rule": "Architecture Tom Dyer; coding dev1 to dev8, dev10 to dev27, dev30 to dev39 Claude (Opus 5.5), dev9, dev28 and dev29 Claude (Fable 5.2); the \u00b5MI, mailbox.abi and Queue Fabric carriers ChatGPT; the Python \u00b5MI ChatGPT; the Java \u00b5MI, qemu-umi and \u00b5MI BIOS 3 Muse; the Rust witness author not named; the dev26 findings Claude (Opus 5.5), node-deploy chat."
+  }
+ ]
+}
