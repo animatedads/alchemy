@@ -65,7 +65,9 @@ extern "C" void kernel_main(uint32_t magic,uint32_t){
 '''
 FLAGS = "-m64 -O2 -ffreestanding -fno-builtin -fno-exceptions -fno-rtti -fno-stack-protector -fno-pic -fno-pie -mno-red-zone -Wall -Wextra -Werror".split()
 
-def build(base, work):
+def build(base, work, heap_mib=64):
+    if heap_mib not in (4,8,16,32,64):
+        raise ValueError('unsupported commissioning heap class')
     shutil.copytree(base, work, dirs_exist_ok=True)
     out = work / "build" / "mi-pool"
     out.mkdir(parents=True, exist_ok=True)
@@ -76,6 +78,13 @@ def build(base, work):
     up = work / "commissioning" / "upstream-r13938"
     subprocess.run(["sha256sum","-c","headers.sha256"], cwd=up, check=True, timeout=30)
     runner = (work / "commissioning/emulator/runner.cpp").read_text()
+    arena = "arena[64*1024*1024]"
+    if runner.count(arena)!=1:
+        raise RuntimeError("Unexpected dev37 arena declaration")
+    # Preserve the accepted 64 MiB source verbatim; other classes change only the arena.
+    if heap_mib!=64:
+        runner=runner.replace(arena,f"arena[{heap_mib}*1024*1024]")
+    print(f"Interpreter arena reservation: {heap_mib} MiB",flush=True)
     old = 'long io(long nr,long fd,void* p,size_t n){long r;asm volatile("syscall":"=a"(r):"a"(nr),"D"(fd),"S"(p),"d"(n):"rcx","r11","memory");return r;}'
     new = 'long io(long nr,long fd,void* p,size_t n){return umi_wire_io(nr,fd,p,n);}'
     eof = 'unsigned char trailing;if(io(0,0,&trailing,1)!=0)return 21;'
@@ -229,6 +238,7 @@ def main():
     ap.add_argument("--accel",choices=("tcg","kvm"),default="tcg")
     ap.add_argument("--qemu",default="qemu-system-x86_64")
     ap.add_argument("--build-only",action="store_true")
+    ap.add_argument("--heap",type=int,choices=(4,8,16,32,64),default=64,help="Interpreter arena MiB; commissioning class only")
     ap.add_argument("--ram",type=int,default=128,help="Guest MiB; below 85 is diagnostic only for the original image")
     ap.add_argument("--diagnostic-exit",action="store_true",help="Rebuild with separate native runner failure exit codes")
     args=ap.parse_args()
@@ -250,12 +260,12 @@ def main():
         subprocess.run([args.qemu,"--version"],check=True,timeout=10)
     work=Path(tempfile.mkdtemp(prefix="umi-pool-"))
     print(f"Private evidence directory: {work}",flush=True)
-    guest,out=build(base,work)
+    guest,out=build(base,work,args.heap)
     if args.build_only:
         print(f"Static guest build only: {guest}")
         return
     subprocess.run(["readelf","-lW",str(out/"guest.elf64")],check=True,timeout=10)
-    print(f"Configured guest RAM: {args.ram} MiB each; diagnostic exit={args.diagnostic_exit}",flush=True)
+    print(f"Configured guest RAM: {args.ram} MiB each; heap={args.heap} MiB; diagnostic exit={args.diagnostic_exit}",flush=True)
     codec=load_codec(work)
     for wave in (1,2):
         wave_run(wave,guest,out,codec,args.qemu,args.accel,args.ram)
