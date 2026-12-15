@@ -1,0 +1,119 @@
+/* unit_umi_mixed.rex WORK -- two languages under one parent at once (dev36): an MI's pool of four ooRexx µMIs and an
+   MI's pool of four Java µMIs, each µMI a real QEMU guest per invocation under µMI BIOS 3, the same DOWN/UP banks, the
+   same parent code (UmiNativeHost), the same hostile-input judge.
+   Architecture: Tom Dyer.  ooRexx guest: ChatGPT (the pinned Standard 16/40 bundle).  Java guest and classes: Muse
+   (Java µMI v0.1-dev8).  µMI BIOS 3 and qemu-umi: Muse.  Coding: Claude (Opus 5.5), 15 Dec 2026.
+   Settings from the caller: GRID_UMI_GUEST=bank, GRID_UMI_BANK_BUNDLE, GRID_UMI_JAVA_BUNDLE, GRID_UMI_QEMU,
+   GRID_UMI_ACCEL, GRID_UMI_BOOT=rom, GRID_UMI_BIOS.  The Java classes are examples/java (Muse's, unchanged). */
+parse arg work .
+pass=0; fail=0
+call gridInstallCrypto
+if work=="" then work=value("TMPDIR",,"ENVIRONMENT")"/grid-emu.umix."SysQueryProcess("PID")
+call SysMkDir work
+here=filespec("location", .context~package~name)"../examples/java/"
+cls=.array~new
+do n over .array~of("Helper.class", "Main.class", "Cube.class")
+  f=here||n; cls~append(.array~of(n, charin(f, 1, stream(f, "c", "query size")))); call stream f, "c", "close"
+end
+jar=umiJarOf(cls)
+
+/* the Java personality alone first: the job's classes travel with it; nothing of the job is in the guest */
+j=.UmiNativeHost~new("J1.u1", work"/j1", 16, .nil, "java")
+call check j~personality=="java" & j~backend~pos("java 686beea4145f48cf")>0, "Java backend (Muse's Java µMI dev14):" j~backend
+ignore=j~start
+k=j~load(jar)
+r=j~run(k, "compute", "J1.P1", 1, 1, "0", 60000)
+call check r~ok & r~output=="100", "Main.compute 0, Main.class and Helper.class sent as slots: tableswitch + Helper.twice + 100 =" r~output
+r=j~run(k, "cube", "J1.P1", 2, 1, "5", 60000)
+call check r~ok & r~output=="125", "Cube.cube 5 from the same bundle =" r~output
+r=j~run(k, "nosuch", "J1.P1", 3, 1, "1", 60000)
+call check r~status=="CRASHED", "a method the bundle has not got: the guest stops (QEMU exit 35), CRASHED, never an answer ("r~msg")"
+call check refusedBy("j~load('not a jar')", "UMIJAR1"), "LOAD refuses a Java job that is not a class bundle"
+call check refusedBy("j~load(umiJarOf(.array~of(.array~of('Evil.class', 'not a class'))))", "not a class file"), "LOAD refuses a 'class' that is not a class file"
+r=j~run(k, "compute", "J1.P1", 4, 1, "x", 60000)
+call check r~status=="REFUSED", "a Java argument that is not a whole number is refused before anything boots"
+/* dev37: Rexx again, on the other side: a compiled NetRexx program with NetRexx's own runtime, all 43 classes brought
+   by the job, in the Java µMI under the ooRexx parent (the bundle's netrexx-classes and testdate.class, Muse's) */
+b=value("GRID_UMI_JAVA_BUNDLE",,"ENVIRONMENT")
+if SysFileExists(b"/testdate.class") then do
+  nr=.array~new
+  f=b"/testdate.class"; nr~append(.array~of("testdate.class", charin(f, 1, stream(f, "c", "query size")))); call stream f, "c", "close"
+  call SysFileTree b"/netrexx-classes/*.class", "c.", "FO"
+  do q=1 to c.0; nr~append(.array~of(filespec("N", c.q), charin(c.q, 1, stream(c.q, "c", "query size")))); call stream c.q, "c", "close"; end
+  r=j~run(j~load(umiJarOf(nr)), "main", "J1.P1", 5, 1, "", 120000)
+  call check r~ok & r~output=="0" & nr~items==43, "NetRexx in the Java µMI: testdate.class with NetRexx's 42 runtime classes ('$' names included) sent as 43 slots, main returns" r~output
+end
+else say "SKIP NetRexx: the Java bundle carries no testdate.class and netrexx-classes"
+j~stop
+
+/* both at once: four ooRexx µMIs and four Java µMIs under the same parent, the same banks, the same BIOS */
+rx=.UmiPool~new("MIR", 4, work"/rexx", .nil, "rexx")
+jv=.UmiPool~new("MIJ", 4, work"/java", .nil, "java")
+rjobs=.UmiJobs~new(.nil, "R1"); rjobs~uMI(rx)
+jjobs=.UmiJobs~new(.nil, "J1"); jjobs~uMI(jv)
+item="0a"x"::routine sq public"||"0a"x||"  use arg a"||"0a"x||"  return a*a*a"||"0a"x
+do n=1 to 8; ignore=rjobs~addEntry(item, "sq", n); end
+do n=1 to 8; ignore=jjobs~addEntry(jar, "cube", n); end
+t0=time("E")
+rjobs~start; jjobs~start
+do until rjobs~completed = .true; rjobs~wait; end
+do until jjobs~completed = .true; jjobs~wait; end
+el=format(time("E")-t0,,1)
+rr=rjobs~results; jr=jjobs~results; ok=(rr~items==8 & jr~items==8)
+do n=1 to 8; if rr[n]\=n**3 | jr[n]\=n**3 then ok=.false; end
+call check ok, "8 ooRexx and 8 Java jobs at once on four µMIs of each language, every cube right in both, in" el"s"
+call check rx~host(1)~personality=="rexx" & jv~host(1)~personality=="java", "one parent, two personalities: pool MIR is" rx~host(1)~personality", pool MIJ is" jv~host(1)~personality
+rx~stop; jv~stop
+
+/* dev38: three languages under one parent at once: four ooRexx, four Java and four Python µMIs (ChatGPT's genuine
+   CPython 3.13.5, Python µMI v0.1-dev10), each a real QEMU guest per job, the same banks, BIOS and judge */
+if value("GRID_UMI_PYTHON_BUNDLE",,"ENVIRONMENT")\=="" then do
+  py=.UmiNativeHost~new("P1.u1", work"/p1", 16, .nil, "python")
+  call check py~backend~pos("python 486b0a6b64426622")>0, "Python backend (ChatGPT's Python µMI dev10, genuine CPython 3.13.5):" py~backend
+  ignore=py~start
+  r=py~run(py~load("import json"||"0a"x||"def cube(a, s):"||"0a"x||"    print('from CPython')"||"0a"x||"    return json.dumps([int(a)**3, 'ok'])"), "cube", "P1.P1", 1, 1, "4", 120000)
+  call check r~ok & r~output=='[64, "ok"]' & py~logs~at("JobOutput")["text"]=="from CPython"||"0a"x, "a Python job's own function, json and print through the banks:" r~output
+  r=py~run(py~load("def main(a, s):"||"0a"x||"    raise ValueError('rollback')"), "main", "P1.P1", 2, 1, "", 120000)
+  call check r~status=="REXX_ERROR" & r~msg=="ValueError: rollback" & r~code=="", "a Python exception is the job's own error, its text the message ("r~msg")"
+  pp=.UmiProvision~new; pp~input("in", "a"||"00"x||"b"); pp~output("out", 8); py~provide(pp)
+  r=py~run(py~load("def main(a, s):"||"0a"x||"    s.write('out', s.read('in') + a)"||"0a"x||"    return b'42'"), "main", "P1.P1", 3, 1, "c", 120000)
+  call check r~ok & r~output=="42" & py~collect("out")=="a"||"00"x||"bc", "binary slots through CPython (an embedded NUL kept), the output collected by the parent"
+  py~stop
+  rx=.UmiPool~new("MIR", 4, work"/rexx3", .nil, "rexx")
+  jv=.UmiPool~new("MIJ", 4, work"/java3", .nil, "java")
+  pv=.UmiPool~new("MIP", 4, work"/python3", .nil, "python")
+  rj=.UmiJobs~new(.nil, "R3"); rj~uMI(rx)
+  jj=.UmiJobs~new(.nil, "J3"); jj~uMI(jv)
+  pj=.UmiJobs~new(.nil, "P3"); pj~uMI(pv)
+  pyitem="def cube(a, s):"||"0a"x||"    return str(int(a) ** 3)"||"0a"x
+  do n=1 to 4; ignore=rj~addEntry(item, "sq", n); ignore=jj~addEntry(jar, "cube", n); ignore=pj~addEntry(pyitem, "cube", n); end
+  t0=time("E")
+  rj~start; jj~start; pj~start
+  do until rj~completed = .true; rj~wait; end
+  do until jj~completed = .true; jj~wait; end
+  do until pj~completed = .true; pj~wait; end
+  el=format(time("E")-t0,,1)
+  a1=rj~results; a2=jj~results; a3=pj~results; ok=(a1~items==4 & a2~items==4 & a3~items==4)
+  do n=1 to 4; if a1[n]\=n**3 | a2[n]\=n**3 | a3[n]\=n**3 then ok=.false; end
+  call check ok, "three languages at once under one parent: 4 ooRexx, 4 Java and 4 Python jobs on four µMIs each, every cube right in all three, in" el"s"
+  rx~stop; jv~stop; pv~stop
+end
+else say "SKIP Python: GRID_UMI_PYTHON_BUNDLE names no bundle"
+address system "chmod -R u+w '"work"'; rm -rf -- '"work"'"
+say "RESULT pass="pass "fail="fail
+exit (fail>0)
+
+check:
+  use arg ok, what
+  if ok then do; pass+=1; say "PASS" what; end; else do; fail+=1; say "FAIL" what; end
+  return
+refusedBy:
+  signal on syntax name refusedOk
+  interpret "ignore=" arg(1)
+  return .false
+refusedOk:
+  m=condition("O")~additional; if m~isA(.array) then m=m[1]
+  return m~string~pos(arg(2))>0
+::requires "UmiNativeHost.cls"
+::requires "UmiJobs.cls"
+::requires "GridEmulator.cls"
