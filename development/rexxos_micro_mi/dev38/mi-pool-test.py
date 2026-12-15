@@ -71,6 +71,7 @@ def build(base, work, heap_mib=64, bank_mode=False, fault_probe=False):
     if not (base/"commissioning/emulator/runner.cpp").is_file():
         raise RuntimeError("Use published dev37 package from GitHub, including commissioning/emulator/runner.cpp; original zip is insufficient")
     shutil.copytree(base, work, dirs_exist_ok=True)
+    work.chmod(0o700)  # copytree copies source directory mode
     out = work / "build" / "mi-pool"
     out.mkdir(parents=True, exist_ok=True)
     def run(*argv, **kw):
