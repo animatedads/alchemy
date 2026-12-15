@@ -1,0 +1,50 @@
+built build/abi2.elf (7356 bytes)
+== 1. the witness through SeaBIOS and -kernel (dev1)
+QEMU: qemu-system-x86_64 -machine pc,accel=tcg -m 32M,slots=2,maxmem=1G -smp 1 -nodefaults -display none -no-reboot -nic none  -object memory-backend-file,id=down,mem-path=/tmp/umi-abi2.abGh11/kernel/down.bin,size=16M,share=on,readonly=on,rom=on -device pc-dimm,id=d0,memdev=down,addr=0x100000000 -object memory-backend-file,id=up,mem-path=/tmp/umi-abi2.abGh11/kernel/up.bin,size=16M,share=on -device pc-dimm,id=d1,memdev=up,addr=0x101000000 -kernel /home/hc3/alchemy-autobuild/staging/run-4t6xagei/tests/../build/abi2.elf -serial file:/tmp/umi-abi2.abGh11/kernel/serial.log -monitor none
+PASS the guest read the boot descriptor the parent wrote in DOWN
+PASS the guest's write to DOWN did not land in the guest (DOWN is ROM to it)
+PASS and DOWN's file is byte for byte what the parent wrote
+PASS the guest's readiness arrived in UP (parent reads UP from a read-only handle)
+PASS the guest saw the run the parent published after boot, and answered with its done seq in UP
+PASS its reply in UP is the CRC of the envelope the parent wrote (41F0517A)
+PASS the guest's service request arrived in UP
+PASS the guest read the parent's service answer from DOWN
+PASS the guest reported no failure
+PASS QEMU itself holds DOWN read-only (fdinfo flags 0100000)
+-- guest serial:
+    ABI2 PASS DOWN BOOT DESCRIPTOR READ
+    ABI2 PASS DOWN WRITE BY GUEST DID NOT LAND
+    ABI2 PASS UP READINESS WRITTEN
+    ABI2 PASS RUN SEEN LIVE, envelope crc 0x0000000041f0517a
+    ABI2 PASS SERVICE REQUEST UP, ANSWER DOWN
+    ABI2 DONE
+-- qemu stderr: qemu-system-x86_64: terminating on signal 15 from pid 2064834 ()
+
+RESULT pass=10 fail=0
+== 2. the witness through Muse's µMI BIOS from a preloaded template (dev2)
+µMI BIOS 3 as delivered by Muse: 724353a403d442e34a33e93f0f4526c07c6a2b5022336a687ab25868c1777260
+NOTE the ROM rebuilt from source here differs (60e2b9f299c97255fe4912c7088daed2b3f4a233334a9f60ed15f64f1bc408f0): this host's assembler/linker; the delivered ROM is used
+built build/preload.bin: witness at 0x400000 (2436 bytes), entry 0x0000000000400010
+QEMU: qemu-system-x86_64 -machine pc,accel=tcg -m 32M,slots=2,maxmem=1G -smp 1 -nodefaults -display none -no-reboot -nic none -object memory-backend-file,id=ram0,mem-path=/home/hc3/alchemy-autobuild/staging/run-4t6xagei/build/preload.bin,size=32M,share=off -machine memory-backend=ram0 -object memory-backend-file,id=down,mem-path=/tmp/umi-abi2.abGh11/bios/down.bin,size=16M,share=on,readonly=on,rom=on -device pc-dimm,id=d0,memdev=down,addr=0x100000000 -object memory-backend-file,id=up,mem-path=/tmp/umi-abi2.abGh11/bios/up.bin,size=16M,share=on -device pc-dimm,id=d1,memdev=up,addr=0x101000000 -bios /home/hc3/alchemy-autobuild/staging/run-4t6xagei/bios/umi-bios.bin -global apic-common.vapic=off -serial file:/tmp/umi-abi2.abGh11/bios/serial.log -monitor none
+PASS the guest read the boot descriptor the parent wrote in DOWN
+PASS the guest's write to DOWN did not land in the guest (DOWN is ROM to it)
+PASS and DOWN's file is byte for byte what the parent wrote
+PASS the guest's readiness arrived in UP (parent reads UP from a read-only handle)
+PASS the guest saw the run the parent published after boot, and answered with its done seq in UP
+PASS its reply in UP is the CRC of the envelope the parent wrote (41F0517A)
+PASS the guest's service request arrived in UP
+PASS the guest read the parent's service answer from DOWN
+PASS the guest reported no failure
+PASS QEMU itself holds DOWN read-only (fdinfo flags 0100000)
+-- guest serial:
+    ABI2 PASS DOWN BOOT DESCRIPTOR READ
+    ABI2 PASS DOWN WRITE BY GUEST DID NOT LAND
+    ABI2 PASS UP READINESS WRITTEN
+    ABI2 PASS RUN SEEN LIVE, envelope crc 0x0000000041f0517a
+    ABI2 PASS SERVICE REQUEST UP, ANSWER DOWN
+    ABI2 DONE
+-- qemu stderr: qemu-system-x86_64: terminating on signal 15 from pid 2064909 ()
+
+RESULT pass=10 fail=0
+PASS the preloaded template is unchanged after the run (share=off: the guest's writes stayed private)
+PASS umi_abi2_witness v0.1-dev4
