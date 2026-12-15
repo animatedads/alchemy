@@ -134,7 +134,7 @@ poke: procedure
   s=.stream~new(f)
   if s~open('write')\=='READY:' then call fail 'open DOWN' f
   if s~charout(b,off+1)\=0 then call fail 'write DOWN' f
-  call s~close
+  s~close
   return
 peek: procedure
   use arg f,off,n
@@ -142,7 +142,7 @@ peek: procedure
   s=.stream~new(f)
   if s~open('read shared')\=='READY:' then call fail 'open UP' f
   b=s~charin(off+1,n)
-  call s~close
+  s~close
   if length(b)\=n then call fail 'short UP read' f
   return b
 le: procedure
