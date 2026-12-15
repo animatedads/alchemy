@@ -122,6 +122,7 @@ def main():
     ap.add_argument("--bios-dir",type=Path,help="Explicit QEMU firmware directory")
     ap.add_argument("--accel",choices=["kvm","tcg"],default="kvm")
     ap.add_argument("--ram",type=int,default=128)
+    ap.add_argument("--headroom-mib",type=int,choices=(2,4,8),default=8,help="Minimum RAM above ELF end; 2 is experimental for known 40 MiB class")
     ap.add_argument("--heap",type=int,choices=[4,8,16,32,64],default=64)
     ap.add_argument("--workers",type=int,choices=[1,4,8,16,32],default=4)
     ap.add_argument("--wave",type=int,choices=[1,2],default=1)
@@ -156,7 +157,7 @@ def main():
     for i in range(count):
         t,flags,off,vaddr,paddr,filesz,memsz,align=struct.unpack_from("<IIQQQQQQ",elf,phoff+i*entsize)
         if t==1: top=max(top,paddr+memsz)
-    if top+8*1024*1024>args.ram*1024*1024:
+    if top+args.headroom_mib*1024*1024>args.ram*1024*1024:
         raise RuntimeError(f"ELF memory end 0x{top:x} leaves insufficient guest RAM headroom")
     print(f"ELF PT_LOAD memory end: 0x{top:x}",flush=True)
     ram=None
@@ -222,7 +223,7 @@ def main():
         for p in children:
             if p.wait(timeout=10)!=33 or p.stdout.read(): raise RuntimeError("unexpected completion")
         if ram and digest(ram)!=before: raise RuntimeError("RAM template changed")
-        report.update({"accel":args.accel,"ram_mib_each":args.ram,"heap_mib":args.heap,"workers":args.workers,"wave":args.wave,"qemu":args.qemu,"backing":args.backing,"elf_memory_end":top,
+        report.update({"accel":args.accel,"ram_mib_each":args.ram,"heap_mib":args.heap,"workers":args.workers,"wave":args.wave,"qemu":args.qemu,"backing":args.backing,"elf_memory_end":top,"headroom_mib":args.headroom_mib,
                        "guest_sha256":digest(guest),"boot_guest_sha256":digest(boot_guest),"template_sha256":before if ram else None,"template_unchanged":True if ram else None})
         (out/"phase-summary.json").write_text(json.dumps(report,indent=2)+"\n")
         print(f"PASS {args.workers}/{args.workers}; readiness, dispatch and completion evidence preserved",flush=True)
