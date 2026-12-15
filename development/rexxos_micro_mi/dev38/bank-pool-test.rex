@@ -63,7 +63,7 @@ do wave=1 to 2
       '-device pc-dimm,id=d1,memdev=up,addr=0x101000000',
       '-device isa-debug-exit,iobase=0xf4,iosize=0x04 -kernel' boot '-serial none -monitor none'
     /* Wrapper waits for this exact child; status is published after exit/reap. */
-    launch='printf "%s\n" "$" >'dir'/qemu.pid; exec 'cmd
+    launch='printf "%s\n" "$$" >'dir'/qemu.pid; exec 'cmd
     address system '( timeout --kill-after=5s 180s sh -c '||"'"||launch||"'"||'; s=$?; printf "%s\n" "$s" >'dir'/exit.tmp; mv --' dir'/exit.tmp' dir'/exit ) </dev/null >'dir'/qemu.log 2>&1 &'
     if rc\=0 then call fail 'launch' dir
   end
