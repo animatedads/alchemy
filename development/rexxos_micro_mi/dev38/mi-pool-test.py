@@ -63,11 +63,13 @@ extern "C" void kernel_main(uint32_t magic,uint32_t){
     finish(eh_host_main()==0);
 }
 '''
-FLAGS = "-m64 -O2 -ffreestanding -fno-builtin -fno-exceptions -fno-rtti -fno-stack-protector -fno-pic -fno-pie -mno-red-zone -Wall -Wextra -Werror".split()
+FLAGS = "-U_FORTIFY_SOURCE -m64 -O2 -ffreestanding -fno-builtin -fno-exceptions -fno-rtti -fno-stack-protector -fno-pic -fno-pie -mno-red-zone -Wall -Wextra -Werror".split()
 
 def build(base, work, heap_mib=64, bank_mode=False, fault_probe=False):
     if heap_mib not in (4,8,16,32,64):
         raise ValueError('unsupported commissioning heap class')
+    if not (base/"commissioning/emulator/runner.cpp").is_file():
+        raise RuntimeError("Use published dev37 package from GitHub, including commissioning/emulator/runner.cpp; original zip is insufficient")
     shutil.copytree(base, work, dirs_exist_ok=True)
     out = work / "build" / "mi-pool"
     out.mkdir(parents=True, exist_ok=True)
@@ -227,7 +229,7 @@ def jobs(wave):
          {"output/result":(True,inp+arg),"output/absent":(False,b"")})
     ]
 
-def wave_run(wave, guest, out, codec, qemu, accel, ram=128, trace_faults=False, fault_probe=False):
+def wave_run(wave, guest, out, codec, qemu, accel, ram=128, trace_faults=False, fault_probe=False, bios_dir=None):
     children=[]
     logs=[]
     answers=[]
@@ -238,7 +240,8 @@ def wave_run(wave, guest, out, codec, qemu, accel, ram=128, trace_faults=False, 
             trace=["-d","int,cpu_reset","-D",str(out/f"wave{wave}-umi{i+1}.fault.log")] if trace_faults else []
             if fault_probe:
                 trace+=["-debugcon",f"file:{out}/wave{wave}-umi{i+1}.guest-fault.log","-global","isa-debugcon.iobase=0xe9"]
-            p=subprocess.Popen([qemu,*trace,"-machine",f"pc,accel={accel}","-m",f"{ram}M","-smp","1",
+            firmware=["-L",str(bios_dir)] if bios_dir is not None else []
+            p=subprocess.Popen([qemu,*firmware,*trace,"-machine",f"pc,accel={accel}","-m",f"{ram}M","-smp","1",
                 "-display","none","-serial","stdio","-monitor","none","-nic","none","-no-reboot",
                 "-device","isa-debug-exit,iobase=0xf4,iosize=0x04","-kernel",str(guest)],
                 stdin=subprocess.PIPE,stdout=subprocess.PIPE,stderr=log,bufsize=0)
@@ -283,6 +286,7 @@ def main():
     ap.add_argument("dev37",type=Path)
     ap.add_argument("--accel",choices=("tcg","kvm"),default="tcg")
     ap.add_argument("--qemu",default="qemu-system-x86_64")
+    ap.add_argument("--bios-dir",type=Path,help="Explicit QEMU firmware directory (e.g. custom build pc-bios)")
     ap.add_argument("--build-only",action="store_true")
     ap.add_argument("--bank-build",action="store_true",help="Build directional bank ELF for ooRexx driver; requires --build-only")
     ap.add_argument("--heap",type=int,choices=(4,8,16,32,64),default=64,help="Interpreter arena MiB; commissioning class only")
@@ -307,6 +311,9 @@ def main():
     }
     finish(false);""")
     base=args.dev37.resolve(strict=True)
+    if args.bios_dir is not None:
+        args.bios_dir=args.bios_dir.resolve(strict=True)
+        if not args.bios_dir.is_dir(): ap.error("--bios-dir must be a directory")
     if not args.build_only:
         subprocess.run([args.qemu,"--version"],check=True,timeout=10)
     work=Path(tempfile.mkdtemp(prefix="umi-pool-"))
@@ -329,7 +336,7 @@ def main():
         raise RuntimeError("ELF load range exceeds configured guest RAM; refusing launch")
     codec=load_codec(work)
     for wave in (1,2):
-        wave_run(wave,guest,out,codec,args.qemu,args.accel,args.ram,args.trace_faults,args.fault_probe)
+        wave_run(wave,guest,out,codec,args.qemu,args.accel,args.ram,args.trace_faults,args.fault_probe,args.bios_dir)
     print(f"PASS 8/8 real Rexx jobs; two independent four-guest waves ({args.accel})")
     print(f"Evidence: {out}")
 
