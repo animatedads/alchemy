@@ -5,7 +5,7 @@
 extern "C" int eh_host_main();
 namespace {
 constexpr uintptr_t DOWN=0x100000000ULL, UP=0x101000000ULL;
-constexpr size_t H=0x1000,E=0x2000,B=0x200000,C=8*1024*1024;
+constexpr size_t H=0x1000,E=0x2000,A=0x5000,B=0x200000,C=8*1024*1024;
 volatile uint8_t* const d=reinterpret_cast<volatile uint8_t*>(DOWN);
 volatile uint8_t* const u=reinterpret_cast<volatile uint8_t*>(UP);
 size_t inlen=0,ipos=0,opos=0;
@@ -28,7 +28,10 @@ extern "C" long umi_wire_io(long nr,long fd,void* ptr,size_t n){
 extern "C" void kernel_main(uint32_t magic,uint32_t){
     if(magic!=0x2badb002u||!eq(d,"UMIBNK01",8))finish(0x11);
     gen=get(d+8,8);
-    if(!gen||get(d+16,8)!=16*1024*1024||!zero(d+24,40))finish(0x11);
+    // Offset 24 flag and +0x5000 ack are commissioning-only. Flag zero
+    // preserves the original single-run transport for the emulator backend.
+    const uint64_t hold=get(d+24,8);
+    if(!gen||get(d+16,8)!=16*1024*1024||hold>1||!zero(d+32,32)||!zero(d+A,8))finish(0x11);
     str(u,"UMIBRD01",8);put(u+8,gen,8);publish(u+16,1);
     while(!(inv=acquire(d+H)))asm volatile("pause");
     if(get(d+H+8,8)!=gen||get(d+H+16,8)!=inv||get(d+H+24,4)!=16||!zero(d+H+28,36)
@@ -40,5 +43,12 @@ extern "C" void kernel_main(uint32_t magic,uint32_t){
     str(u+E,"UMIWIRE1",8);put(u+E+8,opos,4);
     put(u+H+8,gen,8);put(u+H+16,inv,8);put(u+H+24,16,4);
     publish(u+H,inv);
+    // Completion is only a hint to the parent. The final reply must be
+    // collected after the exact QEMU writer exits. No data changes in hold.
+    if(hold){
+        uint64_t ack;
+        while(!(ack=acquire(d+A)))asm volatile("pause");
+        if(ack!=inv)finish(0x11);
+    }
     finish(0x10);
 }
