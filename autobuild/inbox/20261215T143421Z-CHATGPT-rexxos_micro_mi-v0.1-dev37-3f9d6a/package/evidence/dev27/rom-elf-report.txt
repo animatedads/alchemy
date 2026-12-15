@@ -1,0 +1,94 @@
+
+File: build/rom-a.so
+
+Elf file type is DYN (Shared object file)
+Entry point 0x0
+There are 3 program headers, starting at offset 64
+
+Program Headers:
+  Type           Offset   VirtAddr           PhysAddr           FileSiz  MemSiz   Flg Align
+  LOAD           0x000000 0x0000000000000000 0x0000000000000000 0x000280 0x000280 R   0x1000
+  LOAD           0x001000 0x0000000000001000 0x0000000000001000 0x00005e 0x00005e R E 0x1000
+  DYNAMIC        0x0001c0 0x00000000000001c0 0x00000000000001c0 0x0000b0 0x0000b0 R   0x8
+
+ Section to Segment mapping:
+  Segment Sections...
+   00     .hash .dynsym .dynstr .dynamic .rodata 
+   01     .text 
+   02     .dynamic 
+
+Dynamic section at offset 0x1c0 contains 6 entries:
+  Tag        Type                         Name/Value
+ 0x0000000000000004 (HASH)               0xe8
+ 0x0000000000000005 (STRTAB)             0x188
+ 0x0000000000000006 (SYMTAB)             0x110
+ 0x000000000000000a (STRSZ)              51 (bytes)
+ 0x000000000000000b (SYMENT)             24 (bytes)
+ 0x0000000000000000 (NULL)               0x0
+
+There are no relocations in this file.
+
+Symbol table '.dynsym' contains 5 entries:
+   Num:    Value          Size Type    Bind   Vis      Ndx Name
+     0: 0000000000000000     0 NOTYPE  LOCAL  DEFAULT  UND 
+     1: 0000000000001020    25 FUNC    GLOBAL DEFAULT    6 umi_console_a
+     2: 0000000000001010    10 FUNC    GLOBAL DEFAULT    6 umi_accumulate
+     3: 0000000000001000     5 FUNC    GLOBAL DEFAULT    6 umi_sum
+     4: 0000000000001040    30 FUNC    GLOBAL DEFAULT    6 umi_format_a
+
+Symbol table '.symtab' contains 8 entries:
+   Num:    Value          Size Type    Bind   Vis      Ndx Name
+     0: 0000000000000000     0 NOTYPE  LOCAL  DEFAULT  UND 
+     1: 0000000000000000     0 FILE    LOCAL  DEFAULT  ABS rom_library_a.c
+     2: 0000000000000000     0 FILE    LOCAL  DEFAULT  ABS 
+     3: 00000000000001c0     0 OBJECT  LOCAL  DEFAULT    4 _DYNAMIC
+     4: 0000000000001020    25 FUNC    GLOBAL DEFAULT    6 umi_console_a
+     5: 0000000000001010    10 FUNC    GLOBAL DEFAULT    6 umi_accumulate
+     6: 0000000000001000     5 FUNC    GLOBAL DEFAULT    6 umi_sum
+     7: 0000000000001040    30 FUNC    GLOBAL DEFAULT    6 umi_format_a
+
+File: build/rom-b.so
+
+Elf file type is DYN (Shared object file)
+Entry point 0x0
+There are 3 program headers, starting at offset 64
+
+Program Headers:
+  Type           Offset   VirtAddr           PhysAddr           FileSiz  MemSiz   Flg Align
+  LOAD           0x000000 0x0000000000000000 0x0000000000000000 0x00025a 0x00025a R   0x1000
+  LOAD           0x001000 0x0000000000001000 0x0000000000001000 0x00004c 0x00004c R E 0x1000
+  DYNAMIC        0x000198 0x0000000000000198 0x0000000000000198 0x0000b0 0x0000b0 R   0x8
+
+ Section to Segment mapping:
+  Segment Sections...
+   00     .hash .dynsym .dynstr .dynamic .rodata 
+   01     .text 
+   02     .dynamic 
+
+Dynamic section at offset 0x198 contains 6 entries:
+  Tag        Type                         Name/Value
+ 0x0000000000000004 (HASH)               0xe8
+ 0x0000000000000005 (STRTAB)             0x170
+ 0x0000000000000006 (SYMTAB)             0x110
+ 0x000000000000000a (STRSZ)              40 (bytes)
+ 0x000000000000000b (SYMENT)             24 (bytes)
+ 0x0000000000000000 (NULL)               0x0
+
+There are no relocations in this file.
+
+Symbol table '.dynsym' contains 4 entries:
+   Num:    Value          Size Type    Bind   Vis      Ndx Name
+     0: 0000000000000000     0 NOTYPE  LOCAL  DEFAULT  UND 
+     1: 0000000000001000     8 FUNC    GLOBAL DEFAULT    6 umi_product
+     2: 0000000000001010    25 FUNC    GLOBAL DEFAULT    6 umi_console_b
+     3: 0000000000001030    28 FUNC    GLOBAL DEFAULT    6 umi_format_b
+
+Symbol table '.symtab' contains 7 entries:
+   Num:    Value          Size Type    Bind   Vis      Ndx Name
+     0: 0000000000000000     0 NOTYPE  LOCAL  DEFAULT  UND 
+     1: 0000000000000000     0 FILE    LOCAL  DEFAULT  ABS rom_library_b.c
+     2: 0000000000000000     0 FILE    LOCAL  DEFAULT  ABS 
+     3: 0000000000000198     0 OBJECT  LOCAL  DEFAULT    4 _DYNAMIC
+     4: 0000000000001000     8 FUNC    GLOBAL DEFAULT    6 umi_product
+     5: 0000000000001010    25 FUNC    GLOBAL DEFAULT    6 umi_console_b
+     6: 0000000000001030    28 FUNC    GLOBAL DEFAULT    6 umi_format_b

@@ -1,0 +1,11 @@
+sh tests/source_inventory.sh "/mnt/data/work18/ooRexx-95125325c354ca3531956dd6ee9d11bb60217795" > build/native-timers-source.txt
+g++ -std=c++17 -O1 -g -Wall -Wextra -Werror -fsanitize=undefined -fno-omit-frame-pointer -no-pie -mno-red-zone -mgeneral-regs-only -Iport -Isrc -I/mnt/data/work18/ooRexx-95125325c354ca3531956dd6ee9d11bb60217795/api -I/mnt/data/work18/ooRexx-95125325c354ca3531956dd6ee9d11bb60217795/api/platform/unix -I/mnt/data/work18/ooRexx-95125325c354ca3531956dd6ee9d11bb60217795/common/platform/unix -I/mnt/data/work18/ooRexx-95125325c354ca3531956dd6ee9d11bb60217795/extensions/rxregexp port/NativeTimers.cpp src/activity.cpp src/switch.S tests/native_timers_test.cpp -pthread -o build/native-timers-test
+./build/native-timers-test
+PASS 1000 typed Alarm/Ticker lifecycle and virtual clock suites
+g++ -m64 -O2 -ffreestanding -fno-builtin -fno-exceptions -fno-rtti -fno-stack-protector -fno-pic -fno-pie -mno-red-zone -mgeneral-regs-only -Wall -Wextra -Werror -Iport -Isrc -I/mnt/data/work18/ooRexx-95125325c354ca3531956dd6ee9d11bb60217795/api -I/mnt/data/work18/ooRexx-95125325c354ca3531956dd6ee9d11bb60217795/api/platform/unix -I/mnt/data/work18/ooRexx-95125325c354ca3531956dd6ee9d11bb60217795/common/platform/unix -I/mnt/data/work18/ooRexx-95125325c354ca3531956dd6ee9d11bb60217795/extensions/rxregexp -c port/NativeTimers.cpp -o build/native-timers.o
+g++ -m64 -O2 -ffreestanding -fno-builtin -fno-exceptions -fno-rtti -fno-stack-protector -fno-pic -fno-pie -mno-red-zone -mgeneral-regs-only -Wall -Wextra -Werror -Iport -Isrc -I/mnt/data/work18/ooRexx-95125325c354ca3531956dd6ee9d11bb60217795/api -I/mnt/data/work18/ooRexx-95125325c354ca3531956dd6ee9d11bb60217795/api/platform/unix -I/mnt/data/work18/ooRexx-95125325c354ca3531956dd6ee9d11bb60217795/common/platform/unix -I/mnt/data/work18/ooRexx-95125325c354ca3531956dd6ee9d11bb60217795/extensions/rxregexp -DUMI_NATIVE_PROBE -c tests/native_timers_test.cpp -o build/native-timers-probe.o
+ld -m elf_x86_64 -T tests/eh_host.ld -o build/native-timers.elf build/eh-host-start.o build/native-timers.o build/native-timers-probe.o build/activity.o build/switch.o build/runtime.o
+test -z "$(nm -u build/native-timers.elf)"
+./build/native-timers.elf
+echo 'PASS 1000 standalone no-libc typed Alarm/Ticker suites'
+PASS 1000 standalone no-libc typed Alarm/Ticker suites

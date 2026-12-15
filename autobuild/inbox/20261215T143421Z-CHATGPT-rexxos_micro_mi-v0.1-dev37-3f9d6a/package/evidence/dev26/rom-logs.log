@@ -1,0 +1,34 @@
+cc -O2 -fPIC -mno-red-zone -ffreestanding -fno-stack-protector -fno-asynchronous-unwind-tables -fno-unwind-tables -fvisibility=hidden -c tests/rom_library_a.c -o build/rom-a.o
+cc -O2 -fPIC -mno-red-zone -ffreestanding -fno-stack-protector -fno-asynchronous-unwind-tables -fno-unwind-tables -fvisibility=hidden -c tests/rom_library_b.c -o build/rom-b.o
+ld -shared --no-undefined -z noexecstack --hash-style=sysv -T tests/rom_library.ld -o build/rom-a.so build/rom-a.o
+ld -shared --no-undefined -z noexecstack --hash-style=sysv -T tests/rom_library.ld -o build/rom-b.so build/rom-b.o
+readelf -lWdWrWs build/rom-a.so build/rom-b.so > build/rom-elf-report.txt
+sha256sum build/rom-a.so build/rom-b.so > build/rom-before.sha256
+g++ -std=c++17 -O1 -g -Wall -Wextra -Werror -fsanitize=address,undefined -fno-omit-frame-pointer -no-pie -Iport -I/mnt/data/work18/ooRexx-95125325c354ca3531956dd6ee9d11bb60217795/common/platform/unix -I/mnt/data/work18/ooRexx-95125325c354ca3531956dd6ee9d11bb60217795/api/platform/unix -I/mnt/data/work18/ooRexx-95125325c354ca3531956dd6ee9d11bb60217795/api -I/mnt/data/work18/ooRexx-95125325c354ca3531956dd6ee9d11bb60217795/interpreter/platform/unix port/RomLibraries.cpp port/SysLibraryNative.cpp port/LibraryLogs.cpp tests/native_rom_test.cpp -o build/native-rom-test
+./build/native-rom-test
+PASS two approved ROM1 ELF libraries, 10000 calls per routine, private caller state, malformed profile rejection; 20000 timestamped library console records, 100 attempt lifecycles
+g++ -m64 -O2 -ffreestanding -fno-builtin -fno-exceptions -fno-rtti -fno-stack-protector -fno-pic -fno-pie -mno-red-zone -mgeneral-regs-only -Wall -Wextra -Werror -Iport -I/mnt/data/work18/ooRexx-95125325c354ca3531956dd6ee9d11bb60217795/common/platform/unix -I/mnt/data/work18/ooRexx-95125325c354ca3531956dd6ee9d11bb60217795/api/platform/unix -I/mnt/data/work18/ooRexx-95125325c354ca3531956dd6ee9d11bb60217795/api -I/mnt/data/work18/ooRexx-95125325c354ca3531956dd6ee9d11bb60217795/interpreter/platform/unix -c port/RomLibraries.cpp -o build/native-rom.o
+g++ -m64 -O2 -ffreestanding -fno-builtin -fno-exceptions -fno-rtti -fno-stack-protector -fno-pic -fno-pie -mno-red-zone -mgeneral-regs-only -Wall -Wextra -Werror -Iport -I/mnt/data/work18/ooRexx-95125325c354ca3531956dd6ee9d11bb60217795/common/platform/unix -I/mnt/data/work18/ooRexx-95125325c354ca3531956dd6ee9d11bb60217795/api/platform/unix -I/mnt/data/work18/ooRexx-95125325c354ca3531956dd6ee9d11bb60217795/api -I/mnt/data/work18/ooRexx-95125325c354ca3531956dd6ee9d11bb60217795/interpreter/platform/unix -c port/SysLibraryNative.cpp -o build/native-rom-library.o
+g++ -m64 -O2 -ffreestanding -fno-builtin -fno-exceptions -fno-rtti -fno-stack-protector -fno-pic -fno-pie -mno-red-zone -mgeneral-regs-only -Wall -Wextra -Werror -Iport -I/mnt/data/work18/ooRexx-95125325c354ca3531956dd6ee9d11bb60217795/common/platform/unix -I/mnt/data/work18/ooRexx-95125325c354ca3531956dd6ee9d11bb60217795/api/platform/unix -I/mnt/data/work18/ooRexx-95125325c354ca3531956dd6ee9d11bb60217795/api -I/mnt/data/work18/ooRexx-95125325c354ca3531956dd6ee9d11bb60217795/interpreter/platform/unix -c port/LibraryLogs.cpp -o build/native-library-logs.o
+g++ -m64 -O2 -ffreestanding -fno-builtin -fno-exceptions -fno-rtti -fno-stack-protector -fno-pic -fno-pie -mno-red-zone -mgeneral-regs-only -Wall -Wextra -Werror -Iport -I/mnt/data/work18/ooRexx-95125325c354ca3531956dd6ee9d11bb60217795/common/platform/unix -I/mnt/data/work18/ooRexx-95125325c354ca3531956dd6ee9d11bb60217795/api/platform/unix -I/mnt/data/work18/ooRexx-95125325c354ca3531956dd6ee9d11bb60217795/api -I/mnt/data/work18/ooRexx-95125325c354ca3531956dd6ee9d11bb60217795/interpreter/platform/unix -DUMI_NATIVE_PROBE -c tests/native_rom_test.cpp -o build/native-rom-probe.o
+g++ -m64 -c tests/rom_library_blob.S -o build/native-rom-blob.o
+make build/eh-host-start.o build/runtime.o
+make[1]: Entering directory '/mnt/data/work26/rexxos_micro_mi_v0.1-dev26'
+make[1]: 'build/eh-host-start.o' is up to date.
+make[1]: 'build/runtime.o' is up to date.
+make[1]: Leaving directory '/mnt/data/work26/rexxos_micro_mi_v0.1-dev26'
+ld -m elf_x86_64 -T tests/eh_host.ld -o build/native-rom.elf build/eh-host-start.o build/native-rom.o build/native-rom-library.o build/native-library-logs.o build/native-rom-probe.o build/native-rom-blob.o build/runtime.o
+test -z "$(nm -u build/native-rom.elf)"
+./build/native-rom.elf
+sha256sum -c build/rom-before.sha256
+build/rom-a.so: OK
+build/rom-b.so: OK
+echo 'PASS standalone no-libc ROM1 registry, execution and 20000 timestamped library console records'
+PASS standalone no-libc ROM1 registry, execution and 20000 timestamped library console records
+g++ -std=c++17 -O2 -Wall -Wextra -Werror -Iport -I/mnt/data/work18/ooRexx-95125325c354ca3531956dd6ee9d11bb60217795/common/platform/unix -I/mnt/data/work18/ooRexx-95125325c354ca3531956dd6ee9d11bb60217795/api/platform/unix -I/mnt/data/work18/ooRexx-95125325c354ca3531956dd6ee9d11bb60217795/api -I/mnt/data/work18/ooRexx-95125325c354ca3531956dd6ee9d11bb60217795/interpreter/platform/unix port/RomLibraries.cpp port/SysLibraryNative.cpp tests/rom_audit.cpp -o build/rom-audit
+cc -shared -fPIC tests/rom_incompatible.c -o build/rom-incompatible.so
+./build/rom-audit build/rom-a.so umi_sum umi_accumulate
+ROM1 admitted structurally: RX offset=4096 length=57; provenance and mapping policy still required
+./build/rom-audit build/rom-b.so umi_product
+ROM1 admitted structurally: RX offset=4096 length=41; provenance and mapping policy still required
+ROM1 not admitted: unsupported ELF shape or missing declared export
