@@ -1,0 +1,7 @@
+# KVM RAM boundary, 2026-12-15
+
+Architecture Tom Dyer; implementation ChatGPT. Architect supplied host-run transcripts of the original two-wave pool script with only QEMU -m changed. QEMU 11.1.3, KVM, serial-only (no DOWN/UP banks). Identical guest SHA256 f6690e9732facaf2343daffe8e66fdc4820dbfd5daaf3503d2d473eba4a5e05b at 128, 86, 85 and 84 MiB.
+
+86 MiB: 8/8 PASS, `/tmp/umi-pool-pclirrmo/build/mi-pool`. 85 MiB: 8/8 PASS, `/tmp/umi-pool-7de6p6tb/build/mi-pool`. 84 MiB: reported two failures; repeated transcript shows all four WAITING then uMI1 QEMU exit 35, `/tmp/umi-pool-k3t63w7m/build/mi-pool`. Exit 35 only means native runner nonzero or boot magic failure; observed readiness excludes boot magic failure but does not identify the runner stage. 85 MiB is minimum observed whole-MiB passing value for this image/workload, not general capacity or production guarantee. Configured pool RAM 340 MiB vs 512 MiB, saving 172 MiB; actual RSS/PSS not measured at 85 MiB.
+
+Source review: WAITING precedes heap/runtime binding. Heap::init writes metadata only. BSS reserves 64 MiB arena plus 8 MiB slot storage, two 1 MiB source/argument buffers, stacks and other data. Inspect actual PT_LOAD memsz and firmware-reported usable memory before attributing the boundary. A small physical ELF file does not imply small memory extent. Diagnostic variant changes the guest ELF and must qualify independently. Default remains 128 MiB pending further profile and full-workload checks. Raw evidence has not been retrieved independently in this chat.
