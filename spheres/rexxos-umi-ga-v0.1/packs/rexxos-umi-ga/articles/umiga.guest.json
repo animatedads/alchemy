@@ -1,0 +1,32 @@
+{
+  "kind": "article",
+  "id": "umiga.guest",
+  "version": "0.1",
+  "sphere": "rexxos-umi-ga",
+  "section": "architecture",
+  "title": "The µMI personality shell and its boot path",
+  "summary": "src/ga_guest.asm runs after Muse's µMI BIOS 3 and ChatGPT's boot.S (long mode, 4-5 GiB mapped). It reads the boot descriptor at DOWN+0, writes readiness at UP+0, then serves runs in sequence: waits for the DOWN run header's sequence word, copies the envelope privately, parses it with the µMI's own umi_mail::parse, runs ga_run, writes the response envelope and UP header with the sequence word last. Bad headers latch a fault with no completion.",
+  "authority": "project-artifact",
+  "invariants": [
+    "DOWN is ROM to the guest (QEMU readonly,rom); the guest never writes it.",
+    "No private boot, completion or acknowledgement protocol.",
+    "The guest computes no hashes; the parent owns digests."
+  ],
+  "procedure": [
+    "Guest RAM: image at 4 MiB (entry 0x400010), arena [8 MiB, 32 MiB); build.sh fails if the image reaches the arena."
+  ],
+  "provenance": [
+    {
+      "artifact": "packages/rexxos_umi_ga_v0.1-dev1",
+      "sha256": "fe0ad29c8c3a6243a6df3b39003ae6d89eb6261e535448d070b9e98f7aee6b4f",
+      "member": "packages/rexxos_umi_ga_v0.1-dev1/src/ga_guest.asm",
+      "claim": "Shell source."
+    },
+    {
+      "artifact": "packages/rexxos_umi_ga_v0.1-dev1",
+      "sha256": "5e382d6a01ebe76c5c4f747a1faf09f70410cbdfd080a3c3c6fc934ca2cc1051",
+      "member": "packages/rexxos_umi_ga_v0.1-dev1/README.md",
+      "claim": "Image size and boot measurements."
+    }
+  ]
+}

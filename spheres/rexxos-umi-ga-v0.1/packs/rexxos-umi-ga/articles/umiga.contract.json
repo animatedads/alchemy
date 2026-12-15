@@ -1,0 +1,34 @@
+{
+  "kind": "article",
+  "id": "umiga.contract",
+  "version": "0.1",
+  "sphere": "rexxos-umi-ga",
+  "section": "architecture",
+  "title": "Job and result contract (slot directory, GA.CONFIG v1, codecs, refusal codes)",
+  "summary": "Jobs arrive as the ABI 1 RUN envelope (entry=GA.ONEMAX, pkg_sha256 = the built-in fitness identity 66951bc8...dfc8) with args in Bulk IN starting with a GADR slot directory. GA.CONFIG is 256 bytes with fixed offsets; probabilities are Q31; every reserved byte is zero. Results go to Bulk OUT: directory, GA.STATUS, GA.RESULT, GA.STATISTICS, optional GA.POPULATION. Refusal reasons 1-20 are stable numbers.",
+  "authority": "project-artifact",
+  "invariants": [
+    "Every field is declared; nothing is inferred from bytes.",
+    "Slots and fields reserved for later releases are refused (reason 20), never ignored.",
+    "A refused job writes no output; the response is status=REFUSED with 'GA REFUSED reason=n NAME detail=d'.",
+    "Population size is never reduced to fit: ARENA_EXHAUSTION instead."
+  ],
+  "procedure": [
+    "Build jobs with rexx/ga_job.cls GaJob; read results with GaOutput.",
+    "Follow docs/formats.md section 9's validation order when predicting which refusal a bad job gets."
+  ],
+  "provenance": [
+    {
+      "artifact": "packages/rexxos_umi_ga_v0.1-dev1",
+      "sha256": "a921a2644744c4390bf4e0931bc1bce9c36c02ea8175dd18fcd0b69bc2fbf108",
+      "member": "packages/rexxos_umi_ga_v0.1-dev1/docs/formats.md",
+      "claim": "The authoritative dev1 contract."
+    },
+    {
+      "artifact": "packages/rexxos_umi_ga_v0.1-dev1",
+      "sha256": "cb88f68c2b18a1b704720c8eb6eaa558de9ce09cb46381cca98dd5b96b898228",
+      "member": "packages/rexxos_umi_ga_v0.1-dev1/rexx/ga_job.cls",
+      "claim": "Estate-side builder and reader."
+    }
+  ]
+}

@@ -1,0 +1,38 @@
+{
+  "kind": "article",
+  "id": "umiga.qualification",
+  "version": "0.1",
+  "sphere": "rexxos-umi-ga",
+  "section": "qualification",
+  "title": "What was qualified, where, and what was not",
+  "summary": "Hosted: 11,167 checks, 0 failures, including 1,500 random valid jobs and 4,000 corrupted inputs on which the engine and an independent C model agree byte for byte. QEMU TCG under BIOS 3: 30 checks, 0 failures; five completed jobs byte-identical to the host engine and the model, exact replay, five refusals clearing Bulk OUT, DOWN held read-only, template unchanged. Envelope digests via crypto on the Foreign Runtime with evidence checked on every digest.",
+  "authority": "project-artifact",
+  "invariants": [
+    "TCG only on the qualifying host (no KVM): stage 4 KVM is open.",
+    "PSS figures are the whole QEMU process, not guest pages.",
+    "OneMax optimisation quality is reported separately from correctness."
+  ],
+  "procedure": [
+    "Rerun sh tests/run.sh; evidence/ holds the 15 Dec 2026 logs."
+  ],
+  "provenance": [
+    {
+      "artifact": "packages/rexxos_umi_ga_v0.1-dev1",
+      "sha256": "aa4d84f7aae53646cc0001e02c11d48fc4775b4d79651e65f755a7e063b74737",
+      "member": "packages/rexxos_umi_ga_v0.1-dev1/evidence/run-qemu-tcg-20261215.log",
+      "claim": "Full run log."
+    },
+    {
+      "artifact": "packages/rexxos_umi_ga_v0.1-dev1",
+      "sha256": "fd3f7d66bca81db4a7b101c71bbbc3938d3db51f5cf8431cdb236d112da68c44",
+      "member": "packages/rexxos_umi_ga_v0.1-dev1/tests/qualify_ga.rex",
+      "claim": "QEMU parent harness."
+    },
+    {
+      "artifact": "packages/rexxos_umi_ga_v0.1-dev1",
+      "sha256": "3c040623c84907c69b10cf959e4e813828cb9815e5c42a83b099bf427df00180",
+      "member": "packages/rexxos_umi_ga_v0.1-dev1/tests/host/ga_test.c",
+      "claim": "Hosted qualification."
+    }
+  ]
+}
