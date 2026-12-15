@@ -119,14 +119,18 @@ def main():
     ap.add_argument("dev37",type=Path)
     ap.add_argument("--pool-script",type=Path,default=Path(__file__).with_name("mi-pool-test.py"))
     ap.add_argument("--qemu",default="qemu-system-x86_64")
+    ap.add_argument("--bios-dir",type=Path,help="Explicit QEMU firmware directory")
     ap.add_argument("--accel",choices=["kvm","tcg"],default="kvm")
     ap.add_argument("--ram",type=int,default=128)
     ap.add_argument("--heap",type=int,choices=[4,8,16,32,64],default=64)
     ap.add_argument("--workers",type=int,choices=[1,4,8,16,32],default=4)
     ap.add_argument("--wave",type=int,choices=[1,2],default=1)
-    ap.add_argument("--backing",choices=["anonymous","private-file"],default="anonymous")
+    ap.add_argument("--backing",choices=["anonymous","private-file","preloaded-elf"],default="anonymous")
     args=ap.parse_args()
     if not __debug__: raise RuntimeError("Do not use Python -O")
+    if args.bios_dir is not None:
+        args.bios_dir=args.bios_dir.resolve(strict=True)
+        if not args.bios_dir.is_dir(): ap.error("--bios-dir must be a directory")
     if not 32<=args.ram<=1024: ap.error("RAM must be 32..1024 MiB")
     pool=load(args.pool_script.resolve())
     old="finish(eh_host_main()==0);"
@@ -156,9 +160,14 @@ def main():
         raise RuntimeError(f"ELF memory end 0x{top:x} leaves insufficient guest RAM headroom")
     print(f"ELF PT_LOAD memory end: 0x{top:x}",flush=True)
     ram=None
-    if args.backing=="private-file":
+    boot_guest=guest
+    if args.backing=="preloaded-elf":
+        from preloaded_elf import prepare
+        ram,boot_guest=prepare(out/"guest.elf64",out,args.ram)
+    elif args.backing=="private-file":
         ram=out/"guest-ram-template.bin"
         with ram.open("xb") as f: f.truncate(args.ram*1024*1024)
+    if ram:
         before=digest(ram)
     children=[];logs=[];report={}
     try:
@@ -168,10 +177,12 @@ def main():
             extra=[]
             if ram:
                 machine+=",memory-backend=ram"
-                extra=["-object",f"memory-backend-file,id=ram,size={args.ram}M,mem-path={ram},share=off,prealloc=off"]
-            p=subprocess.Popen([args.qemu,"-machine",machine,"-m",f"{args.ram}M","-smp","1",
+                mode=",readonly=on,rom=off" if args.backing=="preloaded-elf" else ""
+                extra=["-object",f"memory-backend-file,id=ram,size={args.ram}M,mem-path={ram},share=off,prealloc=off{mode}"]
+            firmware=["-L",str(args.bios_dir)] if args.bios_dir else []
+            p=subprocess.Popen([args.qemu,*firmware,"-machine",machine,"-m",f"{args.ram}M","-smp","1",
                 "-display","none","-serial","stdio","-monitor","none","-nic","none","-no-reboot",
-                "-device","isa-debug-exit,iobase=0xf4,iosize=0x04",*extra,"-kernel",str(guest)],
+                "-device","isa-debug-exit,iobase=0xf4,iosize=0x04",*extra,"-kernel",str(boot_guest)],
                 stdin=subprocess.PIPE,stdout=subprocess.PIPE,stderr=log,bufsize=0)
             children.append(p)
         pool.ready_all(children)
@@ -212,7 +223,7 @@ def main():
             if p.wait(timeout=10)!=33 or p.stdout.read(): raise RuntimeError("unexpected completion")
         if ram and digest(ram)!=before: raise RuntimeError("RAM template changed")
         report.update({"accel":args.accel,"ram_mib_each":args.ram,"heap_mib":args.heap,"workers":args.workers,"wave":args.wave,"qemu":args.qemu,"backing":args.backing,"elf_memory_end":top,
-                       "guest_sha256":digest(guest),"template_unchanged":True if ram else None})
+                       "guest_sha256":digest(guest),"boot_guest_sha256":digest(boot_guest),"template_sha256":before if ram else None,"template_unchanged":True if ram else None})
         (out/"phase-summary.json").write_text(json.dumps(report,indent=2)+"\n")
         print(f"PASS {args.workers}/{args.workers}; readiness, dispatch and completion evidence preserved",flush=True)
     finally:
