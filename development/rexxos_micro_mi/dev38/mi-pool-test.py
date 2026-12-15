@@ -201,7 +201,7 @@ def jobs(wave):
          {"output/result":(True,inp+arg),"output/absent":(False,b"")})
     ]
 
-def wave_run(wave, guest, out, codec, qemu, accel, ram=128):
+def wave_run(wave, guest, out, codec, qemu, accel, ram=128, trace_faults=False):
     children=[]
     logs=[]
     answers=[]
@@ -209,7 +209,8 @@ def wave_run(wave, guest, out, codec, qemu, accel, ram=128):
         for i in range(4):
             log=(out/f"wave{wave}-umi{i+1}.qemu.log").open("wb")
             logs.append(log)
-            p=subprocess.Popen([qemu,"-machine",f"pc,accel={accel}","-m",f"{ram}M","-smp","1",
+            trace=["-d","int,cpu_reset","-D",str(out/f"wave{wave}-umi{i+1}.fault.log")] if trace_faults else []
+            p=subprocess.Popen([qemu,*trace,"-machine",f"pc,accel={accel}","-m",f"{ram}M","-smp","1",
                 "-display","none","-serial","stdio","-monitor","none","-nic","none","-no-reboot",
                 "-device","isa-debug-exit,iobase=0xf4,iosize=0x04","-kernel",str(guest)],
                 stdin=subprocess.PIPE,stdout=subprocess.PIPE,stderr=log,bufsize=0)
@@ -259,6 +260,7 @@ def main():
     ap.add_argument("--heap",type=int,choices=(4,8,16,32,64),default=64,help="Interpreter arena MiB; commissioning class only")
     ap.add_argument("--ram",type=int,default=128,help="Guest MiB; below 85 is diagnostic only for the original image")
     ap.add_argument("--diagnostic-exit",action="store_true",help="Rebuild with separate native runner failure exit codes")
+    ap.add_argument("--trace-faults",action="store_true",help="Record QEMU interrupt and CPU reset diagnostics per guest")
     args=ap.parse_args()
     if not 32<=args.ram<=1024: ap.error("RAM must be 32..1024 MiB")
     if args.bank_build and (not args.build_only or args.diagnostic_exit): ap.error("--bank-build requires --build-only, without --diagnostic-exit")
@@ -285,9 +287,19 @@ def main():
         return
     subprocess.run(["readelf","-lW",str(out/"guest.elf64")],check=True,timeout=10)
     print(f"Configured guest RAM: {args.ram} MiB each; heap={args.heap} MiB; diagnostic exit={args.diagnostic_exit}",flush=True)
+    elf=(out/"guest.elf64").read_bytes()
+    phoff=struct.unpack_from("<Q",elf,32)[0]
+    entsize,count=struct.unpack_from("<HH",elf,54)
+    top=0
+    for i in range(count):
+        t,flags,off,vaddr,paddr,filesz,memsz,align=struct.unpack_from("<IIQQQQQQ",elf,phoff+i*entsize)
+        if t==1: top=max(top,paddr+memsz)
+    print(f"ELF load end: 0x{top:x}; {top/1048576:.3f} MiB",flush=True)
+    if top>args.ram*1048576:
+        raise RuntimeError("ELF load range exceeds configured guest RAM; refusing launch")
     codec=load_codec(work)
     for wave in (1,2):
-        wave_run(wave,guest,out,codec,args.qemu,args.accel,args.ram)
+        wave_run(wave,guest,out,codec,args.qemu,args.accel,args.ram,args.trace_faults)
     print(f"PASS 8/8 real Rexx jobs; two independent four-guest waves ({args.accel})")
     print(f"Evidence: {out}")
 
