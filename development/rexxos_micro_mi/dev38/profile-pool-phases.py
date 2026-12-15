@@ -14,6 +14,7 @@ import re
 import selectors
 import subprocess
 import tempfile
+import threading
 import time
 
 FIELDS = ("Size","Rss","Pss","Shared_Clean","Shared_Dirty","Private_Clean",
@@ -119,10 +120,14 @@ def main():
     ap.add_argument("--pool-script",type=Path,default=Path(__file__).with_name("mi-pool-test.py"))
     ap.add_argument("--qemu",default="qemu-system-x86_64")
     ap.add_argument("--accel",choices=["kvm","tcg"],default="kvm")
-    ap.add_argument("--ram",type=int,choices=[96,128,160],default=128)
+    ap.add_argument("--ram",type=int,default=128)
+    ap.add_argument("--heap",type=int,choices=[4,8,16,32,64],default=64)
+    ap.add_argument("--workers",type=int,choices=[1,4,8,16,32],default=4)
+    ap.add_argument("--wave",type=int,choices=[1,2],default=1)
     ap.add_argument("--backing",choices=["anonymous","private-file"],default="anonymous")
     args=ap.parse_args()
     if not __debug__: raise RuntimeError("Do not use Python -O")
+    if not 32<=args.ram<=1024: ap.error("RAM must be 32..1024 MiB")
     pool=load(args.pool_script.resolve())
     old="finish(eh_host_main()==0);"
     if pool.ENTRY.count(old)!=1: raise RuntimeError("unexpected pool guest entry")
@@ -136,7 +141,7 @@ def main():
 ''')
     work=Path(tempfile.mkdtemp(prefix="umi-phase-"))
     print(f"Evidence: {work}",flush=True)
-    guest,out=pool.build(args.dev37.resolve(strict=True),work)
+    guest,out=pool.build(args.dev37.resolve(strict=True),work,args.heap)
     codec=pool.load_codec(work)
     # Enforce actual ELF load extent, not just file length.
     elf=(out/"guest.elf64").read_bytes()
@@ -157,7 +162,7 @@ def main():
         before=digest(ram)
     children=[];logs=[];report={}
     try:
-        for i in range(4):
+        for i in range(args.workers):
             log=(out/f"uMI{i+1}.qemu.log").open("wb");logs.append(log)
             machine=f"pc,accel={args.accel}"
             extra=[]
@@ -171,9 +176,34 @@ def main():
             children.append(p)
         pool.ready_all(children)
         report["waiting"]=snapshot(children,out,"waiting",ram)
-        with concurrent.futures.ThreadPoolExecutor(max_workers=4) as ex:
-            fs=[ex.submit(dispatch,pool,codec,p,i,job,out) for i,(p,job) in enumerate(zip(children,pool.jobs(1)))]
-            for f in fs: f.result()
+        # Sequential smaps_rollup reads are not an atomic pool sample.
+        # Record dispatch-window samples independently of phase barriers.
+        stop=threading.Event(); samples=[]; sample_errors=[]
+        def sample():
+            try:
+                while not stop.is_set():
+                    t=time.monotonic_ns(); totals={"Rss":0,"Pss":0}
+                    for p in children:
+                        raw=Path(f"/proc/{p.pid}/smaps_rollup").read_text()
+                        for k in totals:
+                            m=re.search(r"^"+k+r":\s+(\d+)\s+kB",raw,re.M)
+                            if not m: raise RuntimeError("missing rollup field "+k)
+                            totals[k]+=int(m.group(1))
+                    samples.append({"start_ns":t,"end_ns":time.monotonic_ns(),**totals})
+                    stop.wait(0.01)
+            except Exception as exc: sample_errors.append(str(exc))
+        sampler=threading.Thread(target=sample,daemon=True); sampler.start()
+        try:
+            fixtures=pool.jobs(args.wave)
+            with concurrent.futures.ThreadPoolExecutor(max_workers=args.workers) as ex:
+                fs=[ex.submit(dispatch,pool,codec,p,i,fixtures[i%len(fixtures)],out) for i,p in enumerate(children)]
+                for f in fs: f.result()
+        finally:
+            stop.set(); sampler.join()
+            (out/"dispatch-samples.json").write_text(json.dumps({"samples":samples,"errors":sample_errors},indent=2)+"\n")
+        if sample_errors or not samples: raise RuntimeError(f"dispatch sampler failed: {sample_errors}")
+        report["dispatch_sampled_peak_kib"]={k:max(x[k] for x in samples) for k in ("Rss","Pss")}
+        report["dispatch_sample_count"]=len(samples)
         report["completed"]=snapshot(children,out,"completed",ram)
         for p in children:
             if p.stdin.write(b"\x5a")!=1: raise RuntimeError("short ack")
@@ -181,10 +211,10 @@ def main():
         for p in children:
             if p.wait(timeout=10)!=33 or p.stdout.read(): raise RuntimeError("unexpected completion")
         if ram and digest(ram)!=before: raise RuntimeError("RAM template changed")
-        report.update({"accel":args.accel,"ram_mib_each":args.ram,"backing":args.backing,"elf_memory_end":top,
+        report.update({"accel":args.accel,"ram_mib_each":args.ram,"heap_mib":args.heap,"workers":args.workers,"wave":args.wave,"qemu":args.qemu,"backing":args.backing,"elf_memory_end":top,
                        "guest_sha256":digest(guest),"template_unchanged":True if ram else None})
         (out/"phase-summary.json").write_text(json.dumps(report,indent=2)+"\n")
-        print("PASS 4/4; readiness and completion mapping evidence preserved",flush=True)
+        print(f"PASS {args.workers}/{args.workers}; readiness, dispatch and completion evidence preserved",flush=True)
     finally:
         for p in children:
             if p.poll() is None: p.kill()
