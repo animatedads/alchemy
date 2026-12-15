@@ -175,7 +175,7 @@ def jobs(wave):
          {"output/result":(True,inp+arg),"output/absent":(False,b"")})
     ]
 
-def wave_run(wave, guest, out, codec, qemu, accel):
+def wave_run(wave, guest, out, codec, qemu, accel, ram=128):
     children=[]
     logs=[]
     answers=[]
@@ -183,7 +183,7 @@ def wave_run(wave, guest, out, codec, qemu, accel):
         for i in range(4):
             log=(out/f"wave{wave}-umi{i+1}.qemu.log").open("wb")
             logs.append(log)
-            p=subprocess.Popen([qemu,"-machine",f"pc,accel={accel}","-m","128M","-smp","1",
+            p=subprocess.Popen([qemu,"-machine",f"pc,accel={accel}","-m",f"{ram}M","-smp","1",
                 "-display","none","-serial","stdio","-monitor","none","-nic","none","-no-reboot",
                 "-device","isa-debug-exit,iobase=0xf4,iosize=0x04","-kernel",str(guest)],
                 stdin=subprocess.PIPE,stdout=subprocess.PIPE,stderr=log,bufsize=0)
@@ -199,7 +199,8 @@ def wave_run(wave, guest, out, codec, qemu, accel):
             p=children[i]
             raw,_=p.communicate(payload,timeout=TIMEOUT)
             (out/f"wave{wave}-umi{i+1}.reply").write_bytes(raw)
-            require(p.returncode==PASS_EXIT,f"uMI {i+1}: QEMU exit {p.returncode}")
+            native_codes={41:"request header/source",43:"slot or request terminator",45:"runtime binding/initialisation",47:"result validation",49:"response transport"}
+            require(p.returncode==PASS_EXIT,f"uMI {i+1}: QEMU exit {p.returncode}; diagnostic candidate: {native_codes.get(p.returncode, 'unclassified')}")
             rc,prc,result,stdout,stderr,actual,od,ed=codec.decode(raw,slots,gen,inv)
             require((rc,prc,result)==(0,expected,str(expected).encode()),f"uMI {i+1}: unexpected return {(rc,prc,result)}")
             require(actual==exports and not stderr and not od and not ed,f"uMI {i+1}: unexpected exports or logs")
@@ -228,7 +229,22 @@ def main():
     ap.add_argument("--accel",choices=("tcg","kvm"),default="tcg")
     ap.add_argument("--qemu",default="qemu-system-x86_64")
     ap.add_argument("--build-only",action="store_true")
+    ap.add_argument("--ram",type=int,default=128,help="Guest MiB; below 85 is diagnostic only for the original image")
+    ap.add_argument("--diagnostic-exit",action="store_true",help="Rebuild with separate native runner failure exit codes")
     args=ap.parse_args()
+    if not 32<=args.ram<=1024: ap.error("RAM must be 32..1024 MiB")
+    if args.diagnostic_exit:
+        global ENTRY
+        old="finish(eh_host_main()==0);"
+        if ENTRY.count(old)!=1: raise RuntimeError("Unexpected entry source")
+        ENTRY=ENTRY.replace(old, """const int rc=eh_host_main();
+    if(rc==0)finish(true);
+    if(rc>=20&&rc<=24){
+        while(!(inb(serial+5)&0x40))asm volatile("pause");
+        asm volatile("outl %0,%1"::"a"(uint32_t(rc)),"Nd"(uint16_t(0xf4)):"memory");
+        for(;;)asm volatile("cli; hlt");
+    }
+    finish(false);""")
     base=args.dev37.resolve(strict=True)
     if not args.build_only:
         subprocess.run([args.qemu,"--version"],check=True,timeout=10)
@@ -238,9 +254,11 @@ def main():
     if args.build_only:
         print(f"Static guest build only: {guest}")
         return
+    subprocess.run(["readelf","-lW",str(out/"guest.elf64")],check=True,timeout=10)
+    print(f"Configured guest RAM: {args.ram} MiB each; diagnostic exit={args.diagnostic_exit}",flush=True)
     codec=load_codec(work)
     for wave in (1,2):
-        wave_run(wave,guest,out,codec,args.qemu,args.accel)
+        wave_run(wave,guest,out,codec,args.qemu,args.accel,args.ram)
     print(f"PASS 8/8 real Rexx jobs; two independent four-guest waves ({args.accel})")
     print(f"Evidence: {out}")
 
