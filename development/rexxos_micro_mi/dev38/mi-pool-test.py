@@ -66,7 +66,7 @@ extern "C" void kernel_main(uint32_t magic,uint32_t){
 FLAGS = "-U_FORTIFY_SOURCE -m64 -O2 -ffreestanding -fno-builtin -fno-exceptions -fno-rtti -fno-stack-protector -fno-pic -fno-pie -mno-red-zone -Wall -Wextra -Werror".split()
 
 def build(base, work, heap_mib=64, bank_mode=False, fault_probe=False):
-    if heap_mib not in (4,8,16,32,64):
+    if not isinstance(heap_mib,int) or not 4<=heap_mib<=64:
         raise ValueError('unsupported commissioning heap class')
     if not (base/"commissioning/emulator/runner.cpp").is_file():
         raise RuntimeError("Use published dev37 package from GitHub, including commissioning/emulator/runner.cpp; original zip is insufficient")
@@ -289,12 +289,13 @@ def main():
     ap.add_argument("--bios-dir",type=Path,help="Explicit QEMU firmware directory (e.g. custom build pc-bios)")
     ap.add_argument("--build-only",action="store_true")
     ap.add_argument("--bank-build",action="store_true",help="Build directional bank ELF for ooRexx driver; requires --build-only")
-    ap.add_argument("--heap",type=int,choices=(4,8,16,32,64),default=64,help="Interpreter arena MiB; commissioning class only")
+    ap.add_argument("--heap",type=int,default=64,help="Interpreter arena MiB (4..64); commissioning class only")
     ap.add_argument("--ram",type=int,default=128,help="Guest MiB; below 85 is diagnostic only for the original image")
     ap.add_argument("--diagnostic-exit",action="store_true",help="Rebuild with separate native runner failure exit codes")
     ap.add_argument("--trace-faults",action="store_true",help="Record QEMU interrupt and CPU reset diagnostics per guest")
     ap.add_argument("--fault-probe",action="store_true",help="Separate diagnostic ELF with IDT and guest-side debug output")
     args=ap.parse_args()
+    if not 4<=args.heap<=64: ap.error("Heap must be 4..64 MiB")
     if not 32<=args.ram<=1024: ap.error("RAM must be 32..1024 MiB")
     if args.bank_build and args.fault_probe: ap.error("fault probe currently supports serial commissioning only")
     if args.bank_build and (not args.build_only or args.diagnostic_exit): ap.error("--bank-build requires --build-only, without --diagnostic-exit")
