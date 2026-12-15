@@ -65,7 +65,7 @@ extern "C" void kernel_main(uint32_t magic,uint32_t){
 '''
 FLAGS = "-m64 -O2 -ffreestanding -fno-builtin -fno-exceptions -fno-rtti -fno-stack-protector -fno-pic -fno-pie -mno-red-zone -Wall -Wextra -Werror".split()
 
-def build(base, work, heap_mib=64, bank_mode=False):
+def build(base, work, heap_mib=64, bank_mode=False, fault_probe=False):
     if heap_mib not in (4,8,16,32,64):
         raise ValueError('unsupported commissioning heap class')
     shutil.copytree(base, work, dirs_exist_ok=True)
@@ -91,8 +91,28 @@ def build(base, work, heap_mib=64, bank_mode=False):
     if runner.count(old)!=1 or runner.count(eof)!=1:
         raise RuntimeError("Unexpected dev37 runner source")
     runner = 'extern "C" long umi_wire_io(long,long,void*,__SIZE_TYPE__);\n' + runner.replace(old,new).replace(eof,'unsigned char trailing;if(!input(&trailing,1)||trailing!=0xa5)return 21;')
+    if fault_probe:
+        runner='extern "C" void umi_trace(const char*,__UINT64_TYPE__);\n'+runner
+        stages=[
+            ("umi::Heap heap;",'umi_trace("HEAP_BIND",sizeof arena); umi::Heap heap;'),
+            ("umi::Activities a;",'umi_trace("HEAP_FREE",heap.available()); umi::Activities a;'),
+            ("umi::Platform platform;",'umi_trace("PLATFORM_BIND",heap.available()); umi::Platform platform;'),
+            ("for(auto p=__init_array_start;",'umi_trace("CONSTRUCTORS_BEGIN",heap.available()); for(auto p=__init_array_start;'),
+            ("RXSTRING instore[2]",'umi_trace("CONSTRUCTORS_END",heap.available()); RXSTRING instore[2]'),
+            ("int rc=RexxStart(",'umi_trace("REXX_START",heap.available()); int rc=RexxStart('),
+            ("if(result.strlength>max_bytes",'umi_trace("REXX_RETURN",uint64_t(int64_t(rc))); umi_trace("HEAP_FREE_AFTER",heap.available()); if(result.strlength>max_bytes'),
+            ("void terminal(int){",'void terminal(int code){umi_trace("NATIVE_TERMINATION",uint64_t(int64_t(code)));'),
+        ]
+        for old,new in stages:
+            if runner.count(old)!=1: raise RuntimeError("Unexpected diagnostic runner source: "+old)
+            runner=runner.replace(old,new)
     (out/"runner.cpp").write_text(runner)
     entry=Path(__file__).with_name("bank-entry.cpp").read_text() if bank_mode else ENTRY
+    if fault_probe:
+        entry='extern "C" void umi_fault_init();\n'+entry
+        old='    init();'
+        if entry.count(old)!=1: raise RuntimeError("Unexpected diagnostic entry")
+        entry=entry.replace(old,'    umi_fault_init();\n    init();')
     (out/"entry.cpp").write_text(entry)
     cxx=os.environ.get("CXX","g++")
     ld=os.environ.get("LD","ld")
@@ -120,10 +140,16 @@ def build(base, work, heap_mib=64, bank_mode=False):
         Path(boot).write_text(asm)
     run(cxx,"-m64","-c",boot,"-o",str(out/"boot.o"))
     run(cxx,"-c","tests/native_full_image.S","-o",str(out/"image.o"))
+    probe_objects=[]
+    if fault_probe:
+        sources=Path(__file__).resolve().parent
+        compile_cpp(sources/"fault-probe.cpp",out/"fault-probe.o")
+        run(cxx,"-m64","-c",str(sources/"fault-probe.S"),"-o",str(out/"fault-asm.o"))
+        probe_objects=[str(out/"fault-probe.o"),str(out/"fault-asm.o")]
     elf64=out/"guest.elf64"
     run(ld,"-m","elf_x86_64","--eh-frame-hdr","-T","tests/eh_host.ld","-o",str(elf64),
         *[str(out/x) for x in ("boot.o","entry.o","runner.o","image.o")],
-        "commissioning/dev36-compiler-archives.o",str(out/"boundary.o"))
+        "commissioning/dev36-compiler-archives.o",str(out/"boundary.o"),*probe_objects)
     if run("nm","-u",str(elf64),capture_output=True).stdout.strip():
         raise RuntimeError("Undefined native symbols")
     if b"INTERP" in run("readelf","-lW",str(elf64),capture_output=True).stdout:
@@ -201,7 +227,7 @@ def jobs(wave):
          {"output/result":(True,inp+arg),"output/absent":(False,b"")})
     ]
 
-def wave_run(wave, guest, out, codec, qemu, accel, ram=128, trace_faults=False):
+def wave_run(wave, guest, out, codec, qemu, accel, ram=128, trace_faults=False, fault_probe=False):
     children=[]
     logs=[]
     answers=[]
@@ -210,6 +236,8 @@ def wave_run(wave, guest, out, codec, qemu, accel, ram=128, trace_faults=False):
             log=(out/f"wave{wave}-umi{i+1}.qemu.log").open("wb")
             logs.append(log)
             trace=["-d","int,cpu_reset","-D",str(out/f"wave{wave}-umi{i+1}.fault.log")] if trace_faults else []
+            if fault_probe:
+                trace+=["-debugcon",f"file:{out}/wave{wave}-umi{i+1}.guest-fault.log","-global","isa-debugcon.iobase=0xe9"]
             p=subprocess.Popen([qemu,*trace,"-machine",f"pc,accel={accel}","-m",f"{ram}M","-smp","1",
                 "-display","none","-serial","stdio","-monitor","none","-nic","none","-no-reboot",
                 "-device","isa-debug-exit,iobase=0xf4,iosize=0x04","-kernel",str(guest)],
@@ -261,8 +289,10 @@ def main():
     ap.add_argument("--ram",type=int,default=128,help="Guest MiB; below 85 is diagnostic only for the original image")
     ap.add_argument("--diagnostic-exit",action="store_true",help="Rebuild with separate native runner failure exit codes")
     ap.add_argument("--trace-faults",action="store_true",help="Record QEMU interrupt and CPU reset diagnostics per guest")
+    ap.add_argument("--fault-probe",action="store_true",help="Separate diagnostic ELF with IDT and guest-side debug output")
     args=ap.parse_args()
     if not 32<=args.ram<=1024: ap.error("RAM must be 32..1024 MiB")
+    if args.bank_build and args.fault_probe: ap.error("fault probe currently supports serial commissioning only")
     if args.bank_build and (not args.build_only or args.diagnostic_exit): ap.error("--bank-build requires --build-only, without --diagnostic-exit")
     if args.diagnostic_exit:
         global ENTRY
@@ -281,7 +311,7 @@ def main():
         subprocess.run([args.qemu,"--version"],check=True,timeout=10)
     work=Path(tempfile.mkdtemp(prefix="umi-pool-"))
     print(f"Private evidence directory: {work}",flush=True)
-    guest,out=build(base,work,args.heap,args.bank_build)
+    guest,out=build(base,work,args.heap,args.bank_build,args.fault_probe)
     if args.build_only:
         print(f"Static guest build only: {guest}")
         return
@@ -299,7 +329,7 @@ def main():
         raise RuntimeError("ELF load range exceeds configured guest RAM; refusing launch")
     codec=load_codec(work)
     for wave in (1,2):
-        wave_run(wave,guest,out,codec,args.qemu,args.accel,args.ram,args.trace_faults)
+        wave_run(wave,guest,out,codec,args.qemu,args.accel,args.ram,args.trace_faults,args.fault_probe)
     print(f"PASS 8/8 real Rexx jobs; two independent four-guest waves ({args.accel})")
     print(f"Evidence: {out}")
 
