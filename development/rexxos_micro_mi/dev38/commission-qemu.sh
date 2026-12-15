@@ -8,7 +8,8 @@ if [ "$#" -ne 1 ]; then
     exit 2
 fi
 base=$(cd "$1" && pwd)
-: "${CXX:=g++}" "${LD:=ld}" "${OBJCOPY:=objcopy}" "${QEMU:=qemu-system-x86_64}"
+: "${CXX:=g++}" "${LD:=ld}" "${OBJCOPY:=objcopy}" "${QEMU:=qemu-system-x86_64}" "${UMI_ACCEL:=tcg}"
+case "$UMI_ACCEL" in tcg|kvm) ;; *) echo "UMI_ACCEL must be tcg or kvm" >&2; exit 2;; esac
 work=$(mktemp -d)
 echo "Private qualification directory: $work"
 # Keep logs and generated ELFs for inspection; never modify accepted dev37.
@@ -101,9 +102,10 @@ if ! command -v "$QEMU" >/dev/null 2>&1; then
     exit 77
 fi
 "$QEMU" --version
+echo "Requested accelerator: $UMI_ACCEL"
 for mode in core personality json; do
     rc=0
-    timeout -k 5 90 "$QEMU" -machine pc,accel=tcg -m 128M -smp 1 \
+    timeout -k 5 90 "$QEMU" -machine "pc,accel=$UMI_ACCEL" -m 128M -smp 1 \
         -display none -serial stdio -monitor none -nic none -no-reboot \
         -device isa-debug-exit,iobase=0xf4,iosize=0x04 \
         -kernel "$out/$mode.elf" >"$out/$mode.log" 2>&1 || rc=$?
