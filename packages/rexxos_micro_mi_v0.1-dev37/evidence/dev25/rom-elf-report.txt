@@ -1,0 +1,86 @@
+
+File: build/rom-a.so
+
+Elf file type is DYN (Shared object file)
+Entry point 0x0
+There are 3 program headers, starting at offset 64
+
+Program Headers:
+  Type           Offset   VirtAddr           PhysAddr           FileSiz  MemSiz   Flg Align
+  LOAD           0x000000 0x0000000000000000 0x0000000000000000 0x000210 0x000210 R   0x1000
+  LOAD           0x001000 0x0000000000001000 0x0000000000001000 0x00001a 0x00001a R E 0x1000
+  DYNAMIC        0x000160 0x0000000000000160 0x0000000000000160 0x0000b0 0x0000b0 R   0x8
+
+ Section to Segment mapping:
+  Segment Sections...
+   00     .hash .dynsym .dynstr .dynamic 
+   01     .text 
+   02     .dynamic 
+
+Dynamic section at offset 0x160 contains 6 entries:
+  Tag        Type                         Name/Value
+ 0x0000000000000004 (HASH)               0xe8
+ 0x0000000000000005 (STRTAB)             0x148
+ 0x0000000000000006 (SYMTAB)             0x100
+ 0x000000000000000a (STRSZ)              24 (bytes)
+ 0x000000000000000b (SYMENT)             24 (bytes)
+ 0x0000000000000000 (NULL)               0x0
+
+There are no relocations in this file.
+
+Symbol table '.dynsym' contains 3 entries:
+   Num:    Value          Size Type    Bind   Vis      Ndx Name
+     0: 0000000000000000     0 NOTYPE  LOCAL  DEFAULT  UND 
+     1: 0000000000001010    10 FUNC    GLOBAL DEFAULT    5 umi_accumulate
+     2: 0000000000001000     5 FUNC    GLOBAL DEFAULT    5 umi_sum
+
+Symbol table '.symtab' contains 6 entries:
+   Num:    Value          Size Type    Bind   Vis      Ndx Name
+     0: 0000000000000000     0 NOTYPE  LOCAL  DEFAULT  UND 
+     1: 0000000000000000     0 FILE    LOCAL  DEFAULT  ABS rom_library_a.c
+     2: 0000000000000000     0 FILE    LOCAL  DEFAULT  ABS 
+     3: 0000000000000160     0 OBJECT  LOCAL  DEFAULT    4 _DYNAMIC
+     4: 0000000000001010    10 FUNC    GLOBAL DEFAULT    5 umi_accumulate
+     5: 0000000000001000     5 FUNC    GLOBAL DEFAULT    5 umi_sum
+
+File: build/rom-b.so
+
+Elf file type is DYN (Shared object file)
+Entry point 0x0
+There are 3 program headers, starting at offset 64
+
+Program Headers:
+  Type           Offset   VirtAddr           PhysAddr           FileSiz  MemSiz   Flg Align
+  LOAD           0x000000 0x0000000000000000 0x0000000000000000 0x0001f0 0x0001f0 R   0x1000
+  LOAD           0x001000 0x0000000000001000 0x0000000000001000 0x000008 0x000008 R E 0x1000
+  DYNAMIC        0x000140 0x0000000000000140 0x0000000000000140 0x0000b0 0x0000b0 R   0x8
+
+ Section to Segment mapping:
+  Segment Sections...
+   00     .hash .dynsym .dynstr .dynamic 
+   01     .text 
+   02     .dynamic 
+
+Dynamic section at offset 0x140 contains 6 entries:
+  Tag        Type                         Name/Value
+ 0x0000000000000004 (HASH)               0xe8
+ 0x0000000000000005 (STRTAB)             0x130
+ 0x0000000000000006 (SYMTAB)             0x100
+ 0x000000000000000a (STRSZ)              13 (bytes)
+ 0x000000000000000b (SYMENT)             24 (bytes)
+ 0x0000000000000000 (NULL)               0x0
+
+There are no relocations in this file.
+
+Symbol table '.dynsym' contains 2 entries:
+   Num:    Value          Size Type    Bind   Vis      Ndx Name
+     0: 0000000000000000     0 NOTYPE  LOCAL  DEFAULT  UND 
+     1: 0000000000001000     8 FUNC    GLOBAL DEFAULT    5 umi_product
+
+Symbol table '.symtab' contains 5 entries:
+   Num:    Value          Size Type    Bind   Vis      Ndx Name
+     0: 0000000000000000     0 NOTYPE  LOCAL  DEFAULT  UND 
+     1: 0000000000000000     0 FILE    LOCAL  DEFAULT  ABS rom_library_b.c
+     2: 0000000000000000     0 FILE    LOCAL  DEFAULT  ABS 
+     3: 0000000000000140     0 OBJECT  LOCAL  DEFAULT    4 _DYNAMIC
+     4: 0000000000001000     8 FUNC    GLOBAL DEFAULT    5 umi_product

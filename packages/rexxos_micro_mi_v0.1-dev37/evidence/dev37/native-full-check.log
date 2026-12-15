@@ -1,0 +1,23 @@
+UPSTREAM="/mnt/data/work18/ooRexx-95125325c354ca3531956dd6ee9d11bb60217795" CXX="g++" LD="ld" sh tests/native_full_check.sh
+commissioning/dev36-compiler-archives.o: OK
+after constructors
+before RexxStart
+after RexxStart
+RexxStart=0 program_rc=42 result=42
+PASS actual native interpreter class/method/array result 42
+PASS 1000 entropy boundary suites; deterministic fixture only
+PASS core; no undefined symbols or PT_INTERP
+JSON PASS
+REGEX PASS
+after RexxStart
+RexxStart=0 program_rc=42 result=42
+PASS actual native interpreter JSON and regex result 42
+PASS 1000 entropy boundary suites; deterministic fixture only
+PASS personality; no undefined symbols or PT_INTERP
+Results: 284 / 284 passed, 0 failed
+================================================================
+after RexxStart
+RexxStart=0 program_rc=0 result=0
+PASS upstream JSON suite returned zero
+PASS 1000 entropy boundary suites; deterministic fixture only
+PASS json; no undefined symbols or PT_INTERP

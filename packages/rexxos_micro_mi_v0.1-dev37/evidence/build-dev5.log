@@ -1,0 +1,18 @@
+g++ -std=c++17 -O1 -g -Wall -Wextra -Werror -fsanitize=address,undefined -fno-omit-frame-pointer -no-pie -Isrc tests/heap_test.cpp src/heap.cpp -o build/heap-test
+./build/heap-test
+PASS 50000 deterministic operations, full recovery 2097120 bytes
+g++ -std=c++17 -O1 -g -Wall -Wextra -Werror -fsanitize=address,undefined -fno-omit-frame-pointer -no-pie -fno-builtin -Dmemcpy=umi_memcpy -Dmemset=umi_memset -Dmemmove=umi_memmove -Dmemcmp=umi_memcmp -c src/runtime.cpp -o build/runtime-host.o
+g++ -std=c++17 -O1 -g -Wall -Wextra -Werror -fsanitize=address,undefined -fno-omit-frame-pointer -no-pie tests/runtime_test.cpp build/runtime-host.o -o build/runtime-test
+./build/runtime-test
+PASS byte primitives: copy, fill, compare, overlapping moves, zero length
+g++ -std=c++17 -O1 -g -Wall -Wextra -Werror -fsanitize=address,undefined -fno-omit-frame-pointer -no-pie -Isrc tests/image_test.cpp src/image.cpp -o build/image-test
+./build/image-test build/boot.umi image/boot.rex
+PASS image exact source, CRC vector and 3593 malformed cases
+g++ -std=c++17 -O2 -g -Wall -Wextra -Werror -fsanitize=undefined -fno-omit-frame-pointer -mno-red-zone -mgeneral-regs-only -no-pie -Isrc tests/activity_test.cpp src/activity.cpp src/switch.S -pthread -o build/activity-test
+./build/activity-test
+PASS 1000 activity suites, broadcast event, recursive mutex, stack bounds, join and stale ID rejection
+g++ -std=c++17 -O2 -g -Wall -Wextra -Werror -fsanitize=undefined -fno-omit-frame-pointer -mno-red-zone -mgeneral-regs-only -no-pie -Isrc tests/timing_test.cpp src/activity.cpp src/switch.S -pthread -o build/timing-test
+./build/timing-test
+PASS 1000 deterministic timed-wait suites, 3000 idle deadlines, deadline ties, saturation, and host monotonic clock smoke
+sh tests/check.sh
+PASS ELF classes, static link, Multiboot checksum and entry

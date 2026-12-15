@@ -1,0 +1,24 @@
+{
+  "schema": "alchemy.autobuild.integration/0.3",
+  "package": {
+    "name": "rexxos_micro_mi",
+    "version": "0.1-dev37",
+    "kind": "oorexx"
+  },
+  "tests": [
+    {
+      "name": "native-r13938-witnesses-and-emulator-slots",
+      "argv": [
+        "sh",
+        "commissioning/autobuild-test.sh"
+      ],
+      "timeout_seconds": 240
+    }
+  ],
+  "publish": {
+    "tree": {
+      "source": ".",
+      "path": "packages/rexxos_micro_mi_v0.1-dev37"
+    }
+  }
+}
