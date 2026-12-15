@@ -13,7 +13,7 @@ if ram<32 | ram>1024 | (accel\=='kvm' & accel\=='tcg') then exit 2
 do path over .array~of(elf,work,qemu)
   if verify(path,'abcdefghijklmnopqrstuvwxyzABCDEFGHIJKLMNOPQRSTUVWXYZ0123456789/._-')\=0 then exit 2
 end
-if left(work,1)\=='/' | left(elf,1)\=='/' then exit 2
+if left(work,1)\=='/' | left(elf,1)\=='/' | left(qemu,1)=='-' then exit 2
 if \SysFileExists(elf) then exit 2
 /* Refuse existing directory; only public fixtures here. */
 address system 'umask 077; mkdir --' work
@@ -45,7 +45,7 @@ do wave=1 to 2
       '-device pc-dimm,id=d1,memdev=up,addr=0x101000000',
       '-device isa-debug-exit,iobase=0xf4,iosize=0x04 -kernel' elf '-serial none -monitor none'
     /* Wrapper waits for this exact child; status is published after exit/reap. */
-    address system '( 'cmd' & p=$!; printf "%s\n" "$p" >'dir'/pid; wait "$p"; s=$?; printf "%s\n" "$s" >'dir'/exit.tmp; mv --' dir'/exit.tmp' dir'/exit ) </dev/null >'dir'/qemu.log 2>&1 &'
+    address system '( timeout --kill-after=5s 120s 'cmd'; s=$?; printf "%s\n" "$s" >'dir'/exit.tmp; mv --' dir'/exit.tmp' dir'/exit ) </dev/null >'dir'/qemu.log 2>&1 &'
     if rc\=0 then call fail 'launch' dir
   end
   do j over children
@@ -185,12 +185,6 @@ collect: procedure
   return
 fail:
   say 'FAIL' arg(1) arg(2)
-  /* On failure, stop children owned by this run; never reuse their banks. */
-  if symbol('CHILDREN')='VAR' then do j over children
-    dir=j['dir']
-    if \SysFileExists(dir'/exit') & SysFileExists(dir'/pid') then do
-      p=linein(dir'/pid'); call stream dir'/pid','c','close'
-      if datatype(p,'W') then if p>1 then call SysKill p,9
-    end
-  end
+  /* The per-child timeout bounds remaining guest lifetime; retain all banks
+     and never reuse them. No PID-based kill race in this witness. */
   exit 1
