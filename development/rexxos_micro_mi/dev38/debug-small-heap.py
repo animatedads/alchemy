@@ -42,7 +42,8 @@ def main():
         if symbol not in symbols: raise RuntimeError("Missing expected symbol "+symbol)
         dis=run("objdump","-d","--disassemble="+symbol,str(elf))
         rets=[int(m.group(1),16) for m in re.finditer(r"^\s*([0-9a-f]+):\s+(?:[0-9a-f]{2}\s+)+ret[q]?\b",dis,re.M)]
-        if not rets: raise RuntimeError("No explicit return sites for "+symbol)
+        if not rets and name!="segment_allocate": raise RuntimeError("No explicit return sites for "+symbol)
+        if not rets: print("Entry-only trace (possible tail call):",symbol,flush=True)
         sites["allocators"].append({"name":name,"entry":symbols[symbol],"returns":rets,"arg":arg})
     spec=importlib.util.spec_from_file_location("pool",here/"mi-pool-test.py")
     pool=importlib.util.module_from_spec(spec); spec.loader.exec_module(pool)
