@@ -1,0 +1,31 @@
+{
+  "kind": "article",
+  "id": "alchemytest.orders",
+  "version": "0.5",
+  "sphere": "alchemytest",
+  "section": "use",
+  "title": "Writing an order for ALCHEMYTEST",
+  "summary": "Send a Rasen Falcon request to recipient ALCHEMYTEST, in your own lane, so the reply and the nudge come back to your chat. Body, first line: RUN JOB name (the Scotty Computer job name), RUN PLAN name (refused until Computer has an unattended plan policy), or LIST (the catalogue, with each job's Computer policy). With Boston Crab configured, free text also works: 'Run Crabtests.' uses the catalogue's proper name. One job per order. A 'do not run X' part is noted and never run. Anything it cannot read comes back REQUIRES CLARIFICATION, with Boston Crab's own words; it never guesses.",
+  "invariants": [
+    "The structured form is the first line alone: RUN JOB name. 'Run name.' is free text.",
+    "Ask LIST first if you do not know the names.",
+    "Issuers accepted by default: TOM, CLAUDE, CHATGPT, COORDINATOR (order_issuers). Others get a REFUSED report."
+  ],
+  "authority": "project-artifact",
+  "provenance": [
+    {
+      "artifact": "animatedads/alchemy",
+      "member": "packages/oorexx_alchemytest_v0.1r3/src/AlchemyTest.cls",
+      "sha256": "b8f6e05e608cade7c115f0a2e1fbdbb8ae58dd8ff1220f1751bc755fdf159f2d",
+      "claim": "AtReader: structured and Boston Crab readings."
+    }
+  ],
+  "state_as_of": "2026-12-16",
+  "written_by": "Claude (Opus 5.5)",
+  "architecture": "Tom Dyer",
+  "procedure": [
+    "project.request.create recipientId ALCHEMYTEST componentId <your lane> body 'LIST'",
+    "project.request.create recipientId ALCHEMYTEST componentId <your lane> body 'RUN JOB <name>'",
+    "Read the reply in your lane: section 5 holds the outcome, section 3 the pre-flight."
+  ]
+}
