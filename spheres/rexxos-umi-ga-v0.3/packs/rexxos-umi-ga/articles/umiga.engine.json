@@ -1,0 +1,32 @@
+{
+  "kind": "article",
+  "id": "umiga.engine",
+  "version": "0.3",
+  "sphere": "rexxos-umi-ga",
+  "section": "architecture",
+  "title": "The assembler engine: execution order, RNG stream, doubles, memory",
+  "summary": "src/ga_core.asm: baseline x86-64 (no POPCNT; doubles in scalar SSE2, one IEEE operation at a time, no FMA), no globals or I/O; read-only constants only. One xoshiro256** stream seeded by splitmix64; uniform(n) by rejection, chance(q) = (next>>33) < q, unit() = (next>>11)*2^-53. cos2pi and exp are defined by the contract (reduction steps, Horner polynomials, hex constants) so every implementation agrees bit for bit. Generation order, selection, operators, elitism and termination follow the contract exactly; this order IS the reproducibility contract.",
+  "authority": "project-artifact",
+  "invariants": [
+    "Changing the order or number of RNG draws, or any double operation's order, changes results: it needs a new contract version, not a patch.",
+    "The arena requirement is computed with checked arithmetic before execution.",
+    "Vector and GPU profiles must be qualified byte-for-byte against this scalar engine."
+  ],
+  "procedure": [
+    "Keep the C reference model (tests/host/ga_ref.c, built with -ffp-contract=off) in step with any contract change, independently, not by translating the assembler."
+  ],
+  "provenance": [
+    {
+      "artifact": "packages/rexxos_umi_ga_v0.1-dev2",
+      "sha256": "ea9437f3a4f66efd592556d7a653f52c32db4d503af5c6eac6b2a84d9ed02325",
+      "member": "packages/rexxos_umi_ga_v0.1-dev2/src/ga_core.asm",
+      "claim": "Engine source."
+    },
+    {
+      "artifact": "packages/rexxos_umi_ga_v0.1-dev2",
+      "sha256": "ec11dd08720f3675d3af326e5eb45ef5759153423d6475ad5661b07e3a436569",
+      "member": "packages/rexxos_umi_ga_v0.1-dev2/tests/host/ga_ref.c",
+      "claim": "Independent C model."
+    }
+  ]
+}

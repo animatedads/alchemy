@@ -1,0 +1,35 @@
+{
+  "kind": "article",
+  "id": "umiga.start",
+  "version": "0.3",
+  "sphere": "rexxos-umi-ga",
+  "section": "baseline",
+  "title": "Native GA µMI: purpose, scope and credits",
+  "summary": "rexxos_umi_ga is the genetic-algorithm execution personality for the RexxOS µMI: a native x86-64 assembler engine in a bounded, networkless, filesystem-free guest, driven over the ABI 2 mailbox banks. dev1/dev1.1: scalar engine, packed binary genomes, deterministic xoshiro256**, OneMax, measurement qualified on Tom's PC with KVM. dev2: numeric (u64, i64, f64) and permutation genomes, their operators, built-in benchmarks SPHERE, ROSENBROCK, RASTRIGIN, ACKLEY, TSP and KNAPSACK, exact-reproducible doubles, and a halting (HLT) wait between jobs. External ELF fitness modules are not in dev2. Architecture: Tom Dyer. Specification v0.1: ChatGPT. Engine, guest shell, native uMI process, contract (dev1 and the dev2 extension), ooRexx classes and tools, tests and this sphere: Claude (Opus 5.5), 15-16 Dec 2026.",
+  "authority": "project-artifact",
+  "invariants": [
+    "The engine is native assembler; no guest OS, interpreter or runtime.",
+    "Estate orchestration is ooRexx; placement, security and recovery stay with the estate.",
+    "Nothing is estate-qualified until the dev7 emulator scenarios pass.",
+    "ProtocolVersion 1 jobs behave exactly as in dev1."
+  ],
+  "procedure": [
+    "Read umiga.contract before building a job.",
+    "Read umiga.decisions before changing a contract rule: each has a stated reason.",
+    "Run sh tests/run.sh in the package; it needs nasm, QEMU and the crypto/Foreign Runtime/logging packages named in integration.json."
+  ],
+  "provenance": [
+    {
+      "artifact": "packages/rexxos_umi_ga_v0.1-dev2",
+      "sha256": "668c998f67f42319ad699fed448eb9327df98850a51471e90a3b966342d44f37",
+      "member": "packages/rexxos_umi_ga_v0.1-dev2/README.md",
+      "claim": "Scope, credits, results, findings and limits of dev2."
+    },
+    {
+      "artifact": "packages/rexxos_umi_ga_v0.1-dev2",
+      "sha256": "e1931f9c6f452f566562e2cb8399b99991d57436c7ea20fcc39a541fc2ec5d90",
+      "member": "packages/rexxos_umi_ga_v0.1-dev2/docs/history/README-dev1.1.md",
+      "claim": "dev1.1's README, kept."
+    }
+  ]
+}

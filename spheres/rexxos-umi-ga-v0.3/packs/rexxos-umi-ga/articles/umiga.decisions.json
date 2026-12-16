@@ -1,0 +1,32 @@
+{
+  "kind": "article",
+  "id": "umiga.decisions",
+  "version": "0.3",
+  "sphere": "rexxos-umi-ga",
+  "section": "architecture",
+  "title": "Decisions and their reasons",
+  "summary": "C for hosted tests (direct SysV calls, an independent oracle) and ooRexx for everything estate-facing; umi_mail::parse reused; logical slots in a slot directory; Q31 probabilities; FitnessType selects i64 or IEEE double; refusal codes 18-21; diagnostics only at UP+0x800; NASM reloc-* announcements logged and every relocation verified; template mapped share=off,readonly=on,rom=off. dev2: built-in benchmarks before external modules (no untrusted code before the isolation decision); exact-reproducible doubles (determinism, and a bit-exact reference for SIMD/GPU); 8-byte elements for every element genome; a 1 kHz halt rather than a doorbell (ABI 2 has no parent-to-guest interrupt).",
+  "authority": "project-artifact",
+  "invariants": [
+    "A decision without a stated reason is not settled; challenge it on the merits.",
+    "Crypto in the harness always runs on the Foreign Runtime; the native crypto classes are the estate's degraded mode (OpenSSL withdrawn), never a test fallback.",
+    "A measurement's label must match its timing boundary."
+  ],
+  "procedure": [
+    "Raise a disagreement as a Rasen Falcon request on lane rexxos-umi-ga."
+  ],
+  "provenance": [
+    {
+      "artifact": "packages/rexxos_umi_ga_v0.1-dev2",
+      "sha256": "668c998f67f42319ad699fed448eb9327df98850a51471e90a3b966342d44f37",
+      "member": "packages/rexxos_umi_ga_v0.1-dev2/README.md",
+      "claim": "Decisions with reasons, findings and errors scored."
+    },
+    {
+      "artifact": "packages/rexxos_umi_ga_v0.1-dev2",
+      "sha256": "ac96d7723ea4efb2663cf096751ebe2d77a79f820d8d36448d258f5020618439",
+      "member": "packages/rexxos_umi_ga_v0.1-dev2/docs/formats-dev2.md",
+      "claim": "Contract sections 10 and 11."
+    }
+  ]
+}
