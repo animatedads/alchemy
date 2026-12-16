@@ -1,0 +1,32 @@
+{
+ "kind": "sphere",
+ "id": "rexxos-umi-guest-bundles",
+ "version": "0.1-dev2",
+ "title": "µMI guest bundles: six guests, pinned templates, the frozen qemu-umi (rexxos_umi_guest_bundles v0.1-dev2)",
+ "access_policy": "rexxos-umi-guest-bundles-access",
+ "inherits_services_from": [
+  "oorexx"
+ ],
+ "purpose": "The µMI guests the grid emulator parent runs, published so Autobuild can run the µMI tests. Architecture: Tom Dyer. Package and tooling: Claude (Opus 5.5). Guests: ChatGPT, Muse, Grok, the GA chat; cREXX by Adrian Sutherland and contributors.",
+ "start_here": [
+  "bnd.use",
+  "bnd.grid",
+  "bnd.guests",
+  "bnd.qemu",
+  "bnd.next"
+ ],
+ "sections": [
+  {
+   "id": "use",
+   "title": "Use"
+  },
+  {
+   "id": "model",
+   "title": "Model"
+  },
+  {
+   "id": "next",
+   "title": "Next"
+  }
+ ]
+}

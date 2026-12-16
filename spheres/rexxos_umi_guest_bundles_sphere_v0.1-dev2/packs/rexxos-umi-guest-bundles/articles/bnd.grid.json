@@ -1,0 +1,37 @@
+{
+ "kind": "article",
+ "id": "bnd.grid",
+ "sphere": "rexxos-umi-guest-bundles",
+ "version": "0.1-dev2",
+ "title": "How the grid emulator uses it",
+ "section": "use",
+ "summary": "rexxos_grid_emulator dev44 tests/run_tests.sh looks for packages/rexxos_umi_guest_bundles dev2, else dev1, runs bin/umi-bundles.rex into its work folder, and exports GRID_UMI_BANK, JAVA, PYTHON, RUST, GA and CREXX_BUNDLE from it wherever they are not already given, and GRID_UMI_QEMU as this package qemu-umi unless given. The SeaBIOS (-kernel) boot uses the system qemu-system-x86_64 or GRID_UMI_QEMU. Before dev44 Autobuild SKIPped every µMI test for want of the bundles; dev44 part A ran them all with no SKIP: unit_umi_bank 14/14 (SeaBIOS) and 14/14 (BIOS 3), unit_umi_mixed 21/21, unit_umi_ga 19/19, unit_umi_crexx 8/8.",
+ "authority": "architecture Tom Dyer; package, bin/umi-bundles.rex and tests Claude (Opus 5.5), grid chat; guests by their owners, unchanged",
+ "invariants": [
+  "Variables that are given win",
+  "No µMI test SKIPs where this package and a QEMU are present"
+ ],
+ "procedure": [
+  "GRID_PART=A sh packages/rexxos_grid_emulator_v0.1-dev44/tests/run_tests.sh"
+ ],
+ "provenance": [
+  {
+   "artifact": "packages/rexxos_umi_guest_bundles_v0.1-dev2/bin/umi-bundles.rex",
+   "sha256": "ad9ff8650d42dcac11ef6fb915e09e9816056c6d4dcda4e2df66a27e93696e97",
+   "claim": "called by run_tests.sh"
+  },
+  {
+   "artifact": "packages/rexxos_umi_guest_bundles_v0.1-dev2/README.md",
+   "sha256": "8fc3b0e5d899003dad546932ce19cb36b343f3fdeda12f9ac55af928e23a4998",
+   "claim": "use"
+  }
+ ],
+ "related": [
+  "bnd.use",
+  "bnd.qemu"
+ ],
+ "qualification_boundaries": {
+  "status": "dev2 Autobuild PASS 20261216T123233Z-e957aab02d4f-a8217a6f (20261216T123056Z-CLAUDE-umi-guest-bundles-dev2-qemu-a1f229); dev1 Autobuild PASS 20261216T123014Z-ff610c07c48d-04df9235",
+  "field": "guest files as delivered; templates rebuilt, never shipped"
+ }
+}

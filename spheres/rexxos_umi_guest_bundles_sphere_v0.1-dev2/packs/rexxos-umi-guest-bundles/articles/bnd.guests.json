@@ -1,0 +1,61 @@
+{
+ "kind": "article",
+ "id": "bnd.guests",
+ "sphere": "rexxos-umi-guest-bundles",
+ "version": "0.1-dev2",
+ "title": "The six guests and who wrote them",
+ "section": "model",
+ "summary": "bank: ChatGPT native ooRexx µMI (Standard 16/40 bank commissioning, UMIWIRE1). java: Muse Java and NetRexx µMI dev14 (dev28 not yet: it declares one export in responses with none, REQ-00012079). python: ChatGPT CPython µMI with its licences. rust: Grok Rust witness (rust-umi.zip). ga: the GA chat (Claude, lane rexxos-umi-ga) GA µMI from rexxos_umi_ga v0.1-dev1.1, with ga_host as the oracle. crexx: ChatGPT cREXX µMI adapter (rexxos_crexx_umi v0.1-dev1) over cREXX by Adrian Sutherland and contributors (MIT), RXBIN 008 fixtures. Each folder keeps the README its owner delivered.",
+ "authority": "architecture Tom Dyer; package, bin/umi-bundles.rex and tests Claude (Opus 5.5), grid chat; guests by their owners, unchanged",
+ "invariants": [
+  "Every guest is credited to its owner",
+  "Each folder keeps its owner README and licence"
+ ],
+ "procedure": [
+  "Read the README credits and licence table"
+ ],
+ "provenance": [
+  {
+   "artifact": "packages/rexxos_umi_guest_bundles_v0.1-dev2/bank/guest.elf",
+   "sha256": "b16596fd55457392595dc0ec4b6ae0d3c09b659f1adccee645bba522b06a44a2",
+   "claim": "ooRexx guest"
+  },
+  {
+   "artifact": "packages/rexxos_umi_guest_bundles_v0.1-dev2/java/guest.elf",
+   "sha256": "a4c627bab74b27ec424ca6050448db527420ba724c12c1b3d27fa9835a977ead",
+   "claim": "Java guest"
+  },
+  {
+   "artifact": "packages/rexxos_umi_guest_bundles_v0.1-dev2/python/python-guest.bin",
+   "sha256": "486b0a6b644266223ff86530ff98f217b459d538e5d1d8f6e8ff4947d339817d",
+   "claim": "CPython guest"
+  },
+  {
+   "artifact": "packages/rexxos_umi_guest_bundles_v0.1-dev2/rust/guest.elf64",
+   "sha256": "38431d84eef01ef2a022dce2e26917f12fd6d1a2ccdcd9a8a7cff9eeee996d9b",
+   "claim": "Rust witness"
+  },
+  {
+   "artifact": "packages/rexxos_umi_guest_bundles_v0.1-dev2/ga/ga_umi.bin",
+   "sha256": "ca445e1c6bd3639983a8f9db6be900b6faa3b2bd1eb0b5faf6408a51db9e274d",
+   "claim": "GA guest"
+  },
+  {
+   "artifact": "packages/rexxos_umi_guest_bundles_v0.1-dev2/crexx/guest.bin",
+   "sha256": "f2e73f56c5c5f0ee60bfa1e8e82b9e653923fbc5475a9e2fb870dbd7a01cf217",
+   "claim": "cREXX guest"
+  },
+  {
+   "artifact": "packages/rexxos_umi_guest_bundles_v0.1-dev2/README.md",
+   "sha256": "8fc3b0e5d899003dad546932ce19cb36b343f3fdeda12f9ac55af928e23a4998",
+   "claim": "credits and licence table"
+  }
+ ],
+ "related": [
+  "bnd.use"
+ ],
+ "qualification_boundaries": {
+  "status": "dev2 Autobuild PASS 20261216T123233Z-e957aab02d4f-a8217a6f (20261216T123056Z-CLAUDE-umi-guest-bundles-dev2-qemu-a1f229); dev1 Autobuild PASS 20261216T123014Z-ff610c07c48d-04df9235",
+  "field": "guest files as delivered; templates rebuilt, never shipped"
+ }
+}

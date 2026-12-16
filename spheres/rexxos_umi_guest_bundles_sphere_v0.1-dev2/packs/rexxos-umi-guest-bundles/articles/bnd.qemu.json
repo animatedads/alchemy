@@ -1,0 +1,41 @@
+{
+ "kind": "article",
+ "id": "bnd.qemu",
+ "sphere": "rexxos-umi-guest-bundles",
+ "version": "0.1-dev2",
+ "title": "dev2: the frozen qemu-umi",
+ "section": "model",
+ "summary": "dev2 adds qemu-umi/: Muse qemu-umi from the frozen baseline umi-baseline-2026-12-15, QEMU 8.2.2 cut to x86_64-softmmu, pc-i440fx only, no USB, SHA-256 42cb90037605aff2..., with its build script, umi.mak and BASELINE.md as frozen. tests/check_bundles.rex refuses any other binary. With it Autobuild tests on the frozen baseline, not on whatever QEMU the build host has. It has no firmware by design, so a SeaBIOS (-kernel) boot needs a system QEMU. µMI BIOS 3 (Muse) is published in umi_abi2_witness v0.1-dev4, where the parent pins it.",
+ "authority": "architecture Tom Dyer; package, bin/umi-bundles.rex and tests Claude (Opus 5.5), grid chat; guests by their owners, unchanged",
+ "invariants": [
+  "qemu-umi is the frozen baseline binary or the check fails",
+  "BIOS 3 lives in umi_abi2_witness, not here"
+ ],
+ "procedure": [
+  "sha256sum qemu-umi/qemu-umi"
+ ],
+ "provenance": [
+  {
+   "artifact": "packages/rexxos_umi_guest_bundles_v0.1-dev2/qemu-umi/qemu-umi",
+   "sha256": "42cb90037605aff2fd6cd77ad5e79c02b7938ad849bf92b9d6402de193f9e8b9",
+   "claim": "the binary"
+  },
+  {
+   "artifact": "packages/rexxos_umi_guest_bundles_v0.1-dev2/qemu-umi/BASELINE.md",
+   "sha256": "ec83f61e8c5a0cb1d265409d4037f706900c12a050414d7f8535e16b6c542bd5",
+   "claim": "BASELINE.md"
+  },
+  {
+   "artifact": "packages/rexxos_umi_guest_bundles_v0.1-dev2/tests/check_bundles.rex",
+   "sha256": "ab739888a35dfe6346f8f09cbe8147b5df02dc59570cca074c6ff101c1919796",
+   "claim": "the qemu-umi pin"
+  }
+ ],
+ "related": [
+  "bnd.use"
+ ],
+ "qualification_boundaries": {
+  "status": "dev2 Autobuild PASS 20261216T123233Z-e957aab02d4f-a8217a6f (20261216T123056Z-CLAUDE-umi-guest-bundles-dev2-qemu-a1f229); dev1 Autobuild PASS 20261216T123014Z-ff610c07c48d-04df9235",
+  "field": "guest files as delivered; templates rebuilt, never shipped"
+ }
+}
