@@ -1,0 +1,30 @@
+import struct
+src=open('make_class.py').read(); exec(src[:src.index("counter_methods=")])
+MD='java/security/MessageDigest'; MAC='javax/crypto/Mac'; SKS='javax/crypto/spec/SecretKeySpec'
+def go(m,f,c,s):
+    code=B(0x03,0x3c)
+    def add(): return B(0x60,0x3c)
+    def loadr(): return B(0x1b)
+    def ldc(v): return B(0x13)+struct.pack('>H',s(v))
+    def digest(algo):
+        return (ldc(algo)+ref(0xb8,m(MD,'getInstance','(Ljava/lang/String;)L'+MD+';'))
+          +ldc('abc')+ref(0xb6,m('java/lang/String','getBytes','()[B'))
+          +ref(0xb6,m(MD,'digest','([B)[B'))+B(0x4d))
+    code+=loadr()+digest('MD5')+B(0x2c,0xbe)+add()
+    code+=loadr()+B(0x2c,0x03,0x33)+B(0x11)+struct.pack('>h',255)+B(0x7e)+add()
+    code+=loadr()+digest('SHA-1')+B(0x2c,0xbe)+add()
+    code+=loadr()+B(0x2c,0x03,0x33)+B(0x11)+struct.pack('>h',255)+B(0x7e)+add()
+    code+=ldc('HmacSHA256')+ref(0xb8,m(MAC,'getInstance','(Ljava/lang/String;)L'+MAC+';'))+B(0x4d)
+    code+=B(0x2c,0xbb)+struct.pack('>H',c(SKS))+B(0x59)
+    code+=ldc('key')+ref(0xb6,m('java/lang/String','getBytes','()[B'))+ldc('HmacSHA256')
+    code+=ref(0xb7,m(SKS,'<init>','([BLjava/lang/String;)V'))
+    code+=ref(0xb6,m(MAC,'init','(Ljava/security/Key;)V'))
+    code+=loadr()+B(0x2c)+ldc('The quick brown fox jumps over the lazy dog')
+    code+=ref(0xb6,m('java/lang/String','getBytes','()[B'))
+    code+=ref(0xb6,m(MAC,'doFinal','([B)[B'))+B(0x4d)
+    code+=B(0x2c,0xbe)+add()
+    code+=loadr()+B(0x2c,0x03,0x33)+B(0x11)+struct.pack('>h',255)+B(0x7e)+add()
+    code+=loadr()+B(0xac)
+    return code
+main=build('Dev33Main',[],[('go','()I',go,6,3)])
+open('Dev33Main.class','wb').write(main); print(len(main),16+144+20+169+32+247)
