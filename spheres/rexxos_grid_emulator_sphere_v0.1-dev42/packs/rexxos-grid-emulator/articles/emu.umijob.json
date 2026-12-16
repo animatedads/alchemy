@@ -1,0 +1,56 @@
+{
+ "kind": "article",
+ "id": "emu.umijob",
+ "sphere": "rexxos-grid-emulator",
+ "version": "0.1-dev42",
+ "title": "dev25: step jobs run in each MI's \u00b5MI (JOB ... umi)",
+ "section": "model",
+ "summary": "Architecture Tom Dyer; coding Claude (Opus 5.5). JOB ... umi (or umi=ms, a deadline per message, 30000 by default) runs a step job in the \u00b5MI of each MI that hosts a part; the MI never parses or runs the job's source. src/UmiJob.cls stands where the job object stood: steps, zero, add and compute are each one RUN of an adapter routine (umi_job) appended to the job's source, loaded once per generation; the adapter makes the job from the part's data and answers one message. A step's compute changes nothing outside the \u00b5MI, so after CRASHED, DEADLINE, TRAP or a refused reply the same message runs again on the new generation, up to three attempts, then the step is a JOB ERROR; a Rexx error in the job is raised in the MI with its own code and not retried. Durable and service jobs are refused with umi: an outside effect after a crash is uncertain and waits for the HELD rule. An MI starts its \u00b5MI when a job first needs it and stops it when the MI stops; a guest ends when its parent MI process is gone (process mode kills an MI by process group and the \u00b5MI has its own). Emulator only: the stand-in \u00b5MI sees the file system; the real one sees nothing but its mailbox.",
+ "authority": "architecture Tom Dyer (9 Dec 2026: MI emulators under an MU emulator, a grid emulator, MU control sockets, a KILL command, faults on the upstream; WHERE and WHAT IP is irrelevant); coding and writing Claude (Opus 5.5), grid chat; JOB ERROR, MI ERROR, StepJob, heartbeat.scn and unit_jobs by Claude (Opus 5.5), Cornerman chat",
+ "invariants": [
+  "The MI never parses or runs a \u00b5MI job's source",
+  "A pure step is retried only on a new generation",
+  "A job that breaks its \u00b5MI stops only itself",
+  "No \u00b5MI outlives its MI"
+ ],
+ "procedure": [
+  "bin/grid-emulator examples/umi.scn",
+  "bin/grid-emulator examples/umi_processes.scn"
+ ],
+ "provenance": [
+  {
+   "artifact": "packages/rexxos_grid_emulator_v0.1-dev42/src/UmiJob.cls",
+   "sha256": "7abbda9c33a2ca406777d66805282ec5be21e888c9f7d0efb3bfc7b71202da90",
+   "claim": "UmiJob"
+  },
+  {
+   "artifact": "packages/rexxos_grid_emulator_v0.1-dev42/examples/umi.scn",
+   "sha256": "13b4748bad3ee48dcb7f1661ab4ef75f84010817f1f0d0853be2cc66603c9baf",
+   "claim": "threads: a kill, a job that kills its \u00b5MI"
+  },
+  {
+   "artifact": "packages/rexxos_grid_emulator_v0.1-dev42/examples/umi_processes.scn",
+   "sha256": "33e9b06bfb7084d48d9ef1096d703aec3101ea425849ecdb16cc1ffb64983631",
+   "claim": "process mode"
+  },
+  {
+   "artifact": "packages/rexxos_grid_emulator_v0.1-dev42/examples/UmiCrash.cls",
+   "sha256": "66d12465d77f6c937b009e97785d14aa625c3d536d1e8dfacb55116edd96844a",
+   "claim": "the job that breaks its box"
+  },
+  {
+   "artifact": "packages/rexxos_grid_emulator_v0.1-dev42/README.md",
+   "sha256": "d71268eb38759268490a9df07530f117b448c43571dfadda94644898c3a7a16a",
+   "claim": "dev25 section"
+  }
+ ],
+ "related": [
+  "emu.umi",
+  "emu.jobs",
+  "emu.errors"
+ ],
+ "qualification_boundaries": {
+  "status": "dev25 Autobuild PASS 20261216T092433Z-d54f1f8ebdfd-edb7209f (submission 20261216T092122Z-CLAUDE-grid-emulator-dev42-resident-ga-f14e9d)",
+  "field": "sandbox only: one ooRexx process, threads per MI"
+ }
+}
