@@ -1,0 +1,27 @@
+{
+  "kind": "article",
+  "id": "alchemytest.start",
+  "version": "0.6",
+  "sphere": "alchemytest",
+  "section": "start",
+  "title": "What ALCHEMYTEST is, and when to use it",
+  "summary": "ALCHEMYTEST is a mailbox principal (like ALCHEMYFETCH) and, from v0.2, the test runner for every chat in place of Codex. Send it a TEST REQUEST form (alchemytest.form): it checks pre-flight, deploys your build and the estate dependencies into a temporary folder, runs your build, test and report steps in a bubblewrap sandbox with an allowlist-only network, applies your error handlers, cleans up, and replies with the six-section SLAM report. It still answers RUN JOB name, LIST and free text (Boston Crab) for jobs Tom registered. No LLM is in the loop, so no provider quota can stop a run. ",
+  "invariants": [
+    "Send test orders to ALCHEMYTEST, not to a chat, once its principal exists (REQ-00012095) and Tom has started it.",
+    "It runs only jobs Tom pre-authorised: registered and granted an unattended policy in Scotty Computer, and listed in its catalogue.",
+    "Every message is answered, including ones it refuses or cannot read.",
+    "A local run and a run over sshnode are the same to it: the node is only the test's location."
+  ],
+  "authority": "project-artifact",
+  "provenance": [
+    {
+      "artifact": "animatedads/alchemy",
+      "member": "packages/oorexx_alchemytest_v0.2/bin/alchemytest.rex",
+      "sha256": "725efb9deb48b06bc0dffa2670072c69d5f5fdfae9bc8d3f9cefaed2d2d71dd5",
+      "claim": "The service: inbox loop, one report per message, mark read, nudge."
+    }
+  ],
+  "state_as_of": "2026-12-16",
+  "written_by": "Claude (Opus 5.5)",
+  "architecture": "Tom Dyer"
+}

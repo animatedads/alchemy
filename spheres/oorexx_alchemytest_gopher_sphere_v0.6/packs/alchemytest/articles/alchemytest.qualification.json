@@ -1,0 +1,25 @@
+{
+  "kind": "article",
+  "id": "alchemytest.qualification",
+  "version": "0.6",
+  "sphere": "alchemytest",
+  "section": "qualification",
+  "title": "v0.1 qualification",
+  "summary": "FIELD (v0.1, 16 Dec 2026, Tom's workstation, ooRexx 5.3.0 beta 17d0d8c): --check-catalogue OK; RUN JOB diskcheck PASS at the terminal and, through the mailbox, REQ-00012107 (structured) and REQ-00012111 (free text, Boston Crab CLEAR), both PASS. FIELD (v0.1r2 with Computer dev12, 16 Dec 2026): Tom installed dev12 beside dev11 and granted umikvm2 preauthorised with register.rex (all seven checks PASS, a 270 MB, 89-file kit pinned as a tree, grant-8b9a1d0e99abc58b). LOCAL (v0.1r3, Claude workspace, ooRexx built from the GitHub mirror head): sh run_tests.sh, 72 checks, all PASS. The suite uses the real Scotty Computer dev12 in a sandbox, including a real preauthorised test kit (PASS with grant, VALID binding and the caller label in Computer's receipt; REFUSED by ROE-PREAUTH once a file is added to its pinned tree), and dev11 for register.rex's 'needs Computer dev12' stop; the real Boston Crab v0.63; a fake Computer for FAIL, TIMEOUT, remote node, missing folder, low disk, JOB_ALREADY_RUNNING and POLICY_BINDING_CHANGED; a fake mailbox; and a clean stop on SIGINT and SIGTERM. The pitfall lint is clean on all five ooRexx files.",
+  "invariants": [
+    "v0.1r2 is LOCAL_PASS until Autobuild writes its receipt; it needs Scotty Computer dev12 published first.",
+    "v0.2 qualification, 16 Dec 2026, Claude's workspace (ooRexx 5.3.0, Computer dev12 real, bubblewrap 0.x, socat): run_tests.sh 92 checks passed (84 + 8 module versions), including ten form runs through a real testbox1 grant. Also run by hand as a non-root user: sandbox PASS, every error case, and a SIGKILL to the job's process group (nothing left running; the next run removed the stale folder). Not tested here: /dev/kvm (absent in the workspace), Tom's workstation."
+  ],
+  "authority": "project-artifact",
+  "provenance": [
+    {
+      "artifact": "animatedads/alchemy",
+      "member": "packages/oorexx_alchemytest_v0.2/tests/test_alchemytest.rex",
+      "sha256": "034df7d1a205858a8cf4439fab005f3e1fb262cd1c0addb6b780fbff4c90d74c",
+      "claim": "The 48 behaviour checks."
+    }
+  ],
+  "state_as_of": "2026-12-16",
+  "written_by": "Claude (Opus 5.5)",
+  "architecture": "Tom Dyer"
+}
