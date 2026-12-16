@@ -1,0 +1,925 @@
+/* UmiNativeHost.cls -- the parent MI's side of a µMI whose guest is ChatGPT's genuine native ooRexx (rexxos_micro_mi
+ * dev37, native commissioning transport v1), not the emulator's Rexx stand-in.  rexxos_grid_emulator v0.1-dev34.
+ *
+ * Architecture: Tom Dyer (15 Dec 2026: "based on dev37 we are at a point where you can effectively spawn the uMI running
+ * the uMI environment when testing, no qemu").  Native interpreter, guest runtime and the transport's wire format:
+ * ChatGPT (REQ-00011821; rexxos_micro_mi v0.1-dev37 commissioning/emulator/README.md, authoritative).  Parent side:
+ * Claude (Opus 5.5).
+ *
+ * Selected with GRID_UMI_GUEST=native; the executable is GRID_UMI_NATIVE (native-emulator.elf), checked against its
+ * pinned SHA-256 before first use.  No fallback: a missing or different executable is an error, never the stand-in.
+ *
+ * What it is: one fresh static ELF child per invocation, in its own network namespace and process group, fed one
+ * UMIIN001 request on stdin; its UMIOUT01 response on stdout judged as hostile input; stderr kept as diagnostics.
+ * What it is not: QEMU, or the production ABI 2 banks; no service exchange (run(sf) jobs are refused), no injected
+ * libraries, no runtime log rings (the job's stdout and stderr stand for JobOutput and JobErrors), no warm reuse.
+ *
+ * The same interface as UmiHost: start, load, run, restart, stop, provide, collect, logs, gen, inv, pid, restarts.
+ * A generation here is an identity the parent gives, not a process: each invocation is a fresh process anyway.
+ */
+::class UmiNativeHost public
+::constant NATIVE_SHA "5af807d28f7185252ead8f91dbcb4bab0e368e5dcf76a2b78451f6a2d7191175"   /* dev37 native-emulator.elf */
+::constant SRC_MAX 1048576
+::constant ARG_MAX 1048576
+::constant RESULT_MAX 8388608
+::constant LOG_MAX 65536
+::constant MSG_MAX 200
+::attribute name get
+::attribute gen get unguarded
+::attribute inv get unguarded
+::attribute pid get unguarded
+::attribute dir get
+::attribute restarts get
+::attribute backend get
+::attribute personality get       /* dev36 */
+::method module_version class
+  return "0.1-dev43"
+::method module_lastChanged class
+  return "2026-12-16"
+::method folder unguarded
+  expose dir
+  return dir
+
+::method init
+  expose name dir gen inv pid restarts loaded logger elf diag lastOut lastLogs backend stopped transport bank personality jars
+  use strict arg name, dir, bulkMb=16, logger=.nil, personality=""
+  /* dev36: the guest's language.  rexx: ChatGPT's native ooRexx (stdio or bank).  java: Muse's Java µMI (bank only,
+     µMI BIOS 3): the job's classes travel with it as input slots, its entry a static int method. */
+  if personality=="" then personality=value("GRID_UMI_PERSONALITY",,"ENVIRONMENT")
+  if personality=="" then personality="rexx"
+  if wordpos(personality, "rexx java python rust ga crexx")=0 then raise syntax 93.900 array("µMI: personality" umiCut(personality, 32) "is not rexx, java, python, rust, ga or crexx")
+  jars=.directory~new
+  gen=0; inv=0; pid=0; restarts=0; loaded=.directory~new; diag=.directory~new; lastOut=.directory~new
+  lastLogs=.directory~new; stopped=.false
+  .UmiHost~nativeCrypto
+  if \SysIsFileDirectory(dir) then call SysMkDir dir
+  transport="stdio"; if value("GRID_UMI_GUEST",,"ENVIRONMENT")=="bank" then transport="bank"
+  if personality\=="rexx" & transport\=="bank" then raise syntax 93.900 array("µMI: the" personality "personality runs only over the banks (GRID_UMI_GUEST=bank)")
+  if transport=="bank" then do      /* dev35: a real QEMU guest per invocation, the frame through the DOWN/UP banks */
+    bank=.UmiNativeHost~bankConfig(personality)    /* raises when anything is missing or not pinned: no fallback */
+    backend="QEMU bank guest" personality bank["guestSha"]~left(16) "accel="bank["accel"] "boot="bank["boot"] bank["qemuSha"]~left(16) "(UMIWIRE1 commissioning transport; not production ABI 2)"
+    if personality=="ga" then backend="QEMU bank guest ga" bank["guestSha"]~left(16) "accel="bank["accel"] "boot=rom" bank["qemuSha"]~left(16) "(mailbox ABI 2 banks, ABI 1 envelopes)"
+  end
+  else do
+    elf=.UmiNativeHost~executable          /* raises when absent or not the pinned binary: no fallback */
+    backend="native-emulator.elf" .UmiNativeHost~executableSha "(rexxos_micro_mi dev37 commissioning transport v1)"
+  end
+
+/* the executable, checked once per process: GRID_UMI_NATIVE, its SHA-256 the pinned one or GRID_UMI_NATIVE_SHA */
+::method executable class
+  expose path sha
+  if var("PATH") then return path
+  p=value("GRID_UMI_NATIVE",,"ENVIRONMENT")
+  if p=="" then raise syntax 93.900 array("µMI native: GRID_UMI_GUEST=native but GRID_UMI_NATIVE names no executable; no fallback to the stand-in")
+  if \SysFileExists(p) then raise syntax 93.900 array("µMI native: no executable" p)
+  want=value("GRID_UMI_NATIVE_SHA",,"ENVIRONMENT"); if want=="" then want=self~NATIVE_SHA
+  .UmiHost~nativeCrypto
+  b=charin(p, 1, stream(p, "c", "query size")); call stream p, "c", "close"
+  sha=umiSha(b)
+  if sha\==want then raise syntax 93.900 array("µMI native:" p "is SHA-256" sha", not" want": not run")
+  path=p
+  return path
+/* dev35: the bank transport's kit, checked once per process.  Every artefact is pinned: the Standard 16/40 bundle Tom
+   supplied (Codex's build of ChatGPT's dev38 candidate, archive aa543a93...), Muse's BIOS 3 ROM when GRID_UMI_BOOT=rom.
+   GRID_UMI_BANK_BUNDLE  the bundle folder (guest.elf, preload-jump.elf, guest-ram-preloaded.bin, bank-profile.txt)
+   GRID_UMI_QEMU         the QEMU executable (stock or Muse's qemu-umi); its SHA-256 is recorded, not pinned
+   GRID_UMI_ACCEL        tcg or kvm, said explicitly: no fallback from one to the other
+   GRID_UMI_BOOT         kernel (preload-jump.elf through the firmware) or rom (Muse's µMI BIOS, GRID_UMI_BIOS)
+   GRID_UMI_FIRMWARE     a firmware folder for -L (kernel boot with qemu-umi), or empty */
+::constant BANK_PINS "guest.elf b16596fd55457392595dc0ec4b6ae0d3c09b659f1adccee645bba522b06a44a2 preload-jump.elf 9451f7328bfa0edcfe7a056a21c4fd7d7a3341d9311d047c26542af04c21f096 guest-ram-preloaded.bin 2a79c7ff79914507e21a4d938e1c23dc966ace27f43ad62fca293804b4b49bea bank-profile.txt 79c048f23acd5cd5266bc5987420419a2824a1dd0c0d9694ef550d7b6b9159da"
+::constant ROM_PIN "724353a403d442e34a33e93f0f4526c07c6a2b5022336a687ab25868c1777260"
+/* dev37: Muse's Java µMI v0.1-dev14 (the Java ME-shaped core: java.lang, java.util, java.io, threads, monitors; it runs
+   job-brought runtimes such as NetRexx's 42 classes): guest.elf64 as delivered, and the 40 MiB template made from it by
+   Muse's make_template.py (dev8's script; here, once; its SHA-256 pinned).  Boot by µMI BIOS 3 only.
+   (dev36 pinned dev8: guest.elf64 3cb378e3..., template f848b6cd....) */
+::constant JAVA_PINS "guest.elf64 686beea4145f48cf283dcc38cd45c7b7f22a37216e4c38ae49da5579cb158d7f guest-ram-preloaded.bin 305cab4560f892465dbccdf34ad5394724036cd9df143f2c4ecd6437ede02397"
+/* dev38: ChatGPT's Python µMI v0.1-dev10: genuine CPython 3.13.5, freestanding, booted by µMI BIOS 3.  The booted BIN as
+   delivered (486b0a6b...), laid at 4 MiB into a 40 MiB zero template as ChatGPT's fixture does (pinned fe17837f...).
+   It needs RDRAND (-cpu max under TCG) and holds its answer until the parent's ACK at DOWN+0x5000 (boot flag 1). */
+/* dev39: the Rust µMI witness (rust-umi.zip, 15 Dec 2026, by Grok): freestanding no_std Rust, the transport checked field by field
+   as in ChatGPT's bank-entry.cpp; its work is fixed: FNV-1a 64 of the request frame, with a job log.  It runs no job
+   code, so the parent can check it: the frame it sent, hashed here, must equal the answer. */
+::constant RUST_PINS "guest.elf64 38431d84eef01ef2a022dce2e26917f12fd6d1a2ccdcd9a8a7cff9eeee996d9b guest-ram-preloaded.bin b3c80fe26dae1b3c3aa57a1ada95fa8b77f2f9842af3edbfdf8afcbb24f305c4"
+::constant PYTHON_PINS "python-guest.bin 486b0a6b644266223ff86530ff98f217b459d538e5d1d8f6e8ff4947d339817d guest-ram-preloaded.bin fe17837f956ac09dc3ac1b8b61861b5d3ef6053c5fa0f7cc2718cf85abec6049"
+/* dev41: the GA µMI (rexxos_umi_ga v0.1-dev1.1; architecture Tom Dyer, specification ChatGPT, engine and guest
+   Claude (Opus 5.5) in the GA chat), built unchanged from the published package here (NASM 2.16.01, g++ 13.3, binutils
+   2.42): preload.bin, the 32 MiB template with the image at 0x400000.  Its image is not byte-reproducible across
+   toolchains (the package says so), so the bundle carries the build and the parent pins it.  ga_host is the package's
+   host engine, the tests' oracle; the parent never runs it. */
+::constant GA_PINS "preload.bin efffcf8f34caf166a5d6149bab0b89135f8f6d2d8d1876dd1ec888f2ebccfa04"
+/* dev43: the cREXX µMI (rexxos_crexx_umi v0.1-dev1; cREXX by Adrian Sutherland and contributors, MIT, upstream develop
+   cdeee3f8, 1.0.0-beta.3, its single-threaded rxlean VM, RXBIN 008, unchanged; the RexxOS guest adapter ChatGPT):
+   artifacts/guest.bin as delivered, laid at 0x400000 in a 40 MiB template as ChatGPT's qualify.py does.  Its
+   commissioning profile: the program field is RXBIN 008 bytes ("cReXx008", at most 256 KiB), no argument, no slots, the
+   main program run, its integer result returned as decimal; hold with the ACK, as the Python guest. */
+::constant CREXX_PINS "guest.bin f2e73f56c5c5f0ee60bfa1e8e82b9e653923fbc5475a9e2fb870dbd7a01cf217 guest-ram-preloaded.bin faafb46faa8b510a8180dbcde8b4b3ebe8c40fb3696a84e01c57da8d139585ed"
+::constant GA_FITNESS "66951bc8b841435147a5ee5655d2c857b5531d196311348738deb2ac7c20dfc8"   /* SHA-256 of "rexxos_umi_ga builtin fitness GA.ONEMAX v1" */
+::method bankConfig class
+  expose bankCfgs
+  use strict arg personality="rexx"
+  if \var("BANKCFGS") then bankCfgs=.directory~new
+  if bankCfgs~hasIndex(personality) then return bankCfgs[personality]
+  .UmiHost~nativeCrypto
+  c=.directory~new
+  if personality=="java" | personality=="python" | personality=="rust" | personality=="ga" | personality=="crexx" then do
+    if personality=="java" then do; ev="GRID_UMI_JAVA_BUNDLE"; pins=self~JAVA_PINS; end
+    else if personality=="crexx" then do; ev="GRID_UMI_CREXX_BUNDLE"; pins=self~CREXX_PINS; end
+    else if personality=="ga" then do; ev="GRID_UMI_GA_BUNDLE"; pins=self~GA_PINS; end
+    else if personality=="rust" then do; ev="GRID_UMI_RUST_BUNDLE"; pins=self~RUST_PINS; end
+    else do; ev="GRID_UMI_PYTHON_BUNDLE"; pins=self~PYTHON_PINS; end
+    d=value(ev,,"ENVIRONMENT")
+    if d=="" | \SysIsFileDirectory(d) then raise syntax 93.900 array("µMI bank:" ev "names no" personality "bundle folder; no fallback")
+    do k=1 to words(pins) by 2
+      f=d"/"word(pins, k)
+      if \SysFileExists(f) then raise syntax 93.900 array("µMI bank: the" personality "bundle has no" word(pins, k))
+      if fileSha(f)\==word(pins, k+1) then raise syntax 93.900 array("µMI bank:" personality word(pins, k) "is not the pinned one; not run")
+    end
+    q=value("GRID_UMI_QEMU",,"ENVIRONMENT"); if q=="" | \SysFileExists(q) then raise syntax 93.900 array("µMI bank: GRID_UMI_QEMU names no QEMU")
+    a=value("GRID_UMI_ACCEL",,"ENVIRONMENT"); if wordpos(a, "tcg kvm")=0 then raise syntax 93.900 array("µMI bank: GRID_UMI_ACCEL must be tcg or kvm, said explicitly")
+    r=value("GRID_UMI_BIOS",,"ENVIRONMENT")
+    if \SysFileExists(r) then raise syntax 93.900 array("µMI bank: the" personality "personality boots only by µMI BIOS 3: GRID_UMI_BIOS")
+    if fileSha(r)\==self~ROM_PIN then raise syntax 93.900 array("µMI bank:" r "is not Muse's BIOS 3 ROM (724353a4...); not run")
+    c["bundle"]=d; c["ram"]=40; c["heap"]=1; c["qemu"]=q; c["qemuSha"]=fileSha(q); c["accel"]=a; c["boot"]="rom"; c["rom"]=r
+    c["firmware"]=""; c["guestSha"]=word(pins, 2)
+    c["hold"]=0; c["cpu"]=""
+    if personality=="python" then do; c["hold"]=1; c["cpu"]="max"; end     /* the ACK; RDRAND */
+    if personality=="crexx" then do; c["hold"]=1; c["cpu"]="max"; end      /* dev43: the ACK, as ChatGPT's qualify.py */
+    if personality=="ga" then c["ram"]=32
+    bankCfgs[personality]=c
+    return c
+  end
+  d=value("GRID_UMI_BANK_BUNDLE",,"ENVIRONMENT")
+  if d=="" | \SysIsFileDirectory(d) then raise syntax 93.900 array("µMI bank: GRID_UMI_BANK_BUNDLE names no bundle folder; no fallback")
+  pins=self~BANK_PINS
+  do k=1 to words(pins) by 2
+    f=d"/"word(pins, k)
+    if \SysFileExists(f) then raise syntax 93.900 array("µMI bank: the bundle has no" word(pins, k))
+    if fileSha(f)\==word(pins, k+1) then raise syntax 93.900 array("µMI bank:" word(pins, k) "is not the pinned one; not run")
+  end
+  pf=d"/bank-profile.txt"; tag=linein(pf); ram=linein(pf); heap=linein(pf); call stream pf, "c", "close"
+  if tag\=="UMIBUNDLE1" | \datatype(ram, "W") | \datatype(heap, "W") then raise syntax 93.900 array("µMI bank: bank-profile.txt is not UMIBUNDLE1 RAM HEAP")
+  q=value("GRID_UMI_QEMU",,"ENVIRONMENT"); if q=="" then raise syntax 93.900 array("µMI bank: GRID_UMI_QEMU names no QEMU")
+  if \SysFileExists(q) then raise syntax 93.900 array("µMI bank: no QEMU" q)
+  a=value("GRID_UMI_ACCEL",,"ENVIRONMENT"); if wordpos(a, "tcg kvm")=0 then raise syntax 93.900 array("µMI bank: GRID_UMI_ACCEL must be tcg or kvm, said explicitly")
+  b=value("GRID_UMI_BOOT",,"ENVIRONMENT"); if b=="" then b="kernel"
+  if wordpos(b, "kernel rom")=0 then raise syntax 93.900 array("µMI bank: GRID_UMI_BOOT must be kernel or rom")
+  if b=="rom" then do
+    r=value("GRID_UMI_BIOS",,"ENVIRONMENT")
+    if \SysFileExists(r) then raise syntax 93.900 array("µMI bank: GRID_UMI_BOOT=rom needs GRID_UMI_BIOS")
+    if fileSha(r)\==self~ROM_PIN then raise syntax 93.900 array("µMI bank:" r "is not Muse's BIOS 3 ROM (724353a4...); not run")
+    c["rom"]=r
+  end
+  c["bundle"]=d; c["ram"]=ram; c["heap"]=heap; c["qemu"]=q; c["qemuSha"]=fileSha(q); c["accel"]=a; c["boot"]=b
+  c["firmware"]=value("GRID_UMI_FIRMWARE",,"ENVIRONMENT"); c["guestSha"]=word(pins, 2)
+  c["hold"]=0; c["cpu"]=""
+  bankCfgs[personality]=c
+  return c
+/* dev40: a host-wide limit on QEMU guests running at once.  Twelve guests on two CPUs starved a Python guest calibrating
+   its TSC (QEMU exit 49, in about half the runs here; Muse saw it under a 1.5-CPU quota), and UmiJobs had to run the item
+   again.  Each bank guest now takes one of N slot locks (flock on DIR/slot.K, held by the guest's own shell and QEMU,
+   so the kernel releases it when they end, however they end) before QEMU starts; the job's deadline starts when the slot
+   is taken.
+   GRID_UMI_MAX_GUESTS   N; 0 = no limit (dev39's behaviour); unset = one per CPU this process may use (nproc), and no
+                         more than the cgroup CPU quota (cpu.max), at least 1
+   GRID_UMI_SLOT_DIR     the lock folder, shared by every parent that should share the limit; default
+                         /tmp/grid-umi-slots-UID (per user: a lock file another user made is not ours to open)
+   GRID_UMI_SLOT_WAIT    seconds a guest may wait for a slot before it is refused (default 600) */
+::method guestSlots class
+  expose slots
+  if var("SLOTS") then return slots
+  g=.directory~new
+  n=value("GRID_UMI_MAX_GUESTS",,"ENVIRONMENT")
+  if n\=="" then do
+    if \datatype(n, "W") | n<0 then raise syntax 93.900 array("µMI bank: GRID_UMI_MAX_GUESTS must be a whole number, 0 for no limit")
+    g["why"]="GRID_UMI_MAX_GUESTS"
+  end
+  else do
+    address system "nproc" with output stem o. error stem e.
+    n=1; if o.0>0 then if datatype(o.1~strip, "W") then n=o.1~strip
+    g["why"]="nproc" n
+    q="/sys/fs/cgroup/cpu.max"
+    if SysFileExists(q) then do
+      parse value linein(q) with quota period .; call stream q, "c", "close"
+      if datatype(quota, "W") & datatype(period, "W") then if period>0 then do
+        c=max(1, quota % period); if c<n then do; n=c; g["why"]="cgroup cpu.max" quota period; end
+      end
+    end
+    n=max(1, n)
+  end
+  g["n"]=n
+  w=value("GRID_UMI_SLOT_WAIT",,"ENVIRONMENT"); if w=="" then w=600
+  if \datatype(w, "N") | w<=0 then raise syntax 93.900 array("µMI bank: GRID_UMI_SLOT_WAIT must be a positive number of seconds")
+  g["wait"]=w
+  d=value("GRID_UMI_SLOT_DIR",,"ENVIRONMENT")
+  if n>0 then do
+    address system "command -v flock" with output stem o. error stem e.
+    if rc<>0 then raise syntax 93.900 array("µMI bank: the guest limit needs flock (util-linux); GRID_UMI_MAX_GUESTS=0 turns the limit off")
+    if d=="" then do
+      address system "id -u" with output stem o. error stem e.
+      d="/tmp/grid-umi-slots-"o.1~strip
+    end
+    address system "umask 077; mkdir -p --" umiQuote(d) with output stem o. error stem e.
+    if \SysIsFileDirectory(d) then raise syntax 93.900 array("µMI bank: cannot make the guest slot folder" d)
+  end
+  g["dir"]=d
+  slots=g
+  return slots
+::method executableSha class
+  expose sha
+  return sha~left(16)
+::method forget class          /* tests: take GRID_UMI_NATIVE, GRID_UMI_NATIVE_SHA and the bank settings again */
+  expose path sha bankCfgs slots
+  drop path sha bankCfgs slots
+
+::method say private
+  expose logger name gen
+  use strict arg text
+  if logger==.nil then .error~lineout(time("L") "UMI" name "gen" gen":" text)
+  else if logger~hasMethod("LOG") then logger~log("UMI gen" gen":" text)
+  else logger~say(name, "", "UMI gen" gen":" text)
+
+::method provide
+  expose provision
+  use strict arg provision
+  return self
+::method provision unguarded
+  expose provision
+  if \var("PROVISION") then return .nil
+  return provision
+
+::method start
+  expose gen inv loaded lastOut lastLogs backend dir transport personality
+  gen+=1; inv=0; loaded=.directory~new; lastOut=.directory~new; lastLogs=.directory~new
+  call umiScrub dir
+  if transport=="bank" & personality=="ga" & value("GRID_UMI_RESIDENT",,"ENVIRONMENT")\=="0" then self~say("native µMI:" backend", one resident guest per generation, frozen between invocations (dev42)")
+  else if transport=="bank" then self~say("native µMI: a fresh" backend "guest per invocation, its own DOWN/UP banks")
+  else self~say("native µMI: a fresh" backend "child per invocation, in its own network namespace")
+  return gen
+::method alive unguarded
+  expose stopped
+  return \stopped
+::method restart
+  expose pid gen diag restarts lastLogs
+  use strict arg reason
+  old=gen
+  if pid>0 then do; ignore=SysKill(-pid, 9); ignore=SysKill(pid, 9); end
+  diag[old]=reason || "0a"x || lastLogs["JobErrors"]
+  self~say("native µMI generation" old "ended by the parent ("reason")")
+  restarts+=1
+  if self~stopped then return .false
+  return self~start
+::method diagnostics
+  expose diag
+  use strict arg g
+  return diag[g]
+::method stop unguarded
+  expose pid stopped
+  stopped=.true
+  if pid>0 then do; ignore=SysKill(-pid, 9); ignore=SysKill(pid, 9); end
+  pid=0
+::method stopped unguarded
+  expose stopped
+  return stopped
+
+::method lastFrame unguarded      /* dev39 */
+  expose lastFrame
+  if \var("LASTFRAME") then return ""
+  return lastFrame
+::method load
+  expose loaded personality jars
+  use strict arg source
+  if source~length=0 then raise syntax 93.900 array("µMI LOAD: a package is never empty")
+  sha=umiSha(source)
+  /* dev36: a Java job's code is a class bundle, UMIJAR1: "UMIJAR1" LF then, for each class, its name LF its length LF
+     its bytes.  Each class goes to the guest as an input slot; nothing of the job is built into the guest. */
+  if personality=="java" then jars[sha]=umiJar(source)
+  if personality=="crexx" then do                       /* dev43: an RXBIN 008 module, checked before it is kept */
+    if source~left(8)\=="cReXx008" then raise syntax 93.900 array("µMI LOAD: a cREXX package is an RXBIN 008 module (cReXx008)")
+    if source~length>262144 then raise syntax 93.900 array("µMI LOAD: an RXBIN module of" source~length "bytes: more than 256 KiB")
+  end
+  loaded[sha]=source             /* LOAD and RUN go to the child together: there is no child between invocations */
+  return sha
+
+::method run
+  expose loaded gen inv provision dir pid elf lastOut lastLogs transport personality jars lastFrame
+  use strict arg sha, entry, job, step, attempt, args, deadlineMs, keys="", handler=.nil
+  numeric digits 24
+  if \umiToken(entry) | \umiToken(job) | \umiCanonical(step) | \umiCanonical(attempt) | attempt=0 | \umiCanonical(deadlineMs) | deadlineMs=0 | \umiKeys(keys) then
+    return .UmiResult~new("REFUSED", "", "bad entry, job, step, attempt, deadline or keys", "", gen, 0)
+  if entry~verify("abcdefghijklmnopqrstuvwxyzABCDEFGHIJKLMNOPQRSTUVWXYZ0123456789_.!?")>0 then
+    return .UmiResult~new("REFUSED", "", "entry" entry "is not a routine or method name", "", gen, 0)
+  if handler\==.nil then return .UmiResult~new("REFUSED", "", "native commissioning transport v1 has no service exchange: a run(sf) job cannot run here", "", gen, 0)
+  if \loaded~hasIndex(sha) then return .UmiResult~new("REFUSED", "", "package not loaded in this generation", "", gen, 0)
+  slots=.array~new
+  if var("PROVISION") then if provision\==.nil then do
+    if provision~hasLibraries then return .UmiResult~new("REFUSED", "", "native commissioning transport v1 injects no libraries", "", gen, 0)
+    slots=provision~slotList
+  end
+  if personality=="ga" then do
+    if slots~items>0 then return .UmiResult~new("REFUSED", "", "the GA personality takes no provision slots: its slots are in the job (GADR)", "", gen, 0)
+    return self~gaRun(entry, job, step, attempt, args~string, deadlineMs)
+  end
+  if personality=="python" then do
+    /* dev38: Python: the job's source as sent, ChatGPT's guest calls main(arg, slots); an entry other than main gets
+       a main that calls it.  The argument goes as its bytes. */
+    if entry~verify("abcdefghijklmnopqrstuvwxyzABCDEFGHIJKLMNOPQRSTUVWXYZ0123456789_")>0 then
+      return .UmiResult~new("REFUSED", "", "entry" entry "is not a Python function name", "", gen, 0)
+    program=loaded[sha]
+    if entry\=="main" then program=program || "0a"x || "def main(a, s):" || "0a"x || "    return" entry"(a, s)" || "0a"x
+    argument=args~string
+  end
+  else if personality=="crexx" then do
+    /* dev43: the commissioning profile runs the module's main program, with no argument and no slots; a named
+       procedure with typed by-value arguments is the next gate (ChatGPT's README), so anything else is refused here */
+    if entry\=="main" then return .UmiResult~new("REFUSED", "", "the cREXX commissioning profile runs main only, not" entry, "", gen, 0)
+    if args~string\=="" then return .UmiResult~new("REFUSED", "", "the cREXX commissioning profile takes no argument", "", gen, 0)
+    if slots~items>0 then return .UmiResult~new("REFUSED", "", "the cREXX commissioning profile takes no slots", "", gen, 0)
+    program=loaded[sha]; argument=""
+  end
+  else if personality=="rust" then do
+    /* dev39: Rust: no job code runs; the source names the job, the argument goes as its bytes */
+    program=entry; argument=args~string
+  end
+  else if personality=="java" then do
+    /* dev36: Java: the program is "method arg" (Muse's guest: a static method, one int argument or none); the job's
+       classes are input slots ahead of the provision's */
+    a=args~string~strip
+    if a\=="" & \datatype(a, "W") then return .UmiResult~new("REFUSED", "", "a Java job's argument is one whole number or none", "", gen, 0)
+    if entry~verify("abcdefghijklmnopqrstuvwxyzABCDEFGHIJKLMNOPQRSTUVWXYZ0123456789_")>0 then
+      return .UmiResult~new("REFUSED", "", "entry" entry "is not a Java method name", "", gen, 0)
+    cl=.array~new
+    do k over jars[sha]; d=.directory~new; d["name"]=k[1]; d["kind"]="INPUT"; d["cap"]=k[2]~length; d["bytes"]=k[2]; cl~append(d); end
+    do s over slots; cl~append(s); end
+    slots=cl
+    program=entry; if a\=="" then program=entry a
+    argument=""
+  end
+  else do
+  /* the program: line 1 dispatches to the entry routine (it takes the blank line the parent left for the main
+     program, so error line numbers still match), then the package, then the .umifiles/.umilog adapter */
+  src=loaded[sha]
+  disp='.local["UMIFILES"]=.UmiNativeFiles~new; .local["UMILOG"]=.UmiNativeLog~new;' ,
+       'parse arg umi_j "0a"x umi_s "0a"x umi_a; return' entry'(umi_a, umi_j, umi_s)'
+  if src~left(1)=="0a"x then program=disp || src; else program=disp || "0a"x || src
+  program=program || "0a"x || .UmiNativeHost~adapter
+  argument=job || "0a"x || step || "0a"x || args~string
+  end
+  if program~length>self~SRC_MAX | argument~length>self~ARG_MAX then
+    return .UmiResult~new("REFUSED", "", "program" program~length "or argument" argument~length "bytes: more than 1 MiB (transport v1)", "", gen, 0)
+  inv+=1; g=gen; i=inv
+  /* dev35: over the banks each invocation boots its own guest: one fresh identity serves as the boot generation, the
+     header's sequence, generation and invocation, and the frame's generation and invocation, as in ChatGPT's driver */
+  if transport=="bank" then do; g=gen*1000000+inv; i=g; end
+  req=.mutablebuffer~new
+  req~append("UMIIN001", le(g, 8), le(i, 8), le(utcMicros(), 8), le(program~length, 4), le(argument~length, 4), le(slots~items, 4), le(0, 4))
+  req~append(program, argument)
+  do s over slots
+    k=wordpos(s["kind"], "INPUT WORK OUTPUT")
+    req~append(le(k, 4), le(s["name"]~length, 4), le(s["cap"], 4), le(s["bytes"]~length, 4), s["name"], s["bytes"])
+  end
+  rq=dir"/nreq."g"."i; rs=dir"/nresp."g"."i; er=dir"/nerr."g"."i; rcf=dir"/nrc."g"."i; pf=dir"/npid."g"."i
+  if transport=="bank" then do
+    req~append("a5"x)                                    /* the bank frame's final byte (ChatGPT's dev38 entry) */
+    lastFrame=req~string                                 /* dev39: what was sent, for a witness that answers about it */
+    x=self~bankExchange(req~string, g, deadlineMs)
+    if x["status"]=="STOPPED" then return .UmiResult~new("STOPPED", "", "the µMI was stopped by its MI", "", g, i)
+    if x["status"]=="DEADLINE" then do
+      ignore=self~restart("deadline" deadlineMs "ms passed in invocation" i)
+      return .UmiResult~new("DEADLINE", "", x["msg"], "", g, i)
+    end
+    if x["status"]=="REFUSED" then return self~refuse(x["msg"], g, i)
+    call umiPublish er, x["log"]
+    if x["rc"]\=="0" then do                    /* QEMU or the guest failed: its own last word, from the QEMU log */
+      lw=x["log"]~strip("T", "0a"x); lw=lw~substr(lw~lastPos("0a"x)+1)~translate("  ", "0d0a"x)
+      m=x["rc"]":" lw~substr(1, min(160, lw~length))
+      lastLogs["JobErrors"]=x["log"]; ignore=self~restart(m)
+      return .UmiResult~new("CRASHED", "", m, "", g, i)
+    end
+    r=self~judge(x["frame"], er, x["rc"], slots, g, i, x["t0"])
+    call SysFileDelete er; call SysFileDelete x["frame"]
+    if r~status\=="CRASHED" & r~status\=="REFUSED" then address system "rm -rf --" umiQuote(x["dir"])   /* kept after a fault, as evidence */
+    return r
+  end
+  call umiPublish rq, req~string
+  inner="echo $$ >" umiQuote(pf)"; " umiQuote(elf) "<" umiQuote(rq) ">" umiQuote(rs) "2>" umiQuote(er)"; echo $? >" umiQuote(rcf".tmp")"; mv" umiQuote(rcf".tmp") umiQuote(rcf)
+  address system "setsid unshare -rn sh -c" umiQuote(inner) "</dev/null >/dev/null 2>&1 &"
+  t0=time("E"); pid=0
+  do forever
+    if pid=0 then if SysFileExists(pf) then do; p=linein(pf); call stream pf, "c", "close"; if datatype(p, "W") then pid=p; end
+    if SysFileExists(rcf) then leave
+    if self~stopped then do; if pid>0 then ignore=SysKill(-pid, 9); pid=0; return .UmiResult~new("STOPPED", "", "the µMI was stopped by its MI", "", g, i); end
+    if (time("E")-t0)*1000>deadlineMs then do
+      if pid>0 then do; ignore=SysKill(-pid, 9); ignore=SysKill(pid, 9); end
+      do 200 until SysFileExists(rcf); call SysSleep 0.01; end
+      lastLogs["JobErrors"]=umiTail(er, 2000); pid=0
+      ignore=self~restart("deadline" deadlineMs "ms passed in invocation" i)
+      return .UmiResult~new("DEADLINE", "", "no reply within" deadlineMs "ms: the child's process group killed by the parent", "", g, i)
+    end
+    call SysSleep 0.005
+  end
+  pid=0
+  rc=linein(rcf); call stream rcf, "c", "close"
+  r=self~judge(rs, er, rc~strip, slots, g, i, t0)
+  do f over .array~of(rq, rs, er, rcf, pf); call SysFileDelete f; end      /* the invocation's files go with it */
+  return r
+
+/* dev35: one invocation through a fresh QEMU guest and its own DOWN/UP banks (ChatGPT's dev38 commissioning layout:
+   boot UMIBNK01 at DOWN+0, readiness UMIBRD01 at UP+0, run header at +0x1000 with its sequence word written last,
+   UMIWIRE1 envelope at +0x2000, the frame in bulk at +0x200000), flag 0: the guest exits as soon as it has answered.
+   DOWN is read back before the sequence word goes in.  UP is read only after QEMU has exited, once, bounds first. */
+::constant BANK 16777216
+::constant BULK 2097152
+::method bankExchange private
+  expose bank dir pid
+  use strict arg frame, id, deadlineMs
+  numeric digits 24
+  x=.directory~new; x["t0"]=time("E")
+  if frame~length>8388608 then do; x["status"]="REFUSED"; x["msg"]="frame of" frame~length "bytes: more than the 8 MiB bulk"; return x; end
+  bd=dir"/bank."id; x["dir"]=bd
+  address system "umask 077; rm -rf --" umiQuote(bd) "&& mkdir --" umiQuote(bd) "&& truncate -s" self~BANK umiQuote(bd"/down.bin") umiQuote(bd"/up.bin")
+  down=bd"/down.bin"; up=bd"/up.bin"
+  hold=bank["hold"]                                      /* dev38: 1 = the guest holds its answer until the ACK */
+  call bankPoke down, 0, "UMIBNK01" || le(id, 8) || le(self~BANK, 8) || le(hold, 8)
+  ram=bank["ram"]
+  cmd=umiQuote(bank["qemu"])
+  if bank["firmware"]\=="" then cmd=cmd "-L" umiQuote(bank["firmware"])
+  cmd=cmd "-machine pc,accel="bank["accel"]",memory-backend=ram -m" ram"M,slots=2,maxmem=2G -smp 1 -nodefaults -display none -no-reboot -nic none" ,
+    "-object memory-backend-file,id=ram,size="ram"M,mem-path="bank["bundle"]"/guest-ram-preloaded.bin,share=off,prealloc=off,readonly=on,rom=off" ,
+    "-object memory-backend-file,id=down,mem-path="down",size=16M,share=on,readonly=on,rom=on -device pc-dimm,id=d0,memdev=down,addr=0x100000000" ,
+    "-object memory-backend-file,id=up,mem-path="up",size=16M,share=on -device pc-dimm,id=d1,memdev=up,addr=0x101000000" ,
+    "-device isa-debug-exit,iobase=0xf4,iosize=0x04 -serial none -monitor none"
+  if bank["cpu"]\=="" then cmd=cmd "-cpu" bank["cpu"]          /* dev38: Python needs RDRAND */
+  if bank["boot"]=="rom" then cmd=cmd "-bios" umiQuote(bank["rom"]) "-global apic-common.vapic=off"
+  else cmd=cmd "-kernel" umiQuote(bank["bundle"]"/preload-jump.elf")
+  pf=bd"/qemu.pid"; ef=bd"/exit"; lg=bd"/qemu.log"; sf=bd"/slot"
+  gs=.UmiNativeHost~guestSlots
+  take=slotTake(gs, sf)                      /* dev40: one of N slot locks first, held on fd 9 by this shell and QEMU */
+  if take\=="" then phase="slot"; else phase="ready"
+  inner="echo $$ >" umiQuote(pf)";" take cmd ">" umiQuote(lg) "2>&1; echo $? >" umiQuote(ef".tmp")"; mv" umiQuote(ef".tmp") umiQuote(ef)
+  address system "setsid sh -c" umiQuote(inner) "</dev/null >/dev/null 2>&1 &"
+  pid=0; ts=time("E")
+  do forever
+    if pid=0 then if SysFileExists(pf) then do; p=linein(pf); call stream pf, "c", "close"; if datatype(p, "W") then pid=p; end
+    if SysFileExists(ef) then leave
+    if self~stopped then do; call bankKill pid; pid=0; x["status"]="STOPPED"; return x; end
+    if phase=="slot" then do
+      if SysFileExists(sf) then do
+        k=linein(sf); call stream sf, "c", "close"
+        x["slot"]=k; x["slotWait"]=format(time("E")-ts, , 3); x["t0"]=time("E"); phase="ready"   /* the deadline starts now */
+      end
+      else if time("E")-ts>gs["wait"] then do
+        call bankKill pid; pid=0
+        x["status"]="DEADLINE"; x["msg"]="no guest slot within" gs["wait"] "s: all" gs["n"] "slots in" gs["dir"] "were held"; return x
+      end
+      call SysSleep 0.01; iterate
+    end
+    if (time("E")-x["t0"])*1000>deadlineMs then do
+      call bankKill pid; pid=0
+      x["status"]="DEADLINE"; x["msg"]="no answer within" deadlineMs "ms ("phase"): the QEMU guest's process group killed by the parent"; return x
+    end
+    if phase=="ready" then if bankPeek(up, 0, 24)=="UMIBRD01" || le(id, 8) || le(1, 8) then do
+      /* the guest is waiting: the frame, its envelope, the header's fields; read back; the sequence word last */
+      call bankPoke down, self~BULK, frame
+      env="UMIWIRE1" || le(frame~length, 4) || le(0, 4)
+      call bankPoke down, 8192, env
+      hdr=le(id, 8) || le(id, 8) || le(16, 4) || copies("00"x, 36)
+      call bankPoke down, 4104, hdr
+      if bankPeek(down, self~BULK, frame~length)\==frame | bankPeek(down, 8192, 16)\==env | bankPeek(down, 4104, 56)\==hdr then do
+        call bankKill pid; pid=0; x["status"]="REFUSED"; x["msg"]="DOWN did not read back as written: not published"; return x
+      end
+      call bankPoke down, 4096, le(id, 8)
+      phase="answer"
+    end
+    /* dev38: a holding guest has published its answer (a hint, not yet read): the ACK lets it finalise and exit; the
+       answer is read only after QEMU has exited, as for any other guest */
+    if hold=1 then if phase=="answer" then if bankPeek(up, 4096, 8)==le(id, 8) then do
+      call bankPoke down, 20480, le(id, 8); phase="acked"
+    end
+    call SysSleep 0.01
+  end
+  pid=0
+  st=linein(ef); call stream ef, "c", "close"; st=st~strip
+  x["log"]=umiTail(lg, 4000)
+  /* QEMU's isa-debug-exit gives (code<<1)|1: 33 is the guest's success exit; anything else is a fault */
+  if st\=="33" then do
+    x["status"]="OK"; x["rc"]="QEMU exit" st; x["frame"]=bd"/none"
+    /* dev38: what the guest's exit says (QEMU's isa-debug-exit gives code*2+1).  49: the Python guest refused its clock
+       or entropy at boot (it fails closed when TSC calibration is disturbed, e.g. by busy guests on a loaded host,
+       Muse's finding); CRASHED like any fault, so UmiJobs runs the item again on a fresh guest. */
+    if st=="49" then x["rc"]="QEMU exit 49 (the guest refused its clock or entropy at boot)"
+    if st=="35" then x["rc"]="QEMU exit 35 (the guest refused the request or the job)"
+    return x
+  end
+  if phase=="ready" | phase=="slot" then do; x["status"]="REFUSED"; x["msg"]="the guest exited 33 without saying it was ready"; return x; end
+  if hold=1 & phase\=="acked" then do; x["status"]="REFUSED"; x["msg"]="the guest exited 33 before it was acknowledged"; return x; end
+  h=bankPeek(up, 4096, 64)
+  if h\==le(id, 8) || le(id, 8) || le(id, 8) || le(16, 4) || copies("00"x, 36) then do; x["status"]="REFUSED"; x["msg"]="UP run header is not this invocation's"; return x; end
+  e=bankPeek(up, 8192, 16); n=c2d(reverse(e~substr(9, 4)))
+  if e~left(8)\=="UMIWIRE1" | e~right(4)\==le(0, 4) | n<64 | n>8388608 then do; x["status"]="REFUSED"; x["msg"]="UP envelope is not UMIWIRE1 with 64 B to 8 MiB"; return x; end
+  call umiPublish bd"/frame", bankPeek(up, self~BULK, n)                      /* the one snapshot, then judged */
+  x["status"]="OK"; x["rc"]="0"; x["frame"]=bd"/frame"
+  return x
+
+/* the response, read as hostile input: one snapshot; exact header, sizes and identity; every approved output in
+   order and within its capacity; exact EOF.  A child that exits other than 0 is CRASHED whatever it wrote. */
+/* dev41: the GA µMI over the mailbox ABI 2 banks (umi_abi2_witness dev4's layout) with ABI 1 text envelopes, as the GA
+   package's own parent drives it: boot line "UMI ABI2 BOOT v=1 gen=1" at DOWN+0; readiness "UMI ABI2 READY gen=1" and
+   the personality line at UP+0; the job (a GADR slot directory, built by the caller, e.g. GaJob~blob) in Bulk IN at
+   +0x200000, the run envelope at +0x2000, the run header at +0x1000 with the sequence word written last; the completion
+   header at UP+0x1000, the response envelope at UP+0x2000, the output in Bulk OUT at UP+0x200000.
+   dev42: the guest is resident, as its design intends: one guest per µMI generation takes invocations 1, 2, 3 ...
+   Between invocations it is frozen (SIGSTOP, every thread seen stopped): it busy-waits on DOWN (PAUSE), so an idle
+   guest would otherwise burn a whole CPU, and a frozen one cannot write UP while the parent reads it.  The parent
+   knows when it froze it, so a frozen guest is never mistaken for a hung one; the guest's TSC stamps are per
+   invocation, so the jump across a freeze does not enter them.  The CPU slot (dev40) is held by a helper for the
+   boot and each invocation only, not by a frozen guest.  Anything other than an OK answer or the guest's own refusal
+   ends the guest (the next invocation boots a fresh one).  GRID_UMI_RESIDENT=0: a fresh guest per invocation (dev41).
+   A job the guest refuses (GA REFUSED ...) is the job's own error, like a Python exception. */
+::method gaRun private
+  expose bank dir pid gen inv lastLogs lastOut ga
+  use strict arg entry, job, step, attempt, blob, deadlineMs
+  numeric digits 24
+  inv+=1; g=gen*1000000+inv; i=g
+  if blob~length=0 | blob~length>self~BANK-self~BULK then return .UmiResult~new("REFUSED", "", "a GA job of" blob~length "bytes: not 1 to 14 MiB", "", g, i)
+  if \var("GA") then ga=.nil
+  if ga\==.nil then if ga["gen"]\=gen then do; call gaEnd ga["pid"], ga["bd"]"/exit", ga["bd"]; ga=.nil; end   /* a restart ended it */
+  nl="0a"x
+  gs=.UmiNativeHost~guestSlots
+  hp=slotAcquire(gs, dir, self)                  /* dev40's CPU slot, for this invocation (and a boot) only */
+  if hp=="STOPPED" then return .UmiResult~new("STOPPED", "", "the µMI was stopped by its MI", "", g, i)
+  if hp=="TIMEOUT" then return .UmiResult~new("DEADLINE", "", "no guest slot within" gs["wait"] "s: all" gs["n"] "slots in" gs["dir"] "were held", "", g, i)
+  t0=time("E"); why=""; tick=0
+  if ga==.nil then do                            /* boot a guest */
+    bd=dir"/bank."g
+    address system "umask 077; rm -rf --" umiQuote(bd) "&& mkdir --" umiQuote(bd) "&& truncate -s" self~BANK umiQuote(bd"/down.bin") umiQuote(bd"/up.bin")
+    call bankPoke bd"/down.bin", 0, "UMI ABI2 BOOT v=1 gen=1" || nl
+    cmd=umiQuote(bank["qemu"]) "-machine pc,accel="bank["accel"]",memory-backend=ram -m 32M,slots=2,maxmem=1G -smp 1 -nodefaults -display none -no-reboot -nic none" ,
+      "-object memory-backend-file,id=ram,size=32M,mem-path="bank["bundle"]"/preload.bin,share=off,prealloc=off,readonly=on,rom=off" ,
+      "-object memory-backend-file,id=down,mem-path="bd"/down.bin,size=16M,share=on,readonly=on,rom=on -device pc-dimm,id=d0,memdev=down,addr=0x100000000" ,
+      "-object memory-backend-file,id=up,mem-path="bd"/up.bin,size=16M,share=on -device pc-dimm,id=d1,memdev=up,addr=0x101000000" ,
+      "-bios" umiQuote(bank["rom"]) "-global apic-common.vapic=off -serial file:"bd"/serial.log -monitor none -pidfile" umiQuote(bd"/qemu.self.pid")
+    pf=bd"/qemu.pid"; ef=bd"/exit"
+    inner="echo $$ >" umiQuote(pf)";" cmd ">" umiQuote(bd"/qemu.log") "2>&1; echo $? >" umiQuote(ef".tmp")"; mv" umiQuote(ef".tmp") umiQuote(ef)
+    address system "setsid sh -c" umiQuote(inner) "</dev/null >/dev/null 2>&1 &"
+    ga=.directory~new; ga["bd"]=bd; ga["gen"]=gen; ga["pid"]=0; ga["q"]=0; ga["inv"]=0; ga["boots"]=1
+    do forever                                   /* readiness at UP+0 */
+      if ga["pid"]=0 then if SysFileExists(pf) then do; p=linein(pf); call stream pf, "c", "close"; if datatype(p, "W") then do; ga["pid"]=p; pid=p; end; end
+      if SysFileExists(ef) then do; why="QEMU exited" gaLast(bd"/qemu.log") "before it was ready"; leave; end
+      if self~stopped then do; call gaEnd ga["pid"], ef, bd; ga=.nil; call slotRelease hp; return .UmiResult~new("STOPPED", "", "the µMI was stopped by its MI", "", g, i); end
+      if (time("E")-t0)*1000>deadlineMs then do; why="no readiness within" deadlineMs "ms"; leave; end
+      if bankPeek(bd"/up.bin", 0, 47)=="UMI ABI2 READY gen=1"nl"personality=rexxos_umi_ga " then leave
+      tick+=1; if tick//20=0 then if gaConsole(bd"/serial.log")~pos("GA FAULT")>0 then do; why=gaFault(bd); leave; end
+      call SysSleep 0.001
+    end
+    if why=="" then do
+      qf=bd"/qemu.self.pid"
+      do 200 until SysFileExists(qf); call SysSleep 0.005; end
+      if SysFileExists(qf) then do; q=linein(qf); call stream qf, "c", "close"; if datatype(q, "W") then ga["q"]=q; end
+      if ga["q"]<2 then why="QEMU wrote no pidfile"
+    end
+  end
+  else do                                        /* thaw the resident guest */
+    bd=ga["bd"]; pid=ga["pid"]
+    if SysKill(ga["q"], 18)\=0 then why="the resident guest's QEMU is gone"
+  end
+  bd=ga["bd"]; down=bd"/down.bin"; up=bd"/up.bin"; ef=bd"/exit"
+  k=ga["inv"]+1
+  if why=="" then do                             /* publish invocation k: Bulk IN, envelope, header, read back, sequence last */
+    env="v=1"nl"gen=1"nl"inv="k||nl"op=RUN"nl"pkg_sha256="self~GA_FITNESS||nl"entry="entry||nl"job="job||nl ,
+        || "step="step||nl"attempt="attempt||nl"args_off=0"nl"args_len="blob~length||nl"args_sha256="umiSha(blob)||nl ,
+        || "deadline_ms="deadlineMs||nl"keys="nl
+    hdr=le(1, 8) || le(k, 8) || le(env~length, 4) || le(0, 4)
+    call bankPoke down, self~BULK, blob
+    call bankPoke down, 8192, env
+    call bankPoke down, 4104, hdr
+    if bankPeek(down, self~BULK, blob~length)\==blob | bankPeek(down, 8192, env~length)\==env | bankPeek(down, 4104, 24)\==hdr then why="DOWN did not read back as written: not published"
+    else call bankPoke down, 4096, le(k, 8)
+  end
+  if why=="" then do forever                     /* the completion's sequence word, written last */
+    if bankPeek(up, 4096, 8)==le(k, 8) then leave
+    if SysFileExists(ef) then do; why="QEMU exited" gaLast(bd"/qemu.log") "before the completion"; leave; end
+    if self~stopped then do; call gaEnd ga["pid"], ef, bd; ga=.nil; call slotRelease hp; return .UmiResult~new("STOPPED", "", "the µMI was stopped by its MI", "", g, i); end
+    if (time("E")-t0)*1000>deadlineMs then do
+      call gaEnd ga["pid"], ef, bd; ga=.nil; call slotRelease hp
+      ignore=self~restart("deadline" deadlineMs "ms passed in invocation" i)
+      return .UmiResult~new("DEADLINE", "", "no completion within" deadlineMs "ms: the QEMU guest's process group killed by the parent", "", g, i)
+    end
+    tick+=1; if tick//20=0 then if gaConsole(bd"/serial.log")~pos("GA FAULT")>0 then do; why=gaFault(bd); leave; end
+    call SysSleep 0.001
+  end
+  if why=="" then if \gaFreeze(ga["q"]) then why="the guest could not be frozen to read its completion"
+  call slotRelease hp
+  con=gaConsole(bd"/serial.log")
+  con=con~substr(max(1, con~pos("GA RUN inv="k" "))); lastLogs["JobOutput"]=con~substr(1, min(con~length, 4096)); lastLogs["JobErrors"]=""
+  if why\=="" then do
+    call gaEnd ga["pid"], ef, bd; ga=.nil
+    ignore=self~restart(why)
+    return .UmiResult~new("CRASHED", "", why, "", g, i)
+  end
+  r=self~gaJudge(up, k, g, i, t0)               /* the guest is frozen: UP cannot change while it is read */
+  if r~status\=="OK" & r~status\=="REXX_ERROR" then ga=.nil      /* refused: the restart has already killed its group */
+  else if value("GRID_UMI_RESIDENT",,"ENVIRONMENT")\=="0" then ga["inv"]=k                  /* stays, frozen */
+  else do; call gaEnd ga["pid"], ef, bd; ga=.nil; address system "rm -rf --" umiQuote(bd); end
+  return r
+::method gaBoots unguarded                     /* dev42: invocations served by the resident guest so far (0: none) */
+  expose ga
+  if \var("GA") then return 0
+  if ga==.nil then return 0
+  return ga["inv"]
+
+/* dev41: the completion, judged from one read of each region after the guest has gone */
+::method gaJudge private
+  use strict arg up, k, g, i, t0
+  numeric digits 24
+  h=bankPeek(up, 4096, 32)
+  if ule(h, 1, 8)\=k | ule(h, 9, 8)\=1 | ule(h, 17, 8)\=k then return self~refuse("UP completion header is not generation 1 invocation" k, g, i)
+  n=ule(h, 25, 4)
+  if ule(h, 29, 4)\=0 then return self~refuse("UP completion header has a nonzero reserved word", g, i)
+  if n<1 | n>4096 then return self~refuse("response envelope of" n "bytes: not 1 to 4096", g, i)
+  t=bankPeek(up, 8192, n)
+  if t~right(1)\=="0a"x then return self~refuse("response envelope does not end with LF", g, i)
+  if t~verify(xrange("20"x, "7e"x) || "0a"x)>0 then return self~refuse("response envelope holds a byte that is not printable ASCII or LF", g, i)
+  e=.directory~new
+  do line over t~left(n-1)~makeArray("0a"x)
+    parse var line key "=" v
+    if pos("=", line)=0 | key=="" then return self~refuse("response envelope line" umiCut(line, 40) "is not key=value", g, i)
+    if wordpos(key, "v gen inv status code msg out_off out_len out_sha256 steps")=0 then return self~refuse("response envelope key" umiCut(key, 32) "is not one of ABI 1's", g, i)
+    if e~hasIndex(key) then return self~refuse("response envelope key" key "appears twice", g, i)
+    e[key]=v
+  end
+  do key over .array~of("v", "gen", "inv", "status", "msg", "out_off", "out_len", "steps")
+    if \e~hasIndex(key) then return self~refuse("response envelope has no" key, g, i)
+  end
+  if e["v"]\=="1" | e["gen"]\=="1" | e["inv"]\==k then return self~refuse("response envelope is not v=1 gen=1 inv="k, g, i)
+  if \umiCanonical(e["out_off"]) | \umiCanonical(e["out_len"]) | \umiCanonical(e["steps"]) then return self~refuse("response out_off, out_len or steps is not a canonical number", g, i)
+  if e["out_off"]\=0 then return self~refuse("response out_off is" e["out_off"]", not 0", g, i)
+  ol=e["out_len"]
+  if ol>self~BANK-self~BULK then return self~refuse("response out_len" ol "is beyond Bulk OUT", g, i)
+  if e["status"]=="REFUSED" then do
+    if ol\=0 | e["steps"]\=0 then return self~refuse("a refused GA job declared output or steps", g, i)
+    if e["msg"]~left(11)\=="GA REFUSED " then return self~refuse("a refusal whose message is not GA REFUSED ...", g, i)
+    if bankPeek(up, self~BULK, 64)\==copies("00"x, 64) then return self~refuse("a refused GA job left bytes in Bulk OUT", g, i)
+    return .UmiResult~new("REXX_ERROR", "", e["msg"], "", g, i, umiSha(""), time("E")-t0, 0)
+  end
+  if e["status"]\=="OK" then return self~refuse("response status" umiCut(e["status"], 16) "is not OK or REFUSED", g, i)
+  if ol<16 then return self~refuse("a completed GA job returned" ol "bytes: shorter than its slot directory", g, i)
+  out=bankPeek(up, self~BULK, ol)
+  if out~left(4)\=="GADR" | ule(out, 5, 2)\=1 then return self~refuse("GA output does not start with a GADR version 1 directory", g, i)
+  cnt=ule(out, 7, 2)
+  if cnt<1 | cnt>16 | ule(out, 9, 8)\=ol | 16+24*cnt>ol then return self~refuse("GA output directory: count" cnt", total" ule(out, 9, 8) "for" ol "bytes", g, i)
+  do m=0 to cnt-1
+    a=17+24*m; id=ule(out, a, 4); fl=ule(out, a+4, 4); off=ule(out, a+8, 8); len=ule(out, a+16, 8)
+    if wordpos(d2x(id), "101 102 104 106")=0 | fl\=0 | off<16+24*cnt | off+len>ol | len=0 then return self~refuse("GA output directory entry" m+1 "is out of bounds or unknown", g, i)
+  end
+  return .UmiResult~new("OK", "", e["msg"], out, g, i, umiSha(out), time("E")-t0, e["steps"])
+
+::method judge private
+  expose lastOut lastLogs personality
+  use strict arg rs, er, rc, slots, g, i, t0
+  numeric digits 24
+  lastOut=.directory~new; lastLogs=.directory~new
+  lastLogs["JobErrors"]=umiTail(er, self~LOG_MAX)
+  if rc\=="0" then do
+    m="the native child exited" rc "(20/21 malformed request, 22 initialisation, 23 invalid result, 24 transport; else a fault)"
+    ignore=self~restart(m)
+    return .UmiResult~new("CRASHED", "", m, "", g, i)
+  end
+  size=stream(rs, "c", "query size"); if \datatype(size, "W") then size=0
+  if size<64 then return self~refuse("response of" size "bytes: shorter than its header", g, i)
+  if size>64+self~RESULT_MAX+2*self~LOG_MAX+slots~items*(16+16777216) then return self~refuse("response of" size "bytes: larger than the transport allows", g, i)
+  d=charin(rs, 1, size); call stream rs, "c", "close"            /* the one snapshot */
+  if d~left(8)\=="UMIOUT01" then return self~refuse("response magic is not UMIOUT01", g, i)
+  rg=ule(d, 9, 8); ri=ule(d, 17, 8); api=sle(d, 25, 4); prc=sle(d, 29, 4)
+  n=ule(d, 33, 4); ne=ule(d, 37, 4); no=ule(d, 41, 4); ns=ule(d, 45, 4); od=ule(d, 49, 8); ed=ule(d, 57, 8)
+  if rg\=g | ri\=i then return self~refuse("response is for generation" rg "invocation" ri", awaited" g i, g, i)
+  if n>self~RESULT_MAX | no>self~LOG_MAX | ns>self~LOG_MAX then return self~refuse("response result or log longer than the transport allows", g, i)
+  outs=.array~new; do k=1 to slots~items; if slots[k]["kind"]=="OUTPUT" then outs~append(k); end
+  want=0; if api=0 then want=outs~items
+  if ne\=want then return self~refuse("response exports" ne "outputs, awaited" want, g, i)
+  if api\=0 & n\=0 then return self~refuse("a failed job returned a result", g, i)
+  at=65
+  if at+n+no+ns-1>size then return self~refuse("response shorter than its declared result and logs", g, i)
+  res=d~substr(at, n); at+=n
+  sout=d~substr(at, no); at+=no
+  serr=d~substr(at, ns); at+=ns
+  do k over outs~section(1, want)
+    if at+15>size then return self~refuse("response ends inside an output descriptor", g, i)
+    ix=ule(d, at, 4); pr=ule(d, at+4, 4); ln=ule(d, at+8, 4); rv=ule(d, at+12, 4); at+=16
+    s=slots[k]
+    if ix\=k-1 | (pr\=0 & pr\=1) | rv\=0 | ln>s["cap"] | (pr=0 & ln\=0) then return self~refuse("output descriptor for" s["name"] "is not the one awaited, or over its capacity", g, i)
+    if at+ln-1>size then return self~refuse("response ends inside output" s["name"], g, i)
+    if pr=1 then lastOut[s["name"]]=d~substr(at, ln)
+    at+=ln
+  end
+  if at\=size+1 then return self~refuse("response has" size+1-at "bytes after its last output", g, i)
+  lastLogs["JobOutput"]=sout; lastLogs["JobErrors"]=serr
+  lastLogs["dropped"]=od ed
+  if api=0 then return .UmiResult~new("OK", "", "program rc" prc, res, g, i, umiSha(res), time("E")-t0, 0)
+  msg=serr~strip("T", "0a"x); msg=msg~substr(msg~lastPos("0a"x)+1)
+  msg=msg~translate("  ", "0d0a"x); msg=msg~substr(1, min(self~MSG_MAX, msg~length))
+  code=abs(api)                    /* the API gives the major code; the guest's error line names the minor */
+  if personality=="python" then code=""         /* dev38: a Python exception: its text is the message */
+  if personality=="crexx" then do               /* dev43: the VM could not load or run the module: no result */
+    code=""; if msg=="" then msg="the cREXX VM did not load or run the module (API status" api")"
+  end
+  parse var msg "Error" ec ":" .
+  ec=ec~strip; parse var ec en "." em
+  if en==code & datatype(em, "W") then code=ec
+  return .UmiResult~new("REXX_ERROR", code, msg, "", g, i, umiSha(""), time("E")-t0, 0)
+::method refuse private
+  use strict arg why, g, i
+  ignore=self~restart("protocol broken:" why)
+  return .UmiResult~new("REFUSED", "", why, "", g, i, umiSha(""), 0, 0)
+
+/* an approved output of the last invocation; absent is "" */
+::method collect
+  expose lastOut provision
+  use strict arg name
+  if \var("PROVISION") then raise syntax 93.900 array("µMI collect: no provision")
+  if provision~kindOf(name)\=="OUTPUT" then raise syntax 93.900 array("µMI collect:" umiCut(name, 64) "is not an output slot of the provision")
+  b=lastOut[name]; if b==.nil then return ""
+  return b
+/* the last invocation's job output and errors (the child's stdout and stderr); this transport has no runtime rings */
+::method logs unguarded
+  expose lastLogs gen
+  use strict arg g=(self~gen)
+  d=.directory~new
+  do n over .UmiLogRing~names
+    r=.directory~new; r["total"]=0; r["lost"]=0; r["torn"]=""; r["text"]=""
+    if n~left(3)=="Job" then do; t=lastLogs[n]; if t\==.nil then r["text"]=t; end
+    else r["torn"]="native commissioning transport v1 has no" n "ring"
+    d[n]=r
+  end
+  return d
+
+/* .umifiles and .umilog for a job in the native guest: the slots are its streams, by logical name */
+::method adapter class
+  return .resources~UmiNativeAdapter~makeString("L", "0a"x)
+
+::routine le                  /* little-endian, n bytes; a negative number as two's complement */
+  use strict arg v, n
+  numeric digits 24
+  return reverse(d2c(v, n))
+::routine ule                 /* unsigned little-endian */
+  use strict arg d, at, n
+  numeric digits 24
+  return c2d(reverse(d~substr(at, n)))
+::routine sle                 /* signed little-endian */
+  use strict arg d, at, n
+  numeric digits 24
+  return c2d(reverse(d~substr(at, n)), n)
+::routine umiJar           /* dev36: UMIJAR1 to an array of (name, bytes); dev37: at most 60 classes (the transport takes
+                             64 slots), names X.class where X may hold '$' (Java's nested classes) */
+  use strict arg s
+  if s~left(8)\=="UMIJAR1"||"0a"x then raise syntax 93.900 array("µMI LOAD: a Java job's code is a UMIJAR1 bundle")
+  out=.array~new; at=9
+  do while at<=s~length
+    nl=s~pos("0a"x, at); if nl=0 then raise syntax 93.900 array("µMI LOAD: UMIJAR1 torn at" at)
+    n=s~substr(at, nl-at); at=nl+1
+    nl=s~pos("0a"x, at); if nl=0 then raise syntax 93.900 array("µMI LOAD: UMIJAR1 torn at" at)
+    len=s~substr(at, nl-at); at=nl+1
+    if \umiSlotPath(n~changestr("$", "_")) | n~right(6)\==".class" | \umiCanonical(len) | len=0 | at+len-1>s~length then raise syntax 93.900 array("µMI LOAD: UMIJAR1 entry" umiCut(n, 64) "is not name.class with its bytes")
+    b=s~substr(at, len); at+=len
+    if b~left(4)\=="cafebabe"x then raise syntax 93.900 array("µMI LOAD:" n "is not a class file")
+    out~append(.array~of(n, b))
+    if out~items>60 then raise syntax 93.900 array("µMI LOAD: more than 60 classes")
+  end
+  if out~items=0 then raise syntax 93.900 array("µMI LOAD: UMIJAR1 with no class")
+  return out
+::routine umiJarOf public     /* dev36: the bundle from (name, bytes) pairs */
+  use strict arg pairs
+  t=.mutablebuffer~new("UMIJAR1"||"0a"x)
+  do p over pairs; t~append(p[1], "0a"x, p[2]~length, "0a"x, p[2]); end
+  return t~string
+::routine fileSha
+  use strict arg f
+  b=charin(f, 1, stream(f, "c", "query size")); call stream f, "c", "close"
+  return umiSha(b)
+::routine bankPoke
+  use strict arg f, off, b
+  s=.stream~new(f)
+  if s~open("write")\=="READY:" then raise syntax 93.900 array("µMI bank: cannot write" f)
+  if s~charout(b, off+1)\=0 then raise syntax 93.900 array("µMI bank: short write" f)
+  s~close
+::routine bankPeek
+  use strict arg f, off, n
+  if n=0 then return ""
+  s=.stream~new(f)
+  if s~open("read shared")\=="READY:" then return ""
+  b=s~charin(off+1, n); s~close
+  return b
+::routine bankKill
+  use strict arg pid
+  if datatype(pid, "W") then if pid>1 then do; ignore=SysKill(-pid, 9); ignore=SysKill(pid, 9); end
+::routine gaEnd               /* dev41: QEMU killed by its own pid (-pidfile); its shell, still alive, records its exit
+                                 once the kernel has reaped it, so UP is read only when no vCPU can write it; then the
+                                 whole group.  Without the pidfile (QEMU not started yet) the group alone. */
+  use strict arg pid, ef, bd
+  qf=bd"/qemu.self.pid"
+  if SysFileExists(qf) then do
+    q=linein(qf); call stream qf, "c", "close"
+    if datatype(q, "W") then if q>1 then do
+      ignore=SysKill(q, 9)
+      do 500 until SysFileExists(ef); call SysSleep 0.002; end
+    end
+  end
+  call bankKill pid
+::routine gaConsole           /* dev41: the guest's serial console (at most 64 KiB); "" when absent */
+  use strict arg f
+  if \SysFileExists(f) then return ""
+  s=.stream~new(f); ignore=s~open("read shared"); n=s~chars; d=s~charin(1, min(n, 65536)); ignore=s~close
+  if d==.nil then return ""
+  return d~changeStr("0d"x, "")
+::routine gaLast              /* dev41: QEMU's exit and last log line */
+  use strict arg lg
+  if \SysFileExists(lg) then return ""
+  t=charin(lg, 1, min(chars(lg), 4000)); call stream lg, "c", "close"
+  t=t~strip("T", "0a"x); return "("t~substr(t~lastPos("0a"x)+1)~left(120)")"
+::routine gaFault             /* dev42: the console's GA FAULT line */
+  use strict arg bd
+  c=gaConsole(bd"/serial.log")
+  return c~substr(c~pos("GA FAULT"))~translate(" ", "0a"x)~strip~left(160)
+::routine gaFreeze            /* dev42: SIGSTOP QEMU and wait until every thread is seen stopped (1 = frozen) */
+  use strict arg q
+  if SysKill(q, 19)\=0 then return 0
+  do 500
+    call SysFileTree "/proc/"q"/task/*", "t.", "DO"
+    if t.0=0 then return 0
+    all=1
+    do n=1 to t.0
+      st="/proc/"q"/task/"filespec("name", t.n)"/stat"
+      f=.stream~new(st); if f~open("read")\=="READY:" then iterate   /* gone: not running either */
+      d=f~linein; ignore=f~close                       /* /proc files have no size: linein, not charin */
+      parse var d . ") " state .
+      if state\=="T" & state\=="t" then do; all=0; leave; end
+    end
+    if all then return 1
+    call SysSleep 0.002
+  end
+  return 0
+::routine slotAcquire         /* dev42: a helper holds one of N slot locks (fd 9) until released or this parent dies */
+  use strict arg gs, dir, host
+  if gs["n"]=0 then return ""
+  f=dir"/slot.helper."random(1, 999999)"."time("L")~changeStr(":", "")~changeStr(".", "")
+  hp=f".pid"; sf=f".slot"
+  call SysFileDelete hp; call SysFileDelete sf
+  me=SysQueryProcess("PID")
+  inner="echo $$ >" umiQuote(hp)";" slotTake(gs, sf) "while kill -0" me "2>/dev/null; do sleep 1; done"
+  address system "setsid sh -c" umiQuote(inner) "</dev/null >/dev/null 2>&1 &"
+  ts=time("E"); p=0
+  do forever
+    if p=0 then if SysFileExists(hp) then do; p=linein(hp); call stream hp, "c", "close"; if \datatype(p, "W") then p=0; end
+    if p>0 then if SysFileExists(sf) then do; call SysFileDelete hp; call SysFileDelete sf; return p; end
+    if host~stopped then do; call bankKill p; return "STOPPED"; end
+    if time("E")-ts>gs["wait"] then do; call bankKill p; return "TIMEOUT"; end
+    call SysSleep 0.005
+  end
+::routine slotRelease
+  use strict arg hp
+  if hp\=="" then call bankKill hp
+::routine slotTake            /* dev40: the shell that takes one of N slot locks (fd 9) and names it in sf; "" = no limit */
+  use strict arg gs, sf
+  if gs["n"]=0 then return ""
+  return "s=0; while [ $s = 0 ]; do for i in" sequence(gs["n"]) "; do exec 9>" || umiQuote(gs["dir"])"/slot.$i;" ,
+         "if flock -n 9; then s=$i; break; fi; exec 9>&-; done; [ $s = 0 ] && sleep 0.02; done; echo $s >" umiQuote(sf)";"
+::routine sequence            /* dev40: "1 2 ... n" for the slot loop */
+  use strict arg n
+  r=""; do i=1 to n; r=r i; end
+  return r~strip
+::routine utcMicros           /* UTC Unix microseconds for the transport's anchor */
+  numeric digits 24
+  return .DateTime~new~toTimezone(0)~fullDate - .DateTime~new(1970, 1, 1)~fullDate   /* fullDate: microseconds */
+::requires "UmiHost.cls"
+::requires "UmiProvision.cls"
+::requires "rxunixsys" library
+
+::resource UmiNativeAdapter
+::class UmiNativeFiles public
+::method read
+  use strict arg name
+  s=.stream~new(name); n=s~chars; d=""
+  if n>0 then d=s~charin(1, n)
+  s~close
+  return d
+::method size
+  use strict arg name
+  s=.stream~new(name); n=s~chars; s~close
+  return n
+::method write
+  use strict arg name, data
+  s=.stream~new(name); s~open('write replace')
+  if s~charout(data)<>0 then do; s~close; raise syntax 93.900 array('slot' name 'refused the write'); end
+  s~close
+::method append
+  use strict arg name, data
+  s=.stream~new(name)
+  if s~charout(data)<>0 then do; s~close; raise syntax 93.900 array('slot' name 'refused the write'); end
+  s~close
+::class UmiNativeLog public
+::method event
+  use strict arg text
+  .error~lineout('EVENT' text)
+::method error
+  use strict arg text
+  .error~lineout('ERROR' text)
+::END
