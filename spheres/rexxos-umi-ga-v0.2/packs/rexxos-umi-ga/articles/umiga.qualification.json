@@ -1,0 +1,50 @@
+{
+  "kind": "article",
+  "id": "umiga.qualification",
+  "version": "0.2",
+  "sphere": "rexxos-umi-ga",
+  "section": "qualification",
+  "title": "What was qualified, where, measured how, and what was not",
+  "summary": "dev1.1 is qualified on Tom Dyer's PC against the frozen baseline umi-baseline-2026-12-15 (qemu-umi 42cb9003..., BIOS 3 724353a4...) with KVM required: 104 checks, 0 failures, in the native, TCG and KVM columns. Link: 158 relocations verified, reconciled with NASM 3.02's 121 announcements. Hosted: 11,167 checks. Pure engine, 40,000 evaluations, median of 5: native 46.3 ms, KVM 48.6 ms, TCG 547.8 ms. Envelope 3-31 us; parent-side SHA-256 0.2-0.4 ms; transport under 1 ms (1 ms polling). Baseline memory method, four uMIs: KVM 67.9 MiB waiting, 68.1 MiB completed-held (baseline Standard guest 68.8 and 108.7); TCG 60.3 and 61.2.",
+  "authority": "project-artifact",
+  "invariants": [
+    "dev1's '407 ms in the guest' and 'every hash on the Foreign Runtime' were wrong and are withdrawn.",
+    "Quote Tom's PC figures; the sandbox's two shared cores vary 10x-17x TCG/native between runs.",
+    "PSS figures are whole processes. The image size depends on the C++ compiler (g++ 16.2: +964 bytes in the envelope objects); NASM objects are identical."
+  ],
+  "procedure": [
+    "Rerun: UMI_BASELINE=<baseline dir> UMI_REQUIRE_KVM=1 sh tests/run.sh; evidence/dev1.1 holds Tom's PC run, the sandbox runs, results tables and build reports."
+  ],
+  "provenance": [
+    {
+      "artifact": "packages/rexxos_umi_ga_v0.1-dev1.1",
+      "sha256": "f75c7f6c25c0c367e55951506020790ad32ccbdde3a43bb2c28b4df68927153f",
+      "member": "packages/rexxos_umi_ga_v0.1-dev1.1/evidence/dev1.1/run-tom-pc-baseline-native-tcg-kvm-20261215.log",
+      "claim": "Tom's PC run with KVM."
+    },
+    {
+      "artifact": "packages/rexxos_umi_ga_v0.1-dev1.1",
+      "sha256": "77e9d2be3e162dde77bd283871b92c25258f675b91a75cededf3515235bbf3f9",
+      "member": "packages/rexxos_umi_ga_v0.1-dev1.1/evidence/dev1.1/results-tom-pc-20261215.md",
+      "claim": "Tom's PC timing and memory tables."
+    },
+    {
+      "artifact": "packages/rexxos_umi_ga_v0.1-dev1.1",
+      "sha256": "195f628814b52a7bd58b5eccffdfb02767888f8d620932571f09ccf26a99e344",
+      "member": "packages/rexxos_umi_ga_v0.1-dev1.1/evidence/dev1.1/build-report-tom-pc-gcc16.2-nasm3.02.txt",
+      "claim": "Tom's PC build report."
+    },
+    {
+      "artifact": "packages/rexxos_umi_ga_v0.1-dev1.1",
+      "sha256": "8a5f8623c42776ff257e030b54201ac67b62ee088816dfb5347c244275e46919",
+      "member": "packages/rexxos_umi_ga_v0.1-dev1.1/tests/qualify_ga.rex",
+      "claim": "uMI harness."
+    },
+    {
+      "artifact": "packages/rexxos_umi_ga_v0.1-dev1.1",
+      "sha256": "c818a43b53698ebd7496118b0bbb2a5ca4576dbf3e473806fdc8f556f915d70a",
+      "member": "packages/rexxos_umi_ga_v0.1-dev1.1/tests/qualify_link.rex",
+      "claim": "Relocation qualification."
+    }
+  ]
+}

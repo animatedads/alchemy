@@ -1,0 +1,25 @@
+{
+  "kind": "article",
+  "id": "umiga.continue",
+  "version": "0.2",
+  "sphere": "rexxos-umi-ga",
+  "section": "qualification",
+  "title": "Continuing: dev2 and the open architecture question",
+  "summary": "dev2 adds ROM1 ELF fitness modules, numeric genomes and benchmark modules. Open: spec section 9 says read-only injection does not isolate native code at one privilege level, and dev25's ROM1 profile requires every admitted module to be trusted. Untrusted fitness code needs a per-module µMI, a ring-3 boundary, or a trusted-only rule. That choice is Tom Dyer's.",
+  "authority": "project-artifact",
+  "invariants": [
+    "Do not start the dev2 module boundary before the isolation decision.",
+    "Checkpoints (dev3), vector profiles (dev4), the ooRexx controller (dev5) and islands (dev6) build on this contract."
+  ],
+  "procedure": [
+    "Read umiga.contract and umiga.engine, then the dev25 ROM1 article in the rexxos_micro_mi docs."
+  ],
+  "provenance": [
+    {
+      "artifact": "packages/rexxos_umi_ga_v0.1-dev1.1",
+      "sha256": "e1931f9c6f452f566562e2cb8399b99991d57436c7ea20fcc39a541fc2ec5d90",
+      "member": "packages/rexxos_umi_ga_v0.1-dev1.1/README.md",
+      "claim": "Next steps and limits."
+    }
+  ]
+}

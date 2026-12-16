@@ -1,0 +1,26 @@
+{
+  "kind": "article",
+  "id": "umiga.decisions",
+  "version": "0.2",
+  "sphere": "rexxos-umi-ga",
+  "section": "architecture",
+  "title": "Decisions and their reasons, including dev1.1's corrections",
+  "summary": "C for hosted tests (direct SysV calls, an independent oracle) and ooRexx for everything estate-facing; umi_mail::parse reused; logical slots in a slot directory (proposal); Q31 probabilities; signed 64-bit fitness with a FitnessType field; refusal codes 18-20; diagnostics only at UP+0x800. dev1.1: NASM reloc-* announcements are logged and every relocation verified rather than suppressed; the template is mapped share=off,readonly=on,rom=off (readonly=on alone makes guest RAM a ROM on QEMU 8.2).",
+  "authority": "project-artifact",
+  "invariants": [
+    "A decision without a stated reason is not settled; challenge it on the merits.",
+    "Crypto in the harness always runs on the Foreign Runtime; the native crypto classes are the estate's degraded mode (OpenSSL withdrawn), never a test fallback.",
+    "A measurement's label must match its timing boundary."
+  ],
+  "procedure": [
+    "Raise a disagreement as a Rasen Falcon request on lane rexxos-umi-ga."
+  ],
+  "provenance": [
+    {
+      "artifact": "packages/rexxos_umi_ga_v0.1-dev1.1",
+      "sha256": "e1931f9c6f452f566562e2cb8399b99991d57436c7ea20fcc39a541fc2ec5d90",
+      "member": "packages/rexxos_umi_ga_v0.1-dev1.1/README.md",
+      "claim": "Decisions with reasons and the dev1.1 corrections."
+    }
+  ]
+}

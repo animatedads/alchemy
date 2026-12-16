@@ -1,0 +1,32 @@
+{
+  "kind": "article",
+  "id": "umiga.engine",
+  "version": "0.2",
+  "sphere": "rexxos-umi-ga",
+  "section": "architecture",
+  "title": "The assembler engine: execution order, RNG stream, memory",
+  "summary": "src/ga_core.asm: 6,672 bytes of baseline x86-64 (no POPCNT, no SSE), no globals or I/O. One xoshiro256** stream seeded by splitmix64; uniform(n) by rejection, chance(q) = (next>>33) < q. Generation order, selection, crossover, mutation (one draw per bit), elitism and termination follow docs/formats.md section 8 exactly; this order IS the reproducibility contract.",
+  "authority": "project-artifact",
+  "invariants": [
+    "Changing the order or number of RNG draws changes every result: it needs a new contract version, not a patch.",
+    "The arena requirement is computed with checked arithmetic before execution.",
+    "Vector profiles (dev4) must be qualified byte-for-byte against this scalar engine."
+  ],
+  "procedure": [
+    "Keep the C reference model (tests/host/ga_ref.c) in step with any contract change, independently, not by translating the assembler."
+  ],
+  "provenance": [
+    {
+      "artifact": "packages/rexxos_umi_ga_v0.1-dev1.1",
+      "sha256": "d279efe23384a43ee639f85801a9f49c26e1d7695095a138f00aa4b6ce627e26",
+      "member": "packages/rexxos_umi_ga_v0.1-dev1.1/src/ga_core.asm",
+      "claim": "Engine source."
+    },
+    {
+      "artifact": "packages/rexxos_umi_ga_v0.1-dev1.1",
+      "sha256": "ac6efa10c5333787841934b50d8a52561157b4dbb97df6b67c9202cb56546dbf",
+      "member": "packages/rexxos_umi_ga_v0.1-dev1.1/docs/formats.md",
+      "claim": "Execution order and memory layout."
+    }
+  ]
+}
