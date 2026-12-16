@@ -1,0 +1,243 @@
+nasm: 121 relocations announced (build/nasm-relocations.log), each to be verified at link
+guest: build/ga_umi.bin 13792 bytes, entry 0x0000000000400010, image end 0x000000000048a250, arena 0x800000-0x2000000
+engine: ga_core.o text 6672 bytes
+rexxos_umi_ga build report 20261216T000210Z
+nasm:    NASM version 3.02 compiled on 
+c++:     g++ (SUSE Linux) 16.2.0
+as:      GNU assembler (GNU Binutils; openSUSE Tumbleweed) 2.45.0.20251103-4
+ld:      GNU ld (GNU Binutils; openSUSE Tumbleweed) 2.45.0.20251103-4
+objcopy: GNU objcopy (GNU Binutils; openSUSE Tumbleweed) 2.45.0.20251103-4
+object          .text  .rodata*  .data   .bss
+boot              259       38      0  540672
+ga_guest         1841     1577      0    8784
+ga_core          6672       38      0       0
+ga_envelope       288        0      0       0
+envelope         2697      247      0       0
+image   build/ga_umi.bin 13792 bytes
+hosted: build/ga_test build/ga_host
+native: build/ga_native_umi
+== link qualification
+20261216T00:02:11.885090 INFO link qualification: boot, ga_guest, ga_core, ga_envelope, envelope -> ga_umi.elf64 at 0x400000
+20261216T00:02:11.913363 INFO boot.o: 17 relocations listed, 17 verified (14 32 1 32S 1 PC32 1 PLT32), 0 in discarded sections, 0 failed
+20261216T00:02:11.927659 INFO ga_guest.o: 121 relocations listed, 121 verified (21 64 100 PC32), 0 in discarded sections, 0 failed
+20261216T00:02:11.940398 INFO ga_core.o: 0 relocations listed, 0 verified , 0 in discarded sections, 0 failed
+20261216T00:02:11.946782 INFO ga_envelope.o: 2 relocations listed, 1 verified (1 PLT32), 1 in discarded sections, 0 failed
+20261216T00:02:11.993311 INFO envelope.o: 23 relocations listed, 19 verified (2 32 1 32S 16 64), 4 in discarded sections, 0 failed
+20261216T00:02:11.994548 INFO PASS NASM announced 21 absolute and 100 relative section-crossing relocations in ga_guest.asm; all 121 verified in the linked image
+20261216T00:02:12.009229 INFO PASS self-test: a one-byte corruption of a relocated field is detected
+20261216T00:02:12.009410 INFO RESULT relocations verified=158 discarded=5 failures=0
+== hosted qualification
+engine: rexxos_umi_ga 0.1-dev1 ga_core scalar
+== stage 1: random generator known answers
+== stage 1: operators
+== stage 1: a OneMax job, engine against the independent model
+== stage 1: exact deterministic replay
+== stage 1: population codec round trip and genome bounds
+== stage 3: refusals (each against the model too; none leaves output)
+== stage 1: differential, 1500 random valid jobs
+   1500 of 1500 random jobs completed; the rest refused identically
+== stage 3: differential fuzz, 4000 corrupted inputs
+   3425 of 4000 corrupted inputs refused, the rest ran; engine and model agree on every one
+== stage 2: optimisation quality (OneMax; reported, separate from correctness)
+   OneMax L=512 P=200 tournament 3, single-point, 2 elites: 10/10 seeds reach 512; mean 192 generations
+RESULT pass=11167 fail=0
+== µMI qualification
+PASS BIOS 3 pin, digested on the Foreign Runtime
+20261216T00:02:29.237859 INFO rexxos_umi_ga 0.1-dev1.1 qualification; GaJob 0.1-dev1
+20261216T00:02:29.250534 INFO PASS the built-in fitness identity, digested by crypto on the Foreign Runtime (foreign.openssl.crypto, evidence checked)
+20261216T00:02:29.753964 INFO platform: QEMU on PATH (QEMU emulator version 11.1.3 (openSUSE Tumbleweed)), not the frozen baseline; host TSC 2995.2 MHz (calibrated against CLOCK_MONOTONIC_RAW); polling every 1 ms
+20261216T00:02:29.754258 INFO ==== column native
+20261216T00:02:29.816748 INFO PASS native: the GA personality reported READY (boot-to-READY 58 ms)
+20261216T00:02:29.816868 INFO PASS native: readiness in UP: the witness's line, then the personality line
+20261216T00:02:29.817102 INFO native run 1: OneMax P=100 L=256, 50 generations, population returned
+20261216T00:02:29.821205 INFO PASS native run 1 OK: GA COMPLETED termination=1 generations=50 evaluations=5000
+20261216T00:02:29.822790 INFO PASS native run 1: steps = the generations in GA.STATUS
+20261216T00:02:29.836850 INFO PASS native run 1: output byte-identical to the host engine and the C model (7616 bytes)
+20261216T00:02:29.837941 INFO PASS native run 1: and digest-identical (SHA-256 on the Foreign Runtime)
+20261216T00:02:29.838435 INFO native run 2: a refused configuration (P=1)
+20261216T00:02:29.844435 INFO PASS native run 2 REFUSED: GA REFUSED reason=3 INVALID_CONFIGURATION detail=80
+20261216T00:02:29.851614 INFO PASS native: the refused job cleared Bulk OUT
+20261216T00:02:29.852128 INFO native run 3: an unknown entry
+20261216T00:02:29.854718 INFO PASS native run 3 REFUSED: GA REFUSED reason=8 INVALID_EXECUTABLE_MODULE detail=0 entry
+20261216T00:02:29.855221 INFO native run 4: a package that is not the built-in fitness
+20261216T00:02:29.857700 INFO PASS native run 4 REFUSED: GA REFUSED reason=8 INVALID_EXECUTABLE_MODULE detail=1 pkg_sha256
+20261216T00:02:29.858276 INFO native run 5: a malformed envelope (duplicate key)
+20261216T00:02:29.860968 INFO PASS native run 5 REFUSED: GA REFUSED envelope (umi_mail::parse)
+20261216T00:02:29.861373 INFO native run 6: op=LOAD
+20261216T00:02:29.863456 INFO PASS native run 6 REFUSED: GA REFUSED reason=20 UNSUPPORTED_IN_THIS_RELEASE detail=0 LOAD (fitness modules are dev2)
+20261216T00:02:29.863711 INFO native run 7: OneMax P=200 L=512 to the optimum
+20261216T00:02:29.905656 INFO PASS native run 7 OK: GA COMPLETED termination=4 generations=195 evaluations=38810
+20261216T00:02:29.906277 INFO PASS native run 7: steps = the generations in GA.STATUS
+20261216T00:02:30.031186 INFO PASS native run 7: output byte-identical to the host engine and the C model (360 bytes)
+20261216T00:02:30.032396 INFO PASS native run 7: and digest-identical (SHA-256 on the Foreign Runtime)
+20261216T00:02:30.032904 INFO PASS native: the optimum was reached: 195 generations, 38810 evaluations
+20261216T00:02:30.036020 INFO native run 8: run 1's population supplied as the initial population
+20261216T00:02:30.039311 INFO PASS native run 8 OK: GA COMPLETED termination=1 generations=10 evaluations=1080
+20261216T00:02:30.040691 INFO PASS native run 8: steps = the generations in GA.STATUS
+20261216T00:02:30.050390 INFO PASS native run 8: output byte-identical to the host engine and the C model (5696 bytes)
+20261216T00:02:30.051638 INFO PASS native run 8: and digest-identical (SHA-256 on the Foreign Runtime)
+20261216T00:02:30.051879 INFO native run 9: run 1 again (exact replay)
+20261216T00:02:30.060796 INFO PASS native run 9 OK: GA COMPLETED termination=1 generations=50 evaluations=5000
+20261216T00:02:30.062606 INFO PASS native run 9: steps = the generations in GA.STATUS
+20261216T00:02:30.062722 INFO PASS native run 9: output byte-identical to the host engine and the C model (7616 bytes)
+20261216T00:02:30.063249 INFO PASS native run 9: and digest-identical (SHA-256 on the Foreign Runtime)
+20261216T00:02:30.063354 INFO PASS native: replay: run 9's output is byte-identical to run 1's
+20261216T00:02:30.063601 INFO native run 10: 2^24 x 2^24 bits (refused, never truncated)
+20261216T00:02:30.065376 INFO PASS native run 10 REFUSED: GA REFUSED reason=6 ARENA_EXHAUSTION detail=168
+20261216T00:02:30.065959 INFO PASS native: the µMI reported no fault
+20261216T00:02:30.079515 INFO PASS native: the native process holds DOWN read-only
+20261216T00:02:30.079887 INFO   native| GA rexxos_umi_ga 0.1-dev1.1 native process (Tom Dyer architecture; Claude, Opus 5.5, code): boot
+20261216T00:02:30.080103 INFO   native| GA READY gen=1
+20261216T00:02:30.080318 INFO   native| GA RUN inv=1 status=OK out_len=7616 generations=50
+20261216T00:02:30.080522 INFO   native| GA RUN inv=2 status=REFUSED out_len=0 generations=0
+20261216T00:02:30.080712 INFO   native| GA RUN inv=3 status=REFUSED out_len=0 generations=0
+20261216T00:02:30.080903 INFO   native| GA RUN inv=4 status=REFUSED out_len=0 generations=0
+20261216T00:02:30.081091 INFO   native| GA RUN inv=5 status=REFUSED out_len=0 generations=0
+20261216T00:02:30.081353 INFO   native| GA RUN inv=6 status=REFUSED out_len=0 generations=0
+20261216T00:02:30.081561 INFO   native| GA RUN inv=7 status=OK out_len=360 generations=195
+20261216T00:02:30.081742 INFO   native| GA RUN inv=8 status=OK out_len=5696 generations=10
+20261216T00:02:30.081922 INFO   native| GA RUN inv=9 status=OK out_len=7616 generations=50
+20261216T00:02:30.082098 INFO   native| GA RUN inv=10 status=REFUSED out_len=0 generations=0
+20261216T00:02:30.242470 INFO PASS native: the GA personality reported READY (boot-to-READY 52 ms)
+20261216T00:02:30.242742 INFO PASS native: readiness in UP: the witness's line, then the personality line
+20261216T00:02:30.327943 INFO PASS native: timing job output byte-identical to the host engine (GA COMPLETED termination=1 generations=200 evaluations=40000)
+20261216T00:02:30.328604 INFO PASS native: guest TSC span 40.747 ms lies within the parent's 41.088 ms (TSC conversion consistent)
+20261216T00:02:30.602814 INFO native: median of 5 (minimum) - input SHA-256 0.420 (0.362) ms, envelope 0.002 (0.002) ms, engine 40.610 (36.163) ms, output SHA-256 0.448 (0.365) ms, transport 0.284 (0.166) ms, lifecycle 42.146 (37.833) ms
+20261216T00:02:30.603067 INFO ==== column tcg
+20261216T00:02:30.670948 INFO PASS tcg: the GA personality reported READY (boot-to-READY 62 ms)
+20261216T00:02:30.671258 INFO PASS tcg: readiness in UP: the witness's line, then the personality line
+20261216T00:02:30.671795 INFO tcg run 1: OneMax P=100 L=256, 50 generations, population returned
+20261216T00:02:30.705576 INFO PASS tcg run 1 OK: GA COMPLETED termination=1 generations=50 evaluations=5000
+20261216T00:02:30.713290 INFO PASS tcg run 1: steps = the generations in GA.STATUS
+20261216T00:02:30.713769 INFO PASS tcg run 1: output byte-identical to the host engine and the C model (7616 bytes)
+20261216T00:02:30.716294 INFO PASS tcg run 1: and digest-identical (SHA-256 on the Foreign Runtime)
+20261216T00:02:30.716949 INFO tcg run 2: a refused configuration (P=1)
+20261216T00:02:30.734031 INFO PASS tcg run 2 REFUSED: GA REFUSED reason=3 INVALID_CONFIGURATION detail=80
+20261216T00:02:30.734261 INFO PASS tcg: the refused job cleared Bulk OUT
+20261216T00:02:30.734493 INFO tcg run 3: an unknown entry
+20261216T00:02:30.737442 INFO PASS tcg run 3 REFUSED: GA REFUSED reason=8 INVALID_EXECUTABLE_MODULE detail=0 entry
+20261216T00:02:30.737648 INFO tcg run 4: a package that is not the built-in fitness
+20261216T00:02:30.740475 INFO PASS tcg run 4 REFUSED: GA REFUSED reason=8 INVALID_EXECUTABLE_MODULE detail=1 pkg_sha256
+20261216T00:02:30.740677 INFO tcg run 5: a malformed envelope (duplicate key)
+20261216T00:02:30.743474 INFO PASS tcg run 5 REFUSED: GA REFUSED envelope (umi_mail::parse)
+20261216T00:02:30.743675 INFO tcg run 6: op=LOAD
+20261216T00:02:30.746463 INFO PASS tcg run 6 REFUSED: GA REFUSED reason=20 UNSUPPORTED_IN_THIS_RELEASE detail=0 LOAD (fitness modules are dev2)
+20261216T00:02:30.746687 INFO tcg run 7: OneMax P=200 L=512 to the optimum
+20261216T00:02:31.198662 INFO PASS tcg run 7 OK: GA COMPLETED termination=4 generations=195 evaluations=38810
+20261216T00:02:31.199205 INFO PASS tcg run 7: steps = the generations in GA.STATUS
+20261216T00:02:31.199418 INFO PASS tcg run 7: output byte-identical to the host engine and the C model (360 bytes)
+20261216T00:02:31.200284 INFO PASS tcg run 7: and digest-identical (SHA-256 on the Foreign Runtime)
+20261216T00:02:31.200570 INFO PASS tcg: the optimum was reached: 195 generations, 38810 evaluations
+20261216T00:02:31.209089 INFO tcg run 8: run 1's population supplied as the initial population
+20261216T00:02:31.216552 INFO PASS tcg run 8 OK: GA COMPLETED termination=1 generations=10 evaluations=1080
+20261216T00:02:31.217091 INFO PASS tcg run 8: steps = the generations in GA.STATUS
+20261216T00:02:31.217212 INFO PASS tcg run 8: output byte-identical to the host engine and the C model (5696 bytes)
+20261216T00:02:31.217720 INFO PASS tcg run 8: and digest-identical (SHA-256 on the Foreign Runtime)
+20261216T00:02:31.217948 INFO tcg run 9: run 1 again (exact replay)
+20261216T00:02:31.250587 INFO PASS tcg run 9 OK: GA COMPLETED termination=1 generations=50 evaluations=5000
+20261216T00:02:31.252624 INFO PASS tcg run 9: steps = the generations in GA.STATUS
+20261216T00:02:31.252797 INFO PASS tcg run 9: output byte-identical to the host engine and the C model (7616 bytes)
+20261216T00:02:31.253404 INFO PASS tcg run 9: and digest-identical (SHA-256 on the Foreign Runtime)
+20261216T00:02:31.253500 INFO PASS tcg: replay: run 9's output is byte-identical to run 1's
+20261216T00:02:31.253745 INFO tcg run 10: 2^24 x 2^24 bits (refused, never truncated)
+20261216T00:02:31.269705 INFO PASS tcg run 10 REFUSED: GA REFUSED reason=6 ARENA_EXHAUSTION detail=168
+20261216T00:02:31.269970 INFO PASS tcg: the µMI reported no fault
+20261216T00:02:31.290707 INFO PASS tcg: QEMU itself holds DOWN read-only
+20261216T00:02:31.291176 INFO   tcg| GA rexxos_umi_ga 0.1-dev1.1 (Tom Dyer architecture; Claude, Opus 5.5, code): boot
+20261216T00:02:31.291397 INFO   tcg| GA READY gen=1
+20261216T00:02:31.291602 INFO   tcg| GA RUN inv=1 status=OK out_len=7616 generations=50
+20261216T00:02:31.291804 INFO   tcg| GA RUN inv=2 status=REFUSED out_len=0 generations=0
+20261216T00:02:31.292545 INFO   tcg| GA RUN inv=3 status=REFUSED out_len=0 generations=0
+20261216T00:02:31.292744 INFO   tcg| GA RUN inv=4 status=REFUSED out_len=0 generations=0
+20261216T00:02:31.292930 INFO   tcg| GA RUN inv=5 status=REFUSED out_len=0 generations=0
+20261216T00:02:31.293112 INFO   tcg| GA RUN inv=6 status=REFUSED out_len=0 generations=0
+20261216T00:02:31.293304 INFO   tcg| GA RUN inv=7 status=OK out_len=360 generations=195
+20261216T00:02:31.293491 INFO   tcg| GA RUN inv=8 status=OK out_len=5696 generations=10
+20261216T00:02:31.293674 INFO   tcg| GA RUN inv=9 status=OK out_len=7616 generations=50
+20261216T00:02:31.293856 INFO   tcg| GA RUN inv=10 status=REFUSED out_len=0 generations=0
+20261216T00:02:31.456171 INFO PASS tcg: the GA personality reported READY (boot-to-READY 54 ms)
+20261216T00:02:31.456509 INFO PASS tcg: readiness in UP: the witness's line, then the personality line
+20261216T00:02:31.904332 INFO PASS tcg: timing job output byte-identical to the host engine (GA COMPLETED termination=1 generations=200 evaluations=40000)
+20261216T00:02:31.904660 INFO PASS tcg: guest TSC span 440.016 ms lies within the parent's 440.633 ms (TSC conversion consistent)
+20261216T00:02:33.864781 INFO tcg: median of 5 (minimum) - input SHA-256 0.348 (0.202) ms, envelope 0.020 (0.015) ms, engine 448.152 (438.865) ms, output SHA-256 0.556 (0.369) ms, transport 0.443 (0.163) ms, lifecycle 449.967 (442.338) ms
+20261216T00:02:34.095863 INFO PASS tcg: four concurrent GA µMIs reached READY (barrier)
+20261216T00:02:34.273449 INFO PASS tcg: 8/8 jobs over two waves of four, each output byte-identical to the host engine
+20261216T00:02:34.273721 INFO tcg: PSS total, four µMIs - wave 1 waiting 108.31 MiB, completed-held 109.39 MiB; wave 2 waiting 109.39 MiB, completed-held 109.39 MiB
+20261216T00:02:34.685114 INFO ==== column kvm
+20261216T00:02:34.742832 INFO PASS kvm: the GA personality reported READY (boot-to-READY 52 ms)
+20261216T00:02:34.743148 INFO PASS kvm: readiness in UP: the witness's line, then the personality line
+20261216T00:02:34.743696 INFO kvm run 1: OneMax P=100 L=256, 50 generations, population returned
+20261216T00:02:34.749822 INFO PASS kvm run 1 OK: GA COMPLETED termination=1 generations=50 evaluations=5000
+20261216T00:02:34.752278 INFO PASS kvm run 1: steps = the generations in GA.STATUS
+20261216T00:02:34.752449 INFO PASS kvm run 1: output byte-identical to the host engine and the C model (7616 bytes)
+20261216T00:02:34.753209 INFO PASS kvm run 1: and digest-identical (SHA-256 on the Foreign Runtime)
+20261216T00:02:34.753534 INFO kvm run 2: a refused configuration (P=1)
+20261216T00:02:34.759993 INFO PASS kvm run 2 REFUSED: GA REFUSED reason=3 INVALID_CONFIGURATION detail=80
+20261216T00:02:34.760171 INFO PASS kvm: the refused job cleared Bulk OUT
+20261216T00:02:34.760385 INFO kvm run 3: an unknown entry
+20261216T00:02:34.762124 INFO PASS kvm run 3 REFUSED: GA REFUSED reason=8 INVALID_EXECUTABLE_MODULE detail=0 entry
+20261216T00:02:34.762339 INFO kvm run 4: a package that is not the built-in fitness
+20261216T00:02:34.764325 INFO PASS kvm run 4 REFUSED: GA REFUSED reason=8 INVALID_EXECUTABLE_MODULE detail=1 pkg_sha256
+20261216T00:02:34.764793 INFO kvm run 5: a malformed envelope (duplicate key)
+20261216T00:02:34.767202 INFO PASS kvm run 5 REFUSED: GA REFUSED envelope (umi_mail::parse)
+20261216T00:02:34.767661 INFO kvm run 6: op=LOAD
+20261216T00:02:34.770199 INFO PASS kvm run 6 REFUSED: GA REFUSED reason=20 UNSUPPORTED_IN_THIS_RELEASE detail=0 LOAD (fitness modules are dev2)
+20261216T00:02:34.770545 INFO kvm run 7: OneMax P=200 L=512 to the optimum
+20261216T00:02:34.806399 INFO PASS kvm run 7 OK: GA COMPLETED termination=4 generations=195 evaluations=38810
+20261216T00:02:34.806948 INFO PASS kvm run 7: steps = the generations in GA.STATUS
+20261216T00:02:34.807181 INFO PASS kvm run 7: output byte-identical to the host engine and the C model (360 bytes)
+20261216T00:02:34.808143 INFO PASS kvm run 7: and digest-identical (SHA-256 on the Foreign Runtime)
+20261216T00:02:34.808443 INFO PASS kvm: the optimum was reached: 195 generations, 38810 evaluations
+20261216T00:02:34.810630 INFO kvm run 8: run 1's population supplied as the initial population
+20261216T00:02:34.812834 INFO PASS kvm run 8 OK: GA COMPLETED termination=1 generations=10 evaluations=1080
+20261216T00:02:34.819985 INFO PASS kvm run 8: steps = the generations in GA.STATUS
+20261216T00:02:34.820170 INFO PASS kvm run 8: output byte-identical to the host engine and the C model (5696 bytes)
+20261216T00:02:34.820679 INFO PASS kvm run 8: and digest-identical (SHA-256 on the Foreign Runtime)
+20261216T00:02:34.820902 INFO kvm run 9: run 1 again (exact replay)
+20261216T00:02:34.823734 INFO PASS kvm run 9 OK: GA COMPLETED termination=1 generations=50 evaluations=5000
+20261216T00:02:34.825551 INFO PASS kvm run 9: steps = the generations in GA.STATUS
+20261216T00:02:34.825673 INFO PASS kvm run 9: output byte-identical to the host engine and the C model (7616 bytes)
+20261216T00:02:34.826196 INFO PASS kvm run 9: and digest-identical (SHA-256 on the Foreign Runtime)
+20261216T00:02:34.826302 INFO PASS kvm: replay: run 9's output is byte-identical to run 1's
+20261216T00:02:34.826552 INFO kvm run 10: 2^24 x 2^24 bits (refused, never truncated)
+20261216T00:02:34.828590 INFO PASS kvm run 10 REFUSED: GA REFUSED reason=6 ARENA_EXHAUSTION detail=168
+20261216T00:02:34.828892 INFO PASS kvm: the µMI reported no fault
+20261216T00:02:34.861306 INFO PASS kvm: QEMU itself holds DOWN read-only
+20261216T00:02:34.861753 INFO   kvm| GA rexxos_umi_ga 0.1-dev1.1 (Tom Dyer architecture; Claude, Opus 5.5, code): boot
+20261216T00:02:34.861961 INFO   kvm| GA READY gen=1
+20261216T00:02:34.862143 INFO   kvm| GA RUN inv=1 status=OK out_len=7616 generations=50
+20261216T00:02:34.862330 INFO   kvm| GA RUN inv=2 status=REFUSED out_len=0 generations=0
+20261216T00:02:34.862510 INFO   kvm| GA RUN inv=3 status=REFUSED out_len=0 generations=0
+20261216T00:02:34.862691 INFO   kvm| GA RUN inv=4 status=REFUSED out_len=0 generations=0
+20261216T00:02:34.862869 INFO   kvm| GA RUN inv=5 status=REFUSED out_len=0 generations=0
+20261216T00:02:34.863048 INFO   kvm| GA RUN inv=6 status=REFUSED out_len=0 generations=0
+20261216T00:02:34.863230 INFO   kvm| GA RUN inv=7 status=OK out_len=360 generations=195
+20261216T00:02:34.863409 INFO   kvm| GA RUN inv=8 status=OK out_len=5696 generations=10
+20261216T00:02:34.863589 INFO   kvm| GA RUN inv=9 status=OK out_len=7616 generations=50
+20261216T00:02:34.863764 INFO   kvm| GA RUN inv=10 status=REFUSED out_len=0 generations=0
+20261216T00:02:35.031605 INFO PASS kvm: the GA personality reported READY (boot-to-READY 58 ms)
+20261216T00:02:35.031796 INFO PASS kvm: readiness in UP: the witness's line, then the personality line
+20261216T00:02:35.072105 INFO PASS kvm: timing job output byte-identical to the host engine (GA COMPLETED termination=1 generations=200 evaluations=40000)
+20261216T00:02:35.072777 INFO PASS kvm: guest TSC span 32.897 ms lies within the parent's 33.085 ms (TSC conversion consistent)
+20261216T00:02:35.360427 INFO kvm: median of 5 (minimum) - input SHA-256 0.361 (0.313) ms, envelope 0.003 (0.003) ms, engine 38.651 (32.860) ms, output SHA-256 0.539 (0.492) ms, transport 0.320 (0.030) ms, lifecycle 40.179 (34.621) ms
+20261216T00:02:35.597682 INFO PASS kvm: four concurrent GA µMIs reached READY (barrier)
+20261216T00:02:35.677842 INFO PASS kvm: 8/8 jobs over two waves of four, each output byte-identical to the host engine
+20261216T00:02:35.678125 INFO kvm: PSS total, four µMIs - wave 1 waiting 100.79 MiB, completed-held 100.96 MiB; wave 2 waiting 100.96 MiB, completed-held 100.96 MiB
+20261216T00:02:36.090748 INFO Timing, ms: median of 5 (minimum). One job in every column: OneMax P=200 L=512, one elite, 200 generations, seed 7.
+20261216T00:02:36.090932 INFO Platform: QEMU on PATH (QEMU emulator version 11.1.3 (openSUSE Tumbleweed)), not the frozen baseline; host TSC 2995.2 MHz; parent polls every 1 ms.
+20261216T00:02:36.091065 INFO 
+20261216T00:02:36.091207 INFO | ms | input SHA-256 | envelope | pure engine | output SHA-256 | transport + completion | lifecycle | evaluations | PSS ready MiB | PSS held MiB |
+20261216T00:02:36.091338 INFO |---|---:|---:|---:|---:|---:|---:|---:|---:|---:|
+20261216T00:02:36.091472 INFO | native | 0.420 (0.362) | 0.002 (0.002) | 40.610 (36.163) | 0.448 (0.365) | 0.284 (0.166) | 42.146 (37.833) | 40000 | 0.71 | 0.76 |
+20261216T00:02:36.091604 INFO | tcg | 0.348 (0.202) | 0.020 (0.015) | 448.152 (438.865) | 0.556 (0.369) | 0.443 (0.163) | 449.967 (442.338) | 40000 | 45.37 | 45.47 |
+20261216T00:02:36.091734 INFO | kvm | 0.361 (0.313) | 0.003 (0.003) | 38.651 (32.860) | 0.539 (0.492) | 0.320 (0.030) | 40.179 (34.621) | 40000 | 42.06 | 42.13 |
+20261216T00:02:36.091827 INFO 
+20261216T00:02:36.091919 INFO Memory, the baseline's method: four concurrent µMIs, readiness barrier, two waves of four jobs (whole QEMU processes' PSS, MiB).
+20261216T00:02:36.092357 INFO 
+20261216T00:02:36.092449 INFO | | wave 1 waiting | wave 1 completed-held | wave 2 waiting | wave 2 completed-held | per µMI waiting | per µMI completed-held |
+20261216T00:02:36.092540 INFO |---|---:|---:|---:|---:|---:|---:|
+20261216T00:02:36.092632 INFO | tcg | 108.31 | 109.39 | 109.39 | 109.39 | 27.08 | 27.35 |
+20261216T00:02:36.092723 INFO | kvm | 100.79 | 100.96 | 100.96 | 100.96 | 25.20 | 25.24 |
+20261216T00:02:36.092833 INFO RESULT pass=104 fail=0
+PASS the preloaded template is unchanged (mapped share=off,readonly=on,rom=off; digests on the Foreign Runtime)
+PASS rexxos_umi_ga v0.1-dev1.1
