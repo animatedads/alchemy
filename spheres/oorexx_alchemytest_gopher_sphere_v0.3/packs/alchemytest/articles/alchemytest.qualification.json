@@ -1,0 +1,25 @@
+{
+  "kind": "article",
+  "id": "alchemytest.qualification",
+  "version": "0.3",
+  "sphere": "alchemytest",
+  "section": "qualification",
+  "title": "v0.1 qualification",
+  "summary": "FIELD: on 16 Dec 2026 Tom ran v0.1 on his workstation (ooRexx 5.3.0 beta 17d0d8c, Scotty Computer dev11 installed by its tools/install.sh, Boston Crab v0.63 compiled): --check-catalogue OK, and RUN JOB diskcheck (df -h, repeat-readonly) PASSED with all six report sections, 217088 MiB free reported at three locations. The same session showed the mailbox principal accepted the token and polled. LOCAL: v0.1r1 sh run_tests.sh, 61 checks, all PASS in a Claude workspace (ooRexx built from the GitHub mirror head): real Computer dev11 in a sandbox with jobs registered by bin/register.rex, real Boston Crab v0.63, a fake Computer for FAIL/TIMEOUT/remote/missing/low disk, a fake mailbox, and a clean stop on SIGINT and SIGTERM. Boston Crab's pitfall lint is clean on all five ooRexx files.",
+  "invariants": [
+    "v0.1 has a FIELD PASS for one diagnostic job; real test jobs wait for Computer's preauthorised policy (REQ-00012093).",
+    "v0.1r1 is LOCAL_PASS until Autobuild writes its receipt."
+  ],
+  "authority": "project-artifact",
+  "provenance": [
+    {
+      "artifact": "animatedads/alchemy",
+      "member": "packages/oorexx_alchemytest_v0.1r1/tests/test_alchemytest.rex",
+      "sha256": "f8e6db597c05b28904bd0dc3254b4562f23d37bbf629e798ea27666e7127d845",
+      "claim": "The 48 behaviour checks."
+    }
+  ],
+  "state_as_of": "2026-12-16",
+  "written_by": "Claude (Opus 5.5)",
+  "architecture": "Tom Dyer"
+}

@@ -1,0 +1,32 @@
+{
+  "kind": "article",
+  "id": "alchemytest.authority",
+  "version": "0.3",
+  "sphere": "alchemytest",
+  "section": "authority",
+  "title": "Authority: two keys, both Tom's; ALCHEMYTEST holds neither",
+  "summary": "Tom's decision (16 Dec 2026): a job he registered once counts as pre-authorised; anything new needs signed approval (Qualification Execution Broker; not in v0.1, so such orders are refused). Key 1 is Scotty Computer's policy table: Tom registers a job (draft, approve the exact argv, confirm) and grants it an unattended policy. ALCHEMYTEST runs only jobs whose policy is in run_policies. Computer dev11 offers only repeat-readonly (df, free, uptime, uname, date); the 'preauthorised' policy for real test jobs, local or sshnode, is requested in REQ-00012093 and amended in REQ-00012097. Key 2 is etc/test.catalogue. The rules of engagement are a sealed Legal Effect generation, ALCHEMYTEST-ROE: ROE-ISSUER, ROE-NAME, ROE-CATALOGUE, ROE-REGISTERED, ROE-PREAUTH, ROE-REQUIREMENTS, ROE-DISK. Each is a prohibition when its fact is known false; an unknown fact leaves the rule unresolved, and the order is REFERRED TO TOM.",
+  "invariants": [
+    "ALCHEMYTEST never answers a Computer confirmation token: if Computer previews instead of running, nothing runs and the report says so (tested against real Computer dev11).",
+    "It opens no SSH route of its own; remote disk space comes from Computer's 'check free space on ed209NODE'.",
+    "A Boston Crab name it cannot match exactly to one catalogue entry is never run."
+  ],
+  "authority": "project-artifact",
+  "provenance": [
+    {
+      "artifact": "animatedads/alchemy",
+      "member": "packages/oorexx_alchemytest_v0.1r1/src/AlchemyTest.cls",
+      "sha256": "dbc86412f16b2b983215ecdcc699663428ed906e55780080e011a803a1defefa",
+      "claim": "AtRules, AtPreflight, AtRunner~run (JOB_EXECUTION_PREVIEW handling)."
+    },
+    {
+      "artifact": "animatedads/alchemy",
+      "member": "packages/oorexx_alchemytest_v0.1r1/tests/test_alchemytest.rex",
+      "sha256": "f8e6db597c05b28904bd0dc3254b4562f23d37bbf629e798ea27666e7127d845",
+      "claim": "Preview-not-confirmed, ROE refusals, remote disk via Computer."
+    }
+  ],
+  "state_as_of": "2026-12-16",
+  "written_by": "Claude (Opus 5.5)",
+  "architecture": "Tom Dyer"
+}
