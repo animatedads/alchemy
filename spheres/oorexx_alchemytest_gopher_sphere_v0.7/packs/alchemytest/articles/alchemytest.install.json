@@ -1,0 +1,39 @@
+{
+  "kind": "article",
+  "id": "alchemytest.install",
+  "version": "0.7",
+  "sphere": "alchemytest",
+  "section": "operations",
+  "title": "Installing and running ALCHEMYTEST on Tom's workstation",
+  "summary": "Copy packages/oorexx_alchemytest_v0.1r3 to ~/alchemy-autobuild/alchemytest-runner (never into Autobuild's checkout); var/at.env from etc/at.env.example (packages, Foreign Runtime, ooRexx bin, BOSTON_CRAB_DIR = a compiled Boston Crab copy); var/test.local.conf for kit_dir and overrides; the token in ~/.config/alchemy/alchemytest.token (mode 600). Scotty Computer dev11 must be installed with its own tools/install.sh (Computer at ~/.local/bin/Computer); an older 'Computer' starter elsewhere is not it. Register each job with bin/register.rex: it runs Computer's two-phase flow, shows every preview and asks before each approval (--yes skips the questions), reads the tokens itself, and with --catalogue ProperName adds the catalogue line; --on ed209X makes a node job. Then --check-catalogue, --order TRY TOM LIST, and start the service. Stop it with Ctrl-C or SIGTERM: the orders in hand are answered first, then it says 'stopped by the operator', releases its lock and exits 0. The log is var/events-YYYYMMDD.log through oorexx_logging. v0.1r2: register.rex first asks Computer's own help whether the policy exists, so preauthorised on dev11 stops before anything is drafted; it passes --cwd, --pin-tree and every other draft option through as given. A real test job: --cwd where it writes, --pin-tree over the package it runs, preauthorised. v0.1r3: a running service reads the catalogue again whenever its file changes, so a job register.rex adds runs at once; settings (computer_file and the rest) still need a restart. --check-catalogue runs nothing, so it works beside a running service.",
+  "invariants": [
+    "One ALCHEMYTEST per store: a second is refused (exit 3); a dead owner's lock is taken over.",
+    "Catalogue names are proper names (Crabtests): Boston Crab v0.63 merges names sharing a known head noun and does not know 'test' or 'suite'. --check-catalogue catches this; without Boston Crab it checks names as structured orders.",
+    "register.rex is Tom's tool as operator; ALCHEMYTEST never runs it and never confirms anything.",
+    "v0.2: check the kit first (which bwrap socat unzip). Copy testbox/envelope.conf.example to testbox/envelope.conf and set it BEFORE granting: estate_repo (ALCHEMYTEST's own clone, never Autobuild's checkout), build_sources, runtime.oorexx5 (the folder that holds rexx), crypto_package, foreign_runtime, runtime_reference. Then grant once: bin/at.sh rexx bin/register.rex testbox1 preauthorised --cwd ~/work/alchemytest --timeout 1800 --pin-tree <runner>/testbox -- $(command -v rexx) <runner>/testbox/testbox.rex ~/alchemy-autobuild/alchemytest/spool. Keep total_timeout in envelope.conf below the grant's timeout."
+  ],
+  "authority": "project-artifact",
+  "provenance": [
+    {
+      "artifact": "animatedads/alchemy",
+      "member": "packages/oorexx_alchemytest_v0.2r1/etc/test.conf",
+      "sha256": "15354c22afd6103c535db2193c1b64d96c29bde7a04608ff23a215a724fc4a7d",
+      "claim": "Settings and defaults."
+    },
+    {
+      "artifact": "animatedads/alchemy",
+      "member": "packages/oorexx_alchemytest_v0.2r1/bin/register.rex",
+      "sha256": "19f04d37adb9af74e75bb37dcdc568b93272455c28a1bcd6e48b6314bde045d6",
+      "claim": "The operator tool."
+    }
+  ],
+  "state_as_of": "2026-12-16",
+  "written_by": "Claude (Opus 5.5)",
+  "architecture": "Tom Dyer",
+  "procedure": [
+    "bin/at.sh rexx bin/register.rex --catalogue Crabtests crabtests preauthorised --cwd /home/hc3/work/crabtests --timeout 900 --pin-tree /home/hc3/alchemy-autobuild/bostoncrab-v0.63 -- sh /home/hc3/alchemy-autobuild/bostoncrab-v0.63/regress.sh",
+    "bin/at.sh rexx bin/alchemytest.rex --check-catalogue",
+    "bin/at.sh rexx bin/alchemytest.rex --order TRY TOM LIST",
+    "bin/at.sh rexx bin/alchemytest.rex"
+  ]
+}

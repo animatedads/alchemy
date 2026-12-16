@@ -1,0 +1,25 @@
+{
+  "kind": "article",
+  "id": "alchemytest.report",
+  "version": "0.7",
+  "sphere": "alchemytest",
+  "section": "use",
+  "title": "The reply: six sections, every time",
+  "summary": "Tom's rule (16 Dec 2026). Each reply opens 'I am ALCHEMYTEST, a SLAM test runner', followed by the credits (architecture Tom Dyer, coding Claude (Opus 5.5), report written by ALCHEMYTEST) and the result. The six sections: 1. You asked (the order, first 20 lines). 2. I was told to (the job and how it was read; 'not to' parts). 3. Pre-flight, what I had (interpreter, python3, Scotty Computer, the job's definition sha256 and Computer policy, executable, working folder, pinned files, MiB free at every location the run writes, anything MISSING, then the rules of engagement with the deciding rule and decision-trace id, and GO or NO GO). 4. What I did (the Computer call and run id, or nothing and why). 5. What came out (status, child rc, elapsed, output bytes, exception report, last 40 stdout and 20 stderr lines). 6. Cleanup (removed, kept, and someone else's: Computer keeps its receipt). Results: PASS, FAIL, INCOMPLETE, NOT RUN, REFUSED, REFERRED TO TOM, REQUIRES CLARIFICATION, NOT AN ORDER, NOTED, LISTED.",
+  "invariants": [
+    "PASS means Computer recorded status EXITED with child rc 0; any other EXITED is FAIL; TIMEOUT, INTERRUPTED or no run id is INCOMPLETE.",
+    "The full receipt stays in Computer: Computer job result|stdout|stderr RUN_ID on Tom's machine."
+  ],
+  "authority": "project-artifact",
+  "provenance": [
+    {
+      "artifact": "animatedads/alchemy",
+      "member": "packages/oorexx_alchemytest_v0.2r1/src/AlchemyTest.cls",
+      "sha256": "f01a69979a2b28193ee81ff6740be3025cfafc534e93f1567fe03ed5f7bf361c",
+      "claim": "AtReport and AtRunner~run."
+    }
+  ],
+  "state_as_of": "2026-12-16",
+  "written_by": "Claude (Opus 5.5)",
+  "architecture": "Tom Dyer"
+}
