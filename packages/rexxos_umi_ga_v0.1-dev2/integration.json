@@ -1,0 +1,40 @@
+{
+  "schema": "alchemy.autobuild.integration/0.3",
+  "package": {
+    "name": "rexxos_umi_ga",
+    "version": "0.1-dev2",
+    "kind": "oorexx"
+  },
+  "working_directory": ".",
+  "tests": [
+    {
+      "name": "ga-umi-link-hosted-native-qemu",
+      "argv": [
+        "sh",
+        "tests/run.sh"
+      ],
+      "timeout_seconds": 1800,
+      "environment": {
+        "set": {
+          "REPO_ROOT": "${REPO_ROOT}",
+          "CRYPTO_DIR": "${REPO_ROOT}/packages/oorexx_crypto_v0.8.6",
+          "RUNTIME_REFERENCE_SRC": "${REPO_ROOT}/packages/runtime_reference_v0.4/src",
+          "FOREIGN_RUNTIME_SRC": "${REPO_ROOT}/packages/oorexx_foreign_runtime_v0.22.6/rexx",
+          "FOREIGN_RUNTIME_LIB": "${REPO_ROOT}/packages/oorexx_foreign_runtime_v0.22.6/build",
+          "LOGGING_SRC": "${REPO_ROOT}/packages/oorexx_logging_v0.7/src"
+        }
+      }
+    }
+  ],
+  "publish": {
+    "tree": {
+      "source": ".",
+      "path": "packages/rexxos_umi_ga_v0.1-dev2"
+    }
+  },
+  "environment": {
+    "set": {
+      "LD_LIBRARY_PATH": "${REPO_ROOT}/packages/oorexx_foreign_runtime_v0.22.6/build:${REPO_ROOT}/packages/oorexx_crypto_v0.8.6/native:/usr/local/lib:/usr/lib"
+    }
+  }
+}
