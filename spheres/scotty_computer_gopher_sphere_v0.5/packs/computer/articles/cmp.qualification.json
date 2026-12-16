@@ -1,0 +1,21 @@
+{
+  "kind": "article",
+  "id": "cmp.qualification",
+  "version": "0.5",
+  "sphere": "scotty-computer",
+  "title": "dev12 qualification: development; workstation and Autobuild to come",
+  "summary": "dev12 in a Claude workspace (ooRexx built from the GitHub mirror head): bash tools/qualify.sh gives 122 Python tests OK (dev11's 98, with test_dev6's manual assertion changed for T4, plus 24 in test_dev12.py) and 8 native suites PASS, including the new test_oorexx_dev12.sh. That suite runs a grant, an unattended run with a caller label, a pinned-tree change refused, the policy list, a revocation and the plan grammar through the real ooRexx front. ALCHEMYTEST v0.1r2's suite (70 checks) runs a real preauthorised test kit on dev12: PASS, then REFUSED when a file is added to its pinned tree. dev11's workstation result stands (REQ-00010365). dev12 still needs Autobuild and workstation qualification on 17d0d8c and r13196.",
+  "authority": "development-source-evidence",
+  "invariants": [
+    "LOCAL_PASS only until Autobuild writes a receipt."
+  ],
+  "provenance": [
+    {
+      "artifact": "packages/scotty_computer_v0.1-dev12",
+      "member": "docs/DEV12_CHANGES.md",
+      "sha256": "1e741356d299eb26bbb3848521e716a9ca9c2a6cc5c3b59ce8a68055b9852dd2"
+    }
+  ],
+  "written_by": "Claude (Opus 5.5)",
+  "architecture": "Tom Dyer"
+}

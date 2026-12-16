@@ -1,0 +1,24 @@
+{
+  "kind": "article",
+  "id": "cmp.lifecycle",
+  "version": "0.5",
+  "sphere": "scotty-computer",
+  "title": "Interruption-safe job runs: INTERRUPTED, ORPHANED, ABANDONED",
+  "summary": "dev11: a confirmed run writes jobs/inflight/RUN_ID.json before launch and holds an flock on inflight/RUN_ID.lock for its life (the kernel drops it on any death, SIGKILL included). SIGTERM/SIGHUP/SIGINT: Computer ends the local process group and records INTERRUPTED (child_rc=128+signal), exit 5. SIGKILL: the run is ORPHANED; job status RUN_ID / job orphans report it with CHILD_GROUP=ALIVE|GONE|UNVERIFIED; job stop RUN_ID (preview + confirm) ends the group (SIGTERM, SIGKILL after 5s) and records ABANDONED, child_rc=-1, child_rc_known=false. The execution preview prints RUN_ID= before confirmation. dev10 defect fixed: a killed controller left the job running and unrecorded.",
+  "authority": "development-source-evidence",
+  "invariants": [
+    "Never assume an unrecorded run succeeded or failed; ask job status RUN_ID.",
+    "job stop refuses while the run controller is alive; the controller owns the run.",
+    "Termination is local process group only; remote SSH work and detached sessions are not stopped.",
+    "PID reuse is checked against the recorded kernel start time; unknown is reported UNVERIFIED, never GONE."
+  ],
+  "provenance": [
+    {
+      "artifact": "scotty_computer_v0.1-dev11.zip",
+      "sha256": "172e58e394d6af0b130c85ffd62278b1dbace9ee4a71ccee8569a38b47bb87ae",
+      "member": "scotty_computer_v0.1-dev11/docs/DEV11_CHANGES.md",
+      "submission_branch": null,
+      "baseline_commit": "b8ec1e6 (packages/scotty_computer_v0.1-dev10)"
+    }
+  ]
+}

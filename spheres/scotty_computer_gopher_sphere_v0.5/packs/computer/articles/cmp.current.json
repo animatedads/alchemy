@@ -1,0 +1,23 @@
+{
+  "kind": "article",
+  "id": "cmp.current",
+  "version": "0.5",
+  "sphere": "scotty-computer",
+  "title": "Current source and deployment boundary",
+  "summary": "Current: dev12 (architecture and policy decisions Tom Dyer; coding Claude Opus 5.5, lane alchemytest, on Tom's instruction of 16 Dec 2026 to take the Scotty Computer thread), built from dev11 to the approved preauthorised policy REQ-00012119. It is submitted to Autobuild by download intake as scotty_computer_v0.1-dev12.zip; it is not yet published or qualified on the workstation. dev11 stays the last published version (Autobuild run 20261211T143718Z-f23b7e0035a9, PASS; workstation REQ-00010365, PASS on 17d0d8c and r13196). vendor/ and all .cls files are unchanged in dev12.",
+  "authority": "development-source-evidence",
+  "invariants": [
+    "Use the published tree and its Autobuild result as the source of truth.",
+    "No live remote/HTTPS/LDAP/mail claims.",
+    "dev12 reads dev11 state and receipts unchanged; install it beside dev11 (install.sh will not overwrite)."
+  ],
+  "provenance": [
+    {
+      "artifact": "packages/scotty_computer_v0.1-dev12",
+      "member": "docs/DEV12_CHANGES.md",
+      "sha256": "1e741356d299eb26bbb3848521e716a9ca9c2a6cc5c3b59ce8a68055b9852dd2"
+    }
+  ],
+  "written_by": "Claude (Opus 5.5)",
+  "architecture": "Tom Dyer"
+}

@@ -1,0 +1,31 @@
+{
+  "kind": "article",
+  "id": "cmp.preauthorised",
+  "version": "0.5",
+  "sphere": "scotty-computer",
+  "title": "The preauthorised policy: unattended runs of a granted job (dev12)",
+  "summary": "Approved by Tom on 16 Dec 2026 (REQ-00012119; full text in docs/PREAUTHORISED_POLICY.md). Grant: Computer job policy NAME preauthorised [--expires YYYY-MM-DD]. The preview prints CHECK target|timeout|executable|privilege|inline-shell|cwd|script-pin as PASS or FAIL plus POLICY_WARNING lines; any FAIL gives GRANT_REFUSED and exit 4. One confirm then records JOB_POLICY_APPLIED ... grant=grant-<hex>. Eligibility: local, or a node over the authoritative sshnode.sh (D2); timeout of at most 3600 s (T1; the draft limit makes the effective ceiling 1800 s); no sudo, su, doas, pkexec, runuser or setpriv in argv; no inline shell (an interpreter needs a script file); for local jobs a working folder and the script pinned, by --pin-file, automatically, or inside a --pin-tree. The grant binds the definition sha256, the authority (executable, or sshnode.sh plus the SSH config), every pinned file, every pinned tree and the exceptions sha256. job run NAME then runs with no token (JOB_POLICY_RUN ... policy=preauthorised grant=...); any change gives POLICY_BINDING_CHANGED part=<parts> and exit 4. Also new: --pin-tree DIR (a sha256 over every path, kind, executable bit and byte; symlinks by their text); one run per granted job at a time (JOB_ALREADY_RUNNING); COMPUTER_CALLER, printed as CALLER= and stored in the receipt with the grant id; revoking to manual at once (T4); job policy list (state=VALID or BINDING_CHANGED(parts)); job plan policy NAME preauthorised|manual, so a granted plan runs from job plan run with no token while resume and rollback keep their confirms; and an append-only policy-journal.jsonl.",
+  "authority": "development-source-evidence",
+  "invariants": [
+    "A caller (ALCHEMYTEST or anyone) holds no authority: Computer decides from its policy table.",
+    "Without a valid grant, job run previews as before; ALCHEMYTEST never answers that token.",
+    "repeat-readonly is unchanged; job policy NAME manual no longer asks for confirmation (T4), the one dev11 behaviour change.",
+    "A remote job's script bytes are not pinned (REMOTE_SCRIPT_UNPINNED warning); the node and sshnode.sh are bound."
+  ],
+  "provenance": [
+    {
+      "artifact": "packages/scotty_computer_v0.1-dev12",
+      "member": "src/ComputerJobs.py",
+      "sha256": "2ff461e546cca0be3cbd20665797e208161433825a6dcd96f28db57767d12d22",
+      "claim": "preauth_checks, _binding_parts, preauth_state, _pin_tree, _job_lock, policy_list."
+    },
+    {
+      "artifact": "packages/scotty_computer_v0.1-dev12",
+      "member": "tests/test_dev12.py",
+      "sha256": "91eb48d532fcf4d4470ea2e6af95a42e6dfc421f56ee87ce26e730d5c959b4fe",
+      "claim": "The acceptance tests, one class per test."
+    }
+  ],
+  "written_by": "Claude (Opus 5.5)",
+  "architecture": "Tom Dyer"
+}
