@@ -1,0 +1,44 @@
+{
+ "kind": "article",
+ "id": "bnd.use",
+ "sphere": "rexxos-umi-guest-bundles",
+ "version": "0.1-dev2",
+ "title": "Using the bundles",
+ "section": "use",
+ "summary": "rexx bin/umi-bundles.rex OUTDIR [names] makes each named bundle (bank java python rust ga crexx; all by default) in OUTDIR/<name>: the published guest files plus the RAM template the parent pins. ELF guests are placed by their PT_LOAD segments at their physical addresses; flat images (python, crexx) at 0x400000. Templates are 40 MiB, GA 32 MiB. Each template is checked against its pin before the bundle counts: bank 2a79c7ff..., java 305cab45..., python fe17837f..., rust b3c80fe2..., ga efffcf8f..., crexx faafb46f.... All six in about 2.5 s. Templates are pure functions of the guest image, so they are rebuilt and never shipped. rexxos_grid_emulator dev44 calls this from tests/run_tests.sh into its work folder whenever GRID_UMI_*_BUNDLE is not given, so Autobuild runs every µMI test.",
+ "authority": "architecture Tom Dyer; package, bin/umi-bundles.rex and tests Claude (Opus 5.5), grid chat; guests by their owners, unchanged",
+ "invariants": [
+  "A template that differs from its pin is refused",
+  "Guest files are published as their owners delivered them",
+  "Templates are rebuilt, never shipped"
+ ],
+ "procedure": [
+  "rexx bin/umi-bundles.rex /tmp/bundles",
+  "rexx tests/check_bundles.rex"
+ ],
+ "provenance": [
+  {
+   "artifact": "packages/rexxos_umi_guest_bundles_v0.1-dev2/bin/umi-bundles.rex",
+   "sha256": "ad9ff8650d42dcac11ef6fb915e09e9816056c6d4dcda4e2df66a27e93696e97",
+   "claim": "template builder and pins"
+  },
+  {
+   "artifact": "packages/rexxos_umi_guest_bundles_v0.1-dev2/tests/check_bundles.rex",
+   "sha256": "ab739888a35dfe6346f8f09cbe8147b5df02dc59570cca074c6ff101c1919796",
+   "claim": "SHA256SUMS and make-all"
+  },
+  {
+   "artifact": "packages/rexxos_umi_guest_bundles_v0.1-dev2/README.md",
+   "sha256": "8fc3b0e5d899003dad546932ce19cb36b343f3fdeda12f9ac55af928e23a4998",
+   "claim": "use"
+  }
+ ],
+ "related": [
+  "bnd.guests",
+  "bnd.qemu"
+ ],
+ "qualification_boundaries": {
+  "status": "dev2 Autobuild PASS 20261216T123233Z-e957aab02d4f-a8217a6f (20261216T123056Z-CLAUDE-umi-guest-bundles-dev2-qemu-a1f229); dev1 Autobuild PASS 20261216T123014Z-ff610c07c48d-04df9235",
+  "field": "guest files as delivered; templates rebuilt, never shipped"
+ }
+}

@@ -1,0 +1,3 @@
+# Qualification
+
+NOT QUALIFIED by Autobuild yet (this sphere). Written by Claude (Opus 5.5). The package passed: dev2 Autobuild PASS 20261216T123233Z-e957aab02d4f-a8217a6f (20261216T123056Z-CLAUDE-umi-guest-bundles-dev2-qemu-a1f229); dev1 Autobuild PASS 20261216T123014Z-ff610c07c48d-04df9235.
