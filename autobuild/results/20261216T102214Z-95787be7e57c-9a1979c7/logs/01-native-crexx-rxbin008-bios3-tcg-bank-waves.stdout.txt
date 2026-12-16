@@ -1,0 +1,85 @@
+./CREXX-LICENSE: OK
+./PROVENANCE.txt: OK
+./README.md: OK
+./artifacts/embedded-witness.bin: OK
+./artifacts/embedded-witness.elf: OK
+./artifacts/guest.bin: OK
+./artifacts/guest.elf: OK
+./build-core.py: OK
+./build.sh: OK
+./compat.c: OK
+./core-build.log: OK
+./elf-evidence.txt: OK
+./embedded-guest.c: OK
+./fixtures/-5--7.rxbin: OK
+./fixtures/-8-6.rxbin: OK
+./fixtures/0-4.rxbin: OK
+./fixtures/11-11.rxbin: OK
+./fixtures/125-8.rxbin: OK
+./fixtures/13-17.rxbin: OK
+./fixtures/7-9.rxbin: OK
+./fixtures/99-99.rxbin: OK
+./guest-core.log: OK
+./guest.c: OK
+./initial-link-qualification.log: OK
+./licenses/GCC-RUNTIME-COPYRIGHT: OK
+./licenses/musl-COPYRIGHT: OK
+./qualification.log: OK
+./qualify.py: OK
+./rebuild.log: OK
+./toolchain.txt: OK
+./undefined-symbols.txt: OK
+./witness.c: OK
+./witness.rxbin: OK
+qemu-umi: OK
+bios.bin: OK
+QEMU 42cb90037605aff2fd6cd77ad5e79c02b7938ad849bf92b9d6402de193f9e8b9 BIOS 724353a403d442e34a33e93f0f4526c07c6a2b5022336a687ab25868c1777260 guest f2e73f56c5c5f0ee60bfa1e8e82b9e653923fbc5475a9e2fb870dbd7a01cf217 accel tcg
+PASS 100 7 9 63
+PASS 101 11 11 121
+PASS 102 0 4 0
+PASS 103 -8 6 -48
+WAVE 1: WAITING 61.20 MiB; ACK-held 66.32 MiB; immutable template
+DEBUG 100 33 BRGCPCREXX RXBIN loaded=2 rc=0 result=63
+ Could not open option rom 'kvmvapic.bin': No such file or directory
+
+DEBUG 101 33 BRGCPCREXX RXBIN loaded=2 rc=0 result=121
+ Could not open option rom 'kvmvapic.bin': No such file or directory
+
+DEBUG 102 33 BRGCPCREXX RXBIN loaded=2 rc=0 result=0
+ Could not open option rom 'kvmvapic.bin': No such file or directory
+
+DEBUG 103 33 BRGCPCREXX RXBIN loaded=2 rc=0 result=-48
+ Could not open option rom 'kvmvapic.bin': No such file or directory
+
+PASS 104 13 17 221
+PASS 105 125 8 1000
+PASS 106 -5 -7 35
+PASS 107 99 99 9801
+WAVE 2: WAITING 61.17 MiB; ACK-held 66.33 MiB; immutable template
+DEBUG 104 33 BRGCPCREXX RXBIN loaded=2 rc=0 result=221
+ Could not open option rom 'kvmvapic.bin': No such file or directory
+
+DEBUG 105 33 BRGCPCREXX RXBIN loaded=2 rc=0 result=1000
+ Could not open option rom 'kvmvapic.bin': No such file or directory
+
+DEBUG 106 33 BRGCPCREXX RXBIN loaded=2 rc=0 result=35
+ Could not open option rom 'kvmvapic.bin': No such file or directory
+
+DEBUG 107 33 BRGCPCREXX RXBIN loaded=2 rc=0 result=9801
+ Could not open option rom 'kvmvapic.bin': No such file or directory
+
+PASS refusal generation
+DEBUG 120 35 BRGCP Could not open option rom 'kvmvapic.bin': No such file or directory
+
+PASS refusal marker
+DEBUG 121 35 BRGCP Could not open option rom 'kvmvapic.bin': No such file or directory
+
+PASS refusal format
+DEBUG 122 35 BRGCP Could not open option rom 'kvmvapic.bin': No such file or directory
+
+PASS refusal ack
+DEBUG 123 35 BRGCPCREXX RXBIN loaded=2 rc=0 result=63
+ Could not open option rom 'kvmvapic.bin': No such file or directory
+
+PASS 8/8 native cREXX RXBIN bank jobs; 4/4 refusals; immutable template
+PASS exact dev1 native cREXX RXBIN bank jobs under frozen BIOS3 TCG
