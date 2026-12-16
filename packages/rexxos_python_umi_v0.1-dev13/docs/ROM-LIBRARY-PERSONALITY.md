@@ -1,0 +1,24 @@
+# Python µMI — external library slots
+Architecture: Tom Dyer. Python implementation: ChatGPT. 2026-12-15.
+
+Reference: `animatedads/alchemy`, `packages/rexxos_micro_mi_v0.1-dev37/docs/dev25-rom-elf-slots.md`, `dev26-library-logs.md`, `dev27-console-route.md`; existing `RomLibraries.hpp/.cpp`, `StaticLibraries.hpp`. Do not define a competing ELF loader or transport. This document is the proposed Python binding, not a claim of implemented slot injection.
+
+## Three separately declared artifact types
+
+* Frozen Python resource: named Python module/package; pinned CPython version, marshal format, source and frozen-bytecode hashes. Immutable backing. Import machinery uses the approved generation catalogue; a source job cannot introduce or replace a package. No host `sys.path`, wheel installation, pip, network or arbitrary dynamic loader.
+* ROM1 closed ELF: retain the existing x86-64 ET_DYN profile exactly. No unresolved imports, relocations, mutable sections, constructors, TLS or OS services. Typed Python wrapper invokes explicitly named approved exports. Caller-owned state is allocated in private memory. A Python module wrapper is not equivalent to calling arbitrary C pointers or using stock ctypes/dlopen.
+* ROM2 prepared native extension / multi-library engine: build against a pinned µMI CPython ABI and native runtime ABI, resolve full dependency closure offline, including bundled C/C++ support, maths, and any permitted platform adapters. Separate sealed R/X and R/NX pages from private R/W NX state, BSS and any relocations. No arbitrary host calls or loader search; no runtime write to code. ROM2 remains a proposed extension of the common µMI platform, not implemented here. CPython extension registration/initialisation is an explicit trusted generation step; PyInit entry points alone are insufficient to qualify a stock Linux wheel. Prefer an explicit versioned binding for native Python C API calls and per-module state; do not claim abi3 compatibility without tests.
+
+The parent MI selects exact package revision, hashes, signatures, ABI, exports, resource budget, residency label and approved service set before boot. The job carries a reference to the approved personality, not raw ELF bytes. Parent verifies actual backing bytes; immutable mappings cannot be changed by the job. No sharing across residency labels; mutable data is per generation. The guest uses the already provisioned catalogue rather than discovering host files. Retire the entire generation to change library set; no hot unload or cross-generation pointers. ROM1 structural acceptance does not prove native code safe. Production requires trusted native packages and VM containment; native libraries share the guest address space and privileges.
+
+## Console and native resources
+
+Reuse the existing library-specific log slot identity and invocation/time binding. Native log callback supplies library ID, generation, invocation, sequence, stream, bounded bytes and monotonic timestamp; parent anchors to UTC. Preserve separate Python job stdout/stderr. Ordinary C stdio must route through µMI-native services, not the parent console. No host environment, filesystem or sockets. Entropy/time and fabric access only through agreed parent-authorized services. OpenSSL's crypto primitives and SQLite's database engine are candidates; OpenSSL needs a µMI entropy/time policy and SQLite needs a native slot or Storage Fabric VFS, not host POSIX paths. No stock binary or Linux syscall shim implied.
+
+## Required execution gates
+
+1. Reuse and test existing ROM1 admission and mappings with a real closed arithmetic library called from genuine CPython; reject wrong architecture, missing/incorrect export, mismatched manifest, mutable/load-dependent image. Two separately approved modules; distinct private state, logs and timestamps. Test mapped ROM remains byte-identical, no library from undeclared job input.
+2. Build one actual CPython extension with closed dependencies and explicit private module state; reject ABI mismatch, undeclared dependency and unapproved import. Validate reference counting, exception translation and cleanup; compare fresh generations. No arbitrary function pointer arguments exposed to jobs.
+3. Qualify a real ROM2 engine (SQLite with slot-backed VFS or OpenSSL with supplied entropy) in BIOS3/QEMU, then run with both Python and ooRexx wrappers using the same native library format. Verify deadline/fencing, cross-label separation and no writable/executable pages. Test both TCG and KVM on the frozen baseline.
+
+This increment implements the *built-in* XML personality using real pyexpat and _elementtree plus frozen ElementTree. They still link host libexpat in the hosted witness. Converting that library into a closed µMI-native build is a separate gate. No external ELF has been loaded or invoked by CPython in this increment.
