@@ -1,0 +1,28 @@
+#!/usr/bin/env bash
+# grid-emulator SCENARIO [--quiet] -- sets the estate paths and runs bin/grid-emulator.rex.
+# Architecture: Tom Dyer.  Coding: Claude (Opus 5.5), 9 Dec 2026; dev22 (13 Dec 2026): the XTP carrier.
+#   REPO_ROOT   estate repository (default: two folders above this package)
+set -euo pipefail
+PKG="$(cd "$(dirname "$0")/.." && pwd)"
+export GRID_PKG="$PKG"      # dev14: where a nested grid (GridLparHost) finds this emulator
+REPO_ROOT="${REPO_ROOT:-$(cd "$PKG/../.." && pwd)}"
+P="$REPO_ROOT/packages"
+Q="$P/oorexx_queue_fabric_v0.9-dev8/src:$P/oorexx_storage_fabric_v0.1-dev23/src:$P/alchemy_objects_v0.8/src:$P/newshell_llm_v0.1-dev14/src"
+# dev22: XTP dev38's ooRexx classes and Socket Provider dev14 (QueueXTPClientTransport, QueueXtpListener)
+X="$P/oorexx_xtp_v0.1-dev38/rexx:$P/oorexx_socket_provider/src"
+# dev28: the Queue Fabric XTP carrier's classes: carrier/kit (the grid kit's, the default) or carrier/stream
+# (ChatGPT's queue.transport.stream, multipacket dev1, unchanged) when GRID_QF_CARRIER=stream
+case "${GRID_QF_CARRIER:-xtp-udp}" in stream) CARRIER="$PKG/carrier/stream";; qgraph2) CARRIER="$PKG/carrier/qgraph2:$P/oorexx_queue_fabric_graph_codecs_v0.1-dev2/src";; *) CARRIER="$PKG/carrier/kit";; esac
+export REXX_PATH="$CARRIER:$PKG/src:$PKG/bin:$X:$P/alchemy_rto_core_v0.1-dev6/src:$P/oorexx_crypto_v0.8.6/src:$P/runtime_reference_v0.4/src:$P/oorexx_foreign_runtime_v0.22.6/rexx:$P/oorexx_logging_v0.7/src:$P/single_time_service_v0.10.1/src:$Q${REXX_PATH:+:$REXX_PATH}"
+export GRID_REXX="$(command -v "${REXX_BIN:-rexx}")"
+export LD_LIBRARY_PATH="$P/oorexx_foreign_runtime_v0.22.6/build:$P/oorexx_crypto_v0.8.6/native${LD_LIBRARY_PATH:+:$LD_LIBRARY_PATH}"
+# dev22: Queue Fabric between MI processes and their MUs runs over XTP sessions on UDP (GRID_QF_CARRIER, default
+# xtp-udp).  XTP dev38's classes load its native library when they are loaded, in every mode, so it is built once
+# (bin/grid-xtp-native, cached) and put on LD_LIBRARY_PATH for every run.
+XLIB="$(REPO_ROOT="$REPO_ROOT" "$PKG/bin/grid-xtp-native")"
+export LD_LIBRARY_PATH="$XLIB:$LD_LIBRARY_PATH"
+# GRID_GDB=1 (dev8): run the driver under gdb, when gdb is installed, so a crash prints every thread's stack
+if [ -n "${GRID_GDB:-}" ] && command -v gdb >/dev/null 2>&1; then
+  exec gdb -q -batch -x "$PKG/bin/grid-gdb.cmd" --args "${REXX_BIN:-rexx}" "$PKG/bin/grid-emulator.rex" "$@"
+fi
+exec "${REXX_BIN:-rexx}" "$PKG/bin/grid-emulator.rex" "$@"
