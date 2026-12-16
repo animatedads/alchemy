@@ -1,0 +1,25 @@
+{
+  "schema": "alchemy.autobuild.integration/0.3",
+  "package": {
+    "name": "rexxos_umi_ga_sphere",
+    "version": "0.4",
+    "kind": "data"
+  },
+  "working_directory": ".",
+  "tests": [
+    {
+      "name": "sphere-static-validation",
+      "argv": [
+        "rexx",
+        "tests/validate_sphere.rex"
+      ],
+      "timeout_seconds": 60
+    }
+  ],
+  "publish": {
+    "tree": {
+      "source": ".",
+      "path": "spheres/rexxos-umi-ga-v0.4"
+    }
+  }
+}

@@ -1,0 +1,41 @@
+{
+  "kind": "article",
+  "id": "umiga.contract",
+  "version": "0.4",
+  "sphere": "rexxos-umi-ga",
+  "section": "architecture",
+  "title": "Job and result contract (slot directory, GA.CONFIG v1 and v2, GA.REFERENCE, codecs, refusal codes)",
+  "summary": "Jobs arrive as the ABI 1 RUN envelope with args in Bulk IN starting with a GADR slot directory. entry names a built-in fitness function (GA.ONEMAX, GA.SPHERE, GA.ROSENBROCK, GA.RASTRIGIN, GA.ACKLEY, GA.TSP, GA.KNAPSACK) and pkg_sha256 must be that function's identity, the SHA-256 of 'rexxos_umi_ga builtin fitness <entry> v1'. GA.CONFIG is 256 bytes with fixed offsets; ProtocolVersion 2 adds genome types 2-5, bounds and step at 0xD0/0xD8/0xE0, crossovers 4 (arithmetic) and 5 (OX1), mutations 2-6 and FitnessType 2 (IEEE double). GA.REFERENCE (slot 4, GARF) carries TSP distances or knapsack weights, values and capacity. Results: directory, GA.STATUS, GA.RESULT, GA.STATISTICS, optional GA.POPULATION. Refusal reasons 1-21 (21 INVALID_REFERENCE_DATA) are stable numbers.",
+  "authority": "project-artifact",
+  "invariants": [
+    "Every field is declared; nothing is inferred from bytes.",
+    "Slots and fields reserved for later releases are refused (reason 20), never ignored.",
+    "A refused job writes no output; the response is status=REFUSED with 'GA REFUSED reason=n NAME detail=d'.",
+    "Population size is never reduced to fit: ARENA_EXHAUSTION instead.",
+    "A returned population is in population order; a supplied one needs strictly increasing ids: reorder with GaOutput~populationById (a defined transform, not a resume)."
+  ],
+  "procedure": [
+    "Build jobs with rexx/ga_job.cls GaJob (doubles via .GaJob~f64, references via tspReference/knapsackReference); read results with GaOutput (f64decode for double fitness).",
+    "Follow the validation order in docs/formats.md and docs/formats-dev2.md when predicting which refusal a bad job gets."
+  ],
+  "provenance": [
+    {
+      "artifact": "packages/rexxos_umi_ga_v0.1-dev2.1",
+      "sha256": "ac6efa10c5333787841934b50d8a52561157b4dbb97df6b67c9202cb56546dbf",
+      "member": "packages/rexxos_umi_ga_v0.1-dev2.1/docs/formats.md",
+      "claim": "The dev1 contract."
+    },
+    {
+      "artifact": "packages/rexxos_umi_ga_v0.1-dev2.1",
+      "sha256": "926300edb2203f0331acbd1b428c309af0f02b61ced6b00177c5a4e4e3aa932f",
+      "member": "packages/rexxos_umi_ga_v0.1-dev2.1/docs/formats-dev2.md",
+      "claim": "The dev2 extension, the double functions' constants, the guest wait and the APIC finding."
+    },
+    {
+      "artifact": "packages/rexxos_umi_ga_v0.1-dev2.1",
+      "sha256": "ba3b6b3aa047f4e23877a0f93d780110b7472cc6307e5c983c57bdd4c3355beb",
+      "member": "packages/rexxos_umi_ga_v0.1-dev2.1/rexx/ga_job.cls",
+      "claim": "Estate-side builder and reader."
+    }
+  ]
+}

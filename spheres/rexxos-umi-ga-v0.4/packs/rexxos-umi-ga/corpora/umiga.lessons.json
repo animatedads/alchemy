@@ -1,0 +1,96 @@
+{
+  "kind": "corpus",
+  "id": "umiga.lessons",
+  "sphere": "rexxos-umi-ga",
+  "title": "rexxos_umi_ga dev1-dev2 lessons",
+  "records": [
+    {
+      "topic": "ooRexx",
+      "rule": "A method call is self~m(args); 'call self~m args' is Error 35."
+    },
+    {
+      "topic": "ooRexx",
+      "rule": "A '--' comment after code must sit outside the closing parenthesis."
+    },
+    {
+      "topic": "testing",
+      "rule": "An oracle written from the contract (different algorithms) catches what running the same code twice cannot."
+    },
+    {
+      "topic": "testing",
+      "rule": "When engine and model agree against the test's expectation, check the test's arithmetic first (the 70,000-byte arena case)."
+    },
+    {
+      "topic": "assembler",
+      "rule": "A branch that falls through into the next test with a clobbered register is the classic hand-assembler fault; jump to the loop tail explicitly."
+    },
+    {
+      "topic": "crypto",
+      "rule": "Harness digests go through crypto on the Foreign Runtime and check broker evidence each time; never accept the native path silently."
+    },
+    {
+      "topic": "µMI",
+      "rule": "pc-dimm banks sit at 4 GiB on the pc machine: DOWN 0x100000000, UP 0x101000000; the guest must map 4-5 GiB."
+    },
+    {
+      "topic": "measurement",
+      "rule": "Report QEMU PSS as the whole process; never substitute template size for runtime memory."
+    },
+    {
+      "topic": "measurement",
+      "rule": "Name the timing boundary: a parent-side invocation time is not guest time. Separate digest, envelope, engine, transport and lifecycle."
+    },
+    {
+      "topic": "ooRexx",
+      "rule": "TimeSpan~microseconds is the sub-second component only; use ~totalMicroseconds."
+    },
+    {
+      "topic": "ooRexx",
+      "rule": "Never name a variable RESULT: a message instruction such as r~x = 0 sets or drops it."
+    },
+    {
+      "topic": "QEMU",
+      "rule": "memory-backend-file readonly=on implies rom=auto -> ROM: a copy-on-write RAM template needs share=off,readonly=on,rom=off."
+    },
+    {
+      "topic": "NASM",
+      "rule": "reloc-* warnings (NASM >= 2.16.02 with -Wall) announce every relocation left to the linker; qualify the link instead of silencing them."
+    },
+    {
+      "topic": "build",
+      "rule": "Toolchains differ in output size (g++ 14 inlines more of umi_mail::parse); record tools and per-object sizes in every build."
+    },
+    {
+      "topic": "µMI",
+      "rule": "µMI BIOS 3 leaves the local APIC's LINT0 masked; 8259 interrupts never arrive until LINT0 is ExtINT (QEMU 8.2 TCG routes PIC interrupts through LINT0 whenever an APIC exists)."
+    },
+    {
+      "topic": "KVM",
+      "rule": "KVM ignores an unmasked LVT write while the APIC is software-disabled: enable the spurious-vector register first."
+    },
+    {
+      "topic": "doubles",
+      "rule": "Define transcendental functions in the contract down to constants and operation order, and build the C model with -ffp-contract=off; then engine and model agree bit for bit."
+    },
+    {
+      "topic": "contract",
+      "rule": "A returned population is not a valid input as it stands (ids not increasing); reorder by id, and do not call it a resume."
+    },
+    {
+      "topic": "splicing",
+      "rule": "After extending an enumeration (reason codes), search for every bound on it (the guest's reason-name lookup stopped at 20)."
+    },
+    {
+      "topic": "fuzzing",
+      "rule": "Bound run lengths in fuzzing: a flipped high byte of a limit is billions of generations, not a finding."
+    },
+    {
+      "topic": "KVM",
+      "rule": "A guest that halts is descheduled; its raw TSC is not a reliable clock on every KVM host. Time KVM guests with kvmclock and keep a guest-span-within-parent-span check."
+    },
+    {
+      "topic": "testing",
+      "rule": "A code path that only runs under KVM is unverified until a KVM host runs it; exercise the rest with a synthetic input (a fake pvclock under TCG) and say so."
+    }
+  ]
+}

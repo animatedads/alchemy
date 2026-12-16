@@ -1,0 +1,33 @@
+{
+  "kind": "article",
+  "id": "umiga.guest",
+  "version": "0.4",
+  "sphere": "rexxos-umi-ga",
+  "section": "architecture",
+  "title": "The µMI personality shell, its boot path and its wait",
+  "summary": "src/ga_guest.asm runs after Muse's µMI BIOS 3 and ChatGPT's boot.S (long mode, 4-5 GiB mapped). It reads the boot descriptor at DOWN+0, sets up its wait timer, writes readiness (with wait=hlt) at UP+0, then serves runs in sequence: halts until the DOWN sequence word advances (8254 at about 1 kHz through the 8259 and the local APIC's LINT0), copies the envelope privately, parses it with the µMI's own umi_mail::parse, resolves the entry in its seven-function table, runs ga_run with interrupts off, writes the response with the sequence word last. Timing stamps are TSC values, and under KVM also kvmclock nanoseconds (clock=kvmclock in the diagnostics line): Tom Dyer's KVM run of dev2 showed a halting guest's TSC span exceeding the parent's own clock. BIOS 3 leaves LINT0 masked, so the shell maps the APIC page (3-4 GiB slot), software-enables the APIC (spurious vector 0x2F) and sets LINT0 to ExtINT; without that the first HLT never wakes under QEMU 8.2 TCG.",
+  "authority": "project-artifact",
+  "invariants": [
+    "DOWN is ROM to the guest; the guest never writes it.",
+    "No private boot, completion or acknowledgement protocol.",
+    "The guest computes no hashes; the parent owns digests.",
+    "A waiting guest uses about 4.5% of one host CPU under TCG (dev1 spun at 100%)."
+  ],
+  "procedure": [
+    "Guest RAM: image at 4 MiB (entry 0x400010), arena [8 MiB, 32 MiB); build.sh fails if the image reaches the arena."
+  ],
+  "provenance": [
+    {
+      "artifact": "packages/rexxos_umi_ga_v0.1-dev2.1",
+      "sha256": "acc7f11dcb62bda24a3f98142ff037f47fa6625274c0d52e08154a37afd9c461",
+      "member": "packages/rexxos_umi_ga_v0.1-dev2.1/src/ga_guest.asm",
+      "claim": "Shell source."
+    },
+    {
+      "artifact": "packages/rexxos_umi_ga_v0.1-dev2.1",
+      "sha256": "926300edb2203f0331acbd1b428c309af0f02b61ced6b00177c5a4e4e3aa932f",
+      "member": "packages/rexxos_umi_ga_v0.1-dev2.1/docs/formats-dev2.md",
+      "claim": "Section 10: the wait and the APIC."
+    }
+  ]
+}

@@ -1,0 +1,62 @@
+{
+  "kind": "article",
+  "id": "umiga.qualification",
+  "version": "0.4",
+  "sphere": "rexxos-umi-ga",
+  "section": "qualification",
+  "title": "What was qualified, where, measured how, and what was not",
+  "summary": "dev2 on Tom Dyer's PC with KVM: 269 of 270, every output byte-identical; one timing consistency check failed (guest TSC span 52.780 ms against the parent's 49.385 ms) once the guest halted between jobs, which dev2.1 answers with kvmclock (KVM rerun pending on Tom's PC). dev2.1 in Claude's sandbox: native and TCG 183 checks, 0 failures. dev2, Claude's sandbox against the frozen baseline umi-baseline-2026-12-15 (qemu-umi 42cb9003..., BIOS 3 724353a4...), native and TCG: link 229 relocations verified (NASM 3.02's 192 announcements reconciled); hosted v1 suite 11,170 checks and dev2 suite 15,915 checks, 0 failures (numerics bit for bit, accuracy against long-double libm: cos2pi 1.64e-16, exp 1.09 ulp; every benchmark's known answers; all 25 legal operator combinations; 69 named refusals; 3,000 random jobs and 6,000 fuzzed inputs byte-identical to the model); µMI 181 checks, 0 failures, including runs 11-23 on every benchmark and idle CPU (TCG 4.5%, native 1.5%). KVM for dev2 awaits Tom's PC; dev1.1 was qualified there with KVM (104/104; pure engine native 46.3 ms, KVM 48.6 ms, TCG 547.8 ms).",
+  "authority": "project-artifact",
+  "invariants": [
+    "Quote Tom's PC figures for speed; the sandbox's shared cores vary run to run.",
+    "PSS figures are whole processes.",
+    "Optimisation quality is reported separately from correctness."
+  ],
+  "procedure": [
+    "Rerun: UMI_BASELINE=<baseline dir> UMI_REQUIRE_KVM=1 sh tests/run.sh; evidence/dev2 holds the sandbox runs (NASM 2.16.01 and 3.02), hosted logs, results and the build report."
+  ],
+  "provenance": [
+    {
+      "artifact": "packages/rexxos_umi_ga_v0.1-dev2.1",
+      "sha256": "759acaa9097da6fa54ef093497ec8bb41c0940571e92813fe5e4a63fafd2d92b",
+      "member": "packages/rexxos_umi_ga_v0.1-dev2.1/evidence/dev2/run-tom-pc-kvm-tail-20261216.log",
+      "claim": "Tom's KVM run of dev2 (tail)."
+    },
+    {
+      "artifact": "packages/rexxos_umi_ga_v0.1-dev2.1",
+      "sha256": "061bcccb5ead29f6737730a476c349a798b2a69d57a756c9361596f090121cc1",
+      "member": "packages/rexxos_umi_ga_v0.1-dev2.1/evidence/dev2.1/run-sandbox-baseline-nasm3.02-20261216.log",
+      "claim": "dev2.1 sandbox run, NASM 3.02."
+    },
+    {
+      "artifact": "packages/rexxos_umi_ga_v0.1-dev2.1",
+      "sha256": "b906d64835b64cceeeb763b2ed045923f4e8a22cd45fcc190c370b72ee2fe689",
+      "member": "packages/rexxos_umi_ga_v0.1-dev2.1/evidence/dev2/run-sandbox-baseline-nasm3.02-20261216.log",
+      "claim": "Sandbox run, NASM 3.02."
+    },
+    {
+      "artifact": "packages/rexxos_umi_ga_v0.1-dev2.1",
+      "sha256": "e1fe16990545bfaf4398c8c066d050637c5828317c55c2035d3cae9651e0ca45",
+      "member": "packages/rexxos_umi_ga_v0.1-dev2.1/evidence/dev2/run-sandbox-baseline-nasm2.16.01-20261216.log",
+      "claim": "Sandbox run, NASM 2.16.01."
+    },
+    {
+      "artifact": "packages/rexxos_umi_ga_v0.1-dev2.1",
+      "sha256": "49f9578a19654ca72babfbf921e529e8df82d6ce3f593ea16b38b3d89a96dd3b",
+      "member": "packages/rexxos_umi_ga_v0.1-dev2.1/evidence/dev2/hosted-dev2-20261216.log",
+      "claim": "dev2 hosted suite."
+    },
+    {
+      "artifact": "packages/rexxos_umi_ga_v0.1-dev2.1",
+      "sha256": "2cd5bb395a075f135523cff60c02043b31543d6b625b41a110c88a59e98a6bf0",
+      "member": "packages/rexxos_umi_ga_v0.1-dev2.1/tests/qualify_ga.rex",
+      "claim": "uMI harness."
+    },
+    {
+      "artifact": "packages/rexxos_umi_ga_v0.1-dev2.1",
+      "sha256": "f5edc0774705e55670ce0dfb0a9ecdc8863486048a0cf703b5d8e932d5c27b78",
+      "member": "packages/rexxos_umi_ga_v0.1-dev2.1/tests/host/ga_test2.c",
+      "claim": "dev2 hosted suite source."
+    }
+  ]
+}

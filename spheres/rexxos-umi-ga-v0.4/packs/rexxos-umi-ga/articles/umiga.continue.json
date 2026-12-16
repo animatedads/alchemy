@@ -1,0 +1,25 @@
+{
+  "kind": "article",
+  "id": "umiga.continue",
+  "version": "0.4",
+  "sphere": "rexxos-umi-ga",
+  "section": "qualification",
+  "title": "Continuing: the module ABI and the open architecture question",
+  "summary": "Next in the spec: ELF fitness modules (deferred from dev2), checkpoint codec (dev3), SSE2/AVX2 (dev4), ooRexx controller (dev5), islands (dev6), emulator qualification (dev7). Open: untrusted ROM1 ELF fitness code needs a per-module µMI, a ring-3 boundary or a trusted-only rule. That choice is Tom Dyer's. The engine context's fitness id and the guest's fitness table are where a module entry plugs in.",
+  "authority": "project-artifact",
+  "invariants": [
+    "Do not start the module boundary before the isolation decision.",
+    "Exact resumption of a run belongs to the dev3 checkpoint codec, not to supplying a returned population."
+  ],
+  "procedure": [
+    "Read umiga.contract and umiga.engine, then docs/formats-dev2.md."
+  ],
+  "provenance": [
+    {
+      "artifact": "packages/rexxos_umi_ga_v0.1-dev2.1",
+      "sha256": "cd14b02388800b668e24a8c0013d2970cf5bcffa96bc75c9c7237b67c337b01b",
+      "member": "packages/rexxos_umi_ga_v0.1-dev2.1/README.md",
+      "claim": "Next steps and limits."
+    }
+  ]
+}
