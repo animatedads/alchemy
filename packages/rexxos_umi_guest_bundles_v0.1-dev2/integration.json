@@ -1,0 +1,21 @@
+{
+  "schema": "alchemy.autobuild.integration/0.3",
+  "package": {
+    "name": "rexxos_umi_guest_bundles",
+    "version": "0.1-dev2",
+    "kind": "oorexx"
+  },
+  "tests": [
+    {
+      "name": "umi-guest-bundles-pins",
+      "argv": ["rexx", "tests/check_bundles.rex"],
+      "timeout_seconds": 300
+    }
+  ],
+  "publish": {
+    "tree": {
+      "source": ".",
+      "path": "packages/rexxos_umi_guest_bundles_v0.1-dev2"
+    }
+  }
+}
