@@ -1,0 +1,3249 @@
+/* Minimal JVM witness for RexxOS uMI v0.1-dev12. Architecture: Tom Dyer.
+   Written by Muse (Muse Spark 1.3). Bytecode interpreter subset:
+   int arithmetic, branches, recursion, int arrays, objects/fields,
+   virtual dispatch, strings (length/concat), exceptions with handler
+   tables (athrow, catch matching, frame unwinding, ArithmeticException
+   on idiv/irem by zero, ArrayIndexOutOfBoundsException). Mark-sweep GC, inheritance. */
+#include <stdint.h>
+#include <stddef.h>
+
+/* Freestanding memory functions: newer gcc emits calls to these for
+   loop idioms even with -fno-builtin (Autobuild dev33/dev35 FAIL:
+   undefined memset/memcpy at link). Provide them; do not rely on
+   the compiler not emitting them. */
+void*memset(void*d,int c,unsigned long n){unsigned char*p=d;while(n--)*p++=(unsigned char)c;return d;}
+void*memcpy(void*d,const void*s,unsigned long n){unsigned char*p=d;const unsigned char*q=s;while(n--)*p++=*q++;return d;}
+void*memmove(void*d,const void*s,unsigned long n){unsigned char*p=d;const unsigned char*q=s;
+ if(p<q){while(n--)*p++=*q++;}else{p+=n;q+=n;while(n--)*--p=*--q;}return d;}
+unsigned long strlen(const char*s){unsigned long n=0;while(s[n])n++;return n;}
+int memcmp(const void*a,const void*b,unsigned long n){const unsigned char*p=a,*q=b;
+ while(n--){if(*p!=*q)return *p-*q;p++;q++;}return 0;}
+
+static void outb(uint16_t p,uint8_t v){__asm__ volatile("outb %0,%1"::"a"(v),"Nd"(p));}
+static uint8_t inb(uint16_t p){uint8_t v;__asm__ volatile("inb %1,%0":"=a"(v):"Nd"(p));return v;}
+static char logbuf[65536]; static int loglen;
+static void sputc(char c){
+ if(loglen<65535)logbuf[loglen++]=c;
+ while(!(inb(0x3fd)&0x20)){} outb(0x3f8,(uint8_t)c);
+}
+static void sputs(const char*s){while(*s)sputc(*s++);}
+static int finish_line; static void sputi(int64_t n){char b[24];int i=0;if(n<0){sputc('-');n=-n;}if(!n){sputc('0');return;}while(n){b[i++]='0'+n%10;n/=10;}while(i)sputc(b[--i]);}
+__attribute__((noreturn)) static void finish(uint32_t v){if(v!=16){sputs("FINISH ");sputi(v);sputs(" line ");sputi(finish_line);sputc(10);}while(!(inb(0x3fd)&0x40)){} __asm__ volatile("outl %0,$0xf4"::"a"(v):"memory");for(;;)__asm__ volatile("cli; hlt");}
+#define finish(v) do{finish_line=__LINE__;finish(v);}while(0)
+static uint8_t arena[8*1024*1024]; static size_t arena_used;
+static void* pending_exc;
+typedef struct Block{uint64_t magic;size_t size;int mark;struct Block*next;struct Block*free_next;} Block;
+static Block* all_blocks; static Block* free_blocks; static int gc_count; static int64_t gc_reclaimed;
+typedef struct Frame{int64_t*locals;int64_t*stack;int*sp;struct Frame*next;} Frame;
+static Frame* frame_chain;
+static int64_t temp_roots[16]; static int temp_root_count;
+static void gc(void); static void mark_statics(void);
+static void* alloc(size_t n){
+ n=(n+15)&~15ULL;
+ if(arena_used>2*1024*1024 && !free_blocks)gc();
+ for(Block**pp=&free_blocks;*pp;pp=&(*pp)->free_next){
+  if((*pp)->size>=n){Block*b=*pp;*pp=b->free_next;b->mark=0;
+   uint8_t*p=(uint8_t*)(b+1);for(size_t i=0;i<n;i++)p[i]=0;return p;}
+ }
+ if(arena_used+sizeof(Block)+n>sizeof(arena)){gc();
+  for(Block**pp=&free_blocks;*pp;pp=&(*pp)->free_next){
+   if((*pp)->size>=n){Block*b=*pp;*pp=b->free_next;b->mark=0;
+    uint8_t*p=(uint8_t*)(b+1);for(size_t i=0;i<n;i++)p[i]=0;return p;}}
+  finish(17);}
+ Block*b=(Block*)&arena[arena_used];arena_used+=sizeof(Block)+n;
+ b->magic=0x4a564d474331ULL;b->size=n;b->mark=0;b->next=all_blocks;all_blocks=b;
+ uint8_t*p=(uint8_t*)(b+1);for(size_t i=0;i<n;i++)p[i]=0;return p;
+}
+static void mark_value(int64_t v){
+ uintptr_t a=(uintptr_t)v;
+ if(a<(uintptr_t)arena+sizeof(Block)||a>=(uintptr_t)arena+arena_used)return;
+ Block*b=((Block*)a)-1;
+ if(b->magic!=0x4a564d474331ULL){
+  /* array references point one word into the payload (length word) */
+  b=(Block*)(a-8-sizeof(Block));
+  if(b->magic!=0x4a564d474331ULL)return;
+ }
+ if(b->mark)return;
+ /* verify b is a real block start */
+ int real=0;for(Block*x=all_blocks;x;x=x->next)if(x==b){real=1;break;}
+ if(!real)return;
+ b->mark=1;
+ /* scan payload words as potential references (objects hold fields) */
+ int64_t*words=(int64_t*)(b+1);
+ for(size_t i=0;i<b->size/8;i++)mark_value(words[i]);
+}
+static void gc(void){
+ gc_count++;
+ for(Block*b=all_blocks;b;b=b->next)b->mark=0;
+ if(pending_exc)mark_value((int64_t)(uintptr_t)pending_exc);
+ for(int i=0;i<temp_root_count;i++)mark_value(temp_roots[i]);
+ mark_statics();
+ for(Frame*f=frame_chain;f;f=f->next){
+  for(int i=0;i<512;i++)mark_value(f->locals[i]);
+  for(int i=0;i<*f->sp;i++)mark_value(f->stack[i]);
+ }
+ free_blocks=0;
+ for(Block*b=all_blocks;b;b=b->next)if(!b->mark){b->free_next=free_blocks;free_blocks=b;gc_reclaimed+=b->size;}
+}
+extern const uint8_t jobs_class[]; extern const unsigned jobs_class_len;
+extern const uint8_t counter_class[]; extern const unsigned counter_class_len;
+extern const uint8_t boom_class[]; extern const unsigned boom_class_len;
+extern const uint8_t fastcounter_class[]; extern const unsigned fastcounter_class_len;
+typedef struct{const uint8_t*utf;uint16_t ulen;uint16_t a,b;uint8_t tag;int64_t ival;} CP;
+typedef struct Class Class;
+typedef struct{uint16_t start,end,handler,catch_type;} ExcHandler;
+typedef struct{const uint8_t*name;uint16_t nlen;const uint8_t*desc;uint16_t dlen;const uint8_t*code;uint32_t clen;Class*cls;ExcHandler exc[64];int exc_count;} Method;
+typedef struct{const uint8_t*name;uint16_t nlen;int offset;} Field;
+struct Class{const uint8_t*name;uint16_t nlen;const uint8_t*super_name;uint16_t super_nlen;CP cp[2048];int cp_count;Method methods[320];int method_count;Field fields[128];int field_count;int64_t static_values[128];const uint8_t*iface_names[8];uint16_t iface_nlens[8];int iface_count;int clinit_done;int clinit_running;uint16_t boot_recipe[16];uint16_t boot_impl[16];int boot_count;};
+static Class classes[64]; static int class_count;
+typedef struct{Class*cls;const uint8_t*exc_name;uint16_t exc_nlen;int64_t f[128];} Object;
+typedef struct{int64_t len;char data[1024];} JString;
+static uint16_t rd16(const uint8_t*p){return (p[0]<<8)|p[1];}
+static uint32_t rd32(const uint8_t*p){return (p[0]<<24)|(p[1]<<16)|(p[2]<<8)|p[3];}
+static int eq(const uint8_t*a,uint16_t n,const uint8_t*b,uint16_t m){if(n!=m)return 0;for(int i=0;i<n;i++)if(a[i]!=b[i])return 0;return 1;}
+static int eqs(const uint8_t*a,uint16_t n,const char*b){int i=0;while(b[i]){if(i>=n||a[i]!=(uint8_t)b[i])return 0;i++;}return i==n;}
+static void mark_statics(void){
+ for(int i=0;i<class_count;i++)
+  for(int j=0;j<classes[i].field_count;j++)
+   mark_value(classes[i].static_values[classes[i].fields[j].offset]);
+}
+static Class* parse(const uint8_t*base){
+ Class*cl=&classes[class_count++];
+ const uint8_t*p=base;
+ if(rd32(p)!=0xcafebabe)finish(17);
+ p+=8; cl->cp_count=rd16(p); p+=2;
+ for(int i=1;i<cl->cp_count;i++){CP*e=&cl->cp[i];e->tag=*p++;
+  switch(e->tag){
+   case 1: e->ulen=rd16(p); e->utf=p+2; p+=2+e->ulen; break;
+   case 7: case 8: e->a=rd16(p); p+=2; break;
+   case 9: case 10: case 11: case 12: e->a=rd16(p); e->b=rd16(p+2); p+=4; break;
+   case 3: e->ival=(int32_t)rd32(p); p+=4; break;
+   case 4: e->ival=(uint32_t)rd32(p); p+=4; break;
+   case 5: case 6: e->ival=(int64_t)(((uint64_t)rd32(p)<<32)|rd32(p+4)); p+=8; i++; break;
+   case 15: e->a=p[0]; e->b=rd16(p+1); p+=3; break;
+   case 16: case 19: case 20: e->a=rd16(p); p+=2; break;
+   case 17: case 18: e->a=rd16(p); e->b=rd16(p+2); p+=4; break;
+   default: finish(17);
+  }}
+ p+=2; uint16_t this_i=rd16(p); uint16_t super_i=rd16(p+2); p+=4;
+ CP*tc=&cl->cp[this_i]; cl->name=cl->cp[tc->a].utf; cl->nlen=cl->cp[tc->a].ulen;
+ if(super_i){CP*sc=&cl->cp[super_i]; cl->super_name=cl->cp[sc->a].utf; cl->super_nlen=cl->cp[sc->a].ulen;}
+ {int ni=rd16(p); p+=2; cl->iface_count=ni;
+  for(int i=0;i<ni;i++){uint16_t ii=rd16(p);p+=2;CP*ic=&cl->cp[ii];cl->iface_names[i]=cl->cp[ic->a].utf;cl->iface_nlens[i]=cl->cp[ic->a].ulen;}}
+ cl->field_count=rd16(p); p+=2;
+ for(int i=0;i<cl->field_count;i++){
+  p+=2; uint16_t ni=rd16(p); p+=4;
+  cl->fields[i].name=cl->cp[ni].utf; cl->fields[i].nlen=cl->cp[ni].ulen; cl->fields[i].offset=i;
+  int at=rd16(p); p+=2;
+  for(int j=0;j<at;j++){p+=2;uint32_t al=rd32(p);p+=4+al;}
+ }
+ cl->method_count=rd16(p); p+=2;
+ for(int i=0;i<cl->method_count;i++){
+  Method*m=&cl->methods[i]; m->cls=cl;
+  p+=2; uint16_t ni=rd16(p),di=rd16(p+2); p+=4;
+  m->name=cl->cp[ni].utf; m->nlen=cl->cp[ni].ulen;
+  m->desc=cl->cp[di].utf; m->dlen=cl->cp[di].ulen;
+  int at=rd16(p); p+=2;
+  for(int j=0;j<at;j++){uint16_t an=rd16(p);uint32_t al=rd32(p+2);p+=6;
+   if(eqs(cl->cp[an].utf,cl->cp[an].ulen,"Code")){m->clen=rd32(p+4);m->code=p+8;const uint8_t*q=p+8+m->clen;m->exc_count=rd16(q);q+=2;if(m->exc_count>64)finish(17);for(int e=0;e<m->exc_count;e++){m->exc[e].start=rd16(q);m->exc[e].end=rd16(q+2);m->exc[e].handler=rd16(q+4);m->exc[e].catch_type=rd16(q+6);q+=8;}}
+   p+=al;}
+ }
+ {int at=rd16(p); p+=2;
+  for(int j=0;j<at;j++){uint16_t an=rd16(p);uint32_t al=rd32(p+2);p+=6;
+   if(eqs(cl->cp[an].utf,cl->cp[an].ulen,"BootstrapMethods")){
+    int nb=rd16(p); cl->boot_count=nb; const uint8_t*q=p+2;
+    for(int b=0;b<nb&&b<16;b++){q+=2;int na2=rd16(q);q+=2;
+     cl->boot_recipe[b]=na2?rd16(q):0;
+     cl->boot_impl[b]=na2>1?rd16(q+2):0; q+=2*na2;}
+   }
+   p+=al;}}
+ return cl;
+}
+static Class* find_class(const uint8_t*name,uint16_t nlen){
+ for(int i=0;i<class_count;i++)if(eq(classes[i].name,classes[i].nlen,name,nlen))return &classes[i];
+ return 0;
+}
+static Method* find_method(Class*cl,const uint8_t*name,uint16_t nlen,const uint8_t*desc,uint16_t dlen){
+ for(int i=0;i<cl->method_count;i++){Method*m=&cl->methods[i];
+  if(eq(m->name,m->nlen,name,nlen)&&(!desc||eq(m->desc,m->dlen,desc,dlen)))return m;}
+ return 0;
+}
+static int arg_count(const uint8_t*desc,uint16_t dlen){
+ int n=0; for(int i=1;i<dlen&&desc[i]!=')';i++){n++; if(desc[i]=='L'){while(desc[i]!=';')i++;} if(desc[i]=='[')n--;}
+ return n;
+}
+static JString* make_string(const uint8_t*s,uint16_t n){
+ JString*j=alloc(sizeof(JString)); j->len=n; for(int i=0;i<n;i++)j->data[i]=s[i]; return j;
+}
+static int64_t invoke(Method*m,int64_t*args,int nargs);
+static void run_clinit(Class*cl){
+ if(!cl||cl->clinit_done||cl->clinit_running)return;
+ cl->clinit_running=1;
+ if(cl->super_name){Class*sup=find_class(cl->super_name,cl->super_nlen);if(sup)run_clinit(sup);}
+ for(int i=0;i<cl->method_count;i++)
+  if(eqs(cl->methods[i].name,cl->methods[i].nlen,"<clinit>")){invoke(&cl->methods[i],0,0);break;}
+ cl->clinit_running=0;cl->clinit_done=1;
+}
+static void raise_named(const char*name){
+ Object*o=alloc(sizeof(Object)); int n=0; while(name[n])n++;
+ o->exc_name=(const uint8_t*)name; o->exc_nlen=n; pending_exc=o;
+}
+static int exc_matches(Method*m,ExcHandler*h){
+ if(!h->catch_type)return 1; /* catch-all (finally) */
+ CP*cc=&m->cls->cp[h->catch_type];
+ const uint8_t*cn=m->cls->cp[cc->a].utf; uint16_t cnn=m->cls->cp[cc->a].ulen;
+ Object*o=(Object*)pending_exc;
+ if(o->exc_name)return eq(o->exc_name,o->exc_nlen,cn,cnn)
+   || eqs(cn,cnn,"java/lang/Throwable")||eqs(cn,cnn,"java/lang/Exception")
+   || eqs(cn,cnn,"java/lang/RuntimeException");
+ if(eq(o->cls->name,o->cls->nlen,cn,cnn))return 1;
+ if(o->cls->super_name&&eq(o->cls->super_name,o->cls->super_nlen,cn,cnn))return 1;
+ return eqs(cn,cnn,"java/lang/Throwable");
+}
+/* returns handler pc, or -1 to unwind; on handler, stack reset to [exc] */
+static int dispatch_exc(Method*m,uint32_t instr_pc,int64_t*stack,int*sp){
+ for(int i=0;i<m->exc_count;i++){ExcHandler*h=&m->exc[i];
+  if(instr_pc>=h->start&&instr_pc<h->end&&exc_matches(m,h)){
+   stack[0]=(int64_t)(uintptr_t)pending_exc; *sp=1; pending_exc=0; return h->handler;}}
+ return -1;
+}
+
+/* Green threads: cooperative + bytecode-count preemption, own stacks.
+   Native API umi/Thread.start(String,int)->id, join(id), yield(). */
+extern void ctx_switch(uint64_t*old_rsp,uint64_t new_rsp);
+typedef struct{uint64_t rsp;int state;Method*m;int64_t arg;int64_t result;int64_t target;uint8_t stack[65536];} GThread;
+static GThread gthreads[8]; static int lock_owner=-1; static int lock_count=0;
+typedef struct{int64_t obj;int owner;int count;int waiters[8];int wcount;} Monitor;
+static Monitor monitors[64]; static int monitor_count;
+static Monitor* monitor_for(int64_t obj){
+ for(int i=0;i<monitor_count;i++)if(monitors[i].obj==obj)return &monitors[i];
+ Monitor*m=&monitors[monitor_count++];m->obj=obj;m->owner=-1;m->count=0;m->wcount=0;return m;} static int gthread_count=1; static int main_state_init=0; static int gcurrent=0;
+static void thread_trampoline(void);
+static void schedule(void){
+ if(!main_state_init){gthreads[0].state=1;main_state_init=1;}
+ int n=gthread_count;
+ for(int k=1;k<=n;k++){
+  int nxt=(gcurrent+k)%n;
+  if(gthreads[nxt].state==1&&nxt!=gcurrent){
+   int prev=gcurrent; gcurrent=nxt;
+   ctx_switch(&gthreads[prev].rsp,gthreads[nxt].rsp);
+   return;
+  }
+ }
+}
+static void monitor_enter(int64_t obj){
+ Monitor*m=monitor_for(obj);
+ while(m->owner!=-1&&m->owner!=gcurrent)schedule();
+ m->owner=gcurrent;m->count++;}
+static void monitor_exit(int64_t obj){
+ Monitor*m=monitor_for(obj);
+ if(m->owner==gcurrent&&--m->count<=0){m->owner=-1;m->count=0;}}
+static void monitor_wait(int64_t obj){
+ Monitor*m=monitor_for(obj);
+ int saved=m->count;m->owner=-1;m->count=0;
+ m->waiters[m->wcount++]=gcurrent;
+ gthreads[gcurrent].state=3;
+ schedule();
+ /* resumed only after notify sets state=1 and schedule picks us */
+ monitor_enter(obj);m->count=saved;}
+static void monitor_notify(int64_t obj,int all){
+ Monitor*m=monitor_for(obj);
+ int n=all?m->wcount:(m->wcount?1:0);
+ for(int i=0;i<n;i++)gthreads[m->waiters[i]].state=1;
+ for(int i=n;i<m->wcount;i++)m->waiters[i-n]=m->waiters[i];
+ m->wcount-=n;}
+/* ExecutorService worker: target is the executor Object, m is NULL.
+   Layout: f0 workers, f1 queued, f2 ring head, f3 shutdown,
+   tasks f[10..41], futures f[42..73], kinds f[74..105] (0 Runnable,
+   1 Callable), worker thread ids f[110..117]. Queue holds 32. */
+static void executor_worker(int64_t exptr){
+ Object*ex=(Object*)(uintptr_t)exptr;
+ for(;;){
+  if(!ex->f[1]){
+   if(ex->f[3])return;
+   schedule(); continue;
+  }
+  int slot=(int)ex->f[2];
+  int64_t task=ex->f[10+slot]; int64_t fut=ex->f[42+slot]; int64_t kind=ex->f[74+slot];
+  ex->f[10+slot]=0; ex->f[42+slot]=0;
+  ex->f[2]=(slot+1)%32; ex->f[1]--;
+  Object*to=(Object*)(uintptr_t)task; Method*m=0;
+  const char*mn=kind?"call":"run"; int mnl=kind?4:3;
+  if(to&&to->cls)for(Class*c=to->cls;c&&!m;c=c->super_name?find_class(c->super_name,c->super_nlen):0)
+   m=find_method(c,(const uint8_t*)mn,mnl,0,0);
+  int64_t r=0;
+  if(m)r=invoke(m,&task,1);
+  if(pending_exc)pending_exc=0; /* Future.get does not rethrow yet */
+  if(fut){Object*fo=(Object*)(uintptr_t)fut; if(!fo->f[3])fo->f[1]=r; fo->f[0]=1;}
+ }
+}
+static void thread_trampoline(void){
+ GThread*t=&gthreads[gcurrent];
+ if(!t->m){executor_worker(t->target);t->state=2;schedule();finish(17);}
+ if(t->target)t->result=invoke(t->m,&t->target,1);else t->result=invoke(t->m,&t->arg,1);
+ t->state=2;
+ schedule();
+ finish(17);
+}
+static int thread_start_target(Method*m,int64_t target);
+static int thread_start(Method*m,int64_t arg){
+ if(gthread_count>=8)finish(17);
+ int id=gthread_count++;
+ GThread*t=&gthreads[id];
+ t->m=m;t->arg=arg;t->state=1;t->result=0;
+ uint64_t*sp=(uint64_t*)(((uintptr_t)t->stack+sizeof(t->stack))&~15ULL);
+ *--sp=0;
+ *--sp=(uint64_t)thread_trampoline;
+ for(int i=0;i<6;i++)*--sp=0;
+ t->rsp=(uint64_t)sp;
+ return id;
+}
+static int thread_start_target(Method*m,int64_t target){
+ int id=thread_start(m,0);gthreads[id].target=target;return id;
+}
+static int thread_start_executor(int64_t ex){
+ int id=thread_start(0,0);gthreads[id].target=ex;return id;
+}
+static int64_t thread_join(int id){
+ while(gthreads[id].state!=2)schedule();
+ return gthreads[id].result;
+}
+
+
+/* NetRexx runtime personality (native): Rexx/RexxIO/RexxDate subset
+   sufficient for testdate.class. Date/time from CMOS RTC. */
+static int rtc_read(int reg){outb(0x70,reg);return inb(0x71);}
+static int bcd(int v){return (v>>4)*10+(v&15);}
+static void rtc_now(int*Y,int*M,int*D,int*h,int*m,int*sec){
+ while(rtc_read(0x0a)&0x80){}
+ *sec=bcd(rtc_read(0));*m=bcd(rtc_read(2));*h=bcd(rtc_read(4));
+ *D=bcd(rtc_read(7));*M=bcd(rtc_read(8));*Y=2000+bcd(rtc_read(9));
+}
+static int is_leap(int y){return y%4==0&&(y%100!=0||y%400==0);}
+static const int mdays[12]={31,28,31,30,31,30,31,31,30,31,30,31};
+static int64_t days_from_civil(int y,int m,int d){
+ /* days since 0001-01-01 (that day = 1, Rexx base) */
+ int64_t days=0;
+ for(int yy=1;yy<y;yy++)days+=is_leap(yy)?366:365;
+ for(int mm=1;mm<m;mm++)days+=mdays[mm-1]+(mm==2&&is_leap(y)?1:0);
+ return days+d;
+}
+static void civil_from_days(int64_t days,int*y,int*m,int*d){
+ int yy=1;
+ while(1){int dy=is_leap(yy)?366:365;if(days<=dy)break;days-=dy;yy++;}
+ int mm=1;
+ while(1){int dm=mdays[mm-1]+(mm==2&&is_leap(yy)?1:0);if(days<=dm)break;days-=dm;mm++;}
+ *y=yy;*m=mm;*d=(int)days;
+}
+static const char* month_names[12]={"January","February","March","April","May","June","July","August","September","October","November","December"};
+static const char* day_names[7]={"Monday","Tuesday","Wednesday","Thursday","Friday","Saturday","Sunday"};
+static int day_of_year(int y,int m,int d){int n=d;for(int mm=1;mm<m;mm++)n+=mdays[mm-1]+(mm==2&&is_leap(y)?1:0);return n;}
+static void fmt_int(char*buf,int*pos,int64_t v,int width){
+ char tmp[24];int ti=0;if(v<0){buf[(*pos)++]='-';v=-v;}
+ if(!v)tmp[ti++]='0';while(v){tmp[ti++]='0'+v%10;v/=10;}
+ for(int i=ti;i<width;i++)buf[(*pos)++]='0';
+ while(ti)buf[(*pos)++]=tmp[--ti];
+}
+static void fmt_str(char*buf,int*pos,const char*s){while(*s)buf[(*pos)++]=*s++;}
+static JString* rexx_from_buf(char*buf,int len){return make_string((const uint8_t*)buf,len);}
+static int parse_int_str(JString*j,int*pos){
+ int v=0;while(*pos<j->len&&(j->data[*pos]<'0'||j->data[*pos]>'9'))(*pos)++;
+ while(*pos<j->len&&j->data[*pos]>='0'&&j->data[*pos]<='9'){v=v*10+(j->data[*pos]-'0');(*pos)++;}
+ return v;
+}
+static int month_from_name(JString*j){
+ const char*abbr[12]={"Jan","Feb","Mar","Apr","May","Jun","Jul","Aug","Sep","Oct","Nov","Dec"};
+ for(int i=0;i<j->len-2;i++)for(int m=0;m<12;m++)
+  if(j->data[i]==abbr[m][0]&&j->data[i+1]==abbr[m][1]&&j->data[i+2]==abbr[m][2])return m+1;
+ return 1;
+}
+static void parse_date_input(JString*in,char fmt,int*y,int*m,int*d){
+ int pos=0;
+ if(fmt=='b'||fmt=='B'){civil_from_days(parse_int_str(in,&pos)+1,y,m,d);return;}
+ if(fmt=='c'||fmt=='C'){int64_t base=days_from_civil(2000,1,1)-1;civil_from_days(base+parse_int_str(in,&pos),y,m,d);return;}
+ if(fmt=='s'||fmt=='S'){int v=parse_int_str(in,&pos);*y=v/10000;*m=(v/100)%100;*d=v%100;return;}
+ if(fmt=='j'||fmt=='J'){int v=parse_int_str(in,&pos);*y=v/1000;int doy=v%1000;civil_from_days(days_from_civil(*y,1,1)+doy-1,y,m,d);return;}
+ /* normal: d Mon yyyy */
+ *d=parse_int_str(in,&pos);*m=month_from_name(in);*y=parse_int_str(in,&pos);
+ if(*y<100)*y+=2000;
+}
+static JString* rexx_date(JString*opt,JString*in,JString*infmt,JString*sep){
+ int y,mo,d,h,mi,se; rtc_now(&y,&mo,&d,&h,&mi,&se);
+ if(in)parse_date_input(in,infmt?infmt->data[0]:'n',&y,&mo,&d);
+ char o=opt?opt->data[0]:'N';
+ char buf[128];int pos=0;
+ int64_t base=days_from_civil(y,mo,d);
+ char s1=sep?sep->data[0]:0;
+ switch(o){
+  case 'N': case 'n': fmt_int(buf,&pos,d,2);fmt_str(buf,&pos," ");fmt_str(buf,&pos,month_names[mo-1]);buf[pos-1]=0;pos-=1; /* trim to abbrev below */
+    /* rebuild properly */
+    pos=0;fmt_int(buf,&pos,d,0);buf[pos++]=' ';
+    for(int i=0;i<3;i++)buf[pos++]=month_names[mo-1][i];
+    buf[pos++]=' ';fmt_int(buf,&pos,y,4);break;
+  case 'S': case 's': fmt_int(buf,&pos,y,4);if(s1)buf[pos++]=s1;fmt_int(buf,&pos,mo,2);if(s1)buf[pos++]=s1;fmt_int(buf,&pos,d,2);break;
+  case 'E': case 'e': fmt_int(buf,&pos,d,2);buf[pos++]='/';fmt_int(buf,&pos,mo,2);buf[pos++]='/';fmt_int(buf,&pos,y%100,2);break;
+  case 'O': case 'o': fmt_int(buf,&pos,y%100,2);buf[pos++]='/';fmt_int(buf,&pos,mo,2);buf[pos++]='/';fmt_int(buf,&pos,d,2);break;
+  case 'U': case 'u': fmt_int(buf,&pos,mo,2);buf[pos++]='/';fmt_int(buf,&pos,d,2);buf[pos++]='/';fmt_int(buf,&pos,y%100,2);break;
+  case 'J': case 'j': fmt_int(buf,&pos,y,4);fmt_int(buf,&pos,day_of_year(y,mo,d),3);break;
+  case 'D': case 'd': fmt_int(buf,&pos,day_of_year(y,mo,d),0);break;
+  case 'B': case 'b': fmt_int(buf,&pos,base-1,0);break;
+  case 'C': case 'c': fmt_int(buf,&pos,base-(days_from_civil(2000,1,1)-1),0);break;
+  case 'I': case 'i': fmt_int(buf,&pos,base-days_from_civil(1970,1,1),0);break;
+  case 'M': case 'm': fmt_str(buf,&pos,month_names[mo-1]);break;
+  case 'W': case 'w': fmt_str(buf,&pos,day_names[(base-1)%7]);break;
+  default:
+   if(opt&&opt->len>1){fmt_str(buf,&pos,day_names[(base-1)%7]);}
+   else {pos=0;fmt_int(buf,&pos,d,0);buf[pos++]=' ';for(int i=0;i<3;i++)buf[pos++]=month_names[mo-1][i];buf[pos++]=' ';fmt_int(buf,&pos,y,4);}
+   break;
+ }
+ return rexx_from_buf(buf,pos);
+}
+static JString* rexx_time(char o){
+ int y,mo,d,h,mi,se; rtc_now(&y,&mo,&d,&h,&mi,&se);
+ char buf[64];int pos=0;
+ switch(o){
+  case 'C': case 'c': {int hh=h%12;if(!hh)hh=12;fmt_int(buf,&pos,hh,0);buf[pos++]=':';fmt_int(buf,&pos,mi,2);fmt_str(buf,&pos,h<12?"am":"pm");break;}
+  case 'H': case 'h': fmt_int(buf,&pos,h,0);break;
+  case 'M': case 'm': fmt_int(buf,&pos,h*60+mi,0);break;
+  case 'S': case 's': fmt_int(buf,&pos,h*3600+mi*60+se,0);break;
+  case 'L': case 'l': fmt_int(buf,&pos,h,2);buf[pos++]=':';fmt_int(buf,&pos,mi,2);buf[pos++]=':';fmt_int(buf,&pos,se,2);fmt_str(buf,&pos,".000000");break;
+  case 'E': case 'e': case 'R': case 'r': fmt_str(buf,&pos,"0.000000");break;
+  case 'O': case 'o': fmt_int(buf,&pos,h,2);buf[pos++]=':';fmt_int(buf,&pos,mi,2);buf[pos++]=':';fmt_int(buf,&pos,se,2);break;
+  default: fmt_int(buf,&pos,h,2);buf[pos++]=':';fmt_int(buf,&pos,mi,2);buf[pos++]=':';fmt_int(buf,&pos,se,2);break;
+ }
+ return rexx_from_buf(buf,pos);
+}
+
+static void print_unresolved(const char*what,const uint8_t*cname,uint16_t cnlen,const uint8_t*mname,uint16_t mnlen,const uint8_t*desc,uint16_t dlen){
+ sputs(what);sputc(' ');for(int i=0;i<cnlen;i++)sputc(cname[i]);sputc('.');
+ for(int i=0;i<mnlen;i++)sputc(mname[i]);for(int i=0;i<dlen;i++)sputc(desc[i]);sputc(10);
+}
+
+/* java/lang core subset (native) */
+static JString* js_from(const char*s){int n=0;while(s[n])n++;return make_string((const uint8_t*)s,n);}
+static JString* js_slice(JString*a,int from,int to){
+ if(from<0)from=0;if(to>a->len)to=a->len;if(to<from)to=from;
+ temp_roots[temp_root_count++]=(int64_t)(uintptr_t)a;
+ JString*j=alloc(sizeof(JString));temp_root_count--;
+ j->len=to-from;for(int i=0;i<j->len;i++)j->data[i]=a->data[from+i];
+ return j;
+}
+static int js_eq(JString*a,JString*b){
+ if(!a||!b)return a==b;if(a->len!=b->len)return 0;
+ for(int i=0;i<a->len;i++)if(a->data[i]!=b->data[i])return 0;return 1;
+}
+static int64_t js_parse_int(JString*a){
+ int i=0,neg=0;int64_t v=0;
+ while(i<a->len&&(a->data[i]==' '||a->data[i]=='+'))i++;
+ if(i<a->len&&a->data[i]=='-'){neg=1;i++;}
+ for(;i<a->len&&a->data[i]>='0'&&a->data[i]<='9';i++)v=v*10+(a->data[i]-'0');
+ return neg?-v:v;
+}
+static JString* js_from_int(int64_t v){char buf[32];int pos=0;fmt_int(buf,&pos,v,0);return rexx_from_buf(buf,pos);}
+static void print_value(int64_t v,const uint8_t*desc){
+ /* desc of arg if known else guess string */
+ JString*j=(JString*)(uintptr_t)v;
+ if(j&&(uintptr_t)j>=(uintptr_t)arena&&(uintptr_t)j<(uintptr_t)arena+sizeof(arena)&&j->len>=0&&j->len<1024){
+  for(int i=0;i<j->len;i++)sputc(j->data[i]);
+ } else sputi(v);
+}
+
+
+/* dev23: apply a lambda object (or SAM-implementing object) from native code */
+static int64_t apply_fn(int64_t fn,int64_t a,int64_t b,int n){
+ Object*recv=(Object*)(uintptr_t)fn;
+ if(!recv)finish(17);
+ if(recv->exc_nlen==6&&eqs(recv->exc_name,6,"lambda")){
+  JString*cn=(JString*)(uintptr_t)recv->f[0];
+  JString*mn=(JString*)(uintptr_t)recv->f[1];
+  JString*ds=(JString*)(uintptr_t)recv->f[2];
+  int64_t*cap=(int64_t*)(uintptr_t)recv->f[3];
+  Class*tc=find_class((const uint8_t*)cn->data,cn->len);
+  Method*tm=tc?find_method(tc,(const uint8_t*)mn->data,mn->len,(const uint8_t*)ds->data,ds->len):0;
+  if(!tm)finish(17);
+  int64_t cargs[64];int ci=0;
+  for(int i=0;i<recv->f[4];i++)cargs[ci++]=cap[i];
+  if(n>0)cargs[ci++]=a;
+  if(n>1)cargs[ci++]=b;
+  return invoke(tm,cargs,ci);
+ }
+ if(recv->cls){
+  const char*sams[]={"test","apply","accept","get","compare","applyAsInt","test","accept"};
+  for(int i=0;i<8;i++){
+   int ln=0;while(sams[i][ln])ln++;
+   for(Class*c=recv->cls;c;c=c->super_name?find_class(c->super_name,c->super_nlen):0){
+    Method*tm=find_method(c,(const uint8_t*)sams[i],ln,0,0);
+    if(tm){int64_t cargs[3]={fn,a,b};return invoke(tm,cargs,1+n);}
+   }
+  }
+ }
+ finish(17); return 0;
+}
+/* dev24: small regex: . * + ? [..] [^..] ^ $ \d \w \s escapes */
+static int re_class(const char*p,int*adv,char c){
+ if(p[0]=='\\'){*adv=2;
+  if(p[1]=='d')return c>='0'&&c<='9';
+  if(p[1]=='w')return (c>='a'&&c<='z')||(c>='A'&&c<='Z')||(c>='0'&&c<='9')||c=='_';
+  if(p[1]=='s')return c==' '||c=='\t'||c=='\n';
+  return c==p[1];}
+ if(p[0]=='['){int i=1,neg=0,hit=0;if(p[i]=='^'){neg=1;i++;}
+  while(p[i]&&p[i]!=']'){
+   if(p[i+1]=='-'&&p[i+2]&&p[i+2]!=']'){if(c>=p[i]&&c<=p[i+2])hit=1;i+=3;}
+   else {if(c==p[i])hit=1;i++;}}
+  *adv=i+1;return neg?!hit:hit;}
+ *adv=1;return p[0]=='.'||p[0]==c;
+}
+static int64_t wrap_val(int64_t v){
+ Object*o=alloc(sizeof(Object));o->exc_name=(const uint8_t*)"wrapper";o->exc_nlen=7;o->f[0]=v;
+ return (int64_t)(uintptr_t)o;}
+static int64_t unwrap_val(int64_t v){
+ if(v>=(int64_t)(uintptr_t)arena&&v<(int64_t)(uintptr_t)(arena+sizeof(arena))){
+  Object*o=(Object*)(uintptr_t)v;
+  if(o->exc_nlen==7&&eqs(o->exc_name,7,"wrapper"))return o->f[0];}
+ return v;}
+
+/* dev27: BigInteger base-1e9 limbs: Object f0=sign f1=limbs(array) f2=n */
+static int64_t big_make(int sign,int64_t*limbs,int n){
+ while(n>0&&limbs[n-1]==0)n--;
+ if(n==0)sign=0;
+ int64_t*a=alloc((n+1)*8);a[0]=n;
+ for(int i=0;i<n;i++)a[i+1]=limbs[i];
+ temp_roots[temp_root_count++]=(int64_t)(uintptr_t)(a+1);
+ Object*o=alloc(sizeof(Object));temp_root_count--;
+ o->exc_name=(const uint8_t*)"bigint";o->exc_nlen=6;
+ o->f[0]=sign;o->f[1]=(int64_t)(uintptr_t)(a+1);o->f[2]=n;
+ return (int64_t)(uintptr_t)o;}
+static int64_t big_from_int(int64_t v){
+ int sign=v<0?-1:v>0?1:0;uint64_t u=v<0?-v:v;
+ int64_t limbs[3];int n=0;
+ while(u){limbs[n++]=u%1000000000;u/=1000000000;}
+ return big_make(sign,limbs,n);}
+static int big_cmp_abs(Object*a,Object*b){
+ if(a->f[2]!=b->f[2])return a->f[2]<b->f[2]?-1:1;
+ int64_t*la=(int64_t*)(uintptr_t)a->f[1];int64_t*lb=(int64_t*)(uintptr_t)b->f[1];
+ for(int i=(int)a->f[2]-1;i>=0;i--)if(la[i]!=lb[i])return la[i]<lb[i]?-1:1;
+ return 0;}
+static int64_t big_add_abs(Object*a,Object*b,int sign){
+ int64_t*la=(int64_t*)(uintptr_t)a->f[1];int64_t*lb=(int64_t*)(uintptr_t)b->f[1];
+ int n=(a->f[2]>b->f[2]?a->f[2]:b->f[2])+1;
+ int64_t limbs[256];uint64_t carry=0;
+ for(int i=0;i<n;i++){
+  uint64_t t=carry+(i<a->f[2]?la[i]:0)+(i<b->f[2]?lb[i]:0);
+  limbs[i]=t%1000000000;carry=t/1000000000;}
+ return big_make(sign,limbs,n);}
+static int64_t big_sub_abs(Object*a,Object*b,int sign){
+ int64_t*la=(int64_t*)(uintptr_t)a->f[1];int64_t*lb=(int64_t*)(uintptr_t)b->f[1];
+ int64_t limbs[256];int64_t borrow=0;
+ for(int i=0;i<a->f[2];i++){
+  int64_t t=la[i]-borrow-(i<b->f[2]?lb[i]:0);
+  if(t<0){t+=1000000000;borrow=1;}else borrow=0;
+  limbs[i]=t;}
+ return big_make(sign,limbs,(int)a->f[2]);}
+static int64_t big_add(Object*a,Object*b){
+ if(a->f[0]==0)return (int64_t)(uintptr_t)b;
+ if(b->f[0]==0)return (int64_t)(uintptr_t)a;
+ if(a->f[0]==b->f[0])return big_add_abs(a,b,(int)a->f[0]);
+ int c=big_cmp_abs(a,b);
+ if(c==0)return big_from_int(0);
+ if(c>0)return big_sub_abs(a,b,(int)a->f[0]);
+ return big_sub_abs(b,a,(int)b->f[0]);}
+static int64_t big_mul(Object*a,Object*b){
+ if(!a->f[0]||!b->f[0])return big_from_int(0);
+ int64_t*la=(int64_t*)(uintptr_t)a->f[1];int64_t*lb=(int64_t*)(uintptr_t)b->f[1];
+ int n=(int)(a->f[2]+b->f[2]);
+ int64_t limbs[256];for(int i=0;i<n;i++)limbs[i]=0;
+ for(int i=0;i<a->f[2];i++){uint64_t carry=0;
+  for(int j=0;j<b->f[2];j++){
+   uint64_t t=limbs[i+j]+(uint64_t)la[i]*lb[j]+carry;
+   limbs[i+j]=t%1000000000;carry=t/1000000000;}
+  limbs[i+b->f[2]]+=carry;}
+ return big_make((int)(a->f[0]*b->f[0]),limbs,n);}
+static int64_t big_divmod(Object*a,Object*b,int want_mod){
+ /* long division by repeated subtraction on shifted divisor: simple, small sizes */
+ if(!b->f[0])return big_from_int(0);
+ Object*rem=(Object*)(uintptr_t)big_make(1,(int64_t*)(uintptr_t)a->f[1],(int)a->f[2]);
+ if(a->f[0]==0)rem->f[0]=0;
+ int64_t qlimbs[256];int qn=0;
+ /* process via decimal string long division */
+ char digits[2304];int dn=0;
+ int64_t*la=(int64_t*)(uintptr_t)a->f[1];
+ for(int i=(int)a->f[2]-1;i>=0;i--){
+  char tmp[16];int tp=0;int64_t v=la[i];
+  if(i==(int)a->f[2]-1){char rev[16];int rp=0;
+   if(!v)rev[rp++]='0';while(v){rev[rp++]='0'+v%10;v/=10;}
+   while(rp)tmp[tp++]=rev[--rp];}
+  else{for(int k=8;k>=0;k--){tmp[k]='0'+v%10;v/=10;}tp=9;}
+  for(int k=0;k<tp;k++)digits[dn++]=tmp[k];}
+ digits[dn]=0;
+ Object*cur=(Object*)(uintptr_t)big_from_int(0);
+ char qdigits[2304];int qdn=0;
+ for(int i=0;i<dn;i++){
+  cur=(Object*)(uintptr_t)big_add(
+    (Object*)(uintptr_t)big_mul(cur,(Object*)(uintptr_t)big_from_int(10)),
+    (Object*)(uintptr_t)big_from_int(digits[i]-'0'));
+  int qd=0;
+  while(big_cmp_abs(cur,b)>=0&&cur->f[0]!=0){
+   cur=(Object*)(uintptr_t)big_sub_abs(cur,b,1);qd++;}
+  qdigits[qdn++]='0'+qd;
+ }
+ qdigits[qdn]=0;
+ if(want_mod){
+  if(cur->f[0])cur->f[0]=a->f[0];
+  return (int64_t)(uintptr_t)cur;}
+ /* parse quotient digits */
+ Object*q=(Object*)(uintptr_t)big_from_int(0);
+ for(int i=0;i<qdn;i++)
+  q=(Object*)(uintptr_t)big_add(
+    (Object*)(uintptr_t)big_mul(q,(Object*)(uintptr_t)big_from_int(10)),
+    (Object*)(uintptr_t)big_from_int(qdigits[i]-'0'));
+ if(q->f[0])q->f[0]=a->f[0]*b->f[0];
+ (void)rem;(void)qlimbs;(void)qn;
+ return (int64_t)(uintptr_t)q;}
+static int64_t big_to_string(Object*a){
+ char buf[2304];int bp=0;
+ if(a->f[0]<0)buf[bp++]='-';
+ if(a->f[0]==0)buf[bp++]='0';
+ int64_t*la=(int64_t*)(uintptr_t)a->f[1];
+ for(int i=(int)a->f[2]-1;i>=0;i--){
+  char tmp[16];int tp=0;int64_t v=la[i];
+  if(i==(int)a->f[2]-1){char rev[16];int rp=0;
+   if(!v)rev[rp++]='0';while(v){rev[rp++]='0'+v%10;v/=10;}
+   while(rp)tmp[tp++]=rev[--rp];}
+  else{for(int k=8;k>=0;k--){tmp[k]='0'+v%10;v/=10;}tp=9;}
+  for(int k=0;k<tp;k++)buf[bp++]=tmp[k];}
+ return (int64_t)(uintptr_t)rexx_from_buf(buf,bp);}
+
+/* dev28: BigDecimal: Object f0=unscaled BigInteger ptr f1=scale */
+static int64_t dec_make(int64_t unscaled,int64_t scale){
+ temp_roots[temp_root_count++]=unscaled;
+ Object*o=alloc(sizeof(Object));temp_root_count--;
+ o->exc_name=(const uint8_t*)"bigdec";o->exc_nlen=6;
+ o->f[0]=unscaled;o->f[1]=scale;
+ return (int64_t)(uintptr_t)o;}
+static Object*dec_unscaled(Object*d){return (Object*)(uintptr_t)d->f[0];}
+static int64_t dec_align(Object*d,int64_t scale){
+ Object*u=dec_unscaled(d);
+ for(int64_t i=d->f[1];i<scale;i++)
+  u=(Object*)(uintptr_t)big_mul(u,(Object*)(uintptr_t)big_from_int(10));
+ return (int64_t)(uintptr_t)u;}
+
+/* dev31: SHA-256 */
+static const uint32_t sha_k[64]={
+0x428a2f98,0x71374491,0xb5c0fbcf,0xe9b5dba5,0x3956c25b,0x59f111f1,0x923f82a4,0xab1c5ed5,
+0xd807aa98,0x12835b01,0x243185be,0x550c7dc3,0x72be5d74,0x80deb1fe,0x9bdc06a7,0xc19bf174,
+0xe49b69c1,0xefbe4786,0x0fc19dc6,0x240ca1cc,0x2de92c6f,0x4a7484aa,0x5cb0a9dc,0x76f988da,
+0x983e5152,0xa831c66d,0xb00327c8,0xbf597fc7,0xc6e00bf3,0xd5a79147,0x06ca6351,0x14292967,
+0x27b70a85,0x2e1b2138,0x4d2c6dfc,0x53380d13,0x650a7354,0x766a0abb,0x81c2c92e,0x92722c85,
+0xa2bfe8a1,0xa81a664b,0xc24b8b70,0xc76c51a3,0xd192e819,0xd6990624,0xf40e3585,0x106aa070,
+0x19a4c116,0x1e376c08,0x2748774c,0x34b0bcb5,0x391c0cb3,0x4ed8aa4a,0x5b9cca4f,0x682e6ff3,
+0x748f82ee,0x78a5636f,0x84c87814,0x8cc70208,0x90befffa,0xa4506ceb,0xbef9a3f7,0xc67178f2};
+#define ROR(x,n) (((x)>>(n))|((x)<<(32-(n))))
+static void sha256(const uint8_t*data,int len,uint8_t out[32]){
+ uint32_t h[8]={0x6a09e667,0xbb67ae85,0x3c6ef372,0xa54ff53a,0x510e527f,0x9b05688c,0x1f83d9ab,0x5be0cd19};
+ int total=((len+9+63)/64)*64;
+ for(int block=0;block<total;block+=64){
+  uint32_t w[64];
+  for(int i=0;i<16;i++){
+   uint32_t v=0;
+   for(int j=0;j<4;j++){
+    int idx=block+i*4+j;uint8_t byte=0;
+    if(idx<len)byte=data[idx];
+    else if(idx==len)byte=0x80;
+    else if(idx>=total-8)byte=(uint8_t)(((uint64_t)len*8)>>((total-1-idx)*8));
+    v=(v<<8)|byte;}
+   w[i]=v;}
+  for(int i=16;i<64;i++){
+   uint32_t s0=ROR(w[i-15],7)^ROR(w[i-15],18)^(w[i-15]>>3);
+   uint32_t s1=ROR(w[i-2],17)^ROR(w[i-2],19)^(w[i-2]>>10);
+   w[i]=w[i-16]+s0+w[i-7]+s1;}
+  uint32_t a=h[0],b=h[1],c=h[2],d=h[3],e=h[4],f=h[5],g=h[6],hh=h[7];
+  for(int i=0;i<64;i++){
+   uint32_t S1=ROR(e,6)^ROR(e,11)^ROR(e,25);
+   uint32_t ch=(e&f)^(~e&g);
+   uint32_t t1=hh+S1+ch+sha_k[i]+w[i];
+   uint32_t S0=ROR(a,2)^ROR(a,13)^ROR(a,22);
+   uint32_t maj=(a&b)^(a&c)^(b&c);
+   uint32_t t2=S0+maj;
+   hh=g;g=f;f=e;e=d+t1;d=c;c=b;b=a;a=t1+t2;}
+  h[0]+=a;h[1]+=b;h[2]+=c;h[3]+=d;h[4]+=e;h[5]+=f;h[6]+=g;h[7]+=hh;}
+ for(int i=0;i<8;i++)for(int j=0;j<4;j++)out[i*4+j]=(h[i]>>(24-j*8))&0xff;}
+static uint32_t crc32_of(const uint8_t*data,int len){
+ uint32_t crc=0xffffffff;
+ for(int i=0;i<len;i++){
+  crc^=data[i];
+  for(int j=0;j<8;j++)crc=(crc>>1)^(0xedb88320&-(int32_t)(crc&1));}
+ return crc^0xffffffff;}
+
+/* dev32: SHA-1 and MD5 */
+static void sha1(const uint8_t*data,int len,uint8_t out[20]){
+ uint32_t h[5]={0x67452301,0xefcdab89,0x98badcfe,0x10325476,0xc3d2e1f0};
+ int total=((len+9+63)/64)*64;
+ for(int block=0;block<total;block+=64){
+  uint32_t w[80];
+  for(int i=0;i<16;i++){
+   uint32_t v=0;
+   for(int j=0;j<4;j++){
+    int idx=block+i*4+j;uint8_t byte=0;
+    if(idx<len)byte=data[idx];
+    else if(idx==len)byte=0x80;
+    else if(idx>=total-8)byte=(uint8_t)(((uint64_t)len*8)>>((total-1-idx)*8));
+    v=(v<<8)|byte;}
+   w[i]=v;}
+  for(int i=16;i<80;i++){uint32_t x=w[i-3]^w[i-8]^w[i-14]^w[i-16];w[i]=(x<<1)|(x>>31);}
+  uint32_t a=h[0],b=h[1],c=h[2],d=h[3],e=h[4];
+  for(int i=0;i<80;i++){
+   uint32_t f,k;
+   if(i<20){f=(b&c)|(~b&d);k=0x5a827999;}
+   else if(i<40){f=b^c^d;k=0x6ed9eba1;}
+   else if(i<60){f=(b&c)|(b&d)|(c&d);k=0x8f1bbcdc;}
+   else{f=b^c^d;k=0xca62c1d6;}
+   uint32_t t=((a<<5)|(a>>27))+f+e+k+w[i];
+   e=d;d=c;c=(b<<30)|(b>>2);b=a;a=t;}
+  h[0]+=a;h[1]+=b;h[2]+=c;h[3]+=d;h[4]+=e;}
+ for(int i=0;i<5;i++)for(int j=0;j<4;j++)out[i*4+j]=(h[i]>>(24-j*8))&0xff;}
+static const uint32_t md5_k[64]={
+0xd76aa478,0xe8c7b756,0x242070db,0xc1bdceee,0xf57c0faf,0x4787c62a,0xa8304613,0xfd469501,
+0x698098d8,0x8b44f7af,0xffff5bb1,0x895cd7be,0x6b901122,0xfd987193,0xa679438e,0x49b40821,
+0xf61e2562,0xc040b340,0x265e5a51,0xe9b6c7aa,0xd62f105d,0x02441453,0xd8a1e681,0xe7d3fbc8,
+0x21e1cde6,0xc33707d6,0xf4d50d87,0x455a14ed,0xa9e3e905,0xfcefa3f8,0x676f02d9,0x8d2a4c8a,
+0xfffa3942,0x8771f681,0x6d9d6122,0xfde5380c,0xa4beea44,0x4bdecfa9,0xf6bb4b60,0xbebfbc70,
+0x289b7ec6,0xeaa127fa,0xd4ef3085,0x04881d05,0xd9d4d039,0xe6db99e5,0x1fa27cf8,0xc4ac5665,
+0xf4292244,0x432aff97,0xab9423a7,0xfc93a039,0x655b59c3,0x8f0ccc92,0xffeff47d,0x85845dd1,
+0x6fa87e4f,0xfe2ce6e0,0xa3014314,0x4e0811a1,0xf7537e82,0xbd3af235,0x2ad7d2bb,0xeb86d391};
+static const int md5_s[64]={
+7,12,17,22,7,12,17,22,7,12,17,22,7,12,17,22,
+5,9,14,20,5,9,14,20,5,9,14,20,5,9,14,20,
+4,11,16,23,4,11,16,23,4,11,16,23,4,11,16,23,
+6,10,15,21,6,10,15,21,6,10,15,21,6,10,15,21};
+static void md5(const uint8_t*data,int len,uint8_t out[16]){
+ uint32_t a0=0x67452301,b0=0xefcdab89,c0=0x98badcfe,d0=0x10325476;
+ int total=((len+9+63)/64)*64;
+ for(int block=0;block<total;block+=64){
+  uint32_t w[16];
+  for(int i=0;i<16;i++){
+   uint32_t v=0;
+   for(int j=0;j<4;j++){
+    int idx=block+i*4+j;uint8_t byte=0;
+    if(idx<len)byte=data[idx];
+    else if(idx==len)byte=0x80;
+    else if(idx>=total-8)byte=(uint8_t)(((uint64_t)len*8)>>((idx-(total-8))*8)); /* MD5 length little-endian */
+    v|=((uint32_t)byte)<<(j*8);}
+   w[i]=v;}
+  uint32_t a=a0,b=b0,c=c0,d=d0;
+  for(int i=0;i<64;i++){
+   uint32_t f;int g;
+   if(i<16){f=(b&c)|(~b&d);g=i;}
+   else if(i<32){f=(d&b)|(~d&c);g=(5*i+1)%16;}
+   else if(i<48){f=b^c^d;g=(3*i+5)%16;}
+   else{f=c^(b|~d);g=(7*i)%16;}
+   uint32_t t=d;d=c;c=b;
+   uint32_t x=a+f+md5_k[i]+w[g];
+   b=b+((x<<md5_s[i])|(x>>(32-md5_s[i])));
+   a=t;}
+  a0+=a;b0+=b;c0+=c;d0+=d;}
+ uint32_t h[4]={a0,b0,c0,d0};
+ for(int i=0;i<4;i++)for(int j=0;j<4;j++)out[i*4+j]=(h[i]>>(j*8))&0xff;}
+static int digest_algo(JString*name){
+ if(!name)return 256;
+ if(name->len>=3&&name->data[0]=='M')return 5;
+ if(name->len>=5&&name->data[4]=='1')return 1;
+ if(name->len>=7&&name->data[4]=='5')return 512;
+ return 256;}
+
+static int rdrand64(uint64_t*out){
+ uint32_t a,b,c,d;
+ __asm__ volatile("cpuid":"=a"(a),"=b"(b),"=c"(c),"=d"(d):"a"(1));
+ if(!(c&(1u<<30)))return 0;
+ for(int i=0;i<10;i++){
+  uint64_t v;uint8_t ok;
+  __asm__ volatile("rdrand %0; setc %1":"=r"(v),"=qm"(ok));
+  if(ok){*out=v;return 1;}}
+ return 0;}
+static uint64_t entropy64(void){ /* ordinary randomness only */
+ uint64_t v; if(rdrand64(&v))return v;
+ uint64_t x;__asm__ volatile("rdtsc":"=A"(x));
+ return x^0x9e3779b97f4a7c15ULL;}
+static const char*re_base; static int re_caps[10][2]; static int re_ncap;
+static int re_match_here(const char*pat,const char*str,int*endpos);
+static int re_atom_len(const char*pat){
+ if(pat[0]=='\\')return 2;
+ if(pat[0]=='['){int i=1;if(pat[i]=='^')i++;while(pat[i]&&pat[i]!=']')i++;return i+1;}
+ if(pat[0]=='('){int depth=1,i=1;
+  while(pat[i]&&depth){if(pat[i]=='\\')i++;
+   else if(pat[i]=='['){while(pat[i]&&pat[i]!=']')i++;}
+   else if(pat[i]=='(')depth++;
+   else if(pat[i]==')')depth--;
+   i++;}
+  return i;}
+ return 1;
+}
+static int re_group_index(const char*pat0,const char*pat){
+ /* count '(' before pat in pat0, ignoring escapes/classes; pat points at '(' */
+ int idx=0;
+ for(const char*q=pat0;q<pat;q++){
+  if(*q=='\\'){q++;continue;}
+  if(*q=='['){while(*q&&*q!=']')q++;continue;}
+  if(*q=='('&&q[1]!='?')idx++;
+ }
+ return idx+1;
+}
+static const char*re_pat0;
+static int re_match_seq(const char*pat,const char*str,int*endpos){
+ /* alternation at this level */
+ int depth=0;
+ for(const char*q=pat;*q;q++){
+  if(*q=='\\'){q++;continue;}
+  if(*q=='['){while(*q&&*q!=']')q++;continue;}
+  if(*q=='(')depth++;
+  else if(*q==')'){if(depth==0)break;depth--;}
+  else if(*q=='|'&&depth==0){
+   char left[512];int ln=q-pat;if(ln>511)ln=511;
+   for(int i=0;i<ln;i++)left[i]=pat[i];left[ln]=0;
+   int saved[10][2];for(int i=0;i<10;i++){saved[i][0]=re_caps[i][0];saved[i][1]=re_caps[i][1];}
+   if(re_match_seq(left,str,endpos))return 1;
+   for(int i=0;i<10;i++){re_caps[i][0]=saved[i][0];re_caps[i][1]=saved[i][1];}
+   return re_match_seq(q+1,str,endpos);
+  }
+ }
+ return re_match_here(pat,str,endpos);
+}
+static int re_match_here(const char*pat,const char*str,int*endpos){
+ if(!*pat||pat[0]==')'){*endpos=0;return 1;}
+ if(pat[0]=='$'&&(!pat[1]||pat[1]==')'||pat[1]=='|')){if(!*str){*endpos=0;return 1;}return 0;}
+ int adv=re_atom_len(pat);
+ char q=pat[adv];
+ int lo=1,hi=1,qadv=0;
+ if(q=='*'){lo=0;hi=1000000;qadv=1;}
+ else if(q=='+'){lo=1;hi=1000000;qadv=1;}
+ else if(q=='?'){lo=0;hi=1;qadv=1;}
+ else if(q=='{'){
+  int i=adv+1;lo=0;while(pat[i]>='0'&&pat[i]<='9')lo=lo*10+(pat[i++]-'0');
+  if(pat[i]==','){i++;if(pat[i]=='}')hi=1000000;
+   else{hi=0;while(pat[i]>='0'&&pat[i]<='9')hi=hi*10+(pat[i++]-'0');}}
+  else hi=lo;
+  while(pat[i]&&pat[i]!='}')i++;
+  qadv=i-adv+1;
+ }
+ if(qadv){
+  /* collect possible end positions for k repetitions, greedy */
+  int positions[1024];int np=0;positions[np++]=0;
+  const char*cur=str;
+  while(np<1024){
+   int ep;
+   if(pat[0]=='('){
+    char inner[512];int ln=adv-2;if(ln>511)ln=511;
+    int off=2;if(pat[1]=='?'){off=3;ln=adv-3;}
+    for(int i=0;i<ln;i++)inner[i]=pat[off+i];inner[ln]=0;
+    if(!re_match_seq(inner,cur,&ep)||ep==0)break;
+   } else {
+    if(!*cur)break;
+    int a2;if(!re_class(pat,&a2,*cur))break;
+    ep=1;
+   }
+   cur+=ep;positions[np++]=(int)(cur-str);
+  }
+  for(int k=np-1;k>=0;k--){
+   if(k<lo||k>hi)continue;
+   int saved[10][2];for(int i=0;i<10;i++){saved[i][0]=re_caps[i][0];saved[i][1]=re_caps[i][1];}
+   /* re-run captures for group atom at final repetition */
+   if(pat[0]=='('&&pat[1]!='?'&&k>0){
+    int gi=re_group_index(re_pat0,pat);
+    if(gi<10){re_caps[gi][0]=(int)(str+positions[k-1]-re_base);
+              re_caps[gi][1]=(int)(str+positions[k]-re_base);
+              if(gi>=re_ncap)re_ncap=gi+1;}
+   }
+   int ep;
+   if(re_match_seq(pat+adv+qadv,str+positions[k],&ep)){*endpos=positions[k]+ep;return 1;}
+   for(int i=0;i<10;i++){re_caps[i][0]=saved[i][0];re_caps[i][1]=saved[i][1];}
+  }
+  return 0;
+ }
+ if(pat[0]=='('){
+  char inner[512];int off=pat[1]=='?'?3:1;int ln=adv-off-1;if(ln>511)ln=511;
+  for(int i=0;i<ln;i++)inner[i]=pat[off+i];inner[ln]=0;
+  /* try each possible inner end via alternation-aware match: use positions by brute force */
+  {int slen=0;while(str[slen])slen++;
+  for(int trylen=slen;trylen>=0;trylen--){
+   char sub[1024];int sl=trylen>1023?1023:trylen;
+   for(int i=0;i<sl;i++)sub[i]=str[i];sub[sl]=0;
+   int saved[10][2];for(int i=0;i<10;i++){saved[i][0]=re_caps[i][0];saved[i][1]=re_caps[i][1];}
+   int ep;
+   if(re_match_seq(inner,sub,&ep)&&ep==trylen){
+    if(pat[1]!='?'){
+     int gi=re_group_index(re_pat0,pat);
+     if(gi<10){re_caps[gi][0]=(int)(str-re_base);re_caps[gi][1]=(int)(str+trylen-re_base);
+               if(gi>=re_ncap)re_ncap=gi+1;}
+    }
+    int ep2;
+    if(re_match_seq(pat+adv,str+trylen,&ep2)){*endpos=trylen+ep2;return 1;}
+   }
+   for(int i=0;i<10;i++){re_caps[i][0]=saved[i][0];re_caps[i][1]=saved[i][1];}
+  }}
+  return 0;
+ }
+ if(!*str)return 0;
+ {int a2;if(!re_class(pat,&a2,*str))return 0;}
+ {int ep;if(re_match_seq(pat+adv,str+1,&ep)){*endpos=1+ep;return 1;}}
+ return 0;
+}
+static int re_search(const char*pat,const char*str,int*start,int*end){
+ int anchored=pat[0]=='^';const char*p=anchored?pat+1:pat;
+ re_pat0=p;re_base=str;re_ncap=1;
+ for(int i=0;i<10;i++){re_caps[i][0]=-1;re_caps[i][1]=-1;}
+ for(int i=0;;i++){
+  int ep;
+  for(int j=0;j<10;j++){re_caps[j][0]=-1;re_caps[j][1]=-1;}
+  re_ncap=1;
+  if(re_match_seq(p,str+i,&ep)){
+   *start=i;*end=i+ep;
+   re_caps[0][0]=i;re_caps[0][1]=i+ep;
+   return 1;}
+  if(anchored||!str[i])return 0;
+ }
+}
+/* dev23: eager stream object: f[0]=count f[1]=elements (array ref) */
+static int64_t stream_of(int64_t*elems,int n){
+ int64_t*a=alloc((n+1)*8);a[0]=n;
+ for(int i=0;i<n;i++)a[i+1]=elems[i];
+ temp_roots[temp_root_count++]=(int64_t)(uintptr_t)(a+1);
+ Object*o=alloc(sizeof(Object));temp_root_count--;
+ o->f[0]=n;o->f[1]=(int64_t)(uintptr_t)(a+1);
+ return (int64_t)(uintptr_t)o;
+}
+static int64_t optional_of(int64_t v,int present){
+ Object*o=alloc(sizeof(Object));o->f[0]=present;o->f[1]=v;
+ return (int64_t)(uintptr_t)o;
+}
+
+static int beq(volatile const uint8_t*p,const char*s,int n);
+static int64_t call_ref(Class*caller,uint16_t ref,int64_t*stack,int*sp,int kind){ int is_static=(kind==0);
+ CP*r=&caller->cp[ref]; CP*cc=&caller->cp[r->a]; CP*nt=&caller->cp[r->b];
+ const uint8_t*cname=caller->cp[cc->a].utf; uint16_t cnlen=caller->cp[cc->a].ulen;
+ const uint8_t*mname=caller->cp[nt->a].utf; uint16_t mnlen=caller->cp[nt->a].ulen;
+ const uint8_t*desc=caller->cp[nt->b].utf; uint16_t dlen=caller->cp[nt->b].ulen;
+ int na=arg_count(desc,dlen);
+ if(0&&cnlen>12&&eqs(cname,12,"netrexx/lang")){
+  int64_t args[8]; int total=na+(is_static?0:1);
+  for(int i=total-1;i>=0;i--)args[i]=stack[--(*sp)];
+  if(eqs(mname,mnlen,"Say")){
+   JString*j=(JString*)(uintptr_t)args[0];
+   if(j)for(int i=0;i<j->len;i++)sputc(j->data[i]);
+   sputc('\n'); return 1;
+  }
+  if(eqs(mname,mnlen,"toRexx"))return args[0];
+  if(eqs(mname,mnlen,"<init>")){
+   JString*j=(JString*)(uintptr_t)args[0];
+   if(desc[1]=='C'){j->len=1;j->data[0]=(char)args[1];}
+   else {char buf[24];int pos=0;fmt_int(buf,&pos,args[1],0);j->len=pos;for(int i=0;i<pos;i++)j->data[i]=buf[i];}
+   return 0;
+  }
+  if(eqs(mname,mnlen,"OpCcblank")){
+   JString*a=(JString*)(uintptr_t)args[0];
+   JString*b=(JString*)(uintptr_t)args[2];
+   temp_roots[temp_root_count++]=(int64_t)(uintptr_t)a;
+   temp_roots[temp_root_count++]=(int64_t)(uintptr_t)b;
+   JString*j=alloc(sizeof(JString));temp_root_count-=2;
+   j->len=a->len+1+b->len;
+   for(int i=0;i<a->len;i++)j->data[i]=a->data[i];
+   j->data[a->len]=' ';
+   for(int i=0;i<b->len;i++)j->data[a->len+1+i]=b->data[i];
+   return (int64_t)(uintptr_t)j;
+  }
+  if(eqs(mname,mnlen,"date")){
+   return (int64_t)(uintptr_t)rexx_date(
+     na>0?(JString*)(uintptr_t)args[0]:0,
+     na>1?(JString*)(uintptr_t)args[1]:0,
+     na>2?(JString*)(uintptr_t)args[2]:0,
+     na>3?(JString*)(uintptr_t)args[3]:0);
+  }
+  if(eqs(mname,mnlen,"time")){
+   return (int64_t)(uintptr_t)rexx_time(na>0?(char)args[0]:'N');
+  }
+  finish(17);
+ }
+
+ if(kind==2){
+  Object*recv=(Object*)(uintptr_t)stack[*sp-na-1];
+  if(recv&&recv->exc_nlen==6&&eqs(recv->exc_name,6,"lambda")){
+   int64_t largs[64];int total=na+1;
+   for(int i=total-1;i>=0;i--)largs[i]=stack[--(*sp)];
+   JString*cn=(JString*)(uintptr_t)recv->f[0];
+   JString*mn=(JString*)(uintptr_t)recv->f[1];
+   JString*ds=(JString*)(uintptr_t)recv->f[2];
+   int64_t*cap=(int64_t*)(uintptr_t)recv->f[3];
+   Class*tc=find_class((const uint8_t*)cn->data,cn->len);
+   Method*tm=tc?find_method(tc,(const uint8_t*)mn->data,mn->len,(const uint8_t*)ds->data,ds->len):0;
+   if(!tm)finish(17);
+   int64_t cargs[64];int ci=0;
+   /* impl descriptor arg count: captured + SAM args; receiver for instance impl is first captured */
+   for(int i=0;i<recv->f[4];i++)cargs[ci++]=cap[i];
+   for(int i=1;i<total;i++)cargs[ci++]=largs[i];
+   return invoke(tm,cargs,ci);
+  }
+ }
+ if(cnlen>5&&(eqs(cname,5,"java/")||eqs(cname,6,"javax/"))){
+  int64_t args[64];int total=na+(is_static?0:1);
+  for(int i=total-1;i>=0;i--)args[i]=stack[--(*sp)];
+  JString*recv=(JString*)(uintptr_t)(total?args[0]:0);
+  if(eqs(cname,cnlen,"java/lang/Object")){
+   if(eqs(mname,mnlen,"<init>"))return 0;
+   if(eqs(mname,mnlen,"toString"))return (int64_t)(uintptr_t)js_from("Object");
+   if(eqs(mname,mnlen,"equals"))return args[0]==args[1];
+   if(eqs(mname,mnlen,"hashCode"))return (int64_t)(args[0]>>4);
+   if(eqs(mname,mnlen,"getClass"))return (int64_t)(uintptr_t)js_from("java.lang.Object");
+   if(eqs(mname,mnlen,"clone"))return args[0];
+   if(eqs(mname,mnlen,"wait")){monitor_wait(args[0]);return 0;}
+   if(eqs(mname,mnlen,"notify")){monitor_notify(args[0],0);return 0;}
+   if(eqs(mname,mnlen,"notifyAll")){monitor_notify(args[0],1);return 0;}
+  }
+  if(eqs(cname,cnlen,"java/lang/String")){
+   if(eqs(mname,mnlen,"<init>")){
+    if(na==0){recv->len=0;return 0;}
+    if(desc[1]=='['){int64_t*a=(int64_t*)(uintptr_t)args[1];int n=a?a[-1]:0;recv->len=n;for(int i=0;i<n;i++)recv->data[i]=(char)a[i];return 0;}
+    JString*o=(JString*)(uintptr_t)args[1];if(o){recv->len=o->len;for(int i=0;i<o->len;i++)recv->data[i]=o->data[i];}return 0;
+   }
+   if(eqs(mname,mnlen,"length"))return recv->len;
+   if(eqs(mname,mnlen,"isEmpty"))return recv->len==0;
+   if(eqs(mname,mnlen,"charAt"))return (uint8_t)recv->data[args[1]];
+   if(eqs(mname,mnlen,"toCharArray")||eqs(mname,mnlen,"getBytes")){
+    int64_t*a=alloc((recv->len+1)*8);a[0]=recv->len;
+    for(int i=0;i<recv->len;i++)a[i+1]=(uint8_t)recv->data[i];
+    return (int64_t)(uintptr_t)(a+1);
+   }
+   if(eqs(mname,mnlen,"substring"))return (int64_t)(uintptr_t)js_slice(recv,args[1],na>1?args[2]:recv->len);
+   if(eqs(mname,mnlen,"equals")||eqs(mname,mnlen,"equalsIgnoreCase"))return js_eq(recv,(JString*)(uintptr_t)args[1]);
+   if(eqs(mname,mnlen,"compareTo")||eqs(mname,mnlen,"compareToIgnoreCase")){
+    JString*b=(JString*)(uintptr_t)args[1];int n=recv->len<b->len?recv->len:b->len;
+    for(int i=0;i<n;i++)if(recv->data[i]!=b->data[i])return (uint8_t)recv->data[i]-(uint8_t)b->data[i];
+    return recv->len-b->len;
+   }
+   if(eqs(mname,mnlen,"indexOf")||eqs(mname,mnlen,"lastIndexOf")){
+    if(desc[1]=='I'||desc[1]=='C'){int from=na>1?args[2]:0;
+     if(eqs(mname,mnlen,"lastIndexOf")){for(int i=recv->len-1;i>=0;i--)if(recv->data[i]==args[1])return i;return -1;}
+     for(int i=from;i<recv->len;i++)if(recv->data[i]==args[1])return i;return -1;}
+    JString*b=(JString*)(uintptr_t)args[1];int from=na>1?args[2]:0;
+    for(int i=from;i+b->len<=recv->len;i++){int ok=1;for(int k=0;k<b->len;k++)if(recv->data[i+k]!=b->data[k])ok=0;if(ok)return i;}
+    return -1;
+   }
+   if(eqs(mname,mnlen,"startsWith")){JString*b=(JString*)(uintptr_t)args[1];int off=na>1?args[2]:0;
+    if(off+b->len>recv->len)return 0;for(int i=0;i<b->len;i++)if(recv->data[off+i]!=b->data[i])return 0;return 1;}
+   if(eqs(mname,mnlen,"endsWith")){JString*b=(JString*)(uintptr_t)args[1];
+    if(b->len>recv->len)return 0;for(int i=0;i<b->len;i++)if(recv->data[recv->len-b->len+i]!=b->data[i])return 0;return 1;}
+   if(eqs(mname,mnlen,"contains")){JString*b=(JString*)(uintptr_t)args[1];
+    for(int i=0;i+b->len<=recv->len;i++){int ok=1;for(int k=0;k<b->len;k++)if(recv->data[i+k]!=b->data[k])ok=0;if(ok)return 1;}return 0;}
+   if(eqs(mname,mnlen,"trim")||eqs(mname,mnlen,"strip")){
+    int a=0,b=recv->len;while(a<b&&recv->data[a]<=' ')a++;while(b>a&&recv->data[b-1]<=' ')b--;
+    return (int64_t)(uintptr_t)js_slice(recv,a,b);}
+   if(eqs(mname,mnlen,"toUpperCase")||eqs(mname,mnlen,"toLowerCase")){
+    int up=eqs(mname,mnlen,"toUpperCase");JString*j=js_slice(recv,0,recv->len);
+    for(int i=0;i<j->len;i++){char c=j->data[i];if(up&&c>='a'&&c<='z')j->data[i]=c-32;if(!up&&c>='A'&&c<='Z')j->data[i]=c+32;}
+    return (int64_t)(uintptr_t)j;}
+   if(eqs(mname,mnlen,"concat")){JString*b=(JString*)(uintptr_t)args[1];
+    temp_roots[temp_root_count++]=args[0];temp_roots[temp_root_count++]=args[1];
+    JString*j=alloc(sizeof(JString));temp_root_count-=2;j->len=recv->len+b->len;
+    for(int i=0;i<recv->len;i++)j->data[i]=recv->data[i];
+    for(int i=0;i<b->len;i++)j->data[recv->len+i]=b->data[i];
+    return (int64_t)(uintptr_t)j;}
+   if(eqs(mname,mnlen,"replace")){
+    if(desc[1]=='C'){JString*j=js_slice(recv,0,recv->len);
+     for(int i=0;i<j->len;i++)if(j->data[i]==args[1])j->data[i]=args[2];
+     return (int64_t)(uintptr_t)j;}
+    return args[0];}
+   if(eqs(mname,mnlen,"valueOf")){
+    if(desc[1]=='['){int64_t*a=(int64_t*)(uintptr_t)args[0];
+     int off=na>1?args[1]:0;int n=na>2?args[2]:(a?a[-1]:0);
+     JString*j=alloc(sizeof(JString));j->len=n;
+     for(int i=0;i<n;i++)j->data[i]=(char)a[off+i];
+     return (int64_t)(uintptr_t)j;}
+    if(desc[1]=='L')return args[0]?args[0]:(int64_t)(uintptr_t)js_from("null");
+    if(desc[1]=='C'){char buf[1]={(char)args[0]};return (int64_t)(uintptr_t)rexx_from_buf(buf,1);}
+    if(desc[1]=='Z')return (int64_t)(uintptr_t)js_from(args[0]?"true":"false");
+    return (int64_t)(uintptr_t)js_from_int(args[0]);}
+   if(eqs(mname,mnlen,"matches")){
+    JString*pat=(JString*)(uintptr_t)args[1];
+    char pb[512],sb[1024];
+    for(int i=0;i<pat->len&&i<511;i++)pb[i]=pat->data[i];pb[pat->len<511?pat->len:511]=0;
+    for(int i=0;i<recv->len&&i<1023;i++)sb[i]=recv->data[i];sb[recv->len<1023?recv->len:1023]=0;
+    int st,en;return re_search(pb,sb,&st,&en)&&st==0&&en==recv->len;}
+   if(eqs(mname,mnlen,"replaceAll")||eqs(mname,mnlen,"replaceFirst")){
+    JString*pat=(JString*)(uintptr_t)args[1];JString*rep=(JString*)(uintptr_t)args[2];
+    char pb[512],sb[1024],out[1024];int oi=0,pos=0;
+    for(int i=0;i<pat->len&&i<511;i++)pb[i]=pat->data[i];pb[pat->len<511?pat->len:511]=0;
+    for(int i=0;i<recv->len&&i<1023;i++)sb[i]=recv->data[i];sb[recv->len<1023?recv->len:1023]=0;
+    while(pos<=recv->len){
+     int st,en;
+     if(!re_search(pb,sb+pos,&st,&en))break;
+     st+=pos;en+=pos;
+     for(int i=pos;i<st&&oi<1000;i++)out[oi++]=sb[i];
+     if(rep)for(int i=0;i<rep->len&&oi<1000;i++)out[oi++]=rep->data[i];
+     pos=en>st?en:en+1;
+     if(eqs(mname,mnlen,"replaceFirst"))break;
+    }
+    for(int i=pos;i<recv->len&&oi<1000;i++)out[oi++]=sb[i];
+    return (int64_t)(uintptr_t)rexx_from_buf(out,oi);}
+   if(eqs(mname,mnlen,"split")){
+    JString*pat=(JString*)(uintptr_t)args[1];
+    char pb[512],sb[1024];
+    for(int i=0;i<pat->len&&i<511;i++)pb[i]=pat->data[i];pb[pat->len<511?pat->len:511]=0;
+    for(int i=0;i<recv->len&&i<1023;i++)sb[i]=recv->data[i];sb[recv->len<1023?recv->len:1023]=0;
+    int64_t*a=alloc(65*8);int cnt=0,pos=0;
+    temp_roots[temp_root_count++]=(int64_t)(uintptr_t)(a+1);
+    while(pos<=recv->len&&cnt<64){
+     int st,en;
+     if(!re_search(pb,sb+pos,&st,&en))break;
+     st+=pos;en+=pos;
+     a[1+cnt++]=(int64_t)(uintptr_t)js_slice(recv,pos,st);
+     pos=en>st?en:en+1;
+    }
+    a[1+cnt++]=(int64_t)(uintptr_t)js_slice(recv,pos,recv->len);
+    temp_root_count--;a[0]=cnt;
+    return (int64_t)(uintptr_t)(a+1);}
+   if(eqs(mname,mnlen,"format")){
+    JString*fmt=(JString*)(uintptr_t)args[0];
+    int64_t*arr=na>1?(int64_t*)(uintptr_t)args[1]:0;
+    int ai=0;char out[1024];int oi=0;
+    for(int i=0;i<fmt->len&&oi<1000;i++){
+     if(fmt->data[i]!='%'){out[oi++]=fmt->data[i];continue;}
+     i++;if(i>=fmt->len)break;
+     if(fmt->data[i]=='%'){out[oi++]='%';continue;}
+     int width=0;while(fmt->data[i]>='0'&&fmt->data[i]<='9'){width=width*10+(fmt->data[i]-'0');i++;}
+     char conv=fmt->data[i];int64_t v=arr?arr[ai++]:0;
+     char tmp[64];int ti=0;
+     if(conv=='s'){JString*j=(JString*)(uintptr_t)v;
+      if(j&&(uintptr_t)j>=(uintptr_t)arena&&(uintptr_t)j<(uintptr_t)arena+sizeof(arena)&&j->len>=0&&j->len<1024)
+       for(int k=0;k<j->len&&ti<60;k++)tmp[ti++]=j->data[k];
+      else {char nb[24];int np=0;fmt_int(nb,&np,v,0);for(int k=0;k<np;k++)tmp[ti++]=nb[k];}}
+     else if(conv=='c'){tmp[ti++]=(char)v;}
+     else if(conv=='f'){double d;__builtin_memcpy(&d,&v,8);
+      int64_t ip=(int64_t)d;char nb[24];int np=0;fmt_int(nb,&np,ip,0);
+      for(int k=0;k<np;k++)tmp[ti++]=nb[k];tmp[ti++]='.';
+      double frac=d-ip;if(frac<0)frac=-frac;
+      for(int k=0;k<6;k++){frac*=10;int digit=(int)frac;tmp[ti++]='0'+digit;frac-=digit;}}
+     else {char nb[24];int np=0;fmt_int(nb,&np,v,0);for(int k=0;k<np;k++)tmp[ti++]=nb[k];}
+     for(int k=ti;k<width&&oi<1000;k++)out[oi++]=' ';
+     for(int k=0;k<ti&&oi<1000;k++)out[oi++]=tmp[k];
+    }
+    return (int64_t)(uintptr_t)rexx_from_buf(out,oi);}
+   if(eqs(mname,mnlen,"intern"))return args[0];
+   if(eqs(mname,mnlen,"getChars")){int64_t*a=(int64_t*)(uintptr_t)args[3];
+    for(int i=args[1];i<args[2];i++)a[args[4]+i-args[1]]=(uint8_t)recv->data[i];return 0;}
+  }
+  if(eqs(cname,cnlen,"java/lang/StringBuilder")||eqs(cname,cnlen,"java/lang/StringBuffer")){
+   if(eqs(mname,mnlen,"<init>")){recv->len=0;
+    if(na&&desc[1]=='L'){JString*o=(JString*)(uintptr_t)args[1];if(o){recv->len=o->len;for(int i=0;i<o->len;i++)recv->data[i]=o->data[i];}}
+    return 0;}
+   if(eqs(mname,mnlen,"append")){
+    if(desc[1]=='['){int64_t*a=(int64_t*)(uintptr_t)args[1];
+     int off=na>1?args[2]:0;int n=na>2?args[3]:(a?a[-1]:0);
+     if(a)for(int i=0;i<n&&recv->len<1000;i++)recv->data[recv->len++]=(char)a[off+i];}
+    else if(desc[1]=='L'){JString*b=(JString*)(uintptr_t)args[1];
+     if(b)for(int i=0;i<b->len&&recv->len<1000;i++)recv->data[recv->len++]=b->data[i];}
+    else if(desc[1]=='C'){if(recv->len<1000)recv->data[recv->len++]=(char)args[1];}
+    else {JString*b=js_from_int(args[1]);for(int i=0;i<b->len&&recv->len<1000;i++)recv->data[recv->len++]=b->data[i];}
+    return args[0];}
+   if(eqs(mname,mnlen,"toString"))return (int64_t)(uintptr_t)js_slice(recv,0,recv->len);
+   if(eqs(mname,mnlen,"length"))return recv->len;
+   if(eqs(mname,mnlen,"charAt"))return (uint8_t)recv->data[args[1]];
+   if(eqs(mname,mnlen,"setLength")){recv->len=args[1];return 0;}
+   if(eqs(mname,mnlen,"insert")){
+    int off=args[1];char tmp[1024];int tl=0;
+    if(desc[2]=='L'){JString*b=(JString*)(uintptr_t)args[2];if(b){tl=b->len;for(int i=0;i<tl;i++)tmp[i]=b->data[i];}}
+    else if(desc[2]=='['){int64_t*a=(int64_t*)(uintptr_t)args[2];tl=a?a[-1]:0;for(int i=0;i<tl;i++)tmp[i]=(char)a[i];}
+    else {tmp[0]=(char)args[2];tl=1;}
+    for(int i=recv->len-1;i>=off;i--)recv->data[i+tl]=recv->data[i];
+    for(int i=0;i<tl;i++)recv->data[off+i]=tmp[i];
+    recv->len+=tl;return args[0];}
+   if(eqs(mname,mnlen,"delete")||eqs(mname,mnlen,"deleteCharAt")){
+    int from=args[1];int to=eqs(mname,mnlen,"deleteCharAt")?from+1:args[2];
+    if(to>recv->len)to=recv->len;
+    for(int i=to;i<recv->len;i++)recv->data[i-(to-from)]=recv->data[i];
+    recv->len-=to-from;return args[0];}
+   if(eqs(mname,mnlen,"replace")){
+    int from=args[1],to=args[2];JString*b=(JString*)(uintptr_t)args[3];
+    char tmp[1024];int tl=recv->len-(to-from)+(b?b->len:0);int ti=0;
+    for(int i=0;i<from;i++)tmp[ti++]=recv->data[i];
+    if(b)for(int i=0;i<b->len;i++)tmp[ti++]=b->data[i];
+    for(int i=to;i<recv->len;i++)tmp[ti++]=recv->data[i];
+    recv->len=tl;for(int i=0;i<tl;i++)recv->data[i]=tmp[i];
+    return args[0];}
+   if(eqs(mname,mnlen,"reverse")){
+    for(int i=0,j=recv->len-1;i<j;i++,j--){char t=recv->data[i];recv->data[i]=recv->data[j];recv->data[j]=t;}
+    return args[0];}
+   if(eqs(mname,mnlen,"toString"))return args[0];
+   if(eqs(mname,mnlen,"hashCode")){int64_t h=0;for(int i=0;i<recv->len;i++)h=h*31+(uint8_t)recv->data[i];return (int32_t)h;}
+   if(eqs(mname,mnlen,"getChars")){int64_t*a=(int64_t*)(uintptr_t)args[3];
+    for(int i=args[1];i<args[2];i++)a[args[4]+i-args[1]]=(uint8_t)recv->data[i];return 0;}
+   if(eqs(mname,mnlen,"reverse")){for(int i=0;i<recv->len/2;i++){char t=recv->data[i];recv->data[i]=recv->data[recv->len-1-i];recv->data[recv->len-1-i]=t;}return args[0];}
+  }
+  if(eqs(cname,cnlen,"java/lang/System")){
+   if(eqs(mname,mnlen,"nanoTime")){
+    uint32_t lo,hi;__asm__ volatile("rdtsc":"=a"(lo),"=d"(hi));
+    return (int64_t)(((uint64_t)hi<<32|lo)/3);}
+   if(eqs(mname,mnlen,"currentTimeMillis")){
+    int y,mo,d,h,mi,se;rtc_now(&y,&mo,&d,&h,&mi,&se);
+    int64_t days=days_from_civil(y,mo,d)-days_from_civil(1970,1,1);
+    return ((days*24+h)*3600+mi*60+se)*1000;}
+   if(eqs(mname,mnlen,"getProperty")){
+    JString*k=(JString*)(uintptr_t)args[0];
+    if(k&&js_eq(k,js_from("microedition.configuration")))return (int64_t)(uintptr_t)js_from("CLDC-1.1");
+    if(k&&js_eq(k,js_from("microedition.profiles")))return (int64_t)(uintptr_t)js_from("MEEP-8.0");
+    if(k&&js_eq(k,js_from("microedition.platform")))return (int64_t)(uintptr_t)js_from("qemu-umi");
+    if(k&&js_eq(k,js_from("java.version")))return (int64_t)(uintptr_t)js_from("1.8");
+    if(k&&js_eq(k,js_from("file.separator")))return (int64_t)(uintptr_t)js_from("/");
+    if(k&&js_eq(k,js_from("line.separator")))return (int64_t)(uintptr_t)js_from("\n");
+    return na>1?args[1]:0;}
+   if(eqs(mname,mnlen,"arraycopy")){
+    int64_t*src=(int64_t*)(uintptr_t)args[0];int64_t*dst=(int64_t*)(uintptr_t)args[2];
+    for(int i=0;i<args[4];i++)dst[args[3]+i]=src[args[1]+i];return 0;}
+   if(eqs(mname,mnlen,"exit"))finish(16);
+   if(eqs(mname,mnlen,"console"))return 0;
+   if(eqs(mname,mnlen,"lineSeparator"))return (int64_t)(uintptr_t)js_from("\n");
+   if(eqs(mname,mnlen,"getenv"))return 0;
+   if(eqs(mname,mnlen,"setOut")||eqs(mname,mnlen,"setErr")||eqs(mname,mnlen,"setIn"))return 0;
+  }
+  if(eqs(cname,cnlen,"java/io/PrintStream")||eqs(cname,cnlen,"java/io/PrintWriter")){
+   if(eqs(mname,mnlen,"println")||eqs(mname,mnlen,"print")){
+    if(na){if(desc[1]=='['){int64_t*a=(int64_t*)(uintptr_t)args[1];if(a)for(int i=0;i<a[-1];i++)sputc((char)a[i]);}
+     else if(desc[1]=='L')print_value(args[1],desc);
+     else if(desc[1]=='C')sputc((char)args[1]);
+     else if(desc[1]=='Z')sputs(args[1]?"true":"false");
+     else sputi(args[1]);}
+    if(eqs(mname,mnlen,"println"))sputc('\n');
+    return 0;}
+   if(eqs(mname,mnlen,"write")){if(na==1)sputc((char)args[1]);return 0;}
+   if(eqs(mname,mnlen,"flush")||eqs(mname,mnlen,"close"))return 0;
+   if(eqs(mname,mnlen,"<init>"))return 0;
+   if(eqs(mname,mnlen,"printf")||eqs(mname,mnlen,"format"))return args[0];
+  }
+  if(eqs(cname,cnlen,"java/lang/Math")||eqs(cname,cnlen,"java/lang/StrictMath")){
+   if(eqs(mname,mnlen,"abs"))return args[0]<0?-args[0]:args[0];
+   if(eqs(mname,mnlen,"max"))return args[0]>args[1]?args[0]:args[1];
+   if(eqs(mname,mnlen,"min"))return args[0]<args[1]?args[0]:args[1];
+   if(eqs(mname,mnlen,"pow")){double a,b;__builtin_memcpy(&a,&args[0],8);__builtin_memcpy(&b,&args[1],8);
+    double r=1;int n=(int)b;if(n>=0)for(int i=0;i<n;i++)r*=a;else for(int i=0;i<-n;i++)r/=a;
+    int64_t out;__builtin_memcpy(&out,&r,8);return out;}
+   if(eqs(mname,mnlen,"sqrt")){double a;__builtin_memcpy(&a,&args[0],8);
+    double r=a;for(int i=0;i<60;i++)r=(r+a/r)/2;int64_t out;__builtin_memcpy(&out,&r,8);return out;}
+   if(eqs(mname,mnlen,"floor")||eqs(mname,mnlen,"ceil")||eqs(mname,mnlen,"round")){
+    double a;__builtin_memcpy(&a,&args[0],8);int64_t v=(int64_t)a;
+    if(eqs(mname,mnlen,"round"))return a-v>=0.5?v+1:v;
+    double r=eqs(mname,mnlen,"floor")?(a<v?v-1:v):(a>v?v+1:v);
+    int64_t out;__builtin_memcpy(&out,&r,8);return out;}
+   if(eqs(mname,mnlen,"random")){double r=0.5;int64_t out;__builtin_memcpy(&out,&r,8);return out;}
+  }
+  if(eqs(cname,cnlen,"java/lang/Integer")||eqs(cname,cnlen,"java/lang/Long")||
+     eqs(cname,cnlen,"java/lang/Short")||eqs(cname,cnlen,"java/lang/Byte")){
+   if(eqs(mname,mnlen,"parseInt")||eqs(mname,mnlen,"parseLong")||eqs(mname,mnlen,"parseShort")||eqs(mname,mnlen,"parseByte"))
+    return js_parse_int((JString*)(uintptr_t)args[0]);
+   if(eqs(mname,mnlen,"valueOf"))return wrap_val(desc[1]=='L'?js_parse_int((JString*)(uintptr_t)args[0]):args[0]);
+   if(eqs(mname,mnlen,"toString"))return (int64_t)(uintptr_t)js_from_int(unwrap_val(args[0]));
+   if(eqs(mname,mnlen,"intValue")||eqs(mname,mnlen,"longValue")||eqs(mname,mnlen,"shortValue")||eqs(mname,mnlen,"byteValue")||eqs(mname,mnlen,"doubleValue")||eqs(mname,mnlen,"floatValue"))return unwrap_val(args[0]);
+   if(eqs(mname,mnlen,"<init>")){Object*o=(Object*)(uintptr_t)args[0];
+    o->exc_name=(const uint8_t*)"wrapper";o->exc_nlen=7;
+    o->f[0]=desc[1]=='L'?js_parse_int((JString*)(uintptr_t)args[1]):args[1];return 0;}
+   if(eqs(mname,mnlen,"compare")){int64_t a=unwrap_val(args[0]),b=unwrap_val(args[1]);return a<b?-1:a>b?1:0;}
+   if(eqs(mname,mnlen,"compareTo")){int64_t a=unwrap_val(args[0]),b=unwrap_val(args[1]);return a<b?-1:a>b?1:0;}
+   if(eqs(mname,mnlen,"equals"))return unwrap_val(args[0])==unwrap_val(args[1]);
+   if(eqs(mname,mnlen,"hashCode"))return (int32_t)unwrap_val(args[0]);
+  }
+  if(eqs(cname,cnlen,"java/lang/Double")||eqs(cname,cnlen,"java/lang/Float")){
+   if(eqs(mname,mnlen,"valueOf"))return wrap_val(desc[1]=='L'?0:args[0]);
+   if(eqs(mname,mnlen,"doubleValue")||eqs(mname,mnlen,"floatValue")||eqs(mname,mnlen,"intValue")||eqs(mname,mnlen,"longValue")){
+    int64_t uv=unwrap_val(args[0]);double a;__builtin_memcpy(&a,&uv,8);
+    if(eqs(mname,mnlen,"intValue")||eqs(mname,mnlen,"longValue"))return (int64_t)a;
+    return uv;}
+   if(eqs(mname,mnlen,"toString")){
+    double d;int64_t v=unwrap_val(args[0]);__builtin_memcpy(&d,&v,8);
+    char buf[40];int bp=0;fmt_int(buf,&bp,(int64_t)d,0);buf[bp++]='.';
+    double frac=d-(int64_t)d;if(frac<0)frac=-frac;
+    int any=0;for(int k=0;k<6;k++){frac*=10;int digit=(int)frac;buf[bp++]='0'+digit;if(digit)any=1;frac-=digit;}
+    while(bp>2&&buf[bp-1]=='0')bp--;
+    if(buf[bp-1]=='.')buf[bp++]='0';
+    return (int64_t)(uintptr_t)rexx_from_buf(buf,bp);}
+   if(eqs(mname,mnlen,"parseDouble")||eqs(mname,mnlen,"parseFloat")){
+    JString*j=(JString*)(uintptr_t)args[0];double d=0;int i=0,neg=0;
+    if(j&&i<j->len&&j->data[i]=='-'){neg=1;i++;}
+    for(;j&&i<j->len&&j->data[i]>='0'&&j->data[i]<='9';i++)d=d*10+(j->data[i]-'0');
+    if(j&&i<j->len&&j->data[i]=='.'){double scale=0.1;i++;
+     for(;i<j->len&&j->data[i]>='0'&&j->data[i]<='9';i++){d+=(j->data[i]-'0')*scale;scale/=10;}}
+    if(neg)d=-d;int64_t out;__builtin_memcpy(&out,&d,8);return out;}
+   if(eqs(mname,mnlen,"parseDouble")||eqs(mname,mnlen,"parseFloat")){double r=js_parse_int((JString*)(uintptr_t)args[0]);int64_t o;__builtin_memcpy(&o,&r,8);return o;}
+   if(eqs(mname,mnlen,"<init>"))return 0;
+   if(eqs(mname,mnlen,"isNaN")||eqs(mname,mnlen,"isInfinite"))return 0;
+  }
+  if(eqs(cname,cnlen,"java/lang/Boolean")){
+   if(eqs(mname,mnlen,"valueOf"))return wrap_val(desc[1]=='L'?js_eq((JString*)(uintptr_t)args[0],js_from("true")):args[0]);
+   if(eqs(mname,mnlen,"booleanValue"))return unwrap_val(args[0]);
+   if(eqs(mname,mnlen,"toString"))return (int64_t)(uintptr_t)js_from(unwrap_val(args[0])?"true":"false");
+   if(eqs(mname,mnlen,"parseBoolean"))return js_eq((JString*)(uintptr_t)args[0],js_from("true"));
+   if(eqs(mname,mnlen,"<init>"))return 0;
+  }
+  if(eqs(cname,cnlen,"java/lang/Character")){
+   if(eqs(mname,mnlen,"isDigit"))return args[0]>='0'&&args[0]<='9';
+   if(eqs(mname,mnlen,"isLetter"))return (args[0]>='a'&&args[0]<='z')||(args[0]>='A'&&args[0]<='Z');
+   if(eqs(mname,mnlen,"isWhitespace")||eqs(mname,mnlen,"isSpaceChar"))return args[0]==' '||args[0]=='\t'||args[0]=='\n'||args[0]=='\r';
+   if(eqs(mname,mnlen,"isUpperCase"))return args[0]>='A'&&args[0]<='Z';
+   if(eqs(mname,mnlen,"isLowerCase"))return args[0]>='a'&&args[0]<='z';
+   if(eqs(mname,mnlen,"toUpperCase"))return args[0]>='a'&&args[0]<='z'?args[0]-32:args[0];
+   if(eqs(mname,mnlen,"toLowerCase"))return args[0]>='A'&&args[0]<='Z'?args[0]+32:args[0];
+   if(eqs(mname,mnlen,"valueOf"))return wrap_val(args[0]);
+   if(eqs(mname,mnlen,"charValue"))return unwrap_val(args[0]);
+   if(eqs(mname,mnlen,"toString")){char b[1]={(char)args[0]};return (int64_t)(uintptr_t)rexx_from_buf(b,1);}
+   if(eqs(mname,mnlen,"<init>"))return 0;
+   if(eqs(mname,mnlen,"digit"))return args[0]>='0'&&args[0]<='9'?args[0]-'0':-1;
+   if(eqs(mname,mnlen,"getType"))return 9;
+  }
+  if(eqs(cname,cnlen,"java/lang/reflect/Method")){
+   Object*mo=(Object*)(uintptr_t)args[0];
+   if(eqs(mname,mnlen,"invoke")){
+    JString*cn=(JString*)(uintptr_t)mo->f[0];JString*mn=(JString*)(uintptr_t)mo->f[1];
+    Class*tc=find_class((uint8_t*)cn->data,cn->len);
+    if(!tc)return 0;
+    Method*tm=find_method(tc,(uint8_t*)mn->data,mn->len,0,0);
+    if(!tm)return 0;
+    int64_t*arr=na>1?(int64_t*)(uintptr_t)args[2]:0;
+    int tn=arg_count(tm->desc,tm->dlen);
+    int64_t cargs[16];int ci=0;
+    if(args[1])cargs[ci++]=args[1];
+    for(int i=0;i<tn&&arr;i++)cargs[ci++]=arr[i];
+    return invoke(tm,cargs,ci);}
+   if(eqs(mname,mnlen,"getName"))return mo->f[1];
+   if(eqs(mname,mnlen,"setAccessible"))return 0;
+  }
+  if(eqs(cname,cnlen,"java/lang/reflect/Field")){
+   Object*fo=(Object*)(uintptr_t)args[0];
+   JString*cn=(JString*)(uintptr_t)fo->f[0];JString*fn=(JString*)(uintptr_t)fo->f[1];
+   Class*tc=find_class((uint8_t*)cn->data,cn->len);
+   if(eqs(mname,mnlen,"getName"))return fo->f[1];
+   if(eqs(mname,mnlen,"setAccessible"))return 0;
+   if(!tc)return 0;
+   for(Class*c=tc;c;c=c->super_name?find_class(c->super_name,c->super_nlen):0)
+    for(int i=0;i<c->field_count;i++)
+     if(eq(c->fields[i].name,c->fields[i].nlen,(uint8_t*)fn->data,fn->len)){
+      int off=c->fields[i].offset;
+      if(eqs(mname,mnlen,"get")||eqs(mname,mnlen,"getInt")||eqs(mname,mnlen,"getLong")||
+         eqs(mname,mnlen,"getBoolean")||eqs(mname,mnlen,"getDouble"))
+       return args[1]?((Object*)(uintptr_t)args[1])->f[off]:c->static_values[off];
+      if(eqs(mname,mnlen,"set")||eqs(mname,mnlen,"setInt")||eqs(mname,mnlen,"setLong")||
+         eqs(mname,mnlen,"setBoolean")||eqs(mname,mnlen,"setDouble")){
+       if(args[1])((Object*)(uintptr_t)args[1])->f[off]=args[2];
+       else c->static_values[off]=args[2];
+       return 0;}
+     }
+   return 0;
+  }
+  if(eqs(cname,cnlen,"java/lang/Class")){
+   if(eqs(mname,mnlen,"forName"))return args[0];
+   if(eqs(mname,mnlen,"getMethod")||eqs(mname,mnlen,"getDeclaredMethod")){
+    Object*mo=alloc(sizeof(Object));mo->f[0]=args[0];mo->f[1]=args[1];
+    return (int64_t)(uintptr_t)mo;}
+   if(eqs(mname,mnlen,"getField")||eqs(mname,mnlen,"getDeclaredField")){
+    Object*mo=alloc(sizeof(Object));mo->f[0]=args[0];mo->f[1]=args[1];
+    return (int64_t)(uintptr_t)mo;}
+   if(eqs(mname,mnlen,"newInstance")){
+    JString*cn=(JString*)(uintptr_t)args[0];
+    Class*tc=find_class((uint8_t*)cn->data,cn->len);
+    if(!tc)return (int64_t)(uintptr_t)alloc(sizeof(Object));
+    Object*obj=alloc(sizeof(Object));obj->cls=tc;
+    Method*init=find_method(tc,(uint8_t*)"<init>",6,0,0);
+    if(init){int64_t ca[1]={(int64_t)(uintptr_t)obj};invoke(init,ca,1);}
+    return (int64_t)(uintptr_t)obj;}
+   if(eqs(mname,mnlen,"isInstance")||eqs(mname,mnlen,"isAssignableFrom"))return 1;
+   if(eqs(mname,mnlen,"getSimpleName"))return args[0];
+   if(eqs(mname,mnlen,"getName")||eqs(mname,mnlen,"toString"))return args[0]?args[0]:(int64_t)(uintptr_t)js_from("Object");
+   if(eqs(mname,mnlen,"getClassLoader"))return 0;
+   if(eqs(mname,mnlen,"newInstance"))return 0;
+  }
+  if(eqs(cname,cnlen,"java/lang/Throwable")||eqs(cname,cnlen,"java/lang/Exception")||
+     eqs(cname,cnlen,"java/lang/RuntimeException")||eqs(cname,cnlen,"java/lang/Error")){
+   if(eqs(mname,mnlen,"<init>")){
+    Object*o=(Object*)(uintptr_t)args[0];
+    if(na>=1&&desc[1]=='L')o->f[0]=args[1];
+    if(na>=2)o->f[1]=args[2];
+    return 0;}
+   if(eqs(mname,mnlen,"getMessage")){
+    Object*o=(Object*)(uintptr_t)args[0];
+    return o->f[0]?o->f[0]:0;}
+   if(eqs(mname,mnlen,"toString")){
+    Object*o=(Object*)(uintptr_t)args[0];
+    if(o->f[0])return o->f[0];
+    return (int64_t)(uintptr_t)js_from("exception");}
+   if(eqs(mname,mnlen,"printStackTrace"))return 0;
+   if(eqs(mname,mnlen,"fillInStackTrace"))return args[0];
+   if(eqs(mname,mnlen,"getCause"))return 0;
+  }
+  if(eqs(cname,cnlen,"java/util/Calendar")||eqs(cname,cnlen,"java/util/GregorianCalendar")){
+   Object*o=(Object*)(uintptr_t)args[0];
+   if(eqs(mname,mnlen,"getInstance")||eqs(mname,mnlen,"<init>")){
+    if(is_static){o=alloc(sizeof(Object));}
+    int y,mo,d,h,mi,se;rtc_now(&y,&mo,&d,&h,&mi,&se);
+    o->f[0]=y;o->f[1]=mo-1;o->f[2]=d;o->f[3]=h;o->f[4]=mi;o->f[5]=se;o->f[6]=0;
+    return (int64_t)(uintptr_t)o;}
+   if(eqs(mname,mnlen,"get")){int field=args[1];
+    /* Calendar: YEAR1 MONTH2 DAY5 HOUR11 HOUR_OF_DAY11? MINUTE12 SECOND13 DAY_OF_YEAR6 DAY_OF_WEEK7 */
+    if(field==1)return o->f[0];if(field==2)return o->f[1];if(field==5)return o->f[2];
+    if(field==11||field==10)return o->f[3];if(field==12)return o->f[4];if(field==13)return o->f[5];
+    if(field==6)return day_of_year(o->f[0],o->f[1]+1,o->f[2]);
+    if(field==7){int64_t base=days_from_civil(o->f[0],o->f[1]+1,o->f[2]);return (base-1)%7+2>7?1:(base-1)%7+2;}
+    if(field==14)return 0;if(field==9)return o->f[3]<12?0:1;
+    return 0;}
+   if(eqs(mname,mnlen,"set")){
+    if(na==2){int field=args[1];
+     if(field==1)o->f[0]=args[2];if(field==2)o->f[1]=args[2];if(field==5)o->f[2]=args[2];
+     if(field==11)o->f[3]=args[2];if(field==12)o->f[4]=args[2];if(field==13)o->f[5]=args[2];}
+    else if(na>=3){o->f[0]=args[1];o->f[1]=args[2];o->f[2]=args[3];
+     if(na>=6){o->f[3]=args[4];o->f[4]=args[5];o->f[5]=args[6];}}
+    return 0;}
+   if(eqs(mname,mnlen,"getTimeInMillis")){
+    int64_t days=days_from_civil(o->f[0],o->f[1]+1,o->f[2])-days_from_civil(1970,1,1);
+    return ((days*24+o->f[3])*3600+o->f[4]*60+o->f[5])*1000;}
+   if(eqs(mname,mnlen,"setTimeInMillis"))return 0;
+   if(eqs(mname,mnlen,"getTime"))return args[0];
+   if(eqs(mname,mnlen,"add"))return 0;
+  }
+
+
+  if(eqs(cname,cnlen,"java/security/SecureRandom")){
+   /* Fail closed (dev35): every route to a usable instance -- constructor,
+      getInstance, generateSeed -- requires RDRAND, and every draw takes
+      fresh RDRAND. TSC is ordinary randomness only (UUID/Random) and is
+      never presented as secure entropy. dev34 refused in <init> but
+      getInstance shared the Mac branch and succeeded without RDRAND
+      (measured: proof 54 instead of 58 under qemu64,-rdrand). */
+   Object*o=is_static?0:(Object*)(uintptr_t)args[0];
+   if(eqs(mname,mnlen,"getInstance")||eqs(mname,mnlen,"<init>")){
+    uint64_t x;
+    if(!rdrand64(&x)){raise_named("java/security/NoSuchAlgorithmException");return 0;}
+    if(is_static)o=alloc(sizeof(Object));
+    if(!is_static&&na&&desc[1]=='['){ /* <init>(byte[] seed): supplement, never replace */
+     int64_t*a=(int64_t*)(uintptr_t)args[1];int n=a?a[-1]:0;
+     for(int i=0;i<n;i++){x^=(uint64_t)(a[i]&0xff)<<(8*(i%8));x*=0x100000001b3ULL;}}
+    o->f[0]=(int64_t)x;o->f[1]=0;o->f[2]=0x5ec0de35LL;
+    return is_static?(int64_t)(uintptr_t)o:0;}
+   if(eqs(mname,mnlen,"generateSeed")){
+    int n=na?(int)args[0]:0;if(n<0)n=0;
+    int64_t*r=alloc((n+1)*8);r[0]=n;
+    for(int i=0;i<n;i+=8){uint64_t x;
+     if(!rdrand64(&x)){raise_named("java/security/NoSuchAlgorithmException");return 0;}
+     for(int j=0;j<8&&i+j<n;j++)r[i+j+1]=(int8_t)(x>>(8*j));}
+    return (int64_t)(uintptr_t)(r+1);}
+   if(eqs(mname,mnlen,"getAlgorithm"))
+    return (int64_t)(uintptr_t)rexx_from_buf("RDRAND",6);
+   if(!o||o->f[2]!=0x5ec0de35LL){ /* uninitialised instance: refuse, do not degrade */
+    raise_named("java/security/NoSuchAlgorithmException");return 0;}
+   if(eqs(mname,mnlen,"setSeed")){ /* supplement an already-secure instance */
+    uint64_t x=(uint64_t)o->f[0];
+    if(desc[1]=='['){int64_t*a=(int64_t*)(uintptr_t)args[1];int n=a?a[-1]:0;
+     for(int i=0;i<n;i++){x^=(uint64_t)(a[i]&0xff)<<(8*(i%8));x*=0x100000001b3ULL;}}
+    else x^=(uint64_t)args[1]*0x9e3779b97f4a7c15ULL;
+    o->f[0]=(int64_t)x;return 0;}
+   if(eqs(mname,mnlen,"nextInt")||eqs(mname,mnlen,"nextLong")||
+      eqs(mname,mnlen,"nextBoolean")||eqs(mname,mnlen,"nextBytes")||
+      eqs(mname,mnlen,"nextDouble")||eqs(mname,mnlen,"nextFloat")){
+    uint64_t x;
+    if(!rdrand64(&x)){raise_named("java/security/NoSuchAlgorithmException");return 0;}
+    x^=(uint64_t)o->f[0]+0x9e3779b97f4a7c15ULL*(uint64_t)(++o->f[1]);
+    o->f[0]=(int64_t)(x^(x>>29));
+    if(eqs(mname,mnlen,"nextBytes")){
+     int64_t*a=(int64_t*)(uintptr_t)args[1];int n=a?a[-1]:0;
+     for(int i=0;i<n;i++){if(i&&i%8==0){
+       if(!rdrand64(&x)){raise_named("java/security/NoSuchAlgorithmException");return 0;}
+       x^=(uint64_t)o->f[0];o->f[0]=(int64_t)(x^(x>>29));}
+      a[i]=(int8_t)(x>>(8*(i%8)));}
+     return 0;}
+    if(eqs(mname,mnlen,"nextBoolean"))return x&1;
+    if(eqs(mname,mnlen,"nextLong"))return (int64_t)x;
+    if(eqs(mname,mnlen,"nextDouble")||eqs(mname,mnlen,"nextFloat")){
+     double d=(x>>11)*(1.0/9007199254740992.0);int64_t out;
+     __builtin_memcpy(&out,&d,8);return out;}
+    if(na&&args[1]>0)return (int64_t)((x>>11)%(uint64_t)args[1]);
+    return (int32_t)x;}
+  }
+  if(eqs(cname,cnlen,"javax/crypto/Mac")||eqs(cname,cnlen,"javax/crypto/spec/SecretKeySpec")){
+   Object*o=is_static?0:(Object*)(uintptr_t)args[0];
+   if(eqs(mname,mnlen,"getInstance")){
+    o=alloc(sizeof(Object));o->f[0]=args[0];
+    int64_t*buf=alloc(4097*8);buf[0]=4096;
+    o->f[1]=(int64_t)(uintptr_t)(buf+1);o->f[2]=0;
+    return (int64_t)(uintptr_t)o;}
+   if(eqs(cname,cnlen,"javax/crypto/spec/SecretKeySpec")&&eqs(mname,mnlen,"<init>")){
+    o->f[0]=args[1];o->f[1]=args[2];return 0;}
+   if(eqs(mname,mnlen,"init")){
+    Object*key=(Object*)(uintptr_t)args[1];
+    o->f[3]=key->f[0];return 0;}
+   if(eqs(mname,mnlen,"update")){
+    int64_t*buf=(int64_t*)(uintptr_t)o->f[1];
+    if(desc[1]=='['){int64_t*a=(int64_t*)(uintptr_t)args[1];
+     int off=na>1?args[2]:0;int n=na>2?args[3]:(a?a[-1]:0);
+     for(int i=0;i<n;i++)buf[o->f[2]++]=a[off+i]&0xff;}
+    else buf[o->f[2]++]=args[1]&0xff;
+    return 0;}
+   if(eqs(mname,mnlen,"doFinal")){
+    int64_t*buf=(int64_t*)(uintptr_t)o->f[1];
+    if(na&&desc[1]=='['){int64_t*a=(int64_t*)(uintptr_t)args[1];
+     int n=a?a[-1]:0;
+     for(int i=0;i<n;i++)buf[o->f[2]++]=a[i]&0xff;}
+    int64_t*key=(int64_t*)(uintptr_t)o->f[3];
+    int klen=key?key[-1]:0;
+    uint8_t kblock[64];for(int i=0;i<64;i++)kblock[i]=0;
+    if(klen>64){uint8_t kh[32];uint8_t kd[4096];
+     for(int i=0;i<klen;i++)kd[i]=key[i];
+     sha256(kd,klen,kh);for(int i=0;i<32;i++)kblock[i]=kh[i];}
+    else for(int i=0;i<klen;i++)kblock[i]=key[i];
+    uint8_t inner[64+4096];int ilen=0;
+    for(int i=0;i<64;i++)inner[ilen++]=kblock[i]^0x36;
+    for(int i=0;i<o->f[2];i++)inner[ilen++]=buf[i];
+    uint8_t ih[32];sha256(inner,ilen,ih);
+    uint8_t outer[64+32];int olen=0;
+    for(int i=0;i<64;i++)outer[olen++]=kblock[i]^0x5c;
+    for(int i=0;i<32;i++)outer[olen++]=ih[i];
+    uint8_t out[32];sha256(outer,olen,out);
+    int64_t*r=alloc(33*8);r[0]=32;
+    for(int i=0;i<32;i++)r[i+1]=(int8_t)out[i];
+    o->f[2]=0;
+    return (int64_t)(uintptr_t)(r+1);}
+  }
+  if(eqs(cname,cnlen,"java/security/MessageDigest")){
+   Object*o=is_static?0:(Object*)(uintptr_t)args[0];
+   if(eqs(mname,mnlen,"getInstance")){
+    o=alloc(sizeof(Object));o->f[0]=args[0];
+    int64_t*buf=alloc(4097*8);buf[0]=4096;
+    o->f[1]=(int64_t)(uintptr_t)(buf+1);o->f[2]=0;
+    return (int64_t)(uintptr_t)o;}
+   int64_t*buf=(int64_t*)(uintptr_t)o->f[1];
+   if(eqs(mname,mnlen,"update")){
+    if(desc[1]=='['){int64_t*a=(int64_t*)(uintptr_t)args[1];
+     int off=na>1?args[2]:0;int n=na>2?args[3]:(a?a[-1]:0);
+     for(int i=0;i<n;i++)buf[o->f[2]++]=a[off+i]&0xff;}
+    else buf[o->f[2]++]=args[1]&0xff;
+    return 0;}
+   if(eqs(mname,mnlen,"reset")){o->f[2]=0;return 0;}
+   if(eqs(mname,mnlen,"digest")){
+    if(na&&desc[1]=='['){int64_t*a=(int64_t*)(uintptr_t)args[1];
+     int off=na>1?args[2]:0;int n=na>2?args[3]:(a?a[-1]:0);
+     for(int i=0;i<n;i++)buf[o->f[2]++]=a[off+i]&0xff;}
+    uint8_t data[4096];int len=(int)o->f[2];
+    for(int i=0;i<len;i++)data[i]=buf[i];
+    uint8_t out[32];int algo=digest_algo((JString*)(uintptr_t)o->f[0]);
+    int outlen=algo==5?16:algo==1?20:32;
+    if(algo==5)md5(data,len,out);
+    else if(algo==1)sha1(data,len,out);
+    else sha256(data,len,out);
+    int64_t*r=alloc(33*8);r[0]=outlen;
+    for(int i=0;i<outlen;i++)r[i+1]=(int8_t)out[i];
+    o->f[2]=0;
+    return (int64_t)(uintptr_t)(r+1);}
+   if(eqs(mname,mnlen,"getAlgorithm"))return o->f[0];
+   if(eqs(mname,mnlen,"getDigestLength")){int a=digest_algo((JString*)(uintptr_t)o->f[0]);return a==5?16:a==1?20:32;}
+  }
+  if(eqs(cname,cnlen,"java/util/Base64")||eqs(cname,cnlen,"java/util/Base64$Encoder")||
+     eqs(cname,cnlen,"java/util/Base64$Decoder")){
+   static const char*b64="ABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghijklmnopqrstuvwxyz0123456789+/";
+   Object*o=is_static?0:(Object*)(uintptr_t)args[0];
+   if(eqs(mname,mnlen,"getEncoder")||eqs(mname,mnlen,"getDecoder")||
+      eqs(mname,mnlen,"getUrlEncoder")||eqs(mname,mnlen,"getUrlDecoder")||
+      eqs(mname,mnlen,"getMimeEncoder")||eqs(mname,mnlen,"getMimeDecoder")){
+    o=alloc(sizeof(Object));return (int64_t)(uintptr_t)o;}
+   if(eqs(mname,mnlen,"encode")||eqs(mname,mnlen,"encodeToString")){
+    int64_t*a=(int64_t*)(uintptr_t)args[1];int len=a?a[-1]:0;
+    char buf[8192];int bp=0;
+    for(int i=0;i<len;i+=3){
+     int n=len-i>3?3:len-i;
+     uint32_t v=0;for(int j=0;j<3;j++)v=(v<<8)|(j<n?a[i+j]&0xff:0);
+     buf[bp++]=b64[(v>>18)&63];buf[bp++]=b64[(v>>12)&63];
+     buf[bp++]=n>1?b64[(v>>6)&63]:'=';
+     buf[bp++]=n>2?b64[v&63]:'=';}
+    if(eqs(mname,mnlen,"encodeToString"))
+     return (int64_t)(uintptr_t)rexx_from_buf(buf,bp);
+    int64_t*r=alloc((bp+1)*8);r[0]=bp;
+    for(int i=0;i<bp;i++)r[i+1]=buf[i];
+    return (int64_t)(uintptr_t)(r+1);}
+   if(eqs(mname,mnlen,"decode")){
+    JString*j=0;int64_t*a=0;int len=0;
+    if(desc[1]=='L'){j=(JString*)(uintptr_t)args[1];len=j?j->len:0;}
+    else{a=(int64_t*)(uintptr_t)args[1];len=a?a[-1]:0;}
+    int64_t*r=alloc((len+1)*8);int rp=0;
+    int acc=0,accbits=0;
+    for(int i=0;i<len;i++){
+     char ch=j?j->data[i]:(char)a[i];
+     int v=-1;
+     for(int k=0;k<64;k++)if(b64[k]==ch){v=k;break;}
+     if(v<0)continue;
+     acc=(acc<<6)|v;accbits+=6;
+     if(accbits>=8){accbits-=8;r[rp+1]=(acc>>accbits)&0xff;rp++;}}
+    r[0]=rp;
+    return (int64_t)(uintptr_t)(r+1);}
+  }
+  if(eqs(cname,cnlen,"java/util/UUID")){
+   Object*o=is_static?0:(Object*)(uintptr_t)args[0];
+   if(eqs(mname,mnlen,"randomUUID")){
+    o=alloc(sizeof(Object));
+    uint64_t x=entropy64();
+    x^=x<<13;x^=x>>7;x^=x<<17;
+    o->f[0]=(int64_t)((x&0xffffffffffff0fffULL)|0x4000);
+    uint64_t y=x*6364136223846793005ULL+1;
+    o->f[1]=(int64_t)((y&0x3fffffffffffffffULL)|0x8000000000000000ULL);
+    return (int64_t)(uintptr_t)o;}
+   if(eqs(mname,mnlen,"fromString")){
+    JString*j=(JString*)(uintptr_t)args[0];
+    o=alloc(sizeof(Object));uint64_t msb=0,lsb=0;int part=0;
+    for(int i=0;j&&i<j->len;i++){
+     char ch=j->data[i];if(ch=='-'){part++;continue;}
+     int v=ch>='0'&&ch<='9'?ch-'0':ch>='a'&&ch<='f'?ch-'a'+10:ch-'A'+10;
+     if(part<3)msb=(msb<<4)|v;else lsb=(lsb<<4)|v;}
+    o->f[0]=(int64_t)msb;o->f[1]=(int64_t)lsb;
+    return (int64_t)(uintptr_t)o;}
+   if(eqs(mname,mnlen,"toString")){
+    char buf[40];int bp=0;const char*hex="0123456789abcdef";
+    uint64_t msb=o->f[0],lsb=o->f[1];
+    int groups[5]={8,4,4,4,12};uint64_t vals[2]={msb,lsb};
+    int nibble=0;
+    for(int g=0;g<5;g++){
+     if(g)buf[bp++]='-';
+     for(int i=0;i<groups[g];i++){
+      int idx=nibble<16?0:1;int shift=60-((nibble%16)*4);
+      buf[bp++]=hex[(vals[idx]>>shift)&15];nibble++;}}
+    return (int64_t)(uintptr_t)rexx_from_buf(buf,bp);}
+   if(eqs(mname,mnlen,"getMostSignificantBits"))return o->f[0];
+   if(eqs(mname,mnlen,"getLeastSignificantBits"))return o->f[1];
+   if(eqs(mname,mnlen,"version"))return (o->f[0]>>12)&15;
+   if(eqs(mname,mnlen,"equals")){
+    Object*b=(Object*)(uintptr_t)args[1];
+    return o->f[0]==b->f[0]&&o->f[1]==b->f[1];}
+  }
+  if(eqs(cname,cnlen,"java/util/zip/CRC32")||eqs(cname,cnlen,"java/util/zip/Adler32")){
+   Object*o=is_static?0:(Object*)(uintptr_t)args[0];
+   if(eqs(mname,mnlen,"<init>")){o->f[0]=eqs(cname,cnlen,"java/util/zip/Adler32")?1:0;return 0;}
+   if(eqs(mname,mnlen,"update")){
+    int adler=eqs(cname,cnlen,"java/util/zip/Adler32");
+    int64_t*a=desc[1]=='['?(int64_t*)(uintptr_t)args[1]:0;
+    int off=a&&na>1?args[2]:0;int n=a?(na>2?args[3]:(a?a[-1]:0)):1;
+    for(int i=0;i<n;i++){
+     uint8_t byte=a?a[off+i]&0xff:args[1]&0xff;
+     if(adler){
+      uint32_t lo=o->f[0]&0xffff,hi=(o->f[0]>>16)&0xffff;
+      lo=(lo+byte)%65521;hi=(hi+lo)%65521;o->f[0]=(hi<<16)|lo;
+     } else {
+      uint32_t crc=o->f[0]^0xffffffff;
+      crc^=byte;
+      for(int j=0;j<8;j++)crc=(crc>>1)^(0xedb88320&-(int32_t)(crc&1));
+      o->f[0]=crc^0xffffffff;}}
+    return 0;}
+   if(eqs(mname,mnlen,"getValue"))return o->f[0]&0xffffffffLL;
+   if(eqs(mname,mnlen,"reset")){o->f[0]=eqs(cname,cnlen,"java/util/zip/Adler32")?1:0;return 0;}
+  }
+  if(eqs(cname,cnlen,"java/time/LocalDateTime")||eqs(cname,cnlen,"java/time/LocalDate")||
+     eqs(cname,cnlen,"java/time/LocalTime")||eqs(cname,cnlen,"java/time/Instant")||
+     eqs(cname,cnlen,"java/time/Duration")||eqs(cname,cnlen,"java/time/Period")||
+     eqs(cname,cnlen,"java/time/DayOfWeek")||eqs(cname,cnlen,"java/time/Month")||
+     eqs(cname,cnlen,"java/time/format/DateTimeFormatter")){
+   Object*o=is_static?0:(Object*)(uintptr_t)args[0];
+   if(eqs(mname,mnlen,"now")){
+    o=alloc(sizeof(Object));
+    int y,mo,d,h,mi,se;rtc_now(&y,&mo,&d,&h,&mi,&se);
+    o->f[0]=y;o->f[1]=mo;o->f[2]=d;o->f[3]=h;o->f[4]=mi;o->f[5]=se;
+    if(eqs(cname,cnlen,"java/time/Instant"))
+     o->f[0]=((days_from_civil(y,mo,d)-days_from_civil(1970,1,1))*86400+h*3600+mi*60+se)*1000;
+    return (int64_t)(uintptr_t)o;}
+   if(eqs(mname,mnlen,"of")){
+    o=alloc(sizeof(Object));
+    if(eqs(cname,cnlen,"java/time/LocalTime")){
+     o->f[3]=args[0];o->f[4]=na>1?args[1]:0;o->f[5]=na>2?args[2]:0;}
+    else{o->f[0]=args[0];o->f[1]=args[1];o->f[2]=args[2];
+     o->f[3]=na>3?args[3]:0;o->f[4]=na>4?args[4]:0;o->f[5]=na>5?args[5]:0;}
+    if(eqs(cname,cnlen,"java/time/DayOfWeek")||eqs(cname,cnlen,"java/time/Month"))o->f[0]=args[0];
+    return (int64_t)(uintptr_t)o;}
+   if(eqs(mname,mnlen,"parse")){
+    JString*j=(JString*)(uintptr_t)args[0];
+    o=alloc(sizeof(Object));
+    int v[6]={0,1,1,0,0,0};int vi=0,pos=0;
+    while(j&&pos<j->len&&vi<6){
+     int neg=0;if(j->data[pos]=='-'){neg=1;pos++;}
+     int n=0,any=0;
+     while(pos<j->len&&j->data[pos]>='0'&&j->data[pos]<='9'){n=n*10+j->data[pos++]-'0';any=1;}
+     if(any)v[vi++]=neg?-n:n;
+     while(pos<j->len&&(j->data[pos]=='-'||j->data[pos]=='T'||j->data[pos]==':'||j->data[pos]==' '))pos++;
+    }
+    o->f[0]=v[0];o->f[1]=v[1];o->f[2]=v[2];o->f[3]=v[3];o->f[4]=v[4];o->f[5]=v[5];
+    return (int64_t)(uintptr_t)o;}
+   if(eqs(mname,mnlen,"ofEpochMilli")||eqs(mname,mnlen,"ofEpochSecond")){
+    o=alloc(sizeof(Object));
+    o->f[0]=eqs(mname,mnlen,"ofEpochMilli")?args[0]:args[0]*1000;
+    return (int64_t)(uintptr_t)o;}
+   if(eqs(mname,mnlen,"toEpochMilli"))return o->f[0];
+   if(eqs(mname,mnlen,"getEpochSecond"))return o->f[0]/1000;
+   if(eqs(mname,mnlen,"ofSeconds")||eqs(mname,mnlen,"ofMillis")||eqs(mname,mnlen,"ofMinutes")||
+      eqs(mname,mnlen,"ofHours")||eqs(mname,mnlen,"ofDays")){
+    o=alloc(sizeof(Object));
+    int64_t mult=eqs(mname,mnlen,"ofMillis")?1:eqs(mname,mnlen,"ofSeconds")?1000:
+      eqs(mname,mnlen,"ofMinutes")?60000:eqs(mname,mnlen,"ofHours")?3600000:86400000;
+    o->f[0]=args[0]*mult;return (int64_t)(uintptr_t)o;}
+   if(eqs(mname,mnlen,"between")){
+    Object*a=(Object*)(uintptr_t)args[0];Object*b=(Object*)(uintptr_t)args[1];
+    o=alloc(sizeof(Object));
+    int64_t da=days_from_civil(a->f[0],a->f[1],a->f[2]);
+    int64_t db=days_from_civil(b->f[0],b->f[1],b->f[2]);
+    o->f[0]=((db-da)*86400+(b->f[3]-a->f[3])*3600+(b->f[4]-a->f[4])*60+(b->f[5]-a->f[5]))*1000;
+    o->f[1]=db-da;
+    return (int64_t)(uintptr_t)o;}
+   if(eqs(mname,mnlen,"toMillis"))return o->f[0];
+   if(eqs(mname,mnlen,"getSeconds"))return o->f[0]/1000;
+   if(eqs(mname,mnlen,"toMinutes"))return o->f[0]/60000;
+   if(eqs(mname,mnlen,"toHours"))return o->f[0]/3600000;
+   if(eqs(mname,mnlen,"toDays"))return eqs(cname,cnlen,"java/time/Period")?o->f[1]:o->f[0]/86400000;
+   if(eqs(mname,mnlen,"getDays"))return o->f[1];
+   if(eqs(mname,mnlen,"ofPattern")){
+    o=alloc(sizeof(Object));o->f[0]=args[0];return (int64_t)(uintptr_t)o;}
+   if(eqs(mname,mnlen,"getYear"))return o->f[0];
+   if(eqs(mname,mnlen,"getMonthValue"))return o->f[1];
+   if(eqs(mname,mnlen,"getDayOfMonth"))return o->f[2];
+   if(eqs(mname,mnlen,"getHour"))return o->f[3];
+   if(eqs(mname,mnlen,"getMinute"))return o->f[4];
+   if(eqs(mname,mnlen,"getSecond"))return o->f[5];
+   if(eqs(mname,mnlen,"getDayOfYear"))return day_of_year(o->f[0],o->f[1],o->f[2]);
+   if(eqs(mname,mnlen,"getNano"))return 0;
+   if(eqs(mname,mnlen,"getValue"))return o->f[0];
+   if(eqs(mname,mnlen,"getDayOfWeek")||eqs(mname,mnlen,"getMonth")){
+    Object*e=alloc(sizeof(Object));
+    if(eqs(mname,mnlen,"getMonth"))e->f[0]=o->f[1];
+    else{int64_t days=days_from_civil(o->f[0],o->f[1],o->f[2]);
+     int dow=(int)((days-1)%7);if(dow<0)dow+=7;e->f[0]=dow+1; /* 0001-01-01 Monday, days=1 */}
+    return (int64_t)(uintptr_t)e;}
+   if(eqs(mname,mnlen,"isLeapYear"))return is_leap(o->f[0]);
+   if(eqs(mname,mnlen,"lengthOfMonth"))return mdays[o->f[1]-1]+(o->f[1]==2&&is_leap(o->f[0])?1:0);
+   if(eqs(mname,mnlen,"lengthOfYear"))return is_leap(o->f[0])?366:365;
+   if(eqs(mname,mnlen,"plusDays")||eqs(mname,mnlen,"minusDays")||
+      eqs(mname,mnlen,"plusWeeks")||eqs(mname,mnlen,"minusWeeks")||
+      eqs(mname,mnlen,"plusMonths")||eqs(mname,mnlen,"minusMonths")||
+      eqs(mname,mnlen,"plusYears")||eqs(mname,mnlen,"minusYears")||
+      eqs(mname,mnlen,"plusHours")||eqs(mname,mnlen,"minusHours")||
+      eqs(mname,mnlen,"plusMinutes")||eqs(mname,mnlen,"minusMinutes")||
+      eqs(mname,mnlen,"plusSeconds")||eqs(mname,mnlen,"minusSeconds")){
+    int neg=mname[0]=='m';int64_t n=neg?-args[1]:args[1];
+    Object*r=alloc(sizeof(Object));
+    for(int i=0;i<6;i++)r->f[i]=o->f[i];
+    if(eqs(mname,mnlen,"plusYears")||eqs(mname,mnlen,"minusYears"))r->f[0]+=n;
+    else if(eqs(mname,mnlen,"plusMonths")||eqs(mname,mnlen,"minusMonths")){
+     int64_t total=r->f[0]*12+(r->f[1]-1)+n;
+     r->f[0]=total/12;r->f[1]=total%12+1;}
+    else{
+     int64_t secs=n*(eqs(mname,mnlen,"plusDays")||eqs(mname,mnlen,"minusDays")?86400:
+       eqs(mname,mnlen,"plusWeeks")||eqs(mname,mnlen,"minusWeeks")?604800:
+       eqs(mname,mnlen,"plusHours")||eqs(mname,mnlen,"minusHours")?3600:
+       eqs(mname,mnlen,"plusMinutes")||eqs(mname,mnlen,"minusMinutes")?60:1);
+     int64_t days=days_from_civil(r->f[0],r->f[1],r->f[2]);
+     int64_t tod=r->f[3]*3600+r->f[4]*60+r->f[5]+secs;
+     days+=tod/86400;tod%=86400;if(tod<0){tod+=86400;days--;}
+     int y,mo,d;civil_from_days(days,&y,&mo,&d);
+     r->f[0]=y;r->f[1]=mo;r->f[2]=d;
+     r->f[3]=tod/3600;r->f[4]=(tod%3600)/60;r->f[5]=tod%60;}
+    return (int64_t)(uintptr_t)r;}
+   if(eqs(mname,mnlen,"isBefore")||eqs(mname,mnlen,"isAfter")||eqs(mname,mnlen,"isEqual")||
+      eqs(mname,mnlen,"compareTo")){
+    Object*b=(Object*)(uintptr_t)args[1];int cmp=0;
+    for(int i=0;i<6;i++)if(o->f[i]!=b->f[i]){cmp=o->f[i]<b->f[i]?-1:1;break;}
+    if(eqs(mname,mnlen,"compareTo"))return cmp;
+    if(eqs(mname,mnlen,"isBefore"))return cmp<0;
+    if(eqs(mname,mnlen,"isAfter"))return cmp>0;
+    return cmp==0;}
+   if(eqs(mname,mnlen,"toLocalDate")||eqs(mname,mnlen,"toLocalTime")){
+    Object*r=alloc(sizeof(Object));
+    for(int i=0;i<6;i++)r->f[i]=o->f[i];
+    return (int64_t)(uintptr_t)r;}
+   if(eqs(mname,mnlen,"atTime")||eqs(mname,mnlen,"atDate")){
+    Object*b=(Object*)(uintptr_t)args[1];
+    Object*r=alloc(sizeof(Object));
+    for(int i=0;i<6;i++)r->f[i]=o->f[i];
+    if(eqs(mname,mnlen,"atTime")){r->f[3]=b->f[3];r->f[4]=b->f[4];r->f[5]=b->f[5];}
+    else{r->f[0]=b->f[0];r->f[1]=b->f[1];r->f[2]=b->f[2];}
+    return (int64_t)(uintptr_t)r;}
+   if(eqs(mname,mnlen,"format")){
+    Object*fmt=is_static?0:o;
+    Object*dt=o;
+    if(eqs(cname,cnlen,"java/time/format/DateTimeFormatter")){
+     dt=(Object*)(uintptr_t)args[1];}
+    else fmt=(Object*)(uintptr_t)args[1];
+    JString*pat=(JString*)(uintptr_t)fmt->f[0];
+    char buf[256];int bp=0;
+    for(int i=0;pat&&i<pat->len;i++){
+     char ch=pat->data[i];int run=1;
+     while(i+run<pat->len&&pat->data[i+run]==ch)run++;
+     int64_t val=-1;
+     if(ch=='y')val=dt->f[0];else if(ch=='M')val=dt->f[1];
+     else if(ch=='d')val=dt->f[2];else if(ch=='H')val=dt->f[3];
+     else if(ch=='m')val=dt->f[4];else if(ch=='s')val=dt->f[5];
+     if(val>=0){
+      char tmp[24];int tp=0;int64_t v=val;
+      if(!v)tmp[tp++]='0';char rev[24];int rp=0;
+      while(v){rev[rp++]='0'+v%10;v/=10;}
+      while(rp)tmp[tp++]=rev[--rp];
+      int width=run>tp?run:tp;
+      for(int k=tp;k<width;k++)buf[bp++]='0';
+      for(int k=0;k<tp;k++)buf[bp++]=tmp[k];
+      i+=run-1;
+     } else if(ch=='\''){
+      i++;while(i<pat->len&&pat->data[i]!='\'')buf[bp++]=pat->data[i++];
+     } else buf[bp++]=ch;
+    }
+    return (int64_t)(uintptr_t)rexx_from_buf(buf,bp);}
+   if(eqs(mname,mnlen,"toString")){
+    char buf[64];int bp=0;
+    int vals[6];for(int i=0;i<6;i++)vals[i]=(int)o->f[i];
+    const char*seps="- -T::";
+    for(int i=0;i<6;i++){
+     if(i)buf[bp++]=seps[i-1]==' '?'-':seps[i-1];
+     char tmp[16];int tp=0;int v=vals[i];
+     if(i==0){char rev[16];int rp=0;if(!v)rev[rp++]='0';
+      while(v){rev[rp++]='0'+v%10;v/=10;}while(rp)tmp[tp++]=rev[--rp];}
+     else{tmp[tp++]='0'+v/10;tmp[tp++]='0'+v%10;}
+     for(int k=0;k<tp;k++)buf[bp++]=tmp[k];}
+    return (int64_t)(uintptr_t)rexx_from_buf(buf,bp);}
+  }
+  if(eqs(cname,cnlen,"java/util/Date")){
+   if(eqs(mname,mnlen,"<init>"))return 0;
+   if(eqs(mname,mnlen,"getTime")){int y,mo,d,h,mi,se;rtc_now(&y,&mo,&d,&h,&mi,&se);
+    return ((days_from_civil(y,mo,d)-days_from_civil(1970,1,1))*86400+h*3600+mi*60+se)*1000;}
+   if(eqs(mname,mnlen,"toString"))return (int64_t)(uintptr_t)js_from("Tue Dec 15 19:45:00 GMT 2026");
+  }
+  if(eqs(cname,cnlen,"java/lang/Thread")){
+   Object*o=(Object*)(uintptr_t)args[0];
+   if(eqs(mname,mnlen,"currentThread")){
+    static int64_t main_thread;
+    if(!main_thread){Object*t=alloc(sizeof(Object));t->f[2]=0;main_thread=(int64_t)(uintptr_t)t;}
+    return main_thread;}
+   if(eqs(mname,mnlen,"sleep")){schedule();return 0;}
+   if(eqs(mname,mnlen,"yield")){schedule();return 0;}
+   if(eqs(mname,mnlen,"getName"))return (int64_t)(uintptr_t)js_from("Thread");
+   if(eqs(mname,mnlen,"<init>")){
+    if(na&&desc[1]=='L')o->f[0]=args[1];
+    o->f[2]=-1;return 0;}
+   if(eqs(mname,mnlen,"start")){
+    int64_t target=o->f[0]?o->f[0]:args[0];
+    Object*to=(Object*)(uintptr_t)target;
+    Method*run=0;
+    if(to&&to->cls)for(Class*c=to->cls;c&&!run;c=c->super_name?find_class(c->super_name,c->super_nlen):0)
+     run=find_method(c,(const uint8_t*)"run",3,(const uint8_t*)"()V",3);
+    if(!run){sputs("Thread.start: no run()\n");finish(17);}
+    o->f[2]=thread_start_target(run,target);
+    return 0;}
+   if(eqs(mname,mnlen,"join")){
+    if(o->f[2]>=0)thread_join(o->f[2]);
+    return 0;}
+   if(eqs(mname,mnlen,"interrupt"))return 0;
+   if(eqs(mname,mnlen,"isAlive"))return o->f[2]>=0&&gthreads[o->f[2]].state!=2;
+   if(eqs(mname,mnlen,"setName")||eqs(mname,mnlen,"setDaemon")||eqs(mname,mnlen,"setPriority"))return 0;
+   if(eqs(mname,mnlen,"getId"))return o->f[2]+1;
+  }
+
+
+  if(eqs(cname,cnlen,"java/util/concurrent/atomic/AtomicInteger")||
+     eqs(cname,cnlen,"java/util/concurrent/atomic/AtomicLong")||
+     eqs(cname,cnlen,"java/util/concurrent/atomic/AtomicBoolean")){
+   Object*o=(Object*)(uintptr_t)args[0];
+   if(eqs(mname,mnlen,"<init>")){o->f[0]=na?args[1]:0;return 0;}
+   if(eqs(mname,mnlen,"get")||eqs(mname,mnlen,"intValue")||eqs(mname,mnlen,"longValue"))return o->f[0];
+   if(eqs(mname,mnlen,"set")||eqs(mname,mnlen,"lazySet")){o->f[0]=args[1];return 0;}
+   if(eqs(mname,mnlen,"getAndSet")){int64_t v=o->f[0];o->f[0]=args[1];return v;}
+   if(eqs(mname,mnlen,"compareAndSet")||eqs(mname,mnlen,"weakCompareAndSet")){
+    if(o->f[0]==args[1]){o->f[0]=args[2];return 1;} return 0;}
+   if(eqs(mname,mnlen,"incrementAndGet"))return ++o->f[0];
+   if(eqs(mname,mnlen,"decrementAndGet"))return --o->f[0];
+   if(eqs(mname,mnlen,"getAndIncrement"))return o->f[0]++;
+   if(eqs(mname,mnlen,"getAndDecrement"))return o->f[0]--;
+   if(eqs(mname,mnlen,"addAndGet"))return o->f[0]+=args[1];
+   if(eqs(mname,mnlen,"getAndAdd")){int64_t v=o->f[0];o->f[0]+=args[1];return v;}
+   if(eqs(mname,mnlen,"toString"))return (int64_t)(uintptr_t)js_from_int(o->f[0]);
+  }
+  if(eqs(cname,cnlen,"java/util/concurrent/CountDownLatch")){
+   Object*o=(Object*)(uintptr_t)args[0];
+   if(eqs(mname,mnlen,"<init>")){o->f[0]=args[1];o->f[1]=0;return 0;}
+   if(eqs(mname,mnlen,"getCount"))return o->f[0];
+   if(eqs(mname,mnlen,"countDown")){
+    if(o->f[0]>0)o->f[0]--;
+    if(!o->f[0]){for(int i=0;i<o->f[1];i++)gthreads[o->f[10+i]].state=1;o->f[1]=0;}
+    return 0;}
+   if(eqs(mname,mnlen,"await")){
+    while(o->f[0]>0){
+     int seen=0;for(int i=0;i<o->f[1];i++)if(o->f[10+i]==gcurrent)seen=1;
+     if(!seen&&o->f[1]<8)o->f[10+o->f[1]++]=gcurrent;
+     gthreads[gcurrent].state=3; schedule();
+    }
+    return 0;}
+  }
+  if(eqs(cname,cnlen,"java/util/concurrent/Semaphore")){
+   Object*o=(Object*)(uintptr_t)args[0];
+   if(eqs(mname,mnlen,"<init>")){o->f[0]=args[1];o->f[1]=0;return 0;}
+   if(eqs(mname,mnlen,"availablePermits"))return o->f[0];
+   if(eqs(mname,mnlen,"tryAcquire")){
+    int n=na?args[1]:1;
+    if(o->f[0]>=n&&!o->f[1]){o->f[0]-=n;return 1;} return 0;}
+   if(eqs(mname,mnlen,"acquire")||eqs(mname,mnlen,"acquireUninterruptibly")){
+    int n=na?args[1]:1;
+    while(o->f[0]<n){
+     int seen=0;for(int i=0;i<o->f[1];i++)if(o->f[10+i]==gcurrent)seen=1;
+     if(!seen&&o->f[1]<8)o->f[10+o->f[1]++]=gcurrent;
+     gthreads[gcurrent].state=3; schedule();
+    }
+    o->f[0]-=n; return 0;}
+   if(eqs(mname,mnlen,"release")){
+    o->f[0]+=na?args[1]:1;
+    if(o->f[1]){gthreads[o->f[10]].state=1;
+     for(int i=1;i<o->f[1];i++)o->f[9+i]=o->f[10+i]; o->f[1]--;}
+    return 0;}
+   if(eqs(mname,mnlen,"drainPermits")){int64_t v=o->f[0];o->f[0]=0;return v;}
+  }
+  if(eqs(cname,cnlen,"java/util/Timer")){
+   Object*o=(Object*)(uintptr_t)args[0];
+   if(eqs(mname,mnlen,"<init>"))return 0;
+   if(eqs(mname,mnlen,"schedule")||eqs(mname,mnlen,"scheduleAtFixedRate")){
+    Object*task=(Object*)(uintptr_t)args[1];
+    if(task&&task->cls){
+     Method*run=find_method(task->cls,(const uint8_t*)"run",3,(const uint8_t*)"()V",3);
+     if(run)thread_start_target(run,args[1]);}
+    return 0;}
+   if(eqs(mname,mnlen,"cancel")||eqs(mname,mnlen,"purge"))return 0;
+  }
+  if(eqs(cname,cnlen,"java/util/concurrent/Executors")){
+   if(eqs(mname,mnlen,"newFixedThreadPool")||eqs(mname,mnlen,"newSingleThreadExecutor")||
+      eqs(mname,mnlen,"newCachedThreadPool")){
+    int n=eqs(mname,mnlen,"newSingleThreadExecutor")?1:
+          eqs(mname,mnlen,"newCachedThreadPool")?4:(int)args[0];
+    if(n<1)n=1; if(n>4)n=4;
+    Object*ex=alloc(sizeof(Object)); ex->f[0]=n;
+    for(int i=0;i<n;i++)ex->f[110+i]=thread_start_executor((int64_t)(uintptr_t)ex);
+    return (int64_t)(uintptr_t)ex;}
+  }
+  if(eqs(cname,cnlen,"java/util/concurrent/ExecutorService")||
+     eqs(cname,cnlen,"java/util/concurrent/ThreadPoolExecutor")||
+     eqs(cname,cnlen,"java/util/concurrent/Executor")||
+     eqs(cname,cnlen,"java/util/concurrent/AbstractExecutorService")){
+   Object*ex=(Object*)(uintptr_t)args[0];
+   if(eqs(mname,mnlen,"submit")||eqs(mname,mnlen,"execute")){
+    int is_call=0;
+    /* Callable vs Runnable: descriptor names the interface */
+    for(int i=0;i<dlen-7;i++)if(desc[i]=='C'&&desc[i+1]=='a'&&desc[i+2]=='l'&&desc[i+3]=='l')is_call=1;
+    Object*fo=alloc(sizeof(Object));
+    if(ex->f[1]>=32){sputs("executor queue full\n");finish(17);}
+    int slot=(int)((ex->f[2]+ex->f[1])%32);
+    ex->f[10+slot]=args[1]; ex->f[42+slot]=(int64_t)(uintptr_t)fo;
+    ex->f[74+slot]=is_call; ex->f[1]++;
+    if(na>1){fo->f[1]=args[2];fo->f[3]=1;} /* submit(Runnable,result) preset */
+    return (int64_t)(uintptr_t)fo;}
+   if(eqs(mname,mnlen,"shutdown")||eqs(mname,mnlen,"shutdownNow")){ex->f[3]=1;return 0;}
+   if(eqs(mname,mnlen,"isShutdown"))return ex->f[3];
+   if(eqs(mname,mnlen,"isTerminated")){
+    if(!ex->f[3])return 0;
+    for(int i=0;i<ex->f[0];i++)if(gthreads[ex->f[110+i]].state!=2)return 0;
+    return 1;}
+   if(eqs(mname,mnlen,"awaitTermination")){
+    if(!ex->f[3])return 0; /* timeout argument not modelled */
+    while(1){int done=1;
+     for(int i=0;i<ex->f[0];i++)if(gthreads[ex->f[110+i]].state!=2)done=0;
+     if(done)return 1; schedule();}}
+  }
+  if(eqs(cname,cnlen,"java/util/concurrent/Future")){
+   Object*fo=(Object*)(uintptr_t)args[0];
+   if(eqs(mname,mnlen,"get")){while(!fo->f[0])schedule();return fo->f[1];}
+   if(eqs(mname,mnlen,"isDone"))return fo->f[0];
+   if(eqs(mname,mnlen,"isCancelled"))return 0;
+   if(eqs(mname,mnlen,"cancel"))return 0;
+  }
+
+
+
+
+  if(eqs(cname,cnlen,"java/math/BigDecimal")){
+   Object*a=is_static?0:(Object*)(uintptr_t)args[0];
+   if(eqs(mname,mnlen,"valueOf")){
+    if(desc[1]=='D'){
+     double d;__builtin_memcpy(&d,&args[0],8);
+     int neg=d<0;if(neg)d=-d;
+     int64_t scaled=(int64_t)(d*1000000+0.5);
+     return dec_make(big_from_int(neg?-scaled:scaled),6);}
+    if(na>1)return dec_make(big_from_int(args[0]),args[1]);
+    return dec_make(big_from_int(args[0]),0);}
+   if(eqs(mname,mnlen,"<init>")){
+    if(desc[1]=='L'){
+     JString*j=(JString*)(uintptr_t)args[1];
+     int i=0,neg=0,scale=0,seen_dot=0;
+     if(j&&i<j->len&&j->data[i]=='-'){neg=1;i++;}
+     Object*cur=(Object*)(uintptr_t)big_from_int(0);
+     for(;j&&i<j->len;i++){
+      if(j->data[i]=='.'){seen_dot=1;continue;}
+      if(j->data[i]<'0'||j->data[i]>'9')break;
+      cur=(Object*)(uintptr_t)big_add(
+        (Object*)(uintptr_t)big_mul(cur,(Object*)(uintptr_t)big_from_int(10)),
+        (Object*)(uintptr_t)big_from_int(j->data[i]-'0'));
+      if(seen_dot)scale++;}
+     a->exc_name=(const uint8_t*)"bigdec";a->exc_nlen=6;
+     a->f[0]=big_make(neg?-cur->f[0]:cur->f[0],(int64_t*)(uintptr_t)cur->f[1],(int)cur->f[2]);
+     a->f[1]=scale;return 0;}
+    if(desc[1]=='D'){
+     double d;__builtin_memcpy(&d,&args[1],8);
+     int neg=d<0;if(neg)d=-d;
+     int64_t scaled=(int64_t)(d*1000000+0.5);
+     a->exc_name=(const uint8_t*)"bigdec";a->exc_nlen=6;
+     a->f[0]=big_from_int(neg?-scaled:scaled);a->f[1]=6;return 0;}
+    a->exc_name=(const uint8_t*)"bigdec";a->exc_nlen=6;
+    a->f[0]=big_from_int(args[1]);a->f[1]=na>1?args[2]:0;return 0;}
+   Object*b=na?(Object*)(uintptr_t)args[1]:0;
+   if(eqs(mname,mnlen,"add")||eqs(mname,mnlen,"subtract")){
+    int64_t scale=a->f[1]>b->f[1]?a->f[1]:b->f[1];
+    Object*ua=(Object*)(uintptr_t)dec_align(a,scale);
+    Object*ub=(Object*)(uintptr_t)dec_align(b,scale);
+    if(eqs(mname,mnlen,"subtract"))
+     ub=(Object*)(uintptr_t)big_make((int)-ub->f[0],(int64_t*)(uintptr_t)ub->f[1],(int)ub->f[2]);
+    return dec_make(big_add(ua,ub),scale);}
+   if(eqs(mname,mnlen,"multiply"))
+    return dec_make(big_mul(dec_unscaled(a),dec_unscaled(b)),a->f[1]+b->f[1]);
+   if(eqs(mname,mnlen,"divide")){
+    int64_t scale=na>1?args[2]:a->f[1];
+    Object*ua=(Object*)(uintptr_t)dec_align(a,a->f[1]+b->f[1]+scale);
+    Object*q=(Object*)(uintptr_t)big_divmod(ua,dec_unscaled(b),0);
+    return dec_make((int64_t)(uintptr_t)q,scale);}
+   if(eqs(mname,mnlen,"setScale")){
+    int64_t ns=args[1];
+    if(ns>=a->f[1])return dec_make(dec_align(a,ns),ns);
+    Object*u=dec_unscaled(a);
+    for(int64_t i=ns;i<a->f[1];i++)
+     u=(Object*)(uintptr_t)big_divmod(u,(Object*)(uintptr_t)big_from_int(10),0);
+    return dec_make((int64_t)(uintptr_t)u,ns);}
+   if(eqs(mname,mnlen,"scale"))return a->f[1];
+   if(eqs(mname,mnlen,"unscaledValue"))return a->f[0];
+   if(eqs(mname,mnlen,"compareTo")){
+    int64_t scale=a->f[1]>b->f[1]?a->f[1]:b->f[1];
+    Object*ua=(Object*)(uintptr_t)dec_align(a,scale);
+    Object*ub=(Object*)(uintptr_t)dec_align(b,scale);
+    if(ua->f[0]!=ub->f[0])return ua->f[0]<ub->f[0]?-1:1;
+    int c=big_cmp_abs(ua,ub);return ua->f[0]<0?-c:c;}
+   if(eqs(mname,mnlen,"equals"))
+    return a->f[1]==b->f[1]&&dec_unscaled(a)->f[0]==dec_unscaled(b)->f[0]&&
+           big_cmp_abs(dec_unscaled(a),dec_unscaled(b))==0;
+   if(eqs(mname,mnlen,"negate")||eqs(mname,mnlen,"abs")){
+    Object*u=dec_unscaled(a);
+    int sign=eqs(mname,mnlen,"negate")?(int)-u->f[0]:(u->f[0]?1:0);
+    return dec_make(big_make(sign,(int64_t*)(uintptr_t)u->f[1],(int)u->f[2]),a->f[1]);}
+   if(eqs(mname,mnlen,"signum"))return dec_unscaled(a)->f[0];
+   if(eqs(mname,mnlen,"movePointRight")||eqs(mname,mnlen,"movePointLeft")){
+    int64_t ns=a->f[1]+(eqs(mname,mnlen,"movePointRight")?-args[1]:args[1]);
+    if(ns<0)return dec_make(dec_align(a,a->f[1]-ns),0);
+    return dec_make(a->f[0],ns);}
+   if(eqs(mname,mnlen,"stripTrailingZeros")){
+    Object*u=dec_unscaled(a);int64_t scale=a->f[1];
+    while(scale>0&&u->f[0]){
+     Object*r=(Object*)(uintptr_t)big_divmod(u,(Object*)(uintptr_t)big_from_int(10),1);
+     if(r->f[0])break;
+     u=(Object*)(uintptr_t)big_divmod(u,(Object*)(uintptr_t)big_from_int(10),0);scale--;}
+    return dec_make((int64_t)(uintptr_t)u,scale);}
+   if(eqs(mname,mnlen,"intValue")||eqs(mname,mnlen,"longValue")){
+    Object*u=dec_unscaled(a);
+    for(int64_t i=0;i<a->f[1];i++)
+     u=(Object*)(uintptr_t)big_divmod(u,(Object*)(uintptr_t)big_from_int(10),0);
+    int64_t*la=(int64_t*)(uintptr_t)u->f[1];int64_t v=0;
+    for(int i=(int)u->f[2]-1;i>=0;i--)v=v*1000000000+la[i];
+    return u->f[0]*v;}
+   if(eqs(mname,mnlen,"doubleValue")||eqs(mname,mnlen,"floatValue")){
+    Object*u=dec_unscaled(a);
+    int64_t*la=(int64_t*)(uintptr_t)u->f[1];double v=0;
+    for(int i=(int)u->f[2]-1;i>=0;i--)v=v*1000000000+la[i];
+    v*=u->f[0];
+    for(int64_t i=0;i<a->f[1];i++)v/=10;
+    int64_t out;__builtin_memcpy(&out,&v,8);return out;}
+   if(eqs(mname,mnlen,"toString")||eqs(mname,mnlen,"toPlainString")){
+    JString*digits=(JString*)(uintptr_t)big_to_string(dec_unscaled(a));
+    char buf[2400];int bp=0;int neg=digits->len&&digits->data[0]=='-';
+    int dstart=neg?1:0;int dlen=digits->len-dstart;
+    if(neg)buf[bp++]='-';
+    if(a->f[1]<=0){
+     for(int i=0;i<dlen;i++)buf[bp++]=digits->data[dstart+i];
+     for(int64_t i=0;i<-a->f[1];i++)buf[bp++]='0';
+    } else if(dlen>a->f[1]){
+     for(int i=0;i<dlen-a->f[1];i++)buf[bp++]=digits->data[dstart+i];
+     buf[bp++]='.';
+     for(int i=(int)(dlen-a->f[1]);i<dlen;i++)buf[bp++]=digits->data[dstart+i];
+    } else {
+     buf[bp++]='0';buf[bp++]='.';
+     for(int64_t i=0;i<a->f[1]-dlen;i++)buf[bp++]='0';
+     for(int i=0;i<dlen;i++)buf[bp++]=digits->data[dstart+i];
+    }
+    return (int64_t)(uintptr_t)rexx_from_buf(buf,bp);}
+  }
+  if(eqs(cname,cnlen,"java/math/BigInteger")){
+   Object*a=is_static?0:(Object*)(uintptr_t)args[0];
+   if(eqs(mname,mnlen,"valueOf"))return big_from_int(args[0]);
+   if(eqs(mname,mnlen,"<init>")){
+    JString*j=(JString*)(uintptr_t)args[1];
+    Object*cur=(Object*)(uintptr_t)big_from_int(0);
+    int i=0,neg=0;if(j&&i<j->len&&j->data[i]=='-'){neg=1;i++;}
+    for(;j&&i<j->len&&j->data[i]>='0'&&j->data[i]<='9';i++)
+     cur=(Object*)(uintptr_t)big_add(
+       (Object*)(uintptr_t)big_mul(cur,(Object*)(uintptr_t)big_from_int(10)),
+       (Object*)(uintptr_t)big_from_int(j->data[i]-'0'));
+    a->exc_name=(const uint8_t*)"bigint";a->exc_nlen=6;
+    a->f[0]=neg?-cur->f[0]:cur->f[0];a->f[1]=cur->f[1];a->f[2]=cur->f[2];
+    return 0;}
+   Object*b=na?(Object*)(uintptr_t)args[1]:0;
+   if(eqs(mname,mnlen,"add"))return big_add(a,b);
+   if(eqs(mname,mnlen,"subtract")){
+    Object*nb=(Object*)(uintptr_t)big_make((int)-b->f[0],(int64_t*)(uintptr_t)b->f[1],(int)b->f[2]);
+    return big_add(a,nb);}
+   if(eqs(mname,mnlen,"multiply"))return big_mul(a,b);
+   if(eqs(mname,mnlen,"divide"))return big_divmod(a,b,0);
+   if(eqs(mname,mnlen,"mod")||eqs(mname,mnlen,"remainder"))return big_divmod(a,b,1);
+   if(eqs(mname,mnlen,"negate"))return big_make((int)-a->f[0],(int64_t*)(uintptr_t)a->f[1],(int)a->f[2]);
+   if(eqs(mname,mnlen,"abs"))return big_make(a->f[0]?1:0,(int64_t*)(uintptr_t)a->f[1],(int)a->f[2]);
+   if(eqs(mname,mnlen,"pow")){
+    Object*r=(Object*)(uintptr_t)big_from_int(1);
+    for(int i=0;i<args[1];i++)r=(Object*)(uintptr_t)big_mul(r,a);
+    return (int64_t)(uintptr_t)r;}
+   if(eqs(mname,mnlen,"compareTo")){
+    if(a->f[0]!=b->f[0])return a->f[0]<b->f[0]?-1:1;
+    int c=big_cmp_abs(a,b);return a->f[0]<0?-c:c;}
+   if(eqs(mname,mnlen,"equals"))return a->f[0]==b->f[0]&&big_cmp_abs(a,b)==0;
+   if(eqs(mname,mnlen,"signum"))return a->f[0];
+   if(eqs(mname,mnlen,"toString"))return big_to_string(a);
+   if(eqs(mname,mnlen,"intValue")||eqs(mname,mnlen,"longValue")){
+    int64_t*la=(int64_t*)(uintptr_t)a->f[1];int64_t v=0;
+    for(int i=(int)a->f[2]-1;i>=0;i--)v=v*1000000000+la[i];
+    return a->f[0]*v;}
+   if(eqs(mname,mnlen,"gcd")){
+    Object*x=(Object*)(uintptr_t)big_make(a->f[0]?1:0,(int64_t*)(uintptr_t)a->f[1],(int)a->f[2]);
+    Object*y=(Object*)(uintptr_t)big_make(b->f[0]?1:0,(int64_t*)(uintptr_t)b->f[1],(int)b->f[2]);
+    while(y->f[0]){Object*t=y;y=(Object*)(uintptr_t)big_divmod(x,y,1);x=t;}
+    return (int64_t)(uintptr_t)x;}
+  }
+  if(eqs(cname,cnlen,"java/nio/ByteBuffer")||eqs(cname,cnlen,"java/nio/Buffer")){
+   Object*o=is_static?0:(Object*)(uintptr_t)args[0];
+   if(eqs(mname,mnlen,"allocate")||eqs(mname,mnlen,"allocateDirect")){
+    Object*b=alloc(sizeof(Object));
+    int64_t*buf=alloc((args[0]+1)*8);buf[0]=args[0];
+    b->f[0]=(int64_t)(uintptr_t)(buf+1);b->f[1]=0;b->f[2]=args[0];b->f[3]=args[0];
+    return (int64_t)(uintptr_t)b;}
+   int64_t*buf=(int64_t*)(uintptr_t)o->f[0];
+   if(eqs(mname,mnlen,"put")){
+    if(na==1){buf[o->f[1]++]=args[1]&0xff;return args[0];}
+    buf[args[1]]=args[2]&0xff;return args[0];}
+   if(eqs(mname,mnlen,"get")){
+    if(na==0)return buf[o->f[1]++];
+    return buf[args[1]];}
+   if(eqs(mname,mnlen,"putInt")||eqs(mname,mnlen,"putLong")||eqs(mname,mnlen,"putShort")||eqs(mname,mnlen,"putChar")){
+    int n=eqs(mname,mnlen,"putLong")?8:eqs(mname,mnlen,"putInt")?4:2;
+    int idx=na>1?(int)args[1]:(int)o->f[1];uint64_t v=na>1?args[2]:args[1];
+    for(int i=0;i<n;i++)buf[idx+i]=(v>>(8*(n-1-i)))&0xff;
+    if(na==1)o->f[1]+=n;
+    return args[0];}
+   if(eqs(mname,mnlen,"getInt")||eqs(mname,mnlen,"getLong")||eqs(mname,mnlen,"getShort")||eqs(mname,mnlen,"getChar")){
+    int n=eqs(mname,mnlen,"getLong")?8:eqs(mname,mnlen,"getInt")?4:2;
+    int idx=na?(int)args[1]:(int)o->f[1];uint64_t v=0;
+    for(int i=0;i<n;i++)v=(v<<8)|(buf[idx+i]&0xff);
+    if(!na)o->f[1]+=n;
+    if(n==4)return (int32_t)v;if(n==2)return eqs(mname,mnlen,"getChar")?(int64_t)v:(int16_t)v;
+    return (int64_t)v;}
+   if(eqs(mname,mnlen,"position")){if(na){o->f[1]=args[1];return args[0];}return o->f[1];}
+   if(eqs(mname,mnlen,"limit")){if(na){o->f[2]=args[1];return args[0];}return o->f[2];}
+   if(eqs(mname,mnlen,"capacity"))return o->f[3];
+   if(eqs(mname,mnlen,"remaining"))return o->f[2]-o->f[1];
+   if(eqs(mname,mnlen,"hasRemaining"))return o->f[1]<o->f[2];
+   if(eqs(mname,mnlen,"flip")){o->f[2]=o->f[1];o->f[1]=0;return args[0];}
+   if(eqs(mname,mnlen,"clear")){o->f[1]=0;o->f[2]=o->f[3];return args[0];}
+   if(eqs(mname,mnlen,"rewind")){o->f[1]=0;return args[0];}
+   if(eqs(mname,mnlen,"array"))return o->f[0];
+  }
+  if(eqs(cname,cnlen,"java/util/stream/Collectors")){
+   Object*o=alloc(sizeof(Object));
+   if(eqs(mname,mnlen,"toList"))o->f[0]=1;
+   else if(eqs(mname,mnlen,"toSet"))o->f[0]=2;
+   else if(eqs(mname,mnlen,"joining")){o->f[0]=3;o->f[1]=na?args[0]:0;}
+   else if(eqs(mname,mnlen,"counting"))o->f[0]=4;
+   else if(eqs(mname,mnlen,"summingInt")||eqs(mname,mnlen,"summingLong")){o->f[0]=5;o->f[1]=args[0];}
+   else if(eqs(mname,mnlen,"groupingBy")){o->f[0]=6;o->f[1]=args[0];}
+   else if(eqs(mname,mnlen,"toMap")){o->f[0]=7;o->f[1]=args[0];o->f[2]=args[1];}
+   else if(eqs(mname,mnlen,"averagingInt")){o->f[0]=8;o->f[1]=args[0];}
+   return (int64_t)(uintptr_t)o;
+  }
+  if(eqs(cname,cnlen,"java/util/regex/Pattern")||eqs(cname,cnlen,"java/util/regex/Matcher")){
+   Object*o=is_static?0:(Object*)(uintptr_t)args[0];
+   if(eqs(mname,mnlen,"compile")){
+    Object*p=alloc(sizeof(Object));p->f[0]=args[0];
+    return (int64_t)(uintptr_t)p;}
+   if(eqs(mname,mnlen,"matcher")){
+    Object*m=alloc(sizeof(Object));m->f[0]=o->f[0];m->f[1]=args[1];m->f[2]=0;m->f[3]=-1;m->f[4]=-1;
+    return (int64_t)(uintptr_t)m;}
+   if(eqs(mname,mnlen,"matches")&&is_static){
+    JString*pat=(JString*)(uintptr_t)args[0];JString*str=(JString*)(uintptr_t)args[1];
+    char pb[512],sb[1024];
+    for(int i=0;i<pat->len&&i<511;i++)pb[i]=pat->data[i];pb[pat->len<511?pat->len:511]=0;
+    for(int i=0;i<str->len&&i<1023;i++)sb[i]=str->data[i];sb[str->len<1023?str->len:1023]=0;
+    int st,en;return re_search(pb,sb,&st,&en)&&st==0&&en==str->len;}
+   if(eqs(mname,mnlen,"find")||eqs(mname,mnlen,"matches")||eqs(mname,mnlen,"lookingAt")){
+    JString*pat=(JString*)(uintptr_t)o->f[0];JString*str=(JString*)(uintptr_t)o->f[1];
+    char pb[512],sb[1024];
+    for(int i=0;i<pat->len&&i<511;i++)pb[i]=pat->data[i];pb[pat->len<511?pat->len:511]=0;
+    for(int i=0;i<str->len&&i<1023;i++)sb[i]=str->data[i];sb[str->len<1023?str->len:1023]=0;
+    int from=eqs(mname,mnlen,"find")?(int)o->f[2]:0;
+    int st,en;
+    if(from>str->len||!re_search(pb,sb+from,&st,&en))return 0;
+    st+=from;en+=from;
+    if(eqs(mname,mnlen,"matches")&&!(st==0&&en==str->len))return 0;
+    if(eqs(mname,mnlen,"lookingAt")&&st!=0)return 0;
+    o->f[3]=st;o->f[4]=en;o->f[2]=en>st?en:en+1;
+    {int64_t*caps=alloc(20*8);
+     for(int i=0;i<10;i++){caps[i*2]=re_caps[i][0]<0?-1:re_caps[i][0]+from;
+                           caps[i*2+1]=re_caps[i][1]<0?-1:re_caps[i][1]+from;}
+     o->f[5]=(int64_t)(uintptr_t)caps;o->f[6]=re_ncap;}
+    return 1;}
+   if(eqs(mname,mnlen,"group")){
+    JString*str=(JString*)(uintptr_t)o->f[1];
+    int gi=na?(int)args[1]:0;
+    if(gi==0){if(o->f[3]<0)return 0;
+     return (int64_t)(uintptr_t)js_slice(str,(int)o->f[3],(int)o->f[4]);}
+    int64_t*caps=(int64_t*)(uintptr_t)o->f[5];
+    if(!caps||gi>=10||caps[gi*2]<0)return 0;
+    return (int64_t)(uintptr_t)js_slice(str,(int)caps[gi*2],(int)caps[gi*2+1]);}
+   if(eqs(mname,mnlen,"groupCount"))return o->f[6]?o->f[6]-1:0;
+   if(eqs(mname,mnlen,"start")){
+    if(!na)return o->f[3];
+    int64_t*caps=(int64_t*)(uintptr_t)o->f[5];
+    return caps?caps[args[1]*2]:-1;}
+   if(eqs(mname,mnlen,"end")){
+    if(!na)return o->f[4];
+    int64_t*caps=(int64_t*)(uintptr_t)o->f[5];
+    return caps?caps[args[1]*2+1]:-1;}
+   if(eqs(mname,mnlen,"pattern"))return o->f[0];
+   if(eqs(mname,mnlen,"reset")){o->f[2]=0;o->f[3]=-1;o->f[4]=-1;return args[0];}
+  }
+  if(eqs(cname,cnlen,"java/util/stream/IntStream")||
+     eqs(cname,cnlen,"java/util/stream/LongStream")||
+     eqs(cname,cnlen,"java/util/stream/Stream")||
+     eqs(cname,cnlen,"java/util/stream/BaseStream")){
+   Object*o=is_static?0:(Object*)(uintptr_t)args[0];
+   if(is_static){
+    if(eqs(mname,mnlen,"range")||eqs(mname,mnlen,"rangeClosed")){
+     int64_t lo=args[0],hi=args[1]+(eqs(mname,mnlen,"rangeClosed")?1:0);
+     int n=hi>lo?(int)(hi-lo):0;
+     int64_t*a=alloc((n+1)*8);a[0]=n;
+     for(int i=0;i<n;i++)a[i+1]=lo+i;
+     temp_roots[temp_root_count++]=(int64_t)(uintptr_t)(a+1);
+     Object*so=alloc(sizeof(Object));temp_root_count--;
+     so->f[0]=n;so->f[1]=(int64_t)(uintptr_t)(a+1);
+     return (int64_t)(uintptr_t)so;}
+    if(eqs(mname,mnlen,"of")){
+     if(desc[1]=='['){int64_t*a=(int64_t*)(uintptr_t)args[0];
+      return stream_of(a,a?a[-1]:0);}
+     return stream_of(args,1);}
+    if(eqs(mname,mnlen,"empty"))return stream_of(0,0);
+    if(eqs(mname,mnlen,"concat")){
+     Object*x=(Object*)(uintptr_t)args[0];Object*y=(Object*)(uintptr_t)args[1];
+     int n=(int)(x->f[0]+y->f[0]);int64_t*a=alloc((n+1)*8);a[0]=n;
+     int64_t*xe=(int64_t*)(uintptr_t)x->f[1];int64_t*ye=(int64_t*)(uintptr_t)y->f[1];
+     for(int i=0;i<x->f[0];i++)a[i+1]=xe[i];
+     for(int i=0;i<y->f[0];i++)a[x->f[0]+i+1]=ye[i];
+     temp_roots[temp_root_count++]=(int64_t)(uintptr_t)(a+1);
+     Object*so=alloc(sizeof(Object));temp_root_count--;
+     so->f[0]=n;so->f[1]=(int64_t)(uintptr_t)(a+1);
+     return (int64_t)(uintptr_t)so;}
+    if(eqs(mname,mnlen,"iterate")){
+     int n=na>1?32:32;int64_t vals[1024];int64_t cur=args[0];
+     if(n>1024)n=1024;
+     temp_roots[temp_root_count++]=args[1];
+     for(int i=0;i<n;i++){vals[i]=cur;cur=apply_fn(args[1],cur,0,1);}
+     temp_root_count--;
+     return stream_of(vals,n);}
+   }
+   int64_t*elems=(int64_t*)(uintptr_t)o->f[1];int n=(int)o->f[0];
+   if(eqs(mname,mnlen,"filter")||eqs(mname,mnlen,"map")||eqs(mname,mnlen,"mapToObj")||
+      eqs(mname,mnlen,"mapToInt")||eqs(mname,mnlen,"peek")){
+    int is_filter=eqs(mname,mnlen,"filter");int is_peek=eqs(mname,mnlen,"peek");
+    temp_roots[temp_root_count++]=args[0];temp_roots[temp_root_count++]=args[1];
+    int64_t*out=alloc((n+1)*8);out[0]=n;
+    temp_roots[temp_root_count++]=(int64_t)(uintptr_t)(out+1);
+    int m=0;
+    for(int i=0;i<n;i++){
+     int64_t e=((int64_t*)(uintptr_t)o->f[1])[i];
+     int64_t r=apply_fn(args[1],e,0,1);
+     if(is_filter){if(r)out[1+m++]=e;}
+     else if(is_peek)out[1+m++]=e;
+     else out[1+m++]=r;
+    }
+    temp_root_count-=3;
+    Object*so=alloc(sizeof(Object));so->f[0]=m;so->f[1]=(int64_t)(uintptr_t)(out+1);
+    return (int64_t)(uintptr_t)so;}
+   if(eqs(mname,mnlen,"limit")||eqs(mname,mnlen,"skip")){
+    int64_t k=args[1];int from=eqs(mname,mnlen,"skip")?(k<n?(int)k:n):0;
+    int m=eqs(mname,mnlen,"limit")?(k<n?(int)k:n):n-from;
+    if(m<0)m=0;
+    return stream_of(elems+from,m);}
+   if(eqs(mname,mnlen,"distinct")){
+    int64_t*out=alloc((n+1)*8);out[0]=n;int m=0;
+    for(int i=0;i<n;i++){int seen=0;
+     for(int j=0;j<m;j++)if(out[1+j]==elems[i])seen=1;
+     if(!seen)out[1+m++]=elems[i];}
+    Object*so=alloc(sizeof(Object));so->f[0]=m;so->f[1]=(int64_t)(uintptr_t)(out+1);
+    return (int64_t)(uintptr_t)so;}
+   if(eqs(mname,mnlen,"sorted")){
+    int64_t r=stream_of(elems,n);Object*so=(Object*)(uintptr_t)r;
+    int64_t*e=(int64_t*)(uintptr_t)so->f[1];
+    for(int i=0;i<n;i++)for(int j=i+1;j<n;j++)if(e[j]<e[i]){int64_t t=e[i];e[i]=e[j];e[j]=t;}
+    return r;}
+   if(eqs(mname,mnlen,"sum")){int64_t t=0;for(int i=0;i<n;i++)t+=elems[i];return t;}
+   if(eqs(mname,mnlen,"count"))return n;
+   if(eqs(mname,mnlen,"toArray")){
+    int64_t*a=alloc((n+1)*8);a[0]=n;
+    for(int i=0;i<n;i++)a[i+1]=elems[i];
+    return (int64_t)(uintptr_t)(a+1);}
+   if(eqs(mname,mnlen,"reduce")){
+    if(na==1){if(!n)return optional_of(0,0);
+     temp_roots[temp_root_count++]=args[0];temp_roots[temp_root_count++]=args[1];
+     int64_t acc=((int64_t*)(uintptr_t)o->f[1])[0];
+     for(int i=1;i<n;i++)acc=apply_fn(args[1],acc,((int64_t*)(uintptr_t)o->f[1])[i],2);
+     temp_root_count-=2;return optional_of(acc,1);}
+    temp_roots[temp_root_count++]=args[0];temp_roots[temp_root_count++]=args[2];
+    int64_t acc=args[1];
+    for(int i=0;i<n;i++)acc=apply_fn(args[2],acc,((int64_t*)(uintptr_t)o->f[1])[i],2);
+    temp_root_count-=2;return acc;}
+   if(eqs(mname,mnlen,"forEach")||eqs(mname,mnlen,"forEachOrdered")){
+    temp_roots[temp_root_count++]=args[0];temp_roots[temp_root_count++]=args[1];
+    for(int i=0;i<n;i++)apply_fn(args[1],((int64_t*)(uintptr_t)o->f[1])[i],0,1);
+    temp_root_count-=2;return 0;}
+   if(eqs(mname,mnlen,"anyMatch")||eqs(mname,mnlen,"allMatch")||eqs(mname,mnlen,"noneMatch")){
+    temp_roots[temp_root_count++]=args[0];temp_roots[temp_root_count++]=args[1];
+    int any=0,all=1;
+    for(int i=0;i<n;i++){int r=apply_fn(args[1],((int64_t*)(uintptr_t)o->f[1])[i],0,1)!=0;
+     if(r)any=1;else all=0;}
+    temp_root_count-=2;
+    if(eqs(mname,mnlen,"anyMatch"))return any;
+    if(eqs(mname,mnlen,"allMatch"))return all;
+    return !any;}
+   if(eqs(mname,mnlen,"findFirst")||eqs(mname,mnlen,"findAny"))
+    return optional_of(n?elems[0]:0,n>0);
+   if(eqs(mname,mnlen,"min")||eqs(mname,mnlen,"max")){
+    if(!n)return optional_of(0,0);
+    int64_t best=elems[0];
+    for(int i=1;i<n;i++)if(eqs(mname,mnlen,"min")?elems[i]<best:elems[i]>best)best=elems[i];
+    return optional_of(best,1);}
+   if(eqs(mname,mnlen,"average")){
+    if(!n)return optional_of(0,0);
+    int64_t t=0;for(int i=0;i<n;i++)t+=elems[i];
+    double d=(double)t/(double)n;int64_t bits;__builtin_memcpy(&bits,&d,8);
+    return optional_of(bits,1);}
+   if(eqs(mname,mnlen,"collect")){
+    Object*col=(Object*)(uintptr_t)args[1];int kind=(int)col->f[0];
+    if(kind==1||kind==2){
+     Object*list=alloc(sizeof(Object));list->f[0]=0;list->f[3]=256;
+     int64_t*keys=alloc(256*8);int64_t*vals=alloc(256*8);
+     list->f[1]=(int64_t)(uintptr_t)keys;list->f[2]=(int64_t)(uintptr_t)vals;
+     for(int i=0;i<n;i++){
+      if(kind==2){int seen=0;for(int j=0;j<list->f[0];j++)if(vals[j]==elems[i])seen=1;if(seen)continue;}
+      keys[list->f[0]]=elems[i];vals[list->f[0]]=elems[i];list->f[0]++;}
+     return (int64_t)(uintptr_t)list;}
+    if(kind==3){
+     JString*delim=(JString*)(uintptr_t)col->f[1];
+     char out[1024];int oi=0;
+     for(int i=0;i<n;i++){
+      if(i&&delim)for(int k=0;k<delim->len&&oi<1000;k++)out[oi++]=delim->data[k];
+      JString*e=(JString*)(uintptr_t)elems[i];
+      if(e&&(uintptr_t)e>=(uintptr_t)arena&&(uintptr_t)e<(uintptr_t)arena+sizeof(arena)&&e->len>=0&&e->len<1024)
+       for(int k=0;k<e->len&&oi<1000;k++)out[oi++]=e->data[k];
+      else {char nb[24];int np=0;fmt_int(nb,&np,elems[i],0);
+       for(int k=0;k<np&&oi<1000;k++)out[oi++]=nb[k];}}
+     return (int64_t)(uintptr_t)rexx_from_buf(out,oi);}
+    if(kind==4)return optional_of(n,1);
+    if(kind==5||kind==8){
+     temp_roots[temp_root_count++]=args[0];temp_roots[temp_root_count++]=col->f[1];
+     int64_t t=0;
+     for(int i=0;i<n;i++)t+=apply_fn(col->f[1],((int64_t*)(uintptr_t)o->f[1])[i],0,1);
+     temp_root_count-=2;
+     if(kind==5)return optional_of(t,1);
+     double d=n?(double)t/(double)n:0;int64_t bits;__builtin_memcpy(&bits,&d,8);
+     return optional_of(bits,1);}
+    if(kind==6||kind==7){
+     Object*map=alloc(sizeof(Object));map->f[0]=0;map->f[3]=256;
+     int64_t*keys=alloc(256*8);int64_t*vals=alloc(256*8);
+     map->f[1]=(int64_t)(uintptr_t)keys;map->f[2]=(int64_t)(uintptr_t)vals;
+     temp_roots[temp_root_count++]=args[0];
+     temp_roots[temp_root_count++]=(int64_t)(uintptr_t)map;
+     temp_roots[temp_root_count++]=col->f[1];
+     if(kind==7)temp_roots[temp_root_count++]=col->f[2];
+     for(int i=0;i<n;i++){
+      int64_t e=((int64_t*)(uintptr_t)o->f[1])[i];
+      int64_t key=apply_fn(col->f[1],e,0,1);
+      int64_t*mk=(int64_t*)(uintptr_t)map->f[1];int64_t*mv=(int64_t*)(uintptr_t)map->f[2];
+      int idx=-1;
+      for(int j=0;j<map->f[0];j++)
+       if(mk[j]==key||js_eq((JString*)(uintptr_t)mk[j],(JString*)(uintptr_t)key))idx=j;
+      if(kind==7){
+       int64_t val=apply_fn(col->f[2],e,0,1);
+       mk=(int64_t*)(uintptr_t)map->f[1];mv=(int64_t*)(uintptr_t)map->f[2];
+       if(idx<0){idx=(int)map->f[0]++;mk[idx]=key;}
+       mv[idx]=val;
+      } else {
+       Object*list;
+       if(idx<0){
+        list=alloc(sizeof(Object));list->f[0]=0;list->f[3]=256;
+        int64_t*lk=alloc(256*8);int64_t*lv=alloc(256*8);
+        list->f[1]=(int64_t)(uintptr_t)lk;list->f[2]=(int64_t)(uintptr_t)lv;
+        mk=(int64_t*)(uintptr_t)map->f[1];mv=(int64_t*)(uintptr_t)map->f[2];
+        idx=(int)map->f[0]++;mk[idx]=key;mv[idx]=(int64_t)(uintptr_t)list;
+       } else list=(Object*)(uintptr_t)mv[idx];
+       int64_t*lk=(int64_t*)(uintptr_t)list->f[1];int64_t*lv=(int64_t*)(uintptr_t)list->f[2];
+       lk[list->f[0]]=e;lv[list->f[0]]=e;list->f[0]++;
+      }
+     }
+     temp_root_count-=kind==7?4:3;
+     return (int64_t)(uintptr_t)map;}
+    return 0;}
+   if(eqs(mname,mnlen,"boxed")||eqs(mname,mnlen,"parallel")||eqs(mname,mnlen,"sequential")||
+      eqs(mname,mnlen,"unordered")||eqs(mname,mnlen,"onClose"))return args[0];
+   if(eqs(mname,mnlen,"isParallel"))return 0;
+   if(eqs(mname,mnlen,"close"))return 0;
+   if(eqs(mname,mnlen,"iterator")){
+    Object*it=alloc(sizeof(Object));it->f[0]=0;it->f[1]=args[0];
+    /* iterator over stream: parent f[0]=count f[1]=elems; reuse hasNext/next shape below */
+    it->f[2]=1;return (int64_t)(uintptr_t)it;}
+  }
+  if(eqs(cname,cnlen,"java/util/Optional")||eqs(cname,cnlen,"java/util/OptionalInt")||
+     eqs(cname,cnlen,"java/util/OptionalLong")||eqs(cname,cnlen,"java/util/OptionalDouble")){
+   Object*o=is_static?0:(Object*)(uintptr_t)args[0];
+   if(is_static){
+    if(eqs(mname,mnlen,"of")||eqs(mname,mnlen,"ofNullable"))return optional_of(args[0],args[0]!=0||eqs(mname,mnlen,"of"));
+    if(eqs(mname,mnlen,"empty"))return optional_of(0,0);
+   }
+   if(eqs(mname,mnlen,"isPresent")||eqs(mname,mnlen,"isEmpty"))
+    return eqs(mname,mnlen,"isPresent")?o->f[0]:!o->f[0];
+   if(eqs(mname,mnlen,"get")||eqs(mname,mnlen,"getAsInt")||eqs(mname,mnlen,"getAsLong")||
+      eqs(mname,mnlen,"getAsDouble"))return o->f[1];
+   if(eqs(mname,mnlen,"orElse"))return o->f[0]?o->f[1]:args[1];
+   if(eqs(mname,mnlen,"orElseGet")){
+    if(o->f[0])return o->f[1];
+    return apply_fn(args[1],0,0,0);}
+   if(eqs(mname,mnlen,"ifPresent")){
+    if(o->f[0])apply_fn(args[1],o->f[1],0,1);
+    return 0;}
+   if(eqs(mname,mnlen,"map")){
+    if(!o->f[0])return optional_of(0,0);
+    return optional_of(apply_fn(args[1],o->f[1],0,1),1);}
+   if(eqs(mname,mnlen,"filter")){
+    if(o->f[0]&&apply_fn(args[1],o->f[1],0,1))return args[0];
+    return optional_of(0,0);}
+  }
+  if(eqs(cname,cnlen,"java/util/Random")){
+   Object*o=(Object*)(uintptr_t)args[0];
+   if(eqs(mname,mnlen,"<init>")){o->f[0]=na?args[1]:88172645463325252LL;return 0;}
+   if(eqs(mname,mnlen,"setSeed")){o->f[0]=args[1];return 0;}
+   /* xorshift64* */
+   uint64_t x=(uint64_t)o->f[0];if(!x)x=88172645463325252ULL;
+   x^=x>>12;x^=x<<25;x^=x>>27;o->f[0]=(int64_t)x;
+   uint64_t r=x*2685821657736338717ULL;
+   if(eqs(mname,mnlen,"nextInt"))return na?(int64_t)(r%(uint64_t)args[1]):(int32_t)r;
+   if(eqs(mname,mnlen,"nextLong"))return (int64_t)r;
+   if(eqs(mname,mnlen,"nextBoolean"))return r&1;
+   if(eqs(mname,mnlen,"nextDouble")||eqs(mname,mnlen,"nextFloat")){
+    double d=(r>>11)*(1.0/9007199254740992.0);int64_t out;__builtin_memcpy(&out,&d,8);return out;}
+   if(eqs(mname,mnlen,"nextBytes")){int64_t*a=(int64_t*)(uintptr_t)args[1];
+    for(int i=0;i<a[-1];i++)a[i]=(r>>(i%8*8))&0xff;return 0;}
+  }
+  if(eqs(cname,cnlen,"java/io/ByteArrayOutputStream")||eqs(cname,cnlen,"java/io/ByteArrayInputStream")||
+     eqs(cname,cnlen,"java/io/DataOutputStream")||eqs(cname,cnlen,"java/io/DataInputStream")){
+   Object*o=(Object*)(uintptr_t)args[0];
+   if(eqs(mname,mnlen,"<init>")){
+    if(na&&desc[1]=='['){o->f[0]=args[1];int64_t*a=(int64_t*)(uintptr_t)args[1];o->f[2]=a?a[-1]:0;}
+    else if(na&&desc[1]=='L'){Object*inner=(Object*)(uintptr_t)args[1];
+     o->f[0]=inner->f[0];o->f[1]=inner->f[1];o->f[2]=inner->f[2];o->f[3]=args[1];}
+    else {int64_t*a=alloc(4097*8);a[0]=4096;o->f[0]=(int64_t)(uintptr_t)(a+1);o->f[2]=0;}
+    o->f[1]=0;return 0;}
+   int64_t*buf=(int64_t*)(uintptr_t)o->f[0];
+   if(eqs(mname,mnlen,"write")){
+    if(desc[1]=='['){int64_t*a=(int64_t*)(uintptr_t)args[1];
+     int off=na>1?args[2]:0;int n=na>2?args[3]:(a?a[-1]:0);
+     for(int i=0;i<n;i++)buf[o->f[1]++]=a[off+i];}
+    else buf[o->f[1]++]=args[1]&0xff;
+    if(o->f[1]>o->f[2])o->f[2]=o->f[1];
+    if(o->f[3]){Object*inner=(Object*)(uintptr_t)o->f[3];inner->f[1]=o->f[1];inner->f[2]=o->f[2];}
+    return 0;}
+   if(eqs(mname,mnlen,"read")){
+    if(o->f[1]>=o->f[2])return -1;
+    if(desc[1]=='['){int64_t*a=(int64_t*)(uintptr_t)args[1];
+     int off=na>1?args[2]:0;int n=na>2?args[3]:(a?a[-1]:0);int got=0;
+     while(got<n&&o->f[1]<o->f[2])a[off+got++]=buf[o->f[1]++];
+     return got;}
+    return buf[o->f[1]++]&0xff;}
+   if(eqs(mname,mnlen,"writeInt")||eqs(mname,mnlen,"writeShort")||eqs(mname,mnlen,"writeLong")||
+      eqs(mname,mnlen,"writeByte")||eqs(mname,mnlen,"writeChar")||eqs(mname,mnlen,"writeBoolean")){
+    int n=eqs(mname,mnlen,"writeInt")?4:eqs(mname,mnlen,"writeLong")?8:
+          (eqs(mname,mnlen,"writeShort")||eqs(mname,mnlen,"writeChar"))?2:1;
+    for(int i=n-1;i>=0;i--)buf[o->f[1]++]=(args[1]>>(i*8))&0xff;
+    if(o->f[1]>o->f[2])o->f[2]=o->f[1];
+    if(o->f[3]){Object*inner=(Object*)(uintptr_t)o->f[3];inner->f[1]=o->f[1];inner->f[2]=o->f[2];}
+    return 0;}
+   if(eqs(mname,mnlen,"readInt")||eqs(mname,mnlen,"readShort")||eqs(mname,mnlen,"readLong")||
+      eqs(mname,mnlen,"readByte")||eqs(mname,mnlen,"readChar")||eqs(mname,mnlen,"readBoolean")||
+      eqs(mname,mnlen,"readUnsignedByte")||eqs(mname,mnlen,"readUnsignedShort")){
+    int n=eqs(mname,mnlen,"readInt")?4:eqs(mname,mnlen,"readLong")?8:
+          (eqs(mname,mnlen,"readShort")||eqs(mname,mnlen,"readChar")||eqs(mname,mnlen,"readUnsignedShort"))?2:1;
+    int64_t v=0;for(int i=0;i<n;i++)v=(v<<8)|(buf[o->f[1]++]&0xff);
+    if(n==1&&eqs(mname,mnlen,"readByte"))v=(int8_t)v;
+    if(n==2&&eqs(mname,mnlen,"readShort"))v=(int16_t)v;
+    if(n==4)v=(int32_t)v;
+    return v;}
+   if(eqs(mname,mnlen,"writeUTF")){
+    JString*j=(JString*)(uintptr_t)args[1];
+    buf[o->f[1]++]=(j->len>>8)&0xff;buf[o->f[1]++]=j->len&0xff;
+    for(int i=0;i<j->len;i++)buf[o->f[1]++]=(uint8_t)j->data[i];
+    if(o->f[1]>o->f[2])o->f[2]=o->f[1];
+    if(o->f[3]){Object*inner=(Object*)(uintptr_t)o->f[3];inner->f[1]=o->f[1];inner->f[2]=o->f[2];}
+    return 0;}
+   if(eqs(mname,mnlen,"readUTF")){
+    int n=((buf[o->f[1]]&0xff)<<8)|(buf[o->f[1]+1]&0xff);o->f[1]+=2;
+    JString*j=alloc(sizeof(JString));j->len=n;
+    for(int i=0;i<n;i++)j->data[i]=(char)buf[o->f[1]++];
+    return (int64_t)(uintptr_t)j;}
+   if(eqs(mname,mnlen,"toByteArray")){
+    int64_t*a=alloc((o->f[2]+1)*8);a[0]=o->f[2];
+    for(int i=0;i<o->f[2];i++)a[i+1]=buf[i];
+    return (int64_t)(uintptr_t)(a+1);}
+   if(eqs(mname,mnlen,"size"))return o->f[2];
+   if(eqs(mname,mnlen,"available"))return o->f[2]-o->f[1];
+   if(eqs(mname,mnlen,"reset")){o->f[1]=0;return 0;}
+   if(eqs(mname,mnlen,"close")||eqs(mname,mnlen,"flush"))return 0;
+   if(eqs(mname,mnlen,"toString")){
+    JString*j=alloc(sizeof(JString));j->len=o->f[2];
+    for(int i=0;i<o->f[2]&&i<1000;i++)j->data[i]=(char)buf[i];
+    return (int64_t)(uintptr_t)j;}
+  }
+  if(eqs(cname,cnlen,"java/lang/Runtime")){
+   if(eqs(mname,mnlen,"getRuntime")){static int64_t rt;
+    if(!rt){Object*o=alloc(sizeof(Object));rt=(int64_t)(uintptr_t)o;}return rt;}
+   if(eqs(mname,mnlen,"freeMemory"))return (int64_t)(sizeof(arena)-arena_used);
+   if(eqs(mname,mnlen,"totalMemory")||eqs(mname,mnlen,"maxMemory"))return (int64_t)sizeof(arena);
+   if(eqs(mname,mnlen,"gc")){gc();return 0;}
+   if(eqs(mname,mnlen,"exit")||eqs(mname,mnlen,"halt"))finish(16);
+   if(eqs(mname,mnlen,"availableProcessors"))return 1;
+  }
+
+  if(eqs(cname,cnlen,"javax/microedition/rms/RecordStore")||
+     eqs(cname,cnlen,"javax/microedition/rms/RecordEnumeration")){
+   static Object*stores[16];static JString*store_names[16];static int store_count;
+   Object*o=is_static?0:(Object*)(uintptr_t)args[0];
+   if(eqs(mname,mnlen,"openRecordStore")){
+    JString*name=(JString*)(uintptr_t)args[0];
+    for(int i=0;i<store_count;i++)
+     if(store_names[i]->len==name->len&&beq((const volatile uint8_t*)store_names[i]->data,
+        (const char*)name->data,name->len))return (int64_t)(uintptr_t)stores[i];
+    if(!args[1])return 0;
+    Object*st=alloc(sizeof(Object));
+    int64_t*recs=alloc(257*8);recs[0]=256;
+    st->f[0]=(int64_t)(uintptr_t)(recs+1);st->f[1]=0;st->f[2]=1;
+    stores[store_count]=st;store_names[store_count++]=name;
+    return (int64_t)(uintptr_t)st;}
+   if(eqs(mname,mnlen,"listRecordStores")){
+    int64_t*a=alloc((store_count+1)*8);a[0]=store_count;
+    for(int i=0;i<store_count;i++)a[i+1]=(int64_t)(uintptr_t)store_names[i];
+    return (int64_t)(uintptr_t)(a+1);}
+   if(eqs(mname,mnlen,"deleteRecordStore"))return 0;
+   int64_t*recs=o?(int64_t*)(uintptr_t)o->f[0]:0;
+   if(eqs(mname,mnlen,"addRecord")){
+    int64_t*src=(int64_t*)(uintptr_t)args[1];
+    int off=(int)args[2],len=(int)args[3];
+    int64_t*rec=alloc((len+1)*8);rec[0]=len;
+    for(int i=0;i<len;i++)rec[i+1]=src[off+i];
+    int id=(int)o->f[2]++;
+    recs[id]=(int64_t)(uintptr_t)(rec+1);o->f[1]++;
+    return id;}
+   if(eqs(mname,mnlen,"getRecord")){
+    int64_t*rec=(int64_t*)(uintptr_t)recs[args[1]];
+    if(!rec)return 0;
+    if(na==1)return (int64_t)(uintptr_t)rec;
+    int64_t*dst=(int64_t*)(uintptr_t)args[2];int off=(int)args[3];
+    int len=(int)rec[-1];
+    for(int i=0;i<len;i++)dst[off+i]=rec[i];
+    return len;}
+   if(eqs(mname,mnlen,"setRecord")){
+    int64_t*src=(int64_t*)(uintptr_t)args[2];
+    int off=(int)args[3],len=(int)args[4];
+    int64_t*rec=alloc((len+1)*8);rec[0]=len;
+    for(int i=0;i<len;i++)rec[i+1]=src[off+i];
+    if(!recs[args[1]])o->f[1]++;
+    recs[args[1]]=(int64_t)(uintptr_t)(rec+1);return 0;}
+   if(eqs(mname,mnlen,"deleteRecord")){
+    if(recs[args[1]]){recs[args[1]]=0;o->f[1]--;}return 0;}
+   if(eqs(mname,mnlen,"getNumRecords"))return o->f[1];
+   if(eqs(mname,mnlen,"getNextRecordID"))return o->f[2];
+   if(eqs(mname,mnlen,"getRecordSize")){
+    int64_t*rec=(int64_t*)(uintptr_t)recs[args[1]];return rec?rec[-1]:0;}
+   if(eqs(mname,mnlen,"enumerateRecords")){
+    Object*e=alloc(sizeof(Object));
+    e->f[0]=args[0];e->f[1]=1;return (int64_t)(uintptr_t)e;}
+   if(eqs(mname,mnlen,"hasNextElement")||eqs(mname,mnlen,"hasNext")){
+    Object*st=(Object*)(uintptr_t)o->f[0];
+    int64_t*sr=(int64_t*)(uintptr_t)st->f[0];
+    for(int i=(int)o->f[1];i<st->f[2];i++)if(sr[i])return 1;
+    return 0;}
+   if(eqs(mname,mnlen,"nextRecordId")){
+    Object*st=(Object*)(uintptr_t)o->f[0];
+    int64_t*sr=(int64_t*)(uintptr_t)st->f[0];
+    while(o->f[1]<st->f[2]&&!sr[o->f[1]])o->f[1]++;
+    return o->f[1]++;}
+   if(eqs(mname,mnlen,"nextElement")){
+    Object*st=(Object*)(uintptr_t)o->f[0];
+    int64_t*sr=(int64_t*)(uintptr_t)st->f[0];
+    while(o->f[1]<st->f[2]&&!sr[o->f[1]])o->f[1]++;
+    return sr[o->f[1]++];}
+   if(eqs(mname,mnlen,"closeRecordStore")||eqs(mname,mnlen,"destroy")||
+      eqs(mname,mnlen,"reset")||eqs(mname,mnlen,"rebuild"))return 0;
+   if(eqs(mname,mnlen,"numRecords"))return ((Object*)(uintptr_t)o->f[0])->f[1];
+  }
+  if(eqs(cname,cnlen,"javax/microedition/io/Connector")||
+     eqs(cname,cnlen,"javax/microedition/io/Connection")||
+     eqs(cname,cnlen,"javax/microedition/io/InputConnection")||
+     eqs(cname,cnlen,"javax/microedition/io/OutputConnection")||
+     eqs(cname,cnlen,"javax/microedition/io/StreamConnection")){
+   static Object*conns[16];static JString*conn_names[16];static int conn_count;
+   Object*o=is_static?0:(Object*)(uintptr_t)args[0];
+   if(eqs(mname,mnlen,"open")){
+    JString*url=(JString*)(uintptr_t)args[0];
+    for(int i=0;i<conn_count;i++)
+     if(conn_names[i]->len==url->len&&beq((const volatile uint8_t*)conn_names[i]->data,
+        (const char*)url->data,url->len))return (int64_t)(uintptr_t)conns[i];
+    Object*cn=alloc(sizeof(Object));
+    int64_t*buf=alloc(4097*8);buf[0]=4096;
+    cn->f[0]=(int64_t)(uintptr_t)(buf+1);cn->f[1]=0;
+    conns[conn_count]=cn;conn_names[conn_count++]=url;
+    return (int64_t)(uintptr_t)cn;}
+   if(eqs(mname,mnlen,"openOutputStream")||eqs(mname,mnlen,"openDataOutputStream")){
+    Object*st=alloc(sizeof(Object));
+    st->f[0]=o->f[0];st->f[1]=o->f[1];st->f[2]=o->f[1];st->f[3]=(int64_t)(uintptr_t)o;
+    return (int64_t)(uintptr_t)st;}
+   if(eqs(mname,mnlen,"openInputStream")||eqs(mname,mnlen,"openDataInputStream")){
+    Object*st=alloc(sizeof(Object));
+    st->f[0]=o->f[0];st->f[1]=0;st->f[2]=o->f[1];st->f[3]=(int64_t)(uintptr_t)o;
+    return (int64_t)(uintptr_t)st;}
+   if(eqs(mname,mnlen,"close"))return 0;
+  }
+  if(eqs(cname,cnlen,"javax/microedition/midlet/MIDlet")){
+   if(eqs(mname,mnlen,"<init>"))return 0;
+   if(eqs(mname,mnlen,"notifyDestroyed")||eqs(mname,mnlen,"notifyPaused"))return 0;
+   if(eqs(mname,mnlen,"getAppProperty"))return 0;
+   if(eqs(mname,mnlen,"checkPermission"))return 1;
+  }
+  if(eqs(cname,cnlen,"java/util/HashMap")||eqs(cname,cnlen,"java/util/Hashtable")||eqs(cname,cnlen,"java/util/List")||eqs(cname,cnlen,"java/util/Set")||eqs(cname,cnlen,"java/util/Collection")||eqs(cname,cnlen,"java/util/Map")||
+     eqs(cname,cnlen,"java/util/ArrayList")||eqs(cname,cnlen,"java/util/Vector")||
+     eqs(cname,cnlen,"java/util/concurrent/ConcurrentLinkedDeque")||
+     eqs(cname,cnlen,"java/util/concurrent/LinkedBlockingQueue")){
+   Object*o=(Object*)(uintptr_t)args[0];
+   if(eqs(mname,mnlen,"<init>")){o->f[0]=0;o->f[3]=256;o->f[1]=(int64_t)(uintptr_t)alloc(256*8);o->f[2]=(int64_t)(uintptr_t)alloc(256*8);return 0;}
+   if(eqs(mname,mnlen,"put")&&na>=2){
+    int64_t*keys=(int64_t*)(uintptr_t)o->f[1];int64_t*vals=(int64_t*)(uintptr_t)o->f[2];
+    for(int i=0;i<o->f[0];i++)if(keys[i]==args[1]||js_eq((JString*)(uintptr_t)keys[i],(JString*)(uintptr_t)args[1])){
+     int64_t old=vals[i];vals[i]=args[2];return old;}
+   if(o->f[0]>=o->f[3]){int nc=o->f[3]?o->f[3]*2:256;
+    int64_t*nk=alloc(nc*8);int64_t*nv=alloc(nc*8);
+    int64_t*ok=(int64_t*)(uintptr_t)o->f[1];int64_t*ov=(int64_t*)(uintptr_t)o->f[2];
+    for(int i=0;i<o->f[0];i++){nk[i]=ok[i];nv[i]=ov[i];}
+    o->f[1]=(int64_t)(uintptr_t)nk;o->f[2]=(int64_t)(uintptr_t)nv;o->f[3]=nc;}
+    keys=(int64_t*)(uintptr_t)o->f[1];vals=(int64_t*)(uintptr_t)o->f[2];
+    keys[o->f[0]]=args[1];vals[o->f[0]]=args[2];o->f[0]++;return 0;}
+   if(eqs(mname,mnlen,"add")||eqs(mname,mnlen,"offer")||eqs(mname,mnlen,"push")){
+   if(o->f[0]>=o->f[3]){int nc=o->f[3]?o->f[3]*2:256;
+    int64_t*nk=alloc(nc*8);int64_t*nv=alloc(nc*8);
+    int64_t*ok=(int64_t*)(uintptr_t)o->f[1];int64_t*ov=(int64_t*)(uintptr_t)o->f[2];
+    for(int i=0;i<o->f[0];i++){nk[i]=ok[i];nv[i]=ov[i];}
+    o->f[1]=(int64_t)(uintptr_t)nk;o->f[2]=(int64_t)(uintptr_t)nv;o->f[3]=nc;}
+    int64_t*keys=(int64_t*)(uintptr_t)o->f[1];int64_t*vals=(int64_t*)(uintptr_t)o->f[2];
+    if(na>=2&&desc[1]=='I'){int idx=args[1];
+     for(int i=o->f[0];i>idx;i--){keys[i]=keys[i-1];vals[i]=vals[i-1];}
+     keys[idx]=args[2];vals[idx]=args[2];o->f[0]++;return 0;}
+    keys[o->f[0]]=args[1];vals[o->f[0]]=args[1];o->f[0]++;return 1;}
+   if(eqs(mname,mnlen,"set")){
+    int64_t*vals=(int64_t*)(uintptr_t)o->f[2];int64_t old=vals[args[1]];
+    vals[args[1]]=args[2];return old;}
+   if(eqs(mname,mnlen,"remove")){
+    int64_t*keys=(int64_t*)(uintptr_t)o->f[1];int64_t*vals=(int64_t*)(uintptr_t)o->f[2];
+    int idx=-1;
+    if(desc[1]=='I')idx=args[1];
+    else for(int i=0;i<o->f[0];i++)if(keys[i]==args[1]||js_eq((JString*)(uintptr_t)keys[i],(JString*)(uintptr_t)args[1])){idx=i;break;}
+    if(idx<0||idx>=o->f[0])return 0;
+    int64_t old=vals[idx];
+    for(int i=idx;i<o->f[0]-1;i++){keys[i]=keys[i+1];vals[i]=vals[i+1];}
+    o->f[0]--;return old;}
+   if(eqs(mname,mnlen,"containsKey")||eqs(mname,mnlen,"containsValue")||eqs(mname,mnlen,"contains")){
+    int64_t*arr=(int64_t*)(uintptr_t)(eqs(mname,mnlen,"containsKey")?o->f[1]:o->f[2]);
+    for(int i=0;i<o->f[0];i++)if(arr[i]==args[1]||js_eq((JString*)(uintptr_t)arr[i],(JString*)(uintptr_t)args[1]))return 1;
+    return 0;}
+   if(eqs(mname,mnlen,"clear")){o->f[0]=0;return 0;}
+   if(eqs(mname,mnlen,"put")){
+    while(o->f[0]>=o->f[3])schedule();
+    int64_t*keys=(int64_t*)(uintptr_t)o->f[1];int64_t*vals=(int64_t*)(uintptr_t)o->f[2];
+    keys[o->f[0]]=args[1];vals[o->f[0]]=args[1];o->f[0]++;return 0;}
+   if(eqs(mname,mnlen,"take")||eqs(mname,mnlen,"poll")){
+    while(o->f[0]==0){if(eqs(mname,mnlen,"poll"))return 0;schedule();}
+    int64_t*keys=(int64_t*)(uintptr_t)o->f[1];int64_t*vals=(int64_t*)(uintptr_t)o->f[2];
+    int64_t v=vals[0];
+    for(int i=0;i<o->f[0]-1;i++){keys[i]=keys[i+1];vals[i]=vals[i+1];}
+    o->f[0]--;return v;}
+   if(eqs(mname,mnlen,"peek")){
+    if(!o->f[0])return 0;int64_t*vals=(int64_t*)(uintptr_t)o->f[2];return vals[0];}
+   if(eqs(mname,mnlen,"remainingCapacity"))return o->f[3]-o->f[0];
+   if(eqs(mname,mnlen,"get")){int64_t*keys=(int64_t*)(uintptr_t)o->f[1];int64_t*vals=(int64_t*)(uintptr_t)o->f[2];
+    if(desc[1]=='I')return vals[args[1]];
+    for(int i=0;i<o->f[0];i++)if(keys[i]==args[1]||js_eq((JString*)(uintptr_t)keys[i],(JString*)(uintptr_t)args[1]))return vals[i];
+    return 0;}
+   if(eqs(mname,mnlen,"addElement")||eqs(mname,mnlen,"insertElementAt")){
+   if(o->f[0]>=o->f[3]){int nc=o->f[3]?o->f[3]*2:256;
+    int64_t*nk=alloc(nc*8);int64_t*nv=alloc(nc*8);
+    int64_t*ok=(int64_t*)(uintptr_t)o->f[1];int64_t*ov=(int64_t*)(uintptr_t)o->f[2];
+    for(int i=0;i<o->f[0];i++){nk[i]=ok[i];nv[i]=ov[i];}
+    o->f[1]=(int64_t)(uintptr_t)nk;o->f[2]=(int64_t)(uintptr_t)nv;o->f[3]=nc;}
+    int64_t*keys=(int64_t*)(uintptr_t)o->f[1];int64_t*vals=(int64_t*)(uintptr_t)o->f[2];
+    keys[o->f[0]]=args[1];vals[o->f[0]]=args[1];o->f[0]++;return 0;}
+   if(eqs(mname,mnlen,"elementAt")||eqs(mname,mnlen,"getElementAt")){
+    int64_t*vals=(int64_t*)(uintptr_t)o->f[2];return vals[args[1]];}
+   if(eqs(mname,mnlen,"firstElement")){int64_t*vals=(int64_t*)(uintptr_t)o->f[2];return vals[0];}
+   if(eqs(mname,mnlen,"lastElement")){int64_t*vals=(int64_t*)(uintptr_t)o->f[2];return vals[o->f[0]-1];}
+   if(eqs(mname,mnlen,"setElementAt")){
+    int64_t*vals=(int64_t*)(uintptr_t)o->f[2];vals[args[2]]=args[1];return 0;}
+   if(eqs(mname,mnlen,"removeElementAt")||eqs(mname,mnlen,"removeAllElements")){
+    if(eqs(mname,mnlen,"removeAllElements"))o->f[0]=0;
+    else {int64_t*vals=(int64_t*)(uintptr_t)o->f[2];
+     for(int i=args[1];i<o->f[0]-1;i++)vals[i]=vals[i+1];o->f[0]--;}
+    return 0;}
+   if(eqs(mname,mnlen,"indexOf")){
+    int64_t*vals=(int64_t*)(uintptr_t)o->f[2];
+    for(int i=0;i<o->f[0];i++)if(vals[i]==args[1]||js_eq((JString*)(uintptr_t)vals[i],(JString*)(uintptr_t)args[1]))return i;
+    return -1;}
+   if(eqs(mname,mnlen,"copyInto")){
+    int64_t*vals=(int64_t*)(uintptr_t)o->f[2];int64_t*a=(int64_t*)(uintptr_t)args[1];
+    for(int i=0;i<o->f[0];i++)a[i]=vals[i];return 0;}
+   if(eqs(mname,mnlen,"elements")||eqs(mname,mnlen,"keys")){
+    Object*it=alloc(sizeof(Object));it->f[0]=0;it->f[1]=args[0];return (int64_t)(uintptr_t)it;}
+   if(eqs(mname,mnlen,"capacity")||eqs(mname,mnlen,"ensureCapacity")||eqs(mname,mnlen,"trimToSize"))
+    return eqs(mname,mnlen,"capacity")?256:0;
+   if(eqs(mname,mnlen,"size"))return o->f[0];
+   if(eqs(mname,mnlen,"isEmpty"))return o->f[0]==0;
+   if(eqs(mname,mnlen,"containsKey")||eqs(mname,mnlen,"contains")){
+    int64_t*keys=(int64_t*)(uintptr_t)o->f[1];
+    for(int i=0;i<o->f[0];i++)if(keys[i]==args[1])return 1;return 0;}
+   if(eqs(mname,mnlen,"remove")||eqs(mname,mnlen,"poll")||eqs(mname,mnlen,"pop"))return 0;
+   if(eqs(mname,mnlen,"clear")){o->f[0]=0;return 0;}
+   if(eqs(mname,mnlen,"put")){
+    while(o->f[0]>=o->f[3])schedule();
+    int64_t*keys=(int64_t*)(uintptr_t)o->f[1];int64_t*vals=(int64_t*)(uintptr_t)o->f[2];
+    keys[o->f[0]]=args[1];vals[o->f[0]]=args[1];o->f[0]++;return 0;}
+   if(eqs(mname,mnlen,"take")||eqs(mname,mnlen,"poll")){
+    while(o->f[0]==0){if(eqs(mname,mnlen,"poll"))return 0;schedule();}
+    int64_t*keys=(int64_t*)(uintptr_t)o->f[1];int64_t*vals=(int64_t*)(uintptr_t)o->f[2];
+    int64_t v=vals[0];
+    for(int i=0;i<o->f[0]-1;i++){keys[i]=keys[i+1];vals[i]=vals[i+1];}
+    o->f[0]--;return v;}
+   if(eqs(mname,mnlen,"peek")){
+    if(!o->f[0])return 0;int64_t*vals=(int64_t*)(uintptr_t)o->f[2];return vals[0];}
+   if(eqs(mname,mnlen,"remainingCapacity"))return o->f[3]-o->f[0];
+   if(eqs(mname,mnlen,"iterator")||eqs(mname,mnlen,"keySet")||eqs(mname,mnlen,"entrySet")||eqs(mname,mnlen,"values")){
+    Object*it=alloc(sizeof(Object));it->f[0]=0;it->f[1]=args[0];return (int64_t)(uintptr_t)it;}
+   if(eqs(mname,mnlen,"stream")||eqs(mname,mnlen,"parallelStream")){
+    int64_t*vals=(int64_t*)(uintptr_t)o->f[2];
+    return stream_of(vals,(int)o->f[0]);}
+   if(eqs(mname,mnlen,"<init>"))return 0;
+  if(eqs(mname,mnlen,"close")||eqs(mname,mnlen,"flush"))return 0;
+  if(eqs(mname,mnlen,"read")||eqs(mname,mnlen,"readLine"))return desc[dlen-1]=='I'?-1:0;
+  if(eqs(mname,mnlen,"write"))return 0;
+   if(eqs(mname,mnlen,"hasNext")){Object*parent=(Object*)(uintptr_t)o->f[1];return parent&&o->f[0]<parent->f[0];}
+   if(eqs(mname,mnlen,"next")){Object*parent=(Object*)(uintptr_t)o->f[1];int64_t*vals=(int64_t*)(uintptr_t)parent->f[2];return vals[o->f[0]++];}
+  }
+  if(eqs(cname,cnlen,"java/util/Arrays")){
+   if(eqs(mname,mnlen,"copyOf")){int64_t*a=(int64_t*)(uintptr_t)args[0];int64_t*b=alloc((args[1]+1)*8);b[0]=args[1];
+    for(int i=0;i<args[1]&&i<a[-1];i++)b[i+1]=a[i];return (int64_t)(uintptr_t)(b+1);}
+   if(eqs(mname,mnlen,"fill")){int64_t*a=(int64_t*)(uintptr_t)args[0];for(int i=0;i<a[-1];i++)a[i]=args[1];return 0;}
+   if(eqs(mname,mnlen,"equals"))return args[0]==args[1];
+   if(eqs(mname,mnlen,"toString"))return (int64_t)(uintptr_t)js_from("[]");
+   if(eqs(mname,mnlen,"sort")){int64_t*a=(int64_t*)(uintptr_t)args[0];
+    int from=na>1?args[1]:0;int to=na>2?args[2]:(a?a[-1]:0);
+    for(int i=from;i<to;i++)for(int j=i+1;j<to;j++)if(a[j]<a[i]){int64_t t=a[i];a[i]=a[j];a[j]=t;}
+    return 0;}
+   if(eqs(mname,mnlen,"stream")){int64_t*a=(int64_t*)(uintptr_t)args[0];
+    int from=na>1?args[1]:0;int to=na>2?args[2]:(a?a[-1]:0);
+    return stream_of(a+from,to-from);}
+   if(eqs(mname,mnlen,"binarySearch")){int64_t*a=(int64_t*)(uintptr_t)args[0];
+    int lo=0,hi=(a?a[-1]:0)-1;
+    while(lo<=hi){int mid=(lo+hi)/2;if(a[mid]==args[1])return mid;
+     if(a[mid]<args[1])lo=mid+1;else hi=mid-1;}
+    return -lo-1;}
+  }
+  if(eqs(mname,mnlen,"<init>"))return 0;
+  if(eqs(mname,mnlen,"close")||eqs(mname,mnlen,"flush"))return 0;
+  if(eqs(mname,mnlen,"read")||eqs(mname,mnlen,"readLine"))return desc[dlen-1]=='I'?-1:0;
+  if(eqs(mname,mnlen,"write"))return 0;
+  if(eqs(mname,mnlen,"hasNext")||eqs(mname,mnlen,"hasMoreElements")){
+   Object*o=(Object*)(uintptr_t)args[0];Object*parent=(Object*)(uintptr_t)o->f[1];
+   return parent&&o->f[0]<parent->f[0];}
+  if(eqs(mname,mnlen,"next")||eqs(mname,mnlen,"nextElement")){
+   Object*o=(Object*)(uintptr_t)args[0];Object*parent=(Object*)(uintptr_t)o->f[1];
+   if(o->f[2]==1){int64_t*vals=(int64_t*)(uintptr_t)parent->f[1];return vals[o->f[0]++];}
+   int64_t*vals=(int64_t*)(uintptr_t)parent->f[2];return vals[o->f[0]++];}
+  if(eqs(mname,mnlen,"iterator")){
+   Object*it=alloc(sizeof(Object));it->f[0]=0;it->f[1]=args[0];return (int64_t)(uintptr_t)it;}
+  print_unresolved("unresolved java",cname,cnlen,mname,mnlen,desc,dlen);finish(17);
+ }
+ if(eqs(cname,cnlen,"umi/Thread")){
+  if(eqs(mname,mnlen,"start")){
+   int64_t arg=stack[--(*sp)];
+   JString*name=(JString*)(uintptr_t)stack[--(*sp)];
+   Method*m=0;
+   for(int i=0;i<caller->method_count;i++)
+    if(eq(caller->methods[i].name,caller->methods[i].nlen,(const uint8_t*)name->data,name->len))m=&caller->methods[i];
+   if(!m)finish(17);
+   return thread_start(m,arg);
+  }
+  if(eqs(mname,mnlen,"join"))return thread_join(stack[--(*sp)]);
+  if(eqs(mname,mnlen,"yield")){schedule();return 0;}
+  if(eqs(mname,mnlen,"current"))return gcurrent;
+  if(eqs(mname,mnlen,"lock")){while(lock_owner!=-1&&lock_owner!=gcurrent)schedule();lock_owner=gcurrent;lock_count++;return 0;}
+  if(eqs(mname,mnlen,"unlock")){if(--lock_count==0)lock_owner=-1;return 0;}
+  finish(17);
+ }
+ /* native String methods */
+ if(eqs(cname,cnlen,"java/lang/String")){
+  if(eqs(mname,mnlen,"length")){JString*j=(JString*)(uintptr_t)stack[--(*sp)];return j->len;}
+  if(eqs(mname,mnlen,"concat")){
+   JString*b=(JString*)(uintptr_t)stack[--(*sp)];
+   JString*a=(JString*)(uintptr_t)stack[--(*sp)];
+   temp_roots[temp_root_count++]=(int64_t)(uintptr_t)a;
+   temp_roots[temp_root_count++]=(int64_t)(uintptr_t)b;
+   JString*j=alloc(sizeof(JString)); temp_root_count-=2; j->len=a->len+b->len;
+   for(int i=0;i<a->len;i++)j->data[i]=a->data[i];
+   for(int i=0;i<b->len;i++)j->data[a->len+i]=b->data[i];
+   return (int64_t)(uintptr_t)j;
+  }
+  print_unresolved("unresolved string",cname,cnlen,mname,mnlen,desc,dlen);finish(17);
+ }
+ Class*target=find_class(cname,cnlen);
+ if(!target){sputs("unresolved class ");for(int i=0;i<cnlen;i++)sputc(cname[i]);
+  sputc('.');for(int i=0;i<mnlen;i++)sputc(mname[i]);
+  for(int i=0;i<dlen;i++)sputc(desc[i]);sputc(10);finish(17);}
+ run_clinit(target);
+ Method*callee=0;
+ if(kind==2){ /* virtual: receiver below args */
+  Object*recv=(Object*)(uintptr_t)stack[*sp-na-1];
+  for(Class*c=recv->cls;c&&!callee;){
+   callee=find_method(c,mname,mnlen,desc,dlen);
+   c=c->super_name?find_class(c->super_name,c->super_nlen):0;
+  }
+ } else {
+  for(Class*c=target;c&&!callee;){
+   callee=find_method(c,mname,mnlen,desc,dlen);
+   c=c->super_name?find_class(c->super_name,c->super_nlen):0;
+  }
+ }
+ if(!callee){sputs("unresolved method ");for(int i=0;i<cnlen;i++)sputc(cname[i]);
+  sputc('.');for(int i=0;i<mnlen;i++)sputc(mname[i]);
+  for(int i=0;i<dlen;i++)sputc(desc[i]);sputc(10);finish(17);}
+ int total=na+(is_static?0:1);
+ int64_t args[64];
+ for(int i=total-1;i>=0;i--)args[i]=stack[--(*sp)];
+ return invoke(callee,args,total);
+}
+static int64_t invoke(Method*m,int64_t*args,int nargs){
+ Class*cl=m->cls;
+ int64_t locals[512]={0}; int64_t stack[512]; int sp=0;
+ Frame frame; frame.locals=locals; frame.stack=stack; frame.sp=&sp; frame.next=frame_chain; frame_chain=&frame;
+ {
+  int na=arg_count(m->desc,m->dlen);
+  int ai=0,li=0;
+  if(nargs==na+1){locals[li++]=args[ai++];}
+  for(int i=1;i<m->dlen&&m->desc[i]!=')';i++){
+   char t=m->desc[i];
+   if(t=='L'){while(m->desc[i]!=';')i++;}
+   else if(t=='['){while(m->desc[i]=='[')i++;if(m->desc[i]=='L')while(m->desc[i]!=';')i++;}
+   locals[li++]=args[ai++];
+   if(t=='J'||t=='D')li++;
+  }
+  if(ai==0)for(int i=0;i<nargs;i++)locals[i]=args[i];
+ }
+ const uint8_t*code=m->code; uint32_t pc=0;
+ for(;;){uint32_t instr_pc=pc;uint8_t op=code[pc++];
+   switch(op){
+   case 0x01: stack[sp++]=0; break;
+   case 0x02: stack[sp++]=-1; break;
+   case 0x03: case 0x04: case 0x05: case 0x06: case 0x07: case 0x08: stack[sp++]=op-0x03; break;
+   case 0x10: stack[sp++]=(int8_t)code[pc++]; break;
+   case 0x11: stack[sp++]=(int16_t)rd16(code+pc); pc+=2; break;
+   case 0x13: {CP*e=&cl->cp[rd16(code+pc)];pc+=2; if(e->tag==8){CP*u=&cl->cp[e->a];stack[sp++]=(int64_t)(uintptr_t)make_string(u->utf,u->ulen);}else stack[sp++]=e->ival; break;}
+   case 0x12: {CP*e=&cl->cp[code[pc++]];
+     if(e->tag==8){CP*u=&cl->cp[e->a];stack[sp++]=(int64_t)(uintptr_t)make_string(u->utf,u->ulen);}
+     else stack[sp++]=e->ival; break;}
+   case 0x15: case 0x19: stack[sp++]=locals[code[pc++]]; break;
+   case 0x1a: case 0x1b: case 0x1c: case 0x1d: stack[sp++]=locals[op-0x1a]; break;
+   case 0x2a: case 0x2b: case 0x2c: case 0x2d: stack[sp++]=locals[op-0x2a]; break;
+   case 0x36: case 0x3a: locals[code[pc++]]=stack[--sp]; break;
+   case 0x3b: case 0x3c: case 0x3d: case 0x3e: locals[op-0x3b]=stack[--sp]; break;
+   case 0x4b: case 0x4c: case 0x4d: case 0x4e: locals[op-0x4b]=stack[--sp]; break;
+   case 0x2e: {int64_t i=stack[--sp];int64_t*a=(int64_t*)(uintptr_t)stack[--sp];if(i<0||i>=a[-1]){raise_named("java/lang/ArrayIndexOutOfBoundsException");break;}stack[sp++]=a[i];break;}
+   case 0x4f: {int64_t v=stack[--sp];int64_t i=stack[--sp];int64_t*a=(int64_t*)(uintptr_t)stack[--sp];if(i<0||i>=a[-1]){raise_named("java/lang/ArrayIndexOutOfBoundsException");break;}a[i]=v;break;}
+   case 0x57: sp--; break;
+   case 0x59: stack[sp]=stack[sp-1];sp++;break;
+   case 0x5f: {int64_t t=stack[sp-1];stack[sp-1]=stack[sp-2];stack[sp-2]=t;break;}
+   case 0x60: sp--;stack[sp-1]+=stack[sp];break;
+   case 0x64: sp--;stack[sp-1]-=stack[sp];break;
+   case 0x68: sp--;stack[sp-1]*=stack[sp];break;
+   case 0x6c: sp--;if(!stack[sp]){raise_named("java/lang/ArithmeticException");break;}stack[sp-1]/=stack[sp];break;
+   case 0x70: sp--;if(!stack[sp]){raise_named("java/lang/ArithmeticException");break;}stack[sp-1]%=stack[sp];break;
+   case 0x74: stack[sp-1]=-stack[sp-1];break;
+   case 0x84: {uint8_t i=code[pc++];locals[i]+=(int8_t)code[pc++];break;}
+   case 0x99: case 0x9a: case 0x9b: case 0x9c: case 0x9d: case 0x9e: {
+     int16_t off=(int16_t)rd16(code+pc);pc+=2;int64_t v=stack[--sp];int t=0;
+     if(op==0x99)t=v==0; if(op==0x9a)t=v!=0; if(op==0x9b)t=v<0; if(op==0x9c)t=v>=0; if(op==0x9d)t=v>0; if(op==0x9e)t=v<=0;
+     if(t)pc=pc-3+off; break;}
+   case 0x9f: case 0xa0: case 0xa1: case 0xa2: case 0xa3: case 0xa4: {
+     int16_t off=(int16_t)rd16(code+pc);pc+=2;int64_t b=stack[--sp];int64_t a=stack[--sp];int t=0;
+     if(op==0x9f)t=a==b; if(op==0xa0)t=a!=b; if(op==0xa1)t=a<b; if(op==0xa2)t=a>=b; if(op==0xa3)t=a>b; if(op==0xa4)t=a<=b;
+     if(t)pc=pc-3+off; break;}
+   case 0xa7: {int16_t off=(int16_t)rd16(code+pc);pc=pc-1+off;break;}
+   case 0xac: case 0xb0: {int64_t r=stack[--sp];frame_chain=frame.next;return r;}
+   case 0xb1: frame_chain=frame.next;return 0;
+   case 0xb4: case 0xb5: {uint16_t ref=rd16(code+pc);pc+=2;
+     CP*r=&cl->cp[ref]; CP*nt=&cl->cp[r->b];
+     const uint8_t*fname=cl->cp[nt->a].utf; uint16_t fnlen=cl->cp[nt->a].ulen;
+     if(op==0xb4){Object*o=(Object*)(uintptr_t)stack[--sp];
+       if(o)for(Class*c=o->cls;c;c=c->super_name?find_class(c->super_name,c->super_nlen):0)for(int i=0;i<c->field_count;i++)if(eq(c->fields[i].name,c->fields[i].nlen,fname,fnlen)){stack[sp++]=o->f[c->fields[i].offset];goto done;}
+       sputs("unresolved getfield in ");for(int i=0;i<cl->nlen;i++)sputc(cl->name[i]);sputc(46);for(int i=0;i<m->nlen;i++)sputc(m->name[i]);sputs(" recv=");sputi((int64_t)(uintptr_t)o);sputs(" cls=");if(o&&o->cls)for(int i=0;i<o->cls->nlen;i++)sputc(o->cls->name[i]);else sputs("null");sputc(32);{CP*cc=&cl->cp[r->a];for(int i=0;i<cl->cp[cc->a].ulen;i++)sputc(cl->cp[cc->a].utf[i]);sputc(46);}for(int i=0;i<fnlen;i++)sputc(fname[i]);sputc(10);finish(17);
+     } else {int64_t v=stack[--sp];Object*o=(Object*)(uintptr_t)stack[--sp];
+       if(o)for(Class*c=o->cls;c;c=c->super_name?find_class(c->super_name,c->super_nlen):0)for(int i=0;i<c->field_count;i++)if(eq(c->fields[i].name,c->fields[i].nlen,fname,fnlen)){o->f[c->fields[i].offset]=v;goto done;}
+       sputs("unresolved putfield recv=");sputi((int64_t)(uintptr_t)o);sputs(" w0=");if(o)sputi(((int64_t*)o)[0]);sputs(" w1=");if(o)sputi(((int64_t*)o)[1]);sputs(" recvcls=");if(o&&o->cls)for(int i=0;i<o->cls->nlen;i++)sputc(o->cls->name[i]);else sputs("null");sputc(32);{CP*cc=&cl->cp[r->a];for(int i=0;i<cl->cp[cc->a].ulen;i++)sputc(cl->cp[cc->a].utf[i]);sputc(46);}for(int i=0;i<fnlen;i++)sputc(fname[i]);sputc(10);finish(17);
+     }
+     done: break;}
+   case 0xb6: case 0xb7: case 0xb9: {uint16_t ref=rd16(code+pc);pc+=2;
+     if(op==0xb9)pc+=2; int64_t r=call_ref(cl,ref,stack,&sp,op==0xb7?1:2);
+     /* void methods: descriptor ends )V ; push unless void */
+     CP*nt=&cl->cp[cl->cp[ref].b]; const uint8_t*desc=cl->cp[nt->b].utf; uint16_t dlen=cl->cp[nt->b].ulen;
+     if(!(dlen>=2&&desc[dlen-1]=='V'))stack[sp++]=r;
+     break;}
+   case 0xb8: {uint16_t ref=rd16(code+pc);pc+=2;int64_t r=call_ref(cl,ref,stack,&sp,0);
+     CP*nt=&cl->cp[cl->cp[ref].b]; const uint8_t*desc=cl->cp[nt->b].utf; uint16_t dlen=cl->cp[nt->b].ulen;
+     if(!(dlen>=2&&desc[dlen-1]=='V'))stack[sp++]=r;
+     break;}
+   case 0xbb: {uint16_t ci=rd16(code+pc);pc+=2;CP*cc=&cl->cp[ci];
+     Class*target=find_class(cl->cp[cc->a].utf,cl->cp[cc->a].ulen);
+     if(!target){
+      if(eqs(cl->cp[cc->a].utf,cl->cp[cc->a].ulen,"netrexx/lang/Rexx")){
+       JString*j=alloc(sizeof(JString));stack[sp++]=(int64_t)(uintptr_t)j;break;
+      }
+      if(cl->cp[cc->a].ulen>5&&(eqs(cl->cp[cc->a].utf,5,"java/")||eqs(cl->cp[cc->a].utf,6,"javax/"))){
+       if(eqs(cl->cp[cc->a].utf,cl->cp[cc->a].ulen,"java/lang/String")||
+          eqs(cl->cp[cc->a].utf,cl->cp[cc->a].ulen,"java/lang/StringBuilder")||
+          eqs(cl->cp[cc->a].utf,cl->cp[cc->a].ulen,"java/lang/StringBuffer")){
+        JString*j=alloc(sizeof(JString));stack[sp++]=(int64_t)(uintptr_t)j;break;
+       }
+       Object*o=alloc(sizeof(Object));stack[sp++]=(int64_t)(uintptr_t)o;break;
+      }
+      sputs("unresolved new ");for(int i=0;i<cl->cp[cc->a].ulen;i++)sputc(cl->cp[cc->a].utf[i]);sputc(10);finish(17);
+     }
+     run_clinit(target); Object*o=alloc(sizeof(Object)); o->cls=target;
+     stack[sp++]=(int64_t)(uintptr_t)o; break;}
+   case 0xbc: {pc++;int64_t n=stack[--sp];if(n<0){raise_named("java/lang/NegativeArraySizeException");break;}int64_t*a=alloc((n+1)*8);a[0]=n;stack[sp++]=(int64_t)(uintptr_t)(a+1);break;}
+   case 0xbe: {int64_t*a=(int64_t*)(uintptr_t)stack[--sp];stack[sp++]=a?a[-1]:0;break;}
+   case 0xbf: {Object*o=(Object*)(uintptr_t)stack[--sp];if(!o){raise_named("java/lang/NullPointerException");break;}pending_exc=o;break;}
+   case 0xb2: case 0xb3: {uint16_t ref=rd16(code+pc);pc+=2;
+     CP*r=&cl->cp[ref]; CP*cc=&cl->cp[r->a]; CP*nt=&cl->cp[r->b];
+     Class*target=find_class(cl->cp[cc->a].utf,cl->cp[cc->a].ulen);
+     const uint8_t*fname=cl->cp[nt->a].utf; uint16_t fnlen=cl->cp[nt->a].ulen;
+     int done=0; run_clinit(target);
+     if(!target&&eqs(cl->cp[cc->a].utf,cl->cp[cc->a].ulen,"java/lang/System")&&
+        (eqs(fname,fnlen,"out")||eqs(fname,fnlen,"err")||eqs(fname,fnlen,"in"))){
+      static int64_t sysout; if(!sysout){Object*o=alloc(sizeof(Object));sysout=(int64_t)(uintptr_t)o;}
+      if(op==0xb2)stack[sp++]=sysout; else sp--;
+      break;
+     }
+     if(!target&&(eqs(fname,fnlen,"MAX_VALUE")||eqs(fname,fnlen,"MIN_VALUE"))){
+      if(op==0xb2)stack[sp++]=eqs(fname,fnlen,"MAX_VALUE")?2147483647:-2147483647-1;else sp--;
+      break;
+     }
+     for(Class*c=target;c&&!done;c=c->super_name?find_class(c->super_name,c->super_nlen):0)
+      for(int i=0;i<c->field_count;i++)if(eq(c->fields[i].name,c->fields[i].nlen,fname,fnlen)){
+       if(op==0xb2)stack[sp++]=c->static_values[c->fields[i].offset];
+       else c->static_values[c->fields[i].offset]=stack[--sp];
+       done=1;break;}
+     if(!done){sputs("unresolved static field ");for(int i=0;i<cl->cp[cc->a].ulen;i++)sputc(cl->cp[cc->a].utf[i]);sputc('.');for(int i=0;i<fnlen;i++)sputc(fname[i]);sputc(10);finish(17);}
+     break;}
+   case 0xc0: case 0xc1: {uint16_t ci=rd16(code+pc);pc+=2;CP*cc=&cl->cp[ci];
+     Object*o=(Object*)(uintptr_t)stack[sp-1]; int ok=0;
+     if(o)for(Class*c=o->cls;c;c=c->super_name?find_class(c->super_name,c->super_nlen):0){
+       if(eq(c->name,c->nlen,cl->cp[cc->a].utf,cl->cp[cc->a].ulen))ok=1;
+       for(int i=0;i<c->iface_count;i++)if(eq(c->iface_names[i],c->iface_nlens[i],cl->cp[cc->a].utf,cl->cp[cc->a].ulen))ok=1;
+     }
+     if(!find_class(cl->cp[cc->a].utf,cl->cp[cc->a].ulen))ok=o?1:0;
+     if(op==0xc1)stack[sp-1]=ok;
+     else if(o&&!ok)raise_named("java/lang/ClassCastException");
+     break;}
+   case 0xaa: {uint32_t base=pc-1; while(pc%4)pc++;
+     int32_t def=(int32_t)rd32(code+pc); int32_t lo=(int32_t)rd32(code+pc+4); int32_t hi=(int32_t)rd32(code+pc+8);
+     int64_t v=stack[--sp];
+     if(v<lo||v>hi)pc=base+def; else pc=base+(int32_t)rd32(code+pc+12+4*(v-lo));
+     break;}
+   case 0xab: {uint32_t base=pc-1; while(pc%4)pc++;
+     int32_t def=(int32_t)rd32(code+pc); int32_t npairs=(int32_t)rd32(code+pc+4);
+     int64_t v=stack[--sp]; int found=0;
+     for(int i=0;i<npairs;i++)if((int32_t)rd32(code+pc+8+8*i)==v){pc=base+(int32_t)rd32(code+pc+12+8*i);found=1;break;}
+     if(!found)pc=base+def;
+     break;}
+   case 0x0b: case 0x0c: case 0x0d: {float f=op-0x0b;int32_t b;__builtin_memcpy(&b,&f,4);stack[sp++]=b;break;}
+   case 0x0e: case 0x0f: {double d=op-0x0e;int64_t b;__builtin_memcpy(&b,&d,8);stack[sp++]=b;break;}
+   case 0x17: case 0x18: stack[sp++]=locals[code[pc++]];break;
+   case 0x22: case 0x23: case 0x24: case 0x25: stack[sp++]=locals[op-0x22];break;
+   case 0x26: case 0x27: case 0x28: case 0x29: stack[sp++]=locals[op-0x26];break;
+   case 0x38: case 0x39: locals[code[pc++]]=stack[--sp];break;
+   case 0x43: case 0x44: case 0x45: case 0x46: locals[op-0x43]=stack[--sp];break;
+   case 0x47: case 0x48: case 0x49: case 0x4a: locals[op-0x47]=stack[--sp];break;
+   case 0x62: case 0x66: case 0x6a: case 0x6e: {int32_t bb=stack[--sp];int32_t aa=stack[--sp];float a,b,r;__builtin_memcpy(&a,&aa,4);__builtin_memcpy(&b,&bb,4);
+     r=op==0x62?a+b:op==0x66?a-b:op==0x6a?a*b:a/b;int32_t out;__builtin_memcpy(&out,&r,4);stack[sp++]=out;break;}
+   case 0x63: case 0x67: case 0x6b: case 0x6f: {int64_t bb=stack[--sp];int64_t aa=stack[--sp];double a,b,r;__builtin_memcpy(&a,&aa,8);__builtin_memcpy(&b,&bb,8);
+     r=op==0x63?a+b:op==0x67?a-b:op==0x6b?a*b:a/b;int64_t out;__builtin_memcpy(&out,&r,8);stack[sp++]=out;break;}
+   case 0x86: {float f=(float)stack[--sp];int32_t b;__builtin_memcpy(&b,&f,4);stack[sp++]=b;break;}
+   case 0x87: {double d=(double)stack[--sp];int64_t b;__builtin_memcpy(&b,&d,8);stack[sp++]=b;break;}
+   case 0x8b: {int32_t bb=stack[--sp];float f;__builtin_memcpy(&f,&bb,4);stack[sp++]=(int64_t)f;break;}
+   case 0x8e: {int64_t bb=stack[--sp];double d;__builtin_memcpy(&d,&bb,8);stack[sp++]=(int64_t)d;break;}
+   case 0x8d: {int32_t bb=stack[--sp];float f;__builtin_memcpy(&f,&bb,4);double d=f;int64_t b;__builtin_memcpy(&b,&d,8);stack[sp++]=b;break;}
+   case 0x90: {int64_t bb=stack[--sp];double d;__builtin_memcpy(&d,&bb,8);float f=(float)d;int32_t b;__builtin_memcpy(&b,&f,4);stack[sp++]=b;break;}
+   case 0xae: case 0xaf: {int64_t r=stack[--sp];frame_chain=frame.next;return r;}
+   case 0x95: case 0x96: {int32_t bb=stack[--sp];int32_t aa=stack[--sp];float a,b;__builtin_memcpy(&a,&aa,4);__builtin_memcpy(&b,&bb,4);
+     stack[sp++]=a<b?-1:a>b?1:0;break;}
+   case 0x97: case 0x98: {int64_t bb=stack[--sp];int64_t aa=stack[--sp];double a,b;__builtin_memcpy(&a,&aa,8);__builtin_memcpy(&b,&bb,8);
+     stack[sp++]=a<b?-1:a>b?1:0;break;}
+   case 0x00: break;
+   case 0x7e: sp--;stack[sp-1]&=stack[sp];break;
+   case 0x80: sp--;stack[sp-1]|=stack[sp];break;
+   case 0x82: sp--;stack[sp-1]^=stack[sp];break;
+   case 0x78: sp--;stack[sp-1]=(int32_t)stack[sp-1]<<(stack[sp]&31);break;
+   case 0x7a: sp--;stack[sp-1]=(int32_t)stack[sp-1]>>(stack[sp]&31);break;
+   case 0x7c: sp--;stack[sp-1]=(uint32_t)stack[sp-1]>>(stack[sp]&31);break;
+   case 0x09: stack[sp++]=0;break;
+   case 0x0a: stack[sp++]=1;break;
+   case 0x58: sp-=2;break;
+   case 0x5a: {int64_t a=stack[sp-1],b=stack[sp-2];stack[sp-1]=b;stack[sp]=a;stack[sp-2]=a;sp++;break;}
+   case 0x5b: {int64_t a=stack[sp-1],b=stack[sp-2],c=stack[sp-3];stack[sp-1]=b;stack[sp]=a;stack[sp-2]=c;stack[sp-3]=a;sp++;break;}
+   case 0xc4: {uint8_t sub=code[pc++];uint16_t idx=rd16(code+pc);pc+=2;
+     if(sub==0x84){locals[idx]+=(int16_t)rd16(code+pc);pc+=2;}
+     else if(sub==0x15||sub==0x16||sub==0x17||sub==0x18||sub==0x19)stack[sp++]=locals[idx];
+     else if(sub>=0x36&&sub<=0x3a)locals[idx]=stack[--sp];
+     else finish(17);
+     break;}
+   case 0xc5: {pc+=2;int dims=code[pc++];int64_t n=1;for(int i=0;i<dims;i++)n*=stack[--sp];
+     int64_t*a=alloc((n+1)*8);a[0]=n;stack[sp++]=(int64_t)(uintptr_t)(a+1);break;}
+   case 0xc8: {int32_t off=(int32_t)rd32(code+pc);pc=pc-1+off;break;}
+   case 0xba: {uint16_t ref=rd16(code+pc);pc+=4;
+     CP*r=&cl->cp[ref]; CP*nt=&cl->cp[r->b];
+     const uint8_t*desc=cl->cp[nt->b].utf;uint16_t dlen=cl->cp[nt->b].ulen;
+     int na=arg_count(desc,dlen);
+     int64_t iargs[16];for(int i=na-1;i>=0;i--)iargs[i]=stack[--sp];
+     uint16_t impl_cp=cl->boot_impl[r->a];
+     if(impl_cp&&cl->cp[impl_cp].tag==15){
+      CP*mh=&cl->cp[impl_cp]; CP*mr=&cl->cp[mh->b];
+      CP*mcc=&cl->cp[mr->a]; CP*mnt=&cl->cp[mr->b];
+      Object*o=alloc(sizeof(Object));
+      o->exc_name=(const uint8_t*)"lambda"; o->exc_nlen=6;
+      o->f[0]=(int64_t)(uintptr_t)make_string(cl->cp[mcc->a].utf,cl->cp[mcc->a].ulen);
+      o->f[1]=(int64_t)(uintptr_t)make_string(cl->cp[mnt->a].utf,cl->cp[mnt->a].ulen);
+      o->f[2]=(int64_t)(uintptr_t)make_string(cl->cp[mnt->b].utf,cl->cp[mnt->b].ulen);
+      int64_t*cap=alloc((na+1)*8);cap[0]=na;
+      for(int i=0;i<na;i++)cap[i+1]=iargs[i];
+      o->f[3]=(int64_t)(uintptr_t)(cap+1);o->f[4]=na;
+      stack[sp++]=(int64_t)(uintptr_t)o;break;
+     }
+     /* StringConcatFactory.makeConcatWithConstants: recipe with \x01 placeholders */
+     uint16_t recipe_cp=cl->boot_recipe[r->a];
+     CP*rc=&cl->cp[recipe_cp];
+     const uint8_t*recipe=0;uint16_t rlen=0;
+     if(rc->tag==8){recipe=cl->cp[rc->a].utf;rlen=cl->cp[rc->a].ulen;}
+     char out[1024];int oi=0;int ai=0;
+     if(recipe)for(int i=0;i<rlen&&oi<1000;i++){
+      if(recipe[i]==1&&ai<na){
+       int64_t v=iargs[ai++];
+       JString*j=(JString*)(uintptr_t)v;
+       if(j&&(uintptr_t)j>=(uintptr_t)arena&&(uintptr_t)j<(uintptr_t)arena+sizeof(arena)&&j->len>=0&&j->len<1024){
+        for(int k=0;k<j->len&&oi<1000;k++)out[oi++]=j->data[k];
+       } else {char nb[24];int np=0;fmt_int(nb,&np,v,0);
+        for(int k=0;k<np&&oi<1000;k++)out[oi++]=nb[k];}
+      } else if(recipe[i]!=2)out[oi++]=recipe[i];
+     }
+     stack[sp++]=(int64_t)(uintptr_t)rexx_from_buf(out,oi);
+     break;}
+   case 0xc6: {int64_t v=stack[--sp];int16_t off=(int16_t)rd16(code+pc);pc+=2;if(!v)pc=instr_pc+off;break;}
+   case 0xc7: {int64_t v=stack[--sp];int16_t off=(int16_t)rd16(code+pc);pc+=2;if(v)pc=instr_pc+off;break;}
+   case 0x14: {CP*e=&cl->cp[rd16(code+pc)];pc+=2;stack[sp++]=e->ival;break;}
+   case 0x5c: stack[sp]=stack[sp-2];stack[sp+1]=stack[sp-1];sp+=2;break;
+   case 0x5d: {int64_t a=stack[sp-1],b=stack[sp-2],c=stack[sp-3];stack[sp-3]=b;stack[sp-2]=a;stack[sp-1]=c;stack[sp]=b;stack[sp+1]=a;sp+=2;break;}
+   case 0x5e: {int64_t a=stack[sp-1],b=stack[sp-2],c=stack[sp-3],d=stack[sp-4];stack[sp-4]=b;stack[sp-3]=a;stack[sp-2]=d;stack[sp-1]=c;stack[sp]=b;stack[sp+1]=a;sp+=2;break;}
+   case 0x2f: case 0x30: case 0x31: case 0x32: case 0x33: case 0x34: case 0x35: {int64_t idx=stack[--sp];int64_t*a=(int64_t*)(uintptr_t)stack[--sp];stack[sp++]=(a&&idx>=0&&idx<a[-1])?a[idx]:0;break;}
+   case 0x50: case 0x51: case 0x52: case 0x53: case 0x54: case 0x55: case 0x56: {int64_t v=stack[--sp];int64_t idx=stack[--sp];int64_t*a=(int64_t*)(uintptr_t)stack[--sp];if(a&&idx>=0&&idx<a[-1])a[idx]=v;break;}
+   case 0xbd: {pc+=2;int64_t n=stack[--sp];int64_t*a=alloc((n+1)*8);a[0]=n;stack[sp++]=(int64_t)(uintptr_t)(a+1);break;}
+   case 0xc2: {monitor_enter(stack[--sp]);break;}
+   case 0xc3: {monitor_exit(stack[--sp]);
+     break;}
+   case 0x85: stack[sp-1]=(int64_t)(int32_t)stack[sp-1];break;
+   case 0x88: stack[sp-1]=(int64_t)(int32_t)stack[sp-1];break;
+   case 0x91: stack[sp-1]=(int8_t)stack[sp-1];break;
+   case 0x92: stack[sp-1]=(uint16_t)stack[sp-1];break;
+   case 0x93: stack[sp-1]=(int16_t)stack[sp-1];break;
+   case 0x94: {int64_t b=stack[--sp];int64_t a=stack[--sp];stack[sp++]=a<b?-1:a>b?1:0;break;}
+   case 0x61: case 0x65: case 0x69: case 0x6d: case 0x71: case 0x7f: case 0x83: case 0x81: {
+     int64_t b=stack[--sp];int64_t a=stack[--sp];int64_t r=0;
+     if(op==0x61)r=a+b;else if(op==0x65)r=a-b;else if(op==0x69)r=a*b;
+     else if(op==0x6d){if(!b){raise_named("java/lang/ArithmeticException");break;}r=a/b;}
+     else if(op==0x71){if(!b){raise_named("java/lang/ArithmeticException");break;}r=a%b;}
+     else if(op==0x7f)r=a&b;else if(op==0x83)r=a^b;else r=a|b;
+     stack[sp++]=r;break;}
+   case 0x75: stack[sp-1]=-stack[sp-1];break;
+   case 0x79: case 0x7b: case 0x7d: {int64_t b=stack[--sp]&63;int64_t a=stack[--sp];
+     stack[sp++]=op==0x79?a<<b:op==0x7b?a>>b:(int64_t)((uint64_t)a>>b);break;}
+   case 0x16: stack[sp++]=locals[code[pc++]];break;
+   case 0x1e: case 0x1f: case 0x20: case 0x21: stack[sp++]=locals[op-0x1e];break;
+   case 0x37: locals[code[pc++]]=stack[--sp];break;
+   case 0x3f: case 0x40: case 0x41: case 0x42: locals[op-0x3f]=stack[--sp];break;
+   case 0xad: {int64_t r=stack[--sp];frame_chain=frame.next;return r;}
+   default: sputs("bad opcode ");sputi(op);sputc('\n');finish(17);
+  }
+  if(pending_exc){int h=dispatch_exc(m,instr_pc,stack,&sp);
+   if(h<0){
+    sputs("  at ");for(int i=0;i<cl->nlen;i++)sputc(cl->name[i]);sputc('.');
+    for(int i=0;i<m->nlen;i++)sputc(m->name[i]);sputs(" pc=");sputi(instr_pc);sputc(10);
+    frame_chain=frame.next;return 0;}
+   pc=h;}
+ }
+}
+static Method* job(Class*cl,const char*name){
+ for(int i=0;i<cl->method_count;i++)if(eqs(cl->methods[i].name,cl->methods[i].nlen,name))return &cl->methods[i];
+ return 0;
+}
+
+/* DOWN/UP bank mode: same framing as ooRexx parent (UMIBNK01/UMIBRD01/
+   UMIWIRE1/UMIIN001/UMIOUT01). Source text: "method arg" e.g. "square 7".
+   Result: decimal string. */
+static volatile const uint8_t*const DOWN=(void*)0x100000000ULL;
+static volatile uint8_t*const UP=(void*)0x101000000ULL;
+static uint64_t bget(volatile const uint8_t*p,int n){uint64_t v=0;for(int i=n-1;i>=0;i--)v=(v<<8)|p[i];return v;}
+static void bput(volatile uint8_t*p,uint64_t v,int n){for(int i=0;i<n;i++){p[i]=v&0xff;v>>=8;}}
+static int beq(volatile const uint8_t*p,const char*s,int n){for(int i=0;i<n;i++)if(p[i]!=(uint8_t)s[i])return 0;return 1;}
+static void bcopy(volatile uint8_t*p,const char*s,int n){for(int i=0;i<n;i++)p[i]=s[i];}
+extern void irq0_handler(void);
+static uint64_t idt[256*2];
+static void timer_init(void){
+ uint64_t h=(uint64_t)irq0_handler;
+ for(int i=0;i<256;i++){
+  idt[i*2]=(h&0xffff)|((uint64_t)0x08<<16)|((uint64_t)0x8e<<40)|((h>>16&0xffff)<<48);
+  idt[i*2+1]=h>>32;
+ }
+ struct{uint16_t limit;uint64_t base;}__attribute__((packed)) idtr={sizeof(idt)-1,(uint64_t)idt};
+ __asm__ volatile("lidt %0"::"m"(idtr));
+ /* local APIC timer, periodic ~1ms (bus freq approx; exact rate unimportant) */
+ uint64_t apic_base;
+ __asm__ volatile("rdmsr":"=A"(apic_base):"c"(0x1b));
+ apic_base&=~0xfffull;
+ volatile uint32_t*apic=(volatile uint32_t*)(uintptr_t)apic_base;
+ apic[0xf0/4]=0x1ff;          /* SVR: enable, spurious vector 0xff */
+ apic[0x3e0/4]=0x3;          /* divide by 16 */
+ apic[0x320/4]=0x20020;      /* LVT timer periodic, vector 0x20 */
+ apic[0x380/4]=200000;       /* initial count */
+ __asm__ volatile("sti");
+}
+static void bank_mode(Class*jobs){
+ timer_init();
+ uint64_t gen=bget(DOWN+8,8);
+ bcopy(UP,"UMIBRD01",8); bput(UP+8,gen,8); bput(UP+16,1,8);
+ uint64_t inv=0;
+ const volatile uint8_t*frame=DOWN+2097152;
+ /* Parent pokes the sequence word last, byte by byte; a nonzero read can
+    be a partial word (Claude REQ-00011989: byte 2 zeroed). Require the
+    sequence to match the frame generation/invocation before proceeding. */
+ for(;;){
+  inv=bget(DOWN+4096,8);
+  if(inv&&beq(frame,"UMIIN001",8)&&bget(frame+8,8)==inv&&bget(frame+16,8)==inv)break;
+  __asm__ volatile("hlt");
+ }
+ if(!beq(frame,"UMIIN001",8))finish(17);
+ uint32_t slen=bget(frame+32,4);
+ uint32_t alen=bget(frame+36,4);
+ char name[64]; int64_t arg=0; int has_arg=0; Method*m=0;
+ uint32_t slot_count=bget(frame+40,4);
+ const volatile uint8_t*slotp=frame+48+slen+alen;
+ int slot_class_done=0;
+ for(uint32_t si=0;si<slot_count;si++){
+  uint32_t sid=bget(slotp,4), nlen=bget(slotp+4,4), cap=bget(slotp+8,4), clen=bget(slotp+12,4);
+  (void)sid;(void)cap;
+  const volatile uint8_t*content=slotp+16+nlen;
+  if(clen>=4&&content[0]==0xca&&content[1]==0xfe&&content[2]==0xba&&content[3]==0xbe){
+   static uint8_t slotpool[4*1024*1024]; static size_t slotpool_used;
+   if(clen>sizeof(slotpool)-slotpool_used)finish(17);
+   uint8_t*slotbuf=&slotpool[slotpool_used]; slotpool_used+=clen;
+   for(uint32_t i=0;i<clen;i++)slotbuf[i]=content[i];
+   char stext[128]; if(slen>=sizeof(stext))finish(17);
+   for(uint32_t i=0;i<slen;i++)stext[i]=frame[48+i]; stext[slen]=0;
+   arg=0; has_arg=0;
+   int ni=0; while(stext[ni]&&stext[ni]!=' '&&ni<63){name[ni]=stext[ni];ni++;} name[ni]=0;
+   if(stext[ni]==' '){has_arg=1;int i=ni+1,neg=0;if(stext[i]=='-'){neg=1;i++;}while(stext[i]>='0'&&stext[i]<='9'){arg=arg*10+(stext[i]-'0');i++;}if(neg)arg=-arg;}
+   Class*jobclass=parse(slotbuf); 
+   if(!m)m=job(jobclass,name);
+   slot_class_done=1;
+  }
+  slotp+=16+nlen+clen;
+ }
+ if(slot_class_done){ /* m set */ }
+ else if(slen>=4&&frame[48]==0xca&&frame[49]==0xfe&&frame[50]==0xba&&frame[51]==0xbe){
+  /* Job brings its own code: src = class bytes, arg = "method arg" */
+  static uint8_t classbuf[65536];
+  if(slen>sizeof(classbuf))finish(17);
+  for(uint32_t i=0;i<slen;i++)classbuf[i]=frame[48+i];
+  char atext[128]; if(alen>=sizeof(atext))finish(17);
+  for(uint32_t i=0;i<alen;i++)atext[i]=frame[48+slen+i]; atext[alen]=0;
+  int ni=0; while(atext[ni]&&atext[ni]!=' '&&ni<63){name[ni]=atext[ni];ni++;} name[ni]=0;
+  if(atext[ni]==' '){has_arg=1;int i=ni+1,neg=0;if(atext[i]=='-'){neg=1;i++;}while(atext[i]>='0'&&atext[i]<='9'){arg=arg*10+(atext[i]-'0');i++;}if(neg)arg=-arg;}
+  Class*jobclass=parse(classbuf);
+  m=job(jobclass,name); if(!m)finish(17);
+ } else {
+  char src[128]; if(slen>=sizeof(src))finish(17);
+  for(uint32_t i=0;i<slen;i++)src[i]=frame[48+i]; src[slen]=0;
+  int ni=0; while(src[ni]&&src[ni]!=' '&&ni<63){name[ni]=src[ni];ni++;} name[ni]=0;
+  if(src[ni]==' '){has_arg=1;int i=ni+1,neg=0;if(src[i]=='-'){neg=1;i++;}while(src[i]>='0'&&src[i]<='9'){arg=arg*10+(src[i]-'0');i++;}if(neg)arg=-arg;}
+  m=job(jobs,name); if(!m)finish(17);
+ }
+ int64_t result=invoke(m,&arg,has_arg?1:0);
+ if(pending_exc){Object*o=(Object*)pending_exc;sputs("UNCAUGHT ");
+  if(o->exc_name)for(int i=0;i<o->exc_nlen;i++)sputc(o->exc_name[i]);
+  else if(o->cls)for(int i=0;i<o->cls->nlen;i++)sputc(o->cls->name[i]);
+  sputc(10);}
+ char rbuf[24]; int ri=0; int64_t rn=result;
+ if(rn<0){rbuf[ri++]='-';rn=-rn;}
+ char tmp[24]; int ti=0; if(!rn)tmp[ti++]='0'; while(rn){tmp[ti++]='0'+rn%10;rn/=10;}
+ while(ti)rbuf[ri++]=tmp[--ti];
+ volatile uint8_t*out=UP+2097152;
+ bcopy(out,"UMIOUT01",8); bput(out+8,gen,8); bput(out+16,inv,8);
+ bput(out+24,0,4); bput(out+28,(uint32_t)result,4);
+ bput(out+32,ri,4); bput(out+36,1,4); bput(out+40,loglen,4); bput(out+44,0,4);
+ for(int i=0;i<16;i++)out[48+i]=0;
+ for(int i=0;i<ri;i++)out[64+i]=rbuf[i];
+ for(int i=0;i<loglen;i++)out[64+ri+i]=logbuf[i];
+ uint32_t total=64+ri+loglen;
+ bcopy(UP+8192,"UMIWIRE1",8); bput(UP+8192+8,total,4); bput(UP+8192+12,0,4);
+ bput(UP+4096,gen,8); bput(UP+4104,inv,8); bput(UP+4112,gen,8); bput(UP+4120,16,4);
+ for(int i=0;i<36;i++)UP[4124+i]=0;
+ finish(16);
+}
+
+void guest_main(uint32_t magic){
+ outb(0x3f9,0);outb(0x3fb,0x80);outb(0x3f8,1);outb(0x3f9,0);outb(0x3fb,3);outb(0x3fa,0xc7);outb(0x3fc,0x0b);
+ if(magic!=0x2badb002)finish(17);
+ parse(counter_class); parse(fastcounter_class); parse(boom_class);
+ Class*jobs=parse(jobs_class);
+ if(beq(DOWN,"UMIBNK01",8))bank_mode(jobs);
+ sputs("JVMRDY01\n");
+ struct{const char*name;int64_t arg;int nargs;int64_t expect;} tests[]={
+  {"square",7,1,49},{"sum",10,1,55},{"fib",15,1,610},{"arraySum",10,1,285},
+  {"run",0,0,49},{"greet",0,0,8},{"caught",0,0,42},{"caughtNested",0,0,43},
+  {"divZero",0,0,71},{"arrayOob",0,0,88},{"fast",0,0,42},{"churn",20000,1,20000}};
+ int pass=0;
+ for(int i=0;i<12;i++){int64_t r=invoke(job(jobs,tests[i].name),&tests[i].arg,tests[i].nargs);
+  sputs(tests[i].name);sputc('=');sputi(r);sputc('\n');
+  if(r==tests[i].expect&&!pending_exc)pass++;}
+ JString*shout=(JString*)(uintptr_t)invoke(job(jobs,"shout"),0,0);
+ sputs("shout=");for(int i=0;i<shout->len;i++)sputc(shout->data[i]);sputc('\n');
+ if(shout->len==8&&shout->data[0]=='u'&&shout->data[7]=='a')pass++;
+ sputs("arena_used=");sputi(arena_used);sputs(" gc_count=");sputi(gc_count);sputs(" gc_reclaimed=");sputi(gc_reclaimed);sputc('\n'); if(gc_count>0)pass++;
+ finish(pass==14?16:17);
+}
