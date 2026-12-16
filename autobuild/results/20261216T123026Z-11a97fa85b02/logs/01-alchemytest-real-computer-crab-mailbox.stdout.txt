@@ -1,0 +1,78 @@
+run_tests: packages from /home/hc3/alchemy-autobuild/repo/packages, ooRexx /opt/oorexx-5.3.0-beta-17d0d8c/bin/rexx, working copy /tmp/alchemytest-test.EgbszT
+== test_module_version
+PASS ATREPORT module_version 0.1.3 module_lastChanged 2026-12-16
+PASS ATCATALOGUE module_version 0.1.3 module_lastChanged 2026-12-16
+PASS ATCOMPUTER module_version 0.1.3 module_lastChanged 2026-12-16
+PASS ATREADER module_version 0.1.3 module_lastChanged 2026-12-16
+PASS ATPREFLIGHT module_version 0.1.3 module_lastChanged 2026-12-16
+PASS ATRULES module_version 0.1.3 module_lastChanged 2026-12-16
+PASS ATRUNNER module_version 0.1.3 module_lastChanged 2026-12-16
+module version tests: 7 passed, 0 failed
+== test_alchemytest
+PASS kit: Boston Crab compiled
+PASS register.rex: clock registered (uptime, repeat-readonly)
+PASS register.rex: spare registered (uptime, repeat-readonly, not catalogued)
+PASS register.rex: suite registered (sh pass.sh, manual: a real test job dev11 cannot pre-authorise)
+PASS register.rex: "no" stops before approval, nothing registered
+PASS register.rex: kitsuite granted preauthorised on Computer dev12 (--cwd and --pin-tree passed through)
+PASS register.rex on Computer dev11: stops before the draft ("needs Computer dev12"), nothing registered
+PASS register.rex --catalogue: the job registered and its line added
+PASS structured RUN JOB clock: PASS
+PASS the report has all six sections, in order
+PASS the report carries the credits
+PASS pre-flight names the disk space at every location
+PASS Computer ran it under its policy, with a run id
+PASS what came out: status, rc and stdout
+PASS cleanup says what was kept and whose
+PASS free text via Boston Crab: PASS
+PASS free text: the story folder is removed and the report says so
+PASS an issuer not on the list: REFUSED by ROE-ISSUER, with a full report
+PASS a thank-you still gets a full report, and nothing runs
+PASS a manual-policy job: REFUSED by ROE-PREAUTH
+PASS pre-flight saw the working folder and the pinned file
+PASS if the rules let a manual job through, Computer previews and ALCHEMYTEST does NOT confirm
+PASS Computer has no run of suite at all
+PASS "do not run": NOTED, nothing run
+PASS LIST: catalogue with Computer's policies
+PASS registered and pre-authorised but not catalogued: REFUSED by ROE-CATALOGUE
+PASS a name that is not a Computer name: REFUSED by ROE-NAME
+PASS a plan: refused (ALCHEMYTEST v0.1 runs jobs; a granted plan is Tom's to run)
+PASS two jobs in one order: clarification, nothing run
+PASS --check-catalogue: every proper name reads as its own entry
+PASS --check-catalogue catches names Boston Crab merges (exit 1, BAD named)
+PASS a merged name never runs the wrong job: clarification, nothing run
+PASS --check-catalogue without Boston Crab: a NOTE, names checked as structured orders, exit 0
+PASS an empty catalogue says which file and how to fill it
+PASS kitsuite (preauthorised, dev12): PASS with the grant, a VALID binding and the caller label
+PASS pre-flight names Computer's pins and says the job's own checks apply beyond them
+PASS Computer's receipt records the caller "ALCHEMYTEST REQ-40"
+PASS the test wrote under its working folder, not in the pinned kit
+PASS a file added to the pinned kit: REFUSED by ROE-PREAUTH, the binding change named in pre-flight
+PASS a failing test: FAIL with the stdout tail
+PASS Computer says JOB_ALREADY_RUNNING: REFUSED, with the reason, nothing run
+PASS Computer says POLICY_BINDING_CHANGED: REFUSED, Tom grants again
+PASS a timeout: INCOMPLETE
+PASS a remote (sshnode) job runs exactly like a local one: PASS
+PASS remote pre-flight asks Computer for the node's disk, never an SSH of its own
+PASS a missing folder and pinned file: REFUSED by ROE-REQUIREMENTS, each named
+PASS low disk: REFUSED by ROE-DISK, the space named
+PASS one pass exits 0
+PASS REQ-A1 answered with a SLAM report and marked read
+PASS REQ-A2 answered with a SLAM report and marked read
+PASS REQ-A3 answered with a SLAM report and marked read
+PASS REQ-A4 answered with a SLAM report and marked read
+PASS REQ-A5 answered with a SLAM report and marked read
+PASS REQ-A6 answered with a SLAM report and marked read
+PASS REQ-A7 answered with a SLAM report and marked read
+PASS REQ-A8 (to CLAUDE), REQ-A10 (already read), REQ-A11 (its own) untouched
+PASS REQ-A9 (already answered) marked read, not answered or run again
+PASS the token never reaches a log or the store
+FAIL a second ALCHEMYTEST on the same store (live pid) is refused, exit 3
+PASS --check-catalogue works while another ALCHEMYTEST holds the lock (it runs nothing)
+PASS a dead owner's lock is taken over, and released after
+PASS SIGINT: "stopped by the operator", lock released
+PASS SIGTERM: "stopped by the operator", lock released
+PASS a running runner reads the catalogue again: a job added after start runs (PASS)
+PASS token mode 644: stop, exit 2, no mailbox call
+64 passed, 1 failed
+run_tests: FAIL
