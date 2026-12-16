@@ -1,0 +1,23 @@
+engine: rexxos_umi_ga 0.1-dev2 ga_core scalar
+== stage 1: numerics -- the engine's unit, cos2pi and exp against the model, bit for bit
+== stage 1: numerics -- accuracy against long-double libm (reported; the contract defines the bits)
+   cos2pi: max |error| 1.637e-16 over 200000 inputs (one ulp of 1.0 is 2.2e-16)
+   exp:    max error 1.091 ulp over 200000 inputs in [-700, 1]
+== stage 1: known answers through whole jobs (generation 0 only; supplied populations)
+   ACKLEY(0) = 0x1p-51 (contract arithmetic; e^1 by the contract's exp)
+== stage 1: operators -- every combination, engine = model, outputs within type and bounds
+   25 genome/crossover/mutation combinations x 20 jobs
+== stage 3: dev2 refusals (each against the model too; none leaves output)
+== stage 1: differential, 3000 random valid dev2 jobs across every type, operator and benchmark
+   3000 of 3000 completed (ONEMAX 421, SPHERE 433, ROSENBROCK 415, RASTRIGIN 433, ACKLEY 431, TSP 431, KNAPSACK 436); the rest refused identically
+== stage 3: differential fuzz, 6000 corrupted dev2 inputs
+   5185 of 6000 corrupted inputs refused, the rest ran; engine and model agree on every one
+== stage 2: optimisation quality (reported, separate from correctness)
+   SPHERE L=10 [-5.12, 5.12]          P=100, 300 generations: 10/10 seeds reach <= 0.01; mean best 7.526e-07
+   ROSENBROCK L=5 [-2.048, 2.048]     P=100, 1500 generations: 10/10 seeds reach <= 1; mean best 0.05573
+   RASTRIGIN L=5 [-5.12, 5.12]        P=100, 600 generations: 4/10 seeds reach <= 2; mean best 2.885
+   ACKLEY L=10 [-32.768, 32.768]      P=100, 600 generations: 3/10 seeds reach <= 0.5; mean best 3.082
+   TSP circle n=16: optimum 6240
+   TSP circle n=16, OX1 + inversion, P=150, 800 generations: 10/10 seeds find the optimum; mean best 6240.0
+   KNAPSACK n=40 (capacity half the weight), P=150, 400 generations: 6/10 seeds reach the DP optimum; mean gap 0.09%
+RESULT pass=15915 fail=0

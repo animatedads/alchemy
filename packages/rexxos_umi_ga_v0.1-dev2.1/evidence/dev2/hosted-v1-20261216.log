@@ -1,0 +1,14 @@
+engine: rexxos_umi_ga 0.1-dev2 ga_core scalar
+== stage 1: random generator known answers
+== stage 1: operators
+== stage 1: a OneMax job, engine against the independent model
+== stage 1: exact deterministic replay
+== stage 1: population codec round trip and genome bounds
+== stage 3: refusals (each against the model too; none leaves output)
+== stage 1: differential, 1500 random valid jobs
+   1500 of 1500 random jobs completed; the rest refused identically
+== stage 3: differential fuzz, 4000 corrupted inputs
+   3425 of 4000 corrupted inputs refused, the rest ran; engine and model agree on every one
+== stage 2: optimisation quality (OneMax; reported, separate from correctness)
+   OneMax L=512 P=200 tournament 3, single-point, 2 elites: 10/10 seeds reach 512; mean 192 generations
+RESULT pass=11170 fail=0

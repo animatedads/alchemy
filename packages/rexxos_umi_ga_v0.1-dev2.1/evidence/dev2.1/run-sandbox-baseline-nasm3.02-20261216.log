@@ -1,0 +1,393 @@
+nasm: 220 relocations announced (build/nasm-relocations.log), each to be verified at link
+guest: build/ga_umi.bin 20320 bytes, entry 0x0000000000400010, image end 0x000000000048d5da, arena 0x800000-0x2000000
+engine: ga_core.o text 12164 bytes
+rexxos_umi_ga build report 20261216T123423Z
+nasm:    NASM version 3.02 compiled on Dec 15 2026
+c++:     g++ (Ubuntu 13.3.0-6ubuntu2~24.04.1) 13.3.0
+as:      GNU assembler (GNU Binutils for Ubuntu) 2.42
+ld:      GNU ld (GNU Binutils for Ubuntu) 2.42
+objcopy: GNU objcopy (GNU Binutils for Ubuntu) 2.42
+object          .text  .rodata*  .data   .bss
+boot              259       38      0  540672
+ga_guest         2698     2357      0   17882
+ga_core         12164      448      0       0
+ga_envelope       223        0      0       0
+envelope         1798      247      0       0
+image   build/ga_umi.bin 20320 bytes
+hosted: build/ga_test build/ga_host
+native: build/ga_native_umi
+== link qualification
+20261216T12:34:25.295816 INFO link qualification: boot, ga_guest, ga_core, ga_envelope, envelope -> ga_umi.elf64 at 0x400000
+20261216T12:34:25.328636 INFO boot.o: 17 relocations listed, 17 verified (14 32 1 32S 1 PC32 1 PLT32), 0 in discarded sections, 0 failed
+20261216T12:34:25.338352 INFO ga_guest.o: 164 relocations listed, 164 verified (22 64 142 PC32), 0 in discarded sections, 0 failed
+20261216T12:34:25.348587 INFO ga_core.o: 56 relocations listed, 56 verified (56 PC32), 0 in discarded sections, 0 failed
+20261216T12:34:25.355596 INFO ga_envelope.o: 2 relocations listed, 1 verified (1 PLT32), 1 in discarded sections, 0 failed
+20261216T12:34:25.404515 INFO envelope.o: 24 relocations listed, 19 verified (2 32 1 32S 16 64), 5 in discarded sections, 0 failed
+20261216T12:34:25.405094 INFO PASS NASM announced 0 absolute and 56 relative section-crossing relocations in ga_core.asm; all 56 verified in the linked image
+20261216T12:34:25.405164 INFO PASS NASM announced 22 absolute and 142 relative section-crossing relocations in ga_guest.asm; all 164 verified in the linked image
+20261216T12:34:25.418515 INFO PASS self-test: a one-byte corruption of a relocated field is detected
+20261216T12:34:25.418607 INFO RESULT relocations verified=257 discarded=6 failures=0
+== hosted qualification
+engine: rexxos_umi_ga 0.1-dev2 ga_core scalar
+== stage 1: random generator known answers
+== stage 1: operators
+== stage 1: a OneMax job, engine against the independent model
+== stage 1: exact deterministic replay
+== stage 1: population codec round trip and genome bounds
+== stage 3: refusals (each against the model too; none leaves output)
+== stage 1: differential, 1500 random valid jobs
+   1500 of 1500 random jobs completed; the rest refused identically
+== stage 3: differential fuzz, 4000 corrupted inputs
+   3425 of 4000 corrupted inputs refused, the rest ran; engine and model agree on every one
+== stage 2: optimisation quality (OneMax; reported, separate from correctness)
+   OneMax L=512 P=200 tournament 3, single-point, 2 elites: 10/10 seeds reach 512; mean 192 generations
+RESULT pass=11170 fail=0
+engine: rexxos_umi_ga 0.1-dev2 ga_core scalar
+== stage 1: numerics -- the engine's unit, cos2pi and exp against the model, bit for bit
+== stage 1: numerics -- accuracy against long-double libm (reported; the contract defines the bits)
+   cos2pi: max |error| 1.637e-16 over 200000 inputs (one ulp of 1.0 is 2.2e-16)
+   exp:    max error 1.091 ulp over 200000 inputs in [-700, 1]
+== stage 1: known answers through whole jobs (generation 0 only; supplied populations)
+   ACKLEY(0) = 0x1p-51 (contract arithmetic; e^1 by the contract's exp)
+== stage 1: operators -- every combination, engine = model, outputs within type and bounds
+   25 genome/crossover/mutation combinations x 20 jobs
+== stage 3: dev2 refusals (each against the model too; none leaves output)
+== stage 1: differential, 3000 random valid dev2 jobs across every type, operator and benchmark
+   3000 of 3000 completed (ONEMAX 421, SPHERE 433, ROSENBROCK 415, RASTRIGIN 433, ACKLEY 431, TSP 431, KNAPSACK 436); the rest refused identically
+== stage 3: differential fuzz, 6000 corrupted dev2 inputs
+   5185 of 6000 corrupted inputs refused, the rest ran; engine and model agree on every one
+== stage 2: optimisation quality (reported, separate from correctness)
+   SPHERE L=10 [-5.12, 5.12]          P=100, 300 generations: 10/10 seeds reach <= 0.01; mean best 7.526e-07
+   ROSENBROCK L=5 [-2.048, 2.048]     P=100, 1500 generations: 10/10 seeds reach <= 1; mean best 0.05573
+   RASTRIGIN L=5 [-5.12, 5.12]        P=100, 600 generations: 4/10 seeds reach <= 2; mean best 2.885
+   ACKLEY L=10 [-32.768, 32.768]      P=100, 600 generations: 3/10 seeds reach <= 0.5; mean best 3.082
+   TSP circle n=16: optimum 6240
+   TSP circle n=16, OX1 + inversion, P=150, 800 generations: 10/10 seeds find the optimum; mean best 6240.0
+   KNAPSACK n=40 (capacity half the weight), P=150, 400 generations: 6/10 seeds reach the DP optimum; mean gap 0.09%
+RESULT pass=15915 fail=0
+PASS 7 built-in fitness identities in src/ga_guest.asm match SHA-256 on the Foreign Runtime
+PASS 7 built-in fitness identities in tests/host/ga_native_umi.c match SHA-256 on the Foreign Runtime
+== µMI qualification
+baseline: /home/claude/baseline/umi-baseline-2026-12-15
+OK   BASELINE.md
+OK   REPORT.md
+OK   qemu-umi/build-qemu-umi.sh
+OK   qemu-umi/qemu-umi
+OK   qemu-umi/umi.mak
+OK   umi-bios/build-umi-bios.sh
+OK   umi-bios/umi-bios.S
+OK   umi-bios/umi-bios.bin
+OK   umi-bios/umi-bios.ld
+9 files, 0 mismatched (SHA-256 on the Foreign Runtime: foreign.openssl.crypto)
+PASS BIOS 3 pin, digested on the Foreign Runtime
+20261216T12:35:18.077485 INFO rexxos_umi_ga 0.1-dev2.1 qualification; GaJob 0.1-dev2
+20261216T12:35:18.087895 INFO PASS built-in fitness identity GA.ACKLEY 8f7f193e..., digested by crypto on the Foreign Runtime (foreign.openssl.crypto, evidence checked)
+20261216T12:35:18.088103 INFO PASS built-in fitness identity GA.KNAPSACK 7a366ae6..., digested by crypto on the Foreign Runtime (foreign.openssl.crypto, evidence checked)
+20261216T12:35:18.088211 INFO PASS built-in fitness identity GA.ONEMAX 66951bc8..., digested by crypto on the Foreign Runtime (foreign.openssl.crypto, evidence checked)
+20261216T12:35:18.088318 INFO PASS built-in fitness identity GA.RASTRIGIN ab6f2ca1..., digested by crypto on the Foreign Runtime (foreign.openssl.crypto, evidence checked)
+20261216T12:35:18.088419 INFO PASS built-in fitness identity GA.ROSENBROCK 3190bfb3..., digested by crypto on the Foreign Runtime (foreign.openssl.crypto, evidence checked)
+20261216T12:35:18.088522 INFO PASS built-in fitness identity GA.SPHERE 16a9dbe9..., digested by crypto on the Foreign Runtime (foreign.openssl.crypto, evidence checked)
+20261216T12:35:18.088622 INFO PASS built-in fitness identity GA.TSP 0e652155..., digested by crypto on the Foreign Runtime (foreign.openssl.crypto, evidence checked)
+20261216T12:35:18.591517 INFO platform: frozen baseline umi-baseline-2026-12-15: qemu-umi 8.2.2 (42cb9003...), BIOS 3 (724353a4...); host TSC 2300.0 MHz (calibrated against CLOCK_MONOTONIC_RAW); polling every 1 ms
+20261216T12:35:18.598617 INFO host clock: clocksource tsc (available: tsc kvm-clock); CPU constant_tsc nonstop_tsc tsc_known_freq no-tsc_reliable
+20261216T12:35:18.598716 INFO ==== column native
+20261216T12:35:18.656430 INFO PASS native: the GA personality reported READY (boot-to-READY 51 ms)
+20261216T12:35:18.656575 INFO PASS native: readiness in UP: the witness's line, then the personality line with wait=sleep
+20261216T12:35:20.664959 INFO PASS native: idle CPU after READY 1.5% of one CPU over 2.00 s (the guest halts; dev1 spun at about 100%)
+20261216T12:35:20.665199 INFO native run 1: OneMax P=100 L=256, 50 generations, population returned
+20261216T12:35:20.669688 INFO PASS native run 1 OK: GA COMPLETED termination=1 generations=50 evaluations=5000
+20261216T12:35:20.670895 INFO PASS native run 1: steps = the generations in GA.STATUS
+20261216T12:35:20.690153 INFO PASS native run 1: output byte-identical to the host engine and the C model (7616 bytes)
+20261216T12:35:20.690667 INFO PASS native run 1: and digest-identical (SHA-256 on the Foreign Runtime)
+20261216T12:35:20.690787 INFO native run 2: a refused configuration (P=1)
+20261216T12:35:20.694769 INFO PASS native run 2 REFUSED: GA REFUSED reason=3 INVALID_CONFIGURATION detail=80
+20261216T12:35:20.694928 INFO PASS native: the refused job cleared Bulk OUT
+20261216T12:35:20.695032 INFO native run 3: an unknown entry
+20261216T12:35:20.697950 INFO PASS native run 3 REFUSED: GA REFUSED reason=8 INVALID_EXECUTABLE_MODULE detail=0 entry
+20261216T12:35:20.698080 INFO native run 4: a package that is not the built-in fitness
+20261216T12:35:20.700982 INFO PASS native run 4 REFUSED: GA REFUSED reason=8 INVALID_EXECUTABLE_MODULE detail=1 pkg_sha256
+20261216T12:35:20.701081 INFO native run 5: a malformed envelope (duplicate key)
+20261216T12:35:20.704024 INFO PASS native run 5 REFUSED: GA REFUSED envelope (umi_mail::parse)
+20261216T12:35:20.704227 INFO native run 6: op=LOAD
+20261216T12:35:20.705936 INFO PASS native run 6 REFUSED: GA REFUSED reason=20 UNSUPPORTED_IN_THIS_RELEASE detail=0 LOAD (external fitness modules are not in this release)
+20261216T12:35:20.706051 INFO native run 7: OneMax P=200 L=512 to the optimum
+20261216T12:35:20.736016 INFO PASS native run 7 OK: GA COMPLETED termination=4 generations=195 evaluations=38810
+20261216T12:35:20.741414 INFO PASS native run 7: steps = the generations in GA.STATUS
+20261216T12:35:20.950149 INFO PASS native run 7: output byte-identical to the host engine and the C model (360 bytes)
+20261216T12:35:20.951151 INFO PASS native run 7: and digest-identical (SHA-256 on the Foreign Runtime)
+20261216T12:35:20.951367 INFO PASS native: the optimum was reached: 195 generations, 38810 evaluations
+20261216T12:35:20.961730 INFO native run 8: run 1's population, in id order, supplied as the initial population
+20261216T12:35:20.963747 INFO PASS native run 8 OK: GA COMPLETED termination=1 generations=10 evaluations=1080
+20261216T12:35:20.963982 INFO PASS native run 8: steps = the generations in GA.STATUS
+20261216T12:35:20.972279 INFO PASS native run 8: output byte-identical to the host engine and the C model (5696 bytes)
+20261216T12:35:20.972613 INFO PASS native run 8: and digest-identical (SHA-256 on the Foreign Runtime)
+20261216T12:35:20.972686 INFO native run 9: run 1 again (exact replay)
+20261216T12:35:20.976935 INFO PASS native run 9 OK: GA COMPLETED termination=1 generations=50 evaluations=5000
+20261216T12:35:20.977647 INFO PASS native run 9: steps = the generations in GA.STATUS
+20261216T12:35:20.977699 INFO PASS native run 9: output byte-identical to the host engine and the C model (7616 bytes)
+20261216T12:35:20.978089 INFO PASS native run 9: and digest-identical (SHA-256 on the Foreign Runtime)
+20261216T12:35:20.978121 INFO PASS native: replay: run 9's output is byte-identical to run 1's
+20261216T12:35:20.978221 INFO native run 10: 2^24 x 2^24 bits (refused, never truncated)
+20261216T12:35:20.980935 INFO PASS native run 10 REFUSED: GA REFUSED reason=6 ARENA_EXHAUSTION detail=168
+20261216T12:35:20.981474 INFO native run 11: GA.SPHERE on doubles, L=10, P=100, 100 generations
+20261216T12:35:20.984930 INFO PASS native run 11 OK: GA COMPLETED termination=1 generations=100 evaluations=9900
+20261216T12:35:20.998942 INFO PASS native run 11: steps = the generations in GA.STATUS
+20261216T12:35:21.010374 INFO PASS native run 11: output byte-identical to the host engine and the C model (14864 bytes)
+20261216T12:35:21.010964 INFO PASS native run 11: and digest-identical (SHA-256 on the Foreign Runtime)
+20261216T12:35:21.023001 INFO PASS native: run 11 GA.SPHERE best fitness 0.000020205947969253280 (a double, decoded exactly)
+20261216T12:35:21.023533 INFO native run 12: GA.RASTRIGIN on doubles, L=5, P=100, 100 generations
+20261216T12:35:21.027696 INFO PASS native run 12 OK: GA COMPLETED termination=1 generations=100 evaluations=9900
+20261216T12:35:21.036199 INFO PASS native run 12: steps = the generations in GA.STATUS
+20261216T12:35:21.045681 INFO PASS native run 12: output byte-identical to the host engine and the C model (10824 bytes)
+20261216T12:35:21.050157 INFO PASS native run 12: and digest-identical (SHA-256 on the Foreign Runtime)
+20261216T12:35:21.058731 INFO PASS native: run 12 GA.RASTRIGIN best fitness 2.9850600605857096 (a double, decoded exactly)
+20261216T12:35:21.059415 INFO native run 13: GA.ROSENBROCK on doubles, L=5, P=100, 100 generations
+20261216T12:35:21.062982 INFO PASS native run 13 OK: GA COMPLETED termination=1 generations=100 evaluations=9900
+20261216T12:35:21.074449 INFO PASS native run 13: steps = the generations in GA.STATUS
+20261216T12:35:21.081989 INFO PASS native run 13: output byte-identical to the host engine and the C model (10824 bytes)
+20261216T12:35:21.082578 INFO PASS native run 13: and digest-identical (SHA-256 on the Foreign Runtime)
+20261216T12:35:21.094780 INFO PASS native: run 13 GA.ROSENBROCK best fitness 1.3873007781048381 (a double, decoded exactly)
+20261216T12:35:21.095398 INFO native run 14: GA.ACKLEY on doubles, L=10, P=100, 100 generations
+20261216T12:35:21.100171 INFO PASS native run 14 OK: GA COMPLETED termination=1 generations=100 evaluations=9900
+20261216T12:35:21.111148 INFO PASS native run 14: steps = the generations in GA.STATUS
+20261216T12:35:21.121791 INFO PASS native run 14: output byte-identical to the host engine and the C model (14864 bytes)
+20261216T12:35:21.122657 INFO PASS native run 14: and digest-identical (SHA-256 on the Foreign Runtime)
+20261216T12:35:21.133693 INFO PASS native: run 14 GA.ACKLEY best fitness 8.1019320247230588 (a double, decoded exactly)
+20261216T12:35:21.133897 INFO native run 15: SPHERE on i64, uniform crossover, integer perturbation
+20261216T12:35:21.137104 INFO PASS native run 15 OK: GA COMPLETED termination=1 generations=80 evaluations=7940
+20261216T12:35:21.138187 INFO PASS native run 15: steps = the generations in GA.STATUS
+20261216T12:35:21.145579 INFO PASS native run 15: output byte-identical to the host engine and the C model (4200 bytes)
+20261216T12:35:21.146020 INFO PASS native run 15: and digest-identical (SHA-256 on the Foreign Runtime)
+20261216T12:35:21.153525 INFO PASS native: run 15 best fitness 3 (an integer)
+20261216T12:35:21.154595 INFO native run 16: SPHERE on u64, two-point crossover, integer replacement
+20261216T12:35:21.158946 INFO PASS native run 16 OK: GA COMPLETED termination=1 generations=80 evaluations=7940
+20261216T12:35:21.159938 INFO PASS native run 16: steps = the generations in GA.STATUS
+20261216T12:35:21.167285 INFO PASS native run 16: output byte-identical to the host engine and the C model (12288 bytes)
+20261216T12:35:21.167752 INFO PASS native run 16: and digest-identical (SHA-256 on the Foreign Runtime)
+20261216T12:35:21.168068 INFO native run 17: TSP, 12 cities on a grid, OX1 + inversion, GA.REFERENCE
+20261216T12:35:21.175331 INFO PASS native run 17 OK: GA COMPLETED termination=1 generations=300 evaluations=35520
+20261216T12:35:21.183570 INFO PASS native run 17: steps = the generations in GA.STATUS
+20261216T12:35:21.202440 INFO PASS native run 17: output byte-identical to the host engine and the C model (28320 bytes)
+20261216T12:35:21.202998 INFO PASS native run 17: and digest-identical (SHA-256 on the Foreign Runtime)
+20261216T12:35:21.211401 INFO PASS native: run 17 best tour is a permutation of 0..11; length 120 (optimal 120)
+20261216T12:35:21.211921 INFO native run 18: KNAPSACK, 30 items, uniform crossover, GA.REFERENCE
+20261216T12:35:21.217035 INFO PASS native run 18 OK: GA COMPLETED termination=1 generations=200 evaluations=23720
+20261216T12:35:21.219582 INFO PASS native run 18: steps = the generations in GA.STATUS
+20261216T12:35:21.237727 INFO PASS native run 18: output byte-identical to the host engine and the C model (9904 bytes)
+20261216T12:35:21.238215 INFO PASS native run 18: and digest-identical (SHA-256 on the Foreign Runtime)
+20261216T12:35:21.253025 INFO PASS native: run 18 best value 694 (feasible)
+20261216T12:35:21.253617 INFO native run 19: GA.SPHERE with GA.ONEMAX's identity
+20261216T12:35:21.255479 INFO PASS native run 19 REFUSED: GA REFUSED reason=8 INVALID_EXECUTABLE_MODULE detail=1 pkg_sha256
+20261216T12:35:21.255660 INFO native run 20: GA.TSP without GA.REFERENCE
+20261216T12:35:21.258756 INFO PASS native run 20 REFUSED: GA REFUSED reason=2 MISSING_REQUIRED_SLOT detail=4
+20261216T12:35:21.259016 INFO native run 21: a TSP reference with a nonzero diagonal
+20261216T12:35:21.261666 INFO PASS native run 21 REFUSED: GA REFUSED reason=21 INVALID_REFERENCE_DATA detail=136
+20261216T12:35:21.277748 INFO native run 22: run 13's population (doubles), in id order, supplied as the initial population
+20261216T12:35:21.281439 INFO PASS native run 22 OK: GA COMPLETED termination=1 generations=20 evaluations=2060
+20261216T12:35:21.282468 INFO PASS native run 22: steps = the generations in GA.STATUS
+20261216T12:35:21.288505 INFO PASS native run 22: output byte-identical to the host engine and the C model (6984 bytes)
+20261216T12:35:21.288974 INFO PASS native run 22: and digest-identical (SHA-256 on the Foreign Runtime)
+20261216T12:35:21.292191 INFO native run 23: run 14 again (exact replay)
+20261216T12:35:21.296553 INFO PASS native run 23 OK: GA COMPLETED termination=1 generations=100 evaluations=9900
+20261216T12:35:21.304731 INFO PASS native run 23: steps = the generations in GA.STATUS
+20261216T12:35:21.304798 INFO PASS native run 23: output byte-identical to the host engine and the C model (14864 bytes)
+20261216T12:35:21.305115 INFO PASS native run 23: and digest-identical (SHA-256 on the Foreign Runtime)
+20261216T12:35:21.305152 INFO PASS native: replay: run 23's output is byte-identical to run 14's
+20261216T12:35:23.315169 INFO PASS native: idle CPU between jobs 1.5% of one CPU over 2.00 s (the guest halts; dev1 spun at about 100%)
+20261216T12:35:23.315523 INFO PASS native: the µMI reported no fault
+20261216T12:35:23.326123 INFO PASS native: the native process holds DOWN read-only
+20261216T12:35:23.326484 INFO   native| GA rexxos_umi_ga 0.1-dev2.1 native process (Tom Dyer architecture; Claude, Opus 5.5, code): boot
+20261216T12:35:23.326561 INFO   native| GA READY gen=1
+20261216T12:35:23.326621 INFO   native| GA RUN inv=1 status=OK out_len=7616 generations=50
+20261216T12:35:23.326683 INFO   native| GA RUN inv=2 status=REFUSED out_len=0 generations=0
+20261216T12:35:23.326745 INFO   native| GA RUN inv=3 status=REFUSED out_len=0 generations=0
+20261216T12:35:23.326805 INFO   native| GA RUN inv=4 status=REFUSED out_len=0 generations=0
+20261216T12:35:23.326865 INFO   native| GA RUN inv=5 status=REFUSED out_len=0 generations=0
+20261216T12:35:23.326897 INFO   native| GA RUN inv=6 status=REFUSED out_len=0 generations=0
+20261216T12:35:23.326919 INFO   native| GA RUN inv=7 status=OK out_len=360 generations=195
+20261216T12:35:23.326940 INFO   native| GA RUN inv=8 status=OK out_len=5696 generations=10
+20261216T12:35:23.326960 INFO   native| GA RUN inv=9 status=OK out_len=7616 generations=50
+20261216T12:35:23.326979 INFO   native| GA RUN inv=10 status=REFUSED out_len=0 generations=0
+20261216T12:35:23.326998 INFO   native| GA RUN inv=11 status=OK out_len=14864 generations=100
+20261216T12:35:23.327017 INFO   native| GA RUN inv=12 status=OK out_len=10824 generations=100
+20261216T12:35:23.327037 INFO   native| GA RUN inv=13 status=OK out_len=10824 generations=100
+20261216T12:35:23.327055 INFO   native| GA RUN inv=14 status=OK out_len=14864 generations=100
+20261216T12:35:23.327074 INFO   native| GA RUN inv=15 status=OK out_len=4200 generations=80
+20261216T12:35:23.327093 INFO   native| GA RUN inv=16 status=OK out_len=12288 generations=80
+20261216T12:35:23.327112 INFO   native| GA RUN inv=17 status=OK out_len=28320 generations=300
+20261216T12:35:23.327130 INFO   native| GA RUN inv=18 status=OK out_len=9904 generations=200
+20261216T12:35:23.327148 INFO   native| GA RUN inv=19 status=REFUSED out_len=0 generations=0
+20261216T12:35:23.327167 INFO   native| GA RUN inv=20 status=REFUSED out_len=0 generations=0
+20261216T12:35:23.327186 INFO   native| GA RUN inv=21 status=REFUSED out_len=0 generations=0
+20261216T12:35:23.327203 INFO   native| GA RUN inv=22 status=OK out_len=6984 generations=20
+20261216T12:35:23.327222 INFO   native| GA RUN inv=23 status=OK out_len=14864 generations=100
+20261216T12:35:23.490273 INFO PASS native: the GA personality reported READY (boot-to-READY 52 ms)
+20261216T12:35:23.490417 INFO PASS native: readiness in UP: the witness's line, then the personality line with wait=sleep
+20261216T12:35:23.562843 INFO PASS native: timing job output byte-identical to the host engine (GA COMPLETED termination=1 generations=200 evaluations=40000)
+20261216T12:35:23.562995 INFO PASS native: the guest's timing clock is tsc (expected tsc)
+20261216T12:35:23.563106 INFO PASS native: guest tsc span 29.535 ms lies within the parent's 31.304 ms (guest clock consistent)
+20261216T12:35:23.804733 INFO native: median of 5 (minimum) - input SHA-256 0.267 (0.159) ms, envelope 0.010 (0.005) ms, engine 29.496 (28.860) ms, output SHA-256 0.354 (0.336) ms, transport 1.769 (0.324) ms, lifecycle 32.390 (31.694) ms
+20261216T12:35:23.805162 INFO ==== column tcg
+20261216T12:35:23.863367 INFO PASS tcg: the GA personality reported READY (boot-to-READY 51 ms)
+20261216T12:35:23.863539 INFO PASS tcg: readiness in UP: the witness's line, then the personality line with wait=hlt
+20261216T12:35:25.872853 INFO PASS tcg: idle CPU after READY 5.0% of one CPU over 2.00 s (the guest halts; dev1 spun at about 100%)
+20261216T12:35:25.873095 INFO tcg run 1: OneMax P=100 L=256, 50 generations, population returned
+20261216T12:35:25.901087 INFO PASS tcg run 1 OK: GA COMPLETED termination=1 generations=50 evaluations=5000
+20261216T12:35:25.902897 INFO PASS tcg run 1: steps = the generations in GA.STATUS
+20261216T12:35:25.902994 INFO PASS tcg run 1: output byte-identical to the host engine and the C model (7616 bytes)
+20261216T12:35:25.903480 INFO PASS tcg run 1: and digest-identical (SHA-256 on the Foreign Runtime)
+20261216T12:35:25.903663 INFO tcg run 2: a refused configuration (P=1)
+20261216T12:35:25.942422 INFO PASS tcg run 2 REFUSED: GA REFUSED reason=3 INVALID_CONFIGURATION detail=80
+20261216T12:35:25.942721 INFO PASS tcg: the refused job cleared Bulk OUT
+20261216T12:35:25.942880 INFO tcg run 3: an unknown entry
+20261216T12:35:25.947953 INFO PASS tcg run 3 REFUSED: GA REFUSED reason=8 INVALID_EXECUTABLE_MODULE detail=0 entry
+20261216T12:35:25.948058 INFO tcg run 4: a package that is not the built-in fitness
+20261216T12:35:25.952139 INFO PASS tcg run 4 REFUSED: GA REFUSED reason=8 INVALID_EXECUTABLE_MODULE detail=1 pkg_sha256
+20261216T12:35:25.952247 INFO tcg run 5: a malformed envelope (duplicate key)
+20261216T12:35:25.955171 INFO PASS tcg run 5 REFUSED: GA REFUSED envelope (umi_mail::parse)
+20261216T12:35:25.955290 INFO tcg run 6: op=LOAD
+20261216T12:35:25.958093 INFO PASS tcg run 6 REFUSED: GA REFUSED reason=20 UNSUPPORTED_IN_THIS_RELEASE detail=0 LOAD (external fitness modules are not in this release)
+20261216T12:35:25.958449 INFO tcg run 7: OneMax P=200 L=512 to the optimum
+20261216T12:35:26.254978 INFO PASS tcg run 7 OK: GA COMPLETED termination=4 generations=195 evaluations=38810
+20261216T12:35:26.255228 INFO PASS tcg run 7: steps = the generations in GA.STATUS
+20261216T12:35:26.255279 INFO PASS tcg run 7: output byte-identical to the host engine and the C model (360 bytes)
+20261216T12:35:26.255850 INFO PASS tcg run 7: and digest-identical (SHA-256 on the Foreign Runtime)
+20261216T12:35:26.255955 INFO PASS tcg: the optimum was reached: 195 generations, 38810 evaluations
+20261216T12:35:26.264061 INFO tcg run 8: run 1's population, in id order, supplied as the initial population
+20261216T12:35:26.270769 INFO PASS tcg run 8 OK: GA COMPLETED termination=1 generations=10 evaluations=1080
+20261216T12:35:26.271101 INFO PASS tcg run 8: steps = the generations in GA.STATUS
+20261216T12:35:26.271282 INFO PASS tcg run 8: output byte-identical to the host engine and the C model (5696 bytes)
+20261216T12:35:26.271705 INFO PASS tcg run 8: and digest-identical (SHA-256 on the Foreign Runtime)
+20261216T12:35:26.271857 INFO tcg run 9: run 1 again (exact replay)
+20261216T12:35:26.293018 INFO PASS tcg run 9 OK: GA COMPLETED termination=1 generations=50 evaluations=5000
+20261216T12:35:26.294050 INFO PASS tcg run 9: steps = the generations in GA.STATUS
+20261216T12:35:26.294120 INFO PASS tcg run 9: output byte-identical to the host engine and the C model (7616 bytes)
+20261216T12:35:26.294783 INFO PASS tcg run 9: and digest-identical (SHA-256 on the Foreign Runtime)
+20261216T12:35:26.294853 INFO PASS tcg: replay: run 9's output is byte-identical to run 1's
+20261216T12:35:26.294957 INFO tcg run 10: 2^24 x 2^24 bits (refused, never truncated)
+20261216T12:35:26.307031 INFO PASS tcg run 10 REFUSED: GA REFUSED reason=6 ARENA_EXHAUSTION detail=168
+20261216T12:35:26.307550 INFO tcg run 11: GA.SPHERE on doubles, L=10, P=100, 100 generations
+20261216T12:35:26.325466 INFO PASS tcg run 11 OK: GA COMPLETED termination=1 generations=100 evaluations=9900
+20261216T12:35:26.338141 INFO PASS tcg run 11: steps = the generations in GA.STATUS
+20261216T12:35:26.338227 INFO PASS tcg run 11: output byte-identical to the host engine and the C model (14864 bytes)
+20261216T12:35:26.338600 INFO PASS tcg run 11: and digest-identical (SHA-256 on the Foreign Runtime)
+20261216T12:35:26.350995 INFO PASS tcg: run 11 GA.SPHERE best fitness 0.000020205947969253280 (a double, decoded exactly)
+20261216T12:35:26.351566 INFO tcg run 12: GA.RASTRIGIN on doubles, L=5, P=100, 100 generations
+20261216T12:35:26.378160 INFO PASS tcg run 12 OK: GA COMPLETED termination=1 generations=100 evaluations=9900
+20261216T12:35:26.386180 INFO PASS tcg run 12: steps = the generations in GA.STATUS
+20261216T12:35:26.386265 INFO PASS tcg run 12: output byte-identical to the host engine and the C model (10824 bytes)
+20261216T12:35:26.386657 INFO PASS tcg run 12: and digest-identical (SHA-256 on the Foreign Runtime)
+20261216T12:35:26.393558 INFO PASS tcg: run 12 GA.RASTRIGIN best fitness 2.9850600605857096 (a double, decoded exactly)
+20261216T12:35:26.394207 INFO tcg run 13: GA.ROSENBROCK on doubles, L=5, P=100, 100 generations
+20261216T12:35:26.407127 INFO PASS tcg run 13 OK: GA COMPLETED termination=1 generations=100 evaluations=9900
+20261216T12:35:26.413987 INFO PASS tcg run 13: steps = the generations in GA.STATUS
+20261216T12:35:26.414054 INFO PASS tcg run 13: output byte-identical to the host engine and the C model (10824 bytes)
+20261216T12:35:26.414369 INFO PASS tcg run 13: and digest-identical (SHA-256 on the Foreign Runtime)
+20261216T12:35:26.424345 INFO PASS tcg: run 13 GA.ROSENBROCK best fitness 1.3873007781048381 (a double, decoded exactly)
+20261216T12:35:26.424951 INFO tcg run 14: GA.ACKLEY on doubles, L=10, P=100, 100 generations
+20261216T12:35:26.471913 INFO PASS tcg run 14 OK: GA COMPLETED termination=1 generations=100 evaluations=9900
+20261216T12:35:26.482211 INFO PASS tcg run 14: steps = the generations in GA.STATUS
+20261216T12:35:26.482321 INFO PASS tcg run 14: output byte-identical to the host engine and the C model (14864 bytes)
+20261216T12:35:26.482786 INFO PASS tcg run 14: and digest-identical (SHA-256 on the Foreign Runtime)
+20261216T12:35:26.491319 INFO PASS tcg: run 14 GA.ACKLEY best fitness 8.1019320247230588 (a double, decoded exactly)
+20261216T12:35:26.491478 INFO tcg run 15: SPHERE on i64, uniform crossover, integer perturbation
+20261216T12:35:26.500130 INFO PASS tcg run 15 OK: GA COMPLETED termination=1 generations=80 evaluations=7940
+20261216T12:35:26.501043 INFO PASS tcg run 15: steps = the generations in GA.STATUS
+20261216T12:35:26.501107 INFO PASS tcg run 15: output byte-identical to the host engine and the C model (4200 bytes)
+20261216T12:35:26.504429 INFO PASS tcg run 15: and digest-identical (SHA-256 on the Foreign Runtime)
+20261216T12:35:26.506282 INFO PASS tcg: run 15 best fitness 3 (an integer)
+20261216T12:35:26.506402 INFO tcg run 16: SPHERE on u64, two-point crossover, integer replacement
+20261216T12:35:26.515086 INFO PASS tcg run 16 OK: GA COMPLETED termination=1 generations=80 evaluations=7940
+20261216T12:35:26.515997 INFO PASS tcg run 16: steps = the generations in GA.STATUS
+20261216T12:35:26.516059 INFO PASS tcg run 16: output byte-identical to the host engine and the C model (12288 bytes)
+20261216T12:35:26.516353 INFO PASS tcg run 16: and digest-identical (SHA-256 on the Foreign Runtime)
+20261216T12:35:26.516557 INFO tcg run 17: TSP, 12 cities on a grid, OX1 + inversion, GA.REFERENCE
+20261216T12:35:26.544329 INFO PASS tcg run 17 OK: GA COMPLETED termination=1 generations=300 evaluations=35520
+20261216T12:35:26.553860 INFO PASS tcg run 17: steps = the generations in GA.STATUS
+20261216T12:35:26.553974 INFO PASS tcg run 17: output byte-identical to the host engine and the C model (28320 bytes)
+20261216T12:35:26.554451 INFO PASS tcg run 17: and digest-identical (SHA-256 on the Foreign Runtime)
+20261216T12:35:26.557433 INFO PASS tcg: run 17 best tour is a permutation of 0..11; length 120 (optimal 120)
+20261216T12:35:26.557786 INFO tcg run 18: KNAPSACK, 30 items, uniform crossover, GA.REFERENCE
+20261216T12:35:26.583185 INFO PASS tcg run 18 OK: GA COMPLETED termination=1 generations=200 evaluations=23720
+20261216T12:35:26.590398 INFO PASS tcg run 18: steps = the generations in GA.STATUS
+20261216T12:35:26.590476 INFO PASS tcg run 18: output byte-identical to the host engine and the C model (9904 bytes)
+20261216T12:35:26.590788 INFO PASS tcg run 18: and digest-identical (SHA-256 on the Foreign Runtime)
+20261216T12:35:26.598376 INFO PASS tcg: run 18 best value 694 (feasible)
+20261216T12:35:26.598938 INFO tcg run 19: GA.SPHERE with GA.ONEMAX's identity
+20261216T12:35:26.602984 INFO PASS tcg run 19 REFUSED: GA REFUSED reason=8 INVALID_EXECUTABLE_MODULE detail=1 pkg_sha256
+20261216T12:35:26.603092 INFO tcg run 20: GA.TSP without GA.REFERENCE
+20261216T12:35:26.616171 INFO PASS tcg run 20 REFUSED: GA REFUSED reason=2 MISSING_REQUIRED_SLOT detail=4
+20261216T12:35:26.616302 INFO tcg run 21: a TSP reference with a nonzero diagonal
+20261216T12:35:26.630505 INFO PASS tcg run 21 REFUSED: GA REFUSED reason=21 INVALID_REFERENCE_DATA detail=136
+20261216T12:35:26.644814 INFO tcg run 22: run 13's population (doubles), in id order, supplied as the initial population
+20261216T12:35:26.649050 INFO PASS tcg run 22 OK: GA COMPLETED termination=1 generations=20 evaluations=2060
+20261216T12:35:26.654444 INFO PASS tcg run 22: steps = the generations in GA.STATUS
+20261216T12:35:26.654681 INFO PASS tcg run 22: output byte-identical to the host engine and the C model (6984 bytes)
+20261216T12:35:26.655076 INFO PASS tcg run 22: and digest-identical (SHA-256 on the Foreign Runtime)
+20261216T12:35:26.655558 INFO tcg run 23: run 14 again (exact replay)
+20261216T12:35:26.703453 INFO PASS tcg run 23 OK: GA COMPLETED termination=1 generations=100 evaluations=9900
+20261216T12:35:26.716932 INFO PASS tcg run 23: steps = the generations in GA.STATUS
+20261216T12:35:26.717041 INFO PASS tcg run 23: output byte-identical to the host engine and the C model (14864 bytes)
+20261216T12:35:26.717454 INFO PASS tcg run 23: and digest-identical (SHA-256 on the Foreign Runtime)
+20261216T12:35:26.717491 INFO PASS tcg: replay: run 23's output is byte-identical to run 14's
+20261216T12:35:28.725814 INFO PASS tcg: idle CPU between jobs 4.5% of one CPU over 2.00 s (the guest halts; dev1 spun at about 100%)
+20261216T12:35:28.726194 INFO PASS tcg: the µMI reported no fault
+20261216T12:35:28.746455 INFO PASS tcg: QEMU itself holds DOWN read-only
+20261216T12:35:28.746764 INFO   tcg| GA rexxos_umi_ga 0.1-dev2.1 (Tom Dyer architecture; Claude, Opus 5.5, code): boot
+20261216T12:35:28.746867 INFO   tcg| GA READY gen=1
+20261216T12:35:28.746989 INFO   tcg| GA RUN inv=1 status=OK out_len=7616 generations=50
+20261216T12:35:28.747148 INFO   tcg| GA RUN inv=2 status=REFUSED out_len=0 generations=0
+20261216T12:35:28.747224 INFO   tcg| GA RUN inv=3 status=REFUSED out_len=0 generations=0
+20261216T12:35:28.747280 INFO   tcg| GA RUN inv=4 status=REFUSED out_len=0 generations=0
+20261216T12:35:28.747332 INFO   tcg| GA RUN inv=5 status=REFUSED out_len=0 generations=0
+20261216T12:35:28.747397 INFO   tcg| GA RUN inv=6 status=REFUSED out_len=0 generations=0
+20261216T12:35:28.747479 INFO   tcg| GA RUN inv=7 status=OK out_len=360 generations=195
+20261216T12:35:28.747540 INFO   tcg| GA RUN inv=8 status=OK out_len=5696 generations=10
+20261216T12:35:28.747602 INFO   tcg| GA RUN inv=9 status=OK out_len=7616 generations=50
+20261216T12:35:28.747713 INFO   tcg| GA RUN inv=10 status=REFUSED out_len=0 generations=0
+20261216T12:35:28.747781 INFO   tcg| GA RUN inv=11 status=OK out_len=14864 generations=100
+20261216T12:35:28.747868 INFO   tcg| GA RUN inv=12 status=OK out_len=10824 generations=100
+20261216T12:35:28.747928 INFO   tcg| GA RUN inv=13 status=OK out_len=10824 generations=100
+20261216T12:35:28.747986 INFO   tcg| GA RUN inv=14 status=OK out_len=14864 generations=100
+20261216T12:35:28.748047 INFO   tcg| GA RUN inv=15 status=OK out_len=4200 generations=80
+20261216T12:35:28.748098 INFO   tcg| GA RUN inv=16 status=OK out_len=12288 generations=80
+20261216T12:35:28.748131 INFO   tcg| GA RUN inv=17 status=OK out_len=28320 generations=300
+20261216T12:35:28.748159 INFO   tcg| GA RUN inv=18 status=OK out_len=9904 generations=200
+20261216T12:35:28.748184 INFO   tcg| GA RUN inv=19 status=REFUSED out_len=0 generations=0
+20261216T12:35:28.748210 INFO   tcg| GA RUN inv=20 status=REFUSED out_len=0 generations=0
+20261216T12:35:28.748238 INFO   tcg| GA RUN inv=21 status=REFUSED out_len=0 generations=0
+20261216T12:35:28.748264 INFO   tcg| GA RUN inv=22 status=OK out_len=6984 generations=20
+20261216T12:35:28.748288 INFO   tcg| GA RUN inv=23 status=OK out_len=14864 generations=100
+20261216T12:35:28.910254 INFO PASS tcg: the GA personality reported READY (boot-to-READY 53 ms)
+20261216T12:35:28.910380 INFO PASS tcg: readiness in UP: the witness's line, then the personality line with wait=hlt
+20261216T12:35:29.235474 INFO PASS tcg: timing job output byte-identical to the host engine (GA COMPLETED termination=1 generations=200 evaluations=40000)
+20261216T12:35:29.236270 INFO PASS tcg: the guest's timing clock is tsc (expected tsc)
+20261216T12:35:29.236401 INFO PASS tcg: guest tsc span 313.197 ms lies within the parent's 314.473 ms (guest clock consistent)
+20261216T12:35:30.562942 INFO tcg: median of 5 (minimum) - input SHA-256 0.171 (0.110) ms, envelope 0.057 (0.045) ms, engine 303.247 (296.024) ms, output SHA-256 0.382 (0.271) ms, transport 0.995 (0.779) ms, lifecycle 305.367 (297.701) ms
+20261216T12:35:30.796341 INFO PASS tcg: four concurrent GA µMIs reached READY (barrier)
+20261216T12:35:30.974484 INFO PASS tcg: 8/8 jobs over two waves of four, each output byte-identical to the host engine
+20261216T12:35:30.974567 INFO tcg: PSS total, four µMIs - wave 1 waiting 59.63 MiB, completed-held 61.32 MiB; wave 2 waiting 61.32 MiB, completed-held 61.32 MiB
+20261216T12:35:31.385624 INFO Timing, ms: median of 5 (minimum). One job in every column: OneMax P=200 L=512, one elite, 200 generations, seed 7.
+20261216T12:35:31.385727 INFO Platform: frozen baseline umi-baseline-2026-12-15: qemu-umi 8.2.2 (42cb9003...), BIOS 3 (724353a4...); host TSC 2300.0 MHz; parent polls every 1 ms; host clocksource tsc (available: tsc kvm-clock); CPU constant_tsc nonstop_tsc tsc_known_freq no-tsc_reliable.
+20261216T12:35:31.385777 INFO 
+20261216T12:35:31.385848 INFO | ms | input SHA-256 | envelope | pure engine | output SHA-256 | transport + completion | lifecycle | evaluations | PSS ready MiB | PSS held MiB |
+20261216T12:35:31.385907 INFO |---|---:|---:|---:|---:|---:|---:|---:|---:|---:|
+20261216T12:35:31.385955 INFO | native | 0.267 (0.159) | 0.010 (0.005) | 29.496 (28.860) | 0.354 (0.336) | 1.769 (0.324) | 32.390 (31.694) | 40000 | 0.34 | 0.40 |
+20261216T12:35:31.386003 INFO | tcg | 0.171 (0.110) | 0.057 (0.045) | 303.247 (296.024) | 0.382 (0.271) | 0.995 (0.779) | 305.367 (297.701) | 40000 | 20.23 | 20.67 |
+20261216T12:35:31.386052 INFO 
+20261216T12:35:31.386109 INFO Memory, the baseline's method: four concurrent µMIs, readiness barrier, two waves of four jobs (whole QEMU processes' PSS, MiB).
+20261216T12:35:31.386161 INFO 
+20261216T12:35:31.386225 INFO | | wave 1 waiting | wave 1 completed-held | wave 2 waiting | wave 2 completed-held | per µMI waiting | per µMI completed-held |
+20261216T12:35:31.386289 INFO |---|---:|---:|---:|---:|---:|---:|
+20261216T12:35:31.386387 INFO | tcg | 59.63 | 61.32 | 61.32 | 61.32 | 14.91 | 15.33 |
+20261216T12:35:31.386444 INFO 
+20261216T12:35:31.386491 INFO Idle CPU of a waiting personality, % of one host CPU over 2 s (dev1 spun: about 100).
+20261216T12:35:31.386551 INFO 
+20261216T12:35:31.386600 INFO | | after READY | between jobs |
+20261216T12:35:31.386643 INFO |---|---:|---:|
+20261216T12:35:31.386688 INFO | native | 1.5 | 1.5 |
+20261216T12:35:31.386733 INFO | tcg | 5.0 | 4.5 |
+20261216T12:35:31.386803 INFO RESULT pass=183 fail=0
+PASS the preloaded template is unchanged (mapped share=off,readonly=on,rom=off; digests on the Foreign Runtime)
+PASS rexxos_umi_ga v0.1-dev2.1
+rc=0
