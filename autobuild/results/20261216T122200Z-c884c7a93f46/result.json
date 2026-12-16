@@ -1,0 +1,84 @@
+{
+  "artifact_path": "autobuild/artifacts/scotty_computer/0.1-dev12/c884c7a93f463eeffff7146cd227e08095bf8814bb528f4558bcb714732900c2.zip",
+  "package": {
+    "kind": "oorexx",
+    "name": "scotty_computer",
+    "version": "0.1-dev12"
+  },
+  "published_tree": "packages/scotty_computer_v0.1-dev12",
+  "run": {
+    "elapsed_ms": 77247.918,
+    "ended_at": "2026-12-16T12:23:18.140Z",
+    "started_at": "2026-12-16T12:22:00.892Z"
+  },
+  "run_id": "20261216T122200Z-c884c7a93f46",
+  "runner": {
+    "started_at": "2026-12-16T11:26:43.644Z",
+    "started_ns": 1797420403644568193
+  },
+  "schema": "alchemy.autobuild.result/0.5",
+  "source": {
+    "arrival_ns": 1797423133814758560,
+    "ctime_ns": 1797423133814758560,
+    "filename": "scotty_computer_v0.1-dev12.zip",
+    "kind": "zip-wrapped",
+    "mtime_ns": 1797423133814081916,
+    "original_sha256": "f4a5d2bebd7a0d568e1c6142cac3acb177451ea56b23af83032038303e3d7eb5",
+    "sha256": "c884c7a93f463eeffff7146cd227e08095bf8814bb528f4558bcb714732900c2",
+    "size": 375389,
+    "tree_sha256": "c884c7a93f463eeffff7146cd227e08095bf8814bb528f4558bcb714732900c2",
+    "wrapper_dir": "scotty_computer_v0.1-dev12"
+  },
+  "status": "PASS",
+  "tests": [
+    {
+      "argv": [
+        "python3",
+        "-m",
+        "unittest",
+        "discover",
+        "-v",
+        "-s",
+        "tests",
+        "-p",
+        "test_*.py"
+      ],
+      "elapsed_ms": 28993.682,
+      "ended_at": "2026-12-16T12:22:29.904Z",
+      "environment": {
+        "ALCHEMY_PACKAGE_ROOT": "/home/hc3/alchemy-autobuild/staging/run-kjcl9iei",
+        "ALCHEMY_REPO_ROOT": "/home/hc3/alchemy-autobuild/repo",
+        "PATH": "/opt/oorexx-5.3.0-beta-17d0d8c/bin:/usr/local/sbin:/usr/local/bin:/usr/sbin:/usr/bin",
+        "REXX_PATH": null
+      },
+      "name": "computer-python-regression",
+      "returncode": 0,
+      "started_at": "2026-12-16T12:22:00.911Z",
+      "status": "PASS",
+      "stderr_path": "autobuild/results/20261216T122200Z-c884c7a93f46/logs/01-computer-python-regression.stderr.txt",
+      "stdout_path": "autobuild/results/20261216T122200Z-c884c7a93f46/logs/01-computer-python-regression.stdout.txt",
+      "timed_out": false
+    },
+    {
+      "argv": [
+        "bash",
+        "tools/qualify.sh"
+      ],
+      "elapsed_ms": 48204.875,
+      "ended_at": "2026-12-16T12:23:18.109Z",
+      "environment": {
+        "ALCHEMY_PACKAGE_ROOT": "/home/hc3/alchemy-autobuild/staging/run-kjcl9iei",
+        "ALCHEMY_REPO_ROOT": "/home/hc3/alchemy-autobuild/repo",
+        "PATH": "/opt/oorexx-5.3.0-beta-17d0d8c/bin:/usr/local/sbin:/usr/local/bin:/usr/sbin:/usr/bin",
+        "REXX_PATH": null
+      },
+      "name": "computer-native-qualify",
+      "returncode": 0,
+      "started_at": "2026-12-16T12:22:29.904Z",
+      "status": "PASS",
+      "stderr_path": "autobuild/results/20261216T122200Z-c884c7a93f46/logs/02-computer-native-qualify.stderr.txt",
+      "stdout_path": "autobuild/results/20261216T122200Z-c884c7a93f46/logs/02-computer-native-qualify.stdout.txt",
+      "timed_out": false
+    }
+  ]
+}
