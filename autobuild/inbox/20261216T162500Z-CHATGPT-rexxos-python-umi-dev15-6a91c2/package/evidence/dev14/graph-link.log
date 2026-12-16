@@ -1,0 +1,147 @@
+Offline API/provider imports: {'PyErr_Occurred': 5090400, 'PyLong_AsUnsignedLongLong': 4365312, 'PyLong_FromUnsignedLongLong': 4358816, 'PyModule_Create2': 4462064, 'Py_BuildValue': 5272400, 'counter_count': 4332716096, 'counter_push': 4332716032, 'counter_reset': 4332716128, 'counter_seed': 4332716112, 'counter_total': 4332716080}
+{
+  "core_bin_sha256": "c3dc2685d5eb6973733b195ce77b746cbd6b3c37d77cca0c259c7e2abb40d131",
+  "core_elf_sha256": "da976fcc190e7a5aef1ef240c2f6aafe19ecfc1fb9d6fef30bf29f1c9344cc20",
+  "cpython": "3.13.5",
+  "packages": [
+    {
+      "elf": "umi_counter.elf",
+      "elf_sha256": "98952998fde4e09828326db16c3c040ec7a7e02a7461b2e0dc63981cbfdc4330",
+      "id": "umi_counter",
+      "imports": {
+        "counter-native": {
+          "counter_count": 4332716096,
+          "counter_push": 4332716032,
+          "counter_reset": 4332716128,
+          "counter_seed": 4332716112,
+          "counter_total": 4332716080
+        },
+        "cpython": {
+          "PyErr_Occurred": 5090400,
+          "PyLong_AsUnsignedLongLong": 4365312,
+          "PyLong_FromUnsignedLongLong": 4358816,
+          "PyModule_Create2": 4462064,
+          "Py_BuildValue": 5272400
+        }
+      },
+      "requires": [
+        {
+          "elf_sha256": "1a81e85bd5cfdfa7afd05e6f14d05ac24118c03159f78c929ce8ea1bbc8ce201",
+          "id": "counter-native",
+          "version": "1"
+        }
+      ],
+      "segments": [
+        {
+          "capacity": 2097152,
+          "file": "text.bin",
+          "file_bytes": 252,
+          "flags": 5,
+          "gpa": "0x102000000",
+          "memory_bytes": 252,
+          "sha256": "6040d8bb41092690dc87f49c420357db0407cfb1b63b54a6aed7417c3c65f591"
+        },
+        {
+          "capacity": 2097152,
+          "file": "const.bin",
+          "file_bytes": 314,
+          "flags": 4,
+          "gpa": "0x102200000",
+          "memory_bytes": 314,
+          "sha256": "69559c4bf5f13638af53451524689a1639b0b6f7c4ce0579d51dae6269f5adf8"
+        },
+        {
+          "capacity": 2097152,
+          "file": "state.bin",
+          "file_bytes": 288,
+          "flags": 6,
+          "gpa": "0x103000000",
+          "memory_bytes": 288,
+          "sha256": "40bb3be57df50a16d62e85b770b123b076be66fd20bf9e10227769b3328fbbf6"
+        }
+      ],
+      "version": "1"
+    },
+    {
+      "elf": "counter-native.elf",
+      "elf_sha256": "1a81e85bd5cfdfa7afd05e6f14d05ac24118c03159f78c929ce8ea1bbc8ce201",
+      "exports": {
+        "counter_count": 4332716096,
+        "counter_push": 4332716032,
+        "counter_reset": 4332716128,
+        "counter_seed": 4332716112,
+        "counter_total": 4332716080
+      },
+      "id": "counter-native",
+      "requires": [],
+      "segments": [
+        {
+          "capacity": 2097152,
+          "file": "provider-text.bin",
+          "file_bytes": 131,
+          "flags": 5,
+          "gpa": "0x102400000",
+          "memory_bytes": 131,
+          "sha256": "75b569c952df823ccbf9b528eb205f451a2e7022ac0d24d3b7f48902d5a736cc"
+        },
+        {
+          "capacity": 2097152,
+          "file": "provider-const.bin",
+          "file_bytes": 64,
+          "flags": 4,
+          "gpa": "0x102600000",
+          "memory_bytes": 64,
+          "sha256": "4d888483d29b11ef4f50251bc5ecf2dc5173f6fa00f5190166977e3e3f2a0379"
+        },
+        {
+          "capacity": 2097152,
+          "file": "provider-state.bin",
+          "file_bytes": 24,
+          "flags": 6,
+          "gpa": "0x103200000",
+          "memory_bytes": 32,
+          "sha256": "8957a4db9b520ec44f0ec6a9d1b7ce2b42890bcf5e75e3fb8022af1992461d9c"
+        }
+      ],
+      "version": "1"
+    }
+  ],
+  "root": "umi_counter",
+  "schema": "pyumi.rom2.graph/1"
+}
+
+Elf file type is EXEC (Executable file)
+Entry point 0x102400000
+There are 3 program headers, starting at offset 64
+
+Program Headers:
+  Type           Offset   VirtAddr           PhysAddr           FileSiz  MemSiz   Flg Align
+  LOAD           0x001000 0x0000000102400000 0x0000000102400000 0x000083 0x000083 R E 0x1000
+  LOAD           0x002000 0x0000000102600000 0x0000000102600000 0x000040 0x000040 R   0x1000
+  LOAD           0x003000 0x0000000103200000 0x0000000103200000 0x000018 0x000020 RW  0x1000
+
+ Section to Segment mapping:
+  Segment Sections...
+   00     .text 
+   01     .rodata 
+   02     .data .bss 
+
+There are no relocations in this file.
+
+Elf file type is EXEC (Executable file)
+Entry point 0x102000000
+There are 3 program headers, starting at offset 64
+
+Program Headers:
+  Type           Offset   VirtAddr           PhysAddr           FileSiz  MemSiz   Flg Align
+  LOAD           0x001000 0x0000000102000000 0x0000000102000000 0x0000fc 0x0000fc R E 0x1000
+  LOAD           0x002000 0x0000000102200000 0x0000000102200000 0x00013a 0x00013a R   0x1000
+  LOAD           0x003000 0x0000000103000000 0x0000000103000000 0x000120 0x000120 RW  0x1000
+
+ Section to Segment mapping:
+  Segment Sections...
+   00     .text 
+   01     .rodata 
+   02     .data 
+
+There are no relocations in this file.

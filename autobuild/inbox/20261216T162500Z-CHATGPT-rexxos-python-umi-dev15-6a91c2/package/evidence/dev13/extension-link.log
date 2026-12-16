@@ -1,0 +1,57 @@
+Pinned import addresses: {'PyErr_Occurred': 5089888, 'PyLong_AsUnsignedLongLong': 4364800, 'PyLong_FromUnsignedLongLong': 4358304, 'PyModule_Create2': 4461552, 'Py_BuildValue': 5271888}
+{
+  "schema": "pyumi.rom2.commissioning/1",
+  "module": "umi_counter",
+  "cpython": "3.13.5",
+  "core_elf_sha256": "c37ee0abd0230a29d4bfb881a4c81ab3d03a47e5d5511662ca4a1aa498a015c3",
+  "core_bin_sha256": "f26427d835926403f4a74f1f6b7122913d026bed366cb80752e903e456e29fbf",
+  "extension_elf_sha256": "44f7afea30aecb38aba3e8aeb3dae0149aea3d229ec23222a8a0e2e998f2e88e",
+  "dependency": "counter_dependency.a (statically closed into ROM image)",
+  "segments": [
+    {
+      "file": "text.bin",
+      "gpa": "0x102000000",
+      "flags": 5,
+      "file_bytes": 387,
+      "memory_bytes": 387,
+      "capacity": 2097152,
+      "sha256": "b2bd1c2ad42aaff425fc6f301bf5ff3d3944a052c98c9bdf4b69d277ec24214c"
+    },
+    {
+      "file": "const.bin",
+      "gpa": "0x102200000",
+      "flags": 4,
+      "file_bytes": 258,
+      "memory_bytes": 258,
+      "capacity": 2097152,
+      "sha256": "4f562a43aa022668528bc835672a67ac8ee37e2e05a38b707f0a951db0c08b7d"
+    },
+    {
+      "file": "state.bin",
+      "gpa": "0x103000000",
+      "flags": 6,
+      "file_bytes": 296,
+      "memory_bytes": 304,
+      "capacity": 2097152,
+      "sha256": "ff4a3a70546843fc06bbbd7c4e35a28cfec410c68bb92748bde735bc9f0c5711"
+    }
+  ]
+}
+
+Elf file type is EXEC (Executable file)
+Entry point 0x102000000
+There are 3 program headers, starting at offset 64
+
+Program Headers:
+  Type           Offset   VirtAddr           PhysAddr           FileSiz  MemSiz   Flg Align
+  LOAD           0x001000 0x0000000102000000 0x0000000102000000 0x000183 0x000183 R E 0x1000
+  LOAD           0x002000 0x0000000102200000 0x0000000102200000 0x000102 0x000102 R   0x1000
+  LOAD           0x003000 0x0000000103000000 0x0000000103000000 0x000128 0x000130 RW  0x1000
+
+ Section to Segment mapping:
+  Segment Sections...
+   00     .text 
+   01     .rodata 
+   02     .data .bss 
+
+There are no relocations in this file.
