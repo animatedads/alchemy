@@ -1,0 +1,14 @@
+QEMU 42cb90037605aff2fd6cd77ad5e79c02b7938ad849bf92b9d6402de193f9e8b9 BIOS 724353a403d442e34a33e93f0f4526c07c6a2b5022336a687ab25868c1777260 guest 450c853b989d3154797bcf68e3deb5e46025b2b2742f2bfa52cff8cce5dfd277 CPU max ACCEL tcg
+DEBUG 0 exit -9 BRGCPP Could not open option rom 'kvmvapic.bin': No such file or directory
+
+Traceback (most recent call last):
+  File "/workspace/scratch/83f5f3f670fa/rexxos_python_umi_v0.1-dev12/tests/python_timer_bios3_check.py", line 139, in <module>
+    if __name__=='__main__':main()
+                            ^^^^^^
+  File "/workspace/scratch/83f5f3f670fa/rexxos_python_umi_v0.1-dev12/tests/python_timer_bios3_check.py", line 83, in main
+    await_word(p,u,16,1);assert u[:24]==struct.pack('<8sQQ',b'UMIBRD01',gen,1)
+    ^^^^^^^^^^^^^^^^^^^^
+  File "/workspace/scratch/83f5f3f670fa/rexxos_python_umi_v0.1-dev12/tests/bios3_check.py", line 14, in await_word
+    if time.monotonic()>until: raise TimeoutError(f'word {o:x}')
+                               ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+TimeoutError: word 10
