@@ -1,0 +1,24 @@
+{
+  "kind": "article",
+  "id": "alchemytest.qualification",
+  "version": "0.4",
+  "sphere": "alchemytest",
+  "section": "qualification",
+  "title": "v0.1 qualification",
+  "summary": "FIELD (v0.1, 16 Dec 2026, Tom's workstation, ooRexx 5.3.0 beta 17d0d8c): --check-catalogue OK; RUN JOB diskcheck PASS at the terminal and, through the mailbox, REQ-00012107 (structured) and REQ-00012111 (free text, Boston Crab CLEAR), both PASS. LOCAL (v0.1r2, Claude workspace, ooRexx built from the GitHub mirror head): sh run_tests.sh, 70 checks, all PASS. The suite uses the real Scotty Computer dev12 in a sandbox, including a real preauthorised test kit (PASS with grant, VALID binding and the caller label in Computer's receipt; REFUSED by ROE-PREAUTH once a file is added to its pinned tree), and dev11 for register.rex's 'needs Computer dev12' stop; the real Boston Crab v0.63; a fake Computer for FAIL, TIMEOUT, remote node, missing folder, low disk, JOB_ALREADY_RUNNING and POLICY_BINDING_CHANGED; a fake mailbox; and a clean stop on SIGINT and SIGTERM. The pitfall lint is clean on all five ooRexx files.",
+  "invariants": [
+    "v0.1r2 is LOCAL_PASS until Autobuild writes its receipt; it needs Scotty Computer dev12 published first."
+  ],
+  "authority": "project-artifact",
+  "provenance": [
+    {
+      "artifact": "animatedads/alchemy",
+      "member": "packages/oorexx_alchemytest_v0.1r2/tests/test_alchemytest.rex",
+      "sha256": "5da8718acca477ecd0c52668542801927b6d72a808fef768499870e874fce25b",
+      "claim": "The 48 behaviour checks."
+    }
+  ],
+  "state_as_of": "2026-12-16",
+  "written_by": "Claude (Opus 5.5)",
+  "architecture": "Tom Dyer"
+}
