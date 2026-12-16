@@ -1,0 +1,16 @@
+Guest 376ee4ddd113d1397bf24d50960785e3232cc2a21e3c04c15b994bcbd21110d2 acceleration tcg
+PASS rxsig1|umitask.multiply|.int|a=.int,b=.int [7, 9] 63
+PASS rxsig1|umitask.multiply|.int|a=.int,b=.int [-8, 6] -48
+PASS rxsig1|umitask.twice|.int|input=.int [4294967317] 8589934634
+PASS rxsig1|umitask.add|.int|a=.int,b=.int [1099511627776, 5] 1099511627781
+PASS rxsig1|umitask.identity|.int|input=.int [-9223372036854775808] -9223372036854775808
+PASS rxsig1|umitask.identity|.int|input=.int [9223372036854775807] 9223372036854775807
+PASS rxsig1|umitask.twice|.int|input=.int [-1099511627776] -2199023255552
+PASS rxsig1|umitask.identity|.int|input=.int [0] 0
+PASS refusal bad magic
+PASS refusal truncated
+PASS refusal wrong type
+PASS refusal wrong count
+PASS refusal extra bytes
+PASS unknown procedure reported
+PASS 8 typed calls, 5 invalid frames, 1 missing procedure, immutable template
