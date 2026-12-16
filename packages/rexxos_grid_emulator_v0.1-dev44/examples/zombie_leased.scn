@@ -1,0 +1,25 @@
+# zombie_leased.scn -- a live stopped after its last check, with its lease in hand (rexxos_grid_emulator v0.1-dev31).
+# Architecture: Tom Dyer.  Written by Claude (Opus 5.5), grid chat.
+# The live is stopped (FREEZE 8 s) at the last instruction before batch 2 goes (call 12, phase leased): its backup
+# granted the lease and nothing inside the MI can stop it sending late.  The backup takes over, asks the bank (CHECK),
+# finds batch 2 absent and sends it at epoch 2.  The old live wakes and sends at epoch 1: the bank refuses an epoch
+# older than one it has taken for the part (FENCE).  The bank has each batch once.  Without FENCE the same run gets
+# batch 2 twice (run_tests requires that, to show what FENCE is for).
+MU MU-LON uk-london
+MU MU-MAN uk-manchester
+MI MI1 MU-LON
+MI MI2 MU-MAN
+MI MI3 MU-LON
+STORAGE MU-LON
+STORAGE MU-MAN
+LINK MU-LON MU-MAN
+OUTSIDE bank CHECK FENCE
+JOB J1 uk-london PayRun.cls PayRun - ANY 1 100 umi
+AT J1.P1 12:leased FREEZE @live 8
+TIMEOUT 200
+EXPECT TRAP J1.P1 call 12 phase leased
+EXPECT RESOLVED J1.P1 call 12 by CHECK at bank: key J1.P1#12 is not there, the effect did not happen; sent now
+EXPECT REFUSED BY bank J1.P1 call 12: epoch 1 is older than one it has taken for J1.P1
+EXPECT PASS J1 ANY bulldozer: 100 files
+EXPECT AUDIT OUTSIDE: ONCE effects received: 20; received twice: 0
+EXPECT-NOT FAIL
