@@ -1,0 +1,29 @@
+{
+ "id": "cpd.chatgpt-export",
+ "kind": "article",
+ "sphere": "cornerman-product",
+ "section": "design",
+ "version": "0.2",
+ "title": "The ChatGPT export of 16 Dec 2026, surveyed where it lies (ALCHEMYTEST job chatgptsurvey)",
+ "authority": "architecture and every decision Tom Dyer (16-17 Dec 2026); written by Claude (Opus 5.5), Cornerman chat; design only, no code",
+ "summary": "Tom's ChatGPT export: one zip of 14,560,249,664 bytes, named <account hash>-2026-12-16-14-24-51-<export id>.zip (an earlier export of 25 Oct 2026 was 3.45 GB). It was not copied anywhere: a pinned ooRexx tool, export_survey.rex (Claude (Opus 5.5)), ran on Tom's PC as Scotty Computer job chatgptsurvey, registered by Tom with a preauthorised grant (grant-58957c4b70ba3007, tree pin 7c06a7ed...) and ordered through ALCHEMYTEST (REQ-00012307). It read the zip directory and the first 1 MiB of each JSON member, kept key names and counts only, and ran in about 2 seconds; the 14 KB survey was staged back. Findings: 7,543 entries, about 15.8 GB uncompressed; 7,522 attachments all named .dat (types stripped; conversation_asset_file_names.json, 278 KB, is the likely map back); every entry dated 2026-12-16 13:29:14 (a real date, unlike Claude's 1980 zero date), while the file name says 14:24:51; conversations split across conversations-000 to -006 (about 250 MB); each conversation is a tree (mapping, parent, current_node), so edits and regenerations are branches; no mis-encoding signatures in any sample (Claude's first MiB had 51); export_manifest.json lists shards and logical files, and sites/export_manifest.json declares omissions, redactions, incomplete_corpora and inventory_warnings. Also present: group_chats, library_files (27 MB), shared_conversations, message_feedback, conversation_summaries, user and user_settings. Importer consequences: map .dat attachments back and confirm each type by content; carry the declared omissions and redactions into the summary so the user sees the gaps, and declare our own in Cornerman's export; reduce each tree to the line through current_node and keep other branches as alternatives; never import an item marked is_do_not_remember into memory (MP11); drop or scrub user.json personal fields (birth_date, email, phone_number), medical_file_reference and drug_file_reference, and connector settings. Tool defect: byte totals print in exponent form (default numeric digits 9); fix with the next tool version, which needs a fresh grant because the tool folder is pinned.",
+ "invariants": [
+  "A provider export is surveyed where it lies; only a structural summary moves.",
+  "Items the user marked do-not-remember are never imported into memory.",
+  "Declared omissions and redactions are carried into the summary."
+ ],
+ "provenance": [
+  {
+   "artifact": "spheres/oorexx_alchemytest_gopher_sphere_v0.7/packs/alchemytest/articles/alchemytest.policy.json",
+   "sha256": "e26a8b82ada909e7cb045adf1959a550cb123d996de073f081f955d4e4b99b9e"
+  },
+  {
+   "artifact": "packages/oorexx_slam_fullnelson_v0.1-dev9/FullNelson.cls",
+   "sha256": "843d477ee55440ef260bd596854da868471cdc6fdf8a9eebd379fed46842644c"
+  }
+ ],
+ "related": [
+  "cpd.moveprovider",
+  "cpd.seals"
+ ]
+}
