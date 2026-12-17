@@ -1,0 +1,2 @@
+# Dev5 copper geometry candidate
+Adds independent same-layer inter-net segment-distance DRC, using external manufacturing minClearanceMm and both trace half-widths. Reports COPPER_CLEARANCE; refuses missing track geometry when manufacturing rules exist. This is not a complete DRC: pads, vias, board-edge distance, keepouts, arc geometry, geometric connectivity and collision-aware rerouting remain unimplemented. Runtime qualification is pending because no ooRexx executable is available in this environment. Source must be tested before promotion.
