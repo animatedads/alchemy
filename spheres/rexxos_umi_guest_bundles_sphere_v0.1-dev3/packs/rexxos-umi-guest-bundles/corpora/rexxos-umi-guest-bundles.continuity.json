@@ -1,0 +1,44 @@
+{
+ "kind": "corpus",
+ "id": "rexxos-umi-guest-bundles.continuity",
+ "sphere": "rexxos-umi-guest-bundles",
+ "title": "guest bundle decisions",
+ "records": [
+  {
+   "topic": "pins",
+   "rule": "A template counts only when identical to the parent pin."
+  },
+  {
+   "topic": "dev3",
+   "rule": "dev3 carries GA dev2.1 and cREXX dev6, the versions grid emulator dev46 pins; the other guests and qemu-umi are dev2."
+  },
+  {
+   "topic": "rebuild",
+   "rule": "Templates are pure functions of the guest image: rebuilt, never shipped."
+  },
+  {
+   "topic": "credit",
+   "rule": "Each guest is credited to its owner; provenance is read from the artefact (Rust: Grok, per Tom Dyer)."
+  },
+  {
+   "topic": "qemu",
+   "rule": "The µMI QEMU is the frozen baseline qemu-umi 42cb9003."
+  },
+  {
+   "topic": "bios",
+   "rule": "BIOS 3 stays in umi_abi2_witness v0.1-dev4."
+  },
+  {
+   "topic": "override",
+   "rule": "Given GRID_UMI_*_BUNDLE or GRID_UMI_QEMU win over the package."
+  },
+  {
+   "topic": "java",
+   "rule": "Java stays at dev14 until dev28 declares no export when there is none."
+  },
+  {
+   "topic": "autobuild",
+   "rule": "Autobuild must run, not SKIP, the µMI tests: Tom Dyer architecture, dev44."
+  }
+ ]
+}
