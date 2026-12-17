@@ -1,0 +1,80 @@
+{
+  "artifact_path": "autobuild/artifacts/oorexx_quic_socket_provider/0.1-dev6/5b6c9565ee80a448ed71698d2e144cee5532a68ec1d921d7e903ac697bbb89d6.zip",
+  "package": {
+    "kind": "oorexx",
+    "name": "oorexx_quic_socket_provider",
+    "version": "0.1-dev6"
+  },
+  "publication_error": "publish tree destination exists with different content: packages/oorexx_quic_socket_provider",
+  "run": {
+    "elapsed_ms": 7032.973,
+    "ended_at": "2026-12-17T20:26:04.525Z",
+    "started_at": "2026-12-17T20:25:57.492Z"
+  },
+  "run_id": "20261217T202557Z-5b6c9565ee80-f346e8d4",
+  "runner": {
+    "started_at": "2026-12-17T13:53:11.857Z",
+    "started_ns": 1797515591857742641
+  },
+  "schema": "alchemy.autobuild.result/0.5",
+  "source": {
+    "arrival_ns": null,
+    "ctime_ns": null,
+    "filename": null,
+    "kind": "git-branch",
+    "mtime_ns": null,
+    "sha256": "5b6c9565ee80a448ed71698d2e144cee5532a68ec1d921d7e903ac697bbb89d6",
+    "size": 24582,
+    "source_branch": "autobuild-submit/20261217T200600Z-CHATGPT-quic-dev6-7c42e1",
+    "source_commit": "8845b5360b779c073a5d3c6aad92d673adb27939",
+    "source_path": "autobuild/inbox/20261217T200600Z-CHATGPT-quic-dev6-7c42e1/package",
+    "source_ref": "refs/remotes/origin/autobuild-submit/20261217T200600Z-CHATGPT-quic-dev6-7c42e1",
+    "submission_id": "20261217T200600Z-CHATGPT-quic-dev6-7c42e1",
+    "tree_sha256": "5b6c9565ee80a448ed71698d2e144cee5532a68ec1d921d7e903ac697bbb89d6"
+  },
+  "status": "ERROR",
+  "tests": [
+    {
+      "argv": [
+        "sh",
+        "qualification/run_environment_test.sh"
+      ],
+      "elapsed_ms": 3836.191,
+      "ended_at": "2026-12-17T20:26:01.332Z",
+      "environment": {
+        "ALCHEMY_PACKAGE_ROOT": "/home/hc3/alchemy-autobuild/staging/run-q1ywhey0",
+        "ALCHEMY_REPO_ROOT": "/home/hc3/alchemy-autobuild/repo",
+        "PATH": "/opt/oorexx-5.3.0-beta-17d0d8c/bin:/usr/local/sbin:/usr/local/bin:/usr/sbin:/usr/bin",
+        "REXX_PATH": null
+      },
+      "name": "native-live-quic",
+      "returncode": 0,
+      "started_at": "2026-12-17T20:25:57.496Z",
+      "status": "PASS",
+      "stderr_path": "autobuild/results/20261217T202557Z-5b6c9565ee80-f346e8d4/logs/01-native-live-quic.stderr.txt",
+      "stdout_path": "autobuild/results/20261217T202557Z-5b6c9565ee80-f346e8d4/logs/01-native-live-quic.stdout.txt",
+      "timed_out": false
+    },
+    {
+      "argv": [
+        "sh",
+        "qualification/run_estate_test.sh"
+      ],
+      "elapsed_ms": 3182.753,
+      "ended_at": "2026-12-17T20:26:04.515Z",
+      "environment": {
+        "ALCHEMY_PACKAGE_ROOT": "/home/hc3/alchemy-autobuild/staging/run-q1ywhey0",
+        "ALCHEMY_REPO_ROOT": "/home/hc3/alchemy-autobuild/repo",
+        "PATH": "/opt/oorexx-5.3.0-beta-17d0d8c/bin:/usr/local/sbin:/usr/local/bin:/usr/sbin:/usr/bin",
+        "REXX_PATH": null
+      },
+      "name": "estate-grid-contract",
+      "returncode": 0,
+      "started_at": "2026-12-17T20:26:01.332Z",
+      "status": "PASS",
+      "stderr_path": "autobuild/results/20261217T202557Z-5b6c9565ee80-f346e8d4/logs/02-estate-grid-contract.stderr.txt",
+      "stdout_path": "autobuild/results/20261217T202557Z-5b6c9565ee80-f346e8d4/logs/02-estate-grid-contract.stdout.txt",
+      "timed_out": false
+    }
+  ]
+}

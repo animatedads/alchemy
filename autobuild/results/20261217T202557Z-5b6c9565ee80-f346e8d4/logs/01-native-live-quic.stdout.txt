@@ -1,0 +1,13 @@
+make: Entering directory '/home/hc3/alchemy-autobuild/staging/run-q1ywhey0'
+rm -f lib/liboorexx_quic_native.so
+mkdir -p lib
+g++ -I/usr/local/include -O2 -std=c++17 -Wall -Wextra -Werror -fPIC -shared -o lib/liboorexx_quic_native.so src/quic_rexx_native.cpp -lssl -lcrypto
+make: Leaving directory '/home/hc3/alchemy-autobuild/staging/run-q1ywhey0'
+CONTRACT_OK
+NEGOTIATION_OK
+CLIENT_OK 42
+SERVER_OK 42
+CLIENT_MUX_OK 0 4 BIDI_AVAIL_BEFORE 100 AFTER 0
+SERVER_CONNECTION_READY
+SERVER_MUX_OK 0 4
+PASS QUIC native, contract, negotiation, echo and multiplex

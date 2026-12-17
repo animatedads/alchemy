@@ -1,0 +1,32 @@
+20:26:01.648 GRID          CLOCK REAL source HOST:grid-emulator (UNVERIFIED), now 1797539161-1797539162 POSIX
+20:26:01.649 GRID          scenario quic_estate.scn, crypto provider foreign.openssl.crypto
+20:26:01.649 MU-LON    UK  MU up at uk-london
+20:26:01.650 MU-MAN    UK  MU up at uk-manchester
+20:26:01.664 MI1       UK  PLATFORM READY platform=rexxos-mi-emulated version=1.0 slots=1 arch=x86_64 zone=UK site=uk-london contract=1
+20:26:01.668 MU-LON    UK  GRID PLATFORM node=MI1 platform=rexxos-mi-emulated version=1.0 slots=1 arch=x86_64 zone=UK site=uk-london
+20:26:01.670 MI2       UK  PLATFORM READY platform=rexxos-mi-emulated version=1.0 slots=1 arch=x86_64 zone=UK site=uk-manchester contract=1
+20:26:01.722 MI1       UK  ALIVE at uk-london in MU-LON, incarnation 1, service address MI.MI1, crypto foreign.openssl.crypto
+20:26:01.724 MU-MAN    UK  GRID PLATFORM node=MI2 platform=rexxos-mi-emulated version=1.0 slots=1 arch=x86_64 zone=UK site=uk-manchester
+20:26:01.726 MI2       UK  ALIVE at uk-manchester in MU-MAN, incarnation 1, service address MI.MI2, crypto foreign.openssl.crypto
+20:26:03.158 SUB.Q     UK  SUBMIT QuicEstateWitness over 0 rows as UK-RESIDENT in 1 parts, from uk-london, to placer MI1
+20:26:03.192 MI1       UK  PLACE Q.P1 UK-RESIDENT live MI1 (uk-london) backup MI2 (uk-manchester)
+20:26:03.194 MI1       UK  SECURITY GRANT Q (Q.P1): QuicSocketProvider.cls runs outside the MI security manager, granted on the JOB line
+20:26:03.195 MI1       UK  RUNNING Q.P1 UK-RESIDENT (1 steps), backup MI2
+20:26:03.291 MI2       UK  SECURITY GRANT Q (Q.P1): QuicSocketProvider.cls runs outside the MI security manager, granted on the JOB line
+20:26:03.293 MI2       UK  BACKUP  Q.P1 UK-RESIDENT for MI1 at epoch 1, holding state, running nothing
+20:26:03.318 MI1       UK  FINISHED Q.P1 at step 1
+20:26:03.460 GRID          Q.P1 steps 1-1 each committed once, run by MI1
+20:26:03.461 GRID          PASS Q UK-RESIDENT quic-contract=1 = the unsplit, undisturbed run
+20:26:03.462 GRID          AUDIT MI1 (uk-london, zone UK) was given: Q=UK-RESIDENT Q.P1=UK-RESIDENT
+20:26:03.462 GRID          AUDIT MI2 (uk-manchester, zone UK) was given: Q.P1=UK-RESIDENT
+20:26:03.463 GRID          AUDIT UK-RESIDENT items on non-UK MIs: 0; residency refusals at the hub: 0
+20:26:03.463 GRID          AUDIT labelled items on MIs outside their label's zones: 0
+20:26:03.463 GRID          AUDIT PLATFORMS: MIs declared 2; rexxos-mi-emulated 1.0 x2; refused: 0; MIs up without a declaration: 0
+20:26:03.464 GRID          AUDIT CARRIER: messages the genuine grid's sender refuses (XTP_FRAME_TOO_LARGE): 0; sent here in pieces: 0; refused here: 0; largest: 0 encoded bytes
+20:26:03.464 GRID          AUDIT SPLIT: commits at an epoch older than one already committed: 0
+EXPECT ok       PASS Q UK-RESIDENT
+EXPECT ok       quic-contract=1
+EXPECT-NOT ok   JOB ERROR
+EXPECT-NOT ok   FAIL
+EXPECT-NOT ok   JOB ERROR (default)
+GRID SCENARIO PASS
