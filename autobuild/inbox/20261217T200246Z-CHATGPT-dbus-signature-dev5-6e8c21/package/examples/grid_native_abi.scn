@@ -1,0 +1,11 @@
+# Native ooRexx ABI probe as an actual Grid emulator MI job.
+# The job itself is ooRexx and is granted only its required source module.
+MU MU-A uk-london
+MU MU-B uk-manchester
+MI MI1 MU-A
+MI MI2 MU-B
+LINK MU-A MU-B
+JOB D uk-london GridAbiJob.cls GridAbiJob grid_native_abi.csv ANY 1 1 grant=DBusNativeQualification.cls
+TIMEOUT 90
+EXPECT PASS D ANY sum=3
+EXPECT-NOT JOB ERROR
