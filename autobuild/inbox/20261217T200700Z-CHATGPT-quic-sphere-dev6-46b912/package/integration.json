@@ -1,0 +1,25 @@
+{
+  "schema": "alchemy.autobuild.integration/0.3",
+  "package": {
+    "name": "quic_socket_provider_gopher_sphere",
+    "version": "0.1-dev6",
+    "kind": "gopher"
+  },
+  "working_directory": ".",
+  "tests": [
+    {
+      "name": "sphere-invariants",
+      "argv": [
+        "bash",
+        "tests/run.sh"
+      ],
+      "timeout_seconds": 30
+    }
+  ],
+  "publish": {
+    "tree": {
+      "source": ".",
+      "path": "spheres/quic_socket_provider_gopher_sphere_v0.1"
+    }
+  }
+}

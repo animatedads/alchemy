@@ -1,0 +1,22 @@
+{
+  "kind": "article",
+  "id": "quic.continuation",
+  "version": "0.1",
+  "sphere": "quic-socket-provider",
+  "title": "Continuation and missing work",
+  "summary": "Continue with external COTS QUIC interoperability and concurrent close stress tests.",
+  "invariants": [
+    "Native shared ownership retains objects during operations.",
+    "Blocking calls hold the shared lock until they return. Close cannot interrupt a blocked call.",
+    "Shutdown is best effort and does not prove peer receipt.",
+    "MU/MI internode carrier authority remains with XTP.",
+    "HTTP/3 semantics remain outside the socket provider."
+  ],
+  "provenance": [
+    {
+      "artifact": "oorexx_quic_socket_provider_v0.1-dev4.zip",
+      "sha256": "51464ddea2dec56557a8ea7f806fe8f54933da99527b249a67da2e74f3fde63b",
+      "member": "CHANGELOG.md"
+    }
+  ]
+}
