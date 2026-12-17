@@ -1,0 +1,29 @@
+{
+ "id": "cpd.record",
+ "kind": "article",
+ "sphere": "cornerman-product",
+ "section": "design",
+ "version": "0.1",
+ "title": "Cornerman Record: how the tamper-evident state service fits, and seven review points",
+ "authority": "architecture and every decision Tom Dyer (16-17 Dec 2026); written by Claude (Opus 5.5), Cornerman chat; design only, no code",
+ "summary": "Cornerman Record is a specification (v0.1 draft, architecture Tom Dyer, written by Claude (Sonnet 5.5) in another chat, 17 Dec 2026; no implementation): a customer-held, append-only, signed log of an LLM's state, a Merkle tree in the style of RFC 6962/9162 with hash-chained records, witnesses cosigning tree heads, a customer-side verifier giving MATCH, MISMATCH or UNVERIFIABLE, assurance levels L0-L2, and acceptance tests A1-A18. Where it fits Cornerman: moveprovider imports become signed snapshots and reloads can carry an evidence bundle, and the importers are the verifier's read-live-state step; billing events (pause, cancel choice, refund, seat discount) become records so the ledger cannot be quietly edited; its idempotent append by sequence number is the same answer as the egress idempotency asked in REQ-00011363 (a quote re-sent after UNCERTAIN); it should run as a resident service on paired MIs, tested on the grid emulator as witness dev6 was. Review points from the Cornerman chat: (1) name it Cornerman Record and its tools record.*, since Cornerman is the product, and the spec's mailbox lane cornerman does not exist; (2) digests must be salted per item with the salt kept beside the content key and destroyed with it, or a digest of short personal data can be guessed and erasure (A12) passes the test while failing the law; (3) SHA-256 and Ed25519 go through the Foreign Runtime provider foreign.openssl.crypto, and the tree-head key is a production key and Tom's decision, tests using scratch keys only; (4) records carry strings and whole numbers only, which makes RFC 8785 canonical JSON a sort and an escape table in ooRexx; (5) every estate node has one operator, so assumption A1 needs one witness on the customer side and one run by an outside party (open question OQ4); (6) a model key held by a customer-side agent host must be labelled signed by agent host on the model's behalf; (7) L0 depends on exports, and the 16 Dec Claude export had no memory files.",
+ "invariants": [
+  "One journal: Cornerman Record is the durable history for billing, imports and tasks, not one log each.",
+  "Erasure destroys the content key and the digest salt together."
+ ],
+ "provenance": [
+  {
+   "artifact": "packages/oorexx_cornerman_v0.1-dev22/SleeperHoldOpinion.cls",
+   "sha256": "27afdd2ba7def0f592f6a6c7240a03a7f83c26ee72f5e8ea766d15b9c4c530b5"
+  },
+  {
+   "artifact": "autobuild/receipts/20261213T130223Z-CLAUDE-cornerman-grid-witness-dev6-opinion-c3ba92.json",
+   "sha256": "95f3c0568e6caf480d46bb356bf032120787f16333a6dd46c07edc7b2bde5b54"
+  }
+ ],
+ "related": [
+  "cpd.moveprovider",
+  "cpd.tasks",
+  "cpd.seals"
+ ]
+}

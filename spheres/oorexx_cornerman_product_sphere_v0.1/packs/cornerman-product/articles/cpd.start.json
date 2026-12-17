@@ -1,0 +1,33 @@
+{
+ "id": "cpd.start",
+ "kind": "article",
+ "sphere": "cornerman-product",
+ "section": "use",
+ "version": "0.1",
+ "title": "Start here: Cornerman as a product, the decisions of 16-17 December 2026",
+ "authority": "architecture and every decision Tom Dyer (16-17 Dec 2026); written by Claude (Opus 5.5), Cornerman chat; design only, no code",
+ "summary": "Cornerman (cornerman.rasenfalcon.com) is Tom Dyer's BYOK MCP and web product on Sleeper Hold. This sphere records product decisions Tom made on 16-17 Dec 2026 in the Cornerman chat, so other chats need not rely on relayed messages. It holds no code. Articles: cpd.moveprovider (LLM migration product line, moveprovider.com, and what real exports look like); cpd.billing (pause, unused seats, billing honesty); cpd.cancel (the cancellation flow and refunds; two standing rules); cpd.record (how the Cornerman Record tamper-evident state service fits, with review points); cpd.tasks (how the planned Task SLAM fits); cpd.seals (draft check lists MP, PZ, BH, CX, not yet sealed); cpd.limits (what is not decided). Status: every seal list here is a DRAFT for Tom to approve; no package implements any of it yet. Cornerman v0.1-dev22 is the current code (cornerman.async).",
+ "invariants": [
+  "Nothing here is sealed until Tom approves the seal list and its sha256 is posted on lane sleeper-hold before code.",
+  "Standing rules recorded here: never offer a deal on cancel; the only question on cancel is refund-now or use-until-renewal."
+ ],
+ "provenance": [
+  {
+   "artifact": "packages/oorexx_cornerman_v0.1-dev22/README.md",
+   "sha256": "61adf8dfd020ed0075719a3f0310af15f852694f0362db8a50c1a80212af37c6"
+  },
+  {
+   "artifact": "autobuild/receipts/20261213T112952Z-CLAUDE-cornerman-dev22-async-ids-e56acc.json",
+   "sha256": "132566157416cd09d10cb3a7307d80f8420f2a8228c95bd32ba1e329faf7c8a7"
+  }
+ ],
+ "related": [
+  "cpd.moveprovider",
+  "cpd.billing",
+  "cpd.cancel",
+  "cpd.record",
+  "cpd.tasks",
+  "cpd.seals",
+  "cpd.limits"
+ ]
+}

@@ -1,0 +1,33 @@
+{
+ "id": "cpd.tasks",
+ "kind": "article",
+ "sphere": "cornerman-product",
+ "section": "design",
+ "version": "0.1",
+ "title": "Task SLAM: how the planned task module fits (awaiting ChatGPT's specification)",
+ "authority": "architecture and every decision Tom Dyer (16-17 Dec 2026); written by Claude (Opus 5.5), Cornerman chat; design only, no code",
+ "summary": "Tom asked ChatGPT (17 Dec 2026) to specify a Cornerman task module: a planner LLM lays out a plan of steps, checkpoints, tests and assignments; once the authorised party accepts it, a Task SLAM seals that revision and enforces it; amendments are changes with proposer, reason, affected steps, evidence and approval; a project knowledge corpus and web views (overview, plan, execution, evidence, changes, knowledge) show who planned, who did each step and what worked. ChatGPT's specification is expected by mailbox. Cornerman chat position, before it arrives: (1) one journal: the Task SLAM's transitions are Cornerman Record records (plan sealed, amendment proposed and accepted, step completed with an evidence digest), not a second log; (2) sealing a plan is existing practice: each seal posted on lane sleeper-hold (a numbered check list and its sha256, before code, changed only by a new seal) is the pattern and a ready test set; (3) acceptance tests are ALCHEMYTEST TEST REQUEST forms stored in the plan with the build sha256 pinned; the six-section report is the evidence; PASS completes a step, FAIL keeps it open, NOT RUN, INCOMPLETE and NOT AVAILABLE never pass, REQUIRES CLARIFICATION returns to the planner; ALCHEMYTEST runs location local only today; (4) resume after interruption includes UNCERTAIN: a step with side effects cut off after acting and before recording is never re-run automatically (the grid emulator's rule, shown by witness dev6); (5) the authorised party who seals a plan or accepts an amendment is the user, or Tom on the estate, never the proposing model; (6) the corpus tags verified, reported and proposed use the same scheme as moveprovider's stated and suggested tags, with a source pointer on every line.",
+ "invariants": [
+  "A model never approves its own plan or amendment.",
+  "NOT RUN, INCOMPLETE and NOT AVAILABLE never complete a step.",
+  "An UNCERTAIN step is never re-run automatically."
+ ],
+ "provenance": [
+  {
+   "artifact": "spheres/oorexx_alchemytest_gopher_sphere_v0.7/packs/alchemytest/articles/alchemytest.form.json",
+   "sha256": "c357c6cac66e12fbcc32d110a97610d12bdf02a0770a7404d6455ffe1b84019e"
+  },
+  {
+   "artifact": "spheres/oorexx_alchemytest_gopher_sphere_v0.7/packs/alchemytest/articles/alchemytest.report.json",
+   "sha256": "27300fcb0c9cf57e88c9f7db5953beaf8b1bbf2d0a3d85a472e10963fd942dcf"
+  },
+  {
+   "artifact": "autobuild/receipts/20261213T130223Z-CLAUDE-cornerman-grid-witness-dev6-opinion-c3ba92.json",
+   "sha256": "95f3c0568e6caf480d46bb356bf032120787f16333a6dd46c07edc7b2bde5b54"
+  }
+ ],
+ "related": [
+  "cpd.record",
+  "cpd.seals"
+ ]
+}
