@@ -1,0 +1,25 @@
+{
+ "id": "cpd.cancel",
+ "kind": "article",
+ "sphere": "cornerman-product",
+ "section": "design",
+ "version": "0.2",
+ "title": "Cancellation: one question, no offers, money back",
+ "authority": "architecture and every decision Tom Dyer (16-17 Dec 2026); written by Claude (Opus 5.5), Cornerman chat; design only, no code",
+ "summary": "Standing rules (Tom, 17 Dec 2026): never offer a deal on cancel; cancel means \"Thanks for your business, we're always here for you when you need.\" The only question on cancel: stop now (pro-rata refund, access ends now, data kept for the retention period) or use it until renewal (access to the billing date, no further charge). Nothing else: no offer, downgrade, survey or pause between pressing cancel and the confirmation e-mail. Refund: by whole unused days, the cancel day counted as used, on the gross amount paid; to the card charged, or a credit note for companies; no minimum; statement line CORNERMAN REFUND with the account reference. BYOK provider spend was never ours and is not refunded. Fee economics (Tom's Stripe UK figures): Stripe and Square UK keep the original fee and add no refund fee, so a refund costs exactly its amount; on GBP 80 a month (GBP 2.67 a day) one used day covers a standard UK card fee (GBP 1.40, or 1.96 with 0.7 per cent Billing) and two days cover every case listed, international card with currency conversion included (GBP 4.88). Same-day cancellation is the only real cost and is accepted. Ledger: the fee is booked against the original charge; the refund at exactly the amount paid back. Companies are better invoiced than charged by business card (higher card rate). The e-mail: the option chosen, the refund if any, end time with time zone, the date data is deleted, an export link valid until then, and an undo link (undo only for use-until-renewal). Law: the UK consumer subscription regime under the Digital Markets, Competition and Consumers Act 2024 was brought forward to January 2027, with secondary legislation and guidance still to be published (law-firm reports, Sep-Oct 2026); it covers consumer tiers, not business-to-business. Not legal advice; to be checked before a consumer tier launches. Reason for the design, in Tom's words: a good cancellation keeps to the intent of distance-selling law, and leaves a customer happy to recommend us after they stop; the refund is cash back in their hand.",
+ "invariants": [
+  "No offer of any kind between pressing cancel and the confirmation e-mail.",
+  "One question only: stop now with a refund, or use until renewal.",
+  "No minimum refund; the cancel day counts as used."
+ ],
+ "provenance": [
+  {
+   "artifact": "packages/oorexx_cornerman_v0.1-dev22/README.md",
+   "sha256": "61adf8dfd020ed0075719a3f0310af15f852694f0362db8a50c1a80212af37c6"
+  }
+ ],
+ "related": [
+  "cpd.billing",
+  "cpd.seals"
+ ]
+}
