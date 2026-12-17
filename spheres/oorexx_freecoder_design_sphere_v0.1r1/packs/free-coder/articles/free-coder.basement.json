@@ -1,0 +1,39 @@
+{
+ "id": "free-coder.basement",
+ "kind": "article",
+ "sphere": "free-coder",
+ "section": "design",
+ "version": "0.1r1",
+ "title": "Free coder, not free runner: no outbound traffic, execution in a faked environment",
+ "authority": "architecture and every decision Tom Dyer (17 Dec 2026); written by Claude (Opus 5.5), free-coder chat (Rasen Falcon lane free-coder); design only, no code",
+ "summary": "Decided (Tom, 17 Dec 2026): free-coder is 'free coder, not free runner', 'your disconnected coder mate in the basement'. No outbound traffic is provided, so mining and build-farm abuse have nothing to reach. For the rare condition where the estate needs its own execution, for logic, it runs in a uMI plus a test framework with a faked environment: in test you can see the pretty lights but nothing actually does the thing; this allows ingenious testing and is limited out. Consequences proposed by Claude: (a) 'get library' resolves against a local mirror of vetted, version-pinned, hash-checked packages, which also stops typosquatted or poisoned packages at build time; the mirror catalogue defines what free-coder supports, and the mirror needs a curator; (b) git is pull-only: the user clones or fetches from free-coder, free-coder never pushes to the user's remote; (c) tests are derived from the specification, so the service runs its own qualification of its own output, not arbitrary user jobs.",
+ "decided": [
+  "free coder, not free runner",
+  "no outbound traffic",
+  "own execution only in a uMI plus test framework with a faked environment"
+ ],
+ "proposed": [
+  "library mirror, pinned and hash-checked, with a curator",
+  "git pull-only",
+  "tests derived from the specification"
+ ],
+ "invariants": [
+  "No outbound traffic from the code machine or its tests.",
+  "Execution happens only in the uMI test framework with a faked environment.",
+  "Every effect the code attempts in the fake is recorded as evidence."
+ ],
+ "provenance": [
+  {
+   "artifact": "spheres/oorexx_alchemytest_gopher_sphere_v0.8/packs/alchemytest/articles/alchemytest.form.json",
+   "sha256": "6806faa05de7678908b02d357a066412e1323cec1a2ae891560c8a5aedeac6fb"
+  },
+  {
+   "artifact": "spheres/plan42_experiment_v0.1/packs/plan42/02-article-plan42.start-here.json",
+   "sha256": "b333f8c3f2d587b926328aa8acdbb4d02aa29bab233fe1f78314ee5eee15055b"
+  }
+ ],
+ "related": [
+  "free-coder.refusal",
+  "free-coder.mcp"
+ ]
+}

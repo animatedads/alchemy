@@ -1,0 +1,38 @@
+{
+ "id": "free-coder.qualification",
+ "kind": "article",
+ "sphere": "free-coder",
+ "section": "limits",
+ "version": "0.1r1",
+ "title": "Language-agnostic is earned one target at a time",
+ "authority": "architecture and every decision Tom Dyer (17 Dec 2026); written by Claude (Opus 5.5), free-coder chat (Rasen Falcon lane free-coder); design only, no code",
+ "summary": "The specification layer is language neutral; each target language is earned by qualification. Plan42's targets today: oorexx, python, bash, c, rust-scaffold. Plan42's backend contract rule applies: native, scaffold, emulated and unsupported are never collapsed into one compatibility label. Open Plan42 issues bear on launch: BUG-002 (Bash runner, open) and BUG-004 (Python preferred helpers, needs verification); an issue closes only with a reproducible target-runtime test and retained report. Cornerman Code-Assist's invariant carries over: only qualified features may be claimed (Code-Assist: only ooRexx is qualified). Proposed by Claude: launch with the targets that pass qualification (candidates Python and C), add each further language when its backend passes.",
+ "decided": [
+  "language agnostic platform"
+ ],
+ "proposed": [
+  "launch targets gated by qualification; candidates Python and C"
+ ],
+ "invariants": [
+  "Only qualified targets are offered; a scaffold target is labelled scaffold.",
+  "A Plan42 issue is closed only by a reproducible runtime test with a retained report."
+ ],
+ "provenance": [
+  {
+   "artifact": "spheres/plan42_experiment_v0.1/packs/plan42/43-article-plan42.backend-contracts.json",
+   "sha256": "bb419f4c885e55f06a06f550b59b228e76457a70e6fa487b25cc18d6c5f01a2d"
+  },
+  {
+   "artifact": "spheres/plan42_experiment_v0.1/packs/plan42/05-article-plan42.known-issues.json",
+   "sha256": "4c179a755f8c1cb5aac5f1dc5e56ba0d995c24ea8192c09a594127896db7ae1c"
+  },
+  {
+   "artifact": "spheres/oorexx_cornerman_code_assist_gopher_sphere_v0.1-dev2/packs/cornerman-code-assist/articles/cornerman-code-assist.start.json",
+   "sha256": "99b316451457affcf263ab87019c59dfdf3d74df212bab120978c0d32c5f7f88"
+  }
+ ],
+ "related": [
+  "free-coder.shape",
+  "free-coder.open"
+ ]
+}
