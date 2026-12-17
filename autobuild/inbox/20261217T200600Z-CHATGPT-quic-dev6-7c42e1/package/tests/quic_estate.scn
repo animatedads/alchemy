@@ -1,0 +1,12 @@
+# Run with GRID_REPO_ROOT via qualification/run_estate_test.sh.
+MU MU-LON uk-london
+MU MU-MAN uk-manchester
+MI MI1 MU-LON
+MI MI2 MU-MAN
+LINK MU-LON MU-MAN
+JOB Q uk-london QuicEstateWitness.cls QuicEstateWitness - UK-RESIDENT 1 1 client=MU-MAN grant=QuicSocketProvider.cls,SocketProvider.cls,SocketIntentions.cls
+TIMEOUT 60
+EXPECT PASS Q UK-RESIDENT
+EXPECT quic-contract=1
+EXPECT-NOT JOB ERROR
+EXPECT-NOT FAIL
