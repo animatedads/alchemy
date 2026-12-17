@@ -1,10 +1,10 @@
 {
   "kind": "article",
   "id": "ops.oo-rexx-dbus.private-ipc",
-  "version": "0.5",
+  "version": "0.6",
   "sphere": "oo-rexx-dbus",
   "title": "Native libdbus private bus proof on ooRexx r13938",
-  "summary": "Test-only native ooRexx C++ routine invokes system libdbus ListNames on a private session bus; direct success and unreachable-address refusal qualified locally, real Grid MI pending.",
+  "summary": "Dev4 native private-bus and real Grid MI gates passed in Autobuilder. Dev5 adds exact reply-signature checks and repeated connection lifecycles, awaiting acceptance.",
   "authority": "direct-local-executable-evidence",
   "invariants": [
     "This is NOT the original dbusoorexx C++ core or a production D-Bus connector replacement.",
@@ -33,7 +33,12 @@
     {
       "artifact": "oorexx_dbus_native_qualifier_v0.1-dev4.zip",
       "sha256": "758d4101dfd84f956c5fca0b3ca0820a1fd08c91b39934de767a8fb5e4f83e8d",
-      "claim": "Local source-only acceptance payload; staged GitHub source may differ in documentation; no accepted Autobuilder receipt yet."
+      "claim": "Local dev4 source payload. Autobuilder accepted the separately staged Git source."
+    },
+    {
+      "artifact": "autobuild/receipts/20261212T133400Z-CHATGPT-dbus-privatebus-dev4-758d41.json",
+      "claim": "PASS for all four dev4 gates; run 20261212T135116Z-04f191574172-bb324e24.",
+      "sha256": null
     }
   ],
   "qualification": {
@@ -41,15 +46,18 @@
     "private_bus_ListNames": "PASS_LOCAL_R13938",
     "negative_unreachable_bus": "PASS_LOCAL_R13938",
     "grid_job_class_private_bus": "PASS_LOCAL_R13938",
-    "grid_emulator_private_bus": "PENDING_AUTOBUILDER",
+    "grid_emulator_private_bus": "PASS_AUTOBUILDER_DEV4",
     "native_dbusoorexx": "NOT_RUN",
-    "gopher_runtime": "NOT_RUN"
+    "gopher_runtime": "NOT_RUN",
+    "dev5_signature_and_lifecycle": "LOCAL_SIGNATURE_PASS_BUS_PENDING_AUTOBUILDER"
   },
   "submission": {
     "id": "20261212T133400Z-CHATGPT-dbus-privatebus-dev4-758d41",
     "branch": "autobuild-submit/20261212T133400Z-CHATGPT-dbus-privatebus-dev4-758d41",
     "ready_commit": "31dfec02b74a39d5dca4cd9f0a6f9926f238e047",
-    "acceptance": "PENDING"
+    "acceptance": "PASS",
+    "receipt": "autobuild/receipts/20261212T133400Z-CHATGPT-dbus-privatebus-dev4-758d41.json",
+    "dev5": "20261217T200246Z-CHATGPT-dbus-signature-dev5-6e8c21"
   },
   "related": [
     "ops.oo-rexx-dbus.r13938-abi",
