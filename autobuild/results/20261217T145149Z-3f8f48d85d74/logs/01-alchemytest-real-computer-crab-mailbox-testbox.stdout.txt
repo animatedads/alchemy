@@ -1,0 +1,126 @@
+run_tests: packages from /home/hc3/alchemy-autobuild/repo/packages, ooRexx /opt/oorexx-5.3.0-beta-17d0d8c/bin/rexx, working copy /tmp/alchemytest-test.r5ZLKk
+== test_module_version
+PASS ATREPORT module_version 0.2.3 module_lastChanged 2026-12-17
+PASS ATCATALOGUE module_version 0.2.3 module_lastChanged 2026-12-17
+PASS ATCOMPUTER module_version 0.2.3 module_lastChanged 2026-12-17
+PASS ATREADER module_version 0.2.3 module_lastChanged 2026-12-17
+PASS ATPREFLIGHT module_version 0.2.3 module_lastChanged 2026-12-17
+PASS ATRULES module_version 0.2.3 module_lastChanged 2026-12-17
+PASS ATRUNNER module_version 0.2.3 module_lastChanged 2026-12-17
+PASS TESTREQUEST module_version 0.2.3 module_lastChanged 2026-12-17
+PASS ATJOURNAL module_version 0.2.3 module_lastChanged 2026-12-17
+module version tests: 9 passed, 0 failed
+== test_alchemytest
+PASS kit: Boston Crab compiled
+PASS register.rex: clock registered (uptime, repeat-readonly)
+PASS register.rex: spare registered (uptime, repeat-readonly, not catalogued)
+PASS register.rex: suite registered (sh pass.sh, manual: a real test job dev11 cannot pre-authorise)
+PASS register.rex: "no" stops before approval, nothing registered
+PASS register.rex: kitsuite granted preauthorised on Computer dev12 (--cwd and --pin-tree passed through)
+PASS register.rex on Computer dev11: stops before the draft ("needs Computer dev12"), nothing registered
+PASS register.rex --catalogue: the job registered and its line added
+PASS structured RUN JOB clock: PASS
+PASS the report has all six sections, in order
+PASS the report carries the credits
+PASS pre-flight names the disk space at every location
+PASS Computer ran it under its policy, with a run id
+PASS what came out: status, rc and stdout
+PASS cleanup says what was kept and whose
+PASS free text via Boston Crab: PASS
+PASS free text: the story folder is removed and the report says so
+PASS an issuer not on the list: REFUSED by ROE-ISSUER, with a full report
+PASS a thank-you still gets a full report, and nothing runs
+PASS a manual-policy job: REFUSED by ROE-PREAUTH
+PASS pre-flight saw the working folder and the pinned file
+PASS if the rules let a manual job through, Computer previews and ALCHEMYTEST does NOT confirm
+PASS Computer has no run of suite at all
+PASS "do not run": NOTED, nothing run
+PASS LIST: catalogue with Computer's policies
+PASS registered and pre-authorised but not catalogued: REFUSED by ROE-CATALOGUE
+PASS a name that is not a Computer name: REFUSED by ROE-NAME
+PASS a plan: refused (ALCHEMYTEST v0.1 runs jobs; a granted plan is Tom's to run)
+PASS two jobs in one order: clarification, nothing run
+PASS --check-catalogue: every proper name reads as its own entry
+PASS --check-catalogue catches names Boston Crab merges (exit 1, BAD named)
+PASS a merged name never runs the wrong job: clarification, nothing run
+PASS --check-catalogue without Boston Crab: a NOTE, names checked as structured orders, exit 0
+PASS an empty catalogue says which file and how to fill it
+PASS kitsuite (preauthorised, dev12): PASS with the grant, a VALID binding and the caller label
+PASS pre-flight names Computer's pins and says the job's own checks apply beyond them
+PASS Computer's receipt records the caller "ALCHEMYTEST REQ-40"
+PASS the test wrote under its working folder, not in the pinned kit
+PASS a file added to the pinned kit: REFUSED by ROE-PREAUTH, the binding change named in pre-flight
+PASS a failing test: FAIL with the stdout tail
+PASS Computer says JOB_ALREADY_RUNNING: REFUSED, with the reason, nothing run
+PASS Computer says POLICY_BINDING_CHANGED: REFUSED, Tom grants again
+PASS a timeout: INCOMPLETE
+PASS a remote (sshnode) job runs exactly like a local one: PASS
+PASS remote pre-flight asks Computer for the node's disk, never an SSH of its own
+PASS a missing folder and pinned file: REFUSED by ROE-REQUIREMENTS, each named
+PASS low disk: REFUSED by ROE-DISK, the space named
+PASS register.rex: testbox1 granted preauthorised, the testbox tree pinned
+PASS register.rex on a job Computer has: grants only (no draft), JOB_POLICY_APPLIED
+PASS register.rex with another argv under a registered name: STOPPED, NOT GRANTED, nothing changed
+PASS register.rex answered "no" at the grant: exit 1 and NOT GRANTED said plainly
+PASS form: PASS in the sandbox, all six sections
+PASS form pre-flight: the estate clone update is tried and its outcome said (this clone has no upstream)
+PASS form: told-to lists the stages from the form
+PASS form pre-flight: bwrap, socat, the build file, the estate package, space against the estimate
+PASS form: Computer ran testbox1 unattended with the caller label
+PASS form: prepare checked the build's sha256 and its MANIFEST
+PASS form: the estate test passed with the deployed estate package
+PASS sandbox: host folders hidden, /usr read-only
+PASS sandbox network: the allowlisted host through the proxy (200), another host denied, no direct route
+PASS form: the report names the version that ran (file, size, sha256) and what the build says it is
+PASS form cleanup: proxy and bridge stopped, work folder removed
+PASS form: a failing test with a handler: FAIL, the handler ran, the report step still ran, the folder kept on-fail
+PASS form: an error no handler expected stops the run (FAIL, later steps skipped, said so)
+PASS form: a build whose sha256 differs is NOT RUN, both hashes named
+PASS X not Y: estate pinned to the first commit runs that version (PASS), while HEAD has the broken one
+PASS X not Y: without a commit the clone's HEAD runs, and the report says which commit (the broken one fails)
+PASS X not Y: an uncommitted edit in the clone never reaches a test (pinned run still PASS)
+PASS X not Y: a commit the clone has not got: REFUSED in pre-flight (ROE-REQUIREMENTS), nothing run
+PASS CHECKSUM sha256 with the expected value: MATCH, the digest shown, by Foreign Runtime
+PASS CHECKSUM with a wrong expected value: MISMATCH
+PASS CHECKSUM outside checksum_roots: REFUSED, the roots named
+PASS CHECKSUM md5 of a small file: DONE, the same digest as md5sum
+PASS CHECKSUM from an issuer not on the list: REFUSED by ROE-ISSUER
+PASS IDENTITY: told-to shows task, step, revision and attempt; PASS
+PASS the form that ran: its sha256 is over the normalised text (CR, trailing blanks and lines removed)
+PASS EVIDENCE: result.json kept, its sha256 in the reply matches the kept file
+PASS EVIDENCE: the JSON is inline and echoes the identity and the form hash
+PASS journal: the same request again gets the kept report, nothing runs
+PASS journal: the same attempt in a new request is DUPLICATE, naming the first request
+PASS journal: STARTED with testbox's result in the spool: recovered (PASS), not run again
+PASS journal: STARTED with no result for it: INTERRUPTED, not run again
+PASS journal: after INTERRUPTED the attempt is spent: DUPLICATE
+PASS unpack: no: the build stays whole as $ALCHEMY_BUILD, the listing step PASSes
+PASS collect: listing.txt copied to the outbox, its sha256 in the reply
+PASS collect: a link out of the build folder refused, a missing file said
+PASS collect: a path with .. is refused by the form (REQUIRES CLARIFICATION)
+PASS a file added to the testbox tree: REFUSED (binding changed), nothing spooled
+PASS form: an incomplete request: REQUIRES CLARIFICATION, each missing part named, nothing run
+PASS form: location ed209mumi: NOT AVAILABLE yet, said so, nothing run
+PASS form: a missing build file: REFUSED by ROE-REQUIREMENTS, the file named
+PASS form: a space estimate above what is free: REFUSED by ROE-DISK
+PASS form from an issuer not on the list: REFUSED by ROE-ISSUER
+PASS one pass exits 0
+PASS REQ-A1 answered with a SLAM report and marked read
+PASS REQ-A2 answered with a SLAM report and marked read
+PASS REQ-A3 answered with a SLAM report and marked read
+PASS REQ-A4 answered with a SLAM report and marked read
+PASS REQ-A5 answered with a SLAM report and marked read
+PASS REQ-A6 answered with a SLAM report and marked read
+PASS REQ-A7 answered with a SLAM report and marked read
+PASS REQ-A8 (to CLAUDE), REQ-A10 (already read), REQ-A11 (its own) untouched
+PASS REQ-A9 (already answered) marked read, not answered or run again
+PASS the token never reaches a log or the store
+FAIL a second ALCHEMYTEST on the same store (live pid) is refused, exit 3
+PASS --check-catalogue works while another ALCHEMYTEST holds the lock (it runs nothing)
+PASS a dead owner's lock is taken over, and released after
+PASS SIGINT: "stopped by the operator", lock released
+PASS SIGTERM: "stopped by the operator", lock released
+PASS a running runner reads the catalogue again: a job added after start runs (PASS)
+PASS token mode 644: stop, exit 2, no mailbox call
+110 passed, 1 failed
+run_tests: FAIL
