@@ -1,0 +1,157 @@
+# CHANGELOG
+
+## 0.1-dev49 (2026-12-17, Claude (Opus 5.5); architecture Tom Dyer; golden pair Adrian Sutherland)
+
+The golden CustomerFile pair both ways (emu.golden).
+
+## 0.1-dev48 (2026-12-17, Claude (Opus 5.5); architecture Tom Dyer)
+
+The GA guest under real KVM (emu.gakvm).
+
+## 0.1-dev47 (2026-12-17, Claude (Opus 5.5); architecture Tom Dyer; draft 1 ChatGPT)
+
+JSON mode beside the native wire (emu.json); a cREXX .string must be UTF-8.
+
+## 0.1-dev46 (2026-12-17, Claude (Opus 5.5); architecture Tom Dyer)
+
+GA µMI dev2.1 (emu.ga2), cREXX typed calls (emu.crexxtyped), tests/umi_kvm.rex and the KVM kit v5 (emu.umikvm).
+
+## 0.1-dev45 (2026-12-16, Claude (Opus 5.5); architecture Tom Dyer)
+
+Failure reports that can be diagnosed from the report alone; the known Java dev14 header fault counted (emu.diagnosable).
+
+## 0.1-dev44 (2026-12-16, Claude (Opus 5.5); architecture Tom Dyer)
+
+Autobuild runs the µMI tests from packages/rexxos_umi_guest_bundles with the frozen qemu-umi (emu.autobuild).
+
+## 0.1-dev43 (2026-12-16, Claude (Opus 5.5); architecture Tom Dyer; cREXX Adrian Sutherland and contributors; cREXX guest ChatGPT)
+
+cREXX as the sixth guest language (emu.crexx).
+
+## 0.1-dev42 (2026-12-16, Claude (Opus 5.5); architecture Tom Dyer)
+
+A resident GA guest per µMI, frozen between invocations (emu.resident).
+
+## 0.1-dev41 (2026-12-16, Claude (Opus 5.5); architecture Tom Dyer; GA µMI by the GA chat, unchanged)
+
+The GA µMI as a fifth personality over the mailbox ABI 2 banks (emu.ga).
+
+## 0.1-dev40 (2026-12-16, Claude (Opus 5.5); architecture Tom Dyer)
+
+A host-wide limit on QEMU guests at once (emu.guestlimit). The Rust witness credited to Grok; the published dev39 sphere says its author was not named.
+
+## 0.1-dev39 (2026-12-15, Claude (Opus 5.5); architecture Tom Dyer; Java guest Muse; Python and ooRexx guests ChatGPT; Rust witness Grok; QEMU cut and BIOS Muse)
+
+Guest personalities: Java and NetRexx (emu.personality), CPython (emu.python), the Rust witness (emu.rust). Spheres for dev36 to dev38 were not published; this one covers them.
+
+## 0.1-dev35 (2026-12-15, Claude (Opus 5.5); architecture Tom Dyer; guest ChatGPT; QEMU cut and BIOS Muse)
+
+The µMI as a real QEMU guest through the DOWN/UP banks (emu.bank).
+
+## 0.1-dev34 (2026-12-15, Claude (Opus 5.5); architecture Tom Dyer; native guest ChatGPT)
+
+The µMI guest as ChatGPT's genuine native ooRexx, no QEMU (emu.native).
+
+## 0.1-dev33 (2026-12-15, Claude (Opus 5.5); architecture Tom Dyer)
+
+The suite as two Autobuild tests (dev31 timed out at 3000 s); no code changed.
+
+## 0.1-dev32 (2026-12-15, Claude (Opus 5.5); architecture Tom Dyer; slot and log layouts ChatGPT)
+
+A µMI generation's provision: injected libraries, file slots, log slots (emu.provision).
+
+## 0.1-dev31 (2026-12-15, Claude (Opus 5.5); architecture Tom Dyer)
+
+The lease from the backup; FENCE at the outside service (emu.lease).
+
+## 0.1-dev30 (2026-12-14, Claude (Opus 5.5); architecture Tom Dyer)
+
+run(sf) jobs in µMIs; ONCE effects and the HELD rule (emu.held).
+
+## 0.1-dev28, dev29 (2026-12-14, Claude (Fable 5.2); carriers ChatGPT)
+
+stream and QGRAPH2 carriers (emu.carriers).
+
+## 0.1-dev27 (2026-12-13, Claude (Opus 5.5); architecture Tom Dyer)
+
+µMI pools, UmiJobs, waves as RTO steps (emu.umijobs).
+
+## 0.1-dev26 (2026-12-13, Claude (Opus 5.5); architecture Tom Dyer; findings node-deploy chat)
+
+The kit receiver; the genuine frame limit visible (emu.qflimit).
+
+## 0.1-dev25 (2026-12-13, Claude (Opus 5.5); architecture Tom Dyer)
+
+Step jobs run in each MI's µMI: JOB ... umi (emu.umijob).
+
+## 0.1-dev24 (2026-12-13, Claude (Opus 5.5); architecture Tom Dyer; µMI and mailbox.abi ChatGPT)
+
+The parent MI side of a µMI, UmiHost (emu.umi).
+
+## 0.1-dev23 (2026-12-13, Claude (Opus 5.5); architecture Tom Dyer)
+
+MIs by what they are, not their names; grid-kit copies checked for drift (emu.names).
+
+## 0.1-dev22 (2026-12-13, Claude (Opus 5.5); architecture Tom Dyer)
+
+Queue Fabric carried over XTP sessions on UDP (emu.xtpqf); two failover faults fixed.
+
+## 0.1-dev21 (2026-12-13, not published; folded into dev22)
+
+Every emulated MI meets slot contract 1 and declares its platform (emu.platform).
+
+## 0.1-dev20 (2026-12-12, Claude (Opus 5.5); architecture Tom Dyer)
+
+Residency labels as zone sets; FVEY (emu.labels).
+
+## 0.1-dev19 (2026-12-12, Claude (Opus 5.5); architecture Tom Dyer)
+
+NewShell plans as a resident service (emu.nshplan).
+
+## 0.1-dev18 (2026-12-12, Claude (Opus 5.5); architecture Tom Dyer)
+
+NewShell as a service in every MI: NSHRUN (emu.mishell).
+
+## 0.1-dev17 (2026-12-11, Claude (Opus 5.5); architecture Tom Dyer)
+
+A NewShell attached from outside (emu.attach).
+
+## 0.1-dev16 (2026-12-11, Claude (Opus 5.5); architecture Tom Dyer)
+
+MU beats, witnesses, LIVE GONE, process-mode lease (emu.witness).
+
+## 0.1-dev15 (2026-12-11, Claude (Opus 5.5); architecture Tom Dyer)
+
+Partitions: quorum by MU, per-MU service table, split-brain audit (emu.partition).
+
+## 0.1-dev14 (2026-12-11, Claude (Opus 5.5); architecture Tom Dyer)
+
+The grid inside the grid (emu.lpar); failover fixes found by the host (emu.failover14); Time service v0.10.1, shim removed.
+
+## 0.1-dev13.1 (2026-12-11, Claude (Opus 5.5); architecture Tom Dyer)
+
+Sources re-pinned to the published dev13 package (dev13 pinned a pre-release copy: four module versions changed before Autobuild PASS).
+
+## 0.1-dev13 (2026-12-11, Claude (Opus 5.5); architecture Tom Dyer)
+
+Virtual time (emu.virtual).
+
+## 0.1-dev12 (2026-12-10, Claude (Opus 5.5); architecture Tom Dyer)
+
+Durable service writes behind relays (emu.storerelay).
+
+## 0.1-dev11 (2026-12-10, Claude (Opus 5.5); architecture Tom Dyer)
+
+MU to MU routing through relays (emu.routing).
+
+## 0.1-dev10 (2026-12-10, Claude (Opus 5.5); architecture Tom Dyer)
+
+Service state in the Storage Fabric (emu.servicestore).
+
+## 0.1-dev9 (2026-12-10, Claude (Fable 5.2); architecture Tom Dyer)
+
+Resident services (emu.service).
+
+## 0.1-dev1 to 0.1-dev8 (2026-12-09 and 10, Claude (Opus 5.5))
+
+The emulator, process mode, NewShell, JOB ERROR (Cornerman chat), the bulldozer test, Queue Fabric dev8 lanes, the rxsock resolver defect, dev6 review fixes.

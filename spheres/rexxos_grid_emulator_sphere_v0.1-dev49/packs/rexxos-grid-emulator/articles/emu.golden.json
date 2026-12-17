@@ -1,0 +1,52 @@
+{
+ "kind": "article",
+ "id": "emu.golden",
+ "sphere": "rexxos-grid-emulator",
+ "version": "0.1-dev49",
+ "title": "dev49: Adrian Sutherland's golden CustomerFile pair, byte for byte both ways",
+ "section": "model",
+ "summary": "Architecture Tom Dyer. The golden pair: Adrian Sutherland (cREXX), relayed in REQ-00012351; cREXX and NetRexx (Adrian; NetRexx CustomerFile by Marc Remes) give the same six sums. Coding: Claude (Opus 5.5), grid chat. The MI encoder (jsonRequest, now public in UmiJsonHost.cls) makes Adrian's golden request from (customerfile.compute, cf-1, step 3, attempt 1, inv 1042, rows 51-75 of mock_customers.csv, 60000 ms) byte for byte: 1786 bytes, args_sha256 9386c78c...; the reference ooRexx worker answers it with his golden response byte for byte: [\"25\",\"347\",\"3038353\",\"40677767\",\"4911\",\"525767003735\"], result_sha256 09795a46.... Both lines are kept as tests/fixtures/customerfile_golden_request.jsonl and customerfile_golden_response.jsonl. The block convention is Adrian's: rows LF-joined, no LF after the last (dev47 put one after the last row: the worker accepts both, but the bytes and so args_sha256 differ). The worker computes its whole argument as one block (compute(1)); step is identity only. unit_umi_json 20/20.",
+ "authority": "architecture Tom Dyer (9 Dec 2026: MI emulators under an MU emulator, a grid emulator, MU control sockets, a KILL command, faults on the upstream; WHERE and WHAT IP is irrelevant); coding and writing Claude (Opus 5.5), grid chat; JOB ERROR, MI ERROR, StepJob, heartbeat.scn and unit_jobs by Claude (Opus 5.5), Cornerman chat",
+ "invariants": [
+  "The MI request for a block is the golden request byte for byte",
+  "The worker response is the golden response byte for byte",
+  "Rows are LF-joined with no LF after the last"
+ ],
+ "procedure": [
+  "rexx examples/json_worker.rex < tests/fixtures/customerfile_golden_request.jsonl"
+ ],
+ "provenance": [
+  {
+   "artifact": "packages/rexxos_grid_emulator_v0.1-dev49/tests/fixtures/customerfile_golden_request.jsonl",
+   "sha256": "0877b23ee43f11bfd8adf115d16502742c29e4d3147f465281996055f4fe360e",
+   "claim": "Adrian's request"
+  },
+  {
+   "artifact": "packages/rexxos_grid_emulator_v0.1-dev49/tests/fixtures/customerfile_golden_response.jsonl",
+   "sha256": "7ed625667fe294dce7e40a34721e81bfc5e94c3cec5db94a87cfb1628deb8389",
+   "claim": "Adrian's response"
+  },
+  {
+   "artifact": "packages/rexxos_grid_emulator_v0.1-dev49/src/UmiJsonHost.cls",
+   "sha256": "cd9eb5b7c92d9a3297713ea38774fa560ece8e6c789c6e10937d8656c3795080",
+   "claim": "jsonRequest"
+  },
+  {
+   "artifact": "packages/rexxos_grid_emulator_v0.1-dev49/tests/unit_umi_json.rex",
+   "sha256": "7e8ba09ea4d3393b682fbcbf0cac032014084209c307dd570e23b1ddd39413c2",
+   "claim": "the golden checks"
+  },
+  {
+   "artifact": "packages/rexxos_grid_emulator_v0.1-dev49/README.md",
+   "sha256": "f1f8bce1d2c5bd909148c610c9f01d82602676831229d2286b4271209639e490",
+   "claim": "dev49 section"
+  }
+ ],
+ "related": [
+  "emu.json"
+ ],
+ "qualification_boundaries": {
+  "status": "dev49 Autobuild PASS 20261217T181415Z-8a8f8e4c42d7-499dd91b (submission 20261217T181255Z-CLAUDE-grid-emulator-dev49-golden-pair-9ab5c6)",
+  "field": "sandbox only: one ooRexx process, threads per MI"
+ }
+}
