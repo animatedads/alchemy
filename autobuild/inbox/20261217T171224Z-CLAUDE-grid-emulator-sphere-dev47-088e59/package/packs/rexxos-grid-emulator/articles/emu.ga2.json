@@ -1,0 +1,44 @@
+{
+ "kind": "article",
+ "id": "emu.ga2",
+ "sphere": "rexxos-grid-emulator",
+ "version": "0.1-dev47",
+ "title": "dev46: the GA \u00b5MI dev2.1 under the parent: seven built-ins, a halting guest",
+ "section": "model",
+ "summary": "Architecture Tom Dyer; GA specification ChatGPT; GA engine and guest Claude (Opus 5.5), GA chat; parent and tests Claude (Opus 5.5), grid chat. The guest is rexxos_umi_ga v0.1-dev2.1 built unchanged with its tests/build.sh (NASM 2.16.01, g++ 13.3): ga_umi.bin 20320 bytes, the size its evidence records; preload.bin 0867b24b..., carried by rexxos_umi_guest_bundles dev3. UmiNativeHost~gaFitness gives each of the seven built-ins (GA.ONEMAX, GA.SPHERE, GA.ROSENBROCK, GA.RASTRIGIN, GA.ACKLEY, GA.TSP, GA.KNAPSACK) its pkg_sha256, the SHA-256 of \"rexxos_umi_ga builtin fitness <entry> v1\"; any other entry is refused before anything boots (dev45 let the guest refuse it). Readiness now says wait=hlt: the guest halts between jobs; the parent still freezes a resident guest between invocations (dev42). unit_umi_ga 25/25 under TCG: dev1 checks, and four dev2 jobs built as the GA package qualify_ga.rex builds them, on one resident guest, each byte-identical to ga_host ... engine ENTRY: TSP 12 cities with GA.REFERENCE (best tour 120), Rastrigin on f64, Sphere on i64, a 10-item knapsack. The kvmclock path of dev2.1 runs only under KVM: Tom's KVM job (kit v5) is its test.",
+ "authority": "architecture Tom Dyer (9 Dec 2026: MI emulators under an MU emulator, a grid emulator, MU control sockets, a KILL command, faults on the upstream; WHERE and WHAT IP is irrelevant); coding and writing Claude (Opus 5.5), grid chat; JOB ERROR, MI ERROR, StepJob, heartbeat.scn and unit_jobs by Claude (Opus 5.5), Cornerman chat",
+ "invariants": [
+  "Only the seven built-ins reach the guest",
+  "Each dev2 job output equals the host engine byte for byte",
+  "A resident guest is frozen between invocations"
+ ],
+ "procedure": [
+  "rexx tests/umi_kvm.rex WORK tcg"
+ ],
+ "provenance": [
+  {
+   "artifact": "packages/rexxos_grid_emulator_v0.1-dev47/src/UmiNativeHost.cls",
+   "sha256": "c5890f39815a0b20b999129f24cd9e944dce064453977bfde2ad3474348a4c85",
+   "claim": "GA_PINS, GA_BUILTINS, gaFitness"
+  },
+  {
+   "artifact": "packages/rexxos_grid_emulator_v0.1-dev47/tests/unit_umi_ga.rex",
+   "sha256": "c25c0e4511c260da3e112bbfa9f228add1d917a81452ec9b7c3843bf911f862a",
+   "claim": "the dev2 jobs"
+  },
+  {
+   "artifact": "packages/rexxos_grid_emulator_v0.1-dev47/README.md",
+   "sha256": "b39c5aa62f261786d9f8d1c20385dd180a23a66c739781530e7e08c3e1c75835",
+   "claim": "dev46 section"
+  }
+ ],
+ "related": [
+  "emu.resident",
+  "emu.ga",
+  "emu.umikvm"
+ ],
+ "qualification_boundaries": {
+  "status": "dev46 Autobuild PASS 20261217T135455Z-d1286a2fc01d-d45a6cc5; carried in dev47 Autobuild PASS 20261217T155702Z-19f4042a4447-da395bde (submission 20261217T155534Z-CLAUDE-grid-emulator-dev47-json-mode-d5ddde)",
+  "field": "sandbox only: one ooRexx process, threads per MI"
+ }
+}
