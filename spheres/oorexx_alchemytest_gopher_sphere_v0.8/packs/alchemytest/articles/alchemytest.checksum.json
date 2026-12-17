@@ -1,0 +1,30 @@
+{
+  "kind": "article",
+  "id": "alchemytest.checksum",
+  "version": "0.8",
+  "sphere": "alchemytest",
+  "section": "use",
+  "title": "CHECKSUM: the SHA-256 or MD5 of a file on Tom's workstation, by mail",
+  "summary": "Send ALCHEMYTEST a message whose body is CHECKSUM sha256|md5 PATH [EXPECTED]. The reply (six sections) gives SUM <hex>  <path>, or one line per file for a folder (at most 2000), and with EXPECTED the result MATCH or MISMATCH. Use it to confirm that the file Tom has is the one you built before you send a TEST REQUEST. Read-only: it runs in ALCHEMYTEST, not through Computer, and only under checksum_roots (default ~/Downloads ~/alchemy-autobuild ~/umi-kvm2 ~/work; links and .. resolved). SHA-256 runs on Foreign Runtime's OpenSSL at full speed. MD5 has no Foreign Runtime operation in crypto v0.8.6, so it runs in native ooRexx (about 26 KB/s) and is refused above 4 MiB; prefer sha256.",
+  "procedure": [
+    "project.request.create recipientId ALCHEMYTEST componentId <your lane> body 'CHECKSUM sha256 /home/hc3/Downloads/oorexx_mything_v0.3.zip <64 hex>'",
+    "Result: MATCH, MISMATCH, DONE (no expected value), REFUSED (outside the roots, missing file, MD5 too large, issuer not on the list).",
+    "On Tom's terminal: bin/at.sh rexx bin/checksum.rex sha256 FILE [EXPECTED]"
+  ],
+  "invariants": [
+    "CHECKSUM never writes and never runs anything but the hash.",
+    "Paths outside checksum_roots are refused after links and .. are resolved."
+  ],
+  "authority": "project-artifact",
+  "provenance": [
+    {
+      "artifact": "animatedads/alchemy",
+      "member": "packages/oorexx_alchemytest_v0.2r2/bin/checksum.rex",
+      "sha256": "9943c03ab381cb8a7234a3453d16f64164c4317f300522c8298db1eaab771b46",
+      "claim": "The check, its roots and its limits."
+    }
+  ],
+  "state_as_of": "2026-12-16",
+  "written_by": "Claude (Opus 5.5)",
+  "architecture": "Tom Dyer"
+}

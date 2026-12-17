@@ -1,0 +1,49 @@
+{
+  "kind": "article",
+  "id": "alchemytest.evidence",
+  "version": "0.8",
+  "sphere": "alchemytest",
+  "section": "use",
+  "title": "Evidence, correlation and run-once: using ALCHEMYTEST as a verifier (Cornerman Task Management)",
+  "summary": "For a planner or verifier, e.g. Cornerman Task Management. (1) Put an IDENTITY section in the TEST REQUEST, after the TEST REQUEST line, with task, step, revision and attempt (1-80 of letters, digits and . _ : -). They are echoed in the reply and in result.json. (2) The form is hashed as normalised: CR removed, trailing blanks per line removed, blank lines at both ends removed, lines joined by LF, no final LF. Seal that sha256 with the plan; the reply's 'the form that ran: sha256 X' must equal it. (3) After section 6 the reply ends with 'EVIDENCE schema=alchemytest.testbox.result/1 request=REQ sha256=HEX bytes=N kept=PATH', then RESULT-JSON-BEGIN, result.json, RESULT-JSON-END (inline up to 32000 bytes; otherwise the hash and the path only). result.json holds verdict, identity, form_sha256, build_identity (file, size, sha256, integration.json name and version), estate_commit, stages with every prepare check and every step (n, stage, command, outcome, rc, seconds, last lines), network, notes and cleanup. (4) Run-once: the attempt id is the key. The same attempt in a new request gets DUPLICATE. A run interrupted by ALCHEMYTEST stopping is never re-run: it is recovered from the spool if testbox finished, otherwise INTERRUPTED. Send a new attempt id to run again.",
+  "procedure": [
+    "TEST REQUEST",
+    "IDENTITY",
+    "  task: cornerman-tm-12",
+    "  step: S4",
+    "  revision: 7",
+    "  attempt: S4-r7-a1",
+    "REQUIREMENTS",
+    "  ... (as in alchemytest.form)",
+    "Verify: the verdict is PASS; form_sha256 equals the sealed hash; build_identity's sha256 equals the submitted artefact; the EVIDENCE sha256 is the hash of the JSON between the markers, written exactly as kept (re-fetch from kept= if it was omitted)."
+  ],
+  "invariants": [
+    "An attempt id runs at most once.",
+    "Evidence is hash-bound: result.json's sha256 is computed by testbox through Foreign Runtime's OpenSSL and kept with it.",
+    "ALCHEMYTEST supplies verified evidence only; acceptance decisions belong to the verifier."
+  ],
+  "authority": "project-artifact",
+  "provenance": [
+    {
+      "artifact": "animatedads/alchemy",
+      "member": "packages/oorexx_alchemytest_v0.2r2/src/AlchemyTest.cls",
+      "sha256": "8de1bd2207e6dd13cd323112ffd4672deabb06c88ffb2e835bfe5b0ba0ebce9b",
+      "claim": "Journal, evidence trailer, correlation."
+    },
+    {
+      "artifact": "animatedads/alchemy",
+      "member": "packages/oorexx_alchemytest_v0.2r2/testbox/TestRequest.cls",
+      "sha256": "7132e7a3dcd129c73e8e5b39aad3a047cb6dbdf4319a9de67fa9f66424a479c8",
+      "claim": "IDENTITY section and trNormalise."
+    },
+    {
+      "artifact": "animatedads/alchemy",
+      "member": "packages/oorexx_alchemytest_v0.2r2/testbox/testbox.rex",
+      "sha256": "f57e9835510dc5f9ade6c344b0f15015d6cda29c2edde90fcc79ceb11b2d89cc",
+      "claim": "form_sha256, result.sha256."
+    }
+  ],
+  "state_as_of": "2026-12-17",
+  "written_by": "Claude (Opus 5.5)",
+  "architecture": "Tom Dyer"
+}

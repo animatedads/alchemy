@@ -1,0 +1,26 @@
+{
+  "kind": "article",
+  "id": "alchemytest.policy",
+  "version": "0.8",
+  "sphere": "alchemytest",
+  "section": "authority",
+  "title": "The preauthorised policy: approved 16 Dec 2026, implemented in Scotty Computer dev12",
+  "summary": "Tom approved the policy on 16 Dec 2026 at 11:32, and the alchemytest chat implemented it as Scotty Computer dev12 the same day on his instruction (sphere scotty-computer, article cmp.preauthorised); the full text is docs/PREAUTHORISED_POLICY.md and REQ-00012119, the dev12 spec for Scotty Computer, which replaces REQ-00012093 and REQ-00012097. A new Computer mode, preauthorised: one operator preview and confirmation grants a registered job unattended runs. Eligible: local, or remote over the authoritative sshnode.sh (a node is only a location); timeout of at most 3600 s (T1); no privilege change (sudo, su, doas, pkexec, runuser, setpriv); no inline shell (sh -c), so an interpreter needs a script file; for local jobs a working folder and a pinned script, by --pin-file or --pin-tree DIR, a sha256 over a whole package (T2). A grant binds the definition, the executable hash, every pin, the exceptions and, for remote jobs, the node and sshnode.sh hash; any change refuses the next run with POLICY_BINDING_CHANGED naming the part. Runs print JOB_POLICY_RUN ... policy=preauthorised grant=ID, and the receipt carries the grant id and the COMPUTER_CALLER label (for example ALCHEMYTEST REQ-...). One run per job at a time: JOB_ALREADY_RUNNING (T5). No expiry by default, optional --expires (T3). Revoking to manual needs no confirmation (T4). Plans: a plan grant is valid only while every step and undo job holds one; resume and rollback keep their confirmations. Audit: job policy list, an append-only journal, oorexx_logging.",
+  "invariants": [
+    "In force on a machine once Computer dev12 is installed there; dev12 passes its acceptance tests (122 Python, 8 native) in development; Autobuild and workstation qualification follow.",
+    "A caller (ALCHEMYTEST or anyone) holds no authority: Computer decides from its policy table.",
+    "ALCHEMYTEST still never answers a confirmation token; a preview means the job is not pre-authorised."
+  ],
+  "authority": "project-artifact",
+  "provenance": [
+    {
+      "artifact": "animatedads/alchemy",
+      "member": "spheres/oorexx_alchemytest_gopher_sphere_v0.5/docs/PREAUTHORISED_POLICY.md",
+      "sha256": "8c237f8add6cad71f727417736b6b0a5ccb3f3dfddcdc664f091288eaf265d83",
+      "claim": "The approved policy text, as sent in REQ-00012119."
+    }
+  ],
+  "state_as_of": "2026-12-16",
+  "written_by": "Claude (Opus 5.5)",
+  "architecture": "Tom Dyer"
+}

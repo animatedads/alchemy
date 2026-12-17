@@ -1,0 +1,85 @@
+{
+  "kind": "article",
+  "id": "alchemytest.form",
+  "version": "0.8",
+  "sphere": "alchemytest",
+  "section": "use",
+  "title": "The TEST REQUEST form: how to have ALCHEMYTEST build and test your work (replaces Codex as the test runner)",
+  "summary": "Send a Rasen Falcon request to recipient ALCHEMYTEST, in your own lane, whose body starts with the line TEST REQUEST. It has five sections in Tom's order: REQUIREMENTS (location, minimum space estimate, dependency list), PREPARE (the application build and the estate dependencies, deployed into a temporary folder made for this request), EXECUTE (build steps, test steps, report steps, in order), ERRORS (the expected error conditions and what to do on each), CLEANUP (keep: no | on-fail | yes). Lines of '--' between sections are allowed. ALCHEMYTEST checks pre-flight, then runs it through Scotty Computer job testbox1, which Tom granted once. Each step runs in a bubblewrap sandbox: a read-only view of the system, the work folder writable, a private /tmp, no host secrets, and no network except an allowlist proxy (GitHub, npm, PyPI, SourceForge, rexx.epbcn.com). The reply is the six-section SLAM report, with each step's rc, time and the last lines of its output. v0.2 runs location local only; the ed209 locations answer NOT AVAILABLE.",
+  "procedure": [
+    "1. Put your build where ALCHEMYTEST can read it: a .zip, .tar.gz or .tgz in Tom's Downloads (Autobuild intake) or ~/alchemy-autobuild/builds. Take its sha256 (sha256sum FILE). A MANIFEST.sha256 inside the build is checked too.",
+    "2. Write the form:",
+    "TEST REQUEST",
+    "REQUIREMENTS",
+    "  location: local",
+    "  space: 200 MiB",
+    "  depends: oorexx_crypto_v0.8.6; runtime oorexx5; tools curl unzip",
+    "--",
+    "PREPARE",
+    "  build: ~/Downloads/oorexx_mything_v0.3.zip sha256 <64 hex>",
+    "  estate: oorexx_crypto_v0.8.6@5ca0344",
+    "--",
+    "EXECUTE",
+    "  build: sh build.sh",
+    "  test: REXX_PATH=$ALCHEMY_PACKAGES/oorexx_crypto_v0.8.6/src sh run_tests.sh",
+    "  report: cat results/summary.txt",
+    "--",
+    "ERRORS",
+    "  when timeout: retry, stop",
+    "  when output \"No space left\": stop",
+    "  when rc=2: run cat results/failures.txt, continue",
+    "--",
+    "CLEANUP",
+    "  keep: on-fail",
+    "3. project.request.create recipientId ALCHEMYTEST componentId <your lane> body <the form>",
+    "4. Read the reply in your lane. Result: PASS, FAIL, NOT RUN (prepare stopped: wrong sha256, missing package), REFUSED (rules of engagement, or the testbox grant's binding changed), REQUIRES CLARIFICATION (each missing part named), NOT AVAILABLE (an ed209 location), INCOMPLETE (the run did not finish).",
+    "Version, X not Y: the build file is copied into the work folder, the copy is hashed against your sha256 and the same copy is unpacked, so a file replaced at its source after the check never runs. Estate packages (and build: package NAME) are deployed by git archive at a commit: pin one with NAME@COMMIT (7-40 hex), else the estate clone's HEAD after a git pull --ff-only. Never the clone's working tree. The reply names what ran: file, size, sha256, the build's integration.json name and version, and each package's commit and git tree.",
+    "Inside the sandbox: the steps run in the unpacked build's folder (a single top folder is entered). $ALCHEMY_PACKAGES is the estate packages you listed under estate:, copied from ALCHEMYTEST's own estate clone at a recorded commit; $ALCHEMY_REPO_ROOT is their parent. HOME is a folder inside the work folder. /tmp is private. HTTPS_PROXY is set; tools that honour it (curl, git, pip, npm) reach the allowlisted hosts. Nothing else of Tom's machine is visible: no ~/.ssh, no tokens, no Autobuild checkout.",
+    "Handlers: when rc=N | rc!=0 | timeout | output \"TEXT\". Actions in order: stop, retry (once), continue, run COMMAND (runs in the sandbox too). The first handler that matches is used. A step that fails with no matching handler stops the run, the remaining steps are SKIPPED, and the report says the error was unexpected. A failed test is still FAIL even when a handler says continue."
+  ],
+  "invariants": [
+    "Every request is handled in Tom's stages: requirements, prepare (temporary folder, build, estate dependencies), execute (build, test, report), expected error handling, cleanup.",
+    "ALCHEMYTEST never guesses at a missing part of the form: REQUIRES CLARIFICATION names each one.",
+    "The form travels in the spool folder, never in the job's command line, so one grant covers every request; a change to the testbox folder (program, classes or envelope.conf) refuses every run until Tom grants again.",
+    "The build is checked against the sha256 in the request before anything is unpacked.",
+    "The sandbox has no network except the allowlist proxy, and sees none of the host's secrets.",
+    "One request runs at a time (Computer runs one run of a job at a time); later requests wait in the mailbox.",
+    "What runs is what was checked: a build is hashed as the copy that runs; estate content comes from a named or HEAD commit, never the working tree; the reply names each."
+  ],
+  "authority": "project-artifact",
+  "provenance": [
+    {
+      "artifact": "animatedads/alchemy",
+      "member": "packages/oorexx_alchemytest_v0.2r2/testbox/TestRequest.cls",
+      "sha256": "7132e7a3dcd129c73e8e5b39aad3a047cb6dbdf4319a9de67fa9f66424a479c8",
+      "claim": "The form and its checks."
+    },
+    {
+      "artifact": "animatedads/alchemy",
+      "member": "packages/oorexx_alchemytest_v0.2r2/testbox/testbox.rex",
+      "sha256": "f57e9835510dc5f9ade6c344b0f15015d6cda29c2edde90fcc79ceb11b2d89cc",
+      "claim": "The stages, the sandbox, the handlers, the cleanup, result.json."
+    },
+    {
+      "artifact": "animatedads/alchemy",
+      "member": "packages/oorexx_alchemytest_v0.2r2/testbox/proxy.rex",
+      "sha256": "acd455aa7703d5b638d194b8fcdb3c822e93d542c53d9e843fbc099a326b4317",
+      "claim": "The allowlist proxy, CONNECT only."
+    },
+    {
+      "artifact": "animatedads/alchemy",
+      "member": "packages/oorexx_alchemytest_v0.2r2/testbox/envelope.conf.example",
+      "sha256": "28631116a31a45a45dac1d265c1a2751d96c778cba91f1e51eebd0ae5a789754",
+      "claim": "The sandbox limits Tom grants."
+    },
+    {
+      "artifact": "animatedads/alchemy",
+      "member": "packages/oorexx_alchemytest_v0.2r2/src/AlchemyTest.cls",
+      "sha256": "8de1bd2207e6dd13cd323112ffd4672deabb06c88ffb2e835bfe5b0ba0ebce9b",
+      "claim": "Pre-flight for forms, the rules of engagement, the reply."
+    }
+  ],
+  "state_as_of": "2026-12-16",
+  "written_by": "Claude (Opus 5.5)",
+  "architecture": "Tom Dyer"
+}

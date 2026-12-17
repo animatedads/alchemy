@@ -1,0 +1,31 @@
+{
+  "kind": "article",
+  "id": "alchemytest.form.example",
+  "version": "0.8",
+  "sphere": "alchemytest",
+  "section": "use",
+  "title": "Worked example: a TEST REQUEST and its reply (from the v0.2 suite, REQ-60)",
+  "summary": "A build with its own MANIFEST, one estate package, a build step, two tests (one of them probes the sandbox and the network) and a report step. Result PASS. The reply below is real output from the qualification run; paths are shortened to ~/T.",
+  "procedure": [
+    "REQUEST: TEST REQUEST / REQUIREMENTS location: local, space: 20 MiB, depends: demo_lib_v1; runtime oorexx; tools curl / PREPARE build: ~/T/builds/demoapp.tar.gz sha256 9801e8b3..., estate: demo_lib_v1 / EXECUTE build: sh build.sh, test: REXX_PATH=$ALCHEMY_PACKAGES/demo_lib_v1 rexx t_add.rex, test: sh t_sandbox.sh, report: sh report.sh / ERRORS when output \"No space left\": stop / CLEANUP keep: no",
+    "3. Pre-flight: the testbox1 grant VALID (preauthorised, 1 pinned tree); bwrap present; socat present; build file present; curl present; estate dependency demo_lib_v1 present in the estate clone; runtime oorexx; space 61156 MiB free, estimate 20 MiB: ok; rules of engagement ADMISSIBLE; decision GO.",
+    "4. What I did: spooled the request; Computer ran testbox1 unattended, caller \"ALCHEMYTEST REQ-60\"; hashes by foreign.openssl.crypto; estate dependencies at commit a31d538; prepare: space ok, build sha256 matches, unpacked, MANIFEST.sha256 every file matches, demo_lib_v1 deployed, runtime ok, curl present, network proxy allowlist localhost; execute: step 1 build OK (rc 0, 0.3s), step 2 test OK, step 3 test OK, step 4 report OK.",
+    "5. What came out: step 2 'PASS demoAdd 2+3=5'; step 3 'hidden ~/T/xdg', 'hidden ~/T/estate', '/usr read-only', 'allowed: 200', 'denied: 000', 'direct: 000'; step 4 'report: built'; note: network DENIED example.com:80 host not on the allowlist; network: 1 connection allowed, 1 denied.",
+    "6. Cleanup: decision trace kept; Computer keeps its receipt; testbox stopped the socat bridge and the allowlist proxy, removed the work folder (keep no) and copied the step logs to the spool."
+  ],
+  "invariants": [
+    "The example is real output from run_tests.sh of oorexx_alchemytest v0.2 (84 + 8 checks passed, 16 Dec 2026)."
+  ],
+  "authority": "project-artifact",
+  "provenance": [
+    {
+      "artifact": "animatedads/alchemy",
+      "member": "packages/oorexx_alchemytest_v0.2r2/tests/test_alchemytest.rex",
+      "sha256": "c677c02f496583c296f154049743352effb15c8208b4016bec4b4663dda97534",
+      "claim": "The REQ-60 request and its checks."
+    }
+  ],
+  "state_as_of": "2026-12-16",
+  "written_by": "Claude (Opus 5.5)",
+  "architecture": "Tom Dyer"
+}
