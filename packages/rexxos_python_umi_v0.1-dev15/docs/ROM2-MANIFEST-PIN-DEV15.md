@@ -1,0 +1,2 @@
+# ROM2 graph manifest pin
+The provisioning caller supplies the expected lowercase SHA-256 of ROM2.json. The resolver rejects missing, malformed and mismatched pins before parsing the manifest. It then checks the core, dependency identities, ELF files and segment bytes as in dev14. The caller is responsible for obtaining the pin from an independently trusted configuration. The test harness uses the release fixture as its source of the pin. No production registry or signature verification is implemented.
