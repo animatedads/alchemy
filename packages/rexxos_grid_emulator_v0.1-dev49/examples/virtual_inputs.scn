@@ -1,0 +1,35 @@
+# virtual_inputs.scn -- virtual time with an input from outside (rexxos_grid_emulator v0.1-dev13).
+# Architecture: Tom Dyer.  Written by Claude (Opus 5.5).  Run with GRID_CLOCK=VIRTUAL.  The scenario itself has no
+# fault: the bulldozer comes from outside, through MU-GLA's control socket (tests/virtual_replay.sh sends
+# KILL SITE uk-london 8 while the run is going).  GRID_INPUTS journals it with the dispatch it went before;
+# GRID_REPLAY applies it there again.  The replayed run's log must be byte-identical to the live one.
+MU MU-LON uk-london
+MU MU-MAN uk-manchester
+MU MU-EDI uk-edinburgh
+MU MU-CAR uk-cardiff
+MU MU-GLA uk-glasgow
+MI MI1 MU-LON
+MI MI2 MU-MAN
+MI MI3 MU-EDI
+MI MI4 MU-CAR
+STORAGE MU-LON
+STORAGE MU-MAN
+STORAGE MU-EDI
+STORAGE MU-CAR
+LINK MU-LON MU-MAN
+LINK MU-LON MU-EDI
+LINK MU-LON MU-CAR
+LINK MU-MAN MU-EDI
+LINK MU-MAN MU-CAR
+LINK MU-EDI MU-CAR
+LINK MU-GLA MU-LON
+LINK MU-GLA MU-MAN
+LINK MU-GLA MU-EDI
+LINK MU-GLA MU-CAR
+CONTROL MU-GLA 7731
+SERVICE DOCS uk-london DocStore.cls DocStore doc_requests.txt UK-RESIDENT client=MU-GLA
+TIMEOUT 300
+EXPECT PASS DOCS UK-RESIDENT service: 160 requests answered in order
+EXPECT counting a destroyed incarnation: 0
+EXPECT-NOT FAIL
+EXPECT-NOT COMMIT REFUSED
