@@ -1,0 +1,188 @@
+./CREXX-LICENSE: OK
+./GRID-PROTOCOL.md: OK
+./PROVENANCE.txt: OK
+./README.md: OK
+./artifacts/guest.bin: OK
+./artifacts/guest.elf: OK
+./bank.c: OK
+./bank.h: OK
+./build-core.py: OK
+./build.sh: OK
+./compat.c: OK
+./compile-task.sh: OK
+./crexx_wire.py: OK
+./evidence/README.md: OK
+./evidence/autobuild.log: OK
+./evidence/build.log: OK
+./evidence/host.log: OK
+./evidence/legacy.log: OK
+./evidence/slots.log: OK
+./evidence/strings.log: OK
+./evidence/typed.log: OK
+./evidence/wire.log: OK
+./fixtures/-5--7.rxbin: OK
+./fixtures/-8-6.rxbin: OK
+./fixtures/0-4.rxbin: OK
+./fixtures/11-11.rxbin: OK
+./fixtures/125-8.rxbin: OK
+./fixtures/13-17.rxbin: OK
+./fixtures/7-9.rxbin: OK
+./fixtures/99-99.rxbin: OK
+./fixtures/strings.rxbin: OK
+./fixtures/umitask.rxbin: OK
+./grid_stdio.py: OK
+./grid_stdio_v2.py: OK
+./grid_task_wire.py: OK
+./grid_task_wire_v2.py: OK
+./guest.c: OK
+./integration.json: OK
+./licenses/GCC-RUNTIME-COPYRIGHT: OK
+./licenses/musl-COPYRIGHT: OK
+./qualify-legacy.py: OK
+./qualify-slots.py: OK
+./qualify-strings.py: OK
+./qualify.py: OK
+./slots.c: OK
+./slots.h: OK
+./sources/strings.crexx: OK
+./sources/strings.rxas: OK
+./sources/strings.rxbin: OK
+./sources/umitask.crexx: OK
+./sources/umitask.rxas: OK
+./sources/umitask.rxbin: OK
+./task.c: OK
+./task.h: OK
+./task2.c: OK
+./task2.h: OK
+./tests/bank_unit.c: OK
+./tests/probe.c: OK
+./tests/run-host.sh: OK
+./tests/run_autobuild.sh: OK
+./tests/test_grid_v2.py: OK
+./tests/test_grid_wire.py: OK
+./tests/test_slots_wire.py: OK
+./tests/test_strings_wire.py: OK
+./tests/test_wire.py: OK
+./witness.c: OK
+qemu-umi: OK
+bios.bin: OK
+...
+----------------------------------------------------------------------
+Ran 3 tests in 0.000s
+
+OK
+....
+----------------------------------------------------------------------
+Ran 4 tests in 0.000s
+
+OK
+..
+----------------------------------------------------------------------
+Ran 2 tests in 0.000s
+
+OK
+.....
+----------------------------------------------------------------------
+Ran 5 tests in 0.001s
+
+OK
+.....
+----------------------------------------------------------------------
+Ran 5 tests in 0.001s
+
+OK
+Guest 748e4c33fe7b6b33bdee3c922502629ed96198a8e58a4415b4609c4729eb185b acceleration tcg
+PASS rxsig1|umitask.multiply|.int|a=.int,b=.int [7, 9] 63
+PASS rxsig1|umitask.multiply|.int|a=.int,b=.int [-8, 6] -48
+PASS rxsig1|umitask.twice|.int|input=.int [4294967317] 8589934634
+PASS rxsig1|umitask.add|.int|a=.int,b=.int [1099511627776, 5] 1099511627781
+PASS rxsig1|umitask.identity|.int|input=.int [-9223372036854775808] -9223372036854775808
+PASS rxsig1|umitask.identity|.int|input=.int [9223372036854775807] 9223372036854775807
+PASS rxsig1|umitask.twice|.int|input=.int [-1099511627776] -2199023255552
+PASS rxsig1|umitask.identity|.int|input=.int [0] 0
+PASS dropped reply; discarded entire wave of six
+PASS 40 TASK chunks / 1000 synthetic rows; replayed one wave; total 335335000
+PASS grid envelope; one lost item retried on attempt 2; six results committed
+PASS grid v2 umitask.multiply
+PASS grid v2 umitask.identity
+PASS grid v2 crxstrings.identity
+PASS grid v2 crxstrings.join
+PASS refusal bad magic
+PASS refusal truncated
+PASS refusal wrong type
+PASS refusal wrong count
+PASS refusal extra bytes
+PASS unknown procedure reported
+PASS 8 typed calls, 5 invalid frames, 1 missing procedure, immutable template
+Guest 748e4c33fe7b6b33bdee3c922502629ed96198a8e58a4415b4609c4729eb185b acceleration tcg
+PASS slots output
+PASS slots work
+PASS slots None
+PASS slots output
+PASS malformed slots 20
+PASS malformed slots 21
+PASS malformed slots 22
+PASS slot native qualification
+Guest 748e4c33fe7b6b33bdee3c922502629ed96198a8e58a4415b4609c4729eb185b acceleration tcg
+PASS string rxsig1|crxstrings.identity|.string|input=.string 0
+PASS string rxsig1|crxstrings.identity|.string|input=.string 3
+PASS string rxsig1|crxstrings.identity|.string|input=.string 10
+PASS string rxsig1|crxstrings.join|.string|a=.string,b=.string 11
+PASS string rxsig1|crxstrings.join|.string|a=.string,b=.string 5
+PASS string rxsig1|crxstrings.identity|.string|input=.string 65536
+PASS malformed string request 20
+PASS malformed string request 21
+PASS malformed string request 22
+PASS malformed string request 23
+PASS malformed string request 24
+PASS string native qualification
+QEMU 42cb90037605aff2fd6cd77ad5e79c02b7938ad849bf92b9d6402de193f9e8b9 BIOS 724353a403d442e34a33e93f0f4526c07c6a2b5022336a687ab25868c1777260 guest 748e4c33fe7b6b33bdee3c922502629ed96198a8e58a4415b4609c4729eb185b accel tcg
+PASS 100 7 9 63
+PASS 101 11 11 121
+PASS 102 0 4 0
+PASS 103 -8 6 -48
+WAVE 1: WAITING 64.79 MiB; ACK-held 66.72 MiB; immutable template
+DEBUG 100 33 BRGCPCREXX RXBIN loaded=2 rc=0 typed=0 legacy=63
+ Could not open option rom 'kvmvapic.bin': No such file or directory
+
+DEBUG 101 33 BRGCPCREXX RXBIN loaded=2 rc=0 typed=0 legacy=121
+ Could not open option rom 'kvmvapic.bin': No such file or directory
+
+DEBUG 102 33 BRGCPCREXX RXBIN loaded=2 rc=0 typed=0 legacy=0
+ Could not open option rom 'kvmvapic.bin': No such file or directory
+
+DEBUG 103 33 BRGCPCREXX RXBIN loaded=2 rc=0 typed=0 legacy=-48
+ Could not open option rom 'kvmvapic.bin': No such file or directory
+
+PASS 104 13 17 221
+PASS 105 125 8 1000
+PASS 106 -5 -7 35
+PASS 107 99 99 9801
+WAVE 2: WAITING 64.82 MiB; ACK-held 66.73 MiB; immutable template
+DEBUG 104 33 BRGCPCREXX RXBIN loaded=2 rc=0 typed=0 legacy=221
+ Could not open option rom 'kvmvapic.bin': No such file or directory
+
+DEBUG 105 33 BRGCPCREXX RXBIN loaded=2 rc=0 typed=0 legacy=1000
+ Could not open option rom 'kvmvapic.bin': No such file or directory
+
+DEBUG 106 33 BRGCPCREXX RXBIN loaded=2 rc=0 typed=0 legacy=35
+ Could not open option rom 'kvmvapic.bin': No such file or directory
+
+DEBUG 107 33 BRGCPCREXX RXBIN loaded=2 rc=0 typed=0 legacy=9801
+ Could not open option rom 'kvmvapic.bin': No such file or directory
+
+PASS refusal generation
+DEBUG 120 35 BRGCP Could not open option rom 'kvmvapic.bin': No such file or directory
+
+PASS refusal marker
+DEBUG 121 35 BRGCP Could not open option rom 'kvmvapic.bin': No such file or directory
+
+PASS refusal format
+DEBUG 122 35 BRGCP Could not open option rom 'kvmvapic.bin': No such file or directory
+
+PASS refusal ack
+DEBUG 123 35 BRGCPCREXX RXBIN loaded=2 rc=0 typed=0 legacy=63
+ Could not open option rom 'kvmvapic.bin': No such file or directory
+
+PASS 8/8 native cREXX RXBIN bank jobs; 4/4 refusals; immutable template
+PASS exact dev6 typed and legacy cREXX bank jobs under frozen BIOS3 TCG
