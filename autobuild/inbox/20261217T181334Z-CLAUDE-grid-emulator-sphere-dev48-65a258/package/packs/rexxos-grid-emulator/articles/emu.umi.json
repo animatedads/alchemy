@@ -1,0 +1,44 @@
+{
+ "kind": "article",
+ "id": "emu.umi",
+ "sphere": "rexxos-grid-emulator",
+ "version": "0.1-dev48",
+ "title": "dev24: the parent MI side of a \u00b5MI (UmiHost), by mailbox.abi",
+ "section": "model",
+ "summary": "Architecture Tom Dyer, 13 Dec 2026: the main MI runs the work on a \u00b5MI that sits entirely slotless, a box with no doors and only a peep hole. The \u00b5MI, its guest and the mailbox ABI (proposed ABI 1) are ChatGPT's (lane rexxos-micro-mi); the parent side and the emulator are Claude (Opus 5.5). src/UmiHost.cls: new(name, dir, bulkMb, logger), start, load(source), run(sha, entry, job, step, attempt, args, deadlineMs, keys), restart(reason), diagnostics(gen), stop. The emulator's \u00b5MI is an OS process in its own network namespace with no interface up and its own process group; records in.GEN.INV and out.GEN.INV are written whole or not at all (rename); bulk IN and OUT are half-files per generation, offsets relative to each half. The parent alone supervises: deadline, crash seen from outside, diagnostics kept from the guest log, stop without the guest's help, scrub, next generation; a cancel is a stop plus a new generation, never an in-band op. Every reply is judged from one snapshot: printable ASCII and LF, final LF, at most 4096 bytes, exactly the ten fields, canonical integers, gen and inv awaited, a status a guest may give (never DEADLINE or CRASHED), bounds before any read; the parent's own SHA-256 is the evidence and a guest digest must agree. A breach is REFUSED and a restart: a guest that breaks the protocol may be hijacked. bin/umi-guest.rex only stands in for ChatGPT's guest.",
+ "authority": "architecture Tom Dyer (9 Dec 2026: MI emulators under an MU emulator, a grid emulator, MU control sockets, a KILL command, faults on the upstream; WHERE and WHAT IP is irrelevant); coding and writing Claude (Opus 5.5), grid chat; JOB ERROR, MI ERROR, StepJob, heartbeat.scn and unit_jobs by Claude (Opus 5.5), Cornerman chat",
+ "invariants": [
+  "The parent never trusts a reply: one snapshot, exact fields, bounds first, its own digest",
+  "A breach restarts the guest",
+  "Only the parent says DEADLINE or CRASHED",
+  "A \u00b5MI never starts with a network"
+ ],
+ "procedure": [
+  "rexx tests/unit_umi.rex (19 checks)"
+ ],
+ "provenance": [
+  {
+   "artifact": "packages/rexxos_grid_emulator_v0.1-dev48/src/UmiHost.cls",
+   "sha256": "de93b387dd5d184aeae58fa30b6337eb868406c61775d89d4cfae1353b4554b2",
+   "claim": "UmiHost and UmiResult"
+  },
+  {
+   "artifact": "packages/rexxos_grid_emulator_v0.1-dev48/bin/umi-guest.rex",
+   "sha256": "5ee50bb9cdcb563d08361e1e28f38429c4aa81a5c74fb98374e35036f2a34a61",
+   "claim": "the stand-in guest"
+  },
+  {
+   "artifact": "packages/rexxos_grid_emulator_v0.1-dev48/tests/unit_umi.rex",
+   "sha256": "0cee83ac66f621ff966174be0c120c01236145f40a21db4dce501d163363945f",
+   "claim": "19 checks"
+  }
+ ],
+ "related": [
+  "emu.umijob",
+  "emu.platform"
+ ],
+ "qualification_boundaries": {
+  "status": "dev24 submitted 20261213T162821Z-CLAUDE-grid-emulator-dev24-umihost-31e20b; folded into dev25 Autobuild PASS 20261217T171325Z-9f499446f896-04578f7b (submission 20261217T171151Z-CLAUDE-grid-emulator-dev48-ga-kvm-console-1d6719)",
+  "field": "sandbox only: one ooRexx process, threads per MI"
+ }
+}

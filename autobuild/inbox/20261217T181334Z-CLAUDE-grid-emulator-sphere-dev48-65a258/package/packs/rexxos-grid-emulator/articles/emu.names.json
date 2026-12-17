@@ -1,0 +1,48 @@
+{
+ "kind": "article",
+ "id": "emu.names",
+ "sphere": "rexxos-grid-emulator",
+ "version": "0.1-dev48",
+ "title": "dev23: MIs by what they are, not their names; the grid-kit copies checked for drift",
+ "section": "model",
+ "summary": "Architecture Tom Dyer; coding Claude (Opus 5.5). Full Nelson (ChatGPT, REQ-00010955) named its MIs L1, M1, E1, B1, U1; up to dev22 Grid~miNames counted only names beginning MI, so they were taken for submitters, quorum saw 0 of 0 and every job hung. miNames now lists the MIs the scenario made, and a site kill signals MIs by the same test; no safety rule changed. A name that is not a unit name (a letter, then letters, digits or -, 32 at most), or is already an MU or a submitter, stops the scenario at the MI line (names_bad.scn, a negative control). names.scn runs L1, M1, E1 as OS processes over XTP on UDP through a live kill and promotion. tests/vendor_check.sh compares the five files carried from the grid kit (RexxOSPlatform.cls, ObjectQueueXTPTransport.cls, QueueXtpSessionWire.cls, QueueXtpMonotonicClock.cls and its bridge) byte for byte with the kit in packages/rexxos_node_deploy_v0.1-dev31: a difference fails; a newer rexxos_node_deploy carrying a different version gets a NOTE to re-take and re-pin. A copy must not drift from its source unseen.",
+ "authority": "architecture Tom Dyer (9 Dec 2026: MI emulators under an MU emulator, a grid emulator, MU control sockets, a KILL command, faults on the upstream; WHERE and WHAT IP is irrelevant); coding and writing Claude (Opus 5.5), grid chat; JOB ERROR, MI ERROR, StepJob, heartbeat.scn and unit_jobs by Claude (Opus 5.5), Cornerman chat",
+ "invariants": [
+  "An MI is an MI because the scenario made it one",
+  "A copied file is checked against its source on every run"
+ ],
+ "procedure": [
+  "bin/grid-emulator examples/names.scn",
+  "bash tests/vendor_check.sh"
+ ],
+ "provenance": [
+  {
+   "artifact": "packages/rexxos_grid_emulator_v0.1-dev48/examples/names.scn",
+   "sha256": "955a27d925fc7e6e6eb053dd5bf69a8c02e003f421920d3f5f3668f764bcf4b1",
+   "claim": "MIs L1, M1, E1"
+  },
+  {
+   "artifact": "packages/rexxos_grid_emulator_v0.1-dev48/examples/names_bad.scn",
+   "sha256": "144352a3335d994ef74ee96fc66ad5650ffed4467156e76b213ad79af7bee6ca",
+   "claim": "negative control"
+  },
+  {
+   "artifact": "packages/rexxos_grid_emulator_v0.1-dev48/tests/vendor_check.sh",
+   "sha256": "d16b63b2f155dae0577ce8a28d07cf44ae01a784434053ec075ec533e7c905e5",
+   "claim": "drift check"
+  },
+  {
+   "artifact": "packages/rexxos_grid_emulator_v0.1-dev48/README.md",
+   "sha256": "f7095fb89e3ce4ac69ff3ca7c1a032daf0b7649696607c8b08be6dc94202b480",
+   "claim": "dev23 section"
+  }
+ ],
+ "related": [
+  "emu.xtpqf",
+  "emu.platform"
+ ],
+ "qualification_boundaries": {
+  "status": "dev23 Autobuild PASS 20261217T171325Z-9f499446f896-04578f7b (submission 20261217T171151Z-CLAUDE-grid-emulator-dev48-ga-kvm-console-1d6719)",
+  "field": "sandbox only: one ooRexx process, threads per MI"
+ }
+}
