@@ -1,0 +1,89 @@
+{
+ "kind": "article",
+ "id": "emu.held",
+ "sphere": "rexxos-grid-emulator",
+ "version": "0.1-dev50",
+ "title": "dev30: run(sf) jobs in \u00b5MIs, and the HELD rule for ONCE effects",
+ "section": "model",
+ "summary": "Architecture Tom Dyer (the \u00b5MI has no doors; the MI is resilient, the \u00b5MI need not be; replicate the work, not the worker). Coding Claude (Opus 5.5). The \u00b5MI's one door out: service requests (UP) answered by its MI (DOWN), each judged as hostile input; a breach restarts the \u00b5MI; the MI's refusal is the job's Rexx error; serving time is not the RUN's. A run(sf) job in a \u00b5MI (the \u00b5MI says it is one): each Storage Fabric call is a request the MI does through the platform (intent journalled, effect, done), so a \u00b5MI never does an outside effect and its death leaves none uncertain: the run starts again, the platform rewinds, calls done return at once. sf~once(target, data): an effect that must happen at most once. Only an MI dying between its committed intent and its done leaves its outcome unknown; the backup then asks CHECK if the service answers it, else HOLDS the part until RESOLVE mi part DONE|NOTDONE. Same rule as NewShell UNCERTAIN and migratable_job START_PENDING_PLACEMENT_HELD. Emulated services (GridOutside) do not deduplicate; AUDIT OUTSIDE counts duplicates. Fixed: UmiHost~stop unguarded (a stopping MI hung); a killed MI's thread no longer goes on after the commit trap (it sent a ONCE twice). Fencing a stopped-then-resumed live: dev31 (emu.lease).",
+ "authority": "architecture Tom Dyer (9 Dec 2026: MI emulators under an MU emulator, a grid emulator, MU control sockets, a KILL command, faults on the upstream; WHERE and WHAT IP is irrelevant); coding and writing Claude (Opus 5.5), grid chat; JOB ERROR, MI ERROR, StepJob, heartbeat.scn and unit_jobs by Claude (Opus 5.5), Cornerman chat",
+ "invariants": [
+  "A \u00b5MI never does an outside effect",
+  "A ONCE effect is never simply redone",
+  "HELD until CHECK or an operator decides",
+  "Every service request is hostile input"
+ ],
+ "procedure": [
+  "bin/grid-emulator examples/once_held.scn",
+  "bin/grid-emulator examples/once_notdone.scn",
+  "bin/grid-emulator examples/once_check.scn",
+  "GRID_NEGATIVE_CONTROL=redo-once bin/grid-emulator examples/once_held.scn (must fail)",
+  "bin/grid-emulator examples/umi_durable.scn"
+ ],
+ "provenance": [
+  {
+   "artifact": "packages/rexxos_grid_emulator_v0.1-dev50/src/UmiHost.cls",
+   "sha256": "de93b387dd5d184aeae58fa30b6337eb868406c61775d89d4cfae1353b4554b2",
+   "claim": "service requests"
+  },
+  {
+   "artifact": "packages/rexxos_grid_emulator_v0.1-dev50/bin/umi-guest.rex",
+   "sha256": "5ee50bb9cdcb563d08361e1e28f38429c4aa81a5c74fb98374e35036f2a34a61",
+   "claim": "the guest door"
+  },
+  {
+   "artifact": "packages/rexxos_grid_emulator_v0.1-dev50/src/UmiJob.cls",
+   "sha256": "7abbda9c33a2ca406777d66805282ec5be21e888c9f7d0efb3bfc7b71202da90",
+   "claim": "run(sf) in a \u00b5MI"
+  },
+  {
+   "artifact": "packages/rexxos_grid_emulator_v0.1-dev50/src/GridStorage.cls",
+   "sha256": "caa29f547cb56082d10abf1a02976510324f181c358fa75d3fa556901aff7006",
+   "claim": "once, rewind"
+  },
+  {
+   "artifact": "packages/rexxos_grid_emulator_v0.1-dev50/examples/PayRun.cls",
+   "sha256": "1deac596fbaf566a515c66bb1a5279f1adfd4c10dfa8b84288ce747b9991bf8b",
+   "claim": "PayRun"
+  },
+  {
+   "artifact": "packages/rexxos_grid_emulator_v0.1-dev50/examples/once_held.scn",
+   "sha256": "b8210eb5f1a0036925fbb183eafec77ecefe76e1f20b463a3b464df27bea54ee",
+   "claim": "DONE"
+  },
+  {
+   "artifact": "packages/rexxos_grid_emulator_v0.1-dev50/examples/once_notdone.scn",
+   "sha256": "68c58f1f066c0697757054af52116a79947e8e0dea30625e96e4ab966b0526e6",
+   "claim": "NOTDONE"
+  },
+  {
+   "artifact": "packages/rexxos_grid_emulator_v0.1-dev50/examples/once_check.scn",
+   "sha256": "578aa3dba1532f9fc6921793b1600a7e8acf86f27e066f9db3f90973cc6b7a14",
+   "claim": "CHECK"
+  },
+  {
+   "artifact": "packages/rexxos_grid_emulator_v0.1-dev50/examples/once_commit.scn",
+   "sha256": "f809fe81dae9b9cc4d081e2c55be39aac7b9537f76f54921fe6909bf8bf33d40",
+   "claim": "no duplicate"
+  },
+  {
+   "artifact": "packages/rexxos_grid_emulator_v0.1-dev50/examples/umi_durable.scn",
+   "sha256": "4e74b6709645cab37a520007a90acc48f91603060853309e7fe1446638eb185e",
+   "claim": "\u00b5MI and MI killed"
+  },
+  {
+   "artifact": "packages/rexxos_grid_emulator_v0.1-dev50/README.md",
+   "sha256": "1c33c6013f231c8c947450e058c52607cc14f58a38891e4ad1b29042c601fd32",
+   "claim": "dev30 section"
+  }
+ ],
+ "related": [
+  "emu.umi",
+  "emu.umijobs",
+  "emu.bulldozer"
+ ],
+ "qualification_boundaries": {
+  "status": "dev30 Autobuild PASS 20261214T213428Z-c4d306aba90c-ede8a09c; folded into dev31 Autobuild PASS 20261217T192633Z-639ba2fd5139-a22dd6cc (submission 20261217T192504Z-CLAUDE-grid-emulator-dev50-spawn-hook-533aba)",
+  "field": "sandbox only: one ooRexx process, threads per MI"
+ }
+}

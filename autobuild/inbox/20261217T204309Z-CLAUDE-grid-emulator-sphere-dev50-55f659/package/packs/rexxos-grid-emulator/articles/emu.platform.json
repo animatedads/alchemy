@@ -1,0 +1,60 @@
+{
+ "kind": "article",
+ "id": "emu.platform",
+ "sphere": "rexxos-grid-emulator",
+ "version": "0.1-dev50",
+ "title": "dev21: every emulated MI meets the genuine grid's slot contract 1 and declares its platform",
+ "section": "model",
+ "summary": "Architecture Tom Dyer, 13 Dec 2026 (\"the necessary cross platform code to start the grid needs checking, ensuring it provides all the necessary local slots\"; \"Grid rexxos platforms need to be versioned\"); coding Claude (Opus 5.5). src/RexxOSPlatform.cls is the grid kit G7.1 file unchanged (sha256 64d760b1...; rexxos_node_deploy dev30/dev31): slot contract 1 as a core (descriptor keys, identity, site and zone, label table, NewShell MI classes, the four .local slots) and a per-platform profile. src/GridMiPlatform.cls is platform rexxos-mi-emulated 1.0: each MI writes root/etc-grid (descriptor, identity, labels from GridLabels), loads it with RexxOSPlatform, and its profile GridEmulatedProfile checks the emulator key, the MI policy and shared/. MiEmulator~start checks before ALIVE: PLATFORM SLOT MISSING and PLATFORM FAIL (the MI does not start; its MU takes it out), or PLATFORM READY ... contract=1 and a declaration to its MU. In process mode the MI fills REXXOS.PLATFORM, REXXOS.MI, REXXOS.LABELS and NEWSHELL.MI.RUNTIME (the emulator runtime) in .local: PLATFORM LOCAL SLOTS 4/4. The MU logs GRID PLATFORM node= platform= version= slots= arch= zone= site=, or GRID PLATFORM REFUSED and kills an MI declaring another contract. AUDIT PLATFORMS: declared by platform and version, refused, up without a declaration (a FAIL). Negative control GRID_EMU_PLATFORM_SLOTS=MI2=2 changes only that MI's declaration.",
+ "authority": "architecture Tom Dyer (9 Dec 2026: MI emulators under an MU emulator, a grid emulator, MU control sockets, a KILL command, faults on the upstream; WHERE and WHAT IP is irrelevant); coding and writing Claude (Opus 5.5), grid chat; JOB ERROR, MI ERROR, StepJob, heartbeat.scn and unit_jobs by Claude (Opus 5.5), Cornerman chat",
+ "invariants": [
+  "An emulated MI starts only when every core slot and its profile slots are there",
+  "The MU registers only slot contract 1",
+  "The emulator and the genuine grid run the same RexxOSPlatform.cls"
+ ],
+ "procedure": [
+  "bin/grid-emulator examples/platform.scn",
+  "GRID_EMU_PLATFORM_SLOTS=MI2=2 bin/grid-emulator examples/platform_refused.scn"
+ ],
+ "provenance": [
+  {
+   "artifact": "packages/rexxos_grid_emulator_v0.1-dev50/src/RexxOSPlatform.cls",
+   "sha256": "64d760b1551c53f985e4533d542abc395c4d58352c93e7f3a01ad5f5a2d1a0fd",
+   "claim": "the grid kit slot contract, unchanged"
+  },
+  {
+   "artifact": "packages/rexxos_grid_emulator_v0.1-dev50/src/GridMiPlatform.cls",
+   "sha256": "1d2a49533abeffca4541caa6cf876c3ba82a9c79bf075292e4adea082d3d95db",
+   "claim": "rexxos-mi-emulated and its profile"
+  },
+  {
+   "artifact": "packages/rexxos_grid_emulator_v0.1-dev50/examples/platform.scn",
+   "sha256": "0a08cb5b1d7b5ebfbd9ef57be34dd4337ab6186eefe4e2237ac29480018a5781",
+   "claim": "process mode: 4/4 local slots, declare, revive"
+  },
+  {
+   "artifact": "packages/rexxos_grid_emulator_v0.1-dev50/examples/platform_refused.scn",
+   "sha256": "d4a1fb1e5888d4fe9bfb1f8f550b9f8d1e4f25fca254c4562b0f565eb9809748",
+   "claim": "the MU refuses contract 2"
+  },
+  {
+   "artifact": "packages/rexxos_grid_emulator_v0.1-dev50/tests/unit_platform.rex",
+   "sha256": "b5075a226f077589e63fd785a66711a21c051f3b4803418882b7835bd68954f6",
+   "claim": "10 checks"
+  },
+  {
+   "artifact": "packages/rexxos_grid_emulator_v0.1-dev50/README.md",
+   "sha256": "1c33c6013f231c8c947450e058c52607cc14f58a38891e4ad1b29042c601fd32",
+   "claim": "dev21 section"
+  }
+ ],
+ "related": [
+  "emu.labels",
+  "emu.processes",
+  "emu.mishell"
+ ],
+ "qualification_boundaries": {
+  "status": "dev21 (folded into dev22) Autobuild PASS 20261217T192633Z-639ba2fd5139-a22dd6cc (submission 20261217T192504Z-CLAUDE-grid-emulator-dev50-spawn-hook-533aba)",
+  "field": "sandbox only: one ooRexx process, threads per MI"
+ }
+}

@@ -1,0 +1,56 @@
+{
+ "kind": "article",
+ "id": "emu.umijobs",
+ "sphere": "rexxos-grid-emulator",
+ "version": "0.1-dev50",
+ "title": "dev27: work farmed out to an MI's \u00b5MI pool; each wave an RTO step",
+ "section": "model",
+ "summary": "Architecture Tom Dyer, 13 Dec 2026: jobs~uMI(umi~mu(..)~mi(..)); do while myfile~chunks>0; jobs~add(processdatafromfile, myfile); end; jobs~start; do until jobs~completed; jobs~wait; end; say jobs~results. \"process data from file would effectively be an rto\"; \"if the uMI runs fail, your initial move is state~rollback\"; a failed MI's job reruns the \u00b5MIs' uncommitted part: replicate the work, not the worker. Coding Claude (Opus 5.5). src/UmiJobs.cls: UmiPool (an MI's \u00b5MIs, started on first use), UmiJobs (items on any free \u00b5MI, results in the order added; \u00b5MI-side failure: back to the pool on a new generation, up to three attempts; a Rexx error is the item's own, not retried; a log line per step), UmiChunks, UmiGrid (only this MI's pool). JOB ... umiwidth=N: a part's steps in waves of N over the MI's pool (GRID_UMI_POOL, 6); each wave is one RTO step, committed whole and mirrored to the backup MI; any \u00b5MI failure in a wave: state~rollback to the committed state first, then the wave again, up to three times, then JOB ERROR. A backup caps the wave at its own pool. A \u00b5MI loads directives only (umiDirectivesOnly). Durable and service jobs stay out of \u00b5MIs until the HELD rule is in this path.",
+ "authority": "architecture Tom Dyer (9 Dec 2026: MI emulators under an MU emulator, a grid emulator, MU control sockets, a KILL command, faults on the upstream; WHERE and WHAT IP is irrelevant); coding and writing Claude (Opus 5.5), grid chat; JOB ERROR, MI ERROR, StepJob, heartbeat.scn and unit_jobs by Claude (Opus 5.5), Cornerman chat",
+ "invariants": [
+  "Replicate the work, not the worker",
+  "On a \u00b5MI failure the first move is state~rollback",
+  "A wave counts only when committed",
+  "A \u00b5MI never runs a caller's main program"
+ ],
+ "procedure": [
+  "rexx tests/unit_umijobs.rex RUNDIR",
+  "bin/grid-emulator examples/umi_waves.scn"
+ ],
+ "provenance": [
+  {
+   "artifact": "packages/rexxos_grid_emulator_v0.1-dev50/src/UmiJobs.cls",
+   "sha256": "97ecdc67c157bd47b77ac71c4dd148be2e76567f8e4c6040b09575bde83b4449",
+   "claim": "UmiPool, UmiJobs, UmiChunks, UmiGrid"
+  },
+  {
+   "artifact": "packages/rexxos_grid_emulator_v0.1-dev50/src/ClusterPart.cls",
+   "sha256": "43df04caef9630edca3fd200906b78243f43d9f82437657f03d22983af5bcee0",
+   "claim": "waves, rollback first"
+  },
+  {
+   "artifact": "packages/rexxos_grid_emulator_v0.1-dev50/tests/unit_umijobs.rex",
+   "sha256": "43702122de4110d3e237453bb8b6b9f68ebeef085807997b916be88b02a64bfa",
+   "claim": "10 checks"
+  },
+  {
+   "artifact": "packages/rexxos_grid_emulator_v0.1-dev50/examples/umi_waves.scn",
+   "sha256": "b81de581538ae0ab8d1fd70c8d7afad017b7fe440e5f2174fe77dc39e00ab534",
+   "claim": "kill after step 12; rollback three times"
+  },
+  {
+   "artifact": "packages/rexxos_grid_emulator_v0.1-dev50/README.md",
+   "sha256": "1c33c6013f231c8c947450e058c52607cc14f58a38891e4ad1b29042c601fd32",
+   "claim": "dev27 section"
+  }
+ ],
+ "related": [
+  "emu.umi",
+  "emu.umijob",
+  "emu.jobs"
+ ],
+ "qualification_boundaries": {
+  "status": "dev27 Autobuild PASS 20261217T192633Z-639ba2fd5139-a22dd6cc (submission 20261217T192504Z-CLAUDE-grid-emulator-dev50-spawn-hook-533aba)",
+  "field": "sandbox only: one ooRexx process, threads per MI"
+ }
+}
