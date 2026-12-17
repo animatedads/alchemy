@@ -1,0 +1,31 @@
+# runner.scn -- dev50: an MI started by a runner (GRID_MI_RUNNER_NAME) in place of "rexx bin/mi-process.rex", for an MI
+# written in another runtime (the cREXX MI, lane rexxos-crexx-mi).  Architecture: Tom Dyer.  Written by Claude
+# (Opus 5.5), 17 Dec 2026.  Here the runner "shim" is mi-process.rex itself, started through the hook (run_tests.sh
+# sets GRID_MI_RUNNER_SHIM): MI3 and MI4 come up through it, the live of J1.P1 is killed and comes back through it,
+# and the job completes, exactly as in processes.scn.  A cREXX MI takes the shim's place with GRID_MI_RUNNER_CREXX.
+MODE processes noshell memory 512
+MU MU-LON uk-london
+MU MU-MAN uk-manchester
+MU MU-NYC us-newyork
+MU MU-SJC us-sanjose
+MI MI1 MU-LON
+MI MI2 MU-MAN
+MI MI3 MU-NYC runner=shim
+MI MI4 MU-SJC runner=shim
+LINK MU-LON MU-MAN
+LINK MU-LON MU-NYC
+LINK MU-LON MU-SJC
+LINK MU-MAN MU-NYC
+LINK MU-MAN MU-SJC
+LINK MU-NYC MU-SJC
+JOB J1 us-newyork CustomerFile.cls CustomerFile mock_customers.csv ANY 2 10
+AT J1.P1 5 KILL @live
+TIMEOUT 400
+EXPECT SPAWN MI3 incarnation 1 (runner shim): OS process
+EXPECT SPAWN MI4 incarnation 1 (runner shim): OS process
+EXPECT SPAWN MI1 incarnation 1: OS process
+EXPECT RUNNING J1.P1 ANY
+EXPECT BACKUP  J1.P1 ANY
+EXPECT PROMOTED: now RUNNING J1.P1
+EXPECT PASS J1 ANY
+EXPECT-NOT COMMIT REFUSED
