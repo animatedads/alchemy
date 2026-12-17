@@ -1,0 +1,43 @@
+{
+ "kind": "article",
+ "id": "emu.gakvm",
+ "sphere": "rexxos-grid-emulator",
+ "version": "0.1-dev50",
+ "title": "dev48: the GA guest under real KVM: console line after completion; the guest clock checked",
+ "section": "model",
+ "summary": "Architecture Tom Dyer; GA \u00b5MI dev2.1 the GA chat (Claude (Opus 5.5)), specification ChatGPT; parent and tests Claude (Opus 5.5), grid chat. Tom granted KVM kit 5 (umikvm5); its first unattended run through ALCHEMYTEST (REQ-00012337, 17 Dec 2026, real KVM, grid emulator dev46): unit_umi_mixed 21/21, unit_umi_crexx 18/18, unit_umi_ga 24/25, every GA output byte-identical to the host engine including the four dev2 jobs, the resident guest frozen and idle (24 ms resident against 68 ms fresh). The failure was in the parent: the GA guest prints its console line (GA RUN inv=...) just after publishing the completion word, and under KVM the parent froze the guest first. dev48: after the completion and before the freeze the parent waits for the line, at most 0.5 s (diagnostics only); it keeps the guest diagnostics line from UP+0x800 (gaDiagnostics); unit_umi_ga requires clock=kvmclock with ns_ fields under KVM and clock=tsc otherwise, so the next KVM run checks the GA chat dev2.1 kvmclock change; the console check prints what it got. Under TCG: unit_umi_ga 26/26. Confirmed on real KVM by umikvm5 (ALCHEMYTEST REQ-00012363, 17 Dec 18:14, dev48): unit_umi_ga 26/26 with clock=kvmclock ns_seen=279942923 ns_admitted=279948089 ns_engine_done=281232690 ns_published=281233610, unit_umi_mixed 21/21, unit_umi_crexx 19/19.",
+ "authority": "architecture Tom Dyer (9 Dec 2026: MI emulators under an MU emulator, a grid emulator, MU control sockets, a KILL command, faults on the upstream; WHERE and WHAT IP is irrelevant); coding and writing Claude (Opus 5.5), grid chat; JOB ERROR, MI ERROR, StepJob, heartbeat.scn and unit_jobs by Claude (Opus 5.5), Cornerman chat",
+ "invariants": [
+  "The parent waits for the console line, never for more than 0.5 s",
+  "Under KVM the GA guest clock must be kvmclock"
+ ],
+ "procedure": [
+  "RUN JOB umikvm5 (ALCHEMYTEST) after dev48 is on main"
+ ],
+ "provenance": [
+  {
+   "artifact": "packages/rexxos_grid_emulator_v0.1-dev50/src/UmiNativeHost.cls",
+   "sha256": "aa13277dccf58984d14026af76d9c54e6b787c675e754e9a82ddc67513b86e1a",
+   "claim": "gaRun wait, gaDiagnostics"
+  },
+  {
+   "artifact": "packages/rexxos_grid_emulator_v0.1-dev50/tests/unit_umi_ga.rex",
+   "sha256": "98ce1c5865e03000c60443d0978d70c2cbd408f73b63b6e09f7a35902ac0bae5",
+   "claim": "clock and console checks"
+  },
+  {
+   "artifact": "packages/rexxos_grid_emulator_v0.1-dev50/README.md",
+   "sha256": "1c33c6013f231c8c947450e058c52607cc14f58a38891e4ad1b29042c601fd32",
+   "claim": "dev48 section"
+  }
+ ],
+ "related": [
+  "emu.ga2",
+  "emu.resident",
+  "emu.umikvm"
+ ],
+ "qualification_boundaries": {
+  "status": "dev48 Autobuild PASS 20261217T171325Z-9f499446f896-04578f7b; carried in dev50 Autobuild PASS 20261217T192633Z-639ba2fd5139-a22dd6cc (submission 20261217T192504Z-CLAUDE-grid-emulator-dev50-spawn-hook-533aba)",
+  "field": "sandbox only: one ooRexx process, threads per MI"
+ }
+}
