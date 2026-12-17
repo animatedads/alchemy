@@ -1,0 +1,10 @@
+# Native D-Bus method call through an actual Grid MI under a disposable session bus.
+MU MU-A uk-london
+MU MU-B uk-manchester
+MI MI1 MU-A
+MI MI2 MU-B
+LINK MU-A MU-B
+JOB B uk-london GridDBusProbeJob.cls GridDBusProbeJob grid_native_abi.csv ANY 1 1 grant=DBusNativeQualification.cls
+TIMEOUT 90
+EXPECT PASS B ANY bus-ok=3
+EXPECT-NOT JOB ERROR
