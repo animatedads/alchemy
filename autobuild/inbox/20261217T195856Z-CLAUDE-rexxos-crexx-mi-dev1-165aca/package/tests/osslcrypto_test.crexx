@@ -1,0 +1,35 @@
+/* osslcrypto_test.crexx -- published vectors for the cREXX osslcrypto provider.
+   Architecture: Tom Dyer.  Coding: Claude (Opus 5.5), 17 Dec 2026. */
+options levelb
+import rxfnsb
+import ossl
+
+check: procedure = .int
+  arg cond = .boolean, label = .string
+  if cond then do
+    say "ok  " label
+    return 0
+  end
+  say "FAIL:" label
+  return 1
+
+main: procedure = .int
+  f = 0
+  /* RFC 4231 test case 2: key "Jefe", data "what do ya want for nothing?" */
+  m = "what do ya want for nothing?" as .binary
+  h = ossl..hmacsha512hex("4a656665", m)
+  f = f + check(h = "164b7a7bfcf819e2e395fbe73b56e0a387bd64222e831fd610270cd7ea2505549758bf75c05a994a6d034f65f8f0e6fdcaeab1a34d4a6b4b636e070a38bce737", "HMAC-SHA-512 RFC 4231 case 2")
+  /* RFC 8439 2.4.2: key 00..1f, nonce 000000000000004a00000000, counter 1, the sunscreen text */
+  p = "Ladies and Gentlemen of the class of '99: If I could offer you only one tip for the future, sunscreen would be it." as .binary
+  k = "000102030405060708090a0b0c0d0e0f101112131415161718191a1b1c1d1e1f"
+  c = ossl..chacha20(p, k, "000000000000004a00000000")
+  f = f + check(lower(bin2x(c)) = "6e2e359a2568f98041ba0728dd0d6981e97e7aec1d4360c20a27afccfd9fae0bf91b65c5524733ab8f593dabcd62b3571639d624e65152ab8f530c359f0861d807ca0dbf500d6a6156a38e088a22b65e52bc514d16ccf806818ce91ab77937365af90bbf74a35be6b40b8eedf2785e42874d", "ChaCha20 RFC 8439 2.4.2 encrypt")
+  back = ossl..chacha20(c, k, "000000000000004a00000000")
+  f = f + check(bin2x(back) = bin2x(p), "ChaCha20 decrypt round trip")
+  r = ossl..random(32)
+  f = f + check(binlength(r) = 32, "32 random bytes")
+  e = "" as .binary
+  f = f + check(ossl..sha512hex(e) = "cf83e1357eefb8bdf1542850d66d8007d620e4050b5715dc83f4a921d36ce9ce47d0d13c5d85f2b0ff8318d2877eec2f63b931bd47417a81a538327af927da3e", "SHA-512 of nothing")
+  if f > 0 then return 1
+  say "PASS: osslcrypto vectors"
+  return 0

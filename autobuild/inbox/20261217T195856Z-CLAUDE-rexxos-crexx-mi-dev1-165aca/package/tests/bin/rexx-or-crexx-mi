@@ -1,0 +1,12 @@
+#!/bin/bash
+# rexx-or-crexx-mi -- REXX_BIN for grid emulators before dev50's runner hook (dev48, dev49): an MI process whose
+# name is in GRID_CREXX_MIS runs the cREXX MI command in CREXX_MI_RUNNER (rxbvm and its modules, one line, split on
+# blanks, as GRID_MI_RUNNER_CREXX is in dev50); everything else (the driver, ooRexx MIs, µMI guests) runs the real
+# ooRexx in GRID_REAL_REXX (default: the rexx on PATH).
+# Architecture: Tom Dyer.  Coding: Claude (Opus 5.5), 17 Dec 2026.
+REAL="${GRID_REAL_REXX:-$(command -v rexx)}"
+if [[ "${1:-}" == *mi-process.rex && " ${GRID_CREXX_MIS:-} " == *" ${2:-} "* ]]; then
+  shift
+  exec $CREXX_MI_RUNNER "$@"
+fi
+exec "$REAL" "$@"

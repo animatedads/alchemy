@@ -1,0 +1,37 @@
+/* rto_crexx.crexx MODE FILE [OUT] -- the cREXX end of the RTO2 cross-test.
+   admit FILE EPOCH KEYHEX: fromwire + admit as J1.P1 at replica epoch EPOCH, committed 0; print the outcome.
+   capture OUT: capture the same state as rto_oorexx.rex capture, write OUT.
+   Architecture: Tom Dyer.  Coding: Claude (Opus 5.5), 17 Dec 2026. */
+options levelb
+import rxfnsb
+import rto2
+
+main: procedure = .int
+  arg args = .string[]
+  if args[1] = "capture" then do
+    keys = .string[]
+    vals = .string[]
+    keys[1] = "idx"
+    vals[1] = "3"
+    keys[2] = "acc"
+    vals[2] = "75 1000 9000 12345 4911 525767003735"
+    keys[3] = "cIdx"
+    vals[3] = "2"
+    keys[4] = "cAcc"
+    vals[4] = "50 690 6000 8000 3000 400000000000"
+    w = capturereplay("J1.P1", 4, keys, vals, 3, 2, 1, copies("aa", 32), "grid-emulator")
+    rc = writebinary(args[2], w as .binary)
+    return 0
+  end
+  text = readbinary(args[2]) as .string
+  e = .RtoEnv()
+  if e.fromwire(text) = 0 then do
+    say "cREXX REFUSED:" e.error()
+    return 0
+  end
+  if e.admit("J1.P1", args[3] * 1, 0, args[4], "grid-emulator") = 0 then do
+    say "cREXX REFUSED:" e.error()
+    return 0
+  end
+  say "cREXX admitted: seq" e.sequence() "committed" e.committedsequence() "epoch" e.epoch() "idx=" || e.value("idx") "acc=" || e.value("acc")
+  return 0
