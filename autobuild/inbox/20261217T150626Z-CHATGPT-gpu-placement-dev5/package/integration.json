@@ -1,0 +1,149 @@
+{
+  "schema": "alchemy.autobuild.integration/0.2",
+  "package": {
+    "name": "oorexx_gpu_placement",
+    "version": "0.1-dev5",
+    "kind": "oorexx"
+  },
+  "working_directory": ".",
+  "environment": {
+    "rexx_path": {
+      "mode": "replace",
+      "entries": [
+        "${PACKAGE_ROOT}/src",
+        "${REPO_ROOT}/packages/oorexx_atomic_file_v0.1-dev1/src",
+        "${REPO_ROOT}/packages/oorexx_atomic_file_v0.1-dev1/src/providers",
+        "${REPO_ROOT}/packages/oorexx_gpu_v0.1-dev3/src",
+        "${REPO_ROOT}/packages/oorexx_gpu_provider_kit_v0.1-dev2/src",
+        "${REPO_ROOT}/packages/oorexx_maths_v0.21/rexx",
+        "${REPO_ROOT}/packages/oorexx_logging_v0.7/src",
+        "${REPO_ROOT}/packages/oorexx_crypto_v0.8.6/src",
+        "${REPO_ROOT}/packages/runtime_reference_v0.4/src",
+        "${REPO_ROOT}/packages/oorexx_foreign_runtime_v0.22.6/rexx",
+        "${REPO_ROOT}/packages/oorexx_storage_fabric_v0.1-dev23-precision1",
+        "${REPO_ROOT}/packages/oorexx_storage_fabric_v0.1-dev23-precision1/src",
+        "${REPO_ROOT}/packages/oorexx_gpu_huggingface_v0.1-dev4/src",
+        "${REPO_ROOT}/packages/oorexx_huggingface_space_job_v0.3-dev1/src",
+        "${REPO_ROOT}/packages/oorexx_api_client_v0.4.1/src",
+        "${REPO_ROOT}/packages/oorexx_gpu_storage_v0.1-dev1/src",
+        "${REPO_ROOT}/packages/oorexx_gpu_intel_v0.1-dev3/src",
+        "${REPO_ROOT}/packages/oorexx_gpu_colab_v0.1-dev4/src",
+        "${REPO_ROOT}/packages/oorexx_gpu_jobs_v0.1-dev2/src",
+        "${REPO_ROOT}/packages/job_node_allocator_v0.6-network1-zonal3/src"
+      ],
+      "require_entries": true
+    }
+  },
+  "tests": [
+    {
+      "name": "gpu-job-node-requirements",
+      "argv": [
+        "rexx",
+        "tests/test_job_node_adapter.rex"
+      ],
+      "timeout_seconds": 90
+    },
+    {
+      "name": "native-atomic-journal",
+      "argv": [
+        "bash",
+        "tests/run_native.sh",
+        "tests/test_native_journal.rex"
+      ],
+      "timeout_seconds": 90
+    },
+    {
+      "name": "placement-journal-policy",
+      "argv": [
+        "bash",
+        "tests/run_native.sh",
+        "tests/test_placement.rex"
+      ],
+      "timeout_seconds": 150,
+      "environment": {
+        "set": {
+          "LD_LIBRARY_PATH": "${REPO_ROOT}/packages/oorexx_foreign_runtime_v0.22.6/build"
+        }
+      }
+    },
+    {
+      "name": "intel-admission-contract",
+      "argv": [
+        "bash",
+        "tests/run_native.sh",
+        "tests/test_intel_admission.rex"
+      ],
+      "timeout_seconds": 105,
+      "environment": {
+        "set": {
+          "LD_LIBRARY_PATH": "${REPO_ROOT}/packages/oorexx_foreign_runtime_v0.22.6/build"
+        }
+      }
+    },
+    {
+      "name": "managed-hf-placement-storage",
+      "argv": [
+        "bash",
+        "tests/run_native.sh",
+        "tests/test_managed.rex"
+      ],
+      "timeout_seconds": 210,
+      "environment": {
+        "set": {
+          "LD_LIBRARY_PATH": "${REPO_ROOT}/packages/oorexx_foreign_runtime_v0.22.6/build"
+        }
+      }
+    },
+    {
+      "name": "published-gpu-jobs-auto-api",
+      "argv": [
+        "bash",
+        "tests/run_native.sh",
+        "tests/test_gpu_jobs_compat.rex"
+      ],
+      "timeout_seconds": 150,
+      "environment": {
+        "set": {
+          "LD_LIBRARY_PATH": "${REPO_ROOT}/packages/oorexx_foreign_runtime_v0.22.6/build"
+        }
+      }
+    },
+    {
+      "name": "cpu-reference-fixture",
+      "argv": [
+        "bash",
+        "tests/run_native.sh",
+        "tests/test_cpu_reference.rex"
+      ],
+      "timeout_seconds": 150
+    }
+  ],
+  "publish": {
+    "tree": {
+      "source": ".",
+      "path": "packages/oorexx_gpu_placement_v0.1-dev5"
+    },
+    "files": [
+      {
+        "source": "sphere/REXX_GPU_PLACEMENT_SPHERE.md",
+        "path": "spheres/oorexx_gpu_placement_sphere_v0.1-dev5/REXX_GPU_PLACEMENT_SPHERE.md"
+      },
+      {
+        "source": "sphere/packs/rexx-gpu-placement/00-sphere-rexx-gpu-placement.json",
+        "path": "spheres/oorexx_gpu_placement_sphere_v0.1-dev5/packs/rexx-gpu-placement/00-sphere-rexx-gpu-placement.json"
+      },
+      {
+        "source": "sphere/packs/rexx-gpu-placement/01-access-policy-rexx-gpu-placement.json",
+        "path": "spheres/oorexx_gpu_placement_sphere_v0.1-dev5/packs/rexx-gpu-placement/01-access-policy-rexx-gpu-placement.json"
+      },
+      {
+        "source": "sphere/packs/rexx-gpu-placement/20-corpus-rexx-gpu-placement.json",
+        "path": "spheres/oorexx_gpu_placement_sphere_v0.1-dev5/packs/rexx-gpu-placement/20-corpus-rexx-gpu-placement.json"
+      },
+      {
+        "source": "sphere/profiles/rexx-gpu-placement.json",
+        "path": "spheres/oorexx_gpu_placement_sphere_v0.1-dev5/profiles/rexx-gpu-placement.json"
+      }
+    ]
+  }
+}
