@@ -18,3 +18,6 @@ Discover capabilities afresh from the retained live board, circuit, parts, manuf
 
 ## Repository admission
 This sphere records architecture and backlog only. It does not claim that the dev4 binary/source archive was committed or that new runtime tests passed in this commit.
+
+## Subsequent candidate evidence
+See [editor dev5 and placement dev7](EDITOR_DEV5_PLACEMENT_DEV7.md) for implementation, test results and pending admission.
