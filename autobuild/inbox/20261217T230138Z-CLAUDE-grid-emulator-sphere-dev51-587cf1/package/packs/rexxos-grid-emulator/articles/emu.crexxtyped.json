@@ -1,0 +1,43 @@
+{
+ "kind": "article",
+ "id": "emu.crexxtyped",
+ "sphere": "rexxos-grid-emulator",
+ "version": "0.1-dev51",
+ "title": "dev46: cREXX typed calls: named procedures, by-value .int and .string, .CrexxCall",
+ "section": "model",
+ "summary": "Architecture Tom Dyer; cREXX Adrian Sutherland and contributors (MIT); guest adapter ChatGPT (rexxos_crexx_umi v0.1-dev6, artifacts/guest.bin 748e4c33..., template 6b2aca81... at 0x400000 in 40 MiB); parent, .CrexxCall and tests Claude (Opus 5.5), grid chat. dev43 ran a module main program only. dev46 runs a named procedure with typed by-value arguments: c=.CrexxCall~new(\"rxsig1|umitask.multiply|.int|a=.int,b=.int\"); r=host~run(pk, c~procedure, job, step, attempt, c~int(7)~int(9)~blob, deadline) gives 63. .int is a whole number in signed 64 bits; .string is bytes, at most 64 KiB; the frame (CRXARG02, layout from ChatGPT crexx_wire.py) is at most 128 KiB with at most 16 arguments. The parent checks the whole frame before anything boots: descriptor form (rxsig1|module.procedure|type|name=type,...), that it names the entry, the count, each type and length, no trailing bytes. The answer (CRXRES02) must be the type the signature returns, or it is refused as a protocol break; an .int comes back as a decimal, a .string as its bytes. Main with no argument still runs the main program. Slots (CRXSLOT1) are refused for now. A cREXX string is UTF-8: a .string argument that is not (an FF byte) is the guest job error with no result; whether the parent should refuse it first is asked of ChatGPT (REQ-00012281). unit_umi_crexx 18/18 under TCG: nine typed .int calls into umitask.rxbin (TASK declarations) including both int64 limits and sumrows(1,1000)=335335000; crxstrings.identity of 0, 3, 16 and 65536 bytes with a NUL and UTF-8; join; the refusals; a missing procedure is the job error; twelve typed sumrows calls on a pool of four under UmiJobs; dev1 eight main-program fixtures still pass on dev6.",
+ "authority": "architecture Tom Dyer (9 Dec 2026: MI emulators under an MU emulator, a grid emulator, MU control sockets, a KILL command, faults on the upstream; WHERE and WHAT IP is irrelevant); coding and writing Claude (Opus 5.5), grid chat; JOB ERROR, MI ERROR, StepJob, heartbeat.scn and unit_jobs by Claude (Opus 5.5), Cornerman chat",
+ "invariants": [
+  "A typed frame is checked whole before anything boots",
+  "The answer type must be the signature return type",
+  "Main with no argument runs the main program"
+ ],
+ "procedure": [
+  "c=.CrexxCall~new(descriptor); host~run(pk, c~procedure, job, step, attempt, c~int(n)~blob, deadline)"
+ ],
+ "provenance": [
+  {
+   "artifact": "packages/rexxos_grid_emulator_v0.1-dev51/src/UmiNativeHost.cls",
+   "sha256": "aa13277dccf58984d14026af76d9c54e6b787c675e754e9a82ddc67513b86e1a",
+   "claim": "crexxCheck, crexxSignature, CrexxCall, the CRXRES02 answer"
+  },
+  {
+   "artifact": "packages/rexxos_grid_emulator_v0.1-dev51/tests/unit_umi_crexx.rex",
+   "sha256": "bb706112da3f700f00a82420709066e0d96341392eb300df60fb4a71d641a7a6",
+   "claim": "typed calls"
+  },
+  {
+   "artifact": "packages/rexxos_grid_emulator_v0.1-dev51/README.md",
+   "sha256": "6ae7d27340c39ae23fbc5c9c6ae8b1aa8307004c9ee6cc4e472b74302179233c",
+   "claim": "dev46 section"
+  }
+ ],
+ "related": [
+  "emu.crexx",
+  "emu.umikvm"
+ ],
+ "qualification_boundaries": {
+  "status": "dev46 Autobuild PASS 20261217T135455Z-d1286a2fc01d-d45a6cc5; carried in dev51 Autobuild PASS 20261217T215031Z-718125c43104-96d6ccab (submission 20261217T214930Z-CLAUDE-grid-emulator-dev51-qfpiece-38bc3b)",
+  "field": "sandbox only: one ooRexx process, threads per MI"
+ }
+}

@@ -1,0 +1,50 @@
+{
+ "kind": "article",
+ "id": "emu.native",
+ "sphere": "rexxos-grid-emulator",
+ "version": "0.1-dev51",
+ "title": "dev34: the \u00b5MI guest as ChatGPT's genuine native ooRexx (dev37 transport v1), no QEMU",
+ "section": "model",
+ "summary": "Architecture Tom Dyer, 15 Dec 2026 (\"based on dev37 we are at a point where you can effectively spawn the uMI running the uMI environment when testing, no qemu\"). Native interpreter, guest runtime and wire format ChatGPT (rexxos_micro_mi v0.1-dev37, commissioning/emulator/README.md, authoritative; REQ-00011821). Parent coding Claude (Opus 5.5). src/UmiNativeHost.cls, selected by GRID_UMI_GUEST=native in UmiPool; GRID_UMI_NATIVE names native-emulator.elf, checked against SHA-256 5af807d2... before first use; no fallback to the stand-in. One fresh static child per invocation (setsid, unshare -rn: own network namespace and process group); stdin one UMIIN001 request (48-byte LE header, program, argument, 16-byte slot descriptors kind 1 input, 2 work, 3 output); stdout one UMIOUT01 response judged from one snapshot (magic, gen/inv, result <= 8 MiB and logs <= 64 KiB before any read, export count, each export in order within capacity, exact EOF); breach REFUSED; non-zero exit CRASHED; the parent's deadline kills the group (DEADLINE). The program is the job's directives with line 1 dispatching to the entry routine, plus an adapter giving .umifiles and .umilog over the guest's streams. Refused, not faked: service exchange (run(sf)), injected libraries; stdout and stderr stand for JobOutput and JobErrors. Not QEMU, not the ABI 2 banks.",
+ "authority": "architecture Tom Dyer (9 Dec 2026: MI emulators under an MU emulator, a grid emulator, MU control sockets, a KILL command, faults on the upstream; WHERE and WHAT IP is irrelevant); coding and writing Claude (Opus 5.5), grid chat; JOB ERROR, MI ERROR, StepJob, heartbeat.scn and unit_jobs by Claude (Opus 5.5), Cornerman chat",
+ "invariants": [
+  "The \u00b5MI guest can be the genuine native interpreter today",
+  "No fallback to the stand-in",
+  "The parent judges every response, as it will over the banks"
+ ],
+ "procedure": [
+  "GRID_UMI_NATIVE=native-emulator.elf tests/unit_umi_native.rex WORK",
+  "GRID_UMI_GUEST=native GRID_UMI_NATIVE=native-emulator.elf bin/grid-emulator examples/umi_native.scn"
+ ],
+ "provenance": [
+  {
+   "artifact": "packages/rexxos_grid_emulator_v0.1-dev51/src/UmiNativeHost.cls",
+   "sha256": "aa13277dccf58984d14026af76d9c54e6b787c675e754e9a82ddc67513b86e1a",
+   "claim": "UmiNativeHost"
+  },
+  {
+   "artifact": "packages/rexxos_grid_emulator_v0.1-dev51/tests/unit_umi_native.rex",
+   "sha256": "137036f104c01f34b974e23f07e2dfecc8c72cdd45aa2c638075e941efa51f8a",
+   "claim": "21 checks, six hostile children"
+  },
+  {
+   "artifact": "packages/rexxos_grid_emulator_v0.1-dev51/examples/umi_native.scn",
+   "sha256": "06a602bacc91b8ccd41f0f463d48096ec55682f3d66f5fd10684610edc2c21e3",
+   "claim": "waves on native \u00b5MIs, live killed"
+  },
+  {
+   "artifact": "packages/rexxos_grid_emulator_v0.1-dev51/README.md",
+   "sha256": "6ae7d27340c39ae23fbc5c9c6ae8b1aa8307004c9ee6cc4e472b74302179233c",
+   "claim": "dev34 section"
+  }
+ ],
+ "related": [
+  "emu.provision",
+  "emu.umijobs",
+  "emu.umi"
+ ],
+ "qualification_boundaries": {
+  "status": "dev34 Autobuild PASS 20261215T161327Z-7349d1690e21-fb85136d; folded into dev35 Autobuild PASS 20261217T215031Z-718125c43104-96d6ccab (submission 20261217T214930Z-CLAUDE-grid-emulator-dev51-qfpiece-38bc3b)",
+  "field": "sandbox only: one ooRexx process, threads per MI"
+ }
+}
