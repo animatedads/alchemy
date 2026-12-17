@@ -1,0 +1,29 @@
+{
+ "id": "cpd.billing",
+ "kind": "article",
+ "sphere": "cornerman-product",
+ "section": "design",
+ "version": "0.1",
+ "title": "Billing: pause, unused seats, spend governor and honesty rules",
+ "authority": "architecture and every decision Tom Dyer (16-17 Dec 2026); written by Claude (Opus 5.5), Cornerman chat; design only, no code",
+ "summary": "Pause (Tom, 17 Dec 2026; his own case: suspending LLM services over Christmas): up to 4 pauses a year, each up to 31 days, booked ahead with start and end, self-service in one step. A pause is a billing state: tenant, Memory Fabric, files and placement stay; the MCP answers PAUSED with the resume date and routes nothing, so BYOK keys are not spent either. Early resume any time; billing by the day; a reminder before billing restarts. An idle tenant (no calls for 14 days) is offered a pause. Spend governor: if a user's own spend rate on their keys jumps (for example a provider stepping up to maximum reasoning on its own), Cornerman warns and stops at a cap the user sets. Corporate seats: bill the seats and credit unused ones on the same invoice; for VAT the credit is a \"Supplier capacity unused usage discount\" (Tom's wording). Unused means no calls routed through the seat in the billing month, measured from Cornerman's routing log, not flagged by an admin; partly used seats are charged by active days; a per-seat usage report goes with each invoice and must add up to the invoice. Purpose: remove sales friction (the buyer carries no seat-count risk) and later retention friction (no unused seats for finance to find). Billing honesty (from customer complaints about another provider's quota change, 17 Dec 2026): nothing a customer has paid for shrinks during a paid period, and changes are announced in advance with old and new numbers and apply from the next renewal; the allowance is a number and the meter is always visible, with warnings at 50, 80 and 95 per cent, and a billed action shows its price before it runs; each kind of action shows its cost; any offer is published and the same for everyone in the same situation.",
+ "invariants": [
+  "A pause stops all spending, ours and the user's own keys.",
+  "Unused seats are measured from the routing log, never claimed.",
+  "Nothing paid for shrinks mid-period."
+ ],
+ "provenance": [
+  {
+   "artifact": "packages/oorexx_cornerman_v0.1-dev22/SleeperHoldOpinion.cls",
+   "sha256": "27afdd2ba7def0f592f6a6c7240a03a7f83c26ee72f5e8ea766d15b9c4c530b5"
+  },
+  {
+   "artifact": "autobuild/receipts/20261213T112952Z-CLAUDE-cornerman-dev22-async-ids-e56acc.json",
+   "sha256": "132566157416cd09d10cb3a7307d80f8420f2a8228c95bd32ba1e329faf7c8a7"
+  }
+ ],
+ "related": [
+  "cpd.cancel",
+  "cpd.seals"
+ ]
+}
