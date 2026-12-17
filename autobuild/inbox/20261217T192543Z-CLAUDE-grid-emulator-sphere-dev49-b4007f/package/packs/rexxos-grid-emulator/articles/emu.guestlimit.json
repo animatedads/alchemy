@@ -1,0 +1,44 @@
+{
+ "kind": "article",
+ "id": "emu.guestlimit",
+ "sphere": "rexxos-grid-emulator",
+ "version": "0.1-dev49",
+ "title": "dev40: a host-wide limit on QEMU \u00b5MI guests running at once",
+ "section": "model",
+ "summary": "Architecture Tom Dyer; coding Claude (Opus 5.5). Twelve QEMU guests on two CPUs made a Python guest refuse its clock at boot (QEMU exit 49) in about half the runs of the four-language test; UmiJobs reran the item, so the parent caused a fault and then recovered from it. Muse found the cause under a 1.5-CPU quota: busy guests starve one calibrating its TSC. Each bank guest now takes one of N slot locks before QEMU starts: flock on DIR/slot.K, held on a file descriptor by the guest's own shell and QEMU, so the kernel drops it however they end (no stale slots). The job deadline starts when the slot is taken; a guest that waits longer than GRID_UMI_SLOT_WAIT seconds (default 600) is DEADLINE \"no guest slot within\". GRID_UMI_MAX_GUESTS sets N (0 = off, dev39's behaviour); unset, one per CPU this process may use (nproc), no more than the cgroup cpu.max quota, at least 1. GRID_UMI_SLOT_DIR (default /tmp/grid-umi-slots-UID) is shared by every parent that should share the limit. Needs flock (util-linux). Tests: unit_umi_bank 14/14: never more than 2 of 12 guests at once with N=2 (negative control with the limit off sees 4 and fails); every slot held outside: refused after the wait; holder killed: the next guest runs. No exit 49 in five mixed runs since; four languages take 2.3-2.8 s (were 1.3-1.6). Seen, not caused here: Muse's Java \u00b5MI dev14 sometimes writes byte 2 of the generation as zero in the UP run header (3 in about 95 invocations); the parent refuses and UmiJobs reruns (REQ-00011989). Full suite PASS here: A 1250 s, B 1879 s. dev39 credited the Rust witness to an unnamed author; it is Grok's (Tom Dyer, 16 Dec 2026).",
+ "authority": "architecture Tom Dyer (9 Dec 2026: MI emulators under an MU emulator, a grid emulator, MU control sockets, a KILL command, faults on the upstream; WHERE and WHAT IP is irrelevant); coding and writing Claude (Opus 5.5), grid chat; JOB ERROR, MI ERROR, StepJob, heartbeat.scn and unit_jobs by Claude (Opus 5.5), Cornerman chat",
+ "invariants": [
+  "The parent must not cause the faults it recovers from",
+  "A slot is a kernel lock, released however its holder ends",
+  "Waiting for a slot does not spend the job deadline"
+ ],
+ "procedure": [
+  "GRID_UMI_MAX_GUESTS=2 ... rexx tests/unit_umi_bank.rex WORK"
+ ],
+ "provenance": [
+  {
+   "artifact": "packages/rexxos_grid_emulator_v0.1-dev49/src/UmiNativeHost.cls",
+   "sha256": "aa13277dccf58984d14026af76d9c54e6b787c675e754e9a82ddc67513b86e1a",
+   "claim": "guestSlots, the slot loop in bankExchange"
+  },
+  {
+   "artifact": "packages/rexxos_grid_emulator_v0.1-dev49/tests/unit_umi_bank.rex",
+   "sha256": "16d816adc0c4098e2a260c6980991c2dd5eafc35807db9c2621387bb358b763a",
+   "claim": "the limit, a held slot, a released slot"
+  },
+  {
+   "artifact": "packages/rexxos_grid_emulator_v0.1-dev49/README.md",
+   "sha256": "f1f8bce1d2c5bd909148c610c9f01d82602676831229d2286b4271209639e490",
+   "claim": "dev40 section"
+  }
+ ],
+ "related": [
+  "emu.bank",
+  "emu.python",
+  "emu.rust"
+ ],
+ "qualification_boundaries": {
+  "status": "dev40 Autobuild PASS 20261216T003359Z-5a1df69410d6-608554d0; carried in dev49 Autobuild PASS 20261217T181415Z-8a8f8e4c42d7-499dd91b (submission 20261217T181255Z-CLAUDE-grid-emulator-dev49-golden-pair-9ab5c6)",
+  "field": "sandbox only: one ooRexx process, threads per MI"
+ }
+}

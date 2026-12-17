@@ -1,0 +1,39 @@
+{
+ "kind": "article",
+ "id": "emu.autobuild",
+ "sphere": "rexxos-grid-emulator",
+ "version": "0.1-dev49",
+ "title": "dev44: Autobuild runs the \u00b5MI tests",
+ "section": "model",
+ "summary": "Architecture Tom Dyer; coding Claude (Opus 5.5), grid chat. Guests unchanged: ChatGPT (ooRexx, Python, the cREXX adapter), Muse (Java and NetRexx, BIOS 3, qemu-umi), Grok (the Rust witness), the GA chat (the GA \u00b5MI); cREXX by Adrian Sutherland and contributors. dev35 to dev43 ran the \u00b5MI tests only where GRID_UMI_*_BUNDLE named the guest bundles; Autobuild had none and SKIPped them all. dev44 takes them from packages/rexxos_umi_guest_bundles (dev2, else dev1) wherever a variable is not given: bin/umi-bundles.rex rebuilds each RAM template into the run work folder and refuses unless it is identical to the parent pin; the \u00b5MI QEMU is the frozen baseline qemu-umi (42cb9003...) from the same package unless GRID_UMI_QEMU names another; the SeaBIOS (-kernel) boot needs a QEMU with firmware (qemu-umi has none, by design), so it uses the system qemu-system-x86_64 or GRID_UMI_QEMU and alone SKIPs without one. Variables that are given still win, so a candidate guest can be tried unpublished. bin/ and src/ are dev43 unchanged. Full suite with no bundle variable, on main plus the two packages: part A PASS 1458 s with no SKIP (unit_umi_bank 14/14 under SeaBIOS and 14/14 under BIOS 3, unit_umi_mixed 21/21, unit_umi_ga 19/19, unit_umi_crexx 8/8); part B PASS 1969 s. On Autobuild (run 20261216T135949Z-355d9227ccf2-131c1051, Tom's workstation) every \u00b5MI test ran, none SKIPped, on the package qemu-umi: bank 14/14 twice, mixed 21/21, GA 19/19, cREXX 8/8. The KVM kit (umi-kvm-kit4, not a package) checks /dev/kvm with SysFileExists: kit2 and kit3 used stream(,\"c\",\"query exists\"), which answers \"\" for every character device, and reported a present /dev/kvm missing on the first unattended ALCHEMYTEST run (REQ-00012155).",
+ "authority": "architecture Tom Dyer (9 Dec 2026: MI emulators under an MU emulator, a grid emulator, MU control sockets, a KILL command, faults on the upstream; WHERE and WHAT IP is irrelevant); coding and writing Claude (Opus 5.5), grid chat; JOB ERROR, MI ERROR, StepJob, heartbeat.scn and unit_jobs by Claude (Opus 5.5), Cornerman chat",
+ "invariants": [
+  "Every \u00b5MI test that ran under named bundles runs on Autobuild with none named",
+  "A template that differs from the parent pin stops the run",
+  "A given GRID_UMI_*_BUNDLE or GRID_UMI_QEMU wins over the package"
+ ],
+ "procedure": [
+  "sh tests/run_tests.sh with no GRID_UMI variables"
+ ],
+ "provenance": [
+  {
+   "artifact": "packages/rexxos_grid_emulator_v0.1-dev49/tests/run_tests.sh",
+   "sha256": "6a309f6a1d0282917e8ebbd48e2d07fdad841444458f6886a64b477676bdcf6d",
+   "claim": "the bundles block"
+  },
+  {
+   "artifact": "packages/rexxos_grid_emulator_v0.1-dev49/README.md",
+   "sha256": "f1f8bce1d2c5bd909148c610c9f01d82602676831229d2286b4271209639e490",
+   "claim": "dev44 section"
+  }
+ ],
+ "related": [
+  "emu.crexx",
+  "emu.bank",
+  "emu.personality"
+ ],
+ "qualification_boundaries": {
+  "status": "dev44 Autobuild PASS 20261216T135949Z-355d9227ccf2-131c1051; carried in dev49 Autobuild PASS 20261217T181415Z-8a8f8e4c42d7-499dd91b (submission 20261217T181255Z-CLAUDE-grid-emulator-dev49-golden-pair-9ab5c6)",
+  "field": "sandbox only: one ooRexx process, threads per MI"
+ }
+}
