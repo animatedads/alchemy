@@ -1,0 +1,58 @@
+{
+  "schema": "alchemy.autobuild.integration/0.3",
+  "package": {
+    "name": "oorexx_pcb_planner",
+    "version": "0.1-dev7",
+    "kind": "oorexx"
+  },
+  "working_directory": ".",
+  "environment": {
+    "set": {
+      "ESTATE_PACKAGES": "${REPO_ROOT}/packages"
+    },
+    "prepend_path": [],
+    "require_dirs": [
+      "ESTATE_PACKAGES"
+    ]
+  },
+  "tests": [
+    {
+      "name": "guarded-placement-moves",
+      "argv": [
+        "rexx",
+        "tests/test_pcb_move.rex"
+      ],
+      "environment": {
+        "rexx_path": {
+          "mode": "replace",
+          "entries": [
+            "${PACKAGE_ROOT}/src"
+          ],
+          "require_entries": true
+        }
+      }
+    },
+    {
+      "name": "copper-geometry",
+      "argv": [
+        "rexx",
+        "tests/test_pcb_geometry.rex"
+      ],
+      "environment": {
+        "rexx_path": {
+          "mode": "replace",
+          "entries": [
+            "${PACKAGE_ROOT}/src"
+          ],
+          "require_entries": true
+        }
+      }
+    }
+  ],
+  "publish": {
+    "tree": {
+      "source": ".",
+      "path": "packages/oorexx_pcb_planner_v0.1-dev7"
+    }
+  }
+}
