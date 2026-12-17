@@ -159,5 +159,8 @@ names other than the default are accepted and all mean RDRAND;
 KVM untested on this host.
 dev36: freestanding memset/memcpy/memmove/memcmp/strlen provided in
 jvm.c. Autobuild dev33+dev35 FAIL: host gcc emits memset/memcpy calls
-for loop idioms despite -fno-builtin; local gcc does not. Verified
-with -ftree-loop-distribute-patterns: no undefined memory functions.
+for loop idioms despite -fno-builtin; local gcc does not. build.sh pins
+-fno-tree-loop-distribute-patterns on the jvm.c line: with loop
+distribution on, the guest's own memset/strlen compile into calls to
+themselves, and the rebuilt guest would fail the recorded-hash gate.
+Guest byte-identical with the flag pinned (581dbcd3...).
