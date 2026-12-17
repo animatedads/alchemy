@@ -1,0 +1,36 @@
+{
+ "id": "free-coder.refusal",
+ "kind": "article",
+ "sphere": "free-coder",
+ "section": "design",
+ "version": "0.1",
+ "title": "Effect flags and refused delivery ('I'm sorry Dave...')",
+ "authority": "architecture and every decision Tom Dyer (17 Dec 2026); written by Claude (Opus 5.5), free-coder chat (Rasen Falcon lane free-coder); design only, no code",
+ "summary": "Tom's position (17 Dec 2026): per-request intent filtering is defeated by splitting a harmful task into innocuous prompts sent to different LLMs; each part passes alone and the harm exists only in the composition. So free-coder judges what the code does, not what was asked. The faked environment records every effect a test run attempts; SLAM holds the project graph across commissions and can see structural patterns such as an artefact that takes a system utility's name while doing something else. Effect flags (initial list, proposed): walking the whole filesystem while overwriting what it reads; writing or renaming into a system tool's path; a component named as a system utility whose graph edges do something else. Decided: when a flag trips, delivery is REFUSED. Decided with it: the refusal names the observed effects, the step that caused each and its provenance (never a bare 'won't'); nothing partial is delivered, because clean parts could be recombined elsewhere; the only route on is a plan amendment, recorded as a change and re-tested in the fake, with no override switch; refused artefacts and their evidence stay on the account's provenance trail, never delivered. Out of reach and not claimed: assembly from parts written by outside providers.",
+ "decided": [
+  "refuse delivery when an effect flag trips (Tom: 'I'm sorry Dave...', confirmed 'Correct')",
+  "refusal shows evidence; nothing partial; amendment only; record kept"
+ ],
+ "proposed": [
+  "initial effect-flag list"
+ ],
+ "invariants": [
+  "A tripped effect flag refuses delivery; there is no override switch.",
+  "Nothing partial is delivered from a refused project.",
+  "A refusal names its evidence: effects, causing steps, provenance."
+ ],
+ "provenance": [
+  {
+   "artifact": "spheres/oorexx_alchemytest_gopher_sphere_v0.8/packs/alchemytest/articles/alchemytest.report.json",
+   "sha256": "7ffb0b49d64336074c216aec540001fa1884de8fd2ee542fe26cb71adce2278f"
+  },
+  {
+   "artifact": "spheres/oorexx_cornerman_product_sphere_v0.1/packs/cornerman-product/articles/cpd.tasks.json",
+   "sha256": "4f835a7ce6544ec903bed6e7eb4933fb64c8d7ee49254f0d61053fd15eb8ea67"
+  }
+ ],
+ "related": [
+  "free-coder.basement",
+  "free-coder.mcp"
+ ]
+}

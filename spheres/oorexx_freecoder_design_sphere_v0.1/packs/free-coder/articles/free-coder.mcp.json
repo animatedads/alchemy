@@ -1,0 +1,39 @@
+{
+ "id": "free-coder.mcp",
+ "kind": "article",
+ "sphere": "free-coder",
+ "section": "design",
+ "version": "0.1",
+ "title": "The free-coder MCP and the COMMISSION form (modelled on ALCHEMYTEST)",
+ "authority": "architecture and every decision Tom Dyer (17 Dec 2026); written by Claude (Opus 5.5), free-coder chat (Rasen Falcon lane free-coder); design only, no code",
+ "summary": "Decided: an MCP is supplied, defined much like ALCHEMYTEST; with it an LLM can view the plan, steps and actions of the user's free-coder projects, define them, commission the writing component, and be told when it is done. Proposed by Claude: verbs project.list, plan.view, plan.define, plan.amend, step.commission, job.status, and a completion notice. A commission is a form in the ALCHEMYTEST style with sections REQUIREMENTS (target language and version, libraries from the mirror), PLAN (the sealed plan revision and the steps commissioned), BUILD/TEST (tests derived from the specification's expected outputs), ERRORS (expected conditions and actions), DELIVER (branch and commit message). The service never guesses at a missing part: REQUIRES CLARIFICATION names each one. Results: DELIVERED, REFUSED (effect flags, free-coder.refusal), FAIL, NOT RUN, INCOMPLETE, REQUIRES CLARIFICATION. The reply follows ALCHEMYTEST's six-section SLAM report, with each step's rc, time and output tail, so a run is never a black box.",
+ "decided": [
+  "MCP supplied, defined much like ALCHEMYTEST",
+  "view / define plan, steps, actions; commission writing; told when done"
+ ],
+ "proposed": [
+  "verb names",
+  "COMMISSION form sections",
+  "result words",
+  "six-section report"
+ ],
+ "invariants": [
+  "A missing part of a commission is never guessed: REQUIRES CLARIFICATION names it.",
+  "NOT RUN, INCOMPLETE and FAIL never deliver.",
+  "Every reply names what ran: plan revision, prototype versions, generated file hashes."
+ ],
+ "provenance": [
+  {
+   "artifact": "spheres/oorexx_alchemytest_gopher_sphere_v0.8/packs/alchemytest/articles/alchemytest.form.json",
+   "sha256": "6806faa05de7678908b02d357a066412e1323cec1a2ae891560c8a5aedeac6fb"
+  },
+  {
+   "artifact": "spheres/oorexx_alchemytest_gopher_sphere_v0.8/packs/alchemytest/articles/alchemytest.report.json",
+   "sha256": "7ffb0b49d64336074c216aec540001fa1884de8fd2ee542fe26cb71adce2278f"
+  }
+ ],
+ "related": [
+  "free-coder.shape",
+  "free-coder.refusal"
+ ]
+}

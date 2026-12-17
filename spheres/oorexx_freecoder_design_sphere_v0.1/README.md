@@ -1,0 +1,3 @@
+# oorexx_freecoder_design_sphere v0.1
+
+free-coder.com design decisions of 17 Dec 2026: free, git-enabled, language-agnostic coding platform; LLM thinks, the estate's code machine writes; free coder, not free runner; refused delivery on effect flags. Design only. Architecture: Tom Dyer. Coding: none yet. Written by Claude (Opus 5.5), free-coder chat (Rasen Falcon lane free-coder). Start at free-coder.start.
