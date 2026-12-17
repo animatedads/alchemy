@@ -1,0 +1,61 @@
+{
+ "kind": "article",
+ "id": "bnd.guests",
+ "sphere": "rexxos-umi-guest-bundles",
+ "version": "0.1-dev3",
+ "title": "The six guests and who wrote them",
+ "section": "model",
+ "summary": "bank: ChatGPT native ooRexx µMI (Standard 16/40 bank commissioning, UMIWIRE1). java: Muse Java and NetRexx µMI dev14 (dev28 not yet: it declares one export in responses with none, REQ-00012079). python: ChatGPT CPython µMI with its licences. rust: Grok Rust witness (rust-umi.zip). ga: the GA chat (Claude, lane rexxos-umi-ga) GA µMI, from dev3 rexxos_umi_ga v0.1-dev2.1 built unchanged with its tests/build.sh (NASM 2.16.01, g++ 13.3; ga_umi.bin 20320 bytes, the size its evidence records), with ga_host as the oracle. crexx: ChatGPT cREXX µMI adapter, from dev3 rexxos_crexx_umi v0.1-dev6 (artifacts/guest.bin 748e4c33..., typed calls) over cREXX by Adrian Sutherland and contributors (MIT), ten RXBIN 008 fixtures (eight a*b programs, umitask.rxbin, strings.rxbin) and the musl and GCC runtime notices. Each folder keeps the README its owner delivered.",
+ "authority": "architecture Tom Dyer; package, bin/umi-bundles.rex and tests Claude (Opus 5.5), grid chat; guests by their owners, unchanged",
+ "invariants": [
+  "Every guest is credited to its owner",
+  "Each folder keeps its owner README and licence"
+ ],
+ "procedure": [
+  "Read the README credits and licence table"
+ ],
+ "provenance": [
+  {
+   "artifact": "packages/rexxos_umi_guest_bundles_v0.1-dev3/bank/guest.elf",
+   "sha256": "b16596fd55457392595dc0ec4b6ae0d3c09b659f1adccee645bba522b06a44a2",
+   "claim": "ooRexx guest"
+  },
+  {
+   "artifact": "packages/rexxos_umi_guest_bundles_v0.1-dev3/java/guest.elf",
+   "sha256": "a4c627bab74b27ec424ca6050448db527420ba724c12c1b3d27fa9835a977ead",
+   "claim": "Java guest"
+  },
+  {
+   "artifact": "packages/rexxos_umi_guest_bundles_v0.1-dev3/python/python-guest.bin",
+   "sha256": "486b0a6b644266223ff86530ff98f217b459d538e5d1d8f6e8ff4947d339817d",
+   "claim": "CPython guest"
+  },
+  {
+   "artifact": "packages/rexxos_umi_guest_bundles_v0.1-dev3/rust/guest.elf64",
+   "sha256": "38431d84eef01ef2a022dce2e26917f12fd6d1a2ccdcd9a8a7cff9eeee996d9b",
+   "claim": "Rust witness"
+  },
+  {
+   "artifact": "packages/rexxos_umi_guest_bundles_v0.1-dev3/ga/ga_umi.bin",
+   "sha256": "55c85688c93f62853bff674ac2c0c933f7a40424d6ca7887b8f194a2a78f5bdc",
+   "claim": "GA guest"
+  },
+  {
+   "artifact": "packages/rexxos_umi_guest_bundles_v0.1-dev3/crexx/guest.bin",
+   "sha256": "748e4c33fe7b6b33bdee3c922502629ed96198a8e58a4415b4609c4729eb185b",
+   "claim": "cREXX guest"
+  },
+  {
+   "artifact": "packages/rexxos_umi_guest_bundles_v0.1-dev3/README.md",
+   "sha256": "48423942cc5f75f7fc731473b5e8628e304498f152295725388d83fb48e0c6ae",
+   "claim": "credits and licence table"
+  }
+ ],
+ "related": [
+  "bnd.use"
+ ],
+ "qualification_boundaries": {
+  "status": "dev3 Autobuild PASS 20261217T132758Z-9961ab5c52b1-0eb1ba5e (submission 20261217T132644Z-CLAUDE-umi-guest-bundles-dev3-df728e); dev2 Autobuild PASS 20261216T123233Z-e957aab02d4f-a8217a6f; dev1 Autobuild PASS 20261216T123014Z-ff610c07c48d-04df9235",
+  "field": "guest files as delivered; templates rebuilt, never shipped"
+ }
+}
