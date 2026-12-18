@@ -1,0 +1,64 @@
+{
+  "kind": "article",
+  "id": "slam-phonom.ranking",
+  "sphere": "slam-phonom",
+  "version": "0.2",
+  "section": "interfaces",
+  "title": "Topic locks, neutral controls and native concepts",
+  "authority": "project-artifact",
+  "summary": "Dev9 preserves the dev8 neutral controls and default lock policy. Its opt-in PhonomProviderTopicLockPolicy delegates acquisition, independent cue support and hysteresis to Topic Follower dev7's native subject context. The provider lock and its native node, confidence, margin and evidence remain attached to Phonom's candidate snapshot. The Phonom topic contribution stays zero before lock; the optional policy passed the real provider gate.",
+  "invariants": [
+    "Prediction never learns from its own outputs",
+    "Senses may resolve before lexical topic lock",
+    "No topic contribution before lock",
+    "Neutral lexical control preserves acoustic factors and actual concept identity"
+  ],
+  "procedure": [
+    "Use bridge~predictNeutral(...) for a topic-neutral shortlist",
+    "Enable the provider-owned policy explicitly when constructing PhonomTopicPredictor",
+    "Keep ~concept and ~senses as native objects; ~string for display only",
+    "Confirm independent observations with the existing accept method"
+  ],
+  "topics": [
+    "topic lock",
+    "neutral control",
+    "concepts"
+  ],
+  "related": [
+    "slam-phonom.start",
+    "slam-phonom.accents",
+    "slam-phonom.qualification"
+  ],
+  "provenance": [
+    {
+      "artifact": "packages/oorexx_slam_phonom_v0.1-dev9/NEUTRAL_CONTROL.md",
+      "sha256": "b247c2a0c8f60ae0774e47c5e200086fa5715b0f40bf418fec1c39d186dda0b7",
+      "claim": "Neutral controls and native concepts"
+    },
+    {
+      "artifact": "packages/oorexx_slam_phonom_v0.1-dev9/TOPIC_LOCK.md",
+      "sha256": "38cd3cb6989a77d41f5876d3fecd9e8580cc44ecc818f7061b8888fdb67306fd",
+      "claim": "Lock policy and qualification"
+    },
+    {
+      "artifact": "packages/oorexx_slam_phonom_v0.1-dev9/PROVIDER_LOCK.md",
+      "sha256": "6e77f384c6d49a55dd14aecd2a292ffd2612754dba8fd25b9219588a2dbde586",
+      "claim": "Provider-owned native topic lock contract"
+    },
+    {
+      "artifact": "packages/oorexx_slam_phonom_v0.1-dev9/src/PhonomTopicPredictor.cls",
+      "sha256": "5a37c2c3f2fea5264724924f5b21c479636637efa91e06149144f26c2ba96eef",
+      "claim": "Topic bridge and candidate snapshots"
+    },
+    {
+      "artifact": "packages/oorexx_slam_phonom_v0.1-dev9/src/PhonomProviderTopicLockPolicy.cls",
+      "sha256": "745bf161fa391a0b07ccab178cf84c091e49c1c6e4ca428a3719b4b62abd7de3",
+      "claim": "Provider-owned topic lock adapter"
+    },
+    {
+      "artifact": "packages/oorexx_slam_phonom_v0.1-dev9/tests/test_provider_lock.rex",
+      "sha256": "6bf4e8496878d60c03381b893f7b5d252a3345e5c01d0a43c17ab6066c9dcfdb",
+      "claim": "Provider lock integration gate"
+    }
+  ]
+}

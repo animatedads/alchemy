@@ -1,0 +1,55 @@
+{
+  "kind": "article",
+  "id": "slam-phonom.qualification",
+  "sphere": "slam-phonom",
+  "version": "0.2",
+  "section": "qualification",
+  "title": "Estate qualification, dependencies and next work",
+  "authority": "project-artifact",
+  "summary": "Phonom dev9 passed all 13 Autobuilder gates in run 20261212T100906Z-8681527e44ba-1515435d, including the fresh estate Body Slam scan, US/GB model and accent checks, Boston and SPEAR integrations, neutral controls, and real Topic Follower dev7 provider lock. The independent 480-row British short-context set produced zero topic locks, so it demonstrates no locked-topic gain. A separate authored domain fixture produced 22 correct locks among 22 locks and small top-5 gains; this is fixture evidence, not corpus accuracy. Estate crypto remains 0.8.6 via Foreign Runtime; Phonom adds no crypto.",
+  "invariants": [
+    "Never treat a submission or local unit fixture as a release",
+    "Preserve prior immutable packages and regression gates",
+    "Consult spheres and Body Slam before changes",
+    "No private audio, speaker weights or identifiers in published source"
+  ],
+  "procedure": [
+    "Check latest receipts and result logs",
+    "Run Body Slam with the estate Rexx/SQL backend",
+    "Qualify all existing consumers before changing default provider policy",
+    "Use the estate emulator when testing distributed placement or failover; not needed for these in-process calls"
+  ],
+  "topics": [
+    "Autobuild",
+    "Body Slam",
+    "dependencies",
+    "qualification"
+  ],
+  "related": [
+    "slam-phonom.start",
+    "slam-phonom.accents",
+    "slam-phonom.ranking"
+  ],
+  "provenance": [
+    {
+      "artifact": "packages/oorexx_slam_phonom_v0.1-dev9/integration.json",
+      "sha256": "f91b00d934b3682406697f8ea1d2ee20f8e0227d4f676a5d108e60655fe49823",
+      "claim": "13-gate accepted integration contract"
+    },
+    {
+      "artifact": "packages/oorexx_slam_phonom_v0.1-dev9/tests/test_provider_lock.rex",
+      "sha256": "6bf4e8496878d60c03381b893f7b5d252a3345e5c01d0a43c17ab6066c9dcfdb",
+      "claim": "Native provider lock gate"
+    },
+    {
+      "artifact": "packages/oorexx_slam_phonom_v0.1-dev9/tests/test_spear_lock.rex",
+      "sha256": "1c9a46a972c84cc143f30c4b1ba4bbbf46845a2a137a8ea9155157189bf007e7",
+      "claim": "SPEAR dev15 integration gate"
+    },
+    {
+      "artifact": "packages/oorexx_slam_phonom_v0.1-dev9/PROVIDER_LOCK.md",
+      "sha256": "6e77f384c6d49a55dd14aecd2a292ffd2612754dba8fd25b9219588a2dbde586",
+      "claim": "Provider lock evidence and limits"
+    }
+  ]
+}
