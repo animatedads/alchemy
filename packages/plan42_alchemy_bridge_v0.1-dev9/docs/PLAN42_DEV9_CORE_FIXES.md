@@ -1,0 +1,142 @@
+# Plan42 dev9: core fixes (18 Dec 2026)
+
+Architecture: Tom Dyer. Code and this document: Claude (Opus 5.5),
+plan42-harvest chat, on Tom's instruction "right, you get to fix plan42".
+Built on ChatGPT's dev8 (Autobuild PASS, tree sha256
+239175eab443c1c5f6a58b6f6d6dfa8dcd0ed2f431c84dc992418da7f5a89ca2). Acceptance
+shape and defects B and C: Claude (Opus 5.5), free-coder chat (REQ-00012471).
+
+## 1. Two copies of Plan42 had diverged
+
+`/home/hc3/alchemy/plan42/framework` (June 2026, Tom's working directory) and
+`packages/plan42_alchemy_bridge` (dev4 to dev8) each held fixes the other
+lacked. dev9 is dev8 plus the June-only work:
+
+| file | June only | dev8 only | dev9 |
+|---|---|---|---|
+| spec/PyNodes.cls | 203 lines (FORMAT, DICT, LIST: BUG-005) | 0 | June |
+| spec/ProgramSpec.cls | 34 (preferred.cli.parse argparse defaults) | 2 (older forms of the same lines) | June |
+| tools/plan42c.py | 132 (preferred capability registry, diagnostics) | 490 (Rust backend, routing) | dev8 + June hunks |
+| run_plan42.rex | 52 | 86 | dev8 + cliArgs |
+| external/ExternalCall.cls | 1 | 2 (optional monitor) | dev8 |
+| tools/py2plan42.py, rexx2plan42.rex, c2plan42.py | only in June | — | moved in |
+
+The June directory is now behind dev9 and should not be edited again;
+changes go to the package.
+
+## 2. One generator per language
+
+`run_plan42.rex` already sent C and Rust to `tools/plan42c.py` "so
+run_plan42.rex and direct tools/plan42c.py stay in parity". dev9 sends every
+target there by default. The in-process ooRexx generators (ProgramSpec.cls)
+stay, reachable with `--generator rexx`; on the reference cases they pass 1
+of 8 (Python) and emit stubs (ooRexx), so they are not the default. The bridge
+gains `--native-generator plan42c|rexx`; ChatGPT's placeholder-refusal guard
+is unchanged and still exercised (through `rexx`).
+
+Reason (Claude's position, for Tom to overrule): Plan42's own design rule is
+"Do not duplicate mature provider functionality"; two emitters per language
+is how the June/dev8 divergence happened. An ooRexx-native port of plan42c is
+an open item, not a reason to keep two diverging emitters now.
+
+## 3. Conformance harness
+
+`tests/plan42_conformance.rex` runs each case in `tests/conformance/cases.json`
+through every route, executes the program and compares output line for line;
+a route listed in a case's `refused_by` must fail loudly instead.
+
+| route | before dev9 | dev9 |
+|---|---|---|
+| run_plan42 PYTHON3 | 0/5 | 9/9 |
+| run_plan42 OOREXX | 0/5 | 9/9 |
+| plan42c python3 | 5/5 | 9/9 |
+| plan42c oorexx | 2/5 | 9/9 |
+| plan42c classicrexx | 3/5 | 9/9 (two required refusals) |
+| run_plan42 --generator rexx PYTHON3 (legacy) | 0/5 | 1/9 (measured only) |
+| plan42c bash | 0/5 | 0/9 (open, section 6) |
+| plan42c c | 2/5 | 2/9 (open, section 6) |
+
+## 4. Faults found and fixed (each has a guard)
+
+| id | layer | fault | guard |
+|---|---|---|---|
+| D9-01 | PyNodes (legacy) | boolean literal raised 88.909; numeric-looking JSON strings emitted as numbers | conformance literals (legacy route) |
+| D9-02 | PyNodes (legacy) | FOR_RANGE and MATCH dropped without a word | conformance (why the default moved) |
+| D9-03 | plan42c Rexx | FORMAT quoted its argument expressions into the pair string ("hello '") | conformance safe_subset |
+| D9-04 | plan42c ooRexx | JSON object literal was a "k=v" string; d["word"] gave NIL | conformance full_nodes |
+| D9-05 | plan42c Rexx | a literal string with a line end broke the generated source | conformance literals |
+| D9-06 | plan42c Rexx | unsupported statements became a comment ("preserved as no-op") | test_plan42_dev9_rexx_failclosed |
+| D9-07 | plan42c Rexx | PASS, ASSERT, DELETE declared native but had no emitter: a Python assert was skipped | test_plan42_dev9_rexx_failclosed |
+| D9-08 | plan42c ooRexx | p42_unresolved_impl / p42_raise used EXIT inside a ::routine, which only returns: programs carried on with rc 0 | test_plan42_dev9_rexx_failclosed |
+| D9-09 | plan42c Rexx | INDEX read only obj/index; front ends write collection/key | conformance lifted_class |
+| D9-10 | plan42c Rexx | int/float casts used the + 0 coercion (forbidden in the estate) | node spec 7.2 |
+| D9-11 | plan42c ooRexx | Python-shaped classes: no ::attribute, __init__ not INIT, a.b read as a compound variable | conformance lifted_class |
+| D9-12 | plan42c Python | TRY with FINALLY and no EXCEPT lost the FINALLY | front-end round trip |
+| D9-13 | plan42c Python | each embedded-source fallback lowered as a separate zero-argument function: locals and return lost (defect B) | acceptance csv_check |
+| D9-14 | plan42c | compatibility said native for programs resting on embedded source (defect C); now emulated | acceptance csv_check |
+| D9-15 | py2plan42 | 78% of 75,560 harvested fragments lost to raw fallbacks; now expression statements, assert, with, pass, delete, import, kwargs, parameter defaults, f-strings, slices, ternary, lambda, comprehensions, displays, chained comparisons, is/is not, ** and //, structured targets | front-end round trip (29 lines identical, 0 raw) |
+| D9-16 | py2plan42 | if __name__ == "__main__" became a statement, so main ran twice | front-end round trip |
+| D9-17 | py2plan42 | tuple unpacking travelled as a variable named "a, b" | test_inexpressible_constructs_stay_raw |
+| D9-18 | py2plan42 | Python + on text mapped to numeric add; str()/int()/len() passed as calls | conformance lifted_class |
+| D9-19 | plan42c ooRexx | lists were blank-delimited word strings; `squares.append(x)` called String~append, which returns a new string, so the list stayed empty with rc 0 and compatibility silent. Lists are now `.Array` with Python index, negative index, slice, iteration, `in`, and Python-form printing | conformance lifted_lists |
+| D9-20 | py2plan42 + plan42c Rexx | `range(a, b)` lifted as `"step": null`, lowered as `by ''`: error 41 | conformance lifted_lists |
+| D9-21 | plan42c Rexx | TRY lowered with SIGNAL: inside a loop it ended the loop; RETURN in a TRY with FINALLY skipped the FINALLY; an uncaught condition skipped the FINALLY. The first two are refused, the third runs the FINALLY | test_try_that_signal_cannot_carry_is_refused |
+| D9-22 | plan42c compatibility | `expr` missing from the Rexx native sets, so every bare call reported as refused; TRY reported as refused instead of emulated | test_plan42_dev9_rexx_failclosed |
+| D9-23 | py2plan42 | a Python string holding a lone surrogate could not be written as UTF-8: the whole file failed (six harvested test files); now written with JSON \u escapes | test_lone_surrogate_is_carried_not_a_failure |
+| D9-24 | plan42c | no node-level validation: an op outside the vocabulary was emitted as `pass` (statement) or `None` (expression), rc 0, compatibility medium. Now `plan42c.py SPEC --validate` (rc 4, JSON list of unknown ops with near matches), compatibility `unknown_op` high on every target, and Python raises NotImplementedError when the node is reached. Spec version 1.2 accepted | VocabularyValidation |
+
+## 5. Acceptance (free-coder chat's shape, REQ-00012471)
+
+`tests/frontend/csv_check.py` with its own five unittest tests, selected by
+`CSV_CHECK_MODULE`. Lift with py2plan42, lower to python3, run the tests
+against the lowered file:
+
+* June py2plan42 + dev8 plan42c: 5 of 5 tests fail.
+* dev9: 5 of 5 pass; one fallback remains (`for i, row in enumerate(...)`),
+  emitted inline; compatibility `emulated`.
+
+The free-coder chat's own text of REQ-00012471 could not be read from this
+chat (the request list truncates); this fixture follows its description.
+
+## 6. Harvest re-measurement (same 19 pinned Python targets, 431 files)
+
+| measure | June py2plan42 + dev8 | dev9 |
+|---|---|---|
+| fragments | 75,560 | 81,800 |
+| fragments resting on a raw fallback | 58,911 (78.0%) | 13,421 (16.4%) |
+| clusters after LGG merge | 6,556 (234 merged) | 38,455 (1,518 merged) |
+| patterns kept | 380 | 2,782 |
+| cross-project patterns | 37 | 191 |
+| edges | 46 | 433 |
+| normalised forms generated (top 400 × python3, oorexx) | 354 of 380 (python3 only) | 800 of 800 |
+
+The dev9 run started before D9-19 to D9-23; the normalised forms after
+pattern 23 used the later plan42c. Largest remaining fallbacks: expression
+statements outside the vocabulary 805, relative/aliased/star imports 611,
+unpacking 563, other assignment expressions 539, other for loops 453,
+other raise shapes 340, other returns 263.
+
+## 7. Model-written Plan42 (free-coder chat's Rosetta pipeline)
+
+Give the model `spec/PLAN42_NODE_SPECIFICATION.md` (1.2) as its node
+vocabulary, and check what it writes with
+
+    python3 tools/plan42c.py SPEC.json --validate
+
+rc 0 is valid; rc 4 returns every unknown op with its path and near
+matches, which is the "needs node X" census. Lower with
+`plan42c.py --target python3 --compatibility C.json` and keep the
+compatibility status beside the generated code.
+
+## 8. Open
+
+* Bash backend: main never called, parameters unbound, calls inside
+  expressions and dict index empty (0/8). BUG-002 (runner) still open.
+* C backend: segfaults and a type error on the reference cases (2/8).
+* ooRexx has no keyword arguments, `with`, `import` or unpacking; these are
+  refused loudly, by design.
+* ooRexx-native port of plan42c (Tom's decision).
+* A boolean held in a variable prints 1/0 on Rexx (node spec 7.5).
+* Rexx p42_ternary evaluates both arms; integer division differs for
+  negative operands (node spec 7.5).
+* BUG-004 still needs runtime evidence (unchanged from dev8).
