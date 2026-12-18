@@ -1,0 +1,158 @@
+{
+  "artifact_path": "autobuild/artifacts/plan42_alchemy_bridge/0.1-dev10/ccc3b4db0bcd4e9ae7554c3ebef71a4928af3ee24c61c28399fb61724aedf73f.zip",
+  "package": {
+    "kind": "python-oorexx",
+    "name": "plan42_alchemy_bridge",
+    "version": "0.1-dev10"
+  },
+  "published_tree": "packages/plan42_alchemy_bridge_v0.1-dev10",
+  "run": {
+    "elapsed_ms": 36670.484,
+    "ended_at": "2026-12-18T11:56:25.292Z",
+    "started_at": "2026-12-18T11:55:48.621Z"
+  },
+  "run_id": "20261218T115548Z-ccc3b4db0bcd-d66dac9a",
+  "runner": {
+    "started_at": "2026-12-17T13:53:11.857Z",
+    "started_ns": 1797515591857742641
+  },
+  "schema": "alchemy.autobuild.result/0.5",
+  "source": {
+    "arrival_ns": null,
+    "ctime_ns": null,
+    "filename": null,
+    "kind": "git-branch",
+    "mtime_ns": null,
+    "sha256": "ccc3b4db0bcd4e9ae7554c3ebef71a4928af3ee24c61c28399fb61724aedf73f",
+    "size": 303930,
+    "source_branch": "autobuild-submit/20261218T115153Z-CLAUDE-plan42_alchemy_bridge-v0.1-dev10-3ec5c2",
+    "source_commit": "b8a6d20c964691995e9306bf535465948b96aa9a",
+    "source_path": "autobuild/inbox/20261218T115153Z-CLAUDE-plan42_alchemy_bridge-v0.1-dev10-3ec5c2/package",
+    "source_ref": "refs/remotes/origin/autobuild-submit/20261218T115153Z-CLAUDE-plan42_alchemy_bridge-v0.1-dev10-3ec5c2",
+    "submission_id": "20261218T115153Z-CLAUDE-plan42_alchemy_bridge-v0.1-dev10-3ec5c2",
+    "tree_sha256": "ccc3b4db0bcd4e9ae7554c3ebef71a4928af3ee24c61c28399fb61724aedf73f"
+  },
+  "status": "PASS",
+  "tests": [
+    {
+      "argv": [
+        "python3",
+        "-m",
+        "unittest",
+        "discover",
+        "-s",
+        "tests",
+        "-p",
+        "test_plan42*.py",
+        "-v"
+      ],
+      "elapsed_ms": 8487.467,
+      "ended_at": "2026-12-18T11:55:57.143Z",
+      "environment": {
+        "ALCHEMY_PACKAGE_ROOT": "/home/hc3/alchemy-autobuild/staging/run-hwtf8jfz",
+        "ALCHEMY_REPO_ROOT": "/home/hc3/alchemy-autobuild/repo",
+        "PATH": "/opt/oorexx-5.3.0-beta-17d0d8c/bin:/usr/local/sbin:/usr/local/bin:/usr/sbin:/usr/bin",
+        "REXX_PATH": null
+      },
+      "name": "plan42-alchemy-regressions",
+      "returncode": 0,
+      "started_at": "2026-12-18T11:55:48.656Z",
+      "status": "PASS",
+      "stderr_path": "autobuild/results/20261218T115548Z-ccc3b4db0bcd-d66dac9a/logs/01-plan42-alchemy-regressions.stderr.txt",
+      "stdout_path": "autobuild/results/20261218T115548Z-ccc3b4db0bcd-d66dac9a/logs/01-plan42-alchemy-regressions.stdout.txt",
+      "timed_out": false
+    },
+    {
+      "argv": [
+        "python3",
+        "-m",
+        "py_compile",
+        "tools/plan42_bridge.py",
+        "tools/plan42c.py",
+        "tools/plan42_rx2cpp_plan.py",
+        "tools/plan42_rx2cpp_inventory.py",
+        "tools/plan42_rx2cpp_upstream_audit.py",
+        "tools/py2plan42.py"
+      ],
+      "elapsed_ms": 127.948,
+      "ended_at": "2026-12-18T11:55:57.272Z",
+      "environment": {
+        "ALCHEMY_PACKAGE_ROOT": "/home/hc3/alchemy-autobuild/staging/run-hwtf8jfz",
+        "ALCHEMY_REPO_ROOT": "/home/hc3/alchemy-autobuild/repo",
+        "PATH": "/opt/oorexx-5.3.0-beta-17d0d8c/bin:/usr/local/sbin:/usr/local/bin:/usr/sbin:/usr/bin",
+        "REXX_PATH": null
+      },
+      "name": "plan42-python-compile",
+      "returncode": 0,
+      "started_at": "2026-12-18T11:55:57.144Z",
+      "status": "PASS",
+      "stderr_path": "autobuild/results/20261218T115548Z-ccc3b4db0bcd-d66dac9a/logs/02-plan42-python-compile.stderr.txt",
+      "stdout_path": "autobuild/results/20261218T115548Z-ccc3b4db0bcd-d66dac9a/logs/02-plan42-python-compile.stdout.txt",
+      "timed_out": false
+    },
+    {
+      "argv": [
+        "rexx",
+        "tests/plan42_conformance.rex",
+        "reports/conformance_autobuild.json"
+      ],
+      "elapsed_ms": 11163.889,
+      "ended_at": "2026-12-18T11:56:08.436Z",
+      "environment": {
+        "ALCHEMY_PACKAGE_ROOT": "/home/hc3/alchemy-autobuild/staging/run-hwtf8jfz",
+        "ALCHEMY_REPO_ROOT": "/home/hc3/alchemy-autobuild/repo",
+        "PATH": "/opt/oorexx-5.3.0-beta-17d0d8c/bin:/usr/local/sbin:/usr/local/bin:/usr/sbin:/usr/bin",
+        "REXX_PATH": null
+      },
+      "name": "plan42-conformance-routes",
+      "returncode": 0,
+      "started_at": "2026-12-18T11:55:57.272Z",
+      "status": "PASS",
+      "stderr_path": "autobuild/results/20261218T115548Z-ccc3b4db0bcd-d66dac9a/logs/03-plan42-conformance-routes.stderr.txt",
+      "stdout_path": "autobuild/results/20261218T115548Z-ccc3b4db0bcd-d66dac9a/logs/03-plan42-conformance-routes.stdout.txt",
+      "timed_out": false
+    },
+    {
+      "argv": [
+        "bash",
+        "tests/run_estate_qualification.sh"
+      ],
+      "elapsed_ms": 8216.826,
+      "ended_at": "2026-12-18T11:56:16.653Z",
+      "environment": {
+        "ALCHEMY_PACKAGE_ROOT": "/home/hc3/alchemy-autobuild/staging/run-hwtf8jfz",
+        "ALCHEMY_REPO_ROOT": "/home/hc3/alchemy-autobuild/repo",
+        "PATH": "/opt/oorexx-5.3.0-beta-17d0d8c/bin:/usr/local/sbin:/usr/local/bin:/usr/sbin:/usr/bin",
+        "REXX_PATH": null
+      },
+      "name": "plan42-estate-native-r13938",
+      "returncode": 0,
+      "started_at": "2026-12-18T11:56:08.436Z",
+      "status": "PASS",
+      "stderr_path": "autobuild/results/20261218T115548Z-ccc3b4db0bcd-d66dac9a/logs/04-plan42-estate-native-r13938.stderr.txt",
+      "stdout_path": "autobuild/results/20261218T115548Z-ccc3b4db0bcd-d66dac9a/logs/04-plan42-estate-native-r13938.stdout.txt",
+      "timed_out": false
+    },
+    {
+      "argv": [
+        "bash",
+        "tests/estate_emulator/run_emulator.sh"
+      ],
+      "elapsed_ms": 8601.534,
+      "ended_at": "2026-12-18T11:56:25.254Z",
+      "environment": {
+        "ALCHEMY_PACKAGE_ROOT": "/home/hc3/alchemy-autobuild/staging/run-hwtf8jfz",
+        "ALCHEMY_REPO_ROOT": "/home/hc3/alchemy-autobuild/repo",
+        "PATH": "/opt/oorexx-5.3.0-beta-17d0d8c/bin:/usr/local/sbin:/usr/local/bin:/usr/sbin:/usr/bin",
+        "REXX_PATH": null
+      },
+      "name": "plan42-grid-emulator-dev17",
+      "returncode": 0,
+      "started_at": "2026-12-18T11:56:16.653Z",
+      "status": "PASS",
+      "stderr_path": "autobuild/results/20261218T115548Z-ccc3b4db0bcd-d66dac9a/logs/05-plan42-grid-emulator-dev17.stderr.txt",
+      "stdout_path": "autobuild/results/20261218T115548Z-ccc3b4db0bcd-d66dac9a/logs/05-plan42-grid-emulator-dev17.stdout.txt",
+      "timed_out": false
+    }
+  ]
+}
