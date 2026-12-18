@@ -1,0 +1,25 @@
+{
+  "schema": "alchemy.autobuild.integration/0.3",
+  "package": {
+    "name": "oorexx_power_slam_harbour_visual",
+    "version": "0.42-dev2",
+    "kind": "oorexx"
+  },
+  "working_directory": ".",
+  "tests": [
+    {
+      "name": "harbour-native-qualification-r13938-compatible",
+      "argv": [
+        "sh",
+        "tests/run_estate_qualification.sh"
+      ],
+      "timeout_seconds": 240
+    }
+  ],
+  "publish": {
+    "tree": {
+      "source": ".",
+      "path": "packages/oorexx_power_slam_harbour_visual_v0.42-dev2"
+    }
+  }
+}
