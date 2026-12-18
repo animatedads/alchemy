@@ -1,0 +1,77 @@
+{
+  "artifact_path": "autobuild/artifacts/oorexx_freecoder_rosetta/0.1-dev2/167bfe4286764def676824c5be45a5cec7782ae7059b17f99ec7d551ea3704ce.zip",
+  "package": {
+    "kind": "oorexx",
+    "name": "oorexx_freecoder_rosetta",
+    "version": "0.1-dev2"
+  },
+  "run": {
+    "elapsed_ms": 88.133,
+    "ended_at": "2026-12-18T10:37:37.542Z",
+    "started_at": "2026-12-18T10:37:37.453Z"
+  },
+  "run_id": "20261218T103737Z-167bfe428676",
+  "runner": {
+    "started_at": "2026-12-17T13:53:11.857Z",
+    "started_ns": 1797515591857742641
+  },
+  "schema": "alchemy.autobuild.result/0.5",
+  "source": {
+    "arrival_ns": 1797590109018724812,
+    "ctime_ns": 1797590109018724812,
+    "filename": "oorexx_freecoder_rosetta_v0.1-dev2.zip",
+    "kind": "zip-wrapped",
+    "mtime_ns": 1797590109017330185,
+    "original_sha256": "fed7da75a91c95318e54c679b878623648cfaf3c92e1e161c6b1acd84b255b62",
+    "sha256": "167bfe4286764def676824c5be45a5cec7782ae7059b17f99ec7d551ea3704ce",
+    "size": 32021,
+    "tree_sha256": "167bfe4286764def676824c5be45a5cec7782ae7059b17f99ec7d551ea3704ce",
+    "wrapper_dir": "oorexx_freecoder_rosetta_v0.1-dev2"
+  },
+  "status": "FAIL",
+  "tests": [
+    {
+      "argv": [
+        "bash",
+        "-c",
+        "REXX_PATH=\"$PACKAGES/oorexx_slam_bostoncrab_v0.63/tests\" rexx \"$PACKAGES/oorexx_slam_bostoncrab_v0.63/tests/rexx_pitfalls.rex\" src/FcRosetta.cls bin/fc_rosetta.rex tests/test_fc_rosetta.rex"
+      ],
+      "elapsed_ms": 29.042,
+      "ended_at": "2026-12-18T10:37:37.489Z",
+      "environment": {
+        "ALCHEMY_PACKAGE_ROOT": "/home/hc3/alchemy-autobuild/staging/run-ogvk2gaw",
+        "ALCHEMY_REPO_ROOT": "/home/hc3/alchemy-autobuild/repo",
+        "PATH": "/opt/oorexx-5.3.0-beta-17d0d8c/bin:/usr/local/sbin:/usr/local/bin:/usr/sbin:/usr/bin",
+        "REXX_PATH": null
+      },
+      "name": "pitfall-lint",
+      "returncode": 0,
+      "started_at": "2026-12-18T10:37:37.460Z",
+      "status": "PASS",
+      "stderr_path": "autobuild/results/20261218T103737Z-167bfe428676/logs/01-pitfall-lint.stderr.txt",
+      "stdout_path": "autobuild/results/20261218T103737Z-167bfe428676/logs/01-pitfall-lint.stdout.txt",
+      "timed_out": false
+    },
+    {
+      "argv": [
+        "bash",
+        "tests/run_tests.sh"
+      ],
+      "elapsed_ms": 51.041,
+      "ended_at": "2026-12-18T10:37:37.541Z",
+      "environment": {
+        "ALCHEMY_PACKAGE_ROOT": "/home/hc3/alchemy-autobuild/staging/run-ogvk2gaw",
+        "ALCHEMY_REPO_ROOT": "/home/hc3/alchemy-autobuild/repo",
+        "PATH": "/opt/oorexx-5.3.0-beta-17d0d8c/bin:/usr/local/sbin:/usr/local/bin:/usr/sbin:/usr/bin",
+        "REXX_PATH": null
+      },
+      "name": "fc-rosetta-offline",
+      "returncode": 213,
+      "started_at": "2026-12-18T10:37:37.490Z",
+      "status": "FAIL",
+      "stderr_path": "autobuild/results/20261218T103737Z-167bfe428676/logs/02-fc-rosetta-offline.stderr.txt",
+      "stdout_path": "autobuild/results/20261218T103737Z-167bfe428676/logs/02-fc-rosetta-offline.stdout.txt",
+      "timed_out": false
+    }
+  ]
+}
