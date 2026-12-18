@@ -35,3 +35,16 @@ The X.25 implementation remains a limited modulo-8, user-space **laboratory mode
 ## 12 December 2026 — provider API exact-source archive verification
 
 The provider API fallback did not change any application logic but the staged text-reader omitted a final newline from each source file. The immutable Autobuilder branch is intentionally unchanged. The **exact submitted source snapshot** is available in the ChatGPT Library as `/oorexx_x25_v0.1-dev4-submitted-source.zip`, SHA-256 `931c553c737a376b2c7a8d3d4ddc60f18aacadf76494dd482af5572185f6f70f` (20 files). All **20 Git blob SHA-1 values** on the submission branch were compared to the same 20 exact local submitted-source mirror files and matched. All nine ooRexx r13938 tests were rerun against that exact mirror and passed. The earlier `/oorexx_x25_v0.1-dev4-autobuild-candidate.zip` (`021164...`) is a pre-stage source artifact with final newlines and is **not** the byte-exact committed snapshot. The lack of a real emulator run or Autobuilder receipt remains unchanged; neither source-hash parity nor local interpreter success establishes acceptance.
+
+
+## Autobuilder acceptance verified 18 December 2026
+
+The immutable dev4 submission was processed successfully. The Git receipt records `PASS` and publication to `packages/oorexx_x25_v0.1-dev4`. Earlier pending statements above describe the 12 December submission checkpoint and are superseded by this receipt.
+
+- Receipt: `autobuild/receipts/20261212T104918Z-CHATGPT-oorexx-x25-v0.1-dev4-021164.json`
+- Run: `20261212T111302Z-5e8fc68b42ef-35455eaf`
+- Result: `autobuild/results/20261212T111302Z-5e8fc68b42ef-35455eaf/result.json`
+- Tree SHA-256: `5e8fc68b42ef706122a6cd01b5e5800ce2f2199aa0644e944caf8fe127532c59`
+- Both mandatory commands returned 0. The core log records nine suites PASS. The dev17 grid log records promotion of X25.P1 from committed step 1 to MI3, refusal of the US residency probe, zero UK-RESIDENT items on non-UK MIs and zero stale epoch commits. The final result is `X25_FRAMES=12 PLP_BYTES=77 FCS_SUM=499088` and `GRID SCENARIO PASS`.
+
+Acceptance covers the synthetic workload on the virtual-clock emulator. The log notes that the required classes run outside the MI security manager because the scenario has no grant. Live transport, authenticated gateway operation and production commissioning remain unqualified.
