@@ -1,0 +1,46 @@
+{
+  "kind": "article",
+  "id": "slam-phonom.start",
+  "sphere": "slam-phonom",
+  "version": "0.2",
+  "section": "start",
+  "title": "Current accepted baseline and ownership",
+  "authority": "project-artifact",
+  "summary": "Phonom SLAM v0.1-dev9 is accepted: all 13 gates passed in run 20261212T100906Z-8681527e44ba-1515435d. Phonom owns dictionary pronunciation, T9 and lexical candidate ranking; SPEAR owns acoustic paths and timing; Topic Follower owns context and native senses; Boston Crab owns concept interpretation. Dev8 behavior remains the default, with provider-owned topic locking available as an explicit opt-in. The public allophone and word pronunciation methods are demonstrated with a loaded en-GB profile.",
+  "invariants": [
+    "Canonical phone inventory and loaded accent profile are explicit",
+    "No invented learned acoustic labels or topic evidence",
+    "Use ordinary ooRexx native objects; no duplicate acoustic search"
+  ],
+  "procedure": [
+    "Read accents and ranking articles before integration",
+    "Load the accepted package src on REXX_PATH with the explicitly qualified topic dependency"
+  ],
+  "topics": [
+    "baseline",
+    "SLAM",
+    "ownership"
+  ],
+  "related": [
+    "slam-phonom.accents",
+    "slam-phonom.ranking",
+    "slam-phonom.qualification"
+  ],
+  "provenance": [
+    {
+      "artifact": "packages/oorexx_slam_phonom_v0.1-dev9/integration.json",
+      "sha256": "f91b00d934b3682406697f8ea1d2ee20f8e0227d4f676a5d108e60655fe49823",
+      "claim": "Accepted package integration"
+    },
+    {
+      "artifact": "packages/oorexx_slam_phonom_v0.1-dev9/src/PhonomPredictor.cls",
+      "sha256": "906b79513fd3ab815edf8056cab105b307f0bfefc81b2ca31eee9f2b6fd81ed8",
+      "claim": "Public pronunciation, allophone and prediction API"
+    },
+    {
+      "artifact": "packages/oorexx_slam_phonom_v0.1-dev9/PROVIDER_LOCK.md",
+      "sha256": "6e77f384c6d49a55dd14aecd2a292ffd2612754dba8fd25b9219588a2dbde586",
+      "claim": "Provider lock contract"
+    }
+  ]
+}
