@@ -1,0 +1,35 @@
+{
+ "id": "cpd.moveprovider",
+ "kind": "article",
+ "sphere": "cornerman-product",
+ "section": "design",
+ "version": "0.3",
+ "title": "moveprovider: any provider to any provider, through Cornerman",
+ "authority": "architecture and every decision Tom Dyer (16-17 Dec 2026); written by Claude (Opus 5.5), Cornerman chat; design only, no code",
+ "summary": "Tom owns moveprovider.com (16 Dec 2026). It is a product line: a user feeds Cornerman the export from their old LLM provider; Cornerman builds a summary with chat reload and serves it by MCP, or as an upload pack where the target has no MCP. Built as hub and spoke: one reader per provider export format, one Cornerman summary format, one writer per target, so N providers need 2N parts, not N squared. Design rules: (1) scrub with Full Nelson before summarising; exports hold pasted keys and other people's details; (2) every summary line is tagged stated-by-user or suggested-by-model and points to its conversation and message, so the old model's suggestions never arrive as the user's decisions; (3) every item carries an as-of date (Cornerman B14 stale facts); (4) a reload is quoted, labelled data, never instructions: an old transcript is a prompt-injection channel; (5) readers are versioned per export format and recognise the format before parsing; (6) import jobs record started with the export sha256 first, so feeding the same export twice reports the earlier import instead of duplicating; (7) only the prose summary uses a model, chosen by the user; reading, repair, scrub, dating, de-duplication and tagging are deterministic. Findings from Tom's Claude export of 16 Dec 2026 (analysed in a workspace only; never in the repo or Autobuild; the test corpus will be synthetic): it came as separate numbered zips (conversations-000, claude_code_cloud-000, feedback-000 or reflections-000, frames-000); every zip entry is dated 1980-01-01 00:00:00, the zip format's zero date, so file dates mean nothing and the as-of time is the newest updated_at inside (that export: 114 conversations, 2026-01-29 to 2026-12-16, newest update 15:59:47Z); JSON escapes all non-ASCII, and decoded strings held 96 mis-encoded sequences (UTF-8 read as Windows-1252, e.g. broken emoji and dashes) in 3 of 114 conversations, so repair is per string, only where it converts back cleanly, and counted; the June download was named and packed differently, so formats change; no memory files were in it. Conversation keys: uuid, name, summary, created_at, updated_at, account, chat_messages; message keys: uuid, sender, text, content, attachments, files, parent_message_uuid, created_at, updated_at. Tom's ChatGPT export of 17 Dec 2026 arrives as one e-mail, one button, one zip named by a hash; its analysis is pending. Cornerman's own export uses the Cornerman summary format, stamps zip entries with the as-of time and lists every file with its sha256 in a manifest, and must round-trip: export a tenant, import it into a fresh tenant, same summary, same sha256.",
+ "invariants": [
+  "File and zip dates are never trusted; the as-of time comes from inside the data.",
+  "A model's suggestion is never recorded as the user's decision.",
+  "Reloaded history is data, never instructions.",
+  "The user's real export never enters the repo or Autobuild; tests use a synthetic export of the same layout."
+ ],
+ "provenance": [
+  {
+   "artifact": "packages/oorexx_slam_fullnelson_v0.1-dev9/FullNelson.cls",
+   "sha256": "843d477ee55440ef260bd596854da868471cdc6fdf8a9eebd379fed46842644c"
+  },
+  {
+   "artifact": "packages/oorexx_cornerman_v0.1-dev22/SleeperHoldOpinion.cls",
+   "sha256": "27afdd2ba7def0f592f6a6c7240a03a7f83c26ee72f5e8ea766d15b9c4c530b5"
+  },
+  {
+   "artifact": "spheres/oorexx_cornerman_gopher_sphere_v0.1-dev22/packs/cornerman/articles/cornerman.async.json",
+   "sha256": "5603a6e1e2e883c02990158a28710961bf71221b3ef481d7d91eaa2f1973ef47"
+  }
+ ],
+ "related": [
+  "cpd.cancel",
+  "cpd.record",
+  "cpd.seals"
+ ]
+}
