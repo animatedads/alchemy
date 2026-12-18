@@ -1,0 +1,313 @@
+/* qgraph.crexx -- Queue Fabric's QGRAPH1 payload encoding (oorexx_queue_fabric v0.9-dev8, QueueGraphPayloadCodec)
+   for cREXX, and the queue.fabric.transmission-envelope/1 it carries.
+   A QGraph holds nodes; a node id is an .int (0 = none).  Kinds, as on the wire:
+     S  a string (kept as the wire keeps it: uppercase hex of its bytes)    N  nil
+     A  an array (entries in order)       T  a table: Directory, Table or IdentityTable (entries key -> value)
+     P  a persistent object: its type id and the node of its state
+   Encoding follows QueueGraphPayloadCodec~encode: a container's id is taken when it is first met, its NODE line is
+   written after its children; strings and nil are inline tokens.  Decoding takes any order and shared references.
+   ASCII only for now (Adrian Sutherland, 17 Dec 2026): str() and newstr() treat text as bytes.
+   Architecture: Tom Dyer.  Queue Fabric and its codec: ChatGPT.  This module: Claude (Opus 5.5), 17 Dec 2026. */
+options levelb
+namespace qgraph expose QGraph
+import rxfnsb
+
+QGraph: class
+kind_ = .string[]
+text_ = .string[]
+state_ = .int[]
+nodes_ = .int
+eowner_ = .int[]
+ekey_ = .int[]
+eval_ = .int[]
+entries_ = .int
+wireid_ = .int[]
+emitted_ = .int[]
+lines_ = .string[]
+nlines_ = .int
+counter_ = .int
+
+  *: factory
+    nodes_ = 0
+    entries_ = 0
+    nlines_ = 0
+    counter_ = 0
+    return
+
+  /* ---- building ---- */
+  _new: method = .int
+    arg kind = .string, text = .string
+    nodes_ = nodes_ + 1
+    kind_[nodes_] = kind
+    text_[nodes_] = text
+    state_[nodes_] = 0
+    return nodes_
+
+  newstr: method = .int
+    arg s = .string
+    return _new("S", c2x(s))
+
+  newhex: method = .int
+    arg h = .string
+    return _new("S", upper(h))
+
+  newnil: method = .int
+    return _new("N", "")
+
+  newdir: method = .int
+    return _new("T", "Directory")
+
+  newtable: method = .int
+    return _new("T", "Table")
+
+  newarr: method = .int
+    return _new("A", "")
+
+  newpersist: method = .int
+    arg typeid = .string, statenode = .int
+    n = _new("P", typeid)
+    state_[n] = statenode
+    return n
+
+  _entry: method = .int
+    arg owner = .int, key = .int, val = .int
+    entries_ = entries_ + 1
+    eowner_[entries_] = owner
+    ekey_[entries_] = key
+    eval_[entries_] = val
+    return entries_
+
+  /* put key (a string) -> node into a table; an existing key's value is replaced */
+  put: method = .int
+    arg table = .int, key = .string, val = .int
+    hex = c2x(key)
+    do e = 1 to entries_
+      if eowner_[e] = table then if ekey_[e] > 0 then if text_[ekey_[e]] = hex then do
+        eval_[e] = val
+        return e
+      end
+    end
+    k = _new("S", hex)
+    return _entry(table, k, val)
+
+  putstr: method = .int
+    arg table = .int, key = .string, s = .string
+    return put(table, key, newstr(s))
+
+  append: method = .int
+    arg arr = .int, val = .int
+    return _entry(arr, 0, val)
+
+  /* ---- reading ---- */
+  kind: method = .string
+    arg n = .int
+    if n < 1 | n > nodes_ then return ""
+    return kind_[n]
+
+  typeid: method = .string
+    arg n = .int
+    return text_[n]
+
+  statenode: method = .int
+    arg n = .int
+    return state_[n]
+
+  str: method = .string
+    arg n = .int
+    if n < 1 | n > nodes_ then return ""
+    if kind_[n] \= "S" then return ""
+    return x2c(text_[n])
+
+  hex: method = .string
+    arg n = .int
+    if n < 1 | n > nodes_ then return ""
+    return text_[n]
+
+  /* the value node of key in a table, or 0 */
+  get: method = .int
+    arg table = .int, key = .string
+    hex = c2x(key)
+    do e = 1 to entries_
+      if eowner_[e] = table then if ekey_[e] > 0 then if text_[ekey_[e]] = hex then return eval_[e]
+    end
+    return 0
+
+  getstr: method = .string
+    arg table = .int, key = .string
+    v = get(table, key)
+    if v = 0 then return ""
+    return str(v)
+
+  has: method = .int
+    arg table = .int, key = .string
+    if get(table, key) > 0 then return 1
+    return 0
+
+  /* the table's keys, as text, blank-separated (keys are names: no blanks) */
+  keys: method = .string
+    arg table = .int
+    out = ""
+    do e = 1 to entries_
+      if eowner_[e] = table then if ekey_[e] > 0 then out = out str(ekey_[e])
+    end
+    return strip(out)
+
+  items: method = .int
+    arg container = .int
+    n = 0
+    do e = 1 to entries_
+      if eowner_[e] = container then n = n + 1
+    end
+    return n
+
+  /* the i-th item of an array (1-based), or 0 */
+  item: method = .int
+    arg arr = .int, i = .int
+    n = 0
+    do e = 1 to entries_
+      if eowner_[e] = arr then do
+        n = n + 1
+        if n = i then return eval_[e]
+      end
+    end
+    return 0
+
+  /* ---- encoding (QueueGraphPayloadCodec~encode) ---- */
+  encode: method = .string
+    arg root = .int
+    i = 0
+    do i = 1 to nodes_
+      wireid_[i] = 0
+      emitted_[i] = 0
+    end
+    nlines_ = 0
+    counter_ = 0
+    rt = _token(root)
+    out = "QGRAPH1|" || rt
+    do i = 1 to nlines_
+      out = out || "0a"x || lines_[i]
+    end
+    return out
+
+  _token: method = .string
+    arg n = .int
+    if n = 0 then return "N"
+    k = kind_[n]
+    if k = "N" then return "N"
+    if k = "S" then return "S" || text_[n]
+    if wireid_[n] > 0 then return "R" || wireid_[n]
+    body = ""
+    first = 0
+    e = 0
+    t = ""
+    counter_ = counter_ + 1
+    id = counter_
+    wireid_[n] = id
+    if k = "A" then do
+      body = ""
+      first = 1
+      do e = 1 to entries_
+        if eowner_[e] = n then do
+          t = _token(eval_[e])
+          if first then body = t
+          else body = body || "," || t
+          first = 0
+        end
+      end
+      nlines_ = nlines_ + 1
+      lines_[nlines_] = "NODE|" || id || "|A||" || body
+      return "R" || id
+    end
+    if k = "T" then do
+      body = ""
+      first = 1
+      do e = 1 to entries_
+        if eowner_[e] = n then do
+          t = _token(ekey_[e]) || "=" || _token(eval_[e])
+          if first then body = t
+          else body = body || "," || t
+          first = 0
+        end
+      end
+      nlines_ = nlines_ + 1
+      lines_[nlines_] = "NODE|" || id || "|T|" || c2x(text_[n]) || "|" || body
+      return "R" || id
+    end
+    st = _token(state_[n])
+    nlines_ = nlines_ + 1
+    lines_[nlines_] = "NODE|" || id || "|P|" || c2x(text_[n]) || "|" || st
+    return "R" || id
+
+  /* ---- decoding (QueueGraphPayloadCodec~decode); returns the root node, or 0 if malformed ---- */
+  decode: method = .int
+    arg text = .string
+    nl = "0a"x
+    i = 0
+    line = ""
+    if left(text, 8) \= "QGRAPH1|" then return 0
+    /* split into lines */
+    lines = .string[]
+    count = 0
+    start = 1
+    do forever
+      at = pos(nl, text, start)
+      count = count + 1
+      if at = 0 then do
+        lines[count] = substr(text, start)
+        leave
+      end
+      lines[count] = substr(text, start, at - start)
+      start = at + 1
+    end
+    /* first pass: a local node for each wire node id */
+    wids = .string[]
+    locals = .int[]
+    nw = 0
+    do i = 2 to count
+      line = lines[i]
+      parse var line tag "|" wid "|" k "|" th "|" .
+      if tag \= "NODE" then return 0
+      if k = "A" then ln = newarr()
+      else if k = "T" then ln = _new("T", x2c(th))
+      else if k = "P" then ln = _new("P", x2c(th))
+      else return 0
+      nw = nw + 1
+      wids[nw] = wid
+      locals[nw] = ln
+    end
+    /* second pass: entries and states */
+    do i = 2 to count
+      line = lines[i]
+      parse var line . "|" wid "|" k "|" th "|" data
+      me = _lookup(wid, wids, locals, nw)
+      if k = "P" then state_[me] = _detoken(data, wids, locals, nw)
+      else if data \= "" then do
+        rest = data
+        do while rest \= ""
+          parse var rest piece "," rest
+          if k = "A" then ignore = _entry(me, 0, _detoken(piece, wids, locals, nw))
+          else do
+            eq = pos("=", piece)
+            if eq = 0 then return 0
+            ignore = _entry(me, _detoken(left(piece, eq - 1), wids, locals, nw), _detoken(substr(piece, eq + 1), wids, locals, nw))
+          end
+        end
+      end
+    end
+    head = lines[1]
+    return _detoken(substr(head, 9), wids, locals, nw)
+
+  _lookup: method = .int
+    arg wid = .string, wids = .string[], locals = .int[], nw = .int
+    do j = 1 to nw
+      if wids[j] = wid then return locals[j]
+    end
+    return 0
+
+  _detoken: method = .int
+    arg token = .string, wids = .string[], locals = .int[], nw = .int
+    if token = "N" then return newnil()
+    k = left(token, 1)
+    if k = "S" then return _new("S", upper(substr(token, 2)))
+    if k = "R" then return _lookup(substr(token, 2), wids, locals, nw)
+    return 0

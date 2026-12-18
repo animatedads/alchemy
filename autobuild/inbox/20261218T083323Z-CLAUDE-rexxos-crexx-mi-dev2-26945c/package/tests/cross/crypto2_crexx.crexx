@@ -1,0 +1,24 @@
+/* crypto2_crexx.crexx -- the dev2 crypto calls through the cREXX osslcrypto provider; output must equal
+   crypto2_oorexx.rex's line for line.  Architecture: Tom Dyer.  Coding: Claude (Opus 5.5), 18 Dec 2026. */
+options levelb
+import rxfnsb
+import ossl
+
+main: procedure = .int
+  h = ""
+  do i = 0 to 255
+    h = h || right(d2x(i), 2, "0")
+  end
+  m = x2bin(h)
+  seed = ossl..sha256hex("rexxos-crexx-mi" as .binary)
+  say "sha256" ossl..sha256hex(m)
+  say "sha512" ossl..sha512hex(m)
+  pub = ossl..ed25519public(seed)
+  say "public" pub
+  sig = ossl..ed25519sign(m, seed)
+  say "sign" sig
+  say "verify" ossl..ed25519verify(m, sig, pub)
+  mx = x2bin(h || "78")
+  say "verify-other" ossl..ed25519verify(mx, sig, pub)
+  say "equal" ossl..secureequals(sig, sig) ossl..secureequals(sig, pub)
+  return 0

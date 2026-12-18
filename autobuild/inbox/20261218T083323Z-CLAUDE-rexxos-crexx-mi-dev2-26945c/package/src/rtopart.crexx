@@ -1,0 +1,172 @@
+/* rtopart.crexx -- one part of a split job as an RTO2 replica in the cREXX MI: ClusterPart (rexxos_grid_emulator)
+   on AlchemyClusteredApp (alchemy_rto_core v0.1-dev6), matched rule for rule:
+     roles      resolveRole: a role needs a newer epoch; ACTIVE only through the one path that rolls back to the
+                committed state (the counter with it, dev6), binds and activates
+     live       proposeNext (the job's step as a state image, nothing changed), commitMirroredState (the next
+                sequence only, after the backup's ACK), commitState (alone, no backup)
+     replica    applyReplay (REPLAY only, a newer sequence only, committed or speculative),
+                acceptReplayCommitAt (fenced: an older epoch is refused; the sequence must be the one replayed)
+   State: idx acc cIdx cAcc (the job says what zero and add are).  The job is a cREXX CustomerFile for now; the MI
+   chooses the class by the HOST's className.
+   Architecture: Tom Dyer.  RTO2 core: ChatGPT (dev3), Claude (dev4-6); ClusterPart: Claude.
+   This module: Claude (Opus 5.5), 17 Dec 2026. */
+options levelb
+namespace rtopart expose RtoPart
+import rxfnsb
+import crexxjobs
+
+RtoPart: class
+part_ = .string
+node_ = .string
+lo_ = .int
+hi_ = .int
+idx_ = .int
+acc_ = .string
+cidx_ = .int
+cacc_ = .string
+wavefirst_ = .int
+epoch_ = .int
+replayseq_ = .int
+committedseq_ = .int
+role_ = .string
+job_ = .CustomerFile
+pidx_ = .int
+pacc_ = .string
+
+  *: factory
+    arg partid = .string, nodeid = .string, job = .CustomerFile
+    part_ = partid
+    node_ = nodeid
+    job_ = job
+    lo_ = 1
+    hi_ = job.steps()
+    idx_ = 0
+    cidx_ = 0
+    acc_ = job.zero()
+    cacc_ = acc_
+    wavefirst_ = 1
+    epoch_ = 0
+    replayseq_ = 0
+    committedseq_ = 0
+    role_ = "ROLE_UNRESOLVED"
+    pidx_ = 0
+    pacc_ = ""
+    return
+
+  identity: method = .string
+    return part_
+  epoch: method = .int
+    return epoch_
+  role: method = .string
+    return role_
+  committedsequence: method = .int
+    return committedseq_
+  replaysequence: method = .int
+    return replayseq_
+  cidx: method = .int
+    return cidx_
+  cacc: method = .string
+    return cacc_
+  idx: method = .int
+    return idx_
+  acc: method = .string
+    return acc_
+  wavefirst: method = .int
+    return wavefirst_
+  steps: method = .int
+    return hi_
+  finished: method = .int
+    if lo_ + cidx_ > hi_ then return 1
+    return 0
+
+  /* AlchemyClusteredApp~resolveRole via negotiateRole */
+  negotiate: method = .int
+    arg role = .string, epoch = .int
+    if epoch <= epoch_ then return 0
+    if role = "ACTIVE" then return _toactive(epoch)
+    if role \= "REPLAY" then return 0
+    epoch_ = epoch
+    role_ = "REPLAY"
+    return 1
+
+  promote: method = .int
+    arg epoch = .int
+    return _toactive(epoch)
+
+  _toactive: method = .int
+    arg epoch = .int
+    if epoch <= epoch_ then return 0
+    idx_ = cidx_
+    acc_ = cacc_
+    replayseq_ = committedseq_
+    epoch_ = epoch
+    role_ = "ACTIVE"
+    return 1
+
+  /* ClusterPart~proposeNext: the next state, nothing changed; read with proposedidx/proposedacc */
+  proposenext: method = .int
+    pidx_ = cidx_ + 1
+    pacc_ = job_.add(cacc_, job_.compute(lo_ + cidx_))
+    return 1
+  proposedidx: method = .int
+    return pidx_
+  proposedacc: method = .string
+    return pacc_
+
+  /* ClusterPart~commitMirrored -> commitMirroredState: only the next sequence, ACTIVE only */
+  commitmirrored: method = .int
+    arg sidx = .int, sacc = .string, seq = .int
+    if role_ \= "ACTIVE" then return 0
+    idx_ = sidx
+    acc_ = sacc
+    if seq \= replayseq_ + 1 then return 0
+    replayseq_ = seq
+    wavefirst_ = cidx_ + 1
+    cidx_ = idx_
+    cacc_ = acc_
+    committedseq_ = seq
+    return 1
+
+  /* ClusterPart~commitLocal -> commitState (no backup) */
+  commitlocal: method = .int
+    arg sidx = .int, sacc = .string
+    if role_ \= "ACTIVE" then return 0
+    idx_ = sidx
+    acc_ = sacc
+    replayseq_ = replayseq_ + 1
+    wavefirst_ = cidx_ + 1
+    cidx_ = idx_
+    cacc_ = acc_
+    committedseq_ = replayseq_
+    return 1
+
+  /* AlchemyClusteredApp~applyReplay (the envelope admitted already by rto2): REPLAY only, newer sequence only */
+  applyreplay: method = .int
+    arg sidx = .int, sacc = .string, scidx = .int, scacc = .string, seq = .int, committed = .int
+    if role_ \= "REPLAY" then return 0
+    if seq <= replayseq_ then return 0
+    idx_ = sidx
+    acc_ = sacc
+    cidx_ = scidx
+    cacc_ = scacc
+    replayseq_ = seq
+    if committed then do
+      committedseq_ = seq
+      wavefirst_ = cidx_ + 1
+      cidx_ = idx_
+      cacc_ = acc_
+    end
+    return 1
+
+  /* AlchemyClusteredApp~acceptReplayCommitAt: an older epoch is refused; then acceptReplayCommit */
+  acceptcommitat: method = .int
+    arg seq = .int, epoch = .int
+    if epoch < epoch_ then return 0
+    if role_ \= "REPLAY" then return 0
+    if seq \= replayseq_ then return 0
+    if seq <= committedseq_ then return 0
+    wavefirst_ = cidx_ + 1
+    cidx_ = idx_
+    cacc_ = acc_
+    committedseq_ = seq
+    return 1

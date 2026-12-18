@@ -1,0 +1,999 @@
+/* mi.crexx NAME MU LOCATION INCARNATION 'DIR' MU-PORT -- the cREXX MI: one RexxOS MI as its own OS process, started
+   by its MU through the grid emulator's runner hook (scenario "MI MIn MU-x runner=crexx", GRID_MI_RUNNER_CREXX).
+   Matched to the ooRexx MI process: bin/mi-process.rex, GridProxy (GridProcess.cls) and MiEmulator (GridEmulator.cls)
+   of rexxos_grid_emulator, for plain step parts (ClusterPart): HOST, BASELINE/DELTA in and ACK/BASELINE_ACK out,
+   ACK -> commit -> COMMIT, COMMIT, BASELINE_ACK, FAILED, the live's steps and resend, respare, the failure detector
+   (quorum, stand-down, lost backup, promotion through the service table), stillLive with the view's age.
+   cREXX MIs run cREXX jobs (Tom Dyer, 17 Dec 2026): the HOST's className names a cREXX class in this MI.
+   Not yet handled here, each refused by name in the MU's log: SUBMIT (placement), µMI jobs, durable and service parts
+   (LEASE?, LEASE, RESOLVE, REQ, SFACK, GOT, EFFACK), NewShell (NSH, NSHASK, NSHREPLY), KILLUMI.
+   One thread: serve, then beat every 0.5 s, the detector every 0.25 s, then the parts (a step is milliseconds).
+   Architecture: Tom Dyer.  The ooRexx MI it matches: Claude (Opus 5.5), grid chat.  This program: Claude (Opus 5.5),
+   17 Dec 2026. */
+options levelb
+import rxfnsb
+import rxfs
+import rxplatform
+import qgraph
+import qflink
+import rto2
+import rtopart
+import crexxjobs
+
+/* milliseconds since midnight from time("L"); the caller copes with the wrap */
+nowms: procedure = .int
+  t = time("L")
+  parse var t h ":" m ":" s "." f
+  return ((h * 60 + m) * 60 + s) * 1000 + left(f || "000", 3)
+
+/* a message: flat keys and string values (all MI message fields this MI reads or writes are strings) */
+Msg: class
+k_ = .string[]
+v_ = .string[]
+n_ = .int
+  *: factory
+    n_ = 0
+    return
+  set: method = .int
+    arg key = .string, val = .string
+    do i = 1 to n_
+      if k_[i] == key then do
+        v_[i] = val
+        return i
+      end
+    end
+    n_ = n_ + 1
+    k_[n_] = key
+    v_[n_] = val
+    return n_
+  get: method = .string
+    arg key = .string
+    do i = 1 to n_
+      if k_[i] == key then return v_[i]
+    end
+    return ""
+  has: method = .int
+    arg key = .string
+    do i = 1 to n_
+      if k_[i] == key then return 1
+    end
+    return 0
+  remove: method = .int
+    arg key = .string
+    do i = 1 to n_
+      if k_[i] == key then do
+        do j = i to n_ - 1
+          k_[j] = k_[j + 1]
+          v_[j] = v_[j + 1]
+        end
+        n_ = n_ - 1
+        return 1
+      end
+    end
+    return 0
+  count: method = .int
+    return n_
+  key: method = .string
+    arg i = .int
+    return k_[i]
+  val: method = .string
+    arg i = .int
+    return v_[i]
+  copy: method = .Msg
+    c = .Msg()
+    do i = 1 to n_
+      r = c.set(k_[i], v_[i])
+    end
+    return c
+  /* from a decoded payload Directory: its string-valued entries */
+  fromgraph: method = .int
+    arg g = .QGraph, d = .int
+    ks = g.keys(d)
+    do w = 1 to words(ks)
+      key = word(ks, w)
+      v = g.get(d, key)
+      if g.kind(v) = "S" then r = set(key, g.str(v))
+    end
+    return n_
+  /* as a payload Directory in g */
+  tograph: method = .int
+    arg g = .QGraph
+    d = g.newdir()
+    do i = 1 to n_
+      r = g.putstr(d, k_[i], v_[i])
+    end
+    return d
+
+MiRunner: class
+name_ = .string
+mu_ = .string
+loc_ = .string
+inc_ = .string
+dir_ = .string
+muport_ = .int
+sealkey_ = .string
+link_ = .QfLink
+ended_ = .int
+lastbeatok_ = .int
+viewat_ = .int
+v_alive_ = .string
+v_age_ = .string
+v_site_ = .string
+v_svc_ = .string
+v_mis_ = .string
+v_mu_ = .string
+v_members_ = .string
+v_inc_ = .string
+minority_ = .int
+dead_ = .string
+failedearly_ = .string
+labels_ = .string
+/* parts: parallel arrays, index 1..np_ */
+np_ = .int
+pid_ = .string[]
+prt_ = .RtoPart[]
+host_ = .Msg[]
+live_ = .int[]
+down_ = .int[]
+failed_ = .int[]
+spare_ = .int[]
+wait_ = .string[]
+sentenv_ = .string[]
+senttype_ = .string[]
+sentseq_ = .string[]
+sentat_ = .int[]
+stidx_ = .int[]
+stacc_ = .string[]
+peer_ = .string[]
+spareinc_ = .string[]
+label_ = .string[]
+job_ = .string[]
+applied_ = .string[]
+appliedepoch_ = .string[]
+peerfrom_ = .string[]
+peerinc_ = .string[]
+heldseq_ = .string[]
+heldfrom_ = .string[]
+said_ = .string[]
+chunkseq_ = .int
+npieces_ = .int
+pcid_ = .string[]
+pcseq_ = .int[]
+pcdata_ = .string[]
+
+  *: factory
+    arg name = .string, mu = .string, loc = .string, inc = .string, dir = .string, muport = .int
+    name_ = name
+    mu_ = mu
+    loc_ = loc
+    inc_ = inc
+    dir_ = dir
+    muport_ = muport
+    ended_ = 0
+    minority_ = 0
+    dead_ = ""
+    failedearly_ = ""
+    np_ = 0
+    chunkseq_ = 0
+    npieces_ = 0
+    viewat_ = nowms()
+    v_alive_ = ""
+    v_age_ = ""
+    v_site_ = name || "=" || loc
+    v_svc_ = ""
+    v_mis_ = ""
+    v_mu_ = ""
+    v_members_ = ""
+    v_inc_ = ""
+    labels_ = getenv("GRID_LABELS")
+    sealkey_ = getenv("GRID_SEAL")
+    return
+
+  /* ---- start-up, as bin/mi-process.rex ---- */
+  start: method = .int
+    r = trace0("cREXX MI process" name_ "of" mu_ "at" loc_ "incarnation" inc_ || ": starting")
+    link_ = .QfLink()
+    r = link_.setup(name_, getenv("GRID_PSK"), getenv("XTP_ROUTE_FILE"))
+    r = link_.trust(mu_)
+    port = link_.listen()
+    pf = dir_ || "/" || name_ || "." || inc_ || ".port"
+    r = charout(pf || ".tmp", port || "0a"x)
+    r = CloseFile(pf || ".tmp")
+    r = rxfs..rename(pf || ".tmp", pf)
+    r = trace0("listening on 127.0.0.1:" || port || "; MU" mu_ "listens on port" muport_)
+    lastbeatok_ = nowms()
+    r = beat()
+    r = trace0("beater started; first message to the MU next (ALIVE)")
+    r = declare()
+    r = log("ALIVE at" loc_ "in" mu_ || ", incarnation" inc_ || ", service address MI." || name_ || ", crypto OpenSSL (cREXX osslcrypto), runner cREXX")
+    return 0
+
+  trace0: method = .int
+    arg text = .string
+    say time("L") "START" text
+    return 0
+
+  /* ---- the MU link (GridProxy) ---- */
+  /* GridQf~send (xtp-udp): a message whose encoding is over a quarter of MAX_FRAME_BYTES (49152) goes in QFCHUNK
+     pieces of 2400 encoded bytes, each "<piece>", as the emulator sends it (GRID_QF_STRICT=1 refuses it instead) */
+  sendmu: method = .int
+    arg m = .Msg
+    g = .QGraph()
+    d = m.tograph(g)
+    enc = g.encode(d)
+    if length(enc) * 4 > 49152 then return _sendpieces(m, enc)
+    res = link_.send(mu_, muport_, g, d)
+    if left(res, 1) = "1" then return 1
+    if pos("XTP_FRAME_TOO_LARGE", res) > 0 then return _sendpieces(m, enc)
+    return 0
+
+  _sendpieces: method = .int
+    arg m = .Msg, enc = .string
+    if getenv("GRID_QF_STRICT") = "1" then do
+      say time("L") "QF TOO BIG" name_ "to" mu_ || ": a" m.get("type") "message of" length(enc) "encoded bytes; GRID_QF_STRICT=1, so it is not sent"
+      return 0
+    end
+    chunkseq_ = chunkseq_ + 1
+    id = name_ || "." || chunkseq_
+    n = (length(enc) + 2400 - 1) / 2400
+    r = log("QF TOO BIG" name_ "to" mu_ || ": a" m.get("type") "message of" length(enc) "encoded bytes is over the sender's limit; sent in" n "pieces (GRID_QF_STRICT=1 refuses it)")
+    do i = 1 to n
+      at = (i - 1) * 2400 + 1
+      piece = .Msg()
+      r = piece.set("type", "QFCHUNK")
+      r = piece.set("id", id)
+      r = piece.set("seq", i)
+      r = piece.set("n", n)
+      take = length(enc) - at + 1
+      if take > 2400 then take = 2400
+      r = piece.set("data", "<" || substr(enc, at, take) || ">")
+      g = .QGraph()
+      d = piece.tograph(g)
+      res = link_.send(mu_, muport_, g, d)
+      if left(res, 1) \= "1" then return 0
+    end
+    return 1
+
+  /* GridQf~piece: keep a piece; the whole message's encoding when the last of its set arrives, else "" */
+  _piece: method = .string
+    arg m = .Msg
+    id = m.get("id")
+    n = m.get("n")
+    s = m.get("seq")
+    npieces_ = npieces_ + 1
+    pcid_[npieces_] = id
+    pcseq_[npieces_] = s
+    x = m.get("data")
+    pcdata_[npieces_] = substr(x, 2, length(x) - 2)
+    have = 0
+    do j = 1 to npieces_
+      if pcid_[j] == id then have = have + 1
+    end
+    if have < n then return ""
+    enc = ""
+    do k = 1 to n
+      do j = 1 to npieces_
+        if pcid_[j] == id & pcseq_[j] = k then do
+          enc = enc || pcdata_[j]
+          leave
+        end
+      end
+    end
+    /* forget the set */
+    keep = 0
+    do j = 1 to npieces_
+      if pcid_[j] \== id then do
+        keep = keep + 1
+        pcid_[keep] = pcid_[j]
+        pcseq_[keep] = pcseq_[j]
+        pcdata_[keep] = pcdata_[j]
+      end
+    end
+    npieces_ = keep
+    return enc
+
+  log: method = .int
+    arg text = .string
+    m = .Msg()
+    r = m.set("type", "LOG")
+    r = m.set("who", name_)
+    r = m.set("zone", zone(name_))
+    r = m.set("text", text)
+    r = m.set("from", name_)
+    if sendmu(m) = 0 then say time("L") name_ "LOG to" mu_ "not accepted |" left(text, 80)
+    return 0
+
+  /* the beater: a BEAT every 0.5 s; an MU that has taken none for 30 s means this MI ends */
+  beat: method = .int
+    m = .Msg()
+    r = m.set("type", "BEAT")
+    r = m.set("from", name_)
+    if sendmu(m) then lastbeatok_ = nowms()
+    else if _since(lastbeatok_) >= 30000 then do
+      say time("L") name_ "MU" mu_ "has not taken a heartbeat for 30 s: this MI process ends"
+      ended_ = 1
+    end
+    return 0
+
+  declare: method = .int
+    m = .Msg()
+    r = m.set("type", "DECLARE")
+    r = m.set("from", name_)
+    r = m.set("incarnation", inc_)
+    g = .QGraph()
+    d = m.tograph(g)
+    decl = g.newdir()
+    r = g.putstr(decl, "platform", "rexxos-mi-crexx")
+    r = g.putstr(decl, "platform_version", "0.1")
+    r = g.putstr(decl, "platform_slots", "1")
+    r = g.putstr(decl, "platform_arch", "x86_64")
+    r = g.putstr(decl, "zone", zone(name_))
+    r = g.putstr(decl, "site", loc_)
+    r = g.put(d, "decl", decl)
+    res = link_.send(mu_, muport_, g, d)
+    if left(res, 1) \= "1" then say time("L") name_ "DECLARE to" mu_ "not accepted:" res
+    return 0
+
+  send: method = .int
+    arg dest = .string, m = .Msg
+    r = m.set("to", dest)
+    r = m.set("from", name_)
+    do t = 1 to 3
+      if sendmu(m) then return 1
+      r = rxplatform..sleep(200)
+    end
+    say time("L") name_ "SEND to" mu_ "failed 3 times:" m.get("type") m.get("part")
+    return 0
+
+  /* every message about a part carries the part's residency label and this MI's incarnation */
+  tell: method = .int
+    arg dest = .string, type = .string, p = .string, extra = .Msg
+    m = extra.copy()
+    r = m.set("type", type)
+    r = m.set("part", p)
+    i = _part(p)
+    if i > 0 then r = m.set("label", label_[i])
+    r = m.set("inc", inc_)
+    return send(dest, m)
+
+  publish: method = .int
+    arg service = .string, holder = .string, epoch = .int
+    k = translate(service)
+    if epoch >= liveepoch(k) then r = _svcset(k, holder, epoch)
+    m = .Msg()
+    r = m.set("type", "PUBLISH")
+    r = m.set("service", k)
+    r = m.set("name", holder)
+    r = m.set("epoch", epoch)
+    r = m.set("from", name_)
+    r = sendmu(m)
+    return 1
+
+  committed: method = .int
+    arg p = .string, epoch = .int, seq = .int
+    m = .Msg()
+    r = m.set("type", "COMMITTED")
+    r = m.set("part", p)
+    r = m.set("epoch", epoch)
+    r = m.set("seq", seq)
+    r = m.set("from", name_)
+    r = sendmu(m)
+    return 0
+
+  /* ---- the view (GridProxy): "a=z a=z" maps, svc "NAME=holder@epoch" ---- */
+  _mapget: method = .string
+    arg map = .string, key = .string
+    do w = 1 to words(map)
+      e = word(map, w)
+      at = pos("=", e)
+      if at > 0 then if left(e, at - 1) == key then return substr(e, at + 1)
+    end
+    return ""
+
+  _svcset: method = .int
+    arg k = .string, holder = .string, epoch = .int
+    out = ""
+    do w = 1 to words(v_svc_)
+      e = word(v_svc_, w)
+      at = pos("=", e)
+      if at > 0 then if left(e, at - 1) \== k then out = out e
+    end
+    v_svc_ = strip(out k || "=" || holder || "@" || epoch)
+    return 0
+
+  isalive: method = .int
+    arg n = .string
+    if n == name_ then return 1 - ended_
+    if _mapget(v_alive_, n) == "1" then return 1
+    return 0
+
+  age: method = .string
+    arg n = .string
+    a = _mapget(v_age_, n)
+    if a = "" then return "0"
+    return a
+
+  liveepoch: method = .int
+    arg service = .string
+    e = _mapget(v_svc_, translate(service))
+    if e = "" then return 0
+    parse var e . "@" ep
+    if ep = "" then return 0
+    return ep
+
+  resolve: method = .string
+    arg service = .string
+    e = _mapget(v_svc_, translate(service))
+    if e = "" then return translate(service)
+    parse var e holder "@" .
+    return holder
+
+  incarnation: method = .string
+    arg n = .string
+    return _mapget(v_inc_, n)
+
+  site: method = .string
+    arg n = .string
+    return _mapget(v_site_, n)
+
+  zone: method = .string
+    arg n = .string
+    s = site(n)
+    if s = "" then return "??"
+    return left(translate(s), 2)
+
+  zoneofsite: method = .string
+    arg s = .string
+    return left(translate(s), 2)
+
+  /* GridLabels~lawful: ANY everywhere; the table (built in, then GRID_LABELS) names each label's zones */
+  lawful: method = .int
+    arg label = .string, n = .string
+    l = translate(label)
+    if l = "ANY" then return 1
+    zs = ""
+    if l = "UK-RESIDENT" then zs = "UK"
+    if l = "FVEY" then zs = "UK US CA AU NZ"
+    if l = "EU-RESIDENT" then zs = "EU AT BE BG CY CZ DE DK EE ES FI FR GR HR HU IE IT LT LU LV MT NL PL PT RO SE SI SK"
+    rest = labels_
+    do while rest \= ""
+      parse var rest d ";" rest
+      parse var d ln "=" z
+      if translate(strip(ln)) == l then zs = translate(space(z))
+    end
+    if zs = "" then return 0
+    if wordpos(zone(n), zs) > 0 then return 1
+    return 0
+
+  viewage: method = .int
+    return _since(viewat_)
+
+  _since: method = .int
+    arg t0 = .int
+    d = nowms() - t0
+    if d < 0 then d = d + 86400000
+    return d
+
+  onview: method = .int
+    arg m = .Msg
+    viewat_ = nowms()
+    v_alive_ = m.get("alive")
+    v_age_ = m.get("age")
+    v_site_ = m.get("site")
+    if _mapget(v_site_, name_) = "" then v_site_ = v_site_ name_ || "=" || loc_
+    /* svc: name=holder@epoch; a newer local entry (our own publish in flight) is kept */
+    s = m.get("svc")
+    do w = 1 to words(s)
+      e = word(s, w)
+      parse var e a "=" z "@" ep
+      if a = "" then iterate
+      if ep >= liveepoch(a) then r = _svcset(a, z, ep)
+    end
+    v_mis_ = m.get("mis")
+    if m.has("mu") then v_mu_ = m.get("mu")
+    if m.has("members") then v_members_ = m.get("members")
+    if m.has("inc") then v_inc_ = m.get("inc")
+    return 0
+
+  /* ---- parts ---- */
+  _part: method = .int
+    arg p = .string
+    do i = 1 to np_
+      if pid_[i] == p then return i
+    end
+    return 0
+
+  _said: method = .int
+    arg i = .int, what = .string
+    if wordpos(what, said_[i]) > 0 then return 1
+    said_[i] = said_[i] what
+    return 0
+
+  /* ---- MiEmulator~handle, for plain step parts ---- */
+  handle: method = .int
+    arg m = .Msg
+    t = m.get("type")
+    p = m.get("part")
+    i = _part(p)
+    if m.has("label") then if lawful(m.get("label"), name_) = 0 then do
+      r = log("REFUSED" t p m.get("label") || ": not lawful in zone" zone(name_))
+      return 0
+    end
+    if t = "HOST" then return host(m)
+    if i = 0 then do
+      if t = "FAILED" then failedearly_ = failedearly_ p || "=" || m.get("from")
+      else if wordpos(t, "DELTA BASELINE ACK COMMIT BASELINE_ACK") = 0 then r = _notyet(t, p)
+      return 0
+    end
+    if t = "DELTA" | t = "BASELINE" then return replay(i, m)
+    if t = "ACK" then do
+      if live_[i] = 0 | down_[i] = 1 | wait_[i] \== m.get("seq") then return 0
+      if stilllive(i, m) = 0 then return 0
+      wait_[i] = ""
+      return commitack(i, m.get("seq"), m.get("from"))
+    end
+    if t = "COMMIT" then do
+      if prt_[i].acceptcommitat(m.get("seq"), m.get("epoch")) = 0 then r = log("REFUSED COMMIT" p "step" m.get("seq") "epoch" m.get("epoch") || ": FENCED or out of order")
+      return 0
+    end
+    if t = "BASELINE_ACK" then do
+      if wait_[i] == "B" then do
+        wait_[i] = ""
+        spare_[i] = 1
+        r = log("PAIRED" p "with backup" m.get("from") "(" || site(m.get("from")) || ")")
+      end
+      return 0
+    end
+    if t = "FAILED" then do
+      if live_[i] = 0 & down_[i] = 0 then do
+        down_[i] = 1
+        failed_[i] = 1
+        r = log("FAILED" p "on" m.get("from") || ": backup stands down, nothing to take over")
+      end
+      return 0
+    end
+    return _notyet(t, p)
+
+  _notyet: method = .int
+    arg t = .string, p = .string
+    return log("CREXX MI: message" t "for" p "is not handled by the cREXX MI yet; ignored")
+
+  host: method = .int
+    arg m = .Msg
+    p = m.get("part")
+    if m.get("umi") = "1" | m.get("service") = "1" | m.get("durable") = "1" then return jobfailed(p, "HOST", "93.900: this cREXX MI runs plain step parts only (no µMI, service or durable parts yet)", m.get("job"), m.get("label"), m.get("role") = "ACTIVE")
+    cls = m.get("className")
+    if cls \= "CustomerFile" then return jobfailed(p, "HOST", "93.900: class" cls "has no cREXX implementation in this MI", m.get("job"), m.get("label"), m.get("role") = "ACTIVE")
+    rows = m.get("rows")
+    if rows = "" then rows = "25"
+    job = .CustomerFile(m.get("data"), rows)
+    part = .RtoPart(p, name_, job)
+    r = part.negotiate(m.get("role"), m.get("epoch"))
+    i = _part(p)
+    if i = 0 then do
+      np_ = np_ + 1
+      i = np_
+    end
+    pid_[i] = p
+    prt_[i] = part
+    host_[i] = m.copy()
+    live_[i] = 0
+    if m.get("role") = "ACTIVE" then live_[i] = 1
+    down_[i] = 0
+    failed_[i] = 0
+    spare_[i] = live_[i]
+    if m.get("peer") = "" then spare_[i] = 0
+    wait_[i] = ""
+    sentenv_[i] = ""
+    senttype_[i] = ""
+    sentseq_[i] = ""
+    sentat_[i] = 0
+    peer_[i] = m.get("peer")
+    spareinc_[i] = m.get("spareInc")
+    label_[i] = m.get("label")
+    job_[i] = m.get("job")
+    applied_[i] = ""
+    appliedepoch_[i] = ""
+    peerfrom_[i] = ""
+    peerinc_[i] = ""
+    heldseq_[i] = ""
+    heldfrom_[i] = ""
+    said_[i] = ""
+    if live_[i] then r = log("RUNNING" p m.get("label") "(" || part.steps() "steps, cREXX" cls || "), backup" m.get("peer"))
+    else r = log("BACKUP " p m.get("label") "for" m.get("peer") "at epoch" m.get("epoch") || ", holding state, running nothing (cREXX" cls || ")")
+    fe = _mapget(failedearly_, p)
+    if live_[i] = 0 & fe \= "" then do
+      down_[i] = 1
+      failed_[i] = 1
+      r = log("FAILED" p "on" fe || ": backup stands down, nothing to take over")
+    end
+    return 0
+
+  jobfailed: method = .int
+    arg p = .string, where = .string, why = .string, job = .string, label = .string, live = .int
+    r = log("JOB ERROR" p where why)
+    i = _part(p)
+    if i > 0 then do
+      failed_[i] = 1
+      down_[i] = 1
+    end
+    if live = 0 then return 0
+    x = .Msg()
+    r = x.set("label", label)
+    r = tell(p || ".SPARE", "FAILED", p, x)
+    r = x.set("error", p where why)
+    r = x.set("seq", "0")
+    r = x.set("done", "0")
+    r = x.set("acc", "")
+    if i > 0 then do
+      r = x.set("seq", prt_[i].cidx())
+      r = x.set("epoch", prt_[i].epoch())
+    end
+    r = tell("JOB." || job, "OUT", p, x)
+    return 0
+
+  /* DELTA and BASELINE: a repeat is answered again; else admitted (rto2) and applied, or refused and said */
+  replay: method = .int
+    arg i = .int, m = .Msg
+    t = m.get("type")
+    p = pid_[i]
+    if m.get("inc") \= "" then do
+      peerfrom_[i] = m.get("from")
+      peerinc_[i] = m.get("inc")
+    end
+    acktype = "ACK"
+    if t = "BASELINE" then acktype = "BASELINE_ACK"
+    env = .RtoEnv()
+    if env.fromwire(m.get("env")) = 0 then do
+      r = log("REFUSED" t p "from" m.get("from") "epoch" m.get("epoch") || ":" env.error())
+      return 0
+    end
+    ack = .Msg()
+    if env.sequence() || "" == applied_[i] & env.epoch() || "" == appliedepoch_[i] then do
+      r = ack.set("seq", env.sequence())
+      r = tell(p || ".LIVE", acktype, p, ack)
+      return 0
+    end
+    if env.admit(p, prt_[i].epoch(), prt_[i].committedsequence(), sealkey_, "grid-emulator") = 0 then do
+      r = log("REFUSED" t p "from" m.get("from") "epoch" m.get("epoch") || ":" left(env.error(), 100))
+      return 0
+    end
+    committed = 0
+    if t = "BASELINE" then committed = 1
+    if prt_[i].applyreplay(env.value("idx"), env.value("acc"), env.value("cIdx"), env.value("cAcc"), env.sequence(), committed) then do
+      applied_[i] = env.sequence()
+      appliedepoch_[i] = env.epoch()
+      r = ack.set("seq", env.sequence())
+      r = tell(p || ".LIVE", acktype, p, ack)
+      if t = "BASELINE" then r = log("<- BASELINE" p "from" m.get("from") || ", state at step" prt_[i].cidx() || ", backup is up")
+      return 0
+    end
+    if t = "BASELINE" & env.sequence() = 0 & applied_[i] = "" then do
+      applied_[i] = "0"
+      appliedepoch_[i] = env.epoch()
+      r = ack.set("seq", "0")
+      r = tell(p || ".LIVE", acktype, p, ack)
+      r = log("<- BASELINE" p "from" m.get("from") || ", state at step 0 (as hosted), backup is up")
+      return 0
+    end
+    if t = "BASELINE" then r = log("NOT APPLIED BASELINE" p "from" m.get("from") || ": sequence" env.sequence() "epoch" env.epoch() "(holding" applied_[i] || "/" || appliedepoch_[i] || ")")
+    return 0
+
+  /* the live's ACK: commit the mirrored step, tell the backup, the audit and the job */
+  commitack: method = .int
+    arg i = .int, seq = .string, from = .string
+    p = pid_[i]
+    if prt_[i].commitmirrored(stidx_[i], stacc_[i], seq) = 0 then do
+      r = log("COMMIT REFUSED" p "step" seq)
+      return 0
+    end
+    c = .Msg()
+    r = c.set("seq", seq)
+    r = c.set("epoch", prt_[i].epoch())
+    r = tell(p || ".SPARE", "COMMIT", p, c)
+    r = committed(p, prt_[i].epoch(), seq)
+    r = out(i)
+    /* cREXX Level B: "%" is the remainder (classic Rexx "//") */
+    if seq % 25 = 0 then r = log(p "step" seq "committed, mirrored to" from)
+    return 0
+
+  /* MiEmulator~stillLive: the view no older than 2.5 s, and the table still naming this MI */
+  stilllive: method = .int
+    arg i = .int, m = .Msg
+    p = pid_[i]
+    if viewage() > 2500 then do
+      heldseq_[i] = m.get("seq")
+      heldfrom_[i] = m.get("from")
+      if _said(i, "held") = 0 then r = log("HOLD" p || ": the view is" viewage() / 1000 "s old; the ACK waits for a fresh one before any commit")
+      return 0
+    end
+    said_[i] = changestr("held", said_[i], "")
+    now = resolve(p || ".LIVE")
+    if now == name_ | now == translate(p || ".LIVE") then return 1
+    if liveepoch(p || ".LIVE") < prt_[i].epoch() then return 1
+    down_[i] = 1
+    live_[i] = 0
+    r = log("STALE AT COMMIT:" p "is now live on" now "at epoch" liveepoch(p || ".LIVE") || "; this MI does not commit and stands down at epoch" prt_[i].epoch())
+    return 0
+
+  out: method = .int
+    arg i = .int
+    d = .Msg()
+    r = d.set("seq", prt_[i].cidx())
+    r = d.set("acc", prt_[i].cacc())
+    r = d.set("done", prt_[i].finished())
+    r = d.set("epoch", prt_[i].epoch())
+    r = d.set("first", prt_[i].wavefirst())
+    r = tell("JOB." || job_[i], "OUT", pid_[i], d)
+    if prt_[i].finished() then r = log("FINISHED" pid_[i] "at step" prt_[i].cidx())
+    return 0
+
+  /* the live's step: alone it commits; with a backup the image goes out as a DELTA and waits for its ACK */
+  step: method = .int
+    arg i = .int
+    p = pid_[i]
+    r = prt_[i].proposenext()
+    if spare_[i] = 0 then do
+      r = prt_[i].commitlocal(prt_[i].proposedidx(), prt_[i].proposedacc())
+      return out(i)
+    end
+    seq = prt_[i].committedsequence() + 1
+    keys = .string[]
+    vals = .string[]
+    keys[1] = "idx"
+    vals[1] = prt_[i].proposedidx()
+    keys[2] = "acc"
+    vals[2] = prt_[i].proposedacc()
+    keys[3] = "cIdx"
+    vals[3] = prt_[i].cidx()
+    keys[4] = "cAcc"
+    vals[4] = prt_[i].cacc()
+    w = capturereplay(p, 4, keys, vals, seq, prt_[i].committedsequence(), prt_[i].epoch(), sealkey_, "grid-emulator")
+    stidx_[i] = prt_[i].proposedidx()
+    stacc_[i] = prt_[i].proposedacc()
+    wait_[i] = seq
+    sentenv_[i] = w
+    senttype_[i] = "DELTA"
+    sentseq_[i] = seq
+    sentat_[i] = nowms()
+    r = _sendimage(i)
+    if r = 0 then wait_[i] = ""
+    return 0
+
+  _sendimage: method = .int
+    arg i = .int
+    d = .Msg()
+    r = d.set("env", sentenv_[i])
+    if senttype_[i] = "DELTA" then r = d.set("seq", sentseq_[i])
+    r = d.set("epoch", prt_[i].epoch())
+    return tell(pid_[i] || ".SPARE", senttype_[i], pid_[i], d)
+
+  /* ---- placement helpers (MiEmulator~nearest, pickSpare) ---- */
+  nearest: method = .string
+    arg loc = .string, label = .string
+    out = ""
+    do pass = 1 to 3
+      do w = 1 to words(v_mis_)
+        u = word(v_mis_, w)
+        if wordpos(u, out) > 0 | wordpos(u, dead_) > 0 then iterate
+        if lawful(label, u) = 0 | isalive(u) = 0 then iterate
+        if u \== name_ then if age(u) >= 5 then iterate
+        if pass = 1 & site(u) \== loc then iterate
+        if pass = 2 & zone(u) \== zoneofsite(loc) then iterate
+        out = out u
+      end
+    end
+    return strip(out)
+
+  pickspare: method = .string
+    arg label = .string, live = .string, used = .string
+    do pass = 1 to 3
+      near = nearest(site(live), label)
+      do w = 1 to words(near)
+        u = word(near, w)
+        if u == live then iterate
+        if pass < 3 & wordpos(u, used) > 0 then iterate
+        if pass = 1 & site(u) == site(live) then iterate
+        return u
+      end
+    end
+    return ""
+
+  /* MiEmulator~respare: a new backup gets the HOST and a baseline at the committed state */
+  respare: method = .int
+    arg i = .int
+    p = pid_[i]
+    spare = pickspare(label_[i], name_, name_)
+    if spare = "" then return log("NO LAWFUL BACKUP for" p label_[i] || ": running alone until one is up")
+    peer_[i] = spare
+    spareinc_[i] = incarnation(spare)
+    r = publish(p || ".SPARE", spare, prt_[i].epoch())
+    h = host_[i].copy()
+    do k = 1 to 3
+      r = h.remove(word("to from spareInc", k))
+    end
+    r = h.set("type", "HOST")
+    r = h.set("role", "REPLAY")
+    r = h.set("peer", name_)
+    r = h.set("epoch", prt_[i].epoch())
+    r = send(spare, h)
+    keys = .string[]
+    vals = .string[]
+    keys[1] = "idx"
+    vals[1] = prt_[i].idx()
+    keys[2] = "acc"
+    vals[2] = prt_[i].acc()
+    keys[3] = "cIdx"
+    vals[3] = prt_[i].cidx()
+    keys[4] = "cAcc"
+    vals[4] = prt_[i].cacc()
+    sentenv_[i] = capturereplay(p, 4, keys, vals, prt_[i].committedsequence(), prt_[i].committedsequence(), prt_[i].epoch(), sealkey_, "grid-emulator")
+    senttype_[i] = "BASELINE"
+    sentseq_[i] = ""
+    sentat_[i] = nowms()
+    wait_[i] = "B"
+    r = _sendimage(i)
+    return log("NEW BACKUP for" p "on" spare "(" || site(spare) || "), baseline sent at step" prt_[i].cidx())
+
+  /* ---- MiEmulator~quorum and ~beat (the failure detector) ---- */
+  quorum: method = .string
+    n = words(v_members_)
+    q = n / 2 + 1
+    if getenv("GRID_NEGATIVE_CONTROL") = "no-quorum" then return n q n
+    k = 0
+    do w = 1 to n
+      mm = word(v_members_, w)
+      if mm == mu_ then k = k + 1
+      else if age("MU:" || mm) < 3 then k = k + 1
+    end
+    return k q n
+
+  detect: method = .int
+    qq = quorum()
+    parse var qq seenn quorumn alln
+    if seenn < quorumn & minority_ = 0 then do
+      minority_ = 1
+      r = log("QUORUM LOST: sees" seenn "of" alln "MUs (a majority is" quorumn || "); live parts hold, no new backup, no takeover")
+    end
+    else if seenn >= quorumn & minority_ = 1 then do
+      minority_ = 0
+      r = log("QUORUM BACK: sees" seenn "of" alln "MUs")
+    end
+    do i = 1 to np_
+      p = pid_[i]
+      now = resolve(p || ".LIVE")
+      if live_[i] = 1 & down_[i] = 0 & now \== name_ & now \== translate(p || ".LIVE") & liveepoch(p || ".LIVE") >= prt_[i].epoch() then do
+        down_[i] = 1
+        live_[i] = 0
+        r = log("STALE:" p "is now live on" now || "; this MI stands down at epoch" prt_[i].epoch())
+      end
+    end
+    do w = 1 to words(v_mis_)
+      u = word(v_mis_, w)
+      if u == name_ then iterate
+      do i = 1 to np_
+        if peer_[i] \== u | down_[i] = 1 | live_[i] = 0 | spareinc_[i] = "" then iterate
+        if incarnation(u) == spareinc_[i] then iterate
+        r = log(pid_[i] "lost its backup" u || ": it came back as incarnation" incarnation(u) || ", which holds nothing (the HOST went to incarnation" spareinc_[i] || ")")
+        spare_[i] = 0
+        wait_[i] = ""
+        spareinc_[i] = ""
+        if minority_ = 0 then r = respare(i)
+      end
+      a = age(u)
+      if a < 5 then do
+        if wordpos(u, dead_) > 0 then do
+          dead_ = strip(changestr(" " || u || " ", " " || dead_ || " ", " "))
+          r = log("SEES" u "again")
+        end
+        iterate
+      end
+      if wordpos(u, dead_) > 0 then iterate
+      dead_ = strip(dead_ u)
+      r = log("NO HEARTBEAT from" u "for" format(a, , 1) || "s: down")
+      do i = 1 to np_
+        if peer_[i] \== u | down_[i] = 1 | live_[i] = 0 then iterate
+        r = log(pid_[i] "lost its backup" u)
+        spare_[i] = 0
+        wait_[i] = ""
+        if minority_ = 0 then r = respare(i)
+      end
+    end
+    /* a backup takes over when the live's MI is down (or reborn empty), only if it is the current backup */
+    do i = 1 to np_
+      if live_[i] = 1 | down_[i] = 1 | failed_[i] = 1 then iterate
+      p = pid_[i]
+      holder = resolve(p || ".LIVE")
+      if holder == name_ | holder == translate(p || ".LIVE") then iterate
+      reborn = 0
+      if wordpos(holder, dead_) = 0 & peerfrom_[i] == holder & peerinc_[i] \= "" then if incarnation(holder) \== peerinc_[i] then reborn = 1
+      if wordpos(holder, dead_) = 0 & reborn = 0 then iterate
+      if reborn then if _said(i, "reborn:" || holder || "#" || incarnation(holder)) = 0 then r = log("LIVE GONE" p || ": the live" holder "came back as incarnation" incarnation(holder) || ", which holds nothing (this backup mirrored incarnation" peerinc_[i] || ")")
+      if minority_ then do
+        if _said(i, "minority:" || holder) = 0 then r = log("NOT PROMOTED" p || ": the live" holder "is down, but this MI is in a minority")
+        iterate
+      end
+      if resolve(p || ".SPARE") \== name_ then do
+        if _said(i, "notspare:" || holder) = 0 then r = log("NOT PROMOTED" p || ": the live" holder "is down, but the current backup is" resolve(p || ".SPARE") || ", not this MI")
+        iterate
+      end
+      e = prt_[i].epoch() + 1
+      if prt_[i].promote(e) = 0 then iterate
+      r = publish(p || ".LIVE", name_, e)
+      live_[i] = 1
+      wait_[i] = ""
+      r = log("PROMOTED: now RUNNING" p "at epoch" e "from committed step" prt_[i].cidx() "(cREXX MI)")
+      if prt_[i].cidx() > 0 then r = out(i)
+      spare_[i] = 0
+      wait_[i] = ""
+      r = respare(i)
+    end
+    return 0
+
+  /* ---- the loop (MiEmulator~start) ---- */
+  run: method = .int
+    lastbeat = nowms()
+    lastdetect = nowms()
+    do while ended_ = 0
+      /* serve what has arrived (Queue Fabric receiver), then handle the INBOX */
+      do k = 1 to 20
+        if link_.serveone(20) = 0 then leave
+      end
+      do forever
+        text = link_.recv()
+        if text = "" then leave
+        g = .QGraph()
+        root = g.decode(text)
+        st = g.statenode(root)
+        pl = g.get(st, "payload")
+        m = .Msg()
+        r = m.fromgraph(g, pl)
+        if m.get("type") = "QFCHUNK" then do
+          whole = _piece(m)
+          if whole = "" then iterate
+          g2 = .QGraph()
+          root2 = g2.decode(whole)
+          m = .Msg()
+          r = m.fromgraph(g2, root2)
+        end
+        if m.get("type") = "VIEW" then r = onview(m)
+        else r = handle(m)
+      end
+      /* an ACK held for a fresh view goes on once there is one */
+      do i = 1 to np_
+        if heldseq_[i] \= "" & viewage() <= 2500 then do
+          am = .Msg()
+          r = am.set("type", "ACK")
+          r = am.set("part", pid_[i])
+          r = am.set("seq", heldseq_[i])
+          r = am.set("from", heldfrom_[i])
+          heldseq_[i] = ""
+          r = handle(am)
+        end
+      end
+      do i = 1 to np_
+        if live_[i] = 1 & down_[i] = 0 & wait_[i] = "" & prt_[i].finished() = 0 & minority_ = 0 then r = step(i)
+        else if live_[i] = 1 & down_[i] = 0 & wait_[i] \= "" & sentat_[i] > 0 then if _since(sentat_[i]) >= 3000 then do
+          sentat_[i] = nowms()
+          r = _sendimage(i)
+        end
+      end
+      if _since(lastbeat) >= 500 then do
+        lastbeat = nowms()
+        r = beat()
+      end
+      if _since(lastdetect) >= 250 then do
+        lastdetect = nowms()
+        r = detect()
+      end
+    end
+    say time("L") "START MU gone: this MI process ends"
+    r = link_.close()
+    return 3
+
+main: procedure = .int
+  arg args = .string[]
+  dir = strip(args[5], "B", "'")
+  mi = .MiRunner(args[1], args[2], args[3], args[4], dir, args[6] * 1)
+  r = mi.start()
+  return mi.run()
