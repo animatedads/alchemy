@@ -1,0 +1,17 @@
+# Synthetic terminal evidence and emulator checkpoint handling.
+MU MU-LON uk-london
+MU MU-MAN uk-manchester
+MU MU-NYC us-newyork
+MI MI1 MU-LON
+MI MI2 MU-MAN
+MI MI3 MU-NYC
+LINK MU-LON MU-MAN
+LINK MU-LON MU-NYC
+LINK MU-MAN MU-NYC
+JOB J1 uk-london TerminalEstateJob.cls TerminalEstateJob input.txt UK-RESIDENT 1 2 grant=S3270Reference.cls,TN3270Snapshot.cls,TerminalEmulatorJournal.cls
+AT J1.P1 3 KILL @live
+TIMEOUT 180
+EXPECT PASS J1 UK-RESIDENT
+EXPECT AUDIT UK-RESIDENT items on non-UK MIs: 0
+EXPECT-NOT FAIL
+EXPECT-NOT COMMIT REFUSED
