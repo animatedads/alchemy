@@ -1,0 +1,81 @@
+PASS       rp-python3      full_nodes 
+PASS       rp-python3      hello_math 
+PASS       rp-python3      call_in_if 
+PASS       rp-python3      safe_subset_world 
+PASS       rp-python3      safe_subset_claude 
+PASS       rp-python3      literals_beta 
+PASS       rp-python3      literals_gamma 
+PASS       rp-python3      lifted_class 
+PASS       rp-python3      lifted_lists 
+ROUTE rp-python3 9/9
+PASS       rp-oorexx       full_nodes 
+PASS       rp-oorexx       hello_math 
+PASS       rp-oorexx       call_in_if 
+PASS       rp-oorexx       safe_subset_world 
+PASS       rp-oorexx       safe_subset_claude 
+PASS       rp-oorexx       literals_beta 
+PASS       rp-oorexx       literals_gamma 
+PASS       rp-oorexx       lifted_class 
+PASS       rp-oorexx       lifted_lists 
+ROUTE rp-oorexx 9/9
+WRONG      rp-python3-lega full_nodes got 6 lines, wanted 10; line 3 got [item=a                                  ] wanted [i=0]
+RUN_FAIL   rp-python3-lega hello_math rc=1 NameError: name 'hello' is not defined. Did you mean: 'help'?                                                           
+WRONG      rp-python3-lega call_in_if got 0 lines, wanted 1; line 1 got [                                        ] wanted [call-in-if: pass]
+WRONG      rp-python3-lega safe_subset_world got 3 lines, wanted 8; line 2 got [item=a                                  ] wanted [i=0]
+WRONG      rp-python3-lega safe_subset_claude got 4 lines, wanted 9; line 2 got [item=a                                  ] wanted [i=0]
+PASS       rp-python3-lega literals_beta 
+WRONG      rp-python3-lega literals_gamma got 7 lines, wanted 8; line 7 got [twice=gammagamma!                       ] wanted [not member]
+RUN_FAIL   rp-python3-lega lifted_class rc=1 SyntaxError: invalid syntax                                                                                             
+RUN_FAIL   rp-python3-lega lifted_lists rc=1 TypeError: 'NoneType' object is not subscriptable                                                                       
+ROUTE rp-python3-legacy 1/9
+PASS       pc-python3      full_nodes 
+PASS       pc-python3      hello_math 
+PASS       pc-python3      call_in_if 
+PASS       pc-python3      safe_subset_world 
+PASS       pc-python3      safe_subset_claude 
+PASS       pc-python3      literals_beta 
+PASS       pc-python3      literals_gamma 
+PASS       pc-python3      lifted_class 
+PASS       pc-python3      lifted_lists 
+ROUTE pc-python3 9/9
+PASS       pc-oorexx       full_nodes 
+PASS       pc-oorexx       hello_math 
+PASS       pc-oorexx       call_in_if 
+PASS       pc-oorexx       safe_subset_world 
+PASS       pc-oorexx       safe_subset_claude 
+PASS       pc-oorexx       literals_beta 
+PASS       pc-oorexx       literals_gamma 
+PASS       pc-oorexx       lifted_class 
+PASS       pc-oorexx       lifted_lists 
+ROUTE pc-oorexx 9/9
+PASS       pc-classicrexx  full_nodes 
+PASS       pc-classicrexx  hello_math 
+PASS       pc-classicrexx  call_in_if 
+PASS       pc-classicrexx  safe_subset_world 
+PASS       pc-classicrexx  safe_subset_claude 
+PASS       pc-classicrexx  literals_beta 
+PASS       pc-classicrexx  literals_gamma 
+PASS       pc-classicrexx  lifted_class (refused as required)
+PASS       pc-classicrexx  lifted_lists (refused as required)
+ROUTE pc-classicrexx 9/9
+WRONG      pc-bash         full_nodes got 0 lines, wanted 10; line 1 got [                                        ] wanted [hello world]
+WRONG      pc-bash         hello_math got 0 lines, wanted 5; line 1 got [                                        ] wanted [hello world]
+WRONG      pc-bash         call_in_if got 0 lines, wanted 1; line 1 got [                                        ] wanted [call-in-if: pass]
+WRONG      pc-bash         safe_subset_world got 0 lines, wanted 8; line 1 got [                                        ] wanted [hello world]
+WRONG      pc-bash         safe_subset_claude got 0 lines, wanted 9; line 1 got [                                        ] wanted [hello Claude]
+WRONG      pc-bash         literals_beta got 0 lines, wanted 8; line 1 got [                                        ] wanted [true ok]
+WRONG      pc-bash         literals_gamma got 0 lines, wanted 8; line 1 got [                                        ] wanted [true ok]
+WRONG      pc-bash         lifted_class got 0 lines, wanted 2; line 1 got [                                        ] wanted [hits=6]
+WRONG      pc-bash         lifted_lists got 0 lines, wanted 6; line 1 got [                                        ] wanted [[0, 1, 4, 9, 16]]
+ROUTE pc-bash 0/9
+RUN_FAIL   pc-c            full_nodes rc=1       |                   ~~~~~~~~~~~~~~~~~~~~~~~^~~                                                                    
+RUN_FAIL   pc-c            hello_math rc=1       |                                             ~~~~~~~~~~~~^                                                       
+RUN_FAIL   pc-c            call_in_if rc=1       |                                             ~~~~~~~~~~~~^                                                       
+PASS       pc-c            safe_subset_world 
+PASS       pc-c            safe_subset_claude 
+WRONG      pc-c            literals_beta got 8 lines, wanted 8; line 6 got [                                        ] wanted [v]
+WRONG      pc-c            literals_gamma got 8 lines, wanted 8; line 6 got [                                        ] wanted [v]
+RUN_FAIL   pc-c            lifted_class rc=1 _plan42_tmp/conformance/pc-c_lifted_class.c:84:5: note: each undeclared identifier is reported only once for each functi
+GEN_FAIL   pc-c            lifted_lists rc=1 RecursionError: maximum recursion depth exceeded                                                                        
+ROUTE pc-c 2/9
+PASS plan42 conformance: required routes rp-python3 rp-oorexx pc-python3 pc-oorexx pc-classicrexx
