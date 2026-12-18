@@ -1,0 +1,118 @@
+ok    fence: fenced and closed
+ok    fence: code between the fences only, ending in a newline
+ok    fence: cut-off block is fenced, not closed
+ok    fence: no fence answers the whole text
+ok    module name: 100-doors -> T_100_doors (T_100_doors)
+ok    module name: slash and space become _ (Hello_world_Text)
+ok    brackets: balanced text answers empty
+ok    brackets: brackets inside strings are ignored
+ok    brackets: escaped quote stays inside the string
+ok    brackets: } closing a [ found by line and column (line 1 column 10: '}' closes the '[' opened at line 1 column 6; one closing bracket too many, or one missing, in the lines just before it)
+ok    brackets: unclosed [ reported (the text ends with 2 bracket(s) still open; the innermost is '[' opened at line 2 column 5)
+ok    brackets: extra } reported (line 1 column 3: '}' has nothing open to close)
+ok    fcMkDirs: nested folders created
+ok    fcMkDirs: existing folder is fine
+ok    scan: 4 tasks with a statement (NoStatement skipped), got 4
+ok    scan: sorted by id
+ok    scan: url from 00-META.yaml
+  run1| 20261218T13:37:02.067277 [INFO] RUN: free-coder rosetta 0.1-dev7 tasks 4 stages plan42,validate,python,unittest out /tmp/fc_rosetta_test_910483/out
+  run1| 20261218T13:37:02.067420 [INFO] RUN: hashes: crypto Foreign Runtime (OpenSSL libcrypto)
+  run1| 20261218T13:37:02.118188 [INFO] RUN: 1/4 Alpha-Task plan42 917 bytes json=1 out 320 stop end_turn cache_read 900 36ms
+  run1| 20261218T13:37:02.172621 [INFO] RUN: 1/4 Alpha-Task plan42c validate rc 0 python3 native python.plan42c.py 58 bytes
+  run1| 20261218T13:37:02.208125 [INFO] RUN: 1/4 Alpha-Task python 89 bytes out 60
+  run1| 20261218T13:37:02.226507 [INFO] RUN: 1/4 Alpha-Task unittest 173 bytes out 70
+  run1| 20261218T13:37:02.258673 [INFO] RUN: 2/4 Beta-Task plan42 50 bytes json=0 out 320 stop end_turn cache_read 900 27ms
+  run1| 20261218T13:37:02.258968 [INFO] RUN: 2/4 Beta-Task plan42 repair: no bracket mismatch found; the text is not one JSON object
+  run1| 20261218T13:37:02.292378 [INFO] RUN: 2/4 Beta-Task plan42 repair 50 bytes json=0 out 320 stop end_turn cache_read 900 32ms
+  run1| 20261218T13:37:02.323137 [INFO] RUN: 3/4 Delta-Task plan42 803 bytes json=0 out 340 stop end_turn cache_read 900 25ms
+  run1| 20261218T13:37:02.324565 [INFO] RUN: 3/4 Delta-Task plan42 repair: line 47 column 8: '}' closes the '[' opened at line 26 column 14; one closing bracket too many, or one missing, in the lines just before it
+  run1| 20261218T13:37:02.353146 [INFO] RUN: 3/4 Delta-Task plan42 repair 802 bytes json=1 out 330 stop end_turn cache_read 900 26ms
+  run1| 20261218T13:37:02.393690 [INFO] RUN: 3/4 Delta-Task plan42c validate rc 0 python3 native python.plan42c.py 58 bytes
+  run1| 20261218T13:37:02.413994 [INFO] RUN: 3/4 Delta-Task python 89 bytes out 60
+  run1| 20261218T13:37:02.431715 [INFO] RUN: 3/4 Delta-Task unittest 173 bytes out 70
+  run1| 20261218T13:37:02.475793 [WARN] RUN: 4/4 Gamma-Task haiku attempt 1 failed: AI_ANTHROPIC_OVERLOADED_ERROR fixture busy
+  run1| 20261218T13:37:02.506815 [INFO] RUN: 4/4 Gamma-Task plan42 609 bytes json=1 out 320 stop end_turn cache_read 900 67ms
+  run1| 20261218T13:37:02.549312 [INFO] RUN: 4/4 Gamma-Task plan42c validate rc 4 python3 unresolved python.plan42c.py 58 bytes
+  run1| 20261218T13:37:02.567340 [INFO] RUN: 4/4 Gamma-Task python 89 bytes out 60
+  run1| 20261218T13:37:02.583087 [INFO] RUN: 4/4 Gamma-Task unittest 173 bytes out 70
+  run1| 20261218T13:37:02.622927 [INFO] RUN: index.jsonl records 4
+  run1| 20261218T13:37:02.623135 [INFO] RUN: totals  cost_usd=0.001119 haiku_cache_read=5400 haiku_cache_write=0 haiku_in=900 haiku_out=1950 invalid=1 plan42_failed=0 plan42_kept=0 plan42_not_json=2 plan42_repair_failed=0 plan42_repair_not_json=1 plan42_repaired=1 plan42_written=4 python_failed=0 python_kept=0 python_skipped=1 python_too_long=0 python_written=3 tasks=4 unittest_failed=0 unittest_kept=0 unittest_skipped=1 unittest_too_long=0 unittest_written=3 valid=2 validated=3
+ok    run 1: exit 0 (rc 0)
+ok    run 1: 7 Anthropic calls (Gamma retried once, Beta and Delta repaired once) + 3 python + 3 unittest bridge calls, got 13
+ok    run 1: Delta's repair request carries the bracket diagnosis (line 47 column 8)
+ok    alpha: plan42.json stored
+ok    alpha: plan42.json parses, module Alpha_Task
+ok    alpha: python.py stored with def main()
+ok    alpha: python.py has no fence lines
+ok    alpha record: url
+ok    alpha record: statement sha256
+ok    alpha record: Haiku cache-read tokens
+ok    alpha record: Haiku cost
+ok    alpha record: bridge output tokens
+ok    alpha record: plan42 sha256
+ok    alpha record: python sha256
+ok    alpha record: plan42c --validate rc 0
+ok    alpha record: python3 compatibility native
+ok    alpha: plan42c's own Python kept as python.plan42c.py
+ok    alpha record: plan42c Python sha256
+ok    alpha record: Haiku wall time measured here
+ok    alpha record: unittest output tokens
+ok    alpha record: unittest marked stored, not run
+ok    alpha: test_python.py stored
+ok    alpha: test_python.py has no fence lines
+ok    beta: prose reply is not stored as plan42.json
+ok    beta: prose reply kept as plan42.reply.txt
+ok    beta: repair reply kept as plan42.repair.reply.txt
+ok    beta: no python without a JSON plan42
+ok    beta record: repair tried, still not JSON
+ok    beta record: repair call recorded
+ok    delta: repaired spec stored as plan42.json
+ok    delta: repaired plan42.json parses, module Delta_Task
+ok    delta: broken first reply kept as plan42.reply.txt
+ok    delta: repair reply kept
+ok    delta record: plan42_repaired true
+ok    delta record: repair problem by line and column
+ok    delta record: unrepaired spec's sha256 kept
+ok    delta record: plan42 sha256 is the repaired spec's
+ok    delta: python.py from the repaired spec
+ok    gamma: overloaded once, retried, attempts 2
+ok    gamma: python.py stored after the retry
+ok    gamma: invented op -> plan42c --validate rc 4
+ok    gamma: python3 compatibility unresolved
+ok    gamma: unknown op kept in plan42.validate.txt (needs-node census)
+ok    index.jsonl: 4 records, got 4
+ok    run.log written
+ok    hashing through the Foreign Runtime (Tom's rule: native ooRexx is fallover only)
+ok    no output file (run.log included) holds the key
+ok    no output file holds statement text
+ok    run 2: exit 0
+ok    run 2: resumed, no new calls; Beta's failed repair is not asked again (calls 13)
+ok    stages=plan42 only=Alpha-Task: exit 0
+ok    stages=plan42: plan42 written
+ok    stages=plan42: no python
+ok    stages=plan42: no validate (and no plan42c given)
+ok    stages=plan42: no unittest
+ok    only=Alpha-Task: Beta untouched
+ok    gate: exit 0 (a skip is not a failure)
+ok    gate: only the Haiku call, no bridge call (new calls 1)
+ok    gate: no python.py
+ok    gate: record says skipped too_long
+ok    gate: estimated prompt tokens recorded
+ok    repairs=0: exit 0
+ok    repairs=0: broken reply not stored as plan42.json
+ok    repairs=0: no repair asked
+ok    resume: one fresh write, then one repair (new calls 2)
+ok    resume: the second call is a repair, not a fresh write
+ok    resume: repaired plan42.json stored
+ok    FCROSETTABUILD module_version/module_lastChanged
+ok    FCROSETTATASK module_version/module_lastChanged
+ok    FCROSETTATASKS module_version/module_lastChanged
+ok    FCFENCE module_version/module_lastChanged
+ok    FCJSONBRACKETS module_version/module_lastChanged
+ok    FCPLAN42WRITER module_version/module_lastChanged
+ok    FCPYTHONLOWERER module_version/module_lastChanged
+ok    FCTESTWRITER module_version/module_lastChanged
+ok    FCPLAN42CHECK module_version/module_lastChanged
+ok    FCSTORE module_version/module_lastChanged
+ok    FCROSETTARUN module_version/module_lastChanged
+PASS fc_rosetta: 95 checks
