@@ -1,0 +1,169 @@
+{
+ "schema": "plan42.conformance.cases/1",
+ "note": "Expected outputs are the Plan42 semantics of each spec, checked by hand against the spec (Claude (Opus 5.5), 18 Dec 2026). Lines starting [plan42] are runner banners and are ignored.",
+ "cases": [
+  {
+   "id": "full_nodes",
+   "spec": "examples/full_nodes.plan42.json",
+   "args": [
+    [
+     "name",
+     "world"
+    ]
+   ],
+   "expected": [
+    "hello world",
+    "logic preserved",
+    "i=0",
+    "i=1",
+    "i=2",
+    "item=a",
+    "item=c",
+    "alpha",
+    "in ok",
+    "matched"
+   ]
+  },
+  {
+   "id": "hello_math",
+   "spec": "examples/hello_math.plan42.json",
+   "args": [
+    [
+     "name",
+     "world"
+    ]
+   ],
+   "expected": [
+    "hello world",
+    "logic preserved",
+    "item=a",
+    "item=b",
+    "item=c"
+   ]
+  },
+  {
+   "id": "call_in_if",
+   "spec": "tests/regression_call_in_if.plan42.json",
+   "args": [
+    [
+     "n",
+     "21"
+    ]
+   ],
+   "expected": [
+    "call-in-if: pass"
+   ]
+  },
+  {
+   "id": "safe_subset_world",
+   "spec": "examples/safe_subset.plan42.json",
+   "args": [
+    [
+     "name",
+     "world"
+    ]
+   ],
+   "expected": [
+    "hello world",
+    "i=0",
+    "i=1",
+    "i=2",
+    "item=a",
+    "item=c",
+    "logic preserved",
+    "matched default"
+   ]
+  },
+  {
+   "id": "safe_subset_claude",
+   "spec": "examples/safe_subset.plan42.json",
+   "args": [
+    [
+     "name",
+     "Claude"
+    ]
+   ],
+   "expected": [
+    "hello Claude",
+    "i=0",
+    "i=1",
+    "i=2",
+    "item=a",
+    "item=c",
+    "logic preserved",
+    "in ok",
+    "matched Claude"
+   ]
+  },
+  {
+   "id": "literals_beta",
+   "spec": "tests/conformance/literals.plan42.json",
+   "args": [
+    [
+     "word",
+     "beta"
+    ]
+   ],
+   "expected": [
+    "true ok",
+    "false ok",
+    "line one",
+    "line two",
+    "say \"quoted\" and 'single'",
+    "v",
+    "member",
+    "twice=betabeta!"
+   ]
+  },
+  {
+   "id": "literals_gamma",
+   "spec": "tests/conformance/literals.plan42.json",
+   "args": [
+    [
+     "word",
+     "gamma"
+    ]
+   ],
+   "expected": [
+    "true ok",
+    "false ok",
+    "line one",
+    "line two",
+    "say \"quoted\" and 'single'",
+    "v",
+    "not member",
+    "twice=gammagamma!"
+   ]
+  },
+  {
+   "id": "lifted_class",
+   "spec": "examples/py_counter.plan42.json",
+   "args": [],
+   "expected": [
+    "hits=6",
+    "7"
+   ],
+   "note": "examples/py_counter.plan42.json is py2plan42's lift of tests/frontend/py_counter.py; Classic Rexx has no objects, so that route must refuse loudly (p42_unresolved_impl), never run",
+   "refused_by": [
+    "pc-classicrexx"
+   ]
+  },
+  {
+   "id": "lifted_lists",
+   "spec": "examples/py_lists.plan42.json",
+   "args": [],
+   "expected": [
+    "[0, 1, 4, 9, 16]",
+    "0..16 middle=[1, 4, 9] count=5",
+    "alpha",
+    "gamma",
+    "True",
+    "at"
+   ],
+   "note": "py2plan42's lift of tests/frontend/py_lists.py: lists built the way a rewrite model emits them (loop + append), 0-based and negative index, slices, index assignment, iteration, substring in, list and boolean printing. Classic Rexx keeps lists as words and has no method calls, so it must refuse loudly",
+   "refused_by": [
+    "pc-classicrexx"
+   ]
+  }
+ ]
+}
