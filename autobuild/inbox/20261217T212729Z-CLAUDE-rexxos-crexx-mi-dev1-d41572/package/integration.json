@@ -1,0 +1,30 @@
+{
+  "schema": "alchemy.autobuild.integration/0.3",
+  "package": {
+    "name": "rexxos_crexx_mi",
+    "version": "0.1-dev1",
+    "kind": "native"
+  },
+  "working_directory": ".",
+  "tests": [
+    {
+      "name": "crexx-mi-frozen-cdeee3f-seal-standby-both-ways",
+      "argv": [
+        "bash",
+        "tests/run_autobuild.sh"
+      ],
+      "timeout_seconds": 1800,
+      "environment": {
+        "set": {
+          "REPO_ROOT": "${REPO_ROOT}"
+        }
+      }
+    }
+  ],
+  "publish": {
+    "tree": {
+      "source": ".",
+      "path": "packages/rexxos_crexx_mi_v0.1-dev1"
+    }
+  }
+}

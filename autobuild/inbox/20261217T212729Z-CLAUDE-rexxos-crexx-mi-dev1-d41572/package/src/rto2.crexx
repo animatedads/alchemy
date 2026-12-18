@@ -1,0 +1,247 @@
+/* rto2.crexx -- RTO2 replay images for the cREXX MI, matched to alchemy_rto_core v0.1-dev6 (AlchemyRTO.cls):
+     capturereplay  AlchemyRTO~captureReplay + AlchemyRTOEnvelope~toWire: the wire JSON (sorted keys, whole numbers
+                    bare, "/" written "\/", as ooRexx json.cls writes it), digest = SHA-512 over the canonical text
+                    (alchemy.rto.digest/2: length-prefixed, keys sorted, the epoch covered), seal = HMAC-SHA-512 of
+                    the digest under the shared key (AlchemyRTOHmacSealer, key id grid-emulator)
+     RtoEnv         AlchemyRTOEnvelope~fromWire, then admit: AlchemyRTO~admitReplay's checks in its order, each
+                    refusal a code as ooRexx's SYNTAX 93.900 text starts: RTO_FENCED RTO_SCHEMA RTO_SEQUENCE
+                    RTO_WRONG_TARGET RTO_STALE RTO_DIGEST RTO_SEAL
+   The state is a flat map of strings (ClusterPart's idx acc cIdx cAcc), kept as parallel arrays in key order.
+   Architecture: Tom Dyer.  RTO2 core: ChatGPT (dev3) and Claude (dev4-dev6).  This module: Claude (Opus 5.5), 17 Dec 2026. */
+options levelb
+namespace rto2 expose RtoEnv capturereplay canonical jsonstr sortkeys
+import rxfnsb
+import rxjson
+import ossl
+
+/* sort keys[1..n] with vals alongside (insertion sort; the state has four keys) */
+sortkeys: procedure = .int
+  arg n = .int, expose keys = .string[], expose vals = .string[]
+  do i = 2 to n
+    k = keys[i]
+    v = vals[i]
+    j = i - 1
+    do while j >= 1
+      if keys[j] <<= k then leave
+      keys[j + 1] = keys[j]
+      vals[j + 1] = vals[j]
+      j = j - 1
+    end
+    keys[j + 1] = k
+    vals[j + 1] = v
+  end
+  return 0
+
+_s: procedure = .string
+  arg v = .string
+  return "s" || binlength(v as .binary) || ":" || v || ";"
+
+/* AlchemyRTOEnvelope~canonicalText for one root whose state is a flat map; keys already sorted */
+canonical: procedure = .string
+  arg root = .string, seq = .string, cseq = .string, epoch = .string, n = .int, keys = .string[], vals = .string[]
+  inner = "d" || n || "{"
+  do i = 1 to n
+    inner = inner || _s(keys[i]) || _s(vals[i])
+  end
+  inner = inner || "}"
+  return "alchemy.rto.digest/2" || "0a"x || _s("alchemy.rto/0.1") || _s(root) || _s(seq) || _s(cseq) || _s(epoch) || "d1{" || _s(root) || inner || "}" || "d0{}"
+
+/* a value as ooRexx json.cls writes it: a whole number bare, anything else a string */
+jsonstr: procedure = .string
+  arg v = .string
+  if v \= "" then if verify(v, "0123456789") = 0 then if left(v, 1) \= "0" | v = "0" then return v
+  out = '"'
+  do i = 1 to length(v)
+    c = substr(v, i, 1)
+    if c = '"' then out = out || '\"'
+    else if c = "\" then out = out || "\\"
+    else if c = "/" then out = out || "\/"
+    else if c = "0a"x then out = out || "\n"
+    else if c = "0d"x then out = out || "\r"
+    else if c = "09"x then out = out || "\t"
+    else out = out || c
+  end
+  return out || '"'
+
+/* AlchemyRTO~captureReplay(app, state, sequence, committedSequence, sealer)~toWire */
+capturereplay: procedure = .string
+  arg root = .string, n = .int, keys = .string[], vals = .string[], seq = .int, cseq = .int, epoch = .int, sealkeyhex = .string, sealkeyid = .string
+  rc = sortkeys(n, keys, vals)
+  canon = canonical(root, seq || "", cseq || "", epoch || "", n, keys, vals)
+  digest = ossl..sha512hex(canon as .binary)
+  seal = ""
+  alg = ""
+  kid = ""
+  if sealkeyhex \= "" then do
+    seal = ossl..hmacsha512hex(sealkeyhex, digest as .binary)
+    alg = "HMAC-SHA-512"
+    kid = sealkeyid
+  end
+  st = "{"
+  do i = 1 to n
+    if i > 1 then st = st || ","
+    st = st || jsonstr(keys[i]) || ":" || jsonstr(vals[i])
+  end
+  st = st || "}"
+  w = '{"committedSequence":' || cseq || ',"digest":' || jsonstr(digest) || ',"epoch":' || epoch || ',"externals":{},"objects":{' || jsonstr(root) || ":" || st || '},"root":' || jsonstr(root)
+  w = w || ',"schema":' || jsonstr("alchemy.rto/0.1") || ',"seal":' || jsonstr(seal) || ',"sealAlgorithm":' || jsonstr(alg) || ',"sealKeyId":' || jsonstr(kid) || ',"sequence":' || seq || "}"
+  return w
+
+/* an envelope that arrived: fromWire, then admit */
+RtoEnv: class
+schema_ = .string
+root_ = .string
+seq_ = .string
+cseq_ = .string
+epoch_ = .string
+digest_ = .string
+seal_ = .string
+kid_ = .string
+alg_ = .string
+nkeys_ = .int
+keys_ = .string[]
+vals_ = .string[]
+nroots_ = .int
+error_ = .string
+
+  *: factory
+    nkeys_ = 0
+    nroots_ = 0
+    error_ = ""
+    return
+
+  _get: method = .string
+    arg doc = .jsondocument, parent = .int, name = .string
+    node = doc.member(parent, name)
+    if node <= 0 then return ""
+    return doc.node_get(node)
+
+  /* AlchemyRTOEnvelope~fromWire; 0 when the text is not an envelope */
+  fromwire: method = .int
+    arg text = .string
+    doc = .jsondocument(text)
+    if doc.valid() = 0 then do
+      error_ = "RTO_SCHEMA: the wire text is not an envelope"
+      return 0
+    end
+    top = doc.root()
+    if doc.node_type(top) \= "object" then do
+      error_ = "RTO_SCHEMA: the wire text is not an envelope"
+      return 0
+    end
+    schema_ = _get(doc, top, "schema")
+    root_ = _get(doc, top, "root")
+    seq_ = _get(doc, top, "sequence")
+    cseq_ = _get(doc, top, "committedSequence")
+    epoch_ = _get(doc, top, "epoch")
+    digest_ = _get(doc, top, "digest")
+    seal_ = _get(doc, top, "seal")
+    kid_ = _get(doc, top, "sealKeyId")
+    alg_ = _get(doc, top, "sealAlgorithm")
+    objs = doc.member(top, "objects")
+    nroots_ = 0
+    nkeys_ = 0
+    if objs > 0 then do
+      ids = .int[]
+      nroots_ = doc.children(objs, ids)
+      st = doc.member(objs, root_)
+      if st > 0 then do
+        kids = .int[]
+        nk = doc.children(st, kids)
+        do i = 1 to nk
+          nkeys_ = nkeys_ + 1
+          keys_[nkeys_] = doc.node_name(kids[i])
+          vals_[nkeys_] = doc.node_get(kids[i])
+        end
+      end
+    end
+    rc = sortkeys(nkeys_, keys_, vals_)
+    return 1
+
+  _whole: method = .int
+    arg v = .string
+    if v = "" then return 0
+    if verify(v, "0123456789") \= 0 then return 0
+    return 1
+
+  /* AlchemyRTO~admitReplay(env, app, verifier): 1 admitted, else 0 and error() says why */
+  admit: method = .int
+    arg identity = .string, appepoch = .int, appcommitted = .int, sealkeyhex = .string, sealkeyid = .string
+    if _whole(epoch_) = 0 then do
+      error_ = "RTO_FENCED: envelope epoch" epoch_ "is not a whole number"
+      return 0
+    end
+    if epoch_ < appepoch then do
+      error_ = "RTO_FENCED: envelope epoch" epoch_ "is older than the replica's" appepoch
+      return 0
+    end
+    if schema_ \== "alchemy.rto/0.1" then do
+      error_ = "RTO_SCHEMA: envelope schema" schema_ "is not alchemy.rto/0.1"
+      return 0
+    end
+    if _whole(seq_) = 0 | _whole(cseq_) = 0 then do
+      error_ = "RTO_SEQUENCE: sequence and committedSequence must be whole numbers >= 0"
+      return 0
+    end
+    if cseq_ > seq_ then do
+      error_ = "RTO_SEQUENCE: committedSequence" cseq_ "is after sequence" seq_
+      return 0
+    end
+    if root_ \== identity then do
+      error_ = "RTO_WRONG_TARGET: envelope is for" root_ "but the target is" identity
+      return 0
+    end
+    if nkeys_ = 0 then do
+      error_ = "RTO_WRONG_TARGET: envelope holds no state for its root" root_
+      return 0
+    end
+    if cseq_ < appcommitted then do
+      error_ = "RTO_STALE: envelope committedSequence" cseq_ "is older than the target's" appcommitted
+      return 0
+    end
+    if digest_ = "" then do
+      error_ = "RTO_DIGEST: envelope carries no digest"
+      return 0
+    end
+    if nroots_ \= 1 then do
+      error_ = "RTO_DIGEST: the envelope does not match its digest (changed after capture)"
+      return 0
+    end
+    canon = canonical(root_, seq_, cseq_, epoch_, nkeys_, keys_, vals_)
+    if ossl..sha512hex(canon as .binary) \= lower(digest_) then do
+      error_ = "RTO_DIGEST: the envelope does not match its digest (changed after capture)"
+      return 0
+    end
+    if sealkeyhex \= "" then do
+      if seal_ = "" then do
+        error_ = "RTO_SEAL: a seal is required and the envelope has none"
+        return 0
+      end
+      if kid_ \== sealkeyid | alg_ \== "HMAC-SHA-512" then do
+        error_ = "RTO_SEAL: key" kid_ "(" || alg_ || ") is not trusted here"
+        return 0
+      end
+      if ossl..hmacsha512hex(sealkeyhex, digest_ as .binary) \= lower(seal_) then do
+        error_ = "RTO_SEAL: the seal does not verify"
+        return 0
+      end
+    end
+    return 1
+
+  error: method = .string
+    return error_
+  sequence: method = .int
+    return seq_
+  committedsequence: method = .int
+    return cseq_
+  epoch: method = .int
+    return epoch_
+  root: method = .string
+    return root_
+  /* the state's value for key, or "" */
+  value: method = .string
+    arg key = .string
+    do i = 1 to nkeys_
+      if keys_[i] == key then return vals_[i]
+    end
+    return ""

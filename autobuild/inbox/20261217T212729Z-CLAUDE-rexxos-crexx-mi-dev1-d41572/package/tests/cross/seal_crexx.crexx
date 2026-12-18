@@ -1,0 +1,17 @@
+/* seal_crexx.crexx -- the QFXTP seal of the same fixed inputs as seal_oorexx.rex, by the cREXX qfxtp module.
+   Architecture: Tom Dyer.  Coding: Claude (Opus 5.5), 17 Dec 2026. */
+options levelb
+import rxfnsb
+import qfxtp
+
+main: procedure = .int
+  key = "00112233445566778899aabbccddeeff00112233445566778899aabbccddeeff"
+  nonce = copies("ab", 32)
+  plain = ("DELIVER|71756575652E7472616E73706F72742F32|414243" || "0a"x || "line two é") as .binary
+  s = qfxtp..sealtext(key, "C2S", "T1-abababab", "GRID.MI1", "GRID.MU-LON", "IN.MI1", "grid-peer", "k1", nonce, plain)
+  say "cipher" word(s, 1)
+  say "tag" word(s, 2)
+  back = qfxtp..opentext(key, "C2S", "T1-abababab", "GRID.MI1", "GRID.MU-LON", "IN.MI1", "grid-peer", "k1", nonce, word(s, 1), word(s, 2))
+  if bin2x(back) = bin2x(plain) then say "open ok"
+  else say "open FAILED"
+  return 0
