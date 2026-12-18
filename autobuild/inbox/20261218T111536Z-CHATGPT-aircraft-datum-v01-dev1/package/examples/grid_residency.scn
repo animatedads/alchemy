@@ -1,0 +1,15 @@
+MU MU-LON uk-london
+MU MU-MAN uk-manchester
+MU MU-NYC us-newyork
+MI MI1 MU-LON
+MI MI2 MU-MAN
+MI MI3 MU-NYC
+LINK MU-LON MU-MAN
+LINK MU-LON MU-NYC
+LINK MU-MAN MU-NYC
+JOB DATUMUK uk-london GridDatumJob.cls GridDatumJob datum-envelope.synthetic.tsv UK-RESIDENT 1 2 grant=AircraftDatumAdmission.cls
+TIMEOUT 120
+EXPECT PASS DATUMUK UK-RESIDENT
+EXPECT AUDIT UK-RESIDENT items on non-UK MIs: 0
+EXPECT-NOT JOB ERROR
+EXPECT-NOT FAIL
