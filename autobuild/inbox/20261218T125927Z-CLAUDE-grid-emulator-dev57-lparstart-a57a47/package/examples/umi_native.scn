@@ -1,0 +1,25 @@
+# umi_native.scn -- step jobs in µMIs whose guest is ChatGPT's genuine native ooRexx (rexxos_micro_mi dev37, native
+# commissioning transport v1), no QEMU (rexxos_grid_emulator v0.1-dev34).  Run with GRID_UMI_GUEST=native and
+# GRID_UMI_NATIVE=native-emulator.elf.  Architecture: Tom Dyer (15 Dec 2026: "spawn the uMI running the uMI
+# environment when testing, no qemu").  Native guest: ChatGPT.  Written by Claude (Opus 5.5), grid chat.
+# J1 runs in waves of 6 on each MI's pool of native µMIs; its live MI is killed after step 12 and the backup carries on
+# from its committed step with its own pool.  J2 runs one part step by step.  Both against the unsplit reference.
+MU MU-A uk-london
+MU MU-B uk-manchester
+MI MI1 MU-A
+MI MI2 MU-B
+MI MI3 MU-A
+LINK MU-A MU-B
+JOB J1 uk-london CustomerFile.cls CustomerFile mock_customers.csv ANY 1 25 umiwidth=6
+JOB J2 uk-manchester StepJob.cls StepJob step_ok.csv ANY 1 10 umi
+AT J1.P1 12 KILL @live
+TIMEOUT 240
+EXPECT native µMI: a fresh native-emulator.elf 5af807d28f718525
+EXPECT runs in waves of 6 steps on this MI's pool of 6 µMIs; each wave is one RTO step
+EXPECT PROMOTED: now RUNNING J1.P1
+EXPECT PASS J1 ANY
+EXPECT PASS J2 ANY
+EXPECT-NOT FAIL J
+EXPECT-NOT MI ERROR
+EXPECT-NOT JOB ERROR
+EXPECT-NOT UMI gen 1: stopped by the parent
