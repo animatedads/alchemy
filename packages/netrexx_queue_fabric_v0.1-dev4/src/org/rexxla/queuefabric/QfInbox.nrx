@@ -1,0 +1,63 @@
+/* QfInbox.nrx -- a manager's receiving side, as Queue Fabric's QueueChannelFabric~receiveEnvelope checks it, in the
+   same order and with the same codes: the envelope is a transmission envelope; the receiver channel exists; the
+   envelope is for this manager, from the channel's sender, under the channel's principal, to a queue that exists.
+   A transfer seen before (same source manager and transfer id) gets its first receipt again, marked duplicate, and is
+   not queued twice.  Accepted envelopes wait in order; next() takes the oldest.
+   This is the part of receiveEnvelope that a grid unit uses; it keeps no durable store.
+   Architecture: Tom Dyer.  Queue Fabric: ChatGPT.  This NetRexx class: Claude (Opus 5.5), 18 Dec 2026. */
+package org.rexxla.queuefabric
+
+import java.util.
+
+class QfInbox public implements QfEnvelopeReceiver
+
+  properties private
+    manager = Rexx
+    channels = HashMap()        -- channel name -> Rexx[2]: sender manager, principal
+    queues = HashSet()          -- upper-case queue names
+    seen = HashMap()            -- "source|transferId" -> QfReceipt
+    waiting = LinkedList()      -- QfEnvelope, oldest first
+    packages = int 0
+
+  method QfInbox(managerName = Rexx)
+    manager = managerName
+
+  method managerName returns Rexx
+    return manager
+
+  method defineQueue(name = Rexx) returns QfInbox
+    queues.add(String(name.upper()))
+    return this
+
+  method defineReceiverChannel(name = Rexx, senderManager = Rexx, principal = Rexx) returns QfInbox
+    c = Rexx[2]
+    c[0] = senderManager; c[1] = principal
+    channels.put(String(name), c)
+    return this
+
+  method receiveEnvelope(envelope = Object, receiverChannel = Rexx, principal = Rexx) protect returns QfReceipt
+    if \(envelope <= QfEnvelope) then return QfReceipt.failed('INVALID_TRANSMISSION_ENVELOPE', '')
+    e = QfEnvelope envelope
+    c = Rexx[] channels.get(String(receiverChannel))
+    if c = null then return QfReceipt.failed('RECEIVER_CHANNEL_NOT_FOUND', receiverChannel)
+    if e.destinationManager() \== manager then return QfReceipt.failed('DESTINATION_MANAGER_MISMATCH', e.destinationManager())
+    if e.sourceManager() \== c[0] then return QfReceipt.failed('SOURCE_MANAGER_MISMATCH', e.sourceManager())
+    if principal \== c[1] then return QfReceipt.failed('CHANNEL_PRINCIPAL_MISMATCH', principal)
+    q = e.destinationQueue()
+    if \queues.contains(String(q.upper())) then return QfReceipt.failed('QUEUE_NOT_FOUND', q)
+    k = String(e.sourceManager() || '|' || e.transferId())
+    first = QfReceipt seen.get(k)
+    if first \= null then return QfReceipt.accepted(first.transferId, first.packageId, first.queueName, first.acceptedAt, first.sourceManager, 1)
+    packages = packages + 1
+    r = QfReceipt.accepted(e.transferId(), 'PKG-' || manager || '-' || packages, q.upper(), QfClock.timestamp(), e.sourceManager(), 0)
+    seen.put(k, r)
+    waiting.add(e)
+    return r
+
+  /* the oldest accepted envelope, or null */
+  method next() protect returns QfEnvelope
+    if waiting.isEmpty() then return null
+    return QfEnvelope waiting.removeFirst()
+
+  method count() protect returns int
+    return waiting.size()

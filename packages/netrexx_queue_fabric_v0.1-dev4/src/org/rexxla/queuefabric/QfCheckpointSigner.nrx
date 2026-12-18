@@ -1,0 +1,11 @@
+/* QfCheckpointSigner.nrx -- what QfRecordProtector needs of a checkpoint authority or key ring
+   (Queue Fabric's signCheckpoint / verifyCheckpoint / verifyCheckpointFor contract).
+   Architecture: Tom Dyer.  Coding: Claude (Opus 5.5), 18 Dec 2026. */
+package org.rexxla.queuefabric
+
+class QfCheckpointSigner public interface
+  method keyId returns Rexx
+  method canSign returns boolean
+  method signCheckpoint(checkpointText = Rexx) returns Rexx
+  /* verify under the named key; an unknown key id is not valid (a key ring) or refused (a single authority) */
+  method verifyCheckpointFor(keyId = Rexx, checkpointText = Rexx, signature = Rexx) returns boolean

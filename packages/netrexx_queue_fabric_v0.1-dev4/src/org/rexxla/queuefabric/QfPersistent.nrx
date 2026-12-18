@@ -1,0 +1,9 @@
+/* QfPersistent.nrx -- an object that travels as a QGRAPH1 P node: its type id and the graph of its state, as the
+   ooRexx queuePersistentType / queuePersistentState / queueRestoreState protocol.
+   Architecture: Tom Dyer.  Coding: Claude (Opus 5.5), 18 Dec 2026. */
+package org.rexxla.queuefabric
+
+class QfPersistent public interface
+  method queuePersistentType returns Rexx
+  method queuePersistentState returns Object
+  method queueRestoreState(state = Object)

@@ -1,0 +1,179 @@
+/* QfCrypto.nrx -- the estate's crypto for NetRexx, on the JDK alone (Java 15 or later; no OpenSSL, no native code).
+   Matches oorexx_crypto v0.8.6 byte for byte, as Queue Fabric and Storage Fabric call it:
+     hmacSha512Hex(keyHex, message)    .HMACSHA512~digest(keyHex, message)      128 lowercase hex
+     sha512Hex(data), sha256Hex(data)  .SHA512~new(data)~digest, .SHA256          lowercase hex
+     chacha20(data, keyHex, nonceHex)  .ChaCha20 (RFC 8439, block counter 1); the same call decrypts
+     ed25519Public(seedHex)            .Ed25519~keypair(seedHex)["public"]         64 lowercase hex
+     ed25519Sign(message, seedHex)     .Ed25519~sign(message, seedHex)             128 lowercase hex
+     ed25519Verify(message, sigHex, publicHex)  .Ed25519~verify; malformed hex is simply not valid
+     secureEquals(a, b)                .CryptoUtils~secureEquals; constant time for equal lengths
+     randomHex(n)                      n random bytes from SecureRandom, as hex
+   A failure inside the JDK comes back as QfCryptoException (unchecked); a bad argument as IllegalArgumentException.
+   A Rexx string here is bytes, one character per byte (ISO-8859-1), as in ooRexx.
+   Architecture: Tom Dyer.  Coding: Claude (Opus 5.5), 18 Dec 2026. */
+package org.rexxla.queuefabric
+
+import java.security.
+import java.security.spec.
+import javax.crypto.
+import javax.crypto.spec.
+import java.nio.charset.StandardCharsets
+
+class QfCrypto public
+
+  properties private constant
+    ED25519_X509_PREFIX = '302a300506032b6570032100'    -- DER header of an X.509 Ed25519 public key
+
+  /* ---- bytes and hex ---- */
+  method bytes(s = Rexx) static returns byte[]
+    return String(s).getBytes(StandardCharsets.ISO_8859_1)
+
+  method text(b = byte[]) static returns Rexx
+    return Rexx(String(b, StandardCharsets.ISO_8859_1))
+
+  method toHex(b = byte[]) static returns Rexx
+    digits = '0123456789abcdef'
+    sb = StringBuilder()
+    loop i = 0 to b.length - 1
+      v = int b[i]                                    -- an int, not the byte type b[i] would give v
+      if v < 0 then v = v + 256                       -- NetRexx & is logical: unsign the Java byte by hand
+      sb.append(digits.charAt(v % 16))      -- NetRexx: % integer division, // remainder
+      sb.append(digits.charAt(v // 16))
+    end i
+    return Rexx(sb.toString())
+
+  /* hex to bytes, or null if not even-length hexadecimal */
+  method fromHex(h = Rexx) static returns byte[]
+    s = String(h)
+    if s.length() // 2 \= 0 then return null
+    out = byte[s.length() % 2]
+    loop i = 0 to out.length - 1
+      hi = Character.digit(s.charAt(2 * i), 16)
+      lo = Character.digit(s.charAt(2 * i + 1), 16)
+      if hi < 0 then return null
+      if lo < 0 then return null
+      v = hi * 16 + lo
+      if v > 127 then v = v - 256                    -- a Java byte is signed
+      out[i] = byte v
+    end i
+    return out
+
+  /* ---- digests and MAC ---- */
+  method sha512Hex(data = Rexx) static returns Rexx
+    do
+      return toHex(MessageDigest.getInstance('SHA-512').digest(bytes(data)))
+    catch g = GeneralSecurityException
+      signal QfCryptoException('sha512Hex: ' || g.getMessage(), g)
+    end
+
+  method sha256Hex(data = Rexx) static returns Rexx
+    do
+      return toHex(MessageDigest.getInstance('SHA-256').digest(bytes(data)))
+    catch g = GeneralSecurityException
+      signal QfCryptoException('sha256Hex: ' || g.getMessage(), g)
+    end
+
+  method hmacSha512Hex(keyHex = Rexx, message = Rexx) static returns Rexx
+    do
+      key = fromHex(keyHex)
+      if key = null then signal IllegalArgumentException('HMAC-SHA-512 key must be non-empty hexadecimal of even length')
+      if key.length = 0 then signal IllegalArgumentException('HMAC-SHA-512 key must be non-empty hexadecimal of even length')
+      hm = Mac.getInstance('HmacSHA512')
+      hm.init(SecretKeySpec(key, 'HmacSHA512'))
+      return toHex(hm.doFinal(bytes(message)))
+    catch g = GeneralSecurityException
+      signal QfCryptoException('hmacSha512Hex: ' || g.getMessage(), g)
+    end
+
+  /* ---- ChaCha20, RFC 8439, block counter 1 ---- */
+  method chacha20(data = Rexx, keyHex = Rexx, nonceHex = Rexx) static returns Rexx
+    do
+      key = fromHex(keyHex)
+      nonce = fromHex(nonceHex)
+      if key = null then signal IllegalArgumentException('ChaCha20 key must be 64 hex digits')
+      if key.length \= 32 then signal IllegalArgumentException('ChaCha20 key must be 64 hex digits')
+      if nonce = null then signal IllegalArgumentException('ChaCha20 nonce must be 24 hex digits')
+      if nonce.length \= 12 then signal IllegalArgumentException('ChaCha20 nonce must be 24 hex digits')
+      c = Cipher.getInstance('ChaCha20')
+      c.init(Cipher.ENCRYPT_MODE, SecretKeySpec(key, 'ChaCha20'), ChaCha20ParameterSpec(nonce, 1))
+      return text(c.doFinal(bytes(data)))
+    catch g = GeneralSecurityException
+      signal QfCryptoException('chacha20: ' || g.getMessage(), g)
+    end
+
+  /* ---- Ed25519, RFC 8032 ---- */
+  method privateKey(seedHex = Rexx) static private returns PrivateKey
+    do
+      seed = fromHex(seedHex)
+      if seed = null then signal IllegalArgumentException('Ed25519 seed must be 32 bytes / 64 hex digits')
+      if seed.length \= 32 then signal IllegalArgumentException('Ed25519 seed must be 32 bytes / 64 hex digits')
+      return KeyFactory.getInstance('Ed25519').generatePrivate(EdECPrivateKeySpec(NamedParameterSpec.ED25519, seed))
+    catch g = GeneralSecurityException
+      signal QfCryptoException('privateKey: ' || g.getMessage(), g)
+    end
+
+  method ed25519Public(seedHex = Rexx) static returns Rexx
+    do
+      seed = fromHex(seedHex)
+      if seed = null then signal IllegalArgumentException('Ed25519 seed must be 32 bytes / 64 hex digits')
+      if seed.length \= 32 then signal IllegalArgumentException('Ed25519 seed must be 32 bytes / 64 hex digits')
+      gen = KeyPairGenerator.getInstance('Ed25519')
+      gen.initialize(NamedParameterSpec.ED25519, QfSeedRandom(seed))
+      der = gen.generateKeyPair().getPublic().getEncoded()        -- X.509: 12-byte header, then the 32-byte key
+      return toHex(der).substr(ED25519_X509_PREFIX.length + 1)
+    catch g = GeneralSecurityException
+      signal QfCryptoException('ed25519Public: ' || g.getMessage(), g)
+    end
+
+  method ed25519Sign(message = Rexx, seedHex = Rexx) static returns Rexx
+    do
+      s = java.security.Signature.getInstance('Ed25519')     -- in full: JDK 24+ also has java.lang.classfile.Signature
+      s.initSign(privateKey(seedHex))
+      s.update(bytes(message))
+      return toHex(s.sign())
+    catch g = GeneralSecurityException
+      signal QfCryptoException('ed25519Sign: ' || g.getMessage(), g)
+    end
+
+  method ed25519Verify(message = Rexx, sigHex = Rexx, publicHex = Rexx) static returns boolean
+    do
+      sig = fromHex(sigHex)
+      pub = fromHex(publicHex)
+      if sig = null then return 0                    -- NetRexx | evaluates both sides: test null first, alone
+      if pub = null then return 0
+      if sig.length \= 64 | pub.length \= 32 then return 0
+      key = KeyFactory.getInstance('Ed25519').generatePublic(X509EncodedKeySpec(fromHex(ED25519_X509_PREFIX || publicHex)))
+      v = java.security.Signature.getInstance('Ed25519')     -- in full: JDK 24+ also has java.lang.classfile.Signature
+      v.initVerify(key)
+      v.update(bytes(message))
+      return v.verify(sig)
+    catch GeneralSecurityException
+      return 0                                                  -- a key that is not a curve point is not valid
+    end
+
+  /* ---- comparison and randomness ---- */
+  method secureEquals(a = Rexx, b = Rexx) static returns boolean
+    return MessageDigest.isEqual(bytes(a), bytes(b))
+
+  method randomHex(n = int) static returns Rexx
+    b = byte[n]
+    SecureRandom().nextBytes(b)
+    return toHex(b)
+
+/* A SecureRandom that hands out a fixed 32-byte seed: how the JDK's Ed25519 key-pair generator is made to derive
+   the public key of a given private seed (the JDK has no other public call for it). */
+class QfSeedRandom extends SecureRandom
+  properties private
+    seed = byte[]
+
+  method QfSeedRandom(s = byte[])
+    super()
+    seed = s
+
+  method nextBytes(b = byte[])
+    System.arraycopy(seed, 0, b, 0, Math.min(seed.length, b.length))
+
+/* QfCrypto's one exception: unchecked, so callers need no SIGNALS lists; the JDK's cause is kept. */
+class QfCryptoException extends RuntimeException
+  method QfCryptoException(msg = String, cause = Throwable)
+    super(msg, cause)

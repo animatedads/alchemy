@@ -1,0 +1,23 @@
+/* QfPersistentBlob.nrx -- a P node whose type no factory is registered for, kept as its type id and state so it
+   re-encodes exactly.  Only made when the registry is told to pass unknown types through
+   (QfTypeRegistry.passUnknown); ooRexx's registry refuses them, and so does this one by default.
+   Architecture: Tom Dyer.  Coding: Claude (Opus 5.5), 18 Dec 2026. */
+package org.rexxla.queuefabric
+
+class QfPersistentBlob public implements QfPersistent
+
+  properties private
+    typeId = Rexx
+    state = Object
+
+  method QfPersistentBlob(t = Rexx)
+    typeId = t
+
+  method queuePersistentType returns Rexx
+    return typeId
+
+  method queuePersistentState returns Object
+    return state
+
+  method queueRestoreState(s = Object)
+    state = s

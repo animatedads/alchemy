@@ -1,0 +1,7 @@
+/* QfEnvelopeReceiver.nrx -- what a QfSocketListener hands each authenticated envelope to
+   (QueueChannelFabric~receiveEnvelope's place).  receiverChannel and principal are those the HELLO named.
+   Architecture: Tom Dyer.  Coding: Claude (Opus 5.5), 18 Dec 2026. */
+package org.rexxla.queuefabric
+
+class QfEnvelopeReceiver public interface
+  method receiveEnvelope(envelope = Object, receiverChannel = Rexx, principal = Rexx) returns QfReceipt

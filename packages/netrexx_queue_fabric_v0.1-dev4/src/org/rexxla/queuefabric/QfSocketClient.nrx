@@ -1,0 +1,137 @@
+/* QfSocketClient.nrx -- QueueSocketClientTransport's delivery and probe (ObjectQueueSocketTransport v0.8) for
+   NetRexx: one TCP connection per operation; HELLO (client nonce, HMAC under the endpoint key) -> CHALLENGE verified
+   -> the sealed C2S command -> the sealed S2C answer.  A receipt is checked against the envelope as the ooRexx client
+   checks it (transfer id, queue, source manager, package id and time present, duplicate 0 or 1).
+     deliver(...)  a QfReceipt: ok, or Queue Fabric's failure code (REMOTE_MANAGER_UNAVAILABLE, TRANSPORT_FAILURE,
+                   SERVER_AUTHENTICATION_FAILED, SECURE_AUTHENTICATION_FAILED, TRANSPORT_PROTOCOL_ERROR, or the
+                   receiver's own code such as QUEUE_NOT_FOUND)
+     probe(...)    "OK server_time=..." or the failure code
+   Architecture: Tom Dyer.  Queue Fabric socket transport: ChatGPT.  This NetRexx class: Claude (Opus 5.5), 18 Dec 2026. */
+package org.rexxla.queuefabric
+
+import java.net.
+import java.io.
+import java.util.
+
+class QfSocketClient public
+
+  properties private
+    host = Rexx
+    port = int
+    remoteManager = Rexx
+    principal = Rexx
+    keyId = Rexx
+    keyHex = Rexx
+    connectTimeoutMs = int 5000
+    codec = QfGraphCodec
+
+  /* an endpoint: the remote manager's listener at host:port, reached as principal under key keyId/keyHex */
+  method QfSocketClient(h = Rexx, p = int, remote = Rexx, princ = Rexx, kid = Rexx, khex = Rexx)
+    host = h.strip(); port = p; remoteManager = remote.strip(); principal = princ; keyId = kid.strip(); keyHex = khex.strip().lower()
+    if host == '' | remoteManager == '' | keyId == '' then signal QfTransportException('ENDPOINT_INVALID', 'Queue socket endpoint identity fields must not be empty')
+    if keyHex.length() < 64 | keyHex.verify('0123456789abcdef') \= 0 | keyHex.length() // 2 \= 0 then -
+      signal QfTransportException('ENDPOINT_INVALID', 'Queue socket endpoint transport key must be at least 32 bytes / 64 hex characters, even length')
+    codec = QfGraphCodec(QfEnvelope.register(QfTypeRegistry()))
+
+  method codec returns QfGraphCodec
+    return codec
+
+  method deliver(sourceManager = Rexx, receiverChannel = Rexx, envelope = QfEnvelope) returns QfReceipt
+    s = Socket null
+    do
+      s = connect()
+      in = s.getInputStream(); out = s.getOutputStream()
+      session = handshake(in, out, sourceManager, receiverChannel)
+      if session = null then do
+        closeQuietly(s)
+        return QfReceipt.failed('SERVER_AUTHENTICATION_FAILED', '')
+      end
+      cmd = ArrayList()
+      cmd.add(QfSocketSession.PROTOCOL); cmd.add(codec.encode(envelope))
+      QfSocketFramer.sendFrame(out, session.seal('C2S', QfRecordCodec.encode('DELIVER', cmd)))
+      answer = QfSocketFramer.receiveFrame(in)
+      closeQuietly(s)
+      row = QfRecordCodec.decode(session.open('S2C', answer))
+      if row = null then return QfReceipt.failed('TRANSPORT_PROTOCOL_ERROR', 'RESULT_INVALID')
+      if row.size() \= 11 then return QfReceipt.failed('TRANSPORT_PROTOCOL_ERROR', 'RESULT_INVALID')
+      if f(row, 0) \== 'RESULT' | f(row, 1) \== QfSocketSession.PROTOCOL then return QfReceipt.failed('TRANSPORT_PROTOCOL_ERROR', 'RESULT_INVALID')
+      if f(row, 2) \== '1' then return QfReceipt.failed(f(row, 3), f(row, 4))
+      dup = f(row, 10)
+      if f(row, 3) \== 'OK' | f(row, 5) \== envelope.transferId() | f(row, 7).upper() \== envelope.destinationQueue().upper() -
+         | f(row, 9) \== envelope.sourceManager() | f(row, 6) == '' | f(row, 8) == '' | (dup \== '0' & dup \== '1') then -
+        return QfReceipt.failed('TRANSPORT_PROTOCOL_ERROR', 'RESULT_RECEIPT_MISMATCH')
+      return QfReceipt.accepted(f(row, 5), f(row, 6), f(row, 7), f(row, 8), f(row, 9), dup == '1')
+    catch t = QfTransportException
+      closeQuietly(s)
+      if t.code().left(7) == 'SECURE_' then return QfReceipt.failed(t.code(), t.detail())
+      return QfReceipt.failed('TRANSPORT_FAILURE', t.code() || ':' || t.detail())
+    catch c = ConnectException
+      closeQuietly(s)
+      return QfReceipt.failed('REMOTE_MANAGER_UNAVAILABLE', 'CONNECT_FAILED:' || c.getMessage())
+    catch e = IOException
+      closeQuietly(s)
+      if s = null then return QfReceipt.failed('REMOTE_MANAGER_UNAVAILABLE', 'CONNECT_FAILED:' || e.getMessage())
+      return QfReceipt.failed('TRANSPORT_FAILURE', 'SOCKET_FAILED:' || e.getMessage())
+    end
+
+  method probe(sourceManager = Rexx, receiverChannel = Rexx) returns Rexx
+    s = Socket null
+    do
+      s = connect()
+      in = s.getInputStream(); out = s.getOutputStream()
+      session = handshake(in, out, sourceManager, receiverChannel)
+      if session = null then do
+        closeQuietly(s)
+        return 'SERVER_AUTHENTICATION_FAILED'
+      end
+      cmd = ArrayList()
+      cmd.add(QfSocketSession.PROTOCOL)
+      QfSocketFramer.sendFrame(out, session.seal('C2S', QfRecordCodec.encode('PROBE', cmd)))
+      answer = QfSocketFramer.receiveFrame(in)
+      closeQuietly(s)
+      h = QfRecordCodec.decode(session.open('S2C', answer))
+      if h = null then return 'TRANSPORT_PROTOCOL_ERROR HEALTH_INVALID'
+      if h.size() \= 4 | f(h, 0) \== 'HEALTH' | f(h, 1) \== QfSocketSession.PROTOCOL then return 'TRANSPORT_PROTOCOL_ERROR HEALTH_INVALID'
+      if f(h, 2) \== 'OK' then return 'REMOTE_HEALTH_FAILED' f(h, 2)
+      return 'OK server_time=' || f(h, 3)
+    catch t = QfTransportException
+      closeQuietly(s)
+      return 'TRANSPORT_FAILURE' t.code()
+    catch e = IOException
+      closeQuietly(s)
+      return 'REMOTE_MANAGER_UNAVAILABLE' e.getMessage()
+    end
+
+  method connect() private returns Socket signals IOException, SocketException
+    s = Socket()
+    s.connect(InetSocketAddress(String(host), port), connectTimeoutMs)
+    s.setSoTimeout(30000)
+    return s
+
+  /* HELLO out, CHALLENGE in and verified: the session, or null when the server did not prove the key */
+  method handshake(in = InputStream, out = OutputStream, src = Rexx, channel = Rexx) private returns QfSocketSession signals IOException
+    proto = QfSocketSession.PROTOCOL
+    clientNonce = QfCrypto.randomHex(32)
+    helloText = proto || '\nHELLO\n' || src || '\n' || remoteManager || '\n' || channel || '\n' || principal || '\n' || keyId || '\n' || clientNonce
+    h = ArrayList()
+    h.add(proto); h.add(src); h.add(remoteManager); h.add(channel); h.add(principal); h.add(keyId); h.add(clientNonce)
+    h.add(QfCrypto.hmacSha512Hex(keyHex, helloText))
+    QfSocketFramer.sendFrame(out, QfRecordCodec.encode('HELLO', h))
+    c = QfRecordCodec.decode(QfSocketFramer.receiveFrame(in))
+    if c = null then signal QfTransportException('CHALLENGE_INVALID', '')
+    if c.size() \= 4 then signal QfTransportException('CHALLENGE_INVALID', '')
+    if f(c, 0) \== 'CHALLENGE' | f(c, 1) \== proto then signal QfTransportException('CHALLENGE_INVALID', '')
+    serverNonce = f(c, 2)
+    challengeText = proto || '\nCHALLENGE\n' || src || '\n' || remoteManager || '\n' || channel || '\n' || principal || '\n' || keyId || '\n' || clientNonce || '\n' || serverNonce
+    if \QfCrypto.secureEquals(QfCrypto.hmacSha512Hex(keyHex, challengeText), f(c, 3).lower()) then return null
+    return QfSocketSession(keyHex, QfSocketSession.transcriptOf(src, remoteManager, channel, principal, keyId, clientNonce, serverNonce))
+
+  method f(row = ArrayList, i = int) private static returns Rexx
+    return Rexx(row.get(i).toString())
+
+  method closeQuietly(s = Socket) private static
+    if s = null then return
+    do
+      s.close()
+    catch IOException
+    end

@@ -1,0 +1,61 @@
+/* QfCheckpointAuthority.nrx -- QueueEd25519CheckpointAuthority (oorexx_queue_fabric v0.9-dev11 ObjectQueueCrypto
+   v0.3): one Ed25519 key; signs checkpoints when given its private seed, verifies with its public key alone.
+   Architecture: Tom Dyer.  Queue Fabric: ChatGPT.  This NetRexx class: Claude (Opus 5.5), 18 Dec 2026. */
+package org.rexxla.queuefabric
+
+class QfCheckpointAuthority public implements QfCheckpointSigner
+
+  properties private
+    id = Rexx
+    seed = Rexx
+    pub = Rexx
+    signs = boolean
+    signedCount = int 0
+    verifiedCount = int 0
+
+  /* seedHex '' for a verify-only authority; publicHex '' to derive it from the seed */
+  method QfCheckpointAuthority(keyId = Rexx, seedHex = Rexx '', publicHex = Rexx '')
+    id = keyId.strip()
+    seed = seedHex.strip().lower()
+    pub = publicHex.strip().lower()
+    if id == '' then signal QfJournalException('Queue checkpoint keyId must not be empty')
+    if seed \== '' then do
+      if \QfRecordProtector.isHex(seed, 64) then signal QfJournalException('Queue Ed25519 private seed must be 32 bytes / 64 hex characters')
+      derived = QfCrypto.ed25519Public(seed)
+      if pub == '' then pub = derived
+      else if pub \== derived then signal QfJournalException('Queue Ed25519 public key does not match private seed')
+    end
+    if \QfRecordProtector.isHex(pub, 64) then signal QfJournalException('Queue Ed25519 public key must be 32 bytes / 64 hex characters')
+    signs = (seed \== '')
+
+  method keyId returns Rexx
+    return id
+
+  method publicKey returns Rexx
+    return pub
+
+  method canSign returns boolean
+    return signs
+
+  method signedCheckpoints returns int
+    return signedCount
+
+  method verifiedCheckpoints returns int
+    return verifiedCount
+
+  method signCheckpoint(checkpointText = Rexx) returns Rexx
+    if \signs then signal QfJournalException('Queue checkpoint authority is verify-only')
+    signature = QfCrypto.ed25519Sign(checkpointText, seed)
+    signedCount = signedCount + 1
+    return signature
+
+  method verifyCheckpoint(checkpointText = Rexx, signature = Rexx) returns boolean
+    if \QfRecordProtector.isHex(signature, 128) then return 0
+    valid = QfCrypto.ed25519Verify(checkpointText, signature.lower(), pub)
+    if valid then verifiedCount = verifiedCount + 1
+    return valid
+
+  /* a single authority trusts only its own key id, as ObjectQueueCrypto's unprotect does for one */
+  method verifyCheckpointFor(keyId = Rexx, checkpointText = Rexx, signature = Rexx) returns boolean
+    if keyId.strip() \== id then signal QfJournalException('Authenticated queue checkpoint key id is not trusted')
+    return verifyCheckpoint(checkpointText, signature)

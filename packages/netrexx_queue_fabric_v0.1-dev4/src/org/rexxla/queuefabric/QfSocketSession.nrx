@@ -1,0 +1,71 @@
+/* QfSocketSession.nrx -- QueueSocketSessionCrypto (ObjectQueueSocketTransport v0.8): per-session keys from the
+   pre-shared transport key and the handshake transcript; SECURE frames sealed with ChaCha20 and an HMAC-SHA-512 tag,
+   one key set client-to-server (C2S), one server-to-client (S2C).
+     root    = HMAC(masterKey, "queue.transport/2\nSESSION\n" transcript)
+     enc     = HMAC(root, "C2S-ENC") left 64; mac = HMAC(root, "C2S-MAC"); nonce = HMAC(root, "C2S-NONCE") left 24
+     frame   = SECURE|queue.transport/2|C2S|cipherHex|tag    (a QueueRecordCodec line)
+     tag     = HMAC(macKey, "queue.transport/2\nSECURE\n" direction "\n" transcript "\n" cipherHex)
+   Architecture: Tom Dyer.  Queue Fabric socket transport: ChatGPT.  This NetRexx class: Claude (Opus 5.5), 18 Dec 2026. */
+package org.rexxla.queuefabric
+
+import java.util.
+
+class QfSocketSession public
+
+  properties public constant
+    PROTOCOL = 'queue.transport/2'
+
+  properties private
+    transcript = Rexx
+    keys = HashMap()          -- direction -> Rexx[3]: enc, mac, nonce
+
+  method QfSocketSession(masterKeyHex = Rexx, transcriptText = Rexx)
+    transcript = transcriptText
+    root = QfCrypto.hmacSha512Hex(masterKeyHex, PROTOCOL || '\nSESSION\n' || transcript)
+    derive(root, 'C2S')
+    derive(root, 'S2C')
+
+  method derive(root = Rexx, d = Rexx) private
+    k = Rexx[3]
+    k[0] = QfCrypto.hmacSha512Hex(root, d || '-ENC').left(64)
+    k[1] = QfCrypto.hmacSha512Hex(root, d || '-MAC')
+    k[2] = QfCrypto.hmacSha512Hex(root, d || '-NONCE').left(24)
+    keys.put(String(d), k)
+
+  /* sourceManager .. serverNonce joined by line feeds, as QueueSocketSessionCrypto~transcript */
+  method transcriptOf(src = Rexx, dst = Rexx, channel = Rexx, principal = Rexx, keyId = Rexx, clientNonce = Rexx, serverNonce = Rexx) static returns Rexx
+    return src || '\n' || dst || '\n' || channel || '\n' || principal || '\n' || keyId || '\n' || clientNonce || '\n' || serverNonce
+
+  method seal(direction = Rexx, plaintext = Rexx) returns Rexx
+    k = keysFor(direction)
+    cipherHex = QfCrypto.toHex(QfCrypto.bytes(QfCrypto.chacha20(plaintext, k[0], k[2])))
+    tag = QfCrypto.hmacSha512Hex(k[1], authText(direction.upper(), cipherHex))
+    f = ArrayList()
+    f.add(PROTOCOL); f.add(direction.upper()); f.add(cipherHex); f.add(tag)
+    return QfRecordCodec.encode('SECURE', f)
+
+  /* the plaintext, or QfTransportException SECURE_FRAME_INVALID / SECURE_CIPHERTEXT_INVALID /
+     SECURE_AUTHENTICATION_FAILED, as QueueSocketSessionCrypto~open's failures */
+  method open(direction = Rexx, sealed = Rexx) returns Rexx
+    d = direction.upper()
+    k = keysFor(d)
+    row = QfRecordCodec.decode(sealed)
+    if row = null then signal QfTransportException('SECURE_FRAME_INVALID', '')
+    if row.size() \= 5 then signal QfTransportException('SECURE_FRAME_INVALID', '')
+    if (Rexx row.get(0)) \== 'SECURE' | (Rexx row.get(1)) \== PROTOCOL | (Rexx row.get(2)) \== d then signal QfTransportException('SECURE_FRAME_INVALID', '')
+    cipherHex = (Rexx row.get(3)).lower()
+    tag = (Rexx row.get(4)).lower()
+    if cipherHex \== '' then do
+      if cipherHex.verify('0123456789abcdef') \= 0 then signal QfTransportException('SECURE_CIPHERTEXT_INVALID', '')
+      if cipherHex.length() // 2 \= 0 then signal QfTransportException('SECURE_CIPHERTEXT_INVALID', '')
+    end
+    if \QfCrypto.secureEquals(QfCrypto.hmacSha512Hex(k[1], authText(d, cipherHex)), tag) then signal QfTransportException('SECURE_AUTHENTICATION_FAILED', '')
+    return QfCrypto.chacha20(QfCrypto.text(QfCrypto.fromHex(cipherHex)), k[0], k[2])
+
+  method keysFor(direction = Rexx) private returns Rexx[]
+    k = Rexx[] keys.get(String(direction.upper()))
+    if k = null then signal QfTransportException('SECURE_DIRECTION_INVALID', direction)
+    return k
+
+  method authText(d = Rexx, cipherHex = Rexx) private returns Rexx
+    return PROTOCOL || '\nSECURE\n' || d || '\n' || transcript || '\n' || cipherHex
