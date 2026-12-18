@@ -1,0 +1,9 @@
+# Evidence admission audit — optional trusted-host seam
+
+Architecture: Tom Dyer. Coding: ChatGPT. Baseline v0.2-dev1 accepted by Autobuilder 20261210T212040Z-1a365fd6f5bd-605111e7.
+
+EvidenceCombiner assumes evidence was already admitted. This adjunct binds proposed records to exact, trusted, host-supplied warrants; it does not alter the existing Ground, Proposition, ThoughtNetwork or combiner. A record is an array of ten strings in order: warrant ID, ground ID, source ID, source text, relation, evidence class, target ID, undercut ground ID (empty except UNDERCUT), explicit binding scope, note. Construct the audit from a separately verified host grant inventory, never from the model proposals. Keep the audit and approved records in the trusted host. Reject missing or different fields, malformed records, GENERAL (including case/space variants) and duplicate ground or warrant IDs within a batch. If any proposal fails, no approved records are returned. Copies isolate the private grant inventory from caller array edits. Approval is MATCHED_TRUSTED_GRANTS, not authentication or truth.
+
+Use only the returned snapshot fields to build Utterance and then apply existing structural/proposition validation and trusted network mutation. See tests/test_admission_network_gpt6.rex for an example. The audit is stateless: it is not a replay ledger, does not authorize across sessions, does not make network updates transactional, does not independently validate a warrant's meaning, and cannot stop callers using the legacy raw ThoughtNetwork~admit API or executing arbitrary Rexx code. Host authentication, source provenance, grant issuance, lifecycle, authorization and preventing bypass are separate obligations. No consumers switched.
+
+Native local qualification: exact source and test 22/22 on r13196 and r13938. Full estate integration including network projection and existing suite is an independent gate.
