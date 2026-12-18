@@ -1,0 +1,44 @@
+{
+ "kind": "article",
+ "id": "emu.qfpiece",
+ "sphere": "rexxos-grid-emulator",
+ "version": "0.1-dev58",
+ "title": "dev51: a bad Queue Fabric piece is refused with a coded line naming the sender, and the MU keeps pumping",
+ "section": "model",
+ "summary": "Architecture Tom Dyer. Defect found by the cREXX MI chat (Claude (Opus 5.5), lane rexxos-crexx-mi, REQ-00012389): its cREXX MI sent a last QFCHUNK piece padded with blanks (a cREXX substr pads past the end); GridQf~piece decoded the rejoined set unguarded, x2c raised 93.931 in MU-SJC's pump thread, the thread died, the MU took no more beats from that MI and the job did not finish. The decision at fault: trusting every piece. Coding of the fix: Claude (Opus 5.5), grid chat. GridQf~piece (GridQf 0.1-dev51) checks each piece before keeping it (an id; n a whole number of at least 1; seq a whole number from 1 to n; data framed <...>; the same n through a set) and refuses a failing piece with QFCHUNK_BAD and the reason; a set that does not decode is refused with QFCHUNK_UNDECODABLE and the condition. Either way one line goes in the grid log naming the sender (the id's prefix), the set is dropped, and nothing is returned, so the pump goes on. tests/unit_qfsize.rex: 27 checks (16 before), reproducing the padded piece (93.931, now refused), each bad-piece shape, then a good set byte for byte and a later message through the lane.",
+ "authority": "architecture Tom Dyer (9 Dec 2026: MI emulators under an MU emulator, a grid emulator, MU control sockets, a KILL command, faults on the upstream; WHERE and WHAT IP is irrelevant); coding and writing Claude (Opus 5.5), grid chat; JOB ERROR, MI ERROR, StepJob, heartbeat.scn and unit_jobs by Claude (Opus 5.5), Cornerman chat",
+ "invariants": [
+  "A bad piece never raises in the receiver",
+  "Every refusal is one grid-log line naming the sender with QFCHUNK_BAD or QFCHUNK_UNDECODABLE",
+  "The pump carries the next message after a refusal"
+ ],
+ "procedure": [
+  "grep \"QF PIECE REFUSED\" in the grid log"
+ ],
+ "provenance": [
+  {
+   "artifact": "packages/rexxos_grid_emulator_v0.1-dev58/src/GridProcess.cls",
+   "sha256": "64051cb57dda553d610fb45192e5ab27fea5d76353551ab26a5325d38aa869a3",
+   "claim": "GridQf~piece"
+  },
+  {
+   "artifact": "packages/rexxos_grid_emulator_v0.1-dev58/tests/unit_qfsize.rex",
+   "sha256": "a51ee788ff1b3064269636e6ced2b26cdc195e59636e3bbe3ebcf4dd61d5c8fb",
+   "claim": "27 checks"
+  },
+  {
+   "artifact": "packages/rexxos_grid_emulator_v0.1-dev58/README.md",
+   "sha256": "52675bf7b6813ba978159c3ca5ddf2672c8ad113a4af9a522a894a747c83fd29",
+   "claim": "dev51 section"
+  }
+ ],
+ "related": [
+  "emu.runner",
+  "emu.qflimit",
+  "emu.xtpqf"
+ ],
+ "qualification_boundaries": {
+  "status": "dev51 Autobuild PASS 20261217T215031Z-718125c43104-96d6ccab; carried in dev58 Autobuild PASS 20261218T154404Z-baff9a2baa62-ede27e5b (submission 20261218T154136Z-CLAUDE-grid-emulator-dev58-carrier-per-mi-3fc19a)",
+  "field": "sandbox only: one ooRexx process, threads per MI"
+ }
+}
