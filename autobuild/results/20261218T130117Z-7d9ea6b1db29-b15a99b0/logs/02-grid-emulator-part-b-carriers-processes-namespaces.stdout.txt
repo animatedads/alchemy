@@ -1,0 +1,281 @@
+== grid emulator leftovers in /tmp (older than 60 min, this user's)
+removing 0
+tmpfs           7.6G  1.1G  6.6G  14% /tmp
+== the largest entries left in /tmp (read-only, for the operator)
+96K	/tmp/placement-job-81578357
+108K	/tmp/development
+116K	/tmp/gpu-placement-49340459
+128K	/tmp/gpu-cpu-99424116
+128K	/tmp/webdav-dev5-stage-41931.bin
+248K	/tmp/placement-managed-17133298
+280K	/tmp/grid-emu-roots
+1.4M	/tmp/sc12r1
+1.5M	/tmp/sc13
+2.4M	/tmp/umi_shared_image_qualification
+7.5M	/tmp/oorexx-r13938-verify.tar.gz
+16M	/tmp/micro15-qualification
+62M	/tmp/micro37-qualification
+84M	/tmp/tmp.HgbRokcKtt
+864M	/tmp/aircraft-datum-20261218
+== XTP dev38 native library (bin/grid-xtp-native, in the work folder)
+built /tmp/grid_emu.S2rfyP/xtp-native/lib/liboorexx_xtp_native.so
+== work space: /tmp/grid_emu.S2rfyP
+tmpfs           7.6G  1.1G  6.6G  14% /tmp
+tmpfs          1048576  5790 1042786    1% /tmp
+== stream.scn with GRID_QF_CARRIER=stream: ChatGPT's queue.transport.stream carries the job strict.scn refuses, whole; a live MI killed (dev28)
+PASS stream.scn: a 127 KB hand-off sent whole over queue.transport.stream, takeover and all
+== stream.scn with GRID_QF_CARRIER=qgraph2: ChatGPT's queue.transport.qgraph2 (binary object graph on the wire) carries the same run (dev29)
+PASS stream.scn over queue.transport.qgraph2
+== vendor_check.sh: the files taken from the grid kit are still the kit's (dev23)
+PASS src/RexxOSPlatform.cls is the kit's host/RexxOSPlatform.cls in rexxos_node_deploy_v0.1-dev31 (64d760b1551c53f9)
+PASS src/ObjectQueueXTPTransport.cls is the kit's deps/qf/ObjectQueueXTPTransport.cls in rexxos_node_deploy_v0.1-dev31 (65e121a6f99063d1)
+PASS src/QueueXtpSessionWire.cls is the kit's deps/qf/QueueXtpSessionWire.cls in rexxos_node_deploy_v0.1-dev31 (ed8a89807eb43968)
+PASS src/QueueXtpMonotonicClock.cls is the kit's deps/qf/QueueXtpMonotonicClock.cls in rexxos_node_deploy_v0.1-dev31 (4186020f0f3a7600)
+PASS src/monotonic-linux-x86_64.bridge.json is the kit's deps/qf/monotonic-linux-x86_64.bridge.json in rexxos_node_deploy_v0.1-dev31 (edaf1fbf64434e52)
+PASS src/QueueXtpSessionService.cls is the kit's deps/qf/QueueXtpSessionService.cls in rexxos_node_deploy_v0.1-dev33 (6c64d65b4ab29ede)
+PASS carrier/stream/ObjectQueueXTPTransport.cls is oorexx_queue_fabric_xtp_multipacket_v0.1-dev1's (23016e91de73055c)
+PASS carrier/stream/QueueXtpCompactFrame.cls is oorexx_queue_fabric_xtp_multipacket_v0.1-dev1's (70bdf02a1199cb70)
+PASS carrier/stream/QueueXtpListener.cls is oorexx_queue_fabric_xtp_multipacket_v0.1-dev1's (dd641d7ccf77c7e4)
+PASS carrier/qgraph2/ObjectQueueXTPTransport.cls is oorexx_queue_fabric_xtp_qgraph2_v0.1-dev1's (0a5a6ef8dee071a3)
+PASS carrier/qgraph2/QueueBinaryDeliver.cls is oorexx_queue_fabric_xtp_qgraph2_v0.1-dev1's (0a59a696f91c15fc)
+PASS carrier/qgraph2/QueueXtpCompactFrame.cls is oorexx_queue_fabric_xtp_qgraph2_v0.1-dev1's (70bdf02a1199cb70)
+PASS carrier/qgraph2/QueueXtpListener.cls is oorexx_queue_fabric_xtp_qgraph2_v0.1-dev1's (885d60e8dac24c3d)
+PASS vendor_check: every file taken from the grid kit is unchanged
+== negative control: names_bad.scn, an MI name that is not a unit name, must stop at once (dev23)
+PASS names_bad.scn stopped at once (rc 2)
+== unit_xtpqf.sh: two tasks carry Queue Fabric to each other over XTP sessions on UDP, both ways at once; a wrong key refused (dev22; dev26: the grid kit's receiver)
+A listening on route QX.GRID.A.53088 crypto foreign.openssl.crypto
+RESULT A sent 40 of 40 in 8.60s; received 40 of 40; in order 1; refused by listener 0
+B listening on route QX.GRID.B.52957 crypto foreign.openssl.crypto
+RESULT B sent 40 of 40 in 8.59s; received 40 of 40; in order 1; refused by listener 0
+PASS unit_xtpqf: two tasks, Queue Fabric both ways at once over XTP sessions on UDP, 40 each, in order
+PASS unit_xtpqf: a sender with the wrong key is refused; nothing reaches the queue
+== unit_qfsize.rex: what the genuine grid's sender refuses (XTP_FRAME_TOO_LARGE), the emulator refuses and says; pieces only when not strict (dev26); bad pieces refused, the receiver keeps going (dev51)
+PASS two units listening through the grid kit's QueueXtpSessionService (ports 53141 49063)
+PASS message small (5 bytes) delivered
+PASS a small message goes whole, with no note
+PASS message 2k (2000 bytes) delivered
+PASS a 2000-byte string goes whole, with no note
+NOTE QF TOO BIG A to B: a SIZE message of 14070 encoded bytes is over the sender's limit for certain (its frame would pass 49152 bytes: XTP_FRAME_TOO_LARGE), as on the genuine grid; GRID_QF_STRICT=1, so it is not sent
+NOTE QF TOO BIG A to B: a SIZE message of 9070 encoded bytes was refused by the sender (XTP_FRAME_TOO_LARGE), as on the genuine grid; GRID_QF_STRICT=1, so it is not sent
+NOTE QF TOO BIG A to B: a SIZE message of 6570 encoded bytes was refused by the sender (XTP_FRAME_TOO_LARGE), as on the genuine grid; GRID_QF_STRICT=1, so it is not sent
+NOTE QF TOO BIG A to B: a SIZE message of 5320 encoded bytes was refused by the sender (XTP_FRAME_TOO_LARGE), as on the genuine grid; GRID_QF_STRICT=1, so it is not sent
+INFO the largest string that goes whole is about 2615 bytes (genuine sender's check; next refused at 2625)
+PASS the genuine limit is about 2.6 KB of payload, as measured on the kit (REQ-00011421)
+NOTE QF TOO BIG A to B: a MID message of 6068 encoded bytes was refused by the sender (XTP_FRAME_TOO_LARGE), as on the genuine grid; GRID_QF_STRICT=1, so it is not sent
+PASS 3000 bytes: sent whole, refused by the transport's own check, taken out of the lane
+PASS message after-mid (4 bytes) delivered
+NOTE QF TOO BIG A to B: a BIG message of 20068 encoded bytes is over the sender's limit for certain (its frame would pass 49152 bytes: XTP_FRAME_TOO_LARGE), as on the genuine grid; GRID_QF_STRICT=1, so it is not sent
+PASS GRID_QF_STRICT=1: a 10 KB message is refused by the sender, not sent (XTP_FRAME_TOO_LARGE (GRID_QF_STRICT=1))
+PASS and the refusal is a line in the log
+PASS message after-strict (10 bytes) delivered
+NOTE QF TOO BIG A to B: a BIG message of 20068 encoded bytes is over the sender's limit for certain (its frame would pass 49152 bytes: XTP_FRAME_TOO_LARGE); the genuine grid would not deliver it; the emulator sends it in 9 pieces (GRID_QF_STRICT=1 refuses it)
+PASS without GRID_QF_STRICT the 10 KB message is sent in pieces
+PASS and arrives whole
+PASS byte for byte
+PASS the log says the genuine grid would not deliver it
+PASS message after-pieces (8 bytes) delivered
+PASS the first of two pieces is kept
+NOTE QF PIECE REFUSED from MI9: QFCHUNK_UNDECODABLE id MI9.1 (2 pieces, 6114 bytes): 93.931 Incorrect location of whitespace character in position 6040 in hexadecimal string.                  ; the message is dropped
+PASS a blank-padded last piece is refused, not raised
+PASS QFCHUNK_UNDECODABLE, naming the sender
+NOTE QF PIECE REFUSED from MI9: QFCHUNK_BAD id MI9.2 seq 1 of 1: data is not framed <...>; the set is dropped
+PASS an unframed piece: QFCHUNK_BAD
+NOTE QF PIECE REFUSED from MI9: QFCHUNK_BAD id MI9.3 seq 3 of 2: seq 3 is outside 1 to 2; the set is dropped
+PASS seq outside 1 to n: QFCHUNK_BAD
+NOTE QF PIECE REFUSED from MI9: QFCHUNK_BAD id MI9.4 seq 1 of two: n is not a whole number; the set is dropped
+PASS n not a whole number: QFCHUNK_BAD
+NOTE QF PIECE REFUSED from MI9: QFCHUNK_BAD id MI9.5 seq 2: n 2 differs from the set's 3; the set is dropped
+PASS n changed within a set: QFCHUNK_BAD
+PASS a good set after bad ones: first piece kept
+PASS and the set completes
+PASS byte for byte
+PASS message after-bad-pieces (22 bytes) delivered
+RESULT pass=27 fail=0
+== strict.scn with GRID_QF_STRICT=1: a job handed over in one message too big for the genuine grid is refused and never runs (dev26)
+PASS strict.scn: refused at the sender, said once, C never ran (rc 1)
+== resolver_stress.rex: eight threads constructing .InetAddress at once, with the dev8 lock (must pass)
+serialized: 1
+PASS 8 threads x 3000 InetAddress, no crash
+== the same without the lock: an ooRexx defect, reported, not counted (a crash here is the defect)
+DEFECT REPRODUCED: unserialized .InetAddress crashed on signal 11
+== unit_route.rex: residency at relay MUs, rerouting round a cut link and a bulldozed relay, order kept
+PASS UK-RESIDENT has no route through a US MU
+PASS ANY may pass through the US MU
+PASS a UK-RESIDENT frame with no lawful route is refused at the sender
+PASS UK-RESIDENT goes through MU-R1, never MU-US
+PASS 20 frames through a relay arrive once each, in order
+PASS a cut link: the route goes round it, through MU-R2
+PASS frames after the cut arrive once each, in order
+PASS after the relay is bulldozed: its frames are lost with it, new ones go through MU-R2
+PASS the route avoids the bulldozed MU
+PASS no lawful route left: none, rather than through the US
+PASS no UK-RESIDENT frame was relayed by MU-US
+PASS unit_route
+== unit_publish.rex: a .LIVE service at the same epoch cannot change holder
+PASS first holder at epoch 1
+PASS same epoch, another holder: refused
+PASS MI1 still holds J1.P1.LIVE
+PASS same epoch, same holder: accepted
+PASS higher epoch, another holder: accepted
+PASS lower epoch: refused
+PASS spare at epoch 2
+PASS a new spare at the same epoch: accepted
+PASS unit_publish
+== unit_clock.rex: the grid clock as a Single Time Service clock source, REAL and VIRTUAL (dev13)
+PASS REAL now is a Time service TimeClockInterval
+PASS REAL source id
+PASS REAL: one second of uncertainty (time("T") truncates)
+PASS authority left to the security owner
+PASS VIRTUAL starts at its origin
+PASS VIRTUAL does not move with the host clock
+PASS advanceTo +2.5 s
+PASS the log label is virtual seconds since origin
+PASS advanceTo never moves the clock back
+PASS VIRTUAL now is exact
+PASS the Time service's TimeValidityWindow judges the grid clock's interval
+PASS an UNVERIFIED clock satisfies no time criterion
+PASS a window after the virtual now is too early
+PASS kind REAL
+PASS an unknown kind is refused
+PASS the grid's PRNG: the same seed, the same draws in any thread
+PASS unit_clock
+== virtual_replay.sh: virtual time, deterministic runs, an input journal, replay, a replay killed part-way (dev13)
+-- 1. the same seed twice
+PASS heartbeat.scn twice, seed 42: byte-identical (59 lines, sha256 78f081d5922f86eb)
+PASS bulldozer.scn twice, seed 42: byte-identical (1071 lines, sha256 4396f9c582ff3b75)
+v+   34.200  SUB.J1        RECOVERED J1.P1 on MI3 at call 683: 5.3 s from KILL SITE to the next committed call, no operator
+-- 2. live: an outside bulldozer through the control socket, journalled
+OK KILL SITE uk-london
+INPUT 4205 MU-GLA:control KILL SITE uk-london 8
+v+    4.800  GRID      UK  KILL SITE uk-london (by MU-GLA:control): bulldozer through MU-LON: gone at once: MI1 SN.UK-LONDON; 1 frame(s) in 
+v+   12.060  CLI.DOCS  UK  RECOVERED DOCS on MI2 at request r54: the client waited 7.3 s, no operator
+-- 3. the journal replayed
+GRID REPLAY: 46 of 46 checkpoints matched the journal
+PASS virtual_inputs.scn replayed from its input journal: byte-identical (226 lines, sha256 1a2f7b9e53dbacc3)
+-- 4. a replay killed part-way (the outer site destroyed)
+PASS the killed replay wrote 18522 of 26995 bytes, a byte prefix of the live run
+-- 5. negative control: the input moved 100 dispatches
+NOTE vrun moved (virtual_inputs.scn, seed 11) exited 1; its last lines:
+EXPECT ok       PASS DOCS UK-RESIDENT service: 160 requests answered in order
+EXPECT ok       counting a destroyed incarnation: 0
+EXPECT-NOT ok   FAIL
+EXPECT-NOT ok   COMMIT REFUSED
+EXPECT-NOT ok   JOB ERROR (default)
+GRID VIRTUAL TIME: run ended at v+   21.410 after 18308 dispatches; log digest 1242d9c7184ca445
+GRID REPLAY DIVERGED: first at dispatch 5000; matched 4 of 46
+GRID SCENARIO FAIL
+GRID REPLAY DIVERGED: first at dispatch 5000; matched 4 of 46
+PASS a moved input is caught at the first checkpoint after it
+-- 6. VIRTUAL with MODE processes is refused
+NOTE vrun proc (processes.scn, seed 1) exited 2; its last lines:
+GRID RUNNER ERROR 93.900: MODE processes with GRID_CLOCK=VIRTUAL: an OS process keeps its own time; virtual time is threads mode only. (line 104)
+GRID RUNNER ERROR    MODE processes with GRID_CLOCK=VIRTUAL: an OS process keeps its own time; virtual time is threads mode only
+PASS refused: MODE processes with GRID_CLOCK=VIRTUAL: an OS process keeps its own time; virtual time is threads mode only
+-- 7. dev14: the grid inside the grid, both on virtual time, twice
+PASS lpar.scn (outer and inner grids both virtual) twice, seed 3: byte-identical (72 lines, sha256 57eaeafcf2c196af)
+v+    9.020  CLI.LPAR  UK  RECOVERED LPAR on MI2 at request r8: the client waited 7.2 s, no operator
+v+   15.040  CLI.LPAR  UK  RECOVERED LPAR on MI3 at request r15: the client waited 5.8 s, no operator
+v+   16.750  GRID          SERVICE LPAR: 20 requests; replies wrong 0, state after a reply wrong 0, UNCERTAIN 0, external effects 0 seen, missing 0, d
+-- 8. dev14: a replaced backup refuses to take over (fixed order under virtual time)
+v+    7.610  MI1       UK  RESENT J1.P1 call 24 intent to the new backup MI4: it was out to the lost one, never committed
+v+   10.000  MU-MAN    UK  THAW MI3 (by timer): running again with the state it had
+v+   15.500  MI3       UK  NOT PROMOTED J1.P1: the live MI1 is down, but the current backup is MI4, not this MI
+v+   15.500  MI4       UK  PROMOTED: now RUNNING J1.P1 at epoch 2 from committed step 93
+v+   10.000  MU-MAN    UK  THAW MI3 (by timer): running again with the state it had
+v+   15.030  MI3       UK  NOT PROMOTED DOCS.P1: the live MI1 is down, but the current backup is MI4, not this MI
+v+   15.050  MI4       UK  PROMOTED: now RUNNING DOCS.P1 at epoch 2 from committed step 54
+PASS virtual_replay
+== unit_lpar.rex: a gated inner grid, a takeover from its journal, a negative control (dev14)
+A STEP 400 STATUS -> dispatch=401 digest=c1773ec5131041ba MI1 mu=MU-A site=uk-london zone=UK incarnation=1 state=up  | MI2 mu=MU-B 
+A STEP 900 -> dispatch=1301 digest=0c30e711d36030b3                                                                         
+A STEP 0 CUT MU-A MU-B -> dispatch=1301 digest=197d6d261d112432 OK CUT MU-A MU-B                                                        
+A STEP 1500 STATUS -> dispatch=2801 digest=0377252e9b64dbeb MI1 mu=MU-A site=uk-london zone=UK incarnation=1 state=up J1.P1=RUNNING@
+A STEP 600 HEAL MU-A MU-B -> dispatch=3401 digest=11ee3bf29444c67b OK HEAL MU-A MU-B                                                       
+A STEP 2500 STATUS -> dispatch=5901 digest=2e1135115aefe7e2 MI1 mu=MU-A site=uk-london zone=UK incarnation=1 state=down J1.P1=RUNNIN
+A STEP 300 -> dispatch=6201 digest=2e1135115aefe7e2                                                                         
+state after 7 requests: INPUT 401 lpar STATUS; INPUT 1301 lpar HOLD; INPUT 1301 lpar CUT MU-A MU-B; INPUT 2801 lpar STATUS; INPUT 3401 lpar HEAL MU-A MU-B; INPUT 5901 lpar STATUS; INPUT 6201 lpar HOLD; 
+A STEP 700 STATUS -> dispatch=6901 digest=2e1135115aefe7e2 MI1 mu=MU-A site=uk-london zone=UK incarnation=1 state=down J1.P1=RUNNIN
+PASS negative control: without its last HOLD the backup answers dispatch=6601 digest=2e1135115aefe7e2 MI
+PASS takeover answers STEP 700 STATUS the same
+A STEP 0 KILL MI3 -> dispatch=6901 digest=84a097f26cd18dde OK KILL MI3                                                             
+PASS takeover answers STEP 0 KILL MI3 the same
+A STEP 100000 STATUS -> ENDED dispatch=11711 digest=4e4727e4268a8124 GRID SCENARIO PASS                                               
+PASS takeover answers STEP 100000 STATUS the same
+PASS unit_lpar
+== scenario lpar.scn: the grid emulator as a resident service of the grid emulator, two outer takeovers (dev14)
+EXPECT ok       TRAP LPAR.P1 call r8 phase committed
+EXPECT ok       DUPLICATE LPAR.P1 request r8
+EXPECT ok       PASS LPAR UK-RESIDENT service: 20 requests answered in order
+EXPECT-NOT ok   FAIL
+EXPECT-NOT ok   JOB ERROR (default)
+GRID SCENARIO PASS
+20261218 13:32:41.030 CLI.LPAR  UK  RECOVERED LPAR on MI2 at request r8: the client waited 7.1 s, no operator
+20261218 13:32:55.176 CLI.LPAR  UK  RECOVERED LPAR on MI3 at request r15: the client waited 9.5 s, no operator
+20261218 13:33:10.116 GRID          SERVICE LPAR: 20 requests; replies wrong 0, state after a reply wrong 0, UNCERTAIN 0, external effects 0 seen, missing 0, done twice 0
+== scenario stale_backup.scn: a replaced backup never takes over; an intent out to a lost backup is sent again (dev14)
+EXPECT ok       RESENT J1.P1 call
+EXPECT ok       MI4       UK  PROMOTED: now RUNNING J1.P1 at epoch 2
+EXPECT ok       PASS J1 UK-RESIDENT bulldozer: 150 files
+EXPECT-NOT ok   MI3       UK  PROMOTED
+EXPECT-NOT ok   FAIL
+EXPECT-NOT ok   JOB ERROR (default)
+GRID SCENARIO PASS
+== scenario stale_service.scn: the same for a resident service; a trap's FREEZE thaws itself (dev14)
+EXPECT ok       THAW MI3 (by timer)
+EXPECT ok       MI4       UK  PROMOTED: now RUNNING DOCS.P1 at epoch 2
+EXPECT ok       PASS DOCS UK-RESIDENT service: 70 requests answered in order
+EXPECT-NOT ok   MI3       UK  PROMOTED
+EXPECT-NOT ok   SUSPENDED
+EXPECT-NOT ok   FAIL
+EXPECT-NOT ok   JOB ERROR (default)
+GRID SCENARIO PASS
+== scenario partition.scn: live in the minority, backup in the majority; quorum by MU, the table split (dev15)
+EXPECT ok       PARTITION MU-LON MU-EDI | MU-MAN MU-CAR MU-BRS MU-GLA
+EXPECT ok       MI1       UK  QUORUM LOST: sees 2 of 5 MUs
+EXPECT ok       MI2       UK  PROMOTED: now RUNNING J1.P1 at epoch 2
+EXPECT ok       MI1       UK  STALE: J1.P1
+EXPECT ok       AUDIT SPLIT: commits at an epoch older than one already committed: 0
+EXPECT ok       PASS J1 UK-RESIDENT bulldozer: 400 files
+EXPECT-NOT ok   FAIL
+EXPECT-NOT ok   JOB ERROR (default)
+GRID SCENARIO PASS
+== scenario partition_minority.scn: live and backup both in the minority: nobody takes over (dev15)
+EXPECT ok       MI1       UK  QUORUM LOST: sees 2 of 5 MUs
+EXPECT ok       MI1       UK  QUORUM BACK
+EXPECT ok       AUDIT SPLIT: commits at an epoch older than one already committed: 0
+EXPECT ok       PASS J1 UK-RESIDENT bulldozer: 300 files
+EXPECT-NOT ok   PROMOTED
+EXPECT-NOT ok   FAIL
+EXPECT-NOT ok   JOB ERROR (default)
+GRID SCENARIO PASS
+== negative control: partition.scn with quorum off must FAIL with SPLIT BRAIN (dev15)
+20261218 13:35:31.492 GRID          SPLIT BRAIN J1.P1: MI1 committed record 202 at epoch 1 after epoch 2 had committed (100 so far)
+20261218 13:35:46.702 GRID          AUDIT SPLIT: commits at an epoch older than one already committed: 105
+PASS the no-quorum control failed by split brain, as it must
+== scenario witness.scn: two sites and a witness MU: a takeover during the outage (dev16)
+EXPECT ok       WITNESS: votes in the quorum
+EXPECT ok       KILL SITE uk-london
+EXPECT ok       MI2       UK  PROMOTED: now RUNNING J1.P1 at epoch 2
+EXPECT ok       RECOVERED J1.P1
+EXPECT ok       PASS J1 UK-RESIDENT bulldozer: 250 files
+EXPECT ok       AUDIT SPLIT: commits at an epoch older than one already committed: 0
+EXPECT-NOT ok   FAIL
+EXPECT-NOT ok   NOT PROMOTED J1.P1: the live MI1 is down, but this MI is in a minority
+EXPECT-NOT ok   LIVE GONE
+EXPECT-NOT ok   JOB ERROR (default)
+GRID SCENARIO PASS
+== negative control: witness.scn without its witness takes over only after London is rebuilt (dev16)
+20261218 13:36:33.692 MI2       UK  NOT PROMOTED J1.P1: the live MI1 is down, but this MI is in a minority
+EXPECT FAILED   WITNESS: votes in the quorum
+EXPECT ok       KILL SITE uk-london
+EXPECT ok       MI2       UK  PROMOTED: now RUNNING J1.P1 at epoch 2
+EXPECT ok       RECOVERED J1.P1
+EXPECT ok       PASS J1 UK-RESIDENT bulldozer: 250 files
+EXPECT ok       AUDIT SPLIT: commits at an epoch older than one already committed: 0
+EXPECT-NOT ok   FAIL
+EXPECT-NOT FAILED NOT PROMOTED J1.P1: the live MI1 is down, but this MI is in a minority -> 13:36:33.692 MI2       UK  NOT PROMOTED J1.P1: the live MI1 is down, but this MI is in a minority
+EXPECT-NOT ok   LIVE GONE
+EXPECT-NOT ok   JOB ERROR (default)
+GRID SCENARIO FAIL
+FAIL without a witness the minority took over, or never did
