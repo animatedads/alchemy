@@ -1,0 +1,41 @@
+{
+ "kind": "article",
+ "id": "crexxmi.standby",
+ "sphere": "rexxos-crexx-mi",
+ "version": "0.1-dev1",
+ "title": "Adrian's standby case: ooRexx live killed mid-batch, cREXX takes over; then the reverse; every block once",
+ "section": "model",
+ "summary": "standby_crexx.scn: process mode, noshell, four MUs and MIs, MI4 started through runner=crexx. J1 is CustomerFile over 1000 mock customers in 40 blocks of 25. The ooRexx live MI3 is killed at step 5: MI4 (cREXX) PROMOTED: now RUNNING J1.P1 at epoch 2 from committed step 5; step 5 resent at the new epoch is kept once; MI4 picks MI1 (ooRexx) as its new backup and sends it a baseline; J1.P1 steps 1-40 each committed once, run by MI3 MI4; PASS J1 = the unsplit, undisturbed run; AUDIT SPLIT 0. standby_crexx_twice.scn: then the cREXX live is killed at step 15 and MI1 is PROMOTED at epoch 3 from committed step 15; at step 25 MI4 is revived (REVIVE MI4) and comes back empty through its runner as incarnation 2; steps 1-40 each committed once, run by MI3 MI4 MI1. A killed MI stays down until REVIVE; the revive goes through the runner.",
+ "authority": "architecture Tom Dyer; coding and writing Claude (Opus 5.5), cREXX MI chat (lane rexxos-crexx-mi); cREXX by Adrian Sutherland and the cREXX authors (frozen at cdeee3f)",
+ "invariants": [
+  "J1.P1 steps 1-40 each committed once",
+  "PASS J1 equals the unsplit, undisturbed run",
+  "AUDIT SPLIT: 0",
+  "A revived cREXX MI comes back through its runner with the next incarnation"
+ ],
+ "procedure": [
+  "export GRID_MI_RUNNER_CREXX=\"$(cat OUT/runner.txt)\"",
+  "packages/rexxos_grid_emulator_v0.1-dev50/bin/grid-emulator tests/scenarios/standby_crexx.scn",
+  "packages/rexxos_grid_emulator_v0.1-dev50/bin/grid-emulator tests/scenarios/standby_crexx_twice.scn"
+ ],
+ "provenance": [
+  {
+   "artifact": "packages/rexxos_crexx_mi_v0.1-dev1/tests/scenarios/standby_crexx.scn",
+   "sha256": "f8ea8006504275ddc374dd571c8b1887eed6d0dce757480490ddab2da96df4d4",
+   "claim": "the standby case"
+  },
+  {
+   "artifact": "packages/rexxos_crexx_mi_v0.1-dev1/tests/scenarios/standby_crexx_twice.scn",
+   "sha256": "46c6de48f527e9e6eeec3634b077176326752d9a9b74eadef680397e5bed7577",
+   "claim": "both directions and the revive"
+  }
+ ],
+ "related": [
+  "crexxmi.qualify",
+  "crexxmi.overview"
+ ],
+ "qualification_boundaries": {
+  "status": "package submission 20261217T212729Z-CLAUDE-rexxos-crexx-mi-dev1-d41572; qualified on the development host against grid emulator dev50 (runner=crexx, noshell)",
+  "field": "grid emulator process mode on one host; plain step parts; one job class (CustomerFile)"
+ }
+}

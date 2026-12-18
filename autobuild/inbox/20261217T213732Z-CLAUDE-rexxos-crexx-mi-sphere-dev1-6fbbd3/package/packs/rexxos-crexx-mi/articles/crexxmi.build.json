@@ -1,0 +1,49 @@
+{
+ "kind": "article",
+ "id": "crexxmi.build",
+ "sphere": "rexxos-crexx-mi",
+ "version": "0.1-dev1",
+ "title": "Building from the frozen cREXX source (cdeee3f) with the osslcrypto and xtp providers",
+ "section": "use",
+ "summary": "build.sh OUT XTP_ROOT checks the frozen archive ~/Downloads/crexx-src-cdeee3f.tar.gz (or CREXX_ARCHIVE) against SHA-256 4457edbaea4a90506fb82e6a2227a8358cb62f22379d27c8c1589b7f6be33a06, unpacks it into OUT, adds plugins/osslcrypto and plugins/xtp to lib/plugins, and builds only rxc, rxas, rxbvm, the library, the compiler exits (compiler_exit_bin), fs, _platform, _osslcrypto and _xtp. rxbvm finds RXPA providers only in bin/providers, so build.sh puts rx_osslcrypto and rx_xtp there. XTP_ROOT is the grid emulator's bin/grid-xtp-native output; the planner library is looked for in planner-src/lib, then build/planner/lib. The MI modules are compiled in import order (qfxtp, qgraph, qflink, rto2, crexxjobs, rtopart, mi), and OUT/runner.txt gets the one-line MI command, rxbvm first. A clean build takes about 7.5 minutes on two cores. Autobuild takes no dependency from the network, which is why the cREXX source is a frozen archive.",
+ "authority": "architecture Tom Dyer; coding and writing Claude (Opus 5.5), cREXX MI chat (lane rexxos-crexx-mi); cREXX by Adrian Sutherland and the cREXX authors (frozen at cdeee3f)",
+ "invariants": [
+  "The cREXX source is the frozen cdeee3f archive, checked by SHA-256 before use",
+  "Nothing is built inside the repository",
+  "rx_osslcrypto and rx_xtp are placed in bin/providers"
+ ],
+ "procedure": [
+  "./build.sh /tmp/crexx_mi_out \"$(dirname \"$(REPO_ROOT=... packages/rexxos_grid_emulator_v0.1-dev50/bin/grid-xtp-native)\")\"",
+  "cat /tmp/crexx_mi_out/runner.txt"
+ ],
+ "provenance": [
+  {
+   "artifact": "packages/rexxos_crexx_mi_v0.1-dev1/build.sh",
+   "sha256": "3002e2b1b9192cf00d3947530b16035c4042dc32683ce71221b47c61ad2df3ce",
+   "claim": "the build"
+  },
+  {
+   "artifact": "packages/rexxos_crexx_mi_v0.1-dev1/plugins/osslcrypto/osslcrypto.c",
+   "sha256": "8a771f2760c000ad329705708750282fd62ec6dd6638c15d3cb52f301e5df212",
+   "claim": "the OpenSSL provider"
+  },
+  {
+   "artifact": "packages/rexxos_crexx_mi_v0.1-dev1/plugins/xtp/xtp_crexx_native.cpp",
+   "sha256": "428a3a58d58a68c4247d36071fec4111160f72e8e757f3a76de33eff2b1472f9",
+   "claim": "the XTP provider"
+  },
+  {
+   "artifact": "packages/rexxos_crexx_mi_v0.1-dev1/plugins/xtp/CMakeLists.txt",
+   "sha256": "b5fe756d49b2b7b09ce1d487e62d698154a7e639d467f573f0384aeec30f411e",
+   "claim": "XTP_ROOT and XTP_PLANNER_LIB"
+  }
+ ],
+ "related": [
+  "crexxmi.overview",
+  "crexxmi.qualify"
+ ],
+ "qualification_boundaries": {
+  "status": "package submission 20261217T212729Z-CLAUDE-rexxos-crexx-mi-dev1-d41572; qualified on the development host against grid emulator dev50 (runner=crexx, noshell)",
+  "field": "grid emulator process mode on one host; plain step parts; one job class (CustomerFile)"
+ }
+}
