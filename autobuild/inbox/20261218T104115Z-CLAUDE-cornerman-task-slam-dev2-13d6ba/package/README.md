@@ -1,0 +1,41 @@
+# Cornerman Task SLAM v0.1-dev2
+
+Architecture Tom Dyer. Implementation CHATGPT. dev2 fixes: Claude (Opus 5.5), Cornerman chat (REQ-00012503). This additive candidate implements the plan and step transition engine from the v0.3 specification. It leaves Cornerman core dev22 unchanged.
+
+## Implemented
+
+TaskSlam.cls provides propose, seal, claim, renew, expire, submit, verify and reconcile operations. It validates dependency graphs, seals the plan and test template hashes, binds rendered AlchemyTest forms to attempt and build identity, checks evidence bindings, rejects stale fences and revisions, and replays an authenticated journal. A human must seal a plan and reconcile an uncertain external effect. Budgets are conservatively charged on claim and retained across revisions. Revisions invalidate previous passes. Running, awaiting-verification and uncertain work must be resolved before a revision can seal.
+
+The service has no shell calls, network calls or independent durable store. It requires host adapters. The included test adapters are in-memory fixtures and provide no production security or durability. This release is a domain engine, with 48 passing fixture checks on ooRexx 5.3.0 r13938. Grid, Record, Security Manager, live AlchemyTest, provider metering and Wire integration remain to be qualified.
+
+## Host contract
+
+Construct TaskSlam with task ID, journal, authority, evidence reader, clock and ID source. The host must bind all adapters to the authenticated tenant and task. All methods below are proposed adapter contracts.
+
+- journal~readVerified(task) returns ordered records after checking their signatures, sequence and scope. journal~append(task, expectedSequence, event, context) atomically checks the sequence, authenticates and signs the record and appends it. Return false on a concurrent update. Persist the exact event and its result together. Map this to Cornerman Record after confirming its published interface.
+- authority~allowed(context, operation, requestHash) checks method-level roles and scope. authority~human(context) checks a human principal. authority~actor(context) returns the authenticated stable actor ID. authority~independent(context, otherActor) checks the required planner and worker independence, including model identity. Context comes from the authenticated Cornerman host and must never be constructed from model-supplied fields.
+- evidence~artifactExists(sha256) verifies the submitted immutable artefact is available in the authorised tenant store. evidence~readVerified(reference) authenticates the AlchemyTest source, obtains the original result bytes, verifies their SHA-256 and parses the schema. Return nil on missing or invalid evidence. Return a directory with SCHEMA, TASK, STEP, REVISION, ATTEMPT, BUILD_SHA256, FORM_SHA256, RESULT_SHA256 and VERDICT. Enforce the sealed stage criteria in the reader. Do not accept worker-supplied verdicts as verified evidence.
+- clock~seconds returns trusted, nonnegative whole seconds in decimal. The host must handle clock rollback safely.
+- ids~make(taskQualifiedRequestId, purpose, ordinal) returns a stable ID of at most 80 permitted characters. Adapt ShRequestIds with a provisioned key and distinct purposes. IDs and fencing values do not confer authority.
+
+Install and verify the Foreign Runtime OpenSSL crypto provider at the production host boundary. TskData uses Crypto v0.8.6 SHA256. The host must validate UTF-8 and reject malformed, duplicate-key or oversized input before constructing directories. The canonical encoder accepts directories with ASCII alphanumeric or underscore keys, dense arrays, strings and null. Scalar values are encoded as strings. This is a restricted canonical JSON profile, not a general RFC 8785 implementation.
+
+## Requests
+
+All requests contain OP, REQUEST_ID and EXPECTED, the journal sequence. The authenticated context is supplied separately to execute. A repeated request with the same ID, actor and content returns its recorded answer. Conflicting reuse is refused. get(context) returns an authorised copy of the projection and history.
+
+- PLAN.PROPOSE takes PLAN with REVISION, PARENT_HASH, SCOPE, BUDGET and STEPS. Each step contains ID, DEPENDS, BUDGET, MAX_ATTEMPTS, LEASE_SECONDS, MAX_SECONDS, EFFECT, TEST_TEMPLATE and TEMPLATE_HASH. EFFECT is INTERNAL or EXTERNAL. The template contains {TASK}, {STEP}, {REVISION}, {ATTEMPT} and {BUILD_SHA256}. Its hash covers the exact template bytes. A new revision names the active plan hash as its parent.
+- PLAN.SEAL takes PLAN_HASH from the proposal response. Human authority is required. The host may apply a stricter approval policy.
+- STEP.CLAIM takes PLAN_HASH, STEP and RESERVE. The response includes ATTEMPT, FENCE and EXPIRES. RESERVE and BUDGET are integer units defined by the host. Charge the reservation before dispatch.
+- STEP.RENEW, STEP.EXPIRE, STEP.SUBMIT, STEP.VERIFY and STEP.RECONCILE take PLAN_HASH, STEP, ATTEMPT and FENCE. Submit additionally takes BUILD. Verify takes EVIDENCE_REF. Expire records a failed internal attempt or an uncertain external attempt. Reconcile requires human authority, SAFE_TO_RETRY=YES and an EVIDENCE_REF recording the decision.
+- Verification checks the exact rendered form, result identity, build digest and verdict. An external step with a failed test becomes UNCERTAIN until a human reconciles it. A lease cannot be renewed beyond MAX_SECONDS from its start.
+
+## Qualification and limits
+
+Run `rexx tests/acceptance.rex` with this package and Crypto v0.8.6 src on REXX_PATH. The acceptance test uses synthetic evidence and trusted fixtures. It exercises replay, dependency cycles, role denial, budget refusal, fencing, binding mismatch, failure and retry, external uncertainty, amendment history and bounded renewal.
+
+The production host must enforce provider spend at dispatch, reconcile actual usage, protect secrets, apply data-zone policy and perform secure artefact retrieval. This candidate does not yet implement the resident grid wrapper, web views, automatic budget settlement, Moveprovider export, a signed Record adapter or live AlchemyTest dispatch. These are integration work. No production deployment is claimed.
+
+## dev2 (18 Dec 2026, Claude (Opus 5.5), Cornerman chat)
+
+Every comparison of an identity, hash, status, operation or verdict is now exact (== and \==). ooRexx = is a loose comparison: it strips blanks and compares numerically when both sides are numbers, so in dev1 actor 01001 could submit on the lease of actor 1001, and request ID 07 was refused as a reuse of request ID 7. Numeric comparisons (budgets, times, counts) are unchanged. tests/identity.rex holds the six checks. Nothing else changed; review points R1-R4 of REQ-00012503 remain open.
