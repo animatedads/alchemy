@@ -1,0 +1,144 @@
+09:29:45 CREXX-MI == 1. package files
+09:29:45 CREXX-MI SHA256SUMS ok
+09:29:45 CREXX-MI == 2. XTP dev38 core (the grid emulator's bin/grid-xtp-native, in /tmp/crexx_mi.DpgGP1)
+09:30:09 CREXX-MI built /tmp/crexx_mi.DpgGP1/xtp-native/lib
+09:30:09 CREXX-MI == 3. cREXX MI (binary snapshot)
+09:30:09 BUILD XTP core /tmp/crexx_mi.DpgGP1/xtp-native/lib/libxtp.a, planner /tmp/crexx_mi.DpgGP1/xtp-native/build/planner/lib/liboperational_planner.a
+09:30:09 BUILD cREXX develop binary snapshot: /home/hc3/Downloads/CREXX-dev-snapshot-linux-x64.zip
+/home/hc3/Downloads/CREXX-dev-snapshot-linux-x64.zip: OK
+09:30:12 BUILD crexx-1.0.0-beta.3+dev-snapshot.g64af36ed10f0
+09:30:12 BUILD compiling providers rx_osslcrypto and rx_xtp against the snapshot's rxpa header
+09:30:15 BUILD compiling the MI modules
+  qfxtp <- qfxtp.crexx
+  qgraph <- qgraph.crexx
+  qflink <- qflink.crexx
+  rto2 <- rto2.crexx
+  crexxjobs <- CustomerFile.crexx
+  rtopart <- rtopart.crexx
+  mi <- mi.crexx
+09:30:26 BUILD done; MI command: /tmp/crexx_mi.DpgGP1/out/crexx-bin/CREXX-linux-x64/bin/rxbvm /tmp/crexx_mi.DpgGP1/out/mods/mi /tmp/crexx_mi.DpgGP1/out/mods/qflink /tmp/crexx_mi.DpgGP1/out/mods/qfxtp /tmp/crexx_mi.DpgGP1/out/mods/qgraph /tmp/crexx_mi.DpgGP1/out/mods/rto2 /tmp/crexx_mi.DpgGP1/out/mods/rtopart /tmp/crexx_mi.DpgGP1/out/mods/crexxjobs /tmp/crexx_mi.DpgGP1/out/crexx-bin/CREXX-linux-x64/bin/library -a
+09:30:26 CREXX-MI == 4. osslcrypto vectors
+ok   HMAC-SHA-512 RFC 4231 case 2
+ok   ChaCha20 RFC 8439 2.4.2 encrypt
+ok   ChaCha20 decrypt round trip
+ok   32 random bytes
+ok   SHA-512 of nothing
+ok   SHA-512 abc
+ok   SHA-256 of nothing
+ok   SHA-256 abc
+ok   Ed25519 RFC 8032 test 1 public key
+ok   Ed25519 RFC 8032 test 1 signature (empty message)
+ok   Ed25519 RFC 8032 test 1 verifies
+ok   Ed25519 RFC 8032 test 2 public key
+ok   Ed25519 RFC 8032 test 2 signature
+ok   Ed25519 RFC 8032 test 2 verifies
+ok   Ed25519 RFC 8032 test 3 public key
+ok   Ed25519 RFC 8032 test 3 signature
+ok   Ed25519 RFC 8032 test 3 verifies
+ok   Ed25519 signature on another message refused
+ok   Ed25519 signature under another key refused
+ok   Ed25519 flipped bit refused
+ok   Ed25519 non-hex signature is not valid
+ok   Ed25519 short signature is not valid
+ok   secureequals equal
+ok   secureequals unequal
+ok   secureequals different lengths
+ok   secureequals both empty
+PASS: osslcrypto vectors
+09:30:27 CREXX-MI == 5. QFXTP seal, cREXX against ooRexx
+cipher f6b6bdc9082bd4011e6d6b19cedc155d39e205a29addb3ef4b57cd6944874aca7a1902009cad73426e8c192ce885ca4860a7139dbe5e1a7f0e0b141533
+tag b8f7aa4fbfe4babc1b5968d7d005a89bfeaa2a42ca7102a01b761c6515350070d2cd6540f9d1db091f69aedd24721c17c7f4ba4ca5d66b5fb92c3528f3f2c9cc
+open ok
+09:30:28 CREXX-MI seal identical; cREXX opens it
+sha256 40aff2e9d2d8922e47afd4648e6967497158785fbd1da870e7110266bf944880
+sha512 1e7b80bc8edc552c8feeb2780e111477e5bc70465fac1a77b29b35980c3f0ce4a036a6c9462036824bd56801e62af7e9feba5c22ed8a5af877bf7de117dcac6d
+public 2abddc02bf0f9006924a994e4995e9b91c8a45ca4d750215aeb8e001d5740e96
+sign 9ae338b045c582bf202a3e2f9ad69ecb58ba5804b080bb63eb2835505fbe2e3924ebe28ed4592e4494db210b8ef0cd83414c20ae741f5e7c498d904e39635d0f
+verify 1
+verify-other 0
+equal 1 0
+09:30:33 CREXX-MI SHA-256, SHA-512, Ed25519 and secureequals identical to oorexx_crypto
+09:30:33 CREXX-MI MI4 runner (GRID_MI_RUNNER_CREXX): /tmp/crexx_mi.DpgGP1/out/crexx-bin/CREXX-linux-x64/bin/rxbvm /tmp/crexx_mi.DpgGP1/out/mods/mi /tmp/crexx_mi.DpgGP1/out/mods/qflink /tmp/crexx_mi.DpgGP1/out/mods/qfxtp /tmp/crexx_mi.DpgGP1/out/mods/qgraph /tmp/crexx_mi.DpgGP1/out/mods/rto2 /tmp/crexx_mi.DpgGP1/out/mods/rtopart /tmp/crexx_mi.DpgGP1/out/mods/crexxjobs /tmp/crexx_mi.DpgGP1/out/crexx-bin/CREXX-linux-x64/bin/library -a
+09:30:33 CREXX-MI == standby_crexx:  standby_crexx.scn -- Adrian Sutherland's standby case: an ooRexx live, a cREXX MI as its backup; the ooRexx live is  killed part way through the batch; the cREXX backup takes over, finishes, and every block counts exactly once. 
+09:30:39.971 SUB.J1    US  SUBMIT CustomerFile over 1000 rows as ANY in 1 parts, from us-newyork, to placer MI3
+09:30:51.633 MI4       US  BACKUP  J1.P1 ANY for MI3 at epoch 1, holding state, running nothing (cREXX CustomerFile)
+09:30:51.675 MI3       US  PLACE J1.P1 ANY live MI3 (us-newyork) backup MI4 (us-sanjose)
+09:30:56.293 MI3       US  RUNNING J1.P1 ANY (40 steps), backup MI4
+09:30:58.862 MU-NYC    US  KILL MI3 (by scenario): process gone, no warning
+09:31:04.192 MI4       US  PROMOTED: now RUNNING J1.P1 at epoch 2 from committed step 5 (cREXX MI)
+09:31:04.302 SUB.J1        J1.P1 step 5 again from MI4 epoch 2, same result, kept once
+09:31:07.449 MI4       US  NEW BACKUP for J1.P1 on MI1 (uk-london), baseline sent at step 5
+09:31:10.930 MI1       UK  BACKUP  J1.P1 ANY for MI4 at epoch 2, holding state, running nothing
+09:31:11.285 MI4       US  PAIRED J1.P1 with backup MI1 (uk-london)
+09:31:11.509 MI1       UK  <- BASELINE J1.P1 from MI4, state at step 5, backup is up
+09:31:19.630 MI4       US  J1.P1 step 25 committed, mirrored to MI1
+09:31:25.279 MI4       US  FINISHED J1.P1 at step 40
+09:31:25.364 GRID          J1.P1 steps 1-40 each committed once, run by MI3 MI4
+09:31:25.377 GRID          PASS J1 ANY customers=1000 mean_sale=1252.84 mean_name_len=13.34 sale_per_name_char=-15.09 r=-0.0432 = the unsplit, undisturbed run
+09:31:25.379 GRID          AUDIT MI1 (uk-london, zone UK) was given: J1.P1=ANY
+09:31:25.379 GRID          AUDIT MI2 (uk-manchester, zone UK) was given: 
+09:31:25.380 GRID          AUDIT MI3 (us-newyork, zone US) was given: J1=ANY J1.P1=ANY
+09:31:25.380 GRID          AUDIT MI4 (us-sanjose, zone US) was given: J1.P1=ANY
+09:31:25.380 GRID          AUDIT UK-RESIDENT items on non-UK MIs: 0; residency refusals at the hub: 0
+09:31:25.381 GRID          AUDIT labelled items on MIs outside their label's zones: 0
+09:31:25.381 GRID          AUDIT PLATFORMS: MIs declared 4; rexxos-mi-crexx 0.1 x1; rexxos-mi-emulated 1.0 x3; refused: 0; MIs up without a declaration: 0
+09:31:25.381 GRID          AUDIT CARRIER: messages the genuine grid's sender refuses (XTP_FRAME_TOO_LARGE): 7; sent here in pieces: 7; refused here: 0; largest: 127097 encoded bytes
+09:31:25.382 GRID          AUDIT SPLIT: commits at an epoch older than one already committed: 0
+EXPECT ok       SPAWN MI4 incarnation 1 (runner crexx): OS process
+EXPECT ok       RUNNING J1.P1 ANY
+EXPECT ok       BACKUP  J1.P1 ANY
+EXPECT ok       ALIVE at us-sanjose in MU-SJC, incarnation 1, service address MI.MI4, crypto OpenSSL (cREXX osslcrypto), runner cREXX
+EXPECT ok       PROMOTED: now RUNNING J1.P1
+EXPECT ok       PASS J1 ANY
+EXPECT-NOT ok   COMMIT REFUSED
+EXPECT-NOT ok   FAIL
+EXPECT-NOT ok   JOB ERROR (default)
+GRID SCENARIO PASS
+09:31:26 CREXX-MI standby_crexx PASS
+09:31:26 CREXX-MI == standby_crexx_twice:  standby_crexx_twice.scn -- the ooRexx live is killed at step 5 and the cREXX MI4 is promoted; then the cREXX live is  killed at step 15 and an ooRexx backup takes over from it; at step 25 MI4 is revived and comes back, empty, through 
+09:31:32.686 SUB.J1    US  SUBMIT CustomerFile over 1000 rows as ANY in 1 parts, from us-newyork, to placer MI3
+09:31:45.137 MI4       US  BACKUP  J1.P1 ANY for MI3 at epoch 1, holding state, running nothing (cREXX CustomerFile)
+09:31:45.864 MI3       US  PLACE J1.P1 ANY live MI3 (us-newyork) backup MI4 (us-sanjose)
+09:31:49.746 MI3       US  RUNNING J1.P1 ANY (40 steps), backup MI4
+09:31:52.211 MU-NYC    US  KILL MI3 (by scenario): process gone, no warning
+09:31:57.329 MI4       US  PROMOTED: now RUNNING J1.P1 at epoch 2 from committed step 5 (cREXX MI)
+09:31:57.430 SUB.J1        J1.P1 step 5 again from MI4 epoch 2, same result, kept once
+09:32:00.819 MI4       US  NEW BACKUP for J1.P1 on MI1 (uk-london), baseline sent at step 5
+09:32:04.629 MI1       UK  BACKUP  J1.P1 ANY for MI4 at epoch 2, holding state, running nothing
+09:32:04.869 MI4       US  PAIRED J1.P1 with backup MI1 (uk-london)
+09:32:04.889 MI1       UK  <- BASELINE J1.P1 from MI4, state at step 5, backup is up
+09:32:08.343 MU-SJC    US  KILL MI4 (by scenario): process gone, no warning
+09:32:14.422 MI1       UK  PROMOTED: now RUNNING J1.P1 at epoch 3 from committed step 15
+09:32:19.167 MI1       UK  NEW BACKUP for J1.P1 on MI2 (uk-manchester), baseline sent at step 15
+09:32:23.424 MI2       UK  BACKUP  J1.P1 ANY for MI1 at epoch 3, holding state, running nothing
+09:32:23.730 MI1       UK  PAIRED J1.P1 with backup MI2 (uk-manchester)
+09:32:23.732 MI2       UK  <- BASELINE J1.P1 from MI1, state at step 15, backup is up
+09:32:28.862 MI1       UK  J1.P1 step 25 committed, mirrored to MI2
+09:32:32.084 GRID          DIAG forward:MI1=0.1s forward:MI2=0.0s forward:MI3=0.1s forward:MI4=0.1s pump:MU-LON=0.0s pump:MU-MAN=0.0s pump:MU-NYC=0.0s pump:MU-SJC=0.0s ticker=0.0s queued:SUB.J1=1 sent=296
+09:32:36.836 MI1       UK  FINISHED J1.P1 at step 40
+09:32:36.987 GRID          J1.P1 steps 1-40 each committed once, run by MI3 MI4 MI1
+09:32:36.989 GRID          PASS J1 ANY customers=1000 mean_sale=1252.84 mean_name_len=13.34 sale_per_name_char=-15.09 r=-0.0432 = the unsplit, undisturbed run
+09:32:36.989 GRID          AUDIT MI1 (uk-london, zone UK) was given: J1.P1=ANY
+09:32:36.989 GRID          AUDIT MI2 (uk-manchester, zone UK) was given: J1.P1=ANY
+09:32:36.989 GRID          AUDIT MI3 (us-newyork, zone US) was given: J1=ANY J1.P1=ANY
+09:32:36.989 GRID          AUDIT MI4 (us-sanjose, zone US) was given: J1.P1=ANY
+09:32:36.989 GRID          AUDIT UK-RESIDENT items on non-UK MIs: 0; residency refusals at the hub: 0
+09:32:36.989 GRID          AUDIT labelled items on MIs outside their label's zones: 0
+09:32:36.989 GRID          AUDIT PLATFORMS: MIs declared 4; rexxos-mi-crexx 0.1 x1; rexxos-mi-emulated 1.0 x3; refused: 0; MIs up without a declaration: 0
+09:32:36.990 GRID          AUDIT CARRIER: messages the genuine grid's sender refuses (XTP_FRAME_TOO_LARGE): 9; sent here in pieces: 9; refused here: 0; largest: 127097 encoded bytes
+09:32:36.990 GRID          AUDIT SPLIT: commits at an epoch older than one already committed: 0
+EXPECT ok       SPAWN MI4 incarnation 1 (runner crexx): OS process
+EXPECT ok       RUNNING J1.P1 ANY
+EXPECT ok       BACKUP  J1.P1 ANY
+EXPECT ok       ALIVE at us-sanjose in MU-SJC, incarnation 1, service address MI.MI4, crypto OpenSSL (cREXX osslcrypto), runner cREXX
+EXPECT ok       PROMOTED: now RUNNING J1.P1 at epoch 2 from committed step 5 (cREXX MI)
+EXPECT ok       SPAWN MI4 incarnation 2 (runner crexx): OS process
+EXPECT ok       ALIVE at us-sanjose in MU-SJC, incarnation 2, service address MI.MI4, crypto OpenSSL (cREXX osslcrypto), runner cREXX
+EXPECT ok       PROMOTED: now RUNNING J1.P1 at epoch 3
+EXPECT ok       PASS J1 ANY
+EXPECT-NOT ok   COMMIT REFUSED
+EXPECT-NOT ok   FAIL
+EXPECT-NOT ok   JOB ERROR (default)
+GRID SCENARIO PASS
+09:32:38 CREXX-MI standby_crexx_twice PASS
+09:32:38 CREXX-MI PASS cREXX MI: osslcrypto vectors, seal identical, standby takeover both ways, every block committed once

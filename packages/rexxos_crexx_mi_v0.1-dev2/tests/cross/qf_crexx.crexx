@@ -1,0 +1,70 @@
+/* qf_crexx.crexx MODE ... -- the cREXX end of the link test, with qflink (the cREXX MI's Queue Fabric end).
+   listen UNIT PEER DIR SECONDS   listen as GRID.UNIT trusting GRID.PEER; write DIR/UNIT.port; serve; print messages
+   send UNIT TOUNIT TOPORT         send a BEAT-like message, the same envelope again (a duplicate), and a second one
+   Architecture: Tom Dyer.  Coding: Claude (Opus 5.5), 17 Dec 2026. */
+options levelb
+import rxfnsb
+
+import qgraph
+import qflink
+
+main: procedure = .int
+  arg args = .string[]
+  mode = args[1]
+  link = .QfLink()
+  rc = link.setup(args[2], getenv("GRID_PSK"), getenv("XTP_ROUTE_FILE"))
+  if mode = "listen" then do
+    rc = link.trust(args[3])
+    port = link.listen()
+    rc = lineout(args[4] || "/" || args[2] || ".port", port)
+    rc = CloseFile(args[4] || "/" || args[2] || ".port")
+    say "cREXX GRID." || args[2] "listening on" port
+    got = 0
+    limit = args[5] * 1
+    tries = 0
+    do while got < 2 & tries < limit * 4
+      tries = tries + 1
+      rc = link.serveone(250)
+      text = link.recv()
+      if text \= "" then do
+        got = got + 1
+        g = .QGraph()
+        root = g.decode(text)
+        st = g.statenode(root)
+        p = g.get(st, "payload")
+        line = ""
+        ks = g.keys(p)
+        do w = 1 to words(ks)
+          k = word(ks, w)
+          v = g.get(p, k)
+          if g.kind(v) = "S" then line = line k || "=" || g.str(v)
+          else if g.kind(v) = "T" then line = line k || "=DIR:" || g.keys(v)
+          else if g.kind(v) = "A" then line = line k || "=ARR:" || g.items(v)
+        end
+        say "cREXX got (" || g.getstr(st, "transferId") || "):" line
+      end
+    end
+    rc = link.close()
+    return 0
+  end
+  tounit = args[3]
+  toport = args[4] * 1
+  g = .QGraph()
+  m = g.newdir()
+  i = g.putstr(m, "type", "BEAT")
+  i = g.putstr(m, "from", args[2])
+  i = g.putstr(m, "note", "from the cREXX MI")
+  d = g.newdir()
+  i = g.putstr(d, "k", "v")
+  i = g.put(m, "nested", d)
+  r = link.send(tounit, toport, g, m)
+  say "cREXX send 1:" r
+  r = link.deliver(tounit, toport, g.encode(0) || "", "T-BAD")
+  say "cREXX send of a malformed envelope (expect a refusal):" r
+  envtext = link.envelope(g, m, tounit)
+  tid = link.lasttid()
+  r = link.deliver(tounit, toport, envtext, tid)
+  say "cREXX send 2:" r
+  r = link.deliver(tounit, toport, envtext, tid)
+  say "cREXX send 2 again (expect DUP):" r
+  return 0

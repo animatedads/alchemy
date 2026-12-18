@@ -1,0 +1,20 @@
+/* cf_crexx.crexx CSV ROWS -- the cREXX CustomerFile over a whole customer file: BLOCK k sums, TOTAL by add.
+   Architecture: Tom Dyer.  Coding: Claude (Opus 5.5), 17 Dec 2026. */
+options levelb
+import rxfnsb
+import crexxjobs
+
+main: procedure = .int
+  arg args = .string[]
+  text = readbinary(args[1]) as .string
+  at = pos("0a"x, text)
+  body = substr(text, at + 1)
+  cf = .CustomerFile(body, args[2] * 1)
+  total = cf.zero()
+  do k = 1 to cf.steps()
+    v = cf.compute(k)
+    say "BLOCK" k v
+    total = cf.add(total, v)
+  end
+  say "TOTAL" total
+  return 0
