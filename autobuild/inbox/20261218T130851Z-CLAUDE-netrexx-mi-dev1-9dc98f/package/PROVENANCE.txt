@@ -1,0 +1,17 @@
+rexxos_netrexx_mi v0.1-dev1
+Architecture: Tom Dyer.
+Coding: Claude (Opus 5.5) -- src/ (except CustomerFile.nrx), native/, tests/, build.sh.
+Written by: Claude (Opus 5.5), 18 Dec 2026.
+src/CustomerFile.nrx: Marc Remes, unchanged (NetRexx translation of CustomerFile.cls), relayed by Adrian Sutherland;
+  SHA-256 74866b35548a1ab2e5804ee3aa6f1d32be75da5156fd10b1a8316a07048bbc5f.
+tests/scenarios/CustomerFile.cls, tests/scenarios/mock_customers.csv: rexxos_grid_emulator v0.1-dev55 examples,
+  unchanged (CustomerFile.cls: architecture Tom Dyer, coding Claude).
+tests/cross/rto_oorexx.rex: rexxos_crexx_mi v0.1-dev2, unchanged (Claude).
+Ported from: rexxos_crexx_mi v0.1-dev2 (mi.crexx, rto2.crexx, rtopart.crexx; Claude), itself matched to
+  rexxos_grid_emulator's mi-process.rex, GridProxy, GridQf and MiEmulator (Claude, grid chat).
+Matched against: alchemy_rto_core v0.1-dev6 (AlchemyRTO.cls, AlchemyClusteredApp.cls; dev3 ChatGPT, dev4-dev6 Claude),
+  ClusterPart.cls (Claude), Queue Fabric v0.9-dev8 socket transport as the grid runs it (ChatGPT).
+Built with: netrexx_queue_fabric v0.1-dev4 (Claude), from packages/; NetRexx 5.20 Beta1 (RexxLA), SHA-256
+  4560ce3c65ef8bb87e62b58cac7d6bfb3736461c7c98775144fdb084dc065167, read from ~/Downloads on the build host.
+Asked for by: Adrian Sutherland's standby case (a backup MI in another language takes over part way through a batch,
+  every block counted once), extended by Tom Dyer to NetRexx as a gift for Marc Remes.
