@@ -1,0 +1,49 @@
+{
+ "kind": "article",
+ "id": "emu.crexx",
+ "sphere": "rexxos-grid-emulator",
+ "version": "0.1-dev54",
+ "title": "dev43: cREXX, the sixth guest language under one ooRexx parent",
+ "section": "model",
+ "summary": "Architecture Tom Dyer; parent coding Claude (Opus 5.5), grid chat. cREXX by Adrian Sutherland and contributors (MIT): upstream develop cdeee3f8, 1.0.0-beta.3, its single-threaded rxlean VM, RXBIN 008, unchanged. The cREXX \u00b5MI guest adapter and RXBIN fixtures (rexxos_crexx_umi v0.1-dev1): ChatGPT. BIOS 3 and qemu-umi: Muse. Personality crexx in UmiNativeHost, UmiPool and UmiJobs: the cREXX VM bare in a QEMU guest under BIOS 3 (no OS, network or filesystem), on the commissioning banks, judge, deadlines, guest limit and pools shared with the other personalities. The package is an RXBIN 008 module (cReXx008, at most 256 KiB), checked at load; the module's main program runs and its integer result comes back as decimal. No argument, no slots and main only, each refused before anything boots: named procedures with typed by-value arguments are the next gate. A module the VM cannot load or run is the job's own error (code \"\", no result). Hold with the ACK and -cpu max, as ChatGPT's qualify.py. Bundle GRID_UMI_CREXX_BUNDLE: guest.bin as delivered (f2e73f56...), the 40 MiB template with it at 0x400000 (faafb46f...), the eight fixtures. Tests (TCG, qemu-umi 42cb9003, BIOS 3): unit_umi_crexx 8/8 (eight modules in fresh guests, every product right: 63 121 0 -48 221 1000 35 9801; refusals; a module the VM cannot load; eight jobs on a pool of four in 0.5 s); unit_umi_mixed 21/21: six at once (ooRexx, Java, Python, Rust, GA, cREXX; twelve guests), every answer right. Full suite PASS here: A 1475 s, B 2018 s. Sent to owners: the cREXX guest acts on the first nonzero sequence word (a torn read is a spurious refusal) and waits with PAUSE (REQ-00012081); Java dev28 declares one export in responses with none (since dev16), so dev43 still pins Java dev14 (REQ-00012079). Context: Adrian Sutherland proposed a common Rexx task protocol (TASK, DO PARALLEL) with RexxOS keeping placement, residency and recovery; the MI already holds committed state and treats every worker as replaceable.",
+ "authority": "architecture Tom Dyer (9 Dec 2026: MI emulators under an MU emulator, a grid emulator, MU control sockets, a KILL command, faults on the upstream; WHERE and WHAT IP is irrelevant); coding and writing Claude (Opus 5.5), grid chat; JOB ERROR, MI ERROR, StepJob, heartbeat.scn and unit_jobs by Claude (Opus 5.5), Cornerman chat",
+ "invariants": [
+  "The worker need not run the same Rexx: the MI keeps the committed state",
+  "Named procedures and typed arguments are the next gate, refused until then",
+  "A VM that cannot run the module gives the job an error, not a crash"
+ ],
+ "procedure": [
+  "GRID_UMI_CREXX_BUNDLE=DIR ... rexx tests/unit_umi_crexx.rex WORK"
+ ],
+ "provenance": [
+  {
+   "artifact": "packages/rexxos_grid_emulator_v0.1-dev54/src/UmiNativeHost.cls",
+   "sha256": "f970a68ed343e4cbe8aa369c24fd7202e02a5f19273a018911669b23b1a1f0e7",
+   "claim": "personality crexx"
+  },
+  {
+   "artifact": "packages/rexxos_grid_emulator_v0.1-dev54/tests/unit_umi_crexx.rex",
+   "sha256": "bb706112da3f700f00a82420709066e0d96341392eb300df60fb4a71d641a7a6",
+   "claim": "the cREXX personality tests"
+  },
+  {
+   "artifact": "packages/rexxos_grid_emulator_v0.1-dev54/tests/unit_umi_mixed.rex",
+   "sha256": "82a68a40cbd7ad8c3babc6cc1f20f673bb49fd2bf421bdcd715aea5d047254a3",
+   "claim": "six at once"
+  },
+  {
+   "artifact": "packages/rexxos_grid_emulator_v0.1-dev54/README.md",
+   "sha256": "0d0a569e4c0d6d8d1713e63cd9435668911e41abb1c1e139f3fde3b3b860d27a",
+   "claim": "dev43 section"
+  }
+ ],
+ "related": [
+  "emu.ga",
+  "emu.personality",
+  "emu.resident"
+ ],
+ "qualification_boundaries": {
+  "status": "dev43 Autobuild PASS 20261216T112801Z-22d897204ea6-804353a5; carried in dev54 Autobuild PASS 20261218T083203Z-fbd27fede612-71b0d2c8 (submission 20261218T083052Z-CLAUDE-grid-emulator-dev54-json-e2e-5fa73a)",
+  "field": "sandbox only: one ooRexx process, threads per MI"
+ }
+}

@@ -1,0 +1,56 @@
+{
+ "kind": "article",
+ "id": "emu.lease",
+ "sphere": "rexxos-grid-emulator",
+ "version": "0.1-dev54",
+ "title": "dev31: the lease, for a live that is stopped and then goes on",
+ "section": "model",
+ "summary": "Architecture Tom Dyer; coding Claude (Opus 5.5). A live stopped (SIGSTOP, pause, cut off) and resumed is a zombie; its backup may have taken over and sent the ONCE effect. Before each ONCE the live asks its backup for a lease on that call (LEASE? with its epoch); the backup grants only while it holds the replica at that epoch and has not taken over, and records it; the live sends only if the grant came back within 2 s of asking; a backup that takes over first waits out a lease it granted (2 s plus 1 s) before CHECK or HELD. A zombie asks a backup that is now the live and is refused (LEASE REFUSED, FENCED, stand down). Not the live's own clock: its heartbeat age renews on resume, and its MU's table learns of a cross-site takeover about 10 s late (both found by zombie_processes.scn). The limit: a process stopped after its last check, lease in hand, can still send late; OUTSIDE target FENCE makes the service refuse an older epoch for the part, and the suite shows the same run without FENCE gets the effect twice. Not tested: the wait-out (needs a takeover within 3 s of a grant).",
+ "authority": "architecture Tom Dyer (9 Dec 2026: MI emulators under an MU emulator, a grid emulator, MU control sockets, a KILL command, faults on the upstream; WHERE and WHAT IP is irrelevant); coding and writing Claude (Opus 5.5), grid chat; JOB ERROR, MI ERROR, StepJob, heartbeat.scn and unit_jobs by Claude (Opus 5.5), Cornerman chat",
+ "invariants": [
+  "The lease comes from the MI that could take over",
+  "No clock is compared with another",
+  "Only the service can refuse a late send"
+ ],
+ "procedure": [
+  "bin/grid-emulator examples/zombie.scn",
+  "bin/grid-emulator examples/zombie_processes.scn",
+  "bin/grid-emulator examples/zombie_leased.scn",
+  "GRID_NEGATIVE_CONTROL=no-lease bin/grid-emulator examples/zombie.scn (must fail)"
+ ],
+ "provenance": [
+  {
+   "artifact": "packages/rexxos_grid_emulator_v0.1-dev54/src/GridEmulator.cls",
+   "sha256": "e3b3ccd22bc4cefabab75df8f04b1f90ea4a29b8bd9c41daaa8e1bebee7d316f",
+   "claim": "onceFence, leaseTick, LEASE?, GridOutside FENCE"
+  },
+  {
+   "artifact": "packages/rexxos_grid_emulator_v0.1-dev54/examples/zombie.scn",
+   "sha256": "558ef9dfa353a0498d9102c61d5096cf0032d8a54067cc484f0f76386fc47cd6",
+   "claim": "threads"
+  },
+  {
+   "artifact": "packages/rexxos_grid_emulator_v0.1-dev54/examples/zombie_processes.scn",
+   "sha256": "fddd9aa61d993d03c51ea44b0cde44cf4a9169bde27181663e1a2f3eee3fa559",
+   "claim": "processes"
+  },
+  {
+   "artifact": "packages/rexxos_grid_emulator_v0.1-dev54/examples/zombie_leased.scn",
+   "sha256": "c8d9af3be023d9e3c7261f597e2b590b4a01397819a41eff0337a08bb61fff2a",
+   "claim": "FENCE"
+  },
+  {
+   "artifact": "packages/rexxos_grid_emulator_v0.1-dev54/README.md",
+   "sha256": "0d0a569e4c0d6d8d1713e63cd9435668911e41abb1c1e139f3fde3b3b860d27a",
+   "claim": "dev31 section"
+  }
+ ],
+ "related": [
+  "emu.held",
+  "emu.partition"
+ ],
+ "qualification_boundaries": {
+  "status": "dev31: local suite PASS; Autobuild run 20261215T130416Z-66f11859e984-3717d9b1 timed out (3000 s, one test); published as part of dev33 Autobuild PASS 20261218T083203Z-fbd27fede612-71b0d2c8 (submission 20261218T083052Z-CLAUDE-grid-emulator-dev54-json-e2e-5fa73a)",
+  "field": "sandbox only: one ooRexx process, threads per MI"
+ }
+}

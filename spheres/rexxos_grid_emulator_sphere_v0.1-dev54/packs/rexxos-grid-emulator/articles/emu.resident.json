@@ -1,0 +1,43 @@
+{
+ "kind": "article",
+ "id": "emu.resident",
+ "sphere": "rexxos-grid-emulator",
+ "version": "0.1-dev54",
+ "title": "dev42: a resident GA guest per \u00b5MI, frozen between invocations",
+ "section": "model",
+ "summary": "Architecture Tom Dyer; parent coding Claude (Opus 5.5), grid chat. The GA guest (rexxos_umi_ga v0.1-dev1.1, unchanged) is designed to stay up and take invocations 1, 2, 3; dev41 booted a fresh one per invocation. dev42 keeps one per \u00b5MI generation: about 44-49 ms per 50-generation OneMax invocation resident against 90-101 ms fresh (TCG), the same bytes as the host engine. GRID_UMI_RESIDENT=0 restores dev41. The guest busy-waits on DOWN with PAUSE: an idle guest used a whole CPU (298 ticks in 3 s). The parent freezes it after each completion (SIGSTOP, every QEMU thread seen in state T) before reading UP, so UP is read only when no vCPU can write it, and an idle guest costs no CPU (tested: the same tick count a second apart); it thaws it (SIGCONT) for the next invocation. The parent froze it, so a frozen guest is not mistaken for a hung one; the guest's TSC stamps are per invocation. dev40's CPU slot is held by a helper for a boot and each invocation only (released when the completion is read; the helper ends if the parent dies), so frozen guests hold no slot and a pool larger than the slot count cannot wedge. Anything but an OK answer or the guest's own refusal (a protocol fault, crash, deadline, a guest that cannot be frozen) ends the guest; the next invocation boots fresh. The judge expects invocation k: a stale answer (k-1 again) is refused (tested with a resident fake). The real fix is the guest's: HLT on a timer instead of PAUSE (REQ-00012021 to the GA chat). unit_umi_ga 19/19; full suite PASS here: A 1487 s, B 2020 s.",
+ "authority": "architecture Tom Dyer (9 Dec 2026: MI emulators under an MU emulator, a grid emulator, MU control sockets, a KILL command, faults on the upstream; WHERE and WHAT IP is irrelevant); coding and writing Claude (Opus 5.5), grid chat; JOB ERROR, MI ERROR, StepJob, heartbeat.scn and unit_jobs by Claude (Opus 5.5), Cornerman chat",
+ "invariants": [
+  "An idle guest is frozen, not spinning",
+  "UP is read only when no vCPU can write it",
+  "A slot is held for work, not for idling"
+ ],
+ "procedure": [
+  "GRID_UMI_GA_BUNDLE=DIR ... rexx tests/unit_umi_ga.rex WORK"
+ ],
+ "provenance": [
+  {
+   "artifact": "packages/rexxos_grid_emulator_v0.1-dev54/src/UmiNativeHost.cls",
+   "sha256": "f970a68ed343e4cbe8aa369c24fd7202e02a5f19273a018911669b23b1a1f0e7",
+   "claim": "gaRun resident, gaFreeze, slotAcquire"
+  },
+  {
+   "artifact": "packages/rexxos_grid_emulator_v0.1-dev54/tests/unit_umi_ga.rex",
+   "sha256": "98ce1c5865e03000c60443d0978d70c2cbd408f73b63b6e09f7a35902ac0bae5",
+   "claim": "resident, frozen, stale answer"
+  },
+  {
+   "artifact": "packages/rexxos_grid_emulator_v0.1-dev54/README.md",
+   "sha256": "0d0a569e4c0d6d8d1713e63cd9435668911e41abb1c1e139f3fde3b3b860d27a",
+   "claim": "dev42 section"
+  }
+ ],
+ "related": [
+  "emu.ga",
+  "emu.guestlimit"
+ ],
+ "qualification_boundaries": {
+  "status": "dev42 Autobuild PASS 20261216T092433Z-d54f1f8ebdfd-edb7209f; carried in dev54 Autobuild PASS 20261218T083203Z-fbd27fede612-71b0d2c8 (submission 20261218T083052Z-CLAUDE-grid-emulator-dev54-json-e2e-5fa73a)",
+  "field": "sandbox only: one ooRexx process, threads per MI"
+ }
+}
