@@ -1,0 +1,27 @@
+{
+  "schema": "alchemy.autobuild.integration/0.3",
+  "package": {
+    "name": "oorexx_webdav",
+    "version": "0.1-dev9",
+    "kind": "oorexx"
+  },
+  "working_directory": ".",
+  "tests": [
+    {
+      "name": "native-webdav-estate-beta-17d0d8c",
+      "argv": [
+        "bash",
+        "tests/run_estate.sh"
+      ],
+      "timeout_seconds": 180,
+      "environment": {
+        "set": {
+          "WEBDAV_RUNTIME_PROFILE": "estate-beta-17d0d8c"
+        }
+      }
+    }
+  ],
+  "publish": {
+    "artifact_only": true
+  }
+}
