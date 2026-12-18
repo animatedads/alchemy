@@ -1,0 +1,30 @@
+{
+ "id": "cpd.chatgpt-export",
+ "kind": "article",
+ "sphere": "cornerman-product",
+ "section": "design",
+ "version": "0.3",
+ "title": "The ChatGPT export of 16 Dec 2026, surveyed where it lies (ALCHEMYTEST job chatgptsurvey)",
+ "authority": "architecture and every decision Tom Dyer (16-17 Dec 2026); written by Claude (Opus 5.5), Cornerman chat; design only, no code",
+ "summary": "Tom's ChatGPT export: one zip of 14,560,249,664 bytes, named <account hash>-2026-12-16-14-24-51-<export id>.zip (an earlier export of 25 Oct 2026 was 3.45 GB). It was not copied anywhere: a pinned ooRexx tool, export_survey.rex (Claude (Opus 5.5)), ran on Tom's PC as Scotty Computer job chatgptsurvey, registered by Tom with a preauthorised grant (grant-58957c4b70ba3007, tree pin 7c06a7ed...) and ordered through ALCHEMYTEST (REQ-00012307). It read the zip directory and the first 1 MiB of each JSON member, kept key names and counts only, and ran in about 2 seconds; the 14 KB survey was staged back. Findings: 7,543 entries, about 15.8 GB uncompressed; 7,522 attachments all named .dat (types stripped; conversation_asset_file_names.json, 278 KB, is the likely map back); entries dated 2026-12-16 from 13:29:14 to 14:06:22 (real dates, unlike Claude's 1980 zero date), while the file name says 14:24:51, 18 minutes after the last entry (correction: sphere v0.2 said every entry was 13:29:14, a reading caused by the survey tool comparing dates as numbers to 9 digits); conversations split across conversations-000 to -006 (about 250 MB); each conversation is a tree (mapping, parent, current_node), so edits and regenerations are branches; no mis-encoding signatures in any sample (Claude's first MiB had 51); export_manifest.json lists shards and logical files, and sites/export_manifest.json declares omissions, redactions, incomplete_corpora and inventory_warnings. Also present: group_chats, library_files (27 MB), shared_conversations, message_feedback, conversation_summaries, user and user_settings. Importer consequences: map .dat attachments back and confirm each type by content; carry the declared omissions and redactions into the summary so the user sees the gaps, and declare our own in Cornerman's export; reduce each tree to the line through current_node and keep other branches as alternatives; never import an item marked is_do_not_remember into memory (MP11); drop or scrub user.json personal fields (birth_date, email, phone_number), medical_file_reference and drug_file_reference, and connector settings. The survey tool is now export_survey.rex 0.3 (job exportsurvey3, 18 Dec 2026, REQ-00012653): a drop folder ~/Downloads/moveprovider_drop surveyed by sha256 with one ledger per tool version, the format recognised from the keys (chatgpt-tree, claude-list), dates compared as strings, and a coverage check. The coverage check marks the October 2026 ChatGPT export SUSPECT: 3,447,717,888 bytes, exactly 3,288 MiB, and the only zip directory found lists one 1994 Word file of 20,572 bytes (6,161 bytes of 3.4 GB accounted for), so the download is very likely truncated and the directory read belongs to a zip inside it; it should be downloaded again. The December ChatGPT export and the Claude export both account for 100.0%. Known tool defect: a later tool version appends to an earlier survey file of the same zip instead of replacing it.",
+ "invariants": [
+  "A provider export is surveyed where it lies; only a structural summary moves.",
+  "Items the user marked do-not-remember are never imported into memory.",
+  "Declared omissions and redactions are carried into the summary.",
+  "A zip whose directory does not account for the file is reported SUSPECT, never surveyed as if whole."
+ ],
+ "provenance": [
+  {
+   "artifact": "spheres/oorexx_alchemytest_gopher_sphere_v0.7/packs/alchemytest/articles/alchemytest.policy.json",
+   "sha256": "e26a8b82ada909e7cb045adf1959a550cb123d996de073f081f955d4e4b99b9e"
+  },
+  {
+   "artifact": "packages/oorexx_slam_fullnelson_v0.1-dev9/FullNelson.cls",
+   "sha256": "843d477ee55440ef260bd596854da868471cdc6fdf8a9eebd379fed46842644c"
+  }
+ ],
+ "related": [
+  "cpd.moveprovider",
+  "cpd.seals"
+ ]
+}
