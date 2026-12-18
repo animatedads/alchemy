@@ -1,0 +1,92 @@
+{
+  "artifact_path": "autobuild/artifacts/oorexx_ldap_identity/0.1-dev24/63dc8ea39635aa13a75ba30c9cab78613978d50f5b69b33261fd258053b41bec.zip",
+  "package": {
+    "kind": "oorexx",
+    "name": "oorexx_ldap_identity",
+    "version": "0.1-dev24"
+  },
+  "run": {
+    "elapsed_ms": 77.902,
+    "ended_at": "2026-12-18T11:38:55.643Z",
+    "started_at": "2026-12-18T11:38:55.565Z"
+  },
+  "run_id": "20261218T113855Z-63dc8ea39635-f92e790a",
+  "runner": {
+    "started_at": "2026-12-17T13:53:11.857Z",
+    "started_ns": 1797515591857742641
+  },
+  "schema": "alchemy.autobuild.result/0.5",
+  "source": {
+    "arrival_ns": null,
+    "ctime_ns": null,
+    "filename": null,
+    "kind": "git-branch",
+    "mtime_ns": null,
+    "sha256": "63dc8ea39635aa13a75ba30c9cab78613978d50f5b69b33261fd258053b41bec",
+    "size": 226887,
+    "source_branch": "autobuild-submit/20261218T110900Z-CHATGPT-ldap-dev24-7db8f1",
+    "source_commit": "0103150606cedbe1e7563abb9367fc686183b600",
+    "source_path": "autobuild/inbox/20261218T110900Z-CHATGPT-ldap-dev24-7db8f1/package",
+    "source_ref": "refs/remotes/origin/autobuild-submit/20261218T110900Z-CHATGPT-ldap-dev24-7db8f1",
+    "submission_id": "20261218T110900Z-CHATGPT-ldap-dev24-7db8f1",
+    "tree_sha256": "63dc8ea39635aa13a75ba30c9cab78613978d50f5b69b33261fd258053b41bec"
+  },
+  "status": "FAIL",
+  "tests": [
+    {
+      "argv": [
+        "bash",
+        "run_tests.sh"
+      ],
+      "elapsed_ms": 0.0,
+      "ended_at": "2026-12-18T11:38:55.588Z",
+      "environment": {
+        "ALCHEMY_OBJECTS_ROOT": "/home/hc3/alchemy-autobuild/repo/packages/alchemy_objects_v0.8",
+        "ALCHEMY_PACKAGE_ROOT": "/home/hc3/alchemy-autobuild/staging/run-7ojkxv0q",
+        "ALCHEMY_REPO_ROOT": "/home/hc3/alchemy-autobuild/repo",
+        "FOREIGN_RUNTIME_ROOT": "/home/hc3/alchemy-autobuild/repo/packages/oorexx_foreign_runtime_v0.22.6",
+        "INSTRUMENTATION_MESH_ROOT": "/home/hc3/alchemy-autobuild/repo/packages/oorexx_instrumentation_mesh_v0.1-dev8",
+        "NOSQLSERVER_ROOT": "/home/hc3/alchemy-autobuild/repo/packages/nosqlserver_v0.88_query_instrumentation",
+        "OOREXX_CRYPTO_ROOT": "/home/hc3/alchemy-autobuild/repo/packages/oorexx_crypto_v0.8.3",
+        "PATH": "/opt/oorexx-5.3.0-beta-17d0d8c/bin:/usr/local/sbin:/usr/local/bin:/usr/sbin:/usr/bin",
+        "REXX_PATH": null,
+        "RUNTIME_REFERENCE_ROOT": "/home/hc3/alchemy-autobuild/repo/packages/runtime_reference_v0.4",
+        "SECRET_BROKER_ROOT": "/home/hc3/alchemy-autobuild/repo/packages/oorexx_secret_broker_v0.2",
+        "SOCKET_PROVIDER_ROOT": "/home/hc3/alchemy-autobuild/repo/packages/oorexx_socket_provider_v0.1-dev14"
+      },
+      "name": "ldap-identity-dev18-suite",
+      "returncode": 125,
+      "started_at": "2026-12-18T11:38:55.588Z",
+      "status": "FAIL",
+      "stderr_path": "autobuild/results/20261218T113855Z-63dc8ea39635-f92e790a/logs/01-ldap-identity-dev18-suite.stderr.txt",
+      "stdout_path": "autobuild/results/20261218T113855Z-63dc8ea39635-f92e790a/logs/01-ldap-identity-dev18-suite.stdout.txt",
+      "timed_out": false
+    },
+    {
+      "argv": [
+        "bash",
+        "tests/access_permissions_smoke.sh"
+      ],
+      "elapsed_ms": 54.027,
+      "ended_at": "2026-12-18T11:38:55.642Z",
+      "environment": {
+        "ACCESS_PERMISSIONS_ROOT": "/home/hc3/alchemy-autobuild/repo/packages/oorexx_access_permissions_v0.2",
+        "ALCHEMY_OBJECTS_ROOT": "/home/hc3/alchemy-autobuild/repo/packages/alchemy_objects_v0.8",
+        "ALCHEMY_PACKAGE_ROOT": "/home/hc3/alchemy-autobuild/staging/run-7ojkxv0q",
+        "ALCHEMY_REPO_ROOT": "/home/hc3/alchemy-autobuild/repo",
+        "INSTITUTIONAL_POLICY_ROOT": "/home/hc3/alchemy-autobuild/repo/packages/institutional_policy_v0.8",
+        "OOREXX_CRYPTO_ROOT": "/home/hc3/alchemy-autobuild/repo/packages/oorexx_crypto_v0.8.3",
+        "PATH": "/opt/oorexx-5.3.0-beta-17d0d8c/bin:/usr/local/sbin:/usr/local/bin:/usr/sbin:/usr/bin",
+        "REXX_PATH": null,
+        "SECURITY_EFFECT_ROOT": "/home/hc3/alchemy-autobuild/repo/packages/security_effect_v0.14"
+      },
+      "name": "ldap-identity-access-permissions-adapter",
+      "returncode": 0,
+      "started_at": "2026-12-18T11:38:55.588Z",
+      "status": "PASS",
+      "stderr_path": "autobuild/results/20261218T113855Z-63dc8ea39635-f92e790a/logs/02-ldap-identity-access-permissions-adapter.stderr.txt",
+      "stdout_path": "autobuild/results/20261218T113855Z-63dc8ea39635-f92e790a/logs/02-ldap-identity-access-permissions-adapter.stdout.txt",
+      "timed_out": false
+    }
+  ]
+}
