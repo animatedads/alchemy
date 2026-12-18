@@ -1,0 +1,23 @@
+{
+ "id": "plan42-harvest.roundtrip",
+ "kind": "article",
+ "sphere": "plan42-harvest",
+ "section": "design",
+ "version": "0.1",
+ "title": "Qualifying a record by round trip",
+ "authority": "round-trip rule proposed by Claude (Opus 5.5), free-coder chat; correction and this text Claude (Opus 5.5), plan42-harvest chat; architecture Tom Dyer",
+ "summary": "A lift record proves itself by round trip: lift the sample, lower it again in the same language, run the sample's own project tests against the lowered form in the faked uMI environment; same behaviour qualifies the record. Correction: the round trip must use the lift record's concrete_plan42 (this instance, canonical but not generalised), not the pattern, because the pattern's holes are lifted to parameters and the sample's tests cannot call it. Procedure (not yet built): lower concrete_plan42 with the Plan42 backend, splice it over the sample's lines in a copy of the pinned checkout, run that project's test suite in the uMI, compare with the unmodified run, record pass and fail counts as the qualification evidence. A qualified instance gives the pattern's SLAM edges a tested score beside the count prior. Cross-language qualification of the lower table uses the C5 pairs: lower the Python lift into C and run the C project's tests, or the shared suite (CPython test_csv.py exercises both csv.py and _csv.c).",
+ "proposed": [
+  "Round trip through concrete_plan42 in the uMI with the project's own tests",
+  "C5 pairs as the lower table's independent oracle"
+ ],
+ "invariants": [
+  "A self-reported result is not qualification (Plan42 Ouroboros: a single provider result is not independent proof)",
+  "Unqualified records may be used for recognition (lift) but not emitted to users (lower)"
+ ],
+ "provenance": [
+  {"artifact": "spheres/oorexx_freecoder_design_sphere_v0.2/packs/free-coder/articles/free-coder.qualification.json", "sha256": "2f6c9436deac5707c406b5a9639fe8ce35fc7d96bf7c033bd662ad0168b86caf"}
+ ],
+ "related": ["plan42-harvest.tables", "plan42-harvest.open"],
+ "selectors": []
+}
