@@ -1,0 +1,63 @@
+10:38:24 NETREXX-QF == 1. package files
+10:38:24 NETREXX-QF SHA256SUMS ok
+10:38:24 NETREXX-QF == 2. build
+10:38:24 BUILD NetRexx distribution: /home/hc3/Downloads/NetRexx-5.20-Beta1.zip
+/home/hc3/Downloads/NetRexx-5.20-Beta1.zip: OK
+10:38:24 BUILD JDK: openjdk version "25.0.5.1" 2026-11-17
+10:38:24 BUILD unpacking NetRexx
+10:38:25 BUILD compiling org.rexxla.queuefabric
+Compilation of 'QfCrypto.nrx' successful [3 classes]
+Compilation of 'QfGraphCodec.nrx' successful
+Compilation of 'QfGraphException.nrx' successful
+Compilation of 'QfPersistentBlob.nrx' successful
+Compilation of 'QfPersistent.nrx' successful
+Compilation of 'QfRecordCodec.nrx' successful
+Compilation of 'QfTable.nrx' successful
+Compilation of 'QfTypeRegistry.nrx' successful
+10:38:26 BUILD compiling the tests
+Compilation of 'QfCryptoTest.nrx' successful
+Compilation of 'QfCrossTest.nrx' successful
+10:38:26 BUILD done: /tmp/netrexx_qf.kTpm3c/out/netrexx-queue-fabric.jar (10 classes)
+10:38:26 NETREXX-QF == 3. QfCrypto vectors
+ok   HMAC-SHA-512 RFC 4231 case 2
+ok   ChaCha20 RFC 8439 2.4.2 encrypt
+ok   ChaCha20 decrypt round trip
+ok   32 random bytes
+ok   SHA-512 of nothing
+ok   SHA-512 abc
+ok   SHA-256 of nothing
+ok   SHA-256 abc
+ok   Ed25519 RFC 8032 test 1 public key
+ok   Ed25519 RFC 8032 test 1 signature (empty message)
+ok   Ed25519 RFC 8032 test 1 verifies
+ok   Ed25519 RFC 8032 test 2 public key
+ok   Ed25519 RFC 8032 test 2 signature
+ok   Ed25519 RFC 8032 test 2 verifies
+ok   Ed25519 RFC 8032 test 3 public key
+ok   Ed25519 RFC 8032 test 3 signature
+ok   Ed25519 RFC 8032 test 3 verifies
+ok   Ed25519 signature on another message refused
+ok   Ed25519 signature under another key refused
+ok   Ed25519 flipped bit refused
+ok   Ed25519 non-hex signature is not valid
+ok   Ed25519 short signature is not valid
+ok   secureEquals equal
+ok   secureEquals unequal
+ok   secureEquals different lengths
+ok   secureEquals both empty
+PASS: QfCrypto vectors
+10:38:27 NETREXX-QF == 4. QfCrypto against oorexx_crypto
+sha256 40aff2e9d2d8922e47afd4648e6967497158785fbd1da870e7110266bf944880
+sha512 1e7b80bc8edc552c8feeb2780e111477e5bc70465fac1a77b29b35980c3f0ce4a036a6c9462036824bd56801e62af7e9feba5c22ed8a5af877bf7de117dcac6d
+public 2abddc02bf0f9006924a994e4995e9b91c8a45ca4d750215aeb8e001d5740e96
+sign 9ae338b045c582bf202a3e2f9ad69ecb58ba5804b080bb63eb2835505fbe2e3924ebe28ed4592e4494db210b8ef0cd83414c20ae741f5e7c498d904e39635d0f
+verify 1
+verify-other 0
+equal 1 0
+10:38:31 NETREXX-QF identical to oorexx_crypto
+10:38:31 NETREXX-QF == 5. QGRAPH1 and records against Queue Fabric dev11
+10:38:32 NETREXX-QF ooRexx graph (1524 bytes) re-encoded by NetRexx: byte-identical
+10:38:32 NETREXX-QF decoded graph: same canonical dump (1351 bytes)
+10:38:32 NETREXX-QF QueueRecordCodec line: byte-identical
+10:38:32 NETREXX-QF NetRexx graph decoded by ooRexx: same canonical dump (721 bytes)
+10:38:32 NETREXX-QF PASS netrexx_queue_fabric: crypto vectors, crypto identical to oorexx_crypto, QGRAPH1 and records byte-identical both ways
