@@ -1,0 +1,70 @@
+{
+  "schema": "alchemy.autobuild.integration/0.3",
+  "package": {
+    "name": "performance_slam",
+    "version": "0.33",
+    "kind": "oorexx"
+  },
+  "working_directory": ".",
+  "environment": {
+    "rexx_path": {
+      "mode": "prepend",
+      "entries": [
+        "${PACKAGE_ROOT}/code",
+        "${REPO_ROOT}/packages/oorexx_slam_topic_follower_v0.1-dev3"
+      ],
+      "require_entries": true
+    },
+    "set": {
+      "ALCHEMY_REPO_ROOT": "${REPO_ROOT}",
+      "TOPIC_FOLLOWER_ROOT": "${REPO_ROOT}/packages/oorexx_slam_topic_follower_v0.1-dev3",
+      "GRID_EMULATOR_ROOT": "${REPO_ROOT}/packages/rexxos_grid_emulator_v0.1-dev17"
+    }
+  },
+  "tests": [
+    {
+      "name": "turn-and-semantic-policy-suite",
+      "argv": [
+        "sh",
+        "tests/run.sh"
+      ],
+      "timeout_seconds": 180
+    },
+    {
+      "name": "estate-grid-emphasis-job",
+      "argv": [
+        "sh",
+        "tests/run_grid.sh"
+      ],
+      "timeout_seconds": 300
+    }
+  ],
+  "publish": {
+    "tree": {
+      "source": ".",
+      "path": "packages/performance_slam_v0.33"
+    },
+    "files": [
+      {
+        "source": "sphere/PERFORMANCE_SLAM_SPHERE.md",
+        "path": "spheres/performance_slam_sphere_v0.33/PERFORMANCE_SLAM_SPHERE.md"
+      },
+      {
+        "source": "sphere/packs/performance-slam/00-sphere-performance-slam.json",
+        "path": "spheres/performance_slam_sphere_v0.33/packs/performance-slam/00-sphere-performance-slam.json"
+      },
+      {
+        "source": "sphere/packs/performance-slam/01-access-policy-performance-slam.json",
+        "path": "spheres/performance_slam_sphere_v0.33/packs/performance-slam/01-access-policy-performance-slam.json"
+      },
+      {
+        "source": "sphere/packs/performance-slam/20-corpus-performance-slam.json",
+        "path": "spheres/performance_slam_sphere_v0.33/packs/performance-slam/20-corpus-performance-slam.json"
+      },
+      {
+        "source": "sphere/profiles/performance-slam.json",
+        "path": "spheres/performance_slam_sphere_v0.33/profiles/performance-slam.json"
+      }
+    ]
+  }
+}

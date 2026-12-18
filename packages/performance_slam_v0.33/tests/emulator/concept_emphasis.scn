@@ -1,0 +1,11 @@
+# Synthetic language-model boundary fixture; proves the code package loads and
+# runs under the estate GridEmulator MI, not motion quality or trained data.
+MU MU-LON uk-london
+MU MU-MAN uk-manchester
+MI MI1 MU-LON
+MI MI2 MU-MAN
+LINK MU-LON MU-MAN
+JOB J1 uk-london ConceptEmphasisJob.cls ConceptEmphasisJob empty.csv UK-RESIDENT 1 1 grant=ConceptEmphasis.cls,TopicFollower.cls
+TIMEOUT 90
+EXPECT PASS J1 UK-RESIDENT concept-cue
+EXPECT-NOT FAIL
