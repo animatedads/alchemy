@@ -1,0 +1,378 @@
+{
+   "entities": {
+      "E01": {
+         "concept": {"concept":"living"},
+         "name": "tom"
+      },
+      "E02": {
+         "concept": {"concept":"living"},
+         "name": "hunt"
+      },
+      "E03": {
+         "concept": {"concept":"living"},
+         "name": "october"
+      },
+      "E04": {
+         "concept": {"concept":"living"},
+         "name": "captain"
+      },
+      "E05": {
+         "attrs": [
+            {"concept":"old~01648062-a","oewn":"01648062-a"}
+         ],
+         "concept": {"concept":"plan","oewn":"05907175-n"}
+      },
+      "E06": {
+         "attrs": [
+            {"concept":"cardinal","oewn":"01280207-s"}
+         ],
+         "concept": {"concept":"defect~14487787-n","oewn":"14487787-n"}
+      },
+      "E07": {
+         "attrs": [
+            {"concept":"alternate~00679361-s","oewn":"00679361-s"}
+         ],
+         "concept": {"concept":"plan","oewn":"05907175-n"}
+      },
+      "E08": {
+         "concept": {"concept":"missile","oewn":"03779037-n"},
+         "plural": true
+      },
+      "E09": {
+         "concept": {"concept":"move~00166763-n","oewn":"00166763-n"}
+      },
+      "E10": {
+         "amount": {"concept":"two"},
+         "attrs": [
+            {"concept":"chief","oewn":"01280536-s"}
+         ],
+         "concept": {"concept":"reason~09201896-n","oewn":"09201896-n"},
+         "plural": true
+      },
+      "E11": {
+         "attrs": [
+            {"concept":"more","oewn":"01559526-a"}
+         ],
+         "concept": {"concept":"steel","oewn":"14826620-n"}
+      },
+      "E12": {
+         "concept": {"concept":"tank","oewn":"04396120-n"},
+         "plural": true
+      },
+      "E13": {
+         "concept": {"concept":"river"}
+      },
+      "E14": {
+         "concept": {"concept":"bridge","oewn":"02901994-n"}
+      }
+   },
+   "findings": [],
+   "lines": [
+      {
+         "line": 1,
+         "text": "In the 1984 Tom Clancy novel, The Hunt for Red October and its 1990 film, Captain Marco Ramius takes command of a large submarine.",
+         "unread": [
+            "in the 1984 tom clancy novel , the hunt for red october and its 1990 film , captain marco ramius takes command of a large submarine ."
+         ]
+      },
+      {
+         "line": 2,
+         "read": [
+            {
+               "ref": {"proposition":"P02"},
+               "said": "Captain intends to defect."
+            }
+         ],
+         "text": "He intends to defect."
+      },
+      {
+         "line": 3,
+         "text": "The minister announced that the missile had failed and spiraled out of control.",
+         "unread": [
+            "the minister announced that the missile had failed and spiraled out of control .   [unread words: the missile had failed and spiraled out of control]"
+         ]
+      },
+      {
+         "line": 4,
+         "read": [
+            {
+               "ref": {"proposition":"P03"},
+               "said": "The old plan had a key flaw."
+            }
+         ],
+         "text": "The old plan had a fundamental flaw."
+      },
+      {
+         "line": 5,
+         "read": [
+            {
+               "ref": {"proposition":"P05"},
+               "said": "An alternate plan was to keep the missiles on the move."
+            }
+         ],
+         "text": "An alternate plan was to keep the missiles on the move."
+      },
+      {
+         "line": 6,
+         "text": "The turret was on the first 50 tanks.",
+         "unread": [
+            "the turret was on the first 50 tanks .   [unread copula: on the first 50 tanks]"
+         ]
+      },
+      {
+         "line": 7,
+         "read": [
+            {
+               "ref": {"proposition":"P06"},
+               "said": "There were two main reasons."
+            }
+         ],
+         "text": "There were two main reasons. They demanded more steel.",
+         "unread": [
+            "they demanded more steel .   [no one for \"they\" to refer to]"
+         ]
+      },
+      {
+         "line": 8,
+         "read": [
+            {
+               "ref": {"proposition":"P07"},
+               "said": "The tanks crossed the river."
+            },
+            {
+               "ref": {"proposition":"P08"},
+               "said": "The tanks stopped at the bridge."
+            }
+         ],
+         "text": "The tanks crossed the river. They stopped at the bridge."
+      }
+   ],
+   "propositions": {
+      "P01": {
+         "act": "content",
+         "event": {"concept":"defect~02590182-v","oewn":"02590182-v"},
+         "inside": true,
+         "line": 2,
+         "roles": {
+            "agent": {"entity":"E04"}
+         }
+      },
+      "P02": {
+         "act": "narrate",
+         "event": {"concept":"intend","oewn":"00710367-v"},
+         "line": 2,
+         "roles": {
+            "agent": {"entity":"E04"},
+            "purpose": {"proposition":"P01"}
+         },
+         "said": "Captain intends to defect.",
+         "segments": [
+            {
+               "refers": {"entity":"E04"},
+               "sep": "",
+               "text": "Captain"
+            },
+            {
+               "concept": {"concept":"intend","oewn":"00710367-v"},
+               "text": "intends"
+            },
+            {
+               "text": "to"
+            },
+            {
+               "concept": {"concept":"defect~02590182-v","oewn":"02590182-v"},
+               "text": "defect"
+            },
+            {
+               "sep": "",
+               "text": "."
+            }
+         ],
+         "words": "he intends to defect ."
+      },
+      "P03": {
+         "act": "narrate",
+         "event": {"concept":"have"},
+         "line": 4,
+         "roles": {
+            "agent": {"entity":"E05"},
+            "patient": {"entity":"E06"}
+         },
+         "said": "The old plan had a key flaw.",
+         "segments": [
+            {
+               "refers": {"entity":"E05"},
+               "sep": "",
+               "text": "The old plan"
+            },
+            {
+               "concept": {"concept":"have"},
+               "text": "had"
+            },
+            {
+               "refers": {"entity":"E06"},
+               "text": "a key flaw"
+            },
+            {
+               "sep": "",
+               "text": "."
+            }
+         ],
+         "words": "the old plan had a fundamental flaw ."
+      },
+      "P04": {
+         "act": "content",
+         "event": {"concept":"keep"},
+         "inside": true,
+         "line": 5,
+         "roles": {
+            "at": {
+               "to": {"entity":"E09"},
+               "via": {"concept":"rel-on"}
+            },
+            "patient": {"entity":"E08"}
+         }
+      },
+      "P05": {
+         "act": "narrate",
+         "event": {"concept":"be"},
+         "line": 5,
+         "roles": {
+            "content": {"proposition":"P04"},
+            "holder": {"entity":"E07"}
+         },
+         "said": "An alternate plan was to keep the missiles on the move.",
+         "segments": [
+            {
+               "refers": {"entity":"E07"},
+               "sep": "",
+               "text": "An alternate plan"
+            },
+            {
+               "concept": {"concept":"be"},
+               "text": "was"
+            },
+            {
+               "text": "to"
+            },
+            {
+               "concept": {"concept":"keep"},
+               "text": "keep"
+            },
+            {
+               "refers": {"entity":"E08"},
+               "text": "the missiles"
+            },
+            {
+               "text": "on"
+            },
+            {
+               "refers": {"entity":"E09"},
+               "text": "the move"
+            },
+            {
+               "sep": "",
+               "text": "."
+            }
+         ],
+         "words": "an alternate plan was to keep the missiles on the move ."
+      },
+      "P06": {
+         "act": "narrate",
+         "event": {"concept":"be"},
+         "line": 7,
+         "roles": {
+            "holder": {"entity":"E10"}
+         },
+         "said": "There were two main reasons.",
+         "segments": [
+            {
+               "sep": "",
+               "text": "There were"
+            },
+            {
+               "refers": {"entity":"E10"},
+               "text": "two main reasons"
+            },
+            {
+               "sep": "",
+               "text": "."
+            }
+         ],
+         "words": "there were two main reasons ."
+      },
+      "P07": {
+         "act": "narrate",
+         "event": {"concept":"traverse","oewn":"01916152-v"},
+         "line": 8,
+         "roles": {
+            "agent": {"entity":"E12"},
+            "patient": {"entity":"E13"}
+         },
+         "said": "The tanks crossed the river.",
+         "segments": [
+            {
+               "refers": {"entity":"E12"},
+               "sep": "",
+               "text": "The tanks"
+            },
+            {
+               "concept": {"concept":"traverse","oewn":"01916152-v"},
+               "text": "crossed"
+            },
+            {
+               "refers": {"entity":"E13"},
+               "text": "the river"
+            },
+            {
+               "sep": "",
+               "text": "."
+            }
+         ],
+         "words": "the tanks crossed the river ."
+      },
+      "P08": {
+         "act": "narrate",
+         "event": {"concept":"stop","oewn":"01864781-v"},
+         "line": 8,
+         "roles": {
+            "agent": {"entity":"E12"},
+            "at": {
+               "to": {"entity":"E14"},
+               "via": {"concept":"rel-at"}
+            }
+         },
+         "said": "The tanks stopped at the bridge.",
+         "segments": [
+            {
+               "refers": {"entity":"E12"},
+               "sep": "",
+               "text": "The tanks"
+            },
+            {
+               "concept": {"concept":"stop","oewn":"01864781-v"},
+               "text": "stopped"
+            },
+            {
+               "text": "at"
+            },
+            {
+               "refers": {"entity":"E14"},
+               "text": "the bridge"
+            },
+            {
+               "sep": "",
+               "text": "."
+            }
+         ],
+         "words": "they stopped at the bridge ."
+      }
+   },
+   "reader": {
+      "package": "oorexx_slam_bostoncrab"
+   },
+   "schema": "alchemy.bostoncrab.reading\/1",
+   "source": {
+      "file": "story_typhoon\/story.txt"
+   }
+}
