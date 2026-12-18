@@ -1,0 +1,20 @@
+/* Send.nrx PORT COUNT -- 03_send.rex in NetRexx: QM.OUT sends COUNT messages to QM.IN's INBOX over TCP, one
+   connection each, and checks QM.IN's receipt.  The payload is a Directory, as ooRexx sends it.  Key: QF_KEY.
+   Architecture: Tom Dyer.  Queue Fabric (ooRexx): ChatGPT.  netrexx_queue_fabric and this example: Claude (Opus 5.5),
+   18 Dec 2026. */
+import org.rexxla.queuefabric.
+
+class Send public
+  method main(args = String[]) static
+    port = Integer.parseInt(args[0]); count = Rexx(args[1])
+    key = Rexx(System.getenv('QF_KEY'))
+    client = QfSocketClient('127.0.0.1', port, 'QM.IN', 'demo', 'k1', key)
+    loop i = 1 to count
+      msg = QfTable('Directory')
+      msg.put(Rexx 'greeting', Rexx 'hello'); msg.put(Rexx 'n', Rexx(i)); msg.put(Rexx 'from', Rexx 'NetRexx')
+      id = 'demo-' || i || '-' || QfCrypto.randomHex(4)
+      envelope = QfEnvelope('xfer-' || id, 'QM.OUT', 'XMIT', 'pkg-' || id, 'QM.IN', 'INBOX', msg, 'DEMO')
+      receipt = client.deliver('QM.OUT', 'TO.IN', envelope)
+      if receipt.ok then say 'QM.OUT (NetRexx) sent' i
+      else say 'QM.OUT (NetRexx) send' i 'refused:' receipt.code receipt.detail
+    end

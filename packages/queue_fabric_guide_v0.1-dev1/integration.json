@@ -1,0 +1,30 @@
+{
+  "schema": "alchemy.autobuild.integration/0.3",
+  "package": {
+    "name": "queue_fabric_guide",
+    "version": "0.1-dev1",
+    "kind": "native"
+  },
+  "working_directory": ".",
+  "tests": [
+    {
+      "name": "queue-fabric-guide-examples-oorexx-netrexx-over-tcp",
+      "argv": [
+        "bash",
+        "tests/run_autobuild.sh"
+      ],
+      "timeout_seconds": 900,
+      "environment": {
+        "set": {
+          "REPO_ROOT": "${REPO_ROOT}"
+        }
+      }
+    }
+  ],
+  "publish": {
+    "tree": {
+      "source": ".",
+      "path": "packages/queue_fabric_guide_v0.1-dev1"
+    }
+  }
+}

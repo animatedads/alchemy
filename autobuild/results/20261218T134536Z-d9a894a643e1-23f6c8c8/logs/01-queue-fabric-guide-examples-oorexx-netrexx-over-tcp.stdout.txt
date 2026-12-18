@@ -1,0 +1,69 @@
+QF-GUIDE SHA256SUMS ok
+13:45:36 QF-GUIDE == 01 one queue manager: put, claim, ack
+put package pkg-533958-1
+claimed: kind customer-block, block 3, second file mock_uk_customers.csv
+queue depth now 0
+13:45:36 QF-GUIDE == 02 two queue managers and a channel
+XMIT on QM.A holds 1
+XMIT on QM.A holds 0, INBOX on QM.B holds 1
+QM.B got: hello from QM.A, n=1; receipts on QM.B: 1
+13:45:36 QF-GUIDE == build netrexx_queue_fabric v0.1-dev4 and the NetRexx examples
+13:45:39 QF-GUIDE == 03 TCP: oorexx sends 3 messages to oorexx
+QM.OUT (ooRexx) crypto: foreign.openssl.crypto
+QM.OUT (ooRexx) sent 1
+QM.OUT (ooRexx) sent 2
+QM.OUT (ooRexx) sent 3
+QM.IN (ooRexx) crypto: foreign.openssl.crypto
+QM.IN (ooRexx) listening on 127.0.0.1:33641
+served: REQUEST_HANDLED
+served: REQUEST_HANDLED
+served: REQUEST_HANDLED
+QM.IN got: hello, n=1, from ooRexx
+QM.IN got: hello, n=2, from ooRexx
+QM.IN got: hello, n=3, from ooRexx
+13:45:39 QF-GUIDE == 03 TCP: netrexx sends 3 messages to oorexx
+QM.OUT (NetRexx) sent 1
+QM.OUT (NetRexx) sent 2
+QM.OUT (NetRexx) sent 3
+QM.IN (ooRexx) crypto: foreign.openssl.crypto
+QM.IN (ooRexx) listening on 127.0.0.1:37897
+served: REQUEST_HANDLED
+served: REQUEST_HANDLED
+served: REQUEST_HANDLED
+QM.IN got: hello, n=1, from NetRexx
+QM.IN got: hello, n=2, from NetRexx
+QM.IN got: hello, n=3, from NetRexx
+13:45:39 QF-GUIDE == 03 TCP: oorexx sends 3 messages to netrexx
+QM.OUT (ooRexx) crypto: foreign.openssl.crypto
+QM.OUT (ooRexx) sent 1
+QM.OUT (ooRexx) sent 2
+QM.OUT (ooRexx) sent 3
+QM.IN (NetRexx) listening on 127.0.0.1:46015
+served: REQUEST_HANDLED
+served: REQUEST_HANDLED
+served: REQUEST_HANDLED
+QM.IN got: hello, n=1, from ooRexx
+QM.IN got: hello, n=2, from ooRexx
+QM.IN got: hello, n=3, from ooRexx
+13:45:40 QF-GUIDE == 03 TCP: netrexx sends 3 messages to netrexx
+QM.OUT (NetRexx) sent 1
+QM.OUT (NetRexx) sent 2
+QM.OUT (NetRexx) sent 3
+QM.IN (NetRexx) listening on 127.0.0.1:36995
+served: REQUEST_HANDLED
+served: REQUEST_HANDLED
+served: REQUEST_HANDLED
+QM.IN got: hello, n=1, from NetRexx
+QM.IN got: hello, n=2, from NetRexx
+QM.IN got: hello, n=3, from NetRexx
+13:45:40 QF-GUIDE == 03 TCP with the wrong key: refused, nothing delivered
+13:45:40 QF-GUIDE == 03 TCP: netrexx sends 3 messages to oorexx
+QM.OUT (NetRexx) send 1 refused: TRANSPORT_FAILURE SOCKET_EOF:wanted=8;got=0
+QM.OUT (NetRexx) send 2 refused: TRANSPORT_FAILURE SOCKET_EOF:wanted=8;got=0
+QM.OUT (NetRexx) send 3 refused: TRANSPORT_FAILURE SOCKET_EOF:wanted=8;got=0
+QM.IN (ooRexx) crypto: foreign.openssl.crypto
+QM.IN (ooRexx) listening on 127.0.0.1:37171
+refused: TRANSPORT_REJECTED HELLO_AUTHENTICATION_FAILED
+refused: TRANSPORT_REJECTED HELLO_AUTHENTICATION_FAILED
+refused: TRANSPORT_REJECTED HELLO_AUTHENTICATION_FAILED
+13:45:40 QF-GUIDE PASS: 01, 02, and 03 over TCP in all four ooRexx/NetRexx pairings; a wrong key is refused
