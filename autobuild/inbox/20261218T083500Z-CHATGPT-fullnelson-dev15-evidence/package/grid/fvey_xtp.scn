@@ -1,0 +1,37 @@
+# Synthetic FVEY job. Separate processes, US execution permitted; EU forbidden.
+MODE processes memory 512
+LABEL FVEY UK US CA AU NZ
+MU NYC us-newyork
+MU ATL us-atlanta
+MU LON uk-london
+MU MAN uk-manchester
+MU FRA de-frankfurt
+MI MI-U1 NYC
+MI MI-U2 ATL
+MI MI-L1 LON
+MI MI-M1 MAN
+MI MI-F1 FRA
+LINK NYC ATL
+LINK NYC LON
+LINK NYC FRA
+LINK ATL MAN
+LINK LON MAN
+LINK FRA MAN
+JOB FN us-newyork NelsonScanJob.cls NelsonScanJob synthetic_records.txt FVEY 1 1
+AFTER 1 PROBE FVEY MI-F1
+TIMEOUT 300
+EXPECT Queue Fabric listener up for MI-U1 (XTP over UDP
+EXPECT PLATFORM LOCAL SLOTS 4/4 in this MI process
+EXPECT GRID PLATFORM node=MI-U1 platform=rexxos-mi-emulated version=1.0 slots=1
+EXPECT LABEL FVEY lawful in UK US CA AU NZ
+EXPECT REFUSED STORE-PROBE PROBE FVEY from PROBE to MI-F1
+EXPECT PASS FN FVEY NELSON records=14 restrict=8 review=6 gaps=4 release=0
+EXPECT AUDIT labelled items on MIs outside their label's zones: 0
+EXPECT AUDIT SPLIT: commits at an epoch older than one already committed: 0
+EXPECT AUDIT PLATFORMS: MIs declared 5; rexxos-mi-emulated 1.0 x5; refused: 0; MIs up without a declaration: 0
+EXPECT-NOT PLATFORM SLOT MISSING
+EXPECT-NOT GRID PLATFORM REFUSED
+EXPECT-NOT JOB ERROR
+EXPECT-NOT FAIL
+EXPECT-NOT synthetic-secret
+EXPECT-NOT 73796E7468657469632D736563726574
