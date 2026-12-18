@@ -1,0 +1,21 @@
+DEV5 BUILD QUALIFICATION
+
+FIXED from ED209C dev3 qualification:
+- MvsZosmfCompatibilitySystem~summary no longer uses RESULT as a local variable.
+- HerculesManagementLogger rule accepts named management points emitted by emit().
+
+ADDED:
+- Full ED209C live-environment qualification script.
+- live_hercules_observation.rex using the production local backend and resident-agent transport.
+- Hercules resident-agent ready/STOP lifecycle and native evidence journal.
+- Mandatory Logging v0.7 correlated host evidence for live observation.
+
+BUILD ENVIRONMENT RESULTS:
+- static source invariants: PASS
+- shell syntax: PASS
+- ZIP integrity: PASS
+- ooRexx execution in build container: NOT_RUN (runtime unavailable)
+- ED209C live Hercules qualification: NOT_RUN in build container; run scripts/qualify_ed209c_live.sh
+- management summary reserved-name regression static check: PASS
+- logging named-point acceptance static check: PASS
+- live environment shell syntax (bash -n): PASS

@@ -1,0 +1,19 @@
+Hercules Services dev4 MAS service bridge qualification
+
+BUILD ENVIRONMENT
+- static/source contract checks: PASS
+- ZIP integrity: pending at packaging
+- ooRexx executable in build container: NOT AVAILABLE
+
+RUNTIME QUALIFICATION
+- tests/mas_service_bridge_test.rex: NOT_RUN in build container
+- ED209C ooRexx 5.3.0 r13196: NOT_RUN
+- live ED209Z Queue request: NOT_RUN
+- live ED209Z DB2P request: NOT_RUN
+- live ED209Z SMTP request: NOT_RUN
+- live ED209Z IMAP request: NOT_RUN
+- live ED209Z PATH request: NOT_RUN
+
+BOUNDARY
+This package proves the management projection contract only after its ooRexx
+qualification test is run. It does not claim any live MVS facility acceptance.

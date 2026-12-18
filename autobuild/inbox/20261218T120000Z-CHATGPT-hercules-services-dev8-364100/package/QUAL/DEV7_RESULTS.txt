@@ -1,0 +1,39 @@
+Hercules Services dev7 live qualification status
+================================================
+
+Authority baseline
+------------------
+Derived from dev6 archive SHA-256:
+7816aace2dceed38fc8f91f14ced2d36eec54a23e20377b072569cfe3118fceb
+
+Live evidence incorporated from ED209C run ED209C-20261005-DV5c
+-------------------------------------------------------------------
+PASS live HREXX resident agent ran inside Hercules.
+PASS AWSCMD devlist returned rc=0 with 75 response lines.
+PASS typed Hercules Services observation returned 72 devices.
+PASS device 0480 classified as tape / 3420.
+PASS Logging v0.7 emitted LIVE_DEVLIST COMMIT with the live run correlation id.
+PASS qualification agent stopped after the run.
+PASS original Hercules configuration was restored and the service was active.
+
+Important qualification distinction
+-----------------------------------
+The supplied dev5 environment script did NOT pass unchanged. The live run
+identified and repaired two resident-agent defects in its extracted staging
+copy. This dev7 package carries those repairs upstream:
+
+1. exec argument handling:
+   The request-directory argument is no longer surrounded by literal shell-like
+   quotes in the Hercules 'exec' command. Hercules Rexx command mode passes the
+   argument text to `parse arg`; the quotes had become part of the pathname.
+
+2. AWSCMD response stem:
+   The resident agent now passes the response stem *name* ('response') to
+   AWSCMD, rather than attempting to pass `response.` itself. Returned lines
+   remain available as response.0 ... response.n.
+
+The dev7 environment harness retains the dev6 HTTP panel-command launcher,
+which is a real Hercules command surface, and cannot PASS from fixtures.
+
+Dev7 itself still requires a fresh unchanged-archive ED209C environment run
+before dev7 may be labelled independently live-qualified.

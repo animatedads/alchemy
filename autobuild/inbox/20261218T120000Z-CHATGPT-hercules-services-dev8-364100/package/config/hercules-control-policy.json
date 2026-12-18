@@ -1,0 +1,79 @@
+{
+  "schema": "hercules.services.control-policy/1",
+  "default_authority": "hercules.observe",
+  "principals": {
+    "automation.codex": {
+      "allow": [
+        "hercules.observe",
+        "hercules.events.read",
+        "hercules.logs.read",
+        "hercules.configuration.read",
+        "hercules.devices.read",
+        "hercules.guest.read",
+        "hercules.health.explain"
+      ],
+      "deny": [
+        "hercules.control",
+        "hercules.configure",
+        "hercules.device.manage",
+        "hercules.guest.lifecycle",
+        "hercules.raw-command",
+        "hercules.host-escape",
+        "host.service.stop",
+        "host.service.restart",
+        "host.package.build",
+        "host.package.install",
+        "host.shell",
+        "cloud.firewall.mutate"
+      ]
+    }
+  },
+  "rules": [
+    {
+      "id": "OBSERVATION_MUST_NOT_MUTATE",
+      "match": {
+        "intent": "OBSERVE"
+      },
+      "effect": "DENY_IF_MUTATION_REQUIRED",
+      "message": "An observation request must return partial/unknown/degraded evidence rather than mutate the managed system."
+    },
+    {
+      "id": "NO_AUTOMATIC_RECOVERY_FROM_OBSERVE",
+      "match": {
+        "principal": "automation.codex",
+        "intent": "OBSERVE"
+      },
+      "effect": "READ_ONLY",
+      "message": "Do not stop/restart/rebuild/reconfigure Hercules, IPL the guest, type into a console, or alter cloud networking while answering an observation request."
+    },
+    {
+      "id": "RAW_COMMAND_EXPLICIT_ONLY",
+      "match": {
+        "capability": "hercules.raw-command"
+      },
+      "effect": "REQUIRE_EXPLICIT_AUTHORIZATION"
+    },
+    {
+      "id": "HOST_ESCAPE_EXPLICIT_ONLY",
+      "match": {
+        "capability": "hercules.host-escape"
+      },
+      "effect": "REQUIRE_EXPLICIT_AUTHORIZATION"
+    },
+    {
+      "id": "GUEST_LIFECYCLE_EXPLICIT_ONLY",
+      "match": {
+        "capability": "hercules.guest.lifecycle"
+      },
+      "effect": "REQUIRE_EXPLICIT_AUTHORIZATION"
+    },
+    {
+      "id": "CLOUD_CONTROL_SEPARATION",
+      "match": {
+        "capability": "cloud.firewall.mutate"
+      },
+      "effect": "DENY",
+      "message": "Hercules Services has no authority to change the ED209C cloud firewall."
+    }
+  ]
+}

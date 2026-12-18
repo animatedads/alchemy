@@ -1,0 +1,25 @@
+{
+  "schema": "alchemy.autobuild.integration/0.3",
+  "package": {
+    "name": "hercules_services",
+    "version": "0.1-dev8",
+    "kind": "native"
+  },
+  "working_directory": ".",
+  "tests": [
+    {
+      "name": "hercules-host-fixtures-and-mas-bridge",
+      "argv": [
+        "bash",
+        "tests/run_qualification.sh"
+      ],
+      "timeout_seconds": 300
+    }
+  ],
+  "publish": {
+    "tree": {
+      "source": ".",
+      "path": "packages/hercules_services_v0.1-dev8"
+    }
+  }
+}

@@ -1,0 +1,32 @@
+Hercules Services v0.1-dev1 qualification
+========================================
+Runtime: ooRexx 5.3.0 r13196 (user supplied build)
+Target model: ED209C host / ED209Z Hercules guest
+
+PASS  rexxc src/HerculesServices.cls
+PASS  tests/hercules_services_test.rex
+      - start/stop/restart facade through fixture backend
+      - IPL facade
+      - DEVLIST parsing
+      - DASD classification (3390)
+      - tape classification (3420)
+      - QD seam
+      - DEVINIT mount/eject seam
+      - generic machine projection
+      - generic storage/removable-media projection
+      - observation-only authority denies stop
+PASS  rexxc bin/herculesctl.rex
+PASS  rexxc agent/HerculesResidentAgent.rex
+PASS  tests/production_seams_test.rex
+      - HerculesEd209Backend systemd lifecycle seam
+      - HerculesFileAgentTransport request/response seam
+      - DEVLIST through production transport
+      - IPL through production transport
+      - DEVINIT through production transport
+
+NOT_RUN live ED209C systemd start/stop/restart
+NOT_RUN live ED209C resident AWSCMD agent
+NOT_RUN live ED209Z IPL
+NOT_RUN live ED209Z DEVLIST/QD/DEVINIT
+
+No live mutation was performed during package qualification.
