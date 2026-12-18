@@ -1,0 +1,107 @@
+{
+  "schema": "alchemy.autobuild.integration/0.3",
+  "package": {
+    "name": "oorexx_speech",
+    "version": "0.1-dev15",
+    "kind": "oorexx"
+  },
+  "working_directory": ".",
+  "environment": {
+    "rexx_path": {
+      "mode": "replace",
+      "entries": [
+        "${PACKAGE_ROOT}/src",
+        "${REPO_ROOT}/packages/oorexx_rpc_portfolio_v0.1-dev1/components/oorexx_rpc_service_core_v0.1-dev1/src"
+      ],
+      "require_entries": true
+    }
+  },
+  "tests": [
+    {
+      "name": "test_contracts",
+      "argv": [
+        "rexx",
+        "tests/test_contracts.rex"
+      ],
+      "timeout_seconds": 60
+    },
+    {
+      "name": "test_optional_defaults",
+      "argv": [
+        "rexx",
+        "tests/test_optional_defaults.rex"
+      ],
+      "timeout_seconds": 60
+    },
+    {
+      "name": "test_audio_profiles",
+      "argv": [
+        "rexx",
+        "tests/test_audio_profiles.rex"
+      ],
+      "timeout_seconds": 60
+    },
+    {
+      "name": "test_streaming_tts",
+      "argv": [
+        "rexx",
+        "tests/test_streaming_tts.rex"
+      ],
+      "timeout_seconds": 60
+    },
+    {
+      "name": "test_streaming_stt",
+      "argv": [
+        "rexx",
+        "tests/test_streaming_stt.rex"
+      ],
+      "timeout_seconds": 60
+    },
+    {
+      "name": "test_duplex_session",
+      "argv": [
+        "rexx",
+        "tests/test_duplex_session.rex"
+      ],
+      "timeout_seconds": 60
+    },
+    {
+      "name": "test_duplex_cancel",
+      "argv": [
+        "rexx",
+        "tests/test_duplex_cancel.rex"
+      ],
+      "timeout_seconds": 60
+    },
+    {
+      "name": "test_speech_intentions",
+      "argv": [
+        "rexx",
+        "tests/test_speech_intentions.rex"
+      ],
+      "timeout_seconds": 60
+    },
+    {
+      "name": "test_pcm_cleanup",
+      "argv": [
+        "rexx",
+        "tests/test_pcm_cleanup.rex"
+      ],
+      "timeout_seconds": 60
+    },
+    {
+      "name": "test_rpc_service",
+      "argv": [
+        "rexx",
+        "tests/test_rpc_service.rex"
+      ],
+      "timeout_seconds": 60
+    }
+  ],
+  "publish": {
+    "tree": {
+      "source": ".",
+      "path": "packages/oorexx_speech_v0.1-dev15"
+    }
+  }
+}
