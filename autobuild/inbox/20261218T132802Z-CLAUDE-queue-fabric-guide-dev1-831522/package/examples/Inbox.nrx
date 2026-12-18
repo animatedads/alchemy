@@ -1,0 +1,36 @@
+/* Inbox.nrx DIR COUNT -- 03_inbox.rex in NetRexx, with netrexx_queue_fabric: QM.IN listens on 127.0.0.1 on a free
+   port, writes it to DIR/inbox.port, serves COUNT connections, then prints its INBOX.  Same wire, same key (QF_KEY),
+   so 03_send.rex (ooRexx) and Send.nrx (NetRexx) can both send to it.
+   Architecture: Tom Dyer.  Queue Fabric (ooRexx): ChatGPT.  netrexx_queue_fabric and this example: Claude (Opus 5.5),
+   18 Dec 2026. */
+import org.rexxla.queuefabric.
+import java.nio.file.
+
+class Inbox public
+  method main(args = String[]) static signals IOException
+    dir = Rexx(args[0]); count = Rexx(args[1])
+    key = Rexx(System.getenv('QF_KEY'))
+    inbox = QfInbox('QM.IN').defineQueue('INBOX').defineReceiverChannel('TO.IN', 'QM.OUT', 'demo')
+    lis = QfSocketListener('QM.IN', '127.0.0.1', 0, inbox)
+    lis.trustPeer('QM.OUT', 'demo', 'k1', key, '127.0.0.1')
+    if \lis.start() then do
+      say 'listener did not start:' lis.lastError()
+      exit 1
+    end
+    tmp = java.io.File(String(dir || '/inbox.port.tmp')).toPath()
+    Files.write(tmp, String(Rexx(lis.port())).getBytes('ISO-8859-1'), OpenOption[0])
+    moves = CopyOption[1]; moves[0] = StandardCopyOption.ATOMIC_MOVE
+    Files.move(tmp, java.io.File(String(dir || '/inbox.port')).toPath(), moves)
+    say 'QM.IN (NetRexx) listening on 127.0.0.1:' || lis.port()
+    loop for count
+      outcome = lis.serveOne(30000)           -- null: nobody came within 30 s
+      if outcome = null then leave
+      say 'served:' outcome
+    end
+    lis.stop()
+    loop forever
+      e = inbox.next()
+      if e = null then leave
+      p = QfTable e.payload()
+      say 'QM.IN got:' p.at(Rexx 'greeting') || ', n=' || p.at(Rexx 'n') || ', from' p.at(Rexx 'from')
+    end
