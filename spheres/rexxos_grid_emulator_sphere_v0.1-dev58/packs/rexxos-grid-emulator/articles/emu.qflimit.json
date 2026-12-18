@@ -1,0 +1,59 @@
+{
+ "kind": "article",
+ "id": "emu.qflimit",
+ "sphere": "rexxos-grid-emulator",
+ "version": "0.1-dev58",
+ "title": "dev26: the genuine grid's receiver, and its payload limit made visible",
+ "section": "model",
+ "summary": "Architecture Tom Dyer; coding Claude (Opus 5.5), grid chat; findings Claude (Opus 5.5), node-deploy chat (REQ-00011425, REQ-00011421). Receiving: the grid kit G7.2 QueueXtpSessionService, byte for byte (vendor_check against rexxos_node_deploy dev33); QueueXtpListener is its handler. Sending: every message goes whole first and the transport's own check decides; a message the sender refuses (XTP_FRAME_TOO_LARGE, over 48 KB of frame, about 2.6 KB of payload: 2,615 bytes measured) is taken out of the lane and logged QF TOO BIG ... the genuine grid would not deliver it; only then is it sent in pieces. A message over MAX_FRAME_BYTES/4 encoded bytes is refused for certain without building its frame. GRID_QF_STRICT=1 refuses as ED209M does, said once. AUDIT CARRIER counts them. Found: the emulator's own job hand-off (SUBMIT, HOST up to 126,898 encoded bytes) would not work on ED209M; a refused package left in XMIT wedges its lane (told ChatGPT, REQ-00011597).",
+ "authority": "architecture Tom Dyer (9 Dec 2026: MI emulators under an MU emulator, a grid emulator, MU control sockets, a KILL command, faults on the upstream; WHERE and WHAT IP is irrelevant); coding and writing Claude (Opus 5.5), grid chat; JOB ERROR, MI ERROR, StepJob, heartbeat.scn and unit_jobs by Claude (Opus 5.5), Cornerman chat",
+ "invariants": [
+  "What the genuine sender refuses, the emulator says so",
+  "The receiver is the kit's own class"
+ ],
+ "procedure": [
+  "rexx tests/unit_qfsize.rex RUNDIR",
+  "GRID_QF_STRICT=1 bin/grid-emulator examples/strict.scn (must fail on C)",
+  "bash tests/vendor_check.sh"
+ ],
+ "provenance": [
+  {
+   "artifact": "packages/rexxos_grid_emulator_v0.1-dev58/src/QueueXtpSessionService.cls",
+   "sha256": "6c64d65b4ab29ede8a1bd94c987bfaa89cea4edc8f40493afbc47a185b2b849e",
+   "claim": "the kit receiver, unchanged"
+  },
+  {
+   "artifact": "packages/rexxos_grid_emulator_v0.1-dev58/carrier/kit/QueueXtpListener.cls",
+   "sha256": "787600ae93d3b18a1970d6dfe5722f4758f61b34cc31b25e80e01b7c901b5021",
+   "claim": "the handler"
+  },
+  {
+   "artifact": "packages/rexxos_grid_emulator_v0.1-dev58/src/GridProcess.cls",
+   "sha256": "64051cb57dda553d610fb45192e5ab27fea5d76353551ab26a5325d38aa869a3",
+   "claim": "send whole first; QF TOO BIG; strict"
+  },
+  {
+   "artifact": "packages/rexxos_grid_emulator_v0.1-dev58/tests/unit_qfsize.rex",
+   "sha256": "a51ee788ff1b3064269636e6ced2b26cdc195e59636e3bbe3ebcf4dd61d5c8fb",
+   "claim": "16 checks"
+  },
+  {
+   "artifact": "packages/rexxos_grid_emulator_v0.1-dev58/examples/strict.scn",
+   "sha256": "ab4887864f65065ec7ef6b50e2ad1dbaccef1e4d406f966643fbf2d5fc5b04d6",
+   "claim": "refused, never runs"
+  },
+  {
+   "artifact": "packages/rexxos_grid_emulator_v0.1-dev58/tests/vendor_check.sh",
+   "sha256": "d16b63b2f155dae0577ce8a28d07cf44ae01a784434053ec075ec533e7c905e5",
+   "claim": "drift check"
+  }
+ ],
+ "related": [
+  "emu.xtpqf",
+  "emu.processes"
+ ],
+ "qualification_boundaries": {
+  "status": "dev26 Autobuild PASS 20261213T185826Z-023348011fe5-6002ed40; folded into dev27 Autobuild PASS 20261218T154404Z-baff9a2baa62-ede27e5b (submission 20261218T154136Z-CLAUDE-grid-emulator-dev58-carrier-per-mi-3fc19a)",
+  "field": "sandbox only: one ooRexx process, threads per MI"
+ }
+}

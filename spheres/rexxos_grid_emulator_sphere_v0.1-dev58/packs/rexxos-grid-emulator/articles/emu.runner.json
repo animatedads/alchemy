@@ -1,0 +1,60 @@
+{
+ "kind": "article",
+ "id": "emu.runner",
+ "sphere": "rexxos-grid-emulator",
+ "version": "0.1-dev58",
+ "title": "dev50: the spawn hook: an MI process started by another runtime (a cREXX MI), same arguments, environment and spawn",
+ "section": "model",
+ "summary": "Architecture Tom Dyer. Asked for by the cREXX MI chat (Claude (Opus 5.5), lane rexxos-crexx-mi, REQ-00012361) for its cREXX MI runner with RTO2. Coding: Claude (Opus 5.5), grid chat. In process mode \"MI MI3 MU-NYC runner=crexx\" makes the MU start MI3 with the command in GRID_MI_RUNNER_CREXX in place of rexx bin/mi-process.rex: the same arguments (NAME MU LOCATION INCARNATION DIR MU-PORT), the same environment (GRID_PSK, GRID_SEAL, XTP_ROUTE_FILE, GRID_QF_CARRIER, GRID_TRAPS, GRID_LABELS) and the same GridSpawn (setsid, ulimit -v, noshell, which keeps the runner's first word visible as it keeps the interpreter). A killed MI stays down; on REVIVE it is started again through its runner as the next incarnation (dev52 correction: dev50 said a killed MI restarts through its runner, which read as an automatic restart and was not tested; found by the cREXX MI chat, REQ-00012427). The SPAWN line says (runner NAME). An option other than runner=NAME, or a runner whose variable is empty, is refused before anything starts, exit 2. The runner MI must write NAME.INCARNATION.port in DIR and send ALIVE to its MU, as mi-process.rex does. examples/runner.scn runs processes.scn with MI3 and MI4 through the runner shim (mi-process.rex itself, through the hook): the live of J1.P1 killed and its backup promoted; since dev52 MI4 killed at step 7 and on REVIVE at step 9 started again through the runner (EXPECT SPAWN MI4 incarnation 2 (runner shim)); the job PASS; runner=nosuch is refused.",
+ "authority": "architecture Tom Dyer (9 Dec 2026: MI emulators under an MU emulator, a grid emulator, MU control sockets, a KILL command, faults on the upstream; WHERE and WHAT IP is irrelevant); coding and writing Claude (Opus 5.5), grid chat; JOB ERROR, MI ERROR, StepJob, heartbeat.scn and unit_jobs by Claude (Opus 5.5), Cornerman chat",
+ "invariants": [
+  "A runner MI gets exactly the arguments and environment mi-process.rex gets",
+  "A runner whose variable holds no command is refused before any process starts",
+  "A killed MI stays down until REVIVE; REVIVE starts it again through its runner"
+ ],
+ "procedure": [
+  "export GRID_MI_RUNNER_CREXX=/path/to/crexx-mi",
+  "MI MI3 MU-NYC runner=crexx",
+  "bin/grid-emulator examples/runner.scn"
+ ],
+ "provenance": [
+  {
+   "artifact": "packages/rexxos_grid_emulator_v0.1-dev58/examples/runner.scn",
+   "sha256": "f6d709b6fb073291c20120502a223df9fb8fa90bb3035a3b2f7ac4aa764abb95",
+   "claim": "the test scenario"
+  },
+  {
+   "artifact": "packages/rexxos_grid_emulator_v0.1-dev58/bin/grid-emulator.rex",
+   "sha256": "6c11dccd73158afd15ca58b101295974ce0070f178b9041a75e99937d57d9136",
+   "claim": "MI runner=NAME parsed and checked"
+  },
+  {
+   "artifact": "packages/rexxos_grid_emulator_v0.1-dev58/src/GridEmulator.cls",
+   "sha256": "a108c2aae0d6409559abcd2fc01acb518c315e37cae3a36c928b075542192146",
+   "claim": "runnerOf, spawn"
+  },
+  {
+   "artifact": "packages/rexxos_grid_emulator_v0.1-dev58/src/GridProcess.cls",
+   "sha256": "64051cb57dda553d610fb45192e5ab27fea5d76353551ab26a5325d38aa869a3",
+   "claim": "GridSpawn~start with a whole command"
+  },
+  {
+   "artifact": "packages/rexxos_grid_emulator_v0.1-dev58/tests/run_tests.sh",
+   "sha256": "ef58ff1c6debb0eba21f4e8cbef290200dd282e5974f06269c34fda6fbdffb7f",
+   "claim": "runner.scn and the refusal"
+  },
+  {
+   "artifact": "packages/rexxos_grid_emulator_v0.1-dev58/README.md",
+   "sha256": "52675bf7b6813ba978159c3ca5ddf2672c8ad113a4af9a522a894a747c83fd29",
+   "claim": "dev50 section"
+  }
+ ],
+ "related": [
+  "emu.processes",
+  "emu.golden"
+ ],
+ "qualification_boundaries": {
+  "status": "dev50 Autobuild PASS 20261217T192633Z-639ba2fd5139-a22dd6cc; carried in dev58 Autobuild PASS 20261218T154404Z-baff9a2baa62-ede27e5b (submission 20261218T154136Z-CLAUDE-grid-emulator-dev58-carrier-per-mi-3fc19a)",
+  "field": "sandbox only: one ooRexx process, threads per MI"
+ }
+}

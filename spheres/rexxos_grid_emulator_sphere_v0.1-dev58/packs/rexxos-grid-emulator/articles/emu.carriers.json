@@ -1,0 +1,43 @@
+{
+ "kind": "article",
+ "id": "emu.carriers",
+ "sphere": "rexxos-grid-emulator",
+ "version": "0.1-dev58",
+ "title": "dev28-29: Queue Fabric over ChatGPT's stream and QGRAPH2 services",
+ "section": "model",
+ "summary": "Architecture Tom Dyer; stream (oorexx_queue_fabric_xtp_multipacket v0.1-dev1) and QGRAPH2 (oorexx_queue_fabric_xtp_qgraph2 v0.1-dev1) services ChatGPT, unchanged in carrier/stream and carrier/qgraph2, drift-checked; emulator changes Claude (Fable 5.2). GRID_QF_CARRIER=stream or qgraph2 sends any message whole. stream.scn (a 127 KB job hand-off, a live MI killed) passes on both. Measured, two units in one process: 127 KB in 0.19-0.28 s (stream), 0.13-0.19 s (qgraph2), 10.8 s as pieces on queue.transport; 900 KB 0.39-0.40 s on qgraph2; stream refuses 400 KB. Found and reported (REQ-00011655): the stream service refuses a String subclass (JsonString) at deliver time after put accepted it, the condition is dropped, and the package blocks XMIT; the emulator sends plain Strings (gridPlain) and traces transport exceptions (GridQfTransportTrace).",
+ "authority": "architecture Tom Dyer (9 Dec 2026: MI emulators under an MU emulator, a grid emulator, MU control sockets, a KILL command, faults on the upstream; WHERE and WHAT IP is irrelevant); coding and writing Claude (Opus 5.5), grid chat; JOB ERROR, MI ERROR, StepJob, heartbeat.scn and unit_jobs by Claude (Opus 5.5), Cornerman chat",
+ "invariants": [
+  "The emulator carries other chats' carriers unchanged",
+  "A transport exception is said, not swallowed"
+ ],
+ "procedure": [
+  "GRID_QF_CARRIER=stream bin/grid-emulator examples/stream.scn",
+  "GRID_QF_CARRIER=qgraph2 bin/grid-emulator examples/stream.scn"
+ ],
+ "provenance": [
+  {
+   "artifact": "packages/rexxos_grid_emulator_v0.1-dev58/examples/stream.scn",
+   "sha256": "963205dad83d806c3e298f8142cb4f2a40f4f43e77768c9bbef96b2f96eb68f2",
+   "claim": "the big hand-off, a kill"
+  },
+  {
+   "artifact": "packages/rexxos_grid_emulator_v0.1-dev58/src/GridProcess.cls",
+   "sha256": "64051cb57dda553d610fb45192e5ab27fea5d76353551ab26a5325d38aa869a3",
+   "claim": "carriers, trace, gridPlain"
+  },
+  {
+   "artifact": "packages/rexxos_grid_emulator_v0.1-dev58/tests/vendor_check.sh",
+   "sha256": "d16b63b2f155dae0577ce8a28d07cf44ae01a784434053ec075ec533e7c905e5",
+   "claim": "drift check"
+  }
+ ],
+ "related": [
+  "emu.qflimit",
+  "emu.xtpqf"
+ ],
+ "qualification_boundaries": {
+  "status": "dev28 Autobuild PASS 20261214T194254Z-2eb29456d3d4-61fbb862; dev29 Autobuild PASS 20261214T203102Z-f81d20fdd339-eb082c12; folded into dev30 Autobuild PASS 20261218T154404Z-baff9a2baa62-ede27e5b (submission 20261218T154136Z-CLAUDE-grid-emulator-dev58-carrier-per-mi-3fc19a)",
+  "field": "sandbox only: one ooRexx process, threads per MI"
+ }
+}
