@@ -1,0 +1,196 @@
+/* QfGraphCodec.nrx -- Queue Fabric's QGRAPH1 object-graph encoding (QueueGraphPayloadCodec, oorexx_queue_fabric
+   v0.9-dev11) for NetRexx, as natural Java objects:
+     S  string      Rexx (any other object that is not one of the below is written as its toString)
+     N  nil         null
+     A  array       java.util.List (decoded as ArrayList)
+     T  table       QfTable: Directory, Table or IdentityTable, entries kept in order
+     P  persistent  a QfPersistent registered in a QfTypeRegistry by its type id
+   Encoding is ooRexx's: an object's node id is taken when it is first met, its NODE line written after its
+   children's; shared references and cycles become R tokens.  So a graph decoded from ooRexx re-encodes to the same
+   bytes.  Decoding is three passes, as ooRexx's: placeholders, then collections, then persistent objects restored.
+   A Rexx string is bytes, one character per byte (ISO-8859-1), as in ooRexx.
+   Architecture: Tom Dyer.  Queue Fabric and QueueGraphPayloadCodec: ChatGPT.
+   This NetRexx codec: Claude (Opus 5.5), 18 Dec 2026. */
+package org.rexxla.queuefabric
+
+import java.util.
+
+class QfGraphCodec public
+
+  properties private
+    registry = QfTypeRegistry
+
+  method QfGraphCodec()
+    registry = QfTypeRegistry()
+
+  method QfGraphCodec(reg = QfTypeRegistry)
+    registry = reg
+
+  method typeRegistry returns QfTypeRegistry
+    return registry
+
+  /* ---- hex, uppercase as ooRexx c2x writes it ---- */
+  method c2x(s = Rexx) static returns Rexx
+    return QfCrypto.toHex(QfCrypto.bytes(s)).upper()
+
+  method x2c(h = Rexx) static returns Rexx
+    b = QfCrypto.fromHex(h)
+    if b = null then signal QfGraphException('Malformed hexadecimal in queue graph: ' || h.left(40))
+    return QfCrypto.text(b)
+
+  /* ---- encode ---- */
+  method encode(payload = Object) returns Rexx
+    ids = IdentityHashMap()
+    nodes = ArrayList()
+    root = token(payload, ids, nodes)
+    sb = StringBuilder()
+    sb.append('QGRAPH1|').append(root.toString())
+    it = nodes.iterator()
+    loop while it.hasNext()
+      sb.append('\n').append(it.next().toString())
+    end
+    return Rexx(sb.toString())
+
+  method canEncode(payload = Object) returns boolean
+    do
+      encode(payload)
+      return 1
+    catch QfGraphException
+      return 0
+    end
+
+  method token(value = Object, ids = IdentityHashMap, nodes = ArrayList) private returns Rexx
+    if value = null then return 'N'
+    if value <= QfTable | value <= java.util.List | value <= QfPersistent then nop
+    else return 'S' || c2x(Rexx(value.toString()))
+    existing = ids.get(value)
+    if existing \= null then return 'R' || Rexx(existing.toString())
+    nodeId = Rexx(ids.size() + 1)
+    ids.put(value, nodeId)
+    if value <= java.util.List then do
+      lst = java.util.List value
+      sb = StringBuilder()
+      loop i = 0 to lst.size() - 1
+        if i > 0 then sb.append(',')
+        sb.append(token(lst.get(i), ids, nodes).toString())
+      end i
+      nodes.add('NODE|' || nodeId || '|A||' || sb.toString())
+    end
+    else if value <= QfTable then do
+      t = QfTable value
+      sb = StringBuilder()
+      keys = t.keys()
+      loop i = 0 to keys.size() - 1
+        if i > 0 then sb.append(',')
+        k = keys.get(i)
+        kt = token(k, ids, nodes)                    -- key token first, then value, as ooRexx
+        vt = token(t.at(k), ids, nodes)
+        sb.append(kt.toString()).append('=').append(vt.toString())
+      end i
+      nodes.add('NODE|' || nodeId || '|T|' || c2x(t.classId()) || '|' || sb.toString())
+    end
+    else do
+      p = QfPersistent value
+      typeId = p.queuePersistentType()
+      st = token(p.queuePersistentState(), ids, nodes)
+      nodes.add('NODE|' || nodeId || '|P|' || c2x(typeId) || '|' || st)
+    end
+    return 'R' || nodeId
+
+  /* ---- decode ---- */
+  method decode(encoded = Rexx) returns Object
+    lines = split(encoded, '\n')
+    if lines.size() = 0 then signal QfGraphException('Empty queue graph')
+    header = Rexx lines.get(0)
+    if header.left(8) \== 'QGRAPH1|' then signal QfGraphException('Unsupported queue graph format')
+    rootToken = header.substr(9)
+    order = ArrayList()                              -- node ids in line order
+    desc = HashMap()                                 -- id -> [kind, typeHex, data]
+    objects = HashMap()                              -- id -> object
+    /* first pass: placeholders */
+    loop i = 1 to lines.size() - 1
+      line = Rexx lines.get(i)
+      fields = split(line, '|')
+      if fields.size() < 5 then signal QfGraphException('Malformed queue graph node')
+      if Rexx fields.get(0) \== 'NODE' then signal QfGraphException('Unknown queue graph record')
+      nodeId = fields.get(1).toString()
+      kind = Rexx fields.get(2)
+      typeHex = Rexx fields.get(3)
+      data = Rexx fields.get(4)
+      loop j = 5 to fields.size() - 1                -- a data field never holds '|', but keep any as data
+        data = data || '|' || (Rexx fields.get(j))
+      end j
+      d = Rexx[3]
+      d[0] = kind; d[1] = typeHex; d[2] = data
+      desc.put(nodeId, d)
+      order.add(nodeId)
+      select
+        when kind == 'A' then objects.put(nodeId, ArrayList())
+        when kind == 'T' then objects.put(nodeId, QfTable(x2c(typeHex)))
+        when kind == 'P' then objects.put(nodeId, registry.createBlank(x2c(typeHex)))
+        otherwise signal QfGraphException('Unknown queue graph node kind ' || kind)
+      end
+    end i
+    /* second pass: collections */
+    loop i = 0 to order.size() - 1
+      nodeId = order.get(i).toString()
+      d = Rexx[] desc.get(nodeId)
+      data = d[2]
+      if d[0] == 'A' then do
+        if data \== '' then do
+          pieces = split(data, ',')
+          lst = ArrayList objects.get(nodeId)
+          loop j = 0 to pieces.size() - 1
+            lst.add(detoken(Rexx pieces.get(j), objects))
+          end j
+        end
+      end
+      else if d[0] == 'T' then do
+        if data \== '' then do
+          pieces = split(data, ',')
+          t = QfTable objects.get(nodeId)
+          loop j = 0 to pieces.size() - 1
+            pair = Rexx pieces.get(j)
+            eq = pair.pos('=')
+            if eq = 0 then signal QfGraphException('Malformed queue graph map entry')
+            t.put(detoken(pair.left(eq - 1), objects), detoken(pair.substr(eq + 1), objects))
+          end j
+        end
+      end
+    end i
+    /* third pass: persistent objects restore their state */
+    loop i = 0 to order.size() - 1
+      nodeId = order.get(i).toString()
+      d = Rexx[] desc.get(nodeId)
+      if d[0] == 'P' then (QfPersistent objects.get(nodeId)).queueRestoreState(detoken(d[2], objects))
+    end i
+    return detoken(rootToken, objects)
+
+  method detoken(tok = Rexx, objects = HashMap) private returns Object
+    if tok == 'N' then return null
+    kind = tok.left(1)
+    data = tok.substr(2)
+    if kind == 'S' then return x2c(data)
+    if kind == 'R' then do
+      o = objects.get(data.toString())
+      if o = null then signal QfGraphException('Unknown queue graph reference ' || data)
+      return o
+    end
+    signal QfGraphException('Unknown queue graph token')
+
+  /* split as ooRexx's split: n separators give n+1 parts, empty parts kept */
+  method split(text = Rexx, sep = Rexx) static returns ArrayList
+    parts = ArrayList()
+    s = String(text)
+    p = String(sep)
+    start = 0
+    loop forever
+      at = s.indexOf(p, start)
+      if at < 0 then do
+        parts.add(Rexx(s.substring(start)))
+        leave
+      end
+      parts.add(Rexx(s.substring(start, at)))
+      start = at + p.length()
+    end
+    return parts

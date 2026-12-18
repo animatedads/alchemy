@@ -1,0 +1,183 @@
+/* QfSocketListener.nrx -- QueueSocketListener (ObjectQueueSocketTransport v0.8, Queue Fabric dev11) for NetRexx:
+   accepts one authenticated connection at a time and answers it, as the ooRexx listener does:
+     source IP admitted (exact allowlist) -> HELLO (peer known, IP bound, HMAC under its key) -> CHALLENGE (server
+     nonce, HMAC) -> sealed C2S command: PROBE gets a sealed HEALTH; DELIVER's envelope goes to the receiver
+     (a QfEnvelopeReceiver such as QfInbox) and its receipt comes back as a sealed RESULT.
+   serveOne(timeoutMs) waits up to timeoutMs for a connection; it returns null when none came, else the outcome
+   ("REQUEST_HANDLED", "HEALTH_SENT", or "TRANSPORT_REJECTED: <detail>" with ooRexx's detail texts).
+   Architecture: Tom Dyer.  Queue Fabric socket transport: ChatGPT.  This NetRexx class: Claude (Opus 5.5), 18 Dec 2026. */
+package org.rexxla.queuefabric
+
+import java.net.
+import java.io.
+import java.util.
+
+class QfSocketListener public
+
+  properties private
+    manager = Rexx
+    bindHost = Rexx
+    requestedPort = int
+    receiver = QfEnvelopeReceiver
+    codec = QfGraphCodec
+    peers = HashMap()           -- "SOURCE|principal|keyId" -> Rexx[2]: key hex, allowed IPs (blank-separated)
+    trustedIps = HashSet()
+    server = ServerSocket null
+    lastErr = Rexx ''
+    counts = int[6]             -- connections, authenticated, rejected, accepted, probes, ip rejected
+
+  method QfSocketListener(managerName = Rexx, host = Rexx, port = int, r = QfEnvelopeReceiver)
+    manager = managerName.strip()
+    bindHost = host.strip()
+    requestedPort = port
+    receiver = r
+    codec = QfGraphCodec(QfEnvelope.register(QfTypeRegistry()))
+    if manager == '' | bindHost == '' then signal QfTransportException('LISTENER_IDENTITY_INVALID', '')
+
+  /* the codec envelopes are decoded with; register your own payload types on its registry */
+  method codec returns QfGraphCodec
+    return codec
+
+  method trustPeer(sourceManager = Rexx, principal = Rexx, keyId = Rexx, keyHex = Rexx, allowedIps = Rexx) returns QfSocketListener
+    k = keyHex.strip().lower()
+    if k.length() < 64 then signal QfTransportException('PEER_KEY_INVALID', 'Queue socket peer transport key must be at least 32 bytes / 64 hex characters')
+    if k.verify('0123456789abcdef') \= 0 | k.length() // 2 \= 0 then signal QfTransportException('PEER_KEY_INVALID', 'Queue socket peer transport key must be even-length hexadecimal')
+    if allowedIps.words() = 0 then signal QfTransportException('PEER_ALLOWLIST_EMPTY', 'Queue socket peer source-IP allowlist must not be empty')
+    p = Rexx[2]
+    p[0] = k; p[1] = allowedIps.space()
+    peers.put(String(peerKey(sourceManager, principal, keyId)), p)
+    loop i = 1 to allowedIps.words()
+      trustedIps.add(String(allowedIps.word(i)))
+    end i
+    return this
+
+  method start() returns boolean
+    if server \= null then return 1
+    if trustedIps.isEmpty() then do
+      lastErr = 'SOURCE_IP_ALLOWLIST_EMPTY'
+      return 0
+    end
+    do
+      s = ServerSocket()
+      s.setReuseAddress(1)
+      s.bind(InetSocketAddress(String(bindHost), requestedPort), 16)
+      server = s
+      return 1
+    catch e = IOException
+      lastErr = 'BIND_FAILED:' || e.getMessage()
+      return 0
+    end
+
+  method port returns int
+    if server = null then return requestedPort
+    return server.getLocalPort()
+
+  method lastError returns Rexx
+    return lastErr
+
+  method stop()
+    do
+      if server \= null then server.close()
+    catch IOException
+    end
+    server = null
+
+  method serveOne(timeoutMs = int) returns Rexx
+    if server = null then if \start() then return 'TRANSPORT_REJECTED: LISTENER_START_FAILED' lastErr
+    do
+      server.setSoTimeout(timeoutMs)
+      sock = server.accept()
+    catch SocketTimeoutException
+      return null
+    catch e = IOException
+      return 'TRANSPORT_REJECTED: ACCEPT_FAILED' e.getMessage()
+    end
+    counts[0] = counts[0] + 1
+    sourceIp = Rexx(sock.getInetAddress().getHostAddress())
+    if \trustedIps.contains(String(sourceIp)) then do
+      closeQuietly(sock)
+      counts[2] = counts[2] + 1; counts[5] = counts[5] + 1
+      lastErr = 'SOURCE_IP_NOT_ALLOWED:' || sourceIp
+      return 'TRANSPORT_REJECTED: SOURCE_IP_REJECTED' sourceIp
+    end
+    do
+      sock.setSoTimeout(30000)
+      outcome = handle(sock.getInputStream(), sock.getOutputStream(), sourceIp)
+    catch t = QfTransportException
+      outcome = reject(t.code() || ':' || t.detail())
+    catch e = IOException
+      outcome = reject('SOCKET_READ_FAILED:' || e.getMessage())
+    end
+    closeQuietly(sock)
+    if outcome.left(18) == 'TRANSPORT_REJECTED' then counts[2] = counts[2] + 1
+    else counts[3] = counts[3] + 1
+    return outcome
+
+  method handle(in = InputStream, out = OutputStream, sourceIp = Rexx) private returns Rexx signals IOException
+    proto = QfSocketSession.PROTOCOL
+    hello = QfRecordCodec.decode(QfSocketFramer.receiveFrame(in))
+    if hello = null then return reject('HELLO_INVALID')
+    if hello.size() \= 9 then return reject('HELLO_INVALID')
+    if f(hello, 0) \== 'HELLO' | f(hello, 1) \== proto then return reject('HELLO_INVALID')
+    src = f(hello, 2); dst = f(hello, 3); channel = f(hello, 4); principal = f(hello, 5); keyId = f(hello, 6)
+    clientNonce = f(hello, 7); helloMac = f(hello, 8)
+    if dst \== manager then return reject('DESTINATION_MANAGER_MISMATCH')
+    p = Rexx[] peers.get(String(peerKey(src, principal, keyId)))
+    if p = null then return reject('PEER_NOT_TRUSTED')
+    if p[1].wordpos(sourceIp) = 0 then return reject('PEER_IP_BINDING_MISMATCH:' || sourceIp)
+    helloText = proto || '\nHELLO\n' || src || '\n' || dst || '\n' || channel || '\n' || principal || '\n' || keyId || '\n' || clientNonce
+    if \QfCrypto.secureEquals(QfCrypto.hmacSha512Hex(p[0], helloText), helloMac.lower()) then return reject('HELLO_AUTHENTICATION_FAILED')
+    counts[1] = counts[1] + 1
+    serverNonce = QfCrypto.randomHex(32)
+    challengeText = proto || '\nCHALLENGE\n' || src || '\n' || dst || '\n' || channel || '\n' || principal || '\n' || keyId || '\n' || clientNonce || '\n' || serverNonce
+    c = ArrayList()
+    c.add(proto); c.add(serverNonce); c.add(QfCrypto.hmacSha512Hex(p[0], challengeText))
+    QfSocketFramer.sendFrame(out, QfRecordCodec.encode('CHALLENGE', c))
+    session = QfSocketSession(p[0], QfSocketSession.transcriptOf(src, dst, channel, principal, keyId, clientNonce, serverNonce))
+    command = QfRecordCodec.decode(session.open('C2S', QfSocketFramer.receiveFrame(in)))
+    if command = null then return reject('TRANSPORT_COMMAND_INVALID')
+    if command.size() < 2 then return reject('TRANSPORT_COMMAND_INVALID')
+    if f(command, 0) == 'PROBE' then do
+      if command.size() \= 2 | f(command, 1) \== proto then return reject('PROBE_INVALID')
+      h = ArrayList()
+      h.add(proto); h.add(Rexx('OK')); h.add(QfClock.timestamp())
+      QfSocketFramer.sendFrame(out, session.seal('S2C', QfRecordCodec.encode('HEALTH', h)))
+      counts[4] = counts[4] + 1
+      return 'HEALTH_SENT'
+    end
+    if command.size() \= 3 | f(command, 0) \== 'DELIVER' | f(command, 1) \== proto then return reject('DELIVERY_INVALID')
+    do
+      envelope = codec.decode(f(command, 2))
+    catch QfGraphException
+      return reject('ENVELOPE_DECODE_FAILED')
+    end
+    r = receiver.receiveEnvelope(envelope, channel, principal)
+    row = ArrayList()
+    okText = Rexx '0'
+    if r.ok then okText = '1'
+    dupText = Rexx '0'
+    if r.duplicate then dupText = '1'
+    row.add(proto); row.add(okText); row.add(r.code); row.add(r.detail); row.add(r.transferId); row.add(r.packageId)
+    row.add(r.queueName); row.add(r.acceptedAt); row.add(r.sourceManager); row.add(dupText)
+    QfSocketFramer.sendFrame(out, session.seal('S2C', QfRecordCodec.encode('RESULT', row)))
+    return 'REQUEST_HANDLED'
+
+  method reject(detail = Rexx) private returns Rexx
+    lastErr = detail
+    return 'TRANSPORT_REJECTED:' detail
+
+  method peerKey(src = Rexx, principal = Rexx, keyId = Rexx) private static returns Rexx
+    return src.upper() || '|' || principal || '|' || keyId
+
+  method f(row = ArrayList, i = int) private static returns Rexx
+    return Rexx(row.get(i).toString())
+
+  method closeQuietly(s = Socket) private static
+    do
+      s.close()
+    catch IOException
+    end
+
+  /* connections, authenticated, rejected, accepted, probes, IP-rejected */
+  method counters returns int[]
+    return counts

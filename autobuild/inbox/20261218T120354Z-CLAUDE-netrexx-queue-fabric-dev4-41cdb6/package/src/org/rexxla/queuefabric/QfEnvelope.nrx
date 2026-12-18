@@ -1,0 +1,63 @@
+/* QfEnvelope.nrx -- QueueTransmissionEnvelope (queue.fabric.transmission-envelope/1): what one Queue Fabric manager
+   sends another.  Its state is a Table of 16 fields; the payload is any QGRAPH1 object.  Register it with a
+   QfTypeRegistry (QfEnvelope.register) so decode gives a QfEnvelope.
+   Architecture: Tom Dyer.  Queue Fabric: ChatGPT.  This NetRexx class: Claude (Opus 5.5), 18 Dec 2026. */
+package org.rexxla.queuefabric
+
+class QfEnvelope public implements QfPersistent
+
+  properties public constant
+    TYPE = 'queue.fabric.transmission-envelope/1'
+
+  properties private
+    state = QfTable
+
+  method QfEnvelope()                  -- a blank, for the decoder
+    state = QfTable('Table')
+
+  /* a new envelope from sourceManager's queue sourceQueue to destinationManager's destinationQueue */
+  method QfEnvelope(transferId = Rexx, sourceManager = Rexx, sourceQueue = Rexx, sourcePackageId = Rexx, -
+                    destinationManager = Rexx, destinationQueue = Rexx, payload = Object, securityDomain = Rexx)
+    state = QfTable('Table')
+    state.put('transferId', transferId)
+    state.put('sourceManager', sourceManager)
+    state.put('sourceQueue', sourceQueue)
+    state.put('sourcePackageId', sourcePackageId)
+    state.put('destinationManager', destinationManager)
+    state.put('destinationQueue', destinationQueue)
+    state.put('payload', payload)
+    state.put('headers', QfTable('Table'))
+    state.put('priority', Rexx('0'))
+    state.put('persistent', Rexx('0'))
+    state.put('securityDomain', securityDomain)
+    state.put('routingKey', Rexx(''))
+    state.put('correlationId', Rexx(''))
+    state.put('replyTo', Rexx(''))
+    state.put('expiryTick', Rexx('0'))
+    state.put('createdAt', QfClock.timestamp())
+
+  method register(r = QfTypeRegistry) static returns QfTypeRegistry
+    return r.register(TYPE, QfEnvelope().getClass())
+
+  method queuePersistentType returns Rexx
+    return TYPE
+
+  method queuePersistentState returns Object
+    return state
+
+  method queueRestoreState(s = Object)
+    if \(s <= QfTable) then signal QfGraphException('Transmission envelope state is not a table')
+    state = QfTable s
+
+  method field(name = Rexx) returns Rexx
+    v = state.at(name)
+    if v = null then return ''
+    return Rexx(v.toString())
+
+  method payload returns Object
+    return state.at('payload')
+
+  method transferId returns Rexx;          return field('transferId')
+  method sourceManager returns Rexx;       return field('sourceManager')
+  method destinationManager returns Rexx;  return field('destinationManager')
+  method destinationQueue returns Rexx;    return field('destinationQueue')

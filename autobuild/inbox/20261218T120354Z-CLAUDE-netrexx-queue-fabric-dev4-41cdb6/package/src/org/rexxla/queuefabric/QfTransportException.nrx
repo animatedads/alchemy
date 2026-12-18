@@ -1,0 +1,20 @@
+/* QfTransportException.nrx -- a socket-transport failure, with Queue Fabric's code (TRANSPORT_FAILURE,
+   SECURE_AUTHENTICATION_FAILED, FRAME_TOO_LARGE, ...) and detail, as QueueOperationResult~failure carries them.
+   Architecture: Tom Dyer.  Coding: Claude (Opus 5.5), 18 Dec 2026. */
+package org.rexxla.queuefabric
+
+class QfTransportException public extends RuntimeException
+  properties private
+    code = Rexx
+    detail = Rexx
+
+  method QfTransportException(c = Rexx, d = Rexx '')
+    super(String(c || ': ' || d))
+    code = c
+    detail = d
+
+  method code returns Rexx
+    return code
+
+  method detail returns Rexx
+    return detail

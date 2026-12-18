@@ -1,0 +1,96 @@
+/* QfCrossTest.nrx MODE FILE -- the NetRexx end of the QGRAPH1 / record cross-test (graph_oorexx.rex is the other).
+     roundtrip FILE   decode FILE (ooRexx's), re-encode to FILE.nrx; print the canonical dump of what was decoded;
+                      decode FILE.rec with QfRecordCodec, re-encode to FILE.rec.nrx
+     encode FILE      build a graph in NetRexx, write its encoding to FILE and its canonical dump to FILE.dump
+   Unregistered persistent types pass through (QfTypeRegistry.passUnknown) so the envelope re-encodes exactly.
+   Architecture: Tom Dyer.  Coding: Claude (Opus 5.5), 18 Dec 2026. */
+import org.rexxla.queuefabric.
+import java.util.
+import java.nio.file.
+import java.io.IOException
+
+class QfCrossTest public
+
+  method main(args = String[]) static signals IOException
+    mode = Rexx(args[0])
+    file = args[1]
+    codec = QfGraphCodec(QfTypeRegistry().passUnknown(1))
+    if mode == 'roundtrip' then do
+      text = readBytes(file)
+      g = codec.decode(text)
+      writeBytes(file'.nrx', codec.encode(g))
+      say dump(g)
+      rec = readBytes(file'.rec')
+      row = QfRecordCodec.decode(rec)
+      writeBytes(file'.rec.nrx', QfRecordCodec.encode(Rexx row.get(0), row.subList(1, row.size())))
+      return
+    end
+    /* encode: a graph built here */
+    every = Rexx('')
+    loop i = 0 to 255
+      every = every || QfCrypto.text(QfCrypto.fromHex(Rexx(i).d2x(2)))
+    end i
+    shared = ArrayList()
+    shared.add(Rexx('one')); shared.add(Rexx('two'))
+    d = QfTable('Directory')
+    d.put('type', Rexx('STEP')); d.put('every', every); d.put('empty', Rexx(''))
+    n = QfTable('Directory')
+    n.put('a', Rexx('1')); n.put('shared', shared)
+    d.put('nested', n)
+    lst = ArrayList()
+    lst.add(Rexx('x')); lst.add(null); lst.add(Rexx('z')); lst.add(shared)
+    d.put('list', lst)
+    t = QfTable('Table')
+    t.put('k1', Rexx('v1')); t.put('k2', ArrayList())
+    d.put('table', t)
+    d.put('self', d)
+    writeBytes(file, codec.encode(d))
+    writeBytes(file'.dump', dump(d) || '\n')
+
+  method readBytes(f = String) static returns Rexx signals IOException
+    return QfCrypto.text(Files.readAllBytes(Paths.get(f, String[0])))
+
+  method writeBytes(f = String, s = Rexx) static signals IOException
+    Files.write(Paths.get(f, String[0]), QfCrypto.bytes(s), OpenOption[0])
+
+  /* the canonical dump, as graph_oorexx.rex's */
+  method dump(v = Object) static returns Rexx
+    counter = int[1]
+    return walk(v, IdentityHashMap(), counter)
+
+  method walk(v = Object, seen = IdentityHashMap, counter = int[]) static returns Rexx
+    if v = null then return 'N'
+    if v <= QfTable | v <= java.util.List | v <= QfPersistent then nop
+    else return 'S' || QfGraphCodec.c2x(Rexx(v.toString()))
+    k = seen.get(v)
+    if k \= null then return '@' || Rexx(k.toString())
+    counter[0] = counter[0] + 1
+    seen.put(v, Integer.valueOf(counter[0]))
+    num = Rexx(counter[0])
+    if v <= java.util.List then do
+      l = java.util.List v
+      out = 'A' || num || '['
+      loop i = 0 to l.size() - 1
+        if i > 0 then out = out || ','
+        out = out || walk(l.get(i), seen, counter)
+      end i
+      return out || ']'
+    end
+    if v <= QfTable then do
+      t = QfTable v
+      keys = ArrayList()
+      ks = t.keys()
+      loop i = 0 to ks.size() - 1
+        keys.add(String(QfGraphCodec.c2x(Rexx(ks.get(i).toString()))))
+      end i
+      Collections.sort(keys)
+      out = 'T' || num || '<' || t.classId() || '>{'
+      loop i = 0 to keys.size() - 1
+        if i > 0 then out = out || ','
+        kh = Rexx(String keys.get(i))
+        out = out || kh || '=' || walk(t.at(QfGraphCodec.x2c(kh)), seen, counter)
+      end i
+      return out || '}'
+    end
+    p = QfPersistent v
+    return 'P' || num || '<' || p.queuePersistentType() || '>(' || walk(p.queuePersistentState(), seen, counter) || ')'

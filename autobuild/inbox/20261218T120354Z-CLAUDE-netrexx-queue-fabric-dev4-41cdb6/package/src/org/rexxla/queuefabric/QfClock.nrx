@@ -1,0 +1,11 @@
+/* QfClock.nrx -- QueueClock~timestamp's form, local time with microseconds: 2026-12-18T12:01:09.123456
+   Architecture: Tom Dyer.  Coding: Claude (Opus 5.5), 18 Dec 2026. */
+package org.rexxla.queuefabric
+
+import java.time.
+
+class QfClock public
+  method timestamp static returns Rexx
+    t = LocalDateTime.now()
+    micros = Rexx(t.getNano() % 1000).right(6, '0')
+    return Rexx(t.withNano(0).toString()).left(19) || '.' || micros

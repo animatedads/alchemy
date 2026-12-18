@@ -1,0 +1,160 @@
+/* QfSocketCross.nrx MODE ... -- the NetRexx end of the socket-transport cross-test (socket_oorexx.rex is the other):
+   unit N, manager GRID.N, receiver channel IN.O from GRID.O, principal grid-peer, key id k1, queue INBOX.
+     listen DIR COUNT KEYHEX   listen, write DIR/N.port, serve COUNT connections (printing each outcome), then print each
+                               INBOX payload's canonical dump (the same dump as socket_oorexx.rex)
+     send PORT KEYHEX          send the test payloads to unit O's listener on PORT, then the first one again (its
+                               receipt must say duplicate); print each result
+     local                     a NetRexx listener and client in one process: delivery, duplicate, probe, and the
+                               refusals (wrong key, untrusted peer, wrong manager, missing queue, foreign channel)
+   Architecture: Tom Dyer.  Coding: Claude (Opus 5.5), 18 Dec 2026. */
+import org.rexxla.queuefabric.
+import java.util.
+import java.nio.file.
+import java.io.IOException
+
+class QfSocketCross public
+
+  properties private static
+    psk = Rexx
+    fails = 0
+
+  method main(args = String[]) static signals IOException
+    psk = QfCrypto.sha256Hex('grid-psk') || QfCrypto.sha256Hex('grid-psk-2')
+    mode = Rexx(args[0])
+    select
+      when mode == 'listen' then listen(args[1], Rexx(args[2]), key(args, 3))
+      when mode == 'send' then send(Rexx(args[1]), key(args, 2))
+      otherwise local()
+    end
+
+  method key(args = String[], i = int) static returns Rexx
+    if args.length > i then return Rexx(args[i])
+    return psk
+
+  method payload(i = int) static returns QfTable
+    d = QfTable('Directory')
+    d.put('type', Rexx('STEP')); d.put('seq', Rexx(i))
+    if i = 2 then do
+      s = Rexx('')
+      loop b = 0 to 255
+        s = s || QfCrypto.text(QfCrypto.fromHex(Rexx(b).d2x(2)))
+      end b
+      d.put('every', s)
+    end
+    if i = 3 then do
+      l = ArrayList()
+      l.add(Rexx('a')); l.add(null); l.add(Rexx('c'))
+      d.put('list', l)
+    end
+    return d
+
+  method inboxN() static returns QfInbox
+    return QfInbox('GRID.N').defineQueue('INBOX').defineReceiverChannel('IN.O', 'GRID.O', 'grid-peer')
+
+  method listen(dir = String, count = Rexx, k = Rexx) static signals IOException
+    inbox = inboxN()
+    lis = QfSocketListener('GRID.N', '127.0.0.1', 0, inbox)
+    lis.trustPeer('GRID.O', 'grid-peer', 'k1', k, '127.0.0.1')
+    if \lis.start() then do
+      say 'LISTENER did not start:' lis.lastError()
+      exit 1
+    end
+    tmp = Paths.get(String(Rexx(dir) || '/N.port.tmp'), String[0])
+    Files.write(tmp, QfCrypto.bytes(Rexx(lis.port())), OpenOption[0])
+    target = Paths.get(String(Rexx(dir) || '/N.port'), String[0])
+    moves = CopyOption[1]
+    moves[0] = StandardCopyOption.ATOMIC_MOVE
+    Files.move(tmp, target, moves)
+    served = 0
+    loop while served < count
+      outcome = lis.serveOne(60000)
+      if outcome = null then leave
+      served = served + 1
+      if outcome.left(18) == 'TRANSPORT_REJECTED' then say 'refused' outcome.substr(20).strip()
+      else say 'served' outcome
+    end
+    lis.stop()
+    loop forever
+      e = inbox.next()
+      if e = null then leave
+      say 'got' QfCrossTest.dump(e.payload())
+    end
+
+  method envelopeTo(dst = Rexx, i = int) static returns QfEnvelope
+    return QfEnvelope('XFER-N-' || i || '-' || QfCrypto.randomHex(6), 'GRID.N', 'XMIT', 'PKG-N-OUT-' || i, dst, 'INBOX', payload(i), 'GRID')
+
+  method send(port = Rexx, k = Rexx) static
+    c = QfSocketClient('127.0.0.1', port, 'GRID.O', 'grid-peer', 'k1', k)
+    first = QfEnvelope null
+    loop i = 1 to 3
+      e = envelopeTo('GRID.O', i)
+      if i = 1 then first = e
+      r = c.deliver('GRID.N', 'IN.N', e)
+      if r.ok then say 'sent' i 'ok' (r.duplicate) r.queueName
+      else say 'sent' i 'refused' r.code r.detail.left(120)
+    end i
+    r = c.deliver('GRID.N', 'IN.N', first)
+    say 'resent 1' r.toString()
+
+  /* ---- one process: NetRexx to NetRexx, including the refusals ---- */
+  method check(label = Rexx, got = Rexx, want = Rexx) static
+    if got.pos(want) > 0 then say 'ok  ' label':' got.left(110).strip('T')
+    else do
+      say 'FAIL:' label': expected "'want'", got "'got'"'
+      fails = fails + 1
+    end
+
+  method local() static
+    inbox = inboxN()
+    lis = QfSocketListener('GRID.N', '127.0.0.1', 0, inbox)
+    lis.trustPeer('GRID.O', 'grid-peer', 'k1', psk, '127.0.0.1')
+    lis.start()
+    t = Thread(QfServeLoop(lis))
+    t.setDaemon(1)
+    t.start()
+    p = lis.port()
+    good = QfSocketClient('127.0.0.1', p, 'GRID.N', 'grid-peer', 'k1', psk)
+    e1 = QfEnvelope('XFER-L-1', 'GRID.O', 'XMIT', 'PKG-L-1', 'GRID.N', 'INBOX', payload(2), 'GRID')
+    check('delivery', good.deliver('GRID.O', 'IN.O', e1).toString(), '1')
+    check('same transfer again', good.deliver('GRID.O', 'IN.O', e1).toString(), '1 DUP')
+    check('probe', good.probe('GRID.O', 'IN.O'), 'OK server_time=')
+    other = QfCrypto.sha256Hex('other') || QfCrypto.sha256Hex('other-2')
+    bad = QfSocketClient('127.0.0.1', p, 'GRID.N', 'grid-peer', 'k1', other)
+    check('wrong transport key', bad.deliver('GRID.O', 'IN.O', e1).toString(), '0 TRANSPORT_FAILURE')
+    check('  listener saw', lis.lastError(), 'HELLO_AUTHENTICATION_FAILED')
+    stranger = QfEnvelope('XFER-L-2', 'GRID.X', 'XMIT', 'PKG-L-2', 'GRID.N', 'INBOX', payload(1), 'GRID')
+    check('untrusted peer', good.deliver('GRID.X', 'IN.X', stranger).toString(), '0 TRANSPORT_FAILURE')
+    check('  listener saw', lis.lastError(), 'PEER_NOT_TRUSTED')
+    wrongMgr = QfSocketClient('127.0.0.1', p, 'GRID.Z', 'grid-peer', 'k1', psk)
+    check('wrong destination manager', wrongMgr.deliver('GRID.O', 'IN.O', e1).toString(), '0 TRANSPORT_FAILURE')
+    check('  listener saw', lis.lastError(), 'DESTINATION_MANAGER_MISMATCH')
+    noQueue = QfEnvelope('XFER-L-3', 'GRID.O', 'XMIT', 'PKG-L-3', 'GRID.N', 'NOWHERE', payload(1), 'GRID')
+    check('queue missing', good.deliver('GRID.O', 'IN.O', noQueue).toString(), '0 QUEUE_NOT_FOUND')
+    check('foreign receiver channel', good.deliver('GRID.O', 'IN.Q', QfEnvelope('XFER-L-4', 'GRID.O', 'XMIT', 'PKG-L-4', 'GRID.N', 'INBOX', payload(1), 'GRID')).toString(), '0 RECEIVER_CHANNEL_NOT_FOUND')
+    forged = QfEnvelope('XFER-L-5', 'GRID.Y', 'XMIT', 'PKG-L-5', 'GRID.N', 'INBOX', payload(1), 'GRID')
+    check('envelope claims another source', good.deliver('GRID.O', 'IN.O', forged).toString(), '0 SOURCE_MANAGER_MISMATCH')
+    check('only accepted envelopes queued', Rexx(inbox.count()), '1')
+    c = lis.counters()
+    say '     listener counters: connections' c[0] 'authenticated' c[1] 'rejected' c[2] 'accepted' c[3] 'probes' c[4]
+    lis.stop()
+    if fails > 0 then do
+      say 'FAIL:' fails 'socket check(s)'
+      exit 1
+    end
+    say 'PASS: NetRexx socket transport, delivery, duplicate, probe and refusals'
+    exit 0
+
+/* serves a listener until it is stopped */
+class QfServeLoop implements Runnable
+  properties private
+    lis = QfSocketListener
+  method QfServeLoop(l = QfSocketListener)
+    lis = l
+  method run
+    loop forever
+      do
+        lis.serveOne(250)
+      catch RuntimeException
+        nop
+      end
+    end

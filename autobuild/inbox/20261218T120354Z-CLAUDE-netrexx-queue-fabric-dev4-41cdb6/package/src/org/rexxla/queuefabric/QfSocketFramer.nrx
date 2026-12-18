@@ -1,0 +1,37 @@
+/* QfSocketFramer.nrx -- QueueSocketFramer (ObjectQueueSocketTransport v0.8): a frame is 8 hex digits of length
+   (written upper case, as ooRexx's d2x; read in either case), then that many bytes.  8 MiB at most.
+   Architecture: Tom Dyer.  Queue Fabric socket transport: ChatGPT.  This NetRexx class: Claude (Opus 5.5), 18 Dec 2026. */
+package org.rexxla.queuefabric
+
+import java.io.
+
+class QfSocketFramer public
+
+  properties public constant
+    FRAME_LIMIT = int 8388608
+
+  method sendFrame(out = OutputStream, payload = Rexx) static signals IOException
+    b = QfCrypto.bytes(payload)
+    if b.length > FRAME_LIMIT then signal QfTransportException('FRAME_TOO_LARGE', Rexx(b.length))
+    header = Rexx(b.length).d2x().right(8, '0').upper()
+    out.write(QfCrypto.bytes(header))
+    out.write(b)
+    out.flush()
+
+  method receiveFrame(in = InputStream) static returns Rexx signals IOException
+    header = QfCrypto.text(readExact(in, 8))
+    if header.lower().verify('0123456789abcdef') \= 0 then signal QfTransportException('FRAME_HEADER_INVALID', '')
+    n = header.x2d()
+    if n > FRAME_LIMIT then signal QfTransportException('FRAME_TOO_LARGE', n)
+    if n = 0 then return ''
+    return QfCrypto.text(readExact(in, n))
+
+  method readExact(in = InputStream, n = int) static returns byte[] signals IOException
+    b = byte[n]
+    got = 0
+    loop while got < n
+      r = in.read(b, got, n - got)
+      if r < 0 then signal QfTransportException('SOCKET_EOF', 'wanted=' || n || ';got=' || got)
+      got = got + r
+    end
+    return b
