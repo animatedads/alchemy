@@ -1,0 +1,89 @@
+11:53:41 NETREXX-QF == 1. package files
+11:53:41 NETREXX-QF SHA256SUMS ok
+11:53:41 NETREXX-QF == 2. build
+11:53:41 BUILD NetRexx distribution: /home/hc3/Downloads/NetRexx-5.20-Beta1.zip
+/home/hc3/Downloads/NetRexx-5.20-Beta1.zip: OK
+11:53:41 BUILD JDK: openjdk version "25.0.5.1" 2026-11-17
+11:53:41 BUILD unpacking NetRexx
+11:53:41 BUILD compiling org.rexxla.queuefabric
+Compilation of 'QfCheckpointAuthority.nrx' successful
+Compilation of 'QfCheckpointKeyRing.nrx' successful
+Compilation of 'QfCheckpointSigner.nrx' successful
+Compilation of 'QfCrypto.nrx' successful [3 classes]
+Compilation of 'QfGraphCodec.nrx' successful
+Compilation of 'QfGraphException.nrx' successful
+Compilation of 'QfJournalException.nrx' successful
+Compilation of 'QfPersistentBlob.nrx' successful
+Compilation of 'QfPersistent.nrx' successful
+Compilation of 'QfRecordCodec.nrx' successful
+Compilation of 'QfRecordProtector.nrx' successful
+Compilation of 'QfTable.nrx' successful
+Compilation of 'QfTypeRegistry.nrx' successful
+11:53:42 BUILD compiling the tests
+Compilation of 'QfCryptoTest.nrx' successful
+Compilation of 'QfCrossTest.nrx' successful
+Compilation of 'QfJournalCross.nrx' successful
+11:53:43 BUILD done: /tmp/netrexx_qf.w6wfNy/out/netrexx-queue-fabric.jar (15 classes)
+11:53:43 NETREXX-QF == 3. QfCrypto vectors
+ok   HMAC-SHA-512 RFC 4231 case 2
+ok   ChaCha20 RFC 8439 2.4.2 encrypt
+ok   ChaCha20 decrypt round trip
+ok   32 random bytes
+ok   SHA-512 of nothing
+ok   SHA-512 abc
+ok   SHA-256 of nothing
+ok   SHA-256 abc
+ok   Ed25519 RFC 8032 test 1 public key
+ok   Ed25519 RFC 8032 test 1 signature (empty message)
+ok   Ed25519 RFC 8032 test 1 verifies
+ok   Ed25519 RFC 8032 test 2 public key
+ok   Ed25519 RFC 8032 test 2 signature
+ok   Ed25519 RFC 8032 test 2 verifies
+ok   Ed25519 RFC 8032 test 3 public key
+ok   Ed25519 RFC 8032 test 3 signature
+ok   Ed25519 RFC 8032 test 3 verifies
+ok   Ed25519 signature on another message refused
+ok   Ed25519 signature under another key refused
+ok   Ed25519 flipped bit refused
+ok   Ed25519 non-hex signature is not valid
+ok   Ed25519 short signature is not valid
+ok   secureEquals equal
+ok   secureEquals unequal
+ok   secureEquals different lengths
+ok   secureEquals both empty
+PASS: QfCrypto vectors
+11:53:43 NETREXX-QF == 4. QfCrypto against oorexx_crypto
+sha256 40aff2e9d2d8922e47afd4648e6967497158785fbd1da870e7110266bf944880
+sha512 1e7b80bc8edc552c8feeb2780e111477e5bc70465fac1a77b29b35980c3f0ce4a036a6c9462036824bd56801e62af7e9feba5c22ed8a5af877bf7de117dcac6d
+public 2abddc02bf0f9006924a994e4995e9b91c8a45ca4d750215aeb8e001d5740e96
+sign 9ae338b045c582bf202a3e2f9ad69ecb58ba5804b080bb63eb2835505fbe2e3924ebe28ed4592e4494db210b8ef0cd83414c20ae741f5e7c498d904e39635d0f
+verify 1
+verify-other 0
+equal 1 0
+11:53:49 NETREXX-QF identical to oorexx_crypto
+11:53:49 NETREXX-QF == 5. QGRAPH1 and records against Queue Fabric dev11
+11:53:49 NETREXX-QF ooRexx graph (1524 bytes) re-encoded by NetRexx: byte-identical
+11:53:49 NETREXX-QF decoded graph: same canonical dump (1351 bytes)
+11:53:49 NETREXX-QF QueueRecordCodec line: byte-identical
+11:53:49 NETREXX-QF NetRexx graph decoded by ooRexx: same canonical dump (721 bytes)
+11:53:49 NETREXX-QF == 6. authenticated journal against Queue Fabric dev11 (the ooRexx side's Ed25519 is pure Rexx: about 40 s)
+record 10 checkpointSignature: same signature, different hex case
+IDENTICAL: journals equal field by field, 16 records; 1 checkpoint signature(s) differ in hex case alone (REQ-00012639)
+11:54:45 NETREXX-QF each reads the other's journal: 16 records, same payloads
+ok   ooRexx journal, signing authority: all 16 records read
+ok   verify-only authority (public key alone): all 16 records read
+ok   key ring holding CP1 and another key: all 16 records read
+ok   payload byte changed: refused: Authenticated queue record SHA-512 digest mismatch
+ok   record deleted: refused: Authenticated queue record sequence discontinuity
+ok   records swapped: refused: Authenticated queue record sequence discontinuity
+ok   HMAC replaced: refused: Authenticated queue record HMAC-SHA-512 mismatch
+ok   rotated key not trusted: refused: Authenticated queue record HMAC key id is not trusted: K2
+ok   rotated key wrong: refused: Authenticated queue record HMAC-SHA-512 mismatch
+ok   no checkpoint verifier: refused: Authenticated queue record has checkpoint but no verifier is configured
+ok   checkpoint signed by another key: refused: Authenticated queue Ed25519 checkpoint signature invalid
+ok   checkpoint key id not trusted: refused: Authenticated queue checkpoint key id is not trusted
+ok   checkpoint removed: refused: Authenticated queue record is missing required Ed25519 checkpoint
+ok   record moved to another stream: refused: Authenticated queue record belongs to wrong stream
+ok   unauthenticated record: refused: Unsigned queue record encountered while authenticated storage is required
+PASS: journal refusals and readers
+11:54:45 NETREXX-QF PASS netrexx_queue_fabric: crypto vectors, crypto identical to oorexx_crypto, QGRAPH1 and records byte-identical both ways, authenticated journal interchangeable with ooRexx and every tampering refused

@@ -1,0 +1,64 @@
+/* QfCheckpointKeyRing.nrx -- QueueEd25519CheckpointKeyRing (ObjectQueueCrypto v0.3): several checkpoint
+   authorities by key id, one active for signing; a checkpoint verifies under the key id it names.
+   Architecture: Tom Dyer.  Queue Fabric: ChatGPT.  This NetRexx class: Claude (Opus 5.5), 18 Dec 2026. */
+package org.rexxla.queuefabric
+
+import java.util.
+
+class QfCheckpointKeyRing public implements QfCheckpointSigner
+
+  properties private
+    authorities = LinkedHashMap()
+    active = Rexx ''
+
+  method QfCheckpointKeyRing()
+    super()
+
+  method QfCheckpointKeyRing(authority = QfCheckpointAuthority)
+    addAuthority(authority)
+    active = authority.keyId()
+
+  method addAuthority(authority = QfCheckpointAuthority) returns boolean
+    if authority = null then signal QfJournalException('Queue checkpoint authority must not be NIL')
+    k = authority.keyId().strip()
+    if k == '' then signal QfJournalException('Queue checkpoint authority keyId must not be empty')
+    existing = authorities.get(String(k))
+    if existing \= null then do
+      if existing \= authority then signal QfJournalException('Queue checkpoint keyId is already bound: ' || k)
+      return 1
+    end
+    authorities.put(String(k), authority)
+    if active == '' then active = k
+    return 1
+
+  method activate(keyId = Rexx) returns boolean
+    k = keyId.strip()
+    if \authorities.containsKey(String(k)) then signal QfJournalException('Queue checkpoint key is not known: ' || k)
+    active = k
+    return 1
+
+  method keyId returns Rexx
+    return active
+
+  method canSign returns boolean
+    if active == '' then return 0
+    a = QfCheckpointAuthority authorities.get(String(active))
+    if a = null then return 0
+    return a.canSign()
+
+  method signCheckpoint(checkpointText = Rexx) returns Rexx
+    if active == '' then signal QfJournalException('Queue checkpoint key ring has no active key')
+    a = QfCheckpointAuthority authorities.get(String(active))
+    if a = null then signal QfJournalException('Queue checkpoint active key is unavailable')
+    return a.signCheckpoint(checkpointText)
+
+  method verifyCheckpointFor(keyId = Rexx, checkpointText = Rexx, signature = Rexx) returns boolean
+    a = QfCheckpointAuthority authorities.get(String(keyId.strip()))
+    if a = null then return 0
+    return a.verifyCheckpoint(checkpointText, signature)
+
+  method hasKey(keyId = Rexx) returns boolean
+    return authorities.containsKey(String(keyId.strip()))
+
+  method knownKeyIds returns ArrayList
+    return ArrayList(authorities.keySet())

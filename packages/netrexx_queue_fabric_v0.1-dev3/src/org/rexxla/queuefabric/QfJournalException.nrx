@@ -1,0 +1,8 @@
+/* QfJournalException.nrx -- an authenticated journal record that fails a check, or a misconfigured protector; the
+   message is ooRexx's (Queue Fabric raises 88.900 with the same text).
+   Architecture: Tom Dyer.  Coding: Claude (Opus 5.5), 18 Dec 2026. */
+package org.rexxla.queuefabric
+
+class QfJournalException public extends RuntimeException
+  method QfJournalException(msg = String)
+    super(msg)

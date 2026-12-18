@@ -1,0 +1,88 @@
+/* QfCryptoTest.nrx -- QfCrypto against the published vectors (RFC 4231, RFC 8439, FIPS 180-2, RFC 8032), then
+   the cross-check lines that tests/cross/crypto2_oorexx.rex prints through oorexx_crypto v0.8.6 (compared by
+   run_tests.sh).  Exit 0 only if every vector passes.
+   Architecture: Tom Dyer.  Coding: Claude (Opus 5.5), 18 Dec 2026. */
+import org.rexxla.queuefabric.
+
+class QfCryptoTest public
+
+  properties private static
+    fails = 0
+
+  method check(ok = boolean, label = Rexx) static
+    if ok then say 'ok  ' label
+    else do
+      say 'FAIL:' label
+      fails = fails + 1
+    end
+
+  method main(args = String[]) static
+    if args.length > 0 then if args[0] = 'cross' then do
+      cross()
+      return
+    end
+    e = ''
+    check(QfCrypto.hmacSha512Hex('4a656665', 'what do ya want for nothing?') = -
+      '164b7a7bfcf819e2e395fbe73b56e0a387bd64222e831fd610270cd7ea2505549758bf75c05a994a6d034f65f8f0e6fdcaeab1a34d4a6b4b636e070a38bce737', -
+      'HMAC-SHA-512 RFC 4231 case 2')
+    p = "Ladies and Gentlemen of the class of '99: If I could offer you only one tip for the future, sunscreen would be it."
+    k = '000102030405060708090a0b0c0d0e0f101112131415161718191a1b1c1d1e1f'
+    c = QfCrypto.chacha20(p, k, '000000000000004a00000000')
+    check(QfCrypto.toHex(QfCrypto.bytes(c)) = -
+      '6e2e359a2568f98041ba0728dd0d6981e97e7aec1d4360c20a27afccfd9fae0bf91b65c5524733ab8f593dabcd62b3571639d624e65152ab8f530c359f0861d807ca0dbf500d6a6156a38e088a22b65e52bc514d16ccf806818ce91ab77937365af90bbf74a35be6b40b8eedf2785e42874d', -
+      'ChaCha20 RFC 8439 2.4.2 encrypt')
+    check(QfCrypto.chacha20(c, k, '000000000000004a00000000') == p, 'ChaCha20 decrypt round trip')
+    check(QfCrypto.randomHex(32).length = 64, '32 random bytes')
+    check(QfCrypto.sha512Hex(e) = 'cf83e1357eefb8bdf1542850d66d8007d620e4050b5715dc83f4a921d36ce9ce47d0d13c5d85f2b0ff8318d2877eec2f63b931bd47417a81a538327af927da3e', 'SHA-512 of nothing')
+    check(QfCrypto.sha512Hex('abc') = 'ddaf35a193617abacc417349ae20413112e6fa4e89a97ea20a9eeee64b55d39a2192992a274fc1a836ba3c23a3feebbd454d4423643ce80e2a9ac94fa54ca49f', 'SHA-512 abc')
+    check(QfCrypto.sha256Hex(e) = 'e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855', 'SHA-256 of nothing')
+    check(QfCrypto.sha256Hex('abc') = 'ba7816bf8f01cfea414140de5dae2223b00361a396177a9cb410ff61f20015ad', 'SHA-256 abc')
+    s1 = '9d61b19deffd5a60ba844af492ec2cc44449c5697b326919703bac031cae7f60'
+    p1 = 'd75a980182b10ab7d54bfed3c964073a0ee172f3daa62325af021a68f707511a'
+    g1 = 'e5564300c360ac729086e2cc806e828a84877f1eb8e5d974d873e065224901555fb8821590a33bacc61e39701cf9b46bd25bf5f0595bbe24655141438e7a100b'
+    check(QfCrypto.ed25519Public(s1) = p1, 'Ed25519 RFC 8032 test 1 public key')
+    check(QfCrypto.ed25519Sign(e, s1) = g1, 'Ed25519 RFC 8032 test 1 signature (empty message)')
+    check(QfCrypto.ed25519Verify(e, g1, p1), 'Ed25519 RFC 8032 test 1 verifies')
+    s2 = '4ccd089b28ff96da9db6c346ec114e0f5b8a319f35aba624da8cf6ed4fb8a6fb'
+    p2 = '3d4017c3e843895a92b70aa74d1b7ebc9c982ccf2ec4968cc0cd55f12af4660c'
+    g2 = '92a009a9f0d4cab8720e820b5f642540a2b27b5416503f8fb3762223ebdb69da085ac1e43e15996e458f3613d0f11d8c387b2eaeb4302aeeb00d291612bb0c00'
+    m2 = QfCrypto.text(QfCrypto.fromHex('72'))
+    check(QfCrypto.ed25519Public(s2) = p2, 'Ed25519 RFC 8032 test 2 public key')
+    check(QfCrypto.ed25519Sign(m2, s2) = g2, 'Ed25519 RFC 8032 test 2 signature')
+    check(QfCrypto.ed25519Verify(m2, g2, p2), 'Ed25519 RFC 8032 test 2 verifies')
+    s3 = 'c5aa8df43f9f837bedb7442f31dcb7b166d38535076f094b85ce3a2e0b4458f7'
+    p3 = 'fc51cd8e6218a1a38da47ed00230f0580816ed13ba3303ac5deb911548908025'
+    g3 = '6291d657deec24024827e69c3abe01a30ce548a284743a445e3680d7db5ac3ac18ff9b538d16f290ae67f760984dc6594a7c15e9716ed28dc027beceea1ec40a'
+    m3 = QfCrypto.text(QfCrypto.fromHex('af82'))
+    check(QfCrypto.ed25519Public(s3) = p3, 'Ed25519 RFC 8032 test 3 public key')
+    check(QfCrypto.ed25519Sign(m3, s3) = g3, 'Ed25519 RFC 8032 test 3 signature')
+    check(QfCrypto.ed25519Verify(m3, g3, p3), 'Ed25519 RFC 8032 test 3 verifies')
+    check(\QfCrypto.ed25519Verify(m3, g2, p2), 'Ed25519 signature on another message refused')
+    check(\QfCrypto.ed25519Verify(m2, g2, p3), 'Ed25519 signature under another key refused')
+    check(\QfCrypto.ed25519Verify(m2, '93' || g2.substr(3), p2), 'Ed25519 flipped bit refused')
+    check(\QfCrypto.ed25519Verify(m2, 'zz' || g2.substr(3), p2), 'Ed25519 non-hex signature is not valid')
+    check(\QfCrypto.ed25519Verify(m2, g2.left(126), p2), 'Ed25519 short signature is not valid')
+    check(QfCrypto.secureEquals(g1, g1), 'secureEquals equal')
+    check(\QfCrypto.secureEquals(g1, g2), 'secureEquals unequal')
+    check(\QfCrypto.secureEquals(g1, g1.left(127)), 'secureEquals different lengths')
+    check(QfCrypto.secureEquals('', ''), 'secureEquals both empty')
+    if fails > 0 then exit 1
+    say 'PASS: QfCrypto vectors'
+    exit 0
+
+  /* the same inputs and output lines as tests/cross/crypto2_oorexx.rex */
+  method cross() static
+    m = Rexx('')
+    loop i = 0 to 255
+      m = m || Rexx(i).d2c()
+    end i
+    seed = QfCrypto.sha256Hex('rexxos-crexx-mi')
+    say 'sha256' QfCrypto.sha256Hex(m)
+    say 'sha512' QfCrypto.sha512Hex(m)
+    pub = QfCrypto.ed25519Public(seed)
+    say 'public' pub
+    sig = QfCrypto.ed25519Sign(m, seed)
+    say 'sign' sig
+    say 'verify' (QfCrypto.ed25519Verify(m, sig, pub) = 1)
+    say 'verify-other' (QfCrypto.ed25519Verify(m || 'x', sig, pub) = 1)
+    say 'equal' (QfCrypto.secureEquals(sig, sig) = 1) (QfCrypto.secureEquals(sig, pub) = 1)
