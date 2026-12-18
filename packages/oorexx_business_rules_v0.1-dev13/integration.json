@@ -1,0 +1,133 @@
+{
+  "schema": "alchemy.autobuild.integration/0.2",
+  "package": {
+    "name": "oorexx_business_rules",
+    "version": "0.1-dev13",
+    "kind": "oorexx"
+  },
+  "working_directory": ".",
+  "environment": {
+    "set": {},
+    "prepend_path": []
+  },
+  "tests": [
+    {
+      "name": "core",
+      "argv": [
+        "rexx",
+        "test.rex"
+      ],
+      "timeout_seconds": 60
+    },
+    {
+      "name": "feel-profile",
+      "argv": [
+        "rexx",
+        "test_feel.rex"
+      ],
+      "timeout_seconds": 60
+    },
+    {
+      "name": "rule-test-suite",
+      "argv": [
+        "rexx",
+        "test_suite.rex"
+      ],
+      "timeout_seconds": 60
+    },
+    {
+      "name": "feel-expression-profile",
+      "argv": [
+        "rexx",
+        "test_expression.rex"
+      ],
+      "timeout_seconds": 60
+    },
+    {
+      "name": "datalog-positive-profile",
+      "argv": [
+        "rexx",
+        "test_datalog.rex"
+      ],
+      "timeout_seconds": 60
+    },
+    {
+      "name": "native-object-relations",
+      "argv": [
+        "rexx",
+        "test_relations.rex"
+      ],
+      "timeout_seconds": 60
+    },
+    {
+      "name": "class-rule-resolution",
+      "argv": [
+        "rexx",
+        "test_classes.rex"
+      ],
+      "timeout_seconds": 60
+    },
+    {
+      "name": "cross-language-dependencies",
+      "argv": [
+        "rexx",
+        "test_dependencies.rex"
+      ],
+      "timeout_seconds": 60
+    },
+    {
+      "name": "normative-snapshot",
+      "argv": [
+        "rexx",
+        "test_normative.rex"
+      ],
+      "timeout_seconds": 60
+    },
+    {
+      "name": "obligation-ledger",
+      "argv": [
+        "rexx",
+        "test_ledger.rex"
+      ],
+      "timeout_seconds": 60
+    },
+    {
+      "name": "normative-precedence",
+      "argv": [
+        "rexx",
+        "test_precedence.rex"
+      ],
+      "timeout_seconds": 60
+    },
+    {
+      "name": "obligation-disposition",
+      "argv": [
+        "rexx",
+        "test_disposition.rex"
+      ],
+      "timeout_seconds": 60
+    },
+    {
+      "name": "editor-draft-session",
+      "argv": [
+        "rexx",
+        "test_editor.rex"
+      ],
+      "timeout_seconds": 60
+    },
+    {
+      "name": "editor-draft-tests",
+      "argv": [
+        "rexx",
+        "test_draft_tests.rex"
+      ],
+      "timeout_seconds": 60
+    }
+  ],
+  "publish": {
+    "tree": {
+      "source": ".",
+      "path": "packages/oorexx_business_rules_v0.1-dev13"
+    }
+  }
+}
