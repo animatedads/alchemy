@@ -1,0 +1,45 @@
+{
+ "kind": "article",
+ "id": "emu.json2e2e",
+ "sphere": "rexxos-grid-emulator",
+ "version": "0.1-dev54",
+ "title": "dev54: the JSON contract end to end: the ooRexx parent, ChatGPT's draft 2 adapter (grid_stdio_v2.py) and a real cREXX guest through this package's bank transport, no stand-in",
+ "section": "model",
+ "summary": "Architecture Tom Dyer. Draft 2 and grid_stdio_v2.py (rexxos_crexx_umi v0.1-dev7): ChatGPT. cREXX: Adrian Sutherland and contributors. Coding: Claude (Opus 5.5), grid chat. tests/unit_umi_json.rex section 3b: UmiJsonHost sends the JSON line to grid_stdio_v2.py unchanged; its frame goes through bin/umi-frame-exchange.rex (UmiNativeHost~exchangeFrame: one UMIIN001 frame built elsewhere through this package's bank transport to a fresh QEMU cREXX guest, the UMIOUT01 reply back unchanged; the caller judges it); the backend factory tests/fixtures/crexx_bank_backend.py wires them (a transport failure raises OSError, which the adapter answers as unknown_outcome). Six calls (ChatGPT's draft 2 qualification values, strings with NUL and a 4-byte character, sumrows) right, every digest agreed both ways, 4.5 s for six guests under TCG; a .int for a .string op rejected by the adapter before any guest boots. Found on the way, both mine: the guest refuses (QEMU exit 35) a frame whose generation and invocation are not the run header's; this package's bank path had written one id as both, harmless only because its own frames have generation = invocation. bankExchange now carries the frame's invocation separately (default: the old behaviour for run). UmiNativeHost 0.1-dev54. Reported to ChatGPT (lane rexxos-crexx-umi) for its README.",
+ "authority": "architecture Tom Dyer (9 Dec 2026: MI emulators under an MU emulator, a grid emulator, MU control sockets, a KILL command, faults on the upstream; WHERE and WHAT IP is irrelevant); coding and writing Claude (Opus 5.5), grid chat; JOB ERROR, MI ERROR, StepJob, heartbeat.scn and unit_jobs by Claude (Opus 5.5), Cornerman chat",
+ "invariants": [
+  "A frame from the adapter reaches the guest byte for byte and its reply comes back byte for byte",
+  "The run header, the sequence words and the UP header carry the frame's own generation and invocation",
+  "A failed exchange is unknown_outcome, never a result"
+ ],
+ "procedure": [
+  "bin/umi-frame-exchange.rex IN OUT DEADLINE_MS WORK",
+  "PYTHONPATH=<crexx dev7>:<this package>/tests/fixtures python3 <crexx dev7>/grid_stdio_v2.py crexx_bank_backend:backend"
+ ],
+ "provenance": [
+  {
+   "artifact": "packages/rexxos_grid_emulator_v0.1-dev54/bin/umi-frame-exchange.rex",
+   "sha256": "ee73eb62503f8c2abe4df90d3f055a288e16e31b48951c9ab64696406d2a37fa",
+   "claim": "the command"
+  },
+  {
+   "artifact": "packages/rexxos_grid_emulator_v0.1-dev54/tests/fixtures/crexx_bank_backend.py",
+   "sha256": "ee6daf21e955a72468789b07619a6e6108a603ef8141a05f4d8cdb644c0876ee",
+   "claim": "the adapter's backend factory"
+  },
+  {
+   "artifact": "packages/rexxos_grid_emulator_v0.1-dev54/README.md",
+   "sha256": "0d0a569e4c0d6d8d1713e63cd9435668911e41abb1c1e139f3fde3b3b860d27a",
+   "claim": "dev54 section"
+  }
+ ],
+ "related": [
+  "emu.json",
+  "emu.golden",
+  "emu.promoteout"
+ ],
+ "qualification_boundaries": {
+  "status": "dev54 Autobuild PASS 20261218T083203Z-fbd27fede612-71b0d2c8 (submission 20261218T083052Z-CLAUDE-grid-emulator-dev54-json-e2e-5fa73a)",
+  "field": "sandbox only: one ooRexx process, threads per MI"
+ }
+}
