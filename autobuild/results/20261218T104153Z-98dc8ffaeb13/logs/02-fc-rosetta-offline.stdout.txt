@@ -1,0 +1,76 @@
+ok    fence: fenced and closed
+ok    fence: code between the fences only, ending in a newline
+ok    fence: cut-off block is fenced, not closed
+ok    fence: no fence answers the whole text
+ok    module name: 100-doors -> T_100_doors (T_100_doors)
+ok    module name: slash and space become _ (Hello_world_Text)
+ok    fcMkDirs: nested folders created
+ok    fcMkDirs: existing folder is fine
+ok    scan: 3 tasks with a statement (NoStatement skipped), got 3
+ok    scan: sorted by id
+ok    scan: url from 00-META.yaml
+  run1| 20261218T10:41:54.027618 [INFO] RUN: free-coder rosetta 0.1-dev4 tasks 3 stages plan42,validate,python,unittest out /tmp/fc_rosetta_test_887490/out
+  run1| 20261218T10:41:54.027769 [INFO] RUN: hashes: crypto Foreign Runtime (OpenSSL libcrypto)
+  run1| 20261218T10:41:54.068104 [INFO] RUN: 1/3 Alpha-Task plan42 917 bytes json=1 out 320 cache_read 900 26ms
+  run1| 20261218T10:41:54.108528 [INFO] RUN: 1/3 Alpha-Task plan42c validate rc 0 python3 native
+  run1| 20261218T10:41:54.131968 [INFO] RUN: 1/3 Alpha-Task python 89 bytes out 60
+  run1| 20261218T10:41:54.161642 [INFO] RUN: 1/3 Alpha-Task unittest 173 bytes out 70
+  run1| 20261218T10:41:54.191465 [INFO] RUN: 2/3 Beta-Task plan42 50 bytes json=0 out 320 cache_read 900 24ms
+  run1| 20261218T10:41:54.218620 [WARN] RUN: 3/3 Gamma-Task haiku attempt 1 failed: AI_ANTHROPIC_OVERLOADED_ERROR fixture busy
+  run1| 20261218T10:41:54.246132 [INFO] RUN: 3/3 Gamma-Task plan42 609 bytes json=1 out 320 cache_read 900 24ms
+  run1| 20261218T10:41:54.285722 [INFO] RUN: 3/3 Gamma-Task plan42c validate rc 4 python3 unresolved
+  run1| 20261218T10:41:54.307308 [INFO] RUN: 3/3 Gamma-Task python 89 bytes out 60
+  run1| 20261218T10:41:54.328823 [INFO] RUN: 3/3 Gamma-Task unittest 173 bytes out 70
+  run1| 20261218T10:41:54.347030 [INFO] RUN: index.jsonl records 3
+  run1| 20261218T10:41:54.347217 [INFO] RUN: totals  cost_usd=0.000552 haiku_cache_read=2700 haiku_cache_write=0 haiku_in=450 haiku_out=960 invalid=1 plan42_failed=0 plan42_kept=0 plan42_not_json=1 plan42_written=3 python_failed=0 python_kept=0 python_skipped=1 python_written=2 tasks=3 unittest_failed=0 unittest_kept=0 unittest_skipped=1 unittest_written=2 valid=1 validated=2
+ok    run 1: exit 0 (rc 0)
+ok    run 1: 4 Anthropic calls (Gamma retried once) + 2 python + 2 unittest bridge calls, got 8
+ok    alpha: plan42.json stored
+ok    alpha: plan42.json parses, module Alpha_Task
+ok    alpha: python.py stored with def main()
+ok    alpha: python.py has no fence lines
+ok    alpha record: url
+ok    alpha record: statement sha256
+ok    alpha record: Haiku cache-read tokens
+ok    alpha record: Haiku cost
+ok    alpha record: bridge output tokens
+ok    alpha record: plan42 sha256
+ok    alpha record: python sha256
+ok    alpha record: plan42c --validate rc 0
+ok    alpha record: python3 compatibility native
+ok    alpha record: unittest output tokens
+ok    alpha record: unittest marked stored, not run
+ok    alpha: test_python.py stored
+ok    alpha: test_python.py has no fence lines
+ok    beta: prose reply is not stored as plan42.json
+ok    beta: prose reply kept as plan42.reply.txt
+ok    beta: no python without a JSON plan42
+ok    gamma: overloaded once, retried, attempts 2
+ok    gamma: python.py stored after the retry
+ok    gamma: invented op -> plan42c --validate rc 4
+ok    gamma: python3 compatibility unresolved
+ok    gamma: unknown op kept in plan42.validate.txt (needs-node census)
+ok    index.jsonl: 3 records, got 3
+ok    run.log written
+ok    hashing through the Foreign Runtime (Tom's rule: native ooRexx is fallover only)
+ok    no output file (run.log included) holds the key
+ok    no output file holds statement text
+ok    run 2: exit 0
+ok    run 2: resumed, no new calls (calls 8)
+ok    stages=plan42 only=Alpha-Task: exit 0
+ok    stages=plan42: plan42 written
+ok    stages=plan42: no python
+ok    stages=plan42: no validate (and no plan42c given)
+ok    stages=plan42: no unittest
+ok    only=Alpha-Task: Beta untouched
+ok    FCROSETTABUILD module_version/module_lastChanged
+ok    FCROSETTATASK module_version/module_lastChanged
+ok    FCROSETTATASKS module_version/module_lastChanged
+ok    FCFENCE module_version/module_lastChanged
+ok    FCPLAN42WRITER module_version/module_lastChanged
+ok    FCPYTHONLOWERER module_version/module_lastChanged
+ok    FCTESTWRITER module_version/module_lastChanged
+ok    FCPLAN42CHECK module_version/module_lastChanged
+ok    FCSTORE module_version/module_lastChanged
+ok    FCROSETTARUN module_version/module_lastChanged
+PASS fc_rosetta: 61 checks

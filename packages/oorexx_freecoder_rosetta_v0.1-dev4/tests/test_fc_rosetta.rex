@@ -1,0 +1,147 @@
+/* test_fc_rosetta.rex -- offline test of oorexx_freecoder_rosetta (no network, fake curl)
+ * Architecture: Tom Dyer.  Code: Claude (Opus 5.5), free-coder chat, 18 Dec 2026.
+ * Run through tests/run_tests.sh (sets REXX_PATH).  Prints PASS/FAIL lines; exit 0 only if all pass.
+ */
+parse source . . me
+root = filespec("location", me) || ".."
+fx = root || "/tests/fixtures"
+fails = 0
+checks = 0
+
+/* ---- unit: fence extraction and module names ---- */
+f = .FcFence~extract("intro" || "0a"x || "```json" || "0a"x || '{"a":1}' || "0a"x || "```" || "0a"x || "outro")
+call check f["fenced"] & f["closed"], "fence: fenced and closed"
+call check f["code"] == '{"a":1}' || "0a"x, "fence: code between the fences only, ending in a newline"
+f = .FcFence~extract("```python" || "0a"x || "def main():" || "0a"x || "    pass")
+call check f["fenced"] & \f["closed"], "fence: cut-off block is fenced, not closed"
+f = .FcFence~extract("plain prose")
+call check \f["fenced"] & f["code"] == "plain prose", "fence: no fence answers the whole text"
+t = .FcRosettaTask~new("100-doors", "", "")
+call check t~moduleName == "T_100_doors", "module name: 100-doors -> T_100_doors ("t~moduleName")"
+t = .FcRosettaTask~new("Hello world/Text", "", "")
+call check t~moduleName == "Hello_world_Text", "module name: slash and space become _ ("t~moduleName")"
+
+/* ---- fcMkDirs (dev3) ---- */
+deep = "/tmp/fc_mkdirs_" || .dateTime~new~microseconds || "/a/b/c"
+call check fcMkDirs(deep), "fcMkDirs: nested folders created"
+call check fcMkDirs(deep), "fcMkDirs: existing folder is fine"
+ignore = .P42hShell~run("rm -rf" .P42hShell~q(deep~left(deep~pos("/a/b/c") - 1)))
+
+/* ---- task listing ---- */
+tasks = .FcRosettaTasks~scan(fx || "/rosetta")
+call check tasks~items = 3, "scan: 3 tasks with a statement (NoStatement skipped), got" tasks~items
+call check tasks[1]~id == "Alpha-Task", "scan: sorted by id"
+call check tasks[1]~url == "http://example.invalid/wiki/Alpha_Task", "scan: url from 00-META.yaml"
+
+/* ---- end to end through run.sh with the fake curl ---- */
+work = "/tmp/fc_rosetta_test_" || .dateTime~new~microseconds
+out = work || "/out"
+fake = work || "/fake"
+call fcMkDirs fake
+env = "ANTHROPIC_API_KEY=FAKE-ANT-KEY-5150 FC_FAKE_DIR=" || fake
+cmd = env "bash" root"/run.sh" fx"/rosetta" fx"/node_spec.md" out "curl="fx"/fake_curl.sh retrySeconds=0 plan42c="fx"/fake_plan42c.py"
+r = .P42hShell~run(cmd)
+do line over r["out"]
+  say "  run1|" line
+end
+do line over r["err"]
+  say "  run1!" line
+end
+call check r["rc"] = 0, "run 1: exit 0 (rc" r["rc"]")"
+
+calls = .P42hShell~readLines(fake || "/calls.log")
+if calls == .nil then calls = .array~new
+call check calls~items = 8, "run 1: 4 Anthropic calls (Gamma retried once) + 2 python + 2 unittest bridge calls, got" calls~items
+
+alpha = out || "/tasks/Alpha-Task"
+call check SysFileExists(alpha || "/plan42.json"), "alpha: plan42.json stored"
+spec = .P42hJson~parseFile(alpha || "/plan42.json")
+call check spec["module"] == "Alpha_Task", "alpha: plan42.json parses, module Alpha_Task"
+py = .P42hShell~readText(alpha || "/python.py")
+if py == .nil then py = ""
+call check py~pos("def main():") > 0, "alpha: python.py stored with def main()"
+call check py~pos("```") = 0, "alpha: python.py has no fence lines"
+rec = .P42hJson~parseFile(alpha || "/record.json")
+call check rec["url"] == "http://example.invalid/wiki/Alpha_Task", "alpha record: url"
+call check rec["statement_sha256"]~length = 64, "alpha record: statement sha256"
+call check rec["haiku"]["cache_read_tokens"] = 900, "alpha record: Haiku cache-read tokens"
+call check rec["haiku"]["cost_usd"] \== .nil, "alpha record: Haiku cost"
+call check rec["lower"]["output_tokens"] = 60, "alpha record: bridge output tokens"
+call check rec["plan42"]["sha256"]~length = 64, "alpha record: plan42 sha256"
+call check rec["lower"]["sha256"]~length = 64, "alpha record: python sha256"
+call check rec["plan42c"]["validate_rc"] = 0, "alpha record: plan42c --validate rc 0"
+call check rec["plan42c"]["python3_status"] == "native", "alpha record: python3 compatibility native"
+call check rec["unittest"]["output_tokens"] = 70, "alpha record: unittest output tokens"
+call check rec["unittest"]["note"]~pos("not run") > 0, "alpha record: unittest marked stored, not run"
+ut = .P42hShell~readText(alpha || "/test_python.py")
+if ut == .nil then ut = ""
+call check ut~pos("from python import *") > 0, "alpha: test_python.py stored"
+call check ut~pos("```") = 0, "alpha: test_python.py has no fence lines"
+
+beta = out || "/tasks/Beta-Task"
+call check \SysFileExists(beta || "/plan42.json"), "beta: prose reply is not stored as plan42.json"
+call check SysFileExists(beta || "/plan42.reply.txt"), "beta: prose reply kept as plan42.reply.txt"
+call check \SysFileExists(beta || "/python.py"), "beta: no python without a JSON plan42"
+
+gamma = out || "/tasks/Gamma-Task"
+rec = .P42hJson~parseFile(gamma || "/record.json")
+call check rec["haiku"]["attempts"] = 2, "gamma: overloaded once, retried, attempts 2"
+call check SysFileExists(gamma || "/python.py"), "gamma: python.py stored after the retry"
+call check rec["plan42c"]["validate_rc"] = 4, "gamma: invented op -> plan42c --validate rc 4"
+call check rec["plan42c"]["python3_status"] == "unresolved", "gamma: python3 compatibility unresolved"
+vt = .P42hShell~readText(gamma || "/plan42.validate.txt")
+if vt == .nil then vt = ""
+call check vt~pos("made_up_op") > 0, "gamma: unknown op kept in plan42.validate.txt (needs-node census)"
+
+index = .P42hShell~readLines(out || "/index.jsonl")
+if index == .nil then index = .array~new
+call check index~items = 3, "index.jsonl: 3 records, got" index~items
+call check SysFileExists(out || "/run.log"), "run.log written"
+logText = .P42hShell~readText(out || "/run.log")
+if logText == .nil then logText = ""
+call check logText~pos("hashes: crypto Foreign Runtime") > 0, "hashing through the Foreign Runtime (Tom's rule: native ooRexx is fallover only)"
+
+/* ---- the key and the statement text are never stored ---- */
+g = .P42hShell~run("grep -rlF FAKE-ANT-KEY-5150" .P42hShell~q(out))
+call check g["out"]~items = 0, "no output file (run.log included) holds the key"
+g = .P42hShell~run("grep -rlE 'ALPHA-STATEMENT-MARKER|BETA-STATEMENT-MARKER|GAMMA-STATEMENT-MARKER'" .P42hShell~q(out))
+call check g["out"]~items = 0, "no output file holds statement text"
+
+/* ---- run 2: everything kept, no calls ---- */
+r = .P42hShell~run(cmd)
+call check r["rc"] = 0, "run 2: exit 0"
+calls = .P42hShell~readLines(fake || "/calls.log")
+call check calls~items = 8, "run 2: resumed, no new calls (calls" calls~items")"
+
+/* ---- stage selection and limits ---- */
+out2 = work || "/out2"
+cmd2 = env "bash" root"/run.sh" fx"/rosetta" fx"/node_spec.md" out2 "curl="fx"/fake_curl.sh retrySeconds=0 stages=plan42 only=Alpha-Task"
+r = .P42hShell~run(cmd2)
+call check r["rc"] = 0, "stages=plan42 only=Alpha-Task: exit 0"
+call check SysFileExists(out2 || "/tasks/Alpha-Task/plan42.json"), "stages=plan42: plan42 written"
+call check \SysFileExists(out2 || "/tasks/Alpha-Task/python.py"), "stages=plan42: no python"
+call check \SysFileExists(out2 || "/tasks/Alpha-Task/plan42.validate.txt"), "stages=plan42: no validate (and no plan42c given)"
+call check \SysFileExists(out2 || "/tasks/Alpha-Task/test_python.py"), "stages=plan42: no unittest"
+call check \SysFileExists(out2 || "/tasks/Beta-Task"), "only=Alpha-Task: Beta untouched"
+
+/* ---- every class answers module_version and module_lastChanged ---- */
+do cls over .array~of(.FcRosettaBuild, .FcRosettaTask, .FcRosettaTasks, .FcFence, .FcPlan42Writer, .FcPythonLowerer, .FcTestWriter, .FcPlan42Check, .FcStore, .FcRosettaRun)
+  call check cls~module_version == "0.1-dev4" & cls~module_lastChanged == "2026-12-18", cls~id "module_version/module_lastChanged"
+end
+
+ignore = .P42hShell~run("rm -rf" .P42hShell~q(work))
+if fails = 0 then say "PASS fc_rosetta:" checks "checks"
+else say "FAIL fc_rosetta:" fails "of" checks "checks failed"
+exit (fails > 0)
+
+check: procedure expose fails checks
+  use arg ok, label
+  checks = checks + 1
+  if ok == .true then say "ok   " label
+  else do
+    fails = fails + 1
+    say "FAIL " label
+  end
+  return
+
+::requires "FcRosetta.cls"
