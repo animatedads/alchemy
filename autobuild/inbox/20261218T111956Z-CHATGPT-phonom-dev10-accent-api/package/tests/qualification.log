@@ -1,0 +1,38 @@
+PASS: model SHA256 checks
+COLD_LOAD_SECONDS=6.737519
+PASS: vocabulary
+PASS: phoneme prefix and context
+PASS: homophone two
+PASS: homophone to
+PASS: T9 home
+PASS: T9 good
+PASS: combined evidence
+PASS: contradictory evidence
+PASS: ambiguous phone slots: complete filter and dedup
+PASS: case and stress normalization
+PASS: sorted deterministic top K
+PASS: unmatched phoneme
+PASS: limit 1
+PASS: unigram-only explicit baseline
+PASS: context-only next word
+PASS: invalid phone rejected
+PASS: empty alternative rejected
+PASS: invalid key rejected
+PASS: invalid limit rejected
+PASS: invalid phone mode rejected
+FUNCTIONAL_PASS=20
+OPTIMISED_EXHAUSTIVE_EQUIVALENCE=144
+HELDOUT_SAMPLES=240
+mode 	 top1_count 	 top5_count 	 mean_ms
+NEXT	26	63	1.546
+PHONE1	85	136	1.112
+PHONE2	137	190	3.482
+PHONE_FULL	237	240	3.684
+T9_PREFIX3	136	187	1.259
+T9_FULL	238	240	4.850
+T9_BASELINE	237	240	2.843
+PHONE_BASELINE	234	240	2.610
+
+real	0m17.986s
+user	0m12.819s
+sys	0m3.041s
