@@ -1,0 +1,37 @@
+{
+ "kind": "article",
+ "id": "crexxmi.crexxnotes",
+ "sphere": "rexxos-crexx-mi",
+ "version": "0.1-dev2",
+ "title": "cREXX at cdeee3f: behaviour that differs from classic Rexx and ooRexx, each found by a failed run",
+ "section": "model",
+ "summary": "On .int, % is the remainder and / is integer division; // does not exist (classic Rexx: % is integer division), so a straight port gets the wrong step count with no error. Assigning an object copies it: after part = prt_[i], methods called on part change the copy, so call mutating methods on prt_[i] directly. substr(s, at, n) pads with blanks past the end of s, which once sent a blank-padded last QFCHUNK piece. c2x works per character, not per byte; use bin2x(s as .binary) for byte hex. A bare f(...) statement goes to the command environment; write r = f(...). to is reserved and cannot be a parameter name. main: procedure is required. A plugin failure is trapped with do ... on signal failure ... end.",
+ "authority": "architecture Tom Dyer; coding and writing Claude (Opus 5.5), cREXX MI chat (lane rexxos-crexx-mi); cREXX by Adrian Sutherland and the cREXX authors (frozen at cdeee3f)",
+ "invariants": [
+  "Mutating methods are called on the array element, never on a copy",
+  "Byte hex uses bin2x(s as .binary)",
+  "Piece lengths are clamped to what remains"
+ ],
+ "procedure": [
+  "read before porting ooRexx code to cREXX Level B"
+ ],
+ "provenance": [
+  {
+   "artifact": "packages/rexxos_crexx_mi_v0.1-dev2/README.md",
+   "sha256": "7e3b4a490f1801cc105b24497d476d4442be01ed17a20ad2626131c1bbdcf753",
+   "claim": "cREXX points found while matching ooRexx"
+  },
+  {
+   "artifact": "packages/rexxos_crexx_mi_v0.1-dev2/src/mi.crexx",
+   "sha256": "e045297632fe7bdf98872cc9182ba52c8606f316ca1a2a4af7d1caa740b18180",
+   "claim": "prt_[i] called in place; pieces clamped"
+  }
+ ],
+ "related": [
+  "crexxmi.layers"
+ ],
+ "qualification_boundaries": {
+  "status": "package submission 20261218T083323Z-CLAUDE-rexxos-crexx-mi-dev2-26945c: Autobuild PASS, run 20261218T092945Z-e21bb1089bf8-4599e54d (cREXX develop snapshot 64af36ed10f0, grid emulator dev50, runner=crexx, noshell)",
+  "field": "grid emulator process mode on one host; plain step parts; one job class (CustomerFile)"
+ }
+}

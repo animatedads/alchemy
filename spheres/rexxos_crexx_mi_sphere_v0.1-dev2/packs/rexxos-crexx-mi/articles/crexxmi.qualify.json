@@ -1,0 +1,36 @@
+{
+ "kind": "article",
+ "id": "crexxmi.qualify",
+ "sphere": "rexxos-crexx-mi",
+ "version": "0.1-dev2",
+ "title": "Qualification: tests/run_autobuild.sh",
+ "section": "use",
+ "summary": "1. package files against SHA256SUMS; 2. XTP dev38 core by the grid emulator's own bin/grid-xtp-native, in the run's work folder; 3. build.sh on the cREXX snapshot (or the frozen source); 4. osslcrypto against RFC 4231, RFC 8439, FIPS 180-2 and RFC 8032; 5. the QFXTP seal from cREXX byte-identical to the ooRexx QueueXTPCrypto seal, and cREXX opens it, and the dev2 crypto identical to oorexx_crypto; 6 and 7. both standby scenarios on grid emulator dev50 (GRID_EMULATOR names another) with runner=crexx and noshell: each must exit 0, print GRID SCENARIO PASS and J1.P1 steps 1-40 each committed once, and no grid thread may die. About 3 minutes on the snapshot. Autobuild PASS on dev2.",
+ "authority": "architecture Tom Dyer; coding and writing Claude (Opus 5.5), cREXX MI chat (lane rexxos-crexx-mi); cREXX by Adrian Sutherland and the cREXX authors (frozen at cdeee3f)",
+ "invariants": [
+  "Every step's failure names itself; no compiler or test output is discarded"
+ ],
+ "procedure": [
+  "REPO_ROOT=<checkout> bash packages/rexxos_crexx_mi_v0.1-dev2/tests/run_autobuild.sh"
+ ],
+ "provenance": [
+  {
+   "artifact": "packages/rexxos_crexx_mi_v0.1-dev2/tests/run_autobuild.sh",
+   "sha256": "131cd81e39dbc9d4fb2e00e84fdc98c070a2fa10ea56eca67736674b12bcc984",
+   "claim": "the qualification"
+  },
+  {
+   "artifact": "packages/rexxos_crexx_mi_v0.1-dev2/integration.json",
+   "sha256": "595c09be4aaad1a6967b68942e8208bb18abf7546c6b9b93f1c71148b9410f28",
+   "claim": "the Autobuild manifest"
+  }
+ ],
+ "related": [
+  "crexxmi.build",
+  "crexxmi.standby"
+ ],
+ "qualification_boundaries": {
+  "status": "package submission 20261218T083323Z-CLAUDE-rexxos-crexx-mi-dev2-26945c: Autobuild PASS, run 20261218T092945Z-e21bb1089bf8-4599e54d (cREXX develop snapshot 64af36ed10f0, grid emulator dev50, runner=crexx, noshell)",
+  "field": "grid emulator process mode on one host; plain step parts; one job class (CustomerFile)"
+ }
+}
