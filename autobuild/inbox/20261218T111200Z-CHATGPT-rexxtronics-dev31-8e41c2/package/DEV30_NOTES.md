@@ -1,0 +1,2 @@
+# dev30
+RUN discovers a registered electrical journal participant and advances its existing transient solver using a typed positive interval, then captures the shared journal safe point. The regression restores the original checkpoint and repeats the interval. No coupled Physics stepping or numeric COMPARE is claimed. Local full run_tests.sh passed on ooRexx 5.3.0 r13938; estate emulator qualification remains pending. Dependency overrides are retained; estate registry integration is not yet verified.

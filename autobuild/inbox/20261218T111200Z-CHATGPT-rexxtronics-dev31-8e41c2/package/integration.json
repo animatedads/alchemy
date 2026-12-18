@@ -1,0 +1,21 @@
+{
+  "schema": "alchemy.autobuild.integration/0.3",
+  "package": {
+    "name": "rexxtronics",
+    "version": "0.1-dev31",
+    "kind": "oorexx"
+  },
+  "tests": [
+    {
+      "name": "rexxtronics-estate",
+      "argv": ["sh", "run-estate-tests.sh"],
+      "timeout_seconds": 1800
+    }
+  ],
+  "publish": {
+    "tree": {
+      "source": ".",
+      "path": "packages/rexxtronics_v0.1-dev31"
+    }
+  }
+}
