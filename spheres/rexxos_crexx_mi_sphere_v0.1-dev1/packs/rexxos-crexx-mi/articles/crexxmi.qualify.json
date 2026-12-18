@@ -1,0 +1,36 @@
+{
+ "kind": "article",
+ "id": "crexxmi.qualify",
+ "sphere": "rexxos-crexx-mi",
+ "version": "0.1-dev1",
+ "title": "Qualification: tests/run_autobuild.sh",
+ "section": "use",
+ "summary": "1. package files against SHA256SUMS; 2. XTP dev38 core by the grid emulator's own bin/grid-xtp-native, in the run's work folder; 3. build.sh from the frozen cREXX source; 4. osslcrypto against RFC 4231 and RFC 8439; 5. the QFXTP seal from cREXX byte-identical to the ooRexx QueueXTPCrypto seal, and cREXX opens it; 6 and 7. both standby scenarios on grid emulator dev50 (GRID_EMULATOR names another) with runner=crexx and noshell: each must exit 0, print GRID SCENARIO PASS and J1.P1 steps 1-40 each committed once, and no grid thread may die. About 10.5 minutes, most of it the cREXX build.",
+ "authority": "architecture Tom Dyer; coding and writing Claude (Opus 5.5), cREXX MI chat (lane rexxos-crexx-mi); cREXX by Adrian Sutherland and the cREXX authors (frozen at cdeee3f)",
+ "invariants": [
+  "Every step's failure names itself; no compiler or test output is discarded"
+ ],
+ "procedure": [
+  "REPO_ROOT=<checkout> bash packages/rexxos_crexx_mi_v0.1-dev1/tests/run_autobuild.sh"
+ ],
+ "provenance": [
+  {
+   "artifact": "packages/rexxos_crexx_mi_v0.1-dev1/tests/run_autobuild.sh",
+   "sha256": "49a5d2c4d57b585c247a7d7a17613fab4baf799e4b866c7dcd0b5fd3b11ee3fd",
+   "claim": "the qualification"
+  },
+  {
+   "artifact": "packages/rexxos_crexx_mi_v0.1-dev1/integration.json",
+   "sha256": "30e5dc639b21692d556fa284e2bd30ba158452438a54d38ccaf51b31cbd2c423",
+   "claim": "the Autobuild manifest"
+  }
+ ],
+ "related": [
+  "crexxmi.build",
+  "crexxmi.standby"
+ ],
+ "qualification_boundaries": {
+  "status": "package submission 20261217T212729Z-CLAUDE-rexxos-crexx-mi-dev1-d41572; qualified on the development host against grid emulator dev50 (runner=crexx, noshell)",
+  "field": "grid emulator process mode on one host; plain step parts; one job class (CustomerFile)"
+ }
+}

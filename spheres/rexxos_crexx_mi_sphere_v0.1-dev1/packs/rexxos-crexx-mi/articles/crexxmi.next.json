@@ -1,0 +1,35 @@
+{
+ "kind": "article",
+ "id": "crexxmi.next",
+ "sphere": "rexxos-crexx-mi",
+ "version": "0.1-dev1",
+ "title": "Not done yet: placement, other part kinds, other job classes, \u00b5MI dispatch",
+ "section": "next",
+ "summary": "The cREXX MI does not take SUBMIT, so it is a job's live only after a takeover (the placer is the MI where the job is submitted). A HOST for a \u00b5MI, service or durable part is refused with JOB FAILED (93.900). CustomerFile is the only class with a cREXX implementation. Tom's decision (17 Dec 2026) is that the cREXX MI is a cREXX job runner that sends work out to \u00b5MIs running whatever each runs; this dev runs the steps itself. The grid emulator's QFCHUNK pump defect this MI exposed is fixed by the grid chat in emulator dev51.",
+ "authority": "architecture Tom Dyer; coding and writing Claude (Opus 5.5), cREXX MI chat (lane rexxos-crexx-mi); cREXX by Adrian Sutherland and the cREXX authors (frozen at cdeee3f)",
+ "invariants": [
+  "Unsupported part kinds and classes are refused, never half-run"
+ ],
+ "procedure": [
+  "requests on lane rexxos-crexx-mi"
+ ],
+ "provenance": [
+  {
+   "artifact": "packages/rexxos_crexx_mi_v0.1-dev1/README.md",
+   "sha256": "0d27dd73b1a396b9f1d6527d7638c13f360006a4cad9c6b638d49c9a0af89b41",
+   "claim": "what it does not do yet"
+  },
+  {
+   "artifact": "packages/rexxos_crexx_mi_v0.1-dev1/src/mi.crexx",
+   "sha256": "e045297632fe7bdf98872cc9182ba52c8606f316ca1a2a4af7d1caa740b18180",
+   "claim": "host refuses umi, service, durable and other classes"
+  }
+ ],
+ "related": [
+  "crexxmi.overview"
+ ],
+ "qualification_boundaries": {
+  "status": "package submission 20261217T212729Z-CLAUDE-rexxos-crexx-mi-dev1-d41572; qualified on the development host against grid emulator dev50 (runner=crexx, noshell)",
+  "field": "grid emulator process mode on one host; plain step parts; one job class (CustomerFile)"
+ }
+}
