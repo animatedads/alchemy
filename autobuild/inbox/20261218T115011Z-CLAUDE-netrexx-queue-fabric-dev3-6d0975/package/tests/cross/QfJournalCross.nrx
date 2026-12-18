@@ -1,0 +1,253 @@
+/* QfJournalCross.nrx MODE FILE -- the NetRexx end of the authenticated-journal cross-test (journal_oorexx.rex is
+   the other; same keys, payloads, streams and order).
+     write FILE    write the test journal with QfRecordProtector to FILE
+     read FILE     unprotect FILE (ooRexx's), printing "STREAM c2x(payload)" per record
+     tamper FILE   on ooRexx's journal FILE, every refusal QfRecordProtector must make, and the readers that must pass
+     compare A B   journals A and B field by field: every field equal, except that a checkpoint signature may differ
+                   in hex case alone (oorexx_crypto v0.8.6's pure-Rexx Ed25519 writes one byte of some signatures in
+                   upper case: REQ-00012639); each such field is named; exit 1 on any other difference
+   Architecture: Tom Dyer.  Coding: Claude (Opus 5.5), 18 Dec 2026. */
+import org.rexxla.queuefabric.
+import java.util.
+import java.nio.file.
+import java.io.IOException
+
+class QfJournalCross public
+
+  properties private static
+    k1 = Rexx
+    k2 = Rexx
+    seed = Rexx
+    fails = 0
+
+  method main(args = String[]) static signals IOException
+    k1 = QfCrypto.sha256Hex('k1'); k2 = QfCrypto.sha256Hex('k2'); seed = QfCrypto.sha256Hex('checkpoint')
+    mode = Rexx(args[0])
+    file = args[1]
+    select
+      when mode == 'write' then write(file)
+      when mode == 'read' then do
+        lines = readLines(file)
+        out = readAll(protector(QfCheckpointAuthority('CP1', seed)), lines)
+        loop i = 0 to out.size() - 1
+          say out.get(i)
+        end i
+      end
+      when mode == 'compare' then compare(file, args[2])
+      otherwise tamper(file)
+    end
+
+  method protector(cp = QfCheckpointSigner) static returns QfRecordProtector
+    p = QfRecordProtector('K1', k1, cp, 4)
+    p.addTrustedKey('K2', k2)
+    return p
+
+  method payload(i = int) static returns Rexx
+    select
+      when i = 1 then return 'record one'
+      when i = 2 then do
+        s = Rexx('')
+        loop b = 0 to 255
+          s = s || QfCrypto.text(QfCrypto.fromHex(Rexx(b).d2x(2)))
+        end b
+        return s
+      end
+      when i = 3 then return ''
+      when i = 4 then return 'Jos' || QfCrypto.text(QfCrypto.fromHex('c3a9'))
+      otherwise return 'block' i
+    end
+
+  method write(file = String) static signals IOException
+    p = protector(QfCheckpointAuthority('CP1', seed))
+    sb = StringBuilder()
+    loop i = 1 to 12
+      if i = 7 then p.rotateKey('K2', k2)
+      sb.append('jobs.inbox\t').append(p.protect('jobs.inbox', payload(i)).toString()).append('\n')
+      if i // 3 = 0 then sb.append('Audit\t').append(p.protect('Audit', 'audit' i).toString()).append('\n')
+    end i
+    Files.write(Paths.get(file, String[0]), QfCrypto.bytes(Rexx(sb.toString())), OpenOption[0])
+
+  /* read every "STREAM<tab>LINE" with p; give "STREAM HEX" per record; a refusal propagates */
+  method readAll(p = QfRecordProtector, lines = ArrayList) static returns ArrayList
+    started = HashSet()
+    out = ArrayList()
+    loop i = 0 to lines.size() - 1
+      entry = Rexx lines.get(i)
+      parse entry sname '\t' line
+      key = sname.upper()
+      if \started.contains(String(key)) then do
+        p.beginRead(sname)
+        started.add(String(key))
+      end
+      out.add(key QfGraphCodec.c2x(p.unprotect(sname, line)))
+    end i
+    return out
+
+  method readLines(file = String) static returns ArrayList signals IOException
+    text = QfCrypto.text(Files.readAllBytes(Paths.get(file, String[0])))
+    lines = QfGraphCodec.split(text, '\n')
+    last = int (lines.size() - 1)                    -- an int, or remove() takes the Object overload and removes nothing
+    if last >= 0 then if (Rexx lines.get(last)) == '' then lines.remove(last)
+    return lines
+
+  /* ---- the refusals ---- */
+  method expect(label = Rexx, p = QfRecordProtector, lines = ArrayList, want = Rexx) static
+    got = Rexx 'no refusal'
+    do
+      readAll(p, lines)
+    catch e = QfJournalException
+      got = Rexx(e.getMessage())
+    end
+    if got.pos(want) > 0 then say 'ok  ' label': refused:' got
+    else do
+      say 'FAIL:' label': expected "'want'", got "'got'"'
+      fails = fails + 1
+    end
+
+  method passes(label = Rexx, p = QfRecordProtector, lines = ArrayList) static
+    do
+      n = readAll(p, lines).size()
+      say 'ok  ' label': all' n 'records read'
+    catch e = QfJournalException
+      say 'FAIL:' label':' e.getMessage()
+      fails = fails + 1
+    end
+
+  /* the JOBS.INBOX line of record n (1-based within the stream), its index in the file */
+  method inboxIndex(lines = ArrayList, n = int) static returns int
+    c = 0
+    loop i = 0 to lines.size() - 1
+      entry = Rexx lines.get(i)
+      parse entry sname '\t' .
+      if sname.upper() == 'JOBS.INBOX' then do
+        c = c + 1
+        if c = n then return i
+      end
+    end i
+    return -1
+
+  /* line i with field f (1-based after the tag) replaced */
+  method withField(lines = ArrayList, i = int, f = int, value = Rexx) static returns ArrayList
+    copy = ArrayList(lines)
+    entry = Rexx copy.get(i)
+    parse entry sname '\t' line
+    row = QfRecordCodec.decode(line)
+    tag = Rexx row.get(0)
+    row.set(f, value)
+    copy.set(i, sname || '\t' || QfRecordCodec.encode(tag, row.subList(1, row.size())))
+    return copy
+
+  method fieldOf(lines = ArrayList, i = int, f = int) static returns Rexx
+    entry = Rexx lines.get(i)
+    parse entry . '\t' line
+    return Rexx(QfRecordCodec.decode(line).get(f).toString())
+
+  method tamper(file = String) static signals IOException
+    lines = readLines(file)
+    cp = QfCheckpointAuthority('CP1', seed)
+    i5 = inboxIndex(lines, 5)
+    passes('ooRexx journal, signing authority', protector(cp), lines)
+    passes('verify-only authority (public key alone)', protector(QfCheckpointAuthority('CP1', '', cp.publicKey())), lines)
+    passes('key ring holding CP1 and another key', protector(ring2()), lines)
+    /* payload of record 5 changed: the digest no longer matches */
+    p5 = fieldOf(lines, i5, 9)
+    flip = p5.left(1)
+    if flip == '6' then flip = '7'
+    else flip = '6'
+    expect('payload byte changed', protector(cp), withField(lines, i5, 9, flip || p5.substr(2)), 'SHA-512 digest mismatch')
+    /* record 5 deleted: record 6 is out of sequence */
+    gone = ArrayList(lines); gone.remove(i5)
+    expect('record deleted', protector(cp), gone, 'sequence discontinuity')
+    /* records 5 and 6 swapped */
+    i6 = inboxIndex(lines, 6)
+    swapped = ArrayList(lines); swapped.set(i5, lines.get(i6)); swapped.set(i6, lines.get(i5))
+    expect('records swapped', protector(cp), swapped, 'sequence discontinuity')
+    /* the HMAC of record 5 replaced by another record's */
+    expect('HMAC replaced', protector(cp), withField(lines, i5, 6, fieldOf(lines, inboxIndex(lines, 4), 6)), 'HMAC-SHA-512 mismatch')
+    /* a reader that does not trust K2 */
+    noK2 = QfRecordProtector('K1', k1, cp, 4)
+    expect('rotated key not trusted', noK2, lines, 'HMAC key id is not trusted: K2')
+    /* a reader with K2 bound to other key material */
+    wrongK2 = QfRecordProtector('K1', k1, cp, 4)
+    wrongK2.addTrustedKey('K2', QfCrypto.sha256Hex('not k2'))
+    expect('rotated key wrong', wrongK2, lines, 'HMAC-SHA-512 mismatch')
+    /* checkpoints present but no verifier configured */
+    expect('no checkpoint verifier', noVerifier(), lines, 'has checkpoint but no verifier')
+    /* the checkpoint key is someone else's under the same id */
+    expect('checkpoint signed by another key', protector(QfCheckpointAuthority('CP1', QfCrypto.sha256Hex('other'))), lines, 'checkpoint signature invalid')
+    /* the checkpoint names a key id the single authority does not hold */
+    i4 = inboxIndex(lines, 4)
+    expect('checkpoint key id not trusted', protector(cp), withField(lines, i4, 7, 'CP9'), 'checkpoint key id is not trusted')
+    /* record 4's checkpoint stripped: a verifier demands it */
+    stripped = withField(withField(lines, i4, 7, '-'), i4, 8, '-')
+    expect('checkpoint removed', protector(cp), stripped, 'missing required Ed25519 checkpoint')
+    /* record 5 read as the other sname */
+    moved = ArrayList(lines)
+    entry = Rexx moved.get(i5)
+    parse entry . '\t' l5
+    moved.set(i5, 'Audit\t' || l5)
+    expect('record moved to another stream', protector(cp), moved, 'belongs to wrong stream')
+    /* a plain record line where an authenticated one is required */
+    plain = ArrayList(lines)
+    plain.set(i5, 'jobs.inbox\t' || QfRecordCodec.encode('PUT', Arrays.asList(Object[] [Rexx('x'), Rexx('y'), Rexx('z'), Rexx('a'), Rexx('b'), Rexx('c'), Rexx('d'), Rexx('e'), Rexx('f')])))
+    expect('unauthenticated record', protector(cp), plain, 'Unsigned queue record')
+    if fails > 0 then do
+      say 'FAIL:' fails 'journal check(s)'
+      exit 1
+    end
+    say 'PASS: journal refusals and readers'
+    exit 0
+
+  method noVerifier() static returns QfRecordProtector
+    p = QfRecordProtector('K1', k1)
+    p.addTrustedKey('K2', k2)
+    return p
+
+  method compare(a = String, b = String) static signals IOException
+    la = readLines(a)
+    lb = readLines(b)
+    if la.size() \= lb.size() then do
+      say 'FAIL: journals have' la.size() 'and' lb.size() 'records'
+      exit 1
+    end
+    names = Rexx 'tag stream sequence previous digest hmacKey hmac checkpointKey checkpointSignature payload'
+    caseOnly = 0
+    other = 0
+    loop i = 0 to la.size() - 1
+      ea = Rexx la.get(i)
+      eb = Rexx lb.get(i)
+      if ea == eb then iterate
+      parse ea sa '\t' lineA
+      parse eb sb '\t' lineB
+      ra = QfRecordCodec.decode(lineA)
+      rb = QfRecordCodec.decode(lineB)
+      if sa \== sb | ra.size() \= rb.size() then do
+        say 'DIFFERENT record' (i + 1)
+        other = other + 1
+        iterate
+      end
+      loop f = 0 to ra.size() - 1
+        fa = Rexx ra.get(f)
+        fb = Rexx rb.get(f)
+        if fa == fb then iterate
+        if f = 8 then if fa.lower() == fb.lower() then do
+          say 'record' (i + 1) names.word(f + 1)': same signature, different hex case'
+          caseOnly = caseOnly + 1
+          iterate
+        end
+        say 'DIFFERENT record' (i + 1) names.word(f + 1)
+        other = other + 1
+      end f
+    end i
+    if other > 0 then do
+      say 'FAIL:' other 'field(s) differ'
+      exit 1
+    end
+    if caseOnly = 0 then say 'IDENTICAL: journals byte-identical,' la.size() 'records'
+    else say 'IDENTICAL: journals equal field by field,' la.size() 'records;' caseOnly 'checkpoint signature(s) differ in hex case alone (REQ-00012639)'
+    exit 0
+
+  method ring2() static returns QfCheckpointKeyRing
+    r = QfCheckpointKeyRing(QfCheckpointAuthority('CP2', QfCrypto.sha256Hex('second')))
+    r.addAuthority(QfCheckpointAuthority('CP1', seed))
+    return r

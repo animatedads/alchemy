@@ -1,0 +1,54 @@
+/* QfTable.nrx -- a QGRAPH1 table node: an ooRexx Directory, Table or IdentityTable, entries kept in the order they
+   were put (or decoded).  Keys and values are any QGRAPH1 objects; a string key is a Rexx, compared exactly.
+   Architecture: Tom Dyer.  Coding: Claude (Opus 5.5), 18 Dec 2026. */
+package org.rexxla.queuefabric
+
+import java.util.
+
+class QfTable public
+
+  properties private
+    kind = Rexx
+    map = LinkedHashMap
+
+  method QfTable(classId = Rexx 'Directory')
+    kind = classId
+    map = LinkedHashMap()
+
+  method classId returns Rexx
+    return kind
+
+  method put(key = Object, value = Object) returns QfTable
+    map.put(norm(key), value)
+    return this
+
+  /* string-key forms, so a literal key of any length (a one-letter literal is a char in NetRexx) is a Rexx */
+  method put(key = Rexx, value = Object) returns QfTable
+    map.put(key, value)
+    return this
+
+  method at(key = Rexx) returns Object
+    return map.get(key)
+
+  method has(key = Rexx) returns boolean
+    return map.containsKey(key)
+
+  method at(key = Object) returns Object
+    return map.get(norm(key))
+
+  method has(key = Object) returns boolean
+    return map.containsKey(norm(key))
+
+  method remove(key = Object) returns Object
+    return map.remove(norm(key))
+
+  method items returns int
+    return map.size()
+
+  method keys returns ArrayList
+    return ArrayList(map.keySet())
+
+  /* a string key as a Rexx (exact compare); any other object by identity of itself */
+  method norm(key = Object) private static returns Object
+    if key <= String then return Rexx(String key)
+    return key

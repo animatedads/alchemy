@@ -1,0 +1,212 @@
+/* QfRecordProtector.nrx -- QueueHmacSha512RecordProtector (oorexx_queue_fabric v0.9-dev11 ObjectQueueCrypto v0.3)
+   for NetRexx: authenticated durable-record lines, QAUTH2, identical byte for byte to ooRexx's.
+     HMAC-SHA-512   live record authentication
+     SHA-512 chain  ordering and interior-deletion detection, per stream
+     Ed25519        a checkpoint over the chain head every checkpointInterval records (optional)
+   protect(stream, line) gives the protected line; to read a stream back, beginRead(stream), then unprotect each
+   line in order (a QfJournalException on any failed check, with ooRexx's message), then finishRead(stream) to carry on
+   writing after the last record read.  HMAC keys rotate with rotateKey; old ones stay trusted for reading.
+   Integrity and authentication, not confidentiality: payloads are hex, not encrypted.
+   One deliberate difference: digests and stream names are compared exactly (==), where ooRexx's \= is non-strict.
+   Architecture: Tom Dyer.  Queue Fabric and its record protection: ChatGPT.
+   This NetRexx class: Claude (Opus 5.5), 18 Dec 2026. */
+package org.rexxla.queuefabric
+
+import java.util.
+
+class QfRecordProtector public
+
+  properties public constant
+    RECORD_FORMAT = 'queue.auth.record/2'
+    CHECKPOINT_FORMAT = 'queue.auth.checkpoint/1'
+
+  properties private
+    activeKey = Rexx
+    hmacKeys = HashMap()
+    interval = int
+    authority = QfCheckpointSigner
+    readSeq = HashMap()
+    readDig = HashMap()
+    writeSeq = HashMap()
+    writeDig = HashMap()
+    authenticated = int 0
+    verified = int 0
+
+  method QfRecordProtector(keyId = Rexx, hmacKeyHex = Rexx)
+    this(keyId, hmacKeyHex, QfCheckpointSigner null, 64)
+
+  method QfRecordProtector(keyId = Rexx, hmacKeyHex = Rexx, checkpoints = QfCheckpointSigner, checkpointInterval = int)
+    activeKey = keyId.strip()
+    k = hmacKeyHex.strip().lower()
+    if activeKey == '' then signal QfJournalException('Queue HMAC keyId must not be empty')
+    validateHmacKey(k)
+    if checkpointInterval < 1 then signal QfJournalException('Queue checkpoint interval must be at least one')
+    interval = checkpointInterval
+    authority = checkpoints
+    hmacKeys.put(String(activeKey), k)
+
+  method keyId returns Rexx
+    return activeKey
+
+  method checkpointInterval returns int
+    return interval
+
+  method authenticatedRecords returns int
+    return authenticated
+
+  method verifiedRecords returns int
+    return verified
+
+  /* ---- write ---- */
+  method protect(streamName = Rexx, rawLine = Rexx) protect returns Rexx
+    s = canonicalStream(streamName)
+    sequence = numberAt(writeSeq, s) + 1
+    previous = textAt(writeDig, s)
+    payloadHex = QfCrypto.toHex(QfCrypto.bytes(rawLine))
+    digest = QfCrypto.sha512Hex(digestInput(s, sequence, previous, payloadHex))
+    k = Rexx hmacKeys.get(String(activeKey))
+    if k = null then signal QfJournalException('Queue active HMAC key is unavailable: ' || activeKey)
+    mac = QfCrypto.hmacSha512Hex(k, digest)
+    cpKey = Rexx '-'
+    cpSig = Rexx '-'
+    if sequence // interval = 0 then if authority \= null then do
+      if \authority.canSign() then signal QfJournalException('Queue checkpoint authority cannot sign the required checkpoint')
+      cpKey = authority.keyId()
+      cpSig = authority.signCheckpoint(checkpointText(s, sequence, digest, activeKey))
+    end
+    fields = ArrayList()
+    fields.add(s); fields.add(Rexx(sequence)); fields.add(previous); fields.add(digest); fields.add(activeKey)
+    fields.add(mac); fields.add(cpKey); fields.add(cpSig); fields.add(payloadHex)
+    line = QfRecordCodec.encode('QAUTH2', fields)
+    writeSeq.put(String(s), Integer.valueOf(sequence))
+    writeDig.put(String(s), digest)
+    authenticated = authenticated + 1
+    return line
+
+  /* ---- read ---- */
+  method beginRead(streamName = Rexx) protect
+    s = canonicalStream(streamName)
+    readSeq.put(String(s), Integer.valueOf(0))
+    readDig.put(String(s), genesisDigest())
+
+  method unprotect(streamName = Rexx, protectedLine = Rexx) protect returns Rexx
+    s = canonicalStream(streamName)
+    outer = QfRecordCodec.decode(protectedLine)
+    if outer = null then signal QfJournalException('Malformed authenticated queue record')
+    if outer.size() \= 10 then signal QfJournalException('Authenticated queue record field count is invalid')
+    if field(outer, 0) \== 'QAUTH2' then signal QfJournalException('Unsigned queue record encountered while authenticated storage is required')
+    if field(outer, 1) \== s then signal QfJournalException('Authenticated queue record belongs to wrong stream')
+    recordKey = field(outer, 5)
+    k = Rexx hmacKeys.get(String(recordKey))
+    if k = null then signal QfJournalException('Authenticated queue record HMAC key id is not trusted: ' || recordKey)
+    seqText = field(outer, 2)
+    if \seqText.datatype('W') then signal QfJournalException('Authenticated queue record sequence is not an integer')
+    sequence = seqText.toint()
+    if sequence \= numberAt(readSeq, s) + 1 then signal QfJournalException('Authenticated queue record sequence discontinuity')
+    previous = field(outer, 3).lower()
+    digest = field(outer, 4).lower()
+    mac = field(outer, 6).lower()
+    cpKey = field(outer, 7)
+    cpSig = field(outer, 8).lower()
+    payloadHex = field(outer, 9).lower()
+    if previous \== textAt(readDig, s) then signal QfJournalException('Authenticated queue record hash-chain discontinuity')
+    if \isHex(previous, 128) then signal QfJournalException('Authenticated queue record previous digest is malformed')
+    if \isHex(digest, 128) then signal QfJournalException('Authenticated queue record digest is malformed')
+    if \isHex(mac, 128) then signal QfJournalException('Authenticated queue record HMAC is malformed')
+    if payloadHex.verify('0123456789abcdef') \= 0 then signal QfJournalException('Authenticated queue record payload hex is malformed')
+    if payloadHex.length() // 2 \= 0 then signal QfJournalException('Authenticated queue record payload hex has odd length')
+    if QfCrypto.sha512Hex(digestInput(s, sequence, previous, payloadHex)) \== digest then -
+      signal QfJournalException('Authenticated queue record SHA-512 digest mismatch')
+    if \QfCrypto.secureEquals(QfCrypto.hmacSha512Hex(k, digest), mac) then signal QfJournalException('Authenticated queue record HMAC-SHA-512 mismatch')
+    if cpSig \== '-' then do
+      if authority = null then signal QfJournalException('Authenticated queue record has checkpoint but no verifier is configured')
+      if \authority.verifyCheckpointFor(cpKey, checkpointText(s, sequence, digest, recordKey), cpSig) then -
+        signal QfJournalException('Authenticated queue Ed25519 checkpoint signature invalid')
+    end
+    else if sequence // interval = 0 then if authority \= null then -
+      signal QfJournalException('Authenticated queue record is missing required Ed25519 checkpoint')
+    raw = QfCrypto.text(QfCrypto.fromHex(payloadHex))
+    readSeq.put(String(s), Integer.valueOf(sequence))
+    readDig.put(String(s), digest)
+    verified = verified + 1
+    return raw
+
+  method finishRead(streamName = Rexx) protect
+    s = canonicalStream(streamName)
+    writeSeq.put(String(s), Integer.valueOf(numberAt(readSeq, s)))
+    writeDig.put(String(s), textAt(readDig, s))
+
+  /* the stream's write position: a QfTable Directory with sequence, digest and keyId, as ooRexx's chainHead */
+  method chainHead(streamName = Rexx) returns QfTable
+    s = canonicalStream(streamName)
+    d = QfTable('Directory')
+    d.put('sequence', Rexx(numberAt(writeSeq, s)))
+    d.put('digest', textAt(writeDig, s))
+    d.put('keyId', activeKey)
+    return d
+
+  /* ---- HMAC keys ---- */
+  method addTrustedKey(newKeyId = Rexx, newKeyHex = Rexx) protect returns boolean
+    k = newKeyId.strip()
+    h = newKeyHex.strip().lower()
+    if k == '' then signal QfJournalException('Queue HMAC keyId must not be empty')
+    validateHmacKey(h)
+    existing = Rexx hmacKeys.get(String(k))
+    if existing \= null then do
+      if existing \== h then signal QfJournalException('Queue HMAC keyId is already bound to different key material: ' || k)
+      return 1
+    end
+    hmacKeys.put(String(k), h)
+    return 1
+
+  method activateKey(newKeyId = Rexx) protect returns boolean
+    k = newKeyId.strip()
+    if \hmacKeys.containsKey(String(k)) then signal QfJournalException('Queue HMAC key is not trusted: ' || k)
+    activeKey = k
+    return 1
+
+  method rotateKey(newKeyId = Rexx, newKeyHex = Rexx) returns boolean
+    addTrustedKey(newKeyId, newKeyHex)
+    activateKey(newKeyId)
+    return 1
+
+  method knownKeyIds returns ArrayList
+    return ArrayList(hmacKeys.keySet())
+
+  /* ---- the texts that are hashed and signed, as ObjectQueueCrypto's ---- */
+  method digestInput(s = Rexx, sequence = int, previous = Rexx, payloadHex = Rexx) private returns Rexx
+    return RECORD_FORMAT || '\n' || s || '\n' || sequence || '\n' || previous || '\n' || payloadHex
+
+  method checkpointText(s = Rexx, sequence = int, digest = Rexx, hmacKeyId = Rexx) private returns Rexx
+    return CHECKPOINT_FORMAT || '\n' || s || '\n' || sequence || '\n' || digest || '\n' || hmacKeyId
+
+  method canonicalStream(name = Rexx) private returns Rexx
+    s = name.strip().upper()
+    if s == '' then signal QfJournalException('Queue authenticated stream name must not be empty')
+    return s
+
+  method genesisDigest private static returns Rexx
+    return Rexx('0').copies(128)
+
+  method validateHmacKey(h = Rexx) private static
+    if h == '' then signal QfJournalException('Queue HMAC key must not be empty')
+    if h.verify('0123456789abcdef') \= 0 then signal QfJournalException('Queue HMAC key must be hexadecimal')
+    if h.length() // 2 \= 0 then signal QfJournalException('Queue HMAC key hex length must be even')
+
+  method numberAt(m = HashMap, s = Rexx) private static returns int
+    v = m.get(String(s))
+    if v = null then return 0
+    return (Integer v).intValue()
+
+  method textAt(m = HashMap, s = Rexx) private static returns Rexx
+    v = m.get(String(s))
+    if v = null then return genesisDigest()
+    return Rexx v
+
+  method field(row = ArrayList, i = int) private static returns Rexx
+    return Rexx(row.get(i).toString())
+
+  /* exactly n lowercase-or-uppercase hex digits */
+  method isHex(v = Rexx, n = int) static returns boolean
+    if v.length() \= n then return 0
+    return v.lower().verify('0123456789abcdef') = 0
