@@ -1,0 +1,45 @@
+{
+ "kind": "article",
+ "id": "emu.promoteout",
+ "sphere": "rexxos-grid-emulator",
+ "version": "0.1-dev55",
+ "title": "dev53: a promoted backup's resend of its committed step now leaves it (plain Strings on every carrier; a failed MI send is logged)",
+ "section": "model",
+ "summary": "Architecture Tom Dyer. Found by Autobuild running dev52's runner.scn (run 20261218T001453Z-3ee3d15e00a4-c49ea156, \"FAIL J1.P2 step 20 missing\": every step committed once, one step's output never reached the job; locally 2 runs in 9). Coding: Claude (Opus 5.5), grid chat. The live MI4 committed J1.P2 step 20, mirrored it to its backup MI2 and was killed before its own OUT. MI2, promoted from committed step 20, sent that OUT again (dev22), but on the xtp-udp carrier the send failed every time with 88.900 \"Payload class is not queue-persistable: JsonString\": a backup's committed value is read back from JSON. dev28 made messages plain Strings on the \"whole\" carrier only. The failure went only to the MI's stderr. The decision at fault: a send failure that only an MI's stderr recorded, and a conversion applied to one carrier. dev53: GridQf~send (0.1-dev53) makes every value a plain String on every carrier before any send; a failed MI send is a coded line in the grid log (SEND FAILED <type> <part> to <dest> via <MU>: QF_SEND_FAILED <error>; GridProxy 0.1-dev53); runner.scn and processes.scn EXPECT-NOT SEND FAILED. After the fix runner.scn passed 6 runs in 6 locally, and the resent step arrives and is kept once (\"again from MI2 epoch 2, same result\").",
+ "authority": "architecture Tom Dyer (9 Dec 2026: MI emulators under an MU emulator, a grid emulator, MU control sockets, a KILL command, faults on the upstream; WHERE and WHAT IP is irrelevant); coding and writing Claude (Opus 5.5), grid chat; JOB ERROR, MI ERROR, StepJob, heartbeat.scn and unit_jobs by Claude (Opus 5.5), Cornerman chat",
+ "invariants": [
+  "A message an MI sends reaches its MU whatever String subclass its values are",
+  "Every failed MI send is one coded line in the grid log",
+  "A step committed by a live that dies before its OUT is still delivered, by the promoted backup"
+ ],
+ "procedure": [
+  "grep \"SEND FAILED\" in the grid log",
+  "grep \"again from\" in the grid log"
+ ],
+ "provenance": [
+  {
+   "artifact": "packages/rexxos_grid_emulator_v0.1-dev55/src/GridProcess.cls",
+   "sha256": "4a7ac4fc7dd76f85835dc2770bfd50152540c838db0f74a21bd51d434f4c7ed3",
+   "claim": "GridQf~send, GridProxy~send"
+  },
+  {
+   "artifact": "packages/rexxos_grid_emulator_v0.1-dev55/examples/runner.scn",
+   "sha256": "f6d709b6fb073291c20120502a223df9fb8fa90bb3035a3b2f7ac4aa764abb95",
+   "claim": "EXPECT-NOT SEND FAILED"
+  },
+  {
+   "artifact": "packages/rexxos_grid_emulator_v0.1-dev55/README.md",
+   "sha256": "e47e61b9a40292e9837f400912175da5ec27fa7daefb2b24314706acc05e66cd",
+   "claim": "dev53 section"
+  }
+ ],
+ "related": [
+  "emu.runner",
+  "emu.qfpiece",
+  "emu.processes"
+ ],
+ "qualification_boundaries": {
+  "status": "dev53 Autobuild PASS 20261218T030205Z-4852dfd56a63-97a82018; carried in dev55 Autobuild PASS 20261218T093657Z-a2d32e67b06a-d4c6262a (submission 20261218T093219Z-CLAUDE-grid-emulator-dev55-rexxes-ab3047)",
+  "field": "sandbox only: one ooRexx process, threads per MI"
+ }
+}
