@@ -1,0 +1,5 @@
+# Native perception 0.1-dev3
+Adds length-framed portable work identity and checkpoint compatibility checks to dev2. Identity binds source token, generation, source/model digests, operation, half-open source PTS interval, algorithm, coordinate convention, checkpoint schema and canonical options supplied by the caller. Options must be canonicalised by the caller. Checkpoints record a next-PTS cursor and state digest. Compatibility compares the supplied current job epoch and schema. Host authority must independently verify the fence, pinned storage reference, state bytes and admission. No inference, dispatch, storage commit or migration is performed. The opaque storage token is provisional. Run rexx test.rex. Estate emulator and provider qualification remain outstanding.
+
+
+Local qualification passed on supplied ooRexx 5.3.0 r13938. PTS values are canonical decimal microseconds, limited to 18 digits. The framed identity is a comparison value, not a cryptographic digest. Checkpoint compatibility does not authorise execution.
