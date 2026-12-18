@@ -1,0 +1,78 @@
+Program QfCrypto.nrx
+  === class org.rexxla.queuefabric.QfCrypto ===
+    function bytes(Rexx)
+    function text(byte[])
+    function toHex(byte[])
+    function fromHex(Rexx)
+    function sha512Hex(Rexx)
+    function sha256Hex(Rexx)
+    function hmacSha512Hex(Rexx,Rexx)
+    function chacha20(Rexx,Rexx,Rexx)
+    function privateKey(Rexx)
+    function ed25519Public(Rexx)
+    function ed25519Sign(Rexx,Rexx)
+ 130 +++       s = Signature.getInstance('Ed25519')
+     +++           ^^^^^^^^^
+     +++ Error: Class reference is ambiguous (more than one class matches 'Signature')
+Program QfGraphCodec.nrx
+  === class org.rexxla.queuefabric.QfGraphCodec ===
+    constructor QfGraphCodec()
+      overrides Object()
+    constructor QfGraphCodec(QfTypeRegistry)
+    method typeRegistry
+    function c2x(Rexx)
+    function x2c(Rexx)
+    method encode(Object)
+    method canEncode(Object)
+    method token(Object,IdentityHashMap,ArrayList)
+    method decode(Rexx)
+    method detoken(Rexx,HashMap)
+    function split(Rexx,Rexx)
+Program QfGraphException.nrx
+  === class org.rexxla.queuefabric.QfGraphException ===
+    constructor QfGraphException(String)
+      overrides RuntimeException(String)
+Program QfPersistentBlob.nrx
+  === class org.rexxla.queuefabric.QfPersistentBlob ===
+    constructor QfPersistentBlob(Rexx)
+    method queuePersistentType
+    method queuePersistentState
+    method queueRestoreState(Object)
+Program QfPersistent.nrx
+  === class org.rexxla.queuefabric.QfPersistent ===
+    method queuePersistentType
+    method queuePersistentState
+    method queueRestoreState(Object)
+Program QfRecordCodec.nrx
+  === class org.rexxla.queuefabric.QfRecordCodec ===
+    function encode(Rexx,java.util.List)
+    function decode(Rexx)
+Program QfTable.nrx
+  === class org.rexxla.queuefabric.QfTable ===
+    constructor QfTable(Rexx)
+      overrides Object()
+    method classId
+    method put(Object,Object)
+    method put(Rexx,Object)
+    method at(Rexx)
+    method has(Rexx)
+    method at(Object)
+    method has(Object)
+    method remove(Object)
+    method items
+    method keys
+    function norm(Object)
+Program QfTypeRegistry.nrx
+  === class org.rexxla.queuefabric.QfTypeRegistry ===
+    method register(Rexx,Class)
+    method passUnknown(boolean)
+    method createBlank(Rexx)
+Compilation of 'QfGraphCodec.nrx' successful
+Compilation of 'QfGraphException.nrx' successful
+Compilation of 'QfPersistentBlob.nrx' successful
+Compilation of 'QfPersistent.nrx' successful
+Compilation of 'QfRecordCodec.nrx' successful
+Compilation of 'QfTable.nrx' successful
+Compilation of 'QfTypeRegistry.nrx' successful
+Compilation of 'QfCrypto.nrx' failed [3 classes, one error]
+BUILD FAIL: NetRexxC org/rexxla/queuefabric/QfCrypto.nrx org/rexxla/queuefabric/QfGraphCodec.nrx org/rexxla/queuefabric/QfGraphException.nrx org/rexxla/queuefabric/QfPersistentBlob.nrx org/rexxla/queuefabric/QfPersistent.nrx org/rexxla/queuefabric/QfRecordCodec.nrx org/rexxla/queuefabric/QfTable.nrx org/rexxla/queuefabric/QfTypeRegistry.nrx
