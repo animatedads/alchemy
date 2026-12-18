@@ -1,0 +1,38 @@
+11:53:28.014 GRID          CLOCK REAL source HOST:grid-emulator (UNVERIFIED), now 1797594808-1797594809 POSIX
+11:53:28.022 GRID          scenario terminal.scn, crypto provider foreign.openssl.crypto
+11:53:28.022 MU-LON    UK  MU up at uk-london
+11:53:28.023 MU-MAN    UK  MU up at uk-manchester
+11:53:28.023 MU-NYC    US  MU up at us-newyork
+11:53:28.086 MI1       UK  ALIVE at uk-london in MU-LON, incarnation 1, service address MI.MI1, crypto foreign.openssl.crypto
+11:53:28.139 MI2       UK  ALIVE at uk-manchester in MU-MAN, incarnation 1, service address MI.MI2, crypto foreign.openssl.crypto
+11:53:28.190 MI3       US  ALIVE at us-newyork in MU-NYC, incarnation 1, service address MI.MI3, crypto foreign.openssl.crypto
+11:53:29.586 SUB.J1    UK  SUBMIT TerminalEstateJob over 0 rows as UK-RESIDENT in 1 parts, from uk-london, to placer MI1
+11:53:29.595 MI1       UK  PLACE J1.P1 UK-RESIDENT live MI1 (uk-london) backup MI2 (uk-manchester)
+11:53:29.596 MI1       UK  SECURITY GRANT J1 (J1.P1): S3270Reference.cls runs outside the MI security manager, granted on the JOB line
+11:53:29.596 MI1       UK  SECURITY GRANT J1 (J1.P1): TN3270Snapshot.cls runs outside the MI security manager, granted on the JOB line
+11:53:29.596 MI1       UK  SECURITY GRANT J1 (J1.P1): TerminalEmulatorJournal.cls runs outside the MI security manager, granted on the JOB line
+11:53:29.596 MI1       UK  RUNNING J1.P1 UK-RESIDENT (5 steps), backup MI2
+11:53:29.646 MI2       UK  SECURITY GRANT J1 (J1.P1): S3270Reference.cls runs outside the MI security manager, granted on the JOB line
+11:53:29.647 MI2       UK  SECURITY GRANT J1 (J1.P1): TN3270Snapshot.cls runs outside the MI security manager, granted on the JOB line
+11:53:29.647 MI2       UK  SECURITY GRANT J1 (J1.P1): TerminalEmulatorJournal.cls runs outside the MI security manager, granted on the JOB line
+11:53:29.647 MI2       UK  BACKUP  J1.P1 UK-RESIDENT for MI1 at epoch 1, holding state, running nothing
+11:53:29.988 MU-LON    UK  KILL MI1 (by scenario): process gone, no warning
+11:53:35.057 MI3       US  NO HEARTBEAT from MI1 for 5.2s: down
+11:53:35.060 MI2       UK  NO HEARTBEAT from MI1 for 5.2s: down
+11:53:35.061 MI2       UK  PROMOTED: now RUNNING J1.P1 at epoch 2 from committed step 3
+11:53:35.062 MI2       UK  NO LAWFUL BACKUP for J1.P1 UK-RESIDENT: running alone until one is up
+11:53:35.320 MI2       UK  FINISHED J1.P1 at step 5
+11:53:35.465 GRID          J1.P1 steps 1-5 each committed once, run by MI1 MI2
+11:53:35.467 GRID          PASS J1 UK-RESIDENT Terminal Machine estate 5/5 = the unsplit, undisturbed run
+11:53:35.467 GRID          AUDIT MI1 (uk-london, zone UK) was given: J1=UK-RESIDENT J1.P1=UK-RESIDENT
+11:53:35.479 GRID          AUDIT MI2 (uk-manchester, zone UK) was given: J1.P1=UK-RESIDENT
+11:53:35.479 GRID          AUDIT MI3 (us-newyork, zone US) was given: 
+11:53:35.479 GRID          AUDIT UK-RESIDENT items on non-UK MIs: 0; residency refusals at the hub: 0
+11:53:35.479 GRID          AUDIT SPLIT: commits at an epoch older than one already committed: 0
+EXPECT ok       PASS J1 UK-RESIDENT
+EXPECT ok       AUDIT UK-RESIDENT items on non-UK MIs: 0
+EXPECT-NOT ok   FAIL
+EXPECT-NOT ok   COMMIT REFUSED
+EXPECT-NOT ok   JOB ERROR (default)
+GRID SCENARIO PASS
+PASS Terminal Machine grid emulator dev17
