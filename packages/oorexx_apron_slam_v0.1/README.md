@@ -157,3 +157,19 @@ The new synthetic ooRexx tests are present but **NOT_RUN here**: the previously 
   cross-package tests are NOT_RUN; native local tests use ooRexx r13938.
 - No video/plate/font data is included. No actual registration match accuracy
   has been qualified. The source remains on draft PR #142.
+
+## dev7 Maths import qualification, 18 December 2026
+
+The dev6 Autobuilder receipt failed with Error 97.1 at
+ApronRoadGeometry: the source package could not see the Maths class.
+The three source packages using Maths now require MathsBootstrap directly.
+The independent import regression exercises orientation, road basis and
+motion magnitude without importing Maths in the test program.
+
+Local ooRexx 5.3.0 r13938 with canonical Maths source from
+packages/oorexx_maths_v0.21/rexx passed 215 synthetic checks, 13 canonical
+integration checks and 10 static checks. Maths.cls blob
+d085bd3df311d60d1c24df7ef36edb1567ad1423, MathsBootstrap.cls blob
+ae1ea69d01cea84891958429debf0c9fe2b02ca6, MathTheory.cls blob
+c591ca5b025ae82322c29830eef47413878fbf5e.
+The new Autobuilder receipt remains pending. No private media or font was used.

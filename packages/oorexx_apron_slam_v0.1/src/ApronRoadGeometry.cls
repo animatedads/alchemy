@@ -219,3 +219,5 @@
     cost=cost+diff*diff
   end
   return cost
+
+::requires 'MathsBootstrap.cls'

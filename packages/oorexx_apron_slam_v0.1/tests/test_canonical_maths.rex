@@ -28,7 +28,7 @@ call near dims[1]*dims[1],sq[1],'0.0000001','Maths width sqrt squares back'
 call near dims[2]*dims[2],sq[2],'0.0000001','Maths height sqrt squares back'
 shot=.ApronPlateExposureSampler~new~evaluate(scene,.5,1000)
 call equal 7,shot~slots~items,'new slot oracle coexists with Maths'
-say 'PASS Apron dev6 canonical MathsBootstrap integration='checks
+say 'PASS Apron canonical MathsBootstrap integration='checks
 exit 0
 near: procedure expose checks
  use strict arg actual,expected,tolerance,label

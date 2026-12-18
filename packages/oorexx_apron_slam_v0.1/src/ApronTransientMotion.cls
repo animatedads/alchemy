@@ -125,3 +125,4 @@
   observations=.array~new; count=0; sourceToken=''; trackToken=''
   closed=.true
   return self
+::requires 'MathsBootstrap.cls'

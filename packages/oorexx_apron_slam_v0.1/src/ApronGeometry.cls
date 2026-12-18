@@ -154,3 +154,4 @@
     sumU=sumU+(last[i][1]-first[i][1]);sumV=sumV+(last[i][2]-first[i][2])
   end
   return .array~of(sumU/4,sumV/4)
+::requires 'MathsBootstrap.cls'

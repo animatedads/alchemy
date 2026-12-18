@@ -14,3 +14,4 @@ cd "$(dirname "$0")"
 "$REXX_BIN" test_sampling_envelope_guards.rex
 "$REXX_BIN" test_plate_exposure.rex
 "$REXX_BIN" test_plate_exposure_guards.rex
+"$REXX_BIN" test_maths_import.rex
