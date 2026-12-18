@@ -1,0 +1,690 @@
+/* FcRosetta.cls -- free-coder: Rosetta Code task statements -> Plan42 (Haiku) -> Python (local 1.3B)
+ *
+ * Architecture: Tom Dyer.  Code: Claude (Opus 5.5), free-coder chat, 18 Dec 2026.
+ * Rasen Falcon lane: free-coder.
+ *
+ * Tom's scope (18 Dec 2026): no grading yet.  For every Rosetta Code task we store
+ *   1. the Plan42 specification Claude Haiku writes from the task statement,
+ *   2. the Python the local DeepSeek-Coder 1.3B (OpenVINO bridge, Arc GPU) generates from it, and
+ *   3. (dev2, Tom) a unittest file the 1.3B writes in a second, separate request.
+ * dev2 also records, when the path to plan42c.py is given, what Plan42 makes of Haiku's spec:
+ * plan42c --validate (rc 0 valid, rc 4 with the unknown ops: the "needs node X" census) and
+ * --compatibility for python3 (native / emulated / unresolved), as the plan42-harvest chat
+ * advised (REQ-00012509).  These are records, not grades: nothing is run against the tests.
+ *
+ * Rosetta Code content is GFDL 1.2.  Only the task statements are read (never the code
+ * samples), and the statement text is never stored: a record keeps the task name, its URL
+ * and the statement's SHA-256.
+ *
+ * Reused estate components (nothing here re-implements them):
+ *   oorexx_ai_provider_anthropic v0.5   AnthropicMessageClient: key from the Secret Broker,
+ *                                       handed to curl on stdin, never on argv or disk
+ *   oorexx_ai_provider_openai_compat v0.6  OpenAICompatProviderAdapter for the local bridge
+ *   oorexx_plan42_harvest v0.1-dev1     P42hLogging (oorexx_logging v0.7 progress log), P42hHasher
+ *                                       (estate crypto, Foreign Runtime), P42hJson, P42hShell
+ *                                       (published on main 18 Dec 2026; dev5's copy dropped in dev6)
+ *
+ * Classes
+ *   FcRosettaTask      one task folder: id, URL, statement path
+ *   FcRosettaTasks     lists Task/<id>/00-TASK.txt under a RosettaCodeData checkout
+ *   FcFence            takes the first fenced code block out of a model reply
+ *   FcPlan42Writer     Haiku: task statement -> Plan42 JSON text
+ *   FcPythonLowerer    local bridge: Plan42 JSON text -> Python text
+ *   FcTestWriter       local bridge, second request: Plan42 + Python -> unittest text (dev2)
+ *   FcPlan42Check      plan42c.py --validate and --compatibility python3 (dev2)
+ *   FcStore            output folder: per-task files, records, index
+ *   FcRosettaRun       the run: resume, retries, progress log, totals
+ *
+ * Estate rules kept: expose first; no labels inside DO; nested IF (no short-circuit);
+ * every call's arguments on one line; no CATCH/FINALLY (r13196); module_version and
+ * module_lastChanged on every class.
+ */
+
+::class FcRosettaBuild public
+::constant VERSION "0.1-dev6"
+::constant LAST_CHANGED "2026-12-18"
+::method module_version class
+  return self~VERSION
+::method module_lastChanged class
+  return self~LAST_CHANGED
+::method module_version
+  return self~class~module_version
+::method module_lastChanged
+  return self~class~module_lastChanged
+
+
+::class FcRosettaTask public
+::attribute id get
+::attribute url get
+::attribute statementPath get
+
+::method module_version class
+  return .FcRosettaBuild~VERSION
+::method module_lastChanged class
+  return .FcRosettaBuild~LAST_CHANGED
+::method module_version
+  return self~class~module_version
+::method module_lastChanged
+  return self~class~module_lastChanged
+
+::method init
+  expose id url statementPath
+  use strict arg id, url, statementPath
+
+::method statement
+  expose statementPath
+  text = .P42hShell~readText(statementPath)
+  if text == .nil then return ""
+  return text
+
+/* A Plan42 module name: the task id with anything but letters and digits as "_". */
+::method moduleName
+  expose id
+  name = id~translate("_", xrange("00"x, "/") || xrange(":", "@") || xrange("[", "`") || xrange("{", "ff"x), "_")
+  if name~left(1)~datatype("W") then name = "T_" || name
+  return name
+
+
+::class FcRosettaTasks public
+
+::method module_version class
+  return .FcRosettaBuild~VERSION
+::method module_lastChanged class
+  return .FcRosettaBuild~LAST_CHANGED
+::method module_version
+  return self~class~module_version
+::method module_lastChanged
+  return self~class~module_lastChanged
+
+/* Every Task/<id> folder that has a 00-TASK.txt, sorted by id.  The URL comes from the
+   "from:" line of 00-META.yaml when present. */
+::method scan class
+  use strict arg rosettaRoot
+  tasks = .array~new
+  ids = .array~new
+  call SysFileTree rosettaRoot || "/Task/*", "dirs.", "DO"
+  do i = 1 to dirs.0
+    ids~append(filespec("name", dirs.i))
+  end
+  ids = ids~sort
+  do taskId over ids
+    folder = rosettaRoot || "/Task/" || taskId
+    statementPath = folder || "/00-TASK.txt"
+    if SysFileExists(statementPath) then do
+      url = self~urlFrom(folder || "/00-META.yaml")
+      tasks~append(.FcRosettaTask~new(taskId, url, statementPath))
+    end
+  end
+  return tasks
+
+::method urlFrom class
+  use strict arg metaPath
+  lines = .P42hShell~readLines(metaPath)
+  if lines == .nil then return ""
+  do line over lines
+    if line~strip~left(5) = "from:" then return line~strip~substr(6)~strip
+  end
+  return ""
+
+
+::class FcFence public
+
+::method module_version class
+  return .FcRosettaBuild~VERSION
+::method module_lastChanged class
+  return .FcRosettaBuild~LAST_CHANGED
+::method module_version
+  return self~class~module_version
+::method module_lastChanged
+  return self~class~module_lastChanged
+
+/* The first ``` fenced block (any language tag).  closed is .false when the reply was cut
+   off inside the block.  With no fence at all the whole reply is returned, closed .false. */
+::method extract class
+  use strict arg text
+  answer = .directory~new
+  answer["fenced"] = .false
+  answer["closed"] = .false
+  answer["code"] = text
+  lines = text~changeStr("0d0a"x, "0a"x)~makeArray("0a"x)
+  inside = .false
+  found = .false
+  closed = .false
+  body = .array~new
+  do line over lines
+    if found then iterate
+    if line~strip~left(3) == "```" then do
+      if \inside then inside = .true
+      else do
+        closed = .true
+        found = .true
+      end
+      iterate
+    end
+    if inside then body~append(line)
+  end
+  if inside then do
+    answer["fenced"] = .true
+    answer["closed"] = closed
+    answer["code"] = body~makeString("L", "0a"x) || "0a"x
+  end
+  return answer
+
+
+::class FcPlan42Writer public
+::attribute client get
+::attribute model get
+::attribute systemText get
+::attribute maxTokens get
+
+::method module_version class
+  return .FcRosettaBuild~VERSION
+::method module_lastChanged class
+  return .FcRosettaBuild~LAST_CHANGED
+::method module_version
+  return self~class~module_version
+::method module_lastChanged
+  return self~class~module_lastChanged
+
+/* instructions: the free-coder prompt (prompts/plan42_system.txt); nodeSpec: Plan42's own
+   node specification, appended verbatim.  The whole system prompt is sent with
+   cache_control so every task after the first reads it from the cache. */
+::method init
+  expose client model systemText maxTokens
+  use strict arg client, model, instructions, nodeSpec, maxTokens = 8192
+  systemText = instructions || "0a"x || "0a"x || "Plan42 node specification follows." || "0a"x || "0a"x || nodeSpec
+
+::method write
+  expose client model systemText maxTokens
+  use strict arg task
+  request = .AnthropicMessageRequest~new(model, systemText, .true, maxTokens)
+  prompt = "Module name:" task~moduleName || "0a"x || "Task:" task~id || "0a"x || "0a"x || task~statement
+  request~addText(prompt)
+  request~thinkingOff
+  return client~send(request)
+
+
+::class FcPythonLowerer public
+::attribute provider get
+::attribute model get
+::attribute instructions get
+::attribute maxTokens get
+
+::method module_version class
+  return .FcRosettaBuild~VERSION
+::method module_lastChanged class
+  return .FcRosettaBuild~LAST_CHANGED
+::method module_version
+  return self~class~module_version
+::method module_lastChanged
+  return self~class~module_lastChanged
+
+::method init
+  expose provider model instructions maxTokens
+  use strict arg provider, model, instructions, maxTokens = 1024
+
+::method lower
+  expose provider model instructions maxTokens
+  use strict arg plan42Text
+  prompt = instructions || "0a"x || "0a"x || "Plan42 specification:" || "0a"x || plan42Text
+  request = .AIProviderRequest~new(model, prompt, maxTokens)
+  return provider~complete(request)
+
+
+::class FcTestWriter public
+::attribute provider get
+::attribute model get
+::attribute instructions get
+::attribute maxTokens get
+
+::method module_version class
+  return .FcRosettaBuild~VERSION
+::method module_lastChanged class
+  return .FcRosettaBuild~LAST_CHANGED
+::method module_version
+  return self~class~module_version
+::method module_lastChanged
+  return self~class~module_lastChanged
+
+::method init
+  expose provider model instructions maxTokens
+  use strict arg provider, model, instructions, maxTokens = 1024
+
+::method write
+  expose provider model instructions maxTokens
+  use strict arg plan42Text, pythonText
+  prompt = instructions || "0a"x || "0a"x || "Plan42 specification:" || "0a"x || plan42Text || "0a"x || "0a"x || "Python module under test (python.py):" || "0a"x || pythonText
+  request = .AIProviderRequest~new(model, prompt, maxTokens)
+  return provider~complete(request)
+
+
+/* Runs the estate's plan42c.py (dev9 or later) on one stored spec.  Parse only, python3 -I.
+   validate: rc 0 every node known, rc 4 with a JSON list of unknown ops (kept as written).
+   compatibility: the python3 target's status, from the --compatibility JSON file. */
+::class FcPlan42Check public
+::attribute plan42c get
+
+::method module_version class
+  return .FcRosettaBuild~VERSION
+::method module_lastChanged class
+  return .FcRosettaBuild~LAST_CHANGED
+::method module_version
+  return self~class~module_version
+::method module_lastChanged
+  return self~class~module_lastChanged
+
+::method init
+  expose plan42c
+  use strict arg plan42c
+
+::method validate
+  expose plan42c
+  use strict arg specPath
+  r = .P42hShell~run("python3 -I" .P42hShell~q(plan42c) .P42hShell~q(specPath) "--validate")
+  answer = .directory~new
+  answer["rc"] = r["rc"]
+  answer["valid"] = .P42hJson~bool(r["rc"] = 0)
+  answer["output"] = r["out"]~makeString("L", "0a"x)
+  return answer
+
+/* dev5: the Python plan42c itself generates is kept (outPath), as a deterministic reference
+   beside the 1.3B's python.py. */
+::method compatibility
+  expose plan42c
+  use strict arg specPath, compatPath, outPath
+  r = .P42hShell~run("python3 -I" .P42hShell~q(plan42c) .P42hShell~q(specPath) "--target python3 --compatibility" .P42hShell~q(compatPath) "-o" .P42hShell~q(outPath))
+  answer = .directory~new
+  answer["rc"] = r["rc"]
+  answer["status"] = .P42hJson~str("unknown")
+  text = .P42hShell~readText(compatPath)
+  if text \== .nil then do
+    signal on syntax name badCompat
+    parsed = .P42hJson~parse(text)
+    signal off syntax
+    if parsed~isA(.MapCollection) then do
+      if parsed["status"] \== .nil then answer["status"] = .P42hJson~str(parsed["status"])
+    end
+  end
+  return answer
+badCompat:
+  signal off syntax
+  return answer
+
+
+::class FcStore public
+::attribute root get
+
+::method module_version class
+  return .FcRosettaBuild~VERSION
+::method module_lastChanged class
+  return .FcRosettaBuild~LAST_CHANGED
+::method module_version
+  return self~class~module_version
+::method module_lastChanged
+  return self~class~module_lastChanged
+
+::method init
+  expose root
+  use strict arg root
+  call fcMkDirs root || "/tasks"
+
+::method folder
+  expose root
+  use strict arg task
+  path = root || "/tasks/" || task~id
+  call fcMkDirs path
+  return path
+
+::method path
+  expose root
+  use strict arg task, name
+  return root || "/tasks/" || task~id || "/" || name
+
+::method has
+  use strict arg task, name
+  return SysFileExists(self~path(task, name))
+
+::method put
+  use strict arg task, name, text
+  ignore = self~folder(task)
+  return .P42hShell~writeText(self~path(task, name), text)
+
+::method get
+  use strict arg task, name
+  return .P42hShell~readText(self~path(task, name))
+
+::method putRecord
+  use strict arg task, record
+  return self~put(task, "record.json", .P42hJson~encode(record) || "0a"x)
+
+::method getRecord
+  use strict arg task
+  text = self~get(task, "record.json")
+  if text == .nil then return .directory~new
+  signal on syntax name badRecord
+  parsed = .P42hJson~parse(text)
+  signal off syntax
+  if parsed~isA(.MapCollection) then return parsed
+  return .directory~new
+badRecord:
+  signal off syntax
+  return .directory~new
+
+/* index.jsonl: one record per task, rebuilt from the per-task record.json files. */
+::method writeIndex
+  expose root
+  use strict arg tasks
+  out = .MutableBuffer~new
+  count = 0
+  do task over tasks
+    if self~has(task, "record.json") then do
+      out~append(.P42hJson~encode(self~getRecord(task)), "0a"x)
+      count = count + 1
+    end
+  end
+  ignore = .P42hShell~writeText(root || "/index.jsonl", out~string)
+  return count
+
+
+::class FcRosettaRun public
+::attribute totals get
+
+::method module_version class
+  return .FcRosettaBuild~VERSION
+::method module_lastChanged class
+  return .FcRosettaBuild~LAST_CHANGED
+::method module_version
+  return self~class~module_version
+::method module_lastChanged
+  return self~class~module_lastChanged
+
+::method init
+  expose writer lowerer testWriter checker store hasher catalog logging stages totals settings
+  use strict arg writer, lowerer, testWriter, checker, store, hasher, catalog, logging, stages, settings
+  totals = .directory~new
+  do key over .array~of("tasks", "plan42_written", "plan42_kept", "plan42_failed", "plan42_not_json", "validated", "valid", "invalid", "python_written", "python_kept", "python_failed", "python_skipped", "unittest_written", "unittest_kept", "unittest_failed", "unittest_skipped", "cost_usd", "haiku_in", "haiku_out", "haiku_cache_read", "haiku_cache_write")
+    totals[key] = 0
+  end
+
+::method run
+  expose writer lowerer testWriter checker store hasher catalog logging stages totals settings
+  use strict arg tasks
+  plog = logging~for(self, "RUN")
+  plog~log(.Log~INFO, "free-coder rosetta" .FcRosettaBuild~VERSION "tasks" tasks~items "stages" stages "out" store~root)
+  plog~log(.Log~INFO, "hashes:" hasher~providerNote)
+  consecutiveFailures = 0
+  n = 0
+  do task over tasks
+    n = n + 1
+    totals["tasks"] = totals["tasks"] + 1
+    outcome = self~one(task, n, tasks~items, plog)
+    if outcome = "FAILED" then consecutiveFailures = consecutiveFailures + 1
+    else consecutiveFailures = 0
+    if consecutiveFailures >= settings["stopAfterFailures"] then do
+      plog~log(.Log~ERROR, "stopping: last" consecutiveFailures "tasks failed in a row (key, quota or bridge?)")
+      leave
+    end
+  end
+  indexed = store~writeIndex(tasks)
+  plog~log(.Log~INFO, "index.jsonl records" indexed)
+  summary = ""
+  do key over totals~allIndexes~sort
+    summary = summary key"="totals[key]
+  end
+  plog~log(.Log~INFO, "totals" summary)
+  return totals
+
+/* One task: Plan42 (unless kept from an earlier run), then Python (unless kept).
+   Answers OK, KEPT or FAILED. */
+::method one
+  expose writer lowerer testWriter checker store hasher catalog logging stages totals settings
+  use strict arg task, n, of, plog
+  record = store~getRecord(task)
+  record["task"] = .P42hJson~str(task~id)
+  record["url"] = task~url
+  record["licence_note"] = "Rosetta Code statements are GFDL 1.2; statement text not stored"
+  record["tool"] = "oorexx_freecoder_rosetta" .FcRosettaBuild~VERSION
+  failed = .false
+  kept = .true
+  if stages~caselessPos("PLAN42") > 0 then do
+    /* a prose (non-JSON) reply is kept too: a resumed run does not ask Haiku again */
+    done = store~has(task, "plan42.json")
+    if \done then done = store~has(task, "plan42.reply.txt")
+    if done then totals["plan42_kept"] = totals["plan42_kept"] + 1
+    else do
+      kept = .false
+      ok = self~plan42(task, record, n, of, plog)
+      if \ok then failed = .true
+    end
+  end
+  if stages~caselessPos("VALIDATE") > 0 then do
+    if checker \== .nil then do
+      if store~has(task, "plan42.json") then do
+        if \store~has(task, "plan42.validate.txt") then do
+          kept = .false
+          self~check(task, record, n, of, plog)
+        end
+      end
+    end
+  end
+  if stages~caselessPos("PYTHON") > 0 then do
+    if store~has(task, "python.py") then totals["python_kept"] = totals["python_kept"] + 1
+    else do
+      /* plan42.json is written only when Haiku's reply parsed as a JSON object */
+      if store~has(task, "plan42.json") then do
+        kept = .false
+        ok = self~python(task, record, n, of, plog)
+        if \ok then failed = .true
+      end
+      else totals["python_skipped"] = totals["python_skipped"] + 1
+    end
+  end
+  if stages~caselessPos("UNITTEST") > 0 then do
+    if store~has(task, "test_python.py") then totals["unittest_kept"] = totals["unittest_kept"] + 1
+    else do
+      if store~has(task, "python.py") then do
+        kept = .false
+        ok = self~unittest(task, record, n, of, plog)
+        if \ok then failed = .true
+      end
+      else totals["unittest_skipped"] = totals["unittest_skipped"] + 1
+    end
+  end
+  ignore = store~putRecord(task, record)
+  if failed then return "FAILED"
+  if kept then return "KEPT"
+  return "OK"
+
+::method plan42
+  expose writer lowerer testWriter checker store hasher catalog logging stages totals settings
+  use strict arg task, record, n, of, plog
+  record["statement_sha256"] = hasher~sha256(task~statement)
+  reply = .nil
+  attempt = 0
+  t0 = .DateTime~new
+  do while attempt < settings["retries"] + 1
+    attempt = attempt + 1
+    reply = writer~write(task)
+    if reply~ok then leave
+    plog~log(.Log~WARN, n"/"of task~id "haiku attempt" attempt "failed:" reply~code reply~message)
+    if self~retryable(reply~code) then call SysSleep settings["retrySeconds"]
+    else leave
+  end
+  h = .directory~new
+  h["model"] = .P42hJson~str(reply~model)
+  h["ok"] = .P42hJson~bool(reply~ok)
+  h["code"] = .P42hJson~str(reply~code)
+  h["stop_reason"] = .P42hJson~str(reply~stopReason)
+  h["input_tokens"] = reply~inputTokens
+  h["output_tokens"] = reply~outputTokens
+  h["cache_read_tokens"] = reply~cacheReadTokens
+  h["cache_write_tokens"] = reply~cacheWriteTokens
+  /* dev5: wall time measured here.  The estate Anthropic client's latencyMs reads only the
+     microseconds field of its TimeSpan (147 ms reported for a 4-second call on Tom's PC). */
+  h["client_latency_ms"] = reply~latencyMs
+  h["wall_ms"] = (.DateTime~new - t0)~totalMicroseconds % 1000
+  h["attempts"] = attempt
+  cost = reply~costUsd(catalog)
+  if cost \== "" then do
+    h["cost_usd"] = format(cost, , 6)
+    totals["cost_usd"] = totals["cost_usd"] + cost
+  end
+  totals["haiku_in"] = totals["haiku_in"] + reply~inputTokens
+  totals["haiku_out"] = totals["haiku_out"] + reply~outputTokens
+  totals["haiku_cache_read"] = totals["haiku_cache_read"] + reply~cacheReadTokens
+  totals["haiku_cache_write"] = totals["haiku_cache_write"] + reply~cacheWriteTokens
+  record["haiku"] = h
+  if \reply~ok then do
+    totals["plan42_failed"] = totals["plan42_failed"] + 1
+    plog~log(.Log~ERROR, n"/"of task~id "plan42 FAILED" reply~code)
+    return .false
+  end
+  fence = .FcFence~extract(reply~text)
+  specText = fence["code"]
+  isJson = self~parsesAsJson(specText)
+  if isJson then ignore = store~put(task, "plan42.json", specText)
+  else ignore = store~put(task, "plan42.reply.txt", reply~text)
+  p = .directory~new
+  p["fenced"] = .P42hJson~bool(fence["fenced"])
+  p["closed"] = .P42hJson~bool(fence["closed"])
+  p["bytes"] = specText~length
+  p["sha256"] = hasher~sha256(specText)
+  record["plan42"] = p
+  record["plan42_json"] = .P42hJson~bool(isJson)
+  totals["plan42_written"] = totals["plan42_written"] + 1
+  if \isJson then totals["plan42_not_json"] = totals["plan42_not_json"] + 1
+  plog~log(.Log~INFO, n"/"of task~id "plan42" specText~length "bytes json="isJson "out" reply~outputTokens "stop" reply~stopReason "cache_read" reply~cacheReadTokens h["wall_ms"]"ms")
+  return .true
+
+::method python
+  expose writer lowerer testWriter checker store hasher catalog logging stages totals settings
+  use strict arg task, record, n, of, plog
+  specText = store~get(task, "plan42.json")
+  reply = lowerer~lower(specText)
+  l = .directory~new
+  l["model"] = .P42hJson~str(lowerer~model)
+  l["ok"] = .P42hJson~bool(reply~ok)
+  l["code"] = .P42hJson~str(reply~code)
+  if reply~ok then do
+    l["input_tokens"] = reply~usage~inputTokens
+    l["output_tokens"] = reply~usage~outputTokens
+    /* the bridge reports finish_reason "stop" even when cut off at max_tokens */
+    l["at_token_limit"] = .P42hJson~bool(reply~usage~outputTokens >= lowerer~maxTokens)
+  end
+  record["lower"] = l
+  if \reply~ok then do
+    totals["python_failed"] = totals["python_failed"] + 1
+    plog~log(.Log~ERROR, n"/"of task~id "python FAILED" reply~code)
+    plog~log(.Log~ERROR, "bridge error: see journalctl --user -u deepseek-coder-gpu; after CL_OUT_OF_RESOURCES restart the bridge, the GPU driver may hang")
+    return .false
+  end
+  fence = .FcFence~extract(reply~text)
+  code = fence["code"]
+  ignore = store~put(task, "python.py", code)
+  l["fenced"] = .P42hJson~bool(fence["fenced"])
+  l["closed"] = .P42hJson~bool(fence["closed"])
+  l["bytes"] = code~length
+  l["sha256"] = hasher~sha256(code)
+  totals["python_written"] = totals["python_written"] + 1
+  plog~log(.Log~INFO, n"/"of task~id "python" code~length "bytes out" reply~usage~outputTokens)
+  return .true
+
+::method check
+  expose writer lowerer testWriter checker store hasher catalog logging stages totals settings
+  use strict arg task, record, n, of, plog
+  v = checker~validate(store~path(task, "plan42.json"))
+  ignore = store~put(task, "plan42.validate.txt", v["output"] || "0a"x)
+  c = checker~compatibility(store~path(task, "plan42.json"), store~path(task, "plan42.compat.json"), store~path(task, "python.plan42c.py"))
+  pc = .directory~new
+  pc["validate_rc"] = v["rc"]
+  pc["valid"] = v["valid"]
+  pc["python3_compat_rc"] = c["rc"]
+  pc["python3_status"] = c["status"]
+  pc["plan42c"] = .P42hJson~str(checker~plan42c)
+  pc["python_bytes"] = 0
+  generated = store~get(task, "python.plan42c.py")
+  if generated \== .nil then do
+    pc["python_bytes"] = generated~length
+    pc["python_sha256"] = hasher~sha256(generated)
+  end
+  record["plan42c"] = pc
+  totals["validated"] = totals["validated"] + 1
+  if v["rc"] = 0 then totals["valid"] = totals["valid"] + 1
+  else totals["invalid"] = totals["invalid"] + 1
+  plog~log(.Log~INFO, n"/"of task~id "plan42c validate rc" v["rc"] "python3" c["status"]~string "python.plan42c.py" pc["python_bytes"] "bytes")
+  return .true
+
+::method unittest
+  expose writer lowerer testWriter checker store hasher catalog logging stages totals settings
+  use strict arg task, record, n, of, plog
+  reply = testWriter~write(store~get(task, "plan42.json"), store~get(task, "python.py"))
+  u = .directory~new
+  u["model"] = .P42hJson~str(testWriter~model)
+  u["ok"] = .P42hJson~bool(reply~ok)
+  u["code"] = .P42hJson~str(reply~code)
+  u["note"] = "model-written test: stored, not run; its expectations are unverified"
+  if reply~ok then do
+    u["input_tokens"] = reply~usage~inputTokens
+    u["output_tokens"] = reply~usage~outputTokens
+    u["at_token_limit"] = .P42hJson~bool(reply~usage~outputTokens >= testWriter~maxTokens)
+  end
+  record["unittest"] = u
+  if \reply~ok then do
+    totals["unittest_failed"] = totals["unittest_failed"] + 1
+    plog~log(.Log~ERROR, n"/"of task~id "unittest FAILED" reply~code)
+    plog~log(.Log~ERROR, "bridge error: see journalctl --user -u deepseek-coder-gpu; after CL_OUT_OF_RESOURCES restart the bridge, the GPU driver may hang")
+    return .false
+  end
+  fence = .FcFence~extract(reply~text)
+  code = fence["code"]
+  ignore = store~put(task, "test_python.py", code)
+  u["fenced"] = .P42hJson~bool(fence["fenced"])
+  u["closed"] = .P42hJson~bool(fence["closed"])
+  u["bytes"] = code~length
+  u["sha256"] = hasher~sha256(code)
+  totals["unittest_written"] = totals["unittest_written"] + 1
+  plog~log(.Log~INFO, n"/"of task~id "unittest" code~length "bytes out" reply~usage~outputTokens)
+  return .true
+
+::method retryable
+  use strict arg code
+  c = code~upper
+  if c~pos("RATE") > 0 then return .true
+  if c~pos("OVERLOADED") > 0 then return .true
+  if c~pos("TRANSPORT") > 0 then return .true
+  if c~pos("API_ERROR") > 0 then return .true
+  return .false
+
+::method parsesAsJson
+  use strict arg text
+  signal on syntax name notJson
+  parsed = .P42hJson~parse(text)
+  signal off syntax
+  if parsed == .nil then return .false
+  return parsed~isA(.MapCollection)
+notJson:
+  signal off syntax
+  return .false
+
+
+/* fcMkDirs: create a folder and any missing parents, one SysMkDir per level (SysMkDirPath is
+   not in Tom's ooRexx 5.3; found by Tom's local run of dev2, 18 Dec 2026).  Answers .true when
+   the folder exists afterwards. */
+::routine fcMkDirs public
+  use strict arg target
+  parts = target~makeArray("/")
+  built = ""
+  if target~left(1) == "/" then built = "/"
+  do part over parts
+    if part == "" then iterate
+    if built == "" | built == "/" then built = built || part
+    else built = built || "/" || part
+    if \SysIsFileDirectory(built) then call SysMkDir built
+  end
+  return SysIsFileDirectory(target)
+
+::requires "P42hSupport.cls"
+::requires "AnthropicMessages.cls"
+::requires "AnthropicProvider.cls"
+::requires "OpenAICompatProvider.cls"
+::requires "SecretBroker.cls"
