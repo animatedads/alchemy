@@ -1,0 +1,2 @@
+# Dev22 candidate
+Local ooRexx 5.3.0 r13938: 14 test files passed. Decoder rejects sequence gaps and duplicates before changing state; reset requires sequence zero. Encoder emits keyframes on geometry, value contract, model identity or source/region identity changes. Delta records preserve generation and timestamp. Mutable palette internals remain a limitation; no claim of deep immutability. No estate emulator or Camera Behaviour qualification. Based on dev21 candidate, not an accepted SCC revision. Git reconciliation required before publication.

@@ -1,0 +1,25 @@
+{
+  "schema": "alchemy.autobuild.integration/0.3",
+  "package": {
+    "name": "oorexx_vision",
+    "version": "0.1-dev24"
+  },
+  "tests": [
+    {
+      "name": "vision-estate-regression",
+      "argv": ["bash", "test-estate.sh"],
+      "timeout_seconds": 300
+    },
+    {
+      "name": "source-manifest",
+      "argv": ["sha256sum", "-c", "MANIFEST.sha256"],
+      "timeout_seconds": 60
+    }
+  ],
+  "publish": {
+    "tree": {
+      "source": ".",
+      "path": "packages/oorexx_vision_v0.1-dev24-delta-contract"
+    }
+  }
+}
