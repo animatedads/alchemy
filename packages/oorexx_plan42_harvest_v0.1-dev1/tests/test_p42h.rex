@@ -1,0 +1,161 @@
+#!/usr/bin/env rexx
+/* test_p42h.rex -- offline tests for oorexx_plan42_harvest
+ *
+ * Architecture: Tom Dyer.  Code: Claude (Opus 5.5), plan42-harvest chat.
+ * Run from the package root:  rexx tests/test_p42h.rex
+ * Prints one line per check and a PASS/FAIL summary; exit 0 only if all pass.
+ */
+signal on syntax name crashed
+fails = 0
+checks = 0
+
+/* T1 every class answers module_version and module_lastChanged (text) */
+call SysFileTree "src/*.cls", "f.", "FO"
+do i = 1 to f.0
+  lines = .stream~new(f.i)~arrayIn
+  cur = ""
+  have = 0
+  do ln over lines
+    if ln~strip~left(8)~lower == "::class " then do
+      if cur \== "" then call versionDone cur, have
+      cur = ln~strip~word(2)
+      have = 0
+    end
+    /* all four: instance and class side of both answers */
+    l = ln~strip~lower
+    if l == "::method module_version" then have = have + 1
+    if l == "::method module_version class" then have = have + 2
+    if l == "::method module_lastchanged" then have = have + 4
+    if l == "::method module_lastchanged class" then have = have + 8
+  end
+  if cur \== "" then call versionDone cur, have
+end
+
+/* T2 licence identification from fixed texts */
+policy = .directory~new
+policy["structural_allow"] = .array~of("MIT", "BSD-3-Clause", "PSF-2.0", "0BSD", "ISC", "curl", "Apache-2.0")
+policy["behaviour_only"] = .array~of("GPL-3.0", "LGPL-3.0", "MPL-2.0")
+policy["deny"] = .array~of("SSPL-1.0")
+lic = .P42hLicence~new(policy)
+mit = "Permission is hereby granted, free of charge, to any person obtaining a copy" || "0a"x || "of this software"
+call expect "MIT text", "MIT", ids(lic~identify(mit))
+gpl3 = "GNU GENERAL PUBLIC LICENSE" "0a"x "Version 3, 29 June 2007" "0a"x "... use the GNU Lesser General Public License instead of this License."
+call expect "GPL-3.0 naming LGPL in its last paragraph", "GPL-3.0", ids(lic~identify(gpl3))
+table = "PYTHON SOFTWARE FOUNDATION LICENSE VERSION 2" "0a"x "Release  Derived  Year  GPL-compatible?" "0a"x "GNU General Public License (GPL)"
+call expect "licence history table is not the GPL", "PSF-2.0", ids(lic~identify(table))
+isc = "/*" "0a"x " * Permission to use, copy, modify, and/or distribute this software for any" "0a"x " * purpose with or without fee is hereby granted, provided that the above" "0a"x " * copyright notice and this permission notice appear in all copies." "0a"x " */"
+call expect "ISC inside a C comment", "ISC", ids(lic~identify(isc))
+curl = "COPYRIGHT AND PERMISSION NOTICE" "0a"x "Copyright (c) Daniel Stenberg" "0a"x "Permission to use, copy, modify, and distribute this software for any purpose" "0a"x "with or without fee is hereby granted, provided that the above copyright" "0a"x "notice and this permission notice appear in all copies."
+call expect "curl, not ISC", "curl", ids(lic~identify(curl))
+call expect "gate GPL is BEHAVIOUR", "BEHAVIOUR", lic~gate(.array~of("GPL-3.0"))["class"]
+call expect "gate unknown is UNKNOWN", "UNKNOWN", lic~gate(.array~new)["class"]
+call expect "file header SPDX MIT", "STRUCTURAL", lic~fileGate("# SPDX-License-Identifier: MIT")["class"]
+call expect "file header SPDX GPL", "BEHAVIOUR", lic~fileGate("// SPDX-License-Identifier: GPL-3.0-or-later")["class"]
+call expect "file header silent inherits", "INHERIT", lic~fileGate("import os")["class"]
+
+/* T3 canonical form and generalisation */
+raw = .P42hJson~parse('[{"op":"declare","name":"total","target":"total","value":{"op":"literal","value":0},"expr":{"op":"literal","value":0},"python_location":{"lineno":3,"end_lineno":3}},{"op":"for_each","var":"row","item":"row","in":"rows","iter_expr":"rows","body":[{"op":"if","cond":{"op":"method","obj":"seen","on":"seen","name":"__contains__","args":["row"]},"then":[{"op":"continue"}],"body":[{"op":"continue"}],"else":[]},{"op":"assign","name":"total","target":"total","value":{"op":"add","left":"total","right":{"op":"call","routine":"weight","args":["row"]}}}]},{"op":"return","expr":"total","value":"total"}]')
+canon = .P42hCanon~stmts(raw)
+ck = .P42hJson~encode(canon)
+call expect "canon drops locations", 0, ck~pos("python_location")
+call expect "canon turns __contains__ into IN", .true, ck~pos('"op":"in"') > 0
+call expect "canon one spelling for if", 0, ck~pos('"then"')
+ab = .P42hAbstractor~new(.array~of("rows", "seen"))
+gk = .P42hJson~encode(ab~stmts(canon))
+call expect "params become p1 p2", .true, gk~pos('"p1"') > 0 & gk~pos('"p2"') > 0
+call expect "local becomes v1 DECLARE", .true, gk~pos('"name":"v1","op":"declare"') > 0
+call expect "project call becomes f1", .true, gk~pos('"routine":"f1"') > 0
+call expect "kept literal 0 stays", .true, gk~pos('"value":0') > 0
+call expect "bindings record originals", "weight", ab~bindings["f1"]
+/* same shape, other names: same generalised key */
+raw2 = .P42hJson~parse(.P42hJson~encode(raw)~changeStr('"total"', '"acc"')~changeStr('"row"', '"r"')~changeStr('"weight"', '"cost"'))
+ab2 = .P42hAbstractor~new(.array~of("rows", "seen"))
+gk2 = .P42hJson~encode(ab2~stmts(.P42hCanon~stmts(raw2)))
+call expect "renamed copy has the same generalised key", gk, gk2
+
+/* T3b Plan42 dev9 vocabulary: comprehension and lambda variables are bound
+ * inside the expression; structured targets are abstracted as expressions */
+comp = .P42hJson~parse('[{"op":"return","expr":{"op":"list_comp","expr":{"op":"mul","left":"x","right":"x"},"var":"x","in":"items","ifs":[{"op":"gt","left":"x","right":{"op":"literal","value":0}}]}}]')
+abc = .P42hAbstractor~new(.array~of("items"))
+ck2 = .P42hJson~encode(abc~stmts(.P42hCanon~stmts(comp)))
+call expect "comprehension var is a bound local", .true, ck2~pos('"var":"v1"') > 0 & ck2~pos('"left":{"name":"v1"') > 0
+call expect "comprehension var never a free hole", 0, ck2~pos('"e1"')
+lam = .P42hJson~parse('[{"op":"return","expr":{"op":"lambda","params":["v"],"body":{"op":"add","left":"v","right":"k"}}}]')
+abl = .P42hAbstractor~new(.array~of("k"))
+lk = .P42hJson~encode(abl~stmts(.P42hCanon~stmts(lam)))
+call expect "lambda param bound, outer param p1", .true, lk~pos('"params":["v1"]') > 0 & lk~pos('"name":"p1"') > 0
+st = .P42hJson~parse('[{"op":"assign","name":"self.count","target":{"op":"attribute","obj":"self","name":"count"},"value":{"op":"literal","value":5}}]')
+abs2 = .P42hAbstractor~new(.array~of("self"))
+sk = .P42hJson~encode(abs2~stmts(.P42hCanon~stmts(st)))
+call expect "structured target kept, source name dropped", .true, sk~pos('"target":{') > 0 & sk~pos('self.count') = 0
+
+/* T4 anti-unification */
+a = .P42hJson~parse('[{"op":"output","expr":{"op":"add","left":{"op":"var","name":"p1"},"right":{"op":"var","name":"l1"}}}]')
+b = .P42hJson~parse('[{"op":"output","expr":{"op":"add","left":{"op":"var","name":"p1"},"right":{"op":"call","routine":"len","args":[{"op":"var","name":"p1"}]}}}]')
+u = .P42hUnify~new(2)
+m = u~lgg(a, b)
+call expect "lgg merges differing expressions", .true, m \== .nil
+if m \== .nil then call expect "lgg hole is h1", '[{"expr":{"left":{"name":"p1","op":"var"},"op":"add","right":{"name":"h1","op":"var"}},"op":"output"}]', .P42hJson~encode(m)
+c = .P42hJson~parse('[{"op":"output","expr":{"op":"method","obj":{"op":"var","name":"p1"},"name":"strip","args":[]}}]')
+d = .P42hJson~parse('[{"op":"output","expr":{"op":"method","obj":{"op":"var","name":"p1"},"name":"lower","args":[]}}]')
+call expect "lgg refuses differing anchors", .true, .P42hUnify~new(2)~lgg(c, d) == .nil
+g = .P42hJson~parse('[{"op":"return","expr":{"op":"add","left":{"op":"var","name":"p1"},"right":{"op":"literal","value":1}}}]')
+h = .P42hJson~parse('[{"op":"return","expr":{"op":"add","left":{"op":"var","name":"p1"},"right":{"op":"var","name":"e1"}}}]')
+call expect "lgg: literal and free value share a hole", .true, .P42hUnify~new(2)~lgg(g, h) \== .nil
+i1 = .P42hJson~parse('[{"op":"return","expr":{"op":"var","name":"v1"}}]')
+i2 = .P42hJson~parse('[{"op":"return","expr":{"op":"var","name":"v2"}}]')
+call expect "lgg refuses differing local bindings", .true, .P42hUnify~new(2)~lgg(i1, i2) == .nil
+u2 = .P42hUnify~new(2, 3)
+m2 = u2~lgg(g, h)
+call expect "second merge continues hole numbering", "h4", u2~holes~makeString("L", ",")
+e = .P42hJson~parse('[{"op":"break"}]')
+f = .P42hJson~parse('[{"op":"continue"}]')
+call expect "lgg refuses differing statements", .true, .P42hUnify~new(2)~lgg(e, f) == .nil
+
+/* T5 canonical JSON */
+x = .directory~new
+x["b"] = .P42hJson~str("007")
+x["a"] = 7
+x["c"] = .array~of(.nil, .Json~true)
+call expect "canonical JSON sorted, typed", '{"a":7,"b":"007","c":[null,true]}', .P42hJson~encode(x)
+
+if fails = 0 then do
+  say "PASS test_p42h" checks "checks"
+  exit 0
+end
+say "FAIL test_p42h" fails "of" checks "checks failed"
+exit 1
+
+versionDone: procedure expose fails checks
+  use arg cls, have
+  checks = checks + 1
+  if have = 15 then say "ok   module_version/module_lastChanged:" cls
+  else do
+    fails = fails + 1
+    say "FAIL module_version/module_lastChanged missing:" cls
+  end
+  return
+
+expect: procedure expose fails checks
+  use arg label, wanted, got
+  checks = checks + 1
+  if wanted == got then say "ok  " label
+  else do
+    fails = fails + 1
+    say "FAIL" label "wanted=" || wanted "got=" || got
+  end
+  return
+
+ids: procedure
+  use arg found
+  return found["ids"]~makeString("L", "+")
+
+crashed:
+  c = condition("O")
+  say "test_p42h SYNTAX rc=" || rc "line=" || sigl "condition=" || condition("C") "description=" || condition("D")
+  if c \== .nil then say "  " c["MESSAGE"]
+  exit 1
+
+::requires "P42hSupport.cls"
+::requires "P42hLicence.cls"
+::requires "P42hTree.cls"
