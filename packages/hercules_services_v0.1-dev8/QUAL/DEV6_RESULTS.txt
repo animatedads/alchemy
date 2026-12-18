@@ -1,0 +1,20 @@
+Hercules Services v0.1-dev6 live HTTP launch qualification
+
+Purpose:
+- repair dev5 live launch path after ED209C proved that appending to hercules.stdin did not inject a Hercules command;
+- launch the resident Rexx agent through Hercules' own HTTP syslog command endpoint;
+- retain the existing live DEVLIST/AWSCMD typed observation and Logging v0.7 evidence requirements.
+
+Build-side qualification:
+PASS bash -n scripts/qualify_ed209c_live.sh
+PASS archive manifest verification (after packaging)
+
+Live qualification:
+NOT_RUN ED209C -> Hercules HTTP command -> exec resident Rexx -> AWSCMD(devlist) -> typed device projection
+NOT_RUN Logging v0.7 live COMMIT evidence
+
+Dev5 field evidence motivating this cut:
+PASS ED209C stage/prerequisites
+PASS ED209C ooRexx compile/tokenize
+FAIL resident agent ready marker
+OBSERVED no Hercules exec command in live log, proving hercules.stdin was not an established control path.

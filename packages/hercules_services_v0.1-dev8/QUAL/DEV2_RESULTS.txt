@@ -1,0 +1,24 @@
+Hercules Services v0.1-dev2 qualification
+===========================================
+Runtime: user-supplied ooRexx 5.3.0 r13196
+
+PASS HerculesServices.cls compilation
+PASS existing fixture + generic projection
+PASS multi-host MachineFleet: ED209Z@ED209C + ED209ZZ@ED209I
+PASS host-local registry accepts ED209Z on ED209C
+PASS host-local registry rejects ED209ZZ from ED209C
+PASS production backend seams (fake systemd + fake resident agent)
+PASS herculesctl.rex compilation
+PASS location-independent herculesctl wrapper
+PASS HerculesResidentAgent.rex compilation
+PASS ED209Z identity projection
+PASS ED209ZZ identity projection
+
+NOT RUN live ED209C lifecycle/control
+NOT RUN live ED209I lifecycle/control
+NOT RUN live ED209Z IPL/DEVLIST/QD/DEVINIT
+NOT RUN live ED209ZZ IPL/DEVLIST/QD/DEVINIT
+
+NOTE: config/ed209zz.properties uses the reference naming convention
+      tk5-hercules-ed209i.service and IPL device 0150. These values require
+      live verification on ED209I before mutation.
