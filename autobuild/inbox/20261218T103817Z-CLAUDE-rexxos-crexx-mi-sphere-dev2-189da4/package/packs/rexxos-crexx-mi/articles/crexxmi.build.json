@@ -1,0 +1,50 @@
+{
+ "kind": "article",
+ "id": "crexxmi.build",
+ "sphere": "rexxos-crexx-mi",
+ "version": "0.1-dev2",
+ "title": "Building on the cREXX develop snapshot (default) or the frozen cdeee3f source, with the osslcrypto and xtp providers",
+ "section": "use",
+ "summary": "build.sh OUT XTP_ROOT by default uses the cREXX develop binary snapshot ~/Downloads/CREXX-dev-snapshot-linux-x64.zip (commit 64af36ed10f0, SHA-256 dea93e69f79a78cfcea072a6b245e01762824dea6317071f41d00b4d94a86a00): its rxc, rxas, rxbvm and library as shipped, the two providers compiled against its own rxpa header (the provider ABI changed between cdeee3f and 64af36ed), placed in OUT/mods (the snapshot rxc binds user providers only from an -i root) and in bin/providers (where rxbvm looks); about a minute. With CREXX_ARCHIVE set it instead checks the frozen archive crexx-src-cdeee3f.tar.gz (or CREXX_ARCHIVE) against SHA-256 4457edbaea4a90506fb82e6a2227a8358cb62f22379d27c8c1589b7f6be33a06, unpacks it into OUT, adds plugins/osslcrypto and plugins/xtp to lib/plugins, and builds only rxc, rxas, rxbvm, the library, the compiler exits (compiler_exit_bin), fs, _platform, _osslcrypto and _xtp. rxbvm finds RXPA providers only in bin/providers, so build.sh puts rx_osslcrypto and rx_xtp there. XTP_ROOT is the grid emulator's bin/grid-xtp-native output; the planner library is looked for in planner-src/lib, then build/planner/lib. The MI modules are compiled in import order (qfxtp, qgraph, qflink, rto2, crexxjobs, rtopart, mi), and OUT/runner.txt gets the one-line MI command, rxbvm first. The frozen-source build takes about 7.5 minutes on two cores. Autobuild takes no dependency from the network, which is why the cREXX source is a frozen archive.",
+ "authority": "architecture Tom Dyer; coding and writing Claude (Opus 5.5), cREXX MI chat (lane rexxos-crexx-mi); cREXX by Adrian Sutherland and the cREXX authors (frozen at cdeee3f)",
+ "invariants": [
+  "Whichever cREXX is used, snapshot or frozen source, it is checked by SHA-256 before use",
+  "Providers are compiled against the rxpa header of the cREXX they run on",
+  "Nothing is built inside the repository",
+  "rx_osslcrypto and rx_xtp are placed in bin/providers"
+ ],
+ "procedure": [
+  "./build.sh /tmp/crexx_mi_out \"$(dirname \"$(REPO_ROOT=... packages/rexxos_grid_emulator_v0.1-dev50/bin/grid-xtp-native)\")\"",
+  "cat /tmp/crexx_mi_out/runner.txt"
+ ],
+ "provenance": [
+  {
+   "artifact": "packages/rexxos_crexx_mi_v0.1-dev2/build.sh",
+   "sha256": "7550a7d3ce9e3428e43dcbbedd606722d8af638a077228cc4167214e39b751f9",
+   "claim": "the build"
+  },
+  {
+   "artifact": "packages/rexxos_crexx_mi_v0.1-dev2/plugins/osslcrypto/osslcrypto.c",
+   "sha256": "4885a4e13618e052cff7f0924d158b417ba9a75efb5c0f35d7ca7e7cef56e823",
+   "claim": "the OpenSSL provider"
+  },
+  {
+   "artifact": "packages/rexxos_crexx_mi_v0.1-dev2/plugins/xtp/xtp_crexx_native.cpp",
+   "sha256": "428a3a58d58a68c4247d36071fec4111160f72e8e757f3a76de33eff2b1472f9",
+   "claim": "the XTP provider"
+  },
+  {
+   "artifact": "packages/rexxos_crexx_mi_v0.1-dev2/plugins/xtp/CMakeLists.txt",
+   "sha256": "b5fe756d49b2b7b09ce1d487e62d698154a7e639d467f573f0384aeec30f411e",
+   "claim": "XTP_ROOT and XTP_PLANNER_LIB"
+  }
+ ],
+ "related": [
+  "crexxmi.overview",
+  "crexxmi.qualify"
+ ],
+ "qualification_boundaries": {
+  "status": "package submission 20261218T083323Z-CLAUDE-rexxos-crexx-mi-dev2-26945c: Autobuild PASS, run 20261218T092945Z-e21bb1089bf8-4599e54d (cREXX develop snapshot 64af36ed10f0, grid emulator dev50, runner=crexx, noshell)",
+  "field": "grid emulator process mode on one host; plain step parts; one job class (CustomerFile)"
+ }
+}
