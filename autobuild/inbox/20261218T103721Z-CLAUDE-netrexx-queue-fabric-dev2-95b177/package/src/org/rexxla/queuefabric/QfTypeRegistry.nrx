@@ -1,0 +1,33 @@
+/* QfTypeRegistry.nrx -- QueuePayloadTypeRegistry for NetRexx: type id -> the class whose no-argument constructor
+   makes a blank object for the decoder to restore.  An unregistered type is refused, as in ooRexx, unless
+   passUnknown(1) is set: then it decodes as a QfPersistentBlob that re-encodes exactly (for a relay).
+   Architecture: Tom Dyer.  Coding: Claude (Opus 5.5), 18 Dec 2026. */
+package org.rexxla.queuefabric
+
+import java.util.
+
+class QfTypeRegistry public
+
+  properties private
+    factories = HashMap()
+    unknownPasses = boolean 0
+
+  method register(typeId = Rexx, blankClass = Class) returns QfTypeRegistry
+    factories.put(String(typeId), blankClass)
+    return this
+
+  method passUnknown(flag = boolean) returns QfTypeRegistry
+    unknownPasses = flag
+    return this
+
+  method createBlank(typeId = Rexx) returns QfPersistent
+    c = Class factories.get(String(typeId))
+    if c = null then do
+      if unknownPasses then return QfPersistentBlob(typeId)
+      signal QfGraphException('No queue payload factory for type ' typeId)
+    end
+    do
+      return QfPersistent c.getDeclaredConstructor(Class[0]).newInstance(Object[0])
+    catch e = Exception
+      signal QfGraphException('Cannot make a blank ' typeId ': ' e.toString())
+    end

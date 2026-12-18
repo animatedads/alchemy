@@ -1,0 +1,30 @@
+{
+  "schema": "alchemy.autobuild.integration/0.3",
+  "package": {
+    "name": "netrexx_queue_fabric",
+    "version": "0.1-dev2",
+    "kind": "native"
+  },
+  "working_directory": ".",
+  "tests": [
+    {
+      "name": "netrexx-qf-crypto-qgraph1-records-against-oorexx",
+      "argv": [
+        "bash",
+        "tests/run_autobuild.sh"
+      ],
+      "timeout_seconds": 1200,
+      "environment": {
+        "set": {
+          "REPO_ROOT": "${REPO_ROOT}"
+        }
+      }
+    }
+  ],
+  "publish": {
+    "tree": {
+      "source": ".",
+      "path": "packages/netrexx_queue_fabric_v0.1-dev2"
+    }
+  }
+}

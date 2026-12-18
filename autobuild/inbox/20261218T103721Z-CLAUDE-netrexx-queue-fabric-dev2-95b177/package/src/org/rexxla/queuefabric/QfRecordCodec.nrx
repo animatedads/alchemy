@@ -1,0 +1,29 @@
+/* QfRecordCodec.nrx -- Queue Fabric's journal and wire record line (QueueRecordCodec, oorexx_queue_fabric
+   v0.9-dev11): TAG|HEX|HEX..., each field the uppercase hex of its bytes.  decode gives the tag then the fields,
+   or null if a field is not hexadecimal (ooRexx returns .nil there too).
+   Architecture: Tom Dyer.  Queue Fabric: ChatGPT.  This NetRexx class: Claude (Opus 5.5), 18 Dec 2026. */
+package org.rexxla.queuefabric
+
+import java.util.
+
+class QfRecordCodec public
+
+  method encode(tag = Rexx, fields = java.util.List) static returns Rexx
+    sb = StringBuilder(String(tag))
+    loop i = 0 to fields.size() - 1
+      f = fields.get(i)
+      if f = null then f = Rexx('')
+      sb.append('|').append(QfGraphCodec.c2x(Rexx(f.toString())).toString())
+    end i
+    return Rexx(sb.toString())
+
+  method decode(line = Rexx) static returns ArrayList
+    pieces = QfGraphCodec.split(line, '|')
+    row = ArrayList()
+    row.add(pieces.get(0))
+    loop i = 1 to pieces.size() - 1
+      b = QfCrypto.fromHex(Rexx pieces.get(i))
+      if b = null then return null
+      row.add(QfCrypto.text(b))
+    end i
+    return row
