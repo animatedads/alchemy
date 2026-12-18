@@ -1,0 +1,12 @@
+   201 *-*     raise syntax 93.900 array ("Python bridge bootstrap failed")
+     9 *-* cls = .AlchemyPythonClass~loadCls('oorexx_speech_providers', 'LocalPiperWhisperProvider', modulePath)
+     3 *-* local = .SpeechMacrospaceFactory~localDuplex(modulePath, '', 'small', 'cpu')
+Error 93 running /mnt/data/macrospace317r2/oorexx_python_macrospace_poc_v0.31.7-rexxfirst2/rexx/animals.cls line 201:  Incorrect call to method.
+Error 93.900:  Python bridge bootstrap failed.
+Traceback (most recent call last):
+  File "/mnt/data/oorexx_speech_v0.1-dev7/tests/macrospace/test_macrospace_crossing.py", line 82, in <module>
+    main()
+    ~~~~^^
+  File "/mnt/data/oorexx_speech_v0.1-dev7/tests/macrospace/test_macrospace_crossing.py", line 55, in main
+    factory_answer = bridge.call_program0_text(str(Path(__file__).with_name('test_macrospace_factories.rex')))
+RuntimeError: ooRexx program failed: /mnt/data/oorexx_speech_v0.1-dev7/tests/macrospace/test_macrospace_factories.rex
