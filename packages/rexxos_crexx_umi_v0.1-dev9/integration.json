@@ -1,0 +1,25 @@
+{
+  "schema": "alchemy.autobuild.integration/0.3",
+  "package": {
+    "name": "rexxos_crexx_umi",
+    "version": "0.1-dev9",
+    "kind": "native"
+  },
+  "working_directory": ".",
+  "tests": [
+    {
+      "name": "native-crexx-customerfile-v2-bios3-tcg",
+      "argv": [
+        "bash",
+        "tests/run_autobuild.sh"
+      ],
+      "timeout_seconds": 180
+    }
+  ],
+  "publish": {
+    "tree": {
+      "source": ".",
+      "path": "packages/rexxos_crexx_umi_v0.1-dev9"
+    }
+  }
+}
