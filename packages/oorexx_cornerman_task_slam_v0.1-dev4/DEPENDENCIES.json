@@ -1,0 +1,46 @@
+{
+  "schema": "cornerman.task-slam.dependencies/1",
+  "runtime": "ooRexx 5.3",
+  "packages": [
+    {
+      "name": "oorexx_crypto",
+      "version": "0.8.6",
+      "root": "packages/oorexx_crypto_v0.8.6",
+      "rexx_path": [
+        "src"
+      ],
+      "exports": [
+        "SHA256"
+      ]
+    },
+    {
+      "name": "runtime_reference",
+      "version": "0.4",
+      "root": "packages/runtime_reference_v0.4",
+      "rexx_path": [
+        "src"
+      ],
+      "exports": [
+        "RuntimeImplementationSwitch"
+      ]
+    },
+    {
+      "name": "oorexx_foreign_runtime",
+      "version": "0.22.6",
+      "root": "packages/oorexx_foreign_runtime_v0.22.6",
+      "rexx_path": [
+        "rexx"
+      ],
+      "exports": [
+        "foreign"
+      ]
+    }
+  ],
+  "host_adapters": [
+    "signed-journal",
+    "authority",
+    "verified-evidence",
+    "clock",
+    "request-ids"
+  ]
+}
