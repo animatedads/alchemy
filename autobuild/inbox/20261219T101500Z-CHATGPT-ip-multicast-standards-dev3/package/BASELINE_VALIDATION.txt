@@ -1,0 +1,103 @@
+ooRexx IP Multicast Socket Provider v0.1-dev2 validation
+================================================================
+Date: 2026-10-13
+Status: LIVE PASS (IPv4 + IPv6 RFC 3678 provider/access routes)
+
+Exact qualification baselines
+-----------------------------
+Socket Provider v0.1-dev16
+  archive SHA-256 fe2fa086bd4f1e072b8d455e6adb4475482b8db6a35118329f6b3f6e6253c8c2
+
+RxSock6 Socket Provider v0.1-dev3
+  archive SHA-256 4090b3a16855ad14d3865c5fabc9aae038b034b0da06c8015a720df207f3bab2
+  used only to supply the real `.Inet6Address` object for the IPv6
+  object-identity qualification; IP Multicast does not require RxSock6 at
+  runtime for its RFC 3678 native API.
+
+ooRexx qualification runtime
+  Open Object Rexx 5.3.0 r13196 - Internal Test Version
+  64-bit, build date 2026-08-03
+  .deb SHA-256 8add57fd2463403c9e91f3f49856e3f61b34753938abab3a617fc8063d2df4ae
+
+Native build
+------------
+PASS fresh rebuild:
+  g++ -I<oorexx>/include -O2 -std=c++17 -Wall -Wextra -Werror -fPIC -shared
+  -> lib/liboorexx_ip_multicast_native.so
+
+Native API reports:
+  linux-rfc3678-ipv4-ipv6-v2
+
+PASS rexxc:
+  src/IpMulticastSocketProvider.cls
+  src/IpMulticastNativeBinding.cls
+  all tests/*.rex
+  examples/multicast_socket_selector.rex
+
+IPv4 regression
+---------------
+PASS UDP/IP multicast SocketAddress + membership request contract
+PASS RFC 3678 direct access:
+  MCAST_JOIN_GROUP / MCAST_LEAVE_GROUP
+  MCAST_JOIN_SOURCE_GROUP / MCAST_LEAVE_SOURCE_GROUP
+  MCAST_MSFILTER set/query
+PASS live SocketSelector -> membership -> listener/provider wire route
+  group 239.255.42.18:47018 on lo
+  payload SPIRAL1-RFC3678-LIVE
+PASS listener close left the membership joined until explicit leave
+
+IPv6 object-preserving access
+-----------------------------
+PASS `IpMulticastInet6SocketAddress` retained the exact native
+     RxSock6 `.Inet6Address` object by identity.
+PASS transport=UDP, scheme=udp, family=INET6, multicast=true.
+PASS the same provider-neutral `SocketMulticastMembershipRequest`,
+     `SocketSelector`, `RexxUdpSocketBinding`, joinAt/listenerOn/leave route is
+     used; no parallel IPv6 multicast architecture was introduced.
+PASS scoped-address object used scopeId=2 for eth0 during the live run.
+
+IPv6 RFC 3678 direct access
+---------------------------
+Access family: INET6
+Host membership protocol boundary: RFC 3810 MLDv2
+Native endpoint: AF_INET6 / SOCK_DGRAM / IPPROTO_UDP
+RFC 3678 socket level: IPPROTO_IPV6
+
+PASS MCAST_JOIN_GROUP / MCAST_LEAVE_GROUP
+  group ff02::114 on lo
+PASS MCAST_JOIN_SOURCE_GROUP / MCAST_LEAVE_SOURCE_GROUP
+  SSM group ff32::114, source ::1
+PASS MCAST_MSFILTER set/query
+  EXCLUDE ::1
+PASS getFilter returned IPv6 source addresses without IPv4 reconstruction.
+
+IPv6 live provider route
+------------------------
+Qualification interface: eth0
+Observed interface index: 2
+Group: ff02::115
+Port: 47020
+Payload: SPIRAL1-RFC3678-IPV6-LIVE
+
+PASS host membership appeared in Linux `/proc/net/igmp6` while joined:
+  eth0 ff020000000000000000000000000115
+PASS sender transmitted 25 bytes.
+PASS receiver obtained SPIRAL1-RFC3678-IPV6-LIVE.
+PASS exact IPv6 multicast address object remained attached through provider
+     selection and membership.
+PASS listener close did not implicitly leave membership.
+PASS explicit membership leave completed.
+
+The qualification host has an IPv6 multicast route on eth0, not on loopback;
+therefore the live IPv6 wire case correctly uses eth0.  Direct RFC 3678
+membership/filter calls were also exercised on lo.
+
+Protocol boundary / non-claims
+------------------------------
+RFC 3376 IGMPv3 is IPv4 host membership behaviour below RFC 3678.
+RFC 3810 MLDv2 is IPv6 host membership behaviour below RFC 3678.
+RFC 4604 describes IGMPv3/MLDv2 requirements for SSM.
+The observed `/proc/net/igmp6` entry proves host IPv6 membership state, not an
+ooRexx implementation of MLDv2 and not a packet-level MLDv2 conformance test.
+RFC 7761 / STD 83 PIM-SM remains router/control-plane infrastructure; no
+application socket method or router-runtime PASS is claimed.

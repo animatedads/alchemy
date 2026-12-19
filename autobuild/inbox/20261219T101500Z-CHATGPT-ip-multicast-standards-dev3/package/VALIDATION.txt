@@ -1,0 +1,15 @@
+# dev3 qualification status
+
+Source baseline: Library oorexx_ip_multicast_v0.1-dev2.zip
+SHA-256: b6da2458d3cf5618b76fba93dcca3845682e4b74b4237becb65eb2c2909ac157
+
+Provider Rexx and native source are unchanged. Dev3 changes reference metadata,
+documentation and offline standards checks. Baseline live evidence is retained
+in BASELINE_VALIDATION.txt and applies to dev2 only.
+
+Run sh tests/test_standards.sh for the offline check.
+Run sha256sum -c MANIFEST.sha256 before building.
+Run tests/environment_test.sh with Socket Provider dev16, optional RxSock6
+dev3, and ooRexx 5.x for fresh runtime evidence. IPv6 live tests require a
+multicast-capable interface. Router and packet-level protocol conformance
+remain outside this qualification.

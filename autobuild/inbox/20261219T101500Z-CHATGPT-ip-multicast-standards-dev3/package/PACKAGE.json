@@ -1,0 +1,27 @@
+{
+  "schema": "oorexx.ip.multicast.package/1",
+  "name": "oorexx_ip_multicast",
+  "version": "0.1-dev3",
+  "api": "ip.multicast.socket/0.1",
+  "spiral": 1,
+  "socket_provider": "0.1-dev16",
+  "membership_api": "socket.multicast.membership/0.1",
+  "standards": [
+    "RFC9776",
+    "RFC3678",
+    "RFC9777",
+    "RFC4604",
+    "RFC4607",
+    "RFC7761"
+  ],
+  "scope": "IPv4 and IPv6 UDP/IP multicast COTS access and qualification",
+  "native_dependency_isolation": true,
+  "direct_access_class": "IpMulticastMembershipAccess",
+  "ipv6_address_class": "IpMulticastInet6SocketAddress",
+  "normal_provider_path": "SocketSelector -> RexxUdpSocketBinding -> IpMulticastSocketBackend -> IpMulticastNativeApi",
+  "qualification_optional_dependency": "RxSock6 dev3 Inet6Address object for end-to-end IPv6 object-identity proof",
+  "host_membership_boundary": "IGMPv3/MLDv2 are host-stack protocols reached through RFC 3678; not reimplemented in Rexx",
+  "pim_sm_boundary": "routing/control-plane infrastructure; not an application socket method",
+  "standards_register": "STANDARDS.tsv",
+  "source_baseline_sha256": "b6da2458d3cf5618b76fba93dcca3845682e4b74b4237becb65eb2c2909ac157"
+}
