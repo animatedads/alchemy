@@ -1,0 +1,49 @@
+PASS QGRAPH2 runtime boundary checks=23
+PASS QGRAPH2 runtime boundary checks=23
+payload=1000 QGRAPH1=2009 QGRAPH2=1016
+payload=8000 QGRAPH1=16009 QGRAPH2=8016
+payload=32000 QGRAPH1=64009 QGRAPH2=32016
+payload=48000 QGRAPH1=96009 QGRAPH2=48016
+BENCH 131072 old encode 0.003969 direct encode 0.000026 old decode 0.001798 direct decode 0.000037
+BENCH 1048576 old encode 0.025945 direct encode 0.003037 old decode 0.015888 direct decode 0.000895
+PASS QGRAPH2 checks=44
+PASS QGRAPH2 checks=44
+payload=0 legacy=728 compact=280
+payload=1 legacy=744 compact=284
+payload=1000 legacy=16728 compact=4280
+payload=4000 legacy=64728 compact=16280
+payload=8000 legacy=128728 compact=32280
+payload=10000 legacy=160728 compact=40280
+PASS compact frame checks=23
+PASS compact frame checks=23
+A listening on route QX.GRID.A.60375 crypto foreign.openssl.crypto
+RESULT A sent 3 of 3 in 0.46s; received 3 of 3; in order 1; refused by listener 0
+B listening on route QX.GRID.B.51371 crypto foreign.openssl.crypto
+RESULT B sent 3 of 3 in 0.47s; received 3 of 3; in order 1; refused by listener 0
+RESULT A sent 3 of 3 in 0.46s; received 3 of 3; in order 1; refused by listener 0
+RESULT B sent 3 of 3 in 0.47s; received 3 of 3; in order 1; refused by listener 0
+PASS compact XTP/UDP two-task 8k persistent binary messages
+A listening on route QX.GRID.A.45863 crypto foreign.openssl.crypto
+RESULT A sent 3 of 3 in 0.72s; received 3 of 3; in order 1; refused by listener 0
+B listening on route QX.GRID.B.53734 crypto foreign.openssl.crypto
+RESULT B sent 3 of 3 in 0.72s; received 3 of 3; in order 1; refused by listener 0
+RESULT A sent 3 of 3 in 0.72s; received 3 of 3; in order 1; refused by listener 0
+RESULT B sent 3 of 3 in 0.72s; received 3 of 3; in order 1; refused by listener 0
+PASS stream XTP/UDP two-task 1k 16k 64k persistent binary messages
+PASS binary deliver checks=39
+PASS binary deliver checks=39
+A listening on route QX.GRID.A.53747 crypto foreign.openssl.crypto
+WIRE A 1 1034 1840
+WIRE A 2 40970 41776
+WIRE A 3 65546 66349
+WIRE A 4 131082 131888
+RESULT A sent 4 of 4 in 0.93s; received 4 of 4; in order 1; refused by listener 0
+B listening on route QX.GRID.B.41508 crypto foreign.openssl.crypto
+WIRE B 1 1034 1840
+WIRE B 2 40970 41776
+WIRE B 3 65546 66349
+WIRE B 4 131082 131888
+RESULT B sent 4 of 4 in 0.93s; received 4 of 4; in order 1; refused by listener 0
+RESULT A sent 4 of 4 in 0.93s; received 4 of 4; in order 1; refused by listener 0
+RESULT B sent 4 of 4 in 0.93s; received 4 of 4; in order 1; refused by listener 0
+PASS QGRAPH2 native XTP/UDP binary DELIVER 1k 40k 64k 128k
