@@ -1,0 +1,25 @@
+{
+  "schema": "alchemy.autobuild.integration/0.3",
+  "package": {
+    "name": "oorexx_virtual_usb_gopher_sphere",
+    "version": "0.2-dev1",
+    "kind": "sphere"
+  },
+  "working_directory": ".",
+  "tests": [
+    {
+      "name": "virtual-usb-sphere-structure",
+      "argv": [
+        "bash",
+        "tests/run.sh"
+      ],
+      "timeout_seconds": 60
+    }
+  ],
+  "publish": {
+    "tree": {
+      "source": ".",
+      "path": "spheres/oorexx_virtual_usb_gopher_sphere_v0.2-dev1"
+    }
+  }
+}
