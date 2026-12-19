@@ -1,0 +1,55 @@
+/* utf8_crexx.crexx IN OUT BAD -- the cREXX end of the UTF-8 cross-test (cREXX MI dev3).
+   Decodes IN (an envelope from ooRexx holding non-ASCII text, one key "naïve" included) and prints, for each key,
+   "key=HEX bytes N" as utf8_oorexx.rex expect prints them; encodes OUT with the values it received and two of its
+   own literals; decodes BAD (a string's bytes are FF41, not UTF-8) and must refuse it, not stop.
+   Architecture: Tom Dyer.  Coding: Claude (Opus 5.5), 19 Dec 2026. */
+options levelb
+import rxfnsb
+import qgraph
+main: procedure = .int
+  arg args = .string[]
+  g = .QGraph()
+  text = readbinary(args[1]) as .string
+  root = g.decode(text)
+  if root = 0 then do
+    say "FAIL decode"
+    return 1
+  end
+  p = g.get(g.statenode(root), "payload")
+  keys = "name cn el amount naïve plain"
+  h = .QGraph()
+  m = h.newdir()
+  do w = 1 to words(keys)
+    k = word(keys, w)
+    v = g.getstr(p, k)
+    n = binlength(v as .binary)
+    say k || "=" || texthex(v) "bytes" n
+    i = h.putstr(m, k, v)
+  end
+  i = h.putstr(m, "mi", "µMI")
+  i = h.putstr(m, "lit", "£ José")
+  s = h.newtable()
+  i = h.putstr(s, "transferId", "T-CREXX-UTF8")
+  i = h.putstr(s, "sourceManager", "GRID.MI1")
+  i = h.putstr(s, "sourceQueue", "XMIT")
+  i = h.putstr(s, "sourcePackageId", "PKG-CU")
+  i = h.putstr(s, "destinationManager", "GRID.MU-LON")
+  i = h.putstr(s, "destinationQueue", "INBOX")
+  i = h.put(s, "payload", m)
+  i = h.put(s, "headers", h.newtable())
+  i = h.putstr(s, "priority", "0")
+  i = h.putstr(s, "persistent", "0")
+  i = h.putstr(s, "securityDomain", "GRID")
+  i = h.putstr(s, "routingKey", "")
+  i = h.putstr(s, "correlationId", "")
+  i = h.putstr(s, "replyTo", "")
+  i = h.putstr(s, "expiryTick", "0")
+  i = h.putstr(s, "createdAt", "2026-12-19T09:00:00.000000")
+  e = h.newpersist("queue.fabric.transmission-envelope/1", s)
+  out = h.encode(e)
+  rc = writebinary(args[2], out as .binary)
+  b = .QGraph()
+  broot = b.decode(readbinary(args[3]) as .string)
+  if broot = 0 then say "bad refused: a string that is not UTF-8 makes the graph malformed"
+  else say "FAIL: a graph holding FF41 was accepted"
+  return 0

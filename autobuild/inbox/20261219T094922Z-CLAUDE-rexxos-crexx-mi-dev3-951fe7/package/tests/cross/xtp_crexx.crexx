@@ -1,0 +1,54 @@
+/* xtp_crexx.crexx MODE ROUTE -- the cREXX end of the cREXX/ooRexx XTP session test, with the cREXX xtp provider.
+   Architecture: Tom Dyer.  Coding: Claude (Opus 5.5), 17 Dec 2026. */
+options levelb
+import rxfnsb
+import xtp
+
+readmessage: procedure = .binary
+  arg h = .int
+  msg = "" as .binary
+  do forever
+    part = xtp..sessionread(h, 65536, 10000)
+    flag = xtp..sessionreadflag(h)
+    msg = binconcat(msg, part)
+    if flag = "EOM" then leave
+    if flag = "TIMEOUT" | flag = "END" then do
+      say "cREXX: read ended" flag
+      leave
+    end
+  end
+  return msg
+
+main: procedure = .int
+  arg args = .string[]
+  s = 0
+  n = 0
+  c = 0
+  l = 0
+  m = "" as .binary
+  t = ""
+  mode = args[1]
+  route = args[2]
+  if mode = "listen" then do
+    l = xtp..sessionlisten(route, "queue.transport", -1)
+    s = xtp..sessionaccept(l, 20000)
+    if s = 0 then do
+      say "cREXX: no session"
+      return 1
+    end
+    m = readmessage(s)
+    t = m as .string
+    say "cREXX got:" t
+    n = xtp..sessionwrite(s, ("pong:" || m) as .binary, 1, -1)
+    c = xtp..sessionclose(s, 2000)
+    c = xtp..sessionlistenerclose(l)
+    return 0
+  end
+  s = xtp..sessionopen(route, "queue.transport", 3000, "none", "")
+  n = xtp..sessionwrite(s, "ping from cREXX é" as .binary, 1, -1)
+  m = readmessage(s)
+  t = m as .string
+  say "cREXX got back:" t
+  say "cREXX session info:" xtp..sessioninfo(s)
+  c = xtp..sessionclose(s, 2000)
+  return 0
