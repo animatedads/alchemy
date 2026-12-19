@@ -1,0 +1,24 @@
+{
+  "schema": "alchemy.autobuild.integration/0.3",
+  "package": {
+    "name": "rexxos_java_umi",
+    "version": "0.1-dev39",
+    "kind": "oorexx"
+  },
+  "tests": [
+    {
+      "name": "java-umi-bank-waves",
+      "argv": [
+        "sh",
+        "commissioning/autobuild-test.sh"
+      ],
+      "timeout_seconds": 300
+    }
+  ],
+  "publish": {
+    "tree": {
+      "source": ".",
+      "path": "packages/rexxos_java_umi_v0.1-dev39"
+    }
+  }
+}
