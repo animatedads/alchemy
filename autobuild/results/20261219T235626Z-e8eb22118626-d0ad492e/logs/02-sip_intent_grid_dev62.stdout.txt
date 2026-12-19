@@ -1,0 +1,529 @@
+v+    0.000  GRID          CLOCK VIRTUAL source VIRTUAL:grid-emulator (UNVERIFIED), origin 1765411200 POSIX, seed 42; the scheduler decides every turn
+v+    0.000  GRID          scenario sip_intent.scn, crypto provider foreign.openssl.crypto
+v+    0.000  MU-LON    UK  MU up at uk-london
+v+    0.000  MU-MAN    UK  MU up at uk-manchester
+v+    0.000  MU-EDI    UK  MU up at uk-edinburgh
+v+    0.000  MU-NYC    US  MU up at us-newyork
+v+    0.000  MU-GLA    UK  MU up at uk-glasgow
+v+    0.000  MU-GLA    UK  WITNESS: votes in the quorum, hosts no MI
+v+    0.000  GRID          AT SIPINTENT.P1 call r2 phase executed: KILL SITE @site 8 (trap set; GRID_SEED=42)
+v+    0.000  GRID          AT SIPINTENT.P1 call r7 phase committed: KILL @live (trap set; GRID_SEED=42)
+v+    0.000  MI1       UK  PLATFORM READY platform=rexxos-mi-emulated version=1.0 slots=1 arch=x86_64 zone=UK site=uk-london contract=1
+v+    0.000  MU-LON    UK  GRID PLATFORM node=MI1 platform=rexxos-mi-emulated version=1.0 slots=1 arch=x86_64 zone=UK site=uk-london
+v+    0.000  MI1       UK  ALIVE at uk-london in MU-LON, incarnation 1, service address MI.MI1, crypto foreign.openssl.crypto
+v+    0.000  MI2       UK  PLATFORM READY platform=rexxos-mi-emulated version=1.0 slots=1 arch=x86_64 zone=UK site=uk-manchester contract=1
+v+    0.000  MU-MAN    UK  GRID PLATFORM node=MI2 platform=rexxos-mi-emulated version=1.0 slots=1 arch=x86_64 zone=UK site=uk-manchester
+v+    0.000  MI2       UK  ALIVE at uk-manchester in MU-MAN, incarnation 1, service address MI.MI2, crypto foreign.openssl.crypto
+v+    0.000  MI3       UK  PLATFORM READY platform=rexxos-mi-emulated version=1.0 slots=1 arch=x86_64 zone=UK site=uk-edinburgh contract=1
+v+    0.000  MU-EDI    UK  GRID PLATFORM node=MI3 platform=rexxos-mi-emulated version=1.0 slots=1 arch=x86_64 zone=UK site=uk-edinburgh
+v+    0.000  MI3       UK  ALIVE at uk-edinburgh in MU-EDI, incarnation 1, service address MI.MI3, crypto foreign.openssl.crypto
+v+    0.000  MI4       US  PLATFORM READY platform=rexxos-mi-emulated version=1.0 slots=1 arch=x86_64 zone=US site=us-newyork contract=1
+v+    0.000  MU-NYC    US  GRID PLATFORM node=MI4 platform=rexxos-mi-emulated version=1.0 slots=1 arch=x86_64 zone=US site=us-newyork
+v+    0.000  MI4       US  ALIVE at us-newyork in MU-NYC, incarnation 1, service address MI.MI4, crypto foreign.openssl.crypto
+v+    1.500  CLI.SIPIN UK  SUBMIT service SipIntentFixture as UK-RESIDENT, name SVC.SIPINTENT, from uk-london, to placer MI1; 10 requests to follow
+v+    1.500  MI1       UK  PLACE SIPINTENT.P1 UK-RESIDENT live MI1 (uk-london) backup MI2 (uk-manchester)
+v+    1.500  MI1       UK  SERVING SIPINTENT.P1 UK-RESIDENT (resident service: a request is journalled to the backup before its reply), backup MI2
+v+    1.600  MI2       UK  BACKUP  SIPINTENT.P1 UK-RESIDENT for MI1 at epoch 1, holding the service's journal and state, serving nothing
+v+    1.670  GRID          TRAP SIPINTENT.P1 call r2 phase executed in MI1: firing KILL SITE uk-london 8
+v+    1.670  GRID      UK  KILL SITE uk-london (by trap): bulldozer through MU-LON: gone at once: MI1; 0 frame(s) in flight lost; no shutdown, no checkpoint, no flush
+v+    5.000  MU-NYC    US  REFUSED REQ SIPINTENT.P1 UK-RESIDENT from PROBE.MU-NYC (us-newyork, zone US): the caller is outside the zone
+v+    6.750  MI2       UK  NO HEARTBEAT from MI1 for 5.1s: down
+v+    6.750  MI2       UK  PROMOTED: now RUNNING SIPINTENT.P1 at epoch 2 from committed step 1
+v+    6.750  MI2       UK  UNCERTAIN SIPINTENT.P1 request r2: its intent is in the journal and its result is not; its external effect may or may not have happened and is not repeated
+v+    6.750  MI2       UK  SERVING SIPINTENT.P1 at epoch 2: SVC.SIPINTENT is here now, 1 requests in the journal
+v+    6.750  MI2       UK  NEW BACKUP for SIPINTENT.P1 on MI3 (uk-edinburgh), baseline sent at step 1
+v+    6.800  MI3       UK  BACKUP  SIPINTENT.P1 UK-RESIDENT for MI2 at epoch 2, holding the service's journal and state, serving nothing
+v+    6.800  MI3       UK  <- BASELINE SIPINTENT.P1 from MI2, state at step 1, backup is up
+v+    6.810  MI2       UK  PAIRED SIPINTENT.P1 with backup MI3 (uk-edinburgh)
+v+    6.850  MI3       UK  NO HEARTBEAT from MI1 for 5.2s: down
+v+    6.900  MI4       US  NO HEARTBEAT from MI1 for 5.2s: down
+v+    7.000  MI2       UK  DUPLICATE SIPINTENT.P1 request r2 from CLI.SIPINTENT: answered from the journal, not run again
+v+    7.020  CLI.SIPIN UK  REPLY SIPINTENT r2: UNCERTAIN from MI2 epoch 2 (from the journal)
+v+    7.020  CLI.SIPIN UK  RECOVERED SIPINTENT on MI2 at request r2: the client waited 5.4 s, no operator
+v+    7.240  GRID          TRAP SIPINTENT.P1 call r7 phase committed in MI2: firing KILL MI2
+v+    7.240  MU-MAN    UK  KILL MI2 (by trap): process gone, no warning
+v+    9.000  GRID      UK  REVIVE SITE uk-london (by rebuild): rebuilt empty: MU-LON
+v+    9.000  MU-LON    UK  REVIVE MI1 (site rebuilt): a new incarnation 2, empty
+v+    9.000  MI1       UK  PLATFORM READY platform=rexxos-mi-emulated version=1.0 slots=1 arch=x86_64 zone=UK site=uk-london contract=1
+v+    9.000  MU-LON    UK  GRID PLATFORM node=MI1 platform=rexxos-mi-emulated version=1.0 slots=1 arch=x86_64 zone=UK site=uk-london
+v+    9.000  MI1       UK  ALIVE at uk-london in MU-LON, incarnation 2, service address MI.MI1, crypto foreign.openssl.crypto
+v+    9.000  MI1       UK  QUORUM LOST: sees 1 of 5 MUs (a majority is 3); live parts hold, no new backup, no takeover
+v+    9.000  MI1       UK  NO HEARTBEAT from MI2 for 7.3s: down
+v+    9.000  MI1       UK  NO HEARTBEAT from MI3 for 7.4s: down
+v+    9.000  MI1       UK  NO HEARTBEAT from MI4 for 7.4s: down
+v+    9.100  MI3       UK  SEES MI1 again
+v+    9.300  MI4       US  SEES MI1 again
+v+    9.300  MI1       UK  QUORUM BACK: sees 5 of 5 MUs
+v+    9.300  MI1       UK  SEES MI2 again
+v+    9.300  MI1       UK  SEES MI3 again
+v+    9.300  MI1       UK  SEES MI4 again
+v+   12.300  MI4       US  NO HEARTBEAT from MI2 for 5.1s: down
+v+   12.300  MI1       UK  NO HEARTBEAT from MI2 for 5.1s: down
+v+   12.350  MI3       UK  NO HEARTBEAT from MI2 for 5.1s: down
+v+   12.350  MI3       UK  PROMOTED: now RUNNING SIPINTENT.P1 at epoch 3 from committed step 6
+v+   12.350  MI3       UK  SERVING SIPINTENT.P1 at epoch 3: SVC.SIPINTENT is here now, 6 requests in the journal
+v+   12.350  MI3       UK  NEW BACKUP for SIPINTENT.P1 on MI1 (uk-london), baseline sent at step 6
+v+   12.400  MI1       UK  BACKUP  SIPINTENT.P1 UK-RESIDENT for MI3 at epoch 3, holding the service's journal and state, serving nothing
+v+   12.400  MI1       UK  <- BASELINE SIPINTENT.P1 from MI3, state at step 6, backup is up
+v+   12.410  MI3       UK  PAIRED SIPINTENT.P1 with backup MI1 (uk-london)
+v+   13.000  MI3       UK  DUPLICATE SIPINTENT.P1 request r7 from CLI.SIPINTENT: answered from the journal, not run again
+v+   13.020  CLI.SIPIN UK  REPLY SIPINTENT r7: finish b FINISHED from MI3 epoch 3 (from the journal)
+v+   13.020  CLI.SIPIN UK  RECOVERED SIPINTENT on MI3 at request r7: the client waited 5.8 s, no operator
+v+   14.670  GRID          SERVICE SIPINTENT: 10 requests; replies wrong 0, state after a reply wrong 0, UNCERTAIN 1, external effects 2 seen, missing 0, done twice 0
+v+   14.670  GRID          PASS SIPINTENT UK-RESIDENT service: 10 requests answered in order, each reply and the state after it equal to the reference; 1 UNCERTAIN, not repeated; no external effect twice; the client waited 5.4 s,5.8 s
+v+   14.670  GRID          AUDIT MI1 (uk-london, zone UK) was given: SIPINTENT=UK-RESIDENT SIPINTENT.P1=UK-RESIDENT
+v+   14.670  GRID          AUDIT MI2 (uk-manchester, zone UK) was given: SIPINTENT.P1=UK-RESIDENT
+v+   14.670  GRID          AUDIT MI3 (uk-edinburgh, zone UK) was given: SIPINTENT.P1=UK-RESIDENT
+v+   14.670  GRID          AUDIT MI4 (us-newyork, zone US) was given: 
+v+   14.670  GRID          AUDIT UK-RESIDENT items on non-UK MIs: 0; residency refusals at the hub: 1
+v+   14.670  GRID          AUDIT labelled items on MIs outside their label's zones: 0
+v+   14.670  GRID          AUDIT PLATFORMS: MIs declared 4; rexxos-mi-emulated 1.0 x4; refused: 0; MIs up without a declaration: 0
+v+   14.670  GRID          AUDIT CARRIER: messages the genuine grid's sender refuses (XTP_FRAME_TOO_LARGE): 0; sent here in pieces: 0; refused here: 0; largest: 0 encoded bytes
+v+   14.670  GRID          AUDIT SPLIT: commits at an epoch older than one already committed: 0
+EXPECT ok       UNCERTAIN SIPINTENT.P1 request r2
+EXPECT ok       REPLY SIPINTENT r2: UNCERTAIN
+EXPECT ok       DUPLICATE SIPINTENT.P1 request r7
+EXPECT ok       PASS SIPINTENT UK-RESIDENT service: 10 requests answered in order
+EXPECT ok       1 UNCERTAIN, not repeated; no external effect twice
+EXPECT ok       REFUSED REQ SIPINTENT.P1 UK-RESIDENT from PROBE.MU-NYC
+EXPECT ok       AUDIT UK-RESIDENT items on non-UK MIs: 0
+EXPECT-NOT ok   SPLIT BRAIN
+EXPECT-NOT ok   FAIL
+EXPECT-NOT ok   JOB ERROR (default)
+GRID VIRTUAL TIME: run ended at v+   15.670 after 6212 dispatches; log digest a42c2066af4e2b8f
+GRID SCENARIO PASS
+23:56:36.243 GRID          CLOCK REAL source HOST:grid-emulator (UNVERIFIED), now 1797724596-1797724597 POSIX
+23:56:36.244 GRID          scenario sip_intent_processes.scn, crypto provider foreign.openssl.crypto
+23:56:36.245 MU-LON    UK  MU up at uk-london
+23:56:36.246 MU-MAN    UK  MU up at uk-manchester
+23:56:36.246 MU-EDI    UK  MU up at uk-edinburgh
+23:56:36.247 MU-NYC    US  MU up at us-newyork
+23:56:36.247 MU-GLA    UK  MU up at uk-glasgow
+23:56:36.248 MU-GLA    UK  WITNESS: votes in the quorum, hosts no MI
+23:56:36.249 GRID          AT SIPINTENT.P1 call r2 phase executed: KILL SITE @site 8 (trap set; GRID_SEED=42)
+23:56:36.249 GRID          AT SIPINTENT.P1 call r7 phase committed: KILL @live (trap set; GRID_SEED=42)
+QF XTP SESSION SERVICE READY carriers=udp listeners=1
+23:56:36.263 MU-LON        Queue Fabric listener up for MI1 (XTP over UDP, route QX.GRID.MU-LON.59876)
+23:56:36.317 MU-LON    UK  SPAWN MI1 incarnation 1: OS process 2487031, memory ceiling 512 MB
+QF XTP SESSION SERVICE READY carriers=udp listeners=1
+23:56:36.354 MU-MAN        Queue Fabric listener up for MI2 (XTP over UDP, route QX.GRID.MU-MAN.52712)
+23:56:36.358 MU-MAN    UK  SPAWN MI2 incarnation 1: OS process 2487038, memory ceiling 512 MB
+QF XTP SESSION SERVICE READY carriers=udp listeners=1
+23:56:36.368 MU-EDI        Queue Fabric listener up for MI3 (XTP over UDP, route QX.GRID.MU-EDI.58796)
+23:56:36.372 MU-EDI    UK  SPAWN MI3 incarnation 1: OS process 2487045, memory ceiling 512 MB
+QF XTP SESSION SERVICE READY carriers=udp listeners=1
+23:56:36.401 MU-NYC        Queue Fabric listener up for MI4 (XTP over UDP, route QX.GRID.MU-NYC.59357)
+23:56:36.405 MU-NYC    US  SPAWN MI4 incarnation 1: OS process 2487052, memory ceiling 512 MB
+QF XTP SESSION SERVED carrier=udp source=127.0.0.1:53198 request_bytes=7466 reply_bytes=1544 ms=75
+QF XTP SESSION SERVED carrier=udp source=127.0.0.1:49207 request_bytes=7466 reply_bytes=1544 ms=67
+QF XTP SESSION SERVED carrier=udp source=127.0.0.1:38484 request_bytes=7466 reply_bytes=1544 ms=163
+23:56:37.106 MI1       UK  PLATFORM LOCAL SLOTS 4/4 in this MI process; NewShell profile MI
+QF XTP SESSION SERVED carrier=udp source=127.0.0.1:47689 request_bytes=8792 reply_bytes=1526 ms=112
+23:56:37.148 MI2       UK  PLATFORM LOCAL SLOTS 4/4 in this MI process; NewShell profile MI
+QF XTP SESSION SERVED carrier=udp source=127.0.0.1:32923 request_bytes=8792 reply_bytes=1534 ms=84
+23:56:37.166 MI4       US  PLATFORM LOCAL SLOTS 4/4 in this MI process; NewShell profile MI
+QF XTP SESSION SERVED carrier=udp source=127.0.0.1:43635 request_bytes=8826 reply_bytes=1544 ms=79
+23:56:37.238 MI1       UK  PLATFORM READY platform=rexxos-mi-emulated version=1.0 slots=1 arch=x86_64 zone=UK site=uk-london contract=1
+QF XTP SESSION SERVED carrier=udp source=127.0.0.1:41499 request_bytes=7466 reply_bytes=1544 ms=121
+QF XTP SESSION SERVED carrier=udp source=127.0.0.1:48828 request_bytes=9530 reply_bytes=1544 ms=48
+23:56:37.263 MI2       UK  PLATFORM READY platform=rexxos-mi-emulated version=1.0 slots=1 arch=x86_64 zone=UK site=uk-manchester contract=1
+QF XTP SESSION SERVED carrier=udp source=127.0.0.1:51779 request_bytes=9594 reply_bytes=1544 ms=55
+QF XTP SESSION SERVED carrier=udp source=127.0.0.1:39543 request_bytes=9546 reply_bytes=1544 ms=51
+23:56:37.284 MI4       US  PLATFORM READY platform=rexxos-mi-emulated version=1.0 slots=1 arch=x86_64 zone=US site=us-newyork contract=1
+QF XTP SESSION SERVED carrier=udp source=127.0.0.1:59470 request_bytes=9826 reply_bytes=1544 ms=17
+23:56:37.327 MU-LON    UK  GRID PLATFORM node=MI1 platform=rexxos-mi-emulated version=1.0 slots=1 arch=x86_64 zone=UK site=uk-london
+QF XTP SESSION SERVED carrier=udp source=127.0.0.1:54612 request_bytes=9842 reply_bytes=1544 ms=8
+23:56:37.353 MU-NYC    US  GRID PLATFORM node=MI4 platform=rexxos-mi-emulated version=1.0 slots=1 arch=x86_64 zone=US site=us-newyork
+23:56:37.432 MU-MAN    UK  GRID PLATFORM node=MI2 platform=rexxos-mi-emulated version=1.0 slots=1 arch=x86_64 zone=UK site=uk-manchester
+23:56:37.447 MI3       UK  PLATFORM LOCAL SLOTS 4/4 in this MI process; NewShell profile MI
+QF XTP SESSION SERVED carrier=udp source=127.0.0.1:58206 request_bytes=9890 reply_bytes=1544 ms=108
+23:56:37.476 MI4       US  ALIVE at us-newyork in MU-NYC, incarnation 1, service address MI.MI4, crypto foreign.openssl.crypto
+23:56:37.477 MI1       UK  ALIVE at uk-london in MU-LON, incarnation 1, service address MI.MI1, crypto foreign.openssl.crypto
+QF XTP SESSION SERVED carrier=udp source=127.0.0.1:34724 request_bytes=8826 reply_bytes=1544 ms=111
+QF XTP SESSION SERVED carrier=udp source=127.0.0.1:48605 request_bytes=9370 reply_bytes=1544 ms=114
+QF XTP SESSION SERVED carrier=udp source=127.0.0.1:51496 request_bytes=9386 reply_bytes=1544 ms=85
+QF XTP SESSION SERVED carrier=udp source=127.0.0.1:49567 request_bytes=9434 reply_bytes=1544 ms=8
+23:56:37.536 MI2       UK  ALIVE at uk-manchester in MU-MAN, incarnation 1, service address MI.MI2, crypto foreign.openssl.crypto
+QF XTP SESSION SERVED carrier=udp source=127.0.0.1:58132 request_bytes=7466 reply_bytes=1544 ms=25
+QF XTP SESSION SERVED carrier=udp source=127.0.0.1:34082 request_bytes=9578 reply_bytes=1544 ms=25
+23:56:37.572 MI3       UK  PLATFORM READY platform=rexxos-mi-emulated version=1.0 slots=1 arch=x86_64 zone=UK site=uk-edinburgh contract=1
+QF XTP SESSION SERVED carrier=udp source=127.0.0.1:53045 request_bytes=7466 reply_bytes=1544 ms=64
+QF XTP SESSION SERVED carrier=udp source=127.0.0.1:39901 request_bytes=7466 reply_bytes=1544 ms=38
+23:56:37.714 MU-EDI    UK  GRID PLATFORM node=MI3 platform=rexxos-mi-emulated version=1.0 slots=1 arch=x86_64 zone=UK site=uk-edinburgh
+QF XTP SESSION SERVED carrier=udp source=127.0.0.1:45424 request_bytes=9874 reply_bytes=1544 ms=12
+QF XTP SESSION SERVED carrier=udp source=127.0.0.1:58154 request_bytes=9418 reply_bytes=1544 ms=7
+23:56:37.797 MI3       UK  ALIVE at uk-edinburgh in MU-EDI, incarnation 1, service address MI.MI3, crypto foreign.openssl.crypto
+QF XTP SESSION SERVED carrier=udp source=127.0.0.1:40546 request_bytes=7466 reply_bytes=1544 ms=12
+QF XTP SESSION SERVED carrier=udp source=127.0.0.1:41970 request_bytes=7466 reply_bytes=1544 ms=37
+QF XTP SESSION SERVED carrier=udp source=127.0.0.1:39542 request_bytes=7466 reply_bytes=1544 ms=28
+QF XTP SESSION SERVED carrier=udp source=127.0.0.1:59200 request_bytes=7466 reply_bytes=1544 ms=50
+QF XTP SESSION SERVED carrier=udp source=127.0.0.1:54113 request_bytes=7466 reply_bytes=1544 ms=40
+QF XTP SESSION SERVED carrier=udp source=127.0.0.1:44350 request_bytes=7466 reply_bytes=1544 ms=9
+QF XTP SESSION SERVED carrier=udp source=127.0.0.1:56708 request_bytes=7466 reply_bytes=1544 ms=9
+QF XTP SESSION SERVED carrier=udp source=127.0.0.1:48268 request_bytes=7466 reply_bytes=1544 ms=14
+QF XTP SESSION SERVED carrier=udp source=127.0.0.1:36254 request_bytes=7432 reply_bytes=1534 ms=126
+QF XTP SESSION SERVED carrier=udp source=127.0.0.1:37204 request_bytes=7466 reply_bytes=1544 ms=35
+QF XTP SESSION SERVED carrier=udp source=127.0.0.1:52607 request_bytes=7466 reply_bytes=1544 ms=29
+QF XTP SESSION SERVED carrier=udp source=127.0.0.1:47367 request_bytes=7466 reply_bytes=1544 ms=7
+QF XTP SESSION SERVED carrier=udp source=127.0.0.1:59908 request_bytes=7466 reply_bytes=1544 ms=9
+QF XTP SESSION SERVED carrier=udp source=127.0.0.1:60842 request_bytes=7500 reply_bytes=1562 ms=40
+QF XTP SESSION SERVED carrier=udp source=127.0.0.1:56382 request_bytes=7500 reply_bytes=1562 ms=12
+QF XTP SESSION SERVED carrier=udp source=127.0.0.1:54989 request_bytes=7466 reply_bytes=1544 ms=51
+QF XTP SESSION SERVED carrier=udp source=127.0.0.1:41954 request_bytes=7500 reply_bytes=1562 ms=39
+QF XTP SESSION SERVED carrier=udp source=127.0.0.1:40543 request_bytes=7500 reply_bytes=1562 ms=8
+QF XTP SESSION SERVED carrier=udp source=127.0.0.1:41101 request_bytes=7500 reply_bytes=1562 ms=7
+QF XTP SESSION SERVED carrier=udp source=127.0.0.1:39572 request_bytes=7500 reply_bytes=1562 ms=7
+QF XTP SESSION SERVED carrier=udp source=127.0.0.1:46216 request_bytes=7500 reply_bytes=1562 ms=11
+QF XTP SESSION SERVED carrier=udp source=127.0.0.1:34981 request_bytes=7466 reply_bytes=1544 ms=9
+QF XTP SESSION SERVED carrier=udp source=127.0.0.1:46568 request_bytes=7500 reply_bytes=1562 ms=11
+QF XTP SESSION SERVED carrier=udp source=127.0.0.1:39078 request_bytes=7466 reply_bytes=1552 ms=9
+QF XTP SESSION SERVED carrier=udp source=127.0.0.1:46523 request_bytes=7500 reply_bytes=1562 ms=11
+QF XTP SESSION SERVED carrier=udp source=127.0.0.1:57814 request_bytes=7500 reply_bytes=1562 ms=40
+QF XTP SESSION SERVED carrier=udp source=127.0.0.1:49447 request_bytes=7500 reply_bytes=1562 ms=9
+QF XTP SESSION SERVED carrier=udp source=127.0.0.1:46102 request_bytes=7500 reply_bytes=1562 ms=9
+QF XTP SESSION SERVED carrier=udp source=127.0.0.1:35075 request_bytes=7466 reply_bytes=1544 ms=35
+QF XTP SESSION SERVED carrier=udp source=127.0.0.1:40124 request_bytes=7500 reply_bytes=1562 ms=50
+QF XTP SESSION SERVED carrier=udp source=127.0.0.1:56063 request_bytes=7500 reply_bytes=1562 ms=20
+QF XTP SESSION SERVED carrier=udp source=127.0.0.1:35908 request_bytes=7500 reply_bytes=1562 ms=9
+23:56:42.407 CLI.SIPIN UK  SUBMIT service SipIntentFixture as UK-RESIDENT, name SVC.SIPINTENT, from uk-london, to placer MI1; 10 requests to follow
+QF XTP SESSION SERVED carrier=udp source=127.0.0.1:51549 request_bytes=8236 reply_bytes=1562 ms=15
+QF XTP SESSION SERVED carrier=udp source=127.0.0.1:36061 request_bytes=8252 reply_bytes=1562 ms=47
+QF XTP SESSION SERVED carrier=udp source=127.0.0.1:53903 request_bytes=7500 reply_bytes=1562 ms=13
+QF XTP SESSION SERVED carrier=udp source=127.0.0.1:55224 request_bytes=8172 reply_bytes=1562 ms=15
+QF XTP SESSION SERVED carrier=udp source=127.0.0.1:55217 request_bytes=31876 reply_bytes=1562 ms=26
+QF XTP SESSION SERVED carrier=udp source=127.0.0.1:42385 request_bytes=32052 reply_bytes=1562 ms=8
+QF XTP SESSION SERVED carrier=udp source=127.0.0.1:50126 request_bytes=7500 reply_bytes=1562 ms=11
+QF XTP SESSION SERVED carrier=udp source=127.0.0.1:36376 request_bytes=7500 reply_bytes=1562 ms=31
+23:56:43.044 MI2       UK  BACKUP  SIPINTENT.P1 UK-RESIDENT for MI1 at epoch 1, holding the service's journal and state, serving nothing
+QF XTP SESSION SERVED carrier=udp source=127.0.0.1:50235 request_bytes=9580 reply_bytes=1546 ms=74
+23:56:43.105 MI1       UK  PLACE SIPINTENT.P1 UK-RESIDENT live MI1 (uk-london) backup MI2 (uk-manchester)
+QF XTP SESSION SERVED carrier=udp source=127.0.0.1:38239 request_bytes=9084 reply_bytes=1554 ms=66
+QF XTP SESSION SERVED carrier=udp source=127.0.0.1:50610 request_bytes=7500 reply_bytes=1562 ms=6
+QF XTP SESSION SERVED carrier=udp source=127.0.0.1:48623 request_bytes=7932 reply_bytes=1562 ms=70
+QF XTP SESSION SERVED carrier=udp source=127.0.0.1:50699 request_bytes=7500 reply_bytes=1562 ms=34
+23:56:43.335 MI1       UK  SERVING SIPINTENT.P1 UK-RESIDENT (resident service: a request is journalled to the backup before its reply), backup MI2
+QF XTP SESSION SERVED carrier=udp source=127.0.0.1:35678 request_bytes=9740 reply_bytes=1562 ms=32
+QF XTP SESSION SERVED carrier=udp source=127.0.0.1:52276 request_bytes=18364 reply_bytes=1562 ms=8
+QF XTP SESSION SERVED carrier=udp source=127.0.0.1:50252 request_bytes=7500 reply_bytes=1562 ms=65
+QF XTP SESSION SERVED carrier=udp source=127.0.0.1:58319 request_bytes=8588 reply_bytes=1562 ms=31
+QF XTP SESSION SERVED carrier=udp source=127.0.0.1:42857 request_bytes=8780 reply_bytes=1562 ms=12
+QF XTP SESSION SERVED carrier=udp source=127.0.0.1:42514 request_bytes=7500 reply_bytes=1562 ms=9
+QF XTP SESSION SERVED carrier=udp source=127.0.0.1:40178 request_bytes=7500 reply_bytes=1562 ms=38
+QF XTP SESSION SERVED carrier=udp source=127.0.0.1:52389 request_bytes=8092 reply_bytes=1562 ms=7
+QF XTP SESSION SERVED carrier=udp source=127.0.0.1:59415 request_bytes=7500 reply_bytes=1562 ms=12
+QF XTP SESSION SERVED carrier=udp source=127.0.0.1:47522 request_bytes=9564 reply_bytes=1562 ms=8
+QF XTP SESSION SERVED carrier=udp source=127.0.0.1:57453 request_bytes=16892 reply_bytes=1562 ms=11
+QF XTP SESSION SERVED carrier=udp source=127.0.0.1:48808 request_bytes=8588 reply_bytes=1562 ms=17
+QF XTP SESSION SERVED carrier=udp source=127.0.0.1:50290 request_bytes=7500 reply_bytes=1562 ms=63
+QF XTP SESSION SERVED carrier=udp source=127.0.0.1:51747 request_bytes=7500 reply_bytes=1562 ms=53
+QF XTP SESSION SERVED carrier=udp source=127.0.0.1:39999 request_bytes=8780 reply_bytes=1562 ms=13
+QF XTP SESSION SERVED carrier=udp source=127.0.0.1:52116 request_bytes=7500 reply_bytes=1562 ms=12
+QF XTP SESSION SERVED carrier=udp source=127.0.0.1:45612 request_bytes=7500 reply_bytes=1562 ms=10
+QF XTP SESSION SERVED carrier=udp source=127.0.0.1:48615 request_bytes=8092 reply_bytes=1562 ms=12
+QF XTP SESSION SERVED carrier=udp source=127.0.0.1:38916 request_bytes=9068 reply_bytes=1562 ms=78
+QF XTP SESSION SERVED carrier=udp source=127.0.0.1:33373 request_bytes=8220 reply_bytes=1562 ms=6
+23:56:44.743 GRID          TRAP SIPINTENT.P1 call r2 phase executed in MI1: firing KILL SITE uk-london 8
+23:56:44.744 GRID      UK  KILL SITE uk-london (by trap): bulldozer through MU-LON: gone at once: MI1; 0 frame(s) in flight lost; no shutdown, no checkpoint, no flush
+QF XTP SESSION SERVED carrier=udp source=127.0.0.1:32986 request_bytes=7500 reply_bytes=1562 ms=12
+QF XTP SESSION SERVED carrier=udp source=127.0.0.1:48013 request_bytes=7500 reply_bytes=1562 ms=16
+QF XTP SESSION SERVICE STOPPED served=34 refused=0
+QF XTP SESSION SERVED carrier=udp source=127.0.0.1:39013 request_bytes=7500 reply_bytes=1546 ms=21
+QF XTP SESSION SERVED carrier=udp source=127.0.0.1:34277 request_bytes=7500 reply_bytes=1562 ms=59
+QF XTP SESSION SERVED carrier=udp source=127.0.0.1:43047 request_bytes=7500 reply_bytes=1562 ms=9
+QF XTP SESSION SERVED carrier=udp source=127.0.0.1:44195 request_bytes=7500 reply_bytes=1562 ms=8
+23:56:46.007 MU-NYC    US  REFUSED REQ SIPINTENT.P1 UK-RESIDENT from PROBE.MU-NYC (us-newyork, zone US): the caller is outside the zone
+QF XTP SESSION SERVED carrier=udp source=127.0.0.1:40567 request_bytes=7466 reply_bytes=1552 ms=74
+QF XTP SESSION SERVED carrier=udp source=127.0.0.1:50901 request_bytes=7466 reply_bytes=1552 ms=30
+QF XTP SESSION SERVED carrier=udp source=127.0.0.1:42492 request_bytes=7500 reply_bytes=1562 ms=19
+QF XTP SESSION SERVED carrier=udp source=127.0.0.1:34737 request_bytes=7500 reply_bytes=1562 ms=45
+QF XTP SESSION SERVED carrier=udp source=127.0.0.1:39253 request_bytes=7500 reply_bytes=1562 ms=10
+QF XTP SESSION SERVED carrier=udp source=127.0.0.1:42715 request_bytes=7500 reply_bytes=1562 ms=10
+QF XTP SESSION SERVED carrier=udp source=127.0.0.1:40336 request_bytes=7500 reply_bytes=1562 ms=73
+QF XTP SESSION SERVED carrier=udp source=127.0.0.1:37130 request_bytes=7500 reply_bytes=1562 ms=48
+QF XTP SESSION SERVED carrier=udp source=127.0.0.1:52211 request_bytes=7500 reply_bytes=1562 ms=50
+QF XTP SESSION SERVED carrier=udp source=127.0.0.1:49943 request_bytes=7500 reply_bytes=1562 ms=16
+QF XTP SESSION SERVED carrier=udp source=127.0.0.1:50417 request_bytes=7500 reply_bytes=1562 ms=59
+QF XTP SESSION SERVED carrier=udp source=127.0.0.1:39153 request_bytes=7500 reply_bytes=1554 ms=9
+QF XTP SESSION SERVED carrier=udp source=127.0.0.1:40502 request_bytes=7500 reply_bytes=1562 ms=18
+QF XTP SESSION SERVED carrier=udp source=127.0.0.1:40468 request_bytes=7500 reply_bytes=1562 ms=39
+QF XTP SESSION SERVED carrier=udp source=127.0.0.1:38420 request_bytes=7500 reply_bytes=1562 ms=7
+QF XTP SESSION SERVED carrier=udp source=127.0.0.1:41350 request_bytes=7466 reply_bytes=1544 ms=5
+QF XTP SESSION SERVED carrier=udp source=127.0.0.1:39254 request_bytes=7500 reply_bytes=1562 ms=37
+QF XTP SESSION SERVED carrier=udp source=127.0.0.1:39919 request_bytes=7500 reply_bytes=1562 ms=10
+QF XTP SESSION SERVED carrier=udp source=127.0.0.1:45178 request_bytes=7500 reply_bytes=1562 ms=46
+QF XTP SESSION SERVED carrier=udp source=127.0.0.1:57952 request_bytes=7500 reply_bytes=1562 ms=11
+QF XTP SESSION SERVED carrier=udp source=127.0.0.1:56956 request_bytes=7500 reply_bytes=1562 ms=9
+QF XTP SESSION SERVED carrier=udp source=127.0.0.1:42871 request_bytes=8412 reply_bytes=1562 ms=11
+23:56:50.236 MI3       UK  NO HEARTBEAT from MI1 for 5.5s: down
+23:56:50.255 MI4       US  NO HEARTBEAT from MI1 for 5.5s: down
+QF XTP SESSION SERVED carrier=udp source=127.0.0.1:39609 request_bytes=8412 reply_bytes=1562 ms=12
+QF XTP SESSION SERVED carrier=udp source=127.0.0.1:49557 request_bytes=7500 reply_bytes=1562 ms=7
+QF XTP SESSION SERVED carrier=udp source=127.0.0.1:56452 request_bytes=7500 reply_bytes=1562 ms=67
+QF XTP SESSION SERVED carrier=udp source=127.0.0.1:49189 request_bytes=7500 reply_bytes=1562 ms=76
+QF XTP SESSION SERVED carrier=udp source=127.0.0.1:53402 request_bytes=8412 reply_bytes=1562 ms=8
+23:56:50.479 MI2       UK  NO HEARTBEAT from MI1 for 5.5s: down
+QF XTP SESSION SERVED carrier=udp source=127.0.0.1:43224 request_bytes=8236 reply_bytes=1562 ms=39
+23:56:50.637 MI2       UK  PROMOTED: now RUNNING SIPINTENT.P1 at epoch 2 from committed step 1
+QF XTP SESSION SERVED carrier=udp source=127.0.0.1:45228 request_bytes=8908 reply_bytes=1562 ms=16
+QF XTP SESSION SERVED carrier=udp source=127.0.0.1:37801 request_bytes=10316 reply_bytes=1562 ms=7
+23:56:50.721 MI2       UK  UNCERTAIN SIPINTENT.P1 request r2: its intent is in the journal and its result is not; its external effect may or may not have happened and is not repeated
+QF XTP SESSION SERVED carrier=udp source=127.0.0.1:46616 request_bytes=8172 reply_bytes=1562 ms=41
+QF XTP SESSION SERVED carrier=udp source=127.0.0.1:34663 request_bytes=7500 reply_bytes=1562 ms=10
+QF XTP SESSION SERVED carrier=udp source=127.0.0.1:53195 request_bytes=9196 reply_bytes=1562 ms=7
+23:56:50.898 MI2       UK  SERVING SIPINTENT.P1 at epoch 2: SVC.SIPINTENT is here now, 1 requests in the journal
+QF XTP SESSION SERVED carrier=udp source=127.0.0.1:39687 request_bytes=8252 reply_bytes=1562 ms=8
+QF XTP SESSION SERVED carrier=udp source=127.0.0.1:55972 request_bytes=7500 reply_bytes=1562 ms=22
+QF XTP SESSION SERVED carrier=udp source=127.0.0.1:60611 request_bytes=7466 reply_bytes=1552 ms=15
+QF XTP SESSION SERVED carrier=udp source=127.0.0.1:46563 request_bytes=31716 reply_bytes=1562 ms=26
+QF XTP SESSION SERVED carrier=udp source=127.0.0.1:50909 request_bytes=19100 reply_bytes=1562 ms=51
+QF XTP SESSION SERVED carrier=udp source=127.0.0.1:49435 request_bytes=9580 reply_bytes=1562 ms=19
+23:56:51.370 MI3       UK  BACKUP  SIPINTENT.P1 UK-RESIDENT for MI2 at epoch 2, holding the service's journal and state, serving nothing
+23:56:51.380 MI2       UK  NEW BACKUP for SIPINTENT.P1 on MI3 (uk-edinburgh), baseline sent at step 1
+QF XTP SESSION SERVED carrier=udp source=127.0.0.1:39787 request_bytes=9020 reply_bytes=1562 ms=19
+QF XTP SESSION SERVED carrier=udp source=127.0.0.1:59760 request_bytes=7500 reply_bytes=1562 ms=38
+QF XTP SESSION SERVED carrier=udp source=127.0.0.1:42680 request_bytes=7500 reply_bytes=1562 ms=11
+QF XTP SESSION SERVED carrier=udp source=127.0.0.1:39792 request_bytes=8732 reply_bytes=1562 ms=31
+QF XTP SESSION SERVED carrier=udp source=127.0.0.1:39854 request_bytes=7500 reply_bytes=1562 ms=32
+QF XTP SESSION SERVED carrier=udp source=127.0.0.1:56057 request_bytes=8860 reply_bytes=1562 ms=9
+23:56:51.750 MI3       UK  <- BASELINE SIPINTENT.P1 from MI2, state at step 1, backup is up
+QF XTP SESSION SERVED carrier=udp source=127.0.0.1:35497 request_bytes=8636 reply_bytes=1562 ms=38
+23:56:51.806 MI2       UK  PAIRED SIPINTENT.P1 with backup MI3 (uk-edinburgh)
+23:56:52.002 GRID          DIAG forward:MI1=0.2s forward:MI2=0.0s forward:MI3=0.0s forward:MI4=0.0s pump:MU-EDI=0.0s pump:MU-MAN=0.0s pump:MU-NYC=0.0s ticker=0.0s queued: sent=73
+23:56:52.009 GRID      UK  REVIVE SITE uk-london (by rebuild): rebuilt empty: MU-LON
+QF XTP SESSION SERVICE READY carriers=udp listeners=1
+23:56:52.028 MU-LON        Queue Fabric listener up for MI1 (XTP over UDP, route QX.GRID.MU-LON.53949)
+23:56:52.031 MU-LON    UK  SPAWN MI1 incarnation 2: OS process 2487309, memory ceiling 512 MB
+23:56:52.032 MU-LON    UK  REVIVE MI1 (site rebuilt): a new incarnation 2, empty
+QF XTP SESSION SERVED carrier=udp source=127.0.0.1:41722 request_bytes=7500 reply_bytes=1562 ms=77
+QF XTP SESSION SERVED carrier=udp source=127.0.0.1:34123 request_bytes=7500 reply_bytes=1562 ms=52
+QF XTP SESSION SERVED carrier=udp source=127.0.0.1:49525 request_bytes=7500 reply_bytes=1562 ms=7
+QF XTP SESSION SERVED carrier=udp source=127.0.0.1:54195 request_bytes=7466 reply_bytes=1544 ms=9
+QF XTP SESSION SERVED carrier=udp source=127.0.0.1:54378 request_bytes=8826 reply_bytes=1544 ms=7
+23:56:52.685 MI1       UK  PLATFORM LOCAL SLOTS 4/4 in this MI process; NewShell profile MI
+QF XTP SESSION SERVED carrier=udp source=127.0.0.1:45009 request_bytes=9530 reply_bytes=1544 ms=57
+23:56:52.801 MI1       UK  PLATFORM READY platform=rexxos-mi-emulated version=1.0 slots=1 arch=x86_64 zone=UK site=uk-london contract=1
+QF XTP SESSION SERVED carrier=udp source=127.0.0.1:42462 request_bytes=7500 reply_bytes=1562 ms=30
+QF XTP SESSION SERVED carrier=udp source=127.0.0.1:45391 request_bytes=7500 reply_bytes=1562 ms=32
+QF XTP SESSION SERVED carrier=udp source=127.0.0.1:42707 request_bytes=7500 reply_bytes=1562 ms=22
+23:56:52.866 MU-LON    UK  GRID PLATFORM node=MI1 platform=rexxos-mi-emulated version=1.0 slots=1 arch=x86_64 zone=UK site=uk-london
+QF XTP SESSION SERVED carrier=udp source=127.0.0.1:45865 request_bytes=9826 reply_bytes=1544 ms=24
+QF XTP SESSION SERVED carrier=udp source=127.0.0.1:53493 request_bytes=9370 reply_bytes=1544 ms=8
+23:56:52.898 MI1       UK  ALIVE at uk-london in MU-LON, incarnation 2, service address MI.MI1, crypto foreign.openssl.crypto
+QF XTP SESSION SERVED carrier=udp source=127.0.0.1:53625 request_bytes=9258 reply_bytes=1544 ms=7
+23:56:52.919 MI1       UK  QUORUM LOST: sees 0 of 0 MUs (a majority is 1); live parts hold, no new backup, no takeover
+QF XTP SESSION SERVED carrier=udp source=127.0.0.1:37256 request_bytes=7466 reply_bytes=1544 ms=8
+QF XTP SESSION SERVED carrier=udp source=127.0.0.1:53297 request_bytes=9420 reply_bytes=1562 ms=7
+23:56:53.255 CLI.SIPIN UK  REPLY SIPINTENT r2: UNCERTAIN from MI2 epoch 2 (from the journal)
+23:56:53.256 CLI.SIPIN UK  RECOVERED SIPINTENT on MI2 at request r2: the client waited 9.3 s, no operator
+23:56:53.271 MI1       UK  QUORUM BACK: sees 5 of 5 MUs
+QF XTP SESSION SERVED carrier=udp source=127.0.0.1:58085 request_bytes=8250 reply_bytes=1544 ms=34
+23:56:53.294 MI4       US  SEES MI1 again
+QF XTP SESSION SERVED carrier=udp source=127.0.0.1:52487 request_bytes=8060 reply_bytes=1562 ms=42
+23:56:53.387 MI2       UK  DUPLICATE SIPINTENT.P1 request r2 from CLI.SIPINTENT: answered from the journal, not run again
+23:56:53.403 MI3       UK  SEES MI1 again
+QF XTP SESSION SERVED carrier=udp source=127.0.0.1:46833 request_bytes=8060 reply_bytes=1562 ms=100
+QF XTP SESSION SERVED carrier=udp source=127.0.0.1:39349 request_bytes=9340 reply_bytes=1562 ms=72
+QF XTP SESSION SERVED carrier=udp source=127.0.0.1:36962 request_bytes=7500 reply_bytes=1562 ms=61
+QF XTP SESSION SERVED carrier=udp source=127.0.0.1:48115 request_bytes=7500 reply_bytes=1562 ms=10
+QF XTP SESSION SERVED carrier=udp source=127.0.0.1:33628 request_bytes=7500 reply_bytes=1562 ms=12
+QF XTP SESSION SERVED carrier=udp source=127.0.0.1:35700 request_bytes=18332 reply_bytes=1562 ms=11
+QF XTP SESSION SERVED carrier=udp source=127.0.0.1:53718 request_bytes=8060 reply_bytes=1562 ms=38
+23:56:53.773 MI2       UK  SEES MI1 again
+QF XTP SESSION SERVED carrier=udp source=127.0.0.1:36414 request_bytes=7466 reply_bytes=1544 ms=14
+QF XTP SESSION SERVED carrier=udp source=127.0.0.1:41779 request_bytes=8588 reply_bytes=1562 ms=7
+QF XTP SESSION SERVED carrier=udp source=127.0.0.1:43272 request_bytes=8780 reply_bytes=1562 ms=19
+QF XTP SESSION SERVED carrier=udp source=127.0.0.1:45416 request_bytes=8092 reply_bytes=1554 ms=63
+QF XTP SESSION SERVED carrier=udp source=127.0.0.1:57745 request_bytes=7500 reply_bytes=1554 ms=40
+QF XTP SESSION SERVED carrier=udp source=127.0.0.1:38088 request_bytes=9514 reply_bytes=1552 ms=20
+QF XTP SESSION SERVED carrier=udp source=127.0.0.1:35818 request_bytes=7466 reply_bytes=1552 ms=17
+QF XTP SESSION SERVED carrier=udp source=127.0.0.1:54767 request_bytes=7500 reply_bytes=1562 ms=16
+QF XTP SESSION SERVED carrier=udp source=127.0.0.1:47448 request_bytes=18684 reply_bytes=1562 ms=29
+QF XTP SESSION SERVED carrier=udp source=127.0.0.1:46314 request_bytes=7500 reply_bytes=1562 ms=28
+QF XTP SESSION SERVED carrier=udp source=127.0.0.1:39578 request_bytes=8588 reply_bytes=1562 ms=9
+QF XTP SESSION SERVED carrier=udp source=127.0.0.1:59883 request_bytes=7500 reply_bytes=1562 ms=6
+QF XTP SESSION SERVED carrier=udp source=127.0.0.1:51502 request_bytes=8780 reply_bytes=1562 ms=7
+QF XTP SESSION SERVED carrier=udp source=127.0.0.1:49060 request_bytes=8092 reply_bytes=1562 ms=8
+QF XTP SESSION SERVED carrier=udp source=127.0.0.1:37961 request_bytes=7500 reply_bytes=1562 ms=9
+QF XTP SESSION SERVED carrier=udp source=127.0.0.1:33265 request_bytes=9660 reply_bytes=1562 ms=13
+QF XTP SESSION SERVED carrier=udp source=127.0.0.1:59850 request_bytes=7500 reply_bytes=1562 ms=29
+QF XTP SESSION SERVED carrier=udp source=127.0.0.1:53520 request_bytes=7500 reply_bytes=1562 ms=12
+QF XTP SESSION SERVED carrier=udp source=127.0.0.1:60098 request_bytes=18588 reply_bytes=1562 ms=14
+QF XTP SESSION SERVED carrier=udp source=127.0.0.1:39726 request_bytes=7500 reply_bytes=1562 ms=76
+QF XTP SESSION SERVED carrier=udp source=127.0.0.1:40417 request_bytes=8588 reply_bytes=1562 ms=12
+QF XTP SESSION SERVED carrier=udp source=127.0.0.1:42474 request_bytes=7500 reply_bytes=1562 ms=10
+QF XTP SESSION SERVED carrier=udp source=127.0.0.1:56396 request_bytes=8780 reply_bytes=1562 ms=17
+QF XTP SESSION SERVED carrier=udp source=127.0.0.1:54388 request_bytes=7500 reply_bytes=1562 ms=63
+QF XTP SESSION SERVED carrier=udp source=127.0.0.1:51214 request_bytes=7500 reply_bytes=1562 ms=19
+QF XTP SESSION SERVED carrier=udp source=127.0.0.1:55103 request_bytes=8092 reply_bytes=1562 ms=10
+QF XTP SESSION SERVED carrier=udp source=127.0.0.1:50073 request_bytes=9564 reply_bytes=1562 ms=14
+QF XTP SESSION SERVED carrier=udp source=127.0.0.1:44317 request_bytes=7500 reply_bytes=1562 ms=9
+QF XTP SESSION SERVED carrier=udp source=127.0.0.1:48314 request_bytes=16892 reply_bytes=1562 ms=62
+QF XTP SESSION SERVED carrier=udp source=127.0.0.1:49145 request_bytes=7500 reply_bytes=1562 ms=82
+QF XTP SESSION SERVED carrier=udp source=127.0.0.1:43463 request_bytes=7500 reply_bytes=1562 ms=24
+QF XTP SESSION SERVED carrier=udp source=127.0.0.1:53846 request_bytes=7500 reply_bytes=1562 ms=12
+QF XTP SESSION SERVED carrier=udp source=127.0.0.1:42945 request_bytes=8588 reply_bytes=1562 ms=41
+QF XTP SESSION SERVED carrier=udp source=127.0.0.1:59893 request_bytes=7500 reply_bytes=1562 ms=13
+QF XTP SESSION SERVED carrier=udp source=127.0.0.1:58719 request_bytes=8780 reply_bytes=1562 ms=7
+QF XTP SESSION SERVED carrier=udp source=127.0.0.1:44444 request_bytes=8092 reply_bytes=1562 ms=59
+QF XTP SESSION SERVED carrier=udp source=127.0.0.1:42621 request_bytes=9068 reply_bytes=1562 ms=11
+QF XTP SESSION SERVED carrier=udp source=127.0.0.1:35824 request_bytes=7500 reply_bytes=1562 ms=25
+QF XTP SESSION SERVED carrier=udp source=127.0.0.1:42616 request_bytes=7500 reply_bytes=1562 ms=28
+QF XTP SESSION SERVED carrier=udp source=127.0.0.1:55269 request_bytes=18812 reply_bytes=1562 ms=27
+QF XTP SESSION SERVED carrier=udp source=127.0.0.1:48746 request_bytes=8588 reply_bytes=1562 ms=64
+QF XTP SESSION SERVED carrier=udp source=127.0.0.1:42208 request_bytes=7500 reply_bytes=1562 ms=75
+QF XTP SESSION SERVED carrier=udp source=127.0.0.1:58214 request_bytes=7500 reply_bytes=1562 ms=45
+QF XTP SESSION SERVED carrier=udp source=127.0.0.1:59518 request_bytes=8780 reply_bytes=1546 ms=9
+QF XTP SESSION SERVED carrier=udp source=127.0.0.1:48627 request_bytes=8058 reply_bytes=1552 ms=74
+QF XTP SESSION SERVED carrier=udp source=127.0.0.1:42302 request_bytes=9628 reply_bytes=1562 ms=9
+QF XTP SESSION SERVED carrier=udp source=127.0.0.1:42392 request_bytes=7500 reply_bytes=1562 ms=22
+QF XTP SESSION SERVED carrier=udp source=127.0.0.1:49963 request_bytes=9628 reply_bytes=1562 ms=41
+QF XTP SESSION SERVED carrier=udp source=127.0.0.1:56694 request_bytes=7500 reply_bytes=1562 ms=37
+QF XTP SESSION SERVED carrier=udp source=127.0.0.1:37371 request_bytes=9340 reply_bytes=1562 ms=9
+23:56:57.416 MI2       UK  DUPLICATE SIPINTENT.P1 request r6 from CLI.SIPINTENT: answered from the journal, not run again
+QF XTP SESSION SERVED carrier=udp source=127.0.0.1:50120 request_bytes=18588 reply_bytes=1562 ms=43
+QF XTP SESSION SERVED carrier=udp source=127.0.0.1:59087 request_bytes=7500 reply_bytes=1562 ms=7
+QF XTP SESSION SERVED carrier=udp source=127.0.0.1:44861 request_bytes=7500 reply_bytes=1562 ms=23
+QF XTP SESSION SERVED carrier=udp source=127.0.0.1:53505 request_bytes=8588 reply_bytes=1562 ms=20
+QF XTP SESSION SERVED carrier=udp source=127.0.0.1:38854 request_bytes=8780 reply_bytes=1562 ms=11
+QF XTP SESSION SERVED carrier=udp source=127.0.0.1:42846 request_bytes=8092 reply_bytes=1562 ms=10
+QF XTP SESSION SERVED carrier=udp source=127.0.0.1:33246 request_bytes=8236 reply_bytes=1562 ms=11
+23:56:57.918 GRID          TRAP SIPINTENT.P1 call r7 phase committed in MI2: firing KILL MI2
+23:56:57.919 MU-MAN    UK  KILL MI2 (by trap): process gone, no warning
+QF XTP SESSION SERVED carrier=udp source=127.0.0.1:32784 request_bytes=7500 reply_bytes=1562 ms=35
+QF XTP SESSION SERVED carrier=udp source=127.0.0.1:40583 request_bytes=7500 reply_bytes=1562 ms=86
+QF XTP SESSION SERVED carrier=udp source=127.0.0.1:53121 request_bytes=7466 reply_bytes=1552 ms=63
+QF XTP SESSION SERVED carrier=udp source=127.0.0.1:49144 request_bytes=7500 reply_bytes=1562 ms=8
+QF XTP SESSION SERVED carrier=udp source=127.0.0.1:40984 request_bytes=7500 reply_bytes=1562 ms=9
+QF XTP SESSION SERVED carrier=udp source=127.0.0.1:46523 request_bytes=7500 reply_bytes=1562 ms=9
+QF XTP SESSION SERVED carrier=udp source=127.0.0.1:59751 request_bytes=7466 reply_bytes=1552 ms=51
+QF XTP SESSION SERVED carrier=udp source=127.0.0.1:48458 request_bytes=7500 reply_bytes=1562 ms=9
+QF XTP SESSION SERVED carrier=udp source=127.0.0.1:47063 request_bytes=7500 reply_bytes=1562 ms=8
+QF XTP SESSION SERVED carrier=udp source=127.0.0.1:34903 request_bytes=7500 reply_bytes=1562 ms=22
+QF XTP SESSION SERVED carrier=udp source=127.0.0.1:36693 request_bytes=7500 reply_bytes=1562 ms=37
+QF XTP SESSION SERVED carrier=udp source=127.0.0.1:34955 request_bytes=7500 reply_bytes=1562 ms=18
+QF XTP SESSION SERVED carrier=udp source=127.0.0.1:60517 request_bytes=7500 reply_bytes=1562 ms=10
+QF XTP SESSION SERVED carrier=udp source=127.0.0.1:34565 request_bytes=7500 reply_bytes=1562 ms=9
+QF XTP SESSION SERVED carrier=udp source=127.0.0.1:51562 request_bytes=7500 reply_bytes=1562 ms=17
+QF XTP SESSION SERVED carrier=udp source=127.0.0.1:54107 request_bytes=7500 reply_bytes=1562 ms=13
+QF XTP SESSION SERVED carrier=udp source=127.0.0.1:54222 request_bytes=7500 reply_bytes=1554 ms=117
+QF XTP SESSION SERVED carrier=udp source=127.0.0.1:37884 request_bytes=7500 reply_bytes=1562 ms=66
+QF XTP SESSION SERVED carrier=udp source=127.0.0.1:51568 request_bytes=7500 reply_bytes=1562 ms=11
+QF XTP SESSION SERVED carrier=udp source=127.0.0.1:59363 request_bytes=7500 reply_bytes=1562 ms=24
+QF XTP SESSION SERVED carrier=udp source=127.0.0.1:51319 request_bytes=7500 reply_bytes=1562 ms=47
+23:57:02.005 GRID          DIAG forward:MI1=0.0s forward:MI2=0.1s forward:MI3=0.0s forward:MI4=0.0s pump:MU-EDI=0.0s pump:MU-LON=0.0s pump:MU-MAN=0.0s pump:MU-NYC=0.0s ticker=0.0s queued: sent=134
+QF XTP SESSION SERVED carrier=udp source=127.0.0.1:60516 request_bytes=7500 reply_bytes=1554 ms=145
+QF XTP SESSION SERVED carrier=udp source=127.0.0.1:40944 request_bytes=7500 reply_bytes=1562 ms=8
+QF XTP SESSION SERVED carrier=udp source=127.0.0.1:44055 request_bytes=7500 reply_bytes=1562 ms=7
+QF XTP SESSION SERVED carrier=udp source=127.0.0.1:38419 request_bytes=7500 reply_bytes=1562 ms=9
+QF XTP SESSION SERVED carrier=udp source=127.0.0.1:58270 request_bytes=7500 reply_bytes=1562 ms=10
+QF XTP SESSION SERVED carrier=udp source=127.0.0.1:35789 request_bytes=7466 reply_bytes=1552 ms=16
+QF XTP SESSION SERVED carrier=udp source=127.0.0.1:57724 request_bytes=8412 reply_bytes=1562 ms=11
+23:57:03.180 MI1       UK  NO HEARTBEAT from MI2 for 5.4s: down
+QF XTP SESSION SERVED carrier=udp source=127.0.0.1:52260 request_bytes=8412 reply_bytes=1562 ms=10
+23:57:03.229 MI4       US  NO HEARTBEAT from MI2 for 5.4s: down
+QF XTP SESSION SERVED carrier=udp source=127.0.0.1:51817 request_bytes=7500 reply_bytes=1562 ms=21
+23:57:03.426 MI3       UK  NO HEARTBEAT from MI2 for 5.4s: down
+QF XTP SESSION SERVED carrier=udp source=127.0.0.1:44790 request_bytes=8412 reply_bytes=1562 ms=63
+QF XTP SESSION SERVED carrier=udp source=127.0.0.1:55275 request_bytes=7500 reply_bytes=1562 ms=35
+QF XTP SESSION SERVED carrier=udp source=127.0.0.1:49497 request_bytes=8236 reply_bytes=1562 ms=12
+QF XTP SESSION SERVED carrier=udp source=127.0.0.1:37988 request_bytes=8908 reply_bytes=1562 ms=9
+23:57:03.573 MI3       UK  PROMOTED: now RUNNING SIPINTENT.P1 at epoch 3 from committed step 6
+QF XTP SESSION SERVED carrier=udp source=127.0.0.1:47143 request_bytes=7500 reply_bytes=1562 ms=8
+QF XTP SESSION SERVED carrier=udp source=127.0.0.1:50836 request_bytes=8172 reply_bytes=1562 ms=10
+QF XTP SESSION SERVED carrier=udp source=127.0.0.1:58432 request_bytes=9196 reply_bytes=1562 ms=9
+23:57:03.779 MI3       UK  SERVING SIPINTENT.P1 at epoch 3: SVC.SIPINTENT is here now, 6 requests in the journal
+QF XTP SESSION SERVED carrier=udp source=127.0.0.1:34619 request_bytes=8252 reply_bytes=1562 ms=14
+QF XTP SESSION SERVED carrier=udp source=127.0.0.1:38712 request_bytes=31716 reply_bytes=1562 ms=35
+QF XTP SESSION SERVED carrier=udp source=127.0.0.1:45574 request_bytes=7500 reply_bytes=1562 ms=30
+QF XTP SESSION SERVED carrier=udp source=127.0.0.1:52894 request_bytes=7500 reply_bytes=1554 ms=82
+QF XTP SESSION SERVED carrier=udp source=127.0.0.1:43589 request_bytes=22712 reply_bytes=1534 ms=71
+23:57:04.149 MI1       UK  BACKUP  SIPINTENT.P1 UK-RESIDENT for MI3 at epoch 3, holding the service's journal and state, serving nothing
+QF XTP SESSION SERVED carrier=udp source=127.0.0.1:43371 request_bytes=9546 reply_bytes=1552 ms=71
+QF XTP SESSION SERVED carrier=udp source=127.0.0.1:38370 request_bytes=8972 reply_bytes=1562 ms=7
+23:57:04.230 MI3       UK  NEW BACKUP for SIPINTENT.P1 on MI1 (uk-london), baseline sent at step 6
+QF XTP SESSION SERVED carrier=udp source=127.0.0.1:43440 request_bytes=8732 reply_bytes=1562 ms=10
+QF XTP SESSION SERVED carrier=udp source=127.0.0.1:36872 request_bytes=7500 reply_bytes=1562 ms=12
+QF XTP SESSION SERVED carrier=udp source=127.0.0.1:60500 request_bytes=8860 reply_bytes=1562 ms=7
+23:57:04.379 MI1       UK  <- BASELINE SIPINTENT.P1 from MI3, state at step 6, backup is up
+QF XTP SESSION SERVED carrier=udp source=127.0.0.1:48373 request_bytes=8588 reply_bytes=1562 ms=7
+23:57:04.456 MI3       UK  PAIRED SIPINTENT.P1 with backup MI1 (uk-london)
+QF XTP SESSION SERVED carrier=udp source=127.0.0.1:37655 request_bytes=7500 reply_bytes=1562 ms=45
+QF XTP SESSION SERVED carrier=udp source=127.0.0.1:46642 request_bytes=7500 reply_bytes=1562 ms=9
+QF XTP SESSION SERVED carrier=udp source=127.0.0.1:35115 request_bytes=7500 reply_bytes=1562 ms=17
+QF XTP SESSION SERVED carrier=udp source=127.0.0.1:54660 request_bytes=7500 reply_bytes=1562 ms=79
+QF XTP SESSION SERVED carrier=udp source=127.0.0.1:43124 request_bytes=7500 reply_bytes=1562 ms=45
+QF XTP SESSION SERVED carrier=udp source=127.0.0.1:36117 request_bytes=9548 reply_bytes=1562 ms=48
+23:57:05.277 CLI.SIPIN UK  REPLY SIPINTENT r7: finish b FINISHED from MI3 epoch 3 (from the journal)
+23:57:05.279 CLI.SIPIN UK  RECOVERED SIPINTENT on MI3 at request r7: the client waited 8.0 s, no operator
+QF XTP SESSION SERVED carrier=udp source=127.0.0.1:51925 request_bytes=9340 reply_bytes=1562 ms=8
+23:57:05.409 MI3       UK  DUPLICATE SIPINTENT.P1 request r7 from CLI.SIPINTENT: answered from the journal, not run again
+QF XTP SESSION SERVED carrier=udp source=127.0.0.1:59226 request_bytes=18588 reply_bytes=1562 ms=13
+QF XTP SESSION SERVED carrier=udp source=127.0.0.1:59388 request_bytes=7500 reply_bytes=1562 ms=52
+QF XTP SESSION SERVED carrier=udp source=127.0.0.1:35151 request_bytes=8588 reply_bytes=1562 ms=82
+QF XTP SESSION SERVED carrier=udp source=127.0.0.1:51380 request_bytes=8780 reply_bytes=1562 ms=13
+QF XTP SESSION SERVED carrier=udp source=127.0.0.1:40277 request_bytes=7500 reply_bytes=1562 ms=18
+QF XTP SESSION SERVED carrier=udp source=127.0.0.1:46848 request_bytes=8092 reply_bytes=1562 ms=10
+QF XTP SESSION SERVED carrier=udp source=127.0.0.1:52488 request_bytes=7500 reply_bytes=1562 ms=58
+QF XTP SESSION SERVED carrier=udp source=127.0.0.1:51716 request_bytes=9548 reply_bytes=1562 ms=9
+QF XTP SESSION SERVED carrier=udp source=127.0.0.1:57432 request_bytes=16924 reply_bytes=1562 ms=45
+QF XTP SESSION SERVED carrier=udp source=127.0.0.1:56990 request_bytes=7500 reply_bytes=1562 ms=7
+QF XTP SESSION SERVED carrier=udp source=127.0.0.1:50686 request_bytes=7500 reply_bytes=1562 ms=8
+QF XTP SESSION SERVED carrier=udp source=127.0.0.1:33691 request_bytes=8604 reply_bytes=1562 ms=7
+QF XTP SESSION SERVED carrier=udp source=127.0.0.1:49093 request_bytes=8796 reply_bytes=1562 ms=7
+QF XTP SESSION SERVED carrier=udp source=127.0.0.1:37883 request_bytes=8108 reply_bytes=1562 ms=9
+QF XTP SESSION SERVED carrier=udp source=127.0.0.1:34725 request_bytes=7500 reply_bytes=1562 ms=9
+QF XTP SESSION SERVED carrier=udp source=127.0.0.1:51625 request_bytes=18764 reply_bytes=1562 ms=13
+QF XTP SESSION SERVED carrier=udp source=127.0.0.1:55149 request_bytes=8604 reply_bytes=1562 ms=10
+QF XTP SESSION SERVED carrier=udp source=127.0.0.1:51400 request_bytes=7500 reply_bytes=1562 ms=13
+QF XTP SESSION SERVED carrier=udp source=127.0.0.1:53946 request_bytes=7500 reply_bytes=1562 ms=104
+QF XTP SESSION SERVED carrier=udp source=127.0.0.1:34377 request_bytes=8796 reply_bytes=1554 ms=81
+QF XTP SESSION SERVED carrier=udp source=127.0.0.1:34181 request_bytes=8108 reply_bytes=1562 ms=39
+QF XTP SESSION SERVED carrier=udp source=127.0.0.1:55525 request_bytes=7500 reply_bytes=1562 ms=18
+QF XTP SESSION SERVED carrier=udp source=127.0.0.1:32855 request_bytes=9612 reply_bytes=1562 ms=10
+QF XTP SESSION SERVED carrier=udp source=127.0.0.1:45016 request_bytes=9612 reply_bytes=1562 ms=16
+QF XTP SESSION SERVED carrier=udp source=127.0.0.1:58985 request_bytes=9340 reply_bytes=1562 ms=49
+23:57:07.458 MI3       UK  DUPLICATE SIPINTENT.P1 request r9 from CLI.SIPINTENT: answered from the journal, not run again
+QF XTP SESSION SERVED carrier=udp source=127.0.0.1:37699 request_bytes=7500 reply_bytes=1562 ms=9
+QF XTP SESSION SERVED carrier=udp source=127.0.0.1:39241 request_bytes=7500 reply_bytes=1562 ms=18
+QF XTP SESSION SERVED carrier=udp source=127.0.0.1:51246 request_bytes=18748 reply_bytes=1562 ms=19
+QF XTP SESSION SERVED carrier=udp source=127.0.0.1:50851 request_bytes=7500 reply_bytes=1562 ms=11
+QF XTP SESSION SERVED carrier=udp source=127.0.0.1:52787 request_bytes=8604 reply_bytes=1562 ms=20
+QF XTP SESSION SERVED carrier=udp source=127.0.0.1:43272 request_bytes=8796 reply_bytes=1562 ms=19
+QF XTP SESSION SERVED carrier=udp source=127.0.0.1:36036 request_bytes=8108 reply_bytes=1554 ms=28
+QF XTP SESSION SERVED carrier=udp source=127.0.0.1:37853 request_bytes=9612 reply_bytes=1562 ms=13
+QF XTP SESSION SERVED carrier=udp source=127.0.0.1:34837 request_bytes=7500 reply_bytes=1562 ms=10
+QF XTP SESSION SERVED carrier=udp source=127.0.0.1:53584 request_bytes=7500 reply_bytes=1562 ms=13
+QF XTP SESSION SERVED carrier=udp source=127.0.0.1:57354 request_bytes=7500 reply_bytes=1562 ms=9
+QF XTP SESSION SERVED carrier=udp source=127.0.0.1:35849 request_bytes=7500 reply_bytes=1562 ms=44
+QF XTP SESSION SERVED carrier=udp source=127.0.0.1:49464 request_bytes=7500 reply_bytes=1562 ms=10
+QF XTP SESSION SERVED carrier=udp source=127.0.0.1:55600 request_bytes=7500 reply_bytes=1562 ms=52
+QF XTP SESSION SERVED carrier=udp source=127.0.0.1:45617 request_bytes=7500 reply_bytes=1562 ms=13
+QF XTP SESSION SERVED carrier=udp source=127.0.0.1:51955 request_bytes=7500 reply_bytes=1562 ms=40
+QF XTP SESSION SERVED carrier=udp source=127.0.0.1:37627 request_bytes=7500 reply_bytes=1562 ms=14
+23:57:09.681 GRID          SERVICE SIPINTENT: 10 requests; replies wrong 0, state after a reply wrong 0, UNCERTAIN 1, external effects 2 seen, missing 0, done twice 0
+23:57:09.681 GRID          PASS SIPINTENT UK-RESIDENT service: 10 requests answered in order, each reply and the state after it equal to the reference; 1 UNCERTAIN, not repeated; no external effect twice; the client waited 9.3 s,8.0 s
+23:57:09.682 GRID          AUDIT MI1 (uk-london, zone UK) was given: SIPINTENT=UK-RESIDENT SIPINTENT.P1=UK-RESIDENT
+23:57:09.682 GRID          AUDIT MI2 (uk-manchester, zone UK) was given: SIPINTENT.P1=UK-RESIDENT
+23:57:09.683 GRID          AUDIT MI3 (uk-edinburgh, zone UK) was given: SIPINTENT.P1=UK-RESIDENT
+23:57:09.686 GRID          AUDIT MI4 (us-newyork, zone US) was given: 
+23:57:09.686 GRID          AUDIT UK-RESIDENT items on non-UK MIs: 0; residency refusals at the hub: 1
+23:57:09.687 GRID          AUDIT labelled items on MIs outside their label's zones: 0
+23:57:09.687 GRID          AUDIT PLATFORMS: MIs declared 4; rexxos-mi-emulated 1.0 x4; refused: 0; MIs up without a declaration: 0
+23:57:09.689 GRID          AUDIT CARRIER: messages the genuine grid's sender refuses (XTP_FRAME_TOO_LARGE): 0; sent here in pieces: 0; refused here: 0; largest: 0 encoded bytes
+23:57:09.690 GRID          AUDIT SPLIT: commits at an epoch older than one already committed: 0
+QF XTP SESSION SERVICE STOPPED served=97 refused=0
+QF XTP SESSION SERVICE STOPPED served=62 refused=0
+QF XTP SESSION SERVICE STOPPED served=43 refused=0
+QF XTP SESSION SERVICE STOPPED served=81 refused=0
+EXPECT ok       UNCERTAIN SIPINTENT.P1 request r2
+EXPECT ok       REPLY SIPINTENT r2: UNCERTAIN
+EXPECT ok       DUPLICATE SIPINTENT.P1 request r7
+EXPECT ok       PASS SIPINTENT UK-RESIDENT service: 10 requests answered in order
+EXPECT ok       1 UNCERTAIN, not repeated; no external effect twice
+EXPECT ok       REFUSED REQ SIPINTENT.P1 UK-RESIDENT from PROBE.MU-NYC
+EXPECT ok       AUDIT UK-RESIDENT items on non-UK MIs: 0
+EXPECT-NOT ok   SPLIT BRAIN
+EXPECT-NOT ok   FAIL
+EXPECT-NOT ok   JOB ERROR (default)
+GRID SCENARIO PASS
+PASS SIP intent grid qualification (Grid dev62; virtual and process modes; no live SIP sockets)
