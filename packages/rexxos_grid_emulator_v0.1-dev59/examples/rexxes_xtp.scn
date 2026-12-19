@@ -1,0 +1,38 @@
+# rexxes_xtp.scn -- rexxes_carriers.scn with every MI on XTP: the control run when the TCP leg is BLOCKED (rexxos_grid_emulator v0.1-dev59).
+# MI1, MI2 and MI3 are ooRexx on XTP (in rexxes_carriers.scn MI2 and MI3 are on TCP); MI4 is the cREXX MI (rexxos_crexx_mi, the cREXX MI chat's,
+# backup MI4 (cREXX, XTP), so every DELTA, ACK and COMMIT between them crosses carriers through the MUs.
+# Step 5: the ooRexx TCP live is killed; the cREXX MI takes over.  Step 15: the cREXX live is killed; an ooRexx
+# backup takes over.  Step 25: MI4 comes back through its runner, empty.  Every block counts once.
+# The cREXX MI's own standby_crexx_twice.scn with the carriers added: the TCP NetRexx MI will take MI2's place.
+# Architecture: Tom Dyer (a carrier per MI, the MU forwarding).  Coding: Claude (Opus 5.5), grid chat, 19 Dec 2026.
+MODE processes noshell memory 512
+MU MU-LON uk-london
+MU MU-MAN uk-manchester
+MU MU-NYC us-newyork
+MU MU-SJC us-sanjose
+MI MI1 MU-LON
+MI MI2 MU-MAN
+MI MI3 MU-NYC
+MI MI4 MU-SJC runner=crexx
+LINK MU-LON MU-MAN
+LINK MU-LON MU-NYC
+LINK MU-LON MU-SJC
+LINK MU-MAN MU-NYC
+LINK MU-MAN MU-SJC
+LINK MU-NYC MU-SJC
+JOB J1 us-newyork CustomerFile.cls CustomerFile mock_customers.csv ANY 1 25
+AT J1.P1 5 KILL @live
+AT J1.P1 15 KILL @live
+AT J1.P1 25 REVIVE MI4
+TIMEOUT 400
+EXPECT SPAWN MI4 incarnation 1 (runner crexx): OS process
+EXPECT ALIVE at us-sanjose in MU-SJC, incarnation 1, service address MI.MI4, crypto OpenSSL (cREXX osslcrypto), runner cREXX
+EXPECT RUNNING J1.P1 ANY
+EXPECT BACKUP  J1.P1 ANY
+EXPECT PROMOTED: now RUNNING J1.P1 at epoch 2 from committed step 5 (cREXX MI)
+EXPECT SPAWN MI4 incarnation 2 (runner crexx): OS process
+EXPECT PROMOTED: now RUNNING J1.P1 at epoch 3
+EXPECT PASS J1 ANY
+EXPECT-NOT COMMIT REFUSED
+EXPECT-NOT SEND FAILED
+EXPECT-NOT FAIL
