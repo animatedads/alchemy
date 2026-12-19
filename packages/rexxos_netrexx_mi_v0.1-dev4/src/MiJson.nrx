@@ -1,0 +1,129 @@
+/* MiJson.nrx -- reads the JSON an RTO2 envelope is written in (alchemy_rto_core's toWire, ooRexx json.cls): objects
+   become LinkedHashMaps (insertion order), strings and numbers Rexx, true/false Rexx 1/0, null null; arrays ArrayLists.
+   Escapes \" \\ \/ \b \f \n \r \t \uXXXX.  A malformed text raises MiJsonException.
+   Architecture: Tom Dyer.  Coding: Claude (Opus 5.5), 18 Dec 2026. */
+
+import java.util.
+
+class MiJson public
+
+  properties private
+    s = String
+    at = int
+
+  method parse(text = Rexx) static returns Object
+    j = MiJson(String(text))
+    v = j.value()
+    j.ws()
+    if j.at < j.s.length() then signal MiJsonException('trailing text at' j.at)
+    return v
+
+  method MiJson(t = String)
+    s = t
+    at = 0
+
+  method ws() private
+    loop while at < s.length()
+      c = s.charAt(at)
+      if c \= ' ' & c \= '\t' & c \= '\n' & c \= '\r' then leave
+      at = at + 1
+    end
+
+  method value() private returns Object
+    ws()
+    if at >= s.length() then signal MiJsonException('text ends where a value is expected')
+    c = s.charAt(at)
+    select
+      when c = '{' then return obj()
+      when c = '[' then return arr()
+      when c = '"' then return str()
+      when s.startsWith('true', at) then do; at = at + 4; return Rexx(1); end
+      when s.startsWith('false', at) then do; at = at + 5; return Rexx(0); end
+      when s.startsWith('null', at) then do; at = at + 4; return null; end
+      otherwise return num()
+    end
+
+  method obj() private returns LinkedHashMap
+    m = LinkedHashMap()
+    at = at + 1
+    ws()
+    if at < s.length() then if s.charAt(at) = '}' then do
+      at = at + 1
+      return m
+    end
+    loop forever
+      ws()
+      if at >= s.length() then signal MiJsonException('unterminated object')
+      if s.charAt(at) \= '"' then signal MiJsonException('object key expected at' at)
+      k = str()
+      ws()
+      if at >= s.length() then signal MiJsonException('unterminated object')
+      if s.charAt(at) \= ':' then signal MiJsonException('":" expected at' at)
+      at = at + 1
+      m.put(String(k), value())
+      ws()
+      if at >= s.length() then signal MiJsonException('unterminated object')
+      c = s.charAt(at)
+      at = at + 1
+      if c = '}' then return m
+      if c \= ',' then signal MiJsonException('"," or "}" expected at' (at - 1))
+    end
+
+  method arr() private returns ArrayList
+    a = ArrayList()
+    at = at + 1
+    ws()
+    if at < s.length() then if s.charAt(at) = ']' then do
+      at = at + 1
+      return a
+    end
+    loop forever
+      a.add(value())
+      ws()
+      if at >= s.length() then signal MiJsonException('unterminated array')
+      c = s.charAt(at)
+      at = at + 1
+      if c = ']' then return a
+      if c \= ',' then signal MiJsonException('"," or "]" expected at' (at - 1))
+    end
+
+  method str() private returns Rexx
+    at = at + 1
+    b = StringBuilder()
+    loop forever
+      if at >= s.length() then signal MiJsonException('unterminated string')
+      c = s.charAt(at)
+      at = at + 1
+      if c = '"' then return Rexx(b.toString())
+      if c \= '\\' then do
+        b.append(c)
+        iterate
+      end
+      if at >= s.length() then signal MiJsonException('unterminated escape')
+      e = s.charAt(at)
+      at = at + 1
+      select
+        when e = 'n' then b.append('\n')
+        when e = 'r' then b.append('\r')
+        when e = 't' then b.append('\t')
+        when e = 'b' then b.append('\x08')
+        when e = 'f' then b.append('\f')
+        when e = 'u' then do
+          if at + 4 > s.length() then signal MiJsonException('short \\u escape')
+          b.append(char Integer.parseInt(s.substring(at, at + 4), 16))
+          at = at + 4
+        end
+        otherwise b.append(e)                 -- \" \\ \/
+      end
+    end
+
+  method num() private returns Rexx
+    start = at
+    loop while at < s.length()
+      c = s.charAt(at)
+      if String('0123456789+-.eE').indexOf(c) < 0 then leave
+      at = at + 1
+    end
+    if at = start then signal MiJsonException('value expected at' start)
+    return Rexx(s.substring(start, at))
+

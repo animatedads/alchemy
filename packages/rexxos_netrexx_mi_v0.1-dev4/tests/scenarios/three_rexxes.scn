@@ -1,0 +1,44 @@
+# three_rexxes.scn -- three Rexxes and two carriers in one grid: one job passes from ooRexx to cREXX to NetRexx.
+# MI3 is ooRexx on TCP; MI4 the cREXX MI (rexxos_crexx_mi) on XTP, through runner=crexx; MI1 the NetRexx MI
+# (rexxos_netrexx_mi) on TCP, through runner=netrexx carrier=tcp; MI2 ooRexx on XTP.  The job is submitted in New York:
+# its live is MI3, its backup MI4, so every DELTA, ACK and COMMIT between them crosses carriers through the MUs.
+# Step 5: the ooRexx live is killed; the cREXX MI takes over at epoch 2 and picks MI1 (NetRexx) as its backup.
+# Step 15: the cREXX live is killed; the NetRexx MI takes over at epoch 3.  Step 25: MI4 comes back through its
+# runner, empty.  Every block counts once.  From grid emulator dev59's rexxes_carriers.scn (grid chat), with the
+# NetRexx MI in MI1's place, so that it is the backup the cREXX MI promotes.
+# Architecture: Tom Dyer (a carrier per MI, the MU forwarding).  Coding: Claude (Opus 5.5), cREXX/NetRexx MI chat, 19 Dec 2026.
+MODE processes noshell memory 512
+MU MU-LON uk-london
+MU MU-MAN uk-manchester
+MU MU-NYC us-newyork
+MU MU-SJC us-sanjose
+MI MI1 MU-LON runner=netrexx carrier=tcp
+MI MI2 MU-MAN
+MI MI3 MU-NYC carrier=tcp
+MI MI4 MU-SJC runner=crexx
+LINK MU-LON MU-MAN
+LINK MU-LON MU-NYC
+LINK MU-LON MU-SJC
+LINK MU-MAN MU-NYC
+LINK MU-MAN MU-SJC
+LINK MU-NYC MU-SJC
+JOB J1 us-newyork CustomerFile.cls CustomerFile mock_customers.csv ANY 1 25
+AT J1.P1 5 KILL @live
+AT J1.P1 15 KILL @live
+AT J1.P1 25 REVIVE MI4
+TIMEOUT 400
+EXPECT SPAWN MI3 incarnation 1 (carrier tcp): OS process
+EXPECT SPAWN MI1 incarnation 1 (runner netrexx) (carrier tcp): OS process
+EXPECT SPAWN MI4 incarnation 1 (runner crexx): OS process
+EXPECT ALIVE at uk-london in MU-LON, incarnation 1, service address MI.MI1, crypto JDK (netrexx_queue_fabric QfCrypto), runner NetRexx
+EXPECT ALIVE at us-sanjose in MU-SJC, incarnation 1, service address MI.MI4, crypto OpenSSL (cREXX osslcrypto), runner cREXX
+EXPECT RUNNING J1.P1 ANY
+EXPECT BACKUP  J1.P1 ANY
+EXPECT PROMOTED: now RUNNING J1.P1 at epoch 2 from committed step 5 (cREXX MI)
+EXPECT NEW BACKUP for J1.P1 on MI1
+EXPECT PROMOTED: now RUNNING J1.P1 at epoch 3 from committed step 15 (NetRexx MI)
+EXPECT SPAWN MI4 incarnation 2 (runner crexx): OS process
+EXPECT PASS J1 ANY
+EXPECT-NOT COMMIT REFUSED
+EXPECT-NOT SEND FAILED
+EXPECT-NOT FAIL
