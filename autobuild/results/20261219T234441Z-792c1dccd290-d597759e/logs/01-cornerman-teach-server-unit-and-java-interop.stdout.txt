@@ -1,0 +1,80 @@
+== unit (SR01-SR08, PR01-PR04, TT06-TT09, TT20, TT32, TT33, TT35)
+crypto provider installed: foreign.openssl.crypto
+GUARD installed on 4 Teach packages
+PASS SR08a string escapes as the Java client writes them
+PASS SR08b keys sorted, whole numbers as longs, types kept
+PASS SR08c a string reads back to the same bytes
+PASS SR08d a fraction cannot be canonical (the client refuses it too)
+PASS PR01a no code without a signed-in account
+PASS PR01b a code is issued; only its hash is stored
+PASS PR02 device id is the first 16 hex of SHA-256 of the encoded key
+PASS PR01c a code is single use
+PASS PR01d a code expires after 10 minutes
+PASS PR03a token is 256 bits, stored only as its SHA-256
+PASS PR02b a key that is not an Ed25519 SPKI key is refused
+PASS SR06a a verified approval is sealed with a receipt
+PASS SR04 the same version twice: one lesson, the same answer (TT32)
+PASS SR01 a signature by another key is refused; nothing stored
+PASS SR02 a body that does not hash to its digest is refused
+PASS SR03 a token syncs only its own device's entries
+PASS SR05a a version on Cornerman's head is sealed
+PASS SR05b a version on a stale head is CONFLICT with the head; nothing stored
+PASS SR05c the first upload of a lesson is not a conflict whatever its local history
+PASS SR06b the journal is hash-chained
+PASS SR06c the journal holds no lesson text and no bare digest
+PASS SR06d a receipt is the hash of its journal line
+PASS SR06e lesson content is sealed at rest
+PASS BX01 a lesson box copied to another lesson fails its MAC
+PASS TT08 PURPOSE_FORBIDDEN quoting the policy line
+PASS TT08b a personal lesson is not under the company's policy
+PASS TT09a the app's token cannot use teach tools
+PASS TT09b the app has no route that lists lessons
+PASS PR04 no teach tool lists every lesson
+PASS FOR1 teach.for by url returns the site's sealed lessons, signed
+PASS FOR2 another site gets nothing
+PASS TT20 a lesson taught on host A is not returned for host B
+PASS SC01 an agent sees only its kinds and sites
+PASS SC02 another account's agent cannot read the lesson
+PASS INT1 interests by topic, with source url and as-of
+PASS TT06 a step not found marks NEEDS_RETEACH; steps are withheld, never guessed
+PASS TT06b teaching it again clears NEEDS_RETEACH
+PASS TT07a a proposal is not served
+PASS TT07b it is served once the user seals it
+PASS SR07a an erase signed by another key is refused
+PASS SR07b erase removes every version; the journal stays whole
+PASS SR07c an erase sent again is answered ERASED
+PASS PR03b a revoked device's token is refused (401: the entry stays queued on the device)
+PASS HT01 no token, no sync
+PASS HT02 bad JSON is 400
+PASS LG01 the run is logged through oorexx_logging; no token in the log
+unit_teach: 46 PASS, 0 FAIL
+GUARD refused 0
+== interop with the Java client (SR08)
+  server: crypto provider installed: foreign.openssl.crypto
+  server: GUARD installed on 4 Teach packages
+2026-12-19T23:44:45.107799665Z INFO interop pair: paired as device f0e0768e913ab1a1, profile personal; token kept in pairing.json (owner only)
+PASS IN01 the client pairs with the ooRexx side; both compute the same device id; pairing.json is owner only
+PASS IN02 the token is not in the client's log
+2026-12-19T23:44:45.111679618Z WARN interop pair: refused by Cornerman: CODE_UNKNOWN
+PASS IN03 the code was single use
+2026-12-19T23:44:45.116866629Z INFO interop library: lesson lesson-208306076041177 captured, 3 steps
+2026-12-19T23:44:45.139465805Z INFO interop library: lesson lesson-208306076041177 version 3 approved on device and queued
+2026-12-19T23:44:45.189664143Z INFO interop sync: lesson-208306076041177 version 3 SEALED
+PASS SR08 a real approval (version 3, unicode, quotes, backslash, tab, newline, control and astral characters) is verified and sealed by ooRexx
+PASS TT32 the same version sent again is answered with the same receipt
+PASS SR02 a body changed after approval is refused
+PASS SV01 teach.for serves the lesson byte-exact, with an approval the client's own key verifies
+PASS TT09 the app's token cannot read lessons
+2026-12-19T23:44:45.293255249Z INFO interop library: lesson lesson-208306076041177 version 4 approved on device and queued
+2026-12-19T23:44:45.351590839Z INFO interop sync: lesson-208306076041177 version 4 SEALED
+PASS SR05a version 4, built on Cornerman's head, is sealed
+2026-12-19T23:44:45.359307883Z INFO interop pair: paired as device 69de9299b186a2a6, profile personal; token kept in pairing.json (owner only)
+PASS TT33 a version on a stale head is CONFLICT naming Cornerman's head
+2026-12-19T23:44:45.402049079Z INFO interop library: lesson lesson-208306076041177 deleted; erase queued for Cornerman
+PASS SR07 deleting on the device erases the lesson on the ooRexx side
+2026-12-19T23:44:45.414504560Z INFO interop library: lesson lesson-208306376899601 captured, 3 steps
+2026-12-19T23:44:45.417364364Z INFO interop library: lesson lesson-208306376899601 version 1 approved on device and queued
+2026-12-19T23:44:45.438557664Z WARN interop sync: lesson-208306376899601 UNCERTAIN (HTTP 401); the same entry will be resent
+PASS HT01 with a wrong token the entry stays queued
+interop: 12 PASS, 0 FAIL
+ALL PASS
