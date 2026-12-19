@@ -1,0 +1,44 @@
+<!DOCTYPE html>
+<!-- Cornerman Teach: offline Library page. Architecture: Tom Dyer. Coding: Claude (Opus 5.5), 19 Dec 2026. -->
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="cornerman-teach-page" content="library">
+<title>Cornerman Teach - Library</title>
+<link rel="stylesheet" href="/library.css">
+</head>
+<body>
+<header>
+  <strong>Cornerman Teach - Library</strong>
+  <span id="status">connecting</span>
+  <span id="device"></span>
+  <span id="queued"></span>
+  <button id="sync" type="button" title="Sends approved lessons to Cornerman when this device is paired">Sync now</button>
+</header>
+<main>
+  <section id="list"><h2>Lessons</h2><table><thead><tr><th>Title</th><th>Kind</th><th>Profile</th><th>State</th><th>v</th><th>Steps</th><th>Age</th></tr></thead><tbody id="rows"></tbody></table>
+    <p class="hint">Everything here works offline. Lessons are stored encrypted on this computer. Approving signs the version with this device's key; Cornerman seals it when you next sync.</p>
+  </section>
+  <section id="detail" hidden>
+    <h2 id="dtitle"></h2>
+    <p id="dstate" class="hint"></p>
+    <label>Title <input id="title"></label>
+    <label>What this does <input id="what" placeholder="one line the agent reads back to you for a yes"></label>
+    <label>Profile <select id="profile"><option value="personal">personal</option><option value="work">work</option></select></label>
+    <button id="savemeta" type="button">Save</button>
+    <h3>Steps</h3>
+    <ol id="steps"></ol>
+    <h3>Narration</h3>
+    <ul id="narration"></ul>
+    <div class="actions">
+      <button id="approve" type="button">Approve on this device</button>
+      <button id="export" type="button">Export for local agents</button>
+      <button id="rebase" type="button" hidden>Keep mine (on top of Cornerman's)</button>
+      <button id="delete" type="button">Delete</button>
+    </div>
+    <pre id="out" class="hint"></pre>
+  </section>
+</main>
+<script src="/library.js"></script>
+</body>
+</html>
