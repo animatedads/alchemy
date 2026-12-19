@@ -1,0 +1,55 @@
+{
+ "kind": "article",
+ "id": "plan42.conformance",
+ "version": "0.2",
+ "sphere": "plan42",
+ "title": "Plan42 conformance harness and current route results",
+ "authority": "Architecture: Tom Dyer. Code dev9-dev12: Claude (Opus 5.5), on ChatGPT's dev1-dev8; dev12 estate checks and dev13: ChatGPT. Written by: Claude (Opus 5.5), plan42-harvest chat, 19 Dec 2026",
+ "summary": "tests/plan42_conformance.rex runs every case through every route, executes the program and compares its output line for line. It is an Autobuild test of the package.",
+ "decided": [
+  "Statuses: PASS (identical lines), REFUSED (non-zero rc with an unresolved message), WRONG (different output), RUN_FAIL (crash), GEN_FAIL (no program).",
+  "Required routes, which must PASS every case except a case's refused_by: rp-python3 rp-oorexx pc-python3 pc-oorexx pc-classicrexx.",
+  "Never-wrong routes, which may refuse but must never print a wrong answer: pc-bash pc-c.",
+  "The legacy route rp-python3-legacy (run_plan42 --generator rexx) is measured only."
+ ],
+ "results_dev12": {
+  "cases": 10,
+  "required_routes": "10/10",
+  "pc-bash": "3 pass, 7 refused, 0 wrong",
+  "pc-c": "2 pass, 8 refused, 0 wrong",
+  "rp-python3-legacy": "1 pass, 5 wrong"
+ },
+ "cases": [
+  "full_nodes",
+  "hello_math",
+  "call_in_if",
+  "safe_subset_world",
+  "safe_subset_claude",
+  "literals_beta",
+  "literals_gamma",
+  "lifted_class",
+  "lifted_lists",
+  "lifted_scalars"
+ ],
+ "open": [
+  "rp-python3-legacy prints wrong answers; retire it or make it refuse (decision with Tom and ChatGPT, REQ-00012663)"
+ ],
+ "invariants": [
+  "Add a case for every behaviour a fix changes.",
+  "A case's expected output comes from running the Python source, not from any generator."
+ ],
+ "related": [
+  "plan42.core-dev9-dev13",
+  "plan42.testing"
+ ],
+ "provenance": [
+  {
+   "artifact": "packages/plan42_alchemy_bridge_v0.1-dev12/tests/plan42_conformance.rex",
+   "sha256": "1e11b3327fe310f88c6c451c026b5e1d574f33b4d9506253473b164bff62af5a"
+  },
+  {
+   "artifact": "packages/plan42_alchemy_bridge_v0.1-dev12/tests/conformance/cases.json",
+   "sha256": "56a4369304b688904d1d8b9ec54af5b984da23f9128dfaaa85c14c4c8d36230b"
+  }
+ ]
+}

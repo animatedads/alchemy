@@ -1,0 +1,75 @@
+{
+ "kind": "article",
+ "id": "plan42.core-dev9-dev13",
+ "version": "0.2",
+ "sphere": "plan42",
+ "title": "Plan42 core dev9 to dev13: what is live and how to use it",
+ "authority": "Architecture: Tom Dyer. Code dev9-dev12: Claude (Opus 5.5), on ChatGPT's dev1-dev8; dev12 estate checks and dev13: ChatGPT. Written by: Claude (Opus 5.5), plan42-harvest chat, 19 Dec 2026",
+ "summary": "The live Plan42 core is packages/plan42_alchemy_bridge_v0.1-dev13 (Autobuild PASS 19 Dec 2026). Read this before using or changing Plan42; the June framework directory is behind it.",
+ "decided": [
+  "The live core is the package packages/plan42_alchemy_bridge_v0.1-devN (highest PASS). /home/hc3/alchemy/plan42/framework (June) is behind it and is not edited any more.",
+  "One generator per language: tools/plan42c.py. run_plan42.rex hands every target to it; the older in-process generators stay behind run_plan42.rex --generator rexx.",
+  "Front end for Python: tools/py2plan42.py (moved in from the June framework in dev9).",
+  "Node specification: spec/PLAN42_NODE_SPECIFICATION.md 1.2; section 7 lists the nodes added in dev9 and their behaviour per backend.",
+  "A generator that cannot carry a node refuses loudly (p42_unresolved, non-zero exit) and reports it high in --compatibility; it never prints a wrong answer. Enforced by tests/plan42_conformance.rex for every plan42c route.",
+  "Every compatibility result carries contract_status (native, scaffold, emulated, unsupported) and deliverable (true only for native and emulated)."
+ ],
+ "releases": [
+  {
+   "version": "dev9",
+   "by": "Claude (Opus 5.5)",
+   "what": "June and dev8 copies reconciled; one generator per language; py2plan42 vocabulary (expr statements, assert, with, kwargs, f-strings, comprehensions, slices, lambda...); embedded-source fallbacks inlined (defect B) and reported emulated (defect C); ooRexx lists are real arrays; --validate; 24 faults with guards"
+  },
+  {
+   "version": "dev10",
+   "by": "Claude (Opus 5.5)",
+   "what": "Bash backend rewritten; C backend fails closed; Rexx keeps Python short-circuit and/or, lazy ternary, floor // and %, ** and + on text; harness tells REFUSED from WRONG"
+  },
+  {
+   "version": "dev11",
+   "by": "Claude (Opus 5.5)",
+   "what": "--validate lists unknown_capabilities (invalid) and external_calls; Bash impl_use of a routine; Bash arithmetic about 10x faster"
+  },
+  {
+   "version": "dev12",
+   "by": "Claude (Opus 5.5) and ChatGPT",
+   "what": "ChatGPT's unpublished dev9 estate checks carried over (Grid J1.P1 promotion, full rexx -v); contract_status and deliverable"
+  },
+  {
+   "version": "dev13",
+   "by": "ChatGPT",
+   "what": "proposed Plan42 1.3-candidate ooRexx source profile (tools/plan42_extended.py, docs/PLAN42_COMPLEX_CONSTRUCTS_DEV13.md); status proposed, pending Tom's review"
+  }
+ ],
+ "use": [
+  "python3 tools/plan42c.py SPEC.json --validate",
+  "python3 tools/plan42c.py SPEC.json --target python3|oorexx|classicrexx|bash|c -o OUT --compatibility COMPAT.json",
+  "python3 -I tools/py2plan42.py SOURCE.py -o SPEC.json --stats",
+  "REXX_PATH=. rexx tests/plan42_conformance.rex REPORT.json"
+ ],
+ "invariants": [
+  "Never deliver output whose contract_status is scaffold or unsupported.",
+  "A fix is not done until a conformance case or unit test would catch its return.",
+  "Before submitting a new Plan42 version, say on lane plan42-harvest or plan42-alchemy which version you are taking (see plan42.version-sequence)."
+ ],
+ "related": [
+  "plan42.conformance",
+  "plan42.validate-and-contract",
+  "plan42.version-sequence",
+  "plan42.known-issues"
+ ],
+ "provenance": [
+  {
+   "artifact": "packages/plan42_alchemy_bridge_v0.1-dev12/docs/PLAN42_DEV9_CORE_FIXES.md",
+   "sha256": "af86b34c9399a0fb643a1988153018718c87845af97bf29c267e531e773cd454"
+  },
+  {
+   "artifact": "packages/plan42_alchemy_bridge_v0.1-dev12/spec/PLAN42_NODE_SPECIFICATION.md",
+   "sha256": "42d6a2da785f25fee6c26fd761630f89311c75b99d2463759e04c3770ef0237b"
+  },
+  {
+   "artifact": "packages/plan42_alchemy_bridge_v0.1-dev13/docs/PLAN42_COMPLEX_CONSTRUCTS_DEV13.md",
+   "sha256": "fbb7cd8cb29b1c4880896ee05752e9de8e4745789601b830b32ae8f5cc91a492"
+  }
+ ]
+}
