@@ -1,0 +1,36 @@
+# standby_netrexx_twice.scn -- the ooRexx live is killed at step 5 and the NetRexx MI4 is promoted; then the NetRexx live is
+# killed at step 15 and an ooRexx backup takes over from it; at step 25 MI4 is revived and comes back, empty, through
+# its runner (incarnation 2).
+# Every block counts exactly once.  Grid emulator dev55 with GRID_QF_CARRIER=tcp (runner=netrexx, noshell).
+# Architecture: Tom Dyer.  Coding: Claude (Opus 5.5), 18 Dec 2026.
+MODE processes noshell memory 512
+MU MU-LON uk-london
+MU MU-MAN uk-manchester
+MU MU-NYC us-newyork
+MU MU-SJC us-sanjose
+MI MI1 MU-LON
+MI MI2 MU-MAN
+MI MI3 MU-NYC
+MI MI4 MU-SJC runner=netrexx
+LINK MU-LON MU-MAN
+LINK MU-LON MU-NYC
+LINK MU-LON MU-SJC
+LINK MU-MAN MU-NYC
+LINK MU-MAN MU-SJC
+LINK MU-NYC MU-SJC
+JOB J1 us-newyork CustomerFile.cls CustomerFile mock_customers.csv ANY 1 25
+AT J1.P1 5 KILL @live
+AT J1.P1 15 KILL @live
+AT J1.P1 25 REVIVE MI4
+TIMEOUT 400
+EXPECT SPAWN MI4 incarnation 1 (runner netrexx): OS process
+EXPECT RUNNING J1.P1 ANY
+EXPECT BACKUP  J1.P1 ANY
+EXPECT ALIVE at us-sanjose in MU-SJC, incarnation 1, service address MI.MI4, crypto JDK (netrexx_queue_fabric QfCrypto), runner NetRexx
+EXPECT PROMOTED: now RUNNING J1.P1 at epoch 2 from committed step 5 (NetRexx MI)
+EXPECT SPAWN MI4 incarnation 2 (runner netrexx): OS process
+EXPECT ALIVE at us-sanjose in MU-SJC, incarnation 2, service address MI.MI4, crypto JDK (netrexx_queue_fabric QfCrypto), runner NetRexx
+EXPECT PROMOTED: now RUNNING J1.P1 at epoch 3
+EXPECT PASS J1 ANY
+EXPECT-NOT COMMIT REFUSED
+EXPECT-NOT FAIL

@@ -1,0 +1,178 @@
+09:28:00 NETREXX-MI == 1. package files
+09:28:00 NETREXX-MI SHA256SUMS ok
+09:28:00 NETREXX-MI == 2. build
+09:28:00 BUILD == netrexx_queue_fabric v0.1-dev4 (its own build.sh)
+09:28:00 BUILD NetRexx distribution: /home/hc3/Downloads/NetRexx-5.20-Beta1.zip
+/home/hc3/Downloads/NetRexx-5.20-Beta1.zip: OK
+09:28:01 BUILD JDK: openjdk version "25.0.5.1" 2026-11-17
+09:28:01 BUILD unpacking NetRexx
+09:28:01 BUILD compiling org.rexxla.queuefabric
+Compilation of 'QfCheckpointAuthority.nrx' successful
+Compilation of 'QfCheckpointKeyRing.nrx' successful
+Compilation of 'QfCheckpointSigner.nrx' successful
+Compilation of 'QfClock.nrx' successful
+Compilation of 'QfCrypto.nrx' successful [3 classes]
+Compilation of 'QfEnvelope.nrx' successful
+Compilation of 'QfEnvelopeReceiver.nrx' successful
+Compilation of 'QfGraphCodec.nrx' successful
+Compilation of 'QfGraphException.nrx' successful
+Compilation of 'QfInbox.nrx' successful
+Compilation of 'QfJournalException.nrx' successful
+Compilation of 'QfPersistentBlob.nrx' successful
+Compilation of 'QfPersistent.nrx' successful
+Compilation of 'QfReceipt.nrx' successful
+Compilation of 'QfRecordCodec.nrx' successful
+Compilation of 'QfRecordProtector.nrx' successful
+Compilation of 'QfSocketClient.nrx' successful
+Compilation of 'QfSocketFramer.nrx' successful
+Compilation of 'QfSocketListener.nrx' successful
+Compilation of 'QfSocketSession.nrx' successful
+Compilation of 'QfTable.nrx' successful
+Compilation of 'QfTransportException.nrx' successful
+Compilation of 'QfTypeRegistry.nrx' successful
+09:28:02 BUILD compiling the tests
+Compilation of 'QfCryptoTest.nrx' successful
+Compilation of 'QfCrossTest.nrx' successful
+Compilation of 'QfJournalCross.nrx' successful
+Compilation of 'QfSocketCross.nrx' successful [2 classes]
+09:28:03 BUILD done: /tmp/netrexx_mi.xZ4Nty/out/qf/netrexx-queue-fabric.jar (25 classes)
+09:28:03 BUILD == the NetRexx MI
+    +++ Warning: Variable is set but not used
+Compilation of 'CustomerFile.nrx' successful [one warning]
+Compilation of 'MiJsonException.nrx' successful
+Compilation of 'MiJson.nrx' successful
+Compilation of 'MiMsg.nrx' successful
+Compilation of 'MiNetRexx.nrx' successful [2 classes]
+Compilation of 'MiPart.nrx' successful
+Compilation of 'MiRto2.nrx' successful
+Compilation of 'MiRtoEnvelope.nrx' successful
+Compilation of 'MiRtoPart.nrx' successful
+09:28:04 BUILD == the cross-test classes
+Compilation of 'CfBlocks.nrx' successful
+Compilation of 'RtoCross.nrx' successful
+09:28:05 BUILD == the launcher
+09:28:05 BUILD done; JDK openjdk version "25.0.5.1" 2026-11-17; MI command: /tmp/netrexx_mi.xZ4Nty/out/netrexx-mi-launch /usr/lib64/jvm/java-25-openjdk-25/bin/java -Xmx32m -Xss512k -XX:+UseSerialGC -XX:ReservedCodeCacheSize=16m -XX:CompressedClassSpaceSize=16m -XX:MaxMetaspaceSize=48m -XX:-UsePerfData -XX:TieredStopAtLevel=1 -XX:CICompilerCount=1 -XX:ErrorFile=/tmp/netrexx_mi.xZ4Nty/out/hs_err_netrexx_mi_%p.log -cp /tmp/netrexx_mi.xZ4Nty/out/qf/netrexx/runlib/NetRexxR.jar:/tmp/netrexx_mi.xZ4Nty/out/qf/netrexx-queue-fabric.jar:/tmp/netrexx_mi.xZ4Nty/out/netrexx-mi.jar MiNetRexx
+09:28:05 NETREXX-MI == 3. CustomerFile.nrx (Marc Remes, unchanged) against CustomerFile.cls, every block
+09:28:05 NETREXX-MI mock_customers: 40 blocks identical; TOTAL 1000 13337 125283570 1664412265 182179 20944615314736
+09:28:05 NETREXX-MI mock_uk_customers: 40 blocks identical; TOTAL 1000 12506 127239848 1575081999 161264 21335689868888
+09:28:05 NETREXX-MI == 4. RTO2 against alchemy_rto_core dev6
+09:28:05 NETREXX-MI wire: NetRexx capture == ooRexx capture (569 bytes)
+  ooRexx applied: 1 idx=3 acc=75 1000 9000 12345 4911 525767003735
+  NetRexx admitted: seq 3 committed 2 epoch 1 idx=3 acc=75 1000 9000 12345 4911 525767003735
+  fenced-epoch     ooRexx RTO_FENCED        NetRexx RTO_FENCED        same
+  fenced-replica   ooRexx RTO_FENCED        NetRexx RTO_FENCED        same
+  schema           ooRexx RTO_SCHEMA        NetRexx RTO_SCHEMA        same
+  sequence-order   ooRexx RTO_SEQUENCE      NetRexx RTO_SEQUENCE      same
+  sequence-text    ooRexx RTO_SEQUENCE      NetRexx RTO_SEQUENCE      same
+  wrong-target     ooRexx RTO_WRONG_TARGET  NetRexx RTO_WRONG_TARGET  same
+  no-state         ooRexx RTO_WRONG_TARGET  NetRexx RTO_WRONG_TARGET  same
+  digest-state     ooRexx RTO_DIGEST        NetRexx RTO_DIGEST        same
+  digest-none      ooRexx RTO_DIGEST        NetRexx RTO_DIGEST        same
+  seal-key         ooRexx RTO_SEAL          NetRexx RTO_SEAL          same
+  seal-none        ooRexx RTO_SEAL          NetRexx RTO_SEAL          same
+  seal-keyid       ooRexx RTO_SEAL          NetRexx RTO_SEAL          same
+  not-json         ooRexx json.cls          NetRexx RTO_SCHEMA        both refuse (ooRexx in json.cls)
+  13 cases, 0 differ
+09:28:06 NETREXX-MI == 5-6. standby scenarios (grid emulator rexxos_grid_emulator_v0.1-dev55, GRID_QF_CARRIER=tcp, runner=netrexx)
+09:28:06 NETREXX-MI MI4 runner (GRID_MI_RUNNER_NETREXX): /tmp/netrexx_mi.xZ4Nty/out/netrexx-mi-launch /usr/lib64/jvm/java-25-openjdk-25/bin/java -Xmx32m -Xss512k -XX:+UseSerialGC -XX:ReservedCodeCacheSize=16m -XX:CompressedClassSpaceSize=16m -XX:MaxMetaspaceSize=48m -XX:-UsePerfData -XX:TieredStopAtLevel=1 -XX:CICompilerCount=1 -XX:ErrorFile=/tmp/netrexx_mi.xZ4Nty/out/hs_err_netrexx_mi_%p.log -cp /tmp/netrexx_mi.xZ4Nty/out/qf/netrexx/runlib/NetRexxR.jar:/tmp/netrexx_mi.xZ4Nty/out/qf/netrexx-queue-fabric.jar:/tmp/netrexx_mi.xZ4Nty/out/netrexx-mi.jar MiNetRexx
+09:28:06 NETREXX-MI == standby_netrexx:  standby_netrexx.scn -- Adrian Sutherland's standby case: an ooRexx live, a NetRexx MI as its backup; the ooRexx live is  killed part way through the batch; the NetRexx backup takes over, finishes, and every block counts exactly once. 
+09:28:06.981 MU-SJC        Queue Fabric listener up for MI4 (TCP)
+09:28:06.985 MU-SJC    US  SPAWN MI4 incarnation 1 (runner netrexx): OS process 171163, memory ceiling 512 MB
+09:28:07.241 MU-SJC    US  GRID PLATFORM node=MI4 platform=rexxos-mi-netrexx version=0.1 slots=1 arch=amd64 zone=US site=us-sanjose
+09:28:07.304 MI4       US  ALIVE at us-sanjose in MU-SJC, incarnation 1, service address MI.MI4, crypto JDK (netrexx_queue_fabric QfCrypto), runner NetRexx
+09:28:12.988 SUB.J1    US  SUBMIT CustomerFile over 1000 rows as ANY in 1 parts, from us-newyork, to placer MI3
+09:28:13.806 MI3       US  PLACE J1.P1 ANY live MI3 (us-newyork) backup MI4 (us-sanjose)
+09:28:13.849 MI3       US  RUNNING J1.P1 ANY (40 steps), backup MI4
+09:28:13.867 MI4       US  BACKUP  J1.P1 ANY for MI3 at epoch 1, holding state, running nothing (NetRexx CustomerFile)
+09:28:15.395 MU-NYC    US  KILL MI3 (by scenario): process gone, no warning
+09:28:21.331 MI4       US  NO HEARTBEAT from MI3 for 5.8s: down
+09:28:21.459 MI4       US  PROMOTED: now RUNNING J1.P1 at epoch 2 from committed step 5 (NetRexx MI)
+09:28:21.529 SUB.J1        J1.P1 step 5 again from MI4 epoch 2, same result, kept once
+09:28:22.276 MI4       US  NEW BACKUP for J1.P1 on MI1 (uk-london), baseline sent at step 5
+09:28:22.316 MI1       UK  BACKUP  J1.P1 ANY for MI4 at epoch 2, holding state, running nothing
+09:28:22.316 MI1       UK  <- BASELINE J1.P1 from MI4, state at step 5, backup is up
+09:28:22.422 MI4       US  PAIRED J1.P1 with backup MI1 (uk-london)
+09:28:30.144 MI4       US  J1.P1 step 25 committed, mirrored to MI1
+09:28:36.066 MI4       US  FINISHED J1.P1 at step 40
+09:28:36.210 GRID          J1.P1 steps 1-40 each committed once, run by MI3 MI4
+09:28:36.211 GRID          PASS J1 ANY customers=1000 mean_sale=1252.84 mean_name_len=13.34 sale_per_name_char=-15.09 r=-0.0432 = the unsplit, undisturbed run
+09:28:36.212 GRID          AUDIT MI1 (uk-london, zone UK) was given: J1.P1=ANY
+09:28:36.212 GRID          AUDIT MI2 (uk-manchester, zone UK) was given: 
+09:28:36.212 GRID          AUDIT MI3 (us-newyork, zone US) was given: J1=ANY J1.P1=ANY
+09:28:36.212 GRID          AUDIT MI4 (us-sanjose, zone US) was given: J1.P1=ANY
+09:28:36.212 GRID          AUDIT UK-RESIDENT items on non-UK MIs: 0; residency refusals at the hub: 0
+09:28:36.212 GRID          AUDIT labelled items on MIs outside their label's zones: 0
+09:28:36.213 GRID          AUDIT PLATFORMS: MIs declared 4; rexxos-mi-emulated 1.0 x3; rexxos-mi-netrexx 0.1 x1; refused: 0; MIs up without a declaration: 0
+09:28:36.213 GRID          AUDIT SPLIT: commits at an epoch older than one already committed: 0
+EXPECT ok       SPAWN MI4 incarnation 1 (runner netrexx): OS process
+EXPECT ok       RUNNING J1.P1 ANY
+EXPECT ok       BACKUP  J1.P1 ANY
+EXPECT ok       ALIVE at us-sanjose in MU-SJC, incarnation 1, service address MI.MI4, crypto JDK (netrexx_queue_fabric QfCrypto), runner NetRexx
+EXPECT ok       PROMOTED: now RUNNING J1.P1
+EXPECT ok       PASS J1 ANY
+EXPECT-NOT ok   COMMIT REFUSED
+EXPECT-NOT ok   FAIL
+EXPECT-NOT ok   JOB ERROR (default)
+GRID SCENARIO PASS
+09:28:38 NETREXX-MI standby_netrexx PASS
+09:28:38 NETREXX-MI == standby_netrexx_twice:  standby_netrexx_twice.scn -- the ooRexx live is killed at step 5 and the NetRexx MI4 is promoted; then the NetRexx live is  killed at step 15 and an ooRexx backup takes over from it; at step 25 MI4 is revived and comes back, empty, through 
+09:28:38.309 MU-SJC        Queue Fabric listener up for MI4 (TCP)
+09:28:38.312 MU-SJC    US  SPAWN MI4 incarnation 1 (runner netrexx): OS process 171326, memory ceiling 512 MB
+09:28:38.559 MU-SJC    US  GRID PLATFORM node=MI4 platform=rexxos-mi-netrexx version=0.1 slots=1 arch=amd64 zone=US site=us-sanjose
+09:28:38.644 MI4       US  ALIVE at us-sanjose in MU-SJC, incarnation 1, service address MI.MI4, crypto JDK (netrexx_queue_fabric QfCrypto), runner NetRexx
+09:28:44.314 SUB.J1    US  SUBMIT CustomerFile over 1000 rows as ANY in 1 parts, from us-newyork, to placer MI3
+09:28:44.671 MI3       US  PLACE J1.P1 ANY live MI3 (us-newyork) backup MI4 (us-sanjose)
+09:28:44.832 MI3       US  RUNNING J1.P1 ANY (40 steps), backup MI4
+09:28:45.014 MI4       US  BACKUP  J1.P1 ANY for MI3 at epoch 1, holding state, running nothing (NetRexx CustomerFile)
+09:28:46.265 MU-NYC    US  KILL MI3 (by scenario): process gone, no warning
+09:28:51.260 MI4       US  NO HEARTBEAT from MI3 for 5.1s: down
+09:28:51.357 MI4       US  PROMOTED: now RUNNING J1.P1 at epoch 2 from committed step 5 (NetRexx MI)
+09:28:51.501 SUB.J1        J1.P1 step 5 again from MI4 epoch 2, same result, kept once
+09:28:52.194 MI4       US  NEW BACKUP for J1.P1 on MI1 (uk-london), baseline sent at step 5
+09:28:52.236 MI1       UK  BACKUP  J1.P1 ANY for MI4 at epoch 2, holding state, running nothing
+09:28:52.277 MI1       UK  <- BASELINE J1.P1 from MI4, state at step 5, backup is up
+09:28:52.399 MI4       US  PAIRED J1.P1 with backup MI1 (uk-london)
+09:28:56.619 MU-SJC    US  KILL MI4 (by scenario): process gone, no warning
+09:29:02.154 MI1       UK  NO HEARTBEAT from MI4 for 5.4s: down
+09:29:02.176 MI1       UK  PROMOTED: now RUNNING J1.P1 at epoch 3 from committed step 15
+09:29:02.246 SUB.J1        J1.P1 step 15 again from MI1 epoch 3, same result, kept once
+09:29:02.278 MI1       UK  NEW BACKUP for J1.P1 on MI2 (uk-manchester), baseline sent at step 15
+09:29:02.385 MI2       UK  NO HEARTBEAT from MI4 for 5.4s: down
+09:29:02.572 MI2       UK  BACKUP  J1.P1 ANY for MI1 at epoch 3, holding state, running nothing
+09:29:02.593 MI2       UK  <- BASELINE J1.P1 from MI1, state at step 15, backup is up
+09:29:02.613 MI2       UK  NOT PROMOTED J1.P1: the live MI4 is down, but the current backup is MI1, not this MI
+09:29:02.709 MI1       UK  PAIRED J1.P1 with backup MI2 (uk-manchester)
+09:29:05.174 MI1       UK  J1.P1 step 25 committed, mirrored to MI2
+09:29:05.181 MU-SJC    US  SPAWN MI4 incarnation 2 (runner netrexx): OS process 171436, memory ceiling 512 MB
+09:29:05.181 MU-SJC    US  REVIVE MI4 (by scenario): a new incarnation 2, empty
+09:29:05.404 MU-SJC    US  GRID PLATFORM node=MI4 platform=rexxos-mi-netrexx version=0.1 slots=1 arch=amd64 zone=US site=us-sanjose
+09:29:05.474 MI4       US  ALIVE at us-sanjose in MU-SJC, incarnation 2, service address MI.MI4, crypto JDK (netrexx_queue_fabric QfCrypto), runner NetRexx
+09:29:06.404 MI2       UK  SEES MI4 again
+09:29:06.407 MI4       US  NO HEARTBEAT from MI3 for 20.1s: down
+09:29:06.563 MI1       UK  SEES MI4 again
+09:29:09.121 MI1       UK  FINISHED J1.P1 at step 40
+09:29:09.284 GRID          J1.P1 steps 1-40 each committed once, run by MI3 MI4 MI1
+09:29:09.286 GRID          PASS J1 ANY customers=1000 mean_sale=1252.84 mean_name_len=13.34 sale_per_name_char=-15.09 r=-0.0432 = the unsplit, undisturbed run
+09:29:09.287 GRID          AUDIT MI1 (uk-london, zone UK) was given: J1.P1=ANY
+09:29:09.287 GRID          AUDIT MI2 (uk-manchester, zone UK) was given: J1.P1=ANY
+09:29:09.287 GRID          AUDIT MI3 (us-newyork, zone US) was given: J1=ANY J1.P1=ANY
+09:29:09.287 GRID          AUDIT MI4 (us-sanjose, zone US) was given: J1.P1=ANY
+09:29:09.288 GRID          AUDIT UK-RESIDENT items on non-UK MIs: 0; residency refusals at the hub: 0
+09:29:09.288 GRID          AUDIT labelled items on MIs outside their label's zones: 0
+09:29:09.300 GRID          AUDIT PLATFORMS: MIs declared 4; rexxos-mi-emulated 1.0 x3; rexxos-mi-netrexx 0.1 x1; refused: 0; MIs up without a declaration: 0
+09:29:09.301 GRID          AUDIT SPLIT: commits at an epoch older than one already committed: 0
+EXPECT ok       SPAWN MI4 incarnation 1 (runner netrexx): OS process
+EXPECT ok       RUNNING J1.P1 ANY
+EXPECT ok       BACKUP  J1.P1 ANY
+EXPECT ok       ALIVE at us-sanjose in MU-SJC, incarnation 1, service address MI.MI4, crypto JDK (netrexx_queue_fabric QfCrypto), runner NetRexx
+EXPECT ok       PROMOTED: now RUNNING J1.P1 at epoch 2 from committed step 5 (NetRexx MI)
+EXPECT ok       SPAWN MI4 incarnation 2 (runner netrexx): OS process
+EXPECT ok       ALIVE at us-sanjose in MU-SJC, incarnation 2, service address MI.MI4, crypto JDK (netrexx_queue_fabric QfCrypto), runner NetRexx
+EXPECT ok       PROMOTED: now RUNNING J1.P1 at epoch 3
+EXPECT ok       PASS J1 ANY
+EXPECT-NOT ok   COMMIT REFUSED
+EXPECT-NOT ok   FAIL
+EXPECT-NOT ok   JOB ERROR (default)
+GRID SCENARIO PASS
+09:29:11 NETREXX-MI standby_netrexx_twice PASS
+09:29:11 NETREXX-MI PASS NetRexx MI: CustomerFile.nrx identical to CustomerFile.cls, RTO2 identical to alchemy_rto_core dev6, standby takeover both ways with revive, every block committed once

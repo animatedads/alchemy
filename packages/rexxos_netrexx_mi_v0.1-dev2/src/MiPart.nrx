@@ -1,0 +1,42 @@
+/* MiPart.nrx -- what the NetRexx MI keeps for one part it hosts (MiEmulator's parts entry for a plain step part):
+   the RTO2 replica (MiRtoPart), the HOST message, live or backup, the image in flight to the backup and the ACK it
+   waits for, the backup's incarnation, the replay last applied and the incarnation of the live that sent it.
+   Architecture: Tom Dyer.  Coding: Claude (Opus 5.5), 18 Dec 2026. */
+
+class MiPart public
+
+  properties public
+    id = Rexx
+    rto = MiRtoPart
+    host = MiMsg
+    live = boolean 0
+    down = boolean 0
+    failed = boolean 0
+    spare = boolean 0
+    waitFor = Rexx ''          -- the sequence whose ACK the live waits for, "B" for a BASELINE_ACK, '' for none
+    sentEnv = Rexx ''
+    sentType = Rexx ''
+    sentSeq = Rexx ''
+    sentAt = long 0
+    stIdx = Rexx ''
+    stAcc = Rexx ''
+    peer = Rexx ''
+    spareInc = Rexx ''
+    label = Rexx ''
+    job = Rexx ''
+    applied = Rexx ''
+    appliedEpoch = Rexx ''
+    peerFrom = Rexx ''
+    peerInc = Rexx ''
+    heldSeq = Rexx ''
+    heldFrom = Rexx ''
+    said = Rexx ''
+
+  method MiPart(p = Rexx)
+    id = p
+
+  /* 1 if what was already said once for this part; else it is noted and 0 */
+  method saidOnce(what = Rexx) returns boolean
+    if said.wordpos(what) > 0 then return 1
+    said = (said what).strip()
+    return 0

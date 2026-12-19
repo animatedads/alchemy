@@ -1,0 +1,736 @@
+/* MiNetRexx.nrx NAME MU LOCATION INCARNATION 'DIR' MU-PORT -- the NetRexx MI: one RexxOS MI as its own OS process,
+   started by its MU through the grid emulator's runner hook (scenario "MI MIn MU-x runner=netrexx",
+   GRID_MI_RUNNER_NETREXX), on the tcp carrier (GRID_QF_CARRIER=tcp: Queue Fabric's queue.transport/2 socket transport,
+   here netrexx_queue_fabric's QfSocketListener, QfInbox and QfSocketClient).
+   A port of the cREXX MI (rexxos_crexx_mi mi.crexx), which is matched to the ooRexx MI process (bin/mi-process.rex,
+   GridProxy, GridQf and MiEmulator of rexxos_grid_emulator), for plain step parts (ClusterPart): HOST, BASELINE/DELTA
+   in and ACK/BASELINE_ACK out, ACK -> commit -> COMMIT, COMMIT, BASELINE_ACK, FAILED, the live's steps and resend,
+   respare, the failure detector (quorum, stand-down, lost backup, promotion through the service table), stillLive
+   with the view's age.  The job is Marc Remes's CustomerFile.nrx, unchanged.
+   Not handled here, each refused by name in the MU's log: SUBMIT (placement), µMI jobs, durable and service parts
+   (LEASE?, LEASE, RESOLVE, REQ, SFACK, GOT, EFFACK), NewShell (NSH, NSHASK, NSHREPLY), KILLUMI.
+   Threads: the listener serves on its own thread into the INBOX (QfInbox is synchronized); this one handles the
+   INBOX, beats every 0.5 s, runs the detector every 0.25 s, then the parts (a step is microseconds).
+   Architecture: Tom Dyer.  The ooRexx MI it matches and the cREXX MI it is ported from: Claude (Opus 5.5).
+   This program: Claude (Opus 5.5), 18 Dec 2026. */
+
+import java.util.
+import java.nio.file.
+import org.rexxla.queuefabric.
+
+class MiNetRexx public
+
+  properties private
+    name_ = Rexx
+    mu_ = Rexx
+    loc_ = Rexx
+    inc_ = Rexx
+    dir_ = Rexx
+    muPort_ = int
+    psk_ = Rexx
+    sealKey_ = Rexx
+    labels_ = Rexx
+    inbox_ = QfInbox
+    lis_ = QfSocketListener
+    client_ = QfSocketClient
+    serving_ = boolean 1
+    sent_ = long 0
+    ended_ = boolean 0
+    lastBeatOk_ = long
+    viewAt_ = long
+    vAlive_ = Rexx ''
+    vAge_ = Rexx ''
+    vSite_ = Rexx ''
+    vSvc_ = Rexx ''
+    vMis_ = Rexx ''
+    vMembers_ = Rexx ''
+    vInc_ = Rexx ''
+    minority_ = boolean 0
+    dead_ = Rexx ''
+    failedEarly_ = Rexx ''
+    parts_ = ArrayList()
+
+  /* ---- clock and environment ---- */
+  method nowMs() static binary returns long
+    return System.nanoTime() % 1000000
+
+  method since(t0 = long) static binary returns long
+    return nowMs() - t0
+
+  method timeL() static returns Rexx
+    return Rexx(java.time.LocalTime.now().format(java.time.format.DateTimeFormatter.ofPattern('HH:mm:ss.SSSSSS')))
+
+  method env(n = String) static returns Rexx
+    v = System.getenv(n)
+    if v = null then return ''
+    return Rexx(v)
+
+  method pause(ms = long) static
+    do
+      Thread.sleep(ms)
+    catch InterruptedException
+      nop
+    end
+
+  method MiNetRexx(name = Rexx, mu = Rexx, loc = Rexx, inc = Rexx, dir = Rexx, muPort = int)
+    name_ = name; mu_ = mu; loc_ = loc; inc_ = inc; dir_ = dir; muPort_ = muPort
+    psk_ = env('GRID_PSK'); sealKey_ = env('GRID_SEAL'); labels_ = env('GRID_LABELS')
+    viewAt_ = nowMs()
+    vSite_ = name_ || '=' || loc_
+
+  method trace0(text = Rexx) static
+    System.err.println(timeL() 'START' text)
+
+  /* ---- start-up, as bin/mi-process.rex ---- */
+  method start() returns boolean signals IOException
+    trace0('NetRexx MI process' name_ 'of' mu_ 'at' loc_ 'incarnation' inc_ || ': starting, Java' System.getProperty('java.version'))
+    inbox_ = QfInbox('GRID.' || name_).defineQueue('INBOX').defineReceiverChannel('IN.' || mu_, 'GRID.' || mu_, 'grid-peer')
+    lis_ = QfSocketListener('GRID.' || name_, '127.0.0.1', 0, inbox_)
+    lis_.trustPeer('GRID.' || mu_, 'grid-peer', 'k1', psk_, '127.0.0.1')
+    if \lis_.start() then do
+      trace0('LISTENER did not start (carrier tcp):' lis_.lastError())
+      return 0
+    end
+    serve = Thread(MiServeLoop(this, lis_, name_))
+    serve.setDaemon(1)
+    serve.start()
+    client_ = QfSocketClient('127.0.0.1', muPort_, 'GRID.' || mu_, 'grid-peer', 'k1', psk_)
+    pf = dir_ || '/' || name_ || '.' || inc_ || '.port'
+    tmp = java.io.File(String(pf || '.tmp')).toPath()
+    Files.write(tmp, String(lis_.port() || '\n').getBytes('ISO-8859-1'), OpenOption[0])
+    moves = CopyOption[1]
+    moves[0] = StandardCopyOption.ATOMIC_MOVE
+    Files.move(tmp, java.io.File(String(pf)).toPath(), moves)
+    trace0('listening on 127.0.0.1:' || lis_.port() || '; MU' mu_ 'listens on port' muPort_)
+    lastBeatOk_ = nowMs()
+    beat()
+    trace0('beater started; first message to the MU next (ALIVE)')
+    declare()
+    log('ALIVE at' loc_ 'in' mu_ || ', incarnation' inc_ || ', service address MI.' || name_ || ', crypto JDK (netrexx_queue_fabric QfCrypto), runner NetRexx')
+    return 1
+
+  method serving() returns boolean
+    return serving_
+
+  /* ---- the MU link (GridProxy, GridQf~send on tcp: the whole message, Queue Fabric's own limit decides) ---- */
+  method sendMu(m = MiMsg) returns boolean
+    return deliver(m.toTable(), m.get('type'))
+
+  method deliver(payload = QfTable, what = Rexx) returns boolean
+    sent_ = sent_ + 1
+    tag = name_ || '-' || inc_ || '-' || sent_ || '-' || QfCrypto.randomHex(4)
+    e = QfEnvelope('XFER-' || tag, 'GRID.' || name_, 'XMIT', 'PKG-' || tag, 'GRID.' || mu_, 'INBOX', payload, 'GRID')
+    r = client_.deliver('GRID.' || name_, 'IN.' || name_, e)
+    if r.ok then return 1
+    if what \== 'BEAT' then System.err.println(timeL() name_ what 'to' mu_ 'not accepted:' r.code r.detail.left(120))
+    return 0
+
+  method log(text = Rexx)
+    m = MiMsg().set('type', 'LOG').set('who', name_).set('zone', zone(name_)).set('text', text).set('from', name_)
+    if \sendMu(m) then System.err.println(timeL() name_ 'LOG to' mu_ 'not accepted |' text.left(80))
+
+  /* the beater: a BEAT every 0.5 s; an MU that has taken none for 30 s means this MI ends */
+  method beat()
+    m = MiMsg().set('type', 'BEAT').set('from', name_)
+    if sendMu(m) then lastBeatOk_ = nowMs()
+    else if since(lastBeatOk_) >= 30000 then do
+      System.err.println(timeL() name_ 'MU' mu_ 'has not taken a heartbeat for 30 s: this MI process ends')
+      ended_ = 1
+    end
+
+  method declare()
+    m = MiMsg().set('type', 'DECLARE').set('from', name_).set('incarnation', inc_)
+    d = m.toTable()
+    decl = QfTable('Directory')
+    decl.put(Rexx 'platform', Rexx 'rexxos-mi-netrexx')
+    decl.put(Rexx 'platform_version', Rexx '0.1')
+    decl.put(Rexx 'platform_slots', Rexx '1')
+    decl.put(Rexx 'platform_arch', Rexx(System.getProperty('os.arch')))
+    decl.put(Rexx 'zone', zone(name_))
+    decl.put(Rexx 'site', loc_)
+    d.put(Rexx 'decl', decl)
+    if \deliver(d, 'DECLARE') then System.err.println(timeL() name_ 'DECLARE to' mu_ 'not accepted')
+
+  method send(dest = Rexx, m = MiMsg) returns boolean
+    m.set('to', dest).set('from', name_)
+    loop for 3
+      if sendMu(m) then return 1
+      pause(200)
+    end
+    System.err.println(timeL() name_ 'SEND to' mu_ 'failed 3 times:' m.get('type') m.get('part'))
+    return 0
+
+  /* every message about a part carries the part's residency label and this MI's incarnation */
+  method tell(dest = Rexx, type = Rexx, p = Rexx, extra = MiMsg) returns boolean
+    m = extra.copy().set('type', type).set('part', p)
+    x = part(p)
+    if x \= null then m.set('label', x.label)
+    m.set('inc', inc_)
+    return send(dest, m)
+
+  method publish(service = Rexx, holder = Rexx, epoch = Rexx)
+    k = service.upper()
+    if epoch >= liveEpoch(k) then svcSet(k, holder, epoch)
+    sendMu(MiMsg().set('type', 'PUBLISH').set('service', k).set('name', holder).set('epoch', epoch).set('from', name_))
+
+  method committed(p = Rexx, epoch = Rexx, seq = Rexx)
+    sendMu(MiMsg().set('type', 'COMMITTED').set('part', p).set('epoch', epoch).set('seq', seq).set('from', name_))
+
+  /* ---- the view (GridProxy): "a=z a=z" maps, svc "NAME=holder@epoch" ---- */
+  method mapGet(map = Rexx, key = Rexx) static returns Rexx
+    loop w = 1 to map.words()
+      e = map.word(w)
+      at = e.pos('=')
+      if at > 0 then if e.left(at - 1) == key then return e.substr(at + 1)
+    end
+    return ''
+
+  method svcSet(k = Rexx, holder = Rexx, epoch = Rexx)
+    out = Rexx ''
+    loop w = 1 to vSvc_.words()
+      e = vSvc_.word(w)
+      at = e.pos('=')
+      if at > 0 then if e.left(at - 1) \== k then out = out e
+    end
+    vSvc_ = (out k || '=' || holder || '@' || epoch).strip()
+
+  method isAlive(n = Rexx) returns boolean
+    if n == name_ then return \ended_
+    return mapGet(vAlive_, n) == '1'
+
+  method age(n = Rexx) returns Rexx
+    a = mapGet(vAge_, n)
+    if a == '' then return 0
+    return a
+
+  method liveEpoch(service = Rexx) returns Rexx
+    e = mapGet(vSvc_, service.upper())
+    if e == '' then return 0
+    parse e . '@' ep
+    if ep == '' then return 0
+    return ep
+
+  method resolve(service = Rexx) returns Rexx
+    e = mapGet(vSvc_, service.upper())
+    if e == '' then return service.upper()
+    parse e holder '@' .
+    return holder
+
+  method incarnation(n = Rexx) returns Rexx
+    return mapGet(vInc_, n)
+
+  method site(n = Rexx) returns Rexx
+    return mapGet(vSite_, n)
+
+  method zone(n = Rexx) returns Rexx
+    s = site(n)
+    if s == '' then return '??'
+    return s.upper().left(2)
+
+  method zoneOfSite(s = Rexx) static returns Rexx
+    return s.upper().left(2)
+
+  /* GridLabels~lawful: ANY everywhere; the table (built in, then GRID_LABELS) names each label's zones */
+  method lawful(label = Rexx, n = Rexx) returns boolean
+    l = label.upper()
+    if l == 'ANY' then return 1
+    zs = Rexx ''
+    if l == 'UK-RESIDENT' then zs = 'UK'
+    if l == 'FVEY' then zs = 'UK US CA AU NZ'
+    if l == 'EU-RESIDENT' then zs = 'EU AT BE BG CY CZ DE DK EE ES FI FR GR HR HU IE IT LT LU LV MT NL PL PT RO SE SI SK'
+    rest = labels_
+    loop while rest \== ''
+      parse rest d ';' rest
+      parse d ln '=' z
+      if ln.strip().upper() == l then zs = z.space().upper()
+    end
+    if zs == '' then return 0
+    return zs.wordpos(zone(n)) > 0
+
+  method viewAge() returns long
+    return since(viewAt_)
+
+  method onView(m = MiMsg)
+    viewAt_ = nowMs()
+    vAlive_ = m.get('alive')
+    vAge_ = m.get('age')
+    vSite_ = m.get('site')
+    if mapGet(vSite_, name_) == '' then vSite_ = vSite_ name_ || '=' || loc_
+    /* svc: name=holder@epoch; a newer local entry (our own publish in flight) is kept */
+    s = m.get('svc')
+    loop w = 1 to s.words()
+      e = s.word(w)
+      parse e a '=' z '@' ep
+      if a == '' then iterate
+      if ep >= liveEpoch(a) then svcSet(a, z, ep)
+    end
+    vMis_ = m.get('mis')
+    if m.has('members') then vMembers_ = m.get('members')
+    if m.has('inc') then vInc_ = m.get('inc')
+
+  /* ---- parts ---- */
+  method part(p = Rexx) returns MiPart
+    loop i = 0 to parts_.size() - 1
+      x = MiPart parts_.get(i)
+      if x.id == p then return x
+    end
+    return null
+
+  /* ---- MiEmulator~handle, for plain step parts ---- */
+  method handle(m = MiMsg)
+    t = m.get('type')
+    p = m.get('part')
+    x = part(p)
+    if m.has('label') then if \lawful(m.get('label'), name_) then do
+      log('REFUSED' t p m.get('label') || ': not lawful in zone' zone(name_))
+      return
+    end
+    if t == 'HOST' then do
+      host(m)
+      return
+    end
+    if x = null then do
+      if t == 'FAILED' then failedEarly_ = failedEarly_ p || '=' || m.get('from')
+      else if 'DELTA BASELINE ACK COMMIT BASELINE_ACK'.wordpos(t) = 0 then notYet(t, p)
+      return
+    end
+    select
+      when t == 'DELTA' | t == 'BASELINE' then replay(x, m)
+      when t == 'ACK' then do
+        if \x.live | x.down | x.waitFor \== m.get('seq') then return
+        if \stillLive(x, m) then return
+        x.waitFor = ''
+        commitAck(x, m.get('seq'), m.get('from'))
+      end
+      when t == 'COMMIT' then do
+        if \x.rto.acceptCommitAt(m.get('seq'), m.get('epoch')) then -
+          log('REFUSED COMMIT' p 'step' m.get('seq') 'epoch' m.get('epoch') || ': FENCED or out of order')
+      end
+      when t == 'BASELINE_ACK' then do
+        if x.waitFor == 'B' then do
+          x.waitFor = ''
+          x.spare = 1
+          log('PAIRED' p 'with backup' m.get('from') '(' || site(m.get('from')) || ')')
+        end
+      end
+      when t == 'FAILED' then do
+        if \x.live & \x.down then do
+          x.down = 1
+          x.failed = 1
+          log('FAILED' p 'on' m.get('from') || ': backup stands down, nothing to take over')
+        end
+      end
+      otherwise notYet(t, p)
+    end
+
+  method notYet(t = Rexx, p = Rexx)
+    log('NETREXX MI: message' t 'for' p 'is not handled by the NetRexx MI yet; ignored')
+
+  method host(m = MiMsg)
+    p = m.get('part')
+    isLive = m.get('role') == 'ACTIVE'
+    if m.get('umi') == '1' | m.get('service') == '1' | m.get('durable') == '1' then do
+      jobFailed(p, 'HOST', '93.900: this NetRexx MI runs plain step parts only (no µMI, service or durable parts yet)', m.get('job'), m.get('label'), isLive)
+      return
+    end
+    cls = m.get('className')
+    if cls \== 'CustomerFile' then do
+      jobFailed(p, 'HOST', '93.900: class' cls 'has no NetRexx implementation in this MI', m.get('job'), m.get('label'), isLive)
+      return
+    end
+    rows = m.get('rows')
+    if rows == '' then rows = 25
+    job = CustomerFile(m.get('data').toString(), int rows)
+    rto = MiRtoPart(p, job)
+    rto.negotiate(m.get('role'), m.get('epoch'))
+    x = part(p)
+    if x = null then do
+      x = MiPart(p)
+      parts_.add(x)
+    end
+    x.rto = rto
+    x.host = m.copy()
+    x.live = isLive
+    x.down = 0
+    x.failed = 0
+    x.spare = isLive & m.get('peer') \== ''
+    x.waitFor = ''
+    x.sentEnv = ''; x.sentType = ''; x.sentSeq = ''; x.sentAt = 0
+    x.peer = m.get('peer')
+    x.spareInc = m.get('spareInc')
+    x.label = m.get('label')
+    x.job = m.get('job')
+    x.applied = ''; x.appliedEpoch = ''
+    x.peerFrom = ''; x.peerInc = ''
+    x.heldSeq = ''; x.heldFrom = ''
+    x.said = ''
+    if x.live then log('RUNNING' p m.get('label') '(' || rto.steps() 'steps, NetRexx' cls || '), backup' m.get('peer'))
+    else log('BACKUP ' p m.get('label') 'for' m.get('peer') 'at epoch' m.get('epoch') || ', holding state, running nothing (NetRexx' cls || ')')
+    fe = mapGet(failedEarly_, p)
+    if \x.live & fe \== '' then do
+      x.down = 1
+      x.failed = 1
+      log('FAILED' p 'on' fe || ': backup stands down, nothing to take over')
+    end
+
+  method jobFailed(p = Rexx, where = Rexx, why = Rexx, job = Rexx, label = Rexx, isLive = boolean)
+    log('JOB ERROR' p where why)
+    x = part(p)
+    if x \= null then do
+      x.failed = 1
+      x.down = 1
+    end
+    if \isLive then return
+    e = MiMsg().set('label', label)
+    tell(p || '.SPARE', 'FAILED', p, e)
+    e.set('error', p where why).set('seq', '0').set('done', '0').set('acc', '')
+    if x \= null then e.set('seq', x.rto.cIdx).set('epoch', x.rto.epoch)
+    tell('JOB.' || job, 'OUT', p, e)
+
+  /* DELTA and BASELINE: a repeat is answered again; else admitted (RTO2) and applied, or refused and said */
+  method replay(x = MiPart, m = MiMsg)
+    t = m.get('type')
+    p = x.id
+    if m.get('inc') \== '' then do
+      x.peerFrom = m.get('from')
+      x.peerInc = m.get('inc')
+    end
+    ackType = Rexx 'ACK'
+    if t == 'BASELINE' then ackType = 'BASELINE_ACK'
+    e = MiRtoEnvelope()
+    if \e.fromWire(m.get('env')) then do
+      log('REFUSED' t p 'from' m.get('from') 'epoch' m.get('epoch') || ':' e.error())
+      return
+    end
+    if e.sequence() == x.applied & e.epoch() == x.appliedEpoch then do
+      tell(p || '.LIVE', ackType, p, MiMsg().set('seq', e.sequence()))
+      return
+    end
+    if \e.admit(p, x.rto.epoch, x.rto.committedSeq, sealKey_, 'grid-emulator') then do
+      log('REFUSED' t p 'from' m.get('from') 'epoch' m.get('epoch') || ':' e.error().left(100))
+      return
+    end
+    if x.rto.applyReplay(e.value('idx'), e.value('acc'), e.value('cIdx'), e.value('cAcc'), e.sequence(), t == 'BASELINE') then do
+      x.applied = e.sequence()
+      x.appliedEpoch = e.epoch()
+      tell(p || '.LIVE', ackType, p, MiMsg().set('seq', e.sequence()))
+      if t == 'BASELINE' then log('<- BASELINE' p 'from' m.get('from') || ', state at step' x.rto.cIdx || ', backup is up')
+      return
+    end
+    if t == 'BASELINE' & e.sequence() = 0 & x.applied == '' then do
+      x.applied = '0'
+      x.appliedEpoch = e.epoch()
+      tell(p || '.LIVE', ackType, p, MiMsg().set('seq', '0'))
+      log('<- BASELINE' p 'from' m.get('from') || ', state at step 0 (as hosted), backup is up')
+      return
+    end
+    if t == 'BASELINE' then log('NOT APPLIED BASELINE' p 'from' m.get('from') || ': sequence' e.sequence() 'epoch' e.epoch() '(holding' x.applied || '/' || x.appliedEpoch || ')')
+
+  /* the live's ACK: commit the mirrored step, tell the backup, the audit and the job */
+  method commitAck(x = MiPart, seq = Rexx, from = Rexx)
+    p = x.id
+    if \x.rto.commitMirrored(x.stIdx, x.stAcc, seq) then do
+      log('COMMIT REFUSED' p 'step' seq)
+      return
+    end
+    tell(p || '.SPARE', 'COMMIT', p, MiMsg().set('seq', seq).set('epoch', x.rto.epoch))
+    committed(p, x.rto.epoch, seq)
+    out(x)
+    if seq // 25 = 0 then log(p 'step' seq 'committed, mirrored to' from)
+
+  /* MiEmulator~stillLive: the view no older than 2.5 s, and the table still naming this MI */
+  method stillLive(x = MiPart, m = MiMsg) returns boolean
+    p = x.id
+    if viewAge() > 2500 then do
+      x.heldSeq = m.get('seq')
+      x.heldFrom = m.get('from')
+      if \x.saidOnce('held') then log('HOLD' p || ': the view is' Rexx(viewAge() / 1000).format(null, 1) 's old; the ACK waits for a fresh one before any commit')
+      return 0
+    end
+    x.said = x.said.changestr('held', '').space()
+    now = resolve(p || '.LIVE')
+    if now == name_ | now == (p || '.LIVE').upper() then return 1
+    if liveEpoch(p || '.LIVE') < x.rto.epoch then return 1
+    x.down = 1
+    x.live = 0
+    log('STALE AT COMMIT:' p 'is now live on' now 'at epoch' liveEpoch(p || '.LIVE') || '; this MI does not commit and stands down at epoch' x.rto.epoch)
+    return 0
+
+  method out(x = MiPart)
+    done = Rexx 0
+    if x.rto.finished() then done = 1
+    d = MiMsg().set('seq', x.rto.cIdx).set('acc', x.rto.cAcc).set('done', done).set('epoch', x.rto.epoch).set('first', x.rto.waveFirst)
+    tell('JOB.' || x.job, 'OUT', x.id, d)
+    if x.rto.finished() then log('FINISHED' x.id 'at step' x.rto.cIdx)
+
+  method state(a = Rexx, b = Rexx, c = Rexx, d = Rexx) static returns Map
+    st = HashMap()
+    st.put(Rexx 'idx', a); st.put(Rexx 'acc', b); st.put(Rexx 'cIdx', c); st.put(Rexx 'cAcc', d)
+    return st
+
+  /* the live's step: alone it commits; with a backup the image goes out as a DELTA and waits for its ACK */
+  method step(x = MiPart)
+    x.rto.proposeNext()
+    if \x.spare then do
+      x.rto.commitLocal(x.rto.pIdx, x.rto.pAcc)
+      out(x)
+      return
+    end
+    seq = x.rto.committedSeq + 1
+    w = MiRto2.captureReplay(x.id, state(x.rto.pIdx, x.rto.pAcc, x.rto.cIdx, x.rto.cAcc), seq, x.rto.committedSeq, x.rto.epoch, sealKey_, 'grid-emulator')
+    x.stIdx = x.rto.pIdx
+    x.stAcc = x.rto.pAcc
+    x.waitFor = seq
+    x.sentEnv = w
+    x.sentType = 'DELTA'
+    x.sentSeq = seq
+    x.sentAt = nowMs()
+    if \sendImage(x) then x.waitFor = ''
+
+  method sendImage(x = MiPart) returns boolean
+    d = MiMsg().set('env', x.sentEnv)
+    if x.sentType == 'DELTA' then d.set('seq', x.sentSeq)
+    d.set('epoch', x.rto.epoch)
+    return tell(x.id || '.SPARE', x.sentType, x.id, d)
+
+  /* ---- placement helpers (MiEmulator~nearest, pickSpare) ---- */
+  method nearest(where = Rexx, label = Rexx) returns Rexx
+    out = Rexx ''
+    loop pass = 1 to 3
+      loop w = 1 to vMis_.words()
+        u = vMis_.word(w)
+        if out.wordpos(u) > 0 | dead_.wordpos(u) > 0 then iterate
+        if \lawful(label, u) | \isAlive(u) then iterate
+        if u \== name_ then if age(u) >= 5 then iterate
+        if pass = 1 & site(u) \== where then iterate
+        if pass = 2 & zone(u) \== zoneOfSite(where) then iterate
+        out = out u
+      end
+    end
+    return out.strip()
+
+  method pickSpare(label = Rexx, live = Rexx, used = Rexx) returns Rexx
+    loop pass = 1 to 3
+      near = nearest(site(live), label)
+      loop w = 1 to near.words()
+        u = near.word(w)
+        if u == live then iterate
+        if pass < 3 & used.wordpos(u) > 0 then iterate
+        if pass = 1 & site(u) == site(live) then iterate
+        return u
+      end
+    end
+    return ''
+
+  /* MiEmulator~respare: a new backup gets the HOST and a baseline at the committed state */
+  method respare(x = MiPart)
+    p = x.id
+    spare = pickSpare(x.label, name_, name_)
+    if spare == '' then do
+      log('NO LAWFUL BACKUP for' p x.label || ': running alone until one is up')
+      return
+    end
+    x.peer = spare
+    x.spareInc = incarnation(spare)
+    publish(p || '.SPARE', spare, x.rto.epoch)
+    h = x.host.copy()
+    h.remove('to'); h.remove('from'); h.remove('spareInc')
+    h.set('type', 'HOST').set('role', 'REPLAY').set('peer', name_).set('epoch', x.rto.epoch)
+    send(spare, h)
+    x.sentEnv = MiRto2.captureReplay(p, state(x.rto.idx, x.rto.acc, x.rto.cIdx, x.rto.cAcc), x.rto.committedSeq, x.rto.committedSeq, x.rto.epoch, sealKey_, 'grid-emulator')
+    x.sentType = 'BASELINE'
+    x.sentSeq = ''
+    x.sentAt = nowMs()
+    x.waitFor = 'B'
+    sendImage(x)
+    log('NEW BACKUP for' p 'on' spare '(' || site(spare) || '), baseline sent at step' x.rto.cIdx)
+
+  /* ---- MiEmulator~quorum and ~beat (the failure detector) ---- */
+  method quorum() returns Rexx
+    n = vMembers_.words()
+    q = n % 2 + 1
+    if env('GRID_NEGATIVE_CONTROL') == 'no-quorum' then return n q n
+    k = 0
+    loop w = 1 to n
+      mm = vMembers_.word(w)
+      if mm == mu_ then k = k + 1
+      else if age('MU:' || mm) < 3 then k = k + 1
+    end
+    return k q n
+
+  method detect()
+    qq = quorum()
+    parse qq seen quorumN alln
+    /* no quorum is judged before the first VIEW names the members: "0 of 0" is no view, not a minority.  The ooRexx MI
+       reaches its first beat after its platform check, by when a VIEW has come; this MI (and the cREXX MI before
+       it, which logged "QUORUM LOST: sees 0 of 0 MUs" on revive) runs its detector 250 ms after start */
+    if alln = 0 then nop
+    else if seen < quorumN & \minority_ then do
+      minority_ = 1
+      log('QUORUM LOST: sees' seen 'of' alln 'MUs (a majority is' quorumN || '); live parts hold, no new backup, no takeover')
+    end
+    else if seen >= quorumN & minority_ then do
+      minority_ = 0
+      log('QUORUM BACK: sees' seen 'of' alln 'MUs')
+    end
+    loop i = 0 to parts_.size() - 1
+      x = MiPart parts_.get(i)
+      now = resolve(x.id || '.LIVE')
+      if x.live & \x.down & now \== name_ & now \== (x.id || '.LIVE').upper() & liveEpoch(x.id || '.LIVE') >= x.rto.epoch then do
+        x.down = 1
+        x.live = 0
+        log('STALE:' x.id 'is now live on' now || '; this MI stands down at epoch' x.rto.epoch)
+      end
+    end
+    loop w = 1 to vMis_.words()
+      u = vMis_.word(w)
+      if u == name_ then iterate
+      loop i = 0 to parts_.size() - 1
+        x = MiPart parts_.get(i)
+        if x.peer \== u | x.down | \x.live | x.spareInc == '' then iterate
+        if incarnation(u) == x.spareInc then iterate
+        log(x.id 'lost its backup' u || ': it came back as incarnation' incarnation(u) || ', which holds nothing (the HOST went to incarnation' x.spareInc || ')')
+        x.spare = 0
+        x.waitFor = ''
+        x.spareInc = ''
+        if \minority_ then respare(x)
+      end
+      a = age(u)
+      if a < 5 then do
+        if dead_.wordpos(u) > 0 then do
+          dead_ = (' ' || dead_ || ' ').changestr(' ' || u || ' ', ' ').space()
+          log('SEES' u 'again')
+        end
+        iterate
+      end
+      if dead_.wordpos(u) > 0 then iterate
+      dead_ = (dead_ u).strip()
+      log('NO HEARTBEAT from' u 'for' a.format(null, 1) || 's: down')
+      loop i = 0 to parts_.size() - 1
+        x = MiPart parts_.get(i)
+        if x.peer \== u | x.down | \x.live then iterate
+        log(x.id 'lost its backup' u)
+        x.spare = 0
+        x.waitFor = ''
+        if \minority_ then respare(x)
+      end
+    end
+    /* a backup takes over when the live's MI is down (or reborn empty), only if it is the current backup */
+    loop i = 0 to parts_.size() - 1
+      x = MiPart parts_.get(i)
+      if x.live | x.down | x.failed then iterate
+      p = x.id
+      holder = resolve(p || '.LIVE')
+      if holder == name_ | holder == (p || '.LIVE').upper() then iterate
+      reborn = 0
+      if dead_.wordpos(holder) = 0 & x.peerFrom == holder & x.peerInc \== '' then if incarnation(holder) \== x.peerInc then reborn = 1
+      if dead_.wordpos(holder) = 0 & \reborn then iterate
+      if reborn then if \x.saidOnce('reborn:' || holder || '#' || incarnation(holder)) then -
+        log('LIVE GONE' p || ': the live' holder 'came back as incarnation' incarnation(holder) || ', which holds nothing (this backup mirrored incarnation' x.peerInc || ')')
+      if minority_ then do
+        if \x.saidOnce('minority:' || holder) then log('NOT PROMOTED' p || ': the live' holder 'is down, but this MI is in a minority')
+        iterate
+      end
+      if resolve(p || '.SPARE') \== name_ then do
+        if \x.saidOnce('notspare:' || holder) then log('NOT PROMOTED' p || ': the live' holder 'is down, but the current backup is' resolve(p || '.SPARE') || ', not this MI')
+        iterate
+      end
+      e = x.rto.epoch + 1
+      if \x.rto.promote(e) then iterate
+      publish(p || '.LIVE', name_, e)
+      x.live = 1
+      x.waitFor = ''
+      log('PROMOTED: now RUNNING' p 'at epoch' e 'from committed step' x.rto.cIdx '(NetRexx MI)')
+      if x.rto.cIdx > 0 then out(x)
+      x.spare = 0
+      x.waitFor = ''
+      respare(x)
+    end
+
+  /* ---- the loop (MiEmulator~start) ---- */
+  method run() returns int
+    lastBeat = nowMs()
+    lastDetect = nowMs()
+    loop while \ended_
+      busy = 0
+      loop forever
+        e = inbox_.next()
+        if e = null then leave
+        busy = 1
+        pl = e.payload()
+        if \(pl <= QfTable) then iterate
+        m = MiMsg(QfTable pl)
+        if m.get('type') == 'VIEW' then onView(m)
+        else handle(m)
+      end
+      /* an ACK held for a fresh view goes on once there is one */
+      loop i = 0 to parts_.size() - 1
+        x = MiPart parts_.get(i)
+        if x.heldSeq \== '' & viewAge() <= 2500 then do
+          am = MiMsg().set('type', 'ACK').set('part', x.id).set('seq', x.heldSeq).set('from', x.heldFrom)
+          x.heldSeq = ''
+          handle(am)
+        end
+      end
+      loop i = 0 to parts_.size() - 1
+        x = MiPart parts_.get(i)
+        if x.live & \x.down & x.waitFor == '' & \x.rto.finished() & \minority_ then do
+          step(x)
+          busy = 1
+        end
+        else if x.live & \x.down & x.waitFor \== '' & x.sentAt > 0 then if since(x.sentAt) >= 3000 then do
+          x.sentAt = nowMs()
+          sendImage(x)
+        end
+      end
+      if since(lastBeat) >= 500 then do
+        lastBeat = nowMs()
+        beat()
+      end
+      if since(lastDetect) >= 250 then do
+        lastDetect = nowMs()
+        detect()
+      end
+      if \busy then pause(10)
+    end
+    trace0('MU gone: this MI process ends')
+    serving_ = 0
+    lis_.stop()
+    return 3
+
+  method main(args = String[]) static
+    if args.length < 6 then do
+      System.err.println('usage: MiNetRexx NAME MU LOCATION INCARNATION DIR MU-PORT')
+      System.exit(2)
+    end
+    dir = Rexx(args[4]).strip('B', "'")
+    mi = MiNetRexx(Rexx(args[0]), Rexx(args[1]), Rexx(args[2]), Rexx(args[3]), dir, Integer.parseInt(args[5]))
+    do
+      if \mi.start() then System.exit(1)
+    catch ex = IOException
+      trace0('start-up failed:' ex.getMessage())
+      System.exit(1)
+    end
+    System.exit(mi.run())
+
+/* the listener's thread: serve until the MI ends; a refused delivery is said on this MI's log */
+class MiServeLoop implements Runnable
+  properties private
+    mi = MiNetRexx
+    lis = QfSocketListener
+    who = Rexx
+    bad = int 0
+  method MiServeLoop(m = MiNetRexx, l = QfSocketListener, w = Rexx)
+    mi = m; lis = l; who = w
+  method run
+    loop while mi.serving()
+      do
+        r = lis.serveOne(250)
+        if r \= null then if r.left(18) == 'TRANSPORT_REJECTED' then do
+          bad = bad + 1
+          if bad <= 20 | bad // 100 = 0 then System.err.println(MiNetRexx.timeL() who 'LISTENER refused #' || bad || ':' r.left(160))
+        end
+      catch ex = RuntimeException
+        System.err.println(MiNetRexx.timeL() who 'LISTENER error:' Rexx(ex.toString()).left(160))
+      end
+    end
