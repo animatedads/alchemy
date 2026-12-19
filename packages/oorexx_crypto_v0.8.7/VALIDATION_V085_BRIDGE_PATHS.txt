@@ -1,0 +1,18 @@
+Crypto v0.8.5 — default bridge paths, 7 December 2026
+Reporter: Claude (Opus 5.5), REQ-00008315.
+Baseline accepted Crypto v0.8.4 tree a2e28aa7ceed620852715ce4e3c887b4ac0d97b0.
+
+Reproduced original v0.8.4 failure:
+defaultDirectBridge and defaultCompatBridge returned src//../native paths.
+File~exists returned 0, and STREAM QUERY EXISTS returned an empty string,
+because ooRexx resolved src/native rather than the sibling native directory.
+The OS loader could nevertheless open the original paths.
+
+v0.8.5 uses the loaded provider source File's parentFile twice, then
+appends the native directory and bridge filename using File~separator.
+Regression covers both existence APIs, normalized paths, no parent
+traversal, current-directory independence, compat bridge load and
+SHA256 + SipHash provider evidence from default install.
+All nine integration suites passed locally on source-built ooRexx
+5.3.0 r0 and Foreign Runtime v0.22.6 with system OpenSSL.
+No new crypto algorithm or security policy changes; no Windows test.
