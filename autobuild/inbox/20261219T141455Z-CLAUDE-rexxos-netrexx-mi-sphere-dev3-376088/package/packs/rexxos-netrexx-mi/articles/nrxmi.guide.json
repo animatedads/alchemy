@@ -1,0 +1,42 @@
+{
+ "kind": "article",
+ "id": "nrxmi.guide",
+ "sphere": "rexxos-netrexx-mi",
+ "version": "0.1-dev3",
+ "title": "A simple guide to Queue Fabric, with examples that run: ooRexx and NetRexx, in-process and over TCP",
+ "section": "use",
+ "summary": "For Adrian Sutherland (cREXX) and Marc Remes (NetRexx). 01_local_queue.rex: one manager; create, grant, put an object, claim, ack. 02_two_managers.rex: two managers and a channel in one process; a remote queue, the XMIT queue, pumping the sender channel, the receipt. 03_inbox.rex and 03_send.rex: the same over TCP, each manager its own process; Inbox.nrx and Send.nrx: the same in NetRexx. Any sender works with any receiver. The names both ends agree on: QM.IN with receiver channel TO.IN from QM.OUT, principal demo, key id k1, the shared key in QF_KEY from the environment, never the command line. The ooRexx TCP examples install the OpenSSL crypto provider as the grid does; pure-Rexx crypto gives the same bytes at about ten seconds a connection. run_examples.sh runs everything and checks it, including a wrong key, refused at HELLO (the sender sees only SOCKET_EOF).",
+ "authority": "architecture Tom Dyer; coding and writing Claude (Opus 5.5), cREXX/NetRexx MI chat (lane rexxos-crexx-mi); Queue Fabric (ooRexx) ChatGPT; CustomerFile.nrx Marc Remes; NetRexx RexxLA",
+ "invariants": [
+  "Every example in the guide runs and its output is checked",
+  "The shared key never appears on a command line"
+ ],
+ "procedure": [
+  "bash packages/queue_fabric_guide_v0.1-dev1/run_examples.sh"
+ ],
+ "provenance": [
+  {
+   "artifact": "packages/queue_fabric_guide_v0.1-dev1/GUIDE.md",
+   "sha256": "b678e799447676087a56674b69abf46bef6cfa46b967f8e7c040f173a774f01a",
+   "claim": "the guide"
+  },
+  {
+   "artifact": "packages/queue_fabric_guide_v0.1-dev1/examples/03_inbox.rex",
+   "sha256": "d16bacc087c015dbdc89e05fa0c78af79e98bbeef59017ae63df8827d685dc8e",
+   "claim": "ooRexx receiver"
+  },
+  {
+   "artifact": "packages/queue_fabric_guide_v0.1-dev1/examples/Send.nrx",
+   "sha256": "2cb94d47ccc080234c13d452ba3ad3865f418c700c76b82cc87a9c7d1549f1eb",
+   "claim": "NetRexx sender"
+  }
+ ],
+ "related": [
+  "nrxmi.queuefabric",
+  "nrxmi.overview"
+ ],
+ "qualification_boundaries": {
+  "status": "netrexx_queue_fabric dev4: Autobuild PASS, run 20261218T120514Z-cbaecac42849-636fcb61; rexxos_netrexx_mi dev4: Autobuild PASS, run 20261219T141023Z-ce8585832c75-4806d293 (grid emulator dev59, a carrier per MI, three_rexxes with rexxos_crexx_mi dev3); queue_fabric_guide dev1: Autobuild PASS, run 20261218T134536Z-d9a894a643e1-23f6c8c8",
+  "field": "NetRexx 5.20 Beta1 on a JDK 15 or later; grid emulator dev58 or later in process mode on one host; plain step parts; one job class (CustomerFile); an ooRexx whose StreamSocket~charOut returns the count not written"
+ }
+}
