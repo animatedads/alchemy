@@ -1,0 +1,81 @@
+# cornerman_teach_client v0.1-dev3
+
+Cornerman Teach a Task: the client app. One pure Java app (decision C1) with
+a **teach window** (a Chromium-family browser with its own profile, driven over DevTools, decision C2)
+and **Teach Terminal** (a local web terminal on a pty). The user shows how a task is done; the client
+records only what its capture rules allow and writes a capture for review. Captures become lessons
+only when the user seals them in Cornerman.
+
+- Architecture: Tom Dyer.
+- Coding: Claude (Opus 5.5), 19 Dec 2026 (dev1 core, dev2 speech-to-text, dev3 offline library).
+- Written by: Claude (Opus 5.5), lane cornerman-teach.
+- Design: sphere `cornerman-teach` (start at `ct.start`); expectations TT01-TT27 sealed (REQ-00013113).
+
+## Use
+
+    bash scripts/package.sh
+    build/package/cornerman-teach/bin/cornerman-teach terminal
+    build/package/cornerman-teach/bin/cornerman-teach browse https://example.org
+    build/package/cornerman-teach/bin/cornerman-teach library
+    build/package/cornerman-teach/bin/cornerman-teach sync
+
+`terminal` prints a local address with a one-time launch key and opens it. `browse` opens the teach
+window; close it to finish. Every capture goes into the encrypted offline library
+`~/.cornerman-teach/library/` as version 1 of a lesson. `library` opens the Library page: review, edit,
+approve on this device, export for local agents, delete, sync. `sync` sends approved lessons to Cornerman
+when the device is paired (`~/.cornerman-teach/pairing.json`); without pairing nothing is sent. Run log:
+`~/.cornerman-teach/teach.log`. Both refuse to run as root or an elevated Administrator.
+
+## What dev1, dev2 and dev3 do
+
+| Part | Class | Sealed checks |
+|---|---|---|
+| Field and click rules: free text ASK, secrets NEVER, choices CONSTANT, submit/pay CONFIRM | CaptureRules, BrowserRecorder | TT01 TT02 TT04 |
+| Page text PAGE-DERIVED, instruction-shaped text hinted | CaptureRules, BrowserRecorder | TT03 |
+| Semantic locator first, CSS last; URL without query | BrowserRecorder | TT05 (client part) |
+| Teach window: own profile only; panel in an isolated world; binding callable only from that world; declared user agent | TeachWindow, teach-panel.js | TT10 |
+| Local server: 127.0.0.1, random port, launch token in the fragment, Host and Origin checks, one session, stops with the page | LocalServer, WebSocketConn | TT11 TT12 TT13 |
+| Refuse root or Administrator | Privilege | TT14 |
+| Terminal: commands from the shell's own history at prompt marks; keystrokes never recorded | TerminalRecorder, TerminalSession | TT15 |
+| Protocol dialogues: AUTH and its continuation lines are &lt;SECRET&gt; | ProtocolDialogue | TT16 |
+| Environment names only; output not kept by default | CaptureRules, TerminalRecorder | TT17, T4 |
+| Dangerous commands CONFIRM with rehearse-first | CommandRules | TT18 |
+| Pipelines are REFERENCE text, plain commands Computer-job argv | CommandRules | TT19 |
+| Credential-shaped arguments masked | CommandRules | (A5) |
+| Host bound by a hash of the machine id | HostIdentity | TT20 (client part) |
+| Speech off by default; push-to-talk (button or F8) by default; open mic only by choice | Speech, SpeechHost | TT21 TT22 |
+| Audio in memory only, never written or sent | Speech, Microphone, VoskRecogniser | TT23 |
+| Mic muted while a secret field has focus or a password prompt is up (echo off in line mode, read from the pty's slave) | Speech, EchoProbe, teach-panel.js | TT24 |
+| "this is secret" and "mute" drop the utterance | Speech | TT25 |
+| Narration is a NOTE (stated-by-user, spoken), never a value; spoken numbers masked, also when misheard | Speech | TT26 |
+| Eight spoken commands from a restricted grammar | Speech, VoskRecogniser | TT27 |
+| Offline library: capture, edit, approve with no network or pairing | Library, LibrarySession, library.js | TT28 |
+| Every edit a new version, SHA-256 chained; capture never changed | Library, Canon | TT29 |
+| Secret-shaped fields: NEVER to ASK only; the editor never adds a value | Library | TT30 |
+| Approval signed with this device's Ed25519 key | DeviceKey | TT31 |
+| Sync queue, idempotent, UNCERTAIN resent byte for byte, finals never resent | SyncClient, Library | TT32 |
+| Stale head is CONFLICT, both kept, "keep mine" rebases on Cornerman's head | Library | TT33 |
+| Export for local agents: personal once approved, work once sealed | Library | TT34 |
+| Delete removes every version; erase queued if Cornerman had it | Library | TT35 |
+| Library at rest: AES-256-GCM, file name as associated data; key DPAPI-wrapped on Windows, owner-only on Linux | LibraryCrypto | TT36 |
+
+Speech model: not in git. Unpack vosk-model-small-en-us-0.15 to `~/.cornerman-teach/models/` or set
+`CORNERMAN_TEACH_VOSK_MODEL`. Without it, switching speech on reports "speech is unavailable".
+
+Not yet: the pairing command; the Cornerman side (receive and seal synced lessons, serve them by MCP,
+TT06-TT09, TT20), which is ooRexx on the MI, a separate package (sync is tested against a contract test
+double); cmd.exe and WSL; Windows not yet run (pty4j ConPTY and DPAPI are in the jars, untested here).
+
+## Tests
+
+- `bash scripts/run_tests.sh` (declared to Autobuild): unit checks plus the local server over real
+  sockets and a real bash on a pty4j pty. Lists every sealed expectation it does not cover as NOT RUN.
+- `bash scripts/run_speech_tests.sh` (local evidence: needs the model, espeak-ng and ffmpeg): the eight
+  commands and three narration lines spoken by four synthetic espeak-ng voices, through the real model.
+- `bash scripts/run_browser_tests.sh` (local evidence, not declared: the build host may have no browser):
+  the teach window and the terminal page in a real Chrome against synthetic fixture pages.
+
+## Dependencies (lib/, pinned in lib/SHA256SUMS)
+
+pty4j 0.14.0, vosk 0.3.45 (with its native libraries for Linux, Windows and macOS), jna 5.19.1, jna-platform 5.19.1, kotlin-stdlib 2.4.20 (pty4j needs it), slf4j-api 2.0.19;
+xterm.js 6.0.0 in `src/main/resources/web`. Licences: THIRD_PARTY.md.
