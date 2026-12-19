@@ -1,0 +1,9 @@
+MU MU-A uk-london
+MU MU-B uk-manchester
+MI MI1 MU-A
+MI MI2 MU-B
+LINK MU-A MU-B
+JOB D uk-london ConnectorJob.cls ConnectorJob values.csv ANY 1 1 grant=dbus.cls
+TIMEOUT 90
+EXPECT PASS D ANY connector-ok=3
+EXPECT-NOT JOB ERROR
