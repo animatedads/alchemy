@@ -1,0 +1,57 @@
+{
+ "kind": "article",
+ "id": "crexxmi.layers",
+ "sphere": "rexxos-crexx-mi",
+ "version": "0.1-dev4",
+ "title": "Layer by layer: which ooRexx code each cREXX module matches, and how it was checked",
+ "section": "model",
+ "summary": "osslcrypto: ossl.hmacsha512hex, ossl.sha512hex, ossl.sha256hex, ossl.chacha20 (IV 01000000 followed by the nonce, so counter 1), ossl.random, and for the Queue Fabric journal and the Storage Fabric ossl.ed25519public, ossl.ed25519sign, ossl.ed25519verify and ossl.secureequals; RFC 4231, RFC 8439, FIPS 180-2 and RFC 8032 vectors pass, and the output is identical to oorexx_crypto v0.8.6 (and to the NetRexx QfCrypto in netrexx_queue_fabric). xtp: sessionlisten, sessionaccept, sessionopen, sessionwrite, sessionread, sessionshutdown, sessionclose, sessionabort and the evidence calls; a failure raises SIGNAL_FAILURE with the ooRexx message text; sessions work cREXX to ooRexx both ways. qfxtp: the QueueXTPCrypto seal (root HMAC, ENC, MAC, NONCE, ChaCha20, tag), byte-identical to ooRexx. qgraph: QueueGraphPayloadCodec (QGRAPH1), cross-decoded both ways; from dev3 text on the wire is UTF-8 bytes (bin2x(s as .binary) out, x2bin(h) as .string in, after a UTF-8 check), so non-ASCII text crosses ooRexx and cREXX byte for byte, and a graph holding bytes that are not UTF-8, an unknown token or a reference to no node is malformed and refused (ENVELOPE_DECODE_FAILED). qflink: QueueXtpListener~answer's checks in its order, receipts, duplicates (1 DUP), QFCHUNK pieces of 2400 bytes framed <...>; against the emulator's GridQf at about 6 ms an exchange. rto2: alchemy_rto_core dev6 captureReplay and admit, wire byte-identical, refusal codes RTO_FENCED, RTO_SCHEMA, RTO_SEQUENCE, RTO_WRONG_TARGET, RTO_STALE, RTO_DIGEST, RTO_SEAL. rtopart: ClusterPart (negotiate, promote with mandatory rollback, mirrored commit, replay). CustomerFile.crexx: the 40 block sums and report identical to CustomerFile.cls on both mock files.",
+ "authority": "architecture Tom Dyer; coding and writing Claude (Opus 5.5), cREXX MI chat (lane rexxos-crexx-mi); cREXX by Adrian Sutherland and the cREXX authors (develop snapshot 64af36ed10f0, frozen source cdeee3f); dev3 follows Adrian Sutherland's notes of 18 Dec 2026",
+ "invariants": [
+  "Each layer is matched against the estate's ooRexx code, not a separate spec",
+  "The seal and the RTO2 wire are byte-identical to ooRexx"
+ ],
+ "procedure": [
+  "tests/cross holds the layer pair tests (ooRexx .rex against cREXX .crexx)"
+ ],
+ "provenance": [
+  {
+   "artifact": "packages/rexxos_crexx_mi_v0.1-dev4/src/qfxtp.crexx",
+   "sha256": "2165a6f508c592ff719c5fa74d10079c1f5baba7dd17d32ef201f67ca6256bc0",
+   "claim": "seal"
+  },
+  {
+   "artifact": "packages/rexxos_crexx_mi_v0.1-dev4/src/qgraph.crexx",
+   "sha256": "71cb0608fefd592c89e6f002fad044f86755c20596bec7f6ed416a26192f0818",
+   "claim": "QGRAPH1"
+  },
+  {
+   "artifact": "packages/rexxos_crexx_mi_v0.1-dev4/src/qflink.crexx",
+   "sha256": "0a4ee6fb518755ce7a7471b69ca52f375c65b63797dba07f762f48fdc6094a74",
+   "claim": "Queue Fabric link"
+  },
+  {
+   "artifact": "packages/rexxos_crexx_mi_v0.1-dev4/src/rto2.crexx",
+   "sha256": "d6a0cea4fc06028ca1d406c7c5ea959bf8c47b28f188a3a4156ae90f18d4f87e",
+   "claim": "RTO2"
+  },
+  {
+   "artifact": "packages/rexxos_crexx_mi_v0.1-dev4/src/rtopart.crexx",
+   "sha256": "b4bec2cd70d4b722d96ef1e370d740f1d1dd5ebbbe3b3b3bc5aa0ff6e63f5125",
+   "claim": "cluster part"
+  },
+  {
+   "artifact": "packages/rexxos_crexx_mi_v0.1-dev4/jobs/CustomerFile.crexx",
+   "sha256": "abc3c1590e1958efca2acb3159425051a88e8ca6c8d1f714edd226e6c22977ce",
+   "claim": "the job"
+  }
+ ],
+ "related": [
+  "crexxmi.overview",
+  "crexxmi.crexxnotes"
+ ],
+ "qualification_boundaries": {
+  "status": "package submission 20261219T140320Z-CLAUDE-rexxos-crexx-mi-dev4-trap-5464b6: Autobuild PASS, run 20261219T140428Z-cc585f37063b-939599ec (cREXX develop snapshot 64af36ed10f0, grid emulator dev58, runner=crexx, noshell)",
+  "field": "grid emulator process mode on one host; plain step parts; one job class (CustomerFile)"
+ }
+}
