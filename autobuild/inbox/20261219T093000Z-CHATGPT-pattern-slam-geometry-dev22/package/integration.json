@@ -1,0 +1,24 @@
+{
+  "schema": "alchemy.autobuild.integration/0.3",
+  "package": {
+    "name": "pattern_slam_geometry",
+    "version": "0.1-dev22",
+    "kind": "oorexx"
+  },
+  "tests": [
+    {
+      "name": "pgs2-pgc4-native-qualification",
+      "argv": [
+        "sh",
+        "run_tests.sh"
+      ],
+      "timeout_seconds": 600
+    }
+  ],
+  "publish": {
+    "tree": {
+      "source": ".",
+      "path": "packages/pattern_slam_geometry_v0.1-dev22"
+    }
+  }
+}
