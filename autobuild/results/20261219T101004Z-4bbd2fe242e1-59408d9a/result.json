@@ -1,0 +1,186 @@
+{
+  "artifact_path": "autobuild/artifacts/cloud_economics/0.1-dev11/4bbd2fe242e1329860bd65df8680adc67413c865e0bc106055d54690eca0e275.zip",
+  "package": {
+    "kind": "oorexx",
+    "name": "cloud_economics",
+    "version": "0.1-dev11"
+  },
+  "run": {
+    "elapsed_ms": 1629.357,
+    "ended_at": "2026-12-19T10:10:06.405Z",
+    "started_at": "2026-12-19T10:10:04.775Z"
+  },
+  "run_id": "20261219T101004Z-4bbd2fe242e1-59408d9a",
+  "runner": {
+    "started_at": "2026-12-17T13:53:11.857Z",
+    "started_ns": 1797515591857742641
+  },
+  "schema": "alchemy.autobuild.result/0.5",
+  "source": {
+    "arrival_ns": null,
+    "ctime_ns": null,
+    "filename": null,
+    "kind": "git-branch",
+    "mtime_ns": null,
+    "sha256": "4bbd2fe242e1329860bd65df8680adc67413c865e0bc106055d54690eca0e275",
+    "size": 145553,
+    "source_branch": "autobuild-submit/20261219T095500Z-CHATGPT-cloud-economics-dev11",
+    "source_commit": "77d076c671af73268b3d0dd7c068c7cbbf2f87a2",
+    "source_path": "autobuild/inbox/20261219T095500Z-CHATGPT-cloud-economics-dev11/package",
+    "source_ref": "refs/remotes/origin/autobuild-submit/20261219T095500Z-CHATGPT-cloud-economics-dev11",
+    "submission_id": "20261219T095500Z-CHATGPT-cloud-economics-dev11",
+    "tree_sha256": "4bbd2fe242e1329860bd65df8680adc67413c865e0bc106055d54690eca0e275"
+  },
+  "status": "FAIL",
+  "tests": [
+    {
+      "argv": [
+        "bash",
+        "tests/emulator/test_runner.sh"
+      ],
+      "elapsed_ms": 82.496,
+      "ended_at": "2026-12-19T10:10:04.872Z",
+      "environment": {
+        "ALCHEMY_PACKAGE_ROOT": "/home/hc3/alchemy-autobuild/staging/run-5d0t7bvf",
+        "ALCHEMY_REPO_ROOT": "/home/hc3/alchemy-autobuild/repo",
+        "PATH": "/opt/oorexx-5.3.0-beta-17d0d8c/bin:/usr/local/sbin:/usr/local/bin:/usr/sbin:/usr/bin",
+        "REXX_PATH": null
+      },
+      "name": "grid-evidence-wrapper",
+      "returncode": 0,
+      "started_at": "2026-12-19T10:10:04.789Z",
+      "status": "PASS",
+      "stderr_path": "autobuild/results/20261219T101004Z-4bbd2fe242e1-59408d9a/logs/01-grid-evidence-wrapper.stderr.txt",
+      "stdout_path": "autobuild/results/20261219T101004Z-4bbd2fe242e1-59408d9a/logs/01-grid-evidence-wrapper.stdout.txt",
+      "timed_out": false
+    },
+    {
+      "argv": [
+        "bash",
+        "tests/qualify_forecast.sh"
+      ],
+      "elapsed_ms": 2.715,
+      "ended_at": "2026-12-19T10:10:04.875Z",
+      "environment": {
+        "ALCHEMY_PACKAGE_ROOT": "/home/hc3/alchemy-autobuild/staging/run-5d0t7bvf",
+        "ALCHEMY_REPO_ROOT": "/home/hc3/alchemy-autobuild/repo",
+        "PATH": "/opt/oorexx-5.3.0-beta-17d0d8c/bin:/usr/local/sbin:/usr/local/bin:/usr/sbin:/usr/bin",
+        "REXX_PATH": null
+      },
+      "name": "native-forecast",
+      "returncode": 1,
+      "started_at": "2026-12-19T10:10:04.872Z",
+      "status": "FAIL",
+      "stderr_path": "autobuild/results/20261219T101004Z-4bbd2fe242e1-59408d9a/logs/02-native-forecast.stderr.txt",
+      "stdout_path": "autobuild/results/20261219T101004Z-4bbd2fe242e1-59408d9a/logs/02-native-forecast.stdout.txt",
+      "timed_out": false
+    },
+    {
+      "argv": [
+        "python3",
+        "tests/test_migration_status.py"
+      ],
+      "elapsed_ms": 152.018,
+      "ended_at": "2026-12-19T10:10:05.027Z",
+      "environment": {
+        "ALCHEMY_PACKAGE_ROOT": "/home/hc3/alchemy-autobuild/staging/run-5d0t7bvf",
+        "ALCHEMY_REPO_ROOT": "/home/hc3/alchemy-autobuild/repo",
+        "PATH": "/opt/oorexx-5.3.0-beta-17d0d8c/bin:/usr/local/sbin:/usr/local/bin:/usr/sbin:/usr/bin",
+        "REXX_PATH": null
+      },
+      "name": "status-observer",
+      "returncode": 0,
+      "started_at": "2026-12-19T10:10:04.875Z",
+      "status": "PASS",
+      "stderr_path": "autobuild/results/20261219T101004Z-4bbd2fe242e1-59408d9a/logs/03-status-observer.stderr.txt",
+      "stdout_path": "autobuild/results/20261219T101004Z-4bbd2fe242e1-59408d9a/logs/03-status-observer.stdout.txt",
+      "timed_out": false
+    },
+    {
+      "argv": [
+        "python3",
+        "tests/test_financial_evidence.py"
+      ],
+      "elapsed_ms": 1348.509,
+      "ended_at": "2026-12-19T10:10:06.376Z",
+      "environment": {
+        "ALCHEMY_PACKAGE_ROOT": "/home/hc3/alchemy-autobuild/staging/run-5d0t7bvf",
+        "ALCHEMY_REPO_ROOT": "/home/hc3/alchemy-autobuild/repo",
+        "PATH": "/opt/oorexx-5.3.0-beta-17d0d8c/bin:/usr/local/sbin:/usr/local/bin:/usr/sbin:/usr/bin",
+        "REXX_PATH": null
+      },
+      "name": "financial-evidence",
+      "returncode": 0,
+      "started_at": "2026-12-19T10:10:05.027Z",
+      "status": "PASS",
+      "stderr_path": "autobuild/results/20261219T101004Z-4bbd2fe242e1-59408d9a/logs/04-financial-evidence.stderr.txt",
+      "stdout_path": "autobuild/results/20261219T101004Z-4bbd2fe242e1-59408d9a/logs/04-financial-evidence.stdout.txt",
+      "timed_out": false
+    },
+    {
+      "argv": [
+        "bash",
+        "-c",
+        "for f in tools/cloud-cost tools/poll-providers tests/run.sh tests/emulator/run_emulator.sh; do bash -n \"$f\" || exit; done"
+      ],
+      "elapsed_ms": 11.21,
+      "ended_at": "2026-12-19T10:10:06.387Z",
+      "environment": {
+        "ALCHEMY_PACKAGE_ROOT": "/home/hc3/alchemy-autobuild/staging/run-5d0t7bvf",
+        "ALCHEMY_REPO_ROOT": "/home/hc3/alchemy-autobuild/repo",
+        "PATH": "/opt/oorexx-5.3.0-beta-17d0d8c/bin:/usr/local/sbin:/usr/local/bin:/usr/sbin:/usr/bin",
+        "REXX_PATH": null
+      },
+      "name": "shell-syntax",
+      "returncode": 0,
+      "started_at": "2026-12-19T10:10:06.376Z",
+      "status": "PASS",
+      "stderr_path": "autobuild/results/20261219T101004Z-4bbd2fe242e1-59408d9a/logs/05-shell-syntax.stderr.txt",
+      "stdout_path": "autobuild/results/20261219T101004Z-4bbd2fe242e1-59408d9a/logs/05-shell-syntax.stdout.txt",
+      "timed_out": false
+    },
+    {
+      "argv": [
+        "bash",
+        "tests/run.sh"
+      ],
+      "elapsed_ms": 11.776,
+      "ended_at": "2026-12-19T10:10:06.399Z",
+      "environment": {
+        "ALCHEMY_PACKAGE_ROOT": "/home/hc3/alchemy-autobuild/staging/run-5d0t7bvf",
+        "ALCHEMY_REPO_ROOT": "/home/hc3/alchemy-autobuild/repo",
+        "PATH": "/opt/oorexx-5.3.0-beta-17d0d8c/bin:/usr/local/sbin:/usr/local/bin:/usr/sbin:/usr/bin",
+        "REXX_PATH": null
+      },
+      "name": "native-core",
+      "returncode": 213,
+      "started_at": "2026-12-19T10:10:06.387Z",
+      "status": "FAIL",
+      "stderr_path": "autobuild/results/20261219T101004Z-4bbd2fe242e1-59408d9a/logs/06-native-core.stderr.txt",
+      "stdout_path": "autobuild/results/20261219T101004Z-4bbd2fe242e1-59408d9a/logs/06-native-core.stdout.txt",
+      "timed_out": false
+    },
+    {
+      "argv": [
+        "bash",
+        "tests/emulator/run_emulator.sh"
+      ],
+      "elapsed_ms": 3.177,
+      "ended_at": "2026-12-19T10:10:06.403Z",
+      "environment": {
+        "ALCHEMY_PACKAGE_ROOT": "/home/hc3/alchemy-autobuild/staging/run-5d0t7bvf",
+        "ALCHEMY_REPO_ROOT": "/home/hc3/alchemy-autobuild/repo",
+        "GRID_EMULATOR_ROOT": "/home/hc3/alchemy-autobuild/repo/packages/rexxos_grid_emulator_v0.1-dev17",
+        "PATH": "/opt/oorexx-5.3.0-beta-17d0d8c/bin:/usr/local/sbin:/usr/local/bin:/usr/sbin:/usr/bin",
+        "REXX_PATH": null
+      },
+      "name": "estate-grid-scenario",
+      "returncode": 4,
+      "started_at": "2026-12-19T10:10:06.400Z",
+      "status": "FAIL",
+      "stderr_path": "autobuild/results/20261219T101004Z-4bbd2fe242e1-59408d9a/logs/07-estate-grid-scenario.stderr.txt",
+      "stdout_path": "autobuild/results/20261219T101004Z-4bbd2fe242e1-59408d9a/logs/07-estate-grid-scenario.stdout.txt",
+      "timed_out": false
+    }
+  ]
+}
