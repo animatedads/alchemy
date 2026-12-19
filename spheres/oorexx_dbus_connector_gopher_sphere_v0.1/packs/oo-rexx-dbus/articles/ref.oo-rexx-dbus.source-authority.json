@@ -1,17 +1,17 @@
 {
   "kind": "article",
   "id": "ref.oo-rexx-dbus.source-authority",
-  "version": "0.3",
+  "version": "0.4",
   "sphere": "oo-rexx-dbus",
-  "title": "Historical release and unverified 2026 SVN source candidate",
-  "summary": "The 2015 historical release is documented; an April 2026 dbusoorexx.zip SVN candidate has not yet been content-verified.",
+  "title": "Supplied native source at ooRexx tree revision r14135",
+  "summary": "The supplied r14135 tree archive contains the native C++ source and matching ooRexx class. The native source identifies version 200.20150418 and class 200.20150421.",
   "authority": "provenance-lead-not-code-qualification",
   "facts": [
     "2015 historical release: https://sourceforge.net/projects/bsf4oorexx/files/GA/sandbox/dbusoorexx/",
     "Historical source tree: https://sourceforge.net/p/bsf4oorexx/code/HEAD/tree/sandbox/rgf/misc/dbusoorexx/",
     "Later source directory lead: https://sourceforge.net/p/oorexx/code-0/HEAD/tree/sandbox/rony/dbus/",
     "Reported r13144 addition on 2026-04-09: dbusoorexx.zip; contents/version/compatibility/license NOT VERIFIED.",
-    "2026-12-12: The ooRexx SourceForge browser exposes /sandbox/rony/dbus/dbusoorexx/dev/dbusoorexx.cc (7731 lines) and the April 2026 dbusoorexx.zip, but source bytes have not been retrieved to this build environment.",
+    "Historical 2026-12-12 observation: The ooRexx SourceForge browser exposes /sandbox/rony/dbus/dbusoorexx/dev/dbusoorexx.cc (7731 lines) and the April 2026 dbusoorexx.zip, but source bytes have not been retrieved to this build environment.",
     "Warning: historical dev readme suggests permissive system-bus policies for 2011 experiments; do NOT apply them on an estate host."
   ],
   "invariants": [
@@ -20,10 +20,12 @@
     "Preserve provenance of both historical and candidate source snapshots."
   ],
   "qualification": {
-    "historical_native_source": "NOT_RETRIEVED",
-    "candidate_2026_source": "NOT_RETRIEVED",
+    "historical_native_source": "RETRIEVED_USER_SUPPLIED",
+    "candidate_2026_source": "R14135_TREE_SUPPLIED_VERSION_2015",
     "source_comparison": "NOT_RUN",
-    "cpp_compile": "NOT_RUN"
+    "cpp_compile": "PASS_LOCAL_R13938_DBUS_1_8_2_HEADERS",
+    "native_load": "PASS_LOCAL_R13938",
+    "estate": "PENDING_AUTOBUILDER"
   },
   "provenance": [
     {
@@ -31,6 +33,11 @@
       "sha256": "79c5debd73f219359cfc12f22e6ca44f7df153bbf09c6c1ce5f88323b63b003c",
       "member": "oorexx_dbus_qualification_v0.4/UPSTREAM_AUTHORITY.md",
       "claim": "Unverified source authority leads and explicit non-qualification"
+    },
+    {
+      "artifact": "oorexx-code-0-r14135-sandbox-rony-dbus-dbusoorexx.zip",
+      "sha256": "2b4d54942f94720a715a96d05a342cc1666db3bac4a693e389cd4ac9b8aec70e",
+      "claim": "User-supplied archive; dev/dbusoorexx.cc SHA256 ce36803a1343cf3b89e54b94a58ef7abd9f61ccc0be886232a1d5bdcab475c46 and dbus.cls SHA256 74b7d146761745e3e91f948daf6cbb1710ec57e1f4ade14230dcf75ddc8456e7. Revision label is supplied provenance."
     }
   ],
   "related": [

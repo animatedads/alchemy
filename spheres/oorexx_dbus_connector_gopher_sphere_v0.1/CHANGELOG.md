@@ -27,3 +27,15 @@ lifecycles. Native ABI and pure signature checks passed locally on r13938.
 Local private bus creation was blocked by the sandbox. Dev5 submitted as
 `20261217T200246Z-CHATGPT-dbus-signature-dev5-6e8c21`; acceptance pending.
 Original dbusoorexx source and signal handling remain unqualified.
+
+## v0.7 — 2026-12-19
+
+The user supplied the r14135 tree archive containing the original native
+source and matching dbus.cls. The source identifies itself as 200.20150418.
+Local build and native version load passed with ooRexx r13938 and locally
+generated headers from dbus 1.8.2, linked to libdbus 1.16.6. System-header
+build, private session and real Grid MI qualification submitted as
+`20261219T095137Z-CHATGPT-dbus-native-connector-dev1-2b4d54`. Sandbox prevented opening a private bus locally.
+Dev5 qualifier passed Autobuilder, receipt
+`20261217T200246Z-CHATGPT-dbus-signature-dev5-6e8c21`.
+Signals, marshalling and service callbacks remain unqualified.
