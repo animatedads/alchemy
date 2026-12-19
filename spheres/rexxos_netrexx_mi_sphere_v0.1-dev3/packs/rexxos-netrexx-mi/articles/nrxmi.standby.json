@@ -1,0 +1,43 @@
+{
+ "kind": "article",
+ "id": "nrxmi.standby",
+ "sphere": "rexxos-netrexx-mi",
+ "version": "0.1-dev3",
+ "title": "Standby both ways with ooRexx, revive, and one job through ooRexx, cREXX and NetRexx: every block once",
+ "section": "model",
+ "summary": "On grid emulator dev59, MODE processes noshell memory 512, the NetRexx MI on TCP (runner=netrexx carrier=tcp) and ooRexx MIs on XTP, the MUs forwarding between carriers. standby_netrexx.scn: the ooRexx live MI3 is killed at step 5; the NetRexx MI4 is PROMOTED at epoch 2 from committed step 5, picks an ooRexx backup, sends a baseline, mirrors every step and finishes. standby_netrexx_twice.scn: then the NetRexx live is killed at step 15 and an ooRexx backup takes over; at step 25 MI4 is revived (REVIVE MI4) through its runner as incarnation 2, empty. three_rexxes.scn (dev3): MI3 ooRexx on TCP is the live, killed at step 5; MI4 the cREXX MI (rexxos_crexx_mi dev3) on XTP is PROMOTED at epoch 2 and picks MI1 as its new backup; MI1 the NetRexx MI on TCP is PROMOTED at epoch 3 when the cREXX live is killed at step 15, pairs with an ooRexx backup on XTP and finishes; MI4 is revived as incarnation 2. It requires 'J1.P1 steps 1-40 each committed once, run by MI3 MI4 MI1' and PASS J1 equal to the unsplit, undisturbed run. It is the grid chat's dev59 rexxes_carriers.scn with the NetRexx MI as MI1, the backup the cREXX MI promotes (as MI2, as that README first said, the job would never reach NetRexx).",
+ "authority": "architecture Tom Dyer; coding and writing Claude (Opus 5.5), cREXX/NetRexx MI chat (lane rexxos-crexx-mi); Queue Fabric (ooRexx) ChatGPT; CustomerFile.nrx Marc Remes; NetRexx RexxLA",
+ "invariants": [
+  "J1.P1 steps 1-40 each committed once",
+  "PASS J1 equals the unsplit, undisturbed run",
+  "A revived NetRexx MI comes back through its runner, empty, as the next incarnation"
+ ],
+ "procedure": [
+  "packages/rexxos_grid_emulator_v0.1-dev59/bin/grid-emulator packages/rexxos_netrexx_mi_v0.1-dev4/tests/scenarios/three_rexxes.scn"
+ ],
+ "provenance": [
+  {
+   "artifact": "packages/rexxos_netrexx_mi_v0.1-dev4/tests/scenarios/standby_netrexx.scn",
+   "sha256": "39f4d27c7d4df7331c328757582d9463ff7c2520e63c92e352d2be3795a69aeb",
+   "claim": "the standby case"
+  },
+  {
+   "artifact": "packages/rexxos_netrexx_mi_v0.1-dev4/tests/scenarios/standby_netrexx_twice.scn",
+   "sha256": "9798947edabca01bbeefe88ab2218b3fc1819273a5a305a1817a3787eec15768",
+   "claim": "both ways and revive"
+  },
+  {
+   "artifact": "packages/rexxos_netrexx_mi_v0.1-dev4/tests/scenarios/three_rexxes.scn",
+   "sha256": "053d1f07667abcbef7335dc799ecf7667e0879636915fc6d435d974170b51c15",
+   "claim": "ooRexx, cREXX, NetRexx on two carriers"
+  }
+ ],
+ "related": [
+  "nrxmi.mi",
+  "nrxmi.qualify"
+ ],
+ "qualification_boundaries": {
+  "status": "netrexx_queue_fabric dev4: Autobuild PASS, run 20261218T120514Z-cbaecac42849-636fcb61; rexxos_netrexx_mi dev4: Autobuild PASS, run 20261219T141023Z-ce8585832c75-4806d293 (grid emulator dev59, a carrier per MI, three_rexxes with rexxos_crexx_mi dev3); queue_fabric_guide dev1: Autobuild PASS, run 20261218T134536Z-d9a894a643e1-23f6c8c8",
+  "field": "NetRexx 5.20 Beta1 on a JDK 15 or later; grid emulator dev58 or later in process mode on one host; plain step parts; one job class (CustomerFile); an ooRexx whose StreamSocket~charOut returns the count not written"
+ }
+}

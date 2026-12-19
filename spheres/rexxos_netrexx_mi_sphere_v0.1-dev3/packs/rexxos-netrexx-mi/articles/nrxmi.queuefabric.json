@@ -1,0 +1,59 @@
+{
+ "kind": "article",
+ "id": "nrxmi.queuefabric",
+ "sphere": "rexxos-netrexx-mi",
+ "version": "0.1-dev3",
+ "title": "netrexx_queue_fabric: QGRAPH1, crypto, the QAUTH2 journal and the queue.transport/2 socket transport in NetRexx",
+ "section": "model",
+ "summary": "org.rexxla.queuefabric, 25 classes. QfCrypto: HMAC-SHA-512, SHA-512, SHA-256, ChaCha20 (counter 1), Ed25519 and secureEquals on the JDK, lowercase hex, 26 RFC 4231, RFC 8439, FIPS 180-2 and RFC 8032 vectors, and identical to oorexx_crypto's crypto.cls and the cREXX osslcrypto. QfGraphCodec: QGRAPH1 (S Rexx, N null, A ArrayList, T QfTable as Directory/Table/IdentityTable, P persistent), re-encodes a 1524-byte ooRexx graph byte for byte. QfRecordProtector: QAUTH2 records (stream, seq, prev digest, digest, HMAC key id, MAC, checkpoint key id and Ed25519 signature, payload hex), genesis digest 128 zeros, key rotation; journals interchange with ooRexx and 12 tamper cases are refused with ooRexx's messages. QfSocketListener, QfInbox, QfSocketClient: the queue.transport/2 wire (frames of 8 hex digits of length; HELLO, CHALLENGE, session keys from the transcript, SECURE records with ChaCha20 and an HMAC tag; DELIVER and RESULT; one connection per message); interchangeable both ways with Queue Fabric v0.9-dev11, a duplicate transfer id answered with its first receipt marked duplicate, a wrong key refused at HELLO. The one difference allowed: oorexx_crypto's pure-Rexx Ed25519 can return mixed-case hex (rx_compress_point uses d2x), reported to ChatGPT as REQ-00012639.",
+ "authority": "architecture Tom Dyer; coding and writing Claude (Opus 5.5), cREXX/NetRexx MI chat (lane rexxos-crexx-mi); Queue Fabric (ooRexx) ChatGPT; CustomerFile.nrx Marc Remes; NetRexx RexxLA",
+ "invariants": [
+  "The wire and the journal are byte-identical to the ooRexx Queue Fabric",
+  "A wrong key is refused at HELLO and nothing is delivered",
+  "A repeated transfer id gets its first receipt again, marked duplicate"
+ ],
+ "procedure": [
+  "bash packages/netrexx_queue_fabric_v0.1-dev4/tests/run_autobuild.sh"
+ ],
+ "provenance": [
+  {
+   "artifact": "packages/netrexx_queue_fabric_v0.1-dev4/src/org/rexxla/queuefabric/QfCrypto.nrx",
+   "sha256": "09dd5f05eb405e204168e963d9ec20c3fef28051cfb0b7519fc06f7f5f0005cb",
+   "claim": "crypto"
+  },
+  {
+   "artifact": "packages/netrexx_queue_fabric_v0.1-dev4/src/org/rexxla/queuefabric/QfGraphCodec.nrx",
+   "sha256": "272dd2fff25c4eecacb29f38d6becabdf86698541936e455e54599e5076c072d",
+   "claim": "QGRAPH1"
+  },
+  {
+   "artifact": "packages/netrexx_queue_fabric_v0.1-dev4/src/org/rexxla/queuefabric/QfRecordProtector.nrx",
+   "sha256": "f914ce087d92dce2c67f2d43239ad49cb04679303ead1f876d7da7d48993447f",
+   "claim": "QAUTH2 journal"
+  },
+  {
+   "artifact": "packages/netrexx_queue_fabric_v0.1-dev4/src/org/rexxla/queuefabric/QfSocketListener.nrx",
+   "sha256": "634c4919c015621004b9979431a645ed4cf76916afbede38d540631de93da638",
+   "claim": "socket listener"
+  },
+  {
+   "artifact": "packages/netrexx_queue_fabric_v0.1-dev4/src/org/rexxla/queuefabric/QfSocketClient.nrx",
+   "sha256": "798c1644be4ce824a6af2930eb210fc99cad6d3e32c69678ef115a3a2d14ae49",
+   "claim": "socket client"
+  },
+  {
+   "artifact": "packages/netrexx_queue_fabric_v0.1-dev4/tests/run_autobuild.sh",
+   "sha256": "1aa2cdfbcef59757852fb68e29e18e0dcda4fe05f0d3eedc10fe0bc11f961202",
+   "claim": "qualification"
+  }
+ ],
+ "related": [
+  "nrxmi.overview",
+  "nrxmi.guide",
+  "nrxmi.netrexxnotes"
+ ],
+ "qualification_boundaries": {
+  "status": "netrexx_queue_fabric dev4: Autobuild PASS, run 20261218T120514Z-cbaecac42849-636fcb61; rexxos_netrexx_mi dev4: Autobuild PASS, run 20261219T141023Z-ce8585832c75-4806d293 (grid emulator dev59, a carrier per MI, three_rexxes with rexxos_crexx_mi dev3); queue_fabric_guide dev1: Autobuild PASS, run 20261218T134536Z-d9a894a643e1-23f6c8c8",
+  "field": "NetRexx 5.20 Beta1 on a JDK 15 or later; grid emulator dev58 or later in process mode on one host; plain step parts; one job class (CustomerFile); an ooRexx whose StreamSocket~charOut returns the count not written"
+ }
+}

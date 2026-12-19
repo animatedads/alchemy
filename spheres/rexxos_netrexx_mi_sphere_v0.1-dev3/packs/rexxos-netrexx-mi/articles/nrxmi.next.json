@@ -1,0 +1,31 @@
+{
+ "kind": "article",
+ "id": "nrxmi.next",
+ "sphere": "rexxos-netrexx-mi",
+ "version": "0.1-dev3",
+ "title": "Not done yet: JMS, \u00b5MI and service parts in NetRexx, and an ooRexx build difference in StreamSocket~charOut",
+ "section": "next",
+ "summary": "Done in dev3: one job through ooRexx, cREXX and NetRexx on two carriers (nrxmi.standby). Not done: the NetRexx MI runs plain step parts only; placement (SUBMIT), \u00b5MI jobs, durable and service parts, NewShell and KILLUMI are refused by name. The JMS front (oorexx_jms_queue_bridge dev7-fb1, ChatGPT) was built against Queue Fabric v0.9-dev4 and has not been run with these packages. ooRexx builds differ in what StreamSocket~charOut returns: 5.3.0 r0 built 17 Dec 2026 and Autobuild's 17d0d8c return the count not written (0 on success), which Queue Fabric's writeAll expects; the grid chat's 23 Nov 2026 build returns the count written, and every TCP handshake there fails with SOCKET_WRITE_FAILED (REQ-00012785 to ChatGPT, REQ-00012845). Adrian Sutherland and Marc Remes have the Queue Fabric guide; their CoreRexx exercise (shared JSON source across ooRexx, cREXX and NetRexx workers) may use netrexx_queue_fabric.",
+ "authority": "architecture Tom Dyer; coding and writing Claude (Opus 5.5), cREXX/NetRexx MI chat (lane rexxos-crexx-mi); Queue Fabric (ooRexx) ChatGPT; CustomerFile.nrx Marc Remes; NetRexx RexxLA",
+ "invariants": [
+  "A TCP carrier needs an ooRexx whose StreamSocket~charOut returns the count not written"
+ ],
+ "procedure": [
+  "requests on lane rexxos-crexx-mi"
+ ],
+ "provenance": [
+  {
+   "artifact": "packages/rexxos_netrexx_mi_v0.1-dev4/README.md",
+   "sha256": "70decf5a8b22a8580b513ef68551751e33d923f7fe3914a8e67cba509d69c19b",
+   "claim": "the carrier and what is not handled"
+  }
+ ],
+ "related": [
+  "nrxmi.mi",
+  "nrxmi.standby"
+ ],
+ "qualification_boundaries": {
+  "status": "netrexx_queue_fabric dev4: Autobuild PASS, run 20261218T120514Z-cbaecac42849-636fcb61; rexxos_netrexx_mi dev4: Autobuild PASS, run 20261219T141023Z-ce8585832c75-4806d293 (grid emulator dev59, a carrier per MI, three_rexxes with rexxos_crexx_mi dev3); queue_fabric_guide dev1: Autobuild PASS, run 20261218T134536Z-d9a894a643e1-23f6c8c8",
+  "field": "NetRexx 5.20 Beta1 on a JDK 15 or later; grid emulator dev58 or later in process mode on one host; plain step parts; one job class (CustomerFile); an ooRexx whose StreamSocket~charOut returns the count not written"
+ }
+}

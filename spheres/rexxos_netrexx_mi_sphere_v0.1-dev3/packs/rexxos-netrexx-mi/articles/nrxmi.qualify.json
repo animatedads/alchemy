@@ -1,0 +1,42 @@
+{
+ "kind": "article",
+ "id": "nrxmi.qualify",
+ "sphere": "rexxos-netrexx-mi",
+ "version": "0.1-dev3",
+ "title": "Qualification: the two run_autobuild.sh and the guide's run_examples.sh",
+ "section": "use",
+ "summary": "rexxos_netrexx_mi: 1 package files; 2 build (netrexx_queue_fabric dev4 by its own build.sh, the MI, the cross-test classes, the launcher); 3 CustomerFile.nrx against CustomerFile.cls on every block of both fixtures; 4 RTO2 against alchemy_rto_core dev6 (wire, both admits, 13 refusals); 5-6 both standby scenarios on dev59 with a carrier per MI; 7 three_rexxes, with the cREXX MI dev3 built from packages/ by its own build.sh, the grid's XTP core and the cREXX develop snapshot; each scenario needing exit 0, GRID SCENARIO PASS, every block once, no grid thread died, no JVM out of memory, no quorum judged before the first VIEW. About 4 minutes. From dev4 the runner exports GRID_WORK and its exit trap kills only this run's processes (GRID_WORK in their environment or the work folder in their command line), never every mi-process.rex on the machine (REQ-00012937). netrexx_queue_fabric: files, build, 26 vectors, crypto against oorexx_crypto, QGRAPH1 and records, the journal (about 40 s, pure-Rexx Ed25519), the socket transport both ways with a duplicate and wrong keys. queue_fabric_guide: every example run and its output checked, about 10 s with the OpenSSL crypto provider.",
+ "authority": "architecture Tom Dyer; coding and writing Claude (Opus 5.5), cREXX/NetRexx MI chat (lane rexxos-crexx-mi); Queue Fabric (ooRexx) ChatGPT; CustomerFile.nrx Marc Remes; NetRexx RexxLA",
+ "invariants": [
+  "Every step's failure names itself",
+  "Nothing is written in the repository"
+ ],
+ "procedure": [
+  "REPO_ROOT=<checkout> bash packages/rexxos_netrexx_mi_v0.1-dev4/tests/run_autobuild.sh"
+ ],
+ "provenance": [
+  {
+   "artifact": "packages/rexxos_netrexx_mi_v0.1-dev4/tests/run_autobuild.sh",
+   "sha256": "2cbc6bb6331b023ba44a77d47ee8ef85f2a9d4fe9578b67966ecce5e345e7add",
+   "claim": "MI qualification"
+  },
+  {
+   "artifact": "packages/rexxos_netrexx_mi_v0.1-dev4/tests/cross/rto_refusals.sh",
+   "sha256": "fa617ffdba17e44bbc29ec260acd5fdf7bbb88609c728c7c19554bca4f9fe736",
+   "claim": "the refusal cross-test"
+  },
+  {
+   "artifact": "packages/queue_fabric_guide_v0.1-dev1/run_examples.sh",
+   "sha256": "b53000302d211ac2e38185b7252db66c8e4685596128c2ff110c252413a055b8",
+   "claim": "the guide's examples"
+  }
+ ],
+ "related": [
+  "nrxmi.standby",
+  "nrxmi.memory"
+ ],
+ "qualification_boundaries": {
+  "status": "netrexx_queue_fabric dev4: Autobuild PASS, run 20261218T120514Z-cbaecac42849-636fcb61; rexxos_netrexx_mi dev4: Autobuild PASS, run 20261219T141023Z-ce8585832c75-4806d293 (grid emulator dev59, a carrier per MI, three_rexxes with rexxos_crexx_mi dev3); queue_fabric_guide dev1: Autobuild PASS, run 20261218T134536Z-d9a894a643e1-23f6c8c8",
+  "field": "NetRexx 5.20 Beta1 on a JDK 15 or later; grid emulator dev58 or later in process mode on one host; plain step parts; one job class (CustomerFile); an ooRexx whose StreamSocket~charOut returns the count not written"
+ }
+}
