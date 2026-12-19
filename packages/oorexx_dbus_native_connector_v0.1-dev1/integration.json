@@ -1,0 +1,13 @@
+{
+  "schema": "alchemy.autobuild.integration/0.2",
+  "package": {"name":"oorexx_dbus_native_connector","version":"0.1-dev1","kind":"oorexx"},
+  "working_directory": ".",
+  "environment": {"set":{},"prepend_path":[]},
+  "tests": [
+    {"name":"native_upstream_build","argv":["sh","build.sh"],"timeout_seconds":120},
+    {"name":"native_upstream_load","argv":["sh","tests/run.sh","load"],"timeout_seconds":60},
+    {"name":"native_private_session","argv":["sh","tests/run.sh","session"],"timeout_seconds":60},
+    {"name":"native_grid_mi","argv":["sh","tests/run_grid.sh"],"timeout_seconds":150}
+  ],
+  "publish":{"tree":{"source":".","path":"packages/oorexx_dbus_native_connector_v0.1-dev1"}}
+}
