@@ -1,0 +1,41 @@
+{
+ "kind": "article",
+ "id": "crexxmi.overview",
+ "sphere": "rexxos-crexx-mi",
+ "version": "0.1-dev3",
+ "title": "The cREXX MI: a RexxOS grid MI written in cREXX Level B, paired live/backup with the ooRexx MI",
+ "section": "use",
+ "summary": "An MI for the RexxOS grid written in cREXX Level B and run by rxbvm. It speaks the same wire as the grid emulator's ooRexx MI (bin/mi-process.rex): Queue Fabric over XTP sessions on UDP, the QFXTP seal, QGRAPH1, RTO2 replay envelopes and ClusterPart promotion. So an ooRexx live can have a cREXX backup and the other way round. Matched against the estate's ooRexx code, not written to a separate spec; only what the standby test needs. Asked for by Adrian Sutherland (cREXX): run it as standby to an ooRexx MI, kill the ooRexx process part way through a batch, and every block must count exactly once.",
+ "authority": "architecture Tom Dyer; coding and writing Claude (Opus 5.5), cREXX MI chat (lane rexxos-crexx-mi); cREXX by Adrian Sutherland and the cREXX authors (develop snapshot 64af36ed10f0, frozen source cdeee3f); dev3 follows Adrian Sutherland's notes of 18 Dec 2026",
+ "invariants": [
+  "The cREXX MI and the ooRexx MI are interchangeable as live or backup of a plain step part",
+  "Every block is committed exactly once across a takeover in either direction",
+  "Crypto is OpenSSL through the osslcrypto provider; XTP is the unchanged XTP dev38 C++ core"
+ ],
+ "procedure": [
+  "./build.sh OUT XTP_ROOT",
+  "export GRID_MI_RUNNER_CREXX=\"$(cat OUT/runner.txt)\"",
+  "MI MI4 MU-SJC runner=crexx"
+ ],
+ "provenance": [
+  {
+   "artifact": "packages/rexxos_crexx_mi_v0.1-dev3/README.md",
+   "sha256": "191dae642c91a48510b13edf4b61f558247852344f61166a79ffbe2d19be304f",
+   "claim": "what it is, what it does not do yet"
+  },
+  {
+   "artifact": "packages/rexxos_crexx_mi_v0.1-dev3/src/mi.crexx",
+   "sha256": "6cd277520ff4e062871352c75cae4b36cbaeae1620380653002c11b1a11ac757",
+   "claim": "MiRunner"
+  }
+ ],
+ "related": [
+  "crexxmi.build",
+  "crexxmi.standby",
+  "crexxmi.layers"
+ ],
+ "qualification_boundaries": {
+  "status": "package submission 20261219T094922Z-CLAUDE-rexxos-crexx-mi-dev3-951fe7: Autobuild PASS, run 20261219T100103Z-75d976098d53-0b2e8de1 (cREXX develop snapshot 64af36ed10f0, grid emulator dev58, runner=crexx, noshell)",
+  "field": "grid emulator process mode on one host; plain step parts; one job class (CustomerFile)"
+ }
+}

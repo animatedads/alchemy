@@ -1,0 +1,35 @@
+{
+ "kind": "article",
+ "id": "crexxmi.next",
+ "sphere": "rexxos-crexx-mi",
+ "version": "0.1-dev3",
+ "title": "Not done yet: placement, other part kinds, other job classes, \u00b5MI dispatch",
+ "section": "next",
+ "summary": "The cREXX MI does not take SUBMIT, so it is a job's live only after a takeover (the placer is the MI where the job is submitted). A HOST for a \u00b5MI, service or durable part is refused with JOB FAILED (93.900). CustomerFile is the only class with a cREXX implementation. Tom's decision (17 Dec 2026) is that the cREXX MI is a cREXX job runner that sends work out to \u00b5MIs running whatever each runs; this dev runs the steps itself. The grid emulator's QFCHUNK pump defect this MI exposed is fixed by the grid chat in emulator dev51. Next: a grid emulator dev58 scenario with an ooRexx MI, this cREXX MI on XTP and the NetRexx MI (rexxos_netrexx_mi, sphere rexxos-netrexx-mi) on carrier=tcp in one grid, the takeover passing through all three.",
+ "authority": "architecture Tom Dyer; coding and writing Claude (Opus 5.5), cREXX MI chat (lane rexxos-crexx-mi); cREXX by Adrian Sutherland and the cREXX authors (develop snapshot 64af36ed10f0, frozen source cdeee3f); dev3 follows Adrian Sutherland's notes of 18 Dec 2026",
+ "invariants": [
+  "Unsupported part kinds and classes are refused, never half-run"
+ ],
+ "procedure": [
+  "requests on lane rexxos-crexx-mi"
+ ],
+ "provenance": [
+  {
+   "artifact": "packages/rexxos_crexx_mi_v0.1-dev3/README.md",
+   "sha256": "191dae642c91a48510b13edf4b61f558247852344f61166a79ffbe2d19be304f",
+   "claim": "what it does not do yet"
+  },
+  {
+   "artifact": "packages/rexxos_crexx_mi_v0.1-dev3/src/mi.crexx",
+   "sha256": "6cd277520ff4e062871352c75cae4b36cbaeae1620380653002c11b1a11ac757",
+   "claim": "host refuses umi, service, durable and other classes"
+  }
+ ],
+ "related": [
+  "crexxmi.overview"
+ ],
+ "qualification_boundaries": {
+  "status": "package submission 20261219T094922Z-CLAUDE-rexxos-crexx-mi-dev3-951fe7: Autobuild PASS, run 20261219T100103Z-75d976098d53-0b2e8de1 (cREXX develop snapshot 64af36ed10f0, grid emulator dev58, runner=crexx, noshell)",
+  "field": "grid emulator process mode on one host; plain step parts; one job class (CustomerFile)"
+ }
+}
