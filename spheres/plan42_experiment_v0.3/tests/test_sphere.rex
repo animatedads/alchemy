@@ -1,0 +1,91 @@
+/* test_sphere.rex: structural check of the plan42 sphere 0.2.
+ * Architecture: Tom Dyer.  Coding: Claude (Opus 5.5), plan42-harvest chat, 19 Dec 2026.
+ * Original sphere (0.1, articles 00-44): ChatGPT.  No runtime or network needed.
+ * Prints FAIL lines and one PASS/FAIL summary; exit 0 only if all checks pass.
+ * JSON objects come back from json.cls as directories: keys are read with []
+ * (exact case), never hasEntry (pitfall P6). */
+parse source . . me
+root = filespec('location', me)'..'
+fails = 0
+
+sphere = readJson(root'/packs/plan42/00-sphere.json')
+call check sphere['id'] = 'plan42' & sphere['kind'] = 'sphere', 'sphere id and kind'
+call check sphere['version'] = '0.3', 'sphere version 0.3'
+
+call SysFileTree root'/packs/plan42/*.json', 'files.', 'FO'
+ids = .directory~new
+articles = .directory~new
+do i = 1 to files.0
+  doc = readJson(files.i)
+  call check doc~hasIndex('id') & doc~hasIndex('kind'), filespec('name', files.i)': has id and kind'
+  if \doc~hasIndex('id') then iterate
+  call check \ids~hasIndex(doc['id']), doc['id']': id is unique'
+  ids[doc['id']] = doc
+  if doc['kind'] = 'article' then do
+    articles[doc['id']] = doc
+    call check doc['sphere'] = 'plan42', doc['id']': names sphere plan42'
+    call check doc~hasIndex('title') & doc~hasIndex('summary'), doc['id']': title and summary'
+  end
+end
+call check articles~items >= 44, 'at least 44 articles ('articles~items')'
+
+do entry over sphere['start_here']
+  call check articles~hasIndex(entry), 'start_here' entry 'exists'
+end
+
+/* the 0.2 articles: credits, invariants, pinned evidence, related ids */
+do name over .array~of('plan42.core-dev9-dev13', 'plan42.conformance', 'plan42.validate-and-contract', 'plan42.version-sequence')
+  call check articles~hasIndex(name), name 'exists'
+  if \articles~hasIndex(name) then iterate
+  a = articles[name]
+  call check a['authority']~pos('Tom Dyer') > 0 & a['authority']~pos('Claude (Opus 5.5)') > 0 & a['authority']~pos('ChatGPT') > 0, name': credits architecture, Claude and ChatGPT'
+  call check a['invariants']~items > 0 & a['provenance']~items > 0, name': invariants and provenance'
+  do p over a['provenance']
+    call check length(p['sha256']) = 64 & verify(p['sha256'], '0123456789abcdef') = 0, name': sha256 is 64 hex'
+    call check p['artifact']~pos('packages/plan42_alchemy_bridge_v0.1-dev1') = 1, name': evidence is in a published package'
+  end
+  do r over a['related']
+    call check articles~hasIndex(r), name': related' r 'exists'
+  end
+end
+
+/* updated 0.1 articles keep their original text and carry the dev12 status */
+do name over .array~of('plan42.backend.bash', 'plan42.backend.c', 'plan42.backend.oorexx', 'plan42.spec-validation')
+  a = articles[name]
+  call check a~hasIndex('status_dev12') & a['updated_by']~pos('ChatGPT') > 0, name': dev12 status added, original credited'
+end
+ki = articles['plan42.known-issues']
+seen = .set~new
+do issue over ki['issues']
+  seen~put(issue['id'])
+end
+call check seen~hasIndex('BUG-001') & seen~hasIndex('BUG-005') & seen~hasIndex('BUG-006') & seen~hasIndex('BUG-007'), 'known issues keep BUG-001..005 and add BUG-006, BUG-007'
+
+all = ''
+do i = 1 to files.0
+  s = .stream~new(files.i)
+  all = all s~charin(1, s~chars)
+  s~close
+end
+do needle over .array~of('plan42c.py --validate', 'contract_status', 'deliverable', 'never print', 'REFUSED', -
+    'unknown_capabilities', 'plan42_alchemy_bridge_v0.1-dev14', '1.3-candidate', 'retired', 'one generator per language')
+  call check all~caselessPos(needle) > 0, 'packs mention' needle
+end
+
+if fails = 0 then say 'PASS plan42 sphere 0.3:' articles~items 'articles,' ids~items 'documents'
+else say 'FAIL plan42 sphere 0.3:' fails 'check(s) failed'
+exit (fails > 0)
+
+check: procedure expose fails
+  use arg ok, label
+  if \ok then do
+    fails = fails + 1
+    say 'FAIL' label
+  end
+  return
+
+readJson: procedure
+  use arg path
+  return .json~fromJsonFile(path)
+
+::requires 'json.cls'
