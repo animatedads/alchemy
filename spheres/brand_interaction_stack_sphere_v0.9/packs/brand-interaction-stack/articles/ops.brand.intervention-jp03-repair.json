@@ -1,0 +1,50 @@
+{
+  "kind": "article",
+  "id": "ops.brand.intervention-jp03-repair",
+  "version": "0.1",
+  "sphere": "brand-interaction-stack",
+  "title": "Brand Intervention v0.2.1 Journey Population v0.3 compatibility repair",
+  "summary": "The historical v0.2 regression used a legacy population provenance call. The qualified v0.2.2 package is the current accepted Intervention head; its receipt records publication.",
+  "authority": "project-authoritative",
+  "invariants": [
+    "Population owns upstream source, sampling and deduplication provenance.",
+    "Cohort definition owns selection, inclusion/exclusion and outcome-ascertainment provenance.",
+    "The regression intentionally keeps selectionRuleId=UNSPECIFIED so the cohort-quality gate still fails for the intended reason.",
+    "COHORT_EVIDENCE_QUALITY_REVIEW remains an evidence-repair path, not tone guidance.",
+    "Patch package version is 0.2.1 while API remains brand.intervention/0.2.",
+    "No acceptance claim is valid until Autobuild emits a receipt/result on main."
+  ],
+  "procedure": [
+    "Use the v0.2.2 published package for current qualified claims.",
+    "Retain v0.2.1 failure as historical repair evidence."
+  ],
+  "provenance": [
+    {
+      "artifact": "github:animatedads/alchemy",
+      "member": "packages/brand_intervention_v0.2/tests/test_cohort_quality_review.rex",
+      "claim": "Accepted v0.2 regression contains legacy population.configureProvenance call."
+    },
+    {
+      "artifact": "github:animatedads/alchemy",
+      "member": "packages/brand_journey_population_v0.3/src/BrandJourneyPopulation.cls",
+      "claim": "Journey Population v0.3 owns upstream provenance on population.configureSourceProvenance and local selection provenance on cohort.configureSelectionProvenance."
+    },
+    {
+      "artifact": "autobuild submission",
+      "member": "20261023T180500Z-CHATGPT-brand-intervention-v021-jp03",
+      "claim": "Immutable candidate submission containing the compatibility repair; acceptance pending."
+    },
+    {
+      "artifact": "github:animatedads/alchemy@main",
+      "member": "autobuild/receipts/20261213T135500Z-CHATGPT-brand-intervention-v022-r1-newlines.json",
+      "claim": "Intervention v0.2.2 PASS and published."
+    }
+  ],
+  "accepted_v022": {
+    "path": "packages/brand_intervention_v0.2.2",
+    "api": "brand.intervention/0.2",
+    "submission_id": "20261213T135500Z-CHATGPT-brand-intervention-v022-r1-newlines",
+    "receipt_status": "PASS",
+    "tree_sha256": "6837ffe8b4f548696ea20de6c65bbc7803c2a91d31fa53fba3bcf35afcb63826"
+  }
+}

@@ -1,0 +1,80 @@
+{
+  "kind": "article",
+  "id": "ops.brand.current-compatibility",
+  "version": "0.2",
+  "sphere": "brand-interaction-stack",
+  "title": "Current composition, portfolio admission and compatibility status",
+  "summary": "The September roll-up remains historical whole-stack evidence. Producer v0.2-dev3 and Intervention v0.2.2 now have independent PASS receipts. Narrative dev6 stopped at its runtime gate.",
+  "authority": "project-authoritative",
+  "invariants": [
+    "Independent package PASS receipts do not establish whole-stack qualification.",
+    "Journey Population owns upstream provenance; cohort definition owns selection provenance.",
+    "Narrative dev6 remains NO_DISPATCH with publication authority NONE.",
+    "Exact r13938 is required for Narrative qualification; Grid dev20 remains accepted."
+  ],
+  "procedure": [
+    "Check receiver-owned receipts for each exact candidate.",
+    "Run the Narrative direct and estate gates on r13938 before claiming semantic qualification."
+  ],
+  "provenance": [
+    {
+      "artifact": "brand_intervention_v0.2.zip",
+      "sha256": "22b4fc43952e20c9640e93832f1985e45d400fb3bca860e40c7d9b649b0eeed6",
+      "member": "brand_intervention_v0.2/tests/test_cohort_quality_review.rex",
+      "line_start": 1,
+      "line_end": 18,
+      "claim": "Intervention v0.2 regression calls population.configureProvenance and expects cohort-quality reasoning."
+    },
+    {
+      "artifact": "brand_journey_population_v0.3.zip",
+      "sha256": "13c96cf013bf3cec1d4bfb4c37a6bba2961243ad2e8a1c3c95933fa31b52dfc3",
+      "member": "brand_journey_population_v0.3/src/BrandJourneyPopulation.cls",
+      "line_start": 276,
+      "line_end": 340,
+      "claim": "Journey Population v0.3 retains legacy configureProvenance on cohort definition and adds configureSelectionProvenance."
+    },
+    {
+      "artifact": "brand_journey_population_v0.3.zip",
+      "sha256": "13c96cf013bf3cec1d4bfb4c37a6bba2961243ad2e8a1c3c95933fa31b52dfc3",
+      "member": "brand_journey_population_v0.3/src/BrandJourneyPopulation.cls",
+      "line_start": 515,
+      "line_end": 560,
+      "claim": "Journey Population v0.3 population surface owns configureSourceProvenance and does not expose population.configureProvenance."
+    },
+    {
+      "artifact": "github:animatedads/alchemy@main",
+      "member": "autobuild/receipts/20261213T141500Z-CHATGPT-structured-utterance-producer-v02-dev3.json",
+      "claim": "Producer v0.2-dev3 PASS and published."
+    },
+    {
+      "artifact": "github:animatedads/alchemy@main",
+      "member": "autobuild/receipts/20261213T135500Z-CHATGPT-brand-intervention-v022-r1-newlines.json",
+      "claim": "Intervention v0.2.2 PASS and published."
+    },
+    {
+      "artifact": "github:animatedads/alchemy@main",
+      "member": "autobuild/receipts/20261213T140500Z-CHATGPT-brand-narrative-directive-dev6-manifest-r1.json",
+      "claim": "Narrative dev6 FAIL; inspect result for runtime gate details."
+    },
+    {
+      "artifact": "github:animatedads/alchemy@main",
+      "member": "autobuild/results/20261213T134629Z-14059737b7f6-0713b2d6/result.json",
+      "claim": "Manifest passed; direct and estate gates refused r13762 before semantic execution."
+    }
+  ],
+  "qualification": {
+    "runtime": "Open Object Rexx 5.3.0 r13196 - Internal Test Version",
+    "rollup_sha256": "190c3e9f7b484cfccc3e0fa4fe7fe07e6f0d15838ae2024b028ccaffd9652830",
+    "pass": [
+      "interaction_event_v0.3 complete suite",
+      "structured_utterance_v0.3 complete suite",
+      "brand_interaction_effect_v0.6 complete suite",
+      "brand_journey_v0.1 complete suite",
+      "brand_journey_population_v0.3 complete suite",
+      "brand_intervention_effectiveness_v0.2 complete suite",
+      "brand_intervention_governance_v0.2 complete suite with institutional_policy_v0.8"
+    ],
+    "gap": "Narrative dev6 semantic and estate gates remain unexecuted due to runtime mismatch.",
+    "pending_submissions": []
+  }
+}
