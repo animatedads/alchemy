@@ -1,0 +1,39 @@
+{
+  "schema": "alchemy.autobuild.integration/0.3",
+  "package": {
+    "name": "terminal_machine_session_source_repair",
+    "version": "0.1-dev3",
+    "kind": "oorexx"
+  },
+  "tests": [
+    {
+      "name": "offline-session-source-and-failure-paths",
+      "argv": [
+        "bash",
+        "estate_qualify.sh"
+      ],
+      "timeout_seconds": 120,
+      "environment": {
+        "set": {
+          "ALCHEMY_REPO_ROOT": "${REPO_ROOT}"
+        }
+      }
+    }
+  ],
+  "publish": {
+    "tree": {
+      "source": ".",
+      "path": "packages/terminal_machine_session_source_repair_v0.1-dev3"
+    },
+    "files": [
+      {
+        "source": "src/TN3270LiveSession.cls",
+        "path": "packages/oorexx_terminal_machine/src/TN3270LiveSession.cls"
+      },
+      {
+        "source": "tests/test_tn3270_offline_failure.rex",
+        "path": "packages/oorexx_terminal_machine/tests/test_tn3270_offline_failure.rex"
+      }
+    ]
+  }
+}
