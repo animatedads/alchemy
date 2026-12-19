@@ -3,6 +3,7 @@
 ## 0.22 — 2026-12-19
 
 - Renderer v0.26.0 (branch `oodialog-qt6-v0.26`, commit `a1e230b`) on oodialog-wasm v0.40.0 (`034f080`, all 1,182 natives): an embedded dialog starts hidden until shown (CategoryDialog's pages all came up at once); t48_catdlg's Qt dialect; t49 as it is. 105 of 105 offscreen and on xcb.
+- Kit 0.14 (renderer v0.26.0, ooDialog/WASM classes v0.40.0).
 - Updated: current state, renderer contract, failure modes.
 
 ## 0.21 — 2026-12-19
