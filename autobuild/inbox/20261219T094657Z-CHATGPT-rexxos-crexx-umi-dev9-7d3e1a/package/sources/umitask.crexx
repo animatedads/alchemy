@@ -1,0 +1,26 @@
+options levelg
+namespace umitask expose multiply twice add identity sumrows
+
+multiply: task = .int
+  arg a = .int, b = .int
+  return a * b
+
+twice: task = .int
+  arg input = .int
+  return input * 2
+
+add: task = .int
+  arg a = .int, b = .int
+  return a + b
+
+identity: task = .int
+  arg input = .int
+  return input
+
+sumrows: task = .int
+  arg first = .int, count = .int
+  total = 0
+  do i = first to first + count - 1
+    total = total + i * i + 3 * i
+  end
+  return total
