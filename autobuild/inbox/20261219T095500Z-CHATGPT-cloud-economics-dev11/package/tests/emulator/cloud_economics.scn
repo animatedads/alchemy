@@ -1,0 +1,32 @@
+# Cloud Economics on the real Grid Emulator (no second scheduler).
+# It computes PAPER forecasts over portable workloads, never charges a provider.
+# The grid owns MI/MU placement, failover, UK residency and route audits.
+MU MU-LON uk-london
+MU MU-BRI uk-bristol
+MU MU-GLA uk-glasgow
+MU MU-NYC us-newyork
+MU MU-BOS us-boston
+MI MI-LON MU-LON
+MI MI-BRI MU-BRI
+MI MI-GLA MU-GLA
+MI MI-NYC MU-NYC
+MI MI-BOS MU-BOS
+LINK MU-LON MU-BRI
+LINK MU-BRI MU-GLA
+LINK MU-LON MU-NYC
+LINK MU-NYC MU-BOS
+LINK MU-BRI MU-NYC
+JOB CEUK uk-london CloudEconomicGridJob.cls CloudEconomicGridJob uk_paper_prices.csv UK-RESIDENT 2 1
+JOB CEUS us-newyork CloudEconomicGridJob.cls CloudEconomicGridJob us_paper_prices.csv ANY 2 1
+AT CEUK.P1 2 KILL @live
+AFTER 1 PROBE UK-RESIDENT MI-NYC
+AFTER 1 PROBE UK-RESIDENT MI-BRI
+TIMEOUT 180
+EXPECT PASS CEUK UK-RESIDENT
+EXPECT PASS CEUS ANY
+EXPECT PROMOTED: now RUNNING CEUK.P1
+EXPECT REFUSED STORE-PROBE PROBE UK-RESIDENT from PROBE to MI-NYC
+EXPECT PROBE UK-RESIDENT on MI-BRI delivered
+EXPECT AUDIT UK-RESIDENT items on non-UK MIs: 0
+EXPECT-NOT COMMIT REFUSED
+EXPECT-NOT FAIL
