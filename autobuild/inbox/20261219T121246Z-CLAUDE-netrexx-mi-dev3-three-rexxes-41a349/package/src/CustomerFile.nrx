@@ -1,0 +1,82 @@
+/* CustomerFile.nrx -- NetRexx translation of CustomerFile.cls
+   Goes through a customer file (Name,"Address",Amount Spent), a block of rows a step, keeping the six sums a
+   mean and a least-squares line of sales on name length need: n Sx Sy Sxy Sxx Syy (x = characters in the name,
+   y = amount spent in pence).  Sums add, so steps add into parts and parts into files.  Its data is handed in
+   as a string.  It knows nothing of nodes, places, residency or failover. */
+
+class CustomerFile public
+
+  properties private
+    lines  = ''        -- indexed Rexx string: lines[0] = number of lines, lines[1] .. lines[lines[0]]
+    rows   = int
+
+  /* constructor (the ooRexx ::method init) */
+  method CustomerFile(data = String, _rows = int)
+    rows = _rows
+    lines[0] = 0                                  -- line count lives in lines[0]
+    parts = data.split('\n')                      -- regex \n = line feed
+    loop p = 0 to parts.length - 1
+      l = Rexx(parts[p]).strip('T', '\x0d')        -- drop trailing CR
+      if l \== '' then do
+        lines[0] = lines[0] + 1
+        lines[lines[0]] = l
+      end
+    end p
+
+  method steps returns int
+    return (lines[0] + rows - 1) % rows
+
+  method zero returns Rexx
+    return '0 0 0 0 0 0'
+
+  method add(a = Rexx, b = Rexx) returns Rexx
+    numeric digits 40
+    out = ''
+    loop i = 1 to 6
+      out = out (a.word(i) + b.word(i))
+    end i
+    return out.strip
+
+  method compute(k = int) returns Rexx
+    numeric digits 40
+--    n = Rexx(0); sx = Rexx(0); sy = Rexx(0); sxy = Rexx(0); sxx = Rexx(0); syy = Rexx(0)
+    n = 0; sx = 0; sy = 0; sxy = 0; sxx = 0; syy = 0
+    last = Rexx(k * rows).min(lines[0])
+    loop i = (k - 1) * rows + 1 to last
+      l = lines[i]
+      x = l.substr(1, l.pos(',"') - 1).length
+      amt = l.substr(l.lastpos(',') + 1).strip
+      y = (amt.substr(amt.verify('0123456789', 'M')) * 100) % 1   -- pence, truncated
+      n   = n + 1
+      sx  = sx + x
+      sy  = sy + y
+      sxy = sxy + x * y
+      sxx = sxx + x * x
+      syy = syy + y * y
+    end i
+    return n sx sy sxy sxx syy
+
+  method report(v = Rexx) returns Rexx
+    numeric digits 40
+    parse v n sx sy sxy sxx syy
+    mx = sx / n
+    my = sy / n / 100
+    b  = (n * sxy - sx * sy) / (n * sxx - sx * sx) / 100
+    a  = my - b * mx
+    r  = (n * sxy - sx * sy) / sqrt((n * sxx - sx * sx) * (n * syy - sy * sy))
+    numeric digits 12
+    return 'customers='n 'mean_sale='my.format(20, 2).strip -
+           'mean_name_len='mx.format(20, 2).strip -
+           'sale_per_name_char='b.format(20, 2).strip -
+           'r='r.format(20, 4).strip
+
+  /* Newton's method square root */
+  method sqrt(v = Rexx) static returns Rexx
+    numeric digits 40
+    g = v / 2
+    loop for 300
+      n = (g + v / g) / 2
+      if n = g then leave
+      g = n
+    end
+    return g

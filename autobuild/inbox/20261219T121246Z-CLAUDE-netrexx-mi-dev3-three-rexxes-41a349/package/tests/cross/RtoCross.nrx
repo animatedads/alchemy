@@ -1,0 +1,32 @@
+/* RtoCross.nrx MODE ... -- the NetRexx end of the RTO2 cross-test (rto_oorexx.rex is the ooRexx end, with
+   alchemy_rto_core dev6 and ClusterPart; it is the cREXX MI package's, copied unchanged).
+     capture OUT                the same state as rto_oorexx.rex capture (J1.P1, sequence 3, committed 2, epoch 1,
+                                sealed under the test key), written to OUT
+     admit FILE EPOCH KEYHEX    fromWire + admit as J1.P1 at replica epoch EPOCH, committed 0; print the outcome
+   Architecture: Tom Dyer.  Coding: Claude (Opus 5.5), 18 Dec 2026. */
+import java.util.
+import java.nio.file.
+
+class RtoCross public
+  method main(args = String[]) static
+    if args[0].equals('capture') then do
+      st = HashMap()
+      st.put(Rexx 'idx', Rexx '3')
+      st.put(Rexx 'acc', Rexx '75 1000 9000 12345 4911 525767003735')
+      st.put(Rexx 'cIdx', Rexx '2')
+      st.put(Rexx 'cAcc', Rexx '50 690 6000 8000 3000 400000000000')
+      w = MiRto2.captureReplay('J1.P1', st, 3, 2, 1, Rexx('aa').copies(32), 'grid-emulator')
+      Files.write(java.io.File(args[1]).toPath(), String(w).getBytes('ISO-8859-1'), OpenOption[0])
+      return
+    end
+    text = Rexx(String(Files.readAllBytes(java.io.File(args[1]).toPath()), "ISO-8859-1"))
+    e = MiRtoEnvelope()
+    if \e.fromWire(text) then do
+      say 'NetRexx REFUSED:' e.error()
+      return
+    end
+    if \e.admit('J1.P1', Rexx(args[2]), 0, Rexx(args[3]), 'grid-emulator') then do
+      say 'NetRexx REFUSED:' e.error()
+      return
+    end
+    say 'NetRexx admitted: seq' e.sequence() 'committed' e.committedSequence() 'epoch' e.epoch() 'idx='e.value('idx') 'acc='e.value('acc')

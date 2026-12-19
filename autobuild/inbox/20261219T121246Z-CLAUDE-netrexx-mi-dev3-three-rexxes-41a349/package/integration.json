@@ -1,0 +1,30 @@
+{
+  "schema": "alchemy.autobuild.integration/0.3",
+  "package": {
+    "name": "rexxos_netrexx_mi",
+    "version": "0.1-dev3",
+    "kind": "native"
+  },
+  "working_directory": ".",
+  "tests": [
+    {
+      "name": "netrexx-mi-job-rto2-standby-takeover-on-grid-tcp",
+      "argv": [
+        "bash",
+        "tests/run_autobuild.sh"
+      ],
+      "timeout_seconds": 1800,
+      "environment": {
+        "set": {
+          "REPO_ROOT": "${REPO_ROOT}"
+        }
+      }
+    }
+  ],
+  "publish": {
+    "tree": {
+      "source": ".",
+      "path": "packages/rexxos_netrexx_mi_v0.1-dev3"
+    }
+  }
+}
