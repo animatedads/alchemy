@@ -1,0 +1,42 @@
+{
+ "id": "ct.terminal",
+ "kind": "article",
+ "sphere": "cornerman-teach",
+ "section": "design",
+ "version": "0.2",
+ "title": "Teach Terminal: a local web terminal for teaching locations, commands and protocol dialogues, as Computer jobs and scopes",
+ "authority": "architecture Tom Dyer (19 Dec 2026 11:08: a small local server giving a terminal in a web browser, same Teach interface, teaching paths, commands and network protocol commands); coding none yet; written by Claude (Opus 5.5), lane cornerman-teach (REQ-00013081)",
+ "summary": "Teach Terminal is part of the one Java client app (decision C1): a local server serving one page, a terminal plus the same Teach panel. It does not invent a lesson format for the shell; it reuses the estate's: a taught location becomes a Scotty Computer named scope on that host (cmp.scopes); a taught command becomes a Computer learned executable job, with argv, cwd, timeout and pinned files (cmp.jobs); a taught network dialogue uses Terminal Machine's known-state and secret rules (ref.terminal-machine.secret-boundary). The lesson is also sealed in Cornerman like any other, and can be exported as Computer job and scope definitions so Codex or Claude Code on the same machine can use it through Computer without Cornerman. Local server safety (a local web server with a shell behind it is a remote-code-execution hole unless closed): bind 127.0.0.1 only; random port; per-launch token in the URL fragment, required on the WebSocket; Host must be 127.0.0.1:port (DNS rebinding) and Origin its own page; no CORS; refuses to run as root or Administrator; one terminal session per launch; idle timeout; stops when the page closes; pairs to Cornerman with its own scoped token. Recorded per command, only while Teach is on: cwd, argv as typed, exit code, duration, output length and SHA-256; output lines only if the user ticks keep-output (T4, off by default, open). Taken from prompt marks the shell emits in that session only (bash PROMPT_COMMAND, zsh precmd, PowerShell prompt function), never by scraping the screen. $HOME and %USERPROFILE% generalised as ~. Bound to the host (hostname plus a hash of the machine id): a path taught on host A is never served as true for host B. Kinds: LOCATION (the logs live here); COMMAND (a command or short sequence, each argument CONSTANT, PROFILE, ASK or NEVER); PROTOCOL (openssl s_client -starttls smtp, nc to a Redis port, ldapsearch, IMAP, tn5250: send/expect pairs with the server banner kept as known state, so the agent can tell it is talking to the same service); CHECK (this output should show X); AVOID (never run this here). Secrets: on Unix, echo off on the pty means a password prompt (sudo, ssh, passphrase) and that input is NEVER, not recorded and not counted; protocol auth lines (AUTH, LOGIN, PASS, bind password) and NONDISPLAY fields are masked <SECRET>; environment variables by name only; command lines with token-shaped arguments are flagged by Full Nelson CREDENTIAL and must be changed to NEVER or ASK before sealing. Windows has no echo flag through ConPTY: only command lines at prompt marks are recorded, and in PROTOCOL mode on Windows every client line is ASK until the user marks it CONSTANT (known limitation, stated). Dangerous commands (free-coder effect flags): recursive delete, overwrite on a system path, recursive chmod or chown, dd, mkfs, firewall changes, curl piped into a shell are CONFIRM at seal time, and the lesson carries rehearse-first: the agent runs the step in Virtual PC or the grid emulator before the real host. Pipelines: Computer jobs are argv with shell=False and inline shell commands stay unbound (cmp.jobs), so a taught pipeline or redirection is either saved as a pinned script file (then it is a job) or kept as reference text the agent may read but not run as a job; the teacher says which at seal time. Shells: Linux bash first, NewShell hosted in the terminal later (T2), when lessons become object operations authorised by the security manager; Windows PowerShell, then cmd, then WSL (C3); cmd commands are recorded with exit code UNKNOWN.",
+ "invariants": [
+  "The local server binds 127.0.0.1 only and refuses any Host or Origin but its own.",
+  "It refuses to run as root or Administrator.",
+  "Echo-off input on Unix is never recorded; on Windows every PROTOCOL client line is ASK until the user marks it.",
+  "A taught pipeline is never registered as a Computer job unless saved as a pinned script file.",
+  "A path or command taught on one host is never served as true for another host.",
+  "Dangerous commands are CONFIRM and rehearsed in Virtual PC or the grid emulator first."
+ ],
+ "provenance": [
+  {
+   "artifact": "spheres/scotty_computer_gopher_sphere_v0.5/packs/computer/articles/cmp.jobs.json",
+   "sha256": "6621a60783ca4447fe2853f5797e344c8c622c8791cf8d00473ef43390c0b0dc"
+  },
+  {
+   "artifact": "spheres/scotty_computer_gopher_sphere_v0.5/packs/computer/articles/cmp.scopes.json",
+   "sha256": "1c8f2cc7e7b5d3fe84be194478eb913169445d1b1ceb4b3c1163e3dd9a597c0b"
+  },
+  {
+   "artifact": "spheres/tn5250_sphere_work/packs/terminal-machine/articles/ref.terminal-machine.secret-boundary.json",
+   "sha256": "eb36d5ead3472447e7e11a7e670e21d074678c3b7f12251508c35de5f262efef"
+  },
+  {
+   "artifact": "spheres/oorexx_cornerman_gopher_sphere_v0.1-dev22/packs/cornerman/articles/cornerman.nelson.json",
+   "sha256": "d31149d1a537f37db78e6d21cf7743e65f9a195083d5af0ea75dc6a74a425fdc"
+  }
+ ],
+ "related": [
+  "ct.lessons",
+  "ct.client",
+  "ct.tests",
+  "ct.decisions"
+ ]
+}
