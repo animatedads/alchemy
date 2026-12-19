@@ -1,0 +1,39 @@
+{
+ "kind": "article",
+ "id": "nrxmi.memory",
+ "sphere": "rexxos-netrexx-mi",
+ "version": "0.1-dev1",
+ "title": "Running a JVM as a grid MI: under ulimit -v and noshell, and java from java.home",
+ "section": "use",
+ "summary": "The grid runs each MI under ulimit -v (MODE processes noshell memory 512). A default JVM reserves more address space than that and dies when its threads start, mostly from glibc's per-thread malloc arenas (up to 64 MB each), which no JVM flag limits. Under noshell env and sh are hidden; only the runner's own first word stays visible. So the runner's first word is native/netrexx-mi-launch, ten lines of C that set MALLOC_ARENA_MAX=1 and exec java. With -Xmx32m -Xss512k -XX:+UseSerialGC -XX:ReservedCodeCacheSize=16m -XX:CompressedClassSpaceSize=16m -XX:MaxMetaspaceSize=48m -XX:TieredStopAtLevel=1 -XX:CICompilerCount=1 the MI starts at 320 MB and not at 256. java is named by the JVM's own java.home, not by readlink -f of the java on PATH: on the Autobuild host /usr/bin/java goes through an alternatives dispatcher (alts) that picks its program by argv[0], so the resolved path was the dispatcher and dev1's MI never started; java.home is also outside /usr/bin, which noshell hides. build.sh fails if that java does not run -version.",
+ "authority": "architecture Tom Dyer; coding and writing Claude (Opus 5.5), cREXX/NetRexx MI chat (lane rexxos-crexx-mi); Queue Fabric (ooRexx) ChatGPT; CustomerFile.nrx Marc Remes; NetRexx RexxLA",
+ "invariants": [
+  "The MI's JVM fits the grid's address-space ceiling with room to spare",
+  "The runner names a real java binary, outside /usr/bin",
+  "A build whose java does not run fails"
+ ],
+ "procedure": [
+  "bash packages/rexxos_netrexx_mi_v0.1-dev2/build.sh OUT",
+  "cat OUT/runner.txt"
+ ],
+ "provenance": [
+  {
+   "artifact": "packages/rexxos_netrexx_mi_v0.1-dev2/native/netrexx-mi-launch.c",
+   "sha256": "c690a793925dd2549ecfcc9bab7a37b7c123e7dc2ec96abf4f44649ed773e783",
+   "claim": "the launcher"
+  },
+  {
+   "artifact": "packages/rexxos_netrexx_mi_v0.1-dev2/build.sh",
+   "sha256": "770153aa7e14cf727ee8e5ba0c32a006c5efb3efd23aff0b2dc8db9b1b836f57",
+   "claim": "flags and java.home"
+  }
+ ],
+ "related": [
+  "nrxmi.mi",
+  "nrxmi.qualify"
+ ],
+ "qualification_boundaries": {
+  "status": "netrexx_queue_fabric dev4: Autobuild PASS, run 20261218T120514Z-cbaecac42849-636fcb61; rexxos_netrexx_mi dev2: Autobuild PASS, run 20261219T092800Z-18896b9be21d-4fb1cd19 (JDK 25 on the host, grid emulator dev55, GRID_QF_CARRIER=tcp); queue_fabric_guide dev1: Autobuild PASS, run 20261218T134536Z-d9a894a643e1-23f6c8c8",
+  "field": "NetRexx 5.20 Beta1 on a JDK 15 or later; grid emulator process mode on one host; plain step parts; one job class (CustomerFile)"
+ }
+}

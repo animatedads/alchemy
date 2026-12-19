@@ -1,0 +1,37 @@
+{
+ "kind": "article",
+ "id": "nrxmi.netrexxnotes",
+ "sphere": "rexxos-netrexx-mi",
+ "version": "0.1-dev1",
+ "title": "NetRexx 5.20 Beta1 against Rexx habits: each point found by a failed compile or a failed test",
+ "section": "model",
+ "summary": "Names are case-insensitive: a property schema hid the constant SCHEMA, so a schema check compared a field with itself and admitted a wrong schema (caught by the refusal cross-test); a property map hid Map.Entry. / is real division, % integer division, // remainder. & and | are logical and | does not short-circuit. A variable takes its type from its first assignment. A one-letter literal is a char. List is ambiguous between java.awt and java.util. Java varargs need explicit arrays (Paths.get, Files.write's OpenOption[0]). import java.util. reaches subpackages, and on JDK 24+ the auto java.lang import reaches java.lang.classfile.Signature: write java.security.Signature. Decimal arithmetic makes list.remove(size()-1) pick remove(Object). 'x: ' k adds a blank; use ||. parse needs a plain variable, not a call. An argument cannot share a property's name. NetRexxC writes no class if any file in a call fails, and exits non-zero for a warning too, so build scripts judge by its per-file 'successful' lines. jar cf -C DIR applies only to the next file.",
+ "authority": "architecture Tom Dyer; coding and writing Claude (Opus 5.5), cREXX/NetRexx MI chat (lane rexxos-crexx-mi); Queue Fabric (ooRexx) ChatGPT; CustomerFile.nrx Marc Remes; NetRexx RexxLA",
+ "invariants": [
+  "A property never shares a name, in any case, with a class or constant it must reach",
+  "Build scripts judge NetRexxC by its per-file verdicts"
+ ],
+ "procedure": [
+  "read before porting Rexx or ooRexx code to NetRexx"
+ ],
+ "provenance": [
+  {
+   "artifact": "packages/netrexx_queue_fabric_v0.1-dev4/README.md",
+   "sha256": "eeccefd8abc2047ca5d4e483ab42230d8a1b46bd18c2b75a0d48075de7bb4c13",
+   "claim": "the NetRexx pitfalls list"
+  },
+  {
+   "artifact": "packages/rexxos_netrexx_mi_v0.1-dev2/README.md",
+   "sha256": "45b4e20d94e0ec8cae8559ddabe654176e26c98f71a1336784d1cce055f6bd5c",
+   "claim": "found on the way"
+  }
+ ],
+ "related": [
+  "nrxmi.queuefabric",
+  "nrxmi.mi"
+ ],
+ "qualification_boundaries": {
+  "status": "netrexx_queue_fabric dev4: Autobuild PASS, run 20261218T120514Z-cbaecac42849-636fcb61; rexxos_netrexx_mi dev2: Autobuild PASS, run 20261219T092800Z-18896b9be21d-4fb1cd19 (JDK 25 on the host, grid emulator dev55, GRID_QF_CARRIER=tcp); queue_fabric_guide dev1: Autobuild PASS, run 20261218T134536Z-d9a894a643e1-23f6c8c8",
+  "field": "NetRexx 5.20 Beta1 on a JDK 15 or later; grid emulator process mode on one host; plain step parts; one job class (CustomerFile)"
+ }
+}

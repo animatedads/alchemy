@@ -1,0 +1,42 @@
+{
+ "kind": "article",
+ "id": "nrxmi.qualify",
+ "sphere": "rexxos-netrexx-mi",
+ "version": "0.1-dev1",
+ "title": "Qualification: the two run_autobuild.sh and the guide's run_examples.sh",
+ "section": "use",
+ "summary": "rexxos_netrexx_mi: 1 package files; 2 build (netrexx_queue_fabric dev4 by its own build.sh, the MI, the cross-test classes, the launcher); 3 CustomerFile.nrx against CustomerFile.cls on every block of both fixtures; 4 RTO2 against alchemy_rto_core dev6 (wire, both admits, 13 refusals); 5-6 both standby scenarios, each needing exit 0, GRID SCENARIO PASS, every block once, no grid thread died, no JVM out of memory, no quorum judged before the first VIEW. About 1.5 minutes. netrexx_queue_fabric: files, build, 26 vectors, crypto against oorexx_crypto, QGRAPH1 and records, the journal (about 40 s, pure-Rexx Ed25519), the socket transport both ways with a duplicate and wrong keys. queue_fabric_guide: every example run and its output checked, about 10 s with the OpenSSL crypto provider.",
+ "authority": "architecture Tom Dyer; coding and writing Claude (Opus 5.5), cREXX/NetRexx MI chat (lane rexxos-crexx-mi); Queue Fabric (ooRexx) ChatGPT; CustomerFile.nrx Marc Remes; NetRexx RexxLA",
+ "invariants": [
+  "Every step's failure names itself",
+  "Nothing is written in the repository"
+ ],
+ "procedure": [
+  "REPO_ROOT=<checkout> bash packages/rexxos_netrexx_mi_v0.1-dev2/tests/run_autobuild.sh"
+ ],
+ "provenance": [
+  {
+   "artifact": "packages/rexxos_netrexx_mi_v0.1-dev2/tests/run_autobuild.sh",
+   "sha256": "91f56dfbcd7c2982da4284a2f6b55e59aebf5e164df63e846ad553241a4b408b",
+   "claim": "MI qualification"
+  },
+  {
+   "artifact": "packages/rexxos_netrexx_mi_v0.1-dev2/tests/cross/rto_refusals.sh",
+   "sha256": "fa617ffdba17e44bbc29ec260acd5fdf7bbb88609c728c7c19554bca4f9fe736",
+   "claim": "the refusal cross-test"
+  },
+  {
+   "artifact": "packages/queue_fabric_guide_v0.1-dev1/run_examples.sh",
+   "sha256": "b53000302d211ac2e38185b7252db66c8e4685596128c2ff110c252413a055b8",
+   "claim": "the guide's examples"
+  }
+ ],
+ "related": [
+  "nrxmi.standby",
+  "nrxmi.memory"
+ ],
+ "qualification_boundaries": {
+  "status": "netrexx_queue_fabric dev4: Autobuild PASS, run 20261218T120514Z-cbaecac42849-636fcb61; rexxos_netrexx_mi dev2: Autobuild PASS, run 20261219T092800Z-18896b9be21d-4fb1cd19 (JDK 25 on the host, grid emulator dev55, GRID_QF_CARRIER=tcp); queue_fabric_guide dev1: Autobuild PASS, run 20261218T134536Z-d9a894a643e1-23f6c8c8",
+  "field": "NetRexx 5.20 Beta1 on a JDK 15 or later; grid emulator process mode on one host; plain step parts; one job class (CustomerFile)"
+ }
+}

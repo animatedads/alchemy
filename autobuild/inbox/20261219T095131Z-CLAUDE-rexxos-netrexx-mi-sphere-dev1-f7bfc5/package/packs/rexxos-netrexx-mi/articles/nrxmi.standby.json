@@ -1,0 +1,38 @@
+{
+ "kind": "article",
+ "id": "nrxmi.standby",
+ "sphere": "rexxos-netrexx-mi",
+ "version": "0.1-dev1",
+ "title": "Standby both ways with an ooRexx MI, and revive: every block once",
+ "section": "model",
+ "summary": "standby_netrexx.scn (dev55, GRID_QF_CARRIER=tcp, MODE processes noshell memory 512, MI4 runner=netrexx): the ooRexx live MI3 is killed at step 5; the NetRexx MI4 is PROMOTED at epoch 2 from committed step 5, picks the ooRexx MI1 as its backup, sends a baseline, mirrors every step and finishes; J1.P1 steps 1-40 each committed once, PASS J1 equal to the unsplit, undisturbed run. standby_netrexx_twice.scn: then the NetRexx live is killed at step 15 and an ooRexx backup takes over; at step 25 MI4 is revived (REVIVE MI4) through its runner as incarnation 2, empty. Both pass on Autobuild (dev2). From grid emulator dev58 the same MI runs with carrier=tcp on its own line in a grid whose other MIs speak XTP; nothing in the MI changes for that.",
+ "authority": "architecture Tom Dyer; coding and writing Claude (Opus 5.5), cREXX/NetRexx MI chat (lane rexxos-crexx-mi); Queue Fabric (ooRexx) ChatGPT; CustomerFile.nrx Marc Remes; NetRexx RexxLA",
+ "invariants": [
+  "J1.P1 steps 1-40 each committed once",
+  "PASS J1 equals the unsplit, undisturbed run",
+  "A revived NetRexx MI comes back through its runner, empty, as the next incarnation"
+ ],
+ "procedure": [
+  "packages/rexxos_grid_emulator_v0.1-dev55/bin/grid-emulator packages/rexxos_netrexx_mi_v0.1-dev2/tests/scenarios/standby_netrexx.scn"
+ ],
+ "provenance": [
+  {
+   "artifact": "packages/rexxos_netrexx_mi_v0.1-dev2/tests/scenarios/standby_netrexx.scn",
+   "sha256": "3cd4cf2203818436bb48a7cea6427a18c57b5e48c6cf192f59156b606a2c28f8",
+   "claim": "the standby case"
+  },
+  {
+   "artifact": "packages/rexxos_netrexx_mi_v0.1-dev2/tests/scenarios/standby_netrexx_twice.scn",
+   "sha256": "732a6e631bc9504690d32cb1306d616f1f06cf2cdfcc8cc8217b9da38e18a15f",
+   "claim": "both ways and revive"
+  }
+ ],
+ "related": [
+  "nrxmi.mi",
+  "nrxmi.qualify"
+ ],
+ "qualification_boundaries": {
+  "status": "netrexx_queue_fabric dev4: Autobuild PASS, run 20261218T120514Z-cbaecac42849-636fcb61; rexxos_netrexx_mi dev2: Autobuild PASS, run 20261219T092800Z-18896b9be21d-4fb1cd19 (JDK 25 on the host, grid emulator dev55, GRID_QF_CARRIER=tcp); queue_fabric_guide dev1: Autobuild PASS, run 20261218T134536Z-d9a894a643e1-23f6c8c8",
+  "field": "NetRexx 5.20 Beta1 on a JDK 15 or later; grid emulator process mode on one host; plain step parts; one job class (CustomerFile)"
+ }
+}

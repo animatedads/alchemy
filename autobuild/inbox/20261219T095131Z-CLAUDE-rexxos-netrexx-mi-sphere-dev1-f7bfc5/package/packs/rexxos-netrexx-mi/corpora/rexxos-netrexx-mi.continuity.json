@@ -1,0 +1,48 @@
+{
+ "kind": "corpus",
+ "id": "rexxos-netrexx-mi.continuity",
+ "sphere": "rexxos-netrexx-mi",
+ "title": "NetRexx work decisions",
+ "records": [
+  {
+   "topic": "gift",
+   "rule": "NetRexx components are a gift for Marc Remes to take back to NetRexx; Adrian Sutherland drives cREXX himself (Tom Dyer, 18 Dec 2026)."
+  },
+  {
+   "topic": "borrow",
+   "rule": "Queue Fabric, Memory Fabric and Storage Fabric are the components to borrow for cREXX and NetRexx; Queue Fabric first (Tom Dyer, 18 Dec 2026)."
+  },
+  {
+   "topic": "match",
+   "rule": "Match the estate's ooRexx code first, byte for byte or code for code; no separate spec (Tom Dyer, 17 Dec 2026)."
+  },
+  {
+   "topic": "job",
+   "rule": "Marc Remes's CustomerFile.nrx is used unchanged and credited; a NetRexxC warning in it is not a reason to change it."
+  },
+  {
+   "topic": "carrier",
+   "rule": "The NetRexx MI speaks Queue Fabric's own TCP transport; until dev58 that needs GRID_QF_CARRIER=tcp for the whole grid, from dev58 carrier=tcp per MI, the MU porting between carriers (Tom Dyer approved, 18 Dec 2026)."
+  },
+  {
+   "topic": "memory",
+   "rule": "The MI's JVM is sized for the grid's ulimit -v; the launcher caps malloc arenas, as no JVM flag can."
+  },
+  {
+   "topic": "java",
+   "rule": "The runner names java by java.home, never readlink -f of /usr/bin/java (an alternatives dispatcher on the Autobuild host)."
+  },
+  {
+   "topic": "emulator",
+   "rule": "Test against the grid chat's emulator, never rewrite it; its questions and defects go to lane grid-emulator."
+  },
+  {
+   "topic": "guide",
+   "rule": "Adrian and Marc get a simple Queue Fabric guide whose every example runs and is checked (Tom Dyer, 18 Dec 2026)."
+  },
+  {
+   "topic": "names",
+   "rule": "In NetRexx no property shares a name, in any case, with a class or constant it must reach."
+  }
+ ]
+}
