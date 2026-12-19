@@ -1,0 +1,17 @@
+/* CfBlocks.nrx CSV ROWS -- Marc Remes's CustomerFile.nrx over a whole customer file: BLOCK k sums, TOTAL by add.
+   The same output as cf_oorexx.rex (CustomerFile.cls) and the cREXX MI's cf_crexx.crexx.
+   Architecture: Tom Dyer.  Coding: Claude (Opus 5.5), 18 Dec 2026. */
+import java.nio.file.
+
+class CfBlocks public
+  method main(args = String[]) static
+    text = String(Files.readAllBytes(java.io.File(args[0]).toPath()), 'ISO-8859-1')   -- bytes as characters, as Queue Fabric hands the MI its data
+    body = text.substring(text.indexOf('\n') + 1)
+    cf = CustomerFile(body, Integer.parseInt(args[1]))
+    total = cf.zero()
+    loop k = 1 to cf.steps()
+      v = cf.compute(k)
+      say 'BLOCK' k v
+      total = cf.add(total, v)
+    end
+    say 'TOTAL' total

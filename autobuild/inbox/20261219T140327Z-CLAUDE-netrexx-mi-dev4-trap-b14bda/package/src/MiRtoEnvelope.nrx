@@ -1,0 +1,98 @@
+/* MiRtoEnvelope.nrx -- an envelope that arrived: fromWire, then admit; see MiRto2.nrx.
+   Architecture: Tom Dyer.  RTO2 core: ChatGPT (dev3) and Claude (dev4-dev6).  This file: Claude (Opus 5.5), 18 Dec 2026. */
+
+import java.util.
+import org.rexxla.queuefabric.
+
+class MiRtoEnvelope public
+
+  properties private
+    schema = Rexx ''
+    root = Rexx ''
+    seq = Rexx ''
+    cseq = Rexx ''
+    epoch = Rexx ''
+    digest = Rexx ''
+    seal = Rexx ''
+    kid = Rexx ''
+    alg = Rexx ''
+    state = TreeMap()
+    roots = int 0
+    err = Rexx ''
+
+  /* AlchemyRTOEnvelope~fromWire; 0 when the text is not an envelope */
+  method fromWire(text = Rexx) returns boolean
+    do
+      top = MiJson.parse(text)
+    catch MiJsonException
+      err = 'RTO_SCHEMA: the wire text is not an envelope'
+      return 0
+    end
+    if \(top <= Map) then do
+      err = 'RTO_SCHEMA: the wire text is not an envelope'
+      return 0
+    end
+    t = Map top
+    schema = get(t, 'schema'); root = get(t, 'root'); seq = get(t, 'sequence'); cseq = get(t, 'committedSequence')
+    epoch = get(t, 'epoch'); digest = get(t, 'digest'); seal = get(t, 'seal'); kid = get(t, 'sealKeyId'); alg = get(t, 'sealAlgorithm')
+    objs = t.get('objects')
+    if objs <= Map then do
+      om = Map objs
+      roots = om.size()
+      st = om.get(String(root))
+      if st <= Map then do
+        it = (Map st).entrySet().iterator()
+        loop while it.hasNext()
+          e = Map.Entry it.next()
+          v = e.getValue()
+          if v = null then v = Rexx('')
+          state.put(Rexx(e.getKey().toString()), Rexx(v.toString()))
+        end
+      end
+    end
+    return 1
+
+  method get(m = Map, k = String) private static returns Rexx
+    v = m.get(k)
+    if v = null then return ''
+    return Rexx(v.toString())
+
+  method whole(v = Rexx) private static returns boolean
+    if v == '' then return 0
+    return v.verify('0123456789') = 0
+
+  /* AlchemyRTO~admitReplay(env, app, verifier): 1 admitted, else 0 and error() says why */
+  method admit(identity = Rexx, appEpoch = Rexx, appCommitted = Rexx, sealKeyHex = Rexx, sealKeyId = Rexx) returns boolean
+    if \whole(epoch) then return refuse('RTO_FENCED: envelope epoch' epoch 'is not a whole number')
+    if epoch < appEpoch then return refuse('RTO_FENCED: envelope epoch' epoch "is older than the replica's" appEpoch)
+    if schema \== MiRto2.SCHEMA then return refuse('RTO_SCHEMA: envelope schema' schema 'is not' MiRto2.SCHEMA)
+    if \whole(seq) | \whole(cseq) then return refuse('RTO_SEQUENCE: sequence and committedSequence must be whole numbers >= 0')
+    if cseq > seq then return refuse('RTO_SEQUENCE: committedSequence' cseq 'is after sequence' seq)
+    if root \== identity then return refuse('RTO_WRONG_TARGET: envelope is for' root 'but the target is' identity)
+    if state.size() = 0 then return refuse('RTO_WRONG_TARGET: envelope holds no state for its root' root)
+    if cseq < appCommitted then return refuse('RTO_STALE: envelope committedSequence' cseq "is older than the target's" appCommitted)
+    if digest == '' then return refuse('RTO_DIGEST: envelope carries no digest')
+    if roots \= 1 then return refuse('RTO_DIGEST: the envelope does not match its digest (changed after capture)')
+    if QfCrypto.sha512Hex(MiRto2.canonical(root, seq, cseq, epoch, state)) \== digest.lower() then -
+      return refuse('RTO_DIGEST: the envelope does not match its digest (changed after capture)')
+    if sealKeyHex \== '' then do
+      if seal == '' then return refuse('RTO_SEAL: a seal is required and the envelope has none')
+      if kid \== sealKeyId | alg \== 'HMAC-SHA-512' then return refuse('RTO_SEAL: key' kid '(' || alg || ') is not trusted here')
+      if QfCrypto.hmacSha512Hex(sealKeyHex, digest) \== seal.lower() then return refuse('RTO_SEAL: the seal does not verify')
+    end
+    return 1
+
+  method refuse(why = Rexx) private returns boolean
+    err = why
+    return 0
+
+  method error returns Rexx;              return err
+  method sequence returns Rexx;           return seq
+  method committedSequence returns Rexx;  return cseq
+  method epoch returns Rexx;              return epoch
+  method root returns Rexx;               return root
+
+  method value(key = Rexx) returns Rexx
+    v = state.get(key)
+    if v = null then return ''
+    return Rexx v
