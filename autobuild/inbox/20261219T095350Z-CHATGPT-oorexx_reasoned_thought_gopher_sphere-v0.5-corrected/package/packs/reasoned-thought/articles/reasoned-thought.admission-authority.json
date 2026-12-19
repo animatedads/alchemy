@@ -1,0 +1,36 @@
+{
+  "kind": "article",
+  "id": "reasoned-thought.admission-authority",
+  "version": "0.3",
+  "sphere": "reasoned-thought",
+  "title": "Keep warrant admission authority separate from model proposals",
+  "summary": "The optional EvidenceAdmissionAudit in submitted v0.2-dev2 matches an exact ten-field record against a separately supplied trusted grant inventory. The exact class and unit test passed 22/22 on each user-provided ooRexx revision r13196 and r13938. It prevents unsupported record substitution within this audit path; it does not itself establish source authenticity or provide an enforced system-wide boundary.",
+  "authority": "project-qualification / component source scope",
+  "invariants": [
+    "A model proposal is not an authority-issued warrant. The grant inventory is a trusted host input and must not be constructed from the proposed records.",
+    "Match warrant ID, ground ID, source ID, source text, relation, class, target ID, undercut ID, explicit binding and note as exact strings; no scope or tier escalation by proposal.",
+    "Reject GENERAL, malformed and duplicate records. A failed batch returns no approved records. Return copies of the matched host snapshots.",
+    "The host must pin claim meaning to the target identifier and prevent proposition replacement or raw API bypass. This audit binds target ID, not a digest of the proposition text.",
+    "No independent source authentication, warrant truth verification, revocation, cross-batch replay prevention, hostile-code containment or transactional ThoughtNetwork mutation is claimed."
+  ],
+  "procedure": [
+    "Construct EvidenceAdmissionAudit with independently validated host grants. Pass model proposals to audit. Require approved and MATCHED_TRUSTED_GRANTS; use only returned records for trusted projection.",
+    "Run tests/run_admission.sh in the v0.2-dev2 runtime package. The unit test checks all ten fields, duplicate and empty batch rejection, GENERAL denial, source association and mutation isolation; the network test exercises projection into existing Reasoned Thought.",
+    "Check runtime receipt autobuild/receipts/20261212T095900Z-CHATGPT-oorexx_reasoned_thought-v0.2-dev2-admission.json before consuming v0.2-dev2 from accepted main. Keep existing consumers pinned until explicitly migrated.",
+    "Treat logical truth and system security as separate engineering gates."
+  ],
+  "provenance": [
+    {
+      "artifact": "animatedads/alchemy@7544055640e9063fdf01657fcf32802ece8f60fe:autobuild/inbox/20261212T095900Z-CHATGPT-oorexx_reasoned_thought-v0.2-dev2-admission/package/src/EvidenceAdmissionAudit.cls",
+      "sha256": "e947247e2cfb380feba7e95d05888a88137e8efc17e48919dcb08906cd367f77",
+      "member": "src/EvidenceAdmissionAudit.cls",
+      "claim": "Locally qualified exact-warrant audit candidate; Git blob c301325e943f6d442771232446f64fad7a34cc02"
+    },
+    {
+      "artifact": "animatedads/alchemy@7544055640e9063fdf01657fcf32802ece8f60fe:autobuild/inbox/20261212T095900Z-CHATGPT-oorexx_reasoned_thought-v0.2-dev2-admission/package/tests/test_evidence_admission_gpt6.rex",
+      "sha256": "975fff085895009b3da7904ac979d5ee5a950a24f83d6be19e43f2fa4abb9540",
+      "member": "tests/test_evidence_admission_gpt6.rex",
+      "claim": "22-check unit qualification on r13196 and r13938; Git blob 4d28a77384efe7719f41cb6ed29a0aaea7c9afac"
+    }
+  ]
+}
