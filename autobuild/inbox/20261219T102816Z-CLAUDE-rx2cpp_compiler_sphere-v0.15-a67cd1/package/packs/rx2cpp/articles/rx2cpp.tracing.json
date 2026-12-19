@@ -1,0 +1,88 @@
+{
+  "kind": "article",
+  "id": "rx2cpp.tracing",
+  "version": "0.15",
+  "sphere": "rx2cpp",
+  "section": "architecture",
+  "title": "TRACE A, R, L and C in compiled code (work in progress, not yet gated)",
+  "summary": "On wip since ee7b3c1 (after 5918790; in this sphere's baseline 8b3babc, not on main ac93f94, where any TRACE setting other than O, N, F or E is refused with 98.900): compiled code traces its own clauses and results under TRACE A, R, L and C, ported from trunk r13949 (RexxActivation::traceClause, traceValue, traceTaggedValue, traceEntryOrExit, processTraceInfo; the trace points of each instruction). A method or routine whose source can turn tracing on (RxStream~methodBodyTrace) compiles as a traced body: native registers off, rx::traceClause before each clause, the instruction rules adding rx::traceResult / tracedResult / tracedKeyword where the interpreter traces. Every other body compiles as before. Trace lines go out as TraceObjects through .TraceObject~notify and the .TRACEOUTPUT target's LINEOUT (bridge traceLineOut). Fixture trace_results.rex A-M is identical to r13949; focused scripts and the ooTest groups passed on a snapshot (FINALLY 204/204, CATCH 147/148: TEST_TRACE_PAUSE_AT_CATCH needs interactive ?R); the gate is still to run.",
+  "procedure": [
+    "Before changing a trace point, read the interpreter's: the instruction's execute method in trunk (interpreter/instructions/*.cpp) and RexxActivation's trace functions; trace exactly where it traces, with the same prefix (*-*, >>>, >K>, +++, >I>, <I<).",
+    "Add a case to native/fixtures/program_constructs/trace_results.rex and compare with the reference (native/test_program_constructs5.sh).",
+    "Gate it as any change (rx2cpp.qualification) before it goes to main."
+  ],
+  "invariants": [
+    "Indentation is kept at run time in a traced body, as RexxActivation keeps settings.traceIndent: THEN / ELSE indent twice and unindent twice (only above 1); a simple DO indents and its END unindents (not below 0); a block (loop, SELECT, labeled DO, a block with CATCH or FINALLY) keeps its own indentation (_rxTI) and sets it back at its END, on ITERATE and each later pass, and when it is left.",
+    "A loop that ends by its own test after a second pass leaves the indentation one less (RexxInstructionBaseLoop::endLoop unindents again after popBlockInstruction set the block's back): this looks like an interpreter bug; compiled code follows it (fixture cases L and M) until trunk fixes it, then the fix is ported with a fixture.",
+    ">I> / <I<: a method or routine whose first instruction (after EXPOSE) turns A, I, L or R on gets the entry and exit lines (rx::InvocationTrace: selector, the class's declared id as scope, the package's name).",
+    "Commands under C, A and R: the clause is traced before the command is evaluated (rx::traceCommand), then its value and a non-zero RC (+++); the command helper always gets TRACE O.",
+    "Refused when they run (98.900 with a message), never traced otherwise: TRACE I; interactive debugging (?); INTERPRET while A, C, I, L or R is in effect, or of a string that can turn it on (interpretCanTrace: the interpreter would trace the helper's own clauses); FORWARD and ADDRESS ... WITH while R is in effect. ::OPTIONS TRACE stays refused at translation.",
+    "Known difference: a TraceObject from compiled code has INVOCATION 0 and STACKFRAME .nil (options S and F of TraceObject show them)."
+  ],
+  "authority": "project-artifact",
+  "topics": [
+    "TRACE",
+    "trace",
+    "TraceObject",
+    "TRACEOUTPUT",
+    "traceIndent",
+    "endLoop",
+    "trace indentation"
+  ],
+  "provenance": [
+    {
+      "artifact": "rx2cpp-8b3babc.zip",
+      "sha256": "1ed5b310ba4fc74eea4861f2370f165e4c94368ff1a3fec3ffe20c56a76cfaf3",
+      "member": "oorexx2cpp/HANDOFF_2026-10-13.md",
+      "line_start": 1598,
+      "line_end": 1640,
+      "claim": "TRACE A, R, L, C: design, indentation, refusals, the interpreter quirk, focused results."
+    },
+    {
+      "artifact": "rx2cpp-8b3babc.zip",
+      "sha256": "1ed5b310ba4fc74eea4861f2370f165e4c94368ff1a3fec3ffe20c56a76cfaf3",
+      "member": "oorexx2cpp/native/fixtures/program_constructs/trace_results.rex",
+      "claim": "Fixture: cases A-M, identical to r13949."
+    },
+    {
+      "artifact": "rx2cpp-8b3babc.zip",
+      "sha256": "1ed5b310ba4fc74eea4861f2370f165e4c94368ff1a3fec3ffe20c56a76cfaf3",
+      "member": "oorexx2cpp/include/minirexx_runtime.hpp",
+      "line_start": 1223,
+      "line_end": 1223,
+      "claim": "The endLoop quirk followed."
+    },
+    {
+      "artifact": "rx2cpp-8b3babc.zip",
+      "sha256": "1ed5b310ba4fc74eea4861f2370f165e4c94368ff1a3fec3ffe20c56a76cfaf3",
+      "member": "oorexx2cpp/include/rx_object_bridge.hpp",
+      "line_start": 2396,
+      "line_end": 2396,
+      "claim": "TraceObject output."
+    },
+    {
+      "artifact": "rx2cpp-8b3babc.zip",
+      "sha256": "1ed5b310ba4fc74eea4861f2370f165e4c94368ff1a3fec3ffe20c56a76cfaf3",
+      "member": "oorexx2cpp/include/rx_object_bridge.hpp",
+      "line_start": 2458,
+      "line_end": 2458,
+      "claim": "The >I> / <I< lines."
+    },
+    {
+      "artifact": "rx2cpp-8b3babc.zip",
+      "sha256": "1ed5b310ba4fc74eea4861f2370f165e4c94368ff1a3fec3ffe20c56a76cfaf3",
+      "member": "oorexx2cpp/include/rx_object_bridge.hpp",
+      "line_start": 5052,
+      "line_end": 5052,
+      "claim": "INTERPRET refused while tracing."
+    },
+    {
+      "artifact": "rx2cpp-8b3babc.zip",
+      "sha256": "1ed5b310ba4fc74eea4861f2370f165e4c94368ff1a3fec3ffe20c56a76cfaf3",
+      "member": "oorexx2cpp/core/RxStream.cls",
+      "line_start": 269,
+      "line_end": 269,
+      "claim": "Which bodies are traced."
+    }
+  ]
+}
