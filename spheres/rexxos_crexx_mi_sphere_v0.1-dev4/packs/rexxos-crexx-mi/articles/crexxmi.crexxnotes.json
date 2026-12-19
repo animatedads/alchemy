@@ -1,0 +1,43 @@
+{
+ "kind": "article",
+ "id": "crexxmi.crexxnotes",
+ "sphere": "rexxos-crexx-mi",
+ "version": "0.1-dev4",
+ "title": "cREXX Level B: behaviour that differs from classic Rexx and ooRexx, each found by a failed run or by Adrian Sutherland",
+ "section": "model",
+ "summary": "Arithmetic: with the Level B default numeric_common, on .int / is integer division and % the remainder (7 / 2 = 3, 7 % 2 = 1; classic Rexx: % is integer division); options levelb numeric_classic gives the classic meanings; <idiv> and <mod> mean integer division and remainder under either option, and the MI uses them from dev3. Objects: assigning an object copies it, so after part = prt_[i] a method called on part changes the copy; a method called on prt_[i] acts on the element itself, and the MI calls them so (44 sites, kept in dev3); cREXX also has explicit references, r = reference prt_[i] then part = dereference r, which do not keep their target alive. Text: c2x and x2c work on characters (code points), not bytes: c2x of a pound sign is A3 where the wire wants C2A3. Byte hex is bin2x(s as .binary), and x2bin(h) as .string turns UTF-8 bytes back into text but stops the program (UNICODE_ERROR) on bytes that are not UTF-8, so check them first. dev2's sphere already said to use bin2x, and dev2's codec still used c2x: the fixtures held only ASCII names, so nothing showed it until Adrian Sutherland's note; dev3 adds a non-ASCII fixture so it cannot come back unseen. Syntax: substr(s, at, n) pads past the end, as ooRexx does (dev1's blank-padded QFCHUNK piece was a missing clamp in the port, not cREXX); a bare f(...) statement goes to the command environment, so write call f(...) or r = f(...); a literal string followed by ( is read as a function call, even with a blank between; to is reserved; main: procedure is required; rxbvm takes the program's arguments after -a; a plugin failure is trapped with do ... on signal failure ... end.",
+ "authority": "architecture Tom Dyer; coding and writing Claude (Opus 5.5), cREXX MI chat (lane rexxos-crexx-mi); cREXX by Adrian Sutherland and the cREXX authors (develop snapshot 64af36ed10f0, frozen source cdeee3f); dev3 follows Adrian Sutherland's notes of 18 Dec 2026",
+ "invariants": [
+  "Mutating methods are called on the array element, never on a copy",
+  "Text on the wire is UTF-8: bin2x(s as .binary) out, a UTF-8 check then x2bin(h) as .string in",
+  "Integer division and remainder are written <idiv> and <mod>",
+  "Piece lengths are clamped to what remains"
+ ],
+ "procedure": [
+  "read before porting ooRexx code to cREXX Level B"
+ ],
+ "provenance": [
+  {
+   "artifact": "packages/rexxos_crexx_mi_v0.1-dev4/README.md",
+   "sha256": "414479277905ec7cc99f38edb7e573f3eb591e2aa84ccf0f14b840825f4b4fae",
+   "claim": "cREXX points found while matching ooRexx, and what changed in dev3"
+  },
+  {
+   "artifact": "packages/rexxos_crexx_mi_v0.1-dev4/src/mi.crexx",
+   "sha256": "6cd277520ff4e062871352c75cae4b36cbaeae1620380653002c11b1a11ac757",
+   "claim": "prt_[i] called in place; pieces clamped; <idiv> and <mod>"
+  },
+  {
+   "artifact": "packages/rexxos_crexx_mi_v0.1-dev4/src/qgraph.crexx",
+   "sha256": "71cb0608fefd592c89e6f002fad044f86755c20596bec7f6ed416a26192f0818",
+   "claim": "texthex, textok, hextext"
+  }
+ ],
+ "related": [
+  "crexxmi.layers"
+ ],
+ "qualification_boundaries": {
+  "status": "package submission 20261219T140320Z-CLAUDE-rexxos-crexx-mi-dev4-trap-5464b6: Autobuild PASS, run 20261219T140428Z-cc585f37063b-939599ec (cREXX develop snapshot 64af36ed10f0, grid emulator dev58, runner=crexx, noshell)",
+  "field": "grid emulator process mode on one host; plain step parts; one job class (CustomerFile)"
+ }
+}
