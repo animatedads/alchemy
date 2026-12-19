@@ -1,0 +1,1 @@
+Standalone astronomical ephemeris regression suite. Exercises invalid UTC and coordinate inputs, Gregorian leap-day acceptance and existing independent reference cases. Requires ooRexx with rxmath and the published Moonsault source package. This suite qualifies prediction calculations only.
