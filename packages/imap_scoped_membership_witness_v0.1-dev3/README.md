@@ -1,0 +1,14 @@
+Architecture Tom Dyer; development ChatGPT. Reuses accepted storage membership engine and GridWorld without changes. Trusted scope projection maps each commissioned mailbox to a distinct named object, embeds binding in bytes, refuses cross-scope restoration. No alternate storage, transition or network implementation. Fourteen scoped-world local assertions on supplied ooRexx 5.3.0 r13938, exact blob verification. Sixteen independent expected replies with accepted engine and actual GridWorld plus mandatory process-mode grid dev41 2|3 partition at committed EXPUNGE, requiring three named objects at two lawful sites, exact reference replies and state digests, zero split and stale admissions. Previous single-mailbox partition witness accepted PASS 113.811s, 48/48 replies. Synthetic fixed scope names and delivery IDs: NOT authenticated IMAPS ingress, not actual SMTP membership, not a production cross-tenant security boundary. Commissioned production scope must bind exact principal, recipient, mailbox classification and UIDVALIDITY; real SMTP authority and atomic authorization at commit still needed. Dev17 modelled quorum/relay only, not native XTP forwarding or durable consensus. Local Git CLI DNS unavailable, full estate tests must execute on Autobuilder; no production changes.
+
+
+## Dev2 supplied-runtime qualification
+
+Run `bash qualify_r13938.sh /path/to/oorexx-5.3.0-13938.ubuntu2404.x86_64.deb` to extract the supplied interpreter to a temporary directory without installing it, verify the exact `5.3.0 r13938` banner and run all 14 scoped-world contract assertions. The runtime is not copied into Git. The mandatory Autobuilder suite separately executes the accepted GridEmulator dev41 process-mode partition scenario. With `ALCHEMY_REPO_ROOT` set, `bash run.sh` runs that full estate scenario using the interpreter on `PATH`.
+
+
+Current estate pin: GridEmulator v0.1-dev41. Its process-mode service transport uses Queue Fabric over native XTP/UDP (XTP dev38) through the accepted emulator launcher. This exercises the live inter-MU carrier and epoch/quorum behavior; it does not claim cross-MU IMAP production deployment or durable consensus beyond the emulator's current model.
+
+
+## Dev3: current emulator requalification
+
+Dev3 updates the mandatory partition job to the latest published GridEmulator pin, `rexxos_grid_emulator_v0.1-dev45`. Its launcher carries Queue Fabric over XTP/UDP using native XTP dev38. The scenario exercises three isolated membership objects, a 2|3 MU partition after a committed request, duplicate reply replay, epoch fencing, lawful UK storage copies, and rejection of a US request. The full result is determined by Autobuilder on the estate dependency closure. `qualify_r13938.sh` separately verifies the supplied r13938 interpreter on the local 14-assertion scope suite; it does not bundle or install that runtime.
