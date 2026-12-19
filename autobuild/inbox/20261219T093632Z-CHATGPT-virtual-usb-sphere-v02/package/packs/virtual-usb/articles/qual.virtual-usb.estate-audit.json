@@ -1,0 +1,28 @@
+{
+  "kind": "article",
+  "id": "qual.virtual-usb.estate-audit",
+  "version": "0.2",
+  "sphere": "virtual-usb",
+  "title": "Offline estate audit acceptance",
+  "summary": "The dev2 offline inventory audit passed both mandatory Autobuilder gates. This evidence covers synthetic inventory processing and estate placement and recovery only.",
+  "authority": "project-artifact",
+  "invariants": [
+    "Autobuilder receipt 20261218T112500Z-CHATGPT-virtual-usb-estate-audit-dev2 records PASS.",
+    "The local job and real grid emulator scenario passed. UK-RESIDENT placement, promotion and zero non-UK resident items were observed.",
+    "The offline audit does not perform USB I/O and does not establish live HID, authentication or whole-device trust.",
+    "dev2 handles CRLF and whitespace-only separators."
+  ],
+  "provenance": [
+    {
+      "artifact": "oorexx_virtual_usb_estate_audit_v0.1-dev2",
+      "member": "README.md",
+      "claim": "Documents the offline workload and local qualification."
+    },
+    {
+      "artifact": "20261218T112500Z-CHATGPT-virtual-usb-estate-audit-dev2.json",
+      "member": "autobuild/receipts/20261218T112500Z-CHATGPT-virtual-usb-estate-audit-dev2.json",
+      "sha256": "ceefb4fedd198d03578cf5f4e3250699f2f41c3702517739d3ca7d8713485300",
+      "claim": "Receipt records PASS and tree SHA-256."
+    }
+  ]
+}
