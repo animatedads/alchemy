@@ -1,0 +1,49 @@
+{
+ "kind": "article",
+ "id": "emu.ga",
+ "sphere": "rexxos-grid-emulator",
+ "version": "0.1-dev59",
+ "title": "dev41: the GA \u00b5MI as a fifth personality, the first over the mailbox ABI 2 banks",
+ "section": "model",
+ "summary": "Architecture Tom Dyer; parent coding Claude (Opus 5.5), grid chat. The GA \u00b5MI is rexxos_umi_ga v0.1-dev1.1, used unchanged: specification ChatGPT; engine, guest, GaJob/GaOutput and ga_host Claude (Opus 5.5), GA chat; BIOS 3 and qemu-umi Muse. Personality ga in UmiNativeHost, UmiPool and UmiJobs. A GA job is a GADR slot directory built by the GA package's GaJob~blob; its JobIdentity must be the parent's job name; the entry is GA.ONEMAX; the output is a GADR directory (STATUS, RESULT, STATISTICS, POPULATION) readable with GaOutput. Transport: mailbox ABI 2 banks with ABI 1 text envelopes, as the GA package's own parent drives it: boot line UMI ABI2 BOOT v=1 gen=1 at DOWN+0; readiness UMI ABI2 READY gen=1 and the personality line at UP+0; job in Bulk IN +0x200000, run envelope +0x2000, run header +0x1000 with the sequence word last (DOWN read back first); completion header UP+0x1000, response envelope UP+0x2000, output in Bulk OUT. One fresh guest per invocation: gen 1, inv 1 inside (the guest refuses any other sequence), the parent's identity outside. QEMU is started with -pidfile; when the completion's sequence word is seen the parent kills that pid and waits for the still-living shell to record the exit, then reads UP: no vCPU can write it. The judge refuses (and restarts the \u00b5MI) on a header not gen 1 inv 1 or with a nonzero reserved word; an envelope over 4096 bytes, not LF-terminated, not printable, a non key=value line, a key not ABI 1's or twice, a required key missing, v/gen/inv not 1, out_off not 0, non-canonical numbers; out_len beyond Bulk OUT; status not OK or REFUSED; a REFUSED job with output, steps, a message not GA REFUSED or bytes left in Bulk OUT; an OK output that is not a GADR v1 directory with a matching total and in-bounds entries of known UP slot ids. A guest refusal (GA REFUSED reason detail) is the job's own error (code \"\"), not a crash; GA FAULT on the console is CRASHED at once. Bundle GRID_UMI_GA_BUNDLE: preload.bin built here unchanged by the package's build.sh (NASM 2.16.01, g++ 13.3, binutils 2.42), pinned efffcf8f..., and ga_host, the tests' oracle. Tests (TCG, qemu-umi 42cb9003, BIOS 3): unit_umi_ga 15/15 in about 4 s, every output byte-identical to the host engine (replay; P=200 L=512 to the optimum), refusals as job errors, three hostile fakes refused, eight jobs on a pool of four in 0.8 s; unit_umi_mixed 20/20: five kinds at once (ooRexx, Java, Python, Rust, GA; ten guests) in 2.9 s. Full suite PASS here: A 1342 s, B 1850 s. A resident GA guest per \u00b5MI (invocations 2, 3, ...) is a later step.",
+ "authority": "architecture Tom Dyer (9 Dec 2026: MI emulators under an MU emulator, a grid emulator, MU control sockets, a KILL command, faults on the upstream; WHERE and WHAT IP is irrelevant); coding and writing Claude (Opus 5.5), grid chat; JOB ERROR, MI ERROR, StepJob, heartbeat.scn and unit_jobs by Claude (Opus 5.5), Cornerman chat",
+ "invariants": [
+  "The GA package is used unchanged: its job builder, its build, its host engine as oracle",
+  "UP is read only when no vCPU can write it",
+  "A guest refusal is the job's error, a broken completion is the parent's refusal"
+ ],
+ "procedure": [
+  "GRID_UMI_GUEST=bank GRID_UMI_GA_BUNDLE=DIR ... rexx tests/unit_umi_ga.rex WORK"
+ ],
+ "provenance": [
+  {
+   "artifact": "packages/rexxos_grid_emulator_v0.1-dev59/src/UmiNativeHost.cls",
+   "sha256": "f970a68ed343e4cbe8aa369c24fd7202e02a5f19273a018911669b23b1a1f0e7",
+   "claim": "gaRun, gaJudge, gaEnd"
+  },
+  {
+   "artifact": "packages/rexxos_grid_emulator_v0.1-dev59/tests/unit_umi_ga.rex",
+   "sha256": "98ce1c5865e03000c60443d0978d70c2cbd408f73b63b6e09f7a35902ac0bae5",
+   "claim": "the GA personality tests"
+  },
+  {
+   "artifact": "packages/rexxos_grid_emulator_v0.1-dev59/tests/unit_umi_mixed.rex",
+   "sha256": "82a68a40cbd7ad8c3babc6cc1f20f673bb49fd2bf421bdcd715aea5d047254a3",
+   "claim": "five at once"
+  },
+  {
+   "artifact": "packages/rexxos_grid_emulator_v0.1-dev59/README.md",
+   "sha256": "6304eb4662c7a462dd62ca34e2b45991d5001b0b62da83c192284e249fe901bb",
+   "claim": "dev41 section"
+  }
+ ],
+ "related": [
+  "emu.guestlimit",
+  "emu.personality",
+  "emu.rust"
+ ],
+ "qualification_boundaries": {
+  "status": "dev41 Autobuild PASS 20261216T030822Z-90ab093b9115-3db9d52f; carried in dev59 Autobuild PASS 20261219T103410Z-b22f6637c1ff-b9265da8 (submission 20261219T102953Z-CLAUDE-grid-emulator-dev59-rexxes-carriers-69c42e)",
+  "field": "sandbox only: one ooRexx process, threads per MI"
+ }
+}

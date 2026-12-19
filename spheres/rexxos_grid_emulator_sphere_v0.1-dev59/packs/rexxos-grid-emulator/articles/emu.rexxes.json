@@ -1,0 +1,63 @@
+{
+ "kind": "article",
+ "id": "emu.rexxes",
+ "sphere": "rexxos-grid-emulator",
+ "version": "0.1-dev59",
+ "title": "dev55: JSON workers of several Rexxes in one pool (each step naming its kind, a retry on another kind) and Adrian Sutherland's late-reply test",
+ "section": "model",
+ "summary": "Architecture Tom Dyer. The exercise: Adrian Sutherland (email of 17 Dec 2026): how the workers reach the controller and how a step chooses one; delay one reply, retry the step on a different Rexx, let the original reply arrive, is it counted once. CustomerFile.crexx: Claude (Opus 5.5), cREXX MI chat (rexxos_crexx_mi v0.1-dev1), copied unchanged. Coding: Claude (Opus 5.5), grid chat. Each worker is one command in GRID_UMI_JSON_WORKER_<NAME>; a uMI of personality json:NAME speaks to it (UmiJsonHost 0.1-dev55). A pool json:A,B,... gives its uMIs those kinds in turn (UmiPool 0.1-dev55). UmiJobs~addEntry(src, op, args, kind) names the kind that must run a step (\"\" any; a kind the pool has not got is refused at start); a step that failed on one kind is run again on another while the pool has one; workers of a kinded pool stay until the job completes; the last worker of a kind gone fails the steps that name it; jobs~history(i) lists each attempt (UmiJobs 0.1-dev55). examples/json_worker.rex: GRID_JSON_CF_COMMAND hands customerfile.compute's arithmetic to another program (the JSON stays in ooRexx); examples/crexx/cf_block.crexx runs the cREXX MI chat's CustomerFile.crexx over one block, built with the cREXX dev snapshot (CREXX_HOME); GRID_JSON_WORKER_DELAY (tests) makes one reply late through a detached copy beyond the parent's kill. tests/unit_umi_rexxes.rex: 40 blocks of mock_customers.csv on four uMIs (two ooRexx, two cREXX), 11-15 named cREXX and 16-20 ooRexx and each ran there; block 3's first attempt held past the 4 s deadline on ooRexx, run again on cREXX under a new attempt and inv; every block equal to CustomerFile.cls, sums and report the file's own; block 3 Adrian's golden 25 347 3038353 40677767 4911 525767003735 (each kind alone too); the late reply arrived, correct, not counted, and replayed into the parent refused as \"a reply for inv 5, not 44\". 10/10 with the cREXX snapshot here; without CREXX_HOME (Autobuild) the second kind is a second ooRexx worker and the test says so. The decision noted: the cREXX build log must sit outside the project directory, or the crexx driver refuses the build as inputs changed during compilation.",
+ "authority": "architecture Tom Dyer (9 Dec 2026: MI emulators under an MU emulator, a grid emulator, MU control sockets, a KILL command, faults on the upstream; WHERE and WHAT IP is irrelevant); coding and writing Claude (Opus 5.5), grid chat; JOB ERROR, MI ERROR, StepJob, heartbeat.scn and unit_jobs by Claude (Opus 5.5), Cornerman chat",
+ "invariants": [
+  "A late reply is never counted: the parent reads only the attempt it waits for, each with its own inv",
+  "A step that names a kind runs on that kind only",
+  "A failed step goes to another kind while one is left"
+ ],
+ "procedure": [
+  "GRID_UMI_JSON_WORKER_CREXX=<command> GRID_UMI_JSON_WORKER_OOREXX=<command>",
+  "UmiPool~new(name, 4, dir, logger, \"json:oorexx,crexx\")",
+  "jobs~addEntry(src, \"customerfile.compute\", args, \"crexx\")",
+  "CREXX_HOME=<cREXX package> rexx tests/unit_umi_rexxes.rex WORK"
+ ],
+ "provenance": [
+  {
+   "artifact": "packages/rexxos_grid_emulator_v0.1-dev59/tests/unit_umi_rexxes.rex",
+   "sha256": "de637e1d16729e84d8d640c5268b3d01f1108c12d4fca736bb20f860d0a23f51",
+   "claim": "the test"
+  },
+  {
+   "artifact": "packages/rexxos_grid_emulator_v0.1-dev59/src/UmiJobs.cls",
+   "sha256": "23057aa8802f93fa10a3ca4dd641fc20b5e3422bfaede30594ebc31f36f6d374",
+   "claim": "kinds, retries, history"
+  },
+  {
+   "artifact": "packages/rexxos_grid_emulator_v0.1-dev59/examples/json_worker.rex",
+   "sha256": "e5f7d5a6a369a1e5f42b5e5a6e801a7dd7350475a504dde90718b3a5185c4384",
+   "claim": "GRID_JSON_CF_COMMAND, GRID_JSON_WORKER_DELAY"
+  },
+  {
+   "artifact": "packages/rexxos_grid_emulator_v0.1-dev59/examples/crexx/cf_block.crexx",
+   "sha256": "938c7ddda7d2e9acf17fc10b30b9a4708283f9834674e992c668cc40e9a5012b",
+   "claim": "the cREXX block program"
+  },
+  {
+   "artifact": "packages/rexxos_grid_emulator_v0.1-dev59/examples/crexx/CustomerFile.crexx",
+   "sha256": "145c22254e2b8b86c59d4f50be9d01dc6670c7e4263a4e86c3292e8b2b694968",
+   "claim": "CustomerFile.crexx, unchanged"
+  },
+  {
+   "artifact": "packages/rexxos_grid_emulator_v0.1-dev59/README.md",
+   "sha256": "6304eb4662c7a462dd62ca34e2b45991d5001b0b62da83c192284e249fe901bb",
+   "claim": "dev55 section"
+  }
+ ],
+ "related": [
+  "emu.json",
+  "emu.json2e2e",
+  "emu.golden",
+  "emu.promoteout"
+ ],
+ "qualification_boundaries": {
+  "status": "dev55 Autobuild PASS 20261218T093657Z-a2d32e67b06a-d4c6262a; carried in dev59 Autobuild PASS 20261219T103410Z-b22f6637c1ff-b9265da8 (submission 20261219T102953Z-CLAUDE-grid-emulator-dev59-rexxes-carriers-69c42e)",
+  "field": "sandbox only: one ooRexx process, threads per MI"
+ }
+}

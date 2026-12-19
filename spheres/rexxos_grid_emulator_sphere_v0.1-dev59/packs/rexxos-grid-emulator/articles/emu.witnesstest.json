@@ -1,0 +1,42 @@
+{
+ "kind": "article",
+ "id": "emu.witnesstest",
+ "sphere": "rexxos-grid-emulator",
+ "version": "0.1-dev59",
+ "title": "dev58: the no-witness control checks order, not one of two lawful paths",
+ "section": "model",
+ "summary": "Coding: Claude (Opus 5.5), grid chat. dev57 failed on Autobuild (20261218T130117Z-7d9ea6b1db29-b15a99b0), part B only, in the no-witness control of witness.scn: London killed with no witness, MI2 1 of 2 MUs must refuse (\"in a minority\") and take over once London is rebuilt. Since dev16 the test also required \"LIVE GONE\" (MI1 seen as an empty new incarnation). After the rebuild there are two lawful takeovers: the quorum back and MI1's new incarnation on the same beat (LIVE GONE, then PROMOTED: every local run), or, on a slower host, the quorum back one beat before MI1's first heartbeat, MI1 still down, MI2 in the majority, PROMOTED as for any dead live, with no LIVE GONE line (what Autobuild did). The test assumed one ordering of two independent events (the decision at fault). dev58 checks by line order in the events log: the minority refusal, then REVIVE SITE, then MI2's PROMOTED; it says which path it saw. The emulator is unchanged. dev58 on Autobuild took the LIVE GONE path.",
+ "authority": "architecture Tom Dyer (9 Dec 2026: MI emulators under an MU emulator, a grid emulator, MU control sockets, a KILL command, faults on the upstream; WHERE and WHAT IP is irrelevant); coding and writing Claude (Opus 5.5), grid chat; JOB ERROR, MI ERROR, StepJob, heartbeat.scn and unit_jobs by Claude (Opus 5.5), Cornerman chat",
+ "invariants": [
+  "No takeover in the minority",
+  "A takeover after the rebuild, by either lawful path"
+ ],
+ "procedure": [
+  "GRID_NEGATIVE_CONTROL=no-witness bin/grid-emulator examples/witness.scn"
+ ],
+ "provenance": [
+  {
+   "artifact": "packages/rexxos_grid_emulator_v0.1-dev59/tests/run_tests.sh",
+   "sha256": "e79e5a5b3ff653f20ef9b92fa170186cef3c8065b524b1ae29aa637309420fab",
+   "claim": "the order check"
+  },
+  {
+   "artifact": "packages/rexxos_grid_emulator_v0.1-dev59/examples/witness.scn",
+   "sha256": "e7a3a72f5b213b152750773df29d3ecd5506e0e9e230c9e6bdd14e7aeddf415c",
+   "claim": "the scenario"
+  },
+  {
+   "artifact": "packages/rexxos_grid_emulator_v0.1-dev59/README.md",
+   "sha256": "6304eb4662c7a462dd62ca34e2b45991d5001b0b62da83c192284e249fe901bb",
+   "claim": "dev58 section"
+  }
+ ],
+ "related": [
+  "emu.lparstart",
+  "emu.run"
+ ],
+ "qualification_boundaries": {
+  "status": "dev58 Autobuild PASS 20261218T154404Z-baff9a2baa62-ede27e5b; carried in dev59 Autobuild PASS 20261219T103410Z-b22f6637c1ff-b9265da8 (submission 20261219T102953Z-CLAUDE-grid-emulator-dev59-rexxes-carriers-69c42e)",
+  "field": "sandbox only: one ooRexx process, threads per MI"
+ }
+}

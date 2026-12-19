@@ -1,0 +1,67 @@
+{
+ "kind": "article",
+ "id": "emu.xtpqf",
+ "sphere": "rexxos-grid-emulator",
+ "version": "0.1-dev59",
+ "title": "dev22: Queue Fabric carried between tasks over XTP sessions on UDP",
+ "section": "model",
+ "summary": "Architecture Tom Dyer, 13 Dec 2026 (\"you need to ensure that queue fabric can be carried between tasks on the emulator. I would suggest using xtp over udp\"); coding Claude (Opus 5.5). Up to dev21 MI processes and MUs talked Queue Fabric over its TCP transport, which failed in cloud sandboxes (LISTENER refused SOCKET_WRITE_FAILED:READY; Estate Jobs dev9 could not run its transport in another chat's sandbox). dev22 carries queue.transport/2 over XTP sessions on UDP, as the genuine grid carries it over L2: Queue Fabric's QueueXTPClientTransport sends (ObjectQueueXTPTransport.cls, QueueXtpSessionWire.cls, QueueXtpMonotonicClock.cls copied unchanged from the grid kit deps/qf); src/QueueXtpListener.cls receives, with QueueSocketListener's calls (trustPeer, start, serveOne, stop, port), answering DELIVER into the receiver channel the frame names and PROBE. Each listener appends its route QX.<manager>.<port> 4 udp 127.0.0.1:<port> to the run's one XTP_ROUTE_FILE under a lock (append only: ooRexx renames do not replace a file). Frames are at most 48 KB, a piece's frame about 16.7 times the piece, so bigger messages go as 2400-byte pieces of their encoding, in order on one lane, and recv reassembles them (a first run padded the last piece: Rexx substr pads past the end). bin/grid-xtp-native builds XTP dev38's native library once in a private copy (never in the repository) into GRID_XTP_NATIVE_DIR; bin/grid-emulator puts it on LD_LIBRARY_PATH for every run (XTP classes load it when loaded, so thread mode needs it too). GRID_QF_CARRIER=tcp or MODE processes ... tcp keeps the TCP transport. About 60 ms a message (the XTP session close is about 30). Two failover faults the slower carrier exposed, fixed in both modes: a backup killed and revived inside the heartbeat window left the live waiting for ever (the live now compares the backup's incarnation with the one its HOST went to; a baseline at sequence 0 is taken as applied; a refused baseline is logged), and a committed step's output lost by a kill between commit and output (dev21 Autobuild FAIL on newshell_grid.scn; the promoted live resends it). newshell_grid.scn ties its kill and revive to J1.P1 steps. To move a task such as an Estate Jobs node from TCP to XTP: QueueSocketClientTransport~new -> QueueXTPClientTransport~new(\"queue.transport\",\"admin\",.nil,.nil,\"none\") with registerEndpoint(manager, .QueueXtpListener~routeName(manager, port), routeFile, principal, keyId, keyHex); QueueSocketListener~new -> QueueXtpListener~new; set XTP_ROUTE_FILE.",
+ "authority": "architecture Tom Dyer (9 Dec 2026: MI emulators under an MU emulator, a grid emulator, MU control sockets, a KILL command, faults on the upstream; WHERE and WHAT IP is irrelevant); coding and writing Claude (Opus 5.5), grid chat; JOB ERROR, MI ERROR, StepJob, heartbeat.scn and unit_jobs by Claude (Opus 5.5), Cornerman chat",
+ "invariants": [
+  "Queue Fabric frames between processes ride XTP sessions on UDP, sealed with the link key",
+  "A route file is only appended to",
+  "A message bigger than a frame arrives whole or not at all",
+  "A live never waits for a backup incarnation that never held its part"
+ ],
+ "procedure": [
+  "bin/grid-emulator examples/processes.scn (process mode over XTP on UDP)",
+  "bash tests/unit_xtpqf.sh (two tasks, both ways at once)",
+  "GRID_QF_CARRIER=tcp bin/grid-emulator ... (the dev21 transport)"
+ ],
+ "provenance": [
+  {
+   "artifact": "packages/rexxos_grid_emulator_v0.1-dev59/carrier/kit/QueueXtpListener.cls",
+   "sha256": "787600ae93d3b18a1970d6dfe5722f4758f61b34cc31b25e80e01b7c901b5021",
+   "claim": "the listener"
+  },
+  {
+   "artifact": "packages/rexxos_grid_emulator_v0.1-dev59/src/GridProcess.cls",
+   "sha256": "64051cb57dda553d610fb45192e5ab27fea5d76353551ab26a5325d38aa869a3",
+   "claim": "GridQf, pieces"
+  },
+  {
+   "artifact": "packages/rexxos_grid_emulator_v0.1-dev59/bin/grid-xtp-native",
+   "sha256": "a0456983dbcb8c8ae91b3b17f7a2ab55f18ff6e2a0b3da305aed45c9611f41e9",
+   "claim": "the native library build"
+  },
+  {
+   "artifact": "packages/rexxos_grid_emulator_v0.1-dev59/tests/unit_xtpqf.sh",
+   "sha256": "1a391a9a42ed221eb61b07159da408e348c66ac27733a9f03d4c3d46948990a7",
+   "claim": "two tasks both ways, wrong key refused"
+  },
+  {
+   "artifact": "packages/rexxos_grid_emulator_v0.1-dev59/tests/xtpqf_task.rex",
+   "sha256": "58b4ed212cd34b6cf9b7ea52c6d8487338b4b65598bfd4734fa688c48bd98e38",
+   "claim": "one task"
+  },
+  {
+   "artifact": "packages/rexxos_grid_emulator_v0.1-dev59/examples/newshell_grid.scn",
+   "sha256": "c4f7880fcd0d4c22decfba60be40fb59aa262bbf4b9cf6a40f0d74cbc6b59c39",
+   "claim": "step-tied kill and revive"
+  },
+  {
+   "artifact": "packages/rexxos_grid_emulator_v0.1-dev59/README.md",
+   "sha256": "6304eb4662c7a462dd62ca34e2b45991d5001b0b62da83c192284e249fe901bb",
+   "claim": "dev22 section"
+  }
+ ],
+ "related": [
+  "emu.processes",
+  "emu.platform",
+  "emu.failover14"
+ ],
+ "qualification_boundaries": {
+  "status": "dev22 Autobuild PASS 20261219T103410Z-b22f6637c1ff-b9265da8 (submission 20261219T102953Z-CLAUDE-grid-emulator-dev59-rexxes-carriers-69c42e)",
+  "field": "sandbox only: one ooRexx process, threads per MI"
+ }
+}
