@@ -1,0 +1,110 @@
+/* MiRtoPart.nrx -- one part of a split job as an RTO2 replica in the NetRexx MI: ClusterPart (rexxos_grid_emulator)
+   on AlchemyClusteredApp (alchemy_rto_core v0.1-dev6), matched rule for rule, as the cREXX MI's rtopart.crexx:
+     roles    resolveRole: a role needs a newer epoch; ACTIVE only through the one path that rolls back to the committed
+              state (and the replay counter with it), binds and activates
+     live     proposeNext (the job's step as a state image, nothing changed), commitMirrored (the next sequence only,
+              after the backup's ACK), commitLocal (alone, no backup)
+     replica  applyReplay (REPLAY only, a newer sequence only, committed or speculative), acceptCommitAt (an older
+              epoch is refused; the sequence must be the one replayed)
+   State: idx acc cIdx cAcc; the job (Marc Remes's CustomerFile.nrx, unchanged) says what zero, add and a step are.
+   Architecture: Tom Dyer.  RTO2 core: ChatGPT (dev3), Claude (dev4-6); ClusterPart: Claude.
+   This class: Claude (Opus 5.5), 18 Dec 2026. */
+
+class MiRtoPart public
+
+  properties public
+    part = Rexx
+    lo = Rexx 1
+    hi = Rexx
+    idx = Rexx 0
+    acc = Rexx
+    cIdx = Rexx 0
+    cAcc = Rexx
+    waveFirst = Rexx 1
+    epoch = Rexx 0
+    replaySeq = Rexx 0
+    committedSeq = Rexx 0
+    role = Rexx 'ROLE_UNRESOLVED'
+    pIdx = Rexx 0
+    pAcc = Rexx ''
+
+  properties private
+    job = CustomerFile
+
+  method MiRtoPart(partId = Rexx, j = CustomerFile)
+    part = partId
+    job = j
+    hi = Rexx(j.steps())
+    acc = j.zero()
+    cAcc = acc
+
+  method steps returns Rexx
+    return hi
+
+  method finished returns boolean
+    return lo + cIdx > hi
+
+  method negotiate(r = Rexx, e = Rexx) returns boolean
+    if e <= epoch then return 0
+    if r == 'ACTIVE' then return toActive(e)
+    if r \== 'REPLAY' then return 0
+    epoch = e
+    role = 'REPLAY'
+    return 1
+
+  method promote(e = Rexx) returns boolean
+    return toActive(e)
+
+  method toActive(e = Rexx) private returns boolean
+    if e <= epoch then return 0
+    idx = cIdx; acc = cAcc
+    replaySeq = committedSeq
+    epoch = e
+    role = 'ACTIVE'
+    return 1
+
+  method proposeNext()
+    pIdx = cIdx + 1
+    pAcc = job.add(cAcc, job.compute(lo + cIdx))
+
+  method commitMirrored(sIdx = Rexx, sAcc = Rexx, seq = Rexx) returns boolean
+    if role \== 'ACTIVE' then return 0
+    idx = sIdx; acc = sAcc
+    if seq \= replaySeq + 1 then return 0
+    replaySeq = seq
+    waveFirst = cIdx + 1
+    cIdx = idx; cAcc = acc
+    committedSeq = seq
+    return 1
+
+  method commitLocal(sIdx = Rexx, sAcc = Rexx) returns boolean
+    if role \== 'ACTIVE' then return 0
+    idx = sIdx; acc = sAcc
+    replaySeq = replaySeq + 1
+    waveFirst = cIdx + 1
+    cIdx = idx; cAcc = acc
+    committedSeq = replaySeq
+    return 1
+
+  method applyReplay(sIdx = Rexx, sAcc = Rexx, scIdx = Rexx, scAcc = Rexx, seq = Rexx, committed = boolean) returns boolean
+    if role \== 'REPLAY' then return 0
+    if seq <= replaySeq then return 0
+    idx = sIdx; acc = sAcc
+    cIdx = scIdx; cAcc = scAcc
+    replaySeq = seq
+    if committed then do
+      committedSeq = seq
+      waveFirst = cIdx + 1
+      cIdx = idx; cAcc = acc
+    end
+    return 1
+
+  method acceptCommitAt(seq = Rexx, e = Rexx) returns boolean
+    if e < epoch then return 0
+    if role \== 'REPLAY' then return 0
+    if seq \= replaySeq then return 0
+    if seq <= committedSeq then return 0
+    waveFirst = cIdx + 1
+    cIdx = idx; cAcc = acc
+    committedSeq = seq
+    return 1

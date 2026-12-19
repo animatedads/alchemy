@@ -1,0 +1,76 @@
+/* MiRto2.nrx -- RTO2 replay images for the NetRexx MI, matched to alchemy_rto_core v0.1-dev6 (AlchemyRTO.cls), as
+   the cREXX MI's rto2.crexx is:
+     captureReplay  AlchemyRTO~captureReplay + AlchemyRTOEnvelope~toWire: the wire JSON (sorted keys, whole numbers
+                    bare, "/" written "\/", as ooRexx json.cls writes it); digest = SHA-512 over the canonical text
+                    (alchemy.rto.digest/2: length-prefixed, keys sorted, the epoch covered); seal = HMAC-SHA-512 of the
+                    digest under the shared key (AlchemyRTOHmacSealer, key id grid-emulator)
+     MiRtoEnvelope  AlchemyRTOEnvelope~fromWire, then admit: AlchemyRTO~admitReplay's checks in its order; a refusal
+                    is one of RTO_FENCED RTO_SCHEMA RTO_SEQUENCE RTO_WRONG_TARGET RTO_STALE RTO_DIGEST RTO_SEAL
+   The state is a flat map of strings (ClusterPart's idx acc cIdx cAcc).
+   Architecture: Tom Dyer.  RTO2 core: ChatGPT (dev3) and Claude (dev4-dev6).  This file: Claude (Opus 5.5), 18 Dec 2026. */
+
+import java.util.
+import org.rexxla.queuefabric.
+
+class MiRto2 public
+
+  properties public constant
+    SCHEMA = 'alchemy.rto/0.1'
+
+  method lp(v = Rexx) static returns Rexx                      -- length-prefixed: s<bytes>:value;
+    return 's' || v.length() || ':' || v || ';'
+
+  /* AlchemyRTOEnvelope~canonicalText for one root whose state is a flat map */
+  method canonical(root = Rexx, seq = Rexx, cseq = Rexx, epoch = Rexx, state = TreeMap) static returns Rexx
+    inner = Rexx('d' || state.size() || '{')
+    it = state.entrySet().iterator()
+    loop while it.hasNext()
+      e = Map.Entry it.next()
+      inner = inner || lp(Rexx e.getKey()) || lp(Rexx e.getValue())
+    end
+    inner = inner || '}'
+    return 'alchemy.rto.digest/2\n' || lp(SCHEMA) || lp(root) || lp(seq) || lp(cseq) || lp(epoch) || 'd1{' || lp(root) || inner || '}' || 'd0{}'
+
+  /* a value as ooRexx json.cls writes it: a whole number bare, anything else a string */
+  method jsonstr(v = Rexx) static returns Rexx
+    if v \== '' then if v.verify('0123456789') = 0 then if v.left(1) \== '0' | v == '0' then return v
+    b = StringBuilder('"')
+    loop i = 1 to v.length()
+      c = v.substr(i, 1)
+      select
+        when c == '"' then b.append('\\"')
+        when c == '\\' then b.append('\\\\')
+        when c == '/' then b.append('\\/')
+        when c == '\n' then b.append('\\n')
+        when c == '\r' then b.append('\\r')
+        when c == '\t' then b.append('\\t')
+        otherwise b.append(String(c))
+      end
+    end i
+    return Rexx(b.append('"').toString())
+
+  /* AlchemyRTO~captureReplay(app, state, sequence, committedSequence, sealer)~toWire */
+  method captureReplay(root = Rexx, state = Map, seq = Rexx, cseq = Rexx, epoch = Rexx, sealKeyHex = Rexx, sealKeyId = Rexx) static returns Rexx
+    sorted = TreeMap(state)
+    digest = QfCrypto.sha512Hex(canonical(root, seq, cseq, epoch, sorted))
+    seal = Rexx ''; alg = Rexx ''; kid = Rexx ''
+    if sealKeyHex \== '' then do
+      seal = QfCrypto.hmacSha512Hex(sealKeyHex, digest)
+      alg = 'HMAC-SHA-512'
+      kid = sealKeyId
+    end
+    st = Rexx '{'
+    it = sorted.entrySet().iterator()
+    first = 1
+    loop while it.hasNext()
+      e = Map.Entry it.next()
+      if \first then st = st || ','
+      first = 0
+      st = st || jsonstr(Rexx e.getKey()) || ':' || jsonstr(Rexx e.getValue())
+    end
+    st = st || '}'
+    return '{"committedSequence":' || cseq || ',"digest":' || jsonstr(digest) || ',"epoch":' || epoch || -
+      ',"externals":{},"objects":{' || jsonstr(root) || ':' || st || '},"root":' || jsonstr(root) || -
+      ',"schema":' || jsonstr(SCHEMA) || ',"seal":' || jsonstr(seal) || ',"sealAlgorithm":' || jsonstr(alg) || -
+      ',"sealKeyId":' || jsonstr(kid) || ',"sequence":' || seq || '}'
+

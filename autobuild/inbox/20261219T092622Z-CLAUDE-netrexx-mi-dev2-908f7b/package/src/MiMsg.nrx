@@ -1,0 +1,59 @@
+/* MiMsg.nrx -- one grid message as the MI reads and writes it: flat keys, string values, kept in insertion order.
+   On the wire it is a Directory (Queue Fabric QfTable classId Directory) of strings, as GridQf sends it (dev53: plain
+   Strings on every carrier).  A value that is not a string (a nested Directory, an Array, .nil) is not kept.
+   Architecture: Tom Dyer.  Coding: Claude (Opus 5.5), 18 Dec 2026. */
+
+import java.util.
+import org.rexxla.queuefabric.
+
+class MiMsg public
+
+  properties private
+    entries = LinkedHashMap()   -- not "map": NetRexx names are case-insensitive, so a property map hides Map
+
+  method MiMsg()
+    super()
+
+  /* the string-valued entries of a decoded payload Directory */
+  method MiMsg(t = QfTable)
+    it = t.keys().iterator()
+    loop while it.hasNext()
+      k = it.next()
+      v = t.at(k)
+      if v <= Rexx then entries.put(k.toString(), Rexx v)
+      else if v <= String then entries.put(k.toString(), Rexx(String v))
+    end
+
+  method set(key = Rexx, value = Rexx) returns MiMsg
+    entries.put(String(key), value)
+    return this
+
+  method get(key = Rexx) returns Rexx
+    v = entries.get(String(key))
+    if v = null then return ''
+    return Rexx v
+
+  method has(key = Rexx) returns boolean
+    return entries.containsKey(String(key))
+
+  method remove(key = Rexx)
+    entries.remove(String(key))
+
+  method copy() returns MiMsg
+    c = MiMsg()
+    it = entries.entrySet().iterator()
+    loop while it.hasNext()
+      e = Map.Entry it.next()
+      c.set(Rexx(String e.getKey()), Rexx e.getValue())
+    end
+    return c
+
+  /* as a payload Directory */
+  method toTable() returns QfTable
+    d = QfTable('Directory')
+    it = entries.entrySet().iterator()
+    loop while it.hasNext()
+      e = Map.Entry it.next()
+      d.put(Rexx(String e.getKey()), e.getValue())
+    end
+    return d
