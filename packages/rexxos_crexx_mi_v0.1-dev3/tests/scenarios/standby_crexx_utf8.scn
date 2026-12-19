@@ -1,0 +1,32 @@
+# standby_crexx_utf8.scn -- dev3: as standby_crexx.scn, on mock_customers_utf8.csv (twelve names made non-ASCII,
+# blocks 3-40), so the cREXX MI's text on the wire must be UTF-8 bytes. Adrian Sutherland's standby case: an ooRexx live, a cREXX MI as its backup; the ooRexx live is
+# killed part way through the batch; the cREXX backup takes over, finishes, and every block counts exactly once.
+# Grid emulator dev50 or later: MI4 is started through the runner hook (runner=crexx, GRID_MI_RUNNER_CREXX = the line
+# build.sh writes to OUT/runner.txt), under noshell.  From examples/processes.scn (grid chat).
+# Architecture: Tom Dyer.  Coding: Claude (Opus 5.5), 17 Dec 2026.
+MODE processes noshell memory 512
+MU MU-LON uk-london
+MU MU-MAN uk-manchester
+MU MU-NYC us-newyork
+MU MU-SJC us-sanjose
+MI MI1 MU-LON
+MI MI2 MU-MAN
+MI MI3 MU-NYC
+MI MI4 MU-SJC runner=crexx
+LINK MU-LON MU-MAN
+LINK MU-LON MU-NYC
+LINK MU-LON MU-SJC
+LINK MU-MAN MU-NYC
+LINK MU-MAN MU-SJC
+LINK MU-NYC MU-SJC
+JOB J1 us-newyork CustomerFile.cls CustomerFile mock_customers_utf8.csv ANY 1 25
+AT J1.P1 5 KILL @live
+TIMEOUT 400
+EXPECT SPAWN MI4 incarnation 1 (runner crexx): OS process
+EXPECT RUNNING J1.P1 ANY
+EXPECT BACKUP  J1.P1 ANY
+EXPECT ALIVE at us-sanjose in MU-SJC, incarnation 1, service address MI.MI4, crypto OpenSSL (cREXX osslcrypto), runner cREXX
+EXPECT PROMOTED: now RUNNING J1.P1
+EXPECT PASS J1 ANY
+EXPECT-NOT COMMIT REFUSED
+EXPECT-NOT FAIL
