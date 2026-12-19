@@ -1,0 +1,46 @@
+{
+ "kind": "article",
+ "id": "crexxmi.qualify",
+ "sphere": "rexxos-crexx-mi",
+ "version": "0.1-dev3",
+ "title": "Qualification: tests/run_autobuild.sh",
+ "section": "use",
+ "summary": "1. package files against SHA256SUMS; 2. XTP dev38 core by the grid emulator's own bin/grid-xtp-native, in the run's work folder; 3. build.sh on the cREXX snapshot (or the frozen source); 4. osslcrypto against RFC 4231, RFC 8439, FIPS 180-2 and RFC 8032; 5. the QFXTP seal from cREXX byte-identical to the ooRexx QueueXTPCrypto seal, and the dev2 crypto identical to oorexx_crypto; 6. (dev3) UTF-8 text on the wire: an envelope from ooRexx holding Chinese, Greek, a pound sign and a key with a diaeresis is seen by cREXX byte for byte, cREXX literals reach ooRexx as UTF-8, and a graph holding FF41 is refused without stopping; 7 to 9. standby_crexx, standby_crexx_twice and standby_crexx_utf8 on grid emulator dev58 (GRID_EMULATOR names another; dev50 also passes) with runner=crexx and noshell: each must exit 0, print GRID SCENARIO PASS and J1.P1 steps 1-40 each committed once, no grid thread may die, and no quorum may be judged before the first VIEW (QUORUM LOST: sees 0 of 0). About 4 minutes. Autobuild PASS on dev3.",
+ "authority": "architecture Tom Dyer; coding and writing Claude (Opus 5.5), cREXX MI chat (lane rexxos-crexx-mi); cREXX by Adrian Sutherland and the cREXX authors (develop snapshot 64af36ed10f0, frozen source cdeee3f); dev3 follows Adrian Sutherland's notes of 18 Dec 2026",
+ "invariants": [
+  "Every step's failure names itself; no compiler or test output is discarded"
+ ],
+ "procedure": [
+  "REPO_ROOT=<checkout> bash packages/rexxos_crexx_mi_v0.1-dev3/tests/run_autobuild.sh"
+ ],
+ "provenance": [
+  {
+   "artifact": "packages/rexxos_crexx_mi_v0.1-dev3/tests/run_autobuild.sh",
+   "sha256": "7ba4d9c5a76f9186ab223add304ccb0d2bfe6dce3415e2cd4eaa463d831e3b2e",
+   "claim": "the qualification"
+  },
+  {
+   "artifact": "packages/rexxos_crexx_mi_v0.1-dev3/integration.json",
+   "sha256": "b7efa25673bb2ff7f54afb2d34accc1745748a5edd82d2a449d342b05ef1d2d5",
+   "claim": "the Autobuild manifest"
+  },
+  {
+   "artifact": "packages/rexxos_crexx_mi_v0.1-dev3/tests/cross/utf8_oorexx.rex",
+   "sha256": "e9afb5aa7634c1507cade609c3c5d41185651cab2496b8cce656cb5b75feb798",
+   "claim": "UTF-8, ooRexx end"
+  },
+  {
+   "artifact": "packages/rexxos_crexx_mi_v0.1-dev3/tests/cross/utf8_crexx.crexx",
+   "sha256": "90b3a7e0ec665b6b863ea9738d64e10cc9a170427364104f83f534a2092d7fa4",
+   "claim": "UTF-8, cREXX end"
+  }
+ ],
+ "related": [
+  "crexxmi.build",
+  "crexxmi.standby"
+ ],
+ "qualification_boundaries": {
+  "status": "package submission 20261219T094922Z-CLAUDE-rexxos-crexx-mi-dev3-951fe7: Autobuild PASS, run 20261219T100103Z-75d976098d53-0b2e8de1 (cREXX develop snapshot 64af36ed10f0, grid emulator dev58, runner=crexx, noshell)",
+  "field": "grid emulator process mode on one host; plain step parts; one job class (CustomerFile)"
+ }
+}
