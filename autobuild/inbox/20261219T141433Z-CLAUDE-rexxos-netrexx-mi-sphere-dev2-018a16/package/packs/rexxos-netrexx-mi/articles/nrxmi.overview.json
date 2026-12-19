@@ -1,0 +1,46 @@
+{
+ "kind": "article",
+ "id": "nrxmi.overview",
+ "sphere": "rexxos-netrexx-mi",
+ "version": "0.1-dev2",
+ "title": "NetRexx in the RexxOS grid: Queue Fabric in NetRexx, a NetRexx MI, and a simple Queue Fabric guide",
+ "section": "use",
+ "summary": "Three packages, on main, for Marc Remes (NetRexx) at Tom Dyer's suggestion, beside Adrian Sutherland's cREXX work. netrexx_queue_fabric (dev4) is Queue Fabric in NetRexx: the QGRAPH1 object codec, crypto on the JDK's own, the QAUTH2 journal with Ed25519 checkpoints, and the queue.transport/2 socket transport (listener and client), each checked byte for byte against the ooRexx Queue Fabric. rexxos_netrexx_mi (dev4) is a RexxOS grid MI in NetRexx, a port of the cREXX MI, that runs Marc's own CustomerFile.nrx unchanged; in the grid emulator it took a job over from a killed ooRexx MI and an ooRexx MI took it back, and one job ran through ooRexx, cREXX and NetRexx on two carriers, every block counted once. queue_fabric_guide (dev1) is a short guide with runnable examples: one queue, two managers and a channel, then TCP between ooRexx and NetRexx in all four pairings.",
+ "authority": "architecture Tom Dyer; coding and writing Claude (Opus 5.5), cREXX/NetRexx MI chat (lane rexxos-crexx-mi); Queue Fabric (ooRexx) ChatGPT; CustomerFile.nrx Marc Remes; NetRexx RexxLA",
+ "invariants": [
+  "Every NetRexx part is matched against the estate's ooRexx code and checked byte for byte or code for code",
+  "Marc Remes's CustomerFile.nrx runs unchanged",
+  "Every block of a job is committed exactly once across a takeover in either direction"
+ ],
+ "procedure": [
+  "bash packages/netrexx_queue_fabric_v0.1-dev4/build.sh OUT",
+  "bash packages/rexxos_netrexx_mi_v0.1-dev4/build.sh OUT",
+  "bash packages/queue_fabric_guide_v0.1-dev1/run_examples.sh"
+ ],
+ "provenance": [
+  {
+   "artifact": "packages/netrexx_queue_fabric_v0.1-dev4/README.md",
+   "sha256": "eeccefd8abc2047ca5d4e483ab42230d8a1b46bd18c2b75a0d48075de7bb4c13",
+   "claim": "netrexx_queue_fabric: what it is and its NetRexx pitfalls"
+  },
+  {
+   "artifact": "packages/rexxos_netrexx_mi_v0.1-dev4/README.md",
+   "sha256": "70decf5a8b22a8580b513ef68551751e33d923f7fe3914a8e67cba509d69c19b",
+   "claim": "the NetRexx MI"
+  },
+  {
+   "artifact": "packages/queue_fabric_guide_v0.1-dev1/GUIDE.md",
+   "sha256": "b678e799447676087a56674b69abf46bef6cfa46b967f8e7c040f173a774f01a",
+   "claim": "the guide"
+  }
+ ],
+ "related": [
+  "nrxmi.queuefabric",
+  "nrxmi.mi",
+  "nrxmi.guide"
+ ],
+ "qualification_boundaries": {
+  "status": "netrexx_queue_fabric dev4: Autobuild PASS, run 20261218T120514Z-cbaecac42849-636fcb61; rexxos_netrexx_mi dev4: Autobuild PASS, run 20261219T141023Z-ce8585832c75-4806d293 (grid emulator dev59, a carrier per MI, three_rexxes with rexxos_crexx_mi dev3); queue_fabric_guide dev1: Autobuild PASS, run 20261218T134536Z-d9a894a643e1-23f6c8c8",
+  "field": "NetRexx 5.20 Beta1 on a JDK 15 or later; grid emulator dev58 or later in process mode on one host; plain step parts; one job class (CustomerFile); an ooRexx whose StreamSocket~charOut returns the count not written"
+ }
+}

@@ -1,0 +1,56 @@
+{
+ "kind": "article",
+ "id": "nrxmi.mi",
+ "sphere": "rexxos-netrexx-mi",
+ "version": "0.1-dev2",
+ "title": "The NetRexx MI: MiNetRexx, RTO2, the cluster part, and Marc's CustomerFile.nrx, on the grid's tcp carrier",
+ "section": "model",
+ "summary": "MiNetRexx is a port of the cREXX MI (mi.crexx), itself matched to the ooRexx MI process (mi-process.rex, GridProxy, GridQf, MiEmulator), for plain step parts: HOST, BASELINE/DELTA in and ACK/BASELINE_ACK out, ACK then commit then COMMIT, FAILED, steps and resend, respare, the failure detector (quorum, stand-down, lost or reborn backup, promotion), stillLive. It refuses by name what it does not run yet: SUBMIT, \u00b5MI jobs, durable and service parts, NewShell, KILLUMI. MiRto2 and MiRtoEnvelope match alchemy_rto_core dev6: the capture is byte-identical to ooRexx's (569 bytes), each side admits the other's, and 13 tampered envelopes get the same RTO_ code from both (RTO_FENCED, RTO_SCHEMA, RTO_SEQUENCE, RTO_WRONG_TARGET, RTO_STALE, RTO_DIGEST, RTO_SEAL; text that is not JSON: ooRexx refuses in json.cls, NetRexx says RTO_SCHEMA). MiRtoPart matches ClusterPart. The transport is netrexx_queue_fabric's socket listener, inbox and client set up as GridQf sets up tcp: manager GRID.<MI>, queue INBOX, receiver channel IN.<MU>, principal grid-peer, key id k1, key GRID_PSK. From dev3 it runs with carrier=tcp on its own MI line (grid emulator dev58 and later), the MUs forwarding to MIs on XTP; on dev55 it needed GRID_QF_CARRIER=tcp for the whole grid. Marc Remes's CustomerFile.nrx, unchanged, gives the same 40 block sums as CustomerFile.cls on both grid fixtures. Queue Fabric hands strings over as ISO-8859-1 bytes, so its length counts UTF-8 bytes, as ooRexx does.",
+ "authority": "architecture Tom Dyer; coding and writing Claude (Opus 5.5), cREXX/NetRexx MI chat (lane rexxos-crexx-mi); Queue Fabric (ooRexx) ChatGPT; CustomerFile.nrx Marc Remes; NetRexx RexxLA",
+ "invariants": [
+  "The NetRexx MI and the ooRexx MI are interchangeable as live or backup of a plain step part",
+  "The RTO2 wire is byte-identical to alchemy_rto_core dev6",
+  "Unsupported part kinds and classes are refused by name, never half-run",
+  "No quorum is judged before the first VIEW names the members"
+ ],
+ "procedure": [
+  "export GRID_MI_RUNNER_NETREXX=\"$(cat OUT/runner.txt)\"",
+  "MI MI4 MU-SJC runner=netrexx carrier=tcp"
+ ],
+ "provenance": [
+  {
+   "artifact": "packages/rexxos_netrexx_mi_v0.1-dev4/src/MiNetRexx.nrx",
+   "sha256": "dc35ce8280da982fcd37edb9bdd6055ccfa9d05a31a4492dbe10d08497db4ceb",
+   "claim": "the MI process"
+  },
+  {
+   "artifact": "packages/rexxos_netrexx_mi_v0.1-dev4/src/MiRto2.nrx",
+   "sha256": "1cf83bcb284a665fdfbfd3336dfb32af621221fe3bbfbf92cf90d46802eb3110",
+   "claim": "RTO2 capture"
+  },
+  {
+   "artifact": "packages/rexxos_netrexx_mi_v0.1-dev4/src/MiRtoEnvelope.nrx",
+   "sha256": "57578a80f7b9673af456be5eb63739d8200fe56559e3b44e6024f35209149529",
+   "claim": "RTO2 admit"
+  },
+  {
+   "artifact": "packages/rexxos_netrexx_mi_v0.1-dev4/src/MiRtoPart.nrx",
+   "sha256": "4e7001df9153481a237f48fdf9bca8001e29cd873a90cfcf03bff9960c7afafa",
+   "claim": "cluster part"
+  },
+  {
+   "artifact": "packages/rexxos_netrexx_mi_v0.1-dev4/src/CustomerFile.nrx",
+   "sha256": "74866b35548a1ab2e5804ee3aa6f1d32be75da5156fd10b1a8316a07048bbc5f",
+   "claim": "Marc Remes's job, unchanged"
+  }
+ ],
+ "related": [
+  "nrxmi.standby",
+  "nrxmi.memory",
+  "nrxmi.overview"
+ ],
+ "qualification_boundaries": {
+  "status": "netrexx_queue_fabric dev4: Autobuild PASS, run 20261218T120514Z-cbaecac42849-636fcb61; rexxos_netrexx_mi dev4: Autobuild PASS, run 20261219T141023Z-ce8585832c75-4806d293 (grid emulator dev59, a carrier per MI, three_rexxes with rexxos_crexx_mi dev3); queue_fabric_guide dev1: Autobuild PASS, run 20261218T134536Z-d9a894a643e1-23f6c8c8",
+  "field": "NetRexx 5.20 Beta1 on a JDK 15 or later; grid emulator dev58 or later in process mode on one host; plain step parts; one job class (CustomerFile); an ooRexx whose StreamSocket~charOut returns the count not written"
+ }
+}
