@@ -1,0 +1,19 @@
+WARNING: A restricted method in java.lang.System has been called
+WARNING: java.lang.System::load has been called by com.sun.jna.Native in an unnamed module (file:/home/hc3/alchemy-autobuild/staging/run-sawayxwu/lib/jna-5.19.1.jar)
+WARNING: Use --enable-native-access=ALL-UNNAMED to avoid a warning for callers in this module
+WARNING: Restricted methods will be blocked in a future release unless native access is enabled
+
+Exception in thread "main" java.nio.file.AccessDeniedException: /tmp/teach-offline14106674620207709492/library/_queue/00001797688278394686.tmp
+	at java.base/sun.nio.fs.UnixException.translateToIOException(UnixException.java:90)
+	at java.base/sun.nio.fs.UnixException.rethrowAsIOException(UnixException.java:106)
+	at java.base/sun.nio.fs.UnixException.rethrowAsIOException(UnixException.java:111)
+	at java.base/sun.nio.fs.UnixFileSystemProvider.newFileChannel(UnixFileSystemProvider.java:213)
+	at java.base/sun.nio.fs.UnixFileSystemProvider.newByteChannel(UnixFileSystemProvider.java:244)
+	at java.base/java.nio.file.spi.FileSystemProvider.newOutputStream(FileSystemProvider.java:426)
+	at java.base/java.nio.file.Files.newOutputStream(Files.java:215)
+	at java.base/java.nio.file.Files.write(Files.java:3174)
+	at org.rasenfalcon.cornerman.teach.LibraryCrypto.write(LibraryCrypto.java:78)
+	at org.rasenfalcon.cornerman.teach.Library.enqueue(Library.java:311)
+	at org.rasenfalcon.cornerman.teach.Library.approve(Library.java:283)
+	at org.rasenfalcon.cornerman.teach.TeachTests.offline(TeachTests.java:408)
+	at org.rasenfalcon.cornerman.teach.TeachTests.main(TeachTests.java:48)
