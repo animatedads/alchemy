@@ -1,0 +1,131 @@
+{
+  "kind": "article",
+  "id": "rx2cpp.interpreter-bugs",
+  "version": "0.16",
+  "sphere": "rx2cpp",
+  "section": "references",
+  "title": "ooRexx interpreter bugs found by rx2cpp, and checking trunk first",
+  "summary": "Compiling real code exercises the native API harder than most users and has found interpreter bugs (reproductions and patches: ootest/interpreter_bugs/). Fixed upstream: ReleaseGlobalReference (#2100, r13257), the uninit count (#2102, r13259, before we found it), SysStemSort (#2120, r13284), the per-call /proc/self/maps read (#2106, r13267). Ready to file, as recorded (Tom Dyer files; TICKET_bug2.md with ooRexx-native-arg-error.patch, verified on a trunk a4210fc build): an argument error from processArguments of a native method called by native code leaves a NativeActivation pointing at an unwound C stack. The reference is now trunk r14150, so those fixes are in the oracle; trunk changes that alter compiled-code behaviour are ported before the reference moves (r13762: ThrowObject, FR #892, #1743, #2202; r13811: #2203's messages, the message table regenerated; r13815-r13857: nothing; r13858-r13929: #2212 and #2215 ported; r13930-r13949: #2217 ported; r13950-r14150 read on 2026-12-19: nothing compiled code ports itself; the reference moved to r14150 with the gate of fee227f, the message table regenerated, 711 texts).",
+  "procedure": [
+    "Reproduce with a minimal program and a control.",
+    "Check ooRexx trunk (git mirror github.com/ooRexx/ooRexx; git-svn-id gives the revision) for a fix first.",
+    "Build trunk and run the reproduction unpatched and patched; record both results in the ticket.",
+    "If not fixed, write the ticket with the reproduction and a patch; Tom Dyer files it."
+  ],
+  "invariants": [
+    "A ticket written without checking trunk was stale once (bug 5) and must not happen again.",
+    "rx2cpp must be correct with or without an upstream fix.",
+    "r13858-r13929 (2026-12-10): #2212's CALL ON order and #2215's ADDRESS / TRACE through INTERPRET ported, #2210 already matched, the message table regenerated (707 texts); checking for #2215 found compiled code never passed ADDRESS or TRACE into a string at all. A RAISE SYNTAX without RETURN in an internal routine was found by the probes, not in trunk's list.",
+    "r13930-r13949 (2026-12-11): #2217 (r13934: EXIT in a CALL ON handler, pending handlers with DO ... FINALLY) ported in 3a5ee9c before the reference moved; its fixture also found that compiled code lacked isErrorPending (fixed with it); #2218 (export / set / unset) is the interpreter's command handler: nothing to port.",
+    "r13950-r14150 (2026-12-19, 98 commits on main/trunk): stream fixes (#1396, #2223, #2226, #2251), ADDRESS WITH (#2233, #2250), RANDOM's seed (#2235), #2228 (::ROUTINE EXTERNAL), #2221 (yield), #2230 and #2231 (same results) and the RexxUtil, ooDialog, ooSockets and WebAssembly work run in the interpreter compiled code calls (stream objects, the ADDRESS WITH helper, EXTERNAL declarations); compiled RANDOM seeds from std::random_device, not srand's sum. Nothing to port; four new message texts (48.5, 48.6, 93.988, 93.989), none raised by compiled code itself, went into include/extlib_messages.inc with the move (91276c9)."
+  ],
+  "authority": "project-artifact",
+  "topics": [
+    "interpreter bugs",
+    "trunk",
+    "upstream",
+    "tickets"
+  ],
+  "provenance": [
+    {
+      "artifact": "rx2cpp-66cc5a4.zip",
+      "sha256": "0fc515d15067b032ce8e0e06961c8804d1fc16e60d1409f42e4cd7cf973c2679",
+      "member": "oorexx2cpp/HANDOFF_2026-10-13.md",
+      "line_start": 716,
+      "line_end": 744,
+      "claim": "Interpreter bug status against trunk."
+    },
+    {
+      "artifact": "rx2cpp-66cc5a4.zip",
+      "sha256": "0fc515d15067b032ce8e0e06961c8804d1fc16e60d1409f42e4cd7cf973c2679",
+      "member": "oorexx2cpp/ootest/interpreter_bugs/TICKET_bug2.md",
+      "claim": "Bug 2 ticket checked against trunk a4210fc."
+    },
+    {
+      "artifact": "rx2cpp-66cc5a4.zip",
+      "sha256": "0fc515d15067b032ce8e0e06961c8804d1fc16e60d1409f42e4cd7cf973c2679",
+      "member": "oorexx2cpp/ootest/interpreter_bugs/BUG_REPORTS.md",
+      "claim": "Status of every bug."
+    },
+    {
+      "artifact": "rx2cpp-66cc5a4.zip",
+      "sha256": "0fc515d15067b032ce8e0e06961c8804d1fc16e60d1409f42e4cd7cf973c2679",
+      "member": "oorexx2cpp/HANDOFF_2026-10-13.md",
+      "line_start": 1142,
+      "line_end": 1186,
+      "claim": "Trunk r13554-r13762 changes ported or checked."
+    },
+    {
+      "artifact": "rx2cpp-66cc5a4.zip",
+      "sha256": "0fc515d15067b032ce8e0e06961c8804d1fc16e60d1409f42e4cd7cf973c2679",
+      "member": "oorexx2cpp/HANDOFF_2026-10-13.md",
+      "line_start": 1210,
+      "line_end": 1240,
+      "claim": "Trunk r13763-r13811 changes checked (#2203)."
+    },
+    {
+      "artifact": "rx2cpp-66cc5a4.zip",
+      "sha256": "0fc515d15067b032ce8e0e06961c8804d1fc16e60d1409f42e4cd7cf973c2679",
+      "member": "oorexx2cpp/HANDOFF_2026-10-13.md",
+      "line_start": 1242,
+      "line_end": 1262,
+      "claim": "Trunk r13815-r13818 checked before the gate."
+    },
+    {
+      "artifact": "rx2cpp-66cc5a4.zip",
+      "sha256": "0fc515d15067b032ce8e0e06961c8804d1fc16e60d1409f42e4cd7cf973c2679",
+      "member": "oorexx2cpp/HANDOFF_2026-10-13.md",
+      "line_start": 1264,
+      "line_end": 1286,
+      "claim": "checkFinallyExit / findFinallyExit ported for INTERPRET and internal routines."
+    },
+    {
+      "artifact": "rx2cpp-66cc5a4.zip",
+      "sha256": "0fc515d15067b032ce8e0e06961c8804d1fc16e60d1409f42e4cd7cf973c2679",
+      "member": "oorexx2cpp/HANDOFF_2026-10-13.md",
+      "line_start": 1307,
+      "line_end": 1365,
+      "claim": "Trunk r13819-r13857 checked; raise / raiseExit / exitFrom read for the trampoline."
+    },
+    {
+      "artifact": "rx2cpp-66cc5a4.zip",
+      "sha256": "0fc515d15067b032ce8e0e06961c8804d1fc16e60d1409f42e4cd7cf973c2679",
+      "member": "oorexx2cpp/HANDOFF_2026-10-13.md",
+      "line_start": 1426,
+      "line_end": 1475,
+      "claim": "Trunk r13858-r13929 checked; #2210-#2216; #2212 and #2215 ported."
+    },
+    {
+      "artifact": "rx2cpp-66cc5a4.zip",
+      "sha256": "0fc515d15067b032ce8e0e06961c8804d1fc16e60d1409f42e4cd7cf973c2679",
+      "member": "oorexx2cpp/HANDOFF_2026-10-13.md",
+      "line_start": 1495,
+      "line_end": 1529,
+      "claim": "Trunk r13930-r13949 checked: #2217 to port, #2218 nothing."
+    },
+    {
+      "artifact": "rx2cpp-66cc5a4.zip",
+      "sha256": "0fc515d15067b032ce8e0e06961c8804d1fc16e60d1409f42e4cd7cf973c2679",
+      "member": "oorexx2cpp/HANDOFF_2026-10-13.md",
+      "line_start": 1544,
+      "line_end": 1561,
+      "claim": "#2217 ported; the reference moves to r13949."
+    },
+    {
+      "artifact": "rx2cpp-66cc5a4.zip",
+      "sha256": "0fc515d15067b032ce8e0e06961c8804d1fc16e60d1409f42e4cd7cf973c2679",
+      "member": "oorexx2cpp/HANDOFF_2026-10-13.md",
+      "line_start": 1656,
+      "line_end": 1684,
+      "claim": "Trunk r13950-r14150 read: nothing to port; the kit rebuilt after a container restart."
+    },
+    {
+      "artifact": "rx2cpp-66cc5a4.zip",
+      "sha256": "0fc515d15067b032ce8e0e06961c8804d1fc16e60d1409f42e4cd7cf973c2679",
+      "member": "oorexx2cpp/HANDOFF_2026-10-13.md",
+      "line_start": 1686,
+      "line_end": 1690,
+      "claim": "The reference moves to r14150; the message table regenerated."
+    }
+  ]
+}
