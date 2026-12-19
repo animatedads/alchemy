@@ -1,0 +1,46 @@
+<!DOCTYPE html>
+<!-- Cornerman Teach: Teach Terminal page. Architecture: Tom Dyer. Coding: Claude (Opus 5.5), 19 Dec 2026. -->
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="cornerman-teach-page" content="terminal">
+<title>Cornerman Teach - Terminal</title>
+<link rel="stylesheet" href="/xterm.css">
+<link rel="stylesheet" href="/teach.css">
+</head>
+<body>
+<header>
+  <strong>Cornerman Teach</strong>
+  <span id="status">connecting</span>
+  <button id="teach" type="button">Start teaching</button>
+  <label><input id="keep" type="checkbox"> keep output</label>
+  <span id="steps">0 steps</span>
+  <label title="Speech-to-text runs on this computer; no audio is kept or sent"><input id="speech" type="checkbox"> speech</label>
+  <label><input id="openmic" type="checkbox" disabled> open mic</label>
+  <button id="ptt" type="button" disabled title="Hold to talk (or hold F8)">Hold to talk</button>
+</header>
+<main>
+  <div id="term"></div>
+  <aside>
+    <h2>Teach panel</h2>
+    <p class="hint">While teaching, each command you run is recorded: the command line, folder, exit code and the size of its output. What you type into a running program (a password prompt) is never recorded.</p>
+    <form id="locform">
+      <h3>This is where something lives</h3>
+      <input id="locpath" placeholder="path, e.g. /var/log/myapp" autocomplete="off">
+      <input id="locnote" placeholder="what it is, e.g. the app's logs" autocomplete="off">
+      <button type="submit">Add location</button>
+    </form>
+    <form id="saveform">
+      <h3>Finish</h3>
+      <input id="title" placeholder="what this teaches" autocomplete="off">
+      <button type="submit">Save for review</button>
+    </form>
+    <h3>Heard</h3>
+    <p id="heard" class="hint">Speech is off. Switch it on to talk the task through; hold the button or F8 while you speak.</p>
+    <p id="saved" class="hint"></p>
+  </aside>
+</main>
+<script src="/xterm.js"></script>
+<script src="/teach-terminal.js"></script>
+</body>
+</html>
