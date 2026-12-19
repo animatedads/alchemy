@@ -1,0 +1,87 @@
+{
+  "kind": "article",
+  "id": "rx2cpp.known-differences",
+  "version": "0.16",
+  "sphere": "rx2cpp",
+  "section": "qualification",
+  "title": "Known differences from the interpreter",
+  "summary": "The authoritative list is the section 'Known differences that remain' of HANDOFF_2026-10-13.md plus the gaps recorded in its later update sections. Among them: PARSE SOURCE in a compiled routine called by the interpreter is a run-time error (call type unknown); a run-time error inside compiled code shows '*-* Compiled routine' instead of the source line (five RFE #31 traceback tests look for the RAISE's line: CATCH 1, FINALLY 4, on fee227f); a trap clause in a branch of an INTERPRET string that the string did not run is applied too; TRACE A, R, L, C are traced since ee7b3c1 (on main since cb8fbe3, rx2cpp.tracing), but a TraceObject from compiled code has INVOCATION 0 and STACKFRAME .nil; TRACE I and interactive tracing are refused (98.900); in a combined library all files share one package; SUPER as a value is unset; REPLY runs the code before the reply on the method's own thread; GUARD WHEN may evaluate its expression more often. RAISE HALT / NOMETHOD into an interpreted caller: since db29905 (#2202, r13762) the error is made where it is raised when compiled code knows the sender; an interpreter caller's traps are still not visible.",
+  "invariants": [
+    "CALL and SIGNAL from an INTERPRET string to the method's labels match the interpreter since 0286bf6 (they were 43.1 and 16.1); EXIT, RAISE with and without RETURN and CALL ON in a string, and the trace of a failing command (was the command helper's clause), since 451b4db; a CALL ON set by the string is kept after it since 5918790.",
+    "INTERPRET in an internal routine (451b4db): a SIGNAL OFF SYNTAX in the string lets an ordinary error through as the raiseExit form; a level with both a CATCH clause and a trap path traces a command of the string at an indentation below two one level too deep.",
+    "A difference not on the list is a bug: fix it or add it to the list with the reason.",
+    "Remove an entry only with a fixture that proves the behaviour now matches."
+  ],
+  "authority": "project-artifact",
+  "topics": [
+    "known differences",
+    "limitations",
+    "gaps"
+  ],
+  "provenance": [
+    {
+      "artifact": "rx2cpp-66cc5a4.zip",
+      "sha256": "0fc515d15067b032ce8e0e06961c8804d1fc16e60d1409f42e4cd7cf973c2679",
+      "member": "oorexx2cpp/HANDOFF_2026-10-13.md",
+      "line_start": 746,
+      "line_end": 773,
+      "claim": "Known differences that remain."
+    },
+    {
+      "artifact": "rx2cpp-66cc5a4.zip",
+      "sha256": "0fc515d15067b032ce8e0e06961c8804d1fc16e60d1409f42e4cd7cf973c2679",
+      "member": "oorexx2cpp/HANDOFF_2026-10-13.md",
+      "line_start": 1142,
+      "line_end": 1186,
+      "claim": "#2202 port and its gaps; INTERPRET traps not taken."
+    },
+    {
+      "artifact": "rx2cpp-66cc5a4.zip",
+      "sha256": "0fc515d15067b032ce8e0e06961c8804d1fc16e60d1409f42e4cd7cf973c2679",
+      "member": "oorexx2cpp/HANDOFF_2026-10-13.md",
+      "line_start": 1307,
+      "line_end": 1365,
+      "claim": "EXIT, plain RAISE and CALL ON in a string, and the command trace, matched; what is left."
+    },
+    {
+      "artifact": "rx2cpp-66cc5a4.zip",
+      "sha256": "0fc515d15067b032ce8e0e06961c8804d1fc16e60d1409f42e4cd7cf973c2679",
+      "member": "oorexx2cpp/HANDOFF_2026-10-13.md",
+      "line_start": 1407,
+      "line_end": 1424,
+      "claim": "The FINALLY failure left (TRACE)."
+    },
+    {
+      "artifact": "rx2cpp-66cc5a4.zip",
+      "sha256": "0fc515d15067b032ce8e0e06961c8804d1fc16e60d1409f42e4cd7cf973c2679",
+      "member": "oorexx2cpp/HANDOFF_2026-10-13.md",
+      "line_start": 1426,
+      "line_end": 1475,
+      "claim": "The two INTERPRET limits left by the internal-routine trap."
+    },
+    {
+      "artifact": "rx2cpp-66cc5a4.zip",
+      "sha256": "0fc515d15067b032ce8e0e06961c8804d1fc16e60d1409f42e4cd7cf973c2679",
+      "member": "oorexx2cpp/HANDOFF_2026-10-13.md",
+      "line_start": 1575,
+      "line_end": 1596,
+      "claim": "CALL ON set by a string now kept; the limit left (an unrun branch)."
+    },
+    {
+      "artifact": "rx2cpp-66cc5a4.zip",
+      "sha256": "0fc515d15067b032ce8e0e06961c8804d1fc16e60d1409f42e4cd7cf973c2679",
+      "member": "oorexx2cpp/HANDOFF_2026-10-13.md",
+      "line_start": 1692,
+      "line_end": 1722,
+      "claim": "The traceback source-line tests and TEST_TRACE_PAUSE_AT_CATCH."
+    },
+    {
+      "artifact": "rx2cpp-66cc5a4.zip",
+      "sha256": "0fc515d15067b032ce8e0e06961c8804d1fc16e60d1409f42e4cd7cf973c2679",
+      "member": "oorexx2cpp/HANDOFF_2026-10-13.md",
+      "line_start": 1724,
+      "line_end": 1738,
+      "claim": "The compiled-only failures left on fee227f."
+    }
+  ]
+}
