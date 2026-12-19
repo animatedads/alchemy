@@ -1,0 +1,44 @@
+Crypto v0.8.4 — native SipHash-2-4-128 qualification, 2026-12-07
+
+Base Alchemy v0.8.3: 2eae9e9b3c56c80630046fcbdb35366c272c015f
+Interpreter: upstream ooRexx 3b5febd72dc3d26b90051de411a1d1b30fbbb3cd,
+source-built Linux x86_64 5.3.0 r0 (not r13196).
+Foreign Runtime v0.22.6 source-built against that interpreter's API,
+Runtime Reference v0.4, OpenSSL 3.5.9 system libcrypto.
+
+PASS inherited SipHash, input validation, HMAC, SHA256, hashes, direct
+Foreign SHA256/SHA512, and threaded Foreign SHA suites.
+PASS new SipHash provider: 144 byte-for-byte comparisons over 72 message
+lengths with two keys; four published vectors, NUL/high-bit, empty,
+255/256/257 bytes and lengths through 4096. Expected values from the
+unchanged ooRexx implementation. PASS actual provider identity and
+COMPLETED evidence for all comparisons, valid tagged input, malformed
+key/input denial, proof verification across native/foreign, key
+rotation, tampering, missing-provider fallback, invalid-result fallback,
+shared provider across eight activities each performing 50 MACs.
+PASS full local secured-dispatch fixture regression with provider installed.
+
+Measured (full authenticated request; arithmetic mean of 100 sequential
+requests, 10 warmups per mode, same checkpoint and permission policy):
+without per-permission MAC: 5.111 ms/call
+with per-permission MAC:    5.658 ms/call
+Provider evidence during first 100: 100 SHA256 + 300 SipHash, all complete.
+Second 100: 100 SHA256 + 400 SipHash, all complete. No fallbacks.
+Earlier five-call Crypto v0.8.3 SHA acceleration only: 324.864/691.841 ms.
+Earlier five-call pure-ooRexx: 1017.866/1239.850 ms.
+The measurements are fixture timings, not live Cornerman or ED209
+production benchmark. The longer run is not directly paired with the
+five-call baselines; see transcript for five-call 0.8.4 timing as well.
+
+No change to existing five-function compatibility C library, reference
+wire format, permission policy, key proof format or cryptographic algorithm.
+Historical qualification files included for provenance; not rerun here.
+Full legacy asymmetric/TCP integration suite and production r13196/ED209
+qualification not claimed. Targeted suites are pinned in integration.json.
+
+Autobuild run 20261207T160423Z-f443dd60c7d2-43fb6332:
+six of eight suites passed on the estate runner, including the new SipHash
+suite. The two legacy explicit-bridge SHA tests failed because argv entries
+are literal, not interpolated by the runner. Corrected integration.json to
+use native/openssl_direct.bridge.json relative to working_directory.
+No crypto implementation or test assertions changed.
