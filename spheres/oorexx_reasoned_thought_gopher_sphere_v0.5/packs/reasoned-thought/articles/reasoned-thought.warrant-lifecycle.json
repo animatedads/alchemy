@@ -1,0 +1,38 @@
+{
+  "kind": "article",
+  "id": "reasoned-thought.warrant-lifecycle",
+  "version": "0.5",
+  "sphere": "reasoned-thought",
+  "title": "Bind warrant consumption to exact proposition meaning and revision",
+  "summary": "Accepted dev6 adds batch warrant withdrawal to the host-owned in-memory lifecycle. The 35-assertion lifecycle regression passed locally on ooRexx r13938; the runtime Autobuilder receipt is PASS.",
+  "authority": "project-qualification / component source scope",
+  "invariants": [
+    "A warrant bound to a target ID is not transferable to altered proposition text or a changed policy revision. A trusted host assigns and maintains the revision token; the class cannot verify its meaning.",
+    "Consume only after every record has passed exact admission, lifecycle and live claim checks. A rejected batch leaves pending ledger entries unchanged.",
+    "Withdrawal preserves consumption history and prevents future use in this instance. It does not automatically retract grounds or establish their falsity.",
+    "Keep snapshots and authority under host control. No durable or cross-instance replay protection, authentication, transactional ThoughtNetwork projection, or raw API enforcement is claimed.",
+    "A failed downstream projection after consumption requires reconciliation, not blind retry. No migration of existing consumers is included.",
+    "Batch withdrawal validates all IDs before mutation. Unknown, duplicate, malformed or empty input leaves the ledger unchanged. Successful repeated withdrawals preserve consumption history."
+  ],
+  "procedure": [
+    "Construct WarrantLifecycle from independently verified grant records and binding triples [warrant ID, exact proposition text, policy revision]. Pass model proposals and a trusted live snapshot [target ID, exact proposition text, policy revision] to consume.",
+    "Require approved and CONSUMED before projecting returned records. Inspect returns a detached lifecycle snapshot. Withdraw marks the warrant without clearing consumption history.",
+    "Run sh tests/run_warrant_lifecycle.sh in the dev6 package. Check the exact runtime receipt autobuild/receipts/20261212T132900Z-CHATGPT-oorexx_reasoned_thought-v0.2-dev6-lifecycle.json before consuming accepted dev6.",
+    "Do not mistake the existing Grid launcher transport-only test for an estate emulator scenario.",
+    "Use withdrawBatch with a nonempty dense array of distinct exact warrant IDs. Check approved and inspect the ordered detached snapshots. Reconcile previously projected grounds separately."
+  ],
+  "provenance": [
+    {
+      "artifact": "animatedads/alchemy@05a31d07f3841a9fef5bee59104a76d00ba1985a:autobuild/inbox/20261218T112956Z-CHATGPT-oorexx_reasoned_thought-v0.2-dev6-batch-withdrawal/package/src/WarrantLifecycle.cls",
+      "sha256": "73dd9c8942342411fc6474c784653a8ec8b31234eec4255598afcbe5c12af713",
+      "member": "src/WarrantLifecycle.cls",
+      "claim": "Exact accepted dev6 source; Git blob 1482263de9a579a5f302afab7adc446a50b28ac3"
+    },
+    {
+      "artifact": "animatedads/alchemy@05a31d07f3841a9fef5bee59104a76d00ba1985a:autobuild/inbox/20261218T112956Z-CHATGPT-oorexx_reasoned_thought-v0.2-dev6-batch-withdrawal/package/tests/test_warrant_lifecycle_gpt6.rex",
+      "sha256": "c4024549215fb9469a5893bbcf87359315f280f4f555b66fce1b19953ac62312",
+      "member": "tests/test_warrant_lifecycle_gpt6.rex",
+      "claim": "Exact accepted dev6 source; Git blob fe99cf7758e44d6ad22e10e6ffa34ed66e01cd0b"
+    }
+  ]
+}

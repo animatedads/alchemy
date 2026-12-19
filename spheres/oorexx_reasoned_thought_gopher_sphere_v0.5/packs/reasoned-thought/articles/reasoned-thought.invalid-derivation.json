@@ -1,0 +1,42 @@
+{
+  "kind": "article",
+  "id": "reasoned-thought.invalid-derivation",
+  "version": "0.2",
+  "sphere": "reasoned-thought",
+  "title": "Rejected evidence graphs must retain distinct derivation certificates",
+  "summary": "Independent review REQ-00002661 identified an invalid-graph certificate collision in accepted Reasoned Thought v0.1. The v0.2-dev1 successor candidate fixes rejected-input identity without changing valid ordinal decisions. Exact source and test blobs passed 16/16 on both ooRexx r13196 and r13938; the same regression fails at the collision on both interpreters using accepted v0.1. Candidate estate acceptance is not implied by these local results.",
+  "authority": "project-qualification / component source scope",
+  "invariants": [
+    "Fail-closed is a verdict, not permission to discard the rejected input.",
+    "Canonical rejected-input certificates must bind every full input ground, including duplicate and empty IDs, exact source, relation, tier, scope, target, undercut, note and observed binding decision; preserve multiplicity and floors.",
+    "Sort full length-prefixed records, not unique IDs; diagnostic presentation is separate from the canonical certificate.",
+    "Valid graph certificates retain format ordinal-evidence-combiner/0.3; the candidate invalid format is ordinal-evidence-combiner/0.4-invalid.",
+    "Source authentication, admission authority, unobserved scope policy and GENERAL scope are not solved by this fix."
+  ],
+  "procedure": [
+    "For the accepted v0.1 negative control run sh tests/check_invalid_baseline.sh with ALCHEMY_REPO_ROOT set to the accepted checkout. Expected process exit 1 at the named collision, not an unrelated failure.",
+    "For the candidate positive control use the exact submitted source and tests/test_invalid_derivation_gpt6.rex, both at 5a1e35b21eed0963d5c674dcc6d98c2dcb410086; set REXX_PATH to that source and require 16 PASS, exit 0.",
+    "Before consuming the successor from accepted Git main, check autobuild/receipts/20261210T203100Z-CHATGPT-oorexx_reasoned_thought-v0.2-dev1-invalid-audit.json and its terminal result. Never infer publication from the existence of a submission branch.",
+    "For other evidence graph, provenance and proof systems, apply the same negative-control discipline: verify rejected-input identity and failure classification independently of valid-output equivalence."
+  ],
+  "provenance": [
+    {
+      "artifact": "animatedads/alchemy@9fe399324cd4f91b7a69088368169bb6f2b41b54:packages/oorexx_reasoned_thought_v0.1/src/EvidenceCombiner.cls",
+      "sha256": "36c07a702e67fb06a1dd7498eb908e72d633fb17fa031aa2ab75050c54547a21",
+      "member": "src/EvidenceCombiner.cls",
+      "claim": "Accepted baseline collision; Git blob 2174c618d4ba30f41b52d6f517e60c05d5973a43"
+    },
+    {
+      "artifact": "animatedads/alchemy@5a1e35b21eed0963d5c674dcc6d98c2dcb410086:autobuild/inbox/20261210T203100Z-CHATGPT-oorexx_reasoned_thought-v0.2-dev1-invalid-audit/package/src/EvidenceCombiner.cls",
+      "sha256": "3d06f3d37ecfabb7c8bff53ad5e2f17bd88dc974abc8d779767efc7dc45ea2dc",
+      "member": "src/EvidenceCombiner.cls",
+      "claim": "Exact submitted candidate locally tested; Git blob 4b61c176a908abbcb5eaa7f3d96978683ce0525e"
+    },
+    {
+      "artifact": "animatedads/alchemy@5a1e35b21eed0963d5c674dcc6d98c2dcb410086:autobuild/inbox/20261210T203100Z-CHATGPT-oorexx_reasoned_thought-v0.2-dev1-invalid-audit/package/tests/test_invalid_derivation_gpt6.rex",
+      "sha256": "3ff8d4b7125738e50cab1e6af8900702538245c306d5459353ea2b35c4df95ef",
+      "member": "tests/test_invalid_derivation_gpt6.rex",
+      "claim": "16-assertion regression; Git blob 657c6a6bfb1de3329c1bcc4c2e1dd3aefab3fbdb"
+    }
+  ]
+}

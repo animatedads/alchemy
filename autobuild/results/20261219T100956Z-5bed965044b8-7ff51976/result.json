@@ -1,0 +1,124 @@
+{
+  "artifact_path": "autobuild/artifacts/oorexx_reasoned_thought_gopher_sphere/0.5/5bed965044b8c244b73c3cf08e55964db8a826fb3726a99f95037694ce1f2e61.zip",
+  "package": {
+    "kind": "oorexx",
+    "name": "oorexx_reasoned_thought_gopher_sphere",
+    "version": "0.5"
+  },
+  "published_tree": "spheres/oorexx_reasoned_thought_gopher_sphere_v0.5",
+  "run": {
+    "elapsed_ms": 2653.435,
+    "ended_at": "2026-12-19T10:09:59.552Z",
+    "started_at": "2026-12-19T10:09:56.898Z"
+  },
+  "run_id": "20261219T100956Z-5bed965044b8-7ff51976",
+  "runner": {
+    "started_at": "2026-12-17T13:53:11.857Z",
+    "started_ns": 1797515591857742641
+  },
+  "schema": "alchemy.autobuild.result/0.5",
+  "source": {
+    "arrival_ns": null,
+    "ctime_ns": null,
+    "filename": null,
+    "kind": "git-branch",
+    "mtime_ns": null,
+    "sha256": "5bed965044b8c244b73c3cf08e55964db8a826fb3726a99f95037694ce1f2e61",
+    "size": 21532,
+    "source_branch": "autobuild-submit/20261219T095350Z-CHATGPT-oorexx_reasoned_thought_gopher_sphere-v0.5-corrected",
+    "source_commit": "476e19dc76d9153c43ebd12d346a8c5ffd0340c1",
+    "source_path": "autobuild/inbox/20261219T095350Z-CHATGPT-oorexx_reasoned_thought_gopher_sphere-v0.5-corrected/package",
+    "source_ref": "refs/remotes/origin/autobuild-submit/20261219T095350Z-CHATGPT-oorexx_reasoned_thought_gopher_sphere-v0.5-corrected",
+    "submission_id": "20261219T095350Z-CHATGPT-oorexx_reasoned_thought_gopher_sphere-v0.5-corrected",
+    "tree_sha256": "5bed965044b8c244b73c3cf08e55964db8a826fb3726a99f95037694ce1f2e61"
+  },
+  "status": "PASS",
+  "tests": [
+    {
+      "argv": [
+        "sha256sum",
+        "--check",
+        "--quiet",
+        "qualification/MANIFEST.sha256"
+      ],
+      "elapsed_ms": 3.733,
+      "ended_at": "2026-12-19T10:09:56.906Z",
+      "environment": {
+        "ALCHEMY_PACKAGE_ROOT": "/home/hc3/alchemy-autobuild/staging/run-u3rsspzz",
+        "ALCHEMY_REPO_ROOT": "/home/hc3/alchemy-autobuild/repo",
+        "PATH": "/opt/oorexx-5.3.0-beta-17d0d8c/bin:/usr/local/sbin:/usr/local/bin:/usr/sbin:/usr/bin",
+        "REXX_PATH": null
+      },
+      "name": "manifest",
+      "returncode": 0,
+      "started_at": "2026-12-19T10:09:56.902Z",
+      "status": "PASS",
+      "stderr_path": "autobuild/results/20261219T100956Z-5bed965044b8-7ff51976/logs/01-manifest.stderr.txt",
+      "stdout_path": "autobuild/results/20261219T100956Z-5bed965044b8-7ff51976/logs/01-manifest.stdout.txt",
+      "timed_out": false
+    },
+    {
+      "argv": [
+        "sh",
+        "tests/check_sphere.sh"
+      ],
+      "elapsed_ms": 2351.074,
+      "ended_at": "2026-12-19T10:09:59.257Z",
+      "environment": {
+        "ALCHEMY_PACKAGE_ROOT": "/home/hc3/alchemy-autobuild/staging/run-u3rsspzz",
+        "ALCHEMY_REPO_ROOT": "/home/hc3/alchemy-autobuild/repo",
+        "PATH": "/opt/oorexx-5.3.0-beta-17d0d8c/bin:/usr/local/sbin:/usr/local/bin:/usr/sbin:/usr/bin",
+        "REXX_PATH": null
+      },
+      "name": "gopher-activation",
+      "returncode": 0,
+      "started_at": "2026-12-19T10:09:56.906Z",
+      "status": "PASS",
+      "stderr_path": "autobuild/results/20261219T100956Z-5bed965044b8-7ff51976/logs/02-gopher-activation.stderr.txt",
+      "stdout_path": "autobuild/results/20261219T100956Z-5bed965044b8-7ff51976/logs/02-gopher-activation.stdout.txt",
+      "timed_out": false
+    },
+    {
+      "argv": [
+        "sh",
+        "tests/run.sh"
+      ],
+      "elapsed_ms": 257.987,
+      "ended_at": "2026-12-19T10:09:59.515Z",
+      "environment": {
+        "ALCHEMY_PACKAGE_ROOT": "/home/hc3/alchemy-autobuild/staging/run-u3rsspzz",
+        "ALCHEMY_REPO_ROOT": "/home/hc3/alchemy-autobuild/repo",
+        "PATH": "/opt/oorexx-5.3.0-beta-17d0d8c/bin:/usr/local/sbin:/usr/local/bin:/usr/sbin:/usr/bin",
+        "REXX_PATH": null
+      },
+      "name": "reasoned-thought-native",
+      "returncode": 0,
+      "started_at": "2026-12-19T10:09:59.257Z",
+      "status": "PASS",
+      "stderr_path": "autobuild/results/20261219T100956Z-5bed965044b8-7ff51976/logs/03-reasoned-thought-native.stderr.txt",
+      "stdout_path": "autobuild/results/20261219T100956Z-5bed965044b8-7ff51976/logs/03-reasoned-thought-native.stdout.txt",
+      "timed_out": false
+    },
+    {
+      "argv": [
+        "sh",
+        "tests/check_invalid_baseline.sh"
+      ],
+      "elapsed_ms": 25.365,
+      "ended_at": "2026-12-19T10:09:59.541Z",
+      "environment": {
+        "ALCHEMY_PACKAGE_ROOT": "/home/hc3/alchemy-autobuild/staging/run-u3rsspzz",
+        "ALCHEMY_REPO_ROOT": "/home/hc3/alchemy-autobuild/repo",
+        "PATH": "/opt/oorexx-5.3.0-beta-17d0d8c/bin:/usr/local/sbin:/usr/local/bin:/usr/sbin:/usr/bin",
+        "REXX_PATH": null
+      },
+      "name": "accepted-v01-negative-control",
+      "returncode": 0,
+      "started_at": "2026-12-19T10:09:59.516Z",
+      "status": "PASS",
+      "stderr_path": "autobuild/results/20261219T100956Z-5bed965044b8-7ff51976/logs/04-accepted-v01-negative-control.stderr.txt",
+      "stdout_path": "autobuild/results/20261219T100956Z-5bed965044b8-7ff51976/logs/04-accepted-v01-negative-control.stdout.txt",
+      "timed_out": false
+    }
+  ]
+}
