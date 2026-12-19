@@ -1,0 +1,52 @@
+/* qfxtp.crexx -- Queue Fabric queue.transport/2 over XTP, the cREXX side: the QFXTP seal and its record codec,
+   matching rexxos_grid_emulator's carrier/kit/ObjectQueueXTPTransport.cls (QueueXTPCrypto, QueueXTPWire) and
+   oorexx_queue_fabric v0.9-dev8's QueueRecordCodec, byte for byte.
+     sealtext(keyhex, direction, correlation, srcmgr, dstmgr, rcvchannel, principal, keyid, noncehex, plain)
+                    "cipherhex tag" (lowercase hex, as QueueXTPCrypto~seal's array)
+     opentext(keyhex, direction, ..., noncehex, cipherhex, tag)  the plaintext; FAILURE signal
+                    "XTP_SECURE_AUTHENTICATION_FAILED" / "XTP_SECURE_DECRYPT_FAILED" as the ooRexx results
+     recfield(value)  one record field: "|" and the field's bytes as uppercase hex (ooRexx c2x)
+   Architecture: Tom Dyer.  Queue Fabric, its XTP carrier and seal: ChatGPT and Claude (see their packages).
+   This module: Claude (Opus 5.5), 17 Dec 2026. */
+options levelb
+namespace qfxtp expose carrierprofile protocol sealtext opentext recfield rootof
+import rxfnsb
+import ossl
+
+carrierprofile: procedure = .string
+  return "queue.transport/2-over-xtp/0.1"
+
+protocol: procedure = .string
+  return "queue.transport/2"
+
+rootof: procedure = .string
+  arg direction = .string, correlation = .string, srcmgr = .string, dstmgr = .string, rcvchannel = .string, principal = .string, keyid = .string, noncehex = .string
+  lf = "0a"x
+  return carrierprofile() || lf || direction || lf || correlation || lf || srcmgr || lf || dstmgr || lf || rcvchannel || lf || principal || lf || keyid || lf || noncehex
+
+sealtext: procedure = .string
+  arg keyhex = .string, direction = .string, correlation = .string, srcmgr = .string, dstmgr = .string, rcvchannel = .string, principal = .string, keyid = .string, noncehex = .string, plain = .binary
+  roottext = rootof(direction, correlation, srcmgr, dstmgr, rcvchannel, principal, keyid, noncehex)
+  root = ossl..hmacsha512hex(keyhex, roottext as .binary)
+  enckey = left(ossl..hmacsha512hex(root, "ENC" as .binary), 64)
+  mackey = ossl..hmacsha512hex(root, "MAC" as .binary)
+  streamnonce = left(ossl..hmacsha512hex(root, "NONCE" as .binary), 24)
+  cipher = ossl..chacha20(plain, enckey, streamnonce)
+  cipherhex = lower(bin2x(cipher))
+  tag = ossl..hmacsha512hex(mackey, (roottext || "0a"x || cipherhex) as .binary)
+  return cipherhex tag
+
+opentext: procedure = .binary
+  arg keyhex = .string, direction = .string, correlation = .string, srcmgr = .string, dstmgr = .string, rcvchannel = .string, principal = .string, keyid = .string, noncehex = .string, cipherhex = .string, tag = .string
+  roottext = rootof(direction, correlation, srcmgr, dstmgr, rcvchannel, principal, keyid, noncehex)
+  root = ossl..hmacsha512hex(keyhex, roottext as .binary)
+  enckey = left(ossl..hmacsha512hex(root, "ENC" as .binary), 64)
+  mackey = ossl..hmacsha512hex(root, "MAC" as .binary)
+  streamnonce = left(ossl..hmacsha512hex(root, "NONCE" as .binary), 24)
+  expected = ossl..hmacsha512hex(mackey, (roottext || "0a"x || cipherhex) as .binary)
+  if expected \= lower(tag) then signal failure "XTP_SECURE_AUTHENTICATION_FAILED"
+  return ossl..chacha20(x2bin(cipherhex), enckey, streamnonce)
+
+recfield: procedure = .string
+  arg value = .binary
+  return "|" || bin2x(value)

@@ -1,0 +1,31 @@
+/* pieces_crexx.crexx UNIT TOUNIT TOPORT ENCFILE -- send ENCFILE (a QGRAPH1 message encoding) to TOUNIT as QFCHUNK
+   pieces of 2400 bytes, each "<piece>", as GridQf~send does (the cREXX MI's _sendpieces).
+   Architecture: Tom Dyer.  Coding: Claude (Opus 5.5), 17 Dec 2026. */
+options levelb
+import rxfnsb
+import qgraph
+import qflink
+
+main: procedure = .int
+  arg args = .string[]
+  link = .QfLink()
+  r = link.setup(args[1], getenv("GRID_PSK"), getenv("XTP_ROUTE_FILE"))
+  enc = readbinary(args[4]) as .string
+  n = (length(enc) + 2400 - 1) / 2400
+  say "pieces" n "of" length(enc)
+  do i = 1 to n
+    at = (i - 1) * 2400 + 1
+    g = .QGraph()
+    d = g.newdir()
+    r = g.putstr(d, "type", "QFCHUNK")
+    r = g.putstr(d, "id", args[1] || ".1")
+    r = g.putstr(d, "seq", i)
+    r = g.putstr(d, "n", n)
+    take = length(enc) - at + 1
+    if take > 2400 then take = 2400
+    r = g.putstr(d, "data", "<" || substr(enc, at, take) || ">")
+    res = link.send(args[2], args[3] * 1, g, d)
+    if left(res, 1) \= "1" then say "piece" i res
+  end
+  say "sent"
+  return 0

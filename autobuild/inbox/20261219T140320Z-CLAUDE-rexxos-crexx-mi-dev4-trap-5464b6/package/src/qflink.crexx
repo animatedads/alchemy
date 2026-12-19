@@ -1,0 +1,381 @@
+/* qflink.crexx -- a unit's Queue Fabric end over XTP sessions on UDP, for the cREXX MI: what GridQf is to the ooRexx MI
+   (rexxos_grid_emulator src/GridProcess.cls), matched to the code it talks to:
+     sending    QueueXTPClientTransport~deliver + QueueXtpSessionWire~exchange (carrier/kit, src)
+     receiving  QueueXtpListener~answer + QueueChannelFabric~receiveEnvelope (carrier/kit, Queue Fabric dev8)
+     routes     xtpRouteWrite (carrier/kit/QueueXtpListener.cls): one line per listener, appended under a lock dir
+   One XTP session per message: the frame out with EOM, the sealed reply back with EOM.
+   A QfLink is one unit: its manager name GRID.<unit>, its key (GRID_PSK), the peers it trusts (each a receiver channel
+   IN.<peer>), its listener, the transfers it has accepted (a repeat gets a duplicate receipt, as acceptTransfer gives),
+   and its INBOX (envelope texts in order of arrival).
+   Architecture: Tom Dyer.  Queue Fabric and its XTP carrier: ChatGPT and Claude (see those packages).
+   This module: Claude (Opus 5.5), 17 Dec 2026. */
+options levelb
+namespace qflink expose QfLink routename timestamp
+import rxfnsb
+import rxfs
+import rxplatform
+import xtp
+import ossl
+import qfxtp
+import qgraph
+
+routename: procedure = .string
+  arg manager = .string, port = .int
+  return "QX." || manager || "." || port
+
+/* QueueClock~timestamp: DateTime~string, e.g. 2026-12-17T18:12:06.082830 */
+timestamp: procedure = .string
+  d = date("S")
+  t = time("L")
+  return left(d, 4) || "-" || substr(d, 5, 2) || "-" || substr(d, 7, 2) || "T" || t
+
+QfLink: class
+unit_ = .string
+me_ = .string
+key_ = .string
+keyid_ = .string
+principal_ = .string
+routefile_ = .string
+listener_ = .int
+port_ = .int
+peers_ = .string[]
+npeers_ = .int
+seenid_ = .string[]
+seenpkg_ = .string[]
+seenat_ = .string[]
+nseen_ = .int
+inbox_ = .string[]
+inhead_ = .int
+intail_ = .int
+lasterror_ = .string
+pkgseq_ = .int
+served_ = .int
+sendseq_ = .int
+lastenv_ = .string
+lasttid_ = .string
+
+  *: factory
+    npeers_ = 0
+    nseen_ = 0
+    inhead_ = 1
+    intail_ = 0
+    listener_ = 0
+    port_ = 0
+    pkgseq_ = 0
+    served_ = 0
+    sendseq_ = 0
+    keyid_ = "k1"
+    principal_ = "grid-peer"
+    return
+
+  setup: method = .int
+    arg unit = .string, keyhex = .string, routefile = .string
+    unit_ = unit
+    me_ = "GRID." || unit
+    key_ = lower(keyhex)
+    routefile_ = routefile
+    return 0
+
+  manager: method = .string
+    return me_
+
+  port: method = .int
+    return port_
+
+  lasterror: method = .string
+    return lasterror_
+
+  /* trust a peer unit: frames from GRID.<peer> with principal grid-peer and key id k1, from 127.0.0.1 */
+  trust: method = .int
+    arg peer = .string
+    npeers_ = npeers_ + 1
+    peers_[npeers_] = "GRID." || peer
+    return 0
+
+  _trusted: method = .int
+    arg srcmgr = .string
+    do i = 1 to npeers_
+      if peers_[i] = srcmgr then return 1
+    end
+    return 0
+
+  /* xtpRouteWrite: append "name 4 udp destination  10 1 none 0" (tabs) under the lock dir file.lock */
+  routewrite: method = .int
+    arg name = .string, destination = .string
+    lock = routefile_ || ".lock"
+    rc = 0
+    got = 0
+    do i = 1 to 500
+      if rxfs..mkdir(lock) = 0 then do
+        got = 1
+        leave
+      end
+      rc = rxplatform..sleep(10)
+    end
+    tab = "09"x
+    if rxfs..isfile(routefile_) = 0 then rc = charout(routefile_, "#peer" || tab || "layer" || tab || "carrier" || tab || "destination" || tab || "interface" || tab || "metric" || tab || "enabled" || tab || "wire_filters" || tab || "multicast" || "0a"x)
+    rc = charout(routefile_, name || tab || "4" || tab || "udp" || tab || destination || tab || tab || "10" || tab || "1" || tab || "none" || tab || "0" || "0a"x)
+    rc = CloseFile(routefile_)
+    if got then rc = rxfs..rmdir(lock)
+    return 0
+
+  /* the listener on a random port 41000..60999 (QueueXtpListener~start); returns the port */
+  listen: method = .int
+    p = random(41000, 60999)
+    name = routename(me_, p)
+    rc = routewrite(name, "127.0.0.1:" || p)
+    listener_ = xtp..sessionlisten(name, "queue.transport", -1)
+    port_ = p
+    return p
+
+  close: method = .int
+    if listener_ \= 0 then rc = xtp..sessionlistenerclose(listener_)
+    listener_ = 0
+    return 0
+
+  /* the next message in INBOX: the envelope text, or "" */
+  recv: method = .string
+    if inhead_ > intail_ then return ""
+    t = inbox_[inhead_]
+    inhead_ = inhead_ + 1
+    return t
+
+  /* ---- a session: the whole message, up to its EOM, within deadlinems ---- */
+  _readmsg: method = .string
+    arg h = .int, deadlinems = .int
+    msg = "" as .binary
+    do forever
+      part = xtp..sessionread(h, 65536, deadlinems)
+      flag = xtp..sessionreadflag(h)
+      msg = binconcat(msg, part)
+      if flag = "EOM" then return msg as .string
+      if flag = "TIMEOUT" | flag = "END" then do
+        lasterror_ = "XTP_RESPONSE_UNCERTAIN" flag
+        return ""
+      end
+    end
+    return ""
+
+  /* ---- receiving: serve one session (QueueXtpSessionService~serve + QueueXtpListener~answer) ---- */
+  serveone: method = .int
+    arg acceptms = .int
+    rc = 0
+    if listener_ = 0 then return 0
+    s = xtp..sessionaccept(listener_, acceptms)
+    if s = 0 then return 0
+    info = xtp..sessioninfo(s)
+    parse var info . "peer=" peer " " .
+    ip = peer
+    if lastpos(":", ip) > 0 then ip = left(ip, lastpos(":", ip) - 1)
+    request = ""
+    reply = ""
+    n = 0
+    failed = 0
+    do
+      request = _readmsg(s, 10000)
+      if request \= "" then do
+        reply = answer(request, ip)
+        n = xtp..sessionwrite(s, reply as .binary, 1, 5000)
+      end
+    on signal failure
+      failed = 1
+    end
+    if failed | request = "" then do
+      rc = xtp..sessionabort(s)
+      return 0
+    end
+    rc = xtp..sessionclose(s, 1000)
+    served_ = served_ + 1
+    return 1
+
+  answer: method = .string
+    arg frame = .string, ip = .string
+    f = .string[]
+    nf = _split(frame, f)
+    if nf \= 12 then return "UNAUTHENTICATED:XTP_FRAME_INVALID"
+    if f[1] \= "QFXTP" | f[2] \= qfxtp..protocol() then return "UNAUTHENTICATED:XTP_FRAME_INVALID"
+    kind = f[3]
+    corr = f[4]
+    srcmgr = f[5]
+    dstmgr = f[6]
+    rcv = f[7]
+    principal = f[8]
+    keyid = f[9]
+    nonce = f[10]
+    if _trusted(srcmgr) = 0 | principal \= principal_ | keyid \= keyid_ then return "UNAUTHENTICATED:PEER_NOT_TRUSTED"
+    if ip \= "127.0.0.1" then return _fail(corr, srcmgr, rcv, principal, keyid, nonce, "SOURCE_BINDING_MISMATCH", ip)
+    if dstmgr \= me_ then return _fail(corr, srcmgr, rcv, principal, keyid, nonce, "DESTINATION_MANAGER_MISMATCH", dstmgr)
+    if kind \= "REQ" then return _fail(corr, srcmgr, rcv, principal, keyid, nonce, "XTP_FRAME_KIND_INVALID", kind)
+    roottext = qfxtp..rootof("C2S", corr, srcmgr, dstmgr, rcv, principal, keyid, nonce)
+    mackey = ossl..hmacsha512hex(ossl..hmacsha512hex(key_, roottext as .binary), "MAC" as .binary)
+    if ossl..hmacsha512hex(mackey, (roottext || "0a"x || f[11]) as .binary) \= lower(f[12]) then return _fail(corr, srcmgr, rcv, principal, keyid, nonce, "XTP_SECURE_AUTHENTICATION_FAILED", "")
+    plain = qfxtp..opentext(key_, "C2S", corr, srcmgr, dstmgr, rcv, principal, keyid, nonce, f[11], f[12])
+    cmdtext = plain as .string
+    c = .string[]
+    nc = _split(cmdtext, c)
+    if nc < 2 then return _fail(corr, srcmgr, rcv, principal, keyid, nonce, "TRANSPORT_COMMAND_INVALID", "")
+    if c[2] \= qfxtp..protocol() then return _fail(corr, srcmgr, rcv, principal, keyid, nonce, "TRANSPORT_COMMAND_INVALID", "")
+    if c[1] = "PROBE" then return _respond(corr, srcmgr, rcv, principal, keyid, nonce, "HEALTH" || _f(qfxtp..protocol()) || _f("OK") || _f(timestamp()))
+    if c[1] \= "DELIVER" | nc \= 3 then return _fail(corr, srcmgr, rcv, principal, keyid, nonce, "DELIVERY_INVALID", c[1])
+    return _receive(c[3], corr, srcmgr, rcv, principal, keyid, nonce)
+
+  /* QueueChannelFabric~receiveEnvelope and acceptTransfer, as far as GridQf uses them: receiver channel IN.<peer>
+     from GRID.<peer>, principal grid-peer, queue INBOX; a transfer id seen before gets a duplicate receipt */
+  _receive: method = .string
+    arg envtext = .string, corr = .string, srcmgr = .string, rcv = .string, principal = .string, keyid = .string, nonce = .string
+    g = .QGraph()
+    root = g.decode(envtext)
+    if root = 0 then return _fail(corr, srcmgr, rcv, principal, keyid, nonce, "ENVELOPE_DECODE_FAILED", "")
+    if g.kind(root) \= "P" then return _fail(corr, srcmgr, rcv, principal, keyid, nonce, "INVALID_TRANSMISSION_ENVELOPE", "")
+    if g.typeid(root) \= "queue.fabric.transmission-envelope/1" then return _fail(corr, srcmgr, rcv, principal, keyid, nonce, "INVALID_TRANSMISSION_ENVELOPE", "")
+    st = g.statenode(root)
+    if "IN." || substr(srcmgr, 6) \= rcv then return _fail(corr, srcmgr, rcv, principal, keyid, nonce, "RECEIVER_CHANNEL_NOT_FOUND", rcv)
+    if g.getstr(st, "destinationManager") \= me_ then return _fail(corr, srcmgr, rcv, principal, keyid, nonce, "DESTINATION_MANAGER_MISMATCH", g.getstr(st, "destinationManager"))
+    if g.getstr(st, "sourceManager") \= srcmgr then return _fail(corr, srcmgr, rcv, principal, keyid, nonce, "SOURCE_MANAGER_MISMATCH", g.getstr(st, "sourceManager"))
+    if principal \= principal_ then return _fail(corr, srcmgr, rcv, principal, keyid, nonce, "CHANNEL_PRINCIPAL_MISMATCH", principal)
+    q = g.getstr(st, "destinationQueue")
+    if translate(q) \= "INBOX" then return _fail(corr, srcmgr, rcv, principal, keyid, nonce, "QUEUE_NOT_FOUND", q)
+    tid = g.getstr(st, "transferId")
+    do i = 1 to nseen_
+      if seenid_[i] = srcmgr || "|" || tid then return _respond(corr, srcmgr, rcv, principal, keyid, nonce, _resultrow("1", "", "", tid, seenpkg_[i], "INBOX", seenat_[i], srcmgr, "1"))
+    end
+    pkgseq_ = pkgseq_ + 1
+    pkg = "PKG-" || unit_ || "-" || pkgseq_
+    at = timestamp()
+    nseen_ = nseen_ + 1
+    seenid_[nseen_] = srcmgr || "|" || tid
+    seenpkg_[nseen_] = pkg
+    seenat_[nseen_] = at
+    intail_ = intail_ + 1
+    inbox_[intail_] = envtext
+    return _respond(corr, srcmgr, rcv, principal, keyid, nonce, _resultrow("1", "", "", tid, pkg, "INBOX", at, srcmgr, "0"))
+
+  _resultrow: method = .string
+    arg ok = .string, code = .string, detail = .string, tid = .string, pkg = .string, qn = .string, at = .string, rs = .string, dup = .string
+    return "RESULT" || _f(qfxtp..protocol()) || _f(ok) || _f(code) || _f(detail) || _f(tid) || _f(pkg) || _f(qn) || _f(at) || _f(rs) || _f(dup)
+
+  _fail: method = .string
+    arg corr = .string, srcmgr = .string, rcv = .string, principal = .string, keyid = .string, nonce = .string, code = .string, detail = .string
+    return _respond(corr, srcmgr, rcv, principal, keyid, nonce, _resultrow("0", code, detail, "", "", "", "", "", "0"))
+
+  /* QueueXTPWire~response: sealed S2C, the reply's source manager is this unit */
+  _respond: method = .string
+    arg corr = .string, srcmgr = .string, rcv = .string, principal = .string, keyid = .string, nonce = .string, plain = .string
+    s = qfxtp..sealtext(key_, "S2C", corr, me_, srcmgr, rcv, principal, keyid, nonce, plain as .binary)
+    return "QFXTP" || _f(qfxtp..protocol()) || _f("RESP") || _f(corr) || _f(me_) || _f(srcmgr) || _f(rcv) || _f(principal) || _f(keyid) || _f(nonce) || _f(word(s, 1)) || _f(word(s, 2))
+
+  /* ---- sending: one envelope to toUnit's listener on toPort (QueueXTPClientTransport~deliver) ---- */
+  /* returns "1" accepted, "1 DUP" accepted before, or "0 CODE detail" */
+  deliver: method = .string
+    arg tounit = .string, toport = .int, envtext = .string, tid = .string
+    dst = "GRID." || tounit
+    rcv = "IN." || unit_
+    nonce = lower(bin2x(ossl..random(32)))
+    corr = tid || "-" || left(nonce, 16)
+    command = "DELIVER" || _f(qfxtp..protocol()) || _f(envtext)
+    s = qfxtp..sealtext(key_, "C2S", corr, me_, dst, rcv, principal_, keyid_, nonce, command as .binary)
+    frame = "QFXTP" || _f(qfxtp..protocol()) || _f("REQ") || _f(corr) || _f(me_) || _f(dst) || _f(rcv) || _f(principal_) || _f(keyid_) || _f(nonce) || _f(word(s, 1)) || _f(word(s, 2))
+    route = routename(dst, toport)
+    h = 0
+    n = 0
+    rc = 0
+    reply = ""
+    failed = 0
+    do
+      h = xtp..sessionopen(route, "queue.transport", 3000, "none", "")
+      n = xtp..sessionwrite(h, frame as .binary, 1, 18000)
+      reply = _readmsg(h, 18000)
+    on signal failure
+      failed = 1
+    end
+    if failed then do
+      /* QueueXtpSessionWire~abandon: never reuse a session after a failure */
+      if h \= 0 then rc = xtp..sessionabort(h)
+      if h = 0 then return "0 XTP_SESSION_UNAVAILABLE"
+      return "0 XTP_RESPONSE_UNCERTAIN"
+    end
+    if reply = "" then do
+      rc = xtp..sessionabort(h)
+      return "0 XTP_RESPONSE_UNCERTAIN"
+    end
+    rc = xtp..sessionclose(h, 1000)
+    if left(reply, 16) = "UNAUTHENTICATED:" then return "0 REMOTE_UNAUTHENTICATED" substr(reply, 17)
+    f = .string[]
+    nf = _split(reply, f)
+    if nf \= 12 then return "0 XTP_FRAME_INVALID"
+    if f[1] \= "QFXTP" | f[2] \= qfxtp..protocol() | f[3] \= "RESP" then return "0 XTP_FRAME_INVALID"
+    if f[4] \= corr | f[5] \= dst | f[6] \= me_ then return "0 XTP_RESPONSE_IDENTITY_MISMATCH"
+    roottext = qfxtp..rootof("S2C", f[4], f[5], f[6], f[7], f[8], f[9], f[10])
+    mackey = ossl..hmacsha512hex(ossl..hmacsha512hex(key_, roottext as .binary), "MAC" as .binary)
+    if ossl..hmacsha512hex(mackey, (roottext || "0a"x || f[11]) as .binary) \= lower(f[12]) then return "0 XTP_SECURE_AUTHENTICATION_FAILED"
+    plain = qfxtp..opentext(key_, "S2C", f[4], f[5], f[6], f[7], f[8], f[9], f[10], f[11], f[12])
+    r = .string[]
+    nr = _split(plain as .string, r)
+    if nr \= 11 | r[1] \= "RESULT" | r[2] \= qfxtp..protocol() then return "0 XTP_RESULT_INVALID"
+    if r[3] \= "1" then return "0" r[4] r[5]
+    if r[6] \= tid | translate(r[8]) \= "INBOX" | r[10] \= me_ | r[7] = "" | r[9] = "" then return "0 TRANSFER_RECEIPT_MISMATCH"
+    if r[11] = "1" then return "1 DUP"
+    return "1"
+
+  /* ---- an envelope around a payload in g (QueueChannelFabric~put to REMOTE -> XMIT, as GridQfLane does):
+     source queue XMIT, destination INBOX, security domain GRID; a new transfer id each time ---- */
+  envelope: method = .string
+    arg g = .QGraph, payload = .int, tounit = .string
+    sendseq_ = sendseq_ + 1
+    tid = "XFER-" || unit_ || "-" || sendseq_ || "-" || left(lower(bin2x(ossl..random(6))), 12)
+    s = g.newtable()
+    i = g.putstr(s, "transferId", tid)
+    i = g.putstr(s, "sourceManager", me_)
+    i = g.putstr(s, "sourceQueue", "XMIT")
+    i = g.putstr(s, "sourcePackageId", "PKG-" || unit_ || "-OUT-" || sendseq_)
+    i = g.putstr(s, "destinationManager", "GRID." || tounit)
+    i = g.putstr(s, "destinationQueue", "INBOX")
+    i = g.put(s, "payload", payload)
+    i = g.put(s, "headers", g.newtable())
+    i = g.putstr(s, "priority", "0")
+    i = g.putstr(s, "persistent", "0")
+    i = g.putstr(s, "securityDomain", "GRID")
+    i = g.putstr(s, "routingKey", "")
+    i = g.putstr(s, "correlationId", "")
+    i = g.putstr(s, "replyTo", "")
+    i = g.putstr(s, "expiryTick", "0")
+    i = g.putstr(s, "createdAt", timestamp())
+    e = g.newpersist("queue.fabric.transmission-envelope/1", s)
+    lastenv_ = g.encode(e)
+    lasttid_ = tid
+    return lastenv_
+
+  lasttid: method = .string
+    return lasttid_
+
+  /* one message (a payload node in g) to tounit on toport; "1", "1 DUP" or "0 CODE detail" */
+  send: method = .string
+    arg tounit = .string, toport = .int, g = .QGraph, payload = .int
+    text = envelope(g, payload, tounit)
+    return deliver(tounit, toport, text, lasttid_)
+
+  /* ---- the record codec (QueueRecordCodec): "TAG|hex|hex..."; fields as text ---- */
+  _f: method = .string
+    arg v = .string
+    return "|" || qgraph..texthex(v)
+
+  _split: method = .int
+    arg line = .string, expose out = .string[]
+    n = 0
+    start = 1
+    first = 1
+    do forever
+      at = pos("|", line, start)
+      if at = 0 then piece = substr(line, start)
+      else piece = substr(line, start, at - start)
+      n = n + 1
+      if first then out[n] = piece
+      else do
+        if qgraph..textok(piece) = 0 then return -1     /* not UTF-8: the caller's count check refuses it */
+        out[n] = qgraph..hextext(piece)
+      end
+      first = 0
+      if at = 0 then leave
+      start = at + 1
+    end
+    return n

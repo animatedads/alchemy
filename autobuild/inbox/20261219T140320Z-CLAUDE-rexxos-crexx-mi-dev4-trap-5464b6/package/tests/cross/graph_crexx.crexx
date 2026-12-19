@@ -1,0 +1,68 @@
+/* graph_crexx.crexx IN OUT -- the cREXX end of the QGRAPH1 cross-test.
+   Decodes IN (an envelope encoded by ooRexx's QueueGraphPayloadCodec), prints its fields, then encodes OUT: a new
+   envelope from GRID.MI1 to GRID.MU-LON carrying a BEAT-like Directory with a nested Directory and an Array.
+   Architecture: Tom Dyer.  Coding: Claude (Opus 5.5), 17 Dec 2026. */
+options levelb
+import rxfnsb
+import qgraph
+
+main: procedure = .int
+  arg args = .string[]
+  g = .QGraph()
+  bytes = readbinary(args[1])
+  text = bytes as .string
+  root = g.decode(text)
+  if root = 0 then do
+    say "FAIL decode"
+    return 1
+  end
+  say "root kind" g.kind(root) "type" g.typeid(root)
+  st = g.statenode(root)
+  say "envelope" g.getstr(st, "transferId") g.getstr(st, "sourceManager") g.getstr(st, "destinationManager") g.getstr(st, "destinationQueue") g.getstr(st, "securityDomain")
+  p = g.get(st, "payload")
+  say "payload keys:" g.keys(p)
+  say "type=" || g.getstr(p, "type")
+  say "alive=" || g.getstr(p, "alive")
+  say "svc=" || g.getstr(p, "svc")
+  say "empty=[" || g.getstr(p, "empty") || "]"
+  n = g.get(p, "nested")
+  say "nested.a=" || g.getstr(n, "a")
+  l = g.get(p, "list")
+  say "list items" g.items(l) "second=" || g.str(g.item(l, 2))
+
+  /* a new envelope, as GridQfLane would put one */
+  h = .QGraph()
+  m = h.newdir()
+  i = h.putstr(m, "type", "BEAT")
+  i = h.putstr(m, "from", "MI1")
+  i = h.putstr(m, "note", "from cREXX")
+  d = h.newdir()
+  i = h.putstr(d, "k", "v")
+  i = h.put(m, "nested", d)
+  a = h.newarr()
+  i = h.append(a, h.newstr("one"))
+  i = h.append(a, h.newstr("two"))
+  i = h.append(a, h.newnil())
+  i = h.put(m, "list", a)
+  s = h.newtable()
+  i = h.putstr(s, "transferId", "T-CREXX-1")
+  i = h.putstr(s, "sourceManager", "GRID.MI1")
+  i = h.putstr(s, "sourceQueue", "XMIT")
+  i = h.putstr(s, "sourcePackageId", "PKG-C1")
+  i = h.putstr(s, "destinationManager", "GRID.MU-LON")
+  i = h.putstr(s, "destinationQueue", "INBOX")
+  i = h.put(s, "payload", m)
+  i = h.put(s, "headers", h.newtable())
+  i = h.putstr(s, "priority", "0")
+  i = h.putstr(s, "persistent", "0")
+  i = h.putstr(s, "securityDomain", "GRID")
+  i = h.putstr(s, "routingKey", "")
+  i = h.putstr(s, "correlationId", "")
+  i = h.putstr(s, "replyTo", "")
+  i = h.putstr(s, "expiryTick", "0")
+  i = h.putstr(s, "createdAt", "2026-12-17T18:00:00.000000")
+  e = h.newpersist("queue.fabric.transmission-envelope/1", s)
+  out = h.encode(e)
+  w = writebinary(args[2], out as .binary)
+  say "wrote" length(out) "bytes"
+  return 0
