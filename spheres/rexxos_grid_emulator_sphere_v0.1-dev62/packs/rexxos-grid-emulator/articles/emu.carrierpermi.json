@@ -1,0 +1,60 @@
+{
+ "kind": "article",
+ "id": "emu.carrierpermi",
+ "sphere": "rexxos-grid-emulator",
+ "version": "0.1-dev62",
+ "title": "dev58: a carrier per MI; the MU listens on each carrier its MIs use and forwards between them",
+ "section": "model",
+ "summary": "Architecture Tom Dyer, 18 Dec 2026 (\"the MU can handle the redirection between MI ... so so long as the MU can do the porting, we can deal with a per MI carrier\"; \"the MU has to deal with forwarding traffic anyway\"). Coding: Claude (Opus 5.5), grid chat; the carriers themselves (Queue Fabric) ChatGPT. Until dev57 the carrier was grid-wide (GRID_QF_CARRIER), so a cREXX MI on XTP and the NetRexx MI on TCP could not share a grid. Scenario syntax: MI MI3 MU-NYC carrier=tcp, MI MI4 MU-SJC runner=netrexx carrier=tcp. Each MU starts one Queue Fabric listener per carrier its MIs use (the grid carrier at its usual directory, another at carrier.C, logged \"Queue Fabric listener up for MI3 (TCP)\"); the MI process gets GRID_QF_CARRIER=C in its own environment and the MU-PORT of that carrier's listener; SPAWN says \"(carrier tcp)\". The MU sends to each MI on that MI's carrier (GridEmulator qfFor, miCarrier); traffic between MIs on different carriers goes through the MU as all traffic does. Values: tcp and xtp-udp, only while the grid carrier is one of those; anything else is refused before the grid starts (\"carrier=pigeon is not tcp or xtp-udp\"). GridQf, GridQfLane, GridSpawn 0.1-dev58. examples/carriers.scn: MI1, MI2 on XTP, MI3 on TCP, MI4 on TCP through runner=shim, the live killed, a TCP MI killed and revived. On Autobuild (ooRexx 5.3.0-beta-17d0d8c) carriers.scn PASSES: 14 of 14 expectations. In the grid chat's workspace (ooRexx 5.3.0 r0, built 23 Nov 2026) every TCP handshake is refused (TRANSPORT_REJECTED SOCKET_WRITE_FAILED): Queue Fabric v0.9-dev7..dev11 writeAll reads StreamSocket~charOut's result as characters NOT written, and that build returns characters WRITTEN (charOut(\"HELLO WORLD\") returned 11, the peer received 11); reported to ChatGPT as REQ-00012785. So run_tests.sh reports carriers.scn BLOCKED when, and only when, it fails with that signature; any other failure fails the suite. Superseded in dev61 (emu.qfdev13): Queue Fabric dev13 fixes it and the BLOCKED rule is gone.",
+ "authority": "architecture Tom Dyer (9 Dec 2026: MI emulators under an MU emulator, a grid emulator, MU control sockets, a KILL command, faults on the upstream; WHERE and WHAT IP is irrelevant); coding and writing Claude (Opus 5.5), grid chat; JOB ERROR, MI ERROR, StepJob, heartbeat.scn and unit_jobs by Claude (Opus 5.5), Cornerman chat",
+ "invariants": [
+  "The MU listens on every carrier its MIs use",
+  "An MI is told only its own carrier and port",
+  "An unknown carrier is refused before anything starts",
+  "carriers.scn is BLOCKED only by the SOCKET_WRITE_FAILED signature, never otherwise"
+ ],
+ "procedure": [
+  "bin/grid-emulator examples/carriers.scn"
+ ],
+ "provenance": [
+  {
+   "artifact": "packages/rexxos_grid_emulator_v0.1-dev62/src/GridProcess.cls",
+   "sha256": "64051cb57dda553d610fb45192e5ab27fea5d76353551ab26a5325d38aa869a3",
+   "claim": "GridQf carrierOf, GridQfLane, GridSpawn env"
+  },
+  {
+   "artifact": "packages/rexxos_grid_emulator_v0.1-dev62/src/GridEmulator.cls",
+   "sha256": "a108c2aae0d6409559abcd2fc01acb518c315e37cae3a36c928b075542192146",
+   "claim": "muListen, qfFor, miCarrier, spawn, forward"
+  },
+  {
+   "artifact": "packages/rexxos_grid_emulator_v0.1-dev62/bin/grid-emulator.rex",
+   "sha256": "6c11dccd73158afd15ca58b101295974ce0070f178b9041a75e99937d57d9136",
+   "claim": "MI options runner= and carrier="
+  },
+  {
+   "artifact": "packages/rexxos_grid_emulator_v0.1-dev62/examples/carriers.scn",
+   "sha256": "2a9d89ea7b9d23381379c28de26186d9752d94d4d83a61632439998bc3042684",
+   "claim": "the scenario"
+  },
+  {
+   "artifact": "packages/rexxos_grid_emulator_v0.1-dev62/tests/run_tests.sh",
+   "sha256": "7e0496544f8ef7e3e9656cf5e0142a4bb7c68a618ff998212c1f9ec4fe4e460a",
+   "claim": "the BLOCKED rule and the refusal test"
+  },
+  {
+   "artifact": "packages/rexxos_grid_emulator_v0.1-dev62/README.md",
+   "sha256": "e0be1c3f768a39a068334634279a715902a67a11dc1fc120674d1f470bec1582",
+   "claim": "dev58 section"
+  }
+ ],
+ "related": [
+  "emu.runner",
+  "emu.processes",
+  "emu.xtpqf"
+ ],
+ "qualification_boundaries": {
+  "status": "dev58 Autobuild PASS 20261218T154404Z-baff9a2baa62-ede27e5b; carriers.scn PASS there; carried in dev62 Autobuild PASS 20261219T174010Z-fdfc15a3b99a-09939640 (submission 20261219T173759Z-CLAUDE-grid-emulator-dev62-diag-360718)",
+  "field": "sandbox only: one ooRexx process, threads per MI"
+ }
+}

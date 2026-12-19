@@ -1,0 +1,49 @@
+{
+ "kind": "article",
+ "id": "emu.bank",
+ "sphere": "rexxos-grid-emulator",
+ "version": "0.1-dev62",
+ "title": "dev35: a \u00b5MI is a real QEMU guest, the job through the DOWN/UP banks",
+ "section": "model",
+ "summary": "Architecture Tom Dyer. Guest: ChatGPT's genuine native ooRexx, the pinned Standard 16/40 bundle (Codex's build of ChatGPT's dev38 candidate, archive aa543a93..., guest.elf b16596fd...). Commissioning bank layout ChatGPT's (UMIBNK01 boot, UMIBRD01 readiness, run header with sequence last, UMIWIRE1 envelope, frame in bulk with final a5, flag 0); not production ABI 2. qemu-umi and \u00b5MI BIOS 3 Muse. Parent coding Claude (Opus 5.5). GRID_UMI_GUEST=bank: UmiNativeHost shares the UMIIN001/UMIOUT01 codec with dev34's stdio transport. GRID_UMI_BANK_BUNDLE (four files pinned), GRID_UMI_QEMU (SHA-256 recorded), GRID_UMI_ACCEL tcg|kvm explicit, GRID_UMI_BOOT kernel (preload-jump.elf) or rom (BIOS 3 pinned 724353a4...). Per invocation: fresh sparse banks and identity, QEMU in its own process group, main RAM the template share=off readonly=on, DOWN rom=on at 0x100000000, UP at 0x101000000; DOWN read back before the sequence word; UP read once after QEMU exits 33 (header this invocation's, envelope 64 B to 8 MiB), then judged as hostile input. Other exits CRASHED with QEMU's last line; exit 33 without readiness refused; deadline kills the group. No KVM fallback to TCG. The suite runs the bank tests when the bundle is named, SKIP with the reason otherwise (the bundle is not yet published).",
+ "authority": "architecture Tom Dyer (9 Dec 2026: MI emulators under an MU emulator, a grid emulator, MU control sockets, a KILL command, faults on the upstream; WHERE and WHAT IP is irrelevant); coding and writing Claude (Opus 5.5), grid chat; JOB ERROR, MI ERROR, StepJob, heartbeat.scn and unit_jobs by Claude (Opus 5.5), Cornerman chat",
+ "invariants": [
+  "A \u00b5MI can be a real VM per invocation today",
+  "The parent code is the bank code",
+  "Nothing falls back"
+ ],
+ "procedure": [
+  "GRID_UMI_GUEST=bank ... tests/unit_umi_bank.rex WORK",
+  "GRID_UMI_GUEST=bank ... bin/grid-emulator examples/umi_bank.scn"
+ ],
+ "provenance": [
+  {
+   "artifact": "packages/rexxos_grid_emulator_v0.1-dev62/src/UmiNativeHost.cls",
+   "sha256": "f970a68ed343e4cbe8aa369c24fd7202e02a5f19273a018911669b23b1a1f0e7",
+   "claim": "bankConfig, bankExchange"
+  },
+  {
+   "artifact": "packages/rexxos_grid_emulator_v0.1-dev62/tests/unit_umi_bank.rex",
+   "sha256": "16d816adc0c4098e2a260c6980991c2dd5eafc35807db9c2621387bb358b763a",
+   "claim": "11 checks, three fake QEMUs"
+  },
+  {
+   "artifact": "packages/rexxos_grid_emulator_v0.1-dev62/examples/umi_bank.scn",
+   "sha256": "9b70ef2fe98b318149e17c2ddb82f94cc90d24693095b7676b67f1a80dc66d56",
+   "claim": "waves of real QEMU guests, live killed"
+  },
+  {
+   "artifact": "packages/rexxos_grid_emulator_v0.1-dev62/README.md",
+   "sha256": "e0be1c3f768a39a068334634279a715902a67a11dc1fc120674d1f470bec1582",
+   "claim": "dev35 section"
+  }
+ ],
+ "related": [
+  "emu.native",
+  "emu.umijobs"
+ ],
+ "qualification_boundaries": {
+  "status": "dev35 Autobuild PASS 20261215T192809Z-10003b7b1cce-5d46bbda; carried in dev62 Autobuild PASS 20261219T174010Z-fdfc15a3b99a-09939640 (submission 20261219T173759Z-CLAUDE-grid-emulator-dev62-diag-360718)",
+  "field": "sandbox only: one ooRexx process, threads per MI"
+ }
+}
