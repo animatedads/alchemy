@@ -1,0 +1,19 @@
+/* Cornerman Teach Library. Coding: Claude (Opus 5.5), 19 Dec 2026. */
+body { margin: 0; font: 14px system-ui, sans-serif; background: #f6f6f4; color: #222; }
+header { display: flex; gap: 14px; align-items: center; padding: 8px 12px; background: #20242a; color: #eee; }
+header #status { color: #9c9; }
+main { display: grid; grid-template-columns: minmax(380px, 1fr) minmax(380px, 1.3fr); gap: 16px; padding: 12px; }
+table { border-collapse: collapse; width: 100%; background: #fff; }
+th, td { text-align: left; padding: 5px 8px; border-bottom: 1px solid #ddd; }
+tbody tr { cursor: pointer; }
+tbody tr:hover, tbody tr.sel { background: #eef3fb; }
+section { background: #fff; padding: 10px 14px; border: 1px solid #ddd; border-radius: 6px; }
+label { display: block; margin: 6px 0; }
+input, select { font: inherit; padding: 3px 6px; min-width: 60%; }
+ol li { margin: 6px 0; padding: 4px; border-left: 3px solid #ccc; }
+ol li.secret { border-left-color: #b33; }
+ol li.confirm { border-left-color: #c80; }
+.cls { font-weight: 600; }
+.hint { color: #666; font-size: 12px; white-space: pre-wrap; }
+.actions { margin-top: 12px; display: flex; gap: 8px; flex-wrap: wrap; }
+.state-SEALED { color: #171; font-weight: 600; } .state-REFUSED, .state-CONFLICT { color: #b22; font-weight: 600; }
