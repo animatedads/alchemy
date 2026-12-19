@@ -1,0 +1,450 @@
+{
+  "spec": "1.0",
+  "module": "PyLists",
+  "description": "Python module converted into a Plan42 program specification.",
+  "source": {
+    "language": "python3",
+    "filename": "tests/frontend/py_lists.py",
+    "sha256": "fe04024d5184f4304ffa3089c7ed574a105797f14e4464e937e9d3733c6460c2",
+    "conversion": "structural where possible; python impl fallback where required"
+  },
+  "nodes": [
+    {
+      "op": "routine",
+      "name": "squares_of",
+      "business_purpose": "Python function `squares_of` converted to a Plan42 routine.",
+      "params": [
+        "n"
+      ],
+      "body": [
+        {
+          "op": "declare",
+          "name": "squares",
+          "target": "squares",
+          "value": {
+            "op": "literal",
+            "value": []
+          },
+          "expr": {
+            "op": "literal",
+            "value": []
+          },
+          "python_location": {
+            "lineno": 4,
+            "col_offset": 4,
+            "end_lineno": 4,
+            "end_col_offset": 16
+          }
+        },
+        {
+          "op": "for_range",
+          "var": "x",
+          "from": {
+            "op": "literal",
+            "value": 0
+          },
+          "to": "n",
+          "body": [
+            {
+              "op": "expr",
+              "expr": {
+                "op": "method",
+                "obj": "squares",
+                "on": "squares",
+                "name": "append",
+                "args": [
+                  {
+                    "op": "mul",
+                    "left": "x",
+                    "right": "x"
+                  }
+                ]
+              },
+              "python_location": {
+                "lineno": 6,
+                "col_offset": 8,
+                "end_lineno": 6,
+                "end_col_offset": 29
+              }
+            }
+          ],
+          "python_location": {
+            "lineno": 5,
+            "col_offset": 4,
+            "end_lineno": 6,
+            "end_col_offset": 29
+          }
+        },
+        {
+          "op": "return",
+          "expr": "squares",
+          "value": "squares",
+          "python_location": {
+            "lineno": 7,
+            "col_offset": 4,
+            "end_lineno": 7,
+            "end_col_offset": 18
+          }
+        }
+      ],
+      "python": {
+        "async": false,
+        "decorators": [],
+        "returns": null,
+        "signature": "def squares_of(n)"
+      },
+      "python_location": {
+        "lineno": 3,
+        "col_offset": 0,
+        "end_lineno": 7,
+        "end_col_offset": 18
+      }
+    },
+    {
+      "op": "routine",
+      "name": "summary",
+      "business_purpose": "Python function `summary` converted to a Plan42 routine.",
+      "params": [
+        "items"
+      ],
+      "body": [
+        {
+          "op": "declare",
+          "name": "first",
+          "target": "first",
+          "value": {
+            "op": "index",
+            "collection": "items",
+            "key": {
+              "op": "literal",
+              "value": 0
+            }
+          },
+          "expr": {
+            "op": "index",
+            "collection": "items",
+            "key": {
+              "op": "literal",
+              "value": 0
+            }
+          },
+          "python_location": {
+            "lineno": 11,
+            "col_offset": 4,
+            "end_lineno": 11,
+            "end_col_offset": 20
+          }
+        },
+        {
+          "op": "declare",
+          "name": "last",
+          "target": "last",
+          "value": {
+            "op": "index",
+            "collection": "items",
+            "key": {
+              "op": "literal",
+              "value": -1
+            }
+          },
+          "expr": {
+            "op": "index",
+            "collection": "items",
+            "key": {
+              "op": "literal",
+              "value": -1
+            }
+          },
+          "python_location": {
+            "lineno": 12,
+            "col_offset": 4,
+            "end_lineno": 12,
+            "end_col_offset": 20
+          }
+        },
+        {
+          "op": "declare",
+          "name": "middle",
+          "target": "middle",
+          "value": {
+            "op": "slice",
+            "obj": "items",
+            "from": {
+              "op": "literal",
+              "value": 1
+            },
+            "to": {
+              "op": "literal",
+              "value": -1
+            }
+          },
+          "expr": {
+            "op": "slice",
+            "obj": "items",
+            "from": {
+              "op": "literal",
+              "value": 1
+            },
+            "to": {
+              "op": "literal",
+              "value": -1
+            }
+          },
+          "python_location": {
+            "lineno": 13,
+            "col_offset": 4,
+            "end_lineno": 13,
+            "end_col_offset": 24
+          }
+        },
+        {
+          "op": "return",
+          "expr": {
+            "op": "format",
+            "template": "{_f1}..{_f2} middle={_f3} count={_f4}",
+            "args": {
+              "_f1": "first",
+              "_f2": "last",
+              "_f3": "middle",
+              "_f4": {
+                "op": "len",
+                "expr": "items"
+              }
+            }
+          },
+          "value": {
+            "op": "format",
+            "template": "{_f1}..{_f2} middle={_f3} count={_f4}",
+            "args": {
+              "_f1": "first",
+              "_f2": "last",
+              "_f3": "middle",
+              "_f4": {
+                "op": "len",
+                "expr": "items"
+              }
+            }
+          },
+          "python_location": {
+            "lineno": 14,
+            "col_offset": 4,
+            "end_lineno": 14,
+            "end_col_offset": 64
+          }
+        }
+      ],
+      "python": {
+        "async": false,
+        "decorators": [],
+        "returns": null,
+        "signature": "def summary(items)"
+      },
+      "python_location": {
+        "lineno": 10,
+        "col_offset": 0,
+        "end_lineno": 14,
+        "end_col_offset": 64
+      }
+    },
+    {
+      "op": "routine",
+      "name": "main",
+      "business_purpose": "Python function `main` converted to a Plan42 routine.",
+      "params": [],
+      "body": [
+        {
+          "op": "declare",
+          "name": "sq",
+          "target": "sq",
+          "value": {
+            "op": "call",
+            "routine": "squares_of",
+            "args": [
+              {
+                "op": "literal",
+                "value": 5
+              }
+            ]
+          },
+          "expr": {
+            "op": "call",
+            "routine": "squares_of",
+            "args": [
+              {
+                "op": "literal",
+                "value": 5
+              }
+            ]
+          },
+          "python_location": {
+            "lineno": 18,
+            "col_offset": 4,
+            "end_lineno": 18,
+            "end_col_offset": 22
+          }
+        },
+        {
+          "op": "output",
+          "expr": "sq",
+          "python_location": {
+            "lineno": 19,
+            "col_offset": 4,
+            "end_lineno": 19,
+            "end_col_offset": 13
+          }
+        },
+        {
+          "op": "output",
+          "expr": {
+            "op": "call",
+            "routine": "summary",
+            "args": [
+              "sq"
+            ]
+          },
+          "python_location": {
+            "lineno": 20,
+            "col_offset": 4,
+            "end_lineno": 20,
+            "end_col_offset": 22
+          }
+        },
+        {
+          "op": "declare",
+          "name": "words",
+          "target": "words",
+          "value": {
+            "op": "literal",
+            "value": [
+              "alpha",
+              "beta"
+            ]
+          },
+          "expr": {
+            "op": "literal",
+            "value": [
+              "alpha",
+              "beta"
+            ]
+          },
+          "python_location": {
+            "lineno": 21,
+            "col_offset": 4,
+            "end_lineno": 21,
+            "end_col_offset": 29
+          }
+        },
+        {
+          "op": "assign",
+          "name": "words[1]",
+          "target": {
+            "op": "index",
+            "collection": "words",
+            "key": {
+              "op": "literal",
+              "value": 1
+            }
+          },
+          "value": {
+            "op": "literal",
+            "value": "gamma"
+          },
+          "expr": {
+            "op": "literal",
+            "value": "gamma"
+          },
+          "python_location": {
+            "lineno": 22,
+            "col_offset": 4,
+            "end_lineno": 22,
+            "end_col_offset": 22
+          }
+        },
+        {
+          "op": "for_each",
+          "var": "w",
+          "item": "w",
+          "in": "words",
+          "iter_expr": "words",
+          "body": [
+            {
+              "op": "output",
+              "expr": "w",
+              "python_location": {
+                "lineno": 24,
+                "col_offset": 8,
+                "end_lineno": 24,
+                "end_col_offset": 16
+              }
+            }
+          ],
+          "python_location": {
+            "lineno": 23,
+            "col_offset": 4,
+            "end_lineno": 24,
+            "end_col_offset": 16
+          }
+        },
+        {
+          "op": "output",
+          "expr": {
+            "op": "in",
+            "item": {
+              "op": "literal",
+              "value": "amm"
+            },
+            "collection": {
+              "op": "literal",
+              "value": "gamma"
+            }
+          },
+          "python_location": {
+            "lineno": 25,
+            "col_offset": 4,
+            "end_lineno": 25,
+            "end_col_offset": 27
+          }
+        },
+        {
+          "op": "output",
+          "expr": {
+            "op": "slice",
+            "obj": {
+              "op": "literal",
+              "value": "cat"
+            },
+            "from": {
+              "op": "literal",
+              "value": 1
+            }
+          },
+          "python_location": {
+            "lineno": 26,
+            "col_offset": 4,
+            "end_lineno": 26,
+            "end_col_offset": 20
+          }
+        }
+      ],
+      "python": {
+        "async": false,
+        "decorators": [],
+        "returns": null,
+        "signature": "def main()"
+      },
+      "python_location": {
+        "lineno": 17,
+        "col_offset": 0,
+        "end_lineno": 26,
+        "end_col_offset": 20
+      }
+    }
+  ],
+  "conversion_stats": {
+    "structural_nodes": 20,
+    "impl_blocks": 0,
+    "unsupported_statements": 0,
+    "unsupported_expressions": 0,
+    "warnings": []
+  }
+}
