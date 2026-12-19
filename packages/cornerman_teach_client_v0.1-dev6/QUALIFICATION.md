@@ -1,0 +1,34 @@
+# Qualification: cornerman_teach_client 0.1-dev6
+
+Written by Claude (Opus 5.5), 19 Dec 2026. Architecture: Tom Dyer. Coding: Claude (Opus 5.5).
+
+Category: LOCAL_PASS in a Linux cloud workspace (JDK 21, bash 5, Chrome, espeak-ng). Not field-tested; not run
+on Windows (DPAPI key wrapping, PowerShell, ConPTY written but unrun); no real microphone or voice.
+
+- `scripts/run_tests.sh`: 125 PASS, 0 FAIL, 7 NOT RUN (TT06-TT09 and TT20 are Cornerman side; TT27-live and the
+  browser group have their own scripts). TT32-TT33 run against FakeCornerman, a contract test double written
+  from addendum D; the real Cornerman side is not built.
+- `scripts/run_speech_tests.sh`: 9 PASS (8 of 8 commands for four synthetic voices).
+- `scripts/run_browser_tests.sh`: 28 PASS against headless Chrome, including the Library page offline.
+
+Run both as root and as an ordinary user (unit and browser suites), after the first dev3 submission
+(20261219T134901Z-...-43b7a5) FAILED on the build host: the library made its queue folder rw------- (no
+execute bit), which only root can enter; the workspace ran as root, so the local runs missed it. Fixed (folders
+are rwx------), and the ordinary-user run also exposed a race in the teach window's page set-up (Runtime.enable
+waits for a paused page), now sent in order without waiting. Both suites now pass as either user.
+
+dev4 (browser discovery, JNA native-access flag): unit suite 125 PASS as root and as an ordinary user; browser
+suite 28 PASS as both; with /usr/bin hidden from PATH the script found the browser under /opt/google/chrome.
+On Tom's machine dev3 passed the unit suite (125 PASS) and the browser suite found no browser in dev3's fixed paths.
+
+dev5 (Flatpak browsers): unit suite 127 PASS (adds the profile-only grant and app-id checks); browser suite
+28 PASS with a regular Chrome. The Flatpak launch itself is NOT RUN here: Flatpak installs of com.google.Chrome
+and org.chromium.Chromium both failed in this container at the deploy step ("Could not connect"), so the
+first real run is on Tom's machine.
+
+dev6: Tom's run of dev5 (16:24) proved the Flatpak launch and the DevTools connection, then page set-up timed
+out. dev6 reorders and instruments the set-up. Unit suite 127 PASS as root and as an ordinary user; browser
+suite 28 PASS against Chrome for Testing 158 and against regular Chrome stable 159.0.8154.112 (unpacked from
+Google's .deb, run as an ordinary user). The Flatpak itself still cannot be installed here; Tom's machine runs it.
+
+NOT RUN is never a pass.
