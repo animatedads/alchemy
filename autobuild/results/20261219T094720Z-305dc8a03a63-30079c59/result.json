@@ -1,0 +1,1082 @@
+{
+  "artifact_path": "autobuild/artifacts/oorexx_queue_fabric/0.9-dev13/305dc8a03a63c4a1c4ac9c2994f5642653ebf6f614608d122121127e5b0639a7.zip",
+  "package": {
+    "kind": "oorexx",
+    "name": "oorexx_queue_fabric",
+    "version": "0.9-dev13"
+  },
+  "published_tree": "packages/oorexx_queue_fabric_v0.9-dev13",
+  "run": {
+    "elapsed_ms": 167581.746,
+    "ended_at": "2026-12-19T09:50:08.025Z",
+    "started_at": "2026-12-19T09:47:20.443Z"
+  },
+  "run_id": "20261219T094720Z-305dc8a03a63-30079c59",
+  "runner": {
+    "started_at": "2026-12-17T13:53:11.857Z",
+    "started_ns": 1797515591857742641
+  },
+  "schema": "alchemy.autobuild.result/0.5",
+  "source": {
+    "arrival_ns": null,
+    "ctime_ns": null,
+    "filename": null,
+    "kind": "git-branch",
+    "mtime_ns": null,
+    "sha256": "305dc8a03a63c4a1c4ac9c2994f5642653ebf6f614608d122121127e5b0639a7",
+    "size": 306284,
+    "source_branch": "autobuild-submit/20261219T095000Z-CHATGPT-queue-fabric-dev13-19a004",
+    "source_commit": "d97dec68a933292676f22401534e2e1d01e9e332",
+    "source_path": "autobuild/inbox/20261219T095000Z-CHATGPT-queue-fabric-dev13-19a004/package",
+    "source_ref": "refs/remotes/origin/autobuild-submit/20261219T095000Z-CHATGPT-queue-fabric-dev13-19a004",
+    "submission_id": "20261219T095000Z-CHATGPT-queue-fabric-dev13-19a004",
+    "tree_sha256": "305dc8a03a63c4a1c4ac9c2994f5642653ebf6f614608d122121127e5b0639a7"
+  },
+  "status": "PASS",
+  "tests": [
+    {
+      "argv": [
+        "sha256sum",
+        "-c",
+        "MANIFEST.sha256"
+      ],
+      "elapsed_ms": 6.914,
+      "ended_at": "2026-12-19T09:47:20.487Z",
+      "environment": {
+        "ALCHEMY_OBJECTS_SRC": "/home/hc3/alchemy-autobuild/repo/packages/alchemy_objects_v0.8/src",
+        "ALCHEMY_PACKAGE_ROOT": "/home/hc3/alchemy-autobuild/staging/run-75nfzzpg",
+        "ALCHEMY_REPO_ROOT": "/home/hc3/alchemy-autobuild/repo",
+        "CRYPTO_SRC": "/home/hc3/alchemy-autobuild/repo/packages/oorexx_crypto_v0.8.6/src",
+        "LD_LIBRARY_PATH": "/home/hc3/alchemy-autobuild/repo/packages/oorexx_foreign_runtime_v0.22.6/build:/home/hc3/alchemy-autobuild/repo/packages/oorexx_crypto_v0.8.6/native",
+        "NOSQL_SRC": "/home/hc3/alchemy-autobuild/repo/packages/nosqlserver_v0.92-dev1/src",
+        "PATH": "/opt/oorexx-5.3.0-beta-17d0d8c/bin:/usr/local/sbin:/usr/local/bin:/usr/sbin:/usr/bin",
+        "QF_CRYPTO_FOREIGN_BRIDGE": "/home/hc3/alchemy-autobuild/repo/packages/oorexx_crypto_v0.8.6/native/openssl_direct.bridge.json",
+        "QF_V082_SRC": "/home/hc3/alchemy-autobuild/staging/run-75nfzzpg/tests/compat-v082/src",
+        "REXX_PATH": "/home/hc3/alchemy-autobuild/staging/run-75nfzzpg/src:/home/hc3/alchemy-autobuild/repo/packages/oorexx_crypto_v0.8.6/src:/home/hc3/alchemy-autobuild/repo/packages/nosqlserver_v0.92-dev1/src:/home/hc3/alchemy-autobuild/repo/packages/runtime_registry_v0.14/src:/home/hc3/alchemy-autobuild/repo/packages/alchemy_objects_v0.8/src:/home/hc3/alchemy-autobuild/repo/packages/oorexx_work_load_units_v0.12/src:/home/hc3/alchemy-autobuild/repo/packages/runtime_reference_v0.4/src:/home/hc3/alchemy-autobuild/repo/packages/oorexx_foreign_runtime_v0.22.6/rexx:/home/hc3/alchemy-autobuild/repo/packages/oorexx_queue_fabric_socket_deadline_v0.1-dev1/src",
+        "RUNTIME_REGISTRY_SRC": "/home/hc3/alchemy-autobuild/repo/packages/runtime_registry_v0.14/src",
+        "WLU_SRC": "/home/hc3/alchemy-autobuild/repo/packages/oorexx_work_load_units_v0.12/src"
+      },
+      "name": "manifest",
+      "returncode": 0,
+      "started_at": "2026-12-19T09:47:20.480Z",
+      "status": "PASS",
+      "stderr_path": "autobuild/results/20261219T094720Z-305dc8a03a63-30079c59/logs/01-manifest.stderr.txt",
+      "stdout_path": "autobuild/results/20261219T094720Z-305dc8a03a63-30079c59/logs/01-manifest.stdout.txt",
+      "timed_out": false
+    },
+    {
+      "argv": [
+        "bash",
+        "run_tests.sh",
+        "style"
+      ],
+      "elapsed_ms": 35.173,
+      "ended_at": "2026-12-19T09:47:20.522Z",
+      "environment": {
+        "ALCHEMY_OBJECTS_SRC": "/home/hc3/alchemy-autobuild/repo/packages/alchemy_objects_v0.8/src",
+        "ALCHEMY_PACKAGE_ROOT": "/home/hc3/alchemy-autobuild/staging/run-75nfzzpg",
+        "ALCHEMY_REPO_ROOT": "/home/hc3/alchemy-autobuild/repo",
+        "CRYPTO_SRC": "/home/hc3/alchemy-autobuild/repo/packages/oorexx_crypto_v0.8.6/src",
+        "LD_LIBRARY_PATH": "/home/hc3/alchemy-autobuild/repo/packages/oorexx_foreign_runtime_v0.22.6/build:/home/hc3/alchemy-autobuild/repo/packages/oorexx_crypto_v0.8.6/native",
+        "NOSQL_SRC": "/home/hc3/alchemy-autobuild/repo/packages/nosqlserver_v0.92-dev1/src",
+        "PATH": "/opt/oorexx-5.3.0-beta-17d0d8c/bin:/usr/local/sbin:/usr/local/bin:/usr/sbin:/usr/bin",
+        "QF_CRYPTO_FOREIGN_BRIDGE": "/home/hc3/alchemy-autobuild/repo/packages/oorexx_crypto_v0.8.6/native/openssl_direct.bridge.json",
+        "QF_V082_SRC": "/home/hc3/alchemy-autobuild/staging/run-75nfzzpg/tests/compat-v082/src",
+        "REXX_PATH": "/home/hc3/alchemy-autobuild/staging/run-75nfzzpg/src:/home/hc3/alchemy-autobuild/repo/packages/oorexx_crypto_v0.8.6/src:/home/hc3/alchemy-autobuild/repo/packages/nosqlserver_v0.92-dev1/src:/home/hc3/alchemy-autobuild/repo/packages/runtime_registry_v0.14/src:/home/hc3/alchemy-autobuild/repo/packages/alchemy_objects_v0.8/src:/home/hc3/alchemy-autobuild/repo/packages/oorexx_work_load_units_v0.12/src:/home/hc3/alchemy-autobuild/repo/packages/runtime_reference_v0.4/src:/home/hc3/alchemy-autobuild/repo/packages/oorexx_foreign_runtime_v0.22.6/rexx:/home/hc3/alchemy-autobuild/repo/packages/oorexx_queue_fabric_socket_deadline_v0.1-dev1/src",
+        "RUNTIME_REGISTRY_SRC": "/home/hc3/alchemy-autobuild/repo/packages/runtime_registry_v0.14/src",
+        "WLU_SRC": "/home/hc3/alchemy-autobuild/repo/packages/oorexx_work_load_units_v0.12/src"
+      },
+      "name": "style",
+      "returncode": 0,
+      "started_at": "2026-12-19T09:47:20.487Z",
+      "status": "PASS",
+      "stderr_path": "autobuild/results/20261219T094720Z-305dc8a03a63-30079c59/logs/02-style.stderr.txt",
+      "stdout_path": "autobuild/results/20261219T094720Z-305dc8a03a63-30079c59/logs/02-style.stdout.txt",
+      "timed_out": false
+    },
+    {
+      "argv": [
+        "bash",
+        "run_tests.sh",
+        "compile"
+      ],
+      "elapsed_ms": 200.762,
+      "ended_at": "2026-12-19T09:47:20.724Z",
+      "environment": {
+        "ALCHEMY_OBJECTS_SRC": "/home/hc3/alchemy-autobuild/repo/packages/alchemy_objects_v0.8/src",
+        "ALCHEMY_PACKAGE_ROOT": "/home/hc3/alchemy-autobuild/staging/run-75nfzzpg",
+        "ALCHEMY_REPO_ROOT": "/home/hc3/alchemy-autobuild/repo",
+        "CRYPTO_SRC": "/home/hc3/alchemy-autobuild/repo/packages/oorexx_crypto_v0.8.6/src",
+        "LD_LIBRARY_PATH": "/home/hc3/alchemy-autobuild/repo/packages/oorexx_foreign_runtime_v0.22.6/build:/home/hc3/alchemy-autobuild/repo/packages/oorexx_crypto_v0.8.6/native",
+        "NOSQL_SRC": "/home/hc3/alchemy-autobuild/repo/packages/nosqlserver_v0.92-dev1/src",
+        "PATH": "/opt/oorexx-5.3.0-beta-17d0d8c/bin:/usr/local/sbin:/usr/local/bin:/usr/sbin:/usr/bin",
+        "QF_CRYPTO_FOREIGN_BRIDGE": "/home/hc3/alchemy-autobuild/repo/packages/oorexx_crypto_v0.8.6/native/openssl_direct.bridge.json",
+        "QF_V082_SRC": "/home/hc3/alchemy-autobuild/staging/run-75nfzzpg/tests/compat-v082/src",
+        "REXX_PATH": "/home/hc3/alchemy-autobuild/staging/run-75nfzzpg/src:/home/hc3/alchemy-autobuild/repo/packages/oorexx_crypto_v0.8.6/src:/home/hc3/alchemy-autobuild/repo/packages/nosqlserver_v0.92-dev1/src:/home/hc3/alchemy-autobuild/repo/packages/runtime_registry_v0.14/src:/home/hc3/alchemy-autobuild/repo/packages/alchemy_objects_v0.8/src:/home/hc3/alchemy-autobuild/repo/packages/oorexx_work_load_units_v0.12/src:/home/hc3/alchemy-autobuild/repo/packages/runtime_reference_v0.4/src:/home/hc3/alchemy-autobuild/repo/packages/oorexx_foreign_runtime_v0.22.6/rexx:/home/hc3/alchemy-autobuild/repo/packages/oorexx_queue_fabric_socket_deadline_v0.1-dev1/src",
+        "RUNTIME_REGISTRY_SRC": "/home/hc3/alchemy-autobuild/repo/packages/runtime_registry_v0.14/src",
+        "WLU_SRC": "/home/hc3/alchemy-autobuild/repo/packages/oorexx_work_load_units_v0.12/src"
+      },
+      "name": "compile",
+      "returncode": 0,
+      "started_at": "2026-12-19T09:47:20.523Z",
+      "status": "PASS",
+      "stderr_path": "autobuild/results/20261219T094720Z-305dc8a03a63-30079c59/logs/03-compile.stderr.txt",
+      "stdout_path": "autobuild/results/20261219T094720Z-305dc8a03a63-30079c59/logs/03-compile.stdout.txt",
+      "timed_out": false
+    },
+    {
+      "argv": [
+        "bash",
+        "tests/run_mi_retention.sh"
+      ],
+      "elapsed_ms": 19373.644,
+      "ended_at": "2026-12-19T09:47:40.098Z",
+      "environment": {
+        "ALCHEMY_OBJECTS_SRC": "/home/hc3/alchemy-autobuild/repo/packages/alchemy_objects_v0.8/src",
+        "ALCHEMY_PACKAGE_ROOT": "/home/hc3/alchemy-autobuild/staging/run-75nfzzpg",
+        "ALCHEMY_REPO_ROOT": "/home/hc3/alchemy-autobuild/repo",
+        "CRYPTO_SRC": "/home/hc3/alchemy-autobuild/repo/packages/oorexx_crypto_v0.8.6/src",
+        "LD_LIBRARY_PATH": "/home/hc3/alchemy-autobuild/repo/packages/oorexx_foreign_runtime_v0.22.6/build:/home/hc3/alchemy-autobuild/repo/packages/oorexx_crypto_v0.8.6/native",
+        "NOSQL_SRC": "/home/hc3/alchemy-autobuild/repo/packages/nosqlserver_v0.92-dev1/src",
+        "PATH": "/opt/oorexx-5.3.0-beta-17d0d8c/bin:/usr/local/sbin:/usr/local/bin:/usr/sbin:/usr/bin",
+        "QF_CRYPTO_FOREIGN_BRIDGE": "/home/hc3/alchemy-autobuild/repo/packages/oorexx_crypto_v0.8.6/native/openssl_direct.bridge.json",
+        "QF_V082_SRC": "/home/hc3/alchemy-autobuild/staging/run-75nfzzpg/tests/compat-v082/src",
+        "REXX_PATH": "/home/hc3/alchemy-autobuild/staging/run-75nfzzpg/src:/home/hc3/alchemy-autobuild/repo/packages/oorexx_crypto_v0.8.6/src:/home/hc3/alchemy-autobuild/repo/packages/nosqlserver_v0.92-dev1/src:/home/hc3/alchemy-autobuild/repo/packages/runtime_registry_v0.14/src:/home/hc3/alchemy-autobuild/repo/packages/alchemy_objects_v0.8/src:/home/hc3/alchemy-autobuild/repo/packages/oorexx_work_load_units_v0.12/src:/home/hc3/alchemy-autobuild/repo/packages/runtime_reference_v0.4/src:/home/hc3/alchemy-autobuild/repo/packages/oorexx_foreign_runtime_v0.22.6/rexx:/home/hc3/alchemy-autobuild/repo/packages/oorexx_queue_fabric_socket_deadline_v0.1-dev1/src",
+        "RUNTIME_REGISTRY_SRC": "/home/hc3/alchemy-autobuild/repo/packages/runtime_registry_v0.14/src",
+        "WLU_SRC": "/home/hc3/alchemy-autobuild/repo/packages/oorexx_work_load_units_v0.12/src"
+      },
+      "name": "mi-retention-no-reset-and-lost-service-result",
+      "returncode": 0,
+      "started_at": "2026-12-19T09:47:20.724Z",
+      "status": "PASS",
+      "stderr_path": "autobuild/results/20261219T094720Z-305dc8a03a63-30079c59/logs/04-mi-retention-no-reset-and-lost-service-result.stderr.txt",
+      "stdout_path": "autobuild/results/20261219T094720Z-305dc8a03a63-30079c59/logs/04-mi-retention-no-reset-and-lost-service-result.stdout.txt",
+      "timed_out": false
+    },
+    {
+      "argv": [
+        "bash",
+        "tests/run_idle_journal.sh"
+      ],
+      "elapsed_ms": 2204.499,
+      "ended_at": "2026-12-19T09:47:42.304Z",
+      "environment": {
+        "ALCHEMY_OBJECTS_SRC": "/home/hc3/alchemy-autobuild/repo/packages/alchemy_objects_v0.8/src",
+        "ALCHEMY_PACKAGE_ROOT": "/home/hc3/alchemy-autobuild/staging/run-75nfzzpg",
+        "ALCHEMY_REPO_ROOT": "/home/hc3/alchemy-autobuild/repo",
+        "CRYPTO_SRC": "/home/hc3/alchemy-autobuild/repo/packages/oorexx_crypto_v0.8.6/src",
+        "LD_LIBRARY_PATH": "/home/hc3/alchemy-autobuild/repo/packages/oorexx_foreign_runtime_v0.22.6/build:/home/hc3/alchemy-autobuild/repo/packages/oorexx_crypto_v0.8.6/native",
+        "NOSQL_SRC": "/home/hc3/alchemy-autobuild/repo/packages/nosqlserver_v0.92-dev1/src",
+        "PATH": "/opt/oorexx-5.3.0-beta-17d0d8c/bin:/usr/local/sbin:/usr/local/bin:/usr/sbin:/usr/bin",
+        "QF_CRYPTO_FOREIGN_BRIDGE": "/home/hc3/alchemy-autobuild/repo/packages/oorexx_crypto_v0.8.6/native/openssl_direct.bridge.json",
+        "QF_V082_SRC": "/home/hc3/alchemy-autobuild/staging/run-75nfzzpg/tests/compat-v082/src",
+        "REXX_PATH": "/home/hc3/alchemy-autobuild/staging/run-75nfzzpg/src:/home/hc3/alchemy-autobuild/repo/packages/oorexx_crypto_v0.8.6/src:/home/hc3/alchemy-autobuild/repo/packages/nosqlserver_v0.92-dev1/src:/home/hc3/alchemy-autobuild/repo/packages/runtime_registry_v0.14/src:/home/hc3/alchemy-autobuild/repo/packages/alchemy_objects_v0.8/src:/home/hc3/alchemy-autobuild/repo/packages/oorexx_work_load_units_v0.12/src:/home/hc3/alchemy-autobuild/repo/packages/runtime_reference_v0.4/src:/home/hc3/alchemy-autobuild/repo/packages/oorexx_foreign_runtime_v0.22.6/rexx:/home/hc3/alchemy-autobuild/repo/packages/oorexx_queue_fabric_socket_deadline_v0.1-dev1/src",
+        "RUNTIME_REGISTRY_SRC": "/home/hc3/alchemy-autobuild/repo/packages/runtime_registry_v0.14/src",
+        "WLU_SRC": "/home/hc3/alchemy-autobuild/repo/packages/oorexx_work_load_units_v0.12/src"
+      },
+      "name": "idle-journal-convergence-and-stream-recovery",
+      "returncode": 0,
+      "started_at": "2026-12-19T09:47:40.099Z",
+      "status": "PASS",
+      "stderr_path": "autobuild/results/20261219T094720Z-305dc8a03a63-30079c59/logs/05-idle-journal-convergence-and-stream-recovery.stderr.txt",
+      "stdout_path": "autobuild/results/20261219T094720Z-305dc8a03a63-30079c59/logs/05-idle-journal-convergence-and-stream-recovery.stdout.txt",
+      "timed_out": false
+    },
+    {
+      "argv": [
+        "bash",
+        "tests/run_checkpoint_dev9.sh"
+      ],
+      "elapsed_ms": 2987.723,
+      "ended_at": "2026-12-19T09:47:45.293Z",
+      "environment": {
+        "ALCHEMY_OBJECTS_SRC": "/home/hc3/alchemy-autobuild/repo/packages/alchemy_objects_v0.8/src",
+        "ALCHEMY_PACKAGE_ROOT": "/home/hc3/alchemy-autobuild/staging/run-75nfzzpg",
+        "ALCHEMY_REPO_ROOT": "/home/hc3/alchemy-autobuild/repo",
+        "CRYPTO_SRC": "/home/hc3/alchemy-autobuild/repo/packages/oorexx_crypto_v0.8.6/src",
+        "LD_LIBRARY_PATH": "/home/hc3/alchemy-autobuild/repo/packages/oorexx_foreign_runtime_v0.22.6/build:/home/hc3/alchemy-autobuild/repo/packages/oorexx_crypto_v0.8.6/native",
+        "NOSQL_SRC": "/home/hc3/alchemy-autobuild/repo/packages/nosqlserver_v0.92-dev1/src",
+        "PATH": "/opt/oorexx-5.3.0-beta-17d0d8c/bin:/usr/local/sbin:/usr/local/bin:/usr/sbin:/usr/bin",
+        "QF_CRYPTO_FOREIGN_BRIDGE": "/home/hc3/alchemy-autobuild/repo/packages/oorexx_crypto_v0.8.6/native/openssl_direct.bridge.json",
+        "QF_V082_SRC": "/home/hc3/alchemy-autobuild/staging/run-75nfzzpg/tests/compat-v082/src",
+        "REXX_PATH": "/home/hc3/alchemy-autobuild/staging/run-75nfzzpg/src:/home/hc3/alchemy-autobuild/repo/packages/oorexx_crypto_v0.8.6/src:/home/hc3/alchemy-autobuild/repo/packages/nosqlserver_v0.92-dev1/src:/home/hc3/alchemy-autobuild/repo/packages/runtime_registry_v0.14/src:/home/hc3/alchemy-autobuild/repo/packages/alchemy_objects_v0.8/src:/home/hc3/alchemy-autobuild/repo/packages/oorexx_work_load_units_v0.12/src:/home/hc3/alchemy-autobuild/repo/packages/runtime_reference_v0.4/src:/home/hc3/alchemy-autobuild/repo/packages/oorexx_foreign_runtime_v0.22.6/rexx:/home/hc3/alchemy-autobuild/repo/packages/oorexx_queue_fabric_socket_deadline_v0.1-dev1/src",
+        "RUNTIME_REGISTRY_SRC": "/home/hc3/alchemy-autobuild/repo/packages/runtime_registry_v0.14/src",
+        "WLU_SRC": "/home/hc3/alchemy-autobuild/repo/packages/oorexx_work_load_units_v0.12/src"
+      },
+      "name": "journal-checkpoint-and-latest-value",
+      "returncode": 0,
+      "started_at": "2026-12-19T09:47:42.305Z",
+      "status": "PASS",
+      "stderr_path": "autobuild/results/20261219T094720Z-305dc8a03a63-30079c59/logs/06-journal-checkpoint-and-latest-value.stderr.txt",
+      "stdout_path": "autobuild/results/20261219T094720Z-305dc8a03a63-30079c59/logs/06-journal-checkpoint-and-latest-value.stdout.txt",
+      "timed_out": false
+    },
+    {
+      "argv": [
+        "bash",
+        "run_tests.sh",
+        "recovery-dev7"
+      ],
+      "elapsed_ms": 425.535,
+      "ended_at": "2026-12-19T09:47:45.719Z",
+      "environment": {
+        "ALCHEMY_OBJECTS_SRC": "/home/hc3/alchemy-autobuild/repo/packages/alchemy_objects_v0.8/src",
+        "ALCHEMY_PACKAGE_ROOT": "/home/hc3/alchemy-autobuild/staging/run-75nfzzpg",
+        "ALCHEMY_REPO_ROOT": "/home/hc3/alchemy-autobuild/repo",
+        "CRYPTO_SRC": "/home/hc3/alchemy-autobuild/repo/packages/oorexx_crypto_v0.8.6/src",
+        "LD_LIBRARY_PATH": "/home/hc3/alchemy-autobuild/repo/packages/oorexx_foreign_runtime_v0.22.6/build:/home/hc3/alchemy-autobuild/repo/packages/oorexx_crypto_v0.8.6/native",
+        "NOSQL_SRC": "/home/hc3/alchemy-autobuild/repo/packages/nosqlserver_v0.92-dev1/src",
+        "PATH": "/opt/oorexx-5.3.0-beta-17d0d8c/bin:/usr/local/sbin:/usr/local/bin:/usr/sbin:/usr/bin",
+        "QF_CRYPTO_FOREIGN_BRIDGE": "/home/hc3/alchemy-autobuild/repo/packages/oorexx_crypto_v0.8.6/native/openssl_direct.bridge.json",
+        "QF_V082_SRC": "/home/hc3/alchemy-autobuild/staging/run-75nfzzpg/tests/compat-v082/src",
+        "REXX_PATH": "/home/hc3/alchemy-autobuild/staging/run-75nfzzpg/src:/home/hc3/alchemy-autobuild/repo/packages/oorexx_crypto_v0.8.6/src:/home/hc3/alchemy-autobuild/repo/packages/nosqlserver_v0.92-dev1/src:/home/hc3/alchemy-autobuild/repo/packages/runtime_registry_v0.14/src:/home/hc3/alchemy-autobuild/repo/packages/alchemy_objects_v0.8/src:/home/hc3/alchemy-autobuild/repo/packages/oorexx_work_load_units_v0.12/src:/home/hc3/alchemy-autobuild/repo/packages/runtime_reference_v0.4/src:/home/hc3/alchemy-autobuild/repo/packages/oorexx_foreign_runtime_v0.22.6/rexx:/home/hc3/alchemy-autobuild/repo/packages/oorexx_queue_fabric_socket_deadline_v0.1-dev1/src",
+        "RUNTIME_REGISTRY_SRC": "/home/hc3/alchemy-autobuild/repo/packages/runtime_registry_v0.14/src",
+        "WLU_SRC": "/home/hc3/alchemy-autobuild/repo/packages/oorexx_work_load_units_v0.12/src"
+      },
+      "name": "estate-dev7-broker-recovery",
+      "returncode": 0,
+      "started_at": "2026-12-19T09:47:45.293Z",
+      "status": "PASS",
+      "stderr_path": "autobuild/results/20261219T094720Z-305dc8a03a63-30079c59/logs/07-estate-dev7-broker-recovery.stderr.txt",
+      "stdout_path": "autobuild/results/20261219T094720Z-305dc8a03a63-30079c59/logs/07-estate-dev7-broker-recovery.stdout.txt",
+      "timed_out": false
+    },
+    {
+      "argv": [
+        "bash",
+        "run_tests.sh",
+        "core"
+      ],
+      "elapsed_ms": 5199.688,
+      "ended_at": "2026-12-19T09:47:50.919Z",
+      "environment": {
+        "ALCHEMY_OBJECTS_SRC": "/home/hc3/alchemy-autobuild/repo/packages/alchemy_objects_v0.8/src",
+        "ALCHEMY_PACKAGE_ROOT": "/home/hc3/alchemy-autobuild/staging/run-75nfzzpg",
+        "ALCHEMY_REPO_ROOT": "/home/hc3/alchemy-autobuild/repo",
+        "CRYPTO_SRC": "/home/hc3/alchemy-autobuild/repo/packages/oorexx_crypto_v0.8.6/src",
+        "LD_LIBRARY_PATH": "/home/hc3/alchemy-autobuild/repo/packages/oorexx_foreign_runtime_v0.22.6/build:/home/hc3/alchemy-autobuild/repo/packages/oorexx_crypto_v0.8.6/native",
+        "NOSQL_SRC": "/home/hc3/alchemy-autobuild/repo/packages/nosqlserver_v0.92-dev1/src",
+        "PATH": "/opt/oorexx-5.3.0-beta-17d0d8c/bin:/usr/local/sbin:/usr/local/bin:/usr/sbin:/usr/bin",
+        "QF_CRYPTO_FOREIGN_BRIDGE": "/home/hc3/alchemy-autobuild/repo/packages/oorexx_crypto_v0.8.6/native/openssl_direct.bridge.json",
+        "QF_V082_SRC": "/home/hc3/alchemy-autobuild/staging/run-75nfzzpg/tests/compat-v082/src",
+        "REXX_PATH": "/home/hc3/alchemy-autobuild/staging/run-75nfzzpg/src:/home/hc3/alchemy-autobuild/repo/packages/oorexx_crypto_v0.8.6/src:/home/hc3/alchemy-autobuild/repo/packages/nosqlserver_v0.92-dev1/src:/home/hc3/alchemy-autobuild/repo/packages/runtime_registry_v0.14/src:/home/hc3/alchemy-autobuild/repo/packages/alchemy_objects_v0.8/src:/home/hc3/alchemy-autobuild/repo/packages/oorexx_work_load_units_v0.12/src:/home/hc3/alchemy-autobuild/repo/packages/runtime_reference_v0.4/src:/home/hc3/alchemy-autobuild/repo/packages/oorexx_foreign_runtime_v0.22.6/rexx:/home/hc3/alchemy-autobuild/repo/packages/oorexx_queue_fabric_socket_deadline_v0.1-dev1/src",
+        "RUNTIME_REGISTRY_SRC": "/home/hc3/alchemy-autobuild/repo/packages/runtime_registry_v0.14/src",
+        "WLU_SRC": "/home/hc3/alchemy-autobuild/repo/packages/oorexx_work_load_units_v0.12/src"
+      },
+      "name": "core",
+      "returncode": 0,
+      "started_at": "2026-12-19T09:47:45.719Z",
+      "status": "PASS",
+      "stderr_path": "autobuild/results/20261219T094720Z-305dc8a03a63-30079c59/logs/08-core.stderr.txt",
+      "stdout_path": "autobuild/results/20261219T094720Z-305dc8a03a63-30079c59/logs/08-core.stdout.txt",
+      "timed_out": false
+    },
+    {
+      "argv": [
+        "bash",
+        "run_tests.sh",
+        "topics"
+      ],
+      "elapsed_ms": 261.46,
+      "ended_at": "2026-12-19T09:47:51.181Z",
+      "environment": {
+        "ALCHEMY_OBJECTS_SRC": "/home/hc3/alchemy-autobuild/repo/packages/alchemy_objects_v0.8/src",
+        "ALCHEMY_PACKAGE_ROOT": "/home/hc3/alchemy-autobuild/staging/run-75nfzzpg",
+        "ALCHEMY_REPO_ROOT": "/home/hc3/alchemy-autobuild/repo",
+        "CRYPTO_SRC": "/home/hc3/alchemy-autobuild/repo/packages/oorexx_crypto_v0.8.6/src",
+        "LD_LIBRARY_PATH": "/home/hc3/alchemy-autobuild/repo/packages/oorexx_foreign_runtime_v0.22.6/build:/home/hc3/alchemy-autobuild/repo/packages/oorexx_crypto_v0.8.6/native",
+        "NOSQL_SRC": "/home/hc3/alchemy-autobuild/repo/packages/nosqlserver_v0.92-dev1/src",
+        "PATH": "/opt/oorexx-5.3.0-beta-17d0d8c/bin:/usr/local/sbin:/usr/local/bin:/usr/sbin:/usr/bin",
+        "QF_CRYPTO_FOREIGN_BRIDGE": "/home/hc3/alchemy-autobuild/repo/packages/oorexx_crypto_v0.8.6/native/openssl_direct.bridge.json",
+        "QF_V082_SRC": "/home/hc3/alchemy-autobuild/staging/run-75nfzzpg/tests/compat-v082/src",
+        "REXX_PATH": "/home/hc3/alchemy-autobuild/staging/run-75nfzzpg/src:/home/hc3/alchemy-autobuild/repo/packages/oorexx_crypto_v0.8.6/src:/home/hc3/alchemy-autobuild/repo/packages/nosqlserver_v0.92-dev1/src:/home/hc3/alchemy-autobuild/repo/packages/runtime_registry_v0.14/src:/home/hc3/alchemy-autobuild/repo/packages/alchemy_objects_v0.8/src:/home/hc3/alchemy-autobuild/repo/packages/oorexx_work_load_units_v0.12/src:/home/hc3/alchemy-autobuild/repo/packages/runtime_reference_v0.4/src:/home/hc3/alchemy-autobuild/repo/packages/oorexx_foreign_runtime_v0.22.6/rexx:/home/hc3/alchemy-autobuild/repo/packages/oorexx_queue_fabric_socket_deadline_v0.1-dev1/src",
+        "RUNTIME_REGISTRY_SRC": "/home/hc3/alchemy-autobuild/repo/packages/runtime_registry_v0.14/src",
+        "WLU_SRC": "/home/hc3/alchemy-autobuild/repo/packages/oorexx_work_load_units_v0.12/src"
+      },
+      "name": "topics",
+      "returncode": 0,
+      "started_at": "2026-12-19T09:47:50.920Z",
+      "status": "PASS",
+      "stderr_path": "autobuild/results/20261219T094720Z-305dc8a03a63-30079c59/logs/09-topics.stderr.txt",
+      "stdout_path": "autobuild/results/20261219T094720Z-305dc8a03a63-30079c59/logs/09-topics.stdout.txt",
+      "timed_out": false
+    },
+    {
+      "argv": [
+        "bash",
+        "run_tests.sh",
+        "distributed-topics"
+      ],
+      "elapsed_ms": 692.418,
+      "ended_at": "2026-12-19T09:47:51.875Z",
+      "environment": {
+        "ALCHEMY_OBJECTS_SRC": "/home/hc3/alchemy-autobuild/repo/packages/alchemy_objects_v0.8/src",
+        "ALCHEMY_PACKAGE_ROOT": "/home/hc3/alchemy-autobuild/staging/run-75nfzzpg",
+        "ALCHEMY_REPO_ROOT": "/home/hc3/alchemy-autobuild/repo",
+        "CRYPTO_SRC": "/home/hc3/alchemy-autobuild/repo/packages/oorexx_crypto_v0.8.6/src",
+        "LD_LIBRARY_PATH": "/home/hc3/alchemy-autobuild/repo/packages/oorexx_foreign_runtime_v0.22.6/build:/home/hc3/alchemy-autobuild/repo/packages/oorexx_crypto_v0.8.6/native",
+        "NOSQL_SRC": "/home/hc3/alchemy-autobuild/repo/packages/nosqlserver_v0.92-dev1/src",
+        "PATH": "/opt/oorexx-5.3.0-beta-17d0d8c/bin:/usr/local/sbin:/usr/local/bin:/usr/sbin:/usr/bin",
+        "QF_CRYPTO_FOREIGN_BRIDGE": "/home/hc3/alchemy-autobuild/repo/packages/oorexx_crypto_v0.8.6/native/openssl_direct.bridge.json",
+        "QF_V082_SRC": "/home/hc3/alchemy-autobuild/staging/run-75nfzzpg/tests/compat-v082/src",
+        "REXX_PATH": "/home/hc3/alchemy-autobuild/staging/run-75nfzzpg/src:/home/hc3/alchemy-autobuild/repo/packages/oorexx_crypto_v0.8.6/src:/home/hc3/alchemy-autobuild/repo/packages/nosqlserver_v0.92-dev1/src:/home/hc3/alchemy-autobuild/repo/packages/runtime_registry_v0.14/src:/home/hc3/alchemy-autobuild/repo/packages/alchemy_objects_v0.8/src:/home/hc3/alchemy-autobuild/repo/packages/oorexx_work_load_units_v0.12/src:/home/hc3/alchemy-autobuild/repo/packages/runtime_reference_v0.4/src:/home/hc3/alchemy-autobuild/repo/packages/oorexx_foreign_runtime_v0.22.6/rexx:/home/hc3/alchemy-autobuild/repo/packages/oorexx_queue_fabric_socket_deadline_v0.1-dev1/src",
+        "RUNTIME_REGISTRY_SRC": "/home/hc3/alchemy-autobuild/repo/packages/runtime_registry_v0.14/src",
+        "WLU_SRC": "/home/hc3/alchemy-autobuild/repo/packages/oorexx_work_load_units_v0.12/src"
+      },
+      "name": "distributed-topics",
+      "returncode": 0,
+      "started_at": "2026-12-19T09:47:51.182Z",
+      "status": "PASS",
+      "stderr_path": "autobuild/results/20261219T094720Z-305dc8a03a63-30079c59/logs/10-distributed-topics.stderr.txt",
+      "stdout_path": "autobuild/results/20261219T094720Z-305dc8a03a63-30079c59/logs/10-distributed-topics.stdout.txt",
+      "timed_out": false
+    },
+    {
+      "argv": [
+        "bash",
+        "run_tests.sh",
+        "transport-core"
+      ],
+      "elapsed_ms": 339.949,
+      "ended_at": "2026-12-19T09:47:52.216Z",
+      "environment": {
+        "ALCHEMY_OBJECTS_SRC": "/home/hc3/alchemy-autobuild/repo/packages/alchemy_objects_v0.8/src",
+        "ALCHEMY_PACKAGE_ROOT": "/home/hc3/alchemy-autobuild/staging/run-75nfzzpg",
+        "ALCHEMY_REPO_ROOT": "/home/hc3/alchemy-autobuild/repo",
+        "CRYPTO_SRC": "/home/hc3/alchemy-autobuild/repo/packages/oorexx_crypto_v0.8.6/src",
+        "LD_LIBRARY_PATH": "/home/hc3/alchemy-autobuild/repo/packages/oorexx_foreign_runtime_v0.22.6/build:/home/hc3/alchemy-autobuild/repo/packages/oorexx_crypto_v0.8.6/native",
+        "NOSQL_SRC": "/home/hc3/alchemy-autobuild/repo/packages/nosqlserver_v0.92-dev1/src",
+        "PATH": "/opt/oorexx-5.3.0-beta-17d0d8c/bin:/usr/local/sbin:/usr/local/bin:/usr/sbin:/usr/bin",
+        "QF_CRYPTO_FOREIGN_BRIDGE": "/home/hc3/alchemy-autobuild/repo/packages/oorexx_crypto_v0.8.6/native/openssl_direct.bridge.json",
+        "QF_V082_SRC": "/home/hc3/alchemy-autobuild/staging/run-75nfzzpg/tests/compat-v082/src",
+        "REXX_PATH": "/home/hc3/alchemy-autobuild/staging/run-75nfzzpg/src:/home/hc3/alchemy-autobuild/repo/packages/oorexx_crypto_v0.8.6/src:/home/hc3/alchemy-autobuild/repo/packages/nosqlserver_v0.92-dev1/src:/home/hc3/alchemy-autobuild/repo/packages/runtime_registry_v0.14/src:/home/hc3/alchemy-autobuild/repo/packages/alchemy_objects_v0.8/src:/home/hc3/alchemy-autobuild/repo/packages/oorexx_work_load_units_v0.12/src:/home/hc3/alchemy-autobuild/repo/packages/runtime_reference_v0.4/src:/home/hc3/alchemy-autobuild/repo/packages/oorexx_foreign_runtime_v0.22.6/rexx:/home/hc3/alchemy-autobuild/repo/packages/oorexx_queue_fabric_socket_deadline_v0.1-dev1/src",
+        "RUNTIME_REGISTRY_SRC": "/home/hc3/alchemy-autobuild/repo/packages/runtime_registry_v0.14/src",
+        "WLU_SRC": "/home/hc3/alchemy-autobuild/repo/packages/oorexx_work_load_units_v0.12/src"
+      },
+      "name": "transport-core",
+      "returncode": 0,
+      "started_at": "2026-12-19T09:47:51.876Z",
+      "status": "PASS",
+      "stderr_path": "autobuild/results/20261219T094720Z-305dc8a03a63-30079c59/logs/11-transport-core.stderr.txt",
+      "stdout_path": "autobuild/results/20261219T094720Z-305dc8a03a63-30079c59/logs/11-transport-core.stdout.txt",
+      "timed_out": false
+    },
+    {
+      "argv": [
+        "bash",
+        "run_tests.sh",
+        "socket-transport"
+      ],
+      "elapsed_ms": 187.566,
+      "ended_at": "2026-12-19T09:47:52.404Z",
+      "environment": {
+        "ALCHEMY_OBJECTS_SRC": "/home/hc3/alchemy-autobuild/repo/packages/alchemy_objects_v0.8/src",
+        "ALCHEMY_PACKAGE_ROOT": "/home/hc3/alchemy-autobuild/staging/run-75nfzzpg",
+        "ALCHEMY_REPO_ROOT": "/home/hc3/alchemy-autobuild/repo",
+        "CRYPTO_SRC": "/home/hc3/alchemy-autobuild/repo/packages/oorexx_crypto_v0.8.6/src",
+        "LD_LIBRARY_PATH": "/home/hc3/alchemy-autobuild/repo/packages/oorexx_foreign_runtime_v0.22.6/build:/home/hc3/alchemy-autobuild/repo/packages/oorexx_crypto_v0.8.6/native",
+        "NOSQL_SRC": "/home/hc3/alchemy-autobuild/repo/packages/nosqlserver_v0.92-dev1/src",
+        "PATH": "/opt/oorexx-5.3.0-beta-17d0d8c/bin:/usr/local/sbin:/usr/local/bin:/usr/sbin:/usr/bin",
+        "QF_CRYPTO_FOREIGN_BRIDGE": "/home/hc3/alchemy-autobuild/repo/packages/oorexx_crypto_v0.8.6/native/openssl_direct.bridge.json",
+        "QF_V082_SRC": "/home/hc3/alchemy-autobuild/staging/run-75nfzzpg/tests/compat-v082/src",
+        "REXX_PATH": "/home/hc3/alchemy-autobuild/staging/run-75nfzzpg/src:/home/hc3/alchemy-autobuild/repo/packages/oorexx_crypto_v0.8.6/src:/home/hc3/alchemy-autobuild/repo/packages/nosqlserver_v0.92-dev1/src:/home/hc3/alchemy-autobuild/repo/packages/runtime_registry_v0.14/src:/home/hc3/alchemy-autobuild/repo/packages/alchemy_objects_v0.8/src:/home/hc3/alchemy-autobuild/repo/packages/oorexx_work_load_units_v0.12/src:/home/hc3/alchemy-autobuild/repo/packages/runtime_reference_v0.4/src:/home/hc3/alchemy-autobuild/repo/packages/oorexx_foreign_runtime_v0.22.6/rexx:/home/hc3/alchemy-autobuild/repo/packages/oorexx_queue_fabric_socket_deadline_v0.1-dev1/src",
+        "RUNTIME_REGISTRY_SRC": "/home/hc3/alchemy-autobuild/repo/packages/runtime_registry_v0.14/src",
+        "WLU_SRC": "/home/hc3/alchemy-autobuild/repo/packages/oorexx_work_load_units_v0.12/src"
+      },
+      "name": "socket-transport",
+      "returncode": 0,
+      "started_at": "2026-12-19T09:47:52.216Z",
+      "status": "PASS",
+      "stderr_path": "autobuild/results/20261219T094720Z-305dc8a03a63-30079c59/logs/12-socket-transport.stderr.txt",
+      "stdout_path": "autobuild/results/20261219T094720Z-305dc8a03a63-30079c59/logs/12-socket-transport.stdout.txt",
+      "timed_out": false
+    },
+    {
+      "argv": [
+        "bash",
+        "run_tests.sh",
+        "socket-security"
+      ],
+      "elapsed_ms": 7912.766,
+      "ended_at": "2026-12-19T09:48:00.317Z",
+      "environment": {
+        "ALCHEMY_OBJECTS_SRC": "/home/hc3/alchemy-autobuild/repo/packages/alchemy_objects_v0.8/src",
+        "ALCHEMY_PACKAGE_ROOT": "/home/hc3/alchemy-autobuild/staging/run-75nfzzpg",
+        "ALCHEMY_REPO_ROOT": "/home/hc3/alchemy-autobuild/repo",
+        "CRYPTO_SRC": "/home/hc3/alchemy-autobuild/repo/packages/oorexx_crypto_v0.8.6/src",
+        "LD_LIBRARY_PATH": "/home/hc3/alchemy-autobuild/repo/packages/oorexx_foreign_runtime_v0.22.6/build:/home/hc3/alchemy-autobuild/repo/packages/oorexx_crypto_v0.8.6/native",
+        "NOSQL_SRC": "/home/hc3/alchemy-autobuild/repo/packages/nosqlserver_v0.92-dev1/src",
+        "PATH": "/opt/oorexx-5.3.0-beta-17d0d8c/bin:/usr/local/sbin:/usr/local/bin:/usr/sbin:/usr/bin",
+        "QF_CRYPTO_FOREIGN_BRIDGE": "/home/hc3/alchemy-autobuild/repo/packages/oorexx_crypto_v0.8.6/native/openssl_direct.bridge.json",
+        "QF_V082_SRC": "/home/hc3/alchemy-autobuild/staging/run-75nfzzpg/tests/compat-v082/src",
+        "REXX_PATH": "/home/hc3/alchemy-autobuild/staging/run-75nfzzpg/src:/home/hc3/alchemy-autobuild/repo/packages/oorexx_crypto_v0.8.6/src:/home/hc3/alchemy-autobuild/repo/packages/nosqlserver_v0.92-dev1/src:/home/hc3/alchemy-autobuild/repo/packages/runtime_registry_v0.14/src:/home/hc3/alchemy-autobuild/repo/packages/alchemy_objects_v0.8/src:/home/hc3/alchemy-autobuild/repo/packages/oorexx_work_load_units_v0.12/src:/home/hc3/alchemy-autobuild/repo/packages/runtime_reference_v0.4/src:/home/hc3/alchemy-autobuild/repo/packages/oorexx_foreign_runtime_v0.22.6/rexx:/home/hc3/alchemy-autobuild/repo/packages/oorexx_queue_fabric_socket_deadline_v0.1-dev1/src",
+        "RUNTIME_REGISTRY_SRC": "/home/hc3/alchemy-autobuild/repo/packages/runtime_registry_v0.14/src",
+        "WLU_SRC": "/home/hc3/alchemy-autobuild/repo/packages/oorexx_work_load_units_v0.12/src"
+      },
+      "name": "socket-security",
+      "returncode": 0,
+      "started_at": "2026-12-19T09:47:52.405Z",
+      "status": "PASS",
+      "stderr_path": "autobuild/results/20261219T094720Z-305dc8a03a63-30079c59/logs/13-socket-security.stderr.txt",
+      "stdout_path": "autobuild/results/20261219T094720Z-305dc8a03a63-30079c59/logs/13-socket-security.stdout.txt",
+      "timed_out": false
+    },
+    {
+      "argv": [
+        "bash",
+        "run_tests.sh",
+        "socket-health"
+      ],
+      "elapsed_ms": 167.425,
+      "ended_at": "2026-12-19T09:48:00.486Z",
+      "environment": {
+        "ALCHEMY_OBJECTS_SRC": "/home/hc3/alchemy-autobuild/repo/packages/alchemy_objects_v0.8/src",
+        "ALCHEMY_PACKAGE_ROOT": "/home/hc3/alchemy-autobuild/staging/run-75nfzzpg",
+        "ALCHEMY_REPO_ROOT": "/home/hc3/alchemy-autobuild/repo",
+        "CRYPTO_SRC": "/home/hc3/alchemy-autobuild/repo/packages/oorexx_crypto_v0.8.6/src",
+        "LD_LIBRARY_PATH": "/home/hc3/alchemy-autobuild/repo/packages/oorexx_foreign_runtime_v0.22.6/build:/home/hc3/alchemy-autobuild/repo/packages/oorexx_crypto_v0.8.6/native",
+        "NOSQL_SRC": "/home/hc3/alchemy-autobuild/repo/packages/nosqlserver_v0.92-dev1/src",
+        "PATH": "/opt/oorexx-5.3.0-beta-17d0d8c/bin:/usr/local/sbin:/usr/local/bin:/usr/sbin:/usr/bin",
+        "QF_CRYPTO_FOREIGN_BRIDGE": "/home/hc3/alchemy-autobuild/repo/packages/oorexx_crypto_v0.8.6/native/openssl_direct.bridge.json",
+        "QF_V082_SRC": "/home/hc3/alchemy-autobuild/staging/run-75nfzzpg/tests/compat-v082/src",
+        "REXX_PATH": "/home/hc3/alchemy-autobuild/staging/run-75nfzzpg/src:/home/hc3/alchemy-autobuild/repo/packages/oorexx_crypto_v0.8.6/src:/home/hc3/alchemy-autobuild/repo/packages/nosqlserver_v0.92-dev1/src:/home/hc3/alchemy-autobuild/repo/packages/runtime_registry_v0.14/src:/home/hc3/alchemy-autobuild/repo/packages/alchemy_objects_v0.8/src:/home/hc3/alchemy-autobuild/repo/packages/oorexx_work_load_units_v0.12/src:/home/hc3/alchemy-autobuild/repo/packages/runtime_reference_v0.4/src:/home/hc3/alchemy-autobuild/repo/packages/oorexx_foreign_runtime_v0.22.6/rexx:/home/hc3/alchemy-autobuild/repo/packages/oorexx_queue_fabric_socket_deadline_v0.1-dev1/src",
+        "RUNTIME_REGISTRY_SRC": "/home/hc3/alchemy-autobuild/repo/packages/runtime_registry_v0.14/src",
+        "WLU_SRC": "/home/hc3/alchemy-autobuild/repo/packages/oorexx_work_load_units_v0.12/src"
+      },
+      "name": "socket-health-failover",
+      "returncode": 0,
+      "started_at": "2026-12-19T09:48:00.319Z",
+      "status": "PASS",
+      "stderr_path": "autobuild/results/20261219T094720Z-305dc8a03a63-30079c59/logs/14-socket-health-failover.stderr.txt",
+      "stdout_path": "autobuild/results/20261219T094720Z-305dc8a03a63-30079c59/logs/14-socket-health-failover.stdout.txt",
+      "timed_out": false
+    },
+    {
+      "argv": [
+        "bash",
+        "run_tests.sh",
+        "service"
+      ],
+      "elapsed_ms": 523.686,
+      "ended_at": "2026-12-19T09:48:01.011Z",
+      "environment": {
+        "ALCHEMY_OBJECTS_SRC": "/home/hc3/alchemy-autobuild/repo/packages/alchemy_objects_v0.8/src",
+        "ALCHEMY_PACKAGE_ROOT": "/home/hc3/alchemy-autobuild/staging/run-75nfzzpg",
+        "ALCHEMY_REPO_ROOT": "/home/hc3/alchemy-autobuild/repo",
+        "CRYPTO_SRC": "/home/hc3/alchemy-autobuild/repo/packages/oorexx_crypto_v0.8.6/src",
+        "LD_LIBRARY_PATH": "/home/hc3/alchemy-autobuild/repo/packages/oorexx_foreign_runtime_v0.22.6/build:/home/hc3/alchemy-autobuild/repo/packages/oorexx_crypto_v0.8.6/native",
+        "NOSQL_SRC": "/home/hc3/alchemy-autobuild/repo/packages/nosqlserver_v0.92-dev1/src",
+        "PATH": "/opt/oorexx-5.3.0-beta-17d0d8c/bin:/usr/local/sbin:/usr/local/bin:/usr/sbin:/usr/bin",
+        "QF_CRYPTO_FOREIGN_BRIDGE": "/home/hc3/alchemy-autobuild/repo/packages/oorexx_crypto_v0.8.6/native/openssl_direct.bridge.json",
+        "QF_V082_SRC": "/home/hc3/alchemy-autobuild/staging/run-75nfzzpg/tests/compat-v082/src",
+        "REXX_PATH": "/home/hc3/alchemy-autobuild/staging/run-75nfzzpg/src:/home/hc3/alchemy-autobuild/repo/packages/oorexx_crypto_v0.8.6/src:/home/hc3/alchemy-autobuild/repo/packages/nosqlserver_v0.92-dev1/src:/home/hc3/alchemy-autobuild/repo/packages/runtime_registry_v0.14/src:/home/hc3/alchemy-autobuild/repo/packages/alchemy_objects_v0.8/src:/home/hc3/alchemy-autobuild/repo/packages/oorexx_work_load_units_v0.12/src:/home/hc3/alchemy-autobuild/repo/packages/runtime_reference_v0.4/src:/home/hc3/alchemy-autobuild/repo/packages/oorexx_foreign_runtime_v0.22.6/rexx:/home/hc3/alchemy-autobuild/repo/packages/oorexx_queue_fabric_socket_deadline_v0.1-dev1/src",
+        "RUNTIME_REGISTRY_SRC": "/home/hc3/alchemy-autobuild/repo/packages/runtime_registry_v0.14/src",
+        "WLU_SRC": "/home/hc3/alchemy-autobuild/repo/packages/oorexx_work_load_units_v0.12/src"
+      },
+      "name": "service",
+      "returncode": 0,
+      "started_at": "2026-12-19T09:48:00.487Z",
+      "status": "PASS",
+      "stderr_path": "autobuild/results/20261219T094720Z-305dc8a03a63-30079c59/logs/15-service.stderr.txt",
+      "stdout_path": "autobuild/results/20261219T094720Z-305dc8a03a63-30079c59/logs/15-service.stdout.txt",
+      "timed_out": false
+    },
+    {
+      "argv": [
+        "bash",
+        "run_tests.sh",
+        "registry"
+      ],
+      "elapsed_ms": 189.219,
+      "ended_at": "2026-12-19T09:48:01.200Z",
+      "environment": {
+        "ALCHEMY_OBJECTS_SRC": "/home/hc3/alchemy-autobuild/repo/packages/alchemy_objects_v0.8/src",
+        "ALCHEMY_PACKAGE_ROOT": "/home/hc3/alchemy-autobuild/staging/run-75nfzzpg",
+        "ALCHEMY_REPO_ROOT": "/home/hc3/alchemy-autobuild/repo",
+        "CRYPTO_SRC": "/home/hc3/alchemy-autobuild/repo/packages/oorexx_crypto_v0.8.6/src",
+        "LD_LIBRARY_PATH": "/home/hc3/alchemy-autobuild/repo/packages/oorexx_foreign_runtime_v0.22.6/build:/home/hc3/alchemy-autobuild/repo/packages/oorexx_crypto_v0.8.6/native",
+        "NOSQL_SRC": "/home/hc3/alchemy-autobuild/repo/packages/nosqlserver_v0.92-dev1/src",
+        "PATH": "/opt/oorexx-5.3.0-beta-17d0d8c/bin:/usr/local/sbin:/usr/local/bin:/usr/sbin:/usr/bin",
+        "QF_CRYPTO_FOREIGN_BRIDGE": "/home/hc3/alchemy-autobuild/repo/packages/oorexx_crypto_v0.8.6/native/openssl_direct.bridge.json",
+        "QF_V082_SRC": "/home/hc3/alchemy-autobuild/staging/run-75nfzzpg/tests/compat-v082/src",
+        "REXX_PATH": "/home/hc3/alchemy-autobuild/staging/run-75nfzzpg/src:/home/hc3/alchemy-autobuild/repo/packages/oorexx_crypto_v0.8.6/src:/home/hc3/alchemy-autobuild/repo/packages/nosqlserver_v0.92-dev1/src:/home/hc3/alchemy-autobuild/repo/packages/runtime_registry_v0.14/src:/home/hc3/alchemy-autobuild/repo/packages/alchemy_objects_v0.8/src:/home/hc3/alchemy-autobuild/repo/packages/oorexx_work_load_units_v0.12/src:/home/hc3/alchemy-autobuild/repo/packages/runtime_reference_v0.4/src:/home/hc3/alchemy-autobuild/repo/packages/oorexx_foreign_runtime_v0.22.6/rexx:/home/hc3/alchemy-autobuild/repo/packages/oorexx_queue_fabric_socket_deadline_v0.1-dev1/src",
+        "RUNTIME_REGISTRY_SRC": "/home/hc3/alchemy-autobuild/repo/packages/runtime_registry_v0.14/src",
+        "WLU_SRC": "/home/hc3/alchemy-autobuild/repo/packages/oorexx_work_load_units_v0.12/src"
+      },
+      "name": "registry",
+      "returncode": 0,
+      "started_at": "2026-12-19T09:48:01.011Z",
+      "status": "PASS",
+      "stderr_path": "autobuild/results/20261219T094720Z-305dc8a03a63-30079c59/logs/16-registry.stderr.txt",
+      "stdout_path": "autobuild/results/20261219T094720Z-305dc8a03a63-30079c59/logs/16-registry.stdout.txt",
+      "timed_out": false
+    },
+    {
+      "argv": [
+        "bash",
+        "run_tests.sh",
+        "wlu"
+      ],
+      "elapsed_ms": 470.172,
+      "ended_at": "2026-12-19T09:48:01.671Z",
+      "environment": {
+        "ALCHEMY_OBJECTS_SRC": "/home/hc3/alchemy-autobuild/repo/packages/alchemy_objects_v0.8/src",
+        "ALCHEMY_PACKAGE_ROOT": "/home/hc3/alchemy-autobuild/staging/run-75nfzzpg",
+        "ALCHEMY_REPO_ROOT": "/home/hc3/alchemy-autobuild/repo",
+        "CRYPTO_SRC": "/home/hc3/alchemy-autobuild/repo/packages/oorexx_crypto_v0.8.6/src",
+        "LD_LIBRARY_PATH": "/home/hc3/alchemy-autobuild/repo/packages/oorexx_foreign_runtime_v0.22.6/build:/home/hc3/alchemy-autobuild/repo/packages/oorexx_crypto_v0.8.6/native",
+        "NOSQL_SRC": "/home/hc3/alchemy-autobuild/repo/packages/nosqlserver_v0.92-dev1/src",
+        "PATH": "/opt/oorexx-5.3.0-beta-17d0d8c/bin:/usr/local/sbin:/usr/local/bin:/usr/sbin:/usr/bin",
+        "QF_CRYPTO_FOREIGN_BRIDGE": "/home/hc3/alchemy-autobuild/repo/packages/oorexx_crypto_v0.8.6/native/openssl_direct.bridge.json",
+        "QF_V082_SRC": "/home/hc3/alchemy-autobuild/staging/run-75nfzzpg/tests/compat-v082/src",
+        "REXX_PATH": "/home/hc3/alchemy-autobuild/staging/run-75nfzzpg/src:/home/hc3/alchemy-autobuild/repo/packages/oorexx_crypto_v0.8.6/src:/home/hc3/alchemy-autobuild/repo/packages/nosqlserver_v0.92-dev1/src:/home/hc3/alchemy-autobuild/repo/packages/runtime_registry_v0.14/src:/home/hc3/alchemy-autobuild/repo/packages/alchemy_objects_v0.8/src:/home/hc3/alchemy-autobuild/repo/packages/oorexx_work_load_units_v0.12/src:/home/hc3/alchemy-autobuild/repo/packages/runtime_reference_v0.4/src:/home/hc3/alchemy-autobuild/repo/packages/oorexx_foreign_runtime_v0.22.6/rexx:/home/hc3/alchemy-autobuild/repo/packages/oorexx_queue_fabric_socket_deadline_v0.1-dev1/src",
+        "RUNTIME_REGISTRY_SRC": "/home/hc3/alchemy-autobuild/repo/packages/runtime_registry_v0.14/src",
+        "WLU_SRC": "/home/hc3/alchemy-autobuild/repo/packages/oorexx_work_load_units_v0.12/src"
+      },
+      "name": "wlu",
+      "returncode": 0,
+      "started_at": "2026-12-19T09:48:01.201Z",
+      "status": "PASS",
+      "stderr_path": "autobuild/results/20261219T094720Z-305dc8a03a63-30079c59/logs/17-wlu.stderr.txt",
+      "stdout_path": "autobuild/results/20261219T094720Z-305dc8a03a63-30079c59/logs/17-wlu.stdout.txt",
+      "timed_out": false
+    },
+    {
+      "argv": [
+        "bash",
+        "run_tests.sh",
+        "release-boundary"
+      ],
+      "elapsed_ms": 60.646,
+      "ended_at": "2026-12-19T09:48:01.733Z",
+      "environment": {
+        "ALCHEMY_OBJECTS_SRC": "/home/hc3/alchemy-autobuild/repo/packages/alchemy_objects_v0.8/src",
+        "ALCHEMY_PACKAGE_ROOT": "/home/hc3/alchemy-autobuild/staging/run-75nfzzpg",
+        "ALCHEMY_REPO_ROOT": "/home/hc3/alchemy-autobuild/repo",
+        "CRYPTO_SRC": "/home/hc3/alchemy-autobuild/repo/packages/oorexx_crypto_v0.8.6/src",
+        "LD_LIBRARY_PATH": "/home/hc3/alchemy-autobuild/repo/packages/oorexx_foreign_runtime_v0.22.6/build:/home/hc3/alchemy-autobuild/repo/packages/oorexx_crypto_v0.8.6/native",
+        "NOSQL_SRC": "/home/hc3/alchemy-autobuild/repo/packages/nosqlserver_v0.92-dev1/src",
+        "PATH": "/opt/oorexx-5.3.0-beta-17d0d8c/bin:/usr/local/sbin:/usr/local/bin:/usr/sbin:/usr/bin",
+        "QF_CRYPTO_FOREIGN_BRIDGE": "/home/hc3/alchemy-autobuild/repo/packages/oorexx_crypto_v0.8.6/native/openssl_direct.bridge.json",
+        "QF_V082_SRC": "/home/hc3/alchemy-autobuild/staging/run-75nfzzpg/tests/compat-v082/src",
+        "REXX_PATH": "/home/hc3/alchemy-autobuild/staging/run-75nfzzpg/src:/home/hc3/alchemy-autobuild/repo/packages/oorexx_crypto_v0.8.6/src:/home/hc3/alchemy-autobuild/repo/packages/nosqlserver_v0.92-dev1/src:/home/hc3/alchemy-autobuild/repo/packages/runtime_registry_v0.14/src:/home/hc3/alchemy-autobuild/repo/packages/alchemy_objects_v0.8/src:/home/hc3/alchemy-autobuild/repo/packages/oorexx_work_load_units_v0.12/src:/home/hc3/alchemy-autobuild/repo/packages/runtime_reference_v0.4/src:/home/hc3/alchemy-autobuild/repo/packages/oorexx_foreign_runtime_v0.22.6/rexx:/home/hc3/alchemy-autobuild/repo/packages/oorexx_queue_fabric_socket_deadline_v0.1-dev1/src",
+        "RUNTIME_REGISTRY_SRC": "/home/hc3/alchemy-autobuild/repo/packages/runtime_registry_v0.14/src",
+        "WLU_SRC": "/home/hc3/alchemy-autobuild/repo/packages/oorexx_work_load_units_v0.12/src"
+      },
+      "name": "release-boundary",
+      "returncode": 0,
+      "started_at": "2026-12-19T09:48:01.672Z",
+      "status": "PASS",
+      "stderr_path": "autobuild/results/20261219T094720Z-305dc8a03a63-30079c59/logs/18-release-boundary.stderr.txt",
+      "stdout_path": "autobuild/results/20261219T094720Z-305dc8a03a63-30079c59/logs/18-release-boundary.stdout.txt",
+      "timed_out": false
+    },
+    {
+      "argv": [
+        "bash",
+        "run_tests.sh",
+        "compat-v082-v09"
+      ],
+      "elapsed_ms": 58.681,
+      "ended_at": "2026-12-19T09:48:01.792Z",
+      "environment": {
+        "ALCHEMY_OBJECTS_SRC": "/home/hc3/alchemy-autobuild/repo/packages/alchemy_objects_v0.8/src",
+        "ALCHEMY_PACKAGE_ROOT": "/home/hc3/alchemy-autobuild/staging/run-75nfzzpg",
+        "ALCHEMY_REPO_ROOT": "/home/hc3/alchemy-autobuild/repo",
+        "CRYPTO_SRC": "/home/hc3/alchemy-autobuild/repo/packages/oorexx_crypto_v0.8.6/src",
+        "LD_LIBRARY_PATH": "/home/hc3/alchemy-autobuild/repo/packages/oorexx_foreign_runtime_v0.22.6/build:/home/hc3/alchemy-autobuild/repo/packages/oorexx_crypto_v0.8.6/native",
+        "NOSQL_SRC": "/home/hc3/alchemy-autobuild/repo/packages/nosqlserver_v0.92-dev1/src",
+        "PATH": "/opt/oorexx-5.3.0-beta-17d0d8c/bin:/usr/local/sbin:/usr/local/bin:/usr/sbin:/usr/bin",
+        "QF_CRYPTO_FOREIGN_BRIDGE": "/home/hc3/alchemy-autobuild/repo/packages/oorexx_crypto_v0.8.6/native/openssl_direct.bridge.json",
+        "QF_V082_SRC": "/home/hc3/alchemy-autobuild/staging/run-75nfzzpg/tests/compat-v082/src",
+        "REXX_PATH": "/home/hc3/alchemy-autobuild/staging/run-75nfzzpg/src:/home/hc3/alchemy-autobuild/repo/packages/oorexx_crypto_v0.8.6/src:/home/hc3/alchemy-autobuild/repo/packages/nosqlserver_v0.92-dev1/src:/home/hc3/alchemy-autobuild/repo/packages/runtime_registry_v0.14/src:/home/hc3/alchemy-autobuild/repo/packages/alchemy_objects_v0.8/src:/home/hc3/alchemy-autobuild/repo/packages/oorexx_work_load_units_v0.12/src:/home/hc3/alchemy-autobuild/repo/packages/runtime_reference_v0.4/src:/home/hc3/alchemy-autobuild/repo/packages/oorexx_foreign_runtime_v0.22.6/rexx:/home/hc3/alchemy-autobuild/repo/packages/oorexx_queue_fabric_socket_deadline_v0.1-dev1/src",
+        "RUNTIME_REGISTRY_SRC": "/home/hc3/alchemy-autobuild/repo/packages/runtime_registry_v0.14/src",
+        "WLU_SRC": "/home/hc3/alchemy-autobuild/repo/packages/oorexx_work_load_units_v0.12/src"
+      },
+      "name": "compat-v082-to-v09",
+      "returncode": 0,
+      "started_at": "2026-12-19T09:48:01.733Z",
+      "status": "PASS",
+      "stderr_path": "autobuild/results/20261219T094720Z-305dc8a03a63-30079c59/logs/19-compat-v082-to-v09.stderr.txt",
+      "stdout_path": "autobuild/results/20261219T094720Z-305dc8a03a63-30079c59/logs/19-compat-v082-to-v09.stdout.txt",
+      "timed_out": false
+    },
+    {
+      "argv": [
+        "bash",
+        "run_tests.sh",
+        "compat-v082-v09-auth"
+      ],
+      "elapsed_ms": 3505.479,
+      "ended_at": "2026-12-19T09:48:05.298Z",
+      "environment": {
+        "ALCHEMY_OBJECTS_SRC": "/home/hc3/alchemy-autobuild/repo/packages/alchemy_objects_v0.8/src",
+        "ALCHEMY_PACKAGE_ROOT": "/home/hc3/alchemy-autobuild/staging/run-75nfzzpg",
+        "ALCHEMY_REPO_ROOT": "/home/hc3/alchemy-autobuild/repo",
+        "CRYPTO_SRC": "/home/hc3/alchemy-autobuild/repo/packages/oorexx_crypto_v0.8.6/src",
+        "LD_LIBRARY_PATH": "/home/hc3/alchemy-autobuild/repo/packages/oorexx_foreign_runtime_v0.22.6/build:/home/hc3/alchemy-autobuild/repo/packages/oorexx_crypto_v0.8.6/native",
+        "NOSQL_SRC": "/home/hc3/alchemy-autobuild/repo/packages/nosqlserver_v0.92-dev1/src",
+        "PATH": "/opt/oorexx-5.3.0-beta-17d0d8c/bin:/usr/local/sbin:/usr/local/bin:/usr/sbin:/usr/bin",
+        "QF_CRYPTO_FOREIGN_BRIDGE": "/home/hc3/alchemy-autobuild/repo/packages/oorexx_crypto_v0.8.6/native/openssl_direct.bridge.json",
+        "QF_V082_SRC": "/home/hc3/alchemy-autobuild/staging/run-75nfzzpg/tests/compat-v082/src",
+        "REXX_PATH": "/home/hc3/alchemy-autobuild/staging/run-75nfzzpg/src:/home/hc3/alchemy-autobuild/repo/packages/oorexx_crypto_v0.8.6/src:/home/hc3/alchemy-autobuild/repo/packages/nosqlserver_v0.92-dev1/src:/home/hc3/alchemy-autobuild/repo/packages/runtime_registry_v0.14/src:/home/hc3/alchemy-autobuild/repo/packages/alchemy_objects_v0.8/src:/home/hc3/alchemy-autobuild/repo/packages/oorexx_work_load_units_v0.12/src:/home/hc3/alchemy-autobuild/repo/packages/runtime_reference_v0.4/src:/home/hc3/alchemy-autobuild/repo/packages/oorexx_foreign_runtime_v0.22.6/rexx:/home/hc3/alchemy-autobuild/repo/packages/oorexx_queue_fabric_socket_deadline_v0.1-dev1/src",
+        "RUNTIME_REGISTRY_SRC": "/home/hc3/alchemy-autobuild/repo/packages/runtime_registry_v0.14/src",
+        "WLU_SRC": "/home/hc3/alchemy-autobuild/repo/packages/oorexx_work_load_units_v0.12/src"
+      },
+      "name": "compat-v082-to-v09-authenticated",
+      "returncode": 0,
+      "started_at": "2026-12-19T09:48:01.793Z",
+      "status": "PASS",
+      "stderr_path": "autobuild/results/20261219T094720Z-305dc8a03a63-30079c59/logs/20-compat-v082-to-v09-authenticated.stderr.txt",
+      "stdout_path": "autobuild/results/20261219T094720Z-305dc8a03a63-30079c59/logs/20-compat-v082-to-v09-authenticated.stdout.txt",
+      "timed_out": false
+    },
+    {
+      "argv": [
+        "bash",
+        "run_tests.sh",
+        "compat-v09-v082"
+      ],
+      "elapsed_ms": 56.322,
+      "ended_at": "2026-12-19T09:48:05.355Z",
+      "environment": {
+        "ALCHEMY_OBJECTS_SRC": "/home/hc3/alchemy-autobuild/repo/packages/alchemy_objects_v0.8/src",
+        "ALCHEMY_PACKAGE_ROOT": "/home/hc3/alchemy-autobuild/staging/run-75nfzzpg",
+        "ALCHEMY_REPO_ROOT": "/home/hc3/alchemy-autobuild/repo",
+        "CRYPTO_SRC": "/home/hc3/alchemy-autobuild/repo/packages/oorexx_crypto_v0.8.6/src",
+        "LD_LIBRARY_PATH": "/home/hc3/alchemy-autobuild/repo/packages/oorexx_foreign_runtime_v0.22.6/build:/home/hc3/alchemy-autobuild/repo/packages/oorexx_crypto_v0.8.6/native",
+        "NOSQL_SRC": "/home/hc3/alchemy-autobuild/repo/packages/nosqlserver_v0.92-dev1/src",
+        "PATH": "/opt/oorexx-5.3.0-beta-17d0d8c/bin:/usr/local/sbin:/usr/local/bin:/usr/sbin:/usr/bin",
+        "QF_CRYPTO_FOREIGN_BRIDGE": "/home/hc3/alchemy-autobuild/repo/packages/oorexx_crypto_v0.8.6/native/openssl_direct.bridge.json",
+        "QF_V082_SRC": "/home/hc3/alchemy-autobuild/staging/run-75nfzzpg/tests/compat-v082/src",
+        "REXX_PATH": "/home/hc3/alchemy-autobuild/staging/run-75nfzzpg/src:/home/hc3/alchemy-autobuild/repo/packages/oorexx_crypto_v0.8.6/src:/home/hc3/alchemy-autobuild/repo/packages/nosqlserver_v0.92-dev1/src:/home/hc3/alchemy-autobuild/repo/packages/runtime_registry_v0.14/src:/home/hc3/alchemy-autobuild/repo/packages/alchemy_objects_v0.8/src:/home/hc3/alchemy-autobuild/repo/packages/oorexx_work_load_units_v0.12/src:/home/hc3/alchemy-autobuild/repo/packages/runtime_reference_v0.4/src:/home/hc3/alchemy-autobuild/repo/packages/oorexx_foreign_runtime_v0.22.6/rexx:/home/hc3/alchemy-autobuild/repo/packages/oorexx_queue_fabric_socket_deadline_v0.1-dev1/src",
+        "RUNTIME_REGISTRY_SRC": "/home/hc3/alchemy-autobuild/repo/packages/runtime_registry_v0.14/src",
+        "WLU_SRC": "/home/hc3/alchemy-autobuild/repo/packages/oorexx_work_load_units_v0.12/src"
+      },
+      "name": "compat-v09-to-v082",
+      "returncode": 0,
+      "started_at": "2026-12-19T09:48:05.299Z",
+      "status": "PASS",
+      "stderr_path": "autobuild/results/20261219T094720Z-305dc8a03a63-30079c59/logs/21-compat-v09-to-v082.stderr.txt",
+      "stdout_path": "autobuild/results/20261219T094720Z-305dc8a03a63-30079c59/logs/21-compat-v09-to-v082.stdout.txt",
+      "timed_out": false
+    },
+    {
+      "argv": [
+        "bash",
+        "run_tests.sh",
+        "compat-v09-v082-auth"
+      ],
+      "elapsed_ms": 3376.884,
+      "ended_at": "2026-12-19T09:48:08.733Z",
+      "environment": {
+        "ALCHEMY_OBJECTS_SRC": "/home/hc3/alchemy-autobuild/repo/packages/alchemy_objects_v0.8/src",
+        "ALCHEMY_PACKAGE_ROOT": "/home/hc3/alchemy-autobuild/staging/run-75nfzzpg",
+        "ALCHEMY_REPO_ROOT": "/home/hc3/alchemy-autobuild/repo",
+        "CRYPTO_SRC": "/home/hc3/alchemy-autobuild/repo/packages/oorexx_crypto_v0.8.6/src",
+        "LD_LIBRARY_PATH": "/home/hc3/alchemy-autobuild/repo/packages/oorexx_foreign_runtime_v0.22.6/build:/home/hc3/alchemy-autobuild/repo/packages/oorexx_crypto_v0.8.6/native",
+        "NOSQL_SRC": "/home/hc3/alchemy-autobuild/repo/packages/nosqlserver_v0.92-dev1/src",
+        "PATH": "/opt/oorexx-5.3.0-beta-17d0d8c/bin:/usr/local/sbin:/usr/local/bin:/usr/sbin:/usr/bin",
+        "QF_CRYPTO_FOREIGN_BRIDGE": "/home/hc3/alchemy-autobuild/repo/packages/oorexx_crypto_v0.8.6/native/openssl_direct.bridge.json",
+        "QF_V082_SRC": "/home/hc3/alchemy-autobuild/staging/run-75nfzzpg/tests/compat-v082/src",
+        "REXX_PATH": "/home/hc3/alchemy-autobuild/staging/run-75nfzzpg/src:/home/hc3/alchemy-autobuild/repo/packages/oorexx_crypto_v0.8.6/src:/home/hc3/alchemy-autobuild/repo/packages/nosqlserver_v0.92-dev1/src:/home/hc3/alchemy-autobuild/repo/packages/runtime_registry_v0.14/src:/home/hc3/alchemy-autobuild/repo/packages/alchemy_objects_v0.8/src:/home/hc3/alchemy-autobuild/repo/packages/oorexx_work_load_units_v0.12/src:/home/hc3/alchemy-autobuild/repo/packages/runtime_reference_v0.4/src:/home/hc3/alchemy-autobuild/repo/packages/oorexx_foreign_runtime_v0.22.6/rexx:/home/hc3/alchemy-autobuild/repo/packages/oorexx_queue_fabric_socket_deadline_v0.1-dev1/src",
+        "RUNTIME_REGISTRY_SRC": "/home/hc3/alchemy-autobuild/repo/packages/runtime_registry_v0.14/src",
+        "WLU_SRC": "/home/hc3/alchemy-autobuild/repo/packages/oorexx_work_load_units_v0.12/src"
+      },
+      "name": "compat-v09-to-v082-authenticated",
+      "returncode": 0,
+      "started_at": "2026-12-19T09:48:05.356Z",
+      "status": "PASS",
+      "stderr_path": "autobuild/results/20261219T094720Z-305dc8a03a63-30079c59/logs/22-compat-v09-to-v082-authenticated.stderr.txt",
+      "stdout_path": "autobuild/results/20261219T094720Z-305dc8a03a63-30079c59/logs/22-compat-v09-to-v082-authenticated.stdout.txt",
+      "timed_out": false
+    },
+    {
+      "argv": [
+        "bash",
+        "run_tests.sh",
+        "crypto-known-answer"
+      ],
+      "elapsed_ms": 3096.661,
+      "ended_at": "2026-12-19T09:48:11.830Z",
+      "environment": {
+        "ALCHEMY_OBJECTS_SRC": "/home/hc3/alchemy-autobuild/repo/packages/alchemy_objects_v0.8/src",
+        "ALCHEMY_PACKAGE_ROOT": "/home/hc3/alchemy-autobuild/staging/run-75nfzzpg",
+        "ALCHEMY_REPO_ROOT": "/home/hc3/alchemy-autobuild/repo",
+        "CRYPTO_SRC": "/home/hc3/alchemy-autobuild/repo/packages/oorexx_crypto_v0.8.6/src",
+        "LD_LIBRARY_PATH": "/home/hc3/alchemy-autobuild/repo/packages/oorexx_foreign_runtime_v0.22.6/build:/home/hc3/alchemy-autobuild/repo/packages/oorexx_crypto_v0.8.6/native",
+        "NOSQL_SRC": "/home/hc3/alchemy-autobuild/repo/packages/nosqlserver_v0.92-dev1/src",
+        "PATH": "/opt/oorexx-5.3.0-beta-17d0d8c/bin:/usr/local/sbin:/usr/local/bin:/usr/sbin:/usr/bin",
+        "QF_CRYPTO_FOREIGN_BRIDGE": "/home/hc3/alchemy-autobuild/repo/packages/oorexx_crypto_v0.8.6/native/openssl_direct.bridge.json",
+        "QF_V082_SRC": "/home/hc3/alchemy-autobuild/staging/run-75nfzzpg/tests/compat-v082/src",
+        "REXX_PATH": "/home/hc3/alchemy-autobuild/staging/run-75nfzzpg/src:/home/hc3/alchemy-autobuild/repo/packages/oorexx_crypto_v0.8.6/src:/home/hc3/alchemy-autobuild/repo/packages/nosqlserver_v0.92-dev1/src:/home/hc3/alchemy-autobuild/repo/packages/runtime_registry_v0.14/src:/home/hc3/alchemy-autobuild/repo/packages/alchemy_objects_v0.8/src:/home/hc3/alchemy-autobuild/repo/packages/oorexx_work_load_units_v0.12/src:/home/hc3/alchemy-autobuild/repo/packages/runtime_reference_v0.4/src:/home/hc3/alchemy-autobuild/repo/packages/oorexx_foreign_runtime_v0.22.6/rexx:/home/hc3/alchemy-autobuild/repo/packages/oorexx_queue_fabric_socket_deadline_v0.1-dev1/src",
+        "RUNTIME_REGISTRY_SRC": "/home/hc3/alchemy-autobuild/repo/packages/runtime_registry_v0.14/src",
+        "WLU_SRC": "/home/hc3/alchemy-autobuild/repo/packages/oorexx_work_load_units_v0.12/src"
+      },
+      "name": "crypto-known-answer",
+      "returncode": 0,
+      "started_at": "2026-12-19T09:48:08.733Z",
+      "status": "PASS",
+      "stderr_path": "autobuild/results/20261219T094720Z-305dc8a03a63-30079c59/logs/23-crypto-known-answer.stderr.txt",
+      "stdout_path": "autobuild/results/20261219T094720Z-305dc8a03a63-30079c59/logs/23-crypto-known-answer.stdout.txt",
+      "timed_out": false
+    },
+    {
+      "argv": [
+        "bash",
+        "run_tests.sh",
+        "crypto-hmac"
+      ],
+      "elapsed_ms": 9172.025,
+      "ended_at": "2026-12-19T09:48:21.002Z",
+      "environment": {
+        "ALCHEMY_OBJECTS_SRC": "/home/hc3/alchemy-autobuild/repo/packages/alchemy_objects_v0.8/src",
+        "ALCHEMY_PACKAGE_ROOT": "/home/hc3/alchemy-autobuild/staging/run-75nfzzpg",
+        "ALCHEMY_REPO_ROOT": "/home/hc3/alchemy-autobuild/repo",
+        "CRYPTO_SRC": "/home/hc3/alchemy-autobuild/repo/packages/oorexx_crypto_v0.8.6/src",
+        "LD_LIBRARY_PATH": "/home/hc3/alchemy-autobuild/repo/packages/oorexx_foreign_runtime_v0.22.6/build:/home/hc3/alchemy-autobuild/repo/packages/oorexx_crypto_v0.8.6/native",
+        "NOSQL_SRC": "/home/hc3/alchemy-autobuild/repo/packages/nosqlserver_v0.92-dev1/src",
+        "PATH": "/opt/oorexx-5.3.0-beta-17d0d8c/bin:/usr/local/sbin:/usr/local/bin:/usr/sbin:/usr/bin",
+        "QF_CRYPTO_FOREIGN_BRIDGE": "/home/hc3/alchemy-autobuild/repo/packages/oorexx_crypto_v0.8.6/native/openssl_direct.bridge.json",
+        "QF_V082_SRC": "/home/hc3/alchemy-autobuild/staging/run-75nfzzpg/tests/compat-v082/src",
+        "REXX_PATH": "/home/hc3/alchemy-autobuild/staging/run-75nfzzpg/src:/home/hc3/alchemy-autobuild/repo/packages/oorexx_crypto_v0.8.6/src:/home/hc3/alchemy-autobuild/repo/packages/nosqlserver_v0.92-dev1/src:/home/hc3/alchemy-autobuild/repo/packages/runtime_registry_v0.14/src:/home/hc3/alchemy-autobuild/repo/packages/alchemy_objects_v0.8/src:/home/hc3/alchemy-autobuild/repo/packages/oorexx_work_load_units_v0.12/src:/home/hc3/alchemy-autobuild/repo/packages/runtime_reference_v0.4/src:/home/hc3/alchemy-autobuild/repo/packages/oorexx_foreign_runtime_v0.22.6/rexx:/home/hc3/alchemy-autobuild/repo/packages/oorexx_queue_fabric_socket_deadline_v0.1-dev1/src",
+        "RUNTIME_REGISTRY_SRC": "/home/hc3/alchemy-autobuild/repo/packages/runtime_registry_v0.14/src",
+        "WLU_SRC": "/home/hc3/alchemy-autobuild/repo/packages/oorexx_work_load_units_v0.12/src"
+      },
+      "name": "crypto-hmac-durability",
+      "returncode": 0,
+      "started_at": "2026-12-19T09:48:11.830Z",
+      "status": "PASS",
+      "stderr_path": "autobuild/results/20261219T094720Z-305dc8a03a63-30079c59/logs/24-crypto-hmac-durability.stderr.txt",
+      "stdout_path": "autobuild/results/20261219T094720Z-305dc8a03a63-30079c59/logs/24-crypto-hmac-durability.stdout.txt",
+      "timed_out": false
+    },
+    {
+      "argv": [
+        "bash",
+        "run_tests.sh",
+        "crypto-checkpoint"
+      ],
+      "elapsed_ms": 15672.638,
+      "ended_at": "2026-12-19T09:48:36.676Z",
+      "environment": {
+        "ALCHEMY_OBJECTS_SRC": "/home/hc3/alchemy-autobuild/repo/packages/alchemy_objects_v0.8/src",
+        "ALCHEMY_PACKAGE_ROOT": "/home/hc3/alchemy-autobuild/staging/run-75nfzzpg",
+        "ALCHEMY_REPO_ROOT": "/home/hc3/alchemy-autobuild/repo",
+        "CRYPTO_SRC": "/home/hc3/alchemy-autobuild/repo/packages/oorexx_crypto_v0.8.6/src",
+        "LD_LIBRARY_PATH": "/home/hc3/alchemy-autobuild/repo/packages/oorexx_foreign_runtime_v0.22.6/build:/home/hc3/alchemy-autobuild/repo/packages/oorexx_crypto_v0.8.6/native",
+        "NOSQL_SRC": "/home/hc3/alchemy-autobuild/repo/packages/nosqlserver_v0.92-dev1/src",
+        "PATH": "/opt/oorexx-5.3.0-beta-17d0d8c/bin:/usr/local/sbin:/usr/local/bin:/usr/sbin:/usr/bin",
+        "QF_CRYPTO_FOREIGN_BRIDGE": "/home/hc3/alchemy-autobuild/repo/packages/oorexx_crypto_v0.8.6/native/openssl_direct.bridge.json",
+        "QF_V082_SRC": "/home/hc3/alchemy-autobuild/staging/run-75nfzzpg/tests/compat-v082/src",
+        "REXX_PATH": "/home/hc3/alchemy-autobuild/staging/run-75nfzzpg/src:/home/hc3/alchemy-autobuild/repo/packages/oorexx_crypto_v0.8.6/src:/home/hc3/alchemy-autobuild/repo/packages/nosqlserver_v0.92-dev1/src:/home/hc3/alchemy-autobuild/repo/packages/runtime_registry_v0.14/src:/home/hc3/alchemy-autobuild/repo/packages/alchemy_objects_v0.8/src:/home/hc3/alchemy-autobuild/repo/packages/oorexx_work_load_units_v0.12/src:/home/hc3/alchemy-autobuild/repo/packages/runtime_reference_v0.4/src:/home/hc3/alchemy-autobuild/repo/packages/oorexx_foreign_runtime_v0.22.6/rexx:/home/hc3/alchemy-autobuild/repo/packages/oorexx_queue_fabric_socket_deadline_v0.1-dev1/src",
+        "RUNTIME_REGISTRY_SRC": "/home/hc3/alchemy-autobuild/repo/packages/runtime_registry_v0.14/src",
+        "WLU_SRC": "/home/hc3/alchemy-autobuild/repo/packages/oorexx_work_load_units_v0.12/src"
+      },
+      "name": "crypto-ed25519-checkpoint",
+      "returncode": 0,
+      "started_at": "2026-12-19T09:48:21.003Z",
+      "status": "PASS",
+      "stderr_path": "autobuild/results/20261219T094720Z-305dc8a03a63-30079c59/logs/25-crypto-ed25519-checkpoint.stderr.txt",
+      "stdout_path": "autobuild/results/20261219T094720Z-305dc8a03a63-30079c59/logs/25-crypto-ed25519-checkpoint.stdout.txt",
+      "timed_out": false
+    },
+    {
+      "argv": [
+        "bash",
+        "run_tests.sh",
+        "crypto-rotation"
+      ],
+      "elapsed_ms": 7496.595,
+      "ended_at": "2026-12-19T09:48:44.173Z",
+      "environment": {
+        "ALCHEMY_OBJECTS_SRC": "/home/hc3/alchemy-autobuild/repo/packages/alchemy_objects_v0.8/src",
+        "ALCHEMY_PACKAGE_ROOT": "/home/hc3/alchemy-autobuild/staging/run-75nfzzpg",
+        "ALCHEMY_REPO_ROOT": "/home/hc3/alchemy-autobuild/repo",
+        "CRYPTO_SRC": "/home/hc3/alchemy-autobuild/repo/packages/oorexx_crypto_v0.8.6/src",
+        "LD_LIBRARY_PATH": "/home/hc3/alchemy-autobuild/repo/packages/oorexx_foreign_runtime_v0.22.6/build:/home/hc3/alchemy-autobuild/repo/packages/oorexx_crypto_v0.8.6/native",
+        "NOSQL_SRC": "/home/hc3/alchemy-autobuild/repo/packages/nosqlserver_v0.92-dev1/src",
+        "PATH": "/opt/oorexx-5.3.0-beta-17d0d8c/bin:/usr/local/sbin:/usr/local/bin:/usr/sbin:/usr/bin",
+        "QF_CRYPTO_FOREIGN_BRIDGE": "/home/hc3/alchemy-autobuild/repo/packages/oorexx_crypto_v0.8.6/native/openssl_direct.bridge.json",
+        "QF_V082_SRC": "/home/hc3/alchemy-autobuild/staging/run-75nfzzpg/tests/compat-v082/src",
+        "REXX_PATH": "/home/hc3/alchemy-autobuild/staging/run-75nfzzpg/src:/home/hc3/alchemy-autobuild/repo/packages/oorexx_crypto_v0.8.6/src:/home/hc3/alchemy-autobuild/repo/packages/nosqlserver_v0.92-dev1/src:/home/hc3/alchemy-autobuild/repo/packages/runtime_registry_v0.14/src:/home/hc3/alchemy-autobuild/repo/packages/alchemy_objects_v0.8/src:/home/hc3/alchemy-autobuild/repo/packages/oorexx_work_load_units_v0.12/src:/home/hc3/alchemy-autobuild/repo/packages/runtime_reference_v0.4/src:/home/hc3/alchemy-autobuild/repo/packages/oorexx_foreign_runtime_v0.22.6/rexx:/home/hc3/alchemy-autobuild/repo/packages/oorexx_queue_fabric_socket_deadline_v0.1-dev1/src",
+        "RUNTIME_REGISTRY_SRC": "/home/hc3/alchemy-autobuild/repo/packages/runtime_registry_v0.14/src",
+        "WLU_SRC": "/home/hc3/alchemy-autobuild/repo/packages/oorexx_work_load_units_v0.12/src"
+      },
+      "name": "crypto-hmac-rotation",
+      "returncode": 0,
+      "started_at": "2026-12-19T09:48:36.676Z",
+      "status": "PASS",
+      "stderr_path": "autobuild/results/20261219T094720Z-305dc8a03a63-30079c59/logs/26-crypto-hmac-rotation.stderr.txt",
+      "stdout_path": "autobuild/results/20261219T094720Z-305dc8a03a63-30079c59/logs/26-crypto-hmac-rotation.stdout.txt",
+      "timed_out": false
+    },
+    {
+      "argv": [
+        "bash",
+        "run_tests.sh",
+        "crypto-recovery"
+      ],
+      "elapsed_ms": 13060.362,
+      "ended_at": "2026-12-19T09:48:57.233Z",
+      "environment": {
+        "ALCHEMY_OBJECTS_SRC": "/home/hc3/alchemy-autobuild/repo/packages/alchemy_objects_v0.8/src",
+        "ALCHEMY_PACKAGE_ROOT": "/home/hc3/alchemy-autobuild/staging/run-75nfzzpg",
+        "ALCHEMY_REPO_ROOT": "/home/hc3/alchemy-autobuild/repo",
+        "CRYPTO_SRC": "/home/hc3/alchemy-autobuild/repo/packages/oorexx_crypto_v0.8.6/src",
+        "LD_LIBRARY_PATH": "/home/hc3/alchemy-autobuild/repo/packages/oorexx_foreign_runtime_v0.22.6/build:/home/hc3/alchemy-autobuild/repo/packages/oorexx_crypto_v0.8.6/native",
+        "NOSQL_SRC": "/home/hc3/alchemy-autobuild/repo/packages/nosqlserver_v0.92-dev1/src",
+        "PATH": "/opt/oorexx-5.3.0-beta-17d0d8c/bin:/usr/local/sbin:/usr/local/bin:/usr/sbin:/usr/bin",
+        "QF_CRYPTO_FOREIGN_BRIDGE": "/home/hc3/alchemy-autobuild/repo/packages/oorexx_crypto_v0.8.6/native/openssl_direct.bridge.json",
+        "QF_V082_SRC": "/home/hc3/alchemy-autobuild/staging/run-75nfzzpg/tests/compat-v082/src",
+        "REXX_PATH": "/home/hc3/alchemy-autobuild/staging/run-75nfzzpg/src:/home/hc3/alchemy-autobuild/repo/packages/oorexx_crypto_v0.8.6/src:/home/hc3/alchemy-autobuild/repo/packages/nosqlserver_v0.92-dev1/src:/home/hc3/alchemy-autobuild/repo/packages/runtime_registry_v0.14/src:/home/hc3/alchemy-autobuild/repo/packages/alchemy_objects_v0.8/src:/home/hc3/alchemy-autobuild/repo/packages/oorexx_work_load_units_v0.12/src:/home/hc3/alchemy-autobuild/repo/packages/runtime_reference_v0.4/src:/home/hc3/alchemy-autobuild/repo/packages/oorexx_foreign_runtime_v0.22.6/rexx:/home/hc3/alchemy-autobuild/repo/packages/oorexx_queue_fabric_socket_deadline_v0.1-dev1/src",
+        "RUNTIME_REGISTRY_SRC": "/home/hc3/alchemy-autobuild/repo/packages/runtime_registry_v0.14/src",
+        "WLU_SRC": "/home/hc3/alchemy-autobuild/repo/packages/oorexx_work_load_units_v0.12/src"
+      },
+      "name": "crypto-torn-tail-recovery",
+      "returncode": 0,
+      "started_at": "2026-12-19T09:48:44.173Z",
+      "status": "PASS",
+      "stderr_path": "autobuild/results/20261219T094720Z-305dc8a03a63-30079c59/logs/27-crypto-torn-tail-recovery.stderr.txt",
+      "stdout_path": "autobuild/results/20261219T094720Z-305dc8a03a63-30079c59/logs/27-crypto-torn-tail-recovery.stdout.txt",
+      "timed_out": false
+    },
+    {
+      "argv": [
+        "bash",
+        "run_tests.sh",
+        "crypto-keyring"
+      ],
+      "elapsed_ms": 5126.188,
+      "ended_at": "2026-12-19T09:49:02.360Z",
+      "environment": {
+        "ALCHEMY_OBJECTS_SRC": "/home/hc3/alchemy-autobuild/repo/packages/alchemy_objects_v0.8/src",
+        "ALCHEMY_PACKAGE_ROOT": "/home/hc3/alchemy-autobuild/staging/run-75nfzzpg",
+        "ALCHEMY_REPO_ROOT": "/home/hc3/alchemy-autobuild/repo",
+        "CRYPTO_SRC": "/home/hc3/alchemy-autobuild/repo/packages/oorexx_crypto_v0.8.6/src",
+        "LD_LIBRARY_PATH": "/home/hc3/alchemy-autobuild/repo/packages/oorexx_foreign_runtime_v0.22.6/build:/home/hc3/alchemy-autobuild/repo/packages/oorexx_crypto_v0.8.6/native",
+        "NOSQL_SRC": "/home/hc3/alchemy-autobuild/repo/packages/nosqlserver_v0.92-dev1/src",
+        "PATH": "/opt/oorexx-5.3.0-beta-17d0d8c/bin:/usr/local/sbin:/usr/local/bin:/usr/sbin:/usr/bin",
+        "QF_CRYPTO_FOREIGN_BRIDGE": "/home/hc3/alchemy-autobuild/repo/packages/oorexx_crypto_v0.8.6/native/openssl_direct.bridge.json",
+        "QF_V082_SRC": "/home/hc3/alchemy-autobuild/staging/run-75nfzzpg/tests/compat-v082/src",
+        "REXX_PATH": "/home/hc3/alchemy-autobuild/staging/run-75nfzzpg/src:/home/hc3/alchemy-autobuild/repo/packages/oorexx_crypto_v0.8.6/src:/home/hc3/alchemy-autobuild/repo/packages/nosqlserver_v0.92-dev1/src:/home/hc3/alchemy-autobuild/repo/packages/runtime_registry_v0.14/src:/home/hc3/alchemy-autobuild/repo/packages/alchemy_objects_v0.8/src:/home/hc3/alchemy-autobuild/repo/packages/oorexx_work_load_units_v0.12/src:/home/hc3/alchemy-autobuild/repo/packages/runtime_reference_v0.4/src:/home/hc3/alchemy-autobuild/repo/packages/oorexx_foreign_runtime_v0.22.6/rexx:/home/hc3/alchemy-autobuild/repo/packages/oorexx_queue_fabric_socket_deadline_v0.1-dev1/src",
+        "RUNTIME_REGISTRY_SRC": "/home/hc3/alchemy-autobuild/repo/packages/runtime_registry_v0.14/src",
+        "WLU_SRC": "/home/hc3/alchemy-autobuild/repo/packages/oorexx_work_load_units_v0.12/src"
+      },
+      "name": "crypto-checkpoint-keyring",
+      "returncode": 0,
+      "started_at": "2026-12-19T09:48:57.234Z",
+      "status": "PASS",
+      "stderr_path": "autobuild/results/20261219T094720Z-305dc8a03a63-30079c59/logs/28-crypto-checkpoint-keyring.stderr.txt",
+      "stdout_path": "autobuild/results/20261219T094720Z-305dc8a03a63-30079c59/logs/28-crypto-checkpoint-keyring.stdout.txt",
+      "timed_out": false
+    },
+    {
+      "argv": [
+        "bash",
+        "run_tests.sh",
+        "crypto-uow"
+      ],
+      "elapsed_ms": 11100.499,
+      "ended_at": "2026-12-19T09:49:13.461Z",
+      "environment": {
+        "ALCHEMY_OBJECTS_SRC": "/home/hc3/alchemy-autobuild/repo/packages/alchemy_objects_v0.8/src",
+        "ALCHEMY_PACKAGE_ROOT": "/home/hc3/alchemy-autobuild/staging/run-75nfzzpg",
+        "ALCHEMY_REPO_ROOT": "/home/hc3/alchemy-autobuild/repo",
+        "CRYPTO_SRC": "/home/hc3/alchemy-autobuild/repo/packages/oorexx_crypto_v0.8.6/src",
+        "LD_LIBRARY_PATH": "/home/hc3/alchemy-autobuild/repo/packages/oorexx_foreign_runtime_v0.22.6/build:/home/hc3/alchemy-autobuild/repo/packages/oorexx_crypto_v0.8.6/native",
+        "NOSQL_SRC": "/home/hc3/alchemy-autobuild/repo/packages/nosqlserver_v0.92-dev1/src",
+        "PATH": "/opt/oorexx-5.3.0-beta-17d0d8c/bin:/usr/local/sbin:/usr/local/bin:/usr/sbin:/usr/bin",
+        "QF_CRYPTO_FOREIGN_BRIDGE": "/home/hc3/alchemy-autobuild/repo/packages/oorexx_crypto_v0.8.6/native/openssl_direct.bridge.json",
+        "QF_V082_SRC": "/home/hc3/alchemy-autobuild/staging/run-75nfzzpg/tests/compat-v082/src",
+        "REXX_PATH": "/home/hc3/alchemy-autobuild/staging/run-75nfzzpg/src:/home/hc3/alchemy-autobuild/repo/packages/oorexx_crypto_v0.8.6/src:/home/hc3/alchemy-autobuild/repo/packages/nosqlserver_v0.92-dev1/src:/home/hc3/alchemy-autobuild/repo/packages/runtime_registry_v0.14/src:/home/hc3/alchemy-autobuild/repo/packages/alchemy_objects_v0.8/src:/home/hc3/alchemy-autobuild/repo/packages/oorexx_work_load_units_v0.12/src:/home/hc3/alchemy-autobuild/repo/packages/runtime_reference_v0.4/src:/home/hc3/alchemy-autobuild/repo/packages/oorexx_foreign_runtime_v0.22.6/rexx:/home/hc3/alchemy-autobuild/repo/packages/oorexx_queue_fabric_socket_deadline_v0.1-dev1/src",
+        "RUNTIME_REGISTRY_SRC": "/home/hc3/alchemy-autobuild/repo/packages/runtime_registry_v0.14/src",
+        "WLU_SRC": "/home/hc3/alchemy-autobuild/repo/packages/oorexx_work_load_units_v0.12/src"
+      },
+      "name": "crypto-authenticated-uow",
+      "returncode": 0,
+      "started_at": "2026-12-19T09:49:02.361Z",
+      "status": "PASS",
+      "stderr_path": "autobuild/results/20261219T094720Z-305dc8a03a63-30079c59/logs/29-crypto-authenticated-uow.stderr.txt",
+      "stdout_path": "autobuild/results/20261219T094720Z-305dc8a03a63-30079c59/logs/29-crypto-authenticated-uow.stdout.txt",
+      "timed_out": false
+    },
+    {
+      "argv": [
+        "bash",
+        "run_tests.sh",
+        "crypto-channel"
+      ],
+      "elapsed_ms": 12770.158,
+      "ended_at": "2026-12-19T09:49:26.233Z",
+      "environment": {
+        "ALCHEMY_OBJECTS_SRC": "/home/hc3/alchemy-autobuild/repo/packages/alchemy_objects_v0.8/src",
+        "ALCHEMY_PACKAGE_ROOT": "/home/hc3/alchemy-autobuild/staging/run-75nfzzpg",
+        "ALCHEMY_REPO_ROOT": "/home/hc3/alchemy-autobuild/repo",
+        "CRYPTO_SRC": "/home/hc3/alchemy-autobuild/repo/packages/oorexx_crypto_v0.8.6/src",
+        "LD_LIBRARY_PATH": "/home/hc3/alchemy-autobuild/repo/packages/oorexx_foreign_runtime_v0.22.6/build:/home/hc3/alchemy-autobuild/repo/packages/oorexx_crypto_v0.8.6/native",
+        "NOSQL_SRC": "/home/hc3/alchemy-autobuild/repo/packages/nosqlserver_v0.92-dev1/src",
+        "PATH": "/opt/oorexx-5.3.0-beta-17d0d8c/bin:/usr/local/sbin:/usr/local/bin:/usr/sbin:/usr/bin",
+        "QF_CRYPTO_FOREIGN_BRIDGE": "/home/hc3/alchemy-autobuild/repo/packages/oorexx_crypto_v0.8.6/native/openssl_direct.bridge.json",
+        "QF_V082_SRC": "/home/hc3/alchemy-autobuild/staging/run-75nfzzpg/tests/compat-v082/src",
+        "REXX_PATH": "/home/hc3/alchemy-autobuild/staging/run-75nfzzpg/src:/home/hc3/alchemy-autobuild/repo/packages/oorexx_crypto_v0.8.6/src:/home/hc3/alchemy-autobuild/repo/packages/nosqlserver_v0.92-dev1/src:/home/hc3/alchemy-autobuild/repo/packages/runtime_registry_v0.14/src:/home/hc3/alchemy-autobuild/repo/packages/alchemy_objects_v0.8/src:/home/hc3/alchemy-autobuild/repo/packages/oorexx_work_load_units_v0.12/src:/home/hc3/alchemy-autobuild/repo/packages/runtime_reference_v0.4/src:/home/hc3/alchemy-autobuild/repo/packages/oorexx_foreign_runtime_v0.22.6/rexx:/home/hc3/alchemy-autobuild/repo/packages/oorexx_queue_fabric_socket_deadline_v0.1-dev1/src",
+        "RUNTIME_REGISTRY_SRC": "/home/hc3/alchemy-autobuild/repo/packages/runtime_registry_v0.14/src",
+        "WLU_SRC": "/home/hc3/alchemy-autobuild/repo/packages/oorexx_work_load_units_v0.12/src"
+      },
+      "name": "crypto-authenticated-channel",
+      "returncode": 0,
+      "started_at": "2026-12-19T09:49:13.463Z",
+      "status": "PASS",
+      "stderr_path": "autobuild/results/20261219T094720Z-305dc8a03a63-30079c59/logs/30-crypto-authenticated-channel.stderr.txt",
+      "stdout_path": "autobuild/results/20261219T094720Z-305dc8a03a63-30079c59/logs/30-crypto-authenticated-channel.stdout.txt",
+      "timed_out": false
+    },
+    {
+      "argv": [
+        "bash",
+        "run_tests.sh",
+        "crypto-topic"
+      ],
+      "elapsed_ms": 28770.266,
+      "ended_at": "2026-12-19T09:49:55.004Z",
+      "environment": {
+        "ALCHEMY_OBJECTS_SRC": "/home/hc3/alchemy-autobuild/repo/packages/alchemy_objects_v0.8/src",
+        "ALCHEMY_PACKAGE_ROOT": "/home/hc3/alchemy-autobuild/staging/run-75nfzzpg",
+        "ALCHEMY_REPO_ROOT": "/home/hc3/alchemy-autobuild/repo",
+        "CRYPTO_SRC": "/home/hc3/alchemy-autobuild/repo/packages/oorexx_crypto_v0.8.6/src",
+        "LD_LIBRARY_PATH": "/home/hc3/alchemy-autobuild/repo/packages/oorexx_foreign_runtime_v0.22.6/build:/home/hc3/alchemy-autobuild/repo/packages/oorexx_crypto_v0.8.6/native",
+        "NOSQL_SRC": "/home/hc3/alchemy-autobuild/repo/packages/nosqlserver_v0.92-dev1/src",
+        "PATH": "/opt/oorexx-5.3.0-beta-17d0d8c/bin:/usr/local/sbin:/usr/local/bin:/usr/sbin:/usr/bin",
+        "QF_CRYPTO_FOREIGN_BRIDGE": "/home/hc3/alchemy-autobuild/repo/packages/oorexx_crypto_v0.8.6/native/openssl_direct.bridge.json",
+        "QF_V082_SRC": "/home/hc3/alchemy-autobuild/staging/run-75nfzzpg/tests/compat-v082/src",
+        "REXX_PATH": "/home/hc3/alchemy-autobuild/staging/run-75nfzzpg/src:/home/hc3/alchemy-autobuild/repo/packages/oorexx_crypto_v0.8.6/src:/home/hc3/alchemy-autobuild/repo/packages/nosqlserver_v0.92-dev1/src:/home/hc3/alchemy-autobuild/repo/packages/runtime_registry_v0.14/src:/home/hc3/alchemy-autobuild/repo/packages/alchemy_objects_v0.8/src:/home/hc3/alchemy-autobuild/repo/packages/oorexx_work_load_units_v0.12/src:/home/hc3/alchemy-autobuild/repo/packages/runtime_reference_v0.4/src:/home/hc3/alchemy-autobuild/repo/packages/oorexx_foreign_runtime_v0.22.6/rexx:/home/hc3/alchemy-autobuild/repo/packages/oorexx_queue_fabric_socket_deadline_v0.1-dev1/src",
+        "RUNTIME_REGISTRY_SRC": "/home/hc3/alchemy-autobuild/repo/packages/runtime_registry_v0.14/src",
+        "WLU_SRC": "/home/hc3/alchemy-autobuild/repo/packages/oorexx_work_load_units_v0.12/src"
+      },
+      "name": "crypto-authenticated-topic",
+      "returncode": 0,
+      "started_at": "2026-12-19T09:49:26.234Z",
+      "status": "PASS",
+      "stderr_path": "autobuild/results/20261219T094720Z-305dc8a03a63-30079c59/logs/31-crypto-authenticated-topic.stderr.txt",
+      "stdout_path": "autobuild/results/20261219T094720Z-305dc8a03a63-30079c59/logs/31-crypto-authenticated-topic.stdout.txt",
+      "timed_out": false
+    },
+    {
+      "argv": [
+        "bash",
+        "run_tests.sh",
+        "crypto-distributed-topic"
+      ],
+      "elapsed_ms": 125.12,
+      "ended_at": "2026-12-19T09:49:55.129Z",
+      "environment": {
+        "ALCHEMY_OBJECTS_SRC": "/home/hc3/alchemy-autobuild/repo/packages/alchemy_objects_v0.8/src",
+        "ALCHEMY_PACKAGE_ROOT": "/home/hc3/alchemy-autobuild/staging/run-75nfzzpg",
+        "ALCHEMY_REPO_ROOT": "/home/hc3/alchemy-autobuild/repo",
+        "CRYPTO_SRC": "/home/hc3/alchemy-autobuild/repo/packages/oorexx_crypto_v0.8.6/src",
+        "LD_LIBRARY_PATH": "/home/hc3/alchemy-autobuild/repo/packages/oorexx_foreign_runtime_v0.22.6/build:/home/hc3/alchemy-autobuild/repo/packages/oorexx_crypto_v0.8.6/native",
+        "NOSQL_SRC": "/home/hc3/alchemy-autobuild/repo/packages/nosqlserver_v0.92-dev1/src",
+        "PATH": "/opt/oorexx-5.3.0-beta-17d0d8c/bin:/usr/local/sbin:/usr/local/bin:/usr/sbin:/usr/bin",
+        "QF_CRYPTO_FOREIGN_BRIDGE": "/home/hc3/alchemy-autobuild/repo/packages/oorexx_crypto_v0.8.6/native/openssl_direct.bridge.json",
+        "QF_V082_SRC": "/home/hc3/alchemy-autobuild/staging/run-75nfzzpg/tests/compat-v082/src",
+        "REXX_PATH": "/home/hc3/alchemy-autobuild/staging/run-75nfzzpg/src:/home/hc3/alchemy-autobuild/repo/packages/oorexx_crypto_v0.8.6/src:/home/hc3/alchemy-autobuild/repo/packages/nosqlserver_v0.92-dev1/src:/home/hc3/alchemy-autobuild/repo/packages/runtime_registry_v0.14/src:/home/hc3/alchemy-autobuild/repo/packages/alchemy_objects_v0.8/src:/home/hc3/alchemy-autobuild/repo/packages/oorexx_work_load_units_v0.12/src:/home/hc3/alchemy-autobuild/repo/packages/runtime_reference_v0.4/src:/home/hc3/alchemy-autobuild/repo/packages/oorexx_foreign_runtime_v0.22.6/rexx:/home/hc3/alchemy-autobuild/repo/packages/oorexx_queue_fabric_socket_deadline_v0.1-dev1/src",
+        "RUNTIME_REGISTRY_SRC": "/home/hc3/alchemy-autobuild/repo/packages/runtime_registry_v0.14/src",
+        "WLU_SRC": "/home/hc3/alchemy-autobuild/repo/packages/oorexx_work_load_units_v0.12/src"
+      },
+      "name": "crypto-authenticated-distributed-topic",
+      "returncode": 0,
+      "started_at": "2026-12-19T09:49:55.004Z",
+      "status": "PASS",
+      "stderr_path": "autobuild/results/20261219T094720Z-305dc8a03a63-30079c59/logs/32-crypto-authenticated-distributed-topic.stderr.txt",
+      "stdout_path": "autobuild/results/20261219T094720Z-305dc8a03a63-30079c59/logs/32-crypto-authenticated-distributed-topic.stdout.txt",
+      "timed_out": false
+    },
+    {
+      "argv": [
+        "bash",
+        "tests/run_broker_guard_dev10.sh"
+      ],
+      "elapsed_ms": 600.264,
+      "ended_at": "2026-12-19T09:49:55.731Z",
+      "environment": {
+        "ALCHEMY_OBJECTS_SRC": "/home/hc3/alchemy-autobuild/repo/packages/alchemy_objects_v0.8/src",
+        "ALCHEMY_PACKAGE_ROOT": "/home/hc3/alchemy-autobuild/staging/run-75nfzzpg",
+        "ALCHEMY_REPO_ROOT": "/home/hc3/alchemy-autobuild/repo",
+        "CRYPTO_SRC": "/home/hc3/alchemy-autobuild/repo/packages/oorexx_crypto_v0.8.6/src",
+        "LD_LIBRARY_PATH": "/home/hc3/alchemy-autobuild/repo/packages/oorexx_foreign_runtime_v0.22.6/build:/home/hc3/alchemy-autobuild/repo/packages/oorexx_crypto_v0.8.6/native",
+        "NOSQL_SRC": "/home/hc3/alchemy-autobuild/repo/packages/nosqlserver_v0.92-dev1/src",
+        "PATH": "/opt/oorexx-5.3.0-beta-17d0d8c/bin:/usr/local/sbin:/usr/local/bin:/usr/sbin:/usr/bin",
+        "QF_CRYPTO_FOREIGN_BRIDGE": "/home/hc3/alchemy-autobuild/repo/packages/oorexx_crypto_v0.8.6/native/openssl_direct.bridge.json",
+        "QF_V082_SRC": "/home/hc3/alchemy-autobuild/staging/run-75nfzzpg/tests/compat-v082/src",
+        "REXX_PATH": "/home/hc3/alchemy-autobuild/staging/run-75nfzzpg/src:/home/hc3/alchemy-autobuild/repo/packages/oorexx_crypto_v0.8.6/src:/home/hc3/alchemy-autobuild/repo/packages/nosqlserver_v0.92-dev1/src:/home/hc3/alchemy-autobuild/repo/packages/runtime_registry_v0.14/src:/home/hc3/alchemy-autobuild/repo/packages/alchemy_objects_v0.8/src:/home/hc3/alchemy-autobuild/repo/packages/oorexx_work_load_units_v0.12/src:/home/hc3/alchemy-autobuild/repo/packages/runtime_reference_v0.4/src:/home/hc3/alchemy-autobuild/repo/packages/oorexx_foreign_runtime_v0.22.6/rexx:/home/hc3/alchemy-autobuild/repo/packages/oorexx_queue_fabric_socket_deadline_v0.1-dev1/src",
+        "RUNTIME_REGISTRY_SRC": "/home/hc3/alchemy-autobuild/repo/packages/runtime_registry_v0.14/src",
+        "WLU_SRC": "/home/hc3/alchemy-autobuild/repo/packages/oorexx_work_load_units_v0.12/src"
+      },
+      "name": "broker-guard-io-deadlock",
+      "returncode": 0,
+      "started_at": "2026-12-19T09:49:55.130Z",
+      "status": "PASS",
+      "stderr_path": "autobuild/results/20261219T094720Z-305dc8a03a63-30079c59/logs/33-broker-guard-io-deadlock.stderr.txt",
+      "stdout_path": "autobuild/results/20261219T094720Z-305dc8a03a63-30079c59/logs/33-broker-guard-io-deadlock.stdout.txt",
+      "timed_out": false
+    },
+    {
+      "argv": [
+        "bash",
+        "tests/run_established_deadline.sh"
+      ],
+      "elapsed_ms": 12241.587,
+      "ended_at": "2026-12-19T09:50:07.974Z",
+      "environment": {
+        "ALCHEMY_OBJECTS_SRC": "/home/hc3/alchemy-autobuild/repo/packages/alchemy_objects_v0.8/src",
+        "ALCHEMY_PACKAGE_ROOT": "/home/hc3/alchemy-autobuild/staging/run-75nfzzpg",
+        "ALCHEMY_REPO_ROOT": "/home/hc3/alchemy-autobuild/repo",
+        "CRYPTO_SRC": "/home/hc3/alchemy-autobuild/repo/packages/oorexx_crypto_v0.8.6/src",
+        "LD_LIBRARY_PATH": "/home/hc3/alchemy-autobuild/repo/packages/oorexx_foreign_runtime_v0.22.6/build:/home/hc3/alchemy-autobuild/repo/packages/oorexx_crypto_v0.8.6/native",
+        "NOSQL_SRC": "/home/hc3/alchemy-autobuild/repo/packages/nosqlserver_v0.92-dev1/src",
+        "PATH": "/opt/oorexx-5.3.0-beta-17d0d8c/bin:/usr/local/sbin:/usr/local/bin:/usr/sbin:/usr/bin",
+        "QF_CRYPTO_FOREIGN_BRIDGE": "/home/hc3/alchemy-autobuild/repo/packages/oorexx_crypto_v0.8.6/native/openssl_direct.bridge.json",
+        "QF_V082_SRC": "/home/hc3/alchemy-autobuild/staging/run-75nfzzpg/tests/compat-v082/src",
+        "REXX_PATH": "/home/hc3/alchemy-autobuild/staging/run-75nfzzpg/src:/home/hc3/alchemy-autobuild/repo/packages/oorexx_crypto_v0.8.6/src:/home/hc3/alchemy-autobuild/repo/packages/nosqlserver_v0.92-dev1/src:/home/hc3/alchemy-autobuild/repo/packages/runtime_registry_v0.14/src:/home/hc3/alchemy-autobuild/repo/packages/alchemy_objects_v0.8/src:/home/hc3/alchemy-autobuild/repo/packages/oorexx_work_load_units_v0.12/src:/home/hc3/alchemy-autobuild/repo/packages/runtime_reference_v0.4/src:/home/hc3/alchemy-autobuild/repo/packages/oorexx_foreign_runtime_v0.22.6/rexx:/home/hc3/alchemy-autobuild/repo/packages/oorexx_queue_fabric_socket_deadline_v0.1-dev1/src",
+        "RUNTIME_REGISTRY_SRC": "/home/hc3/alchemy-autobuild/repo/packages/runtime_registry_v0.14/src",
+        "WLU_SRC": "/home/hc3/alchemy-autobuild/repo/packages/oorexx_work_load_units_v0.12/src"
+      },
+      "name": "socket-established-session-deadline",
+      "returncode": 0,
+      "started_at": "2026-12-19T09:49:55.732Z",
+      "status": "PASS",
+      "stderr_path": "autobuild/results/20261219T094720Z-305dc8a03a63-30079c59/logs/34-socket-established-session-deadline.stderr.txt",
+      "stdout_path": "autobuild/results/20261219T094720Z-305dc8a03a63-30079c59/logs/34-socket-established-session-deadline.stdout.txt",
+      "timed_out": false
+    },
+    {
+      "argv": [
+        "rexx",
+        "tests/test_socket_byte_stream.rex"
+      ],
+      "elapsed_ms": 13.625,
+      "ended_at": "2026-12-19T09:50:07.989Z",
+      "environment": {
+        "ALCHEMY_OBJECTS_SRC": "/home/hc3/alchemy-autobuild/repo/packages/alchemy_objects_v0.8/src",
+        "ALCHEMY_PACKAGE_ROOT": "/home/hc3/alchemy-autobuild/staging/run-75nfzzpg",
+        "ALCHEMY_REPO_ROOT": "/home/hc3/alchemy-autobuild/repo",
+        "CRYPTO_SRC": "/home/hc3/alchemy-autobuild/repo/packages/oorexx_crypto_v0.8.6/src",
+        "LD_LIBRARY_PATH": "/home/hc3/alchemy-autobuild/repo/packages/oorexx_foreign_runtime_v0.22.6/build:/home/hc3/alchemy-autobuild/repo/packages/oorexx_crypto_v0.8.6/native",
+        "NOSQL_SRC": "/home/hc3/alchemy-autobuild/repo/packages/nosqlserver_v0.92-dev1/src",
+        "PATH": "/opt/oorexx-5.3.0-beta-17d0d8c/bin:/usr/local/sbin:/usr/local/bin:/usr/sbin:/usr/bin",
+        "QF_CRYPTO_FOREIGN_BRIDGE": "/home/hc3/alchemy-autobuild/repo/packages/oorexx_crypto_v0.8.6/native/openssl_direct.bridge.json",
+        "QF_V082_SRC": "/home/hc3/alchemy-autobuild/staging/run-75nfzzpg/tests/compat-v082/src",
+        "REXX_PATH": "/home/hc3/alchemy-autobuild/staging/run-75nfzzpg/src:/home/hc3/alchemy-autobuild/repo/packages/oorexx_crypto_v0.8.6/src:/home/hc3/alchemy-autobuild/repo/packages/nosqlserver_v0.92-dev1/src:/home/hc3/alchemy-autobuild/repo/packages/runtime_registry_v0.14/src:/home/hc3/alchemy-autobuild/repo/packages/alchemy_objects_v0.8/src:/home/hc3/alchemy-autobuild/repo/packages/oorexx_work_load_units_v0.12/src:/home/hc3/alchemy-autobuild/repo/packages/runtime_reference_v0.4/src:/home/hc3/alchemy-autobuild/repo/packages/oorexx_foreign_runtime_v0.22.6/rexx:/home/hc3/alchemy-autobuild/repo/packages/oorexx_queue_fabric_socket_deadline_v0.1-dev1/src",
+        "RUNTIME_REGISTRY_SRC": "/home/hc3/alchemy-autobuild/repo/packages/runtime_registry_v0.14/src",
+        "WLU_SRC": "/home/hc3/alchemy-autobuild/repo/packages/oorexx_work_load_units_v0.12/src"
+      },
+      "name": "socket-byte-stream-partial-writes",
+      "returncode": 0,
+      "started_at": "2026-12-19T09:50:07.975Z",
+      "status": "PASS",
+      "stderr_path": "autobuild/results/20261219T094720Z-305dc8a03a63-30079c59/logs/35-socket-byte-stream-partial-writes.stderr.txt",
+      "stdout_path": "autobuild/results/20261219T094720Z-305dc8a03a63-30079c59/logs/35-socket-byte-stream-partial-writes.stdout.txt",
+      "timed_out": false
+    }
+  ]
+}
