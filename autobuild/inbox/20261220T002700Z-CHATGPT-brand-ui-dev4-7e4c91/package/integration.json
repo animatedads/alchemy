@@ -1,0 +1,23 @@
+{
+  "schema": "alchemy.autobuild.integration/0.3",
+  "package": {
+    "name": "brand_ui_preview",
+    "version": "0.1-dev4",
+    "kind": "oorexx"
+  },
+  "working_directory": ".",
+  "tests": [
+    {
+      "name": "brand-ui-r13938",
+      "argv": ["sh", "qualify.sh"],
+      "timeout_seconds": 120
+    }
+  ],
+  "publish": {
+    "tree": {
+      "source": ".",
+      "path": "packages/brand_ui_preview_v0.1-dev4"
+    }
+  }
+}
+
