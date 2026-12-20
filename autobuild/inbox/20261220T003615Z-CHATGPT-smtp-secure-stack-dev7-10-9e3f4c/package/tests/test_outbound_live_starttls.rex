@@ -22,7 +22,7 @@ if value("SMTP_NATIVE_CONNECTOR",,"ENVIRONMENT")="1" then do
   sockets=.SocketProvider~new(.RegisteredSocketAddressProvider~new)
   sockets~registerBinding(.SocketTransportKind~TCP,.RxSockTcpBinding~new)
   connector=.SmtpPlatformSocketConnector~new(sockets,"smtp.relay")
-  say "TCP profile:" connector~profile
+  say "TCP profile: SocketProvider/RxSock"
   relay=.RxSockStartTlsSmtpRelayTransport~new(provider,connector)
 end
 else relay=.RxSockStartTlsSmtpRelayTransport~new(provider)
