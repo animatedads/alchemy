@@ -1,0 +1,26 @@
+{
+  "kind": "article",
+  "id": "evc.qualification",
+  "version": "0.4",
+  "sphere": "event-continuation",
+  "title": "Qualification evidence and autobuilder boundary",
+  "summary": "Dev8 passed native Autobuilder tests on 12 December 2026. Dev9 requires native Crypto and continuation tests. Real Rasen, HTTPS/WASM and Grid MI remain NOT_RUN.",
+  "authority": "project-artifact",
+  "invariants": [
+    "Do not claim dev9 acceptance without exact PASS receipt.",
+    "Do not claim demo:EV is authenticated Rasen evidence.",
+    "Grid scenarios need a real MI service adapter."
+  ],
+  "provenance": [
+    {
+      "artifact": "animatedads/alchemy",
+      "member": "autobuild/receipts/20261212T100437Z-CHATGPT-event-continuation-dev8-780efd41.json",
+      "claim": "dev8 native PASS baseline"
+    },
+    {
+      "artifact": "alchemy_event_continuation_v0.1-dev9",
+      "member": "tests/test_evidence.rex",
+      "claim": "candidate evidence and lease regression"
+    }
+  ]
+}

@@ -1,0 +1,26 @@
+{
+  "kind": "article",
+  "id": "evc.current",
+  "version": "0.4",
+  "sphere": "event-continuation",
+  "title": "Current source and authority",
+  "summary": "Dev8 native PASS is the accepted baseline. Dev9 proposes stable timestamped evidence and SHA-256 envelopes, plus lease receipt reset. Real Rasen and browser qualification remain open.",
+  "authority": "project-artifact",
+  "invariants": [
+    "Dev9 requires its own PASS receipt.",
+    "The evidence digest authenticates no sender by itself.",
+    "The demo sink does not publish to Rasen."
+  ],
+  "provenance": [
+    {
+      "artifact": "animatedads/alchemy",
+      "member": "autobuild/receipts/20261212T100437Z-CHATGPT-event-continuation-dev8-780efd41.json",
+      "claim": "dev8 native PASS baseline"
+    },
+    {
+      "artifact": "alchemy_event_continuation_v0.1-dev9",
+      "member": "tests/test_evidence.rex",
+      "claim": "candidate evidence and lease regression"
+    }
+  ]
+}

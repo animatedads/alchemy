@@ -1,0 +1,22 @@
+{
+  "kind": "article",
+  "id": "evc.evidence",
+  "version": "0.4",
+  "sphere": "event-continuation",
+  "title": "Evidence envelope and replay",
+  "summary": "The optional Crypto 0.8.7 adapter constructs a SHA-256 envelope from the event ID, watch ID, target, configured message and observation clock. The configured message is not independent proof of external state.",
+  "authority": "project-artifact",
+  "invariants": [
+    "Canonical bytes use EVC1 followed by lower-case hexadecimal byte fields and the decimal ContinuationClock/1 timestamp.",
+    "Legacy E and E2 records have an unknown timestamp represented by 0.",
+    "The digest detects byte changes and provides no authentication.",
+    "A trusted transport must authorise the target and deduplicate event IDs."
+  ],
+  "provenance": [
+    {
+      "artifact": "alchemy_event_continuation_v0.1-dev9",
+      "member": "src/ContinuationEvidence.cls",
+      "claim": "optional publisher adapter"
+    }
+  ]
+}
