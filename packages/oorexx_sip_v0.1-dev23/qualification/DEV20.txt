@@ -1,0 +1,598 @@
+SIP dev20 local executed qualification — 7 December 2026
+Architecture: Tom Dyer; implementation: ChatGPT.
+Core gate and independent BSF4ooRexx qualification executed against checked Git estate dependency trees.
+Core and Java final gates exited 0; no production listener, credentials, TLS/SRTP or SIP Identity claims.
+Core log includes all three backends and 215 PASS markers. Java gate includes six real normal/loss peer suites.
+
+[CORE GATE]
+make: Entering directory '/tmp/tmp.UAorl34y5h/rtp'
+mkdir -p build
+g++ -I/workspace/scratch/333d15697100/oo-install/usr/local/include -O2 -fPIC -std=c++17 -Wall -Wextra -Wpedantic -shared -o build/liboorexx_rtp.so native/oorexx_rtp.cpp
+make: Leaving directory '/tmp/tmp.UAorl34y5h/rtp'
+make: Entering directory '/tmp/tmp.UAorl34y5h/sip'
+mkdir -p build
+g++ -I/workspace/scratch/333d15697100/oo-install/usr/local/include -O2 -fPIC -std=c++17 -Wall -Wextra -Wpedantic -shared -o build/liboorexx_sip.so native/oorexx_sip.cpp -lcrypto -lpthread
+make: Leaving directory '/tmp/tmp.UAorl34y5h/sip'
+Open Object Rexx Version 5.3.0 r13196 - Internal Test Version
+Build date: Aug  3 2026
+Addressing mode: 64
+Copyright (c) 1995, 2004 IBM Corporation. All rights reserved.
+Copyright (c) 2005-2026 Rexx Language Association. All rights reserved.
+This program and the accompanying materials are made available under the terms
+of the Common Public License v1.0 which accompanies this distribution or at
+https://www.oorexx.org/license.html
+TYPE registered
+USER 1001
+CONTACT <sip:1001@127.0.0.1:5071;transport=udp>;expires=300
+PEER 127.0.0.1 5071
+EXPIRES 300
+STATUS 200
+VIA SIP/2.0/UDP 127.0.0.1:5071;rport=5071;branch=z9hG4bKhwyqiuci2;received=127.0.0.1
+RESPONSE_CONTACT <sip:1001@127.0.0.1:5071;transport=udp>;expires=300
+TYPE options
+STATUS 200
+ALLOW INVITE, ACK, BYE, CANCEL, OPTIONS, REGISTER
+VIA SIP/2.0/UDP 127.0.0.1:5071;rport=5071;branch=z9hG4bKoptions;received=127.0.0.1
+PASS LDAP Identity/Secret Broker SIP credential provider
+SIP.AUTH.CREDENTIAL.CONFIGURED registrationId=The NIL object authorizationPresent=The NIL object reason=The NIL object
+SIP.AUTH.CHALLENGE registrationId=1001@oorexx-sip authorizationPresent=0 reason=missing-authorization
+SIP.AUTH.REJECTED registrationId=1001@oorexx-sip authorizationPresent=1 reason=nonce-mismatch
+SIP.AUTH.ACCEPTED registrationId=1001@oorexx-sip authorizationPresent=1 reason=The NIL object
+SIP.REGISTRATION.BOUND registrationId=1001@oorexx-sip authorizationPresent=The NIL object reason=The NIL object
+PASS auth trace challenge-reject-accept-bind
+REGISTRATION 1001@oorexx-sip aa3729bd695aae15 1001 <sip:1001@127.0.0.1:35275>;expires=30 127.0.0.1 35275 30 1796672870 1
+REFRESH 1001@oorexx-sip aa3729bd695aae15 revision=2 expires=2
+PASS registration inspector bind-refresh-expiry-sequenced-evidence
+EVENT_COUNT 16
+SIP.TRANSPORT.BOUND sip.transport.udp 780149986ad271e1
+SIP.SERVER.STARTED sip.server 62478b35d83372e6
+SIP.AUTH.CREDENTIAL.CONFIGURED sip.server 62478b35d83372e6
+SIP.TRANSPORT.BOUND sip.transport.udp b128976e94ca0b52
+SIP.WIRE.TX sip.transport.udp b128976e94ca0b52
+SIP.WIRE.RX sip.transport.udp 780149986ad271e1
+SIP.ENGINE.EVENT sip.server 62478b35d83372e6
+SIP.WIRE.TX sip.transport.udp 780149986ad271e1
+SIP.AUTH.CHALLENGE sip.server 62478b35d83372e6
+SIP.WIRE.RX sip.transport.udp b128976e94ca0b52
+SIP.WIRE.TX sip.transport.udp b128976e94ca0b52
+SIP.WIRE.RX sip.transport.udp 780149986ad271e1
+SIP.ENGINE.EVENT sip.server 62478b35d83372e6
+SIP.WIRE.TX sip.transport.udp 780149986ad271e1
+SIP.AUTH.ACCEPTED sip.server 62478b35d83372e6
+SIP.REGISTRATION.BOUND sip.server 62478b35d83372e6
+PASS logging observability
+INITIAL CREATED CREATED CREATED CREATED CREATED
+INPUT_ONLY CREATED RUNNING CREATED CREATED CREATED
+RX_STARTED CREATED RUNNING CREATED RUNNING CREATED
+INPUT_STOPPED CREATED STOPPED CREATED RUNNING CREATED
+OUTPUT_STOPPED CREATED STOPPED STOPPED RUNNING RUNNING
+CONTROL_EVENTS 4 STARTED,PAUSED,RESUMED,REMOTE_ENDED
+HANDLER_ERROR 
+SIP control handler failure rc= 98 sigl= 558 condition= SYNTAX description= 
+BROKEN_ERROR_PRESENT 1
+PASS peer lifecycle isolation
+PASS initial challenge
+PASS same 401, nonce and To tag
+PASS authenticated binding
+PASS identical cached 200
+PASS binding not refreshed twice
+PASS altered transaction cannot replay result
+PASS new transaction still cannot reuse nonce
+PASS invalid branch denied
+PASS no unauthorized binding mutation
+PASS SIP transaction cache
+PASS wrong ACK did not match dialog
+PASS UAS retransmitted lost final response
+PASS retransmitted final response byte-identical
+PASS matching ACK
+PASS ACK stopped retransmit
+PASS stale CSeq BYE rejected
+PASS valid BYE closed RTP
+PASS 32-second missing ACK expiry closed RTP
+PASS SIP INVITE ACK timer
+Crypto v0.8.5 / Foreign Runtime v0.22.6 provider installed
+PASS principal
+PASS SIP credential
+PASS registrar group
+PASS caller group
+PASS registrar membership
+PASS unknown REGISTER challenged
+PASS no unknown binding
+PASS challenge cannot cross UDP endpoint
+PASS valid REGISTER despite concurrent challenge
+PASS lease retired
+PASS one binding
+PASS replay rejected
+PASS replay did not refresh binding
+PASS bad password rejected
+PASS revoke REGISTER role
+PASS revoked registration role fails closed
+PASS denial did not change binding
+PASS anonymous INVITE challenged
+PASS no INVITE role denies valid credential
+PASS no unauthorized call or RTP endpoint
+PASS grant INVITE role
+PASS authenticated call accepted
+PASS INVITE 200 with SDP
+PASS one authorized call
+PASS foreign endpoint BYE refused
+PASS spoof did not terminate call
+PASS valid BYE accepted
+PASS BYE released RTP endpoint
+PASS suspend principal
+PASS suspended principal denied
+PASS malformed packet dropped without terminating service
+PASS all leases retired
+PASS no Digest/secret/wireText in events
+PASS ESTATE AUTH UDP
+READY 58950
+PASS outbound Digest INVITE ACK BYE
+ EVENT invite-challenge
+EVENT ack
+EVENT invite
+EVENT ack
+EVENT bye
+PASS authenticated dialog teardown
+PASS SIP LDAP credential provider source contract
+PASS outbound INVITE/ACK/BYE independent-dialog source shape
+== SIP crypto backend native ==
+PASS MD5
+PASS SHA256
+PASS SHA512/256
+PASS binary SHA256
+PASS constant-time equal
+PASS constant-time unequal
+PASS unequal length
+PASS 256 secure tokens
+BENCH native MD5 0.013027 ms/op 2000 operations
+BENCH native SHA-256 0.0064595 ms/op 2000 operations
+BENCH native SHA-512-256 0.0053885 ms/op 2000 operations
+BENCH native random 0.0036295 ms/op 2000 operations
+BENCH native compare 0.0027735 ms/op 2000 operations
+PASS SIP crypto backend native
+PASS independent wire crypto native MD5
+BENCH native MD5 six REGISTER exchanges 3.247 ms
+PASS independent wire crypto native SHA-256
+BENCH native SHA-256 six REGISTER exchanges 4.992 ms
+PASS independent wire crypto native SHA-512-256
+BENCH native SHA-512-256 six REGISTER exchanges 3.256 ms
+== SIP crypto backend foreign ==
+PASS MD5
+PASS SHA256
+PASS SHA512/256
+PASS binary SHA256
+PASS constant-time equal
+PASS constant-time unequal
+PASS unequal length
+PASS 256 secure tokens
+PASS RFC8032 signature
+PASS RFC8032 verify
+PASS modified message denied
+PASS binary signature
+PASS modified binary denied
+PASS actual shared signing count
+PASS actual shared verification count
+PASS actual SHA dispatch
+PASS actual legacy digest dispatch
+PASS actual random and comparison dispatch
+BENCH foreign MD5 0.2226225 ms/op 2000 operations
+BENCH foreign SHA-256 0.1331195 ms/op 2000 operations
+BENCH foreign SHA-512-256 0.3225515 ms/op 2000 operations
+BENCH foreign random 0.1707435 ms/op 2000 operations
+BENCH foreign compare 0.1014785 ms/op 2000 operations
+BENCH foreign Ed25519 sign 0.74068 ms/op 200 operations
+BENCH foreign Ed25519 verify 0.807255 ms/op 200 operations
+PASS SIP crypto backend foreign
+PASS independent wire crypto foreign MD5
+BENCH foreign MD5 six REGISTER exchanges 8.229 ms
+PASS independent wire crypto foreign SHA-256
+BENCH foreign SHA-256 six REGISTER exchanges 5.342 ms
+PASS independent wire crypto foreign SHA-512-256
+BENCH foreign SHA-512-256 six REGISTER exchanges 6.891 ms
+PASS missing provider and injected comparison failure deny authentication without fallback foreign
+PASS 6 shared crypto activities: 240 hashes, nonces, signs and verifies foreign
+PASS initial challenge
+PASS same 401, nonce and To tag
+PASS authenticated binding
+PASS identical cached 200
+PASS binding not refreshed twice
+PASS altered transaction cannot replay result
+PASS new transaction still cannot reuse nonce
+PASS invalid branch denied
+PASS no unauthorized binding mutation
+PASS SIP transaction cache
+Crypto v0.8.5 / Foreign Runtime v0.22.6 provider installed
+PASS principal
+PASS SIP credential
+PASS registrar group
+PASS caller group
+PASS registrar membership
+PASS unknown REGISTER challenged
+PASS no unknown binding
+PASS challenge cannot cross UDP endpoint
+PASS valid REGISTER despite concurrent challenge
+PASS lease retired
+PASS one binding
+PASS replay rejected
+PASS replay did not refresh binding
+PASS bad password rejected
+PASS revoke REGISTER role
+PASS revoked registration role fails closed
+PASS denial did not change binding
+PASS anonymous INVITE challenged
+PASS no INVITE role denies valid credential
+PASS no unauthorized call or RTP endpoint
+PASS grant INVITE role
+PASS authenticated call accepted
+PASS INVITE 200 with SDP
+PASS one authorized call
+PASS foreign endpoint BYE refused
+PASS spoof did not terminate call
+PASS valid BYE accepted
+PASS BYE released RTP endpoint
+PASS suspend principal
+PASS suspended principal denied
+PASS malformed packet dropped without terminating service
+PASS all leases retired
+PASS no Digest/secret/wireText in events
+PASS ESTATE AUTH UDP
+READY 51923
+PASS outbound Digest INVITE ACK BYE
+ EVENT invite-challenge
+EVENT ack
+EVENT invite
+EVENT ack
+EVENT bye
+PASS authenticated dialog teardown
+== SIP crypto backend crypto ==
+PASS MD5
+PASS SHA256
+PASS SHA512/256
+PASS binary SHA256
+PASS constant-time equal
+PASS constant-time unequal
+PASS unequal length
+PASS 256 secure tokens
+PASS RFC8032 signature
+PASS RFC8032 verify
+PASS modified message denied
+PASS binary signature
+PASS modified binary denied
+PASS actual shared signing count
+PASS actual shared verification count
+PASS actual SHA dispatch
+PASS actual legacy digest dispatch
+PASS actual random and comparison dispatch
+BENCH crypto MD5 0.2149115 ms/op 2000 operations
+BENCH crypto SHA-256 0.217863 ms/op 2000 operations
+BENCH crypto SHA-512-256 0.2134885 ms/op 2000 operations
+BENCH crypto random 0.103359 ms/op 2000 operations
+BENCH crypto compare 0.096459 ms/op 2000 operations
+BENCH crypto Ed25519 sign 1.07674 ms/op 200 operations
+BENCH crypto Ed25519 verify 0.58035 ms/op 200 operations
+PASS SIP crypto backend crypto
+PASS independent wire crypto crypto MD5
+BENCH crypto MD5 six REGISTER exchanges 14.693 ms
+PASS independent wire crypto crypto SHA-256
+BENCH crypto SHA-256 six REGISTER exchanges 16.198 ms
+PASS independent wire crypto crypto SHA-512-256
+BENCH crypto SHA-512-256 six REGISTER exchanges 25.404 ms
+PASS missing provider and injected comparison failure deny authentication without fallback crypto
+PASS 6 shared crypto activities: 240 hashes, nonces, signs and verifies crypto
+PASS initial challenge
+PASS same 401, nonce and To tag
+PASS authenticated binding
+PASS identical cached 200
+PASS binding not refreshed twice
+PASS altered transaction cannot replay result
+PASS new transaction still cannot reuse nonce
+PASS invalid branch denied
+PASS no unauthorized binding mutation
+PASS SIP transaction cache
+Crypto v0.8.5 / Foreign Runtime v0.22.6 provider installed
+PASS principal
+PASS SIP credential
+PASS registrar group
+PASS caller group
+PASS registrar membership
+PASS unknown REGISTER challenged
+PASS no unknown binding
+PASS challenge cannot cross UDP endpoint
+PASS valid REGISTER despite concurrent challenge
+PASS lease retired
+PASS one binding
+PASS replay rejected
+PASS replay did not refresh binding
+PASS bad password rejected
+PASS revoke REGISTER role
+PASS revoked registration role fails closed
+PASS denial did not change binding
+PASS anonymous INVITE challenged
+PASS no INVITE role denies valid credential
+PASS no unauthorized call or RTP endpoint
+PASS grant INVITE role
+PASS authenticated call accepted
+PASS INVITE 200 with SDP
+PASS one authorized call
+PASS foreign endpoint BYE refused
+PASS spoof did not terminate call
+PASS valid BYE accepted
+PASS BYE released RTP endpoint
+PASS suspend principal
+PASS suspended principal denied
+PASS malformed packet dropped without terminating service
+PASS all leases retired
+PASS no Digest/secret/wireText in events
+PASS ESTATE AUTH UDP
+READY 45737
+PASS outbound Digest INVITE ACK BYE
+ EVENT invite-challenge
+EVENT ack
+EVENT invite
+EVENT ack
+EVENT bye
+PASS authenticated dialog teardown
+PASS SIP dev20 Autobuild gate
+
+[JAVA BSF4ooRexx / JAIN-SIP GATE]
+/workspace/scratch/333d15697100/java-interop-deps/bsf/bsf4oorexx/BSF.CLS: OK
+/workspace/scratch/333d15697100/java-interop-deps/bsf/bsf4oorexx/lib/bsf4ooRexx-v850-20261204-bin.jar: OK
+/workspace/scratch/333d15697100/java-interop-deps/bsf-native/libBSF4ooRexx850.so: OK
+/workspace/scratch/333d15697100/java-interop-deps/jain-sip-ri-1.3.0-91.jar: OK
+/workspace/scratch/333d15697100/java-interop-deps/reload4j-1.2.25.jar: OK
+/workspace/scratch/333d15697100/java-interop-deps/ecj-3.40.0.jar: OK
+make: Entering directory '/tmp/tmp.yK7CnldI9t/rtp'
+mkdir -p build
+g++ -I/workspace/scratch/333d15697100/oo-install/usr/local/include -O2 -fPIC -std=c++17 -Wall -Wextra -Wpedantic -shared -o build/liboorexx_rtp.so native/oorexx_rtp.cpp
+make: Leaving directory '/tmp/tmp.yK7CnldI9t/rtp'
+make: Entering directory '/tmp/tmp.yK7CnldI9t/sip'
+mkdir -p build
+g++ -I/workspace/scratch/333d15697100/oo-install/usr/local/include -O2 -fPIC -std=c++17 -Wall -Wextra -Wpedantic -shared -o build/liboorexx_sip.so native/oorexx_sip.cpp -lcrypto -lpthread
+make: Leaving directory '/tmp/tmp.yK7CnldI9t/sip'
+openjdk version "21.0.13.1" 2026-11-17
+OpenJDK Runtime Environment (build 21.0.13.1+2-1-deb13u1-Debian)
+OpenJDK 64-Bit Server VM (build 21.0.13.1+2-1-deb13u1-Debian, mixed mode, sharing)
+Open Object Rexx Version 5.3.0 r13196 - Internal Test Version
+Build date: Aug  3 2026
+Addressing mode: 64
+Copyright (c) 1995, 2004 IBM Corporation. All rights reserved.
+Copyright (c) 2005-2026 Rexx Language Association. All rights reserved.
+This program and the accompanying materials are made available under the terms
+of the Common Public License v1.0 which accompanies this distribution or at
+https://www.oorexx.org/license.html
+== JAIN-SIP native normal ==
+READY 51724
+PASS OPTIONS expected 200 got 200
+PASS REGISTER challenge expected 401 got 401
+PASS SHA-256 qop challenge
+PASS SHA-256 qop challenge
+PASS wrong password denied expected 401 got 401
+PASS SHA-256 qop challenge
+PASS REGISTER SHA-256 expected 200 got 200
+PASS INVITE challenge expected 401 got 401
+PASS SHA-256 qop challenge
+PASS INVITE SHA-256 expected 200 got 200
+PASS SDP answer
+PASS JAIN dialog created
+PASS dialog ACK
+PASS dialog BYE expected 200 got 200
+PASS unregister challenge expected 401 got 401
+PASS SHA-256 qop challenge
+PASS unregister expected 200 got 200
+PASS JAIN-SIP UAC wire suite
+PASS BSF4ooRexx JAIN-SIP peer
+EVENT timeout
+EVENT options
+EVENT register-challenge
+EVENT register-challenge
+EVENT registered
+EVENT invite-challenge
+EVENT ack
+EVENT invite
+EVENT ack
+EVENT bye
+EVENT register-challenge
+EVENT unregistered
+PASS independent peer server state and RTP release
+== JAIN-SIP native loss ==
+READY 59901
+PASS OPTIONS expected 200 got 200
+PASS REGISTER challenge expected 401 got 401
+PASS SHA-256 qop challenge
+PASS SHA-256 qop challenge
+PASS wrong password denied expected 401 got 401
+PASS SHA-256 qop challenge
+PASS REGISTER SHA-256 expected 200 got 200
+PASS INVITE challenge expected 401 got 401
+PASS SHA-256 qop challenge
+PASS INVITE SHA-256 expected 200 got 200
+PASS SDP answer
+PASS JAIN dialog created
+PASS dialog ACK
+PASS dialog BYE expected 200 got 200
+PASS unregister challenge expected 401 got 401
+PASS SHA-256 qop challenge
+PASS unregister expected 200 got 200
+PASS JAIN-SIP UAC wire suite
+PASS BSF4ooRexx JAIN-SIP peer
+EVENT timeout
+EVENT options
+TEST DROP REGISTER 401
+EVENT register-challenge
+EVENT transaction-retransmission
+EVENT register-challenge
+TEST DROP REGISTER 200
+EVENT registered
+EVENT transaction-retransmission
+EVENT invite-challenge
+EVENT ack
+TEST DROP INVITE 200
+EVENT invite
+EVENT timeout
+EVENT ack
+TEST DROP BYE 200
+EVENT bye
+EVENT transaction-retransmission
+EVENT register-challenge
+EVENT unregistered
+PASS three actual JAIN retransmissions and server INVITE timer; no duplicated application state
+PASS independent peer server state and RTP release
+== JAIN-SIP foreign normal ==
+READY 41765
+PASS OPTIONS expected 200 got 200
+PASS REGISTER challenge expected 401 got 401
+PASS SHA-256 qop challenge
+PASS SHA-256 qop challenge
+PASS wrong password denied expected 401 got 401
+PASS SHA-256 qop challenge
+PASS REGISTER SHA-256 expected 200 got 200
+PASS INVITE challenge expected 401 got 401
+PASS SHA-256 qop challenge
+PASS INVITE SHA-256 expected 200 got 200
+PASS SDP answer
+PASS JAIN dialog created
+PASS dialog ACK
+PASS dialog BYE expected 200 got 200
+PASS unregister challenge expected 401 got 401
+PASS SHA-256 qop challenge
+PASS unregister expected 200 got 200
+PASS JAIN-SIP UAC wire suite
+PASS BSF4ooRexx JAIN-SIP peer
+EVENT timeout
+EVENT options
+EVENT register-challenge
+EVENT register-challenge
+EVENT registered
+EVENT invite-challenge
+EVENT ack
+EVENT invite
+EVENT ack
+EVENT bye
+EVENT register-challenge
+EVENT unregistered
+PASS live SIP cryptographic dispatch foreign
+PASS independent peer server state and RTP release
+== JAIN-SIP foreign loss ==
+READY 35751
+PASS OPTIONS expected 200 got 200
+PASS REGISTER challenge expected 401 got 401
+PASS SHA-256 qop challenge
+PASS SHA-256 qop challenge
+PASS wrong password denied expected 401 got 401
+PASS SHA-256 qop challenge
+PASS REGISTER SHA-256 expected 200 got 200
+PASS INVITE challenge expected 401 got 401
+PASS SHA-256 qop challenge
+PASS INVITE SHA-256 expected 200 got 200
+PASS SDP answer
+PASS JAIN dialog created
+PASS dialog ACK
+PASS dialog BYE expected 200 got 200
+PASS unregister challenge expected 401 got 401
+PASS SHA-256 qop challenge
+PASS unregister expected 200 got 200
+PASS JAIN-SIP UAC wire suite
+PASS BSF4ooRexx JAIN-SIP peer
+EVENT timeout
+EVENT options
+TEST DROP REGISTER 401
+EVENT register-challenge
+EVENT transaction-retransmission
+EVENT register-challenge
+TEST DROP REGISTER 200
+EVENT registered
+EVENT transaction-retransmission
+EVENT invite-challenge
+EVENT ack
+TEST DROP INVITE 200
+EVENT invite
+EVENT timeout
+EVENT ack
+TEST DROP BYE 200
+EVENT bye
+EVENT transaction-retransmission
+EVENT register-challenge
+EVENT unregistered
+PASS live SIP cryptographic dispatch foreign
+PASS three actual JAIN retransmissions and server INVITE timer; no duplicated application state
+PASS independent peer server state and RTP release
+== JAIN-SIP crypto normal ==
+READY 52564
+PASS OPTIONS expected 200 got 200
+PASS REGISTER challenge expected 401 got 401
+PASS SHA-256 qop challenge
+PASS SHA-256 qop challenge
+PASS wrong password denied expected 401 got 401
+PASS SHA-256 qop challenge
+PASS REGISTER SHA-256 expected 200 got 200
+PASS INVITE challenge expected 401 got 401
+PASS SHA-256 qop challenge
+PASS INVITE SHA-256 expected 200 got 200
+PASS SDP answer
+PASS JAIN dialog created
+PASS dialog ACK
+PASS dialog BYE expected 200 got 200
+PASS unregister challenge expected 401 got 401
+PASS SHA-256 qop challenge
+PASS unregister expected 200 got 200
+PASS JAIN-SIP UAC wire suite
+PASS BSF4ooRexx JAIN-SIP peer
+EVENT timeout
+EVENT options
+EVENT register-challenge
+EVENT register-challenge
+EVENT registered
+EVENT invite-challenge
+EVENT ack
+EVENT invite
+EVENT ack
+EVENT bye
+EVENT register-challenge
+EVENT unregistered
+PASS live SIP cryptographic dispatch crypto
+PASS independent peer server state and RTP release
+== JAIN-SIP crypto loss ==
+READY 50915
+PASS OPTIONS expected 200 got 200
+PASS REGISTER challenge expected 401 got 401
+PASS SHA-256 qop challenge
+PASS SHA-256 qop challenge
+PASS wrong password denied expected 401 got 401
+PASS SHA-256 qop challenge
+PASS REGISTER SHA-256 expected 200 got 200
+PASS INVITE challenge expected 401 got 401
+PASS SHA-256 qop challenge
+PASS INVITE SHA-256 expected 200 got 200
+PASS SDP answer
+PASS JAIN dialog created
+PASS dialog ACK
+PASS dialog BYE expected 200 got 200
+PASS unregister challenge expected 401 got 401
+PASS SHA-256 qop challenge
+PASS unregister expected 200 got 200
+PASS JAIN-SIP UAC wire suite
+PASS BSF4ooRexx JAIN-SIP peer
+EVENT timeout
+EVENT options
+TEST DROP REGISTER 401
+EVENT register-challenge
+EVENT transaction-retransmission
+EVENT register-challenge
+TEST DROP REGISTER 200
+EVENT registered
+EVENT transaction-retransmission
+EVENT invite-challenge
+EVENT ack
+TEST DROP INVITE 200
+EVENT invite
+EVENT timeout
+EVENT ack
+TEST DROP BYE 200
+EVENT bye
+EVENT transaction-retransmission
+EVENT register-challenge
+EVENT unregistered
+PASS live SIP cryptographic dispatch crypto
+PASS three actual JAIN retransmissions and server INVITE timer; no duplicated application state
+PASS independent peer server state and RTP release
+PASS real BSF4ooRexx JAIN-SIP normal and packet-loss qualification

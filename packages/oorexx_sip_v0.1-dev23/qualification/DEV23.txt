@@ -1,0 +1,37 @@
+== SIP dev23 focused crypto qualification ==
+
+Runtime: ooRexx 5.3.0 r13938, supplied Ubuntu 24.04 x86-64 Debian package,
+extracted in a private workspace (not installed system-wide).
+Source: SIP dev22 tree matches accepted Git main; dev23 changes manifest and
+runner paths to Crypto 0.8.6 and updates package identity. Foreign Runtime
+0.22.6, Runtime Reference 0.4, Crypto 0.8.6 and OpenSSL direct/compat bridge
+sources were resolved from accepted Git main.
+Native SIP library: rebuilt successfully with the extracted r13938 headers.
+
+Focused command:
+  SIP_CRYPTO_BACKEND=<native|foreign|crypto> rexx tests/crypto_acceleration_probe.rex <mode>
+
+All three modes: PASS. Each checked digest known answers, binary SHA-256,
+constant-time comparisons, 256 unique secure tokens; accelerated modes also
+passed RFC 8032 Ed25519 sign/verify, wrong-message rejection, binary signing,
+and verified actual shared-provider operation counters.
+
+Observed local timing, 2,000 operations each (ms/op):
+  backend  MD5       SHA-256    SHA-512/256  random    compare
+  native   0.003030  0.003708   0.003301     0.002652  0.001162
+  foreign  0.092706  0.050028   0.095942     0.038796  0.035976
+  crypto   0.094089  0.071937   0.094490     0.040774  0.046778
+
+Observed local signing timing, 200 operations each (ms/op):
+  backend  Ed25519 sign  Ed25519 verify
+  foreign  0.400465       0.351990
+  crypto   0.513390       0.342255
+
+These are single-run local measurements, not a stable cross-host benchmark. The
+native provider is fastest for the measured short SIP operations. The foreign
+and shared Crypto routes pass the configured 5 ms digest/random/compare and
+10 ms signing budgets on this host, with higher per-call dispatch overhead.
+
+Full SIP Autobuild integration gate, BSF4ooRexx/JAIN-SIP normal/loss matrix,
+and emulator service placement are not included in this focused result and
+remain separate gates.
