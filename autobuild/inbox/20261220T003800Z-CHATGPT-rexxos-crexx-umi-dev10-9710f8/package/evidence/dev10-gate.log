@@ -1,0 +1,285 @@
+./CREXX-LICENSE: OK
+./GRID-PROTOCOL.md: OK
+./PROVENANCE.txt: OK
+./README.md: OK
+./artifacts/guest.bin: OK
+./artifacts/guest.elf: OK
+./bank.c: OK
+./bank.h: OK
+./build-core.py: OK
+./build.sh: OK
+./compat.c: OK
+./compile-customerfile.sh: OK
+./compile-task.sh: OK
+./crexx_wire.py: OK
+./evidence/build.log: OK
+./evidence/customerfile.log: OK
+./evidence/host.log: OK
+./evidence/legacy.log: OK
+./evidence/slots.log: OK
+./evidence/strings.log: OK
+./evidence/typed.log: OK
+./evidence/wire.log: OK
+./fixtures/-5--7.rxbin: OK
+./fixtures/-8-6.rxbin: OK
+./fixtures/0-4.rxbin: OK
+./fixtures/11-11.rxbin: OK
+./fixtures/125-8.rxbin: OK
+./fixtures/13-17.rxbin: OK
+./fixtures/7-9.rxbin: OK
+./fixtures/99-99.rxbin: OK
+./fixtures/CustomerFile.cls: OK
+./fixtures/customerfile.rxbin: OK
+./fixtures/golden/request.jsonl: OK
+./fixtures/golden/response.jsonl: OK
+./fixtures/mock_customers.csv: OK
+./fixtures/mock_uk_customers.csv: OK
+./fixtures/strings.rxbin: OK
+./fixtures/umitask.rxbin: OK
+./grid_stdio.py: OK
+./grid_stdio_v2.py: OK
+./grid_task_wire.py: OK
+./grid_task_wire_v2.py: OK
+./guest.c: OK
+./integration.json: OK
+./licenses/GCC-RUNTIME-COPYRIGHT: OK
+./licenses/musl-COPYRIGHT: OK
+./qualify-customerfile.py: OK
+./qualify-legacy.py: OK
+./qualify-slots.py: OK
+./qualify-strings.py: OK
+./qualify.py: OK
+./slots.c: OK
+./slots.h: OK
+./sources/customerfile.crexx: OK
+./sources/strings.crexx: OK
+./sources/strings.rxas: OK
+./sources/strings.rxbin: OK
+./sources/umitask.crexx: OK
+./sources/umitask.rxas: OK
+./sources/umitask.rxbin: OK
+./task.c: OK
+./task.h: OK
+./task2.c: OK
+./task2.h: OK
+./tests/bank_unit.c: OK
+./tests/probe.c: OK
+./tests/run-host.sh: OK
+./tests/run_autobuild.sh: OK
+./tests/test_grid_v2.py: OK
+./tests/test_grid_wire.py: OK
+./tests/test_slots_wire.py: OK
+./tests/test_stdio_v2.py: OK
+./tests/test_strings_wire.py: OK
+./tests/test_wire.py: OK
+./witness.c: OK
+qemu-umi: OK
+bios.bin: OK
+...
+----------------------------------------------------------------------
+Ran 3 tests in 0.000s
+
+OK
+....
+----------------------------------------------------------------------
+Ran 4 tests in 0.003s
+
+OK
+..
+----------------------------------------------------------------------
+Ran 2 tests in 0.001s
+
+OK
+....
+----------------------------------------------------------------------
+Ran 4 tests in 0.002s
+
+OK
+..
+----------------------------------------------------------------------
+Ran 2 tests in 0.001s
+
+OK
+.....
+----------------------------------------------------------------------
+Ran 5 tests in 0.002s
+
+OK
+Guest 748e4c33fe7b6b33bdee3c922502629ed96198a8e58a4415b4609c4729eb185b acceleration tcg
+PASS rxsig1|umitask.multiply|.int|a=.int,b=.int [7, 9] 63
+PASS rxsig1|umitask.multiply|.int|a=.int,b=.int [-8, 6] -48
+PASS rxsig1|umitask.twice|.int|input=.int [4294967317] 8589934634
+PASS rxsig1|umitask.add|.int|a=.int,b=.int [1099511627776, 5] 1099511627781
+PASS rxsig1|umitask.identity|.int|input=.int [-9223372036854775808] -9223372036854775808
+PASS rxsig1|umitask.identity|.int|input=.int [9223372036854775807] 9223372036854775807
+PASS rxsig1|umitask.twice|.int|input=.int [-1099511627776] -2199023255552
+PASS rxsig1|umitask.identity|.int|input=.int [0] 0
+PASS dropped reply; discarded entire wave of six
+PASS 40 TASK chunks / 1000 synthetic rows; replayed one wave; total 335335000
+PASS grid envelope; one lost item retried on attempt 2; six results committed
+PASS refusal bad magic
+PASS refusal truncated
+PASS refusal wrong type
+PASS refusal wrong count
+PASS refusal extra bytes
+PASS unknown procedure reported
+PASS 8 typed calls, 5 invalid frames, 1 missing procedure, immutable template
+Guest 748e4c33fe7b6b33bdee3c922502629ed96198a8e58a4415b4609c4729eb185b acceleration tcg
+PASS slots output
+PASS slots work
+PASS slots None
+PASS slots output
+PASS malformed slots 20
+PASS malformed slots 21
+PASS malformed slots 22
+PASS slot native qualification
+Guest 748e4c33fe7b6b33bdee3c922502629ed96198a8e58a4415b4609c4729eb185b acceleration tcg
+PASS string rxsig1|crxstrings.identity|.string|input=.string 0
+PASS string rxsig1|crxstrings.identity|.string|input=.string 3
+PASS string rxsig1|crxstrings.identity|.string|input=.string 10
+PASS string rxsig1|crxstrings.join|.string|a=.string,b=.string 11
+PASS string rxsig1|crxstrings.join|.string|a=.string,b=.string 5
+PASS string rxsig1|crxstrings.identity|.string|input=.string 65536
+PASS wrong CustomerFile descriptor refused before dispatch
+PASS VM refused invalid UTF-8
+PASS malformed string request 20
+PASS malformed string request 21
+PASS malformed string request 22
+PASS malformed string request 23
+PASS malformed string request 24
+PASS string native qualification
+QEMU 42cb90037605aff2fd6cd77ad5e79c02b7938ad849bf92b9d6402de193f9e8b9 BIOS 724353a403d442e34a33e93f0f4526c07c6a2b5022336a687ab25868c1777260 guest 748e4c33fe7b6b33bdee3c922502629ed96198a8e58a4415b4609c4729eb185b accel tcg
+PASS 100 7 9 63
+PASS 101 11 11 121
+PASS 102 0 4 0
+PASS 103 -8 6 -48
+WAVE 1: WAITING 64.85 MiB; ACK-held 66.74 MiB; immutable template
+DEBUG 100 33 BRGCPCREXX RXBIN loaded=2 rc=0 typed=0 legacy=63
+ Could not open option rom 'kvmvapic.bin': No such file or directory
+
+DEBUG 101 33 BRGCPCREXX RXBIN loaded=2 rc=0 typed=0 legacy=121
+ Could not open option rom 'kvmvapic.bin': No such file or directory
+
+DEBUG 102 33 BRGCPCREXX RXBIN loaded=2 rc=0 typed=0 legacy=0
+ Could not open option rom 'kvmvapic.bin': No such file or directory
+
+DEBUG 103 33 BRGCPCREXX RXBIN loaded=2 rc=0 typed=0 legacy=-48
+ Could not open option rom 'kvmvapic.bin': No such file or directory
+
+PASS 104 13 17 221
+PASS 105 125 8 1000
+PASS 106 -5 -7 35
+PASS 107 99 99 9801
+WAVE 2: WAITING 64.85 MiB; ACK-held 66.76 MiB; immutable template
+DEBUG 104 33 BRGCPCREXX RXBIN loaded=2 rc=0 typed=0 legacy=221
+ Could not open option rom 'kvmvapic.bin': No such file or directory
+
+DEBUG 105 33 BRGCPCREXX RXBIN loaded=2 rc=0 typed=0 legacy=1000
+ Could not open option rom 'kvmvapic.bin': No such file or directory
+
+DEBUG 106 33 BRGCPCREXX RXBIN loaded=2 rc=0 typed=0 legacy=35
+ Could not open option rom 'kvmvapic.bin': No such file or directory
+
+DEBUG 107 33 BRGCPCREXX RXBIN loaded=2 rc=0 typed=0 legacy=9801
+ Could not open option rom 'kvmvapic.bin': No such file or directory
+
+PASS refusal generation
+DEBUG 120 35 BRGCP Could not open option rom 'kvmvapic.bin': No such file or directory
+
+PASS refusal marker
+DEBUG 121 35 BRGCP Could not open option rom 'kvmvapic.bin': No such file or directory
+
+PASS refusal format
+DEBUG 122 35 BRGCP Could not open option rom 'kvmvapic.bin': No such file or directory
+
+PASS refusal ack
+DEBUG 123 35 BRGCPCREXX RXBIN loaded=2 rc=0 typed=0 legacy=63
+ Could not open option rom 'kvmvapic.bin': No such file or directory
+
+PASS 8/8 native cREXX RXBIN bank jobs; 4/4 refusals; immutable template
+PASS mock_customers.csv:1 25,339,3169173,42703672,4697,568226091125
+PASS mock_customers.csv:2 25,311,2419066,30396374,3913,346612480714
+PASS mock_customers.csv:3 25,347,3038353,40677767,4911,525767003735
+PASS mock_customers.csv:4 25,324,3528528,46817887,4294,643757614722
+PASS mock_customers.csv:5 25,323,3059605,39869589,4257,496436675505
+PASS mock_customers.csv:6 25,325,2991723,39349625,4295,464037142951
+PASS mock_customers.csv:7 25,332,2594194,34250533,4522,363029791730
+PASS mock_customers.csv:8 25,331,2494849,32255706,4433,335772784589
+PASS mock_customers.csv:9 25,327,3106872,39844159,4385,505152331972
+PASS mock_customers.csv:10 25,336,3300050,44559914,4620,521721490080
+PASS mock_customers.csv:11 25,332,3287762,43705426,4464,516821504868
+PASS mock_customers.csv:12 25,355,3561571,50702496,5133,641833837801
+PASS mock_customers.csv:13 25,342,4200938,57831331,4812,785161414680
+PASS mock_customers.csv:14 25,343,3345300,45606958,4767,606090777850
+PASS mock_customers.csv:15 25,333,3075354,39650735,4591,529266063732
+PASS mock_customers.csv:16 25,354,2476883,33867585,5190,422285031747
+PASS mock_customers.csv:17 25,341,3585858,47409157,4797,690186171758
+PASS mock_customers.csv:18 25,336,3209790,43410037,4602,532311416790
+PASS mock_customers.csv:19 25,363,3032203,44211542,5453,483599652673
+PASS mock_customers.csv:20 25,337,3291139,44892131,4677,537657747597
+PASS mock_customers.csv:21 25,341,2948114,39501620,4767,484825314932
+PASS mock_customers.csv:22 25,340,2471399,33485251,4724,369524133647
+PASS mock_customers.csv:23 25,334,2730833,35601500,4600,419513236675
+PASS mock_customers.csv:24 25,327,3751327,47950113,4365,676165298625
+PASS mock_customers.csv:25 25,320,2724685,34423386,4202,435959714267
+PASS mock_customers.csv:26 25,336,3509090,47006848,4620,589440544372
+PASS mock_customers.csv:27 25,313,2947265,36735115,4003,462724818473
+PASS mock_customers.csv:28 25,324,3181435,42329346,4268,503307257493
+PASS mock_customers.csv:29 25,346,3336595,47283754,4910,554247727507
+PASS mock_customers.csv:30 25,320,3113215,38302434,4174,535277069957
+PASS mock_customers.csv:31 25,322,3276152,41552419,4250,526582864848
+PASS mock_customers.csv:32 25,352,3285330,45964724,5022,586739821220
+PASS mock_customers.csv:33 25,339,3181639,43568511,4731,552584216895
+PASS mock_customers.csv:34 25,342,3667168,50081874,4836,660308228874
+PASS mock_customers.csv:35 25,327,3009507,39379738,4339,492316904333
+PASS mock_customers.csv:36 25,316,2797712,34753283,4070,427382999944
+PASS mock_customers.csv:37 25,327,3237512,43252902,4367,579371029060
+PASS mock_customers.csv:38 25,335,2742668,37643186,4593,439214562198
+PASS mock_customers.csv:39 25,321,3772083,47286759,4193,690366522833
+PASS mock_customers.csv:40 25,324,2830630,36296878,4332,443036021964
+PASS mock_uk_customers.csv:1 25,296,3246026,37492897,3608,564422271026
+PASS mock_uk_customers.csv:2 25,302,3682091,44305722,3748,711879364855
+PASS mock_uk_customers.csv:3 25,330,2904106,38682910,4464,453574416866
+PASS mock_uk_customers.csv:4 25,319,3409472,43594070,4175,584016924768
+PASS mock_uk_customers.csv:5 25,299,3510635,42350464,3637,590614756089
+PASS mock_uk_customers.csv:6 25,323,3318569,43049014,4349,541287733097
+PASS mock_uk_customers.csv:7 25,296,3502175,41237905,3568,618458406705
+PASS mock_uk_customers.csv:8 25,295,2865533,32575217,3605,447991002099
+PASS mock_uk_customers.csv:9 25,314,3308305,40507257,4076,540290655417
+PASS mock_uk_customers.csv:10 25,300,2820228,32940323,3732,412758425260
+PASS mock_uk_customers.csv:11 25,308,2629526,32209083,3870,376012536498
+PASS mock_uk_customers.csv:12 25,317,3137113,40290156,4153,522740059973
+PASS mock_uk_customers.csv:13 25,324,3769879,48937430,4278,669818339879
+PASS mock_uk_customers.csv:14 25,323,3572761,45604552,4313,637546414083
+PASS mock_uk_customers.csv:15 25,325,2958764,37576121,4369,485524452114
+PASS mock_uk_customers.csv:16 25,327,3255140,43063093,4391,579380662166
+PASS mock_uk_customers.csv:17 25,329,2470755,33008485,4583,341649496691
+PASS mock_uk_customers.csv:18 25,315,3845282,47654182,4065,715803358970
+PASS mock_uk_customers.csv:19 25,318,2744434,35404165,4180,409012438460
+PASS mock_uk_customers.csv:20 25,319,3747389,48562593,4131,662599076485
+PASS mock_uk_customers.csv:21 25,315,3615399,45219969,4089,627804473527
+PASS mock_uk_customers.csv:22 25,304,3753094,45232574,3762,673029577272
+PASS mock_uk_customers.csv:23 25,325,3275395,40786196,4385,566054841703
+PASS mock_uk_customers.csv:24 25,315,2548914,31121829,4105,375044439696
+PASS mock_uk_customers.csv:25 25,304,3114067,37803866,3804,488486834499
+PASS mock_uk_customers.csv:26 25,302,2828016,33493780,3760,457388250586
+PASS mock_uk_customers.csv:27 25,323,2903169,35739721,4345,479043615267
+PASS mock_uk_customers.csv:28 25,300,3089180,36513298,3686,518986452012
+PASS mock_uk_customers.csv:29 25,304,2874786,33873029,3810,475592822338
+PASS mock_uk_customers.csv:30 25,315,2497141,31326104,4131,399467044387
+PASS mock_uk_customers.csv:31 25,299,3209327,36445109,3681,532530502397
+PASS mock_uk_customers.csv:32 25,301,2952287,34988280,3709,477012377077
+PASS mock_uk_customers.csv:33 25,326,3113068,41304921,4330,499469687412
+PASS mock_uk_customers.csv:34 25,318,3050510,38486451,4164,562816546774
+PASS mock_uk_customers.csv:35 25,301,3133127,38218477,3711,520431336787
+PASS mock_uk_customers.csv:36 25,328,3539349,44965872,4466,641200166329
+PASS mock_uk_customers.csv:37 25,319,3073751,37455791,4201,524942256915
+PASS mock_uk_customers.csv:38 25,325,3683555,47775005,4317,679347986103
+PASS mock_uk_customers.csv:39 25,282,3160147,35229687,3310,480463676673
+PASS mock_uk_customers.csv:40 25,321,3127383,40056401,4203,491196189633
+PASS unicode 2,12,157828,1420398,90,24906836842
+PASS empty 0,0,0,0,0,0
+PASS zero 1,1,0,0,1,0
+PASS golden 25,347,3038353,40677767,4911,525767003735
+PASS 80 published blocks, byte-exact golden pair and Unicode/empty/zero cases
+PASS exact dev10 typed and legacy cREXX bank jobs under frozen BIOS3 TCG
