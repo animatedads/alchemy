@@ -1,0 +1,91 @@
+Rexx-tronics v0.1-dev19 qualification
+=====================================
+
+Runtime / authorities
+---------------------
+ooRexx 5.3.0 r13196 Internal Test Version (64-bit)
+Units v0.1-dev4
+Maths v0.8
+Physics World v0.1-dev16
+Optional peer catalogues:
+  Common Parts v0.1-dev10
+  Materials v0.1-dev5
+  Physical Manufacturing v0.1-dev2
+
+Pinned/user archive hashes
+--------------------------
+Physics World v0.1-dev16:
+  d6c31e80cb34e1fbfa83c332d14a7fec25d848b2ad2683b892c29bbf56d22a87
+Common Parts v0.1-dev10:
+  c40143bbc84fe199d91518396fe44249ea74cb08a102b1943b90581a4f9a3b79
+Materials v0.1-dev5:
+  b8ca79da3bf72785ed0929e5d5f559bd4f3697c32736cdbc7b181f0dd21f37ee
+Physical Manufacturing v0.1-dev2:
+  1af458dd513efbe3dd65d35efc942215a46c9a1e7cd7a59412870acc58104177
+
+Freshly executed for dev19
+--------------------------
+PASS  complete Rexx-tronics default electrical suite (run_tests.sh)
+PASS  complete Rexx-tronics focused Physics integration suite (run_physics_tests.sh)
+PASS  Maths core/mixed-precision/Math3D + focused Physics optics + focused Rexx-tronics Physics integration (run_peer_optics_tests.sh)
+PASS  catalogue integration suite against Parts dev10 / Materials dev5 / Manufacturing dev2 / Physics dev16
+PASS  Materials dev5 supplied tests: 34-definition catalogue, extension, rugby materials, laser materials
+PASS  selected unaffected Common Parts dev10 fixtures: Rexx-tronics factory, Units sanity, motion/manufacturing, assemblies, rugby ball, dev8 merge coverage, laser parts
+PASS  Physical Manufacturing dev2 supplied tests (5/5)
+PASS  Physics dev16 focused aerodynamic/spectral fixtures
+PASS  exact pinned Physics dev16 MANIFEST.sha256 (145/145 entries)
+PASS  rexxc compilation of all 25 Rexx-tronics source modules
+PASS  rexxc compilation of all 21 pinned Physics dev16 source modules
+PASS  executable catalogue-laser -> Physics -> photodiode example
+
+Dev19 optoelectronic qualification
+----------------------------------
+Common Parts generic laser reference point:
+  wavelength              650 nm
+  drive current reference 30 mA
+  optical output reference 5 mW
+
+Explicit qualification inputs (not catalogue claims):
+  emission curve points   0 mA -> 0 mW; 20 mA -> 2 mW; 30 mA -> 5 mW
+  junction on resistance  10 ohm
+  detector responsivity   0.4 A/W
+  receiver load           1 kohm
+  optical capture fraction 1.0 (full-capture qualification geometry)
+
+Solved/observed result:
+  laser drive current     30 mA
+  emitted optical power   5 mW
+  unobstructed received   5 mW
+  photodiode current      2 mA
+  receiver output         2 V
+  opaque Physics blocker  0 W received / 0 V receiver output
+  mismatched source/probe wavelength fails closed
+
+No laser slope efficiency, third-terminal monitor-photodiode pinout, beam divergence,
+spot-size/aperture integration law, or detector responsivity is invented from the generic
+part definition.
+
+Physics dev16 focused results
+-----------------------------
+PASS orientation-sensitive drag
+PASS zero-relative-velocity aerodynamics
+PASS rugby projection aerodynamics (broadside projected area ~0.0553859203 m^2)
+PASS spin-lift direction
+PASS general spectral observation
+
+Rexx-tronics does not copy the aerodynamic laws. They remain Physics authority and are
+available for future electromechanical/sensor couplings when an electrical boundary needs them.
+
+Known peer qualification boundaries
+-----------------------------------
+The complete supplied Common Parts v0.1-dev10 peer suite is not claimed passing and the peer
+archive is not patched by Rexx-tronics. Observed upstream/stale-fixture boundaries under r13196:
+  - CommonParts~metricBolt uses local g before construction;
+  - test_manufacturing_boundary expects an older textual material token;
+  - ManufacturedPartProjection.cls uses `::attribute stateRef get set`, rejected by r13196;
+  - test_grok_dev5_extension uses an older metricBolt call shape;
+  - representativeCatalog requests POISSON_RATIO from STEEL-8.8-REFERENCE, absent in Materials dev5.
+
+The exact Physics dev16 peer tree is pinned byte-for-byte from the supplied archive and its own
+manifest passes. Rexx-tronics freshly runs focused Physics surfaces rather than relabelling the
+entire Physics package suite as a Rexx-tronics test result.
