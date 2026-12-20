@@ -1,0 +1,12 @@
+Candidate18, source level 16.
+Base: candidate17 SHA-256 2c216214a24907353766ed65471cc12e18c0a825ee5f638735c3364a853f1dd6.
+Corrected broker StreamSocket charOut interpretation and added complete/partial write regression.
+Runtime: supplied ooRexx 5.3.0 r13938 Ubuntu 24.04 package.
+Dependencies: canonical Alchemy Objects v0.8, Crypto v0.1 and Journal Pointed State v0.1 from animatedads/alchemy main, checked against Git blob hashes.
+Estate qualification uses the repository dependency paths and the full run_tests.sh gate.
+Live host and full estate emulator site-loss qualification remain outside this local gate.
+
+Local estate_qualify.sh: PASS with real dependency sources and r13938.
+The full runner passed the native suites, broker loopback service tests and TCP fixture.
+External WLU integration skipped (WLU_SRC not set).
+TLS fixture skipped (socat unavailable). No live host or site-loss run was performed.
