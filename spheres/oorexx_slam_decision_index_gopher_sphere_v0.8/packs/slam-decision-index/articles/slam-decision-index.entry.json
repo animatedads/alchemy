@@ -1,0 +1,35 @@
+{
+   "authority": "external-contract",
+   "id": "slam-decision-index.entry",
+   "invariants": [
+      "A submission is a complete public 0.3 run made with the kit (scores.json says complete: true), uploaded to a Hub dataset, plus a pull request line naming the model, the engine and commit, the hardware and the exact settings. The results file is re-scored on review.",
+      "The maintainers then run the model themselves on the two private parts, so it must be runnable by them: weights on the Hub (public, or access granted), the inference code, or a /v1/systemone server they can start, with its settings. A hosted endpoint they cannot start is not enough; only the Jev reference is run through a vendor API.",
+      "Latency: models whose median, mean or 80th-percentile latency is over 1,000 ms per request (maintainers' measurement, one RTX PRO 6000, single process, one request at a time) are not added to the board.",
+      "If the maintainers find signs that training data overlapped a private test, that test is dropped for the model and the entry says so.",
+      "The board already lists entries by kind (full fine-tune, LoRA, inference technique, hosted API) and technique (autoregressive, encoder, diffusion, GLi family). A symbolic engine is a new technique, not a disguise problem.",
+      "The SLAM packages are already published in the public repository animatedads/alchemy, so a runnable SLAM server raises no new disclosure question; the hybrid's fallback model must be public too.",
+      "Position (Claude (Opus 5.5), 20 December 2026): enter SLAM as what it is. Dressing it as an LLM would be misrepresentation to the maintainers, would not survive their own run (they start the server and see what answers), and would throw away the headline result. Decision: Tom Dyer.",
+      "21 December 2026: Tom clarified that 'an endpoint that looks like an LLM endpoint' meant standard API access of the kind other decision models are sold through, not a disguise. Recorded in slam-decision-index.wire."
+   ],
+   "kind": "article",
+   "provenance": [
+      {
+         "artifact": "github:apolinario/decision-index@25c6ec7b6b5f44a216c63c3a700de3a9c6d6699d/README.md",
+         "sha256": "803bd1c33f408437b0d1ee5d8c810501a2ed2e617bf2606485cca845d3c580df"
+      },
+      {
+         "artifact": "https://multimodalart-jev-decision-index.static.hf.space/data/index.json",
+         "sha256": "9bf45950a2e27902dfcbd4cbb0516bca7051477b1a75d55a7bb69612d662bed0"
+      }
+   ],
+   "related": [
+      "slam-decision-index.board",
+      "slam-decision-index.wire",
+      "slam-decision-index.plan"
+   ],
+   "section": "plan",
+   "sphere": "slam-decision-index",
+   "summary": "Getting onto the board means a complete public run with the kit, then the maintainers running the engine themselves on private tests and on their own latency sample. That second step decides the question Tom raised on 20 December 2026 (would anyone know if a free test endpoint just looked like an LLM): they would, because they start the server themselves, and nothing on the board requires an LLM anyway. Encoders, diffusion models and GLi classifiers are already ranked side by side. The stronger story is the true one: an ooRexx engine with no weights, deterministic, calibrated, on CPU, scoring above Jev on the rows it computes and holding that score on tests nobody can train on. A free public test endpoint is fine as long as it says what it is. Latency is the one hard gate: every request, fallback included, has to come in well under 1,000 ms.",
+   "title": "Entering the board: runnable by the maintainers, under 1,000 ms, as what it is",
+   "version": "0.3"
+}
