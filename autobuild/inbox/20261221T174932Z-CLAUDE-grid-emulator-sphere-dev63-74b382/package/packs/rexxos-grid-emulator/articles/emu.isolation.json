@@ -1,0 +1,43 @@
+{
+ "kind": "article",
+ "id": "emu.isolation",
+ "sphere": "rexxos-grid-emulator",
+ "version": "0.1-dev63",
+ "title": "dev56: the test suite can run beside another (Autobuild with two slots): every process check and kill scoped to its own run; a check that could not fail made real",
+ "section": "model",
+ "summary": "Architecture Tom Dyer (who proposed two Autobuild slots on 18 Dec 2026). Coding: Claude (Opus 5.5), grid chat. Three checks looked at the whole machine: run_tests.sh's exit trap killed every mi-process.rex and inner LPAR grid of this package's path (parts A and B side by side would kill each other's MIs); its \"no uMI guest outlived its MI\" grepped umi-guest.rex /tmp/grid-emu-roots, but since dev15 every root is under the run's WORK, so the pattern matched nothing and the check could not fail (passing vacuously since dev15: the decision at fault, a check never seen to fail); unit_umi_rexxes.rex (dev55) counted every json_worker.rex. dev56: run_tests.sh's mine PATTERN gives the pids that belong to this run (GRID_WORK in the environment, or the command line, holds this run's WORK; every MI, uMI guest and inner grid inherits GRID_WORK); the trap kills only those; the guest check counts this run's guests and, real at last, found two guests of umi_processes.scn alive at the scenario's end, orphaned, gone within 3 s (a guest whose MI is gone exits at its next parent check, about once a second while idle): it now waits up to 10 s and says how long (1.5 s in dev56's suite); unit_umi_rexxes.rex counts only workers whose working directory is under its own WORK. Already scoped: unit_umijobs.rex, unit_xtpqf.sh, virtual_replay.sh. Shared by design: the uMI guest-slot locks (/tmp/grid-umi-slots-UID), so two suites queue for guest slots rather than overload the host.",
+ "authority": "architecture Tom Dyer (9 Dec 2026: MI emulators under an MU emulator, a grid emulator, MU control sockets, a KILL command, faults on the upstream; WHERE and WHAT IP is irrelevant); coding and writing Claude (Opus 5.5), grid chat; JOB ERROR, MI ERROR, StepJob, heartbeat.scn and unit_jobs by Claude (Opus 5.5), Cornerman chat",
+ "invariants": [
+  "A run kills and counts only its own processes",
+  "A guest whose MI is gone is gone within 10 s, and the time is reported",
+  "A check is seen to fail before it is trusted"
+ ],
+ "procedure": [
+  "GRID_PART=A bash tests/run_tests.sh & GRID_PART=B bash tests/run_tests.sh"
+ ],
+ "provenance": [
+  {
+   "artifact": "packages/rexxos_grid_emulator_v0.1-dev63/tests/run_tests.sh",
+   "sha256": "f5c5c1ab344a5346a409d4d88f2c3ccb110e1a5dd3cc267fc6ed611405cdd9ff",
+   "claim": "mine, the trap, the guest check"
+  },
+  {
+   "artifact": "packages/rexxos_grid_emulator_v0.1-dev63/tests/unit_umi_rexxes.rex",
+   "sha256": "de637e1d16729e84d8d640c5268b3d01f1108c12d4fca736bb20f860d0a23f51",
+   "claim": "its worker count"
+  },
+  {
+   "artifact": "packages/rexxos_grid_emulator_v0.1-dev63/README.md",
+   "sha256": "ffdc384efaa51da80e214127e80712e9bfb6bc73516d9db9ca997c8b216ac1b6",
+   "claim": "dev56 section"
+  }
+ ],
+ "related": [
+  "emu.rexxes",
+  "emu.run"
+ ],
+ "qualification_boundaries": {
+  "status": "dev56 Autobuild FAIL 20261218T105905Z-f870bfbf3624-f40921ec (an inner grid that did not start, emu.lparstart); carried in dev63 Autobuild PASS 20261221T173437Z-c62334a4ca98-8079c492 (submission 20261221T173227Z-CLAUDE-grid-emulator-dev63-retry-0d29f4; the first gate, 20261221T164606Z-c62334a4ca98-74f2be74, failed only because the build host's tmpfs /tmp was full during the cREXX build)",
+  "field": "sandbox only: one ooRexx process, threads per MI"
+ }
+}
