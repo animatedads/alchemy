@@ -1,0 +1,34 @@
+{
+   "authority": "external-observation",
+   "id": "slam-decision-index.board",
+   "invariants": [
+      "Board read 20 December 2026 from data/index.json, generated_utc 2026-12-12T11:17:10Z, label Decision Index 0.4.1, edition release-v4, 383 entries.",
+      "Full score = 0.60 x private tests of the same skills + 0.40 x private decision tasks from new domains, each mapped onto the public scale with untuned stock models. The public index does not count toward it.",
+      "Public index: 37 benchmarks in five areas, chance-corrected (0 = random, 100 = perfect) and coverage-adjusted (unanswered = wrong). Area weights since 0.2.1: Knowledge and Reasoning 25.8%, Language Understanding 25.8%, Retrieval and Classification 20.0%, Tools and Automation 18.3%, Arts and Human Taste 10%. Gold benchmarks weigh 1.2 inside their area.",
+      "Full scores less than 0.9 points apart share a rank.",
+      "Jev 1.14 (jev-1.14.0, lab run 2026-10-14): Full 60.24, public raw 69.98. Jev 1.13: Full 59.22, public raw 68.55.",
+      "Top of board: REAX 1.4 (88.6B served parameters, inference technique) Full 74.78, public 81.33; Duumvir Decider (31B) 74.31; karpo-decision-31B 73.86. Open 31B fine-tunes now beat Jev by about 13 points.",
+      "Jev's own median latency per benchmark on the board runs from 480 ms to 1583 ms; the median of those medians is 837 ms."
+   ],
+   "kind": "article",
+   "provenance": [
+      {
+         "artifact": "https://multimodalart-jev-decision-index.static.hf.space/data/index.json",
+         "sha256": "9bf45950a2e27902dfcbd4cbb0516bca7051477b1a75d55a7bb69612d662bed0"
+      },
+      {
+         "artifact": "github:apolinario/decision-index@25c6ec7b6b5f44a216c63c3a700de3a9c6d6699d/README.md",
+         "sha256": "803bd1c33f408437b0d1ee5d8c810501a2ed2e617bf2606485cca845d3c580df"
+      }
+   ],
+   "related": [
+      "slam-decision-index.gap",
+      "slam-decision-index.entry",
+      "slam-decision-index.wire"
+   ],
+   "section": "target",
+   "sphere": "slam-decision-index",
+   "summary": "The Decision Index is a Hugging Face board (multimodalart/jev-decision-index, maintained with the public kit github.com/apolinario/decision-index, not affiliated with TypeSafe) for typed decision engines: a state plus typed questions in, one answer per question with a probability for every option out. Edition 0.4.1 lists 383 entries. The ranking is the Full score, built only from private tests nobody can train on: 60% the same skills as the public benchmarks, 40% new domains. The public suite (37 benchmarks, about 110,000 requests plus 30,000 for the seven added in 0.2) must still be run complete to validate a submission and is shown beside the Full score. Jev itself scores 60.24 Full; the best open entries score about 74, almost all of them 26B to 88B autoregressive models. Ties under 0.9 points share a rank. Latency matters: see slam-decision-index.entry for the 1,000 ms rule.",
+   "title": "The board: what it ranks, how the Full score is built, who leads",
+   "version": "0.3"
+}

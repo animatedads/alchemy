@@ -1,0 +1,31 @@
+{
+   "authority": "project-artifact",
+   "id": "slam-decision-index.door",
+   "kind": "article",
+   "section": "interfaces",
+   "sphere": "slam-decision-index",
+   "version": "0.4",
+   "title": "The door: native JSON, keep-alive, TLS resumption; latency and cost",
+   "summary": "Network latency, not compute, dominates a SLAM decision: a decision takes a millisecond or a few, a TLS handshake hundreds. Tom Dyer's choice for the door is a native Rust HTTPS layer with a thin C++ binding into Rexx objects, checking the broker first, keeping connections alive and resuming TLS sessions. One MI per core. Architecture: Tom Dyer. Code: Claude (Opus 5.5) unless named. Article written by Claude (Opus 5.5), 21 December 2026.",
+   "invariants": [
+      "Door: native Rust HTTPS and JSON, thin C++ binding into Rexx objects; json.cls dominates runner wall time today.",
+      "hc3 (Tom's machine, powersave governor 400-4300 MHz, so timings are noisy): Home dev 80/80 and board 88/88 at 1.00-1.41 ms a row; Tools 500/500 three times; CLadder dev 913/1000 computed.",
+      "news-cy.com, served by an ooRexx HTTPS server on a small US box: about 70-80 ms to first byte after TLS; the handshake through a proxy 280-490 ms. Tom: 'fast enough to show decent behaviour'.",
+      "Cost per million decisions on a 20 GBP/month 2-core box at 50% load: Tool about 0.015 GBP, CLadder 0.04, Home 0.06; with native JSON about 0.004, 0.03 and 0.01. For comparison Tom listed Celeris at 14 USD per million and a standard LLM baseline at 1,530 USD per million.",
+      "No disguise as an LLM: standard API access, SLAM entered as what it is."
+   ],
+   "provenance": [
+      {
+         "artifact": "packages/oorexx_slam_decision_v0.2.zip",
+         "sha256": "fb89d4fdd86c94a6abab6c0997708ae1532e4fd2d54e36a3ff7ce924cd1e126a"
+      },
+      {
+         "artifact": "packages/oorexx_slam_decision_v0.3.zip",
+         "sha256": "605e798dc7e1492ad44719bcfcabfa848a058231e34bdc7527ca33b50841183c"
+      }
+   ],
+   "related": [
+      "slam-decision-index.wire",
+      "slam-decision-index.concurrency"
+   ]
+}
