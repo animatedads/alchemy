@@ -1,0 +1,31 @@
+{
+   "authority": "project-artifact",
+   "id": "slam-decision-index.sectors",
+   "kind": "article",
+   "section": "interfaces",
+   "sphere": "slam-decision-index",
+   "version": "0.4",
+   "title": "Sector dispatch: one API front end, sector SLAMs by model name",
+   "summary": "Tom Dyer's design: the customer picks the decision classes it buys through the model name, as with an LLM-style API's model field. Each sector carries only its own vocabulary, so a warehouse decision never carries the burden of a bash one, and a question outside the sector is answered outside this sector, never guessed. slam-decision routes by the shape of the state, which is how the board is answered. Architecture: Tom Dyer. Code: Claude (Opus 5.5) unless named. Article written by Claude (Opus 5.5), 21 December 2026.",
+   "invariants": [
+      "Served: slam-decision (by state shape), slam-decision-home, slam-decision-tools, slam-decision-causal, slam-decision-chess, slam-decision-python, slam-decision-engineering, slam-decision-physics, slam-decision-materials, slam-decision-electronics.",
+      "Planned (UNAVAILABLE at the door): slam-decision-bash, slam-decision-suse, slam-decision-debian, slam-decision-cpp, slam-decision-warehouse.",
+      "A state another sector reads gets an even spread, hang_on OUTSIDE and the evidence 'Outside this sector: this is an electronics question', naming the sector that reads it.",
+      "An unknown model is INVALID_ARGUMENT; the broker tool decision.decide takes state, questions and an optional model.",
+      "The engineering law catalogue is tagged by sector (heat is shared by materials and physics); slam-decision-physics uses only physics laws."
+   ],
+   "provenance": [
+      {
+         "artifact": "packages/oorexx_slam_decision_v0.4/SlamSectors.cls",
+         "sha256": "23782c2e871b58cfc01648b506e2b37a4753d62d8e7927436c348f08e095021e"
+      },
+      {
+         "artifact": "packages/oorexx_slam_decision_v0.4/SlamDecisionMcp.cls",
+         "sha256": "9793feaeb877195a9534e58978894024459c8b85f6614a848342ada07c0e8f0e"
+      }
+   ],
+   "related": [
+      "slam-decision-index.wire",
+      "slam-decision-index.engineering"
+   ]
+}

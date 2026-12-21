@@ -1,0 +1,54 @@
+{
+   "access_policy": "slam-decision-index-access",
+   "id": "slam-decision-index",
+   "inherits_services_from": [
+      "oorexx"
+   ],
+   "kind": "sphere",
+   "purpose": "Plan and evidence for SLAM as a typed decision engine: given a state and typed questions (choice, or yes/no as noul), return one answer per question with a probability for every option, plus a separate HANG_ON flag. Two targets: the Decision Index 0.4 board (open reproductions of TypeSafe's Jev) and document triage (customer unhappy, problem urgent; 1500 documents, 500 selected, 15 questions each). v0.3 (21 December 2026) records the first build, oorexx_slam_decision v0.1: 88/88 on the board's Home appliance test rows on one CPU thread. The sphere holds the board facts, where SLAM can compute answers, where it cannot, the wire format, the entry rules and the plan. Read before writing any SLAM decision code or entering the board. v0.2 (21 December 2026) adds NVIDIA Nemotron 3.5 Decision (8B, 18.3 ms median on GPU) as the GPU reference and corrects v0.1's speed argument and Home appliances target. Architecture: Tom Dyer. Code: Claude (Opus 5.5). Sphere written by Claude (Opus 5.5), 20-21 December 2026. Lane slam-decision-index. v0.4 (21 December 2026) brings the sphere up to package v0.4: the scorecard against Nemotron on board rows (Home 1.000, CLadder 0.914 computed, CRUXEval 0.9895, Chess 0.398), the test protocol, sector dispatch by model name, the engineering sector (construct, run, then choose), the door and cost evidence, and known issues.",
+   "sections": [
+      {
+         "id": "start",
+         "title": "Start / current baseline"
+      },
+      {
+         "id": "target",
+         "title": "The Decision Index board and its rules"
+      },
+      {
+         "id": "fit",
+         "title": "Where SLAM can compute, and where it cannot"
+      },
+      {
+         "id": "interfaces",
+         "title": "Wire format, HANG_ON, triage workload"
+      },
+      {
+         "id": "plan",
+         "title": "Entry, plan, decisions, qualification"
+      }
+   ],
+   "start_here": [
+      "slam-decision-index.start",
+      "slam-decision-index.scorecard",
+      "slam-decision-index.board",
+      "slam-decision-index.nemotron",
+      "slam-decision-index.gap",
+      "slam-decision-index.computable",
+      "slam-decision-index.outside",
+      "slam-decision-index.wire",
+      "slam-decision-index.hangon",
+      "slam-decision-index.entry",
+      "slam-decision-index.plan",
+      "slam-decision-index.qualification",
+      "slam-decision-index.results",
+      "slam-decision-index.concurrency",
+      "slam-decision-index.protocol",
+      "slam-decision-index.sectors",
+      "slam-decision-index.engineering",
+      "slam-decision-index.door",
+      "slam-decision-index.issues"
+   ],
+   "title": "SLAM decision engine: typed decisions with probabilities, aimed at the Decision Index (Jev reproductions) and document triage",
+   "version": "0.4"
+}
