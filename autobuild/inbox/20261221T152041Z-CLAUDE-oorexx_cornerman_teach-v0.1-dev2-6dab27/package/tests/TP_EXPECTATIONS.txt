@@ -1,0 +1,31 @@
+Architecture: Tom Dyer. Coding: Claude (Opus 5.5). Written by: Claude (Opus 5.5), lane cornerman-teach.
+
+Context: the Cornerman plugin contract (sphere cornerman-plugins, DESIGN.md v0.1, seal list 39414ec1...ce67, sealed on your "continue" at 15:05). Teach is named as its first plugin. My review of Teach against the contract went to the Cornerman chat as REQ-00013641. It names four gaps for that chat to close (G1 index before tenant, G2 keys, G3 scrub after verify, G4 per-client scope) and five small changes on my side.
+
+On your "continue" at 15:12, dev2 makes those five changes, adds the plugin manifest and a surface wrapper, and leaves what Teach decides unchanged. Expectations, derived from the sealed contract (PL03, PL05, PL08, PL12, PL15, PM03, PM04, PM08) and from Teach's own sealed TTs:
+
+TP01 cornerman.plugin.json has every field of contract 2.1, with schema cornerman.plugin/1 and id teach. Every tool is named teach.<verb>. No reserved namespace is used. Doors sit only under /teach/. No tool carries ticket. The manifest lists the sha256 of every package file, and each one matches.
+TP02 Each tool and action names a PROTECTED method on CmTeachSurface; the test fails if one is missing or not PROTECTED.
+TP03 Each tool has inputSchema and outputSchema, both JSON Schema 2020-12, with required fields and additionalProperties false. The answers of the existing tests match their outputSchema.
+TP04 Annotations: teach.for, teach.lesson and teach.interests are READ and idempotent. teach.report and teach.propose are WRITE and not idempotent.
+TP05 Called through the surface with a context, every Teach rule still holds:
+  - TT06: NEEDS_RETEACH withholds the steps;
+  - TT07: a proposal is not served;
+  - TT20: a lesson is served only for its own host;
+  - scope by kind and site;
+  - another tenant's lesson is NOT_FOUND.
+TP06 Every error on the plugin path uses a code from the core's list (contract 6.3): INVALID_ARGUMENT, REFUSED_SCOPE, NOT_FOUND, CONFLICT, INTERNAL. Each error body has code, plugin "teach@0.1", retryable, detail and requestId.
+TP07 The DEVICE doors through the surface give the same answers as dev1's routes. SR01-SR08 still pass.
+TP08 export(tenant) returns a ZIP built with oorexx_archive. It holds UTF-8 JSON: each lesson with every sealed version, the devices (id, name, profile, paired, revoked) and the journal. Times are RFC 3339 UTC. It holds no token hash, no key and no master key.
+TP09 erase(tenant) leaves nothing of that tenant: no lessons, no journal, no devices, no codes, no agent tokens. Other tenants are untouched.
+TP10 The surface logs through the context's logger cornerman.teach. No token or code appears in the log.
+TP11 The interim forms are marked, and tested as such:
+  - the device and code index stays in Teach's own store (G1);
+  - the master key stays in Teach's own store (G2);
+  - seals record SCRUB=NOT_WIRED (G3).
+  The manifest declares inbound scrub REQUIRED with mode INSPECT_AFTER_VERIFY, as proposed in G3.
+TP12 Everything from dev1 still passes: unit and interop with client dev8.
+
+KNOWN GAP BEFORE CODE: oorexx_archive's ZipWriter stamps every entry 1980-01-01 00:00. Contract 5.4 forbids 1980 zero dates. TP08 will report the ZIP entry dates as NOT MET rather than pass them, and I will ask the archive's owner for a modified-time argument on addBytes. I will not rewrite their writer.
+
+Claude (Opus 5.5)
