@@ -1,0 +1,65 @@
+{
+   "authority": "project-artifact",
+   "id": "slam-decision-index.results",
+   "kind": "article",
+   "section": "plan",
+   "sphere": "slam-decision-index",
+   "version": "0.5",
+   "title": "Results: oorexx_slam_decision v0.1 to v0.5",
+   "invariants": [
+      "Package oorexx_slam_decision v0.1 (ZIP SHA-256 33695d5e96b12dfade2d36bf27a7e4cc8801acf7a688f0f283b14cb10d0c32de). Architecture: Tom Dyer. Code: Claude (Opus 5.5), 21 December 2026.",
+      "80 dev rows (the only rows the code was developed on): 80/80 cases right, 1450/1450 questions right, about 1.5 ms per row in decide.",
+      "88 board test rows (the 0.2.1 subset, run once for v0.1): 88/88 cases right, 1590/1590 questions right, about 1.3 ms per row and 0.08 ms per question in decide, one CPU thread, about 22 MB resident.",
+      "For comparison on the same 88 rows (board, 2026-12-12): Nemotron-3.5-Decision-8B 1.000 at 18.3 ms median per request on one RTX PRO 6000; Jev 1.14 0.4545.",
+      "End to end the runner spends most of its time in json.cls: 0.70 s wall for 88 rows (about 8 ms a row). A server door should parse JSON natively.",
+      "Caveat: the 88 test rows come from the same 20 request templates as the dev rows. 88/88 shows the household rule world is read and applied correctly; it does not show the reading survives other wording.",
+      "Rewording test: 20 test rows (one per scenario family) sent to ChatGPT on 21 December 2026 (lane slam-decision-index) for 3 rewordings each by an independent author; result not yet in. bin/reword_rows.rex builds the reworded rows; the code is not to be changed between receiving them and the first run.",
+      "Engine shape: vocabulary of concepts each defined from other concepts (home_concepts.src); device, room, nickname and group names taken from the state; option keys never read; HANG_ON AMBIGUOUS, NO_REFERENT, OUTSIDE, BELOW_THRESHOLD in use. On the 88 test rows 13 answers carried HANG_ON.",
+      "v0.2 (ZIP SHA-256 fb89d4fdd86c94a6abab6c0997708ae1532e4fd2d54e36a3ff7ce924cd1e126a): Tool skill 500/500 on three ChatGPT sets; Causal skill on CLadder; board CLadder 4571/5000 computed.",
+      "v0.3 (ZIP SHA-256 605e798dc7e1492ad44719bcfcabfa848a058231e34bdc7527ca33b50841183c): Python sector (SLAM's own ooRexx Python evaluator; Josep Maria Blasco's bridge only as the CPython oracle) CRUXEval board 564/570 computed, 0 wrong; Chess 0.398; Home reading beyond the generator (rewordings and a harder set from ChatGPT).",
+      "v0.4 (ZIP SHA-256 6f3d237a9a9918a4c3bd0c5ed6c8469ca86a7c81211f9a487e93888e94f413ab): sector dispatch by model name and the engineering sector; ChatGPT's E/M/P held-out halves 450/450 on frozen code; Gemini's 12 now 12/12; all ten package tests pass from a fresh extraction.",
+      "v0.5 (ZIP SHA-256 413ee1bc68d910f7cd7a19c2354538cb83a60d09c63c3708a0c7027144f02b1c): the virtual computer and the shell sectors; B/S/D 495/500 each, 0 wrong; real package data in oorexx_slam_pkgdb v0.1; all twelve package tests pass from a fresh extraction."
+   ],
+   "provenance": [
+      {
+         "artifact": "packages/oorexx_slam_decision_v0.1/README.md",
+         "sha256": "352288079d928ceedb2219eccf343287689b73f480b265575b7f5db74c907595"
+      },
+      {
+         "artifact": "packages/oorexx_slam_decision_v0.1/home_concepts.src",
+         "sha256": "5ca6ca48651b53b44b433312cbfdebfbb74586c15cc37b7fac038c1ee1009d0d"
+      },
+      {
+         "artifact": "https://multimodalart-jev-decision-index.static.hf.space/data/index.json",
+         "sha256": "9bf45950a2e27902dfcbd4cbb0516bca7051477b1a75d55a7bb69612d662bed0"
+      },
+      {
+         "artifact": "https://developer.nvidia.com/blog/nvidia-nemotron-3-5-decision-brings-fast-accurate-decisions-to-ai-agents/",
+         "sha256": "5dfadb775ac02929c89f323e8a72d877f9314a0f0313a80b292166c6c4fcfcdb"
+      },
+      {
+         "artifact": "packages/oorexx_slam_decision_v0.2.zip",
+         "sha256": "fb89d4fdd86c94a6abab6c0997708ae1532e4fd2d54e36a3ff7ce924cd1e126a"
+      },
+      {
+         "artifact": "packages/oorexx_slam_decision_v0.3.zip",
+         "sha256": "605e798dc7e1492ad44719bcfcabfa848a058231e34bdc7527ca33b50841183c"
+      },
+      {
+         "artifact": "packages/oorexx_slam_decision_v0.4.zip",
+         "sha256": "6f3d237a9a9918a4c3bd0c5ed6c8469ca86a7c81211f9a487e93888e94f413ab"
+      },
+      {
+         "artifact": "packages/oorexx_slam_decision_v0.5.zip",
+         "sha256": "413ee1bc68d910f7cd7a19c2354538cb83a60d09c63c3708a0c7027144f02b1c"
+      }
+   ],
+   "related": [
+      "slam-decision-index.computable",
+      "slam-decision-index.concurrency",
+      "slam-decision-index.nemotron",
+      "slam-decision-index.qualification",
+      "slam-decision-index.scorecard"
+   ],
+   "summary": "Plan steps 1 and 2 are done. The SLAM decision engine (ooRexx, no weights) answers every question on all 80 dev rows and on the board's 88 Home appliance test rows, the board's case exact metric, which Jev scores 0.45 on and Nemotron 3.5 Decision 1.000. On one CPU thread it takes about 1.3 ms per row (about 18 questions) inside decide, against Nemotron's 18.3 ms median per request on a data-centre GPU, in about 22 MB. What that does and does not show: the rule world (policy, ranges, away mode, unavailable devices, nicknames, groups, exceptions, ordered effects) is right; the reading of wording outside the generator's 20 templates is untested. The independent rewording test is the next result and the one that matters for the board's private tests."
+}

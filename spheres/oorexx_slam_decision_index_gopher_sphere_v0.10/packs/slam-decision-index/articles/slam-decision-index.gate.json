@@ -1,0 +1,104 @@
+{
+   "authority": "project-artifact",
+   "id": "slam-decision-index.gate",
+   "kind": "article",
+   "section": "fit",
+   "sphere": "slam-decision-index",
+   "version": "0.8",
+   "title": "Request routing and the capability gate (slam-decision-route)",
+   "summary": "Gemini proposed a capability gate; Tom Dyer pointed it at NVIDIA's routing cookbook and Cornerman. In that cookbook Nemotron 3.5 Decision reads a request and three route sentences and picks Lightning, Super, or Super with thinking; nothing checks that the server behind the pick can take the request. slam-decision-route answers the same /v1/systemone call in the same shape: it reads the request and each route sentence into kinds and picks, then, when the question names a server per route (targets, SLAM's addition), gates every server against what the request needs and falls back upward, never downward. Every refusal carries its state and reasons. Architecture: Tom Dyer. Gate idea and failure map: Gemini. Code: Claude (Opus 5.5). Article written by Claude (Opus 5.5), 21 December 2026.",
+   "invariants": [
+      "Gate states, most severe first: ENDPOINT_UNAVAILABLE, MISSING_KEY, MISSING_SCOPE_OR_PERM, RESIDENCY, NEEDS_OPT_IN, QUOTA_LIMITED, UNSUPPORTED_CAPABILITY, CONTEXT_TOO_LARGE, NOT_SHOWN, NEEDS_CONFIRMATION, ALLOWED. All reasons found are kept, not only the first.",
+      "A fact the manifest does not show is not a yes (NOT_SHOWN). Model facts come from each model's card, pinned by hash; a server's own settings (served window, media per prompt, region, cost) are laid over them.",
+      "From the cards: Lightning 30B-A3B takes text only and 1M tokens, but a single H100 serves 256K; Super VL 120B-A12B takes text, images and video (mp4 up to 2 minutes), and its serve command allows one image and one video a prompt; Decision 8B rejects a read over 128K tokens, and its vLLM example serves 32K.",
+      "A gated route falls back upward to the cheapest server that passes and does at least as much, keeping thinking; never downward. With none left the answer stays and hang_on is GATED.",
+      "Cornerman's tenant rides in the state: keys (BYOK providers), zone (ukeu; a server with no shown region fails it: can't tell means sovereign), preview opt-in, billed=confirm with confirmed.",
+      "Inside Cornerman, ChatGPT's CmProviderRouter (packages/oorexx_cornerman_provider_gateway_v0.1-dev3) is the routing authority: it takes a classified work specification (OPERATION, FEATURES, INPUT_BYTES, ZONE) and verified deployment profiles, and its zone rule (CANNOT TELL means UKEU) is the same as this gate's. SLAM's part there is to read the raw request into that specification and pre-flight it (modality, media per prompt, video length, token window, thinking, live data), not to repeat the router's zone, key and grade decisions. The tenant checks here serve operators who use the decision API on its own. Seam proposed to ChatGPT, 21 December 2026.",
+      "Probes go through FailureClassifier (Gemini's map plus provider cases: anthropic-beta 400, xAI 202 pending, Google 403 service disabled or billing): 200 believed 10 minutes, 429 60 s, 5xx and no answer 30 s, 401/403/404 until the next probe.",
+      "Results: NVIDIA's 15 requests route 4 Lightning, 5 Super, 6 Super thinking, all ALLOWED; this is development data (the kind catalogue was written after reading them, and NVIDIA publishes no picks to score against). Gate cases 41/41; a manifest that lies about Lightning fails 5 checks, a gate that never refuses fails 16; 0 of 1,618 board rows taken by the route detector; 0.65 ms a request read and gated over three servers, two CPU cores, no GPU.",
+      "Held-out: none yet. A keyed routing set from another author is requested from ChatGPT.",
+      "v0.7: RouteWorkSpec.cls turns SLAM's reading into Cornerman's work specification with CmProviderRouter's own names: MODE SERVICE; OPERATION and OPERATIONS (REASON for math, puzzle, debug and plan; CODE; TRANSLATE; TEXT; VISION, or OCR when text in an image is read or translated; VIDEO_UNDERSTAND; TRANSCRIBE when asked, else AUDIO_UNDERSTAND; DOCUMENT_EXTRACT when asked); FEATURES (TOOLS, STRUCTURED_OUTPUT, THINKING, SEARCH: names proposed, not yet agreed with ChatGPT); INPUT_BYTES only when every medium's size is known. SLAM never sets zone, tenant, policy, budgets or allowed services. Every route answer carries it as work_spec.",
+      "v0.7 results: 14 of 14 on SLAM's half; 21 of 21 with ChatGPT's router (oorexx_cornerman_provider_gateway v0.1-dev3) deciding unchanged; mapping REASON to TEXT and assuming media sizes fail 5 checks. The gate checks max_out against the output asked for (43 of 43 gate checks).",
+      "v0.8: gate_manifest.src holds the BYOK providers' models from each model's own page, each line with its URL and read date: Anthropic claude-fable-5-2, claude-opus-5-5, claude-sonnet-5-5, claude-haiku-5-5 (text and image, 1M in, 128K out); OpenAI gpt-6.3-astra (text, image, audio), gpt-6.2-sol, gpt-6.1-terra, gpt-6-luna (1,050,000 window, 128,000 out); Google gemini-4-argon, gemini-3.8-flash, gemini-3.1-pro-preview (text, image, video, audio, PDF; 1,048,576 in, 65,536 out; the preview needs opt-in); xAI grok-4.7 (text and image, 500,000; US regions). Unstated facts are left out; reasoning=yes means the page says it reasons but not whether it can be turned off. 54 of 54 gate checks."
+   ],
+   "provenance": [
+      {
+         "artifact": "packages/oorexx_slam_decision_v0.6/CapabilityGate.cls",
+         "sha256": "c8334ea788f6d993ab2717bc83acf7e97e996c0be8492dc2d5ac5c299a8d877f"
+      },
+      {
+         "artifact": "packages/oorexx_slam_decision_v0.6/RouteSkill.cls",
+         "sha256": "9301d9a5e107c1deb695e3ba07e6c1ef49f252020a01c53ff8ae675acf06429c"
+      },
+      {
+         "artifact": "packages/oorexx_slam_decision_v0.6/gate_manifest.src",
+         "sha256": "4e577699452aecffed437c333042f428135b481ba75a566aaf83e60eea80ade0"
+      },
+      {
+         "artifact": "packages/oorexx_slam_decision_v0.6/route_kinds.src",
+         "sha256": "2e2cf650bb6a1f209d03c7807b7afca75cb0937f514ff97fd792fe7a0e62031c"
+      },
+      {
+         "artifact": "packages/oorexx_slam_decision_v0.6/tests/test_route.rex",
+         "sha256": "9006f789ca40ed49cb855a7cdc0e563188b36147fac628c325375b019c1ce755"
+      },
+      {
+         "artifact": "packages/oorexx_slam_decision_v0.6.zip",
+         "sha256": "a820602e829fac8aa510446d151b2332928e538a5e189492e1d8f54f008af43f"
+      },
+      {
+         "artifact": "github:NVIDIA-NeMo/Nemotron@3342218a79430894f687601c25fabe2796feda78/usage-cookbook/Nemotron-3.5-Decision/routing/requests.json",
+         "sha256": "54e8608c8a83e8235f18a57ee5684c771d17a63708d6e5a95cbd1d457394e1ff"
+      },
+      {
+         "artifact": "github:NVIDIA-NeMo/Nemotron@3342218a79430894f687601c25fabe2796feda78/usage-cookbook/Nemotron-3.5-Decision/routing/routing.ipynb",
+         "sha256": "798cf973957fbe6633284737c1a67bba49fa77b0e7a3862291c260ae56bc8d66"
+      },
+      {
+         "artifact": "https://huggingface.co/nvidia/NVIDIA-Nemotron-3.5-Lightning-30B-A3B-BF16/raw/main/README.md",
+         "sha256": "5d9d96d2f2b154d72625d39628a011e39e0477ffb99e45967eefe4cfd269b928"
+      },
+      {
+         "artifact": "https://huggingface.co/nvidia/NVIDIA-Nemotron-3.5-Super-VL-120B-A12B-BF16/raw/main/README.md",
+         "sha256": "5314d0e464ebb95a4e84a29736b0297a32a0c9eea814a65d8f1791e4cb3f91fb"
+      },
+      {
+         "artifact": "https://huggingface.co/nvidia/NVIDIA-Nemotron-3.5-Decision-8B-BF16/raw/main/README.md",
+         "sha256": "9bf32b4b45927e3d111fa40fbebdd48df5788e03a60cc76357984749b414a6a3"
+      },
+      {
+         "artifact": "packages/oorexx_cornerman_provider_gateway_v0.1-dev3/CornermanProviderRouting.cls",
+         "sha256": "e246c25f311694197ce7793b9ecae70678bb1237f06d7641d6f732e2fa12db78"
+      },
+      {
+         "artifact": "packages/oorexx_slam_decision_v0.7/RouteWorkSpec.cls",
+         "sha256": "86240c942a6743d959045bb011a255fec20d62e520f1d4a3a47db0b8a661057c"
+      },
+      {
+         "artifact": "packages/oorexx_slam_decision_v0.7/tests/test_workspec.rex",
+         "sha256": "966baa8f706e0caefa2465ff84a560a356b11e905d3029bd7b1d7eab03e3db55"
+      },
+      {
+         "artifact": "packages/oorexx_slam_decision_v0.7/CapabilityGate.cls",
+         "sha256": "cd7a554157418fbc6595e5a5013bbcb6df2fc73973c6f435da0d25d60aba2a5e"
+      },
+      {
+         "artifact": "packages/oorexx_slam_decision_v0.7.zip",
+         "sha256": "9f8822b4ab9b871a3c403928a18466e5f4b1b256b089bf7c1fe0453ac93abfe8"
+      },
+      {
+         "artifact": "packages/oorexx_slam_decision_v0.8/gate_manifest.src",
+         "sha256": "bf678f5ecff76577ec3798f401e1b856620ffa76858adbcc049260388a215988"
+      },
+      {
+         "artifact": "packages/oorexx_slam_decision_v0.8.zip",
+         "sha256": "6372f1e10e976cd53fa74d0b6cd3edc0e718a9e167f2bf0cae52682117e474e7"
+      }
+   ],
+   "related": [
+      "slam-decision-index.sectors",
+      "slam-decision-index.nemotron",
+      "slam-decision-index.door",
+      "slam-decision-index.wire"
+   ]
+}
