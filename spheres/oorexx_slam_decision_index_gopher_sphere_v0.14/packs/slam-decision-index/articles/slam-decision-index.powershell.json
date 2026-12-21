@@ -1,0 +1,58 @@
+{
+   "authority": "project-artifact",
+   "id": "slam-decision-index.powershell",
+   "kind": "article",
+   "section": "fit",
+   "sphere": "slam-decision-index",
+   "version": "0.14",
+   "title": "The virtual Windows PC and its PowerShell",
+   "summary": "Tom Dyer: give SLAM a PowerShell and Windows machine, C:\\ paths and all, to validate the PowerShell that LLMs repeatedly get wrong. PsParse.cls, PsShell.cls and PsSkill.cls (Claude, Fable 5.2) are a PowerShell parser and interpreter in ooRexx on WinPC, a virtual Windows computer; sector slam-decision-powershell. Dialects ps7 and ps51. Real PowerShell 7.4.6 checks it through bin/ps_oracle.rex.",
+   "invariants": [
+      "WinPC: a file system under C:\\ that ignores case and keeps it; the usual folders; environment; services (Spooler running) and processes. Built from context sentences: 'Current directory C:\\work', 'C:\\work\\notes.txt contains a, b, each on its own line', 'The service X is running/stopped'. A context saying 'Windows PowerShell' or 'PowerShell 5' selects ps51, otherwise ps7.",
+      "The language: expression and command modes; variables, scopes, functions with param(); strings with $var and $( ); arrays, ranges, hashtables, [ordered]; -eq/-ne/-gt... (case-insensitive, filtering when the left side is an array), -like, -match with $Matches[0], -replace, -split, -join, -contains, -in, -f; left-operand conversion ('5'+3 is 53, 5+'3' is 8); round-half-even casts; if, foreach, for, while, return, break, continue, exit, throw; && and || (7 only).",
+      "Cmdlets: Write-Output/Host/Error, ForEach-Object, Where-Object (both syntaxes), Select-Object, Sort-Object, Measure-Object, Get-Unique, Get/Set/Add-Content, Out-File and > >>, Get-ChildItem, Get-Item, Test-Path, New-Item, mkdir, Remove/Copy/Move/Rename-Item, Get/Set-Location, Join-Path, Split-Path, Get/Start/Stop/Restart-Service, Get/Stop-Process, Out-Null; Windows aliases; parameters by name, unique prefix or position; an unknown parameter is PowerShell's own error.",
+      "Errors as PowerShell has them: a failing statement ends and the script goes on with $? false; -ErrorAction is honoured; throw ends the script; a parse error runs nothing; exit status as pwsh -Command gives it. bash commands (grep, touch, export, rm -rf) fail as on a real Windows PowerShell.",
+      "ps51 against ps7: && and || are parse errors in 5.1; Out-File and > write UTF-16 there (2 characters and a line end: 10 bytes, 4 in 7); 'a,b;c'.Split(',;') gives 3 parts in 5.1 and 1 in 7; '{0:N0}' -f 2.5 is 3 in 5.1 and 2 in 7; sc is Set-Content in 5.1 only.",
+      "Refused, never guessed: default table display of objects (a bare Get-ChildItem), dates, native programs, try/catch, switch, classes, here-strings, regex groups in a replacement, lookaround, lazy and ? quantifiers, hashtable key order, non-terminating divisions, a decimal rounding tie that binary floating point decides.",
+      "Regular expressions run on ooRexx's own RegularExpression class; PsRegex rewrites .NET syntax into its dialect (there a dot is literal and ? means any character) and handles ^ and $.",
+      "Decisions (PsSkill.cls, ps_intents.src): a request that is PowerShell is run and the option stating its output, exit status, error or silence is taken; an English request with command options is answered by construction from 28 intents, compared on two machines by output and by what changed. A Windows context sent to a Linux sector is outside it.",
+      "Checks: bin/ps_oracle.rex, 54 scripts in tests/fixtures/ps_semantics.jsonl, all agree with real PowerShell 7.4.6 (release tarball SHA-256 6f6015203c47806c5cc444c19d8ed019695e610fbd948154264bf9ca8e157561, as the release's hashes.sha256 lists). tests/test_powershell.rex 40 cases. Negative check: -eq made case-sensitive fails 4 oracle cases.",
+      "Limits: the oracle is PowerShell 7 on Linux, so Windows path display, case-insensitive lookup, CRLF sizes and everything about 5.1 rest on Microsoft's documentation, not a Windows run. The decision questions are Claude's own 13; a held-out set from ChatGPT is asked for.",
+      "Incident: the oracle's first run did not create its scratch directory and real PowerShell ran 45 scripts in the package directory, creating three stray files and removing nothing (checked file by file against v0.13). The oracle now creates the directory, starts PowerShell inside it, and each script exits at once if it is anywhere else."
+   ],
+   "provenance": [
+      {
+         "artifact": "packages/oorexx_slam_decision_v0.14/PsShell.cls",
+         "sha256": "206cb18bb8a4d7783eb57ef84a240dec357dcb055319d836b20f751a38d72214"
+      },
+      {
+         "artifact": "packages/oorexx_slam_decision_v0.14/PsParse.cls",
+         "sha256": "e31c9b73fca0da25813e7b8d2607e4a61811b467f063fe39a1e2674bc6af6b97"
+      },
+      {
+         "artifact": "packages/oorexx_slam_decision_v0.14/PsSkill.cls",
+         "sha256": "1872bbe34ce2e08cf276cf3b9090177c19fc8d57ab2bc64f0a38776f0ae95026"
+      },
+      {
+         "artifact": "packages/oorexx_slam_decision_v0.14/ps_intents.src",
+         "sha256": "bae7e9fdfa45e9c4244894624408ac1c6e1977b5cecb0db418498839f113cdcf"
+      },
+      {
+         "artifact": "packages/oorexx_slam_decision_v0.14/bin/ps_oracle.rex",
+         "sha256": "1734377a04acba6f2a294ef9333d562d837556ac77413e22955f07b89545939c"
+      },
+      {
+         "artifact": "packages/oorexx_slam_decision_v0.14/tests/test_powershell.rex",
+         "sha256": "d0e79301fe6d3b168884e7f76fcc62311c62598c5e53152491e1c9b0a5b90da2"
+      },
+      {
+         "artifact": "packages/oorexx_slam_decision_v0.14/tests/fixtures/ps_semantics.jsonl",
+         "sha256": "932facfa144250e25a7fb56c611eb785e0f8d8e3854661d3251563afc75e7024"
+      }
+   ],
+   "related": [
+      "slam-decision-index.virtualbash",
+      "slam-decision-index.mac",
+      "slam-decision-index.shell"
+   ]
+}
