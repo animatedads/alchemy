@@ -1,0 +1,132 @@
+{
+  "schema": "oorexx.foreign/0.14",
+  "library": {
+    "provider": "native",
+    "names": [
+      "libcrypto.so.3",
+      "libcrypto.so"
+    ],
+    "threading": "thread-safe",
+    "affinity": "none"
+  },
+  "functions": {
+    "bio_s_mem": {
+      "symbol": "BIO_s_mem",
+      "return": {
+        "type": "pointer",
+        "object": "BIO_METHOD",
+        "ownership": "borrowed"
+      },
+      "args": []
+    },
+    "bio_new": {
+      "symbol": "BIO_new",
+      "return": {
+        "type": "pointer",
+        "object": "BIO",
+        "ownership": "owned",
+        "destructor": "BIO_free"
+      },
+      "args": [
+        "pointer"
+      ]
+    },
+    "bio_write": {
+      "symbol": "BIO_write",
+      "return": "i32",
+      "args": [
+        "pointer",
+        "bytes",
+        "i32"
+      ]
+    },
+    "bio_read": {
+      "symbol": "BIO_read",
+      "return": "i32",
+      "args": [
+        "pointer",
+        "pointer",
+        "i32"
+      ]
+    },
+    "bio_ctrl": {
+      "symbol": "BIO_ctrl",
+      "return": "long",
+      "args": [
+        "pointer",
+        "i32",
+        "long",
+        "pointer"
+      ]
+    },
+    "pem_x509": {
+      "symbol": "PEM_read_bio_X509",
+      "return": {
+        "type": "pointer",
+        "object": "X509",
+        "ownership": "owned",
+        "destructor": "X509_free"
+      },
+      "args": [
+        "pointer",
+        "pointer",
+        "pointer",
+        "pointer"
+      ]
+    },
+    "pem_key": {
+      "symbol": "PEM_read_bio_PrivateKey",
+      "return": {
+        "type": "pointer",
+        "object": "EVP_PKEY",
+        "ownership": "owned",
+        "destructor": "EVP_PKEY_free"
+      },
+      "args": [
+        "pointer",
+        "pointer",
+        "pointer",
+        "pointer"
+      ]
+    },
+    "cms_sign": {
+      "symbol": "CMS_sign",
+      "return": {
+        "type": "pointer",
+        "object": "CMS_ContentInfo",
+        "ownership": "owned",
+        "destructor": "CMS_ContentInfo_free"
+      },
+      "args": [
+        "pointer",
+        "pointer",
+        "pointer",
+        "pointer",
+        "u32"
+      ]
+    },
+    "smime_write": {
+      "symbol": "SMIME_write_CMS",
+      "return": "i32",
+      "args": [
+        "pointer",
+        "pointer",
+        "pointer",
+        "i32"
+      ]
+    },
+    "check_key": {
+      "symbol": "X509_check_private_key",
+      "return": "i32",
+      "args": [
+        "pointer",
+        "pointer"
+      ]
+    },
+    "clear_error": {
+      "symbol": "ERR_clear_error",
+      "return": "void",
+      "args": []
+    }
+  }
+}
