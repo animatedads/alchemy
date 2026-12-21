@@ -1,0 +1,47 @@
+{
+   "authority": "project-artifact",
+   "id": "cornerman.async",
+   "invariants": [
+      "An outside call is dispatched at most once, and never with the credential.",
+      "Only the egress channel answers a dispatch; a model cannot.",
+      "An identifier from the request is the same on replay and unpredictable without the key.",
+      "Synchronous behaviour is unchanged."
+   ],
+   "kind": "article",
+   "provenance": [
+      {
+         "artifact": "autobuild\/receipts\/20261213T112952Z-CLAUDE-cornerman-dev22-async-ids-e56acc.json",
+         "sha256": "132566157416cd09d10cb3a7307d80f8420f2a8228c95bd32ba1e329faf7c8a7"
+      },
+      {
+         "artifact": "packages\/oorexx_cornerman_v0.1-dev22\/SleeperHoldOpinion.cls",
+         "sha256": "27afdd2ba7def0f592f6a6c7240a03a7f83c26ee72f5e8ea766d15b9c4c530b5"
+      },
+      {
+         "artifact": "packages\/oorexx_cornerman_v0.1-dev22\/CornermanService.cls",
+         "sha256": "a28806aee9757e273fcfd1ea1e20a4bf6cd5ec8a2706fb0a84671d7c269095e2"
+      },
+      {
+         "artifact": "packages\/oorexx_cornerman_v0.1-dev22\/tests\/async\/expected.txt",
+         "sha256": "945f03755cca938ac4a617bbf34f929234075e687b36fc13b367fca46e654db8"
+      },
+      {
+         "artifact": "packages\/oorexx_cornerman_v0.1-dev22\/tests\/async\/SEAL.sha256",
+         "sha256": "720314cfda4aad83c176856af1890003e7e6788ce3543f1d7defab3d99ebc0e8"
+      },
+      {
+         "artifact": "packages\/oorexx_cornerman_v0.1-dev22\/tests\/unit_async.rex",
+         "sha256": "7fc6e56f8a348226b00ae84bc3af6082fe5734b29c3a8a0e2844003808d10825"
+      }
+   ],
+   "related": [
+      "cornerman.start",
+      "cornerman.opinion",
+      "cornerman.next"
+   ],
+   "section": "architecture",
+   "sphere": "cornerman",
+   "summary": "Tom Dyer approved REQ-00011259 A and B on 13 Dec 2026 (11:22), with scratch ID keys only; dev22 (Claude (Opus 5.5)) implements them; AS01-AS12 sealed in REQ-00011261 before the code. Why: as an estate resident service (the grid witness), an outside call must be made exactly once and never repeated after a takeover (answered UNCERTAIN instead); the emulator's outside world is fire-and-confirm, so nothing comes back into the request that made the call; and its acceptance replays every request on a fresh instance, so random identifiers can never match. A: opinionMode is SYNC by default, and opinion.send calls the provider and records the answer in one step as before (AS01). In ASYNC mode opinion.send only dispatches: it answers DISPATCHED with the request body and its SHA-256 for the host to send once as an outside effect, never the credential, because the egress attaches the tenant's key, so no key reaches an effect or a log (AS02); a quote is dispatched at most once (AS03, AS04); an expired quote is refused as in sync (AS05). The provider's answer comes back through receive(quoteId, tenant, requestSha, status, body), recorded exactly as a sync send records it (AS06); it refuses another request SHA (MISMATCH), a quote not dispatched (NOT_DISPATCHED) and a second answer (ALREADY_SENT) (AS07); a non-200 answer marks the quote FAILED with nothing billed (AS08). receive is a broker method like confirm, not an MCP tool, so a model cannot forge a provider's answer (AS09). B: newId is crypto random by default; with an ShRequestIds(key, requestId) source the quote ID is Q and the first 16 hex of HMAC-SHA512(key, requestId|quote|1), unpredictable without the key and the same on replay (AS10, checked against values computed independently in Python before the code). HMAC-SHA512, not the SHA256 the proposal named: crypto.cls offers HMACSHA512, which the vault already uses, and no HMAC-SHA256 class. A quote table made by an earlier version gains dispatched_at and request_sha on open (AS11). opinion.status reports dispatchedAt and requestSha256. Witnessed as a resident service by oorexx_cornerman_grid_witness v0.1-dev6 (cgw.opinion). NOT YET: a production ID key and where it lives (Tom's decision); the egress refusing a quote ID it has already sent, so a client that sends an UNCERTAIN quote again cannot make a second provider call (the provider gateway, ChatGPT).",
+   "title": "dev22: an outside call in two halves (sent once, answered as a new request) and identifiers from the request",
+   "version": "0.1-dev22"
+}
