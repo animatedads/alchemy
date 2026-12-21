@@ -1,0 +1,60 @@
+<!DOCTYPE html>
+<!-- Cornerman Teach: Teach Terminal page. Architecture: Tom Dyer. Coding: Claude (Opus 5.5), 19-21 Dec 2026. -->
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="cornerman-teach-page" content="terminal">
+<title>Teach Terminal - Cornerman</title>
+<link rel="stylesheet" href="/xterm.css">
+<link rel="stylesheet" href="/cm.css">
+<link rel="stylesheet" href="/teach.css">
+</head>
+<body>
+<header class="bar">
+  <button id="teach" class="tally" type="button" aria-pressed="false"><span class="lamp" aria-hidden="true"></span><span id="teachlabel">Start teaching</span></button>
+  <div class="name"><b>Teach Terminal</b><span>Cornerman</span></div>
+  <span id="status" class="conn" role="status">Connecting</span>
+  <span class="grow"></span>
+  <div class="speech" role="group" aria-label="Speech">
+    <label class="switch" title="Speech-to-text runs on this computer. No audio is kept or sent."><input id="speech" type="checkbox"><span>Speech</span></label>
+    <label class="switch"><input id="openmic" type="checkbox" disabled><span>Open mic</span></label>
+    <button id="ptt" type="button" disabled title="Hold the button, or hold F8, while you speak">Hold to talk</button>
+    <kbd aria-hidden="true">F8</kbd>
+  </div>
+  <button id="railbtn" type="button" class="railbtn" aria-controls="rail" aria-expanded="false">Teach panel <span id="railcount" class="count"></span></button>
+</header>
+<main>
+  <section class="well" aria-label="Terminal"><div id="term"></div></section>
+  <aside id="rail" class="rail" aria-label="Teach panel">
+    <section class="block">
+      <div class="head"><h2>Recorded</h2><span id="steps" class="count">0 steps</span></div>
+      <ol id="recorded" class="recorded"></ol>
+      <p id="empty" class="note">Press Start teaching, then work as you normally would. Each command is recorded with its folder and exit code.</p>
+      <label class="switch keep"><input id="keep" type="checkbox"><span>Keep command output in the lesson</span></label>
+      <p class="note">What you type into a running program, such as a password prompt, is never recorded.</p>
+    </section>
+    <form id="locform" class="block">
+      <h2>Mark a location</h2>
+      <label class="field" for="locpath">Path</label>
+      <input id="locpath" class="mono" placeholder="/var/log/myapp" autocomplete="off" spellcheck="false">
+      <label class="field" for="locnote">What it is</label>
+      <input id="locnote" placeholder="the app's logs" autocomplete="off">
+      <button type="submit">Add location</button>
+    </form>
+    <section class="block" id="speechblock">
+      <h2>Heard</h2>
+      <p id="heard" class="note">Speech is off. Switch it on to talk the task through; hold the button or F8 while you speak.</p>
+    </section>
+    <form id="saveform" class="block finish">
+      <label class="field" for="title">Name this lesson</label>
+      <input id="title" placeholder="Restart the site after a deploy" autocomplete="off">
+      <button type="submit" class="primary">Save for review</button>
+      <p id="saved" class="msg" role="status"></p>
+    </form>
+  </aside>
+</main>
+<script src="/xterm.js"></script>
+<script src="/teach-terminal.js"></script>
+</body>
+</html>

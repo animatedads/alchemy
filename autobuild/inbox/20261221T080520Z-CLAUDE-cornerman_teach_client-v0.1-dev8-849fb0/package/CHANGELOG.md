@@ -1,0 +1,68 @@
+# Changelog
+
+## 0.1-dev1 (2026-12-19, Claude (Opus 5.5); architecture Tom Dyer)
+
+First build of the Cornerman Teach client: capture rules, teach window over DevTools, Teach Terminal
+(local server, WebSocket, pty4j, prompt marks), protocol dialogue masking, outbox, run log, jpackage script.
+Speech-to-text, pairing and upload are not in this build.
+
+## 0.1-dev2 (2026-12-19, Claude (Opus 5.5); architecture Tom Dyer)
+
+Speech-to-text narration (sealed TT21-TT27): Vosk 0.3.45 offline, off by default, push-to-talk (button or F8),
+restricted command grammar, narration as NOTE with spoken-number masking (including misheard digits), mic
+muted on secret-field focus and on password prompts (echo off in line mode, probed on the pty's slave).
+Speech controls on the terminal page and the teach-window panel; narration in captures.
+
+## 0.1-dev3 (2026-12-19, Claude (Opus 5.5); architecture Tom Dyer)
+
+Offline lessons (sealed TT28-TT36, decisions O1 and O2): encrypted local library, versioned and hash-chained
+edits, Library page, approval signed with a device Ed25519 key, sync queue (cornerman.teach.sync/1) with
+idempotent resend and CONFLICT handling, export for local agents, erase. Captures no longer written in plain text.
+
+## 0.1-dev4 (2026-12-19, Claude (Opus 5.5); architecture Tom Dyer)
+
+Browser search: every PATH folder for google-chrome, google-chrome-stable, chromium, chromium-browser,
+microsoft-edge(-stable), brave-browser, then /opt and distribution folders (Tom's machine had none of the dev3
+fixed paths). run_browser_tests.sh says FAIL environment before building when no browser is found.
+--enable-native-access=ALL-UNNAMED for JNA (Java 21 warning) in the scripts and the packaged app.
+
+## 0.1-dev5 (2026-12-19, Claude (Opus 5.5); architecture Tom Dyer)
+
+Flatpak browsers (Tom's Chrome is com.google.Chrome on Flatpak; installing a distribution Chromium would break
+his Qt 6): found after PATH and /opt (com.google.Chrome, com.microsoft.Edge, org.chromium.Chromium,
+com.brave.Browser, system or user installs) and run as `flatpak run --branch=stable --filesystem=PROFILE APP`,
+access to the teaching profile folder only. CORNERMAN_TEACH_BROWSER also takes flatpak:APP.ID.
+
+## 0.1-dev6 (2026-12-19, Claude (Opus 5.5); architecture Tom Dyer)
+
+Tom's run of dev5 with Flatpak Chrome: the browser started and DevTools connected, then page set-up timed out
+(java.util.concurrent.TimeoutException, no command named). dev6: set-up reordered so nothing that may wait for
+a running page is sent before the page is released (user agent, binding, panel script, release, then
+Page.enable and Runtime.enable); each command awaited and timed on its own; a stuck command is named in the log
+with the browser's target list; Flatpak browsers get 60 s to start and 45 s per set-up step;
+CORNERMAN_TEACH_HEADLESS=0 runs the browser checks in a visible window.
+
+## 0.1-dev7 (2026-12-19, Claude (Opus 5.5); architecture Tom Dyer)
+
+`teach pair ENDPOINT CODE` (PairClient): the one-time code from the signed-in Cornerman page and this device's
+Ed25519 public key go to POST /teach/pair; the answer's device id must equal this device's own or nothing is
+written; the token goes to pairing.json (owner only, written beside and moved in) and is never printed or
+logged. SyncClient.https() is the one HTTPS transport, with a Bearer token for sync and erase and none for
+pairing. Unit checks PA01-PA06. The server side is oorexx_cornerman_teach v0.1-dev1, whose interop test runs
+these classes against it. TT06-TT09 and TT20 stay NOT RUN here and point to that package.
+
+## 0.1-dev8 (2026-12-21, Claude (Opus 5.5); architecture Tom Dyer)
+
+Interface rebuilt for polish, with no change to what is recorded or how. Shared tokens and controls in cm.css.
+The tally lamp and a red window frame mark recording. Atkinson Hyperlegible Next and Mono are bundled (OFL;
+LocalServer serves .woff2 as font/woff2). Teach Terminal: the rail lists recorded steps live (TerminalSession sends
+the last 50, already masked, as "recorded" in its state message), the xterm theme matches, cell sizes are measured
+with the loaded font, and below 960 px the rail is a drawer. Library: plain-word states and kinds with codes beside
+them, a numbered step list with class colours and a legend, inline note editing and delete confirmation instead of
+prompt() and confirm(), an export drawer with Copy, human sync messages that keep the code (NOT_PAIRED), a rejected
+edit reloads the lesson so controls never show a value that was refused, an empty state, light and dark, and a
+list-or-lesson view below 860 px. Web-page panel: tally button, 2x2 marks, minimise to a pill, a highlight of the
+part of the page a mark will take, and Esc to cancel. Preview kit in tools/preview (not packaged).
+Found while building: the panel's stylesheet constant was named CSS and hid the browser's CSS object, so
+CSS.escape failed and field capture stopped; the live suite caught it (TT01, TT04, TT05 failed) and it is fixed.
+The live test now checks the terminal's connected state by class, not by its wording.
