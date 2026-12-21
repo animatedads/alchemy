@@ -1,0 +1,25 @@
+# once_held.scn -- the HELD rule (rexxos_grid_emulator v0.1-dev30).  Architecture: Tom Dyer.  Written by Claude
+# (Opus 5.5), grid chat.  PayRun in a µMI: statements (create) and payment batches to the bank (once).  The live MI
+# is killed after it sent batch 2 (call 12) and before that call was marked done.  The backup does not send it
+# again: the bank does not answer CHECK, so the part is HELD until the operator says what happened.  The operator
+# (ON HELD) says DONE.  The bank has each batch once.
+MU MU-LON uk-london
+MU MU-MAN uk-manchester
+MI MI1 MU-LON
+MI MI2 MU-MAN
+MI MI3 MU-LON
+STORAGE MU-LON
+STORAGE MU-MAN
+LINK MU-LON MU-MAN
+OUTSIDE bank
+JOB J1 uk-london PayRun.cls PayRun - ANY 1 20 umi
+AT J1.P1 12:sent KILL @live
+ON HELD J1.P1 RESOLVE @live J1.P1 DONE
+TIMEOUT 200
+EXPECT TRAP J1.P1 call 12 phase sent
+EXPECT HELD J1.P1 call 12: a ONCE effect to bank (key J1.P1#12) had its intent committed before the fault
+EXPECT RESOLVED J1.P1 call 12 by the operator: the effect happened
+EXPECT PASS J1 ANY bulldozer: 20 files
+EXPECT AUDIT OUTSIDE: ONCE effects received: 4; received twice: 0
+EXPECT-NOT FAIL
+EXPECT-NOT REDO J1.P1 call 12
