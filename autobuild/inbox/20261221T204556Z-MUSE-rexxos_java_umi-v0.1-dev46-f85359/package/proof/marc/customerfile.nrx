@@ -1,0 +1,27 @@
+
+class customerfile public
+
+  method customerfile()
+
+  method compute(text = String) returns Rexx
+    numeric digits 40
+
+    lines     = text.split('\n')
+    n = 0; sx = 0; sy = 0; sxy = 0; sxx = 0; syy = 0
+
+    loop i = 0 to lines.length - 1
+      l = Rexx(lines[i])
+      x = l.substr(1, l.pos(',"') - 1).toString().getBytes('UTF-8').length
+      amt = l.substr(l.lastpos(',') + 1).strip
+      y = (amt.substr(amt.verify('0123456789', 'M')) * 100) % 1   -- pence, truncated
+      n   = n + 1
+      sx  = sx + x
+      sy  = sy + y
+      sxy = sxy + x * y
+      sxx = sxx + x * x
+      syy = syy + y * y
+    end
+
+    return n sx sy sxy sxx syy
+--    return '"'n'"' '"'sx'"' '"'sy'"' '"'sxy'"' '"'sxx'"' '"'syy'"'
+
