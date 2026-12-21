@@ -1,0 +1,31 @@
+{
+  "kind": "article",
+  "id": "evc.next",
+  "version": "0.6",
+  "sphere": "event-continuation",
+  "title": "Next qualified work",
+  "summary": "Run dev11 through Autobuilder, then qualify an authorised Rasen transport with stable event-ID deduplication, authoritative read status and an escalation route for unread results. Test HTTPS/WASM and Grid MI separately. Request Gopher indexing.",
+  "authority": "project-artifact",
+  "invariants": [
+    "No unauthorised browser POST is production read proof.",
+    "Nudge only after real publication receipt; complete only after authoritative mailbox read.",
+    "Reuse existing Security Manager, Queue/Storage Fabric and API Client; do not reinvent transport or crypto."
+  ],
+  "provenance": [
+    {
+      "artifact": "animatedads/alchemy",
+      "member": "autobuild/receipts/20261212T100437Z-CHATGPT-event-continuation-dev8-780efd41.json",
+      "claim": "dev8 native PASS baseline"
+    },
+    {
+      "artifact": "alchemy_event_continuation_v0.1-dev9",
+      "member": "tests/test_evidence.rex",
+      "claim": "candidate evidence and lease regression"
+    },
+    {
+      "artifact": "alchemy_event_continuation_v0.1-dev11",
+      "member": "tests/test_integrity.rex",
+      "claim": "journal chain and escalation regression"
+    }
+  ]
+}
