@@ -1,0 +1,46 @@
+{
+   "authority": "project-artifact",
+   "id": "slam-decision-index.mac",
+   "kind": "article",
+   "section": "fit",
+   "sphere": "slam-decision-index",
+   "version": "0.12",
+   "title": "The virtual Mac: zsh, bash 3.2, BSD tools, launchd, Homebrew",
+   "summary": "Tom Dyer: make a virtual Mac beside the Linux systems; BSD underneath, and sh is not bash. ShellMac.cls (Claude, Opus 5.5) adds .MacOS and the sector slam-decision-mac. The login shell is zsh; /bin/bash is GNU bash 3.2.57; /bin/sh is bash 3.2 in POSIX mode. The dialects live in ShellExec and are checked against a real zsh 5.9 and a real bash 3.2.57 built from GNU's signed tarball.",
+   "invariants": [
+      "Facts and sources: zsh is the default shell of accounts since macOS 10.15 (Apple support 102360); /bin/bash 3.2.57; /bin/sh runs bash in POSIX mode by default (sh(1)); stat -f and no -c (stat(1)); sed -i takes the next argument as extension (sed(1)); wc prints ' %7ju' per count (Apple text_cmds wc.c); sha256sum and md5sum exist from macOS 14 (md5(1)); launchctl verbs (launchctl(1)); Homebrew at /opt/homebrew on Apple silicon (docs.brew.sh).",
+      "zsh as real zsh 5.9 does it: unquoted parameters are one word, never split or globbed, and an empty one vanishes (setopt sh_word_split restores splitting); $(...) is split; an unmatched glob is an error: for a builtin it ends the script (status 1), for an external command only that command fails; =cmd expands to a path and [ a == a ] ends the line with '= not found'; echo interprets backslash escapes.",
+      "bash 3.2 as real bash 3.2.57 does it: ${x,,} and ${x^^} are 'bad substitution' and end the script; |&, &>>, ;& and ;;& are syntax errors (status 2); mapfile, readarray and coproc do not exist. A context naming /bin/bash or bash 3.2 picks bash32; /bin/sh picks sh32; bash -c and sh -c on the Mac switch dialect for the script.",
+      "BSD userland: GNU sed -i 's/a/b/' f fails with 'invalid command code f'; sed -i '' edits in place; sed -i .bak keeps a backup. stat -c is 'illegal option -- c'. No systemctl or journalctl. Commands live in /bin (ls, cat, ...), /usr/bin, or /opt/homebrew/bin (brew).",
+      "Homebrew uses Homebrew's own formula index (8,801 formulae, oorexx_slam_pkgdb v0.3 zip SHA-256 006e7b3cc88586c0453a4783728672a1dae78794cfcda02c5f9b32a9abcf8f7f): install resolves real dependencies (wget brings 5), uninstall refuses a formula another installed one needs.",
+      "Checks: tests/test_mac.rex 35 cases (shells, BSD tools, launchd, Homebrew, the sector through the decision door, a Mac row outside the Debian sector); tests/fixtures/shell_dialects.jsonl 23 cases AGREE with real zsh and bash 3.2 via bin/bash_oracle.rex. Negative checks: GNU wc on the Mac fails test_mac; zsh splitting like bash fails test_mac and 4 oracle cases.",
+      "Not yet: arrays (either shell), zsh glob qualifiers and parameter flags, BSD date, stat -f time and device fields. Checksums of data over 64 KiB print a not-hashed marker (crypto.cls is pure ooRexx here). Mac questions so far are Claude's own 12 development rows; an independent Mac set is needed to measure."
+   ],
+   "provenance": [
+      {
+         "artifact": "packages/oorexx_slam_decision_v0.12/ShellMac.cls",
+         "sha256": "7ee6cdb24ce6482cf971aa18d0317454ff3573decdf8d1ea746c598b3b2c1a3d"
+      },
+      {
+         "artifact": "packages/oorexx_slam_decision_v0.12/ShellExec.cls",
+         "sha256": "fe98e5998b3ef39cba8b593c6404fcb653c3eeb56290ccb2ed47c44089a70321"
+      },
+      {
+         "artifact": "packages/oorexx_slam_decision_v0.12/tests/test_mac.rex",
+         "sha256": "de6f71827d5f87d297f087fa965990517591fe9a7c65b78e36e1ac0644ab8190"
+      },
+      {
+         "artifact": "packages/oorexx_slam_decision_v0.12/tests/fixtures/shell_dialects.jsonl",
+         "sha256": "292ea6ae954aade588b055dadaac1d5ef544ef7b193749a68c32683f9b01baa0"
+      },
+      {
+         "artifact": "packages/oorexx_slam_pkgdb_v0.3/brew.pkgdb",
+         "sha256": "c00f2029d3ec00e3c9cb9a40c1a9b6f5f28f6bd4a552076440a972975b898485"
+      }
+   ],
+   "related": [
+      "slam-decision-index.virtualbash",
+      "slam-decision-index.shell",
+      "slam-decision-index.packages"
+   ]
+}

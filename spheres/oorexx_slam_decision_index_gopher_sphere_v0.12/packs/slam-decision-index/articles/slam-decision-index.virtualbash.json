@@ -1,0 +1,31 @@
+{
+   "authority": "project-artifact",
+   "id": "slam-decision-index.virtualbash",
+   "kind": "article",
+   "section": "fit",
+   "sphere": "slam-decision-index",
+   "version": "0.5",
+   "title": "The virtual computer: an ooRexx bash on in-memory files",
+   "summary": "Tom Dyer's design for the shell sectors: SLAM runs every shell request on its own bash, written in ooRexx, on a virtual computer that exists only in memory: files with contents, modes and owners, variables, processes, services and an installed package set. Nothing reaches a real machine, so what a request pipes in cannot do harm, and the bash oddities show where they should. Real bash checks it during development; it never answers. Architecture: Tom Dyer. Code: Claude (Opus 5.5). Article written by Claude (Opus 5.5), 21 December 2026.",
+   "invariants": [
+      "Packages: ShellParse (language), ShellBase (paths, LC_ALL=C sort, patterns), ShellWorld (virtual computer from the context), ShellExec (expansion order, field splitting, globbing, fd routing, pipelines, effect log), ShellCommands (one class per command), ShellSystems and ShellDistros (systems), ShellPackages (package database). ooRexx refuses circular ::requires, so they require each other in one direction.",
+      "Each command subclasses the exec class ShellCommand and declares public constants: does (its role, e.g. package_manager) and can (capability=template pairs). system~commands returns the platform's commands; system~findCommand(\"install_pkg\") finds the one that can.",
+      "ShellSystem is the superclass every platform shares (bash builtins, coreutils, systemd); .Debian = VirtualFsLayoutDebian plus apt-get and family; .SUSE = VirtualFsLayoutSUSE plus zypper and family; .Ubuntu, .Tumbleweed, .Fedora, .Arch likewise. A command a system lacks gives 127, as there.",
+      "Bash behaviour kept: a glob that matches nothing stays literal; $(ls) splits names with spaces; 2>&1 >file and >file 2>&1 differ; -7/2 is -3; GNU cut ends every line with a newline.",
+      "bin/bash_oracle.rex compares virtual and real bash (stdout, status, stderr) in a scratch directory, never running destructive commands: 40 oddity cases and all 125 command-line rows of set B agree; it found 9 faults in the virtual bash first."
+   ],
+   "provenance": [
+      {
+         "artifact": "packages/oorexx_slam_decision_v0.5/ShellExec.cls",
+         "sha256": "425d28ad6553a49249ec1a80fe2c99ab690cc35ffa082f12a8472f3d9966571c"
+      },
+      {
+         "artifact": "packages/oorexx_slam_decision_v0.5/bin/bash_oracle.rex",
+         "sha256": "2a4a851b6796a5f352e71395cddf18efe93c1d674f5893c6f22bdf54afea556f"
+      }
+   ],
+   "related": [
+      "slam-decision-index.shell",
+      "slam-decision-index.packages"
+   ]
+}
