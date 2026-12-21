@@ -1,0 +1,31 @@
+{
+ "kind": "article",
+ "id": "emu.lparstart",
+ "sphere": "rexxos-grid-emulator",
+ "version": "0.1-dev63",
+ "title": "dev57: an inner grid that fails to start says why (GridLparHost's error carries the inner grid's last output)",
+ "section": "model",
+ "summary": "Architecture Tom Dyer. Coding: Claude (Opus 5.5), grid chat. dev56's Autobuild run (20261218T105905Z-f870bfbf3624-f40921ec) failed once in part B: virtual_replay.sh, the second of its two lpar.scn runs, where MI2's takeover started an inner grid that did not start in 60 s. The cause is not established: the step passed in the 22 earlier Autobuild runs of part B (15 to 18 Dec), in dev56's full suite here and in three more runs of virtual_replay.sh here; dev56 changed nothing that runs then (only run_tests.sh's exit trap and a check in part A); Autobuild ran it with nothing beside it; the inner grid's run.txt went with the run's WORK. dev57: the error carries the last 600 bytes of the inner grid's run.txt (or says it wrote none), so a repeat is diagnosable from the report. GridLparHost 0.1-dev57.",
+ "authority": "architecture Tom Dyer (9 Dec 2026: MI emulators under an MU emulator, a grid emulator, MU control sockets, a KILL command, faults on the upstream; WHERE and WHAT IP is irrelevant); coding and writing Claude (Opus 5.5), grid chat; JOB ERROR, MI ERROR, StepJob, heartbeat.scn and unit_jobs by Claude (Opus 5.5), Cornerman chat",
+ "invariants": [
+  "A failure is reported with what is needed to diagnose it"
+ ],
+ "procedure": [
+  "grep \"did not start\" in a failed run's log"
+ ],
+ "provenance": [
+  {
+   "artifact": "packages/rexxos_grid_emulator_v0.1-dev63/README.md",
+   "sha256": "ffdc384efaa51da80e214127e80712e9bfb6bc73516d9db9ca997c8b216ac1b6",
+   "claim": "dev57 section"
+  }
+ ],
+ "related": [
+  "emu.isolation",
+  "emu.run"
+ ],
+ "qualification_boundaries": {
+  "status": "dev57 Autobuild FAIL 20261218T130117Z-7d9ea6b1db29-b15a99b0 (the no-witness test, emu.witnesstest; this change not involved); carried in dev63 Autobuild PASS 20261221T173437Z-c62334a4ca98-8079c492 (submission 20261221T173227Z-CLAUDE-grid-emulator-dev63-retry-0d29f4; the first gate, 20261221T164606Z-c62334a4ca98-74f2be74, failed only because the build host's tmpfs /tmp was full during the cREXX build)",
+  "field": "sandbox only: one ooRexx process, threads per MI"
+ }
+}

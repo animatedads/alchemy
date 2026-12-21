@@ -1,0 +1,44 @@
+{
+ "kind": "article",
+ "id": "emu.ga2",
+ "sphere": "rexxos-grid-emulator",
+ "version": "0.1-dev63",
+ "title": "dev46: the GA \u00b5MI dev2.1 under the parent: seven built-ins, a halting guest",
+ "section": "model",
+ "summary": "Architecture Tom Dyer; GA specification ChatGPT; GA engine and guest Claude (Opus 5.5), GA chat; parent and tests Claude (Opus 5.5), grid chat. The guest is rexxos_umi_ga v0.1-dev2.1 built unchanged with its tests/build.sh (NASM 2.16.01, g++ 13.3): ga_umi.bin 20320 bytes, the size its evidence records; preload.bin 0867b24b..., carried by rexxos_umi_guest_bundles dev3. UmiNativeHost~gaFitness gives each of the seven built-ins (GA.ONEMAX, GA.SPHERE, GA.ROSENBROCK, GA.RASTRIGIN, GA.ACKLEY, GA.TSP, GA.KNAPSACK) its pkg_sha256, the SHA-256 of \"rexxos_umi_ga builtin fitness <entry> v1\"; any other entry is refused before anything boots (dev45 let the guest refuse it). Readiness now says wait=hlt: the guest halts between jobs; the parent still freezes a resident guest between invocations (dev42). unit_umi_ga 25/25 under TCG: dev1 checks, and four dev2 jobs built as the GA package qualify_ga.rex builds them, on one resident guest, each byte-identical to ga_host ... engine ENTRY: TSP 12 cities with GA.REFERENCE (best tour 120), Rastrigin on f64, Sphere on i64, a 10-item knapsack. The kvmclock path of dev2.1 runs only under KVM: Tom's KVM job (kit v5) is its test.",
+ "authority": "architecture Tom Dyer (9 Dec 2026: MI emulators under an MU emulator, a grid emulator, MU control sockets, a KILL command, faults on the upstream; WHERE and WHAT IP is irrelevant); coding and writing Claude (Opus 5.5), grid chat; JOB ERROR, MI ERROR, StepJob, heartbeat.scn and unit_jobs by Claude (Opus 5.5), Cornerman chat",
+ "invariants": [
+  "Only the seven built-ins reach the guest",
+  "Each dev2 job output equals the host engine byte for byte",
+  "A resident guest is frozen between invocations"
+ ],
+ "procedure": [
+  "rexx tests/umi_kvm.rex WORK tcg"
+ ],
+ "provenance": [
+  {
+   "artifact": "packages/rexxos_grid_emulator_v0.1-dev63/src/UmiNativeHost.cls",
+   "sha256": "850eb725ce7037f9a2a5987822282ecbc944ccdd07b10de6ddcaf6521d9febd4",
+   "claim": "GA_PINS, GA_BUILTINS, gaFitness"
+  },
+  {
+   "artifact": "packages/rexxos_grid_emulator_v0.1-dev63/tests/unit_umi_ga.rex",
+   "sha256": "98ce1c5865e03000c60443d0978d70c2cbd408f73b63b6e09f7a35902ac0bae5",
+   "claim": "the dev2 jobs"
+  },
+  {
+   "artifact": "packages/rexxos_grid_emulator_v0.1-dev63/README.md",
+   "sha256": "ffdc384efaa51da80e214127e80712e9bfb6bc73516d9db9ca997c8b216ac1b6",
+   "claim": "dev46 section"
+  }
+ ],
+ "related": [
+  "emu.resident",
+  "emu.ga",
+  "emu.umikvm"
+ ],
+ "qualification_boundaries": {
+  "status": "dev46 Autobuild PASS 20261217T135455Z-d1286a2fc01d-d45a6cc5; carried in dev63 Autobuild PASS 20261221T173437Z-c62334a4ca98-8079c492 (submission 20261221T173227Z-CLAUDE-grid-emulator-dev63-retry-0d29f4; the first gate, 20261221T164606Z-c62334a4ca98-74f2be74, failed only because the build host's tmpfs /tmp was full during the cREXX build)",
+  "field": "sandbox only: one ooRexx process, threads per MI"
+ }
+}

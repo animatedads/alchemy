@@ -1,0 +1,44 @@
+{
+ "kind": "article",
+ "id": "emu.qfdev13",
+ "sphere": "rexxos-grid-emulator",
+ "version": "0.1-dev63",
+ "title": "dev61: Queue Fabric v0.9-dev13; TCP works on every ooRexx here; no BLOCKED case",
+ "section": "model",
+ "summary": "Coding: Claude (Opus 5.5), grid chat; Queue Fabric v0.9-dev13 ChatGPT. Queue Fabric dev13 (published) counts default TCP writes from Socket send instead of StreamSocket~charOut's return value, whose meaning differs between ooRexx builds (REQ-00012785, REQ-00012799, closed by REQ-00013221). The grid emulator moves from dev8 to dev13 (bin/grid-emulator, bin/gridsh, tests/run_tests.sh, tests/umi_kvm.rex); its own classes are unchanged. carriers.scn passes on ooRexx 5.3.0 r0, where dev8 refused every handshake. dev58-dev60's BLOCKED rule and the all-XTP control rexxes_xtp.scn are gone: a TCP failure fails the suite on any ooRexx. The full suite passed on dev13 (tests/FULL_RUN.txt). Queue Fabric dev12 and dev14 failed on Autobuild; the grid pins dev13.",
+ "authority": "architecture Tom Dyer (9 Dec 2026: MI emulators under an MU emulator, a grid emulator, MU control sockets, a KILL command, faults on the upstream; WHERE and WHAT IP is irrelevant); coding and writing Claude (Opus 5.5), grid chat; JOB ERROR, MI ERROR, StepJob, heartbeat.scn and unit_jobs by Claude (Opus 5.5), Cornerman chat",
+ "invariants": [
+  "Every process-mode test runs on Queue Fabric dev13",
+  "No exception for TCP"
+ ],
+ "procedure": [
+  "bin/grid-emulator examples/carriers.scn"
+ ],
+ "provenance": [
+  {
+   "artifact": "packages/rexxos_grid_emulator_v0.1-dev63/ALCHEMY_SOURCE_PROVENANCE.md",
+   "sha256": "7694cb4ded7dbf88b97cfadb39660b417e4652fdc4289e2f88fdae75159cc875",
+   "claim": "dev61 entry"
+  },
+  {
+   "artifact": "packages/rexxos_grid_emulator_v0.1-dev63/tests/run_tests.sh",
+   "sha256": "f5c5c1ab344a5346a409d4d88f2c3ccb110e1a5dd3cc267fc6ed611405cdd9ff",
+   "claim": "carriers.scn and rexxes_carriers.scn without BLOCKED"
+  },
+  {
+   "artifact": "packages/rexxos_grid_emulator_v0.1-dev63/README.md",
+   "sha256": "ffdc384efaa51da80e214127e80712e9bfb6bc73516d9db9ca997c8b216ac1b6",
+   "claim": "dev61 section"
+  }
+ ],
+ "related": [
+  "emu.carrierpermi",
+  "emu.rexxescarriers",
+  "emu.xtpqf",
+  "emu.diag"
+ ],
+ "qualification_boundaries": {
+  "status": "dev61 Autobuild FAIL 20261219T155429Z-11bbaeb46dea-f8bf78d0 (rexxes_carriers.scn on that host only, emu.diag); carried in dev63 Autobuild PASS 20261221T173437Z-c62334a4ca98-8079c492 (submission 20261221T173227Z-CLAUDE-grid-emulator-dev63-retry-0d29f4; the first gate, 20261221T164606Z-c62334a4ca98-74f2be74, failed only because the build host's tmpfs /tmp was full during the cREXX build)",
+  "field": "sandbox only: one ooRexx process, threads per MI"
+ }
+}

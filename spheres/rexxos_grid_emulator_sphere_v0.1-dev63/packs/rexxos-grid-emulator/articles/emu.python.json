@@ -1,0 +1,43 @@
+{
+ "kind": "article",
+ "id": "emu.python",
+ "sphere": "rexxos-grid-emulator",
+ "version": "0.1-dev63",
+ "title": "dev38: genuine CPython 3.13.5 \u00b5MIs under the ooRexx parent",
+ "section": "model",
+ "summary": "Python \u00b5MI v0.1-dev10 ChatGPT: genuine CPython 3.13.5, freestanding x86-64, booted by \u00b5MI BIOS 3, no Linux. Parent coding Claude (Opus 5.5). GRID_UMI_PYTHON_BUNDLE names a folder with python-guest.bin (pinned 486b0a6b...) and the 40 MiB template (pinned fe17837f...). BIOS 3 only, with -cpu max because the guest needs RDRAND. Boot flag 1: the guest holds its answer until the ACK; when UP's sequence word equals the invocation the parent writes the ACK at DOWN+0x5000; it reads UP once, only after QEMU exited 33; exit 33 before the ACK is refused. The program is the job's source with main(a, s); a UmiJobs entry other than main gets a main that calls it. A Python exception (API status 1) is the job's own error with the guest's last stderr line as message. QEMU exit 49 is named: the guest refused its clock or entropy at boot. Muse found exit 49 when waiting guests busy-poll and starve one still calibrating its TSC under a 1.5-CPU quota; the grid chat asked ChatGPT for an HLT wait and calibration retries rather than SIGSTOP parking (REQ-00011977); a host-wide limit on concurrent boots in the parent is not yet in.",
+ "authority": "architecture Tom Dyer (9 Dec 2026: MI emulators under an MU emulator, a grid emulator, MU control sockets, a KILL command, faults on the upstream; WHERE and WHAT IP is irrelevant); coding and writing Claude (Opus 5.5), grid chat; JOB ERROR, MI ERROR, StepJob, heartbeat.scn and unit_jobs by Claude (Opus 5.5), Cornerman chat",
+ "invariants": [
+  "The answer is read once, after exit 33 and the ACK",
+  "A Python exception is the job's error, not a crash",
+  "Exit 49 is named, never retried silently"
+ ],
+ "procedure": [
+  "GRID_UMI_PYTHON_BUNDLE=DIR ... rexx tests/unit_umi_mixed.rex"
+ ],
+ "provenance": [
+  {
+   "artifact": "packages/rexxos_grid_emulator_v0.1-dev63/src/UmiNativeHost.cls",
+   "sha256": "850eb725ce7037f9a2a5987822282ecbc944ccdd07b10de6ddcaf6521d9febd4",
+   "claim": "python personality, ACK"
+  },
+  {
+   "artifact": "packages/rexxos_grid_emulator_v0.1-dev63/tests/unit_umi_mixed.rex",
+   "sha256": "01e62d1aad748ec4fec5148fe6365fb25df7a46a0bae4ecfbc0915ee675c7a18",
+   "claim": "Python on its own, three languages at once"
+  },
+  {
+   "artifact": "packages/rexxos_grid_emulator_v0.1-dev63/README.md",
+   "sha256": "ffdc384efaa51da80e214127e80712e9bfb6bc73516d9db9ca997c8b216ac1b6",
+   "claim": "dev38 section"
+  }
+ ],
+ "related": [
+  "emu.personality",
+  "emu.rust"
+ ],
+ "qualification_boundaries": {
+  "status": "dev38 Autobuild PASS 20261215T220853Z-79ccdaf29823-598b6f45; carried in dev63 Autobuild PASS 20261221T173437Z-c62334a4ca98-8079c492 (submission 20261221T173227Z-CLAUDE-grid-emulator-dev63-retry-0d29f4; the first gate, 20261221T164606Z-c62334a4ca98-74f2be74, failed only because the build host's tmpfs /tmp was full during the cREXX build)",
+  "field": "sandbox only: one ooRexx process, threads per MI"
+ }
+}
