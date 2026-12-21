@@ -1,0 +1,56 @@
+# Second opinion and key vault: expectations sealed before any code was written.
+# Architecture: Tom Dyer (BYOK; second opinion gated by the hold; billed call
+# marked and confirmed by the user). Expectations: Claude (Opus 5.5),
+# 2026-12-05, worked by hand. Session replies: the real Haiku replies of
+# tightening test 2 (reply_0 .. reply_3 = 12,441 bytes); its question and
+# concepts.src. Provider responses: recorded fixtures (synthetic, marked so):
+# this workspace cannot reach the provider APIs.
+#
+# Prices used (per million tokens), read from each provider's own page:
+#   xAI grok-4.7 in 2.00 out 6.00 (docs.grok.com/developers/models, updated 2026-11-26)
+#   OpenAI gpt-6.2-sol in 2.00 cached 0.10 out 10.00 (developers.openai.com/api/docs/pricing, read 2026-12-05)
+#   DeepSeek deepseek-v4-pro miss 0.66/1.32 hit 0.022/0.044 out 1.98/3.96 off-peak/peak;
+#     peak 01:00-04:00 and 06:00-10:00 UTC Mon-Fri (api-docs.deepseek.com/quick_start/pricing, read 2026-12-05)
+#   Anthropic claude-opus-5-5 in 4 out 20 (platform.claude.com pricing, read 2026-12-05)
+#
+# Vault
+V01 a stored key decrypts to the same key
+V02 the vault file does not contain the key text
+V03 a ciphertext changed by one byte fails its MAC and is not decrypted
+V04 a key stored for tenant A cannot be read as tenant B
+V05 no broker result (prepare, send, status) contains the key text
+# Gate: the hold decides when a session is worked over
+G01 after reply_0 only (verdict CONTINUE): prepare refused, code GATE_NOT_MET
+G02 after reply_0 .. reply_3 (ESCALATE at round 3): prepare accepted, status PENDING_CONFIRMATION
+G03 a session that does not exist: prepare refused, code NOT_FOUND
+# Packet: the worked-over example, not the transcript
+P01 the packet quotes the escalated premise "S adds nothing beyond A"
+P02 the packet lists ledger claims by id ([C...]) with their status
+P03 the packet carries fact slots F1 and F2 with their references (gov.uk; Words of estimative probability)
+P04 the packet carries the question and the clarification asked in prepare
+P05 the packet carries the reply specification (per claim id: AGREE, DISAGREE or CANNOT TELL)
+P06 the packet is shorter than half the replies it summarises (under 6,220 bytes)
+P07 the quote carries the packet's SHA-256, provider, model and estimated cost
+# Provider choice and caps
+C01 tenant has keys for anthropic and xai, caller family anthropic, no provider named: xai is chosen
+C02 provider named with no key registered: prepare refused, code NO_KEY
+C03 per-call cap 0.001 USD on xai: prepare refused, code OVER_CAP (max output alone costs more)
+# Confirmation: the user's, never the model's
+K01 send before confirmation: refused, code NOT_CONFIRMED
+K02 confirmation by a different tenant: refused, code NOT_FOUND
+K03 confirmation by the tenant's user channel: status CONFIRMED, with who and when recorded
+K04 a new reply added after the quote: send refused, code STALE (packet hash no longer matches)
+K05 a quote older than 15 minutes: send refused, code EXPIRED
+# Send and bill (recorded responses)
+B01 xai, Responses usage shape (input_tokens 1200, output_tokens 400): cost 0.0048
+B02 xai, chat usage shape (prompt_tokens 1200, completion_tokens 400): cost 0.0048
+B03 deepseek-v4-pro off-peak, Saturday 2026-12-05 18:00 UTC (miss 1000, hit 0, out 500): cost 0.00165
+B04 deepseek-v4-pro peak, Monday 2026-12-07 02:00 UTC (miss 1000, hit 0, out 500): cost 0.0033
+B05 anthropic claude-opus-5-5 (input 1000, output 500): cost 0.014
+B06 openai gpt-6.2-sol (input 1000 of which 0 cached, output 500): cost 0.007
+B07 the billing record holds provider, model, tokens in and out, cost, packet SHA-256, reply SHA-256, confirmed by, confirmed at
+B08 a quote is sent once: a second send is refused, code ALREADY_SENT
+# The reply is testimony (P1)
+R01 the reply is stored in the session as opinion_1.txt and marked SECOND OPINION with provider and model
+R02 references in the reply (URLs) are returned as candidates to verify, not registered
+R03 the fact registry holds the same slots before and after the send
