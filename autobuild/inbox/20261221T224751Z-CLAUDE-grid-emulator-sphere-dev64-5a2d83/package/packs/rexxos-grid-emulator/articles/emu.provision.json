@@ -1,0 +1,66 @@
+{
+ "kind": "article",
+ "id": "emu.provision",
+ "sphere": "rexxos-grid-emulator",
+ "version": "0.1-dev64",
+ "title": "dev32: a \u00b5MI generation's provision: injected libraries, file slots, log slots",
+ "section": "model",
+ "summary": "Architecture Tom Dyer, 15 Dec 2026 (\"I added injection of specially compiled external libraries as a requirement. In the emulator we will use normal libraries to load I suspect. I have also specified the log and file slots, as the file system is very tightly specified.\"). Slot and log layouts: ChatGPT's \u00b5MI dev20 (file slots) and dev21 (log slots), emulated, not copied. Coding Claude (Opus 5.5). src/UmiProvision.cls: library(name, path, sha256) injects only bytes that are that SHA-256 (names exact, ASCII alnum _-., at most 249, no extension inference or search, per ChatGPT REQ-00011737); input(name, bytes) read-only; work(name, cap) and output(name, cap) bounded, at most 64 writable, 16 MiB a slot, 64 MiB in all. UmiHost~provide(p): every generation from the next start is given it fresh; the libraries go first on the guest's LD_LIBRARY_PATH; at LOAD the guest refuses a package whose ::REQUIRES ... LIBRARY names a library not injected (the stand-in image's rxunixsys excepted). The guest has .umifiles (read, write, append, size) and .umilog; SAY and .error go to the JobOutput and JobErrors log slots, a Rexx error also to RuntimeErrors. Log slots are 16 KiB rings with a 64-byte header written last; the parent reads them with logs(gen) from outside, after a crash too, as hostile text (exact size, a header it can parse, printable ASCII, else torn). collect(name) takes an OUTPUT slot only, no bigger than its capacity; over it is a breach and a restart. UmiPool~provide and provideText: one provision per MI (Tom: one image per MI). JOB ... umiprovide=FILE in a scenario; a job needing an injected library is never compiled in the runner or an MI (ooRexx loads libraries at compile), so its reference run is in the runner's own provisioned \u00b5MI. The stand-in's slot API and LOAD check are rules, not walls: the network namespace is the only wall here; in ChatGPT's \u00b5MI no file system and no other library exist.",
+ "authority": "architecture Tom Dyer (9 Dec 2026: MI emulators under an MU emulator, a grid emulator, MU control sockets, a KILL command, faults on the upstream; WHERE and WHAT IP is irrelevant); coding and writing Claude (Opus 5.5), grid chat; JOB ERROR, MI ERROR, StepJob, heartbeat.scn and unit_jobs by Claude (Opus 5.5), Cornerman chat",
+ "invariants": [
+  "A generation is given its libraries and slots before its guest starts",
+  "A library is injected only as the bytes of its SHA-256",
+  "The parent reads log slots from outside, after a crash",
+  "A job needing an injected library is compiled only where it was injected"
+ ],
+ "procedure": [
+  "tests/unit_umislots.rex WORK",
+  "tests/run_tests.sh (umi_provision.scn and its negative control, written into WORK with the interpreter's librxmath.so as libumimath.so)"
+ ],
+ "provenance": [
+  {
+   "artifact": "packages/rexxos_grid_emulator_v0.1-dev64/src/UmiProvision.cls",
+   "sha256": "5c4e18c916ded2c22088cac9952d4772d01681e3c34193c6216d2ae9362b5f55",
+   "claim": "UmiProvision, UmiLogRing"
+  },
+  {
+   "artifact": "packages/rexxos_grid_emulator_v0.1-dev64/src/UmiHost.cls",
+   "sha256": "de93b387dd5d184aeae58fa30b6337eb868406c61775d89d4cfae1353b4554b2",
+   "claim": "provide, logs, collect"
+  },
+  {
+   "artifact": "packages/rexxos_grid_emulator_v0.1-dev64/bin/umi-guest.rex",
+   "sha256": "5ee50bb9cdcb563d08361e1e28f38429c4aa81a5c74fb98374e35036f2a34a61",
+   "claim": "LOAD check, .umifiles, .umilog, log slots"
+  },
+  {
+   "artifact": "packages/rexxos_grid_emulator_v0.1-dev64/tests/unit_umislots.rex",
+   "sha256": "7928e6638338b9701755a315147c9cfb45aaf5269bb5cf8eee285a739839f5d5",
+   "claim": "27 checks"
+  },
+  {
+   "artifact": "packages/rexxos_grid_emulator_v0.1-dev64/examples/RootSum.cls",
+   "sha256": "dc88bb5486147dbaaac2aac2725fd48b2f20adc338ccc07cab56e8b11849552b",
+   "claim": "a job needing umimath"
+  },
+  {
+   "artifact": "packages/rexxos_grid_emulator_v0.1-dev64/examples/umi_provision.scn",
+   "sha256": "6f78a29de0689f0b945cf34bd79c24a4f2b09add3c308199241e93d3ce4bc3e4",
+   "claim": "live killed, backup provisioned the same"
+  },
+  {
+   "artifact": "packages/rexxos_grid_emulator_v0.1-dev64/README.md",
+   "sha256": "c99f8d00f6ddc5f47301ccf340d4b691e7beb1f0c996c900eb4a6cb82de543c6",
+   "claim": "dev32 section"
+  }
+ ],
+ "related": [
+  "emu.umi",
+  "emu.umijobs",
+  "emu.lease"
+ ],
+ "qualification_boundaries": {
+  "status": "dev32: local suite PASS; Autobuild failed on a guessed librxmath.so path (fixed dev33); published as part of dev33/dev34 Autobuild PASS 20261221T223736Z-95106577031f-466aa59b (submission 20261221T222603Z-CLAUDE-grid-emulator-dev64-java46-d249e4)",
+  "field": "sandbox only: one ooRexx process, threads per MI"
+ }
+}

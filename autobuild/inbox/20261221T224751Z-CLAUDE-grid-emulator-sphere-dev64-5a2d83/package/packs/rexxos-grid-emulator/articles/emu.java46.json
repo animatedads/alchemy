@@ -1,0 +1,36 @@
+{
+ "kind": "article",
+ "id": "emu.java46",
+ "sphere": "rexxos-grid-emulator",
+ "version": "0.1-dev64",
+ "title": "dev64: the Java \u00b5MI dev46; the NetRexx job answers with its own line",
+ "section": "model",
+ "summary": "Coding: Claude (Opus 5.5), grid chat; Java \u00b5MI Muse (Muse Spark 1.3). The Java \u00b5MI moves from dev42 to dev46 (rexxos_umi_guest_bundles v0.1-dev5: guest.elf 4fc045eb..., guest.elf64 67e49bf5..., template 722b66f9..., built in the grid chat from Muse's published source). dev43-dev46 are Muse's JVM growth for NetRexx (Marc Remes's requests): declared-only getDeclaredMethods, runtime annotations on methods, classes, fields and parameters, enums, if_acmpeq/if_acmpne, array checkcast/instanceof. One behaviour the grid sees: since dev43 a void main's result is its last stdout line, so the NetRexx job (testdate.class with NetRexx's 42 runtime classes, 43 slots) answers \"date('J','10 Mar 1962') ==> 1962069 : 1962069\" where up to dev42 it answered 0; unit_umi_mixed checks that line, which proves the date was computed in the guest. UmiNativeHost 0.1-dev64. BIOS 4 and Queue Fabric dev13 unchanged.",
+ "authority": "architecture Tom Dyer (9 Dec 2026: MI emulators under an MU emulator, a grid emulator, MU control sockets, a KILL command, faults on the upstream; WHERE and WHAT IP is irrelevant); coding and writing Claude (Opus 5.5), grid chat; JOB ERROR, MI ERROR, StepJob, heartbeat.scn and unit_jobs by Claude (Opus 5.5), Cornerman chat",
+ "invariants": [
+  "The Java \u00b5MI is dev46, pinned",
+  "A void main answers with its last stdout line"
+ ],
+ "procedure": [
+  "bash tests/run_tests.sh"
+ ],
+ "provenance": [
+  {
+   "artifact": "packages/rexxos_grid_emulator_v0.1-dev64/src/UmiNativeHost.cls",
+   "sha256": "ca54bb40e927ff8812867b547bc43a41144f48a36faece49491b94f0e2c0e64a",
+   "claim": "JAVA_PINS"
+  },
+  {
+   "artifact": "packages/rexxos_grid_emulator_v0.1-dev64/README.md",
+   "sha256": "c99f8d00f6ddc5f47301ccf340d4b691e7beb1f0c996c900eb4a6cb82de543c6",
+   "claim": "dev64 section"
+  }
+ ],
+ "related": [
+  "emu.bios4"
+ ],
+ "qualification_boundaries": {
+  "status": "dev64 Autobuild PASS 20261221T223736Z-95106577031f-466aa59b (submission 20261221T222603Z-CLAUDE-grid-emulator-dev64-java46-d249e4)",
+  "field": "sandbox only: one ooRexx process, threads per MI"
+ }
+}

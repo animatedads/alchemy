@@ -1,0 +1,44 @@
+{
+ "kind": "article",
+ "id": "emu.gate",
+ "sphere": "rexxos-grid-emulator",
+ "version": "0.1-dev64",
+ "title": "dev60: two tiers: a gate on Autobuild, the full suite in the grid chat before every submission, bound to the tree",
+ "section": "model",
+ "summary": "Architecture Tom Dyer, 19 Dec 2026 (\"our autobuild tests need to be slightly less ... comprehensive for this component. as a 1h autobuild causes other tasks a bit of a headache\"). Coding: Claude (Opus 5.5), grid chat. dev59 held the single-slot Autobuild 59 minutes; dev60's gate took 9.2 minutes there (run 20261219T144403Z-dd728cef9f2d-9974735f). GRID_SUITE=gate (integration.json's only test) runs one test of each mechanism: customer_files.scn, unit_jobs, unit_platform, the stand-in and native \u00b5MIs, the guest bundles against their pins, a QEMU \u00b5MI under BIOS 3, JSON mode and workers of several Rexxes, the ONCE negative control, vendor_check, partition.scn and its no-quorum negative control, processes.scn, carriers.scn and its refusal, rexxes_carriers.scn; it lists every section it leaves out. Sections between #@FULL-BEGIN and #@FULL-END run only in the full suite (the default), which the grid chat runs before every submission with GRID_FULL_RUN_RECORD; tests/FULL_RUN.txt records the tree digest (SHA-256 over every file but *.md, FULL_RUN.txt and Python bytecode, taken before any test runs), and each part's pass, seconds and ooRexx version. The gate first checks that record against the tree and refuses a tree the full suite never passed (tested both ways). dev60 also made unit_umislots wait for a new generation's log rings before tampering with one (a race seen once).",
+ "authority": "architecture Tom Dyer (9 Dec 2026: MI emulators under an MU emulator, a grid emulator, MU control sockets, a KILL command, faults on the upstream; WHERE and WHAT IP is irrelevant); coding and writing Claude (Opus 5.5), grid chat; JOB ERROR, MI ERROR, StepJob, heartbeat.scn and unit_jobs by Claude (Opus 5.5), Cornerman chat",
+ "invariants": [
+  "Autobuild runs the gate only",
+  "The gate refuses a tree without a full-suite record for parts A and B",
+  "The full suite runs before every submission"
+ ],
+ "procedure": [
+  "GRID_SUITE=gate bash tests/run_tests.sh",
+  "GRID_FULL_RUN_RECORD=FILE GRID_PART=A bash tests/run_tests.sh"
+ ],
+ "provenance": [
+  {
+   "artifact": "packages/rexxos_grid_emulator_v0.1-dev64/tests/run_tests.sh",
+   "sha256": "cb937408f2e4b31b53be667ac792a64545f9864da28904e34f00d0135b378b7f",
+   "claim": "tree_digest, the gate filter, the record"
+  },
+  {
+   "artifact": "packages/rexxos_grid_emulator_v0.1-dev64/tests/FULL_RUN.txt",
+   "sha256": "2854c147ac37dc027ade4711b10457378531006a926db44d9032af960f4daf75",
+   "claim": "the record for this tree"
+  },
+  {
+   "artifact": "packages/rexxos_grid_emulator_v0.1-dev64/README.md",
+   "sha256": "c99f8d00f6ddc5f47301ccf340d4b691e7beb1f0c996c900eb4a6cb82de543c6",
+   "claim": "dev60 section"
+  }
+ ],
+ "related": [
+  "emu.run",
+  "emu.isolation"
+ ],
+ "qualification_boundaries": {
+  "status": "dev60 Autobuild PASS 20261219T144403Z-dd728cef9f2d-9974735f (gate, 9.2 min); carried in dev64 Autobuild PASS 20261221T223736Z-95106577031f-466aa59b (submission 20261221T222603Z-CLAUDE-grid-emulator-dev64-java46-d249e4)",
+  "field": "sandbox only: one ooRexx process, threads per MI"
+ }
+}
