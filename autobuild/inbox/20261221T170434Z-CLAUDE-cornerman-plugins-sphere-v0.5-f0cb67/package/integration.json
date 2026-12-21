@@ -1,0 +1,25 @@
+{
+ "schema": "alchemy.autobuild.integration/0.3",
+ "package": {
+  "name": "oorexx_cornerman_plugins_sphere",
+  "version": "0.5",
+  "kind": "sphere"
+ },
+ "working_directory": ".",
+ "tests": [
+  {
+   "name": "cornerman-plugins-sphere-structural",
+   "argv": [
+    "rexx",
+    "tests/test_sphere.rex"
+   ],
+   "timeout_seconds": 120
+  }
+ ],
+ "publish": {
+  "tree": {
+   "source": ".",
+   "path": "spheres/oorexx_cornerman_plugins_sphere_v0.5"
+  }
+ }
+}

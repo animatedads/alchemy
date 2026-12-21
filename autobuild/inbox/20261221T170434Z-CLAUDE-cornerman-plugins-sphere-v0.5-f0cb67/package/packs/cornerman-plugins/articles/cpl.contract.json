@@ -1,0 +1,33 @@
+{
+ "id": "cpl.contract",
+ "kind": "article",
+ "sphere": "cornerman-plugins",
+ "section": "design",
+ "version": "0.5",
+ "title": "The plugin contract: manifest, tools, names, doors, context, capabilities",
+ "authority": "architecture Tom Dyer (21 Dec 2026); design detail and text Claude (Opus 5.5), Cornerman chat, lane sleeper-hold; design, no code yet; v0.1 seal list sealed on Tom's continue (21 Dec 15:05), v0.2-v0.4 delta DRAFT; Teach review G1-G4 answered in v0.4; Tom's answers 1-5 of 21 Dec 15:11-15:12 recorded",
+ "summary": "The manifest cornerman.plugin.json (schema cornerman.plugin/1) is data, read and checked before any plugin code loads; it is JSON because its tool section is JSON Schema 2020-12, which MCP carries on the wire, so the schema the model sees is the one the core validates. Fields: id ([a-z][a-z0-9]{1,15}), version, title, credits (architect, coder, lane), package sha256s, surface class, placement (CORE_MI or OWN_MI, the latter called over Queue Fabric in two halves), requires (core API range) and uses (capabilities), scopes mapped to CORNERMAN.USER, CORNERMAN.USER.READONLY or CORNERMAN.ADMIN, tools, actions, doors, data (stores, residency ZONED or NONE, retention, export and erase), meters, Record events, inbound scrub, console definitions, settings schema, seals, sphere. A tool: name <id>.<verb>, inputSchema, outputSchema, PROTECTED method, scope, effect READ, WRITE or DESTRUCTIVE (the core derives MCP annotations from it), idempotent, long (answers a job), asOf (B14 dating). A tool can never need a ticket: anything needing the user's own hand is an action with a one-use 60-second ticket from the web session. Reserved namespaces: cornerman, hold, slot, opinion, policy, fronted, service, oauth, admin, account, console, plugin, job. Doors only under /<id>/, auth SESSION, BEARER, INDEXED (v0.4, replacing DEVICE: a plugin-issued credential the core hashes and finds in the plugin's index, binding the call to the tenant stored there; cpl.gaps) or NONE (GET, public metadata), limits at or under the core ceilings. A surface method receives CmPluginContext: caller, request identifiers, clock, log (cornerman.<id>), zoned store for this tenant and plugin, meter, record, scrub, crypto through foreign.openssl.crypto, route (outside calls via the provider gateway, in zone), call (declared capabilities only). It never gets the gateway, raw request, keys, other stores, other tenants or a shell. Plugins call plugins only through exported capabilities (record.append@1, billing.meter@1).",
+ "invariants": [
+  "The registry reads the manifest before loading any plugin code.",
+  "A tool is never ticketed; ticketed work is an action.",
+  "A plugin holds no reference to another plugin's object."
+ ],
+ "provenance": [
+  {
+   "artifact": "spheres/oorexx_cornerman_plugins_sphere_v0.5/DESIGN.md",
+   "sha256": "36f011bcc663d4671bd0f0c31edcfc41bd9876055a25a5699feec6e38a1968ee"
+  },
+  {
+   "artifact": "packages/oorexx_cornerman_v0.1-dev22/CornermanSurfaces.cls",
+   "sha256": "fa0ecff5ae29de1558254358f982c9533e00ca19dda74fbe6aa547a2b14b777f"
+  },
+  {
+   "artifact": "spheres/oorexx_cornerman_gopher_sphere_v0.1-dev22/packs/cornerman/articles/cornerman.doors.json",
+   "sha256": "ceb0c5272766bb37f599f6dde8523280780cb6bb7ee3ac7e6febd268a5eadc91"
+  }
+ ],
+ "related": [
+  "cpl.registry",
+  "cpl.mcp"
+ ]
+}
