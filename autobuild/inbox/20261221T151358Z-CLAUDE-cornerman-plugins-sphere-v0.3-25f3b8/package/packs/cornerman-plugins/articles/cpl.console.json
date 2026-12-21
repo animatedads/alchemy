@@ -1,0 +1,37 @@
+{
+ "id": "cpl.console",
+ "kind": "article",
+ "sphere": "cornerman-plugins",
+ "section": "design",
+ "version": "0.3",
+ "title": "The Cornerman Console: one Wire application, plugins contribute definitions",
+ "authority": "architecture Tom Dyer (21 Dec 2026); design detail and text Claude (Opus 5.5), Cornerman chat, lane sleeper-hold; design, no code yet; v0.1 seal list sealed on Tom's continue (21 Dec 15:05), v0.2-v0.3 delta DRAFT; Tom's answers 1-5 of 21 Dec 15:11-15:12 recorded",
+ "summary": "The Console is the Wire application cm.core.console, server-authoritative and renderer-neutral: Web through the Queue Fabric Web Gateway (the browser never holds Queue Fabric credentials or chooses a queue), Swing, Windows, GTK/Direct Linux, Android, and inside MCP hosts through MCP Apps. The core owns the shell: sign-in, tenant and company switch, navigation, notifications, jobs, the Record view, account (plan, pause, cancel), About and credits. Plugins contribute Wire definitions cm.<id>.<panel>@version built with the Wire UI Builder, each with an audience USER, ADMIN (after TOTP elevation) or OPERATOR; unknown elements fail closed. Plugins ship no HTML, JavaScript, Swing or Android code; Claude would prefer not to allow plugin HTML panels because they would work in one renderer only, put plugin code in the browser outside the gateway, and break neutrality for every later plugin; a missing element is added to Wire for all renderers. Buttons are semantic actions with definitionId@version and renderedRevision, mapped to the plugin's declared action and run through the same policy as a tool; an action against a stale revision is refused. First core panels: Home, Connections (OAuth clients, each with a tool profile choosing which plugins' tools it sees, last use, revoke), Account, Record, Company (ADMIN), Plugins and Health (OPERATOR). MCP Apps: the core serves one ui://cornerman/console resource, the Wire web renderer; a plugin tool may name one of its panels as its view; inside a host the panel does READ and non-ticket actions and links to the web Console for ticket actions. Cancel, pause and refund live only in the core's Account panel and no plugin can contribute to cm.core.account.*, so no plugin can add an offer or an extra question to the cancel path.",
+ "invariants": [
+  "Plugins contribute definitions, never renderer code.",
+  "No plugin can place anything in the cancel path.",
+  "A ticket action is never performed from inside an MCP host."
+ ],
+ "provenance": [
+  {
+   "artifact": "spheres/oorexx_cornerman_plugins_sphere_v0.3/DESIGN.md",
+   "sha256": "2a28841af96de51584126e20ce073d47415ff7ba7a4c756e78ddabd6e90a7a17"
+  },
+  {
+   "artifact": "spheres/wire_ui_runtime_gopher_sphere_v0.4/packs/wire-ui-runtime/articles/ref.wire-ui-runtime.gateway-authority.json",
+   "sha256": "f8f9873a5c27b7606f365614475d28c76c00578c3b1340f9a47164ff2201181e"
+  },
+  {
+   "artifact": "spheres/wire_ui_runtime_gopher_sphere_v0.4/packs/wire-ui-runtime/articles/ref.wire-ui-runtime.renderer-neutrality.json",
+   "sha256": "daf990a21f04d7a4d4104c4a75d34b4082913f7b9d52b2ce1bfa7092a9445e47"
+  },
+  {
+   "artifact": "spheres/wire_ui_runtime_gopher_sphere_v0.4/packs/wire-ui-runtime/articles/ref.wire-ui-runtime.architecture.json",
+   "sha256": "ab326b1ada6a03d5c26b2e6898c48c99dbe8952d8a8942f35c83fed1b4cd7e6b"
+  }
+ ],
+ "related": [
+  "cpl.registry",
+  "cpl.mcp"
+ ]
+}

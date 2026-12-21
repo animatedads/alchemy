@@ -1,0 +1,29 @@
+{
+ "id": "cpl.hooks",
+ "kind": "article",
+ "sphere": "cornerman-plugins",
+ "section": "design",
+ "version": "0.3",
+ "title": "Cross-cutting hooks: meters, Record, Full Nelson, export and erase, zones",
+ "authority": "architecture Tom Dyer (21 Dec 2026); design detail and text Claude (Opus 5.5), Cornerman chat, lane sleeper-hold; design, no code yet; v0.1 seal list sealed on Tom's continue (21 Dec 15:05), v0.2-v0.3 delta DRAFT; Tom's answers 1-5 of 21 Dec 15:11-15:12 recorded",
+ "summary": "Billing: plugins declare meters and call context meter; the billing system plugin prices; plugins never see prices; paused periods and unused seats are billing's concern (cpd.billing). Cornerman Record: every admitted tool call and action writes an event (who, what, plugin@version, request id, digests, never content); plugins add declared event types through record.append; until Record exists the core keeps a hash-chained journal with the same event shape (as Teach v0.1-dev1 does). Full Nelson: inbound scrub REQUIRED makes the core scrub inbound text before the plugin sees it once NL08's gate opens; until then seals say SCRUB=NOT_WIRED. Export and erase are mandatory for any plugin with a store: export(tenant) is a ZIP through oorexx_archive, UTF-8 JSON, RFC 3339 UTC times, no 1980 zero dates; erase(tenant) leaves nothing; Account export is the union of core and plugins, and the cancellation retention period ends in erase across all plugins, so moveprovider's any-to-any promise also holds for leaving Cornerman. Zones: ZONED stores live in the tenant's zone; outside calls go only through context route, which keeps stored residency data from out-of-zone models; an OWN_MI plugin serving a UKEU tenant runs in a UKEU MI.",
+ "invariants": [
+  "A plugin never prices anything.",
+  "Record events carry digests, never content.",
+  "Every plugin with a store can export and erase a tenant."
+ ],
+ "provenance": [
+  {
+   "artifact": "spheres/oorexx_cornerman_plugins_sphere_v0.3/DESIGN.md",
+   "sha256": "2a28841af96de51584126e20ce073d47415ff7ba7a4c756e78ddabd6e90a7a17"
+  },
+  {
+   "artifact": "packages/oorexx_cornerman_teach_v0.1-dev1/INTEGRATION_REQUEST.md",
+   "sha256": "a9ae0332c1b2bc9b3cb8f006c62ec92bcf741680c5938d8edd06eed5c470545f"
+  }
+ ],
+ "related": [
+  "cpl.contract",
+  "cpl.first"
+ ]
+}

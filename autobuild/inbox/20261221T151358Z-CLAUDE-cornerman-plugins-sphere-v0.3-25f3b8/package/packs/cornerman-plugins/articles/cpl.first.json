@@ -1,0 +1,32 @@
+{
+ "id": "cpl.first",
+ "kind": "article",
+ "sphere": "cornerman-plugins",
+ "section": "design",
+ "version": "0.3",
+ "title": "The first plugins and how existing channel products map",
+ "authority": "architecture Tom Dyer (21 Dec 2026); design detail and text Claude (Opus 5.5), Cornerman chat, lane sleeper-hold; design, no code yet; v0.1 seal list sealed on Tom's continue (21 Dec 15:05), v0.2-v0.3 delta DRAFT; Tom's answers 1-5 of 21 Dec 15:11-15:12 recorded",
+ "summary": "teach (Teach a task, CORE_MI): tools teach.for, teach.lesson, teach.interests, teach.report, teach.propose; doors /teach/pair, /teach/sync, /teach/erase (DEVICE); actions issue pairing code, revoke device, issue agent token, seal proposal (ticket); v0.1-dev1 exists and its integration request REQ-00013313 is met by this contract instead of a core edit, and it is the proof that the contract is real (a manifest and surface wrapper, no change to its business code). move (moveprovider, OWN_MI): move.import, move.status, move.summary, move.reload, upload by ticket, long jobs for 15 GB exports, one importer per provider. task (Task SLAM, CORE_MI, ChatGPT's lane cornerman-task-slam): task.* per ChatGPT's spec v0.3. coder (free-coder, OWN_MI): coder.*, the development route stated at every stage and the user's choice in settings. record (system, OWN_MI): record.verify, exports record.append@1. billing (system, CORE_MI): billing.status, exports billing.meter@1; the Account panel stays core. Second opinion, Sleeper Hold, Fronted, policy statements and service routing stay core as the product's spine; they can move behind the contract later without renaming tools. Order of work proposed: approval and seal; core dev23 (manifest checker, plugins.book, registry, policy, catalogue, errors) with Teach as first plugin; dev24 the 2026-07-28 adapter; Console v0.1 on the Wire UI Server (Web and Swing first); moveprovider as first OWN_MI plugin.",
+ "invariants": [
+  "Teach becomes a plugin without changing its business code.",
+  "Core spine tools keep their names."
+ ],
+ "provenance": [
+  {
+   "artifact": "spheres/oorexx_cornerman_plugins_sphere_v0.3/DESIGN.md",
+   "sha256": "2a28841af96de51584126e20ce073d47415ff7ba7a4c756e78ddabd6e90a7a17"
+  },
+  {
+   "artifact": "packages/oorexx_cornerman_teach_v0.1-dev1/INTEGRATION_REQUEST.md",
+   "sha256": "a9ae0332c1b2bc9b3cb8f006c62ec92bcf741680c5938d8edd06eed5c470545f"
+  },
+  {
+   "artifact": "packages/oorexx_cornerman_teach_v0.1-dev1/CmTeachMcp.cls",
+   "sha256": "000b60a8994aa6b5c8b35a493b843b0fb3f212df164b1c3f5cd1e35cdbdd025e"
+  }
+ ],
+ "related": [
+  "cpl.seals",
+  "cpl.limits"
+ ]
+}
