@@ -1,0 +1,22 @@
+# zombie_processes.scn -- zombie.scn with one OS process per MI (rexxos_grid_emulator v0.1-dev31): the live is stopped by
+# SIGSTOP and resumed by SIGCONT, and wakes with an old view of the grid.  Written by Claude (Opus 5.5).
+MODE processes memory 512
+MU MU-LON uk-london
+MU MU-MAN uk-manchester
+MI MI1 MU-LON
+MI MI2 MU-MAN
+MI MI3 MU-LON
+STORAGE MU-LON
+STORAGE MU-MAN
+LINK MU-LON MU-MAN
+OUTSIDE bank CHECK
+JOB J1 uk-london PayRun.cls PayRun - ANY 1 100 umi
+AT J1.P1 12:tosend FREEZE @live 8
+TIMEOUT 300
+EXPECT TRAP J1.P1 call 12 phase tosend
+EXPECT PROMOTED: now RUNNING J1.P1
+EXPECT RESOLVED J1.P1 call 12 by CHECK at bank: key J1.P1#12 is not there, the effect did not happen; sent now
+EXPECT LEASE REFUSED J1.P1 call 12 to MI1 at epoch 1
+EXPECT PASS J1 ANY bulldozer: 100 files
+EXPECT AUDIT OUTSIDE: ONCE effects received: 20; received twice: 0
+EXPECT-NOT FAIL
