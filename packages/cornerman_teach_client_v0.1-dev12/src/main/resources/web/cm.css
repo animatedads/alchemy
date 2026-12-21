@@ -1,0 +1,102 @@
+/* Cornerman Teach: shared tokens and controls for the Terminal and Library pages.
+ * Architecture: Tom Dyer. Coding: Claude (Opus 5.5), 21 Dec 2026.
+ * Type: Atkinson Hyperlegible Next and Mono (Braille Institute, SIL OFL 1.1, bundled in fonts/): chosen because
+ * this app is read in glances while working, and paths and commands must not confuse 0/O, 1/l/I or rn/m.
+ * Colour is semantic. Red belongs to recording alone (the tally lamp); green to sealed; amber to "needs your yes". */
+
+@font-face { font-family: "Atkinson Hyperlegible Next"; src: url("/fonts/ahnext-latin.woff2") format("woff2"); font-weight: 200 800; font-display: swap;
+  unicode-range: U+0000-00FF, U+0131, U+0152-0153, U+02BB-02BC, U+02C6, U+02DA, U+02DC, U+0304, U+0308, U+0329, U+2000-206F, U+20AC, U+2122, U+2191, U+2193, U+2212, U+2215, U+FEFF, U+FFFD; }
+@font-face { font-family: "Atkinson Hyperlegible Next"; src: url("/fonts/ahnext-latin-ext.woff2") format("woff2"); font-weight: 200 800; font-display: swap;
+  unicode-range: U+0100-02BA, U+02BD-02C5, U+02C7-02CC, U+02CE-02D7, U+02DD-02FF, U+0304, U+0308, U+0329, U+1D00-1DBF, U+1E00-1E9F, U+1EF2-1EFF, U+2020, U+20A0-20AB, U+20AD-20C0, U+2113, U+2C60-2C7F, U+A720-A7FF; }
+@font-face { font-family: "Atkinson Hyperlegible Mono"; src: url("/fonts/ahmono-latin.woff2") format("woff2"); font-weight: 200 800; font-display: block;
+  unicode-range: U+0000-00FF, U+0131, U+0152-0153, U+02BB-02BC, U+02C6, U+02DA, U+02DC, U+0304, U+0308, U+0329, U+2000-206F, U+20AC, U+2122, U+2191, U+2193, U+2212, U+2215, U+FEFF, U+FFFD; }
+@font-face { font-family: "Atkinson Hyperlegible Mono"; src: url("/fonts/ahmono-latin-ext.woff2") format("woff2"); font-weight: 200 800; font-display: block;
+  unicode-range: U+0100-02BA, U+02BD-02C5, U+02C7-02CC, U+02CE-02D7, U+02DD-02FF, U+0304, U+0308, U+0329, U+1D00-1DBF, U+1E00-1E9F, U+1EF2-1EFF, U+2020, U+20A0-20AB, U+20AD-20C0, U+2113, U+2C60-2C7F, U+A720-A7FF; }
+
+:root {
+  color-scheme: dark;
+  --slate: #20262c;        /* ground */
+  --slate-2: #283038;      /* raised: bars, rail, list */
+  --slate-3: #313a43;      /* inputs, hover */
+  --well: #191e23;         /* the terminal's own background */
+  --line: #3b454f;
+  --fog: #dde3e8;          /* text */
+  --mist: #98a3ad;         /* secondary text */
+  --tally: #e0352b;        /* recording, and nothing else */
+  --seal: #4fa36b;
+  --amber: #d99a2b;
+  --steel: #84abcc;        /* focus and the primary action */
+  --on-steel: #10202d;
+  --c-constant: #98a3ad; --c-profile: #5fb3ad; --c-ask: #84abcc; --c-confirm: #d99a2b; --c-never: #c873a3;
+  --ui: "Atkinson Hyperlegible Next", system-ui, sans-serif;
+  --mono: "Atkinson Hyperlegible Mono", ui-monospace, monospace;
+  --r: 6px;
+  font: 15px/1.45 var(--ui);
+}
+@media (prefers-color-scheme: light) {
+  :root.follows-scheme {
+    color-scheme: light;
+    --slate: #eef1f3; --slate-2: #ffffff; --slate-3: #e3e8ec; --line: #cdd5dc;
+    --fog: #1e252b; --mist: #5d6872; --steel: #2f6a99; --on-steel: #ffffff; --seal: #2f7d4a; --amber: #a86b00;
+    --c-constant: #6b7780; --c-profile: #22807a; --c-ask: #2f6a99; --c-confirm: #a86b00; --c-never: #a3437a;
+  }
+}
+
+* { box-sizing: border-box; }
+html, body { height: 100%; }
+body { margin: 0; background: var(--slate); color: var(--fog); font: inherit; -webkit-font-smoothing: antialiased; }
+h1, h2, h3 { margin: 0; font-weight: 650; letter-spacing: -0.005em; }
+code, kbd, .mono { font-family: var(--mono); font-size: 0.92em; }
+kbd { border: 1px solid var(--line); border-bottom-width: 2px; border-radius: 4px; padding: 0 5px; font-size: 12px; color: var(--mist); }
+a { color: var(--steel); }
+[hidden] { display: none !important; }
+
+/* top bar */
+.bar { display: flex; align-items: center; gap: 16px; min-height: 56px; padding: 8px 16px; background: var(--slate-2); border-bottom: 1px solid var(--line); }
+.bar .name { display: flex; flex-direction: column; line-height: 1.2; }
+.bar .name b { font-size: 16px; font-weight: 700; }
+.bar .name span { font-size: 13px; color: var(--mist); }
+.bar .grow { flex: 1; }
+.conn { font-size: 13px; color: var(--mist); display: inline-flex; align-items: center; gap: 6px; }
+.conn::before { content: ""; width: 7px; height: 7px; border-radius: 50%; background: var(--mist); }
+.conn.ok::before { background: var(--seal); }
+.conn.lost { color: var(--fog); } .conn.lost::before { background: var(--amber); }
+
+/* controls */
+button, .btn { font: inherit; font-size: 14px; font-weight: 600; color: var(--fog); background: var(--slate-3); border: 1px solid var(--line);
+  border-radius: var(--r); padding: 7px 14px; cursor: pointer; line-height: 1.2; }
+button:hover:not(:disabled) { border-color: var(--mist); }
+button:disabled { opacity: 0.45; cursor: default; }
+button.primary { background: var(--steel); border-color: var(--steel); color: var(--on-steel); }
+button.primary:hover:not(:disabled) { filter: brightness(1.08); }
+button.quiet { background: transparent; border-color: transparent; color: var(--mist); font-weight: 500; padding: 5px 8px; }
+button.quiet:hover:not(:disabled) { color: var(--fog); border-color: var(--line); }
+button.danger { color: #ff8f86; border-color: #6b3a37; background: transparent; }
+:focus-visible { outline: 2px solid var(--steel); outline-offset: 2px; }
+input[type=text], input:not([type]), select, textarea { font: inherit; color: var(--fog); background: var(--slate-3); border: 1px solid var(--line);
+  border-radius: var(--r); padding: 7px 10px; width: 100%; }
+input::placeholder { color: var(--mist); opacity: 0.8; }
+input:focus, select:focus, textarea:focus { outline: none; border-color: var(--steel); box-shadow: 0 0 0 1px var(--steel); }
+label.field { display: block; font-size: 13px; color: var(--mist); margin: 0 0 4px; }
+
+/* the on/off switch used for speech, open mic and keep output */
+.switch { display: inline-flex; align-items: center; gap: 8px; font-size: 14px; cursor: pointer; user-select: none; }
+.switch input { appearance: none; width: 32px; height: 18px; border-radius: 9px; background: var(--slate-3); border: 1px solid var(--line); position: relative; margin: 0; cursor: pointer; transition: background .15s; }
+.switch input::after { content: ""; position: absolute; top: 2px; left: 2px; width: 12px; height: 12px; border-radius: 50%; background: var(--mist); transition: transform .15s; }
+.switch input:checked { background: var(--steel); border-color: var(--steel); }
+.switch input:checked::after { transform: translateX(14px); background: var(--on-steel); }
+.switch input:disabled, .switch input:disabled + span { opacity: 0.45; cursor: default; }
+
+/* the tally: one lamp, lit only while recording */
+.tally { display: inline-flex; align-items: center; gap: 10px; padding: 7px 16px 7px 12px; border-radius: 999px; font-weight: 700; font-size: 14px;
+  background: var(--slate-3); border: 1px solid var(--line); color: var(--fog); }
+.tally .lamp { width: 12px; height: 12px; border-radius: 50%; background: #4a2422; box-shadow: inset 0 0 0 1px #6b3330; }
+.tally.on { background: var(--tally); border-color: var(--tally); color: #fff; }
+.tally.on .lamp { background: #fff; box-shadow: 0 0 0 3px rgba(255, 255, 255, .25), 0 0 10px 2px rgba(255, 255, 255, .6); }
+
+.note { font-size: 13px; color: var(--mist); }
+.msg { font-size: 14px; padding: 8px 12px; border-radius: var(--r); background: var(--slate-3); border-left: 3px solid var(--steel); }
+.msg.warn { border-left-color: var(--amber); }
+.msg:empty { display: none; }
+
+@media (prefers-reduced-motion: reduce) { * { transition: none !important; animation: none !important; } }
