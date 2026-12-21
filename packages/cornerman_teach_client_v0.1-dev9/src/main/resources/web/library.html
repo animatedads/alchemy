@@ -1,0 +1,71 @@
+<!DOCTYPE html>
+<!-- Cornerman Teach: offline Library page. Architecture: Tom Dyer. Coding: Claude (Opus 5.5), 19-21 Dec 2026. -->
+<html lang="en" class="follows-scheme">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="cornerman-teach-page" content="library">
+<title>Library - Cornerman Teach</title>
+<link rel="stylesheet" href="/cm.css">
+<link rel="stylesheet" href="/library.css">
+</head>
+<body>
+<header class="bar">
+  <div class="name"><b>Library</b><span>Cornerman Teach</span></div>
+  <span id="status" class="conn" role="status">Connecting</span>
+  <span class="grow"></span>
+  <span id="device" class="note"></span>
+  <span id="queued" class="note"></span>
+  <button id="sync" type="button" class="primary" title="Sends approved lessons to Cornerman when this device is paired">Sync now</button>
+</header>
+<main>
+  <nav id="list" class="list" aria-label="Lessons">
+    <div class="listhead"><h1>Lessons</h1><span id="count" class="note"></span></div>
+    <table><tbody id="rows"></tbody></table>
+    <div id="none" class="empty" hidden>
+      <h2>No lessons yet</h2>
+      <p>Teach one in Teach Terminal or the teach window. Saved lessons appear here for you to check and approve.</p>
+    </div>
+    <p class="note foot">Everything here works offline. Lessons are kept encrypted on this computer. Approving signs a version with this device's key; Cornerman seals it when you next sync.</p>
+  </nav>
+  <div id="pick" class="pick"><p>Select a lesson to check its steps and approve it.</p></div>
+  <section id="detail" class="detail" hidden aria-label="Lesson">
+    <div class="sheet">
+      <button id="back" type="button" class="quiet back">Back to lessons</button>
+      <input id="title" class="titlefield" aria-label="Title" placeholder="Name this lesson" autocomplete="off">
+      <p id="dstate" class="dstate"></p>
+      <div class="meta">
+        <div class="what"><label class="field" for="what">What this does</label>
+          <input id="what" placeholder="One line the agent reads back to you for a yes" autocomplete="off"></div>
+        <div><label class="field" for="profile">Profile</label>
+          <select id="profile"><option value="personal">Personal</option><option value="work">Work</option></select></div>
+        <button id="savemeta" type="button">Save changes</button>
+      </div>
+      <div class="sechead"><h2>Steps</h2><p class="note legend">
+        <span class="k c-CONSTANT">Constant</span> used as taught
+        <span class="k c-PROFILE">Profile</span> from your profile
+        <span class="k c-ASK">Ask</span> the agent asks you
+        <span class="k c-CONFIRM">Confirm</span> needs your yes
+        <span class="k c-NEVER">Never</span> never filled in</p></div>
+      <ol id="steps" class="steps"></ol>
+      <div id="narrationblock"><h2>Narration</h2><ul id="narration" class="narration"></ul></div>
+      <section id="exportbox" class="exportbox" hidden aria-label="Export">
+        <div class="sechead"><h2>Export for local agents</h2><span><button id="copyexport" type="button" class="quiet">Copy</button><button id="closeexport" type="button" class="quiet">Close</button></span></div>
+        <pre id="exportpre"></pre>
+      </section>
+    </div>
+    <div class="actions">
+      <p id="out" class="msg" role="status" aria-live="polite"></p>
+      <span class="grow"></span>
+      <span id="delconfirm" class="delconfirm" hidden>Delete this lesson and every version of it from this computer?
+        <button id="delyes" type="button" class="danger">Delete</button><button id="delno" type="button" class="quiet">Keep it</button></span>
+      <button id="delete" type="button" class="quiet">Delete</button>
+      <button id="export" type="button">Export for local agents</button>
+      <button id="rebase" type="button" hidden>Keep mine, on top of Cornerman's</button>
+      <button id="approve" type="button" class="primary">Approve on this device</button>
+    </div>
+  </section>
+</main>
+<script src="/library.js"></script>
+</body>
+</html>
