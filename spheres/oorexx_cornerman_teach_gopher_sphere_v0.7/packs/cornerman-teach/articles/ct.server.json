@@ -1,0 +1,69 @@
+{
+ "id": "ct.server",
+ "kind": "article",
+ "sphere": "cornerman-teach",
+ "section": "use",
+ "version": "0.7",
+ "title": "The Cornerman side: oorexx_cornerman_teach v0.1-dev1, and the client's pair command (dev7)",
+ "authority": "architecture Tom Dyer; coding Claude (Opus 5.5); written by Claude (Opus 5.5), lane cornerman-teach",
+ "summary": "packages/oorexx_cornerman_teach_v0.1-dev1, Autobuild PASS (submission 20261219T233927Z-CLAUDE-oorexx_cornerman_teach-v0.1-dev1-a35cb3, tree 792c1dcc...f32b): 46 ooRexx unit checks under Cornerman's no-shell guard (0 refused) and 12 interop checks running the real Java client (cornerman_teach_client 0.1-dev7, PASS, submission ...-c6137a) against it through a pipe in place of HTTPS. Companion package; Cornerman v0.1-dev22 is used as it is and not edited (owned by the Cornerman chat, lane sleeper-hold; integration request REQ-00013313). Expectations SR01-SR08 and PR01-PR04 were posted before code (REQ-00013235), derived from the sealed design. Pairing: issueCode(account, profile) on the signed-in page gives a 10-character code, 10 minutes, single use, kept as its SHA-256; the app (teach pair ENDPOINT CODE) sends it with its Ed25519 SPKI key; device id = first 16 hex of SHA-256 of the key on both sides; the 256-bit token is answered once, kept as its SHA-256, written by the app to pairing.json owner only, never printed or logged. Receive under cornerman.teach.sync/1: entry device must be the token's; body schema cornerman.teach.lesson-version/1; canonical JSON byte-identical to the client's Canon (keys sorted, whole numbers as longs, fractions refused, escapes as the client writes them) hashed to the stated digest; the approval verified against the registered key; the same version again answered as before (TT32); where Cornerman holds a head, prev not equal to it is CONFLICT {head} with nothing stored (TT33); a lesson's first upload is accepted whatever its local history. Work lessons: ShPurpose~detect and the company's ShPolicy from ShPolicyBook by e-mail domain; a forbidden purpose is REFUSED PURPOSE_FORBIDDEN with the policy's rule line (TT08). Seal: a hash-chained per-tenant journal stands in for Cornerman Record; the receipt is the line's hash; digests salted per lesson; no lesson text. Each lesson a box with its own key and salt under the store's master key (ChaCha20 + HMAC-SHA-512, the file's path as MAC label); erase deletes the box, key and salt together (TT35). Serve: teach.for {url} by origin, teach.for {host, cwd} only for that host (TT20); lessons carry the approval text and device signature; teach.report NOT_FOUND gives NEEDS_RETEACH with steps withheld (TT06); teach.propose is suggested-by-model and never served until sealed on the user channel (TT07); a device token is refused by every tool and no tool lists all lessons (TT09). Not in dev1: Full Nelson on arrival (Cornerman's NL08 keeps it off; seals record SCRUB=NOT_WIRED), zone placement, POLICY_OVERRIDE, the web page and HTTPS doors (Cornerman's), Cornerman's own signature on served lessons. Found while building: ooRexx's default 9 digits rounded the 10-digit epoch expiry of a pairing code; every Teach file sets digits 20.",
+ "invariants": [
+  "The device token can pair, sync and erase; it never reads a lesson.",
+  "Nothing is stored for a refused or conflicting upload.",
+  "A seal claims no scrub it did not do: SCRUB=NOT_WIRED until Full Nelson is wired.",
+  "Cornerman core is changed only by its owner; Teach asks."
+ ],
+ "provenance": [
+  {
+   "artifact": "autobuild/receipts/20261219T233927Z-CLAUDE-oorexx_cornerman_teach-v0.1-dev1-a35cb3.json",
+   "sha256": "98ba33e8199600116e5a7c78f080c4d562ca4de4cd6a8fc572f2940cb71f085d"
+  },
+  {
+   "artifact": "autobuild/receipts/20261219T232806Z-CLAUDE-cornerman_teach_client-v0.1-dev7-c6137a.json",
+   "sha256": "772051a2e0bba77d3042e6218697afabc7ae55586b81a7e6bbab6b89cc487c46"
+  },
+  {
+   "artifact": "packages/oorexx_cornerman_teach_v0.1-dev1/README.md",
+   "sha256": "e880e14ac4c052d353946028991c8e7569972c64a0fcde543ce3e10344a21ef4"
+  },
+  {
+   "artifact": "packages/oorexx_cornerman_teach_v0.1-dev1/QUALIFICATION.md",
+   "sha256": "7debd4f4c7a038d24a28b87faa1630cfd06e360b0444a179fabefe7768e41369"
+  },
+  {
+   "artifact": "packages/oorexx_cornerman_teach_v0.1-dev1/CmTeachStore.cls",
+   "sha256": "682b7c0d2e074c7ed893e2ef191aa9e721933542b2a4c6c6aa8cb4e292867976"
+  },
+  {
+   "artifact": "packages/oorexx_cornerman_teach_v0.1-dev1/CmTeachMcp.cls",
+   "sha256": "000b60a8994aa6b5c8b35a493b843b0fb3f212df164b1c3f5cd1e35cdbdd025e"
+  },
+  {
+   "artifact": "packages/oorexx_cornerman_teach_v0.1-dev1/CmTeachJson.cls",
+   "sha256": "f8d424972080a8bfc6427dc84a836cd76c54faf3e64d807167280ce4d33005be"
+  },
+  {
+   "artifact": "packages/oorexx_cornerman_teach_v0.1-dev1/tests/unit_teach.rex",
+   "sha256": "ff20d44bb9595e38f60e8d20e854d10c3422ce9399b6dcc028e97f07d24513d0"
+  },
+  {
+   "artifact": "packages/oorexx_cornerman_teach_v0.1-dev1/tests/interop/InteropTest.java",
+   "sha256": "ba1406383fef53daf769583b22625eca3a903d7cac0aa49dc91d5ad088cc1d71"
+  },
+  {
+   "artifact": "packages/oorexx_cornerman_teach_v0.1-dev1/INTEGRATION_REQUEST.md",
+   "sha256": "a9ae0332c1b2bc9b3cb8f006c62ec92bcf741680c5938d8edd06eed5c470545f"
+  },
+  {
+   "artifact": "packages/cornerman_teach_client_v0.1-dev7/src/main/java/org/rasenfalcon/cornerman/teach/PairClient.java",
+   "sha256": "a61cf595c718bcc2c4349a7cd364761a1fb86b2e2ea40efb1895631055632514"
+  }
+ ],
+ "related": [
+  "ct.offline",
+  "ct.policy",
+  "ct.lessons",
+  "ct.tests",
+  "ct.builds"
+ ]
+}

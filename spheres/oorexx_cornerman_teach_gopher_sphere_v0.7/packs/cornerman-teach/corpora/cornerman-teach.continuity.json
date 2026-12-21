@@ -1,0 +1,112 @@
+{
+ "kind": "corpus",
+ "id": "cornerman-teach.continuity",
+ "sphere": "cornerman-teach",
+ "title": "Cornerman Teach a Task decisions",
+ "records": [
+  {
+   "topic": "neutrality",
+   "rule": "Lessons live in the user's profile and are served by MCP to any agent; nothing ties them to one vendor (Tom, 19 Dec 2026)."
+  },
+  {
+   "topic": "client",
+   "rule": "C1: one pure Java client app for Windows and Linux; no ooRexx needed on a customer machine (Tom, 19 Dec 2026)."
+  },
+  {
+   "topic": "browser",
+   "rule": "C2: teach window over DevTools with its own profile; no extension in v0.1 (Tom, 19 Dec 2026)."
+  },
+  {
+   "topic": "windows",
+   "rule": "C3: Windows shells PowerShell, then cmd, then WSL (Tom, 19 Dec 2026)."
+  },
+  {
+   "topic": "terminal",
+   "rule": "Teach Terminal reuses Computer scopes and learned jobs and Terminal Machine's secret rules; no new shell lesson format."
+  },
+  {
+   "topic": "seal",
+   "rule": "Only the user seals a lesson, on the user channel; a model may only propose."
+  },
+  {
+   "topic": "secrets",
+   "rule": "Password, one-time-code, card fields and echo-off input are never recorded."
+  },
+  {
+   "topic": "confirm",
+   "rule": "Every submit, send, pay, accept-terms or irreversible step is CONFIRM."
+  },
+  {
+   "topic": "logic",
+   "rule": "The client is a sensor; classification, scrub, seal and serving stay ooRexx on Cornerman's MI."
+  },
+  {
+   "topic": "local",
+   "rule": "The local server binds 127.0.0.1, checks Host and Origin, needs the launch token and refuses root."
+  },
+  {
+   "topic": "seal",
+   "rule": "TT01-TT27 sealed by Tom, 19 Dec 2026 11:58; changed only by a new seal."
+  },
+  {
+   "topic": "speech",
+   "rule": "S1: Vosk, local, off by default, push-to-talk; no audio stored or sent."
+  },
+  {
+   "topic": "build",
+   "rule": "D5: Claude builds the client; dev1 Autobuild PASS 19 Dec 2026."
+  },
+  {
+   "topic": "offline",
+   "rule": "Lessons are captured, edited and approved offline; sync later is idempotent; queued entries never change."
+  },
+  {
+   "topic": "at-rest",
+   "rule": "O1: the library is encrypted at rest; DPAPI on Windows, owner-only key file on Linux."
+  },
+  {
+   "topic": "work-lessons",
+   "rule": "O2: work lessons reach local agents only after Cornerman seals them."
+  },
+  {
+   "topic": "tom-machine",
+   "rule": "Tom's Chrome is a Flatpak; never install a distribution Chromium on his machine (it breaks his Qt 6)."
+  },
+  {
+   "topic": "test-as-user",
+   "rule": "Every suite runs as an ordinary user before submission, not only as root (dev3 FAIL lesson)."
+  },
+  {
+   "topic": "server-companion",
+   "rule": "The Cornerman side of Teach is a companion package (oorexx_cornerman_teach) that uses Cornerman as it is; Cornerman core is changed only by its owner (lane sleeper-hold), on request (Claude, 19 Dec 2026, following Tom's rule to test against, not rewrite, another chat's component)."
+  },
+  {
+   "topic": "scrub",
+   "rule": "Until Full Nelson is wired, a seal records SCRUB=NOT_WIRED rather than claiming a scrub."
+  },
+  {
+   "topic": "conflict",
+   "rule": "CONFLICT only where Cornerman already holds a head for the lesson; a first upload is accepted whatever its offline history."
+  },
+  {
+   "topic": "digits",
+   "rule": "Every Teach ooRexx file sets ::options digits 20; epoch seconds need 10 digits."
+  },
+  {
+   "topic": "interface",
+   "rule": "Tom, 21 Dec 2026: the training app must look polished, like a quality application. Red is the recording tally only; plain words first, codes beside them; no browser dialogs (dev8)."
+  },
+  {
+   "topic": "plugin",
+   "rule": "Teach meets Cornerman through the sealed plugin contract (manifest plus surface), not core edits. Contract gaps go to the Cornerman chat on lane sleeper-hold; interim forms are marked in the manifest and tested."
+  },
+  {
+   "topic": "version-bump",
+   "rule": "When bumping a package version, never replace version strings across integration.json: dependency paths share the pattern (dev2 first build failed on oorexx_posix_v0.1-dev2 and oorexx_archive_v0.1-dev2)."
+  },
+  {
+   "topic": "recording",
+   "rule": "Never let the app save an empty lesson silently; when commands ran but were not recorded, the page states the coded reason (RECORDING_OFF, NO_HISTORY, HOOK_MISSING). Found from Tom's first run, 21 Dec 2026."
+  }
+ ]
+}

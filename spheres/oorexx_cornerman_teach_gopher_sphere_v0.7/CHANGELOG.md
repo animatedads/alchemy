@@ -1,0 +1,33 @@
+# Changelog
+
+## 0.1 (2026-12-19, Claude (Opus 5.5), Cornerman Teach chat; architecture Tom Dyer)
+
+First version: eight articles (ct.start, ct.lessons, ct.capture, ct.terminal, ct.client, ct.policy,
+ct.tests, ct.decisions), continuity corpus of ten records, draft expectations TT01-TT20 (not sealed).
+Records decisions C1-C3 of 19 Dec 2026 11:15 (REQ-00013085).
+
+## 0.2 (2026-12-19, Claude (Opus 5.5), Cornerman Teach chat; architecture Tom Dyer)
+
+TT01-TT27 sealed; decisions D5 and S1; new articles ct.dev1 (client build 0.1-dev1, Autobuild PASS) and ct.speech (speech-to-text design).
+
+## 0.3 (2026-12-19, Claude (Opus 5.5); architecture Tom Dyer)
+
+TT28-TT36 sealed; O1, O2 and the Flatpak constraint recorded; new articles ct.offline (addendum D) and ct.builds (dev2-dev6, the dev3 FAIL and fix, Tom's own runs).
+
+## 0.4 (2026-12-19, Claude (Opus 5.5); architecture Tom Dyer)
+
+ct.server: the Cornerman side, oorexx_cornerman_teach v0.1-dev1 (Autobuild PASS), and the client's pair
+command (cornerman_teach_client v0.1-dev7, PASS). ct.start, ct.tests and the continuity corpus updated; seven
+sources pinned.
+
+## 0.5 (2026-12-21, Claude (Opus 5.5); architecture Tom Dyer)
+
+ct.interface: client 0.1-dev8, the interface rebuilt (tally, semantic colour, bundled Atkinson Hyperlegible, live recorded steps, Library without browser dialogs, narrow layouts, preview kit).
+
+## 0.6 (2026-12-21, Claude (Opus 5.5); architecture Tom Dyer)
+
+ct.plugin: server 0.1-dev2, Teach as the first Cornerman plugin (manifest, surface, export and erase, TP01-TP11), contract gaps G1-G4, the ZIP date gap.
+
+## 0.7 (2026-12-21, Claude (Opus 5.5); architecture Tom Dyer)
+
+ct.recording: client 0.1-dev9, the 0-step save on Tom's machine and the fixes (RECORDING_OFF, history and prompt-hook guards, ST01-ST08).
