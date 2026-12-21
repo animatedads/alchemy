@@ -1,0 +1,112 @@
+#!/bin/sh
+# Java uMI dev44 Autobuild test (source-only package; proof/ classfiles
+# travel in the tar for local grid waves and SKIP loudly when absent).
+# 1. Rebuild the guest from source. The rebuilt hash is reported, not
+#    gated: dev37 FAILed Autobuild (run 20261218T125347Z) because the
+#    host gcc rebuilt guest.elf as 3593e0cf... against the locally
+#    recorded 4317bc18..., so exact-hash gating across gcc versions
+#    is the wrong predicate. Gate instead on no undefined symbols.
+# 2. Rebuild uMI BIOS 4 from commissioning/umi-bios.S. Its hash is
+#    reported, not gated (dev38 FAILed, run 20261219T121108Z, when the
+#    host rebuilt BIOS 3 as 60e2b9f2... against recorded 724353a4...);
+#    a published BIOS 4 binary, once in tree, is gated on its pin.
+# 3. Two waves of four guests through DOWN/UP banks (Rows 5000-byte
+#    proof, BIOS 4) plus, when proof/classes is present, Marc Remes's
+#    NetRexx grid worker waves, using host
+#    qemu-system-x86_64 if present.
+# If no QEMU or no rexx on the host, step 3 SKIPs loudly; 1-2 still gate.
+# The real-NetRexx testdate wave is not in this test: those class files
+# are binary inputs and this submission travelled as text.
+set -eu
+cd "$(dirname "$0")/.."
+work=$(mktemp -d)
+trap 'rm -rf "$work"' EXIT HUP INT TERM
+
+cp -a . "$work/package"
+cd "$work/package"
+sh build.sh
+python3 make_rows.py
+built=$(sha256sum guest.elf | cut -d' ' -f1)
+echo "guest.elf rebuilt $built"
+echo "recorded local dev44 guest.elf 1ec0b6be786145e966752f13184c7fd2ea1f88c208f3d61b068e6844fd6acee9 (reported, not gated)"
+command -v nm >/dev/null 2>&1 || { echo "FAIL nm not on host; undefined-symbol gate cannot run"; exit 1; }
+undef=$(nm -u guest.elf64)
+if [ -n "$undef" ]; then
+  echo "FAIL undefined symbols in rebuilt guest: $undef"
+  exit 1
+fi
+echo "PASS guest rebuild, no undefined symbols"
+
+# BIOS 4 adopted by Tom 2026-12-19 (Claude REQ-00012089 LINT0).
+# Prefer the published BIOS 4 binary once the witness/bundles tree
+# carries it, gated on pin a3cf30db...; until then waves run on the
+# rebuild from the shipped BIOS 4 source, hash reported not gated
+# (host rebuilds are toolchain-dependent and boot, as dev39 proved
+# for BIOS 3). A published binary with the wrong hash fails loudly.
+published=""
+for cand in "${ALCHEMY_REPO_ROOT:-}/packages/umi_abi2_witness_v0.1-dev5/bios/umi-bios.bin" \
+            "${ALCHEMY_REPO_ROOT:-}/packages/rexxos_umi_guest_bundles_v0.1-dev4/bios/umi-bios.bin"; do
+  if [ -n "${ALCHEMY_REPO_ROOT:-}" ] && [ -f "$cand" ]; then published="$cand"; break; fi
+done
+(cd commissioning && sh build-umi-bios.sh >/dev/null)
+rom=$(sha256sum commissioning/umi-bios.bin | cut -d' ' -f1)
+echo "umi-bios4.bin rebuilt $rom (reported, not gated)"
+if [ -n "$published" ]; then
+  cp "$published" "$work/umi-bios.bin"
+  pin=$(sha256sum "$work/umi-bios.bin" | cut -d' ' -f1)
+  echo "published BIOS 4 $pin"
+  if [ "$pin" != "a3cf30dbb74363ba7562145db1dbfd838bc38998ba9194796760b1a1e53bb4a2" ]; then
+    echo "FAIL published BIOS differs from BIOS 4 pin"; exit 1
+  fi
+  echo "PASS BIOS 4 pin (published binary)"
+else
+  cp commissioning/umi-bios.bin "$work/umi-bios.bin"
+  echo "NOTE no published BIOS 4 in tree yet; waves use the rebuild"
+fi
+
+qemu=$(command -v qemu-system-x86_64 || true)
+if [ -z "$qemu" ]; then
+  echo "SKIP no qemu-system-x86_64 on host; bank waves not run"
+  exit 0
+fi
+if ! command -v rexx >/dev/null 2>&1; then
+  echo "SKIP no rexx interpreter on PATH; bank parent cannot run"
+  exit 0
+fi
+
+python3 - "$work/package" "$work/template" <<'PY'
+import sys, pathlib
+sys.path.insert(0, sys.argv[1] + "/commissioning")
+import preloaded_elf
+out = pathlib.Path(sys.argv[2]); out.mkdir(parents=True)
+preloaded_elf.prepare(pathlib.Path(sys.argv[1] + "/guest.elf64"), out, 40)
+PY
+
+sed -e "s|/home/hatch/workspace/scratch/umi-bios/umi-bios.bin|$work/umi-bios.bin|g" \
+    commissioning/bank-pool-rows.rex > "$work/bank-pool-rows.rex"
+rexx "$work/bank-pool-rows.rex" "$work/package/guest.elf" "$work/bank-work-rows" 40 tcg "$qemu" "qemu64" 0 "$work/template/guest-ram-preloaded.bin" "$work/package/Rows.class"
+echo "PASS java uMI bank waves (Rows 5000-byte proof, BIOS 4, export count 0)"
+rm -rf "$work/bank-work-rows"
+if [ -f "$work/package/proof/manifest.txt" ] && [ -d "$work/package/proof/classes" ]; then
+  sed -e "s|/home/hatch/workspace/scratch/umi-bios/umi-bios.bin|$work/umi-bios.bin|g" \
+      commissioning/bank-pool-grid.rex > "$work/bank-pool-grid.rex"
+  for t in "req expect-ok" "req9 expect-9" "reqbad expect-bad" "requnk expect-unk" "requni expect-uni" "req-ooo expect-ok"; do
+    set -- $t
+    rexx "$work/bank-pool-grid.rex" "$work/package/guest.elf" "$work/bank-grid-$1" 40 tcg "$qemu" "qemu64" 0 "$work/template/guest-ram-preloaded.bin" "$work/package/proof" "$work/package/proof/requests/$1.json" "$work/package/proof/requests/$2.txt"
+    echo "PASS grid worker waves $1"
+    rm -rf "$work/bank-grid-$1"
+  done
+else
+  echo "SKIP proof/classes absent (source-only submission); grid worker waves not run"
+fi
+if [ -f "$work/package/proof44/manifest.txt" ] && [ -d "$work/package/proof44/classes" ]; then
+  for t in "req expect-ok" "req-bare expect-bare" "req-another expect-another" "req-other expect-other" "req-worker expect-worker" "req-main expect-main" "req9 expect-9" "reqbad expect-bad" "requnk expect-unk" "requni expect-uni" "req-ooo expect-ooo"; do
+    set -- $t
+    rexx "$work/bank-pool-grid.rex" "$work/package/guest.elf" "$work/bank-grid44-$1" 40 tcg "$qemu" "qemu64" 0 "$work/template/guest-ram-preloaded.bin" "$work/package/proof44" "$work/package/proof44/requests/$1.json" "$work/package/proof44/requests/$2.txt"
+    echo "PASS imported-worker waves $1"
+    rm -rf "$work/bank-grid44-$1"
+  done
+else
+  echo "SKIP proof44/classes absent (source-only submission); imported-worker waves not run"
+fi
+echo "PASS java uMI dev44 commissioning"
