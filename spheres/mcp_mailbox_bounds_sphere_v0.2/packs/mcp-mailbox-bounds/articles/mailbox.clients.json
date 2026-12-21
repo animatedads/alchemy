@@ -1,0 +1,40 @@
+{
+ "kind": "article",
+ "id": "mailbox.clients",
+ "sphere": "mcp-mailbox-bounds",
+ "version": "0.2",
+ "title": "Programs read the mailbox in pages too (oorexx_browser_ui_kit v0.5)",
+ "section": "rollout",
+ "summary": "The fault also stopped the programs. MailboxClient~unread (oorexx_browser_ui_kit, used by ALCHEMYTEST, ALCHEMYFETCH and the mail nudge) asked for every visible request in one answer. For ALCHEMYTEST that answer reached 573,179 bytes, and from 20 Dec 2026 curl gave up after 30 s on most polls, so orders went unanswered (its var/events-20261221.log). Kit v0.5 reads the list in pages with no bodies (limit 100, maxBodyBytes 0, afterId = nextAfterId while hasMore is 1) and reads the body of each request it must act on whole with project.request.get. It works against the server before and after the change: a server that does not page answers with the whole list and no hasMore, which is taken as the only page. A request whose body cannot be read whole is left for the next round with a WARN finding, never acted on cut; paging that does not advance stops with STOP. tests/test_mailbox_paging.rex 15/15; the kit's other suites pass unchanged (ALCHEMYFETCH 25/25, mail nudger 53/53, module versions 37/37). ALCHEMYTEST picks it up when its var/at.env KIT_PACKAGE names oorexx_browser_ui_kit_v0.5 and it is restarted.",
+ "authority": "architecture Tom Dyer (\"if large messages have been sent, it blocks up a chat. This is an ongoing issue\", 21 Dec 2026); base v0.2-dev8 by ChatGPT; v0.2-dev9 and the live port coded and written by Claude (Opus 5.5)",
+ "invariants": [
+  "Never act on a request whose body is cut",
+  "Works with a server that does not page",
+  "Every class of the kit answers module_version 0.5.0"
+ ],
+ "procedure": [
+  "Autobuild intake of ~/Downloads/oorexx_browser_ui_kit_v0.5.zip",
+  "Set KIT_PACKAGE in ~/alchemy-autobuild/alchemytest-runner/var/at.env to the v0.5 folder",
+  "Restart ALCHEMYTEST, ALCHEMYFETCH and the mail nudge"
+ ],
+ "provenance": [
+  {
+   "artifact": "packages/oorexx_browser_ui_kit_v0.5/src/MailboxClient.cls",
+   "sha256": "4f9b753e7c4ca1f936f7cd6f75e52d99a285de6044a66cd36829e503de7e1346",
+   "claim": "unread in pages, wholeBody"
+  },
+  {
+   "artifact": "packages/oorexx_browser_ui_kit_v0.5/tests/test_mailbox_paging.rex",
+   "sha256": "ed44731f7e12c9bf5fb2bcd92a0d07ce89566e2da29069268ba44f0d56e7d66e",
+   "claim": "15 checks against paging and one-answer fakes"
+  }
+ ],
+ "related": [
+  "mailbox.live",
+  "mailbox.get"
+ ],
+ "qualification_boundaries": {
+  "status": "built and tested, not yet installed",
+  "field": "kit suites pass in Claude's workspace on ooRexx 5.3.0 r14134 against the animatedads/alchemy dependencies"
+ }
+}

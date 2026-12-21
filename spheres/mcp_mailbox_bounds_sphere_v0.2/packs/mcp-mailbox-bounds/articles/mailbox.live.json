@@ -1,0 +1,62 @@
+{
+ "kind": "article",
+ "id": "mailbox.live",
+ "sphere": "mcp-mailbox-bounds",
+ "version": "0.2",
+ "title": "Live server: ported 21 Dec 2026, restart pending",
+ "section": "rollout",
+ "summary": "REQ-00006145 (26 Nov, to ChatGPT) was never done, and on 21 Dec the fault was still live: the agent-mailbox lane showed 10 of its 20 requests through the 16,000-character text summary. Claude ported the v0.2-dev9 contract onto the live server itself, above its unchanged v0.2-dev8 store, in src/AgentMailboxBounds.cls, src/AgentMailboxWire.cls and src/AgentLanes.cls (server version 0.1-dev2). Same names, defaults and limits as v0.2-dev9 (limit 10 of max 100, maxBodyBytes 1500 of max 8000, newestFirst, afterId, nextAfterId, project.request.get offset/length 8000 of max 16000), plus two live rules. 1: every list, get and missives answer is fitted to 15,500 characters of JSON, by dropping rows from the end of a page (they come on the next page) or shortening a get page, so the text a chat reads is never cut; this is stricter than the 30,000-character case of v0.2-dev9, because the live text summary holds 16,000. 2: a list call with none of the four paging arguments is a legacy call: structuredContent keeps the whole list (schema /1) for programs, and only its text becomes the bounded first page. project.programme.missives bodies are bounded too (maxBodyBytes). A request that does not exist and one not visible to the caller both answer REQUEST_NOT_FOUND here (the v0.2-dev8 store lists only what the caller may see). tests/bounds.rex 60/60, self_reply 7/7, brief 5/5 on ooRexx 5.3.0 r14134; pitfall lint clean. Files are written on the workstation, backups in backup-20261221-bounds/; it takes effect when Tom restarts the service. readByCaller 0 on one's own sent mail is still unchanged, awaiting Tom's decision.",
+ "authority": "architecture Tom Dyer (\"if large messages have been sent, it blocks up a chat. This is an ongoing issue\", 21 Dec 2026); base v0.2-dev8 by ChatGPT; v0.2-dev9 and the live port coded and written by Claude (Opus 5.5)",
+ "invariants": [
+  "Never claim the live fix before the service has restarted on the new files and tests/run_bounds.sh has passed on the workstation",
+  "Answers are fitted, never cut: nothing is skipped by paging",
+  "Legacy structuredContent is unchanged; only text is bounded"
+ ],
+ "procedure": [
+  "sh ~/agent-mailbox-mcp/tests/run_bounds.sh",
+  "systemctl --user restart agent-mailbox",
+  "Check: project.requests.list {componentId, limit 10} shows total, hasMore and nextAfterId"
+ ],
+ "provenance": [
+  {
+   "artifact": "agent-mailbox-mcp (live tree on CODEX-PC, ~/agent-mailbox-mcp)/src/AgentMailboxBounds.cls",
+   "sha256": "8921268c2750f5ed179660321b603448dd4f03387b28aa16112e13eebd5351be",
+   "claim": "page, fit, get, UTF-8 cuts"
+  },
+  {
+   "artifact": "agent-mailbox-mcp (live tree on CODEX-PC, ~/agent-mailbox-mcp)/src/AgentMailboxWire.cls",
+   "sha256": "63483bce7d6df313ff8f7baa51943571b293084af1322c0baa4befc4e22946a4",
+   "claim": "listRequests, getRequest, bounded missives"
+  },
+  {
+   "artifact": "agent-mailbox-mcp (live tree on CODEX-PC, ~/agent-mailbox-mcp)/src/AgentLanes.cls",
+   "sha256": "0ca7f0bcf497770979af0ca12e9b3e479bdc5643a045df7e3fc19e9e4c24a0a8",
+   "claim": "tool schemas, legacy text page, instructions"
+  },
+  {
+   "artifact": "agent-mailbox-mcp (live tree on CODEX-PC, ~/agent-mailbox-mcp)/tests/bounds.rex",
+   "sha256": "bea6d5a65262d9d461c2c11c69c04fc58f40348fe1edca22bf072ad3dd50bfa6",
+   "claim": "60 checks"
+  },
+  {
+   "artifact": "agent-mailbox-mcp (live tree on CODEX-PC, ~/agent-mailbox-mcp)/tests/run_bounds.sh",
+   "sha256": "a7b1c55fff67addf6e5aca6f7a6bbece54d6dff15ca985da296a1c85f54abf11",
+   "claim": "pre-restart check"
+  },
+  {
+   "artifact": "agent-mailbox-mcp (live tree on CODEX-PC, ~/agent-mailbox-mcp)/README.md",
+   "sha256": "dac45ada8181aa2ff15299438a7ecf955d6d837d3b3352362486c8d9a37dd241",
+   "claim": "what changed and why"
+  }
+ ],
+ "related": [
+  "mailbox.list",
+  "mailbox.get",
+  "mailbox.clients",
+  "mailbox.fault"
+ ],
+ "qualification_boundaries": {
+  "status": "files deployed, restart pending",
+  "field": "tested in Claude's workspace on ooRexx 5.3.0 r14134; ALCHEMYTEST order REQ-00013525 sent for the workstation's ooRexx; the running server still serves the old code until restarted"
+ }
+}
