@@ -1,0 +1,45 @@
+{
+   "authority": "project-artifact",
+   "id": "slam-decision-index.jcl",
+   "kind": "article",
+   "section": "fit",
+   "sphere": "slam-decision-index",
+   "version": "0.15",
+   "title": "The JCL checker and fixer",
+   "summary": "Tom Dyer: add a mainframe validator and fixer; JCL is what no LLM has generated first time without fault. RepairJcl.cls (Claude, Fable 5.2) reads z/OS job control as card images, lists every fault and fixes those with one right fix. Door: repair.fix with format jcl, and the decision sector slam-decision-repair. No JES has judged it: the rules are IBM's z/OS MVS JCL Reference.",
+   "invariants": [
+      "Call: JclRepair~repair(text) gives text, edits (code, line, what), hang_on, valid, warnings and, when REFUSED, partial (the text with the fixes that could be made). JclRepair~check(text) gives '' or the first error. JclRepair~shape(text) gives the statements without layout or comments; RepairSame compares JCL by it.",
+      "Card rules: // in columns 1-2; name from column 3; operands end at the first blank outside apostrophes and by column 71; a continuation follows a comma, with // and a blank, its text starting in columns 4-16; columns 73-80 are sequence numbers. A line number in an edit is the card's number at the time of that edit.",
+      "Fixed card faults: FENCE_REMOVED PROSE_REMOVED TAB SMART_CHARS DQUOTE INDENTED BLANK_LINE C_COMMENT KEYWORD_IN_NAME BLANK_IN_OPERAND TRAILING_COMMA MISSING_COMMA MISSING_SLASHES CONT_IN_COL3 CONT_PAST_16 CODE_PAST_71 COMMENT_TOO_LONG LOWERCASE.",
+      "Fixed value faults: KEYWORD_FIXED (DATASET, DISPOSITION, PROGRAM, PARAM, MSGCLS ...), VOL_SER, VALUE_FIXED (CATALOG, TRACKS, RELEASE ...), DISP_PARENS, SPACE_PARENS, PARM_PARENS, COND_OP, PATH_QUOTED, IF_THEN, IF_OPERATOR, SYMBOL_DOT, ENDIF_ADDED (INCOMPLETE).",
+      "AMBIGUOUS fixes: NAME_FIXED (an underscore or hyphen taken out of a name, every reference changed with it), VOL=X read as VOL=SER=X, LOWER_VALUE_QUOTED (a lower-case PARM or SET value put in apostrophes, its case kept).",
+      "REFUSED, with every fault listed as NO_FIX and the text unchanged: names and qualifiers over 8 characters, data set names over 44, unknown keywords and operations, bad DISP, SPACE, RECFM, REGION, TIME, MSGCLASS values, operands that cannot stand together (SYSOUT with DISP, in-stream data with DSN), a backward reference or a COND or IF step that no earlier statement has, an apostrophe not closed, text that is neither JCL nor in-stream data.",
+      "In-stream data (DD * and DD DATA, with DLM) is never changed and never judged, except a record over 80 columns.",
+      "Warnings, never fixed: BLKSIZE_NOT_MULTIPLE (S013-20 at open), BLKSIZE_TOO_SMALL, NEW_NO_SPACE, DUP_DD, DUP_STEP, SYMBOL_NOT_SET, SYMBOL_DOT, AFTER_NULL, FRAGMENT (no JOB statement: checked as part of a job).",
+      "Checks: tests/test_repair_jcl.rex, 502 cases. 6 right decks (143 cards) unchanged; 25 cases; 466 machine-made faults of 14 kinds, each repaired to the same statements and in-stream data; the repair door and decision sector. Negative checks: the column-16 rule broken fails 21 cases; upper-casing inside apostrophes fails 2. All 23 integration tests pass from a fresh extraction of the ZIP (SHA-256 0219d7265ecb0ed3d7796e59d04cf681839515d28985ed37fa23c64bb5fe663e).",
+      "Limits: no JES has judged the code; cases and right decks are Claude's own. The card, name, operation and continuation rules were re-read from the JCL Reference on 21 December 2026; the rest is from knowledge of it. Hercules 3.13 is installed for an MVS 3.8j oracle (JES2, TYPRUN=SCAN); fetching the MVS system from GitHub (MVS-sysgen/sysgen) was not permitted in the session and needs Tom's approval. MVS 3.8j has no IF, SET, INCLUDE, PATH or SMS classes, so it could judge only the card rules and the JOB, EXEC and DD basics.",
+      "Not modelled: JES3 statements (read as comments), procedures in libraries and INCLUDE members (after an INCLUDE, missing steps and DDs are not reported), OUTPUT parameters, DD keyword values beyond those named above."
+   ],
+   "provenance": [
+      {
+         "artifact": "packages/oorexx_slam_decision_v0.15/RepairJcl.cls",
+         "sha256": "8071f45cd5f074cda292d35c02eee081ce90189d09401f10e1ab55752681aec4"
+      },
+      {
+         "artifact": "packages/oorexx_slam_decision_v0.15/RepairSectors.cls",
+         "sha256": "c5dc85854da206564b7968a44490d749af19d5384e5c50779029bd71ea896a9f"
+      },
+      {
+         "artifact": "packages/oorexx_slam_decision_v0.15/tests/test_repair_jcl.rex",
+         "sha256": "94ece025c965713278b3ed496c9cfc3d188c0ff7134f0febc19ca18f99de715a"
+      },
+      {
+         "artifact": "packages/oorexx_slam_decision_v0.15/tests/fixtures/repair/jcl_dev.jsonl",
+         "sha256": "4eb17acf6553b7e17ee3825d6fc0864955cb55469433b51c41f750e73d975da5"
+      }
+   ],
+   "related": [
+      "slam-decision-index.results",
+      "slam-decision-index.issues"
+   ]
+}
