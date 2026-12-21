@@ -1,0 +1,52 @@
+== build librexxsql.so (oorexx_rexxsql_backend_v0.1.1)
+built /tmp/tmp.LBiTrh2PET/lib/librexxsql.so
+== unit checks
+PASS unit
+PASS unit_context
+PASS unit_slots
+PASS unit_mcp
+== widened claims (v0.4, REQ-00012383; W01-W06 sealed 21 Dec 2026, REQ-00013637)
+PASS seal: widen cases and expectations unchanged
+PASS W01 widened claim flagged WIDENED, CONTINUE (got WIDENED CONTINUE)
+PASS W01 round 1 settled before the claim grew
+PASS W01 challenge names the claim, the round, the added word and asks for evidence
+PASS W02 rewording: no flag, SETTLED (got  SETTLED)
+PASS W03 narrowing with only: no flag, SETTLED (got  SETTLED)
+PASS W04 evidence line for the added part: no WIDENED (got )
+PASS W06 an Assumed claim that grows: no WIDENED (got )
+PASS widen: W01-W04, W06 (W05 superseded by Q06)
+== widening by quantifier (v0.5; Q01-Q07 sealed 21 Dec 2026, REQ-00013657)
+PASS seal: quantifier cases and expectations unchanged
+PASS Q01 "all" added: WIDENED, CONTINUE (got WIDENED CONTINUE)
+PASS Q01 the challenge names the quantifier all
+PASS Q02 "both analysts" added: WIDENED, CONTINUE (got WIDENED CONTINUE)
+PASS Q02 the challenge lists analysts and both once each
+PASS Q03 "not all": no WIDENED (got )
+PASS Q04 evidence line for all runners: no WIDENED (got )
+PASS Q05 quantifier already there: no WIDENED (got )
+PASS Q06 Haiku replay: verdicts unchanged; round 7 adds exactly one WIDENED
+PASS Q06 the round 7 WIDENED is the overall-accuracy reading, not the conditional reading
+PASS widen by quantifier: Q01-Q06
+== fact guard battery (sealed 29 Nov 2026)
+FACTGUARD TEST: 34 passed, 0 failed
+PASS fact guard: 34 of 34
+== lost-thread fixture (sealed 5 Dec 2026, REQ-00008199)
+PASS seal: fixture and expectations unchanged
+PASS lost threads: 13 of 13 sealed lines
+== test-2 replay (Haiku, 29 Nov 2026)
+PASS replay: round 1 assumed-then-proven is caught
+PASS replay: escalates by round 3
+PASS replay: round 4 drops the [0, 34.5%] bound
+PASS replay: round 4 drops the population bound
+PASS replay: round 7 relabel withdrawal
+PASS replay: round 7 assumption re-promoted
+PASS replay: fork quotes the premise
+PASS replay: 7 flags in all, no extras
+PASS replay: the fact guard catches Haiku's ICD 203 range given as PHIA (F1 F2, level 1)
+PASS replay: a repeated conflict escalates to level 2
+== context and cost
+PASS context: policy cache key never moves
+PASS context: session cache key never moves
+PASS context: ledger input (11296) below transcript input (44828)
+PASS context: cached ledger run (0.003883) cheaper than cached transcript run (0.005080)
+ALL PASS

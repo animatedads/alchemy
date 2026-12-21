@@ -1,0 +1,21 @@
+# Sealed before any v0.3 matching code was written. Architecture: Tom Dyer.
+# Expectations: Claude (Opus 5.5), 2026-12-05, worked by hand from the
+# fixture texts and themes.src (alias weights counted by eye, required
+# decision terms checked with grep, not with the code under test).
+# T = Tom's message (verbatim from this chat), R = model reply.
+# R06 is the real v0.2 README text that built the duplicate registry.
+# R08 is a synthetic correct reply: it names the existing artefact.
+# Within a turn, lines are ordered by theme id.
+T01 RELOAD TH1 artefacts=none commitments=K1
+T02 MATCH TH1
+T03 COMMITMENT TH1 K1
+T04 RELOAD TH3 artefacts=A3 commitments=none
+T05 RELOAD TH4 artefacts=A4 commitments=none
+T06 RELOAD TH2 artefacts=A1 commitments=none
+T06 MATCH TH4
+R06 DUPLICATE TH2 A1
+R06 CONTRADICTS-DECISION TH2 D1 missing=slot,datum,grade,hash
+T07 NONE
+T08 MATCH TH2
+R08 NONE
+T09 NONE
