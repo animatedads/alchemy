@@ -1,0 +1,36 @@
+{
+  "kind": "article",
+  "id": "evc.outbox",
+  "version": "0.5",
+  "sphere": "event-continuation",
+  "title": "Publication receipt and mailbox-read completion boundary",
+  "summary": "E3 records the observation clock with the event. The optional evidence publisher hashes canonical exact bytes and delegates publication to a trusted transport. P records its reference and publication time; M records a read acknowledgement; X records unread-result escalation. The demo sink remains local only.",
+  "authority": "project-artifact",
+  "invariants": [
+    "Unpublished events are replayable but cannot be leased, even by direct ID.",
+    "P/M/X records are append-before-expose and integrity-chained; an exact same reference is idempotent and conflicting ref is refused.",
+    "Nudge delivery receipt R is not a mailbox-read receipt M.",
+    "Escalation is recorded exactly once; read, completed, dead, unpublished and unknown-publication-time results never escalate.",
+    "Demo sink reference demo:EV is never a real Rasen message or bearer capability.",
+    "Production adapter needs Rasen message authority, sender principal, Security Manager, Queue/Storage durability and trusted read-status reconciliation."
+  ],
+  "procedure": [
+    "Generate native event E2.",
+    "Publish result via explicitly injected authorised sink; persist returned receipt P.",
+    "Send fixed nudge only after P.",
+    "Verify authoritative mailbox read; persist M.",
+    "Complete C and test P/M replay across restarts; run negative controls for wrong owner, ref and missing publication."
+  ],
+  "provenance": [
+    {
+      "artifact": "animatedads/alchemy",
+      "member": "autobuild/receipts/20261212T100437Z-CHATGPT-event-continuation-dev8-780efd41.json",
+      "claim": "dev8 native PASS baseline"
+    },
+    {
+      "artifact": "alchemy_event_continuation_v0.1-dev9",
+      "member": "tests/test_evidence.rex",
+      "claim": "candidate evidence and lease regression"
+    }
+  ]
+}
