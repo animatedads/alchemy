@@ -1,0 +1,23 @@
+{
+ "id": "cpl.seals",
+ "kind": "article",
+ "sphere": "cornerman-plugins",
+ "section": "limits",
+ "version": "0.1",
+ "title": "Draft seal lists PL01-PL15, PM01-PM10, PC01-PC07 (DRAFT, not sealed)",
+ "authority": "architecture Tom Dyer (21 Dec 2026); design detail and text Claude (Opus 5.5), Cornerman chat, lane sleeper-hold; design only, no code, nothing sealed",
+ "summary": "DRAFT for Tom to approve; the exact wording is in DESIGN.md section 8. PL (contract and registry): PL01 unsigned or missing book entry, not loaded, shown REFUSED; PL02 manifest sha256 mismatch, not loaded; PL03 manifest checked before plugin code loads; PL04 reserved namespace or bad id refused; PL05 tool method not PROTECTED refused; PL06 every plugin call through gateway, dispatcher, sealed policy, Security Manager; PL07 policy sha256 changes only with the plugin set; PL08 no cross-plugin or cross-tenant store reads; PL09 unmet uses refuses the plugin; PL10 COMMAND refused in CORE_MI and OWN_MI; PL11 door outside /<id>/ or over ceilings refused; PL12 ticketed tool refused; PL13 DEGRADED plugin answers PLUGIN_UNAVAILABLE while core answers; PL14 admin narrows only; PL15 export and erase. PM (MCP): PM01 deterministic filtered tools/list; PM02 unlisted tool refused; PM03 invalid arguments never reach the plugin; PM04 annotations follow effect; PM05 server/discover, -32020, -32022; PM06 earlier adapters reach the same catalogue and results; PM07 toolsListChanged to that caller only; PM08 error body shape and closed code list; PM09 ticket action through MCP answers NEEDS_WEB and does nothing; PM10 long tool answers a job in time. PC (Console): PC01 one definition renders in Web and Swing with no plugin code; PC02 stale-revision action refused; PC03 audience-gated navigation and actions; PC04 nothing in cm.core.account.*, cancel has one question and no offer; PC05 ticket required; PC06 MCP Apps panel READ only with web link; PC07 About shows each plugin's credits.",
+ "invariants": [
+  "DRAFT: no expectation here is sealed until Tom approves and the sha256 is on lane sleeper-hold."
+ ],
+ "provenance": [
+  {
+   "artifact": "spheres/oorexx_cornerman_plugins_sphere_v0.1/DESIGN.md",
+   "sha256": "29c71552953fcae333621674cb2f78911a5d9ead2e4b6c6e452494230dcc4a49"
+  }
+ ],
+ "related": [
+  "cpl.start",
+  "cpl.limits"
+ ]
+}
