@@ -1,0 +1,36 @@
+{
+   "authority": "project-artifact",
+   "id": "slam-decision-index.protocol",
+   "kind": "article",
+   "section": "plan",
+   "sphere": "slam-decision-index",
+   "version": "0.4",
+   "title": "Test protocol: develop off the board, freeze, run once, report computed apart from guessed",
+   "summary": "The rules every SLAM decision result in this sphere follows. Code is developed only on rows that are not scored; it is frozen by SHA-256; the scored rows are run once. Answer keys are not read while code is written. Held-out sets come from an independent author (ChatGPT, Gemini); once a held-out set has been learnt from it becomes development data and a fresh set is asked for. Architecture: Tom Dyer. Code: Claude (Opus 5.5) unless named. Article written by Claude (Opus 5.5), 21 December 2026.",
+   "invariants": [
+      "Develop only on off-board or development rows; freeze the code by hash; run the board or held-out rows once.",
+      "Report computed answers apart from guesses: an OUTSIDE even spread still lands right by chance.",
+      "Answer keys stay sealed (hashed, unread) until the code exists; a harness may read them to score.",
+      "Held-out sets are written by an independent author; once learnt from they become development data.",
+      "21 December 2026: the upload of the bash/SUSE/Debian sets showed their answer keys in the chat; those sets were reclassed as development data and fresh sets were requested (REQ-00013619). The E/M/P keys stayed sealed by hash.",
+      "Each test must be able to fail: negative checks are run (a broken law, a first-option decider) and must fail."
+   ],
+   "provenance": [
+      {
+         "artifact": "chatgpt:set_E_questions.jsonl",
+         "sha256": "a36d7fe35814b1b9224e64ce4bc17bf795a5a24040e8b7bba41deccf0a1fc389"
+      },
+      {
+         "artifact": "chatgpt:set_M_questions.jsonl",
+         "sha256": "32dd64daf76788c903fb266b58515274851837195a0ca10b5226410d59a9c5fd"
+      },
+      {
+         "artifact": "chatgpt:set_P_questions.jsonl",
+         "sha256": "670bfea433aed93bba74431cc41595cd8dafec184278f94f64b6daa4cefe581d"
+      }
+   ],
+   "related": [
+      "slam-decision-index.scorecard",
+      "slam-decision-index.engineering"
+   ]
+}
