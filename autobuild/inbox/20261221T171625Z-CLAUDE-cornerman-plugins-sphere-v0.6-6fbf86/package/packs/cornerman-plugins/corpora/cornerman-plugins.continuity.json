@@ -1,0 +1,48 @@
+{
+ "kind": "corpus",
+ "id": "cornerman-plugins.continuity",
+ "sphere": "cornerman-plugins",
+ "title": "Cornerman plugin architecture decisions",
+ "records": [
+  {
+   "topic": "request",
+   "rule": "Tom, 21 Dec 2026 07:57: management UI as a Wire application; solid cross-platform MCP; plugin architecture out of the box because channel products will keep arriving."
+  },
+  {
+   "topic": "plugins",
+   "rule": "A channel product is added by a package and a signed plugins.book line, never by editing the core."
+  },
+  {
+   "topic": "console",
+   "rule": "Plugins contribute Wire definitions, never HTML, JavaScript or native UI code."
+  },
+  {
+   "topic": "console",
+   "rule": "Cancel, pause and refund are core only; no plugin can add an offer or a question to them."
+  },
+  {
+   "topic": "mcp",
+   "rule": "One MCP door per node, one OAuth resource; per-client tool profiles instead of per-plugin endpoints."
+  },
+  {
+   "topic": "mcp",
+   "rule": "Two MCP adapters (2026-07-28 and the earlier 2025-06-18, 2025-11-25) over one catalogue, filter, validator and dispatcher."
+  },
+  {
+   "topic": "registry",
+   "rule": "Plugins load only from a signed plugins.book; manifests are checked before plugin code loads; no hot loading in v1."
+  },
+  {
+   "topic": "status",
+   "rule": "v0.1 seal list sealed on Tom's continue (21 Dec 2026 15:05); v0.2 delta DRAFT; Cornerman v0.1-dev22 is the code."
+  },
+  {
+   "topic": "teach-review",
+   "rule": "v0.4 answers G1-G4 of REQ-00013641: core-bound INDEXED doors, core sealing, inspect-only scrub, per-client settings."
+  },
+  {
+   "topic": "decision",
+   "rule": "The SLAM decision engine is plugin decision: POOL, offerings by sector model name, API door on its own host, native door (Tom, 21 Dec 2026)."
+  }
+ ]
+}

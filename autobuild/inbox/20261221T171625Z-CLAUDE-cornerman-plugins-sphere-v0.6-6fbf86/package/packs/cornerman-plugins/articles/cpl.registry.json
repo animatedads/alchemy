@@ -1,0 +1,33 @@
+{
+ "id": "cpl.registry",
+ "kind": "article",
+ "sphere": "cornerman-plugins",
+ "section": "design",
+ "version": "0.6",
+ "title": "The core registry: plugins.book, load order, lifecycle, the catalogue",
+ "authority": "architecture Tom Dyer (21 Dec 2026); design detail and text Claude (Opus 5.5), Cornerman chat, lane sleeper-hold; design, no code yet; v0.1 seal list sealed on Tom's continue (21 Dec 15:05), v0.2-v0.4 delta DRAFT; Teach review G1-G4 answered in v0.4; Tom's answers 1-5 of 21 Dec 15:11-15:12 recorded",
+ "summary": "plugins.book lists per node which plugins load, at which version, with the sha256 of each manifest and package tree; it is signed with Tom's book key like zone.book and services.book (the same key, Tom 21 Dec 2026) and checked by rexx cornerman.rex book check; operator commands plugin list, plugin check <id>, book sign plugins. Load: check the book's signature; per entry read and check the manifest (schema, sha256, reserved names, scope mappings, door limits, requires, uses) with no code loaded; build the PermissionPolicy from the core's entries plus every admitted tool and action and seal it (its sha256 logged and shown in the Console); load surfaces under the Security Manager; build the catalogue and the Console navigation. Changing the plugin set is a new book and a restart; with MAIN/SPARE, start the spare on the new book, check, promote at a higher epoch. No hot loading in v1. States: AVAILABLE, ENABLED (per company), DEGRADED (answers PLUGIN_UNAVAILABLE), SUSPENDED (the account paused), REFUSED (failed a load check, reason shown), RETIRED (export and erase only). Company admins only narrow. Defaults (Tom, 21 Dec 2026): a plugin is on for companies created after it is added, and not enabled automatically for companies that already exist; their admin turns it on (draft PL19). The catalogue is the core's tools then each plugin's in fixed order, filtered per caller by entitlement, company enablement, OAuth scopes, zone and the client's tool profile; the same filter decides tools/list and whether tools/call is admitted.",
+ "invariants": [
+  "A plugin not in a correctly signed plugins.book does not load.",
+  "The sealed policy changes only when the admitted plugin set changes.",
+  "A tool not listed for a caller cannot be called by that caller."
+ ],
+ "provenance": [
+  {
+   "artifact": "spheres/oorexx_cornerman_plugins_sphere_v0.6/DESIGN.md",
+   "sha256": "2a59c228825c0a54bf69e28a5e4a5cde444e10552c29a9483dbab91e27085695"
+  },
+  {
+   "artifact": "packages/oorexx_cornerman_v0.1-dev22/CornermanGateway.cls",
+   "sha256": "16a7193f05e7e07b95f494ad4b7b306b85e553929e8ef2982e37e71dbbe0e481"
+  },
+  {
+   "artifact": "spheres/oorexx_cornerman_gopher_sphere_v0.1-dev22/packs/cornerman/articles/cornerman.doors.json",
+   "sha256": "ceb0c5272766bb37f599f6dde8523280780cb6bb7ee3ac7e6febd268a5eadc91"
+  }
+ ],
+ "related": [
+  "cpl.contract",
+  "cpl.console"
+ ]
+}
