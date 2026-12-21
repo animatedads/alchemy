@@ -1,0 +1,920 @@
+{
+ "schema": "plan42.harvest.targets/1",
+ "title": "Coding SLAM training targets: Plan42 prototype library harvest list",
+ "credits": {
+  "architecture": "Tom Dyer",
+  "selection_criteria": "Claude (Opus 5.5), free-coder chat (six criteria, 18 Dec 2026)",
+  "list_and_tooling": "Claude (Opus 5.5), plan42-harvest chat",
+  "written_by": "Claude (Opus 5.5)"
+ },
+ "status": "proposed: licence policy is Tom's decision (open item P1); nothing here is legal advice",
+ "criteria": [
+  "C1 licence first: permissive only for structural (AST) harvest; copyleft only via the behaviour route (tests and documentation into spec), never through this converter",
+  "C2 real test suites: tests become Plan42 expectations and qualification evidence",
+  "C3 density of routine operations mapped to the preferred families log, cli, json, tsv/csv, yaml, string, time, crypto, math",
+  "C4 small bounded modules: libraries and single-purpose tools, not frameworks; harvest scope is limited to the listed paths",
+  "C5 the same job in several languages: entries share a family so cross-target evidence exists",
+  "C6 maintained and stable: every entry is pinned to a release tag and the commit it peels to"
+ ],
+ "licence_policy": {
+  "structural_allow": [
+   "MIT",
+   "BSD-2-Clause",
+   "BSD-3-Clause",
+   "Apache-2.0",
+   "ISC",
+   "Zlib",
+   "BSL-1.0",
+   "PSF-2.0",
+   "Unlicense",
+   "0BSD",
+   "curl",
+   "blessing",
+   "CC0-1.0",
+   "Apache-2.0 WITH LLVM-exception"
+  ],
+  "behaviour_only": [
+   "GPL-2.0",
+   "GPL-3.0",
+   "LGPL-2.1",
+   "LGPL-3.0",
+   "AGPL-3.0",
+   "MPL-2.0",
+   "EPL-2.0",
+   "CPL-1.0"
+  ],
+  "deny": [
+   "SSPL-1.0",
+   "BUSL-1.1",
+   "RSALv2",
+   "Elastic-2.0",
+   "NOASSERTION"
+  ],
+  "apache_notice": "Apache-2.0 sample records must carry the upstream NOTICE text reference",
+  "per_file_gate": "a file whose own header names a licence outside structural_allow is skipped even inside an allowed repository; vendor, third_party, extern and external trees are skipped"
+ },
+ "targets": [
+  {
+   "id": "cpython-csv-py",
+   "family": "csv",
+   "language": "python3",
+   "repo": "https://github.com/python/cpython",
+   "tag_match": "v3.",
+   "scope": [
+    "Lib/csv.py",
+    "Lib/test/test_csv.py"
+   ],
+   "expect": [
+    "PSF-2.0",
+    "0BSD"
+   ],
+   "tier": 1,
+   "pair": "cpython-csv-c",
+   "why": "reference CSV reader/writer with its full test suite; same job as _csv.c"
+  },
+  {
+   "id": "cpython-csv-c",
+   "family": "csv",
+   "language": "c",
+   "repo": "https://github.com/python/cpython",
+   "tag_match": "v3.",
+   "scope": [
+    "Modules/_csv.c"
+   ],
+   "expect": [
+    "PSF-2.0",
+    "0BSD"
+   ],
+   "tier": 1,
+   "pair": "cpython-csv-py",
+   "why": "C implementation of the same CSV contract, tested by the same Lib/test/test_csv.py"
+  },
+  {
+   "id": "csvkit",
+   "family": "csv",
+   "language": "python3",
+   "repo": "https://github.com/wireservice/csvkit",
+   "scope": [
+    "csvkit",
+    "tests"
+   ],
+   "expect": [
+    "MIT"
+   ],
+   "tier": 1,
+   "why": "single-purpose CSV command-line tools (cut, stat, join, clean), each small and tested"
+  },
+  {
+   "id": "frictionless-py",
+   "family": "csv",
+   "language": "python3",
+   "repo": "https://github.com/frictionlessdata/frictionless-py",
+   "tag_match": "v5.",
+   "scope": [
+    "frictionless/checks",
+    "frictionless/report",
+    "frictionless/formats/csv"
+   ],
+   "expect": [
+    "MIT"
+   ],
+   "tier": 1,
+   "why": "read a CSV, check it, write a report: the free-coder first slice exactly"
+  },
+  {
+   "id": "rust-csv",
+   "family": "csv",
+   "language": "rust",
+   "repo": "https://github.com/BurntSushi/rust-csv",
+   "scope": [
+    "src",
+    "tests"
+   ],
+   "expect": [
+    "MIT",
+    "Unlicense"
+   ],
+   "tier": 2,
+   "why": "Rust CSV with strong tests; Rust backend is still a scaffold"
+  },
+  {
+   "id": "csv-parser-cpp",
+   "family": "csv",
+   "language": "cpp",
+   "repo": "https://github.com/vincentlaucsb/csv-parser",
+   "scope": [
+    "include/internal",
+    "tests"
+   ],
+   "expect": [
+    "MIT"
+   ],
+   "tier": 2,
+   "why": "C++ CSV parser, third language for the CSV family"
+  },
+  {
+   "id": "cpython-json-py",
+   "family": "json",
+   "language": "python3",
+   "repo": "https://github.com/python/cpython",
+   "tag_match": "v3.",
+   "scope": [
+    "Lib/json",
+    "Lib/test/test_json"
+   ],
+   "expect": [
+    "PSF-2.0",
+    "0BSD"
+   ],
+   "tier": 1,
+   "pair": "cpython-json-c",
+   "why": "reference JSON encode/decode with tests"
+  },
+  {
+   "id": "cpython-json-c",
+   "family": "json",
+   "language": "c",
+   "repo": "https://github.com/python/cpython",
+   "tag_match": "v3.",
+   "scope": [
+    "Modules/_json.c"
+   ],
+   "expect": [
+    "PSF-2.0",
+    "0BSD"
+   ],
+   "tier": 1,
+   "pair": "cpython-json-py",
+   "why": "C accelerator for the same JSON contract"
+  },
+  {
+   "id": "cjson",
+   "family": "json",
+   "language": "c",
+   "repo": "https://github.com/DaveGamble/cJSON",
+   "scope": [
+    "cJSON.c",
+    "cJSON.h",
+    "cJSON_Utils.c",
+    "cJSON_Utils.h",
+    "tests"
+   ],
+   "expect": [
+    "MIT"
+   ],
+   "tier": 1,
+   "why": "the C backend's named JSON library in the preferred registry; one file, tested"
+  },
+  {
+   "id": "jansson",
+   "family": "json",
+   "language": "c",
+   "repo": "https://github.com/akheron/jansson",
+   "scope": [
+    "src",
+    "test"
+   ],
+   "expect": [
+    "MIT"
+   ],
+   "tier": 1,
+   "why": "second C JSON library, the registry's alternative for C"
+  },
+  {
+   "id": "nlohmann-json",
+   "family": "json",
+   "language": "cpp",
+   "repo": "https://github.com/nlohmann/json",
+   "scope": [
+    "include/nlohmann",
+    "tests/src"
+   ],
+   "expect": [
+    "MIT"
+   ],
+   "tier": 2,
+   "why": "C++ JSON with a very large test suite; template heavy"
+  },
+  {
+   "id": "jq",
+   "family": "json",
+   "language": "c",
+   "repo": "https://github.com/jqlang/jq",
+   "tag_match": "jq-",
+   "scope": [
+    "src",
+    "tests"
+   ],
+   "expect": [
+    "MIT"
+   ],
+   "tier": 2,
+   "why": "JSON command-line tool; src/ holds third-party files that the per-file gate must sort"
+  },
+  {
+   "id": "serde-json",
+   "family": "json",
+   "language": "rust",
+   "repo": "https://github.com/serde-rs/json",
+   "scope": [
+    "src",
+    "tests"
+   ],
+   "expect": [
+    "MIT",
+    "Apache-2.0"
+   ],
+   "tier": 2,
+   "why": "Rust JSON; Rust backend scaffold"
+  },
+  {
+   "id": "pyyaml",
+   "family": "yaml",
+   "language": "python3",
+   "repo": "https://github.com/yaml/pyyaml",
+   "scope": [
+    "lib/yaml",
+    "tests"
+   ],
+   "expect": [
+    "MIT"
+   ],
+   "tier": 1,
+   "pair": "libyaml",
+   "why": "same author and design lineage as libyaml: a natural Python/C pair"
+  },
+  {
+   "id": "libyaml",
+   "family": "yaml",
+   "language": "c",
+   "repo": "https://github.com/yaml/libyaml",
+   "scope": [
+    "src",
+    "include",
+    "tests"
+   ],
+   "expect": [
+    "MIT"
+   ],
+   "tier": 1,
+   "pair": "pyyaml",
+   "why": "C half of the YAML pair; the registry's named C YAML library"
+  },
+  {
+   "id": "yaml-cpp",
+   "family": "yaml",
+   "language": "cpp",
+   "repo": "https://github.com/jbeder/yaml-cpp",
+   "scope": [
+    "src",
+    "include",
+    "test"
+   ],
+   "expect": [
+    "MIT"
+   ],
+   "tier": 2,
+   "why": "C++ YAML, third language"
+  },
+  {
+   "id": "tomli",
+   "family": "config",
+   "language": "python3",
+   "repo": "https://github.com/hukkin/tomli",
+   "scope": [
+    "src/tomli",
+    "tests"
+   ],
+   "expect": [
+    "MIT"
+   ],
+   "tier": 1,
+   "why": "small, typed, fully tested TOML parser"
+  },
+  {
+   "id": "tomlc99",
+   "family": "config",
+   "language": "c",
+   "repo": "https://github.com/cktan/tomlc99",
+   "scope": [
+    "toml.c",
+    "toml.h"
+   ],
+   "expect": [
+    "MIT"
+   ],
+   "tier": 2,
+   "why": "single-file C TOML; maintenance status is checked by the verifier"
+  },
+  {
+   "id": "tomlplusplus",
+   "family": "config",
+   "language": "cpp",
+   "repo": "https://github.com/marzer/tomlplusplus",
+   "scope": [
+    "include/toml++",
+    "tests"
+   ],
+   "expect": [
+    "MIT"
+   ],
+   "tier": 2,
+   "why": "C++ TOML, third language"
+  },
+  {
+   "id": "cpython-configparser",
+   "family": "config",
+   "language": "python3",
+   "repo": "https://github.com/python/cpython",
+   "tag_match": "v3.",
+   "scope": [
+    "Lib/configparser.py",
+    "Lib/test/test_configparser.py"
+   ],
+   "expect": [
+    "PSF-2.0",
+    "0BSD"
+   ],
+   "tier": 1,
+   "why": "INI configuration, routine and tested"
+  },
+  {
+   "id": "cpython-argparse",
+   "family": "cli",
+   "language": "python3",
+   "repo": "https://github.com/python/cpython",
+   "tag_match": "v3.",
+   "scope": [
+    "Lib/argparse.py",
+    "Lib/test/test_argparse.py"
+   ],
+   "expect": [
+    "PSF-2.0",
+    "0BSD"
+   ],
+   "tier": 1,
+   "why": "the python3 backend of preferred.cli.* uses argparse"
+  },
+  {
+   "id": "click",
+   "family": "cli",
+   "language": "python3",
+   "repo": "https://github.com/pallets/click",
+   "scope": [
+    "src/click",
+    "tests"
+   ],
+   "expect": [
+    "BSD-3-Clause"
+   ],
+   "tier": 1,
+   "why": "decorator-style CLI; a second Python CLI idiom"
+  },
+  {
+   "id": "cli11",
+   "family": "cli",
+   "language": "cpp",
+   "repo": "https://github.com/CLIUtils/CLI11",
+   "scope": [
+    "include/CLI",
+    "tests"
+   ],
+   "expect": [
+    "BSD-3-Clause"
+   ],
+   "tier": 2,
+   "why": "C++ CLI parsing for the same family"
+  },
+  {
+   "id": "clap",
+   "family": "cli",
+   "language": "rust",
+   "repo": "https://github.com/clap-rs/clap",
+   "tag_match": "v4.",
+   "scope": [
+    "clap_builder/src",
+    "tests/builder"
+   ],
+   "expect": [
+    "MIT",
+    "Apache-2.0"
+   ],
+   "tier": 3,
+   "why": "Rust CLI; large, harvest only after the Rust backend leaves scaffold"
+  },
+  {
+   "id": "musl-getopt",
+   "family": "cli",
+   "language": "c",
+   "repo": "https://github.com/kraj/musl",
+   "scope": [
+    "src/misc/getopt.c",
+    "src/misc/getopt_long.c"
+   ],
+   "expect": [
+    "MIT"
+   ],
+   "tier": 1,
+   "why": "minimal, correct C getopt; ",
+   "provenance": "GitHub mirror (kraj/musl) of git.musl-libc.org; commit to be cross-checked against upstream before sealing"
+  },
+  {
+   "id": "cpython-logging",
+   "family": "log",
+   "language": "python3",
+   "repo": "https://github.com/python/cpython",
+   "tag_match": "v3.",
+   "scope": [
+    "Lib/logging",
+    "Lib/test/test_logging.py"
+   ],
+   "expect": [
+    "PSF-2.0",
+    "0BSD"
+   ],
+   "tier": 1,
+   "why": "the python3 backend of preferred.log.* uses logging"
+  },
+  {
+   "id": "structlog",
+   "family": "log",
+   "language": "python3",
+   "repo": "https://github.com/hynek/structlog",
+   "scope": [
+    "src/structlog",
+    "tests"
+   ],
+   "expect": [
+    "MIT",
+    "Apache-2.0"
+   ],
+   "tier": 1,
+   "why": "structured logging, maps to preferred.log.structured"
+  },
+  {
+   "id": "spdlog",
+   "family": "log",
+   "language": "cpp",
+   "repo": "https://github.com/gabime/spdlog",
+   "scope": [
+    "include/spdlog/sinks",
+    "include/spdlog/details",
+    "src",
+    "tests"
+   ],
+   "expect": [
+    "MIT"
+   ],
+   "tier": 2,
+   "why": "C++ logging; bundled fmt is also MIT"
+  },
+  {
+   "id": "log-c",
+   "family": "log",
+   "language": "c",
+   "repo": "https://github.com/rxi/log.c",
+   "scope": [
+    "src"
+   ],
+   "expect": [
+    "MIT"
+   ],
+   "tier": 2,
+   "why": "tiny C logger; stable but quiet, maintenance flag expected"
+  },
+  {
+   "id": "musl-string",
+   "family": "string",
+   "language": "c",
+   "repo": "https://github.com/kraj/musl",
+   "scope": [
+    "src/string",
+    "src/ctype"
+   ],
+   "expect": [
+    "MIT"
+   ],
+   "tier": 1,
+   "why": "clean, small C string routines",
+   "provenance": "GitHub mirror (kraj/musl) of git.musl-libc.org; commit to be cross-checked against upstream before sealing"
+  },
+  {
+   "id": "cpython-textwrap",
+   "family": "string",
+   "language": "python3",
+   "repo": "https://github.com/python/cpython",
+   "tag_match": "v3.",
+   "scope": [
+    "Lib/textwrap.py",
+    "Lib/test/test_textwrap.py"
+   ],
+   "expect": [
+    "PSF-2.0",
+    "0BSD"
+   ],
+   "tier": 1,
+   "why": "pad, wrap and truncate: preferred.string.* operations"
+  },
+  {
+   "id": "more-itertools",
+   "family": "string",
+   "language": "python3",
+   "repo": "https://github.com/more-itertools/more-itertools",
+   "scope": [
+    "more_itertools",
+    "tests"
+   ],
+   "expect": [
+    "MIT"
+   ],
+   "tier": 2,
+   "why": "small collection idioms with tests"
+  },
+  {
+   "id": "fmt",
+   "family": "string",
+   "language": "cpp",
+   "repo": "https://github.com/fmtlib/fmt",
+   "scope": [
+    "include/fmt",
+    "src",
+    "test"
+   ],
+   "expect": [
+    "MIT"
+   ],
+   "tier": 2,
+   "why": "C++ formatting: the FORMAT node's C++ target"
+  },
+  {
+   "id": "dateutil",
+   "family": "time",
+   "language": "python3",
+   "repo": "https://github.com/dateutil/dateutil",
+   "scope": [
+    "src/dateutil",
+    "tests"
+   ],
+   "expect": [
+    "Apache-2.0",
+    "BSD-3-Clause"
+   ],
+   "tier": 1,
+   "why": "date parsing and arithmetic; dual licensed"
+  },
+  {
+   "id": "hinnant-date",
+   "family": "time",
+   "language": "cpp",
+   "repo": "https://github.com/HowardHinnant/date",
+   "scope": [
+    "include/date",
+    "test"
+   ],
+   "expect": [
+    "MIT"
+   ],
+   "tier": 2,
+   "why": "C++ date library"
+  },
+  {
+   "id": "musl-time",
+   "family": "time",
+   "language": "c",
+   "repo": "https://github.com/kraj/musl",
+   "scope": [
+    "src/time"
+   ],
+   "expect": [
+    "MIT"
+   ],
+   "tier": 1,
+   "why": "C time formatting and conversion",
+   "provenance": "GitHub mirror (kraj/musl) of git.musl-libc.org; commit to be cross-checked against upstream before sealing"
+  },
+  {
+   "id": "tenacity",
+   "family": "retry",
+   "language": "python3",
+   "repo": "https://github.com/jd/tenacity",
+   "scope": [
+    "tenacity",
+    "tests"
+   ],
+   "expect": [
+    "Apache-2.0"
+   ],
+   "tier": 1,
+   "why": "retry and backoff: a routine operation the registry lacks (proposed preferred.retry.*)"
+  },
+  {
+   "id": "requests",
+   "family": "retry",
+   "language": "python3",
+   "repo": "https://github.com/psf/requests",
+   "scope": [
+    "src/requests",
+    "tests"
+   ],
+   "expect": [
+    "Apache-2.0"
+   ],
+   "tier": 2,
+   "why": "HTTP client idioms; free-coder is disconnected, so this is pattern-only"
+  },
+  {
+   "id": "curl-tool",
+   "family": "retry",
+   "language": "c",
+   "repo": "https://github.com/curl/curl",
+   "tag_match": "curl-",
+   "scope": [
+    "src"
+   ],
+   "expect": [
+    "curl"
+   ],
+   "tier": 3,
+   "why": "C command-line tool idioms (options, retries, progress)"
+  },
+  {
+   "id": "cpython-hashlib",
+   "family": "crypto",
+   "language": "python3",
+   "repo": "https://github.com/python/cpython",
+   "tag_match": "v3.",
+   "scope": [
+    "Lib/hashlib.py",
+    "Lib/hmac.py",
+    "Lib/base64.py",
+    "Lib/test/test_hashlib.py",
+    "Lib/test/test_base64.py"
+   ],
+   "expect": [
+    "PSF-2.0",
+    "0BSD"
+   ],
+   "tier": 1,
+   "why": "usage patterns only; ooRexx targets emit estate crypto.cls"
+  },
+  {
+   "id": "libsodium",
+   "family": "crypto",
+   "language": "c",
+   "repo": "https://github.com/jedisct1/libsodium",
+   "scope": [
+    "src/libsodium/sodium",
+    "test/default"
+   ],
+   "expect": [
+    "ISC"
+   ],
+   "tier": 3,
+   "why": "C crypto API usage shape; never a source of primitives"
+  },
+  {
+   "id": "cpython-statistics",
+   "family": "math",
+   "language": "python3",
+   "repo": "https://github.com/python/cpython",
+   "tag_match": "v3.",
+   "scope": [
+    "Lib/statistics.py",
+    "Lib/fractions.py",
+    "Lib/test/test_statistics.py"
+   ],
+   "expect": [
+    "PSF-2.0",
+    "0BSD"
+   ],
+   "tier": 1,
+   "why": "numeric routines with exact tests"
+  },
+  {
+   "id": "musl-math",
+   "family": "math",
+   "language": "c",
+   "repo": "https://github.com/kraj/musl",
+   "scope": [
+    "src/math"
+   ],
+   "expect": [
+    "MIT"
+   ],
+   "tier": 2,
+   "why": "C maths; mostly bit-level, low routine density",
+   "provenance": "GitHub mirror (kraj/musl) of git.musl-libc.org; commit to be cross-checked against upstream before sealing"
+  },
+  {
+   "id": "pytest",
+   "family": "test",
+   "language": "python3",
+   "repo": "https://github.com/pytest-dev/pytest",
+   "scope": [
+    "src/_pytest/assertion",
+    "testing/python"
+   ],
+   "expect": [
+    "MIT"
+   ],
+   "tier": 2,
+   "why": "test idioms that become qualification evidence"
+  },
+  {
+   "id": "googletest",
+   "family": "test",
+   "language": "cpp",
+   "repo": "https://github.com/google/googletest",
+   "scope": [
+    "googletest/src",
+    "googletest/test"
+   ],
+   "expect": [
+    "BSD-3-Clause"
+   ],
+   "tier": 2,
+   "why": "C++ test idioms"
+  },
+  {
+   "id": "bats-core",
+   "family": "test",
+   "language": "bash",
+   "repo": "https://github.com/bats-core/bats-core",
+   "scope": [
+    "lib",
+    "libexec",
+    "test"
+   ],
+   "expect": [
+    "MIT"
+   ],
+   "tier": 1,
+   "why": "Bash test framework; Plan42 has a bash backend"
+  },
+  {
+   "id": "pure-bash-bible",
+   "family": "string",
+   "language": "bash",
+   "repo": "https://github.com/dylanaraps/pure-bash-bible",
+   "scope": [
+    "README.md"
+   ],
+   "expect": [
+    "MIT"
+   ],
+   "tier": 2,
+   "why": "Bash idioms held in Markdown code blocks; needs a Markdown front end"
+  },
+  {
+   "id": "llvm-support",
+   "family": "compiler",
+   "language": "cpp",
+   "repo": "https://github.com/llvm/llvm-project",
+   "tag_match": "llvmorg-",
+   "scope": [
+    "llvm/lib/Support",
+    "llvm/include/llvm/ADT"
+   ],
+   "expect": [
+    "Apache-2.0 WITH LLVM-exception"
+   ],
+   "tier": 3,
+   "why": "Tom's stated aim to feed SLAM the LLVM code alongside rx2cpp; very large"
+  },
+  {
+   "id": "sqlite",
+   "family": "compiler",
+   "language": "c",
+   "repo": "https://github.com/sqlite/sqlite",
+   "tag_match": "version-",
+   "scope": [
+    "src/os_unix.c",
+    "src/printf.c",
+    "src/util.c"
+   ],
+   "expect": [
+    "blessing"
+   ],
+   "tier": 3,
+   "why": "public-domain C with exceptional testing; behaviour reference"
+  },
+  {
+   "id": "estate-alchemy",
+   "family": "oorexx",
+   "language": "oorexx",
+   "repo": "estate:/home/hc3/alchemy-autobuild/repo/packages",
+   "scope": [
+    "*/src/*.cls"
+   ],
+   "expect": [
+    "estate-owned"
+   ],
+   "tier": 1,
+   "why": "Tom's own ooRexx; front end is rexx2plan42.rex, which today walks only the outer shape of a body (gap G2)"
+  },
+  {
+   "id": "redis",
+   "family": "excluded",
+   "language": "c",
+   "repo": "https://github.com/redis/redis",
+   "scope": [],
+   "expect": [
+    "AGPL-3.0",
+    "SSPL-1.0",
+    "RSALv2"
+   ],
+   "tier": 0,
+   "excluded": "not permissive since Redis 8; verified here so the exclusion has evidence. valkey-io/valkey (BSD-3-Clause) is the substitute if a C key-value example is wanted",
+   "tag_match": ""
+  },
+  {
+   "id": "coreutils",
+   "family": "excluded",
+   "language": "c",
+   "repo": "https://github.com/coreutils/coreutils",
+   "scope": [],
+   "expect": [
+    "GPL-3.0"
+   ],
+   "tier": 0,
+   "excluded": "GPL-3.0: behaviour route only (tests and man pages into spec)"
+  },
+  {
+   "id": "shellcheck",
+   "family": "excluded",
+   "language": "haskell",
+   "repo": "https://github.com/koalaman/shellcheck",
+   "scope": [],
+   "expect": [
+    "GPL-3.0"
+   ],
+   "tier": 0,
+   "excluded": "GPL-3.0"
+  },
+  {
+   "id": "hypothesis",
+   "family": "excluded",
+   "language": "python3",
+   "repo": "https://github.com/HypothesisWorks/hypothesis",
+   "scope": [],
+   "expect": [
+    "MPL-2.0"
+   ],
+   "tier": 0,
+   "excluded": "MPL-2.0 file-level copyleft: behaviour route only"
+  },
+  {
+   "id": "oorexx-core",
+   "family": "excluded",
+   "language": "oorexx",
+   "repo": "https://github.com/RexxLA/ooRexx",
+   "tag_match": "",
+   "scope": [],
+   "expect": [
+    "CPL-1.0"
+   ],
+   "tier": 0,
+   "excluded": "CPL-1.0 weak copyleft: samples and test suite go through the behaviour route unless RexxLA agrees otherwise (Tom's call)"
+  }
+ ]
+}
