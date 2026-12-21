@@ -1,0 +1,210 @@
+# home_concepts.src: the Home skill's concept vocabulary.
+# Architecture: Tom Dyer. Written by Claude (Opus 5.5), 2026-12-21.
+#
+# Two kinds of line.
+#   concept NAME = PART PART ...    a concept, defined from other concepts
+#   word PHRASE -> NAME             an English phrase that means a concept
+# A phrase is one or more lower-case words; the reader takes the longest
+# phrase that matches. Names of devices, rooms, aliases and groups are not
+# here: the reader takes them from each home's state.
+# A new wording is fixed here, by adding a word line, not in code.
+
+concept TRUE = VALUE
+concept FALSE = VALUE
+concept POWER = PROPERTY
+concept LOCKED = PROPERTY
+concept BRIGHTNESS = PROPERTY
+concept TEMPERATURE = PROPERTY
+concept ON = POWER TRUE
+concept OFF = POWER FALSE
+concept LOCK = LOCKED TRUE
+concept UNLOCK = LOCKED FALSE
+concept SET = PROPERTY VALUE
+concept MORE = CHANGE
+concept LESS = CHANGE
+concept BRIGHTER = BRIGHTNESS MORE
+concept DIMMER = BRIGHTNESS LESS
+concept LEAVE = VALUE KEEP
+concept KEEP = SAME
+concept EXCEPT = SET LESS
+concept THEN = ORDER
+concept ALL = QUANTITY
+concept IT = REFERENT PREVIOUS
+concept TOO = REFERENT PREVIOUS
+concept QUESTION = ASK
+concept NOW = TIME
+concept TIME_OF_DAY = TIME
+concept LATER = TIME
+concept CONDITION = WHEN
+concept BELOW = LESS
+concept ABOVE = MORE
+concept OUTSIDE = PLACE WEATHER
+concept DEGREE = TEMPERATURE UNIT
+concept PERCENT = UNIT
+concept POINTS = UNIT
+concept WATTS = UNIT POWER
+concept AVAILABLE_ONLY = AVAILABLE PART
+concept KIND_LIGHT = DEVICE
+concept KIND_APPLIANCE = DEVICE
+concept KIND_THERMOSTAT = DEVICE
+concept KIND_SPEAKER = DEVICE
+concept KIND_LOCK = DEVICE
+concept GROUP = DEVICE QUANTITY
+concept IN = PLACE
+concept BOTH = QUANTITY
+concept AND = SET MORE
+concept NEED = ASK
+concept OPERATE = ACTION
+
+word turn on -> ON
+word switch on -> ON
+word power on -> ON
+word power up -> ON
+word start -> ON
+word start up -> ON
+word fire up -> ON
+word running -> ON
+word on -> ON
+word activate -> ON
+word enable -> ON
+word turn off -> OFF
+word switch off -> OFF
+word power off -> OFF
+word power down -> OFF
+word shut down -> OFF
+word shut off -> OFF
+word shutdown -> OFF
+word stop -> OFF
+word kill -> OFF
+word cut -> OFF
+word off -> OFF
+word deactivate -> OFF
+word disable -> OFF
+word lock -> LOCK
+word locked -> LOCK
+word unlock -> UNLOCK
+word unlocked -> UNLOCK
+word open -> UNLOCK
+word set -> SET
+word put -> SET
+word change -> SET
+word adjust -> SET
+word make -> SET
+word to -> SET
+word at -> TIME_OF_DAY
+word brighter -> BRIGHTER
+word brighten -> BRIGHTER
+word up -> MORE
+word dimmer -> DIMMER
+word dim -> DIMMER
+word darker -> DIMMER
+word down -> LESS
+word leave -> LEAVE
+word keep -> KEEP
+word as it is -> KEEP
+word as is -> KEEP
+word alone -> KEEP
+word except -> EXCEPT
+word except for -> EXCEPT
+word but not -> EXCEPT
+word apart from -> EXCEPT
+word other than -> EXCEPT
+word excluding -> EXCEPT
+word not -> EXCEPT
+word but -> EXCEPT
+word then -> THEN
+word after that -> THEN
+word and then -> THEN
+word afterwards -> THEN
+word every -> ALL
+word all -> ALL
+word each -> ALL
+word any -> ALL
+word it -> IT
+word that -> IT
+word that one -> IT
+word too -> TOO
+word as well -> TOO
+word also -> TOO
+word what -> QUESTION
+word whats -> QUESTION
+word how -> QUESTION
+word is -> QUESTION
+word are -> QUESTION
+word right now -> NOW
+word now -> NOW
+word currently -> NOW
+word tonight -> LATER
+word this evening -> LATER
+word tomorrow -> LATER
+word later -> LATER
+word pm -> LATER
+word am -> LATER
+word whenever -> CONDITION
+word every time -> CONDITION
+word each time -> CONDITION
+word when -> CONDITION
+word if -> CONDITION
+word if ever -> CONDITION
+word below -> BELOW
+word under -> BELOW
+word less than -> BELOW
+word colder than -> BELOW
+word drops below -> BELOW
+word above -> ABOVE
+word over -> ABOVE
+word more than -> ABOVE
+word greater than -> ABOVE
+word warmer than -> ABOVE
+word rated over -> ABOVE
+word outside -> OUTSIDE
+word outdoors -> OUTSIDE
+word c -> DEGREE
+word degrees -> DEGREE
+word degree -> DEGREE
+word celsius -> DEGREE
+word % -> PERCENT
+word percent -> PERCENT
+word points -> POINTS
+word point -> POINTS
+word watts -> WATTS
+word watt -> WATTS
+word w -> WATTS
+word whatever is available -> AVAILABLE_ONLY
+word whatever you can -> AVAILABLE_ONLY
+word what you can -> AVAILABLE_ONLY
+word whatever is possible -> AVAILABLE_ONLY
+word whichever are available -> AVAILABLE_ONLY
+word whatever works -> AVAILABLE_ONLY
+word available -> AVAILABLE_ONLY
+word light -> KIND_LIGHT
+word lights -> KIND_LIGHT
+word lamp -> KIND_LIGHT
+word lamps -> KIND_LIGHT
+word lighting -> KIND_LIGHT
+word appliance -> KIND_APPLIANCE
+word appliances -> KIND_APPLIANCE
+word plug -> KIND_APPLIANCE
+word plugs -> KIND_APPLIANCE
+word thermostat -> KIND_THERMOSTAT
+word heating -> KIND_THERMOSTAT
+word speaker -> KIND_SPEAKER
+word speakers -> KIND_SPEAKER
+word music -> KIND_SPEAKER
+word lock -> KIND_LOCK
+word door -> KIND_LOCK
+word group -> GROUP
+word scene -> GROUP
+word in -> IN
+word inside -> IN
+word both -> BOTH
+word and -> AND
+word plus -> AND
+word turn -> OPERATE
+word switch -> OPERATE
+word flip -> OPERATE
+word power -> OPERATE
+word get -> OPERATE
+word need -> NEED
+word want -> NEED
+word would like -> NEED
