@@ -1,0 +1,56 @@
+{
+ "id": "ct.plugin",
+ "kind": "article",
+ "sphere": "cornerman-teach",
+ "section": "use",
+ "version": "0.6",
+ "title": "Teach as the first Cornerman plugin: oorexx_cornerman_teach v0.1-dev2 (21 Dec 2026)",
+ "authority": "architecture Tom Dyer (plugin contract sealed 21 Dec 2026 15:05; \"continue\" 15:12); coding Claude (Opus 5.5); written by Claude (Opus 5.5), lane cornerman-teach",
+ "summary": "Cornerman's plugin contract (sphere cornerman-plugins, DESIGN.md v0.1, seal list 39414ec1...ce67) names Teach as its first plugin. dev2 (Autobuild PASS, submission ...-b5bf2d) adds what the contract asks and changes no Teach rule: unit_teach 46 PASS, interop 12 PASS against client 0.1-dev8, unit_plugin TP01-TP11 27 PASS and 1 KNOWN (posted REQ-00013643, sha256 83062fd6...cdf52). cornerman.plugin.json: five tools with JSON Schema 2020-12 input and output schemas, annotations, four ticketed actions (pair a device, remove a device, agent token, seal a suggestion), two view models, three DEVICE doors, stores and residency, Record event types, inbound scrub, settings, seals, sphere; tools/plugin_hashes.rex records and checks the sha256 of the four loaded files. CmTeachSurface: PROTECTED methods taking CmPluginContext; errors only on the core's code list with code, plugin, retryable, detail, requestId; logs through the core's cornerman.teach logger; export(ctx) is a ZIP of UTF-8 JSON (lessons with every sealed version, devices, journal; no token, key or salt); erase(ctx) removes everything of the tenant. Gaps sent to the Cornerman chat (REQ-00013641), interim in dev2 and marked so: G1 a device or pairing-code lookup comes before the tenant is known, so the index stays in Teach's own store; G2 the wrapping key stays in Teach's store; G3 the scrub must inspect after signature verification (manifest inbound mode INSPECT_AFTER_VERIFY) and never rewrite a signed body, and is not wired; G4 a client's scope (kinds, sites, hosts) comes from context settings. KNOWN TP08d: oorexx_archive's ZipWriter dates every entry 1980-01-01, which contract 5.4 forbids; asked of its owner (REQ-00013655), writer not rewritten. tests/CmPluginContextDouble.cls holds only what contract 2.5 lists, for core dev23 to check its real context against.",
+ "invariants": [
+  "The plugin form changes no Teach rule: unit_teach and interop pass unchanged.",
+  "A scrub never rewrites a signed lesson body.",
+  "The device token never reaches the MCP path.",
+  "KNOWN is never a pass."
+ ],
+ "provenance": [
+  {
+   "artifact": "autobuild/receipts/20261221T152343Z-CLAUDE-oorexx_cornerman_teach-v0.1-dev2-b5bf2d.json",
+   "sha256": "55977a93529838db088eb097ff5bd962fe78666737ec4ec2294ec2956485d2f4"
+  },
+  {
+   "artifact": "packages/oorexx_cornerman_teach_v0.1-dev2/cornerman.plugin.json",
+   "sha256": "1b7e0602cc2ed2495288a7553efea9a0cbe3f917cb50b2e7326497f23a76251a"
+  },
+  {
+   "artifact": "packages/oorexx_cornerman_teach_v0.1-dev2/CmTeachSurface.cls",
+   "sha256": "9e91361570f8f0ecbd839312eb6decc9487c21d5d826df24fe6a5d4df217ddd5"
+  },
+  {
+   "artifact": "packages/oorexx_cornerman_teach_v0.1-dev2/README.md",
+   "sha256": "adf42d55388f71f814a8959ce67ce99ee97a11790d813780e63222a3e4fca1e4"
+  },
+  {
+   "artifact": "packages/oorexx_cornerman_teach_v0.1-dev2/QUALIFICATION.md",
+   "sha256": "8c5598f876b62ac3dfdc13e668fb6c8d42bc78a7ac3cf1413728d58297461bb7"
+  },
+  {
+   "artifact": "packages/oorexx_cornerman_teach_v0.1-dev2/tests/unit_plugin.rex",
+   "sha256": "6a2a086cc8edab984c150ed5dd9eacd6a7f95bac5fc129121b2e269f0481f1b4"
+  },
+  {
+   "artifact": "packages/oorexx_cornerman_teach_v0.1-dev2/tests/CmPluginContextDouble.cls",
+   "sha256": "11aa00d6f734a159f3019751c4ed30c5dabe8581aa75c82ad7259466af60a0b7"
+  },
+  {
+   "artifact": "packages/oorexx_cornerman_teach_v0.1-dev2/tests/TP_EXPECTATIONS.txt",
+   "sha256": "83062fd6ad7b1c9d692b79361296a84e702d9a6f55ae80bec92d06da8bdcdf52"
+  }
+ ],
+ "related": [
+  "ct.server",
+  "ct.interface",
+  "ct.policy",
+  "ct.lessons"
+ ]
+}
