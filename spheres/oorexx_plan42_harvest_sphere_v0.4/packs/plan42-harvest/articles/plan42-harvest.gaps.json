@@ -1,0 +1,49 @@
+{
+  "id": "plan42-harvest.gaps",
+  "kind": "article",
+  "sphere": "plan42-harvest",
+  "section": "limits",
+  "version": "0.5",
+  "title": "Measured gaps: front ends, Plan42 core, generator backends, environment",
+  "authority": "measured by p42h_harvest.rex 0.1-dev1, Claude (Opus 5.5), plan42-harvest chat, 18 Dec 2026, in Claude's workspace (ooRexx 5.3.0, Python 3.13): first run with June py2plan42 + dev8; qualifying run with the published plan42_alchemy_bridge 0.1-dev9 (Autobuild PASS); architecture Tom Dyer; C run 21 Dec 2026 with harvest 0.1-dev2 and Plan42 0.1-dev17 (c2plan42.py 0.4, libclang 18.1)",
+  "summary": "Same 19 pinned Python targets. June py2plan42 + dev8: 75,560 fragments, 58,911 (78.0%) on raw fallbacks; 380 patterns (37 cross-project), 46 edges; lower table Python-only. Published Plan42 dev9: 429 of 431 files parsed, 82,098 fragments, 13,435 (16.4%) raw; 40,127 clusters (1,522 merged by LGG); 2,793 patterns (194 cross-project), 428 edges; normalised forms for the top 400 generated for python3 and oorexx, 800 of 800. Largest remaining fallbacks: expression statements outside the vocabulary 805, relative/aliased/star imports 611, unpacking 563, other assignment expressions 540. C (harvest 0.1-dev2, Plan42 dev17 c2plan42 0.4; 12 pinned C targets, tier 1-2): 703 of 703 files parsed, 49,607 fragments, 23,394 (47.2%) on raw fallbacks; 9,652 clusters (584 merged by LGG); 1,172 patterns (129 cross-project), 206 edges; top 100 normalised for python3 and oorexx, 200 of 200. Largest C fallbacks: address-of or dereference 1,554, sizeof or unresolved expressions 1,064, bitwise operators 803, pointer arithmetic 387, assignment through a pointer 323, goto 291.",
+  "open": [
+    "G1 closed in dev9: expr node (bare call or method statement) in core, py2plan42 and every required backend",
+    "G2 mostly closed in dev9: kwargs (Python only; refused elsewhere), f-strings, comprehensions, slices, ternaries, chained comparisons, lambda, displays. Remaining: unpacking 563, other assignment expressions 540, other for loops 454",
+    "G3 closed in dev9: assert, with, pass, delete, import, try with finally are core nodes; with/import are refused loudly on Rexx",
+    "G4 closed in dev9: boolean literal crash fixed in PyNodes; run_plan42 now lowers through plan42c (one generator per language)",
+    "G5 closed for the lower table in dev9/dev10: OOREXX lowering 10/10; Bash rewritten in dev10 (3/10 pass, 7 loud refusals, never wrong); C fails closed (2/10 pass, 8 refusals). The legacy in-process generator still answers wrongly (decision with Tom and ChatGPT)",
+    "G6 closed except grammar: lone surrogates carried as JSON escapes; the only front-end failures left are CPython 3.15 argparse.py and hashlib.py, which need py2plan42 to run on Python 3.15",
+    "G7 partly closed in harvest 0.1-dev2: C has a front end (Plan42 dev17 tools/c2plan42.py, libclang). Open: C++, Rust and Bash front ends (13 pinned targets); C pointers, bitwise operators and C integer division have no Plan42 nodes and stay raw; rexx2plan42.rex walks only the outer shape of a body",
+    "G8 environment: no Foreign Runtime here, so SHA-256 ran on the native ooRexx path; on the estate the Foreign Runtime provider is used",
+    "G9 closed: the qualifying run used the published dev9 tree (packages/plan42_alchemy_bridge_v0.1-dev9) unchanged",
+    "G10 closed: Plan42 dev18 loads the system libclang (no pip); Autobuild run 20261221T234535Z-b1bae5c089b9-316b0a4b runs the C front-end tests. The Autobuild host has openSUSE libclang13 23.1.8 and python3-clang23"
+  ],
+  "invariants": [
+    "A gap is reported with its count and a reproduction, never worked around inside the converter",
+    "Another chat's component is tested against, not rewritten, unless Tom assigns the fix (Plan42 dev9 was assigned, 18 Dec 2026)"
+  ],
+  "provenance": [
+    {
+      "artifact": "spheres/plan42_experiment_v0.1/packs/plan42/05-article-plan42.known-issues.json",
+      "sha256": "4c179a755f8c1cb5aac5f1dc5e56ba0d995c24ea8192c09a594127896db7ae1c"
+    },
+    {
+      "artifact": "spheres/plan42_experiment_v0.1/packs/plan42/43-article-plan42.backend-contracts.json",
+      "sha256": "bb419f4c885e55f06a06f550b59b228e76457a70e6fa487b25cc18d6c5f01a2d"
+    },
+    {
+      "artifact": "packages/plan42_alchemy_bridge_v0.1-dev10/docs/PLAN42_DEV9_CORE_FIXES.md",
+      "sha256": "037050303a2ca2832cddb5656a7622bc6f12a43da0258728cdd95be554d9ec52"
+    },
+    {
+      "artifact": "packages/plan42_alchemy_bridge_v0.1-dev17/tools/c2plan42.py",
+      "sha256": "9a40e4f9073c6737d82afa9a2defe1269be6e2182c7ae3a63290b05fc19867f3"
+    }
+  ],
+  "related": [
+    "plan42-harvest.open",
+    "plan42-harvest.generalise"
+  ],
+  "selectors": []
+}
