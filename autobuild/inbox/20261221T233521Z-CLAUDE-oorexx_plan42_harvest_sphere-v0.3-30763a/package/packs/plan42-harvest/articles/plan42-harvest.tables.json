@@ -1,0 +1,26 @@
+{
+ "id": "plan42-harvest.tables",
+ "kind": "article",
+ "sphere": "plan42-harvest",
+ "section": "design",
+ "version": "0.1",
+ "title": "The two tables: lift (sample) and lower (normalised), plus patterns and edges",
+ "authority": "record shape Tom Dyer (18 Dec 2026: 'plan42 - language - sample', then separately 'Plan42 to - language - normalised form'); formats and code Claude (Opus 5.5), plan42-harvest chat; reading of the shape confirmed by the free-coder chat",
+ "summary": "Lift table, samples.jsonl, schema plan42.harvest.sample/1: pattern_id; plan42 (the pattern as a Plan42 routine); language; sample {text, text_sha256, repo, tag, commit, path, git_blob, lines, licence, role code|test, unit}; bindings (hole -> original name or literal in this sample); concrete_plan42 (this one instance, canonical but not generalised). Many samples map to one pattern; at most maxSamples per pattern, one per project first. Lower table, normalised.jsonl, schema plan42.harvest.normalised/1: pattern_id; plan42; language; normalised (the routine alone, from the estate's own Plan42 generator run_plan42.rex --dry-run); normalised_sha256; generator {tool, rc}; status generated | generated-with-unresolved | backend-gap | not-generated. One canonical form per pattern per language. patterns.jsonl, schema plan42.harvest.pattern/1: pattern_id (p42h- + first 16 hex of SHA-256 of the canonical pattern), grade cross-project | single-project, kind routine | block | window2 | window3, size_nodes, support, projects, families, languages, roles, holes (role and type per hole), lgg_holes, intents (docstrings), plan42, occurrences (target, commit, path, lines, unit). edges.jsonl, schema plan42.harvest.edge/1: kind contains | precedes, from, to, count: SLAM edge priors (counts); tested scores come from qualification. report.json: coverage counts, front-end fallback reasons, front-end failures, gated files, backend probe. All JSON is canonical (sorted keys, no whitespace), so equal content is equal bytes.",
+ "decided": [
+  "Lift: plan42 - language - sample; lower: plan42 - language - normalised (Tom, 18 Dec 2026)"
+ ],
+ "proposed": [
+  "Users receive lower-table output only; only cross-project patterns, or patterns under a size cap, reach users, because a long single-project pattern can lower to code still close to its source (Claude, plan42-harvest chat)"
+ ],
+ "invariants": [
+  "The pattern is itself a valid Plan42 routine: holes supplied from outside the fragment become its parameters, so every Plan42 backend can render it",
+  "A lift record always carries concrete_plan42 so the round trip can run the sample's own tests"
+ ],
+ "provenance": [
+  {"artifact": "spheres/plan42_experiment_v0.1/packs/plan42/13-article-plan42.spec-language.json", "sha256": "780c412681525eeb2f946c4c8f87d365e96a022dc4f9596131b95019aeec3cf9"},
+  {"artifact": "spheres/oorexx_freecoder_design_sphere_v0.2/packs/free-coder/articles/free-coder.shape.json", "sha256": "cb3f0e747614919b29e215f8fe972ce8c3e35b03f47695591157a4165220ab12"}
+ ],
+ "related": ["plan42-harvest.generalise", "plan42-harvest.roundtrip", "plan42-harvest.slam"],
+ "selectors": []
+}
