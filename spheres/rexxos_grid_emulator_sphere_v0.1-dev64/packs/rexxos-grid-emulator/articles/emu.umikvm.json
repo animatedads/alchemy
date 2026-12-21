@@ -1,0 +1,38 @@
+{
+ "kind": "article",
+ "id": "emu.umikvm",
+ "sphere": "rexxos-grid-emulator",
+ "version": "0.1-dev64",
+ "title": "dev46: tests/umi_kvm.rex and the KVM kit v5: versions travel with the package",
+ "section": "model",
+ "summary": "Architecture Tom Dyer; runner and kit Claude (Opus 5.5), grid chat. rexx tests/umi_kvm.rex WORK [kvm|tcg] runs unit_umi_mixed, unit_umi_ga and unit_umi_crexx writing only under WORK, with everything from the repository the package sits in: the guests from rexxos_umi_guest_bundles dev3 made into WORK and checked against this package pins, the frozen qemu-umi from that package, BIOS 3 from umi_abi2_witness dev4, the library path and REXX_PATH this package uses. The KVM kit v5 (run-kvm.rex REPO [tcg]) now only picks the newest emulator (dev46 or later) with tests/umi_kvm.rex, checks /dev/kvm (missing versus no permission), refuses to start inside the kit, keeps the five newest umi-kvm-work.<pid> folders by time in the start folder and removes older ones, and calls it. Kits v2 to v4 carried their own guests and package versions, so every guest change needed a new kit and a new grant, and v4 would have failed every GA and cREXX check against dev46 pins: that was the grid chat design decision, now undone. Checked under TCG alone and through kit v5: 21/21, 25/25, 18/18; the pruning keeps the five newest by time and leaves any other folder alone.",
+ "authority": "architecture Tom Dyer (9 Dec 2026: MI emulators under an MU emulator, a grid emulator, MU control sockets, a KILL command, faults on the upstream; WHERE and WHAT IP is irrelevant); coding and writing Claude (Opus 5.5), grid chat; JOB ERROR, MI ERROR, StepJob, heartbeat.scn and unit_jobs by Claude (Opus 5.5), Cornerman chat",
+ "invariants": [
+  "A guest change needs a git pull, not a new kit",
+  "The kit writes only under the folder it is started in"
+ ],
+ "procedure": [
+  "rexx umi-kvm-kit5/run-kvm.rex REPO"
+ ],
+ "provenance": [
+  {
+   "artifact": "packages/rexxos_grid_emulator_v0.1-dev64/tests/umi_kvm.rex",
+   "sha256": "27d2c3858453203959c1fac4f9e92b36ff2de6fcbd31d0bcbd2dbc82df9c1582",
+   "claim": "the runner"
+  },
+  {
+   "artifact": "packages/rexxos_grid_emulator_v0.1-dev64/README.md",
+   "sha256": "c99f8d00f6ddc5f47301ccf340d4b691e7beb1f0c996c900eb4a6cb82de543c6",
+   "claim": "dev46 section"
+  }
+ ],
+ "related": [
+  "emu.ga2",
+  "emu.crexxtyped",
+  "emu.diagnosable"
+ ],
+ "qualification_boundaries": {
+  "status": "dev46 Autobuild PASS 20261217T135455Z-d1286a2fc01d-d45a6cc5; carried in dev64 Autobuild PASS 20261221T223736Z-95106577031f-466aa59b (submission 20261221T222603Z-CLAUDE-grid-emulator-dev64-java46-d249e4)",
+  "field": "sandbox only: one ooRexx process, threads per MI"
+ }
+}

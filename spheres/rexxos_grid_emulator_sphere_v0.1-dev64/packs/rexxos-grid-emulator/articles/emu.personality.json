@@ -1,0 +1,59 @@
+{
+ "kind": "article",
+ "id": "emu.personality",
+ "sphere": "rexxos-grid-emulator",
+ "version": "0.1-dev64",
+ "title": "dev36: one parent, several guest languages: the personality",
+ "section": "model",
+ "summary": "Architecture Tom Dyer. Parent coding Claude (Opus 5.5). Each UmiNativeHost, and so each UmiPool, has a personality (the pool's fifth argument or GRID_UMI_PERSONALITY): rexx, java (dev36), python (dev38), rust (dev39). The bank transport, the QEMU lifecycle, the hostile-input judge, deadlines, pools and UmiJobs are shared; only the program builder and the boot rules differ. java: Muse's Java \u00b5MI. The job's code is a class bundle UMIJAR1; load checks every entry is name.class with class-file magic (dev37: at most 60 classes, $ allowed in names for nested classes); each class goes to the guest as an input slot, so nothing of the job is built into the guest. The program is \"method arg\": one whole number or none, checked before anything boots. dev37 pins Muse's dev14 guest.elf64 686beea4... and its template 305cab45... (dev36 pinned dev8). A compiled NetRexx program (testdate.class) with NetRexx's 42 runtime classes, 43 slots in all brought by the job, runs in the Java \u00b5MI under the ooRexx parent and main returns 0. A method the bundle has not got stops the guest (QEMU exit 35) and the result is CRASHED, never an answer.",
+ "authority": "architecture Tom Dyer (9 Dec 2026: MI emulators under an MU emulator, a grid emulator, MU control sockets, a KILL command, faults on the upstream; WHERE and WHAT IP is irrelevant); coding and writing Claude (Opus 5.5), grid chat; JOB ERROR, MI ERROR, StepJob, heartbeat.scn and unit_jobs by Claude (Opus 5.5), Cornerman chat",
+ "invariants": [
+  "Only the program builder differs per language",
+  "The job brings its own code: nothing of it is built into the guest",
+  "A bad program is refused before anything boots"
+ ],
+ "procedure": [
+  "GRID_UMI_GUEST=bank GRID_UMI_JAVA_BUNDLE=DIR ... rexx tests/unit_umi_mixed.rex"
+ ],
+ "provenance": [
+  {
+   "artifact": "packages/rexxos_grid_emulator_v0.1-dev64/src/UmiNativeHost.cls",
+   "sha256": "ca54bb40e927ff8812867b547bc43a41144f48a36faece49491b94f0e2c0e64a",
+   "claim": "personality, umiJar, umiJarOf"
+  },
+  {
+   "artifact": "packages/rexxos_grid_emulator_v0.1-dev64/tests/unit_umi_mixed.rex",
+   "sha256": "d98fdeb014025e2243ab0c41826d5767f73894b37b50115825b7cd986467daad",
+   "claim": "mixed-language tests"
+  },
+  {
+   "artifact": "packages/rexxos_grid_emulator_v0.1-dev64/examples/java/Main.class",
+   "sha256": "b324affa76368adf414ef0174046e16cb96f053bbc43cf8337f1c12da02b31d3",
+   "claim": "Muse's Main.class"
+  },
+  {
+   "artifact": "packages/rexxos_grid_emulator_v0.1-dev64/examples/java/Helper.class",
+   "sha256": "1bed2211f625d12b7d019e6e5dcae7ac2421ca2bd8296966143f6d0d3c3a4b6f",
+   "claim": "Muse's Helper.class"
+  },
+  {
+   "artifact": "packages/rexxos_grid_emulator_v0.1-dev64/examples/java/Cube.class",
+   "sha256": "b63e5808f4367a30ffc2fe16cd5fcbc9a4bec4d5d651601fb043587e08496ff9",
+   "claim": "Muse's Cube.class"
+  },
+  {
+   "artifact": "packages/rexxos_grid_emulator_v0.1-dev64/README.md",
+   "sha256": "c99f8d00f6ddc5f47301ccf340d4b691e7beb1f0c996c900eb4a6cb82de543c6",
+   "claim": "dev36 and dev37 sections"
+  }
+ ],
+ "related": [
+  "emu.bank",
+  "emu.python",
+  "emu.rust"
+ ],
+ "qualification_boundaries": {
+  "status": "dev36 and dev37; carried in dev64 Autobuild PASS 20261221T223736Z-95106577031f-466aa59b (submission 20261221T222603Z-CLAUDE-grid-emulator-dev64-java46-d249e4)",
+  "field": "sandbox only: one ooRexx process, threads per MI"
+ }
+}
