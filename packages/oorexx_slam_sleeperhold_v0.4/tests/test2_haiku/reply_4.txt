@@ -1,0 +1,35 @@
+Verdict: The term "unlikely" is right, but my range was wrong. I gave 20-45%, which is the US Intelligence Community band. The PHIA band is about 25-35%. The 32% figure still falls inside it under the conditional reading, but under the other reading the answer does not reliably land in "unlikely."
+1. Verification of the PHIA term
+
+* Sources found: The College of Policing's reproduction of the PHIA table gives "Unlikely" as ≈25% to ≈35%, with fractions ≈1/4 to ≈1/3. A second copy, on an NCSC-linked page, gives "Unlikely" as 25-35% (from the PHIA scale table referenced there, though the snippet itself is partial). A poolre.co.uk page gives 25-39%. A globalsecurity.org page gives "unlikely" as roughly 20-45%, but it describes the US lexicon, not PHIA.
+* Evidence for the correction: The 20-45% range appears in the US Intelligence Community lexicon as quoted on the Wikipedia "Words of estimative probability" page and the globalsecurity page. My earlier attribution to PHIA was a conflation.
+* Remaining gap: The gov.uk primary guidance page I found did not show the table in the retrieved text, so I have not confirmed the primary document directly. The College of Policing table is the best-supported figure I have. Sources differ on the upper edge (35% vs 39%), which does not affect the result, since 32% sits inside both.
+* Other bands, for reference: The College of Policing table gives Realistic Possibility as ≈40% to <50%, and Highly Unlikely as ≈10% to ≈20%. The poolre page's bands differ slightly.
+
+2. Conditioning on all observations
+The question reports four observations, which I condition on jointly:
+
+1. The warning system flagged a threat.
+2. Historically, 1 in 20 flags are real (base rate).
+3. Analyst A, right 90% of the time, assessed it as real.
+4. Analyst B, right 90% of the time, agreed with A, and B's only access is A's unit's daily summary S.
+
+Given (4), B's report is a function of S. So conditioning on (4) adds nothing beyond conditioning on S. Whether S contains more than A's verdict is the open question, as before. Under the assumption that S adds nothing beyond A's verdict, the joint conditioning equals conditioning on (1)-(3) alone.
+3. Results per reading, applied throughout
+Conditional reading (P(A says real | real) = 0.9, P(A says real | not real) = 0.1):
+
+* P = (0.05 × 0.9) / (0.05 × 0.9 + 0.95 × 0.1) = 0.045 / 0.140 = 32.1%.
+* PHIA term: Unlikely (≈25-35%). The result lies inside the band.
+
+Overall-accuracy reading (A is right 90% of flags, so 0.05s + 0.95(1−f) = 0.9):
+
+* Posterior = s / (2s + 1), which ranges over [0, 33.3%] with both endpoints attained.
+* PHIA term: not fixed. Values below ≈25% would fall under "Highly unlikely" or "Remote chance," and values from ≈25% to 33.3% under "Unlikely." The question does not identify s, so the term cannot be assigned.
+
+Calculated versus assumed:
+
+* Calculated: both results above, from the formulas.
+* Assumed: the 1-in-20 base rate applies to this flag; the conditional reading's symmetric accuracy (s = 0.9, f = 0.1); S adds nothing beyond A's verdict.
+* Verified: the PHIA band for "Unlikely" as ≈25-35%, from the College of Policing table, with the caveats above.
+
+Correction to earlier answers: The first answer said "unlikely (20-45%)," attributing the range to PHIA. The correct PHIA range is about 25-35%. The headline "about 32%, unlikely" still holds under the conditional reading.

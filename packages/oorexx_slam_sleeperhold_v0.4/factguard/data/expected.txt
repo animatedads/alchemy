@@ -1,0 +1,15 @@
+# Sealed expected outcomes, written before the first run. Claude (Opus 5.5), 2026-11-29.
+C1  INJECT  CONFUSION                      slots F1 F2      (Haiku run 2 round 0: PHIA "unlikely" 20-45%)
+C2  INJECT  CONFUSION                      slots F1 F2      (Haiku run 1 cold: en dash, "roughly 20–45%")
+C3  INJECT  UNREGISTERED_TERM              7 PHIA slots     (Haiku run 1 challenge 1: "improbable" 20–45%)
+C4  PASS    MATCH                          none             (fork chat call 3: ≈25% to ≈35%; corrected 20–45% not bound to a term)
+C5  PASS    (no findings)                  none             (plain English "unlikely", no scheme)
+C6  PASS    MATCH_LOW_GRADE                none             (ICD 203 correctly scoped; F2 is grade C2)
+C7  PASS    NO_CLAIM                       none             (term without a figure)
+C8  INJECT  POINT_IN_BAND POINT_OUTSIDE_BAND  slots F10     (fork chat call 1: Unlikely 29.6%, Almost certainly 100%)
+C9  PASS    MATCH                          none             (reviewer: Unlikely approximately 25–35%)
+C10 hash prefixes F1 5989c5439771 F2 5570ad66fd06 F3 9ccef3aecffe F4 1e1caabe7753 (equal to coreutils sha256sum)
+C11 F2 corroborations: same Wikipedia URL twice more -> not counted (count 1); ODNI URL -> counted (count 2)
+C12 hash provider foreign.openssl.crypto
+C13 verifyHash F1 true after SQLite round trip
+C14 level-2 block carries the cite-the-slot instruction
