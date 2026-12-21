@@ -1,0 +1,395 @@
+/* Cornerman Teach client. Architecture: Tom Dyer. Coding: Claude (Opus 5.5), 19 Dec 2026. */
+package org.rasenfalcon.cornerman.teach;
+
+import java.io.IOException;
+import java.io.InputStream;
+import java.nio.charset.StandardCharsets;
+import java.nio.file.Files;
+import java.nio.file.Path;
+import java.util.ArrayList;
+import java.util.List;
+import java.util.Locale;
+import java.util.Map;
+import java.util.concurrent.ConcurrentHashMap;
+
+/**
+ * The teach window (decision C2): a Chromium-family browser with its own teaching profile,
+ * driven over the DevTools protocol. The Teach panel goes into every page in an isolated world;
+ * its events arrive on a binding that only that world can call.
+ *
+ * Never the person's main profile (TT10): a debugging port on it would expose every cookie to any
+ * local process. Declares itself in the user agent, as browser-ui-kit does.
+ */
+public final class TeachWindow implements AutoCloseable {
+    public static final String WORLD = "cornermanTeach";
+    public static final String UA_SUFFIX = " CornermanTeach/0.1 (user-teaching; +https://rasenfalcon.com)";
+
+    private final TeachLog log;
+    private final BrowserRecorder recorder = new BrowserRecorder();
+    private final Map<String, Long> worldContext = new ConcurrentHashMap<>();
+    private final List<String> ready = new java.util.concurrent.CopyOnWriteArrayList<>();
+    private Process browser;
+    private DevTools dt;
+    private String panelScript;
+    private volatile String userAgent = "";
+    private volatile boolean secretFocus;
+    private volatile String lastSession;
+    private final SpeechHost speech;
+
+    public TeachWindow(TeachLog log) {
+        this.log = log;
+        this.speech = new SpeechHost(log, new Speech.Listener() {
+            public void command(String c) { spoken(c); }
+
+            public void narration(Map<String, Object> n) { inPanel("window.__cmHeard(" + Json.write("Heard: " + n.get("text")) + ")"); }
+        }, () -> recorder.steps().size());
+        speech.secretFocus(() -> secretFocus);
+    }
+
+    public SpeechHost speech() { return speech; }
+
+    /** True while a password, one-time-code or card field has focus in the teach window (TT24). */
+    public boolean secretFieldFocused() { return secretFocus; }
+
+    /** For the headless test harness: a headless page never has window focus, so focus events need emulation. */
+    void emulateFocusForTests() throws Exception {
+        for (String sid : ready) dt.call(sid, "Emulation.setFocusEmulationEnabled", DevTools.params("enabled", true));
+    }
+
+    /** For the test harness: acts as if a spoken command had been recognised. */
+    void spokenForTests(String c) { spoken(c); }
+
+    /** A spoken command (TT27): teaching on or off, or a mark on the selection or focused element. */
+    private void spoken(String c) {
+        switch (c) {
+            case "start teaching", "stop teaching" -> {
+                boolean on = c.startsWith("start");
+                recorder.setTeaching(on);
+                inPanel("window.__cmTeachState(" + on + ")");
+            }
+            case "interested in this" -> inPanel("window.__cmSpokenMark('INTEREST')");
+            case "check this" -> inPanel("window.__cmSpokenMark('CHECK')");
+            case "summarise this" -> inPanel("window.__cmSpokenMark('SUMMARY')");
+            case "never do this here" -> inPanel("window.__cmSpokenMark('AVOID')");
+            default -> { /* mute and this is secret are handled by Speech */ }
+        }
+        inPanel("window.__cmHeard(" + Json.write("Command: " + c) + ")");
+    }
+
+    private void inPanel(String expression) {
+        String s = lastSession != null ? lastSession : ready.isEmpty() ? null : ready.get(0);
+        Long ctx = s == null ? null : worldContext.get(s);
+        if (ctx == null) return;
+        new Thread(() -> {
+            try { dt.call(s, "Runtime.evaluate", DevTools.params("expression", expression, "contextId", ctx)); } catch (Exception ignored) { /* page gone */ }
+        }, "teach-panel-call").start();
+    }
+
+    /** Panel controls that belong to the client, not to the capture. Returns true if handled. */
+    private boolean control(Map<String, Object> e) {
+        switch (String.valueOf(e.get("t"))) {
+            case "focus" -> { secretFocus = Boolean.TRUE.equals(e.get("secret")); return true; }
+            case "ptt" -> { speech.ptt(Boolean.TRUE.equals(e.get("down"))); return true; }
+            case "speech" -> {
+                boolean on = Boolean.TRUE.equals(e.get("on"));
+                if (!speech.enable(on, false) && on) {
+                    inPanel("window.__cmSpeechState(false); window.__cmHeard(" + Json.write(String.valueOf(speech.unavailable())) + ")");
+                }
+                return true;
+            }
+            default -> { return false; }
+        }
+    }
+
+    public BrowserRecorder recorder() { return recorder; }
+
+    public boolean isOpen() { return browser != null && browser.isAlive(); }
+
+    public static Path profileDir() {
+        return Path.of(System.getProperty("user.home"), ".cornerman-teach", "browser-profile");
+    }
+
+    /** The default profile folders of Chrome, Chromium and Edge on this OS. */
+    public static List<Path> defaultProfiles() {
+        String home = System.getProperty("user.home");
+        List<Path> l = new ArrayList<>();
+        if (Privilege.windows()) {
+            String lad = System.getenv("LOCALAPPDATA");
+            if (lad != null) {
+                l.add(Path.of(lad, "Google", "Chrome", "User Data"));
+                l.add(Path.of(lad, "Microsoft", "Edge", "User Data"));
+                l.add(Path.of(lad, "Chromium", "User Data"));
+            }
+        } else if (System.getProperty("os.name", "").toLowerCase(Locale.ROOT).contains("mac")) {
+            l.add(Path.of(home, "Library", "Application Support", "Google", "Chrome"));
+            l.add(Path.of(home, "Library", "Application Support", "Microsoft Edge"));
+            l.add(Path.of(home, "Library", "Application Support", "Chromium"));
+        } else {
+            l.add(Path.of(home, ".config", "google-chrome"));
+            l.add(Path.of(home, ".config", "chromium"));
+            l.add(Path.of(home, ".config", "microsoft-edge"));
+            l.add(Path.of(home, ".config", "google-chrome-beta"));
+        }
+        return l;
+    }
+
+    /** TT10: refuses a profile that is, or is inside, a browser's default profile folder. */
+    public static void checkProfile(Path dir) {
+        Path d = dir.toAbsolutePath().normalize();
+        for (Path p : defaultProfiles()) {
+            Path n = p.toAbsolutePath().normalize();
+            if (d.equals(n) || d.startsWith(n)) {
+                throw new IllegalArgumentException("refused: " + d + " is a browser's default profile; "
+                    + "the teach window uses its own profile only");
+            }
+        }
+    }
+
+    /** Program names of Chromium-family browsers, searched on PATH. */
+    static final List<String> NAMES = List.of("google-chrome", "google-chrome-stable", "chromium", "chromium-browser",
+        "microsoft-edge", "microsoft-edge-stable", "brave-browser", "chrome", "msedge");
+
+    /** Flatpak app ids of Chromium-family browsers, in order of preference. */
+    static final List<String> FLATPAKS = List.of("com.google.Chrome", "com.microsoft.Edge", "org.chromium.Chromium", "com.brave.Browser");
+
+    /** The program that starts the browser, as found (kept for messages and the test script). */
+    public static String findBrowser() {
+        return String.join(" ", browserCommand(Path.of("<profile>")));
+    }
+
+    /**
+     * The command that starts the browser with this teaching profile. CORNERMAN_TEACH_BROWSER may name a
+     * program or "flatpak:APP.ID". A Flatpak browser is run with access granted to the teaching profile
+     * folder only (flatpak run --filesystem=PROFILE), so it can write its DevTools port file there.
+     */
+    public static List<String> browserCommand(Path profile) {
+        String env = System.getenv("CORNERMAN_TEACH_BROWSER");
+        if (env != null && !env.isBlank()) {
+            if (env.startsWith("flatpak:")) return flatpak(env.substring(8), profile);
+            return List.of(env);
+        }
+        List<String> c = new ArrayList<>();
+        if (Privilege.windows()) {
+            for (String base : new String[] {System.getenv("ProgramFiles"), System.getenv("ProgramFiles(x86)"), System.getenv("LOCALAPPDATA")}) {
+                if (base == null) continue;
+                c.add(base + "\\Google\\Chrome\\Application\\chrome.exe");
+                c.add(base + "\\Microsoft\\Edge\\Application\\msedge.exe");
+            }
+        } else {
+            String path = System.getenv("PATH");
+            if (path != null) {
+                for (String dirName : path.split(java.io.File.pathSeparator)) {
+                    for (String n : NAMES) c.add(dirName + "/" + n);
+                }
+            }
+            c.addAll(List.of("/opt/google/chrome/chrome", "/opt/google/chrome/google-chrome", "/opt/microsoft/msedge/msedge",
+                "/usr/lib64/chromium/chromium", "/usr/lib/chromium/chromium", "/usr/lib64/chromium-browser/chromium-browser",
+                "/snap/bin/chromium", "/Applications/Google Chrome.app/Contents/MacOS/Google Chrome"));
+        }
+        for (String s : c) if (Files.isExecutable(Path.of(s))) return List.of(s);
+        String app = installedFlatpak(System.getProperty("user.home"));
+        if (app != null) return flatpak(app, profile);
+        throw new IllegalStateException("no Chrome, Edge or Chromium found on PATH (" + String.join(", ", NAMES)
+            + "), in /opt, or as a Flatpak (" + String.join(", ", FLATPAKS) + "); set CORNERMAN_TEACH_BROWSER to a program or flatpak:APP.ID");
+    }
+
+    /** The first installed Flatpak browser, system-wide or for this user, if flatpak itself is present. */
+    static String installedFlatpak(String home) {
+        if (flatpakProgram() == null) return null;
+        for (String app : FLATPAKS) {
+            if (Files.isDirectory(Path.of("/var/lib/flatpak/app", app)) || Files.isDirectory(Path.of(home, ".local/share/flatpak/app", app))) return app;
+        }
+        return null;
+    }
+
+    static String flatpakProgram() {
+        for (String p : List.of("/usr/bin/flatpak", "/usr/local/bin/flatpak", "/bin/flatpak")) if (Files.isExecutable(Path.of(p))) return p;
+        return null;
+    }
+
+    static List<String> flatpak(String app, Path profile) {
+        if (!app.matches("[A-Za-z0-9_.-]+")) throw new IllegalArgumentException("bad Flatpak app id: " + app);
+        String fp = flatpakProgram() == null ? "flatpak" : flatpakProgram();
+        return List.of(fp, "run", "--branch=stable", "--filesystem=" + profile.toAbsolutePath(), app);
+    }
+
+    /**
+     * Opens the teach window at {@code url}. {@code extraArgs} exists for the test harness
+     * (headless, and no-sandbox when a CI container runs as root); the product passes none.
+     */
+    public void open(Path profile, String url, List<String> extraArgs) throws Exception {
+        checkProfile(profile);
+        Files.createDirectories(profile);
+        Path portFile = profile.resolve("DevToolsActivePort");
+        Files.deleteIfExists(portFile);
+        try (InputStream in = TeachWindow.class.getResourceAsStream("/web/teach-panel.js")) {
+            panelScript = new String(in.readAllBytes(), StandardCharsets.UTF_8);
+        }
+        List<String> cmd = new ArrayList<>(browserCommand(profile));
+        cmd.addAll(List.of("--user-data-dir=" + profile.toAbsolutePath(),
+            "--remote-debugging-port=0", "--no-first-run", "--no-default-browser-check"));
+        if (extraArgs != null) cmd.addAll(extraArgs);
+        cmd.add("about:blank");
+        log.info("starting teach window: " + (cmd.get(0).endsWith("flatpak") ? "flatpak " + cmd.get(4) : Path.of(cmd.get(0)).getFileName().toString()) + " profile " + profile);
+        browser = new ProcessBuilder(cmd).redirectErrorStream(true).redirectOutput(ProcessBuilder.Redirect.DISCARD).start();
+        long until = System.currentTimeMillis() + (cmd.get(0).endsWith("flatpak") ? 60_000 : 20_000);
+        while (!Files.exists(portFile) || Files.readAllLines(portFile).size() < 2) {
+            if (System.currentTimeMillis() > until || !browser.isAlive()) throw new IOException("browser did not open its DevTools port");
+            Thread.sleep(100);
+        }
+        List<String> lines = Files.readAllLines(portFile);
+        String ws = "ws://127.0.0.1:" + lines.get(0).trim() + lines.get(1).trim();
+        dt = DevTools.connect(ws);
+        dt.onEvent(this::onEvent);
+        userAgent = String.valueOf(dt.call(null, "Browser.getVersion", null).get("userAgent"));
+        dt.call(null, "Target.setAutoAttach", DevTools.params("autoAttach", true, "waitForDebuggerOnStart", true, "flatten", true));
+        // the first page (about:blank) is attached by auto-attach; once it is set up, load the start page
+        boolean flatpakBrowser = cmd.get(0).endsWith("flatpak");
+        if (flatpakBrowser) stepSeconds = 45;
+        long wait = System.currentTimeMillis() + (flatpakBrowser ? 60_000 : 15_000);
+        while (ready.isEmpty()) {
+            if (System.currentTimeMillis() > wait) throw new IOException("no page to teach in");
+            Thread.sleep(50);
+        }
+        dt.call(ready.get(0), "Page.navigate", DevTools.params("url", url));
+    }
+
+    /** How long one set-up command may take. A Flatpak browser starts its first renderer slowly. */
+    private long stepSeconds = 15;
+
+    private void setUp(String session, boolean resume) {
+        // A new page is paused until runIfWaitingForDebugger. Commands that do not need the page running go
+        // first (user agent, binding, panel script for every new document); then the page is released; then
+        // the Page and Runtime domains are enabled. Each answer is awaited on its own, and a slow one is named
+        // in the log, so a hang is never a black box.
+        String step = "";
+        try {
+            step = "Emulation.setUserAgentOverride";
+            await(dt.send(session, step, DevTools.params("userAgent", userAgent + UA_SUFFIX)), step);
+            step = "Runtime.addBinding";
+            await(dt.send(session, step, DevTools.params("name", "cornermanTeach", "executionContextName", WORLD)), step);
+            step = "Page.addScriptToEvaluateOnNewDocument";
+            await(dt.send(session, step, DevTools.params("source", panelScript, "worldName", WORLD)), step);
+            if (resume) {
+                step = "Runtime.runIfWaitingForDebugger";
+                await(dt.send(session, step, null), step);
+            }
+            step = "Page.enable";
+            await(dt.send(session, step, null), step);
+            step = "Runtime.enable";
+            await(dt.send(session, step, null), step);
+            ready.add(session);
+        } catch (Exception e) {
+            log.warn("could not prepare a page: " + step + " did not answer within " + stepSeconds + " s (" + e + ")");
+            try {
+                Map<String, Object> t = dt.call(null, "Target.getTargets", null);
+                for (Object o : (List<?>) t.get("targetInfos")) {
+                    Map<?, ?> m = (Map<?, ?>) o;
+                    log.warn("  target " + m.get("type") + " attached=" + m.get("attached") + " url=" + BrowserRecorder.urlTemplate(String.valueOf(m.get("url"))));
+                }
+            } catch (Exception ignored) { /* browser gone */ }
+        }
+    }
+
+    private Map<String, Object> await(java.util.concurrent.CompletableFuture<Map<String, Object>> f, String what) throws Exception {
+        long t0 = System.currentTimeMillis();
+        Map<String, Object> r = f.get(stepSeconds, java.util.concurrent.TimeUnit.SECONDS);
+        long ms = System.currentTimeMillis() - t0;
+        if (ms > 2000) log.info("page set-up: " + what + " took " + ms + " ms");
+        return r;
+    }
+
+    @SuppressWarnings("unchecked")
+    private void onEvent(String method, Map<String, Object> p) {
+        String session = (String) p.get("_sessionId");
+        switch (method) {
+            case "Target.attachedToTarget" -> {
+                Map<String, Object> info = (Map<String, Object>) p.get("targetInfo");
+                String sid = String.valueOf(p.get("sessionId"));
+                if ("page".equals(info.get("type"))) new Thread(() -> setUp(sid, true), "teach-attach").start();
+                else new Thread(() -> { try { dt.call(sid, "Runtime.runIfWaitingForDebugger", null); } catch (Exception ignored) { } }).start();
+            }
+            case "Runtime.executionContextCreated" -> {
+                Map<String, Object> ctx = (Map<String, Object>) p.get("context");
+                if (WORLD.equals(ctx.get("name")) && session != null) {
+                    long id = ((Number) ctx.get("id")).longValue();
+                    worldContext.put(session, id);
+                    boolean on = recorder.teaching();
+                    new Thread(() -> {
+                        try {
+                            dt.call(session, "Runtime.evaluate", DevTools.params("expression", "window.__cmTeachState && window.__cmTeachState(" + on + ")", "contextId", id));
+                        } catch (Exception ignored) { /* page went away */ }
+                    }, "teach-state").start();
+                }
+            }
+            case "Page.frameNavigated" -> {
+                Map<String, Object> frame = (Map<String, Object>) p.get("frame");
+                if (frame != null && frame.get("parentId") == null) recorder.navigated(String.valueOf(frame.get("url")));
+            }
+            case "Runtime.bindingCalled" -> {
+                if (!"cornermanTeach".equals(p.get("name"))) return;
+                Long expected = session == null ? null : worldContext.get(session);
+                Object ctx = p.get("executionContextId");
+                if (expected == null || !(ctx instanceof Number n) || n.longValue() != expected) {
+                    log.warn("ignored a binding call from outside the Teach world");
+                    return;
+                }
+                lastSession = session;
+                try {
+                    Object e = Json.parse(String.valueOf(p.get("payload")));
+                    if (e instanceof Map<?, ?> m && !control((Map<String, Object>) m)) recorder.event((Map<String, Object>) m);
+                } catch (RuntimeException ex) {
+                    log.warn("bad event from Teach panel");
+                }
+            }
+            default -> { /* not needed */ }
+        }
+    }
+
+    /** For the test harness: evaluates JavaScript in the page's main world of the first page. */
+    public Object evalInPage(String expression) throws Exception {
+        String session = worldContext.keySet().stream().findFirst().orElseThrow();
+        Map<String, Object> r = dt.call(session, "Runtime.evaluate", DevTools.params("expression", expression, "returnByValue", true, "awaitPromise", true));
+        return ((Map<?, ?>) r.get("result")).get("value");
+    }
+
+    /** For the test harness: evaluates JavaScript in the Teach world of the first page. */
+    public Object evalInTeachWorld(String expression) throws Exception {
+        Map.Entry<String, Long> e = worldContext.entrySet().stream().findFirst().orElseThrow();
+        Map<String, Object> r = dt.call(e.getKey(), "Runtime.evaluate", DevTools.params("expression", expression, "returnByValue", true, "contextId", e.getValue()));
+        return ((Map<?, ?>) r.get("result")).get("value");
+    }
+
+    /** For the test harness and support: a PNG of the first page. */
+    public byte[] screenshot() throws Exception {
+        Map<String, Object> r = dt.call(ready.get(0), "Page.captureScreenshot", DevTools.params("format", "png"));
+        return java.util.Base64.getDecoder().decode(String.valueOf(r.get("data")));
+    }
+
+    /** For the test harness: types into the focused element as keystrokes would, Enter for "\r". */
+    public void typeKeys(String text) throws Exception {
+        for (String part : text.split("(?<=\r)|(?=\r)")) {
+            if (part.equals("\r")) {
+                dt.call(ready.get(0), "Input.dispatchKeyEvent", DevTools.params("type", "keyDown", "key", "Enter", "code", "Enter",
+                    "windowsVirtualKeyCode", 13, "text", "\r"));
+                dt.call(ready.get(0), "Input.dispatchKeyEvent", DevTools.params("type", "keyUp", "key", "Enter", "code", "Enter", "windowsVirtualKeyCode", 13));
+            } else if (!part.isEmpty()) {
+                dt.call(ready.get(0), "Input.insertText", DevTools.params("text", part));
+            }
+        }
+    }
+
+    public void navigate(String url) throws Exception {
+        dt.call(ready.get(0), "Page.navigate", DevTools.params("url", url));
+    }
+
+    @Override
+    public void close() {
+        speech.close();
+        if (dt != null) {
+            try { dt.call(null, "Browser.close", null); } catch (Exception ignored) { /* already closing */ }
+            dt.close();
+        }
+        if (browser != null) browser.destroy();
+    }
+}
