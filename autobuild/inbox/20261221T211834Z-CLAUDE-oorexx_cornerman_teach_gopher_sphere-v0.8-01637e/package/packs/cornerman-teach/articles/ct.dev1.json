@@ -1,0 +1,45 @@
+{
+ "id": "ct.dev1",
+ "kind": "article",
+ "sphere": "cornerman-teach",
+ "section": "use",
+ "version": "0.8",
+ "title": "Client build 0.1-dev1: what is built, how it was tested, what is not done",
+ "authority": "architecture Tom Dyer; coding Claude (Opus 5.5), 19 Dec 2026; written by Claude (Opus 5.5), lane cornerman-teach",
+ "summary": "packages/cornerman_teach_client_v0.1-dev1, Autobuild PASS (submission 20261219T121923Z-CLAUDE-cornerman-teach-client-dev1-d9d0b4, tree 0379a5f4...b847). Pure Java 21, compiled with javac only (no Maven), five pinned jars in lib (pty4j 0.14.0, jna and jna-platform 5.19.1, kotlin-stdlib 2.4.20, slf4j-api 2.0.19) and xterm.js 6.0.0. Commands: cornerman-teach terminal (Teach Terminal: local page with a shell; prints a 127.0.0.1 address with a one-time launch key) and cornerman-teach browse URL (the teach window, own profile). Both refuse root or an elevated Administrator (exit 2). Captures go to ~/.cornerman-teach/outbox (mode 600) as schema cornerman.teach.capture/1, status CAPTURED_NOT_SEALED; the run log to ~/.cornerman-teach/teach.log. Built: CaptureRules (free text ASK, secrets NEVER, choices CONSTANT, submit/pay CONFIRM, PAGE-DERIVED text, card and IBAN shapes), BrowserRecorder (semantic locator first, URL without query), TeachWindow and teach-panel.js (panel in the isolated world cornermanTeach; the binding is callable only from that world, checked by execution context; declared user agent), LocalServer and WebSocketConn (127.0.0.1, random port, token in the URL fragment, Host and Origin checks, one session, stops with the page, strict CSP), TerminalRecorder and TerminalSession (pty4j; bash PS0 and PROMPT_COMMAND marks, OSC 6973, command line from the shell's own history, output length and SHA-256 only), ProtocolDialogue (AUTH and continuation lines <SECRET>), CommandRules (danger flags with rehearse-first, pipelines REFERENCE, credential-shaped arguments masked, ldapsearch -w), HostIdentity (machine-id SHA-256), Outbox, TeachLog, Privilege, and scripts/package.sh (jpackage app image, 95 MB with its own runtime). Evidence: on Tom's build host (Autobuild, user hc3, not elevated) scripts/run_tests.sh 76 PASS, 0 FAIL, 13 NOT RUN; in the cloud workspace the same 76 three times, and scripts/run_browser_tests.sh 22 PASS three times against headless Chrome and synthetic fixture pages (panel isolation, forged binding call refused, password and card values absent, CONFIRM on Pay now, planted instruction hinted, the terminal page connecting with its token and recording two commands). NOT RUN: TT06-TT09 and TT20 (Cornerman side), TT21-TT27 (speech-to-text, dev2). Not done: pairing and upload to Cornerman; Windows not run (PowerShell profile and ConPTY written); cmd and WSL; the browser panel is in the top frame only.",
+ "invariants": [
+  "A capture is not a lesson: the client writes CAPTURED_NOT_SEALED only.",
+  "The live browser checks are local evidence, not Autobuild evidence.",
+  "Windows code is written but unrun."
+ ],
+ "provenance": [
+  {
+   "artifact": "autobuild/receipts/20261219T121923Z-CLAUDE-cornerman-teach-client-dev1-d9d0b4.json",
+   "sha256": "ef355ea9e67d3e56f0f6b3f1466fd1bba56840575bc7d2a65cbaf7d6979384ec"
+  },
+  {
+   "artifact": "packages/cornerman_teach_client_v0.1-dev1/QUALIFICATION.md",
+   "sha256": "f3ebb4d907cb438538bba40767c54ab8d440ac9dce16a7be9c1f546a6ce33d82"
+  },
+  {
+   "artifact": "packages/cornerman_teach_client_v0.1-dev1/src/main/java/org/rasenfalcon/cornerman/teach/CaptureRules.java",
+   "sha256": "a917f0b06debe9493247c9f71d7c5f63c02c92d11414d0389977c58ffb8ab1de"
+  },
+  {
+   "artifact": "packages/cornerman_teach_client_v0.1-dev1/src/main/java/org/rasenfalcon/cornerman/teach/LocalServer.java",
+   "sha256": "0fd8f398f347d667d8587738ee353351f7d4972a8ee94b7e9e7c0349baaa4472"
+  },
+  {
+   "artifact": "packages/cornerman_teach_client_v0.1-dev1/src/main/java/org/rasenfalcon/cornerman/teach/TerminalRecorder.java",
+   "sha256": "6ea5d083715d5e8bae1558d4c5af402029836279d505f338d21035046167bf69"
+  }
+ ],
+ "related": [
+  "ct.start",
+  "ct.client",
+  "ct.capture",
+  "ct.terminal",
+  "ct.tests",
+  "ct.decisions"
+ ]
+}
