@@ -1,0 +1,457 @@
+{
+  "artifact_path": "autobuild/artifacts/oorexx_slam_decision/0.12/7dc73a715e69d3ee7232af6bc9eb92dd4b18cb79190a2852bff1f6684bb5579c.zip",
+  "package": {
+    "kind": "oorexx",
+    "name": "oorexx_slam_decision",
+    "version": "0.12"
+  },
+  "publication_error": "publish tree destination exists with different content: packages/oorexx_slam_decision_v0.3",
+  "run": {
+    "elapsed_ms": 80294.867,
+    "ended_at": "2026-12-21T21:02:24.925Z",
+    "started_at": "2026-12-21T21:01:04.630Z"
+  },
+  "run_id": "20261221T210104Z-7dc73a715e69",
+  "runner": {
+    "started_at": "2026-12-17T13:53:11.857Z",
+    "started_ns": 1797515591857742641
+  },
+  "schema": "alchemy.autobuild.result/0.5",
+  "source": {
+    "arrival_ns": 1797886749928538574,
+    "ctime_ns": 1797886749928538574,
+    "filename": "oorexx_slam_decision_v0.12.zip",
+    "kind": "zip-wrapped",
+    "mtime_ns": 1797886749925538534,
+    "original_sha256": "b74587c8142eeb4e735585bfab55d271456040f3b49e925425d038b0f420981c",
+    "sha256": "7dc73a715e69d3ee7232af6bc9eb92dd4b18cb79190a2852bff1f6684bb5579c",
+    "size": 1028389,
+    "tree_sha256": "7dc73a715e69d3ee7232af6bc9eb92dd4b18cb79190a2852bff1f6684bb5579c",
+    "wrapper_dir": "oorexx_slam_decision_v0.12"
+  },
+  "status": "ERROR",
+  "tests": [
+    {
+      "argv": [
+        "sha256sum",
+        "-c",
+        "--quiet",
+        "MANIFEST.sha256"
+      ],
+      "elapsed_ms": 36.477,
+      "ended_at": "2026-12-21T21:01:04.720Z",
+      "environment": {
+        "ALCHEMY_PACKAGE_ROOT": "/home/hc3/alchemy-autobuild/staging/run-ceza193l",
+        "ALCHEMY_REPO_ROOT": "/home/hc3/alchemy-autobuild/repo",
+        "PATH": "/opt/oorexx-5.3.0-beta-17d0d8c/bin:/usr/local/sbin:/usr/local/bin:/usr/sbin:/usr/bin",
+        "REXX_PATH": "/home/hc3/alchemy-autobuild/staging/run-ceza193l:/home/hc3/alchemy-autobuild/repo/packages/oorexx_logging_v0.7/src:/home/hc3/alchemy-autobuild/repo/packages/wire_ui_server_v0.17/src:/home/hc3/alchemy-autobuild/repo/packages/oorexx_slam_bostoncrab_v0.59/tests:/home/hc3/alchemy-autobuild/repo/packages/oorexx_units_v0.1-dev4/rexx:/home/hc3/alchemy-autobuild/repo/packages/oorexx_maths_v0.21/rexx:/home/hc3/alchemy-autobuild/repo/packages/oorexx_crypto_v0.8.6/src"
+      },
+      "name": "manifest",
+      "returncode": 0,
+      "started_at": "2026-12-21T21:01:04.683Z",
+      "status": "PASS",
+      "stderr_path": "autobuild/results/20261221T210104Z-7dc73a715e69/logs/01-manifest.stderr.txt",
+      "stdout_path": "autobuild/results/20261221T210104Z-7dc73a715e69/logs/01-manifest.stdout.txt",
+      "timed_out": false
+    },
+    {
+      "argv": [
+        "rexx",
+        "tests/check_module_version.rex"
+      ],
+      "elapsed_ms": 88.472,
+      "ended_at": "2026-12-21T21:01:04.809Z",
+      "environment": {
+        "ALCHEMY_PACKAGE_ROOT": "/home/hc3/alchemy-autobuild/staging/run-ceza193l",
+        "ALCHEMY_REPO_ROOT": "/home/hc3/alchemy-autobuild/repo",
+        "PATH": "/opt/oorexx-5.3.0-beta-17d0d8c/bin:/usr/local/sbin:/usr/local/bin:/usr/sbin:/usr/bin",
+        "REXX_PATH": "/home/hc3/alchemy-autobuild/staging/run-ceza193l:/home/hc3/alchemy-autobuild/repo/packages/oorexx_logging_v0.7/src:/home/hc3/alchemy-autobuild/repo/packages/wire_ui_server_v0.17/src:/home/hc3/alchemy-autobuild/repo/packages/oorexx_slam_bostoncrab_v0.59/tests:/home/hc3/alchemy-autobuild/repo/packages/oorexx_units_v0.1-dev4/rexx:/home/hc3/alchemy-autobuild/repo/packages/oorexx_maths_v0.21/rexx:/home/hc3/alchemy-autobuild/repo/packages/oorexx_crypto_v0.8.6/src"
+      },
+      "name": "module-version",
+      "returncode": 0,
+      "started_at": "2026-12-21T21:01:04.720Z",
+      "status": "PASS",
+      "stderr_path": "autobuild/results/20261221T210104Z-7dc73a715e69/logs/02-module-version.stderr.txt",
+      "stdout_path": "autobuild/results/20261221T210104Z-7dc73a715e69/logs/02-module-version.stdout.txt",
+      "timed_out": false
+    },
+    {
+      "argv": [
+        "rexx",
+        "tests/check_pitfalls.rex"
+      ],
+      "elapsed_ms": 635.93,
+      "ended_at": "2026-12-21T21:01:05.445Z",
+      "environment": {
+        "ALCHEMY_PACKAGE_ROOT": "/home/hc3/alchemy-autobuild/staging/run-ceza193l",
+        "ALCHEMY_REPO_ROOT": "/home/hc3/alchemy-autobuild/repo",
+        "PATH": "/opt/oorexx-5.3.0-beta-17d0d8c/bin:/usr/local/sbin:/usr/local/bin:/usr/sbin:/usr/bin",
+        "REXX_PATH": "/home/hc3/alchemy-autobuild/staging/run-ceza193l:/home/hc3/alchemy-autobuild/repo/packages/oorexx_logging_v0.7/src:/home/hc3/alchemy-autobuild/repo/packages/wire_ui_server_v0.17/src:/home/hc3/alchemy-autobuild/repo/packages/oorexx_slam_bostoncrab_v0.59/tests:/home/hc3/alchemy-autobuild/repo/packages/oorexx_units_v0.1-dev4/rexx:/home/hc3/alchemy-autobuild/repo/packages/oorexx_maths_v0.21/rexx:/home/hc3/alchemy-autobuild/repo/packages/oorexx_crypto_v0.8.6/src"
+      },
+      "name": "rexx-pitfalls",
+      "returncode": 0,
+      "started_at": "2026-12-21T21:01:04.809Z",
+      "status": "PASS",
+      "stderr_path": "autobuild/results/20261221T210104Z-7dc73a715e69/logs/03-rexx-pitfalls.stderr.txt",
+      "stdout_path": "autobuild/results/20261221T210104Z-7dc73a715e69/logs/03-rexx-pitfalls.stdout.txt",
+      "timed_out": false
+    },
+    {
+      "argv": [
+        "rexx",
+        "tests/test_broker.rex"
+      ],
+      "elapsed_ms": 248.915,
+      "ended_at": "2026-12-21T21:01:05.694Z",
+      "environment": {
+        "ALCHEMY_PACKAGE_ROOT": "/home/hc3/alchemy-autobuild/staging/run-ceza193l",
+        "ALCHEMY_REPO_ROOT": "/home/hc3/alchemy-autobuild/repo",
+        "PATH": "/opt/oorexx-5.3.0-beta-17d0d8c/bin:/usr/local/sbin:/usr/local/bin:/usr/sbin:/usr/bin",
+        "REXX_PATH": "/home/hc3/alchemy-autobuild/staging/run-ceza193l:/home/hc3/alchemy-autobuild/repo/packages/oorexx_logging_v0.7/src:/home/hc3/alchemy-autobuild/repo/packages/wire_ui_server_v0.17/src:/home/hc3/alchemy-autobuild/repo/packages/oorexx_slam_bostoncrab_v0.59/tests:/home/hc3/alchemy-autobuild/repo/packages/oorexx_units_v0.1-dev4/rexx:/home/hc3/alchemy-autobuild/repo/packages/oorexx_maths_v0.21/rexx:/home/hc3/alchemy-autobuild/repo/packages/oorexx_crypto_v0.8.6/src"
+      },
+      "name": "broker",
+      "returncode": 0,
+      "started_at": "2026-12-21T21:01:05.445Z",
+      "status": "PASS",
+      "stderr_path": "autobuild/results/20261221T210104Z-7dc73a715e69/logs/04-broker.stderr.txt",
+      "stdout_path": "autobuild/results/20261221T210104Z-7dc73a715e69/logs/04-broker.stdout.txt",
+      "timed_out": false
+    },
+    {
+      "argv": [
+        "rexx",
+        "tests/test_home.rex"
+      ],
+      "elapsed_ms": 2016.812,
+      "ended_at": "2026-12-21T21:01:07.712Z",
+      "environment": {
+        "ALCHEMY_PACKAGE_ROOT": "/home/hc3/alchemy-autobuild/staging/run-ceza193l",
+        "ALCHEMY_REPO_ROOT": "/home/hc3/alchemy-autobuild/repo",
+        "PATH": "/opt/oorexx-5.3.0-beta-17d0d8c/bin:/usr/local/sbin:/usr/local/bin:/usr/sbin:/usr/bin",
+        "REXX_PATH": "/home/hc3/alchemy-autobuild/staging/run-ceza193l:/home/hc3/alchemy-autobuild/repo/packages/oorexx_logging_v0.7/src:/home/hc3/alchemy-autobuild/repo/packages/wire_ui_server_v0.17/src:/home/hc3/alchemy-autobuild/repo/packages/oorexx_slam_bostoncrab_v0.59/tests:/home/hc3/alchemy-autobuild/repo/packages/oorexx_units_v0.1-dev4/rexx:/home/hc3/alchemy-autobuild/repo/packages/oorexx_maths_v0.21/rexx:/home/hc3/alchemy-autobuild/repo/packages/oorexx_crypto_v0.8.6/src"
+      },
+      "name": "home-appliances",
+      "returncode": 0,
+      "started_at": "2026-12-21T21:01:05.695Z",
+      "status": "PASS",
+      "stderr_path": "autobuild/results/20261221T210104Z-7dc73a715e69/logs/05-home-appliances.stderr.txt",
+      "stdout_path": "autobuild/results/20261221T210104Z-7dc73a715e69/logs/05-home-appliances.stdout.txt",
+      "timed_out": false
+    },
+    {
+      "argv": [
+        "rexx",
+        "tests/test_tools.rex"
+      ],
+      "elapsed_ms": 3194.935,
+      "ended_at": "2026-12-21T21:01:10.907Z",
+      "environment": {
+        "ALCHEMY_PACKAGE_ROOT": "/home/hc3/alchemy-autobuild/staging/run-ceza193l",
+        "ALCHEMY_REPO_ROOT": "/home/hc3/alchemy-autobuild/repo",
+        "PATH": "/opt/oorexx-5.3.0-beta-17d0d8c/bin:/usr/local/sbin:/usr/local/bin:/usr/sbin:/usr/bin",
+        "REXX_PATH": "/home/hc3/alchemy-autobuild/staging/run-ceza193l:/home/hc3/alchemy-autobuild/repo/packages/oorexx_logging_v0.7/src:/home/hc3/alchemy-autobuild/repo/packages/wire_ui_server_v0.17/src:/home/hc3/alchemy-autobuild/repo/packages/oorexx_slam_bostoncrab_v0.59/tests:/home/hc3/alchemy-autobuild/repo/packages/oorexx_units_v0.1-dev4/rexx:/home/hc3/alchemy-autobuild/repo/packages/oorexx_maths_v0.21/rexx:/home/hc3/alchemy-autobuild/repo/packages/oorexx_crypto_v0.8.6/src"
+      },
+      "name": "tool-decisions",
+      "returncode": 0,
+      "started_at": "2026-12-21T21:01:07.712Z",
+      "status": "PASS",
+      "stderr_path": "autobuild/results/20261221T210104Z-7dc73a715e69/logs/06-tool-decisions.stderr.txt",
+      "stdout_path": "autobuild/results/20261221T210104Z-7dc73a715e69/logs/06-tool-decisions.stdout.txt",
+      "timed_out": false
+    },
+    {
+      "argv": [
+        "rexx",
+        "tests/test_cladder.rex"
+      ],
+      "elapsed_ms": 5284.651,
+      "ended_at": "2026-12-21T21:01:16.192Z",
+      "environment": {
+        "ALCHEMY_PACKAGE_ROOT": "/home/hc3/alchemy-autobuild/staging/run-ceza193l",
+        "ALCHEMY_REPO_ROOT": "/home/hc3/alchemy-autobuild/repo",
+        "PATH": "/opt/oorexx-5.3.0-beta-17d0d8c/bin:/usr/local/sbin:/usr/local/bin:/usr/sbin:/usr/bin",
+        "REXX_PATH": "/home/hc3/alchemy-autobuild/staging/run-ceza193l:/home/hc3/alchemy-autobuild/repo/packages/oorexx_logging_v0.7/src:/home/hc3/alchemy-autobuild/repo/packages/wire_ui_server_v0.17/src:/home/hc3/alchemy-autobuild/repo/packages/oorexx_slam_bostoncrab_v0.59/tests:/home/hc3/alchemy-autobuild/repo/packages/oorexx_units_v0.1-dev4/rexx:/home/hc3/alchemy-autobuild/repo/packages/oorexx_maths_v0.21/rexx:/home/hc3/alchemy-autobuild/repo/packages/oorexx_crypto_v0.8.6/src"
+      },
+      "name": "cladder",
+      "returncode": 0,
+      "started_at": "2026-12-21T21:01:10.907Z",
+      "status": "PASS",
+      "stderr_path": "autobuild/results/20261221T210104Z-7dc73a715e69/logs/07-cladder.stderr.txt",
+      "stdout_path": "autobuild/results/20261221T210104Z-7dc73a715e69/logs/07-cladder.stdout.txt",
+      "timed_out": false
+    },
+    {
+      "argv": [
+        "rexx",
+        "tests/test_python.rex"
+      ],
+      "elapsed_ms": 35330.837,
+      "ended_at": "2026-12-21T21:01:51.523Z",
+      "environment": {
+        "ALCHEMY_PACKAGE_ROOT": "/home/hc3/alchemy-autobuild/staging/run-ceza193l",
+        "ALCHEMY_REPO_ROOT": "/home/hc3/alchemy-autobuild/repo",
+        "PATH": "/opt/oorexx-5.3.0-beta-17d0d8c/bin:/usr/local/sbin:/usr/local/bin:/usr/sbin:/usr/bin",
+        "REXX_PATH": "/home/hc3/alchemy-autobuild/staging/run-ceza193l:/home/hc3/alchemy-autobuild/repo/packages/oorexx_logging_v0.7/src:/home/hc3/alchemy-autobuild/repo/packages/wire_ui_server_v0.17/src:/home/hc3/alchemy-autobuild/repo/packages/oorexx_slam_bostoncrab_v0.59/tests:/home/hc3/alchemy-autobuild/repo/packages/oorexx_units_v0.1-dev4/rexx:/home/hc3/alchemy-autobuild/repo/packages/oorexx_maths_v0.21/rexx:/home/hc3/alchemy-autobuild/repo/packages/oorexx_crypto_v0.8.6/src"
+      },
+      "name": "python",
+      "returncode": 0,
+      "started_at": "2026-12-21T21:01:16.192Z",
+      "status": "PASS",
+      "stderr_path": "autobuild/results/20261221T210104Z-7dc73a715e69/logs/08-python.stderr.txt",
+      "stdout_path": "autobuild/results/20261221T210104Z-7dc73a715e69/logs/08-python.stdout.txt",
+      "timed_out": false
+    },
+    {
+      "argv": [
+        "rexx",
+        "tests/test_chess.rex"
+      ],
+      "elapsed_ms": 6759.521,
+      "ended_at": "2026-12-21T21:01:58.283Z",
+      "environment": {
+        "ALCHEMY_PACKAGE_ROOT": "/home/hc3/alchemy-autobuild/staging/run-ceza193l",
+        "ALCHEMY_REPO_ROOT": "/home/hc3/alchemy-autobuild/repo",
+        "PATH": "/opt/oorexx-5.3.0-beta-17d0d8c/bin:/usr/local/sbin:/usr/local/bin:/usr/sbin:/usr/bin",
+        "REXX_PATH": "/home/hc3/alchemy-autobuild/staging/run-ceza193l:/home/hc3/alchemy-autobuild/repo/packages/oorexx_logging_v0.7/src:/home/hc3/alchemy-autobuild/repo/packages/wire_ui_server_v0.17/src:/home/hc3/alchemy-autobuild/repo/packages/oorexx_slam_bostoncrab_v0.59/tests:/home/hc3/alchemy-autobuild/repo/packages/oorexx_units_v0.1-dev4/rexx:/home/hc3/alchemy-autobuild/repo/packages/oorexx_maths_v0.21/rexx:/home/hc3/alchemy-autobuild/repo/packages/oorexx_crypto_v0.8.6/src"
+      },
+      "name": "chess",
+      "returncode": 0,
+      "started_at": "2026-12-21T21:01:51.523Z",
+      "status": "PASS",
+      "stderr_path": "autobuild/results/20261221T210104Z-7dc73a715e69/logs/09-chess.stderr.txt",
+      "stdout_path": "autobuild/results/20261221T210104Z-7dc73a715e69/logs/09-chess.stdout.txt",
+      "timed_out": false
+    },
+    {
+      "argv": [
+        "rexx",
+        "tests/test_home_more.rex"
+      ],
+      "elapsed_ms": 1387.199,
+      "ended_at": "2026-12-21T21:01:59.670Z",
+      "environment": {
+        "ALCHEMY_PACKAGE_ROOT": "/home/hc3/alchemy-autobuild/staging/run-ceza193l",
+        "ALCHEMY_REPO_ROOT": "/home/hc3/alchemy-autobuild/repo",
+        "PATH": "/opt/oorexx-5.3.0-beta-17d0d8c/bin:/usr/local/sbin:/usr/local/bin:/usr/sbin:/usr/bin",
+        "REXX_PATH": "/home/hc3/alchemy-autobuild/staging/run-ceza193l:/home/hc3/alchemy-autobuild/repo/packages/oorexx_logging_v0.7/src:/home/hc3/alchemy-autobuild/repo/packages/wire_ui_server_v0.17/src:/home/hc3/alchemy-autobuild/repo/packages/oorexx_slam_bostoncrab_v0.59/tests:/home/hc3/alchemy-autobuild/repo/packages/oorexx_units_v0.1-dev4/rexx:/home/hc3/alchemy-autobuild/repo/packages/oorexx_maths_v0.21/rexx:/home/hc3/alchemy-autobuild/repo/packages/oorexx_crypto_v0.8.6/src"
+      },
+      "name": "home-more",
+      "returncode": 0,
+      "started_at": "2026-12-21T21:01:58.283Z",
+      "status": "PASS",
+      "stderr_path": "autobuild/results/20261221T210104Z-7dc73a715e69/logs/10-home-more.stderr.txt",
+      "stdout_path": "autobuild/results/20261221T210104Z-7dc73a715e69/logs/10-home-more.stdout.txt",
+      "timed_out": false
+    },
+    {
+      "argv": [
+        "rexx",
+        "tests/test_eng.rex"
+      ],
+      "elapsed_ms": 1048.376,
+      "ended_at": "2026-12-21T21:02:00.719Z",
+      "environment": {
+        "ALCHEMY_PACKAGE_ROOT": "/home/hc3/alchemy-autobuild/staging/run-ceza193l",
+        "ALCHEMY_REPO_ROOT": "/home/hc3/alchemy-autobuild/repo",
+        "PATH": "/opt/oorexx-5.3.0-beta-17d0d8c/bin:/usr/local/sbin:/usr/local/bin:/usr/sbin:/usr/bin",
+        "REXX_PATH": "/home/hc3/alchemy-autobuild/staging/run-ceza193l:/home/hc3/alchemy-autobuild/repo/packages/oorexx_logging_v0.7/src:/home/hc3/alchemy-autobuild/repo/packages/wire_ui_server_v0.17/src:/home/hc3/alchemy-autobuild/repo/packages/oorexx_slam_bostoncrab_v0.59/tests:/home/hc3/alchemy-autobuild/repo/packages/oorexx_units_v0.1-dev4/rexx:/home/hc3/alchemy-autobuild/repo/packages/oorexx_maths_v0.21/rexx:/home/hc3/alchemy-autobuild/repo/packages/oorexx_crypto_v0.8.6/src"
+      },
+      "name": "eng",
+      "returncode": 0,
+      "started_at": "2026-12-21T21:01:59.671Z",
+      "status": "PASS",
+      "stderr_path": "autobuild/results/20261221T210104Z-7dc73a715e69/logs/11-eng.stderr.txt",
+      "stdout_path": "autobuild/results/20261221T210104Z-7dc73a715e69/logs/11-eng.stdout.txt",
+      "timed_out": false
+    },
+    {
+      "argv": [
+        "rexx",
+        "tests/test_shell.rex"
+      ],
+      "elapsed_ms": 22870.454,
+      "ended_at": "2026-12-21T21:02:23.590Z",
+      "environment": {
+        "ALCHEMY_PACKAGE_ROOT": "/home/hc3/alchemy-autobuild/staging/run-ceza193l",
+        "ALCHEMY_REPO_ROOT": "/home/hc3/alchemy-autobuild/repo",
+        "PATH": "/opt/oorexx-5.3.0-beta-17d0d8c/bin:/usr/local/sbin:/usr/local/bin:/usr/sbin:/usr/bin",
+        "REXX_PATH": "/home/hc3/alchemy-autobuild/staging/run-ceza193l:/home/hc3/alchemy-autobuild/repo/packages/oorexx_logging_v0.7/src:/home/hc3/alchemy-autobuild/repo/packages/wire_ui_server_v0.17/src:/home/hc3/alchemy-autobuild/repo/packages/oorexx_slam_bostoncrab_v0.59/tests:/home/hc3/alchemy-autobuild/repo/packages/oorexx_units_v0.1-dev4/rexx:/home/hc3/alchemy-autobuild/repo/packages/oorexx_maths_v0.21/rexx:/home/hc3/alchemy-autobuild/repo/packages/oorexx_crypto_v0.8.6/src"
+      },
+      "name": "shell",
+      "returncode": 0,
+      "started_at": "2026-12-21T21:02:00.719Z",
+      "status": "PASS",
+      "stderr_path": "autobuild/results/20261221T210104Z-7dc73a715e69/logs/12-shell.stderr.txt",
+      "stdout_path": "autobuild/results/20261221T210104Z-7dc73a715e69/logs/12-shell.stdout.txt",
+      "timed_out": false
+    },
+    {
+      "argv": [
+        "rexx",
+        "tests/test_mac.rex"
+      ],
+      "elapsed_ms": 335.596,
+      "ended_at": "2026-12-21T21:02:23.926Z",
+      "environment": {
+        "ALCHEMY_PACKAGE_ROOT": "/home/hc3/alchemy-autobuild/staging/run-ceza193l",
+        "ALCHEMY_REPO_ROOT": "/home/hc3/alchemy-autobuild/repo",
+        "PATH": "/opt/oorexx-5.3.0-beta-17d0d8c/bin:/usr/local/sbin:/usr/local/bin:/usr/sbin:/usr/bin",
+        "REXX_PATH": "/home/hc3/alchemy-autobuild/staging/run-ceza193l:/home/hc3/alchemy-autobuild/repo/packages/oorexx_logging_v0.7/src:/home/hc3/alchemy-autobuild/repo/packages/wire_ui_server_v0.17/src:/home/hc3/alchemy-autobuild/repo/packages/oorexx_slam_bostoncrab_v0.59/tests:/home/hc3/alchemy-autobuild/repo/packages/oorexx_units_v0.1-dev4/rexx:/home/hc3/alchemy-autobuild/repo/packages/oorexx_maths_v0.21/rexx:/home/hc3/alchemy-autobuild/repo/packages/oorexx_crypto_v0.8.6/src"
+      },
+      "name": "mac",
+      "returncode": 0,
+      "started_at": "2026-12-21T21:02:23.590Z",
+      "status": "PASS",
+      "stderr_path": "autobuild/results/20261221T210104Z-7dc73a715e69/logs/13-mac.stderr.txt",
+      "stdout_path": "autobuild/results/20261221T210104Z-7dc73a715e69/logs/13-mac.stdout.txt",
+      "timed_out": false
+    },
+    {
+      "argv": [
+        "rexx",
+        "tests/test_route.rex"
+      ],
+      "elapsed_ms": 161.968,
+      "ended_at": "2026-12-21T21:02:24.088Z",
+      "environment": {
+        "ALCHEMY_PACKAGE_ROOT": "/home/hc3/alchemy-autobuild/staging/run-ceza193l",
+        "ALCHEMY_REPO_ROOT": "/home/hc3/alchemy-autobuild/repo",
+        "PATH": "/opt/oorexx-5.3.0-beta-17d0d8c/bin:/usr/local/sbin:/usr/local/bin:/usr/sbin:/usr/bin",
+        "REXX_PATH": "/home/hc3/alchemy-autobuild/staging/run-ceza193l:/home/hc3/alchemy-autobuild/repo/packages/oorexx_logging_v0.7/src:/home/hc3/alchemy-autobuild/repo/packages/wire_ui_server_v0.17/src:/home/hc3/alchemy-autobuild/repo/packages/oorexx_slam_bostoncrab_v0.59/tests:/home/hc3/alchemy-autobuild/repo/packages/oorexx_units_v0.1-dev4/rexx:/home/hc3/alchemy-autobuild/repo/packages/oorexx_maths_v0.21/rexx:/home/hc3/alchemy-autobuild/repo/packages/oorexx_crypto_v0.8.6/src"
+      },
+      "name": "route",
+      "returncode": 0,
+      "started_at": "2026-12-21T21:02:23.926Z",
+      "status": "PASS",
+      "stderr_path": "autobuild/results/20261221T210104Z-7dc73a715e69/logs/14-route.stderr.txt",
+      "stdout_path": "autobuild/results/20261221T210104Z-7dc73a715e69/logs/14-route.stdout.txt",
+      "timed_out": false
+    },
+    {
+      "argv": [
+        "rexx",
+        "tests/test_workspec.rex"
+      ],
+      "elapsed_ms": 14.466,
+      "ended_at": "2026-12-21T21:02:24.103Z",
+      "environment": {
+        "ALCHEMY_PACKAGE_ROOT": "/home/hc3/alchemy-autobuild/staging/run-ceza193l",
+        "ALCHEMY_REPO_ROOT": "/home/hc3/alchemy-autobuild/repo",
+        "PATH": "/opt/oorexx-5.3.0-beta-17d0d8c/bin:/usr/local/sbin:/usr/local/bin:/usr/sbin:/usr/bin",
+        "REXX_PATH": "/home/hc3/alchemy-autobuild/staging/run-ceza193l:/home/hc3/alchemy-autobuild/repo/packages/oorexx_logging_v0.7/src:/home/hc3/alchemy-autobuild/repo/packages/wire_ui_server_v0.17/src:/home/hc3/alchemy-autobuild/repo/packages/oorexx_slam_bostoncrab_v0.59/tests:/home/hc3/alchemy-autobuild/repo/packages/oorexx_units_v0.1-dev4/rexx:/home/hc3/alchemy-autobuild/repo/packages/oorexx_maths_v0.21/rexx:/home/hc3/alchemy-autobuild/repo/packages/oorexx_crypto_v0.8.6/src"
+      },
+      "name": "workspec",
+      "returncode": 0,
+      "started_at": "2026-12-21T21:02:24.088Z",
+      "status": "PASS",
+      "stderr_path": "autobuild/results/20261221T210104Z-7dc73a715e69/logs/15-workspec.stderr.txt",
+      "stdout_path": "autobuild/results/20261221T210104Z-7dc73a715e69/logs/15-workspec.stdout.txt",
+      "timed_out": false
+    },
+    {
+      "argv": [
+        "rexx",
+        "tests/test_repair_json.rex"
+      ],
+      "elapsed_ms": 148.722,
+      "ended_at": "2026-12-21T21:02:24.252Z",
+      "environment": {
+        "ALCHEMY_PACKAGE_ROOT": "/home/hc3/alchemy-autobuild/staging/run-ceza193l",
+        "ALCHEMY_REPO_ROOT": "/home/hc3/alchemy-autobuild/repo",
+        "PATH": "/opt/oorexx-5.3.0-beta-17d0d8c/bin:/usr/local/sbin:/usr/local/bin:/usr/sbin:/usr/bin",
+        "REXX_PATH": "/home/hc3/alchemy-autobuild/staging/run-ceza193l:/home/hc3/alchemy-autobuild/repo/packages/oorexx_logging_v0.7/src:/home/hc3/alchemy-autobuild/repo/packages/wire_ui_server_v0.17/src:/home/hc3/alchemy-autobuild/repo/packages/oorexx_slam_bostoncrab_v0.59/tests:/home/hc3/alchemy-autobuild/repo/packages/oorexx_units_v0.1-dev4/rexx:/home/hc3/alchemy-autobuild/repo/packages/oorexx_maths_v0.21/rexx:/home/hc3/alchemy-autobuild/repo/packages/oorexx_crypto_v0.8.6/src"
+      },
+      "name": "repair-json",
+      "returncode": 0,
+      "started_at": "2026-12-21T21:02:24.103Z",
+      "status": "PASS",
+      "stderr_path": "autobuild/results/20261221T210104Z-7dc73a715e69/logs/16-repair-json.stderr.txt",
+      "stdout_path": "autobuild/results/20261221T210104Z-7dc73a715e69/logs/16-repair-json.stdout.txt",
+      "timed_out": false
+    },
+    {
+      "argv": [
+        "rexx",
+        "tests/test_repair_xml.rex"
+      ],
+      "elapsed_ms": 152.266,
+      "ended_at": "2026-12-21T21:02:24.404Z",
+      "environment": {
+        "ALCHEMY_PACKAGE_ROOT": "/home/hc3/alchemy-autobuild/staging/run-ceza193l",
+        "ALCHEMY_REPO_ROOT": "/home/hc3/alchemy-autobuild/repo",
+        "PATH": "/opt/oorexx-5.3.0-beta-17d0d8c/bin:/usr/local/sbin:/usr/local/bin:/usr/sbin:/usr/bin",
+        "REXX_PATH": "/home/hc3/alchemy-autobuild/staging/run-ceza193l:/home/hc3/alchemy-autobuild/repo/packages/oorexx_logging_v0.7/src:/home/hc3/alchemy-autobuild/repo/packages/wire_ui_server_v0.17/src:/home/hc3/alchemy-autobuild/repo/packages/oorexx_slam_bostoncrab_v0.59/tests:/home/hc3/alchemy-autobuild/repo/packages/oorexx_units_v0.1-dev4/rexx:/home/hc3/alchemy-autobuild/repo/packages/oorexx_maths_v0.21/rexx:/home/hc3/alchemy-autobuild/repo/packages/oorexx_crypto_v0.8.6/src"
+      },
+      "name": "repair-xml",
+      "returncode": 0,
+      "started_at": "2026-12-21T21:02:24.252Z",
+      "status": "PASS",
+      "stderr_path": "autobuild/results/20261221T210104Z-7dc73a715e69/logs/17-repair-xml.stderr.txt",
+      "stdout_path": "autobuild/results/20261221T210104Z-7dc73a715e69/logs/17-repair-xml.stdout.txt",
+      "timed_out": false
+    },
+    {
+      "argv": [
+        "rexx",
+        "tests/test_repair_edi.rex"
+      ],
+      "elapsed_ms": 230.099,
+      "ended_at": "2026-12-21T21:02:24.635Z",
+      "environment": {
+        "ALCHEMY_PACKAGE_ROOT": "/home/hc3/alchemy-autobuild/staging/run-ceza193l",
+        "ALCHEMY_REPO_ROOT": "/home/hc3/alchemy-autobuild/repo",
+        "PATH": "/opt/oorexx-5.3.0-beta-17d0d8c/bin:/usr/local/sbin:/usr/local/bin:/usr/sbin:/usr/bin",
+        "REXX_PATH": "/home/hc3/alchemy-autobuild/staging/run-ceza193l:/home/hc3/alchemy-autobuild/repo/packages/oorexx_logging_v0.7/src:/home/hc3/alchemy-autobuild/repo/packages/wire_ui_server_v0.17/src:/home/hc3/alchemy-autobuild/repo/packages/oorexx_slam_bostoncrab_v0.59/tests:/home/hc3/alchemy-autobuild/repo/packages/oorexx_units_v0.1-dev4/rexx:/home/hc3/alchemy-autobuild/repo/packages/oorexx_maths_v0.21/rexx:/home/hc3/alchemy-autobuild/repo/packages/oorexx_crypto_v0.8.6/src"
+      },
+      "name": "repair-edi",
+      "returncode": 0,
+      "started_at": "2026-12-21T21:02:24.405Z",
+      "status": "PASS",
+      "stderr_path": "autobuild/results/20261221T210104Z-7dc73a715e69/logs/18-repair-edi.stderr.txt",
+      "stdout_path": "autobuild/results/20261221T210104Z-7dc73a715e69/logs/18-repair-edi.stdout.txt",
+      "timed_out": false
+    },
+    {
+      "argv": [
+        "rexx",
+        "tests/test_repair_code.rex"
+      ],
+      "elapsed_ms": 149.814,
+      "ended_at": "2026-12-21T21:02:24.785Z",
+      "environment": {
+        "ALCHEMY_PACKAGE_ROOT": "/home/hc3/alchemy-autobuild/staging/run-ceza193l",
+        "ALCHEMY_REPO_ROOT": "/home/hc3/alchemy-autobuild/repo",
+        "PATH": "/opt/oorexx-5.3.0-beta-17d0d8c/bin:/usr/local/sbin:/usr/local/bin:/usr/sbin:/usr/bin",
+        "REXX_PATH": "/home/hc3/alchemy-autobuild/staging/run-ceza193l:/home/hc3/alchemy-autobuild/repo/packages/oorexx_logging_v0.7/src:/home/hc3/alchemy-autobuild/repo/packages/wire_ui_server_v0.17/src:/home/hc3/alchemy-autobuild/repo/packages/oorexx_slam_bostoncrab_v0.59/tests:/home/hc3/alchemy-autobuild/repo/packages/oorexx_units_v0.1-dev4/rexx:/home/hc3/alchemy-autobuild/repo/packages/oorexx_maths_v0.21/rexx:/home/hc3/alchemy-autobuild/repo/packages/oorexx_crypto_v0.8.6/src"
+      },
+      "name": "repair-code",
+      "returncode": 0,
+      "started_at": "2026-12-21T21:02:24.635Z",
+      "status": "PASS",
+      "stderr_path": "autobuild/results/20261221T210104Z-7dc73a715e69/logs/19-repair-code.stderr.txt",
+      "stdout_path": "autobuild/results/20261221T210104Z-7dc73a715e69/logs/19-repair-code.stdout.txt",
+      "timed_out": false
+    },
+    {
+      "argv": [
+        "rexx",
+        "tests/test_distros.rex"
+      ],
+      "elapsed_ms": 30.122,
+      "ended_at": "2026-12-21T21:02:24.815Z",
+      "environment": {
+        "ALCHEMY_PACKAGE_ROOT": "/home/hc3/alchemy-autobuild/staging/run-ceza193l",
+        "ALCHEMY_REPO_ROOT": "/home/hc3/alchemy-autobuild/repo",
+        "PATH": "/opt/oorexx-5.3.0-beta-17d0d8c/bin:/usr/local/sbin:/usr/local/bin:/usr/sbin:/usr/bin",
+        "REXX_PATH": "/home/hc3/alchemy-autobuild/staging/run-ceza193l:/home/hc3/alchemy-autobuild/repo/packages/oorexx_logging_v0.7/src:/home/hc3/alchemy-autobuild/repo/packages/wire_ui_server_v0.17/src:/home/hc3/alchemy-autobuild/repo/packages/oorexx_slam_bostoncrab_v0.59/tests:/home/hc3/alchemy-autobuild/repo/packages/oorexx_units_v0.1-dev4/rexx:/home/hc3/alchemy-autobuild/repo/packages/oorexx_maths_v0.21/rexx:/home/hc3/alchemy-autobuild/repo/packages/oorexx_crypto_v0.8.6/src"
+      },
+      "name": "distros",
+      "returncode": 0,
+      "started_at": "2026-12-21T21:02:24.785Z",
+      "status": "PASS",
+      "stderr_path": "autobuild/results/20261221T210104Z-7dc73a715e69/logs/20-distros.stderr.txt",
+      "stdout_path": "autobuild/results/20261221T210104Z-7dc73a715e69/logs/20-distros.stdout.txt",
+      "timed_out": false
+    }
+  ]
+}
