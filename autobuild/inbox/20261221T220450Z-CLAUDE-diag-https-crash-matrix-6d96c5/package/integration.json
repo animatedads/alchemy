@@ -1,0 +1,8 @@
+{
+  "schema": "alchemy.autobuild.integration/0.3",
+  "package": {"name": "diag_https_crash_matrix", "version": "0.1", "kind": "oorexx"},
+  "working_directory": ".",
+  "environment": {"set": {"ALCHEMY_REPO_ROOT": "${REPO_ROOT}"}, "prepend_path": []},
+  "tests": [{"name": "https-crash-matrix", "argv": ["sh", "matrix.sh"], "timeout_seconds": 900}],
+  "publish": {"tree": {"source": ".", "path": "packages/diag_https_crash_matrix_v0.1"}}
+}
