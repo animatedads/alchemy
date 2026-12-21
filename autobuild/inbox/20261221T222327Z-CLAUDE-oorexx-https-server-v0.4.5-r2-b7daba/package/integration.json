@@ -1,0 +1,8 @@
+{
+  "schema": "alchemy.autobuild.integration/0.3",
+  "package": {"name": "oorexx_https_server", "version": "0.4.5", "kind": "oorexx"},
+  "working_directory": ".",
+  "environment": {"set": {"ALCHEMY_REPO_ROOT": "${REPO_ROOT}"}, "prepend_path": []},
+  "tests": [{"name": "https-server-v045-on-foreign-runtime-v0226", "argv": ["sh", "integration/run_estate.sh"], "timeout_seconds": 900}],
+  "publish": {"tree": {"source": ".", "path": "packages/oorexx_https_server_v0.4.5"}}
+}
