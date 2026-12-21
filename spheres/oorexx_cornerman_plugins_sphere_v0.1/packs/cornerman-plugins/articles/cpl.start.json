@@ -1,0 +1,34 @@
+{
+ "id": "cpl.start",
+ "kind": "article",
+ "sphere": "cornerman-plugins",
+ "section": "use",
+ "version": "0.1",
+ "title": "Start here: Cornerman channel plugins, the MCP interface and the Cornerman Console",
+ "authority": "architecture Tom Dyer (21 Dec 2026); design detail and text Claude (Opus 5.5), Cornerman chat, lane sleeper-hold; design only, no code, nothing sealed",
+ "summary": "Tom Dyer asked (21 Dec 2026, 07:57) for the UI that manages Cornerman's components to be designed as a Wire application, for a solid cross-platform MCP interface, and for a plugin architecture from the start, because he will keep adding channel products (Teach, moveprovider, the Task SLAM, free-coder, Record, billing and more). The design: a channel product is a plugin, a package oorexx_cornerman_<id> with a data manifest (cornerman.plugin.json), one surface class of PROTECTED methods, Wire definitions for its panels, sealed tests and a sphere; the core loads it when Tom's signed plugins.book lists it, with no edit to the core. Every plugin tool and action still runs gateway, dispatcher, sealed PermissionPolicy, Security Manager, one PROTECTED method. The Console is one Wire application whose shell the core owns and into which plugins contribute panels as Wire definitions, never renderer code. MCP is one door per node, one OAuth resource, a catalogue filtered per caller, two protocol adapters (MCP 2026-07-28 and the earlier 2025-06-18 and 2025-11-25). The full text is DESIGN.md in this sphere's package. Articles: cpl.contract, cpl.registry, cpl.console, cpl.mcp, cpl.hooks, cpl.first, cpl.seals, cpl.limits. Status: DRAFT for Tom to approve; Cornerman v0.1-dev22 is the current code.",
+ "invariants": [
+  "Nothing here is sealed until Tom approves the seal list and its sha256 is posted on lane sleeper-hold before code.",
+  "Adding a channel product never requires editing the core's surfaces, gateway or policy source."
+ ],
+ "provenance": [
+  {
+   "artifact": "spheres/oorexx_cornerman_plugins_sphere_v0.1/DESIGN.md",
+   "sha256": "29c71552953fcae333621674cb2f78911a5d9ead2e4b6c6e452494230dcc4a49"
+  },
+  {
+   "artifact": "packages/oorexx_cornerman_v0.1-dev22/README.md",
+   "sha256": "61adf8dfd020ed0075719a3f0310af15f852694f0362db8a50c1a80212af37c6"
+  }
+ ],
+ "related": [
+  "cpl.contract",
+  "cpl.registry",
+  "cpl.console",
+  "cpl.mcp",
+  "cpl.hooks",
+  "cpl.first",
+  "cpl.seals",
+  "cpl.limits"
+ ]
+}
