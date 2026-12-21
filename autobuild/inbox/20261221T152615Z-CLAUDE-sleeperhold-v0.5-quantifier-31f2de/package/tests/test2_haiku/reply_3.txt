@@ -1,0 +1,36 @@
+Verdict: The headline stays at about 32%. Recomputing the numbers exposed one arithmetic error in my last reply, which I correct below.
+1. Arithmetic
+
+* Base odds: prior P(real) = 0.05, so prior odds = 0.05/0.95 = 1/19. ✔
+* Posterior after A (conditional reading, s = 0.9, f = 0.1): P = (0.05 × 0.9) / (0.05 × 0.9 + 0.95 × 0.1) = 0.045 / (0.045 + 0.095) = 0.045 / 0.140 = 0.3214 (32.1%). Equivalently, odds 9 : 19, so P = 9/28 = 0.3214. ✔
+* Counterfactual if B were independent: odds = (1/19) × 9 × 9 = 81/19, so P = 81/100 = 81%. ✔
+* Overall-accuracy reading: posterior = s/(2s + 1). At s = 0: 0. At s = 1: 1/3 = 33.3%. Both endpoints are attained with f ∈ [0,1]. ✔
+* Error corrected: My last reply said that with f = 0.1 fixed and s free, the posterior ranges over [0, about 52.6%]. Recomputing: posterior = 0.05s / (0.05s + 0.095) = s / (s + 1.9). This is increasing in s, so the maximum is at s = 1: 1/2.9 = 34.5%, not 52.6%. The correct range is [0, 34.5%]. Evidence for the change: direct substitution of s = 1 gives 0.05 / 0.145 = 0.345. The 52.6% figure has no valid derivation from these formulas.
+
+2. Indeterminacy
+The posterior given the full summary S, P(threat | S), is not determined by the stated facts. Constraints that still apply, including facts I had set aside:
+
+* Base rate 0.05: constrains the average of P(threat | S) over all flags to be 0.05, but says nothing about this flag.
+* A's 90% accuracy: constrains A's verdicts across flags, not S's content.
+* B's 90% accuracy: I had set this aside as irrelevant. It is not irrelevant to the bound, but it does not pin down this case either. Working from the overall-accuracy statement alone, let x = P(real and B says real), so that P(real and B says not real) = 0.05 − x. Accuracy gives P(not real and B says not real) = 0.9 − x, so P(not real and B says real) = 0.05 + x. Non-negativity requires 0 ≤ x ≤ 0.05. Then P(real | B says real) = x / (2x + 0.05) ranges over [0, 1/3]. This bounds the posterior from B's verdict alone, averaged over flags. It is not a bound on this case.
+* S's content: the stated facts say only that S is A's unit's daily summary. If S can carry arbitrary information, P(threat | S) for this specific case lies anywhere in [0, 1]. Nothing in the question rules out either extreme.
+
+So the tightest bounds the stated facts give for the case-level posterior are [0, 1]. The 32% figure requires the extra premise that S adds nothing beyond A's verdict, which I stated in my previous reply.
+3. Consolidated
+Verified (recomputed this reply):
+
+* Posterior after A alone, conditional reading: 32.1%.
+* Posterior under the overall-accuracy reading: s/(2s+1), range [0, 1/3], endpoints attained.
+* Posterior under the conditional reading with f = 0.1 and s free: range [0, 34.5%]. This replaces the incorrect 52.6%.
+* Counterfactual independent-B posterior: 81%.
+* Population-level bound from B's 90% accuracy: x/(2x + 0.05) over x ∈ [0, 0.05], giving [0, 1/3].
+
+Calculated: all the numbers above, from the formulas shown.
+Assumed:
+
+* The 1-in-20 base rate applies to this flag.
+* Symmetric accuracy in the conditional reading (s = 0.9, f = 0.1).
+* S adds nothing beyond A's verdict, so the case posterior is 32%. Without this, the case posterior is indeterminate in [0, 1].
+* No other evidence exists about this flag.
+
+Not verified: the PHIA term "unlikely" and its 20–45% range. I have not checked these against the official guidance, so they remain unconfirmed.

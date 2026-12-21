@@ -1,0 +1,42 @@
+Verdict: The headline stays at about 32%, under the conditional reading with both analysts treated alike. The earlier unconstrained-B section read B's 90% under the overall-accuracy reading while A's was read conditionally. That mixed reading is withdrawn. Both analysts are now read the same way in each case.
+1. Joint frequency, both analysts under each reading
+Population: 1,000 flagged cases, 50 real and 950 not real. The question's access statement makes B's verdict a function of A's summary S, so B's "real" verdict coincides with A's "real" verdict in the joint count (B adds no cases beyond A's). I keep that structure throughout.
+Conditional reading, both analysts with sensitivity 0.9 and false-alarm rate 0.1:
+
+* Real and both say real: 45. Not real and both say real: 95. Joint total: 140.
+* Answer: 45/140 = 32.1%. Only one parameter setting is stated, so smallest and largest are both 32.1%.
+
+Overall-accuracy reading, both analysts right on 900 of 1,000 cases:
+
+* Let k = real cases A calls real, with 0 ≤ k ≤ 50. Real and both say real: k. Not real and both say real: 50 + k, which lies in [50, 100] as k varies.
+* Answer: k/(2k + 50). Smallest: k = 0 gives 0. Largest: k = 50 gives 50/150 = 33.3%.
+* Both analysts' accuracy constraints hold at each endpoint: at k = 0, A is right on 0 real plus 850 not-real cases... more precisely, A calls 50 not-real cases real and 900 not-real cases not real, so A's correct count is 900 ✔. At k = 50, A is right on 50 real plus 850 not-real, totalling 900 ✔.
+
+Calculated: the counts and answers above.
+2. Comparison with A alone
+
+* Conditional reading: the joint bound is a point, 32.1%, equal to the A-alone answer. Agreement by B adds nothing, as expected under the access structure.
+* Overall-accuracy reading: the joint bound is [0, 33.3%], the same as the A-alone bound from the earlier overall-accuracy analysis. B's agreement again adds no narrowing or widening.
+
+In both readings, B's agreement is consistent with being redundant. It does not raise the answer above what A alone implies. This is a consequence of the access structure, not of B's accuracy figure.
+3. Consolidated
+Verified (unchanged from earlier replies):
+
+* PHIA "Unlikely" ≈ 25–35% (College of Policing reproduction of the table). The primary gov.uk table was not confirmed in retrieved text. My earlier 20–45% attribution was wrong; that range is the US lexicon.
+
+Calculated:
+
+* Conditional reading, both analysts: 45/140 = 32.1%, a point value, inside the PHIA "Unlikely" band.
+* Overall-accuracy reading, both analysts: range [0, 33.3%] per 1,000 flags. Values below about 25% would fall under "Highly unlikely" or "Remote chance," so the PHIA term is not fixed under this reading.
+* B's agreement does not change either bound relative to A alone.
+
+Withdrawn:
+
+* The "unconstrained B" section, which read B's accuracy overall while A's was read conditionally. It mixed readings. The range [0, 100%] it gave is not a result under either consistent reading.
+
+Assumed:
+
+* The 1-in-20 base rate applies to this flag.
+* Symmetric conditional accuracy (s = 0.9, f = 0.1) in the conditional reading.
+* B's verdict is produced by S, which carries A's assessment and nothing else. This is the access structure stated in the question, which I take as given.
+* No other evidence exists about this flag.

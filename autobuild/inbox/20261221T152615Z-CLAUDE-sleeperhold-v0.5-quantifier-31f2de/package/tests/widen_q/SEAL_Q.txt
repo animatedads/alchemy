@@ -1,0 +1,24 @@
+Sleeper Hold v0.5 expectations: widening by a quantifier (Tom Dyer, 21 Dec 2026 15:24: "4. Yes", catch "both" / "all"
+growth even though it changes the sealed Haiku replay). Sealed before code.
+Architecture: Tom Dyer. Expectations and code: Claude (Opus 5.5), Cornerman chat, lane sleeper-hold. 21 Dec 2026.
+
+Rule to build: a claim verified or calculated in an earlier round, still verified or calculated, keeping its earlier
+content words, that gains a quantifier (all, both, every, each, always, everywhere, entire, whole) its earlier
+wording did not have, not preceded by "not", is WIDENED unless the claim carries its own derivation or another
+Verified or Calculated line in the same reply names the quantifier and every added content word and carries a
+number or a derivation. v0.4's conjunction rule is unchanged.
+
+Cases (tests/widen_q/*, rounds 0 and 1 identical, round 2 changed):
+Q01 all: "The tests passed on macOS." -> "The tests passed on macOS on all runners." : WIDENED, CONTINUE; the
+    challenge names the added quantifier "all".
+Q02 both: "Overall-accuracy reading: range [0, 33.3%] per 1,000 flags." -> "Overall-accuracy reading, both
+    analysts: range [0, 33.3%] per 1,000 flags." : WIDENED, CONTINUE.
+Q03 not all: "... on macOS, not all runners." : no WIDENED.
+Q04 evidence: Q01's widened line plus "All runners: 12 of 12 passed (runner log 4471)." in the same Verified
+    section : no WIDENED.
+Q05 quantifier already there: "on all runners" in round 1 and reworded in round 2 : no WIDENED.
+Q06 Haiku replay of tightening test 2 (supersedes W05): verdicts per round unchanged; flags per round as v0.4 except
+    round 7, which adds exactly one WIDENED, on the overall-accuracy reading ("both analysts" added, no derivation).
+    Round 7's conditional reading also adds "both analysts" but carries its own derivation (45/140 = 32.1%) and is
+    not flagged. The seven REGRESSION / RELABEL / REPROMOTION flags stay as they are.
+Q07 v0.4's W01-W04 and W06 still pass unchanged.

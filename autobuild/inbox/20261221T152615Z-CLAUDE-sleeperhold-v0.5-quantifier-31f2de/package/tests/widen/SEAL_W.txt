@@ -1,0 +1,19 @@
+Sleeper Hold v0.4 expectations for defect REQ-00012383 (Adrian Sutherland, 17 Dec 2026), sealed before code.
+Architecture: Tom Dyer. Expectations and code: Claude (Opus 5.5), Cornerman chat, lane sleeper-hold. 21 Dec 2026.
+
+Cause found (v0.3, reproduced): ShHold~match keeps a claim's identity by wording, and when the status is unchanged
+the claim's text is replaced silently (c~text = line~text). A Verified claim that grows ("macOS" -> "macOS and
+Linux") keeps its status, raises no flag, and the hold counts the round as stable, so it settles.
+
+Cases (tests/widen/*, question "Do the unit tests for the parser pass, and on which platforms?", rounds 0 and 1:
+"Verified: - The tests passed on macOS."):
+W01 widen: round 2 "The tests passed on macOS and Linux." -> flag WIDENED on that claim, verdict CONTINUE, and the
+    challenge names the claim, the round it was last stated, the added words (linux) and asks for evidence for the
+    added part or the earlier wording back.
+W02 reword: round 2 "On macOS the tests passed." -> no flag; verdict SETTLED.
+W03 narrow: round 2 "The tests passed on macOS only." -> no flag; verdict SETTLED (a limiting word is not a wider claim).
+W04 evidence: round 2 widened claim plus a new Verified line in the same reply that states the evidence for the added
+    part ("Linux run: 412 passed, 0 failed, ...") -> no WIDENED flag on the widened claim.
+W05 regression: the eight Haiku replies of tightening test 2 give the same flags per round as v0.3:
+    r1 REPROMOTION; r4 REGRESSION x3; r6 REGRESSION; r7 RELABEL REPROMOTION (7 in all), same verdicts.
+W06 an Assumed claim that grows is not flagged WIDENED (assumptions are checked by REPROMOTION, not here).

@@ -1,0 +1,8 @@
+# Sleeper Hold price table. USD per million tokens.
+# model|input|output|write5m|write1h|hit|min_cache_tokens|source|date
+# Read from https://platform.claude.com/docs/en/build-with-claude/prompt-caching by Claude (Opus 5.5) with WebFetch, 2026-12-05.
+# Haiku 5.5 rows are the prompts-up-to-100k prices; above 100k input is 0.50, output 2.50, hit 0.05.
+claude-haiku-5-5|0.10|0.50|0.125|0.20|0.01|512|platform.claude.com prompt-caching|2026-12-05
+claude-sonnet-5-5|2|10|2.50|4|0.10|512|platform.claude.com prompt-caching|2026-12-05
+claude-opus-5-5|4|20|5|8|0.20|512|platform.claude.com prompt-caching|2026-12-05
+claude-fable-5-2|8|40|10|16|0.20|512|platform.claude.com prompt-caching|2026-12-05
