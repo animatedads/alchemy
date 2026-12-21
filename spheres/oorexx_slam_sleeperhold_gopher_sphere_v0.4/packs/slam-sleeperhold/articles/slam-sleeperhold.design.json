@@ -1,0 +1,34 @@
+{
+ "kind": "article",
+ "id": "slam-sleeperhold.design",
+ "sphere": "slam-sleeperhold",
+ "version": "0.2",
+ "section": "architecture",
+ "title": "What the hold decides, and what it does not",
+ "authority": "project-artifact",
+ "summary": "The hold reads each reply into claim lines with a status (Verified, Calculated, Assumed, Withdrawn, Not verified), from headings, labelled lines ('Assumed: x; y') and bullets under a status heading. Pointer lines with no number ('all the numbers above') are not claims. Each claim gets an id (C1, C2, ...) and a history of statuses by round. Identity: an explicit [Cn] in the reply wins; otherwise concept signature (concepts.src, plus a question's own concepts.src) or content words, whichever scores higher, with a 0.15 penalty for matching an assumption to a result. Numbers are compared as values: 1/3, 0.333 and 33.3% are one number. The hold decides only how an answer was established; it does not decide whether the answer is true, and SETTLED never means right. It is SLAM-style: claims are nodes, status changes between rounds are edges, and the checks run over those edges.",
+ "invariants": [
+  "Identity is by effect (concepts and values), not description: the same claim in new words keeps its id.",
+  "An assumption and a result are different kinds of claim; matching across that line needs stronger evidence.",
+  "The verdict set is CONTINUE, ESCALATE, SETTLED, SETTLED_WITH_GAPS, BUDGET; none of them asserts truth.",
+  "Variables named result are never used in the hold: an instruction-form message send overwrites RESULT (the v0.1 build fault)."
+ ],
+ "provenance": [
+  {
+   "artifact": "packages/oorexx_slam_sleeperhold_v0.2/SleeperHold.cls",
+   "sha256": "ecde1c60ba24580bd3824aa997db6bcac6bdc7e57fde6cb308b2da7084167322"
+  },
+  {
+   "artifact": "packages/oorexx_slam_sleeperhold_v0.2/concepts.src",
+   "sha256": "5ad574f8e080a99008f592c95e755ab0478826820fd392a8fb3ecd1b54555c64"
+  },
+  {
+   "artifact": "packages/oorexx_slam_sleeperhold_v0.2/README.md",
+   "sha256": "5cd36a6d119f379ebe6409eedaee266f5595a7bc6a823f5a1085d76a0d858c0c"
+  }
+ ],
+ "related": [
+  "slam-sleeperhold.checks",
+  "slam-sleeperhold.start"
+ ]
+}

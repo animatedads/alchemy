@@ -1,0 +1,65 @@
+{
+   "authority": "project-artifact",
+   "id": "slam-sleeperhold.qualification",
+   "invariants": [
+      "The replay test is the qualification floor: a change that loses any of the 7 flags, or adds one, fails.",
+      "Expected results for a new fixture are written down before the code is run on it.",
+      "Claims about Sleeper Hold beating a larger model are not made without a blind A\/B with cost, latency and convergence measured.",
+      "The lost-thread fixture is the v0.3 floor: a change that loses any sealed line, or changes the sealed files, fails."
+   ],
+   "kind": "article",
+   "provenance": [
+      {
+         "artifact": "autobuild\/receipts\/20261205T115542Z-CLAUDE-oorexx_slam_sleeperhold-v0.2-e10f55.json",
+         "sha256": "314e526833bc0f58d541c5a7ebc23ed766035b73e207d375ee118522a4dcae60"
+      },
+      {
+         "artifact": "packages\/oorexx_slam_sleeperhold_v0.2\/tests\/run_tests.sh",
+         "sha256": "071b10e871e754ce4c01e4658add676dda83a9aa6ff48fc496e1b628b5a5a5ea"
+      },
+      {
+         "artifact": "packages\/oorexx_slam_sleeperhold_v0.2\/tests\/unit.rex",
+         "sha256": "729b2d239868c8d32875bafa3523eee16d4fc7f9e3f8f1a715ae2a12908093fa"
+      },
+      {
+         "artifact": "packages\/oorexx_slam_sleeperhold_v0.2\/tests\/test2_haiku\/README.txt",
+         "sha256": "884e04ca224c15545d287141938bfdcee60252ede8daecfa3eaaa2c3552b20e1"
+      },
+      {
+         "artifact": "packages\/oorexx_slam_sleeperhold_v0.2\/README.md",
+         "sha256": "5cd36a6d119f379ebe6409eedaee266f5595a7bc6a823f5a1085d76a0d858c0c"
+      },
+      {
+         "artifact": "packages\/oorexx_slam_sleeperhold_v0.2\/tests\/unit_context.rex",
+         "sha256": "939a07e03b8edb401efa5c97c16a207dc07b8d9e2dd39eed857335d6655ab2c9"
+      },
+      {
+         "artifact": "autobuild\/receipts\/20261205T181931Z-CLAUDE-oorexx_slam_sleeperhold-v0.3-9d95b2.json",
+         "sha256": "f79725b0e723a266d4ba25bc02e55c5d61d5047261ac05e827b747d4540fb35b"
+      },
+      {
+         "artifact": "packages\/oorexx_slam_sleeperhold_v0.3\/tests\/run_tests.sh",
+         "sha256": "e3ae4ba89ac83449a55c0183eaace21467f7a16b4216993a4964c61514949cca"
+      },
+      {
+         "artifact": "packages\/oorexx_slam_sleeperhold_v0.3\/tests\/unit_slots.rex",
+         "sha256": "0ab535c0090a30d07551ec3124e9405736186a267140c2d3b237be8756e3d9f2"
+      },
+      {
+         "artifact": "packages\/oorexx_slam_sleeperhold_v0.3\/tests\/unit_mcp.rex",
+         "sha256": "4db5ca1b952debf2da42ce119b39c55efadc8b6b6cd85e7594a669a3fd8b27de"
+      }
+   ],
+   "related": [
+      "slam-sleeperhold.start",
+      "slam-sleeperhold.checks",
+      "slam-sleeperhold.context",
+      "slam-sleeperhold.slots",
+      "slam-sleeperhold.mcp"
+   ],
+   "section": "qualification",
+   "sphere": "slam-sleeperhold",
+   "summary": "Tests: sh tests\/run_tests.sh runs tests\/unit.rex (arithmetic, number forms, reply reader, relabel and derivation) and a replay of the real Haiku rounds 0 to 7 of tightening test 2 (tests\/test2_haiku). Expected results were written before the code: escalation by round 3, round-4 regression of the [0, 34.5%] bound and the population bound, round-7 relabel and re-promotion. v0.1 result: all pass, 7 flags and no extras; the hold also caught round 1's assumed-then-proven claim (found by hand only at round 2) and the 81% counterfactual dropped in rounds 4 and 6 (not found by hand). Lint: Boston Crab's ooRexx pitfall lint passes on all three v0.1 Rexx files and all five v0.2 Rexx files. Limits: claim identity is fragile under heavy rewording until the model keeps ids; the question lexicon for test 2 is hand-written (Boston Crab's concept reader should replace it, planned for v0.3); the tagger is phrase-based; no model adapter (files only); arithmetic written as a range is not checked. v0.2 adds tests\/unit_context.rex (cache keys per tenant, SHA-256, fact admission and scope, three costs worked by hand) and four context replay checks. Autobuild: PASS, run 20261205T115553Z-866d0e469978-4e6ee0a0, all 14 checks in its environment. Open: a Haiku tagger; an API adapter; a candidate P5 for the pitfall lint (instruction-form message sends overwrite RESULT). v0.3 (Autobuild PASS, run 20261205T181946Z-09315a48b0f5-813e56a3, 21 checks; librexxsql.so built on the runner by oorexx_rexxsql_backend_v0.1.1's build_rexxsql.sh) adds four suites. tests\/unit_slots.rex: store persistence, alias threshold, commitments, P1 at storeFact, and the SLOTS block's cache behaviour. tests\/unit_mcp.rex: the broker through dispatch, tenant isolation, and hold.check and hold.reframe on the real test-2 replies. The fact guard's sealed 34-check battery. tests\/lost_threads: Tom's real messages, with expectations sealed before coding (REQ-00008199, SEAL.sha256); all 13 lines matched on the first run. Two replay checks were added: the fact guard injects F1 F2 at level 1 on Haiku's CONFUSION, then level 2. A defect found and fixed in v0.3: the instruction-form message send overwrote RESULT again (slots~close in the MCP broker), the P5 pitfall for Boston Crab's lint. Open: expiry for fact slots (Tom's decision); wiring the broker into the MCP service (agent-mailbox lane); a live A\/B of ledger against transcript.",
+   "title": "Qualification, build and test, limits and what is open",
+   "version": "0.3"
+}

@@ -1,0 +1,63 @@
+{
+   "authority": "project-artifact",
+   "id": "slam-sleeperhold.context",
+   "invariants": [
+      "The POLICY block is byte-identical for every tenant and question of a policy version; the SESSION block is byte-identical for every round of a session. The replay test fails if either hash moves.",
+      "The tenant line is the first line of SESSION: no cached prefix beyond the public policy can be shared between tenants.",
+      "A model reply is never admitted as a fact slot, whatever status the model gave it (P1; v0.3 fact slots).",
+      "Every price in prices.src carries the page it was read from and the date; a price not read from the provider is not entered.",
+      "Cost reports label token counts as estimates (characters \/ 4) until a tokenizer is wired in.",
+      "Caching reduces input cost only; output tokens are the larger part of a tightening run's bill, so settling in fewer rounds matters more than caching.",
+      "A request uses at most three cache breakpoints: POLICY, SESSION, SLOTS."
+   ],
+   "kind": "article",
+   "provenance": [
+      {
+         "artifact": "autobuild\/receipts\/20261205T115542Z-CLAUDE-oorexx_slam_sleeperhold-v0.2-e10f55.json",
+         "sha256": "314e526833bc0f58d541c5a7ebc23ed766035b73e207d375ee118522a4dcae60"
+      },
+      {
+         "artifact": "packages\/oorexx_slam_sleeperhold_v0.2\/SleeperHoldContext.cls",
+         "sha256": "cceccf50aa2f36e0c3db6c0ccd54c8b98c80c2a5cba8189f3ed71d4734fb263d"
+      },
+      {
+         "artifact": "packages\/oorexx_slam_sleeperhold_v0.2\/sleeperhold_context.rex",
+         "sha256": "338ab36ba73b62a32638abf844af9a7e7efe92b169419885d55b428c6f22bd46"
+      },
+      {
+         "artifact": "packages\/oorexx_slam_sleeperhold_v0.2\/prices.src",
+         "sha256": "e72efcaf0461ca810c5565ed3a631bd0a250f28e239f608782e997e49fbebe0d"
+      },
+      {
+         "artifact": "packages\/oorexx_slam_sleeperhold_v0.2\/facts.src",
+         "sha256": "3274830f36a2fb5ac0f08275db5325dc78d5671f422f752a53198df3289e5b8c"
+      },
+      {
+         "artifact": "packages\/oorexx_slam_sleeperhold_v0.2\/tests\/unit_context.rex",
+         "sha256": "939a07e03b8edb401efa5c97c16a207dc07b8d9e2dd39eed857335d6655ab2c9"
+      },
+      {
+         "artifact": "packages\/oorexx_slam_sleeperhold_v0.2\/README.md",
+         "sha256": "5cd36a6d119f379ebe6409eedaee266f5595a7bc6a823f5a1085d76a0d858c0c"
+      },
+      {
+         "artifact": "autobuild\/receipts\/20261205T181931Z-CLAUDE-oorexx_slam_sleeperhold-v0.3-9d95b2.json",
+         "sha256": "f79725b0e723a266d4ba25bc02e55c5d61d5047261ac05e827b747d4540fb35b"
+      },
+      {
+         "artifact": "packages\/oorexx_slam_sleeperhold_v0.3\/SleeperHoldContext.cls",
+         "sha256": "d689f5e3e16fb3a22fd07fa20b8e19ac170b8ef586d695c8954d7936a27a666d"
+      }
+   ],
+   "related": [
+      "slam-sleeperhold.challenges",
+      "slam-sleeperhold.checks",
+      "slam-sleeperhold.qualification",
+      "slam-sleeperhold.slots"
+   ],
+   "section": "interfaces",
+   "sphere": "slam-sleeperhold",
+   "summary": "Sleeper Hold sits between an API access point and the models, so it decides what each model call carries. v0.2 (SleeperHoldContext.cls, sleeperhold_context.rex) builds every request in cache order: POLICY (rules, reply format, the whole template library with ids T-<TAG>; same bytes for every tenant and question; cache breakpoint), SESSION (TENANT <id> first, then the question; cache breakpoint), STATE (the ledger: live claims with ids and status, optionally the last reply verbatim with keeplast) and TURN (system items, supplied sources and registered facts in full, templates by id only). Every block carries its SHA-256 from the estate's oorexx_crypto_v0.8.3, written to a manifest, so cache hits are predicted and audited. The ledger replaces the transcript as the model's summary; what it carries is exactly what the regression guard protects. Tenant isolation: a gateway calling a provider under one key turns per-organisation caches into caches shared by its customers, and cache timing leaks which prompts are cached (Gu et al., ICML 2025; CacheProbe, arXiv 2605.30613, on gateways); only the public policy block is shared. v0.2's facts registry (facts.src, ShFactRegistry) is superseded in v0.3 by the fact guard's slotted registry (slam-sleeperhold.slots); P1 still holds. Its per-fact tenant scope is replaced by one slot store per tenant. Its expiry date is not in Tom Dyer's schema, which has a datum (as-of date), so whether facts expire is an open question for Tom. v0.3 adds the SLOTS block after SESSION as the third cached block: an index line per theme, then the slots loaded this session. It changes only when a theme is reloaded or a slot is stored. Costs come from prices.src, read from platform.claude.com on 2026-12-05 (Haiku 5.5 hit $0.01 per million tokens against Fable 5.2's $0.20; minimum cacheable 512 tokens; at most 4 breakpoints). Test 2 replay, Haiku 5.5, 5-minute TTL. v0.2: ledger 9,860 input tokens, $0.0038 cached; transcript 41,071 tokens, $0.0049 cached, $0.0074 uncached. v0.3: ledger 11,296 tokens, $0.003883 cached, $0.004398 uncached; transcript 44,828 tokens, $0.005080 cached, $0.007751 uncached. The rise is the facts block the guard sends on Haiku's PHIA confusion. lower bound for one Fable 5.2 call $0.0126, thinking not counted. Token counts are estimates (characters \/ 4). Not yet shown: that a model answers as well from the ledger as from the transcript; that needs a live run (keeplast exists to test it).",
+   "title": "Context, prompt caching and the ledger as summary (v0.2); the SLOTS block (v0.3)",
+   "version": "0.3"
+}

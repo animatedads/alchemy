@@ -1,0 +1,37 @@
+{
+   "kind": "article",
+   "id": "slam-sleeperhold.widened",
+   "sphere": "slam-sleeperhold",
+   "version": "0.4",
+   "section": "architecture",
+   "title": "WIDENED (v0.4): a verified claim that grows with no new evidence",
+   "authority": "project-artifact",
+   "summary": "Defect REQ-00012383, reported by Adrian Sutherland (cREXX) on 17 Dec 2026: changing a Verified line from \"The tests passed on macOS.\" to \"The tests passed on macOS and Linux.\" with no new evidence left the hold SETTLED. Cause in v0.3: ShHold~match keeps a claim by its wording, and when the status did not change the text was replaced with no check, so the round counted as stable. v0.4 (packages/oorexx_slam_sleeperhold_v0.4, Autobuild PASS run 20261221T151453Z-ac18f5c1b9a7-16147ffa) adds WIDENED: a claim verified or calculated in an earlier round, still verified or calculated, that keeps at least 90% of its earlier content words and gains words joined to it by \"and\", \"&\", \"plus\" or \"as well as\", with neither its own derivation nor another Verified or Calculated line in the same reply naming every added word and carrying a number or a derivation. Limiting words (only, except, excluding, solely, partly) are not added words; single letters and symbols are ignored. The challenge quotes the earlier wording and the new one and asks for the evidence for the added part or the earlier wording back. Expectations W01-W06 were sealed before code (sha256 3029992b750167b26b7e7c4725a3ae946577cde62594e6c059171b65621e7949, REQ-00013637); the tests fail on v0.3 code and pass on v0.4; the eight Haiku replies of tightening test 2 give the same seven flags. Limit: growth by a quantifier (\"both analysts\", \"all platforms\") is not caught; the Haiku replay adds \"both analysts\" in round 7, and catching it would change the sealed replay, so it is Tom's decision.",
+   "invariants": [
+      "A verified claim that gains a conjoined item with no new evidence is flagged WIDENED, never settled.",
+      "A rewording, a narrowing or an added qualifier is not flagged WIDENED.",
+      "Assumptions are not checked by WIDENED; REPROMOTION covers them."
+   ],
+   "provenance": [
+      {
+         "artifact": "packages/oorexx_slam_sleeperhold_v0.4/SleeperHold.cls",
+         "sha256": "f128d17fbf916ed8804b1fb2fe7fc40f7073f2b277585fb771d86408f84871a8"
+      },
+      {
+         "artifact": "packages/oorexx_slam_sleeperhold_v0.4/tests/unit_widen.rex",
+         "sha256": "081d0b1ae48235fab132b4c021b18b0fd6522b77284f9d3082add04a68a79ce6"
+      },
+      {
+         "artifact": "packages/oorexx_slam_sleeperhold_v0.4/tests/widen/SEAL_W.txt",
+         "sha256": "3029992b750167b26b7e7c4725a3ae946577cde62594e6c059171b65621e7949"
+      },
+      {
+         "artifact": "autobuild/receipts/20261221T151313Z-CLAUDE-sleeperhold-v0.4-widened-14fc1f.json",
+         "sha256": "09e068defc2bb5676cf9b14eb4fbf8e0dada044cd24afb1e37125e57f6c61fff"
+      }
+   ],
+   "related": [
+      "slam-sleeperhold.checks",
+      "slam-sleeperhold.qualification"
+   ]
+}
