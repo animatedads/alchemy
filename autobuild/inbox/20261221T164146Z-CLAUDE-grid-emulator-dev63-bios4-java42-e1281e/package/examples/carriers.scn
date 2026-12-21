@@ -1,0 +1,39 @@
+# carriers.scn -- dev58: a carrier per MI (Tom Dyer, 18 Dec 2026: "the MU has to deal with forwarding traffic anyway").
+# MI1 and MI2 speak the grid's carrier (XTP over UDP) to their MUs; MI3 and MI4 speak TCP (Queue Fabric's own socket
+# transport), MI4 through the runner hook as a NetRexx MI will (runner=netrexx carrier=tcp).  Each MU listens on the
+# carriers its MIs speak and forwards their traffic as for any MI.  The live of J1.P1 is killed and its backup
+# promoted, whichever carriers they speak; MI3 is killed and on REVIVE comes back over TCP; the job completes.
+# Architecture: Tom Dyer.  Written by Claude (Opus 5.5), 18 Dec 2026.
+MODE processes noshell memory 512
+MU MU-LON uk-london
+MU MU-MAN uk-manchester
+MU MU-NYC us-newyork
+MU MU-SJC us-sanjose
+MI MI1 MU-LON
+MI MI2 MU-MAN
+MI MI3 MU-NYC carrier=tcp
+MI MI4 MU-SJC runner=shim carrier=tcp
+LINK MU-LON MU-MAN
+LINK MU-LON MU-NYC
+LINK MU-LON MU-SJC
+LINK MU-MAN MU-NYC
+LINK MU-MAN MU-SJC
+LINK MU-NYC MU-SJC
+JOB J1 us-newyork CustomerFile.cls CustomerFile mock_customers.csv ANY 2 10
+AT J1.P1 5 KILL @live
+AT J1.P1 7 KILL MI3
+AT J1.P1 9 REVIVE MI3
+TIMEOUT 400
+EXPECT Queue Fabric listener up for MI3 (TCP)
+EXPECT Queue Fabric listener up for MI4 (TCP)
+EXPECT Queue Fabric listener up for MI1 (XTP over UDP
+EXPECT SPAWN MI3 incarnation 1 (carrier tcp): OS process
+EXPECT SPAWN MI4 incarnation 1 (runner shim) (carrier tcp): OS process
+EXPECT SPAWN MI1 incarnation 1: OS process
+EXPECT SPAWN MI3 incarnation 2 (carrier tcp): OS process
+EXPECT RUNNING J1.P1 ANY
+EXPECT BACKUP  J1.P1 ANY
+EXPECT PROMOTED: now RUNNING J1.P1
+EXPECT PASS J1 ANY
+EXPECT-NOT COMMIT REFUSED
+EXPECT-NOT SEND FAILED
