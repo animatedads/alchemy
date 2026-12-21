@@ -1,0 +1,33 @@
+{
+   "authority": "project-artifact",
+   "id": "slam-decision-index.shell",
+   "kind": "article",
+   "section": "fit",
+   "sphere": "slam-decision-index",
+   "version": "0.5",
+   "title": "Shell sectors: bash, SUSE, Debian",
+   "summary": "The shell sectors answer two kinds of question on the virtual computer. Evaluate: the command runs and the option that says what happened is chosen. Choose: SLAM builds its own command for the English request, runs it and every option on four probe worlds, and picks the option whose effects match in all of them, including spawned commands, file changes, signals and service and package actions. Architecture: Tom Dyer. Code: Claude (Opus 5.5). Article written by Claude (Opus 5.5), 21 December 2026.",
+   "invariants": [
+      "Probe worlds: the context; awkward names and values (spaces, glob characters, long files holding the request's own literals); other modes and an unreadable file; paths that already exist.",
+      "Before construction: inspection-only contexts drop options that change anything; an object with several undesignated candidates gets 'ask'; a command another system owns is answered outside this sector (PowerShell, zsh, BSD, SUSE, Debian).",
+      "ChatGPT's sets: B (bash) developed on, 495/500, 0 wrong; S (Leap) and D (Debian) run once on frozen code, 495/500 each, 0 wrong. The 5 hang-ons per set are rows whose key contradicts real bash (cut adds a newline); reported as REQ-00013623.",
+      "The B/S/D keys were shown on upload, so these are development data; 18 of 20 skills share templates across the sets. Fresh held-out sets are requested (REQ-00013619).",
+      "The first frozen S/D run crashed on row 1 (a superclass call written super~dirs, code B never reached); no row was scored; fixed to self~dirs:super, refrozen, run once.",
+      "Negative check: a decider that always takes the first option gets 329 of 500 wrong. About 7 ms a row.",
+      "Served as slam-decision-bash, slam-decision-suse and slam-decision-debian; a SUSE question sent to the Debian model gets 'Outside this sector: this is a SUSE question'."
+   ],
+   "provenance": [
+      {
+         "artifact": "packages/oorexx_slam_decision_v0.5/ShellSkill.cls",
+         "sha256": "8847e03b3e3a2a2bdca0257482a9f06824aa2630b00042401de3befffd29f1ab"
+      },
+      {
+         "artifact": "packages/oorexx_slam_decision_v0.5.zip",
+         "sha256": "413ee1bc68d910f7cd7a19c2354538cb83a60d09c63c3708a0c7027144f02b1c"
+      }
+   ],
+   "related": [
+      "slam-decision-index.virtualbash",
+      "slam-decision-index.sectors"
+   ]
+}
