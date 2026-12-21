@@ -1,0 +1,16 @@
+{
+  "spec": "1.1",
+  "module": "RegressionPreferredLogInfo",
+  "description": "Regression: preferred.log.info must be defined in generated Python preamble.",
+  "preferreds": {
+    "preferred.log.info": {"version": "1.0", "required": true}
+  },
+  "nodes": [
+    {"op": "routine", "name": "main", "params": ["msg"],
+     "param_types": {"msg": "str"},
+     "body": [
+       {"op": "impl_use", "name": "preferred.log.info",
+        "args": [{"op": "var", "name": "msg", "type": "str"}]}
+     ]}
+  ]
+}
