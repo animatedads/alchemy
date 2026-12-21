@@ -1,0 +1,50 @@
+{
+   "authority": "project-artifact",
+   "id": "cornerman.next",
+   "invariants": [
+      "The sealed expectations are the floor: a change that loses any of the 373 fails.",
+      "No live-provider, live-mail or live-OAuth claim is made until a live call has been made and recorded."
+   ],
+   "kind": "article",
+   "provenance": [
+      {
+         "artifact": "autobuild\/receipts\/20261213T112952Z-CLAUDE-cornerman-dev22-async-ids-e56acc.json",
+         "sha256": "132566157416cd09d10cb3a7307d80f8420f2a8228c95bd32ba1e329faf7c8a7"
+      },
+      {
+         "artifact": "packages\/oorexx_cornerman_v0.1-dev22\/tests\/run_tests.sh",
+         "sha256": "13b0329429ae192d9d60028e713456aa9e074516d7f561b720cf0cd2365eeb2b"
+      },
+      {
+         "artifact": "packages\/oorexx_cornerman_v0.1-dev22\/tests\/async\/SEAL.sha256",
+         "sha256": "720314cfda4aad83c176856af1890003e7e6788ce3543f1d7defab3d99ebc0e8"
+      },
+      {
+         "artifact": "packages\/oorexx_cornerman_v0.1-dev22\/tests\/async\/expected.txt",
+         "sha256": "945f03755cca938ac4a617bbf34f929234075e687b36fc13b367fca46e654db8"
+      },
+      {
+         "artifact": "packages\/oorexx_cornerman_v0.1-dev22\/tests\/unit_async.rex",
+         "sha256": "7fc6e56f8a348226b00ae84bc3af6082fe5734b29c3a8a0e2844003808d10825"
+      },
+      {
+         "artifact": "packages\/oorexx_cornerman_v0.1-dev22\/README.md",
+         "sha256": "61adf8dfd020ed0075719a3f0310af15f852694f0362db8a50c1a80212af37c6"
+      }
+   ],
+   "related": [
+      "cornerman.async",
+      "cornerman.nelson",
+      "cornerman.dated",
+      "cornerman.fresh",
+      "cornerman.submit",
+      "cornerman.start",
+      "cornerman.estate",
+      "cornerman.noshell"
+   ],
+   "section": "qualification",
+   "sphere": "cornerman",
+   "summary": "Tests: sh tests\/run_tests.sh verifies twenty-three seals and checks 373 expectations written by hand before the code: 34 second opinion and vault (REQ-00008207), 14 sign-in and 19 grid contracts (REQ-00008221), 34 corporate policy, residency and tenant move (REQ-00008237), 21 Sovereign Fronted (REQ-00008243), 21 C8 OAuth for MCP clients (REQ-00008283), 18 front doors (REQ-00008323), 16 files and storage (REQ-00008337), 15 company admin console (AD01-AD15, REQ-00008337), 10 zonal role authorization (REQ-00008427), 16 zonal front doors (REQ-00008609) 16 service routing (REQ-00008685), 16 operator book tool (REQ-00008733), 17 per-node zone.book script (REQ-00008757), 5 sovereign node public name (REQ-00008769) 11 sign-in mail through the SMTP Secure Stack (REQ-00008883) 16 key check (REQ-00008899), 9 no shell (REQ-00009009) 9 the estate own tools (REQ-00009193) 14 mail by remote submission (REQ-00009793) 10 stale facts, B14 (REQ-00010467), 10 dated second opinion (REQ-00010541) 10 Full Nelson consumer test (REQ-00011123) and 12 outside calls in two halves (REQ-00011261); CS17, FS16, AD15, ZN10, DZ16, SV16, BK16, NB17, SN05, ML11, KY16, NS09, ES09, RS14, FR10, OF10, NL10 and AS12 are the earlier ones run again. Every battery runs under tests\/with_crypto.rex with the Crypto provider and, from dev16, the no-shell guard on Cornerman's packages. All 373 pass on the runner (run 20261213T121305Z-36ce7c0e5e21-6986369e), and the module_version gate passes (69 classes, none held). Z04 and Z06 remain true of the business layer behind the doors (the test harness); DZ05 and DZ06 supersede them at the doors. Limits: the zone file's placements are Tom's declarations, not live route attestation; an OAuth client is named by its client_id host, verified by the OAuth flow; the tenant record carries the personal-data zone only (CUSTOMER and other categories are not separate records yet); elevation lives in the process; recorded provider fixtures and mailer; no HTTPS listener. Until each node has a zone file with the doors' lines, both doors on it refuse everything. Service routing limits: recorded transport, no credential probe, WAV only, one SYNC adapter. Next: the egress refusing a quote ID it has already sent, so an UNCERTAIN quote sent again cannot call the provider twice (the gateway, ChatGPT); a production ID key and where it lives (Tom); the provider gateway stamping each forwarded turn and footnoting results with ShFresh (cornerman.fresh, asked of its owner, REQ-00010469); Full Nelson in the withhold path only once the sealed hard-category gate passes (cornerman.nelson: FN17, FN32 missed by the pinned dev9); key work inside the MI on Foreign Runtime and libcrypto (mail.key, dkim.key and the certificate request made in the MI; the estate mail CA's root key on Tom's PC, only certificates crossing); the Queue Fabric carrier for dev18's remote submission (cornerman.submit), once the producer-proof API (REQ-00009111) and the SMTP MI's smtp.submit\/1 ingress exist (REQ-00008961); operator commands as estate jobs (oorexx_estate_jobs); the MI contract (REQ-00008955) and placement (REQ-00009003); the estate wiring for mail (LDAP principal CORNERMAN, EMAIL_SEND authority, egress policy, Queue Fabric, DNS and MX route attestation) and the stack's operator acceptance; the HTTPS listener with certificates for cornerman.rasenfalcon.com and cornerman-sovereign.rasenfalcon.com; live transport and synthetic credential probes behind Tom's operations gate; the asynchronous adapters; second opinions moved onto the gateway's router; the HTTPS listener and website.",
+   "title": "Tests, limits and what is next",
+   "version": "0.1-dev22"
+}
