@@ -1,0 +1,33 @@
+{
+ "id": "ct.tests",
+ "kind": "article",
+ "sphere": "cornerman-teach",
+ "section": "design",
+ "version": "0.5",
+ "title": "Expectations TT01-TT36, SEALED 19 Dec 2026",
+ "authority": "architecture Tom Dyer; TT01-TT27 sealed 11:58 (REQ-00013113), TT28-TT36 sealed 13:41 (REQ-00013133); written by Claude (Opus 5.5), lane cornerman-teach",
+ "summary": "SEALED by Tom Dyer, 19 Dec 2026 11:58 (REQ-00013113), before any code; changed only by a new seal. Fixtures are synthetic only; no real site and no real user data ever enters the repo or Autobuild. Fixture sites: a form; the same form with labels reworded, fields moved and one field added; a page with planted instruction text in a label; a payment page with card fields. Playback by browser-ui-kit's native ooRexx DevTools driver, declared automation, visible window. Acceptance tests are ALCHEMYTEST forms; NOT RUN, INCOMPLETE and NOT AVAILABLE never pass. TT01 free text is not stored unless keep-this-value is ticked. TT02 password, one-time-code and cc-* fields never appear in any capture, by name or value. TT03 planted instruction text is marked PAGE-DERIVED and flagged POLICY_INSTRUCTION. TT04 every submit, send, pay and accept-terms step is CONFIRM. TT05 a reworded label is still found by semantic identity. TT06 a removed field gives NEEDS_RETEACH, never a guess. TT07 a model-proposed lesson is not served by teach.for until the user seals it. TT08 a work-profile lesson on a FORBID purpose is refused PURPOSE_FORBIDDEN quoting the policy line. TT09 the app's token cannot list lessons in bulk. TT10 the teach window never attaches to a default browser profile. TT11 the local server refuses a request whose Host is not 127.0.0.1:port. TT12 it refuses a WebSocket whose Origin is not its own page. TT13 it refuses a WebSocket without the launch token. TT14 it refuses to start as root or Administrator. TT15 on Unix, input typed while echo is off appears in no record. TT16 a protocol AUTH or LOGIN line is stored as <SECRET>. TT17 an environment variable's value appears in no record. TT18 a recursive delete or mkfs step is CONFIRM with rehearse-first. TT19 a taught pipeline is not registered as a Computer job unless saved as a pinned script. TT20 a lesson taught on host A is not returned by teach.for for host B. Speech-to-text (addendum C): TT21 STT off by default. TT22 push-to-talk default; no audio captured without the key held unless open mic chosen. TT23 no audio file written or sent anywhere. TT24 mic muted while a password, one-time-code or card field has focus and while echo is off. TT25 'this is secret' drops the utterance from every record. TT26 a spoken number never becomes a CONSTANT value. TT27 the command grammar recognises the eight commands on synthetic recordings. Offline lessons (addendum D, sealed 13:41): TT28 with no network and no pairing a lesson is captured, edited and approved; no connection is attempted. TT29 every edit is a new version chained by SHA-256; the capture never changes. TT30 a secret-shaped NEVER field can become ASK but never CONSTANT. TT31 an approval verifies against the device key; one changed byte fails. TT32 sync is idempotent: the same version twice gives one lesson; a final state is never resent; an UNCERTAIN send is resent with the same id and digest. TT33 an upload on a stale head is CONFLICT; both kept; no silent merge. TT34 a work lesson is not exported for local agents until sealed; a personal one once approved on the device. TT35 deleting a lesson removes every version and queues an erase for an uploaded one. TT36 lesson bodies are unreadable in the library files without the library key. Status 19 Dec 2026 23:45: TT06, TT07, TT08, TT09, TT20, TT32, TT33 and TT35 run on the Cornerman side in oorexx_cornerman_teach 0.1-dev1 (PASS, ct.server); the client suite lists them NOT RUN with a pointer there.",
+ "invariants": [
+  "SEALED: TT01-TT36 change only by a new seal approved by Tom.",
+  "Fixtures are synthetic; no real site or user data enters the repo or Autobuild.",
+  "NOT RUN, INCOMPLETE and NOT AVAILABLE never pass."
+ ],
+ "provenance": [
+  {
+   "artifact": "spheres/oorexx_cornerman_product_sphere_v0.3/packs/cornerman-product/articles/cpd.tasks.json",
+   "sha256": "dbb187402622112f4ee97fd6a83f2b2dadd88646848f356454f5617bbc75271e"
+  },
+  {
+   "artifact": "spheres/browser_ui_kit_sphere_v0.2/packs/browser-ui-kit/articles/browser-ui-kit.safety.json",
+   "sha256": "26748c0aa701e226cea5c8a32ae72e5bcba90ae088eb7bc1042f008b0c4221fc"
+  }
+ ],
+ "related": [
+  "ct.lessons",
+  "ct.capture",
+  "ct.terminal",
+  "ct.policy",
+  "ct.dev1",
+  "ct.server"
+ ]
+}

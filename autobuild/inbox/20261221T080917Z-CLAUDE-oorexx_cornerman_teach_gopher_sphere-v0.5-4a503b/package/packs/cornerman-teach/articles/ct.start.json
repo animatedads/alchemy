@@ -1,0 +1,48 @@
+{
+ "id": "ct.start",
+ "kind": "article",
+ "sphere": "cornerman-teach",
+ "section": "use",
+ "version": "0.5",
+ "title": "Start here: Cornerman Teach a Task, the design of 19 December 2026",
+ "authority": "architecture and every decision Tom Dyer (19 Dec 2026); coding Claude (Opus 5.5) (client dev1); written by Claude (Opus 5.5), Cornerman Teach chat, lane cornerman-teach",
+ "summary": "Teach a Task lets a person show their agents what they want instead of re-explaining it each chat. Borrowed from Grok Bot's Teach a task (describe the result, demonstrate once in the browser, review the skill it makes; docs.x.ai, Use Grok Bot, Skills and routines). Tom's difference (19 Dec 2026 11:12): Grok keeps what it learns inside Grok's product; Cornerman keeps it in the user's own shared profile and serves it by MCP to any agent that has its own browser or shell, as platform neutral as possible (the moveprovider argument). Shape: one pure Java client app, Cornerman Teach, for Windows and Linux (macOS follows from Java), holding (1) a teach window, a Chromium-family browser driven over the DevTools protocol with a Teach panel, where the user marks I am interested in this, check this, summarise this, when I fill in this form this is what we do, and never do this here; and (2) a local web terminal on the same Teach panel, where the user teaches file locations, commands and network protocol dialogues. The client is a sensor; lessons are classified, scrubbed, sealed by the user and served by Cornerman in ooRexx on its MI. Build: ct.dev1 (first client build), ct.builds (dev2 to dev6, and Tom's own runs on his machine), ct.server (the Cornerman side in ooRexx, and the client's pair command, dev7), ct.interface (the look, dev8). Offline lessons: ct.offline. Speech-to-text: ct.speech. Articles: ct.lessons (lesson kinds, value classes, seal, MCP surface, how an agent treats a lesson); ct.capture (the teach window); ct.terminal (Teach Terminal); ct.client (the Java app and Windows); ct.policy (profiles, company policy, zone, erasure, pairing); ct.tests (expectations TT01-TT27, sealed); ct.decisions (C1-C3 decided, D2 D4 D5 T3 T4 open). Discussion and decisions: lane cornerman-teach, REQ-00013079 (design), REQ-00013081 (addendum A, terminal), REQ-00013083 (addendum B, Java), REQ-00013085 (decisions), REQ-00013099 (speech-to-text), REQ-00013113 (seal and build owner).",
+ "invariants": [
+  "The client is built (cornerman_teach_client 0.1-dev7, Autobuild PASS; dev6 run on Tom's machine) and the Cornerman side is built as a companion package (oorexx_cornerman_teach 0.1-dev1, Autobuild PASS); wiring it into Cornerman's doors and broker is the Cornerman chat's (REQ-00013313).",
+  "Every lesson is sealed by the user on the user channel; a model never seals or approves a lesson.",
+  "Nothing in the chain requires a particular LLM vendor: capture is one Java app, storage is the user's exportable profile, the agent side is MCP only."
+ ],
+ "provenance": [
+  {
+   "artifact": "spheres/oorexx_cornerman_product_sphere_v0.3/packs/cornerman-product/articles/cpd.moveprovider.json",
+   "sha256": "1cb88f18df7fd4309d95fae8ab54f37c2d2d6244633747e1d47566f3776074af"
+  },
+  {
+   "artifact": "spheres/oorexx_cornerman_gopher_sphere_v0.1-dev22/packs/cornerman/articles/cornerman.policy.json",
+   "sha256": "df5d81a0db2e56c4b63816028c4c3a7852e9ddbb58b30e8b6de4d4f4cbcae400"
+  },
+  {
+   "artifact": "autobuild/receipts/20261219T121923Z-CLAUDE-cornerman-teach-client-dev1-d9d0b4.json",
+   "sha256": "ef355ea9e67d3e56f0f6b3f1466fd1bba56840575bc7d2a65cbaf7d6979384ec"
+  },
+  {
+   "artifact": "autobuild/receipts/20261219T163520Z-CLAUDE-cornerman-teach-client-dev6-16e1ef.json",
+   "sha256": "2233feddad0b69f781f6436c9a6d08295392400038ef798a1bd6b93940bd3ce7"
+  }
+ ],
+ "related": [
+  "ct.lessons",
+  "ct.capture",
+  "ct.terminal",
+  "ct.client",
+  "ct.policy",
+  "ct.tests",
+  "ct.decisions",
+  "ct.dev1",
+  "ct.speech",
+  "ct.offline",
+  "ct.builds",
+  "ct.server",
+  "ct.interface"
+ ]
+}
