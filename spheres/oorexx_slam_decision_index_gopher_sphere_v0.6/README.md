@@ -1,0 +1,41 @@
+# SLAM decision engine sphere (slam-decision-index v0.6)
+
+Architecture: Tom Dyer. Code (oorexx_slam_decision v0.1 to v0.6): Claude (Opus 5.5). Capability gate idea: Gemini. C++ evaluator under test: ChatGPT. Question sets: ChatGPT and Gemini.
+Sphere written by Claude (Opus 5.5), 2026-12-20; v0.2 2026-12-21 adds NVIDIA Nemotron 3.5 Decision as the GPU reference; v0.3 2026-12-21 adds results, concurrency and the API door decision; v0.4 2026-12-21 brings it up to package v0.4; v0.5 2026-12-21 adds the virtual computer and the shell sectors; v0.6 2026-12-21 adds request routing with the capability gate.
+
+This sphere records the plan and evidence for SLAM as a typed decision engine:
+a state and typed questions in, one answer per question with a probability for
+every option out, plus a separate HANG_ON flag. Two targets:
+
+- the Decision Index 0.4 board (open reproductions of TypeSafe's Jev);
+- document triage: "customer unhappy", "problem urgent", over 1500 documents
+  with 500 selected and 15 questions each.
+
+v0.3 records the first build: oorexx_slam_decision v0.1, 88/88 on the board's Home appliance test rows (`slam-decision-index.results`).
+
+v0.4 documents package v0.4: the scorecard against Nemotron-3.5-Decision-8B on board rows (`slam-decision-index.scorecard`),
+the test protocol (`.protocol`), sector dispatch by model name (`.sectors`), the engineering sector (`.engineering`),
+the door and cost evidence (`.door`) and known issues (`.issues`).
+
+v0.5 documents package v0.5: the virtual computer (`.virtualbash`), the shell sectors (`.shell`) and the real package data behind the virtual package managers (`.packages`).
+v0.6 documents package v0.6: request routing with the capability gate (`.gate`), answering NVIDIA's routing cookbook call in its own shape.
+
+Start with `slam-decision-index.start`, then `slam-decision-index.gap` and
+`slam-decision-index.plan`. Requests go to Rasen Falcon lane `slam-decision-index`.
+
+`SOURCE_MANIFEST.json` pins every source an article cites: the board snapshot
+(index.json, SHA-256), the public kit at a fixed commit, and the SLAM family
+spheres it builds on.
+
+Structure:
+- `packs/slam-decision-index`: the sphere, its access policy, 22 articles and a continuity corpus;
+- `profiles/slam-decision-index.json`;
+- `SOURCE_MANIFEST.json`;
+- `tests/test_sphere.rex`: structural check, no runtime or network;
+- `qualification/QUALIFICATION.md`.
+
+Test:
+
+```
+rexx tests/test_sphere.rex
+```

@@ -1,0 +1,35 @@
+{
+   "authority": "project-artifact",
+   "id": "slam-decision-index.issues",
+   "kind": "article",
+   "section": "plan",
+   "sphere": "slam-decision-index",
+   "version": "0.5",
+   "title": "Known issues and open work",
+   "summary": "What is not yet right, and what is waiting on others, so another chat does not rediscover it. Each item names the fix proposed or the party it waits on. Engineering held-out reading is untested until reworded sets arrive; the C++ sector waits on ChatGPT's next evaluator; the shell sectors wait on fresh held-out sets. Architecture: Tom Dyer. Code: Claude (Opus 5.5) unless named. Article written by Claude (Opus 5.5), 21 December 2026.",
+   "invariants": [
+      "Chess uses a 600 ms wall-clock guard; replace with a node budget so results do not depend on the machine.",
+      "The estate pitfall checker scopes names by method, not by internal procedure: a probable false positive on a loop variable (renamed to pass).",
+      "json.cls in ooRexx 5.3.0 decodes \\u00XX to one Latin-1 byte and leaves higher escapes undecoded; SLAM pre-passes text with JsonText~utf8. Log for ooRexx 6 (Unicode is planned for v6, Tom's release plan: 5.3 stability, 5.4 Java and WASM, v6 bridges and Unicode).",
+      "Engineering: reworded held-out sets requested from ChatGPT (REQ-00013619); absolute Celsius inputs to laws needing absolute temperature are not handled.",
+      "C++ (ChatGPT's evaluator, oorexx_slam_cpp): v0.2.2 qualify 41 match, 10 refused, 0 fail; 24 earlier cases all match; 12 fresh held-out 8 match, 0 differ, 4 refused (forward declarations, >>=, hex literals, C casts), sent as REQ-00013617. Wire in as slam-decision-cpp after the next version passes a fresh set.",
+      "GSM8K reader (GsmSkill.cls) is research, not packaged.",
+      "Shell: the virtual ls prints one name per line even to a terminal; find walks in name order, where real find follows directory order (bash leaves that unspecified).",
+      "Shell: Tumbleweed has no package catalogue yet; Ubuntu covers main only; file lists exist only where the RPM index gives them.",
+      "Shell question sets: 15 keys contradict real bash (REQ-00013623); fresh reworded held-out shell sets requested (REQ-00013619)."
+   ],
+   "provenance": [
+      {
+         "artifact": "packages/oorexx_slam_decision_v0.4/README.md",
+         "sha256": "116cd4d4825619e9604f182ef52793cca302e72bb3b6140be50a9be98cfa83de"
+      },
+      {
+         "artifact": "chatgpt:oorexx_slam_cpp_v0.2.2.zip",
+         "sha256": "dbc7a7fc4e80a232ca299e08faf3e973687a3ad924f012958b93e7ff3b23a0dc"
+      }
+   ],
+   "related": [
+      "slam-decision-index.scorecard",
+      "slam-decision-index.engineering"
+   ]
+}
