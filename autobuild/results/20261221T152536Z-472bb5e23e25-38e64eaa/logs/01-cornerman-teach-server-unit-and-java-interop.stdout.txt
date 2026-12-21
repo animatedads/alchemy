@@ -1,0 +1,120 @@
+== unit (SR01-SR08, PR01-PR04, TT06-TT09, TT20, TT32, TT33, TT35)
+crypto provider installed: foreign.openssl.crypto
+GUARD installed on 4 Teach packages
+PASS SR08a string escapes as the Java client writes them
+PASS SR08b keys sorted, whole numbers as longs, types kept
+PASS SR08c a string reads back to the same bytes
+PASS SR08d a fraction cannot be canonical (the client refuses it too)
+PASS PR01a no code without a signed-in account
+PASS PR01b a code is issued; only its hash is stored
+PASS PR02 device id is the first 16 hex of SHA-256 of the encoded key
+PASS PR01c a code is single use
+PASS PR01d a code expires after 10 minutes
+PASS PR03a token is 256 bits, stored only as its SHA-256
+PASS PR02b a key that is not an Ed25519 SPKI key is refused
+PASS SR06a a verified approval is sealed with a receipt
+PASS SR04 the same version twice: one lesson, the same answer (TT32)
+PASS SR01 a signature by another key is refused; nothing stored
+PASS SR02 a body that does not hash to its digest is refused
+PASS SR03 a token syncs only its own device's entries
+PASS SR05a a version on Cornerman's head is sealed
+PASS SR05b a version on a stale head is CONFLICT with the head; nothing stored
+PASS SR05c the first upload of a lesson is not a conflict whatever its local history
+PASS SR06b the journal is hash-chained
+PASS SR06c the journal holds no lesson text and no bare digest
+PASS SR06d a receipt is the hash of its journal line
+PASS SR06e lesson content is sealed at rest
+PASS BX01 a lesson box copied to another lesson fails its MAC
+PASS TT08 PURPOSE_FORBIDDEN quoting the policy line
+PASS TT08b a personal lesson is not under the company's policy
+PASS TT09a the app's token cannot use teach tools
+PASS TT09b the app has no route that lists lessons
+PASS PR04 no teach tool lists every lesson
+PASS FOR1 teach.for by url returns the site's sealed lessons, signed
+PASS FOR2 another site gets nothing
+PASS TT20 a lesson taught on host A is not returned for host B
+PASS SC01 an agent sees only its kinds and sites
+PASS SC02 another account's agent cannot read the lesson
+PASS INT1 interests by topic, with source url and as-of
+PASS TT06 a step not found marks NEEDS_RETEACH; steps are withheld, never guessed
+PASS TT06b teaching it again clears NEEDS_RETEACH
+PASS TT07a a proposal is not served
+PASS TT07b it is served once the user seals it
+PASS SR07a an erase signed by another key is refused
+PASS SR07b erase removes every version; the journal stays whole
+PASS SR07c an erase sent again is answered ERASED
+PASS PR03b a revoked device's token is refused (401: the entry stays queued on the device)
+PASS HT01 no token, no sync
+PASS HT02 bad JSON is 400
+PASS LG01 the run is logged through oorexx_logging; no token in the log
+unit_teach: 46 PASS, 0 FAIL
+GUARD refused 0
+== plugin (TP01-TP11): manifest hashes, then the surface with a context double
+crypto provider installed: foreign.openssl.crypto
+GUARD installed on 2 Teach packages
+2026-12-21T15:25:38 INFO  TEACHTOOL~teach : PASS CmTeachSurface.cls 9e91361570f8f0ec
+2026-12-21T15:25:38 INFO  TEACHTOOL~teach : PASS CmTeachMcp.cls 2cc20798cce978b1
+2026-12-21T15:25:38 INFO  TEACHTOOL~teach : PASS CmTeachStore.cls 5845e863e1baa1cd
+2026-12-21T15:25:38 INFO  TEACHTOOL~teach : PASS CmTeachJson.cls 5e6f91c503213d97
+GUARD refused 0
+crypto provider installed: foreign.openssl.crypto
+GUARD installed on 6 Teach packages
+PASS TP01a every contract 2.1 field is present; schema cornerman.plugin/1, id teach 
+PASS TP01b tool names teach.<verb>, no ticket on a tool, doors under /teach/ within the core's ceilings 
+PASS TP01c the manifest's sha256 for every loaded file matches the file
+PASS TP01d the seals entry pins the posted expectations by sha256
+PASS TP03a every tool has 2020-12 input and output schemas, objects, additionalProperties false
+PASS TP04 annotations: three READ idempotent, two WRITE not idempotent
+PASS TP02 16 manifest methods all exist and are PROTECTED on CmTeachSurface 
+PASS TP03b 6 good calls pass and 7 bad calls fail the input schemas
+PASS TP07a pairing through the surface's door
+PASS TP07b sync through the surface's door seals (SR01-SR08 run unchanged in unit_teach)
+PASS TP07c a refused sync through the surface answers as before
+PASS TP07d an unknown device token is 401 at the door (the entry stays queued on the device)
+PASS TP05a teach.for through the surface: by site, and terminal lessons only for their own host (TT20)
+PASS TP05b another tenant's caller gets NOT_FOUND
+PASS TP05c the client's scope (kinds and sites, G4 interim via context settings) narrows what it sees
+PASS TP05d NEEDS_RETEACH withholds the steps (TT06)
+PASS TP05e a proposal is not served (TT07)
+PASS TP05f the proposals panel lists it for the user
+PASS TP05g the user's seal (ticketed action) serves it; sealing twice is CONFLICT
+PASS TP03c 7 answers match their tools' output schemas
+PASS TP06 errors use only the core's codes, with code, plugin, retryable, detail, requestId:  NOT_FOUND INVALID_ARGUMENT INVALID_ARGUMENT NOT_FOUND CONFLICT
+PASS TP10 the store and the surface log through the context's logger cornerman.teach; no token or code in it
+PASS TP11 G1-G3 interim forms are declared in the manifest and are what the code does
+PASS TP08a export is a ZIP of UTF-8 JSON with every lesson, devices and journal, and nothing of another tenant
+PASS TP08b the export holds no token, token hash, lesson key, salt or master key
+PASS TP08c times in the export are RFC 3339 UTC
+KNOWN TP08d ZIP entry dates: oorexx_archive's ZipWriter writes 1980-01-01 00:00 for every entry; contract 5.4 asks for no 1980 zero dates; asked of the archive's owner
+PASS TP09 erase leaves nothing of the tenant (lessons, journal, devices, codes, agent tokens); the other tenant is untouched
+unit_plugin: 27 PASS, 0 FAIL, 1 KNOWN (not a pass)
+GUARD refused 0
+== interop with the Java client (SR08)
+  server: crypto provider installed: foreign.openssl.crypto
+  server: GUARD installed on 4 Teach packages
+2026-12-21T15:25:43.689585287Z INFO interop pair: paired as device 4d04cd8620e3cc9e, profile personal; token kept in pairing.json (owner only)
+PASS IN01 the client pairs with the ooRexx side; both compute the same device id; pairing.json is owner only
+PASS IN02 the token is not in the client's log
+2026-12-21T15:25:43.693914694Z WARN interop pair: refused by Cornerman: CODE_UNKNOWN
+PASS IN03 the code was single use
+2026-12-21T15:25:43.698973745Z INFO interop library: lesson lesson-351164658291433 captured, 3 steps
+2026-12-21T15:25:43.719425330Z INFO interop library: lesson lesson-351164658291433 version 3 approved on device and queued
+2026-12-21T15:25:43.786655915Z INFO interop sync: lesson-351164658291433 version 3 SEALED
+PASS SR08 a real approval (version 3, unicode, quotes, backslash, tab, newline, control and astral characters) is verified and sealed by ooRexx
+PASS TT32 the same version sent again is answered with the same receipt
+PASS SR02 a body changed after approval is refused
+PASS SV01 teach.for serves the lesson byte-exact, with an approval the client's own key verifies
+PASS TT09 the app's token cannot read lessons
+2026-12-21T15:25:43.876706599Z INFO interop library: lesson lesson-351164658291433 version 4 approved on device and queued
+2026-12-21T15:25:43.960659465Z INFO interop sync: lesson-351164658291433 version 4 SEALED
+PASS SR05a version 4, built on Cornerman's head, is sealed
+2026-12-21T15:25:43.975860613Z INFO interop pair: paired as device 89c897d0163cee22, profile personal; token kept in pairing.json (owner only)
+PASS TT33 a version on a stale head is CONFLICT naming Cornerman's head
+2026-12-21T15:25:44.035380887Z INFO interop library: lesson lesson-351164658291433 deleted; erase queued for Cornerman
+PASS SR07 deleting on the device erases the lesson on the ooRexx side
+2026-12-21T15:25:44.055280605Z INFO interop library: lesson lesson-351165016679771 captured, 3 steps
+2026-12-21T15:25:44.059223686Z INFO interop library: lesson lesson-351165016679771 version 1 approved on device and queued
+2026-12-21T15:25:44.077544949Z WARN interop sync: lesson-351165016679771 UNCERTAIN (HTTP 401); the same entry will be resent
+PASS HT01 with a wrong token the entry stays queued
+interop: 12 PASS, 0 FAIL
+ALL PASS
