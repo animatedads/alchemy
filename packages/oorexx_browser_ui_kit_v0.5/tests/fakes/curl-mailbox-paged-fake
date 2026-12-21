@@ -1,0 +1,34 @@
+#!/bin/sh
+# curl stand-in for a mailbox that pages (agent mailbox from 21 Dec 2026): list pages by afterId, bodies by offset.
+# Token must arrive on stdin.  Appends "TOOL<tab>body" to $MAILBOX_FAKE_LOG.
+# MAILBOX_FAKE_GET=fail makes project.request.get fail; MAILBOX_FAKE_STUCK=1 makes page 2 point back at REQ-P2.
+# Architecture: Tom Dyer.  Coding: Claude (Opus 5.5), 21 December 2026.
+D=$(dirname "$0")/mailbox-paged; M=$(dirname "$0")/mailbox; O=; BODY=
+for a in "$@"; do case "$a" in *Bearer*) echo "fake curl: token on the command line" >&2; exit 98 ;; esac; done
+while [ $# -gt 0 ]; do
+  case "$1" in
+    -o) O=$2; shift ;;
+    --data-binary) BODY=${2#@}; shift ;;
+    -H|-w|-X|--max-time) shift ;;
+  esac
+  shift
+done
+HDR=$(cat)
+case "$HDR" in "Authorization: Bearer faketoken") ;; *) cp "$M/denied.json" "$O"; printf 200; exit 0 ;; esac
+B=$(cat "$BODY")
+case "$B" in
+  *project.requests.list*)
+    case "$B" in
+      *'"afterId":"REQ-P2"'*) if [ -n "$MAILBOX_FAKE_STUCK" ]; then F=$D/page1.json; else F=$D/page2.json; fi ;;
+      *) F=$D/page1.json ;;
+    esac; T=list ;;
+  *project.request.get*)
+    T=get
+    if [ "$MAILBOX_FAKE_GET" = fail ]; then F=$D/getfail.json
+    else case "$B" in *'"offset":1,'*|*'"offset":1}'*) F=$D/get1.json ;; *) F=$D/get2.json ;; esac; fi ;;
+  *project.request.reply*) T=reply; F=$M/reply.json ;;
+  *project.request.mark_read*) T=read; F=$M/read.json ;;
+  *) echo "fake curl: unknown tool" >&2; exit 6 ;;
+esac
+[ -n "$MAILBOX_FAKE_LOG" ] && printf '%s\t%s\n' "$T" "$B" >> "$MAILBOX_FAKE_LOG"
+cp "$F" "$O"; printf 200
