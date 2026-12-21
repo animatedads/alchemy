@@ -1,0 +1,231 @@
+# Java uMI profile target: Java ME Embedded scope, bare-metal x86_64
+Architecture: Tom Dyer. Written by Muse (Muse Spark 1.3).
+
+Oracle Java ME Embedded reached x86 only as OS-hosted Linux/x86
+builds/previews and Windows/x86 SDK emulation; production ports
+were ARM with an OS/RTOS adaptation layer and closed binaries.
+This guest is the opposite shape: freestanding x86_64, no OS, no
+libc, boots in the qemu-umi slot under BIOS 4 (adopted
+2026-12-19; BIOS 3 is the frozen 2026-12-15 record), classes arrive in
+DOWN slots. Scope target is therefore the ME *API profile*, not
+the Oracle distribution.
+
+## In scope (CLDC/MEEP-shaped core)
+- java.lang: Object, String, StringBuffer/Builder, Math, wrappers,
+  Character, System (properties report CLDC-1.1 / MEEP-8.0 /
+  qemu-umi), Runtime, Thread/Runnable, Throwable hierarchy,
+  synchronized monitors
+- java.util: Vector, Hashtable, HashMap, ArrayList, Deque,
+  Iterator/Enumeration, Calendar/GregorianCalendar, Date, Random
+- java.io: PrintStream/Writer, ByteArray in/out, Data in/out
+  (writeInt/readInt/writeUTF/readUTF...), stream read/write/close
+- java.time: LocalDateTime/LocalDate/LocalTime basics
+- javax.microedition.midlet.MIDlet lifecycle stubs
+- Job-brought runtime classes (e.g. all 42 NetRexxR.jar classes)
+  executing as ordinary bytecode
+
+## Out of scope
+- AWT/Swing/LCDUI graphics, MMAPI media, PIM, Bluetooth, etc.
+- File system, sockets, processes: a uMI is networkless; I/O is
+  the DOWN/UP banks and serial. Connector-style APIs would map to
+  bank slots, not host devices.
+- Reflection beyond getMethod/invoke/newInstance, invokedynamic other
+  lambdas, stack traces (pending), JNI.
+
+## Measured (2026-12-15, TCG)
+Guest ELF ~60KB (dev1 was 11,244 B; growth is the java core +
+NetRexx-capable limits), 8MiB arena, 40MiB guest RAM template
+shared copy-on-write across the pool. ME test job (Random seeded,
+Vector, Hashtable, Data streams round-trip, getProperty) result
+12980 PASS 8/8; Thread/synchronized 2000 PASS 8/8; real NetRexx
+testdate PASS 8/8. KVM/PSS unconfirmed on this host.
+dev15: elapsed formatting fixed (StringBuffer.append(char[]) was
+treating the array as a String); testdate output now fully correct
+including time('E')/time('R'). String.format %s/%d/%f/%c added.
+dev16: job output captured into UP log (count=1, outlen, result||log;
+parent writes job.log), uncaught exceptions print method chain into
+the log, invokedynamic StringConcatFactory.makeConcatWithConstants
+(modern javac string concat) supported, CP tags 15-20 parsed.
+dev17: collections grow beyond 256 (doubling), HashMap put replaces
+and returns old, remove/containsKey/containsValue/set/add(index)/
+clear; reflection Class.forName/getMethod/Method.invoke/newInstance;
+Double.parseDouble/toString real.
+dev18: per-object monitors (was one global lock), Object.wait/
+notify/notifyAll on green threads; producer/consumer proof PASS 8/8.
+dev19: bank wait halts on local APIC timer (~1ms) instead of
+pause-spinning; IDT + IRQ handler with APIC EOI, APIC MMIO mapped.
+dev20: java.util.concurrent core on the green threads --
+AtomicInteger/AtomicLong/AtomicBoolean (get/set/getAndSet/
+compareAndSet/increment/addAndGet...), CountDownLatch (await parks
+the thread, countDown wakes all), Semaphore (acquire parks,
+tryAcquire/release/availablePermits), Executors.newFixedThreadPool/
+newSingleThreadExecutor/newCachedThreadPool with real worker threads
+and a 32-deep task queue, ExecutorService.submit(Runnable/Callable)/
+execute/shutdown/awaitTermination, Future.get/isDone. Proof job:
+pool of 2, two tasks x 1000 AtomicInteger increments, latch await,
+Callable Future 42, semaphore acquire/tryAcquire/release, long
+constants -- result 2045 PASS 8/8. Also fixed: 64-bit long/double
+constant-pool entries were truncated to 32 bits (ldc2_w), and
+lconst_0/lconst_1 were swapped. Limits: Future.get does not rethrow
+task exceptions as ExecutionException; awaitTermination timeout not
+modelled; cached pool is 4 workers; queue 32; green threads on one
+vCPU interleave, not parallel. Regressions PASS 8/8: real NetRexx
+testdate, ME test 12980, producer/consumer 42, Thread/synchronized
+2000; serial suite exit 33; template sha256 unchanged.
+dev21: Arrays.sort/binarySearch, StringBuilder insert/delete/
+replace/reverse real, LinkedBlockingQueue put/take/poll/peek,
+java.util.Timer schedule on green thread. Proof 167 PASS 8/8.
+dev22: invokedynamic LambdaMetafactory -- capturing lambdas and
+method references via bootstrap impl MethodHandle; lambda object
+carries impl class/method/descriptor + captured args, SAM call
+dispatches to impl. Proof captured 40 + 2 = 42 PASS 8/8.
+dev23: java.util.stream on the dev22 lambdas -- IntStream/LongStream/
+Stream range/rangeClosed/of/empty/concat/iterate(capped 32, eager),
+filter/map/mapToObj/mapToInt/peek/limit/skip/distinct/sorted,
+sum/count/toArray/reduce/forEach/anyMatch/allMatch/noneMatch/
+findFirst/min/max/average, Arrays.stream, Collection.stream,
+Optional/OptionalInt/Long/Double (of/empty/isPresent/get/orElse/
+orElseGet/ifPresent/map/filter). Streams are eager materialised
+arrays, not lazy pipelines; parallel() is sequential. Proof job:
+rangeClosed filter even map square sum 220 + range map reduce 15 +
+Arrays.stream distinct sorted limit sum 3 + Stream.of strings filter
+count 2 + findFirst orElse 6 + forEach into captured AtomicInteger 4
++ anyMatch 1 = 251 PASS 8/8. Regressions PASS 8/8: lambda 42,
+concurrent 2045, ME 12980, real NetRexx testdate; serial exit 33;
+template sha256 unchanged.
+dev24: Collectors toList/toSet/joining/counting/summingInt/
+averagingInt/groupingBy/toMap via Stream.collect; regex engine
+(. * + ? [..] [^..] ^ $ \d \w \s) behind Pattern/Matcher and
+String.matches/replaceAll/replaceFirst/split. Proof 25 PASS 8/8.
+dev25: regex capture groups (group(n)/groupCount/start(n)/end(n)),
+alternation, {n} {n,} {n,m} quantifiers, non-capturing groups;
+java/util/List/Set/Collection/Map interface dispatch to collections.
+Proof 20 PASS 8/8.
+dev26: wrapper objects are real objects (valueOf/<init> store value,
+intValue/equals/compareTo/toString unwrap); reflect/Field
+get/set/getInt/setInt on instance and static fields; Throwable
+message stored, getMessage returns it. Proof 59 PASS 8/8.
+dev27: java.math.BigInteger (base-1e9 limbs, add/sub/mul/divide/
+mod/pow/gcd/compareTo/toString, String constructor) and
+java.nio.ByteBuffer (allocate/put/get/putInt/getInt/putLong/
+getLong/flip/clear/position/limit/remaining). Proof 55 PASS 8/8.
+dev28: java.math.BigDecimal on BigInteger (String/double/long
+constructors, valueOf, add/subtract/multiply/divide with scale,
+setScale, compareTo/equals, movePoint, stripTrailingZeros,
+int/doubleValue, toString). Also bank-wait race fix: sequence word
+must match frame gen/inv before dispatch (Claude REQ-00011989,
+partial byte-wise poke read). Proof 18 PASS 8/8.
+dev29: javax.microedition.rms RecordStore/RecordEnumeration
+(open/add/get/set/delete/enumerate, in-guest registry) and
+javax.microedition.io Connector (open by URL, in-guest buffer,
+openDataInput/OutputStream). Proof 50 PASS 8/8.
+dev30: java.time fuller subset (LocalDate/Time/DateTime of/parse/
+now, plus/minus days-weeks-months-years-hours-minutes-seconds,
+isBefore/isAfter/isEqual/compareTo, getDayOfWeek/getMonth,
+isLeapYear/lengthOfMonth/Year, toLocalDate/Time, atTime/atDate),
+Instant, Duration/Period between, DateTimeFormatter ofPattern
+(y/M/d/H/m/s runs, quoted literals). Proof 40 PASS 8/8.
+dev31: java.security.MessageDigest SHA-256 (getInstance/update/
+digest/reset; MD5/SHA-1 added dev32), java.util.Base64
+encoder/decoder, java.util.UUID (random/fromString/toString/
+version), java.util.zip CRC32/Adler32. Proof 309 PASS 8/8
+(SHA-256("abc") first byte 0xba, CRC32 check value low byte 0x26).
+dev32: MessageDigest MD5 and SHA-1 distinguished by algorithm name
+(SHA-256 default), javax.crypto.Mac HmacSHA256 with SecretKeySpec,
+java.security.SecureRandom (TSC-seeded xorshift, not a CSPRNG).
+new of javax/* classes allocates natively. Proof 628 PASS 8/8
+(MD5/SHA-1("abc") and HMAC check values).
+dev34: SecureRandom refuses (NoSuchAlgorithmException) when RDRAND
+unavailable; TSC fallback is ordinary randomness only (UUID/Random),
+never presented as secure entropy. Refusal path untested (host has
+RDRAND); PASS path verified 8/8.
+dev35: SecureRandom refusal path qualified, and a bypass closed.
+dev34 refused in <init> but getInstance shared the Mac branch and
+succeeded without RDRAND -- measured with bank-pool-dev35.rex pinning
+-cpu qemu64,+rdrand / qemu64,-rdrand (only that flag differs):
+dev34 proof 53 with RDRAND, 54 without (constructor refused,
+getInstance succeeded, UUID/Random fine). dev35 gives SecureRandom
+its own branch: <init>, getInstance and generateSeed all require
+RDRAND and raise NoSuchAlgorithmException without it; every next*
+draws fresh RDRAND (no xorshift-from-one-seed); an uninitialised
+instance refuses at next*; setSeed only supplements an already-secure
+instance; getAlgorithm reports "RDRAND". Proof bits: 1 ctor ok,
+2 ctor refused, 4 getInstance ok, 8 getInstance refused,
+16 UUID v4, 32 Random in range -- 53 with RDRAND, 58 without,
+PASS 8/8 both ways (TCG, qemu-umi + BIOS 3). Regressions PASS 8/8:
+dev34 digest/HMAC proof 628, real NetRexx testdate (realnetrexx
+parent). Limits: RDRAND is the only approved entropy source -- no
+RDSEED, no reseeding policy beyond fresh draw per call, algorithm
+names other than the default are accepted and all mean RDRAND;
+KVM untested on this host.
+dev36: freestanding memset/memcpy/memmove/memcmp/strlen provided in
+jvm.c. Autobuild dev33+dev35 FAIL: host gcc emits memset/memcpy calls
+for loop idioms despite -fno-builtin; local gcc does not. Verified
+with -ftree-loop-distribute-patterns: no undefined memory functions.
+dev37: UMIOUT01 export count = records actually written (0 with no
+OUTPUT slots; Claude REQ-00012079, log stays in stdout). String
+jobs: non-class input slot (or arg field) passed to a method taking
+an object argument, String result written as result text (Rows proof
+"25 1037" PASS 8/8). JString bound 1023 bytes, so large CustomerFile
+rows need a larger string representation; typed CRXARG02-style frames
+not yet implemented.
+dev39: qualification fix only, guest code unchanged from dev37.
+Autobuild dev37 FAIL (run 20261218T125347Z, 4.3s): host gcc rebuilt
+guest.elf as 3593e0cf... vs locally recorded 4317bc18..., and the
+commissioning test exact-hash gate stopped before BIOS/waves. The
+-fno-tree-loop-distribute-patterns pin was present; host codegen
+still differs. Dev38 reports the rebuilt hash instead of gating on
+it, gates on no undefined symbols, and keeps the BIOS 3 hash and
+bank-wave gates. Reproducibility claim narrowed accordingly: same
+source and behaviour, not byte-identical guest across gcc versions.
+
+## dev39 (2026-12-19)
+
+Guest unchanged. Dev38 Autobuild FAIL run 20261219T121108Z-2377972b3dd5-38896f30: guest rebuild passed (3593e0cf, reported), then BIOS rebuild 60e2b9f2 differed from recorded BIOS 3 724353a4 and the exact-hash gate stopped it before waves. Assembly-only was not toolchain-proof either. Dev39 reports both hashes and gates on rebuild success, no undefined guest symbols, and bank waves.
+
+## dev40 (2026-12-19)
+
+Guest unchanged. Takes Claude REQ-00013223: waves run on the published
+BIOS 3 binary (packages/umi_abi2_witness_v0.1-dev4/bios/umi-bios.bin),
+gated on pin 724353a4..., rebuild hash reported only. Outside a repo
+checkout the test says so and uses the rebuild.
+
+## dev41 (2026-12-19)
+
+Guest unchanged. Tom adopted BIOS 4. Commissioning BIOS source is
+BIOS 4 (SVR + LINT0 ExtINT, Claude REQ-00012089; IRQ witness PASS
+TCG 6/6 and KVM relayed, Java waves PASS TCG and KVM). Test prefers
+a published BIOS 4 binary gated on pin a3cf30db... once witness or
+bundles carry it; until then waves run on the rebuild, hash reported.
+
+## dev42 (2026-12-20)
+
+Larger strings, still a fixed bound: JString capacity 8191 bytes (was
+1023), so a CustomerFile-sized row fits. Fixed capacity, not
+variable-length, because String/StringBuilder <init> and append mutate
+the allocation in place. Exceeding the bound now fails loud (guest
+finish 17, "JString bound exceeded") instead of truncating silently at
+the bank edge or, for concat of two near-bound strings, writing past
+the old 1024-byte data. Bank string input/result, concat (both paths),
+substring, StringBuilder append/insert/replace, replaceAll, split,
+format, joining and invokedynamic concat all use the new bound.
+Proof: Rows.compute takes a 5000-byte row in a DOWN slot, checks
+length, charAt(4999), substring+concat round-trip equals, and
+StringBuilder append to 5001, returns the row whole; waves PASS 8/8
+locally under qemu-umi TCG + BIOS 4 rebuild (pin a3cf30db...).
+Limits, plainly: bound is still 8191, not unbounded; regex pattern
+still truncates at 511, format %s at 60 chars, split at 64 parts;
+stream buffers stay 4096 entries and writeUTF/toString now fail loud
+past them rather than overflow; each JString allocation is now ~8 KiB
+of the 8 MiB arena, so string-heavy jobs GC sooner. KVM not rerun for
+dev42; typed CRXARG02-style frames still not implemented. Also carries
+the dev41 doc fix (BIOS 4 in the header) that missed publication when
+the original dev41 submission landed first.
+Audit find, same increment: removing build.sh's
+-fno-tree-loop-distribute-patterns pin (-O3 alt build) turned
+memset/strlen into self-calls, and dev42's 8 KiB allocations make
+alloc's zeroing emit a real memset call, so the recursion became
+reachable (dev41 alt build passed only because memset was never
+called). The five freestanding memory functions now carry
+optimize("no-tree-loop-distribute-patterns") themselves; normal and
+alt builds both PASS waves 8/8, guest hashes differ as expected.
