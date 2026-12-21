@@ -1,0 +1,29 @@
+{
+ "id": "ct.decisions",
+ "kind": "article",
+ "sphere": "cornerman-teach",
+ "section": "limits",
+ "version": "0.5",
+ "title": "Decided, open and superseded (as of 19 Dec 2026 16:52)",
+ "authority": "decisions Tom Dyer (19 Dec 2026: 11:15 REQ-00013085; 11:58 REQ-00013113; 13:41 REQ-00013133; 14:20 REQ-00013211); written by Claude (Opus 5.5), lane cornerman-teach",
+ "summary": "Decided by Tom Dyer, 19 Dec 2026: C1 pure Java client app; C2 teach window over the DevTools protocol with a dedicated teaching profile, no extension in v0.1; C3 Windows shells PowerShell, then cmd, then WSL (11:15). TT01-TT27 sealed; D5 Claude builds, in this chat; S1 Vosk for speech-to-text (11:58). Offline lessons (addendum D) with TT28-TT36 sealed; O1 the library is encrypted at rest (AES-256-GCM; key DPAPI-wrapped on Windows, owner-only file on Linux); O2 work lessons are not exported for local agents until Cornerman seals them, personal ones once approved on the device (13:41). Tom's machine (14:20): Chrome is the Flatpak com.google.Chrome; installing a distribution Chromium would break his Qt 6, so the client drives Flatpak browsers (flatpak run --filesystem=PROFILE APP, the teaching profile only). Open: D4 the app free as an acquisition route or a paid Cornerman feature; T3 the client is a user-side tool outside Cornerman's no-shell rule (assumed). Built as recommended: D2 free text not kept by default; T4 terminal output not kept by default. Superseded: D1, D3, T1 (pty4j), T2 stands: bash first on Linux, NewShell later. Next: the Cornerman side (pairing command, receive and seal synced lessons under cornerman.teach.sync/1, teach.* MCP tools, TT06-TT09, TT20). Not done: Windows not run; cmd and WSL.",
+ "invariants": [
+  "Only Tom Dyer decides; a recommendation here is not a decision until he says so.",
+  "NOT RUN is never a pass."
+ ],
+ "provenance": [
+  {
+   "artifact": "spheres/oorexx_cornerman_gopher_sphere_v0.1-dev22/packs/cornerman/articles/cornerman.policy.json",
+   "sha256": "df5d81a0db2e56c4b63816028c4c3a7852e9ddbb58b30e8b6de4d4f4cbcae400"
+  }
+ ],
+ "related": [
+  "ct.start",
+  "ct.client",
+  "ct.capture",
+  "ct.terminal",
+  "ct.dev1",
+  "ct.offline",
+  "ct.builds"
+ ]
+}
