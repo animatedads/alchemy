@@ -1,0 +1,15 @@
+{
+  "schema": "alchemy.event.continuation.package/1",
+  "component": "alchemy_event_continuation",
+  "version": "0.1-dev11",
+  "authority": "ooRexx",
+  "depends": [
+    "oorexx_event_runtime_v0.1-dev1",
+    "oorexx_https_server",
+    "oorexxwasm Web pages runtime (matching release)",
+    "oorexx_crypto_v0.8.7 (required: journal and evidence SHA-256 via crypto class)"
+  ],
+  "entrypoint": "src/host.rex",
+  "test": "run_tests.sh",
+  "qualification": "dev8 native PASS; dev9 FAIL (RESULT clobber in evidence publisher); dev10 candidate submitted 21 Dec 2026; dev11 candidate pending Autobuilder; real mailbox and browser NOT_RUN"
+}

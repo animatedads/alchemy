@@ -1,0 +1,32 @@
+{
+  "kind": "article",
+  "id": "evc.current",
+  "version": "0.6",
+  "sphere": "event-continuation",
+  "title": "Current source and authority",
+  "summary": "Dev8 native PASS is the accepted baseline. Dev9 failed autobuild (RESULT clobber in the evidence publisher). Dev10 fixes that and adds a journal integrity hash chain and unread-result escalation. Dev11 delegates journal SHA-256 to the estate crypto class and makes every test assert fatal. Real Rasen and browser qualification remain open.",
+  "authority": "project-artifact",
+  "invariants": [
+    "Dev11 requires its own PASS receipt; dev9 has none.",
+    "The evidence digest and journal chain authenticate no sender by themselves.",
+    "The demo sink does not publish to Rasen.",
+    "Escalation is journalled by the core; acting on it is the caller's authority."
+  ],
+  "provenance": [
+    {
+      "artifact": "animatedads/alchemy",
+      "member": "autobuild/receipts/20261212T100437Z-CHATGPT-event-continuation-dev8-780efd41.json",
+      "claim": "dev8 native PASS baseline"
+    },
+    {
+      "artifact": "alchemy_event_continuation_v0.1-dev9",
+      "member": "tests/test_evidence.rex",
+      "claim": "candidate evidence and lease regression"
+    },
+    {
+      "artifact": "alchemy_event_continuation_v0.1-dev11",
+      "member": "README.md",
+      "claim": "dev10 fixes and escalation; dev11 crypto-class journal digest; candidate pending autobuild"
+    }
+  ]
+}
