@@ -1,0 +1,12 @@
+EXPECT ok       SERVING BOSTON.P1 ANY
+EXPECT ok       DUPLICATE BOSTON.P1 request r9
+EXPECT ok       KILL SITE
+EXPECT ok       RECOVERED BOSTON
+EXPECT ok       PASS BOSTON ANY service: 32 requests answered in order
+EXPECT-NOT ok   FAIL
+EXPECT-NOT ok   COMMIT REFUSED
+EXPECT-NOT ok   UNCERTAIN BOSTON
+EXPECT-NOT ok   SECURITY refused
+EXPECT-NOT ok   JOB ERROR (default)
+PASS grid service readings: 1 recovered reply(s), each the id read_story gives
+PASS grid service (SVC.BOSTON: 32 requests through a kill and a site destroyed; replies and state equal the reference and read_story)
