@@ -1,0 +1,28 @@
+PASS 34 supplied files match SHA256SUMS.txt
+PASS test_http_util
+PASS bounded accepted-connection FIFO capacity=4 highWater=4 rejected=1
+PASS memory-BIO config requires one native TLS lane
+PASS serialized TLS native lane count=1 maxConcurrent=1 calls=32
+TLS_PROVIDER /lib64/glibc-hwcaps/x86-64-v3/libssl.so.3.5.3
+TLS_OPTIONS 1074921472
+THREADING thread-safe
+FOREIGN_RUNTIME 0.22.6 DISPATCHER libffi.so.8 MAX_ARITY 0 POLICY min-proto-control
+PASS tls context probe
+PASS ooRexx API, TLS context, and provider-threading probes
+PASS memory-BIO TLS pump keeps network I/O in RxSock
+PASS retryable OpenSSL handshake states locked
+PASS serialized memory-BIO native TLS boundary locked
+PASS bounded pre-TLS connection admission and fast-abort cleanup locked
+PASS runtime dispatcher, provider/native threading policies, TLS policy, and generation observability
+PASS TLS HTTP/1.1 health route
+PASS binary-exact TLS body path
+PASS multi-record memory-BIO body and 100-continue path
+PASS HEAD semantics
+PASS exact routing and 405
+PASS anti-smuggling framing rules
+PASS Host requirement
+PASS keep-alive and pipelined carry-over
+PASS TLS 1.2 and TLS 1.3
+PASS positive traffic leaves server error log clean
+PASS TLS 1.0/1.1 floor
+PASS 16 concurrent HTTPS clients
