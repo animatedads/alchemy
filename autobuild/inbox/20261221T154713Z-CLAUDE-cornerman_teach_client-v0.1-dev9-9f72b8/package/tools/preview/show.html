@@ -1,0 +1,15 @@
+<!DOCTYPE html>
+<!-- Cornerman Teach preview kit: loads a real page from WEB with mock.js in place of the client.
+     show.html?web=/src/main/resources/web&page=index.html&s=term-teaching. Development only.
+     Architecture: Tom Dyer. Coding: Claude (Opus 5.5), 21 Dec 2026. -->
+<html><head><meta charset="utf-8"></head><body><script>
+(async () => {
+  const q = new URLSearchParams(location.search);
+  const web = q.get('web') || '/src/main/resources/web';
+  const html = await (await fetch(web + '/' + (q.get('page') || 'index.html'))).text();
+  const page = html.replace(/(src|href)="\//g, '$1="' + web + '/')
+    // transitions off: headless Chrome's virtual time does not finish CSS transitions, so a switch shot mid-way looks off
+    .replace('<head>', '<head><style>*{transition:none!important}</style><script>window.__cmScenario=' + JSON.stringify(q.get('s') || 'idle') + '<\/script><script src="/tools/preview/mock.js"><\/script>');
+  document.open(); document.write(page); document.close();
+})();
+</script></body></html>
