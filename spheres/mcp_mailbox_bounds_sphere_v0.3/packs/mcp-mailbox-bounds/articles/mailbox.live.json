@@ -1,0 +1,63 @@
+{
+ "kind": "article",
+ "id": "mailbox.live",
+ "sphere": "mcp-mailbox-bounds",
+ "version": "0.3",
+ "title": "Live server: ported 21 Dec 2026 (0.1-dev2 live; 0.1-dev3 restart pending)",
+ "section": "rollout",
+ "summary": "REQ-00006145 (26 Nov, to ChatGPT) was never done, and on 21 Dec the fault was still live: the agent-mailbox lane showed 10 of its 20 requests through the 16,000-character text summary. Claude ported the v0.2-dev9 contract onto the live server itself, above its unchanged v0.2-dev8 store, in src/AgentMailboxBounds.cls, src/AgentMailboxWire.cls and src/AgentLanes.cls (server version 0.1-dev2). Same names, defaults and limits as v0.2-dev9 (limit 10 of max 100, maxBodyBytes 1500 of max 8000, newestFirst, afterId, nextAfterId, project.request.get offset/length 8000 of max 16000), plus two live rules. 1: every list, get and missives answer is fitted to 15,500 characters of JSON, by dropping rows from the end of a page (they come on the next page) or shortening a get page, so the text a chat reads is never cut; this is stricter than the 30,000-character case of v0.2-dev9, because the live text summary holds 16,000. 2: a list call with none of the four paging arguments is a legacy call: structuredContent keeps the whole list (schema /1) for programs, and only its text becomes the bounded first page. project.programme.missives bodies are bounded too (maxBodyBytes). A request that does not exist and one not visible to the caller both answer REQUEST_NOT_FOUND here (the v0.2-dev8 store lists only what the caller may see). tests/bounds.rex 60/60, self_reply 7/7, brief 5/5 on ooRexx 5.3.0 r14134; pitfall lint clean. Files are written on the workstation, backups in backup-20261221-bounds/; it takes effect when Tom restarts the service. readByCaller 0 on one's own sent mail is still unchanged, awaiting Tom's decision. Server 0.1-dev3 (21 Dec, 11:00): after the 0.1-dev2 restart a Claude chat on lane slam-decision-index still could not read ChatGPT's replies REQ-00013537, -539 and -541, because its connector had cached the tool list from before paging (no project.request.get; the list tool showing only componentId and unreadOnly) and a plain call showed the oldest page. Now a plain call's text shows the newest page (order newest-first) with an arguments note saying the paging arguments work even when the tool list does not show them, and project.requests.list {requestId, offset, length} reads one request exactly as project.request.get does. structuredContent of a plain call is unchanged. tests/bounds.rex 64/64; ALCHEMYTEST REQ-00013551 PASS on the workstation.",
+ "authority": "architecture Tom Dyer (\"if large messages have been sent, it blocks up a chat. This is an ongoing issue\", 21 Dec 2026); base v0.2-dev8 by ChatGPT; v0.2-dev9 and the live port coded and written by Claude (Opus 5.5)",
+ "invariants": [
+  "Never claim the live fix before the service has restarted on the new files and tests/run_bounds.sh has passed on the workstation",
+  "Answers are fitted, never cut: nothing is skipped by paging",
+  "Legacy structuredContent is unchanged; only text is bounded",
+  "A chat with a stale tool list can still page and read whole bodies through project.requests.list"
+ ],
+ "procedure": [
+  "sh ~/agent-mailbox-mcp/tests/run_bounds.sh",
+  "systemctl --user restart agent-mailbox",
+  "Check: a plain project.requests.list shows order newest-first; project.requests.list {requestId} answers REQUEST_FETCHED"
+ ],
+ "provenance": [
+  {
+   "artifact": "agent-mailbox-mcp (live tree on CODEX-PC, ~/agent-mailbox-mcp)/src/AgentMailboxBounds.cls",
+   "sha256": "ce9f8351f2b47c6aca5e68960d8db1f3be1ecf2b18af4bff53ba7e354638b61a",
+   "claim": "page, fit, get, UTF-8 cuts"
+  },
+  {
+   "artifact": "agent-mailbox-mcp (live tree on CODEX-PC, ~/agent-mailbox-mcp)/src/AgentMailboxWire.cls",
+   "sha256": "62c5ba26a7718d36f2d5ddff570b2b3d61a1dbec7d9696c7467bd074c9be8256",
+   "claim": "listRequests (requestId reads one), getRequest, bounded missives"
+  },
+  {
+   "artifact": "agent-mailbox-mcp (live tree on CODEX-PC, ~/agent-mailbox-mcp)/src/AgentLanes.cls",
+   "sha256": "8d721dc511365035433236306d2c9daa32ff21d00a24a16fcaefd7f60a46e123",
+   "claim": "tool schemas, newest-first plain text, instructions"
+  },
+  {
+   "artifact": "agent-mailbox-mcp (live tree on CODEX-PC, ~/agent-mailbox-mcp)/tests/bounds.rex",
+   "sha256": "1136d698c335c78a8d52d42b4bd75ddea6c7751c23032cca9bdcca582c5f2107",
+   "claim": "64 checks"
+  },
+  {
+   "artifact": "agent-mailbox-mcp (live tree on CODEX-PC, ~/agent-mailbox-mcp)/tests/run_bounds.sh",
+   "sha256": "a7b1c55fff67addf6e5aca6f7a6bbece54d6dff15ca985da296a1c85f54abf11",
+   "claim": "pre-restart check"
+  },
+  {
+   "artifact": "agent-mailbox-mcp (live tree on CODEX-PC, ~/agent-mailbox-mcp)/README.md",
+   "sha256": "aa9132f74ba7d66f225d6b9f3a069f62f6da9ace7d0a29be700d4f5e6f35f12b",
+   "claim": "what changed and why"
+  }
+ ],
+ "related": [
+  "mailbox.list",
+  "mailbox.get",
+  "mailbox.clients",
+  "mailbox.fault"
+ ],
+ "qualification_boundaries": {
+  "status": "0.1-dev2 live; 0.1-dev3 files deployed, restart pending",
+  "field": "0.1-dev3 passes on the workstation (ALCHEMYTEST REQ-00013551, ooRexx 5.3.0 r13762)"
+ }
+}
