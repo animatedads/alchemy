@@ -1,0 +1,33 @@
+{
+ "id": "cpl.mcp",
+ "kind": "article",
+ "sphere": "cornerman-plugins",
+ "section": "design",
+ "version": "0.4",
+ "title": "The MCP interface: one door, two protocol adapters, one catalogue",
+ "authority": "architecture Tom Dyer (21 Dec 2026); design detail and text Claude (Opus 5.5), Cornerman chat, lane sleeper-hold; design, no code yet; v0.1 seal list sealed on Tom's continue (21 Dec 15:05), v0.2-v0.4 delta DRAFT; Teach review G1-G4 answered in v0.4; Tom's answers 1-5 of 21 Dec 15:11-15:12 recorded",
+ "summary": "One MCP endpoint per node (cornerman.rasenfalcon.com/mcp and cornerman-sovereign.rasenfalcon.com/mcp), one OAuth resource and one grant per client as C8 built it; no per-plugin endpoints, the tool profile replaces them. MCP 2026-07-28 removed protocol sessions and the initialize handshake, requires server/discover, puts version and client capabilities in each request's _meta, adds ttlMs and cacheScope to lists and subscriptions/listen for change notices; many hosts still speak 2025-06-18 or 2025-11-25. So one engine with two front adapters: current (server/discover; Mcp-Method and Mcp-Name checked against the body, HeaderMismatch -32020; UnsupportedProtocolVersion -32022; tools/list in fixed order, cacheScope private; toolsListChanged when a caller's catalogue changes; resultType on every result) and earlier (initialize; the session id carries no authority, the bearer is checked every request). Both share catalogue, filter, validator and dispatcher. The core validates arguments against inputSchema before dispatch and answers input errors as tool execution errors. One error body {code, plugin, retryable, detail, requestId}, codes owned by the core: INVALID_ARGUMENT, NOT_ENTITLED, NOT_ENABLED, REFUSED_SCOPE, REFUSED_ZONE, NEEDS_WEB, CONFLICT, NOT_FOUND, RATE_LIMITED, PLUGIN_UNAVAILABLE, SUSPENDED, INTERRUPTED, SCRUB_FOUND (v0.4), INTERNAL. Results carry structuredContent and short text, UTF-8 NFC, RFC 3339 UTC times, as-of dates on volatile figures. Long tools answer a job handle (job.status, job.cancel), also offered as a task where the host negotiated io.modelcontextprotocol/tasks. cornerman.plugins lists the caller's plugins. For stdio-only hosts a small bridge, cornerman-bridge, proposed in Java to share the Teach client's HTTP and OAuth code, token file owner-only. Within a plugin major, tool meaning is stable; a breaking change is a new major and the old one stays listed as deprecated for a period Tom sets.",
+ "invariants": [
+  "Both protocol adapters reach the same catalogue and give the same structured results.",
+  "A plugin never sees arguments that fail its inputSchema.",
+  "Plugins may add error detail, never error codes."
+ ],
+ "provenance": [
+  {
+   "artifact": "spheres/oorexx_cornerman_plugins_sphere_v0.4/DESIGN.md",
+   "sha256": "40a7fdf472c7d1819ee5c95c1c1c52c5c369e700b65f55b48c2da7d45458de40"
+  },
+  {
+   "artifact": "spheres/oorexx_cornerman_gopher_sphere_v0.1-dev22/packs/cornerman/articles/cornerman.oauth.json",
+   "sha256": "781d0f84ffbd4d828674d7548c462ab1f2a6c72649e18b8f387efd01bafea9d4"
+  },
+  {
+   "artifact": "packages/oorexx_cornerman_v0.1-dev22/CornermanGateway.cls",
+   "sha256": "16a7193f05e7e07b95f494ad4b7b306b85e553929e8ef2982e37e71dbbe0e481"
+  }
+ ],
+ "related": [
+  "cpl.registry",
+  "cpl.hooks"
+ ]
+}

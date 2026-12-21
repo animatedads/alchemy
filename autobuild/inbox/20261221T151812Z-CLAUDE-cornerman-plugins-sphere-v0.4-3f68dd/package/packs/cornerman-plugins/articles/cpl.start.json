@@ -1,0 +1,39 @@
+{
+ "id": "cpl.start",
+ "kind": "article",
+ "sphere": "cornerman-plugins",
+ "section": "use",
+ "version": "0.4",
+ "title": "Start here: Cornerman channel plugins, the MCP interface and the Cornerman Console",
+ "authority": "architecture Tom Dyer (21 Dec 2026); design detail and text Claude (Opus 5.5), Cornerman chat, lane sleeper-hold; design, no code yet; v0.1 seal list sealed on Tom's continue (21 Dec 15:05), v0.2-v0.4 delta DRAFT; Teach review G1-G4 answered in v0.4; Tom's answers 1-5 of 21 Dec 15:11-15:12 recorded",
+ "summary": "Tom Dyer asked (21 Dec 2026, 07:57) for the UI that manages Cornerman's components to be designed as a Wire application, for a solid cross-platform MCP interface, and for a plugin architecture from the start, because he will keep adding channel products (Teach, moveprovider, the Task SLAM, free-coder, Record, billing and more). The design: a channel product is a plugin, a package oorexx_cornerman_<id> with a data manifest (cornerman.plugin.json), one surface class of PROTECTED methods, Wire definitions for its panels, sealed tests and a sphere; the core loads it when Tom's signed plugins.book lists it, with no edit to the core. Every plugin tool and action still runs gateway, dispatcher, sealed PermissionPolicy, Security Manager, one PROTECTED method. The Console is one Wire application whose shell the core owns and into which plugins contribute panels as Wire definitions, never renderer code. MCP is one door per node, one OAuth resource, a catalogue filtered per caller, two protocol adapters (MCP 2026-07-28 and the earlier 2025-06-18 and 2025-11-25). v0.2 adds the SLAM decision engine (Tom's direct assault on NVIDIA's decision models) as a channel product: POOL placement, offerings by model name, an API door on its own host, the shared native door, and request reading before routing (cpl.decision). The full text is DESIGN.md in this sphere's package. Articles: cpl.decision, cpl.contract, cpl.registry, cpl.console, cpl.mcp, cpl.hooks, cpl.first, cpl.seals, cpl.limits. Status: the v0.1 seal list (PL01-PL15, PM01-PM10, PC01-PC07) is sealed, approved by Tom's continue at 15:05 on 21 Dec 2026, sha256 39414ec19486c1e2934bd4f045b620a50ec596fc5975ce788110f46ec6cece67; the v0.2 delta (PL11 amended, PL16-PL18, PM11) is a DRAFT. Cornerman v0.1-dev22 is the current code.",
+ "invariants": [
+  "A seal list is sealed only when Tom approves it and its sha256 is on lane sleeper-hold before code.",
+  "Adding a channel product never requires editing the core's surfaces, gateway or policy source."
+ ],
+ "provenance": [
+  {
+   "artifact": "spheres/oorexx_cornerman_plugins_sphere_v0.4/DESIGN.md",
+   "sha256": "40a7fdf472c7d1819ee5c95c1c1c52c5c369e700b65f55b48c2da7d45458de40"
+  },
+  {
+   "artifact": "packages/oorexx_cornerman_v0.1-dev22/README.md",
+   "sha256": "61adf8dfd020ed0075719a3f0310af15f852694f0362db8a50c1a80212af37c6"
+  },
+  {
+   "artifact": "spheres/oorexx_cornerman_plugins_sphere_v0.1/DESIGN.md",
+   "sha256": "29c71552953fcae333621674cb2f78911a5d9ead2e4b6c6e452494230dcc4a49"
+  }
+ ],
+ "related": [
+  "cpl.decision",
+  "cpl.contract",
+  "cpl.registry",
+  "cpl.console",
+  "cpl.mcp",
+  "cpl.hooks",
+  "cpl.first",
+  "cpl.seals",
+  "cpl.limits"
+ ]
+}

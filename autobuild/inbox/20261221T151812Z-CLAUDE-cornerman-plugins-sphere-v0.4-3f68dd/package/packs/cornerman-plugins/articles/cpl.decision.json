@@ -1,0 +1,47 @@
+{
+ "id": "cpl.decision",
+ "kind": "article",
+ "sphere": "cornerman-plugins",
+ "section": "design",
+ "version": "0.4",
+ "title": "v0.2: the SLAM decision engine as a channel product; POOL, offerings, API door, native door, routing seam",
+ "authority": "architecture Tom Dyer (21 Dec 2026); design detail and text Claude (Opus 5.5), Cornerman chat, lane sleeper-hold; design, no code yet; v0.1 seal list sealed on Tom's continue (21 Dec 15:05), v0.2-v0.4 delta DRAFT; Teach review G1-G4 answered in v0.4; Tom's answers 1-5 of 21 Dec 15:11-15:12 recorded",
+ "summary": "Tom Dyer, 21 Dec 2026: the SLAM decision engine (lane slam-decision-index) is his direct assault on NVIDIA's decision models (Nemotron 3.5 Decision). His reasoning: running Nemotron 3.5 Decision has a minimum install cost he worked out at about 500 GBP a month, and LLM competitors charge per million queries; a series of sector SLAMs, some with emulated tools (a virtual bash, virtual Linux distributions), lets a very cheap SLAM answer promptly. The engine: typed decisions with probabilities, sector SLAMs chosen by model name, 200 to 500 resident agents on one box for the price of one GPU, offered through an LLM-style API as well as MCP. It becomes plugin decision, and four things are added to the contract. POOL placement: the decision lane measured that ooRexx runs one thread of Rexx at a time per process (unguarded threads give concurrency, not parallelism), so a POOL plugin runs one MI per core with unguarded threads inside; each request reaches exactly one MI; POOL is read-only. Offerings: the unit of entitlement and metering below a plugin; for decision, the sector models (slam-decision, -home, -tools, -causal, -python, -bash, -suse, -debian, -engineering, -physics, -materials, -electronics; -cpp and -warehouse UNAVAILABLE); not entitled NOT_ENTITLED, unknown INVALID_ARGUMENT (the broker's own rule), UNAVAILABLE PLUGIN_UNAVAILABLE. API door: a host Tom assigns in plugins.book, speaking /v1/systemone and the LLM-style front end, with customer API keys issued in the Console (shown once, kept as hash), never the MCP OAuth bearer; the engine is named as what it is, never as an LLM. Native door: Tom chose a Rust HTTPS, TLS and JSON layer with a thin C++ binding into Rexx objects, keep-alive and TLS resumption, because JSON in ooRexx dominated the runner's time and a handshake costs hundreds of decisions; v0.2 proposes Cornerman uses the same door for MCP, web and plugin doors, built once in the decision lane, so JSON parsing and inputSchema checks happen before any ooRexx method and the door holds no business state. Routing: the decision plugin exports decision.route@1, slam-decision-route reading a raw request into CmProviderRouter's work specification and pre-flighting it; CmProviderRouter (ChatGPT) stays the routing authority. Seal delta PL11 amended, PL16-PL19, PM11: DRAFT.",
+ "invariants": [
+  "A POOL plugin is read-only and each request reaches one MI.",
+  "An API door never accepts the MCP bearer, nor the MCP door an API key.",
+  "The decision engine is offered as what it is, never disguised as an LLM.",
+  "CmProviderRouter stays the routing authority; SLAM reads and pre-flights."
+ ],
+ "provenance": [
+  {
+   "artifact": "spheres/oorexx_cornerman_plugins_sphere_v0.4/DESIGN.md",
+   "sha256": "40a7fdf472c7d1819ee5c95c1c1c52c5c369e700b65f55b48c2da7d45458de40"
+  },
+  {
+   "artifact": "spheres/oorexx_slam_decision_index_gopher_sphere_v0.6/packs/slam-decision-index/articles/slam-decision-index.sectors.json",
+   "sha256": "094909e00ca7455d7e6b480bd46bb4b2e4dee64f7708de4456bd9f412f1dcdff"
+  },
+  {
+   "artifact": "spheres/oorexx_slam_decision_index_gopher_sphere_v0.6/packs/slam-decision-index/articles/slam-decision-index.door.json",
+   "sha256": "81045c2980eeb7b476c4c136693aa98e72dcefd0a28a24686ddef19999f8259c"
+  },
+  {
+   "artifact": "spheres/oorexx_slam_decision_index_gopher_sphere_v0.6/packs/slam-decision-index/articles/slam-decision-index.concurrency.json",
+   "sha256": "310d492e72f42bcc1834ea5e977907d8343e6a288de88e43f14ccb67ae806bf5"
+  },
+  {
+   "artifact": "spheres/oorexx_slam_decision_index_gopher_sphere_v0.6/packs/slam-decision-index/articles/slam-decision-index.gate.json",
+   "sha256": "93f4ec383c782c875f222f5061e3e8a6c24dedc321d57e0a22c3c077c5f953d5"
+  },
+  {
+   "artifact": "spheres/oorexx_slam_decision_index_gopher_sphere_v0.6/packs/slam-decision-index/articles/slam-decision-index.wire.json",
+   "sha256": "e36efac2ed6119ee6b92bb88df8c53944110c32ef5c85a2631db3c53bc2e72e3"
+  }
+ ],
+ "related": [
+  "cpl.contract",
+  "cpl.mcp",
+  "cpl.seals"
+ ]
+}

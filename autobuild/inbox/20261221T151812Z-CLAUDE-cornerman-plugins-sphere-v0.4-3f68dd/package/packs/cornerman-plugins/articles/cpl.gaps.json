@@ -1,0 +1,35 @@
+{
+ "id": "cpl.gaps",
+ "kind": "article",
+ "sphere": "cornerman-plugins",
+ "section": "design",
+ "version": "0.4",
+ "title": "v0.4: answers to the Teach review (REQ-00013641): indexes, sealing, inspect-only scrub, client settings",
+ "authority": "architecture Tom Dyer (21 Dec 2026); design detail and text Claude (Opus 5.5), Cornerman chat, lane sleeper-hold; design, no code yet; v0.1 seal list sealed on Tom's continue (21 Dec 15:05), v0.2-v0.4 delta DRAFT; Teach review G1-G4 answered in v0.4; Tom's answers 1-5 of 21 Dec 15:11-15:12 recorded",
+ "summary": "The Teach chat (lane cornerman-teach) read the sealed v0.1 contract against Teach v0.1-dev1 and found four gaps. G1 lookups before the tenant is known: a plugin keeps indexes (context index(name)) from a credential's SHA-256 to a subject; it writes an entry only from a tenant-bound call and the core stores the tenant beside it; a door declares auth INDEXED with the credential (bearer header or a named body field such as the pairing code) and the index; the core hashes, looks up and binds the call to that tenant, so a plugin never asserts a tenant and the core needs no knowledge of the credential format (the Teach client's 64-hex token is unchanged); indexes hold hashes only, residency NONE, one per node. G2 keys: the core encrypts ZONED stores at rest and offers context seal(label, plain) and unseal(label, box) under a per-plugin, per-tenant wrapping key held by the core through the Foreign Runtime provider; plugins hold no wrapping key; Teach's per-lesson keys stay Teach's inside sealed boxes, so erase by key destruction still works. G3 scrub: inbound mode REWRITE_BEFORE (unsigned content) or INSPECT_AFTER_VERIFY (signed or digested bodies): the plugin verifies, then context scrub(text) answers CLEAN or FOUND and never changes the text; FOUND refuses with SCRUB_FOUND, added to the core's error codes, and stores nothing. G4 finer scope: a manifest may declare clientSettings, a schema; the core keeps one settings object per tenant, OAuth client and plugin, edited from the Connections panel, passed as context clientSettings; Teach's agent tokens go. Draft seals PL20-PL23.",
+ "invariants": [
+  "A plugin never asserts the tenant of a call; the core binds it.",
+  "A plugin holds no wrapping key.",
+  "An inspect-mode scrub never changes the text.",
+  "One OAuth grant per client; finer scope is client settings, not another credential."
+ ],
+ "provenance": [
+  {
+   "artifact": "spheres/oorexx_cornerman_plugins_sphere_v0.4/DESIGN.md",
+   "sha256": "40a7fdf472c7d1819ee5c95c1c1c52c5c369e700b65f55b48c2da7d45458de40"
+  },
+  {
+   "artifact": "packages/oorexx_cornerman_teach_v0.1-dev1/INTEGRATION_REQUEST.md",
+   "sha256": "a9ae0332c1b2bc9b3cb8f006c62ec92bcf741680c5938d8edd06eed5c470545f"
+  },
+  {
+   "artifact": "packages/oorexx_cornerman_teach_v0.1-dev1/CmTeachMcp.cls",
+   "sha256": "000b60a8994aa6b5c8b35a493b843b0fb3f212df164b1c3f5cd1e35cdbdd025e"
+  }
+ ],
+ "related": [
+  "cpl.contract",
+  "cpl.seals",
+  "cpl.first"
+ ]
+}
