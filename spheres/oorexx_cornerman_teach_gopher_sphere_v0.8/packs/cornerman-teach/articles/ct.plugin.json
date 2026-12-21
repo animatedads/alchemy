@@ -1,0 +1,60 @@
+{
+ "id": "ct.plugin",
+ "kind": "article",
+ "sphere": "cornerman-teach",
+ "section": "use",
+ "version": "0.8",
+ "title": "Teach as a Cornerman plugin: dev2 (to the design) and dev3 (in the real core dev23), 21 Dec 2026",
+ "authority": "architecture Tom Dyer (plugin contract sealed 21 Dec 2026 15:05; \"continue\" 15:12); coding Claude (Opus 5.5); written by Claude (Opus 5.5), lane cornerman-teach",
+ "summary": "CURRENT, dev3 (Autobuild PASS, ...-03d557): Teach loads and runs in the real Cornerman core v0.1-dev23. tests/unit_core.rex stands the real service up as Cornerman's own battery does, admits Teach through a signed plugins.book and calls the tools through OAuth, the gateway and the Security Manager: TC01-TC09 (REQ-00013731) 9 PASS, plugin guard refusals 0; file mode unchanged (unit_teach 46, interop 12 with client 0.1-dev9). Fit to the real core: manifest in the core's shape (scopes map to USER or READONLY, package.main, data.stores, scalar-only schemas, requires.core >=0.1-dev23); CmTeachSurface subclasses CmPluginSurface; under the core, lessons and journal live only in the context's stores through CmTeachCtxSpace, as plain JSON because the core's export reads stores verbatim; teach.report takes results and teach.propose takes draft as one JSON text field; answers are plain data with numbers as text, each lesson carrying bodyJson (the sealed version as signed, whose SHA-256 is the lesson's sha256); lists past about 3000 values go out as summaries with truncated; Record events teach.sealed, teach.erased, teach.reteach. Not possible until the core has it: the pair, sync and erase routes and the actions (recorded, not wired in dev23), the INDEXED index (G1), core sealing (G2), scrub in INSPECT_AFTER_VERIFY mode (G3), client settings (G4); company policy at seal is file mode only. Findings sent to the Cornerman chat: result values must be plain String, Array or Directory; a result holds at most 4096 values; HANDLER_ERROR carries no cause; the context has no policy book. HISTORY, dev2: written to the design before the core existed, tested with a stand-in context; its TP tests, context double and own ZIP export were replaced by dev3. The four gaps G1-G4 (REQ-00013641) were answered in plugin design v0.4 section 2.10.",
+ "invariants": [
+  "The plugin form changes no Teach rule: unit_teach and interop pass unchanged.",
+  "Under the core, Teach touches no file: only the context’s stores.",
+  "A scrub never rewrites a signed lesson body.",
+  "The device token never reaches the MCP path."
+ ],
+ "provenance": [
+  {
+   "artifact": "autobuild/receipts/20261221T211402Z-CLAUDE-oorexx_cornerman_teach-v0.1-dev3-03d557.json",
+   "sha256": "f79284e364ed5dd824d278156ded140eeb9faf8c4843b32c5ccc95f353e58c9f"
+  },
+  {
+   "artifact": "packages/oorexx_cornerman_teach_v0.1-dev3/cornerman.plugin.json",
+   "sha256": "a09ebe500c517857dcc2638d2a2b5aa1f2a17d4db25f147e806a1728cc0eccf4"
+  },
+  {
+   "artifact": "packages/oorexx_cornerman_teach_v0.1-dev3/CmTeachSurface.cls",
+   "sha256": "171d7d48b06fc9ef7f746f1b24ab788474350f2d6a9628c3efdd577e3f8bfc77"
+  },
+  {
+   "artifact": "packages/oorexx_cornerman_teach_v0.1-dev3/CmTeachSpace.cls",
+   "sha256": "f1b223918937992aa7c1e551601a141842cff26b4f6784006776240d7acfb97a"
+  },
+  {
+   "artifact": "packages/oorexx_cornerman_teach_v0.1-dev3/CmTeachStore.cls",
+   "sha256": "6abb1204496418c6168e33d113222cb72ad58d28d94b5d2407a0f0ce8d93aefe"
+  },
+  {
+   "artifact": "packages/oorexx_cornerman_teach_v0.1-dev3/README.md",
+   "sha256": "06d428f043a53555c8133a1d0967e338557eaaa885a6861247080935b89a5f33"
+  },
+  {
+   "artifact": "packages/oorexx_cornerman_teach_v0.1-dev3/QUALIFICATION.md",
+   "sha256": "cf173a68abfe88a6adeb8f5ec8a34815db43a2ac0d94d521b6b73a3e40143aa6"
+  },
+  {
+   "artifact": "packages/oorexx_cornerman_teach_v0.1-dev3/tests/unit_core.rex",
+   "sha256": "9edf001b95f5745c7404f5d56e4aa031e372ccb7945bb6bc2d7f84197b30c99f"
+  },
+  {
+   "artifact": "packages/oorexx_cornerman_teach_v0.1-dev3/tests/run_core.sh",
+   "sha256": "ce63e1b75c00c87d3ca0cdf52004e9ace045a1e4ce6b1fe4883338c9df55ebc8"
+  }
+ ],
+ "related": [
+  "ct.server",
+  "ct.interface",
+  "ct.policy",
+  "ct.lessons"
+ ]
+}
