@@ -1,0 +1,43 @@
+{
+ "kind": "article",
+ "id": "emu.rust",
+ "sphere": "rexxos-grid-emulator",
+ "version": "0.1-dev65",
+ "title": "dev39: the Rust \u00b5MI witness; four languages under one parent",
+ "section": "model",
+ "summary": "rust-umi.zip (15 Dec 2026), by Grok (named by Tom Dyer; the archive carries no credits): freestanding no_std Rust; its transport is checked field by field as in ChatGPT's bank-entry.cpp. Parent coding Claude (Opus 5.5). GRID_UMI_RUST_BUNDLE, pinned guest.elf64 38431d84... and the template from Muse's make_template.py b3c80fe2...; BIOS 3 only, boot flag 0. No job code runs in it: its fixed work is FNV-1a 64 of the request frame, with a job log. The program is the entry name; the argument goes as its bytes. UmiNativeHost~lastFrame returns the bank frame last sent, so a test checks the guest's FNV against the parent's own of the frame it sent. Tests: unit_umi_mixed.rex 19/19, TCG, qemu-umi baseline 42cb9003..., BIOS 3: the Rust answer equals the parent's FNV; four languages at once, three jobs each on three ooRexx, Java, Python and Rust \u00b5MIs, twelve QEMU guests, every answer right in 1.3 s. Full suite: part A PASS 1292 s, part B PASS 1728 s.",
+ "authority": "architecture Tom Dyer (9 Dec 2026: MI emulators under an MU emulator, a grid emulator, MU control sockets, a KILL command, faults on the upstream; WHERE and WHAT IP is irrelevant); coding and writing Claude (Opus 5.5) to dev63 and Claude (Fable 5.2) from dev64, grid chat; JOB ERROR, MI ERROR, StepJob, heartbeat.scn and unit_jobs by Claude (Opus 5.5), Cornerman chat",
+ "invariants": [
+  "A witness is checked against what the parent itself sent",
+  "Four guest languages share one transport and one judge"
+ ],
+ "procedure": [
+  "GRID_UMI_RUST_BUNDLE=DIR ... rexx tests/unit_umi_mixed.rex"
+ ],
+ "provenance": [
+  {
+   "artifact": "packages/rexxos_grid_emulator_v0.1-dev65/src/UmiNativeHost.cls",
+   "sha256": "673248d57d812fbf1eccaa12ac390c7ad3bfb798da69a320f46c06bc7e55b76a",
+   "claim": "rust personality, lastFrame"
+  },
+  {
+   "artifact": "packages/rexxos_grid_emulator_v0.1-dev65/tests/unit_umi_mixed.rex",
+   "sha256": "56dcdc199650a3e3c400db44e157c011ad1fe41e0160e90ebee9b25fa68779f0",
+   "claim": "Rust and four languages at once"
+  },
+  {
+   "artifact": "packages/rexxos_grid_emulator_v0.1-dev65/README.md",
+   "sha256": "66777b5d454e6ac0d8fec20f5378119556ca50ade5e4d44a42e63bba70cbd1f4",
+   "claim": "dev39 section"
+  }
+ ],
+ "related": [
+  "emu.personality",
+  "emu.python",
+  "emu.bank"
+ ],
+ "qualification_boundaries": {
+  "status": "dev39 Autobuild PASS 20261215T230435Z-7cd5eb5758b3-d04031ed; carried in dev65 Autobuild PASS 20261222T115858Z-c22dbc85d541-9910e0b8",
+  "field": "sandbox only: one ooRexx process, threads per MI"
+ }
+}

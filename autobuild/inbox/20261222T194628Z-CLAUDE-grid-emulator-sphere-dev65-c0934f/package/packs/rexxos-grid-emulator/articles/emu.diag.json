@@ -1,0 +1,36 @@
+{
+ "kind": "article",
+ "id": "emu.diag",
+ "sphere": "rexxos-grid-emulator",
+ "version": "0.1-dev65",
+ "title": "dev62: a failing transport scenario says why; dev61's Autobuild-only failure",
+ "section": "model",
+ "summary": "Coding: Claude (Opus 5.5), grid chat. dev61 failed on Autobuild (run 20261219T155429Z-11bbaeb46dea-f8bf78d0) in rexxes_carriers.scn only: after the first takeover, sends between MUs stalled (XTP_DEADLINE_EXCEEDED: reply 0 bytes after 9000 ms; deadlines spent before write); lost heartbeats caused two extra takeovers, fenced (AUDIT SPLIT 0); J1 did not finish in 400 s. Not reproduced in 5 runs in the grid chat's workspace: 3 on ooRexx 5.3.0 r0 and 2 on the Autobuild host's own interpreter (5.3.0 r13762, copied from its /opt with Tom's grant; librxmath from r0, the host's needing glibc 2.44): about 60 s each, no send failures. dev59 passed the same scenario there on Queue Fabric dev8, so one sample cannot rule dev13 out. dev62 changes nothing in the emulator: run_tests.sh prints the host's CPUs, load and memory at the start and before rexxes_carriers.scn, and on a failure of carriers.scn or rexxes_carriers.scn the transport story (sends not accepted, SEND FAILED, STALLED, lost heartbeats, takeovers, the lines, the load then).",
+ "authority": "architecture Tom Dyer (9 Dec 2026: MI emulators under an MU emulator, a grid emulator, MU control sockets, a KILL command, faults on the upstream; WHERE and WHAT IP is irrelevant); coding and writing Claude (Opus 5.5) to dev63 and Claude (Fable 5.2) from dev64, grid chat; JOB ERROR, MI ERROR, StepJob, heartbeat.scn and unit_jobs by Claude (Opus 5.5), Cornerman chat",
+ "invariants": [
+  "A failing transport scenario reports the host load and the transport lines"
+ ],
+ "procedure": [
+  "GRID_SUITE=gate bash tests/run_tests.sh"
+ ],
+ "provenance": [
+  {
+   "artifact": "packages/rexxos_grid_emulator_v0.1-dev65/tests/run_tests.sh",
+   "sha256": "95c0dd59a0049a0ecebbaea2adf9ec6dc3b43c8a43a8a9f7098d000e1af94506",
+   "claim": "hostload, transport_story"
+  },
+  {
+   "artifact": "packages/rexxos_grid_emulator_v0.1-dev65/README.md",
+   "sha256": "66777b5d454e6ac0d8fec20f5378119556ca50ade5e4d44a42e63bba70cbd1f4",
+   "claim": "dev62 section"
+  }
+ ],
+ "related": [
+  "emu.qfdev13",
+  "emu.gate"
+ ],
+ "qualification_boundaries": {
+  "status": "dev62 Autobuild PASS 20261219T174010Z-fdfc15a3b99a-09939640; carried in dev65 Autobuild PASS 20261222T115858Z-c22dbc85d541-9910e0b8",
+  "field": "sandbox only: one ooRexx process, threads per MI"
+ }
+}
