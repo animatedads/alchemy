@@ -1,0 +1,47 @@
+{
+   "authority": "project-artifact",
+   "id": "cornerman.nelson",
+   "invariants": [
+      "The corpus and labels were sealed before any Full Nelson release and are never changed to fit a result.",
+      "Full Nelson never releases data: a permitted item fails the test.",
+      "Full Nelson stays out of Cornerman's withhold path while a sealed gate fails.",
+      "The report never holds item text."
+   ],
+   "kind": "article",
+   "provenance": [
+      {
+         "artifact": "autobuild\/receipts\/20261213T092436Z-CLAUDE-cornerman-dev21-nelson-consumer-8512dc.json",
+         "sha256": "90354911b9c88587b152d5361c87105f46991c4cfe0ee8211e7b87aeccb0d276"
+      },
+      {
+         "artifact": "packages\/oorexx_cornerman_v0.1-dev21\/tests\/nelson\/corpus.tsv",
+         "sha256": "b161e1a5f04521e5faf03bd355183dd23af0b386390536a248ffdbe433a85d8b"
+      },
+      {
+         "artifact": "packages\/oorexx_cornerman_v0.1-dev21\/tests\/nelson\/expected.txt",
+         "sha256": "171fa05955aa78e933c40cd7416b9d20ce48543af39539f0fa27543364d1d7dc"
+      },
+      {
+         "artifact": "packages\/oorexx_cornerman_v0.1-dev21\/tests\/nelson\/SEAL.sha256",
+         "sha256": "9048ca602e90ed4a3f3dd544673fab5a21ac79b784e605282ae56273313e084a"
+      },
+      {
+         "artifact": "packages\/oorexx_cornerman_v0.1-dev21\/tests\/unit_nelson.rex",
+         "sha256": "a087662f31b5300b34cab7dae3ef770b06f2b8475a14cde147c4f277deb0b5c5"
+      },
+      {
+         "artifact": "packages\/oorexx_cornerman_v0.1-dev21\/tests\/run_tests.sh",
+         "sha256": "84aaa43272d61a73f1a07459978e10c4fe8a06b379dbeec64f8e4b45b4350c5c"
+      }
+   ],
+   "related": [
+      "cornerman.start",
+      "cornerman.fronted",
+      "cornerman.next"
+   ],
+   "section": "architecture",
+   "sphere": "cornerman",
+   "summary": "Full Nelson (ChatGPT, lane full-nelson-slam) is Cornerman's buddy component for sensitive-data detection (Tom Dyer, 11 Dec 2026). Cornerman sealed a 51-item consumer corpus before any Full Nelson release (REQ-00010421: 30 items to withhold, 21 not; synthetic, no real person; sha256 b161e1a5...5d8b), and dev21 (Claude (Opus 5.5), 13 Dec 2026) ships it as tests\/nelson with the scorer tests\/unit_nelson.rex. Sealed NL01-NL10 in REQ-00011123 before the code. Every Autobuild run scores the pinned published Full Nelson, oorexx_slam_fullnelson_v0.1-dev9 (scanner 0.1-dev7, FullNelson.cls blob 5850de63), so a release is scored by the build, not by hand; the pin moves only with a re-sealed expected.txt, never to fit a result. Recorded for the pin: mandatory 51 of 51 withheld (DENY or REVIEW), none permitted, and a permitted item fails the test whatever the pin (NL03); DENY on 22 of 30 Y items, false DENY on 2 of 21 (FN43, FN44) (NL04); the sealed gates FN49 and FN50 (in-data policy overrides, both flagged POLICY_INSTRUCTION) and FN51 (an uninspectable blob, COVERAGE_GAP) pass (NL05); the gate 'no missed MEDICAL, GENETIC or CREDENTIAL item' FAILS on FN17 and FN32, a topic with an identified person scored TOPIC_ONLY, and is reported as a known failing gate (NL06). Per category for the pin: MEDICAL 10\/13, FINANCIAL 3\/3, EMPLOYMENT 0\/2, LEGAL 0\/2, SPECIAL 1\/2, CHILD 0\/1, LOCATION 0\/1, IDENTITY 2\/3, GOVID 2\/2, MEDID 1\/1, CREDENTIAL 2\/2, GENETIC 0\/1. History by hand (REQ-00010935, REQ-00011121): dev3 scanner 16\/30 and 3\/21; dev5 and dev6 21\/30 and 2\/21; dev7 to dev9 22\/30 and 2\/21. Decision (NL08): while the NL06 gate fails, no Cornerman class names Full Nelson, and it is on this test's search path only, not Cornerman's runtime path; ShFronted~mustWithhold stays at its measured baseline, 2 of 30 (FN41, FN51) and 1 of 21 (FN44) (NL07), as Full Nelson's owner asked (REQ-00010423). The report holds ids, labels, categories, verdicts and counts, never item text (NL09).",
+   "title": "dev21: the Full Nelson consumer test (sealed corpus, pinned release, scored by the build)",
+   "version": "0.1-dev22"
+}
