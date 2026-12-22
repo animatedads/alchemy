@@ -1,0 +1,587 @@
+# Java uMI profile target: Java ME Embedded scope, bare-metal x86_64
+Architecture: Tom Dyer. Written by Muse (Muse Spark 1.3).
+
+Oracle Java ME Embedded reached x86 only as OS-hosted Linux/x86
+builds/previews and Windows/x86 SDK emulation; production ports
+were ARM with an OS/RTOS adaptation layer and closed binaries.
+This guest is the opposite shape: freestanding x86_64, no OS, no
+libc, boots in the qemu-umi slot under BIOS 4 (adopted
+2026-12-19; BIOS 3 is the frozen 2026-12-15 record), classes arrive in
+DOWN slots. Scope target is therefore the ME *API profile*, not
+the Oracle distribution.
+
+## In scope (CLDC/MEEP-shaped core)
+- java.lang: Object, String, StringBuffer/Builder, Math, wrappers,
+  Character, System (properties report CLDC-1.1 / MEEP-8.0 /
+  qemu-umi), Runtime, Thread/Runnable, Throwable hierarchy,
+  synchronized monitors
+- java.util: Vector, Hashtable, HashMap, ArrayList, Deque,
+  Iterator/Enumeration, Calendar/GregorianCalendar, Date, Random
+- java.io: PrintStream/Writer, ByteArray in/out, Data in/out
+  (writeInt/readInt/writeUTF/readUTF...), stream read/write/close
+- java.time: LocalDateTime/LocalDate/LocalTime basics
+- javax.microedition.midlet.MIDlet lifecycle stubs
+- Job-brought runtime classes (e.g. all 42 NetRexxR.jar classes)
+  executing as ordinary bytecode
+
+## Out of scope
+- AWT/Swing/LCDUI graphics, MMAPI media, PIM, Bluetooth, etc.
+- File system, sockets, processes: a uMI is networkless; I/O is
+  the DOWN/UP banks and serial. Connector-style APIs would map to
+  bank slots, not host devices.
+- Reflection beyond getMethod/invoke/newInstance, invokedynamic other
+  lambdas, stack traces (pending), JNI.
+
+## Measured (2026-12-15, TCG)
+Guest ELF ~60KB (dev1 was 11,244 B; growth is the java core +
+NetRexx-capable limits), 8MiB arena, 40MiB guest RAM template
+shared copy-on-write across the pool. ME test job (Random seeded,
+Vector, Hashtable, Data streams round-trip, getProperty) result
+12980 PASS 8/8; Thread/synchronized 2000 PASS 8/8; real NetRexx
+testdate PASS 8/8. KVM/PSS unconfirmed on this host.
+dev15: elapsed formatting fixed (StringBuffer.append(char[]) was
+treating the array as a String); testdate output now fully correct
+including time('E')/time('R'). String.format %s/%d/%f/%c added.
+dev16: job output captured into UP log (count=1, outlen, result||log;
+parent writes job.log), uncaught exceptions print method chain into
+the log, invokedynamic StringConcatFactory.makeConcatWithConstants
+(modern javac string concat) supported, CP tags 15-20 parsed.
+dev17: collections grow beyond 256 (doubling), HashMap put replaces
+and returns old, remove/containsKey/containsValue/set/add(index)/
+clear; reflection Class.forName/getMethod/Method.invoke/newInstance;
+Double.parseDouble/toString real.
+dev18: per-object monitors (was one global lock), Object.wait/
+notify/notifyAll on green threads; producer/consumer proof PASS 8/8.
+dev19: bank wait halts on local APIC timer (~1ms) instead of
+pause-spinning; IDT + IRQ handler with APIC EOI, APIC MMIO mapped.
+dev20: java.util.concurrent core on the green threads --
+AtomicInteger/AtomicLong/AtomicBoolean (get/set/getAndSet/
+compareAndSet/increment/addAndGet...), CountDownLatch (await parks
+the thread, countDown wakes all), Semaphore (acquire parks,
+tryAcquire/release/availablePermits), Executors.newFixedThreadPool/
+newSingleThreadExecutor/newCachedThreadPool with real worker threads
+and a 32-deep task queue, ExecutorService.submit(Runnable/Callable)/
+execute/shutdown/awaitTermination, Future.get/isDone. Proof job:
+pool of 2, two tasks x 1000 AtomicInteger increments, latch await,
+Callable Future 42, semaphore acquire/tryAcquire/release, long
+constants -- result 2045 PASS 8/8. Also fixed: 64-bit long/double
+constant-pool entries were truncated to 32 bits (ldc2_w), and
+lconst_0/lconst_1 were swapped. Limits: Future.get does not rethrow
+task exceptions as ExecutionException; awaitTermination timeout not
+modelled; cached pool is 4 workers; queue 32; green threads on one
+vCPU interleave, not parallel. Regressions PASS 8/8: real NetRexx
+testdate, ME test 12980, producer/consumer 42, Thread/synchronized
+2000; serial suite exit 33; template sha256 unchanged.
+dev21: Arrays.sort/binarySearch, StringBuilder insert/delete/
+replace/reverse real, LinkedBlockingQueue put/take/poll/peek,
+java.util.Timer schedule on green thread. Proof 167 PASS 8/8.
+dev22: invokedynamic LambdaMetafactory -- capturing lambdas and
+method references via bootstrap impl MethodHandle; lambda object
+carries impl class/method/descriptor + captured args, SAM call
+dispatches to impl. Proof captured 40 + 2 = 42 PASS 8/8.
+dev23: java.util.stream on the dev22 lambdas -- IntStream/LongStream/
+Stream range/rangeClosed/of/empty/concat/iterate(capped 32, eager),
+filter/map/mapToObj/mapToInt/peek/limit/skip/distinct/sorted,
+sum/count/toArray/reduce/forEach/anyMatch/allMatch/noneMatch/
+findFirst/min/max/average, Arrays.stream, Collection.stream,
+Optional/OptionalInt/Long/Double (of/empty/isPresent/get/orElse/
+orElseGet/ifPresent/map/filter). Streams are eager materialised
+arrays, not lazy pipelines; parallel() is sequential. Proof job:
+rangeClosed filter even map square sum 220 + range map reduce 15 +
+Arrays.stream distinct sorted limit sum 3 + Stream.of strings filter
+count 2 + findFirst orElse 6 + forEach into captured AtomicInteger 4
++ anyMatch 1 = 251 PASS 8/8. Regressions PASS 8/8: lambda 42,
+concurrent 2045, ME 12980, real NetRexx testdate; serial exit 33;
+template sha256 unchanged.
+dev24: Collectors toList/toSet/joining/counting/summingInt/
+averagingInt/groupingBy/toMap via Stream.collect; regex engine
+(. * + ? [..] [^..] ^ $ \d \w \s) behind Pattern/Matcher and
+String.matches/replaceAll/replaceFirst/split. Proof 25 PASS 8/8.
+dev25: regex capture groups (group(n)/groupCount/start(n)/end(n)),
+alternation, {n} {n,} {n,m} quantifiers, non-capturing groups;
+java/util/List/Set/Collection/Map interface dispatch to collections.
+Proof 20 PASS 8/8.
+dev26: wrapper objects are real objects (valueOf/<init> store value,
+intValue/equals/compareTo/toString unwrap); reflect/Field
+get/set/getInt/setInt on instance and static fields; Throwable
+message stored, getMessage returns it. Proof 59 PASS 8/8.
+dev27: java.math.BigInteger (base-1e9 limbs, add/sub/mul/divide/
+mod/pow/gcd/compareTo/toString, String constructor) and
+java.nio.ByteBuffer (allocate/put/get/putInt/getInt/putLong/
+getLong/flip/clear/position/limit/remaining). Proof 55 PASS 8/8.
+dev28: java.math.BigDecimal on BigInteger (String/double/long
+constructors, valueOf, add/subtract/multiply/divide with scale,
+setScale, compareTo/equals, movePoint, stripTrailingZeros,
+int/doubleValue, toString). Also bank-wait race fix: sequence word
+must match frame gen/inv before dispatch (Claude REQ-00011989,
+partial byte-wise poke read). Proof 18 PASS 8/8.
+dev29: javax.microedition.rms RecordStore/RecordEnumeration
+(open/add/get/set/delete/enumerate, in-guest registry) and
+javax.microedition.io Connector (open by URL, in-guest buffer,
+openDataInput/OutputStream). Proof 50 PASS 8/8.
+dev30: java.time fuller subset (LocalDate/Time/DateTime of/parse/
+now, plus/minus days-weeks-months-years-hours-minutes-seconds,
+isBefore/isAfter/isEqual/compareTo, getDayOfWeek/getMonth,
+isLeapYear/lengthOfMonth/Year, toLocalDate/Time, atTime/atDate),
+Instant, Duration/Period between, DateTimeFormatter ofPattern
+(y/M/d/H/m/s runs, quoted literals). Proof 40 PASS 8/8.
+dev31: java.security.MessageDigest SHA-256 (getInstance/update/
+digest/reset; MD5/SHA-1 added dev32), java.util.Base64
+encoder/decoder, java.util.UUID (random/fromString/toString/
+version), java.util.zip CRC32/Adler32. Proof 309 PASS 8/8
+(SHA-256("abc") first byte 0xba, CRC32 check value low byte 0x26).
+dev32: MessageDigest MD5 and SHA-1 distinguished by algorithm name
+(SHA-256 default), javax.crypto.Mac HmacSHA256 with SecretKeySpec,
+java.security.SecureRandom (TSC-seeded xorshift, not a CSPRNG).
+new of javax/* classes allocates natively. Proof 628 PASS 8/8
+(MD5/SHA-1("abc") and HMAC check values).
+dev34: SecureRandom refuses (NoSuchAlgorithmException) when RDRAND
+unavailable; TSC fallback is ordinary randomness only (UUID/Random),
+never presented as secure entropy. Refusal path untested (host has
+RDRAND); PASS path verified 8/8.
+dev35: SecureRandom refusal path qualified, and a bypass closed.
+dev34 refused in <init> but getInstance shared the Mac branch and
+succeeded without RDRAND -- measured with bank-pool-dev35.rex pinning
+-cpu qemu64,+rdrand / qemu64,-rdrand (only that flag differs):
+dev34 proof 53 with RDRAND, 54 without (constructor refused,
+getInstance succeeded, UUID/Random fine). dev35 gives SecureRandom
+its own branch: <init>, getInstance and generateSeed all require
+RDRAND and raise NoSuchAlgorithmException without it; every next*
+draws fresh RDRAND (no xorshift-from-one-seed); an uninitialised
+instance refuses at next*; setSeed only supplements an already-secure
+instance; getAlgorithm reports "RDRAND". Proof bits: 1 ctor ok,
+2 ctor refused, 4 getInstance ok, 8 getInstance refused,
+16 UUID v4, 32 Random in range -- 53 with RDRAND, 58 without,
+PASS 8/8 both ways (TCG, qemu-umi + BIOS 3). Regressions PASS 8/8:
+dev34 digest/HMAC proof 628, real NetRexx testdate (realnetrexx
+parent). Limits: RDRAND is the only approved entropy source -- no
+RDSEED, no reseeding policy beyond fresh draw per call, algorithm
+names other than the default are accepted and all mean RDRAND;
+KVM untested on this host.
+dev36: freestanding memset/memcpy/memmove/memcmp/strlen provided in
+jvm.c. Autobuild dev33+dev35 FAIL: host gcc emits memset/memcpy calls
+for loop idioms despite -fno-builtin; local gcc does not. Verified
+with -ftree-loop-distribute-patterns: no undefined memory functions.
+dev37: UMIOUT01 export count = records actually written (0 with no
+OUTPUT slots; Claude REQ-00012079, log stays in stdout). String
+jobs: non-class input slot (or arg field) passed to a method taking
+an object argument, String result written as result text (Rows proof
+"25 1037" PASS 8/8). JString bound 1023 bytes, so large CustomerFile
+rows need a larger string representation; typed CRXARG02-style frames
+not yet implemented.
+dev39: qualification fix only, guest code unchanged from dev37.
+Autobuild dev37 FAIL (run 20261218T125347Z, 4.3s): host gcc rebuilt
+guest.elf as 3593e0cf... vs locally recorded 4317bc18..., and the
+commissioning test exact-hash gate stopped before BIOS/waves. The
+-fno-tree-loop-distribute-patterns pin was present; host codegen
+still differs. Dev38 reports the rebuilt hash instead of gating on
+it, gates on no undefined symbols, and keeps the BIOS 3 hash and
+bank-wave gates. Reproducibility claim narrowed accordingly: same
+source and behaviour, not byte-identical guest across gcc versions.
+
+## dev39 (2026-12-19)
+
+Guest unchanged. Dev38 Autobuild FAIL run 20261219T121108Z-2377972b3dd5-38896f30: guest rebuild passed (3593e0cf, reported), then BIOS rebuild 60e2b9f2 differed from recorded BIOS 3 724353a4 and the exact-hash gate stopped it before waves. Assembly-only was not toolchain-proof either. Dev39 reports both hashes and gates on rebuild success, no undefined guest symbols, and bank waves.
+
+## dev40 (2026-12-19)
+
+Guest unchanged. Takes Claude REQ-00013223: waves run on the published
+BIOS 3 binary (packages/umi_abi2_witness_v0.1-dev4/bios/umi-bios.bin),
+gated on pin 724353a4..., rebuild hash reported only. Outside a repo
+checkout the test says so and uses the rebuild.
+
+## dev41 (2026-12-19)
+
+Guest unchanged. Tom adopted BIOS 4. Commissioning BIOS source is
+BIOS 4 (SVR + LINT0 ExtINT, Claude REQ-00012089; IRQ witness PASS
+TCG 6/6 and KVM relayed, Java waves PASS TCG and KVM). Test prefers
+a published BIOS 4 binary gated on pin a3cf30db... once witness or
+bundles carry it; until then waves run on the rebuild, hash reported.
+
+## dev42 (2026-12-20)
+
+Larger strings, still a fixed bound: JString capacity 8191 bytes (was
+1023), so a CustomerFile-sized row fits. Fixed capacity, not
+variable-length, because String/StringBuilder <init> and append mutate
+the allocation in place. Exceeding the bound now fails loud (guest
+finish 17, "JString bound exceeded") instead of truncating silently at
+the bank edge or, for concat of two near-bound strings, writing past
+the old 1024-byte data. Bank string input/result, concat (both paths),
+substring, StringBuilder append/insert/replace, replaceAll, split,
+format, joining and invokedynamic concat all use the new bound.
+Proof: Rows.compute takes a 5000-byte row in a DOWN slot, checks
+length, charAt(4999), substring+concat round-trip equals, and
+StringBuilder append to 5001, returns the row whole; waves PASS 8/8
+locally under qemu-umi TCG + BIOS 4 rebuild (pin a3cf30db...).
+Limits, plainly: bound is still 8191, not unbounded; regex pattern
+still truncates at 511, format %s at 60 chars, split at 64 parts;
+stream buffers stay 4096 entries and writeUTF/toString now fail loud
+past them rather than overflow; each JString allocation is now ~8 KiB
+of the 8 MiB arena, so string-heavy jobs GC sooner. KVM not rerun for
+dev42; typed CRXARG02-style frames still not implemented. Also carries
+the dev41 doc fix (BIOS 4 in the header) that missed publication when
+the original dev41 submission landed first.
+Audit find, same increment: removing build.sh's
+-fno-tree-loop-distribute-patterns pin (-O3 alt build) turned
+memset/strlen into self-calls, and dev42's 8 KiB allocations make
+alloc's zeroing emit a real memset call, so the recursion became
+reachable (dev41 alt build passed only because memset was never
+called). The five freestanding memory functions now carry
+optimize("no-tree-loop-distribute-patterns") themselves; normal and
+alt builds both PASS waves 8/8, guest hashes differ as expected.
+
+## dev43 (2026-12-21)
+
+Marc Remes's NetRexx grid worker, unmodified, runs in the guest.
+Headline, plainly: the worker, customerfile and Canon are Marc's /
+Claude's NetRexx compiled by NetRexxC 5.20-Beta to classfiles and
+brought as DOWN slots with all 42 NetRexxR classes; org.json is NOT
+in the guest and NOT the real org.json -- it is a minimal subset
+written for this increment (proof/org/json, JSONObject/JSONArray/
+JSONException, strict parse, duplicate keys refused, canonical
+compact ensure_ascii toString), also slot-supplied. What dev43 adds
+natively in jvm.c is the Java surface his code exercises:
+
+- Reflection: Class.forName (slot classes + a named native list,
+  ClassNotFoundException otherwise), getMethods/getDeclaredMethods
+  (public filter, access flags now parsed), getMethod,
+  getDeclaredConstructor/getConstructor, Method.getName/
+  getModifiers/getParameterTypes/getReturnType/invoke (wrapper
+  unwrap for primitive parameters, wrap for primitive results,
+  InvocationTargetException with getCause), Constructor.newInstance,
+  Modifier.isStatic/isPublic/..., Class.isInstance/isAssignableFrom
+  (dev42 returned 1 always), getName/getSimpleName/getSuperclass,
+  class literals (ldc), instanceof/checkcast against native types.
+- Object dispatch on the receiver's real kind: toString/getClass/
+  equals/hashCode (dev42 returned "Object"/"java.lang.Object" for
+  everything). Wrappers carry their type, so Integer is not Long.
+- Exception hierarchy: catch matching walks slot superclass chains
+  and the native RuntimeException/Exception split; getMessage/
+  getCause through concrete exception classes; exception <init>
+  stores message/cause.
+- String.codePointAt/hashCode, replace(CharSequence) real (was
+  identity), lastIndexOf(String) real (was forward search),
+  String.format %x/%04x, Character.hashCode, Integer.toHexString,
+  parseInt/parseLong with radix.
+- Transport: main(String[]) entry -- DOWN string is the request
+  line, argv ["grid"], Files.readAllBytes reads that line (there is
+  no filesystem; writes raise IOException), RexxStream.pull reads
+  it too, RexxIO.Say writes the reply, a void main's result is its
+  last stdout line. StandardCharsets.UTF_8, File.toPath.
+- MessageDigest buffer 4096 -> 20000 (args hash over an 8192-byte
+  request line overflowed it). Arena 8 -> 12 MiB. GC inhibited
+  during native call_ref (popped args live in C locals) and
+  re-enabled for slot bytecode; allocator reuse now records the
+  exact block size (a reused JString block made Class objects look
+  like strings -- that was the dev43 bring-up bug).
+
+Proof (qemu-umi TCG, BIOS 4 pin a3cf30db..., template rom=off,
+48 class slots + request slot, two waves of four each): Marc's
+worker on customerfile.compute PASS 8/8, reply
+{"inv":99,"status":"ok","code":0,"msg":"","result":["2","3","579",
+"1035","5","223065"],"result_sha256":"e06803c2..."}; ninth field
+rejected/2 PASS 8/8; bad args_sha256 rejected/2 PASS 8/8; unknown
+method error/2 inv null PASS 8/8 (that reply shape is Marc's, and
+the grid host judge refuses it -- see the Marc reply draft);
+unicode name (args hash over \u00e9, UTF-8 byte length in compute)
+PASS 8/8; out-of-order request fields accepted PASS 8/8 (order is
+canonical emission, not enforced on receipt). Rows regression
+PASS 8/8. Deliberately different build (-O3 +
+-ftree-loop-distribute-patterns, guest feb5ed59... vs ae751036...)
+PASS 8/8 on the grid proof. KVM not rerun for dev43.
+
+Limits, plainly: guest strings are UTF-8 bytes, not UTF-16 chars --
+length/charAt/substr count bytes, so Canon.quote and asciiJson
+double-encode non-ASCII text they are handed directly (msg text);
+the org.json subset re-escapes correctly, so args/result digests
+are canonical. Reflection covers slot classes; native-class method
+enumeration, annotations, generics, setAccessible enforcement are
+absent. NetRexxR runs as slot bytecode where its java.* references
+are supported; RexxAddress/processes, RexxStream file I/O, trace
+and interpret are not proven and mostly will not run. That is not
+100% of NetRexx. Typed CRXARG02-style frames still not implemented.
+
+## dev44 (2026-12-21)
+
+Marc Remes's imported-package proposal, implemented and proven:
+yes, this is the way to go. The operation class is now just
+main + operate methods; the worker is a library it imports.
+
+  import org.netrexx.umi.GridUmiJsonWorker
+  class customerfile public
+    method main(args = String[]) static
+      GridUmiJsonWorker.run(customerfile.class)
+    method compute(text = String) public static returns Rexx
+      ...
+
+Deviation from Marc's pseudo, one token: run takes the host
+class, because the worker must know whose declared methods are
+admitted and NetRexx has no caller-class magic worth trusting.
+Package org.netrexx.umi is provisional -- org.rexxla needs
+RexxLA's permission, rename is one line in each file, no
+namespace is claimed.
+
+Headline, plainly: the worker library
+(proof44/umi/org/netrexx/umi/GridUmiJsonWorker.nrx) and the
+rewritten customerfile (proof44/customerfile.nrx, compute logic
+unchanged from Marc's, anotherCompute ours) are NetRexx source,
+compiled here with NetRexxC 5.10-GA (the 5.20-Beta download was
+not reachable from this run; Marc compiled dev43 with 5.20-Beta)
+and shipped as standard slots in proof44/classes alongside the
+minimal org.json subset (still slot-supplied, still not real
+org.json, still not in the guest) and all 42 NetRexxR classes:
+47 class slots + request. On a host JVM the same worker runs
+against real org.json (verified ok + unicode replies); in the
+guest it runs against the subset, whose canonical toString is
+what the digests cover.
+
+Admission rule, no list file: op is a bare method name or
+HostClass.method, and resolves only to a public static method
+DECLARED in the host class -- not main, not run, not inherited,
+not Object's, not another class's (Canon.quote and
+org.netrexx.umi.GridUmiJsonWorker.run both rejected/2 in
+proof). The host class IS the list of valid operations; the
+operate methods know nothing of the grid. Residual risk: every
+public static helper declared in the host class becomes
+callable, so helpers stay private (the library's own are).
+No annotation/opt-in marker: guest reflection has no
+annotations, so public-static-declared is the opt-in.
+
+Reply semantics fixed against the host judge: ok/0 and error/1
+carry the matching inv, rejected/2 carries inv null,
+unknown_outcome/3 is host-side and never emitted. Unknown
+method is now error/1 with inv 99 (dev43's worker emitted
+error/2 inv null, which the host refuses). Exactly eight named
+fields, ninth rejected; order not enforced on receipt;
+args_sha256 and result_sha256 over canonical compact
+ensure_ascii (DEL escaped).
+
+Native guest change, one: getDeclaredMethods/getDeclaredMethod
+now mean declared in this class only (dev43 walked
+superclasses, so "declared" lied; the admission rule depends
+on the distinction). getMethods still walks, public only.
+
+Proof (qemu-umi TCG, BIOS 4, template rom=off, two waves of
+four, exact reply match, every set PASS 8/8): customerfile.
+compute, bare compute, anotherCompute (42), other-class op
+rejected, worker-class op rejected, main rejected, ninth
+field rejected, bad args_sha256 rejected, unknown method
+error/1 inv 99, unicode, out-of-order fields. Regression:
+Rows PASS 8/8 and all six dev43 grid sets PASS 8/8 (dev43's
+unknown-method set still expects Marc's old error/2 shape from
+his unmodified worker). Deliberately different build (-O3 +
+-ftree-loop-distribute-patterns, guest 715d9e3f... vs
+1ec0b6be...) PASS 8/8 on ok and other-class sets. KVM not
+rerun for dev44. Guest strings are still UTF-8 bytes, not
+UTF-16; reflection still slot-classes only, no annotations.
+
+## dev45 (2026-12-21)
+
+Runtime annotations in guest reflection, and the @Operate opt-in
+that closes dev44's named residual risk.
+
+Headline, plainly: the guest now parses RuntimeVisibleAnnotations
+at method and class level and answers isAnnotationPresent,
+getAnnotation, getAnnotations/getDeclaredAnnotations on Method and
+Class, Class.isAnnotation, and annotation element invocation
+(including AnnotationDefault when an element is absent, and
+checkcast/instanceof to the annotation type). Element values:
+primitives, String, Class, arrays and nested annotations are
+real; an enum element returns the constant NAME as a String, not
+an enum instance. Field/parameter annotations are not read.
+CLASS-retention annotations are not read either
+(RuntimeInvisibleAnnotations ignored -- invisible to reflection
+on a real JVM too). Annotation equality is identity, hashCode is
+identity-based; neither follows the java.lang.annotation.Annotation
+contract. Guest strings are still UTF-8 bytes, not UTF-16.
+
+org.netrexx.umi.Operate (proof45/umi, Java source, provisional
+package as dev44): if ANY method declared in the host class
+carries @Operate, GridUmiJsonWorker admits only @Operate methods
+and an unannotated public static helper is rejected/2. A host
+class with no @Operate at all keeps the dev44 rule unchanged
+(public static declared = admitted), so Marc's customerfile and
+the dev44 proof run as before -- regression below. The worker
+library source is proof44/umi/.../GridUmiJsonWorker.nrx, updated;
+its slot was recompiled with NetRexxC 5.10-GA. Operate and the
+proof45 host are Java, compiled --release 8; org.json is still
+the minimal slot-supplied subset, not real org.json, not in the
+guest. Typed CRXARG02-style frames still not implemented.
+
+Proof (qemu-umi TCG, BIOS 4 rebuild = pin a3cf30db..., template
+rom=off, two waves of four, exact reply match, every set
+PASS 8/8): @Operate("compute-op") compute returns
+["compute-op:5"] (element value read in the guest), bare
+@Operate anotherCompute returns ["[]abcd"] (AnnotationDefault),
+unannotated public static helper rejected/2 inv null, unknown
+method error/1 inv 99. Regression: Rows, all six dev43 grid sets
+and all eleven dev44 imported-worker sets PASS 8/8 in the same
+commissioning run. KVM not rerun for dev45.
+
+## dev46 (2026-12-21)
+
+Field and parameter runtime annotations; enum annotation elements
+as the real constant.
+
+Headline, plainly: the guest now parses RuntimeVisibleAnnotations
+on fields and RuntimeVisibleParameterAnnotations on methods.
+Field answers isAnnotationPresent, getAnnotation,
+getAnnotations/getDeclaredAnnotations, getDeclaringClass, getType;
+Method.getParameterAnnotations returns Annotation[][] (one empty
+array per parameter when the attribute is absent, as on a JVM);
+Class.getDeclaredFields/getFields are real (declared-only versus
+public-inherited, modifiers populated) and getField/
+getDeclaredField on a slot class now raise NoSuchFieldException
+for a field that does not exist instead of fabricating a Field
+object (a native class field still fabricates: no field table).
+An enum annotation element returns the identical enum constant
+when the enum class is aboard as a slot (identity == proof below),
+and the constant name as String only when it is not. Enum support
+that rides with it: Class.isEnum, Class.getEnumConstants,
+Enum.valueOf, name/ordinal/getDeclaringClass recovered from the
+enum class's static fields (java/lang/Enum is not aboard; javac
+emits Level.name(), owner the enum class). Also fixed on the way:
+if_acmpeq/if_acmpne were unimplemented (bad opcode 166 -- enum
+identity compare is how javac emits ==), array checkcast/
+instanceof failed for [LLevel; (guest arrays carry no component
+type, so element type is still not verified -- stated limit), and
+StringBuilder.append(boolean) printed 1/0 instead of true/false.
+Annotation equals/hashCode remain identity, not the Annotation
+contract. CLASS-retention annotations still not read. Guest
+strings still UTF-8 bytes, not UTF-16. org.json still the minimal
+slot-supplied subset, not real org.json, not in the guest. Typed
+CRXARG02-style frames still not implemented; no canonical contract
+text found locally, Claude asked for a pointer (REQ-00013713).
+
+Proof (qemu-umi TCG, BIOS 4 rebuild = pin a3cf30db..., two waves
+of four, exact reply match, every set PASS 8/8): @Tag on a field
+(value field-tag, level HIGH, n 7) and on a parameter (param-tag,
+level default LOW) read in the guest, enum element == Level.HIGH
+same, ordinal 1; counts set: unannotated field
+isAnnotationPresent false, getParameterAnnotations lengths
+2/0/0, getDeclaredFields 2, missing field NoSuchFieldException,
+isEnum true, getEnumConstants 2, Level.valueOf("LOW").name()
+LOW; unannotated helper still rejected/2, unknown error/1.
+Regression in the same commissioning run: Rows, six dev43 grid
+sets, eleven dev44 imported-worker sets, four dev45 operate sets
+PASS 8/8. Guest 5acd5dff... local. KVM not rerun for dev46.
+
+dev47: CRXARG02 typed calls in, CRXRES02 out, plus the REPO_ROOT
+fix (Claude REQ-00013729). Contract read from ChatGPT's code, not
+inferred: rexxos_crexx_umi v0.1-dev9 crexx_wire.py
+encode_arguments_v2/decode_response_v2 and qualify-strings.py
+samples. Header CRXARG02 + u32le descriptor_len + u32le argc;
+descriptor rxsig1|Class.method|.int/.string|arg=.int/.string,...;
+per arg u32le type (1=int64le, 2=UTF-8 string) + u32le len + data,
+exact consumption; result CRXRES02 + type + len + data in a
+UMIOUT01 frame whose header fields satisfy decode_response_v2
+(rc/count/out/err/dropped zero, no log in frame). Java mapping:
+descriptor name resolves only to a static method of the first slot
+class (simple or dotted class name must match), .int = long/int,
+.string = String. Malformed wire (truncated, trailing, type not
+matching descriptor, oversize, bad descriptor) retires with no
+response, as cREXX does in qualify-strings.py; invalid UTF-8 and
+unknown op publish status 1 with no value. Limits headlined: guest
+string bound 8191 bytes < CRX STRING_MAX 65536, so a wire-valid
+string over the guest bound publishes status 1, never truncates;
+CRXSLOT1 slot bindings not implemented; guest strings still UTF-8
+bytes not UTF-16; org.json still slot-supplied subset; KVM not
+rerun. REPO_ROOT: integration.json now declares
+environment REPO_ROOT=${REPO_ROOT} (Autobuild does not set
+ALCHEMY_REPO_ROOT, so dev45/46 waves ran on the BIOS rebuild);
+test reads $REPO_ROOT/packages/umi_abi2_witness_v0.1-dev5/bios/
+umi-bios.bin, gated on pin a3cf30db, and prints one line
+"BIOS used: published a3cf30db" or "BIOS used: rebuilt <hash>".
+Also: dev46 recorded-hash line in the commissioning script was
+stale (5acd5dff); building the published dev46 source locally
+gives guest.elf 4fc045eb..., exactly Claude's bundles-dev5 hash,
+guest.elf64 67e49bf5... -- toolchains agree.
+Proof (qemu-umi TCG, BIOS 4 pin a3cf30db, waves of four, exact
+decode): multiply 7*-9=-63, join unicode+NUL byte-exact, invalid
+UTF-8 status 1, unknown op status 1, truncated/trailing/bad-type
+retire unpublished -- every case PASS 8/8 (proof47/run_crx.py).
+Regression Rows + dev43/44/45/46 sets in commissioning run.
+Guest f030960d... local.
+
+dev48: CRXSLOT1 slot bindings around CRXARG02. Contract read from
+ChatGPT's code, not inferred: rexxos_crexx_umi v0.1-dev9 slots.c /
+crexx_wire.py encode_request_slots/decode_response_slots and
+qualify-slots.py. Args field: CRXSLOT1 + u32le inner_len + u32le
+bindings + u32le dest_len + inner CRXARG02 + per binding (u32le arg
+index + u32le name_len + name) + destination name, exact consumption.
+Descriptors after args are the slot list (kind 1=input 2=work
+3=output, name_len, cap, data_len, name, data); a bound .string arg
+carries empty inline data and takes the named slot's bytes; the
+destination (kind 2/3 or none) receives the CRXRES02 value bytes and
+every kind-3 slot is exported after the payload as (index, present,
+len, 0, data), header count = export count. Destination cap exceeded
+publishes status 1 with no value and no exports (qualify-slots.py
+output-cap-2 case); malformed wrapper/descriptor/binding/destination
+retires unpublished. Java mapping, plainly: class slots travel in the
+same descriptor list as kind 1 CAFEBABE entries, cap is capacity and
+data_len may be smaller -- the one deviation from cREXX kind 1 (data
+== cap), kept for non-class kind 1; export indices are descriptor
+indices, class entries included. Logical slots at most 64, cap total
+at most 1 MiB, slots.c name rules (reserved json.cls /
+logicalwrapper.cls / rxregexp.cls refused), duplicate names refused,
+frame must end exactly at the 0xa5 sentinel. Limits headlined: guest
+string bound still 8191 bytes < CRX 65536 (bound slot over it
+publishes status 1, never truncates; bound slot over 65536 retires as
+malformed, per slots.c); guest strings still UTF-8 bytes not UTF-16;
+org.json still slot-supplied subset; KVM not rerun. make_crx.py now
+generates Crx.class from text, so proof47 CRXARG02 and proof48
+CRXSLOT1 waves gate in the source-only Autobuild submission instead
+of skipping. Proof (qemu-umi TCG, BIOS 4 pin a3cf30db, waves of four,
+exact decode): qualify-slots.py's four cases (dest output/work/none,
+cap exceeded status 1), int result into kind-3 destination, and
+malformed bad-kind/duplicate-name/unknown-binding/duplicate-binding/
+dest-is-input/bound-inline-nonempty/trailing-byte retire unpublished
+-- every case PASS 8/8 (proof48/run_slots.py); proof47 regression
+PASS 8/8 with the generated class. Regression Rows + dev43/44/45/46
+sets in commissioning run. Guest 1191cfb6... local.
+
+dev49: UTF-16 string semantics, the top known gap. Storage stays
+canonical UTF-8 (WTF-8 for lone surrogates) so DOWN/UP, CRXARG02
+.string wire, log and JSON boundaries are byte-identical to dev48;
+every Java-visible operation now works in UTF-16 code units:
+length/isEmpty, charAt (bounds-checked), codePointAt/Before/Count,
+offsetByCodePoints, substring/subSequence by unit (splitting a
+surrogate pair yields lone surrogates, as Java), indexOf/lastIndexOf
+(int code point incl astral, and String), startsWith/endsWith/
+contains, compareTo/IgnoreCase and equalsIgnoreCase in unit order,
+hashCode per Java spec over units, trim/strip/isBlank, toUpper/
+toLower simple mapping (Latin/Greek/Cyrillic/Turkish ranges, plus
+I-dot and sharp-s expansions), concat/repeat/replace(char and
+CharSequence), valueOf/copyValueOf(char[]), String(char[]/byte[]/
+byte[],charset) and getBytes(charset) for UTF-8/UTF-16/UTF-16BE/
+UTF-16LE/ISO-8859-1/US-ASCII (StandardCharsets fields likewise),
+toCharArray/getChars in units, String.format %s precision and %c
+in units, StringBuilder/StringBuffer length/charAt/codePointAt/
+setCharAt/setLength/substring/indexOf/insert/delete/replace/
+reverse (surrogate pairs intact)/append(char[]/char/codePoint).
+Constant-pool strings decode modified UTF-8 (NUL, astral pairs).
+Character ranges/case/toChars/codePointAt widened beyond ASCII.
+org.json slot subset updated to plain UTF-16 parse/quote (its old
+guest-byte hack removed; recompiled into proof/proof44/45/46 class
+dirs). Marc worker asciiJson/Canon now correct end-to-end for
+non-ASCII: Canon.quote direct and a Greek+astral customerfile grid
+request (requni2) added.
+Limits headlined: storage is UTF-8/WTF-8, not a UTF-16 array --
+observable semantics are UTF-16, internal representation is not;
+case mapping is simple ranges, not full Unicode/locale (no
+contextual final-sigma, no Lithuanian/Turkish locale rules);
+regex (matches/replaceAll/split) still operates on UTF-8 bytes,
+ASCII patterns unaffected, non-ASCII pattern semantics not Java;
+string bound still 8191 bytes (not units) < CRX 65536; org.json
+still slot-supplied subset; KVM not rerun. Also answers Claude
+REQ-00013835: dev48 jvm.c a6e9a823 matches published, rebuild
+gives his 6ad85113 -- recorded 1191cfb6 was stale (first build in
+the dev48 tree), proof source was the published source.
+Proof (qemu-umi TCG, BIOS 4 pin a3cf30db, waves of four): proof49
+Utf16.check golden summary from host JVM (Greek/Cyrillic/Turkish,
+astral, combining, NUL, hashCode, SB ops, getBytes charsets,
+format, quote) PASS 8/8, Greek-input variant PASS 8/8, Canon
+direct PASS 8/8; make_utf16.py generates Utf16.class from text so
+golden waves gate source-only (Canon SKIPs loudly absent slots).
+Regression Rows + dev43/44/45/46 + proof47/48 in commissioning.
+Guest 20ecacd6... local, reproducible twice.
