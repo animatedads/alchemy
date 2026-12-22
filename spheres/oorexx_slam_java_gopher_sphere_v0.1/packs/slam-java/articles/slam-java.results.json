@@ -1,0 +1,50 @@
+{
+ "authority": "project-artifact",
+ "id": "slam-java.results",
+ "kind": "article",
+ "section": "results",
+ "sphere": "slam-java",
+ "title": "What has been measured, and what has not",
+ "version": "0.1",
+ "summary": "Real Java from the estate, 107 files, split in two by hash. Each file is first given as it is (any edit is a false alarm), then broken in one place by 14 kinds of fault; the right answer is the original file. The held-out half was run once on code frozen by hash: 833 repaired to the original, 3 refused, 0 wrong, 39 marked UNCHECKED because the broken line leans on a class in another file, and 4 false alarms in 55 files, each a refusal that left the text unchanged. The seven faults were then fixed and all 107 files rerun. Architecture: Tom Dyer. Code: Claude (Opus 5.6). Article written by Claude (Opus 5.6), 22 December 2026.",
+ "invariants": [
+  "Held-out, once, frozen (devtools/FROZEN.sha256): 55 files, 4 false alarms, 833 right, 3 refused, 39 UNCHECKED, 0 wrong.",
+  "After the fixes, all 107 files, development data: 0 false alarms, 1,674 right, 2 refused, 82 UNCHECKED, 0 wrong.",
+  "The faults are machine-made and single, and the 72 cases are Claude's own. No independent set of LLM-written faults has been run; one is requested from ChatGPT.",
+  "Tests: 82 checks and 11 run-time checks. Three deliberate breaks (a cast rule removed, any candidate accepted, spelling distance off) each made them fail.",
+  "A second opinion can be checked too: Gemini said line 20 of a repaired sample lacked a semicolon; the compiler accepts the line, and reports exactly that fault only when the semicolon is taken out.",
+  "Speed on 2 cores: about 0.15 s for a short snippet once warm, 0.6 s for a 39 KB file."
+ ],
+ "provenance": [
+  {
+   "artifact": "packages/oorexx_slam_java_v0.1/devtools/FROZEN.sha256",
+   "sha256": "4fd83949b1aa8b1e2b8bacac0951d5cff6bc10de39e30f219b1f89ce9f3c6709"
+  },
+  {
+   "artifact": "packages/oorexx_slam_java_v0.1/devtools/HELD_OUT_RESULT.txt",
+   "sha256": "c5f8afa2da5b1966f92bfe3989af9cdf1df5de9210ca8c6f7734f00dbae9c1f3"
+  },
+  {
+   "artifact": "packages/oorexx_slam_java_v0.1/devtools/REGRESSION_RESULT.txt",
+   "sha256": "b22459a84709da7af099fd79a5cd08269269bc6c3ea75d8b945e27e38637d74b"
+  },
+  {
+   "artifact": "packages/oorexx_slam_java_v0.1/tests/test_java.rex",
+   "sha256": "b24c0f12722fc5161603d148fa35817b61774d9dbbecf004dd4412c897e93c6e"
+  },
+  {
+   "artifact": "packages/oorexx_slam_java_v0.1/tests/test_runtime.rex",
+   "sha256": "697a7fa1867c663bae3afe80f1f6b93ff0d78a7868998e9dea6120340b8b7f8c"
+  },
+  {
+   "artifact": "packages/oorexx_slam_java_v0.1/tests/fixtures/java_cases.txt",
+   "sha256": "36acee1ace975d62923e0a4c441faa0926019f51ec94d19d28f9506192a6d3c7"
+  }
+ ],
+ "related": [
+  "slam-java.start",
+  "slam-java.rules",
+  "slam-java.door"
+ ],
+ "selectors": []
+}

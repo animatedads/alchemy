@@ -1,0 +1,49 @@
+{
+ "authority": "project-artifact",
+ "id": "slam-java.rules",
+ "kind": "article",
+ "section": "rules",
+ "sphere": "slam-java",
+ "title": "How a fault is fixed, and when it is not",
+ "version": "0.1",
+ "summary": "Every fix is a proposal that the compiler accepts or throws out. javac parses and type-checks the text; for each fault, candidates are built from the compiler's exact span and from the members it sees on the type; each candidate is recompiled and kept only if that fault is gone and nothing new is wrong there. Code that compiles is not edited, except where it fails every time it runs. Legal code that was probably not meant is warned about, and the likely form is offered apart from the text. What Java needs and the text does not say is never guessed. Architecture: Tom Dyer. Code: Claude (Opus 5.6). Article written by Claude (Opus 5.6), 22 December 2026.",
+ "invariants": [
+  "Submitted code is never run: JavacTask parse and analyze only (no class file), -proc:none, an empty class path, a private directory removed afterwards. test_runtime.rex checks this with a source that would write a file.",
+  "Fixed though it compiles, because it always fails: a cast of toArray(), Arrays.asList, List.of, keySet, values, subList or Stream.toList to a class they never return; a loop to i <= x.length that reads x[i] with nothing to stop it.",
+  "Warned, not changed: STRING_IDENTITY, BOXED_IDENTITY, INT_DIVISION, INT_OVERFLOW, CAST_BINDS_FIRST, CAST_LOSES_VALUE, CAST_WILL_FAIL, NEGATIVE_INDEX, NEAR_NAME (tostring, Main), LOOP_PAST_END where something might stop the loop.",
+  "EMPTY_NOT_DECIDED: the average of nothing is NaN, 0, an exception or an OptionalDouble by somebody's decision, not SLAM's. Returning 0.0 makes an empty basket look like a free one (Tom Dyer's cart, 22 December 2026).",
+  "Text that came as Python keeps Python's meaning: / becomes (double) a / b between whole numbers, // becomes Math.floorDiv, == on text becomes equals. An untyped parameter or return value is refused.",
+  "BSF4ooRexx pitfalls met: an enum constant named CLASS must be fetched with valueOf (the ooRexx method class wins); Java numbers come back as ooRexx strings; Java counts UTF-16 units from 0 and ooRexx bytes from 1."
+ ],
+ "provenance": [
+  {
+   "artifact": "packages/oorexx_slam_java_v0.1/JavaOracle.cls",
+   "sha256": "6354e49317b7f57ce3ad3aef64e716e548dd5e5b4d78c32f8caff6e2ec90d103"
+  },
+  {
+   "artifact": "packages/oorexx_slam_java_v0.1/JavaProposals.cls",
+   "sha256": "d58b246a5b3e6c55f9c24842b2db8999c96af26f9f83933b2525721d360a1315"
+  },
+  {
+   "artifact": "packages/oorexx_slam_java_v0.1/JavaPython.cls",
+   "sha256": "3fbda344b8c36798e552235823a69552a69c1c064f17af5da188a27935c7dbe8"
+  },
+  {
+   "artifact": "packages/oorexx_slam_java_v0.1/JavaCasts.cls",
+   "sha256": "31b174853082a09ddc73ae0bd1c4b4d910aaa1897c5aba770ab47db8ffdf7b88"
+  },
+  {
+   "artifact": "packages/oorexx_slam_java_v0.1/JavaNames.cls",
+   "sha256": "32b963f4f9da0c448bd8f3b91bd15a025755306a0475cf800b01bd2cd9751ba8"
+  },
+  {
+   "artifact": "packages/oorexx_slam_java_v0.1/JavaLex.cls",
+   "sha256": "322512222629f275ebcdf18f858ee2079032dd3fff212a6b97f39f250da2380b"
+  }
+ ],
+ "related": [
+  "slam-java.start",
+  "slam-java.results"
+ ],
+ "selectors": []
+}

@@ -1,0 +1,36 @@
+{
+ "authority": "project-artifact",
+ "id": "slam-java.door",
+ "kind": "article",
+ "section": "interfaces",
+ "sphere": "slam-java",
+ "title": "Plugging it into the repair door, and known issues",
+ "version": "0.1",
+ "summary": "door/RepairSectors_v0.15.patch adds format java to RepairSectors.cls of oorexx_slam_decision v0.15. The checker is loaded when first asked for, so a node without a JDK, BSF4ooRexx or this package still starts, does the layout repair it did before, and says JAVA_NOT_CHECKED. It was tried on a copy of v0.15 with and without a JDK, and the five repair suites still pass there. The chat that owns the decision package merges it; this lane does not change that package. Architecture: Tom Dyer. Code: Claude (Opus 5.6). Article written by Claude (Opus 5.6), 22 December 2026.",
+ "invariants": [
+  "Needs on the node: a JDK (not a JRE); BSF.CLS on REXX_PATH; the BSF4ooRexx jar on CLASSPATH; its native library and libjvm on LD_LIBRARY_PATH. JAVA_TOOL_OPTIONS prints a line on stderr if set.",
+  "One JavaOracle serves one caller at a time; many SLAMs in one process need one each, sharing the one JVM.",
+  "The repair tool's text should add java to its formats and UNCHECKED to its hang_on values.",
+  "Known: Foo.Class for Foo.class is refused; length() on DefaultListModel is refused; Python's % on negative numbers differs from Java's and is not mentioned; print with end= or sep=, comprehensions, unpacking and with are refused.",
+  "The class index is read from the running JDK's module image: names only, nothing loaded; about one second, once."
+ ],
+ "provenance": [
+  {
+   "artifact": "packages/oorexx_slam_java_v0.1/door/RepairSectors_v0.15.patch",
+   "sha256": "c298ef06aebf08afe321197c945ff563db38f4a9d32badbe8396dab119db659e"
+  },
+  {
+   "artifact": "packages/oorexx_slam_java_v0.1/RepairJava.cls",
+   "sha256": "5e5a886ecae6a1f7360944160ff14fd3a8c780fc5ce7422927b6210aa3672d1d"
+  },
+  {
+   "artifact": "packages/oorexx_slam_java_v0.1/JavaOracle.cls",
+   "sha256": "6354e49317b7f57ce3ad3aef64e716e548dd5e5b4d78c32f8caff6e2ec90d103"
+  }
+ ],
+ "related": [
+  "slam-java.start",
+  "slam-java.rules"
+ ],
+ "selectors": []
+}

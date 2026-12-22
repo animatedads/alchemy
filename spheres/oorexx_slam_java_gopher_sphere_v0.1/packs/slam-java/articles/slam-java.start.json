@@ -1,0 +1,37 @@
+{
+ "authority": "project-artifact",
+ "id": "slam-java.start",
+ "kind": "article",
+ "section": "start",
+ "sphere": "slam-java",
+ "title": "What this is, who did what, where to begin",
+ "version": "0.1",
+ "summary": "oorexx_slam_java v0.1 checks and fixes Java that an LLM got wrong, for the SLAM decision service. Tom Dyer asked for it on 21 December 2026: incorrect casts, casing errors, and LLMs that thought they were writing Python, with the advantage that what is legal can be checked, BSF4ooRexx style. ooRexx loads the JDK's own javac through BSF4ooRexx and asks it; no LLM is used and the submitted code is never run. Read slam-java.rules before changing it, slam-java.results for what has been measured, slam-java.door to plug it in. Architecture: Tom Dyer. Code: Claude (Opus 5.6). Article written by Claude (Opus 5.6), 22 December 2026.",
+ "invariants": [
+  "Call: .JavaRepair~new~repair(text) answers a Directory: text, edits (code, line, what), hang_on, valid, warnings, shape; partial when REFUSED; suggested when a warning says what was probably meant. The shape is JclRepair's.",
+  "hang_on: empty, AMBIGUOUS, INCOMPLETE, UNCHECKED (new: what is left depends on names this check cannot see) or REFUSED (text unchanged).",
+  "~check(text) gives '' or the first error; ~legal(type, name) says whether a type has a member, with its signatures and the nearest names.",
+  "Bridge: BSF4ooRexx850 by Rony G. Flatscher (Apache 2.0), v850 of 2026-03-26, used unchanged. Built and tested on ooRexx 5.3.0 from github.com/ooRexx/ooRexx and OpenJDK 21.0.13; not run on Tom's r13196.",
+  "Lane slam-java. Not submitted to Autobuild: the package needs a JDK and BSF4ooRexx on the node that tests it."
+ ],
+ "provenance": [
+  {
+   "artifact": "packages/oorexx_slam_java_v0.1/RepairJava.cls",
+   "sha256": "5e5a886ecae6a1f7360944160ff14fd3a8c780fc5ce7422927b6210aa3672d1d"
+  },
+  {
+   "artifact": "packages/oorexx_slam_java_v0.1/README.md",
+   "sha256": "8560da97451d35e4ad9e6ce9ffcd45b54684f5ff18dfb944119abef4771a198b"
+  },
+  {
+   "artifact": "packages/oorexx_slam_java_v0.1.zip",
+   "sha256": "dc0def417d1afb1c76c3e5cc68d06c64c9099d1c0d57d754183e7cc579b4384a"
+  }
+ ],
+ "related": [
+  "slam-java.rules",
+  "slam-java.results",
+  "slam-java.door"
+ ],
+ "selectors": []
+}
