@@ -1,0 +1,847 @@
+{
+   "entities": {
+      "E01": {
+         "concept": {"concept":"living"},
+         "name": "barnaby"
+      },
+      "E02": {
+         "attrs": [
+            {"concept":"brass","oewn":"14741158-n"}
+         ],
+         "concept": {"concept":"key","oewn":"03618503-n"}
+      },
+      "E03": {
+         "attrs": [
+            {"concept":"cast-iron","oewn":"02046298-s"}
+         ],
+         "concept": {"concept":"key","oewn":"03618503-n"}
+      },
+      "E04": {
+         "attrs": [
+            {"concept":"driftwood","oewn":"14861848-n"}
+         ],
+         "concept": {"concept":"key","oewn":"03618503-n"},
+         "loc": {
+            "to": {"entity":"E07"},
+            "via": {"concept":"rel-in"}
+         }
+      },
+      "E05": {
+         "concept": {"concept":"beacon","oewn":"02817995-n"}
+      },
+      "E06": {
+         "concept": {"concept":"door"}
+      },
+      "E07": {
+         "concept": {"concept":"clock~03050242-n","oewn":"03050242-n"}
+      }
+   },
+   "findings": [
+      {
+         "rule": "ACCESS",
+         "text": "ACCESS    (conflict) Barnaby put the driftwood key in the clock. - but the door was locked, since \"Barnaby locked the door with the brass key.\" and nothing opened it before this",
+         "type": "RULE",
+         "verdict": "conflict",
+         "why": [
+            [
+               "but",
+               "the",
+               "door",
+               "was",
+               "locked,",
+               "since"
+            ],
+            {"proposition":"P07"},
+            [
+               "and",
+               "nothing",
+               "opened",
+               "it",
+               "before",
+               "this"
+            ]
+         ]
+      },
+      {
+         "rule": "ACCESS",
+         "text": "ACCESS    (conflict) Barnaby opened the door with the brass key. - but it was open already, since \"Barnaby opened the door with the brass key.\"",
+         "type": "RULE",
+         "verdict": "conflict",
+         "why": [
+            [
+               "but",
+               "it",
+               "was",
+               "open",
+               "already,",
+               "since"
+            ],
+            {"proposition":"P11"}
+         ]
+      }
+   ],
+   "lines": [
+      {
+         "line": 1,
+         "read": [
+            {
+               "ref": {"proposition":"P01"},
+               "said": "Barnaby had a brass key."
+            }
+         ],
+         "text": "Barnaby had a brass key."
+      },
+      {
+         "line": 2,
+         "read": [
+            {
+               "ref": {"proposition":"P02"},
+               "said": "Barnaby had an iron key."
+            }
+         ],
+         "text": "Barnaby had an iron key."
+      },
+      {
+         "line": 3,
+         "read": [
+            {
+               "ref": {"proposition":"P03"},
+               "said": "Barnaby had a driftwood key."
+            }
+         ],
+         "text": "Barnaby had a driftwood key."
+      },
+      {
+         "line": 4,
+         "read": [
+            {
+               "ref": {"proposition":"P04"},
+               "said": "Barnaby arrived at the lighthouse."
+            }
+         ],
+         "text": "Barnaby arrived at the lighthouse at 6:40 am."
+      },
+      {
+         "line": 5,
+         "read": [
+            {
+               "ref": {"proposition":"P05"},
+               "said": "Barnaby opened the door with the brass key."
+            }
+         ],
+         "text": "Barnaby opened the door with the brass key."
+      },
+      {
+         "line": 6,
+         "read": [
+            {
+               "ref": {"proposition":"P06"},
+               "said": "Barnaby wound the clock with the iron key."
+            }
+         ],
+         "text": "Barnaby wound the clock with the iron key."
+      },
+      {
+         "line": 7,
+         "read": [
+            {
+               "ref": {"proposition":"P07"},
+               "said": "Barnaby locked the door with the brass key."
+            }
+         ],
+         "text": "Barnaby locked the door with the brass key."
+      },
+      {
+         "line": 8,
+         "read": [
+            {
+               "ref": {"proposition":"P08"},
+               "said": "Barnaby left the lighthouse."
+            }
+         ],
+         "text": "Barnaby left the lighthouse at 6:50 am."
+      },
+      {
+         "line": 9,
+         "read": [
+            {
+               "ref": {"proposition":"P09"},
+               "said": "Barnaby arrived at the lighthouse."
+            }
+         ],
+         "text": "Barnaby arrived at the lighthouse at 7:40 am."
+      },
+      {
+         "line": 10,
+         "read": [
+            {
+               "ref": {"proposition":"P10"},
+               "said": "Barnaby put the driftwood key in the clock."
+            }
+         ],
+         "text": "Barnaby put the driftwood key in the clock."
+      },
+      {
+         "line": 11,
+         "read": [
+            {
+               "ref": {"proposition":"P11"},
+               "said": "Barnaby opened the door with the brass key."
+            }
+         ],
+         "text": "Barnaby opened the door with the brass key."
+      },
+      {
+         "line": 12,
+         "read": [
+            {
+               "ref": {"proposition":"P12"},
+               "said": "Barnaby wound the clock with the iron key."
+            }
+         ],
+         "text": "Barnaby wound the clock with the iron key."
+      },
+      {
+         "line": 13,
+         "read": [
+            {
+               "ref": {"proposition":"P13"},
+               "said": "Barnaby left the lighthouse."
+            }
+         ],
+         "text": "Barnaby left the lighthouse at 7:50 am."
+      },
+      {
+         "line": 14,
+         "read": [
+            {
+               "ref": {"proposition":"P14"},
+               "said": "Barnaby arrived at the lighthouse."
+            }
+         ],
+         "text": "Barnaby arrived at the lighthouse at 8:40 am."
+      },
+      {
+         "line": 15,
+         "read": [
+            {
+               "ref": {"proposition":"P15"},
+               "said": "Barnaby opened the door with the brass key."
+            }
+         ],
+         "text": "Barnaby opened the door with the brass key."
+      },
+      {
+         "line": 16,
+         "read": [
+            {
+               "ref": {"proposition":"P16"},
+               "said": "Barnaby left the lighthouse."
+            }
+         ],
+         "text": "Barnaby left the lighthouse at 8:50 am."
+      }
+   ],
+   "propositions": {
+      "P01": {
+         "act": "narrate",
+         "event": {"concept":"have"},
+         "line": 1,
+         "roles": {
+            "agent": {"entity":"E01"},
+            "patient": {"entity":"E02"}
+         },
+         "said": "Barnaby had a brass key.",
+         "segments": [
+            {
+               "refers": {"entity":"E01"},
+               "sep": "",
+               "text": "Barnaby"
+            },
+            {
+               "concept": {"concept":"have"},
+               "text": "had"
+            },
+            {
+               "refers": {"entity":"E02"},
+               "text": "a brass key"
+            },
+            {
+               "sep": "",
+               "text": "."
+            }
+         ],
+         "words": "barnaby had a brass key ."
+      },
+      "P02": {
+         "act": "narrate",
+         "event": {"concept":"have"},
+         "line": 2,
+         "roles": {
+            "agent": {"entity":"E01"},
+            "patient": {"entity":"E03"}
+         },
+         "said": "Barnaby had an iron key.",
+         "segments": [
+            {
+               "refers": {"entity":"E01"},
+               "sep": "",
+               "text": "Barnaby"
+            },
+            {
+               "concept": {"concept":"have"},
+               "text": "had"
+            },
+            {
+               "refers": {"entity":"E03"},
+               "text": "an iron key"
+            },
+            {
+               "sep": "",
+               "text": "."
+            }
+         ],
+         "words": "barnaby had an iron key ."
+      },
+      "P03": {
+         "act": "narrate",
+         "event": {"concept":"have"},
+         "line": 3,
+         "roles": {
+            "agent": {"entity":"E01"},
+            "patient": {"entity":"E04"}
+         },
+         "said": "Barnaby had a driftwood key.",
+         "segments": [
+            {
+               "refers": {"entity":"E01"},
+               "sep": "",
+               "text": "Barnaby"
+            },
+            {
+               "concept": {"concept":"have"},
+               "text": "had"
+            },
+            {
+               "refers": {"entity":"E04"},
+               "text": "a driftwood key"
+            },
+            {
+               "sep": "",
+               "text": "."
+            }
+         ],
+         "words": "barnaby had a driftwood key ."
+      },
+      "P04": {
+         "act": "narrate",
+         "event": {"concept":"arrive","oewn":"02009962-v"},
+         "line": 4,
+         "roles": {
+            "agent": {"entity":"E01"},
+            "at": {
+               "to": {"entity":"E05"},
+               "via": {"concept":"rel-at"}
+            },
+            "time": {
+               "to": {
+                  "clock": 400
+               },
+               "via": {"concept":"rel-at"}
+            }
+         },
+         "said": "Barnaby arrived at the lighthouse.",
+         "segments": [
+            {
+               "refers": {"entity":"E01"},
+               "sep": "",
+               "text": "Barnaby"
+            },
+            {
+               "concept": {"concept":"arrive","oewn":"02009962-v"},
+               "text": "arrived"
+            },
+            {
+               "text": "at"
+            },
+            {
+               "refers": {"entity":"E05"},
+               "text": "the lighthouse"
+            },
+            {
+               "sep": "",
+               "text": "."
+            }
+         ],
+         "words": "barnaby arrived at the lighthouse at 6:40 am ."
+      },
+      "P05": {
+         "act": "narrate",
+         "event": {"concept":"open-act"},
+         "line": 5,
+         "roles": {
+            "agent": {"entity":"E01"},
+            "instrument": {"entity":"E02"},
+            "patient": {"entity":"E06"}
+         },
+         "said": "Barnaby opened the door with the brass key.",
+         "segments": [
+            {
+               "refers": {"entity":"E01"},
+               "sep": "",
+               "text": "Barnaby"
+            },
+            {
+               "concept": {"concept":"open-act"},
+               "text": "opened"
+            },
+            {
+               "refers": {"entity":"E06"},
+               "text": "the door"
+            },
+            {
+               "text": "with"
+            },
+            {
+               "refers": {"entity":"E02"},
+               "text": "the brass key"
+            },
+            {
+               "sep": "",
+               "text": "."
+            }
+         ],
+         "words": "barnaby opened the door with the brass key ."
+      },
+      "P06": {
+         "act": "narrate",
+         "event": {"concept":"weave","oewn":"01886807-v"},
+         "line": 6,
+         "roles": {
+            "agent": {"entity":"E01"},
+            "instrument": {"entity":"E03"},
+            "patient": {"entity":"E07"}
+         },
+         "said": "Barnaby wound the clock with the iron key.",
+         "segments": [
+            {
+               "refers": {"entity":"E01"},
+               "sep": "",
+               "text": "Barnaby"
+            },
+            {
+               "concept": {"concept":"weave","oewn":"01886807-v"},
+               "text": "wound"
+            },
+            {
+               "refers": {"entity":"E07"},
+               "text": "the clock"
+            },
+            {
+               "text": "with"
+            },
+            {
+               "refers": {"entity":"E03"},
+               "text": "the iron key"
+            },
+            {
+               "sep": "",
+               "text": "."
+            }
+         ],
+         "words": "barnaby wound the clock with the iron key ."
+      },
+      "P07": {
+         "act": "narrate",
+         "event": {"concept":"lock","oewn":"01350856-v"},
+         "line": 7,
+         "roles": {
+            "agent": {"entity":"E01"},
+            "instrument": {"entity":"E02"},
+            "patient": {"entity":"E06"}
+         },
+         "said": "Barnaby locked the door with the brass key.",
+         "segments": [
+            {
+               "refers": {"entity":"E01"},
+               "sep": "",
+               "text": "Barnaby"
+            },
+            {
+               "concept": {"concept":"lock","oewn":"01350856-v"},
+               "text": "locked"
+            },
+            {
+               "refers": {"entity":"E06"},
+               "text": "the door"
+            },
+            {
+               "text": "with"
+            },
+            {
+               "refers": {"entity":"E02"},
+               "text": "the brass key"
+            },
+            {
+               "sep": "",
+               "text": "."
+            }
+         ],
+         "words": "barnaby locked the door with the brass key ."
+      },
+      "P08": {
+         "act": "narrate",
+         "event": {"concept":"leave"},
+         "line": 8,
+         "roles": {
+            "agent": {"entity":"E01"},
+            "patient": {"entity":"E05"},
+            "time": {
+               "to": {
+                  "clock": 410
+               },
+               "via": {"concept":"rel-at"}
+            }
+         },
+         "said": "Barnaby left the lighthouse.",
+         "segments": [
+            {
+               "refers": {"entity":"E01"},
+               "sep": "",
+               "text": "Barnaby"
+            },
+            {
+               "concept": {"concept":"leave"},
+               "text": "left"
+            },
+            {
+               "refers": {"entity":"E05"},
+               "text": "the lighthouse"
+            },
+            {
+               "sep": "",
+               "text": "."
+            }
+         ],
+         "words": "barnaby left the lighthouse at 6:50 am ."
+      },
+      "P09": {
+         "act": "narrate",
+         "event": {"concept":"arrive","oewn":"02009962-v"},
+         "line": 9,
+         "roles": {
+            "agent": {"entity":"E01"},
+            "at": {
+               "to": {"entity":"E05"},
+               "via": {"concept":"rel-at"}
+            },
+            "time": {
+               "to": {
+                  "clock": 460
+               },
+               "via": {"concept":"rel-at"}
+            }
+         },
+         "said": "Barnaby arrived at the lighthouse.",
+         "segments": [
+            {
+               "refers": {"entity":"E01"},
+               "sep": "",
+               "text": "Barnaby"
+            },
+            {
+               "concept": {"concept":"arrive","oewn":"02009962-v"},
+               "text": "arrived"
+            },
+            {
+               "text": "at"
+            },
+            {
+               "refers": {"entity":"E05"},
+               "text": "the lighthouse"
+            },
+            {
+               "sep": "",
+               "text": "."
+            }
+         ],
+         "words": "barnaby arrived at the lighthouse at 7:40 am ."
+      },
+      "P10": {
+         "act": "narrate",
+         "event": {"concept":"put"},
+         "line": 10,
+         "roles": {
+            "agent": {"entity":"E01"},
+            "at": {
+               "to": {"entity":"E07"},
+               "via": {"concept":"rel-in"}
+            },
+            "patient": {"entity":"E04"}
+         },
+         "said": "Barnaby put the driftwood key in the clock.",
+         "segments": [
+            {
+               "refers": {"entity":"E01"},
+               "sep": "",
+               "text": "Barnaby"
+            },
+            {
+               "concept": {"concept":"put"},
+               "text": "put"
+            },
+            {
+               "refers": {"entity":"E04"},
+               "text": "the driftwood key"
+            },
+            {
+               "text": "in"
+            },
+            {
+               "refers": {"entity":"E07"},
+               "text": "the clock"
+            },
+            {
+               "sep": "",
+               "text": "."
+            }
+         ],
+         "words": "barnaby put the driftwood key in the clock ."
+      },
+      "P11": {
+         "act": "narrate",
+         "event": {"concept":"open-act"},
+         "line": 11,
+         "roles": {
+            "agent": {"entity":"E01"},
+            "instrument": {"entity":"E02"},
+            "patient": {"entity":"E06"}
+         },
+         "said": "Barnaby opened the door with the brass key.",
+         "segments": [
+            {
+               "refers": {"entity":"E01"},
+               "sep": "",
+               "text": "Barnaby"
+            },
+            {
+               "concept": {"concept":"open-act"},
+               "text": "opened"
+            },
+            {
+               "refers": {"entity":"E06"},
+               "text": "the door"
+            },
+            {
+               "text": "with"
+            },
+            {
+               "refers": {"entity":"E02"},
+               "text": "the brass key"
+            },
+            {
+               "sep": "",
+               "text": "."
+            }
+         ],
+         "words": "barnaby opened the door with the brass key ."
+      },
+      "P12": {
+         "act": "narrate",
+         "event": {"concept":"weave","oewn":"01886807-v"},
+         "line": 12,
+         "roles": {
+            "agent": {"entity":"E01"},
+            "instrument": {"entity":"E03"},
+            "patient": {"entity":"E07"}
+         },
+         "said": "Barnaby wound the clock with the iron key.",
+         "segments": [
+            {
+               "refers": {"entity":"E01"},
+               "sep": "",
+               "text": "Barnaby"
+            },
+            {
+               "concept": {"concept":"weave","oewn":"01886807-v"},
+               "text": "wound"
+            },
+            {
+               "refers": {"entity":"E07"},
+               "text": "the clock"
+            },
+            {
+               "text": "with"
+            },
+            {
+               "refers": {"entity":"E03"},
+               "text": "the iron key"
+            },
+            {
+               "sep": "",
+               "text": "."
+            }
+         ],
+         "words": "barnaby wound the clock with the iron key ."
+      },
+      "P13": {
+         "act": "narrate",
+         "event": {"concept":"leave"},
+         "line": 13,
+         "roles": {
+            "agent": {"entity":"E01"},
+            "patient": {"entity":"E05"},
+            "time": {
+               "to": {
+                  "clock": 470
+               },
+               "via": {"concept":"rel-at"}
+            }
+         },
+         "said": "Barnaby left the lighthouse.",
+         "segments": [
+            {
+               "refers": {"entity":"E01"},
+               "sep": "",
+               "text": "Barnaby"
+            },
+            {
+               "concept": {"concept":"leave"},
+               "text": "left"
+            },
+            {
+               "refers": {"entity":"E05"},
+               "text": "the lighthouse"
+            },
+            {
+               "sep": "",
+               "text": "."
+            }
+         ],
+         "words": "barnaby left the lighthouse at 7:50 am ."
+      },
+      "P14": {
+         "act": "narrate",
+         "event": {"concept":"arrive","oewn":"02009962-v"},
+         "line": 14,
+         "roles": {
+            "agent": {"entity":"E01"},
+            "at": {
+               "to": {"entity":"E05"},
+               "via": {"concept":"rel-at"}
+            },
+            "time": {
+               "to": {
+                  "clock": 520
+               },
+               "via": {"concept":"rel-at"}
+            }
+         },
+         "said": "Barnaby arrived at the lighthouse.",
+         "segments": [
+            {
+               "refers": {"entity":"E01"},
+               "sep": "",
+               "text": "Barnaby"
+            },
+            {
+               "concept": {"concept":"arrive","oewn":"02009962-v"},
+               "text": "arrived"
+            },
+            {
+               "text": "at"
+            },
+            {
+               "refers": {"entity":"E05"},
+               "text": "the lighthouse"
+            },
+            {
+               "sep": "",
+               "text": "."
+            }
+         ],
+         "words": "barnaby arrived at the lighthouse at 8:40 am ."
+      },
+      "P15": {
+         "act": "narrate",
+         "event": {"concept":"open-act"},
+         "line": 15,
+         "roles": {
+            "agent": {"entity":"E01"},
+            "instrument": {"entity":"E02"},
+            "patient": {"entity":"E06"}
+         },
+         "said": "Barnaby opened the door with the brass key.",
+         "segments": [
+            {
+               "refers": {"entity":"E01"},
+               "sep": "",
+               "text": "Barnaby"
+            },
+            {
+               "concept": {"concept":"open-act"},
+               "text": "opened"
+            },
+            {
+               "refers": {"entity":"E06"},
+               "text": "the door"
+            },
+            {
+               "text": "with"
+            },
+            {
+               "refers": {"entity":"E02"},
+               "text": "the brass key"
+            },
+            {
+               "sep": "",
+               "text": "."
+            }
+         ],
+         "words": "barnaby opened the door with the brass key ."
+      },
+      "P16": {
+         "act": "narrate",
+         "event": {"concept":"leave"},
+         "line": 16,
+         "roles": {
+            "agent": {"entity":"E01"},
+            "patient": {"entity":"E05"},
+            "time": {
+               "to": {
+                  "clock": 530
+               },
+               "via": {"concept":"rel-at"}
+            }
+         },
+         "said": "Barnaby left the lighthouse.",
+         "segments": [
+            {
+               "refers": {"entity":"E01"},
+               "sep": "",
+               "text": "Barnaby"
+            },
+            {
+               "concept": {"concept":"leave"},
+               "text": "left"
+            },
+            {
+               "refers": {"entity":"E05"},
+               "text": "the lighthouse"
+            },
+            {
+               "sep": "",
+               "text": "."
+            }
+         ],
+         "words": "barnaby left the lighthouse at 8:50 am ."
+      }
+   },
+   "reader": {
+      "package": "oorexx_slam_bostoncrab"
+   },
+   "schema": "alchemy.bostoncrab.reading\/1",
+   "source": {
+      "file": "story_access\/story.txt"
+   }
+}
