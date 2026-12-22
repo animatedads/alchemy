@@ -1,0 +1,394 @@
+{
+ "schema": "plan42.conformance.cases/1",
+ "note": "Expected outputs are the Plan42 semantics of each spec, checked by hand against the spec (Claude (Opus 5.5), 18 Dec 2026). Lines starting [plan42] are runner banners and are ignored. The v14_ cases (Claude (Opus 5.5), 22 Dec 2026) were built by a script, lowered to python3, and each expected line was checked by hand against section 8 of the node specification.",
+ "cases": [
+  {
+   "id": "full_nodes",
+   "spec": "examples/full_nodes.plan42.json",
+   "args": [
+    [
+     "name",
+     "world"
+    ]
+   ],
+   "expected": [
+    "hello world",
+    "logic preserved",
+    "i=0",
+    "i=1",
+    "i=2",
+    "item=a",
+    "item=c",
+    "alpha",
+    "in ok",
+    "matched"
+   ]
+  },
+  {
+   "id": "hello_math",
+   "spec": "examples/hello_math.plan42.json",
+   "args": [
+    [
+     "name",
+     "world"
+    ]
+   ],
+   "expected": [
+    "hello world",
+    "logic preserved",
+    "item=a",
+    "item=b",
+    "item=c"
+   ]
+  },
+  {
+   "id": "call_in_if",
+   "spec": "tests/regression_call_in_if.plan42.json",
+   "args": [
+    [
+     "n",
+     "21"
+    ]
+   ],
+   "expected": [
+    "call-in-if: pass"
+   ]
+  },
+  {
+   "id": "safe_subset_world",
+   "spec": "examples/safe_subset.plan42.json",
+   "args": [
+    [
+     "name",
+     "world"
+    ]
+   ],
+   "expected": [
+    "hello world",
+    "i=0",
+    "i=1",
+    "i=2",
+    "item=a",
+    "item=c",
+    "logic preserved",
+    "matched default"
+   ]
+  },
+  {
+   "id": "safe_subset_claude",
+   "spec": "examples/safe_subset.plan42.json",
+   "args": [
+    [
+     "name",
+     "Claude"
+    ]
+   ],
+   "expected": [
+    "hello Claude",
+    "i=0",
+    "i=1",
+    "i=2",
+    "item=a",
+    "item=c",
+    "logic preserved",
+    "in ok",
+    "matched Claude"
+   ]
+  },
+  {
+   "id": "literals_beta",
+   "spec": "tests/conformance/literals.plan42.json",
+   "args": [
+    [
+     "word",
+     "beta"
+    ]
+   ],
+   "expected": [
+    "true ok",
+    "false ok",
+    "line one",
+    "line two",
+    "say \"quoted\" and 'single'",
+    "v",
+    "member",
+    "twice=betabeta!"
+   ]
+  },
+  {
+   "id": "literals_gamma",
+   "spec": "tests/conformance/literals.plan42.json",
+   "args": [
+    [
+     "word",
+     "gamma"
+    ]
+   ],
+   "expected": [
+    "true ok",
+    "false ok",
+    "line one",
+    "line two",
+    "say \"quoted\" and 'single'",
+    "v",
+    "not member",
+    "twice=gammagamma!"
+   ]
+  },
+  {
+   "id": "lifted_class",
+   "spec": "examples/py_counter.plan42.json",
+   "args": [],
+   "expected": [
+    "hits=6",
+    "7"
+   ],
+   "note": "examples/py_counter.plan42.json is py2plan42's lift of tests/frontend/py_counter.py; Classic Rexx has no objects, so that route must refuse loudly (p42_unresolved_impl), never run",
+   "refused_by": [
+    "pc-classicrexx"
+   ]
+  },
+  {
+   "id": "lifted_lists",
+   "spec": "examples/py_lists.plan42.json",
+   "args": [],
+   "expected": [
+    "[0, 1, 4, 9, 16]",
+    "0..16 middle=[1, 4, 9] count=5",
+    "alpha",
+    "gamma",
+    "True",
+    "at"
+   ],
+   "note": "py2plan42's lift of tests/frontend/py_lists.py: lists built the way a rewrite model emits them (loop + append), 0-based and negative index, slices, index assignment, iteration, substring in, list and boolean printing. Classic Rexx keeps lists as words and has no method calls, so it must refuse loudly",
+   "refused_by": [
+    "pc-classicrexx"
+   ]
+  },
+  {
+   "id": "lifted_scalars",
+   "spec": "examples/py_scalars.plan42.json",
+   "args": [],
+   "expected": [
+    "55",
+    "noisy 5",
+    "noisy -3",
+    "A B C F",
+    "short circuit kept",
+    "p2lanplan",
+    "6",
+    "-4 2 -4 32",
+    "3",
+    "fib7 is big (13)",
+    "found y",
+    "10",
+    "7",
+    "4",
+    "1"
+   ],
+   "note": "py2plan42's lift of tests/frontend/py_scalars.py: recursion through calls inside expressions, elif with a call in its condition, and/or short-circuit with a call on the right, a ternary, text index and slice, Python // and % with negative operands, **, a while condition that calls, print with several arguments, membership in a literal list, range with a negative step"
+  },
+  {
+   "id": "v14_bits",
+   "spec": "tests/conformance/v14/v14_bits.plan42.json",
+   "args": [],
+   "expected": [
+    "8",
+    "14",
+    "6",
+    "-6",
+    "1099511627776",
+    "-5",
+    "250",
+    "255",
+    "144",
+    "-56",
+    "0",
+    "65535",
+    "-25536",
+    "-3",
+    "-1",
+    "-3",
+    "1",
+    "-4",
+    "1",
+    "4294967296",
+    "123456789000",
+    "79",
+    "bit 6 set"
+   ],
+   "note": "Plan42 1.4 section 8.1: bitwise operators unbounded and at a fixed width, wrap, C truncating division and remainder beside Python floor division, and whole numbers above 9 digits. python3, ooRexx and Classic Rexx carry these; Bash and C refuse loudly"
+  },
+  {
+   "id": "v14_pointers",
+   "spec": "tests/conformance/v14/v14_pointers.plan42.json",
+   "args": [],
+   "expected": [
+    "2 1",
+    "4",
+    "100",
+    "21",
+    "40",
+    "2",
+    "same place",
+    "p is set",
+    "z is nil",
+    "1 9",
+    "7",
+    "9",
+    "5 6 8 3",
+    "4",
+    "42"
+   ],
+   "note": "Plan42 1.4 section 8.2: pointers as places (a variable, a list item, a record field), swap through pointers, a pointer walked over a list, offset and difference, comparison with nil, struct records with value copy and value assignment, sizeof with a recorded size, a routine as a value. Classic Rexx has no objects and must refuse loudly",
+   "refused_by": [
+    "pc-classicrexx"
+   ]
+  },
+  {
+   "id": "v14_objects",
+   "spec": "tests/conformance/v14/v14_objects.plan42.json",
+   "args": [],
+   "expected": [
+    "Rex says woof",
+    "Thing says ...",
+    "dog is an animal",
+    "animal is not a dog",
+    "one of two classes",
+    "has tricks",
+    "no wings",
+    "Rex",
+    "none",
+    "3",
+    "type is Dog",
+    "type is not Animal",
+    "3",
+    "2 1",
+    "0 a",
+    "1 b",
+    "1=one",
+    "2=two"
+   ],
+   "note": "Plan42 1.4 section 8.4: instance test, dynamic attribute test/get/set, class of a value, call to the parent class's method, unpacking, for_each over several variables. Classic Rexx must refuse loudly",
+   "refused_by": [
+    "pc-classicrexx"
+   ]
+  },
+  {
+   "id": "v14_library",
+   "spec": "tests/conformance/v14/v14_library.plan42.json",
+   "args": [],
+   "expected": [
+    "[Hello, World]",
+    "[Hello, World  ]",
+    "[  Hello, World]",
+    "hi",
+    "mixed",
+    "MIXED",
+    "Hello",
+    "['a', 'b', '', 'c']",
+    "['two', 'words', 'here']",
+    "['one', 'two', 'three']",
+    "a-b-c",
+    "bANANa",
+    "2",
+    "-1",
+    "2",
+    "starts with ban",
+    "does not end with nan",
+    "digits",
+    "not only letters",
+    "-00042",
+    "[ab  ][..ab]",
+    "65",
+    "a",
+    "[5, 7, 3, 10, 1]",
+    "[1, 3, 5, 7, 10]",
+    "[1, 3, 5, 7, 10]",
+    "[10, 7, 5, 3, 1]",
+    "1",
+    "10",
+    "[7, 5, 3]",
+    "[5, 3, 3, 3]",
+    "1",
+    "3",
+    "14 3 5",
+    "['Apple', 'fig', 'pear']",
+    "[3, 2, 1]",
+    "any true",
+    "not all true",
+    "1",
+    "none",
+    "None",
+    "3",
+    "3",
+    "['a', 'b', 'c']",
+    "[1, 2, 3]",
+    "1",
+    "gone",
+    "31",
+    "5 1 11",
+    "-3 3 6",
+    "w,x,y",
+    "['a', 'b', 'c']",
+    "2",
+    "0",
+    "3",
+    "['w', 'y']"
+   ],
+   "note": "Plan42 1.4 section 8.5: the library table through impl_use (text, list, dictionary, number) and the same functions reached by METHOD nodes on text, lists and dictionaries. Dictionary keys are sorted before printing (order differs by target). Classic Rexx must refuse loudly",
+   "refused_by": [
+    "pc-classicrexx"
+   ]
+  },
+  {
+   "id": "v15_loops",
+   "spec": "tests/conformance/v14/v15_loops.plan42.json",
+   "args": [],
+   "expected": [
+    "0",
+    "3",
+    "11",
+    "4 8",
+    "2 18"
+   ],
+   "note": "Plan42 1.5 section 9.1: UNTIL tests before its body on every target (0 passes when the condition is true on entry; the Rexx targets ran it once before dev20). DO_WHILE tests after the body; CONTINUE goes to the test; a condition whose right side must not be evaluated is tested lazily"
+  },
+  {
+   "id": "v15_memory",
+   "spec": "tests/conformance/v14/v15_memory.plan42.json",
+   "args": [],
+   "expected": [
+    "60 30",
+    "0 7",
+    "3",
+    "released"
+   ],
+   "note": "Plan42 1.5 section 9.2: ALLOC of records and numbers, a linked list built and walked through pointers, FREE (also of nil). Classic Rexx has no objects and must refuse loudly",
+   "refused_by": [
+    "pc-classicrexx"
+   ]
+  },
+  {
+   "id": "v15_python",
+   "spec": "tests/conformance/v14/v15_python.plan42.json",
+   "args": [],
+   "expected": [
+    "21",
+    "106",
+    "a+1",
+    "[0, 1, 2, 9]",
+    "[1, 3, 5]",
+    "[5, 4, 3]",
+    "fedcba",
+    "7"
+   ],
+   "note": "Plan42 1.5 section 9.3, python3 only: SPREAD in arguments and displays, parameters that take the rest of the arguments (param_kinds), SLICE_STEP, RAISE_VALUE with a cause. The Rexx targets must refuse loudly",
+   "refused_by": [
+    "rp-oorexx",
+    "pc-oorexx",
+    "pc-classicrexx"
+   ]
+  }
+ ]
+}

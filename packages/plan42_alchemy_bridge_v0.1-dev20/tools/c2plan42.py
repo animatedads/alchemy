@@ -1,0 +1,1832 @@
+#!/usr/bin/env python3
+"""c2plan42.py -- lift C source into a Plan42 program specification.
+
+Architecture: Tom Dyer.  Code: Claude (Opus 5.5), plan42-harvest chat,
+21 Dec 2026.  The embedded-spec recovery (--recover, and any input that holds a
+PLAN42_EMBEDDED_SPEC block) is the June framework's c2plan42.py, kept as is.
+
+Why Python and libclang, in an ooRexx estate: the job is parsing real C
+(macros, includes, GNU extensions), and libclang is the parser that does it;
+nothing in ooRexx parses C.  The same split as py2plan42.py, which uses
+Python's own ast module.  The harvest that calls it is ooRexx.
+
+Parse only: nothing is compiled, linked or run.  What has a Plan42 form is
+lifted structurally; a statement holding anything without one (switch, goto,
+++ inside an expression, a union, a pointer cast that changes the pointee
+type, a static local) becomes an impl block named c.raw.NNNN carrying the C
+text and the reason, exactly as py2plan42 does for Python.
+
+0.6 (dev19, node specification 1.4): pointers are lifted as Plan42 places
+(addr_of, deref, ptr_offset, ptr_diff), with array decay and the null
+pointer made explicit; bitwise operators, C truncating division and
+remainder, integer conversions and unsigned arithmetic (wrap), sizeof (with
+the size libclang computes for this ABI), struct declarations, struct values
+(copy), calls through pointers (invoke) and functions as values (func_ref).
+
+0.7 (dev20, node specification 1.5): switch without fall-through is an
+if/elif chain; for loops with several init or step expressions or an empty
+clause; ++, -- and assignment inside an expression are moved out when the
+variable is a local scalar read nowhere else in the expression; malloc,
+calloc and free of typed objects are alloc and free; do-while is DO_WHILE.
+A counted for loop is FOR_RANGE only when its limit cannot change in the
+body and the loop variable's final value is not read afterwards (or is set
+to C's final value after the loop); 0.4 to 0.6 did not check either.
+
+Output: Plan42 JSON labelled with the newest specification a node needs
+(1.2 when none needs 1.4 or later), with source {language: c, filename, sha256},
+conversion_stats {structural_nodes, impl_blocks, unsupported_statements,
+unsupported_expressions, warnings} and c_location on every node.
+"""
+from __future__ import annotations
+
+import argparse
+import base64
+import gzip
+import hashlib
+import json
+import re
+import sys
+from pathlib import Path
+from typing import Any, Optional
+
+BEGIN = "PLAN42_EMBEDDED_SPEC_GZIP_BASE64_BEGIN"
+END = "PLAN42_EMBEDDED_SPEC_GZIP_BASE64_END"
+VERSION = "0.7"
+
+# dev19: the 1.4 node tables (same directory; works under python3 -I)
+sys.path.insert(0, str(Path(__file__).resolve().parent))
+import plan42_v14 as v14  # noqa: E402
+
+
+# ------------------------------------------------------------------ recovery
+def recover(text: str) -> dict:
+    """June framework: recover the Plan42 document embedded by the C backend."""
+    start = text.find(BEGIN)
+    if start < 0:
+        raise ValueError("no embedded Plan42 begin marker found")
+    start += len(BEGIN)
+    end = text.find(END, start)
+    if end < 0:
+        raise ValueError("no embedded Plan42 end marker found")
+    body = text[start:end]
+    chunks = []
+    for line in body.splitlines():
+        line = line.strip()
+        line = re.sub(r"^(?:/\*+|\*+/|\*|//|#)\s*", "", line).strip()
+        line = re.sub(r"\*/$", "", line).strip()
+        if re.fullmatch(r"[A-Za-z0-9+/=]+", line):
+            chunks.append(line)
+    if not chunks:
+        raise ValueError("embedded Plan42 payload was empty")
+    raw = gzip.decompress(base64.b64decode("".join(chunks)))
+    data = json.loads(raw.decode("utf-8"))
+    if not isinstance(data, dict):
+        raise ValueError("embedded Plan42 payload did not decode to a JSON object")
+    return data
+
+
+# --------------------------------------------------------------------- lifter
+class Unsupported(Exception):
+    """An expression or statement with no Plan42 form; the statement that
+    holds it becomes a raw impl block."""
+
+
+class Lifter:
+    COMPARE = {"<": "lt", "<=": "lte", ">": "gt", ">=": "gte", "==": "eq", "!=": "neq"}
+    ARITH = {"+": "add", "-": "sub", "*": "mul"}
+    COMPOUND = {"+=": "add", "-=": "sub", "*=": "mul"}
+    BITS = {"&": "bit_and", "|": "bit_or", "^": "bit_xor", "<<": "shl", ">>": "shr"}
+    MAX_ARRAY = 4096          # largest array written out as a list of defaults
+
+    def __init__(self, ci: Any, path: Path, text: bytes) -> None:
+        self.ci = ci
+        self.K = ci.CursorKind
+        import ctypes
+        lib = ci.conf.lib
+        lib.clang_getCursorBinaryOperatorKind.argtypes = [ci.Cursor]
+        lib.clang_getCursorBinaryOperatorKind.restype = ctypes.c_int
+        lib.clang_getCursorUnaryOperatorKind.argtypes = [ci.Cursor]
+        lib.clang_getCursorUnaryOperatorKind.restype = ctypes.c_int
+        lib.clang_getBinaryOperatorKindSpelling.argtypes = [ctypes.c_int]
+        lib.clang_getBinaryOperatorKindSpelling.restype = ci._CXString
+        # 0.6: sizeof values come from libclang's own constant evaluator
+        try:
+            lib.clang_Cursor_Evaluate.argtypes = [ci.Cursor]
+            lib.clang_Cursor_Evaluate.restype = ctypes.c_void_p
+            lib.clang_EvalResult_getKind.argtypes = [ctypes.c_void_p]
+            lib.clang_EvalResult_getKind.restype = ctypes.c_int
+            lib.clang_EvalResult_getAsLongLong.argtypes = [ctypes.c_void_p]
+            lib.clang_EvalResult_getAsLongLong.restype = ctypes.c_longlong
+            lib.clang_EvalResult_dispose.argtypes = [ctypes.c_void_p]
+            lib.clang_EvalResult_dispose.restype = None
+            self.can_evaluate = True
+        except AttributeError:
+            self.can_evaluate = False
+        self.abi = "not recorded"
+        self.typedef_names: dict[int, str] = {}
+        self.return_record = False
+        # 0.7: the function being lifted, and what its body does to variables
+        self.fn: Any = None
+        self.addr_taken: set[int] = set()
+        self.fn_goto = False
+        self.fn_refs: dict[int, list[Any]] = {}
+        self.fn_fors: list[Any] = []
+        self.effects: dict[int, Any] = {}
+        self.temp_counter = 0
+        self.lib = lib
+        self.RAW_STMT_KINDS = tuple(getattr(ci.CursorKind, n) for n in
+                                    ("SWITCH_STMT", "GOTO_STMT", "LABEL_STMT", "INDIRECT_GOTO_STMT", "ASM_STMT", "MS_ASM_STMT", "GCC_ASM_STMT")
+                                    if hasattr(ci.CursorKind, n))
+        self.path = path
+        self.text = text
+        self.raw_count = 0
+        self.impls: list[dict[str, Any]] = []
+        self.stats = {"structural_nodes": 0, "impl_blocks": 0, "unsupported_statements": 0,
+                      "unsupported_expressions": 0, "warnings": []}
+
+    # ----------------------------------------------------------- utilities
+    def loc(self, c: Any) -> dict[str, int]:
+        e = c.extent
+        return {"line": e.start.line, "col": e.start.column, "end_line": e.end.line, "end_col": e.end.column}
+
+    def source(self, c: Any) -> str:
+        e = c.extent
+        if e.start.file is None or Path(str(e.start.file)) != self.path:
+            return " ".join(t.spelling for t in c.get_tokens())
+        return self.text[e.start.offset:e.end.offset].decode("utf-8", "replace")
+
+    def in_main_file(self, c: Any) -> bool:
+        f = c.location.file
+        return f is not None and Path(str(f)) == self.path
+
+    def kids(self, c: Any) -> list[Any]:
+        return list(c.get_children())
+
+    def strip(self, c: Any) -> Any:
+        """Look through the AST's implicit and grouping layers."""
+        while c.kind in (self.K.UNEXPOSED_EXPR, self.K.PAREN_EXPR) and len(self.kids(c)) == 1:
+            c = self.kids(c)[0]
+        return c
+
+    # 0.3: operators come from libclang's own operator kinds, not from the
+    # tokens: inside a macro expansion every token is the macro's name, so
+    # 0.2 could not find 2,322 operators in the C harvest.
+    UNARY = {1: ("++", False), 2: ("--", False), 3: ("++", True), 4: ("--", True), 5: ("&", True),
+             6: ("*", True), 7: ("+", True), 8: ("-", True), 9: ("~", True), 10: ("!", True)}
+
+    def op_token(self, c: Any, left: Any = None) -> str:
+        """The operator of a binary or compound assignment."""
+        k = self.lib.clang_getCursorBinaryOperatorKind(c)
+        if k <= 0:
+            raise Unsupported("binary operator of unknown kind")
+        return self.ci._CXString.from_result(self.lib.clang_getBinaryOperatorKindSpelling(k))
+
+    def unary_token(self, c: Any) -> tuple[str, bool]:
+        k = self.lib.clang_getCursorUnaryOperatorKind(c)
+        if k in self.UNARY:
+            return self.UNARY[k]
+        raise Unsupported("unary operator of unknown kind (__real__, __imag__, __extension__)")
+
+    def is_float(self, t: Any) -> bool:
+        k = t.get_canonical().kind
+        return k in (self.ci.TypeKind.FLOAT, self.ci.TypeKind.DOUBLE, self.ci.TypeKind.LONGDOUBLE)
+
+    def node(self, d: dict[str, Any], c: Any) -> dict[str, Any]:
+        d["c_location"] = self.loc(c)
+        self.stats["structural_nodes"] += 1
+        return d
+
+    # --------------------------------------------------------------- types
+    def canon(self, t: Any) -> Any:
+        return t.get_canonical()
+
+    def int_info(self, t: Any) -> Optional[tuple[int, bool]]:
+        """(width in bits, signed) of an integer type; None for anything
+        else (enumerations and _Bool included: they are not wrapped)."""
+        TK = self.ci.TypeKind
+        k = self.canon(t).kind
+        signed = {TK.CHAR_S: True, TK.SCHAR: True, TK.SHORT: True, TK.INT: True, TK.LONG: True, TK.LONGLONG: True,
+                  TK.CHAR_U: False, TK.UCHAR: False, TK.USHORT: False, TK.UINT: False, TK.ULONG: False, TK.ULONGLONG: False}
+        if k not in signed:
+            return None
+        width = self.canon(t).get_size() * 8
+        if width not in (8, 16, 32, 64):
+            return None
+        return (width, signed[k])
+
+    def is_pointer(self, t: Any) -> bool:
+        return self.canon(t).kind == self.ci.TypeKind.POINTER
+
+    def is_array(self, t: Any) -> bool:
+        TK = self.ci.TypeKind
+        return self.canon(t).kind in (TK.CONSTANTARRAY, TK.INCOMPLETEARRAY, TK.VARIABLEARRAY)
+
+    def is_record(self, t: Any) -> bool:
+        return self.canon(t).kind == self.ci.TypeKind.RECORD
+
+    def is_function(self, t: Any) -> bool:
+        TK = self.ci.TypeKind
+        return self.canon(t).kind in (TK.FUNCTIONPROTO, TK.FUNCTIONNOPROTO)
+
+    def record_decl(self, t: Any) -> Any:
+        return self.canon(t).get_declaration()
+
+    def struct_name(self, t: Any) -> str:
+        d = self.record_decl(t)
+        if d.kind == self.K.UNION_DECL:
+            raise Unsupported("union (its members share storage)")
+        name = d.spelling or ""
+        if not name or "unnamed" in name or "anonymous" in name:
+            name = self.typedef_names.get(d.hash, "")
+        if not name:
+            raise Unsupported("anonymous struct")
+        return name
+
+    @staticmethod
+    def unqualified(spelling: str) -> str:
+        return " ".join(w for w in re.sub(r"\b(const|volatile|restrict|__restrict)\b", " ", spelling).split())
+
+    def strip_parens(self, c: Any) -> Any:
+        while c.kind == self.K.PAREN_EXPR and len(self.kids(c)) == 1:
+            c = self.kids(c)[0]
+        return c
+
+    def is_zero_literal(self, c: Any) -> bool:
+        c = self.strip(c)
+        if c.kind == self.K.INTEGER_LITERAL:
+            try:
+                return self.expr(c)["value"] == 0
+            except Unsupported:
+                return False
+        if c.kind == self.K.CSTYLE_CAST_EXPR and self.kids(c):
+            return self.is_zero_literal(self.kids(c)[-1])
+        return False
+
+    def default_value(self, t: Any, budget: Optional[list[int]] = None) -> Any:
+        """The value a zero-initialised object of a type holds."""
+        TK = self.ci.TypeKind
+        ct = self.canon(t)
+        budget = budget if budget is not None else [self.MAX_ARRAY]
+        if ct.kind == TK.CONSTANTARRAY:
+            n = ct.get_array_size()
+            budget[0] -= n
+            if budget[0] < 0:
+                raise Unsupported("array too large to write out")
+            return {"op": "list", "items": [self.default_value(ct.get_array_element_type(), budget) for _ in range(n)]}
+        if ct.kind in (TK.INCOMPLETEARRAY, TK.VARIABLEARRAY):
+            raise Unsupported("variable-length array")
+        if ct.kind == TK.RECORD:
+            return {"op": "new", "class": self.struct_name(ct), "args": []}
+        if ct.kind == TK.POINTER:
+            return {"op": "nil"}
+        if self.is_float(ct):
+            return {"op": "literal", "value": 0.0}
+        return {"op": "literal", "value": 0}
+
+    def convert(self, v: Any, from_t: Any, to_t: Any) -> Any:
+        """A C arithmetic conversion as Plan42: WRAP when an integer changes
+        to a narrower width or a different signedness, CAST between whole
+        and floating numbers; nothing when the value cannot change."""
+        TK = self.ci.TypeKind
+        fk, tk = self.canon(from_t).kind, self.canon(to_t).kind
+        if tk == TK.BOOL and fk != TK.BOOL:
+            return {"op": "cast", "to": "int", "expr": {"op": "neq", "left": v, "right": {"op": "literal", "value": 0}}}
+        fi, ti = self.int_info(from_t), self.int_info(to_t)
+        if fi and ti:
+            need = ti[0] < fi[0] or (not ti[1] and fi[1]) or (ti[1] and not fi[1] and ti[0] <= fi[0])
+            if not need:
+                return v
+            if isinstance(v, dict) and v.get("op") == "literal" and isinstance(v.get("value"), int) and not isinstance(v.get("value"), bool):
+                lo = -(1 << (ti[0] - 1)) if ti[1] else 0
+                hi = (1 << (ti[0] - 1)) - 1 if ti[1] else (1 << ti[0]) - 1
+                if lo <= v["value"] <= hi:
+                    return v
+            return {"op": "wrap", "expr": v, "width": ti[0], "signed": ti[1]}
+        if self.is_float(to_t) and (fi or fk in (TK.BOOL, TK.ENUM)):
+            return {"op": "cast", "to": "float", "expr": v}
+        if ti and self.is_float(from_t):
+            return {"op": "cast", "to": "int", "expr": v}
+        return v
+
+    def unsigned_wrap(self, v: Any, t: Any) -> Any:
+        """Unsigned arithmetic is modulo 2**width in C."""
+        info = self.int_info(t)
+        if info and not info[1]:
+            return {"op": "wrap", "expr": v, "width": info[0], "signed": False}
+        return v
+
+    def narrow_store(self, v: Any, t: Any) -> Any:
+        """The value a compound assignment stores back: wrapped when the
+        target is unsigned or narrower than int."""
+        info = self.int_info(t)
+        if info and (not info[1] or info[0] < 32):
+            return {"op": "wrap", "expr": v, "width": info[0], "signed": info[1]}
+        return v
+
+    def by_value(self, v: Any, t: Any) -> Any:
+        """A struct is copied when it is assigned, passed or returned."""
+        if self.is_record(t) and not (isinstance(v, dict) and v.get("op") in {"new", "copy"}):
+            return {"op": "copy", "expr": v}
+        return v
+
+    @staticmethod
+    def neg(v: Any) -> Any:
+        if isinstance(v, dict) and v.get("op") == "literal" and isinstance(v.get("value"), int) and not isinstance(v.get("value"), bool):
+            return {"op": "literal", "value": -v["value"]}
+        return {"op": "sub", "left": {"op": "literal", "value": 0}, "right": v}
+
+    @staticmethod
+    def deref(ptr: Any) -> Any:
+        """*p; *&x is x."""
+        if isinstance(ptr, dict) and ptr.get("op") == "addr_of":
+            return ptr["target"]
+        return {"op": "deref", "ptr": ptr}
+
+    @staticmethod
+    def addr_of(place: Any) -> Any:
+        """&x; &*p is p."""
+        if isinstance(place, dict) and place.get("op") == "deref":
+            return place["ptr"]
+        return {"op": "addr_of", "target": place}
+
+    def sizeof(self, c: Any) -> dict[str, Any]:
+        toks = [t.spelling for t in c.get_tokens()]
+        if not toks or toks[0] != "sizeof":
+            raise Unsupported("alignof or an expression the parser could not resolve")
+        what = " ".join(toks[1:]).strip()
+        if what.startswith("(") and what.endswith(")"):
+            what = what[1:-1].strip()
+        node: dict[str, Any] = {"op": "sizeof", "type": what or "?"}
+        if self.can_evaluate:
+            res = self.lib.clang_Cursor_Evaluate(c)
+            if res:
+                try:
+                    if self.lib.clang_EvalResult_getKind(res) == 1:      # CXEval_Int
+                        node["bytes"] = int(self.lib.clang_EvalResult_getAsLongLong(res))
+                        node["abi"] = self.abi
+                finally:
+                    self.lib.clang_EvalResult_dispose(res)
+        return node
+
+    # --------------------------------------------------------- expressions
+    def implicit(self, outer: Any, inner: Any) -> Any:
+        """An implicit conversion (libclang shows it as an unexposed
+        expression with one child): array decay, function decay, the null
+        pointer, an arithmetic conversion, or nothing."""
+        K = self.K
+        TK = self.ci.TypeKind
+        to_t, from_t = self.canon(outer.type), self.canon(inner.type)
+        if to_t.kind == TK.INVALID or from_t.kind == TK.INVALID:
+            return self.expr(inner)
+        if to_t.kind == TK.POINTER and self.is_array(from_t):
+            if self.strip(inner).kind == K.STRING_LITERAL:
+                return self.expr(inner)                  # text is a value in Plan42
+            return {"op": "addr_of", "target": {"op": "index", "obj": self.expr(inner), "index": {"op": "literal", "value": 0}}}
+        if self.is_function(from_t):
+            core = self.strip(inner)
+            if core.kind == K.DECL_REF_EXPR:
+                return {"op": "func_ref", "name": core.spelling}
+            return self.expr(inner)
+        if to_t.kind == TK.POINTER and (self.int_info(from_t) or from_t.kind in (TK.BOOL, TK.ENUM)):
+            if self.is_zero_literal(inner):
+                return {"op": "nil"}
+            raise Unsupported("conversion of an integer to a pointer")
+        if to_t.kind == TK.POINTER or from_t.kind == TK.POINTER:
+            if to_t.kind == TK.BOOL:
+                return {"op": "cast", "to": "int", "expr": {"op": "neq", "left": self.expr(inner), "right": {"op": "nil"}}}
+            if to_t.kind != TK.POINTER:
+                raise Unsupported("conversion of a pointer to an integer")
+            made = self.maybe_alloc(inner, to_t)         # 0.7: T *p = malloc(...)
+            if made is not None:
+                return made
+            return self.expr(inner)
+        return self.convert(self.expr(inner), from_t, to_t)
+
+    def lvalue(self, c: Any) -> Any:
+        """A place: a variable name, or an index, attribute or deref node."""
+        c = self.strip_parens(c)
+        K = self.K
+        if c.kind == K.DECL_REF_EXPR:
+            ref = c.referenced
+            if ref is not None and ref.kind == K.FUNCTION_DECL:
+                raise Unsupported("assignment to a function")
+            return c.spelling
+        if c.kind in (K.ARRAY_SUBSCRIPT_EXPR, K.MEMBER_REF_EXPR):
+            if c.kind == K.MEMBER_REF_EXPR and c.referenced is not None and c.referenced.is_bitfield():
+                raise Unsupported("bit-field as a place")
+            return self.expr(c)
+        if c.kind == K.UNARY_OPERATOR and self.unary_token(c)[0] == "*":
+            v = self.deref(self.expr(self.kids(c)[0]))
+            return v
+        raise Unsupported("place that is not a variable, an element, a member or *p")
+
+    def expr(self, c: Any) -> Any:
+        c = self.strip_parens(c)
+        K = self.K
+        TK = self.ci.TypeKind
+        k = c.kind
+        if self.effects:                       # 0.7: an effect moved out of this expression
+            moved = self.effects.get(c.hash)
+            if moved is not None:
+                return moved
+        if k == K.UNEXPOSED_EXPR:
+            ch = self.kids(c)
+            if len(ch) == 1:
+                return self.implicit(c, ch[0])
+            raise Unsupported("an expression the parser could not resolve (often a missing header)")
+        if k == K.INTEGER_LITERAL:
+            tok = next(iter(c.get_tokens()), None)
+            spelling = tok.spelling if tok is not None else "0"
+            digits = re.sub(r"[uUlL]+$", "", spelling)
+            try:
+                value = int(digits, 0) if not re.fullmatch(r"0[0-7]+", digits) else int(digits, 8)
+            except ValueError:
+                raise Unsupported(f"integer literal {spelling}")
+            return {"op": "literal", "value": value}
+        if k == K.FLOATING_LITERAL:
+            tok = next(iter(c.get_tokens()), None)
+            try:
+                return {"op": "literal", "value": float(re.sub(r"[fFlL]$", "", tok.spelling))}
+            except (ValueError, AttributeError):
+                raise Unsupported("floating literal")
+        if k == K.STRING_LITERAL:
+            parts = []
+            for t in c.get_tokens():
+                s = t.spelling
+                if not s.startswith('"'):
+                    raise Unsupported("prefixed or macro string literal")
+                parts.append(self.c_string(s))
+            return {"op": "literal", "value": "".join(parts)}
+        if k == K.CHARACTER_LITERAL:
+            tok = next(iter(c.get_tokens()), None)
+            s = self.c_string('"' + tok.spelling[1:-1] + '"') if tok is not None else ""
+            if len(s) != 1:
+                raise Unsupported("character literal")
+            return {"op": "literal", "value": ord(s), "c_char": tok.spelling}
+        if hasattr(K, "GNU_NULL_EXPR") and k == K.GNU_NULL_EXPR:
+            return {"op": "nil"}
+        if k == K.DECL_REF_EXPR:
+            ref = c.referenced
+            if ref is not None and ref.kind == K.ENUM_CONSTANT_DECL:
+                return c.spelling            # an enumerator is a constant name
+            if ref is not None and ref.kind == K.FUNCTION_DECL:
+                return {"op": "func_ref", "name": c.spelling}
+            return c.spelling
+        if k == K.BINARY_OPERATOR:
+            left, right = self.kids(c)
+            op = self.op_token(c, left)
+            lp, rp = self.is_pointer(left.type), self.is_pointer(right.type)
+            if op in self.COMPARE:
+                return {"op": self.COMPARE[op], "left": self.expr(left), "right": self.expr(right)}
+            if op == "&&":
+                return {"op": "and", "left": self.expr(left), "right": self.expr(right)}
+            if op == "||":
+                return {"op": "or", "left": self.expr(left), "right": self.expr(right)}
+            if op in {"+", "-"} and (lp or rp):
+                if lp and rp:
+                    if op != "-":
+                        raise Unsupported("sum of two pointers")
+                    return {"op": "ptr_diff", "left": self.expr(left), "right": self.expr(right)}
+                if op == "-" and rp:
+                    raise Unsupported("integer minus pointer")
+                ptr, count = (left, right) if lp else (right, left)
+                n = self.expr(count)
+                return {"op": "ptr_offset", "ptr": self.expr(ptr), "offset": n if op == "+" else self.neg(n)}
+            if op in self.ARITH:
+                return self.unsigned_wrap({"op": self.ARITH[op], "left": self.expr(left), "right": self.expr(right)}, c.type)
+            if op == "/":
+                if self.is_float(c.type):
+                    return {"op": "div", "left": self.expr(left), "right": self.expr(right)}
+                return {"op": "trunc_div", "left": self.expr(left), "right": self.expr(right)}
+            if op == "%":
+                return {"op": "trunc_mod", "left": self.expr(left), "right": self.expr(right)}
+            if op in self.BITS:
+                node = {"op": self.BITS[op], "left": self.expr(left), "right": self.expr(right)}
+                info = self.int_info(c.type)
+                if op == "<<" and info:
+                    node["width"], node["signed"] = info
+                return node
+            if op == ",":
+                raise Unsupported("comma operator")
+            raise Unsupported(f"assignment inside an expression ({op})")
+        if k == K.UNARY_OPERATOR:
+            op, prefix = self.unary_token(c)
+            inner = self.kids(c)[0]
+            if op == "!":
+                return {"op": "not", "value": self.expr(inner), "expr": self.expr(inner)}
+            if op == "-" and prefix:
+                return self.unsigned_wrap(self.neg(self.expr(inner)), c.type)
+            if op == "+" and prefix:
+                return self.expr(inner)
+            if op in {"++", "--"}:
+                raise Unsupported("increment inside an expression")
+            if op == "&":
+                core = self.strip_parens(inner)
+                if core.kind == K.DECL_REF_EXPR and core.referenced is not None and core.referenced.kind == K.FUNCTION_DECL:
+                    return {"op": "func_ref", "name": core.spelling}
+                if self.is_array(core.type):
+                    raise Unsupported("address of a whole array")
+                place = self.lvalue(core)
+                if isinstance(place, dict) and place.get("op") == "deref":
+                    return place["ptr"]                 # &*p, &p[i]
+                return {"op": "addr_of", "target": place}
+            if op == "*":
+                if self.is_pointer(inner.type) and self.is_function(self.canon(inner.type).get_pointee()):
+                    return self.expr(inner)              # *fp is fp
+                return self.deref(self.expr(inner))
+            if op == "~":
+                node = {"op": "bit_not", "value": self.expr(inner)}
+                info = self.int_info(c.type)
+                if info:
+                    node["width"], node["signed"] = info
+                return node
+            raise Unsupported(f"unary {op}")
+        if k == K.CALL_EXPR:
+            ch = self.kids(c)
+            if not ch:
+                raise Unsupported("call without a callee")
+            callee = self.strip(ch[0])
+            args = [self.by_value(self.expr(a), a.type) for a in ch[1:]]
+            if callee.kind == K.DECL_REF_EXPR and callee.referenced is not None and callee.referenced.kind == K.FUNCTION_DECL:
+                if callee.spelling in {"abs", "labs", "llabs"} and len(args) == 1 and not self.defines(callee.referenced):
+                    return {"op": "impl_use", "name": "preferred.math.abs", "args": args}
+                return {"op": "call", "routine": callee.spelling, "args": args}
+            # a call through a pointer: fp(x), (*fp)(x), table[i](x), s->handler(x)
+            if callee.kind == K.UNARY_OPERATOR and self.unary_token(callee)[0] == "*":
+                callee = self.kids(callee)[0]
+            return {"op": "invoke", "callee": self.expr(callee), "args": args}
+        if k == K.ARRAY_SUBSCRIPT_EXPR:
+            base, key = self.kids(c)
+            b = self.strip_parens(base)
+            if b.kind == K.UNEXPOSED_EXPR and len(self.kids(b)) == 1 and self.is_array(self.kids(b)[0].type):
+                obj = self.expr(self.kids(b)[0])         # an array: an element of it
+                return {"op": "index", "obj": obj, "collection": obj, "index": self.expr(key), "key": self.expr(key)}
+            if self.is_array(b.type):
+                obj = self.expr(b)
+                return {"op": "index", "obj": obj, "collection": obj, "index": self.expr(key), "key": self.expr(key)}
+            if not self.is_pointer(base.type):
+                raise Unsupported("subscript of a value that is neither an array nor a pointer")
+            return {"op": "deref", "ptr": {"op": "ptr_offset", "ptr": self.expr(base), "offset": self.expr(key)}}
+        if k == K.MEMBER_REF_EXPR:
+            ch = self.kids(c)
+            if not ch:
+                raise Unsupported("member without an object")
+            base_t = self.canon(ch[0].type)
+            arrow = base_t.kind == TK.POINTER
+            rec = self.canon(base_t.get_pointee()) if arrow else base_t
+            if rec.kind == TK.RECORD and rec.get_declaration().kind == K.UNION_DECL:
+                raise Unsupported("union member (its members share storage)")
+            obj = self.deref(self.expr(ch[0])) if arrow else self.expr(ch[0])
+            return {"op": "attribute", "obj": obj, "name": c.spelling}
+        if k == K.CONDITIONAL_OPERATOR:
+            cond, a, b = self.kids(c)
+            return {"op": "ternary", "cond": self.expr(cond), "then": self.expr(a), "else": self.expr(b)}
+        if k == K.CSTYLE_CAST_EXPR:
+            inner = self.kids(c)[-1]
+            to_t, from_t = self.canon(c.type), self.canon(inner.type)
+            if to_t.kind == TK.VOID:
+                return self.expr(inner)
+            if to_t.kind == TK.POINTER:
+                if self.int_info(from_t) or from_t.kind in (TK.BOOL, TK.ENUM):
+                    if self.is_zero_literal(inner):
+                        return {"op": "nil"}
+                    raise Unsupported("cast of an integer to a pointer")
+                made = self.maybe_alloc(inner, to_t)     # 0.7: (T *)malloc(...)
+                if made is not None:
+                    return made
+                src = self.strip(inner).type if self.is_array(self.strip(inner).type) else inner.type
+                src_t = self.canon(src)
+                a = self.canon(to_t.get_pointee())
+                b = self.canon(src_t.get_pointee()) if src_t.kind == TK.POINTER else self.canon(src_t.get_array_element_type())
+                same = self.unqualified(a.spelling) == self.unqualified(b.spelling)
+                if not (same or a.kind == TK.VOID or b.kind == TK.VOID):
+                    raise Unsupported("pointer cast that changes the pointee type")
+                return self.expr(inner)
+            if from_t.kind == TK.POINTER or self.is_array(from_t):
+                raise Unsupported("cast of a pointer to an integer")
+            return self.convert(self.expr(inner), from_t, to_t)
+        if k == K.INIT_LIST_EXPR:
+            return self.init_list(c)
+        if k == K.CXX_UNARY_EXPR:
+            return self.sizeof(c)
+        raise Unsupported(f"{k.name.lower()}")
+
+    # ------------------------------------------------------ 0.7: allocation
+    def evaluate(self, c: Any) -> Optional[int]:
+        """The value of an integer constant expression, or None."""
+        if not self.can_evaluate:
+            return None
+        res = self.lib.clang_Cursor_Evaluate(c)
+        if not res:
+            return None
+        try:
+            if self.lib.clang_EvalResult_getKind(res) == 1:
+                return int(self.lib.clang_EvalResult_getAsLongLong(res))
+        finally:
+            self.lib.clang_EvalResult_dispose(res)
+        return None
+
+    def count_of(self, c: Any, size: int) -> Optional[Any]:
+        """How many objects of `size` bytes a byte count is, or None when it
+        is not evidently a whole number of them."""
+        value = self.evaluate(c)
+        if value is not None:
+            return {"op": "literal", "value": value // size} if value % size == 0 and value >= 0 else None
+        core = self.strip(c)
+        if core.kind == self.K.BINARY_OPERATOR and self.op_token(core, self.kids(core)[0]) == "*":
+            left, right = self.kids(core)
+            for const, other in ((left, right), (right, left)):
+                m = self.evaluate(const)
+                if m is not None and m > 0 and m % size == 0:
+                    n = self.expr(other)
+                    return n if m == size else {"op": "mul", "left": n, "right": {"op": "literal", "value": m // size}}
+        return None
+
+    def maybe_alloc(self, inner: Any, to_ptr: Any) -> Optional[dict[str, Any]]:
+        """malloc(sizeof(T)), malloc(n * sizeof(T)) or calloc(n, sizeof(T))
+        converted to T *: ALLOC of that many T.  None when the call is
+        anything else (a byte buffer, a size that is not a multiple of T):
+        it then stays an external call, as before."""
+        K = self.K
+        TK = self.ci.TypeKind
+        call = self.strip(inner)
+        if call.kind != K.CALL_EXPR:
+            return None
+        ch = self.kids(call)
+        callee = self.strip(ch[0]) if ch else None
+        if callee is None or callee.kind != K.DECL_REF_EXPR or callee.referenced is None \
+                or callee.referenced.kind != K.FUNCTION_DECL or callee.spelling not in {"malloc", "calloc"} \
+                or self.defines(callee.referenced):
+            return None
+        elem = self.canon(self.canon(to_ptr).get_pointee())
+        size = elem.get_size()
+        if elem.kind in (TK.VOID, TK.CHAR_S, TK.CHAR_U, TK.SCHAR, TK.UCHAR) or size <= 0:
+            return None                         # bytes or text: not a typed object
+        try:
+            typ = self.field_type(elem)
+            if "count" in typ:
+                return None
+            args = ch[1:]
+            if callee.spelling == "malloc" and len(args) == 1:
+                count = self.count_of(args[0], size)
+            elif callee.spelling == "calloc" and len(args) == 2:
+                count = None
+                for n, sz in ((args[0], args[1]), (args[1], args[0])):
+                    if self.evaluate(sz) == size:
+                        count = self.expr(n)
+                        break
+            else:
+                count = None
+        except Unsupported:
+            return None
+        if count is None:
+            return None
+        return {"op": "alloc", "type": typ["type"], "count": count, "c_type": elem.spelling}
+
+    # --------------------------------- 0.7: what a function does to variables
+    def enter_function(self, fn: Any) -> None:
+        K = self.K
+        self.fn = fn
+        self.addr_taken = set()
+        self.fn_goto = False
+        self.fn_refs = {}
+        self.fn_fors = []
+        if fn is None:
+            return
+        for n in fn.walk_preorder():
+            k = n.kind
+            if k in (K.GOTO_STMT, K.LABEL_STMT, K.INDIRECT_GOTO_STMT):
+                self.fn_goto = True
+            elif k == K.FOR_STMT:
+                self.fn_fors.append(n)
+            elif k == K.DECL_REF_EXPR and n.referenced is not None:
+                self.fn_refs.setdefault(n.referenced.hash, []).append(n)
+            elif k == K.UNARY_OPERATOR:
+                try:
+                    op = self.unary_token(n)[0]
+                except Unsupported:
+                    op = ""                  # __extension__, __real__, __imag__: not address-of
+                if op == "&":
+                    for d in n.walk_preorder():
+                        if d.kind == K.DECL_REF_EXPR and d.referenced is not None:
+                            self.addr_taken.add(d.referenced.hash)
+
+    def local_scalar(self, decl: Any) -> bool:
+        """A parameter or automatic local that is not an array or a struct
+        and whose address is never taken: nothing but an assignment to its
+        name can change it."""
+        K = self.K
+        if decl is None or self.fn is None:
+            return False
+        if decl.kind == K.VAR_DECL:
+            parent = decl.semantic_parent
+            SC = self.ci.StorageClass
+            if parent is None or parent.kind != K.FUNCTION_DECL or decl.storage_class in (SC.STATIC, SC.EXTERN):
+                return False
+        elif decl.kind != K.PARM_DECL:
+            return False
+        if self.is_array(decl.type) or self.is_record(decl.type):
+            return False
+        return decl.hash not in self.addr_taken
+
+    def invariant(self, c: Any, body: Any) -> bool:
+        """True when an expression has the same value on every pass of a
+        loop body: constants, sizeof, and local scalars the body does not
+        assign, combined by arithmetic."""
+        K = self.K
+        k = c.kind
+        if k in (K.INTEGER_LITERAL, K.CHARACTER_LITERAL, K.CXX_UNARY_EXPR):
+            return True
+        if k == K.DECL_REF_EXPR:
+            ref = c.referenced
+            if ref is not None and ref.kind == K.ENUM_CONSTANT_DECL:
+                return True
+            return self.local_scalar(ref) and not self.assigns(body, c.spelling)
+        ch = self.kids(c)
+        if k in (K.PAREN_EXPR, K.UNEXPOSED_EXPR, K.CSTYLE_CAST_EXPR):
+            exprs = [x for x in ch if x.kind.is_expression()]
+            return len(exprs) == 1 and self.invariant(exprs[0], body)
+        try:
+            if k == K.BINARY_OPERATOR and len(ch) == 2:
+                return self.op_token(c, ch[0]) in {"+", "-", "*", "/", "%", "<<", ">>", "&", "|"} \
+                    and self.invariant(ch[0], body) and self.invariant(ch[1], body)
+            if k == K.UNARY_OPERATOR and len(ch) == 1:
+                return self.unary_token(c)[0] in {"-", "+", "~"} and self.invariant(ch[0], body)
+        except Unsupported:
+            return False
+        return False
+
+    def has_own_break(self, c: Any) -> bool:
+        K = self.K
+        stack = [(c, True)]
+        while stack:
+            n, root = stack.pop()
+            if n.kind == K.BREAK_STMT:
+                return True
+            if not root and n.kind in (K.FOR_STMT, K.WHILE_STMT, K.DO_STMT, K.SWITCH_STMT):
+                continue
+            stack.extend((x, False) for x in self.kids(n))
+        return False
+
+    def for_init_writes(self, loop: Any, decl_hash: int) -> bool:
+        """True when a for statement's init assigns the variable without
+        reading it."""
+        K = self.K
+        try:
+            init = self.for_clauses(loop)[0]
+        except Unsupported:
+            return False
+        if init is None or init.kind == K.DECL_STMT:
+            return False
+        for part in self.comma_list(init):
+            p0 = self.strip(part)
+            if p0.kind != K.BINARY_OPERATOR:
+                continue
+            left, right = self.kids(p0)
+            try:
+                if self.op_token(p0, left) != "=":
+                    continue
+            except Unsupported:
+                continue
+            l0 = self.strip(left)
+            if l0.kind == K.DECL_REF_EXPR and l0.referenced is not None and l0.referenced.hash == decl_hash:
+                return not any(d.kind == K.DECL_REF_EXPR and d.referenced is not None and d.referenced.hash == decl_hash
+                               for d in right.walk_preorder())
+        return False
+
+    def loop_var_dead(self, loop: Any, decl: Any) -> bool:
+        """True when nothing can read the value a for loop leaves in its
+        variable: every other use of the variable is inside a for statement
+        that sets it first and does not contain this loop."""
+        if self.fn is None or self.fn_goto or decl is None:
+            return False
+        s, e = loop.extent.start.offset, loop.extent.end.offset
+        for ref in self.fn_refs.get(decl.hash, []):
+            o = ref.extent.start.offset
+            if s <= o < e:
+                continue
+            covered = False
+            for other in self.fn_fors:
+                os_, oe = other.extent.start.offset, other.extent.end.offset
+                if os_ <= o < oe and not (os_ <= s and e <= oe) and self.for_init_writes(other, decl.hash):
+                    covered = True
+                    break
+            if not covered:
+                return False
+        return True
+
+    # ------------------------- 0.7: effects inside an expression, moved out
+    def comma_list(self, c: Any) -> list[Any]:
+        """a, b, c as [a, b, c]; anything else as [it]."""
+        K = self.K
+        c0 = self.strip_parens(c)
+        if c0.kind == K.BINARY_OPERATOR and len(self.kids(c0)) == 2:
+            left, right = self.kids(c0)
+            try:
+                if self.op_token(c0, left) == ",":
+                    return self.comma_list(left) + self.comma_list(right)
+            except Unsupported:
+                pass
+        return [c]
+
+    def gather_effects(self, c: Any, conditional: bool, out: list[tuple[str, Any, bool]], top: bool = False) -> None:
+        """Assignments and increments inside an expression, innermost first:
+        (when, cursor, conditional).  when is "pre" (the value is read after
+        the effect) or "post" (before).  conditional: under the right side
+        of && or ||, or a branch of ?:."""
+        K = self.K
+        k = c.kind
+        ch = self.kids(c)
+        if k in (K.PAREN_EXPR, K.UNEXPOSED_EXPR) and len(ch) == 1:
+            self.gather_effects(ch[0], conditional, out, top)
+            return
+        if k == K.BINARY_OPERATOR and len(ch) == 2:
+            op = self.op_token(c, ch[0])
+            if op in {"&&", "||"}:
+                self.gather_effects(ch[0], conditional, out)
+                self.gather_effects(ch[1], True, out)
+                return
+            if op == ",":
+                raise Unsupported("comma operator")
+            if op == "=":
+                self.gather_effects(ch[0], conditional, out)
+                self.gather_effects(ch[1], conditional, out)
+                if not top:
+                    out.append(("pre", c, conditional))
+                return
+        elif k == K.COMPOUND_ASSIGNMENT_OPERATOR:
+            for x in ch:
+                self.gather_effects(x, conditional, out)
+            if not top:
+                out.append(("pre", c, conditional))
+            return
+        elif k == K.UNARY_OPERATOR and len(ch) == 1:
+            op, prefix = self.unary_token(c)
+            if op in {"++", "--"}:
+                self.gather_effects(ch[0], conditional, out)
+                if not top:
+                    out.append(("pre" if prefix else "post", c, conditional))
+                return
+        elif k == K.CONDITIONAL_OPERATOR and len(ch) == 3:
+            self.gather_effects(ch[0], conditional, out)
+            self.gather_effects(ch[1], True, out)
+            self.gather_effects(ch[2], True, out)
+            return
+        for x in ch:
+            self.gather_effects(x, conditional, out)
+
+    def has_inner_effects(self, c: Any) -> bool:
+        out: list[tuple[str, Any, bool]] = []
+        try:
+            self.gather_effects(c, False, out)
+        except Unsupported:
+            return True
+        return bool(out)
+
+    def hoist(self, c: Any, top: bool = False) -> tuple[list[dict[str, Any]], list[dict[str, Any]]]:
+        """Move the assignments and increments inside one full expression
+        out of it: statements to run before it and after it.  Only when the
+        result cannot differ from C: each effect is unconditional, on a
+        local scalar whose address is never taken, and that variable
+        appears nowhere else in the expression."""
+        K = self.K
+        found: list[tuple[str, Any, bool]] = []
+        self.gather_effects(c, False, found, top)
+        pre: list[dict[str, Any]] = []
+        post: list[dict[str, Any]] = []
+        for when, e, conditional in found:
+            what = "increment inside an expression" if e.kind == K.UNARY_OPERATOR else "assignment inside an expression (=)"
+            if conditional:
+                raise Unsupported(what + ", under &&, || or ?:")
+            target = self.strip_parens(self.kids(e)[0])
+            if target.kind != K.DECL_REF_EXPR or not self.local_scalar(target.referenced):
+                raise Unsupported(what + ", to a place that is not a local scalar")
+            h = target.referenced.hash
+            uses = sum(1 for d in c.walk_preorder() if d.kind == K.DECL_REF_EXPR and d.referenced is not None and d.referenced.hash == h)
+            if uses != 1:
+                raise Unsupported(what + ", on a variable the expression also reads")
+            node = self.expr_stmt(e)
+            (pre if when == "pre" else post).append(node)
+            self.effects[e.hash] = target.spelling
+        return pre, post
+
+    def temp(self, stem: str) -> str:
+        self.temp_counter += 1
+        return f"p42_{stem}_{self.temp_counter}"
+
+    def expr_statements(self, c: Any) -> list[dict[str, Any]]:
+        """An expression used as a statement (also each part of a, b, c)."""
+        if self.assert_cond(c) is not None:          # glibc's assert expands to a comma expression
+            return [self.expr_stmt(c)]
+        parts = self.comma_list(c)
+        if len(parts) > 1:
+            out: list[dict[str, Any]] = []
+            for part in parts:
+                out.extend(self.expr_statements(part))
+            return out
+        try:
+            pre, post = self.hoist(c, top=True)
+            return pre + [self.expr_stmt(c)] + post
+        finally:
+            self.effects.clear()
+
+    def cond_with_effects(self, cond: Any, c: Any) -> tuple[list[dict[str, Any]], Any]:
+        """A condition whose effects are moved out: (statements to run first,
+        the condition's value).  With effects that follow the reading, the
+        value goes through a temporary."""
+        try:
+            pre, post = self.hoist(cond)
+            value = self.expr(cond)
+        finally:
+            self.effects.clear()
+        if post:
+            name = self.temp("c")
+            pre = pre + [self.node({"op": "declare", "name": name, "target": name, "value": value, "expr": value}, c)] + post
+            value = name
+        return pre, value
+
+    def switch_stmt(self, c: Any) -> list[dict[str, Any]]:
+        """switch as an if/elif chain, when no case falls through into the
+        next and no break inside a case is nested in another statement."""
+        K = self.K
+        ch = self.kids(c)
+        if len(ch) != 2 or ch[1].kind != K.COMPOUND_STMT:
+            raise Unsupported("switch (not a block of cases)")
+        subject, block = ch
+        groups: list[dict[str, Any]] = []
+        current: Optional[dict[str, Any]] = None
+        for s in self.kids(block):
+            labels: list[Any] = []
+            st = s
+            while st.kind in (K.CASE_STMT, K.DEFAULT_STMT):
+                kids = self.kids(st)
+                if st.kind == K.CASE_STMT:
+                    if len(kids) != 2:
+                        raise Unsupported("switch (case range)")
+                    labels.append(kids[0])
+                    st = kids[1]
+                else:
+                    if len(kids) != 1:
+                        raise Unsupported("switch (default the parser could not read)")
+                    labels.append(None)
+                    st = kids[0]
+            if labels:
+                if current is not None and not current["closed"]:
+                    raise Unsupported("switch (case fall-through)")
+                current = {"labels": labels, "stmts": [], "closed": False}
+                groups.append(current)
+            elif current is None:
+                raise Unsupported("switch (statement before the first case)")
+            elif current["closed"]:
+                raise Unsupported("switch (statement after a break)")
+            body = self.kids(st) if st.kind == K.COMPOUND_STMT else [st]
+            for b in body:
+                if current["closed"]:
+                    raise Unsupported("switch (statement after a break)")
+                if b.kind == K.BREAK_STMT:
+                    current["closed"] = True
+                    continue
+                if self.has_own_break(b):
+                    raise Unsupported("switch (break inside a nested statement)")
+                current["stmts"].append(b)
+                if b.kind in (K.RETURN_STMT, K.CONTINUE_STMT):
+                    current["closed"] = True
+        out: list[dict[str, Any]] = []
+        pre, value = self.cond_with_effects(subject, c)
+        out.extend(pre)
+        if not (isinstance(value, str) or (isinstance(value, dict) and value.get("op") == "literal")):
+            name = self.temp("switch")              # the subject is evaluated once
+            out.append(self.node({"op": "declare", "name": name, "target": name, "value": value, "expr": value}, c))
+            value = name
+        arms: list[tuple[Any, list[dict[str, Any]]]] = []
+        default: Optional[list[dict[str, Any]]] = None
+        for g in groups:
+            stmts: list[dict[str, Any]] = []
+            for b in g["stmts"]:
+                stmts.extend(self.stmt(b))
+            if any(lab is None for lab in g["labels"]):
+                default = stmts
+                continue
+            test: Any = None
+            for lab in g["labels"]:
+                one = {"op": "eq", "left": value, "right": self.expr(lab)}
+                test = one if test is None else {"op": "or", "left": test, "right": one}
+            arms.append((test, stmts or [{"op": "pass"}]))
+        if not arms:
+            return out + (default or [self.node({"op": "pass"}, c)])
+        node: dict[str, Any] = {"op": "if", "cond": arms[0][0], "then": arms[0][1], "body": arms[0][1],
+                                "elif": [{"cond": t, "body": b} for t, b in arms[1:]], "else": default or []}
+        return out + [self.node(node, c)]
+
+    def defines(self, decl: Any) -> bool:
+        """True when the translation unit itself defines a function (so a
+        libc name is the program's own)."""
+        d = decl.get_definition()
+        return d is not None and self.in_main_file(d)
+
+    def init_list(self, c: Any) -> Any:
+        """{...}: a struct value (NEW with positional fields) or an array
+        (LIST, padded with zero values to the array's size, as C pads)."""
+        TK = self.ci.TypeKind
+        ct = self.canon(c.type)
+        items = self.kids(c)
+        for it in items:
+            text = self.source(it).lstrip()
+            if text.startswith(".") or text.startswith("["):
+                raise Unsupported("designated initialiser")
+        if ct.kind == TK.RECORD:
+            fields = [f for f in ct.get_declaration().get_children() if f.kind == self.K.FIELD_DECL]
+            if len(items) > len(fields):
+                raise Unsupported("initialiser with more values than fields")
+            args = [self.by_value(self.expr(it), f.type) for it, f in zip(items, fields)]
+            args += [self.default_value(f.type) for f in fields[len(items):]]
+            return {"op": "new", "class": self.struct_name(ct), "args": args}
+        if ct.kind == TK.CONSTANTARRAY:
+            n = ct.get_array_size()
+            if n > self.MAX_ARRAY:
+                raise Unsupported("array too large to write out")
+            elem = ct.get_array_element_type()
+            out = [self.by_value(self.expr(it), elem) for it in items]
+            out += [self.default_value(elem) for _ in range(n - len(out))]
+            return {"op": "list", "items": out}
+        return {"op": "list", "items": [self.expr(x) for x in items]}
+
+    def pointerish(self, c: Any) -> bool:
+        t = self.strip(c).type.get_canonical().kind
+        TK = self.ci.TypeKind
+        return t in (TK.POINTER, TK.CONSTANTARRAY, TK.INCOMPLETEARRAY, TK.VARIABLEARRAY)
+
+    @staticmethod
+    def c_string(token: str) -> str:
+        body = token[1:-1]
+        out = []
+        i = 0
+        simple = {"n": "\n", "t": "\t", "r": "\r", "0": "\0", "\\": "\\", "'": "'", '"': '"', "a": "\a", "b": "\b", "f": "\f", "v": "\v", "?": "?"}
+        while i < len(body):
+            ch = body[i]
+            if ch == "\\" and i + 1 < len(body):
+                nxt = body[i + 1]
+                if nxt == "x":
+                    m = re.match(r"[0-9A-Fa-f]+", body[i + 2:])
+                    if m:
+                        out.append(chr(int(m.group(0), 16) & 0xFF))
+                        i += 2 + len(m.group(0))
+                        continue
+                if nxt in "01234567":
+                    m = re.match(r"[0-7]{1,3}", body[i + 1:])
+                    out.append(chr(int(m.group(0), 8)))
+                    i += 1 + len(m.group(0))
+                    continue
+                out.append(simple.get(nxt, nxt))
+                i += 2
+                continue
+            out.append(ch)
+            i += 1
+        return "".join(out)
+
+    # ---------------------------------------------------------- statements
+    def raw(self, c: Any, why: str) -> dict[str, Any]:
+        self.raw_count += 1
+        name = f"c.raw.{self.raw_count:04d}"
+        self.impls.append({"op": "impl", "name": name, "abstract": why, "raw": True, "statement": True,
+                           "params": [], "implementations": {"c": {"type": "inline", "inline": self.source(c)}},
+                           "c_location": self.loc(c)})
+        self.stats["impl_blocks"] += 1
+        self.stats["unsupported_statements"] += 1
+        return {"op": "impl_use", "name": name, "args": [], "business_purpose": why, "c_location": self.loc(c)}
+
+    def block(self, c: Any) -> list[dict[str, Any]]:
+        if c is None:
+            return []
+        if c.kind == self.K.COMPOUND_STMT:
+            out: list[dict[str, Any]] = []
+            for s in self.kids(c):
+                out.extend(self.stmt(s))
+            return out
+        return self.stmt(c)
+
+    def stmt(self, c: Any) -> list[dict[str, Any]]:
+        try:
+            return self._stmt(c)
+        except Unsupported as exc:
+            self.stats["unsupported_expressions"] += 1
+            return [self.raw(c, str(exc))]
+
+    def _stmt(self, c: Any) -> list[dict[str, Any]]:
+        K = self.K
+        k = c.kind
+        if k == K.COMPOUND_STMT:
+            return self.block(c)
+        if k == K.NULL_STMT:
+            return [self.node({"op": "pass"}, c)]
+        if k == K.DECL_STMT:
+            out = []
+            for d in self.kids(c):
+                if d.kind != K.VAR_DECL:
+                    raise Unsupported(f"declaration of {d.kind.name.lower()}")
+                exprs = [x for x in self.kids(d) if x.kind.is_expression()]
+                try:                                     # 0.7: int v = *p++;
+                    pre, post = self.hoist(exprs[-1]) if exprs and not self.is_array(d.type) else ([], [])
+                    out.extend(pre + [self.var_decl(d, local=True)] + post)
+                finally:
+                    self.effects.clear()
+            return out
+        if k == K.RETURN_STMT:
+            ch = self.kids(c)
+            pre: list[dict[str, Any]] = []
+            try:
+                if ch:
+                    # an effect after the value is read is on a local the
+                    # function is leaving: it is dropped
+                    pre, _post = self.hoist(ch[0])
+                v = self.expr(ch[0]) if ch else None
+            finally:
+                self.effects.clear()
+            if v is not None and self.return_record:
+                v = self.by_value(v, ch[0].type)         # a struct is returned by value
+            return pre + [self.node({"op": "return", "expr": v, "value": v}, c)]
+        if k == K.BREAK_STMT:
+            return [self.node({"op": "break"}, c)]
+        if k == K.CONTINUE_STMT:
+            return [self.node({"op": "continue"}, c)]
+        if k == K.IF_STMT:
+            ch = self.kids(c)
+            if len(ch) not in (2, 3) or ch[0].kind in (K.DECL_STMT, K.VAR_DECL):
+                raise Unsupported("if with a declaration in its condition")
+            before, cond_value = self.cond_with_effects(ch[0], c)   # 0.7: if ((p = find(x)) != NULL)
+            node = {"op": "if", "cond": cond_value}
+            node["then"] = self.block(ch[1])
+            node["body"] = node["then"]
+            node["elif"] = []
+            node["else"] = []
+            rest = ch[2] if len(ch) == 3 else None
+            while rest is not None and rest.kind == K.IF_STMT and len(self.kids(rest)) in (2, 3):
+                rc = self.kids(rest)
+                if self.has_inner_effects(rc[0]):
+                    break                                # its effects run only when reached: nest it under else
+                node["elif"].append({"cond": self.expr(rc[0]), "body": self.block(rc[1])})
+                rest = rc[2] if len(rc) == 3 else None
+            if rest is not None:
+                node["else"] = self.block(rest)
+            return before + [self.node(node, c)]
+        if k == K.WHILE_STMT:
+            cond, body = self.kids(c)
+            if self.has_inner_effects(cond):
+                # 0.7: while ((c = next()) != 0) -- the effects run on every
+                # pass, before the test; a continue comes back to them
+                before, cond_value = self.cond_with_effects(cond, c)
+                leave = {"op": "if", "cond": {"op": "not", "value": cond_value, "expr": cond_value},
+                         "then": [{"op": "break"}], "body": [{"op": "break"}], "elif": [], "else": []}
+                return [self.node({"op": "while", "cond": {"op": "literal", "value": True},
+                                   "body": before + [self.node(leave, cond)] + self.block(body)}, c)]
+            return [self.node({"op": "while", "cond": self.expr(cond), "body": self.block(body)}, c)]
+        if k == K.DO_STMT:
+            body, cond = self.kids(c)
+            # 0.7: DO_WHILE (1.5) tests after the body.  0.4 to 0.6 wrote
+            # UNTIL, which python3 lowers as a loop that tests first.
+            return [self.node({"op": "do_while", "cond": self.expr(cond), "body": self.block(body)}, c)]
+        if k == K.FOR_STMT:
+            return self.for_stmt(c)
+        if k == K.SWITCH_STMT:
+            return self.switch_stmt(c)
+        if k in self.RAW_STMT_KINDS:
+            raise Unsupported({K.GOTO_STMT: "goto",
+                               K.LABEL_STMT: "label (goto target)"}.get(k, "inline assembly or computed goto"))
+        return self.expr_statements(c)
+
+    def var_decl(self, d: Any, *, local: bool = False) -> dict[str, Any]:
+        TK = self.ci.TypeKind
+        if local and d.storage_class == self.ci.StorageClass.STATIC:
+            raise Unsupported("static local variable (it keeps its value between calls)")
+        ct = self.canon(d.type)
+        exprs = [x for x in self.kids(d) if x.kind.is_expression()]
+        init = exprs[-1] if exprs else None
+        if self.is_array(ct):
+            # the array's size expressions are children too: only an
+            # initialiser list or a string is an initial value (0.5 took the
+            # size of "int a[5];" for its value)
+            core = self.strip(init) if init is not None else None
+            if core is None or core.kind not in (self.K.INIT_LIST_EXPR, self.K.STRING_LITERAL):
+                init = None
+        if init is not None:
+            value = self.expr(init)
+            if self.is_record(ct):
+                value = self.by_value(value, ct)
+        elif self.is_array(ct) or self.is_record(ct):
+            value = self.default_value(ct)               # C leaves it indeterminate; zero is one such value
+        else:
+            value = None
+        node = {"op": "declare", "name": d.spelling, "target": d.spelling, "value": value, "expr": value,
+                "c_type": d.type.spelling}
+        if d.type.is_const_qualified() and value is not None and not self.is_array(ct) and not self.is_record(ct):
+            node = {"op": "const", "name": d.spelling, "value": value, "c_type": d.type.spelling}
+        return self.node(node, d)
+
+    def target(self, c: Any) -> Any:
+        return self.lvalue(c)
+
+    def pure(self, c: Any) -> bool:
+        """True when evaluating a place twice is the same as once (no call,
+        no ++/--, no assignment inside it)."""
+        K = self.K
+        for n in c.walk_preorder():
+            if n.kind in (K.CALL_EXPR, K.COMPOUND_ASSIGNMENT_OPERATOR):
+                return False
+            if n.kind == K.UNARY_OPERATOR:
+                try:
+                    if self.unary_token(n)[0] in {"++", "--"}:
+                        return False
+                except Unsupported:
+                    return False
+            if n.kind == K.BINARY_OPERATOR:
+                try:
+                    if self.op_token(n) in {"=", ","}:
+                        return False
+                except Unsupported:
+                    return False
+        return True
+
+    def compound_value(self, op: str, left: Any, right: Any) -> Any:
+        """The value x op= e stores: x op e computed as C computes it, then
+        converted to x's type."""
+        cur = self.expr(left)
+        lt = self.canon(left.type)
+        if self.is_pointer(lt):
+            if op not in {"+", "-"}:
+                raise Unsupported(f"compound assignment {op}= on a pointer")
+            n = self.expr(right)
+            return {"op": "ptr_offset", "ptr": cur, "offset": n if op == "+" else self.neg(n)}
+        r = self.expr(right)
+        floating = self.is_float(lt) or self.is_float(right.type)
+        if op in self.ARITH:
+            v: Any = {"op": self.ARITH[op], "left": cur, "right": r}
+        elif op == "/":
+            v = {"op": "div" if floating else "trunc_div", "left": cur, "right": r}
+        elif op == "%":
+            v = {"op": "trunc_mod", "left": cur, "right": r}
+        elif op in self.BITS:
+            v = {"op": self.BITS[op], "left": cur, "right": r}
+            info = self.int_info(lt)
+            if op == "<<" and info:
+                v["width"], v["signed"] = max(info[0], 32), info[1]
+        else:
+            raise Unsupported(f"compound assignment {op}=")
+        if floating and not self.is_float(lt):
+            v = {"op": "cast", "to": "int", "expr": v}
+        return self.narrow_store(v, lt)
+
+    ASSERT_CALLS = {"__assert_fail", "__assert", "_assert", "__assert_rtn", "__assert2"}
+
+    def assert_cond(self, c: Any) -> Optional[Any]:
+        """assert(e) from a C library: the condition the expansion tests
+        before it calls the library's failure routine (glibc's GNU form is a
+        statement expression; others are cond ? (void)0 : fail(...))."""
+        if not re.match(r"\s*assert\s*\(", self.source(c)):
+            return None
+        K = self.K
+        for n in c.walk_preorder():
+            if n.kind in (K.IF_STMT, K.CONDITIONAL_OPERATOR):
+                ch = self.kids(n)
+                if ch and any(m.kind == K.CALL_EXPR and m.spelling in self.ASSERT_CALLS for m in n.walk_preorder()):
+                    return ch[0]
+        return None
+
+    def expr_stmt(self, c: Any) -> dict[str, Any]:
+        K = self.K
+        cond = self.assert_cond(c)
+        if cond is not None:
+            return self.node({"op": "assert", "cond": self.expr(cond)}, c)
+        c0 = self.strip(c)
+        if c0.kind == K.BINARY_OPERATOR:
+            left, right = self.kids(c0)
+            op = self.op_token(c0, left)
+            if op == "=":
+                t = self.target(left)
+                v = self.by_value(self.expr(right), left.type)    # a struct is assigned by value
+                return self.node({"op": "assign", "target": t, "value": v, "expr": v}, c)
+            raise Unsupported("comma operator" if op == "," else f"expression statement with operator {op}")
+        if c0.kind == K.COMPOUND_ASSIGNMENT_OPERATOR:
+            left, right = self.kids(c0)
+            op = self.op_token(c0, left)
+            # 0.6: x op= e is x = x op e for any place that reads the same
+            # twice; pointers move by ptr_offset; & | ^ << >> / % lift too
+            if not self.pure(left):
+                raise Unsupported(f"compound assignment {op} to a place with side effects")
+            t = self.target(left)
+            v = self.compound_value(op[:-1], left, right)
+            return self.node({"op": "assign", "target": t, "value": v, "expr": v}, c)
+        if c0.kind == K.UNARY_OPERATOR:
+            op, _prefix = self.unary_token(c0)
+            if op in {"++", "--"}:
+                inner = self.kids(c0)[0]
+                if not self.pure(inner):
+                    raise Unsupported("increment of a place with side effects")
+                t = self.target(inner)
+                cur = self.expr(inner)
+                if self.is_pointer(inner.type):
+                    v = {"op": "ptr_offset", "ptr": cur, "offset": {"op": "literal", "value": 1 if op == "++" else -1}}
+                else:
+                    v = self.narrow_store({"op": "add" if op == "++" else "sub", "left": cur, "right": {"op": "literal", "value": 1}},
+                                          inner.type)
+                return self.node({"op": "assign", "target": t, "value": v, "expr": v}, c)
+        if c0.kind == K.CALL_EXPR:
+            out = self.stdio_output(c0)
+            if out is not None:
+                return self.node(out, c)
+            ch0 = self.kids(c0)
+            callee = self.strip(ch0[0]) if ch0 else None
+            if callee is not None and callee.kind == K.DECL_REF_EXPR and callee.spelling == "free" and len(ch0) == 2 \
+                    and callee.referenced is not None and callee.referenced.kind == K.FUNCTION_DECL \
+                    and not self.defines(callee.referenced):
+                return self.node({"op": "free", "ptr": self.expr(ch0[1])}, c)     # 0.7
+            call = self.expr(c0)
+            return self.node({"op": "expr", "expr": call}, c)
+        if c0.kind == K.CSTYLE_CAST_EXPR and c0.type.get_canonical().kind == self.ci.TypeKind.VOID:
+            inner = self.strip(self.kids(c0)[-1])
+            if inner.kind == K.DECL_REF_EXPR:
+                return self.node({"op": "pass", "c_note": "(void) cast to silence an unused value"}, c)
+            # (void)(x = y), (void)f(x): the statement inside the cast
+            return self.expr_stmt(inner)
+        if c0.kind == K.CONDITIONAL_OPERATOR and c0.type.get_canonical().kind == self.ci.TypeKind.VOID \
+                and re.match(r"\s*assert\s*\(", self.source(c)):
+            # assert(cond) expands to cond ? (void)0 : __assert_fail(...)
+            return self.node({"op": "assert", "cond": self.expr(self.kids(c0)[0])}, c)
+        raise Unsupported(f"expression statement {c0.kind.name.lower()}")
+
+    PRINTF_SPEC = re.compile(r"%(?:hh|h|ll|l|z|j|t)?([diucs%])")
+
+    def stdio_output(self, c: Any) -> Optional[dict[str, Any]]:
+        """0.6: puts("text") and a printf that writes exactly one line with
+        plain %d %i %u %c %s conversions are OUTPUT (a FORMAT for printf).
+        Any other printf (a width, a precision, %f, %x, no line end) stays a
+        call: its text would differ between targets."""
+        K = self.K
+        ch = self.kids(c)
+        callee = self.strip(ch[0]) if ch else None
+        if callee is None or callee.kind != K.DECL_REF_EXPR or callee.referenced is None \
+                or callee.referenced.kind != K.FUNCTION_DECL or self.defines(callee.referenced):
+            return None
+        args = ch[1:]
+        if callee.spelling == "puts" and len(args) == 1:
+            return {"op": "output", "expr": self.expr(args[0])}
+        if callee.spelling != "printf" or not args or self.strip(args[0]).kind != K.STRING_LITERAL:
+            return None
+        fmt = self.expr(args[0])["value"]
+        if not fmt.endswith("\n") or "\n" in fmt[:-1] or "{" in fmt or "}" in fmt:
+            return None
+        body = fmt[:-1]
+        if "%" in self.PRINTF_SPEC.sub("", body):
+            return None                                   # a conversion this form does not carry
+        specs = [m.group(1) for m in self.PRINTF_SPEC.finditer(body)]
+        if len([x for x in specs if x != "%"]) != len(args) - 1:
+            return None
+        values = iter(args[1:])
+        slots: dict[str, Any] = {}
+
+        def slot(m: Any) -> str:
+            kind = m.group(1)
+            if kind == "%":
+                return "%"
+            v = self.expr(next(values))
+            if kind == "c":
+                v = {"op": "impl_use", "name": "preferred.string.chr", "args": [v]}
+            name = f"_f{len(slots) + 1}"
+            slots[name] = v
+            return "{" + name + "}"
+        template = self.PRINTF_SPEC.sub(slot, body)
+        if not slots:
+            return {"op": "output", "expr": {"op": "literal", "value": template}}
+        return {"op": "output", "expr": {"op": "format", "template": template, "args": slots}}
+
+    def for_clauses(self, c: Any) -> tuple[Any, Any, Any, Any]:
+        """(init, cond, step, body) of a for statement; an empty clause is
+        None.  The children alone do not say which clause is missing, so the
+        header's tokens are read."""
+        ch = self.kids(c)
+        toks = [t.spelling for t in c.get_tokens()]
+        if not toks or toks[0] != "for":
+            # the loop comes from a macro: its header's tokens are not in the
+            # source.  Four children are the three clauses and the body.
+            if len(ch) == 4:
+                return ch[0], ch[1], ch[2], ch[3]
+            raise Unsupported("for loop from a macro, with an empty clause")
+        if "(" not in toks:
+            raise Unsupported("for loop the parser could not read")
+        depth = 0
+        segs: list[list[str]] = [[]]
+        for t in toks[toks.index("("):]:
+            if t in {"(", "[", "{"}:
+                depth += 1
+                if depth == 1:
+                    continue
+            elif t in {")", "]", "}"}:
+                depth -= 1
+                if depth == 0:
+                    break
+            if depth == 1 and t == ";":
+                segs.append([])
+                continue
+            segs[-1].append(t)
+        if len(segs) != 3 or len(ch) != sum(1 for x in segs if x) + 1:
+            raise Unsupported("for loop the parser could not read")
+        it = iter(ch)
+        init = next(it) if segs[0] else None
+        cond = next(it) if segs[1] else None
+        step = next(it) if segs[2] else None
+        return init, cond, step, next(it)
+
+    def for_stmt(self, c: Any) -> list[dict[str, Any]]:
+        """A counted loop is FOR_RANGE when that cannot differ from C (see
+        as_range).  Any other for is its init statements, then a WHILE whose
+        body ends with the step statements -- unless a continue in the body
+        would skip the step."""
+        K = self.K
+        init, cond, step, body = self.for_clauses(c)
+        if init is not None and cond is not None and step is not None:
+            r = self.as_range(c, init, cond, step, body)
+            if r is not None:
+                return r
+        if step is not None and self.has_own_continue(body):
+            raise Unsupported("for loop whose body continues past the increment")
+        out: list[dict[str, Any]] = []
+        if init is not None:
+            out.extend(self._stmt(init) if init.kind == K.DECL_STMT else self.expr_statements(init))
+        cond_value = {"op": "literal", "value": True} if cond is None else self.expr(cond)
+        tail = self.expr_statements(step) if step is not None else []
+        loop = {"op": "while", "cond": cond_value, "body": self.block(body) + tail}
+        return out + [self.node(loop, c)]
+
+    def as_range(self, c: Any, init: Any, cond: Any, inc: Any, body: Any) -> Optional[list[dict[str, Any]]]:
+        """for (i = a; i < b; i += s) as FOR_RANGE, only when:
+        - i is a local scalar whose address is never taken, and the body
+          does not assign it;
+        - b has the same value on every pass (0.7; FOR_RANGE reads its limit
+          once, C reads it every pass);
+        - nothing reads the value the loop leaves in i, or the value C
+          leaves is assigned after the loop (0.7; FOR_RANGE leaves the last
+          value used, C the first value that failed the test)."""
+        K = self.K
+        var = start = decl = start_cursor = None
+        declared_here = False
+        try:
+            if init.kind == K.DECL_STMT and len(self.kids(init)) == 1:
+                d = self.kids(init)[0]
+                vals = [x for x in self.kids(d) if x.kind.is_expression()]
+                if not vals or d.kind != K.VAR_DECL:
+                    return None
+                var, start_cursor, decl, declared_here = d.spelling, vals[-1], d, True
+            else:
+                i0 = self.strip(init)
+                if i0.kind != K.BINARY_OPERATOR or self.op_token(i0, self.kids(i0)[0]) != "=":
+                    return None
+                l, rr = self.kids(i0)
+                if self.strip(l).kind != K.DECL_REF_EXPR:
+                    return None
+                var, start_cursor, decl = self.strip(l).spelling, rr, self.strip(l).referenced
+            if not self.local_scalar(decl) or self.has_inner_effects(start_cursor):
+                return None
+            start = self.expr(start_cursor)
+            c0 = self.strip(cond)
+            if c0.kind != K.BINARY_OPERATOR:
+                return None
+            l, rr = self.kids(c0)
+            op = self.op_token(c0, l)
+            if self.strip(l).kind != K.DECL_REF_EXPR or self.strip(l).spelling != var or op not in {"<", "<=", ">", ">="}:
+                return None
+            if not self.invariant(rr, body):
+                return None
+            stop = self.expr(rr)
+            step = self.step_of(inc, var)
+            if step is None or (op in {"<", "<="}) != (step > 0):
+                return None
+            if self.assigns(body, var):
+                return None
+        except Unsupported:
+            return None
+        if op == "<=":
+            stop = {"op": "add", "left": stop, "right": {"op": "literal", "value": 1}}
+        if op == ">=":
+            stop = {"op": "sub", "left": stop, "right": {"op": "literal", "value": 1}}
+        after: list[dict[str, Any]] = []
+        if not declared_here and not self.loop_var_dead(c, decl):
+            # the value C leaves in i is read later: assign it after the loop
+            if self.has_own_break(body) or abs(step) != 1 or self.fn_goto or not self.invariant(start_cursor, body):
+                return None
+            last = {"op": "ternary", "cond": {"op": "lt" if step > 0 else "gt", "left": start, "right": stop}, "then": stop, "else": start}
+            after = [self.node({"op": "assign", "target": var, "value": last, "expr": last, "c_note": "the value the C loop leaves"}, cond)]
+        node = {"op": "for_range", "var": var, "from": start, "to": stop, "body": self.block(body)}
+        if step != 1:
+            node["step"] = {"op": "literal", "value": step}
+        return [self.node(node, c)] + after
+
+    def step_of(self, inc: Any, var: str) -> Optional[int]:
+        K = self.K
+        i0 = self.strip(inc)
+        if i0.kind == K.UNARY_OPERATOR:
+            op, _ = self.unary_token(i0)
+            inner = self.strip(self.kids(i0)[0])
+            if inner.kind == K.DECL_REF_EXPR and inner.spelling == var and op in {"++", "--"}:
+                return 1 if op == "++" else -1
+        if i0.kind == K.COMPOUND_ASSIGNMENT_OPERATOR:
+            l, r = self.kids(i0)
+            op = self.op_token(i0, l)
+            r0 = self.strip(r)
+            if self.strip(l).kind == K.DECL_REF_EXPR and self.strip(l).spelling == var and r0.kind == K.INTEGER_LITERAL and op in {"+=", "-="}:
+                n = self.expr(r0)["value"]
+                return n if op == "+=" else -n
+        return None
+
+    def assigns(self, c: Any, var: str) -> bool:
+        K = self.K
+        for n in c.walk_preorder():
+            if n.kind in (K.BINARY_OPERATOR, K.COMPOUND_ASSIGNMENT_OPERATOR, K.UNARY_OPERATOR):
+                ch = self.kids(n)
+                if not ch:
+                    continue
+                first = self.strip(ch[0])
+                if first.kind == K.DECL_REF_EXPR and first.spelling == var:
+                    try:
+                        op = self.op_token(n, ch[0]) if n.kind != K.UNARY_OPERATOR else self.unary_token(n)[0]
+                    except Unsupported:
+                        return True
+                    if op in {"=", "+=", "-=", "*=", "/=", "%=", "&=", "|=", "^=", "<<=", ">>=", "++", "--", "&"}:
+                        return True
+        return False
+
+    def has_effects(self, c: Any) -> bool:
+        return any(n.kind == self.K.CALL_EXPR for n in c.walk_preorder())
+
+    def has_own_continue(self, c: Any) -> bool:
+        K = self.K
+        stack = [c]
+        while stack:
+            n = stack.pop()
+            if n.kind == K.CONTINUE_STMT:
+                return True
+            if n is not c and n.kind in (K.FOR_STMT, K.WHILE_STMT, K.DO_STMT):
+                continue
+            stack.extend(self.kids(n))
+        return False
+
+    # ------------------------------------------------------------ top level
+    def translation_unit(self, tu: Any) -> list[dict[str, Any]]:
+        K = self.K
+        nodes: list[dict[str, Any]] = []
+        # 0.6: a struct that has no tag is named by its typedef
+        for c in tu.cursor.get_children():
+            if c.kind == K.TYPEDEF_DECL:
+                try:
+                    d = c.underlying_typedef_type.get_canonical().get_declaration()
+                    if d.kind == K.STRUCT_DECL and d.hash not in self.typedef_names:
+                        self.typedef_names[d.hash] = c.spelling
+                except Exception:
+                    continue
+        for c in tu.cursor.get_children():
+            if not self.in_main_file(c):
+                continue
+            if c.kind == K.STRUCT_DECL and c.is_definition():
+                nodes.extend(self.struct_decl(c))
+            elif c.kind == K.FUNCTION_DECL and c.is_definition():
+                nodes.append(self.routine(c))
+            elif c.kind == K.ENUM_DECL:
+                for e in c.get_children():
+                    if e.kind == K.ENUM_CONSTANT_DECL:
+                        nodes.append(self.node({"op": "const", "name": e.spelling,
+                                                "value": {"op": "literal", "value": e.enum_value}}, e))
+            elif c.kind == K.VAR_DECL:
+                nodes.extend(self.stmt_decl_top(c))
+        return nodes
+
+    def field_type(self, t: Any) -> dict[str, Any]:
+        TK = self.ci.TypeKind
+        ct = self.canon(t)
+        if ct.kind == TK.CONSTANTARRAY:
+            inner = self.field_type(ct.get_array_element_type())
+            if "count" in inner:
+                raise Unsupported("struct field that is an array of arrays")
+            n = ct.get_array_size()
+            if n > self.MAX_ARRAY:
+                raise Unsupported("array too large to write out")
+            inner["count"] = n
+            return inner
+        if ct.kind in (TK.INCOMPLETEARRAY, TK.VARIABLEARRAY):
+            raise Unsupported("struct field that is a flexible array")
+        if ct.kind == TK.RECORD:
+            return {"type": self.struct_name(ct)}
+        if ct.kind == TK.POINTER:
+            return {"type": "ptr"}
+        if self.is_float(ct):
+            return {"type": "float"}
+        return {"type": "int"}
+
+    def struct_decl(self, c: Any) -> list[dict[str, Any]]:
+        """A struct definition as a Plan42 STRUCT (fields in order)."""
+        try:
+            name = self.struct_name(c.type)
+            fields = []
+            for f in c.get_children():
+                if f.kind == self.K.FIELD_DECL:
+                    if f.is_bitfield():
+                        raise Unsupported("bit-field")
+                    if not f.spelling:
+                        raise Unsupported("anonymous member")
+                    fields.append({"name": f.spelling, **self.field_type(f.type), "c_type": f.type.spelling})
+                elif f.kind in (self.K.UNION_DECL, self.K.STRUCT_DECL):
+                    continue                              # a nested type declaration; its use is a field
+            return [self.node({"op": "struct", "name": name, "fields": fields}, c)]
+        except Unsupported as exc:
+            self.stats["unsupported_expressions"] += 1
+            return [self.raw(c, "struct: " + str(exc))]
+
+    def stmt_decl_top(self, d: Any) -> list[dict[str, Any]]:
+        try:
+            return [self.var_decl(d)]
+        except Unsupported as exc:
+            self.stats["unsupported_expressions"] += 1
+            return [self.raw(d, str(exc))]
+
+    def routine(self, c: Any) -> dict[str, Any]:
+        params = [p.spelling or f"arg{i}" for i, p in enumerate(c.get_arguments() or [], start=1)]
+        self.return_record = self.is_record(c.result_type)
+        self.enter_function(c)                   # 0.7
+        body = None
+        for ch in c.get_children():
+            if ch.kind == self.K.COMPOUND_STMT:
+                body = ch
+        node = {"op": "routine", "name": c.spelling,
+                "business_purpose": f"C function `{c.spelling}` converted to a Plan42 routine.",
+                "params": params, "body": self.block(body),
+                "c": {"returns": c.result_type.spelling, "static": c.storage_class == self.ci.StorageClass.STATIC,
+                      "signature": c.displayname, "variadic": c.type.is_function_variadic() if c.type.kind == self.ci.TypeKind.FUNCTIONPROTO else False}}
+        return self.node(node, c)
+
+
+LIBCLANG_GLOBS = ("/usr/lib64/libclang.so*", "/lib64/libclang.so*", "/usr/lib/libclang.so*",
+                  "/usr/lib/x86_64-linux-gnu/libclang*.so*", "/usr/lib/aarch64-linux-gnu/libclang*.so*",
+                  "/usr/lib/llvm-*/lib/libclang*.so*", "/usr/local/lib/libclang*.so*",
+                  "/opt/homebrew/opt/llvm/lib/libclang.dylib", "/usr/local/opt/llvm/lib/libclang.dylib")
+
+
+def libclang_candidates() -> list[str]:
+    """Where a system libclang may be: PLAN42_LIBCLANG first, then the
+    dynamic loader's own answer, then the usual install places (openSUSE's
+    libclang13 package installs /usr/lib64/libclang.so.13)."""
+    import ctypes.util
+    import glob
+    import os
+    out: list[str] = []
+    env = os.environ.get("PLAN42_LIBCLANG")
+    if env:
+        out.append(env)
+    found = ctypes.util.find_library("clang")
+    if found:
+        out.append(found)
+    for pattern in LIBCLANG_GLOBS:
+        for f in sorted(glob.glob(pattern), reverse=True):
+            if "libclang-cpp" not in f and f not in out:
+                out.append(f)
+    return out
+
+
+def load_clang() -> Any:
+    """dev18: the clang bindings and a working libclang, or None.  The pip
+    wheel is used when it is installed; otherwise the bindings vendored in
+    tools/vendor/clang load the system library, so no pip install is needed
+    on an externally managed Python (openSUSE, PEP 668)."""
+    import importlib
+    import os
+    tries: list[tuple[str, Optional[str]]] = []
+    try:
+        ci = importlib.import_module("clang.cindex")
+        ci.conf.lib  # loads the library, or raises
+        if ci.conf.lib is not None and hasattr(ci.conf.lib, "clang_getCursorBinaryOperatorKind"):
+            return ci
+    except Exception:
+        pass
+    for name in list(sys.modules):
+        if name == "clang" or name.startswith("clang."):
+            del sys.modules[name]
+    vendor = str(Path(__file__).resolve().parent / "vendor")
+    if vendor not in sys.path:
+        sys.path.insert(0, vendor)
+    try:
+        ci = importlib.import_module("clang.cindex")
+    except ImportError:
+        return None
+    for lib in libclang_candidates():
+        try:
+            ci.Config.loaded = False
+            ci.Config.library_file = None
+            ci.Config.set_library_file(lib)
+            ci.Config.set_compatibility_check(False)
+            ci.conf = ci.Config()
+            if not hasattr(ci.conf.lib, "clang_getCursorBinaryOperatorKind"):
+                tries.append((lib, "older than LLVM 17"))
+                continue
+            return ci
+        except Exception as exc:  # not loadable: try the next one
+            tries.append((lib, str(exc)[:80]))
+            continue
+    load_clang.tries = tries
+    return None
+
+
+def ctypes_c_void_p() -> Any:
+    import ctypes
+    return ctypes.c_void_p
+
+
+def builtin_include_dir() -> Optional[str]:
+    import shutil
+    import subprocess
+    for cc in ("gcc", "cc", "clang"):
+        if shutil.which(cc):
+            try:
+                out = subprocess.run([cc, "-print-file-name=include"], capture_output=True, text=True, timeout=10).stdout.strip()
+            except (OSError, subprocess.SubprocessError):
+                continue
+            if out and Path(out, "stddef.h").exists():
+                return out
+    return None
+
+
+def lift(path: Path, include_dirs: list[str], defines: list[str], std: str) -> dict[str, Any]:
+    ci = load_clang()
+    if ci is None:
+        raise ImportError("no libclang")
+    text = path.read_bytes()
+    args = [f"-std={std}", "-ferror-limit=0", "-w"] + [f"-I{d}" for d in include_dirs] + [f"-D{d}" for d in defines]
+    # the libclang wheel has no builtin headers (stddef.h, stdarg.h); use the
+    # host compiler's, when there is one
+    builtin = builtin_include_dir()
+    if builtin:
+        args += ["-isystem", builtin]
+    idx = ci.Index.create()
+    tu = idx.parse(str(path), args=args, options=ci.TranslationUnit.PARSE_DETAILED_PROCESSING_RECORD)
+    lifter = Lifter(ci, Path(str(tu.spelling)), text)
+    try:                                  # the ABI the sizeof values belong to
+        lifter.lib.clang_getTranslationUnitTargetInfo.restype = ctypes_c_void_p()
+        lifter.lib.clang_TargetInfo_getTriple.restype = ci._CXString
+        lifter.lib.clang_TargetInfo_getTriple.argtypes = [ctypes_c_void_p()]
+        info = lifter.lib.clang_getTranslationUnitTargetInfo(tu)
+        lifter.abi = ci._CXString.from_result(lifter.lib.clang_TargetInfo_getTriple(info)) or "not recorded"
+    except Exception:
+        lifter.abi = "not recorded"
+    nodes = lifter.translation_unit(tu)
+    errors = [d for d in tu.diagnostics if d.severity >= ci.Diagnostic.Error]
+    for d in errors[:20]:
+        lifter.stats["warnings"].append(f"parse: {d.spelling} at {d.location.line}:{d.location.column}")
+    if len(errors) > 20:
+        lifter.stats["warnings"].append(f"parse: {len(errors) - 20} more errors")
+    module = re.sub(r"[^A-Za-z0-9_]", "_", path.stem).title() or "Module"
+    return {
+        # a spec that uses a 1.4 node says so
+        "spec": v14.label_for(lifter.impls + nodes, "1.2"),
+        "module": module,
+        "description": "C translation unit converted into a Plan42 program specification.",
+        "source": {"language": "c", "filename": str(path), "sha256": hashlib.sha256(text).hexdigest(),
+                   "conversion": "structural where possible; c impl fallback where required",
+                   "front_end": f"c2plan42.py {VERSION} (libclang)",
+                   "parse_errors": len(errors)},
+        "nodes": lifter.impls + nodes,
+        "conversion_stats": lifter.stats,
+    }
+
+
+def main(argv: Optional[list[str]] = None) -> int:
+    ap = argparse.ArgumentParser(description="Lift C source into Plan42 JSON (or recover a Plan42 document embedded by the C backend).")
+    ap.add_argument("source")
+    ap.add_argument("-o", "--output")
+    ap.add_argument("--recover", action="store_true", help="only recover an embedded Plan42 document")
+    ap.add_argument("-I", dest="include", action="append", default=[], help="include directory (repeatable)")
+    ap.add_argument("-D", dest="define", action="append", default=[], help="preprocessor define (repeatable)")
+    ap.add_argument("--std", default="gnu11")
+    ap.add_argument("--compact", action="store_true")
+    ap.add_argument("--stats", action="store_true", help="print conversion_stats to stderr")
+    ns = ap.parse_args(argv)
+    path = Path(ns.source)
+    text = path.read_text(encoding="utf-8", errors="replace")
+    if ns.recover or BEGIN in text:
+        data = recover(text)
+    else:
+        try:
+            data = lift(path, ns.include, ns.define, ns.std)
+        except ImportError:
+            tried = "; ".join(f"{f}: {why}" for f, why in getattr(load_clang, "tries", [])) or "none found"
+            sys.stderr.write("c2plan42: no usable libclang (LLVM 17 or later). Install the system library "
+                             "(openSUSE: zypper install libclang13; Debian/Ubuntu: apt install libclang1) "
+                             "or set PLAN42_LIBCLANG to its file. Tried: " + tried + "\n")
+            return 3
+    if ns.stats and "conversion_stats" in data:
+        sys.stderr.write(json.dumps(data["conversion_stats"], indent=2) + "\n")
+    out = json.dumps(data, ensure_ascii=True, separators=(",", ":") if ns.compact else None,
+                     indent=None if ns.compact else 2, sort_keys=False) + "\n"
+    if ns.output:
+        Path(ns.output).write_text(out, encoding="utf-8")
+    else:
+        sys.stdout.write(out)
+    return 0
+
+
+if __name__ == "__main__":
+    raise SystemExit(main())
