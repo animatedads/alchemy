@@ -1,0 +1,42 @@
+{
+   "authority": "design-proposal",
+   "id": "slam-decision-index.plan",
+   "invariants": [
+      "Status 21 December 2026: steps 1 and 2 done (package oorexx_slam_decision v0.1; slam-decision-index.results). Rewording test sent to ChatGPT. Next: the rewording run, then step 3 (the /v1/systemone door and the LLM-style API door on the same broker, with native JSON).",
+      "Step 1: the decision broker in ooRexx on the estate dispatch contract (slam.api): decide(state, questions) returning per-question choice, probabilities, HANG_ON and evidence, as MCP tools; logging through oorexx_logging so every run shows its progress.",
+      "Step 2: Home appliances first. Build the dev and test rows locally from the kit's generator; develop only on dev rows; score test rows once per version with the kit's own scorer. Reading the request is Boston Crab's job (referent, ambiguity, policy), not template matching.",
+      "Step 3: the /v1/systemone door on the same broker, so the kit's http engine can run it unchanged.",
+      "Step 4: CLadder, CRUXEval (the function is run in a µMI sandbox with a faked environment, as for free-coder), POP909 chords, GSM8K, BBH computable subtasks; ChessBench only after Tom decides on an engine.",
+      "Step 5: the fallback model and the router, then a complete local public run; the per-row engine record goes into the results.",
+      "Step 6: the triage pilot: customer unhappy and problem urgent as noul questions with HANG_ON, on documents Tom supplies.",
+      "Tests are run through ALCHEMYTEST; nothing is submitted to the board without Tom's word.",
+      "Decisions open for Tom Dyer: the component's name; enter as a symbolic engine (recommended) or not at all; whether a chess search inside SLAM is in the spirit of ChessBench; the fallback model; whether and when to submit; which urgency concepts to build."
+   ],
+   "kind": "article",
+   "provenance": [
+      {
+         "artifact": "spheres/oorexx_slam_front_door_gopher_sphere_v0.3/packs/slam/articles/slam.api.json",
+         "sha256": "905e22545f995f76f3ca657e8c7a743d91023bcf26f50033334832046aaf5efb"
+      },
+      {
+         "artifact": "github:apolinario/decision-index@25c6ec7b6b5f44a216c63c3a700de3a9c6d6699d/decision_index/suite/build/home_appliance.py",
+         "sha256": "89666f0c5af54cc7d35addcb1feb29cb6ed022dfa6de8f2419ee96325e3c6bc3"
+      },
+      {
+         "artifact": "github:apolinario/decision-index@25c6ec7b6b5f44a216c63c3a700de3a9c6d6699d/docs/engines.md",
+         "sha256": "4b2c49af53575d2416fe620b62acaa70f86746d972a1d89f3b76216fbe3cc1a3"
+      }
+   ],
+   "related": [
+      "slam-decision-index.computable",
+      "slam-decision-index.entry",
+      "slam-decision-index.qualification",
+      "slam-decision-index.hangon",
+      "slam-decision-index.results"
+   ],
+   "section": "plan",
+   "sphere": "slam-decision-index",
+   "summary": "Six steps, smallest useful thing first. The broker comes before any door, because the estate standard is MCP tools on the dispatch contract and the board's /v1/systemone is a second door. Home appliances is the first benchmark because it needs no download, its generator is public, one wrong answer fails the whole case, and Jev scores 0.45 on it: a clean, honest test of whether SLAM reads a command against a state. Each later benchmark is added only when the last one is qualified. The fallback and the full public run come last, because they cost GPU time and only matter if the computed rows hold up. The triage pilot can run beside the board work, since it shares the broker. Six decisions are Tom's and are listed here; none of them blocks step 1 or step 2.",
+   "title": "Plan: steps, order, and the decisions that are Tom's",
+   "version": "0.3"
+}
