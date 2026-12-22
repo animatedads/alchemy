@@ -9,6 +9,7 @@ export REXX_PATH="$ROOT/src:$FOREIGN_RUNTIME_HOME/rexx${OO_REXX_BIN:+:$OO_REXX_B
 export LD_LIBRARY_PATH="${OO_REXX_LIB:-}${OO_REXX_LIB:+:}$FOREIGN_RUNTIME_HOME/build${LD_LIBRARY_PATH:+:$LD_LIBRARY_PATH}"
 
 cd "$ROOT"
+sh tests/run_negotiate_missing_h2.sh
 ./native/build.sh >/dev/null
 export LD_LIBRARY_PATH="$ROOT/bridge${LD_LIBRARY_PATH:+:$LD_LIBRARY_PATH}"
 "$REXX" tests/test_core.rex
