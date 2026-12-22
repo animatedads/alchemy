@@ -1,0 +1,101 @@
+# Plan42–Alchemy bridge 0.1-dev20
+
+Architecture: Tom Dyer. dev20: Claude (Opus 5.5), 22 Dec 2026, on dev19, on Tom's "continue". Node specification 1.5 (`spec/PLAN42_NODE_SPECIFICATION.md` section 9; faults and measurements: `docs/PLAN42_SPEC_1_5_DEV20.md`). New: `do_while`, and `until` now has one meaning on every target (it tests before the body; the Rexx targets tested after it); `alloc` and `free` complete the pointer model; `spread`, `slice_step`, `raise_value` and `param_kinds` for Python (python3 only; other targets refuse). `--validate` is schema plan42.validate/4 and rejects a spec that uses a node newer than its own `"spec"` label. c2plan42 0.7 lifts switch without fall-through, for loops with several or empty clauses, `++`/`--`/assignment inside an expression where moving them out cannot change the result, and malloc/calloc/free of typed objects. It also corrects three faults of my dev17 front end that gave wrong results without a message: do-while written as a loop that tests first, counted loops written as `for_range` when the limit could change in the body, and the loop variable left one short after the loop. Raw C source lines fall from 32.7% to 23.3% of 74,231; raw Python statements from 2,942 to 1,998. `tests/frontend/c_v15.c` (linked list, switch, every loop shape) prints the same 20 lines compiled by gcc, lowered to python3 and lowered to ooRexx.
+
+# Plan42–Alchemy bridge 0.1-dev19
+
+Architecture: Tom Dyer. dev19: Claude (Opus 5.5), 22 Dec 2026, on dev18, on Tom's instruction to widen the specification ("improved library, object operations, pointer ops etc"). The node specification is now 1.4 (`spec/PLAN42_NODE_SPECIFICATION.md` section 8; why and what was measured: `docs/PLAN42_SPEC_1_4_DEV19.md`). New nodes: bitwise operators with an optional fixed width, `wrap`, C truncating division and remainder; pointers as places (`addr_of`, `deref`, `ptr_offset`, `ptr_diff`), `sizeof`, struct records and value `copy`; routines as values (`func_ref`, `invoke`); object operations (`is_instance`, `has_attr`, `get_attr`, `set_attr`, `type_of`, `super_call`); `unpack` and `for_each` over several variables; and a library table of 59 functions under `preferred.string`, `preferred.list`, `preferred.dict` and `preferred.math`. python3 and ooRexx lower all of it; Classic Rexx lowers the bitwise and integer nodes; Bash, C and Rust refuse loudly. The code is in the new `tools/plan42_v14.py`; `plan42c.py` calls it. Both front ends lift the new nodes: raw fallbacks fall from 4,155 to 2,942 on the harvest's 434 Python files and from 6,776 to 4,325 on its 707 C files. `tests/frontend/c_v14.c` is the end-to-end check: the program gcc builds, its python3 lowering and its ooRexx lowering print the same lines. Faults fixed on the way: Rexx lowerings ran at 9 significant digits (now 30); `preferred.string.*` and `preferred.math.*` reported native for any name; on ooRexx `d.items()`, `xs.remove(v)`, `xs.sort()` and `self.x = v` did something else without a message. There is no specification 1.3: "1.3-candidate" is ChatGPT's ooRexx source profile, which is untouched.
+
+# Plan42–Alchemy bridge 0.1-dev18
+
+Architecture: Tom Dyer. dev18: Claude (Opus 5.5), 21 Dec 2026, on dev17. `tools/c2plan42.py` no longer needs `pip install libclang`, which an externally managed Python (openSUSE, PEP 668) refuses: LLVM's clang Python bindings are vendored in `tools/vendor/clang` (unchanged from the 18.1.1 wheel; Apache-2.0 WITH LLVM-exception) and load the system libclang (openSUSE `libclang13`, `/usr/lib64/libclang.so.13`; Debian and Ubuntu `libclang1` or `libclang-NN`), or the file named in `PLAN42_LIBCLANG`. The pip wheel is still used when installed. LLVM 17 or later is required. See [core fixes](docs/PLAN42_DEV9_CORE_FIXES.md), section 14.
+
+# Plan42–Alchemy bridge 0.1-dev17
+
+Architecture: Tom Dyer. dev17: Claude (Opus 5.5), 21 Dec 2026, on ChatGPT's dev16. `tools/c2plan42.py` is now a C front end, not only the recovery of a spec the C backend embedded (that recovery is kept, unchanged, and still automatic when the marker is present). It parses C with libclang (pip `libclang`; the host compiler's builtin headers), never compiles or runs it, and lifts functions, enums, constants, declarations, if/else-if chains, while, do-while (to `until`), for (canonical counting loops to `for_range`, others to `while` with the increment), assignments (`x op= e` and `x++` as `x = x op e`), calls, members, indexes, ternaries and numeric casts. A statement holding pointer arithmetic, a bitwise operator, integer division or modulo (C truncates; Plan42 has no such node), sizeof, `switch`, `goto`, `++` inside an expression or a call through a pointer becomes a `c.raw.NNNN` impl block with the C text and the reason, the same shape as py2plan42's Python fallbacks. See [core fixes](docs/PLAN42_DEV9_CORE_FIXES.md), section 13.
+
+# Plan42–Alchemy bridge 0.1-dev14
+
+Architecture: Tom Dyer. dev14: Claude (Opus 5.5), 19 Dec 2026, on ChatGPT's dev13, on Tom's decision to retire the old in-process generator. `run_plan42.rex --generator rexx` and `plan42_bridge.py --native-generator rexx` now refuse (rc 2 and status `native-retired`, previous output untouched); `spec/PyNodes.cls`, `spec/RustNodes.cls` and the generator classes in `spec/ProgramSpec.cls` are removed. `tools/plan42c.py` is the only Plan42 generator. ChatGPT's placeholder rule is kept as `native_output_problem` and tested on its own. See [core fixes](docs/PLAN42_DEV9_CORE_FIXES.md), section 12.
+
+# Plan42–Alchemy bridge 0.1-dev12
+
+Architecture: Tom Dyer. dev12: Claude (Opus 5.5), 19 Dec 2026, on dev11, folding in ChatGPT's own dev9 work, which passed every Autobuild test but could not be published because Claude's dev9 had taken the same version: the Grid scenario now requires promotion of J1.P1 after the simulated kill, and the native test reports the full interpreter version instead of asserting r13938 (ChatGPT). Compatibility reports now carry `contract_status` (native, scaffold, emulated, unsupported: the Plan42 contract's words) and `deliverable` (Claude). See [core fixes](docs/PLAN42_DEV9_CORE_FIXES.md), section 11.
+
+# Plan42–Alchemy bridge 0.1-dev11
+
+Architecture: Tom Dyer. dev11 code: Claude (Opus 5.5), 18 Dec 2026, on dev10, from the free-coder chat's first Rosetta run (Haiku 5.5 writing Plan42). `--validate` now also lists capabilities nothing defines (`unknown_capabilities`, invalid) and calls to names the spec does not define (`external_calls`, listed). Bash accepts `impl_use` naming a routine and does `//`, `%` and integer variables in place (10001th prime: from over 5 minutes to about 30 s). See [core fixes](docs/PLAN42_DEV9_CORE_FIXES.md), section 10.
+
+# Plan42–Alchemy bridge 0.1-dev10
+
+Architecture: Tom Dyer. dev10 code: Claude (Opus 5.5), 18 Dec 2026, on dev9. The Bash backend is rewritten and the C backend made to fail closed: neither prints a wrong answer any more on the conformance cases (Bash 3 pass, 7 loud refusals; C 2 pass, 8 loud refusals; before, Bash printed nothing with rc 0 on all of them and C printed two wrong answers). Both Rexx backends now keep Python's short-circuit `and`/`or` and lazy ternary, Python `//` and `%`, `**`, `+` on text, `print(a, b)`, and text index and slice. The conformance harness tells loud refusals apart and fails if Bash or C prints a wrong answer. See [core fixes](docs/PLAN42_DEV9_CORE_FIXES.md), section 9.
+
+# Plan42–Alchemy bridge 0.1-dev9
+
+Architecture: Tom Dyer. dev9 code: Claude (Opus 5.5), plan42-harvest chat, 18 Dec 2026, on top of ChatGPT's dev8. dev9 reconciles the two diverged copies of the Plan42 core (Tom's June framework directory and this package), makes `tools/plan42c.py` the one generator for every target (`run_plan42.rex --generator rexx` keeps the older in-process generators), brings in `tools/py2plan42.py` with the vocabulary plan42c already implements, fixes twenty-four faults (each with a guard), and adds `plan42c.py --validate` (node vocabulary check for model-written Plan42) and `tests/plan42_conformance.rex`, which runs every case through every route and compares output line for line. Required routes pass 9/9; Bash and C are measured and open. See [dev9 core fixes](docs/PLAN42_DEV9_CORE_FIXES.md) and node specification 1.2, section 7.
+
+# Plan42–Alchemy bridge 0.1-dev6
+
+Dev6 adds path-component symlink protection for generated ooRexx sources and compilation receipts, and full visible RX2CPP compiler-tree cleanliness checking before any proposed native build arguments. No execution, registry publication, or upstream repin occurs. See [dev6 documentation](docs/PLAN42_RX2CPP_DEV6_PATH_AND_TREE_INTEGRITY.md).
+
+# Plan42 integration into Alchemy — v0.1-dev4 candidate
+
+The source is extracted from the accepted Alchemy 65 / Plan42 dev4 candidate. The
+package contains Plan42 compiler entry points, ooRexx service facade, read-only
+RX2CPP native-plan and object-model inventory import, manifest and regression tests.
+
+**Authority:** This is a development candidate. It is NOT the full modern Alchemy
+source estate; its `runner.rex` belongs to the older framework65 baseline. No
+live ooRexx/native/C++ execution, registry publication or class replacement
+was qualified by this package.
+
+`plan42.integration.json` is the Plan42 service descriptor, distinct from the
+root `integration.json` which directs Alchemy Autobuild. The `rx2cpp.upstream.pin`
+file is historical provenance; do not mistake it for current GitHub `main`.
+
+## Qualification
+
+Run `python3 -m unittest discover -s tests -p 'test_plan42*.py' -v`.
+A test run without `rexx` only qualifies the Python bridge and mock receipt/
+inventory contracts. Native RX2CPP requires a pinned checkout and differential
+run against ooRexx / GCC / Clang before promotion.
+
+See `docs/PLAN42_RX2CPP_OBJECT_MODEL_DEV4.md` and `provenance.json`.
+
+## Dev5 (2026-10-27) — RX2CPP pinned working-tree verification
+
+`native-plan` now verifies all seven declared RX2CPP interface Git blobs against on-disk sources, not simply `HEAD`. See [dev5 checkout integrity](docs/PLAN42_RX2CPP_DEV5_CHECKOUT_INTEGRITY.md). The observed newer main `e3d8d00` is a review candidate; the 2026-10-15 pin remains unchanged. No native compilation or automated publication occurs.
+
+## Dev7 (2026-12-12) — estate r13938 qualification and emulator scenario
+
+The supplied ooRexx 5.3.0 r13938 exposed an unresolved `ExternalCall` import, an ambient-interpreter route change that made Python output invalid, and native generated ooRexx placeholders that had been accepted as success. These are corrected or rejected before output publication. `tests/run_estate_qualification.sh` runs native ooRexx and Python validations. `tests/estate_emulator/run_emulator.sh` is the **separate, mandatory** Grid Emulator dev17 qualification entrypoint for Autobuild. See [dev7 estate evidence](docs/PLAN42_ESTATE_R13938_DEV7.md). No live Grid Emulator or RX2CPP native binary was run locally.
+
+## Dev8 scenario correction
+
+Autobuild dev7 passed Python and native ooRexx tests but failed Grid comparison (10 versus 5). The Grid repeats the job step range per partition. The probe now uses one partition with a live and backup, retaining the kill/replay test. The five-step oracle is unchanged. Grid acceptance awaits Autobuild.
+
+## Dev13 — ooRexx source profile candidate
+
+Adds the paired lift and compiler lowering path for the provisional
+`plan42.oorexx/1` profile. See docs/PLAN42_COMPLEX_CONSTRUCTS_DEV13.md.
+The source-specific profile preserves original bytes and supports edits to
+recognised clauses. Unstructured spans and other targets are refused for edits
+or generation as applicable. Existing Plan42 1.2 routes remain available.
+
+Run `python3 tools/plan42_extended.py lift input.cls -o input.plan42.json`,
+then `python3 tools/plan42c.py input.plan42.json --target oorexx -o output.cls`.
+Full structural semantics and estate-wide qualification remain open.
+
+## Dev15 — ooRexx loop and argument profile
+
+The source profile now lifts and lowers controlled loops with TO, BY, FOR,
+WHILE and UNTIL clauses, DO FOREVER, collection iteration, USE ARG and
+USE STRICT ARG, and multiple argument parse templates. Complex default
+arguments and compound parse targets remain explicit source extensions.
+See docs/PLAN42_LOOP_ARGUMENT_PROFILE_DEV15.md. The source profile remains
+specific to ooRexx and requires runtime qualification.
+
+## Dev16 Grid dependency qualification
+
+The Grid scenario now checks the pinned estate packages before launch.
+See docs/PLAN42_GRID_DEPENDENCIES_DEV16.md for the isolated test setup.
