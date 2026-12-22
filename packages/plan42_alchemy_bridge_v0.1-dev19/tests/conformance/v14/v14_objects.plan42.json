@@ -1,0 +1,637 @@
+{
+ "spec": "1.4",
+ "module": "v14_objects",
+ "description": "Plan42 1.4: instance test, dynamic attributes, class of a value, call to the parent class's method, unpacking, for_each over several variables",
+ "nodes": [
+  {
+   "op": "class",
+   "name": "Animal",
+   "parents": [],
+   "methods": [
+    {
+     "op": "method",
+     "name": "__init__",
+     "params": [
+      "self",
+      "name"
+     ],
+     "body": [
+      {
+       "op": "assign",
+       "target": "self.name",
+       "value": {
+        "op": "var",
+        "name": "name"
+       }
+      }
+     ]
+    },
+    {
+     "op": "method",
+     "name": "speak",
+     "params": [
+      "self"
+     ],
+     "body": [
+      {
+       "op": "return",
+       "expr": {
+        "op": "literal",
+        "value": "..."
+       }
+      }
+     ]
+    },
+    {
+     "op": "method",
+     "name": "describe",
+     "params": [
+      "self"
+     ],
+     "body": [
+      {
+       "op": "return",
+       "expr": {
+        "op": "concat",
+        "left": {
+         "op": "concat",
+         "left": {
+          "op": "var",
+          "name": "self.name"
+         },
+         "right": {
+          "op": "literal",
+          "value": " says "
+         }
+        },
+        "right": {
+         "op": "method",
+         "obj": {
+          "op": "var",
+          "name": "self"
+         },
+         "name": "speak",
+         "args": []
+        }
+       }
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "op": "class",
+   "name": "Dog",
+   "parent": "Animal",
+   "parents": [
+    "Animal"
+   ],
+   "methods": [
+    {
+     "op": "method",
+     "name": "__init__",
+     "params": [
+      "self",
+      "name",
+      "tricks"
+     ],
+     "body": [
+      {
+       "op": "expr",
+       "expr": {
+        "op": "super_call",
+        "name": "__init__",
+        "args": [
+         {
+          "op": "var",
+          "name": "name"
+         }
+        ]
+       }
+      },
+      {
+       "op": "assign",
+       "target": "self.tricks",
+       "value": {
+        "op": "var",
+        "name": "tricks"
+       }
+      }
+     ]
+    },
+    {
+     "op": "method",
+     "name": "speak",
+     "params": [
+      "self"
+     ],
+     "body": [
+      {
+       "op": "return",
+       "expr": {
+        "op": "literal",
+        "value": "woof"
+       }
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "op": "routine",
+   "name": "main",
+   "params": [],
+   "body": [
+    {
+     "op": "declare",
+     "name": "d",
+     "value": {
+      "op": "new",
+      "class": "Dog",
+      "args": [
+       {
+        "op": "literal",
+        "value": "Rex"
+       },
+       {
+        "op": "literal",
+        "value": 2
+       }
+      ]
+     }
+    },
+    {
+     "op": "declare",
+     "name": "plain",
+     "value": {
+      "op": "new",
+      "class": "Animal",
+      "args": [
+       {
+        "op": "literal",
+        "value": "Thing"
+       }
+      ]
+     }
+    },
+    {
+     "op": "output",
+     "expr": {
+      "op": "method",
+      "obj": {
+       "op": "var",
+       "name": "d"
+      },
+      "name": "describe",
+      "args": []
+     }
+    },
+    {
+     "op": "output",
+     "expr": {
+      "op": "method",
+      "obj": {
+       "op": "var",
+       "name": "plain"
+      },
+      "name": "describe",
+      "args": []
+     }
+    },
+    {
+     "op": "if",
+     "cond": {
+      "op": "is_instance",
+      "obj": {
+       "op": "var",
+       "name": "d"
+      },
+      "class": "Animal"
+     },
+     "body": [
+      {
+       "op": "output",
+       "expr": {
+        "op": "literal",
+        "value": "dog is an animal"
+       }
+      }
+     ]
+    },
+    {
+     "op": "if",
+     "cond": {
+      "op": "is_instance",
+      "obj": {
+       "op": "var",
+       "name": "plain"
+      },
+      "class": "Dog"
+     },
+     "body": [
+      {
+       "op": "output",
+       "expr": {
+        "op": "literal",
+        "value": "animal is a dog"
+       }
+      }
+     ],
+     "else_body": [
+      {
+       "op": "output",
+       "expr": {
+        "op": "literal",
+        "value": "animal is not a dog"
+       }
+      }
+     ]
+    },
+    {
+     "op": "if",
+     "cond": {
+      "op": "is_instance",
+      "obj": {
+       "op": "var",
+       "name": "plain"
+      },
+      "class": [
+       "Dog",
+       "Animal"
+      ]
+     },
+     "body": [
+      {
+       "op": "output",
+       "expr": {
+        "op": "literal",
+        "value": "one of two classes"
+       }
+      }
+     ]
+    },
+    {
+     "op": "if",
+     "cond": {
+      "op": "has_attr",
+      "obj": {
+       "op": "var",
+       "name": "d"
+      },
+      "name": {
+       "op": "literal",
+       "value": "tricks"
+      }
+     },
+     "body": [
+      {
+       "op": "output",
+       "expr": {
+        "op": "literal",
+        "value": "has tricks"
+       }
+      }
+     ]
+    },
+    {
+     "op": "if",
+     "cond": {
+      "op": "has_attr",
+      "obj": {
+       "op": "var",
+       "name": "d"
+      },
+      "name": {
+       "op": "literal",
+       "value": "wings"
+      }
+     },
+     "body": [
+      {
+       "op": "output",
+       "expr": {
+        "op": "literal",
+        "value": "has wings"
+       }
+      }
+     ],
+     "else_body": [
+      {
+       "op": "output",
+       "expr": {
+        "op": "literal",
+        "value": "no wings"
+       }
+      }
+     ]
+    },
+    {
+     "op": "output",
+     "expr": {
+      "op": "get_attr",
+      "obj": {
+       "op": "var",
+       "name": "d"
+      },
+      "name": {
+       "op": "literal",
+       "value": "name"
+      }
+     }
+    },
+    {
+     "op": "output",
+     "expr": {
+      "op": "get_attr",
+      "obj": {
+       "op": "var",
+       "name": "d"
+      },
+      "name": {
+       "op": "literal",
+       "value": "wings"
+      },
+      "default": {
+       "op": "literal",
+       "value": "none"
+      }
+     }
+    },
+    {
+     "op": "set_attr",
+     "obj": {
+      "op": "var",
+      "name": "d"
+     },
+     "name": {
+      "op": "literal",
+      "value": "tricks"
+     },
+     "value": {
+      "op": "literal",
+      "value": 3
+     }
+    },
+    {
+     "op": "output",
+     "expr": {
+      "op": "attribute",
+      "obj": {
+       "op": "var",
+       "name": "d"
+      },
+      "name": "tricks"
+     }
+    },
+    {
+     "op": "if",
+     "cond": {
+      "op": "is",
+      "left": {
+       "op": "type_of",
+       "expr": {
+        "op": "var",
+        "name": "d"
+       }
+      },
+      "right": {
+       "op": "var",
+       "name": "Dog"
+      }
+     },
+     "body": [
+      {
+       "op": "output",
+       "expr": {
+        "op": "literal",
+        "value": "type is Dog"
+       }
+      }
+     ],
+     "else_body": [
+      {
+       "op": "output",
+       "expr": {
+        "op": "literal",
+        "value": "type is not Dog"
+       }
+      }
+     ]
+    },
+    {
+     "op": "if",
+     "cond": {
+      "op": "is",
+      "left": {
+       "op": "type_of",
+       "expr": {
+        "op": "var",
+        "name": "d"
+       }
+      },
+      "right": {
+       "op": "var",
+       "name": "Animal"
+      }
+     },
+     "body": [
+      {
+       "op": "output",
+       "expr": {
+        "op": "literal",
+        "value": "type is Animal"
+       }
+      }
+     ],
+     "else_body": [
+      {
+       "op": "output",
+       "expr": {
+        "op": "literal",
+        "value": "type is not Animal"
+       }
+      }
+     ]
+    },
+    {
+     "op": "unpack",
+     "targets": [
+      "first",
+      "second"
+     ],
+     "value": {
+      "op": "list",
+      "items": [
+       {
+        "op": "literal",
+        "value": 1
+       },
+       {
+        "op": "literal",
+        "value": 2
+       }
+      ]
+     }
+    },
+    {
+     "op": "output",
+     "expr": {
+      "op": "add",
+      "left": {
+       "op": "var",
+       "name": "first"
+      },
+      "right": {
+       "op": "var",
+       "name": "second"
+      }
+     }
+    },
+    {
+     "op": "unpack",
+     "targets": [
+      "first",
+      "second"
+     ],
+     "value": {
+      "op": "list",
+      "items": [
+       {
+        "op": "var",
+        "name": "second"
+       },
+       {
+        "op": "var",
+        "name": "first"
+       }
+      ]
+     }
+    },
+    {
+     "op": "output",
+     "expr": {
+      "op": "format",
+      "template": "{a} {b}",
+      "args": {
+       "a": {
+        "op": "var",
+        "name": "first"
+       },
+       "b": {
+        "op": "var",
+        "name": "second"
+       }
+      }
+     }
+    },
+    {
+     "op": "for_each",
+     "vars": [
+      "i",
+      "w"
+     ],
+     "in": {
+      "op": "impl_use",
+      "name": "preferred.list.enumerate",
+      "args": [
+       {
+        "op": "list",
+        "items": [
+         {
+          "op": "literal",
+          "value": "a"
+         },
+         {
+          "op": "literal",
+          "value": "b"
+         }
+        ]
+       }
+      ]
+     },
+     "body": [
+      {
+       "op": "output",
+       "expr": {
+        "op": "format",
+        "template": "{i} {w}",
+        "args": {
+         "i": {
+          "op": "var",
+          "name": "i"
+         },
+         "w": {
+          "op": "var",
+          "name": "w"
+         }
+        }
+       }
+      }
+     ]
+    },
+    {
+     "op": "for_each",
+     "vars": [
+      "n",
+      "w"
+     ],
+     "in": {
+      "op": "impl_use",
+      "name": "preferred.list.zip",
+      "args": [
+       {
+        "op": "list",
+        "items": [
+         {
+          "op": "literal",
+          "value": 1
+         },
+         {
+          "op": "literal",
+          "value": 2
+         },
+         {
+          "op": "literal",
+          "value": 3
+         }
+        ]
+       },
+       {
+        "op": "list",
+        "items": [
+         {
+          "op": "literal",
+          "value": "one"
+         },
+         {
+          "op": "literal",
+          "value": "two"
+         }
+        ]
+       }
+      ]
+     },
+     "body": [
+      {
+       "op": "output",
+       "expr": {
+        "op": "format",
+        "template": "{n}={w}",
+        "args": {
+         "n": {
+          "op": "var",
+          "name": "n"
+         },
+         "w": {
+          "op": "var",
+          "name": "w"
+         }
+        }
+       }
+      }
+     ]
+    }
+   ]
+  }
+ ]
+}

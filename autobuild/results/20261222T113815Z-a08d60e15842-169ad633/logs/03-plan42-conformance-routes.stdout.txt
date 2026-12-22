@@ -1,0 +1,107 @@
+PASS       rp-python3      full_nodes 
+PASS       rp-python3      hello_math 
+PASS       rp-python3      call_in_if 
+PASS       rp-python3      safe_subset_world 
+PASS       rp-python3      safe_subset_claude 
+PASS       rp-python3      literals_beta 
+PASS       rp-python3      literals_gamma 
+PASS       rp-python3      lifted_class 
+PASS       rp-python3      lifted_lists 
+PASS       rp-python3      lifted_scalars 
+PASS       rp-python3      v14_bits 
+PASS       rp-python3      v14_pointers 
+PASS       rp-python3      v14_objects 
+PASS       rp-python3      v14_library 
+ROUTE rp-python3 14/14 refused 0 other 0
+PASS       rp-oorexx       full_nodes 
+PASS       rp-oorexx       hello_math 
+PASS       rp-oorexx       call_in_if 
+PASS       rp-oorexx       safe_subset_world 
+PASS       rp-oorexx       safe_subset_claude 
+PASS       rp-oorexx       literals_beta 
+PASS       rp-oorexx       literals_gamma 
+PASS       rp-oorexx       lifted_class 
+PASS       rp-oorexx       lifted_lists 
+PASS       rp-oorexx       lifted_scalars 
+PASS       rp-oorexx       v14_bits 
+PASS       rp-oorexx       v14_pointers 
+PASS       rp-oorexx       v14_objects 
+PASS       rp-oorexx       v14_library 
+ROUTE rp-oorexx 14/14 refused 0 other 0
+PASS       pc-python3      full_nodes 
+PASS       pc-python3      hello_math 
+PASS       pc-python3      call_in_if 
+PASS       pc-python3      safe_subset_world 
+PASS       pc-python3      safe_subset_claude 
+PASS       pc-python3      literals_beta 
+PASS       pc-python3      literals_gamma 
+PASS       pc-python3      lifted_class 
+PASS       pc-python3      lifted_lists 
+PASS       pc-python3      lifted_scalars 
+PASS       pc-python3      v14_bits 
+PASS       pc-python3      v14_pointers 
+PASS       pc-python3      v14_objects 
+PASS       pc-python3      v14_library 
+ROUTE pc-python3 14/14 refused 0 other 0
+PASS       pc-oorexx       full_nodes 
+PASS       pc-oorexx       hello_math 
+PASS       pc-oorexx       call_in_if 
+PASS       pc-oorexx       safe_subset_world 
+PASS       pc-oorexx       safe_subset_claude 
+PASS       pc-oorexx       literals_beta 
+PASS       pc-oorexx       literals_gamma 
+PASS       pc-oorexx       lifted_class 
+PASS       pc-oorexx       lifted_lists 
+PASS       pc-oorexx       lifted_scalars 
+PASS       pc-oorexx       v14_bits 
+PASS       pc-oorexx       v14_pointers 
+PASS       pc-oorexx       v14_objects 
+PASS       pc-oorexx       v14_library 
+ROUTE pc-oorexx 14/14 refused 0 other 0
+PASS       pc-classicrexx  full_nodes 
+PASS       pc-classicrexx  hello_math 
+PASS       pc-classicrexx  call_in_if 
+PASS       pc-classicrexx  safe_subset_world 
+PASS       pc-classicrexx  safe_subset_claude 
+PASS       pc-classicrexx  literals_beta 
+PASS       pc-classicrexx  literals_gamma 
+PASS       pc-classicrexx  lifted_class (refused as required)
+PASS       pc-classicrexx  lifted_lists (refused as required)
+PASS       pc-classicrexx  lifted_scalars 
+PASS       pc-classicrexx  v14_bits 
+PASS       pc-classicrexx  v14_pointers (refused as required)
+PASS       pc-classicrexx  v14_objects (refused as required)
+PASS       pc-classicrexx  v14_library (refused as required)
+ROUTE pc-classicrexx 14/14 refused 0 other 0
+REFUSED    pc-bash         full_nodes Plan42 unresolved Bash implementation: list or dict value: Bash backend carries scalars only                            
+PASS       pc-bash         hello_math 
+PASS       pc-bash         call_in_if 
+REFUSED    pc-bash         safe_subset_world Plan42 unresolved Bash implementation: list or dict value: Bash backend carries scalars only                            
+REFUSED    pc-bash         safe_subset_claude Plan42 unresolved Bash implementation: list or dict value: Bash backend carries scalars only                            
+REFUSED    pc-bash         literals_beta Plan42 unresolved Bash implementation: list or dict value: Bash backend carries scalars only                            
+REFUSED    pc-bash         literals_gamma Plan42 unresolved Bash implementation: list or dict value: Bash backend carries scalars only                            
+REFUSED    pc-bash         lifted_class Plan42 unresolved Bash implementation: class: no Bash form                                                              
+REFUSED    pc-bash         lifted_lists Plan42 unresolved Bash implementation: list or dict value: Bash backend carries scalars only                            
+PASS       pc-bash         lifted_scalars 
+REFUSED    pc-bash         v14_bits Plan42 unresolved Bash implementation: bit_and: no Bash form                                                            
+REFUSED    pc-bash         v14_pointers Plan42 unresolved Bash implementation: struct: no Bash form                                                             
+REFUSED    pc-bash         v14_objects Plan42 unresolved Bash implementation: class: no Bash form                                                              
+REFUSED    pc-bash         v14_library Plan42 unresolved Bash implementation: impl_use: preferred.string.strip has no bash implementation                      
+ROUTE pc-bash 3/14 refused 11 other 0
+RUN_FAIL   pc-c            full_nodes rc=1       |                   ~~~~~~~~~~~~~~~~~~~~~~~^~~                                                                    
+REFUSED    pc-c            hello_math Plan42 unresolved C implementation: call inside an expression: C routines are void in this backend (double)             
+REFUSED    pc-c            call_in_if Plan42 unresolved C implementation: call inside an expression: C routines are void in this backend (double)             
+PASS       pc-c            safe_subset_world 
+PASS       pc-c            safe_subset_claude 
+REFUSED    pc-c            literals_beta Plan42 unresolved C implementation: list or dict value: only for_each and in carry lists in C                           
+REFUSED    pc-c            literals_gamma Plan42 unresolved C implementation: list or dict value: only for_each and in carry lists in C                           
+REFUSED    pc-c            lifted_class Plan42 unresolved C implementation: top-level class: the C backend runs routines and constants only                     
+REFUSED    pc-c            lifted_lists Plan42 unresolved C implementation: call inside an expression: C routines are void in this backend (squares_of)         
+RUN_FAIL   pc-c            lifted_scalars rc=1       |                                  ~~~~~~~~~~~~^                                                                  
+REFUSED    pc-c            v14_bits Plan42 unresolved C implementation: bit_and: no C form in this backend                                                  
+REFUSED    pc-c            v14_pointers Plan42 unresolved C implementation: top-level struct: the C backend runs routines and constants only                    
+RUN_FAIL   pc-c            v14_objects rc=1       |                                            ^~~~~~                                                               
+RUN_FAIL   pc-c            v14_library rc=1       |                                  ~~~~~~~~~~~~^                                                                  
+ROUTE pc-c 2/14 refused 8 other 4
+REFUSED    rp-legacy       the retired --generator rexx route refuses
+PASS plan42 conformance: required routes rp-python3 rp-oorexx pc-python3 pc-oorexx pc-classicrexx; never wrong: pc-bash pc-c
