@@ -1,0 +1,11 @@
+RexxOS GRID MI: PLATFORM READY platform=rexxos-mi-qemu-linux version=1.2 slots=1 arch=x86_64 zone=US site=us-newyork contract=1
+RexxOS GRID MI: SERVICE SHARE state at /var/lib/cornerman rw transport=virtiofs
+RexxOS GRID MI: SERVICE SHARE secrets at /etc/cornerman/secrets ro transport=virtiofs
+RexxOS GRID MI: SERVICE ADDRESS eth1 ip=10.209.1.2 netmask=255.255.255.252 gateway=10.209.1.1
+RexxOS GRID MI: SERVICE cornerman STARTED program=/usr/local/bin/rexx pid=28
+OOREXX_HTTPS_READY address=10.209.1.2 port=443 tls=OpenSSL 3.5.5 27 Jan 2026 provider=/lib/x86_64-linux-gnu/libssl.so.3 foreign=0.22.6 dispatcher=typed-template threading=thread-safe native=bounded-1-nonblocking nativeLanes=1 io=memory-bio-rxsock workers=16 queue=64 policy=options-fallback generatio
+listen ACCEPTING port 443
+GRID MI HEARTBEAT-ACK grid=REXXOS-GRID-1 node=MN1-ED209A mu=MU-ED209A route=1 transport=queue.transport/2-over-xtp route_provider=SocketProvider
+GRID MI HEARTBEAT-ACK grid=REXXOS-GRID-1 node=MN1-ED209A mu=MU-ED209A route=1 transport=queue.transport/2-over-xtp route_provider=SocketProvider
+QEMU_ACCEL node=MN1-ED209A accel=tcg cpu=max guest=x86_64 host=x86_64
+QEMU_SERVICE node=MN1-ED209A shares=2 transport=virtiofs
