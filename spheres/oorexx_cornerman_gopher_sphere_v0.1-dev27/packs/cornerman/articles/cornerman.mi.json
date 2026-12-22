@@ -1,0 +1,62 @@
+{
+ "authority": "project-artifact",
+ "id": "cornerman.mi",
+ "kind": "article",
+ "sphere": "cornerman",
+ "section": "operations",
+ "title": "Running Cornerman in an MI: the selftest command and the MI manifest (dev27)",
+ "summary": "Architecture Tom Dyer (22 Dec 2026: Cornerman in an MI on newyork1, urgent); asked for by the grid chat, lane rexxos-node-deploy (REQ-00013875, REQ-00013883); code Claude (Fable 5.2); Autobuild run 20261222T164404Z-5231f3a5ffb6-94e67149. Expectations sealed before code (REQ-00013929): ST01-ST11 and PV06; addendum ST12 (REQ-00013941) corrects the wording of ST06; the 451 earlier expectations still pass. State of the node work, as the grid chat reported on 22 Dec 2026: Cornerman dev26 ran in a booted MI under QEMU on kit G8 (listen ACCEPTING port 443, /health 200, /mcp 401, a registration kept across a power cut, on virtio-9p and on virtiofs); it is not yet on newyork1. The command: rexx cornerman.rex selftest [--config FILE]. It starts no service and opens no socket; it prints selftest PASS, FAIL and NOTE lines, then selftest OK (exit 0) or selftest FAILED and a count (exit 1); the same lines go to logs/cornerman-selftest.log. Run it before listen. Why: measured on dev26, without vault.key the service does not start; without zone.key, zone.book, attribution.key, access.key or oauth.key it starts, says it is writable, and that part is off; session.key is not read. Checks: crypto provider is foreign.openssl.crypto; config values; the six required secrets present, readable and, for keys, closed to group and others; zone.book verifies and names this node and zone; plugins.book and services.book verify when present; SQLite writes and reads a row under root and a file is replaced as the stores replace one; logs can be written; with listenport set, listen would not refuse. tools/mi/MANIFEST.txt lists what an MI image needs: 31 packages under /srv/alchemy/packages, REXX_PATH in order, native libraries and where each comes from, start, ready and stop lines, the config for newyork1, secrets, state, ports and memory. Facts for the MI: stop by creating listener.stop in the state root; exit 1 with listen REFUSED must not be retried; SQLite is in WAL mode; ooRexx renameTo does not replace a file, so the stores move the old file aside and rename the new one in; memory with 16 workers is 75 MB idle, 84 MB after 320 requests, 152 MB with 8 bodies of 1 MiB at once, so 512 MB is advised. Seven single-line faults were each caught. Limits: the selftest does not check that the TLS certificate matches its key, is in date or names the host; it does not test the network; mail cannot be sent from a node yet (mail=SUBMIT is the next build); logs are not rotated.",
+ "invariants": [
+  "selftest starts no service, opens no socket, prints no key and writes nothing under secrets.",
+  "A node is started with listen only after selftest exits 0.",
+  "The manifest agrees with integration.json; a test fails when it does not."
+ ],
+ "provenance": [
+  {
+   "artifact": "autobuild/receipts/20261222T163712Z-CLAUDE-cornerman-v0.1-dev27-r2-6068ba.json",
+   "sha256": "12eacd7a86245127f873abd8fdbc6fca934e172f012bfb3ebbf9c647738a3d7f"
+  },
+  {
+   "artifact": "packages/oorexx_cornerman_v0.1-dev27/CornermanSelfTest.cls",
+   "sha256": "7f58030167710a75d1414eac8fe2ac5adac8782506dbe07c50dd85eed5b783b9"
+  },
+  {
+   "artifact": "packages/oorexx_cornerman_v0.1-dev27/cornerman.rex",
+   "sha256": "f49fc126d31d928fb513ea7c8b85a96551abb4e06427de5ac864d7381f183445"
+  },
+  {
+   "artifact": "packages/oorexx_cornerman_v0.1-dev27/tools/mi/MANIFEST.txt",
+   "sha256": "e1b664cd24fef4cc27f00e310a7f9b1eeb6e60b8cbc525f0f6c7654ea3de1364"
+  },
+  {
+   "artifact": "packages/oorexx_cornerman_v0.1-dev27/tests/selftest/expected.txt",
+   "sha256": "21006020699f71f99cc058ea79dc21262779ecab7bc87f898bfe558d33a54044"
+  },
+  {
+   "artifact": "packages/oorexx_cornerman_v0.1-dev27/tests/selftest/versions.txt",
+   "sha256": "00234ed3500daf64706951d3d628dc693119267d67e8915c7a5460825731ab73"
+  },
+  {
+   "artifact": "packages/oorexx_cornerman_v0.1-dev27/tests/selftest/addendum.txt",
+   "sha256": "a75ee018c175efdf59fc66da38e9118eb33e699ded0063e82b14db88c6a00d1c"
+  },
+  {
+   "artifact": "packages/oorexx_cornerman_v0.1-dev27/tests/selftest/SEAL.sha256",
+   "sha256": "c2af126d6310fa2ca544f7c037dc86d663443bac05b41ff3905d47374f2cedc8"
+  },
+  {
+   "artifact": "packages/oorexx_cornerman_v0.1-dev27/tests/unit_selftest.rex",
+   "sha256": "026fe8b40fa95b773672d49220eaf43212d49efcff263ab373effed5e3b96f67"
+  },
+  {
+   "artifact": "packages/oorexx_cornerman_v0.1-dev27/README.md",
+   "sha256": "4e0c739f9f45501c1cd94f05fb739c5061d999eaf2109e6e82e0ee486599956e"
+  }
+ ],
+ "related": [
+  "cornerman.listener",
+  "cornerman.books",
+  "cornerman.start",
+  "cornerman.next"
+ ]
+}
