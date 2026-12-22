@@ -1,0 +1,78 @@
+{
+   "authority": "project-artifact",
+   "id": "slam-decision-index.virtualbash",
+   "kind": "article",
+   "section": "fit",
+   "sphere": "slam-decision-index",
+   "version": "0.17",
+   "title": "The virtual computer: an ooRexx bash on in-memory files",
+   "summary": "Tom Dyer's design for the shell sectors: SLAM runs every shell request on its own bash, written in ooRexx, on a virtual computer that exists only in memory: files with contents, modes and owners, variables, processes, services and an installed package set. Nothing reaches a real machine, so what a request pipes in cannot do harm, and the bash oddities show where they should. Real bash checks it during development; it never answers. Architecture: Tom Dyer. Code: Claude (Opus 5.5). Article written by Claude (Opus 5.5), 21 December 2026.",
+   "invariants": [
+      "Packages: ShellParse (language), ShellBase (paths, LC_ALL=C sort, patterns), ShellWorld (virtual computer from the context), ShellExec (expansion order, field splitting, globbing, fd routing, pipelines, effect log), ShellCommands (one class per command), ShellSystems and ShellDistros (systems), ShellPackages (package database). ooRexx refuses circular ::requires, so they require each other in one direction.",
+      "Each command subclasses the exec class ShellCommand and declares public constants: does (its role, e.g. package_manager) and can (capability=template pairs). system~commands returns the platform's commands; system~findCommand(\"install_pkg\") finds the one that can.",
+      "ShellSystem is the superclass every platform shares (bash builtins, coreutils, systemd); .Debian = VirtualFsLayoutDebian plus apt-get and family; .SUSE = VirtualFsLayoutSUSE plus zypper and family; .Ubuntu, .Tumbleweed, .Fedora, .Arch likewise. A command a system lacks gives 127, as there.",
+      "Bash behaviour kept: a glob that matches nothing stays literal; $(ls) splits names with spaces; 2>&1 >file and >file 2>&1 differ; -7/2 is -3; GNU cut ends every line with a newline.",
+      "bin/bash_oracle.rex compares virtual and real bash (stdout, status, stderr) in a scratch directory, never running destructive commands: 40 oddity cases and all 125 command-line rows of set B agree; it found 9 faults in the virtual bash first.",
+      "v0.13 (code Claude, Fable 5.2): arrays in every dialect. bash: a=(..), a+=(..), a[i]=v, ${a[i]} with arithmetic subscripts, ${a[-1]} (bash 5), ${a[@]} and ${a[*]} quoted and unquoted, ${#a[@]}, ${!a[@]}, slices, sparse arrays, unset a[i], declare -a, mapfile -t (bash 5 only), shopt nullglob; also x+=text and ${x:offset:length}.",
+      "v0.13 zsh arrays: 1-based; $a is every element, each one word, empties dropped; $a[2] without braces; ${#a} is the count; ${a[0]} is empty; a[0]=q ends the line. bash 3.2: no mapfile (127); declare -A is invalid option (status 2).",
+      "v0.13: builtins with no model (local, eval, trap, source, let, associative arrays, declare attributes) raise 'not modelled', so SLAM hangs on. Before, an unknown builtin answered 'command not found' 127 where the real shell would act.",
+      "v0.13 checks: bash_oracle agrees on 68 cases with real bash 5.2 and on 55 with real zsh 5.9 and bash 3.2.57; tests/test_arrays.rex holds the recorded answers (20 cases) for machines without those shells. bash_oracle.rex itself had a fault: it seeded the real run from the world the virtual run had changed; fixed, and all earlier cases still agree.",
+      "v0.17 (code Claude, Opus 5.6, the Java chat; faults found with Gemini's ten questions): symbolic links are followed or not as each command does (test -L, readlink, realpath, ls -l, stat, find -type l, cp -P, rm); set -e, -u, -f and -o pipefail are carried out and every other set option is refused; exit ends the shell, subshell or pipeline part it is in; PIPESTATUS; each part of a pipeline is a subshell (in zsh the last is not); wc -m and ${#x} count characters in a UTF-8 locale; x=$(cmd) keeps the status. v0.15 and v0.16 answered these wrongly or ignored them.",
+      "v0.17: 69 scripts in tests/fixtures/shell/options_links.txt agree with GNU bash 5.2.21; devtools/bash_battery.rex runs them against a real bash. Refused, not answered: set -x, set -C, set -o vi, find -L, ln -r, sort in a locale other than C, readlink -m, a substring of non-ASCII text in UTF-8.",
+      "v0.17, CONTEXT_SILENT (Claude, Fable 5.2): when a script names a path the context does not mention, SLAM decides once with the path present and once with it absent. If the answers differ it hangs on and names the path. A context sentence such as '/tmp/x does not exist' or '/tmp/x is a readable regular file' settles it."
+   ],
+   "provenance": [
+      {
+         "artifact": "packages/oorexx_slam_decision_v0.5/ShellExec.cls",
+         "sha256": "425d28ad6553a49249ec1a80fe2c99ab690cc35ffa082f12a8472f3d9966571c"
+      },
+      {
+         "artifact": "packages/oorexx_slam_decision_v0.5/bin/bash_oracle.rex",
+         "sha256": "2a4a851b6796a5f352e71395cddf18efe93c1d674f5893c6f22bdf54afea556f"
+      },
+      {
+         "artifact": "packages/oorexx_slam_decision_v0.13/ShellExec.cls",
+         "sha256": "0cea99ad5a434b26eec0f6db3268aeeb19a5e69362bee50332527dae1bc679f7"
+      },
+      {
+         "artifact": "packages/oorexx_slam_decision_v0.13/ShellParse.cls",
+         "sha256": "237d7348439a149b5a8826a0f386c2ae8d13876c1dfe5de45ea6c48c874aaca3"
+      },
+      {
+         "artifact": "packages/oorexx_slam_decision_v0.13/tests/test_arrays.rex",
+         "sha256": "07abb243c233dbc6fd8365d69b8c80b7dc2483fe6080797e84ce30b3226fad6e"
+      },
+      {
+         "artifact": "packages/oorexx_slam_decision_v0.13/tests/fixtures/shell_dialects.jsonl",
+         "sha256": "013b8f3a3b93c9aad52d7f3aee4b665beec1f3a5f396c50d5733a75eb837e9c5"
+      },
+      {
+         "artifact": "packages/oorexx_slam_decision_v0.13/tests/fixtures/shell_semantics.jsonl",
+         "sha256": "79f4aaedc4f783535181263b2cb98b482bb1269a9f4477d63c9b497d702117b2"
+      },
+      {
+         "artifact": "packages/oorexx_slam_decision_v0.13/bin/bash_oracle.rex",
+         "sha256": "11665a162f79141d29c4dc3af251f05399acb0d18b453d12367de05bcfe333df"
+      },
+      {
+         "artifact": "packages/oorexx_slam_decision_v0.17/ShellExec.cls",
+         "sha256": "c7c55dd0dc17fbf34e9d9526f7cdf922c729623f354ebcefb2625021cc2a7ead"
+      },
+      {
+         "artifact": "packages/oorexx_slam_decision_v0.17/ShellWorld.cls",
+         "sha256": "9f784e81ab8d6fabe78eadce188fdc2b2f93cd029c8f8b203870ed58496ba3d3"
+      },
+      {
+         "artifact": "packages/oorexx_slam_decision_v0.17/ShellCommands.cls",
+         "sha256": "1c17abb1107cccb91f7a26ad058895dc3b597e31850d44adcee9822745471337"
+      },
+      {
+         "artifact": "packages/oorexx_slam_decision_v0.17/ShellSkill.cls",
+         "sha256": "6f563b2c6c277437de713f7316aa41dfa8eefe62798717c027ff1f21fcdb5b65"
+      }
+   ],
+   "related": [
+      "slam-decision-index.shell",
+      "slam-decision-index.packages"
+   ]
+}

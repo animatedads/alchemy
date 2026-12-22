@@ -1,0 +1,100 @@
+{
+   "authority": "project-artifact",
+   "id": "slam-decision-index.repair",
+   "kind": "article",
+   "section": "fit",
+   "sphere": "slam-decision-index",
+   "version": "0.17",
+   "title": "The repair sectors: JSON, XML, EDI and code blocks fixed by a decision point",
+   "summary": "Tom Dyer: fixing JSON, XML, EDI and the formatting of a code block are things LLMs do badly and a decision point can just deal with. oorexx_slam_decision v0.9 adds four repairers in ooRexx behind one door: the tool repair.fix (format and text in; text, every edit with its line, hang_on out) and the model slam-decision-repair (is this valid; which option is the right repair, compared by meaning). Every fix is recorded, the layout is kept, and the result is checked before it is returned; hang_on is AMBIGUOUS when a fix could change meaning, INCOMPLETE when cut-off input was closed, REFUSED when no fix is found. Architecture: Tom Dyer. Code: Claude (Opus 5.5). Judges: ChatGPT's XML parser and X12/EDIFACT envelope validators (structured_relation_plugin v0.9, unchanged); Python's own parsers; node and acorn. Article written by Claude (Opus 5.5), 21 December 2026.",
+   "invariants": [
+      "JSON: JsonStrict (RFC 8259) agrees with Python's parser on 37 of 37 strictness cases. Fixed: fences and prose, comments, trailing/extra/missing commas, single, curly and unquoted keys and strings, inner quotes, raw control characters, bad escapes, Python literals, number forms, mismatched and missing closers, cut-off output. NaN, undefined, octal-looking numbers, empty slots and missing values are flagged AMBIGUOUS.",
+      "XML: XmlStrict agrees with expat on 25 of 25. ChatGPT's XmlNativeParser accepts five things XML 1.0 forbids (bare &, &nbsp;, duplicate attributes, two roots, text outside the root), so it is the second opinion, not the check; every repaired text parses there too. A late end tag on an element with children is flagged AMBIGUOUS (later siblings may belong outside it).",
+      "EDI: X12 ISA widths, separators from ISA, missing terminators, SE/GE/IEA counts and control numbers fixed to their headers, missing trailers; EDIFACT UNA separators and release character, UNT/UNE/UNZ counts and references, missing terminators and trailers. Data segments are never changed. ChatGPT's envelope validators report every repair VALID.",
+      "Code: fences closed, lengthened and tagged; curly quotes, dashes, no-break and zero-width spaces fixed in code only (never in strings or comments); trailing space (not in multi-line strings); line ends; tabs; Python indentation by block structure (flat code refused); C-family indentation by brace depth. Proof: the code's tokens are unchanged, and Python indentation follows Python's rules.",
+      "Frozen runs, once each (generated sets: a known-good original broken, so the answer is known): JSON 600/600; XML 299 right, 61 flagged, 0 wrong of 360; EDI 360/360; real stdlib Python 84 right, 16 flagged, 2 wrong of 102; real node_modules JavaScript 78 right, 1 flagged, 1 refused, 0 wrong of 80; after the fix for headers ending on continuation lines, a third Python set 98 right, 22 flagged, 0 wrong of 120.",
+      "The JSON, XML and EDI sets come from Claude's own corruption generators; real LLM-broken samples from another author are requested from ChatGPT. devtools/repair holds the generators, judges, frozen sets and FROZEN.sha256.",
+      "v0.10 (Tom Dyer's test block: C-style comments and braces with echo, fi and system.out.println): a block that reads as two or more languages is not re-indented. LANGUAGE_UNCLEAR, hang_on AMBIGUOUS, the evidence for each family (system.out.println noted as Java spelling the class System), what each candidate's check says, and one question: Which language is this code block: C-family or shell? Shell is a family, checked by the shell sector's parser; code that is not valid gets hang_on INVALID_CODE (layout fixed, code not rewritten). The shell parser now refuses an empty ( ), as bash does. Code cases 28/28; real-code sets unchanged.",
+      "v0.17: format java (door by Claude, Opus 5.6, the Java chat). The checker is the separate package oorexx_slam_java, sphere slam-java: it asks the JDK's compiler through BSF4ooRexx and never runs the code. The door loads RepairJava.cls when first asked. Without that package, a JDK and BSF4ooRexx on the node: layout repair only, warning JAVA_NOT_CHECKED, hang_on UNCHECKED, valid 0.",
+      "v0.17: hang_on has a fifth value, UNCHECKED: what is left depends on names the check cannot see, or nothing was compiled."
+   ],
+   "provenance": [
+      {
+         "artifact": "packages/oorexx_slam_decision_v0.9/RepairJson.cls",
+         "sha256": "d018cf4b3f8c83a73182583f28d783bc95b599935e90606dff10c10e9dea053f"
+      },
+      {
+         "artifact": "packages/oorexx_slam_decision_v0.9/RepairXml.cls",
+         "sha256": "a397753729e9d35453cf69b7e300160196c99cc860c591013bb8aec954135a96"
+      },
+      {
+         "artifact": "packages/oorexx_slam_decision_v0.9/RepairEdi.cls",
+         "sha256": "dfa9462bb8511ac04a13e0b69c4fc36532d680eaa7b08dbee49b63cf478d02ec"
+      },
+      {
+         "artifact": "packages/oorexx_slam_decision_v0.9/RepairCode.cls",
+         "sha256": "858df54286b7665493fc1c0f59decf05ed08eb7095088276d7c106a5c76aa89f"
+      },
+      {
+         "artifact": "packages/oorexx_slam_decision_v0.9/RepairSectors.cls",
+         "sha256": "f30f723af72f84c271bb281386f8d2acf1d03bde907ce10cd2c73227dfdbd07b"
+      },
+      {
+         "artifact": "packages/oorexx_slam_decision_v0.9/bin/repair_run.rex",
+         "sha256": "1ced14969e4bedb3792bcd8b2eaacbfc948d42c414f46fd1276522d4d043507a"
+      },
+      {
+         "artifact": "packages/oorexx_slam_decision_v0.9/devtools/repair/FROZEN.sha256",
+         "sha256": "2beecb4e8f0ffab80d7c49e08417162bc53f7f31058c35ec035569ff379edd05"
+      },
+      {
+         "artifact": "packages/oorexx_slam_decision_v0.9/README.md",
+         "sha256": "a358faddc6c60d7916660de3fbb108fd5708bf797b4549a6bdd130ce966d50b9"
+      },
+      {
+         "artifact": "packages/oorexx_slam_decision_v0.9.zip",
+         "sha256": "62d52ce792d5594bcc94f25fff1a84e50cdb68957546e7b561dc3328b8389931"
+      },
+      {
+         "artifact": "packages/structured_relation_plugin_v0.9/src/XmlNativeSource.cls",
+         "sha256": "56be1be731ad44d44ede6436f41780e532cc738604e9f4d6326807c3244902cf"
+      },
+      {
+         "artifact": "packages/structured_relation_plugin_v0.9/src/X12NativeSource.cls",
+         "sha256": "d2041ef676fad8675919698b6f4342d4b6613366c7746ed701b6275da65b56c2"
+      },
+      {
+         "artifact": "packages/structured_relation_plugin_v0.9/src/EdiFactNativeSource.cls",
+         "sha256": "e64b21c64b33d46eb3929693c84d793b88b2549c588a47e2bec5a16cc7a61e20"
+      },
+      {
+         "artifact": "packages/oorexx_slam_decision_v0.10.zip",
+         "sha256": "1de17243bbb43be55f18cba9b15c5b364d143d4d67cbb6d70a37e1541a5f0ef1"
+      },
+      {
+         "artifact": "packages/oorexx_slam_decision_v0.10/RepairCode.cls",
+         "sha256": "8a0f70db03f08ca586205698853f48db092cd22e03b730bbce6b7780b595f0e4"
+      },
+      {
+         "artifact": "packages/oorexx_slam_decision_v0.10/ShellParse.cls",
+         "sha256": "55c1a5915c8c672ec47ef44c5fe101a441c286fbefd8b663e68fb8a923e1e9d6"
+      },
+      {
+         "artifact": "packages/oorexx_slam_decision_v0.10/tests/fixtures/repair/code_dev.jsonl",
+         "sha256": "969b2a3ac5b03b158db7b00e0596ad7940b8fa9d1f1ed568c14bdbec9086d42c"
+      },
+      {
+         "artifact": "packages/oorexx_slam_decision_v0.17/RepairSectors.cls",
+         "sha256": "9c69beeeb2ff85bd801854fa9bf1371721dbab1cabcd9a0638386069e05f7a9b"
+      },
+      {
+         "artifact": "packages/oorexx_slam_decision_v0.17/tests/test_door_java.rex",
+         "sha256": "95a0087c56e73e3a2950a12e57e28a8f1ac02172b44c078c44c51da29bca1e84"
+      }
+   ],
+   "related": [
+      "slam-decision-index.sectors",
+      "slam-decision-index.gate",
+      "slam-decision-index.door"
+   ]
+}
