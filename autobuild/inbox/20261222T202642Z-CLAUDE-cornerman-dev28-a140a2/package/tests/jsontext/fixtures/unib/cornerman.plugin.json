@@ -1,0 +1,74 @@
+{
+ "schema": "cornerman.plugin/1",
+ "id": "unib",
+ "version": "0.1",
+ "title": "Test plugin unib",
+ "summary": "dev26 test fixture unib",
+ "credits": {
+  "architect": "Tom Dyer",
+  "coder": "Claude (Fable 5.2)",
+  "lane": "sleeper-hold"
+ },
+ "package": {
+  "files": [
+   {
+    "path": "UnibSurface.cls",
+    "sha256": "3014bad3041b74e4cb4ba81ae7a9eec6e3af0ea30ccebe78ac9b69757f39f9c7"
+   }
+  ],
+  "main": "UnibSurface.cls"
+ },
+ "surface": "UnibSurface",
+ "placement": "CORE_MI",
+ "requires": {
+  "core": ">=0.1-dev23"
+ },
+ "scopes": {
+  "unib.read": "READONLY"
+ },
+ "tools": [
+  {
+   "name": "unib.show",
+   "title": "Café ’ 😀 show",
+   "description": "Répond – “texte” 😀",
+   "inputSchema": {
+    "type": "object",
+    "properties": {
+     "text": {
+      "type": "string",
+      "maxLength": 400
+     }
+    },
+    "required": [
+     "text"
+    ],
+    "additionalProperties": false
+   },
+   "method": "SHOW",
+   "scope": "unib.read",
+   "effect": "READ",
+   "idempotent": true
+  },
+  {
+   "name": "unib.give",
+   "title": "Give",
+   "description": "Give one answer.",
+   "inputSchema": {
+    "type": "object",
+    "properties": {
+     "what": {
+      "type": "string"
+     }
+    },
+    "required": [
+     "what"
+    ],
+    "additionalProperties": false
+   },
+   "method": "GIVE",
+   "scope": "unib.read",
+   "effect": "READ",
+   "idempotent": true
+  }
+ ]
+}
