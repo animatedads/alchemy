@@ -1,0 +1,59 @@
+{
+ "authority": "project-artifact",
+ "id": "slam-decision-index.compute",
+ "kind": "article",
+ "section": "fit",
+ "sphere": "slam-decision-index",
+ "version": "0.22",
+ "title": "Quantities in computing text: cron, Kubernetes, versions, subnets, timeouts",
+ "summary": "Package v0.22 adds target 5 to the one tool, clarify: the quantities an LLM writes into configuration and gets wrong. It reads cron lines, Kubernetes and Docker quantities, version ranges, subnets, data sizes and timeouts, says in quantities what each one means, and asks where the text leaves two meanings. Nothing is run and nothing is looked up. Architecture: Tom Dyer. Code, tests and article: Claude (Opus 5.6), 22 December 2026.",
+ "invariants": [
+  "New in the answer: quantities, an array of text, type, meaning, value. It is filled whether or not anything is asked. The kind of a question from this reader is compute.",
+  "Cron, term 'cron days': 0 9 13 * 5 names a day of the month and a day of the week; cron runs on either, and it is asked which was meant. A field that starts with * does not count as named. Term 'cron dialect': six fields with no scheduler named (Quartz, Spring, AWS EventBridge). In Quartz and AWS Sunday is 1; elsewhere it is 0 or 7.",
+  "Cron CONFLICT: a field outside its range, and a line that never runs (31 February). Caveats: */7 in the minute field restarts each hour; no time zone is given. The response after (YYYY-MM-DD HH:MM) gives the next run.",
+  "Kubernetes, terms 'memory unit' and 'cpu unit': memory 512m is 0.512 of a byte as written; cpu 100M is 100 million cores; cpu 500 is 500 cores. All are asked. Term 'config dialect': 512M is 512,000,000 bytes to Kubernetes and 536,870,912 to Docker, so it is asked when neither is named.",
+  "Term 'byte unit': MB is asked (1000s or 1024s) only when the text wants a number of bytes. MiB is defined and never asked.",
+  "Versions: ^, ~, ~>, ~= and 1.2.x become a lowest version and a version not reached, and each plain version in the text is said to be inside or outside. Term 'package manager': ~1.2 stops before 1.3 in npm, Cargo and Poetry, and before 2.0 in Composer.",
+  "Subnets: range, number of addresses, usable addresses (AWS and Azure keep 5, Google 4), whether an address is inside, whether two overlap. 10.0.0.5/24 gets a caveat: it is an address, not a network.",
+  "Term 'timeout unit': a timeout, ttl, interval or delay with a bare number. Settled by the tool named (axios counts milliseconds, Python requests seconds), by the key's own name (TIMEOUT_MS), by a standard (max-age), or by a written fraction. 'timeout 30 COMMAND' is the Linux command and is in seconds. Term 'varchar2': bytes or characters.",
+  "Checked against other people's programs: 2,460 answers from croniter 8.0.1, Python ipaddress and packaging, npm semver 7.8.5 and Kubernetes apimachinery v0.38.0; 66 sentences; 35 integration tests.",
+  "Over-asking: none on 3,711 GSM8K problems; 6 questions on 39,671 lines sampled from the estate's own documents, all a timeout or interval with no unit. The first run on those documents found a crash and five kinds of wrong question that hand-written sentences had not. Run a new reader over real documents before release.",
+  "Lesson: nine digits is the ooRexx default and numeric digits in one method does not reach the next. ::options digits 40 at the top of the file covers every method in it. The test program needed it too: it rounded right answers and reported them as wrong.",
+  "Known faults: L, W and # in cron are shown and not worked out; versions with -rc or -beta, and IPv6, are not read; daylight saving is not considered; '~3.33' meaning 'about' is taken for a range in a text that speaks of versions."
+ ],
+ "provenance": [
+  {
+   "artifact": "packages/oorexx_slam_decision_v0.22/ComputeReader.cls",
+   "sha256": "4f3c902523b3e491d4053f781cbb1c718b38b06a31731a988f3d090f7cf0a50f"
+  },
+  {
+   "artifact": "packages/oorexx_slam_decision_v0.22/compute_words.src",
+   "sha256": "046299ab15893ad6e8fa9869df6ce174a83ffb339c8aa17a894a0e734ecee776"
+  },
+  {
+   "artifact": "packages/oorexx_slam_decision_v0.22/Clarifier.cls",
+   "sha256": "6046770f122da3cbce36463d028ccd0d56e2ff48be3f02261835771c8cc6667c"
+  },
+  {
+   "artifact": "packages/oorexx_slam_decision_v0.22/SlamDecisionMcp.cls",
+   "sha256": "e40fd3e46235fdb3ad7dae2eac8f4585304da4693d1b54147022a6037d2eefe2"
+  },
+  {
+   "artifact": "packages/oorexx_slam_decision_v0.22/tests/test_compute.rex",
+   "sha256": "46ed96bb8badf894016056c1b4a77ac5fed50fe359191190c13564f260abe886"
+  },
+  {
+   "artifact": "packages/oorexx_slam_decision_v0.22/tests/fixtures/compute/compute_keys.txt",
+   "sha256": "80a25381028f51a1bb98913f6ba0893da5a62328d50f92c4b0e2852f8debcebf"
+  },
+  {
+   "artifact": "packages/oorexx_slam_decision_v0.22/tests/test_clarify_all.rex",
+   "sha256": "f186d6857af8a1efbe36e085f7636b8faf6c77d210da906b894cf2e1dd2961e2"
+  }
+ ],
+ "related": [
+  "slam-decision-index.clarify",
+  "slam-decision-index.numbers",
+  "slam-decision-index.targets"
+ ]
+}

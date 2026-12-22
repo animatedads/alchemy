@@ -1,0 +1,54 @@
+{
+   "authority": "project-artifact",
+   "id": "slam-decision-index.engineering",
+   "kind": "article",
+   "section": "fit",
+   "sphere": "slam-decision-index",
+   "version": "0.4",
+   "title": "Engineering sector: construct the calculation from the libraries, run it, then choose",
+   "summary": "Tom Dyer's rule for maths, physics, materials and electronics: SLAM must work out from the request which construction the estate's libraries offer, assemble it and run it, rather than judge whether an option looks right. The sector reads quantities with units, binds them to a law by dimension and cue words, runs it through oorexx_units and oorexx_maths, and only then picks the option the result agrees with. Architecture: Tom Dyer. Code: Claude (Opus 5.5) unless named. Article written by Claude (Opus 5.5), 21 December 2026.",
+   "invariants": [
+      "Relations are stored once (V = I*R, E = 1/2*C*V^2) and SLAM rearranges them for the variable asked; Maths offers no rearrangement of equations in several variables, so SLAM does the algebra and Maths does square roots.",
+      "Two-step chains compute a missing input from another relation, which may never use the asked quantity (a '0.5 W rating' cannot feed a power answer back).",
+      "When several relations answer, all are computed and must agree; inconsistent data is refused, not resolved.",
+      "Outcomes: VALUE, NOT_ENOUGH (the 'Not enough information' option), REFUSED (hang on).",
+      "ChatGPT sets E, M, P (300 rows each, 15 patterns of 20): development odd ids 450/450; held-out even ids on frozen code 450/450 (405 computed, 45 not enough, 0 wrong, 0 hang-on, about 3 ms a row). Both halves share patterns: this tests numbers and units, not reading.",
+      "Gemini's 12 questions (new author, distractors, Celsius readings): first run on frozen code 7 right, 0 wrong, 5 hang-on; after adding relations, chains and reader fixes 12/12 (now development data).",
+      "Construction language for a front end: {\"law\":\"ohm.I\",\"inputs\":{\"V\":\"230 V\",\"R\":\"0.02 kOhm\"}}; checked (law exists, each input once, right dimension, nothing extra) by EngSkill~fromSpec, then run.",
+      "oorexx_units v0.1-dev4 used unchanged; MOhm as written, kJ, kN, GPa, mol, 1/K and K inside compounds are built in EngUnits from its own definitions; the gaps were reported (REQ-00013619)."
+   ],
+   "provenance": [
+      {
+         "artifact": "packages/oorexx_slam_decision_v0.4/EngSkill.cls",
+         "sha256": "17944ea0d5c80739461301258a0a98b09fa5afe99249f0b3a805f5a707580848"
+      },
+      {
+         "artifact": "packages/oorexx_slam_decision_v0.4/eng_laws.src",
+         "sha256": "bda83cee20d8f1aefd2c0ae5056d165c3d31f98367d42c2b156dfff0f95c74ea"
+      },
+      {
+         "artifact": "packages/oorexx_slam_decision_v0.4/EngUnits.cls",
+         "sha256": "ba01b09315e31d215fc8d4371d0c083d9a9852d6c9b93c68f5d1d78bcc021793"
+      },
+      {
+         "artifact": "work:sets2/eng_frozen.sha256 EngSkill.cls (frozen for the held-out run)",
+         "sha256": "93415bbaa3c9d2a8085c03c11256c561f7edb6001b12b36485ce169030f22fd2"
+      },
+      {
+         "artifact": "chatgpt:set_E_questions.jsonl",
+         "sha256": "a36d7fe35814b1b9224e64ce4bc17bf795a5a24040e8b7bba41deccf0a1fc389"
+      },
+      {
+         "artifact": "chatgpt:set_M_questions.jsonl",
+         "sha256": "32dd64daf76788c903fb266b58515274851837195a0ca10b5226410d59a9c5fd"
+      },
+      {
+         "artifact": "chatgpt:set_P_questions.jsonl",
+         "sha256": "670bfea433aed93bba74431cc41595cd8dafec184278f94f64b6daa4cefe581d"
+      }
+   ],
+   "related": [
+      "slam-decision-index.protocol",
+      "slam-decision-index.sectors"
+   ]
+}

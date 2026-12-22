@@ -1,0 +1,72 @@
+{
+   "authority": "project-artifact",
+   "id": "slam-decision-index.packages",
+   "kind": "article",
+   "section": "fit",
+   "sphere": "slam-decision-index",
+   "version": "0.12",
+   "title": "Real package data behind the virtual package managers",
+   "summary": "Tom Dyer: feed the virtual package managers the actual package names and dependency lists so they can check them. bin/pkg_import.rex turns each distribution's own index into a catalogue; the virtual apt-get, apt, apt-cache, dpkg, zypper, rpm, dnf and pacman resolve real dependency trees, refuse removals that would break installed packages, and answer queries and versions from the data. Architecture: Tom Dyer. Code: Claude (Opus 5.5). Article written by Claude (Opus 5.5), 21 December 2026.",
+   "invariants": [
+      "Catalogues (oorexx_slam_pkgdb v0.1, fetched 2026-12-21): Debian bookworm main 63,440; Ubuntu noble main 6,099; openSUSE Leap 15.6 oss 43,725; Fedora 43 Everything 68,586; Arch core+extra 15,627 (RPM: x86_64 and noarch).",
+      "Examples on the virtual systems: Debian apt-get install nginx pulls 9 packages; dpkg -r libc6 is refused (bash depends on it); Leap zypper in nginx pulls 18; rpm -qf /usr/bin/zypper names zypper; Arch pacman -R glibc is refused.",
+      "Versions from the index: Leap 15.6 has bash 4.4, python3 3.6.15 and gcc 7; Debian 12 python3 3.11.2 and gcc 12.2.0; Ubuntu 24.04 python3 3.12.",
+      "RPM rich dependencies are read: (a or b) as alternatives, (a if b) as conditional.",
+      "Distribution facts (Gemini's tables, given by Tom): firewall tools (nft, firewall-cmd, ufw), SELinux on Fedora, AppArmor on SUSE and Ubuntu, bare python only on Fedora and Arch, PEP 668 refusing a bare pip install on all of them.",
+      "Catalogues are found through SLAM_PKGDB; without them the managers classify and record what they were asked. Ubuntu covers main only.",
+      "v0.11: oorexx_slam_pkgdb v0.2 (zip SHA-256 94912c22d418bbc2851afdd712ae584299aa5349e7dc81c1c365f23bc527ee55) adds tumbleweed.pkgdb, 52,968 packages from download.opensuse.org/tumbleweed/repo/oss, snapshot 2026-12-20; the compressed index matched repomd's SHA-512 and the decompressed file its open checksum.",
+      "The importer's join was quadratic (a string grown by appending); Tumbleweed's Aeon-release lists 66,977 entries and the import stalled. It now joins through an Array with makeString: 22 s.",
+      "Provider choice (VirtualPackageCatalogue~best): one already installed; else the package with the token's own name; else drop providers whose direct dependencies nothing provides (Tumbleweed's build-environment-only bash-legacybin); then the first in index order, moved to a newer version only within the same family (python311 to python313). Comparing versions across different packages made Leap install 334 base packages instead of 151 and doubled the SUSE set's time; bisected and fixed before release.",
+      "Tumbleweed on the virtual system: python3 3.13, gcc 16.2 (through the gcc meta-package), bash 5.3, rpm -e glibc refused, firewall-cmd --state answers running or 'not running' (status 252). Base sizes: Leap 151, Debian 101, Fedora 110, Arch 112, Ubuntu 129, Tumbleweed 126.",
+      "v0.12: oorexx_slam_pkgdb v0.3 adds brew.pkgdb for the virtual Mac, imported by bin/pkg_import.rex brew mode from formulae.brew.sh/api/formula.json (read 2026-12-21; SHA-256 5045b69b78324729fbeb35ec3594fc4fea0bcba4df3de512ade3762eda47bc72): name, stable version, dependencies, aliases; no file lists."
+   ],
+   "provenance": [
+      {
+         "artifact": "packages/oorexx_slam_decision_v0.5/ShellDistros.cls",
+         "sha256": "f9da1103a7b2234187324ce182e4b971bf8d407caeed2883c1bc64c9963aa85b"
+      },
+      {
+         "artifact": "packages/oorexx_slam_decision_v0.5/ShellPackages.cls",
+         "sha256": "fd9295f686b85b3a5f4b6338e6597915b1c53add58b832a53fdf47d9b006f0aa"
+      },
+      {
+         "artifact": "packages/oorexx_slam_decision_v0.5/bin/pkg_import.rex",
+         "sha256": "1bd50fa09df642b394b9f7a5edad427afd85e1fd88d9a35856935ab380a6737e"
+      },
+      {
+         "artifact": "packages/oorexx_slam_pkgdb_v0.1.zip",
+         "sha256": "a6ee82135c0ab5ff83d1f52e9606c8fc8f1ac5a44a65304ac3c7bd8266b0ccac"
+      },
+      {
+         "artifact": "packages/oorexx_slam_pkgdb_v0.2.zip",
+         "sha256": "94912c22d418bbc2851afdd712ae584299aa5349e7dc81c1c365f23bc527ee55"
+      },
+      {
+         "artifact": "packages/oorexx_slam_pkgdb_v0.2/tumbleweed.pkgdb",
+         "sha256": "d3face9704bc224e977a03be183b59bbf6f1bb2b9e07a19248c5db5bf301456c"
+      },
+      {
+         "artifact": "packages/oorexx_slam_decision_v0.11/ShellPackages.cls",
+         "sha256": "2547dce6bf26650eaf30d8029b2bc861cf51bae77d293406f4583164803d6eec"
+      },
+      {
+         "artifact": "packages/oorexx_slam_decision_v0.11/ShellDistros.cls",
+         "sha256": "49e64928e6454983613d86aedbbbaf155e2323aaae8cbd685ef58418c1294506"
+      },
+      {
+         "artifact": "packages/oorexx_slam_decision_v0.11/bin/pkg_import.rex",
+         "sha256": "10a28c2619ca300a2dbaf641e1fa906150a4e3bfdaeb7d5e8b705edaea3b5838"
+      },
+      {
+         "artifact": "packages/oorexx_slam_pkgdb_v0.3.zip",
+         "sha256": "006e7b3cc88586c0453a4783728672a1dae78794cfcda02c5f9b32a9abcf8f7f"
+      },
+      {
+         "artifact": "packages/oorexx_slam_pkgdb_v0.3/brew.pkgdb",
+         "sha256": "c00f2029d3ec00e3c9cb9a40c1a9b6f5f28f6bd4a552076440a972975b898485"
+      }
+   ],
+   "related": [
+      "slam-decision-index.virtualbash"
+   ]
+}

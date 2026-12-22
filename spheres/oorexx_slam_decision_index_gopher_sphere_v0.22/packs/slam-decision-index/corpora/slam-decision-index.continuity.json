@@ -1,0 +1,111 @@
+{
+ "id": "slam-decision-index.continuity",
+ "kind": "corpus",
+ "sphere": "slam-decision-index",
+ "records": [
+  {
+   "topic": "origin",
+   "value": "20 December 2026: Tom Dyer pointed at the Decision Index (multimodalart/jev-decision-index) and judged SLAM can be capable in decision space; second target is triage (customer unhappy, problem urgent; yes, a percentage and a hang on; 1500 documents, 500 selected, 15 questions)."
+  },
+  {
+   "topic": "credits",
+   "value": "Architecture: Tom Dyer. Sphere written by Claude (Opus 5.5). Code: none at v0.1 and v0.2; oorexx_slam_decision v0.1 coded by Claude (Opus 5.5) at sphere v0.3."
+  },
+  {
+   "topic": "baseline",
+   "value": "No SLAM decision package exists. Board snapshot: Decision Index 0.4.1, generated 2026-12-12T11:17:10Z, index.json SHA-256 9bf45950a2e27902dfcbd4cbb0516bca7051477b1a75d55a7bb69612d662bed0."
+  },
+  {
+   "topic": "kit",
+   "value": "github.com/apolinario/decision-index at 25c6ec7b6b5f44a216c63c3a700de3a9c6d6699d; http engine speaks POST /v1/systemone."
+  },
+  {
+   "topic": "lane",
+   "value": "Rasen Falcon lane slam-decision-index (aliases decision-slam, jev-slam, systemone-slam), created by CLAUDE 20 December 2026."
+  },
+  {
+   "topic": "position",
+   "value": "Tom asked whether a free endpoint that looks like an LLM would be noticed. Claude's position: enter SLAM as what it is; the maintainers start the server themselves, and the board does not require an LLM. Decision: Tom Dyer."
+  },
+  {
+   "topic": "v0.2",
+   "value": "21 December 2026: Tom supplied the NVIDIA Nemotron 3.5 Decision blog link (the 'decides on a 16 GB GPU' reference). Added slam-decision-index.nemotron; corrected v0.1's speed argument (Nemotron is 18.3 ms median, about 45 times faster than Jev) and the Home appliances target (Nemotron already scores 1.000). v0.1 was never published on main."
+  },
+  {
+   "topic": "v0.3",
+   "value": "21 December 2026: Tom said continue. Built oorexx_slam_decision v0.1 (code Claude (Opus 5.5)): 80/80 dev, 88/88 board test rows, about 1.3 ms per row on one CPU thread, about 22 MB. Rewording job sent to ChatGPT. API door decision and concurrency findings recorded."
+  },
+  {
+   "topic": "next",
+   "value": "Run the reworded rows when ChatGPT replies, without changing the code first; then step 3 (systemone and LLM-style API doors with native JSON)."
+  },
+  {
+   "topic": "competitor",
+   "value": "Tom Dyer: the competitor on the scorecard is NVIDIA's Nemotron-3.5-Decision-8B, top of the board's charts."
+  },
+  {
+   "topic": "sectors",
+   "value": "Tom Dyer designed sector-specific dispatch: one API front end, sector SLAMs chosen by model name (bash, python, suse, debian, warehouse...), each with its own vocabulary; built as SlamSectors.cls in package v0.4."
+  },
+  {
+   "topic": "engineering",
+   "value": "Tom Dyer: for maths, physics, materials and electronics SLAM must defathom the construction from the request using the libraries, assemble and run it, not validate that a response looks right. Built as the engineering sector, v0.4."
+  },
+  {
+   "topic": "gsm8k",
+   "value": "21 December 2026: Claude measured a hand-built GSM8K reader (298 answered, 51 right, 247 wrong strict) and proposed shelving it; Tom agreed it needs more work later."
+  },
+  {
+   "topic": "releases",
+   "value": "Tom's ooRexx release position: stability for 5.3, Java and WASM in 5.4, bridges and Unicode in v6."
+  },
+  {
+   "topic": "credits",
+   "value": "Every update states: architecture Tom Dyer; coding Claude (Opus 5.5) or ChatGPT; update written by the model writing it."
+  },
+  {
+   "topic": "virtual-bash",
+   "value": "Tom Dyer: SLAM needs a virtual ooRexx bash doing virtual operations on a virtual computer with in-memory files, for proof; it behaves like bash, shows bash oddities, and nothing piped in matters. Then a superclass of the virtual bash per system, commands as exec subclasses with a public constant saying what each does, ~commands and ~findCommand(capability); .Debian = layout plus apt-get, .SUSE = layout plus zypper, both get bash."
+  },
+  {
+   "topic": "package-data",
+   "value": "Tom Dyer: feed the virtual package managers the actual package names and dependency lists so they can check them. Built as oorexx_slam_pkgdb v0.1 from each distribution's index."
+  },
+  {
+   "topic": "distro-facts",
+   "value": "Distribution comparison tables (systems, layouts, /etc, /var, logging, firewall, Python, GCC) written by Gemini and given by Tom on 21 December 2026."
+  },
+  {
+   "topic": "capability-gate",
+   "value": "Gemini proposed a capability gate (models, endpoints and capabilities gated separately; HTTP failures as distinct states); Tom gave it on 21 December 2026, pointing at NVIDIA's routing cookbook requests.json and Cornerman. Built in oorexx_slam_decision v0.6 as slam-decision-route."
+  },
+  {
+   "topic": "cornerman-seam",
+   "value": "21 December 2026: ChatGPT's CmProviderRouter is Cornerman's routing authority; SLAM reads the raw request into its work specification (RouteWorkSpec, v0.7) and pre-flights what its profiles do not hold. Seam proposed to ChatGPT in REQ-00013625."
+  },
+  {
+   "topic": "repair-sectors",
+   "value": "21 December 2026, Tom Dyer: fix my JSON, XML, EDI, and general linting and formatting of code blocks: things LLMs do awfully which a decision point can just deal with. Built in oorexx_slam_decision v0.9 (repair.fix, slam-decision-repair)."
+  },
+  {
+   "topic": "v0.18 measures",
+   "value": "22 December 2026: Tom Dyer asked for the GSM8K language work and ruled that questions without proper SI values are served only as Question, Clarify, Response, Answer. Package v0.18 (Claude (Fable 5.2)) adds the measures sector, the clarify door and measure.clarify. Standing rules are in slam-decision-index.measures in his words. Relations reader: 19 of 21 right on 1,000 held-out rows, frozen and run once; 2,762 held-out rows and the GSM8K test file remain sealed. Requests to Boston Crab: REQ-00013853. Next targets: slam-decision-index.targets."
+  },
+  {
+   "topic": "v0.19 dates",
+   "value": "22 December 2026: package v0.19 (Claude (Opus 5.6)) adds the dates and times sector and the tool date.clarify. 1,509 cases agree with Python's calendar and the IANA zones. BIG-Bench Hard date stories, held-out half, run once: none computed, none wrong. Next: target 4, number notation. Boston Crab takes the word-problem requests as v0.70 to v0.72 (REQ-00013857); an adapter from its reading is owed when v0.70 is published."
+  },
+  {
+   "topic": "v0.20 clarify",
+   "value": "22 December 2026: Tom Dyer approved one tool, clarify, for units, dates and words, and era years where the text mentions Japan. Package v0.20 (Claude (Opus 5.6)). Next: target 4, number notation, added to the same tool. An adapter from Boston Crab's reading is owed when its v0.70 is published."
+  },
+  {
+   "topic": "v0.21 numbers, names, computed corrected",
+   "value": "22 December 2026: package v0.21 (Claude (Opus 5.6)). computed from v0.18 to v0.20 was wrong for 66 of 181 development problems and must not be used; corrected and measured on held-out rows. The clarify tool now asks about numbers and shared names. Next: target 5, computing quantities. An adapter from Boston Crab's reading waits for its v0.72."
+  },
+  {
+   "topic": "v0.22 computing quantities",
+   "value": "22 December 2026: package v0.22 (Claude (Opus 5.6)) adds target 5. Boston Crab v0.72 measured on 600 word problems with unknownKinds on: 70 of 1,510 sentences, 9 of 595 problems whole; no adapter yet; counts sent in REQ-00014023. Next: targets 6 (instruction check) and 7 (claim comparison), both on Boston Crab's own checkers and with that lane's agreement."
+  }
+ ]
+}
