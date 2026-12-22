@@ -1,0 +1,41 @@
+# Cornerman v0.1-dev14: sign-in mail through the estate SMTP Secure Stack, in
+# the same process, so in the same RexxOS MI.
+# Expectations sealed before any of this code was written.
+# Architecture: Tom Dyer (8 Dec 2026 23:25: mail should work; it needs to be on
+# a RexxOS MI. Answers: the SMTP stack runs in the same MI as Cornerman; the
+# sender is cornerman@rasenfalcon.com; a sign-in mail is classified GLOBAL,
+# link only).
+# Kit: oorexx_smtp_secure_stack_v0.1-dev7.8 (ChatGPT): SmtpApplicationAuthorization,
+# SmtpSecuredServiceFactory, StorageFabricSmtpStore, SmtpPublicZoneGate,
+# SmtpZoneDraftRef/Identity, OpenSslSmimeMessageSignatureVerifier, SmtpInternetRelay;
+# its own tests/test_secured_submission.rex is the composition followed.
+# Foreign Runtime v0.22.6 with OpenSSL 3 (the stack's bridge only verifies:
+# Cornerman adds a signing bridge). Cornerman dev13 zone book and doors.
+# Expectations: Claude (Opus 5.5), 2026-12-09, worked by hand.
+#
+# Readings taken by Claude, for Tom to overturn:
+#  - mail is off until cornerman.conf says MAIL=SMTP; off, the recorded mailer
+#    stays and health says mail RECORDED.
+#  - Tom's keys, read and never made: <secrets>/mail.key and mail.crt (the
+#    S/MIME key and certificate for cornerman@rasenfalcon.com from the estate
+#    CA), <secrets>/dkim.key (DKIM, RSA >= 2048), the estate CA file named by
+#    MAILCA. Each key file must be mode 600.
+#  - sign-in answers SENT only when the stack has durably spooled the mail;
+#    otherwise MAIL_NOT_SENT (or MAIL_UNAVAILABLE when mail cannot start), with
+#    the stack's code logged.
+#  - the estate wiring inside the MI (live LDAP principal CORNERMAN with
+#    MAIL_SEND, Queue Fabric wakeups, DNS and MX route evidence) is injected;
+#    these tests inject fixtures as the stack's own tests do. Wiring the live
+#    pieces is the next step, once the MI is there.
+#
+ML01 a sign-in mail is an RFC 5322 message: From and envelope sender cornerman@rasenfalcon.com, To the user's address and nothing else of theirs, Subject "Your Cornerman sign-in link", Date, Message-ID ending @rasenfalcon.com, a text/plain UTF-8 body holding the fixed text and the one link
+ML02 it is S/MIME signed (CMS, detached, multipart/signed) by Cornerman's signer with mail.key and mail.crt through Foreign Runtime and OpenSSL; the stack's OpenSslSmimeMessageSignatureVerifier verifies it against the CA and names the signer cornerman@rasenfalcon.com; one changed body byte fails verification
+ML03 mail.key or mail.crt missing: mail does not start (MAIL_UNAVAILABLE with the reason, logged) and sign-in never answers SENT; mail.key or dkim.key readable by group or others: MAIL_KEY_MODE, the same; across the battery no key text appears in any output, log line or file Cornerman writes, and the key files' bytes and modes are unchanged
+ML04 each mail is a draft owned by principal CORNERMAN, draftId the mail id, revision 1; zoneReferenceFor answers that principal and revision only; the draft's zone policy is GLOBAL in the zone book the SMTP zone gate uses; bytes changed after classification are refused SMTP_ZONE_DIGEST_MISMATCH
+ML05 the mail goes only through the stack's ingress (SEND with draftId and revision) as principal CORNERMAN holding MAIL_SEND; Cornerman holds no raw SMTP service, dispatcher or surface; with the MAIL_SEND binding revoked the submission is METHOD_DENIED and sign-in answers MAIL_NOT_SENT
+ML06 a submitted mail is spooled durably and only then does sign-in answer SENT; EMAIL_SEND denied or policy deferral gives MAIL_NOT_SENT with the stack's code logged; the log names the mail id and spool id, never the address, link or token
+ML07 the relay's owning worker tick dispatches the spool through SmtpInternetRelay with DKIM from dkim.key; with a recording connector there is one connection to the recipient domain's pinned MX and the message sent is the signed draft plus a DKIM-Signature header; with the route revoked it is HELD and nothing connects
+ML08 a UKEU node (london1) and a US node (newyork1) both send from cornerman@rasenfalcon.com, and each mail's link names its own node (SN01 unchanged)
+ML09 without MAIL=SMTP every earlier sign-in expectation holds with the recorded mailer, and health reports mail RECORDED; with MAIL=SMTP and mail started, health reports mail SMTP and the signer's certificate subject (never key material)
+ML10 every mail step is logged through oorexx_logging: started (or the reason not), submitted, spooled or refused with its code, dispatched; no address, link, token or key in any line
+ML11 this script's own (run_tests.sh): the 272 earlier expectations still pass
