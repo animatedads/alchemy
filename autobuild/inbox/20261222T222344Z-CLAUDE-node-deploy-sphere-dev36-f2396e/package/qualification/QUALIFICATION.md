@@ -1,0 +1,19 @@
+# Qualification
+
+NOT QUALIFIED in the field as a whole.
+
+- dev36 (Cornerman dev28 with its test mailer; a node's own configuration lines): Autobuild PASS 20261222T221807Z-6cd516ba6908-6d92fce2; booted service MI here under QEMU TCG, 34 PASS on each share transport; order G9.b sent, not yet reported.
+- dev35 (grid kit G9, Cornerman dev27): Autobuild PASS 20261222T200447Z-f8c331876d7d-4d151268; booted service MI here under QEMU TCG, 28 PASS on each share transport; not yet run on a node (order G9_A).
+- dev34 (grid kit G8, service MIs): Autobuild PASS 20261222T161019Z-85a411f5011b-d360b191; run on ED209M on 22 Dec 2026: order G8_A ORDER PASS WITH NOTES 2, three MIs on KVM, Cornerman dev26 answering on public TCP 443 in test form.
+
+- dev33 (grid kit G7.2): Autobuild PASS (run 20261213T183813Z-6a80d9617b06-05b9f035); image grid 30/30 here at platform 1.1; not deployed.
+- dev32 (boot test kernel corrected; kit as dev30): Autobuild PASS (run 20261213T160600Z-a8ed79ab9501-11e11aa2). dev31 bundled kernel was Ubuntu 6.8.12 from the Claude workspace, not 6.12.111 from kernel.org.
+- dev31 (boot test; kit as dev30): Autobuild PASS (run 20261213T103849Z-7bf543804762-305a6b9e); MIs booted under TCG in the cloud workspace, every check passed. Not run under KVM or on ED209M.
+- dev30 (grid kit G7.1, release ed209m-g7-2): Autobuild PASS (run 20261213T102109Z-db0be18e5a94-23e236a8); local image grid run 13 Dec 2026: 30 PASS. Not run on ED209M.
+- dev29 (grid kit G7, release ed209m-g7-1): Autobuild PASS (run 20261213T093156Z-b06ebf98185a-c6c1c758); local image grid run 13 Dec 2026 passed every check. Not yet run on ED209M (order G7_A).
+- dev28 (release ed209m-g6-2): see below.
+
+- The dev27 run on ED209M passed G6_A steps 1-7 and failed step 8 on D7.
+- dev28 (release ed209m-g6-2) is ordered: REQ-00010217.
+
+Written by Claude (Opus 5.5).
