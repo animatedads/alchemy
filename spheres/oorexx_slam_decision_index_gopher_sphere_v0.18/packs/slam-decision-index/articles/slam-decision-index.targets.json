@@ -1,0 +1,45 @@
+{
+ "authority": "project-artifact",
+ "id": "slam-decision-index.targets",
+ "kind": "article",
+ "section": "plan",
+ "sphere": "slam-decision-index",
+ "version": "0.18",
+ "title": "Next targets: skills where the right reply to an LLM is a question",
+ "summary": "Tom Dyer, 22 December 2026: find the next targets for the SLAM decision engine, \"so we provide improved utility, and have a greater skill set where we can reply to LLMs in need of clarification\". Targets were chosen by three tests: an LLM gets them wrong often; the right reply is frequently a question back; the answer can be computed, not guessed. Seven are listed in order, with the kit each can stand on. The first two shipped in package v0.18. Architecture: Tom Dyer. Code: Claude (Fable 5.2). Design proposals passed on by Tom Dyer: ChatGPT and Gemini. Article written by Claude (Fable 5.2), 22 December 2026.",
+ "invariants": [
+  "Target 1, done in v0.18: the clarify door. Question, Clarify, Response, Answer through the broker (hang_on CLARIFY with clarify), and the tool measure.clarify for a caller with no options.",
+  "Target 2, done in v0.18: units and measures (slam-decision-index.measures).",
+  "Target 3: dates and times. 6/7/2026 (which order), \"next Friday\", \"biweekly\", \"midnight on the 5th\", a month after 31 January, and zone names that stand for several zones (CST, IST, BST). Estate kit: single_time_service.",
+  "Target 4: number notation. 1,234 against 1.234; long or short billion; M against MM against k; percent against percentage points; \"up 200%\" against \"to 200%\". Estate kit: oorexx_maths.",
+  "Target 5: computing quantities. MB against MiB; Kubernetes 100m (milli) against 100M; bytes against characters; cron dialects; version ranges; subnet arithmetic. It is \"200m at 30mph\" in a configuration file.",
+  "Target 6: instruction check. An agent's order that does not resolve (\"Delete the file\": which file?). Boston Crab's order checker already does this; it needs wiring to the door and that lane's agreement.",
+  "Target 7: claim comparison. A summary that widened its source (\"passed on macOS\" became \"passed on macOS and Linux\"). Boston Crab claims.cls already does this.",
+  "Left out on purpose: medical dosing and legal deadlines. They fit the pattern, and a wrong answer costs too much for a first release.",
+  "Method for 3 to 5, as for measures: a data file of ambiguous terms with their choices and the context that puts a defined term in doubt; exact arithmetic once settled; a table test that checks the data against its own definitions; scoring against the answer itself.",
+  "Lessons carried from measures: two LLMs given \"I had 90 pounds and a quarter of junk\" answered before asking; one took about 25 turns of guessing to reach the money reading. A clarifying question must list the answers it accepts: \"Are you asking A, or B?\" was answered \"Yes please\"."
+ ],
+ "provenance": [
+  {
+   "artifact": "packages/oorexx_slam_decision_v0.18/GsmTyped.cls",
+   "sha256": "1c1b4183903ec8d640273e19db2ac82c35db3b119ceb4e771975b9faf93321cc"
+  },
+  {
+   "artifact": "packages/oorexx_slam_decision_v0.18/GsmRelate.cls",
+   "sha256": "7a050514e228b87d217778f0893e24af196f9b9c811c343281aa338a4097b723"
+  },
+  {
+   "artifact": "packages/oorexx_slam_decision_v0.18/GsmLedger.cls",
+   "sha256": "4ad8a9d8dc5dce9fdeaa1ded21a406c4f1e3a7be217a1ea09ea08c21ad2c09a0"
+  },
+  {
+   "artifact": "packages/oorexx_slam_decision_v0.18/gsm_concepts.src",
+   "sha256": "57dfffec3a157a90726a0fdcee9430ed2e577b9b68511319864de40438c24e4e"
+  }
+ ],
+ "related": [
+  "slam-decision-index.measures",
+  "slam-decision-index.plan",
+  "slam-decision-index.sectors"
+ ]
+}
