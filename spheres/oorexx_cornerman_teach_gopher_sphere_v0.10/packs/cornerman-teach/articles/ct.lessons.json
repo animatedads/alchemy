@@ -1,0 +1,38 @@
+{
+ "id": "ct.lessons",
+ "kind": "article",
+ "sphere": "cornerman-teach",
+ "section": "design",
+ "version": "0.10",
+ "title": "Lessons: kinds, value classes, the seal, the MCP surface, and how an agent treats a lesson",
+ "authority": "architecture Tom Dyer (19 Dec 2026); coding none yet; written by Claude (Opus 5.5), lane cornerman-teach (REQ-00013079)",
+ "summary": "Lesson kinds. Browser: INTEREST (I am interested in this: a page, region or entity, becomes a profile interest with source URL and as-of date); CHECK (things I want checked: a rule bound to a site pattern, such as price below X, clause present, date not past; the agent reports PASS, FAIL or NOT FOUND); SUMMARY (I want this summarised: what and how, length, format, what to leave out); PROCEDURE (when I fill in this form this is what we do: recorded by demonstration, edited in review); AVOID (never do this here: do not tick marketing, do not accept the upsell). Terminal: LOCATION, COMMAND, PROTOCOL, CHECK, AVOID (ct.terminal). Value classes for every field or argument: CONSTANT (stored, non-sensitive, such as choose Business); PROFILE (a pointer to a profile field such as postcode, resolved at run time in the tenant's zone); ASK (the agent asks the user each run); NEVER (the user's own job: passwords, card numbers, codes; the agent stops and hands over); CONFIRM (any submit, send, pay, accept-terms or irreversible step; always on the last step). Review and seal: after recording, Cornerman renders the lesson as a numbered plain step list plus a one-line what-this-does; the user edits and seals it on the user channel (the client app or the web UI), never by an MCP tool. A model may propose a lesson or an amendment (teach.propose); it lands in the review queue tagged suggested-by-model and is not served until the user seals it, the Task SLAM rule (cpd.tasks). A seal is a Cornerman Record entry with a digest (cpd.record); an amendment is a new seal. Lessons carry moveprovider's tags: stated-by-user or suggested-by-model, an as-of date and a source pointer on every item. MCP surface, read-mostly: teach.for {url} or {host, cwd} returns sealed lessons, checks, summary preferences and avoid rules for that page or host; teach.lesson {id} returns one sealed lesson, signed, with taught-by, sealed-at, as-of and what-this-does; teach.interests {topic} returns profile interests; teach.report {id, per-step results} writes to Record, and a step not found marks the lesson NEEDS_RETEACH, shown to the user next time they teach on that site or host; teach.propose {draft} goes to the review queue only. Access is a scoped token per agent (which kinds, which sites or hosts), issued on the user channel, as moveprovider's scoped access. How an agent treats a lesson: agents such as Claude treat tool output as data, not orders, and confirm consequential steps with the person. That is correct, so lessons are built for it: the one-line what-this-does is read back for a single yes; CONFIRM and NEVER steps are explicit, so the agent knows where to stop; the signature and sealed-by-user flag let an agent tell a taught lesson from page text. A lesson saves the user re-explaining; it does not replace the yes.",
+ "invariants": [
+  "A model never seals or approves a lesson; teach.propose only reaches the review queue.",
+  "Sealing is on the user channel, never an MCP tool.",
+  "Every submit, send, pay, accept-terms or irreversible step is CONFIRM.",
+  "NEVER values (passwords, card numbers, one-time codes) are never stored and never filled by an agent.",
+  "A step not found after a site or host change sets NEEDS_RETEACH; it is never guessed."
+ ],
+ "provenance": [
+  {
+   "artifact": "spheres/oorexx_cornerman_product_sphere_v0.3/packs/cornerman-product/articles/cpd.tasks.json",
+   "sha256": "dbb187402622112f4ee97fd6a83f2b2dadd88646848f356454f5617bbc75271e"
+  },
+  {
+   "artifact": "spheres/oorexx_cornerman_product_sphere_v0.3/packs/cornerman-product/articles/cpd.record.json",
+   "sha256": "462dbccee6adcc81e278cfe7d43d65ca3cdf02f826f2995ed0f8586a5ea7529a"
+  },
+  {
+   "artifact": "spheres/oorexx_cornerman_product_sphere_v0.3/packs/cornerman-product/articles/cpd.moveprovider.json",
+   "sha256": "1cb88f18df7fd4309d95fae8ab54f37c2d2d6244633747e1d47566f3776074af"
+  }
+ ],
+ "related": [
+  "ct.start",
+  "ct.capture",
+  "ct.terminal",
+  "ct.policy",
+  "ct.tests"
+ ]
+}
