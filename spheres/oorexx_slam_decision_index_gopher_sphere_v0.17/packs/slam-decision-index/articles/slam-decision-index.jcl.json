@@ -1,0 +1,51 @@
+{
+   "authority": "project-artifact",
+   "id": "slam-decision-index.jcl",
+   "kind": "article",
+   "section": "fit",
+   "sphere": "slam-decision-index",
+   "version": "0.16",
+   "title": "The JCL checker and fixer",
+   "summary": "Tom Dyer: add a mainframe validator and fixer; JCL is what no LLM has generated first time without fault. RepairJcl.cls (Claude, Fable 5.2) reads z/OS job control as card images, lists every fault and fixes those with one right fix. Door: repair.fix with format jcl, and the decision sector slam-decision-repair. Since v0.16 a real JES2 has judged it (article .jesoracle), as far as MVS 3.8j goes.",
+   "invariants": [
+      "Call: JclRepair~repair(text) gives text, edits (code, line, what), hang_on, valid, warnings and, when REFUSED, partial (the text with the fixes that could be made). JclRepair~check(text) gives '' or the first error. JclRepair~shape(text) gives the statements without layout or comments; RepairSame compares JCL by it.",
+      "Card rules: // in columns 1-2; name from column 3; operands end at the first blank outside apostrophes and by column 71; a continuation follows a comma, with // and a blank, its text starting in columns 4-16; columns 73-80 are sequence numbers. A line number in an edit is the card's number at the time of that edit.",
+      "Fixed card faults: FENCE_REMOVED PROSE_REMOVED TAB SMART_CHARS DQUOTE INDENTED BLANK_LINE C_COMMENT KEYWORD_IN_NAME BLANK_IN_OPERAND TRAILING_COMMA MISSING_COMMA MISSING_SLASHES CONT_IN_COL3 CONT_PAST_16 CODE_PAST_71 COMMENT_TOO_LONG LOWERCASE.",
+      "Fixed value faults: KEYWORD_FIXED (DATASET, DISPOSITION, PROGRAM, PARAM, MSGCLS ...), VOL_SER, VALUE_FIXED (CATALOG, TRACKS, RELEASE ...), DISP_PARENS, SPACE_PARENS, PARM_PARENS, COND_OP, PATH_QUOTED, IF_THEN, IF_OPERATOR, SYMBOL_DOT, ENDIF_ADDED (INCOMPLETE).",
+      "AMBIGUOUS fixes: NAME_FIXED (an underscore or hyphen taken out of a name, every reference changed with it), VOL=X read as VOL=SER=X, LOWER_VALUE_QUOTED (a lower-case PARM or SET value put in apostrophes, its case kept).",
+      "REFUSED, with every fault listed as NO_FIX and the text unchanged: names and qualifiers over 8 characters, data set names over 44, unknown keywords and operations, bad DISP, SPACE, RECFM, REGION, TIME, MSGCLASS values, operands that cannot stand together (SYSOUT with DISP, in-stream data with DSN), a backward reference or a COND or IF step that no earlier statement has, an apostrophe not closed, text that is neither JCL nor in-stream data.",
+      "In-stream data (DD * and DD DATA, with DLM) is never changed and never judged, except a record over 80 columns.",
+      "Warnings, never fixed: BLKSIZE_NOT_MULTIPLE (S013-20 at open), BLKSIZE_TOO_SMALL, NEW_NO_SPACE, DUP_DD, DUP_STEP, SYMBOL_NOT_SET, SYMBOL_DOT, AFTER_NULL, FRAGMENT (no JOB statement: checked as part of a job). Since v0.16 also DD_EMPTY, EMPTY_VALUE, VALUE_DEFAULTED, UNKNOWN_JES2, DLM_ON_STAR, OBSOLETE, BLKSIZE_LARGE: JES2 accepts these.",
+      "Checks: tests/test_repair_jcl.rex, 502 cases. 6 right decks (143 cards) unchanged; 25 cases; 466 machine-made faults of 14 kinds, each repaired to the same statements and in-stream data; the repair door and decision sector. Negative checks: the column-16 rule broken fails 21 cases; upper-casing inside apostrophes fails 2. All 23 integration tests pass from a fresh extraction of the ZIP (SHA-256 0219d7265ecb0ed3d7796e59d04cf681839515d28985ed37fa23c64bb5fe663e).",
+      "Limits: JES2 of MVS 3.8j has judged the card rules, JOB, EXEC, DD, PROC and symbols. IF, SET, INCLUDE, JCLLIB, PATH and SMS classes do not exist there; those rules rest on IBM's z/OS MVS JCL Reference alone. No z/OS has judged anything.",
+      "Not modelled: JES3 statements (read as comments), procedures in libraries and INCLUDE members (after an INCLUDE, missing steps and DDs are not reported), OUTPUT parameters, DD keyword values beyond those named above.",
+      "v0.16 (Claude, Opus 5.6), learnt from JES2: PARM_QUOTED (a PARM with any special character needs apostrophes) and COMMENT_PAST_71 are fixed; a symbol a procedure never uses, a step an in-stream procedure does not have, two DDNAMEs for one DD, a wrong place in VOL or UNIT and an unmatched closing parenthesis are errors; SPACE=(ABSTR,...) is accepted."
+   ],
+   "provenance": [
+      {
+         "artifact": "packages/oorexx_slam_decision_v0.15/RepairJcl.cls",
+         "sha256": "8071f45cd5f074cda292d35c02eee081ce90189d09401f10e1ab55752681aec4"
+      },
+      {
+         "artifact": "packages/oorexx_slam_decision_v0.15/RepairSectors.cls",
+         "sha256": "c5dc85854da206564b7968a44490d749af19d5384e5c50779029bd71ea896a9f"
+      },
+      {
+         "artifact": "packages/oorexx_slam_decision_v0.15/tests/test_repair_jcl.rex",
+         "sha256": "94ece025c965713278b3ed496c9cfc3d188c0ff7134f0febc19ca18f99de715a"
+      },
+      {
+         "artifact": "packages/oorexx_slam_decision_v0.15/tests/fixtures/repair/jcl_dev.jsonl",
+         "sha256": "4eb17acf6553b7e17ee3825d6fc0864955cb55469433b51c41f750e73d975da5"
+      },
+      {
+         "artifact": "packages/oorexx_slam_decision_v0.16/RepairJcl.cls",
+         "sha256": "5c739d232ad58478e109274c680fc54490c2de85448bbbfd4675b42cca973e63"
+      }
+   ],
+   "related": [
+      "slam-decision-index.jesoracle",
+      "slam-decision-index.results",
+      "slam-decision-index.issues"
+   ]
+}
