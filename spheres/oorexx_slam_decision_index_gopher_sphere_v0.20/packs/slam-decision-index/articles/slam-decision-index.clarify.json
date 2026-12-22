@@ -1,0 +1,77 @@
+{
+ "authority": "project-artifact",
+ "id": "slam-decision-index.clarify",
+ "kind": "article",
+ "section": "fit",
+ "sphere": "slam-decision-index",
+ "version": "0.20",
+ "title": "One tool, clarify: what must be settled before anyone acts on a text",
+ "summary": "Package v0.20 puts units, dates and words behind one tool. An LLM about to act on an instruction sends the text to clarify and gets every open question back together, each with its kind and its choices. It puts them to whoever wrote the text, calls again with the responses, and only then acts. This article also records Tom Dyer's rulings of 22 December 2026 on dates and words, in his words. Architecture: Tom Dyer. Code, tests and article: Claude (Opus 5.6).",
+ "invariants": [
+  "The tool: clarify (operation SLAMCLARIFY.ALL). In: text, and on a later call responses (term to choice key). Out: hang_on, clarify (term, kind measure, date or word, question, choices), clarified, caveats, dates, computed, computed_by, note. measure.clarify and date.clarify remain, one kind each.",
+  "Example: 'Table the 6/7/2026 proposal for two pints.' returns three questions: which pint, day or month first, and what 'table' means.",
+  "hang_on empty means nothing SLAM knows of is open. It does not mean the text is clear in every other way. CONFLICT means the text is wrong, and note says how. Pass caveats on with any answer.",
+  "Tom Dyer: \"that's the same problem as tabling the proposal at the meeting.\" Words that give two readers different or opposite orders are data in word_senses.src: table, sanction, moot, oversight, moved forward, first and second floor, momentarily, public school. Each has a guard, so 'a table by the door' raises nothing. Wording settles some ('imposed sanctions'), a named place settles others (House of Lords: put forward; US Senate: put aside). With both countries named it asks.",
+  "Tom Dyer: \"bi monthly is another good one\". The bi- words are covered joined, hyphened and spaced.",
+  "Tom Dyer: \"assume 2026\". A two-digit year is 20xx, not asked, and said in caveats. The response century = 19 changes it.",
+  "Tom Dyer: \"it's only needs clarification with dates such as problem with 28/12/27 where you could have japanese yy/mm/dd\". Year first is a reading of a two-digit date when the two years it could be are at most 10 apart: 28/12/27 asks, 7/7/26 does not. The limit of 10 is Claude's choice. The separator settles nothing.",
+  "Tom Dyer, on the military date-time group: \"there is another good one\". 221610ZDEC26, 22 1610Z DEC 26, 22161745ZDEC26 (with seconds) and 11 FEB 14 are read, not asked about, and dates gives them in UTC. Letters: Z is UTC, A to M (no J) one to twelve hours east, N to Y west. The month may be in small letters after a time; the zone letter may not. Only J (local time) and a group with no month are asked about. 010030AJUL26 is 30 June in UTC.",
+  "Tom Dyer, on era years: \"when the text mentions japan\". Then 08/12/27 may also be Reiwa 8, 27 December 2026. R8.12.27, H28/12/27, S64.1.7 and the kanji forms are read as written; a date outside its era is a CONFLICT.",
+  "Checked: 1,919 date checks (1,809 answered by Python's calendar, zone letters and the IANA zones), 24 word checks, 21 through dispatch including ordinary sentences that must raise nothing; 33 integration tests.",
+  "Over-asking, date and word readers on 3,711 GSM8K problems: 30 questions, two of them fractions taken for dates; 53 before fractions were guarded.",
+  "Lesson: minutes since the year 1 need ten digits and Rexx works to nine by default, so date-time groups were first rounded to about ten minutes. Hand-written examples passed; 200 random groups against Python did not. Set numeric digits in every routine that needs it: it is not inherited.",
+  "Known faults: the word list is short and chosen by hand; 'Mum is Australian' settles nothing; seasons ask their hemisphere even where nothing depends on it; the faults listed in slam-decision-index.dates and .measures stand."
+ ],
+ "provenance": [
+  {
+   "artifact": "packages/oorexx_slam_decision_v0.20/Clarifier.cls",
+   "sha256": "16fffd5f07c7504fcc0671d252269637991735b5de6c29e64c15171abb6d10bd"
+  },
+  {
+   "artifact": "packages/oorexx_slam_decision_v0.20/SenseReader.cls",
+   "sha256": "531bd84fb98df0a1e5e6065ff0494c35d94d35e735a35e22b2799e2f43f5ad50"
+  },
+  {
+   "artifact": "packages/oorexx_slam_decision_v0.20/word_senses.src",
+   "sha256": "633edfc59c08f82d72d3bdb565e51c59eef265f130afe2571ab709dd6c73169b"
+  },
+  {
+   "artifact": "packages/oorexx_slam_decision_v0.20/DateReader.cls",
+   "sha256": "e017f326893edf058624087d72e2d8b7776186aa1fb7b08132dcaf29c4f3dc89"
+  },
+  {
+   "artifact": "packages/oorexx_slam_decision_v0.20/when_concepts.src",
+   "sha256": "f073a20c4e671d96fb7a75cb12062d656821952c481e0e7f384f6fec416a43ab"
+  },
+  {
+   "artifact": "packages/oorexx_slam_decision_v0.20/GsmTyped.cls",
+   "sha256": "63a52ac7e1c1a849845e78275311e7aac6e04ffbcb59b92954bd5b20deafcc59"
+  },
+  {
+   "artifact": "packages/oorexx_slam_decision_v0.20/SlamDecisionMcp.cls",
+   "sha256": "e98662f80dd07026fb7e4bf56dd3114efb6281d3d2d5c57ef22529b2b013f830"
+  },
+  {
+   "artifact": "packages/oorexx_slam_decision_v0.20/tests/test_clarify_all.rex",
+   "sha256": "c864befef22b5ec99a3d0222eba76dc84f78b97bbb0853be55ef5b29a6e5cfb5"
+  },
+  {
+   "artifact": "packages/oorexx_slam_decision_v0.20/tests/test_senses.rex",
+   "sha256": "aa03942d171ddbcc5f0c396201e724e948480e021106334831341f668725544b"
+  },
+  {
+   "artifact": "packages/oorexx_slam_decision_v0.20/tests/test_dates.rex",
+   "sha256": "7baf282599ac6c8cff4ffad2c20d54a7ce22a66551d229d82d3819d1a6a97f4c"
+  },
+  {
+   "artifact": "packages/oorexx_slam_decision_v0.20/tests/fixtures/dates/dtg_keys.jsonl",
+   "sha256": "fed391543e086e6ea74b1f360a460edbded90788dd35a72116ebdff8092ccd9d"
+  }
+ ],
+ "related": [
+  "slam-decision-index.measures",
+  "slam-decision-index.dates",
+  "slam-decision-index.targets",
+  "slam-decision-index.hangon"
+ ]
+}

@@ -1,0 +1,32 @@
+{
+   "authority": "analysis",
+   "id": "slam-decision-index.outside",
+   "invariants": [
+      "Unanswered is wrong: the public index is coverage-adjusted, and a row recorded as unsupported, error or abstained scores as unanswered. Every row needs an answer.",
+      "Outside SLAM's reach today: world knowledge (MMLU-Pro, GPQA Diamond, HLE, WinoGrande, HellaSwag), human taste (Humicroedit, New Yorker captions, cfcolor palettes, Habermas group statements) and sarcasm (iSarcasmEval).",
+      "Arts and Human Taste is fixed at 10% of the public index; knowledge-heavy benchmarks make up much of Knowledge and Reasoning (25.8%).",
+      "A fallback model answers what SLAM cannot. SLAM decides, per question, whether it has computed the answer; the router records which engine answered each row, so credit and error can be traced to the tool that made them.",
+      "The fallback must fit the board's latency rule (slam-decision-index.entry) and be runnable by the maintainers."
+   ],
+   "kind": "article",
+   "provenance": [
+      {
+         "artifact": "github:apolinario/decision-index@25c6ec7b6b5f44a216c63c3a700de3a9c6d6699d/README.md",
+         "sha256": "803bd1c33f408437b0d1ee5d8c810501a2ed2e617bf2606485cca845d3c580df"
+      },
+      {
+         "artifact": "https://multimodalart-jev-decision-index.static.hf.space/data/index.json",
+         "sha256": "9bf45950a2e27902dfcbd4cbb0516bca7051477b1a75d55a7bb69612d662bed0"
+      }
+   ],
+   "related": [
+      "slam-decision-index.computable",
+      "slam-decision-index.hangon",
+      "slam-decision-index.plan"
+   ],
+   "section": "fit",
+   "sphere": "slam-decision-index",
+   "summary": "SLAM has no general world knowledge and no model of human taste, so on roughly half the weighted public index it would guess. Because unanswered rows count as wrong, a board entry has to be a hybrid: SLAM answers what it can compute and a small fallback model answers the rest, with the router recording per row which engine answered. The fallback choice is Tom's (candidates on the board: GLiClass v4.1 edge 0.4B at 32.47 Full, GLiDE 0.4B at 33.59, Meteor 0.8B at 36.88). The hybrid's value is that the computed rows do not fall off on private tests, so the hybrid should sit above its fallback's Full score by roughly the weight of the rows SLAM computes. For triage, outside SLAM's reach is handled differently: SLAM says HANG_ON instead of guessing (slam-decision-index.hangon).",
+   "title": "Where SLAM cannot answer, and the fallback",
+   "version": "0.3"
+}

@@ -1,0 +1,43 @@
+{
+   "authority": "design-proposal",
+   "id": "slam-decision-index.hangon",
+   "invariants": [
+      "Tom Dyer's triage shape (20 December 2026): classify 'customer unhappy' and 'problem urgent' with a yes, a percentage and a 'hang on'; 1500 documents, 500 selected, 15 questions to answer.",
+      "HANG_ON is a third output, separate from the answer: the answer and its probability are always given, and HANG_ON says the answer should not be acted on yet, with a reason code. It never replaces the answer.",
+      "Proposed reason codes, borrowed from Boston Crab's order-check verdicts: AMBIGUOUS (two referents fit), NO_REFERENT (the thing asked about is not in the document), CONFLICT (the document says both), OUTSIDE (no concept in SLAM's vocabulary covers it), BELOW_THRESHOLD (best probability under the caller's threshold).",
+      "Workload arithmetic: selection is 1500 yes/no decisions; answering is 500 x 15 = 7,500 decisions. At Jev's board median of 837 ms per request, one request per document carrying all 15 questions gives 2,000 requests, about 28 minutes in series; one request per question gives 9,000 requests, about 2.1 hours in series. At Nemotron 3.5 Decision's 18.3 ms median on one RTX PRO 6000 (v0.2), the same work is about 37 seconds and about 2.7 minutes. Speed is therefore not SLAM's case against a GPU decision model.",
+      "SLAM's case in triage (v0.2): no GPU (Nemotron's 8.49B parameters are about 17 GB of weights in BF16 by arithmetic, roughly a quarter of that in NVFP4; the page states no memory figure; SLAM runs in a RexxOS MI on CPU), an evidence trail per answer (which concept, which sentence), and an explicit HANG_ON. Nemotron has no abstain or escalate output; it leaves low-confidence routing to the application.",
+      "SLAM's latency per decision on CPU is a target (milliseconds), not a measurement, until slam-decision-index.qualification records one.",
+      "Tone and intent from counts already exist in Heel Turn's press reader: tone HOSTILE, FLATTERING, PLEADING, PRESSING, FRIENDLY, NEUTRAL and flags such as OVERASSURED and VAGUE. 'Customer unhappy' starts from that layer; 'problem urgent' needs its own concepts (time pressure, impact, blocked work, repeat contact)."
+   ],
+   "kind": "article",
+   "provenance": [
+      {
+         "artifact": "spheres/oorexx_slam_heelturn_gopher_sphere_v0.14/packs/slam-heelturn/02-article-slam-heelturn.press.json",
+         "sha256": "dedad5b2313119bd9db70739cba8d04b5e674b995d9bb32e67795526eaf92b33"
+      },
+      {
+         "artifact": "https://developer.nvidia.com/blog/nvidia-nemotron-3-5-decision-brings-fast-accurate-decisions-to-ai-agents/",
+         "sha256": "5dfadb775ac02929c89f323e8a72d877f9314a0f0313a80b292166c6c4fcfcdb"
+      },
+      {
+         "artifact": "packages/oorexx_slam_bostoncrab_v0.59/README.md",
+         "sha256": "d997c14ea0eb301a0bc725578141fea3271e75a6a08f98ba04eb8d0bf4e29bf4"
+      },
+      {
+         "artifact": "https://multimodalart-jev-decision-index.static.hf.space/data/index.json",
+         "sha256": "9bf45950a2e27902dfcbd4cbb0516bca7051477b1a75d55a7bb69612d662bed0"
+      }
+   ],
+   "related": [
+      "slam-decision-index.wire",
+      "slam-decision-index.nemotron",
+      "slam-decision-index.outside",
+      "slam-decision-index.plan"
+   ],
+   "section": "interfaces",
+   "sphere": "slam-decision-index",
+   "summary": "Triage is where the decision engine pays for itself, and where 'hang on' matters more than on the board. The board scores any abstention as wrong, so for the board SLAM always answers and the fallback covers what SLAM cannot. In triage, a confident wrong 'not urgent' costs more than a pause, so HANG_ON is carried beside every answer with a reason code, and the caller decides what to do with it. v0.2 correction: v0.1 argued speed against Jev (half an hour to two hours in series). Nemotron 3.5 Decision does the same 1500 screened and 7,500 typed answers in under three minutes on one GPU, so speed is not the case. The case is cost and trust: no GPU, an evidence trail (which concept, which sentence) for every yes, and a HANG_ON that Nemotron does not have. Its own worked example is 'Is this ticket urgent?', the same question Tom put. The first concepts come from Heel Turn's tone layer (unhappy) and Boston Crab's verdict policy (hang on); urgency needs new concepts, which Tom should confirm before they are built.",
+   "title": "HANG_ON and the triage workload (customer unhappy, problem urgent)",
+   "version": "0.3"
+}

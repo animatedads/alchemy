@@ -1,0 +1,63 @@
+{
+ "access_policy": "slam-decision-index-access",
+ "id": "slam-decision-index",
+ "inherits_services_from": [
+  "oorexx"
+ ],
+ "kind": "sphere",
+ "purpose": "Plan and evidence for SLAM as a typed decision engine: given a state and typed questions (choice, or yes/no as noul), return one answer per question with a probability for every option, plus a separate HANG_ON flag. Two targets: the Decision Index 0.4 board (open reproductions of TypeSafe's Jev) and document triage (customer unhappy, problem urgent; 1500 documents, 500 selected, 15 questions each). v0.3 (21 December 2026) records the first build, oorexx_slam_decision v0.1: 88/88 on the board's Home appliance test rows on one CPU thread. The sphere holds the board facts, where SLAM can compute answers, where it cannot, the wire format, the entry rules and the plan. Read before writing any SLAM decision code or entering the board. v0.2 (21 December 2026) adds NVIDIA Nemotron 3.5 Decision (8B, 18.3 ms median on GPU) as the GPU reference and corrects v0.1's speed argument and Home appliances target. Architecture: Tom Dyer. Code: Claude (Opus 5.5). Sphere written by Claude (Opus 5.5), 20-21 December 2026. Lane slam-decision-index. v0.4 (21 December 2026) brings the sphere up to package v0.4: the scorecard against Nemotron on board rows (Home 1.000, CLadder 0.914 computed, CRUXEval 0.9895, Chess 0.398), the test protocol, sector dispatch by model name, the engineering sector (construct, run, then choose), the door and cost evidence, and known issues. v0.5 (21 December 2026) adds the virtual computer (an ooRexx bash on in-memory files, Tom Dyer's design), the bash, SUSE and Debian sectors (495/500 on each of ChatGPT's sets, 0 wrong), and real package data from each distribution's own index behind the virtual package managers. v0.6 (21 December 2026) adds request routing with a capability gate (slam-decision-route): NVIDIA's routing cookbook call answered in its own shape, with each route's server checked against what the request needs (Gemini's gate idea, Cornerman's BYOK keys and sovereign zone) before the request is sent. v0.7 (21 December 2026) turns SLAM's reading into the work specification Cornerman's provider router (ChatGPT) takes, tested against that router unchanged. v0.8 (21 December 2026) fills the gate's manifest with the BYOK providers' models (Anthropic, OpenAI, Google, xAI), each fact from the model's own page with its URL and read date. v0.9 (21 December 2026) adds the repair sectors: JSON, XML, EDI (X12 and EDIFACT) and code-block formatting fixed by a decision point, every fix recorded and checked, judged by ChatGPT's validators and the languages' own parsers. v0.10 (21 December 2026): a code block that reads as several languages is not guessed at; SLAM asks which. v0.11 (21 December 2026): virtual Tumbleweed with its real package index, provider choice as the package managers make it, ChatGPT's corrected shell keys, and the first held-out shell result (ChatGPT's fresh sets: 23, 26 and 24 right of 200, 1 wrong each, the rest hang-on), which shows the shell reader overfitted the old sets' wording. v0.12 (21 December 2026): the shell reader works by general rules (routing by request and option shape, a world built from context sentences, intents that ignore path letters), and a virtual Mac joins the systems: zsh, /bin/bash 3.2.57, /bin/sh as bash 3.2 in POSIX mode, BSD userland, launchd and Homebrew, checked against real zsh 5.9 and a real bash 3.2.57. v0.13 (21 December 2026; code Claude, Fable 5.2): arrays and substrings in the virtual bash 5, bash 3.2 and zsh, each as the real shell behaves; unmodelled builtins are refused instead of answered as command not found. v0.14 (21 December 2026; code Claude, Fable 5.2): a virtual Windows PC with PowerShell (sector slam-decision-powershell), in two dialects, PowerShell 7 and Windows PowerShell 5.1; 54 scripts agree with a real PowerShell 7.4.6. v0.15 (21 December 2026; code Claude, Fable 5.2): a JCL checker and fixer, repair format jcl. v0.16 (22 December 2026; code Claude, Opus 5.6): the JCL checker judged by a real JES2, MVS 3.8j under Hercules. v0.17 (22 December 2026): bash fixes and format java by Claude (Opus 5.6, the Java chat), merged by Claude (Fable 5.2). v0.18 (22 December 2026) documents package v0.18: the measures sector, served only as Question, Clarify, Response, Answer, with Tom Dyer's standing rules on units in his own words (slam-decision-index.measures), and the next targets where the right reply to an LLM is a question (slam-decision-index.targets). Code and articles: Claude (Fable 5.2). v0.19 (22 December 2026) documents package v0.19: the dates and times sector and date.clarify (slam-decision-index.dates). Code and article: Claude (Opus 5.6). v0.20 (22 December 2026) documents package v0.20: the one tool clarify, word senses, date-time groups and era years (slam-decision-index.clarify). Code and article: Claude (Opus 5.6).",
+ "sections": [
+  {
+   "id": "start",
+   "title": "Start / current baseline"
+  },
+  {
+   "id": "target",
+   "title": "The Decision Index board and its rules"
+  },
+  {
+   "id": "fit",
+   "title": "Where SLAM can compute, and where it cannot"
+  },
+  {
+   "id": "interfaces",
+   "title": "Wire format, HANG_ON, triage workload"
+  },
+  {
+   "id": "plan",
+   "title": "Entry, plan, decisions, qualification"
+  }
+ ],
+ "start_here": [
+  "slam-decision-index.start",
+  "slam-decision-index.scorecard",
+  "slam-decision-index.board",
+  "slam-decision-index.nemotron",
+  "slam-decision-index.gap",
+  "slam-decision-index.computable",
+  "slam-decision-index.outside",
+  "slam-decision-index.wire",
+  "slam-decision-index.hangon",
+  "slam-decision-index.entry",
+  "slam-decision-index.plan",
+  "slam-decision-index.qualification",
+  "slam-decision-index.results",
+  "slam-decision-index.concurrency",
+  "slam-decision-index.protocol",
+  "slam-decision-index.sectors",
+  "slam-decision-index.engineering",
+  "slam-decision-index.door",
+  "slam-decision-index.issues",
+  "slam-decision-index.virtualbash",
+  "slam-decision-index.shell",
+  "slam-decision-index.packages",
+  "slam-decision-index.gate",
+  "slam-decision-index.repair",
+  "slam-decision-index.measures",
+  "slam-decision-index.targets",
+  "slam-decision-index.dates",
+  "slam-decision-index.clarify"
+ ],
+ "title": "SLAM decision engine: typed decisions with probabilities, aimed at the Decision Index (Jev reproductions) and document triage",
+ "version": "0.20"
+}
