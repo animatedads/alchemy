@@ -1,0 +1,83 @@
+{
+  "artifact_path": "autobuild/artifacts/oodialog_wasm_gopher_sphere/0.45/59feb19219b4b7e6ac3e64edfb409ece74ccec87f79c9719b3e6c7a4cd3e4625.zip",
+  "package": {
+    "kind": "oorexx",
+    "name": "oodialog_wasm_gopher_sphere",
+    "version": "0.45"
+  },
+  "published_tree": "spheres/oodialog_wasm_gopher_sphere_v0.45",
+  "run": {
+    "elapsed_ms": 83.657,
+    "ended_at": "2026-12-22T17:14:03.578Z",
+    "started_at": "2026-12-22T17:14:03.495Z"
+  },
+  "run_id": "20261222T171403Z-59feb19219b4-9d952edf",
+  "runner": {
+    "started_at": "2026-12-17T13:53:11.857Z",
+    "started_ns": 1797515591857742641
+  },
+  "schema": "alchemy.autobuild.result/0.5",
+  "source": {
+    "arrival_ns": null,
+    "ctime_ns": null,
+    "filename": null,
+    "kind": "git-branch",
+    "mtime_ns": null,
+    "sha256": "59feb19219b4b7e6ac3e64edfb409ece74ccec87f79c9719b3e6c7a4cd3e4625",
+    "size": 89226,
+    "source_branch": "autobuild-submit/20261222T170855Z-CLAUDE-oodialog_wasm_gopher_sphere-v0.45-ae20b2",
+    "source_commit": "4c88067a26ab17d7de9572e66d7a9ef6d8006b86",
+    "source_path": "autobuild/inbox/20261222T170855Z-CLAUDE-oodialog_wasm_gopher_sphere-v0.45-ae20b2/package",
+    "source_ref": "refs/remotes/origin/autobuild-submit/20261222T170855Z-CLAUDE-oodialog_wasm_gopher_sphere-v0.45-ae20b2",
+    "submission_id": "20261222T170855Z-CLAUDE-oodialog_wasm_gopher_sphere-v0.45-ae20b2",
+    "tree_sha256": "59feb19219b4b7e6ac3e64edfb409ece74ccec87f79c9719b3e6c7a4cd3e4625"
+  },
+  "status": "PASS",
+  "tests": [
+    {
+      "argv": [
+        "sha256sum",
+        "--check",
+        "--quiet",
+        "MANIFEST.sha256"
+      ],
+      "elapsed_ms": 13.251,
+      "ended_at": "2026-12-22T17:14:03.515Z",
+      "environment": {
+        "ALCHEMY_PACKAGE_ROOT": "/home/hc3/alchemy-autobuild/staging/run-yn0xegg5",
+        "ALCHEMY_REPO_ROOT": "/home/hc3/alchemy-autobuild/repo",
+        "PATH": "/opt/oorexx-5.3.0-beta-17d0d8c/bin:/usr/local/sbin:/usr/local/bin:/usr/sbin:/usr/bin",
+        "REXX_PATH": null
+      },
+      "name": "manifest",
+      "returncode": 0,
+      "started_at": "2026-12-22T17:14:03.502Z",
+      "status": "PASS",
+      "stderr_path": "autobuild/results/20261222T171403Z-59feb19219b4-9d952edf/logs/01-manifest.stderr.txt",
+      "stdout_path": "autobuild/results/20261222T171403Z-59feb19219b4-9d952edf/logs/01-manifest.stdout.txt",
+      "timed_out": false
+    },
+    {
+      "argv": [
+        "rexx",
+        "tests/check_sphere.rex",
+        "."
+      ],
+      "elapsed_ms": 47.629,
+      "ended_at": "2026-12-22T17:14:03.563Z",
+      "environment": {
+        "ALCHEMY_PACKAGE_ROOT": "/home/hc3/alchemy-autobuild/staging/run-yn0xegg5",
+        "ALCHEMY_REPO_ROOT": "/home/hc3/alchemy-autobuild/repo",
+        "PATH": "/opt/oorexx-5.3.0-beta-17d0d8c/bin:/usr/local/sbin:/usr/local/bin:/usr/sbin:/usr/bin",
+        "REXX_PATH": null
+      },
+      "name": "sphere-structure",
+      "returncode": 0,
+      "started_at": "2026-12-22T17:14:03.516Z",
+      "status": "PASS",
+      "stderr_path": "autobuild/results/20261222T171403Z-59feb19219b4-9d952edf/logs/02-sphere-structure.stderr.txt",
+      "stdout_path": "autobuild/results/20261222T171403Z-59feb19219b4-9d952edf/logs/02-sphere-structure.stdout.txt",
+      "timed_out": false
+    }
+  ]
+}
