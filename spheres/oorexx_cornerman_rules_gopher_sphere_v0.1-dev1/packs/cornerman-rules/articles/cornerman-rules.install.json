@@ -1,0 +1,27 @@
+{
+ "authority": "project-artifact",
+ "id": "cornerman-rules.install",
+ "kind": "article",
+ "section": "use",
+ "sphere": "cornerman-rules",
+ "version": "0.1-dev1",
+ "title": "What Cornerman needs to install it",
+ "summary": "A plugin folder with the manifest and its 12 class files, oorexx_business_rules_v0.1-dev13 on REXX_PATH, and a line in plugins.book signed by Tom Dyer. Architecture: Tom Dyer. Code and article: Claude (Opus 5.6), 23 December 2026. Rule engine: oorexx_business_rules, by ChatGPT.",
+ "invariants": [
+  "Tools: rules.languages, check, publish, list, select, decide, convert_dmn. publish needs the role USER; the others READONLY.",
+  "Declarations and facts travel as JSON text, because the core takes scalar arguments.",
+  "Each customer has an own zoned store, library.",
+  "The store has no write-if-absent, so two publishes of the same new version at one moment could both be accepted. This is a request to the core, not a fault of it.",
+  "A surface class must answer module_version by class methods; a constant makes an instance method and the core then refuses the surface."
+ ],
+ "provenance": [
+  {
+   "artifact": "packages/oorexx_cornerman_rules_v0.1-dev1.zip",
+   "sha256": "43d263b8f0d2f4b7da1fb01e78972ba1b3c641e45a27140109c73dac68e61630"
+  }
+ ],
+ "related": [
+  "cornerman-rules.start",
+  "cornerman-rules.limits"
+ ]
+}

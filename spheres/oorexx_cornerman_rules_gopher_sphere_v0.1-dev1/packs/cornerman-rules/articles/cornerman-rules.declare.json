@@ -1,0 +1,28 @@
+{
+ "authority": "project-artifact",
+ "id": "cornerman-rules.declare",
+ "kind": "article",
+ "section": "use",
+ "sphere": "cornerman-rules",
+ "version": "0.1-dev1",
+ "title": "How to declare an endpoint",
+ "summary": "A declaration is JSON: endpoint, version, fields with their limits, outputs with combine, rules, and optionally derived and otherwise. examples/loan.json in the package is one. Architecture: Tom Dyer. Code and article: Claude (Opus 5.6), 23 December 2026. Rule engine: oorexx_business_rules, by ChatGPT.",
+ "invariants": [
+  "Give fields their limits (values, min, max, whole): the check looks for gaps only among allowed requests.",
+  "A rule has id, language, definition and output; optional: applies, from, until, priority, mandatory, map.",
+  "A rule that says NONE has no opinion.",
+  "combine is ANY, UNIQUE, SEVEREST, PRIORITY, SUM, MIN, MAX or COLLECT. For the first four, a mandatory rule that speaks silences the others.",
+  "A derived name is the result of one rule, read by other rules, also in another language.",
+  "rules.convert_dmn makes a declaration from DMN decision tables and names what it left out."
+ ],
+ "provenance": [
+  {
+   "artifact": "packages/oorexx_cornerman_rules_v0.1-dev1.zip",
+   "sha256": "43d263b8f0d2f4b7da1fb01e78972ba1b3c641e45a27140109c73dac68e61630"
+  }
+ ],
+ "related": [
+  "cornerman-rules.languages",
+  "cornerman-rules.check"
+ ]
+}
