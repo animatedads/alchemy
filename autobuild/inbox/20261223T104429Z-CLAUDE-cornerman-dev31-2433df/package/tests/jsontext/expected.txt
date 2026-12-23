@@ -1,0 +1,18 @@
+# Cornerman v0.1-dev26: JSON text read correctly (Unicode escapes, UTF-8).
+# Expectations sealed before any of this code was written.
+# Architecture: Tom Dyer (22 Dec 2026 10:51, "Continue", on the fix proposed in the dev25 report).
+# Expectations: Claude (Fable 5.2), Cornerman chat, 2026-12-22.
+# Kit: json.cls (ooRexx's own, unchanged), CmJson (dev23), CmHttpDoor (dev25), ShOAuth~register.
+# Measured before sealing: json.cls keeps \uXXXX above U+00FF as its six characters, reads \u0080 to \u00ff
+# as one byte that is not UTF-8, and reads \u0000 as a NUL byte. CmJson~utf8 accepts some overlong forms.
+# ShOAuth cuts client_name at 120 bytes. A 300 KB text of 40,000 escapes parses in under 0.1 seconds.
+# Choices that are mine, for Tom to overturn: a lone surrogate and \u0000 are refused, not repaired.
+#
+JT01 a tools/call argument written with \u00e9, \u2019 and the pair \ud83d\ude00 reaches the tool as the UTF-8 bytes C3A9, E28099 and F09F9880; the answer is byte for byte the answer to the same characters sent as they are; so in all three MCP revisions
+JT02 escapes below U+0080 keep their meaning: \u0041 is A, \u0022 a quote, \u005c one backslash, \u000a a line feed, \/ a slash; an escaped backslash followed by u00e9 stays those six characters; upper and lower case hex are the same
+JT03 a high surrogate with no low one after it, a low surrogate alone, a high surrogate followed by another escape that is not a low surrogate, and \u0000 each answer HTTP 400 with -32700, and the tool is not called
+JT04 a body that is not well-formed UTF-8 answers HTTP 400 with -32700 and the tool is not called: a lone continuation byte, a cut-off sequence, FF, the overlong C0 AF and E0 80 AF, the surrogate ED A0 80, and F4 90 80 80; well-formed characters of 2, 3 and 4 bytes pass
+JT05 POST /register: a client_name written with escapes is kept as UTF-8, and the answer holds it so; a name longer than 120 bytes is cut on a character boundary, never inside a character; a body that is not UTF-8 is refused 400
+JT06 a plugin manifest whose tool title and description are written with escapes gives the same tools/list entry as one written with the characters themselves; a manifest that is not UTF-8 is refused at load with a reason that says so, and the other plugins load
+JT07 a plugin's answer holding 2-, 3- and 4-byte characters arrives unchanged; an answer holding text that is not UTF-8 is a tool error INTERNAL, with a reason in the log that says it is not UTF-8, and no such byte in the answer
+JT08 CmJson~parse of a 1 MiB text holding 100,000 escapes gives the right bytes; CmJson~utf8 answers the same for every case of JT04
