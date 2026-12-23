@@ -1,0 +1,81 @@
+{
+ "authority": "project-artifact",
+ "id": "cornerman.mcp",
+ "kind": "article",
+ "sphere": "cornerman",
+ "section": "architecture",
+ "title": "The MCP protocol adapter (2026-07-28, 2025-11-25, 2025-06-18) and the book tool for plugins.book (dev24)",
+ "summary": "Tom Dyer, 21 Dec 2026: a solid, cross-platform MCP interface; plugins.book signed with the same book key. dev24 (coded by Claude (Fable 5.2); the package itself says Opus 5.5, corrected in REQ-00013743; Autobuild run 20261221T212808Z-870fb7fda656-5fedcd24) adds CornermanMcp.cls and extends the operator book tool, tested against PM05-PM07 of the sealed v0.1 list, MA01-MA11 and BP01-BP08 (sealed before code, REQ-00013727) and PV02; the 394 earlier expectations still pass. CmMcpAdapter~new(service, origins) and handle(httpMethod, headers, body) answer STATUS, HEADERS, BODY and STREAM; it opens no socket, and the listener that carries it is dev25 (cornerman.listener). One engine, three revisions: a request whose _meta names io.modelcontextprotocol/protocolVersion is served as 2026-07-28 (server/discover, tools/list, tools/call, subscriptions/listen; no session); initialize, or the MCP-Protocol-Version header alone, selects 2025-11-25 or 2025-06-18 (initialize, ping, tools/list, tools/call). Every revision reads ShCornerman~mcpTools and calls ~mcpToolCall, so the catalogue and the structured results are the same. Checks in order: Origin (403 unless the node's own site or on the adapter's list), POST only (405), one JSON message (-32700, -32600), a notification answers 202; for 2026-07-28 the MCP-Protocol-Version, Mcp-Method and (tools/call) Mcp-Name headers must match the body (HeaderMismatch -32020, HTTP 400; Mcp-Name may be =?base64?...?=), an unserved version answers UnsupportedProtocolVersion -32022 with data.supported 2026-07-28, 2025-11-25, 2025-06-18, a _meta without client capabilities answers -32602; then the bearer, on every request, server/discover and initialize included (401 with the OAuth challenge); no Mcp-Session-Id is issued or read. Unknown method -32601: HTTP 404 for 2026-07-28, 200 before it. 2026-07-28 results hold resultType complete and _meta serverInfo; tools/list holds ttlMs 60000 and cacheScope private; server/discover holds supportedVersions, capabilities.tools.listChanged true, ttlMs 3600000 and cacheScope public. Tool arguments reach a tool as text (true, false by those words); an array or object is the tool error INVALID_ARGUMENT; null is as absent. Change notifications: subscriptions/listen answers a CmMcpSubscription (SSE frames: event: message, data: one line of JSON, blank line), first the acknowledgement with the request id as subscriptionId and only toolsListChanged; the service keeps account, client id and the SHA-256 of the catalogue last seen, never the token, and after companyPluginSet, pluginEntitle, setToolProfile or pluginSetState tells only a caller whose catalogue changed (notifications/tools/list_changed); mcpCloseSubscriptions ends each with the listen request's own result. One log line a request: revision, method, status; no header or body is logged. Book tool: rexx cornerman.rex book draft plugins prints a draft from the plugins folder (no key read, nothing written); book sign plugins DRAFT [--accept-refusals] follows the dev11 rules and first holds each PLUGIN line against its manifest with the loader's own checks (NO_MANIFEST, MANIFEST_MISMATCH, MANIFEST_REFUSED); book check plugins exits 1 for a book that does not verify or a listed manifest the service would refuse. Mutation checks: each of seven single-line faults made its test fail. Limits: a subscription is not ended when its token expires or its grant is revoked (the listener must re-check the bearer); long tools and jobs (PM10), PL11 and the draft delta, MCP Apps, the Tasks extension, and the Console are not built; the earlier revisions get no change notifications.",
+ "invariants": [
+  "Every MCP request needs a valid bearer, whatever the revision or method; no session id carries authority.",
+  "Every revision reads the same catalogue and calls the same tools; nothing about a plugin depends on the revision.",
+  "A 2026-07-28 request whose headers do not match its body is refused before any account is read.",
+  "Only a caller whose own catalogue changed is told that the tool list changed.",
+  "A subscription keeps the account and client id, never the token.",
+  "The book tool never prints, copies or writes zone.key, and signs a plugins.book line only after the loader's own checks, unless told to accept refusals."
+ ],
+ "provenance": [
+  {
+   "artifact": "autobuild/receipts/20261221T212540Z-CLAUDE-cornerman-v0.1-dev24-81d19c.json",
+   "sha256": "74b1bff2896039ffcad26ee91560237c501f5c9d44eebe03ff8165acf52a42c4"
+  },
+  {
+   "artifact": "packages/oorexx_cornerman_v0.1-dev24/CornermanMcp.cls",
+   "sha256": "b29bcf5378879194dfafce2573cb7dad04345b5ff554d25a150b0548419ae29d"
+  },
+  {
+   "artifact": "packages/oorexx_cornerman_v0.1-dev24/CornermanBooks.cls",
+   "sha256": "9c5abab38fb5474b88778e316dff94ddcae4120977cb2e7927b59a73b65954d0"
+  },
+  {
+   "artifact": "packages/oorexx_cornerman_v0.1-dev24/CornermanService.cls",
+   "sha256": "6e86c9bf1527f87cb4ae85b28f411b830e128726994a021f83f419aa22f7db43"
+  },
+  {
+   "artifact": "packages/oorexx_cornerman_v0.1-dev24/CornermanPlugins.cls",
+   "sha256": "5b2649a40ab69e2586188f9c3bda40688bbe36629b74b8bf50f21c34e130ff4e"
+  },
+  {
+   "artifact": "packages/oorexx_cornerman_v0.1-dev24/cornerman.rex",
+   "sha256": "0300a3939710d85ba6197e706ab38055f4666bf958094389ce4c15673fe88037"
+  },
+  {
+   "artifact": "packages/oorexx_cornerman_v0.1-dev24/tests/mcp/expected.txt",
+   "sha256": "8a5dbe397ba69b6b3773e3a208b797a45e153d42dddab059aebf5b09cfcb1bc0"
+  },
+  {
+   "artifact": "packages/oorexx_cornerman_v0.1-dev24/tests/mcp/versions.txt",
+   "sha256": "7629bb5e9db111960e2ca8be708995af7b837288cd20c32c71dad3db85a97ce3"
+  },
+  {
+   "artifact": "packages/oorexx_cornerman_v0.1-dev24/tests/mcp/SEAL.sha256",
+   "sha256": "89720d97f2b1b43f0c872a541199cfc0204bbc5fef058830d4ba015953c63cd9"
+  },
+  {
+   "artifact": "packages/oorexx_cornerman_v0.1-dev24/tests/bookplugins/expected.txt",
+   "sha256": "904c21e8550769b35ef2d9792ca6f547e350e95e9f9ce3b3330f810f6c47213c"
+  },
+  {
+   "artifact": "packages/oorexx_cornerman_v0.1-dev24/tests/bookplugins/SEAL.sha256",
+   "sha256": "80e206a7a64b8094c54c59369fb47093a0e8d4d9aec2175ded699b2e53203574"
+  },
+  {
+   "artifact": "packages/oorexx_cornerman_v0.1-dev24/tests/unit_mcp.rex",
+   "sha256": "b0a152e520de6b4ed0d36ae3662bdf945b6ed37bcef410f5b4f88a6ec2c44ccb"
+  },
+  {
+   "artifact": "packages/oorexx_cornerman_v0.1-dev24/tests/unit_bookplugins.rex",
+   "sha256": "9d173c63e5f178ffbf7e1c5d04b475abfdebfd3e519fb92153bace8fdc67483a"
+  },
+  {
+   "artifact": "packages/oorexx_cornerman_v0.1-dev24/README.md",
+   "sha256": "576e7286ec1310ec9f897c796efe625e30c0f299c4dcd3e02dd19b5eb36dcd20"
+  }
+ ],
+ "related": [
+  "cornerman.plugins",
+  "cornerman.start",
+  "cornerman.doors",
+  "cornerman.next"
+ ]
+}
