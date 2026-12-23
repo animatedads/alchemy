@@ -1,0 +1,319 @@
+{
+ "actions": [],
+ "console": [],
+ "credits": {
+  "architect": "Tom Dyer",
+  "coder": "Claude (Opus 5.6)",
+  "lane": "cornerman-rules"
+ },
+ "data": {
+  "stores": [
+   {
+    "name": "library",
+    "residency": "ZONED"
+   }
+  ]
+ },
+ "doors": [],
+ "events": [
+  "rules.published"
+ ],
+ "id": "rules",
+ "meters": [
+  "rules.decisions"
+ ],
+ "package": {
+  "files": [
+   {
+    "path": "CmRulesSurface.cls",
+    "sha256": "47d1f1d3ab01b520f2c6d5c933aaaa16582a016d0e4aac0532da7ab1714a1f3f"
+   },
+   {
+    "path": "RulesService.cls",
+    "sha256": "f62321d81abc40c19d98663785bf82dfb0995112e03d7ae0b0def3327b648e67"
+   },
+   {
+    "path": "RulesDmn.cls",
+    "sha256": "c6c2ba567d5501735957a234b66ffe6de2fc1148c3f8f92256f777d75c599dc3"
+   },
+   {
+    "path": "RulesDecide.cls",
+    "sha256": "68631bb5ba924ed9616dd5b8ed8d6a575f5f2e1651d2f316c5f6fc9707c9ebe7"
+   },
+   {
+    "path": "RulesCheck.cls",
+    "sha256": "57cc9b3e7d82b55a0a0a6a2d78df6e5f089bcd2a172b545a8ecbc8871f4b84aa"
+   },
+   {
+    "path": "RulesJudge.cls",
+    "sha256": "fa190a43ed3f778cb99a243392ad2858c918090713e1ff53e8aec94b5c55c242"
+   },
+   {
+    "path": "RulesCells.cls",
+    "sha256": "028ac98e1f1bcdce23b5e0f5f4cd6a783397eb1e8cc87dd7646894beff0a4cf6"
+   },
+   {
+    "path": "RulesEndpoint.cls",
+    "sha256": "a00c445dbce569fdfb8f1607a5a1d370157fb7f7dc437a9a34202873664d0bb6"
+   },
+   {
+    "path": "RulesTable.cls",
+    "sha256": "f8492eda9abca9aa3b46edbbf04197f60a71b55a4bfeba4c54ea2d88575c610c"
+   },
+   {
+    "path": "RulesTests.cls",
+    "sha256": "df4e162e4ac00a5e42bfb7e48aea02662b3f24d37e8e25a94c856e28dc3b8595"
+   },
+   {
+    "path": "RulesFields.cls",
+    "sha256": "a0671d6d4ff952d9d973d03b635c498687b8428fb4b5468b22444337ce525446"
+   },
+   {
+    "path": "RulesSay.cls",
+    "sha256": "5714e6f81ce449c3f3e2f6c97156a3781afd2ccf8b34720417ac2e89adc80d9a"
+   }
+  ],
+  "main": "CmRulesSurface.cls"
+ },
+ "placement": "CORE_MI",
+ "requires": {
+  "core": ">=0.1-dev25"
+ },
+ "schema": "cornerman.plugin/1",
+ "scopes": {
+  "rules.read": "READONLY",
+  "rules.write": "USER"
+ },
+ "seals": {
+  "posted": "REQ-00014155",
+  "prefix": "BR"
+ },
+ "settings": {},
+ "sphere": "cornerman-rules",
+ "summary": "Declare business rules in several rule languages, check that they are compatible and where they have gaps, and ask for decisions with the reasons.",
+ "surface": "CmRulesSurface",
+ "title": "Business decisions",
+ "tools": [
+  {
+   "asOf": true,
+   "description": "The rule languages that are supported, their versions and grammar, table policies, and the ways to combine rules.",
+   "effect": "READ",
+   "idempotent": true,
+   "inputSchema": {
+    "additionalProperties": false,
+    "properties": {},
+    "required": [],
+    "type": "object"
+   },
+   "method": "toolLanguages",
+   "name": "rules.languages",
+   "scope": "rules.read",
+   "title": "Rule languages"
+  },
+  {
+   "asOf": true,
+   "description": "Are these rules compatible? Reports faults with their position, conflicts and gaps as ranges with an example request, rules and rows that never act, and whether that is proved or only sampled. Publishes nothing.",
+   "effect": "READ",
+   "idempotent": true,
+   "inputSchema": {
+    "additionalProperties": false,
+    "properties": {
+     "as_of": {
+      "description": "The day the rules must be in force, YYYY-MM-DD; today when absent",
+      "maxLength": 10,
+      "type": "string"
+     },
+     "declaration": {
+      "description": "JSON text: the endpoint declaration (endpoint, version, fields, outputs, rules, derived, otherwise)",
+      "maxLength": 262144,
+      "minLength": 2,
+      "type": "string"
+     }
+    },
+    "required": [
+     "declaration"
+    ],
+    "type": "object"
+   },
+   "method": "toolCheck",
+   "name": "rules.check",
+   "scope": "rules.read",
+   "title": "Check a set of rules"
+  },
+  {
+   "asOf": false,
+   "description": "Checks the declaration and, when it has no error, adds it to the caller's library as the current version. Gaps must be accepted. A published version never changes.",
+   "effect": "WRITE",
+   "idempotent": true,
+   "inputSchema": {
+    "additionalProperties": false,
+    "properties": {
+     "accept_gaps": {
+      "description": "Publish although there are gaps",
+      "type": "boolean"
+     },
+     "declaration": {
+      "description": "JSON text: the endpoint declaration (endpoint, version, fields, outputs, rules, derived, otherwise)",
+      "maxLength": 262144,
+      "minLength": 2,
+      "type": "string"
+     }
+    },
+    "required": [
+     "declaration"
+    ],
+    "type": "object"
+   },
+   "method": "toolPublish",
+   "name": "rules.publish",
+   "scope": "rules.write",
+   "title": "Publish an endpoint"
+  },
+  {
+   "asOf": true,
+   "description": "The caller's published endpoints: version, fields and their allowed values, outputs, number of rules and digest.",
+   "effect": "READ",
+   "idempotent": true,
+   "inputSchema": {
+    "additionalProperties": false,
+    "properties": {},
+    "required": [],
+    "type": "object"
+   },
+   "method": "toolList",
+   "name": "rules.list",
+   "scope": "rules.read",
+   "title": "Published endpoints"
+  },
+  {
+   "asOf": true,
+   "description": "For a request: every rule of the endpoint, whether it applies, and why or why not.",
+   "effect": "READ",
+   "idempotent": true,
+   "inputSchema": {
+    "additionalProperties": false,
+    "properties": {
+     "as_of": {
+      "description": "The day the rules must be in force, YYYY-MM-DD; today when absent",
+      "maxLength": 10,
+      "type": "string"
+     },
+     "declaration": {
+      "description": "JSON text: a declaration to try without publishing it; endpoint and version are then not used",
+      "maxLength": 262144,
+      "type": "string"
+     },
+     "endpoint": {
+      "description": "Name of a published endpoint. When absent, the only one that the facts fit is used",
+      "maxLength": 80,
+      "type": "string"
+     },
+     "facts": {
+      "description": "JSON text: an object of field to value. Leave out what is not known",
+      "maxLength": 65536,
+      "minLength": 2,
+      "type": "string"
+     },
+     "version": {
+      "description": "A published version; the current one when absent",
+      "maxLength": 40,
+      "type": "string"
+     }
+    },
+    "required": [
+     "facts"
+    ],
+    "type": "object"
+   },
+   "method": "toolSelect",
+   "name": "rules.select",
+   "scope": "rules.read",
+   "title": "Which rules apply"
+  },
+  {
+   "asOf": true,
+   "description": "The decision for a request, from all the rules that apply, with what each rule said. It answers CLARIFY with the facts to ask for, GAP when no rule covers the request, or CONFLICT; it never guesses.",
+   "effect": "READ",
+   "idempotent": true,
+   "inputSchema": {
+    "additionalProperties": false,
+    "properties": {
+     "as_of": {
+      "description": "The day the rules must be in force, YYYY-MM-DD; today when absent",
+      "maxLength": 10,
+      "type": "string"
+     },
+     "declaration": {
+      "description": "JSON text: a declaration to try without publishing it; endpoint and version are then not used",
+      "maxLength": 262144,
+      "type": "string"
+     },
+     "endpoint": {
+      "description": "Name of a published endpoint. When absent, the only one that the facts fit is used",
+      "maxLength": 80,
+      "type": "string"
+     },
+     "facts": {
+      "description": "JSON text: an object of field to value. Leave out what is not known",
+      "maxLength": 65536,
+      "minLength": 2,
+      "type": "string"
+     },
+     "version": {
+      "description": "A published version; the current one when absent",
+      "maxLength": 40,
+      "type": "string"
+     }
+    },
+    "required": [
+     "facts"
+    ],
+    "type": "object"
+   },
+   "method": "toolDecide",
+   "name": "rules.decide",
+   "scope": "rules.read",
+   "title": "Decide"
+  },
+  {
+   "asOf": true,
+   "description": "A DMN (XML) model with decision tables as an endpoint declaration, and a list of what could not be carried over. Publishes nothing.",
+   "effect": "READ",
+   "idempotent": true,
+   "inputSchema": {
+    "additionalProperties": false,
+    "properties": {
+     "endpoint": {
+      "description": "Name for the endpoint",
+      "maxLength": 80,
+      "minLength": 1,
+      "type": "string"
+     },
+     "model": {
+      "description": "The DMN model as XML text",
+      "maxLength": 262144,
+      "minLength": 20,
+      "type": "string"
+     },
+     "version": {
+      "description": "Version for the endpoint",
+      "maxLength": 40,
+      "minLength": 1,
+      "type": "string"
+     }
+    },
+    "required": [
+     "model",
+     "endpoint",
+     "version"
+    ],
+    "type": "object"
+   },
+   "method": "toolConvert",
+   "name": "rules.convert_dmn",
+   "scope": "rules.read",
+   "title": "Convert a DMN model"
+  }
+ ],
+ "version": "0.1-dev1"
+}

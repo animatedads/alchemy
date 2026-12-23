@@ -1,0 +1,95 @@
+{
+ "schema": "alchemy.autobuild.integration/0.3",
+ "package": {
+  "name": "oorexx_cornerman_rules",
+  "version": "0.1-dev1",
+  "kind": "oorexx"
+ },
+ "working_directory": ".",
+ "environment": {
+  "set": {
+   "ALCHEMY_REPO_ROOT": "${REPO_ROOT}"
+  },
+  "prepend_path": [],
+  "rexx_path": {
+   "mode": "replace",
+   "entries": [
+    "${PACKAGE_ROOT}",
+    "${REPO_ROOT}/packages/oorexx_business_rules_v0.1-dev13",
+    "${REPO_ROOT}/packages/oorexx_crypto_v0.8.6/src",
+    "${REPO_ROOT}/packages/oorexx_logging_v0.7/src",
+    "${REPO_ROOT}/packages/wire_ui_server_v0.17/src"
+   ],
+   "require_entries": true
+  },
+  "report": [
+   "ALCHEMY_REPO_ROOT",
+   "REXXSQL_LIB"
+  ]
+ },
+ "tests": [
+  {
+   "name": "module-version",
+   "argv": [
+    "rexx",
+    "tests/check_module_version.rex"
+   ],
+   "timeout_seconds": 180
+  },
+  {
+   "name": "pitfalls",
+   "argv": [
+    "rexx",
+    "tests/check_pitfalls.rex"
+   ],
+   "timeout_seconds": 180
+  },
+  {
+   "name": "rules",
+   "argv": [
+    "rexx",
+    "tests/unit_rules.rex"
+   ],
+   "timeout_seconds": 300
+  },
+  {
+   "name": "brute-force",
+   "argv": [
+    "rexx",
+    "tests/test_brute.rex"
+   ],
+   "timeout_seconds": 600
+  },
+  {
+   "name": "damaged-input",
+   "argv": [
+    "rexx",
+    "tests/test_fuzz.rex"
+   ],
+   "timeout_seconds": 600
+  },
+  {
+   "name": "cornerman-core",
+   "argv": [
+    "rexx",
+    "tests/test_core.rex"
+   ],
+   "timeout_seconds": 600
+  },
+  {
+   "name": "manifest",
+   "argv": [
+    "rexx",
+    "bin/manifest.rex",
+    "check"
+   ],
+   "timeout_seconds": 60
+  }
+ ],
+ "publish": {
+  "tree": {
+   "source": ".",
+   "path": "packages/oorexx_cornerman_rules_v0.1-dev1"
+  }
+ }
+}
