@@ -1,0 +1,849 @@
+/* CornermanListener.cls -- dev25: Cornerman over HTTPS. The door between the
+ * estate's HTTPS server and the service: the MCP endpoint, OAuth, sign-in by
+ * link, consent, health, and the file transfer routes of dev7.
+ *
+ *  Architecture: Tom Dyer (21 Dec 2026: a solid, cross-platform MCP
+ *                interface; oorexx_https_server v0.4.5 supplied 21:58)
+ *  Code:         Claude (Opus 5.6), 2026-12-21
+ *  Expectations: tests/listener/expected.txt HL01-HL14, LV01-LV06
+ *                (REQ-00013745)
+ *  Kit:          oorexx_https_server_v0.4.5 (unchanged), CmMcpAdapter
+ *                (dev24), ShOAuth, ShSignin, CmTransferRoutes (dev7),
+ *                AuthUriCodec, CmJson.
+ *
+ *  Rules:
+ *   - all service work runs on the activity that opened the service. RexxSQL
+ *     connections do not work from another activity (measured 21 Dec 2026:
+ *     rc -25, and "no such table" from a different database), so a worker
+ *     queues its job (CmServiceQueue) and waits; the owner runs the jobs one
+ *     at a time (HL12).
+ *   - an address already in dotted form is not looked up. ooRexx's
+ *     SockGetHostByName is not safe on several activities at once, and
+ *     socket.cls calls it for every peer address (CmPeerAddress below).
+ *   - the server cannot stream (it always sends a Content-Length), so
+ *     subscriptions/listen is one finished answer after a bounded hold.
+ *     Nothing is locked during the hold, and the bearer is checked after it.
+ *   - a log line holds method, path and status. The server's access log is
+ *     off: it prints the request target, and a sign-in link, an OAuth code
+ *     and a transfer ticket all travel in one.
+ *   - text from outside is HTML-escaped in every page; pages run no script.
+ */
+
+::requires "https_server.cls"
+::requires "AuthCodec.cls"
+::requires "CornermanMcp.cls"
+::requires "CornermanRoutes.cls"
+::requires "CornermanOAuth.cls"
+::requires "CornermanFs.cls"
+::requires "socket.cls"
+
+/* ------------------------------------------------------------------ */
+::class CmPeerAddress public
+/* InetAddress sends a dotted address through SockGetHostByName, which keeps
+   its answer in one static place: 16 activities doing so crash the process
+   (librxsock hostEntToStem, SIGSEGV) or could read each other's address.
+   install gives InetAddress the same method without the needless lookup.
+   A host name is still looked up as before. Remove when ooRexx is fixed.  */
+::constant module_version "0.1-dev25"
+::constant module_lastChanged "2026-12-21"
+::method install class
+  .InetAddress~define("ADDRESS=", self~method("DOTTED")~source)
+::method DOTTED
+  expose address
+  use strict arg address
+  if address~upper == "INADDR_ANY" then return
+  parts = address~makeArray(".")
+  dotted = parts~items = 4 & address~verify("0123456789.") = 0
+  if dotted then do p over parts
+    if p == "" | p~length > 3 then dotted = .false
+    else if p > 255 then dotted = .false
+  end
+  if dotted then return
+  retc = SockGetHostByName(address, "hostinfo.!")
+  if retc = 1 then parse var hostinfo.!addr address    /* InetAddress's own variable, not a command */
+  if address~verify("0123456789.") <> 0 then raise syntax 93.953 array(1, "dotted decimal internet address")
+
+/* ------------------------------------------------------------------ */
+::class CmServiceQueue public
+/* Jobs from the server's workers to the activity that owns the service.   */
+::constant module_version "0.1-dev25"
+::constant module_lastChanged "2026-12-21"
+::method init
+  expose jobs closed bell
+  jobs = .queue~new
+  closed = .false
+  bell = .EventSemaphore~new
+::method add
+  expose jobs closed bell
+  use strict arg job
+  if closed then return .false
+  jobs~queue(job)
+  bell~post
+  return .true
+::method take
+  expose jobs bell
+  if jobs~items = 0 then do
+    bell~reset
+    return .nil
+  end
+  return jobs~pull
+::method close
+  /* no more jobs; those waiting are answered as failed */
+  expose jobs closed
+  closed = .true
+  do while jobs~items > 0
+    jobs~pull~abandon
+  end
+::method submit unguarded
+  /* a worker's side: queue, wait, and answer or raise what the job did */
+  use strict arg target, message, args
+  job = .CmServiceJob~new(target, message, args)
+  if \self~add(job) then raise syntax 88.900 array("the service is stopping")
+  return job~outcome
+::method pump unguarded
+  /* the owner's side: run what is queued, waiting up to the given seconds */
+  expose bell
+  use strict arg seconds
+  job = self~take
+  if job == .nil then do
+    x = bell~wait(seconds)
+    job = self~take
+  end
+  n = 0
+  do while job \== .nil
+    job~run
+    n = n + 1
+    job = self~take
+  end
+  return n
+
+::class CmServiceJob
+::constant module_version "0.1-dev25"
+::constant module_lastChanged "2026-12-21"
+::method init
+  expose target message args done value problem
+  use strict arg target, message, args
+  done = .EventSemaphore~new
+  value = .nil
+  problem = ""
+::method run unguarded
+  expose target message args done value problem
+  signal on syntax name failed
+  value = target~sendWith(message, args)
+  done~post
+  return
+failed:
+  c = condition("O")
+  problem = c~code c~message
+  done~post
+::method abandon unguarded
+  expose done problem
+  problem = "the service is stopping"
+  done~post
+::method outcome unguarded
+  expose done value problem
+  done~wait
+  if problem \== "" then raise syntax 88.900 array(problem)
+  return value
+
+/* ------------------------------------------------------------------ */
+::class CmHttpDoor public
+::constant module_version "0.1-dev31"
+::constant module_lastChanged "2026-12-23"
+::constant MAX_TEXT_BODY 1048576     /* MCP, forms and JSON; files keep dev7's limit */
+::constant TX_COOKIE "cm_tx"
+::constant SID_COOKIE "cm_session"
+::constant LINKS '<p><a href="/keys">Provider keys</a> &middot; <a href="/opinions">Second opinions</a></p>'
+::constant STYLE "body{font:16px/1.5 system-ui,sans-serif;max-width:34rem;margin:3rem auto;padding:0 1rem}button,input{font:inherit;padding:.4rem .8rem;margin:.2rem .4rem .2rem 0}"
+
+::method init
+  expose service adapter transfers hosts holdSeconds holdMax holding stopping styleHash site jobs
+  use strict arg service, options = (.directory~new)
+  site = service~siteOrigin
+  hosts = .array~of(hostOnly(site~substr(site~pos("://") + 3)))
+  if options["hosts"] \== .nil then do h over options["hosts"]
+    hosts~append(hostOnly(h))
+  end
+  origins = .array~new
+  if options["origins"] \== .nil then origins = options["origins"]
+  holdSeconds = 20
+  if options["holdSeconds"] \== .nil then holdSeconds = options["holdSeconds"]
+  workers = 16
+  if options["workers"] \== .nil then workers = options["workers"]
+  holdMax = workers % 2
+  holding = 0
+  stopping = .false
+  jobs = options["queue"]     /* .nil: the caller owns the service itself */
+  adapter = .CmMcpAdapter~new(service, origins)
+  transfers = .CmTransferRoutes~new(service)
+  styleHash = x2c(.SHA256~new(self~STYLE)~digest)~encodeBase64
+
+/* every call into the service, its OAuth door and its sign-in */
+::method enter private unguarded
+  expose jobs
+  use strict arg target, message, args = (.array~new)
+  if jobs == .nil then return target~sendWith(message, args)
+  return jobs~submit(target, message, args)
+
+/* the server's interceptor pair: every request is answered here */
+::method beforeRequest unguarded
+  expose service
+  use strict arg request, context = .nil
+  signal on syntax name handlerFailed
+  resp = self~answer(request)
+  self~logRequest(request, resp~status)
+  return resp
+handlerFailed:
+  c = condition("O")
+  self~logRequest(request, 500)
+  service~logLine("http handler failed" request~method self~logPath(request~path) c~code self~oneLine(c~message))
+  return self~plain(500, "Internal Server Error")
+
+::method afterResponse unguarded
+  use strict arg request, response, context = .nil
+  return response
+
+::method answer private unguarded
+  expose hosts
+  use strict arg request
+  if hosts~index(hostOnly(request~header("host", ""))) == .nil then return self~plain(421, "This is not that host")
+  path = request~path
+  verb = request~method
+  if verb == "HEAD" then verb = "GET"
+  allow = self~allowed(path)
+  if allow == "" then return self~plain(404, "Not found")
+  if allow \== "*" then if wordpos(verb, allow) = 0 then return self~plain(405, "Method not allowed")~header("Allow", allow~changeStr(" ", ", "))
+  if allow == "*" & path \== "/mcp" then return self~transfer(request)
+  if request~body~length > self~MAX_TEXT_BODY then return self~plain(413, "Too large")
+  select
+    when path == "/mcp" then return self~mcp(request)
+    when path == "/health" then return self~health
+    when path == "/token" then return self~token(request)
+    when path == "/register" then return self~register(request)
+    when path == "/authorize" then if verb == "GET" then return self~authorize(request)
+      else return self~decide(request)
+    when path == "/authorize/continue" then return self~continueRequest(request)
+    when path == "/signin" then if verb == "GET" then return self~page(200, "Sign in", self~signinForm(""))
+      else return self~signinRequest(request)
+    when path == "/signin/confirm" then if verb == "GET" then return self~confirmPage(request)
+      else return self~confirm(request)
+    when path == "/keys" then if verb == "GET" then return self~keysPage(request)
+      else return self~keysPost(request)
+    when path == "/opinions" then if verb == "GET" then return self~opinionsPage(request)
+      else return self~opinionsPost(request)
+    when path == "/.well-known/oauth-authorization-server" then return self~oauthAnswer(self~oauthCall("serverMetadata", .array~new))
+    otherwise return self~oauthAnswer(self~oauthCall("protectedResourceMetadata", .array~of(path)))
+  end
+
+::method allowed private unguarded
+  /* the methods of a path; "*": the handler decides; "": no such path */
+  use strict arg path
+  select
+    when path == "/mcp" then return "*"
+    when wordpos(path, "/health /.well-known/oauth-protected-resource /.well-known/oauth-protected-resource/mcp /.well-known/oauth-authorization-server /authorize/continue") > 0 then return "GET"
+    when wordpos(path, "/authorize /signin /signin/confirm /keys /opinions") > 0 then return "GET POST"
+    when path == "/token" | path == "/register" then return "POST"
+    when self~transferPrefix(path) \== "" then return "*"
+    otherwise return ""
+  end
+
+::method transferPrefix private unguarded
+  use strict arg path
+  do p over .array~of(.CmTransferRoutes~UP, .CmTransferRoutes~DOWN, .CmTransferRoutes~UPSVC)
+    if path~left(p~length) == p then return p
+  end
+  return ""
+
+::method transfer private unguarded
+  expose service transfers
+  use strict arg request
+  return self~enter(transfers, "beforeRequest", .array~of(request))
+
+/* ---- MCP ------------------------------------------------------------ */
+::method mcp private unguarded
+  expose service adapter
+  use strict arg request
+  query = .nil
+  if request~query \== "" then query = self~form(request~query)
+  if query == "REPEATED" then return self~plain(400, "Repeated parameter")
+  a = self~enter(adapter, "handle", .array~of(request~method, request~headers, request~body, query))
+  if a~STREAM \== .nil then return self~hold(a, request, query)
+  return self~rendered(a~STATUS, a~HEADERS, a~BODY)
+
+::method hold private unguarded
+  /* HL10, HL11: wait outside every lock, then one finished event stream */
+  expose service holdSeconds stopping
+  use strict arg a, request, query
+  sub = a~STREAM
+  if \self~takeHold then do
+    x = self~enter(service, "mcpForget", .array~of(sub))
+    return self~plain(503, "Too many subscriptions held; listen again shortly")~header("Retry-After", "5")
+  end
+  signal on syntax name holdFailed
+  x = time("R")
+  do while time("E") < holdSeconds
+    if stopping | sub~closed then leave
+    if sub~pending > 1 then leave
+    call SysSleep .1
+  end
+  who = self~enter(service, "mcpFinish", .array~of(sub, request~headers, query))
+  self~dropHold
+  if who \== .nil then return self~rendered(who~STATUS, who~HEADERS, "")
+  body = ""
+  do while sub~pending > 0
+    body = body || sub~next
+  end
+  return self~rendered(200, a~HEADERS, body)
+holdFailed:
+  c = condition("O")
+  self~dropHold
+  x = self~enter(service, "mcpForget", .array~of(sub))
+  service~logLine("http hold failed" c~code self~oneLine(c~message))
+  return self~plain(500, "Internal Server Error")
+
+::method takeHold private
+  expose holding holdMax
+  if holding >= holdMax then return .false
+  holding = holding + 1
+  return .true
+
+::method dropHold private
+  expose holding
+  holding = holding - 1
+
+::method holds
+  expose holding
+  return holding
+
+::method stop unguarded
+  /* held subscriptions answer at once with their own result */
+  expose stopping
+  stopping = .true
+
+/* ---- health ---------------------------------------------------------- */
+::method health private unguarded
+  /* HL04: for the switch-over check; three facts and nothing else */
+  expose service
+  line = self~enter(service, "health")
+  parse var line "role=" role . "version=" version . "writable=" writable .
+  ready = role == "MAIN" & writable == "yes"
+  d = .directory~new
+  d["role"] = .JsonString~new(role)
+  d["version"] = .JsonString~new(version)
+  if ready then do
+    d["status"] = .JsonString~new("ok")
+    return self~json(200, .CmJson~canon(d))
+  end
+  d["status"] = .JsonString~new("unavailable")
+  return self~json(503, .CmJson~canon(d))
+
+/* ---- OAuth ----------------------------------------------------------- */
+::method oauthCall private unguarded
+  expose service
+  use strict arg message, args
+  return self~enter(service~oauth, message, args)
+
+::method token private unguarded
+  use strict arg request
+  if self~mediaType(request) \== "application/x-www-form-urlencoded" then return self~plain(415, "A form body is needed")
+  f = self~form(request~body)
+  if f == "REPEATED" then return self~oauthAnswer(.ShOAuth~jsonError(400, "invalid_request", "a parameter is repeated"))
+  return self~oauthAnswer(self~oauthCall("token", .array~of(f)))
+
+::method register private unguarded
+  use strict arg request
+  if self~mediaType(request) \== "application/json" then return self~plain(415, "A JSON body is needed")
+  return self~oauthAnswer(self~oauthCall("register", .array~of(self~jsonBody(request~body))))
+
+::method jsonBody private unguarded
+  /* the parsed body, or .nil when it is not JSON (the door answers 400) */
+  use strict arg text
+  signal on syntax name notJson
+  /* dev26 (JT05): UTF-8 only, escapes read */
+  return .CmJson~parse(text)
+notJson:
+  return .nil
+
+::method authorize private unguarded
+  use strict arg request
+  q = self~form(request~query)
+  if q == "REPEATED" then return self~page(400, "Connect an application", "<p>invalid_request: a parameter is repeated.</p>")
+  return self~authorizeAnswer(self~oauthCall("authorize", .array~of(q, .CmTransferRoutes~sessionOf(request))), .false)
+
+::method continueRequest private unguarded
+  use strict arg request
+  a = self~oauthCall("consentPage", .array~of(self~cookie(request, self~TX_COOKIE), .CmTransferRoutes~sessionOf(request)))
+  return self~authorizeAnswer(a, .false)
+
+::method decide private unguarded
+  /* the person's own decision, from the consent page (HL06, HL07) */
+  use strict arg request
+  f = self~ownForm(request)
+  if f~isA(.HttpResponse) then return f
+  tx = ""
+  if f["tx"] \== .nil then tx = f["tx"]
+  a = self~oauthCall("approve", .array~of(tx, .CmTransferRoutes~sessionOf(request), f["decision"] == "allow"))
+  return self~authorizeAnswer(a, .true)
+
+::method authorizeAnswer private unguarded
+  use strict arg a, posted
+  tx = a~HEADERS["X-Cornerman-Tx"]
+  if tx == .nil then tx = ""
+  select
+    when a~KIND == "REDIRECT" then do
+      status = a~STATUS
+      if posted then status = 303
+      r = .HttpResponse~new(status, "", "text/plain; charset=utf-8")
+      r~header("Location", a~LOCATION)
+      r~header("Cache-Control", "no-store")
+      r~header("Referrer-Policy", "no-referrer")
+      if posted then r~header("Set-Cookie", self~TX_COOKIE || "=; Path=/; HttpOnly; Secure; SameSite=Lax; Max-Age=0")
+      return r
+    end
+    when a~KIND == "SIGN_IN" then do
+      r = self~page(a~STATUS, "Sign in", self~paragraphs(a~BODY) || self~signinForm(""))
+      if tx \== "" then r~header("Set-Cookie", self~TX_COOKIE || "=" || tx || "; Path=/; HttpOnly; Secure; SameSite=Lax; Max-Age=" || .ShOAuth~TX_SECONDS)
+      return r
+    end
+    when a~KIND == "CONSENT" then do
+      f = '<form method="post" action="/authorize"><input type="hidden" name="tx" value="' || self~html(tx) || '">'
+      f = f || '<button type="submit" name="decision" value="allow">Allow</button><button type="submit" name="decision" value="deny">Do not allow</button></form>'
+      /* no form-action here: browsers apply it to the redirect as well,
+         and the redirect goes to the application's own address           */
+      return self~page(a~STATUS, "Connect an application", self~paragraphs(a~BODY) || f, .false)
+    end
+    otherwise return self~page(a~STATUS, "Connect an application", self~paragraphs(a~BODY~string))
+  end
+
+::method oauthAnswer private unguarded
+  /* a JSON answer of the OAuth door, as it stands */
+  use strict arg a
+  body = a~BODY
+  if body~isA(.MapCollection) then do
+    d = .directory~new
+    do k over body~allIndexes
+      d[k] = body[k]
+    end
+    if d["expires_in"] \== .nil then d["expires_in"] = .CmJsonNum~new(d["expires_in"]~string)
+    r = self~json(a~STATUS, .CmJson~canon(d))
+  end
+  else r = self~plain(a~STATUS, body~string)
+  do k over a~HEADERS~allIndexes
+    if k~upper~left(2) \== "X-" then r~header(k, a~HEADERS[k])
+  end
+  return r
+
+/* ---- sign-in ---------------------------------------------------------- */
+::method signinForm private unguarded
+  use strict arg note
+  t = ""
+  if note \== "" then t = "<p>" || self~html(note) || "</p>"
+  return t || '<form method="post" action="/signin"><label>E-mail address <input type="email" name="email" required autocomplete="email"></label><button type="submit">Send me a sign-in link</button></form>'
+
+::method signinRequest private unguarded
+  expose service
+  use strict arg request
+  f = self~ownForm(request)
+  if f~isA(.HttpResponse) then return f
+  mail = ""
+  if f["email"] \== .nil then mail = f["email"]
+  text = self~enter(service~signin, "request", .array~of(mail))
+  return self~page(200, "Sign in", "<p>" || self~html(text) || "</p>")
+
+::method confirmPage private unguarded
+  /* GET spends nothing: mail scanners follow links */
+  use strict arg request
+  q = self~form(request~query)
+  t = ""
+  if q \== "REPEATED" then if q["t"] \== .nil then t = q["t"]
+  if t == "" | t~verify("ABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghijklmnopqrstuvwxyz0123456789-_") > 0 then return self~page(400, "Sign in", "<p>This sign-in link is not complete. Ask for a new one.</p>" || self~signinForm(""))
+  return self~page(200, "Sign in", '<form method="post" action="/signin/confirm"><input type="hidden" name="t" value="' || t || '"><button type="submit">Sign in to Cornerman</button></form>')
+
+::method confirm private unguarded
+  expose service
+  use strict arg request
+  f = self~ownForm(request)
+  if f~isA(.HttpResponse) then return f
+  t = ""
+  if f["t"] \== .nil then t = f["t"]
+  s = self~enter(service~signin, "confirm", .array~of(t))
+  if s == .nil then return self~page(400, "Sign in", "<p>This sign-in link has been used or has expired. Ask for a new one.</p>" || self~signinForm(""))
+  /* an application waiting in this browser: on to its consent page */
+  tx = self~cookie(request, self~TX_COOKIE)
+  r = .nil
+  if tx \== "" then do
+    a = self~oauthCall("consentPage", .array~of(tx, s~SESSION))
+    if a~KIND == "CONSENT" then do
+      r = .HttpResponse~new(303, "", "text/plain; charset=utf-8")
+      r~header("Location", "/authorize/continue")
+      r~header("Cache-Control", "no-store")
+    end
+  end
+  if r == .nil then r = self~page(200, "Signed in", "<p>You are signed in to Cornerman.</p>" || self~LINKS)
+  r~header("Set-Cookie", s~COOKIE)
+  return r
+
+/* ---- dev31: the person's own pages (KP01-KP13) -------------------------- */
+::method signInFirst private unguarded
+  return self~page(401, "Sign in", self~signinForm("Sign in to see this page."))
+
+::method seeOther private unguarded
+  use strict arg where
+  r = .HttpResponse~new(303, "", "text/plain; charset=utf-8")
+  r~header("Location", where)
+  r~header("Cache-Control", "no-store")
+  return r
+
+::method keysPage private unguarded
+  expose service
+  use strict arg request, note = "", status = 200
+  a = self~enter(service, "keysPage", .array~of(self~cookie(request, self~SID_COOKIE)))
+  if a~code == "UNAUTHENTICATED" then return self~signInFirst
+  if \a~ok then return self~page(503, "Provider keys", "<p>" || self~html(a~detail) || "</p>")
+  t = self~LINKS
+  if note \== "" then t = t || "<p><strong>" || self~html(note) || "</strong></p>"
+  t = t || "<p>A second opinion is billed by the provider to your own key. A stored key is never shown again.</p>"
+  choices = ""
+  do p over a~value["providers"]
+    id = self~html(p["provider"])
+    choices = choices || '<option value="' || id || '">' || id || "</option>"
+    if p["hasKey"] \== "yes" then t = t || "<p>" || id || ": no key</p>"
+    else t = t || '<form method="post" action="/keys"><p>' || id || ": key stored" self~html(p["stored"]) || "; at most" self~html(p["perCallCapUsd"]) "USD for one call and" self~html(p["dailyCapUsd"]) 'USD a day <input type="hidden" name="action" value="remove"><input type="hidden" name="provider" value="' || id || '"><button type="submit">Remove</button></p></form>'
+  end
+  t = t || '<h2>Store or replace a key</h2><form method="post" action="/keys"><input type="hidden" name="action" value="store">'
+  t = t || '<p><label>Provider <select name="provider">' || choices || '</select></label></p>'
+  t = t || '<p><label>Key <input type="password" name="key" required autocomplete="off"></label></p>'
+  t = t || '<p><label>Most for one call, USD <input type="text" name="percall" value="1.00" inputmode="decimal" required></label></p>'
+  t = t || '<p><label>Most in a day, USD <input type="text" name="daily" value="10.00" inputmode="decimal" required></label></p>'
+  t = t || '<p><button type="submit">Store the key</button></p></form>'
+  return self~page(status, "Provider keys", t)
+
+::method keysPost private unguarded
+  expose service
+  use strict arg request
+  f = self~ownForm(request)
+  if f~isA(.HttpResponse) then return f
+  sid = self~cookie(request, self~SID_COOKIE)
+  select
+    when f["action"] == "store" then a = self~enter(service, "storeKey", .array~of(self~field(f, "provider"), self~field(f, "key"), self~field(f, "percall"), self~field(f, "daily"), sid))
+    when f["action"] == "remove" then a = self~enter(service, "removeKey", .array~of(self~field(f, "provider"), sid))
+    otherwise return self~keysPage(request, "Nothing was changed: this form is not complete.", 400)
+  end
+  if a~code == "UNAUTHENTICATED" then return self~signInFirst
+  if a~ok then return self~seeOther("/keys")
+  return self~keysPage(request, "Nothing was changed:" a~detail || ".", 400)
+
+::method field private unguarded
+  use strict arg f, name
+  if f[name] == .nil then return ""
+  return f[name]
+
+::method opinionsPage private unguarded
+  expose service
+  use strict arg request, note = "", status = 200
+  a = self~enter(service, "opinionsPage", .array~of(self~cookie(request, self~SID_COOKIE)))
+  if a~code == "UNAUTHENTICATED" then return self~signInFirst
+  if \a~ok then return self~page(503, "Second opinions", "<p>" || self~html(a~detail) || "</p>")
+  t = self~LINKS
+  if note \== "" then t = t || "<p><strong>" || self~html(note) || "</strong></p>"
+  if a~value["waiting"]~items = 0 then t = t || "<p>No second opinion waits for you.</p>"
+  do q over a~value["waiting"]
+    t = t || "<h2>" || self~html(q["provider"]) || ", " || self~html(q["model"]) || "</h2><p>Question: " || self~html(q["ask"]) || "</p><p>Estimated cost: " || self~html(q["estimatedCostUsd"]) "USD, billed to your key.</p>"
+    t = t || "<details><summary>Everything that will be sent</summary><pre>" || self~html(q["packet"]) || "</pre></details>"
+    t = t || '<form method="post" action="/opinions"><input type="hidden" name="quote" value="' || self~html(q["quoteId"]) || '"><button type="submit">Confirm</button></form>'
+  end
+  if a~value["past"]~items > 0 then t = t || "<h2>Earlier</h2>"
+  do q over a~value["past"]
+    cost = ""
+    if q["costUsd"] \== "" then cost = "," q["costUsd"] "USD"
+    t = t || "<p>" || self~html(q["created"] q["provider"] q["model"] || ":" q["status"] || cost) || "</p>"
+  end
+  return self~page(status, "Second opinions", t)
+
+::method opinionsPost private unguarded
+  expose service
+  use strict arg request
+  f = self~ownForm(request)
+  if f~isA(.HttpResponse) then return f
+  a = self~enter(service, "confirmOpinion", .array~of(self~field(f, "quote"), self~cookie(request, self~SID_COOKIE)))
+  if a~code == "UNAUTHENTICATED" then return self~signInFirst
+  if a~ok then return self~seeOther("/opinions")
+  return self~opinionsPage(request, "Nothing was confirmed: that second opinion does not wait for you.", 400)
+
+/* ---- the pieces -------------------------------------------------------- */
+::method ownForm private unguarded
+  /* HL07: a form sent from this site's own pages, or the refusal */
+  expose site
+  use strict arg request
+  origin = request~header("origin", "")
+  if origin \== "" then own = origin == site
+  else do
+    ref = request~header("referer", "")
+    own = ref == site | ref~left(site~length + 1) == site || "/"
+  end
+  if \own then return self~plain(403, "This form was not sent from Cornerman's own page")
+  if self~mediaType(request) \== "application/x-www-form-urlencoded" then return self~plain(415, "A form body is needed")
+  f = self~form(request~body)
+  if f == "REPEATED" then return self~plain(400, "Repeated field")
+  return f
+
+::method form private unguarded
+  /* the fields, or "REPEATED" (HL09); a broken escape reads as repeated
+     input would: refused                                                 */
+  use strict arg text
+  signal on syntax name broken
+  d = .directory~new
+  do part over text~makeArray("&")
+    if part == "" then iterate
+    parse var part k "=" v
+    k = .AuthUriCodec~decodeComponent(k)
+    if d~hasIndex(k) then return "REPEATED"
+    d[k] = .AuthUriCodec~decodeComponent(v)
+  end
+  return d
+broken:
+  return "REPEATED"
+
+::method mediaType private unguarded
+  use strict arg request
+  parse value request~header("content-type", "") with t ";" .
+  return t~strip~lower
+
+::method cookie private unguarded
+  use strict arg request, name
+  do part over request~header("cookie", "")~makeArray(";")
+    parse var part k "=" v
+    if k~strip == name then return v~strip
+  end
+  return ""
+
+::method html private unguarded
+  use strict arg text
+  t = text~string~changeStr("&", "&amp;")~changeStr("<", "&lt;")~changeStr(">", "&gt;")~changeStr('"', "&quot;")~changeStr("'", "&#39;")
+  return t~translate(" ", xrange("00"x, "09"x) || xrange("0b"x, "1f"x))
+
+::method paragraphs private unguarded
+  use strict arg text
+  out = ""
+  do l over text~string~makeArray("0a"x)
+    if l~strip \== "" then out = out || "<p>" || self~html(l) || "</p>"
+  end
+  return out
+
+::method page private unguarded
+  /* HL08: no script, no frame, nothing from elsewhere */
+  expose styleHash
+  use strict arg status, title, inner, formsHere = .true
+  body = '<!DOCTYPE html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>' || self~html(title) || " - Cornerman</title><style>" || self~STYLE || "</style></head><body><h1>" || self~html(title) || "</h1>" || inner || "</body></html>"
+  r = .HttpResponse~new(status, body, "text/html; charset=utf-8")
+  csp = "default-src 'none'; style-src 'sha256-" || styleHash || "'; base-uri 'none'; frame-ancestors 'none'"
+  if formsHere then csp = csp || "; form-action 'self'"
+  r~header("Content-Security-Policy", csp)
+  r~header("X-Frame-Options", "DENY")
+  /* same-origin, not no-referrer: under no-referrer a browser sends its
+     own forms with Origin: null, which HL07 refuses                      */
+  r~header("Referrer-Policy", "same-origin")
+  r~header("Cache-Control", "no-store")
+  return r
+
+::method plain private unguarded
+  use strict arg status, text
+  r = .HttpResponse~text(text || "0a"x, status)
+  r~header("Cache-Control", "no-store")
+  return r
+
+::method json private unguarded
+  use strict arg status, text
+  r = .HttpResponse~new(status, text, "application/json")
+  r~header("Cache-Control", "no-store")
+  return r
+
+::method rendered private unguarded
+  use strict arg status, headers, body
+  type = "text/plain; charset=utf-8"
+  r = .HttpResponse~new(status, body, type)
+  do k over headers~allIndexes
+    r~header(k, headers[k])
+  end
+  return r
+
+::method logPath private unguarded
+  /* a path this door knows, a transfer path without its ticket, or "?" */
+  use strict arg path
+  p = self~transferPrefix(path)
+  if p \== "" then return p || "..."
+  if self~allowed(path) \== "" then return path
+  return "?"
+
+::method oneLine private unguarded
+  use strict arg text
+  if text == .nil then return ""
+  return text~string~translate(" ", "0a0d"x)~left(min(text~string~length, 200))
+
+::method logRequest private unguarded
+  expose service
+  use strict arg request, status
+  m = request~method
+  if wordpos(m, "GET HEAD POST PUT DELETE OPTIONS PATCH") = 0 then m = "?"
+  service~logLine("http" m self~logPath(request~path) status)
+
+/* ------------------------------------------------------------------ */
+::class CmListener public
+/* The operator's listener: cornerman.rex listen. Config keys: listenaddress
+   (127.0.0.1), listenport, tlscert, tlskey, httpsbridge, listenworkers (16),
+   listenhold (20 seconds), listenhosts, listenorigins (blank separated).
+   It runs until <root>/listener.stop appears (cornerman.rex unlisten).     */
+::constant module_version "0.1-dev31"
+::constant module_lastChanged "2026-12-23"
+::attribute server get
+::attribute door get
+::attribute problem get
+
+::method init
+  expose cfg server door problem running
+  use strict arg cfg
+  server = .nil
+  door = .nil
+  running = .nil
+  problem = self~check
+
+::method check private
+  /* LV01: "" when the listener may start, else a code and the reason. No
+     socket is opened and no key is read here.                            */
+  expose cfg
+  if self~value("LISTENPORT", "") == "" then return "NO_PORT the config names no listenport"
+  if \datatype(self~value("LISTENPORT", ""), "W") then return "NO_PORT listenport is not a number"
+  do k over .array~of("TLSCERT", "TLSKEY")
+    f = self~value(k, "")
+    if f == "" then return "NO_" || k "the config names no" k~lower
+    if \.File~new(f)~exists then return "NO_" || k "the" k~lower "file is not there"
+  end
+  m = .CmFs~modeOf(cfg~TLSKEY)
+  if m == "?" then return "KEY_MODE the mode of the tlskey file cannot be read"
+  if m~right(2) \== "00" then return "KEY_MODE the tlskey file is readable by group or others (mode" m || ")"
+  b = self~bridgeDir
+  if b == "" then return "NO_BRIDGE the HTTPS server's bridge folder was not found; set httpsbridge"
+  w = self~value("LISTENWORKERS", 16)
+  if \datatype(w, "W") then return "BAD_WORKERS listenworkers must be 2 to 64"
+  if w < 2 | w > 64 then return "BAD_WORKERS listenworkers must be 2 to 64"
+  h = self~value("LISTENHOLD", 20)
+  if \datatype(h, "W") then return "BAD_HOLD listenhold must be 1 to 60 seconds"
+  if h < 1 | h > 60 then return "BAD_HOLD listenhold must be 1 to 60 seconds"
+  return ""
+
+::method value private
+  expose cfg
+  use strict arg key, default
+  if cfg[key] == .nil then return default
+  return cfg[key]
+
+::method bridgeDir private
+  /* httpsbridge, or the bridge folder beside the loaded server class */
+  sep = .File~separator
+  b = self~value("HTTPSBRIDGE", "")
+  if b == "" then b = filespec("location", .HttpsServer~package~name) || ".." || sep || "bridge"
+  if \.File~new(b || sep || "openssl_tls.bridge.json")~exists then return ""
+  return .File~new(b)~absolutePath
+
+::method start
+  /* opens the socket; .true when it accepts, else problem holds the reason */
+  expose cfg server door problem running service jobs
+  use strict arg service
+  if problem \== "" then return .false
+  c = .HttpsServerConfig~new
+  c~bindAddress = self~value("LISTENADDRESS", "127.0.0.1")
+  c~port = self~value("LISTENPORT", "")
+  c~certificateFile = cfg~TLSCERT
+  c~privateKeyFile = cfg~TLSKEY
+  c~bridgeDirectory = self~bridgeDir
+  c~accessLog = .false
+  c~connectionWorkers = self~value("LISTENWORKERS", 16)
+  c~maxPendingConnections = max(64, c~connectionWorkers)
+  c~maxBodyBytes = .CmListener~BODY_LIMIT
+  o = .directory~new
+  o["workers"] = c~connectionWorkers
+  o["holdSeconds"] = self~value("LISTENHOLD", 20)
+  o["hosts"] = self~value("LISTENHOSTS", "")~space~makeArray(" ")
+  o["origins"] = self~value("LISTENORIGINS", "")~space~makeArray(" ")
+  jobs = .CmServiceQueue~new
+  o["queue"] = jobs
+  signal on syntax name notStarted
+  .CmPeerAddress~install
+  door = .CmHttpDoor~new(service, o)
+  server = .HttpsServer~new(c)
+  server~interceptor(door, "beforeRequest", "afterResponse")
+  running = server~start("serve")
+  do i = 1 to 100
+    if server~lifecycleState == "accepting" then do
+      service~logLine("listener accepting address" c~bindAddress "port" server~actualPort "workers" c~connectionWorkers "hold" o["holdSeconds"])
+      return .true
+    end
+    if running~completed then leave
+    call SysSleep .1
+  end
+  problem = "NOT_LISTENING the port could not be opened"
+  return .false
+notStarted:
+  e = condition("O")
+  problem = "NOT_STARTED" e~message~string~translate(" ", "0a0d"x)
+  return .false
+
+::constant BODY_LIMIT 16777216       /* dev7's upload limit, 16 MiB */
+
+::method port
+  expose server
+  if server == .nil then return 0
+  return server~actualPort
+
+::method stop
+  /* LV05: no new connections; held subscriptions answer; then the rest.
+     Called by the owner of the service, which goes on running the jobs    */
+  expose server door running service jobs
+  use strict arg seconds = 30
+  if server == .nil then return .true
+  door~stop
+  x = service~mcpCloseSubscriptions
+  server~stop
+  x = time("R")
+  do while (server~activeConnectionCount > 0 | service~outsideBusy > 0) & time("E") < seconds
+    n = jobs~pump(.1)
+    x = service~outsideTick              /* dev30: a call that ends now is still recorded */
+  end
+  jobs~close
+  done = server~drain(5)
+  do i = 1 to 50
+    if running~completed then leave
+    call SysSleep .1
+  end
+  service~logLine("listener stopped drained" done "accept loop ended" running~completed)
+  server~close
+  return done & running~completed
+
+::method pump
+  /* run the workers' jobs on this activity, for up to the given seconds */
+  expose jobs service lastTick
+  use strict arg seconds
+  numeric digits 20
+  n = jobs~pump(seconds)
+  x = service~outsideTick                /* dev30 (OU06): record the providers' answers */
+  /* dev28 (SB10): the mailer's turn, on this activity, at most once in 2 seconds */
+  if \var("LASTTICK") then lastTick = 0
+  t = .DateTime~new~ticks
+  if t - lastTick >= 2 then do
+    lastTick = t
+    x = service~mailTick
+  end
+  return n
+
+::method stopFile class
+  use strict arg cfg
+  return cfg~ROOT || .File~separator || "listener.stop"
+
+/* ------------------------------------------------------------------ */
+::routine hostOnly
+  /* a Host value without its port, in lower case */
+  use strict arg h
+  h = h~strip~lower
+  if h~left(1) == "[" then return h~left(max(1, h~pos("]")))
+  parse var h name ":" .
+  return name

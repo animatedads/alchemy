@@ -1,0 +1,181 @@
+# tools/mi/MANIFEST.txt -- what an MI image needs to run Cornerman. One item for each line.
+# Architecture: Tom Dyer. Written by Claude (Fable 5.2), 2026-12-22, for the grid chat (REQ-00013875 C1-C10). dev28 adds the mail lines.
+# The rexxpath and files lines are made from integration.json; tests/unit_selftest.rex ST11 checks that they agree.
+version 0.1-dev32
+
+# C1 files: PACKAGE_PATH -> PATH_IN_MI. Leave out each package's tests, examples, upstream and docs folders.
+files packages/oorexx_cornerman_v0.1-dev32 -> /srv/alchemy/packages/oorexx_cornerman_v0.1-dev32
+files packages/oorexx_slam_sleeperhold_v0.3 -> /srv/alchemy/packages/oorexx_slam_sleeperhold_v0.3
+files packages/oorexx_spreadsheet_intentions -> /srv/alchemy/packages/oorexx_spreadsheet_intentions
+files packages/oorexx_callback_auth -> /srv/alchemy/packages/oorexx_callback_auth
+files packages/oorexx_crypto_auth -> /srv/alchemy/packages/oorexx_crypto_auth
+files packages/oorexx_https_server_v0.4.5 -> /srv/alchemy/packages/oorexx_https_server_v0.4.5
+files packages/oorexx_api_client_v0.4.1 -> /srv/alchemy/packages/oorexx_api_client_v0.4.1
+files packages/alchemy_secured_dispatch_v0.1-dev6 -> /srv/alchemy/packages/alchemy_secured_dispatch_v0.1-dev6
+files packages/oorexx_access_roles_v0.1-dev3 -> /srv/alchemy/packages/oorexx_access_roles_v0.1-dev3
+files packages/oorexx_memory_fabric_xtp_candidate8 -> /srv/alchemy/packages/oorexx_memory_fabric_xtp_candidate8
+files packages/oorexx_cornerman_provider_gateway_v0.1-dev3 -> /srv/alchemy/packages/oorexx_cornerman_provider_gateway_v0.1-dev3
+files packages/oorexx_access_permissions_v0.2 -> /srv/alchemy/packages/oorexx_access_permissions_v0.2
+files packages/alchemy_objects_v0.8 -> /srv/alchemy/packages/alchemy_objects_v0.8
+files packages/institutional_policy_v0.8 -> /srv/alchemy/packages/institutional_policy_v0.8
+files packages/security_effect_v0.14 -> /srv/alchemy/packages/security_effect_v0.14
+files packages/wire_ui_server_v0.17 -> /srv/alchemy/packages/wire_ui_server_v0.17
+files packages/oorexx_logging_v0.7 -> /srv/alchemy/packages/oorexx_logging_v0.7
+files packages/oorexx_posix_v0.1-dev1 -> /srv/alchemy/packages/oorexx_posix_v0.1-dev1
+files packages/oorexx_archive_v0.1-dev1 -> /srv/alchemy/packages/oorexx_archive_v0.1-dev1
+files packages/oorexx_compress_v0.1-dev5 -> /srv/alchemy/packages/oorexx_compress_v0.1-dev5
+files packages/oorexx_crypto_v0.8.5 -> /srv/alchemy/packages/oorexx_crypto_v0.8.5
+files packages/oorexx_rexxsql_backend_v0.1.1 -> /srv/alchemy/packages/oorexx_rexxsql_backend_v0.1.1
+files packages/oorexx_native_database_backends -> /srv/alchemy/packages/oorexx_native_database_backends
+files packages/runtime_reference_v0.4 -> /srv/alchemy/packages/runtime_reference_v0.4
+files packages/oorexx_foreign_runtime_v0.22.6 -> /srv/alchemy/packages/oorexx_foreign_runtime_v0.22.6
+files packages/oorexx_smtp_secure_stack_v0.1-dev7.8 -> /srv/alchemy/packages/oorexx_smtp_secure_stack_v0.1-dev7.8
+files packages/oorexx_socket_provider -> /srv/alchemy/packages/oorexx_socket_provider
+files packages/oorexx_storage_fabric_v0.1-dev23 -> /srv/alchemy/packages/oorexx_storage_fabric_v0.1-dev23
+files packages/oorexx_rasenfalcon_auth_roles_v0.1-dev2 -> /srv/alchemy/packages/oorexx_rasenfalcon_auth_roles_v0.1-dev2
+files packages/oorexx_ldap_identity_v0.1-dev9 -> /srv/alchemy/packages/oorexx_ldap_identity_v0.1-dev9
+files packages/oorexx_secret_broker_v0.2 -> /srv/alchemy/packages/oorexx_secret_broker_v0.2
+files packages/oorexx_queue_fabric_v0.9-dev6 -> /srv/alchemy/packages/oorexx_queue_fabric_v0.9-dev6
+
+# C2 rexxpath, in this order
+rexxpath /srv/alchemy/packages/oorexx_cornerman_v0.1-dev32
+rexxpath /srv/alchemy/packages/oorexx_slam_sleeperhold_v0.3
+rexxpath /srv/alchemy/packages/oorexx_spreadsheet_intentions/src
+rexxpath /srv/alchemy/packages/oorexx_callback_auth/src
+rexxpath /srv/alchemy/packages/oorexx_crypto_auth/src
+rexxpath /srv/alchemy/packages/oorexx_https_server_v0.4.5/rexx
+rexxpath /srv/alchemy/packages/oorexx_api_client_v0.4.1/src
+rexxpath /srv/alchemy/packages/alchemy_secured_dispatch_v0.1-dev6/src
+rexxpath /srv/alchemy/packages/oorexx_access_roles_v0.1-dev3/src
+rexxpath /srv/alchemy/packages/oorexx_memory_fabric_xtp_candidate8/vendor/storage-zoning
+rexxpath /srv/alchemy/packages/oorexx_cornerman_provider_gateway_v0.1-dev3
+rexxpath /srv/alchemy/packages/oorexx_access_permissions_v0.2/src
+rexxpath /srv/alchemy/packages/alchemy_objects_v0.8/src
+rexxpath /srv/alchemy/packages/institutional_policy_v0.8/src
+rexxpath /srv/alchemy/packages/security_effect_v0.14/src
+rexxpath /srv/alchemy/packages/wire_ui_server_v0.17/src
+rexxpath /srv/alchemy/packages/oorexx_logging_v0.7/src
+rexxpath /srv/alchemy/packages/oorexx_posix_v0.1-dev1/src
+rexxpath /srv/alchemy/packages/oorexx_posix_v0.1-dev1/src/providers
+rexxpath /srv/alchemy/packages/oorexx_archive_v0.1-dev1/src
+rexxpath /srv/alchemy/packages/oorexx_compress_v0.1-dev5/src
+rexxpath /srv/alchemy/packages/oorexx_crypto_v0.8.5/src
+rexxpath /srv/alchemy/packages/oorexx_rexxsql_backend_v0.1.1/src
+rexxpath /srv/alchemy/packages/oorexx_native_database_backends/src
+rexxpath /srv/alchemy/packages/runtime_reference_v0.4/src
+rexxpath /srv/alchemy/packages/oorexx_foreign_runtime_v0.22.6/rexx
+rexxpath /srv/alchemy/packages/oorexx_smtp_secure_stack_v0.1-dev7.8
+rexxpath /srv/alchemy/packages/oorexx_smtp_secure_stack_v0.1-dev7.8/src
+rexxpath /srv/alchemy/packages/oorexx_socket_provider/src
+rexxpath /srv/alchemy/packages/oorexx_storage_fabric_v0.1-dev23/src
+rexxpath /srv/alchemy/packages/oorexx_rasenfalcon_auth_roles_v0.1-dev2/src
+rexxpath /srv/alchemy/packages/oorexx_ldap_identity_v0.1-dev9/src
+rexxpath /srv/alchemy/packages/oorexx_secret_broker_v0.2/src
+rexxpath /srv/alchemy/packages/oorexx_ldap_identity_v0.1-dev9
+rexxpath /srv/alchemy/packages/oorexx_queue_fabric_v0.9-dev6/src
+
+# C3 native libraries: NAME | needed by | where it comes from
+native librexxsql.so | oorexx_rexxsql_backend_v0.1.1 | built by packages/oorexx_rexxsql_backend_v0.1.1/tools/build_rexxsql.sh
+native libsqlite3.so.0 | librexxsql.so | Debian trixie libsqlite3-0
+native librxposixgap.so | oorexx_posix_v0.1-dev1 | built from that package
+native librxsock.so | socket.cls (HTTPS server) | the ooRexx build
+native librxunixsys.so | oorexx_logging and others | the ooRexx build
+native librxregexp.so | none found; keep | the ooRexx build
+native libforeign_runtime.so | oorexx_foreign_runtime_v0.22.6 | that package, build/
+native libffi.so.8 | libforeign_runtime.so | Debian trixie libffi8
+native libcrypto.so.3 | crypto and TLS through Foreign Runtime | Debian trixie libssl3t64
+native libssl.so.3 | TLS through Foreign Runtime | Debian trixie libssl3t64
+native libz.so.1 | oorexx_compress_v0.1-dev5 | Debian trixie zlib1g
+ldpath /srv/alchemy/packages/oorexx_foreign_runtime_v0.22.6/build:/srv/alchemy/packages/oorexx_crypto_v0.8.5/native:/usr/local/lib:/usr/lib
+
+# C4 start, ready, stop. Run selftest first; start listen only when it exits 0.
+workdir /srv/alchemy/packages/oorexx_cornerman_v0.1-dev32
+selftest /usr/local/bin/rexx cornerman.rex selftest --config /etc/cornerman/cornerman.conf
+start /usr/local/bin/rexx cornerman.rex listen --config /etc/cornerman/cornerman.conf
+ready stdout line: listen ACCEPTING port 443
+ready url: GET /health answers 200
+stop create the file /var/lib/cornerman/state/listener.stop ; the listener prints listen STOPPED and exits 0
+norestart exit 1 with a line starting: listen REFUSED
+norestart selftest exit 1
+mailcheck /usr/local/bin/rexx cornerman.rex mailcheck --config /etc/cornerman/cornerman.conf
+outsidecheck /usr/local/bin/rexx cornerman.rex outsidecheck --config /etc/cornerman/cornerman.conf
+# outsidecheck makes one TLS connection to each provider and sends no request and no key. One line each: outsidecheck PASS or FAIL.
+# mailcheck talks to the mail server up to STARTTLS and the second EHLO and sends no mail. It prints mailcheck PASS or mailcheck FAIL CODE.
+
+# C5 config for newyork1 (zone US), every path as inside the MI
+config root=/var/lib/cornerman/state
+config logs=/var/lib/cornerman/logs
+config rolefile=/var/lib/cornerman/role
+config plugins=/var/lib/cornerman/plugins
+config snapshots=/var/lib/cornerman/snapshots
+config policies=/var/lib/cornerman/policies
+config secrets=/etc/cornerman/secrets
+config node=newyork1
+config zone=US
+config holdpkg=/srv/alchemy/packages/oorexx_slam_sleeperhold_v0.3/
+config servicepkg=/srv/alchemy/packages/oorexx_cornerman_v0.1-dev32/
+config bridge=/srv/alchemy/packages/oorexx_crypto_v0.8.5/native/openssl_direct.bridge.json
+config cryptobridge=/srv/alchemy/packages/oorexx_crypto_v0.8.5/native/openssl_direct.bridge.json
+config httpsbridge=/srv/alchemy/packages/oorexx_https_server_v0.4.5/bridge
+config listenport=443
+config listenaddress=THE MI SERVICE ADDRESS
+config listenworkers=16
+config tlscert=/etc/cornerman/secrets/tls.crt
+config tlskey=/etc/cornerman/secrets/tls.key
+# second opinions from other providers (dev30). Leave these lines out and this node asks no other provider.
+config outside=LIVE
+config outsideca=/etc/cornerman/outside-ca.pem
+config outsidebridge=/srv/alchemy/packages/oorexx_api_client_v0.4.1/bridge
+config outsidetimeout=180
+config outsidecalls=8
+# mail by SMTP submission (dev28). Leave these lines out and sign-in mail is not sent.
+config mail=SUBMIT
+config submithost=THE MAIL SERVER NAME, AS IN ITS CERTIFICATE
+config submitaddress=THE MAIL SERVER ADDRESS (leave out to use submithost)
+config submitport=587
+config submitca=/etc/cornerman/secrets/mail-ca.pem
+config smtpbridge=/srv/alchemy/packages/oorexx_smtp_secure_stack_v0.1-dev7.8/bridge
+# dev29: the config keys a node may leave out. A program can read this line.
+optional mail submithost submitaddress submitport submitca smtpbridge
+optional outside outsideca outsidebridge outsidetimeout outsidecalls
+pernode node zone listenaddress listenhosts submithost submitaddress submitport
+
+# C6 secrets under /etc/cornerman/secrets. All are Tom's. NAME | mode | needed
+secret vault.key | 600 | required
+secret zone.key | 600 | required
+secret attribution.key | 600 | required
+secret access.key | 600 | required
+secret oauth.key | 600 | required
+secret zone.book | 644 | required
+secret tls.key | 600 | required for listen
+secret tls.crt | 644 | required for listen
+secret statement.key | 600 | optional
+secret transfer.key | 600 | optional
+secret mail.key | 600 | optional
+secret services.book | 644 | optional
+secret plugins.book | 644 | optional
+secret mail.crt | 644 | optional
+secret mail-ca.pem | 644 | needed for mail=SUBMIT, with mail.key and mail.crt: the CA of the mail server's certificate
+# Not a secret, needed for outside=LIVE: /etc/cornerman/outside-ca.pem | 644 | the public CA bundle. Debian trixie package
+# ca-certificates, file /etc/ssl/certs/ca-certificates.crt, copied into the image.
+# Without vault.key the service does not start. Without one of the other required files it starts and that part is off: selftest shows it.
+
+# C7 state: on the durable share. SQLite files are in WAL mode.
+state /var/lib/cornerman/state | 2 MB empty; under 100 MB in the first month without uploads
+state /var/lib/cornerman/logs | about 200 KB for 500 requests; not rotated
+state /var/lib/cornerman/role | one line: role=MAIN epoch=1 main=newyork1
+needs rename and delete (never rename over an existing file); POSIX locks; shared mmap of the SQLite -shm file (9p: cache=mmap)
+
+# C8 ports
+inbound tcp 443
+outbound tcp 443 api.x.ai
+outbound tcp 443 api.openai.com
+outbound tcp 443 api.anthropic.com
+outbound tcp 443 api.deepseek.com
+outbound tcp 587 THE MAIL SERVER (mail=SUBMIT): SMTP with STARTTLS; mail is never sent in clear
+
+# The provider ports are used only with outside=LIVE. The MI needs a working name lookup (/etc/resolv.conf) for them.
+
+# C9 memory, measured 22 Dec 2026 on dev26 with 16 workers
+memory idle 75 MB; after 320 requests 84 MB; with 8 bodies of 1 MiB at once 152 MB; uploads not measured
+memory advice 512 MB for the MI
