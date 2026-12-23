@@ -1,0 +1,27 @@
+{
+ "authority": "project-artifact",
+ "id": "cornerman-rules.questions",
+ "kind": "article",
+ "section": "use",
+ "sphere": "cornerman-rules",
+ "version": "0.1-dev2",
+ "title": "Values from an LLM, an API, a note or another endpoint",
+ "summary": "questions and lookups say who gives a value, what may be sent and which answers count. They are put only when the answer can change the decision. Architecture: Tom Dyer. Code and article: Claude (Opus 5.6), 23 December 2026. Rule engine: oorexx_business_rules, by ChatGPT.",
+ "invariants": [
+  "Answers: YESNO, LIKELIHOOD (the PHIA words in order), PROBABILITY, CHOICE, NUMBER. Anything else is no answer.",
+  "Working today: NOTED (rules.note), ENDPOINT, and callers where callerMayAnswer is set.",
+  "LLM and API need a door in the core for plugins; RulesDesk answerer is where it goes. No real LLM or API has been called.",
+  "Without an answer: ifNoAnswer, marked assumed, or the status QUESTIONS.",
+  "A caller may not answer unless the endpoint says so: an agent would judge its own case."
+ ],
+ "provenance": [
+  {
+   "artifact": "packages/oorexx_cornerman_rules_v0.1-dev2.zip",
+   "sha256": "0eedc374c1190f4d4a7cfdcda9864ee88b3e7975f0a4cfd0c40a9ffe6fa9d463"
+  }
+ ],
+ "related": [
+  "cornerman-rules.tasks",
+  "cornerman-rules.endpoint"
+ ]
+}
