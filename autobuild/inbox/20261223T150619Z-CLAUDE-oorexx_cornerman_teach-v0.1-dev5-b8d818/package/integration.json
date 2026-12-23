@@ -1,0 +1,56 @@
+{
+ "schema": "alchemy.autobuild.integration/0.3",
+ "package": {
+  "name": "oorexx_cornerman_teach",
+  "version": "0.1-dev5",
+  "kind": "oorexx"
+ },
+ "working_directory": ".",
+ "environment": {
+  "set": {
+   "ALCHEMY_REPO_ROOT": "${REPO_ROOT}",
+   "LD_LIBRARY_PATH": "${REPO_ROOT}/packages/oorexx_foreign_runtime_v0.22.6/build:${REPO_ROOT}/packages/oorexx_crypto_v0.8.5/native:/usr/local/lib:/usr/lib",
+   "CORNERMAN_CRYPTO_BRIDGE": "${REPO_ROOT}/packages/oorexx_crypto_v0.8.5/native/openssl_direct.bridge.json",
+   "CORNERMAN_TEACH_CLIENT": "${REPO_ROOT}/packages/cornerman_teach_client_v0.1-dev15"
+  },
+  "prepend_path": [],
+  "rexx_path": {
+   "mode": "replace",
+   "entries": [
+    "${PACKAGE_ROOT}",
+    "${REPO_ROOT}/packages/oorexx_cornerman_v0.1-dev22",
+    "${REPO_ROOT}/packages/oorexx_cornerman_v0.1-dev22/tests",
+    "${REPO_ROOT}/packages/oorexx_logging_v0.7/src",
+    "${REPO_ROOT}/packages/oorexx_posix_v0.1-dev1/src",
+    "${REPO_ROOT}/packages/oorexx_posix_v0.1-dev1/src/providers",
+    "${REPO_ROOT}/packages/oorexx_archive_v0.1-dev1/src",
+    "${REPO_ROOT}/packages/oorexx_compress_v0.1-dev5/src",
+    "${REPO_ROOT}/packages/oorexx_rexxsql_backend_v0.1.1/src",
+    "${REPO_ROOT}/packages/oorexx_native_database_backends/src",
+    "${REPO_ROOT}/packages/oorexx_crypto_v0.8.5/src",
+    "${REPO_ROOT}/packages/runtime_reference_v0.4/src",
+    "${REPO_ROOT}/packages/oorexx_foreign_runtime_v0.22.6/rexx"
+   ],
+   "require_entries": true
+  },
+  "report": [
+   "ALCHEMY_REPO_ROOT"
+  ]
+ },
+ "tests": [
+  {
+   "name": "cornerman-teach-server-unit-interop-and-real-core",
+   "argv": [
+    "sh",
+    "tests/run_tests.sh"
+   ],
+   "timeout_seconds": 1500
+  }
+ ],
+ "publish": {
+  "tree": {
+   "source": ".",
+   "path": "packages/oorexx_cornerman_teach_v0.1-dev5"
+  }
+ }
+}
