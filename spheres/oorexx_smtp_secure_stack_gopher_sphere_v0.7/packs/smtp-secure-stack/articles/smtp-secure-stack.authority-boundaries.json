@@ -1,0 +1,64 @@
+{
+  "kind": "article",
+  "id": "smtp-secure-stack.authority-boundaries",
+  "version": "0.4",
+  "sphere": "smtp-secure-stack",
+  "title": "SMTP authority boundaries and signed relay invariants",
+  "summary": "SMTP transport, authentication attribution, message-signature verification, EMAIL_SEND authority, and ingress/egress policy are independent gates. Authentication alone never grants relay and the server never manufactures a user signature to make an unsigned message relayable.",
+  "authority": "architecture-and-security-invariant",
+  "invariants": [
+    "No message signature means no outbound relay.",
+    "A valid message signature does not imply EMAIL_SEND authority.",
+    "The verified signer must match the attributed SMTP principal.",
+    "Signed plus EMAIL_SEND-authorized mail remains subject to egress deterministic and configured ML/LLM policy.",
+    "Inbound verified-signed mail routes to INBOX; unsigned or invalid-signature mail routes to INBOX-UNSIGNED unless stronger ingress policy rejects or quarantines it.",
+    "Signature evidence is projected before ingress and egress inspection so policy and models can use it without owning signature semantics.",
+    "Durability, queue presence, authentication, TLS, and instrumentation never become release authority.",
+    "Current LDAP consumer contract is active attributed IdentityDirectory principal plus explicit MAIL_READ/EMAIL_SEND; LDAP Bind or message signing never implies EMAIL_SEND.",
+    "ApplicationAuthorization (Secured Dispatch dev6) is the central gateway authorization API. Sealed credential-bound ingress consults current grants and real Security Manager METHOD on invocation. A query is not a grant.",
+    "Protected SUBMITDRAFT receives exact draft reference/revision only; trusted host binds principal, roles and sender identity.",
+    "Directory MAIL_SEND, certificate attribution, allowed sender/return-path, EMAIL_SEND and egress policy are rechecked at network release. DKIM never confers user authorship or release authority.",
+    "New centrally authorized SMTP compositions use explicit domain, role and binding country sets and current digest-bound route evidence; no legacyUnzoned bypass.",
+    "Only explicitly GLOBAL data may enter public egress. The shared authority gates protected draft reads, durable spool writes, DNS and MX transmission; restricted or unknown draft identity denies."
+  ],
+  "procedure": [
+    "For relay, re-verify the immutable message signature against the attributed principal.",
+    "Re-authorize EMAIL_SEND at release time.",
+    "Re-run deterministic egress inspection and configured model advisory.",
+    "Only then permit next-hop network transmission."
+  ],
+  "provenance": [
+    {
+      "artifact": "oorexx_smtp_secure_stack_v0.1-dev11.zip",
+      "sha256": "95bf988357505e2ab59ec3264d702e9179c99be530cb55248647cf23ac3229bc",
+      "member": "oorexx_smtp_secure_stack_v0.1-dev11/SECURITY.md",
+      "claim": "Defines the relay, inbound-routing, durable/retry, MAS and RPC security invariants."
+    },
+    {
+      "artifact": "oorexx_smtp_secure_stack_v0.1-dev11.zip",
+      "sha256": "95bf988357505e2ab59ec3264d702e9179c99be530cb55248647cf23ac3229bc",
+      "member": "oorexx_smtp_secure_stack_v0.1-dev11/src/SmtpCore.cls",
+      "claim": "Executable implementation of signature evidence, relay-release validation, EMAIL_SEND authorization, ingress/egress inspection and event projection."
+    },
+    {
+      "artifact": "animatedads/alchemy",
+      "member": "packages/oorexx_smtp_secure_stack_v0.1-dev7.7/src/SmtpApplicationAuthorization.cls",
+      "claim": "Trusted host composition of central ApplicationAuthorization."
+    },
+    {
+      "artifact": "animatedads/alchemy",
+      "member": "packages/oorexx_smtp_secure_stack_v0.1-dev7.7/tests/test_secured_submission.rex",
+      "claim": "Actual protected checkpoint, method grant revoked and owning worker egress blocked on live directory group revocation."
+    },
+    {
+      "artifact": "animatedads/alchemy",
+      "member": "packages/oorexx_smtp_secure_stack_v0.1-dev7.8/src/SmtpPublicZoneGate.cls",
+      "claim": "Shared current zone authority, native exact digest and route permit."
+    },
+    {
+      "artifact": "animatedads/alchemy",
+      "member": "packages/oorexx_smtp_secure_stack_v0.1-dev7.8/tests/test_secured_submission.rex",
+      "claim": "Actual dev6 checkpoint and blocked route/reclassification release."
+    }
+  ]
+}
