@@ -1,0 +1,229 @@
+{
+  "artifact_path": "autobuild/artifacts/oorexx_imap/0.1-dev21/69b56ba760c4cfbe5aff831586c9e3786759df3e993332139a98f9785c3e4a7e.zip",
+  "package": {
+    "kind": "oorexx",
+    "name": "oorexx_imap",
+    "version": "0.1-dev21"
+  },
+  "published_tree": "packages/oorexx_imap_v0.1-dev21",
+  "run": {
+    "elapsed_ms": 32793.249,
+    "ended_at": "2026-12-23T14:43:37.183Z",
+    "started_at": "2026-12-23T14:43:04.390Z"
+  },
+  "run_id": "20261223T144304Z-69b56ba760c4-1b85a5a7",
+  "runner": {
+    "started_at": "2026-12-23T14:18:20.556Z",
+    "started_ns": 1798035500556460990
+  },
+  "schema": "alchemy.autobuild.result/0.5",
+  "source": {
+    "arrival_ns": null,
+    "ctime_ns": null,
+    "filename": null,
+    "kind": "git-branch",
+    "mtime_ns": null,
+    "sha256": "69b56ba760c4cfbe5aff831586c9e3786759df3e993332139a98f9785c3e4a7e",
+    "size": 280556,
+    "source_branch": "autobuild-submit/20261223T144034Z-CLAUDE-oorexx_imap-v0.1-dev21-7db5c2",
+    "source_commit": "1ec00a29376c80de0c7f71d67f886ea1350e5f56",
+    "source_path": "autobuild/inbox/20261223T144034Z-CLAUDE-oorexx_imap-v0.1-dev21-7db5c2/package",
+    "source_ref": "refs/remotes/origin/autobuild-submit/20261223T144034Z-CLAUDE-oorexx_imap-v0.1-dev21-7db5c2",
+    "submission_id": "20261223T144034Z-CLAUDE-oorexx_imap-v0.1-dev21-7db5c2",
+    "tree_sha256": "69b56ba760c4cfbe5aff831586c9e3786759df3e993332139a98f9785c3e4a7e"
+  },
+  "status": "PASS",
+  "tests": [
+    {
+      "argv": [
+        "bash",
+        "tests/run.sh"
+      ],
+      "elapsed_ms": 587.302,
+      "ended_at": "2026-12-23T14:43:05.005Z",
+      "environment": {
+        "ALCHEMY_PACKAGE_ROOT": "/home/hc3/alchemy-autobuild/staging/run-y02ykawk",
+        "ALCHEMY_REPO_ROOT": "/home/hc3/alchemy-autobuild/repo",
+        "PATH": "/opt/oorexx-5.3.0-beta-17d0d8c/bin:/usr/local/sbin:/usr/local/bin:/usr/sbin:/usr/bin",
+        "REXX_PATH": "/home/hc3/alchemy-autobuild/staging/run-y02ykawk/src:/home/hc3/alchemy-autobuild/staging/run-y02ykawk/tests:/home/hc3/alchemy-autobuild/repo/packages/oorexx_rasenfalcon_auth_roles_v0.1-dev2/src:/home/hc3/alchemy-autobuild/repo/packages/alchemy_secured_dispatch_v0.1-dev6/src:/home/hc3/alchemy-autobuild/repo/packages/oorexx_access_roles_v0.1-dev3/src:/home/hc3/alchemy-autobuild/repo/packages/oorexx_memory_fabric_xtp_candidate11/vendor/storage-zoning:/home/hc3/alchemy-autobuild/repo/packages/oorexx_access_permissions_v0.2/src:/home/hc3/alchemy-autobuild/repo/packages/alchemy_objects_v0.8/src:/home/hc3/alchemy-autobuild/repo/packages/oorexx_crypto_v0.8.7/src:/home/hc3/alchemy-autobuild/repo/packages/runtime_reference_v0.4/src:/home/hc3/alchemy-autobuild/repo/packages/oorexx_foreign_runtime_v0.22.6/rexx:/home/hc3/alchemy-autobuild/repo/packages/institutional_policy_v0.8/src:/home/hc3/alchemy-autobuild/repo/packages/security_effect_v0.14/src:/home/hc3/alchemy-autobuild/repo/packages/wire_ui_server_v0.17/src:/home/hc3/alchemy-autobuild/repo/packages/oorexx_ldap_identity_v0.1-dev9/src:/home/hc3/alchemy-autobuild/repo/packages/oorexx_ldap_identity_v0.1-dev9:/home/hc3/alchemy-autobuild/repo/packages/oorexx_secret_broker_v0.2/src:/home/hc3/alchemy-autobuild/repo/packages/oorexx_socket_provider/src:/home/hc3/alchemy-autobuild/repo/packages/oorexx_api_client_v0.4.1/src:/home/hc3/alchemy-autobuild/repo/packages/oorexx_instrumentation_mesh/src:/home/hc3/alchemy-autobuild/repo/packages/oorexx_logging_v0.7/src:/home/hc3/alchemy-autobuild/repo/packages/oorexx_storage_fabric/src:/home/hc3/alchemy-autobuild/repo/packages/oorexx_storage_fabric:/home/hc3/alchemy-autobuild/repo/packages/nosqlserver_v0.92-dev1/src:/home/hc3/alchemy-autobuild/repo/packages/oorexx_smtp_secure_stack_v0.1-dev9/src:/home/hc3/alchemy-autobuild/repo/packages/oorexx_smtp_secure_stack_v0.1-dev9"
+      },
+      "name": "core_suite",
+      "returncode": 0,
+      "started_at": "2026-12-23T14:43:04.417Z",
+      "status": "PASS",
+      "stderr_path": "autobuild/results/20261223T144304Z-69b56ba760c4-1b85a5a7/logs/01-core_suite.stderr.txt",
+      "stdout_path": "autobuild/results/20261223T144304Z-69b56ba760c4-1b85a5a7/logs/01-core_suite.stdout.txt",
+      "timed_out": false
+    },
+    {
+      "argv": [
+        "rexx",
+        "tests/with_crypto_provider.rex",
+        "tests/test_rasenfalcon_auth.rex"
+      ],
+      "elapsed_ms": 1347.56,
+      "ended_at": "2026-12-23T14:43:06.353Z",
+      "environment": {
+        "ALCHEMY_PACKAGE_ROOT": "/home/hc3/alchemy-autobuild/staging/run-y02ykawk",
+        "ALCHEMY_REPO_ROOT": "/home/hc3/alchemy-autobuild/repo",
+        "PATH": "/opt/oorexx-5.3.0-beta-17d0d8c/bin:/usr/local/sbin:/usr/local/bin:/usr/sbin:/usr/bin",
+        "REXX_PATH": "/home/hc3/alchemy-autobuild/staging/run-y02ykawk/src:/home/hc3/alchemy-autobuild/staging/run-y02ykawk/tests:/home/hc3/alchemy-autobuild/repo/packages/oorexx_rasenfalcon_auth_roles_v0.1-dev2/src:/home/hc3/alchemy-autobuild/repo/packages/alchemy_secured_dispatch_v0.1-dev6/src:/home/hc3/alchemy-autobuild/repo/packages/oorexx_access_roles_v0.1-dev3/src:/home/hc3/alchemy-autobuild/repo/packages/oorexx_memory_fabric_xtp_candidate11/vendor/storage-zoning:/home/hc3/alchemy-autobuild/repo/packages/oorexx_access_permissions_v0.2/src:/home/hc3/alchemy-autobuild/repo/packages/alchemy_objects_v0.8/src:/home/hc3/alchemy-autobuild/repo/packages/oorexx_crypto_v0.8.7/src:/home/hc3/alchemy-autobuild/repo/packages/runtime_reference_v0.4/src:/home/hc3/alchemy-autobuild/repo/packages/oorexx_foreign_runtime_v0.22.6/rexx:/home/hc3/alchemy-autobuild/repo/packages/institutional_policy_v0.8/src:/home/hc3/alchemy-autobuild/repo/packages/security_effect_v0.14/src:/home/hc3/alchemy-autobuild/repo/packages/wire_ui_server_v0.17/src:/home/hc3/alchemy-autobuild/repo/packages/oorexx_ldap_identity_v0.1-dev9/src:/home/hc3/alchemy-autobuild/repo/packages/oorexx_ldap_identity_v0.1-dev9:/home/hc3/alchemy-autobuild/repo/packages/oorexx_secret_broker_v0.2/src:/home/hc3/alchemy-autobuild/repo/packages/oorexx_socket_provider/src:/home/hc3/alchemy-autobuild/repo/packages/oorexx_api_client_v0.4.1/src:/home/hc3/alchemy-autobuild/repo/packages/oorexx_instrumentation_mesh/src:/home/hc3/alchemy-autobuild/repo/packages/oorexx_logging_v0.7/src:/home/hc3/alchemy-autobuild/repo/packages/oorexx_storage_fabric/src:/home/hc3/alchemy-autobuild/repo/packages/oorexx_storage_fabric:/home/hc3/alchemy-autobuild/repo/packages/nosqlserver_v0.92-dev1/src:/home/hc3/alchemy-autobuild/repo/packages/oorexx_smtp_secure_stack_v0.1-dev9/src:/home/hc3/alchemy-autobuild/repo/packages/oorexx_smtp_secure_stack_v0.1-dev9"
+      },
+      "name": "rasenfalcon_auth_native",
+      "returncode": 0,
+      "started_at": "2026-12-23T14:43:05.005Z",
+      "status": "PASS",
+      "stderr_path": "autobuild/results/20261223T144304Z-69b56ba760c4-1b85a5a7/logs/02-rasenfalcon_auth_native.stderr.txt",
+      "stdout_path": "autobuild/results/20261223T144304Z-69b56ba760c4-1b85a5a7/logs/02-rasenfalcon_auth_native.stdout.txt",
+      "timed_out": false
+    },
+    {
+      "argv": [
+        "bash",
+        "tests/run_native_failures.sh"
+      ],
+      "elapsed_ms": 1547.317,
+      "ended_at": "2026-12-23T14:43:07.902Z",
+      "environment": {
+        "ALCHEMY_PACKAGE_ROOT": "/home/hc3/alchemy-autobuild/staging/run-y02ykawk",
+        "ALCHEMY_REPO_ROOT": "/home/hc3/alchemy-autobuild/repo",
+        "PATH": "/opt/oorexx-5.3.0-beta-17d0d8c/bin:/usr/local/sbin:/usr/local/bin:/usr/sbin:/usr/bin",
+        "REXX_PATH": "/home/hc3/alchemy-autobuild/staging/run-y02ykawk/src:/home/hc3/alchemy-autobuild/staging/run-y02ykawk/tests:/home/hc3/alchemy-autobuild/repo/packages/oorexx_rasenfalcon_auth_roles_v0.1-dev2/src:/home/hc3/alchemy-autobuild/repo/packages/alchemy_secured_dispatch_v0.1-dev6/src:/home/hc3/alchemy-autobuild/repo/packages/oorexx_access_roles_v0.1-dev3/src:/home/hc3/alchemy-autobuild/repo/packages/oorexx_memory_fabric_xtp_candidate11/vendor/storage-zoning:/home/hc3/alchemy-autobuild/repo/packages/oorexx_access_permissions_v0.2/src:/home/hc3/alchemy-autobuild/repo/packages/alchemy_objects_v0.8/src:/home/hc3/alchemy-autobuild/repo/packages/oorexx_crypto_v0.8.7/src:/home/hc3/alchemy-autobuild/repo/packages/runtime_reference_v0.4/src:/home/hc3/alchemy-autobuild/repo/packages/oorexx_foreign_runtime_v0.22.6/rexx:/home/hc3/alchemy-autobuild/repo/packages/institutional_policy_v0.8/src:/home/hc3/alchemy-autobuild/repo/packages/security_effect_v0.14/src:/home/hc3/alchemy-autobuild/repo/packages/wire_ui_server_v0.17/src:/home/hc3/alchemy-autobuild/repo/packages/oorexx_ldap_identity_v0.1-dev9/src:/home/hc3/alchemy-autobuild/repo/packages/oorexx_ldap_identity_v0.1-dev9:/home/hc3/alchemy-autobuild/repo/packages/oorexx_secret_broker_v0.2/src:/home/hc3/alchemy-autobuild/repo/packages/oorexx_socket_provider/src:/home/hc3/alchemy-autobuild/repo/packages/oorexx_api_client_v0.4.1/src:/home/hc3/alchemy-autobuild/repo/packages/oorexx_instrumentation_mesh/src:/home/hc3/alchemy-autobuild/repo/packages/oorexx_logging_v0.7/src:/home/hc3/alchemy-autobuild/repo/packages/oorexx_storage_fabric/src:/home/hc3/alchemy-autobuild/repo/packages/oorexx_storage_fabric:/home/hc3/alchemy-autobuild/repo/packages/nosqlserver_v0.92-dev1/src:/home/hc3/alchemy-autobuild/repo/packages/oorexx_smtp_secure_stack_v0.1-dev9/src:/home/hc3/alchemy-autobuild/repo/packages/oorexx_smtp_secure_stack_v0.1-dev9"
+      },
+      "name": "native_crypto_failure_suite",
+      "returncode": 0,
+      "started_at": "2026-12-23T14:43:06.355Z",
+      "status": "PASS",
+      "stderr_path": "autobuild/results/20261223T144304Z-69b56ba760c4-1b85a5a7/logs/03-native_crypto_failure_suite.stderr.txt",
+      "stdout_path": "autobuild/results/20261223T144304Z-69b56ba760c4-1b85a5a7/logs/03-native_crypto_failure_suite.stdout.txt",
+      "timed_out": false
+    },
+    {
+      "argv": [
+        "bash",
+        "tests/run_estate.sh"
+      ],
+      "elapsed_ms": 2978.27,
+      "ended_at": "2026-12-23T14:43:10.881Z",
+      "environment": {
+        "ALCHEMY_PACKAGE_ROOT": "/home/hc3/alchemy-autobuild/staging/run-y02ykawk",
+        "ALCHEMY_REPO_ROOT": "/home/hc3/alchemy-autobuild/repo",
+        "PATH": "/opt/oorexx-5.3.0-beta-17d0d8c/bin:/usr/local/sbin:/usr/local/bin:/usr/sbin:/usr/bin",
+        "REXX_PATH": "/home/hc3/alchemy-autobuild/staging/run-y02ykawk/src:/home/hc3/alchemy-autobuild/staging/run-y02ykawk/tests:/home/hc3/alchemy-autobuild/repo/packages/oorexx_rasenfalcon_auth_roles_v0.1-dev2/src:/home/hc3/alchemy-autobuild/repo/packages/alchemy_secured_dispatch_v0.1-dev6/src:/home/hc3/alchemy-autobuild/repo/packages/oorexx_access_roles_v0.1-dev3/src:/home/hc3/alchemy-autobuild/repo/packages/oorexx_memory_fabric_xtp_candidate11/vendor/storage-zoning:/home/hc3/alchemy-autobuild/repo/packages/oorexx_access_permissions_v0.2/src:/home/hc3/alchemy-autobuild/repo/packages/alchemy_objects_v0.8/src:/home/hc3/alchemy-autobuild/repo/packages/oorexx_crypto_v0.8.7/src:/home/hc3/alchemy-autobuild/repo/packages/runtime_reference_v0.4/src:/home/hc3/alchemy-autobuild/repo/packages/oorexx_foreign_runtime_v0.22.6/rexx:/home/hc3/alchemy-autobuild/repo/packages/institutional_policy_v0.8/src:/home/hc3/alchemy-autobuild/repo/packages/security_effect_v0.14/src:/home/hc3/alchemy-autobuild/repo/packages/wire_ui_server_v0.17/src:/home/hc3/alchemy-autobuild/repo/packages/oorexx_ldap_identity_v0.1-dev9/src:/home/hc3/alchemy-autobuild/repo/packages/oorexx_ldap_identity_v0.1-dev9:/home/hc3/alchemy-autobuild/repo/packages/oorexx_secret_broker_v0.2/src:/home/hc3/alchemy-autobuild/repo/packages/oorexx_socket_provider/src:/home/hc3/alchemy-autobuild/repo/packages/oorexx_api_client_v0.4.1/src:/home/hc3/alchemy-autobuild/repo/packages/oorexx_instrumentation_mesh/src:/home/hc3/alchemy-autobuild/repo/packages/oorexx_logging_v0.7/src:/home/hc3/alchemy-autobuild/repo/packages/oorexx_storage_fabric/src:/home/hc3/alchemy-autobuild/repo/packages/oorexx_storage_fabric:/home/hc3/alchemy-autobuild/repo/packages/nosqlserver_v0.92-dev1/src:/home/hc3/alchemy-autobuild/repo/packages/oorexx_smtp_secure_stack_v0.1-dev9/src:/home/hc3/alchemy-autobuild/repo/packages/oorexx_smtp_secure_stack_v0.1-dev9"
+      },
+      "name": "estate_adapter_suite",
+      "returncode": 0,
+      "started_at": "2026-12-23T14:43:07.903Z",
+      "status": "PASS",
+      "stderr_path": "autobuild/results/20261223T144304Z-69b56ba760c4-1b85a5a7/logs/04-estate_adapter_suite.stderr.txt",
+      "stdout_path": "autobuild/results/20261223T144304Z-69b56ba760c4-1b85a5a7/logs/04-estate_adapter_suite.stdout.txt",
+      "timed_out": false
+    },
+    {
+      "argv": [
+        "bash",
+        "tests/run_smtp_mailbox.sh"
+      ],
+      "elapsed_ms": 91.811,
+      "ended_at": "2026-12-23T14:43:10.974Z",
+      "environment": {
+        "ALCHEMY_PACKAGE_ROOT": "/home/hc3/alchemy-autobuild/staging/run-y02ykawk",
+        "ALCHEMY_REPO_ROOT": "/home/hc3/alchemy-autobuild/repo",
+        "PATH": "/opt/oorexx-5.3.0-beta-17d0d8c/bin:/usr/local/sbin:/usr/local/bin:/usr/sbin:/usr/bin",
+        "REXX_PATH": "/home/hc3/alchemy-autobuild/staging/run-y02ykawk/src:/home/hc3/alchemy-autobuild/staging/run-y02ykawk/tests:/home/hc3/alchemy-autobuild/repo/packages/oorexx_rasenfalcon_auth_roles_v0.1-dev2/src:/home/hc3/alchemy-autobuild/repo/packages/alchemy_secured_dispatch_v0.1-dev6/src:/home/hc3/alchemy-autobuild/repo/packages/oorexx_access_roles_v0.1-dev3/src:/home/hc3/alchemy-autobuild/repo/packages/oorexx_memory_fabric_xtp_candidate11/vendor/storage-zoning:/home/hc3/alchemy-autobuild/repo/packages/oorexx_access_permissions_v0.2/src:/home/hc3/alchemy-autobuild/repo/packages/alchemy_objects_v0.8/src:/home/hc3/alchemy-autobuild/repo/packages/oorexx_crypto_v0.8.7/src:/home/hc3/alchemy-autobuild/repo/packages/runtime_reference_v0.4/src:/home/hc3/alchemy-autobuild/repo/packages/oorexx_foreign_runtime_v0.22.6/rexx:/home/hc3/alchemy-autobuild/repo/packages/institutional_policy_v0.8/src:/home/hc3/alchemy-autobuild/repo/packages/security_effect_v0.14/src:/home/hc3/alchemy-autobuild/repo/packages/wire_ui_server_v0.17/src:/home/hc3/alchemy-autobuild/repo/packages/oorexx_ldap_identity_v0.1-dev9/src:/home/hc3/alchemy-autobuild/repo/packages/oorexx_ldap_identity_v0.1-dev9:/home/hc3/alchemy-autobuild/repo/packages/oorexx_secret_broker_v0.2/src:/home/hc3/alchemy-autobuild/repo/packages/oorexx_socket_provider/src:/home/hc3/alchemy-autobuild/repo/packages/oorexx_api_client_v0.4.1/src:/home/hc3/alchemy-autobuild/repo/packages/oorexx_instrumentation_mesh/src:/home/hc3/alchemy-autobuild/repo/packages/oorexx_logging_v0.7/src:/home/hc3/alchemy-autobuild/repo/packages/oorexx_storage_fabric/src:/home/hc3/alchemy-autobuild/repo/packages/oorexx_storage_fabric:/home/hc3/alchemy-autobuild/repo/packages/nosqlserver_v0.92-dev1/src:/home/hc3/alchemy-autobuild/repo/packages/oorexx_smtp_secure_stack_v0.1-dev9/src:/home/hc3/alchemy-autobuild/repo/packages/oorexx_smtp_secure_stack_v0.1-dev9"
+      },
+      "name": "smtp_shared_store_restart",
+      "returncode": 0,
+      "started_at": "2026-12-23T14:43:10.882Z",
+      "status": "PASS",
+      "stderr_path": "autobuild/results/20261223T144304Z-69b56ba760c4-1b85a5a7/logs/05-smtp_shared_store_restart.stderr.txt",
+      "stdout_path": "autobuild/results/20261223T144304Z-69b56ba760c4-1b85a5a7/logs/05-smtp_shared_store_restart.stdout.txt",
+      "timed_out": false
+    },
+    {
+      "argv": [
+        "bash",
+        "tests/run_imaps_listener.sh"
+      ],
+      "elapsed_ms": 1603.347,
+      "ended_at": "2026-12-23T14:43:12.578Z",
+      "environment": {
+        "ALCHEMY_PACKAGE_ROOT": "/home/hc3/alchemy-autobuild/staging/run-y02ykawk",
+        "ALCHEMY_REPO_ROOT": "/home/hc3/alchemy-autobuild/repo",
+        "PATH": "/opt/oorexx-5.3.0-beta-17d0d8c/bin:/usr/local/sbin:/usr/local/bin:/usr/sbin:/usr/bin",
+        "REXX_PATH": "/home/hc3/alchemy-autobuild/staging/run-y02ykawk/src:/home/hc3/alchemy-autobuild/staging/run-y02ykawk/tests:/home/hc3/alchemy-autobuild/repo/packages/oorexx_rasenfalcon_auth_roles_v0.1-dev2/src:/home/hc3/alchemy-autobuild/repo/packages/alchemy_secured_dispatch_v0.1-dev6/src:/home/hc3/alchemy-autobuild/repo/packages/oorexx_access_roles_v0.1-dev3/src:/home/hc3/alchemy-autobuild/repo/packages/oorexx_memory_fabric_xtp_candidate11/vendor/storage-zoning:/home/hc3/alchemy-autobuild/repo/packages/oorexx_access_permissions_v0.2/src:/home/hc3/alchemy-autobuild/repo/packages/alchemy_objects_v0.8/src:/home/hc3/alchemy-autobuild/repo/packages/oorexx_crypto_v0.8.7/src:/home/hc3/alchemy-autobuild/repo/packages/runtime_reference_v0.4/src:/home/hc3/alchemy-autobuild/repo/packages/oorexx_foreign_runtime_v0.22.6/rexx:/home/hc3/alchemy-autobuild/repo/packages/institutional_policy_v0.8/src:/home/hc3/alchemy-autobuild/repo/packages/security_effect_v0.14/src:/home/hc3/alchemy-autobuild/repo/packages/wire_ui_server_v0.17/src:/home/hc3/alchemy-autobuild/repo/packages/oorexx_ldap_identity_v0.1-dev9/src:/home/hc3/alchemy-autobuild/repo/packages/oorexx_ldap_identity_v0.1-dev9:/home/hc3/alchemy-autobuild/repo/packages/oorexx_secret_broker_v0.2/src:/home/hc3/alchemy-autobuild/repo/packages/oorexx_socket_provider/src:/home/hc3/alchemy-autobuild/repo/packages/oorexx_api_client_v0.4.1/src:/home/hc3/alchemy-autobuild/repo/packages/oorexx_instrumentation_mesh/src:/home/hc3/alchemy-autobuild/repo/packages/oorexx_logging_v0.7/src:/home/hc3/alchemy-autobuild/repo/packages/oorexx_storage_fabric/src:/home/hc3/alchemy-autobuild/repo/packages/oorexx_storage_fabric:/home/hc3/alchemy-autobuild/repo/packages/nosqlserver_v0.92-dev1/src:/home/hc3/alchemy-autobuild/repo/packages/oorexx_smtp_secure_stack_v0.1-dev9/src:/home/hc3/alchemy-autobuild/repo/packages/oorexx_smtp_secure_stack_v0.1-dev9"
+      },
+      "name": "native_imaps_wire",
+      "returncode": 0,
+      "started_at": "2026-12-23T14:43:10.975Z",
+      "status": "PASS",
+      "stderr_path": "autobuild/results/20261223T144304Z-69b56ba760c4-1b85a5a7/logs/06-native_imaps_wire.stderr.txt",
+      "stdout_path": "autobuild/results/20261223T144304Z-69b56ba760c4-1b85a5a7/logs/06-native_imaps_wire.stdout.txt",
+      "timed_out": false
+    },
+    {
+      "argv": [
+        "bash",
+        "tests/run_smtp_writable.sh"
+      ],
+      "elapsed_ms": 236.552,
+      "ended_at": "2026-12-23T14:43:12.815Z",
+      "environment": {
+        "ALCHEMY_PACKAGE_ROOT": "/home/hc3/alchemy-autobuild/staging/run-y02ykawk",
+        "ALCHEMY_REPO_ROOT": "/home/hc3/alchemy-autobuild/repo",
+        "PATH": "/opt/oorexx-5.3.0-beta-17d0d8c/bin:/usr/local/sbin:/usr/local/bin:/usr/sbin:/usr/bin",
+        "REXX_PATH": "/home/hc3/alchemy-autobuild/staging/run-y02ykawk/src:/home/hc3/alchemy-autobuild/staging/run-y02ykawk/tests:/home/hc3/alchemy-autobuild/repo/packages/oorexx_rasenfalcon_auth_roles_v0.1-dev2/src:/home/hc3/alchemy-autobuild/repo/packages/alchemy_secured_dispatch_v0.1-dev6/src:/home/hc3/alchemy-autobuild/repo/packages/oorexx_access_roles_v0.1-dev3/src:/home/hc3/alchemy-autobuild/repo/packages/oorexx_memory_fabric_xtp_candidate11/vendor/storage-zoning:/home/hc3/alchemy-autobuild/repo/packages/oorexx_access_permissions_v0.2/src:/home/hc3/alchemy-autobuild/repo/packages/alchemy_objects_v0.8/src:/home/hc3/alchemy-autobuild/repo/packages/oorexx_crypto_v0.8.7/src:/home/hc3/alchemy-autobuild/repo/packages/runtime_reference_v0.4/src:/home/hc3/alchemy-autobuild/repo/packages/oorexx_foreign_runtime_v0.22.6/rexx:/home/hc3/alchemy-autobuild/repo/packages/institutional_policy_v0.8/src:/home/hc3/alchemy-autobuild/repo/packages/security_effect_v0.14/src:/home/hc3/alchemy-autobuild/repo/packages/wire_ui_server_v0.17/src:/home/hc3/alchemy-autobuild/repo/packages/oorexx_ldap_identity_v0.1-dev9/src:/home/hc3/alchemy-autobuild/repo/packages/oorexx_ldap_identity_v0.1-dev9:/home/hc3/alchemy-autobuild/repo/packages/oorexx_secret_broker_v0.2/src:/home/hc3/alchemy-autobuild/repo/packages/oorexx_socket_provider/src:/home/hc3/alchemy-autobuild/repo/packages/oorexx_api_client_v0.4.1/src:/home/hc3/alchemy-autobuild/repo/packages/oorexx_instrumentation_mesh/src:/home/hc3/alchemy-autobuild/repo/packages/oorexx_logging_v0.7/src:/home/hc3/alchemy-autobuild/repo/packages/oorexx_storage_fabric/src:/home/hc3/alchemy-autobuild/repo/packages/oorexx_storage_fabric:/home/hc3/alchemy-autobuild/repo/packages/nosqlserver_v0.92-dev1/src:/home/hc3/alchemy-autobuild/repo/packages/oorexx_smtp_secure_stack_v0.1-dev9/src:/home/hc3/alchemy-autobuild/repo/packages/oorexx_smtp_secure_stack_v0.1-dev9"
+      },
+      "name": "smtp_writable_metadata_restart",
+      "returncode": 0,
+      "started_at": "2026-12-23T14:43:12.579Z",
+      "status": "PASS",
+      "stderr_path": "autobuild/results/20261223T144304Z-69b56ba760c4-1b85a5a7/logs/07-smtp_writable_metadata_restart.stderr.txt",
+      "stdout_path": "autobuild/results/20261223T144304Z-69b56ba760c4-1b85a5a7/logs/07-smtp_writable_metadata_restart.stdout.txt",
+      "timed_out": false
+    },
+    {
+      "argv": [
+        "bash",
+        "-c",
+        "IMAP_TEST_WRITABLE=1 bash tests/run_imaps_listener.sh"
+      ],
+      "elapsed_ms": 2358.381,
+      "ended_at": "2026-12-23T14:43:15.175Z",
+      "environment": {
+        "ALCHEMY_PACKAGE_ROOT": "/home/hc3/alchemy-autobuild/staging/run-y02ykawk",
+        "ALCHEMY_REPO_ROOT": "/home/hc3/alchemy-autobuild/repo",
+        "PATH": "/opt/oorexx-5.3.0-beta-17d0d8c/bin:/usr/local/sbin:/usr/local/bin:/usr/sbin:/usr/bin",
+        "REXX_PATH": "/home/hc3/alchemy-autobuild/staging/run-y02ykawk/src:/home/hc3/alchemy-autobuild/staging/run-y02ykawk/tests:/home/hc3/alchemy-autobuild/repo/packages/oorexx_rasenfalcon_auth_roles_v0.1-dev2/src:/home/hc3/alchemy-autobuild/repo/packages/alchemy_secured_dispatch_v0.1-dev6/src:/home/hc3/alchemy-autobuild/repo/packages/oorexx_access_roles_v0.1-dev3/src:/home/hc3/alchemy-autobuild/repo/packages/oorexx_memory_fabric_xtp_candidate11/vendor/storage-zoning:/home/hc3/alchemy-autobuild/repo/packages/oorexx_access_permissions_v0.2/src:/home/hc3/alchemy-autobuild/repo/packages/alchemy_objects_v0.8/src:/home/hc3/alchemy-autobuild/repo/packages/oorexx_crypto_v0.8.7/src:/home/hc3/alchemy-autobuild/repo/packages/runtime_reference_v0.4/src:/home/hc3/alchemy-autobuild/repo/packages/oorexx_foreign_runtime_v0.22.6/rexx:/home/hc3/alchemy-autobuild/repo/packages/institutional_policy_v0.8/src:/home/hc3/alchemy-autobuild/repo/packages/security_effect_v0.14/src:/home/hc3/alchemy-autobuild/repo/packages/wire_ui_server_v0.17/src:/home/hc3/alchemy-autobuild/repo/packages/oorexx_ldap_identity_v0.1-dev9/src:/home/hc3/alchemy-autobuild/repo/packages/oorexx_ldap_identity_v0.1-dev9:/home/hc3/alchemy-autobuild/repo/packages/oorexx_secret_broker_v0.2/src:/home/hc3/alchemy-autobuild/repo/packages/oorexx_socket_provider/src:/home/hc3/alchemy-autobuild/repo/packages/oorexx_api_client_v0.4.1/src:/home/hc3/alchemy-autobuild/repo/packages/oorexx_instrumentation_mesh/src:/home/hc3/alchemy-autobuild/repo/packages/oorexx_logging_v0.7/src:/home/hc3/alchemy-autobuild/repo/packages/oorexx_storage_fabric/src:/home/hc3/alchemy-autobuild/repo/packages/oorexx_storage_fabric:/home/hc3/alchemy-autobuild/repo/packages/nosqlserver_v0.92-dev1/src:/home/hc3/alchemy-autobuild/repo/packages/oorexx_smtp_secure_stack_v0.1-dev9/src:/home/hc3/alchemy-autobuild/repo/packages/oorexx_smtp_secure_stack_v0.1-dev9"
+      },
+      "name": "native_imaps_writable_wire",
+      "returncode": 0,
+      "started_at": "2026-12-23T14:43:12.816Z",
+      "status": "PASS",
+      "stderr_path": "autobuild/results/20261223T144304Z-69b56ba760c4-1b85a5a7/logs/08-native_imaps_writable_wire.stderr.txt",
+      "stdout_path": "autobuild/results/20261223T144304Z-69b56ba760c4-1b85a5a7/logs/08-native_imaps_writable_wire.stdout.txt",
+      "timed_out": false
+    },
+    {
+      "argv": [
+        "bash",
+        "tests/service_smoke.sh"
+      ],
+      "elapsed_ms": 21970.795,
+      "ended_at": "2026-12-23T14:43:37.147Z",
+      "environment": {
+        "ALCHEMY_PACKAGE_ROOT": "/home/hc3/alchemy-autobuild/staging/run-y02ykawk",
+        "ALCHEMY_REPO_ROOT": "/home/hc3/alchemy-autobuild/repo",
+        "PATH": "/opt/oorexx-5.3.0-beta-17d0d8c/bin:/usr/local/sbin:/usr/local/bin:/usr/sbin:/usr/bin",
+        "REXX_PATH": "/home/hc3/alchemy-autobuild/staging/run-y02ykawk/src:/home/hc3/alchemy-autobuild/staging/run-y02ykawk/tests:/home/hc3/alchemy-autobuild/repo/packages/oorexx_rasenfalcon_auth_roles_v0.1-dev2/src:/home/hc3/alchemy-autobuild/repo/packages/alchemy_secured_dispatch_v0.1-dev6/src:/home/hc3/alchemy-autobuild/repo/packages/oorexx_access_roles_v0.1-dev3/src:/home/hc3/alchemy-autobuild/repo/packages/oorexx_memory_fabric_xtp_candidate11/vendor/storage-zoning:/home/hc3/alchemy-autobuild/repo/packages/oorexx_access_permissions_v0.2/src:/home/hc3/alchemy-autobuild/repo/packages/alchemy_objects_v0.8/src:/home/hc3/alchemy-autobuild/repo/packages/oorexx_crypto_v0.8.7/src:/home/hc3/alchemy-autobuild/repo/packages/runtime_reference_v0.4/src:/home/hc3/alchemy-autobuild/repo/packages/oorexx_foreign_runtime_v0.22.6/rexx:/home/hc3/alchemy-autobuild/repo/packages/institutional_policy_v0.8/src:/home/hc3/alchemy-autobuild/repo/packages/security_effect_v0.14/src:/home/hc3/alchemy-autobuild/repo/packages/wire_ui_server_v0.17/src:/home/hc3/alchemy-autobuild/repo/packages/oorexx_ldap_identity_v0.1-dev9/src:/home/hc3/alchemy-autobuild/repo/packages/oorexx_ldap_identity_v0.1-dev9:/home/hc3/alchemy-autobuild/repo/packages/oorexx_secret_broker_v0.2/src:/home/hc3/alchemy-autobuild/repo/packages/oorexx_socket_provider/src:/home/hc3/alchemy-autobuild/repo/packages/oorexx_api_client_v0.4.1/src:/home/hc3/alchemy-autobuild/repo/packages/oorexx_instrumentation_mesh/src:/home/hc3/alchemy-autobuild/repo/packages/oorexx_logging_v0.7/src:/home/hc3/alchemy-autobuild/repo/packages/oorexx_storage_fabric/src:/home/hc3/alchemy-autobuild/repo/packages/oorexx_storage_fabric:/home/hc3/alchemy-autobuild/repo/packages/nosqlserver_v0.92-dev1/src:/home/hc3/alchemy-autobuild/repo/packages/oorexx_smtp_secure_stack_v0.1-dev9/src:/home/hc3/alchemy-autobuild/repo/packages/oorexx_smtp_secure_stack_v0.1-dev9"
+      },
+      "name": "mail_service_smoke",
+      "returncode": 0,
+      "started_at": "2026-12-23T14:43:15.176Z",
+      "status": "PASS",
+      "stderr_path": "autobuild/results/20261223T144304Z-69b56ba760c4-1b85a5a7/logs/09-mail_service_smoke.stderr.txt",
+      "stdout_path": "autobuild/results/20261223T144304Z-69b56ba760c4-1b85a5a7/logs/09-mail_service_smoke.stdout.txt",
+      "timed_out": false
+    }
+  ]
+}

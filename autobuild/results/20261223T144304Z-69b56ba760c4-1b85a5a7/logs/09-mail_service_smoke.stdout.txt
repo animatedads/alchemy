@@ -1,0 +1,48 @@
+PASS no users file: exit 78
+PASS the users file holds hashes only
+PASS IMAP4rev1 and IDLE are offered IMAP4rev1 ID IDLE NAMESPACE UIDPLUS UNSELECT X-OOREXX-SERVER-CORE X-OOREXX-SERVER-MESSAGE
+PASS INBOX: the signed mail, byte for byte
+PASS INBOX holds the signed mail only
+PASS INBOX-UNSIGNED: the other mail, byte for byte, and its size
+PASS each part fetched by its number is what Python's mail parser finds ['1.1', '1.2', '2']
+PASS BODYSTRUCTURE
+PASS ENVELOPE
+PASS PEEK does not mark a mail as read
+PASS SEARCH, also in encoded text
+PASS SEARCH with a UTF-8 literal
+PASS no command of a client puts a mail into INBOX
+PASS the other user sees the other user's mail only
+PASS a read-only user cannot change a flag
+PASS FETCH and SEARCH go on when new mail has come
+PASS STORE too
+PASS NOOP tells of the new mail
+PASS the other session learns of the flag b'1 (FLAGS (\\Flagged) UID 1)'
+PASS IDLE: new mail is told without a question * 3 EXISTS after 5.1 s
+PASS IDLE ends with DONE
+PASS EXPUNGE
+PASS message numbers move up, UIDs do not
+PASS after kill -9 and a restart: flags, UIDs and the removed mail as before [b'1 (UID 1 FLAGS (\\Flagged))', b'2 (UID 3 FLAGS ())']
+PASS nothing before login
+PASS three wrong passwords: refused, and the connection is closed
+PASS login with literals
+PASS malformed commands are answered BAD and the session goes on 6
+PASS an oversized literal ends the session
+PASS login while 20 clients say nothing and 5 stop before login 0.1 s
+PASS 10 clients at once 5.0 s
+PASS curl reads the signed mail
+     1000 mails delivered in 2.9 s
+PASS SELECT with 1000 mails 0.1 s
+PASS FETCH 1:* (UID FLAGS) 0.2 s
+PASS all of them
+PASS FETCH 1:* headers 0.2 s
+PASS SEARCH SUBJECT 0.1 s
+PASS and finds them
+PASS FETCH 1:* whole mails 0.4 s
+PASS all the bytes
+     IMAP service memory: 83 MB at most
+PASS idle: 0 ticks of CPU in 3 s
+PASS no address and no password in the log (20 logins)
+PASS a changed users file: exit 75, to start again
+PASS a lost mailbox state: exit 78, not a new numbering
+PASS a bad line in the users file: exit 78
+service_smoke: PASS
