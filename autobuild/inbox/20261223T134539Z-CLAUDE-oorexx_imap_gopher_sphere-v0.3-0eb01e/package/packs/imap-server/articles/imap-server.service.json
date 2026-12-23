@@ -1,0 +1,38 @@
+{
+  "kind": "article",
+  "id": "imap-server.service",
+  "sphere": "imap-server",
+  "version": "0.3",
+  "section": "transport",
+  "title": "The IMAP service: configuration, users, exits (dev20)",
+  "authority": "architecture Tom Dyer; code to dev19 ChatGPT, dev20 Claude (Opus 5.6)",
+  "summary": "bin/rasenfalcon_imap_service.rex serves the mail that the SMTP gateway stored, over implicit TLS, to ordinary mail programs (mbsync, mutt, curl, fetchmail and Python imaplib were used). Environment variables RF_IMAP_* only; the head of the program lists them. Users are lines ADDRESS rw|ro HASH in a file of the operator; bin/imap_user.rex makes a password, shows it once and adds the line. It runs beside the gateway in one MI: services/mail.service of rexxos_node_deploy dev43.",
+  "invariants": [
+    "Exit 78: configuration wrong, or a mailbox state is lost (it never makes a new numbering for a mailbox it has served); 75: the users file changed, start again; 70: a fault",
+    "INBOX is signed mail and INBOX-UNSIGNED untrusted mail; the gateway decided; APPEND, COPY and MOVE into them are refused",
+    "Every command passes RF authentication, access roles, secured dispatch and zones; the country of the reader is not known and not claimed",
+    "IMAP4rev1, IDLE, UIDPLUS, NAMESPACE, ID, UNSELECT; no folders of a user's own: CREATE is refused",
+    "New mail does not make FETCH, SEARCH or STORE fail; the client hears of it at NOOP or in IDLE",
+    "A session holds the mailbox as it last told its client; changes are made on the current state and merged",
+    "The IMAP process reads mail files directly and never writes the gateway's store",
+    "At most 64 clients; 15 s for TLS, 60 s to log in, 30 minutes of silence after",
+    "Needs libffi in an MI"
+  ],
+  "implementation": [
+    "packages/oorexx_imap_v0.1-dev20/bin/rasenfalcon_imap_service.rex",
+    "packages/oorexx_imap_v0.1-dev20/src/ImapMailService.cls",
+    "packages/oorexx_imap_v0.1-dev20/src/ImapMime.cls",
+    "packages/oorexx_imap_v0.1-dev20/src/ImapFetch.cls",
+    "packages/oorexx_imap_v0.1-dev20/src/ImapRFImapsListener.cls",
+    "packages/oorexx_imap_v0.1-dev20/src/ImapSmtpWritableProvider.cls",
+    "packages/oorexx_imap_v0.1-dev20/tests/service_smoke.sh",
+    "packages/oorexx_smtp_secure_stack_v0.1-dev8.4/src/SmtpDurableDelivery.cls"
+  ],
+  "provenance": [
+    {
+      "artifact": "animatedads/alchemy",
+      "member": "autobuild/receipts/20261223T131340Z-CLAUDE-oorexx_imap-v0.1-dev20-f6810e.json",
+      "claim": "dev20 accepted qualification, run 20261223T134407Z-4a2abc939567-4bc547cd"
+    }
+  ]
+}

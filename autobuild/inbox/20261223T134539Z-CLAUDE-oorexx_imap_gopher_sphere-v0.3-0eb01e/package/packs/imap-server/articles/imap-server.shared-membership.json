@@ -1,0 +1,47 @@
+{
+  "kind": "article",
+  "id": "imap-server.shared-membership",
+  "sphere": "imap-server",
+  "version": "0.3",
+  "title": "Shared SMTP store, persistent flags and expunge",
+  "authority": "implementation-contract",
+  "section": "storage",
+  "summary": "SMTP dev7.7 remains the sole RFC822 object and delivery authority. Dev19 retains dev18's metadata-only durable IMAP lifecycle projection and refreshes the native crypto dependency.",
+  "invariants": [
+    "Delivery-managed INBOX and INBOX-UNSIGNED retain SMTP verified-signature versus unsigned/invalid classification. APPEND, COPY or MOVE must never promote into those inboxes.",
+    "ImapSmtpWritableFactory takes an exact trusted principal-to-recipient Table and authoritative StorageFabricSmtpStore. The private metadata root, native POSIX bridge and generation are host configuration. Provision each mailbox explicitly once.",
+    "Immutable SMTP object IDs remain in delivery order; deduplicated ordinal is UID. Checkpoint stores only IDs, flags and tombstones; no new RFC822 body, no second delivery journal. Expunge hides membership but must not delete original object or delivery receipt.",
+    "UIDNEXT never reuses tombstoned UIDs. Reject truncated or reordered source prefix. Restore/rebuild requires new UIDVALIDITY and closure of sessions. Missing or corrupt checkpoint fails closed, no silent reprovision.",
+    "Native flock + revision CAS reject contention and stale selected snapshots; mode 0600 temp, exact readback, native SHA256 checksum, fsync file, atomic rename, fsync directory. Checksum is not a signature; keep the directory private and zoned. Uncertain post-rename failure requires refresh.",
+    "All consumers of live mailbox state must use the same writable projection after opt-in. Original SMTP membership count represents delivery receipts, not visible IMAP count.",
+    "No physical message garbage collection, ordinary folder APPEND/COPY/MOVE/subscription, indexed large mailbox or distributed catalogue coherence claimed."
+  ],
+  "implementation": [
+    "packages/oorexx_imap_v0.1-dev19/src/ImapSmtpMembershipState.cls",
+    "packages/oorexx_imap_v0.1-dev19/src/ImapSmtpWritableProvider.cls",
+    "packages/oorexx_imap_v0.1-dev19/tests/test_smtp_writable_provider.rex",
+    "packages/oorexx_smtp_secure_stack_v0.1-dev7.7/src/SmtpDurableDelivery.cls"
+  ],
+  "provenance": [
+    {
+      "artifact": "animatedads/alchemy",
+      "member": "autobuild/receipts/20261207T222600Z-CHATGPT-imap-dev18-durable-membership.json",
+      "claim": "Dev18 independent source qualification"
+    },
+    {
+      "artifact": "animatedads/alchemy",
+      "member": "autobuild/receipts/20261219T234042Z-CHATGPT-imap-dev19-crypto087.json",
+      "claim": "Dev19 accepted Crypto 0.8.7 IMAP qualification"
+    },
+    {
+      "artifact": "animatedads/alchemy",
+      "member": "autobuild/results/20261219T234545Z-b9d0b21b9e69-294d00be/result.json",
+      "claim": "All eight mandatory IMAP suites PASS; native auth and writable wire crypto evidence recorded"
+    },
+    {
+      "artifact": "animatedads/alchemy",
+      "member": "autobuild/receipts/20261223T131340Z-CLAUDE-oorexx_imap-v0.1-dev20-f6810e.json",
+      "claim": "dev20 accepted qualification, run 20261223T134407Z-4a2abc939567-4bc547cd"
+    }
+  ]
+}

@@ -1,0 +1,66 @@
+{
+  "kind": "article",
+  "id": "imap-server.qualification",
+  "sphere": "imap-server",
+  "version": "0.3",
+  "title": "Current qualification and release continuity",
+  "authority": "qualification",
+  "section": "qualification",
+  "summary": "Current: IMAP v0.1-dev20, Autobuild PASS 20261223T134407Z-4a2abc939567-4bc547cd, nine suites; also in a booted MI with the SMTP gateway, 52 checks on 9p and 52 on virtiofs (rexxos_node_deploy dev43). Not installed on a node. Before it: Autobuild-accepted IMAP v0.1-dev19 requalifies the dev18 server and authentication path against accepted Crypto 0.8.7 and Foreign Runtime 0.22.6.",
+  "invariants": [
+    "dev20 measured: 1000 mails listed in 0.3 s on the build host; in an MI without KVM 200 mails open in about 7 s and ten clients at once take about 67 s together.",
+    "Eight mandatory suites PASS: core, RF auth native, crypto failure controls, estate adapters, SMTP shared-store restart, native IMAPS read-only, writable metadata restart and native IMAPS mutation.",
+    "Native auth suite reports 346 completed operations and zero failures; native writable IMAPS wire reports 441 completed operations and zero failures, each after ten startup known-answer operations.",
+    "Crypto 0.8.7 uses the accepted Foreign Runtime 0.22.6 OpenSSL bridges; provider absence/failure remains fail-closed.",
+    "No production service installed or activated. Remaining work: durable ordinary-folder membership and COPY/MOVE, TLS IDLE decrypted readiness, indexed mailbox state, bounded streaming and real concurrent deployment qualification."
+  ],
+  "implementation": [
+    "packages/oorexx_imap_v0.1-dev20/README.md",
+    "packages/oorexx_imap_v0.1-dev19/README.md",
+    "packages/oorexx_imap_v0.1-dev19/integration.json",
+    "packages/oorexx_imap_v0.1-dev19/DEPENDENCIES.md",
+    "packages/oorexx_imap_v0.1-dev19/KNOWN_GAPS.md"
+  ],
+  "provenance": [
+    {
+      "artifact": "animatedads/alchemy",
+      "member": "autobuild/receipts/20261223T131340Z-CLAUDE-oorexx_imap-v0.1-dev20-f6810e.json",
+      "claim": "dev20 accepted qualification, run 20261223T134407Z-4a2abc939567-4bc547cd"
+    },
+    {
+      "artifact": "animatedads/alchemy",
+      "member": "autobuild/receipts/20261207T222600Z-CHATGPT-imap-dev18-durable-membership.json",
+      "claim": "Dev18 independent source qualification"
+    },
+    {
+      "artifact": "animatedads/alchemy",
+      "member": "autobuild/results/20261207T222913Z-46245f38fdf0-3d69588e/result.json",
+      "claim": "All eight independent suites passed"
+    },
+    {
+      "artifact": "animatedads/alchemy",
+      "member": "autobuild/receipts/20261219T234042Z-CHATGPT-imap-dev19-crypto087.json",
+      "claim": "Dev19 accepted Crypto 0.8.7 IMAP qualification"
+    },
+    {
+      "artifact": "animatedads/alchemy",
+      "member": "autobuild/results/20261219T234545Z-b9d0b21b9e69-294d00be/result.json",
+      "claim": "All eight mandatory IMAP suites PASS; native auth and writable wire crypto evidence recorded"
+    }
+  ],
+  "qualification": {
+    "source_status": "Autobuild-accepted dev19",
+    "production_status": "SOURCE_READY_NOT_INSTALLED",
+    "autobuilder": "PASS",
+    "runtime": "ooRexx 5.3.0 (Autobuilder estate runtime)",
+    "crypto": "oorexx_crypto 0.8.7",
+    "foreign_runtime": "oorexx_foreign_runtime 0.22.6",
+    "mandatory_suites": 8,
+    "independent_elapsed_ms": 14056.447,
+    "startup_known_answer_operations": 10,
+    "auth_native_operations": 346,
+    "auth_native_failures": 0,
+    "writable_wire_native_operations": 441,
+    "writable_wire_native_failures": 0
+  }
+}
