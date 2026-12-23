@@ -1,0 +1,241 @@
+/* RulesMake.cls -- an endpoint as the customer describes it (parameters, what
+ *  comes back, groups of rules, regions, questions) to one declaration that
+ *  the check and the decision run.
+ *  Architecture: Tom Dyer. Code: Claude (Opus 5.6), 2026-12-23. */
+::options digits 34
+::requires "RulesBook.cls"
+::requires "RulesQuestions.cls"
+::requires "RulesGateway.cls"
+::requires "RulesEndpoint.cls"
+
+::class RulesMake public
+::constant module_version "0.1-dev3"
+::constant module_lastChanged "2026-12-23"
+::constant known "endpoint title parameters returns groups regions questions lookups derived otherwise gateway"
+::attribute questions get        /* name -> RulesQuestion */
+::attribute problems get
+::attribute meta get             /* compiled rule id -> what the customer calls it */
+::attribute entries get          /* group -> the entry that was used */
+::attribute required get
+::attribute leaves get
+::method init
+  expose book questions problems meta entries required leaves areas place
+  use strict arg book
+  questions = .directory~new; problems = .array~new; meta = .directory~new; entries = .directory~new; required = .array~new; leaves = .array~new; areas = .directory~new; place = ""
+
+::method wrong private
+  expose problems
+  use strict arg code, rule, why
+  problems~append(.RulesEndpoint~finding("ERROR", code, rule, why))
+
+/* the shape of a definition, before its groups are looked at */
+::method problem class
+  use strict arg d
+  if \d~isA(.Directory) then return "an endpoint is a JSON object"
+  do k over d~allIndexes; if wordpos(k, self~known) = 0 then return "a property that is not known:" k "(known:" self~known || ")"; end
+  if d["endpoint"] == .nil then return "an endpoint needs a name"
+  if \.RulesBook~goodName(d["endpoint"]~string) then return "an endpoint name has 1 to 60 letters, digits, . _ or -"
+  do k over .array~of("parameters", "returns", "groups", "questions", "derived"); if d[k] \== .nil then if \d[k]~isA(.Array) then return k "is a list"; end
+  if d["groups"] == .nil then return "an endpoint needs groups: the groups of rules that it uses"
+  if d["groups"]~items = 0 then return "groups is empty"
+  if d["gateway"] \== .nil then return .RulesGateway~problem(d)
+  return ""
+
+/* branch: use this branch of each group that has it. Answers the declaration
+   as text. Look at problems. */
+::method run
+  expose book questions problems meta entries required leaves areas place types known_ fields
+  use strict arg d, version, branch = ""
+  out = .directory~new; out["endpoint"] = d["endpoint"]; out["version"] = version~string; if d["title"] \== .nil then out["title"] = d["title"]
+  if d["otherwise"] \== .nil then out["otherwise"] = d["otherwise"]
+  self~regions(d["regions"]); fields = .array~new; types = .directory~new
+  known_ = .directory~new; if d["lookups"] \== .nil then do; if d["lookups"]~isA(.Directory) then known_ = d["lookups"]; else self~wrong("LOOKUP", "", "lookups is an object: name to where the answer comes from"); end
+  if d["parameters"] \== .nil then do p over d["parameters"]
+    if \p~isA(.Directory) then do; self~wrong("PARAMETER", "", "a parameter is not an object"); iterate; end
+    f = p~copy; f~remove("required"); if p["name"] == .nil then do; self~wrong("PARAMETER", "", "a parameter has no name"); iterate; end
+    n = p["name"]~string; if p["required"] \== .nil then if p["required"]~string == 1 then required~append(n)
+    if n == place & f["values"] == .nil then f["values"] = leaves~copy
+    fields~append(f); types[n] = f
+  end
+  if place \== "" then if \types~hasIndex(place) then self~wrong("REGIONS", "", "regions names a parameter that is not there:" place)
+  if d["questions"] \== .nil then do x over d["questions"]
+    q = .RulesQuestion~new(x); if q~problem \== "" then do; self~wrong("QUESTION", "", q~problem); iterate; end
+    do s over q~sends; if \types~hasIndex(s) then self~wrong("QUESTION", "", q~name "sends a parameter that is not there:" s); end
+    questions[q~name] = q; fields~append(q~field); types[q~name] = q~field
+  end
+  out["fields"] = fields
+  if d["returns"] == .nil then do
+    o = .directory~new; o["name"] = "permitted"; o["type"] = "STRING"; o["values"] = .array~of("no", "refer", "yes"); o["combine"] = "SEVEREST"; out["outputs"] = .array~of(o)
+  end
+  else do; out["outputs"] = .array~new; do o over d["returns"]; if o~isA(.Directory) then if o["combine"] == .nil then do; o = o~copy; o["combine"] = "LATEST"; end; out["outputs"]~append(o); end; end
+  outTypes = .directory~new; do o over out["outputs"]; if o~isA(.Directory) then if o["name"] \== .nil then outTypes[o["name"]~string] = o; end
+  derived = .array~new; helper = .directory~new; if d["derived"] \== .nil then do x over d["derived"]; if x~isA(.Directory) then do; derived~append(x~copy); if x["rule"] \== .nil then helper[x["rule"]~string] = .array~new; if x["name"] \== .nil then types[x["name"]~string] = x; end; end
+  rules = .array~new; from = .directory~new
+  do g over d["groups"]
+    when_ = .nil; b_ = ""; name = g
+    if g~isA(.Directory) then do; name = g["group"]; when_ = g["applies"]; if g["branch"] \== .nil then b_ = g["branch"]~string; end
+    if name == .nil then do; self~wrong("GROUP", "", "a group has no name"); iterate; end
+    name = name~string; w = book~group(name)
+    if w == .nil then do; self~wrong("GROUP", "", "no group" name || ": put a rule in it first"); iterate; end
+    if branch \== "" then if w["branches"]~hasIndex(branch) then b_ = branch
+    e = book~head(name, b_); if .RulesBook~isError(e) then do; self~wrong("GROUP", "", e["detail"]); iterate; end
+    x = .directory~new; x["entry"] = e["entry"]; x["digest"] = e["digest"]; x["branch"] = e["branch"]; if b_ \== "" then x["branch"] = b_; entries[name] = x
+    t = book~timeline(name, e["state"]); if .RulesBook~isError(t) then do; self~wrong("GROUP", "", t["detail"]); iterate; end
+    do y over t
+      id = y[1] || ".r" || y[2]
+      if from~hasIndex(y[1]) then if from[y[1]] \== name then do; self~wrong("RULE_ID", y[1], "the groups" from[y[1]] "and" name "both have a rule" y[1]); iterate; end
+      from[y[1]] = name; r = self~rule(id, y, when_, outTypes); if r == .nil then iterate
+      rules~append(r); if helper~hasIndex(y[1]) then helper[y[1]]~append(id)
+      m = .directory~new; m["rule"] = y[1]; m["revision"] = .RulesSay~num(y[2]); m["group"] = name; m["from"] = self~day(y[4]); m["until"] = self~day(y[5])
+      do k over .array~of("title", "source", "owner", "regions", "exceptRegions"); if y[3]["rule"][k] \== .nil then m[k] = y[3]["rule"][k]; end
+      if y[3]["rule"]["rule"] \== .nil then m["sentence"] = y[3]["rule"]["rule"]
+      meta[id] = m
+    end
+  end
+  do x over derived
+    if x["rule"] == .nil then iterate
+    ids = helper[x["rule"]~string]
+    if ids~items = 1 then do; x["rule"] = ids[1]; if x["output"] == .nil then do r over rules; if r["id"]~string == ids[1] then if r["output"] == .nil then r["output"] = ""; end; end
+    else if ids~items = 0 then self~wrong("DERIVED", "", "no rule" x["rule"]~string "in these groups")
+    else self~wrong("DERIVED", x["rule"]~string, "a rule that other rules read can have one revision in force over time, and this has" ids~items || ": give the new text a rule id and a derived name of its own")
+  end
+  if derived~items > 0 then out["derived"] = derived
+  out["rules"] = rules
+  return .RulesSay~json(out)
+
+::method day private
+  use strict arg s
+  if s == "" then return ""
+  return .RulesField~pretty("DATE", s)
+
+/* regions: parameter, and areas: a name to the places or areas in it */
+::method regions private
+  expose leaves areas place
+  use strict arg r
+  if r == .nil then return
+  if \r~isA(.Directory) then do; self~wrong("REGIONS", "", "regions is not an object"); return; end
+  if r["parameter"] == .nil | \r["areas"]~isA(.Directory) then do; self~wrong("REGIONS", "", "regions needs parameter and areas"); return; end
+  place = r["parameter"]~string; areas = r["areas"]
+  do a over areas~allIndexes~sort; do x over self~places(a, 0); if \leaves~hasItem(x) then leaves~append(x); end; end
+  leaves = leaves~sort
+/* the places in an area, or in the place itself */
+::method places
+  expose areas
+  use strict arg name, depth
+  out = .array~new
+  if \areas~hasIndex(name) then return .array~of(name)
+  if depth > 10 then do; self~wrong("REGIONS", "", "the area" name "contains itself"); return out; end
+  if \areas[name]~isA(.Array) then do; self~wrong("REGIONS", "", "the area" name "is not a list"); return out; end
+  do x over areas[name]; do y over self~places(x~string, depth + 1); if \out~hasItem(y) then out~append(y); end; end
+  return out
+
+/* one revision of a rule as the declaration carries it */
+::method rule private
+  expose leaves areas place types
+  use strict arg id, y, group, outTypes
+  s = y[3]["rule"]; r = .directory~new; r["id"] = id
+  do k over .array~of("language", "version", "definition", "output", "priority", "mandatory", "map"); if s[k] \== .nil then r[k] = s[k]; end
+  if y[4] \== "" then r["from"] = self~day(y[4])
+  if y[5] \== "" then r["until"] = self~day(y[5])
+  if y[4] \== "" & y[5] \== "" then if y[4] > y[5] then return .nil
+  scope = .directory~new
+  do src over .array~of(s["applies"], group)
+    if src == .nil then iterate
+    if \src~isA(.Directory) then do; self~wrong("SCOPE", id, "applies is an object: parameter to test"); iterate; end
+    do f over src~allIndexes; if \scope~hasIndex(f) then scope[f] = .array~new; scope[f]~append(self~test(f, src[f])); end
+  end
+  if s["regions"] \== .nil | s["exceptRegions"] \== .nil then do
+    if place == "" then do; self~wrong("REGIONS", id, "the rule has regions and the endpoint has none"); return .nil; end
+    in_ = leaves; if s["regions"] \== .nil then in_ = self~area(id, s["regions"])
+    not_ = .array~new; if s["exceptRegions"] \== .nil then not_ = self~area(id, s["exceptRegions"])
+    a = .array~new; do x over in_; if \not_~hasItem(x) then a~append('"' || x || '"'); end
+    if a~items = 0 then do; self~wrong("REGIONS", id, "no place is left for the rule"); return .nil; end
+    if \scope~hasIndex(place) then scope[place] = .array~new
+    if a~items < leaves~items then scope[place]~append(a~makeString("L", ", "))
+    if scope[place]~items = 0 then scope~remove(place)
+  end
+  if scope~items > 0 then r["applies"] = scope
+  if s["rule"] \== .nil then return self~sentence(id, r, s["rule"]~string, outTypes)
+  if s["then"] \== .nil then do
+    head = .array~new; row = .array~new; back = .array~new; vals = .array~new
+    if s["when"] \== .nil then do f over s["when"]~allIndexes~sort; head~append(f); row~append(self~test(f, s["when"][f])); end
+    do o over s["then"]~allIndexes~sort
+      back~append(o); v = s["then"][o]; t = "STRING"; if outTypes~hasIndex(o) then if outTypes[o]["type"] \== .nil then t = outTypes[o]["type"]~string~upper
+      if t == "STRING" & \v~isA(.RulesNumber) & \v~isA(.JSONBoolean) then vals~append('"' || v~string || '"'); else vals~append(.RulesSay~json(v)~strip("B", '"'))
+    end
+    nl = "0A"x; r["language"] = "DECISION-TABLE"; r["definition"] = head~makeString("L", " | ") "||" back~makeString("L", " | ") || nl || row~makeString("L", " | ") "||" vals~makeString("L", " | ")
+  end
+  return r
+
+/* a sentence to a table; each lookup in it becomes a question */
+::method sentence private
+  expose types known_ questions fields
+  use strict arg id, r, text, outTypes
+  p = .RulesPlain~new(text); if p~problem \== "" then do; self~wrong("SENTENCE", id, "character" p~start || ":" p~problem); return .nil; end
+  do f over p~lookups~allIndexes~sort
+    if types~hasIndex(f) then iterate
+    l = p~lookups[f]; k = known_[l[1]]
+    if k == .nil then do; self~wrong("LOOKUP", id, "the endpoint does not say where" l[1] || "( ) comes from: declare it in lookups"); return .nil; end
+    if \k~isA(.Directory) then do; self~wrong("LOOKUP", id, "lookups:" l[1] "is not an object"); return .nil; end
+    if \k["gives"]~isA(.Directory) then do; self~wrong("LOOKUP", id, "lookups:" l[1] "needs gives: property to answer"); return .nil; end
+    g = k["gives"][l[3]]; if g == .nil then do; self~wrong("LOOKUP", id, l[1] "does not give" l[3] "(it gives" k["gives"]~allIndexes~sort~makeString("L", ", ") || ")"); return .nil; end
+    if \g~isA(.Directory) then do; self~wrong("LOOKUP", id, "lookups:" l[1] l[3] "is not an object"); return .nil; end
+    d = g~copy; d["name"] = f; if k["from"] \== .nil then d["from"] = k["from"]; if k["sends"] \== .nil then d["sends"] = k["sends"]; if k["callerMayAnswer"] \== .nil then d["callerMayAnswer"] = k["callerMayAnswer"]
+    if d["ask"] == .nil then d["ask"] = "What is the" l[3] "of the" l[1] '"' || l[2] || '"?'
+    q = .RulesQuestion~new(d, l); if q~problem \== "" then do; self~wrong("LOOKUP", id, q~problem); return .nil; end
+    questions[f] = q; fields~append(q~field); types[f] = q~field
+  end
+  head = .array~new; count = .directory~new; lines = .array~new
+  do row over p~rows                                       /* a column for each time a field is tested in one row */
+    n = .directory~new; do t over row; if n~hasIndex(t[1]) then n[t[1]] = n[t[1]] + 1; else n[t[1]] = 1; end
+    do f over n~allIndexes; if \count~hasIndex(f) then count[f] = n[f]; else count[f] = max(count[f], n[f]); end
+  end
+  do f over count~allIndexes~sort
+    if \types~hasIndex(f) then do; self~wrong("UNKNOWN_FIELD", id, "not a parameter:" f); return .nil; end
+    do count[f]; head~append(f); end
+  end
+  back = p~results~allIndexes~sort; vals = .array~new
+  do o over back; v = p~results[o]; if v[2] == "TEXT" | v[2] == "NAME" & (v[1] \== "true" & v[1] \== "false" | self~isText(outTypes, o)) then vals~append('"' || v[1] || '"'); else vals~append(v[1]); end
+  do row over p~rows
+    cells = .array~new; seen = .directory~new
+    do f over head
+      if seen~hasIndex(f) then seen[f] = seen[f] + 1; else seen[f] = 1
+      i = 0; c = "-"
+      do t over row; if t[1] \== f then iterate; i = i + 1; if i \= seen[f] then iterate
+        v = t[3]; if t[4] == "TEXT" | t[4] == "NAME" & self~isText(types, f) & \types~hasIndex(v) then v = '"' || v || '"'
+        c = t[2] v
+      end
+      cells~append(c)
+    end
+    lines~append(cells~makeString("L", " | ") "||" vals~makeString("L", " | "))
+  end
+  r["language"] = "DECISION-TABLE"; r["definition"] = "policy ANY" || "0A"x || head~makeString("L", " | ") "||" back~makeString("L", " | ") || "0A"x || lines~makeString("L", "0A"x)
+  return r
+::method isText private
+  use strict arg where_, name
+  if \where_~hasIndex(name) then return .false
+  if where_[name]["type"] == .nil then return .false
+  return where_[name]["type"]~string~upper == "STRING"
+
+::method area private
+  expose leaves areas
+  use strict arg id, list
+  out = .array~new
+  do x over list
+    n = x~string; if \areas~hasIndex(n) & \leaves~hasItem(n) then do; self~wrong("REGIONS", id, "a region that the endpoint does not know:" n); iterate; end
+    do y over self~places(n, 0); if \out~hasItem(y) then out~append(y); end
+  end
+  return out
+
+/* a test as people write it, to the text of a cell: a list of values, a bare
+   value, or a test already */
+::method test private
+  expose types
+  use strict arg f, v
+  if v == .nil then return "-"
+  text = .false; if types~hasIndex(f) then if types[f]["type"] \== .nil then text = types[f]["type"]~string~upper == "STRING"
+  if v~isA(.Array) then do; a = .array~new; do x over v; if text then a~append('"' || x~string || '"'); else a~append(.RulesSay~json(x)~strip("B", '"')); end; return a~makeString("L", ", "); end
+  if v~isA(.JSONBoolean) | v~isA(.RulesNumber) then return .RulesSay~json(v)
+  s = v~string
+  if text & s \== "-" & s~left(4) \== "not(" & pos(s~left(1), '"<>=!') = 0 & \(pos(s~left(1), "[(") > 0 & s~pos("..") > 0) & s \== "" then return '"' || s || '"'
+  return s
