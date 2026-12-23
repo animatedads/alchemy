@@ -1,0 +1,56 @@
+{
+ "id": "ct.keepout",
+ "kind": "article",
+ "sphere": "cornerman-teach",
+ "section": "use",
+ "version": "0.12",
+ "title": "\"Never go here\" for a folder: client 0.1-dev10, corrected in 0.1-dev11 and 0.1-dev12 (21 Dec 2026)",
+ "authority": "architecture Tom Dyer (\"continue work\", 21 Dec 2026 21:05); coding Claude (Opus 5.5); written by Claude (Opus 5.5), lane cornerman-teach",
+ "summary": "In Tom's recording of 21 Dec he said 'this directory you should never go into'; dev9 kept that only as a note. dev10 (Autobuild PASS, ...-449a05; unit 145 PASS including AV01-AV04 with a real bash; live browser 28 PASS) makes it a rule: an AVOID step with the folder's path, rule NEVER_ENTER and class NEVER. Three ways to make one in Teach Terminal: the 'Never go here' button (with no path, the folder the terminal is in, which the panel now shows); the spoken command 'never do this here' (in a terminal, here is the current folder; before dev10 it was only a mark); and an offer when speech sounds like a keep-out rule, added only when the user presses Add the rule. The recorder knows the shell's folder at every prompt, recording or not. Said twice, one rule. A lesson that is only a keep-out rule is saved. In the Library it reads 'Never go into <folder>' and its class cannot be changed. Also: the teach window's page set-up no longer fails when a page paused at start does not answer its first command (seen in headless runs at Emulation.setUserAgentOverride or Runtime.addBinding): the first try waits 5 s (15 s for Flatpak), the page is released and set up once more. Server side the same day: oorexx_cornerman_teach 0.1-dev3 also passes unchanged in Cornerman core v0.1-dev24 (9 of 9, run locally). CORRECTION (dev11, dev12, Claude (Opus 5.6)): a dev10 lesson with a keep-out rule still taught the commands run in that folder and carried their output. From dev11, commands that ran in the folder, moved into it or named it are not saved, nor is output that mentions it, and a lesson that breaks its own rule cannot be approved, exported or synced (KEEP_OUT_BROKEN). From dev12, 'Take them out' makes a new lesson without those steps and deletes the old one with its capture, versions and queue entry. A command now records the folder it was run from (cwd) and, if it moved, where it ended (cwdAfter); before dev11 cwd was where it ended. Not seen: a folder reached through a link, an alias, a script or a variable other than HOME. CREDIT: server dev3, client dev10 and sphere v0.8 and v0.9 (evening of 21 Dec 2026) are credited to Claude (Opus 5.5). The session's own notice named Claude (Fable 5.2) by the end of that work; when it changed is not known. Treat the coder of those four as Claude, Opus 5.5 or Fable 5.2, not established.",
+ "invariants": [
+  "Speech alone never makes a rule: the spoken command or the user’s click does.",
+  "A keep-out rule is always class NEVER.",
+  "A lesson never teaches the way into a folder it says never to enter."
+ ],
+ "provenance": [
+  {
+   "artifact": "autobuild/receipts/20261221T212723Z-CLAUDE-cornerman_teach_client-v0.1-dev10-449a05.json",
+   "sha256": "a802c0ab46c95081dc8f9a1fa1e72271fe5c905997d914d492fb01c3b777d212"
+  },
+  {
+   "artifact": "packages/cornerman_teach_client_v0.1-dev10/README.md",
+   "sha256": "c3d174a87d9dc41d42d4967163e6c3ab7b3012c8f82dc83c2bed24195a28072d"
+  },
+  {
+   "artifact": "packages/cornerman_teach_client_v0.1-dev10/QUALIFICATION.md",
+   "sha256": "4e998d18884ae1c54a549db4b28f6352e28eba45bf8d3686494a01afcf29cf8d"
+  },
+  {
+   "artifact": "packages/cornerman_teach_client_v0.1-dev10/src/main/java/org/rasenfalcon/cornerman/teach/TerminalSession.java",
+   "sha256": "23fd1d2b6834e0178d8f9d5ebc6267b37bf9ad8cdbc6e55df222efdabd3b0391"
+  },
+  {
+   "artifact": "packages/cornerman_teach_client_v0.1-dev10/src/main/java/org/rasenfalcon/cornerman/teach/TeachWindow.java",
+   "sha256": "a2fe4f5b6a62c7ae76a9070d2cfc800c7d46d9f8f30e4ac1763b4838d089777d"
+  },
+  {
+   "artifact": "packages/cornerman_teach_client_v0.1-dev10/src/test/java/org/rasenfalcon/cornerman/teach/TeachTests.java",
+   "sha256": "68a115fabfcf255aa1336fb77ebb97bb3d1c05786e65047a1a3f5fa9ce83b7c7"
+  },
+  {
+   "artifact": "packages/cornerman_teach_client_v0.1-dev13/src/main/java/org/rasenfalcon/cornerman/teach/KeepOut.java",
+   "sha256": "8bc34fed10e691aa0328df16ff412ac2654f14305729eecd80691c6dd7c2c230"
+  },
+  {
+   "artifact": "packages/cornerman_teach_client_v0.1-dev13/src/main/java/org/rasenfalcon/cornerman/teach/Library.java",
+   "sha256": "ab77f5baaba5eded623fc32a120c4be4c6c63ca8098db598d9d567478da6837f"
+  }
+ ],
+ "related": [
+  "ct.recording",
+  "ct.terminal",
+  "ct.speech",
+  "ct.plugin",
+  "ct.notes"
+ ]
+}
