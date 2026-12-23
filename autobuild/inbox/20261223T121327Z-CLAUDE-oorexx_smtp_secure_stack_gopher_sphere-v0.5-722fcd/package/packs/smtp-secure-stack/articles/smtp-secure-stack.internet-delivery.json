@@ -1,0 +1,67 @@
+{
+  "kind": "article",
+  "id": "smtp-secure-stack.internet-delivery",
+  "version": "0.3",
+  "sphere": "smtp-secure-stack",
+  "title": "Autobuild-accepted Internet SMTP relay and crypto profile",
+  "summary": "Dev7.9 is accepted with trusted DNS provider/port injection and mixed held/deferred retry fix. Dev6 grid demo proves the existing estate Socket Provider route with native TLS, CMS and DKIM header capture; no public deployment.",
+  "authority": "implementation-contract",
+  "invariants": [
+    "Historical dev7.7–7.9 P21/ooSockets interpreter-specific lookup/TCP profile qualified on its named interpreter. It is not portable across estate runtimes: oosockets.cls is absent from Git and fails on r13196 (REQ-00009379/09385). Dev6 uses SmtpPlatformSocketConnector with existing SocketProvider/RxSockTcpBinding. Default stack/DNS migration still requires provider-backed IPv4/IPv6, source bind and bounded timeout evidence, not weakening egress controls.",
+    "MX priority, safe alternate MX failover, implicit MX only on valid NODATA, null MX and DNS errors handled distinctly.",
+    "Native TLS memory BIO uses explicit public CA, hostname verification, SNI, TLS >=1.2; no plaintext fallback.",
+    "Estate Crypto provider SHA-256/SipHash-128 known answers are checked at startup. Default DKIM Crypto SHA-256 plus native EVP RSA; direct EVP variant byte-identical. Native CMS/X.509 is in-process, and the estate CA remains separate.",
+    "Verified user signature plus current release authority are mandatory independently of transport DKIM.",
+    "No actual Gmail/Outlook/Yahoo acceptance, DNS/PTR/SPF/DKIM/DMARC publication, fleet queue lease fence or installation is claimed.",
+    "Public egress requires explicit GLOBAL immutable data classification, actual current DNS and MX evidence in both directions, pinned numeric connection address and original MX TLS identity.",
+    "Native local fence tested after process death; distributed lease fencing not claimed.",
+    "Dev6 independent loopback capture proves byte-identical signed message and expected DKIM header; it does not verify the DKIM cryptographic signature or graceful TLS shutdown. No real mail sent."
+  ],
+  "procedure": [
+    "Read packages/oorexx_smtp_secure_stack_v0.1-dev7.9/PUBLIC_INTERNET_DELIVERY.md, INTEGRATION.md and MI_PLACEMENT.md. Use accepted demo as consumer evidence, not a production ingress.",
+    "Provision real host/identity/key/trust config and Queue Fabric owning worker; do not expose raw service objects.",
+    "Qualify estate Socket Provider IPv4/IPv6/source binding and DNS provider on owning node, then verify DNS alignment, port 25 and controlled live peer receipt with owner authorization."
+  ],
+  "provenance": [
+    {
+      "artifact": "animatedads/alchemy",
+      "member": "packages/oorexx_smtp_secure_stack_v0.1-dev7.7/PUBLIC_INTERNET_DELIVERY.md",
+      "claim": "Release architecture and deployment gates."
+    },
+    {
+      "artifact": "animatedads/alchemy",
+      "member": "packages/oorexx_smtp_secure_stack_v0.1-dev7.7/VALIDATION_DEV7_7.txt",
+      "claim": "Local performance and qualification evidence."
+    },
+    {
+      "artifact": "animatedads/alchemy",
+      "member": "autobuild/receipts/20261207T195902Z-CHATGPT-oorexx_smtp_secure_stack-v0.1-dev7.7-e672e5.json",
+      "claim": "Independent acceptance and publication."
+    },
+    {
+      "artifact": "animatedads/alchemy",
+      "member": "packages/oorexx_smtp_secure_stack_v0.1-dev7.8/PUBLIC_INTERNET_DELIVERY.md",
+      "claim": "Current public profile and deployment-owned attestation contract."
+    },
+    {
+      "artifact": "animatedads/alchemy",
+      "member": "packages/oorexx_smtp_secure_stack_v0.1-dev7.8/VALIDATION_DEV7_8.txt",
+      "claim": "Native provider and route/queue qualification."
+    },
+    {
+      "artifact": "animatedads/alchemy",
+      "member": "autobuild/receipts/20261207T223447Z-CHATGPT-oorexx_smtp_secure_stack-v0.1-dev7.8-c66f07.json",
+      "claim": "Independent acceptance."
+    },
+    {
+      "artifact": "animatedads/alchemy",
+      "member": "autobuild/receipts/20261209T195800Z-CHATGPT-oorexx_smtp_secure_stack-v0.1-dev7.9-9e141b.json",
+      "claim": "Accepted current stack."
+    },
+    {
+      "artifact": "animatedads/alchemy",
+      "member": "autobuild/results/20261209T232110Z-bcb3fc327545-26892cf2/logs/01-smtp_grid_named_service_delivery.stdout.txt",
+      "claim": "Actual independent loopback capture through estate Socket Provider."
+    }
+  ]
+}
