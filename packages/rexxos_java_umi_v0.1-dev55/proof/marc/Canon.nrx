@@ -1,0 +1,26 @@
+/* Canon.nrx -- a JSON string as Python's json.dumps(s, ensure_ascii=True) writes it, for the contract's digests.
+   Suggested to Marc Remes; tested against Python.  Claude (Opus 5.5), 19 Dec 2026. */
+class Canon
+  method quote(s = String) static returns String
+    b = StringBuilder('"')
+    loop i = 0 to s.length() - 1
+      c = s.charAt(i)
+      n = Character.hashCode(c)          -- the UTF-16 unit; 'int c' goes through Rexx and fails
+      select
+        when c = '"'  then b.append('\\"')
+        when c = '\\' then b.append('\\\\')
+        when n = 10   then b.append('\\n')
+        when n = 13   then b.append('\\r')
+        when n = 9    then b.append('\\t')
+        when n = 8    then b.append('\\b')
+        when n = 12   then b.append('\\f')
+        when n < 32 | n > 126 then b.append(String.format('\\u%04x', [Integer.valueOf(n)]))
+        otherwise b.append(c)
+      end
+    end
+    return b.append('"').toString()
+  method main(args = String[]) static signals java.io.IOException
+    lines = java.nio.file.Files.readAllLines(java.io.File(args[0]).toPath(), java.nio.charset.StandardCharsets.UTF_8)
+    loop i = 0 to lines.size() - 1
+      say quote(String lines.get(i))
+    end
