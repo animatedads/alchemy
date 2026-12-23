@@ -1,0 +1,33 @@
+{
+  "schema": "alchemy.autobuild.integration/0.3",
+  "package": {
+    "name": "rexxos_node_deploy",
+    "version": "0.1-dev39",
+    "kind": "oorexx"
+  },
+  "working_directory": ".",
+  "tests": [
+    {
+      "name": "bundle-checksum-fake-rhel-apply-grid-plan-mi-build-jobs-and-service-mi",
+      "argv": [
+        "sh",
+        "tests/check.sh"
+      ],
+      "timeout_seconds": 900
+    }
+  ],
+  "publish": {
+    "tree": {
+      "source": ".",
+      "path": "packages/rexxos_node_deploy_v0.1-dev39"
+    }
+  },
+  "environment": {
+    "set": {
+      "ALCHEMY_REPO_ROOT": "${REPO_ROOT}"
+    },
+    "report": [
+      "ALCHEMY_REPO_ROOT"
+    ]
+  }
+}

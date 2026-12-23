@@ -1,0 +1,200 @@
+rexxos-node-deploy-0.1-dev16.tar.gz: OK
+[deploy] INFO  order G5_3C: 7 steps
+[deploy] INFO  step 1 check: the grid as the deployer sees it
+[deploy] INFO  step 1 OK
+[deploy] INFO  step 2 read: MN1 before it stopped (9 Dec 05:20-05:25, profile lines left out)
+[deploy] INFO  step 2 OK
+[deploy] INFO  step 3 read: MN2 before it stopped (the last 60 lines before 12:11, profile lines left out)
+[deploy] INFO  step 3 OK
+[deploy] INFO  step 4 read: the MU queue around both stops
+[deploy] INFO  step 4 OK
+[deploy] INFO  step 5 read: when each MI unit last started, and its restarts
+[deploy] INFO  step 5 OK
+[deploy] INFO  step 6 read: lost exchanges and agent exits since the 12:12 start (fix F13)
+[deploy] INFO  step 6 OK
+[deploy] INFO  step 7 check: the job store
+ORDER G5_3C on ed209m started 20261209T142612Z by order_run.rex (rexxos-node-deploy dev16)
+order file sha256 deae871afdbc943b6bb57bd3de2e1da19ca1462134af08de07f5a475691dda92
+
+== STEP 1 (check) the grid as the deployer sees it
+$ sh deploy.sh ed209m --only=grid
+2026-12-09T14:26:12Z [deploy0] node ed209m: almalinux 10.3 (rhel), x86_64; mode PLAN
+2026-12-09T14:26:12Z [deploy0] ooRexx already installed at /opt/rexxos/oorexx
+[deploy] INFO  node ed209m on almalinux 10.3 (rhel) x86_64 init=systemd cpu=amd - mode PLAN
+[deploy] INFO  == step grid: RexxOS grid MU and MIs (machine install candidate3-g5)
+[deploy] INFO    NOTE room: 342730 MB free under /var/lib, 14341 MB memory, 8 cpus, kvm 1
+[deploy] INFO    MI MN1-ED209M: unit active, registered 1, heartbeat acks 255, crypto foreign.openssl.crypto, MI links 1/1
+[deploy] INFO    MI MN2-ED209M: unit active, registered 1, heartbeat acks 255, crypto foreign.openssl.crypto, MI links 1/1
+[deploy] INFO    bridge rexxos-xtp0 up: 2 of 2 TAPs attached, 5 rexxos units active
+[deploy] INFO    GRID: every MI registered with heartbeat acks, MI-to-MI links up
+[deploy] INFO  == summary ed209m PLAN
+[deploy] INFO    grid      NO CHANGE
+rc 0
+STEP 1 OK
+
+== STEP 2 (read) MN1 before it stopped (9 Dec 05:20-05:25, profile lines left out)
+$ journalctl -u rexxos-mi@MN1-ED209M --no-pager --since "2026-12-09 05:20" --until "2026-12-09 05:25" | grep -v "GRID MI PROFILE" | tail -60
+Dec 09 05:23:19 ed209m run_mi_foreground.sh[187366]: 
+Dec 09 05:23:19 ed209m run_mi_foreground.sh[187366]: GRID NODE LINKS source=MN1-ED209M up=0 total=1 transport=xtp
+Dec 09 05:23:44 ed209m run_mi_foreground.sh[187366]: GRID MI HEARTBEAT-ACK grid=REXXOS-GRID-1 node=MN1-ED209M mu=MU-ED209M route=1 transport=queue.transport/2-over-xtp route_provider=SocketProvider
+Dec 09 05:24:07 ed209m run_mi_foreground.sh[187366]: GRID LINK DOWN from=MN1-ED209M to=MN2-ED209M code=XTP_TRANSACTION_FAILED detail=rc=3;QF_XTP_SELECTED peer=GRID.MN.MN2-ED209M layer=2 carrier=l2 destination=02:52:00:01:02:01 interface=eth0 metric=10
+Dec 09 05:24:07 ed209m run_mi_foreground.sh[187366]: QF_XTP_RPC_REQUEST_UNACKNOWLEDGED bytes=784
+Dec 09 05:24:07 ed209m run_mi_foreground.sh[187366]: 
+Dec 09 05:24:07 ed209m run_mi_foreground.sh[187366]: GRID NODE LINKS source=MN1-ED209M up=0 total=1 transport=xtp
+Dec 09 05:24:15 ed209m run_mi_foreground.sh[187366]: GRID MI HEARTBEAT-ACK grid=REXXOS-GRID-1 node=MN1-ED209M mu=MU-ED209M route=1 transport=queue.transport/2-over-xtp route_provider=SocketProvider
+Dec 09 05:24:45 ed209m run_mi_foreground.sh[187366]: rexx invoked oom-killer: gfp_mask=0x140dca(GFP_HIGHUSER_MOVABLE|__GFP_COMP|__GFP_ZERO), order=0, oom_score_adj=0
+Dec 09 05:24:45 ed209m run_mi_foreground.sh[187366]: CPU: 0 UID: 0 PID: 19 Comm: rexx Not tainted 6.12.111 #1
+Dec 09 05:24:45 ed209m run_mi_foreground.sh[187366]: Call Trace:
+Dec 09 05:24:45 ed209m run_mi_foreground.sh[187366]:  <TASK>
+Dec 09 05:24:45 ed209m run_mi_foreground.sh[187366]:  ? 0xffffffff8123fb7f
+Dec 09 05:24:45 ed209m run_mi_foreground.sh[187366]:  ? 0xffffffff8123cc5f
+Dec 09 05:24:45 ed209m run_mi_foreground.sh[187366]:  ? 0xffffffff81083202
+Dec 09 05:24:45 ed209m run_mi_foreground.sh[187366]:  ? 0xffffffff8108372a
+Dec 09 05:24:45 ed209m run_mi_foreground.sh[187366]:  ? 0xffffffff810abcb1
+Dec 09 05:24:45 ed209m run_mi_foreground.sh[187366]:  ? 0xffffffff810abeaa
+Dec 09 05:24:45 ed209m run_mi_foreground.sh[187366]:  ? 0xffffffff810ac38f
+Dec 09 05:24:45 ed209m run_mi_foreground.sh[187366]:  ? 0xffffffff8109738d
+Dec 09 05:24:45 ed209m run_mi_foreground.sh[187366]:  ? 0xffffffff81097e37
+Dec 09 05:24:45 ed209m run_mi_foreground.sh[187366]:  ? 0xffffffff8124152e
+Dec 09 05:24:45 ed209m run_mi_foreground.sh[187366]:  ? 0xffffffff814011b6
+[deploy] INFO  step 7 OK
+Dec 09 05:24:45 ed209m run_mi_foreground.sh[187366]:  </TASK>
+Dec 09 05:24:45 ed209m run_mi_foreground.sh[187366]: Mem-Info:
+Dec 09 05:24:45 ed209m run_mi_foreground.sh[187366]: active_anon:6 inactive_anon:19878 isolated_anon:0
+Dec 09 05:24:45 ed209m run_mi_foreground.sh[187366]:  active_file:0 inactive_file:0 isolated_file:0
+Dec 09 05:24:45 ed209m run_mi_foreground.sh[187366]:  unevictable:7795 dirty:0 writeback:0
+Dec 09 05:24:45 ed209m run_mi_foreground.sh[187366]:  slab_reclaimable:0 slab_unreclaimable:628
+Dec 09 05:24:45 ed209m run_mi_foreground.sh[187366]:  mapped:3300 shmem:0 pagetables:213
+Dec 09 05:24:45 ed209m run_mi_foreground.sh[187366]:  sec_pagetables:0 bounce:0
+Dec 09 05:24:45 ed209m run_mi_foreground.sh[187366]:  kernel_misc_reclaimable:0
+Dec 09 05:24:45 ed209m run_mi_foreground.sh[187366]:  free:904 free_pcp:96 free_cma:0
+Dec 09 05:24:45 ed209m run_mi_foreground.sh[187366]: Node 0 active_anon:24kB inactive_anon:79512kB active_file:0kB inactive_file:0kB unevictable:31180kB isolated(anon):0kB isolated(file):0kB mapped:13200kB dirty:0kB writeback:0kB shmem:0kB writeback_tmp:0kB kernel_stack:368kB pagetables:852kB sec_pagetables:0kB all_unreclaimable? no
+Dec 09 05:24:45 ed209m run_mi_foreground.sh[187366]: DMA32 free:3616kB boost:4096kB min:5272kB low:5564kB high:5856kB reserved_highatomic:0KB active_anon:24kB inactive_anon:79512kB active_file:0kB inactive_file:0kB unevictable:31180kB writepending:0kB present:130552kB managed:119524kB mlocked:0kB bounce:0kB free_pcp:384kB local_pcp:384kB free_cma:0kB
+Dec 09 05:24:45 ed209m run_mi_foreground.sh[187366]: lowmem_reserve[]: 0 0 0
+Dec 09 05:24:45 ed209m run_mi_foreground.sh[187366]: DMA32: 2*4kB (UM) 1*8kB (U) 1*16kB (M) 0*32kB 2*64kB (UM) 1*128kB (M) 1*256kB (M) 0*512kB 1*1024kB (M) 1*2048kB (M) 0*4096kB = 3616kB
+Dec 09 05:24:45 ed209m run_mi_foreground.sh[187366]: 7795 total pagecache pages
+Dec 09 05:24:45 ed209m run_mi_foreground.sh[187366]: 32638 pages RAM
+Dec 09 05:24:45 ed209m run_mi_foreground.sh[187366]: 0 pages HighMem/MovableOnly
+Dec 09 05:24:45 ed209m run_mi_foreground.sh[187366]: 2757 pages reserved
+Dec 09 05:24:45 ed209m run_mi_foreground.sh[187366]: Tasks state (memory values in pages):
+Dec 09 05:24:45 ed209m run_mi_foreground.sh[187366]: [  pid  ]   uid  tgid total_vm      rss rss_anon rss_file rss_shmem pgtables_bytes swapents oom_score_adj name
+Dec 09 05:24:45 ed209m run_mi_foreground.sh[187366]: [     18]     0    18     1707     1101      156      945         0    49152        0             0 qf-xtp-rpc
+Dec 09 05:24:45 ed209m run_mi_foreground.sh[187366]: [     19]     0    19    21453    17326    14193     3133         0   221184        0             0 rexx
+Dec 09 05:24:45 ed209m run_mi_foreground.sh[187366]: [     20]     0    20    51663      993       87      906         0    73728        0             0 rxapi
+Dec 09 05:24:45 ed209m run_mi_foreground.sh[187366]: [     24]     0    24    13051     8482     5351     3131         0   155648        0             0 rexx
+Dec 09 05:24:45 ed209m run_mi_foreground.sh[187366]: [   2270]     0  2270     1639      977       72      905         0    49152        0             0 qf-xtp-rpc
+Dec 09 05:24:45 ed209m run_mi_foreground.sh[187366]: oom-kill:constraint=CONSTRAINT_NONE,nodemask=(null),task=rexx,pid=19,uid=0
+Dec 09 05:24:45 ed209m run_mi_foreground.sh[187366]: Out of memory: Killed process 19 (rexx) total-vm:85812kB, anon-rss:56772kB, file-rss:12532kB, shmem-rss:0kB, UID:0 pgtables:216kB oom_score_adj:0
+Dec 09 05:24:45 ed209m run_mi_foreground.sh[187366]: RexxOS GRID MI: agent terminated FAIL
+Dec 09 05:24:45 ed209m run_mi_foreground.sh[187366]:    156 *-* address system cmd
+Dec 09 05:24:45 ed209m run_mi_foreground.sh[187366]:    228 *-* rr=rpc~transact(e,frame,self~transactionKey(nonce,e~localRouteId))
+Dec 09 05:24:45 ed209m run_mi_foreground.sh[187366]:     27 *-*     r=tr~probe(sourceManager,remoteManager,"MESH."||sourceNode~upper,"grid-peer")
+Dec 09 05:24:45 ed209m run_mi_foreground.sh[187366]: Error 4 running /opt/rexxos/lib/ObjectQueueXTPTransport.cls line 156:  Program interrupted.
+Dec 09 05:24:45 ed209m run_mi_foreground.sh[187366]: Error 4.1:  Program interrupted with HALT condition.
+Dec 09 05:24:45 ed209m run_mi_foreground.sh[187366]: reboot: Restarting system
+Dec 09 05:24:45 ed209m run_mi_foreground.sh[187366]: reboot: machine restart
+Dec 09 05:24:46 ed209m systemd[1]: rexxos-mi@MN1-ED209M.service: Deactivated successfully.
+Dec 09 05:24:46 ed209m systemd[1]: rexxos-mi@MN1-ED209M.service: Consumed 8min 53.322s CPU time, 200.3M memory peak.
+rc 0
+STEP 2 OK
+
+== STEP 3 (read) MN2 before it stopped (the last 60 lines before 12:11, profile lines left out)
+$ journalctl -u rexxos-mi@MN2-ED209M --no-pager --since "2026-12-08 23:20" --until "2026-12-09 12:11" | grep -v "GRID MI PROFILE" | tail -60
+Dec 09 00:58:40 ed209m run_mi_foreground.sh[187401]: GRID NODE LINKS source=MN2-ED209M up=1 total=1 transport=xtp
+Dec 09 00:58:43 ed209m run_mi_foreground.sh[187401]: GRID MI HEARTBEAT-ACK grid=REXXOS-GRID-1 node=MN2-ED209M mu=MU-ED209M route=2 transport=queue.transport/2-over-xtp route_provider=SocketProvider
+Dec 09 00:58:59 ed209m run_mi_foreground.sh[187401]: QF_XTP_L2_RESPONSE_EGRESS mac=02:52:00:01:01:01 tap=eth0 request_bytes=784
+Dec 09 00:59:10 ed209m run_mi_foreground.sh[187401]: GRID LINK UP from=MN2-ED209M to=MN1-ED209M transport=queue.transport/2-over-xtp route_provider=SocketProvider remote_route=1
+Dec 09 00:59:10 ed209m run_mi_foreground.sh[187401]: GRID NODE LINKS source=MN2-ED209M up=1 total=1 transport=xtp
+Dec 09 00:59:14 ed209m run_mi_foreground.sh[187401]: GRID MI HEARTBEAT-ACK grid=REXXOS-GRID-1 node=MN2-ED209M mu=MU-ED209M route=2 transport=queue.transport/2-over-xtp route_provider=SocketProvider
+Dec 09 00:59:30 ed209m run_mi_foreground.sh[187401]: QF_XTP_L2_RESPONSE_EGRESS mac=02:52:00:01:01:01 tap=eth0 request_bytes=784
+Dec 09 00:59:41 ed209m run_mi_foreground.sh[187401]: GRID LINK UP from=MN2-ED209M to=MN1-ED209M transport=queue.transport/2-over-xtp route_provider=SocketProvider remote_route=1
+Dec 09 00:59:41 ed209m run_mi_foreground.sh[187401]: GRID NODE LINKS source=MN2-ED209M up=1 total=1 transport=xtp
+Dec 09 00:59:45 ed209m run_mi_foreground.sh[187401]: GRID MI HEARTBEAT-ACK grid=REXXOS-GRID-1 node=MN2-ED209M mu=MU-ED209M route=2 transport=queue.transport/2-over-xtp route_provider=SocketProvider
+Dec 09 01:00:00 ed209m run_mi_foreground.sh[187401]: rexx invoked oom-killer: gfp_mask=0x140dca(GFP_HIGHUSER_MOVABLE|__GFP_COMP|__GFP_ZERO), order=0, oom_score_adj=0
+Dec 09 01:00:00 ed209m run_mi_foreground.sh[187401]: CPU: 0 UID: 0 PID: 1125 Comm: rexx Not tainted 6.12.111 #1
+Dec 09 01:00:00 ed209m run_mi_foreground.sh[187401]: Call Trace:
+Dec 09 01:00:00 ed209m run_mi_foreground.sh[187401]:  <TASK>
+Dec 09 01:00:00 ed209m run_mi_foreground.sh[187401]:  ? 0xffffffff8123fb7f
+Dec 09 01:00:00 ed209m run_mi_foreground.sh[187401]:  ? 0xffffffff8123cc5f
+Dec 09 01:00:00 ed209m run_mi_foreground.sh[187401]:  ? 0xffffffff81083202
+Dec 09 01:00:00 ed209m run_mi_foreground.sh[187401]:  ? 0xffffffff8108372a
+Dec 09 01:00:00 ed209m run_mi_foreground.sh[187401]:  ? 0xffffffff810abcb1
+Dec 09 01:00:00 ed209m run_mi_foreground.sh[187401]:  ? 0xffffffff810abeaa
+Dec 09 01:00:00 ed209m run_mi_foreground.sh[187401]:  ? 0xffffffff810ac38f
+Dec 09 01:00:00 ed209m run_mi_foreground.sh[187401]:  ? 0xffffffff8109738d
+Dec 09 01:00:00 ed209m run_mi_foreground.sh[187401]:  ? 0xffffffff81097e37
+Dec 09 01:00:00 ed209m run_mi_foreground.sh[187401]:  ? 0xffffffff8124152e
+Dec 09 01:00:00 ed209m run_mi_foreground.sh[187401]:  ? 0xffffffff814011b6
+Dec 09 01:00:00 ed209m run_mi_foreground.sh[187401]:  </TASK>
+Dec 09 01:00:00 ed209m run_mi_foreground.sh[187401]: Mem-Info:
+Dec 09 01:00:00 ed209m run_mi_foreground.sh[187401]: active_anon:6 inactive_anon:19832 isolated_anon:0
+Dec 09 01:00:00 ed209m run_mi_foreground.sh[187401]:  active_file:0 inactive_file:0 isolated_file:0
+Dec 09 01:00:00 ed209m run_mi_foreground.sh[187401]:  unevictable:7718 dirty:0 writeback:0
+Dec 09 01:00:00 ed209m run_mi_foreground.sh[187401]:  slab_reclaimable:0 slab_unreclaimable:632
+Dec 09 01:00:00 ed209m run_mi_foreground.sh[187401]:  mapped:3261 shmem:0 pagetables:228
+Dec 09 01:00:00 ed209m run_mi_foreground.sh[187401]:  sec_pagetables:0 bounce:0
+Dec 09 01:00:00 ed209m run_mi_foreground.sh[187401]:  kernel_misc_reclaimable:0
+Dec 09 01:00:00 ed209m run_mi_foreground.sh[187401]:  free:981 free_pcp:119 free_cma:0
+Dec 09 01:00:00 ed209m run_mi_foreground.sh[187401]: Node 0 active_anon:24kB inactive_anon:79328kB active_file:0kB inactive_file:0kB unevictable:30872kB isolated(anon):0kB isolated(file):0kB mapped:13044kB dirty:0kB writeback:0kB shmem:0kB writeback_tmp:0kB kernel_stack:400kB pagetables:912kB sec_pagetables:0kB all_unreclaimable? no
+Dec 09 01:00:00 ed209m run_mi_foreground.sh[187401]: DMA32 free:3924kB boost:4096kB min:5272kB low:5564kB high:5856kB reserved_highatomic:0KB active_anon:24kB inactive_anon:79328kB active_file:0kB inactive_file:0kB unevictable:30872kB writepending:0kB present:130552kB managed:119524kB mlocked:0kB bounce:0kB free_pcp:476kB local_pcp:476kB free_cma:0kB
+Dec 09 01:00:00 ed209m run_mi_foreground.sh[187401]: lowmem_reserve[]: 0 0 0
+Dec 09 01:00:00 ed209m run_mi_foreground.sh[187401]: DMA32: 1*4kB (U) 0*8kB 1*16kB (M) 4*32kB (U) 1*64kB (U) 1*128kB (M) 0*256kB 1*512kB (M) 1*1024kB (M) 1*2048kB (M) 0*4096kB = 3924kB
+Dec 09 01:00:00 ed209m run_mi_foreground.sh[187401]: 7718 total pagecache pages
+Dec 09 01:00:00 ed209m run_mi_foreground.sh[187401]: 32638 pages RAM
+Dec 09 01:00:00 ed209m run_mi_foreground.sh[187401]: 0 pages HighMem/MovableOnly
+Dec 09 01:00:00 ed209m run_mi_foreground.sh[187401]: 2757 pages reserved
+Dec 09 01:00:00 ed209m run_mi_foreground.sh[187401]: Tasks state (memory values in pages):
+Dec 09 01:00:00 ed209m run_mi_foreground.sh[187401]: [  pid  ]   uid  tgid total_vm      rss rss_anon rss_file rss_shmem pgtables_bytes swapents oom_score_adj name
+Dec 09 01:00:00 ed209m run_mi_foreground.sh[187401]: [     19]     0    19     1706     1072      155      917         0    53248        0             0 qf-xtp-rpc
+Dec 09 01:00:00 ed209m run_mi_foreground.sh[187401]: [     20]     0    20    16374    12302     9166     3136         0   180224        0             0 rexx
+Dec 09 01:00:00 ed209m run_mi_foreground.sh[187401]: [     21]     0    21    51663     1003       87      916         0    77824        0             0 rxapi
+Dec 09 01:00:00 ed209m run_mi_foreground.sh[187401]: [     25]     0    25    12995     8334     5298     3036         0   147456        0             0 rexx
+Dec 09 01:00:00 ed209m run_mi_foreground.sh[187401]: [   1125]     0  1125    12825     7357     5107     2250         0   151552        0             0 rexx
+Dec 09 01:00:00 ed209m run_mi_foreground.sh[187401]: oom-kill:constraint=CONSTRAINT_NONE,nodemask=(null),task=rexx,pid=20,uid=0
+Dec 09 01:00:00 ed209m run_mi_foreground.sh[187401]: Out of memory: Killed process 20 (rexx) total-vm:65496kB, anon-rss:36664kB, file-rss:12544kB, shmem-rss:0kB, UID:0 pgtables:176kB oom_score_adj:0
+Dec 09 01:00:00 ed209m run_mi_foreground.sh[187401]: RexxOS GRID MI: agent terminated FAIL
+Dec 09 01:00:00 ed209m run_mi_foreground.sh[187401]:     40 *-* call SysSleep interval
+Dec 09 01:00:00 ed209m run_mi_foreground.sh[187401]: Error 4 running /boot/grid-mesh-probe-all.rex line 40:  Program interrupted.
+Dec 09 01:00:00 ed209m run_mi_foreground.sh[187401]: Error 4.1:  Program interrupted with HALT condition.
+Dec 09 01:00:00 ed209m run_mi_foreground.sh[187401]: reboot: Restarting system
+Dec 09 01:00:00 ed209m run_mi_foreground.sh[187401]: reboot: machine restart
+Dec 09 01:00:00 ed209m systemd[1]: rexxos-mi@MN2-ED209M.service: Deactivated successfully.
+Dec 09 01:00:00 ed209m systemd[1]: rexxos-mi@MN2-ED209M.service: Consumed 3min 14.077s CPU time, 196.4M memory peak.
+rc 0
+STEP 3 OK
+
+== STEP 4 (read) the MU queue around both stops
+$ journalctl -u rexxos-mu-queue --no-pager --since "2026-12-08 23:20" --until "2026-12-09 12:11" | grep -v "request_bytes" | tail -40
+rc 0
+STEP 4 OK
+
+== STEP 5 (read) when each MI unit last started, and its restarts
+$ for u in rexxos-mi@MN1-ED209M rexxos-mi@MN2-ED209M rexxos-mu-queue; do systemctl show $u.service -p ActiveState -p ActiveEnterTimestamp -p NRestarts -p ExecMainStatus; done
+NRestarts=0
+ExecMainStatus=0
+ActiveState=active
+ActiveEnterTimestamp=Wed 2026-12-09 12:12:11 GMT
+NRestarts=0
+ExecMainStatus=0
+ActiveState=active
+ActiveEnterTimestamp=Wed 2026-12-09 12:12:11 GMT
+NRestarts=0
+ExecMainStatus=0
+ActiveState=active
+ActiveEnterTimestamp=Wed 2026-12-09 12:12:11 GMT
+rc 0
+STEP 5 OK
+
+== STEP 6 (read) lost exchanges and agent exits since the 12:12 start (fix F13)
+$ journalctl -u "rexxos-mi@*" --no-pager --since "2026-12-09 12:10" | grep -E "consecutive=|terminated|LINK DOWN|DROPPED|FAULT" | tail -30
+rc 0
+STEP 6 OK
+
+== STEP 7 (check) the job store
+$ sh grid_jobs.sh summary
+GRID JOBS mu=MU-ED209M pending=0 leased=0 done=22 failed=0 late=0
+rc 0
+STEP 7 OK
+
+ORDER PASS ended 2026-12-09T14:26:13Z
+[deploy] INFO  ORDER PASS (report /var/lib/rexxos-deploy/orders/G5_3C-20261209T142612Z.txt)
