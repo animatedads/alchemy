@@ -1,0 +1,51 @@
+{
+ "kind": "article",
+ "id": "nd.london1",
+ "sphere": "rexxos-node-deploy",
+ "version": "0.1-dev38",
+ "section": "use",
+ "title": "london1 (ED209F) as a node: a live machine, a private ooRexx, a lone MU, and the order of work (dev37, dev38)",
+ "summary": "Tom Dyer, 22 Dec 2026: \"Also need to have a our mail server for cornerman running on london1 which should be in an mi as well.\" and \"yes, london1 is approved\". What the node is (two read-only surveys, 22 Dec 2026): AlmaLinux 9.8, 4 CPUs, 7.6 GB memory, Clouvider London. It is LIVE: it serves rasenfalcon.com and the Rasen Falcon mailbox (units rasenfalcon-public-https on 443, rasenfalcon-preview on 18443, rasenfalcon-http-redirect on 80) with its own ooRexx at /usr/local/bin/rexx. No /dev/kvm (the provider hides it): MIs run under QEMU emulation (TCG). QEMU has virtiofs and no virtio-9p. No host firewall runs and the nftables package is not installed. No mail software; outbound TCP 25 works; the MX of rasenfalcon.com already points at this machine. Old grid test folders from October lie under /opt/rexxos and /opt/rexxos-grid; no unit runs from them. A private ooRexx. NewShell and the grid step need the grid's own ooRexx at /opt/rexxos/oorexx. The oorexx step normally also writes /usr/local/bin/rexx and a system library path, so it refuses on a node that has its own ooRexx. With oorexx_private=yes in the node file the step installs the runtime at /opt/rexxos/oorexx and does nothing else. That is enough because the bundled runtime finds its own libraries (RUNPATH $ORIGIN/../lib), the grid units run from their release's own runtime, and the deployer's tools name /opt/rexxos/oorexx themselves. dev37 named only the steps newshell and grid for london1; that was wrong and dev38 corrects it: do not use dev37 there. The node file etc/nodes/ed209f.conf: MU-ED209F, a lone management unit (no peer, no forwarder between MUs), one plain MI (MN1-ED209F, 256 MB), site uk-london, release ed209f-g9-1, oorexx_private=yes. It holds the node's name, not its address in numbers. Only these steps are ever run there: sh deploy.sh ed209f --only=oorexx,newshell,grid. Never network, harden, firewall, qemu or ssh. The order of work. (1) P9.a (REQ-00014123, corrected by REQ-00014125): install /opt/rexxos/oorexx and /opt/newshell, check that /usr/local/bin/rexx is byte for byte as before and the three rasenfalcon units and the site still answer, then PLAN the grid step. No key is made. (2) A separate order: make the grid commissioning keys on the node (--grid-keys; Tom's yes of 23 Dec 2026 00:07), build the MI kernel there, start three units, none enabled. (3) Later: the mail service MI, from the mail chat's manifest, with shares for state and secrets and a forward of the mail ports. That forward is a host firewall change on a node that has none: it needs Tom's yes at that time. On a live node an order never runs git pull in the node's alchemy checkout (something there may run from it): it fetches and writes the bundle out with git show.",
+ "authority": "architecture Tom Dyer; coding and writing Claude (Fable 5.2), grid chat, lane rexxos-node-deploy; node work run by CODEX-PC (GPT-6)",
+ "invariants": [
+  "On london1 the node's own /usr/local/bin/rexx and the system library path are never changed",
+  "Only the steps oorexx (private), newshell and grid are run on london1",
+  "Grid keys on london1 are made only by an order that names --grid-keys, after the plan has been read",
+  "A forward of mail ports on london1 needs Tom's yes at that time",
+  "On a live node the bundle is taken with git fetch and git show, never git pull"
+ ],
+ "procedure": [
+  "sh deploy.sh ed209f --only=oorexx,newshell,grid (plan)",
+  "sh deploy.sh ed209f --apply --only=oorexx,newshell",
+  "sha256sum -c of /usr/local/bin/rexx against the value taken before; systemctl is-active of the three rasenfalcon units",
+  "sh deploy.sh ed209f --only=grid --grid-keys (plan only)"
+ ],
+ "provenance": [
+  {
+   "artifact": "packages/rexxos_node_deploy_v0.1-dev38/README.md",
+   "sha256": "bcbf4e57eec1115d0c5a849c836f9e2dfcd42143d57f056ed05a10a2d19d15fb",
+   "claim": "dev38 and dev37: what london1 is, the private ooRexx, the order of work"
+  },
+  {
+   "artifact": "packages/rexxos_node_deploy_v0.1-dev38/tests/check.sh",
+   "sha256": "a3d6ef7111cef1eb16a69ac3ebf1480df6280b7658750d32268e3163cbef7907",
+   "claim": "the dev37 and dev38 checks: the ED209F plan, the private ooRexx on a fake node with its own rexx"
+  },
+  {
+   "artifact": "packages/rexxos_node_deploy_v0.1-dev38/rexxos-node-deploy-0.1-dev38.tar.gz",
+   "sha256": "222ee8cd175a30e1fda58fa110a30c23e0ebaa33485729d21a0788f20342aaa0",
+   "claim": "the bundle"
+  }
+ ],
+ "related": [
+  "nd.orders",
+  "nd.servicemi",
+  "nd.forward",
+  "nd.deploy",
+  "nd.hazards"
+ ],
+ "qualification_boundaries": {
+  "status": "dev38 Autobuild PASS 20261223T002526Z-a73d9bbe90c9-7e823f1c",
+  "field": "planned and tested on a fake node in the grid chat workspace; order P9.a was sent to CODEX-PC on 23 Dec 2026 and had not reported when this sphere was written; nothing of this was on london1 yet"
+ }
+}
