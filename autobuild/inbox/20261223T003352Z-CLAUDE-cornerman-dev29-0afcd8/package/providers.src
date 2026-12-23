@@ -1,0 +1,67 @@
+# Second-opinion providers. One provider per paragraph.
+# Architecture: Tom Dyer. Data: Claude (Opus 5.5), read 2026-12-05 from each provider's own pages.
+#
+# SHAPE: responses (POST input/instructions/max_output_tokens), chat (messages, max_tokens),
+#        messages (Anthropic: messages with a system message, max_tokens)
+# TEXT / USAGE_*: JSON paths, alternatives separated by "|", tried in order.
+#   name[key=value] picks the first array element whose key equals value; name[n] is 0-based.
+# MODEL: id | input | cached input | output   (USD per million tokens)
+#   two values "a/b" mean off-peak/peak (PEAK gives the peak hours, UTC).
+# Where a page gave no cached price, cached = input (never under-estimated).
+
+PROVIDER: xai
+FAMILY: xai
+URL: https://api.x.ai/v1/responses
+SHAPE: responses
+AUTH: Authorization: Bearer
+TEXT: output[type=message].content[type=output_text].text | output_text
+USAGE_IN: usage.input_tokens | usage.prompt_tokens
+USAGE_OUT: usage.output_tokens | usage.completion_tokens
+USAGE_CACHED: usage.input_tokens_details.cached_tokens | usage.prompt_tokens_details.cached_tokens
+MODEL: grok-4.7 | 2.00 | 2.00 | 6.00
+DEFAULT: grok-4.7
+SOURCE: docs.grok.com/developers/models (page updated 2026-11-26; no cached price shown); docs.grok.com/developers/rest-api-reference (base https://api.x.ai, Bearer); responses reference (two usage shapes shown)
+
+PROVIDER: openai
+FAMILY: openai
+URL: https://api.openai.com/v1/responses
+SHAPE: responses
+AUTH: Authorization: Bearer
+TEXT: output[type=message].content[type=output_text].text | output_text
+USAGE_IN: usage.input_tokens
+USAGE_OUT: usage.output_tokens
+USAGE_CACHED: usage.input_tokens_details.cached_tokens
+MODEL: gpt-6.2-sol | 2.00 | 0.10 | 10.00
+MODEL: gpt-6.2-astra | 8.00 | 0.40 | 40.00
+DEFAULT: gpt-6.2-sol
+SOURCE: developers.openai.com/api/docs/pricing, Standard tier, read 2026-12-05
+
+PROVIDER: anthropic
+FAMILY: anthropic
+URL: https://api.anthropic.com/v1/messages
+SHAPE: messages
+AUTH: Authorization: Bearer
+HEADER: anthropic-version: 2026-10-21
+TEXT: content[type=text].text
+USAGE_IN: usage.input_tokens
+USAGE_OUT: usage.output_tokens
+USAGE_CACHED: usage.cache_read_input_tokens
+MODEL: claude-opus-5-5 | 4 | 0.20 | 20
+MODEL: claude-sonnet-5-5 | 2 | 0.10 | 10
+DEFAULT: claude-opus-5-5
+SOURCE: platform.claude.com/docs/en/api/overview (Authorization Bearer, anthropic-version 2026-10-21); prices from platform.claude.com prompt-caching, read 2026-12-05. Usage paths inferred from the Messages schema: verify on the first live call.
+
+PROVIDER: deepseek
+FAMILY: deepseek
+URL: https://api.deepseek.com/chat/completions
+SHAPE: chat
+AUTH: Authorization: Bearer
+TEXT: choices[0].message.content
+USAGE_IN: usage.prompt_tokens
+USAGE_OUT: usage.completion_tokens
+USAGE_CACHED: usage.prompt_tokens_details.prompt_cache_hit_tokens | usage.prompt_cache_hit_tokens
+MODEL: deepseek-v4-pro | 0.66/1.32 | 0.022/0.044 | 1.98/3.96
+MODEL: deepseek-flash | 0.15/0.3 | 0.003/0.006 | 0.6/1.2
+DEFAULT: deepseek-v4-pro
+PEAK: Mon-Fri 01:00-04:00 06:00-10:00 UTC
+SOURCE: api-docs.deepseek.com/quick_start/pricing and api/create-chat-completion, read 2026-12-05 (peak excludes Chinese public holidays: not modelled, so a holiday is priced at peak)
