@@ -1,0 +1,42 @@
+{
+ "id": "ct.wlu",
+ "kind": "article",
+ "sphere": "cornerman-teach",
+ "section": "design",
+ "version": "0.13",
+ "title": "Teach is part of the Cornerman subscription and is metered at 0 WLU (23 Dec 2026)",
+ "authority": "decision and architecture Tom Dyer, 23 Dec 2026 11:18 and 13:40; coding Claude (Opus 5.6); written by Claude (Opus 5.6), lane cornerman-teach. Sealed before code: REQ-00014275 (MT01-MT05)",
+ "summary": "Tom's words, 11:18: 'teach will be part of cornerman. cornerman will be a subscription product with byok and some usage charges based on WLU'. 13:40: 'Teach should meter them but have them set at wlu 0, as the WL is the Clients. our wlu only account for the wl which actually arrives and processes with us.' This closes decision D4. THE GENERAL RULE: WLU counts only work that arrives at the estate and is processed there; work on the customer's own computer is never WLU. Server oorexx_cornerman_teach v0.1-dev4 (Autobuild PASS, run 20261223T140330Z-18e738b52171-1f3a7960) reports facts, 1 for each answered call: teach.lookups (teach.for, teach.lesson, teach.interests), teach.reports, teach.proposals. teach.synced is declared and nothing reports it until the core has INDEXED doors. A refused or failed call reports nothing. The plugin holds no WLU number and no price. The weight is in the core's signed wlu.book (Cornerman dev33): RATE TEACH.LOOKUPS 0, RATE TEACH.REPORTS 0, RATE TEACH.PROPOSALS 0, RATE TEACH.SYNCED 0. The Cornerman chat says (REQ-00014277): a rate of 0 is a rate, a missing one is logged as a fault, and a plugin whose meters all weigh 0 goes on working when the allowance is used up. Checked in the real core v0.1-dev32: TC01-TC09 and MT01-MT05, 14 PASS, 0 guard refusals. Not checked: the rate card itself, because dev33 was not published when this was written. OPEN, Tom's to decide: what goes on working on the customer's computer when a subscription ends. The client has no subscription check.",
+ "invariants": [
+  "WLU counts only work that arrives at the estate and is processed there.",
+  "A plugin reports facts; the core weighs them; billing prices them.",
+  "Every Teach meter weighs 0 WLU."
+ ],
+ "provenance": [
+  {
+   "artifact": "autobuild/receipts/20261223T134253Z-CLAUDE-oorexx_cornerman_teach-v0.1-dev4-697196.json",
+   "sha256": "9b60ea027b4e51d61e6be2eeeeea962bfb2a98bab2ef4a39718c7d1461dc9ddb"
+  },
+  {
+   "artifact": "packages/oorexx_cornerman_teach_v0.1-dev4/CmTeachSurface.cls",
+   "sha256": "04eb60ab5479c73df860ab74467f29e8c21bdb96ad2dbc93d17f9ff5ed846673"
+  },
+  {
+   "artifact": "packages/oorexx_cornerman_teach_v0.1-dev4/cornerman.plugin.json",
+   "sha256": "8c023455117c94a71c8935735d32022fb9155d9353dbbba081cd9d020804bc96"
+  },
+  {
+   "artifact": "packages/oorexx_cornerman_teach_v0.1-dev4/tests/unit_core.rex",
+   "sha256": "7f2a782b49f9619caa0f00f547b30aecf0ecc62a0ffe774f0702e0da7d6afa83"
+  },
+  {
+   "artifact": "packages/oorexx_cornerman_teach_v0.1-dev4/QUALIFICATION.md",
+   "sha256": "92911c67f62b35551f67a2fb14ce10995fcd03e32d929e45dddc6332a88ff054"
+  }
+ ],
+ "related": [
+  "ct.decisions",
+  "ct.plugin",
+  "ct.server"
+ ]
+}
