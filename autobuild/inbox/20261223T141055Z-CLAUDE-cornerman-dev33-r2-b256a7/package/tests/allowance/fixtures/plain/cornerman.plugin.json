@@ -1,0 +1,50 @@
+{
+ "schema": "cornerman.plugin/1",
+ "id": "plain",
+ "version": "0.1",
+ "title": "Test plugin plain",
+ "summary": "dev33 test fixture plain",
+ "credits": {
+  "architect": "Tom Dyer",
+  "coder": "Claude (Opus 5.6)",
+  "lane": "sleeper-hold"
+ },
+ "package": {
+  "files": [
+   {
+    "path": "PlainSurface.cls",
+    "sha256": "e53aca14d2578b9bbde4d571cdc5a01f49c2ca37f1a4fa7676faf45f224ea6d1"
+   }
+  ],
+  "main": "PlainSurface.cls"
+ },
+ "surface": "PlainSurface",
+ "placement": "CORE_MI",
+ "requires": {
+  "core": ">=0.1-dev23"
+ },
+ "scopes": {
+  "plain.read": "READONLY"
+ },
+ "tools": [
+  {
+   "name": "plain.say",
+   "title": "say",
+   "description": "Test tool say.",
+   "inputSchema": {
+    "type": "object",
+    "properties": {},
+    "required": [],
+    "additionalProperties": false
+   },
+   "method": "SAY",
+   "scope": "plain.read",
+   "effect": "READ",
+   "idempotent": true
+  }
+ ],
+ "meters": [
+  "plain.says"
+ ],
+ "events": []
+}
