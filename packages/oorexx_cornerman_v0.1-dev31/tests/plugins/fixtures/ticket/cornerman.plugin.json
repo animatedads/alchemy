@@ -1,0 +1,47 @@
+{
+ "schema": "cornerman.plugin/1",
+ "id": "ticket",
+ "version": "0.1",
+ "title": "Test plugin ticket",
+ "summary": "dev23 test fixture ticket",
+ "credits": {
+  "architect": "Tom Dyer",
+  "coder": "Claude (Opus 5.5)",
+  "lane": "sleeper-hold"
+ },
+ "package": {
+  "files": [
+   {
+    "path": "TicketSurface.cls",
+    "sha256": "3e52cf30bba9de00dc1b3b9d7c8320a4767ace0f8aa14a45f6233dca7e57dfd6"
+   }
+  ],
+  "main": "TicketSurface.cls"
+ },
+ "surface": "TicketSurface",
+ "placement": "CORE_MI",
+ "requires": {
+  "core": ">=0.1-dev23"
+ },
+ "scopes": {
+  "ticket.write": "USER"
+ },
+ "tools": [
+  {
+   "name": "ticket.pay",
+   "title": "Pay",
+   "description": "x",
+   "inputSchema": {
+    "type": "object",
+    "properties": {},
+    "required": [],
+    "additionalProperties": false
+   },
+   "method": "PAY",
+   "scope": "ticket.write",
+   "effect": "WRITE",
+   "idempotent": false,
+   "ticket": true
+  }
+ ]
+}
