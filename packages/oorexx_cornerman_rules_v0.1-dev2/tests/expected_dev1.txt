@@ -1,0 +1,41 @@
+SEAL LIST oorexx_cornerman_rules v0.1-dev1. Written before the code. Architecture: Tom Dyer. Text: Claude (Opus 5.6), 23 December 2026.
+The four things Tom Dyer asked for: (1) are the rules compatible, (2) which rules apply to this request, (3) a decision from many rules, (4) gaps.
+
+COMPATIBLE
+BR01 a rule in a language or version that is not supported is refused by name, and the answer lists the supported ones.
+BR02 a rule with a fault in it gives the rule, the code, the position and the length of the fault.
+BR03 a rule that uses a field that is not declared, or text in a language that reads only numbers, is refused with that reason, not as a syntax error.
+BR04 a rule that can give a value that the output does not declare is refused.
+BR05 two rules that can disagree on an allowed request, with no way declared to choose, are refused, with a request that shows it.
+BR06 that request, sent to the same rules, gives CONFLICT. No conflict is reported that a real request does not show.
+BR07 a rule or a table row that can never speak is reported; one that can is not.
+BR08 a circle of rules that need each other is refused.
+BR09 an analysis that did not cover every case says SAMPLED or NOT_ANALYSED and never PROVED.
+
+WHICH RULES
+BR10 every rule of the endpoint is in the answer: SELECTED, OUT_OF_SCOPE, NOT_IN_FORCE or SCOPE_UNKNOWN, with the reason.
+BR11 a rule is used from its first day to its last day, both included, by the as-of date of the request.
+BR12 a request that names no endpoint and fits exactly one goes to it; one that fits two or more is asked which; one that fits none is told so.
+
+DECIDE
+BR13 rules in different languages decide together in one request.
+BR14 a mandatory rule is not outvoted by one that is not; two mandatory rules that disagree give CONFLICT.
+BR15 ANY, SEVEREST, PRIORITY, UNIQUE, SUM, MIN, MAX and COLLECT combine as described in the README.
+BR16 a missing fact that can change the answer gives CLARIFY with the field, its allowed values and the rules that use it. A missing fact that cannot change it does not stop the decision and is named.
+BR17 every decision names the library version and its digest, every rule that spoke, and what each said. The same request gives the same answer.
+BR18 a fact of the wrong type or outside its limits is INVALID with the field; an undeclared fact is named, not silently dropped.
+
+GAPS
+BR19 a request that no rule covers gives GAP, the rows that came nearest and the one test that each failed. It never guesses.
+BR20 the check describes every gap as a range of each field, with an example; each example sent to the rules gives GAP.
+BR21 a declared "otherwise" value is used in a gap, and the answer says that it was used.
+BR22 a gap in time (the last rule ends, the next has not begun) is found.
+
+SERVICE
+BR23 a library with an error is not published; one with gaps is published only when the caller accepts the gaps. A published version never changes.
+BR24 one tenant cannot see, use or list the rules of another.
+BR25 in the real Cornerman core the tools run through the gateway and the Security Manager with no guard refusal.
+
+MEASURED, not pass or fail
+M1 random rule sets against a separate brute-force program in another language: every gap and every conflict must agree, case by case.
+M2 the DMN Technology Compatibility Kit (dmn-tck, Apache 2.0): models with decision tables, split by the SHA-256 of the folder name before any was read. The held half is run once, after the code is frozen.

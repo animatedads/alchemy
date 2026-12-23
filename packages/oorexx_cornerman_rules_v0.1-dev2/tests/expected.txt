@@ -1,0 +1,79 @@
+oorexx_cornerman_rules v0.1-dev2 -- expectations, written before the code.
+Architecture: Tom Dyer, 23 December 2026 11:26. Text: Claude (Opus 5.6). DRAFT until Tom Dyer approves it.
+BR01-BR25 (tests/expected_dev1.txt) must still pass.
+
+SETTING UP
+DP01 A customer defines the endpoint checkPermitted with parameters, puts one rule in a group that did not exist, releases it and calls it. Four calls, no other set-up.
+DP02 An endpoint with no "returns" returns permitted: no, refer or yes; the most severe opinion counts.
+DP03 rules.describe gives the parameters with types and limits, which are required, what comes back, and an OpenAPI 3.1 description that parses as JSON.
+DP04 A call with a required parameter missing, a wrong type or a value outside its limits is INVALID and names each parameter. An unknown parameter is named, not dropped in silence.
+
+RULES WITH DATES, REGIONS AND HISTORY
+DP05 A new revision with a later coming-into-force date leaves the old one in force until the day before. Calls with an as-of date on either side get the right one, and the answer names the rule and the revision.
+DP06 A new revision with the same or an earlier date replaces the later ones on that branch; the replaced revisions stay in the history.
+DP07 regions: a rule for UK applies in each area of UK and in no other; exceptRegions takes areas away; a region that the endpoint does not know is refused.
+DP08 History of a rule: each revision with who, when, why, its dates and its text, and what changed from the one before.
+DP09 The history is a chain of digests. A changed entry in the store is reported as BROKEN and the place named.
+
+BRANCHES
+DP10 A change on a branch does not alter main or the live endpoint. A call can name a branch to try it.
+DP11 compare lists rules added, changed and removed between two branches.
+DP12 merge brings one side's changes in. Where both sides changed one rule it stops, changes nothing, and names the rule, until told which to keep.
+DP13 A group used under a condition ("applies" on the group) is a branch of the decision: its rules count only there, together with each rule's own condition on the same parameter.
+DP14 impact: before a release, where the answer changes from what to what, each with an example call. Every example gives the two answers when it is called on both.
+
+RELEASES
+DP15 A release is refused when rules conflict, or have gaps that are not accepted. A released version never changes when its groups change later. Each call names the release and its digest.
+DP16 Calls can be put to an older release by number.
+
+STAGES: DEV, LIVE, PROD (Tom Dyer, 23 December 2026 11:29)
+DS01 A release enters dev. It reaches live only from dev, and prod only from live: the same release, digest unchanged, never rebuilt on the way.
+DS02 dev takes rules with conflicts and gaps, so they can be tried. live and prod refuse conflicts, and gaps that were not accepted. Text that cannot be read enters no stage.
+DS03 A call names its stage; without one it goes to prod. If nothing is there the answer says so and names the stages that have a release. It never falls back to another stage.
+DS04 roll back: a stage goes back to a release that was in that stage before, and to no other.
+DS05 Each move has who, when, why, from and to. The stages of an endpoint and their history can be listed.
+DS06 A question can have another source in each stage. A source for prod is not used in dev.
+DS07 Counts are kept for each stage apart. Each answer names its stage.
+DS08 impact can compare any two stages, or a branch with a stage.
+
+QUESTIONS TO AN LLM, AN API OR ANOTHER ENDPOINT
+DP17 Answers can be YESNO, LIKELIHOOD (the words of the PHIA yardstick, in order: a rule can say >= "likely"), PROBABILITY (0 to 1), CHOICE or NUMBER. Any other reply is no answer; it is never guessed at.
+DP18 A question is put only when its answer can change the decision.
+DP19 Only the parameters listed in "sends" leave with a question.
+DP20 With no answer: the declared ifNoAnswer is used and marked assumed, or the call answers QUESTIONS and lists them. Never a silent default.
+DP21 The caller may answer only questions with callerMayAnswer. Otherwise the caller's answer is refused by name.
+DP22 A question to another endpoint of the same customer is answered inside the call. A circle of endpoints is refused, not followed.
+DP23 The answer lists each question used, its value, who answered it, and whether it was assumed; and says whether the decision rests on one.
+DP24 Text from an LLM cannot reach a rule except as one of the allowed answers; instructions in the parameters do not change what is accepted.
+
+SOURCECONTROLLOCATION (Tom Dyer's example, 23 December 2026 11:37)
+SC01 An endpoint may have no parameters. SourceControlLocation returns code. Today's rule: code -> git.
+SC02 A rule can be written as text: if project("sourceforge migration").state = "ready" and project("sourceforge migration").blockers = .false then code -> sourceforge. and, or, not and brackets work. A fault is refused with its place: also the bracket too many in the example as it was sent.
+SC03 The second rule comes into force on 30 December 2026. On 29 December the answer is git and the project is not looked up. From 30 December: ready and no blockers, sourceforge; not ready, or blockers, git.
+SC04 combine LATEST: the opinion of the rule that came into force last counts; where that rule has no opinion the earlier one stands. Two rules of the same date that disagree are a conflict. It is what "returns" uses when nothing is said.
+SC05 What a project's state is can be noted by a person, an agent or a tool. The answer says who noted it and when. A note older than the endpoint allows is no answer.
+SC06 When the state is not known, the declared ifNoAnswer is used and marked assumed; without one the call answers QUESTIONS.
+
+A TASK FOR AN LLM ON A DATE
+TK01 A task has a date, an instruction, the rule to set when the answer is yes, and when to look again when it is no. Before its date it is not listed as due and a report on it is refused.
+TK02 Yes, with evidence: the rule that the user wrote beforehand is put, in force from that day, with the evidence as its reason. The LLM cannot change the rule.
+TK03 No, or cannot tell: nothing changes and the task is due again the next day, until its last day; then it stops and says so.
+TK04 The new rule reaches prod only when the task says so, and only when nothing else is waiting to be released; otherwise it stays in dev and the answer says why.
+TK05 Every report is kept: when, who, what was said.
+
+BOTH KINDS OF MCP USER
+MC01 A requesting agent (a read-only account) can call and describe endpoints. It cannot put, merge, release, note or report.
+MC02 An agent that configures for a user acts in the user's account. Each change records the user and the agent as it names itself, and history shows both.
+
+REPORTS
+DP25 coverage: for each period and region, covered or not, with the gaps; every rule with its dates, regions and warnings; and from real calls how often each rule decided, which never did, and how many calls had no answer. It holds counts, no parameters. As data and as an HTML page.
+DP26 The page escapes everything the customer wrote.
+
+THE CORE
+DP27 All tools in the real Cornerman core dev31, no guard refusal; another customer sees no group, rule, release or count; a read-only user can call, but cannot change or release.
+DP28 One tool call stays under one second on this machine for 60 rules on 10 parameters, with OpenSSL; a check cut short says SAMPLED.
+DP29 bodyFor(verb, path, body): what a plain HTTP route POST /api/decide/checkPermitted would answer, with its status code, ready for the core to serve.
+
+MEASUREMENT
+M3 Random histories of dated and regional revisions on branches with merges, against a separate judge: which revision applies on each day in each region, and the decision. No disagreement.
+M4 impact on random pairs of rule sets against the separate judge: every changed request is in a reported change and no unchanged one is, when it says PROVED.

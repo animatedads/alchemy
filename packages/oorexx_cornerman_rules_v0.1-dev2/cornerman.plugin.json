@@ -1,0 +1,1137 @@
+{
+ "actions": [],
+ "console": [],
+ "credits": {
+  "architect": "Tom Dyer",
+  "coder": "Claude (Opus 5.6)",
+  "lane": "cornerman-rules"
+ },
+ "data": {
+  "stores": [
+   {
+    "name": "library",
+    "residency": "ZONED"
+   }
+  ]
+ },
+ "doors": [],
+ "events": [
+  "rules.published",
+  "rules.changed"
+ ],
+ "id": "rules",
+ "meters": [
+  "rules.decisions"
+ ],
+ "package": {
+  "files": [
+   {
+    "path": "CmRulesSurface.cls",
+    "sha256": "31739034028117da65f4adc898c5704be96aaa8f6a195a4de1289476ff670cd6"
+   },
+   {
+    "path": "RulesService.cls",
+    "sha256": "8d3198753da26d04399db3960588ac0900b9ccfca691e1d7bb3a6a82a50d32aa"
+   },
+   {
+    "path": "RulesDmn.cls",
+    "sha256": "0f31b088f86a3cf79bb892f92aa6d411db14f82ac15c16fe8d9dc8113770f003"
+   },
+   {
+    "path": "RulesDecide.cls",
+    "sha256": "2c3d893c4a959deaf63553bcd4a6ae43dd789350e4803ad166343e151309b9c1"
+   },
+   {
+    "path": "RulesCheck.cls",
+    "sha256": "72bb48eb05e773420f49932fe464ddb3ec2d10b9bedcbada4a2255eda13b84fe"
+   },
+   {
+    "path": "RulesJudge.cls",
+    "sha256": "4daf7c5e9455d8077a4b4772add284af24486e4cf524f65da95d0a8844ce1f1a"
+   },
+   {
+    "path": "RulesCells.cls",
+    "sha256": "6272846b80c50e70f8147bdaf44be0edd94193842f5d5b0f9eef2d13ea499282"
+   },
+   {
+    "path": "RulesEndpoint.cls",
+    "sha256": "3a2a62766b7cb536b4b0e98dc37c46c16127d400c08ffd200e5e4fca297689b8"
+   },
+   {
+    "path": "RulesTable.cls",
+    "sha256": "1684781dfb8beefa6972c1cf7845f90db1caab349fdf8d4a180b77df9cdac694"
+   },
+   {
+    "path": "RulesTests.cls",
+    "sha256": "e02343803bda00a7d00507e18151affad8346a34510707ba0ec44c5140eb52bc"
+   },
+   {
+    "path": "RulesFields.cls",
+    "sha256": "0eab13eb411f7d44dc27338b06249f6a5802ae449ca8ea55aaf6513d9e61efe4"
+   },
+   {
+    "path": "RulesSay.cls",
+    "sha256": "c20310c83ebce61ba36d809f3196e781cab330bef7351315b53b574d9136e915"
+   },
+   {
+    "path": "RulesDesk.cls",
+    "sha256": "d29f15e6299ea7338be544d75c0510103fc134f6d2641d3a3105f20db7c0980a"
+   },
+   {
+    "path": "RulesReport.cls",
+    "sha256": "f8d0aff12d9a712633c941a94b3748e0f0c7e1c0c65f02372c1b9d00277a49c1"
+   },
+   {
+    "path": "RulesImpact.cls",
+    "sha256": "39f0826c44c2f463d8d1f4bb9ab5fc6e361ff3188691bd6efeee3409d13ff291"
+   },
+   {
+    "path": "RulesMake.cls",
+    "sha256": "9b1668446290fb566896003d759ab103b58a8e4c46c562eefef74a3047af4698"
+   },
+   {
+    "path": "RulesQuestions.cls",
+    "sha256": "49db60291602584b0ab7ee5bb0098c32ad2620cc55a46f1c6488507e688041e6"
+   },
+   {
+    "path": "RulesPlain.cls",
+    "sha256": "0d6d69663e1a73f84e36eafaf8293a2a2c8a2db06fd91ef4d8bdb02bda0a31b9"
+   },
+   {
+    "path": "RulesBook.cls",
+    "sha256": "ac140eb2cb6caaa064f8e60ee8eabcf3c3fb48e3043feb40c71ce1c95ee16c62"
+   }
+  ],
+  "main": "CmRulesSurface.cls"
+ },
+ "placement": "CORE_MI",
+ "requires": {
+  "core": ">=0.1-dev25"
+ },
+ "schema": "cornerman.plugin/1",
+ "scopes": {
+  "rules.read": "READONLY",
+  "rules.write": "USER"
+ },
+ "seals": {
+  "posted": "REQ-00014229",
+  "prefix": "BR"
+ },
+ "settings": {},
+ "sphere": "cornerman-rules",
+ "summary": "Named decision endpoints for a customer's own business rules: groups with branches, dates, regions and history; dev, live and prod; questions to an LLM or an API; coverage reports.",
+ "surface": "CmRulesSurface",
+ "title": "Business decisions",
+ "tools": [
+  {
+   "asOf": true,
+   "description": "The rule languages that are supported, their versions and grammar, table policies, and the ways to combine rules.",
+   "effect": "READ",
+   "idempotent": true,
+   "inputSchema": {
+    "additionalProperties": false,
+    "properties": {},
+    "required": [],
+    "type": "object"
+   },
+   "method": "toolLanguages",
+   "name": "rules.languages",
+   "scope": "rules.read",
+   "title": "Rule languages"
+  },
+  {
+   "asOf": true,
+   "description": "Are these rules compatible? Reports faults with their position, conflicts and gaps as ranges with an example request, rules and rows that never act, and whether that is proved or only sampled. Publishes nothing.",
+   "effect": "READ",
+   "idempotent": true,
+   "inputSchema": {
+    "additionalProperties": false,
+    "properties": {
+     "as_of": {
+      "description": "The day the rules must be in force, YYYY-MM-DD; today when absent",
+      "maxLength": 10,
+      "type": "string"
+     },
+     "declaration": {
+      "description": "JSON text: the endpoint declaration (endpoint, version, fields, outputs, rules, derived, otherwise)",
+      "maxLength": 262144,
+      "minLength": 2,
+      "type": "string"
+     }
+    },
+    "required": [
+     "declaration"
+    ],
+    "type": "object"
+   },
+   "method": "toolCheck",
+   "name": "rules.check",
+   "scope": "rules.read",
+   "title": "Check a set of rules"
+  },
+  {
+   "asOf": false,
+   "description": "Checks the declaration and, when it has no error, adds it to the caller's library as the current version. Gaps must be accepted. A published version never changes.",
+   "effect": "WRITE",
+   "idempotent": true,
+   "inputSchema": {
+    "additionalProperties": false,
+    "properties": {
+     "accept_gaps": {
+      "description": "Publish although there are gaps",
+      "type": "boolean"
+     },
+     "declaration": {
+      "description": "JSON text: the endpoint declaration (endpoint, version, fields, outputs, rules, derived, otherwise)",
+      "maxLength": 262144,
+      "minLength": 2,
+      "type": "string"
+     }
+    },
+    "required": [
+     "declaration"
+    ],
+    "type": "object"
+   },
+   "method": "toolPublish",
+   "name": "rules.publish",
+   "scope": "rules.write",
+   "title": "Publish an endpoint"
+  },
+  {
+   "asOf": true,
+   "description": "The caller's published endpoints: version, fields and their allowed values, outputs, number of rules and digest.",
+   "effect": "READ",
+   "idempotent": true,
+   "inputSchema": {
+    "additionalProperties": false,
+    "properties": {},
+    "required": [],
+    "type": "object"
+   },
+   "method": "toolList",
+   "name": "rules.list",
+   "scope": "rules.read",
+   "title": "Published endpoints"
+  },
+  {
+   "asOf": true,
+   "description": "For a request: every rule of the endpoint, whether it applies, and why or why not.",
+   "effect": "READ",
+   "idempotent": true,
+   "inputSchema": {
+    "additionalProperties": false,
+    "properties": {
+     "as_of": {
+      "description": "The day the rules must be in force, YYYY-MM-DD; today when absent",
+      "maxLength": 10,
+      "type": "string"
+     },
+     "declaration": {
+      "description": "JSON text: a declaration to try without publishing it; endpoint and version are then not used",
+      "maxLength": 262144,
+      "type": "string"
+     },
+     "endpoint": {
+      "description": "Name of a published endpoint. When absent, the only one that the facts fit is used",
+      "maxLength": 80,
+      "type": "string"
+     },
+     "facts": {
+      "description": "JSON text: an object of field to value. Leave out what is not known",
+      "maxLength": 65536,
+      "minLength": 2,
+      "type": "string"
+     },
+     "version": {
+      "description": "A published version; the current one when absent",
+      "maxLength": 40,
+      "type": "string"
+     }
+    },
+    "required": [
+     "facts"
+    ],
+    "type": "object"
+   },
+   "method": "toolSelect",
+   "name": "rules.select",
+   "scope": "rules.read",
+   "title": "Which rules apply"
+  },
+  {
+   "asOf": true,
+   "description": "The decision for a request, from all the rules that apply, with what each rule said. It answers CLARIFY with the facts to ask for, GAP when no rule covers the request, or CONFLICT; it never guesses.",
+   "effect": "READ",
+   "idempotent": true,
+   "inputSchema": {
+    "additionalProperties": false,
+    "properties": {
+     "as_of": {
+      "description": "The day the rules must be in force, YYYY-MM-DD; today when absent",
+      "maxLength": 10,
+      "type": "string"
+     },
+     "declaration": {
+      "description": "JSON text: a declaration to try without publishing it; endpoint and version are then not used",
+      "maxLength": 262144,
+      "type": "string"
+     },
+     "endpoint": {
+      "description": "Name of a published endpoint. When absent, the only one that the facts fit is used",
+      "maxLength": 80,
+      "type": "string"
+     },
+     "facts": {
+      "description": "JSON text: an object of field to value. Leave out what is not known",
+      "maxLength": 65536,
+      "minLength": 2,
+      "type": "string"
+     },
+     "version": {
+      "description": "A published version; the current one when absent",
+      "maxLength": 40,
+      "type": "string"
+     }
+    },
+    "required": [
+     "facts"
+    ],
+    "type": "object"
+   },
+   "method": "toolDecide",
+   "name": "rules.decide",
+   "scope": "rules.read",
+   "title": "Decide"
+  },
+  {
+   "asOf": true,
+   "description": "A DMN (XML) model with decision tables as an endpoint declaration, and a list of what could not be carried over. Publishes nothing.",
+   "effect": "READ",
+   "idempotent": true,
+   "inputSchema": {
+    "additionalProperties": false,
+    "properties": {
+     "endpoint": {
+      "description": "Name for the endpoint",
+      "maxLength": 80,
+      "minLength": 1,
+      "type": "string"
+     },
+     "model": {
+      "description": "The DMN model as XML text",
+      "maxLength": 262144,
+      "minLength": 20,
+      "type": "string"
+     },
+     "version": {
+      "description": "Version for the endpoint",
+      "maxLength": 40,
+      "minLength": 1,
+      "type": "string"
+     }
+    },
+    "required": [
+     "model",
+     "endpoint",
+     "version"
+    ],
+    "type": "object"
+   },
+   "method": "toolConvert",
+   "name": "rules.convert_dmn",
+   "scope": "rules.read",
+   "title": "Convert a DMN model"
+  },
+  {
+   "asOf": true,
+   "description": "Calls a decision endpoint. Answers DECIDED with the result and the rules behind it, or says what is missing: INVALID, CLARIFY, QUESTIONS, GAP or CONFLICT. It never guesses.",
+   "effect": "READ",
+   "idempotent": true,
+   "inputSchema": {
+    "additionalProperties": false,
+    "properties": {
+     "answers": {
+      "description": "JSON text: answers to questions that the caller may answer",
+      "maxLength": 65536,
+      "type": "string"
+     },
+     "as_of": {
+      "description": "The day the rules must be in force, YYYY-MM-DD; today when absent",
+      "maxLength": 10,
+      "type": "string"
+     },
+     "branch": {
+      "description": "Try the rules as they are on this branch, instead of a stage",
+      "maxLength": 60,
+      "type": "string"
+     },
+     "detail": {
+      "description": "Also every rule and why it applied or not",
+      "type": "boolean"
+     },
+     "endpoint": {
+      "description": "The endpoint, for example checkPermitted",
+      "maxLength": 60,
+      "minLength": 1,
+      "type": "string"
+     },
+     "parameters": {
+      "description": "JSON text: an object of parameter to value",
+      "maxLength": 65536,
+      "type": "string"
+     },
+     "release": {
+      "description": "A release by number, instead of a stage",
+      "maxLength": 10,
+      "type": "string"
+     },
+     "stage": {
+      "description": "dev, live or prod; prod when absent",
+      "maxLength": 4,
+      "type": "string"
+     }
+    },
+    "required": [
+     "endpoint"
+    ],
+    "type": "object"
+   },
+   "method": "toolCall",
+   "name": "rules.call",
+   "scope": "rules.read",
+   "title": "Ask for a decision"
+  },
+  {
+   "asOf": true,
+   "description": "Parameters, what comes back, questions, and an OpenAPI description.",
+   "effect": "READ",
+   "idempotent": true,
+   "inputSchema": {
+    "additionalProperties": false,
+    "properties": {
+     "endpoint": {
+      "description": "The endpoint, for example checkPermitted",
+      "maxLength": 60,
+      "minLength": 1,
+      "type": "string"
+     },
+     "of": {
+      "description": "dev, live, prod, a release number, or branch:NAME; prod when absent",
+      "maxLength": 70,
+      "type": "string"
+     }
+    },
+    "required": [
+     "endpoint"
+    ],
+    "type": "object"
+   },
+   "method": "toolDescribe",
+   "name": "rules.describe",
+   "scope": "rules.read",
+   "title": "How to call an endpoint"
+  },
+  {
+   "asOf": true,
+   "description": "All endpoints with the release in dev, live and prod; with a name, also its releases and every move, with who, when and why.",
+   "effect": "READ",
+   "idempotent": true,
+   "inputSchema": {
+    "additionalProperties": false,
+    "properties": {
+     "endpoint": {
+      "description": "One endpoint; all when absent",
+      "maxLength": 60,
+      "type": "string"
+     }
+    },
+    "required": [],
+    "type": "object"
+   },
+   "method": "toolStages",
+   "name": "rules.endpoints",
+   "scope": "rules.read",
+   "title": "Endpoints and stages"
+  },
+  {
+   "asOf": true,
+   "description": "All groups; with a name, its rules with the days each revision is in force.",
+   "effect": "READ",
+   "idempotent": true,
+   "inputSchema": {
+    "additionalProperties": false,
+    "properties": {
+     "branch": {
+      "description": "A branch of the group; main when absent",
+      "maxLength": 60,
+      "type": "string"
+     },
+     "group": {
+      "description": "One group; all when absent",
+      "maxLength": 60,
+      "type": "string"
+     }
+    },
+    "required": [],
+    "type": "object"
+   },
+   "method": "toolGroup",
+   "name": "rules.groups",
+   "scope": "rules.read",
+   "title": "Groups of rules"
+  },
+  {
+   "asOf": true,
+   "description": "Each revision with who, when, why, its dates and what changed; and whether the chain of digests is intact.",
+   "effect": "READ",
+   "idempotent": true,
+   "inputSchema": {
+    "additionalProperties": false,
+    "properties": {
+     "group": {
+      "description": "The group of rules",
+      "maxLength": 60,
+      "minLength": 1,
+      "type": "string"
+     },
+     "rule": {
+      "description": "One rule; the whole group when absent",
+      "maxLength": 60,
+      "type": "string"
+     }
+    },
+    "required": [
+     "group"
+    ],
+    "type": "object"
+   },
+   "method": "toolHistory",
+   "name": "rules.history",
+   "scope": "rules.read",
+   "title": "History of a rule or a group"
+  },
+  {
+   "asOf": true,
+   "description": "Rules added, changed and removed on from, seen against into.",
+   "effect": "READ",
+   "idempotent": true,
+   "inputSchema": {
+    "additionalProperties": false,
+    "properties": {
+     "from": {
+      "description": "A branch of the group; main when absent",
+      "maxLength": 60,
+      "type": "string"
+     },
+     "group": {
+      "description": "The group of rules",
+      "maxLength": 60,
+      "minLength": 1,
+      "type": "string"
+     },
+     "into": {
+      "description": "A branch of the group; main when absent",
+      "maxLength": 60,
+      "type": "string"
+     }
+    },
+    "required": [
+     "group",
+     "from"
+    ],
+    "type": "object"
+   },
+   "method": "toolCompare",
+   "name": "rules.compare",
+   "scope": "rules.read",
+   "title": "Compare two branches"
+  },
+  {
+   "asOf": true,
+   "description": "Where two versions of an endpoint answer differently, from what to what, each with an example call.",
+   "effect": "READ",
+   "idempotent": true,
+   "inputSchema": {
+    "additionalProperties": false,
+    "properties": {
+     "endpoint": {
+      "description": "The endpoint, for example checkPermitted",
+      "maxLength": 60,
+      "minLength": 1,
+      "type": "string"
+     },
+     "from": {
+      "description": "dev, live, prod, a release number, or branch:NAME; prod when absent",
+      "maxLength": 70,
+      "type": "string"
+     },
+     "to": {
+      "description": "dev, live, prod, a release number, or branch:NAME; prod when absent",
+      "maxLength": 70,
+      "type": "string"
+     }
+    },
+    "required": [
+     "endpoint",
+     "from",
+     "to"
+    ],
+    "type": "object"
+   },
+   "method": "toolImpact",
+   "name": "rules.impact",
+   "scope": "rules.read",
+   "title": "What would change"
+  },
+  {
+   "asOf": true,
+   "description": "For each period and region, covered or not; gaps, conflicts, rules that do nothing; and counts from real calls. Counts only, no parameters.",
+   "effect": "READ",
+   "idempotent": true,
+   "inputSchema": {
+    "additionalProperties": false,
+    "properties": {
+     "as_of": {
+      "description": "The day the rules must be in force, YYYY-MM-DD; today when absent",
+      "maxLength": 10,
+      "type": "string"
+     },
+     "endpoint": {
+      "description": "The endpoint, for example checkPermitted",
+      "maxLength": 60,
+      "minLength": 1,
+      "type": "string"
+     },
+     "html": {
+      "description": "Give it as one HTML page",
+      "type": "boolean"
+     },
+     "of": {
+      "description": "dev, live, prod, a release number, or branch:NAME; prod when absent",
+      "maxLength": 70,
+      "type": "string"
+     }
+    },
+    "required": [
+     "endpoint"
+    ],
+    "type": "object"
+   },
+   "method": "toolCoverage",
+   "name": "rules.coverage",
+   "scope": "rules.read",
+   "title": "Coverage report"
+  },
+  {
+   "asOf": true,
+   "description": "Tasks and their reports. With due: only those to do today, each with what to do. Call it once a day, do each, and report with rules.task_report.",
+   "effect": "READ",
+   "idempotent": true,
+   "inputSchema": {
+    "additionalProperties": false,
+    "properties": {
+     "due": {
+      "description": "Only those that are due",
+      "type": "boolean"
+     }
+    },
+    "required": [],
+    "type": "object"
+   },
+   "method": "toolTasks",
+   "name": "rules.tasks",
+   "scope": "rules.read",
+   "title": "Tasks for an agent on a date"
+  },
+  {
+   "asOf": false,
+   "description": "A new rule or a new revision of one. With a later from, the old revision stays in force until the day before.",
+   "effect": "WRITE",
+   "idempotent": false,
+   "inputSchema": {
+    "additionalProperties": false,
+    "properties": {
+     "agent": {
+      "description": "The agent that does this for the user, as it names itself. It is recorded with the user",
+      "maxLength": 60,
+      "type": "string"
+     },
+     "branch": {
+      "description": "A branch of the group; main when absent",
+      "maxLength": 60,
+      "type": "string"
+     },
+     "group": {
+      "description": "The group; a new name makes a new group",
+      "maxLength": 60,
+      "minLength": 1,
+      "type": "string"
+     },
+     "reason": {
+      "description": "Why; it is kept in the history",
+      "maxLength": 500,
+      "type": "string"
+     },
+     "rule": {
+      "description": "JSON text, one rule: id, and either rule (a sentence: if age < 18 then permitted -> no), or when and then, or language and definition. Optional: title, source, owner, from (the day it comes into force), until, regions, exceptRegions, applies, mandatory, priority",
+      "maxLength": 65536,
+      "minLength": 2,
+      "type": "string"
+     }
+    },
+    "required": [
+     "group",
+     "rule"
+    ],
+    "type": "object"
+   },
+   "method": "toolRulePut",
+   "name": "rules.rule_put",
+   "scope": "rules.write",
+   "title": "Put a rule"
+  },
+  {
+   "asOf": false,
+   "description": "Takes a rule off a branch. Its history stays.",
+   "effect": "WRITE",
+   "idempotent": false,
+   "inputSchema": {
+    "additionalProperties": false,
+    "properties": {
+     "agent": {
+      "description": "The agent that does this for the user, as it names itself. It is recorded with the user",
+      "maxLength": 60,
+      "type": "string"
+     },
+     "branch": {
+      "description": "A branch of the group; main when absent",
+      "maxLength": 60,
+      "type": "string"
+     },
+     "group": {
+      "description": "The group of rules",
+      "maxLength": 60,
+      "minLength": 1,
+      "type": "string"
+     },
+     "reason": {
+      "description": "Why; it is kept in the history",
+      "maxLength": 500,
+      "type": "string"
+     },
+     "rule": {
+      "description": "The id of the rule",
+      "maxLength": 60,
+      "minLength": 1,
+      "type": "string"
+     }
+    },
+    "required": [
+     "group",
+     "rule"
+    ],
+    "type": "object"
+   },
+   "method": "toolRuleTake",
+   "name": "rules.rule_remove",
+   "scope": "rules.write",
+   "title": "Remove a rule"
+  },
+  {
+   "asOf": false,
+   "description": "A branch of a group, to change rules without touching main.",
+   "effect": "WRITE",
+   "idempotent": false,
+   "inputSchema": {
+    "additionalProperties": false,
+    "properties": {
+     "agent": {
+      "description": "The agent that does this for the user, as it names itself. It is recorded with the user",
+      "maxLength": 60,
+      "type": "string"
+     },
+     "from": {
+      "description": "A branch of the group; main when absent",
+      "maxLength": 60,
+      "type": "string"
+     },
+     "group": {
+      "description": "The group of rules",
+      "maxLength": 60,
+      "minLength": 1,
+      "type": "string"
+     },
+     "name": {
+      "description": "The new branch",
+      "maxLength": 60,
+      "minLength": 1,
+      "type": "string"
+     },
+     "reason": {
+      "description": "Why; it is kept in the history",
+      "maxLength": 500,
+      "type": "string"
+     }
+    },
+    "required": [
+     "group",
+     "name"
+    ],
+    "type": "object"
+   },
+   "method": "toolBranch",
+   "name": "rules.branch",
+   "scope": "rules.write",
+   "title": "Make a branch"
+  },
+  {
+   "asOf": false,
+   "description": "Brings the changes of one branch into another. Where both changed a rule it stops and asks which to keep.",
+   "effect": "WRITE",
+   "idempotent": false,
+   "inputSchema": {
+    "additionalProperties": false,
+    "properties": {
+     "agent": {
+      "description": "The agent that does this for the user, as it names itself. It is recorded with the user",
+      "maxLength": 60,
+      "type": "string"
+     },
+     "from": {
+      "description": "The branch with the changes",
+      "maxLength": 60,
+      "minLength": 1,
+      "type": "string"
+     },
+     "group": {
+      "description": "The group of rules",
+      "maxLength": 60,
+      "minLength": 1,
+      "type": "string"
+     },
+     "into": {
+      "description": "A branch of the group; main when absent",
+      "maxLength": 60,
+      "type": "string"
+     },
+     "keep": {
+      "description": "JSON text: rule id to \"from\" or \"into\", for rules that both sides changed",
+      "maxLength": 4000,
+      "type": "string"
+     },
+     "reason": {
+      "description": "Why; it is kept in the history",
+      "maxLength": 500,
+      "type": "string"
+     }
+    },
+    "required": [
+     "group",
+     "from"
+    ],
+    "type": "object"
+   },
+   "method": "toolMerge",
+   "name": "rules.merge",
+   "scope": "rules.write",
+   "title": "Merge a branch"
+  },
+  {
+   "asOf": false,
+   "description": "Name, parameters, what comes back, groups of rules, regions, questions and lookups. Releases nothing.",
+   "effect": "WRITE",
+   "idempotent": false,
+   "inputSchema": {
+    "additionalProperties": false,
+    "properties": {
+     "agent": {
+      "description": "The agent that does this for the user, as it names itself. It is recorded with the user",
+      "maxLength": 60,
+      "type": "string"
+     },
+     "definition": {
+      "description": "JSON text: endpoint, title, parameters, returns, groups, regions, questions, lookups, derived, otherwise",
+      "maxLength": 262144,
+      "minLength": 2,
+      "type": "string"
+     },
+     "reason": {
+      "description": "Why; it is kept in the history",
+      "maxLength": 500,
+      "type": "string"
+     }
+    },
+    "required": [
+     "definition"
+    ],
+    "type": "object"
+   },
+   "method": "toolEndpointPut",
+   "name": "rules.endpoint_put",
+   "scope": "rules.write",
+   "title": "Define an endpoint"
+  },
+  {
+   "asOf": false,
+   "description": "Checks the rules together and puts a release into dev. With try it only says what the check finds.",
+   "effect": "WRITE",
+   "idempotent": false,
+   "inputSchema": {
+    "additionalProperties": false,
+    "properties": {
+     "agent": {
+      "description": "The agent that does this for the user, as it names itself. It is recorded with the user",
+      "maxLength": 60,
+      "type": "string"
+     },
+     "branch": {
+      "description": "A branch of the group; main when absent",
+      "maxLength": 60,
+      "type": "string"
+     },
+     "endpoint": {
+      "description": "The endpoint, for example checkPermitted",
+      "maxLength": 60,
+      "minLength": 1,
+      "type": "string"
+     },
+     "reason": {
+      "description": "Why; it is kept in the history",
+      "maxLength": 500,
+      "type": "string"
+     },
+     "try": {
+      "description": "Only check",
+      "type": "boolean"
+     }
+    },
+    "required": [
+     "endpoint"
+    ],
+    "type": "object"
+   },
+   "method": "toolRelease",
+   "name": "rules.release",
+   "scope": "rules.write",
+   "title": "Release into dev"
+  },
+  {
+   "asOf": false,
+   "description": "The same release from dev to live, or from live to prod. Refused with conflicts; and with gaps, or when the check could not look at every case, unless that is accepted.",
+   "effect": "WRITE",
+   "idempotent": false,
+   "inputSchema": {
+    "additionalProperties": false,
+    "properties": {
+     "accept_gaps": {
+      "description": "The gaps, or the cases that were not looked at, are known and accepted",
+      "type": "boolean"
+     },
+     "agent": {
+      "description": "The agent that does this for the user, as it names itself. It is recorded with the user",
+      "maxLength": 60,
+      "type": "string"
+     },
+     "endpoint": {
+      "description": "The endpoint, for example checkPermitted",
+      "maxLength": 60,
+      "minLength": 1,
+      "type": "string"
+     },
+     "reason": {
+      "description": "Why; it is kept in the history",
+      "maxLength": 500,
+      "type": "string"
+     },
+     "to": {
+      "description": "live or prod",
+      "maxLength": 4,
+      "minLength": 4,
+      "type": "string"
+     }
+    },
+    "required": [
+     "endpoint",
+     "to"
+    ],
+    "type": "object"
+   },
+   "method": "toolPromote",
+   "name": "rules.promote",
+   "scope": "rules.write",
+   "title": "Promote a release"
+  },
+  {
+   "asOf": false,
+   "description": "A stage goes back to a release that was in it before; the last one when no number is given.",
+   "effect": "WRITE",
+   "idempotent": false,
+   "inputSchema": {
+    "additionalProperties": false,
+    "properties": {
+     "agent": {
+      "description": "The agent that does this for the user, as it names itself. It is recorded with the user",
+      "maxLength": 60,
+      "type": "string"
+     },
+     "endpoint": {
+      "description": "The endpoint, for example checkPermitted",
+      "maxLength": 60,
+      "minLength": 1,
+      "type": "string"
+     },
+     "reason": {
+      "description": "Why; it is kept in the history",
+      "maxLength": 500,
+      "type": "string"
+     },
+     "release": {
+      "description": "The release number",
+      "maxLength": 10,
+      "type": "string"
+     },
+     "stage": {
+      "description": "dev, live or prod",
+      "maxLength": 4,
+      "minLength": 3,
+      "type": "string"
+     }
+    },
+    "required": [
+     "endpoint",
+     "stage"
+    ],
+    "type": "object"
+   },
+   "method": "toolRollback",
+   "name": "rules.rollback",
+   "scope": "rules.write",
+   "title": "Roll a stage back"
+  },
+  {
+   "asOf": false,
+   "description": "What is so now about a project or another thing that rules look up: project(\"sourceforge migration\").state. The rule reads the latest note; every note is kept.",
+   "effect": "WRITE",
+   "idempotent": false,
+   "inputSchema": {
+    "additionalProperties": false,
+    "properties": {
+     "agent": {
+      "description": "The agent that does this for the user, as it names itself. It is recorded with the user",
+      "maxLength": 60,
+      "type": "string"
+     },
+     "lookup": {
+      "description": "What kind of thing, for example project",
+      "maxLength": 60,
+      "minLength": 1,
+      "type": "string"
+     },
+     "of": {
+      "description": "Its name, for example sourceforge migration",
+      "maxLength": 80,
+      "minLength": 1,
+      "type": "string"
+     },
+     "reason": {
+      "description": "Why; it is kept in the history",
+      "maxLength": 500,
+      "type": "string"
+     },
+     "says": {
+      "description": "JSON text: property to value",
+      "maxLength": 8000,
+      "minLength": 2,
+      "type": "string"
+     }
+    },
+    "required": [
+     "lookup",
+     "of",
+     "says"
+    ],
+    "type": "object"
+   },
+   "method": "toolNote",
+   "name": "rules.note",
+   "scope": "rules.write",
+   "title": "Note how something stands"
+  },
+  {
+   "asOf": false,
+   "description": "On a date an agent finds something out; when the answer is yes, a rule that is written here is set.",
+   "effect": "WRITE",
+   "idempotent": false,
+   "inputSchema": {
+    "additionalProperties": false,
+    "properties": {
+     "agent": {
+      "description": "The agent that does this for the user, as it names itself. It is recorded with the user",
+      "maxLength": 60,
+      "type": "string"
+     },
+     "task": {
+      "description": "JSON text: id, on, until, instruction, whenYes (group, rule, endpoint, upTo), whenNo (againInDays)",
+      "maxLength": 65536,
+      "minLength": 2,
+      "type": "string"
+     }
+    },
+    "required": [
+     "task"
+    ],
+    "type": "object"
+   },
+   "method": "toolTaskPut",
+   "name": "rules.task_put",
+   "scope": "rules.write",
+   "title": "Set a task for a date"
+  },
+  {
+   "asOf": false,
+   "description": "YES sets the rule of the task. NO or CANNOT_TELL looks again later. Evidence is needed.",
+   "effect": "WRITE",
+   "idempotent": false,
+   "inputSchema": {
+    "additionalProperties": false,
+    "properties": {
+     "agent": {
+      "description": "The agent that does this for the user, as it names itself. It is recorded with the user",
+      "maxLength": 60,
+      "type": "string"
+     },
+     "evidence": {
+      "description": "What was looked at and what it said",
+      "maxLength": 4000,
+      "minLength": 3,
+      "type": "string"
+     },
+     "outcome": {
+      "description": "YES, NO or CANNOT_TELL",
+      "maxLength": 11,
+      "minLength": 2,
+      "type": "string"
+     },
+     "task": {
+      "description": "The id of the task",
+      "maxLength": 60,
+      "minLength": 1,
+      "type": "string"
+     }
+    },
+    "required": [
+     "task",
+     "outcome",
+     "evidence"
+    ],
+    "type": "object"
+   },
+   "method": "toolTaskReport",
+   "name": "rules.task_report",
+   "scope": "rules.write",
+   "title": "Report on a task"
+  }
+ ],
+ "version": "0.1-dev2"
+}
