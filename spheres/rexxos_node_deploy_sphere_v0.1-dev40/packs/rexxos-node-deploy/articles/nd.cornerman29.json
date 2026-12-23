@@ -1,0 +1,46 @@
+{
+ "kind": "article",
+ "id": "nd.cornerman29",
+ "sphere": "rexxos-node-deploy",
+ "version": "0.1-dev40",
+ "section": "use",
+ "title": "newyork1 on 23 Dec 2026: dev28 live, dev29 ordered, and why an MCP client can fail on dev28 (dev39)",
+ "summary": "State. Order G9.b (REQ-00014105) ended ORDER PASS on 23 Dec 2026, 01:02 UTC: release ed209m-g9-2, Cornerman dev28 on KVM with the test mailer (mail=OUTBOX), selftest first, one start, G5.4 test PASS with the service MI as reducer, forward and secrets folder untouched (report REQ-00014149). This replaces the state given in nd.cornerman. The fault that dev29 mends (found by the Cornerman chat, REQ-00014127). Cornerman dev16 to dev28 say in /.well-known/oauth-authorization-server that a client may name itself by a metadata URL. A node cannot fetch that URL and refuses the client at /authorize with 400. An MCP client that has such a URL does not register, and fails. dev29 says client_id_metadata_document_supported false; the same client then registers and signs in. A browser sign-in is not affected. Order G9.c (REQ-00014159) puts dev29 on the node as release ed209m-g9-3 from rexxos_node_deploy dev39. From outside, the node is mended when that metadata document holds the value false. The deployer reads the optional configuration keys from the service package's manifest (optional KEY...), so a new optional key needs no edit in the deployer. Two traps for orders seen that night. https://rasenfalcon.com/ (the bare name) has no DNS address: check https://www.rasenfalcon.com/ and name the expected code (200); comparing before with after proves nothing when both are 000. Scotty Computer can say RUNNING after RESULT status=EXITED: read the result with Computer job result RUN_ID.",
+ "authority": "architecture Tom Dyer; coding and writing Claude (Opus 5.6), grid chat, lane rexxos-node-deploy; Cornerman by the Cornerman chat (Claude (Fable 5.2), lane sleeper-hold); node work run by CODEX-PC (GPT-6)",
+ "invariants": [
+  "The OAuth metadata offers only what the node can do",
+  "An order names the expected value of a check, not only that two values are equal"
+ ],
+ "procedure": [
+  "curl -s https://cornerman.rasenfalcon.com/health",
+  "curl -s https://cornerman.rasenfalcon.com/.well-known/oauth-authorization-server",
+  "On the MU: sh order_run.sh orders/G9_C.order"
+ ],
+ "provenance": [
+  {
+   "artifact": "packages/rexxos_node_deploy_v0.1-dev40/README.md",
+   "sha256": "f0ec71e8f5ad245d7cbcc6eda3121031c7115812a806ac0e812cf61ba4fac7e7",
+   "claim": "the dev39 section"
+  },
+  {
+   "artifact": "packages/rexxos_node_deploy_v0.1-dev40/evidence/g11/boot-service-dev29-virtiofs.log",
+   "sha256": "98c28cb59887327ebda939fa15be82136cbd538cbcd021c32da74a80fa8f9462",
+   "claim": "Cornerman dev29 booted, shares over virtiofs: 36 PASS"
+  },
+  {
+   "artifact": "packages/rexxos_node_deploy_v0.1-dev40/evidence/g11/boot-service-dev29-9p.log",
+   "sha256": "c511e09582b160c5631c9e31c42a5d9886d7ef8e09fc9edd2e36a2d16f081764",
+   "claim": "the same over 9p: 36 PASS"
+  }
+ ],
+ "related": [
+  "nd.cornerman",
+  "nd.testmailer",
+  "nd.g10",
+  "nd.orders"
+ ],
+ "qualification_boundaries": {
+  "status": "dev39 Autobuild PASS 20261223T013045Z-102b02af921e-d85df873",
+  "field": "dev28 is on ED209M; order G9.c (dev29) was sent and had not reported when this sphere was written"
+ }
+}

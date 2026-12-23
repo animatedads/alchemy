@@ -1,0 +1,160 @@
+{
+ "kind": "corpus",
+ "id": "rexxos-node-deploy.continuity",
+ "sphere": "rexxos-node-deploy",
+ "title": "rexxos node deploy G6 decisions",
+ "records": [
+  {
+   "topic": "shell",
+   "rule": "MIs run no shell: ADDRESS PATH for programs, rxunixsys and SysFile* for OS work (Tom Dyer standing rules; rxunix note 9 Dec 2026)."
+  },
+  {
+   "topic": "helper",
+   "rule": "No helper process in an MI; the Queue Fabric transaction is an in-process XTP session."
+  },
+  {
+   "topic": "deadline",
+   "rule": "One absolute deadline per exchange, on both ends."
+  },
+  {
+   "topic": "peer",
+   "rule": "A session is checked against the route destination address, never the route name."
+  },
+  {
+   "topic": "protection",
+   "rule": "XTP-layer protection none until the grid has XTP service keys; QFXTP frames are sealed end to end."
+  },
+  {
+   "topic": "forwarding",
+   "rule": "Cross-MU MI-to-MI waits for XTP session routing; refused until then."
+  },
+  {
+   "topic": "keys",
+   "rule": "MI lease-signing keys are issued by the commissioning authority, never generated on the MI (Tom Dyer, 9 Dec 2026)."
+  },
+  {
+   "topic": "credits",
+   "rule": "Architecture Tom Dyer; coding Claude (Opus 5.5) and ChatGPT (wire candidate1, handler candidate3); XTP by ChatGPT, Codex and Claude."
+  },
+  {
+   "topic": "fix",
+   "rule": "When Tom pastes a report and says fix this, fix the problem, not the report (9 Dec 2026)."
+  },
+  {
+   "topic": "f14",
+   "rule": "No reset every N messages and no root deletion for an MI Queue Fabric manager; use the MI retention policy (ChatGPT REQ-00009493)."
+  },
+  {
+   "topic": "decider-keys",
+   "rule": "/etc/grid/estate-decider-keys: one \"<node> <Ed25519 public>\" line per MI of the MU, mode 0644, issued at commissioning (REQ-00009531)."
+  },
+  {
+   "topic": "clock",
+   "rule": "Deadlines use ChatGPT's monotonic clock, bound on the first reading."
+  },
+  {
+   "topic": "receiver",
+   "rule": "One receiver manager per process, in Queue Fabric MI mode on its own root; renewed every N receipts with its queue empty; no root is ever deleted (S1, Tom Dyer 10 Dec 2026)."
+  },
+  {
+   "topic": "stopgap",
+   "rule": "S1 is a stopgap: replace it with Queue Fabric receipt retirement when ChatGPT ships it."
+  },
+  {
+   "topic": "rollback",
+   "rule": "Roll a node back with the deployer (--rollback), never by hand; one rollback per order unless Tom says otherwise."
+  },
+  {
+   "topic": "verbs",
+   "rule": "Every receiver verb is called by the image test before a kit goes to the field."
+  },
+  {
+   "topic": "platform",
+   "rule": "Every MI carries a versioned platform (grid/PLATFORM: platform, version, arch, slot contract, components); an MU registers only an MI declaring a contract it speaks (G7, Tom Dyer 13 Dec 2026)."
+  },
+  {
+   "topic": "slots",
+   "rule": "An MI starts nothing before platform-check.rex passes: identity, site and zone, label table, machine, ooRexx, environment, classes, writable folders (RexxOSPlatform.cls)."
+  },
+  {
+   "topic": "machine",
+   "rule": "QEMU and its accelerator are chosen for the MIs' machine (PLATFORM arch), never the host's; KVM only when they are the same."
+  },
+  {
+   "topic": "contract",
+   "rule": "Slot contract 1 is a core every platform meets and a profile per platform; Linux build facts live in RexxOSLinuxProfile, not the core (G7.1, 13 Dec 2026)."
+  },
+  {
+   "topic": "boot",
+   "rule": "A grid change is tested by booting the MIs (kernel, init-grid.c, platform check), not only by chrooting into the images (dev31, 13 Dec 2026)."
+  },
+  {
+   "topic": "provenance",
+   "rule": "A provenance claim is read from the artefact (its version string, its hashes), never written from a plan; no binary is bundled whose source was not verified (dev32, 13 Dec 2026)."
+  },
+  {
+   "topic": "guarded-loop",
+   "rule": "A service whose run is a guarded loop has unguarded stop and counters, or nothing can stop it (G7.2, dev33)."
+  },
+  {
+   "topic": "frame-limit",
+   "rule": "The grid refuses a Queue Fabric frame over 48 KB at the sender (about 2.6 KB of payload); the emulator must say so, not hide it (dev33, emulator dev26)."
+  },
+  {
+   "topic": "service-secrets",
+   "rule": "A service MI gets its secrets as a read-only share of a folder on the MU that only the owner fills; the deployer never makes, copies or prints a key (dev34)."
+  },
+  {
+   "topic": "service-check",
+   "rule": "A service starts only when its check exits 0; exit statuses named norestart are not started again; a failed check never stops the MI (G9, dev35)."
+  },
+  {
+   "topic": "forward-yes",
+   "rule": "The public forward to a service MI is a host firewall change: planned only with --service-forward, never by an order file, applied only with Tom's yes, never port 22 (dev34)."
+  },
+  {
+   "topic": "order-ends",
+   "rule": "An order to CODEX-PC says where it ends, names the next step and who releases it, and ties \"approved\" to one action (22 Dec 2026)."
+  },
+  {
+   "topic": "order-quoting",
+   "rule": "A node command in an order is one single-quoted sh -c block, and anything that can hang has a time limit (22 Dec 2026)."
+  },
+  {
+   "topic": "owner-manifest",
+   "rule": "A service owner states what an MI needs in tools/mi/MANIFEST.txt; the layer test compares the built layer with it (dev35)."
+  },
+  {
+   "topic": "node-conf",
+   "rule": "A configuration line that belongs to a node (such as mail=OUTBOX) is named in the node file (grid_service_conf) and built into the layer (--conf); the grid step stops when the two differ (dev36)."
+  },
+  {
+   "topic": "test-mail",
+   "rule": "A test mail holds a sign-in link: no order reads one and no link goes into a chat or a mailbox request; the person reads it on the MU (dev36)."
+  },
+  {
+   "topic": "private-oorexx",
+   "rule": "A node that has its own ooRexx and takes the grid gets oorexx_private=yes: the runtime goes to /opt/rexxos/oorexx and neither /usr/local/bin/rexx nor the system library path is touched (dev38)."
+  },
+  {
+   "topic": "live-node",
+   "rule": "On a live node an order records the state before (checksum of the node's own programs, its units, its public answer), checks it after, and never runs git pull in the node's checkout (23 Dec 2026)."
+  },
+  {
+   "topic": "order-checks",
+   "rule": "A check in an order is a command that prints a number, tried against the real output first; never \"read the output for a word\" (two false stops were written that way on 22 and 23 Dec 2026)."
+  },
+  {
+   "topic": "job-limit",
+   "rule": "A grid job ends when its program ends (kit G10). On an MI built from an earlier kit every job lasts its whole time limit."
+  },
+  {
+   "topic": "check-time",
+   "rule": "A test that passes also reports how long it took, and an order sets a bound on it: a right answer at exactly the time limit is a fault (23 Dec 2026)."
+  },
+  {
+   "topic": "expected-value",
+   "rule": "A before-and-after check in an order names the value expected, because two failures are also equal (23 Dec 2026)."
+  }
+ ]
+}
