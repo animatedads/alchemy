@@ -1,0 +1,25 @@
+{
+ "schema": "alchemy.autobuild.integration/0.3",
+ "package": {
+  "name": "cornerman_teach_client",
+  "version": "0.1-dev15",
+  "kind": "package"
+ },
+ "working_directory": ".",
+ "tests": [
+  {
+   "name": "cornerman-teach-client-unit-and-local-server",
+   "argv": [
+    "bash",
+    "scripts/run_tests.sh"
+   ],
+   "timeout_seconds": 300
+  }
+ ],
+ "publish": {
+  "tree": {
+   "source": ".",
+   "path": "packages/cornerman_teach_client_v0.1-dev15"
+  }
+ }
+}
