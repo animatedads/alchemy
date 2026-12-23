@@ -1,0 +1,56 @@
+{
+ "schema": "cornerman.plugin/1",
+ "id": "prov",
+ "version": "0.1",
+ "title": "Test plugin prov",
+ "summary": "dev33 test fixture prov",
+ "credits": {
+  "architect": "Tom Dyer",
+  "coder": "Claude (Opus 5.6)",
+  "lane": "sleeper-hold"
+ },
+ "package": {
+  "files": [
+   {
+    "path": "ProvSurface.cls",
+    "sha256": "b88c42c1b3a5415132530a2a1d20a14305cacbda76a9e066dd7ccb74a1d9224e"
+   }
+  ],
+  "main": "ProvSurface.cls"
+ },
+ "surface": "ProvSurface",
+ "placement": "CORE_MI",
+ "requires": {
+  "core": ">=0.1-dev23",
+  "exports": [
+   {
+    "capability": "prov.look@1",
+    "method": "LOOK"
+   }
+  ]
+ },
+ "scopes": {
+  "prov.read": "READONLY"
+ },
+ "tools": [
+  {
+   "name": "prov.say",
+   "title": "say",
+   "description": "Test tool say.",
+   "inputSchema": {
+    "type": "object",
+    "properties": {},
+    "required": [],
+    "additionalProperties": false
+   },
+   "method": "SAY",
+   "scope": "prov.read",
+   "effect": "READ",
+   "idempotent": true
+  }
+ ],
+ "meters": [
+  "prov.lookups"
+ ],
+ "events": []
+}

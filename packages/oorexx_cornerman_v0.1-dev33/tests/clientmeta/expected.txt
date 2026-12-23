@@ -1,0 +1,12 @@
+Cornerman v0.1-dev29. Honest client metadata support, and a manifest line a program can read.
+Architecture: Tom Dyer. Written by Claude (Fable 5.2), Cornerman chat, 23 Dec 2026, before the code.
+
+Why: the authorization server metadata of dev16 to dev28 always says client_id_metadata_document_supported true (O02).
+But a node has no fetcher for client metadata documents, so it refuses every client whose client_id is a URL.
+Measured on dev28 with the official MCP SDK client 1.32.3: a client that has a metadata URL sees "true", uses its URL as client_id, does not register, and gets 400 at /authorize. A client with no metadata URL registers and works.
+
+CM01 When the service has no fetcher, the authorization server metadata says client_id_metadata_document_supported false. This supersedes those words of O02. The rest of O02 stands.
+CM02 When the service has a fetcher, it says true, and a client whose client_id is a URL is accepted: the earlier oauth expectations for such clients still pass.
+CM03 With no fetcher, /authorize for a client_id that is a URL is still refused (invalid_client, a page, no redirect), and POST /register still works.
+MF01 tools/mi/MANIFEST.txt holds one line "optional mail submithost submitaddress submitport submitca smtpbridge". Each word after "optional" is the key of a config line in the manifest. A test fails when a config key of the mail block is missing from that line.
+PV08 ShCornerman answers 0.1-dev29. ShOAuth answers 0.1-dev29 with 2026-12-23. All 483 earlier expectations pass.
