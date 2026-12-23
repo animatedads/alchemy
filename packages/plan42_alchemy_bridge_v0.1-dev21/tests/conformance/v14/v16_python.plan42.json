@@ -1,0 +1,523 @@
+{
+ "spec": "1.6",
+ "module": "v16_python",
+ "description": "Plan42 1.6, python3 only: decorators on routines and methods (a static method takes no self), async and AWAIT, YIELD and YIELD_FROM, FORMAT_VALUE, WALRUS, IMPORT_FROM with an alias",
+ "nodes": [
+  {
+   "op": "import_from",
+   "module": "functools",
+   "level": 0,
+   "names": [
+    {
+     "name": "wraps",
+     "as": "keep"
+    }
+   ]
+  },
+  {
+   "op": "import",
+   "module": "asyncio"
+  },
+  {
+   "op": "routine",
+   "name": "twice",
+   "params": [
+    "fn"
+   ],
+   "body": [
+    {
+     "op": "routine",
+     "name": "inner",
+     "params": [
+      "x"
+     ],
+     "decorators": [
+      {
+       "op": "call",
+       "routine": "keep",
+       "args": [
+        {
+         "op": "var",
+         "name": "fn"
+        }
+       ]
+      }
+     ],
+     "body": [
+      {
+       "op": "return",
+       "expr": {
+        "op": "call",
+        "routine": "fn",
+        "args": [
+         {
+          "op": "call",
+          "routine": "fn",
+          "args": [
+           {
+            "op": "var",
+            "name": "x"
+           }
+          ]
+         }
+        ]
+       }
+      }
+     ]
+    },
+    {
+     "op": "return",
+     "expr": {
+      "op": "var",
+      "name": "inner"
+     }
+    }
+   ]
+  },
+  {
+   "op": "routine",
+   "name": "inc",
+   "params": [
+    "x"
+   ],
+   "decorators": [
+    "twice"
+   ],
+   "body": [
+    {
+     "op": "return",
+     "expr": {
+      "op": "add",
+      "left": {
+       "op": "var",
+       "name": "x"
+      },
+      "right": {
+       "op": "literal",
+       "value": 1
+      }
+     }
+    }
+   ]
+  },
+  {
+   "op": "class",
+   "name": "Box",
+   "methods": [
+    {
+     "op": "method",
+     "name": "__init__",
+     "params": [
+      "self",
+      "v"
+     ],
+     "body": [
+      {
+       "op": "assign",
+       "target": "self.v",
+       "value": {
+        "op": "var",
+        "name": "v"
+       }
+      }
+     ]
+    },
+    {
+     "op": "method",
+     "name": "value",
+     "params": [
+      "self"
+     ],
+     "decorators": [
+      "property"
+     ],
+     "body": [
+      {
+       "op": "return",
+       "expr": {
+        "op": "mul",
+        "left": {
+         "op": "var",
+         "name": "self.v"
+        },
+        "right": {
+         "op": "literal",
+         "value": 2
+        }
+       }
+      }
+     ]
+    },
+    {
+     "op": "method",
+     "name": "make",
+     "params": [
+      "v"
+     ],
+     "decorators": [
+      "staticmethod"
+     ],
+     "body": [
+      {
+       "op": "return",
+       "expr": {
+        "op": "new",
+        "class": "Box",
+        "args": [
+         {
+          "op": "var",
+          "name": "v"
+         }
+        ]
+       }
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "op": "routine",
+   "name": "count",
+   "params": [
+    "n"
+   ],
+   "body": [
+    {
+     "op": "for_range",
+     "var": "i",
+     "from": {
+      "op": "literal",
+      "value": 0
+     },
+     "to": {
+      "op": "literal",
+      "value": 3
+     },
+     "body": [
+      {
+       "op": "expr",
+       "expr": {
+        "op": "yield",
+        "expr": {
+         "op": "var",
+         "name": "i"
+        }
+       }
+      }
+     ]
+    },
+    {
+     "op": "declare",
+     "name": "got",
+     "value": {
+      "op": "yield",
+      "expr": {
+       "op": "literal",
+       "value": "more"
+      }
+     }
+    },
+    {
+     "op": "expr",
+     "expr": {
+      "op": "yield_from",
+      "expr": {
+       "op": "list",
+       "items": [
+        {
+         "op": "var",
+         "name": "got"
+        },
+        {
+         "op": "var",
+         "name": "n"
+        }
+       ]
+      }
+     }
+    }
+   ]
+  },
+  {
+   "op": "routine",
+   "name": "double",
+   "params": [
+    "x"
+   ],
+   "flags": [
+    "async"
+   ],
+   "body": [
+    {
+     "op": "return",
+     "expr": {
+      "op": "mul",
+      "left": {
+       "op": "var",
+       "name": "x"
+      },
+      "right": {
+       "op": "literal",
+       "value": 2
+      }
+     }
+    }
+   ]
+  },
+  {
+   "op": "routine",
+   "name": "run",
+   "params": [],
+   "flags": [
+    "async"
+   ],
+   "body": [
+    {
+     "op": "return",
+     "expr": {
+      "op": "await",
+      "expr": {
+       "op": "call",
+       "routine": "double",
+       "args": [
+        {
+         "op": "literal",
+         "value": 21
+        }
+       ]
+      }
+     }
+    }
+   ]
+  },
+  {
+   "op": "routine",
+   "name": "main",
+   "params": [],
+   "body": [
+    {
+     "op": "output",
+     "expr": {
+      "op": "call",
+      "routine": "inc",
+      "args": [
+       {
+        "op": "literal",
+        "value": 1
+       }
+      ]
+     }
+    },
+    {
+     "op": "output",
+     "expr": {
+      "op": "attribute",
+      "obj": {
+       "op": "var",
+       "name": "inc"
+      },
+      "name": "__name__"
+     }
+    },
+    {
+     "op": "output",
+     "expr": {
+      "op": "attribute",
+      "obj": {
+       "op": "method",
+       "obj": {
+        "op": "var",
+        "name": "Box"
+       },
+       "name": "make",
+       "args": [
+        {
+         "op": "literal",
+         "value": 4
+        }
+       ]
+      },
+      "name": "value"
+     }
+    },
+    {
+     "op": "declare",
+     "name": "g",
+     "value": {
+      "op": "call",
+      "routine": "count",
+      "args": [
+       {
+        "op": "literal",
+        "value": 7
+       }
+      ]
+     }
+    },
+    {
+     "op": "output",
+     "expr": {
+      "op": "list",
+      "items": [
+       {
+        "op": "call",
+        "routine": "next",
+        "args": [
+         {
+          "op": "var",
+          "name": "g"
+         }
+        ]
+       },
+       {
+        "op": "call",
+        "routine": "next",
+        "args": [
+         {
+          "op": "var",
+          "name": "g"
+         }
+        ]
+       },
+       {
+        "op": "call",
+        "routine": "next",
+        "args": [
+         {
+          "op": "var",
+          "name": "g"
+         }
+        ]
+       },
+       {
+        "op": "call",
+        "routine": "next",
+        "args": [
+         {
+          "op": "var",
+          "name": "g"
+         }
+        ]
+       },
+       {
+        "op": "method",
+        "obj": {
+         "op": "var",
+         "name": "g"
+        },
+        "name": "send",
+        "args": [
+         {
+          "op": "literal",
+          "value": "in"
+         }
+        ]
+       },
+       {
+        "op": "call",
+        "routine": "next",
+        "args": [
+         {
+          "op": "var",
+          "name": "g"
+         }
+        ]
+       }
+      ]
+     }
+    },
+    {
+     "op": "output",
+     "expr": {
+      "op": "method",
+      "obj": {
+       "op": "var",
+       "name": "asyncio"
+      },
+      "name": "run",
+      "args": [
+       {
+        "op": "call",
+        "routine": "run",
+        "args": []
+       }
+      ]
+     }
+    },
+    {
+     "op": "output",
+     "expr": {
+      "op": "format",
+      "template": "[{a}] [{b}] [{c}]",
+      "args": {
+       "a": {
+        "op": "format_value",
+        "expr": {
+         "op": "literal",
+         "value": 3.14159
+        },
+        "spec": {
+         "op": "literal",
+         "value": ".2f"
+        }
+       },
+       "b": {
+        "op": "format_value",
+        "expr": {
+         "op": "literal",
+         "value": "hi"
+        },
+        "conv": "r",
+        "spec": {
+         "op": "literal",
+         "value": ">6"
+        }
+       },
+       "c": {
+        "op": "format_value",
+        "expr": {
+         "op": "literal",
+         "value": 7
+        },
+        "spec": {
+         "op": "literal",
+         "value": "03d"
+        }
+       }
+      }
+     }
+    },
+    {
+     "op": "if",
+     "cond": {
+      "op": "gt",
+      "left": {
+       "op": "walrus",
+       "name": "k",
+       "expr": {
+        "op": "len",
+        "expr": {
+         "op": "literal",
+         "value": "abcd"
+        }
+       }
+      },
+      "right": {
+       "op": "literal",
+       "value": 3
+      }
+     },
+     "body": [
+      {
+       "op": "output",
+       "expr": {
+        "op": "var",
+        "name": "k"
+       }
+      }
+     ]
+    }
+   ]
+  }
+ ]
+}

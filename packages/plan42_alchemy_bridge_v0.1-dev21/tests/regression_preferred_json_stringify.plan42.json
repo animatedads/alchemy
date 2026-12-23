@@ -1,0 +1,18 @@
+{
+  "spec": "1.1",
+  "module": "RegressionPreferredJsonStringify",
+  "description": "Regression: preferred.json.stringify must be defined in generated Python preamble.",
+  "preferreds": {
+    "preferred.json.stringify": {"version": "1.0", "required": true}
+  },
+  "nodes": [
+    {"op": "routine", "name": "main", "params": ["data"],
+     "param_types": {"data": "str"},
+     "body": [
+       {"op": "declare", "name": "result", "type": "str",
+        "value": {"op": "impl_use", "name": "preferred.json.stringify",
+                  "args": [{"op": "var", "name": "data", "type": "str"}]}},
+       {"op": "output", "expr": {"op": "var", "name": "result", "type": "str"}}
+     ]}
+  ]
+}
