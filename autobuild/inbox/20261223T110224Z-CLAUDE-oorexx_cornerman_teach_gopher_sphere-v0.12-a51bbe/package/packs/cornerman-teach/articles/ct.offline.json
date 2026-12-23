@@ -1,0 +1,37 @@
+{
+ "id": "ct.offline",
+ "kind": "article",
+ "sphere": "cornerman-teach",
+ "section": "design",
+ "version": "0.12",
+ "title": "Offline lessons (addendum D): encrypted library, versions, approval on the device, sync later",
+ "authority": "architecture Tom Dyer (19 Dec 2026 13:33); decisions O1 and O2 and seal TT28-TT36 (13:41, REQ-00013133); coding Claude (Opus 5.5) (client dev3); written by Claude (Opus 5.5), lane cornerman-teach",
+ "summary": "Lessons are recorded, reviewed, edited and approved with no connection; Cornerman gets them when the device next syncs. Library ~/.cornerman-teach/library/LESSON/: capture (as recorded, never changed), vN (each edit a whole new version whose prev is the SHA-256 of version N-1, canonical JSON with sorted keys), state; _queue/SEQ holds sync entries, immutable once written. Every file is AES-256-GCM under a library key with the file's own name as associated data (a renamed file fails); the key is DPAPI-wrapped on Windows and an owner-only file on Linux (which protects copies and backups, not a logged-in account). States: CAPTURED, DRAFT, APPROVED_ON_DEVICE, QUEUED, UPLOADED, SEALED, REFUSED, CONFLICT. The Library page (local server, 127.0.0.1, launch token) lists lessons with their age and lets the user edit title, what-this-does, profile, notes, step classes and steps; a secret-shaped field may become ASK, never CONSTANT or PROFILE, and the editor never adds a value. Approval on the device is signed with an Ed25519 device key (JDK built-in, private key stored under the library key) over the text cornerman.teach.approval/1, lesson id, version, SHA-256, APPROVED_ON_DEVICE. It is the user's decision, not Cornerman's seal. Sync, protocol cornerman.teach.sync/1: POST {endpoint}/teach/sync with the queued entry exactly as stored (lessonId, version, sha256, prev, deviceId, signature, body); answers ACCEPTED, ALREADY_HAVE, SEALED {receipt}, REFUSED {reason}, CONFLICT {head}; POST /teach/erase answers ERASED. A send cut off before the answer (UNCERTAIN) stays queued and is resent byte for byte; a final answer removes the entry and is never resent; without pairing (~/.cornerman-teach/pairing.json, https endpoint and token) nothing is sent and no transport exists. CONFLICT keeps both sides; 'keep mine' writes my head as a new version on top of Cornerman's head, which needs approving again. On arrival Cornerman verifies the device signature and registration, runs Full Nelson, policy (PURPOSE_FORBIDDEN is REFUSED with the quoted rule) and zone, then seals in Record. Local agents: export cornerman.teach.export/1 for personal lessons once approved on the device and work lessons only once sealed (O2). Delete removes every version and queues an erase if Cornerman ever had the lesson.",
+ "invariants": [
+  "Nothing in the library is written in plain text.",
+  "A queued entry is never changed; a final answer is never resent.",
+  "Approval on the device is not Cornerman's seal.",
+  "A work lesson is not used by local agents until Cornerman has sealed it."
+ ],
+ "provenance": [
+  {
+   "artifact": "packages/cornerman_teach_client_v0.1-dev6/src/main/java/org/rasenfalcon/cornerman/teach/Library.java",
+   "sha256": "8d8f086e66f88d40fa37361a2fd96b78d72aedec7d2122fcdb1aed4bf00fe111"
+  },
+  {
+   "artifact": "packages/cornerman_teach_client_v0.1-dev6/src/main/java/org/rasenfalcon/cornerman/teach/SyncClient.java",
+   "sha256": "d94a2874ca00b53c34e325b358d4637dea43465300909c89fe2f775946485707"
+  },
+  {
+   "artifact": "autobuild/receipts/20261219T135547Z-CLAUDE-cornerman-teach-client-dev3b-12d752.json",
+   "sha256": "d44b04382c37e6600f56cedff9bf309300491d19402b0fc1bf3c0cea4188a10f"
+  }
+ ],
+ "related": [
+  "ct.lessons",
+  "ct.policy",
+  "ct.tests",
+  "ct.builds",
+  "ct.localmcp"
+ ]
+}
