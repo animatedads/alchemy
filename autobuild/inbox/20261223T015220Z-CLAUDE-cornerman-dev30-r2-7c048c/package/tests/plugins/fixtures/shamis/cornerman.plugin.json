@@ -1,0 +1,54 @@
+{
+ "schema": "cornerman.plugin/1",
+ "id": "shamis",
+ "version": "0.1",
+ "title": "Test plugin shamis",
+ "summary": "dev23 test fixture shamis",
+ "credits": {
+  "architect": "Tom Dyer",
+  "coder": "Claude (Opus 5.5)",
+  "lane": "sleeper-hold"
+ },
+ "package": {
+  "files": [
+   {
+    "path": "ShamisSurface.cls",
+    "sha256": "93e92f11093ae7fb0a0dd6fbdd8f58dff919902065021571e60d8d3b211564ac"
+   }
+  ],
+  "main": "ShamisSurface.cls"
+ },
+ "surface": "ShamisSurface",
+ "placement": "CORE_MI",
+ "requires": {
+  "core": ">=0.1-dev23"
+ },
+ "scopes": {
+  "shamis.read": "READONLY"
+ },
+ "tools": [
+  {
+   "name": "shamis.say",
+   "title": "Say",
+   "description": "Echo the text back.",
+   "inputSchema": {
+    "type": "object",
+    "properties": {
+     "text": {
+      "type": "string",
+      "maxLength": 200,
+      "description": "Text to echo"
+     }
+    },
+    "required": [
+     "text"
+    ],
+    "additionalProperties": false
+   },
+   "method": "SAY",
+   "scope": "shamis.read",
+   "effect": "READ",
+   "idempotent": true
+  }
+ ]
+}
