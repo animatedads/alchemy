@@ -1,0 +1,68 @@
+== if
+1 Mara had twelve acorns. 
+2 If Mara ate two acorns. 
+3 Mara had twelve acorns. 
+4 If Tom had some acorns. 
+P02 eat {"supposed": true}
+P04 have {"supposed": true}
+== kinds
+1 Mara had 26 sweet cookies and seventeen salty cookies. 
+2 Mara ate three sweet cookies. 
+3 Mara had 23 sweet cookies. 
+4 Mara had seventeen salty cookies. 
+5 Mara had ten sweet cookies. 
+SAME?     the sweet cookies may be the sweet cookies
+SAME?     the sweet cookies may be the sweet cookies
+SAME?     the salty cookies may be the salty cookies
+SAME?     the sweet cookies may be the sweet cookies
+HOLDS     (consistent) Mara had the sweet cookies. - the text says 23; counting from "Mara had the sweet cookies and the salty cookies." (26) and "Mara ate the sweet cookies." the story has 23 too
+HOLDS     (conflict) Mara had the sweet cookies. - the text says 10; counting from "Mara had the sweet cookies." (23) the story has 23, not 10 (no sentence in between changes how many)
+== stuff
+1 Mara had six cups of flour. 
+2 Mara had two cups of sugar. 
+3 Mara lost one cup of flour. 
+== now_left
+1 Mara had twelve acorns. 
+2 Now, Mara had five acorns left. 
+P02 have {"time": {"concept": "now"}}
+HOLDS     (unsure) Now, Mara had the acorns left. - the text says 5; counting from "Mara had the acorns." (12) the story has 12, not 5 - the text says "now": something changed that it does not tell
+== some_of
+1 Mara had twelve acorns. 
+2 Mara lost some of the acorns. 
+3 Mara had five acorns. 
+HOLDS     (unsure) Mara had the acorns. - the text says 5; counting from "Mara had the acorns." (12) the story has 12, not 5 - but this may have changed it: "Mara lost some of the acorns."
+== will
+1 Mara had twelve acorns. 
+2 Mara will eat two acorns. 
+3 Mara had twelve acorns. 
+4 Fourteen people will attend the party. 
+== total
+1 Mara and Tom had eight acorns in total. 
+2 There were ten acorns in total. 
+3 Mara had six acorns in total. 
+4 There were four roses and six orchids in the vase. 
+P01 have {"total": true}
+P02 be {"total": true}
+P03 have {"total": true}
+== when
+1 Mara made nine shirts yesterday. 
+2 Mara played tag with Tom on monday. 
+3 Mara had two books on a shelf in her room. 
+4 Mara had thirty dollars. 
+P01 make~02566500-v {"when": {"concept": "yesterday~00510249-r", "oewn": "00510249-r"}}
+P02 play {"time": {"to": {"entity": "E04"}, "via": {"concept": "rel-on"}}}
+== small_words
+1  UNREAD while 15 customers left mara got ten cookies .
+2  UNREAD it took mara ten days to finish the book .
+== lose_receive
+1 Mara had twelve acorns. 
+2 Mara lost two acorns. 
+3 Mara had ten acorns. 
+4 Mara received three acorns. 
+5 Mara had thirteen acorns. 
+HOLDS     (consistent) Mara had the acorns. - the text says 10; counting from "Mara had the acorns." (12) and "Mara lost the acorns." the story has 10 too
+HOLDS     (consistent) Mara had the acorns. - the text says 13; counting from "Mara had the acorns." (10) and "Mara received the acorns." the story has 13 too
+== crash
+1 Jessica cut some roses in her vase from her garden to put down. 
+2  UNREAD jessica scored 21 points playing some games .   [unread words: playing some games]
+3  UNREAD jessica saw three birds singing .   [unread words: three birds singing]
