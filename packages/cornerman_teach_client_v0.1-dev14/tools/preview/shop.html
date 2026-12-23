@@ -1,0 +1,16 @@
+<!DOCTYPE html>
+<!-- Cornerman Teach preview kit: a made-up shop page to show the teach panel on. Development only. -->
+<html lang="en"><head><meta charset="utf-8"><title>Order paper - Example Stationers</title>
+<style>body{font:16px Georgia,serif;margin:0;background:#fff;color:#222}header{background:#0b5d3b;color:#fff;padding:14px 32px;font-size:22px}
+main{max-width:720px;margin:24px 32px}label{display:block;margin:14px 0 4px}input,select{font:inherit;padding:6px;width:320px}
+button{font:inherit;background:#0b5d3b;color:#fff;border:0;padding:10px 18px;margin-top:20px}p.total{font-size:20px}</style></head>
+<body><header>Example Stationers</header><main><h1>Order printer paper</h1>
+<form><label for="size">Paper size</label><select id="size"><option>A4 80gsm</option><option>A4 100gsm</option></select>
+<label for="qty">Quantity (reams)</label><input id="qty" value="5">
+<label for="addr">Delivery address</label><input id="addr" value="">
+<label for="card">Card number</label><input id="card" autocomplete="cc-number">
+<p class="total">Order total: <b>£21.45</b> inc. VAT</p><button type="button">Place order</button></form></main>
+<script>window.cornermanTeach = () => {};</script>
+<script src="WEBPATH/teach-panel.js"></script>
+<script>setTimeout(() => { if (location.hash.includes('on')) window.__cmTeachState(true); if (location.hash.includes('heard')) { window.__cmSpeechState(true); window.__cmHeard('Command: check this'); if (location.hash.includes('edit')) setTimeout(() => window.__cmPanelRoot().querySelector('.notes button.edit').click(), 100); window.__cmNotes([{ id: 1, text: 'Always the 80 gsm paper; ask before ordering more than 10 reams', spoken: false }, { id: 2, text: 'we get stuff delivered to the reason falcon office', spoken: true, maybe: 'we get stuff delivered to the Rasen Falcon office' }]); } }, 200);</script>
+</body></html>
