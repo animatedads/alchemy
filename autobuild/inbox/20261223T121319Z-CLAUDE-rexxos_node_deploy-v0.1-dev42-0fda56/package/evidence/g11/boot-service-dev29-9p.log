@@ -1,0 +1,63 @@
+01:07:47 kernel=6.8.12 (root@vm) wait=600s scratch=/var/tmp/g8svc.OXvCAs
+PASS service MI image MN1-ED209A built (32044032 bytes) with the service layer
+PASS layers appended as the deployer appends them: cornerman-native cornerman-dev29 (46105600 bytes)
+PASS MU receiver started
+01:07:54 boot 1: MN1-ED209A started (pid 10834): QEMU_EXEC node=MN1-ED209A binary=/usr/bin/qemu-system-x86_64 source=/home/claude/svc/g8/work/kout/rexxos-bzImage QEMU_ACCEL node=MN1-ED209A accel=tcg cpu=max guest=x86_64 host=x86_64 QEMU_SERVICE node=MN1-ED209A shares=2 transport=9p 
+01:07:59 console: RexxOS GRID MI: XTP L2 READY interface=eth0 ip=none;
+01:07:59 console: RexxOS GRID MI: PLATFORM READY platform=rexxos-mi-qemu-linux version=1.3 slots=1 arch=x86_64 zone=US site=us-newyork contract=1;
+01:08:04 console: RexxOS GRID MI: SERVICE SHARE state at /var/lib/cornerman rw transport=9p;RexxOS GRID MI: SERVICE SHARE secrets at /etc/cornerman/secrets ro transport=9p;
+01:08:04 console: RexxOS GRID MI: SERVICE ADDRESS eth1 ip=10.209.1.2 netmask=255.255.255.252 gateway=10.209.1.1;
+01:08:04 console: RexxOS GRID MI: SERVICE cornerman CHECK program=/usr/local/bin/rexx pid=28 (the service starts when it exits 0);
+01:08:29 console: GRID MI REGISTER-ACK grid=REXXOS-GRID-1 node=MN1-ED209A mu=MU-ED209A route=1 transport=queue.transport/2-over-xtp route_provider=SocketProvider;
+01:08:49 console: 01:08:43.451 INFO  CMSELFTEST~LOGLINE: selftest OK;
+01:08:49 console: RexxOS GRID MI: SERVICE cornerman STARTED program=/usr/local/bin/rexx pid=35;
+01:09:04 console: GRID MI HEARTBEAT-ACK grid=REXXOS-GRID-1 node=MN1-ED209A mu=MU-ED209A route=1 transport=queue.transport/2-over-xtp route_provider=SocketProvider;
+01:09:14 console: listen ACCEPTING port 443;
+PASS boot 1: the MI registered and heartbeats on the grid, and its service is accepting: listen ACCEPTING port 443
+PASS boot 1 (G9): the check ran first (16 selftest PASS lines, selftest OK), then the listener was started
+PASS boot 1: both shares mounted: transport=9p transport=queue transport=xtp 
+PASS boot 1: SERVICE ADDRESS eth1 ip=10.209.1.2 netmask=255.255.255.252 gateway=10.209.1.1
+PASS boot 1: GET /health over TLS on the service NIC: {"role":"MAIN","status":"ok","version":"0.1-dev29"}
+PASS boot 1: POST /mcp with no token: 401 with WWW-Authenticate: Bearer
+PASS boot 1: POST /register wrote a client to oauth.sqlite on the share (client_id dcr-5a30...)
+PASS boot 1: 3 waves of 8 requests at once, 24 of 24 answered
+PASS boot 1 (dev39): the OAuth metadata says client_id_metadata_document_supported false
+01:10:00 boot 1: MI stopped (power cut: no clean stop)
+01:10:01 boot 2: MN1-ED209A started (pid 11264): QEMU_EXEC node=MN1-ED209A binary=/usr/bin/qemu-system-x86_64 source=/home/claude/svc/g8/work/kout/rexxos-bzImage QEMU_ACCEL node=MN1-ED209A accel=tcg cpu=max guest=x86_64 host=x86_64 QEMU_SERVICE node=MN1-ED209A shares=2 transport=9p 
+01:10:06 console: RexxOS GRID MI: XTP L2 READY interface=eth0 ip=none;
+01:10:06 console: RexxOS GRID MI: PLATFORM READY platform=rexxos-mi-qemu-linux version=1.3 slots=1 arch=x86_64 zone=US site=us-newyork contract=1;
+01:10:11 console: RexxOS GRID MI: SERVICE SHARE state at /var/lib/cornerman rw transport=9p;RexxOS GRID MI: SERVICE SHARE secrets at /etc/cornerman/secrets ro transport=9p;
+01:10:11 console: RexxOS GRID MI: SERVICE ADDRESS eth1 ip=10.209.1.2 netmask=255.255.255.252 gateway=10.209.1.1;
+01:10:11 console: RexxOS GRID MI: SERVICE cornerman CHECK program=/usr/local/bin/rexx pid=28 (the service starts when it exits 0);
+01:10:41 console: GRID MI REGISTER-ACK grid=REXXOS-GRID-1 node=MN1-ED209A mu=MU-ED209A route=1 transport=queue.transport/2-over-xtp route_provider=SocketProvider;
+01:10:56 console: 01:10:50.427 INFO  CMSELFTEST~LOGLINE: selftest OK;
+01:10:56 console: RexxOS GRID MI: SERVICE cornerman STARTED program=/usr/local/bin/rexx pid=35;
+01:11:12 console: GRID MI HEARTBEAT-ACK grid=REXXOS-GRID-1 node=MN1-ED209A mu=MU-ED209A route=1 transport=queue.transport/2-over-xtp route_provider=SocketProvider;
+01:11:22 console: listen ACCEPTING port 443;
+PASS boot 2: the MI registered and heartbeats on the grid, and its service is accepting: listen ACCEPTING port 443
+PASS boot 2 (G9): the check ran first (16 selftest PASS lines, selftest OK), then the listener was started
+PASS boot 2: both shares mounted: transport=9p transport=queue transport=xtp 
+PASS boot 2: SERVICE ADDRESS eth1 ip=10.209.1.2 netmask=255.255.255.252 gateway=10.209.1.1
+PASS boot 2: GET /health over TLS on the service NIC: {"role":"MAIN","status":"ok","version":"0.1-dev29"}
+PASS boot 2: POST /mcp with no token: 401 with WWW-Authenticate: Bearer
+PASS boot 2: POST /register wrote a client to oauth.sqlite on the share (client_id dcr-286d...)
+PASS boot 2: the client registered in boot 1 is known after the power cut (/authorize shows the sign-in page): SQLite state is durable
+PASS boot 2: 3 waves of 8 requests at once, 24 of 24 answered
+PASS boot 2 (dev39): the OAuth metadata says client_id_metadata_document_supported false
+PASS boot 2 (test mailer): the selftest says so: selftest NOTE mail OUTBOX test mailer: mail is not sent
+PASS boot 2 (test mailer): POST /signin answered 200 and the mail is a file on the MU's state share: testmail/20261223T011220-0001... mode 600, 269 bytes
+PASS boot 2 (test mailer): mode 600, a To line and a Subject line
+PASS boot 2 (test mailer): the link in the file opens the confirm page (https://cornerman.rasenfalcon.com/signin/confirm?...)
+PASS boot 2 (test mailer): confirming the link signs the person in (HTTP 200, a session cookie is set)
+PASS boot 2 (test mailer): the link works once (second use: HTTP 400, no cookie)
+PASS boot 2 (G9): listener.stop: SERVICE cornerman STOPPED program=/usr/local/bin/rexx status=0; not started again
+PASS boot 2 (G9): 40 s later the listener is still stopped (1 start in all, /health closed) and the MI still heartbeats (3 to 4 acks)
+01:13:14 boot 2: MI stopped (power cut: no clean stop)
+01:13:15 boot bad: MN1-ED209A started (pid 11743): QEMU_EXEC node=MN1-ED209A binary=/usr/bin/qemu-system-x86_64 source=/home/claude/svc/g8/work/kout/rexxos-bzImage QEMU_ACCEL node=MN1-ED209A accel=tcg cpu=max guest=x86_64 host=x86_64 QEMU_SERVICE node=MN1-ED209A shares=2 transport=9p 
+PASS boot without access.key (G9): selftest FAIL secret access.key missing; SERVICE cornerman NOT STARTED: check program=/usr/local/bin/rexx status=1; the listener was never started
+PASS boot without access.key (G9): the MI still registered and heartbeats on the grid
+PASS durable state: logs/cornerman.log on the MU's share holds 2 'listener accepting' lines after 2 boots
+PASS durable state: 8 SQLite files on the share; journal files: 16
+PASS secrets share: nothing written by the MI
+PASS G9 service MI: Cornerman dev29 in a booted MI with its test mailer, kernel 6.8.12 (root@vm)
+kept /var/tmp/g8svc.OXvCAs
