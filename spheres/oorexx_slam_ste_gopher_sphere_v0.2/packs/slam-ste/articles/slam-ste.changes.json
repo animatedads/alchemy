@@ -1,0 +1,32 @@
+{
+ "authority": "project-artifact",
+ "id": "slam-ste.changes",
+ "kind": "article",
+ "section": "start",
+ "sphere": "slam-ste",
+ "version": "0.2",
+ "title": "What v0.2 changed, and why",
+ "summary": "v0.1 was run on real maintenance text for the first time, and on two procedures written by Gemini that Tom Dyer supplied. It stopped with a program fault on one sentence and changed nothing in the first Gemini procedure. v0.2 corrects the faults and adds the rewrites those texts needed. Architecture: Tom Dyer. Code: Claude (Opus 5.6) for v0.1, Claude (Fable 5.2) for v0.2. Article written by Claude (Fable 5.2), 23 December 2026.",
+ "invariants": [
+  "A fault in one sentence now leaves that sentence as it was and reports FAULT; the rest of the document is still done.",
+  "Corrected: \"routed\" to \"rout\", \"swaging\" to \"swag\", fragments after a semicolon, \"then\" out of place, capitals, commands made from \"must be approved\".",
+  "Taken out of the plain-word list because meaning can change: ascertain, a number of, terminate, transmit, is capable of.",
+  "New: step titles before a colon are left alone; a list of commands after \"To ...\" becomes steps; a long dash before a command; \"make sure that\" (GR-1); \"use ... to\" (GR-2); hint 9.3 for verbs with up, off, out, down; questions for \"if needed\" and \"if required\".",
+  "After \"if\" or \"when\", commands are not divided, because the second one would lose its condition.",
+  "The package file CHANGES.md has the full list."
+ ],
+ "provenance": [
+  {
+   "artifact": "packages/oorexx_slam_controlled_english_v0.2.zip",
+   "sha256": "a58df285dfea3e144f97c6608e166695231bfd1f50403e6a32b0183ea7307173"
+  },
+  {
+   "artifact": "FAA AC 43.13-1B with change 1 (US government work, public domain), PDF from faa.gov",
+   "sha256": "8dc99dd41334381b287ae02d03dc29928d9eacb1035b67aa24c5a0525324ee73"
+  }
+ ],
+ "related": [
+  "slam-ste.results",
+  "slam-ste.rules"
+ ]
+}

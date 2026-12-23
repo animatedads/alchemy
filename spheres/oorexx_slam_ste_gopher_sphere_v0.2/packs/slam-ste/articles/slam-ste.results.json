@@ -1,0 +1,37 @@
+{
+ "authority": "project-artifact",
+ "id": "slam-ste.results",
+ "kind": "article",
+ "section": "evidence",
+ "sphere": "slam-ste",
+ "version": "0.2",
+ "title": "What was measured, on what text",
+ "summary": "Maintenance text: FAA AC 43.13-1B, 6,459 sentences, in four batches that were each new to the code. Claude read every rewrite. Batch A (2,000 sentences, v0.1): 249 rewrites, 18 wrong and one program fault. Batch B (1,000): 170, 7 wrong. Batch C (1,000): 145, 5 wrong. Batch D (1,000, v0.2 with the new rewrites): 174, 3 wrong, so 98 percent right. Architecture: Tom Dyer. Code: Claude (Opus 5.6) for v0.1, Claude (Fable 5.2) for v0.2. Article written by Claude (Fable 5.2), 23 December 2026.",
+ "invariants": [
+  "The 3 faults of batch D were corrected afterwards and no batch has been run since.",
+  "The counts leave out \"should\" to \"must\", which is the answer of the author.",
+  "In batch A there were 897 passive findings in 2,000 sentences: most of what is against the rules is reported, not rewritten.",
+  "General text, v0.1: 269 rewrites on 2,000 unseen sentences, 18 wrong.",
+  "Against spaCy, 1,500 held-out sentences, one run: passive precision .956 recall .843.",
+  "The judge was Claude, who also wrote the code. No second reader has checked the rewrites.",
+  "Approved words, by reading 19 dictionary pages: of 2,942 words in the output on general text, 57 percent approved, 11 percent listed as not approved, 31 percent not listed. Only counts were kept."
+ ],
+ "provenance": [
+  {
+   "artifact": "packages/oorexx_slam_controlled_english_v0.2.zip",
+   "sha256": "a58df285dfea3e144f97c6608e166695231bfd1f50403e6a32b0183ea7307173"
+  },
+  {
+   "artifact": "FAA AC 43.13-1B with change 1 (US government work, public domain), PDF from faa.gov",
+   "sha256": "8dc99dd41334381b287ae02d03dc29928d9eacb1035b67aa24c5a0525324ee73"
+  },
+  {
+   "artifact": "ASD-STE100 Issue 9 (2025-01-15), PDF supplied by Tom Dyer; not reproduced",
+   "sha256": "d1f4ea9e7cd6e46b47aa9057209f99e78c0e9cfc4e27a5b07895b05c1a166431"
+  }
+ ],
+ "related": [
+  "slam-ste.limits",
+  "slam-ste.start"
+ ]
+}
