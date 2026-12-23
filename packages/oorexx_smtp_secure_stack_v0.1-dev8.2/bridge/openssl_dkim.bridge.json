@@ -1,0 +1,145 @@
+{
+  "schema": "oorexx.foreign/0.14",
+  "library": {
+    "provider": "native",
+    "names": [
+      "libcrypto.so.3",
+      "libcrypto.so"
+    ],
+    "threading": "thread-safe",
+    "affinity": "none"
+  },
+  "types": {
+    "SizeTBox": {
+      "kind": "struct",
+      "size": 8,
+      "alignment": 8,
+      "fields": [
+        {
+          "name": "value",
+          "type": "u64",
+          "offset": 0
+        }
+      ]
+    }
+  },
+  "functions": {
+    "sha256": {
+      "symbol": "SHA256",
+      "return": "pointer",
+      "args": [
+        "bytes",
+        "u64",
+        "pointer"
+      ]
+    },
+    "bio_s_mem": {
+      "symbol": "BIO_s_mem",
+      "return": {
+        "type": "pointer",
+        "object": "BIO_METHOD",
+        "ownership": "borrowed"
+      },
+      "args": []
+    },
+    "bio_new": {
+      "symbol": "BIO_new",
+      "return": {
+        "type": "pointer",
+        "object": "BIO",
+        "ownership": "owned",
+        "destructor": "BIO_free"
+      },
+      "args": [
+        "pointer"
+      ]
+    },
+    "bio_write": {
+      "symbol": "BIO_write",
+      "return": "i32",
+      "args": [
+        "pointer",
+        "bytes",
+        "i32"
+      ]
+    },
+    "pem_read": {
+      "symbol": "PEM_read_bio_PrivateKey",
+      "return": {
+        "type": "pointer",
+        "object": "EVP_PKEY",
+        "ownership": "owned",
+        "destructor": "EVP_PKEY_free"
+      },
+      "args": [
+        "pointer",
+        "pointer",
+        "pointer",
+        "pointer"
+      ]
+    },
+    "key_is_a": {
+      "symbol": "EVP_PKEY_is_a",
+      "return": "i32",
+      "args": [
+        "pointer",
+        "utf8"
+      ]
+    },
+    "key_bits": {
+      "symbol": "EVP_PKEY_get_bits",
+      "return": "i32",
+      "args": [
+        "pointer"
+      ]
+    },
+    "key_size": {
+      "symbol": "EVP_PKEY_get_size",
+      "return": "i32",
+      "args": [
+        "pointer"
+      ]
+    },
+    "md_new": {
+      "symbol": "EVP_MD_CTX_new",
+      "return": {
+        "type": "pointer",
+        "object": "EVP_MD_CTX",
+        "ownership": "owned",
+        "destructor": "EVP_MD_CTX_free"
+      },
+      "args": []
+    },
+    "sha_md": {
+      "symbol": "EVP_sha256",
+      "return": {
+        "type": "pointer",
+        "object": "EVP_MD",
+        "ownership": "borrowed"
+      },
+      "args": []
+    },
+    "digest_init": {
+      "symbol": "EVP_DigestSignInit",
+      "return": "i32",
+      "args": [
+        "pointer",
+        "pointer",
+        "pointer",
+        "pointer",
+        "pointer"
+      ]
+    },
+    "digest_sign": {
+      "symbol": "EVP_DigestSign",
+      "return": "i32",
+      "args": [
+        "pointer",
+        "pointer",
+        "pointer",
+        "bytes",
+        "u64"
+      ]
+    }
+  }
+}
