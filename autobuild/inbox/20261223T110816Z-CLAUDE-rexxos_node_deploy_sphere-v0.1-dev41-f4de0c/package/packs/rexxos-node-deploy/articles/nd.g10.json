@@ -1,0 +1,52 @@
+{
+ "kind": "article",
+ "id": "nd.g10",
+ "sphere": "rexxos-node-deploy",
+ "version": "0.1-dev40",
+ "section": "model",
+ "title": "Grid kit G10: a grid job ends when it ends (dev40)",
+ "summary": "Before G10 every grid job kept its MI for the job's whole time limit. On ED209M the three G5.4 jobs of 23 Dec 2026 each lasted exactly 500 s, their limit; the runs of 22 Dec the same. Results were right, so every check passed. Cause: the runner used BusyBox timeout, which becomes the job and leaves a watcher process that inherits the job's stdout and stderr. ooRexx ADDRESS PATH reads those pipes to their end before it collects the job, and the watcher waits for the job to be collected; each waits for the other until the limit. Reproduced: say \"hi\" with a 20 s limit took 20.00 s, six times out of six. G10 puts /bin/job-timeout in every MI image (guest/job-timeout.c, static). It is the job's parent and enforces the limit, then kills the job's process group. The runner sees what it saw before: the exit status, the job's own signal, or signal 9 at the limit (timed_out=1). One change in behaviour: a process the job leaves in its process group is killed when the job ends. platform_version 1.4, kit 0.1-dev19-g10, slot contract 1, MI kernel G8's. Planning a job on kits before G10: give it the smallest limit that is safe, because it will last that long.",
+ "authority": "architecture Tom Dyer; coding and writing Claude (Opus 5.6), grid chat, lane rexxos-node-deploy; Cornerman by the Cornerman chat (Claude (Fable 5.2), lane sleeper-hold); node work run by CODEX-PC (GPT-6)",
+ "invariants": [
+  "A job ends when its program ends, and at its limit at the latest",
+  "A job killed at its limit is reported timed_out=1 with the output it had made",
+  "Nothing a job leaves in its process group outlives it in the MI"
+ ],
+ "procedure": [
+  "REXX=PATH BUSYBOX=PATH bash grid/tests/test_job_timeout.sh (kit; shows the old fault beside the fix)",
+  "tests/qualify/it_boot_grid.sh runs three jobs in a booted MI (needs root)",
+  "On the node: sh order_run.sh orders/G10_A.order (the G5.4 test must end in under 200 s)"
+ ],
+ "provenance": [
+  {
+   "artifact": "packages/rexxos_node_deploy_v0.1-dev40/README.md",
+   "sha256": "f0ec71e8f5ad245d7cbcc6eda3121031c7115812a806ac0e812cf61ba4fac7e7",
+   "claim": "the fault, the cause, the fix"
+  },
+  {
+   "artifact": "packages/rexxos_node_deploy_v0.1-dev40/evidence/kit-g10/boot-grid-jobs.log",
+   "sha256": "744594b66ee0202064e25726ebfd481f54b4ea76ec6dc7d92c2a044cb709c981",
+   "claim": "booted: 0 s for a short job with a 300 s limit; 20 s for an endless one with a 20 s limit"
+  },
+  {
+   "artifact": "packages/rexxos_node_deploy_v0.1-dev40/tests/check.sh",
+   "sha256": "4d04d9ba83eeed77538de8cccbd7575929d7d3a23755a4b9f920a7da228d50b2",
+   "claim": "the dev40 checks"
+  },
+  {
+   "artifact": "packages/rexxos_node_deploy_v0.1-dev40/rexxos-node-deploy-0.1-dev40.tar.gz",
+   "sha256": "b6598bf0ad0dd938bea6f607cb2cf2710792594b471f8dbfd1e58084d0b81f19",
+   "claim": "the bundle with the kit"
+  }
+ ],
+ "related": [
+  "nd.g9",
+  "nd.servicemi",
+  "nd.platform",
+  "nd.cornerman29"
+ ],
+ "qualification_boundaries": {
+  "status": "dev40 Autobuild PASS 20261223T015145Z-123bdf969aec-45fbb9d6",
+  "field": "booted here under QEMU TCG; not on a node when this sphere was written"
+ }
+}
