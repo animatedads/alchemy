@@ -1,0 +1,231 @@
+{
+ "spec": "1.6",
+ "module": "v16_blocks_loops",
+ "description": "Plan42 1.6: a BREAK and a CONTINUE that go to a loop outside a BLOCK pass through it",
+ "nodes": [
+  {
+   "op": "routine",
+   "name": "main",
+   "params": [],
+   "body": [
+    {
+     "op": "declare",
+     "name": "total",
+     "value": {
+      "op": "literal",
+      "value": 0
+     }
+    },
+    {
+     "op": "for_range",
+     "var": "i",
+     "from": {
+      "op": "literal",
+      "value": 0
+     },
+     "to": {
+      "op": "literal",
+      "value": 6
+     },
+     "body": [
+      {
+       "op": "block",
+       "name": "s",
+       "body": [
+        {
+         "op": "if",
+         "cond": {
+          "op": "eq",
+          "left": {
+           "op": "var",
+           "name": "i"
+          },
+          "right": {
+           "op": "literal",
+           "value": 1
+          }
+         },
+         "body": [
+          {
+           "op": "continue"
+          }
+         ]
+        },
+        {
+         "op": "if",
+         "cond": {
+          "op": "eq",
+          "left": {
+           "op": "var",
+           "name": "i"
+          },
+          "right": {
+           "op": "literal",
+           "value": 4
+          }
+         },
+         "body": [
+          {
+           "op": "break"
+          }
+         ]
+        },
+        {
+         "op": "if",
+         "cond": {
+          "op": "eq",
+          "left": {
+           "op": "var",
+           "name": "i"
+          },
+          "right": {
+           "op": "literal",
+           "value": 2
+          }
+         },
+         "body": [
+          {
+           "op": "leave",
+           "name": "s"
+          }
+         ]
+        },
+        {
+         "op": "assign",
+         "target": "total",
+         "value": {
+          "op": "add",
+          "left": {
+           "op": "var",
+           "name": "total"
+          },
+          "right": {
+           "op": "literal",
+           "value": 10
+          }
+         }
+        }
+       ]
+      },
+      {
+       "op": "assign",
+       "target": "total",
+       "value": {
+        "op": "add",
+        "left": {
+         "op": "var",
+         "name": "total"
+        },
+        "right": {
+         "op": "literal",
+         "value": 1
+        }
+       }
+      }
+     ]
+    },
+    {
+     "op": "output",
+     "expr": {
+      "op": "var",
+      "name": "total"
+     }
+    },
+    {
+     "op": "declare",
+     "name": "n",
+     "value": {
+      "op": "literal",
+      "value": 0
+     }
+    },
+    {
+     "op": "while",
+     "cond": {
+      "op": "lt",
+      "left": {
+       "op": "var",
+       "name": "n"
+      },
+      "right": {
+       "op": "literal",
+       "value": 5
+      }
+     },
+     "body": [
+      {
+       "op": "assign",
+       "target": "n",
+       "value": {
+        "op": "add",
+        "left": {
+         "op": "var",
+         "name": "n"
+        },
+        "right": {
+         "op": "literal",
+         "value": 1
+        }
+       }
+      },
+      {
+       "op": "block",
+       "name": "t",
+       "body": [
+        {
+         "op": "if",
+         "cond": {
+          "op": "eq",
+          "left": {
+           "op": "mod",
+           "left": {
+            "op": "var",
+            "name": "n"
+           },
+           "right": {
+            "op": "literal",
+            "value": 2
+           }
+          },
+          "right": {
+           "op": "literal",
+           "value": 0
+          }
+         },
+         "body": [
+          {
+           "op": "leave",
+           "name": "t"
+          }
+         ]
+        },
+        {
+         "op": "assign",
+         "target": "total",
+         "value": {
+          "op": "add",
+          "left": {
+           "op": "var",
+           "name": "total"
+          },
+          "right": {
+           "op": "var",
+           "name": "n"
+          }
+         }
+        }
+       ]
+      }
+     ]
+    },
+    {
+     "op": "output",
+     "expr": {
+      "op": "var",
+      "name": "total"
+     }
+    }
+   ]
+  }
+ ]
+}
