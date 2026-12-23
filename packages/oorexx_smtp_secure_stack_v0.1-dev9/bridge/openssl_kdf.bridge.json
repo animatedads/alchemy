@@ -1,0 +1,8 @@
+{
+  "schema": "oorexx.foreign/0.14",
+  "library": {"provider":"native","names":["libcrypto.so.3"],"threading":"thread-safe","affinity":"none"},
+  "functions": {
+    "sha512": {"symbol":"EVP_sha512","return":{"type":"pointer","object":"EVP_MD","ownership":"borrowed"},"args":[]},
+    "pbkdf2": {"symbol":"PKCS5_PBKDF2_HMAC","return":"i32","args":["bytes","i32","bytes","i32","i32","pointer","i32","pointer"]}
+  }
+}
