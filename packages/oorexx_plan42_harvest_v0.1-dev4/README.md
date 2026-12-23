@@ -1,0 +1,75 @@
+# oorexx_plan42_harvest v0.1-dev4
+
+Coding SLAM training harvest: a pinned, licence-gated list of open-source
+projects, and an ooRexx converter that lifts their code to Plan42 by AST
+generalisation and writes two tables:
+
+- **lift**: `samples.jsonl` holds plan42, language and sample (real source at a pinned commit)
+- **lower**: `normalised.jsonl` holds plan42, language and normalised form (the estate's Plan42 generator)
+
+plus `patterns.jsonl`, `edges.jsonl` (SLAM edge priors) and `report.json`.
+`report.json` names the Plan42 release that made the tables (`framework`, from dev3); from dev4 every
+record of patterns.jsonl, samples.jsonl and normalised.jsonl carries it too.
+C targets (dev4): `data/c_support.json` says what each target needs so that the parser can read it --
+headers outside the scope to check out (never harvested), include path, defines, C standard, and
+headers its build would generate (written by P42hCSupport.cls; nothing from a target is run).
+`cSupport=none` turns it off; `cSupport=<file>` names another file.
+Use tables made with Plan42 0.1-dev20 or later: earlier front ends lifted some
+loops and variadic parameters wrongly.
+
+Architecture: Tom Dyer. Code: Claude (Opus 5.5), plan42-harvest chat
+(Rasen Falcon lane `plan42-harvest`). Selection criteria C1 to C6: Claude
+(Opus 5.5), free-coder chat. Documentation: sphere `plan42-harvest`.
+
+## Run
+
+Pin and verify the targets (tag, commit, licence text at that commit):
+
+    rexx bin/p42h_targets.rex data/targets.json data/targets.verified.json /path/to/work /path/to/targets.log
+
+Harvest (Python and, from dev2, C; the framework is a Plan42 package,
+0.1-dev17 or later for C):
+
+    rexx bin/p42h_harvest.rex data/targets.verified.json /path/to/packages/plan42_alchemy_bridge_v0.1-dev17 /path/to/work /path/to/out maxTier=2
+
+    rexx bin/p42h_harvest.rex data/targets.verified.json /path/to/packages/plan42_alchemy_bridge_v0.1-dev17 /path/to/work /path/to/out languages=c maxTier=2
+
+Options: `only=id,id` `languages=python3` (or `c`, or `python3,c`) `normalise=python3`
+`probe=python3,oorexx,bash` `minProjects=2` `minSupport=3` `minSize=8`
+`maxSize=400` `lggHoles=2` `maxSamples=5`.
+
+Write the sphere's target-pins corpus:
+
+    rexx bin/p42h_pins_corpus.rex data/targets.verified.json corpus.json 0.1
+
+Tests (offline):
+
+    rexx tests/test_p42h.rex
+
+REXX_PATH needs `src`, `oorexx_logging_v0.7/src` and `oorexx_crypto_v0.8.6/src`
+(see integration.json). Progress goes through oorexx_logging: one LogService
+rule per method and a stream target that prints each event and appends it to
+the run log.
+
+## Classes
+
+| class | file | job |
+|---|---|---|
+| P42hStreamTarget, P42hLogging | P42hSupport.cls | progress log through oorexx_logging v0.7 |
+| P42hHasher | P42hSupport.cls | SHA-256 via estate crypto (Foreign Runtime when present) |
+| P42hJson | P42hSupport.cls | canonical JSON: sorted keys, typed strings |
+| P42hShell | P42hSupport.cls | one command, rc/stdout/stderr; file helpers |
+| P42hLicence | P42hLicence.cls | licence identification by fixed phrases; gate |
+| P42hTargets | P42hTargets.cls | tag resolution, sparse pinned checkout, verification |
+| P42hCanon | P42hTree.cls | canonical Plan42 node spelling |
+| P42hFragmenter | P42hTree.cls | routines, compound statements, 2/3-statement windows |
+| P42hAbstractor | P42hTree.cls | holes: p v e f a m l; bindings |
+| P42hUnify | P42hTree.cls | anti-unification (least general generalisation) |
+| P42hFrontEnd, P42hHarvest | P42hHarvest.cls | front end call, clustering, merge, emit |
+
+Every class answers `~module_version` and `~module_lastChanged`.
+
+## Python
+
+Python source is read by the estate's existing `tools/py2plan42.py` (Python's
+own `ast`, parse only, run with `python3 -I`). This package adds no Python.
