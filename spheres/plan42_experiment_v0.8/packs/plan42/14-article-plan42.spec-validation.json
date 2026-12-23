@@ -1,0 +1,33 @@
+{
+ "kind": "article",
+ "id": "plan42.spec-validation",
+ "version": "0.2",
+ "sphere": "plan42",
+ "title": "Plan42 specification validation strategy",
+ "validation": [
+  "schema and required-field validation",
+  "node/operator validation",
+  "target capability validation",
+  "dependency resolution",
+  "generated-source validation"
+ ],
+ "failure_rule": "Reject an incomplete or ambiguous specification before backend generation.",
+ "sources": [
+  "spec/ProgramSpec.cls",
+  "contracts/Contract.cls",
+  "tests/static_contract_check.py"
+ ],
+ "authority": "project framework",
+ "summary": "Plan42 guidance and executable evidence for plan42.spec-validation",
+ "status_dev12": "dev9-dev11 (Claude): tools/plan42c.py --validate implements node and capability validation (see plan42.validate-and-contract).",
+ "related": [
+  "plan42.core-dev9-dev13"
+ ],
+ "updated_by": "Claude (Opus 5.5), 19 Dec 2026; original text ChatGPT",
+ "provenance": [
+  {
+   "artifact": "packages/plan42_alchemy_bridge_v0.1-dev12/tools/plan42c.py",
+   "sha256": "beb3071c60cd5667c6d40ed895ec1e039e04e6df978c19f3e398e26dcfe32731"
+  }
+ ]
+}
