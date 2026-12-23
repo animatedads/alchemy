@@ -1,0 +1,53 @@
+{
+  "kind": "article",
+  "id": "smtp-secure-stack.mail-duality",
+  "version": "0.7",
+  "sphere": "smtp-secure-stack",
+  "section": "architecture",
+  "title": "The mail duality: SIGNED or UNTRUSTED, decided once at the gateway (dev8)",
+  "summary": "A mail is SIGNED (mailbox INBOX) or UNTRUSTED (mailbox INBOX-UNSIGNED); there is nothing between and no way from one to the other. SIGNED means one From address and a valid S/MIME signature by a certificate of the estate CA that names that address. Everything else is external and untrusted, also a mail that says it comes from our own domain. The gateway decides before it answers 250; it is not a filter that runs on delivered mail. If it cannot check a signature it answers 451 and the sender keeps the mail. Tom Dyer, 23 Dec 2026: putting mail in the correct place by its security classification and trustworthiness is an initial gateway issue.",
+  "authority": "architecture Tom Dyer; code to dev7.9 ChatGPT, dev8 to dev8.2 Claude (Opus 5.6)",
+  "invariants": [
+    "Use dev9.1 or later. Before dev9.1 a mail could be lost after its 250 when the disk was full (lineout reports no error for a lost line). In dev8.4 and before a line \" .\" or \". \" ended a mail, and a sender could hide a second mail in the text of the first (found and mended 23 Dec 2026, test C23).",
+    "Trust is SmtpMailClassification, made only by SmtpService~acceptInbound, written after the policy inspectors ran, and recorded with the reason",
+    "DKIM, SPF, TLS, the sending host and headers are never evidence of trust",
+    "The store refuses a membership that contradicts the recorded classification (DELIVERY_TRUST_MISMATCH) or a mail that has none (DELIVERY_NOT_CLASSIFIED)",
+    "IMAP APPEND, COPY and MOVE never promote into the delivery mailboxes",
+    "Only addresses in RF_SMTP_MAILBOXES exist; others get 550 at RCPT; an address in capitals or an alias is the same mailbox",
+    "A machine that cannot check signatures does not run the service (exit 78): in an MI that is a missing libffi",
+    "A signature covers the text and not Subject, To or Date; those can be changed on the way, and a signed mail can be sent again",
+    "Certificate revocation is not checked",
+    "On a 9p share of an MI append with lineout, not with a stream opened write append: that writes past the end of the file"
+  ],
+  "implementation": [
+    "packages/oorexx_smtp_secure_stack_v0.1-dev8.2/src/SmtpCore.cls",
+    "packages/oorexx_smtp_secure_stack_v0.1-dev8.2/src/SmtpWireServer.cls",
+    "packages/oorexx_smtp_secure_stack_v0.1-dev8.2/src/SmtpDurableDelivery.cls",
+    "packages/oorexx_smtp_secure_stack_v0.1-dev8.2/src/SmtpOpenSslSmimeVerifier.cls",
+    "packages/oorexx_smtp_secure_stack_v0.1-dev8.2/bin/rasenfalcon_smtp_inbound_service.rex",
+    "packages/oorexx_smtp_secure_stack_v0.1-dev8.2/tests/duality_smoke.sh"
+  ],
+  "qualification": {
+    "git_line": "0.1-dev8.2",
+    "autobuilder": "PASS 20261223T121259Z-0e3f3e037cfe-4f0f6bf2",
+    "production_status": "SOURCE_READY_NOT_INSTALLED",
+    "note": "22 mails with real signatures and hostile clients; also in a booted MI on 9p and on virtiofs (rexxos_node_deploy dev42). dev7.9 filed a mail signed by one estate user with another user in From as SIGNED. dev8.1 fails on a 9p share."
+  },
+  "provenance": [
+    {
+      "artifact": "animatedads/alchemy",
+      "member": "autobuild/receipts/20261223T150311Z-CLAUDE-oorexx_smtp_secure_stack-v0.1-dev9.1-47823b.json",
+      "claim": "dev9.1 accepted qualification, run 20261223T150516Z-a92b95532fed-7db10ed8"
+    },
+    {
+      "artifact": "animatedads/alchemy",
+      "member": "autobuild/receipts/20261223T142458Z-CLAUDE-oorexx_smtp_secure_stack-v0.1-dev9-aa48a7.json",
+      "claim": "dev9 accepted qualification, run 20261223T143130Z-37971941dd96-236e9176"
+    },
+    {
+      "artifact": "animatedads/alchemy",
+      "member": "autobuild/receipts/20261223T120258Z-CLAUDE-oorexx_smtp_secure_stack-v0.1-dev8.2-9b17aa.json",
+      "claim": "dev8.2 accepted qualification"
+    }
+  ]
+}
