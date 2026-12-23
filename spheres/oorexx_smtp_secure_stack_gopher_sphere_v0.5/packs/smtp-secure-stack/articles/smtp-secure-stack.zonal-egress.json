@@ -1,0 +1,56 @@
+{
+  "kind": "article",
+  "id": "smtp-secure-stack.zonal-egress",
+  "version": "0.2",
+  "sphere": "smtp-secure-stack",
+  "title": "Security Manager zoning and public SMTP release",
+  "summary": "Dev7.9 retains protected METHOD and current shared StorageZoneBook revalidation at asynchronous release. Public SMTP is explicitly GLOBAL-only. Strict GB workload remains GB, not UKEU.",
+  "authority": "implementation-contract",
+  "invariants": [
+    "The deployment owns one authoritative zone book and route authority, never request geography or SMTP-derived country guesses.",
+    "Native SHA-256 binds immutable source object reference to exact message octets and envelope paths. Local pre-body policy check and post-load digest revalidation precede release.",
+    "Both DNS and MX routes require current verified evidence with registered actual physical footprint in both directions; SMTP pins numeric address and preserves original MX identity for TLS.",
+    "Recheck permits before socket, envelope commands and body; route revocation and reclassified data hold pending recipients.",
+    "No live estate route attestation, sovereignty guarantee for public SMTP, private zoned routing or remote inbox receipt is claimed.",
+    "SMTP service MIs are permanent services. UK-only recovery stays in a distinct attested UK failure domain; no Stockholm or US fallback. ED209F primary candidate, A/B share an Oracle failure domain; public GLOBAL placement is independently controlled. All spool/queue/log/replica/key/repair state inherits applicable policy.",
+    "Remote caller origin and route must be verified from accepted authenticated connection, not request labels. Demo origin binding is fixture evidence only."
+  ],
+  "procedure": [
+    "Configure explicit country sets in Secured Dispatch dev6 and use the same trusted authority in SmtpPublicZoneGate and the spool store.",
+    "Implement metadata-only owned draft reference and trusted DNS/MX evidence adapters.",
+    "Use the host-owned durable Queue Fabric worker plus tick and native local directory fence.",
+    "Qualify actual owning-node routing and DNS controls before live external delivery."
+  ],
+  "provenance": [
+    {
+      "artifact": "animatedads/alchemy",
+      "member": "packages/oorexx_smtp_secure_stack_v0.1-dev7.8/PUBLIC_INTERNET_DELIVERY.md",
+      "claim": "Complete host and evidence contract."
+    },
+    {
+      "artifact": "animatedads/alchemy",
+      "member": "packages/oorexx_smtp_secure_stack_v0.1-dev7.8/src/SmtpPublicZoneGate.cls",
+      "claim": "Implementation."
+    },
+    {
+      "artifact": "animatedads/alchemy",
+      "member": "packages/oorexx_smtp_secure_stack_v0.1-dev7.8/tests/test_secured_submission.rex",
+      "claim": "Actual protected method and release qualification."
+    },
+    {
+      "artifact": "animatedads/alchemy",
+      "member": "autobuild/receipts/20261207T223447Z-CHATGPT-oorexx_smtp_secure_stack-v0.1-dev7.8-c66f07.json",
+      "claim": "Independent acceptance."
+    },
+    {
+      "artifact": "animatedads/alchemy",
+      "member": "packages/oorexx_smtp_secure_stack_v0.1-dev7.9/MI_PLACEMENT.md",
+      "claim": "Placement and operator gates."
+    },
+    {
+      "artifact": "animatedads/alchemy",
+      "member": "autobuild/receipts/20261209T195800Z-CHATGPT-oorexx_smtp_secure_stack-v0.1-dev7.9-9e141b.json",
+      "claim": "Accepted current stack."
+    }
+  ]
+}
