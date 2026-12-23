@@ -1,0 +1,37 @@
+{
+  "kind": "article",
+  "sphere": "smtp-secure-stack",
+  "authority": "architecture Tom Dyer; code to dev7.9 ChatGPT, dev8 to dev8.2 Claude (Opus 5.6)",
+  "id": "smtp-secure-stack.sending",
+  "version": "0.6",
+  "section": "delivery",
+  "title": "Sending mail: submission on 587 and the outbound workers (dev9)",
+  "summary": "How a person or program of ours sends mail, and what each refusal means. The service program sends when RF_SMTP_SUBMIT_PORT is set. Connect to port 587, STARTTLS, log in with a certificate of the estate CA (AUTH EXTERNAL) or the mailbox password (AUTH PLAIN or LOGIN), and send a mail that you signed yourself with S/MIME. Architecture: Tom Dyer. Code: Claude (Opus 5.6) on ChatGPT parts (dev4 to dev7.9).",
+  "invariants": [
+    "A mail leaves only if it is signed by the person who logged in, From and MAIL FROM are that address, and the operator's senders file has the line ADDRESS GLOBAL. The server never signs for anybody.",
+    "One certificate signs and logs in if its extended key usage is emailProtection,clientAuth. With emailProtection alone it signs but cannot log in.",
+    "250 2.0.0 Queued as X means stored, not delivered. The same mail (same bytes, same receivers) sent again gets the same X and goes out once: after a lost connection, send it again.",
+    "535 login refused; 550 5.7.1 not signed, not valid, signed by somebody else, or not allowed; 550 5.6.0 needs one Date, one Message-ID and no Bcc line; 550 5.1.1 no such mailbox here; 451 try again later (also over the hourly limit of 200 receivers).",
+    "Our own people get it in INBOX at once. Others: MX, TLS 1.2 or later with a valid public certificate for the server's name, DKIM on the copy that leaves. No plaintext, no private addresses, IPv4 only.",
+    "Retries at 30 min, 1 h, 2 h, then every 4 h, 27 attempts. Not delivered: a notice to the sender in INBOX-UNSIGNED. Outcome unknown (line broken after the mail): never sent again, and the notice says so.",
+    "Taking an address out of the senders file stops what waits for it; the program then starts again (exit 75).",
+    "Not tried against real mail servers. No copy for the sender."
+  ],
+  "implementation": [
+    "packages/oorexx_smtp_secure_stack_v0.1-dev9/bin/rasenfalcon_smtp_inbound_service.rex",
+    "packages/oorexx_smtp_secure_stack_v0.1-dev9/src/SmtpSubmission.cls",
+    "packages/oorexx_smtp_secure_stack_v0.1-dev9/src/SmtpSubmissionDoor.cls",
+    "packages/oorexx_smtp_secure_stack_v0.1-dev9/src/SmtpResolver.cls",
+    "packages/oorexx_smtp_secure_stack_v0.1-dev9/src/SmtpInternetRelay.cls",
+    "packages/oorexx_smtp_secure_stack_v0.1-dev9/tests/submission_smoke.sh",
+    "packages/oorexx_smtp_secure_stack_v0.1-dev9/tests/submission_client.py",
+    "packages/oorexx_smtp_secure_stack_v0.1-dev9/tests/resolver_smoke.sh"
+  ],
+  "provenance": [
+    {
+      "artifact": "animatedads/alchemy",
+      "member": "autobuild/receipts/20261223T142458Z-CLAUDE-oorexx_smtp_secure_stack-v0.1-dev9-aa48a7.json",
+      "claim": "dev9 accepted qualification, run 20261223T143130Z-37971941dd96-236e9176"
+    }
+  ]
+}
