@@ -1,0 +1,31 @@
+PASS plaintext connection receives no IMAP greeting or response
+PASS TLSv1_2 certificate verified; RF login, zoning, SMTP shared bytes, UID/SEARCH and role gates
+PASS TLSv1_3 certificate verified; RF login, zoning, SMTP shared bytes, UID/SEARCH and role gates
+PASS mandatory native SHA256 SHA512 SipHash128 HMACSHA512 Ed25519 RSA startup proofs
+STARTUP PROVIDER completed=10 failed=0 crypto.hmac.sha512.digest/1=1 crypto.rsa.verify/1=1 crypto.sha256.digest/1=1 crypto.rsa.sign/1=1 crypto.sha512.digest/1=1 crypto.siphash128.mac/1=1 crypto.ed25519.verify/1=2 crypto.ed25519.keypair/1=1 crypto.ed25519.sign/1=1
+PASS directory principal
+PASS credential record
+PASS read group
+PASS write group
+PASS send group
+PASS read membership
+PASS send membership
+PASS read permission binding
+PASS seeded shared SMTP object
+PASS seeded shared SMTP object
+PASS seeded shared SMTP object
+PASS provision signed metadata
+PASS provision unsigned metadata
+PASS native IMAPS listening
+PASS plaintext refused before greeting
+PASS no provider before native handshake
+PASS native IMAPS session completed
+PASS live writer group grant
+PASS live mutation method binding
+PASS native IMAPS session completed
+PASS durable wire expunge and UIDNEXT
+PASS original SMTP membership retained
+PASS original immutable body retained
+PASS exact principal provider per authenticated connection
+PROVIDER completed=441 failed=0 crypto.sha256.digest/1=303 crypto.siphash128.mac/1=138
+PASS actual native crypto execution without fallback
