@@ -1,0 +1,50 @@
+{
+ "authority": "project-artifact",
+ "id": "cornerman.clientmeta",
+ "kind": "article",
+ "sphere": "cornerman",
+ "section": "operations",
+ "title": "Why an MCP client could not connect: client metadata support said honestly (dev29)",
+ "summary": "Architecture Tom Dyer. Code Claude (Fable 5.2). Autobuild run 20261223T003618Z-5fcf45f94c45-d641428d. Expectations sealed before code (REQ-00014111): CM01-CM03, MF01, PV08. THE FAULT (Claude, in dev16 to dev28): the authorization server metadata always said client_id_metadata_document_supported true. A node has no fetcher for client metadata documents, so it refused every client whose client_id is a URL. MEASURED with the official MCP SDK client 1.32.3 on dev28: a client that has a metadata URL saw true, used its URL as client_id, did not register, and got 400 at /authorize. A client with no metadata URL registered and worked. THE FIX: with no fetcher the metadata says false; the same SDK client then registers at /register and completes discovery, sign-in, consent, token, tools/list and refresh (measured on dev29, not a sealed test because the runner has no node). With a fetcher (tests only so far) it says true. This was a third reason for Tom's \"mcp isn't\" on newyork1 (22 Dec), beside the self-signed certificate and the missing mail. On 22 Dec Claude said there was no third reason, having tested only a registering client; that was wrong. ALSO: tools/mi/MANIFEST.txt has a new line kind, optional, naming the config keys a node may leave out (asked for by the grid chat, REQ-00014107). NOT BUILT: the fetcher (an outbound HTTPS client with address checks). A client registered at /register is RECIPIENT:UNDECLARED and may receive only GLOBAL data.",
+ "invariants": [
+  "The metadata says client_id_metadata_document_supported true only when the node can fetch a client metadata document.",
+  "A client whose client_id is a URL is refused with a page and no redirect when there is no fetcher."
+ ],
+ "provenance": [
+  {
+   "artifact": "autobuild/receipts/20261223T003352Z-CLAUDE-cornerman-dev29-0afcd8.json",
+   "sha256": "795aa17d27e184e13906c2bf3f9405090cca4b422df41d02caaec0b929cf41d6"
+  },
+  {
+   "artifact": "packages/oorexx_cornerman_v0.1-dev29/CornermanOAuth.cls",
+   "sha256": "415b36e5ad82dd78e4bba5729e56024fa5b5310d8c5f8d6d02478776d2769a11"
+  },
+  {
+   "artifact": "packages/oorexx_cornerman_v0.1-dev29/tools/mi/MANIFEST.txt",
+   "sha256": "563f53f7960fcd63befe48a21d982606b4524478f129355a704548ceabdfa8a5"
+  },
+  {
+   "artifact": "packages/oorexx_cornerman_v0.1-dev29/tests/clientmeta/expected.txt",
+   "sha256": "85c7c0f9685992cf476bd2c0a33c87946694665c4298ef412868077574c9d102"
+  },
+  {
+   "artifact": "packages/oorexx_cornerman_v0.1-dev29/tests/clientmeta/SEAL.sha256",
+   "sha256": "4f365e34622c9e6d4e0d471cf445bcd53ab3f9fa4ad7663aa3dfd5f380946adb"
+  },
+  {
+   "artifact": "packages/oorexx_cornerman_v0.1-dev29/tests/unit_clientmeta.rex",
+   "sha256": "32ae2f070ab4c4dea3a94ce44d48931f6dc62adddb2f23881d3d9f09ab195ddb"
+  },
+  {
+   "artifact": "packages/oorexx_cornerman_v0.1-dev29/README.md",
+   "sha256": "a070b8c95d2bfa6946a307be7b0fdd681f911e7e351d5653c376eb0cd73aebd8"
+  }
+ ],
+ "related": [
+  "cornerman.listener",
+  "cornerman.mailsubmit",
+  "cornerman.mi",
+  "cornerman.start",
+  "cornerman.next"
+ ]
+}
