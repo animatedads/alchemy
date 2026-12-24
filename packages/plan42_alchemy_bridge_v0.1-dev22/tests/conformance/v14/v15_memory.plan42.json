@@ -1,0 +1,417 @@
+{
+ "spec": "1.5",
+ "module": "v15_memory",
+ "description": "Plan42 1.5: ALLOC of records and of numbers, a linked list built and walked through pointers, FREE (also of nil)",
+ "nodes": [
+  {
+   "op": "struct",
+   "name": "Node",
+   "fields": [
+    {
+     "name": "value",
+     "type": "int"
+    },
+    {
+     "name": "next",
+     "type": "ptr"
+    }
+   ]
+  },
+  {
+   "op": "routine",
+   "name": "push",
+   "params": [
+    "head",
+    "value"
+   ],
+   "body": [
+    {
+     "op": "declare",
+     "name": "n",
+     "value": {
+      "op": "alloc",
+      "type": "Node",
+      "count": {
+       "op": "literal",
+       "value": 1
+      }
+     }
+    },
+    {
+     "op": "assign",
+     "target": {
+      "op": "attribute",
+      "obj": {
+       "op": "deref",
+       "ptr": {
+        "op": "var",
+        "name": "n"
+       }
+      },
+      "name": "value"
+     },
+     "value": {
+      "op": "var",
+      "name": "value"
+     }
+    },
+    {
+     "op": "assign",
+     "target": {
+      "op": "attribute",
+      "obj": {
+       "op": "deref",
+       "ptr": {
+        "op": "var",
+        "name": "n"
+       }
+      },
+      "name": "next"
+     },
+     "value": {
+      "op": "var",
+      "name": "head"
+     }
+    },
+    {
+     "op": "return",
+     "expr": {
+      "op": "var",
+      "name": "n"
+     }
+    }
+   ]
+  },
+  {
+   "op": "routine",
+   "name": "main",
+   "params": [],
+   "body": [
+    {
+     "op": "declare",
+     "name": "head",
+     "value": {
+      "op": "nil"
+     }
+    },
+    {
+     "op": "for_range",
+     "var": "i",
+     "from": {
+      "op": "literal",
+      "value": 1
+     },
+     "to": {
+      "op": "literal",
+      "value": 4
+     },
+     "body": [
+      {
+       "op": "assign",
+       "target": "head",
+       "value": {
+        "op": "call",
+        "routine": "push",
+        "args": [
+         {
+          "op": "var",
+          "name": "head"
+         },
+         {
+          "op": "mul",
+          "left": {
+           "op": "var",
+           "name": "i"
+          },
+          "right": {
+           "op": "literal",
+           "value": 10
+          }
+         }
+        ]
+       }
+      }
+     ]
+    },
+    {
+     "op": "declare",
+     "name": "total",
+     "value": {
+      "op": "literal",
+      "value": 0
+     }
+    },
+    {
+     "op": "declare",
+     "name": "p",
+     "value": {
+      "op": "var",
+      "name": "head"
+     }
+    },
+    {
+     "op": "while",
+     "cond": {
+      "op": "neq",
+      "left": {
+       "op": "var",
+       "name": "p"
+      },
+      "right": {
+       "op": "nil"
+      }
+     },
+     "body": [
+      {
+       "op": "assign",
+       "target": "total",
+       "value": {
+        "op": "add",
+        "left": {
+         "op": "var",
+         "name": "total"
+        },
+        "right": {
+         "op": "attribute",
+         "obj": {
+          "op": "deref",
+          "ptr": {
+           "op": "var",
+           "name": "p"
+          }
+         },
+         "name": "value"
+        }
+       }
+      },
+      {
+       "op": "assign",
+       "target": "p",
+       "value": {
+        "op": "attribute",
+        "obj": {
+         "op": "deref",
+         "ptr": {
+          "op": "var",
+          "name": "p"
+         }
+        },
+        "name": "next"
+       }
+      }
+     ]
+    },
+    {
+     "op": "output",
+     "expr": {
+      "op": "format",
+      "template": "{a} {b}",
+      "args": {
+       "a": {
+        "op": "var",
+        "name": "total"
+       },
+       "b": {
+        "op": "attribute",
+        "obj": {
+         "op": "deref",
+         "ptr": {
+          "op": "var",
+          "name": "head"
+         }
+        },
+        "name": "value"
+       }
+      }
+     }
+    },
+    {
+     "op": "declare",
+     "name": "cells",
+     "value": {
+      "op": "alloc",
+      "type": "int",
+      "count": {
+       "op": "literal",
+       "value": 4
+      }
+     }
+    },
+    {
+     "op": "assign",
+     "target": {
+      "op": "deref",
+      "ptr": {
+       "op": "ptr_offset",
+       "ptr": {
+        "op": "var",
+        "name": "cells"
+       },
+       "offset": {
+        "op": "literal",
+        "value": 2
+       }
+      }
+     },
+     "value": {
+      "op": "literal",
+      "value": 7
+     }
+    },
+    {
+     "op": "output",
+     "expr": {
+      "op": "format",
+      "template": "{a} {b}",
+      "args": {
+       "a": {
+        "op": "deref",
+        "ptr": {
+         "op": "var",
+         "name": "cells"
+        }
+       },
+       "b": {
+        "op": "deref",
+        "ptr": {
+         "op": "ptr_offset",
+         "ptr": {
+          "op": "var",
+          "name": "cells"
+         },
+         "offset": {
+          "op": "literal",
+          "value": 2
+         }
+        }
+       }
+      }
+     }
+    },
+    {
+     "op": "declare",
+     "name": "last",
+     "value": {
+      "op": "ptr_offset",
+      "ptr": {
+       "op": "var",
+       "name": "cells"
+      },
+      "offset": {
+       "op": "literal",
+       "value": 3
+      }
+     }
+    },
+    {
+     "op": "assign",
+     "target": {
+      "op": "deref",
+      "ptr": {
+       "op": "var",
+       "name": "last"
+      }
+     },
+     "value": {
+      "op": "literal",
+      "value": 9
+     }
+    },
+    {
+     "op": "output",
+     "expr": {
+      "op": "ptr_diff",
+      "left": {
+       "op": "var",
+       "name": "last"
+      },
+      "right": {
+       "op": "var",
+       "name": "cells"
+      }
+     }
+    },
+    {
+     "op": "while",
+     "cond": {
+      "op": "neq",
+      "left": {
+       "op": "var",
+       "name": "head"
+      },
+      "right": {
+       "op": "nil"
+      }
+     },
+     "body": [
+      {
+       "op": "declare",
+       "name": "rest",
+       "value": {
+        "op": "attribute",
+        "obj": {
+         "op": "deref",
+         "ptr": {
+          "op": "var",
+          "name": "head"
+         }
+        },
+        "name": "next"
+       }
+      },
+      {
+       "op": "free",
+       "ptr": {
+        "op": "var",
+        "name": "head"
+       }
+      },
+      {
+       "op": "assign",
+       "target": "head",
+       "value": {
+        "op": "var",
+        "name": "rest"
+       }
+      }
+     ]
+    },
+    {
+     "op": "free",
+     "ptr": {
+      "op": "var",
+      "name": "cells"
+     }
+    },
+    {
+     "op": "free",
+     "ptr": {
+      "op": "nil"
+     }
+    },
+    {
+     "op": "if",
+     "cond": {
+      "op": "eq",
+      "left": {
+       "op": "var",
+       "name": "head"
+      },
+      "right": {
+       "op": "nil"
+      }
+     },
+     "body": [
+      {
+       "op": "output",
+       "expr": {
+        "op": "literal",
+        "value": "released"
+       }
+      }
+     ]
+    }
+   ]
+  }
+ ]
+}
