@@ -1,0 +1,31 @@
+PASS run.sh pins the published bundle dev40
+PASS run.sh pins the published bundle dev44
+PASS both bundles have the same order runner
+PASS G10_A passes
+PASS G10_A exit code 0
+PASS the release is g10-1
+PASS no rollback on a pass
+PASS a second run only checks
+PASS a second run does not deploy
+PASS a bad plan stops at step 3
+PASS a bad plan is not applied
+PASS a deploy that fails before the switch stops
+PASS and is not rolled back to an older one
+PASS a failed check 1 rolls back
+PASS with exit code 1
+PASS the MIs' own words are kept
+PASS a failed check 7 keeps the release
+PASS check 7 does not roll back
+PASS an unexpected release stops
+PASS nothing deployed there
+PASS G10_A refuses another node
+PASS P9_B passes
+PASS the plan is shown
+PASS P9_B never applies the grid or the keys
+PASS P9_B refuses another node
+PASS nothing deployed there
+PASS a site that is down before stops the order
+PASS nothing applied
+PASS a failed install still checks the live site
+PASS and says the site is as it was
+RESULT PASS

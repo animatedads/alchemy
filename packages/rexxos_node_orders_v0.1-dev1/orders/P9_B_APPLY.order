@@ -1,0 +1,19 @@
+# Order P9.b, ed209f (london1), the part that adds two folders under /opt.  The node is LIVE.  Architecture: Tom Dyer.
+# Written by: Claude (Opus 5.6), 24 Dec 2026.  Node approved by Tom, 22 Dec 2026 21:47.  Run by run.sh P9_B.
+ORDER P9_B_APPLY
+STEP 1 check the live site before anything is changed, and write down how it is
+RUN sha256sum /usr/local/bin/rexx > /root/p9b-rexx-before.txt; ls /etc/ld.so.conf.d | sort > /root/p9b-ldconf-before.txt; echo "units=$(echo $(systemctl is-active rasenfalcon-public-https rasenfalcon-preview rasenfalcon-http-redirect))"; curl -s -m 20 -o /dev/null -w "%{http_code}\n" https://www.rasenfalcon.com/ > /root/p9b-site-before.txt; echo "site=$(cat /root/p9b-site-before.txt)"; ls -d /etc/grid /opt/rexxos/oorexx /opt/newshell /var/lib/rexxos-deploy 2>&1 | cut -c1-90; uptime
+EXPECT units=active active active
+EXPECT site=200
+STEP 2 check the plan: the node's own ooRexx is left alone
+RUN timeout 600 sh deploy.sh ed209f --only=oorexx,newshell,grid > /tmp/p9b-plan1.txt 2>&1; echo portable=$(grep -c "bundled portable ooRexx runs here" /tmp/p9b-plan1.txt); echo private=$(grep -c "ooRexx is private to the grid here" /tmp/p9b-plan1.txt); echo touch=$(grep -c -E "CHANGE.*(/usr/local/bin/rexx|library path|ldconfig)" /tmp/p9b-plan1.txt); echo ownstop=$(grep -c "STOP this node has its own ooRexx" /tmp/p9b-plan1.txt); grep -E "CHANGE|STOP|NOTE|WARN" /tmp/p9b-plan1.txt | cut -c1-220 | head -60
+EXPECT portable=1
+EXPECT private=1
+EXPECT touch=0
+EXPECT ownstop=0
+STEP 3 check the plan of the two folders alone has no STOP
+RUN timeout 600 sh deploy.sh ed209f --only=oorexx,newshell > /tmp/p9b-plan2.txt 2>&1; echo plan-rc=$?; echo stops=$(grep -c "STOP" /tmp/p9b-plan2.txt)
+EXPECT plan-rc=0
+EXPECT stops=0
+STEP 4 apply the two folders: /opt/rexxos/oorexx and /opt/newshell
+RUN timeout 1800 sh deploy.sh ed209f --apply --only=oorexx,newshell > /tmp/p9b-apply.txt 2>&1; rc=$?; tail -45 /tmp/p9b-apply.txt; exit $rc
