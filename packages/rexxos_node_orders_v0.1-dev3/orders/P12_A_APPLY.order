@@ -1,0 +1,26 @@
+# Order P12.a, ED209F (london1), the part that changes the node: the mail server in MN1.  Architecture: Tom Dyer.
+# Written by: Claude (Opus 5.6), 24 Dec 2026.  Run by run.sh P12_A, which sets MAIL_KIT.  No port is opened to the outside.
+ORDER P12_A_APPLY
+STEP 1 check the live site, and the kit for the service layer is whole
+RUN echo "units=$(echo $(systemctl is-active rasenfalcon-public-https rasenfalcon-preview rasenfalcon-http-redirect))"; echo "site=$(curl -s -m 20 -o /dev/null -w "%{http_code}" https://www.rasenfalcon.com/)"; echo "missing=$(for p in $(sh service_layer.sh --alchemy $MAIL_KIT needs mail); do ls -d $MAIL_KIT/$p >/dev/null 2>&1 || echo $p; done | wc -l)"; echo "tools=$(ls /usr/bin/setpriv /usr/sbin/useradd /usr/libexec/virtiofsd | wc -l)"
+EXPECT units=active active active
+EXPECT site=200
+EXPECT missing=0
+EXPECT tools=3
+STEP 2 check the layer cornerman-native is here, or build it in a builder MI (without KVM: up to an hour)
+RUN [ -f /var/lib/rexxos-mi-build/layers/cornerman-native.cpio ] || nice -n 19 ionice -c 3 timeout 7000 sh mi_build.sh build cornerman-native 2>&1 | tail -15; ls /var/lib/rexxos-mi-build/layers/cornerman-native.cpio.sha256
+EXPECT cornerman-native.cpio.sha256
+STEP 3 check the layer libffi is here, or build it in a builder MI
+RUN [ -f /var/lib/rexxos-mi-build/layers/libffi.cpio ] || nice -n 19 ionice -c 3 timeout 7000 sh mi_build.sh build libffi 2>&1 | tail -15; ls /var/lib/rexxos-mi-build/layers/libffi.cpio.sha256
+EXPECT libffi.cpio.sha256
+STEP 4 check that the mail layer builds
+RUN timeout 900 sh service_layer.sh --alchemy $MAIL_KIT --net 4 --node london1 --zone UK build mail 2>&1 | tail -3
+EXPECT LAYER /var/lib/rexxos-mi-build/layers/mail-dev2.cpio
+STEP 5 check the plan (it changes nothing)
+RUN timeout 600 sh deploy.sh ed209f --only=newshell,grid > /tmp/p12a-plan.txt 2>&1; echo plan-rc=$?; echo release=$(grep -c "CHANGE install and activate release ed209f-m12-1" /tmp/p12a-plan.txt); echo layer=$(grep -c "CHANGE MI image MN1-ED209F + layers cornerman-native libffi mail-dev2" /tmp/p12a-plan.txt); echo bad=$(grep -c -E "STOP|build the MI kernel|commissioning keys|keep the old commissioning|service forward|rexxos_service|/usr/local/bin/rexx as" /tmp/p12a-plan.txt); grep -E "CHANGE|STOP" /tmp/p12a-plan.txt | cut -c1-200
+EXPECT plan-rc=0
+EXPECT release=1
+EXPECT layer=1
+EXPECT bad=0
+STEP 6 apply release ed209f-m12-1
+RUN nice -n 19 timeout 5000 sh deploy.sh ed209f --apply --only=newshell,grid > /tmp/p12a-apply.txt 2>&1; rc=$?; tail -45 /tmp/p12a-apply.txt; exit $rc

@@ -1,0 +1,13 @@
+# Order P12.r, ED209F (london1): what the mail release has to know.  It only reads.  Architecture: Tom Dyer.
+# Written by: Claude (Opus 5.6), 24 Dec 2026.  Names, numbers and dates; no address, no key, no mail.
+ORDER P12_R
+STEP 1 read the public interface, and what listens on the mail ports and on 80 and 443
+RUN echo "public interface: $(ip -4 route show default | sed -n "s/.* dev \([^ ]*\).*/\1/p" | head -1)"; echo "ip_forward: $(cat /proc/sys/net/ipv4/ip_forward)"; for p in 25 80 443 587 993; do echo "port $p: $(ss -ltnpH "sport = :$p" | sed -n "s/.*users:((\"\([^\"]*\)\".*/\1/p" | sort -u | tr "\n" " ")"; done
+STEP 2 read whether this node can reach another mail server on port 25 (one connection to Google's public mail server; nothing is sent)
+RUN timeout 20 bash -c "exec 3<>/dev/tcp/smtp.google.com/25; head -c 3 <&3; echo" || echo "port 25 outwards: blocked or no answer"
+STEP 3 read how the public certificates here are renewed (names, method, end dates)
+RUN ls /etc/letsencrypt/renewal 2>/dev/null; grep -h -E "^(authenticator|pref_challs|webroot_path|renew_hook|deploy_hook)" /etc/letsencrypt/renewal/*.conf 2>/dev/null | sort | uniq -c; for c in /etc/letsencrypt/live/*/cert.pem; do [ -f "$c" ] && { echo "$c"; openssl x509 -in "$c" -noout -enddate -ext subjectAltName | grep -v "^X509"; }; done; systemctl list-timers --all --no-legend --no-pager | grep -i -E "cert|acme" | awk "{print \$NF}"
+STEP 4 read the names in DNS that the mail server needs
+RUN for n in gateway.rasenfalcon.com rasenfalcon.com; do echo "$n address: $(getent ahostsv4 $n >/dev/null && echo yes || echo no)"; done; command -v dig >/dev/null && { dig +short MX rasenfalcon.com; dig +short TXT rasenfalcon.com | cut -c1-80; dig +short TXT rf1._domainkey.rasenfalcon.com | cut -c1-40; dig +short TXT _dmarc.rasenfalcon.com | cut -c1-80; } || echo "no dig here"
+STEP 5 read whether Tom's folder is there, and what kit G12 needs (names only)
+RUN ls -l /etc/mail/secrets 2>&1 | awk "{print \$1, \$3, \$NF}"; ls /usr/bin/setpriv /usr/sbin/useradd /usr/libexec/virtiofsd; Q=/usr/libexec/qemu-kvm; $Q -help | grep -A6 "^-run-with" | grep -E "user=|chroot="; $Q -help | grep -E "^-(runas|chroot|sandbox)"; ls -l /var/lib/rexxos-mi-build/layers 2>&1 | tail -5; free -m | sed -n 2p

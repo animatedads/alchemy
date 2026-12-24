@@ -1,0 +1,80 @@
+PASS run.sh pins the published bundle dev45
+PASS run.sh pins the published bundle dev46
+PASS the bundle has the check order G12_A
+PASS the bundle has the check order P12_A
+PASS the layer is built with every configuration line that the node file names
+PASS G12_A passes
+PASS exit code 0
+PASS the release is g12-1
+PASS no rollback on a pass
+PASS libffi is built when it is not there
+PASS a second run only checks
+PASS a second run does not deploy
+PASS a second run builds nothing
+PASS no libffi: stops at step 2
+PASS and applies nothing
+PASS a bad plan stops at step 4
+PASS and is not applied
+PASS a deploy that fails before the switch stops
+PASS and is not rolled back to an older one
+PASS a failed check 1 rolls back
+PASS with exit code 1
+PASS a failed check 7 keeps the release
+PASS and does not roll back
+PASS an unexpected release stops
+PASS nothing deployed there
+PASS G12_A refuses another node
+PASS P11_B passes over the idle smoke release and its own old unit files
+PASS london1 runs g11-1
+PASS no unit is stopped on a pass
+PASS the grid step is applied once
+PASS a second run only checks
+PASS a second run makes no keys
+PASS P11_B passes on a node with no release too
+PASS an unknown release stops it
+PASS nothing deployed
+PASS a grid unit that runs stops it
+PASS nothing applied
+PASS a QEMU of the grid that runs with no unit stops it
+PASS nothing applied
+PASS a grid unit that is enabled stops it
+PASS nothing applied
+PASS another program's unit file that names the old folder stops it
+PASS nothing applied
+PASS a program that holds the old folder open stops it
+PASS nothing applied
+PASS a site that is down before stops it
+PASS nothing applied
+PASS a failed install takes the grid's units down
+PASS and the old release is as it was
+PASS a failed check takes the grid's units down
+PASS and puts the old release back
+PASS only the grid's own three units are stopped
+PASS P12_R passes
+PASS P12_R only reads
+PASS no mail release without Tom's files
+PASS nothing deployed
+PASS the CA key on the server stops it
+PASS a file that others can read stops it
+PASS P12_A needs P11.a first
+PASS nothing deployed
+PASS P12_A passes
+PASS london1 runs the mail release
+PASS both layers are built when they are not there
+PASS the mail packages come out of git beside the checkout, which is as it was
+PASS no key of the grid is made
+PASS nothing is forwarded
+PASS a second run only checks
+PASS a second run does not deploy
+PASS a layer that does not build stops at step 2
+PASS and applies nothing
+PASS a bad plan stops at step 5
+PASS and is not applied
+PASS a site that is down before stops it
+PASS and nothing is built
+PASS a deploy that fails before the switch stops
+PASS and is not rolled back
+PASS a failed check rolls back to the plain MI
+PASS P12_A refuses another node
+PASS nothing deployed there
+RESULT PASS
