@@ -1,0 +1,55 @@
+{
+ "id": "ob.cornerman",
+ "kind": "article",
+ "sphere": "oorexx-browser",
+ "section": "design",
+ "version": "0.7",
+ "title": "How the plugin runs beside Cornerman",
+ "authority": "architecture and decisions Tom Dyer; JavaScript engine and first browser Muse (Meta Muse); separation, safeguards, MCP and plugin coded by Claude (Opus 5.6); written by Claude (Opus 5.6), lane cornerman-browser, 24 Dec 2026",
+ "summary": "Cornerman's work runs on one activity and a page takes seconds, so the plugin browses nothing: a tool writes an order in the plugin's own store and answers at once. bin/host.rex, another process, reads <state>/plugins_data/<tenant>/browser/orders, starts one worker process for each account, and writes the answer into the answers store in the CMSTORE/1 form. The core is not changed. Tested in the real cores oorexx_cornerman v0.1-dev30 and dev32 to dev36: 13 checks, no guard refusal. An install with a signed plugins.book was tried on a throwaway node with a throwaway key (tests/run_core.sh WORKDIR try): Cornerman's own tool signed it, a changed book, another key and a changed plugin file were refused, and GOV.UK, news-cy.com and narkive.com were read through the plugin. A signature for a real node is Tom Dyer's. No shell and no /proc are used: an MI has neither (dev9 needed /proc and would have started no worker there). In an MI, page and JavaScript belong in µMIs: ob.umi. Without µMIs, with users=N, as root, the worker of each account is a user of its own that cannot read root's files or another account's; 22 checks try to get out. tools/mi/MANIFEST.txt proposes an MI of its own for the browser host, sharing only plugins_data with Cornerman's; Tom Dyer has not decided that yet. Run without µMIs: rexx bin/host.rex <state>/plugins_data SPOOL RULESFILE users=620000 workers=3. rexx bin/manifest.rex write prints the line for plugins.book.",
+ "invariants": [
+  "The host reads and writes CmPluginStore's file format. A change of it breaks the host: tell lane cornerman-browser first (REQ-00014283).",
+  "One rules file serves every customer of a host.",
+  "A customer cannot approve in Cornerman itself yet: approval is a command for the operator."
+ ],
+ "provenance": [
+  {
+   "artifact": "packages/oorexx_browser_v0.1-dev10/oorexx_cornerman_browser_v0.1-dev9/plugin/CmBrowserSurface.cls",
+   "sha256": "8f6dc323576a60cbc8a207ceabb6c5bca69de365f33179435d5351f1051c9ada"
+  },
+  {
+   "artifact": "packages/oorexx_browser_v0.1-dev10/oorexx_cornerman_browser_v0.1-dev9/plugin/cornerman.plugin.json",
+   "sha256": "833f68e467537cf8d1d00552253f5fc5557cba23d0fb5676f68ec896005a6427"
+  },
+  {
+   "artifact": "packages/oorexx_browser_v0.1-dev10/oorexx_cornerman_browser_v0.1-dev9/bin/host.rex",
+   "sha256": "71419c70bb8d007ea84dd1457e31b562c41a7e805986f911cfd04bbcba6fc098"
+  },
+  {
+   "artifact": "packages/oorexx_browser_v0.1-dev10/oorexx_cornerman_browser_v0.1-dev9/src/WorkerSide.cls",
+   "sha256": "85debc034330be38cfe87a913b5454cbdde7bbb3934ad92ea2b67cf2af659d71"
+  },
+  {
+   "artifact": "packages/oorexx_browser_v0.1-dev10/oorexx_cornerman_browser_v0.1-dev9/tools/mi/MANIFEST.txt",
+   "sha256": "ac8cb1bbe7bc2afdc579c7d2a586da51b2b7d4e35fa4e54fc483c1545bd28781"
+  },
+  {
+   "artifact": "packages/oorexx_browser_v0.1-dev10/oorexx_cornerman_browser_v0.1-dev9/tests/run_core.sh",
+   "sha256": "1ae95fc45bbe0921a7e081ea1021b495776459e827dcf8ecd750a669dd6f6df0"
+  }
+ ],
+ "related": [
+  "ob.start",
+  "ob.packages",
+  "ob.api",
+  "ob.safeguards",
+  "ob.engine",
+  "ob.profiles",
+  "ob.name",
+  "ob.libraries",
+  "ob.threads",
+  "ob.umi",
+  "ob.panel",
+  "ob.tests"
+ ]
+}

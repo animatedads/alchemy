@@ -1,0 +1,48 @@
+{
+ "id": "ob.safeguards",
+ "kind": "article",
+ "sphere": "oorexx-browser",
+ "section": "limits",
+ "version": "0.7",
+ "title": "What a page and a model cannot do",
+ "authority": "architecture and decisions Tom Dyer; JavaScript engine and first browser Muse (Meta Muse); separation, safeguards, MCP and plugin coded by Claude (Opus 5.6); written by Claude (Opus 5.6), lane cornerman-browser, 24 Dec 2026",
+ "summary": "Sites: only those in the rules file; none without one. Network: nothing off the public internet, whatever a name resolves to, redirects included; the address that was examined is the one connected to. Sending: a form or script that sends data is held; the model gets NEEDS_APPROVAL and an id, a person decides with bin/approve.rex, no tool can approve, and a yes is for that page and exactly that data, once, for ten minutes. Password, card and code fields: nothing typed, nothing shown. Refs: STALE when the page or the element's words changed since they were read. Page scripts call only what a host class names in jsHostMethods, inside a time budget that a script cannot catch and a depth limit. Same-origin rules for scripts' requests. Invisible characters are taken out of page text. The log has verbs, hosts and outcomes, never page text or typed text.",
+ "invariants": [
+  "A GET is taken as harmless. A site that changes something on a GET is not caught.",
+  "A worker has a memory limit, a time limit and an environment without the host's keys. On a server give the host users=N: without it the workers can read what the host can read.",
+  "Nobody can sign in with a password through it.",
+  "The browser does not try to pass a site's check for automated clients; it shows the site's message. Google's search results are such a case."
+ ],
+ "provenance": [
+  {
+   "artifact": "packages/oorexx_browser_v0.1-dev10/oorexx_cornerman_browser_v0.1-dev9/src/SessionRules.cls",
+   "sha256": "cd99df7a60337781d5c48e529cc75a4bae6860c2b51b49215a16dbe38611ea74"
+  },
+  {
+   "artifact": "packages/oorexx_browser_v0.1-dev10/oorexx_web_transport_v0.1-dev3/src/WebPolicy.cls",
+   "sha256": "da10e595eaee4dde742b9e9dd271bf2b43f0629390e09739e2f5a089a9982bb3"
+  },
+  {
+   "artifact": "packages/oorexx_browser_v0.1-dev10/oorexx_cornerman_browser_v0.1-dev9/rules/example.rules",
+   "sha256": "25578fe2f646296ea7f7bd2d778e3722189fcd07bf01b11a62b75a1a79ca814b"
+  },
+  {
+   "artifact": "packages/oorexx_browser_v0.1-dev10/oorexx_cornerman_browser_v0.1-dev9/bin/approve.rex",
+   "sha256": "3c5624122142e965d73651c1fa96f6b0e0e3ef2e8761143421c73dde0beac9b9"
+  }
+ ],
+ "related": [
+  "ob.start",
+  "ob.packages",
+  "ob.api",
+  "ob.engine",
+  "ob.profiles",
+  "ob.name",
+  "ob.libraries",
+  "ob.threads",
+  "ob.cornerman",
+  "ob.umi",
+  "ob.panel",
+  "ob.tests"
+ ]
+}
