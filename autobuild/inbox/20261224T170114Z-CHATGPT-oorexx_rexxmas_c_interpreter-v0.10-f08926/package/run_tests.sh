@@ -1,0 +1,18 @@
+#!/bin/sh
+# Source-only acceptance. Neither native oracle nor any compiler is invoked.
+set -eu
+for t in test_c.rex io_test.rex debug_demo.rex allocation_test.rex audit_test.rex taint_test.rex bench_test.rex fault_test.rex journal_test.rex recipe_test.rex; do
+  log=$(mktemp)
+  if ! rexx "$t" > "$log" 2>&1; then cat "$log"; rm -f "$log"; exit 1; fi
+  cat "$log"
+  if grep -q '^FAIL' "$log"; then rm -f "$log"; exit 1; fi
+  rm -f "$log"
+done
+python3 api_test.py
+rexx journal_bench.rex
+isolated=$(mktemp -d)
+trap 'rm -f "$isolated/CInterpreter.cls" "$isolated/recipe_test.rex" "$isolated/run1" "$isolated/run2"; rmdir "$isolated"' EXIT
+cp src/CInterpreter.cls recipe_test.rex "$isolated/"
+(cd "$isolated"; REXX_PATH="$isolated" rexx recipe_test.rex > run1; REXX_PATH="$isolated" rexx recipe_test.rex > run2)
+cmp "$isolated/run1" "$isolated/run2"
+echo "PASS separate ooRexx processes with only CInterpreter.cls yield identical cold evidence"
