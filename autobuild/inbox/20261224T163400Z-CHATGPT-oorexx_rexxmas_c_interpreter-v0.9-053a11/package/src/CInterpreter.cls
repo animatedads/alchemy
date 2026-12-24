@@ -1,0 +1,4126 @@
+/* Rexxmas C interpreter -- independent object execution, fixed int32 profile. */
+::class CLexer public
+::method scan class
+  use strict arg s,headers=.nil,macros=.nil,depth=0
+  if headers==.nil then headers=.table~new
+  if macros==.nil then macros=.table~new
+  if depth>16 then raise syntax 93.900 additional("PP: header nesting limit")
+  a=.array~new; pending=.array~new; cond=.array~new; enabled=1
+  i = 1; ln = 1
+  letters = "abcdefghijklmnopqrstuvwxyzABCDEFGHIJKLMNOPQRSTUVWXYZ_"
+  digits = "0123456789"
+  do while i <= length(s)
+    ch = substr(s,i,1)
+    if ch = "0a"x then do
+      ln += 1; i += 1; iterate
+    end
+    if \enabled & ch\="#" then do
+      i+=1; iterate
+    end
+    if pos(ch,"2009"x) > 0 | ch = "0d"x then do
+      i += 1; iterate
+    end
+    if substr(s,i,2) = "//" then do
+      do while i <= length(s) & substr(s,i,1) \= "0a"x
+        i += 1
+      end
+      iterate
+    end
+    if substr(s,i,2) = "/*" then do
+      i += 2
+      do while i <= length(s) & substr(s,i,2) \= "*/"
+        if substr(s,i,1) = "0a"x then ln += 1
+        i += 1
+      end
+      if i > length(s) then raise syntax 93.900 additional("LEX line" ln "unterminated comment")
+      i += 2; iterate
+    end
+    if ch=="#" then do
+      start=i+1
+      do while i<=length(s) & substr(s,i,1)\="0a"x
+        i+=1
+      end
+      directive=strip(substr(s,start,i-start))
+      parse var directive action rest
+      rest=strip(rest)
+      self~expandSequence(a,pending,macros,.table~new)
+      pending=.array~new
+      if wordpos(action,"ifdef ifndef if")>0 then do
+        chosen=0
+        if enabled then do
+          select
+            when action=="ifdef" then chosen=macros~hasIndex(rest)
+            when action=="ifndef" then chosen=\macros~hasIndex(rest)
+            otherwise do
+              if left(rest,8)=="defined(" & right(rest,1)==")" then chosen=macros~hasIndex(substr(rest,9,length(rest)-9))
+              else do
+                exprTokens=self~scan(rest,headers,macros,depth+1)
+                parser=.CParser~new(exprTokens)
+                chosen=parser~constant(parser~expr(1))\=0
+                if parser~kind\=="eof" then raise syntax 93.900 additional("PP: unsupported conditional expression")
+              end
+            end
+          end
+        end
+        cond~append(.array~of(enabled,chosen,0)); enabled=enabled & chosen
+        iterate
+      end
+      if action=="else" then do
+        if cond~items=0 then raise syntax 93.900 additional("PP: unmatched else")
+        c=cond[cond~items]
+        if c[3] then raise syntax 93.900 additional("PP: duplicate else")
+        c[3]=1; enabled=c[1] & \c[2]; iterate
+      end
+      if action=="endif" then do
+        if cond~items=0 then raise syntax 93.900 additional("PP: unmatched endif")
+        c=cond[cond~items]; cond~delete(cond~items)
+        enabled=c[1]; iterate
+      end
+      if \enabled then iterate
+      select
+        when action=="define" then do
+          j=1
+          do while j<=length(rest) & pos(substr(rest,j,1),letters||digits)>0
+            j+=1
+          end
+          name=left(rest,j-1)
+          if name="" | pos(left(name,1),letters)=0 then raise syntax 93.900 additional("PP: macro name required")
+          params=.nil
+          if substr(rest,j,1)=="(" then do
+            close=pos(")",rest,j+1)
+            if close=0 then raise syntax 93.900 additional("PP: unterminated macro parameters")
+            plist=strip(substr(rest,j+1,close-j-1)); params=.array~new
+            seen=.table~new
+            if plist\="" then do
+              do forever
+                parse var plist param "," plist
+                param=strip(param)
+                if param="" | verify(param,letters||digits)>0 | pos(left(param,1),letters)=0 then raise syntax 93.900 additional("PP: invalid macro parameter")
+                if seen~hasIndex(param) then raise syntax 93.900 additional("PP: duplicate macro parameter")
+                seen[param]=1; params~append(param)
+                if plist="" then leave
+              end
+            end
+            j=close+1
+          end
+          replacement=strip(substr(rest,j))
+          raw=self~scan(replacement,.table~new,.table~new,depth+1)
+          raw~delete(raw~items)
+          macros[name]=.array~of(params,raw)
+        end
+        when action=="undef" then macros~remove(rest)
+        when action=="include" then do
+          if (left(rest,1)=="<" & right(rest,1)==">") | (left(rest,1)=='"' & right(rest,1)=='"') then do
+            header=substr(rest,2,length(rest)-2)
+            if \headers~hasIndex(header) then raise syntax 93.900 additional("PP: unregistered virtual header" header)
+            h=self~scan(headers[header],headers,macros,depth+1)
+            do j=1 to h~items-1
+              a~append(h[j])
+            end
+          end
+          else raise syntax 93.900 additional("PP: malformed include")
+        end
+        otherwise raise syntax 93.900 additional("PP: unsupported directive" action)
+      end
+      iterate
+    end
+    if pos(ch,letters) > 0 then do
+      start = i; i += 1
+      do while i <= length(s) & pos(substr(s,i,1),letters||digits)>0
+        i += 1
+      end
+      name=substr(s,start,i-start)
+      pending~append(.array~of("id",name,ln))
+      iterate
+    end
+    if pos(ch,digits)>0 then do
+      start=i; i+=1
+      do while i<=length(s) & pos(substr(s,i,1),letters||digits)>0
+        i+=1
+      end
+      t=substr(s,start,i-start)
+      pending~append(.array~of("num",t,ln)); iterate
+    end
+    if ch=='"' then do
+      i+=1; out=""
+      do until i>length(s)
+        c=substr(s,i,1); i+=1
+        if c=='"' then leave
+        if c=="0a"x then raise syntax 93.900 additional("LEX line" ln "newline in string literal")
+        if c=="\" then do
+          e=substr(s,i,1); i+=1
+          select
+            when e=="n" then c="0a"x
+            when e=="r" then c="0d"x
+            when e=="t" then c="09"x
+            when e=="0" then c="00"x
+            when e=="\" | e=="'" | e=='"' then c=e
+            otherwise raise syntax 93.900 additional("LEX line" ln "unsupported string escape")
+          end
+        end
+        out=out||c
+      end
+      if c\=='"' then raise syntax 93.900 additional("LEX line" ln "unterminated string literal")
+      pending~append(.array~of("string",out,ln)); iterate
+    end
+    if ch=="'" then do
+      i+=1; c=substr(s,i,1); i+=1
+      if c=="\" then do
+        e=substr(s,i,1); i+=1
+        select
+          when e=="n" then c="0a"x
+          when e=="r" then c="0d"x
+          when e=="t" then c="09"x
+          when e=="0" then c="00"x
+          when e=="\" | e=="'" | e=='"' then c=e
+          otherwise raise syntax 93.900 additional("LEX line" ln "unsupported character escape")
+        end
+      end
+      if substr(s,i,1)\="'" then raise syntax 93.900 additional("LEX line" ln "single-byte character literal required")
+      i+=1
+      pending~append(.array~of("num",c2d(c),ln)); iterate
+    end
+    three=substr(s,i,3)
+    if wordpos(three,"<<= >>=")>0 then do
+      pending~append(.array~of("sym",three,ln)); i+=3; iterate
+    end
+    two=substr(s,i,2)
+    if wordpos(two,"== != <= >= && || ++ -- += -= *= /= %= -> << >> &= |= ^=")>0 then do
+      pending~append(.array~of("sym",two,ln)); i+=2; iterate
+    end
+    if pos(ch,"{}();,[]=+-*/%<>!&.?:|^~")>0 then do
+      pending~append(.array~of("sym",ch,ln)); i+=1; iterate
+    end
+    raise syntax 93.900 additional("LEX line" ln "unsupported character:" ch)
+  end
+  if cond~items>0 then raise syntax 93.900 additional("PP: unterminated conditional")
+  self~expandSequence(a,pending,macros,.table~new)
+  a~append(.array~of("eof","<eof>",ln))
+  return a
+::method expandSequence class
+  use strict arg out,tokens,macros,active
+  if active~items>64 then raise syntax 93.900 additional("LIMIT_PP: macro nesting budget")
+  i=1
+  do while i<=tokens~items
+    t=tokens[i]; i+=1
+    name=t[2]
+    if out~items>50000 then raise syntax 93.900 additional("LIMIT_PP: expanded token budget")
+    if t[1]\=="id" | \macros~hasIndex(name) then do
+      out~append(t); iterate
+    end
+    def=macros[name]; params=def[1]; raw=def[2]
+    if params\==.nil then do
+      if i>tokens~items then do
+        out~append(t); iterate
+      end
+      if tokens[i][2]\=="(" | tokens[i][1]\=="sym" then do
+        out~append(t); iterate
+      end
+      i+=1; nesting=0; actuals=.array~new; cur=.array~new; closed=0
+      do while i<=tokens~items
+        q=tokens[i]; i+=1
+        if q[1]=="sym" then do
+          if q[2]==")" & nesting=0 then do
+            if cur~items>0 | actuals~items>0 | params~items>0 then actuals~append(cur)
+            closed=1; leave
+          end
+          if q[2]=="," & nesting=0 then do
+            actuals~append(cur); cur=.array~new; iterate
+          end
+          if q[2]=="(" then nesting+=1
+          else if q[2]==")" then nesting-=1
+        end
+        cur~append(q)
+      end
+      if \closed then raise syntax 93.900 additional("PP: unterminated macro invocation" name)
+      if actuals~items\=params~items then raise syntax 93.900 additional("PP: macro arity" name)
+      bindings=.table~new
+      do j=1 to params~items
+        expanded=.array~new
+        self~expandSequence(expanded,actuals[j],macros,active)
+        bindings[params[j]]=expanded
+      end
+      replacement=.array~new
+      do q over raw
+        if q[1]=="id" & bindings~hasIndex(q[2]) then do
+          do value over bindings[q[2]]
+            replacement~append(value)
+          end
+        end
+        else replacement~append(.array~of(q[1],q[2],t[3]))
+      end
+    end
+    else do
+      replacement=.array~new
+      do q over raw
+        replacement~append(.array~of(q[1],q[2],t[3]))
+      end
+    end
+    if active~hasIndex(name) then raise syntax 93.900 additional("PP: recursive macro" name)
+    active[name]=1
+    self~expandSequence(out,replacement,macros,active)
+    active~remove(name)
+  end
+
+::class CParser public
+::attribute structs get
+::attribute globals get
+::attribute constants get
+::method init
+  expose tok ix structs globals constants aliases enums serial
+  use strict arg tok
+  ix=1; structs=.table~new; globals=.array~new
+  constants=.table~new; aliases=.table~new; enums=.table~new; serial=0
+::method peek
+  expose tok ix
+  return tok[ix][2]
+::method kind
+  expose tok ix
+  return tok[ix][1]
+::method take
+  expose tok ix
+  t=tok[ix][2]
+  if tok[ix][1]="eof" then self~fail("unexpected end")
+  ix+=1
+  return t
+::method accept
+  use strict arg t
+  if self~peek \== t then return 0
+  self~take
+  return 1
+::method expect
+  use strict arg t
+  if \self~accept(t) then self~fail("expected" t "got" self~peek)
+::method fail
+  expose tok ix
+  use strict arg msg
+  raise syntax 93.900 additional("PARSE line" tok[ix][3] msg)
+::method ident
+  if self~kind \= "id" then self~fail("identifier required")
+  t=self~take
+  if wordpos(t,"int void struct enum typedef static switch case default if else while for do return break continue unsigned signed char short long sizeof const")>0 then self~fail("reserved word" t)
+  return t
+::method isType
+  expose aliases
+  use strict arg t
+  return wordpos(t,"int void struct enum unsigned signed char short long")>0 | aliases~hasIndex(t)
+::method dtype
+  expose aliases enums
+  use strict arg pointers=1
+  t=self~take
+  if t=="struct" then do
+    name=self~ident
+    if \self~structs~hasIndex(name) then self~fail("unknown struct" name)
+    t="struct:"||name
+  end
+  else if t=="enum" then do
+    name=self~ident
+    if \enums~hasIndex(name) then self~fail("unknown enum" name)
+    t="int"
+  end
+  else if aliases~hasIndex(t) then t=aliases[t]
+  else if wordpos(t,"unsigned signed char short long int")>0 then do
+    sign=""; width=""
+    do forever
+      select
+        when t=="unsigned" | t=="signed" then do
+          if sign\="" then self~fail("duplicate signedness")
+          sign=t
+        end
+        when t=="int" then do
+          if width=="char" then self~fail("invalid int char")
+        end
+        when t=="long" & width=="long" then width="llong"
+        when t=="long" | t=="short" | t=="char" then do
+          if width\="" then self~fail("conflicting integer widths")
+          width=t
+        end
+        otherwise self~fail("invalid type")
+      end
+      if wordpos(self~peek,"unsigned signed char short long int")=0 then leave
+      t=self~take
+    end
+    if width="" then width="int"
+    t=width
+    if sign=="unsigned" then t="u"||width
+    else if width=="char" & sign=="signed" then t="schar"
+  end
+  else if t \== "void" then self~fail("expected type")
+  if pointers then return self~pointerTail(t)
+  return t
+::method pointerTail
+  use strict arg t
+  do while self~accept("*")
+    if t=="int" then t="ptr"
+    else t="ptr:"||t
+  end
+  return t
+::method namedDecl
+  expose tok ix
+  use strict arg base,optional=0
+  t=self~pointerTail(base)
+  if self~peek=="(" & tok[ix+1][2]=="*" then do
+    self~expect("("); self~expect("*")
+    n=""
+    if self~kind=="id" then n=self~ident
+    if n=="" & \optional then self~fail("function pointer name required")
+    dims=.array~new
+    do while self~accept("[")
+      dims~append(self~constant(self~expr(1))); self~expect("]")
+    end
+    self~expect(")"); self~expect("(")
+    params=self~parameters
+    return .array~of(self~arrayType("ptr:"||self~signature(t,params),dims),n)
+  end
+  n=""
+  if self~kind=="id" then n=self~ident
+  if n=="" & \optional then self~fail("identifier required")
+  return .array~of(t,n)
+::method parameters
+  expose tok ix
+  p=.array~new
+  if self~peek=="void" & tok[ix+1][2]==")" then do
+    self~take; self~expect(")"); return p
+  end
+  if self~accept(")") then return p
+  do forever
+    base=self~dtype(0); d=self~namedDecl(base,1)
+    if d[1]=="void" then self~fail("void parameter")
+    if left(d[1],6)=="array:" then do
+      descriptor=d[1]; parse var descriptor "array:" extent ":" et
+      if et=="int" then d[1]="ptr"
+      else d[1]="ptr:"||et
+    end
+    p~append(d)
+    if \self~accept(",") then leave
+  end
+  self~expect(")")
+  return p
+::method signature
+  use strict arg ret,params
+  out="fn:"||ret||"("
+  sep=""
+  do param over params
+    out=out||sep||param[1]; sep=","
+  end
+  return out||")"
+::method program
+  expose structs tok ix globals constants aliases enums
+  f=.table~new
+  do while self~kind \= "eof"
+    if self~accept("typedef") then do
+      d=self~namedDecl(self~dtype(0)); typ=d[1]; alias=d[2]
+      if aliases~hasIndex(alias) then self~fail("duplicate typedef" alias)
+      aliases[alias]=typ; self~expect(";"); iterate
+    end
+    if self~peek=="enum" then do
+      if tok[ix+1][2]=="{" | tok[ix+2][2]=="{" then do
+        self~take
+        if self~peek\="{" then do
+          name=self~ident
+          if enums~hasIndex(name) then self~fail("duplicate enum" name)
+          enums[name]=1
+        end
+        self~expect("{")
+        val=0
+        do forever
+          en=self~ident
+          if constants~hasIndex(en) then self~fail("duplicate enumerator" en)
+          if self~accept("=") then val=self~constant(self~expr(1))
+          constants[en]=val
+          val+=1
+          if \self~accept(",") then leave
+          if self~peek="}" then leave
+        end
+        self~expect("}"); self~expect(";"); iterate
+      end
+    end
+    if self~peek=="struct" & ix+2<=tok~items then do
+      if tok[ix+2][2]=="{" then do
+        self~take
+        name=self~ident
+        if structs~hasIndex(name) then self~fail("duplicate struct" name)
+        self~expect("{")
+        fields=.array~new; seen=.table~new
+        structs[name]=fields
+        do while self~peek\="}"
+          base=self~dtype(0)
+          do forever
+            d=self~namedDecl(base); ft=d[1]; fn=d[2]
+            if ft="void" then self~fail("void member")
+            if ft=="struct:"||name then self~fail("recursive member needs pointer")
+            if seen~hasIndex(fn) then self~fail("duplicate member" fn)
+            seen[fn]=1
+            dims=.array~new
+            do while self~accept("[")
+              dims~append(self~constant(self~expr(1))); self~expect("]")
+            end
+            ft=self~arrayType(ft,dims)
+            fields~append(.array~of(ft,fn))
+            if \self~accept(",") then leave
+          end
+          self~expect(";")
+        end
+        self~expect("}"); self~expect(";")
+        structs[name]=fields
+        iterate
+      end
+    end
+    static=self~accept("static")
+    qual=self~accept("const")
+    base=self~dtype(0)
+    if self~accept("const") then qual=1
+    d=self~namedDecl(base); t=d[1]; n=d[2]
+    if \self~accept("(") then do
+      group=self~declGroup(base,t,n,"global",qual)
+      do decl over group
+        globals~append(decl)
+      end
+      iterate
+    end
+    if qual then self~fail("qualified function result not modeled")
+    p=self~parameters
+    if self~accept(";") then body=.nil
+    else do
+      do param over p
+        if param[2]="" then self~fail("parameter name required")
+      end
+      body=self~block
+    end
+    if f~hasIndex(n) then do
+      old=f[n]
+      if old[1]\==t | old[2]~items\=p~items then self~fail("conflicting declaration" n)
+      do i=1 to p~items
+        if old[2][i][1]\==p[i][1] then self~fail("conflicting declaration" n)
+      end
+      if body==.nil then iterate
+      if old[3]\==.nil then self~fail("duplicate function" n)
+    end
+    f[n]=.array~of(t,p,body)
+  end
+  return f
+::method block
+  self~expect("{")
+  b=.array~new
+  do while self~peek \= "}"
+    b~append(self~stmt)
+  end
+  self~expect("}")
+  return .array~of("block",b)
+::method stmt
+  expose tok ix
+  ln=tok[ix][3]
+  st=self~statement
+  st~append(ln)
+  return st
+::method statement
+  select
+    when self~peek="{" then return self~block
+    when self~accept(";") then return .array~of("empty")
+    when self~accept("return") then do
+      e=.nil
+      if self~peek \= ";" then e=self~commaExpr
+      self~expect(";")
+      return .array~of("return",e)
+    end
+    when self~accept("if") then do
+      self~expect("("); e=self~commaExpr; self~expect(")")
+      yes=self~stmt; no=.array~of("empty")
+      if self~accept("else") then no=self~stmt
+      return .array~of("if",e,yes,no)
+    end
+    when self~accept("while") then do
+      self~expect("("); e=self~commaExpr; self~expect(")")
+      return .array~of("while",e,self~stmt)
+    end
+    when self~accept("switch") then do
+      self~expect("("); e=self~commaExpr; self~expect(")"); self~expect("{")
+      cases=.array~new; seen=.table~new; defaultSeen=0
+      do while self~peek\="}"
+        if self~accept("case") then do
+          val=self~constant(self~expr(1))
+          if seen~hasIndex(val) then self~fail("duplicate case")
+          seen[val]=1
+        end
+        else if self~accept("default") then do
+          if defaultSeen then self~fail("duplicate default")
+          defaultSeen=1; val=.nil
+        end
+        else self~fail("switch requires case/default label")
+        self~expect(":")
+        body=.array~new
+        do while self~peek\="}" & self~peek\="case" & self~peek\="default"
+          body~append(self~stmt)
+        end
+        cases~append(.array~of(val,body))
+      end
+      self~expect("}")
+      return .array~of("switch",e,cases)
+    end
+    when self~accept("break") then do
+      self~expect(";"); return .array~of("break")
+    end
+    when self~accept("continue") then do
+      self~expect(";"); return .array~of("continue")
+    end
+    when self~accept("do") then do
+      body=self~stmt
+      self~expect("while"); self~expect("(")
+      e=self~commaExpr; self~expect(")"); self~expect(";")
+      return .array~of("do",e,body)
+    end
+    when self~accept("for") then do
+      self~expect("(")
+      init=self~stmt
+      e=.array~of("num",1)
+      if self~peek\=";" then e=self~commaExpr
+      self~expect(";")
+      inc=.nil
+      if self~peek\=")" then inc=self~commaExpr
+      self~expect(")")
+      return .array~of("for",init,e,inc,self~stmt)
+    end
+    when self~peek=="static" | self~peek=="const" | self~isType(self~peek) then do
+      storage="auto"
+      if self~accept("static") then storage="static"
+      qual=self~accept("const"); base=self~dtype(0)
+      if self~accept("const") then qual=1
+      d=self~namedDecl(base); t=d[1]; n=d[2]
+      group=self~declGroup(base,t,n,storage,qual)
+      if group~items=1 then return group[1]
+      return .array~of("decls",group)
+    end
+    otherwise do
+      e=self~commaExpr; self~expect(";")
+      return .array~of("expr",e)
+    end
+  end
+::method arrayType
+  use strict arg t,dims
+  do i=dims~items to 1 by -1
+    count=dims[i]
+    if count<1 | count>10000 then self~fail("invalid constant array extent")
+    t="array:"||count||":"||t
+  end
+  return t
+::method declGroup
+  expose tok ix
+  use strict arg base,t,n,storage,qual=0
+  group=.array~new
+  do forever
+    ln=tok[ix][3]
+    decl=self~declTail(t,n,storage,qual)
+    decl~append(ln); group~append(decl)
+    if \self~accept(",") then leave
+    d=self~namedDecl(base); t=d[1]; n=d[2]
+  end
+  self~expect(";")
+  return group
+::method declTail
+  expose serial
+  use strict arg t,n,storage,qual=0
+  if qual & wordpos(t,"char schar uchar short ushort int uint long ulong llong ullong")==0 then self~fail("const qualifier currently limited to integer scalar objects")
+  if t=="void" then self~fail("void object")
+      e=.nil; size=.nil
+      if left(t,6)=="array:" then do
+        descriptor=t; parse var descriptor "array:" extent ":" t
+        size=.array~of("num",extent,0)
+      end
+      if self~accept("[") then do
+        if qual then self~fail("const array qualifier not modeled")
+        if size\==.nil then self~fail("additional array extent after derived array declarator unsupported")
+        if self~accept("]") then size="infer"
+        else do
+          size=self~expr(1); self~expect("]")
+        end
+        dims=.array~new
+        do while self~accept("[")
+          dims~append(self~constant(self~expr(1))); self~expect("]")
+        end
+        t=self~arrayType(t,dims)
+      end
+      if self~accept("=") then do
+        if self~accept("{") then do
+          if size==.nil then self~fail("brace initialization only for arrays")
+          if left(t,7)=="struct:" then self~fail("struct array brace initializers not supported")
+          e=self~initList
+        end
+        else do
+          e=self~expr(1)
+          if size\==.nil then do
+            if t\=="char" & t\=="schar" & t\=="uchar" then self~fail("array needs initializer list")
+            if e[1]\=="string" then self~fail("character array initializer must be string")
+            text=e[2]
+            e=.array~new
+            do j=1 to length(text)
+              e~append(.array~of("num",c2d(substr(text,j,1)),0))
+            end
+            if size=="infer" then size=.array~of("num",length(text)+1,0)
+            /* trailing zero comes from normal zero-fill, and exact-sized arrays omit it */
+          end
+        end
+      end
+      if size=="infer" then do
+        if e==.nil then self~fail("array size or initializer required")
+        size=.array~of("num",e~items,0)
+      end
+      serial+=1
+      return .array~of("decl",t,n,e,size,storage,serial,qual)
+::method initList
+  e=.array~new
+  if \self~accept("}") then do
+    do forever
+      if self~accept("{") then e~append(.array~of("initlist",self~initList))
+      else e~append(self~expr(1))
+      if \self~accept(",") then leave
+      if self~peek="}" then leave
+    end
+    self~expect("}")
+  end
+  return e
+::method commaExpr
+  e=self~expr(1)
+  do while self~accept(",")
+    e=.array~of("comma",e,self~expr(1),0)
+  end
+  return e
+::method constant
+  expose constants
+  use strict arg node
+  numeric digits 30
+  select
+    when node[1]=="num" then return .CNumbers~raw(.CNumbers~literal(node[2]))
+    when node[1]=="var" then do
+      if constants~hasIndex(node[2]) then return constants[node[2]]
+      self~fail("integer constant expression required")
+    end
+    when node[1]=="unary" then do
+      v=self~constant(node[3])
+      select
+        when node[2]=="-" then return -v
+        when node[2]=="+" then return v
+        when node[2]=="!" then return \v
+        otherwise self~fail("unsupported constant expression")
+      end
+    end
+    when node[1]=="binary" then do
+      a=self~constant(node[3]); b=self~constant(node[4])
+      select
+        when node[2]=="+" then return a+b
+        when node[2]=="-" then return a-b
+        when node[2]=="*" then return a*b
+        when node[2]=="/" then do
+          if b=0 then self~fail("division by zero in constant")
+          return trunc(a/b)
+        end
+        when node[2]=="%" then do
+          if b=0 then self~fail("division by zero in constant")
+          return a-trunc(a/b)*b
+        end
+        otherwise self~fail("unsupported constant expression")
+      end
+    end
+    otherwise self~fail("integer constant expression required")
+  end
+::method precedence
+  use strict arg op
+  select
+    when wordpos(op,"= += -= *= /= %= <<= >>= &= |= ^=")>0 then return 1
+    when op="?" then return 2
+    when op="||" then return 3
+    when op="&&" then return 4
+    when op="|" then return 5
+    when op="^" then return 6
+    when op="&" then return 7
+    when wordpos(op,"== !=")>0 then return 8
+    when wordpos(op,"< > <= >=")>0 then return 9
+    when wordpos(op,"<< >>")>0 then return 10
+    when wordpos(op,"+ -")>0 then return 11
+    when wordpos(op,"* / %")>0 then return 12
+    otherwise return 0
+  end
+::method expr
+  expose tok ix
+  use strict arg min
+  lhs=self~prefix
+  do forever
+    op=self~peek; p=self~precedence(op)
+    if p<min then leave
+    ln=tok[ix][3]; self~take
+    if op="?" then do
+      yes=self~expr(1); self~expect(":")
+      lhs=.array~of("ternary",lhs,yes,self~expr(p),ln)
+      iterate
+    end
+    next=p+1
+    if p=1 then next=p
+    rhs=self~expr(next)
+    lhs=.array~of("binary",op,lhs,rhs,ln)
+  end
+  return lhs
+::method prefix
+  expose tok ix
+  ln=tok[ix][3]; node=self~prefixBody
+  node~append(ln)
+  return node
+::method prefixBody
+  expose tok ix
+  op=self~peek
+  if self~accept("sizeof") then do
+    if self~accept("(") then do
+      if self~isType(self~peek) then do
+        d=self~namedDecl(self~dtype(0),1); typ=d[1]
+        if d[2]\="" then self~fail("type name must not declare an identifier")
+        dims=.array~new
+        do while self~accept("[")
+          dims~append(self~constant(self~expr(1))); self~expect("]")
+        end
+        typ=self~arrayType(typ,dims)
+        self~expect(")")
+        return .array~of("sizeofType",typ)
+      end
+      e=self~commaExpr; self~expect(")")
+      return .array~of("sizeofExpr",e)
+    end
+    return .array~of("sizeofExpr",self~prefix)
+  end
+  if op=="(" then do
+    if self~isType(tok[ix+1][2]) then do
+      self~take; d=self~namedDecl(self~dtype(0),1); typ=d[1]
+        if d[2]\="" then self~fail("type name must not declare an identifier")
+        self~expect(")")
+      return .array~of("cast",typ,self~prefix)
+    end
+  end
+  if wordpos(op,"+ - ! & * ++ -- ~")>0 then do
+    self~take
+    return .array~of("unary",op,self~prefix)
+  end
+  node=self~primary
+  do forever
+    site=ix
+    select
+      when self~accept("(") then do
+        args=.array~new
+        if \self~accept(")") then do
+          do forever
+            args~append(self~expr(1))
+            if \self~accept(",") then leave
+          end
+          self~expect(")")
+        end
+        node=.array~of("indirect",node,args,site,tok[site][3])
+      end
+      when self~accept("[") then do
+        index=self~commaExpr; self~expect("]")
+        node=.array~of("index",node,index)
+      end
+      when self~accept(".") then node=.array~of("member",node,self~ident)
+      when self~accept("->") then node=.array~of("member",.array~of("unary","*",node),self~ident)
+      when self~accept("++") then node=.array~of("post","++",node)
+      when self~accept("--") then node=.array~of("post","--",node)
+      otherwise leave
+    end
+  end
+  return node
+::method primary
+  expose ix tok
+  if self~accept("(") then do
+    e=self~commaExpr; self~expect(")")
+    return e
+  end
+  if self~kind="num" then return .array~of("num",self~take)
+  if self~kind=="string" then do
+    txt=self~take
+    do while self~kind=="string"
+      txt=txt||self~take
+    end
+    return .array~of("string",txt)
+  end
+  n=self~ident
+  site=ix
+  if self~accept("(") then do
+    args=.array~new
+    if \self~accept(")") then do
+      do forever
+        args~append(self~expr(1))
+        if \self~accept(",") then leave
+      end
+      self~expect(")")
+    end
+    return .array~of("call",n,args,site,tok[site][3])
+  end
+  return .array~of("var",n)
+
+::class CCell
+::attribute type
+::attribute alive
+::attribute byteRegion
+::method value
+  expose value shadow
+  if shadow\==.nil then return self~decodeBytes(0)
+  return value
+::attribute region
+::attribute offset
+::attribute label
+::attribute readonly
+::attribute isPadding
+::attribute isConst
+::attribute auditor
+::attribute lastWriter get
+::method init
+  expose type value alive region offset label readonly auditor lastWriter shadow byteParts byteWriters byteRegion isPadding isConst
+  use strict arg type,auditor=.nil
+  lastWriter=0; shadow=.nil; byteRegion=.nil
+  if auditor\==.nil then auditor~reserveCell
+  value=.nil
+  alive=1; region=.nil; offset=0; label=""; readonly=0; isPadding=0; isConst=0
+::method zero
+  expose value
+  if value~isA(.CArray) then do
+    do c over value~cells
+      c~zero
+    end
+  end
+  else if value~isA(.CStruct) then do
+    do c over value~members~allItems
+      c~zero
+    end
+  end
+  else self~assign(0)
+::method expire
+  expose value alive
+  if alive then self~event("EXPIRE",self~summary(value),"<expired>")
+  alive=0
+  if value~isA(.CArray) | value~isA(.CStruct) then value~expire
+::method summary
+  use strict arg v
+  if v==.nil then return "<uninitialized>"
+  if v~isA(.CArray) then return "array:"||v~label
+  if v~isA(.CStruct) then return v~type
+  if v~isA(.CPointer) | v~isA(.CInteger) then return v~describe
+  return v
+::method event
+  expose auditor lastWriter label
+  use strict arg action,before,after
+  if auditor==.nil then return 0
+  id=auditor~record(action,label,before,after,lastWriter)
+  if action=="WRITE" | action=="ALLOC" then lastWriter=id
+  return id
+::method reject
+  use strict arg reason
+  self~event("FAULT",self~describe,reason)
+  raise syntax 93.900 additional(reason)
+::method materialize
+  expose value shadow
+  use strict arg v
+  old=self~summary(value); value=v; shadow=.nil
+  self~event("ALLOC",old,self~summary(value))
+::method describe
+  expose alive
+  if \alive then return "<expired>"
+  v=self~value
+  if v==.nil then return "<uninitialized>"
+  if v~isA(.CPointer) | v~isA(.CArray) | v~isA(.CStruct) | v~isA(.CInteger) then return v~describe
+  return v
+::method read
+  expose alive shadow
+  if \alive then self~reject("UB_DANGLING: expired object")
+  if shadow\==.nil then do
+    v=self~decodeBytes(1)
+    /* Each constituent byte has its own writer link. */
+    do i=0 to shadow~items-1
+      self~readByte(i)
+    end
+  end
+  else v=self~value
+  if v==.nil then self~reject("UB_UNINITIALIZED: read before initialization")
+  self~event("READ",self~summary(v),self~summary(v))
+  return v
+::method ensureBytes
+  expose type value shadow auditor byteParts byteWriters lastWriter
+  numeric digits 40
+  if shadow\==.nil then return
+  if auditor==.nil then raise syntax 93.900 additional("TYPE: byte view requires addressed object")
+  size=auditor~layout(type)[1]
+  shadow=.array~new; byteParts=.array~new; byteWriters=.array~new
+  isPtr=type=="ptr" | left(type,4)=="ptr:"
+  n=0; origin=""; token=0
+  if value\==.nil then do
+    if isPtr then do
+      if value~nonnull then token=auditor~pointerToken(value)
+      n=token
+    end
+    else do
+      n=.CNumbers~raw(value); origin=.CNumbers~taintOf(value)
+      if n<0 then n+=2**(size*8)
+    end
+  end
+  do i=0 to size-1
+    b=.nil; part=.nil
+    if value\==.nil then do
+      b=.CNumbers~mark(.CNumbers~convert("uchar",n//256),origin)
+      n=trunc(n/256)
+      if isPtr & token\=0 then part=.array~of(token,i,value)
+    end
+    shadow~append(b); byteParts~append(part); byteWriters~append(lastWriter)
+  end
+::method decodeBytes
+  expose type shadow byteParts
+  use strict arg strict
+  numeric digits 40
+  n=0; factor=1; origin=""; part=.nil
+  isPtr=type=="ptr" | left(type,4)=="ptr:"
+  do i=1 to shadow~items
+    b=shadow[i]
+    if b==.nil then do
+      if strict then self~reject("UB_UNINITIALIZED: partly initialized object representation")
+      return .nil
+    end
+    n+=.CNumbers~raw(b)*factor; factor*=256
+    origin=.CNumbers~joinTaint(origin,.CNumbers~taintOf(b))
+    if isPtr then do
+      q=byteParts[i]
+      if i=1 then part=q
+      if q==.nil | part==.nil then part=.nil
+      else if q[1]\==part[1] | q[2]\=i-1 then part=.nil
+    end
+  end
+  if isPtr then do
+    expected="int"
+    if type\="ptr" then expected=substr(type,5)
+    if n=0 then return .CPointer~new(.nil,.nil,0,expected)
+    if part==.nil then do
+      if strict then self~reject("UB_POINTER_REPR: pointer bytes have lost provenance")
+      return .nil
+    end
+    return part[3]~asType(expected)
+  end
+  return .CNumbers~mark(.CNumbers~convert(type,n),origin)
+::method readByte
+  expose alive shadow byteWriters auditor label isPadding
+  use strict arg idx,representation=0
+  if \alive then self~reject("UB_DANGLING: expired representation")
+  self~ensureBytes
+  b=shadow[idx+1]
+  if b==.nil & \representation then do
+    if isPadding then self~reject("SEC_INDETERMINATE_PADDING: unspecified padding byte observed")
+    self~reject("UB_UNINITIALIZED: read uninitialized representation byte")
+  end
+  auditor~record("READ",label||".byte["||idx||"]",self~summary(b),self~summary(b),byteWriters[idx+1])
+  return b
+::method readRepresentation
+  return self~readByte(0,1)
+::method transferRepresentation
+  use strict arg v
+  self~writeByte(0,v,.nil,1)
+::method representationKey
+  expose label
+  return label||".byte[0]"
+::method bytePart
+  expose byteParts
+  use strict arg idx
+  self~ensureBytes
+  return byteParts[idx+1]
+::method writeByte
+  expose alive readonly shadow byteParts byteWriters auditor label lastWriter
+  use strict arg idx,v,part=.nil,transfer=0
+  if \alive then self~reject("UB_DANGLING: expired representation")
+  if readonly then self~reject("UB_READONLY: write to string literal")
+  self~ensureBytes
+  b=.nil
+  if v\==.nil then b=.CNumbers~convert("uchar",v)
+  old=shadow[idx+1]
+  if \transfer & old\==.nil then do
+    if .CNumbers~raw(old)=.CNumbers~raw(b) then part=byteParts[idx+1]
+  end
+  shadow[idx+1]=b; byteParts[idx+1]=part
+  id=auditor~record("WRITE",label||".byte["||idx||"]",self~summary(old),self~summary(b),byteWriters[idx+1])
+  byteWriters[idx+1]=id; lastWriter=id
+  return b
+::method assign
+  expose type value alive readonly shadow isConst
+  use strict arg v,explicit=0
+  if isConst then self~reject("TYPE_CONST: modification of const-qualified scalar")
+  numeric digits 30
+  if readonly then self~reject("UB_READONLY: write to string literal")
+  if \alive then self~reject("UB_DANGLING: expired object")
+  before=self~summary(self~value)
+  if left(type,7)=="struct:" then do
+    if \v~isA(.CStruct) then raise syntax 93.900 additional("TYPE: struct required")
+    if v~type\==type then raise syntax 93.900 additional("TYPE: incompatible struct")
+    if value==.nil then value=v~cloneValue
+    else value~copyFrom(v)
+    self~event("WRITE",before,self~summary(value))
+    return value
+  end
+  if type="array" | left(type,6)=="array:" then raise syntax 93.900 additional("TYPE: array is not assignable")
+  if v==.nil then raise syntax 93.900 additional("TYPE: void value")
+  if type="ptr" | left(type,4)=="ptr:" then do
+    if \v~isA(.CPointer) then do
+      if .CNumbers~raw(v) \= 0 then raise syntax 93.900 additional("TYPE: pointer requires pointer or zero")
+      v=.CPointer~new(.nil)
+    end
+    if v~nonnull then do
+      expected="int"
+      if type\="ptr" then expected=substr(type,5)
+      if \explicit & expected\=="void" & v~elementType\=="void" & expected\==v~elementType then raise syntax 93.900 additional("TYPE: incompatible implicit pointer conversion")
+      v=v~asType(expected)
+    end
+    else do
+      expected="int"
+      if type\=="ptr" then expected=substr(type,5)
+      v=v~asType(expected)
+    end
+  end
+  else do
+    v=.CNumbers~convert(type,v)
+  end
+  value=v; shadow=.nil
+  self~event("WRITE",before,self~summary(value))
+  return v
+
+::class CArray
+::attribute cells get
+::attribute alive get
+::attribute label get
+::attribute elementType get
+::attribute heap get
+::attribute auditor get
+::attribute lifetimeWriter
+::attribute byteRegion
+::method init
+  expose cells alive label elementType auditor heap lifetimeWriter byteRegion
+  use strict arg count,label,elementType,structs,auditor=.nil,heap=0
+  alive=1; cells=.array~new; lifetimeWriter=0; byteRegion=.nil
+  if auditor\==.nil then lifetimeWriter=auditor~record("ALLOC",label,"",count,0)
+  do i=1 to count
+    c=.CCell~new(elementType,auditor); c~region=self; c~offset=i-1
+    c~label=label||"["||(i-1)||"]"
+    if left(elementType,7)=="struct:" then c~materialize(.CStruct~new(elementType,structs[substr(elementType,8)],structs,c~label,auditor))
+    if left(elementType,6)=="array:" then do
+      parse var elementType "array:" extent ":" et
+      c~materialize(.CArray~new(extent,c~label,et,structs,auditor))
+    end
+    cells~append(c)
+  end
+::method at
+  expose cells alive
+  use strict arg idx
+  if \alive then self~fault(idx,"UB_DANGLING: expired array")
+  if idx<0 | idx>=cells~items then self~fault(idx,"UB_BOUNDS: array index" idx "size" cells~items)
+  return cells[idx+1]
+::method fault
+  expose auditor label lifetimeWriter
+  use strict arg idx,msg
+  if auditor\==.nil then auditor~record("FAULT",label||"["||idx||"]","",msg,lifetimeWriter)
+  raise syntax 93.900 additional(msg)
+::method expire
+  expose cells alive
+  alive=0
+  do c over cells
+    c~expire
+  end
+::method copyFrom
+  expose cells elementType
+  use strict arg src
+  if \src~isA(.CArray) then raise syntax 93.900 additional("TYPE: array source expected")
+  if src~cells~items\=cells~items | src~elementType\==elementType then raise syntax 93.900 additional("TYPE: incompatible array copy")
+  do i=1 to cells~items
+    a=cells[i]; b=src~cells[i]
+    if b~value==.nil then a~materialize(.nil)
+    else if b~value~isA(.CArray) then a~value~copyFrom(b~value)
+    else a~assign(b~read)
+  end
+::method describe
+  expose cells
+  out="["
+  do c over cells
+    if out\="[" then out=out||","
+    out=out||c~describe
+  end
+  return out||"]"
+
+::class CStruct
+::attribute type get
+::attribute fields get
+::attribute members get
+::method init
+  expose type fields members structs label auditor padding
+  use strict arg type,fields,structs,label,auditor=.nil
+  members=.table~new; padding=.table~new
+  do f over fields
+    c=.CCell~new(f[1],auditor); c~label=label||"."||f[2]
+    if left(f[1],7)=="struct:" then c~materialize(.CStruct~new(f[1],structs[substr(f[1],8)],structs,c~label,auditor))
+    if left(f[1],6)=="array:" then do
+      descriptor=f[1]
+      parse var descriptor "array:" extent ":" et
+      c~materialize(.CArray~new(extent,c~label,et,structs,auditor))
+    end
+    members[f[2]]=c
+  end
+::method paddingCell
+  expose padding label auditor
+  use strict arg off
+  if \padding~hasIndex(off) then do
+    c=.CCell~new("uchar",auditor); c~label=label||".padding["||off||"]"; c~isPadding=1
+    padding[off]=c
+  end
+  return padding[off]
+::method member
+  expose members
+  use strict arg n
+  if \members~hasIndex(n) then raise syntax 93.900 additional("NAME: absent member" n)
+  return members[n]
+::method expire
+  expose members padding
+  do c over members~allItems
+    c~expire
+  end
+  do c over padding~allItems
+    c~expire
+  end
+::method copyFrom
+  expose fields
+  use strict arg v
+  do f over fields
+    dst=self~member(f[2]); src=v~member(f[2])
+    if \src~alive then raise syntax 93.900 additional("UB_DANGLING: expired member")
+    if src~value==.nil then dst~materialize(.nil)
+    else if src~value~isA(.CArray) then dst~value~copyFrom(src~value)
+    else dst~assign(src~read)
+  end
+::method cloneValue
+  expose type fields structs label auditor
+  copyLabel=label||":copy"
+  if auditor\==.nil then copyLabel=auditor~objectLabel("copy")
+  obj=.CStruct~new(type,fields,structs,copyLabel,auditor)
+  obj~copyFrom(self)
+  return obj
+::method describe
+  expose fields
+  out="{"
+  do f over fields
+    if out\="{" then out=out||","
+    out=out||f[2]||"="||self~member(f[2])~describe
+  end
+  return out||"}"
+
+::class CPointer
+::attribute target get
+::attribute region get
+::attribute offset get
+::attribute view get
+::attribute lower get
+::attribute upper get
+::method init
+  expose target region offset view lower upper
+  use strict arg target,region=.nil,offset=0,view="",lower=.nil,upper=.nil
+  if target\==.nil then do
+    if target~region\==.nil then do
+      region=target~region; offset=target~offset
+      if target~isA(.CHeapCell) & lower==.nil then do
+        lower=target~lower; upper=target~upper
+      end
+    end
+    if view="" then view=target~type
+  end
+  if view="" & region\==.nil then view=region~elementType
+::method asType
+  expose target region offset view lower upper
+  use strict arg typ
+  if \self~nonnull then return .CPointer~new(.nil,.nil,0,typ)
+  if typ==view then return self
+  if left(typ,3)=="fn:" then raise syntax 93.900 additional("TYPE: object pointer to function pointer unsupported")
+  if typ=="void" then return .CPointer~new(target,region,offset,"void",lower,upper)
+  if region\==.nil then do
+    if region~heap then do
+      info=region~auditor~layout(typ)
+      if offset//info[2]\=0 then region~fault(offset,"UB_ALIGNMENT: pointer conversion to" typ "at nonaligned byte offset")
+      return .CPointer~new(.nil,region,offset,typ,lower,upper)
+    end
+    if region~isA(.CStackBytes) then return region~retype(offset,typ)
+    if typ==region~elementType then return .CPointer~new(.nil,region,offset,typ)
+    /* Character aliases of one-byte array cells need no layout conversion. */
+    if wordpos(typ,"char schar uchar")>0 & wordpos(region~elementType,"char schar uchar")>0 then return .CPointer~new(.nil,region,offset,typ)
+    if region~byteRegion==.nil then region~byteRegion=.CStackBytes~new(region,.nil)
+    return region~byteRegion~retype(offset*region~byteRegion~unit,typ)
+  end
+  if target\==.nil then do
+    if typ==target~type then return .CPointer~new(target,.nil,offset,typ)
+    if target~byteRegion==.nil then target~byteRegion=.CStackBytes~new(.nil,target)
+    return target~byteRegion~retype(offset*target~byteRegion~unit,typ)
+  end
+  raise syntax 93.900 additional("TYPE: unsupported pointer conversion to" typ)
+::method deref
+  expose target region offset view lower upper
+  if \self~nonnull then raise syntax 93.900 additional("UB_NULL: null pointer dereference")
+  if view=="void" then raise syntax 93.900 additional("TYPE: dereferencing void pointer")
+  if region\==.nil then do
+    if region~heap then do
+      if \region~alive then region~fault(offset,"UB_DANGLING: expired heap object")
+      if lower\==.nil then do
+        if offset<lower | offset+region~bytesize(view)>upper then region~fault(offset,"UB_BOUNDS: access crosses heap subobject extent")
+      end
+      return region~viewAt(offset,view,lower,upper)
+    end
+    if region~isA(.CStackBytes) then return region~typedAt(offset,view)
+    c=region~at(offset)
+    if view\==c~type then return .CByteAlias~new(c,view)
+    return c
+  end
+  if \target~alive then target~reject("UB_DANGLING: expired object")
+  if offset\=0 then target~reject("UB_BOUNDS: dereference of scalar one-past pointer")
+  return target
+::method elementType
+  expose view
+  return view
+::method nonnull
+  expose region target
+  return region\==.nil | target\==.nil
+::method shift
+  expose region target offset view lower upper
+  use strict arg delta
+  numeric digits 40
+  if view=="void" then raise syntax 93.900 additional("TYPE: arithmetic on void pointer")
+  if region==.nil then do
+    if target==.nil then raise syntax 93.900 additional("UB_NULL: arithmetic on null pointer")
+    if \target~alive then target~reject("UB_DANGLING: expired object")
+    n=offset+delta
+    if n<0 | n>1 then target~reject("UB_BOUNDS: scalar pointer arithmetic outside single-element extent")
+    return .CPointer~new(target,.nil,n,view)
+  end
+  if \region~alive then region~fault(offset,"UB_DANGLING: expired array")
+  unit=1
+  if region~heap | region~isA(.CStackBytes) then unit=region~auditor~layout(view)[1]
+  n=offset+delta*unit
+  if n<0 | n>region~cells~items then region~fault(n,"UB_BOUNDS: pointer outside allocation including one-past")
+  if lower\==.nil then do
+    if n<lower | n>upper then region~fault(n,"UB_BOUNDS: pointer outside heap subobject including one-past")
+  end
+  return .CPointer~new(.nil,region,n,view,lower,upper)
+::method difference
+  expose region target offset view lower upper
+  use strict arg other
+  numeric digits 40
+  if view=="void" | view\==other~view then raise syntax 93.900 additional("TYPE: incompatible pointer subtraction")
+  if region\==.nil then do
+    if region\==other~region then raise syntax 93.900 additional("UB_POINTER: unrelated pointer subtraction")
+    if lower\==other~lower | upper\==other~upper then raise syntax 93.900 additional("UB_POINTER: unrelated heap subobject subtraction")
+    if \region~alive then region~fault(offset,"UB_DANGLING: expired allocation")
+    unit=1
+    if region~heap | region~isA(.CStackBytes) then unit=region~auditor~layout(view)[1]
+    if (offset-other~offset)//unit\=0 then region~fault(offset,"UB_POINTER: nonintegral pointer difference")
+    return .CNumbers~convert("long",(offset-other~offset)/unit)
+  end
+  if target==.nil | target\==other~target | other~region\==.nil then raise syntax 93.900 additional("UB_POINTER: unrelated pointer subtraction")
+  if \target~alive then target~reject("UB_DANGLING: expired object")
+  return .CNumbers~convert("long",offset-other~offset)
+::method addressKey
+  expose region target offset
+  if region\==.nil then do
+    if region~isA(.CStackBytes) then return region~addressKey(offset)
+    if region~heap then return .array~of(region,offset)
+    return .array~of(region,offset*region~auditor~layout(region~elementType)[1])
+  end
+  if target==.nil then return .array~of(.nil,0)
+  return .array~of(target,offset*target~auditor~layout(target~type)[1])
+::method same
+  use strict arg other
+  a=self~addressKey; b=other~addressKey
+  return a[1]==b[1] & a[2]=b[2]
+::method describe
+  expose region target offset
+  if region\==.nil then return "&"||region~label||"["||offset||"]"
+  if target==.nil then return "NULL"
+  if offset=1 then return "&"||target~label||"+1"
+  return "&"||target~label
+
+/* A symbolic C function address; no native code address is exposed. */
+::class CFunctionPointer subclass CPointer
+::attribute name get
+::attribute actual get
+::method init
+  expose name actual signature
+  use strict arg name,actual,signature=""
+  if signature=="" then signature=actual
+  self~init:super(.nil,.nil,0,signature)
+::method nonnull
+  return 1
+::method asType
+  expose name actual signature
+  use strict arg typ
+  if left(typ,3)\=="fn:" then raise syntax 93.900 additional("TYPE: conversion of function pointer to object pointer unsupported")
+  if typ==signature then return self
+  return .CFunctionPointer~new(name,actual,typ)
+::method addressKey
+  expose name
+  return .array~of("function:"||name,0)
+::method describe
+  expose name
+  return "&function:"||name
+::method deref
+  raise syntax 93.900 additional("TYPE: function is not a data object")
+::method shift
+  raise syntax 93.900 additional("TYPE: arithmetic on function pointer")
+::method difference
+  raise syntax 93.900 additional("TYPE: subtraction of function pointers")
+
+/* One-byte character aliases of an existing declared character array. */
+::class CByteAlias
+::attribute type get
+::method init
+  expose backing type
+  use strict arg backing,type
+::method region
+  expose backing
+  return backing~region
+::method offset
+  expose backing
+  return backing~offset
+::method label
+  expose backing
+  return backing~label
+::method alive
+  expose backing
+  return backing~alive
+::method readonly
+  expose backing
+  return backing~readonly
+::method read
+  expose backing type
+  return .CNumbers~convert(type,backing~read)
+::method assign
+  expose backing type
+  return .CNumbers~convert(type,backing~assign(.CNumbers~convert(type,arg(1))))
+::method readRepresentation
+  expose backing type
+  v=backing~readRepresentation
+  if v==.nil then return .nil
+  return .CNumbers~convert(type,v)
+::method transferRepresentation
+  expose backing
+  use strict arg v
+  backing~transferRepresentation(v)
+::method representationKey
+  expose backing
+  return backing~representationKey
+::method reject
+  expose backing
+  use strict arg msg
+  backing~reject(msg)
+
+/* Byte views of addressed declared scalar objects and flat scalar arrays. */
+::class CStackBytes
+::attribute cells get
+::attribute unit get
+::attribute label get
+::attribute auditor get
+::attribute elementType get
+::attribute heap get
+::method init
+  expose ar scalar cells unit label auditor elementType heap original
+  use strict arg ar,scalar
+  heap=0; elementType="uchar"
+  if ar\==.nil then do
+    auditor=ar~auditor; original=ar~elementType; label=ar~label||":repr"
+    objs=ar~cells
+  end
+  else do
+    auditor=scalar~auditor; original=scalar~type; label=scalar~label||":repr"
+    objs=.array~of(scalar)
+  end
+  unit=auditor~layout(original)[1]
+  if objs~items*unit>100000 then raise syntax 93.900 additional("LIMIT_MEMORY: declared representation extent")
+  cells=.array~new
+  do c over objs
+    self~flatten(c)
+  end
+::method flatten
+  expose cells auditor
+  use strict arg c
+  typ=c~type
+  if left(typ,7)=="struct:" then do
+    obj=c~value; local=0
+    do field over obj~fields
+      info=auditor~layout(field[1]); al=info[2]
+      aligned=trunc((local+al-1)/al)*al
+      do while local<aligned
+        cells~append(.CStackByte~new(self,obj~paddingCell(local),0,cells~items,"uchar"))
+        local+=1
+      end
+      self~flatten(obj~member(field[2])); local+=info[1]
+    end
+    size=auditor~layout(typ)[1]
+    do while local<size
+      cells~append(.CStackByte~new(self,obj~paddingCell(local),0,cells~items,"uchar"))
+      local+=1
+    end
+    return
+  end
+  if left(typ,6)=="array:" | typ=="array" then do
+    do element over c~value~cells
+      self~flatten(element)
+    end
+    return
+  end
+  do i=0 to auditor~layout(typ)[1]-1
+    cells~append(.CStackByte~new(self,c,i,cells~items,"uchar"))
+  end
+::method alive
+  expose ar scalar
+  if ar\==.nil then return ar~alive
+  return scalar~alive
+::method fault
+  expose ar scalar label auditor
+  use strict arg off,msg
+  auditor~record("FAULT",label||"["||off||"]","",msg,0)
+  raise syntax 93.900 additional(msg)
+::method at
+  expose cells
+  use strict arg off
+  if \self~alive then self~fault(off,"UB_DANGLING: expired declared representation")
+  if off<0 | off>=cells~items then self~fault(off,"UB_BOUNDS: declared representation byte outside object")
+  return cells[off+1]
+::method addressKey
+  expose ar scalar
+  use strict arg off
+  if ar\==.nil then return .array~of(ar,off)
+  return .array~of(scalar,off)
+::method compatible
+  expose original
+  use strict arg typ
+  a=original; b=typ
+  if a==b then return 1
+  if wordpos(a,"int uint short ushort long ulong llong ullong")>0 & wordpos(b,"int uint short ushort long ulong llong ullong")>0 then do
+    if left(a,1)=="u" then a=substr(a,2)
+    if left(b,1)=="u" then b=substr(b,2)
+    return a==b
+  end
+  return 0
+::method retype
+  expose ar scalar original unit auditor
+  use strict arg off,typ
+  info=auditor~layout(typ)
+  if off//info[2]\=0 then self~fault(off,"UB_ALIGNMENT: unaligned declared pointer conversion")
+  if typ==original & off//unit=0 then do
+    if ar\==.nil then return .CPointer~new(.nil,ar,off/unit,typ)
+    return .CPointer~new(scalar,.nil,off/unit,typ)
+  end
+  return .CPointer~new(.nil,self,off,typ)
+::method typedAt
+  expose cells ar scalar original unit
+  use strict arg off,typ
+  if wordpos(typ,"char schar uchar")>0 then do
+    b=self~at(off)
+    return .CStackByte~new(self,b~backing,b~index,off,typ)
+  end
+  self~at(off)
+  if \self~compatible(typ) then self~fault(off,"UB_EFFECTIVE_TYPE: access" typ "through declared" original)
+  if off//unit\=0 | off+unit>cells~items then self~fault(off,"UB_ALIGNMENT: partial scalar access")
+  if ar\==.nil then c=ar~at(off/unit)
+  else c=scalar
+  if c~type==typ then return c
+  return .CByteAlias~new(c,typ)
+::method tagAt
+  use strict arg off
+  return self~at(off)~backing~type
+::method partAt
+  use strict arg off
+  b=self~at(off)
+  return b~backing~bytePart(b~index)
+
+::class CStackByte
+::attribute region get
+::attribute backing get
+::attribute index get
+::attribute offset get
+::attribute type get
+::method init
+  expose region backing index offset type
+  use strict arg region,backing,index,offset,type
+::method alive
+  expose backing
+  return backing~alive
+::method readonly
+  expose backing
+  return backing~readonly
+::method label
+  expose backing index
+  return backing~label||".byte["||index||"]"
+::method read
+  expose backing index type
+  return .CNumbers~convert(type,backing~readByte(index))
+::method assign
+  expose backing index type
+  use strict arg v
+  return .CNumbers~convert(type,backing~writeByte(index,v))
+::method readRepresentation
+  expose backing index
+  return backing~readByte(index,1)
+::method representationKey
+  return self~label
+::method transfer
+  expose backing index
+  use strict arg v,part
+  return backing~writeByte(index,v,part,1)
+::method reject
+  expose backing
+  use strict arg msg
+  backing~reject(msg)
+
+::class CHeap subclass CArray
+::method init
+  expose tags parts structures
+  use strict arg count,name,structures,auditor
+  self~init:super(count,name,"uchar",structures,auditor,1)
+  tags=.table~new; parts=.table~new
+::method viewAt
+  use strict arg off,typ,lower=.nil,upper=.nil
+  self~validate(off,typ)
+  return .CHeapCell~new(self,off,typ,lower,upper)
+::method validate
+  use strict arg off,typ
+  if \self~alive then self~fault(off,"UB_DANGLING: expired array")
+  if typ=="void" then self~fault(off,"TYPE: dereferencing void pointer")
+  info=self~auditor~layout(typ)
+  if off//info[2]\=0 then self~fault(off,"UB_ALIGNMENT: unaligned access for" typ)
+  if off<0 | off+info[1]>self~cells~items then self~fault(off,"UB_BOUNDS: typed access of" info[1] "bytes exceeds allocation")
+::method bytesize
+  use strict arg typ
+  return self~auditor~layout(typ)[1]
+::method fieldsOf
+  expose structures
+  use strict arg typ
+  return structures[substr(typ,8)]
+::method tagAt
+  expose tags
+  use strict arg off
+  if tags~hasIndex(off) then return tags[off]
+  return ""
+::method partAt
+  expose parts
+  use strict arg off
+  if parts~hasIndex(off) then return parts[off]
+  return .nil
+::method markByte
+  expose tags parts
+  use strict arg off,tag,part
+  if tag="" then tags~remove(off)
+  else tags[off]=tag
+  if part==.nil then parts~remove(off)
+  else parts[off]=part
+::method compatible
+  use strict arg a,b
+  if a==b | a=="" then return 1
+  if wordpos(a,"int uint short ushort long ulong llong ullong")>0 & wordpos(b,"int uint short ushort long ulong llong ullong")>0 then do
+    if left(a,1)=="u" then a=substr(a,2)
+    if left(b,1)=="u" then b=substr(b,2)
+    return a==b
+  end
+  return 0
+::method readValue
+  expose tags parts
+  use strict arg off,typ
+  numeric digits 40
+  self~validate(off,typ)
+  if left(typ,7)=="struct:" then return .CHeapStruct~new(self,off,typ)
+  if left(typ,6)=="array:" then return .CHeapArray~new(self,off,typ)
+  size=self~bytesize(typ); origin=""; n=0; factor=1; ptrPart=.nil
+  isByte=wordpos(typ,"char schar uchar")>0
+  isPtr=typ=="ptr" | left(typ,4)=="ptr:"
+  do i=0 to size-1
+    at=off+i
+    if \isByte & \self~compatible(self~tagAt(at),typ) then self~fault(at,"UB_EFFECTIVE_TYPE: read" typ "through stored" self~tagAt(at))
+    byte=self~at(at)~read
+    origin=.CNumbers~joinTaint(origin,.CNumbers~taintOf(byte))
+    n+=.CNumbers~raw(.CNumbers~convert("uchar",byte))*factor
+    factor*=256
+    if isPtr then do
+      part=self~partAt(at)
+      if i=0 then ptrPart=part
+      if part==.nil | ptrPart==.nil then ptrPart=.nil
+      else if part[1]\==ptrPart[1] | part[2]\=i then ptrPart=.nil
+    end
+  end
+  if isPtr then do
+    expected="int"
+    if typ\="ptr" then expected=substr(typ,5)
+    if n=0 then return .CPointer~new(.nil,.nil,0,expected)
+    if ptrPart==.nil then self~fault(off,"UB_POINTER_REPR: pointer bytes have lost provenance")
+    return ptrPart[3]~asType(expected)
+  end
+  return .CNumbers~mark(.CNumbers~convert(typ,n),origin)
+::method writeValue
+  expose tags parts
+  use strict arg off,typ,v
+  numeric digits 40
+  self~validate(off,typ)
+  if left(typ,7)=="struct:" then do
+    obj=.CHeapStruct~new(self,off,typ)
+    obj~copyFrom(v)
+    return obj
+  end
+  size=self~bytesize(typ); isByte=wordpos(typ,"char schar uchar")>0
+  isPtr=typ=="ptr" | left(typ,4)=="ptr:"
+  v=.CCell~new(typ)~assign(v)
+  origin=""; token=0
+  if isPtr then do
+    if v~nonnull then token=self~auditor~pointerToken(v)
+    n=token
+  end
+  else do
+    n=.CNumbers~raw(v); origin=.CNumbers~taintOf(v)
+    if n<0 then n+=2**(size*8)
+  end
+  do i=0 to size-1
+    at=off+i; b=n//256; n=trunc(n/256)
+    cell=self~at(at)
+    part=.nil
+    if isByte then do
+      if cell~value\==.nil then do
+        if .CNumbers~raw(.CNumbers~convert("uchar",cell~value))=b then part=self~partAt(at)
+      end
+    end
+    cell~assign(.CNumbers~mark(.CNumbers~convert("uchar",b),origin))
+    tag=self~tagAt(at)
+    if \isByte then tag=typ
+    if isPtr & token\=0 then part=.array~of(token,i,v)
+    self~markByte(at,tag,part)
+  end
+  return v
+::method transferByte
+  use strict arg off,v,tag,part
+  c=self~at(off)
+  if v==.nil then c~transferRepresentation(.nil)
+  else c~assign(v)
+  self~markByte(off,tag,part)
+
+::class CHeapCell
+::attribute region get
+::attribute offset get
+::attribute type get
+::attribute lower get
+::attribute upper get
+::method init
+  expose region offset type lower upper
+  use strict arg region,offset,type,lower=.nil,upper=.nil
+::method label
+  expose region offset
+  return region~label||"["||offset||"]"
+::method alive
+  expose region
+  return region~alive
+::method readonly
+  return 0
+::method read
+  expose region offset type
+  return region~readValue(offset,type)
+::method readRepresentation
+  expose region offset
+  return region~at(offset)~readRepresentation
+::method representationKey
+  expose region offset
+  return region~at(offset)~representationKey
+::method assign
+  expose region offset type
+  use strict arg v
+  return region~writeValue(offset,type,v)
+::method reject
+  expose region offset
+  use strict arg msg
+  region~fault(offset,msg)
+::method value
+  expose region offset type
+  if left(type,7)=="struct:" | left(type,6)=="array:" then return self~read
+  do i=0 to region~bytesize(type)-1
+    if region~at(offset+i)~value==.nil then return .nil
+  end
+  return self~read
+::method materialize
+  expose region offset type
+  use strict arg v
+  if v==.nil then do
+    do i=0 to region~bytesize(type)-1
+      region~at(offset+i)~materialize(.nil)
+      region~markByte(offset+i,"",.nil)
+    end
+    return
+  end
+  self~assign(v)
+::method describe
+  v=self~value
+  if v==.nil then return "<uninitialized>"
+  if v~isA(.CInteger) | v~isA(.CPointer) | v~isA(.CStruct) then return v~describe
+  return v
+
+::class CHeapArray subclass CArray
+::method init
+  expose region offset typ et extent viewCells
+  use strict arg region,offset,typ
+  parse var typ "array:" extent ":" et
+  size=region~bytesize(et)
+  viewCells=.array~new
+  do i=0 to extent-1
+    viewCells~append(.CHeapCell~new(region,offset+i*size,et,offset,offset+extent*size))
+  end
+::method cells
+  expose viewCells
+  return viewCells
+::method elementType
+  expose et
+  return et
+::method alive
+  expose region
+  return region~alive
+::method label
+  expose region offset
+  return region~label||":array["||offset||"]"
+::method auditor
+  expose region
+  return region~auditor
+::method at
+  expose viewCells region offset extent
+  use strict arg idx
+  if \region~alive then region~fault(offset,"UB_DANGLING: expired heap array")
+  if idx<0 | idx>=extent then region~fault(offset,"UB_BOUNDS: heap array index outside extent")
+  return viewCells[idx+1]
+::method decay
+  expose region offset et extent
+  return .CPointer~new(.nil,region,offset,et,offset,offset+extent*region~bytesize(et))
+::method copyFrom
+  expose viewCells et extent
+  use strict arg src
+  if \src~isA(.CArray) then raise syntax 93.900 additional("TYPE: array source expected")
+  if src~cells~items\=extent | src~elementType\==et then raise syntax 93.900 additional("TYPE: incompatible heap array copy")
+  do i=1 to extent
+    dst=viewCells[i]; val=src~cells[i]~value
+    if val==.nil then dst~materialize(.nil)
+    else if val~isA(.CArray) then dst~value~copyFrom(val)
+    else dst~assign(val)
+  end
+::method describe
+  expose viewCells
+  out="["
+  do c over viewCells
+    if out\="[" then out=out||","
+    out=out||c~describe
+  end
+  return out||"]"
+
+::class CHeapStruct subclass CStruct
+::method init
+  expose region offset typ fields members
+  use strict arg region,offset,typ
+  fields=region~fieldsOf(typ); members=.table~new; pos=offset
+  do f over fields
+    info=region~auditor~layout(f[1]); al=info[2]
+    pos=trunc((pos+al-1)/al)*al
+    members[f[2]]=.CHeapCell~new(region,pos,f[1],pos,pos+info[1])
+    pos+=info[1]
+  end
+::method type
+  expose typ
+  return typ
+::method fields
+  expose fields
+  return fields
+::method members
+  expose members
+  return members
+::method member
+  expose members
+  use strict arg n
+  if \members~hasIndex(n) then raise syntax 93.900 additional("NAME: absent heap member" n)
+  return members[n]
+::method copyFrom
+  expose fields typ
+  use strict arg v
+  if \v~isA(.CStruct) then raise syntax 93.900 additional("TYPE: struct required")
+  if v~type\==typ then raise syntax 93.900 additional("TYPE: incompatible struct")
+  do f over fields
+    dst=self~member(f[2]); src=v~member(f[2])
+    val=src~value
+    if val==.nil then dst~materialize(.nil)
+    else if val~isA(.CArray) then dst~value~copyFrom(val)
+    else dst~assign(val)
+  end
+::method cloneValue
+  expose region typ fields
+  obj=.CStruct~new(typ,fields,region~auditor~structDefinitions,region~auditor~objectLabel("copy"),region~auditor)
+  obj~copyFrom(self)
+  return obj
+::method describe
+  expose fields
+  out="{"
+  do f over fields
+    if out\="{" then out=out||","
+    out=out||f[2]||"="||self~member(f[2])~describe
+  end
+  return out||"}"
+
+::class CScope
+::method init
+  expose parent cells label keys borrowed auditor
+  use strict arg parent,label="",auditor=.nil
+  cells=.table~new; keys=.array~new; borrowed=.table~new
+::method define
+  expose cells keys label auditor
+  use strict arg n,t
+  if cells~hasIndex(n) then raise syntax 93.900 additional("DECL: duplicate" n)
+  cell=.CCell~new(t,auditor); cell~label=label||":"||n
+  cells[n]=cell; keys~append(n)
+  return cell
+::method has
+  expose cells parent
+  use strict arg n
+  if cells~hasIndex(n) then return 1
+  if parent\==.nil then return parent~has(n)
+  return 0
+::method lookup
+  expose cells parent
+  use strict arg n
+  if cells~hasIndex(n) then return cells[n]
+  if parent \== .nil then return parent~lookup(n)
+  raise syntax 93.900 additional("NAME: undeclared" n)
+::method bind
+  expose cells keys borrowed
+  use strict arg n,cell
+  if cells~hasIndex(n) then raise syntax 93.900 additional("DECL: duplicate" n)
+  cells[n]=cell; keys~append(n); borrowed[n]=1
+::method close
+  expose cells keys borrowed
+  do n over keys
+    if \borrowed~hasIndex(n) then cells[n]~expire
+  end
+::method collectLocals
+  expose cells parent keys
+  use strict arg out,seen,frame,depth
+  if parent\==.nil then parent~collectLocals(out,seen,frame,depth)
+  do n over keys
+    c=cells[n]
+    if c~alive & \seen~hasIndex(c~label) then do
+      seen[c~label]=1
+      out~append(.array~of(c,n,frame,depth))
+    end
+  end
+
+::method describe
+  expose cells parent keys label
+  out=""
+  if parent\==.nil then out=parent~describe
+  do n over keys
+    out=out||cells[n]~label||"="||cells[n]~describe||"; "
+  end
+  return out
+
+::class CEngine public
+::attribute stepLimit
+::attribute pauseAt
+::attribute faultAt
+::attribute tracing
+::attribute trace get
+::attribute steps get
+::attribute snapshot get
+::attribute calls get
+::attribute lastLine get
+::attribute output get
+::attribute input
+::attribute auditEnabled
+::attribute auditEvents get
+::method registerSink
+  expose sinks
+  use strict arg name,arg,kind
+  if \sinks~hasIndex(name) then sinks[name]=.array~new
+  sinks[name]~append(.array~of(arg,kind))
+::method taint
+  use strict arg value,origin="external"
+  return .CNumbers~mark(value,origin)
+::method taintOf
+  use strict arg value
+  if value~isA(.CPointer) then do
+    if wordpos(value~elementType,"char schar uchar")>0 then return self~stringTaint(value)
+    return ""
+  end
+  return .CNumbers~taintOf(value)
+::method stringTaint
+  use strict arg ptr
+  origin=""
+  do j=0 to 10000
+    v=ptr~shift(j)~deref~read
+    origin=.CNumbers~joinTaint(origin,.CNumbers~taintOf(v))
+    if .CNumbers~raw(v)=0 then return origin
+  end
+  raise syntax 93.900 additional("LIMIT_STRING: string taint scan budget")
+::method checkSinks
+  expose sinks
+  use strict arg name,args
+  if \sinks~hasIndex(name) then return
+  do spec over sinks[name]
+    i=spec[1]
+    if i<1 | i>args~items then raise syntax 93.900 additional("TYPE: sink argument index")
+    origin=self~taintOf(args[i])
+    if origin\="" then do
+      self~record("SECURITY",name||":arg"||i,origin,"SEC_TAINT:"||spec[2],0)
+      raise syntax 93.900 additional("SEC_TAINT:" spec[2] "sink" name "argument" i "origin" origin)
+    end
+  end
+::attribute auditLimit
+::attribute cellLimit
+::attribute failOnLeak
+::attribute heapLeaks get
+::attribute allocationCalls get
+::method reserveCell
+  expose cellLimit cellCount
+  cellCount+=1
+  if cellCount>cellLimit then raise syntax 93.900 additional("LIMIT_MEMORY: object-cell allocation budget")
+::method markLine
+  expose lastLine
+  use strict arg ln
+  if ln>0 then lastLine=ln
+::method structDefinitions
+  expose structs
+  return structs
+::method pointerToken
+  expose pointerTokens
+  use strict arg ptr
+  key=ptr~describe
+  if \pointerTokens~hasIndex(key) then pointerTokens[key]=pointerTokens~items+1
+  return pointerTokens[key]
+::method objectLabel
+  expose objectSerial
+  use strict arg prefix
+  objectSerial+=1
+  return prefix||objectSerial
+::method record
+  expose auditEnabled auditEvents auditLimit steps lastLine depth frameNames writerContext
+  use strict arg action,address,before,after,previous=0
+  if \auditEnabled then return 0
+  if auditEvents~items>=auditLimit then raise syntax 93.900 additional("LIMIT_AUDIT: memory journal exhausted")
+  owner="<initialization>"
+  if frameNames~hasIndex(depth) then owner=frameNames[depth]
+  if writerContext\="" then owner=owner||"/"||writerContext
+  id=auditEvents~items+1
+  auditEvents~append(.array~of(id,steps,action,address,owner,lastLine,before,after,previous))
+  return id
+::method checkEffects
+  expose auditEvents auditEnabled frameNames depth
+  use strict arg lo,mid,hi
+  if \auditEnabled | lo>mid | mid>=hi then return
+  if \frameNames~hasIndex(depth) then return
+  owner=frameNames[depth]
+  prior=.table~new
+  do i=lo to mid
+    ev=auditEvents[i]
+    if ev[5]\==owner then iterate
+    if ev[3]\=="READ" & ev[3]\=="WRITE" then iterate
+    if prior~hasIndex(ev[4]) then do
+      if prior[ev[4]][3]=="WRITE" then iterate
+    end
+    prior[ev[4]]=ev
+  end
+  do i=mid+1 to hi
+    ev=auditEvents[i]
+    if ev[5]\==owner then iterate
+    if ev[3]\=="READ" & ev[3]\=="WRITE" then iterate
+    if \prior~hasIndex(ev[4]) then iterate
+    prev=prior[ev[4]]
+    if ev[3]=="READ" & prev[3]=="READ" then iterate
+    self~record("FAULT",ev[4],prev[1],"UB_UNSEQUENCED",ev[1])
+    raise syntax 93.900 additional("UB_UNSEQUENCED: conflicting operand accesses to" ev[4] "events" prev[1] "and" ev[1])
+  end
+::method injectFaultAt
+  expose faultAt
+  use strict arg faultAt
+::method injectAllocationFailure
+  expose allocationFailures
+  use strict arg name,ordinal,enabled=1
+  if wordpos(name,"malloc calloc realloc")==0 | \datatype(ordinal,"W") then raise syntax 93.900 additional("INJECTED: invalid allocation fault coordinate")
+  if ordinal<1 then raise syntax 93.900 additional("INJECTED: allocation ordinal must be positive")
+  key=name||"#"||ordinal
+  if enabled then allocationFailures[key]=1
+  else allocationFailures~remove(key)
+::method clearAllocationFailures
+  expose allocationFailures
+  allocationFailures=.table~new
+::method allocationAttempt
+  expose allocationFailures allocationCounts allocationCalls steps lastLine currentCallSite
+  use strict arg name,size,overflow=0
+  ordinal=1
+  if allocationCounts~hasIndex(name) then ordinal=allocationCounts[name]+1
+  allocationCounts[name]=ordinal
+  key=name||"#"||ordinal
+  reason="attempt"
+  if overflow then reason="size-overflow"
+  if allocationFailures~hasIndex(key) then reason="injected-null"
+  ctx=self~faultCaller
+  f=self~matchFault("allocation",name,ordinal)
+  if f\==.nil then do
+    reason="injected-null"
+    self~markFault(f)
+  end
+  allocationCalls~append(.array~of(name,ordinal,steps,size,reason,lastLine,ctx,currentCallSite))
+  if reason\=="attempt" then self~record("ALLOC_FAIL",key,size,reason)
+  return reason=="attempt"
+/* Bench debugger: values are typed and edits run only at pre-statement boundaries.
+   Plans contain immutable labels/coordinates, not live Rexx objects. */
+::attribute editEvents get
+::attribute currentKind get
+::attribute currentDepth get
+::attribute variableTracing
+::attribute variableTrace get
+::attribute journalTracing
+::attribute recordedJournal get
+::attribute journalLimit
+::attribute variableTraceLimit
+::method editableCell private
+  use strict arg c
+  if \c~alive | c~readonly | c~isConst | c~isPadding then return 0
+  return self~isIntegerType(c~type) | self~isPointerType(c~type)
+::method collectChildren private
+  use strict arg row,out,seen
+  c=row[1]; name=row[2]; frame=row[3]; d=row[4]
+  out~append(row)
+  v=c~value
+  if v~isA(.CArray) then do i=1 to v~cells~items
+    child=v~cells[i]
+    if child~alive & \seen~hasIndex(child~label) then do
+      seen[child~label]=1
+      self~collectChildren(.array~of(child,name||"["||(i-1)||"]",frame,d),out,seen)
+    end
+  end
+  else if v~isA(.CStruct) then do f over v~fields
+    child=v~member(f[2])
+    if child~alive & \seen~hasIndex(child~label) then do
+      seen[child~label]=1
+      self~collectChildren(.array~of(child,name||"."||f[2],frame,d),out,seen)
+    end
+  end
+::method liveCells private
+  expose activeScopes frameNames depth
+  out=.array~new; roots=.array~new; seen=.table~new
+  do d=depth to 0 by -1
+    if \activeScopes~hasIndex(d) then iterate
+    f="global"
+    if frameNames~hasIndex(d) then f=frameNames[d]
+    activeScopes[d]~collectLocals(roots,seen,f,d)
+  end
+  do row over roots
+    self~collectChildren(row,out,seen)
+  end
+  return out
+::method variables
+  /* Detached snapshot rows: label, name, frame, depth, type, display, writer, editable. */
+  out=.array~new
+  do row over self~liveCells
+    c=row[1]; f=row[3]; d=row[4]
+    if left(c~label,7)=="global:" then do; f="global"; d=0; end
+    out~append(.array~of(c~label,row[2],f,d,c~type,c~describe,c~lastWriter,self~editableCell(c)))
+  end
+  return out
+::method findLiveCell private
+  use strict arg label
+  do row over self~liveCells
+    if row[1]~label==label then return row[1]
+  end
+  return .nil
+::method editValue private
+  use strict arg c,value
+  numeric digits 40
+  if \self~editableCell(c) then raise syntax 93.900 additional("DEBUG_EDIT: cell is not editable")
+  t=c~type
+  if self~isPointerType(t) then do
+    if value=="NULL" | value=="0" then return 0
+    raise syntax 93.900 additional("DEBUG_EDIT: pointer edits accept NULL only")
+  end
+  if \datatype(value,"W") then raise syntax 93.900 additional("DEBUG_EDIT: exact integer required")
+  n=value+0; hi=.CNumbers~limit(t); lo=0
+  if \.CNumbers~unsigned(t) then lo=-hi-1
+  if n<lo | n>hi then raise syntax 93.900 additional("DEBUG_EDIT: integer out of target range")
+  return .CNumbers~convert(t,n)
+::method scheduleEdit
+  expose edits nextEditId steps currentKind currentDepth pauseAt lastLine auditEnabled
+  use strict arg label,value
+  if pauseAt\=steps | steps<1 | left(currentKind,5)\=="stmt:" then raise syntax 93.900 additional("DEBUG_EDIT: pause at a statement boundary")
+  if \auditEnabled then raise syntax 93.900 additional("DEBUG_EDIT: audit must be enabled")
+  c=self~findLiveCell(label)
+  if c==.nil then raise syntax 93.900 additional("DEBUG_EDIT: live cell label required")
+  v=self~editValue(c,value)
+  nextEditId+=1
+  edits~append(.array~of(nextEditId,steps,currentKind,currentDepth,lastLine,label,c~type,c~describe,c~lastWriter,value))
+  return nextEditId
+::method editPlan
+  expose edits
+  out=.array~new
+  do e over edits; out~append(e~copy); end
+  return out
+::method discardEdit
+  expose edits
+  use strict arg id
+  do i=1 to edits~items
+    if edits[i][1]==id then do; edits~delete(i); return 1; end
+  end
+  return 0
+::method clearEdits
+  expose edits
+  edits=.array~new
+::method applyEdits private
+  expose edits editEvents steps currentKind currentDepth lastLine writerContext auditEnabled
+  do e over edits
+    if e[2]\=steps then iterate
+    if \auditEnabled then raise syntax 93.900 additional("DEBUG_EDIT: audit must be enabled")
+    if e[3]\==currentKind | e[4]\=currentDepth | e[5]\=lastLine then raise syntax 93.900 additional("DEBUG_EDIT_STALE: boundary changed for edit" e[1])
+    c=self~findLiveCell(e[6])
+    if c==.nil then raise syntax 93.900 additional("DEBUG_EDIT_STALE: no live target for edit" e[1])
+    if c~type\==e[7] | c~describe\==e[8] | c~lastWriter\=e[9] then raise syntax 93.900 additional("DEBUG_EDIT_STALE: target state changed for edit" e[1])
+    v=self~editValue(c,e[10])
+    prior=writerContext; writerContext="debugger:edit#"||e[1]
+    c~assign(v)
+    writerContext=prior
+    editEvents~append(.array~of(e[1],steps,e[6],e[8],c~describe,c~lastWriter,e[9]))
+  end
+::method liveAllocations
+  expose heapRegions
+  out=.array~new
+  do ar over heapRegions
+    if ar~alive then out~append(.array~of(ar~label,ar~cells~items,ar~lifetimeWriter))
+  end
+  return out
+::method faultCoordinates
+  expose calls allocationCalls
+  out=.array~new
+  do r over calls
+    out~append(.array~of("dummy",r[1],r[2],r[3],r[7],r[8],r[10]))
+  end
+  do r over allocationCalls
+    if r[5]=="attempt" then out~append(.array~of("allocation",r[1],r[2],r[3],r[6],r[7],r[8]))
+  end
+  return out
+::method allocationPolicy
+  expose allocationFailures
+  return allocationFailures~copy
+::method restoreAllocationPolicy
+  expose allocationFailures
+  use strict arg plan
+  allocationFailures=plan~copy
+/* Source-level fault plans are detached, serializable scenario coordinates.
+   Exact source line and caller invocation prevent retargeting another call. */
+::attribute faultHits get
+::method faultCaller private
+  expose frameNames depth
+  if frameNames~hasIndex(depth) then return frameNames[depth]
+  return "<initialization>"
+::method copyFaultRow private
+  use strict arg f
+  out=f~copy
+  writes=.array~new
+  do w over f[8]; writes~append(w~copy); end
+  out[8]=writes
+  return out
+::method faultPlan
+  expose faultPlan
+  out=.array~new
+  do f over faultPlan; out~append(self~copyFaultRow(f)); end
+  return out
+::method setFaultPlan
+  expose faultPlan
+  use strict arg plan
+  faultPlan=self~validateFaultPlan(plan)
+::method validateFaultPlan
+  expose dummies
+  use strict arg plan
+  if \plan~isA(.array) then raise syntax 93.900 additional("EXPLORE: expected fault plan array")
+  if plan~items>100 then raise syntax 93.900 additional("EXPLORE: plan budget")
+  out=.array~new; seen=.table~new
+  do f over plan
+    if \f~isA(.array) then raise syntax 93.900 additional("EXPLORE: invalid fault row")
+    if f~items\=9 then raise syntax 93.900 additional("EXPLORE: invalid fault row size")
+    do i=1 to 7
+      if \f[i]~isA(.string) then raise syntax 93.900 additional("EXPLORE: scalar fault coordinate required")
+    end
+    if \f[9]~isA(.string) then raise syntax 93.900 additional("EXPLORE: call site required")
+    if \datatype(f[3],"W") | \datatype(f[4],"W") | \datatype(f[9],"W") then raise syntax 93.900 additional("EXPLORE: invalid ordinal or line")
+    if f[3]<1 | f[4]<0 | f[9]<0 | f[5]=="" | f[6]=="" then raise syntax 93.900 additional("EXPLORE: invalid fault coordinate")
+    if \f[8]~isA(.array) then raise syntax 93.900 additional("EXPLORE: expected output writes array")
+    if f[8]~items>100 then raise syntax 93.900 additional("EXPLORE: output write budget")
+    select
+      when f[1]=="dummy" then do
+        if \dummies~hasIndex(f[2]) then raise syntax 93.900 additional("EXPLORE: unregistered dummy" f[2])
+        if f[7]\=="FAIL" & \datatype(f[7],"W") then raise syntax 93.900 additional("EXPLORE: integer or FAIL result required")
+        if f[7]=="FAIL" & f[8]~items>0 then raise syntax 93.900 additional("EXPLORE: hard failure cannot write outputs")
+        do w over f[8]
+          if \w~isA(.array) then raise syntax 93.900 additional("EXPLORE: invalid output write")
+          if w~items\=2 then raise syntax 93.900 additional("EXPLORE: invalid output write")
+          if \w[1]~isA(.string) | \w[2]~isA(.string) then raise syntax 93.900 additional("EXPLORE: scalar output write required")
+          if \datatype(w[1],"W") | \datatype(w[2],"W") then raise syntax 93.900 additional("EXPLORE: output write must be integer")
+          if w[1]<1 | w[1]>dummies[f[2]][1] then raise syntax 93.900 additional("EXPLORE: invalid output argument")
+        end
+      end
+      when f[1]=="allocation" then do
+        if wordpos(f[2],"malloc calloc realloc")==0 | f[7]\=0 | f[8]~items>0 then raise syntax 93.900 additional("EXPLORE: invalid allocation fault")
+      end
+      otherwise raise syntax 93.900 additional("EXPLORE: unknown fault kind")
+    end
+    key=f[1]||":"||f[2]||"#"||f[3]
+    if seen~hasIndex(key) then raise syntax 93.900 additional("EXPLORE: duplicate fault coordinate" key)
+    seen[key]=1
+    out~append(self~copyFaultRow(f))
+  end
+  return out
+::method matchFault private
+  expose faultPlan lastLine currentCallSite
+  use strict arg kind,name,ordinal
+  caller=self~faultCaller
+  do f over faultPlan
+    if f[1]==kind & f[2]==name & f[3]=ordinal then do
+      if f[4]=lastLine & f[5]==caller & f[9]=currentCallSite then return f
+      return .nil
+    end
+  end
+  return .nil
+::method markFault private
+  expose faultHits steps
+  use strict arg f
+  event=self~record("INJECT",f[2]||"#"||f[3],"baseline",f[6])
+  faultHits~append(.array~of(f[1],f[2],f[3],steps,f[4],f[5],f[6],event,f[9]))
+::method init
+  expose journalTracing recordedJournal journalLimit lastLine currentCallSite faultPlan faultHits stepLimit pauseAt faultAt tracing dummies headers input auditEnabled auditLimit cellLimit failOnLeak sinks allocationFailures edits nextEditId editEvents currentKind currentDepth variableTracing variableTrace variableTraceLimit variableTraceRows activeScopes frameNames depth heapRegions allocationCalls auditEvents trace steps snapshot output
+  journalTracing=0; journalLimit=250000; recordedJournal=.nil
+  faultPlan=.array~new; faultHits=.array~new; lastLine=0; currentCallSite=0
+  edits=.array~new; nextEditId=0; editEvents=.array~new; currentKind=""; currentDepth=0
+  variableTracing=0; variableTrace=.array~new; variableTraceLimit=100000; variableTraceRows=0
+  activeScopes=.table~new; frameNames=.table~new; depth=0; heapRegions=.array~new
+  allocationCalls=.array~new; auditEvents=.array~new; trace=.array~new; steps=0; snapshot=""; output=""
+  stepLimit=100000; pauseAt=0; faultAt=0; tracing=0
+  auditEnabled=1; auditLimit=200000; cellLimit=100000; failOnLeak=0
+  dummies=.table~new; headers=.table~new; input=""; sinks=.table~new; allocationFailures=.table~new
+  headers["stdio.h"]="/* modeled puts/putchar/getchar/printf */"
+  headers["string.h"]="/* modeled strlen/strcmp/memcpy/memmove/memset/strcpy/strcat */"
+  headers["stdlib.h"]="/* modeled malloc/calloc/realloc/free */"
+::method registerHeader
+  expose headers
+  use strict arg name,source
+  headers[name]=source
+::method registerDummy
+  expose dummies
+  use strict arg name,arity,sequence
+  if \sequence~isA(.array) then sequence=.array~of(sequence)
+  if sequence~items=0 then raise syntax 93.900 additional("DUMMY: empty sequence")
+  dummies[name]=.array~of(arity,sequence)
+::method run
+  expose journalTracing recordedJournal journalLimit auditEnabled faultHits currentCallSite funcs structs steps depth trace snapshot calls counts frameSerial scopeSerial activeScopes headers globalScope staticCells constants lastLine output inputPos strings auditEvents frameNames writerContext objectSerial heapRegions heapLeaks cellCount failOnLeak pointerTokens allocationCounts allocationCalls editEvents currentKind currentDepth edits variableTrace variableTraceRows
+  use strict arg source
+  recordedJournal=.nil
+  if journalTracing then do
+    if \auditEnabled then raise syntax 93.900 additional("JOURNAL: audit must be enabled")
+    recordedJournal=.CRecordedJournal~new(journalLimit)
+  end
+  faultHits=.array~new; currentCallSite=0
+  steps=0; depth=0; frameSerial=0; scopeSerial=0; lastLine=0
+  editEvents=.array~new; currentKind=""; currentDepth=0
+  variableTrace=.array~new; variableTraceRows=0
+  output=""; inputPos=1; strings=.table~new
+  auditEvents=.array~new; frameNames=.table~new; writerContext=""; objectSerial=0; heapRegions=.array~new; heapLeaks=.array~new; cellCount=0; pointerTokens=.table~new
+  trace=.array~new; snapshot=""; calls=.array~new; counts=.table~new; activeScopes=.table~new; allocationCounts=.table~new; allocationCalls=.array~new
+  parser=.CParser~new(.CLexer~scan(source,headers))
+  funcs=parser~program; structs=parser~structs; constants=parser~constants
+  globalScope=.CScope~new(.nil,"global",self); staticCells=.table~new
+  do decl over parser~globals
+    self~exec(decl,globalScope)
+  end
+  v=self~invoke("main",.array~new)
+  do e over edits
+    if e[2]>steps then raise syntax 93.900 additional("DEBUG_EDIT_STALE: edit boundary no longer reached" e[1])
+  end
+  do ar over heapRegions
+    if ar~alive then do
+      heapLeaks~append(.array~of(ar~label,ar~cells~items,ar~lifetimeWriter))
+      self~record("LEAK",ar~label,ar~cells~items,"live at program exit",ar~lifetimeWriter)
+    end
+  end
+  if failOnLeak & heapLeaks~items>0 then raise syntax 93.900 additional("SEC_LEAK: live heap allocations at exit")
+  if v~isA(.CInteger) then return v~value
+  return v
+::method tick
+  expose recordedJournal auditEvents output calls allocationCalls faultHits editEvents steps stepLimit pauseAt faultAt tracing trace snapshot depth activeScopes lastLine currentKind currentDepth edits variableTracing variableTrace variableTraceLimit variableTraceRows
+  use strict arg kind="call",sc=.nil,line=0
+  steps+=1
+  if line>0 then lastLine=line
+  if sc\==.nil then activeScopes[depth]=sc
+  currentKind=kind; currentDepth=depth
+  if edits~items>0 then self~applyEdits
+  if variableTracing | recordedJournal\==.nil then vars=self~variables
+  if recordedJournal\==.nil then recordedJournal~record(steps,depth,kind,lastLine,vars,auditEvents,length(output),calls~items,allocationCalls~items,faultHits~items,editEvents~items)
+  if variableTracing then do
+    variableTraceRows+=vars~items+1
+    if variableTraceRows>variableTraceLimit then raise syntax 93.900 additional("LIMIT_TRACE: structured variable recording budget")
+    variableTrace~append(.array~of(steps,depth,kind,lastLine,vars))
+  end
+  if tracing | steps=pauseAt | steps=faultAt then do
+    snapshot=""
+    do j=0 to depth
+      if activeScopes~hasIndex(j) then snapshot=snapshot||activeScopes[j]~describe
+    end
+    if tracing then trace~append(.array~of(steps,depth,kind,line,snapshot))
+  end
+  if steps=pauseAt then raise syntax 93.900 additional("PAUSE: before step" steps)
+  if steps=faultAt then raise syntax 93.900 additional("INJECTED: before step" steps)
+  if steps>stepLimit then raise syntax 93.900 additional("LIMIT_STEPS: execution budget exhausted")
+::method scope
+  expose scopeSerial
+  use strict arg parent
+  scopeSerial+=1
+  return .CScope~new(parent,"scope"||scopeSerial,self)
+::method integer
+  use strict arg v
+  numeric digits 30
+  return .CNumbers~raw(v)
+::method truth
+  use strict arg v
+  if v~isA(.CPointer) then return v~nonnull
+  return .CNumbers~raw(v) \= 0
+::method functionAddress
+  expose funcs
+  use strict arg name
+  f=funcs[name]
+  sig="fn:"||f[1]||"("; sep=""
+  do param over f[2]
+    sig=sig||sep||param[1]; sep=","
+  end
+  return .CFunctionPointer~new(name,sig||")")
+::method invokePointer
+  use strict arg fp,args,calleeEvent=0,site=0
+  if \fp~isA(.CPointer) then raise syntax 93.900 additional("TYPE: call requires function pointer")
+  if \fp~nonnull then do
+    self~record("FAULT","<indirect-call>","NULL","UB_NULL_CALL: null function pointer",calleeEvent)
+    raise syntax 93.900 additional("UB_NULL_CALL: null function pointer")
+  end
+  if \fp~isA(.CFunctionPointer) then raise syntax 93.900 additional("TYPE: attempted call through object pointer")
+  if fp~view\==fp~actual then do
+    self~record("FAULT",fp~describe,fp~actual,"UB_CALL_TYPE: incompatible function signature",calleeEvent)
+    raise syntax 93.900 additional("UB_CALL_TYPE: incompatible function signature")
+  end
+  self~record("CALL",fp~describe,fp~view,"indirect",calleeEvent)
+  return self~invoke(fp~name,args,site)
+::method invoke
+  expose funcs depth dummies calls counts steps frameSerial activeScopes globalScope frameNames writerContext lastLine currentCallSite
+  use strict arg n,args,site=0
+  currentCallSite=site
+  self~tick("call:"||n)
+  self~checkSinks(n,args)
+  if dummies~hasIndex(n) then do
+    d=dummies[n]
+    if d[1]\=args~items then raise syntax 93.900 additional("TYPE: dummy arity" n)
+    if funcs~hasIndex(n) then do
+      if funcs[n][2]~items\=args~items then raise syntax 93.900 additional("TYPE: declared arity" n)
+    end
+    ordinal=1
+    if counts~hasIndex(n) then ordinal=counts[n]+1
+    counts[n]=ordinal
+    seq=d[2]; idx=min(ordinal,seq~items); outcome=seq[idx]
+    shown=.array~new
+    do a over args
+      if a~isA(.CPointer) | a~isA(.CStruct) | a~isA(.CInteger) then shown~append(a~describe)
+      else shown~append(a)
+    end
+    writes=.array~new
+    if outcome~isA(.CDummyResult) then do
+      writes=outcome~writes
+      outcome=outcome~value
+    end
+    f=self~matchFault("dummy",n,ordinal)
+    variant=""
+    if f\==.nil then do
+      outcome=f[7]; writes=f[8]; variant=f[6]
+      self~markFault(f)
+    end
+    calls~append(.array~of(n,ordinal,steps,shown,outcome,writes,lastLine,self~faultCaller,variant,site))
+    if outcome=="FAIL" then raise syntax 93.900 additional("DUMMY_FAIL: "||n||" #"||ordinal)
+    writerContext="dummy:"||n||"#"||ordinal
+    do w over writes
+      if w[1]<1 | w[1]>args~items then raise syntax 93.900 additional("DUMMY: invalid output argument index")
+      ptr=args[w[1]]
+      if \ptr~isA(.CPointer) then raise syntax 93.900 additional("DUMMY: output argument is not a pointer")
+      ptr~deref~assign(w[2])
+    end
+    writerContext=""
+    if funcs~hasIndex(n) then do
+      if funcs[n][1]=="void" then return .nil
+      return .CCell~new(funcs[n][1])~assign(outcome)
+    end
+    return self~integer(outcome)
+  end
+  if \funcs~hasIndex(n) then do
+    if n=="gets" then raise syntax 93.900 additional("SEC_UNBOUNDED_INPUT: gets removed from C11")
+    if n=="system" | n=="popen" then raise syntax 93.900 additional("SEC_UNREGISTERED: external command execution requires a registered dummy")
+    if n=="scanf" then do
+      if args~items>0 then do
+        fmt=self~readString(args[1])
+        if pos("%s",fmt)>0 | pos("%[",fmt)>0 then raise syntax 93.900 additional("SEC_UNBOUNDED_INPUT: scanf conversion has no field width")
+      end
+      raise syntax 93.900 additional("API_UNSUPPORTED: scanf subset not implemented")
+    end
+    if wordpos(n,"puts putchar getchar printf strlen strcmp malloc calloc realloc free memcpy memmove memset strcpy strcat")>0 then do
+      writerContext="builtin:"||n
+      v=self~builtin(n,args)
+      writerContext=""
+      return v
+    end
+  end
+  depth+=1
+  if depth>128 then raise syntax 93.900 additional("LIMIT_DEPTH: recursion budget exhausted")
+  if \funcs~hasIndex(n) then raise syntax 93.900 additional("LINK: undefined function" n)
+  f=funcs[n]; p=f[2]
+  if f[3]==.nil then raise syntax 93.900 additional("LINK: undefined function" n)
+  if p~items \= args~items then raise syntax 93.900 additional("TYPE: wrong arity" n)
+  frameSerial+=1
+  frameNames[depth]=n||"#"||frameSerial
+  sc=.CScope~new(globalScope,n||"#"||frameSerial,self)
+  do i=1 to p~items
+    sc~define(p[i][2],p[i][1])~assign(args[i])
+  end
+  rr=self~exec(f[3],sc)
+  sc~close
+  activeScopes~remove(depth); frameNames~remove(depth)
+  depth-=1
+  if rr==.nil then do
+    if n="main" then return 0
+    if f[1]="void" then return .nil
+    raise syntax 93.900 additional("UB_RETURN: missing return" n)
+  end
+  if rr[1]\=="return" then raise syntax 93.900 additional("PARSE: loop control outside loop")
+  if f[1]="void" then do
+    if rr[2]\==.nil then raise syntax 93.900 additional("TYPE: void return with value")
+    return .nil
+  end
+  if rr[2]==.nil then raise syntax 93.900 additional("TYPE: return value required")
+  return .CCell~new(f[1])~assign(rr[2])
+::method exec
+  expose structs staticCells
+  use strict arg node,sc
+  line=0
+  if node[node~items]~isA(.string) then do
+    if datatype(node[node~items],"W") then line=node[node~items]
+  end
+  self~tick("stmt:"||node[1],sc,line)
+  select
+    when node[1]="block" then do
+      inner=self~scope(sc)
+      do st over node[2]
+        r=self~exec(st,inner)
+        if r \== .nil then do
+          inner~close
+          return r
+        end
+      end
+      inner~close
+    end
+    when node[1]=="decls" then do
+      do decl over node[2]
+        self~exec(decl,sc)
+      end
+    end
+    when node[1]="decl" then do
+      t=node[2]
+      if node[5]\==.nil then t="array"
+      storage=node[6]
+      if storage=="static" then do
+        if staticCells~hasIndex(node[7]) then do
+          sc~bind(node[3],staticCells[node[7]])
+          return .nil
+        end
+        cell=.CCell~new(t,self); cell~label="static"||node[7]||":"||node[3]
+        staticCells[node[7]]=cell; sc~bind(node[3],cell)
+      end
+      else cell=sc~define(node[3],t)
+      if t="array" then do
+        sz=self~integer(self~eval(node[5],sc))
+        if sz<=0 | sz>10000 then raise syntax 93.900 additional("LIMIT_ARRAY: invalid or excessive size")
+        cell~materialize(.CArray~new(sz,cell~label,node[2],structs,self))
+        if node[4]\==.nil then do
+          self~initializeArray(cell~value,node[4],sc)
+        end
+        else if storage\="auto" then cell~zero
+      end
+      else do
+        if left(t,7)=="struct:" then cell~materialize(.CStruct~new(t,structs[substr(t,8)],structs,cell~label,self))
+        if node[4]\==.nil then cell~assign(self~eval(node[4],sc))
+        else if storage\="auto" then cell~zero
+      end
+      if node[8] then cell~isConst=1
+    end
+    when node[1]="return" then do
+      if node[2]==.nil then return .array~of("return",.nil)
+      v=self~eval(node[2],sc)
+      if v~isA(.CStruct) then v=v~cloneValue
+      return .array~of("return",v)
+    end
+    when node[1]="if" then do
+      if self~truth(self~eval(node[2],sc)) then return self~exec(node[3],sc)
+      return self~exec(node[4],sc)
+    end
+    when node[1]=="switch" then do
+      v=self~integer(self~eval(node[2],sc))
+      cases=node[3]; start=0; otherwiseIdx=0
+      do j=1 to cases~items
+        if cases[j][1]==.nil then otherwiseIdx=j
+        else if cases[j][1]=v then start=j
+      end
+      if start=0 then start=otherwiseIdx
+      if start>0 then do
+        inner=self~scope(sc)
+        do j=start to cases~items
+          do st over cases[j][2]
+            r=self~exec(st,inner)
+            if r\==.nil then do
+              inner~close
+              if r[1]=="break" then return .nil
+              return r
+            end
+          end
+        end
+        inner~close
+      end
+    end
+    when node[1]="break" | node[1]="continue" then return .array~of(node[1])
+    when node[1]="while" | node[1]="do" then do
+      first=1
+      do forever
+        if node[1]="while" | \first then do
+          if \self~truth(self~eval(node[2],sc)) then leave
+        end
+        first=0
+        r=self~exec(node[3],sc)
+        if r\==.nil then do
+          if r[1]="break" then leave
+          if r[1]\="continue" then return r
+        end
+      end
+    end
+    when node[1]="for" then do
+      inner=self~scope(sc)
+      self~exec(node[2],inner)
+      do while self~truth(self~eval(node[3],inner))
+        r=self~exec(node[5],inner)
+        if r\==.nil then do
+          if r[1]="break" then leave
+          if r[1]\="continue" then do
+            inner~close
+            return r
+          end
+        end
+        if node[4]\==.nil then self~eval(node[4],inner)
+      end
+      inner~close
+    end
+    when node[1]="expr" then self~eval(node[2],sc)
+    when node[1]="empty" then nop
+    otherwise raise syntax 93.900 additional("INTERNAL: unknown statement")
+  end
+  return .nil
+::method initializeArray
+  use strict arg ar,initializers,sc
+  if initializers~items>ar~cells~items then raise syntax 93.900 additional("DECL: too many initializers")
+  do i=1 to ar~cells~items
+    c=ar~at(i-1)
+    if i>initializers~items then c~zero
+    else do
+      init=initializers[i]
+      if c~value~isA(.CArray) then do
+        if init[1]\=="initlist" then raise syntax 93.900 additional("TYPE: nested array requires explicit initializer braces")
+        self~initializeArray(c~value,init[2],sc)
+      end
+      else do
+        if init[1]=="initlist" then raise syntax 93.900 additional("TYPE: scalar brace initializer unsupported")
+        c~assign(self~eval(init,sc))
+      end
+    end
+  end
+::method lvalue
+  use strict arg node,sc
+  if node[1]="var" then return sc~lookup(node[2])
+  if node[1]="index" then do
+    p=self~eval(node[2],sc); i=self~integer(self~eval(node[3],sc))
+    if \p~isA(.CPointer) then raise syntax 93.900 additional("TYPE: array or pointer required")
+    return p~shift(i)~deref
+  end
+  if node[1]="member" then do
+    obj=self~eval(node[2],sc)
+    if \obj~isA(.CStruct) then raise syntax 93.900 additional("TYPE: struct required")
+    return obj~member(node[3])
+  end
+  if node[1]="unary" then do
+    if node[2]="*" then do
+      p=self~eval(node[3],sc)
+      if \p~isA(.CPointer) then raise syntax 93.900 additional("TYPE: dereference requires pointer")
+      return p~deref
+    end
+  end
+  raise syntax 93.900 additional("TYPE: lvalue required")
+/* Type-only expression inspection: never evaluate, tick, read a cell,
+   invoke a dummy, or modify storage in an unselected operand. */
+::method pointerType
+  use strict arg t
+  if t=="int" then return "ptr"
+  return "ptr:"||t
+::method pointee
+  use strict arg t
+  if t=="ptr" then return "int"
+  if left(t,4)=="ptr:" then return substr(t,5)
+  raise syntax 93.900 additional("TYPE: pointer type required")
+::method isPointerType
+  use strict arg t
+  return t=="ptr" | left(t,4)=="ptr:"
+::method isIntegerType
+  use strict arg t
+  return wordpos(t,"char schar uchar short ushort int uint long ulong llong ullong")>0
+::method decayType
+  use strict arg t
+  if left(t,6)=="array:" then do
+    parse var t "array:" extent ":" element
+    return self~pointerType(element)
+  end
+  if left(t,3)=="fn:" then return self~pointerType(t)
+  return t
+::method callType
+  use strict arg t
+  t=self~pointee(t)
+  if left(t,3)\=="fn:" then raise syntax 93.900 additional("TYPE: call requires a function pointer")
+  depth=0
+  do i=length(t) to 4 by -1
+    ch=substr(t,i,1)
+    if ch==")" then depth+=1
+    if ch=="(" then do
+      depth-=1
+      if depth=0 then return substr(t,4,i-4)
+    end
+  end
+  raise syntax 93.900 additional("TYPE: invalid function signature")
+::method builtinReturnType
+  expose funcs dummies
+  use strict arg n
+  if funcs~hasIndex(n) then return funcs[n][1]
+  if wordpos(n,"malloc calloc realloc memcpy memmove memset")>0 then return "ptr:void"
+  if wordpos(n,"strcpy strcat gets")>0 then return "ptr:char"
+  if n=="strlen" then return "ulong"
+  if n=="free" then return "void"
+  if wordpos(n,"printf puts getchar putchar strcmp scanf system")>0 | dummies~hasIndex(n) then return "int"
+  raise syntax 93.900 additional("TYPE: no declared result type for" n)
+::method expressionType
+  expose constants funcs structs
+  use strict arg node,sc,decay=1
+  select
+    when node[1]=="num" then t=.CNumbers~type(.CNumbers~literal(node[2]))
+    when node[1]=="string" then t="array:"||(length(node[2])+1)||":char"
+    when node[1]=="cast" then t=node[2]
+    when wordpos(node[1],"sizeofType sizeofVar sizeofExpr")>0 then t="ulong"
+    when node[1]=="var" then do
+      n=node[2]
+      if sc~has(n) then do
+        c=sc~lookup(n); t=c~type
+        if t=="array" then do
+          ar=c~value; t="array:"||ar~cells~items||":"||ar~elementType
+        end
+      end
+      else if constants~hasIndex(n) then t="int"
+      else if funcs~hasIndex(n) then t=self~functionAddress(n)~view
+      else raise syntax 93.900 additional("NAME: undeclared" n)
+    end
+    when node[1]=="index" then do
+      a=self~expressionType(node[2],sc); b=self~expressionType(node[3],sc)
+      if self~isPointerType(a) then t=self~pointee(a)
+      else if self~isPointerType(b) then t=self~pointee(b)
+      else raise syntax 93.900 additional("TYPE: array or pointer required")
+    end
+    when node[1]=="member" then do
+      a=self~expressionType(node[2],sc,0)
+      if left(a,7)\=="struct:" then raise syntax 93.900 additional("TYPE: struct required")
+      fields=structs[substr(a,8)]; t=""
+      do field over fields
+        if field[2]==node[3] then do
+          t=field[1]; leave
+        end
+      end
+      if t=="" then raise syntax 93.900 additional("NAME: absent member" node[3])
+    end
+    when node[1]=="comma" then t=self~expressionType(node[3],sc)
+    when node[1]=="ternary" then t=self~conditionalType(node[3],node[4],sc)
+    when node[1]=="post" then t=self~expressionType(node[3],sc)
+    when node[1]=="call" then do
+      if sc~has(node[2]) then t=self~callType(self~expressionType(.array~of("var",node[2]),sc))
+      else t=self~builtinReturnType(node[2])
+    end
+    when node[1]=="indirect" then t=self~callType(self~expressionType(node[2],sc))
+    when node[1]=="unary" then do
+      op=node[2]
+      if op=="&" then t=self~pointerType(self~expressionType(node[3],sc,0))
+      else if op=="*" then t=self~pointee(self~expressionType(node[3],sc))
+      else if op=="!" then t="int"
+      else do
+        t=self~expressionType(node[3],sc)
+        if wordpos(op,"+ - ~")>0 then t=.CNumbers~promoteType(t)
+      end
+    end
+    when node[1]=="binary" then do
+      op=node[2]
+      if wordpos(op,"== != < > <= >= && ||")>0 then t="int"
+      else if wordpos(op,"= += -= *= /= %= <<= >>= &= |= ^=")>0 then t=self~expressionType(node[3],sc,0)
+      else do
+        a=self~expressionType(node[3],sc); b=self~expressionType(node[4],sc)
+        if op=="-" & self~isPointerType(a) & self~isPointerType(b) then t="long"
+        else if wordpos(op,"+ -")>0 & self~isPointerType(a) then t=a
+        else if op=="+" & self~isPointerType(b) then t=b
+        else if op=="<<" | op==">>" then t=.CNumbers~promoteType(a)
+        else t=.CNumbers~commonTypes(a,b)
+      end
+    end
+    otherwise raise syntax 93.900 additional("TYPE: unsupported expression type" node[1])
+  end
+  if decay then return self~decayType(t)
+  return t
+::method constInt
+  expose constants
+  use strict arg node,sc
+  signal on syntax name unknown
+  select
+    when node[1]=="num" then return .CNumbers~literal(node[2])
+    when node[1]=="var" then do
+      if \sc~has(node[2]) & constants~hasIndex(node[2]) then return constants[node[2]]
+    end
+    when node[1]=="cast" then do
+      if self~isIntegerType(node[2]) then do
+        v=self~constInt(node[3],sc)
+        if v\==.nil then return .CNumbers~convert(node[2],v)
+      end
+    end
+    when node[1]=="unary" then do
+      if wordpos(node[2],"+ - ~ !")>0 then do
+        v=self~constInt(node[3],sc)
+        if v\==.nil then do
+          if node[2]=="!" then return .CNumbers~raw(v)==0
+          return .CNumbers~unary(node[2],v)
+        end
+      end
+    end
+    when node[1]=="binary" then do
+      if wordpos(node[2],"+ - * / % << >> & | ^ == != < > <= >=")>0 then do
+        a=self~constInt(node[3],sc); b=self~constInt(node[4],sc)
+        if a\==.nil & b\==.nil then return .CNumbers~binary(node[2],a,b)
+      end
+    end
+    otherwise nop
+  end
+unknown:
+  return .nil
+::method isNullConstant
+  use strict arg node,sc
+  v=self~constInt(node,sc)
+  if v==.nil then return 0
+  return .CNumbers~raw(v)==0
+::method conditionalType
+  use strict arg yes,no,sc
+  a=self~expressionType(yes,sc); b=self~expressionType(no,sc)
+  if self~isIntegerType(a) & self~isIntegerType(b) then return .CNumbers~commonTypes(a,b)
+  if a==b & (self~isPointerType(a) | left(a,7)=="struct:" | a=="void") then return a
+  if self~isPointerType(a) & self~isIntegerType(b) then do
+    if self~isNullConstant(no,sc) then return a
+  end
+  if self~isPointerType(b) & self~isIntegerType(a) then do
+    if self~isNullConstant(yes,sc) then return b
+  end
+  if self~isPointerType(a) & self~isPointerType(b) then do
+    if a=="ptr:void" & left(self~pointee(b),3)\=="fn:" then return a
+    if b=="ptr:void" & left(self~pointee(a),3)\=="fn:" then return b
+  end
+  raise syntax 93.900 additional("TYPE: incompatible conditional operand types" a b)
+::method eval
+  expose constants auditEvents funcs
+  use strict arg node,sc
+  numeric digits 30
+  line=0
+  if node[node~items]~isA(.string) then do
+    if datatype(node[node~items],"W") then line=node[node~items]
+  end
+  self~tick("expr:"||node[1],sc,line)
+  select
+    when node[1]="string" then return self~stringLiteral(node[2])
+    when node[1]="num" then return .CNumbers~literal(node[2])
+    when node[1]=="cast" then return .CCell~new(node[2])~assign(self~eval(node[3],sc),1)
+    when node[1]=="sizeofType" then return .CNumbers~convert("ulong",self~layout(node[2])[1])
+    when node[1]=="sizeofExpr" then do
+      typ=self~expressionType(node[2],sc,0)
+      return .CNumbers~convert("ulong",self~layout(typ)[1])
+    end
+    when node[1]=="sizeofVar" then do
+      cell=sc~lookup(node[2])
+      if cell~type=="array" then do
+        ar=cell~read
+        return .CNumbers~convert("ulong",ar~cells~items*self~layout(ar~elementType)[1])
+      end
+      return .CNumbers~convert("ulong",self~layout(cell~type)[1])
+    end
+    when node[1]="var" | node[1]="index" | node[1]="member" then do
+      if node[1]=="var" then do
+        if \sc~has(node[2]) then do
+          if constants~hasIndex(node[2]) then return constants[node[2]]
+          if funcs~hasIndex(node[2]) then return self~functionAddress(node[2])
+        end
+      end
+      v=self~lvalue(node,sc)~read
+      if v~isA(.CHeapArray) then return v~decay
+      if v~isA(.CArray) then return .CPointer~new(.nil,v,0)
+      return v
+    end
+    when node[1]=="comma" then do
+      self~eval(node[2],sc)
+      return self~eval(node[3],sc)
+    end
+    when node[1]="ternary" then do
+      typ=self~conditionalType(node[3],node[4],sc)
+      if self~truth(self~eval(node[2],sc)) then v=self~eval(node[3],sc)
+      else v=self~eval(node[4],sc)
+      if self~isIntegerType(typ) then return .CNumbers~convert(typ,v)
+      if self~isPointerType(typ) then return .CCell~new(typ)~assign(v)
+      return v
+    end
+    when node[1]="post" then do
+      c=self~lvalue(node[3],sc); old=c~read
+      delta=1
+      if node[2]="--" then delta=-1
+      self~markLine(line)
+      c~assign(self~binary("+",old,delta))
+      return old
+    end
+    when node[1]=="call" | node[1]=="indirect" then do
+      a=.array~new; start=auditEvents~items+1
+      fp=.nil; indirect=0; calleeEvent=0
+      if node[1]=="indirect" then do
+        indirect=1; fp=self~eval(node[2],sc)
+      end
+      else if sc~has(node[2]) then do
+        indirect=1; fp=sc~lookup(node[2])~read
+      end
+      if indirect & fp~isA(.CPointer) & auditEvents~items>=start then do
+        last=auditEvents[auditEvents~items]
+        if last[3]=="READ" & last[8]==fp~describe then calleeEvent=last[1]
+      end
+      do e over node[3]
+        mid=auditEvents~items
+        a~append(self~eval(e,sc))
+        self~checkEffects(start,mid,auditEvents~items)
+      end
+      self~markLine(line)
+      if indirect then return self~invokePointer(fp,a,calleeEvent,node[4])
+      return self~invoke(node[2],a,node[4])
+    end
+    when node[1]="unary" then do
+      op=node[2]
+      if op="&" then do
+        if node[3][1]=="var" then do
+          n=node[3][2]
+          if \sc~has(n) & funcs~hasIndex(n) then return self~functionAddress(n)
+        end
+        if node[3][1]=="unary" & node[3][2]=="*" then return self~eval(node[3][3],sc)
+        if node[3][1]=="index" then do
+          p=self~eval(node[3][2],sc)
+          if \p~isA(.CPointer) then raise syntax 93.900 additional("TYPE: array or pointer required")
+          return p~shift(self~integer(self~eval(node[3][3],sc)))
+        end
+        cell=self~lvalue(node[3],sc)
+        if cell~isA(.CCell) then do
+          if cell~isConst then raise syntax 93.900 additional("TYPE: address of const-qualified scalar not yet modeled")
+        end
+        if cell~type=="array" then raise syntax 93.900 additional("TYPE: pointer to whole array not supported")
+        return .CPointer~new(cell)
+      end
+      if op="++" | op="--" then do
+        c=self~lvalue(node[3],sc)
+        delta=1
+        if op="--" then delta=-1
+        self~markLine(line)
+        return c~assign(self~binary("+",c~read,delta))
+      end
+      if op="*" then do
+        fp=self~eval(node[3],sc)
+        if fp~isA(.CFunctionPointer) then return fp
+        if \fp~isA(.CPointer) then raise syntax 93.900 additional("TYPE: dereference requires pointer")
+        v=fp~deref~read
+        if v~isA(.CHeapArray) then return v~decay
+      if v~isA(.CArray) then return .CPointer~new(.nil,v,0)
+        return v
+      end
+      v=self~eval(node[3],sc)
+      if op="!" then return .CNumbers~mark(\self~truth(v),.CNumbers~taintOf(v))
+      return .CNumbers~unary(op,v)
+    end
+    when node[1]="binary" then do
+      op=node[2]
+      if op="=" then do
+        c=self~lvalue(node[3],sc); v=self~eval(node[4],sc)
+        self~markLine(line)
+        return c~assign(v)
+      end
+      if wordpos(op,"+= -= *= /= %= <<= >>= &= |= ^=")>0 then do
+        c=self~lvalue(node[3],sc)
+        a=c~read; b=self~eval(node[4],sc)
+        self~markLine(line)
+        return c~assign(self~binary(left(op,length(op)-1),a,b))
+      end
+      start=auditEvents~items+1
+      a=self~eval(node[3],sc)
+      mid=auditEvents~items
+      if op="&&" then do
+        if \self~truth(a) then return .CNumbers~mark(0,.CNumbers~taintOf(a))
+        b=self~eval(node[4],sc)
+        return .CNumbers~mark(self~truth(b),.CNumbers~joinTaint(.CNumbers~taintOf(a),.CNumbers~taintOf(b)))
+      end
+      if op="||" then do
+        if self~truth(a) then return .CNumbers~mark(1,.CNumbers~taintOf(a))
+        b=self~eval(node[4],sc)
+        return .CNumbers~mark(self~truth(b),.CNumbers~joinTaint(.CNumbers~taintOf(a),.CNumbers~taintOf(b)))
+      end
+      b=self~eval(node[4],sc)
+      self~markLine(line)
+      self~checkEffects(start,mid,auditEvents~items)
+      return self~binary(op,a,b)
+    end
+    otherwise raise syntax 93.900 additional("INTERNAL: unknown expression")
+  end
+::method binary
+  use strict arg op,a,b
+  numeric digits 30
+  if a~isA(.CPointer) | b~isA(.CPointer) then do
+    if op="+" then do
+      if a~isA(.CPointer) then return a~shift(self~integer(b))
+      return b~shift(self~integer(a))
+    end
+    if op="-" & a~isA(.CPointer) then do
+      if b~isA(.CPointer) then do
+        return a~difference(b)
+      end
+      return a~shift(-self~integer(b))
+    end
+    if wordpos(op,"< > <= >=")>0 & a~isA(.CPointer) & b~isA(.CPointer) then do
+      diff=.CNumbers~raw(a~difference(b))
+      select
+        when op=="<" then return diff<0
+        when op==">" then return diff>0
+        when op=="<=" then return diff<=0
+        otherwise return diff>=0
+      end
+    end
+    if op="==" | op="!=" then do
+      if \a~isA(.CPointer) then do
+        if .CNumbers~raw(a)\=0 then raise syntax 93.900 additional("TYPE: pointer comparison requires pointer or zero")
+        a=.CPointer~new(.nil)
+      end
+      if \b~isA(.CPointer) then do
+        if .CNumbers~raw(b)\=0 then raise syntax 93.900 additional("TYPE: pointer comparison requires pointer or zero")
+        b=.CPointer~new(.nil)
+      end
+      same=a~same(b)
+      if op="==" then return same
+      return \same
+    end
+    raise syntax 93.900 additional("TYPE: unsupported pointer operator" op)
+  end
+  return .CNumbers~binary(op,a,b)
+::method stringLiteral
+  expose strings structs
+  use strict arg text
+  if \strings~hasIndex(text) then do
+    ar=.CArray~new(length(text)+1,self~objectLabel("literal"),"char",structs,self)
+    do j=1 to length(text)+1
+      v=0
+      if j<=length(text) then v=c2d(substr(text,j,1))
+      c=ar~at(j-1); c~assign(v); c~readonly=1
+    end
+    strings[text]=ar
+  end
+  return .CPointer~new(.nil,strings[text],0)
+::method readString
+  use strict arg ptr
+  if \ptr~isA(.CPointer) then raise syntax 93.900 additional("TYPE: string pointer required")
+  if \ptr~nonnull then raise syntax 93.900 additional("UB_NULL: null string pointer")
+  if wordpos(ptr~elementType,"char schar uchar")=0 then raise syntax 93.900 additional("TYPE: character pointer required")
+  text=""
+  do j=0 to 10000
+    v=.CNumbers~raw(ptr~shift(j)~deref~read)
+    if v=0 then return text
+    if v<0 then v+=256
+    text=text||d2c(v)
+  end
+  raise syntax 93.900 additional("LIMIT_STRING: string length budget")
+::method allocate
+  expose structs heapRegions
+  use strict arg count,zero=0
+  if count<0 | count>10000 then raise syntax 93.900 additional("LIMIT_HEAP: allocation exceeds byte-region budget")
+  ar=.CHeap~new(count,self~objectLabel("heap"),structs,self)
+  heapRegions~append(ar)
+  if zero then do c over ar~cells
+    c~zero
+  end
+  return .CPointer~new(.nil,ar,0,"void")
+::method freePointer
+  use strict arg p
+  if \p~isA(.CPointer) then raise syntax 93.900 additional("UB_INVALID_FREE: pointer required")
+  if \p~nonnull then return
+  ar=p~region
+  if ar==.nil then raise syntax 93.900 additional("UB_INVALID_FREE: not a heap region")
+  if \ar~heap | p~offset\=0 then ar~fault(p~offset,"UB_INVALID_FREE: not allocation base")
+  if \ar~alive then ar~fault(p~offset,"UB_DOUBLE_FREE: allocation already freed")
+  ar~lifetimeWriter=self~record("FREE",ar~label,"live","expired",ar~lifetimeWriter)
+  ar~expire
+::method copyBytes
+  use strict arg dst,src,count,overlapAllowed
+  if count<0 | count>10000 then raise syntax 93.900 additional("LIMIT_COPY: byte-copy budget")
+  if \dst~isA(.CPointer) | \src~isA(.CPointer) then raise syntax 93.900 additional("TYPE: byte pointers required")
+  original=dst
+  dst=dst~asType("uchar"); src=src~asType("uchar")
+  if wordpos(dst~elementType,"char schar uchar")=0 | wordpos(src~elementType,"char schar uchar")=0 then raise syntax 93.900 additional("TYPE: byte regions required")
+  if count=0 then return original
+  if \overlapAllowed & dst~region\==.nil & dst~region==src~region then do
+    if dst~offset<src~offset+count & src~offset<dst~offset+count then dst~region~fault(dst~offset,"UB_OVERLAP: memcpy ranges overlap")
+  end
+  data=.array~new; targets=.array~new; metadata=.array~new; sourceKeys=.table~new
+  do i=0 to count-1
+    from=src~shift(i)~deref
+    data~append(from~readRepresentation)
+    sourceKeys[from~representationKey]=1
+    tag=""; part=.nil
+    if src~region\==.nil then do
+      if src~region~heap | src~region~isA(.CStackBytes) then do
+        tag=src~region~tagAt(src~offset+i); part=src~region~partAt(src~offset+i)
+      end
+    end
+    metadata~append(.array~of(tag,part))
+    c=dst~shift(i)~deref
+    if c~readonly then c~reject("UB_READONLY: copy to string literal")
+    targets~append(c)
+  end
+  if \overlapAllowed then do c over targets
+    if sourceKeys~hasIndex(c~representationKey) then c~reject("UB_OVERLAP: memcpy ranges overlap")
+  end
+  do i=1 to count
+    c=targets[i]
+    if c~isA(.CHeapCell) then c~region~transferByte(c~offset,data[i],metadata[i][1],metadata[i][2])
+    else if c~isA(.CStackByte) then c~transfer(data[i],metadata[i][2])
+    else c~transferRepresentation(data[i])
+  end
+  return original
+::method builtin
+  expose output input inputPos
+  use strict arg n,args
+  select
+    when n=="malloc" | n=="calloc" then do
+      if n=="malloc" then do
+        if args~items\=1 then raise syntax 93.900 additional("TYPE: malloc arity")
+        nbytes=.CNumbers~raw(.CNumbers~convert("ulong",args[1]))
+        if \self~allocationAttempt("malloc",nbytes) then return .CPointer~new(.nil,.nil,0,"void")
+        return self~allocate(nbytes)
+      end
+      if args~items\=2 then raise syntax 93.900 additional("TYPE: calloc arity")
+      numeric digits 40
+      count=.CNumbers~raw(.CNumbers~convert("ulong",args[1]))*.CNumbers~raw(.CNumbers~convert("ulong",args[2]))
+      if \self~allocationAttempt("calloc",count,count>2**64-1) then return .CPointer~new(.nil,.nil,0,"void")
+      return self~allocate(count,1)
+    end
+    when n=="free" then do
+      if args~items\=1 then raise syntax 93.900 additional("TYPE: free arity")
+      p=args[1]
+      if \p~isA(.CPointer) then p=.CCell~new("ptr:void")~assign(p)
+      self~freePointer(p); return .nil
+    end
+    when n=="realloc" then do
+      if args~items\=2 then raise syntax 93.900 additional("TYPE: realloc arity")
+      p=args[1]; count=.CNumbers~raw(.CNumbers~convert("ulong",args[2]))
+      if \p~isA(.CPointer) then p=.CCell~new("ptr:void")~assign(p)
+      if \p~nonnull then do
+        if \self~allocationAttempt("realloc",count) then return .CPointer~new(.nil,.nil,0,"void")
+        return self~allocate(count)
+      end
+      ar=p~region
+      if ar==.nil then raise syntax 93.900 additional("UB_INVALID_FREE: realloc nonheap pointer")
+      if \ar~heap | p~offset\=0 | \ar~alive then ar~fault(p~offset,"UB_INVALID_FREE: invalid realloc pointer")
+      if \self~allocationAttempt("realloc",count) then return .CPointer~new(.nil,.nil,0,"void")
+      if count=0 then do
+        self~freePointer(p); return .CPointer~new(.nil)
+      end
+      q=self~allocate(count)
+      do i=0 to min(count,ar~cells~items)-1
+        old=ar~at(i)
+        if old~value\==.nil then q~region~transferByte(i,old~read,ar~tagAt(i),ar~partAt(i))
+      end
+      self~freePointer(p); return q
+    end
+    when n=="memcpy" | n=="memmove" then do
+      if args~items\=3 then raise syntax 93.900 additional("TYPE: copy arity")
+      return self~copyBytes(args[1],args[2],.CNumbers~raw(args[3]),n=="memmove")
+    end
+    when n=="memset" then do
+      if args~items\=3 then raise syntax 93.900 additional("TYPE: memset arity")
+      p=args[1]; count=.CNumbers~raw(args[3])
+      if count<0 | count>10000 then raise syntax 93.900 additional("LIMIT_COPY: memset budget")
+      if \p~isA(.CPointer) then raise syntax 93.900 additional("TYPE: memset pointer")
+      original=p
+      p=p~asType("uchar")
+      if wordpos(p~elementType,"char schar uchar")=0 then raise syntax 93.900 additional("TYPE: byte regions required")
+      v=.CNumbers~convert("uchar",args[2]); targets=.array~new
+      do i=0 to count-1
+        c=p~shift(i)~deref
+        if c~readonly then c~reject("UB_READONLY: memset string literal")
+        targets~append(c)
+      end
+      do c over targets
+        c~assign(v)
+      end
+      return original
+    end
+    when n=="strcpy" | n=="strcat" then do
+      if args~items\=2 then raise syntax 93.900 additional("TYPE: string copy arity")
+      dst=args[1]; src=args[2]
+      count=length(self~readString(src))+1
+      if n=="strcat" then dst=dst~shift(length(self~readString(dst)))
+      self~copyBytes(dst,src,count,0)
+      return args[1]
+    end
+    when n=="getchar" then do
+      if args~items\=0 then raise syntax 93.900 additional("TYPE: getchar arity")
+      if inputPos>length(input) then return -1
+      result=c2d(substr(input,inputPos,1)); inputPos+=1
+      return self~taint(result,"stdin")
+    end
+    when n=="putchar" then do
+      if args~items\=1 then raise syntax 93.900 additional("TYPE: putchar arity")
+      c=.CNumbers~raw(.CNumbers~convert("uchar",args[1]))
+      output=output||d2c(c)
+      return c
+    end
+    when n=="puts" then do
+      if args~items\=1 then raise syntax 93.900 additional("TYPE: puts arity")
+      output=output||self~readString(args[1])||"0a"x
+      return 0
+    end
+    when n=="strlen" then do
+      if args~items\=1 then raise syntax 93.900 additional("TYPE: strlen arity")
+      return .CNumbers~convert("ulong",length(self~readString(args[1])))
+    end
+    when n=="strcmp" then do
+      if args~items\=2 then raise syntax 93.900 additional("TYPE: strcmp arity")
+      a=self~readString(args[1]); b=self~readString(args[2])
+      if a==b then return 0
+      if a<<b then return -1
+      return 1
+    end
+    when n=="printf" then do
+      if args~items<1 then raise syntax 93.900 additional("TYPE: printf arity")
+      fmt=self~readString(args[1])
+      origin=self~stringTaint(args[1])
+      if origin\="" then raise syntax 93.900 additional("SEC_TAINT: format sink printf origin" origin)
+      ix=1; argi=2; out=""
+      do while ix<=length(fmt)
+        c=substr(fmt,ix,1); ix+=1
+        if c\="%" then do
+          out=out||c; iterate
+        end
+        c=substr(fmt,ix,1); ix+=1
+        if c=="%" then do
+          out=out||"%"; iterate
+        end
+        width=""
+        do while c=="l"
+          width=width||c; c=substr(fmt,ix,1); ix+=1
+        end
+        if c=="n" then raise syntax 93.900 additional("SEC_FORMAT_N: printf write-count conversion refused by policy")
+        if argi>args~items then raise syntax 93.900 additional("UB_FORMAT: missing printf argument")
+        v=args[argi]; argi+=1
+        select
+          when c=="s" & width="" then out=out||self~readString(v)
+          when c=="c" & width="" then out=out||d2c(.CNumbers~raw(.CNumbers~convert("uchar",v)))
+          when wordpos(c,"d i u x")>0 then do
+            t="int"
+            if width=="l" then t="long"
+            else if width=="ll" then t="llong"
+            else if width\="" then raise syntax 93.900 additional("API_FORMAT: unsupported printf length")
+            if c=="u" | c=="x" then t="u"||t
+            /* Variadic integer promotions, then check the actual type. */
+            v=.CNumbers~promote(v)
+            if .CNumbers~type(v)\==t then raise syntax 93.900 additional("UB_FORMAT: printf argument type does not match conversion")
+            num=.CNumbers~raw(v)
+            if c=="x" then out=out||translate(d2x(num),"abcdef","ABCDEF")
+            else out=out||num
+          end
+          otherwise raise syntax 93.900 additional("API_FORMAT: unsupported printf conversion" width||c)
+        end
+      end
+      output=output||out
+      return length(out)
+    end
+    otherwise raise syntax 93.900 additional("INTERNAL: unknown builtin")
+  end
+::method layout
+  expose structs
+  use strict arg typ
+  if typ=="ptr" | left(typ,4)=="ptr:" then return .array~of(8,8)
+  if left(typ,6)=="array:" then do
+    parse var typ "array:" extent ":" et
+    info=self~layout(et)
+    return .array~of(extent*info[1],info[2])
+  end
+  if left(typ,7)=="struct:" then do
+    offset=0; maxAlign=1
+    do field over structs[substr(typ,8)]
+      info=self~layout(field[1]); size=info[1]; align=info[2]
+      offset=trunc((offset+align-1)/align)*align+size
+      maxAlign=max(maxAlign,align)
+    end
+    return .array~of(trunc((offset+maxAlign-1)/maxAlign)*maxAlign,maxAlign)
+  end
+  size=.CNumbers~bits(typ)/8
+  return .array~of(size,size)
+
+
+::class CDummyResult public
+::attribute value get
+::attribute writes get
+::method init
+  expose value writes
+  use strict arg value,writes=.nil
+  if writes==.nil then writes=.array~new
+
+::class CDebugSession public
+::attribute engine get
+::attribute position get
+::attribute status get
+::attribute result get
+::method init
+  expose engine source position status result
+  use strict arg source,engine=.nil
+  if engine==.nil then engine=.CEngine~new
+  position=0; status="READY"; result=.nil
+::method runTo
+  expose engine source position status result
+  use strict arg boundary
+  engine~pauseAt=boundary
+  signal on syntax name stopped
+  result=engine~run(source)
+  signal off syntax
+  position=engine~steps
+  status="RETURN"
+  return status
+  stopped:
+  result=condition("O")~message
+  position=engine~steps
+  status="REFUSE"
+  if left(result,6)=="PAUSE:" then status="PAUSE"
+  return status
+::method step
+  expose position
+  return self~runTo(position+1)
+::method rewind
+  use strict arg boundary
+  if boundary<1 then boundary=1
+  return self~runTo(boundary)
+::method variables
+  expose engine
+  return engine~variables
+::method edit
+  expose engine position status
+  use strict arg label,value
+  if status\=="PAUSE" then raise syntax 93.900 additional("DEBUG_EDIT: session must be paused")
+  id=engine~scheduleEdit(label,value)
+  self~runTo(position)
+  return id
+::method removeEdit
+  expose engine position
+  use strict arg id
+  if \engine~discardEdit(id) then return 0
+  self~runTo(position)
+  return 1
+::method clearEdits
+  expose engine position
+  engine~clearEdits
+  return self~runTo(position)
+::method capture
+  expose engine source position status result
+  savedResult=result
+  rec=.directory~new
+  rec["source"]=source; rec["position"]=position; rec["status"]=status; rec["result"]=savedResult
+  rec["output"]=engine~output; rec["variables"]=engine~variables
+  rec["editPlan"]=engine~editPlan; rec["liveAllocations"]=engine~liveAllocations
+  rec["trace"]=self~copyRows(engine~trace)
+  rec["audit"]=self~copyRows(engine~auditEvents)
+  rec["edits"]=self~copyRows(engine~editEvents)
+  rec["allocations"]=self~copyRows(engine~allocationCalls)
+  rec["faultCoordinates"]=engine~faultCoordinates
+  rec["faultPlan"]=engine~faultPlan
+  rec["faultHits"]=self~copyRows(engine~faultHits)
+  api=.array~new
+  do r over engine~calls
+    rr=r~copy; rr[4]=r[4]~copy; rr[6]=self~copyRows(r[6])
+    if rr[5]~isA(.CPointer) | rr[5]~isA(.CInteger) | rr[5]~isA(.CStruct) then rr[5]=rr[5]~describe
+    api~append(rr)
+  end
+  rec["apiCalls"]=api
+  vt=.array~new
+  do row over engine~variableTrace
+    vt~append(.array~of(row[1],row[2],row[3],row[4],self~copyRows(row[5])))
+  end
+  rec["variableTrace"]=vt
+  rec["recording"]=.nil
+  if engine~recordedJournal\==.nil then rec["recording"]=engine~recordedJournal~plain
+  rec=self~plainValue(rec)
+  result=savedResult
+  return rec
+::method plainValue private
+  use strict arg v
+  if v==.nil then return .nil
+  if v~isA(.string) then return v
+  if v~isA(.array) then do
+    out=.array~new
+    do x over v; out~append(self~plainValue(x)); end
+    return out
+  end
+  if v~isA(.directory) then do
+    out=.directory~new
+    do k over v~allIndexes; out[k]=self~plainValue(v[k]); end
+    return out
+  end
+  if v~isA(.CPointer) | v~isA(.CInteger) | v~isA(.CStruct) | v~isA(.CArray) then return v~describe
+  raise syntax 93.900 additional("CAPTURE: non-plain value")
+::method copyRows private
+  use strict arg rows
+  copy=.array~new
+  do row over rows; copy~append(row~copy); end
+  return copy
+::method exploreAllocations
+  expose engine position status result
+  use strict arg cap=100
+  if \datatype(cap,"W") | cap<1 | cap>1000 then raise syntax 93.900 additional("EXPLORE: invalid scenario cap")
+  saved=engine~allocationPolicy
+  currentStatus=self~finish
+  base=.array~of(status,result,position,engine~liveAllocations)
+  calls=.array~new
+  do a over engine~allocationCalls
+    if a[5]=="attempt" then calls~append(a~copy)
+  end
+  out=.array~new
+  do i=1 to min(cap,calls~items)
+    a=calls[i]
+    engine~restoreAllocationPolicy(saved)
+    engine~injectAllocationFailure(a[1],a[2])
+    currentStatus=self~finish
+    hit=0
+    do actual over engine~allocationCalls
+      if actual[1]==a[1] & actual[2]=a[2] & actual[5]=="injected-null" then hit=1
+    end
+    out~append(.array~of(a[1],a[2],a[3],status,result,position,engine~liveAllocations,hit))
+  end
+  engine~restoreAllocationPolicy(saved)
+  currentStatus=self~finish
+  return .array~of(base,out,calls~items,out~items)
+/* A scenario is a detached capture plus its parent timeline and fault plan.
+   Explore breadth first, using calls actually reached on each parent. */
+::method planKey private
+  use strict arg plan
+  parts=.array~new
+  do f over plan
+    key=""
+    do i=1 to 6
+      key=key||length(f[i])||":"||f[i]
+    end
+    key=key||length(f[9])||":"||f[9]
+    parts~append(key)
+  end
+  parts~sort
+  key=""
+  do part over parts; key=key||length(part)||":"||part; end
+  return key
+::method coordinateUsed private
+  use strict arg plan,kind,name,ordinal
+  do f over plan
+    if f[1]==kind & f[2]==name & f[3]=ordinal then return 1
+  end
+  return 0
+::method candidateFaults private
+  use strict arg cap,cat,alloc
+  out=.array~new; plan=cap["faultPlan"]
+  do callRow over cap["apiCalls"]
+    if self~coordinateUsed(plan,"dummy",callRow[1],callRow[2]) then iterate
+    do alt over cat
+      if alt[1]\==callRow[1] then iterate
+      out~append(.array~of("dummy",callRow[1],callRow[2],callRow[7],callRow[8],alt[2],alt[3],alt[4],callRow[10]))
+      if out~items>=1000 then return .array~of(out,1)
+    end
+  end
+  if alloc then do a over cap["allocations"]
+    if a[5]\=="attempt" then iterate
+    if self~coordinateUsed(plan,"allocation",a[1],a[2]) then iterate
+    out~append(.array~of("allocation",a[1],a[2],a[6],a[7],"NULL",0,.array~new,a[8]))
+    if out~items>=1000 then return .array~of(out,1)
+  end
+  return .array~of(out,0)
+::method captureWeight private
+  use strict arg c
+  n=c["audit"]~items+c["trace"]~items+c["apiCalls"]~items+c["allocations"]~items+c["variables"]~items+1
+  do row over c["variableTrace"]; n+=row[5]~items+1; end
+  if c["recording"]\==.nil then n+=c["recording"]["weight"]
+  return n
+::method exploreFaults
+  expose engine
+  use strict arg catalog,cap=32,maxDepth=2,includeAlloc=1,rowBudget=250000
+  if \datatype(cap,"W") | \datatype(maxDepth,"W") | \datatype(rowBudget,"W") then raise syntax 93.900 additional("EXPLORE: integer bounds required")
+  if cap<1 | cap>100 | maxDepth<1 | maxDepth>3 | rowBudget<1 | rowBudget>1000000 then raise syntax 93.900 additional("EXPLORE: invalid bounds")
+  if \catalog~isA(.array) then raise syntax 93.900 additional("EXPLORE: alternative catalog array required")
+  if catalog~items>100 then raise syntax 93.900 additional("EXPLORE: catalog budget")
+  cat=.array~new; labels=.table~new
+  do alt over catalog
+    if \alt~isA(.array) then raise syntax 93.900 additional("EXPLORE: invalid alternative")
+    if alt~items\=4 then raise syntax 93.900 additional("EXPLORE: expected name,label,value,writes")
+    probe=.array~of("dummy",alt[1],1,0,"<catalog>",alt[2],alt[3],alt[4],0)
+    checked=engine~validateFaultPlan(.array~of(probe))
+    f=checked[1]
+    key=length(f[2])||":"||f[2]||f[6]
+    if labels~hasIndex(key) then raise syntax 93.900 additional("EXPLORE: duplicate alternative label")
+    labels[key]=1
+    cat~append(.array~of(f[2],f[6],f[7],f[8]))
+  end
+  saved=engine~faultPlan
+  self~finish
+  base=self~capture
+  nodes=.array~new; seen=.table~new
+  seen[self~planKey(saved)]=1
+  out=.directory~new; out["baseline"]=base; out["scenarios"]=nodes
+  out["attempted"]=0; out["limit"]=""; out["rows"]=self~captureWeight(base)
+  if out["rows"]>rowBudget then do
+    out["limit"]="row-budget-baseline"
+    return out
+  end
+  parent=0
+  do while parent<=nodes~items
+    if parent=0 then do
+      c=base; level=0
+    end
+    else do
+      node=nodes[parent]; c=node["capture"]; level=node["depth"]
+      if c["faultHits"]~items<c["faultPlan"]~items then do
+        parent+=1; iterate
+      end
+    end
+    if level<maxDepth & c["faultPlan"]~items<100 then do
+      candidates=self~candidateFaults(c,cat,includeAlloc)
+      do f over candidates[1]
+        plan=c["faultPlan"]~copy; plan~append(f)
+        key=self~planKey(plan)
+        if seen~hasIndex(key) then iterate
+        if out["attempted"]>=cap then do
+          out["limit"]="scenario-cap"; leave
+        end
+        seen[key]=1
+        engine~setFaultPlan(plan)
+        self~finish
+        branch=self~capture
+        out["attempted"]+=1
+        weight=self~captureWeight(branch)
+        if out["rows"]+weight>rowBudget then do
+          out["limit"]="row-budget"; leave
+        end
+        out["rows"]+=weight
+        node=.directory~new
+        node["id"]=nodes~items+1; node["parent"]=parent; node["depth"]=level+1
+        node["capture"]=branch; node["added"]=branch["faultPlan"][branch["faultPlan"]~items]
+        node["allReached"]=(branch["faultHits"]~items=branch["faultPlan"]~items)
+        nodes~append(node)
+      end
+      if out["limit"]=="" & candidates[2] then out["limit"]="candidate-cap"
+    end
+    if out["limit"]\=="" then leave
+    parent+=1
+  end
+  engine~setFaultPlan(saved)
+  self~finish
+  return out
+::method finish
+  return self~runTo(0)
+
+::class CInteger
+::attribute type get
+::attribute value get
+::attribute taint get
+::method init
+  expose type value taint
+  use strict arg type,value,taint=""
+::method describe
+  expose type value taint
+  if taint\="" then return value||"<"||type||";taint="||taint||">"
+  return value||"<"||type||">"
+
+::class CNumbers
+::method taintOf class
+  use strict arg v
+  if v~isA(.CInteger) then return v~taint
+  return ""
+::method joinTaint class
+  use strict arg a,b
+  if a="" then return b
+  if b="" | a==b then return a
+  if wordpos(b,a)>0 then return a
+  return a b
+::method mark class
+  use strict arg v,origin
+  origin=self~joinTaint(self~taintOf(v),origin)
+  if origin="" then return v
+  return .CInteger~new(self~type(v),self~raw(v),origin)
+::method raw class
+  use strict arg v
+  numeric digits 40
+  if v~isA(.CInteger) then return v~value
+  if v~isA(.string) then do
+    if datatype(v,"W") then return v+0
+  end
+  raise syntax 93.900 additional("TYPE: integer required")
+::method type class
+  use strict arg v
+  if v~isA(.CInteger) then return v~type
+  self~raw(v)
+  return "int"
+::method bits class
+  use strict arg t
+  select
+    when wordpos(t,"char schar uchar")>0 then return 8
+    when wordpos(t,"short ushort")>0 then return 16
+    when wordpos(t,"int uint")>0 then return 32
+    when wordpos(t,"long ulong llong ullong")>0 then return 64
+    otherwise raise syntax 93.900 additional("TYPE: unsupported integer type" t)
+  end
+::method rank class
+  use strict arg t
+  if wordpos(t,"llong ullong")>0 then return 5
+  if wordpos(t,"long ulong")>0 then return 4
+  if wordpos(t,"int uint")>0 then return 3
+  if wordpos(t,"short ushort")>0 then return 2
+  return 1
+::method unsigned class
+  use strict arg t
+  return left(t,1)=="u"
+::method modulus class
+  use strict arg t
+  numeric digits 40
+  return 2**self~bits(t)
+::method limit class
+  use strict arg t
+  numeric digits 40
+  m=self~modulus(t)
+  if self~unsigned(t) then return m-1
+  return m/2-1
+::method convert class
+  use strict arg t,v
+  numeric digits 40
+  origin=self~taintOf(v); n=self~raw(v); m=self~modulus(t)
+  n=n-trunc(n/m)*m
+  if n<0 then n+=m
+  if \self~unsigned(t) & n>=m/2 then n-=m
+  if t=="int" & origin="" then return n
+  return .CInteger~new(t,n,origin)
+::method checked class
+  use strict arg t,n
+  numeric digits 40
+  if \self~unsigned(t) then do
+    hi=self~limit(t)
+    if n>hi | n< -hi-1 then raise syntax 93.900 additional("UB_OVERFLOW: signed" t "range")
+  end
+  return self~convert(t,n)
+::method literal class
+  use strict arg txt
+  numeric digits 40
+  txt=translate(txt); suffix=""
+  do while length(txt)>0
+    if pos(right(txt,1),"UL")=0 then leave
+    suffix=right(txt,1)||suffix
+    txt=left(txt,length(txt)-1)
+  end
+  if suffix\="" & wordpos(suffix,"U L LL UL LU ULL LLU")=0 then raise syntax 93.900 additional("LEX: invalid integer suffix")
+  base=10
+  if left(txt,2)=="0X" then do
+    base=16; txt=substr(txt,3)
+  end
+  else if length(txt)>1 & left(txt,1)=="0" then base=8
+  if txt="" then raise syntax 93.900 additional("LEX: empty integer literal")
+  n=0
+  do i=1 to length(txt)
+    digit=pos(substr(txt,i,1),"0123456789ABCDEF")-1
+    if digit<0 | digit>=base then raise syntax 93.900 additional("LEX: invalid integer literal")
+    n=n*base+digit
+    if n>18446744073709551615 then raise syntax 93.900 additional("LEX: integer literal out of range")
+  end
+  u=pos("U",suffix)>0; l=pos("L",suffix)>0; ll=pos("LL",suffix)>0
+  if ll then candidates="llong ullong"
+  else if l then candidates="long ulong llong ullong"
+  else candidates="int uint long ulong llong ullong"
+  do j=1 to words(candidates)
+    t=word(candidates,j)
+    if u & \self~unsigned(t) then iterate
+    if \u & base=10 & self~unsigned(t) then iterate
+    if n<=self~limit(t) then return self~convert(t,n)
+  end
+  raise syntax 93.900 additional("LEX: integer literal out of range")
+::method promote class
+  use strict arg v
+  if self~rank(self~type(v))<3 then return self~convert("int",v)
+  return v
+::method common class
+  use strict arg a,b
+  return self~commonTypes(self~type(a),self~type(b))
+::method promoteType class
+  use strict arg t
+  self~bits(t)
+  if self~rank(t)<3 then return "int"
+  return t
+::method commonTypes class
+  use strict arg ta,tb
+  ta=self~promoteType(ta); tb=self~promoteType(tb)
+  if ta==tb then return ta
+  ra=self~rank(ta); rb=self~rank(tb)
+  ua=self~unsigned(ta); ub=self~unsigned(tb)
+  if ua=ub then do
+    if ra>=rb then return ta
+    return tb
+  end
+  if ua then do
+    ut=ta; st=tb
+  end
+  else do
+    ut=tb; st=ta
+  end
+  if self~rank(ut)>=self~rank(st) then return ut
+  if self~bits(st)>self~bits(ut) then return st
+  return "u"||st
+::method unsignedBits class
+  use strict arg t,v
+  numeric digits 40
+  n=self~raw(v)
+  if n<0 then n+=self~modulus(t)
+  return n
+::method bitop class
+  use strict arg t,op,a,b
+  numeric digits 40
+  a=self~unsignedBits(t,a); b=self~unsignedBits(t,b)
+  mask=1; n=0
+  do i=1 to self~bits(t)
+    x=a//2; y=b//2
+    select
+      when op=="&" then bit=x&y
+      when op=="|" then bit=x|y
+      when op=="^" then bit=x\=y
+      otherwise bit=\x
+    end
+    if bit then n+=mask
+    mask*=2; a=trunc(a/2); b=trunc(b/2)
+  end
+  return self~convert(t,n)
+::method unary class
+  use strict arg op,v
+  return self~mark(self~unaryResult(op,v),self~taintOf(v))
+::method unaryResult class
+  use strict arg op,v
+  numeric digits 40
+  v=self~promote(v); t=self~type(v); n=self~raw(v)
+  if op=="-" then return self~checked(t,-n)
+  if op=="~" then return self~bitop(t,"~",n,0)
+  return v
+::method binary class
+  use strict arg op,a,b
+  return self~mark(self~binaryResult(op,a,b),self~joinTaint(self~taintOf(a),self~taintOf(b)))
+::method binaryResult class
+  use strict arg op,a,b
+  numeric digits 40
+  if op=="<<" | op==">>" then do
+    a=self~promote(a); t=self~type(a); n=self~raw(a); count=self~raw(b)
+    if count<0 | count>=self~bits(t) then raise syntax 93.900 additional("UB_SHIFT: shift count out of range")
+    factor=2**count
+    if op=="<<" then do
+      if n<0 then raise syntax 93.900 additional("UB_SHIFT: left shift of negative signed value")
+      return self~checked(t,n*factor)
+    end
+    q=trunc(n/factor)
+    if n<0 & q*factor\=n then q-=1
+    return self~convert(t,q)
+  end
+  t=self~common(a,b); a=self~raw(self~convert(t,a)); b=self~raw(self~convert(t,b))
+  select
+    when op=="+" then return self~checked(t,a+b)
+    when op=="-" then return self~checked(t,a-b)
+    when op=="*" then return self~checked(t,a*b)
+    when op=="/" | op=="%" then do
+      if b=0 then raise syntax 93.900 additional("UB_DIV_ZERO: division by zero")
+      q=self~raw(self~checked(t,trunc(a/b)))
+      if op=="/" then return self~convert(t,q)
+      return self~convert(t,a-q*b)
+    end
+    when wordpos(op,"& | ^")>0 then return self~bitop(t,op,a,b)
+    when op=="==" then return a=b
+    when op=="!=" then return a\=b
+    when op=="<" then return a<b
+    when op==">" then return a>b
+    when op=="<=" then return a<=b
+    when op==">=" then return a>=b
+    otherwise raise syntax 93.900 additional("INTERNAL: unknown numeric operator" op)
+  end
+
+/* Compact linear source recording. Architecture Tom Dyer, inspired by
+   KL10 JournalPointedState and Claude's Objective-C recording design.
+   C-specific adaptation: ChatGPT. Each boundary retains one delta text,
+   not a directory of journal nodes. No runtime dependency.
+   All fields use decimal byte lengths, so binary strings remain lossless. */
+::class CRecordedJournal public
+::attribute count get
+::attribute weight get
+::method init
+ expose data points count weight lastAudit limit activeKeys cursor
+ use strict arg limit=250000
+ data=.table~new; points=.array~new; activeKeys=.array~new
+ count=0; weight=0; lastAudit=0; cursor=0
+::method pack private
+ use strict arg rows
+ b=.mutableBuffer~new
+ do v over rows; b~append(length(v)||":"||v); end
+ return b~string
+::method unpack private
+ use strict arg s
+ out=.array~new
+ do while s\==""
+   parse var s n ":" rest
+   if \datatype(n,"W") then raise syntax 93.900 additional("JOURNAL: malformed field length")
+   if n<0 | n>length(rest) then raise syntax 93.900 additional("JOURNAL: malformed field extent")
+   out~append(left(rest,n)); s=substr(rest,n+1)
+ end
+ return out
+::method record
+ expose data points count weight lastAudit limit activeKeys cursor
+ use strict arg step,depth,kind,line,vars,audit,outputLength,apiCount,allocationCount,hitCount,editCount
+ if step\=count+1 | cursor\=count then raise syntax 93.900 additional("JOURNAL: nonsequential boundary")
+ proposed=.table~new; keys=.table~new; order=.array~new
+ do v over vars
+   key="V:"||c2x(v[1]); keys[key]=1; order~append(key)
+   proposed[key]=self~pack(v)
+ end
+ do key over activeKeys
+   if \keys~hasIndex(key) then proposed[key]=.nil
+ end
+ proposed["@order"]=self~pack(order)
+ do i=lastAudit+1 to audit~items
+   ev=audit[i]; addr=ev[4]
+   if left(addr,4)\=="heap" then iterate
+   if ev[3]=="ALLOC" & pos("[",addr)=0 then do
+     if datatype(substr(addr,5),"W") then proposed["H:"||addr]=self~pack(.array~of(addr,"live",ev[8],ev[1]))
+   end
+   else if ev[3]=="FREE" & pos("[",addr)=0 then do
+     key="H:"||addr
+     v=.nil
+     if proposed~hasIndex(key) then v=proposed[key]
+     else if data~hasIndex(key) then v=data[key]
+     if v\==.nil then do
+       r=self~unpack(v); r[2]="expired"; r[4]=ev[1]; proposed[key]=self~pack(r)
+     end
+   end
+   else if ev[3]=="WRITE" | ev[3]=="ALLOC" then do
+     if pos("[",addr)>0 then proposed["B:"||addr]=self~pack(.array~of(addr,ev[8],ev[1]))
+   end
+ end
+ b=.mutableBuffer~new; changes=0; ks=proposed~allIndexes; ks~sort
+ do key over ks
+   old=.nil
+   if data~hasIndex(key) then old=data[key]
+   new=proposed[key]
+   if old==new then iterate
+   /* absent is distinct from the empty string */
+   oldText=""; oldExists=(old\==.nil)
+   newText=""; newExists=(new\==.nil)
+   if oldExists then oldText=old
+   if newExists then newText=new
+   b~append(self~pack(.array~of(key,oldExists,oldText,newExists,newText)))
+   changes+=1
+ end
+ if weight+changes+1>limit then raise syntax 93.900 additional("LIMIT_JOURNAL: recorded delta budget")
+ text=b~string
+ self~apply(text,1)
+ points~append(.array~of(step,depth,kind,line,audit~items,outputLength,apiCount,allocationCount,hitCount,editCount,text))
+ count+=1; cursor=count; weight+=changes+1; lastAudit=audit~items; activeKeys=order
+::method apply private
+ expose data
+ use strict arg text,forward
+ fields=self~unpack(text)
+ if fields~items//5\=0 then raise syntax 93.900 additional("JOURNAL: incomplete delta")
+ do i=1 to fields~items by 5
+   key=fields[i]; exists=fields[i+1]; value=fields[i+2]
+   if forward then do; exists=fields[i+3]; value=fields[i+4]; end
+   if exists\=="0" & exists\=="1" then raise syntax 93.900 additional("JOURNAL: invalid presence flag")
+   if exists then data[key]=value
+   else data~remove(key)
+ end
+::method moveTo private
+ expose data points count cursor
+ use strict arg step
+ if \datatype(step,"W") then raise syntax 93.900 additional("JOURNAL: step integer required")
+ if step<1 | step>count then raise syntax 93.900 additional("JOURNAL: step outside recording")
+ if step<cursor-step then do; data=.table~new; cursor=0; end
+ do while cursor>step; self~apply(points[cursor][11],0); cursor-=1; end
+ do while cursor<step; cursor+=1; self~apply(points[cursor][11],1); end
+::method atStep
+ expose data points count
+ use strict arg step
+ self~moveTo(step)
+ p=points[step]; order=self~unpack(data["@order"])
+ vars=.array~new
+ do key over order; vars~append(self~unpack(data[key])); end
+ out=.directory~new
+ out["step"]=p[1]; out["depth"]=p[2]; out["kind"]=p[3]; out["line"]=p[4]
+ out["variables"]=vars; out["auditCount"]=p[5]; out["outputLength"]=p[6]
+ out["apiCount"]=p[7]; out["allocationCount"]=p[8]; out["faultHits"]=p[9]; out["editCount"]=p[10]
+ return out
+::method heapPage
+ expose data
+ use strict arg step,first=1,count=50
+ self~moveTo(step)
+ keys=data~allIndexes; keys~sort
+ page=.array~new; total=0
+ do key over keys
+   if left(key,2)\=="H:" & left(key,2)\=="B:" then iterate
+   total+=1
+   if total>=first & total<first+count then do
+     row=.array~of(left(key,1))
+     do v over self~unpack(data[key]); row~append(v); end
+     page~append(row)
+   end
+ end
+ out=.directory~new; out["step"]=step; out["first"]=first; out["total"]=total; out["rows"]=page
+ return out
+::method variablePage
+ expose count
+ use strict arg first,amount
+ page=.array~new
+ do step=first to min(count,first+amount-1)
+   p=self~atStep(step)
+   page~append(.array~of(p["step"],p["depth"],p["kind"],p["line"],p["variables"]))
+ end
+ return page
+::method plain
+ expose points count weight
+ out=.directory~new; out["schema"]="C_RECORDING/1"; out["engine"]="0.9"
+ out["count"]=count; out["weight"]=weight
+ p=.array~new
+ do row over points; p~append(row~copy); end
+ out["steps"]=p
+ return out
+::method fromPlain class
+ use strict arg rec
+ j=self~new(1000000)
+ j~loadPlain(rec)
+ return j
+::method loadPlain private
+ expose data points count weight cursor limit
+ use strict arg rec
+ if \rec~isA(.directory) then raise syntax 93.900 additional("JOURNAL: directory required")
+ if rec["schema"]\=="C_RECORDING/1" | rec["engine"]\=="0.9" then raise syntax 93.900 additional("JOURNAL: schema or engine mismatch")
+ if \rec["steps"]~isA(.array) then raise syntax 93.900 additional("JOURNAL: step array required")
+ if rec["count"]\=rec["steps"]~items | rec["count"]>100001 then raise syntax 93.900 additional("JOURNAL: incomplete recording")
+ do p over rec["steps"]
+   if \p~isA(.array) then raise syntax 93.900 additional("JOURNAL: invalid step")
+   if p~items\=11 | p[1]\=count+1 then raise syntax 93.900 additional("JOURNAL: invalid step coordinate")
+   do i=1 to 10
+     if i=3 then iterate
+     if \datatype(p[i],"W") then raise syntax 93.900 additional("JOURNAL: invalid step mark")
+     if p[i]<0 then raise syntax 93.900 additional("JOURNAL: negative mark")
+   end
+   fields=self~unpack(p[11])
+   if fields~items//5\=0 then raise syntax 93.900 additional("JOURNAL: incomplete delta")
+   seen=.table~new
+   do i=1 to fields~items by 5
+     key=fields[i]
+     if key\=="@order" & left(key,2)\=="V:" & left(key,2)\=="H:" & left(key,2)\=="B:" then raise syntax 93.900 additional("JOURNAL: unknown key")
+     if seen~hasIndex(key) then raise syntax 93.900 additional("JOURNAL: duplicate delta")
+     seen[key]=1
+     if fields[i+1]\=="0" & fields[i+1]\=="1" then raise syntax 93.900 additional("JOURNAL: malformed old flag")
+     if data~hasIndex(key)\=fields[i+1] then raise syntax 93.900 additional("JOURNAL: old presence mismatch")
+     if fields[i+1] then if data[key]\==fields[i+2] then raise syntax 93.900 additional("JOURNAL: old value mismatch")
+   end
+   self~apply(p[11],1)
+   if \data~hasIndex("@order") then raise syntax 93.900 additional("JOURNAL: missing variable order")
+   do key over self~unpack(data["@order"])
+     if \data~hasIndex(key) then raise syntax 93.900 additional("JOURNAL: missing variable row")
+     if self~unpack(data[key])~items\=8 then raise syntax 93.900 additional("JOURNAL: invalid variable row")
+   end
+   points~append(p~copy); count+=1; cursor=count; weight+=fields~items%5+1
+   if weight>limit then raise syntax 93.900 additional("JOURNAL: recording budget")
+ end
+ if weight\=rec["weight"] then raise syntax 93.900 additional("JOURNAL: weight mismatch")
+
+/* Optional cold evidence envelope. The µMI can simply return capture;
+   Bench may use its own persistence. This portable helper has no I/O,
+   no interpreter evaluation and no external class dependencies. */
+::class CRecordingEnvelope public
+::method freeze class
+ use strict arg capture
+ self~validate(capture)
+ body="C_CAPTURE/1"||"0a"x||self~encode(capture,0)||"0a"x
+ if length(body)>2097152 then raise syntax 93.900 additional("FREEZE: envelope byte budget")
+ return body||"SHA256 "||.CBenchSHA256~digest(body)||"0a"x
+::method load class
+ use strict arg text
+ if \text~isA(.string) then raise syntax 93.900 additional("FREEZE: text required")
+ if length(text)>2097224 then raise syntax 93.900 additional("FREEZE: envelope byte budget")
+ p=lastpos("0a"x||"SHA256 ",text)
+ if p=0 then raise syntax 93.900 additional("FREEZE: digest missing")
+ body=left(text,p)
+ if substr(text,p+1)\=="SHA256 "||.CBenchSHA256~digest(body)||"0a"x then raise syntax 93.900 additional("FREEZE: SHA-256 mismatch")
+ if left(body,12)\=="C_CAPTURE/1"||"0a"x then raise syntax 93.900 additional("FREEZE: unsupported schema")
+ parser=.CEnvelopeReader~new(substr(body,13,length(body)-13))
+ c=parser~parse
+ self~validate(c)
+ return c
+::method encode class private
+ use strict arg v,depth
+ if depth>64 then raise syntax 93.900 additional("FREEZE: nesting budget")
+ if v==.nil then return "N"
+ if v~isA(.string) then do
+   t=c2x(v); return "S"||length(t)||":"||t
+ end
+ b=.mutableBuffer~new
+ if v~isA(.array) then do
+   b~append("A"||v~items||":")
+   do x over v; b~append(self~encode(x,depth+1)); end
+   return b~string
+ end
+ if v~isA(.directory) then do
+   keys=v~allIndexes; keys~sort
+   b~append("D"||keys~items||":")
+   do k over keys; b~append(self~encode(k,depth+1),self~encode(v[k],depth+1)); end
+   return b~string
+ end
+ raise syntax 93.900 additional("FREEZE: non-plain value")
+::method validate class private
+ use strict arg c
+ if \c~isA(.directory) then raise syntax 93.900 additional("FREEZE: capture directory required")
+ do k over .array~of("source","output","status","position","result","recording","audit","variables","apiCalls","allocations","faultCoordinates","faultHits","faultPlan","editPlan","edits","liveAllocations","trace","variableTrace")
+   if \c~hasIndex(k) then raise syntax 93.900 additional("FREEZE: missing capture field" k)
+ end
+ if \c["source"]~isA(.string) | \c["output"]~isA(.string) then raise syntax 93.900 additional("FREEZE: invalid source/output")
+ if wordpos(c["status"],"RETURN REFUSE PAUSE READY")==0 then raise syntax 93.900 additional("FREEZE: invalid result status")
+ if \datatype(c["position"],"W") then raise syntax 93.900 additional("FREEZE: invalid position")
+ do k over .array~of("audit","variables","apiCalls","allocations","faultCoordinates","faultHits","faultPlan","editPlan","edits","liveAllocations","trace","variableTrace")
+   if \c[k]~isA(.array) then raise syntax 93.900 additional("FREEZE: invalid capture array" k)
+ end
+ j=.CRecordedJournal~fromPlain(c["recording"])
+ if j~count>c["position"] then raise syntax 93.900 additional("FREEZE: journal beyond final position")
+ a=c["audit"]
+ do i=1 to a~items
+   if \a[i]~isA(.array) then raise syntax 93.900 additional("FREEZE: invalid audit row")
+   if a[i]~items\=9 | a[i][1]\=i then raise syntax 93.900 additional("FREEZE: audit coordinate")
+ end
+ do p over c["recording"]["steps"]
+   if p[5]>a~items | p[6]>length(c["output"]) | p[7]>c["apiCalls"]~items | p[8]>c["allocations"]~items | p[9]>c["faultHits"]~items | p[10]>c["edits"]~items then raise syntax 93.900 additional("FREEZE: truncated evidence")
+ end
+ return 1
+
+::class CEnvelopeReader
+::method init
+ expose text cursor nodes
+ use strict arg text
+ cursor=1; nodes=0
+::method parse
+ expose text cursor
+ c=self~value(0)
+ if cursor\=length(text)+1 then raise syntax 93.900 additional("FREEZE: trailing bytes")
+ return c
+::method size private
+ expose text cursor
+ p=pos(":",text,cursor)
+ if p=0 | p-cursor>8 | p=cursor then raise syntax 93.900 additional("FREEZE: missing length")
+ n=substr(text,cursor,p-cursor)
+ if verify(n,"0123456789")\=0 then raise syntax 93.900 additional("FREEZE: invalid length")
+ cursor=p+1
+ return n
+::method value private
+ expose text cursor nodes
+ use strict arg depth
+ nodes+=1
+ if depth>64 | nodes>1000000 then raise syntax 93.900 additional("FREEZE: decode budget")
+ t=substr(text,cursor,1); cursor+=1
+ if t=="N" then return .nil
+ n=self~size
+ select
+   when t=="S" then do
+     if n//2\=0 | cursor+n-1>length(text) then raise syntax 93.900 additional("FREEZE: truncated string")
+     s=substr(text,cursor,n); cursor+=n
+     if n>0 then if verify(s,"0123456789ABCDEF")\=0 then raise syntax 93.900 additional("FREEZE: invalid byte encoding")
+     return x2c(s)
+   end
+   when t=="A" then do
+     if n>length(text)-cursor+1 then raise syntax 93.900 additional("FREEZE: truncated array")
+     a=.array~new
+     do i=1 to n; a~append(self~value(depth+1)); end
+     return a
+   end
+   when t=="D" then do
+     if n>length(text)-cursor+1 then raise syntax 93.900 additional("FREEZE: truncated directory")
+     d=.directory~new
+     do i=1 to n
+       k=self~value(depth+1)
+       if \k~isA(.string) then raise syntax 93.900 additional("FREEZE: key must be string")
+       if d~hasIndex(k) then raise syntax 93.900 additional("FREEZE: duplicate key")
+       d[k]=self~value(depth+1)
+     end
+     return d
+   end
+   otherwise raise syntax 93.900 additional("FREEZE: unknown type")
+ end
+/* SHA-256 for detached evidence bytes. No native executable or host I/O.
+   FIPS 180-4 32-bit arithmetic; independently checked with hashlib. */
+::class CBenchSHA256 public
+::method digest class
+ use strict arg bytes
+ numeric digits 30
+ m=4294967296
+ khex="428a2f98 71374491 b5c0fbcf e9b5dba5 3956c25b 59f111f1 923f82a4 ab1c5ed5 d807aa98 12835b01 243185be 550c7dc3 72be5d74 80deb1fe 9bdc06a7 c19bf174 e49b69c1 efbe4786 0fc19dc6 240ca1cc 2de92c6f 4a7484aa 5cb0a9dc 76f988da 983e5152 a831c66d b00327c8 bf597fc7 c6e00bf3 d5a79147 06ca6351 14292967 27b70a85 2e1b2138 4d2c6dfc 53380d13 650a7354 766a0abb 81c2c92e 92722c85 a2bfe8a1 a81a664b c24b8b70 c76c51a3 d192e819 d6990624 f40e3585 106aa070 19a4c116 1e376c08 2748774c 34b0bcb5 391c0cb3 4ed8aa4a 5b9cca4f 682e6ff3 748f82ee 78a5636f 84c87814 8cc70208 90befffa a4506ceb bef9a3f7 c67178f2"
+ k=.array~new
+ do i=1 to 64; k~append(x2d(word(khex,i))); end
+ h=.array~new
+ hx="6a09e667 bb67ae85 3c6ef372 a54ff53a 510e527f 9b05688c 1f83d9ab 5be0cd19"
+ do i=1 to 8; h~append(x2d(word(hx,i))); end
+ n=length(bytes)
+ pad=(56-(n+1)//64+64)//64
+ bytes=bytes||"80"x||copies("00"x,pad)||d2c(n*8,8)
+ do offset=1 to length(bytes) by 64
+   w=.array~new(64)
+   do i=1 to 16; w[i]=c2d(substr(bytes,offset+4*(i-1),4)); end
+   do i=17 to 64
+     x=w[i-15]; y=w[i-2]
+     s0=self~xor3(self~ror(x,7),self~ror(x,18),x%8)
+     s1=self~xor3(self~ror(y,17),self~ror(y,19),y%1024)
+     w[i]=(w[i-16]+s0+w[i-7]+s1)//m
+   end
+   a=h[1]; b=h[2]; c=h[3]; d=h[4]; e=h[5]; f=h[6]; g=h[7]; hh=h[8]
+   do i=1 to 64
+     s1=self~xor3(self~ror(e,6),self~ror(e,11),self~ror(e,25))
+     ch=c2d(bitxor(bitand(d2c(e,4),d2c(f,4)),bitand(bitxor(d2c(e,4),"ffffffff"x),d2c(g,4))))
+     t1=(hh+s1+ch+k[i]+w[i])//m
+     s0=self~xor3(self~ror(a,2),self~ror(a,13),self~ror(a,22))
+     maj=c2d(bitxor(bitxor(bitand(d2c(a,4),d2c(b,4)),bitand(d2c(a,4),d2c(c,4))),bitand(d2c(b,4),d2c(c,4))))
+     t2=(s0+maj)//m
+     hh=g; g=f; f=e; e=(d+t1)//m; d=c; c=b; b=a; a=(t1+t2)//m
+   end
+   v=.array~of(a,b,c,d,e,f,g,hh)
+   do i=1 to 8; h[i]=(h[i]+v[i])//m; end
+ end
+ out=""
+ do x over h; out=out||d2x(x,8); end
+ return translate(out,"abcdef","ABCDEF")
+::method ror class private
+ use strict arg x,n
+ numeric digits 30
+ p=2**n
+ return x%p+(x//p)*(2**(32-n))
+::method xor3 class private
+ use strict arg a,b,c
+ numeric digits 30
+ return c2d(bitxor(bitxor(d2c(a,4),d2c(b,4)),d2c(c,4)))

@@ -1,0 +1,488 @@
+# Rexxmas C Interpreter v0.9 — stateless Bench recording
+Architecture: Tom Dyer. Independent ooRexx C implementation, ChatGPT,
+24 December 2026. Partner to Muse's Rexxmas C++ interpreter.
+Executed as ooRexx objects; no compiler required at execution time.
+
+## Run from the extracted package directory, ooRexx 5.3.0 r13938
+    rexx c.rex shared/fib.c
+    rexx test_c.rex
+    rexx io_test.rex
+    rexx debug_demo.rex
+    rexx allocation_test.rex
+    rexx audit_test.rex
+    rexx taint_test.rex
+    rexx debug.rex shared/loop.c
+    rexx witness.rex shared/fib.c
+
+c.rex is the legacy full signed main-return CLI. It prints the return
+value and exits 0 on interpreted success, 1 on refusal. Standard output
+of interpreted C is captured in engine~output. witness.rex exposes both.
+
+## Independent comparison protocol
+    rexx witness.rex source.c [stdin.bin]
+Paths are whitespace-free. Source and optional input file are read as
+bytes. The default entry is int main() with no parameters. Command-line
+argv support is not implemented. Exactly one TSV line is returned:
+  RETURN<TAB>full signed main return<TAB>stdout hex
+  REFUSE<TAB>category<TAB>source line (0 unknown)<TAB>stdout hex<TAB>message hex
+  ERROR<TAB>harness error
+OS status 0 / 1 / 2 respectively. Hex fields preserve NULs, tabs and
+newlines, unlike plain line output. The legacy human CLI is unchanged.
+Code: .CEngine~new~run(source); set engine~input before execution.
+
+Shared sources in shared/; manifest.tsv: filename<TAB>RETURN|REFUSE<TAB>
+full signed return or exact diagnostic category. Defined witnesses run
+under native C17, via a wrapper that prints the entire main result.
+Do not execute UB witnesses natively without an appropriate contained
+sanitizer harness. Compare exact diagnostic reasons; NOT all refusals
+are language UB. Native or standards evidence arbitrates disagreements.
+Raw Muse v0.6 comparison is observational, including unsupported subset
+syntax. Copy compare_muse.rex into Muse's extracted sibling folder.
+
+## Language coverage
+- C17-oriented Linux x86-64 LP64 integer profile: char signed, 8-bit
+  char, 16-bit short, 32-bit int, 64-bit long and long long, 64-bit
+  pointer layout. Unsigned modular arithmetic, integer promotions,
+  usual arithmetic conversions for binary arithmetic/comparison,
+  two's complement narrowing and arithmetic signed right shift.
+  Signed overflow and invalid shifts refused. Hex/octal/decimal
+  literals, integer suffixes, simple byte character literals.
+- int/void/pointers, typed pointers including multiple indirection,
+  local arrays, nested arrays with checked row bounds, array decay,
+  scalar and array one-past formation, checked indexing, same-array
+  pointer subtraction and comparison, pointer equality.
+- Structs with nested fields, struct arrays, self-referential pointers,
+  value copy/pass/return, dot and arrow, declared array members; LP64
+  simple struct layout. Heap scalar members, member arrays and nested
+  row arrays have bounded subobject pointers, including cast and copy.
+- Function pointers: named C declarators, typedefs, callback parameters,
+  function-pointer fields, arrays through typedefs or raw declarators, array parameters, indirect calls,
+  pointer equality, casts between function signatures, returned pointers.
+  Stored function addresses are symbolic (not host executable addresses).
+- File-scope globals and file-static names in one translation unit,
+  persistent function-local static cells, default zero initialization;
+  local scopes, recursion, prototypes, basic typedef and enums.
+- if/else, while/do/for, switch fall-through, break/continue/return,
+  grouped declarations, comma expressions, assignments, compound
+  assignments, ++/--, ternary, short circuit,
+  bitwise operators and shifts; integer casts; sizeof named type or unevaluated expression (including
+  array types, rows, calls, and dereferences). Conditional result typing
+  considers both arms without evaluating the unused one. Integer scalar
+  const declarations supported; modification refuses TYPE_CONST.
+- Object-like and simple function-like macros, undef, nested
+  #ifdef/#ifndef/#else/#endif and limited #if (numeric or defined);
+  virtual includes; standard header
+  names stdio.h/string.h/stdlib.h map to modeled library subset.
+- Byte strings, character arrays, simple printf (%d/%i/%u/%x with l/ll,
+  %s/%c/%%), puts, getchar, putchar, strlen, strcmp.
+- Typed byte-region malloc/calloc/realloc/free; checked memcpy/memmove,
+  memset, strcpy/strcat. Heap supports integer, pointer and simple
+  struct access, alignment and effective-type checks, allocation bounds
+  and void* transport. Virtual pointer representation fragments travel
+  with copied bytes; invalid nonzero pointer representations refuse
+  rather than manufacture host addresses.
+- Little-endian byte views of declared scalars, structs and nested arrays
+  including padding, pointer representations, typed memcpy, memset and
+  character aliases. Representation copies propagate indeterminate bytes
+  without evaluating scalar values; subsequent reads still refuse.
+  Canonical byte identities detect memcpy overlap even across member and
+  aggregate views.
+
+## Refusals and security
+Language: signed overflow, zero division, bad shift count/negative signed
+left shift, null, expired pointer, bounds, uninitialized reads, invalid or
+double free, misalignment, incompatible effective type, corrupted pointer
+representation, null indirect calls (UB_NULL_CALL) and incompatible
+indirect signatures (UB_CALL_TYPE), memcpy overlap, writes to read-only strings, invalid format
+type/arity, selected direct unsequenced conflicting accesses between
+ordinary operands or function arguments. A conflict links the two
+journal events. This check detects direct same-frame accesses and does
+not claim full C sequencing analysis; it requires audit enabled, default.
+The offending accesses may appear in the stopped run's journal, useful
+for diagnosing them; interpreter side effects are isolated from host.
+Indirect CALL events link their target pointer read, when directly
+observable, to the prior write event. Callback address corruption or
+invalid signatures cannot cause a native indirect branch.
+Typed heap accesses track byte ownership; declared representation byte
+reads/writes retain per-byte previous writer IDs, including scalar reads
+after byte modification. Aliasing and sequencing are still incomplete.
+
+Security-policy results separate from C UB: unspecified declared padding
+observations refused as SEC_INDETERMINATE_PADDING (copying those same
+bytes is allowed), gets and simple unbounded scanf refused, unregistered command execution refused; percent-n printf refused
+even with valid arguments; live heap leaks reported at normal exit and
+optional failOnLeak=1 raises SEC_LEAK; explicit taint sinks refuse
+SEC_TAINT before a registered dummy call. Untrusted getchar bytes carry
+"stdin"; taint survives integer conversions, ordinary arithmetic,
+bit operations, assignment, arrays and byte copies. A tainted format
+string is refused. Taint is explicit dataflow, not implicit control
+flow, pointer arithmetic taint, or general sanitization proof.
+APIs are simulated; no native command/shell/network/syscall execution.
+
+Resource refusals: separate node, recursion-depth, cell allocation,
+array/heap byte region, copy and audit-event budgets. Per-region heap
+limit currently 10000 bytes; cumulative cell allocation 100000. These
+are harness limits, not C undefined behavior or native allocation
+failure simulation. Separately, allocator failure injection returns
+modeled NULL and allows actual C handlers to execute.
+
+## Memory provenance
+By default engine~auditEnabled=1 and each addressed cell access records
+[id, step, action, address, function invocation / builtin or dummy,
+source line, old value, new value, previous writer or lifetime event].
+engine~auditEvents is ordered and reset on each run. IDs are stable
+for identical replay. Cells use deterministic scope/region labels,
+not identity hashes. Reads link the latest write, region faults link
+allocation/free; expired objects, allocations, writes, reads,
+security findings and leaks appear in the journal. Source line is
+best effort for modeled operations and macro/header origins.
+Object API access: e~auditEvents[eventID]. Console audit optionally
+filters address fragments, who EVENT inspects a particular event.
+Example verified: set#2 line 2 wrote scope1:x from 1 to 7 at event 4;
+main#1 line 7 read 7 at event 6, previous writer 4. A free at line 5
+is linked by the fault at line 6. Replay restores the same event IDs. Byte mutation and subsequent scalar
+read are also checked: the changed byte links its modifying function,
+while an unchanged byte links the initial declaration. An indirect call
+through a callback assigned by set#2 is traced CALL event 6 -> READ
+event 5 -> WRITE event 3, setter source line 3.
+
+## Dummy API and debugger
+    e=.CEngine~new
+    e~registerHeader("fetch.h","int fetch(int *out);")
+    ok=.CDummyResult~new(0,.array~of(.array~of(1,10)))
+    e~registerDummy("fetch",1,.array~of(ok,-5,ok))
+    d=.CDebugSession~new(source,e)
+    d~finish
+
+registerDummy(name,arity,value-or-sequence), repeats last value; FAIL
+hard refusal; CDummyResult result plus 1-based argument/value output
+writes. Can explicitly taint dummy data with e~taint(value,origin).
+e~registerSink("execute",1,"command") checks scalar or NUL-terminated
+byte string argument before invocation; a constant is accepted, tainted
+argument refused. API call record [name, ordinal, step, arguments,
+outcome, writes]. Stable cross-engine fault coordinate is name+ordinal
+rather than raw AST tick.
+
+CDebugSession runTo(N), step(), rewind(N), finish() return PAUSE,
+RETURN or REFUSE; position is pre-operation boundary, result value or
+diagnostic. engine~snapshot and optional tracing expose current scopes,
+engine~output, ~calls, ~auditEvents and ~heapLeaks are inspectable.
+engine~injectFaultAt(N) refuses before N; zero clears.
+Allocator failure configuration:
+    e~injectAllocationFailure("malloc",2)
+    e~injectAllocationFailure("realloc",1)
+    e~clearAllocationFailures
+
+Coordinates are per-name 1-based ordinals. For disabled single fault
+pass third argument 0. Injections return NULL without allocating or
+freeing existing data; failed realloc leaves original allocation live.
+calloc size multiplication overflow is a separate NULL result. Allocation
+attempts are exposed via e~allocationCalls (name, ordinal, step, byte
+count, attempt/injected-null/size-overflow); a normal attempt may still
+be refused by harness resource budgets. Config persists across rewind,
+while attempts reset per replay. errno is not modeled.
+Console: step s, rewind r, go g N, finish c, state v, calls, audit,
+who ID, leaks, simple dummy and fault commands; allocations,
+allocfail NAME ORDINAL, allocclear.
+
+Rewind is reproducible rerun from source + configured input/dummies,
+not a serialized persistent continuation. Changing outcomes replays
+from the beginning. Audit detects some direct unsequenced effects
+after collecting operand events. No host-native side effects.
+
+## Evidence on supplied r13938
+240 language/security cases (165 defined-result native C17 witnesses,
+75 expected refusals including unsupported operations and policy);
+7 modeled I/O witnesses, 23 debugger assertions, 36 provenance,
+22 allocation fault assertions and 18 taint/policy assertions.
+Claude independently tested v0.5: 1,000/1,000 untyped and 298/300
+new typed generated programs matched gcc/clang witnesses. Both wrong
+results arose from the conditional operator common type. All four
+minimized reports now pass v0.6, including hidden long overflow.
+The full independently generated typed corpus has not yet been rerun
+on v0.6. Raw current outputs in evidence/. Native compiler warns on
+the deliberately unevaluated divide-by-zero branch of ternary.c.
+Historical console/witness files are v0.3; muse-v0.6.txt is a historical
+C v0.5 comparison. Latest cross-engine evidence in the triad test kit.
+
+## Remaining limitations
+Floating point, unions, designated initializers, full qualifiers,
+full derived declarators, old-style declarations, variadic functions,
+argv, wide characters, full preprocessing and multi-unit linkage.
+Const integer scalar addresses, pointer/array/member const qualifiers,
+const parameters and typedefs not modeled. Conditional static type
+inspection covers supported expressions; full constant-expression
+constraints, null pointer constant detection and qualifiers incomplete.
+VLA sizeof, flexible arrays, aggregate effective type and pointer
+provenance incomplete. Declared indeterminate padding observations
+are a security policy; heap padding may conservatively refuse as
+uninitialized. Aggregate first-member identity and conversions,
+relational comparison of distinct members, pointer representation
+provenance mixing, full sequencing and alias analysis incomplete.
+Virtual LP64 little-endian, no native ABI or external API state, errno,
+pointer/integer and function/object pointer conversions. No durable
+serialized continuation; rewind is replay. Not full C conformance or
+proof of security.
+
+
+## v0.7 Bench product boundary (24 December 2026)
+
+C source runs directly on ooRexx. This release contains no compiler, compiler
+invocations, generated machine code, host-execution helper or native test
+harness. Earlier native witness references in this README refer only to the
+separate development qualification estate, not a product dependency.
+The source-only suite passed on the supplied r13938 interpreter:
+240 language/security cases, 7 I/O, 23 debugger, 22 allocation, 36 audit,
+18 taint plus 49 new Bench assertions (395 in total). No compilation was
+used in this qualification.
+
+### Interactive session contract
+
+    e=.CEngine~new
+    e~tracing=1
+    e~variableTracing=1
+    d=.CDebugSession~new(source,e)
+    d~finish
+    original=d~capture
+    d~rewind(statementStep)
+    vars=d~variables
+    id=d~edit(exactLabel,"27")
+    d~step
+    d~finish
+    modified=d~capture
+
+variables returns detached rows:
+[exactLabel, name/path, frameInvocation, depth, type, display, lastWriterId,
+editable]. Identity is the exact label, not the display name. Array elements
+and struct member scalars are included. Active callers and shadowed variables
+remain distinct. Globals occur once. Static aliases use their existing exact
+storage identity. Pointers display symbolic C provenance.
+
+edit requires PAUSE at a pre-statement step; it validates the selected cell,
+then schedules a deterministic intervention and reconstructs the paused
+boundary, so the new value is visible immediately. Integer edits must fit
+the declared target type exactly. Pointer edits support NULL/0 only; arbitrary
+nonzero pointer addresses are not manufactured. Const, read-only, aggregates
+as a whole, uneditable/expired/nonexistent targets, and expression/call
+boundaries refuse. Scalar members of aggregates can be edited. This is not
+arbitrary code evaluation. The input is a decimal integer value (ooRexx
+whole-number representation) or NULL; no expression parser is invoked.
+
+Writes use the existing checked CCell assignment and normal audit journal
+with writer owner suffix /debugger:edit#ID. editEvents rows:
+[id,step,label,before,after,writeEventId,previousWriterId].
+Subsequent reads link to the ordinary WRITE event. The plan captures boundary
+kind, depth, source line, exact label, type, prior display and prior writer.
+If an earlier intervention changes the later target/boundary, the later
+edit is refused as DEBUG_EDIT_STALE, not silently retargeted.
+
+Rewinding before the edit removes it from the reconstructed state. Replaying
+through the boundary reapplies it. removeEdit(id) and clearEdits reconstruct
+the current boundary without the removed plan; a subsequent finish restores
+the original result if the plan was empty. The operator plan is separate from
+the C program's memory. Calls are deterministic replay from source, not a
+saved execution stack; no external side effects are permitted by the engine.
+
+capture returns a detached directory with source, status, result, position,
+output, variables, editPlan, audit, edits, trace, variableTrace, allocations,
+liveAllocations. Keep original and modified records as separate objects.
+variableTracing is optional (default off); variableTrace rows:
+[step,depth,kind,line,variables]. Captured after applied intervention but
+before executing each step. variableTraceLimit defaults to 100000 aggregate
+rows/boundaries; exceeding it is LIMIT_TRACE, not silently truncated.
+The old trace and audit formats are unchanged.
+
+### Automated source-only allocation fault exploration
+
+    z=d~exploreAllocations(100)
+
+Returns [baseline, scenarios, reachedCoordinates, visitedCoordinates].
+baseline=[status,result,steps,liveAllocations].
+scenario=[name,ordinal,baselineStep,status,result,steps,liveAllocations,hit].
+Enumerates each successful allocation attempt reached on the configured
+baseline, injects a single NULL at the exact API name/ordinal, executes
+the alternate source path, records actual status and result, and restores
+the original failure policy and baseline run. cap is 1..1000, default 100;
+the count makes incomplete exploration explicit. It does not enumerate
+multiple simultaneous failures or dynamically discover all paths.
+Live allocations on a refused run are evidence of state at the stop, not
+automatically a completed-program leak. No native executable or compiler
+is invoked. It does not yet explore every registered dummy API automatically.
+
+### Known limitations
+
+No full alternate execution-stack continuation, pointer reassignment other
+than NULL, arbitrary heap cell editing, arbitrary expression watch evaluation,
+concurrent execution, complete C language or source-to-machine correspondence.
+The debugger records typed intervention and provenance; it is not a sandbox
+for unrestricted native calls. Bench's UI and MI placement are separate work.
+
+## v0.8 — branching fault exploration and machine API
+
+The v0.7 single-allocation explorer remains compatible. The new explorer
+varies named dummy API results and output-pointer writes, discovers calls
+reachable only in error handlers, and preserves the baseline and each
+alternative as independent captures. There is no compiler or external
+customer program execution.
+
+    alternatives=.array~of( -
+      .array~of("fetch","error",-5,.array~new), -
+      .array~of("recover","timeout",-7,.array~new))
+    z=d~exploreFaults(alternatives,32,2,1,250000)
+
+Catalog row: [dummyName, uniqueVariantLabel, integerResultOrFAIL, writes],
+where writes contains [oneBasedArgIndex, scalarInteger] rows. FAIL is a
+hard refusal and cannot write outputs. Numeric results and writes use
+checked C storage assignment and type conversion. Allocation variants
+return NULL. Existing registered defaults and allocation policy remain
+in effect.
+
+exploreFaults(catalog, cap=32, maxDepth=2, includeAlloc=1, rowBudget=250000)
+returns a directory: baseline (capture), scenarios (array), attempted,
+limit (empty if the bounded search completed), rows (capture weight).
+Each scenario is a directory: id, parent (0 = baseline), depth, added,
+allReached, capture. It explores breadth first up to depth 1..3 and cap
+1..100; duplicates of the same unordered exact plan are suppressed.
+Dynamic calls from reached branches are candidates. It stops explicitly
+on scenario-cap, row-budget, row-budget-baseline or candidate-cap.
+Candidate cap is 1000 per parent; rowBudget counts retained journal and
+snapshot rows, not bytes, and the baseline capture is returned even if
+it exceeds this budget. This is not exhaustive path coverage.
+Incomplete/missed guards are retained with allReached=0 and not expanded.
+The original configured fault plan is restored and the session rerun to
+completion. Manually scheduled variable edits remain active.
+
+Fault plan rows (9 columns):
+[kind,name,ordinal,sourceLine,callerInvocation,variantLabel,
+ integerResultOrFAIL,writes,parserTokenSite].
+kind is dummy or allocation. Allocation rows have result 0, empty writes.
+Parser token site is a deterministic index into the expanded token stream,
+not a character offset. Ordinal, source line, caller and token site all must
+match. A plan is specific to the session's source/headers configuration.
+Multiple calls on a single source line have distinct token sites.
+Configuration forbids duplicate kind/name/ordinal entries.
+Capture has detached faultPlan and faultHits; a hit row is
+[kind,name,ordinal,step,line,caller,label,auditEventId,tokenSite].
+The ordinary journal records INJECT; API output-pointer writes retain
+the dummy writer identity. A guard miss is not an injected failure and
+is inferred from an unhit coordinate in the saved plan.
+
+Existing calls rows retain first six fields and append
+[line,caller,variantLabel,tokenSite]. Allocation calls retain first five
+fields and append [line,caller,tokenSite]. Captures include apiCalls,
+faultPlan and faultHits. Original source/trace/variable/audit fields
+remain compatible. To replay a captured timeline:
+
+    e~setFaultPlan(z["scenarios"][1]["capture"]["faultPlan"])
+    d~rewind(1)
+    d~step
+    d~finish
+
+See BENCH_API.md for the complete API, MCP config and examples.
+CBenchAPI is an in-process ooRexx class. bench_api.rex provides JSON-lines
+and a stdio MCP server exposing 13 explicit tools. Both use the same
+session and semantics. One session per isolated process; no direct host
+permission, network listener, compiler or arbitrary ooRexx dispatch.
+Cornerman MI placement is a separate integration responsibility.
+
+Source-only gate: 456 passing checks on ooRexx 5.3.0 r13938: 395 prior,
+29 new branching/provenance/refusal checks and 32 JSON/MCP transport
+checks. Python 3 is only the test client, not a runtime dependency of
+the interpreter or transport. See evidence/v08-source-gate.txt.
+
+## v0.9 — stateless MI recording and cold evidence
+
+Architecture: Tom Dyer. C implementation: ChatGPT. Compact reversible
+delta idea follows the KL10 journal and Claude's Objective-C recording.
+The original KL10 JournalPointedState.cls in tests/lib is byte-identical
+to the user archive kl10_ipl_oorexx_v0.31-dev6-memoryprofile1, SHA256
+c67b1f6e251d06d8a838a0acd0d1a6d3fa2619426526bc81ca371f688b6df217.
+It is an independent test witness, NOT an interpreter dependency.
+CInterpreter.cls is one self-contained source file. Existing C-specific
+MCP test adapter remains unchanged; customer tools belong to Cornerman.
+
+    e=.CEngine~new
+    e~journalTracing=1
+    e~tracing=0
+    e~variableTracing=0
+    d=.CDebugSession~new(source,e)
+    d~finish
+    c=d~capture
+
+Capture is now recursively plain directory/array/string/nil. No interpreter
+object is needed to serialize it. Existing fields and step numbering remain.
+New recording is nil when journalTracing is not enabled. It is a directory
+with schema C_RECORDING/1, engine 0.9, count, weight, steps. Each step is
+recorded BEFORE the operation, after scheduled variable interventions:
+
+[step,depth,kind,line,auditCount,outputLength,apiCount,allocationCount,
+ faultHitCount,editCount,deltaText]
+
+The counts are exact prefixes of the final capture's audit, output bytes,
+API calls, allocation calls, fault hits and edit events. The terminal capture
+status/result/variables/audit tail are separate from the last pre-operation
+boundary. A refused run can have an unrecorded final boundary if the journal
+budget was exceeded. Recording a boundary does not execute extra C steps.
+The journal limit counts boundary rows plus changed keys, not full snapshots,
+and is configurable (journalLimit default 250000); refusal LIMIT_JOURNAL
+is explicit. Other executor limits remain.
+
+DeltaText has zero or more groups of five byte strings:
+[key,oldExists,oldValue,newExists,newValue]. Each string is decimal byte
+length, colon, that many raw bytes; no separators between fields. Existence
+flags 0/1 distinguish missing from empty. Each key occurs at most once within
+a boundary. Apply new values in order or reverse using old values. Values
+are packed using the same length-prefix protocol.
+
+Key meanings:
+- @order: ordered list of V keys (retains existing variable order).
+- V:<hex exact label>: existing eight-column typed variable row.
+- H:heapN: [label,live/expired,byteSize,lifetimeWriteEventId].
+- B:heapN[offset]: [address,byteDisplay,lastWriterId].
+
+Heap bytes not written are not fabricated; use the allocation extent and
+absence of a byte entry to identify uninitialized storage. Expired regions
+and their recorded bytes remain inspectable as forensic data. The heap
+view is a byte/lifetime observation, not a dump of executable pointer-tag
+metadata. Audit records retain the program/dummy/debugger writer.
+
+An optional reader can be used without running C:
+
+    r=.CRecordedJournal~fromPlain(c["recording"])
+    v=r~atStep(100)
+    h=r~heapPage(100,1,50)
+
+Variable view and heap page return plain data; the reader may instead be
+implemented entirely within Bench using the contract. Both directions work
+from delta text, not the ooRexx call stack. Changing program state and
+continuing still requires deterministic source replay. Captures can be kept
+by Bench while the MI process is discarded.
+
+Fault coordinates are independently available from engine~faultCoordinates
+or c["faultCoordinates"], rows [kind,name,ordinal,step,line,caller,tokenSite].
+They do not require exploreFaults. Apply one explicit fault plan using
+engine~setFaultPlan and launch a separate run. This lets Bench schedule
+individual scenarios on independent µMIs. Candidate allocation entries
+are successful attempts; dummy entries include each reached call.
+
+### Cold evidence helper (optional)
+
+    text=.CRecordingEnvelope~freeze(c)
+    reopened=.CRecordingEnvelope~load(text)
+
+A canonical ASCII C_CAPTURE/1 envelope contains typed scalars encoded as
+hex, maps with sorted keys, and arrays. Last line is SHA256 over every
+preceding byte. Digest is pure ooRexx SHA-256 (known vector qualified);
+no files, host commands, native crypto or compiler required. The helper
+rejects changed/truncated text, schema mismatch, missing fields, invalid
+journal coordinates, and count mismatches. It is a digest, not an
+authentication signature. Cap 2 MiB body in this portable helper; larger
+plain records can be stored by Bench using its own streaming freeze
+provider. No source execution occurs on load. This is a recorded evidence
+freeze, not an executable stack image.
+
+Source-only qualification: 479 PASS rows (456 prior, 22 recording/freeze
+checks, 1 timing state comparison). ooRexx 5.3 r13938. Separate benchmark
+runs: 14415 boundaries, 440511 delta bytes, one-step rewind 0.000210s
+and 0.003306s; half rewind 0.151561s and 0.215758s; replay 6.182675s
+and 7.626935s. Times are measurements on this environment, not guarantees.
