@@ -1,0 +1,34 @@
+oorexx_cornerman_rules v0.1-dev7 -- expectations, written before the code.
+Architecture: Tom Dyer. Text: Claude (Opus 5.6), 2026-12-24. DRAFT until Tom Dyer approves it.
+The lists of dev1 to dev6 stay in force (expected_dev1.txt to expected_dev6.txt). Core: oorexx_cornerman v0.1-dev35.
+
+QUESTIONS TO AN LLM, to the shape of REQ-00014779 (Cornerman dev36, not published yet). Tested with a stand-in for
+context~ask that keeps its rules: WAIT first, the same call again, answers at once, writes of a WAIT pass thrown away,
+at most 8 questions and 4 passes.
+LL01 An endpoint with one question decides in two passes. Counts, receipts and marks are as if there had been one pass.
+LL02 After a WAIT nothing is asked that rests on an assumed answer: a question goes out only when it can change the decision
+     as far as it is known. The first two answers are waited for one after the other; then all that still matter go together.
+LL03 The same request builds the same prompt in every pass, also in a chain.
+LL04 A chain that goes on after a person and then asks an LLM goes on: its state is not "used already" in the second pass.
+LL05 Nothing is written in a pass that waits. The mark of a do step is on the disk before the step is sent, and when it
+     cannot be written the step is not sent.
+LL06 NONE gives the reason in words a customer can use (no cap set, cap reached, no key ...), and the endpoint then uses ifNoAnswer,
+     marked as assumed, or answers QUESTIONS. A reply that is not one of the allowed answers counts as none.
+LL07 A question may name its provider and model. What the core answers as "by" is in the answer and in the receipt.
+LL08 A core without context~ask: everything works as in dev6, and an open question says that this node cannot ask.
+
+AT THE DOORS
+DO12 A header that the gateway reads and that arrives with a comma is refused with 400 (it may have been sent twice), but for
+     accept-language and decision-answers, where a comma is usual.
+DO13 The five receipt and review tools work when the allowance is used up, and are not charged. rules.call does not.
+
+WISHES OF THE DESKTOP APP (REQ-00014713)
+WI01 rules.snippet gives the client files with the code: python, oorexx and html work with what is in the answer.
+WI02 The notes name the page /programs.
+WI03 For a number or free text the code keeps the value; it does not compare it with an invented one.
+WI04 The html snippet says that Cornerman has no address for web pages yet.
+
+TO TRY IT
+TR01 sh bin/try.sh starts the real core with this plugin on this computer, with an example, and prints a key and code to paste
+     that decides as it is. Rules can be changed, holes walked and code asked for at its prompt.
+TR02 It listens on this computer only, writes in one new folder, and stops with quit.
