@@ -1,0 +1,29 @@
+/* orders.mi - three order lines: quantity times price, a discount from 100.00 on, and the sum with 20 % tax, as text.
+   Architecture: Tom Dyer.  Code: Claude (Opus 5.6). */
+DCL SPCPTR TOTAL@ PARM;  DCL SPCPTR TEXT@ PARM;
+DCL OL PARMS (TOTAL@, TEXT@) PARM EXT;
+DCL DD TOTAL PKD(9,2) BAS(TOTAL@);
+DCL DD TEXT CHAR(24) BAS(TEXT@);
+DCL DD QTY(3) BIN(2) INIT(3, 12, 1);
+DCL DD PRICE(3) PKD(7,2) INIT(P'19.99', P'8.50', P'249.00');
+DCL DD I BIN(2);  DCL DD LINE PKD(9,2);  DCL DD SUM PKD(9,2) INIT(P'0');
+DCL DD ZONED ZND(9,2);  DCL DD DIGITS CHAR(9) DEF(ZONED);
+DCL INSPTR BACK;
+ENTRY * (PARMS) EXT;
+        CPYNV    I, 1;
+NEXT:   MULT     LINE, QTY(I), PRICE(I);
+        CMPNV(B) LINE, 100 / LO(ADD);
+        CALLI    DISCOUNT, *, BACK;
+ADD:    ADDN(S)  SUM, LINE;
+        ADDN(S)  I, 1;
+        CMPNV(B) I, 3 / NHI(NEXT);
+        MULT(R)  TOTAL, SUM, P'1.20';
+        CPYNV    ZONED, TOTAL;
+        CPYBLAP  TEXT, 'Total', X'40';
+        CPYBLA   TEXT(7:7), DIGITS(1:7);
+        CPYBLA   TEXT(14:1), '.';
+        CPYBLA   TEXT(15:2), DIGITS(8:2);
+        RTX      *;
+DISCOUNT: MULT(R) LINE, LINE, P'0.95';
+        B        BACK;
+PEND;
