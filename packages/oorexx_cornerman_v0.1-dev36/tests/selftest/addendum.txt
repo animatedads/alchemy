@@ -1,0 +1,6 @@
+# Cornerman v0.1-dev27 addendum, sealed after ST01-ST11 and after the first selftest code, before the state check is changed.
+# Architecture: Tom Dyer. Written by Claude (Fable 5.2), 2026-12-22.
+# My error in ST06: it says the test "replaces a file by renaming another over it". Measured on the first run:
+# ooRexx File~renameTo refuses when the target exists. Cornerman's stores do not rename over a file. CmFs~write moves
+# the old file aside, renames the new one into place, and removes the old one. The selftest must do what the stores do.
+ST12 state replaces a file the way CmFs~write does (old moved aside, new renamed into place, old removed) and reads the new text back; this supersedes the words "by renaming another over it" in ST06; the rest of ST06 stands

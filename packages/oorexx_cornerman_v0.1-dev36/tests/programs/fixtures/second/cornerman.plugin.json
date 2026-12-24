@@ -1,0 +1,60 @@
+{
+ "schema": "cornerman.plugin/1",
+ "id": "second",
+ "version": "0.1",
+ "title": "Test plugin second",
+ "summary": "dev34 test fixture second",
+ "credits": {
+  "architect": "Tom Dyer",
+  "coder": "Claude (Opus 5.6)",
+  "lane": "sleeper-hold"
+ },
+ "package": {
+  "files": [
+   {
+    "path": "SecondSurface.cls",
+    "sha256": "218b5e461d3a469e28235ad4616449d2b45b27ca50085ae8a0be83aa1f3574a2"
+   }
+  ],
+  "main": "SecondSurface.cls"
+ },
+ "surface": "SecondSurface",
+ "placement": "CORE_MI",
+ "requires": {
+  "core": ">=0.1-dev34"
+ },
+ "scopes": {
+  "second.use": "USER",
+  "second.read": "READONLY"
+ },
+ "tools": [
+  {
+   "name": "second.say",
+   "title": "say",
+   "description": "Test tool.",
+   "inputSchema": {
+    "type": "object",
+    "properties": {},
+    "required": [],
+    "additionalProperties": false
+   },
+   "method": "SAY",
+   "scope": "second.read",
+   "effect": "READ",
+   "idempotent": true
+  }
+ ],
+ "doors": [
+  {
+   "auth": "PROGRAM",
+   "name": "open",
+   "path": "/api/second/",
+   "method": "GET",
+   "handler": "doorOpen",
+   "scope": "second.read",
+   "effect": "READ"
+  }
+ ],
+ "meters": [],
+ "events": []
+}
