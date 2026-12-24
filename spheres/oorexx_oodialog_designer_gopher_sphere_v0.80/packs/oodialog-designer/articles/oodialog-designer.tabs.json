@@ -1,0 +1,40 @@
+{
+  "kind": "article",
+  "id": "oodialog-designer.tabs",
+  "sphere": "oodialog-designer",
+  "version": "0.3",
+  "section": "integration",
+  "title": "Tabs: a project's forms, code, documentation and overview; one design, many views",
+  "authority": "project-artifact",
+  "summary": "Designer v0.60 (docs/TABS.md). The native studio puts each form of a project on a tab in a mode (DESIGN: the form and its code; CODE: the code only; DOCS: the form with its documentation beside it), each Markdown document on a tab, and an Overview tab (the forms and which opens which, as Mermaid on OodFlowChart; a click opens the form's tab). OodDesign tells listeners after every successful change: listener~modelChanged(design, what, args); the mutators are named once (OodDesign~mutators) and wrapped at load; nested changes are told once, refused ones never, a failing listener is skipped; revision counts changes. OodProject (src/OodProject.cls, no ooDialog): forms (OodProjectForm: design, file, dirty, docName; listens to its design and tells projectChanged(project, item, what)), documents (OodProjectDoc: setText(text, by) tells every other view docChanged), links/overview, the .oodproj file (project/form/doc lines, paths relative to it), save and read. Studio: OodStudioTabs.cls (mixin): View menu (modes, next/previous/close tab, forms, this form's documentation, documents, Overview), Project New form/New document, File Open project/Save project; New and Open put a form on its own tab. Panes a mode puts away are sized to nothing and redrawn with erasing (oodPark), not hidden: Qt6 showed a re-shown tree view empty, and ooDialog/WASM leaves an owner-drawn control's drawing layer when it is hidden. OodSplit keeps its sizes while squeezed below its minimums. Plugin views are proposed for v0.61 (views, openView(studio, kind, item), a view object with attach(surface), detach, label, dirty, listening to the change bus). Tests: t33_project 18 checks; tests/ood/st18_tabs on both runners. Designer v0.61: the agent box on the documentation. On a document's tab, or beside a form when the documentation was the editor used last (lastEditor, from the rich editors' focus), the asks are Write (PAGE, task needed), Draft (PAGE, no task: drafted from the form) and Question (PAGEASK). The agent gets page.md and the program of the form the page documents (a project's own document: the project's forms as context); Cornerman is not asked first. It answers the whole page in a block opened by a line ````markdown and closed by a line ```` (four back quotes, so the page's own ``` examples stay inside); missing, unclosed or empty pages are refused; the notes are the lines before the block. Apply puts the page in the document (every tab showing it); Put back undoes it. Tests: t27_agentbox 93 checks; tests/ood/st19_docagent (native only, Qt6). Plugin views move to v0.62. v0.71 (code: Claude (Opus 5.5)), the page: site/project.js draws an OodProject kept in the ooRexx/WASM session as .local['OOD.PAGE.PROJECT'] and decides nothing itself; tabs and overview come from OodProject~summary (lines FORM name title docName dirty / DOC name file dirty / LINK from to / LAYOUT id, fields by tab). Tabs: a FORM tab per project form (order kept), a DOC tab per open page, OVERVIEW; FORM shows #work and #events with the form's design (designer.js useDesign = newDesign); DOC shows #docView (Markdown textarea, OodProjectDoc~setText on 600 ms idle; Preview renders an escaped subset: headings, lists, fenced code, `code`, **bold**, *em*; nothing taken as HTML); OVERVIEW shows each form, title, opens (OodProject~links), documentation, other pages, the project's layout and the Mermaid text. Project... menu items (data-item): newForm, docs (OodProject~docFor), newPage (Notes, Notes2...), overview, save, open, new, restore (the bundle kept in localStorage 'oodDesigner.project'; the page always starts with a new project, since tests expect MyDialog). openSource and examples call OodProjectPage.place(source): the design is made in Rexx from the source (no design proxy is passed back into eval, as the runtime documents proxies only coming out), added on a new tab or replacing the form of the same name (OodProjectForm~replaceDesign); 'New dialog' = OodProject~newForm. The bundle (OodProject~bundle / fromBundle class): first line '-- ooDialog Designer project bundle 1', then '== PROJECT CHARS n' and the project file's n characters, then per form program and per document '== FILE CHARS n NAME file' and n characters, each followed by a line end; counted in characters so content may contain anything; refusals project.err.notBundle, badBundle, shortBundle, noForm; read and fromBundle share one assembler (assemble class, files from disk or from the bundle). Code layout... (#btnLayout): this code (OodLayout~format), all the code (OodLayout~formatDesign, new; the studio's onLayoutAll calls it), each shipped layout as the person's choice (localStorage 'oodDesigner.layout', passed to OodLayout~chosen(project, mine), whose second argument is new), the project's layout set or cleared; the menu heading says the layout in force and whose. The build copies OodProject.cls, OodLayout.cls and layouts/*.layout.txt into site/ (flat; OodLayout~shippedFolder finds them beside the classes) with site/layouts.txt; the page's boot loads them. Tests: t33_project 29 checks, t35_layout 24, dztest scenario project.",
+  "invariants": [
+    "A view never copies a design or a document: every tab shows the one OodDesign or OodProjectDoc, and learns of changes from its listeners.",
+    "A refused change tells nobody; a listener's failure cannot stop a change.",
+    "A pane a mode puts away is sized to nothing and erased, never left drawn.",
+    "An agent's page is applied only by the person, only when it passed its checks, and only onto the page it was asked about, unchanged since."
+  ],
+  "topics": [
+    "tabs",
+    "project",
+    "change-bus",
+    "listeners",
+    "documentation",
+    "overview",
+    "views",
+    "plugin-views",
+    "agent-box",
+    "documentation-assistant",
+    "markdown"
+  ],
+  "related": [
+    "oodialog-designer.prepackaged",
+    "oodialog-designer.flowchart",
+    "oodialog-designer.plugins"
+  ],
+  "provenance": {
+    "package": "packages/oorexx_oodialog_designer_v0.71",
+    "branch": "animatedads/oorexx oodialog-designer 461dde4",
+    "written_by": "Claude (Opus 5.5)",
+    "date": "2026-12-14"
+  }
+}
