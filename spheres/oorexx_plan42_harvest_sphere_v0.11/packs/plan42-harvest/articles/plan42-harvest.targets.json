@@ -1,0 +1,32 @@
+{
+ "id": "plan42-harvest.targets",
+ "kind": "article",
+ "sphere": "plan42-harvest",
+ "section": "design",
+ "version": "0.1",
+ "title": "The target list: criteria, pinning, verification result",
+ "authority": "architecture Tom Dyer; criteria C1-C6 from Claude (Opus 5.5), free-coder chat (18 Dec 2026); list, verifier and this text Claude (Opus 5.5), plan42-harvest chat",
+ "summary": "55 entries in data/targets.json: 49 harvest targets (Python 19, C 15, C++ 10, Rust 3, Bash 2; tier 1: 25, tier 2: 19, tier 3: 5), 1 estate entry (Tom's own ooRexx) and 5 recorded exclusions. Families map to Plan42 preferred capability families: csv, json, yaml, config, cli, log, string, time, retry, crypto (usage shape only), math, test, compiler, oorexx. Verification run of 18 Dec 2026 (p42h_targets.rex 0.1-dev1): every one of the 49 harvest targets pinned (PINNED) with its licence identified from the licence text at the pinned commit; exclusions evidenced the same way: redis 8.12.2 SSPL-1.0 + RSALv2 (DENY), coreutils v9.12 GPL-3.0, shellcheck v0.12.0 GPL-3.0, hypothesis v6.177.1 MPL-2.0, ooRexx core CPL-1.0 (all BEHAVIOUR route only). Tiers: 1 = harvest now (the Python front end exists), 2 = harvest when the language front end exists, 3 = large or low routine density. Maintenance flags (C6) are recorded, not acted on: log.c 2020, pure-bash-bible 2020, yaml-cpp 0.8.0 of 2023, tomlc99 and log.c have no release tags and are pinned to the default branch head. musl comes from the kraj/musl GitHub mirror; its commit must be cross-checked against git.musl-libc.org before sealing. The per-target pins are in corpus plan42-harvest.target-pins.",
+ "decided": [
+  "C1 licence first: permissive licences only for structural (AST) harvest; copyleft only through the behaviour route (tests and documentation into spec), never through this converter",
+  "C2 real test suites: tests become Plan42 expectations and qualification evidence",
+  "C3 density of routine operations mapped to the preferred families",
+  "C4 small bounded modules: harvest is limited to each entry's declared scope paths",
+  "C6 maintained and stable: every entry pinned to a release tag and the commit it peels to"
+ ],
+ "proposed": [
+  "C5 (same job in several languages) kept, demoted from harvest criterion to lower-table oracle: two independent implementations under one test suite (CPython csv.py and _csv.c under test_csv.py) are the only independent proof that a lowered form behaves like the sample (Claude, plan42-harvest chat, answering the free-coder chat's proposal to drop C5)",
+  "Add valkey-io/valkey (BSD-3-Clause) only if a C key-value example is wanted"
+ ],
+ "invariants": [
+  "UNKNOWN is never harvested: no licence identified means no harvest",
+  "An excluded entry is still verified so its exclusion carries evidence",
+  "Pre-release tags (rc, alpha, beta, a1/b2, init, milestone) are never pinned"
+ ],
+ "provenance": [
+  {"artifact": "spheres/plan42_experiment_v0.1/packs/plan42/22-article-plan42.preferred-registry.json", "sha256": "b4c5e01e688139f1ad76491aca9b46d4eb0513c6a37440456afd018cc10593ad"},
+  {"artifact": "spheres/oorexx_freecoder_design_sphere_v0.2/packs/free-coder/articles/free-coder.open.json", "sha256": "e32335b429afa3a0190642ca932bb7f4c933693526dae54ba6d296e7bc69257a"}
+ ],
+ "related": ["plan42-harvest.licence", "plan42-harvest.start", "plan42-harvest.open"],
+ "selectors": []
+}
