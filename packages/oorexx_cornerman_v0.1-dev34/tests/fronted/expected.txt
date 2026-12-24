@@ -1,0 +1,56 @@
+# Cornerman v0.1-dev4: Sovereign Fronted. Expectations sealed before any of
+# this code was written.
+# Architecture: Tom Dyer (5 Dec 2026, 20:33, 20:36 and 20:45): a model outside
+# the zone never sees the personal data in a sheet; cornerman-sovereign takes
+# the upload on its own web page, replaces customer identifiers with handles,
+# the model works on handles and hands its work back, and the zone node maps
+# the handles back and delivers to the user in the UK. Formats: xls, ods, csv.
+# How long the mapping is kept is an option the model negotiates.
+# Expectations: Claude (Opus 5.5), 2026-12-05, worked by hand.
+#
+# Readings taken by Claude, for Tom to overturn:
+#  - "negotiate": the model proposes a retention (JOB, or N days with a
+#    reason) within a ceiling the company's policy sets; the user sees the
+#    proposal on the upload page and agrees by uploading, or shortens it.
+#    The model alone never sets it: the mapping is the re-identification key.
+#  - the estate kit (oorexx_spreadsheet_intentions) reads .xlsx and .ods and
+#    reads and writes .csv, .xlsx and .ods; it has no reader for the legacy
+#    binary .xls, so .xls is refused with a request to save as .xlsx or .ods
+#    until Tom says otherwise.
+#  - this is pseudonymisation, not anonymisation: the mapping exists, in zone.
+#  - the model's results are testimony, delivered as proposals for review.
+#  - the mapping is encrypted at rest under a key derived from the vault
+#    master key; no new key is made.
+#
+# Opening a job (MCP)
+F01 fronted.open at the UKEU node answers a job id and an upload link on the zone's own site; no sheet passes through MCP
+F02 fronted.open at a US node answers REFER with the UKEU endpoint
+F03 fronted.open carries the model's retention proposal, JOB by default or a number of days with a reason; a proposal over the policy's FRONTED_RETAIN_MAX_DAYS is refused RETENTION_OVER_POLICY, naming the ceiling
+#
+# The upload (user channel)
+F04 the upload page shows the retention the model proposed and its reason; the retention stored is the one the user confirms, which may be shorter, never longer
+F05 .xlsx, .ods and .csv are read; a legacy .xls is refused UNSUPPORTED_FORMAT, asking for .xlsx or .ods
+F06 each column has a role, IDENTIFIER, QUASI, KEEP or DROP; the page proposes roles from the header names and the detectors, and the user confirms them before anything else happens
+#
+# Pseudonymisation
+F07 each distinct identifier gets one handle, CUS- and six characters, random and unique within the mapping; the same identifier gets the same handle wherever it appears
+F08 handles do not follow row order: over 50 rows, the handles in row order are not in sorted order, and none contains its row number
+F09 a QUASI date of birth becomes a ten-year age band at the job date; a QUASI UK postcode becomes its outward code; a QUASI column with no rule is dropped
+F10 every KEEP and QUASI text cell is scanned by the detectors; a cell with a finding or CANNOT_TELL is replaced by [WITHHELD] and counted
+F11 the file the model fetches (fronted.fetch) holds no value from an IDENTIFIER or DROP column and no withheld text
+F12 the mapping is kept only at the zone node, encrypted at rest; no MCP answer, log line or job record holds an identifier
+#
+# Return and delivery
+F13 fronted.return takes the model's rows keyed by handles; they are stored as TESTIMONY, and the answer to the model holds counts only
+F14 a handle not issued for the job's mapping is flagged UNKNOWN_HANDLE; its row is delivered marked and unmapped
+F15 an original identifier, or a detector finding, in the model's return is flagged LEAK in the job record and raises SOVEREIGN_DATA with basis LEAK and the hop CALLER
+F16 the delivery is a new workbook in the uploaded format, handles replaced by the identifiers, every row marked "model-proposed, for review" with the model's stated rule when given; only the signed-in user who uploaded can download it, from the zone node
+F17 the delivery writes every value as text: a value beginning with =, +, - or @ stays text
+#
+# Retention
+F18 retention JOB: the mapping is deleted, with VACUUM and WAL truncation, when the user downloads the delivery, or 7 days after upload if the job never completes
+F19 retention N days: a follow-up job from the same account naming the earlier job reuses its mapping, so an identifier keeps its handle; after N days the mapping is deleted and reuse answers MAPPING_EXPIRED
+F20 the model may ask to extend the retention (fronted.retain); it takes effect only when the user confirms on the user channel, within the policy's ceiling
+#
+# Record
+F21 one FRONTED_JOB record per job: rows, columns by role, cells withheld, handles issued, unknown handles, leaks, the retention proposed and agreed, who confirmed, times; never a value
