@@ -1,0 +1,173 @@
+# Published instruction set: IBM System/38, AS/400, IBM i - Machine Interface, programs of the original model (OPM)
+# An instruction set above the hardware.  There are no registers: an instruction names objects of the program, each with a type.
+#   optional forms and conditions | operands | operation code
+#   B branch   I indicator   S short: the first operand is also the second   R round
+#   n a number   N a numeric variable   c a string of bytes, or a number seen as one   C the same as receiver   k one byte to pad with
+#   a a character string   A a character variable   e an internal entry point   r a return point: a binary number or *   z a pointer or *
+#   p a space pointer   P any pointer   o an object with an address   i an instruction pointer   b a branch target   l an operand list or *   * always null
+#   7 a description of a scalar in 7 bytes
+#   m an exception monitor   x a character string or *   s a number of bits: a number, BIN(2) UNSGND or CHAR(2)
+# Conditions in their groups: HI POS ZC / LO NEG NTZNTC IGN / EQ ZER ZNTC DFR SGN / UNOR NAN NTZC UNEQ.  N in front negates.
+chip: ibm-mi
+title: IBM Machine Interface (AS/400, IBM i) instructions
+source: IBM i Machine Interface Instructions; Create Program (QPRCRTPG) API, Program syntax
+byteorder: big
+flags:
+= CPYNV | Copy a number, whatever the two types are |
+BIR POS NEG ZER NAN | N, n | 1042
+= ADDN | Add |
+BIRS POS NEG ZER NAN | N, n, n | 1043
+= SUBN | Subtract |
+BIRS POS NEG ZER NAN | N, n, n | 1047
+= MULT | Multiply |
+BIRS POS NEG ZER NAN | N, n, n | 104B
+= DIV | Divide |
+BIRS POS NEG ZER NAN | N, n, n | 104F
+= REM | Remainder of a division |
+BIS POS NEG ZER | N, n, n | 1073
+= NEG | The number with the other sign |
+BIS POS NEG ZER NAN | N, n | 1056
+= EXTRMAG | The number without its sign |
+BIS POS ZER NAN | N, n | 1052
+= SCALE | Shift digits: times a power of 10 for decimal, of 2 for binary |
+BIS POS NEG ZER | N, n, n | 1063
+= CMPNV | Compare two numbers |
+BI HI LO EQ UNOR | n, n | 1046
+= CPYBLA | Copy bytes from the left, as many as the shorter one has |
+- | C, c | 10B2
+= CPYBLAP | Copy bytes from the left, and pad |
+- | C, c, k | 10B3
+= CPYBREP | Fill with copies of a string |
+- | C, c | 10BE
+= CMPBLA | Compare bytes from the left, as many as the shorter one has |
+BI HI LO EQ | c, c | 10C2
+= CMPBLAP | Compare bytes from the left, the shorter one padded |
+BI HI LO EQ | c, c, k | 10C3
+= CAT | Join two strings, and pad with blanks |
+- | C, c, c | 10F3
+= SCAN | Where one string begins inside another, or 0 |
+BI POS ZER | N, c, c | 10D3
+= VERIFY | Where the first byte stands that is not in a list, or 0 |
+BI POS ZER | N, c, c | 10D7
+= EXCHBY | Exchange two strings of the same length |
+- | C, C | 10CE
+= AND | And |
+BIS ZER | C, c, c | 1093
+= OR | Or |
+BIS ZER | C, c, c | 1097
+= XOR | Exclusive or |
+BIS ZER | C, c, c | 109B
+= NOT | Complement |
+BIS ZER | C, c | 108A
+= CVTHC | Bytes to their hexadecimal digits |
+- | A, a | 1086
+= CVTCH | Hexadecimal digits to bytes |
+- | A, a | 1082
+= CVTNC | A number into a string that is laid out as described |
+- | C, n, 7 | 10A3
+= CVTCN | A number out of a string that is laid out as described |
+- | N, c, 7 | 1083
+= SETSPP | Let a space pointer point to an object |
+- | p, o | 0082
+= ADDSPP | Move a space pointer on |
+- | p, p, n | 0083
+= SUBSPP | Move a space pointer back |
+- | p, p, n | 0087
+= CPYBWP | Copy bytes, and the pointers among them stay pointers |
+- | P, z | 0132
+= CPYBRA | Copy bytes from the right, as many as the shorter one has |
+- | C, c | 10B6
+= CPYBRAP | Copy bytes from the right, and pad on the left |
+- | C, c, k | 10B7
+= CMPBRA | Compare bytes from the right, as many as the shorter one has |
+BI HI LO EQ | c, c | 10C6
+= CMPBRAP | Compare bytes from the right, the shorter one padded on the left |
+BI HI LO EQ | c, c, k | 10C7
+= CPYBOLA | Copy bytes from the left between operands that may lie over each other |
+- | C, C | 10BA
+= CPYBOLAP | Copy bytes from the left and pad, between operands that may lie over each other |
+- | C, C, k | 10BB
+= TRIML | The length of a string without the trim character at its end |
+- | N, a, k | 10A7
+= XLATE | Translate the characters that stand in a list into those of a second list |
+- | A, a, x, a | 1094
+= XLATEWT | Translate every character by a table of 256 |
+- | A, a, a | 109F
+= TSTRPLC | Replace everything before the first digit 1 to 9 of a zoned number |
+- | A, a | 10A2
+= TSTBTS | Test one bit of a string |
+BI ZER | c, n | 100E
+= SETBTS | Set one bit of a string |
+- | C, n | 101E
+= CLRBTS | Clear one bit of a string |
+- | C, n | 102E
+= CPYBTL | Copy a field of bits, right adjusted, with zeros before it |
+- | C, C, n, n | 101C
+= CPYBTA | Copy a field of bits, right adjusted, with its sign before it |
+- | C, C, n, n | 102C
+= CPYBBTL | Copy bytes into a field of bits, cut or filled with zeros on the left |
+- | C, n, n, C | 103C
+= CPYBBTA | Copy bytes into a field of bits, cut or filled with the sign on the left |
+- | C, n, n, C | 104C
+= CPYBTLLS | Copy bits, shifted left |
+- | C, c, s | 102F
+= CPYBTRLS | Copy bits, shifted right with zeros |
+- | C, c, s | 103F
+= CPYBTRAS | Copy bits, shifted right with the sign |
+- | C, c, s | 101B
+= DIVREM | Divide, and keep the remainder too |
+BIRS POS NEG ZER | N, n, n, N | 1074
+= ADDLC | Add two strings of bytes as unsigned numbers |
+BIS ZC NTZNTC ZNTC NTZC | A, a, a | 1023
+= SUBLC | Subtract two strings of bytes as unsigned numbers |
+BIS ZC NTZNTC ZNTC NTZC | A, a, a | 1027
+= SETSPPFP | Let a space pointer point where another pointer points |
+- | p, P | 0022
+= SETSPPO | Set the offset of a space pointer in its space |
+- | p, n | 0092
+= STSPPO | The offset of a space pointer in its space |
+- | N, p | 00A2
+= SUBSPPFO | The difference of the offsets of two space pointers |
+- | N, p, p | 0033
+= CMPPTRE | Compare two pointers: the same kind and the same value? |
+BI EQ | P, P | 1012
+= CMPPTRT | Compare the kind of a pointer with a code: 00 none, 02 space, 04 instruction |
+BI EQ | P, x | 10E2
+= CMPSPAD | Compare where two objects lie: in one space high, low or equal, else unequal |
+BI HI LO EQ UNEQ | o, o | 10F2
+= CMPPSPAD | Compare where a space pointer points with where an object lies |
+BI HI LO EQ UNEQ | p, o | 10E6
+= CPYHEXNN | Copy the low half of a byte to the low half of another |
+- | C, c | 1092
+= CPYHEXNZ | Copy the low half of a byte to the high half of another |
+- | C, c | 1096
+= CPYHEXZN | Copy the high half of a byte to the low half of another |
+- | C, c | 109A
+= CPYHEXZZ | Copy the high half of a byte to the high half of another |
+- | C, c | 109E
+= SIGEXCP | Signal an exception to the monitors of this program |
+BI IGN DFR | p, p | 10CA
+= TESTEXCP | Was an exception deferred for this monitor? Its data comes too |
+BI SGN | p, m | 104A
+= RETEXCPD | The data of the exception that a handler is handling |
+- | p, a | 03E2
+= RTNEXCP | Leave a handler that is a routine: do the instruction again, or go on behind it |
+- | p | 03E1
+= MATINVAT | The pointer to the own invocation |
+- | p, x, p | 0533
+= SETIP | Let an instruction pointer point to an instruction |
+- | i, b | 1022
+= B | Branch |
+- | b | 1011
+= CALLI | Call a routine of this program; the pointer gets the way back |
+- | e, l, i | 0293
+= RTX | Return to whoever called the program |
+- | r | 02A1
+= END | The end of the instruction stream, made by PEND; when it is reached it returns like RTX * |
+- | | 0260
+! CALLX XCTL | calls another program, and only one program is loaded here
+! RSLVSP CRTS DESS MATS | works with objects of the system, and there is no system here
+! EDIT CVTEFN | is not modelled yet
+! SETDP SETSPPD SETDPADR SETDPAT RSLVDP | works with data pointers, which are not modelled
+! SEARCH SCANWC ECSCAN CVTD CVTT CVTTS | is not modelled yet
+! NOOP NOOPS | is for the builder of a program template, not for a program
