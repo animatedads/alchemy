@@ -1,0 +1,37 @@
+rx2cpp compiler sphere v0.18 qualification
+Date: 2026-12-24
+Requires: LLM Gopher v0.21-dev1+
+Qualified by: Claude (Opus 5.6). Architecture of rx2cpp: Tom Dyer. Coding of the work it describes: Claude (Opus 5.6).
+
+Baseline: rx2cpp commit 4dc0e53 (github.com/animatedads/oorexx, oorexx2cpp, branch wip-2026-10-29): the gate and
+merge-gate records of f6ca550. Main is 81849f2, the merge --no-ff of f6ca550 (oorexx2cpp/
+byte-identical to f6ca550).
+Artifact: rx2cpp-4dc0e53.zip  (git archive --format=zip 4dc0e53 oorexx2cpp)
+SHA-256: f985f67ed5accaa5153c1d3abb7049291b202f4e0f9a201bc62cf8d5e7186313
+Gates of f6ca550 (reference interpreter ooRexx trunk r14244): full regression 141 of 141 (two sittings); ooTest
+CATCH 171/172, FINALLY 222/222, THROW 36/37 (test/trunk copies of 2026-12-19); self-build fixed point PASS from the
+real path (librx2cppc.so 1169 s, native 352 s, interpreted 462 s); pbench2 dumps identical over 162,260 elements,
+Debug 39.3 / 141.1 s (3.59x), Release 41.2 / 43.5 s (1.06x, unsteady machine), +0.7% instructions; merge gate on 81849f2 (the library
+built from main's tree) 3.95x Debug, 1.19x Release.
+
+Objects: sphere, access-policy, 15 articles, 2 corpora (rx2cpp.lessons 56 records, rx2cpp.continuity
+17 records).
+Provenance: 207 structured entries against the artifact, computed by qualification/build/build.py from the
+archive itself (section entries from their headings, row entries from their text); every member present; every line
+range inside its member.
+
+Results (LLM Gopher v0.21-dev1 package, fresh LLM_GOPHER_ENV):
+- sphere edit validate => VALID (19 objects, 0 problems)
+- sphere edit lint     => CLEAN (0 warnings)
+- sphere edit package  => PACKAGED
+- sphere load rx2cpp --override rx2cpp_sphere_v0.18.zip => ACTIVATED (version 0.18)
+- tests/run.sh         => PASS RX2CPP SPHERE v0.18
+  (context lists all 15 articles; corpus search FOUND for every term in tests/run.sh)
+
+This qualifies the sphere's structure and searchability against the named artifact. It does not re-run
+rx2cpp's own regression; the repository's test scripts and native/build_self.sh remain authoritative.
+
+Autobuild structure test (no Gopher needed): rexx tests/test_sphere.rex => PASS (ids, versions, sections, summary
+sizes, provenance pins, corpora, MANIFEST.sha256). Build script and content: qualification/build/ (run as
+python3 -I build.py rx2cpp-4dc0e53.zip <sha256> 4dc0e53 <outdir> <debug ratio> <release ratio> <merge-gate text>; it
+reads the v0.17 sphere package for the carried articles and corpora).

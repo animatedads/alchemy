@@ -1,0 +1,89 @@
+{
+  "kind": "article",
+  "id": "rx2cpp.tracebacks",
+  "version": "0.18",
+  "sphere": "rx2cpp",
+  "section": "architecture",
+  "title": "Tracebacks of errors in compiled code",
+  "summary": "Since f6ca550 the TRACEBACK and POSITION of an error in compiled code are the interpreter's: the clauses that ran, with line numbers, indentation and source text (before, the wrapper's internals: RX2CPP_MAIN, CALLWITH). Each compiled body has a static table of its clauses (rx::ClauseInfo: line, block depth, text) and a frame on the thread (rx::CodeFrame _rxCF) whose index every clause sets; a native entry pushes a frame with its name. rx::SyntaxCondition and rx::RaiseToCaller record the frames when they are made, since the C++ frames are gone when the error is trapped. rx::compiledTraceback then puts the condition object the interpreter made right.",
+  "invariants": [
+    "Indentation = ThreadState::traceIndent (the level's base) + the clause's depth + CodeFrame::bias. Only the ends of loops change bias (endLoop unindents once more after a second pass); blocks with a loop inside set it back.",
+    "compiledTraceback drops helper frames (packages rx2cpp_*), our native entries, stubs and the launcher, puts the compiled clauses in and keeps interpreted frames between them (sortWith). It leaves an object alone that was put right in an inner entry.",
+    "An error leaves compiled code as that condition object (raiseSyntaxIn, RaiseConditionObject): Activity::raiseConditionObject keeps the TRACEBACK it is given.",
+    "A new statement or control clause needs its clause entry (RxHybridCompiler~clauseLineCode), or the frame names the clause before it.",
+    "Release every reference from ArrayAt / DirectoryAt / SendMessage (rxobj::LocalRefs): unreleased ones made each trapped error slower than the last (400 us at 40,000 errors, 88 us now, 66 before tracebacks).",
+    "Cost otherwise: +0.7% instructions on pbench2."
+  ],
+  "authority": "project-artifact",
+  "topics": [
+    "traceback",
+    "TRACEBACK",
+    "POSITION",
+    "STACKFRAMES",
+    "CodeFrame",
+    "ClauseInfo",
+    "source lines"
+  ],
+  "provenance": [
+    {
+      "artifact": "rx2cpp-4dc0e53.zip",
+      "sha256": "f985f67ed5accaa5153c1d3abb7049291b202f4e0f9a201bc62cf8d5e7186313",
+      "member": "oorexx2cpp/HANDOFF_2026-10-13.md",
+      "line_start": 1822,
+      "line_end": 1852,
+      "claim": "Source lines in tracebacks: design, cost, what is left."
+    },
+    {
+      "artifact": "rx2cpp-4dc0e53.zip",
+      "sha256": "f985f67ed5accaa5153c1d3abb7049291b202f4e0f9a201bc62cf8d5e7186313",
+      "member": "oorexx2cpp/HANDOFF_2026-10-13.md",
+      "line_start": 1789,
+      "line_end": 1820,
+      "claim": "Clause lines of END, WHEN, CATCH, FINALLY; the design."
+    },
+    {
+      "artifact": "rx2cpp-4dc0e53.zip",
+      "sha256": "f985f67ed5accaa5153c1d3abb7049291b202f4e0f9a201bc62cf8d5e7186313",
+      "member": "oorexx2cpp/HANDOFF_2026-10-13.md",
+      "line_start": 1854,
+      "line_end": 1868,
+      "claim": "Gated with f6ca550; merged to main as 81849f2."
+    },
+    {
+      "artifact": "rx2cpp-4dc0e53.zip",
+      "sha256": "f985f67ed5accaa5153c1d3abb7049291b202f4e0f9a201bc62cf8d5e7186313",
+      "member": "oorexx2cpp/include/minirexx_runtime.hpp",
+      "line_start": 530,
+      "line_end": 530,
+      "claim": "rx::CodeFrame."
+    },
+    {
+      "artifact": "rx2cpp-4dc0e53.zip",
+      "sha256": "f985f67ed5accaa5153c1d3abb7049291b202f4e0f9a201bc62cf8d5e7186313",
+      "member": "oorexx2cpp/include/rx_object_bridge.hpp",
+      "line_start": 1394,
+      "line_end": 1394,
+      "claim": "rx::compiledTraceback."
+    },
+    {
+      "artifact": "rx2cpp-4dc0e53.zip",
+      "sha256": "f985f67ed5accaa5153c1d3abb7049291b202f4e0f9a201bc62cf8d5e7186313",
+      "member": "oorexx2cpp/hybrid/compiler/RxHybridCompiler.cls",
+      "line_start": 375,
+      "line_end": 375,
+      "claim": "The clause table entries."
+    },
+    {
+      "artifact": "rx2cpp-4dc0e53.zip",
+      "sha256": "f985f67ed5accaa5153c1d3abb7049291b202f4e0f9a201bc62cf8d5e7186313",
+      "member": "oorexx2cpp/native/fixtures/program_constructs/traceback.rex",
+      "claim": "Fixture: cases A-U, identical to r14244."
+    },
+    {
+      "artifact": "rx2cpp-4dc0e53.zip",
+      "sha256": "f985f67ed5accaa5153c1d3abb7049291b202f4e0f9a201bc62cf8d5e7186313",
+      "member": "oorexx2cpp/native/fixtures/program_constructs/clause_line.rex",
+      "claim": "Fixture: SIGL and POSITION, cases A-N."
+    }
+  ]
+}
