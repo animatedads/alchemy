@@ -1,0 +1,42 @@
+{
+ "id": "ob.packages",
+ "kind": "article",
+ "sphere": "oorexx-browser",
+ "section": "design",
+ "version": "0.5",
+ "title": "Six packages that operate independently",
+ "authority": "architecture and decisions Tom Dyer; JavaScript engine and first browser Muse (Meta Muse); separation, safeguards, MCP and plugin coded by Claude (Opus 5.6); written by Claude (Opus 5.6), lane cornerman-browser, 24 Dec 2026",
+ "summary": "Tom Dyer's ruling, 23 Dec 2026: the ncurses test application, the browser, the JavaScript engine and the transport are separate and operate independently. oorexx_web_url: web addresses, uses nothing. oorexx_js_engine: the engine, uses nothing. oorexx_web_transport: requests, policy, cookies; uses web_url. oorexx_web_browser: HTML, CSS, scripts, clicks; uses web_url and js_engine. oorexx_browser_panel: test applications, use the public side of browser and transport. oorexx_cornerman_browser: sessions, MCP, host, Cornerman plugin; uses the public side of the others. The browser is given its transport; with none it works on local files. They are published in one folder because they are tested together; tests/check_boundaries.rex fails when a package reaches into one that is not listed for it.",
+ "invariants": [
+  "The browser never opens a connection itself; the engine knows nothing of pages or networks.",
+  "The transport's contract is at the top of WebTransport.cls: another transport can take its place.",
+  "deps/ holds estate packages at fixed versions (API Client 0.4.1 with a clean-up fix that is not in git, Foreign Runtime 0.22.6, Compress 0.1-dev5, Logging 0.7, Crypto 0.8.6, Runtime Reference 0.4)."
+ ],
+ "provenance": [
+  {
+   "artifact": "packages/oorexx_browser_v0.1-dev8/tests/check_boundaries.rex",
+   "sha256": "9c1a88bdee5a2450a244818daa943f69eac3f743b88759c00dbeb769cfe03e77"
+  },
+  {
+   "artifact": "packages/oorexx_browser_v0.1-dev8/oorexx_web_transport_v0.1-dev3/src/WebTransport.cls",
+   "sha256": "20c18dfc577ea247008839e8700ddd89755fca0804513cfa13689eba93b454aa"
+  },
+  {
+   "artifact": "packages/oorexx_browser_v0.1-dev8/env.sh",
+   "sha256": "6f834d99926b69ccf8cd2af552827a1655ad29b5741b075883db16d7267ae036"
+  }
+ ],
+ "related": [
+  "ob.start",
+  "ob.api",
+  "ob.safeguards",
+  "ob.engine",
+  "ob.profiles",
+  "ob.name",
+  "ob.libraries",
+  "ob.threads",
+  "ob.cornerman",
+  "ob.panel",
+  "ob.tests"
+ ]
+}

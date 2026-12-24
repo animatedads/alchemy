@@ -1,0 +1,51 @@
+{
+ "id": "ob.profiles",
+ "kind": "article",
+ "sphere": "oorexx-browser",
+ "section": "use",
+ "version": "0.5",
+ "title": "Profiles: a page's JavaScript out of action",
+ "authority": "architecture and decisions Tom Dyer; JavaScript engine and first browser Muse (Meta Muse); separation, safeguards, MCP and plugin coded by Claude (Opus 5.6); written by Claude (Opus 5.6), lane cornerman-browser, 24 Dec 2026",
+ "summary": "Tom Dyer's idea, 24 Dec 2026: noop JavaScript relentlessly, in a profile. The rules line script-profiles FILE names a file beside the rules file; the words of that file are at the top of ScriptProfile.cls. Under relentless, the default in rules/scripts.profiles, no script of a page is fetched or run; a page that then has fewer than 40 words is read again with all but the known trackers. A script or name that is out of action is replaced by a value that answers every call, property, loop and promise with nothing, so what is kept does not fail on it. bin/profile.rex RULESFILE NAME ADDRESS proposes a profile for one page: it loads the page about ten times from kept answers, leaves scripts out by halves, and keeps those that the text, links, fields and reacting buttons need. Second load, in full and relentless, seconds: www.gov.uk 5.7 and 2.4, a Wikipedia article 14.6 and 7.2, react.dev 14.2 and 5.4, rexxla.org 3.9 and 1.7. A page made only by scripts gets slower: a React example 6.1 and 8.6.",
+ "invariants": [
+  "The file is the operator's: no page and no model can choose or change a profile. The answer's notices name the profile and how many scripts were not run.",
+  "Scripts that may clean HTML or look at a form before it is sent are marked DECIDE in a proposal and kept until a person says otherwise. The marks are found by a few words in the code: a person still reads it.",
+  "A proposal is for one page on one day.",
+  "Blocking only known trackers gained nothing measurable on the pages tried: the time is in the sites' own scripts."
+ ],
+ "provenance": [
+  {
+   "artifact": "packages/oorexx_browser_v0.1-dev8/oorexx_web_browser_v0.1-dev7/src/ScriptProfile.cls",
+   "sha256": "5b6d83db8750af875dbc11c5542dde75c9d1d29fe0cda71ab7702d43bda016c0"
+  },
+  {
+   "artifact": "packages/oorexx_browser_v0.1-dev8/oorexx_web_browser_v0.1-dev7/src/ScriptRecorder.cls",
+   "sha256": "ded5e3a53d28cab60747305d1336a8fda94184a0cba54a986743197419565821"
+  },
+  {
+   "artifact": "packages/oorexx_browser_v0.1-dev8/oorexx_cornerman_browser_v0.1-dev7/rules/scripts.profiles",
+   "sha256": "d7e1a78f42fa0aaa065246863e78261c1f3433f59658bd0d8ccbfcde6b8d1552"
+  },
+  {
+   "artifact": "packages/oorexx_browser_v0.1-dev8/oorexx_cornerman_browser_v0.1-dev7/bin/profile.rex",
+   "sha256": "74ea7eabd0f81f7ec5b0dc280f2fb9e54360f081ef2cce77741ae93143a79eeb"
+  },
+  {
+   "artifact": "packages/oorexx_browser_v0.1-dev8/oorexx_cornerman_browser_v0.1-dev7/README.md",
+   "sha256": "ebaef39ed6193ca6e6a845fb5fdcc876ea528902015b8a32604a6e87c7176a11"
+  }
+ ],
+ "related": [
+  "ob.start",
+  "ob.packages",
+  "ob.api",
+  "ob.safeguards",
+  "ob.engine",
+  "ob.name",
+  "ob.libraries",
+  "ob.threads",
+  "ob.cornerman",
+  "ob.panel",
+  "ob.tests"
+ ]
+}
