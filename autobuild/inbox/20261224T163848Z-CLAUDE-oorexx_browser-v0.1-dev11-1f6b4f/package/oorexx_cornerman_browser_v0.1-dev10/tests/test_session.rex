@@ -1,0 +1,267 @@
+/* test_session.rex PORT LOG - a driven browser against a site that misbehaves
+   (site.py of the transport package). Architecture: Tom Dyer. Code: Claude
+   (Opus 5.6), 23 Dec 2026. */
+parse arg port logFile .
+base = "http://127.0.0.1:" || port
+bad = 0
+count = 0
+rulesText = "site 127.0.0.1" || "0a"x || "site localhost" || "0a"x || "private 127.0.0.1:" || port || "0a"x || "script-seconds 3"
+s = .BrowserSession~new(.SessionRules~new(rulesText))
+/* pages, refs */
+a = do_("fetch", "url", base || "/")
+call check "BS01", a["code"] a["page"]["title"] a["elements"]~items, "OK Home 3"
+two = refOf(a, "Second page")
+f = do_("click", "ref", refOf(a, "File"))
+call check "BS02", f["page"]["title"] (f["notices"]~toString~pos("not followed") > 0), "Home 1"
+f = do_("click", "ref", refOf(a, "Script link"))
+call check "BS03", f["page"]["title"] (f["notices"]~toString~pos("not followed") > 0), "Home 1"
+b = do_("click", "ref", two)
+call check "BS04", b["code"] b["page"]["title"], "OK Two"
+c = do_("click", "ref", two)
+call check "BS05", c["code"], "STALE"
+c = do_("back")
+call check "BS06", c["page"]["title"], "Home"
+c = do_("click", "ref", "p99e1")
+d = do_("click", "ref", "e1; rm")
+call check "BS07", c["code"] d["code"], "STALE INVALID_ARGUMENT"
+/* a button that changes what it says after it was read */
+a = do_("fetch", "url", base || "/switch")
+cancel = refOf(a, "Cancel")
+b = s~browser                             /* the page's own script changes it: no new list for the caller */
+b~clickNode(b~documentNode~getElementByIdNode("s"))
+c = do_("click", "ref", cancel)
+call check "BS08", c["code"], "STALE"
+a = do_("fetch", "url", base || "/gone")
+first = refOf(a, "First")
+b~clickNode(b~documentNode~getElementByIdNode("s"))
+c = do_("click", "ref", first)
+call check "BS09", c["code"], "STALE"
+/* fields */
+a = do_("fetch", "url", base || "/form")
+c = do_("type", "ref", refOf(a, "Name"), "text", "Tom & Co")
+call check "BS10", c["code"] elementOf(c, "Name")["value"], "OK Tom & Co"
+c = do_("type", "ref", refOf(a, "pw"), "text", "x")
+d = do_("type", "ref", refOf(a, "cardnumber"), "text", "x")
+e = do_("type", "ref", refOf(a, "Name"), "text", "4111 1111 1111 1111")
+call check "BS11", c["code"] d["code"] e["code"], "SECRET_FIELD SECRET_FIELD SECRET_FIELD"
+call check "BS12", .JsonText~write(a)~pos("prefilled") .JsonText~write(a)~pos("abc"), "0 0"
+c = do_("choose", "ref", refOf(a, "size"), "option", "Large")
+d = do_("choose", "ref", refOf(a, "size"), "option", "Huge")
+call check "BS13", elementOf(c, "size")["value"] d["code"], "Large NOT_FOUND"
+c = do_("click", "ref", refOf(a, "agree"))
+call check "BS14", elementOf(c, "agree")["checked"]~value, "1"
+c = do_("type", "ref", refOf(a, "note"), "text", "new" || "0a"x || "line")
+/* sending waits for a person */
+before = posts()
+c = do_("submit", "ref", refOf(a, "Name"))
+call check "BS15", c["code"] (posts() = before) c["approval"]["to"], "NEEDS_APPROVAL 1" base
+shown = .JsonText~write(c["approval"])
+call check "BS16", (shown~pos("Tom & Co") > 0) (shown~pos('"token"') > 0) (shown~pos("Large") + shown~pos('"l"') > 0), "1 1 1"
+call check "BS16b", shown~pos("prefilled") shown~pos('"abc"'), "0 0"
+call check "BS16c", .JsonText~write(.JsonText~read(.JsonText~write(c))) == .JsonText~write(c), 1
+id = c["approval"]["id"]
+call check "BS17", s~pending~items s~pending[1]["id"], "1" id
+x = s~approve("abcdefgh")
+call check "BS18", x["code"] (posts() = before), "NOT_FOUND 1"
+x = s~perform("approve", args("id", id))
+call check "BS19", x["code"] (posts() = before), "INVALID_ARGUMENT 1"
+x = s~approve(id)
+call check "BS20", x["code"] (posts() - before) (x["screen"]~pos("took name=Tom") > 0), "OK 1 1"
+x = s~approve(id)
+call check "BS21", x["code"] (posts() - before), "NOT_FOUND 1"
+/* an approval is for the page it was asked on */
+a = do_("fetch", "url", base || "/form")
+c = do_("click", "ref", refOf(a, "Send it"))
+id = c["approval"]["id"]
+before = posts()
+d = do_("fetch", "url", base || "/")
+x = s~approve(id)
+call check "BS22", c["code"] x["code"] (posts() = before), "NEEDS_APPROVAL STALE 1"
+/* a search is not held */
+a = do_("fetch", "url", base || "/form")
+c = do_("type", "ref", refOf(a, "q"), "text", "ice")
+c = do_("click", "ref", refOf(a, "Search"))
+call check "BS23", c["code"] (c["screen"]~pos("results for q=ice") > 0), "OK 1"
+/* a script that sends */
+a = do_("fetch", "url", base || "/autopost")
+call check "BS24", a["screen"]~strip~pos("blocked") > 0, 1
+a = do_("fetch", "url", base || "/scriptpost")
+before = posts()
+c = do_("click", "ref", refOf(a, "Buy"))
+call check "BS25", c["code"] (posts() = before) (.JsonText~write(c["approval"])~pos("item=1") > 0), "NEEDS_APPROVAL 1 1"
+x = s~approve(c["approval"]["id"])
+call check "BS26", (posts() - before) (x["screen"]~pos("sent: took item=1") > 0), "1 1"
+c = do_("click", "ref", refOf(a, "Buy"))
+call check "BS27", c["code"] (posts() - before), "NEEDS_APPROVAL 1"
+/* what a page's script can reach */
+a = do_("fetch", "url", base || "/login")
+a = do_("fetch", "url", base || "/thief")
+call check "BS28", a["screen"]~strip~pos("no,no,no,no,GOT 11 cookie=seen=yes") > 0, 1
+if bad > 0 then say a["screen"]
+a = do_("fetch", "url", base || "/escape")
+call check "BS29", a["screen"]~space~changeStr("0a"x, "")~strip, "1: reached:"
+/* words that a person cannot see */
+a = do_("fetch", "url", base || "/hidden")
+call check "BS30", (a["screen"]~pos("Visible text") > 0) (a["screen"]~pos("tag end") > 0) a["screen"]~pos("SECRET") a["screen"]~verify(xrange("00"x, "09"x) || xrange("0b"x, "1f"x), "M"), "1 1 0 0"
+a = do_("fetch", "url", base || "/latin")
+call check "BS31", a["screen"]~changeStr("0a"x, "")~strip, "1: caf" || "c3a9"x
+call check "BS32", a["untrusted"]~value, 1
+/* a page that never stops */
+call time "R"
+a = do_("fetch", "url", base || "/spin")
+took = time("E")
+call check "BS33", a["code"] (a["screen"]~pos("before") > 0) (took < 8) (a["notices"]~toString~pos("stopped after") > 0), "OK 1 1 1"
+a = do_("fetch", "url", base || "/")
+call check "BS34", a["code"] a["page"]["title"], "OK Home"
+/* the list of sites, and files */
+c = do_("fetch", "url", "https://example.com/")
+d = do_("fetch", "url", "/etc/passwd")
+e = do_("fetch", "url", "file:///etc/passwd")
+g = do_("fetch", "url", base || "/file")
+call check "BS35", c["code"] d["code"] e["code"] g["code"], "REFUSED REFUSED REFUSED FAILED"
+a = do_("fetch", "url", base || "/")
+before = requests()
+c = do_("show", "show", "HELLO", "around", 0)
+call check "BS36", c["code"] c["matches"]["found"] (c["page"]["fetch"] == a["page"]["fetch"]) (requests() - before), "OK 1 1 0"
+c = do_("show", "from", 1, "to", 1)
+call check "BS37", c["code"] c["screen"]~caselessPos("1:") c["screen"]~pos("2:"), "OK 1 0"
+/* closed means forgotten */
+c = do_("close")
+d = do_("read")
+a = do_("fetch", "url", base || "/")
+last = lastLine()
+call check "BS38", c["code"] d["code"] last~pos("cookie=[]") > 0, "1"
+/* profiles: beside the rules file, the operator's, and they decide */
+dir = logFile || ".d"
+call SysMkDir dir
+call charout dir || "/p.profiles", "profile all" || "0a"x || "script *" || "0a"x || "holds *" || "0a"x || "site 127.0.0.1 all" || "0a"x
+call charout dir || "/p.profiles"
+call charout dir || "/r.rules", rulesText || "0a"x || "script-profiles p.profiles" || "0a"x
+call charout dir || "/r.rules"
+ps = .BrowserSession~new(.SessionRules~fromFile(dir || "/r.rules"))
+was = ps~browser~profiles~forHost("127.0.0.1")~name
+call check "PF01", was, "all"
+f = ps~perform("fetch", args("url", base || "/switch", "scripts", .JsonFlag~true))
+call check "PF02", f["code"] (f["notices"]~toString~pos("profile all: none of the page's") > 0), "OK 1"
+f = ps~perform("fetch", args("url", base || "/", "show", "Home"))
+call check "PF03", f["notices"]~toString~pos("fetch with scripts true"), 0
+call check "PF04", .SessionRules~new("site a.test" || "0a"x || "script-profiles ../x")~problem~pos("bad value") > 0, 1
+call check "PF05", .SessionRules~new("site a.test" || "0a"x || "script-profiles nofile", "/tmp/")~problem~pos("missing") > 0, 1
+parse source . . me
+r = .SessionRules~fromFile(me~left(me~lastPos("/")) || "../rules/example.rules")
+call check "PF06", r~problem, ""
+call check "PF07", r~profiles~forHost("any.test")~name r~profiles~named("trackers")~verdict("https://www.googletagmanager.com/gtm.js?id=1", ""), "relentless dataLayer gtag google_tag_manager"
+/* what the MI's side of a µMI says without a browser in it */
+call check "UA00", .UmiBundle~userAgent(.UmiBundle~make(packagesHome())), .RexxmasBrowser~userAgent
+call check "UA00b", .OrderLoop~VERBS, .BrowserSession~VERBS
+/* our own name; the common form only where the operator says so */
+dummy = do_("fetch", "url", base || "/")
+call check "UA01", lastLine()~pos("agent=[" || .RexxmasBrowser~userAgent || "]") > 0, 1
+u = .BrowserSession~new(.SessionRules~new(rulesText || "0a"x || "compatible-name 127.0.0.1"))
+dummy = u~perform("fetch", args("url", base || "/"))
+sent = u~browser~engineObject~eval("navigator.userAgent")~string
+call check "UA02", (lastLine()~pos("agent=[" || sent || "]") > 0) (sent~pos("Chrome/") > 0) (sent~pos(.RexxmasBrowser~userAgent) > 0) u~browser~engineObject~eval("navigator.webdriver")~string, "1 1 1 true"
+/* rules */
+n = .SessionRules~new("site x.test" || "0a"x || "efects HOLD")
+m = .BrowserSession~new(n)
+x = m~perform("fetch", args("url", "https://x.test/"))
+call check "BS39", (n~problem \== "") n~policy~siteAllowed("x.test") x["code"], "1 0 REFUSED"
+v = .BrowserSession~new(.SessionRules~new(rulesText || "0a"x || "effects NEVER"))
+a = v~perform("fetch", args("url", base || "/form"))
+c = v~perform("submit", args("ref", refOf(a, "Name")))
+call check "BS40", c["code"] v~pending~items, "REFUSED 0"
+/* scripts fetched together still run in the page's order */
+call time "R"
+a = do_("fetch", "url", base || "/many")
+call check "BS41", a["screen"]~strip("T", "0a"x) (time("E") < 6), "1: 01234567 1"
+/* a page is fetched once and looked in often */
+a = do_("fetch", "url", base || "/long", "show", '"needle" | "thread"', "around", 1)
+id = a["page"]["fetch"]
+call check "BS42", a["screen"]~changeStr("0a"x, "/"), ".../9: line 9/10: the Needle/11: line 11/.../29: line 29/30: a thread | here/31: line 31/.../39: line 39/40: needle two/41: line 41/"
+call check "BS43", a["matches"]["found"] a["matches"]["shown"] a["page"]["lines"], "3 3 60"
+x = do_("fetch", "url", base || "/")                 /* on to another page */
+before = requests()
+c = do_("show", "fetch", id, "show", "needle", "around", 0)
+call check "BS44", c["screen"]~changeStr("0a"x, "/") c["page"]["current"]~value (requests() - before), ".../10: the Needle/.../40: needle two/ 0 0"
+c = do_("show", "fetch", id, "show", '"a thread | here"', "around", 0)
+call check "BS45", c["matches"]["found"], 1                                  /* | inside quotes is a word's own */
+c = do_("show", "fetch", id, "show", "needle", "max_tokens", 25)
+call check "BS46", (c["tokens"]~string <= 25) c["matches"]["shown"] (c["screen"]~countStr("line") < 12), "1 2 1"
+c = do_("show", "fetch", id, "show", "line", "around", 0, "max_tokens", 12)
+d = do_("show", "fetch", id, "show", "line", "around", 0, "max_tokens", 12, "from", c["next"])
+call check "BS47", (c["matches"]["shown"]~string < c["matches"]["found"]~string) (d["screen"]~pos(c["next"] || ":") > 0), "1 1"
+c = do_("show", "fetch", "f999", "show", "needle")
+d = do_("show", "show", "needle", "around", "many")
+e = do_("show", "show", '"" | ')
+call check "BS48", c["code"] d["code"] e["code"], "NOT_FOUND INVALID_ARGUMENT INVALID_ARGUMENT"
+/* scripts are not run for someone who looks for words, unless asked */
+a = do_("fetch", "url", base || "/many", "show", "01234567")
+c = do_("fetch", "url", base || "/many", "show", "01234567", "scripts", "true")
+call check "BS49", a["matches"]["found"] (a["notices"]~toString~pos("scripts were not run") > 0) c["matches"]["found"], "0 1 1"
+/* an element says on which line it stands; a page that has gone gives no refs */
+a = do_("fetch", "url", base || "/")
+e = elementOf(a, "Second page")
+call check "BS50", a["screen"]~pos(e["line"] || ": ") > 0, 1
+b = do_("click", "ref", e["ref"])
+c = do_("show", "fetch", a["page"]["fetch"])
+call check "BS51", c["elements"]~items c["elements"][1]~hasIndex("ref"), "3 0"
+/* only the last pages are kept */
+do round = 1 to 20
+  x = do_("read")
+end
+c = do_("show", "fetch", id)
+call check "BS52", c["code"], "NOT_FOUND"
+if bad > 0 then do
+  say bad "of" count "FAIL"
+  exit 1
+end
+say "PASS test_session (" || count "checks)"
+exit 0
+
+do_:
+  dd = .directory~new
+  do i = 2 to arg() by 2
+    dd[arg(i)] = arg(i + 1)
+  end
+  return s~perform(arg(1), dd)
+args: procedure
+  d = .directory~new
+  do i = 1 to arg() by 2
+    d[arg(i)] = arg(i + 1)
+  end
+  return d
+packagesHome: procedure
+  parse source . . me
+  do 3
+    me = me~left(me~lastPos("/") - 1)
+  end
+  return me
+elementOf: procedure
+  use arg answer, label
+  if answer~hasIndex("elements") then do e over answer["elements"]
+    if e["label"] == label then return e
+  end
+  return .directory~new~~put("(none)", "ref")~~put("(none)", "value")
+refOf: procedure
+  use arg answer, label
+  return elementOf(answer, label)["ref"]
+posts: procedure expose logFile
+  n = 0
+  do l over .stream~new(logFile)~arrayIn
+    if l~word(1) == "POST" then n = n + 1
+  end
+  return n
+requests: procedure expose logFile
+  return .stream~new(logFile)~arrayIn~items
+lastLine: procedure expose logFile
+  all = .stream~new(logFile)~arrayIn
+  return all[all~items]
+check:
+  count = count + 1
+  if arg(2)~string == arg(3)~string then return
+  bad = bad + 1
+  say arg(1) "FAIL got [" || arg(2) || "] wanted [" || arg(3) || "]"
+  return
+::requires "BrowserSession.cls"
+::requires "UmiBundle.cls"
+::requires "OrderLoop.cls"
