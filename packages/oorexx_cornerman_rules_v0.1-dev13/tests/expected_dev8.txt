@@ -1,0 +1,19 @@
+oorexx_cornerman_rules v0.1-dev8 -- expectations, written before the code.
+Architecture: Tom Dyer. Text: Claude (Opus 5.6), 2026-12-24. DRAFT until Tom Dyer approves it.
+The lists of dev1 to dev7 stay in force (expected_dev1.txt to expected_dev7.txt), but LL08 and LL09: the core has context~ask now.
+Core: oorexx_cornerman v0.1-dev36. "Live" is the core's own fixture provider on 127.0.0.1 over TLS. No model of a vendor is called.
+
+LV01 In the real core, over TLS and with a live provider: POST /api/decide/ and rules.call over MCP ask, wait and decide. The customer
+     sees one answer, with the model named, and nothing of the pass that waited. One question goes out.
+LV02 Nothing is set: the customer reads that a spending limit is missing and on which page to set it. Nothing goes out.
+LV03 A chain that waited for a person goes on, asks two endpoints, and ends DONE; the same state a second time is refused.
+LV04 Counts, reports and the charge show one decision for one decision. A provider that fails costs no decision, and the caller reads why.
+LV05 The question that a provider gets holds the parameters in "sends" and no others.
+LV06 A read-only account is not asked for: the caller reads that an account which may only read asks nothing.
+LV07 The manifest says "asks": "LLM" at the three tools and the three doors that may ask, and nowhere else.
+LV08 Each reason that the core can give (REQ-00014779) has words for a customer; none shows the bare code word.
+TL01 The pasted code waits long enough for an endpoint that asks an LLM (90 seconds), and says so. Where nothing is asked it stays at 15.
+     CORNERMAN_TIMEOUT changes it in the client files.
+TR03 In bin/try.sh, "key" stores a key of a provider that the person types, unseen, in the scratch node, with a limit of 0.05 USD for a question
+     and 0.50 USD for a day. "message TEXT" then asks a real model. The key is on no command line and in no file outside the node's own
+     store, and quit deletes that. Not tested here with a real key.
