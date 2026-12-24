@@ -1,0 +1,40 @@
+{
+ "kind": "article",
+ "id": "asm.start",
+ "sphere": "oorexx-asm-machine",
+ "version": "0.1-dev12",
+ "title": "What it is and how to run it",
+ "section": "start",
+ "summary": "Assembly language interpreted in ooRexx for eight chips, three whole microcontrollers (ATmega328P, ATmega2560, STM32F103) and the Machine Interface of the AS/400 and IBM i. The chips: x86-64, MC68000, RISC-V RV32IMAC, WCH CH32V003, ARMv4T with Thumb, MOS 6502, Zilog Z80 and Intel 8051. It assembles, checks the program for that chip, runs it, and steps forward and back.",
+ "authority": "built and tested offline (architecture Tom Dyer; code and writing Claude (Opus 5.6), 2026-12-24; Machine Interface revised by Claude (Fable 5.2))",
+ "invariants": [
+  "A refused instruction changes nothing",
+  "Every refusal has a code, a line and a sentence"
+ ],
+ "procedure": [
+  "rexx asm.rex help",
+  "rexx asm.rex run examples/strings.asm",
+  "rexx asm.rex run examples/hello.arm",
+  "rexx asm.rex run examples/hello.a51",
+  "rexx asm.rex run examples/hello.ch32",
+  "rexx asm.rex run a.out --entry fib --set edi=10",
+  "rexx asm.rex debug examples/faulty.asm",
+  "sh run_tests.sh"
+ ],
+ "provenance": [
+  {
+   "artifact": "packages/oorexx_asm_machine_v0.1-dev12/README.md",
+   "sha256": "bdf75aca1303902382bab62ae1618d06e5f5135dea684cc9ef25d6ac0f1b7c60",
+   "claim": "use, checks, results, limits"
+  },
+  {
+   "artifact": "packages/oorexx_asm_machine_v0.1-dev12/asm.rex",
+   "sha256": "a707c2b5a6fba93cb6296aab5b4e5e59abf3f6e981637578fe78700e866bfe4b",
+   "claim": "the command"
+  }
+ ],
+ "qualification_boundaries": {
+  "status": "1013 suite checks pass; 0 unexplained differences from hardware, QEMU, SingleStepTests, uCsim or simavr; 63 of 63 compiled C runs agree",
+  "field": "ooRexx 5.3.0 from the GitHub mirror; dev1 to dev11 also in Autobuild; not run on r13196"
+ }
+}
