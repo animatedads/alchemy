@@ -1,0 +1,37 @@
+{
+ "authority": "project-artifact",
+ "id": "rexxmas-objc.recording",
+ "kind": "article",
+ "section": "interfaces",
+ "sphere": "rexxmas-objc",
+ "title": "The recording: go to any step without running, freeze it, load it",
+ "version": "0.4",
+ "summary": "e~keepJournal = .true gives r[\"recording\"], one run as changes. The way back is that of the hot journal of the KL10 and IBM 4361 emulators; the file is their cold freeze: a schema, a SHA-256, refused when it is not whole. The KL10 class itself costs about 9 KB for each step, so the steps here are single texts, and that class is kept in the tests as a witness. Running on from a step is not possible: part of where the interpreter stands is in the call stack of ooRexx, so a value changed by hand means a new run from the start. Architecture: Tom Dyer. Code: Claude (Opus 5.6). Article written by Claude (Opus 5.6), 24 December 2026.",
+ "invariants": [
+  "rec~at(n): what a run stopped before step n answers: outcome, line, state, objects, ledger, output, log, notes. Nothing is run.",
+  "rec~steps, rec~lineAt(n), rec~events, rec~event(i), rec~eventsBefore(n), rec~final, rec~madeFrom.",
+  "rec~freeze([directory of remarks]) answers text, the same wherever one has been in the recording. .OcRecording~load(text) answers the same recording. Schema OBJC_RECORDING/1. sha256sum must be there.",
+  "rec~confirm(.OcEngine~new): .true when the source run again gives the same text to the byte. Refused for a recording made with dummies, faults or a hook.",
+  "The SHA-256 shows that a file is whole, not who made it. The file holds the source.",
+  "Cost: about 2,000 steps a second to record, about 4 MB of memory for each 1,000 steps. One step back: under a millisecond. Longest jump in 21,014 steps: 0.2 seconds.",
+  ".OcSession records 2,000 steps at first (horizon) and doubles that when asked to go further. Call forget after changing what setUp prepares."
+ ],
+ "provenance": [
+  {
+   "artifact": "packages/oorexx_objc_interpreter_v0.4/OcRecord.cls",
+   "sha256": "6aecd488145626e5eb1affe0403c959f6784e46ff72499849ac7cc90b61fe3f2"
+  },
+  {
+   "artifact": "packages/oorexx_objc_interpreter_v0.4/OcDebug.cls",
+   "sha256": "1011cd778cdf327c9e7e837cec92b71b0f95bedfccbe3038ea688a3af73b75a0"
+  },
+  {
+   "artifact": "packages/oorexx_objc_interpreter_v0.4/tests/journal.rex",
+   "sha256": "da1c0637b29b6f64b99f41aaffde41c33c4b1e6e24a42e5e621a3f4cb3f86218"
+  }
+ ],
+ "related": [
+  "rexxmas-objc.records",
+  "rexxmas-objc.tools"
+ ]
+}

@@ -1,0 +1,42 @@
+{
+ "authority": "project-artifact",
+ "id": "rexxmas-objc.results",
+ "kind": "article",
+ "section": "results",
+ "sphere": "rexxmas-objc",
+ "title": "What was measured, and against what",
+ "version": "0.4",
+ "summary": "Checked against clang 18 with libobjc2, gnustep-base, Apple's libdispatch and LLVM's ThreadSanitizer with dispatch support, all built from source, not against Apple's Foundation. The random programs come from the author's own generators, so they show that the parts agree; the GNUstep files show how much real code is covered, and that is still little. Architecture: Tom Dyer. Code: Claude (Opus 5.6). Article written by Claude (Opus 5.6), 24 December 2026.",
+ "invariants": [
+  "20 written programs: 20 do what the compiled ones do.",
+  "40 random programs new to v0.4: all the same. 100 new to v0.3: 97 the same, 2 refused for undefined behaviour, 1 differs by a minus zero that was noted.",
+  "40 random GCD programs on v0.2: race or no race in all 40 as ThreadSanitizer says. 300 earlier ones: 298, and the other 2 are races it did not meet.",
+  "60 programs that go wrong: 60 told right, on the right line.",
+  "789 files of GNUstep's tests: 141 ran (v0.1: 122), 1 over-release found rightly, the rest refused; none broke the interpreter. Of the checks inside, 272 passed (94 trivial) and 1 failed.",
+  "25 deliberate breaks on v0.2: all caught, after five had shown what was not tested.",
+  "The check of Cornerman Bench (REQ-00014889) on v0.4: every step from the last to the first, twice, against one recorded run, with and without a change by hand: 33 of 33, 558 stops.",
+  "The journal of v0.4, against runs that know nothing of it: 9,907 steps and 1,830 stopped runs of 125 programs, all the same. 21 deliberate breaks: 19 caught, 2 change nothing that shows."
+ ],
+ "provenance": [
+  {
+   "artifact": "packages/oorexx_objc_interpreter_v0.4/tests/run.rex",
+   "sha256": "d72f3fc69519c47378574bb658822608d29c10be11a54deef0af63aca28c5332"
+  },
+  {
+   "artifact": "packages/oorexx_objc_interpreter_v0.4/tests/horrors.rex",
+   "sha256": "f0f5d738978e63cb38ea9abec8b678c44496454203437a7cdc95f3988116bfdd"
+  },
+  {
+   "artifact": "packages/oorexx_objc_interpreter_v0.4/tests/gen.py",
+   "sha256": "361e16004be666c76420449082f0fbd86b9db54ad54d80cd1c8b99adc6acff04"
+  },
+  {
+   "artifact": "packages/oorexx_objc_interpreter_v0.4/README.md",
+   "sha256": "f32b1515b9f38e9b7070be03a0c0818d23aefe0345c77ca883e038b93e0368c1"
+  }
+ ],
+ "related": [
+  "rexxmas-objc.start",
+  "rexxmas-objc.limits"
+ ]
+}

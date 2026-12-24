@@ -1,0 +1,36 @@
+{
+ "authority": "project-artifact",
+ "id": "rexxmas-objc.limits",
+ "kind": "article",
+ "section": "interfaces",
+ "sphere": "rexxmas-objc",
+ "title": "What is not there",
+ "version": "0.4",
+ "summary": "The interpreter has the language, the runtime, GCD and the everyday part of Foundation. Missing things are refused by name, not guessed. By how often real files asked for them, the next things to add are NSFileManager, NSCalendar, NSPredicate from text and NSCoder. Architecture: Tom Dyer. Code: Claude (Opus 5.6). Article written by Claude (Opus 5.6), 24 December 2026.",
+ "invariants": [
+  "No NSFileManager, NSUserDefaults, NSCalendar, NSInvocation, archiving, predicates from text, threads of one's own, UIKit or AppKit.",
+  "No unions, goto, malloc, or # and ## in macros. The bytes of a variable cannot be looked at through another type.",
+  "No minus zero, NaN or infinity. Strings beyond ASCII cannot be taken apart. The clock is made up.",
+  "Release order inside collections is GNUstep's; Apple documents none.",
+  "A block that waits inside another runs on top of it, so in rare programs a DEADLOCK is named that threads would get out of; the words say so.",
+  "No observing of key paths with a dot."
+ ],
+ "provenance": [
+  {
+   "artifact": "packages/oorexx_objc_interpreter_v0.4/README.md",
+   "sha256": "f32b1515b9f38e9b7070be03a0c0818d23aefe0345c77ca883e038b93e0368c1"
+  },
+  {
+   "artifact": "packages/oorexx_objc_interpreter_v0.4/OcFoundation.cls",
+   "sha256": "b99728e89c171fdeb3427bc47060204a5c4c5e6f7aac4f95aa89fd1df3c39407"
+  },
+  {
+   "artifact": "packages/oorexx_objc_interpreter_v0.4/OcParse.cls",
+   "sha256": "e4a6ed944340d13c8afe15cfffc46c07d116bf4404fdc3894b295854a1999adf"
+  }
+ ],
+ "related": [
+  "rexxmas-objc.start",
+  "rexxmas-objc.inside"
+ ]
+}
