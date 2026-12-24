@@ -1,0 +1,37 @@
+# Changelog
+
+## 0.1 (2026-12-18, Claude (Opus 5.5), plan42-harvest chat; architecture Tom Dyer)
+
+First version: nine articles, continuity corpus, target-pins corpus generated from the verification run of 18 Dec 2026, pinned sources.
+
+## 18 Dec 2026, gaps article 0.2
+
+Re-measured with the Plan42 dev9 candidate: raw fallbacks 78.0% to 16.4%, patterns 380 to 2,782, cross-project 37 to 191. G1, G3, G4, G5 closed; G2, G6 partly. Architecture: Tom Dyer. Written by: Claude (Opus 5.5).
+
+## 0.2, 18 Dec 2026
+
+Gaps article 0.3: qualifying harvest on the published Plan42 dev9 (raw fallbacks 16.4%, 2,793 patterns, 194 cross-project, 2 front-end failures, both Python 3.15 grammar); Bash and C status from Plan42 dev10. Architecture: Tom Dyer. Written by: Claude (Opus 5.5).
+
+## 0.3, 21 Dec 2026
+
+Gaps article 0.4: first C harvest (703 files, 47.2% raw, 1,172 patterns, 129 cross-project); G7 partly closed; G10 (libclang on Autobuild). Architecture: Tom Dyer. Written by: Claude (Opus 5.5).
+
+## 0.4, 21 Dec 2026
+
+Gaps article 0.5: G10 closed (Plan42 dev18). Architecture: Tom Dyer. Written by: Claude (Opus 5.5).
+
+## 0.5, 22 Dec 2026
+
+Gaps article 0.6: C harvest on Plan42 dev19 (node specification 1.4): 32.9% raw against 47.2%, 1,743 patterns against 1,172, 192 cross-project against 129; G2 and G7 updated; G11 (C include paths) and G12 (Python harvest not re-run) opened. Plan42 dev19 Autobuild run 20261222T113815Z-a08d60e15842-169ad633. Architecture: Tom Dyer. Written by: Claude (Opus 5.5).
+
+## 0.6, 22 Dec 2026
+
+Gaps article 0.7: harvests on Plan42 dev20 (node specification 1.5). C: 29.5% raw against 32.9%, 2,141 patterns against 1,743, 314 cross-project against 192. Python: 6.1% raw against 16.4%, 3,065 patterns against 2,793. G12 closed. G11 measured. G13 opened: tables made before dev20 hold wrong lifts. G14 (harvest memory) recorded as closed in harvest 0.1-dev3. Plan42 dev20 Autobuild run 20261222T195905Z-d912a52dc204-ebe30cb6. Architecture: Tom Dyer. Written by: Claude (Fable 5.2).
+
+## 0.7, 23 Dec 2026
+
+Gaps article 0.8: harvests on Plan42 dev21 (node specification 1.6, Autobuild run 20261223T012326Z-e4766f310ffc-4001ebd6) with harvest 0.1-dev5 (run 20261223T015135Z-2909884d2015-b12ad79e), every pattern written. Earlier tables marked unusable. G11 and G13 closed in harvest 0.1-dev4, G16 in harvest 0.1-dev5. G15 opened (the lower table is checked to compile, not to behave). Architecture: Tom Dyer. Written by: Claude (Opus 5.5).
+
+## 0.8, 24 Dec 2026
+
+Gaps article 0.9: G15 closed for the nine third-party Python targets (harvest 0.1-dev6 behaviour check; Plan42 dev22, Autobuild run 20261224T071701Z-5d51eaf85f60-ecf20186; harvest dev6 run 20261224T071807Z-0f79dcf9f1e3-d431ff82). Harvests re-run on dev22; tables before dev22 marked unusable. Architecture: Tom Dyer. Code and writing: Claude (Opus 5.5).
