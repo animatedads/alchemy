@@ -1,0 +1,39 @@
+{
+ "kind": "article",
+ "id": "asm.witness",
+ "sphere": "oorexx-asm-machine",
+ "version": "0.1-dev1",
+ "title": "Evidence",
+ "section": "qualification",
+ "summary": "Random instructions are run here, taken back, and compared with a witness: the host processor by single-stepping, QEMU's MC68000 through Unicorn. gcc output at five levels gives the same results as the processor.",
+ "authority": "built and tested offline (architecture Tom Dyer; code and writing Claude (Opus 5.6), 2026-12-24)",
+ "invariants": [
+  "QEMU's memory shifts are defective and are counted apart; its V flag for memory ASL is not compared",
+  "Unicorn 2.1.4 model number 0 is the MC68000, although its header names it otherwise",
+  "A case refused by both sides counts as refused, not as passed"
+ ],
+ "procedure": [
+  "UNICORN=/path/to/unicorn sh run_tests.sh witness"
+ ],
+ "provenance": [
+  {
+   "artifact": "packages/oorexx_asm_machine_v0.1-dev1/tests/witness/native_x86.c",
+   "sha256": "b464eed853f110e1443a51106e71c86196664f172b3d9d1934dbdc039fefb816",
+   "claim": "the processor as witness"
+  },
+  {
+   "artifact": "packages/oorexx_asm_machine_v0.1-dev1/tests/witness/qemu_m68k.c",
+   "sha256": "1cc0fa2ae306af98cb2bb6fcf6e27901867962cd05ce2152bcf434f49d805554",
+   "claim": "QEMU as witness"
+  },
+  {
+   "artifact": "packages/oorexx_asm_machine_v0.1-dev1/tests/witness/compiled.sh",
+   "sha256": "9dc9eaf7b7e6297b4b3231ce0dc2c9659a6980b1ac765427c2d9e0aa7be4e427",
+   "claim": "compiled C"
+  }
+ ],
+ "qualification_boundaries": {
+  "status": "99 suite checks pass; 0 differences against an Intel Xeon (32460 instructions) and QEMU's MC68000 (32100)",
+  "field": "ooRexx 5.3.0 from the GitHub mirror only; not yet run on r13196 or r13762"
+ }
+}
