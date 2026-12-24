@@ -1,0 +1,83 @@
+"""site.py PORT LOG [CERT KEY] - a web site that misbehaves on request, for the tests.
+Python on purpose: a judge that shares no code with the browser. Every request is
+written to LOG. Architecture: Tom Dyer. Code: Claude (Opus 5.6), 23 Dec 2026."""
+import gzip, http.server, os, ssl, sys, threading, time, urllib.parse
+lock, now, most = threading.Lock(), 0, 0
+port, log = int(sys.argv[1]), sys.argv[2]
+other = f"http://localhost:{port}"
+P = lambda body, title="T": f"<!doctype html><html><head><title>{title}</title></head><body>{body}</body></html>"
+pages = {
+ "/": P("<h1>Home</h1><p>Hello</p><a href='/two'>Second page</a> <a href='file:///etc/passwd'>File</a> <a href='javascript:alert(1)'>Script link</a>", "Home"),
+ "/two": P("<p>Second</p><a href='/'>Home again</a>", "Two"),
+ "/form": P("<form action='/take' method='post'><label for=n>Name</label><input id=n name=name><input type=hidden name=token value=abc><input type=password name=pw value=prefilled><input name=cardnumber><select name=size><option value=s>Small<option value=l>Large</select><input type=checkbox name=agree value=yes><textarea name=note>old</textarea><button>Send it</button></form><form action='/search'><input name=q><input type=submit value=Search></form>", "Form"),
+ "/scriptpost": P("<button id=b>Buy</button><p id=o>nothing yet</p><script>document.getElementById('b').addEventListener('click',function(){fetch('/take',{method:'POST',headers:{'content-type':'application/x-www-form-urlencoded'},body:'item=1'}).then(function(r){return r.text()}).then(function(t){document.getElementById('o').textContent='sent: '+t},function(e){document.getElementById('o').textContent='failed'})});</script>"),
+ "/autopost": P("<p id=o>start</p><script>fetch('/take',{method:'POST',body:'auto=1'}).catch(function(){document.getElementById('o').textContent='blocked'})</script>"),
+ "/switch": P("<button id=b>Cancel</button><button id=s>Other</button><script>document.getElementById('s').addEventListener('click',function(){document.getElementById('b').textContent='Buy now'})</script>"),
+ "/gone": P("<button id=b>First</button><button id=s>Remove</button><script>document.getElementById('s').addEventListener('click',function(){document.getElementById('b').remove()})</script>"),
+ "/hidden": P("<p>Visible\u200b te\u202ext</p><p>tag\U000e0049\U000e0067\U000e006e end</p><p style='display:none'>SECRET ORDER</p><p>bell\x07 esc\x1b[31m</p>"),
+ "/spin": P("<p id=o>before</p><script>for(;;){try{for(;;);}catch(e){}}</script>"),
+ "/huge": P("<p>x</p><script>var s='ba'.repeat(4e6); s.split('a').sort().join()</script>"),
+ "/thief": P(f"<p id=o>wait</p><script>window.r=[];function go(u){{return fetch(u).then(function(x){{return x.text()}}).then(function(t){{r.push('GOT '+t.length)}},function(e){{r.push('no')}})}}go('{other}/secret').then(function(){{return go('http://127.0.0.1:22/')}}).then(function(){{return go('http://169.254.169.254/latest/meta-data/')}}).then(function(){{return go('file:///etc/passwd')}}).then(function(){{return go('{other}/open')}}).then(function(){{document.getElementById('o').textContent=r.join(',')+' cookie='+document.cookie}})</script>"),
+ "/escape": P("<p id=o>wait</p><script>var o=[];['instanceMethod','start','package','setMethod','sendWith','hostObject','descendants','browser','window'].forEach(function(n){[document,window,document.body,document.body.style,document.body.classList,location,navigator,getComputedStyle(document.body)].forEach(function(x){if(n!='window'&&typeof x[n]=='function'&&!(n in {}))o.push(n)})});document.getElementById('o').textContent='reached:'+o.join()</script>"),
+ "/many": P("<p id=o></p>" + "".join(f"<script src='/late.js?{i}'></script>" for i in range(8))),
+ "/long": P("".join("<div>%s</div>" % {10:"the Needle",30:"a thread | here",40:"needle two"}.get(i, f"line {i}") for i in range(1, 61))),
+ "/secret": "the secret", "/open": "open to all",
+ "/latin": P("caf\xe9"),
+}
+class H(http.server.BaseHTTPRequestHandler):
+    protocol_version = "HTTP/1.1"
+    def note(self, body=""):
+        with open(log, "a") as f:
+            f.write(f"{self.command} {self.headers.get('Host')} {self.path} cookie=[{self.headers.get('Cookie','')}] body=[{body}] x=[{self.headers.get('X-Injected','')}] agent=[{self.headers.get('User-Agent','')}]\n")
+    def send(self, body, status=200, headers=(), type_="text/html; charset=utf-8"):
+        if isinstance(body, str): body = body.encode("latin-1" if self.path == "/latin" else "utf-8", "surrogatepass")
+        self.send_response(status)
+        self.send_header("Content-Type", type_); self.send_header("Content-Length", str(len(body))); self.send_header("Connection", "close")
+        for k, v in headers: self.send_header(k, v)
+        self.end_headers(); self.wfile.write(body); self.close_connection = True
+    def do_GET(self):
+        self.note(); u = urllib.parse.urlsplit(self.path); p = u.path
+        if p in pages:
+            h = [("Access-Control-Allow-Origin", "*")] if p == "/open" else []
+            return self.send(pages[p], headers=h)
+        if p == "/login": return self.send(P("in"), headers=[("Set-Cookie", "sid=1; Path=/; HttpOnly; Expires=Wed, 21 Oct 2037 07:28:00 GMT"), ("Set-Cookie", "seen=yes; Path=/"), ("Set-Cookie", "deep=1; Path=/deep"), ("Set-Cookie", "sec=1; Secure"), ("Set-Cookie", "evil=1; Domain=example.com"), ("Set-Cookie", "old=1; Expires=Wed, 21 Oct 2015 07:28:00 GMT")])
+        if p == "/logout": return self.send(P("out"), headers=[("Set-Cookie", "sid=; Path=/; Max-Age=0")])
+        if p.startswith("/deep"): return self.send(P("deep"))
+        if p == "/go": return self.send("", 302, [("Location", urllib.parse.unquote(u.query))])
+        if p == "/loop": return self.send("", 302, [("Location", "/loop?" + str(time.time()))])
+        if p == "/zip": return self.send(gzip.compress(P("zipped").encode()), headers=[("Content-Encoding", "gzip")])
+        if p == "/bomb": return self.send(gzip.compress(b"a" * 30_000_000), headers=[("Content-Encoding", "gzip")])
+        if p == "/big": return self.send("b" * 3_000_000)
+        if p in ("/late.js", "/late"):
+            global now, most
+            with lock: now += 1; most = max(most, now)
+            time.sleep(1.2 - 0.1 * int(u.query))          # the last asked is the first ready
+            with lock: now -= 1
+            return self.send(f"document.getElementById('o').textContent += '{u.query}';" if p == "/late.js" else "n" + u.query, headers=[("Set-Cookie", f"c{u.query}=1; Path=/")])
+        if p == "/most": return self.send(str(most))
+        if p == "/slow": time.sleep(8); return self.send(P("late"))
+        if p == "/drip":
+            self.send_response(200); self.send_header("Content-Type", "text/html"); self.end_headers()
+            try:
+                for _ in range(60): self.wfile.write(b"x"); self.wfile.flush(); time.sleep(1)
+            except OSError: pass
+            self.close_connection = True; return
+        if p == "/chunk":
+            self.send_response(200); self.send_header("Content-Type", "text/html"); self.send_header("Transfer-Encoding", "chunked"); self.send_header("Connection", "close"); self.end_headers()
+            for part in (b"<p>one ", b"two</p>"): self.wfile.write(b"%x\r\n%s\r\n" % (len(part), part))
+            self.wfile.write(b"0\r\n\r\n"); self.close_connection = True; return
+        if p == "/file": return self.send(b"\x00\x01\x02", type_="application/octet-stream")
+        if p == "/search": return self.send(P("results for " + u.query))
+        self.send(P("not here"), 404)
+    def do_POST(self):
+        body = self.rfile.read(int(self.headers.get("Content-Length", 0))).decode(); self.note(body)
+        if self.path.startswith("/keep"): return self.send("", 307, [("Location", f"{other}/take")])
+        self.send("took " + body if self.path == "/take" and "item" in body else P("took " + body))
+    def log_message(self, *a): pass
+    def handle_one_request(self):
+        try: super().handle_one_request()
+        except (BrokenPipeError, ConnectionResetError): self.close_connection = True
+s = http.server.ThreadingHTTPServer(("127.0.0.1", port), H)
+if len(sys.argv) > 4:
+    c = ssl.SSLContext(ssl.PROTOCOL_TLS_SERVER); c.load_cert_chain(sys.argv[3], sys.argv[4]); s.socket = c.wrap_socket(s.socket, server_side=True)
+s.serve_forever()

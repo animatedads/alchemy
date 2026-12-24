@@ -1,0 +1,73 @@
+# tools/mi/MANIFEST.txt -- what an MI image needs to run the browser host for Cornerman. One item for each line.
+# Architecture: Tom Dyer. Written by Claude (Opus 5.6), 24 Dec 2026, lane cornerman-browser, in the form of Cornerman's own.
+# PROPOSAL, NOT DECIDED: an MI of its own, called browser, on the node that runs Cornerman's MI. Tom decides. Why not in Cornerman's MI:
+#   secrets   web pages would be read on the machine that holds vault.key and zone.key. Here that MI is not reachable at all.
+#   network   Cornerman's MI may reach its LLM providers and the mail server. A browser needs the web.
+# TWO PARTS (architecture Tom Dyer, 24 Dec 2026): the network, rules, cookies and approvals in this MI; page and JavaScript in µMIs.
+# Tried on 24 Dec 2026 in the MI and µMI emulator (rexxos_grid_emulator dev65), not on a node: GOV.UK, news-cy.com, Wikipedia, rexxla.org.
+version 0.1-dev9
+
+# C1 files: PACKAGE_PATH -> PATH_IN_MI. One package; everything it uses is in it (deps/). Leave out tests and examples folders.
+files packages/oorexx_browser_v0.1-dev10 -> /srv/alchemy/packages/oorexx_browser_v0.1-dev10
+files rules/example.rules -> /etc/browser/browser.rules          (edit: the sites are Tom's to name)
+files rules/scripts.profiles -> /etc/browser/scripts.profiles
+
+# C2 rexxpath, in this order. B is /srv/alchemy/packages/oorexx_browser_v0.1-dev10
+rexxpath B/oorexx_web_url_v0.1-dev1/src
+rexxpath B/oorexx_web_transport_v0.1-dev3/src
+rexxpath B/oorexx_js_engine_v0.9-dev7/src
+rexxpath B/oorexx_web_browser_v0.1-dev8/src
+rexxpath B/oorexx_cornerman_browser_v0.1-dev9/src
+rexxpath B/deps/api-client/src
+rexxpath B/deps/compress
+rexxpath B/deps/logging
+rexxpath B/deps/crypto/src
+rexxpath B/deps/runtime_reference
+rexxpath B/deps/foreign
+
+# C3 native libraries
+native librxunixsys.so | users, signals, modes | the ooRexx build
+native librxsock.so | socket.cls | the ooRexx build
+native libforeign_runtime.so | TLS and hashes | B/deps/foreign
+native libffi.so.8 | libforeign_runtime.so | Debian trixie libffi8
+native libcrypto.so.3 | TLS and hashes | Debian trixie libssl3t64
+native libssl.so.3 | TLS | Debian trixie libssl3t64
+native libnss_dns.so.2 libnss_files.so.2 libresolv.so.2 | name lookup | Debian trixie libc6
+ldpath /usr/local/lib:B/deps/foreign
+env REXXMAS_FOREIGN_DIR=B/deps/foreign
+env LANG=C.UTF-8
+needs /dev/null, /dev/urandom, /etc/resolv.conf, /etc/ssl/certs/ca-certificates.crt
+needs rexx on PATH, or env REXX=/usr/local/bin/rexx. No shell, no other program, no /proc.
+needs UmiHost.cls or a class with its methods (new, start, load, run with a handler for services, restart, stop, gen) on rexxpath: the parent of a real µMI is the grid's
+
+# C4 start, ready, stop. No worker process: each account is an activity of this program with a µMI.
+start /usr/local/bin/rexx B/oorexx_cornerman_browser_v0.1-dev9/bin/host.rex /var/lib/cornerman/state/plugins_data /var/lib/browser/spool /etc/browser/browser.rules umi workers=3
+ready a line in /var/lib/browser/spool/host.log with: host starts
+stop create the file /var/lib/browser/spool/stop ; the host ends its workers, removes the file and exits 0
+norestart exit 2: the rules file or an option is refused, exit 3: there is no µMI. The reason is printed
+approve /usr/local/bin/rexx B/oorexx_cornerman_browser_v0.1-dev9/bin/approve.rex /var/lib/browser/spool [yes ID | no ID]
+
+# C5 what it shares with Cornerman's MI: this one folder of Cornerman's durable share and nothing else of it
+share /var/lib/cornerman/state/plugins_data | read and write, as root | whole files are written under another name and renamed; no locks, no SQLite
+# Better, as the grid chat advises: share only TENANT/browser of it. The host uses TENANT/browser/orders and TENANT/browser/answers, nothing else.
+
+# C6 secrets: none. It has no key, no certificate and no account of Cornerman's.
+# In Cornerman's MI: PLUGINS/browser/ with plugin/cornerman.plugin.json and plugin/CmBrowserSurface.cls, and Tom's signed plugins.book.
+
+# C7 state of its own
+state /var/lib/browser/spool | a folder for each account, logs. Nothing in it needs to outlive a restart
+
+# C8 ports
+inbound none
+outbound udp and tcp 53 to the name server
+outbound tcp 443 and 80 to the public internet; never to private addresses. The program refuses them too, so this is the second lock.
+
+# C9 memory, measured 24 Dec 2026 on two processors
+memory the MI: 40 to 60 MB seen with one to three accounts; 256 MB advised
+memory each µMI: 300 to 600 MB seen; 640 MB advised
+
+# C10 what the µMI must offer
+umi a source text of 1.2 MB
+umi service requests to its MI while it runs, each answer up to the size of a page (the rules' body-bytes)
+umi one µMI kept for an account from order to order: the open page lives in it
+umi the native guest of rexxos_micro_mi dev37 (1 MiB source, 64 MiB memory, no service requests, fresh for each run) cannot run it
