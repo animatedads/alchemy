@@ -1,0 +1,22 @@
+{
+ "id": "plan42-harvest.slam",
+ "kind": "article",
+ "sphere": "plan42-harvest",
+ "section": "design",
+ "version": "0.1",
+ "title": "What the coding SLAM reads",
+ "authority": "architecture Tom Dyer (SLAM reads code into nodes and edges; edges carry priors from counts and tested scores from test results); this mapping Claude (Opus 5.5), plan42-harvest chat",
+ "summary": "Nodes: patterns (patterns.jsonl), each with its Plan42 routine, holes, anchors (builtins, module-qualified names, method names), families and intents (docstrings of the routines they came from). Edges (edges.jsonl): contains (a routine pattern holds a smaller kept pattern from the same unit) and precedes (two kept fragments of one unit, the second starting on the line after the first ends; approximate). Counts are the priors. Recognition (lift): match a user's code fragment to a pattern by generalising it the same way and looking up its canonical key, then read the bindings. Writing (lower): a plan step names an operation; SLAM picks the pattern whose anchors and intents match, fills the holes from the plan, and the lower table gives the canonical code per target language. Per Tom's rule for SLAM output (7 Dec 2026), records stay object-rich JSON and are flattened as late as possible.",
+ "proposed": [
+  "Pattern anchors and intents as the match surface for plan steps",
+  "Tested scores on edges from round-trip qualification"
+ ],
+ "invariants": [
+  "Patterns carry provenance to pinned commits; SLAM never learns from an unpinned source"
+ ],
+ "provenance": [
+  {"artifact": "spheres/oorexx_freecoder_design_sphere_v0.2/packs/free-coder/articles/free-coder.shape.json", "sha256": "cb3f0e747614919b29e215f8fe972ce8c3e35b03f47695591157a4165220ab12"}
+ ],
+ "related": ["plan42-harvest.tables", "plan42-harvest.roundtrip"],
+ "selectors": []
+}

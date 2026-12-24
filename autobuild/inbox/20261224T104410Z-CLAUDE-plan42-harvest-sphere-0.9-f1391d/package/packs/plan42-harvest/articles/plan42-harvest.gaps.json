@@ -1,0 +1,99 @@
+{
+ "id": "plan42-harvest.gaps",
+ "kind": "article",
+ "sphere": "plan42-harvest",
+ "section": "limits",
+ "version": "0.10",
+ "title": "Measured gaps: front ends, Plan42 core, generator backends, environment",
+ "authority": "measured by p42h_harvest.rex 0.1-dev1, Claude (Opus 5.5), plan42-harvest chat, 18 Dec 2026, in Claude's workspace (ooRexx 5.3.0, Python 3.13): first run with June py2plan42 + dev8; qualifying run with the published plan42_alchemy_bridge 0.1-dev9 (Autobuild PASS); architecture Tom Dyer; C run 21 Dec 2026 with harvest 0.1-dev2 and Plan42 0.1-dev17 (c2plan42.py 0.4, libclang 18.1); 0.6: Claude (Opus 5.5), 22 Dec 2026; 0.7: Claude (Fable 5.2), 22 Dec 2026; 0.8: Claude (Opus 5.5), 23 Dec 2026 (harvest 0.1-dev4 code: Claude (Fable 5.2)); 0.9: Claude (Opus 5.5), 24 Dec 2026; 0.10: Claude (Opus 5.5), 24 Dec 2026",
+ "summary": "Same 19 pinned Python targets. June py2plan42 + dev8: 75,560 fragments, 58,911 (78.0%) on raw fallbacks; 380 patterns (37 cross-project), 46 edges; lower table Python-only. Published Plan42 dev9: 429 of 431 files parsed, 82,098 fragments, 13,435 (16.4%) raw; 40,127 clusters (1,522 merged by LGG); 2,793 patterns (194 cross-project), 428 edges; normalised forms for the top 400 generated for python3 and oorexx, 800 of 800. Largest remaining fallbacks: expression statements outside the vocabulary 805, relative/aliased/star imports 611, unpacking 563, other assignment expressions 540. C (harvest 0.1-dev2, Plan42 dev17 c2plan42 0.4; 12 pinned C targets, tier 1-2): 703 of 703 files parsed, 49,607 fragments, 23,394 (47.2%) on raw fallbacks; 9,652 clusters (584 merged by LGG); 1,172 patterns (129 cross-project), 206 edges; top 100 normalised for python3 and oorexx, 200 of 200. Largest C fallbacks: address-of or dereference 1,554, sizeof or unresolved expressions 1,064, bitwise operators 803, pointer arithmetic 387, assignment through a pointer 323, goto 291. C on Plan42 dev19 (c2plan42 0.6, node specification 1.4), same 12 pinned targets, tier 2 and below: 703 of 703 files parsed; 53,605 fragments, 17,611 (32.9%) raw (dev17: 49,607 fragments, 23,394, 47.2%); 16,719 clusters (775 merged by LGG); 1,743 patterns (192 cross-project; dev17: 1,172 and 129). This run emitted the 30 best-supported patterns (maxEmit=30): normalised forms 30 of 30 for python3 and for ooRexx; its edge count (23) covers those 30 only and is not comparable with dev17's 206. Lowering of the 266 best-supported dev19 C patterns (129 hold a 1.4 node) with the dev19 generator: python3 264, ooRexx 256; the 2 python3 failures are fragments that hold a break outside a loop, the 10 ooRexx refusals take the address of a variable the fragment does not bind. Python on dev19 (census of the same 434 files, harvest not re-run): raw fallbacks 4,155 to 2,942. TABLES MADE BEFORE PLAN42 dev23 HOLD WRONG LIFTS AND MUST NOT BE USED. Before dev21: the C front end lifted libclang's guesses after a missing header, and the Python front end turned tuples and sets of constants into lists and bytes into text. Before dev22 (found by running the Python targets' own tests on their python3 lowering, G15): -x as 0 - x and +x dropped, x += y as x = x + y, zip, enumerate, reversed and dictionary views as list functions, raise f() as raise f, raise E(code) as raise E('code'), x: T as x: Any = None, class bodies reordered, raw elif branches lost. Before dev23 (CPython's own tests): docstrings replaced or invented, a class-body helper given self, Python's string + made coercing, positional-only / and lazy imports dropped, annotations dropped, and a Python main that was never called called on every target. Tables made before harvest 0.1-dev5 also changed every non-ASCII character (G16). Every record names the Plan42 release that made it (field framework). C on Plan42 dev23 (node specification 1.8) with harvest 0.1-dev7: 703 of 703 files parsed, 71 with parse errors (3,233 errors; what an error touches stays raw); 65,008 fragments, 13,343 (20.5%) raw (dev22: 20.5%); 22,442 clusters (841 merged by LGG); 2,472 patterns (264 cross-project), all 2,472 emitted, 2,577 edges; normalised forms: oorexx 2,472 of 2,472; python3 2,472 of 2,472. Python on Plan42 dev23 (node specification 1.8) with harvest 0.1-dev7: 431 of 431 files parsed; 86,432 fragments, 2,272 (2.6%) raw (dev22: 2.6%); 52,141 clusters (1,660 merged by LGG); 3,073 patterns (196 cross-project), all 3,073 emitted, 2,489 edges; normalised forms: oorexx 3,073 of 3,073; python3 3,073 of 3,073. Front end: Python 3.15.3 (3.15 grammar: CPython argparse.py and hashlib.py lift; 60 third-party files lift byte-identically under 3.13 and 3.15).",
+ "open": [
+  "G1 closed in dev9: expr node (bare call or method statement) in core, py2plan42 and every required backend",
+  "G2 mostly closed in dev9: kwargs (Python only; refused elsewhere), f-strings, comprehensions, slices, ternaries, chained comparisons, lambda, displays.. Plan42 dev19 (1.4): unpacking, for loops over several variables, augmented assignment to a member or item, bitwise operators and calls through a value are nodes. Remaining after dev19 (census, 434 files): expression statements 856 (yield, await, starred arguments), relative/aliased/star imports 616, assignment expressions 397, raise shapes 346, return expressions 247. Plan42 dev20 (1.5): starred and double-starred arguments, slices with a step, raise of a value and raise from, and variadic parameters are nodes (python3 only). Plan42 dev21 (1.6): decorators, async routines, relative, aliased and star imports, yield from, f-string formats and conversions, := and bytes are nodes (python3 only); every display of constants is faithful. Still raw in the dev21 harvest, by fragment: Assignment expression outside Plan42 core vocabulary 114, Expression statement has no core Plan42 statement form 92, Multiple assignment targets preserved as Python implementation 91, Try statement shape outside Plan42 core vocabulary 66, Empty Python block represented as pass 51, Return expression outside Plan42 core vocabulary 38",
+  "G3 closed in dev9: assert, with, pass, delete, import, try with finally are core nodes; with/import are refused loudly on Rexx",
+  "G4 closed in dev9: boolean literal crash fixed in PyNodes; run_plan42 now lowers through plan42c (one generator per language)",
+  "G5 closed for the lower table in dev9/dev10: OOREXX lowering 10/10; Bash rewritten in dev10 (3/10 pass, 7 loud refusals, never wrong); C fails closed (2/10 pass, 8 refusals). The legacy in-process generator still answers wrongly (decision with Tom and ChatGPT)",
+  "G6 closed except grammar: lone surrogates carried as JSON escapes; the only front-end failures left are CPython 3.15 argparse.py and hashlib.py, which need py2plan42 to run on Python 3.15",
+  "G7 partly closed: C has a front end (Plan42 dev17), and from Plan42 dev19 (node specification 1.4) pointers, bitwise operators, C integer division and remainder, sizeof, struct values and calls through pointers are Plan42 nodes (see sphere plan42, article plan42.spec-1-4). Still raw in C (census, 707 files, 4,325 statements against 6,776 on dev17): expressions the parser could not resolve 1,006 (mostly a header the harvest did not give the parser: the include paths in P42hFrontEnd cIncludes are the file's directory, the checkout root, include and src), union members 429, goto 386, the comma operator 366, pointer casts that change the pointee type 355, ++ inside an expression 338, assignment inside an expression 310, switch 109. Plan42 dev21 (1.6, c2plan42 0.8): forward goto, switch with fall-through or a nested break, continue in any for loop, and unions with a record or pointer member are lifted; what a parse error touches stays raw. Still raw in the dev21 harvest, by fragment: union of numbers (reading another member reinterprets the bytes) 672, pointer cast that changes the pointee type 451, prefixed or macro string literal 289, assignment inside an expression (=), to a place that is not a local scalar 228, alignof or an expression the parser could not resolve 213, comma operator 204. Open: C++, Rust and Bash front ends (13 pinned targets); rexx2plan42.rex walks only the outer shape of a body",
+  "G8 environment: no Foreign Runtime here, so SHA-256 ran on the native ooRexx path; on the estate the Foreign Runtime provider is used",
+  "G9 closed: the qualifying run used the published dev9 tree (packages/plan42_alchemy_bridge_v0.1-dev9) unchanged",
+  "G10 closed: Plan42 dev18 loads the system libclang (no pip); Autobuild run 20261221T234535Z-b1bae5c089b9-316b0a4b runs the C front-end tests. The Autobuild host has openSUSE libclang13 23.1.8 and python3-clang23",
+  "G11 closed in harvest 0.1-dev4: data/c_support.json gives each C target the headers outside its scope (checked out, never harvested), its include path, defines, C standard, and the headers its build would write (written by P42hCSupport.cls by recipe; nothing from a target is run). With the default include path 408 of 707 C files had parse errors (12,525 errors); in the dev21 harvest 71 of 703 files have errors (3,233 errors). Targets with support: cjson, jansson, libyaml, musl-getopt, musl-string, musl-time, musl-math",
+  "G12 closed: the Python harvest was re-run on Plan42 dev20 (figures in the summary)",
+  "G13 closed in harvest 0.1-dev4: every record of patterns.jsonl, samples.jsonl and normalised.jsonl carries framework, the Plan42 release that made it. A consumer must reject every record without it, or naming a release before plan42_alchemy_bridge 0.1-dev23: those releases lifted C do-while as UNTIL, counted loops with a changing limit as FOR_RANGE, libclang's guesses after a missing header, Python variadic parameters flat, tuples and sets of constants as lists, bytes as text, and (before dev22) Python unary minus and plus, augmented assignment, lazy builtins, some raise forms and annotations with a different meaning, and (before dev23) docstrings, string +, positional-only parameters, lazy imports and the program entry",
+  "G14 closed in harvest 0.1-dev3: on Plan42 dev20 the Python harvest was killed for lack of memory on an 8 GB machine (47,923 clusters; one concrete tree per instance held as ooRexx objects). dev3 holds each instance's concrete tree as JSON text: output byte for byte the same on three targets, peak memory 594 MB to 372 MB there, and the full Python harvest completed at a peak of 4,010 MB. Cluster trees are still objects, so memory still grows with the number of clusters",
+  "G16 closed in harvest 0.1-dev5 (32 strings of the Python targets hold a lone surrogate, which UTF-8 cannot carry: each became U+FFFD, counted in report.json json_lone_surrogates_replaced): ooRexx's json.cls reads \\uXXXX below 0100 as one Latin-1 byte and keeps \\uXXXX from 0100 up as six characters, so every non-ASCII character of a harvested string was changed in every table before dev5 (29 lines of the first dev21 C table were not UTF-8). P42hJson~parse now turns those escapes into UTF-8 before json.cls reads them; json.cls itself is unchanged (it ships with ooRexx). Any ooRexx code that reads JSON written by Python's json.dumps has the same fault",
+  "G15 closed for every Python target whose tests can run against its scope (harvest 0.1-dev6 and 0.1-dev7, bin/p42h_behaviour.rex): each runs its own tests on its pinned checkout and on a copy whose library modules are the python3 lowering. The eight CPython targets (dev7) run CPython's own tests, doctests included, with CPython 3.15.3 built from the pinned commit, which also reads them. Plan42 dev21: 4,093 of 11,547 third-party tests failed on the lowering; dev22: 0 of those, and 467 of 3,814 CPython tests; dev23: 0 of 15,361, in 17 of 17 targets (sphere plan42, BUG-022 to BUG-037). Open: pytest and frictionless-py (partial or non-package scope); the C lower table (the C targets' tests need their build systems)"
+ ],
+ "invariants": [
+  "A gap is reported with its count and a reproduction, never worked around inside the converter",
+  "Another chat's component is tested against, not rewritten, unless Tom assigns the fix (Plan42 dev9 was assigned, 18 Dec 2026)"
+ ],
+ "provenance": [
+  {
+   "artifact": "spheres/plan42_experiment_v0.1/packs/plan42/05-article-plan42.known-issues.json",
+   "sha256": "4c179a755f8c1cb5aac5f1dc5e56ba0d995c24ea8192c09a594127896db7ae1c"
+  },
+  {
+   "artifact": "spheres/plan42_experiment_v0.1/packs/plan42/43-article-plan42.backend-contracts.json",
+   "sha256": "bb419f4c885e55f06a06f550b59b228e76457a70e6fa487b25cc18d6c5f01a2d"
+  },
+  {
+   "artifact": "packages/plan42_alchemy_bridge_v0.1-dev10/docs/PLAN42_DEV9_CORE_FIXES.md",
+   "sha256": "037050303a2ca2832cddb5656a7622bc6f12a43da0258728cdd95be554d9ec52"
+  },
+  {
+   "artifact": "packages/plan42_alchemy_bridge_v0.1-dev17/tools/c2plan42.py",
+   "sha256": "9a40e4f9073c6737d82afa9a2defe1269be6e2182c7ae3a63290b05fc19867f3"
+  },
+  {
+   "artifact": "packages/plan42_alchemy_bridge_v0.1-dev21/tools/c2plan42.py",
+   "sha256": "839314a65d4c776e0882934489a17a0d4d7b2d909e69519fc70adbac8809ec18"
+  },
+  {
+   "artifact": "packages/oorexx_plan42_harvest_v0.1-dev5/data/c_support.json",
+   "sha256": "ce4e723ff1192c2ba92a1fe6896e4f10200f591d2ce6785361cac6c67b955fc2"
+  },
+  {
+   "artifact": "packages/oorexx_plan42_harvest_v0.1-dev5/src/P42hCSupport.cls",
+   "sha256": "67477474baa62f6dab1fe8548f97ddcab37cd341cddd70e06ceeaa3415dbcbc7"
+  },
+  {
+   "artifact": "packages/oorexx_plan42_harvest_v0.1-dev5/src/P42hSupport.cls",
+   "sha256": "b425ed71afe9c192ac13545ec568ac0bcdaeb966bc648eab756c0939b7829e1e"
+  },
+  {
+   "artifact": "packages/plan42_alchemy_bridge_v0.1-dev23/spec/PLAN42_NODE_SPECIFICATION.md",
+   "sha256": "ca821241324f83f3776931e7012c080a5785109bbaa8bc634782654dd2291a37"
+  },
+  {
+   "artifact": "packages/plan42_alchemy_bridge_v0.1-dev23/docs/PLAN42_SPEC_1_8_DEV23.md",
+   "sha256": "be8a56318792f01dd483a45368ac258097038f120800aa135abe34cd3477fc31"
+  },
+  {
+   "artifact": "packages/plan42_alchemy_bridge_v0.1-dev23/tools/py2plan42.py",
+   "sha256": "0e7154bc6c354f272967e7b77d288195ae7dce13c3884b2943a3be3f03dc2c1c"
+  },
+  {
+   "artifact": "packages/plan42_alchemy_bridge_v0.1-dev23/tools/plan42c.py",
+   "sha256": "21dc10401280db7ccaae03f61467a221370a277df89bc4d5b5c30deddc7d546e"
+  },
+  {
+   "artifact": "packages/oorexx_plan42_harvest_v0.1-dev7/src/P42hBehaviour.cls",
+   "sha256": "dd7cd6cbc39ef763c75f8bbe068c0ca9200e64a07257129313213c8ac2b938e8"
+  },
+  {
+   "artifact": "packages/oorexx_plan42_harvest_v0.1-dev7/bin/p42h_behaviour.rex",
+   "sha256": "e0f53482f4ede890170cb0eec5ecfc89776807ac6de7b4de345f3af7c8a93845"
+  },
+  {
+   "artifact": "packages/oorexx_plan42_harvest_v0.1-dev7/data/behaviour_support.json",
+   "sha256": "43713c74a26f85a0eb9b2e3d6c0390a2c491582ec0ee089cf4c411f8217c26b3"
+  }
+ ],
+ "related": [
+  "plan42-harvest.open",
+  "plan42-harvest.generalise"
+ ],
+ "selectors": []
+}
