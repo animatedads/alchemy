@@ -1,0 +1,55 @@
+{
+ "kind": "article",
+ "id": "asm.umi",
+ "sphere": "oorexx-asm-machine",
+ "version": "0.1-dev5",
+ "title": "Running an engine in a uMI",
+ "section": "start",
+ "summary": "A run can be a pure function, text in and text out, so a uMI can do it. The MI assembles, reads ELF files and keeps recordings; the uMI holds one program at a time and only runs it.",
+ "authority": "built and tested offline (architecture Tom Dyer; code and writing Claude (Opus 5.6), 2026-12-24)",
+ "invariants": [
+  "The entry is asmRun(request, job, step); the engine is one source text with one chip, no files and no ::requires",
+  "The same request always gives the same answer, so a lost uMI is replaced and asked again",
+  "The machine made from a recording shows and never runs: step and poke are refused (RECORDED_ONLY)",
+  "A recording is taken as hostile: a wrong line is refused as BAD_RECORD",
+  "The published 16 MiB QEMU guest is enough for the 6502 only; 32 MiB of heap ran all eight chips. The heap is compiled into the guest, -m alone does not change it"
+ ],
+ "procedure": [
+  "engine=.AsmEngine~text('z80'); sha=host~load(engine)",
+  "request=.AsmRecording~request(machine,20000,.array~of(.array~of(5,'flip_bit','A',3)))",
+  "r=host~run(sha,'asmRun','J1',1,1,request,60000)",
+  "rec=.AsmRecording~new(request,r~output); rec~machine~goTo(5); say rec~outcome rec~steps",
+  "rexx engine.rex z80 FILE writes the engine to a file"
+ ],
+ "provenance": [
+  {
+   "artifact": "packages/oorexx_asm_machine_v0.1-dev5/src/AsmRun.cls",
+   "sha256": "ce6a7a783ce3d58d0d43b743eef600c6072461bdfef019a871ad6e04cdfe6e38",
+   "claim": "both texts, line by line"
+  },
+  {
+   "artifact": "packages/oorexx_asm_machine_v0.1-dev5/src/AsmRecording.cls",
+   "sha256": "a6480c4d8701b9abdeba518dab380bc9664f956b3acf143741f01c2268c3272a",
+   "claim": "the half in the MI"
+  },
+  {
+   "artifact": "packages/oorexx_asm_machine_v0.1-dev5/src/AsmEngine.cls",
+   "sha256": "05eba11e0aa638e76990c6415767117800ac934f500897bc66d47c5aced4efcf",
+   "claim": "builds the engine text"
+  },
+  {
+   "artifact": "packages/oorexx_asm_machine_v0.1-dev5/tests/witness/umi_engines.rex",
+   "sha256": "10a05311903ce14455d5a7f7f6d88a508ec55119227bd6c77eb3488934f0ea22",
+   "claim": "all chips in a uMI guest"
+  },
+  {
+   "artifact": "packages/oorexx_asm_machine_v0.1-dev5/tests/test_run.rex",
+   "sha256": "afad7f637e98d1c1b362909dd7a82bfb381e207d9bcfe63fd2bc9b2b5d23b9fe",
+   "claim": "faults and lying guests"
+  }
+ ],
+ "qualification_boundaries": {
+  "status": "421 suite checks pass; 0 unexplained differences from hardware, QEMU, SingleStepTests or uCsim on eight chips; 48 of 48 compiled C runs agree",
+  "field": "ooRexx 5.3.0 from the GitHub mirror; dev1 to dev4 also in Autobuild; not run on r13196"
+ }
+}

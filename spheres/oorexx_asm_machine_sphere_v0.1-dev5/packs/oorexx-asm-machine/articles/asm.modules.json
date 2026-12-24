@@ -1,0 +1,42 @@
+{
+ "kind": "article",
+ "id": "asm.modules",
+ "sphere": "oorexx-asm-machine",
+ "version": "0.1-dev5",
+ "title": "CPU, memory and environment are separate modules",
+ "section": "architecture",
+ "summary": "AsmMachine joins one AsmCpu, one AsmMemory and one AsmEnvironment. The core contains no chip name and no byte order. Any CPU runs on any memory.",
+ "authority": "built and tested offline (architecture Tom Dyer; code and writing Claude (Opus 5.6), 2026-12-24)",
+ "invariants": [
+  "State changes only through set() of a module, or change() of a memory: that is what puts it on the tape",
+  "Byte order belongs to the CPU, never to the memory",
+  "A memory subclass supplies loadRaw and storeRaw; protection and known bytes are in AsmMemory"
+ ],
+ "procedure": [
+  "cpu=.AsmMachines~newCpu('m68000')",
+  "machine=.AsmMachine~new(cpu,.PagedMemory~new,.Easy68kEnvironment~new)",
+  "program=.AsmMachines~newAssembler(cpu)~assemble(source)",
+  "machine~load(program); machine~step; machine~back; machine~run"
+ ],
+ "provenance": [
+  {
+   "artifact": "packages/oorexx_asm_machine_v0.1-dev5/src/AsmMachineCore.cls",
+   "sha256": "24ca453c1c235091942ad978fc3fb0b2ace71d5fb95470f7b0d66d7125b8e413",
+   "claim": "the contracts, the tape, the refusals"
+  },
+  {
+   "artifact": "packages/oorexx_asm_machine_v0.1-dev5/src/AsmMachines.cls",
+   "sha256": "1987a6b21b9439d738920a5c65b025d9e2c0e879d99d2607364a7e09b4e21d79",
+   "claim": "the catalogue of chips"
+  },
+  {
+   "artifact": "packages/oorexx_asm_machine_v0.1-dev5/src/AsmEnvironment.cls",
+   "sha256": "0da34245006bd03410b79f23f74eb11e6838e1498589687a71093345144ab01b",
+   "claim": "Linux system calls and EASy68K tasks"
+  }
+ ],
+ "qualification_boundaries": {
+  "status": "421 suite checks pass; 0 unexplained differences from hardware, QEMU, SingleStepTests or uCsim on eight chips; 48 of 48 compiled C runs agree",
+  "field": "ooRexx 5.3.0 from the GitHub mirror; dev1 to dev4 also in Autobuild; not run on r13196"
+ }
+}

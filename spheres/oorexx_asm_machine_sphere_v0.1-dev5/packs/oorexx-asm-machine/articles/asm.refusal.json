@@ -1,0 +1,30 @@
+{
+ "kind": "article",
+ "id": "asm.refusal",
+ "sphere": "oorexx-asm-machine",
+ "version": "0.1-dev5",
+ "title": "A refusal that stays readable",
+ "section": "architecture",
+ "summary": "machine~fault is the refusal the machine stands at. machine~lastRefusal is the latest one and stays after back and goTo. Both are AsmFault objects.",
+ "authority": "built and tested offline (architecture Tom Dyer; code and writing Claude (Opus 5.6), 2026-12-24)",
+ "invariants": [
+  "lastRefusal has code, message, hint, step, address, line and source",
+  "It is cleared by load and by thaw only",
+  "Stepping onto the same instruction again refuses again"
+ ],
+ "procedure": [
+  "r=machine~lastRefusal; if r\\==.nil then say r~step r~code r~message",
+  "In the debugger: refusal"
+ ],
+ "provenance": [
+  {
+   "artifact": "packages/oorexx_asm_machine_v0.1-dev5/src/AsmMachineCore.cls",
+   "sha256": "24ca453c1c235091942ad978fc3fb0b2ace71d5fb95470f7b0d66d7125b8e413",
+   "claim": "AsmMachine"
+  }
+ ],
+ "qualification_boundaries": {
+  "status": "421 suite checks pass; 0 unexplained differences from hardware, QEMU, SingleStepTests or uCsim on eight chips; 48 of 48 compiled C runs agree",
+  "field": "ooRexx 5.3.0 from the GitHub mirror; dev1 to dev4 also in Autobuild; not run on r13196"
+ }
+}
