@@ -1,0 +1,22 @@
+Cornerman v0.1-dev32. The requests to Anthropic and OpenAI keep each vendor's published rules, and a reply cut short says so.
+Architecture: Tom Dyer. Expectations: Claude (Opus 5.6), Cornerman chat, 2026-12-23. Written and sealed before code.
+Rules read on 2026-12-23 from platform.claude.com (messages, versioning, mid-conversation system messages, Opus 5.6) and developers.openai.com (reasoning, pricing).
+
+VR01 The request to anthropic carries the instructions in the top-level field system, as text. messages holds one item, with role user, and its content is the packet. No message has the role system.
+VR02 The request to anthropic has the header anthropic-version 2026-10-21 and Authorization Bearer, and its body has no temperature, top_p or top_k.
+VR03 A loopback provider that answers 400 to a request whose first message has the role system, to a missing version header, and to a body without system, answers this node's request with 200, and the quote becomes SENT with the reply text.
+VR04 The requests to openai, xai and deepseek have the same shape as in dev31.
+VR05 Without maxOutputTokens, a quote for openai or anthropic asks for at most 16000 output tokens, which include the model's thinking. For xai and deepseek it stays 2000. The estimate uses the same number. A given maxOutputTokens is used as given.
+VR06 An anthropic reply with stop_reason max_tokens, and an openai reply with status incomplete and reason max_output_tokens, become SENT with their cost, and opinion.status answers outcome CUT_SHORT and says in words that the reply is not whole.
+VR07 The same with no text at all: SENT, its cost recorded, text empty, outcome CUT_SHORT, and the note says that no text came and how to ask for more.
+VR08 An anthropic reply with stop_reason refusal becomes SENT with its cost, and opinion.status answers outcome REFUSED.
+VR09 A whole reply has no outcome field, as in dev31.
+VR10 anthropic prices claude-opus-5-6 at 4, 0.20, 20 and claude-sonnet-5-6 at 2, 0.10, 10 USD per million tokens. Its default model is claude-opus-5-6. claude-opus-5-5 and claude-sonnet-5-5 stay.
+VR11 A node book signed from facts/newyork1.facts with model= lines for openai and anthropic, countries ANY, is accepted by tools/cornerman_books_node.rex. With GLOBAL in place of ANY it is refused and the live book is unchanged.
+
+PV11 ShCornerman and ShMcpBroker answer 0.1-dev32. All 520 earlier expectations pass.
+
+Limits, stated now:
+- No real provider is called. The loopback provider keeps the rules I read; it is not the vendor.
+- The effort of the model's thinking is not set: each vendor's default applies.
+- A person who set a low cap per call may see OVER_CAP where dev31 made a quote, because the estimate now covers 16000 output tokens.
