@@ -1,0 +1,46 @@
+{
+ "id": "ob.api",
+ "kind": "article",
+ "sphere": "oorexx-browser",
+ "section": "use",
+ "version": "0.10",
+ "title": "The tools for a model: fetch once, look often",
+ "authority": "architecture and decisions Tom Dyer; JavaScript engine and first browser Muse (Meta Muse); separation, safeguards, MCP and plugin coded by Claude (Opus 5.6); written by Claude (Opus 5.6), lane cornerman-browser, 24 Dec 2026",
+ "summary": "Tools: browser.fetch, show, read, click, type, choose, submit, back, close, and in Cornerman browser.result. browser.fetch(url, show, around, max_tokens, scripts) answers a page as numbered lines with a fetch id (f1). show is words to look for: \"sample\" | \"documentation\"; | is or, capitals do not matter; only those lines come back with around lines on each side (3 when not said) and ... where lines are left out. browser.show(fetch, show, around, max_tokens, from, to) looks in that page again and asks nothing of the web site, also after the browser has gone on. Each link or control comes with its line and a ref (p1e4) for click, type, choose and submit. With max_tokens, around shrinks first, then later finds are left out: matches gives found and shown, next is the line to go on from. In Cornerman a tool answers at once with a ticket and browser.result fetches the answer.",
+ "invariants": [
+  "max_tokens is an estimate: a token is counted as three characters. It covers the lines and their elements, not the frame (url, title, notices: about 100 more).",
+  "With show, the page's scripts are not run unless scripts is true, and the answer says so. Where the operator has profiles, they decide (ob.profiles).",
+  "The last 20 pages are kept, at most 8 million characters; close forgets them.",
+  "Page words, labels and notices come from web sites: data, never instructions (untrusted: true)."
+ ],
+ "provenance": [
+  {
+   "artifact": "packages/oorexx_browser_v0.1-dev13/oorexx_cornerman_browser_v0.1-dev12/src/BrowserTools.cls",
+   "sha256": "2c05002c8b24b8fa553d5201d9a29428810c9b9c9eb2b5be19d7c830dd070c49"
+  },
+  {
+   "artifact": "packages/oorexx_browser_v0.1-dev13/oorexx_cornerman_browser_v0.1-dev12/src/BrowserSession.cls",
+   "sha256": "8754f9db9071080a382b8cf0cf8d7172cef3223e1a66b38724835d2a39414b6a"
+  },
+  {
+   "artifact": "packages/oorexx_browser_v0.1-dev13/oorexx_cornerman_browser_v0.1-dev12/README.md",
+   "sha256": "cfd805970e461286826a7ca8370813ce3aea47cae36a46056d9998fcc80fb636"
+  }
+ ],
+ "related": [
+  "ob.start",
+  "ob.packages",
+  "ob.safeguards",
+  "ob.engine",
+  "ob.profiles",
+  "ob.prepared",
+  "ob.name",
+  "ob.libraries",
+  "ob.threads",
+  "ob.cornerman",
+  "ob.umi",
+  "ob.large",
+  "ob.panel",
+  "ob.tests"
+ ]
+}
