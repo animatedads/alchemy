@@ -1,0 +1,59 @@
+--- a/RepairSectors.cls
++++ b/RepairSectors.cls
+@@ -18,7 +18,7 @@
+ ::constant module_lastChanged "2026-12-21"
+ 
+ ::method formats class
+-  return "json xml edi jcl java code"
++  return "json xml edi jcl java csharp code"
+ 
+ ::method repair class
+   use strict arg format, text
+@@ -37,6 +37,16 @@
+       r["warnings"]~append(.RepairEdit~make("JAVA_NOT_CHECKED", 1, "layout only: no JDK, BSF4ooRexx or oorexx_slam_java on this node"))
+       return r
+     end
++    when wordpos(format~lower, "csharp c# cs") > 0 then do
++      /* oorexx_slam_csharp asks Roslyn, through oorexx_dotnet_alchemy.
++         A node without a .NET SDK still gets the layout repair, and is told so. */
++      j = self~csharp
++      if j \== .nil then return j~repair(text)
++      r = .CodeRepair~repair(text, "csharp")
++      if \r~hasIndex("warnings") then r["warnings"] = .array~new
++      r["warnings"]~append(.RepairEdit~make("CSHARP_NOT_CHECKED", 1, "layout only: no .NET SDK or oorexx_slam_csharp on this node"))
++      return r
++    end
+     when format~lower == "code" then return .CodeRepair~repair(text)
+     when .CodeRepair~family(format) \== "" & .CodeRepair~family(format) \== "other" then return .CodeRepair~repair(text, format)
+     otherwise raise syntax 93.900 array("unknown repair format:" format "(formats:" self~formats || ")")
+@@ -54,6 +64,18 @@
+ none:
+   return java
+ 
++/* the C# checker, loaded when first asked for; .nil where it cannot run */
++::method csharp class
++  expose csharp
++  if \var("csharp") then do
++    csharp = .nil
++    signal on any name none
++    p = .context~package~loadPackage("RepairCSharp.cls")
++    csharp = p~findClass("CSHARPREPAIR")~new
++  end
++none:
++  return csharp
++
+ /* is the text already right? "" or the first error */
+ ::method check class
+   use strict arg format, text
+@@ -67,6 +89,11 @@
+       if j == .nil then return ""
+       return j~check(text)
+     end
++    when wordpos(format~lower, "csharp c# cs") > 0 then do
++      j = self~csharp
++      if j == .nil then return ""
++      return j~check(text)
++    end
+     when format~lower == "code" then do
+       r = .CodeRepair~repair(text)
+       if r["edits"]~items = 0 then return ""

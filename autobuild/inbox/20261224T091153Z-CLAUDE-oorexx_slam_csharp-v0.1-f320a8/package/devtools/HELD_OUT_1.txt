@@ -1,0 +1,537 @@
+Held-out run, once, 24 December 2026, on code frozen in FROZEN_1.sha256.
+Corpus: CORPUS.txt lines marked held. The harness ran in two parts at once.
+
+== part 1
+FALSE ALARM 10c07f_Sphere.cs REFUSED
+      USING_ADDED line 20: using System.Numerics
+      NO_FIX line 13: CS0723 Cannot declare a variable of static type 'Vector'
+      NO_FIX line 21: CS0117 'Vector' does not contain a definition for 'Minus'; it has nothing like that name
+      NO_FIX line 24: CS0019 Operator '<' cannot be applied to operands of type 'T' and 'int'
+      NO_FIX line 30: CS1503 Argument 1: cannot convert from 'T' to 'double'
+      NO_FIX line 31: CS0019 Operator '-' cannot be applied to operands of type 'T' and 'double'
+      NO_FIX line 37: CS0722 'Vector': static types cannot be used as return types
+      NO_FIX line 37: CS0721 'Vector': static types cannot be used as parameters
+      NO_FIX line 37: CS0117 'Vector' does not contain a definition for 'Norm'; the nearest it has: IsNormal, IsSubnormal
+      NO_FIX line 37: CS0117 'Vector' does not contain a definition for 'Minus'; it has nothing like that name
+USING ONLY 3bb65a_StackBasedQueueTests.cs UNCHECKED using System.Text
+USING ONLY 15a5e2_TimeSpanDehumanizeTests.cs UNCHECKED using System.Globalization
+USING ONLY 18475d_Abs.cs  using System.Numerics
+REFUSED keyword 072260_Constants.cs line 68 REFUSED: [public] -> [Public]
+      NO_FIX line 68: CS1519 Invalid token 'const' in a member declaration
+REFUSED keyword 072260_Constants.cs line 49 REFUSED: [public] -> [Public]
+      NO_FIX line 49: CS1519 Invalid token 'const' in a member declaration
+USING ONLY 23ad4f_WordsToNumberTokenizer.cs  using System.Diagnostics.CodeAnalysis
+USING ONLY 5745e5_CakeNumbersSequenceTests.cs UNCHECKED using System.Numerics
+FLAGGED cast 061d0a_ContractedOneScaleNumberToWordsConverter.cs line 141 AMBIGUOUS: [(ulong)] -> []
+      LOSSY_CAST line 141: long to ulong needs a cast; a value outside ulong's range changes
+USING ONLY 008b6e_ExtendedEuclideanAlgorithmTest.cs UNCHECKED using System.Numerics
+REFUSED using 29cb13_Program.cs line 2 REFUSED: [using Humanizer;
+] -> []
+      NO_FIX line 6: CS1061 'string[]' does not contain a definition for 'Humanize'; it has nothing like that name
+      NO_FIX line 8: CS1061 'Person[]' does not contain a definition for 'Humanize'; it has nothing like that name
+      NO_FIX line 9: CS1061 'string?[]' does not contain a definition for 'Humanize'; it has nothing like that name
+      NO_FIX line 10: CS1061 'int' does not contain a definition for 'Tupleize'; it has nothing like that name
+USING ONLY 1cd076_KummerNumbersSequenceTests.cs UNCHECKED using System.Numerics
+USING ONLY 023efa_EnumBenchmarks.cs UNCHECKED using System.ComponentModel
+REFUSED semi 0c5b89_OxfordStyleCollectionFormatter.cs line 1 REFUSED: [;] -> []
+      PYTHON_CLASS line 6: class OxfordStyleCollectionFormatter: written with braces
+      SEMICOLONS line 1: 1 statement(s) ended with ;
+      SEMICOLON line 7: ; added
+      BRACE_REMOVED line 14: a } with no { removed
+      NO_FIX line 7: CS1001 Identifier expected
+      NO_FIX line 9: CS1022 Type or namespace definition, or end-of-file expected
+REFUSED semi 0c5b89_OxfordStyleCollectionFormatter.cs line 12 REFUSED: [;] -> []
+      PYTHON_CLASS line 6: class OxfordStyleCollectionFormatter: written with braces
+      SEMICOLONS line 12: 1 statement(s) ended with ;
+      SEMICOLON line 7: ; added
+      BRACE_REMOVED line 14: a } with no { removed
+      NO_FIX line 7: CS1001 Identifier expected
+      NO_FIX line 9: CS1022 Type or namespace definition, or end-of-file expected
+REFUSED quotes 0c5b89_OxfordStyleCollectionFormatter.cs line 12 REFUSED: ["{0} {1} {2}"] -> ['{0} {1} {2}']
+      QUOTES line 12: a string in single quotes put in double quotes
+      PYTHON_CLASS line 6: class OxfordStyleCollectionFormatter: written with braces
+      SEMICOLON line 7: ; added
+      BRACE_REMOVED line 14: a } with no { removed
+      NO_FIX line 7: CS1001 Identifier expected
+      NO_FIX line 9: CS1022 Type or namespace definition, or end-of-file expected
+REFUSED brace 0c5b89_OxfordStyleCollectionFormatter.cs line 13 REFUSED: [}] -> []
+      PYTHON_CLASS line 6: class OxfordStyleCollectionFormatter: written with braces
+      SEMICOLON line 7: ; added
+      NO_FIX line 7: CS1001 Identifier expected
+      NO_FIX line 9: CS1022 Type or namespace definition, or end-of-file expected
+REFUSED hash 0c5b89_OxfordStyleCollectionFormatter.cs line 5 REFUSED: [//] -> [#]
+      HASH_COMMENT line 5: # comments written with //
+      PYTHON_CLASS line 6: class OxfordStyleCollectionFormatter: written with braces
+      SEMICOLON line 7: ; added
+      BRACE_REMOVED line 14: a } with no { removed
+      NO_FIX line 7: CS1001 Identifier expected
+      NO_FIX line 9: CS1022 Type or namespace definition, or end-of-file expected
+REFUSED hash 0c5b89_OxfordStyleCollectionFormatter.cs line 11 REFUSED: [//] -> [#]
+      HASH_COMMENT line 11: # comments written with //
+      PYTHON_CLASS line 6: class OxfordStyleCollectionFormatter: written with braces
+      SEMICOLON line 7: ; added
+      BRACE_REMOVED line 14: a } with no { removed
+      NO_FIX line 7: CS1001 Identifier expected
+      NO_FIX line 9: CS1022 Type or namespace definition, or end-of-file expected
+USING ONLY 07f461_ArabicWordsToNumberTests.cs UNCHECKED using System.Globalization
+USING ONLY 302fa7_DefaultCollectionFormatter.cs UNCHECKED using System.Text
+USING ONLY 5761e2_KolakoskiSequence2.cs UNCHECKED using System.Numerics
+REFUSED semi 108e86_Program.cs line 57 REFUSED: [;] -> []
+      DECLARATION_WORD line 47: let is var in C#
+      DECLARATION_WORD line 56: let is var in C#
+      SEMICOLON line 47: ; added
+      SEMICOLON line 48: ; added
+      SEMICOLON line 48: ; added
+      BRACKET_ADDED line 55: ) added
+      SEMICOLON line 55: ; added
+      SEMICOLON line 56: ; added
+      SEMICOLON line 57: ; added
+      SEMICOLON line 57: ; added
+      SEMICOLON line 57: ; added
+      NO_FIX line 46: CS0742 A query body must end with a select clause or a group clause
+      NO_FIX line 46: CS1026 ) expected
+      NO_FIX line 46: CS1002 ; expected
+      NO_FIX line 48: CS1513 } expected
+      NO_FIX line 55: CS0742 A query body must end with a select clause or a group clause
+      NO_FIX line 57: CS1513 } expected
+REFUSED semi 108e86_Program.cs line 67 REFUSED: [;] -> []
+      DECLARATION_WORD line 47: let is var in C#
+      DECLARATION_WORD line 56: let is var in C#
+      SEMICOLON line 47: ; added
+      SEMICOLON line 48: ; added
+      SEMICOLON line 48: ; added
+      BRACKET_ADDED line 55: ) added
+      SEMICOLON line 55: ; added
+      SEMICOLON line 56: ; added
+      SEMICOLON line 57: ; added
+      SEMICOLON line 57: ; added
+      SEMICOLON line 67: ; added
+      NO_FIX line 46: CS0742 A query body must end with a select clause or a group clause
+      NO_FIX line 46: CS1026 ) expected
+      NO_FIX line 46: CS1002 ; expected
+      NO_FIX line 48: CS1513 } expected
+      NO_FIX line 55: CS0742 A query body must end with a select clause or a group clause
+      NO_FIX line 57: CS1513 } expected
+REFUSED keyword 108e86_Program.cs line 33 REFUSED: [static] -> [Static]
+      KEYWORD_CASE line 33: C#'s keyword is static, not Static
+      DECLARATION_WORD line 47: let is var in C#
+      DECLARATION_WORD line 56: let is var in C#
+      SEMICOLON line 47: ; added
+      SEMICOLON line 48: ; added
+      SEMICOLON line 48: ; added
+      BRACKET_ADDED line 55: ) added
+      SEMICOLON line 55: ; added
+      SEMICOLON line 56: ; added
+      SEMICOLON line 57: ; added
+      SEMICOLON line 57: ; added
+      NO_FIX line 46: CS0742 A query body must end with a select clause or a group clause
+      NO_FIX line 46: CS1026 ) expected
+      NO_FIX line 46: CS1002 ; expected
+      NO_FIX line 48: CS1513 } expected
+      NO_FIX line 55: CS0742 A query body must end with a select clause or a group clause
+      NO_FIX line 57: CS1513 } expected
+REFUSED keyword 108e86_Program.cs line 12 REFUSED: [class] -> [Class]
+      KEYWORD_CASE line 12: C#'s keyword is class, not Class
+      DECLARATION_WORD line 47: let is var in C#
+      DECLARATION_WORD line 56: let is var in C#
+      SEMICOLON line 47: ; added
+      SEMICOLON line 48: ; added
+      SEMICOLON line 48: ; added
+      BRACKET_ADDED line 55: ) added
+      SEMICOLON line 55: ; added
+      SEMICOLON line 56: ; added
+      SEMICOLON line 57: ; added
+      SEMICOLON line 57: ; added
+      NO_FIX line 46: CS0742 A query body must end with a select clause or a group clause
+      NO_FIX line 46: CS1026 ) expected
+      NO_FIX line 46: CS1002 ; expected
+      NO_FIX line 48: CS1513 } expected
+      NO_FIX line 55: CS0742 A query body must end with a select clause or a group clause
+      NO_FIX line 57: CS1513 } expected
+REFUSED quotes 108e86_Program.cs line 19 REFUSED: ["Function               | Elapsed Time     | Estimated Pi"] -> ['Function               | Elapsed Time     | Estimated Pi']
+      QUOTES line 19: a string in single quotes put in double quotes
+      DECLARATION_WORD line 47: let is var in C#
+      DECLARATION_WORD line 56: let is var in C#
+      SEMICOLON line 47: ; added
+      SEMICOLON line 48: ; added
+      SEMICOLON line 48: ; added
+      BRACKET_ADDED line 55: ) added
+      SEMICOLON line 55: ; added
+      SEMICOLON line 56: ; added
+      SEMICOLON line 57: ; added
+      SEMICOLON line 57: ; added
+      NO_FIX line 46: CS0742 A query body must end with a select clause or a group clause
+      NO_FIX line 46: CS1026 ) expected
+      NO_FIX line 46: CS1002 ; expected
+      NO_FIX line 48: CS1513 } expected
+      NO_FIX line 55: CS0742 A query body must end with a select clause or a group clause
+      NO_FIX line 57: CS1513 } expected
+REFUSED brace 108e86_Program.cs line 104 REFUSED: [}] -> []
+      DECLARATION_WORD line 47: let is var in C#
+      DECLARATION_WORD line 56: let is var in C#
+      SEMICOLON line 47: ; added
+      SEMICOLON line 48: ; added
+      SEMICOLON line 48: ; added
+      BRACE_ADDED line 48: the text ends inside a block: 1 } added
+      BRACKET_ADDED line 55: ) added
+      SEMICOLON line 55: ; added
+      SEMICOLON line 56: ; added
+      SEMICOLON line 57: ; added
+      SEMICOLON line 57: ; added
+      NO_FIX line 46: CS0742 A query body must end with a select clause or a group clause
+      NO_FIX line 46: CS1026 ) expected
+      NO_FIX line 46: CS1002 ; expected
+      NO_FIX line 48: CS1513 } expected
+      NO_FIX line 55: CS0742 A query body must end with a select clause or a group clause
+      NO_FIX line 57: CS1513 } expected
+REFUSED hash 108e86_Program.cs line 32 REFUSED: [//] -> [#]
+      HASH_COMMENT line 32: # comments written with //
+      DECLARATION_WORD line 47: let is var in C#
+      DECLARATION_WORD line 56: let is var in C#
+      SEMICOLON line 47: ; added
+      SEMICOLON line 48: ; added
+      SEMICOLON line 48: ; added
+      BRACKET_ADDED line 55: ) added
+      SEMICOLON line 55: ; added
+      SEMICOLON line 56: ; added
+      SEMICOLON line 57: ; added
+      SEMICOLON line 57: ; added
+      NO_FIX line 46: CS0742 A query body must end with a select clause or a group clause
+      NO_FIX line 46: CS1026 ) expected
+      NO_FIX line 46: CS1002 ; expected
+      NO_FIX line 48: CS1513 } expected
+      NO_FIX line 55: CS0742 A query body must end with a select clause or a group clause
+      NO_FIX line 57: CS1513 } expected
+REFUSED keyword 05461a_GroupBy-Nested-Sample-1.cs line 22 REFUSED: [new] -> [New ]
+      SEMICOLON line 24: ; added
+      SEMICOLON line 32: ; added
+      BRACKET_ADDED line 36: ) added
+      BRACKET_ADDED line 38: ) added
+      BRACKET_ADDED line 39: ) added
+      BRACKET_ADDED line 40: ) added
+      BRACKET_ADDED line 42: ) added
+      BRACKET_ADDED line 43: ) added
+      BRACKET_ADDED line 45: ) added
+      BRACKET_ADDED line 46: ) added
+      BRACKET_ADDED line 48: ) added
+      BRACE_REMOVED line 51: a } with no { removed
+      BRACE_REMOVED line 52: a } with no { removed
+      BRACE_REMOVED line 53: a } with no { removed
+      BRACE_REMOVED line 54: a } with no { removed
+      BRACE_REMOVED line 55: a } with no { removed
+      NO_FIX line 22: CS1513 } expected
+      NO_FIX line 22: CS1002 ; expected
+      NO_FIX line 24: CS1513 } expected
+      NO_FIX line 34: CS1597 Semicolon after method or accessor block is not valid
+      NO_FIX line 36: CS1519 Invalid token 'foreach' in a member declaration
+      NO_FIX line 36: CS8124 Tuple must contain at least two elements.
+      NO_FIX line 36: CS1519 Invalid token 'in' in a member declaration
+      NO_FIX line 36: CS1519 Invalid token ')' in a member declaration
+      NO_FIX line 36: CS1519 Invalid token ')' in a member declaration
+      NO_FIX line 38: CS1519 Invalid token '(' in a member declaration
+      NO_FIX line 38: CS8124 Tuple must contain at least two elements.
+      NO_FIX line 38: CS1519 Invalid token '"-------------------"' in a member declaration
+      NO_FIX line 39: CS1519 Invalid token '(' in a member declaration
+      NO_FIX line 39: CS8124 Tuple must contain at least two elements.
+      NO_FIX line 39: CS1519 Invalid token '$"CustomerName={c.CustomerName}"' in a member declaration
+      NO_FIX line 40: CS8124 Tuple must contain at least two elements.
+      NO_FIX line 40: CS1519 Invalid token 'in' in a member declaration
+      NO_FIX line 40: CS1519 Invalid token ')' in a member declaration
+      NO_FIX line 40: CS1519 Invalid token ')' in a member declaration
+      NO_FIX line 42: CS1519 Invalid token '(' in a member declaration
+      NO_FIX line 42: CS8124 Tuple must contain at least two elements.
+      NO_FIX line 42: CS1519 Invalid token '$"Year={yg.Year}"' in a member declaration
+      NO_FIX line 43: CS8124 Tuple must contain at least two elements.
+      NO_FIX line 43: CS1519 Invalid token 'in' in a member declaration
+      NO_FIX line 43: CS1519 Invalid token ')' in a member declaration
+      NO_FIX line 43: CS1519 Invalid token ')' in a member declaration
+      NO_FIX line 45: CS1519 Invalid token '(' in a member declaration
+      NO_FIX line 45: CS8124 Tuple must contain at least two elements.
+      NO_FIX line 45: CS1519 Invalid token '$"Month={mg.Month}"' in a member declaration
+      NO_FIX line 46: CS8124 Tuple must contain at least two elements.
+      NO_FIX line 46: CS1519 Invalid token 'in' in a member declaration
+      NO_FIX line 46: CS1519 Invalid token ')' in a member declaration
+      NO_FIX line 46: CS1519 Invalid token ')' in a member declaration
+      NO_FIX line 48: CS1519 Invalid token '(' in a member declaration
+      NO_FIX line 48: CS8124 Tuple must contain at least two elements.
+      NO_FIX line 48: CS1519 Invalid token '$"OrderDate={o.OrderDate}, Total={o.Total}"' in a member declaration
+USING ONLY 05bfb5_Program.cs UNCHECKED using System.Diagnostics
+REFUSED semi 11f383_TransformersBenchmarks.cs line 36 REFUSED: [;] -> []
+      KEYWORD_CASE line 30: C#'s keyword is params, not Params
+      BRACKET_ADDED line 30: ] added
+      BRACKET_ADDED line 30: ) added
+      SEMICOLON line 36: ; added
+      NO_FIX line 30: CS1001 Identifier expected
+      NO_FIX line 30: CS1003 Syntax error, ',' expected
+      NO_FIX line 30: CS8124 Tuple must contain at least two elements.
+      NO_FIX line 30: CS1519 Invalid token '10' in a member declaration
+REFUSED semi 11f383_TransformersBenchmarks.cs line 31 REFUSED: [;] -> []
+      KEYWORD_CASE line 30: C#'s keyword is params, not Params
+      BRACKET_ADDED line 30: ] added
+      BRACKET_ADDED line 30: ) added
+      SEMICOLON line 33: ; added to the line before
+      NO_FIX line 30: CS1001 Identifier expected
+      NO_FIX line 30: CS1003 Syntax error, ',' expected
+      NO_FIX line 30: CS8124 Tuple must contain at least two elements.
+      NO_FIX line 30: CS1519 Invalid token '10' in a member declaration
+REFUSED keyword 11f383_TransformersBenchmarks.cs line 7 REFUSED: [readonly] -> [Readonly]
+      KEYWORD_CASE line 7: C#'s keyword is readonly, not Readonly
+      KEYWORD_CASE line 30: C#'s keyword is params, not Params
+      BRACKET_ADDED line 30: ] added
+      BRACKET_ADDED line 30: ) added
+      NO_FIX line 30: CS1001 Identifier expected
+      NO_FIX line 30: CS1003 Syntax error, ',' expected
+      NO_FIX line 30: CS8124 Tuple must contain at least two elements.
+      NO_FIX line 30: CS1519 Invalid token '10' in a member declaration
+REFUSED keyword 11f383_TransformersBenchmarks.cs line 50 REFUSED: [public] -> [Public]
+      KEYWORD_CASE line 30: C#'s keyword is params, not Params
+      KEYWORD_CASE line 50: C#'s keyword is public, not Public
+      BRACKET_ADDED line 30: ] added
+      BRACKET_ADDED line 30: ) added
+      NO_FIX line 30: CS1001 Identifier expected
+      NO_FIX line 30: CS1003 Syntax error, ',' expected
+      NO_FIX line 30: CS8124 Tuple must contain at least two elements.
+      NO_FIX line 30: CS1519 Invalid token '10' in a member declaration
+REFUSED quotes 11f383_TransformersBenchmarks.cs line 45 REFUSED: ["NASA FBI CIA"] -> ['NASA FBI CIA']
+      QUOTES line 45: a string in single quotes put in double quotes
+      KEYWORD_CASE line 30: C#'s keyword is params, not Params
+      BRACKET_ADDED line 30: ] added
+      BRACKET_ADDED line 30: ) added
+      NO_FIX line 30: CS1001 Identifier expected
+      NO_FIX line 30: CS1003 Syntax error, ',' expected
+      NO_FIX line 30: CS8124 Tuple must contain at least two elements.
+      NO_FIX line 30: CS1519 Invalid token '10' in a member declaration
+REFUSED quotes 11f383_TransformersBenchmarks.cs line 44 REFUSED: ["The Quick Brown Fox Jumps by NASA at Night"] -> ['The Quick Brown Fox Jumps by NASA at Night']
+      QUOTES line 44: a string in single quotes put in double quotes
+      KEYWORD_CASE line 30: C#'s keyword is params, not Params
+      BRACKET_ADDED line 30: ] added
+      BRACKET_ADDED line 30: ) added
+      NO_FIX line 30: CS1001 Identifier expected
+      NO_FIX line 30: CS1003 Syntax error, ',' expected
+      NO_FIX line 30: CS8124 Tuple must contain at least two elements.
+      NO_FIX line 30: CS1519 Invalid token '10' in a member declaration
+REFUSED cast 11f383_TransformersBenchmarks.cs line 9 REFUSED: [(int)] -> []
+      NO_FIX line 8: CS1929 'IEnumerable<char>' does not contain a definition for 'Concat' and the best extension method overload 'ParallelEnumerable.Concat<int>(ParallelQuery<int>, IEnumerable<int>)' requires a receiver of type 'System.Linq.ParallelQ
+REFUSED cast 11f383_TransformersBenchmarks.cs line 21 REFUSED: [(char)] -> []
+      NO_FIX line 8: CS0029 Cannot implicitly convert type 'int' to 'char'
+REFUSED brace 11f383_TransformersBenchmarks.cs line 84 REFUSED: [}] -> []
+      KEYWORD_CASE line 30: C#'s keyword is params, not Params
+      BRACKET_ADDED line 30: ] added
+      BRACKET_ADDED line 30: ) added
+      BRACE_ADDED line 83: the text ends inside a block: 1 } added
+      NO_FIX line 30: CS1001 Identifier expected
+      NO_FIX line 30: CS1003 Syntax error, ',' expected
+      NO_FIX line 30: CS8124 Tuple must contain at least two elements.
+      NO_FIX line 30: CS1519 Invalid token '10' in a member declaration
+REFUSED hash 11f383_TransformersBenchmarks.cs line 4 REFUSED: [//] -> [#]
+      HASH_COMMENT line 4: # comments written with //
+      KEYWORD_CASE line 30: C#'s keyword is params, not Params
+      BRACKET_ADDED line 30: ] added
+      BRACKET_ADDED line 30: ) added
+      NO_FIX line 30: CS1001 Identifier expected
+      NO_FIX line 30: CS1003 Syntax error, ',' expected
+      NO_FIX line 30: CS8124 Tuple must contain at least two elements.
+      NO_FIX line 30: CS1519 Invalid token '10' in a member declaration
+USING ONLY 08b63f_VigesimalCompoundWordsToNumberConverter.cs UNCHECKED using System.Collections.Frozen
+USING ONLY 3b88c8_AsconDigestTests.cs UNCHECKED using System.Text
+USING ONLY 0d7414_KonkaniLocaleTests.cs UNCHECKED using System.Globalization
+USING ONLY 06c5db_NumberWordPhraseTests.cs UNCHECKED using System.Globalization
+USING ONLY 2bb78e_CentralPolygonalNumbersSequenceTests.cs UNCHECKED using System.Numerics
+USING ONLY 400d00_RecamansSequence.cs UNCHECKED using System.Numerics
+REFUSED semi 02e44f_Program.cs line 70 REFUSED: [;] -> []
+      KEYWORD_CASE line 66: C#'s keyword is out, not Out
+      SEMICOLON line 70: ; added
+      NO_FIX line 66: CS1041 Identifier expected; 'out' is a keyword
+REFUSED semi 02e44f_Program.cs line 110 REFUSED: [;] -> []
+      KEYWORD_CASE line 66: C#'s keyword is out, not Out
+      SEMICOLON line 110: ; added
+      NO_FIX line 66: CS1041 Identifier expected; 'out' is a keyword
+REFUSED keyword 02e44f_Program.cs line 33 REFUSED: [private] -> [Private]
+      KEYWORD_CASE line 33: C#'s keyword is private, not Private
+      KEYWORD_CASE line 66: C#'s keyword is out, not Out
+      NO_FIX line 66: CS1041 Identifier expected; 'out' is a keyword
+REFUSED quotes 02e44f_Program.cs line 70 REFUSED: ["NativeLib"] -> ['NativeLib']
+      QUOTES line 70: a string in single quotes put in double quotes
+      KEYWORD_CASE line 66: C#'s keyword is out, not Out
+      NO_FIX line 66: CS1041 Identifier expected; 'out' is a keyword
+REFUSED quotes 02e44f_Program.cs line 13 REFUSED: ["B88C195F-3052-467A-97D2-817A1698AAFB"] -> ['B88C195F-3052-467A-97D2-817A1698AAFB']
+      QUOTES line 13: a string in single quotes put in double quotes
+      KEYWORD_CASE line 66: C#'s keyword is out, not Out
+      NO_FIX line 66: CS1041 Identifier expected; 'out' is a keyword
+REFUSED brace 02e44f_Program.cs line 120 REFUSED: [}] -> []
+      KEYWORD_CASE line 66: C#'s keyword is out, not Out
+      BRACE_ADDED line 119: the text ends inside a block: 1 } added
+      NO_FIX line 66: CS1041 Identifier expected; 'out' is a keyword
+REFUSED heads 02e44f_Program.cs line 97 REFUSED: [(obj is IGreet greet)] -> [obj is IGreet greet]
+      BRACKETS_ADDED line 97: C# wants ( ) round what follows if
+      KEYWORD_CASE line 66: C#'s keyword is out, not Out
+      NO_FIX line 66: CS1041 Identifier expected; 'out' is a keyword
+REFUSED heads 02e44f_Program.cs line 107 REFUSED: [(obj is ICompute compute)] -> [obj is ICompute compute]
+      BRACKETS_ADDED line 107: C# wants ( ) round what follows if
+      KEYWORD_CASE line 66: C#'s keyword is out, not Out
+      NO_FIX line 66: CS1041 Identifier expected; 'out' is a keyword
+USING ONLY 0e438d_KochSnowflake.cs UNCHECKED using System.Numerics
+USING ONLY 10f2d2_WordsToNumberCompatibilityTests.cs UNCHECKED using System.Globalization
+USING ONLY 17fe43_LocalizedInflectionCatalog.cs UNCHECKED using System.Globalization
+FALSE ALARM 245a34_BitArrayTests.cs REFUSED
+      USING_ADDED line 12: using System.Collections
+      ARGUMENT_FIXED line 92: a string is never an int: read with int.Parse
+      ARGUMENT_FIXED line 105: a string is never an int: read with int.Parse
+      ARGUMENT_FIXED line 118: a string is never an int: read with int.Parse
+      ARGUMENT_FIXED line 131: a string is never an int: read with int.Parse
+      ARGUMENT_FIXED line 162: a string is never an int: read with int.Parse
+      CONDITION line 169: C# conditions are bool only: written as bit != null
+      ARGUMENT_FIXED line 186: a string is never an int: read with int.Parse
+      ARGUMENT_FIXED line 198: a string is never an int: read with int.Parse
+      ARGUMENT_FIXED line 300: a string is never an int: read with int.Parse
+      ARGUMENT_FIXED line 327: a string is never an int: read with int.Parse
+      ARGUMENT_FIXED line 507: a string is never an int: read with int.Parse
+      ARGUMENT_FIXED line 508: a string is never an int: read with int.Parse
+      ARGUMENT_FIXED line 509: a string is never an int: read with int.Parse
+      ARGUMENT_FIXED line 522: a string is never an int: read with int.Parse
+      ARGUMENT_FIXED line 523: a string is never an int: read with int.Parse
+      NO_FIX line 349: CS0019 Operator '&' cannot be applied to operands of type 'BitArray' and 'BitArray'
+      NO_FIX line 367: CS0019 Operator '^' cannot be applied to operands of type 'BitArray' and 'BitArray'
+      NO_FIX line 385: CS0019 Operator '|' cannot be applied to operands of type 'BitArray' and 'BitArray'
+      NO_FIX line 403: CS0019 Operator '&' cannot be applied to operands of type 'BitArray' and 'BitArray'
+      NO_FIX line 420: CS0019 Operator '|' cannot be applied to operands of type 'BitArray' and 'BitArray'
+      NO_FIX line 434: CS0023 Operator '~' cannot be applied to operand of type 'BitArray'
+      NO_FIX line 451: CS0019 Operator '^' cannot be applied to operands of type 'BitArray' and 'BitArray'
+      NO_FIX line 465: CS0019 Operator '<<=' cannot be applied to operands of type 'BitArray' and 'int'
+      NO_FIX line 479: CS0019 Operator '>>=' cannot be applied to operands of type 'BitArray' and 'int'
+FLAGGED cast 162ab6_examples.cs line 19 AMBIGUOUS: [(int)] -> []
+      LOSSY_CAST line 19: double to int needs a cast, and the cast drops the fraction (Math.Round would round it)
+WRONG methodcase 149ffb_Driver.cs line 129 UNCHECKED: [Format] -> [format]
+      FORMAT_STRING line 129: format is spelled Format, and its placeholders are {0}, not %s
+USING ONLY 1d83b8_RomanianWordsToNumberTests.cs UNCHECKED using System.Globalization
+USING ONLY 41416a_PrimePiSequence.cs UNCHECKED using System.Numerics
+USING ONLY 4991b0_InfixToPostfix.cs  using System.Text
+USING ONLY 185ae4_Program.cs UNCHECKED using System.Diagnostics
+USING ONLY 23bbeb_DateTimeHumanizeAlgorithms.cs UNCHECKED using System.Globalization
+USING ONLY 3025a1_SwahiliDataUnitsTests.cs UNCHECKED using System.Globalization
+USING ONLY 4df023_ChineseRemainderTheoremTest.cs UNCHECKED using System.Numerics
+USING ONLY 1ad0e9_TruncateExtensions.cs UNCHECKED using System.Diagnostics.CodeAnalysis
+USING ONLY 3517fe_CentralPolygonalNumbersSequence.cs UNCHECKED using System.Numerics
+files 135 left alone 103 using added only 30 false alarms 2
+kind         right flagged refused unseen legal warned wrong
+semi           179       0       8      0     2      0     0
+keyword        182       0       8      1     4      0     0
+typecase        88       0       0      0     0      0     0
+methodcase      67       0       0     71     4      0     1
+length          38       0       0     14     0      0     0
+quotes          77       0       6      0     3      0     0
+words           26       0       0      0     0      0     0
+using            8       0       1     60     0      5     0
+equals3         54       0       0      0     0      0     0
+cast             1       2       2      4     2      2     0
+brace           94       0       4      0     2      0     0
+foreach         21       0       0      0     0      0     0
+hash           138       0       4      0     0      0     0
+bool            66       0       0      1     0      0     0
+break            0       0       0      2     0      0     0
+suffix           2       0       0      0     0      0     0
+new             17       0       0      0     0      0     0
+template         0       0       0      0     0      0     0
+loop             1       0       0      4     1      2     0
+heads           49       0       2      4     3      0     0
+ALL           1108       2      35    161    21      9     1
+== part 2
+REFUSED using 24196e_Program.cs line 2 REFUSED: [using Humanizer;
+] -> []
+      NO_FIX line 8: CS1061 'DateTime' does not contain a definition for 'Humanize'; it has nothing like that name
+      NO_FIX line 12: CS1061 'TimeSpan' does not contain a definition for 'Humanize'; it has nothing like that name
+USING ONLY 1abaf4_NewtonSquareRoot.cs  using System.Numerics
+USING ONLY 0843b5_HausaTimeUnitTests.cs UNCHECKED using System.Globalization
+FALSE ALARM 05622a_KosarajuTests.cs REFUSED
+      NO_FIX line 33: CS0103 The name 'Kosaraju' does not exist in the current context
+      NO_FIX line 83: CS0103 The name 'Kosaraju' does not exist in the current context
+FALSE ALARM 0d5670_HttpCookieRequestSessionChannel.cs AMBIGUOUS
+      CAST_ADDED line 100: ExchangeTerminateMessageAsyncResult cast to IAsyncResult; it can fail at run time
+FLAGGED cast 101ac1_JulianEaster.cs line 21 AMBIGUOUS: [(int)] -> []
+      ARGUMENT_FIXED line 24: decimal to int needs a cast, and the cast drops the fraction (Math.Round would round it)
+USING ONLY 1a3c37_GujaratiOrdinalTests.cs UNCHECKED using System.Globalization
+USING ONLY 571d07_PermutationTests.cs UNCHECKED using System.Numerics
+USING ONLY 088854_MillerRabinPrimalityChecker.cs  using System.Numerics
+USING ONLY 4b4eac_FibonacciSequence.cs UNCHECKED using System.Numerics
+USING ONLY 0ee1cc_AllOnesSequence.cs UNCHECKED using System.Numerics
+USING ONLY 0dac8b_FeistelCipher.cs UNCHECKED using System.Text
+REFUSED using 426a72_GlobalUsings.cs line 15 REFUSED: [using System.Linq; ] -> []
+      NO_FIX line 15: CS0116 A namespace cannot directly contain members such as fields, methods or statements
+REFUSED using 426a72_GlobalUsings.cs line 18 REFUSED: [using FluentAssertions; ] -> []
+      NO_FIX line 19: CS1519 Invalid token '}' in a member declaration
+USING ONLY 25b4d6_DefaultTimeSpanHumanizeStrategy.cs UNCHECKED using System.Globalization
+USING ONLY 21e60a_SlovakGenderedOrdinalTests.cs UNCHECKED using System.Globalization
+REFUSED using 03b34a_Program.cs line 3 REFUSED: [using Humanizer;
+] -> []
+      NO_FIX line 9: CS1061 'Access' does not contain a definition for 'Humanize'; it has nothing like that name
+      NO_FIX line 10: CS1061 'string' does not contain a definition for 'DehumanizeTo'; it has nothing like that name
+      NO_FIX line 11: CS1061 'Access' does not contain a definition for 'Humanize'; it has nothing like that name
+USING ONLY 2ebdf4_WordsToDecimalNumberExtension.cs UNCHECKED using System.Globalization
+FLAGGED cast 4d8dcc_SegmentTree.cs line 20 AMBIGUOUS: [(int)] -> []
+      LOSSY_CAST line 21: double to int needs a cast, and the cast drops the fraction (Math.Round would round it)
+      ARGUMENT_FIXED line 24: double to int needs a cast, and the cast drops the fraction (Math.Round would round it)
+      LOSSY_CAST line 29: double to int needs a cast, and the cast drops the fraction (Math.Round would round it)
+      ARGUMENT_FIXED line 29: double to int needs a cast, and the cast drops the fraction (Math.Round would round it)
+      ARGUMENT_FIXED line 29: double to int needs a cast, and the cast drops the fraction (Math.Round would round it)
+USING ONLY 01985f_SupportedCultureTests.cs UNCHECKED using System.Globalization
+FALSE ALARM 3531fd_BoyerMooreTests.cs REFUSED
+      NO_FIX line 26: CS0103 The name 'BoyerMoore' does not exist in the current context
+FLAGGED words 2f42bb_DoublyLinkedList.cs line 281 AMBIGUOUS: [||] -> [ or ]
+      NULL_TEST line 281: a bool is never null, so this is always false: is it meant to be bool?
+REFUSED words 2f42bb_DoublyLinkedList.cs line 313 REFUSED: [&&] -> [ and ]
+      NO_FIX line 313: CS0118 'current' is a variable but is used like a type
+FALSE ALARM 0483a9_Program.cs UNCHECKED
+      USING_ADDED line 18: using System.Diagnostics
+      CASE_FIXED line 30: Endpoint is spelled EndPoint
+      USING_ADDED line 30: using System.Net
+      CASE_FIXED line 31: Endpoint is spelled EndPoint
+USING ONLY 579a2e_PrimesSequence.cs UNCHECKED using System.Numerics
+USING ONLY 1bb36c_HarmonyOrdinalNumberToWordsConverter.cs UNCHECKED using System.Collections.Frozen
+USING ONLY 0ba42d_IndianScaleFormNumberToWordsConverter.cs UNCHECKED using System.Collections.Frozen
+USING ONLY 2d0281_SlovenianGenderedOrdinalTests.cs UNCHECKED using System.Globalization
+USING ONLY 2209ed_NumberToWordsTests.cs UNCHECKED using System.Globalization
+REFUSED using 13769b_client.cs line 6 REFUSED: [using System.Security.Cryptography.X509Certificates;
+] -> []
+      NO_FIX line 104: CS0123 No overload for 'RemoteCertValidate' matches delegate 'RemoteCertificateValidationCallback'
+WRONG length 179cad_FederationUtilities.cs line 29 UNCHECKED: [Count] -> [size()]
+      NAME_FIXED line 29: a X509Certificate2Collection has no size: certs.Count()
+WRONG length 179cad_FederationUtilities.cs line 29 UNCHECKED: [Count] -> [Length]
+      NAME_FIXED line 29: a X509Certificate2Collection has no Length: certs.Count()
+USING ONLY 110345_TetrahedralSequenceTests.cs UNCHECKED using System.Numerics
+USING ONLY 2003e2_GermanGenderedOrdinalTests.cs UNCHECKED using System.Globalization
+USING ONLY 2ad128_ConjoinedGenderedScaleNumberToWordsConverterTests.cs UNCHECKED using System.Globalization
+USING ONLY 39d39a_BinomialCoefficient.cs  using System.Numerics
+REFUSED using 393a46_GlobalUsings.cs line 20 REFUSED: [using NUnit.Framework.Internal; ] -> []
+      NO_FIX line 20: CS0116 A namespace cannot directly contain members such as fields, methods or statements
+REFUSED words 0250c5_PlayerGrain.cs line 102 REFUSED: [&&] -> [ and ]
+      NO_FIX line 102: CS0150 A constant value is expected
+      NO_FIX line 102: CS0037 Cannot convert null to 'bool' because it is a non-nullable value type
+WRONG semi 0d3537_JaccardSimilarityTests.cs line 8 UNCHECKED: [;] -> []
+      SEMICOLON line 12: ; added before the attribute
+USING ONLY 2e2a29_SerbianGenderedOrdinalTests.cs UNCHECKED using System.Globalization
+USING ONLY 130475_HindiDataUnitsTests.cs UNCHECKED using System.Globalization
+FALSE ALARM 1315c7_service.cs AMBIGUOUS
+      MISSPELLED line 45: ClaimTypes read as claimType
+files 134 left alone 106 using added only 23 false alarms 5
+kind         right flagged refused unseen legal warned wrong
+semi           194       0       0      1     1      0     1
+keyword        197       0       0      1     2      0     0
+typecase        93       0       0      0     0      0     0
+methodcase      78       0       0     85     2      0     0
+length          36       0       0      8     0      0     2
+quotes         102       0       0      0     2      0     0
+words           23       1       2      0     0      0     0
+using            7       0       6     54     1      4     0
+equals3         57       0       0      0     0      0     0
+cast             0       2       0      4     0      0     0
+brace          103       0       0      0     1      0     0
+foreach         19       0       0      0     0      0     0
+hash           138       0       0      0     0      0     0
+bool            71       0       0      3     0      0     0
+break            3       0       0      0     0      0     0
+suffix           0       0       0      2     0      0     0
+new             19       0       0      3     0      0     0
+template         2       0       0      0     0      0     0
+loop             1       0       0      4     0      1     0
+heads           60       0       0      6     3      0     0
+ALL           1203       3       8    171    12      5     3
