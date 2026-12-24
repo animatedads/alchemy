@@ -1,0 +1,136 @@
+# oorexx_cornerman_browser v0.1-dev7
+
+Architecture: Tom Dyer. Code: Claude (Opus 5.6), 23 December 2026.
+Lane: cornerman-browser. Core used, not changed: oorexx_cornerman v0.1-dev30 and dev32 to dev36.
+
+A browser that a language model drives over MCP: `browser.fetch`, `show`, `read`,
+`click`, `type`, `choose`, `submit`, `back`, `close`, and in Cornerman
+`browser.result`.
+
+## Fetch once, look often
+
+    browser.fetch  url: https://comp.lang.rexx.narkive.com/zoVqX1EO/oorexx-multithreading
+                   show: "sample" | "documentation"   around: 3
+    browser.show   fetch: f1   show: "REPLY" | "unguarded"   max_tokens: 100
+    browser.show   fetch: f1   from: 49   to: 62
+
+A page is answered as numbered lines, `20: Where could I find a sample or
+documentation?`, with `...` where lines are left out, and each link or control with
+the line it stands on. `show` answers only the lines with those words and `around`
+lines on each side (3 when it is not said). `|` is or; capitals do not matter.
+
+- Every answer has a fetch id. `browser.show` looks in that page again and asks
+  nothing of the web site, also after the browser has gone on to another page
+  (then `current` is false and there are no refs). The last 20 are kept, at most
+  8 million characters; `close` forgets them.
+- `max_tokens` covers the lines and their elements, not the frame around them (url,
+  title, notices: about 100 more). With too little room, `around` shrinks first,
+  then later finds are left out: `matches` says found and shown, `next` is the line
+  to go on from. A token is counted as three characters. That is an estimate: the
+  server does not know the model's own count.
+- With `show`, the page's scripts are not run (they take most of the time), and the
+  answer says so. `scripts: true` runs them. With profiles, they decide instead.
+
+## Profiles: JavaScript out of action
+
+Most of a page's time goes into its scripts, and most scripts are not for a reader.
+The rules line `script-profiles scripts.profiles` names a file beside the rules file
+that says which scripts are not fetched and not run. The words are explained at the
+top of ScriptProfile.cls; rules/scripts.profiles holds two profiles:
+
+- `relentless`, for every site without a line of its own: no script at all. A page that
+  then has fewer than 40 words is read again with all scripts but the trackers.
+- `trackers`: counters, advertising, cookie questions, chat, movement.
+
+What is out of action answers everything with nothing: a call, a property, a loop, a
+promise. So a script that is kept does not stumble over one that is not there.
+
+A site that needs some of its scripts gets a profile of its own. This proposes one:
+
+    rexx bin/profile.rex RULESFILE govuk https://www.gov.uk/
+
+It asks the site once and loads the page about ten times, with fewer and fewer scripts,
+until it knows which ones must run for the same text, links, fields and the same buttons
+that react. It prints profile text for a person to read and put into the file. Scripts
+that may clean HTML or look at a form before it is sent are marked DECIDE and kept.
+
+The file is the operator's. A page or a model cannot choose or change a profile. The
+answer's notices say which profile was used and how many scripts were not run. With no
+script, a form is sent without the page's own checks; it is held for approval as always.
+
+## Why there is a host
+
+All of Cornerman's work runs on one activity and a page takes seconds; and the
+JavaScript engine keeps its state for the whole process. So the plugin only
+writes an order into its own store and answers at once. `bin/host.rex`, another
+process, gives each account a worker process of its own, carries the order out and
+writes the answer back. Cornerman's core is not changed.
+
+    model -> Cornerman -> plugin store -> host -> worker (one for each account) -> web
+
+## Safeguards
+
+- Only the sites in the rules file. With no rules file, none.
+- Nothing off the public internet, whatever the name says, redirects included.
+- Forms and scripts that send data are held. The model gets NEEDS_APPROVAL and an
+  id; a person sees where the data goes and what it is, and says yes or no with
+  `bin/approve.rex`. No tool can approve. An approval is for that page and exactly
+  that data, once, for ten minutes.
+- Password, card and code fields: nothing is typed, nothing is shown.
+- A ref is for one element of one page. If the page or the element's words have
+  changed since they were read, the click is refused (STALE).
+- Page text is marked `untrusted`, and characters that a person cannot see are out.
+- Limits on script time and depth, requests, bytes, memory and time.
+- The log has verbs, hosts and outcomes, never page text or typed text.
+
+## Rules
+
+See rules/example.rules. A word that is not known refuses the whole file, and so does a
+mistake in the profiles file.
+
+The host's REXXMAS_HEAP_ROOM_MB reaches its workers: 0 on a small machine.
+
+## Our name
+
+Every site gets our own user-agent, and that is the default. Some sites have a list of
+browser names and turn away the ones that are not on it. For such a site the rules line
+`compatible-name HOST` sends the common form, `Mozilla/5.0 ... (KHTML, like Gecko;
+compatible; RexxmasBrowser/...) Chrome/140.0.0.0 Safari/537.36`. Page scripts on that
+host read the same name; every other host, also one that a page of that site draws on,
+gets the plain one. `*` is refused. `compatible-chrome N` sets the version.
+
+Our name is always in it and `navigator.webdriver` stays true. This is for lists of
+names. A site that wants no programs can still see that this is one, and its answer
+stands.
+
+## Run it beside Cornerman
+
+    rexx bin/host.rex <Cornerman state>/plugins_data SPOOL RULESFILE
+    rexx bin/approve.rex SPOOL
+    rexx bin/approve.rex SPOOL yes ID
+
+`rexx bin/manifest.rex write` prints the line for plugins.book.
+
+## Tests
+
+`sh tests/run.sh`: 63 checks of the session, 14 of the host and its workers, and
+with ALCHEMY_REPO_ROOT set 13 in the newest real Cornerman core of that clone.
+
+`sh tests/run_core.sh WORKDIR try` goes the way of an install on a node made for the test: it drafts,
+signs and checks plugins.book with Cornerman's own tool and a key that it makes and throws away, sees
+that a changed book, another key and a changed plugin file are refused, and reads three real web sites
+through the plugin. It needs the network, so Autobuild does not run it. It never touches a real node.
+
+## Install on a node
+
+1. Copy plugin/cornerman.plugin.json and plugin/CmBrowserSurface.cls to PLUGINS/browser/, where
+   PLUGINS is the node's plugins folder.
+2. Draft the book, put the browser's line into the node's own draft, and sign it. zone.key is Tom
+   Dyer's: a signature for a real node is his.
+
+       rexx cornerman.rex book draft plugins --config FILE
+       rexx cornerman.rex book sign plugins DRAFT --config FILE
+       rexx cornerman.rex book check plugins --config FILE
+
+3. Put a rules file and scripts.profiles beside each other, and start bin/host.rex.
+4. Restart Cornerman: it reads the book at the start.
