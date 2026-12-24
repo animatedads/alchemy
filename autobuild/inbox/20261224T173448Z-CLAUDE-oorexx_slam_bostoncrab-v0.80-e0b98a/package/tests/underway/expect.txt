@@ -1,0 +1,119 @@
+== doing
+1 Kim is baking a cake. 
+2 Ed was riding on the bus. 
+3 The dog was running. 
+4 The dog was missing. 
+5 Kim was not eating an apple. 
+6 Kim will be eating an apple. 
+7 Ed was running. 
+8 The dog was barking. 
+9  UNREAD kim was going to eat an acorn .   [unread copula: going to eat an acorn]
+P02 ride~01961388-v {"at": {"to": {"entity": "E04"}, "via": {"concept": "rel-on"}}}
+== notdone
+1 Kim had ten acorns. 
+2 Kim was eating two acorns. 
+3 Kim had ten acorns. 
+4 Kim ate three acorns. 
+5 Kim had ten acorns. 
+HOLDS     (conflict) Kim had the acorns. - the text says 10; counting from "Kim had the acorns." (10) and "Kim ate the acorns." the story has 7, not 10
+== notmoved
+1 Kim was carrying the jar to the shed. 
+2 Kim ran to the river. 
+3 The jar was green. 
+== shared
+1 Kim was baking a cake. Kim was eating an apple. 
+2 A crab took a key. The crab ran. 
+3 Two dogs ran. The dogs barked. 
+4 Ed washed cars. Ed has 15 dollars now. 
+5 Kim ran. Kim is sleeping now. 
+P08 have {"when": {"concept": "now"}}
+P10 sleep~00014735-v {"when": {"concept": "now"}}
+== while
+1 While Ed ate two acorns, Kim ate three acorns. Ed ate two acorns. 
+2 While Ed had 234 cards, Kim had 566 cards. Ed had 234 cards. 
+3 The dog barked. The cat ran. Kim slept. 
+== lists
+1 Kim played tag with 8 kids on Monday. Kim played tag with 11 kids on Tuesday. Kim played tag with 9 kids on Wednesday. 
+2 Jack got 4 letters in the morning. Jack got 5 letters in the afternoon. 
+3 The machine made 9 shirts yesterday. The machine made 8 shirts today. 
+4 Kim spent 16 dollars to buy books. Kim spent 8 dollars to buy pens. 
+5 Jack has 8 fewer peaches than Kim. Jack has 10 more apples than Kim. 
+P01 play {"time": {"to": {"entity": "E03"}, "via": {"concept": "rel-on"}}}
+P02 play {"time": {"to": {"entity": "E05"}, "via": {"concept": "rel-on"}}}
+P03 play {"time": {"to": {"entity": "E07"}, "via": {"concept": "rel-on"}}}
+P04 get~02215637-v {"time": {"to": {"entity": "E11"}, "via": {"concept": "rel-in"}}}
+P05 get~02215637-v {"time": {"to": {"entity": "E13"}, "via": {"concept": "rel-in"}}}
+P06 make~02566500-v {"when": {"concept": "yesterday~00510249-r", "oewn": "00510249-r"}}
+P07 make~02566500-v {"when": {"concept": "today~00208693-r", "oewn": "00208693-r"}}
+P12 have {"by": 8, "compare": "fewer", "counted": {"kinds": [{"concept": "peach", "oewn": "07766980-n"}]}, "than": {"entity": "E01"}}
+P13 have {"by": 10, "compare": "more", "counted": {"kinds": [{"concept": "apple", "oewn": "07755101-n"}]}, "than": {"entity": "E01"}}
+== notlists
+1  UNREAD faye was placing her pencils and crayons into 11 rows .   [unread copula: placing her pencils and crayons into 11 rows]
+2  UNREAD if kim drank 4 water bottles and 87 soda bottles a day .   [unread words: a day]
+3 Kim had two red hats and three blue hats. 
+== front
+1 There are 34 girls and 841 boys in a school. 
+2 A cage had 93 snakes at the zoo. 
+3 Fred had 47 dollars on Monday. 
+4 Fred had 47 dollars last week. Jason had 99 dollars. 
+5 Kim ate an acorn in the garden. 
+6 Kim ate an acorn yesterday. 
+P01 be {"at": {"to": {"entity": "E04"}, "via": {"concept": "rel-in"}}}
+P02 have {"at": {"to": {"entity": "E07"}, "via": {"concept": "rel-at"}}}
+P03 have {"time": {"to": {"entity": "E10"}, "via": {"concept": "rel-on"}}}
+P04 have {"when": {"concept": "last-week"}}
+P06 eat {"at": {"to": {"entity": "E16"}, "via": {"concept": "rel-in"}}}
+P07 eat {"when": {"concept": "yesterday~00510249-r", "oewn": "00510249-r"}}
+== when
+1 There are 13 orchids and 3 roses in the vase now. 
+2 Kim had 2 apples left. 
+3 Kim had 43 apples initially. 
+4 There are 38 blocks left. 
+5 Winter was coming. 
+6 Kim ate the bread. 
+P01 be {"at": {"to": {"entity": "E04"}, "via": {"concept": "rel-in"}}, "when": {"concept": "now"}}
+P03 have {"when": {"concept": "initially"}}
+== took
+1 It took Kim ten days to finish the book. 
+2 It took Frank 30 days to finish the book. 
+3 It took three days to paint the fence. 
+4 It took the dog two days to eat the bone. 
+P02 take {"content": {"proposition": "P01"}}
+P04 take {"content": {"proposition": "P03"}}
+P06 take {"content": {"proposition": "P05"}}
+P08 take {"content": {"proposition": "P07"}}
+== percent
+1 Kim ate 25 percent of the acorns. 
+2 Kim gave 20 percent of the books to Ed. 
+== morethan
+1 There are 142 more boys than girls. 
+2 There are 458 more girls than boys in a school. 
+3 The recipe calls for 12 cups of sugar and 14 cups of flour. 
+P01 be {"by": 142, "compare": "more", "counted": {"kinds": [{"concept": "boy"}]}, "than": {"kinds": [{"concept": "girl"}]}}
+P02 be {"at": {"to": {"entity": "E01"}, "via": {"concept": "rel-in"}}, "by": 458, "compare": "more", "counted": {"kinds": [{"concept": "girl"}]}, "than": {"kinds": [{"concept": "boy"}]}}
+== called
+1 Pip saw a big dog called Rex. 
+2 Rex barked. 
+3 Kim's dog was barking. Kim's dog was running. 
+4  UNREAD pip liked a behavior called caching .   [unread words: called caching]
+== them
+1 Three birds sat on the fence. 
+2 4 more birds and 8 more storks came to join the birds. 
+3 Frank had some books. 
+4 Frank put the books into 26 bags in every bag with 33 pieces. 
+5 Mary baked some cakes. 
+6 Mary sold 145 of the cakes. 
+7 Mary's dad gave Mary 4 more dollars. 
+8 Mary spent three dollars. 
+P01 sit {"at": {"to": {"entity": "E02"}, "via": {"concept": "rel-on"}}}
+P05 put {"at": {"to": {"every": {"concept": "bag", "oewn": "02776042-n"}}, "via": {"concept": "rel-in"}}}
+P08 give~02321848-v {"recipient": {"entity": "E10"}}
+== plurals
+1 Kim had eight eggs, two crabs and six cards. 
+2 Kim had two clocks. 
+3 There were eight people on the bus. 
+4 Oranges were organized into 178 groups. 
+P03 be {"at": {"to": {"entity": "E08"}, "via": {"concept": "rel-on"}}}
+== shelf
+1 The middle shelf was red. 
+2 The high shelf was wide. 
