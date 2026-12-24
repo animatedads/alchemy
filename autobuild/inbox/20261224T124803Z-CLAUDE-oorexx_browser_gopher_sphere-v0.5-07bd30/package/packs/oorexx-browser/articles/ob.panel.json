@@ -1,0 +1,38 @@
+{
+ "id": "ob.panel",
+ "kind": "article",
+ "sphere": "oorexx-browser",
+ "section": "use",
+ "version": "0.5",
+ "title": "The terminal test application",
+ "authority": "architecture and decisions Tom Dyer; JavaScript engine and first browser Muse (Meta Muse); separation, safeguards, MCP and plugin coded by Claude (Opus 5.6); written by Claude (Opus 5.6), lane cornerman-browser, 24 Dec 2026",
+ "summary": "sh oorexx_browser_panel_v0.1-dev2/panel.sh ADDRESS. It is on the estate's ooDialog for ncurses. Choose a line of the page: its text fields and drop-downs open where they stand on the page, its links and buttons are on the ten buttons below. Enter in a field sends that field's form. Enter or a double click on a line acts only when the line has one link or button. It uses browser~screen, which answers the lines of the page and each link and control with line, column and width.",
+ "invariants": [
+  "It is a test application: no rules file, no approvals.",
+  "Keys wait until a page has loaded, Escape too.",
+  "At most 5 fields and 3 drop-downs open on one line."
+ ],
+ "provenance": [
+  {
+   "artifact": "packages/oorexx_browser_v0.1-dev8/oorexx_browser_panel_v0.1-dev2/panel.rex",
+   "sha256": "39ee3703b1f08314fbe1a0c5f4982d63b713f53af7fdabf989d70df4c3dcb48f"
+  },
+  {
+   "artifact": "packages/oorexx_browser_v0.1-dev8/oorexx_browser_panel_v0.1-dev2/tests/in_terminal.py",
+   "sha256": "4263090cec1fbd2b70cc6330b2937786a5d90826bb0afeae8f8be2c4a4f5562d"
+  }
+ ],
+ "related": [
+  "ob.start",
+  "ob.packages",
+  "ob.api",
+  "ob.safeguards",
+  "ob.engine",
+  "ob.profiles",
+  "ob.name",
+  "ob.libraries",
+  "ob.threads",
+  "ob.cornerman",
+  "ob.tests"
+ ]
+}
