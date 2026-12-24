@@ -1,0 +1,23 @@
+# Cornerman v0.1-dev23 plugins battery: the sealed expectations it runs, copied verbatim from the v0.1 seal list
+# (DESIGN.md section 8, sphere cornerman-plugins v0.1, sha256 39414ec19486c1e2934bd4f045b620a50ec596fc5975ce788110f46ec6cece67, sealed on Tom's continue 21 Dec 2026 15:05, REQ-00013633).
+# PL11 waits for the draft delta (amended PL11); PM05-PM07, PM10 and PC01-PC07 are later builds.
+PL01 A plugin not in a correctly signed plugins.book is not loaded; the Console shows it REFUSED with the reason.
+PL02 A manifest whose sha256 differs from the book's entry is not loaded.
+PL03 The manifest is checked before any plugin code is loaded (a plugin whose class would print on load prints nothing when refused).
+PL04 A manifest using a reserved namespace, or an id outside `[a-z][a-z0-9]{1,15}`, is refused.
+PL05 A tool whose method is not PROTECTED on the declared surface is refused at load.
+PL06 Every plugin tool call passes gateway, dispatcher, the sealed policy and the Security Manager; a direct call to the surface method outside that path is refused.
+PL07 The sealed policy's sha256 changes when, and only when, the admitted plugin set changes.
+PL08 A plugin cannot read another plugin's store or another tenant's store.
+PL09 A `uses` not exported by a loaded provider at a compatible major refuses the user plugin at load.
+PL10 A plugin's COMMAND is refused in CORE_MI and OWN_MI alike.
+PL12 A tool cannot be declared with `ticket: true`; such a manifest is refused.
+PL13 A plugin in DEGRADED answers PLUGIN_UNAVAILABLE and the core's own tools still answer.
+PL14 A company admin can turn a plugin off for the company but cannot turn on one the book does not load.
+PL15 export(tenant) of every plugin with a store yields a ZIP with UTF-8 JSON and RFC 3339 UTC times; erase(tenant) leaves no store for that tenant.
+PM01 `tools/list` for a caller equals the catalogue filtered by entitlement, company, scopes, zone and tool profile, in a fixed order; two calls with no change give byte-identical lists.
+PM02 A tool not listed for a caller is refused when called by that caller.
+PM03 Invalid arguments never reach the plugin; the answer is a tool execution error with code INVALID_ARGUMENT.
+PM04 Annotations follow `effect` and `idempotent` for every tool.
+PM08 Every error body has code, plugin, retryable, detail and requestId; no code outside the core's list.
+PM09 A ticket action called through MCP answers NEEDS_WEB with the Console link and does nothing.

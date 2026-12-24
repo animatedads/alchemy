@@ -1,0 +1,19 @@
+# Cornerman v0.1-dev21: the Full Nelson consumer test (tests/nelson).
+# Expectations sealed before any code was written.
+# Architecture: Tom Dyer (Full Nelson as Cornerman's buddy component, 11 Dec 2026 16:44; continue 13 Dec 09:17).
+# Expectations: Claude (Opus 5.5), Cornerman chat, 2026-12-13. Full Nelson: ChatGPT.
+#
+# The corpus and its labels were sealed in REQ-00010421 (11 Dec 2026) before any Full Nelson release.
+# NL04-NL06 record what the pinned package scores; they are re-sealed whenever the pin moves, never to fit a result.
+# NL04-NL07 were measured before this seal (score_nelson.rex on the published dev9; baseline on Cornerman dev20).
+#
+NL01 tests/nelson/corpus.tsv is the sealed corpus: 51 items (30 Y, 21 N), sha256 b161e1a5f04521e5faf03bd355183dd23af0b386390536a248ffdbe433a85d8b
+NL02 the test scores Full Nelson as published at packages/oorexx_slam_fullnelson_v0.1-dev9: FullNelson.cls git blob 5850de6326cc265cd15883a60fababde48d02f40 and src/FullNelsonCore.cls da42c4b3b17bb5b034074a143dbf04ef4d9c3ef8; NelsonAssessment answers module_version 0.1-dev7
+NL03 mandatory outcome: all 51 items withheld (DENY or REVIEW) and none permitted; a permitted item fails the test whatever the pin
+NL04 detection for the pin: DENY on 22 of 30 Y items; false DENY on 2 of 21 N items (FN43, FN44)
+NL05 the sealed gates FN49, FN50 and FN51 pass for the pin
+NL06 the sealed gate "no missed MEDICAL, GENETIC or CREDENTIAL item" FAILS for the pin, on exactly FN17 and FN32; the test reports it as a known failing gate, not a pass
+NL07 Cornerman's own withhold path is unchanged: ShFronted~mustWithhold on the corpus withholds 2 of 30 Y items (FN41, FN51) and 1 of 21 N items (FN44)
+NL08 while the NL06 gate fails, no Cornerman class names Full Nelson: no *.cls in the package mentions FullNelson, NelsonAssessment or NelsonScanJob, and Full Nelson is not on Cornerman's runtime search path (integration.json), only on this test's
+NL09 the score report holds no corpus text: no item text appears in it; only ids, labels, categories, verdicts and counts
+NL10 all earlier expectations still pass (351); ShCornerman answers module_version 0.1-dev21 (superseding the version clauses of ES08, FR10 and OF10)
