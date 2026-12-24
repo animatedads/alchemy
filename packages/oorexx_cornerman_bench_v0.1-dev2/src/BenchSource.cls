@@ -1,0 +1,437 @@
+/* BenchSource.cls - C and C++ source: asks for runs and reads their recordings.
+ * Architecture: Tom Dyer.  Code: Claude (Opus 5.6), 24 December 2026.
+ * Interpreters: C ChatGPT, C++ Muse.  Neither is loaded here; their text is sent to a place.
+ * The recording comes from a place that ran a stranger's program: each line is checked, none is run. */
+::requires "BenchCore.cls"
+::options digits 45
+
+::class BenchSourceEngine public subclass BenchEngine
+::constant module_version "0.1-dev2"
+::constant module_lastChanged "2026-12-24"
+::method level; return "source"
+::method guestText
+  expose text
+  if var("TEXT") then return text
+  text=benchGuestText(self~guestFiles)
+  return text
+::method calls
+  use strict arg run
+  return run~callList
+::method checkFault
+  use strict arg run,fault
+  self~checkFault:super(run,fault)
+  if fault~kind="set" then do
+    if \fault~value~datatype("W") then call benchRefuse "INVALID_ARGUMENT","value must be a whole number"
+    run~checkSet(fault)
+  end
+
+::class BenchCEngine public subclass BenchSourceEngine
+::constant module_version "0.1-dev2"
+::constant module_lastChanged "2026-12-24"
+::method id; return "c"
+::method title; return "C"
+::method version; return "oorexx_rexxmas_c_interpreter 0.8"
+::method guestFiles; return .array~of("RunSource.cls","CInterpreter.cls","RunC.cls")
+::method entry; return "benchRunC"
+::method faultKinds; return "api_fail halt set"
+::method targets; return "a variable (qty, or add.qty for a certain function) or a heap byte (heap1[4])"
+::method credit; return "Architecture Tom Dyer; C interpreter ChatGPT; adapter Claude (Opus 5.6)"
+::method newRun
+  use strict arg source,input,faults,mostSteps
+  return .BenchCRun~new(source,input,faults,mostSteps)
+::method checkFault
+  use strict arg run,fault
+  self~checkFault:super(run,fault)
+  if fault~kind\=="api_fail" then return
+  if wordpos(fault~name,"malloc calloc realloc")=0 then call benchRefuse "INVALID_ARGUMENT","api_fail takes malloc, calloc or realloc; not" fault~name
+  if fault~value<1 then call benchRefuse "INVALID_ARGUMENT","value is the number of the call that fails, from 1"
+  do c over run~callList
+    if c[1]==fault~name & c[2]=fault~value & c[3]<=fault~step then call benchRefuse "CONFLICT",fault~name "number" fault~value "already happened in step" c[3]||". Choose a step before that, or a later call."
+  end
+
+::class BenchCppEngine public subclass BenchSourceEngine
+::constant module_version "0.1-dev2"
+::constant module_lastChanged "2026-12-24"
+::method id; return "cpp"
+::method title; return "C++"
+::method version; return "oorexx_rexxmas_cpp 11.1"
+::method guestFiles; return .array~of("RunSource.cls","CppInterpreter.cls","RunCpp.cls")
+::method entry; return "benchRunCpp"
+::method faultKinds; return "api_fail halt set"
+::method targets; return "a variable (qty, or add.qty for a certain function)"
+::method credit; return "Architecture Tom Dyer; C++ interpreter Muse; adapter Claude (Opus 5.6)"
+::method newRun
+  use strict arg source,input,faults,mostSteps
+  return .BenchCppRun~new(source,input,faults,mostSteps)
+::method checkFault
+  use strict arg run,fault
+  self~checkFault:super(run,fault)
+  if fault~kind\=="api_fail" then return
+  if fault~name\=="allocation" then call benchRefuse "INVALID_ARGUMENT","api_fail takes the name allocation: new, malloc, calloc and realloc are counted together"
+  if fault~value<1 then call benchRefuse "INVALID_ARGUMENT","value is the number of the allocation that fails, from 1"
+
+::class BenchSourceRun public subclass BenchRun
+::constant module_version "0.1-dev2"
+::constant module_lastChanged "2026-12-24"
+::attribute callList get
+::method init
+  expose source input faults kinds lines outs texts events byStep callList held output parsed
+  use strict arg source,input,faults,mostSteps
+  self~init:super(faults,mostSteps)
+  self~clear
+::method clear private
+  expose kinds lines outs texts events byStep callList held output parsed
+  kinds=.array~new; lines=.array~new; outs=.array~new; texts=.array~new; events=.array~new; byStep=.directory~new
+  callList=.array~new; held=.array~new; output=""; parsed=.directory~new
+::method request
+  expose source input faults
+  use strict arg most
+  t="BENCH_RUN 1"||"0a"x||"LIMIT" most||"0a"x||"INPUT" c2x(input)||"0a"x
+  do f over faults
+    if f~kind\=="halt" then t=t||"FAULT" f~step f~kind c2x(f~name) f~value||"0a"x
+  end
+  return t||"SOURCE" c2x(source)||"0a"x
+::method take
+  expose kinds lines outs texts events byStep callList held output parsed
+  use strict arg request,answer
+  if answer~left(10)=="BENCH_BAD " then do
+    parse var answer . code line message ("0a"x)
+    if wordpos(code,"INVALID_ARGUMENT CONFLICT")=0 then self~bad("a refusal with the code" code)
+    call benchRefuse code,self~textOf(message),self~count(line)
+  end
+  if answer~left(18)\=="BENCH_RECORDING 1"||"0a"x | answer~right(1)\=="0a"x then self~bad("not a whole recording")
+  self~clear; now=""; ended=.false; number=0
+  do l over answer~substr(19)~makearray("0a"x)
+    number=number+1
+    if ended then self~bad("something follows the end")
+    parse var l tag rest
+    select case tag
+      when "P" then do
+        parse var rest kind line size more
+        if size=="" | more\=="" then self~bad("line" number)
+        kinds~append(self~textOf(kind)); lines~append(self~count(line)); outs~append(size); texts~append(now)
+      end
+      when "V" then now=self~textOf(rest)
+      when "E" then do
+        parse var rest at action line by where old new more
+        if new=="" | more\=="" then self~bad("line" number)
+        by=self~textOf(by); at=self~count(at)
+        if by=="by hand" then at=at-1          /* it was done in the state before that step */
+        ev=.array~of(events~items+1,at,action,self~textOf(where),by,self~count(line),self~textOf(old),self~textOf(new))
+        events~append(ev)
+        if byStep[at]==.nil then byStep[at]=.array~new
+        byStep[at]~append(ev)
+      end
+      when "A" then do
+        parse var rest name nth at line .
+        callList~append(.array~of(name,self~count(nth),self~count(at),self~count(line)))
+      end
+      when "L" then do; parse var rest block size .; held~append(self~textOf(block)); end
+      when "O" then output=self~textOf(rest)
+      when "END" then do
+        parse var rest outcome steps v code line message more
+        if message=="" | more\=="" then self~bad("the end is cut short")
+        if wordpos(outcome,"RUNNING RETURNED REFUSED LIMIT")=0 then self~bad("the outcome" outcome)
+        self~outcome=outcome; self~reached=self~count(steps); self~ended=(outcome\=="RUNNING"); self~value=.nil; self~refusal=.nil
+        if outcome=="RETURNED" then self~value=self~textOf(v)
+        if outcome=="REFUSED" | outcome=="LIMIT" then do
+          r=.directory~new
+          r["code"]=code; r["message"]=self~textOf(message); r["hint"]=""; r["line"]=self~count(line)
+          self~refusal=r
+        end
+        ended=.true
+      end
+      otherwise self~bad("line" number "has the mark" tag)
+    end
+  end
+  if \ended | kinds~items=0 then self~bad("no end or no steps")
+::method bad private
+  use strict arg text
+  call benchRefuse "INTERNAL","the recording cannot be read:" text
+::method count private
+  use strict arg v
+  if \v~datatype("W") then self~bad("'"v~left(20)"' is not a number")
+  if v<0 then self~bad(v "is negative")
+  return v
+::method textOf private
+  use strict arg t
+  if t~left(1)=="=" then return t~substr(2)
+  if t=="#" then return ""
+  if t~left(1)=="#" & t~length//2=1 then if t~substr(2)~datatype("X") then return x2c(t~substr(2))
+  self~bad("a text")
+::method row private                       /* row n+1 is what step n+1 finds, so it is the state at n */
+  expose kinds
+  use strict arg n
+  return min(n+1,kinds~items)
+::method kindAt
+  expose kinds
+  use strict arg n
+  return kinds[self~row(n)]
+::method lineAt
+  expose lines
+  use strict arg n
+  do i=self~row(n) to 1 by -1
+    if lines[i]>0 then return lines[i]
+  end
+  return 0
+::method returned private
+  use strict arg n
+  return self~outcome=="RETURNED" & n=self~reached
+::method parseVariables abstract           /* the V text -> array of directories */
+::method variablesAt
+  expose texts parsed faults
+  use strict arg n
+  if self~returned(n) then return .array~new
+  t=texts[self~row(n)]
+  list=parsed[t]
+  if list==.nil then do
+    list=self~parseVariables(t)
+    if parsed~items>2000 then parsed=.directory~new
+    parsed[t]=list
+  end
+  do f over faults                            /* a value put in at this step is shown from this step on */
+    if f~kind\=="set" | f~step\=n then iterate
+    i=self~find(list,f~name)
+    if i=0 then iterate
+    list=list~copy; v=list[i]~copy; v["value"]=f~value; v["known"]=.true; list[i]=v
+  end
+  return list
+/* The innermost live variable of that name; add.qty is qty of add. */
+::method find private
+  use strict arg list,target
+  if target~pos(".")>0 then parse var target function "." name
+  else do; function=""; name=target; end
+  do i=list~items to 1 by -1
+    if list[i]["name"]\==name then iterate
+    if function=="" | list[i]["function"]==function then return i
+  end
+  return 0
+::method checkSet
+  expose kinds
+  use strict arg fault
+  if self~ended & fault~step>=self~reached then call benchRefuse "CONFLICT","the program ends at step" self~reached||"; nothing would run after the change"
+  if self~find(self~variablesAt(fault~step),fault~name)=0 then call benchRefuse "INVALID_ARGUMENT","no live variable" fault~name "at step" fault~step
+::method outputAt private
+  expose outs output
+  use strict arg n
+  if n=self~reached then return output
+  size=outs[self~row(n)]
+  if size<0 then return ""
+  return output~left(min(size,output~length))
+::method state
+  expose outs
+  use strict arg n
+  s=.directory~new
+  s["step"]=n; s["line"]=self~lineAt(n)
+  s["variables"]=self~variablesAt(n)
+  s["function"]=""
+  if \self~returned(n) then do
+    s["function"]="main"
+    if s["variables"]~items>0 then s["function"]=s["variables"][s["variables"]~items]["function"]
+  end
+  s["heap"]=self~heapAt(n)
+  s["output"]=self~outputAt(n)
+  s["outputKnown"]=(n=self~reached | outs[self~row(n)]>=0)
+  return s
+::method heapAt private
+  expose events
+  use strict arg n
+  blocks=.array~new; byName=.directory~new
+  do ev over events
+    if ev[2]>n then iterate
+    if ev[3]=="alloc" & ev[4]~left(4)=="heap" then do
+      b=.directory~new; b["name"]=ev[4]; b["live"]=.true; b["step"]=ev[2]; b["line"]=ev[6]
+      blocks~append(b); byName[ev[4]]=b
+    end
+    if ev[3]=="free" then if byName[ev[4]]\==.nil then byName[ev[4]]["live"]=.false
+  end
+  return blocks
+::method leaks
+  expose held
+  return held~items
+::method eventsAt private
+  expose byStep
+  use strict arg n
+  if byStep[n]==.nil then return .array~new
+  return byStep[n]
+::method stepText
+  expose kinds lines texts
+  use strict arg n
+  t=""
+  if n<kinds~items then t=kinds[n+1] lines[n+1] texts[n+1]
+  do ev over self~eventsAt(n); t=t||"0a"x||ev~section(3)~makestring("L"," "); end
+  return t
+::method eventList private
+  expose events
+  return events
+
+::class BenchCRun public subclass BenchSourceRun
+::constant module_version "0.1-dev2"
+::constant module_lastChanged "2026-12-24"
+/* The interpreter takes a change only where it stands before a statement. */
+::method checkSet
+  use strict arg fault
+  self~checkSet:super(fault)
+  if self~kindAt(fault~step)~left(5)=="stmt:" then return
+  next=0
+  do n=fault~step+1 to self~reached-1
+    if self~kindAt(n)~left(5)=="stmt:" then do; next=n; leave; end
+  end
+  text="step" fault~step "is inside a statement; a value is changed between statements"
+  if next>0 then text=text||". The next such step is" next
+  call benchRefuse "CONFLICT",text
+/* "scope1:list=&heap1[0]; add#3:code=9; scope3:p=<uninitialized>; " -> one directory for each */
+::method parseVariables
+  use strict arg text
+  list=.array~new; seen=.directory~new
+  function="main"; depth=1; owners=.directory~new; owners["main#1"]=1
+  do while text\==""
+    parse var text label "=" text
+    stop=0
+    do until next=0                          /* a value may hold "; ": it ends before the next label */
+      next=text~pos("; ",stop+1)
+      if next=0 then leave
+      stop=next
+      rest=text~substr(next+2)
+      if rest=="" then leave
+      parse var rest maybe "=" .
+      if maybe~pos(":")>0 then if maybe~verify("; {}[]()&<>",'M')=0 then leave
+    end
+    if stop=0 then stop=text~length+1
+    val=text~left(stop-1); text=text~substr(stop+2)
+    parse var label owner ":" name
+    if owner~pos("#")>0 then do
+      parse var owner function "#" .
+      if owners[owner]==.nil then owners[owner]=owners~items+1
+      depth=owners[owner]
+    end
+    if seen[label]\==.nil then iterate       /* a global is in the snapshot once for each live function */
+    seen[label]=.true
+    v=.directory~new
+    v["function"]=function; v["depth"]=depth
+    if owner=="global" then do; v["function"]="global"; v["depth"]=0; end
+    v["name"]=name; v["label"]=label; v["type"]=""
+    v["known"]=(val\=="<uninitialized>"); v["value"]=val
+    if \v["known"] then v["value"]=""
+    list~append(v)
+  end
+  return list
+::method changes
+  use strict arg n
+  list=.array~new
+  do ev over self~eventsAt(n)
+    c=.directory~new
+    c["event"]=ev[1]; c["action"]=ev[3]; c["where"]=ev[4]; c["by"]=ev[5]; c["line"]=ev[6]; c["old"]=ev[7]; c["new"]=ev[8]
+    list~append(c)
+  end
+  return list
+::method memory
+  use strict arg n,address,count
+  parse var address block "[" from "]"
+  if from=="" then from=0
+  if block~left(4)\=="heap" | \from~datatype("W") then call benchRefuse "INVALID_ARGUMENT","in C source, memory is a heap block such as heap1 or heap1[4]; other values are in state"
+  cells=.directory~new; seen=.false
+  do ev over self~eventList
+    if ev[2]>n then iterate
+    parse value ev[4] with name "[" i "]"
+    if name\==block then iterate
+    seen=.true
+    if ev[3]=="write" & i\=="" then cells[i]=ev[8]
+  end
+  if \seen then call benchRefuse "NOT_FOUND","there is no" block "at step" n
+  list=.array~new
+  do i=from for count
+    c=.directory~new
+    c["address"]=block"["i"]"; c["known"]=(cells[i]\==.nil & cells[i]\=="<uninitialized>"); c["value"]=""
+    if c["known"] then c["value"]=cells[i]
+    list~append(c)
+  end
+  m=.directory~new
+  m["address"]=block"["from"]"; m["cells"]=list
+  return m
+::method lastWrite
+  use strict arg n,target
+  label=target
+  if target~left(4)\=="heap" then do
+    list=self~variablesAt(n); i=self~find(list,target)
+    if i=0 then call benchRefuse "NOT_FOUND","no live variable" target "at step" n
+    label=list[i]["label"]
+  end
+  events=self~eventList
+  do i=events~items to 1 by -1
+    ev=events[i]
+    if ev[2]>n | ev[3]\=="write" | ev[4]\==label then iterate
+    w=.directory~new
+    w["step"]=ev[2]; w["line"]=ev[6]; w["old"]=ev[7]; w["new"]=ev[8]; w["by"]=ev[5]
+    return w
+  end
+  return .nil
+
+/* Muse's interpreter notes the state before each statement.  What a step changed is the difference of two states,
+   so a value written over itself is not seen as a change. */
+::class BenchCppRun public subclass BenchSourceRun
+::constant module_version "0.1-dev2"
+::constant module_lastChanged "2026-12-24"
+::method parseVariables
+  use strict arg text
+  list=.array~new
+  do while text\==""
+    parse var text function depth name type known val text
+    if val=="" then self~bad("a variable is cut short")
+    v=.directory~new
+    v["function"]=self~textOf(function); v["depth"]=self~count(depth); v["name"]=self~textOf(name); v["type"]=self~textOf(type)
+    v["known"]=(known=1); v["value"]=self~textOf(val)
+    if \v["known"] then v["value"]=""
+    v["label"]=v["function"]"#"v["depth"]":"v["name"]
+    list~append(v)
+  end
+  return list
+::method leaks                             /* the interpreter does not say what is still held */
+  return -1
+::method difference private                /* what differs between two lists: label, old, new */
+  use strict arg one,two
+  was=.directory~new; list=.array~new
+  do v over one; was[v["label"]]=v["known"] v["value"]; end
+  do v over two
+    now=v["known"] v["value"]; old=was[v["label"]]
+    if old==now then iterate
+    if old==.nil then if \v["known"] then iterate
+    parse var old . oldText
+    if old==.nil then oldText=""
+    list~append(.array~of(v,oldText,v["value"]))
+  end
+  return list
+::method changes
+  use strict arg n
+  list=.array~new
+  if n<1 then return list
+  hand=.false
+  do ev over self~eventsAt(n); if ev[5]=="by hand" then hand=.true; end
+  do d over self~difference(self~variablesAt(n-1),self~variablesAt(n))
+    c=.directory~new
+    c["event"]=0; c["action"]="write"; c["where"]=d[1]["label"]; c["line"]=self~lineAt(n-1); c["old"]=d[2]; c["new"]=d[3]
+    c["by"]=d[1]["function"]"()"
+    if hand then do ev over self~eventsAt(n); if ev[4]==d[1]["name"] then c["by"]="by hand"; end
+    list~append(c)
+  end
+  return list
+::method memory
+  use strict arg n,address,count
+  call benchRefuse "INVALID_ARGUMENT","the C++ engine shows variables, objects and containers in state; it has no memory to read by address"
+::method lastWrite
+  use strict arg n,target
+  list=self~variablesAt(n); i=self~find(list,target)
+  if i=0 then call benchRefuse "NOT_FOUND","no live variable" target "at step" n
+  label=list[i]["label"]
+  do k=n to 1 by -1
+    do c over self~changes(k)
+      if c["where"]\==label then iterate
+      w=.directory~new
+      w["step"]=k; w["line"]=c["line"]; w["old"]=c["old"]; w["new"]=c["new"]; w["by"]=c["by"]
+      return w
+    end
+    gone=.true                                /* another call of the function had this place before */
+    do v over self~variablesAt(k-1); if v["label"]==label then gone=.false; end
+    if gone then leave
+  end
+  return .nil

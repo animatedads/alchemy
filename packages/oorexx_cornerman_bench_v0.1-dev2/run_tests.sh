@@ -1,0 +1,14 @@
+#!/bin/sh
+# run_tests.sh - Architecture: Tom Dyer.  Code: Claude (Opus 5.6).
+# Needs rexx and ALCHEMY_REPO_ROOT (a clone of the estate).  BENCH_C, BENCH_CPP, BENCH_ASM may name other copies of the engines.
+cd "$(dirname "$0")" || exit 2
+P="$ALCHEMY_REPO_ROOT/packages"
+: "${BENCH_C:=$P/oorexx_rexxmas_c_interpreter_v0.8}"
+: "${BENCH_CPP:=$P/oorexx_rexxmas_cpp_v11.1}"
+: "${BENCH_ASM:=$P/oorexx_asm_machine_v0.1-dev5}"
+: "${BENCH_LOGGING:=$P/oorexx_logging_v0.7}"
+export BENCH_C BENCH_CPP BENCH_ASM
+for d in "$BENCH_C" "$BENCH_CPP" "$BENCH_ASM" "$BENCH_LOGGING"; do [ -d "$d/src" ] || { echo "FAIL $d/src is not there"; exit 2; }; done
+REXX_PATH="$PWD/src:$BENCH_C/src:$BENCH_CPP/src:$BENCH_ASM/src:$BENCH_LOGGING/src"
+export REXX_PATH
+rexx tests/test_bench.rex && echo PASS || { echo FAIL; exit 1; }
