@@ -1,0 +1,72 @@
+{
+ "kind": "article",
+ "id": "asm.fpga",
+ "sphere": "oorexx-asm-machine",
+ "version": "0.1-dev6",
+ "title": "An FPGA beside the processor",
+ "section": "start",
+ "summary": "A netlist for an FPGA answers at a window of addresses of any chip, behind a Wishbone B4 bus. It is interpreted cell by cell and lies on the same tape as the processor, so stepping back also takes back its flip-flops, block RAM and pins.",
+ "authority": "built and tested offline (architecture Tom Dyer; code and writing Claude (Opus 5.6), 2026-12-24)",
+ "invariants": [
+  "The design is a flat netlist in BLIF, as Yosys writes it for Lattice iCE40 or Gowin, or plain BLIF; Verilog itself is not read",
+  "One clock, from a port of the design; a PLL, a pad, a multiplier block or a second clock is refused by name",
+  "One clock of the design for each clock of the chip (6502, Z80, 8051) or for each instruction (the others): repeatable, not the timing of a board",
+  "A pin that nobody drives is unknown, and so is what depends on it",
+  "A transfer that fails changes nothing: BUS_TIMEOUT, BUS_ERROR, NO_BYTE_SELECT, DEVICE_EDGE",
+  "On the 8051 the window lies in XDATA; on the CH32V003 outside 0x40000000 to 0x5FFFFFFF"
+ ],
+ "procedure": [
+  "yosys -p 'read_verilog x.v; synth_ice40 -top x; write_blif -gates -param x.blif'",
+  "rexx asm.rex fabric x.blif",
+  "rexx asm.rex run examples/multiply.a65 --fpga examples/multiply.blif --fpga-at $D000",
+  "fpga=.AsmMachines~newFpga(text); machine~attach(fpga,address); fpga~setRegister('switches',9); say fpga~named('product')",
+  "In the debugger: fpga, pin NAME V, why product, watch busy",
+  "In a uMI: .AsmEngine~text(chip,.true); the fault kind pin sets an input on the way"
+ ],
+ "provenance": [
+  {
+   "artifact": "packages/oorexx_asm_machine_v0.1-dev6/src/FpgaFabric.cls",
+   "sha256": "a7e85645169d5dc7b89ff54b4938fff9869ed57d3bd9a6825f343943e9ed79f4",
+   "claim": "the fabric; knows no processor and no bus"
+  },
+  {
+   "artifact": "packages/oorexx_asm_machine_v0.1-dev6/src/FpgaDevice.cls",
+   "sha256": "717bc5565f54d87289494b5ffd6ea62dbad04c69651160ca90286f4007daf4ec",
+   "claim": "bus, pins, names, tape"
+  },
+  {
+   "artifact": "packages/oorexx_asm_machine_v0.1-dev6/fpga/README.md",
+   "sha256": "f3b83a9805456270aebae768aa6636526bc56895ad4294cb5b46856ef29a38bb",
+   "claim": "the files of primitives"
+  },
+  {
+   "artifact": "packages/oorexx_asm_machine_v0.1-dev6/examples/multiply.v",
+   "sha256": "b4713a8a895478369124665cd3c57fed272615baa3c58d29bc9f863bd86f153e",
+   "claim": "a multiplier for the 6502"
+  },
+  {
+   "artifact": "packages/oorexx_asm_machine_v0.1-dev6/tests/test_fpga.rex",
+   "sha256": "0f02a2e7d89709637c314e8bc112d19ffb2edcac6fb99282a2e0c7b383a76bad",
+   "claim": "every chip, refusals, freezing, recordings"
+  },
+  {
+   "artifact": "packages/oorexx_asm_machine_v0.1-dev6/tests/witness/random_fpga.rex",
+   "sha256": "00c4638d1330cf573db30d627213b63b93fb80a040821785e51fce2ba3428b5b",
+   "claim": "random designs against Icarus Verilog"
+  },
+  {
+   "artifact": "packages/oorexx_asm_machine_v0.1-dev6/tests/witness/fpga_bus.rex",
+   "sha256": "69205d249cfab0a94a1c9baecfdee86711ccbeba8d0b5d267c90d036264c44de",
+   "claim": "the bus against the design as written"
+  },
+  {
+   "artifact": "packages/oorexx_asm_machine_v0.1-dev6/tests/witness/fpga_placed.sh",
+   "sha256": "2a6ddb7c0aeefc2e51f15dbdad5ca5fcbea871c1feb4ddf132d697e77197f183",
+   "claim": "and against a placed bitstream"
+  }
+ ],
+ "qualification_boundaries": {
+  "status": "576 suite checks pass; 0 unexplained differences from hardware, QEMU, SingleStepTests or uCsim on eight chips; 48 of 48 compiled C runs agree",
+  "field": "ooRexx 5.3.0 from the GitHub mirror; dev1 to dev5 also in Autobuild; not run on r13196"
+ }
+}

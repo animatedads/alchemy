@@ -1,0 +1,41 @@
+{
+ "kind": "article",
+ "id": "asm.sse",
+ "sphere": "oorexx-asm-machine",
+ "version": "0.1-dev6",
+ "title": "SSE and SSE2 on x86-64",
+ "section": "architecture",
+ "summary": "The baseline vector and floating-point set of x86-64. Results are exact to the last bit, with rounding modes, flush, denormals and flags of MXCSR.",
+ "authority": "built and tested offline (architecture Tom Dyer; code and writing Claude (Opus 5.6), 2026-12-24)",
+ "invariants": [
+  "AsmFloat.cls calculates with whole numbers and knows no chip",
+  "XMM0 to XMM15 and MXCSR are CPU state; registerNames stays the 16 general registers, vectorNames gives the others",
+  "RCPSS and RSQRTSS are refused: their result differs between processors",
+  "Bits without a value travel through moves, shuffles, shifts and logic one by one, through sums from the lowest one up, and take the whole lane elsewhere"
+ ],
+ "procedure": [
+  "rexx asm.rex trace examples/float.asm",
+  "cpu~register('XMM0') gives value and known bytes"
+ ],
+ "provenance": [
+  {
+   "artifact": "packages/oorexx_asm_machine_v0.1-dev6/src/X86_Sse.cls",
+   "sha256": "a309705aef10e33a560b04d37cdb3c6a20f0a3fb8b38928f28d7bb9159879c72",
+   "claim": "the instructions"
+  },
+  {
+   "artifact": "packages/oorexx_asm_machine_v0.1-dev6/src/AsmFloat.cls",
+   "sha256": "8e31935c2e6820e99bce17dced3ea8dfdf5a24458e29ab2f98f55efa51f84e0a",
+   "claim": "IEEE arithmetic"
+  },
+  {
+   "artifact": "packages/oorexx_asm_machine_v0.1-dev6/tests/witness/native_x86.c",
+   "sha256": "4fbeaa7a1bf13ace81678b2bdfe692a26c28d02ae793f391c0d3efb7d1787922",
+   "claim": "the processor as witness"
+  }
+ ],
+ "qualification_boundaries": {
+  "status": "576 suite checks pass; 0 unexplained differences from hardware, QEMU, SingleStepTests or uCsim on eight chips; 48 of 48 compiled C runs agree",
+  "field": "ooRexx 5.3.0 from the GitHub mirror; dev1 to dev5 also in Autobuild; not run on r13196"
+ }
+}
