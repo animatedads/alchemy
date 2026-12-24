@@ -1,0 +1,107 @@
+{
+ "schema": "cornerman.plugin/1",
+ "id": "calc",
+ "version": "0.1",
+ "title": "Test plugin calc",
+ "summary": "dev33 test fixture calc",
+ "credits": {
+  "architect": "Tom Dyer",
+  "coder": "Claude (Opus 5.6)",
+  "lane": "sleeper-hold"
+ },
+ "package": {
+  "files": [
+   {
+    "path": "CalcSurface.cls",
+    "sha256": "9071172523c034a458bfc9ed28eeb11494522d9892811b163c0c1fa975072f63"
+   }
+  ],
+  "main": "CalcSurface.cls"
+ },
+ "surface": "CalcSurface",
+ "placement": "CORE_MI",
+ "requires": {
+  "core": ">=0.1-dev23",
+  "uses": [
+   "prov.look@1"
+  ]
+ },
+ "scopes": {
+  "calc.read": "READONLY"
+ },
+ "tools": [
+  {
+   "name": "calc.work",
+   "title": "work",
+   "description": "Test tool work.",
+   "inputSchema": {
+    "type": "object",
+    "properties": {
+     "n": {
+      "type": "string",
+      "maxLength": 20
+     }
+    },
+    "required": [
+     "n"
+    ],
+    "additionalProperties": false
+   },
+   "method": "WORK",
+   "scope": "calc.read",
+   "effect": "READ",
+   "idempotent": true
+  },
+  {
+   "name": "calc.fail",
+   "title": "fail",
+   "description": "Test tool fail.",
+   "inputSchema": {
+    "type": "object",
+    "properties": {},
+    "required": [],
+    "additionalProperties": false
+   },
+   "method": "FAIL",
+   "scope": "calc.read",
+   "effect": "READ",
+   "idempotent": true
+  },
+  {
+   "name": "calc.odd",
+   "title": "odd",
+   "description": "Test tool odd.",
+   "inputSchema": {
+    "type": "object",
+    "properties": {},
+    "required": [],
+    "additionalProperties": false
+   },
+   "method": "ODD",
+   "scope": "calc.read",
+   "effect": "READ",
+   "idempotent": true
+  },
+  {
+   "name": "calc.both",
+   "title": "both",
+   "description": "Test tool both.",
+   "inputSchema": {
+    "type": "object",
+    "properties": {},
+    "required": [],
+    "additionalProperties": false
+   },
+   "method": "BOTH",
+   "scope": "calc.read",
+   "effect": "READ",
+   "idempotent": true
+  }
+ ],
+ "meters": [
+  "calc.steps",
+  "calc.runs",
+  "calc.unrated"
+ ],
+ "events": []
+}
