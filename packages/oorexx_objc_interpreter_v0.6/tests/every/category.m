@@ -1,0 +1,9 @@
+#import <Foundation/Foundation.h>
+@interface NSString (Extras) - (NSString *)reversed; - (BOOL)isPalindrome; + (NSString *)repeat:(NSString *)s times:(NSUInteger)n; @end
+@implementation NSString (Extras)
+- (NSString *)reversed { NSMutableString *r = [NSMutableString stringWithCapacity:self.length]; for (NSInteger i = self.length - 1; i >= 0; i--) [r appendFormat:@"%C", [self characterAtIndex:i]]; return r; }
+- (BOOL)isPalindrome { NSString *s = [[self componentsSeparatedByCharactersInSet:[[NSCharacterSet letterCharacterSet] invertedSet]] componentsJoinedByString:@""].lowercaseString; return [s isEqualToString:s.reversed]; }
++ (NSString *)repeat:(NSString *)s times:(NSUInteger)n { return [@"" stringByPaddingToLength:s.length * n withString:s startingAtIndex:0]; } @end
+@interface NSArray (Fn) - (NSArray *)map:(id (^)(id))f; - (id)reduce:(id)z with:(id (^)(id, id))f; @end
+@implementation NSArray (Fn) - (NSArray *)map:(id (^)(id))f { NSMutableArray *r = [NSMutableArray arrayWithCapacity:self.count]; [self enumerateObjectsUsingBlock:^(id o, NSUInteger i, BOOL *s) { [r addObject:f(o)]; }]; return [r copy]; } - (id)reduce:(id)z with:(id (^)(id, id))f { id a = z; for (id o in self) a = f(a, o); return a; } @end
+int main() { @autoreleasepool { printf("%s %d %d %s\n", @"stressed".reversed.UTF8String, @"A man, a plan, a canal: Panama".isPalindrome, @"nope".isPalindrome, [NSString repeat:@"ab" times:3].UTF8String); NSArray *q = [@[@1, @2, @3] map:^id(id x) { return @([x intValue] * [x intValue]); }]; printf("%s %d\n", [q componentsJoinedByString:@" "].UTF8String, [[q reduce:@0 with:^id(id a, id b) { return @([a intValue] + [b intValue]); }] intValue]); } return 0; }

@@ -1,0 +1,5 @@
+#import <Foundation/Foundation.h>
+@protocol Shape <NSObject> - (double)area; @end
+@interface Circle : NSObject <Shape> @property double r; @end @implementation Circle - (double)area { return M_PI * pow(self.r, 2); } @end
+@interface Sq : NSObject <Shape> { CGSize s; } - (id)initWithSize:(NSSize)z; @end @implementation Sq - (id)initWithSize:(NSSize)z { self = [super init]; s = z; return self; } - (double)area { return s.width * s.height; } @end
+int main() { @autoreleasepool { Circle *c = [Circle new]; c.r = 2; NSArray<id<Shape>> *a = @[c, [[Sq alloc] initWithSize:NSMakeSize(2, 3.5)]]; double t = 0; for (id<Shape> s in a) { t += s.area; printf("%s %.3f %d\n", [NSStringFromClass([(id)s class]) UTF8String], [s area], [s conformsToProtocol:@protocol(Shape)]); } printf("%.2f %.4f %.0f\n", t, sqrt(t), floor(t)); NSRect r = NSMakeRect(1, 2, 3, 4); printf("%.0f %.0f %d\n", NSMaxX(r), NSMidY(r), NSPointInRect(NSMakePoint(2, 3), r)); } return 0; }

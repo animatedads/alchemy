@@ -1,0 +1,6 @@
+#import <Foundation/Foundation.h>
+@class Downloader; @protocol DownloaderDelegate <NSObject> @required - (void)downloader:(Downloader *)d didFinish:(NSString *)s; @optional - (void)downloaderWillStart:(Downloader *)d; @end
+@interface Downloader : NSObject @property (nonatomic, weak) id<DownloaderDelegate> delegate; @property (nonatomic, copy) void (^progress)(float); - (void)start; @end
+@implementation Downloader - (void)start { if ([self.delegate respondsToSelector:@selector(downloaderWillStart:)]) [self.delegate downloaderWillStart:self]; for (int i = 1; i <= 4; i++) if (self.progress) self.progress(i / 4.0f); [self.delegate downloader:self didFinish:@"payload"]; } @end
+@interface Ctl : NSObject <DownloaderDelegate> @end @implementation Ctl - (void)downloader:(Downloader *)d didFinish:(NSString *)s { NSLog(@"finished %@", s); } - (void)dealloc { NSLog(@"gone"); } @end
+int main(int argc, const char *argv[]) { @autoreleasepool { Ctl *c = [Ctl new]; Downloader *d = [Downloader new]; d.delegate = c; d.progress = ^(float f) { printf("%.0f%% ", f * 100); }; [d start]; printf("\n"); c = nil; printf("%d\n", d.delegate == nil); [d start]; printf("\n"); } return 0; }

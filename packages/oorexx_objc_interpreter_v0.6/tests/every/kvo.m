@@ -1,0 +1,4 @@
+#import <Foundation/Foundation.h>
+@interface T : NSObject @property (nonatomic) double c; @property (nonatomic, readonly) double f; @end @implementation T + (NSSet *)keyPathsForValuesAffectingF { return [NSSet setWithObject:@"c"]; } - (double)f { return _c * 9 / 5 + 32; } @end
+@interface W : NSObject @end @implementation W - (void)observeValueForKeyPath:(NSString *)k ofObject:(id)o change:(NSDictionary *)ch context:(void *)x { printf("%s %.1f\n", k.UTF8String, [ch[NSKeyValueChangeNewKey] doubleValue]); } @end
+int main() { @autoreleasepool { T *t = [T new]; W *w = [W new]; [t addObserver:w forKeyPath:@"f" options:NSKeyValueObservingOptionNew context:NULL]; t.c = 100; t.c = 0; [t removeObserver:w forKeyPath:@"f"]; t.c = 5; printf("%.1f\n", t.f); } return 0; }

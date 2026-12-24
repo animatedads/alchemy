@@ -1,0 +1,3 @@
+#import <Foundation/Foundation.h>
+#import <dispatch/dispatch.h>
+int main() { @autoreleasepool { dispatch_queue_t q = dispatch_queue_create("q", DISPATCH_QUEUE_SERIAL); NSMutableArray *a = [NSMutableArray array]; dispatch_group_t g = dispatch_group_create(); for (int i = 0; i < 4; i++) dispatch_group_async(g, q, ^{ [a addObject:@(i * i)]; }); dispatch_group_wait(g, DISPATCH_TIME_FOREVER); printf("%s\n", [[a componentsJoinedByString:@","] UTF8String]); static dispatch_once_t once; for (int i = 0; i < 3; i++) dispatch_once(&once, ^{ printf("once\n"); }); __block int n = 0; dispatch_sync(q, ^{ n = 5; }); printf("%d\n", n); } return 0; }

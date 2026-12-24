@@ -1,0 +1,3 @@
+#import <Foundation/Foundation.h>
+static char shift(char c, int k) { if (c >= 'a' && c <= 'z') return (char)((c - 'a' + k + 26) % 26 + 'a'); if (isupper(c)) return (char)((c - 'A' + k + 26) % 26 + 'A'); return c; }
+int main() { const char *m = "Attack at Dawn, 5am!"; char out[64]; size_t n = strlen(m); for (size_t i = 0; i <= n; i++) out[i] = shift(m[i], 3); printf("%s\n", out); for (char *p = out; *p; ++p) *p = shift(*p, -3); printf("%s %d\n", out, strcmp(out, m)); int counts[26] = {0}; for (const char *p = m; *p; p++) if (isalpha(*p)) counts[tolower(*p) - 'a']++; for (int i = 0; i < 26; i++) if (counts[i] > 1) printf("%c%d ", 'a' + i, counts[i]); puts(""); return 0; }

@@ -1,0 +1,5 @@
+#import <Foundation/Foundation.h>
+static int total(int n, ...) { va_list ap; va_start(ap, n); int s = 0; for (int i = 0; i < n; i++) s += va_arg(ap, int); va_end(ap); return s; }
+static NSString *join(NSString *first, ...) NS_REQUIRES_NIL_TERMINATION; static NSString *join(NSString *first, ...) { NSMutableString *s = [NSMutableString string]; va_list ap; va_start(ap, first); for (NSString *x = first; x != nil; x = va_arg(ap, NSString *)) [s appendString:x]; va_end(ap); return s; }
+static void logf2(NSString *f, ...) { va_list ap; va_start(ap, f); NSString *s = [[NSString alloc] initWithFormat:f arguments:ap]; va_end(ap); printf("<%s>\n", s.UTF8String); }
+int main() { @autoreleasepool { printf("%d\n", total(4, 1, 2, 3, 4)); printf("%s\n", join(@"a", @"b", @"c", nil).UTF8String); logf2(@"%@ %d", @"x", 5); } return 0; }
