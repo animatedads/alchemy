@@ -1,0 +1,449 @@
+/* test_bench.rex - the bench asked as the Cornerman core would ask it.
+ * Architecture: Tom Dyer.  Code: Claude (Opus 5.6), 24 December 2026.
+ * What is expected was written from the program text and the engines' own documents.
+ * BENCH_C, BENCH_CPP and BENCH_ASM name the engines' folders, for their example programs (run_tests.sh sets them). */
+cdir=value("BENCH_C",,"ENVIRONMENT"); cppdir=value("BENCH_CPP",,"ENVIRONMENT"); asmdir=value("BENCH_ASM",,"ENVIRONMENT")
+if cdir=="" | cppdir=="" | asmdir=="" then do; say "FAIL use run_tests.sh"; exit 2; end
+work="/tmp/bench"||random(100000,999999)||time("L")~changestr(":","")~changestr(".","")
+.local~t=.directory~new; .t~pass=0; .t~fail=0; .t~n=0
+engines=.array~of(.BenchCEngine~new,.BenchCppEngine~new)
+do chip over .AsmMachines~chips; engines~append(.BenchMachineEngine~new(chip)); end
+.t~engines=engines; .t~work=work
+.t~log=.BenchLog~new(.BenchLogFile~new("file",work".log"))
+.t~places=.array~of(.CountingPlace~new("one"),.CountingPlace~new("two"))
+.t~q=.BenchQueue~new(.t~places,.t~log)
+.t~s=.BenchService~new(engines,.BenchStore~new(work),.t~q,"TEST",.t~log)
+orders=text("examples/orders.c"); faulty=text(asmdir"/examples/faulty.asm")
+
+say "1 the catalogue"
+call same "fifteen tools",.BenchTools~names~items,15
+r=good("engines"); call same "C, C++ and eight chips",r["engines"]~items,10
+call bad "an unknown tool","NOT_FOUND","shell"
+call bad "a missing argument","INVALID_ARGUMENT","open","engine","c"
+call bad "an argument that is not in the list","INVALID_ARGUMENT","engines","path","/etc/passwd"
+call bad "a number that is not one","INVALID_ARGUMENT","state","session","s1","step","1 or 2"
+call bad "a number below the least","INVALID_ARGUMENT","state","session","s1","step",-1
+call bad "an engine that is not here","INVALID_ARGUMENT","open","engine","cobol","source","x"
+
+say "2 C source, forward and back"
+r=good("open","engine","c","source",orders,"title","two orders"); call same "first session",r["session"],"s1"
+r=good("run","session","s1"); call same "3+5",r["stopped"] r["value"],"RETURNED 8"
+last=r["step"]
+r=good("state","session","s1","step",last); call same "nothing is live after main",r["variables"]~items,0
+r=good("breakpoint","session","s1","line",19)
+r=good("run","session","s1"); call same "stops on return sum",r["stopped"] r["line"],"BREAKPOINT 19"
+r=good("state","session","s1","step",r["step"]); call same "sum there",varOf(r,"total","sum") varOf(r,"total","p"),"8 NULL"
+at18=r["step"]
+r=good("breakpoint","session","s1","line",19,"action","clear"); call same "no breakpoint left",r["lines"]~items,0
+call bad "clearing it again","NOT_FOUND","breakpoint","session","s1","line",19,"action","clear"
+r=good("step","session","s1","from",at18,"count",-1,"unit","line"); call same "one line back is the loop",(r["line"]>=15 & r["line"]<=17),1
+r=good("step","session","s1","from",0,"count",-5); call same "not before the start",r["step"],0
+r=good("step","session","s1","from",last,"count",5); call same "not past the end",r["step"] r["ended"],last 1
+call bad "a step after the end","NOT_FOUND","state","session","s1","step",last+1
+r=good("why","session","s1","step",at18,"target","total.sum"); call same "who wrote sum",r["write"]["line"] r["write"]["old"] r["write"]["new"],"16 5 8"
+r=good("memory","session","s1","step",at18,"address","heap2","count",8); call same "code 9 and qty 5 as bytes",cells(r),"9 0 0 0 5 0 0 0"
+r=good("state","session","s1","step",last); call same "both blocks freed",r["heap"][1]["live"] r["heap"][2]["live"],"0 0"
+
+say "3 a fault makes a timeline and changes nothing else"
+before=good("compare","session","s1","two","main"); call same "main is itself",before["same"],1
+at=0
+do n=1 to last                               /* where the second malloc is */
+  do c over good("changes","session","s1","first",n,"last",n)["steps"][1]["changes"]
+    if c["action"]=="alloc" & c["where"]=="heap2" then at=n
+  end
+end
+call same "second malloc found",at>0,1
+r=good("fault","session","s1","step",at-1,"kind","api_fail","name","malloc","value",2); call same "timeline t1",r["timeline"] r["forkStep"],"t1" at-1
+r=good("run","session","s1","timeline","t1","from",at-1); call same "stops at p->code",r["stopped"] r["refusal"]["code"] r["refusal"]["line"],"REFUSED UB_NULL 7"
+r=good("why","session","s1","timeline","t1","step",r["step"],"target","p"); call same "p was written by the failed call",r["write"]["line"] r["write"]["new"] r["write"]["by"],"6 NULL add()"
+r=good("compare","session","s1","two","t1"); call same "they part at the malloc",r["firstDifference"],at
+r=good("run","session","s1","from",0,"count",20000); call same "main still returns 8",r["value"],8
+call bad "a call that is past","CONFLICT","fault","session","s1","step",at,"kind","api_fail","name","malloc","value",2
+call bad "a register in C source","INVALID_ARGUMENT","fault","session","s1","step",5,"kind","register","name","RAX"
+r=good("fault","session","s1","step",20,"kind","halt"); r=good("run","session","s1","timeline",r["timeline"],"from",20)
+call same "halt",r["stopped"] r["refusal"]["code"] r["step"],"REFUSED HALTED 20"
+r=good("rollback","session","s1","timeline","t1","step",20); tl=r["timeline"]
+r=good("run","session","s1","timeline",tl,"from",20); call same "rolled back before the fault: it is gone",r["stopped"] r["value"],"RETURNED 8"
+r=good("rollback","session","s1","timeline","t1","step",at+1); r=good("run","session","s1","timeline",r["timeline"],"from",at+1)
+call same "rolled back after the fault: it is still there",r["refusal"]["code"],"UB_NULL"
+
+say "4 assembly: refused, put right by hand, on to the next mistake"
+r=good("open","engine","asm-x86-64","source",faulty); call same "second session",r["session"],"s2"
+r=good("run","session","s2"); call same "first refusal is on DIV or before",r["stopped"] (r["line"]>0),"REFUSED 1"
+end1=r["step"]
+r=good("fault","session","s2","step",1,"kind","register","name","RBX","value",0)
+r=good("run","session","s2","timeline","t1","from",1); call same "EBX known: EDX is next",r["refusal"]["code"] r["line"],"UNINITIALISED 15"
+r=good("fault","session","s2","timeline","t1","step",r["step"],"kind","register","name","RDX","value",0); call same "a value put in where it was refused",r["timeline"],"t2"; step2=r["forkStep"]
+r=good("run","session","s2","timeline","t2","from",step2); call same "divided; RET takes the pushed RBX, which had no value",r["refusal"]["code"] r["line"],"UNINITIALISED 16"
+r=good("state","session","s2","timeline","t2","step",r["step"]); call same "100/4 = 25",hex(r,"RAX"),"0000000000000019"
+r=good("why","session","s2","timeline","t2","step",r["step"],"target","RDX"); call same "RDX last written by DIV",r["write"]["by"]~word(1),"div"
+r=good("memory","session","s2","step",0,"address","0x"||d2x(addressOf("numbers")),"count",8); call same "10 and 20",r["bytes"],"0A00000014000000"
+call bad "no such register","INVALID_ARGUMENT","fault","session","s2","step",1,"kind","register","name","EBX"
+call bad "too large","INVALID_ARGUMENT","fault","session","s2","step",1,"kind","register","name","RBX","value",2**64
+call bad "a bit that is not there","INVALID_ARGUMENT","fault","session","s2","step",1,"kind","flip_bit","name","RSP","value",64
+call bad "a bit of a register without a value","CONFLICT","fault","session","s2","step",1,"kind","flip_bit","name","RBX","value",0
+call bad "source that is not assembly","INVALID_ARGUMENT","open","engine","asm-z80","source","main() { }"
+call bad "source that is not C","INVALID_ARGUMENT","open","engine","c","source","this is not C"
+
+say "5 every step of every timeline, last to first, twice, and again in a new bench"
+sums=.directory~new
+do pair over .array~of("s1 main","s1 t1","s2 t2")
+  parse var pair sid tid
+  top=summary(sid,tid)["steps"]
+  do n=top to 0 by -1; sums[pair n]=flat(good("state","session",sid,"timeline",tid,"step",n)); end
+  wrong=0
+  do n=0 to top
+    if flat(good("state","session",sid,"timeline",tid,"step",n))\==sums[pair n] then wrong=wrong+1
+  end
+  call same pair "read again forward," top+1 "places",wrong,0
+end
+.t~s=.BenchService~new(engines,.BenchStore~new(work),.t~q,"TEST",.t~log)         /* the MI is gone; a new one has only the share */
+do pair over .array~of("s1 main","s1 t1","s2 t2")
+  parse var pair sid tid
+  top=summary(sid,tid)["steps"]; wrong=0
+  do n=0 to top
+    if flat(good("state","session",sid,"timeline",tid,"step",n))\==sums[pair n] then wrong=wrong+1
+  end
+  call same pair "after the MI was lost",wrong,0
+end
+
+say "6 one tenant never sees another"
+r=ask("globex","r-g1","sessions",.directory~new); call same "globex has nothing",r["result"]["sessions"]~items,0
+a=.directory~new; a["session"]="s1"; a["step"]=0
+r=ask("globex","r-g2","state",a); call same "globex asks for s1",r["error"]["code"],"NOT_FOUND"
+do sid over .array~of("../s1","s1.1","t61636D65/s1","s","S1","last")
+  a["session"]=sid; r=ask("globex","r-g"sid,"state",a); call same "session" sid,r["error"]["code"],"NOT_FOUND"
+end
+r=ask("","r-g9","sessions",.directory~new); call same "a call without a tenant",r["error"]["code"],"INTERNAL"
+
+say "7 the same request twice runs once"
+a=.directory~new; a["session"]="s1"; a["step"]=30; a["kind"]="halt"
+x=ask("acme","same-1","fault",a); y=ask("acme","same-1","fault",a)
+call same "the same timeline",x["result"]["timeline"],y["result"]["timeline"]
+a2=a~copy; a2["step"]=31
+x=ask("acme","same-1","fault",a2); call same "the same id for something else",x["error"]["code"],"CONFLICT"
+
+say "8 limits"
+lim=.directory~new; lim["steps"]=50; lim["sessions"]=1; lim["timelines"]=2
+a=.directory~new; a["engine"]="c"; a["source"]="int main(){int i=0; while(1){i=i+1; if(i>1000) i=0;} return i;}"
+r=ask("small","l1","open",a,lim); call same "one session",r["result"]["session"],"s1"
+r=ask("small","l2","open",a,lim); call same "not two",r["error"]["code"] r["error"]["retryable"],"RATE_LIMITED 1"
+b=.directory~new; b["session"]="s1"
+r=ask("small","l3","run",b,lim); call same "a program without an end stops at the limit",r["result"]["stopped"] r["result"]["step"],"LIMIT 50"
+b["step"]=51; r=ask("small","l4","state",b,lim); call same "no further",r["error"]["code"],"RATE_LIMITED"
+b["step"]=10; b["kind"]="halt"; r=ask("small","l5","fault",b,lim); r=ask("small","l6","fault",b,lim); call same "two timelines at most",r["error"]["code"],"RATE_LIMITED"
+b=.directory~new; b["session"]="s1"; r=ask("small","l7","close",b,lim); call same "closed",r["ok"],1
+r=ask("small","l8","open",a,lim); call same "and room again, with a new number",r["result"]["session"],"s2"
+
+say "9 a long run does not hold up another session"
+a=.directory~new; a["engine"]="c"; a["source"]="int main(){int i; int s=0; for(i=0;i<3000;i++){ s=(s*3+i)%1000; } return s;}"
+m=.BenchTester~new; first=.array~new
+long=m~start("later",.t~s,"slow","p2","open",a,first)
+call SysSleep .02
+r=ask("acme","p3","state",args("session","s1","step",3)); first~append("short")
+long~result                                  /* waits for the long one */
+call same "the short one was answered first",first[1],"short"
+
+say "10 a damaged store"
+.t~s=.BenchService~new(engines,.BenchStore~new(work),.t~q,"TEST",.t~log)
+folder=work"/t"c2x("acme")
+do entry over .File~new(folder)~list
+  if entry~left(3)=="s1." then do; parse var entry . "." copy; end
+end
+s=.stream~new(folder"/s1."copy+1); s~open("write replace"); s~lineout("CORNERMAN-BENCH-RECIPE 2"); s~lineout("session s1"); s~close
+r=good("state","session","s1","step",3); call same "half a copy is passed over",flat(r),sums["s1 main 3"]
+s=.stream~new(folder"/s9.1"); s~open("write replace")
+do l over .array~of("CORNERMAN-BENCH-RECIPE 2","session s9","engine c","version oorexx_rexxmas_c_interpreter 0.1","source" c2x("int main(){return 0;}"),"reached main 0 0 RUNNING 0 0","end"); s~lineout(l); end
+s~close
+call bad "made with another engine version","CONFLICT","state","session","s9","step",0
+r=good("sessions"); n=0
+do x over r["sessions"]; if x["problem"]\==.nil then n=n+1; end
+call same "it is listed, with the reason",r["sessions"]~items n,"3 1"
+
+say "11 the log says what was done and nothing of the program"
+s=.stream~new(work".log"); log=s~charin(1,s~chars); s~close
+call same "calls are logged",log~countstr("tool run")>5,1
+call same "no source, title or value",log~pos("struct") log~pos("two orders") log~pos("malloc"),"0 0 0"
+
+say "12 leaving"
+x=.t~s~exportTenant("acme"); call same "export has every session",x~items,3
+.t~s~eraseTenant("acme"); call same "nothing is left",.File~new(folder)~exists,0
+r=good("sessions"); call same "and none is listed",r["sessions"]~items,0
+
+say "13 the example of each chip"
+do pair over .array~of("x86-64 strings.asm","x86-64 float.asm","m68000 strings.x68","riscv32 hello.rv","ch32v003 hello.ch32","armv4t hello.arm","mos6502 hello.a65","z80 hello.z80","mcs51 hello.a51")
+  parse var pair chip file
+  src=text(asmdir"/examples/"file)
+  r=good("open","engine","asm-"chip,"source",src); sid=r["session"]; opened=sid; zero=flat(good("state","session",sid,"step",0))
+  r=good("run","session",sid,"count",20000); top=r["step"]
+  out=good("state","session",sid,"step",top)["output"]
+  /* the machine by itself, without the bench */
+  alone=.AsmMachines~build(chip,src); how=alone~run(20000)
+  call same chip "as without the bench",r["stopped"] top out,how alone~steps alone~environment~output
+  call same chip "back at the start",flat(good("state","session",sid,"step",0)),zero
+  wrong=0; alone~goTo(0)                      /* every register at every step, against the machine by itself */
+  do k=0 to top
+    alone~goTo(k); st=good("state","session",sid,"step",k)
+    do x over st["registers"]
+      if x["hex"]~pos("?")=0 then if x2d(x["hex"])\=alone~cpu~register(x["name"])[1] then wrong=wrong+1
+    end
+  end
+  call same chip "registers at" top+1 "places",wrong,0
+  call good "close","session",sid
+end
+
+say "14 ChatGPT's C corpus through the bench"
+folder=cdir"/shared/"; run=0; wrong=0
+s=.stream~new(folder"manifest.tsv"); service=.t~s; big=.directory~new; big["steps"]=100000; big["sessions"]=5
+do l over s~arrayIn
+  parse var l file "09"x kind "09"x want "09"x .
+  if kind\=="RETURN" & kind\=="REFUSE" then iterate
+  run=run+1; a=args("engine","c","source",text(folder||file))
+  r=ask("corpus","o"run,"open",a,big)
+  if \r["ok"] then have="REFUSE" codeIn(r["error"]["detail"])
+  else do
+    sid=r["result"]["session"]
+    r=ask("corpus","r"run,"run",args("session",sid,"count",99999),big)["result"]
+    if r["stopped"]=="RETURNED" then have="RETURN" r["value"]
+    else if r["refusal"]\==.nil then have="REFUSE" r["refusal"]["code"]
+    else have=r["stopped"]
+    if have=="STEP_LIMIT" then have="REFUSE LIMIT_STEPS"  /* the bench stops first; the meaning is the same */
+    call ask "corpus","c"run,"close",args("session",sid),big
+  end
+  if have\==kind want then do; wrong=wrong+1; say "   " file "expected" kind want "got" have; end
+end
+s~close
+call same run "programs, answers other than the manifest's",wrong,0
+call same "the corpus was there",run>200,1
+
+say "15 C++, forward and back"
+src=textOfLines("struct Item{ int code; int qty; };","int add(int n){","  if(n==0) return 0;","  int r=add(n-1);","  return r+n;","}",,
+  "int main(){","  std::vector<int> v; int a=add(3);","  v.push_back(a); v.push_back(4);","  int* p=new int(7);","  a=a+*p;","  std::cout<<a; delete p;","  return a;","}")
+r=good("open","engine","cpp","source",src); s4=r["session"]
+r=good("run","session",s4); call same "6+7",r["stopped"] r["value"],"RETURNED 13"; top=r["step"]
+call same "its output",good("state","session",s4,"step",top)["output"],"13"
+deep=0; do n=0 to top; x=good("state","session",s4,"step",n)["variables"]; k=0; do v over x; if v["function"]=="add" & v["name"]=="n" then k=k+1; end; deep=max(deep,k); end
+call same "four calls of add at one time, each with its n",deep,4
+r=good("breakpoint","session",s4,"line",12); r=good("run","session",s4); at12=r["step"]; call same "stops on line 12",r["stopped"] r["line"],"BREAKPOINT 12"
+r=good("state","session",s4,"step",at12); call same "vector and sum there",varOf(r,"main","v") varOf(r,"main","a"),"[6 4] 13"
+r=good("why","session",s4,"step",at12,"target","a"); call same "who wrote a",r["write"]["line"] r["write"]["old"] r["write"]["new"],"11 6 13"
+r=good("fault","session",s4,"step",0,"kind","api_fail","name","allocation","value",1); r=good("run","session",s4,"timeline","t1")
+call same "new fails and nobody catches it",r["stopped"] r["refusal"]["code"] r["refusal"]["line"],"REFUSED UNCAUGHT_EXCEPTION 10"
+call bad "an allocation that is past","CONFLICT","fault","session",s4,"step",at12,"kind","api_fail","name","allocation","value",1
+call same "the refused fault left no timeline",good("compare","session",s4,"two","t1")["same"],0
+call bad "no t2","NOT_FOUND","state","session",s4,"timeline","t2","step",0
+call bad "source that is not C++","INVALID_ARGUMENT","open","engine","cpp","source","int main( {"
+call bad "memory in C++","INVALID_ARGUMENT","memory","session",s4,"step",1,"address","0x10"
+
+say "16 a value changed by hand"
+r=good("fault","session",s4,"step",at12,"kind","set","name","a","value",100); tl=r["timeline"]
+call same "C++ returns it",good("run","session",s4,"timeline",tl,"from",at12,"count",1000)["value"],100
+call same "it is there from that step",varOf(good("state","session",s4,"timeline",tl,"step",at12),"main","a") varOf(good("state","session",s4,"timeline",tl,"step",at12-1),"main","v"),"100 [6 4]"
+call same "the parent is as it was",varOf(good("state","session",s4,"step",at12),"main","a"),13
+r=good("why","session",s4,"timeline",tl,"step",at12+1,"target","a"); call same "written by hand",r["write"]["by"] r["write"]["step"],"by hand" at12
+call bad "too large for int","CONFLICT","fault","session",s4,"step",at12,"kind","set","name","a","value",99999999999
+call bad "not live","INVALID_ARGUMENT","fault","session",s4,"step",at12,"kind","set","name","r","value",1
+r=good("open","engine","c","source",orders); s5=r["session"]; call good "breakpoint","session",s5,"line",19; at=good("run","session",s5)["step"]
+n=at; do while \asked("fault","session",s5,"step",n,"kind","set","name","sum","value",1000)["ok"]; n=n-1; if n<at-20 then leave; end
+r=.t~last["result"]; tl=r["timeline"]; call same "C returns it",good("run","session",s5,"timeline",tl,"from",n)["value"],1000
+r=good("why","session",s5,"timeline",tl,"step",n,"target","total.sum"); call same "C: by hand",r["write"]["by"] r["write"]["new"] r["write"]["step"],"by hand 1000" n
+call good "close","session",s5
+
+say "17 explore: fail each call in turn"
+s1=good("open","engine","c","source",orders)["session"]; r=good("explore","session",s1); call same "two mallocs, both end at line 7",r["calls"] r["trials"][1]["refusal"]["line"] r["trials"][2]["refusal"]["line"],"2 7 7"
+call same "the first list is still held when the second fails",r["trials"][1]["leaks"] r["trials"][2]["leaks"] r["parentLeaks"],"0 1 0"
+x=r["trials"][2]; f=good("fault","session",s1,"step",x["forkStep"],"kind","api_fail","name",x["name"],"value",x["number"])
+call same "its answer is the fault to put in",good("run","session",s1,"timeline",f["timeline"])["refusal"]["line"],7
+careful=textOfLines("#include <stdlib.h>","int main(){","  char *a=malloc(4); if(!a) return 1;","  char *b=malloc(4); if(!b){ free(a); return 2; }","  char *c=malloc(4); if(!c){ free(b); return 3; }","  free(c); free(b); free(a); return 0; }")
+r=good("open","engine","c","source",careful); s6=r["session"]; r=good("explore","session",s6); t=""
+do x over r["trials"]; t=t x["value"]||":"||x["leaks"]; end
+call same "a program that checks, and forgets one free",t~strip,"1:0 2:0 3:1"
+r=good("explore","session",s6,"first",2,"count",1); call same "a part of them",r["trials"]~items r["trials"][1]["number"] r["more"],"1 2 1"
+r=good("explore","session",s4); call same "C++: one allocation",r["calls"] r["trials"][1]["refusal"]["code"] r["trials"][1]["leaks"],"1 UNCAUGHT_EXCEPTION -1"
+s7=good("open","engine","asm-x86-64","source",faulty)["session"]; call bad "not on a machine","INVALID_ARGUMENT","explore","session",s7; call good "close","session",s7; call good "close","session",s1
+call good "close","session",s6
+
+say "18 places: lost, slow, and of another zone"
+before=.t~places[1]~runs+.t~places[2]~runs
+.t~places[1]~fail="LOST"
+do 4; r=good("open","engine","c","source","int main(){return 5;}"); call same "one place is dead: the run goes to the other",good("run","session",r["session"])["value"],5; call good "close","session",r["session"]; end
+call same "the dead one was left alone after the first try",.t~places[1]~runs+.t~places[2]~runs-before,5
+.t~places[2]~fail="LOST"; r=asked("open","engine","c","source","int main(){return 5;}")
+call same "both dead",r["error"]["code"] r["error"]["retryable"],"PLUGIN_UNAVAILABLE 1"
+.t~places[1]~fail="DEADLINE"; .t~places[2]~fail="DEADLINE"; r=asked("open","engine","c","source","int main(){return 5;}"); call same "too slow",r["error"]["code"],"RATE_LIMITED"
+.t~places[1]~fail="FAILED"; .t~places[2]~fail="FAILED"; r=asked("open","engine","c","source","int main(){return 5;}"); call same "the engine broke: no inner text goes out",r["error"]["code"] r["error"]["detail"]~pos("told to"),"INTERNAL 0"
+.t~places[1]~fail=""; .t~places[2]~fail=""
+q=.directory~new; q["tenant"]="eu"; q["requestId"]="z1"; q["tool"]="open"; q["zone"]="UKEU"; q["arguments"]=args("engine","c","source","int main(){return 5;}")
+before=.t~places[1]~runs+.t~places[2]~runs; r=.t~s~call(q)
+call same "no place in the zone: refused, and nothing was sent to another zone",r["error"]["code"] .t~places[1]~runs+.t~places[2]~runs-before,"PLUGIN_UNAVAILABLE 0"
+eu=.CountingPlace~new("london","UKEU"); .t~s=.BenchService~new(engines,.BenchStore~new(work),.BenchQueue~new(.t~places~copy~~append(eu),.t~log),"TEST",.t~log)
+q["requestId"]="z2"; r=.t~s~call(q); call same "with one it runs there",r["ok"] eu~runs .t~places[1]~runs+.t~places[2]~runs-before,"1 1 0"
+q["requestId"]="z3"; q["zone"]="TEST"; q["tool"]="fault"; q["arguments"]=args("session",r["result"]["session"],"step",0,"kind","halt"); r=.t~s~call(q)
+call same "a session stays in the zone it was opened in",r["ok"] eu~runs .t~places[1]~runs+.t~places[2]~runs-before,"1 2 0"
+
+say "19 the MI is restarted between two copies of a request"
+a=args("session",s4,"step",3,"kind","halt"); x=ask("acme","again-1","fault",a)["result"]["timeline"]
+o=args("engine","cpp","source",src,"title","twice"); y=ask("acme","again-2","open",o)["result"]["session"]
+before=.t~places[1]~runs+.t~places[2]~runs
+.t~s=.BenchService~new(engines,.BenchStore~new(work),.t~q,"TEST",.t~log)
+r=good("sessions"); call same "listing the sessions runs nothing",.t~places[1]~runs+.t~places[2]~runs-before,0
+r=ask("acme","again-1","fault",a); call same "the same timeline",r["result"]["timeline"] r["result"]["repeated"],x 1
+r=ask("acme","again-2","open",o); call same "the same session",r["result"]["session"] r["result"]["repeated"],y 1
+call same "steps are not counted a second time",r["steps"],0
+o["title"]="other"; r=ask("acme","again-2","open",o); call same "the same id for another program",r["error"]["code"],"CONFLICT"
+a["step"]=4; r=ask("acme","again-1","fault",a); call same "the same id for another fault",r["error"]["code"],"CONFLICT"
+call good "close","session",y; call good "close","session",s4
+
+say "20 a recording that was tampered with"
+e=.BenchCEngine~new; h=.BenchHerePlace~new; run=e~newRun("int main(){int a=1; a=a+1; return a;}","",.array~new,100); req=run~request(100)
+rec=h~carry(e,req,10)[2]; n=0; all=0
+do cut over .array~of(rec~left(rec~length-1),rec~left(rec~length%2),rec||"P =x 1 1"||"0a"x,rec~changestr("P ","P =a "),rec~changestr("END RETURNED","END WON"),rec~changestr("BENCH_RECORDING 1","BENCH_RECORDING 2"),"",rec~changestr("V #","V #G"),"BENCH_BAD EVIL 0 #41"||"0a"x)
+  all=all+1; if refuses(run,req,cut) then n=n+1
+end
+call same "refused each time",n,all
+run~take(req,rec); call same "and the true one is read",run~outcome run~value,"RETURNED 2"
+
+say "21 machine code: an ELF file in hexadecimal"
+elf=text("tests/hello.elf.hex")
+if elf\=="" then do
+  r=good("open","engine","asm-x86-64","source",elf); sid=r["session"]; r=good("run","session",sid,"count",20000)
+  call same "it runs",r["stopped"] r["value"],"EXITED 42"
+  call bad "for another chip","INVALID_ARGUMENT","open","engine","asm-z80","source",elf
+  call bad "damaged","INVALID_ARGUMENT","open","engine","asm-x86-64","source",elf~left(200)
+  call good "close","session",sid
+end
+
+say "22 the C corpus on the C++ engine: programs that return"
+folder=cdir"/shared/"; run=0; wrong=0; list=""
+s=.stream~new(folder"manifest.tsv")
+do l over s~arrayIn
+  parse var l file "09"x kind "09"x want "09"x .
+  if kind\=="RETURN" then iterate
+  run=run+1; r=ask("cpp","o"run,"open",args("engine","cpp","source",text(folder||file)),big); have="refused"
+  if r["ok"] then do
+    sid=r["result"]["session"]; r=ask("cpp","r"run,"run",args("session",sid,"count",99999),big)["result"]
+    if r["stopped"]=="RETURNED" then have=r["value"]
+    else if r["refusal"]\==.nil then have=r["refusal"]["message"]
+    call ask "cpp","c"run,"close",args("session",sid),big
+  end
+  if have\==want then do; wrong=wrong+1; list=list file":"have~left(60)";"; end
+end
+s~close
+say "   " run "programs," wrong "other than the manifest" list
+.t~cpp=run wrong
+
+say "23 every class tells its version"
+do name over .array~of("BenchRefusal","BenchFault","BenchEngine","BenchRun","BenchSourceEngine","BenchSourceRun","BenchCEngine","BenchCRun","BenchCppEngine","BenchCppRun","BenchPlace","BenchHerePlace","BenchUmiPlace","BenchQueue","BenchCarrier","BenchCarriers","BenchTrial","BenchMachineEngine","BenchMachineRun","BenchTimeline","BenchSession","BenchTools","BenchLimits","BenchService","BenchStore","BenchLog","BenchLogFile")
+  c=.context~package~findClass(name); o=c~methods(.nil); have=0
+  if c~method("MODULE_VERSION")\==.nil & c~method("MODULE_LASTCHANGED")\==.nil then have=1
+  call same name,have,1
+end
+
+call SysFileDelete work".log"
+say .t~pass "passed," .t~fail "failed"
+exit (.t~fail>0)
+
+::routine same
+  use arg what,have,want
+  if have==want then do; .t~pass=.t~pass+1; return; end
+  .t~fail=.t~fail+1
+  say "FAIL" what": expected ["want"] got ["have"]"
+::routine args
+  a=.directory~new
+  do i=1 to arg() by 2; a[arg(i)]=arg(i+1); end
+  return a
+::routine ask
+  use arg tenant,id,tool,a,limits=.nil
+  r=.directory~new; r["tenant"]=tenant; r["requestId"]=id; r["tool"]=tool; r["arguments"]=a
+  if limits\==.nil then r["limits"]=limits
+  return .t~s~call(r)
+::routine good                              /* tool, name, value, ... as tenant acme; must work */
+  a=.directory~new
+  do i=2 to arg() by 2; a[arg(i)]=arg(i+1); end
+  .t~n=.t~n+1
+  r=ask("acme","n".t~n,arg(1),a)
+  if r["ok"] then return r["result"]
+  say "FAIL" arg(1) "answered" r["error"]["code"] r["error"]["detail"]; .t~fail=.t~fail+1
+  exit 1
+::routine bad                               /* what, code, tool, name, value, ... */
+  a=.directory~new
+  do i=4 to arg() by 2; a[arg(i)]=arg(i+1); end
+  .t~n=.t~n+1
+  r=ask("acme","n".t~n,arg(3),a)
+  if r["ok"] then call same arg(1),"it was done",arg(2)
+  else call same arg(1),r["error"]["code"],arg(2)
+::routine asked                             /* the whole reply */
+  a=.directory~new
+  do i=2 to arg() by 2; a[arg(i)]=arg(i+1); end
+  .t~n=.t~n+1; .t~last=ask("acme","n".t~n,arg(1),a)
+  return .t~last
+::routine textOfLines
+  t=""; do i=1 to arg(); t=t||arg(i)||"0a"x; end
+  return t
+::routine refuses
+  use arg run,req,rec
+  signal on syntax
+  run~take(req,rec)
+  return .false
+  syntax: return benchRefusalFrom(condition("O"))~code=="INTERNAL"
+::routine text
+  use arg name
+  s=.stream~new(name)
+  if s~open("read")\=="READY:" then return ""
+  t=s~charin(1,s~chars); s~close
+  return t
+::routine varOf
+  use arg state,function,name
+  do v over state["variables"]
+    if v["function"]==function & v["name"]==name then return v["value"]
+  end
+  return "(not there)"
+::routine hex
+  use arg state,name
+  do r over state["registers"]; if r["name"]==name then return r["hex"]; end
+  return ""
+::routine cells
+  use arg m
+  t=""
+  do c over m["cells"]; t=t c["value"]~changestr("<uchar>",""); end
+  return t~strip
+::routine codeIn
+  use arg detail
+  parse var detail "source: " code ":"
+  return code
+::routine summary
+  use arg sid,tid
+  do s over good("sessions")["sessions"]
+    if s["session"]==sid then do t over s["timelines"]; if t["timeline"]==tid then return t; end
+  end
+::routine addressOf                         /* a data label of faulty.asm, from the assembler itself */
+  use arg name
+  cpu=.AsmMachines~newCpu("x86-64")
+  return .AsmMachines~newAssembler(cpu)~assemble(text(value("BENCH_ASM",,"ENVIRONMENT")"/examples/faulty.asm"))~symbols[name]
+::routine flat                              /* a whole answer as one text */
+  use arg o
+  if o~isA(.array) then do; t="["; do x over o; t=t||flat(x)","; end; return t"]"; end
+  if o~isA(.directory) then do; t="{"; do k over o~allIndexes~sort; t=t||k"="flat(o[k])","; end; return t"}"; end
+  return o~string
+::class CountingPlace subclass BenchHerePlace      /* counts, and fails when it is told to */
+::attribute runs
+::attribute fail
+::method init
+  use strict arg name,zone="TEST"
+  self~init:super(name,zone); self~runs=0; self~fail=""
+::method carry
+  use strict arg engine,request,seconds
+  self~runs=self~runs+1
+  if self~fail\=="" then return .array~of(self~fail,"told to")
+  return self~carry:super(engine,request,seconds)
+::class BenchTester
+::method later unguarded
+  use arg service,tenant,id,tool,a,first
+  r=.directory~new; r["tenant"]=tenant; r["requestId"]=id; r["tool"]=tool; r["arguments"]=a
+  x=service~call(r); first~append("long")
+  return x
+::options digits 45
+::requires "BenchService.cls"
+::requires "BenchSource.cls"
+::requires "BenchMachine.cls"
+::requires "BenchLog.cls"
