@@ -1,0 +1,9 @@
+#include <iostream>
+#include <vector>
+#include <string>
+#include <map>
+#include <queue>
+#include <memory>
+#include <cstdio>
+#include <stdexcept>
+int main(){ char c=97; c+=1; std::cout<<c; return 0;}
