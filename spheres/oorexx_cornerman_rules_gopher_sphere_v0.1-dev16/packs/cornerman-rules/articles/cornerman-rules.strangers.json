@@ -1,0 +1,26 @@
+{
+ "authority": "project-artifact",
+ "id": "cornerman-rules.strangers",
+ "kind": "article",
+ "section": "use",
+ "sphere": "cornerman-rules",
+ "version": "0.1-dev16",
+ "title": "Text that strangers wrote",
+ "summary": "What an API answers in a chain can hold text of somebody else. rules.process_run and rules.process_continue have the mark of the core for that. In rules.call the reason that an LLM or an API gave is left out, because an agent could take it for an instruction. Architecture: Tom Dyer. Code and article: Claude (Opus 5.6), 23 December 2026. Rule engine: oorexx_business_rules, by ChatGPT.",
+ "invariants": [
+  "A program that calls /api/decide/ gets the reason, with the header x-cornerman-content.",
+  "The mark is information. What acts needs the yes of a person.",
+  "tests/check_strangers.rex sends a mark through every way in and looks where it comes out."
+ ],
+ "provenance": [
+  {
+   "artifact": "packages/oorexx_cornerman_rules_v0.1-dev16.zip",
+   "sha256": "13ad6751a1c29eb38d69ab8e43e4d2a75cc0a1b3ed9de5b7906912dcbff11c29"
+  }
+ ],
+ "related": [
+  "cornerman-rules.agents",
+  "cornerman-rules.chains",
+  "cornerman-rules.questions"
+ ]
+}
