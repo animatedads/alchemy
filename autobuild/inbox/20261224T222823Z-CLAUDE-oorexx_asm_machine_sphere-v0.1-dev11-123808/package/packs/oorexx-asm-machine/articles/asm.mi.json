@@ -1,0 +1,64 @@
+{
+ "kind": "article",
+ "id": "asm.mi",
+ "sphere": "oorexx-asm-machine",
+ "version": "0.1-dev11",
+ "title": "IBM's Machine Interface",
+ "section": "start",
+ "summary": "Programs of the original model for the AS/400 and IBM i, in the source language of QPRCRTPG: 70 of the 225 instructions of IBM's manual and END, on typed objects, checked against IBM's manual and two compiler listings, packed and zoned decimal, tagged pointers, EBCDIC, and exception monitors.",
+ "authority": "built and tested offline (architecture Tom Dyer; code and writing Claude (Opus 5.6), 2026-12-24; Machine Interface revised by Claude (Fable 5.2))",
+ "invariants": [
+  "There are no registers: the objects of the program are shown and set by name",
+  "A pointer has a tag that ordinary data cannot forge; writing over it makes it no pointer",
+  "The first exception monitor that fits takes the exception, in the order of declaration; H'0C00' is a class, H'0000' every exception",
+  "MCH1202 is H'0C02': each half of the number in hexadecimal",
+  "Monitors: IMD, SKP, RSG and CV with a branch point; IGN, DFR, INT and EXT are refused as not modelled",
+  "A variable that has no value is refused, and no monitor takes that: it is a refusal of this emulator",
+  "The object table in memory has its own layout, not IBM's; no program was compared with a real IBM i",
+  "All 16 words of IBM's listing of its example MI01 are the same, with END (0260) for PEND; 195 operation codes with their forms agree with the tables of IBM's manual",
+  "PEND makes END, and a program that runs into it returns",
+  "CALLI takes an internal entry point (ENTRY NAME INT), RTX a binary number or *",
+  "SCALE shifts digits in a field like its source: powers of 2 for binary, of 10 for decimal, no round form",
+  "Creation options of QPRCRTPG stand in a comment: /* QPRCRTPG: *IGNDEC *IGNBIN *UNCON *CLRPSSA *NOSUBSCR *NOSUBSTR */",
+  "A size error leaves the cut-off result in the receiver before a monitor gets the exception",
+  "A relative target is written =+2 or =-1",
+  "A space is one piece of storage: the storage of the program, the constants, or one argument",
+  "Open: size errors of binary intermediate results; the defaults of the creation options; the new instructions of dev11 have no second program as witness"
+ ],
+ "procedure": [
+  "rexx asm.rex run examples/orders.mi",
+  "rexx asm.rex run examples/guarded.mi --set \"ARG1=X'81828340'\" --set ARG2=7",
+  "rexx asm.rex isa ibm-mi CMPNV"
+ ],
+ "provenance": [
+  {
+   "artifact": "packages/oorexx_asm_machine_v0.1-dev11/src/IbmMi.cls",
+   "sha256": "a3ee61d6d8788ba406153f419749dd015f9085dabed1e5817c464ec106f26be3",
+   "claim": "processor and compiler"
+  },
+  {
+   "artifact": "packages/oorexx_asm_machine_v0.1-dev11/isa/ibm-mi.isa",
+   "sha256": "682602de4a36e1986965d7b5f2dfde14ee45b1639cbca22eaba50cccdc93b0d8",
+   "claim": "the instructions"
+  },
+  {
+   "artifact": "packages/oorexx_asm_machine_v0.1-dev11/tests/test_mi.rex",
+   "sha256": "1512a728784b4a9e021208f91b5155c72e25b0aeb814d1f606df0b8386cc3807",
+   "claim": "167 checks"
+  },
+  {
+   "artifact": "packages/oorexx_asm_machine_v0.1-dev11/tests/test_mi_more.rex",
+   "sha256": "cf177c7e1ad53baad02a3ad2f383576fb8cb7ec0c4eb0525b7889256160be2b6",
+   "claim": "96 checks for dev11"
+  },
+  {
+   "artifact": "packages/oorexx_asm_machine_v0.1-dev11/tests/witness/mi_opcodes.py",
+   "sha256": "d131934b4f247974c4fc08dcf35ee2139f47a59884d6d1cb99cd5b9d51d3e571",
+   "claim": "the operation codes against IBM's manual, for whoever has it as text"
+  }
+ ],
+ "qualification_boundaries": {
+  "status": "993 suite checks pass; 0 unexplained differences from hardware, QEMU, SingleStepTests, uCsim or simavr; 63 of 63 compiled C runs agree",
+  "field": "ooRexx 5.3.0 from the GitHub mirror; dev1 to dev10 also in Autobuild; not run on r13196"
+ }
+}
