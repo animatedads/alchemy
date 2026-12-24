@@ -1,0 +1,39 @@
+# Changelog
+
+## 0.1-dev1 (2026-12-24, Claude (Opus 5.6); architecture Tom Dyer)
+
+First draft: Work, Lessons, Tools; read-only agents; the check before sending; conversations kept on the computer.
+
+## 0.1-dev2 (2026-12-24, Claude (Opus 5.6); architecture Tom Dyer)
+
+An agent may suggest changes to files; the person applies, leaves or undoes them (DeskChanges, CH01-CH12, REQ-00014539).
+A new answer is shown from its beginning. The stand-in agent used in tests is in tests/standin.
+
+## 0.1-dev3 (2026-12-24, Claude (Opus 5.6); architecture Tom Dyer)
+
+The side panel said that an agent cannot run commands. Codex, read-only, may run commands that only read. Wording only.
+
+## 0.1-dev4 (2026-12-24, Claude (Opus 5.6); architecture Tom Dyer)
+
+Decisions (DC01-DC12, REQ-00014627): sign-in to the person's Cornerman through Teach dev16; list, try, holes, code as a task.
+A running log. A fault while drawing is said and logged; before, the page only stood still. The window fits a small screen:
+before, it opened larger than 1280 x 800.
+
+## 0.1-dev5 (2026-12-24, Claude (Opus 5.6); architecture Tom Dyer)
+
+Open questions can be answered in Decisions (AN01-AN09, REQ-00014791). Buttons in a card go on to a second row when they do not fit.
+
+## 0.1-dev6 (2026-12-24, Claude (Opus 5.6); architecture Tom Dyer)
+
+FAULT MENDED, there since dev1: Claude Code and Codex were started with the person's own MCP servers. A tool there that the
+person had once allowed could write, so "read-only" was not true. The decision at fault: only the agent's own tools were
+limited, and no real agent program was run. Now no server but ours is loaded, and the real programs are part of the tests.
+New (AU01-AU12, REQ-00014829): the agent may use the person's lessons and, when switched on, their decisions (Teach dev18).
+"Never go here" is a lock for reading with Claude Code and Codex. No agent starts in such a folder.
+
+## 0.1-dev7 (2026-12-24, Claude (Opus 5.6); architecture Tom Dyer)
+
+Reasoning checks with Sleeper Hold, and a second opinion that the person confirms on Cornerman's page (SH01-SH12, REQ-00014887).
+FAULT MENDED, there since dev6: Codex sent its first turn before our tools were ready, so an answer in one turn never saw the
+lessons or decisions. Codex now waits for them. The decision at fault: the test asked for the tools from the second turn on.
+FAULT MENDED, there since dev6: with Cornerman out of reach an agent lost its decisions and nobody was told. Now it is said.
