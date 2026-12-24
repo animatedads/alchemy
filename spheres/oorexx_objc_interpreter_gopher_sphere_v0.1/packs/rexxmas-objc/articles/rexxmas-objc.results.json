@@ -1,0 +1,39 @@
+{
+ "authority": "project-artifact",
+ "id": "rexxmas-objc.results",
+ "kind": "article",
+ "section": "results",
+ "sphere": "rexxmas-objc",
+ "title": "What was measured, and against what",
+ "version": "0.1",
+ "summary": "Checked against clang 18 with libobjc2 and gnustep-base built from source, not against Apple's Foundation. The random programs come from the author's own generator, so they show that the parts agree; the GNUstep files show how much real code is covered, and that is still little. Architecture: Tom Dyer. Code: Claude (Opus 5.6). Article written by Claude (Opus 5.6), 24 December 2026.",
+ "invariants": [
+  "14 written programs: 14 do what the compiled ones do.",
+  "240 random programs new to the final code: 232 the same, 6 refused for undefined behaviour, 2 differ by a minus zero that was noted.",
+  "37 programs that go wrong: 37 told right, on the right line.",
+  "789 files of GNUstep's tests: 666 refused, nearly all for what is not here; 1 over-release found rightly; 122 ran; none broke the interpreter. Of the checks inside, 250 passed (94 trivial) and 1 failed.",
+  "13 deliberate breaks: 12 caught, the 13th showed a needless line, since removed."
+ ],
+ "provenance": [
+  {
+   "artifact": "packages/oorexx_objc_interpreter_v0.1/tests/run.rex",
+   "sha256": "d72f3fc69519c47378574bb658822608d29c10be11a54deef0af63aca28c5332"
+  },
+  {
+   "artifact": "packages/oorexx_objc_interpreter_v0.1/tests/horrors.rex",
+   "sha256": "f0f5d738978e63cb38ea9abec8b678c44496454203437a7cdc95f3988116bfdd"
+  },
+  {
+   "artifact": "packages/oorexx_objc_interpreter_v0.1/tests/gen.py",
+   "sha256": "361e16004be666c76420449082f0fbd86b9db54ad54d80cd1c8b99adc6acff04"
+  },
+  {
+   "artifact": "packages/oorexx_objc_interpreter_v0.1/README.md",
+   "sha256": "14b8c821007848d1acddb739961e7b6be1b5c1fd3880f6ecbf878d9fa62aafeb"
+  }
+ ],
+ "related": [
+  "rexxmas-objc.start",
+  "rexxmas-objc.limits"
+ ]
+}

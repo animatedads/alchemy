@@ -1,0 +1,35 @@
+{
+ "authority": "project-artifact",
+ "id": "rexxmas-objc.start",
+ "kind": "article",
+ "section": "start",
+ "sphere": "rexxmas-objc",
+ "title": "What it does and how to run it",
+ "version": "0.1",
+ "summary": "oorexx_objc_interpreter v0.1 runs one Objective-C file entirely in ooRexx, with the everyday part of Foundation. It is the third Rexxmas interpreter, beside ChatGPT's C and Muse's C++. Undefined behaviour is refused in words; things that are legal, silent and seldom meant are noted. Architecture: Tom Dyer. Code: Claude (Opus 5.6). Article written by Claude (Opus 5.6), 24 December 2026.",
+ "invariants": [
+  "rexx bin/objc.rex FILE.m [arc|mrc], with the package folder on REXX_PATH. Program output on standard output; NSLog and remarks on standard error. Exit 0 returned, 1 refused, 3 uncaught exception.",
+  "r = .OcEngine~new~run(source). r[\"outcome\"] is RETURN, REFUSE (code, line, what) or EXCEPTION (name, reason, line); output, log, notes, mode and steps come always.",
+  "ARC is assumed unless the source sends retain, release or autorelease.",
+  "An interpreted program can reach no file, clock or network. Needs ooRexx 5.3 and nothing else."
+ ],
+ "provenance": [
+  {
+   "artifact": "packages/oorexx_objc_interpreter_v0.1/bin/objc.rex",
+   "sha256": "caacc2776ffce8c8469c0b0c4a3ce7074230a7783dbfd587c2cd13ac5fc5431f"
+  },
+  {
+   "artifact": "packages/oorexx_objc_interpreter_v0.1/OcEngine.cls",
+   "sha256": "0ba8f53b12c00fdb612dfaa6c58837fcdfd4f97eb44bf6fa089194f514076a1c"
+  },
+  {
+   "artifact": "packages/oorexx_objc_interpreter_v0.1/README.md",
+   "sha256": "14b8c821007848d1acddb739961e7b6be1b5c1fd3880f6ecbf878d9fa62aafeb"
+  }
+ ],
+ "related": [
+  "rexxmas-objc.inside",
+  "rexxmas-objc.results",
+  "rexxmas-objc.limits"
+ ]
+}
