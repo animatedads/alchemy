@@ -1,0 +1,1129 @@
+/* IbmMi.cls - IBM's Machine Interface (System/38, AS/400, IBM i) as a CPU module: a published instruction set with no registers.
+ * Architecture: Tom Dyer.  Code: Claude (Opus 5.6); dev10, after IBM's manual and listings: Claude (Fable 5.2).
+ * The instruction stream has IBM's 16-bit words, as the listing of the MI compiler shows them.  What an operand is stands in the object
+ * definition table (ODT).  IBM's own layout of that table is not used here; this one is 80 bytes for each object:
+ *   0 kind: 1 scalar 2 pointer 3 constant 4 branch point 5 entry point 6 operand list 7 exception monitor      1 type: 0 signed binary 2 zoned 3 packed 4 characters
+ *   10 unsigned binary; of a pointer 0 any 1 space 2 instruction     2 length(2)    4 digits  5 of them behind the point
+ *   6 1: based on the pointer 8(2)   2: on whatever pointer stands before it   12 address, or offset from the base (4)   16 elements (4)
+ *   20 bytes from one element to the next (4)   24 number of the first element (4)   32 name (48)
+ * A pointer is 16 bytes, on a multiple of 16, with a tag in a memory of its own (TAG, one byte for each 16).  Whoever writes over any of
+ * them by other means takes the tag away, and then it is no pointer any more.
+ * Characters are EBCDIC (code page 37).  Refusals name the message that the real machine sends (MCH). */
+::requires "AsmPlain.cls"
+::options digits 70
+
+::class MiCpu public subclass AsmPlainCpu
+::constant module_version "0.1-dev10"
+::constant module_lastChanged "2026-12-24"
+::constant stream 65536
+::constant table 131072
+::constant record 80
+::method init
+  expose byCode cache version
+  use arg set
+  set~chip="ibm-mi"
+  self~init:super("IBM Machine Interface",set,32)
+  byCode=.directory~new; cache=.directory~new; version=-1
+  do p over set~instructions; do f over p~forms; byCode[x2d(f~encoding)]=f; end; end
+::method spaces
+  return .array~of("","TAG")
+::method connected
+  expose tags
+  tags=self~machine~memoryNamed("TAG")
+::method reachedBy
+  return "only instructions that set pointers write there"
+::method registerSize
+  use arg n
+  if n=="" then return 16
+  o=self~named(n); if o==.nil then return 16
+  return o~length
+::method stackPointer
+  return ""
+::method preserved
+  return .array~new
+::method resultValue
+  return .nil
+::method reset
+  use arg entry,stackTop,returnAddress
+  self~set("PC",entry); self~set("FRAMES",.nil); self~set("EXCID",0); self~set("EXCAT",0)
+/* ---- the objects of the program; they take the place of registers ---- */
+::method object
+  expose cache version
+  use arg n
+  if self~memory~codeVersion\==version then do; cache~empty; version=self~memory~codeVersion; end
+  if cache[n]\==.nil then return cache[n]
+  a=self~table+self~record*n
+  if self~memory~regionAt(a)==.nil then call fault "BAD_OPERAND","names the object" n", and the table ends before it"
+  o=.MiObject~new(n,self~memory~peek(a,self~record)~left(self~record))
+  if o~kind=0 then call fault "BAD_OPERAND","names the object" n", which there is not"
+  cache[n]=o
+  return o
+::method objects
+  a=.array~new; n=0
+  do forever
+    n=n+1; at=self~table+self~record*n
+    if self~memory~regionAt(at)==.nil then return a
+    if self~memory~peek(at,1)~left(1)=="00"x then return a
+    a~append(self~object(n))
+  end
+::method named
+  use arg name
+  do o over self~objects; if o~name==name then return o; end
+  do o over self~objects; if o~name==name~upper then return o; end
+  return .nil
+::method registerNames
+  a=.array~new
+  do o over self~objects; if o~kind=1 | o~kind=2 then if o~name~pos("$")\=1 then a~append(o~name); end
+  return a
+::method parseRegister
+  use arg t
+  if self~memory==.nil then return .nil
+  o=self~named(t~strip); if o==.nil then return .nil
+  if o~kind>3 then return .nil
+  return .array~of(o~name,o~length,.false)
+::method placeOf                           /* for "why": the memory and the address where it is now */
+  use arg name
+  o=self~named(name); p=self~addressOf(o); if p==.nil then p=0
+  return .array~of(self~memory,p)
+::method addressOf private                 /* quietly: .nil when its pointer is not set */
+  use arg o
+  if o~based=0 then return o~place
+  if o~based=2 then return .nil
+  b=self~object(o~base); p=self~addressOf(b); if p==.nil then return .nil
+  if self~tagAt(p)=0 then return .nil
+  return c2d(self~memory~peek(p+8,8)~left(8))+o~place
+::method register
+  use arg name
+  o=self~named(name); a=self~addressOf(o)
+  if a==.nil then return .array~of(0,copies("0",o~length))
+  if self~memory~regionAt(a)==.nil then return .array~of(0,copies("0",o~length))
+  raw=self~memory~peek(a,o~length)
+  return .array~of(c2d(raw~left(o~length)),raw~substr(o~length+1)~reverse)
+::method valueFrom                         /* text of a person -> as it is; setRegister knows the type */
+  use arg v
+  return v
+::method setRegister
+  use arg name,v
+  o=self~named(name); a=self~addressOf(o)
+  if a==.nil then call fault "BAD_VALUE",name "has no place yet: its pointer is not set"
+  if o~kind\=1 then call fault "BAD_VALUE",name "is not a scalar"
+  parse upper value v~string~strip with x "'" d "'" more
+  if x=="X" & more=="" & d~datatype("X") then do      /* the bytes themselves, also those that are no number */
+    d=x2c(d); if d~length\=o~length then call fault "BAD_VALUE",v "has" d~length "bytes, and" name "is" o~typeText", which has" o~length
+    self~put_(a,d); return
+  end
+  if o~type=4 then self~put_(a,toEbcdic(v~string~strip("B","'"))~left(o~length,"40"x))
+  else do
+    if \v~datatype("N") then call fault "BAD_VALUE",v "is not a number, and" name "is" o~typeText
+    self~put_(a,o~coded(v,0))
+  end
+::method people                            /* lines: name, type, value */
+  a=.array~new
+  do o over self~objects
+    if o~kind>3 | o~name~left(1)=="$" then iterate
+    a~append(o~name~left(max(12,o~name~length)) o~typeText~left(12) self~textOf(o))
+  end
+  if self~at("EXCID")\=0 then a~append("exception   " left("MCH"mch(self~at("EXCID")),12) "handled; it came from the instruction at" self~machine~where(self~at("EXCAT")))
+  return a
+::method results                           /* what the caller finds in his variables afterwards */
+  a=.array~new
+  do o over self~objects
+    if o~kind\=1 | o~based\=1 then iterate
+    if self~object(o~base)~place>=.MiJob~pointers then if self~object(o~base)~based=0 then a~append(o~name "=" self~textOf(o))
+  end
+  return a
+::method textOf private
+  use arg o
+  p=self~addressOf(o)
+  if o~based=2 then return "(BAS(*): it is where a pointer says)"
+  if p==.nil then return "(its pointer is not set)"
+  if self~memory~regionAt(p)==.nil then return "(no storage there)"
+  raw=self~memory~peek(p,o~length); d=raw~left(o~length)
+  if o~kind=2 then do
+    t=self~tagAt(p); if t=0 then return "(not set)"
+    return word("space instruction",t) "pointer to" self~machine~where(c2d(d~right(8)))
+  end
+  if raw~substr(o~length+1)~pos("0")>0 then return "?"
+  if o~type=4 then do; t="'"fromEbcdic(d)"'"; if t~length>60 then t=t~left(57)"..."; return t; end
+  v=o~decoded(d); if v=="" then return "X'"c2x(d)"', which is no number"
+  if o~fraction>0 then return v~format(,o~fraction)
+  return v
+::method tagAt private
+  expose tags
+  use arg a
+  if a//16\=0 then return 0
+  r=tags~peek(a%16,1); if r~right(1)=="0" then return 0
+  return c2d(r~left(1))
+::method put_ private                      /* bytes; a pointer that is touched loses its tag */
+  expose tags
+  use arg a,d,k=""
+  self~memory~write(a,d,k)
+  do q=a%16 to (a+d~length-1)%16; if self~tagAt(16*q)\=0 then tags~write(q,"00"x); end
+::method putPointer
+  expose tags
+  use arg a,kind,to
+  if a//16\=0 then call fault "POINTER_ALIGNMENT","a pointer at" self~machine~where(a)", which is not a multiple of 16","The machine sends MCH0602. Declare it with BDRY(16)."
+  self~put_(a,copies("00"x,8)d2c(to,8)); tags~write(a%16,d2c(kind))
+::method putFirst                          /* before the first step, by the loader */
+  expose tags
+  use arg a,kind,to
+  self~memory~poke(a,copies("00"x,8)d2c(to,8)); tags~poke(a%16,d2c(kind))
+/* ---- decoding ---- */
+::method decode
+  expose byCode
+  use arg address
+  if self~memory~regionAt(address)==.nil then call fault "EXECUTE_DATA","runs past the end of the program","Is RTX * missing?"
+  raw=self~memory~fetchCode(address,40); w=.array~new
+  do i=1 to raw~length-1 by 2; w~append(c2d(raw~substr(i,2))); end
+  if w~items=0 then call fault "EXECUTE_DATA","runs past the end of the program"
+  c=w[1]; if c%8192//2=1 then c=c-8192                /* an entry or a label stands here */
+  opt=0; if c%4096//2=1 then do; opt=c%256//16; c=c-opt*256; end
+  f=byCode[c]; if f==.nil then call fault "ILLEGAL_INSTRUCTION","the operation code" d2x(c,4) "is not one of those published here"
+  branch=opt%4; round=opt%2//2; short=opt//2; i=.AsmInstruction~new(address); i~form=f; i~mnemonic=f~instruction~mnemonic; i~op="OP_"i~mnemonic
+  if branch=1 then call fault "ILLEGAL_INSTRUCTION","the operation code" d2x(w[1],4) "has a form that there is not"
+  at=2; groups=.array~new
+  if branch>1 then do
+    x=w[2]; at=3
+    do k=3 to 0 by -1; g=x%16**k//16; if g=0 then leave; if wordpos(g,"1 2 4 7 9 10 12 15")=0 then call fault "ILLEGAL_INSTRUCTION","the extender" d2x(x,4) "names a condition that there is not"; groups~append(g); end
+  end
+  a=.array~new; t=""; kinds=f~operands
+  do k=1 to kinds~items
+    if k=2 & short then do; a~append(a[1]); iterate; end
+    x=self~operand(w,at,kinds[k]); at=x[1]; a~append(x[2]); t=t"," x[3]
+  end
+  targets=.array~new; u=""
+  do g over groups
+    x=self~operand(w,at,word("C b",branch-1)); at=x[1]; targets~append(.array~of(g,x[2]))
+    u=u"," condWord(g,f)"("||x[3]")"
+  end
+  form=copies("S",short)copies("R",round)word("- I B",max(1,branch))~strip("B","-")
+  i~length=2*(at-1); i~bytes=raw~left(i~length); i~operands=a; i~rep=.array~of(branch,targets,round)
+  i~text=i~mnemonic; if form\=="" then i~text=i~text"("form")"
+  i~text=(i~text strip2(t))~strip; if u\=="" then i~text=i~text "/" strip2(u)
+  return i
+::method operand private                   /* -> next place, what it is, text */
+  use arg w,at,kind
+  x=w[at]; if x==.nil then call fault "EXECUTE_DATA","an instruction runs past the end of the program"
+  if x=0 then return .array~of(at+1,.nil,"*")
+  z=x%8192
+  if z=1 | z=5 then do                        /* the value itself, 13 bits */
+    v=x//8192; if z=5 then v=v-8192
+    s=v; if wordpos(kind,"c k a")>0 then s="X'"d2x((v+8192)//256,2)"'"
+    return .array~of(at+1,.array~of("I",v),s)
+  end
+  o=self~object(x//8192); base=0; index=.nil; long=.nil; n=at+1; t=o~name
+  if z>=4 then do; p=w[n]; if p==.nil then call fault "EXECUTE_DATA","an instruction runs past the end of the program"; base=p; n=n+1; t=self~object(base)~name"->"t; end
+  if z=2 | z=6 | z=3 | z=7 then do
+    q=self~operand(w,n,"n"); index=q[2]; n=q[1]; t=t"("q[3]
+    if z=3 | z=7 then do; q=self~operand(w,n,"n"); long=q[2]; n=q[1]; t=t":"q[3]; end
+    t=t")"
+  end
+  return .array~of(n,.array~of("O",o,base,index,long),t)
+/* ---- where an operand is, and its value ---- */
+::method place private                     /* array: address, length */
+  use arg x,what="an operand"
+  o=x[2]
+  if o~kind>3 then call fault "BAD_OPERAND",o~name "is" word("a_branch_point an_entry_point an_operand_list an_exception_monitor",o~kind-3)~translate(" ","_")", not" what
+  if x[3]\=0 then b=self~pointer(self~directly(self~object(x[3])),1,self~object(x[3])~name)
+  else if o~based=1 then b=self~pointer(self~directly(self~object(o~base)),1,self~object(o~base)~name)
+  else if o~based=2 then call fault "BAD_OPERAND",o~name "is declared with BAS(*) and needs a pointer before it: PTR->"o~name
+  else b=0
+  a=b+o~place; n=o~length
+  if x[4]\==.nil then do
+    i=self~number(x[4])
+    if x[5]\==.nil then do                    /* part of a string */
+      n=self~number(x[5])
+      if i<1 | n<1 | i+n-1>o~length then call fault "OUTSIDE_STRING","takes" n "byte(s) from place" i "of" o~name", which has" o~length,"The machine sends MCH0603."
+      a=a+i-1
+    end
+    else do
+      if i<o~first | i>=o~first+o~elements then call fault "OUTSIDE_ARRAY","takes element" i "of" o~name", which has" o~first "to" o~first+o~elements-1,"The machine sends MCH0603."
+      a=a+(i-o~first)*o~each
+    end
+  end
+  return .array~of(a,n)
+::method directly private
+  use arg o
+  if o~based=0 then return o~place
+  if o~based=2 then call fault "BAD_OPERAND","the pointer" o~name "has no place of its own"
+  return self~pointer(self~directly(self~object(o~base)),1,self~object(o~base)~name)+o~place
+::method pointer private                   /* the address in a pointer, when it is one */
+  use arg a,kind,name
+  if a//16\=0 then call fault "POINTER_ALIGNMENT","the pointer" name "is at" self~machine~where(a)", which is not a multiple of 16","The machine sends MCH0602."
+  t=self~tagAt(a)
+  if t=0 then do
+    raw=self~memory~peek(a,16)
+    if raw~right(16)~pos("1")=0 then call fault "POINTER_NOT_SET","uses the pointer" name", which was never set","The machine sends MCH3601. SETSPP or INIT gives a space pointer its value."
+    call fault "POINTER_NOT_SET","uses" name", and its 16 bytes are no pointer any more: they were written as ordinary data","The machine sends MCH3601. CPYBWP copies pointers; CPYBLA copies only their bytes."
+  end
+  if t\=kind then call fault "POINTER_TYPE","uses" name "as" word("a_space an_instruction",kind)~translate(" ","_") "pointer, and it is" word("a_space an_instruction",t)~translate(" ","_") "pointer","The machine sends MCH3602."
+  return c2d(self~memory~peek(a,16)~left(16)~right(8))
+::method bytes private                     /* data and known characters */
+  use arg x
+  if x[1]=="I" then return .array~of(d2c((x[2]+8192)//256),"1")
+  p=self~place(x); d=self~memory~read(p[1],p[2])
+  return .array~of(d,self~memory~known)
+::method needed private                    /* bytes that something is computed from */
+  use arg x
+  b=self~bytes(x); if b[2]~pos("0")>0 then self~uninitialised(x[2]~name)
+  return b[1]
+::method number private
+  use arg x
+  if x[1]=="I" then return x[2]
+  o=x[2]; if o~kind=2 | o~type=4 then call fault "BAD_OPERAND",o~name "is" o~typeText", and a number is needed"
+  d=self~needed(x); v=o~decoded(d)
+  if v=="" then call fault "DECIMAL_DATA",o~name "holds X'"c2x(d)"', which is no" o~typeText "number","The machine sends MCH1202. Were characters or another type copied there?"
+  return v
+::method result private                    /* a number goes into its place; then conditions */
+  use arg x,v,i
+  o=x[2]; if o~kind\=1 | o~type=4 then call fault "BAD_OPERAND",o~name "is" o~typeText", and cannot take a number"
+  p=self~place(x); d=o~coded(v,i~rep[3]); self~put_(p[1],d); w=o~decoded(d)
+  self~conditions(i,1*(w>0)+2*(w<0)+4*(w=0))
+::method conditions private                /* g: 1 high or positive, 2 low or negative, 4 equal or zero */
+  use arg i,g
+  parse value i~rep[1] with branch; if branch=0 then return
+  go=.nil
+  do t over i~rep[2]
+    n=t[1]; yes=(n=g)
+    if n>8 then yes=(word("1 2 4 7",wordpos(n,"9 10 12 15"))\=g)
+    if branch=2 then do
+      o=t[2][2]; p=self~place(t[2])
+      if o~type=4 then self~put_(p[1],word("F0 F1",yes+1)~x2c~copies(1)~left(p[2],word("F0 F1",yes+1)~x2c)); else self~put_(p[1],o~coded(yes,0))
+    end
+    else if yes then if go==.nil then go=t[2]
+  end
+  if go\==.nil then self~set("PC",self~target(go))
+::method target private
+  use arg x
+  o=x[2]
+  if o~kind=4 | o~kind=5 then return o~place
+  if o~kind=2 then return self~pointer(self~place(x)[1],2,o~name)
+  call fault "BAD_OPERAND",o~name "is no place to branch to"
+/* ---- running ---- */
+::method execute
+  use arg i
+  signal on syntax name monitored
+  self~set("PC",i~address+i~length)
+  .message~new(self,i~op,"A",.array~of(i~operands,i))~send
+  return
+monitored:                                 /* an exception: the first monitor that names it, in the order of declaration */
+  f=faultFrom(condition("O")); id=self~exceptionOf(f~code)
+  if id\==.nil then do o over self~monitors
+    if o~base=2 then iterate                  /* compares with other messages than those of the machine */
+    fits=.false; do n over o~ids; if n=0 | n=id | n//256=0 & n%256=id%256 then fits=.true; end
+    if \fits then iterate
+    select case o~type
+      when 0 then do; self~set("EXCID",id); self~set("EXCAT",i~address); self~set("PC",o~place); return; end
+      when 1 then iterate                     /* SKP */
+      otherwise do; f~hint=("The monitor" o~name "hands it to the caller of the program (RSG)."  f~hint)~strip; leave; end
+    end
+  end
+  raise syntax 93.900 array(f)
+::method exceptionOf private               /* the refusal of this emulator -> the exception of the machine */
+  use arg code
+  names="SPACE UNMAPPED_ADDRESS POINTER_ALIGNMENT BOUNDARY_ALIGNMENT OUTSIDE_ARRAY OUTSIDE_STRING CONVERSION DECIMAL_DATA LENGTH_CONFORMANCE SIZE DIVIDE_BY_ZERO POINTER_NOT_SET POINTER_TYPE RETURN_POINT SCALAR_VALUE"
+  k=wordpos(code,names); if k=0 then return .nil
+  return word("0601 0601 0602 0602 0603 0603 0C01 0C02 0C08 0C0A 0C0B 2401 2402 2C02 3203",k)~x2d
+::method monitors private
+  a=.array~new; do o over self~objects; if o~kind=7 then a~append(o); end
+  return a
+::method op_cpynv; use arg a,i; self~result(a[1],self~number(a[2]),i)
+::method op_addn; use arg a,i; self~result(a[1],self~number(a[2])+self~number(a[3]),i)
+::method op_subn; use arg a,i; self~result(a[1],self~number(a[2])-self~number(a[3]),i)
+::method op_mult; use arg a,i; self~result(a[1],self~number(a[2])*self~number(a[3]),i)
+::method divisor private
+  use arg x
+  v=self~number(x); if v=0 then call fault "DIVIDE_BY_ZERO","divides by 0","The machine sends MCH1211."
+  return v
+::method op_div; use arg a,i; v=self~number(a[2]); self~result(a[1],v/self~divisor(a[3]),i)
+::method op_rem                            /* the sign is that of the dividend; the quotient is whole */
+  use arg a,i
+  v=self~number(a[2]); w=self~divisor(a[3]); self~result(a[1],v//w,i)
+::method op_neg; use arg a,i; self~result(a[1],-self~number(a[2]),i)
+::method op_extrmag; use arg a,i; self~result(a[1],abs(self~number(a[2])),i)
+::method op_scale
+  use arg a,i
+  k=self~number(a[3]); x=a[2]; v=self~number(x)      /* a shift of digits, in a field that is like the source */
+  if x[1]=="I" then do; type=0; len=2; digits=0; frac=0; what="BIN(2)"; end
+  else do; o=x[2]; type=o~type; len=o~length; digits=o~digits; frac=o~fraction; what=o~typeText; end
+  if type=0 | type=10 then do
+    most=8*len-1-(type=0)
+    if abs(k)>most then call fault "SCALAR_VALUE","scales" what "by 2 to the power" k", outside -"most "to" most,"The machine sends MCH5003. A binary number is scaled by powers of 2, a decimal one by powers of 10."
+    if k>=0 then v=v*2**k
+    else do
+      if v<0 then if v//(2**(-k))\=0 then call fault "NOT_MODELLED","scales the negative binary number" v "to the right, and bits are lost","IBM's text does not say which way that rounds."
+      v=v%(2**(-k))
+    end
+    low=0; high=256**len-1; if type=0 then do; low=-(256**len%2); high=256**len%2-1; end
+    if v<low | v>high then call tooBig v,"the field of the source," what
+  end
+  else do
+    if abs(k)>31 then call fault "SCALAR_VALUE","scales by 10 to the power" k", outside -31 to 31","The machine sends MCH5003."
+    d=abs(v)*10**frac; sign=(v<0)
+    if k>=0 then d=d*10**k; else d=d%(10**(-k))
+    if d>=10**digits then call tooBig word("- +",2-sign)~strip("B","+")||(d/10**frac),"the field of the source," what
+    v=d/10**frac; if sign then v=-v
+  end
+  self~result(a[1],v,i)
+::method op_cmpnv; use arg a,i; v=self~number(a[1]); w=self~number(a[2]); self~conditions(i,1*(v>w)+2*(v<w)+4*(v=w))
+::method op_cpybla
+  use arg a
+  p=self~place(a[1]); b=self~bytes(a[2]); n=min(p[2],b[1]~length)
+  self~put_(p[1],b[1]~left(n),b[2]~left(n))
+::method pad private
+  use arg x
+  if x[1]=="I" then return d2c((x[2]+8192)//256)
+  return self~needed(x)~left(1)
+::method op_cpyblap
+  use arg a
+  p=self~place(a[1]); b=self~bytes(a[2]); self~put_(p[1],b[1]~left(p[2],self~pad(a[3])),b[2]~left(p[2],"1"))
+::method op_cpybrep
+  use arg a
+  p=self~place(a[1]); b=self~needed(a[2]); self~put_(p[1],b~copies(p[2]%b~length+1)~left(p[2]))
+::method compare private
+  use arg x,y,i
+  self~conditions(i,1*(x>>y)+2*(x<<y)+4*(x==y))
+::method op_cmpbla; use arg a,i; x=self~needed(a[1]); y=self~needed(a[2]); n=min(x~length,y~length); self~compare(x~left(n),y~left(n),i)
+::method op_cmpblap; use arg a,i; x=self~needed(a[1]); y=self~needed(a[2]); n=max(x~length,y~length); z=self~pad(a[3]); self~compare(x~left(n,z),y~left(n,z),i)
+::method op_cat; use arg a; p=self~place(a[1]); x=self~bytes(a[2]); y=self~bytes(a[3]); self~put_(p[1],(x[1]y[1])~left(p[2],"40"x),(x[2]y[2])~left(p[2],"1"))
+::method op_scan; use arg a,i; x=self~needed(a[2]); y=self~needed(a[3]); self~result(a[1],x~pos(y),i)
+::method op_verify; use arg a,i; x=self~needed(a[2]); y=self~needed(a[3]); self~result(a[1],x~verify(y),i)
+::method op_exchby
+  use arg a
+  p=self~place(a[1]); q=self~place(a[2]); x=self~bytes(a[1]); y=self~bytes(a[2])
+  if p[2]\=q[2] then call fault "BAD_OPERAND","exchanges" p[2] "with" q[2] "bytes: both must have the same length"
+  self~put_(p[1],y[1],y[2]); self~put_(q[1],x[1],x[2])
+::method logic private
+  use arg how,a,i
+  x=self~needed(a[2]); y=x; if a~items>2 then y=self~needed(a[3])
+  n=max(x~length,y~length); x=x~left(n,"00"x); y=y~left(n,"00"x)
+  select case how
+    when "AND" then z=bitand(x,y)
+    when "OR" then z=bitor(x,y)
+    when "XOR" then z=bitxor(x,y)
+    otherwise z=bitxor(x,copies("FF"x,n))
+  end
+  p=self~place(a[1]); z=z~left(p[2],"00"x); self~put_(p[1],z); self~conditions(i,4*(z~verify("00"x)=0))
+::method op_and; use arg a,i; self~logic("AND",a,i)
+::method op_or; use arg a,i; self~logic("OR",a,i)
+::method op_xor; use arg a,i; self~logic("XOR",a,i)
+::method op_not; use arg a,i; self~logic("NOT",a,i)
+::method op_cvthc
+  use arg a
+  p=self~place(a[1]); d=c2x(self~needed(a[2]))
+  if d~length>p[2] then call fault "LENGTH_CONFORMANCE","writes" d~length "digits into" p[2] "bytes","The machine sends MCH1208. The receiver needs twice the length of the source; where it is longer, zeros follow."
+  self~put_(p[1],toEbcdic(d~left(p[2],"0")))
+::method op_cvtch
+  use arg a
+  p=self~place(a[1]); d=self~needed(a[2])
+  if d~length>2*p[2] then call fault "LENGTH_CONFORMANCE","takes" d~length "digits for" p[2] "bytes","The machine sends MCH1208. The source may have twice the length of the receiver; where it is shorter, zeros follow."
+  d=fromEbcdic(d~left(2*p[2],"F0"x))
+  if d~verify("0123456789ABCDEF")>0 then call fault "CONVERSION","'"d"' has something in it that is no hexadecimal digit","The machine sends MCH1201 or a conversion exception."
+  self~put_(p[1],x2c(d))
+::method described private                 /* 7 bytes -> an object of that type */
+  use arg x
+  d=self~needed(x); if d~length\=7 then call fault "BAD_OPERAND","needs 7 bytes that describe a scalar"
+  t=c2d(d~left(1)); n=c2d(d~substr(2,2))
+  o=.MiObject~plain(t,n)
+  if o==.nil then call fault "BAD_OPERAND","X'"c2x(d)"' describes no number that is modelled"
+  return o
+::method op_cvtnc
+  use arg a,i
+  o=self~described(a[3]); p=self~place(a[1]); d=o~coded(self~number(a[2]),0)
+  if d~length>p[2] then call fault "SCALAR_VALUE","makes" d~length "bytes for a receiver of" p[2],"The machine sends MCH5003."
+  self~put_(p[1],d)
+::method op_cvtcn
+  use arg a,i
+  o=self~described(a[3]); d=self~needed(a[2]); if d~length<o~length then call fault "SCALAR_VALUE","takes" d~length "bytes for a number of" o~length,"The machine sends MCH5003."
+  d=d~left(o~length); if o~type=2 then if d~right(1)=="40"x then d=d~left(d~length-1)"F0"x      /* a blank at the end of a zoned number: + and 0 */
+  v=o~decoded(d); if v=="" then call fault "DECIMAL_DATA","X'"c2x(d)"' is no" o~typeText "number","The machine sends MCH1202."
+  self~result(a[1],v,i)
+::method op_setspp; use arg a; to=self~place(a[2],"something with an address")[1]; self~putPointer(self~place(a[1])[1],1,to)
+::method moved private
+  use arg a,sign
+  p=self~pointer(self~place(a[2])[1],1,a[2][2]~name); self~putPointer(self~place(a[1])[1],1,p+sign*self~number(a[3]))
+::method op_addspp; use arg a; self~moved(a,1)
+::method op_subspp; use arg a; self~moved(a,-1)
+::method op_cpybwp                         /* whole 16s that lie alike keep their tags */
+  expose tags
+  use arg a
+  p=self~place(a[1])
+  if a[2]==.nil then do                       /* no source: the receiver is a pointer that is not set */
+    if p[1]//16\=0 | p[2]<16 then call fault "BAD_OPERAND","CPYBWP with * needs a pointer as its receiver"
+    self~put_(p[1],copies("00"x,16),copies("0",16)); return
+  end
+  q=self~place(a[2]); n=min(p[2],q[2]); d=self~memory~read(q[1],n); k=self~memory~known; was=.array~new
+  if p[1]//16\=q[1]//16 then call fault "BOUNDARY_ALIGNMENT","copies with pointers between places that do not lie alike in their 16 bytes:" self~machine~where(q[1]) "and" self~machine~where(p[1]),"The machine sends MCH0602. CPYBLA copies bytes wherever they lie, without pointers."
+  do x=q[1]+(-q[1])//16+16*(q[1]//16>0) to q[1]+n-16 by 16; t=self~tagAt(x); if t\=0 then was~append(.array~of(p[1]+x-q[1],t)); end
+  self~put_(p[1],d,k)
+  do w over was; tags~write(w[1]%16,d2c(w[2])); end
+::method op_setip; use arg a; self~putPointer(self~place(a[1])[1],2,self~target(a[2]))
+::method op_b; use arg a; self~set("PC",self~target(a[1]))
+::method op_calli
+  use arg a,i
+  if a[2]\==.nil then call fault "NOT_MODELLED","passes arguments to a routine inside the program"
+  to=self~target(a[1]); self~putPointer(self~place(a[3])[1],2,i~address+i~length); self~set("PC",to)
+::method op_end                            /* what PEND makes: reached, it returns like RTX * */
+  self~set("PC",self~environment~returnAddress)
+::method op_rtx
+  use arg a
+  if a[1]\==.nil then do; v=self~number(a[1]); if v\=0 then call fault "RETURN_POINT","returns to point" v "of a return list, and the caller gave none","The machine sends MCH4402. RTX * returns to the instruction after the call."; end
+  self~set("PC",self~environment~returnAddress)
+
+/* ---------- one object of the table ---------- */
+::class MiObject public
+::constant module_version "0.1-dev10"
+::constant module_lastChanged "2026-12-24"
+::attribute number get
+::attribute kind get
+::attribute type get
+::attribute length get
+::attribute digits get
+::attribute fraction get
+::attribute based get
+::attribute base get
+::attribute place get
+::attribute elements get
+::attribute each get
+::attribute first get
+::attribute name get
+::attribute ids get                        /* of an exception monitor: the numbers it takes */
+::method init
+  expose number kind type length digits fraction based base place elements each first name ids
+  use arg number,r
+  ids=.array~new; if c2d(r~left(1))=7 then do; raw=r~substr(3,2)r~substr(21,8); do j=1 to min(5,c2d(r~substr(17,4))); ids~append(c2d(raw~substr(2*j-1,2))); end; end
+  f=c2d(r~left(1)); kind=f; type=c2d(r~subchar(2)); length=c2d(r~substr(3,2)); digits=c2d(r~subchar(5)); fraction=c2d(r~subchar(6)); based=c2d(r~subchar(7))
+  base=c2d(r~substr(9,2)); place=c2d(r~substr(13,4),4); elements=c2d(r~substr(17,4)); each=c2d(r~substr(21,4)); first=c2d(r~substr(25,4),4); name=r~substr(33)~strip("T")~strip("T","00"x)
+::method plain class                       /* a scalar without a place, from type and length word */
+  use arg type,n
+  if wordpos(type,"0 10")>0 then do; if n\=2 & n\=4 then return .nil; size=n; d=0; f=0; end
+  else if wordpos(type,"2 3")>0 then do
+    d=n//256; f=n%256; if d<1 | d>31 | f>d then return .nil
+    size=d; if type=3 then size=d%2+1
+  end
+  else return .nil
+  return self~new(0,d2c(1)d2c(type)d2c(size,2)d2c(d)d2c(f)copies("00"x,26)"$")
+::method typeText
+  expose kind type length digits fraction
+  if kind=2 then return word("PTR SPCPTR INSPTR",type+1)
+  select case type
+    when 0 then return "BIN("length")"
+    when 10 then return "BIN("length")_UNSGND"~translate(" ","_")
+    when 2 then return "ZND("digits","fraction")"
+    when 3 then return "PKD("digits","fraction")"
+    otherwise return "CHAR("length")"
+  end
+::method decoded                           /* bytes -> number, or "" when they are none */
+  expose type length digits fraction
+  use arg d
+  if type=0 then return c2d(d,length)
+  if type=10 then return c2d(d)
+  h=c2x(d)
+  if type=3 then do; s=h~right(1); n=h~left(h~length-1); if digits//2=0 then if n~left(1)\=="0" then return ""; end
+  else do
+    s=h~substr(h~length-1,1); n=""
+    do i=1 to digits; n=n||h~substr(2*i,1); if i<digits then if h~substr(2*i-1,1)\=="F" then return ""; end
+  end
+  if n~verify("0123456789")>0 | s~datatype("W") then return ""
+  v=(n/10**fraction)+0
+  if s=="D" | s=="B" then v=-v
+  return v+0
+::method coded                             /* number -> bytes, or a refusal when the front does not fit */
+  expose type length digits fraction
+  use arg v,round
+  sign=(v<0); v=abs(v)*10**fraction
+  if round then v=v+.5
+  v=v%1
+  if type=0 | type=10 then do
+    if sign then v=-v; low=0; if type=0 then low=-(256**length%2); high=256**length-1; if type=0 then high=256**length%2-1
+    if v<low | v>high then call tooBig v,self~typeText
+    return d2c(v,length)
+  end
+  if v~length>digits then do; if sign then call tooBig "-"shown(v,fraction),self~typeText; else call tooBig shown(v,fraction),self~typeText; end
+  if v=0 then sign=0
+  v=v~right(digits,"0"); s="F"; if sign then s="D"
+  if type=3 then return x2c((v||s)~right(2*length,"0"))
+  h=""; do i=1 to digits; if i<digits then h=h"F"; else h=h||s; h=h||v~subchar(i); end
+  return x2c(h)
+::routine mch private                     /* 0C02 -> 1202: each byte in decimal */
+  use arg n
+  return right(n%256,2,"0")right(n//256,2,"0")
+::routine shown private
+  use arg v,f
+  return v/10**f
+::routine tooBig private
+  use arg v,t
+  call fault "SIZE",v "does not fit into" t": digits at the front would be lost","The machine sends MCH1210. Give the receiver more digits before the point."
+::routine strip2 private
+  use arg t
+  return t~strip("L",",")~strip
+::routine condWord private                /* the word for a group, as this instruction calls it */
+  use arg g,f
+  n=g; if g>8 then n=word("1 2 4 7",wordpos(g,"9 10 12 15"))
+  k=wordpos(n,"1 2 4 7"); s=f~sizes
+  a=word("HI LO EQ UNOR",k); b=word("POS NEG ZER NAN",k); if s~hasItem(b) then a=b
+  if g>8 then a="N"a
+  return a
+::routine toEbcdic public
+  use arg t
+  return t~translate("405A7F7B5B6C507D4D5D5C4E6B604B61F0F1F2F3F4F5F6F7F8F97A5E4C7E6E6F7CC1C2C3C4C5C6C7C8C9D1D2D3D4D5D6D7D8D9E2E3E4E5E6E7E8E9BAE0BBB06D79818283848586878889919293949596979899A2A3A4A5A6A7A8A9C04FD0A1"x,xrange("20"x,"7E"x))
+::routine fromEbcdic public                /* what is no letter, digit or sign becomes a dot */
+  use arg t
+  all=xrange("00"x,"FF"x); to=copies(".",256)~overlay(" ",65)
+  signs="405A7F7B5B6C507D4D5D5C4E6B604B61F0F1F2F3F4F5F6F7F8F97A5E4C7E6E6F7CC1C2C3C4C5C6C7C8C9D1D2D3D4D5D6D7D8D9E2E3E4E5E6E7E8E9BAE0BBB06D79818283848586878889919293949596979899A2A3A4A5A6A7A8A9C04FD0A1"x
+  do i=1 to 95; to=to~overlay(d2c(31+i),c2d(signs~subchar(i))+1); end
+  return t~translate(to,all)
+
+/* ---------- the job around the program: it calls it with its own variables ---------- */
+::class MiJob public subclass AsmEnvironment
+::constant module_version "0.1-dev10"
+::constant module_lastChanged "2026-12-24"
+::constant pointers 327680                 /* 50000: the pointers to the arguments */
+::constant arguments 393216                /* 60000: and the arguments, 4096 bytes each */
+::method init
+  use arg input=""
+  self~init:super("the job that calls the program",0,x2d("7FFF0000"),input)
+::method exitAdvice
+  return "RTX *"
+::method prepare
+  use arg program
+  cpu=self~cpu; m=self~memory; cpu~machine~memoryNamed("TAG")~map(0,65536,"rw","the tags of pointers")
+  cpu~reset(program~entry,0,self~returnAddress)
+  k=0
+  do s over program~segments; if s~name=="the parameters" then k=s~size%16; end
+  do i=0 to k-1; cpu~putFirst(self~pointers+16*i,1,self~arguments+4096*i); end
+  do x over program~functions; cpu~putFirst(x[2],x[3],m~loadRaw(x[2]+8,8)~left(8)~c2d); end       /* INIT of pointers */
+
+/* ---------- the compiler: the source of QPRCRTPG ---------- */
+::class MiAssembler public
+::constant module_version "0.1-dev10"
+::constant module_lastChanged "2026-12-24"
+::constant static 262144                   /* 40000 */
+::constant constants 196608                /* 30000 */
+::method init
+  expose cpu set
+  use arg cpu
+  set=cpu~instructionSet
+::method assemble
+  expose monitors written table byName stream program line place labels waiting arguments fixed pointers final here laterBased entryAt
+  use arg text
+  if text~isA(.array) then lines=text
+  else lines=text~changestr("0D"x,"")~makearray
+  program=.AsmProgram~new; program~source=lines; line=0
+  signal on syntax name refused
+  statements=self~statements(lines)
+  table=.array~new; byName=.directory~new; place=self~static; labels=.array~new; waiting=.array~new; arguments=0; pointers=.array~new; laterBased=.array~new; entryAt=.nil
+  fixed=.array~new; code=.array~new; ended=.false; monitors=.array~new
+  do s over statements
+    line=s[1]; t=s[2]
+    if ended then call fault "BAD_DIRECTIVE","something stands after PEND"
+    do while self~labelOf(t)\==""              /* a label belongs to the next instruction */
+      n=self~labelOf(t); t=t~substr(t~pos(":")+1)~strip; o=self~add(n,4); labels~append(o)
+    end
+    if t=="" then iterate
+    parse upper var t w rest
+    w=w~translate(" ","(")~word(1)
+    select
+      when w="DCL" then do; if labels~items>0 then call fault "BAD_LABEL","the label" labels[1]~name "stands before a declaration"; self~declare(t~subword(2)); end
+      when w="ENTRY" then self~entry(t~subword(2))
+      when w="PEND" then do; ended=.true; written=code~items; code~append(.array~of(line,"END",labels,entryAt,.true)); labels=.array~new; entryAt=.nil; end
+      when w="TITLE" | w="RESET" | w="BRK" | w="SPACE" | w="EJECT" then nop
+      otherwise do; code~append(.array~of(line,t,labels,entryAt)); labels=.array~new; if entryAt\==.nil then entryAt=.nil; end
+    end
+  end
+  line=lines~items
+  if \ended then call fault "BAD_DIRECTIVE","the program does not end with PEND;","The last statement of an MI program is PEND."
+  if written=0 then call fault "NO_CODE","there is no instruction in this program"
+  do l over laterBased; line=l[1]; l[2]~base=self~find(l[3])~number; if self~find(l[3])~kind\=2 then call fault "BAD_OPERAND",l[2]~name "is based on" l[3]", which is no pointer"; end
+  /* two rounds: the second knows every place */
+  do round=1 to 2
+    final=(round=2); here=.MiCpu~stream+4; stream=.mutablebuffer~new; called=.false
+    do c over code
+      line=c[1]; do o over c[3]; o~place=here; end; if c[4]\==.nil then c[4]~place=here
+      /* the mark of an instruction that control can reach from elsewhere: a label, an entry, the way back from CALLI */
+      marked=(c[3]~items>0)|(c[4]\==.nil)|called; called=(c[2]~word(1)~translate(" ","(")~word(1)~upper=="CALLI")
+      if c~items=5 then b=d2c(608+8192*marked,2); else b=self~instruction(c[2],marked)
+      if final then do
+        x=.AsmLine~new(line,lines[line]); x~address=here; x~length=b~length; x~bytes=b; x~isCode=.true; x~group="code/rx"; if c[3]~items>0 then x~label=c[3][1]~name
+        program~listing~append(x); program~mark(here,line); do o over c[3]; program~symbols[o~name]=here; program~spaces[o~name]=""; end
+      end
+      stream~append(b); here=here+b~length
+    end
+  end
+  do m over monitors; line=m[1]; o=self~find(m[3]); if o~kind\=4 then call fault "BAD_OPERAND","the monitor" m[2]~name "branches to" m[3]", which is no label"; m[2]~place=o~place; end
+  line=0; e=.nil
+  do o over table; if o~kind=5 & o~type=1 then if e==.nil then e=o; end
+  if e==.nil then do; program~entry=.MiCpu~stream+4; program~entryName="the first instruction"; f=.AsmFault~new("NO_ENTRY","there is no ENTRY statement with EXT; the program begins at its first instruction"); program~notes~append(f); end
+  else do; program~entry=e~place; program~entryName=e~name; end
+  t=stream~string
+  program~segments~append(.AsmSegment~new(.MiCpu~stream,t~length+4,"rx","the instruction stream",d2c(t~length+4,4)t,copies("1",t~length+4),""))
+  t=copies("00"x,.MiCpu~record); do o over table; t=t||o~coded; end; t=t||copies("00"x,.MiCpu~record)
+  program~segments~append(.AsmSegment~new(.MiCpu~table,t~length,"r","the object table",t,copies("1",t~length),""))
+  self~storage(self~constants,"r","the constants",.true)
+  self~storage(self~static,"rw","the storage of the program",.false)
+  if arguments>0 then do
+    program~segments~append(.AsmSegment~new(.MiJob~pointers,16*arguments,"rw","the parameters",copies("00"x,16*arguments),copies("0",16*arguments),""))
+    do k=1 to arguments
+      size=0; do o over table; if o~kind=1 & o~based=1 then if table[o~base]~place=.MiJob~pointers+16*(k-1) & table[o~base]~based=0 then size=max(size,o~place+max(1,o~elements)*max(o~each,o~length)); end
+      if size>4096 then call fault "DOES_NOT_FIT","an argument of" size "bytes; 4096 are the most here"
+      if size>0 then program~segments~append(.AsmSegment~new(.MiJob~arguments+4096*(k-1),size,"rw","argument" k,copies("00"x,size),copies("0",size),""))
+    end
+  end
+  do o over table
+    if o~kind>3 | o~based>0 & o~kind\=1 then iterate
+    if o~based=0 then a=o~place
+    else if o~based=1 then do; if o~place\=0 then iterate; b=table[o~base]; if b~based\=0 | b~place<.MiJob~pointers then iterate; a=.MiJob~arguments+256*(b~place-.MiJob~pointers); end
+    else iterate
+    if o~name~left(1)\=="$" then do; program~symbols[o~name]=a; program~spaces[o~name]=""; end
+  end
+  do p over pointers; program~functions~append(.array~of("INIT" p[1]~name,p[1]~place,p[2])); end
+  return program
+refused:
+  f=faultFrom(condition("O"))
+  if f~line=0 then f~line=line
+  if line>0 then f~source=lines[line]~strip
+  raise syntax 93.900 array(f)
+::method storage private                   /* what has a fixed place, with its first values */
+  expose fixed program pointers table place
+  use arg from,perm,name,constant
+  top=from; do o over table; if o~based=0 & (o~kind=1 | o~kind=2 | o~kind=3) & (o~kind=3)=constant & o~place>=from & o~place<from+65536 then top=max(top,o~place+max(o~length,o~elements*o~each)); end
+  if top=from then return
+  if top-from>65536 then call fault "DOES_NOT_FIT","the program needs" top-from "bytes of storage; 65536 are the most here"
+  top=top+(-(top-from))//16+16*((top-from)//16>0)
+  d=.mutablebuffer~new(copies("00"x,top-from)); k=.mutablebuffer~new(copies("0",top-from))
+  do x over fixed
+    if x[1]<from | x[1]>=from+65536 then iterate
+    d~overlay(x[2],x[1]-from+1); k~overlay(copies("1",x[2]~length),x[1]-from+1)
+  end
+  do p over pointers; if p[1]~place>=from & p[1]~place<from+65536 then do; d~overlay(copies("00"x,8)d2c(self~addressOf(p[1],p[3]),8),p[1]~place-from+1); k~overlay(copies("1",16),p[1]~place-from+1); end; end
+  program~segments~append(.AsmSegment~new(from,top-from,perm,name,d~string,k~string,""))
+::method addressOf private
+  expose line
+  use arg p,name
+  o=self~find(name)
+  if p~type=2 then do; if o~kind\=4 then call fault "BAD_OPERAND",name "is no label"; return o~place; end
+  if o~based\=0 | o~kind>3 then call fault "BAD_OPERAND",name "has no fixed place, so" p~name "cannot start with its address"
+  return o~place
+/* ---- text ---- */
+::method statements private                /* array of (line, text without comments) */
+  use arg lines
+  out=.array~new; t=.mutablebuffer~new; quote=""; comment=.false; first=0; n=0
+  do l over lines
+    n=n+1; i=1; l=l~translate(" ","09"x)
+    do while i<=l~length
+      c=l~subchar(i); two=l~substr(i,2)
+      if comment then do; if two=="*/" then do; comment=.false; i=i+1; t~append(" "); end; i=i+1; iterate; end
+      if quote\=="" then do; t~append(c); if c==quote then quote=""; i=i+1; iterate; end
+      if two=="/*" then do; comment=.true; opened=n; i=i+2; iterate; end
+      if c=="'" | c=='"' then quote=c
+      if c==";" then do; if t~string\="" then out~append(.array~of(first,t~string~strip)); t=.mutablebuffer~new; first=0; end
+      else do; t~append(c); if first=0 & c\=" " then first=n; end
+      i=i+1
+    end
+    if quote\=="" then do; f=.AsmFault~new("BAD_OPERAND","a quote is not closed"); f~line=n; raise syntax 93.900 array(f); end
+    t~append(" ")
+  end
+  if comment then do; f=.AsmFault~new("BAD_DIRECTIVE","a comment is not closed"); f~line=opened; raise syntax 93.900 array(f); end
+  if t~string\="" then do; f=.AsmFault~new("BAD_DIRECTIVE","the last statement has no ; at its end"); f~line=first; raise syntax 93.900 array(f); end
+  return out
+::method labelOf private
+  use arg t
+  p=t~pos(":"); if p<2 then return ""
+  n=t~left(p-1)~strip; if n~pos("'")>0 | n~pos('"')>0 | n~words\=1 | n~pos("(")>0 then return ""
+  self~checkName(n)
+  return n
+::method checkName private
+  use arg n
+  if n=="" | n~length>48 | n~verify("/,;():<+'%""","M")>0 | n~words\=1 | pos(n~left(1),"0123456789-")>0 then call fault "BAD_LABEL","'"n"' cannot be a name","A name has 1 to 48 characters, does not begin with a digit or a hyphen, and has none of / , ; ( ) : < + ' % in it."
+::method pieces private                    /* a, b(c,d), e -> parts at commas outside brackets and quotes; also at blanks when asked */
+  use arg t,atBlanks=.false
+  out=.array~new; depth=0; q=""; from=1
+  do i=1 to t~length
+    c=t~subchar(i)
+    if q\=="" then do; if c==q then q=""; iterate; end
+    if c=="'" | c=='"' then q=c
+    if c="(" then depth=depth+1; if c=")" then depth=depth-1
+    if depth<0 then leave
+    if depth=0 then if \atBlanks & c=="," | atBlanks & c==" " then do; out~append(t~substr(from,i-from)~strip); from=i+1; end
+  end
+  if depth\=0 then call fault "BAD_OPERAND","brackets do not match in '"t"'"
+  out~append(t~substr(from)~strip)
+  return out
+/* ---- declarations ---- */
+::method add private
+  expose table byName line
+  use arg name,kind
+  if name\=="" & name\=="*" then do
+    self~checkName(name)
+    if byName[name]\==.nil then call fault "LABEL_TWICE",name "is already declared on line" byName[name]~line
+  end
+  o=.MiDeclared~new; o~number=table~items+1; o~kind=kind; o~name=name; o~line=line; table~append(o)
+  if name\=="" & name\=="*" then byName[name]=o
+  return o
+::method find private
+  expose byName
+  use arg name
+  if byName[name]\==.nil then return byName[name]
+  h=""; do n over byName~allIndexes; if n~caselessEquals(name) then h="There is" n": upper and lower case are different."; end
+  call fault "UNDEFINED_LABEL",name "is not declared",h
+::method settle private                    /* a place in the storage of the program */
+  expose place
+  use arg size,boundary
+  place=place+(-place)//boundary+boundary*(place//boundary>0); a=place; place=place+size
+  return a
+::method declare private
+  expose arguments pointers laterBased fixed table byName line
+  use arg t
+  parse var t what rest
+  what=what~upper; rest=rest~strip
+  /* NAME, NAME (dimension), or NAME(dimension) */
+  p=1; do while p<=rest~length; c=rest~subchar(p); if c==" " | c=="(" then leave; p=p+1; end
+  name=rest~left(p-1); rest=rest~substr(p)~strip; dimension=""
+  if what="DD" | wordpos(what,"SPCPTR INSPTR PTR")>0 then if rest~left(1)="(" then do; parse var rest "(" dimension ")" rest; end
+  if what="EXCM" then do; self~monitor(name,rest); return; end
+  kind=wordpos(what,"DD SPCPTR INSPTR PTR CON OL")
+  if kind=0 then call fault "NOT_MODELLED","declares" what,"Modelled: DD, SPCPTR, INSPTR, PTR, CON, OL, EXCM."
+  if name=="" then call fault "BAD_DIRECTIVE","DCL" what "needs a name"
+  if what="OL" then do; self~list(name,rest); return; end
+  if name=="*" then name="$"table~items+1
+  o=self~add(name,word("1 2 2 2 3",kind)); o~type=0; o~length=2; typed=.false; unsigned=.false; init=.nil; base=""; over=""; pos=1; own=.false; parm=.false; boundary=1; step=0
+  if o~kind=2 then do; o~type=wordpos(what,"SPCPTR INSPTR"); o~length=16; boundary=16; typed=.true; end
+  o~elements=1; o~first=1
+  if dimension\="" then do
+    parse var dimension lo ":" hi; if hi="" then do; hi=lo; lo=1; end
+    if \lo~datatype("W") | \hi~datatype("W") then call fault "BAD_DIRECTIVE","'"dimension"' is not a size of an array"
+    if hi<lo then call fault "BAD_DIRECTIVE","'"dimension"' is not a size of an array"
+    o~first=lo+0; o~elements=hi-lo+1
+  end
+  i=0
+  do a over self~joined(rest)
+    parse var a k "(" v; k=k~strip~upper; v=v~strip; has=(a~pos("(")>0); if has then v=v~left(v~length-1)~strip
+    select
+      when wordpos(k,"BIN PKD ZND CHAR FLT")>0 & o~kind\=2 then do
+        typed=.true; self~typed(o,k,v,has)
+      end
+      when k="UNSGND" then unsigned=.true
+      when k="INIT" then init=v
+      when k="BAS" then base=v
+      when k="DEF" then over=v
+      when k="POS" then do; if \v~datatype("W") then call fault "BAD_DIRECTIVE","POS needs a number"; pos=v; end
+      when k="AEO" then do; if \v~datatype("W") then call fault "BAD_DIRECTIVE","AEO needs a number"; step=v; end
+      when k="BDRY" then do; if wordpos(v,"1 2 4 8 16")=0 then call fault "BAD_DIRECTIVE","BDRY can be 1, 2, 4, 8 or 16"; boundary=max(boundary,v); end
+      when k="PARM" & o~kind=2 then parm=.true
+      when wordpos(k,"AUTO STAT DIR INT")>0 then own=.true
+      when wordpos(k,"BASPCO EXT PARM")>0 then call fault "NOT_MODELLED","declares" name "with" k
+      otherwise call fault "BAD_DIRECTIVE","'"a"' is not known in a declaration"
+    end
+  end
+  if unsigned then do; if o~type\=0 | o~kind=2 then call fault "BAD_DIRECTIVE","only BIN can be UNSGND"; o~type=10; end
+  o~each=max(step,o~length)
+  size=o~elements*o~each
+  select
+    when o~kind=3 then do; o~place=self~constantPlace(o~length); if init==.nil then call fault "BAD_DIRECTIVE","the constant" name "needs INIT"; end
+    when parm then do; o~place=-1; o~based=0; o~waits=.true; end
+    when over\=="" then do
+      d=byName[over]; if d==.nil then call fault "UNDEFINED_LABEL",name "lies over" over", which is not declared yet"
+      if d~kind>2 then call fault "BAD_OPERAND",name "lies over" over", which has no storage"
+      if pos<1 | pos-1+size>d~elements*d~each then call fault "OUTSIDE_STRING",name "needs" size "bytes from place" pos "of" over", which has" d~elements*d~each
+      o~place=d~place+pos-1; o~based=d~based; o~base=d~base; if d~late\==.nil then do; o~late=d~late; laterBased~append(.array~of(line,o,d~late)); end
+    end
+    when base=="*" then do; o~based=2; o~place=pos-1; end
+    when base\=="" then do; o~based=1; o~place=pos-1; o~late=base; laterBased~append(.array~of(line,o,base)); end
+    otherwise o~place=self~settle(size,boundary)
+  end
+  if init\==.nil then do
+    if o~based\=0 | parm then call fault "BAD_DIRECTIVE",name "has no storage of its own that could be filled by INIT"
+    if o~kind=2 then do; if o~type=0 then call fault "BAD_DIRECTIVE","INIT needs SPCPTR or INSPTR"; pointers~append(.array~of(o,o~type,init)); end
+    else do
+      n=0
+      do v over self~pieces(init)
+        n=n+1; if n>o~elements then call fault "BAD_DIRECTIVE","INIT gives more values than" name "has elements"
+        if v~left(1)="*" then call fault "NOT_MODELLED","repeats values in INIT"
+        fixed~append(.array~of(o~place+(n-1)*o~each,self~value(o,v)))
+      end
+    end
+  end
+::method monitor private                   /* an exception monitor: number, branch point, what to do */
+  expose monitors line
+  use arg name,rest
+  ids=.array~new; to=""; does=0; cv=0
+  do a over self~joined(rest)
+    parse var a k "(" v; k=k~strip~upper; v=v~strip; if a~pos("(")>0 then v=v~left(v~length-1)~strip
+    select
+      when k="EXCID" then do
+        do v over self~pieces(v)
+          x=self~literal(v); if x==.nil then x=.array~of("","")
+          if x[1]\=="N" | x[3]\=="BIN" then call fault "BAD_DIRECTIVE","EXCID needs a number, not '"v"'","MCH1202 is written H'0C02': each half in hexadecimal."
+          id=x[2]; if id<0 | id>65535 then call fault "BAD_DIRECTIVE","EXCID has 2 bytes, and" v "does not fit"
+          ids~append(id)
+        end
+        if ids~items>5 then call fault "DOES_NOT_FIT","a monitor with" ids~items "numbers; 5 are the most here"
+      end
+      when k="BP" then to=v
+      when k="CV" then do; x=self~literal(v); if x==.nil then x=.array~of("",""); if x[1]\=="C" then call fault "BAD_DIRECTIVE","CV needs a string, not" v
+        /* the machine's own exceptions compare as four bytes of zero, which the system shows as MCH; a longer value never fits */
+        cv=2; if x[2]~length<=4 then if x[2]==toEbcdic("MCH") | x[2]~verify("00"x)=0 then cv=1; end
+      when k="IMD" then does=0
+      when k="SKP" then does=1
+      when k="RSG" then does=2
+      when k="IGN" | k="DFR" then call fault "NOT_MODELLED",k "in an exception monitor","Modelled: IMD, SKP, RSG."
+      when k="INT" | k="EXT" then call fault "NOT_MODELLED","an exception handler that is a routine or a program","Modelled: a branch point, BP(label)."
+      otherwise call fault "BAD_DIRECTIVE","'"a"' is not known in the declaration of a monitor"
+    end
+  end
+  if ids~items=0 then call fault "BAD_DIRECTIVE","the monitor" name "names no exception: EXCID(H'0C02')"
+  if to=="" then call fault "BAD_DIRECTIVE","the monitor" name "names no place to go on: BP(LABEL)"
+  if name=="*" then name="$monitor"monitors~items+1
+  count=ids~items; do while ids~items<5; ids~append(0); end; e=ids[2]*65536+ids[3]; g=ids[4]*65536+ids[5]
+  o=self~add(name,7); o~each=e; o~first=g; o~type=does; o~length=ids[1]; o~elements=count; o~base=cv; monitors~append(.array~of(line,o,to))
+::method joined private                    /* PKD (7,2) and PKD(7,2) are the same */
+  use arg t
+  out=.array~new
+  do x over self~pieces(t,.true)
+    if x=="" then iterate
+    if x~left(1)="(" & out~items>0 then out[out~items]=out[out~items]x
+    else out~append(x)
+  end
+  return out
+::method typed private
+  use arg o,k,v,has
+  v=v~space(0)
+  select case k
+    when "BIN" then do; if \has then v=2; if v\=2 & v\=4 then call fault "BAD_DIRECTIVE","BIN can have 2 or 4 bytes, not" v; o~type=0; o~length=v; end
+    when "FLT" then call fault "NOT_MODELLED","declares floating point","Modelled: BIN, PKD, ZND, CHAR."
+    when "CHAR" then do
+      if \has then v=1; if \v~datatype("W") then call fault "BAD_DIRECTIVE","'"v"' is no length of a string"
+      if v<1 | v>32767 then call fault "BAD_DIRECTIVE","a string has 1 to 32767 bytes, not" v; o~type=4; o~length=v
+    end
+    otherwise do
+      parse var v d "," f; if f="" then f=0
+      if \d~datatype("W") | \f~datatype("W") then call fault "BAD_DIRECTIVE",k"("v") needs digits, and digits behind the point"
+      if d<1 | d>31 | f<0 | f>d then call fault "BAD_DIRECTIVE",k"("v"): 1 to 31 digits, and not more of them behind the point"
+      o~digits=d; o~fraction=f; o~type=2; o~length=d; if k="PKD" then do; o~type=3; o~length=d%2+1; end
+    end
+  end
+::method constantPlace private
+  expose nextConstant
+  use arg n
+  if \var("NEXTCONSTANT") then nextConstant=self~constants
+  a=nextConstant; nextConstant=nextConstant+n
+  return a
+::method list private
+  expose arguments table byName
+  use arg name,rest
+  parse var rest "(" names ")" how
+  o=self~add(name,6); how=how~upper~space
+  parm=(wordpos("PARM",how)>0)
+  if wordpos("ARG",how)>0 then call fault "NOT_MODELLED","the operand list" name "is for calling another program"
+  if \parm then call fault "BAD_DIRECTIVE","the operand list" name "is neither PARM nor ARG"
+  if wordpos("INT",how)>0 then call fault "NOT_MODELLED","the operand list" name "is for a routine inside the program"
+  k=0
+  do n over self~pieces(names)
+    x=byName[n]; if x==.nil then call fault "UNDEFINED_LABEL",n "is not declared; what is in an operand list is declared before it"
+    if x~kind\=2 then call fault "NOT_MODELLED",n "is a parameter that is no space pointer"
+    if \x~waits then call fault "BAD_OPERAND",n "is in the parameter list, and is not declared with PARM"
+    x~place=.MiJob~pointers+16*k; x~waits=.false; k=k+1
+  end
+  if arguments>0 then call fault "BAD_DIRECTIVE","there is more than one list of parameters"
+  arguments=k
+::method entry private
+  expose entryAt
+  use arg t
+  parse var t name rest
+  if name~pos("(")>0 then parse var t name "(" rest
+  up=t~upper; o=self~add(name~strip,5); o~type=(up~wordpos("EXT")>0); o~length=1
+  entryAt=o
+/* ---- values ---- */
+::method value private                     /* text of a constant -> the bytes of that object */
+  use arg o,t
+  x=self~literal(t); if x==.nil then call fault "BAD_OPERAND","'"t"' is no constant"
+  if o~type=4 then do; if x[1]\=="C" then call fault "BAD_OPERAND","'"t"' is a number, and" o~name "is a string"; return x[2]~left(o~length,"40"x); end
+  if x[1]=="C" then do; if x[2]~length\=o~length then call fault "BAD_OPERAND","'"t"' is a string, and" o~name "is a number"; return x[2]; end
+  return .MiObject~new(o~number,o~coded)~coded(x[2],0)
+::method literal private                   /* array: "N" number type digits fraction, or "C" bytes; .nil when it is none */
+  use arg t
+  t=t~strip; u=t~upper
+  if t~datatype("W") & t~verify("+-0123456789")=0 then do
+    if t<-2147483648 | t>4294967295 then call fault "OUT_OF_RANGE","the integer" t "needs more than 4 bytes"
+    return .array~of("N",t+0,"BIN",4,0)
+  end
+  if t~datatype("N") then call fault "BAD_OPERAND",t "is not a constant of MI","A number with a point is written P'"t"' or Z'"t"'."
+  parse var t k "'" v; q="'"; if t~pos("""")>0 & (t~pos("'")=0 | t~pos("""")<t~pos("'")) then do; parse var t k """" v; q=""""; end
+  if t~right(1)\==q | t~length<2 then return .nil
+  v=v~left(v~length-1); k=k~upper~strip; if v=="" then call fault "BAD_OPERAND","the constant" t "is empty"
+  select case k
+    when "","C" then return .array~of("C",toEbcdic(v))
+    when "X" then do; if \v~datatype("X") | v~length//2=1 then call fault "BAD_OPERAND",t "is not pairs of hexadecimal digits"; return .array~of("C",x2c(v)); end
+    when "H" then do; if \v~datatype("X") | v~length>8 then call fault "BAD_OPERAND",t "is no number of up to 4 bytes"; return .array~of("N",x2d(v),"BIN",4,0); end
+    when "P","Z" then do
+      if \v~datatype("N") | v~verify("+-.0123456789")>0 then call fault "BAD_OPERAND",t "is no decimal number"
+      parse value v~strip("L","+")~strip("L","-") with a "." b
+      a=a~strip("L","0")
+      if (a||b)~length>31 then call fault "OUT_OF_RANGE",t "has more than 31 digits"
+      return .array~of("N",v+0,word("PKD ZND",1+(k="Z")),max(1,(a||b)~length),b~length)
+    end
+    when "F","E","XF","XE" then call fault "NOT_MODELLED","the floating-point constant" t
+    otherwise return .nil
+  end
+::method constant private                  /* a constant that the instruction names gets an object of its own */
+  expose byName fixed
+  use arg t,x
+  n="$"t
+  if byName[n]==.nil then do
+    o=self~quiet(n)
+    if x[1]=="C" then do; o~type=4; o~length=x[2]~length; d=x[2]; end
+    else if x[3]=="BIN" then self~typed(o,"BIN",4,.true)
+    else self~typed(o,x[3],x[4]","||x[5],.true)
+    o~each=o~length; o~elements=1; o~place=self~constantPlace(o~length)
+    if x[1]=="N" then do; if x[3]=="BIN" & x[2]>2147483647 then o~type=10; d=.MiObject~new(0,o~coded)~coded(x[2],0); end
+    fixed~append(.array~of(o~place,d))
+  end
+  return byName[n]
+::method quiet private
+  expose table byName line
+  use arg n
+  o=.MiDeclared~new; o~number=table~items+1; o~kind=3; o~name=n~left(48)~strip; o~line=line; o~first=1; table~append(o); byName[n]=o
+  return o
+/* ---- instructions ---- */
+::method instruction private               /* text -> words */
+  expose set final
+  use arg t,marked
+  /* the conditions stand behind a / that is not in quotes or brackets */
+  q=""; depth=0; cut=0
+  do i=1 to t~length; c=t~subchar(i); if q\=="" then do; if c==q then q=""; iterate; end; if c=="'" | c=='"' then q=c; if c="(" then depth=depth+1; if c=")" then depth=depth-1; if c="/" & depth=0 then do; cut=i; leave; end; end
+  after=""; if cut>0 then do; after=t~substr(cut+1)~strip; t=t~left(cut-1)~strip; end
+  parse var t m rest; form=""
+  if m~pos("(")>0 then do; parse var t m "(" form ")" rest; end
+  else if rest~strip~left(1)="(" then do; parse var rest "(" form ")" rest; end
+  m=m~strip~upper; form=form~upper~space(0); rest=rest~strip
+  if m=="END" then call fault "UNKNOWN_INSTRUCTION","END is not written in a program","PEND ends the program and makes the instruction END."
+  p=set~published(m)
+  if p==.nil then do
+    why=set~refusal(m); if why\==.nil then call fault "NOT_ON_THIS_CHIP",m why
+    call fault "UNKNOWN_INSTRUCTION",m "is not an instruction of the" set~title,set~suggest(m)
+  end
+  f=p~forms[1]; allowed=f~sizes[1]; word_=x2d(f~encoding); kinds=f~operands~copy
+  if form~verify("BIRS")>0 | form~pos("B")>0 & form~pos("I")>0 then call fault "NO_SUCH_FORM",m"("form"): the optional forms are B branch, I indicator, R round and S short"
+  do i=1 to form~length; if allowed~pos(form~subchar(i))=0 then call fault "NO_SUCH_FORM",m "has no form" form~subchar(i); end
+  short=(form~pos("S")>0); opt=256*short+512*(form~pos("R")>0)
+  branch=form~pos("B")>0; indicator=form~pos("I")>0
+  if branch then opt=opt+3072; if indicator then opt=opt+2048
+  if (branch | indicator) & after=="" then call fault "BAD_OPERAND",m"("form") needs its conditions: /" f~sizes[2]"(...)"
+  if after\=="" & \branch & \indicator then call fault "BAD_OPERAND","conditions stand behind the /, and" m "is not written" m"(B) or" m"(I)"
+  if short then kinds~delete(2)
+  a=.array~new; if rest\=="" then a=self~pieces(rest)
+  if a~items\=kinds~items then call fault "BAD_OPERAND",m "takes" kinds~items "operand(s), and" a~items "are written",m":" p~summary
+  w=word_+opt+8192*marked; b=d2c(w,2)
+  tail=""; ext=0
+  if after\=="" then do
+    names=f~sizes~copy; names~delete(1); n=0; used=.set~new
+    do x over self~pieces(after)
+      parse var x k "(" v; k=k~strip~upper; v=v~strip; if v~right(1)\=")" then call fault "BAD_OPERAND","'"||x"' is not a condition with its target, like HI(LABEL)"
+      v=v~left(v~length-1)~strip
+      g=self~group(k,names,m); n=n+1; if n>4 then call fault "BAD_OPERAND","at most 4 conditions can be named"
+      if used~hasIndex(g//8) & g<8 then call fault "BAD_OPERAND","the condition" k "is named twice"; used~put(g//8)
+      ext=ext+g*16**(4-n)
+      if branch then tail=tail||self~operand(v,"b",m); else tail=tail||self~operand(v,"C",m)
+    end
+    b=b||d2c(ext,2)
+  end
+  do i=1 to kinds~items; b=b||self~operand(a[i],kinds[i],m); end
+  return b||tail
+::method group private                     /* a word for a condition -> its number */
+  use arg k,names,m
+  x=k; not=0
+  if names~hasItem(k)=.false then if k~left(1)="N" then if names~hasItem(k~substr(2)) then do; x=k~substr(2); not=1; end
+  g=0; do i=1 to 4; if wordpos(x,word("HI,POS LO,NEG EQ,ZER UNOR,NAN",i)~translate(" ",","))>0 then g=word("1 2 4 7",i); end
+  if \names~hasItem(x) then do
+    alias=word("HI LO NLO NHI NEQ EQ EQ",max(1,wordpos(k,"GT LT GE LE NE EQUAL E"))); h=""
+    if wordpos(k,"GT LT GE LE NE")>0 then h="Write" alias"."
+    call fault "NO_SUCH_CONDITION","there is no condition" k "in MI",(h "The conditions of" m "are" names~toString("L",", ")", and with N in front their opposites.")~strip
+  end
+  if not then return word("9 10 12 15",wordpos(g,"1 2 4 7"))
+  return g
+::method operand private                   /* text -> words */
+  expose byName final here
+  use arg t,kind,m
+  if t=="*" then do; if wordpos(kind,"l r z")=0 then call fault "BAD_OPERAND",m "needs an operand where * is written"; return "0000"x; end
+  if t=="" then call fault "BAD_OPERAND","an operand of" m "is missing"
+  if kind=="b" & t~left(1)="=" then call fault "NOT_MODELLED","branches by a number of instructions","Give the instruction a label."
+  base=0
+  p=t~pos("->"); if p>0 then do; base=self~find(t~left(p-1)~strip)~number; if self~find(t~left(p-1)~strip)~kind\=2 then call fault "BAD_OPERAND",t~left(p-1)~strip "is no pointer"; t=t~substr(p+2)~strip; end
+  x=self~literal(t)
+  if x\==.nil then do
+    if base\=0 then call fault "BAD_OPERAND","a constant has no pointer"
+    if wordpos(kind,"n c k 7 o a r")=0 | wordpos(kind,"n r")>0 & x[1]=="C" then call fault "BAD_OPERAND",m "cannot take" t "here",self~wanted(kind)
+    if wordpos(kind,"c k a")>0 & x[1]=="N" then call fault "BAD_OPERAND",m "takes a string here, not" t,"One byte is written X'"d2x(max(0,x[2]//256),2)"'."
+    if x[1]=="C" then if x[2]~length=1 & kind\=="o" & kind\=="7" then return d2c(8192+c2d(x[2]),2)
+    if wordpos(kind,"n r")>0 & x[3]=="BIN" then if x[2]>=-4096 & x[2]<8192 then do; if x[2]>=0 then return d2c(8192+x[2],2); return d2c(40960+8192+x[2],2); end
+    return d2c(self~constant(t,x)~number,2)
+  end
+  sub=""; if t~right(1)=")" then do; parse var t t "(" sub; sub=sub~left(sub~length-1)~strip; t=t~strip; if sub=="" then call fault "BAD_OPERAND","nothing stands in the brackets behind" t; end
+  o=self~find(t); self~suits(o,kind,m)
+  z=0; more=""
+  if base\=0 then do; if o~based=0 then call fault "BAD_OPERAND",t "is not based, so it takes no pointer"; z=4; more=d2c(base,2); end
+  else if o~based=2 then call fault "BAD_OPERAND",t "is declared with BAS(*) and needs a pointer before it: PTR->"t
+  if sub\=="" then do
+    parse var sub i ":" n
+    if n\=="" then do; if o~type\=4 | o~kind=2 then call fault "BAD_OPERAND",t "is no string, so it has no parts"; z=z+3; more=more||self~operand(i~strip,"n",m)self~operand(n~strip,"n",m); end
+    else do; if o~elements=1 then call fault "BAD_OPERAND",t "is no array","A part of a string is" t"("i":length)."; z=z+2; more=more||self~operand(i~strip,"n",m); end
+  end
+  else if o~elements>1 & o~kind=1 then call fault "BAD_OPERAND",t "is an array; one element is" t"(1)"
+  return d2c(8192*z+o~number,2)more
+::method wanted private
+  use arg kind
+  k=wordpos(kind,"n c k 7 o N C p P i b l a A e r z")
+  return "Here belongs" word("a_number a_string_or_a_number one_byte seven_bytes an_object a_numeric_variable a_variable a_space_pointer a_pointer an_instruction_pointer a_label nothing a_character_string a_character_variable an_internal_entry_point:_ENTRY_NAME_INT; a_binary_number_or_* a_pointer_or_*",max(1,k))~translate(" ","_")"."
+::method suits private
+  use arg o,kind,m
+  number=(o~kind=1 | o~kind=3) & o~type\=4
+  select case kind
+    when "n","r" then ok=number
+    when "a" then ok=((o~kind=1 | o~kind=3) & o~type=4)
+    when "A" then ok=(o~kind=1 & o~type=4)
+    when "e" then ok=(o~kind=5 & o~type=0)
+    when "z" then ok=(o~kind=2 | o~kind=1)
+    when "N" then ok=(number & o~kind=1)
+    when "c","k","7" then ok=(o~kind=1 | o~kind=3)
+    when "C" then ok=(o~kind=1)
+    when "p" then ok=(o~kind=2 & o~type=1)
+    when "i" then ok=(o~kind=2 & o~type=2)
+    when "P" then ok=(o~kind=2 | o~kind=1)
+    when "o" then ok=(o~kind<4)
+    when "b" then ok=(o~kind=4 | o~kind=2 & o~type=2)
+    otherwise ok=.false
+  end
+  if \ok then call fault "BAD_OPERAND",m "cannot take" o~name "here, which is" o~what,self~wanted(kind)
+
+::class MiDeclared private
+::constant module_version "0.1-dev10"
+::constant module_lastChanged "2026-12-24"
+::attribute number
+::attribute kind
+::attribute type
+::attribute length
+::attribute digits
+::attribute fraction
+::attribute based
+::attribute base
+::attribute place
+::attribute elements
+::attribute each
+::attribute first
+::attribute name
+::attribute line
+::attribute late                           /* the name of its pointer, which may be declared later */
+::attribute waits                          /* PARM, and not yet in a list */
+::method init
+  expose number kind type length digits fraction based base place elements each first name line late waits
+  number=0; kind=0; type=0; length=0; digits=0; fraction=0; based=0; base=0; place=0; elements=1; each=0; first=1; name=""; line=0; late=.nil; waits=.false
+::method coded
+  expose number kind type length digits fraction based base place elements each first name
+  return (d2c(kind)d2c(type)d2c(length,2)d2c(digits)d2c(fraction)d2c(based)"00"x||d2c(base,2)"0000"x||d2c(place,4)d2c(elements,4)d2c(each,4)d2c(first,4)copies("00"x,4)name~left(48))
+::method what
+  expose kind type length digits fraction
+  if kind=4 then return "a label"
+  if kind=5 then return "an entry point"
+  if kind=6 then return "an operand list"
+  if kind=7 then return "an exception monitor"
+  return .MiObject~new(0,self~coded)~typeText

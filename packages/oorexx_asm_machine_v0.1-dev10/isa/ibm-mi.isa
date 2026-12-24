@@ -1,0 +1,91 @@
+# Published instruction set: IBM System/38, AS/400, IBM i - Machine Interface, programs of the original model (OPM)
+# An instruction set above the hardware.  There are no registers: an instruction names objects of the program, each with a type.
+#   optional forms and conditions | operands | operation code
+#   B branch   I indicator   S short: the first operand is also the second   R round
+#   n a number   N a numeric variable   c a string of bytes, or a number seen as one   C the same as receiver   k one byte to pad with
+#   a a character string   A a character variable   e an internal entry point   r a return point: a binary number or *   z a pointer or *
+#   p a space pointer   P any pointer   o an object with an address   i an instruction pointer   b a branch target   l an operand list or *   * always null
+#   7 a description of a scalar in 7 bytes
+# Conditions in their groups: HI POS / LO NEG / EQ ZER / UNOR NAN.  N in front negates.
+chip: ibm-mi
+title: IBM Machine Interface (AS/400, IBM i) instructions
+source: IBM i Machine Interface Instructions; Create Program (QPRCRTPG) API, Program syntax
+byteorder: big
+flags:
+= CPYNV | Copy a number, whatever the two types are |
+BIR POS NEG ZER NAN | N, n | 1042
+= ADDN | Add |
+BIRS POS NEG ZER NAN | N, n, n | 1043
+= SUBN | Subtract |
+BIRS POS NEG ZER NAN | N, n, n | 1047
+= MULT | Multiply |
+BIRS POS NEG ZER NAN | N, n, n | 104B
+= DIV | Divide |
+BIRS POS NEG ZER NAN | N, n, n | 104F
+= REM | Remainder of a division |
+BIS POS NEG ZER | N, n, n | 1073
+= NEG | The number with the other sign |
+BIS POS NEG ZER NAN | N, n | 1056
+= EXTRMAG | The number without its sign |
+BIS POS ZER NAN | N, n | 1052
+= SCALE | Shift digits: times a power of 10 for decimal, of 2 for binary |
+BIS POS NEG ZER | N, n, n | 1063
+= CMPNV | Compare two numbers |
+BI HI LO EQ UNOR | n, n | 1046
+= CPYBLA | Copy bytes from the left, as many as the shorter one has |
+- | C, c | 10B2
+= CPYBLAP | Copy bytes from the left, and pad |
+- | C, c, k | 10B3
+= CPYBREP | Fill with copies of a string |
+- | C, c | 10BE
+= CMPBLA | Compare bytes from the left, as many as the shorter one has |
+BI HI LO EQ | c, c | 10C2
+= CMPBLAP | Compare bytes from the left, the shorter one padded |
+BI HI LO EQ | c, c, k | 10C3
+= CAT | Join two strings, and pad with blanks |
+- | C, c, c | 10F3
+= SCAN | Where one string begins inside another, or 0 |
+BI POS ZER | N, c, c | 10D3
+= VERIFY | Where the first byte stands that is not in a list, or 0 |
+BI POS ZER | N, c, c | 10D7
+= EXCHBY | Exchange two strings of the same length |
+- | C, C | 10CE
+= AND | And |
+BIS ZER | C, c, c | 1093
+= OR | Or |
+BIS ZER | C, c, c | 1097
+= XOR | Exclusive or |
+BIS ZER | C, c, c | 109B
+= NOT | Complement |
+BIS ZER | C, c | 108A
+= CVTHC | Bytes to their hexadecimal digits |
+- | A, a | 1086
+= CVTCH | Hexadecimal digits to bytes |
+- | A, a | 1082
+= CVTNC | A number into a string that is laid out as described |
+- | C, n, 7 | 10A3
+= CVTCN | A number out of a string that is laid out as described |
+- | N, c, 7 | 1083
+= SETSPP | Let a space pointer point to an object |
+- | p, o | 0082
+= ADDSPP | Move a space pointer on |
+- | p, p, n | 0083
+= SUBSPP | Move a space pointer back |
+- | p, p, n | 0087
+= CPYBWP | Copy bytes, and the pointers among them stay pointers |
+- | P, z | 0132
+= SETIP | Let an instruction pointer point to an instruction |
+- | i, b | 1022
+= B | Branch |
+- | b | 1011
+= CALLI | Call a routine of this program; the pointer gets the way back |
+- | e, l, i | 0293
+= RTX | Return to whoever called the program |
+- | r | 02A1
+= END | The end of the instruction stream, made by PEND; when it is reached it returns like RTX * |
+- | | 0260
+! CALLX XCTL | calls another program, and only one program is loaded here
+! RSLVSP CRTS DESS MATS | works with objects of the system, and there is no system here
+! EDIT CVTEFN | is not modelled yet
+! SETDP SETSPPD SETSPPFP SETSPPO STSPPO | is not modelled yet
+! TSTBTS SETBTS CLRBTS TRIML XLATE CPYBRA CPYBRAP CMPBRA DIVREM ADDLC SUBLC CPYHEXNN TSTRPLC | is not modelled yet
