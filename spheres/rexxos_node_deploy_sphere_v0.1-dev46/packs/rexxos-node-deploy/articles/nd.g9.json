@@ -1,0 +1,57 @@
+{
+ "kind": "article",
+ "id": "nd.g9",
+ "sphere": "rexxos-node-deploy",
+ "version": "0.1-dev35",
+ "title": "Grid kit G9: a service check runs first; exits that are not started again (dev35)",
+ "section": "model",
+ "summary": "G8 started a service program again after every exit, 5 times in 10 minutes. Two faults followed on ED209M. A Cornerman with an incomplete secrets share still started (dev26 serves without access.key and then refuses users). A Cornerman stopped on purpose with listener.stop (exit 0) was started again after 5 s. G9 adds two words to etc/grid/service. check PROGRAM ARG... runs once before the run programs; they start only when it exits 0; one check line at most. norestart STATUS... names exit statuses (0 to 255, at most 8) after which a run program is left stopped. Console lines: SERVICE name CHECK program=...; SERVICE name CHECK PASS; SERVICE name NOT STARTED: check program=... status=N; SERVICE name STOPPED program=... status=N; not started again. Any other exit keeps the G8 rule. A program killed by a signal is never a norestart case. A service file without the two words behaves as G8. The check runs beside the grid agents, so the MI registers and heartbeats while it runs and after it fails. A check that never ends leaves the service not started; init sets no time limit on it. After a failed check, fix the share and restart the MI unit. platform_version 1.3, kit 0.1-dev18-g9, slot contract still 1, MI kernel unchanged from G8. For Cornerman the check is \"cornerman.rex selftest\" and norestart is \"0 1\", as its own tools/mi/MANIFEST.txt asks.",
+ "authority": "architecture Tom Dyer (22 Dec 2026: \"Want to be able to get cornerman running in a mi on newyork1 to start. This is urgent now.\"); coding and writing Claude (Fable 5.2), grid chat, lane rexxos-node-deploy; Cornerman by the Cornerman chat (Claude (Fable 5.2), lane sleeper-hold); node work run by CODEX-PC (GPT-6)",
+ "invariants": [
+  "A service starts only when its check exits 0",
+  "An exit status named in norestart is not started again",
+  "A failed check never stops the MI",
+  "A service file without check and norestart behaves as G8"
+ ],
+ "procedure": [
+  "Read CHANGES-G9.md in the kit tarball",
+  "bash grid/tests/test_service_mi.sh: 37 checks; the G9 ones start real programs through init-grid.c built with -DGRID_INIT_SELFTEST and the argument run",
+  "tests/qualify/it_boot_service.sh: two boots, listener.stop, then a boot without access.key"
+ ],
+ "provenance": [
+  {
+   "artifact": "packages/rexxos_node_deploy_v0.1-dev35/README.md",
+   "sha256": "2fa234e46db0ce194d50a00e09997cfdb3f760bbc838b013edf6a6c1855f4675",
+   "claim": "dev35: what changed and what was tested"
+  },
+  {
+   "artifact": "packages/rexxos_node_deploy_v0.1-dev35/evidence/g9/kit-test-service-mi.log",
+   "sha256": "e3c47f5c82c55d6b5ae6df47c5d6127989f7012cba2521cb5df417bc04192d55",
+   "claim": "the kit test, 37 PASS"
+  },
+  {
+   "artifact": "packages/rexxos_node_deploy_v0.1-dev35/evidence/g9/boot-service-9p.log",
+   "sha256": "d8dfe5f1791ef6944285b89fc391cea044c2716809ee99d3ef0ca84029684b6e",
+   "claim": "booted, shares over 9p: 28 PASS"
+  },
+  {
+   "artifact": "packages/rexxos_node_deploy_v0.1-dev35/evidence/g9/boot-service-virtiofs.log",
+   "sha256": "efb41da01f47635ace9269df27a4394158cec7e345e194698a0e97c0d26e0d49",
+   "claim": "booted, shares over virtiofs: 28 PASS"
+  },
+  {
+   "artifact": "packages/rexxos_node_deploy_v0.1-dev35/evidence/g9/service-mi-console-lines.txt",
+   "sha256": "aad54f48a5eda1de419c6647184bd01e4f821354f482675c078b0ffd675810ec",
+   "claim": "the console lines of check, start, stop and a failed check"
+  }
+ ],
+ "related": [
+  "nd.servicemi",
+  "nd.servicelayer",
+  "nd.cornerman"
+ ],
+ "qualification_boundaries": {
+  "status": "dev35 Autobuild PASS 20261222T200447Z-f8c331876d7d-4d151268",
+  "field": "dev34: deployed on ED209M (newyork1) on 22 Dec 2026 by order G8_A (ORDER PASS WITH NOTES 2), then orders K8.a, K8.b, F8.a: Cornerman dev26 answers on public TCP 443 in TEST form. dev35: tested in the grid chat workspace under QEMU TCG (no KVM there); not yet on a node when this sphere was written."
+ }
+}
