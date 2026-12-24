@@ -1,0 +1,40 @@
+{
+ "kind": "article",
+ "id": "bench.engines",
+ "sphere": "cornerman-bench",
+ "version": "0.1-dev2",
+ "title": "How to add an engine",
+ "section": "architecture",
+ "summary": "One subclass of BenchEngine (id, version, faults, targets, guestText, entry, newRun) and one of BenchRun (request, take, state, lineAt, changes, memory, lastWrite, stepText). guestText is one source text without files; entry is its routine that takes a request and returns a recording. BenchSource.cls is the model for an interpreter, BenchMachine.cls for a machine with a tape. An engine is used unchanged; its owner changes it.",
+ "authority": "built and tested offline (architecture Tom Dyer; code and writing Claude (Opus 5.6), 2026-12-24)",
+ "invariants": [
+  "An engine repeats a run exactly: the same source, input and faults give the same recording",
+  "The engine's version is part of every recipe",
+  "What an engine cannot do is refused by name"
+ ],
+ "procedure": [
+  "Copy BenchCppEngine and BenchCppRun in BenchSource.cls and RunCpp.cls",
+  "Add its programs to tests/test_bench.rex"
+ ],
+ "provenance": [
+  {
+   "artifact": "packages/oorexx_cornerman_bench_v0.1-dev2/src/BenchSource.cls",
+   "sha256": "668d9e6efcdce40e46db0cda662f245b5416a14a99aab013c88bc5fe6d318aa8",
+   "claim": "C and C++"
+  },
+  {
+   "artifact": "packages/oorexx_cornerman_bench_v0.1-dev2/src/RunCpp.cls",
+   "sha256": "3842dde4e5d9e6ddc2b57b5fa92312e4fbc1df825b542f6bd9e9c617c81a8293",
+   "claim": "the half that travels"
+  },
+  {
+   "artifact": "packages/oorexx_cornerman_bench_v0.1-dev2/src/BenchMachine.cls",
+   "sha256": "1bed89175f6ee027b0fc075082861104a0817933d8815fa2c0170ed986b1b985",
+   "claim": "eight chips"
+  }
+ ],
+ "qualification_boundaries": {
+  "status": "186 checks pass, Autobuild PASS 20261224T161455Z-cf160cb62fb1-8d45052f; all answers of the C corpus are the manifest's; 269 answers on QEMU micro-MIs the same as in one process",
+  "field": "ooRexx 5.3.0 from the RexxLA mirror; QEMU without KVM; not run in an MI"
+ }
+}

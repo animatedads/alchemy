@@ -1,0 +1,36 @@
+{
+ "kind": "article",
+ "id": "bench.start",
+ "sphere": "cornerman-bench",
+ "version": "0.1-dev2",
+ "title": "What Cornerman Bench is and how to call it",
+ "section": "start",
+ "summary": "The service behind a Cornerman feature decided by Tom Dyer on 24 December 2026: run C, C++ and machine code step by step, forward and back, put faults in and see the state, for a person and for an LLM through the same fifteen tools. Source is run on the estate's interpreters and never compiled. The bench has its own MI, and that MI never runs a customer's program: each run goes to a micro-MI outside it and comes back as a recording. v0.1-dev2 has C, C++, and assembly or ELF files for eight chips. BenchService~call takes a request (tenant, requestId, tool, arguments, zone, limits) and answers a reply (ok, steps, result or error).",
+ "authority": "built and tested offline (architecture Tom Dyer; code and writing Claude (Opus 5.6), 2026-12-24)",
+ "invariants": [
+  "The Cornerman core names the tenant and the zone; a caller never does",
+  "A program that is refused is a result, not an error",
+  "Customers' source is never compiled",
+  "BenchHerePlace is for tests, never for customers"
+ ],
+ "procedure": [
+  "export ALCHEMY_REPO_ROOT=/path/to/clone",
+  "sh run_tests.sh"
+ ],
+ "provenance": [
+  {
+   "artifact": "packages/oorexx_cornerman_bench_v0.1-dev2/README.md",
+   "sha256": "180362c6f564b0850933d86ccf3ad6800cec8e58816ca090337ba18e60052475",
+   "claim": "use, tools, checks, limits"
+  },
+  {
+   "artifact": "packages/oorexx_cornerman_bench_v0.1-dev2/src/BenchService.cls",
+   "sha256": "cabb9d8f13434bba1f5d4f52f01876498fcc431d8c00cea7785313fa9bf5f595",
+   "claim": "the service"
+  }
+ ],
+ "qualification_boundaries": {
+  "status": "186 checks pass, Autobuild PASS 20261224T161455Z-cf160cb62fb1-8d45052f; all answers of the C corpus are the manifest's; 269 answers on QEMU micro-MIs the same as in one process",
+  "field": "ooRexx 5.3.0 from the RexxLA mirror; QEMU without KVM; not run in an MI"
+ }
+}

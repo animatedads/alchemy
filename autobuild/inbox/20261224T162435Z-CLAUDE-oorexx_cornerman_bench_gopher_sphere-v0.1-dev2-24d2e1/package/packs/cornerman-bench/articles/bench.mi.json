@@ -1,0 +1,36 @@
+{
+ "kind": "article",
+ "id": "bench.mi",
+ "sphere": "cornerman-bench",
+ "version": "0.1-dev2",
+ "title": "In its own MI: store, loss, limits, log",
+ "section": "architecture",
+ "summary": "Tom, 24 December 2026: 'it will need it's own mi'. The bench holds no key and makes no outside call. A session is a recipe in lines of words: program, engine and version, zone, faults, steps, requests. BenchStore writes a new numbered copy ending in the line end and then removes the older, because ooRexx cannot replace a file in one move; reading takes the highest complete copy. After a restart a timeline is run again only when it is asked for. Limits come with the request: steps, sessions, timelines, bytes, seconds for one run. A write repeated under one requestId runs once; open, fault and rollback are known also after a restart. BenchLog writes one line for each call and each run through oorexx_logging and never a word of a program.",
+ "authority": "built and tested offline (architecture Tom Dyer; code and writing Claude (Opus 5.6), 2026-12-24)",
+ "invariants": [
+  "A lost MI costs time, not work",
+  "A recipe of another engine version is refused",
+  "The log never has source, values or titles",
+  "Listing the sessions runs nothing"
+ ],
+ "procedure": [
+  "service~exportTenant(tenant)",
+  "service~eraseTenant(tenant)"
+ ],
+ "provenance": [
+  {
+   "artifact": "packages/oorexx_cornerman_bench_v0.1-dev2/src/BenchStore.cls",
+   "sha256": "57f92b258db19a7dc52a76252ba0287c262c399e92734c5032ebca422ce98daa",
+   "claim": "numbered copies"
+  },
+  {
+   "artifact": "packages/oorexx_cornerman_bench_v0.1-dev2/src/BenchLog.cls",
+   "sha256": "b8198c124dd1196c59d7eaaf1ced37a30fba1df81cabfb637210322ba2369df9",
+   "claim": "log through LogService"
+  }
+ ],
+ "qualification_boundaries": {
+  "status": "186 checks pass, Autobuild PASS 20261224T161455Z-cf160cb62fb1-8d45052f; all answers of the C corpus are the manifest's; 269 answers on QEMU micro-MIs the same as in one process",
+  "field": "ooRexx 5.3.0 from the RexxLA mirror; QEMU without KVM; not run in an MI"
+ }
+}

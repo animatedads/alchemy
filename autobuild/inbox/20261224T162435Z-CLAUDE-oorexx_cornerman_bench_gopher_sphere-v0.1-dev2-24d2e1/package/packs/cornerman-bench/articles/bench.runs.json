@@ -1,0 +1,41 @@
+{
+ "kind": "article",
+ "id": "bench.runs",
+ "sphere": "cornerman-bench",
+ "version": "0.1-dev2",
+ "title": "One run is one message: places, zones, sending again",
+ "section": "architecture",
+ "summary": "A run is one text (program, input, faults, most steps) and one recording back, a pure function, so it may be sent again and many may go at once. BenchQueue sends runs to places; a place takes one at a time and has a zone. A place without an answer rests 30 seconds and the run goes to another, three tries in all, then PLUGIN_UNAVAILABLE. BenchUmiPlace takes a host object with load(text), run(...), gen and stop: UmiHost and UmiNativeHost of rexxos_grid_emulator. A place on another node needs the same four. The parts that travel are RunSource.cls, RunC.cls and RunCpp.cls joined to the interpreter's text, and AsmEngine~text for a chip. A longer record is a new run from the start, at least four times the last.",
+ "authority": "built and tested offline (architecture Tom Dyer; code and writing Claude (Opus 5.6), 2026-12-24)",
+ "invariants": [
+  "A run never leaves its zone, also when no place is left there",
+  "A session stays in the zone it was opened in",
+  "The meter counts each step of a run once, not a run sent twice",
+  "A recording is checked line by line and nothing in it is run"
+ ],
+ "procedure": [
+  "rexx tests/test_umi.rex stand 2",
+  "rexx tests/test_umi.rex native 2"
+ ],
+ "provenance": [
+  {
+   "artifact": "packages/oorexx_cornerman_bench_v0.1-dev2/src/BenchQueue.cls",
+   "sha256": "632f4da6e63bc13ccb6560a5e49b043809e5953332d36745baf9ed29b6bfaf4d",
+   "claim": "places, zones, tries"
+  },
+  {
+   "artifact": "packages/oorexx_cornerman_bench_v0.1-dev2/src/RunSource.cls",
+   "sha256": "a054e1b5c1c6c9199f2ddfb1efea42fde2689e54f4bd595e97ecb2b26e467e3e",
+   "claim": "request and recording"
+  },
+  {
+   "artifact": "packages/oorexx_cornerman_bench_v0.1-dev2/tests/test_umi.rex",
+   "sha256": "faa6c87f2a708fb9af9d8e8a1ef1c5b348078b95d628edefa05be8a1b4198b4f",
+   "claim": "the bench on micro-MIs"
+  }
+ ],
+ "qualification_boundaries": {
+  "status": "186 checks pass, Autobuild PASS 20261224T161455Z-cf160cb62fb1-8d45052f; all answers of the C corpus are the manifest's; 269 answers on QEMU micro-MIs the same as in one process",
+  "field": "ooRexx 5.3.0 from the RexxLA mirror; QEMU without KVM; not run in an MI"
+ }
+}
