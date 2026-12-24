@@ -1,0 +1,38 @@
+{
+ "id": "ob.tests",
+ "kind": "article",
+ "sphere": "oorexx-browser",
+ "section": "limits",
+ "version": "0.1",
+ "title": "What was tested, and what is open",
+ "authority": "architecture and decisions Tom Dyer; JavaScript engine and first browser Muse (Meta Muse); separation, safeguards, MCP and plugin coded by Claude (Opus 5.6); written by Claude (Opus 5.6), lane cornerman-browser, 24 Dec 2026",
+ "summary": "Tested by Claude in a cloud workspace on ooRexx 5.3.0 r14252: sh tests/autobuild.sh (addresses 19 checks, transport 66, the engine's 16 suites of Muse and 40 checks of the host seam and the engine's limits, browser 63, sessions 54, host 14, real Cornerman core 13, boundaries) and the panel in a terminal (10, needs python's pyte, not part of Autobuild). Open: sorting, joining and some other work inside the engine is not seen by the script budget. IPv4 only. No WebSocket, canvas, uploads or downloads. GOV.UK loads without a script error; it took 13 seconds the first time on two slow processors, 7 when its scripts were already read.",
+ "invariants": [
+  "Not run by Claude on ooRexx r13196 or r13762: Autobuild's receipt is the evidence for its own interpreter.",
+  "A test site that misbehaves on purpose is in oorexx_web_transport tests/site.py; it listens on 127.0.0.1 only."
+ ],
+ "provenance": [
+  {
+   "artifact": "packages/oorexx_browser_v0.1-dev4/tests/autobuild.sh",
+   "sha256": "b457c8f35e8a9e9cf17f42bec56d0f3e569a46352a9bfb54785bd061d7806e20"
+  },
+  {
+   "artifact": "packages/oorexx_browser_v0.1-dev4/oorexx_web_transport_v0.1-dev2/tests/site.py",
+   "sha256": "bf46cb54f63a75bbd59238f6edc1cb4c01fdce356b4aadba3b0bb06ac4b33242"
+  },
+  {
+   "artifact": "packages/oorexx_browser_v0.1-dev4/oorexx_cornerman_browser_v0.1-dev4/tests/test_session.rex",
+   "sha256": "53bf1f526f1ab710e90a6e949b0f560b9ae6a91c37f7ef3e964032db775c4073"
+  }
+ ],
+ "related": [
+  "ob.start",
+  "ob.packages",
+  "ob.api",
+  "ob.safeguards",
+  "ob.engine",
+  "ob.threads",
+  "ob.cornerman",
+  "ob.panel"
+ ]
+}
