@@ -1,0 +1,119 @@
+/* Cornerman Teach: shared tokens and controls for the Terminal and Library pages.
+ * Architecture: Tom Dyer. Coding: Claude (Opus 5.5), 21 Dec 2026; the look of the desktop app: Claude (Opus 5.6), 24 Dec 2026.
+ * Type: Atkinson Hyperlegible Next and Mono (Braille Institute, SIL OFL 1.1, bundled in fonts/): chosen because
+ * this app is read in glances while working, and paths and commands must not confuse 0/O, 1/l/I or rn/m.
+ * Colour is semantic. Red belongs to recording alone (the tally lamp); green to sealed; amber to "needs your yes". */
+
+@font-face { font-family: "Atkinson Hyperlegible Next"; src: url("/fonts/ahnext-latin.woff2") format("woff2"); font-weight: 200 800; font-display: swap;
+  unicode-range: U+0000-00FF, U+0131, U+0152-0153, U+02BB-02BC, U+02C6, U+02DA, U+02DC, U+0304, U+0308, U+0329, U+2000-206F, U+20AC, U+2122, U+2191, U+2193, U+2212, U+2215, U+FEFF, U+FFFD; }
+@font-face { font-family: "Atkinson Hyperlegible Next"; src: url("/fonts/ahnext-latin-ext.woff2") format("woff2"); font-weight: 200 800; font-display: swap;
+  unicode-range: U+0100-02BA, U+02BD-02C5, U+02C7-02CC, U+02CE-02D7, U+02DD-02FF, U+0304, U+0308, U+0329, U+1D00-1DBF, U+1E00-1E9F, U+1EF2-1EFF, U+2020, U+20A0-20AB, U+20AD-20C0, U+2113, U+2C60-2C7F, U+A720-A7FF; }
+@font-face { font-family: "Atkinson Hyperlegible Mono"; src: url("/fonts/ahmono-latin.woff2") format("woff2"); font-weight: 200 800; font-display: block;
+  unicode-range: U+0000-00FF, U+0131, U+0152-0153, U+02BB-02BC, U+02C6, U+02DA, U+02DC, U+0304, U+0308, U+0329, U+2000-206F, U+20AC, U+2122, U+2191, U+2193, U+2212, U+2215, U+FEFF, U+FFFD; }
+@font-face { font-family: "Atkinson Hyperlegible Mono"; src: url("/fonts/ahmono-latin-ext.woff2") format("woff2"); font-weight: 200 800; font-display: block;
+  unicode-range: U+0100-02BA, U+02BD-02C5, U+02C7-02CC, U+02CE-02D7, U+02DD-02FF, U+0304, U+0308, U+0329, U+1D00-1DBF, U+1E00-1E9F, U+1EF2-1EFF, U+2020, U+20A0-20AB, U+20AD-20C0, U+2113, U+2C60-2C7F, U+A720-A7FF; }
+
+:root {
+  --ui: "Atkinson Hyperlegible Next", system-ui, sans-serif;
+  --mono: "Atkinson Hyperlegible Mono", ui-monospace, monospace;
+  --r: 7px;                /* controls */
+  --rc: 9px;               /* cards */
+  font: 15px/1.45 var(--ui);
+}
+/* The colours are those of the Cornerman desktop app (DeskTheme.cls): paper on a grey ground beside a dark rail. */
+:root, .paper {
+  color-scheme: light;
+  --slate: #eef1f3;        /* ground */
+  --slate-2: #ffffff;      /* paper: cards, bars */
+  --slate-3: #e3e8ec;      /* sunk: hover, switches */
+  --line: #cdd5dc; --fog: #1e252b; --mist: #5d6872;
+  --steel: #2f6a99; --steel-pale: #e4eef6; --on-steel: #ffffff; --press: #1e252b;
+  --seal: #2a7244; --seal-pale: #e6f2ea; --amber: #8a5800; --amber-pale: #fbf1dc; --plum: #a3437a; --plum-pale: #f8e9f1;
+  --c-constant: #5d6872; --c-profile: #1b6f69; --c-ask: #2f6a99; --c-confirm: #8a5800; --c-never: #a3437a;
+  color: var(--fog);
+}
+.dark {
+  color-scheme: dark;
+  --slate: #20262c; --slate-2: #283038; --slate-3: #313a43; --line: #3b454f; --fog: #dde3e8; --mist: #98a3ad;
+  --steel: #84abcc; --steel-pale: #2b3a48; --on-steel: #10202d; --press: #a6c4de;
+  --seal: #6fbf8a; --seal-pale: #24382c; --amber: #dfa640; --amber-pale: #3a3122; --plum: #dc93bd; --plum-pale: #3c2b36;
+  --c-constant: #a9b3bc; --c-profile: #5fb3ad; --c-ask: #84abcc; --c-confirm: #dfa640; --c-never: #dc93bd;
+  color: var(--fog);
+}
+:root { --tally: #d42e24; --well: #191e23; }   /* recording, and nothing else; the terminal's own ground */
+@media (prefers-color-scheme: dark) {
+  :root, .paper {
+    color-scheme: dark;
+    --slate: #20262c; --slate-2: #283038; --slate-3: #313a43; --line: #3b454f; --fog: #dde3e8; --mist: #a3adb6;
+    --steel: #84abcc; --steel-pale: #2b3a48; --on-steel: #10202d; --press: #a6c4de;
+    --seal: #6fbf8a; --seal-pale: #24382c; --amber: #dfa640; --amber-pale: #3a3122; --plum: #dc93bd; --plum-pale: #3c2b36;
+    --c-constant: #a9b3bc; --c-profile: #5fb3ad; --c-ask: #84abcc; --c-confirm: #dfa640; --c-never: #dc93bd;
+  }
+}
+
+* { box-sizing: border-box; }
+html, body { height: 100%; }
+body { margin: 0; background: var(--slate); color: var(--fog); font: inherit; -webkit-font-smoothing: antialiased; }
+h1, h2, h3 { margin: 0; font-weight: 650; letter-spacing: -0.005em; }
+code, kbd, .mono { font-family: var(--mono); font-size: 0.92em; }
+kbd { border: 1px solid var(--line); border-bottom-width: 2px; border-radius: 4px; padding: 0 5px; font-size: 12px; color: var(--mist); }
+a { color: var(--steel); }
+[hidden] { display: none !important; }
+
+.rail-dark { --deep: #20262c; --deepline: #20262c; }
+@media (prefers-color-scheme: dark) { .rail-dark { --deep: #191e23; --deepline: #313a43; } }
+
+/* top bar */
+.bar { display: flex; align-items: center; gap: 16px; min-height: 56px; padding: 8px 16px; background: var(--slate-2); border-bottom: 1px solid var(--line); }
+/* the mark: a corner post and three ropes, as in the desktop app */
+.mark { width: 24px; height: 24px; flex: none; display: block; }
+.mark .post { fill: var(--fog); } .mark .rope { stroke: var(--steel); stroke-width: 1.6; fill: none; }
+.bar .name { display: flex; flex-direction: column; line-height: 1.2; }
+.bar .name b { font-size: 16px; font-weight: 700; }
+.bar .name span { font-size: 13px; color: var(--mist); }
+.bar .grow { flex: 1; }
+.bar.rail-dark { background: var(--deep); border-bottom-color: var(--deepline); }
+.conn { font-size: 13px; color: var(--mist); display: inline-flex; align-items: center; gap: 6px; }
+.conn::before { content: ""; width: 7px; height: 7px; border-radius: 50%; background: var(--mist); }
+.conn.ok::before { background: var(--seal); }
+.conn.lost { color: var(--fog); } .conn.lost::before { background: var(--amber); }
+
+/* controls */
+button, .btn { font: inherit; font-size: 14px; font-weight: 600; color: var(--fog); background: var(--slate-2); border: 1px solid var(--line);
+  border-radius: var(--r); padding: 7px 14px; cursor: pointer; line-height: 1.2; }
+button:hover:not(:disabled) { background: var(--steel-pale); }
+button:disabled { color: var(--mist); background: var(--slate-3); border-color: var(--slate-3); cursor: default; }
+button.primary { background: var(--steel); border-color: var(--steel); color: var(--on-steel); }
+button.primary:hover:not(:disabled) { background: var(--press); border-color: var(--press); }
+button.primary:disabled { background: var(--slate-3); border-color: var(--slate-3); color: var(--mist); }
+button.quiet { background: transparent; border-color: transparent; color: var(--steel); font-weight: 600; font-size: 13px; padding: 5px 8px; }
+button.quiet:hover:not(:disabled) { background: var(--steel-pale); }
+button.danger { color: var(--plum); border-color: var(--plum); background: transparent; }
+:focus-visible { outline: 2px solid var(--steel); outline-offset: 2px; }
+input[type=text], input:not([type]), select, textarea { font: inherit; color: var(--fog); background: var(--slate-2); border: 1px solid var(--line);
+  border-radius: var(--r); padding: 7px 10px; width: 100%; }
+input::placeholder { color: var(--mist); opacity: 1; }
+input:focus, select:focus, textarea:focus { outline: none; border-color: var(--steel); box-shadow: 0 0 0 1px var(--steel); }
+label.field { display: block; font-size: 13px; color: var(--mist); margin: 0 0 4px; }
+
+/* the on/off switch used for speech, open mic and keep output */
+.switch { display: inline-flex; align-items: center; gap: 8px; font-size: 14px; cursor: pointer; user-select: none; }
+.switch input { appearance: none; width: 32px; height: 18px; border-radius: 9px; background: var(--slate-3); border: 1px solid var(--line); position: relative; margin: 0; cursor: pointer; transition: background .15s; }
+.switch input::after { content: ""; position: absolute; top: 2px; left: 2px; width: 12px; height: 12px; border-radius: 50%; background: var(--mist); transition: transform .15s; }
+.switch input:checked { background: var(--steel); border-color: var(--steel); }
+.switch input:checked::after { transform: translateX(14px); background: var(--on-steel); }
+.switch input:disabled { opacity: 0.5; cursor: default; } .switch input:disabled + span { color: var(--mist); cursor: default; }
+
+/* the tally: one lamp, lit only while recording */
+.tally { display: inline-flex; align-items: center; gap: 10px; padding: 7px 16px 7px 12px; border-radius: 999px; font-weight: 700; font-size: 14px;
+  background: var(--slate-3); border: 1px solid var(--line); color: var(--fog); }
+.tally .lamp { width: 12px; height: 12px; border-radius: 50%; background: #4a2422; box-shadow: inset 0 0 0 1px #6b3330; }
+.tally.on { background: var(--tally); border-color: var(--tally); color: #fff; }
+.tally.on .lamp { background: #fff; box-shadow: 0 0 0 3px rgba(255, 255, 255, .25), 0 0 10px 2px rgba(255, 255, 255, .6); }
+
+.note { font-size: 13px; color: var(--mist); }
+.msg { font-size: 14px; padding: 8px 12px; border-radius: var(--r); background: var(--steel-pale); }
+.msg.warn { background: var(--amber-pale); }
+.msg:empty { display: none; }
+
+@media (prefers-reduced-motion: reduce) { * { transition: none !important; animation: none !important; } }
