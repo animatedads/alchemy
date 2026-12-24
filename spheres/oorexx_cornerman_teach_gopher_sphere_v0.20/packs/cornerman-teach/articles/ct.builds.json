@@ -1,0 +1,50 @@
+{
+ "id": "ct.builds",
+ "kind": "article",
+ "sphere": "cornerman-teach",
+ "section": "use",
+ "version": "0.20",
+ "title": "Client builds dev2 to dev6 and Tom's own runs (19 Dec 2026)",
+ "authority": "architecture Tom Dyer; coding Claude (Opus 5.5); written by Claude (Opus 5.5), lane cornerman-teach",
+ "summary": "All under packages/, Autobuild PASS unless stated. dev2 (20261219T133622Z-...-6a1663): speech-to-text, TT21-TT27; build host 102 PASS. Findings: a pty's master side always reads raw, so the echo probe opens the slave read-only; readline turns echo off at every prompt, so a password prompt is echo off in line mode (ICANON on); a spoken card number came back misheard ('four well well well to to to to'), so masking also covers sound-alike words after a sensitive word. dev3: first submission (20261219T134901Z-...-43b7a5) FAILED on the build host, AccessDeniedException: the owner-only helper set folders rw------- (no execute bit), which only root can enter, and dev3 had been tested only as root; fixed and resubmitted (20261219T135547Z-...-12d752) PASS, 125; since then every suite also runs as an ordinary user before submission, which also exposed a race in page set-up. dev4 (20261219T140638Z-...-61b315): browser search over every PATH folder and /opt, clear FAIL environment when none, --enable-native-access=ALL-UNNAMED for JNA. dev5 (20261219T142431Z-...-35a8c7): Flatpak browsers, run with --filesystem limited to the teaching profile. dev6 (20261219T163520Z-...-16e1ef): page set-up ordered so nothing that waits for a running page goes before the release, each step timed and named on failure; Flatpak gets 60 s to start. Tom's machine (hc3, openSUSE, Flatpak Chrome): dev3 run_tests.sh 125 PASS, 0 FAIL, 7 NOT RUN (14:04); dev5 browser checks: Flatpak launch and DevTools connection worked, page set-up timed out (16:24); dev6 browser checks 28 PASS headless and 28 PASS in a visible window (16:51). Speech checks on Tom's machine: model downloaded and its SHA-256 matched (30f26242...2498); run_speech_tests.sh needs espeak-ng and ffmpeg, not yet installed there. In the cloud workspace: speech checks 9 PASS (8 of 8 commands for four synthetic voices); browser checks 28 PASS against Chrome for Testing 158 and regular Chrome stable 159.0.8154.112.",
+ "invariants": [
+  "A FAIL receipt stays on record; it is fixed by a new submission, never edited.",
+  "Live browser and speech checks are local evidence, not Autobuild evidence."
+ ],
+ "provenance": [
+  {
+   "artifact": "autobuild/receipts/20261219T133622Z-CLAUDE-cornerman-teach-client-dev2-6a1663.json",
+   "sha256": "f245c85d32a7312772de2a507ef18c74c409d6e17eb43874b49ef34d25dd9d22"
+  },
+  {
+   "artifact": "autobuild/receipts/20261219T135547Z-CLAUDE-cornerman-teach-client-dev3b-12d752.json",
+   "sha256": "d44b04382c37e6600f56cedff9bf309300491d19402b0fc1bf3c0cea4188a10f"
+  },
+  {
+   "artifact": "autobuild/receipts/20261219T163520Z-CLAUDE-cornerman-teach-client-dev6-16e1ef.json",
+   "sha256": "2233feddad0b69f781f6436c9a6d08295392400038ef798a1bd6b93940bd3ce7"
+  },
+  {
+   "artifact": "packages/cornerman_teach_client_v0.1-dev6/QUALIFICATION.md",
+   "sha256": "f79dd2c4cdee9fcf52d7f56e71849e77bde1d7152b43c7c57838c7093ec0e7d7"
+  },
+  {
+   "artifact": "packages/cornerman_teach_client_v0.1-dev6/src/main/java/org/rasenfalcon/cornerman/teach/TeachWindow.java",
+   "sha256": "a18fac31737a26355906e98f0e5283c115762315a5f266ebde2dc4f39237cac8"
+  },
+  {
+   "artifact": "packages/cornerman_teach_client_v0.1-dev6/src/main/java/org/rasenfalcon/cornerman/teach/Speech.java",
+   "sha256": "a3a3ea9a0d1bf820d7fccab55790b076aae9a7cf9bfdccc97790f984970f1fa8"
+  },
+  {
+   "artifact": "packages/cornerman_teach_client_v0.1-dev6/src/main/java/org/rasenfalcon/cornerman/teach/EchoProbe.java",
+   "sha256": "4c7de92e91f6ceb3ff9e0ac4dc5998acefe6e9d2320bd585208c5d2991d84009"
+  }
+ ],
+ "related": [
+  "ct.dev1",
+  "ct.offline",
+  "ct.speech",
+  "ct.decisions"
+ ]
+}
