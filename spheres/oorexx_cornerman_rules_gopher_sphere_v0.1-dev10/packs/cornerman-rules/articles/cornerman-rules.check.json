@@ -1,0 +1,27 @@
+{
+ "authority": "project-artifact",
+ "id": "cornerman-rules.check",
+ "kind": "article",
+ "section": "use",
+ "sphere": "cornerman-rules",
+ "version": "0.1-dev10",
+ "title": "rules.check: are the rules compatible, and where are the gaps",
+ "summary": "The check cuts the allowed requests at the limits that the rules use and runs the real rules on one request for each part. With too many cases it looks for gaps rule by rule and for conflicts pair by pair. Architecture: Tom Dyer. Code and article: Claude (Opus 5.6), 23 December 2026. Rule engine: oorexx_business_rules, by ChatGPT.",
+ "invariants": [
+  "PROVED: every case is covered. SAMPLED: what is reported is real, and something may be missing. NOT_ANALYSED: relations.",
+  "proof is about gaps and conflicts about conflicts; they can differ.",
+  "A field with the text \"tried:\" was only sampled at those values. Nothing is claimed between them.",
+  "Each gap and conflict has an example. Send it to rules.decide with the same as-of date to see it.",
+  "Also reported: rules that never speak or are always outvoted, rows never used, circles, gaps in time."
+ ],
+ "provenance": [
+  {
+   "artifact": "packages/oorexx_cornerman_rules_v0.1-dev10.zip",
+   "sha256": "84509e03bb2fe2ce003b3c3bc5cf164d1313a541c0b6d7f52815c63c9278e6cd"
+  }
+ ],
+ "related": [
+  "cornerman-rules.decide",
+  "cornerman-rules.results"
+ ]
+}

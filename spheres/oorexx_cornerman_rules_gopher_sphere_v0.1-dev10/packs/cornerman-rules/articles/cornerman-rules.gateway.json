@@ -1,0 +1,31 @@
+{
+ "authority": "project-artifact",
+ "id": "cornerman-rules.gateway",
+ "kind": "article",
+ "section": "use",
+ "sphere": "cornerman-rules",
+ "version": "0.1-dev10",
+ "title": "The call gateway",
+ "summary": "A client's program calls /api/gateway/NAME/... and the rules decide: PASS the call on to a target, REDIRECT the client, ANSWER, REFUSE, or CLARIFY, where the client gets a list of what is needed and sends the call again. Architecture: Tom Dyer. Code and article: Claude (Opus 5.6), 23 December 2026. Rule engine: oorexx_business_rules, by ChatGPT.",
+ "invariants": [
+  "The definition has gateway with read (where a parameter is in the call), by, do (result value to action) and targets. examples/gateway.json is one.",
+  "No decision means that nothing is carried. There is no default target.",
+  "The client cannot choose the host; its Authorization and Cookie are not passed on; a credential is a name only.",
+  "A call that can be read in two ways is refused with 400.",
+  "The plugin carries nothing itself: RulesDesk carrier is an object with carry(packet). The core has no carrier yet, so no call has been carried over a network.",
+  "rules.gateway_try shows over MCP what would happen.",
+  "Meters: rules.decisions, rules.evaluated, rules.carried. Facts only, no WLU and no price.",
+  "The digest of a release covers its questions, lookups and gateway too; releases of dev2 must be made again."
+ ],
+ "provenance": [
+  {
+   "artifact": "packages/oorexx_cornerman_rules_v0.1-dev10.zip",
+   "sha256": "84509e03bb2fe2ce003b3c3bc5cf164d1313a541c0b6d7f52815c63c9278e6cd"
+  }
+ ],
+ "related": [
+  "cornerman-rules.endpoint",
+  "cornerman-rules.agents",
+  "cornerman-rules.results"
+ ]
+}

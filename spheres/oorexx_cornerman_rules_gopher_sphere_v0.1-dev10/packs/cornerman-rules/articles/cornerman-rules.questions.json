@@ -1,0 +1,31 @@
+{
+ "authority": "project-artifact",
+ "id": "cornerman-rules.questions",
+ "kind": "article",
+ "section": "use",
+ "sphere": "cornerman-rules",
+ "version": "0.1-dev10",
+ "title": "Values from an LLM, an API, a note or another endpoint",
+ "summary": "questions and lookups say who gives a value, what may be sent and which answers count. They are put only when the answer can change the decision. Architecture: Tom Dyer. Code and article: Claude (Opus 5.6), 23 December 2026. Rule engine: oorexx_business_rules, by ChatGPT.",
+ "invariants": [
+  "Answers: YESNO, LIKELIHOOD (the PHIA words in order), PROBABILITY, CHOICE, NUMBER. Anything else is no answer.",
+  "Working today: LLM, NOTED (rules.note), ENDPOINT, and callers where callerMayAnswer is set. API needs a door in the core.",
+  "LLM needs Cornerman dev36 or later, a key on the page /keys and a limit for this plugin on /questions. Until then nothing is sent and the answer says what is missing.",
+  "Tested with a provider on the same computer. No model of a vendor has been called.",
+  "An account that may only read asks no LLM. One question can take a minute; the pasted code waits 90 seconds.",
+  "One question at a time, first the one on which most open rules rest; it stops as soon as the decision is known. The core gives four passes, so after two answers the rest go together.",
+  "The core calls the method again after a WAIT: nothing is written before no question is out, and the prompt is the same in every pass.",
+  "Without an answer: ifNoAnswer, marked assumed, or the status QUESTIONS.",
+  "A caller may not answer unless the endpoint says so: an agent would judge its own case."
+ ],
+ "provenance": [
+  {
+   "artifact": "packages/oorexx_cornerman_rules_v0.1-dev10.zip",
+   "sha256": "84509e03bb2fe2ce003b3c3bc5cf164d1313a541c0b6d7f52815c63c9278e6cd"
+  }
+ ],
+ "related": [
+  "cornerman-rules.tasks",
+  "cornerman-rules.endpoint"
+ ]
+}
