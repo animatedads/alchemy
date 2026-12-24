@@ -1,0 +1,92 @@
+== ifthen
+1 Kim had twelve acorns. 
+2 If Kim ate two acorns. If Kim ate the acorns, Kim would have ten acorns. 
+3 If Kim ate two acorns. If Kim ate the acorns, Ed ate three acorns. 
+4 Kim had twelve acorns. 
+P02 eat {"supposed": true}
+P03 have {"given": [{"proposition": "P02"}]}
+P04 eat {"supposed": true}
+P05 eat {"given": [{"proposition": "P04"}]}
+== two
+1 If Kim ran. If Ed slept. If Kim ran and Ed slept, Tom was happy. 
+2 If Kim was hungry. If Kim was hungry, Kim ate an apple. If Kim was hungry, Kim drank some water. 
+3 If Ed slept. If Ed slept, Kim will run. 
+P01 run {"supposed": true}
+P02 sleep~00014735-v {"supposed": true}
+P03 be {"given": [{"proposition": "P01"}, {"proposition": "P02"}]}
+P04 be {"supposed": true}
+P05 eat {"given": [{"proposition": "P04"}]}
+P06 drink {"given": [{"proposition": "P04"}]}
+P07 sleep~00014735-v {"supposed": true}
+P08 run {"given": [{"proposition": "P07"}]}
+== notif
+1  UNREAD kim asked if ed ran .   [unread words: if ed ran]
+2  UNREAD kim wondered if the dog slept .
+3  UNREAD if kim frobs , ed ran .
+4  UNREAD if it rains , the dog may sleep .   [the condition is not read: it rains .   [no one for "it" to refer to]]
+5  UNREAD unless kim runs , the dog sleeps .
+== modal
+1 Kim may eat an acorn. 
+2 Kim may run. 
+3 Kim can run. 
+4 Kim would run. 
+5 Kim should run. 
+== rest
+1 There were 697 girls in the school. The rest were boys. 
+2 Kim ate the remaining acorns. 
+3 Kim found her remaining keys. 
+P01 be {"at": {"to": {"entity": "E02"}, "via": {"concept": "rel-in"}}}
+== short
+1 Tom had thirteen cookies. 
+2 Tom ate eighteen more cookies. 
+3 Tom ate three cookies. 
+4 Kim bought three red apples. 
+5 Ed bought two more apples. 
+6 Kim had five apples left. 
+== some
+1 82 children got on the bus at the bus stop. Some children got off the bus. 
+2 Some children ran. 
+P01 get~02215637-v {"at": {"to": {"entity": "E02"}, "via": {"concept": "rel-on"}}}
+== notshort
+1 Three cats and two dogs slept. 
+2  UNREAD two ran .   [no one for "2" to refer to]
+3  UNREAD kim is ten .   [unread copula: ten]
+4 Tom ran. UNREAD in 1943 , tom ran .   [unread front: in 1943; the clause after the comma is read]
+5  UNREAD kim had 14 left .   [no one for "14" to refer to]
+== nocomma
+1 Kim had 99 bananas, nine eggs and 27 marbles. 
+2 The recipe called for three cups of sugar, ten cups of flour and fifteen cups of salt. 
+== units
+1 Kim needed 5 more cups of flour than sugar. 
+2 Kim made 51 dollars. 
+3 Kim bought three white t-shirts. 
+P01 necessitate {"by": 5, "compare": "more", "counted": {"kinds": [{"concept": "flour", "oewn": "07584671-n"}]}, "than": {"kinds": [{"concept": "sugar", "oewn": "07875260-n"}]}}
+== did
+1 Kim did five push-ups. 
+2 Kim did her homework. 
+3  UNREAD kim did it .   [no one for "it" to refer to]
+4 Kim did not run. 
+5 What did Kim do? Ed read a book. Ed watched a film. 
+== only
+1 Kim bought bacon. 
+2 Kim ate two acorns. 
+3 Ed had ten keys. 
+4 Ed lost three keys. 
+5 Ed had seven keys. 
+6 Kim passed on monday. 
+P06 pass {"time": {"to": {"entity": "E08"}, "via": {"concept": "rel-on"}}}
+HOLDS     (unsure) Ed had the keys. - the text says 7; counting from "Ed had the keys." (10) the story has 10, not 7 - but this may have changed it: "Ed lost the keys."
+== over
+1 Ed washed cars over the weekend. Ed had five dollars now. 
+2 Kim jumped over the wall. 
+3 Kim ran fast. 
+4 Kim stood still. 
+P01 wash~01272763-v {"time": {"to": {"entity": "E03"}, "via": {"concept": "rel-over"}}}
+P02 have {"when": {"concept": "now"}}
+== initself
+1 Every pot had forty flowers. 
+2 The box had a key in it. 
+P02 have {"at": {"to": {"entity": "E02"}, "via": {"concept": "rel-in"}}}
+== able
+1 Kim had twenty beads. Kim can make five necklaces. 
+2 Kim did not eat an acorn. 
