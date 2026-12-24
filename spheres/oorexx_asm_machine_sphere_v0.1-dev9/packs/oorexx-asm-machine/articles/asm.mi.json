@@ -1,0 +1,46 @@
+{
+ "kind": "article",
+ "id": "asm.mi",
+ "sphere": "oorexx-asm-machine",
+ "version": "0.1-dev9",
+ "title": "IBM's Machine Interface",
+ "section": "start",
+ "summary": "Programs of the original model for the AS/400 and IBM i, in the source language of QPRCRTPG: 35 instructions on typed objects, packed and zoned decimal, tagged pointers, EBCDIC, and exception monitors.",
+ "authority": "built and tested offline (architecture Tom Dyer; code and writing Claude (Opus 5.6), 2026-12-24)",
+ "invariants": [
+  "There are no registers: the objects of the program are shown and set by name",
+  "A pointer has a tag that ordinary data cannot forge; writing over it makes it no pointer",
+  "The first exception monitor that fits takes the exception, in the order of declaration; H'0C00' is a class, H'0000' every exception",
+  "MCH1202 is H'0C02': each half of the number in hexadecimal",
+  "Monitors: IMD, SKP, RSG and CV with a branch point; IGN, DFR, INT and EXT are refused as not modelled",
+  "A variable that has no value is refused, and no monitor takes that: it is a refusal of this emulator",
+  "The object table in memory has its own layout, not IBM's; no program was compared with a real IBM i",
+  "13 words of the instruction stream were seen in IBM's listing of its example, and are the same"
+ ],
+ "procedure": [
+  "rexx asm.rex run examples/orders.mi",
+  "rexx asm.rex run examples/guarded.mi --set \"ARG1=X'81828340'\" --set ARG2=7",
+  "rexx asm.rex isa ibm-mi CMPNV"
+ ],
+ "provenance": [
+  {
+   "artifact": "packages/oorexx_asm_machine_v0.1-dev9/src/IbmMi.cls",
+   "sha256": "5a1c0ba11c2f3e326dd9a91ae6b604e13e83c41d15cafbee9ce1545e4086760d",
+   "claim": "processor and compiler"
+  },
+  {
+   "artifact": "packages/oorexx_asm_machine_v0.1-dev9/isa/ibm-mi.isa",
+   "sha256": "91ab55813e7f1c4e2075c59ad3e075428b81fdb2ca75708bcbd15a9dfb5f2bb4",
+   "claim": "the instructions"
+  },
+  {
+   "artifact": "packages/oorexx_asm_machine_v0.1-dev9/tests/test_mi.rex",
+   "sha256": "ec0ce7e757e5e1e421582dc62b027a66fe2791b16069966250432d6abb518d9d",
+   "claim": "138 checks"
+  }
+ ],
+ "qualification_boundaries": {
+  "status": "868 suite checks pass; 0 unexplained differences from hardware, QEMU, SingleStepTests, uCsim or simavr; 63 of 63 compiled C runs agree",
+  "field": "ooRexx 5.3.0 from the GitHub mirror; dev1 to dev8 also in Autobuild; not run on r13196"
+ }
+}
