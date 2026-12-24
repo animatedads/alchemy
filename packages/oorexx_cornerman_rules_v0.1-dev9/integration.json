@@ -1,0 +1,248 @@
+{
+ "schema": "alchemy.autobuild.integration/0.3",
+ "package": {
+  "name": "oorexx_cornerman_rules",
+  "version": "0.1-dev9",
+  "kind": "oorexx"
+ },
+ "working_directory": ".",
+ "environment": {
+  "set": {
+   "ALCHEMY_REPO_ROOT": "${REPO_ROOT}",
+   "LD_LIBRARY_PATH": "${REPO_ROOT}/packages/oorexx_foreign_runtime_v0.22.6/build:${REPO_ROOT}/packages/oorexx_crypto_v0.8.6/native:/usr/local/lib:/usr/lib"
+  },
+  "prepend_path": [],
+  "rexx_path": {
+   "mode": "replace",
+   "entries": [
+    "${PACKAGE_ROOT}",
+    "${REPO_ROOT}/packages/oorexx_business_rules_v0.1-dev13",
+    "${REPO_ROOT}/packages/oorexx_crypto_v0.8.6/src",
+    "${REPO_ROOT}/packages/oorexx_logging_v0.7/src",
+    "${REPO_ROOT}/packages/wire_ui_server_v0.17/src",
+    "${REPO_ROOT}/packages/runtime_reference_v0.4/src",
+    "${REPO_ROOT}/packages/oorexx_foreign_runtime_v0.22.6/rexx"
+   ],
+   "require_entries": true
+  },
+  "report": [
+   "ALCHEMY_REPO_ROOT",
+   "REXXSQL_LIB"
+  ]
+ },
+ "tests": [
+  {
+   "name": "module-version",
+   "argv": [
+    "rexx",
+    "tests/check_module_version.rex"
+   ],
+   "timeout_seconds": 180
+  },
+  {
+   "name": "named-packages",
+   "argv": [
+    "rexx",
+    "tests/check_named.rex"
+   ],
+   "timeout_seconds": 60
+  },
+  {
+   "name": "pitfalls",
+   "argv": [
+    "rexx",
+    "tests/check_pitfalls.rex"
+   ],
+   "timeout_seconds": 180
+  },
+  {
+   "name": "crypto",
+   "argv": [
+    "rexx",
+    "tests/check_crypto.rex"
+   ],
+   "timeout_seconds": 60
+  },
+  {
+   "name": "rules",
+   "argv": [
+    "rexx",
+    "tests/unit_rules.rex"
+   ],
+   "timeout_seconds": 300
+  },
+  {
+   "name": "desk",
+   "argv": [
+    "rexx",
+    "tests/unit_desk.rex"
+   ],
+   "timeout_seconds": 600
+  },
+  {
+   "name": "shelf",
+   "argv": [
+    "rexx",
+    "tests/unit_shelf.rex"
+   ],
+   "timeout_seconds": 300
+  },
+  {
+   "name": "source-control-location",
+   "argv": [
+    "rexx",
+    "tests/unit_example.rex"
+   ],
+   "timeout_seconds": 600
+  },
+  {
+   "name": "gateway",
+   "argv": [
+    "rexx",
+    "tests/unit_gateway.rex"
+   ],
+   "timeout_seconds": 600
+  },
+  {
+   "name": "people",
+   "argv": [
+    "rexx",
+    "tests/unit_people.rex"
+   ],
+   "timeout_seconds": 600
+  },
+  {
+   "name": "chains",
+   "argv": [
+    "rexx",
+    "tests/unit_chain.rex"
+   ],
+   "timeout_seconds": 600
+  },
+  {
+   "name": "paste",
+   "argv": [
+    "rexx",
+    "tests/unit_paste.rex"
+   ],
+   "timeout_seconds": 600
+  },
+  {
+   "name": "holes",
+   "argv": [
+    "rexx",
+    "tests/unit_holes.rex",
+    "60"
+   ],
+   "timeout_seconds": 600
+  },
+  {
+   "name": "snippets-over-http",
+   "argv": [
+    "python3",
+    "-I",
+    "tests/client_server.py"
+   ],
+   "timeout_seconds": 600
+  },
+  {
+   "name": "damaged-people",
+   "argv": [
+    "rexx",
+    "tests/fuzz_people.rex",
+    "300"
+   ],
+   "timeout_seconds": 600
+  },
+  {
+   "name": "gateway-addresses",
+   "argv": [
+    "rexx",
+    "tests/test_roads.rex"
+   ],
+   "timeout_seconds": 600
+  },
+  {
+   "name": "damaged-gateway",
+   "argv": [
+    "rexx",
+    "tests/fuzz_gateway.rex",
+    "1000"
+   ],
+   "timeout_seconds": 600
+  },
+  {
+   "name": "damaged-desk",
+   "argv": [
+    "rexx",
+    "tests/fuzz_desk.rex",
+    "300"
+   ],
+   "timeout_seconds": 600
+  },
+  {
+   "name": "brute-force",
+   "argv": [
+    "rexx",
+    "tests/test_brute.rex"
+   ],
+   "timeout_seconds": 600
+  },
+  {
+   "name": "damaged-input",
+   "argv": [
+    "rexx",
+    "tests/test_fuzz.rex"
+   ],
+   "timeout_seconds": 600
+  },
+  {
+   "name": "cornerman-core",
+   "argv": [
+    "rexx",
+    "tests/test_core.rex"
+   ],
+   "timeout_seconds": 900
+  },
+  {
+   "name": "ask",
+   "argv": [
+    "rexx",
+    "tests/unit_ask.rex"
+   ],
+   "timeout_seconds": 300
+  },
+  {
+   "name": "try",
+   "argv": [
+    "sh",
+    "tests/test_try.sh"
+   ],
+   "timeout_seconds": 300
+  },
+  {
+   "name": "client-files",
+   "argv": [
+    "rexx",
+    "bin/clients.rex",
+    "check"
+   ],
+   "timeout_seconds": 60
+  },
+  {
+   "name": "manifest",
+   "argv": [
+    "rexx",
+    "bin/manifest.rex",
+    "check"
+   ],
+   "timeout_seconds": 60
+  }
+ ],
+ "publish": {
+  "tree": {
+   "source": ".",
+   "path": "packages/oorexx_cornerman_rules_v0.1-dev9"
+  }
+ }
+}
