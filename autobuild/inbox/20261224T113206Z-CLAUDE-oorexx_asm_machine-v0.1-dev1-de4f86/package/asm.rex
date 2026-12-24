@@ -1,0 +1,161 @@
+/* asm.rex - assembly programs for x86-64 and the MC68000: check, run, step forward and back.
+ * Architecture: Tom Dyer.  Code: Claude (Opus 5.6).
+ *
+ *   rexx asm.rex run    PROGRAM [options]     assemble, run, report
+ *   rexx asm.rex check  PROGRAM [options]     assemble only: is it right for this chip?
+ *   rexx asm.rex list   PROGRAM [options]     address, bytes and source side by side
+ *   rexx asm.rex trace  PROGRAM [options]     every instruction and what it changed
+ *   rexx asm.rex debug  PROGRAM [options]     step forward and back by hand
+ *   rexx asm.rex witness PROGRAM [options]    one TAB-separated line, for harnesses
+ *   rexx asm.rex isa    CHIP [MNEMONIC]       the published instruction set
+ *
+ *   --chip x86-64|m68000    otherwise from the name: .asm .nasm .s are x86-64; .x68 .68k .m68 m68000
+ *   --memory paged|sparse|cache    --input TEXT    --stdin    --selfmod    --no-abi
+ *   --steps N (default 200000)     --tape N (default 50000)     --set REG=VALUE   */
+parse arg command file rest
+command=command~lower
+signal on syntax name failed
+signal on halt
+if command="" | command="help" then do
+  do i=1 while sourceline(i)\="parse arg command file rest"; say sourceline(i)~substr(4); end
+  exit 0
+end
+if command="isa" then exit publishedSet(file,rest)
+if wordpos(command,"run check list trace debug witness")=0 then call fault "BAD_COMMAND",command "is not a command","rexx asm.rex help"
+if file~left(1)='"' then parse value file rest with '"' file '"' rest
+chip=""; memory="paged"; input=""; selfmod=.false; abi=.true; limit=200000; tape=50000
+sets=.array~new
+do while rest\=""
+  parse var rest o rest
+  select
+    when o="--chip" then parse var rest chip rest
+    when o="--memory" then parse var rest memory rest
+    when o="--steps" then parse var rest limit rest
+    when o="--tape" then parse var rest tape rest
+    when o="--set" then do
+      parse var rest s rest
+      sets~append(s)
+    end
+    when o="--input" then do
+      rest=rest~strip
+      if rest~left(1)='"' then parse var rest '"' input '"' rest
+      else parse var rest input rest
+      input=input~changestr("\n","0A"x)
+    end
+    when o="--stdin" then input=.stdin~charin(1,max(1,.stdin~chars))
+    when o="--selfmod" then selfmod=.true
+    when o="--no-abi" then abi=.false
+    otherwise call fault "BAD_COMMAND","the option" o "is not known","rexx asm.rex help"
+  end
+end
+if \limit~datatype("W") | \tape~datatype("W") then call fault "BAD_COMMAND","--steps and --tape need a number"
+s=.stream~new(file)
+if s~query("exists")="" then call fault "NO_PROGRAM","there is no file" file
+s~open("read"); source=s~charin(1,s~chars); s~close
+if chip="" then chip=chipFor(file)
+machine=.AsmMachines~build(chip,source,input,memory,selfmod,max(1,tape))
+machine~cpu~checkAbi=abi
+do x over sets
+  parse var x r "=" v
+  p=machine~cpu~parseRegister(r)
+  if p==.nil then call fault "BAD_COMMAND",r "is not a register of" machine~cpu~moduleName
+  if v~left(2)~upper="0X" then v=x2d(v~substr(3))
+  if v~left(1)="$" then v=x2d(v~substr(2))
+  machine~cpu~setRegister(p[1],v)
+end
+view=.AsmView~new(machine)
+select
+  when command="check" then do
+    view~assemblyNotes
+    n=0; b=0
+    do l over machine~program~listing
+      if l~isCode then n=n+1
+      b=b+l~length
+    end
+    say "Right for the" machine~cpu~instructionSet~title~strip":" n "instructions," b "bytes, starts at" machine~where(machine~program~entry)"."
+    exit 0
+  end
+  when command="list" then do
+    view~listing
+    exit 0
+  end
+  when command="debug" then do
+    .AsmDebugger~new(machine,view,limit)~run
+    exit 0
+  end
+  when command="witness" then exit witness()
+  otherwise nop
+end
+view~assemblyNotes
+if command="trace" then do
+  how="STEP_LIMIT"
+  do limit
+    if \machine~step then do; how=machine~status; leave; end
+    say view~stepLine(machine~tapeAt(machine~steps))
+    if machine~status\="READY" then do; how=machine~status; leave; end
+  end
+end
+else how=machine~run(limit)
+exit view~report(how,limit)
+
+failed:
+  f=faultFrom(condition("O"))
+  if command="witness" then do
+    say "REFUSE" || "09"x || f~code || "09"x || f~line || "09"x || "" || "09"x || c2x(f~message)
+    exit 1
+  end
+  call showFault f
+  exit 1
+halt:
+  say "Stopped."
+  exit 130
+
+witness: procedure expose machine limit
+  how=machine~run(limit); t="09"x; out=c2x(machine~environment~output)
+  if how="STEP_LIMIT" then do
+    say "REFUSE"t"LIMIT_STEPS"t || machine~program~lineAt(machine~cpu~pc) || t || out || t || c2x("no end after" limit "instructions")
+    return 1
+  end
+  if how="REFUSED" then do
+    f=machine~fault
+    say "REFUSE"t || f~code || t || f~line || t || out || t || c2x(f~message)
+    return 1
+  end
+  if how="EXITED" then v=machine~environment~exitCode
+  else v=machine~cpu~resultValue
+  if v==.nil then do
+    say "REFUSE"t"UNINITIALISED"t"0"t || out || t || c2x("returns without setting the result register")
+    return 1
+  end
+  say "RETURN"t || v || t || out
+  return 0
+
+chipFor: procedure
+  use arg file
+  e=file~substr(file~lastPos(".")+1)~lower
+  if wordpos(e,"x68 68k m68 m68k")>0 then return "m68000"
+  if wordpos(e,"asm nasm s")>0 then return "x86-64"
+  call fault "UNKNOWN_CHIP","the name" file "does not say which chip it is for","Add --chip x86-64 or --chip m68000."
+
+publishedSet: procedure
+  use arg chip,m
+  if chip="" then call fault "BAD_COMMAND","isa needs a chip:" .AsmMachines~chips~toString("L",", ")
+  cpu=.AsmMachines~newCpu(chip); set=cpu~instructionSet; m=m~strip~upper
+  if m\=="" then do
+    do l over set~describe(m); say l; end
+    return 0
+  end
+  say set~title
+  say "Source:" set~source
+  say "Byte order:" set~byteOrder"   flags:" set~flags~toString("L"," ")
+  say
+  do p over set~instructions
+    say p~mnemonic~left(9) p~effects~left(7) p~summary
+  end
+  say
+  say set~instructions~items "entries. For one of them: rexx asm.rex isa" set~chip "MNEMONIC"
+  return 0
+
+::requires "src/AsmMachines.cls"
+::requires "src/AsmFrontEnd.cls"
+::options digits 45
