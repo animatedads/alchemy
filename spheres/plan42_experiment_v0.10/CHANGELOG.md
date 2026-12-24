@@ -1,0 +1,41 @@
+# Changelog
+
+## 0.1
+- Initial sphere scaffold.
+
+## 0.2 (19 Dec 2026)
+- Added plan42.core-dev9-dev13, plan42.conformance, plan42.validate-and-contract, plan42.version-sequence.
+- Updated known-issues (BUG-006, BUG-007) and the ooRexx, Bash, C and spec-validation articles with dev9-dev12 status; ChatGPT's original text kept.
+- Architecture: Tom Dyer. Written by: Claude (Opus 5.5). Original sphere: ChatGPT.
+
+## 0.3 (19 Dec 2026)
+- dev14: the in-process generator is retired (Tom Dyer's decision); BUG-006 fixed; core and conformance articles updated.
+- Architecture: Tom Dyer. Written by: Claude (Opus 5.5).
+
+## 0.4 (21 Dec 2026)
+- Core article: dev15, dev16 (ChatGPT), dev17 C front end (Claude). BUG-008: libclang absent on Autobuild.
+- Architecture: Tom Dyer. Written by: Claude (Opus 5.5).
+
+## 0.5 (21 Dec 2026)
+- dev18: c2plan42 without pip; BUG-008 fixed.
+- Architecture: Tom Dyer. Written by: Claude (Opus 5.5).
+
+## 0.6 (22 Dec 2026)
+- dev19: node specification 1.4. New article plan42.spec-1-4 (nodes, pointer model, library table, measurements, limits). Core article names dev19. BUG-009 to BUG-012 recorded as fixed.
+- Architecture: Tom Dyer. Written by: Claude (Opus 5.5).
+
+## 0.7 (22 Dec 2026)
+- dev20: node specification 1.5. New article plan42.spec-1-5. Core article names dev20. BUG-013 to BUG-016 recorded as fixed.
+- Architecture: Tom Dyer. Written by: Claude (Opus 5.5).
+
+## 0.8 (23 Dec 2026)
+- dev21: node specification 1.6. New article plan42.spec-1-6. Core article names dev21. BUG-017 to BUG-021 recorded as fixed.
+- Architecture: Tom Dyer. Written by: Claude (Opus 5.5).
+
+## 0.9 (24 Dec 2026)
+- dev22: node specification 1.7. New article plan42.spec-1-7. Core article names dev22. BUG-022 to BUG-029 recorded as fixed.
+- Architecture: Tom Dyer. Written by: Claude (Opus 5.5).
+
+## 0.10 (24 Dec 2026)
+- dev23: node specification 1.8. New article plan42.spec-1-8. Core article names dev23. BUG-030 to BUG-037 recorded as fixed.
+- Architecture: Tom Dyer. Written by: Claude (Opus 5.5).
