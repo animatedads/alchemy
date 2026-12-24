@@ -1,0 +1,1434 @@
+{
+ "spec": "1.4",
+ "module": "v14_library",
+ "description": "Plan42 1.4: the library table (text, list, dictionary, number) through impl_use, and the same functions reached by METHOD nodes",
+ "nodes": [
+  {
+   "op": "routine",
+   "name": "main",
+   "params": [],
+   "body": [
+    {
+     "op": "declare",
+     "name": "s",
+     "value": {
+      "op": "literal",
+      "value": "  Hello, World  "
+     }
+    },
+    {
+     "op": "output",
+     "expr": {
+      "op": "format",
+      "template": "[{a}]",
+      "args": {
+       "a": {
+        "op": "impl_use",
+        "name": "preferred.string.strip",
+        "args": [
+         {
+          "op": "var",
+          "name": "s"
+         }
+        ]
+       }
+      }
+     }
+    },
+    {
+     "op": "output",
+     "expr": {
+      "op": "format",
+      "template": "[{a}]",
+      "args": {
+       "a": {
+        "op": "impl_use",
+        "name": "preferred.string.lstrip",
+        "args": [
+         {
+          "op": "var",
+          "name": "s"
+         }
+        ]
+       }
+      }
+     }
+    },
+    {
+     "op": "output",
+     "expr": {
+      "op": "format",
+      "template": "[{a}]",
+      "args": {
+       "a": {
+        "op": "impl_use",
+        "name": "preferred.string.rstrip",
+        "args": [
+         {
+          "op": "var",
+          "name": "s"
+         }
+        ]
+       }
+      }
+     }
+    },
+    {
+     "op": "output",
+     "expr": {
+      "op": "impl_use",
+      "name": "preferred.string.strip",
+      "args": [
+       {
+        "op": "literal",
+        "value": "xxhixx"
+       },
+       {
+        "op": "literal",
+        "value": "x"
+       }
+      ]
+     }
+    },
+    {
+     "op": "output",
+     "expr": {
+      "op": "impl_use",
+      "name": "preferred.string.lower",
+      "args": [
+       {
+        "op": "literal",
+        "value": "MiXed"
+       }
+      ]
+     }
+    },
+    {
+     "op": "output",
+     "expr": {
+      "op": "impl_use",
+      "name": "preferred.string.upper",
+      "args": [
+       {
+        "op": "literal",
+        "value": "MiXed"
+       }
+      ]
+     }
+    },
+    {
+     "op": "output",
+     "expr": {
+      "op": "impl_use",
+      "name": "preferred.string.capitalize",
+      "args": [
+       {
+        "op": "literal",
+        "value": "hELLO"
+       }
+      ]
+     }
+    },
+    {
+     "op": "output",
+     "expr": {
+      "op": "impl_use",
+      "name": "preferred.string.split",
+      "args": [
+       {
+        "op": "literal",
+        "value": "a,b,,c"
+       },
+       {
+        "op": "literal",
+        "value": ","
+       }
+      ]
+     }
+    },
+    {
+     "op": "output",
+     "expr": {
+      "op": "impl_use",
+      "name": "preferred.string.split",
+      "args": [
+       {
+        "op": "literal",
+        "value": "  two   words \t here "
+       }
+      ]
+     }
+    },
+    {
+     "op": "output",
+     "expr": {
+      "op": "impl_use",
+      "name": "preferred.string.splitlines",
+      "args": [
+       {
+        "op": "literal",
+        "value": "one\ntwo\r\nthree\n"
+       }
+      ]
+     }
+    },
+    {
+     "op": "output",
+     "expr": {
+      "op": "impl_use",
+      "name": "preferred.string.join",
+      "args": [
+       {
+        "op": "literal",
+        "value": "-"
+       },
+       {
+        "op": "list",
+        "items": [
+         {
+          "op": "literal",
+          "value": "a"
+         },
+         {
+          "op": "literal",
+          "value": "b"
+         },
+         {
+          "op": "literal",
+          "value": "c"
+         }
+        ]
+       }
+      ]
+     }
+    },
+    {
+     "op": "output",
+     "expr": {
+      "op": "impl_use",
+      "name": "preferred.string.replace",
+      "args": [
+       {
+        "op": "literal",
+        "value": "banana"
+       },
+       {
+        "op": "literal",
+        "value": "an"
+       },
+       {
+        "op": "literal",
+        "value": "AN"
+       }
+      ]
+     }
+    },
+    {
+     "op": "output",
+     "expr": {
+      "op": "impl_use",
+      "name": "preferred.string.find",
+      "args": [
+       {
+        "op": "literal",
+        "value": "banana"
+       },
+       {
+        "op": "literal",
+        "value": "nan"
+       }
+      ]
+     }
+    },
+    {
+     "op": "output",
+     "expr": {
+      "op": "impl_use",
+      "name": "preferred.string.find",
+      "args": [
+       {
+        "op": "literal",
+        "value": "banana"
+       },
+       {
+        "op": "literal",
+        "value": "x"
+       }
+      ]
+     }
+    },
+    {
+     "op": "output",
+     "expr": {
+      "op": "impl_use",
+      "name": "preferred.string.count",
+      "args": [
+       {
+        "op": "literal",
+        "value": "banana"
+       },
+       {
+        "op": "literal",
+        "value": "an"
+       }
+      ]
+     }
+    },
+    {
+     "op": "if",
+     "cond": {
+      "op": "impl_use",
+      "name": "preferred.string.startswith",
+      "args": [
+       {
+        "op": "literal",
+        "value": "banana"
+       },
+       {
+        "op": "literal",
+        "value": "ban"
+       }
+      ]
+     },
+     "body": [
+      {
+       "op": "output",
+       "expr": {
+        "op": "literal",
+        "value": "starts with ban"
+       }
+      }
+     ]
+    },
+    {
+     "op": "if",
+     "cond": {
+      "op": "impl_use",
+      "name": "preferred.string.endswith",
+      "args": [
+       {
+        "op": "literal",
+        "value": "banana"
+       },
+       {
+        "op": "literal",
+        "value": "nan"
+       }
+      ]
+     },
+     "body": [
+      {
+       "op": "output",
+       "expr": {
+        "op": "literal",
+        "value": "ends with nan"
+       }
+      }
+     ],
+     "else_body": [
+      {
+       "op": "output",
+       "expr": {
+        "op": "literal",
+        "value": "does not end with nan"
+       }
+      }
+     ]
+    },
+    {
+     "op": "if",
+     "cond": {
+      "op": "impl_use",
+      "name": "preferred.string.isdigit",
+      "args": [
+       {
+        "op": "literal",
+        "value": "2026"
+       }
+      ]
+     },
+     "body": [
+      {
+       "op": "output",
+       "expr": {
+        "op": "literal",
+        "value": "digits"
+       }
+      }
+     ]
+    },
+    {
+     "op": "if",
+     "cond": {
+      "op": "impl_use",
+      "name": "preferred.string.isalpha",
+      "args": [
+       {
+        "op": "literal",
+        "value": "abc1"
+       }
+      ]
+     },
+     "body": [
+      {
+       "op": "output",
+       "expr": {
+        "op": "literal",
+        "value": "letters"
+       }
+      }
+     ],
+     "else_body": [
+      {
+       "op": "output",
+       "expr": {
+        "op": "literal",
+        "value": "not only letters"
+       }
+      }
+     ]
+    },
+    {
+     "op": "output",
+     "expr": {
+      "op": "impl_use",
+      "name": "preferred.string.zfill",
+      "args": [
+       {
+        "op": "literal",
+        "value": "-42"
+       },
+       {
+        "op": "literal",
+        "value": 6
+       }
+      ]
+     }
+    },
+    {
+     "op": "output",
+     "expr": {
+      "op": "format",
+      "template": "[{a}][{b}]",
+      "args": {
+       "a": {
+        "op": "impl_use",
+        "name": "preferred.string.ljust",
+        "args": [
+         {
+          "op": "literal",
+          "value": "ab"
+         },
+         {
+          "op": "literal",
+          "value": 4
+         }
+        ]
+       },
+       "b": {
+        "op": "impl_use",
+        "name": "preferred.string.rjust",
+        "args": [
+         {
+          "op": "literal",
+          "value": "ab"
+         },
+         {
+          "op": "literal",
+          "value": 4
+         },
+         {
+          "op": "literal",
+          "value": "."
+         }
+        ]
+       }
+      }
+     }
+    },
+    {
+     "op": "output",
+     "expr": {
+      "op": "impl_use",
+      "name": "preferred.string.ord",
+      "args": [
+       {
+        "op": "literal",
+        "value": "A"
+       }
+      ]
+     }
+    },
+    {
+     "op": "output",
+     "expr": {
+      "op": "impl_use",
+      "name": "preferred.string.chr",
+      "args": [
+       {
+        "op": "literal",
+        "value": 97
+       }
+      ]
+     }
+    },
+    {
+     "op": "declare",
+     "name": "nums",
+     "value": {
+      "op": "list",
+      "items": [
+       {
+        "op": "literal",
+        "value": 5
+       },
+       {
+        "op": "literal",
+        "value": 3
+       },
+       {
+        "op": "literal",
+        "value": 10
+       }
+      ]
+     }
+    },
+    {
+     "op": "expr",
+     "expr": {
+      "op": "impl_use",
+      "name": "preferred.list.append",
+      "args": [
+       {
+        "op": "var",
+        "name": "nums"
+       },
+       {
+        "op": "literal",
+        "value": 1
+       }
+      ]
+     }
+    },
+    {
+     "op": "expr",
+     "expr": {
+      "op": "impl_use",
+      "name": "preferred.list.insert",
+      "args": [
+       {
+        "op": "var",
+        "name": "nums"
+       },
+       {
+        "op": "literal",
+        "value": 1
+       },
+       {
+        "op": "literal",
+        "value": 7
+       }
+      ]
+     }
+    },
+    {
+     "op": "output",
+     "expr": {
+      "op": "var",
+      "name": "nums"
+     }
+    },
+    {
+     "op": "output",
+     "expr": {
+      "op": "impl_use",
+      "name": "preferred.list.sorted",
+      "args": [
+       {
+        "op": "var",
+        "name": "nums"
+       }
+      ]
+     }
+    },
+    {
+     "op": "expr",
+     "expr": {
+      "op": "impl_use",
+      "name": "preferred.list.sort",
+      "args": [
+       {
+        "op": "var",
+        "name": "nums"
+       }
+      ]
+     }
+    },
+    {
+     "op": "output",
+     "expr": {
+      "op": "var",
+      "name": "nums"
+     }
+    },
+    {
+     "op": "expr",
+     "expr": {
+      "op": "impl_use",
+      "name": "preferred.list.reverse",
+      "args": [
+       {
+        "op": "var",
+        "name": "nums"
+       }
+      ]
+     }
+    },
+    {
+     "op": "output",
+     "expr": {
+      "op": "var",
+      "name": "nums"
+     }
+    },
+    {
+     "op": "output",
+     "expr": {
+      "op": "impl_use",
+      "name": "preferred.list.pop",
+      "args": [
+       {
+        "op": "var",
+        "name": "nums"
+       }
+      ]
+     }
+    },
+    {
+     "op": "output",
+     "expr": {
+      "op": "impl_use",
+      "name": "preferred.list.pop",
+      "args": [
+       {
+        "op": "var",
+        "name": "nums"
+       },
+       {
+        "op": "literal",
+        "value": 0
+       }
+      ]
+     }
+    },
+    {
+     "op": "output",
+     "expr": {
+      "op": "var",
+      "name": "nums"
+     }
+    },
+    {
+     "op": "expr",
+     "expr": {
+      "op": "impl_use",
+      "name": "preferred.list.extend",
+      "args": [
+       {
+        "op": "var",
+        "name": "nums"
+       },
+       {
+        "op": "list",
+        "items": [
+         {
+          "op": "literal",
+          "value": 3
+         },
+         {
+          "op": "literal",
+          "value": 3
+         }
+        ]
+       }
+      ]
+     }
+    },
+    {
+     "op": "expr",
+     "expr": {
+      "op": "impl_use",
+      "name": "preferred.list.remove",
+      "args": [
+       {
+        "op": "var",
+        "name": "nums"
+       },
+       {
+        "op": "literal",
+        "value": 7
+       }
+      ]
+     }
+    },
+    {
+     "op": "output",
+     "expr": {
+      "op": "var",
+      "name": "nums"
+     }
+    },
+    {
+     "op": "output",
+     "expr": {
+      "op": "impl_use",
+      "name": "preferred.list.index",
+      "args": [
+       {
+        "op": "var",
+        "name": "nums"
+       },
+       {
+        "op": "literal",
+        "value": 3
+       }
+      ]
+     }
+    },
+    {
+     "op": "output",
+     "expr": {
+      "op": "impl_use",
+      "name": "preferred.list.count",
+      "args": [
+       {
+        "op": "var",
+        "name": "nums"
+       },
+       {
+        "op": "literal",
+        "value": 3
+       }
+      ]
+     }
+    },
+    {
+     "op": "output",
+     "expr": {
+      "op": "format",
+      "template": "{a} {b} {c}",
+      "args": {
+       "a": {
+        "op": "impl_use",
+        "name": "preferred.list.sum",
+        "args": [
+         {
+          "op": "var",
+          "name": "nums"
+         }
+        ]
+       },
+       "b": {
+        "op": "impl_use",
+        "name": "preferred.list.min",
+        "args": [
+         {
+          "op": "var",
+          "name": "nums"
+         }
+        ]
+       },
+       "c": {
+        "op": "impl_use",
+        "name": "preferred.list.max",
+        "args": [
+         {
+          "op": "var",
+          "name": "nums"
+         }
+        ]
+       }
+      }
+     }
+    },
+    {
+     "op": "output",
+     "expr": {
+      "op": "impl_use",
+      "name": "preferred.list.sorted",
+      "args": [
+       {
+        "op": "list",
+        "items": [
+         {
+          "op": "literal",
+          "value": "pear"
+         },
+         {
+          "op": "literal",
+          "value": "Apple"
+         },
+         {
+          "op": "literal",
+          "value": "fig"
+         }
+        ]
+       }
+      ]
+     }
+    },
+    {
+     "op": "output",
+     "expr": {
+      "op": "impl_use",
+      "name": "preferred.list.reversed",
+      "args": [
+       {
+        "op": "list",
+        "items": [
+         {
+          "op": "literal",
+          "value": 1
+         },
+         {
+          "op": "literal",
+          "value": 2
+         },
+         {
+          "op": "literal",
+          "value": 3
+         }
+        ]
+       }
+      ]
+     }
+    },
+    {
+     "op": "if",
+     "cond": {
+      "op": "impl_use",
+      "name": "preferred.list.any",
+      "args": [
+       {
+        "op": "list",
+        "items": [
+         {
+          "op": "literal",
+          "value": 0
+         },
+         {
+          "op": "literal",
+          "value": ""
+         },
+         {
+          "op": "literal",
+          "value": 4
+         }
+        ]
+       }
+      ]
+     },
+     "body": [
+      {
+       "op": "output",
+       "expr": {
+        "op": "literal",
+        "value": "any true"
+       }
+      }
+     ]
+    },
+    {
+     "op": "if",
+     "cond": {
+      "op": "impl_use",
+      "name": "preferred.list.all",
+      "args": [
+       {
+        "op": "list",
+        "items": [
+         {
+          "op": "literal",
+          "value": 1
+         },
+         {
+          "op": "literal",
+          "value": ""
+         },
+         {
+          "op": "literal",
+          "value": 4
+         }
+        ]
+       }
+      ]
+     },
+     "body": [
+      {
+       "op": "output",
+       "expr": {
+        "op": "literal",
+        "value": "all true"
+       }
+      }
+     ],
+     "else_body": [
+      {
+       "op": "output",
+       "expr": {
+        "op": "literal",
+        "value": "not all true"
+       }
+      }
+     ]
+    },
+    {
+     "op": "declare",
+     "name": "d",
+     "value": {
+      "op": "dict",
+      "entries": [
+       {
+        "key": {
+         "op": "literal",
+         "value": "a"
+        },
+        "value": {
+         "op": "literal",
+         "value": 1
+        }
+       },
+       {
+        "key": {
+         "op": "literal",
+         "value": "b"
+        },
+        "value": {
+         "op": "literal",
+         "value": 2
+        }
+       }
+      ]
+     }
+    },
+    {
+     "op": "output",
+     "expr": {
+      "op": "impl_use",
+      "name": "preferred.dict.get",
+      "args": [
+       {
+        "op": "var",
+        "name": "d"
+       },
+       {
+        "op": "literal",
+        "value": "a"
+       }
+      ]
+     }
+    },
+    {
+     "op": "output",
+     "expr": {
+      "op": "impl_use",
+      "name": "preferred.dict.get",
+      "args": [
+       {
+        "op": "var",
+        "name": "d"
+       },
+       {
+        "op": "literal",
+        "value": "zz"
+       },
+       {
+        "op": "literal",
+        "value": "none"
+       }
+      ]
+     }
+    },
+    {
+     "op": "output",
+     "expr": {
+      "op": "cast",
+      "expr": {
+       "op": "impl_use",
+       "name": "preferred.dict.get",
+       "args": [
+        {
+         "op": "var",
+         "name": "d"
+        },
+        {
+         "op": "literal",
+         "value": "zz"
+        }
+       ]
+      },
+      "to": "str"
+     }
+    },
+    {
+     "op": "output",
+     "expr": {
+      "op": "impl_use",
+      "name": "preferred.dict.setdefault",
+      "args": [
+       {
+        "op": "var",
+        "name": "d"
+       },
+       {
+        "op": "literal",
+        "value": "c"
+       },
+       {
+        "op": "literal",
+        "value": 3
+       }
+      ]
+     }
+    },
+    {
+     "op": "output",
+     "expr": {
+      "op": "impl_use",
+      "name": "preferred.dict.setdefault",
+      "args": [
+       {
+        "op": "var",
+        "name": "d"
+       },
+       {
+        "op": "literal",
+        "value": "c"
+       },
+       {
+        "op": "literal",
+        "value": 99
+       }
+      ]
+     }
+    },
+    {
+     "op": "output",
+     "expr": {
+      "op": "impl_use",
+      "name": "preferred.list.sorted",
+      "args": [
+       {
+        "op": "impl_use",
+        "name": "preferred.dict.keys",
+        "args": [
+         {
+          "op": "var",
+          "name": "d"
+         }
+        ]
+       }
+      ]
+     }
+    },
+    {
+     "op": "output",
+     "expr": {
+      "op": "impl_use",
+      "name": "preferred.list.sorted",
+      "args": [
+       {
+        "op": "impl_use",
+        "name": "preferred.dict.values",
+        "args": [
+         {
+          "op": "var",
+          "name": "d"
+         }
+        ]
+       }
+      ]
+     }
+    },
+    {
+     "op": "output",
+     "expr": {
+      "op": "impl_use",
+      "name": "preferred.dict.pop",
+      "args": [
+       {
+        "op": "var",
+        "name": "d"
+       },
+       {
+        "op": "literal",
+        "value": "a"
+       }
+      ]
+     }
+    },
+    {
+     "op": "output",
+     "expr": {
+      "op": "impl_use",
+      "name": "preferred.dict.pop",
+      "args": [
+       {
+        "op": "var",
+        "name": "d"
+       },
+       {
+        "op": "literal",
+        "value": "a"
+       },
+       {
+        "op": "literal",
+        "value": "gone"
+       }
+      ]
+     }
+    },
+    {
+     "op": "expr",
+     "expr": {
+      "op": "impl_use",
+      "name": "preferred.dict.update",
+      "args": [
+       {
+        "op": "var",
+        "name": "d"
+       },
+       {
+        "op": "dict",
+        "entries": [
+         {
+          "key": {
+           "op": "literal",
+           "value": "z"
+          },
+          "value": {
+           "op": "literal",
+           "value": 26
+          }
+         }
+        ]
+       }
+      ]
+     }
+    },
+    {
+     "op": "declare",
+     "name": "total",
+     "value": {
+      "op": "literal",
+      "value": 0
+     }
+    },
+    {
+     "op": "for_each",
+     "vars": [
+      "k",
+      "v"
+     ],
+     "in": {
+      "op": "impl_use",
+      "name": "preferred.dict.items",
+      "args": [
+       {
+        "op": "var",
+        "name": "d"
+       }
+      ]
+     },
+     "body": [
+      {
+       "op": "assign",
+       "target": "total",
+       "value": {
+        "op": "add",
+        "left": {
+         "op": "var",
+         "name": "total"
+        },
+        "right": {
+         "op": "var",
+         "name": "v"
+        }
+       }
+      }
+     ]
+    },
+    {
+     "op": "output",
+     "expr": {
+      "op": "var",
+      "name": "total"
+     }
+    },
+    {
+     "op": "output",
+     "expr": {
+      "op": "format",
+      "template": "{a} {b} {c}",
+      "args": {
+       "a": {
+        "op": "impl_use",
+        "name": "preferred.math.abs",
+        "args": [
+         {
+          "op": "literal",
+          "value": -5
+         }
+        ]
+       },
+       "b": {
+        "op": "impl_use",
+        "name": "preferred.math.min",
+        "args": [
+         {
+          "op": "literal",
+          "value": 3
+         },
+         {
+          "op": "literal",
+          "value": 1
+         },
+         {
+          "op": "literal",
+          "value": 2
+         }
+        ]
+       },
+       "c": {
+        "op": "impl_use",
+        "name": "preferred.math.max",
+        "args": [
+         {
+          "op": "literal",
+          "value": 3
+         },
+         {
+          "op": "literal",
+          "value": 11
+         }
+        ]
+       }
+      }
+     }
+    },
+    {
+     "op": "output",
+     "expr": {
+      "op": "format",
+      "template": "{a} {b} {c}",
+      "args": {
+       "a": {
+        "op": "impl_use",
+        "name": "preferred.math.floor",
+        "args": [
+         {
+          "op": "literal",
+          "value": -2.5
+         }
+        ]
+       },
+       "b": {
+        "op": "impl_use",
+        "name": "preferred.math.ceil",
+        "args": [
+         {
+          "op": "literal",
+          "value": 2.1
+         }
+        ]
+       },
+       "c": {
+        "op": "impl_use",
+        "name": "preferred.math.gcd",
+        "args": [
+         {
+          "op": "literal",
+          "value": 12
+         },
+         {
+          "op": "literal",
+          "value": 18
+         }
+        ]
+       }
+      }
+     }
+    },
+    {
+     "op": "declare",
+     "name": "items",
+     "value": {
+      "op": "list",
+      "items": []
+     }
+    },
+    {
+     "op": "expr",
+     "expr": {
+      "op": "method",
+      "obj": {
+       "op": "var",
+       "name": "items"
+      },
+      "name": "append",
+      "args": [
+       {
+        "op": "literal",
+        "value": "x"
+       }
+      ]
+     }
+    },
+    {
+     "op": "expr",
+     "expr": {
+      "op": "method",
+      "obj": {
+       "op": "var",
+       "name": "items"
+      },
+      "name": "append",
+      "args": [
+       {
+        "op": "literal",
+        "value": "y"
+       }
+      ]
+     }
+    },
+    {
+     "op": "expr",
+     "expr": {
+      "op": "method",
+      "obj": {
+       "op": "var",
+       "name": "items"
+      },
+      "name": "insert",
+      "args": [
+       {
+        "op": "literal",
+        "value": 0
+       },
+       {
+        "op": "literal",
+        "value": "w"
+       }
+      ]
+     }
+    },
+    {
+     "op": "output",
+     "expr": {
+      "op": "method",
+      "obj": {
+       "op": "literal",
+       "value": ","
+      },
+      "name": "join",
+      "args": [
+       {
+        "op": "var",
+        "name": "items"
+       }
+      ]
+     }
+    },
+    {
+     "op": "output",
+     "expr": {
+      "op": "method",
+      "obj": {
+       "op": "literal",
+       "value": "a b  c"
+      },
+      "name": "split",
+      "args": []
+     }
+    },
+    {
+     "op": "output",
+     "expr": {
+      "op": "method",
+      "obj": {
+       "op": "var",
+       "name": "d"
+      },
+      "name": "get",
+      "args": [
+       {
+        "op": "literal",
+        "value": "b"
+       }
+      ]
+     }
+    },
+    {
+     "op": "output",
+     "expr": {
+      "op": "method",
+      "obj": {
+       "op": "var",
+       "name": "d"
+      },
+      "name": "get",
+      "args": [
+       {
+        "op": "literal",
+        "value": "nope"
+       },
+       {
+        "op": "literal",
+        "value": 0
+       }
+      ]
+     }
+    },
+    {
+     "op": "output",
+     "expr": {
+      "op": "len",
+      "expr": {
+       "op": "method",
+       "obj": {
+        "op": "var",
+        "name": "d"
+       },
+       "name": "items",
+       "args": []
+      }
+     }
+    },
+    {
+     "op": "expr",
+     "expr": {
+      "op": "method",
+      "obj": {
+       "op": "var",
+       "name": "items"
+      },
+      "name": "remove",
+      "args": [
+       {
+        "op": "literal",
+        "value": "x"
+       }
+      ]
+     }
+    },
+    {
+     "op": "output",
+     "expr": {
+      "op": "var",
+      "name": "items"
+     }
+    }
+   ]
+  }
+ ]
+}
