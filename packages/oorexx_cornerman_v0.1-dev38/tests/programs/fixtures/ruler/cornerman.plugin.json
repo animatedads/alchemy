@@ -1,0 +1,91 @@
+{
+ "schema": "cornerman.plugin/1",
+ "id": "ruler",
+ "version": "0.1",
+ "title": "Test plugin ruler",
+ "summary": "dev34 test fixture ruler",
+ "credits": {
+  "architect": "Tom Dyer",
+  "coder": "Claude (Opus 5.6)",
+  "lane": "sleeper-hold"
+ },
+ "package": {
+  "files": [
+   {
+    "path": "RulerSurface.cls",
+    "sha256": "f0ee7aa6456fa41f7d5bd79aafe90a2faf632816c964ba6b3e39335d2ca3e0eb"
+   }
+  ],
+  "main": "RulerSurface.cls"
+ },
+ "surface": "RulerSurface",
+ "placement": "CORE_MI",
+ "requires": {
+  "core": ">=0.1-dev34"
+ },
+ "scopes": {
+  "ruler.use": "USER",
+  "ruler.read": "READONLY"
+ },
+ "tools": [
+  {
+   "name": "ruler.say",
+   "title": "say",
+   "description": "Test tool.",
+   "inputSchema": {
+    "type": "object",
+    "properties": {},
+    "required": [],
+    "additionalProperties": false
+   },
+   "method": "SAY",
+   "scope": "ruler.read",
+   "effect": "READ",
+   "idempotent": true
+  }
+ ],
+ "doors": [
+  {
+   "auth": "PROGRAM",
+   "name": "decide",
+   "path": "/api/decide/",
+   "method": [
+    "GET",
+    "POST"
+   ],
+   "handler": "doorDecide",
+   "scope": "ruler.use",
+   "effect": "WRITE",
+   "requestHeaders": [
+    "decision-stage",
+    "x-two"
+   ],
+   "responseHeaders": [
+    "decision-release",
+    "cache-control"
+   ]
+  },
+  {
+   "auth": "PROGRAM",
+   "name": "look",
+   "path": "/api/look/",
+   "method": "GET",
+   "handler": "doorLook",
+   "maxBytes": 10,
+   "scope": "ruler.read",
+   "effect": "READ"
+  },
+  {
+   "auth": "INDEXED",
+   "credential": "bearer",
+   "handler": "doorSync",
+   "maxBytes": 1048576,
+   "method": "POST",
+   "path": "/ruler/sync"
+  }
+ ],
+ "meters": [
+  "ruler.decisions"
+ ],
+ "events": []
+}

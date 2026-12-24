@@ -1,0 +1,80 @@
+{
+ "schema": "cornerman.plugin/1",
+ "id": "other",
+ "version": "0.1",
+ "title": "Test plugin other",
+ "summary": "dev23 test fixture other",
+ "credits": {
+  "architect": "Tom Dyer",
+  "coder": "Claude (Opus 5.5)",
+  "lane": "sleeper-hold"
+ },
+ "package": {
+  "files": [
+   {
+    "path": "OtherSurface.cls",
+    "sha256": "06ef589af1aea70973934e9aa33a0dc3a7e14a3dccc52507bfa9c19cbf3e7b41"
+   }
+  ],
+  "main": "OtherSurface.cls"
+ },
+ "surface": "OtherSurface",
+ "placement": "CORE_MI",
+ "requires": {
+  "core": ">=0.1-dev23",
+  "uses": [
+   "echo.notes@1"
+  ]
+ },
+ "scopes": {
+  "other.read": "READONLY"
+ },
+ "tools": [
+  {
+   "name": "other.get",
+   "title": "Get a note",
+   "description": "Read a note by key.",
+   "inputSchema": {
+    "type": "object",
+    "properties": {
+     "key": {
+      "type": "string",
+      "minLength": 1,
+      "maxLength": 100
+     }
+    },
+    "required": [
+     "key"
+    ],
+    "additionalProperties": false
+   },
+   "method": "GET",
+   "scope": "other.read",
+   "effect": "READ",
+   "idempotent": true
+  },
+  {
+   "name": "other.ask",
+   "title": "Ask echo",
+   "description": "Call echo.notes@1.",
+   "inputSchema": {
+    "type": "object",
+    "properties": {},
+    "required": [],
+    "additionalProperties": false
+   },
+   "method": "ASK",
+   "scope": "other.read",
+   "effect": "READ",
+   "idempotent": true
+  }
+ ],
+ "data": {
+  "stores": [
+   {
+    "name": "notes",
+    "residency": "ZONED"
+   }
+  ]
+ }
+}
