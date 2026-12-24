@@ -1,0 +1,38 @@
+{
+ "authority": "project-artifact",
+ "id": "cornerman-rules.start",
+ "kind": "article",
+ "section": "start",
+ "sphere": "cornerman-rules",
+ "version": "0.1-dev8",
+ "title": "What it is, and where things stand",
+ "summary": "oorexx_cornerman_rules is a Cornerman plugin. A customer makes a named decision endpoint, such as checkPermitted or SourceControlLocation, from groups of business rules; agents and programs call it and get a decision with its reasons. Architecture: Tom Dyer. Code and article: Claude (Opus 5.6), 23 December 2026. Rule engine: oorexx_business_rules, by ChatGPT.",
+ "invariants": [
+  "Tested in the real core, oorexx_cornerman v0.1-dev36, on oorexx_business_rules v0.1-dev13. Neither was changed.",
+  "24 of 24 integration tests pass from the unpacked zip.",
+  "The seal lists (REQ-00014155, REQ-00014229, REQ-00014249) were approved by Tom Dyer on 23 December 2026 at 13:13. The list of dev5 (REQ-00014293) is approved by his word continue of 24 December, as Claude read it; the list of dev6 (REQ-00014541) is a draft. Nothing is installed. The lists of dev7 (REQ-00014833) and dev8 (REQ-00014863) are drafts too.",
+  "Digests come from OpenSSL through Foreign Runtime: a program outside Cornerman must have ::requires \"RulesCrypto.cls\", or SHA-256 falls back to pure ooRexx, about 1 second for 1,500 bytes.",
+  "The articles declare, check and decide are about a whole declaration in one JSON text; the endpoints are built on the same parts."
+ ],
+ "provenance": [
+  {
+   "artifact": "packages/oorexx_cornerman_rules_v0.1-dev8.zip",
+   "sha256": "cdf4270dd50914efe2c8dce5c00c3daff168fccc5dc3849b5e38a6f8a22be9be"
+  }
+ ],
+ "related": [
+  "cornerman-rules.endpoint",
+  "cornerman-rules.rules",
+  "cornerman-rules.stages",
+  "cornerman-rules.questions",
+  "cornerman-rules.tasks",
+  "cornerman-rules.agents",
+  "cornerman-rules.gateway",
+  "cornerman-rules.https",
+  "cornerman-rules.paste",
+  "cornerman-rules.holes",
+  "cornerman-rules.chains",
+  "cornerman-rules.people",
+  "cornerman-rules.results"
+ ]
+}

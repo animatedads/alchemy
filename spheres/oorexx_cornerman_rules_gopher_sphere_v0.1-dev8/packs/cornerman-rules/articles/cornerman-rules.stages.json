@@ -1,0 +1,26 @@
+{
+ "authority": "project-artifact",
+ "id": "cornerman-rules.stages",
+ "kind": "article",
+ "section": "use",
+ "sphere": "cornerman-rules",
+ "version": "0.1-dev8",
+ "title": "dev, live and prod",
+ "summary": "A release enters dev and is promoted unchanged to live and then prod. A call goes to prod unless it names a stage, and never falls back to another. Architecture: Tom Dyer. Code and article: Claude (Opus 5.6), 23 December 2026. Rule engine: oorexx_business_rules, by ChatGPT.",
+ "invariants": [
+  "live and prod refuse conflicts; gaps, or a check that did not look at every case, must be accepted by somebody.",
+  "rules.rollback goes only to a release that was in that stage before.",
+  "rules.impact compares stages, releases or branches and gives example calls.",
+  "Counts and question sources are apart for each stage."
+ ],
+ "provenance": [
+  {
+   "artifact": "packages/oorexx_cornerman_rules_v0.1-dev8.zip",
+   "sha256": "cdf4270dd50914efe2c8dce5c00c3daff168fccc5dc3849b5e38a6f8a22be9be"
+  }
+ ],
+ "related": [
+  "cornerman-rules.endpoint",
+  "cornerman-rules.rules"
+ ]
+}
