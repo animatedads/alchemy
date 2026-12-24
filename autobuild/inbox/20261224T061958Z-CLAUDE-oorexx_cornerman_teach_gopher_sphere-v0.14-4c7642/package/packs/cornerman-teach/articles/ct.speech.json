@@ -1,0 +1,31 @@
+{
+ "id": "ct.speech",
+ "kind": "article",
+ "sphere": "cornerman-teach",
+ "section": "design",
+ "version": "0.14",
+ "title": "Speech-to-text narration (addendum C): optional, local, push-to-talk",
+ "authority": "architecture Tom Dyer (19 Dec 2026 11:51); decision S1 Vosk (11:58); written by Claude (Opus 5.5), lane cornerman-teach (REQ-00013099)",
+ "summary": "Off by default; the user switches it on. While teaching, in the browser or the terminal, the user talks the task through; the transcript is time-aligned to the steps and becomes each step's why-note, tagged stated-by-user (spoken). Engine (S1): Vosk 0.3.45 with vosk-model-small-en-us-0.15 (41,205,931 bytes, sha256 30f26242...2498), offline, audio never leaves the machine; whisper.cpp through JNI is the heavier, more accurate alternative; cloud speech only later, through Cornerman with the user's own key from the vault. The Vosk site lists US and Indian English models only; accuracy for the user's accent is a test, not an assumption. Two channels: free narration, editable in review; a fixed command grammar recognised separately (start teaching, stop, interested in this, check this, summarise this, never do this here, this is secret, mute). Privacy: push-to-talk by default (others in the room), open mic only by choice with a visible indicator; no audio stored or sent, only text after Full Nelson; the mic mutes while a password, one-time-code or card field has focus and while terminal echo is off; 'this is secret' or the mute key drops the utterance; a spoken value never becomes a CONSTANT on its own; low-confidence words highlighted in review. Text-to-speech read-back is later. Build: dev2; Vosk's jar carries native libraries for Linux, Windows and macOS; the model is not committed to git, its path is configured.",
+ "invariants": [
+  "Speech-to-text is off by default and push-to-talk by default.",
+  "No audio is written or sent anywhere.",
+  "A spoken value never becomes a CONSTANT on its own."
+ ],
+ "provenance": [
+  {
+   "artifact": "spheres/oorexx_cornerman_gopher_sphere_v0.1-dev22/packs/cornerman/articles/cornerman.nelson.json",
+   "sha256": "d31149d1a537f37db78e6d21cf7743e65f9a195083d5af0ea75dc6a74a425fdc"
+  },
+  {
+   "artifact": "spheres/oorexx_cornerman_gopher_sphere_v0.1-dev22/packs/cornerman/articles/cornerman.vault.json",
+   "sha256": "25ead9a76563cbdd3968e9e6bdfc82c1fba70fe7c0e49a984bc34966226b739a"
+  }
+ ],
+ "related": [
+  "ct.lessons",
+  "ct.capture",
+  "ct.terminal",
+  "ct.tests"
+ ]
+}

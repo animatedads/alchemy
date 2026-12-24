@@ -1,0 +1,45 @@
+{
+ "id": "ct.recording",
+ "kind": "article",
+ "sphere": "cornerman-teach",
+ "section": "use",
+ "version": "0.14",
+ "title": "Recording in any bash set-up: client 0.1-dev9 (21 Dec 2026)",
+ "authority": "architecture Tom Dyer; coding Claude (Opus 5.5); written by Claude (Opus 5.5), lane cornerman-teach",
+ "summary": "Tom's first run of Teach Terminal on his own machine (dev8, 21 Dec 2026 15:36) saved a lesson with 0 steps and 11 spoken notes. His log has no 'teach on': recording was never switched on, and the page gave no sign of it; speech was kept regardless, which looked like recording. Separately, three common ~/.bashrc set-ups recorded nothing with recording on, reproduced with dev8: HISTSIZE=0, HISTIGNORE='*', and a prompt framework that replaces PROMPT_COMMAND on its first prompt. dev9 (Autobuild PASS, ...-9f72b8; unit 141 PASS including ST01-ST08 with a real bash under each set-up; live browser 28 PASS): history settings reset after the user's start-up; the user's PS0 kept with Teach's mark first; a DEBUG trap guard restores the prompt hook and runs the user's own DEBUG trap; the recorder counts prompts, commands, commands run with recording off and lines history did not give; the rail states RECORDING_OFF, NO_HISTORY or HOOK_MISSING; with speech on and recording off the Heard section says commands are not kept; an empty save is refused with the reason and a speech-only save is saved with a note; the Library says 'Before the first step' for step 0 narration.",
+ "invariants": [
+  "A save never silently records nothing: the page names the reason.",
+  "The user's own start-up, PS0 and DEBUG trap keep working inside Teach."
+ ],
+ "provenance": [
+  {
+   "artifact": "autobuild/receipts/20261221T154713Z-CLAUDE-cornerman_teach_client-v0.1-dev9-9f72b8.json",
+   "sha256": "bf5f99c42349c63b9ee359b530d37396543b08fd726995513b3620e5ef08bb6f"
+  },
+  {
+   "artifact": "packages/cornerman_teach_client_v0.1-dev9/README.md",
+   "sha256": "0f42f6050374f784db4c5346dbe6b09b809df3d2f65fd289e5b4fce7fa53717c"
+  },
+  {
+   "artifact": "packages/cornerman_teach_client_v0.1-dev9/QUALIFICATION.md",
+   "sha256": "35d5191b0386daf20d012e6c3e2f95257683b95c0b4d3889fe5542432cb30863"
+  },
+  {
+   "artifact": "packages/cornerman_teach_client_v0.1-dev9/src/main/java/org/rasenfalcon/cornerman/teach/TerminalRecorder.java",
+   "sha256": "6c4e62ea681fc1af6e4c51ecb1b981cb66cb17f05cf7edc44eecfc6df88f257a"
+  },
+  {
+   "artifact": "packages/cornerman_teach_client_v0.1-dev9/src/main/java/org/rasenfalcon/cornerman/teach/TerminalSession.java",
+   "sha256": "c86baee6f60b99b4b3019fefeaf4238d82ce5abc4468254b696f051f2d238acb"
+  },
+  {
+   "artifact": "packages/cornerman_teach_client_v0.1-dev9/src/test/java/org/rasenfalcon/cornerman/teach/TeachTests.java",
+   "sha256": "818e177afdc48692f91c65629378027d7043b9927d37dcd7d463168f31916271"
+  }
+ ],
+ "related": [
+  "ct.terminal",
+  "ct.interface",
+  "ct.speech"
+ ]
+}

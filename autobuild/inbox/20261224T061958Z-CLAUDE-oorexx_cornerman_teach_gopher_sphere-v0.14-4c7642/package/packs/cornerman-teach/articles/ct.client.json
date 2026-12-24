@@ -1,0 +1,32 @@
+{
+ "id": "ct.client",
+ "kind": "article",
+ "sphere": "cornerman-teach",
+ "section": "design",
+ "version": "0.14",
+ "title": "The client: one pure Java app for Windows and Linux, a sensor with no lesson logic",
+ "authority": "architecture Tom Dyer (19 Dec 2026 11:12: one client-side app, Java, Windows and Linux); decision C1 pure Java app (11:15); coding none yet; written by Claude (Opus 5.5), lane cornerman-teach (REQ-00013083, REQ-00013085)",
+ "summary": "Decision C1: the client is a pure Java app, Cornerman Teach. A customer machine needs one runtime, not ooRexx plus BSF4ooRexx plus Java; estate machines can still drive the app from ooRexx through BSF4ooRexx. Why Java (Claude's position, accepted): one build runs on Windows and Linux, macOS follows; a pty library covers Unix forkpty and Windows ConPTY (pty4j, JetBrains), which closes the terminal kit gap, subject to a check on the target Windows 10 and 11 builds before build; jlink and jpackage give a bundled trimmed runtime and native installers, so the user never installs Java. Conditions: (1) the client is a sensor only: capture, the Teach panel, the local terminal and pairing; classification, scrub, seal and serving are ooRexx on Cornerman's MI, the Wire UI rule that logic stays on the server; (2) bundled runtime, never install Java first; (3) few dependencies, each pinned by sha256: pty4j pulls JNA, and the JDK HttpServer has no WebSocket, so the terminal needs a library or a small RFC 6455 implementation; (4) installers signed. The app holds both the teach window (ct.capture) and Teach Terminal (ct.terminal); there is no separate terminal server. The app is a user-side tool run on the user's machine; Cornerman never runs it, so Cornerman's no-shell-in-MIs rule is not touched (T3, assumed unless Tom says otherwise). The app's progress and run log goes through a log the user can read, never a black box.",
+ "invariants": [
+  "No lesson logic in the client: classification, scrub, seal and serving stay ooRexx on Cornerman's MI.",
+  "The installer carries its own runtime; the user is never told to install Java.",
+  "Every client dependency is pinned by sha256.",
+  "pty4j's Windows support is a kit check before build, not an assumption."
+ ],
+ "provenance": [
+  {
+   "artifact": "spheres/oorexx_cornerman_gopher_sphere_v0.1-dev22/packs/cornerman/articles/cornerman.signin.json",
+   "sha256": "7a38772a3944ba72a1e28680d8b2ef440c2468d27ac1f92870dc14615efa365f"
+  },
+  {
+   "artifact": "spheres/browser_ui_kit_sphere_v0.2/packs/browser-ui-kit/articles/browser-ui-kit.start.json",
+   "sha256": "b7b52b7d76d239e23e81dc7835160aa233088d8e4c856541130753b3fae568d9"
+  }
+ ],
+ "related": [
+  "ct.capture",
+  "ct.terminal",
+  "ct.policy",
+  "ct.decisions"
+ ]
+}
