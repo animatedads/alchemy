@@ -1,0 +1,10 @@
+Dev37 static native execution milestone (Linux loader witness, not QEMU).
+Exact dev36 archive SHA256 ab94cd2de249c0066131d3e0cb161e5788bca1d815a1682454cd3e7eca4ec76b.
+Reused dev36 combined compiler-archives.o, SHA256 639976290805425ef4ded6ed0057cfdf8590c3c7047754eda30d506ed730d4f9. Original 203 genuine source objects were not recompiled this increment.
+GCC 14.2.0, GNU ld 2.44; original r13938 source commit 95125325c354ca3531956dd6ee9d11bb60217795.
+Three final ET_EXEC files, no undefined symbols, no PT_INTERP or dynamic section. Linker creates GOT and actual EH index/map bounds.
+core: RexxStart=0 program_rc=42 result=42. Class constructor, method and array.
+personality: RexxStart=0 program_rc=42 result=42. JSON scalar/array and regex positive/negative match.
+json: unchanged upstream test_json.rex and test_all_constructs.json fixture, 284/284 passed, 0 failed; external xsltproc skipped. RexxStart=0 program_rc=0 result=0. Six declared private work slots. First run stopped after 126 passes due to absent test slots, retained evidence; provisioning corrected it without changing upstream script.
+Each process additionally passed 1000 entropy boundary checks after interpreter return using a deterministic fixture (NOT real entropy). No provider is bound during the Rexx program. No host fd access; getentropy fails closed, arc4random traps on failure. Native exit callback/trap not exercised here. C++ constructors run in order before actual interpreter startup. Host witness uses Linux write syscall only for diagnostics and exit syscall in test entry. No native hypervisor boot, production entropy source, production clock calibration, reset/reuse, ABI2 or actual OpenSSL/DB claim.
+make -j4 all check eh-check rc0. Other adapter tests not independently rerun this increment.

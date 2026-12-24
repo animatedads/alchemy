@@ -1,0 +1,11 @@
+g++ -std=c++17 -O2 -g -Wall -Wextra -Werror -fno-builtin -fsanitize=address,undefined -fno-omit-frame-pointer -no-pie -Iport -c port/NativeStdio.cpp -o build/native-stdio-host.o
+objcopy --redefine-sym snprintf=umi_snprintf --redefine-sym vfprintf=umi_vfprintf --redefine-sym vprintf=umi_vprintf --redefine-sym fprintf=umi_fprintf --redefine-sym printf=umi_printf --redefine-sym fwrite=umi_fwrite --redefine-sym fflush=umi_fflush --redefine-sym stdout=umi_stdout --redefine-sym stderr=umi_stderr --redefine-sym __isoc23_sscanf=umi___isoc23_sscanf build/native-stdio-host.o
+g++ -std=c++17 -O2 -g -Wall -Wextra -Werror -fno-builtin -fsanitize=address,undefined -fno-omit-frame-pointer -no-pie -Iport tests/native_stdio_test.cpp port/LogSlots.cpp build/native-stdio-host.o -o build/native-stdio-test
+./build/native-stdio-test
+4000 host differential binary64 samples PASS; digest=d864dc586892aa94
+g++ -m64 -O2 -ffreestanding -fno-builtin -fno-exceptions -fno-rtti -fno-stack-protector -fno-pic -fno-pie -mno-red-zone -Wall -Wextra -Werror -msse2 -mno-avx -Iport -c port/NativeStdio.cpp -o build/native-stdio.o
+g++ -m64 -O2 -ffreestanding -fno-builtin -fno-exceptions -fno-rtti -fno-stack-protector -fno-pic -fno-pie -mno-red-zone -Wall -Wextra -Werror -msse2 -mno-avx -Iport -DUMI_NATIVE_PROBE -DUMI_FORMAT_HASH=0xd864dc586892aa94ull -c tests/native_stdio_test.cpp -o build/native-stdio-probe.o
+g++ -m64 -O2 -ffreestanding -fno-builtin -fno-exceptions -fno-rtti -fno-stack-protector -fno-pic -fno-pie -mno-red-zone -mgeneral-regs-only -Wall -Wextra -Werror -Iport -c port/LogSlots.cpp -o build/native-stdio-logs.o
+ld -m elf_x86_64 -T tests/eh_host.ld -o build/native-stdio.elf build/eh-host-start.o build/native-stdio.o build/native-stdio-probe.o build/native-stdio-logs.o
+test -z "$(nm -u build/native-stdio.elf)"
+./build/native-stdio.elf

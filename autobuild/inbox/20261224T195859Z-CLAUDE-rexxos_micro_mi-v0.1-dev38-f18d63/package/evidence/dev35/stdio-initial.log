@@ -1,0 +1,7 @@
+g++ -m64 -c tests/eh_host.S -o build/eh-host-start.o
+g++ -std=c++17 -O2 -g -Wall -Wextra -Werror -fno-builtin -fsanitize=address,undefined -fno-omit-frame-pointer -no-pie -Iport -c port/NativeStdio.cpp -o build/native-stdio-host.o
+objcopy --redefine-sym snprintf=umi_snprintf --redefine-sym vfprintf=umi_vfprintf --redefine-sym vprintf=umi_vprintf --redefine-sym fprintf=umi_fprintf --redefine-sym printf=umi_printf --redefine-sym fwrite=umi_fwrite --redefine-sym fflush=umi_fflush --redefine-sym stdout=umi_stdout --redefine-sym stderr=umi_stderr --redefine-sym __isoc23_sscanf=umi___isoc23_sscanf build/native-stdio-host.o
+g++ -std=c++17 -O2 -g -Wall -Wextra -Werror -fno-builtin -fsanitize=address,undefined -fno-omit-frame-pointer -no-pie -Iport tests/native_stdio_test.cpp port/LogSlots.cpp build/native-stdio-host.o -o build/native-stdio-test
+./build/native-stdio-test
+failure code 58
+make: *** [Makefile:429: native-stdio-check] Error 58
