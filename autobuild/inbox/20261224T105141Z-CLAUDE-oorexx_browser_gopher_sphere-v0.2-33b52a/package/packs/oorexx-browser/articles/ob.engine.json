@@ -1,0 +1,40 @@
+{
+ "id": "ob.engine",
+ "kind": "article",
+ "sphere": "oorexx-browser",
+ "section": "design",
+ "version": "0.2",
+ "title": "The JavaScript engine and its host seam",
+ "authority": "architecture and decisions Tom Dyer; JavaScript engine and first browser Muse (Meta Muse); separation, safeguards, MCP and plugin coded by Claude (Opus 5.6); written by Claude (Opus 5.6), lane cornerman-browser, 24 Dec 2026",
+ "summary": "Muse's engine, v0.9-dev5 here. A host object says what a script may call: jsHostMethods answers a blank-separated list; without it only methods written in ooRexx source are callable, never ooRexx's own such as instanceMethod. The name is examined again at the call. jsHostNumbers names the properties that are numbers; all other text stays text, so \"01\" is not turned into 1. setTimeLimit, setDepthLimit, setFilesystemModules(0) and setGlobalDelegate are for a host such as the browser. Parsed programs are kept for the process, at most 8 million characters. An assignment evaluates its target once and first. An array holds at most 10 million elements. The time to read a script is given back to the time budget, up to three times the budget.",
+ "invariants": [
+  "A new host class needs jsHostMethods. Name only what a page may use.",
+  "The engine's state belongs to the whole process: one engine user, one process.",
+  "Arithmetic is decimal (0.1 + 0.2 === 0.3 is true) and strings count bytes, not characters."
+ ],
+ "provenance": [
+  {
+   "artifact": "packages/oorexx_browser_v0.1-dev5/oorexx_js_engine_v0.9-dev5/src/JSObject.cls",
+   "sha256": "7e4e17a02379439349cf7272074e4d77f43120b16de491e077b50916bf88075c"
+  },
+  {
+   "artifact": "packages/oorexx_browser_v0.1-dev5/oorexx_js_engine_v0.9-dev5/tests/test_hostseam.rex",
+   "sha256": "cd30c2cd25b75798fcef45e164ca00588149b275a9ba3494baaa82c14574e0a9"
+  },
+  {
+   "artifact": "packages/oorexx_browser_v0.1-dev5/oorexx_js_engine_v0.9-dev5/README.md",
+   "sha256": "c45c4b55809e4e28939e1768381668a9734cb8b7f32c8907487e8ea07aac0703"
+  }
+ ],
+ "related": [
+  "ob.start",
+  "ob.packages",
+  "ob.api",
+  "ob.safeguards",
+  "ob.libraries",
+  "ob.threads",
+  "ob.cornerman",
+  "ob.panel",
+  "ob.tests"
+ ]
+}
