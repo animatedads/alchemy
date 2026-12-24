@@ -1,0 +1,21 @@
+# Order G10.a, ED209M, the part that changes the node: Cornerman dev29 and grid kit G10.  Architecture: Tom Dyer.
+# Written by: Claude (Opus 5.6), 24 Dec 2026.  Approved by Tom, 24 Dec 2026 09:10 (REQ-00014633).  Run by run.sh G10_A.
+ORDER G10_A_APPLY
+STEP 1 check the kit for the service layer is whole
+RUN echo "kit-packages=$(sh service_layer.sh needs cornerman | wc -l)"; echo "missing=$(for p in $(sh service_layer.sh needs cornerman); do ls -d /root/alchemy/$p >/dev/null 2>&1 || echo $p; done | wc -l)"; echo "native=$(ls /var/lib/rexxos-mi-build/layers/cornerman-native.cpio | wc -l)"
+EXPECT kit-packages=31
+EXPECT missing=0
+EXPECT native=1
+STEP 2 check that the service layer builds (a file under /var/lib/rexxos-mi-build; the grid is not touched)
+RUN timeout 900 sh service_layer.sh --net 3 --node newyork1 --zone US --conf mail=OUTBOX build cornerman 2>&1 | tail -3; grep "^conf " /var/lib/rexxos-mi-build/layers/cornerman-dev29.manifest
+EXPECT LAYER /var/lib/rexxos-mi-build/layers/cornerman-dev29.cpio
+EXPECT conf mail=OUTBOX
+STEP 3 check the plan (it changes nothing)
+RUN timeout 600 sh deploy.sh ed209m --only=newshell,grid > /tmp/g10a-plan.txt 2>&1; echo plan-rc=$?; echo release=$(grep -c "CHANGE install and activate release ed209m-g10-1" /tmp/g10a-plan.txt); echo layer=$(grep -c "CHANGE MI image MN3-ED209M + layers cornerman-native cornerman-dev29" /tmp/g10a-plan.txt); echo mailer=$(grep -c "this node adds to its configuration: mail=OUTBOX" /tmp/g10a-plan.txt); echo bad=$(grep -c -E "STOP|build the MI kernel|kernel-out.before|commissioning keys|keep the old commissioning|service forward|rexxos_service" /tmp/g10a-plan.txt); grep -E "CHANGE|STOP" /tmp/g10a-plan.txt | cut -c1-200
+EXPECT plan-rc=0
+EXPECT release=1
+EXPECT layer=1
+EXPECT mailer=1
+EXPECT bad=0
+STEP 4 apply release ed209m-g10-1 (Cornerman is off the air for 1 to 3 minutes)
+RUN timeout 3000 sh deploy.sh ed209m --apply --only=newshell,grid > /tmp/g10a-apply.txt 2>&1; rc=$?; tail -45 /tmp/g10a-apply.txt; exit $rc
