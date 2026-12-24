@@ -1,0 +1,40 @@
+{
+ "authority": "project-artifact",
+ "id": "rexxmas-objc.results",
+ "kind": "article",
+ "section": "results",
+ "sphere": "rexxmas-objc",
+ "title": "What was measured, and against what",
+ "version": "0.2",
+ "summary": "Checked against clang 18 with libobjc2, gnustep-base, Apple's libdispatch and LLVM's ThreadSanitizer with dispatch support, all built from source, not against Apple's Foundation. The random programs come from the author's own generators, so they show that the parts agree; the GNUstep files show how much real code is covered, and that is still little. Architecture: Tom Dyer. Code: Claude (Opus 5.6). Article written by Claude (Opus 5.6), 24 December 2026.",
+ "invariants": [
+  "19 written programs: 19 do what the compiled ones do.",
+  "160 random programs new to the final code: 157 the same, 2 refused for undefined behaviour, 1 differs by a minus zero that was noted.",
+  "40 random GCD programs new to the final code: race or no race in all 40 as ThreadSanitizer says. 300 earlier ones: 298, and the other 2 are races it did not meet.",
+  "60 programs that go wrong: 60 told right, on the right line.",
+  "789 files of GNUstep's tests: 141 ran (v0.1: 122), 1 over-release found rightly, the rest refused; none broke the interpreter. Of the checks inside, 272 passed (94 trivial) and 1 failed.",
+  "25 deliberate breaks: all caught, after five had shown what was not tested."
+ ],
+ "provenance": [
+  {
+   "artifact": "packages/oorexx_objc_interpreter_v0.2/tests/run.rex",
+   "sha256": "d72f3fc69519c47378574bb658822608d29c10be11a54deef0af63aca28c5332"
+  },
+  {
+   "artifact": "packages/oorexx_objc_interpreter_v0.2/tests/horrors.rex",
+   "sha256": "f0f5d738978e63cb38ea9abec8b678c44496454203437a7cdc95f3988116bfdd"
+  },
+  {
+   "artifact": "packages/oorexx_objc_interpreter_v0.2/tests/gen.py",
+   "sha256": "361e16004be666c76420449082f0fbd86b9db54ad54d80cd1c8b99adc6acff04"
+  },
+  {
+   "artifact": "packages/oorexx_objc_interpreter_v0.2/README.md",
+   "sha256": "490e13a02ed3ece9ba3ff166aac4bdc93d24fc021ced1208ba14f817cfb90211"
+  }
+ ],
+ "related": [
+  "rexxmas-objc.start",
+  "rexxmas-objc.limits"
+ ]
+}

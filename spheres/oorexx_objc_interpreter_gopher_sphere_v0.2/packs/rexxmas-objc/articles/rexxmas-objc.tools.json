@@ -1,0 +1,40 @@
+{
+ "authority": "project-artifact",
+ "id": "rexxmas-objc.tools",
+ "kind": "article",
+ "section": "start",
+ "sphere": "rexxmas-objc",
+ "title": "Testing a program: stepping, history, dummies, faults",
+ "version": "0.2",
+ "summary": "A run is the same every time, so stepping back is running again and stopping earlier. A program under test can be given canned answers, a failing alloc or an exception out of nowhere, and every write can be asked about afterwards. The hook is told before each statement, message and write, and can stop the run. Architecture: Tom Dyer. Code: Claude (Opus 5.6). Article written by Claude (Opus 5.6), 24 December 2026.",
+ "invariants": [
+  "rexx bin/debug.rex FILE: s, b, g N, l N, e, v, w NAME, o, h N, p, n, q.",
+  "e~dummy(name, value ..) and e~dummyThrows(name, exception, reason): name is a C function or \"-[Class sel]\" or \"+[Class sel]\".",
+  "e~failAlloc = n; e~throwAt = n; e~stopAt = n gives outcome STOPPED and state.",
+  "e~keepLedger = .true: r[\"ledger\"] holds id, step, line, where, old, new of every write.",
+  "e~hook = object with before(kind, line, what); .false answered refuses with STOPPED.",
+  "A LEAK in a program that counts for itself names the lines where it was kept and let go."
+ ],
+ "provenance": [
+  {
+   "artifact": "packages/oorexx_objc_interpreter_v0.2/OcDebug.cls",
+   "sha256": "056dc2542a4ae391743ab0ad7722154094058ddb06d6a00e5a3df04f20e90844"
+  },
+  {
+   "artifact": "packages/oorexx_objc_interpreter_v0.2/bin/debug.rex",
+   "sha256": "3c195a604e3f570e007e2acfeb681c96da68ce277119be292863ae80fd855f2a"
+  },
+  {
+   "artifact": "packages/oorexx_objc_interpreter_v0.2/tests/tools.rex",
+   "sha256": "906b3e5143493339221fd061c7d8e4e1b5c668e67eefce5b350ec5addc2b0ed6"
+  },
+  {
+   "artifact": "packages/oorexx_objc_interpreter_v0.2/OcEngine.cls",
+   "sha256": "c627ea7b0152b96b801bee49964e8adc4cfad15541e7a51a826e3b670ba3a354"
+  }
+ ],
+ "related": [
+  "rexxmas-objc.start",
+  "rexxmas-objc.inside"
+ ]
+}

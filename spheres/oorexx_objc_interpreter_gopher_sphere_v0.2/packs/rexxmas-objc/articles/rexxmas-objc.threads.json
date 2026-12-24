@@ -1,0 +1,36 @@
+{
+ "authority": "project-artifact",
+ "id": "rexxmas-objc.threads",
+ "kind": "article",
+ "section": "rules",
+ "sphere": "rexxmas-objc",
+ "title": "GCD, races and deadlocks",
+ "version": "0.2",
+ "summary": "GCD is carried out by one thread: a block handed over waits until somebody waits for it. Who has seen whose work is kept in vector clocks, passed on by queues, groups, semaphores, barriers and locks. Two uses of one variable that no clock puts in order are a DATA_RACE, whether or not today's order shows it. Architecture: Tom Dyer. Code: Claude (Opus 5.6). Article written by Claude (Opus 5.6), 24 December 2026.",
+ "invariants": [
+  "DATA_RACE names both lines. It covers variables, ivars, += on an atomic property and the contents of mutable collections.",
+  "DEADLOCK: dispatch_sync to the queue one is on, an NSLock locked twice, or a wait that nothing left to run can end.",
+  "NEVER_RUN: main returned before the block had run.",
+  "A task is told from another by its block, not by its thread, so sharing a worker thread hides nothing.",
+  "An exception that leaves a block handed to a queue ends the program; no @catch outside can take it."
+ ],
+ "provenance": [
+  {
+   "artifact": "packages/oorexx_objc_interpreter_v0.2/OcMore.cls",
+   "sha256": "028b2902efd1b5f5a5a1b459f32b63aaa8f22e25220bc9f5e5fafbfdaa039ace"
+  },
+  {
+   "artifact": "packages/oorexx_objc_interpreter_v0.2/tests/race.sh",
+   "sha256": "3be943f0f93c7fb7f439fe70813d349ab52c0f25832d04a6c2be0f6d39c4a700"
+  },
+  {
+   "artifact": "packages/oorexx_objc_interpreter_v0.2/tests/gen_gcd.py",
+   "sha256": "f729311e70cd8f97a351667733e64bdc795c656a1974eb90c3d435c0befe228f"
+  }
+ ],
+ "related": [
+  "rexxmas-objc.inside",
+  "rexxmas-objc.results",
+  "rexxmas-objc.limits"
+ ]
+}
