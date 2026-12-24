@@ -1,0 +1,550 @@
+/* DeskDecisions.cls -- Cornerman desktop: the Decisions page. A person's business rules as questions with an answer:
+ * the list, a try, the cases that no rule covers, and the way into the person's code. Every decision, reason, hole and
+ * choice shown here is Cornerman's own, asked through DeskService; there is no rule logic in this file.
+ * The app never chooses, releases, closes a review or answers for a person, and never touches a key.
+ * Architecture: Tom Dyer. Code: Claude (Opus 5.6), 24 Dec 2026. */
+::requires "json.cls"
+::requires "DeskPage.cls"
+::requires "DeskService.cls"
+::class DeskDecisions public
+::constant module_version "0.1-dev10"
+::constant module_lastChanged "2026-12-24"
+::constant LANGUAGES "python Python javascript JavaScript php PHP oorexx ooRexx curl curl"
+::attribute app
+::attribute service
+::attribute place get                  -- LIST ONE HOLE
+::attribute busy get                   -- what is being asked, in words, or ""
+::attribute names                      -- the endpoints, as directories
+::attribute one                        -- the endpoint that is open
+::attribute stage                      -- the stage a try asks
+::attribute takes                      -- its parameters: .array(name, type, words, required)
+::attribute tried                      -- the last answer to a try, or .nil
+::attribute values                     -- the values of the last try, as JSON text
+::attribute answers                    -- the person's answers to open questions, for this case only: a directory
+::attribute asks                       -- open questions that are answered in the box: as takes
+::attribute hole                       -- the answer that holds the hole, or .nil
+::attribute choice                     -- the person's choice of the hole's, or .nil
+::attribute skipped                    -- holes put aside: ids
+::attribute said                       -- a sentence on top of the page, or ""
+::attribute saidTone
+::method init
+  expose place busy ask
+  use strict arg app, service
+  self~app = app; self~service = service
+  place = "LIST"; busy = ""; ask = 0
+  self~names = .nil; self~one = .nil; self~stage = ""; self~takes = .array~new; self~tried = .nil
+  self~forget
+  self~hole = .nil; self~choice = .nil; self~skipped = ""; self~said = ""; self~saidTone = "amber"
+::method forget private unguarded       -- answers belong to one case
+  self~values = "{}"; self~answers = .directory~new; self~asks = .array~new
+/* ---- what the message box is for ---- */
+::method boxHeight unguarded
+  expose place busy
+  if self~service~state \== "IN" then return 0
+  n = self~takes~items + self~asks~items
+  if place == "ONE" & n > 0 then return 118 + 20 * min(4, max(0, n - 2))
+  if place == "HOLE" & self~choice \== .nil then return 118
+  return 0
+::method boxLabel unguarded
+  expose place
+  if place == "HOLE" then return "Put it in"
+  return "Ask"
+::method boxHint unguarded
+  expose place
+  if place == "HOLE" then return "Say where this answer comes from. It is kept with the rule."
+  return "Fill in what you know. Leave the rest empty."
+/* ---- asking ---- */
+::method enter unguarded               -- the page is opened
+  expose place
+  self~said = ""
+  if self~service~state == "IN" & self~names == .nil then self~readList
+  if self~service~state == "IN" then self~service~readUsage
+::method askFor private unguarded
+  expose busy ask
+  use strict arg words, what, calls
+  ask = ask + 1; busy = words
+  self~service~ask(ask what, calls)
+::method args private unguarded        -- every argument goes as text, as the tools take it
+  d = .directory~new
+  do i = 1 to arg() by 2; d[arg(i)] = .JsonString~new(arg(i + 1)); end
+  return d
+::method readList unguarded
+  expose place
+  place = "LIST"; self~one = .nil; self~tried = .nil; self~hole = .nil; self~choice = .nil
+  self~askFor("Reading your decisions...", "LIST", .array~of(.array~of("rules.endpoints", .directory~new)))
+::method openOne unguarded
+  expose place
+  use strict arg name
+  self~one = .nil
+  do e over self~names; if e["endpoint"] == name then self~one = e; end
+  if self~one == .nil then return
+  place = "ONE"; self~tried = .nil; self~hole = .nil; self~choice = .nil; self~skipped = ""; self~takes = .array~new; self~said = ""; self~forget
+  self~stage = ""
+  do s over .array~of("prod", "live", "dev"); if self~stage == "" & self~release(self~one, s) \== "" then self~stage = s; end
+  self~describe
+::method describe private unguarded
+  if self~stage == "" then return
+  self~askFor("Reading what it needs...", "DESCRIBE", .array~of(.array~of("rules.describe", self~args("endpoint", self~one["endpoint"], "of", self~stage))))
+::method release private unguarded     -- the number of the release in a stage, or ""
+  use strict arg e, s
+  if e["stages"] == .nil then return ""
+  n = e["stages"][s]
+  if n == .nil then return ""
+  return n~string
+/* the window hears an answer; .true when the page has to be drawn again */
+::method came unguarded
+  expose busy ask place
+  use strict arg tag, answers
+  parse var tag number what
+  if number \= ask then return .false      -- the person has gone on
+  signal on syntax name broken
+  self~take(what, answers[1])
+  busy = ""                                -- last: whoever sees that nothing is asked any more sees the answer too
+  return .true
+broken:
+  busy = ""
+  raise propagate
+::method take private unguarded
+  expose place
+  use strict arg what, a
+  if \a["OK"] then do
+    self~said = a["WORDS"]; self~saidTone = "amber"
+    if a["CODE"] == "UNCERTAIN" & what == "FILL" then self~said = a["WORDS"] "Read the holes again to see whether your rule is there."
+    if what == "LIST" then self~names = .nil
+    return
+  end
+  d = a["DATA"]
+  select case what
+    when "LIST" then self~names = d["endpoints"]
+    when "DESCRIBE" then do; self~takes = self~parameters(d); self~app~fillBox(self~template); end
+    when "TRY" then do
+      self~service~readUsage
+      self~tried = d; was = self~asks~items; self~asks = .array~new
+      do q over self~list(d, "open")
+        if self~may(q) & self~choicesOf(q)~items = 0 then self~asks~append(.array~of(self~first(q, "question"), "NUMBER", self~first(q, "ask"), .true))
+      end
+      if self~asks~items > 0 | was > 0 then self~app~fillBox(self~boxAgain, self~asks~items > 0)
+    end
+    when "HOLES" then do; self~hole = d; self~choice = .nil; end
+    when "FILL" then do
+      self~hole = d; self~choice = .nil; self~app~fillBox("")
+      self~said = "Your answer is in the rules. It counts after the next release."; self~saidTone = "green"
+    end
+    when "SNIPPET" then self~toCode(d)
+    otherwise nop
+  end
+  return
+::method parameters private unguarded   -- Cornerman's own list: name, type, allowed, title, required
+  use strict arg d
+  first = .array~new; later = .array~new
+  do p over self~list(d, "parameters")
+    if \p~isA(.directory) then iterate
+    w = self~first(p, "title"); a = self~first(p, "allowed")
+    if p["type"] == "BOOLEAN" then a = "yes or no"
+    if p["type"] == "DATE" & a == "" then a = "YYYY-MM-DD"
+    if a == "" & w == "" then a = self~first(p, "type")~lower
+    if a \== "" then w = strip(w "(" || a~changeStr('"', "") || ")")
+    must = .false; if p["required"] \== .nil then must = p["required"]~value
+    x = .array~of(p["name"]~string, p["type"]~string, w, must)
+    if must then first~append(x); else later~append(x)
+  end
+  return first~~appendAll(later)
+::method refill unguarded              -- the box again as this page needs it, after another page had it
+  expose place
+  if place == "ONE" then self~app~fillBox(self~template)
+  if place == "HOLE" & self~choice \== .nil then if self~wantsValue(self~choice) then self~app~fillBox("value: " || "0a"x || "reason: ")
+::method template private unguarded
+  t = ""
+  do p over self~takes; if t \== "" then t = t || "0a"x; t = t || p[1] || ": "; end
+  return t
+::method boxAgain private unguarded     -- the values that were asked with, and a line for each question answered here
+  t = ""; v = .JSON~new~fromJSON(self~values)
+  do p over self~takes
+    if t \== "" then t = t || "0a"x
+    t = t || p[1] || ": "; if v[p[1]] \== .nil then t = t || self~shown(v[p[1]])
+  end
+  do p over self~asks; if t \== "" then t = t || "0a"x; t = t || p[1] || ": "; end
+  return t
+/* a question the caller may answer, by the plugin's word alone */
+::method may private unguarded
+  use strict arg q
+  if \q~isA(.directory) then return .false
+  if q["callerMayAnswer"] == .nil then return .false
+  return q["callerMayAnswer"]~value
+/* the allowed answers to press: .array(as shown, as sent); none for a number */
+::method choicesOf private unguarded
+  use strict arg q
+  out = .array~new
+  if q["answer"] == "YESNO" then return .array~of(.array~of("Yes", .JSONBoolean~true), .array~of("No", .JSONBoolean~false))
+  if wordPos(q["answer"]~string, "NUMBER PROBABILITY") > 0 then return out
+  signal on syntax name odd              -- (no list that can be read: the plugin says no to what does not fit)
+  do x over .JSON~new~fromJSON("[" || q["allowed"] || "]"); out~append(.array~of(x~string, .JsonString~new(x~string))); end
+odd:
+  return out
+/* what stands in the box, as JSON text; or raises 93.900 with a sentence */
+::method valuesOf unguarded
+  use strict arg text
+  d = .directory~new; given = .directory~new
+  do l over text~changeStr("0d"x, "")~makeArray("0a"x)
+    if l~strip == "" then iterate
+    parse var l n ":" v
+    n = n~strip; v = v~strip
+    q = .nil; into = d
+    do p over self~asks; if p[1]~caselessEquals(n) then do; q = p; into = given; end; end
+    do p over self~takes; if p[1]~caselessEquals(n) then do; q = p; into = d; end; end
+    if l~pos(":") = 0 | q == .nil then raise syntax 93.900 array("`" || l~strip~left(60)~strip || "` is not one of the values. Write each as `name: value`, on its own line.")
+    if v == "" then iterate
+    into[q[1]] = .JsonString~new(v)
+    select case q[2]
+      when "NUMBER" then if datatype(v, "N") then do
+        if v~left(1) == "+" then v = v~substr(2)
+        if v~left(1) == "." then v = "0" || v; if v~left(2) == "-." then v = "-0" || v~substr(2)
+        into[q[1]] = v~strip("T", ".")
+      end
+      when "BOOLEAN" then do
+        if wordPos(v~lower, "yes true y") > 0 then into[q[1]] = .JSONBoolean~true
+        if wordPos(v~lower, "no false n") > 0 then into[q[1]] = .JSONBoolean~false
+      end
+      otherwise nop
+    end
+  end
+  j = .JSON~new~toJSON(d)~changeStr("0a"x, "")~changeStr("0d"x, "")
+  if j \== self~values then self~answers = .directory~new      -- another case: what was answered before was about the old one
+  do k over given~allIndexes; self~answers[k] = given[k]; end
+  return j
+/* ---- what the person does ---- */
+::method pressed unguarded             -- the button in the message box
+  expose place busy
+  use strict arg text
+  if busy \== "" then return
+  self~said = ""
+  if place == "ONE" then do
+    signal on syntax name notValues
+    v = self~valuesOf(text)
+    signal off syntax
+    self~tryIt(v)
+    return
+  end
+  if place == "HOLE" & self~choice \== .nil then do
+    reason = text~strip; value = ""
+    if self~wantsValue(self~choice) then do
+      value = ""; reason = ""
+      do l over text~changeStr("0d"x, "")~makeArray("0a"x)
+        parse var l n ":" v
+        if n~strip~caselessEquals("value") & value == "" then value = v~strip
+        else if n~strip~caselessEquals("reason") then reason = strip(reason v~strip)
+        else reason = strip(reason l~strip)
+      end
+      if value == "" then do; self~said = "Give the value first, after `value:`."; self~saidTone = "amber"; return; end
+    end
+    if reason == "" then do; self~said = "Say where this answer comes from first: a policy, a person, a decision and its date."; self~saidTone = "amber"; return; end
+    h = self~hole["hole"]
+    a = self~args("endpoint", self~one["endpoint"], "hole", h["id"]~string, "choice", self~choice["choice"]~string, "reason", reason~changeStr("0a"x, " "))
+    if value \== "" then a["value"] = .JsonString~new(value)
+    self~askFor("Putting your answer in...", "FILL", .array~of(.array~of("rules.hole_fill", a)))
+  end
+  return
+notValues:
+  self~said = condition("A")[1]; self~saidTone = "amber"
+::method tryIt private unguarded
+  use strict arg values
+  self~tried = .nil; self~values = values
+  a = self~args("endpoint", self~one["endpoint"], "stage", self~stage, "parameters", values)
+  if self~answers~items > 0 then a["answers"] = .JsonString~new(.JSON~new~toJSON(self~answers)~changeStr("0a"x, "")~changeStr("0d"x, ""))
+  self~askFor("Asking...", "TRY", .array~of(.array~of("rules.call", a)))
+::method act unguarded                 -- a click on this page
+  expose place busy
+  use strict arg a
+  parse var a verb rest
+  if busy \== "" & verb \== "list" & verb \== "stopsignin" then return
+  self~said = ""
+  s = self~service
+  select case verb
+    when "signin" then s~signIn
+    when "stopsignin" then s~stopWaiting
+    when "signout" then do; s~signOut; self~names = .nil; self~one = .nil; place = "LIST"; end
+    when "again" then do; s~readState; if s~state == "IN" then self~readList; end
+    when "list" then self~readList
+    when "one" then self~openOne(rest)
+    when "stage" then do; self~stage = rest; self~tried = .nil; self~forget; self~describe; end
+    when "ask" then do; self~forget; self~tryIt("{}"); end
+    when "clear" then do; v = self~values; self~forget; self~tryIt(v); end
+    when "answer" then do
+      q = self~tried["open"][rest~word(1)]
+      if self~may(q) then do; self~answers[q["question"]~string] = self~choicesOf(q)[rest~word(2)][2]; self~tryIt(self~values); end
+    end
+    when "holes" then do; place = "HOLE"; self~skipped = ""; self~nextHole; end
+    when "back" then do; place = "ONE"; self~hole = .nil; self~choice = .nil; self~tried = .nil; self~forget; self~app~fillBox(self~template); end
+    when "choose" then do
+      self~choice = self~hole["hole"]["choices"][rest]
+      if self~wantsValue(self~choice) then self~app~fillBox("value: " || "0a"x || "reason: "); else self~app~fillBox("")
+    end
+    when "skip" then do; self~skipped = strip(self~skipped self~hole["hole"]["id"]); self~nextHole; end
+    when "code" then self~askFor("Getting the code...", "SNIPPET", .array~of(.array~of("rules.snippet", self~args("endpoint", self~one["endpoint"], "language", rest, "stage", self~stage))))
+    otherwise nop
+  end
+::method nextHole private unguarded
+  self~hole = .nil; self~choice = .nil
+  a = self~args("endpoint", self~one["endpoint"])
+  if self~skipped \== "" then a["skip"] = .JsonString~new(self~skipped)
+  self~askFor("Looking for the next hole...", "HOLES", .array~of(.array~of("rules.holes", a)))
+::method wantsValue private unguarded
+  use strict arg c
+  if c["needsValue"] == .nil then return .false
+  return c["needsValue"]~value
+::method toCode private unguarded      -- the plugin's code as a task for the person's agent; the person sends it
+  use strict arg d
+  nl = "0a"x
+  t = "Use my Cornerman decision" self~one["endpoint"] "in my code, at the place where that is decided now. Show me the place first if you are not sure. This is the call, as Cornerman gives it:"
+  t = t || nl || nl || d["code"]~string~changeStr("0d"x, "")~strip("T", nl) || nl || nl || "It goes" d["where"]
+  do n over d["notes"]; t = t || nl || n; end
+  got = .directory~new
+  do f over self~list(d, "files")          -- rules plugin dev7 or later
+    name = f["name"]~string
+    if name == "" | verify(name, xrange("ALNUM") || "._-") > 0 | name~left(1) == "." then iterate
+    got[name] = f["text"]~string~changeStr("0d"x, "")~strip("T", nl)
+  end
+  if got~items > 0 then do
+    t = t || nl || nl || "The call needs a file of Cornerman's beside it. Do not write that file yourself: Cornerman puts in its own text. Say only where it goes, like this. If it is there already, leave this out."
+    do name over got~allIndexes~sort; t = t || nl || "@@NEW path/inside/the/folder/" || name || nl || "@@CORNERMAN" name || nl || "@@END"; end
+    self~app~clientFiles = got
+  end
+  t = t || nl || nl || "Do not copy the rules into the code, do not write a key in it, and do not make a yes of a call that gives no decision."
+  self~app~taskFromPage(t)
+/* ---- what the page shows ---- */
+::method blocks unguarded
+  expose place busy
+  B = .DeskBlock; out = .array~new; s = self~service
+  if s~state == "IN" & place \== "LIST" & self~one \== .nil then do
+    if place == "ONE" then out = self~oneBlocks; else out = self~holeBlocks
+  end
+  else do
+    out~append(B~new("H1", "Decisions"))
+    out~append(B~new("PARA", "Your business rules as questions that have an answer: may the desk pay this refund, where does new source code go. Cornerman keeps the rules and answers with the reason."))
+    out~append(B~new("GAP"))
+    if self~said \== "" then out~append(B~new("CARD", self~said, self~saidTone))
+    if s~state \== "IN" then out~appendAll(self~doorBlocks); else out~appendAll(self~listBlocks)
+  end
+  if busy \== "" then out~append(B~new("STEP", busy))
+  return out
+::method doorBlocks private unguarded
+  B = .DeskBlock; out = .array~new; s = self~service
+  select case s~state
+    when "UNREAD" then nop
+    when "MISSING" then out~append(B~new("CARD", "Cornerman Teach carries the sign-in, and it was not found on this computer. Put version dev16 or later beside this app and start again.", "amber", , "Not connected"))
+    when "OLD" then out~append(B~new("CARD", "Your Cornerman Teach is older than dev16, the first that can sign in. Your lessons still work.", "amber", .array~of(.array~of("Look again", "d again", .true)), "Not connected"))
+    when "WAITING" then do
+      if s~pageAddress == "" then t = "Opening Cornerman's page in your browser."
+      else t = "Sign in on Cornerman's page in your browser, then press Allow there. This page goes on by itself."
+      out~append(B~new("CARD", t, "steel", .array~of(.array~of("Stop", "d stopsignin", .false)), "Finish in your browser"))
+      if s~pageAddress \== "" then out~append(B~new("LINKS", , , .array~of(.array~of("No page opened? Copy its address", "copypage"))))
+    end
+    otherwise do
+      if s~why \== "" then out~append(B~new("CARD", s~why, "amber"))
+      out~append(B~new("CARD", "You sign in on Cornerman's own page, in your browser. This app then lists your decisions and lets you try them, and shows the cases that no rule covers. Your conversations stay on this computer.", "",,
+        .array~of(.array~of("Sign in...", "d signin", .true)), "Sign in to" s~host))
+    end
+  end
+  return out
+::method listBlocks private unguarded
+  expose busy
+  B = .DeskBlock; out = .array~new
+  if self~names == .nil then do
+    if busy == "" then out~append(B~new("LINKS", , , .array~of(.array~of("Try again", "d list"))))
+    return out
+  end
+  if self~names~items = 0 then out~append(B~new("CARD", "Ask an agent that is connected to your Cornerman to make one with you: it asks for the rules in your words, and shows what they leave open.", , , "No decisions yet"))
+  do e over self~names
+    out~append(B~new("CARD", self~stagesText(e), , .array~of(.array~of("Open", "d one" e["endpoint"], .false)), self~titleOf(e)))
+  end
+  out~append(B~new("LINKS", , , .array~of(.array~of("Read them again", "d list"))))
+  return out
+::method titleOf private unguarded
+  use strict arg e
+  t = e["title"]; if t == .nil then t = ""
+  if t~string~strip == "" then return e["endpoint"]~string
+  return t~string
+::method stagesText private unguarded
+  use strict arg e
+  t = ""; last = ""; run = .array~new
+  do s over .array~of("dev", "live", "prod", "")     -- the stages with one release are named together
+    n = ""; if s \== "" then n = self~release(e, s)
+    if n \== last & run~items > 0 then do
+      if t \== "" then t = t || "; "
+      t = t || "release" last "in" run~makeString("L", ", "); run = .array~new
+    end
+    if n \== "" then run~append(s)
+    last = n
+  end
+  if t == "" then t = "not released yet"
+  return "`" || e["endpoint"] || "`," t || "."
+::method oneBlocks private unguarded
+  expose busy
+  B = .DeskBlock; out = .array~new; e = self~one
+  out~append(B~new("LINKS", , , .array~of(.array~of("All decisions", "d list"))))
+  out~append(B~new("H1", self~titleOf(e)))
+  out~append(B~new("PARA", self~stagesText(e)))
+  if self~said \== "" then out~append(B~new("CARD", self~said, self~saidTone))
+  if self~stage == "" then do
+    out~append(B~new("CARD", "Nothing of it is released, so there is nothing to ask yet. You can still look for cases that no rule covers.", , .array~of(.array~of("Find the holes", "d holes", .true)), "Not released"))
+    return out
+  end
+  out~append(B~new("H2", "Try it"))
+  other = .array~new
+  do s over .array~of("prod", "live", "dev"); if s \== self~stage & self~release(e, s) \== "" then other~append(.array~of("Ask" s "instead", "d stage" s)); end
+  t = "This asks release" self~release(e, self~stage) "in" self~stage || ". It is a real call, and a decision counts on your allowance."
+  do p over self~takes
+    w = p[3]; if w == "" then w = "text"
+    if \p[4] then w = w || ", may be left out"
+    out~append(B~new("POINT", "`" || p[1] || "`" w))
+  end
+  if self~takes~items = 0 & busy == "" then out~append(B~new("CARD", "It needs nothing from you.", , .array~of(.array~of("Ask", "d ask", .true))))
+  out~append(B~new("SOFT", t))
+  if other~items > 0 then out~append(B~new("LINKS", , , other))
+  if self~tried \== .nil then do; out~appendAll(self~triedBlocks(self~tried)); out~appendAll(self~openBlocks(self~tried)); end
+  if self~tried \== .nil & self~answers~items > 0 then out~append(B~new("LINKS", , , .array~of(.array~of("Answer again", "d clear"))))
+  if busy \== "" then return out
+  out~append(B~new("H2", "Cases that no rule covers"))
+  out~append(B~new("SOFT", "Cornerman looks for them in the rules as they are now, and asks you about one at a time."))
+  out~append(B~new("LINKS", , , .array~of(.array~of("Find the holes", "d holes"))))
+  out~append(B~new("H2", "Put it in your code"))
+  out~append(B~new("SOFT", "Your agent gets the code from Cornerman as a task, and suggests the change. The rules stay in Cornerman, so they can change without your code. Your program needs a key: you make it yourself on Cornerman's page /programs. This app never sees it."))
+  l = .array~new; w = self~LANGUAGES
+  do i = 1 to w~words by 2; l~append(.array~of(w~word(i + 1), "d code" w~word(i))); end
+  out~append(B~new("LINKS", , , l))
+  return out
+::method triedBlocks private unguarded
+  use strict arg r
+  B = .DeskBlock; out = .array~new; st = r["status"]~string
+  acts = .array~new; tone = "amber"; lines = .array~new
+  select case st
+    when "DECIDED" then do
+      tone = "steel"; title = ""
+      do k over r["result"]~allIndexes~sort; if title \== "" then title = title || ", "; title = title || k || ":" self~shown(r["result"][k]); end
+      do x over self~list(r, "because")
+        t = self~first(x, "title sentence rule") || "."
+        if self~first(x, "source") \== "" then t = t "Source:" self~first(x, "source") || "."
+        lines~append("Because:" t)
+      end
+      do q over self~list(r, "questions")
+        by = self~first(q, "by"); if by == "the caller" then by = "you"
+        how = "answered by" by; if q["assumed"] \== .nil then if q["assumed"]~value then how = "assumed, nobody has answered it"
+        lines~append("It rests on:" self~first(q, "ask question") self~shown(q["answer"]) "(" || how || ").")
+      end
+      if self~list(r, "byOtherwise")~items > 0 then lines~append("No rule speaks of this case. This is the answer that you gave for all other cases.")
+    end
+    when "GAP" then do
+      title = "No decision: no rule covers this case"
+      do x over self~list(r, "gaps"); do y over self~list(x, "nearest"); do f over self~list(y, "failed"); lines~append("Rule `" || self~ruleName(self~first(y, "rule")) || "` does not apply:" f~string || "."); end; end; end
+      acts~append(.array~of("Find the holes", "d holes", .true))
+    end
+    when "CONFLICT" then do; title = "No decision: rules disagree"; lines = self~sayings(r); acts~append(.array~of("Find the holes", "d holes", .true)); end
+    when "INVALID" then do; title = "No decision: a value is not right"; lines = self~sentences(r, "invalid"); end
+    when "CLARIFY" then do; title = "No decision: something is missing"; lines = self~sentences(r, "missing open"); end
+    when "QUESTIONS" then do; title = "No decision: a question must be answered first"; lines~append("Cornerman needs to know something that the values do not say."); end
+    otherwise do; title = "No decision:" st; lines = self~sentences(r, "invalid missing questions"); end
+  end
+  if self~list(r, "ignored")~items > 0 then lines~append("Some values were not used.")
+  if r["receipt"] \== .nil then lines~append("This is a decision about a person. Your program keeps the receipt and sends the notice that come with it.")
+  out~append(B~new("CARD", lines~makeString("L", "0a"x), tone, acts, title))
+  return out
+::method openBlocks private unguarded   -- the open questions of a try, each with its allowed answers
+  use strict arg r
+  B = .DeskBlock; out = .array~new; i = 0; any = .false
+  do q over self~list(r, "open")
+    i = i + 1; ask = self~first(q, "ask question")
+    if \self~may(q) then do
+      out~append(B~new("CARD", "Your rules do not let the one who asks answer this. It has to come from somebody else.", "", .array~new, ask))
+      iterate
+    end
+    any = .true; c = self~choicesOf(q)
+    select
+      when c~items = 0 then out~append(B~new("CARD", "Write the answer in the box, after `" || self~first(q, "question") || ":`. Allowed:" self~first(q, "allowed") || ".", "", .array~new, ask))
+      otherwise do
+        acts = .array~new
+        do j = 1 to c~items; acts~append(.array~of(c[j][1], "d answer" i j, .false)); end
+        out~append(B~new("CARD", "", "", acts, ask))
+      end
+    end
+  end
+  if any then out~append(B~new("SOFT", "Your answer is for this try only. Nothing is saved, and the rules stay as they are."))
+  return out
+::method holeBlocks private unguarded
+  expose busy
+  B = .DeskBlock; out = .array~new; e = self~one
+  out~append(B~new("LINKS", , , .array~of(.array~of("Back to the decision", "d back"))))
+  out~append(B~new("H1", self~titleOf(e)))
+  if self~said \== "" then out~append(B~new("CARD", self~said, self~saidTone))
+  if self~hole == .nil then do
+    if busy == "" then out~append(B~new("LINKS", , , .array~of(.array~of("Read the holes again", "d holes"))))
+    return out
+  end
+  h = self~hole["hole"]
+  if h == .nil then do
+    out~append(B~new("CARD", self~hole["says"]~string, "green", , "Nothing left to answer"))
+    out~append(B~new("SOFT", "Your answers count after a release. This app does not release: ask an agent that is connected to your Cornerman."))
+    return out
+  end
+  n = self~hole["left"]~string
+  t = n "are left to answer."; if n = 1 then t = "This is the last one."
+  out~append(B~new("PARA", t))
+  out~append(B~new("CARD", h["says"]~string, "amber"))
+  if h["question"] \== .nil then if h["question"] \== h["says"] then out~append(B~new("H2", h["question"]~string))
+  i = 0
+  do c over h["choices"]
+    i = i + 1
+    if self~choice == c then out~append(B~new("CARD", c["says"]~string || ".", "steel", , "Your choice"))
+    else out~append(B~new("LINKS", , , .array~of(.array~of(c["says"]~string, "d choose" i))))
+  end
+  out~append(B~new("GAP"))
+  out~append(B~new("LINKS", , , .array~of(.array~of("Leave this one for later", "d skip"))))
+  if self~choice \== .nil then if self~wantsValue(self~choice) then out~append(B~new("SOFT", "Write the value below and where it comes from, then press Put it in. It changes the rules, not what is released."))
+  else out~append(B~new("SOFT", "Write below where the answer comes from, then press Put it in. It changes the rules, not what is released."))
+  do x over self~list(self~hole, "notes"); out~append(B~new("SOFT", x~string)); end
+  return out
+/* ---- reading Cornerman's answers without trusting their shape ---- */
+::method list private unguarded
+  use strict arg d, k
+  if \d~isA(.directory) then return .array~new
+  v = d[k]
+  if v == .nil then return .array~new
+  if v~isA(.array) then return v
+  return .array~of(v)
+::method first private unguarded
+  use strict arg d, keys
+  if \d~isA(.directory) then return d~string
+  do k over keys~makeArray(" "); if d[k] \== .nil then if d[k]~string~strip \== "" then return d[k]~string~strip; end
+  return ""
+::method sayings private unguarded      -- a conflict: what each rule says
+  use strict arg r
+  out = .array~new
+  do x over self~list(r, "because")
+    s = ""; v = .nil; if x~isA(.directory) then v = x["says"]
+    if v~isA(.directory) then do k over v~allIndexes~sort; if s \== "" then s = s || ", "; s = s || k || ":" self~shown(v[k]); end
+    out~append(self~first(x, "title rule") "says" s || ".")
+  end
+  if out~items = 0 then out = self~sentences(r, "conflicts why")
+  return out
+::method sentences private unguarded
+  use strict arg r, keys
+  out = .array~new
+  do k over keys~makeArray(" ")
+    do x over self~list(r, k)
+      if \x~isA(.directory) then do; out~append(x~string); iterate; end
+      a = self~first(x, "ask title field parameter name output rule"); w = self~first(x, "why message allowed sentence")
+      if a == "" then t = w; else if w == "" then t = a; else if a~right(1) == "?" then t = a w; else t = a || ":" w
+      if t \== "" then out~append(t)
+    end
+    if out~items > 0 then leave
+  end
+  return out
+::method ruleName private unguarded     -- without the number of its revision
+  use strict arg n
+  p = n~lastPos(".r")
+  if p > 1 then if datatype(n~substr(p + 2), "W") then return n~left(p - 1)
+  return n
+::method shown private unguarded
+  use strict arg v
+  if v~isA(.JSONBoolean) then if v~value then return "yes"; else return "no"
+  if v~isA(.directory) | v~isA(.array) then return .JSON~new~toJSON(v)~changeStr("0a"x, "")
+  return v~string

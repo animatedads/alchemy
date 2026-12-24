@@ -1,0 +1,114 @@
+# Qualification: oorexx_cornerman_desktop 0.1-dev5
+
+Written by Claude (Opus 5.6), 24 Dec 2026. All runs in Claude's workspace unless it says Autobuild.
+
+- tests/unit_desk.rex, no window: 42 PASS as an ordinary user with the real Teach client dev15; without it 41 and CD06's first
+  check is NOT RUN (the client refuses to run as root, and Autobuild has no lessons).
+- The window on the Qt 6 renderer v0.31 (Qt 6.4.2, X, openbox), as an ordinary user, by hand-written mouse and key scripts and
+  screenshots: a task with steps and answer, Enter and Shift+Enter, the stop before sending, Stop, folded steps, Lessons with
+  a real lesson, Tools, the agent menu, restart, 1000 x 640, Escape, the close button while an agent works.
+- The same files on the browser renderer v0.43 (ooRexx/WASM 0.2.5, Chrome): the window opens; Lessons, Tools and a code check
+  work (tests/browser_look.py). Agents and Teach are programs, so they cannot be started from a page; it says so.
+- Faults found by these runs and mended: the code check first ran the pasted code; the second save of a conversation failed;
+  Escape once made the window impossible to close; the field was hidden behind its card.
+
+Not tested: a real agent (none is signed in here; a stand-in spoke Claude Code's stream), Windows, macOS, the Java and terminal
+renderers, a screen reader, a high-resolution screen.
+
+## dev2 (24 Dec 2026, Claude (Opus 5.6))
+
+- tests/unit_changes.rex: 67 PASS as an ordinary user with a small full disk; 66 without it. As root two are NOT RUN.
+- In the window on Qt 6, with the stand-in agent: two files suggested; Apply refused after the file was changed by hand, then
+  applied; restart; Undo byte for byte; Apply all with the second file not writable: the first was put back; Apply all;
+  refused and broken changes; the next message told the agent what was applied.
+- Not tested: whether a real agent keeps to the form. If it does not, its words are shown and nothing is applied.
+
+## dev3
+
+Wording only; the evidence is dev2's, and the tests with no window were run again. Its first Autobuild run failed (20261224T071841Z-d7573a9c5378-15557aed): the
+random test in unit_changes expected text back when it drew the same text twice, where showing no difference is right. The
+decision at fault: 60 random draws, which seldom meet that case, passed as evidence. Now 2000 draws and a test for the case;
+68 PASS with a small full disk, 67 without. No product code changed.
+
+## dev4 (24 Dec 2026, Claude (Opus 5.6))
+
+- tests/unit_service.rex: 56 PASS. Teach is a stand-in; its answers were recorded from the real core dev34 with the rules plugin
+  dev6. Six faults put in on purpose were each caught (one, in the quoting of an address, only after its test was made stronger; it hangs the suite).
+- tests/live/live_decisions.rex, with the real packaged Teach dev16 over TLS on this computer's own address: 13 PASS with the
+  rules plugin, 3 PASS on a core without it, 6 PASS with an allowance of 2 decisions. Not in Autobuild: rules dev6 is not in git.
+- In the window on Qt 6, with the real service: sign-in, Stop, a no, a yes, the list, three tries, a hole, the code as a task sent to the
+  stand-in agent, sign-out. 1280 x 720. The page on the browser renderer, where it says that Teach is not there.
+- Not tested: the live Cornerman, a person at the sign-in pages (a script pressed Allow), a real agent, Windows, macOS.
+
+## dev5 (24 Dec 2026, Claude (Opus 5.6))
+
+- tests/unit_service.rex: 73 PASS, on answers recorded from core dev34 with rules dev6. Four faults put in on purpose: three caught at
+  once; the fourth, an assumed answer shown as given, only after a test for it was added.
+- tests/live/live_decisions.rex against a fresh real node: 16 PASS, with two questions answered one after another.
+- In the window on Qt 6 with the real service: seven PHIA words and a yes or no, both answered, then the decision with what it rests on.
+  The window also opens on the browser renderer.
+- Not tested: the live Cornerman, Windows, macOS. A question that waits for an LLM: the core cannot ask one yet.
+
+## dev6 (24 Dec 2026, Claude (Opus 5.6))
+
+- tests/unit_reach.rex: 33 PASS. Ten faults put in on purpose, ten caught.
+- tests/live/live_agents.sh: the real programs, started by this app's own classes, with a stand-in for the model that asks for
+  allowed, forbidden and locked things. Claude Code 2.1.358 and 2.1.346, Codex 0.180.0 and 0.177.3: 13 PASS each, with decisions
+  from a real Cornerman (core dev34, rules dev6) through Teach dev18. Gemini CLI 0.74.1: 5 PASS; it has no lock and gets no tools.
+  Looked at: a personal MCP server that writes, a locked folder inside and outside, through a link, one that is itself a link,
+  one with ( ) [ ] in its name, a file outside the folder, a write by command, rules_release, rules_hole_fill.
+- Found by these runs and mended before publishing: Codex takes [x] in a folder's name as a pattern, so that folder was open;
+  Codex does not start when the locked folder is a link; Teach dev17 passes over --only and would have given Codex every rules
+  tool, so decisions now need a Teach that says dev18 or later; a program that waits for input held the app up.
+- In the window on Qt 6 with the real Claude Code: both switches, a restart, the steps, Gemini CLI's words, a start in a locked folder.
+- NOT EXPLAINED: tests/unit_service.rex failed 9 of 73 checks in one run. More than 30 runs since, 12 of them on a loaded computer,
+  passed. The cause was not found. The suite now keeps its folder and its state when it fails.
+- Codex reads files outside the working folder unless they are locked. That is how its read-only works.
+- Not tested: a real model, the live Cornerman, Windows, macOS.
+
+## dev7 (24 Dec 2026, Claude (Opus 5.6))
+
+- tests/unit_opinion.rex: 27 PASS, with a service that answers from a script. Eleven faults put in on purpose: eight caught at once.
+  Two of the other three are guards that cover each other; broken together they are caught. The last was caught after its test
+  was made stronger. tests/unit_reach.rex: 38 PASS.
+- tests/live/live_opinion.rex, 20 PASS each with the real Claude Code 2.1.358 and 2.1.346 and Codex 0.180.0 and 0.177.3: the hold's
+  own recorded test session goes round in circles, the agent prepares, a script confirms on the real page /opinions of a real
+  core dev36, the app sends once, and the core's own loopback provider answers. Also: left, restart, 429, an answer that
+  cannot be read, reasoning that went on. Against a core with no key, with no outside calls and with a provider that its zone
+  book does not name: each said in words. With no core at all: said, and the agent works on.
+- In the window on Qt 6 with the real Claude Code: the switch, the card, the page opened, the reply, the task for the agent, no core, Stop.
+- The first run in the window showed a bare code (ZONE_DENIED) to the person; now each refusal has words.
+- The agents answered from a script. Whether a real model uses the hold when it should is not known.
+- Not tested: a real provider, a real model, the live Cornerman, Windows, macOS.
+
+## dev8 (24 Dec 2026, Claude (Opus 5.6))
+
+- WITH A REAL MODEL, dev7 on Tom's computer (openSUSE, ooRexx 5.3.0 r13762, Claude Code 2.1.336, claude-opus-5-5): the simple tasks
+  were answered without the hold; the locked folder stayed unread; a change came in the right form and could be applied, and
+  nothing was written; one real second opinion (claude-opus-5-6, 0.09 USD) was gated, confirmed, sent once and shown. Its text
+  is in tests/recorded/opinion_real.txt. All three hard questions were stopped by the maker's safeguards; two had used the hold.
+- The test script counted those stops as answers (PASS). The decision at fault: it looked at the length of a text and not at how the run ended.
+- dev8: unit_reach 41 PASS, unit_opinion 28 PASS; the live suites with stand-ins as for dev7, current versions: 20, 20, 13, 13, 5 PASS.
+- NOT YET KNOWN: whether the new wording is accepted by a real model.
+
+## dev9 (24 Dec 2026, Claude (Opus 5.6))
+
+- WITH REAL MODELS, dev8 on Tom's computer, three hard questions with the hold on and off, one simple one:
+  claude-opus-5-5: stopped by its maker's safeguards 0 of 6 (dev7: 3 of 3). The hold was used in 3 of 3 and changed no conclusion. 0.23 USD.
+  claude-haiku-5-5: 0 of 6 stopped, the hold used in 3 of 3, not in the simple one. 0.01 USD.
+  With the hold off, Haiku gave 20-45% as the PHIA range of "unlikely", which is the range of the US ICD 203. With it on, it corrected
+  itself to 25-35% and named the source. In H2 the hold escalated and a second opinion was prepared at 0.32 USD, for a question
+  that Haiku had answered as well without it. In H3 there was no clear gain. Three questions show what can happen, not how often.
+- dev9: unit_reach 44 PASS, unit_opinion 28 PASS; the live suites with stand-ins, current versions: 20, 20, 13, 13, 5 PASS. The menu, the choice
+  and a restart in the window on Qt 6.
+- NOT YET KNOWN: whether Haiku now leaves the address and the sending to the app.
+
+## dev10 (24 Dec 2026, Claude (Opus 5.6))
+
+- unit_desk 42 PASS (43 as an ordinary user), unit_changes 69, unit_service 83, unit_reach 44, unit_opinion 28. unit_service passed 30 times in a row after
+  the race in the Decisions page was mended; before, 2 of 9 runs failed one check. This is not the failure of dev6, whose cause is still not known.
+- The live suites with stand-ins for the model, against core dev36 and core dev37, both with rules dev9: 20, 20, 13, 13, 5 PASS on each.
+- In the window on Qt 6 against core dev37: an allowance of 5 used up in five tries; the Usage page opened; the Python code taken, both
+  files applied; cornerman_rules.py equal to Cornerman's text; the program refused without a key and answered with one.
+- A name of ours that the drawing surface has too broke the window in the first build. unit_desk now looks for that.
+- Not tested: a real model placing the client file, the live Cornerman, Windows, macOS.
