@@ -1,0 +1,19 @@
+def average(values: list[int]) -> float:
+    """Average of the values."""
+    total = 0
+    for v in values:
+        total += v   # running total
+    if len(values) == 0:
+        return 0.0
+    elif total < 0:
+        raise ValueError("bad")
+    else:
+        return total / len(values)
+
+def grade(score: int, name: str) -> str:
+    if score >= 90 and name != "Bob":
+        return f"{name}: A"
+    for i in range(10):
+        print(i)
+    mid = (score + 1) // 2 * 3
+    return "B"
