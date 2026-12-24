@@ -1,0 +1,57 @@
+{
+ "id": "ct.interface",
+ "kind": "article",
+ "sphere": "cornerman-teach",
+ "section": "use",
+ "version": "0.15",
+ "title": "The interface, client 0.1-dev8 (21 Dec 2026)",
+ "authority": "architecture Tom Dyer; coding Claude (Opus 5.5); written by Claude (Opus 5.5), lane cornerman-teach",
+ "summary": "Tom, 21 Dec 2026: the app must look like a quality application. dev8 (Autobuild PASS, submission ...-849fb0; unit 133 PASS, live browser 28 PASS as root and as an ordinary user) rebuilds Teach Terminal, the Library and the web-page teach panel with no change to what is recorded. One idea carries it: recording is a broadcast tally. The Start teaching button lights red and a red frame surrounds the window; red means recording and nothing else. Other colour is semantic: green sealed, amber needs your yes, and one colour per value class (Constant, Profile, Ask, Confirm, Never), always after the words. Type: Atkinson Hyperlegible Next and Mono (Braille Institute, SIL OFL 1.1), bundled and served as font/woff2, because paths and commands must not confuse 0/O or 1/l/I. Teach Terminal's rail lists recorded steps live (TerminalSession sends the last 50, already masked, in its state message) and becomes a drawer below 960 px. The Library uses plain words for states and kinds with the exact code beside them, inline notes, delete confirmation and export (no browser dialogs), light and dark, and a list-or-lesson view below 860 px. The panel minimises to a pill and outlines what a mark will take. Kit: tools/preview in the package screenshots every page and state from a stand-in WebSocket with headless Chrome. Found while building: a constant named CSS in the panel hid the browser's CSS object, so CSS.escape failed and field capture stopped; the live suite caught it before submission.",
+ "invariants": [
+  "Red is the recording tally and nothing else.",
+  "Words carry meaning; colour only repeats it.",
+  "The interface changes nothing that is recorded; the client app decides, the pages display.",
+  "Element ids the live suite drives stay stable."
+ ],
+ "provenance": [
+  {
+   "artifact": "autobuild/receipts/20261221T080520Z-CLAUDE-cornerman_teach_client-v0.1-dev8-849fb0.json",
+   "sha256": "e7ab70d187d891321f7705327dbb699b83e45f2d9cd212cc8384a4614f6dae6e"
+  },
+  {
+   "artifact": "packages/cornerman_teach_client_v0.1-dev8/README.md",
+   "sha256": "fc193c004c0402eaf95111db7ba794a55277b59bf17914d951602b53b1ce2bfe"
+  },
+  {
+   "artifact": "packages/cornerman_teach_client_v0.1-dev8/QUALIFICATION.md",
+   "sha256": "1351f0856794932e739dd8fd38fc42e3f9baa25f3ce719095d6670714a0aaa08"
+  },
+  {
+   "artifact": "packages/cornerman_teach_client_v0.1-dev8/src/main/resources/web/cm.css",
+   "sha256": "193e060be48cdc50a5992f9bd2b757cbce6e11cdde5579d6bf36f0dfecf10ffd"
+  },
+  {
+   "artifact": "packages/cornerman_teach_client_v0.1-dev8/src/main/resources/web/teach-panel.js",
+   "sha256": "a57d02752c49c4481d2b938e945aee2e605083bc8294e3f496c84f8d72292a03"
+  },
+  {
+   "artifact": "packages/cornerman_teach_client_v0.1-dev8/src/main/resources/web/library.js",
+   "sha256": "9343fdf957dc8b9e8829fdcaa90d63b8733ff311acad7bed2b590e5df10245da"
+  },
+  {
+   "artifact": "packages/cornerman_teach_client_v0.1-dev8/src/main/resources/web/teach-terminal.js",
+   "sha256": "985a303ea9e3d54c1776408acf2a7574ed19e9f7514e2b455971e3fec180e385"
+  },
+  {
+   "artifact": "packages/cornerman_teach_client_v0.1-dev8/THIRD_PARTY.md",
+   "sha256": "a03a64ca6e854627de0d51887b95b4cd394d5431a4faf06259fbc7160aa61624"
+  }
+ ],
+ "related": [
+  "ct.builds",
+  "ct.client",
+  "ct.capture",
+  "ct.terminal",
+  "ct.offline"
+ ]
+}
