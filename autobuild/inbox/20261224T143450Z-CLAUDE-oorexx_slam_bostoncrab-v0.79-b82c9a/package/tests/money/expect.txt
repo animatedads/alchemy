@@ -1,0 +1,64 @@
+== dollars
+1 Kim has 30 dollars. 
+2 Tim has 2.50 dollars. 
+3 Li has 1 dollar. 
+4 Ed has 3,000 dollars. 
+5  UNREAD kim has £30 .   [unread words: £30]
+== spend
+1 Kim had 30 dollars. 
+2 Kim spent 5 dollars on a pizza. 
+3 Kim had 25 dollars. 
+4 Kim earned 12 dollars. 
+5 Kim had 37 dollars. 
+6 Kim paid Tim 7 dollars. 
+7 Kim had 30 dollars. 
+P06 pay {"recipient": {"entity": "E09"}}
+HOLDS     (consistent) Kim had the dollars. - the text says 25; counting from "Kim had the dollars." (30) and "Kim spent the dollars on the pizza." the story has 25 too
+HOLDS     (consistent) Kim had the dollars. - the text says 37; counting from "Kim had the dollars." (25) and "Kim earned the dollars." the story has 37 too
+HOLDS     (consistent) Kim had the dollars. - the text says 30; counting from "Kim had the dollars." (37) and "Kim paid Tim the dollars." the story has 30 too
+== buy
+1 Kim had two pizzas. 
+2 Kim bought three pizzas. 
+3 Kim had five pizzas. 
+4 Kim sold two pizzas to Tim. 
+5 Kim had three pizzas. 
+6 Kim sold Tim a pizza. 
+7 Kim had three pizzas. 
+P06 sell~02247246-v {"recipient": {"entity": "E06"}}
+HOLDS     (consistent) Kim had the pizzas. - the text says 5; counting from "Kim had the pizzas." (2) and "Kim bought the pizzas." the story has 5 too
+HOLDS     (consistent) Kim had the pizzas. - the text says 3; counting from "Kim had the pizzas." (5) and "Kim sold the pizzas to Tim." the story has 3 too
+HOLDS     (conflict) Kim had the pizzas. - the text says 3; counting from "Kim had the pizzas." (3) and "Kim sold Tim the pizza." the story has 2, not 3
+== price
+1 Kim paid 5 dollars for the pizza. 
+2 Kim bought a pizza for 5 dollars. 
+3 Kim bought a toad for Tim. 
+4 The pizza cost 72 dollars. 
+5 A pizza costs ten dollars. 
+6 The cost was 10 dollars. 
+P01 pay {"for": {"to": {"entity": "E03"}, "via": {"concept": "rel-for"}}}
+P02 buy {"for": {"to": {"entity": "E05"}, "via": {"concept": "rel-for"}}}
+P03 buy {"for": {"to": {"entity": "E07"}, "via": {"concept": "rel-for"}}}
+P06 be {"amount": 10, "counted": {"kinds": [{"concept": "dollar", "oewn": "13683378-n"}]}}
+== age
+1 Li is 12 years old. 
+2 Li is 1 year old. 
+3  UNREAD kim was three friends .   [unread copula: three friends]
+4 The tower was 10 pounds. 
+5  UNREAD li is 12 .   [unread copula: 12]
+P01 be {"amount": 12, "counted": {"kinds": [{"concept": "year", "oewn": "15228587-n"}]}, "measure": {"concept": "old~01648062-a", "oewn": "01648062-a"}}
+P02 be {"amount": 1, "counted": {"kinds": [{"concept": "year", "oewn": "15228587-n"}]}, "measure": {"concept": "old~01648062-a", "oewn": "01648062-a"}}
+P03 be {"amount": 10, "counted": {"kinds": [{"concept": "pound", "oewn": "13742201-n"}]}}
+== than_does
+1 Jim has 20 more toads than Tim. 
+2 Ed found 2 more shells than Tim. 
+3 Stan weighs 5 more pounds than Tim. 
+P01 have {"by": 20, "compare": "more", "counted": {"kinds": [{"concept": "frog", "oewn": "01642406-n"}]}, "than": {"entity": "E02"}}
+P02 find {"by": 2, "compare": "more", "counted": {"kinds": [{"concept": "shell", "oewn": "04197507-n"}]}, "than": {"entity": "E02"}}
+P03 weigh {"by": 5, "compare": "more", "counted": {"kinds": [{"concept": "pound", "oewn": "13742201-n"}]}, "than": {"entity": "E02"}}
+== verb_noun
+1 The acorn fell. 
+2 The tide rose. 
+3 The key costs ten dollars. 
+4  UNREAD the release notes .
+5  UNREAD the fence posts .
+6 Kim read the release notes. 

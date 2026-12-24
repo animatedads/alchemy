@@ -1,0 +1,80 @@
+== jars
+1 Mara had three jars. 
+2 Every jar had four acorns. 
+3 The jars had two keys each. 
+4 The jars had four acorns each. 
+5 The jars cost two dollars each. 
+P03 have {"each": {"entity": "E02"}}
+P04 have {"each": {"entity": "E02"}}
+P05 cost~02708368-v {"each": {"entity": "E02"}}
+== people
+1 Tom and Pip had five acorns each. 
+2 Tom and Pip had five acorns each. 
+3  UNREAD mara had four acorns each .   [no one for "each" to refer to]
+P01 have {"each": {"entity": "E03"}}
+P02 have {"each": {"entity": "E03"}}
+== who
+1  UNREAD the dogs gave the students two acorns each .   [no one for "each" to refer to]
+2 Mara gave the dogs two acorns each. 
+3 Mara gave the dogs two acorns each. 
+4 Mara had four boxes with six acorns each. 
+P01 give~02321848-v {"each": {"entity": "E01"}, "recipient": {"entity": "E01"}}
+P02 give~02321848-v {"each": {"entity": "E01"}, "recipient": {"entity": "E01"}}
+P03 have {"each": {"entity": "E07"}}
+== rate
+1 Kim earned 12 dollars per hour. 
+2 Kim earned 12 dollars per hour. 
+3 Kim ate two acorns per day. 
+4 Every day, Kim ran three miles. 
+5 Every day, Kim ran. 
+6 Every day, Kim ran. 
+7 The bread cost two dollars per pound. 
+8 Kim ate an acorn. 
+P01 gain~02294200-v {"per": {"kinds": [{"concept": "hour-unit"}]}}
+P02 gain~02294200-v {"per": {"kinds": [{"concept": "hour-unit"}]}}
+P03 eat {"per": {"kinds": [{"concept": "day~15180180-n", "oewn": "15180180-n"}]}}
+P04 run {"time": {"every": {"concept": "day~15180180-n", "oewn": "15180180-n"}}}
+P05 run {"time": {"every": {"concept": "day~15180180-n", "oewn": "15180180-n"}}}
+P06 run {"time": {"every": {"concept": "day~15180180-n", "oewn": "15180180-n"}}}
+P07 cost~02708368-v {"per": {"kinds": [{"concept": "pound", "oewn": "13742201-n"}]}}
+== give_each
+1 Mara had ten acorns. 
+2 Mara gave every dog two acorns. 
+3 Mara had four acorns. 
+P02 give~02321848-v {"recipient": {"every": {"concept": "dog"}}}
+HOLDS     (unsure) Mara had the acorns. - the text says 4; counting from "Mara had the acorns." (10) the story has 10, not 4 - but this may have changed it: "Mara gave every dog the acorns."
+== give_two
+1 Mara had ten acorns. 
+2 Tom had one acorn. 
+3 Mara gave Tom and Pip two acorns each. 
+4 Mara had six acorns. 
+5 Tom had three acorns. 
+P03 give~02321848-v {"each": {"entity": "E07"}, "recipient": {"entity": "E07"}}
+HOLDS     (unsure) Mara had the acorns. - the text says 6; counting from "Mara had the acorns." (10) the story has 10, not 6 - but this may have changed it: "Mara gave Tom and Pip the acorns each."
+HOLDS     (unsure) Tom had the acorns. - the text says 3; counting from "Tom had the acorn." (1) the story has 1, not 3 - but this may have changed it: "Mara gave Tom and Pip the acorns each."
+== price
+1 Kim had 30 dollars. 
+2 Kim bought a pizza for 5 dollars. 
+3 Kim had 25 dollars. 
+4 Kim bought three pizzas for two dollars each. 
+5 Kim had 19 dollars. 
+6 Kim sold two pizzas to Tim for 4 dollars each. 
+7 Kim had 27 dollars. 
+P02 buy {"for": {"to": {"entity": "E04"}, "via": {"concept": "rel-for"}}}
+P04 buy {"each": {"entity": "E06"}, "for": {"to": {"entity": "E07"}, "via": {"concept": "rel-for"}}}
+P06 sell~02247246-v {"each": {"entity": "E09"}, "for": {"to": {"entity": "E11"}, "via": {"concept": "rel-for"}}}
+HOLDS     (consistent) Kim had the dollars. - the text says 25; counting from "Kim had the dollars." (30) and "Kim bought the pizza for the dollars." the story has 25 too
+HOLDS     (consistent) Kim had the dollars. - the text says 19; counting from "Kim had the dollars." (25) and "Kim bought the pizzas for the dollars each." the story has 19 too
+HOLDS     (consistent) Kim had the dollars. - the text says 27; counting from "Kim had the dollars." (19) and "Kim sold the pizzas to Tim for the dollars each." the story has 27 too
+== price_wrong
+1 Kim had 30 dollars. 
+2 Kim bought three pizzas for 2 dollars each. 
+3 Kim had 28 dollars. 
+P02 buy {"each": {"entity": "E03"}, "for": {"to": {"entity": "E04"}, "via": {"concept": "rel-for"}}}
+HOLDS     (conflict) Kim had the dollars. - the text says 28; counting from "Kim had the dollars." (30) and "Kim bought the pizzas for the dollars each." the story has 24, not 28
+== daily
+1 Kim had ten acorns. 
+2 Kim ate two acorns per day. 
+3 Kim had four acorns. 
+P02 eat {"per": {"kinds": [{"concept": "day~15180180-n", "oewn": "15180180-n"}]}}
+HOLDS     (unsure) Kim had the acorns. - the text says 4; counting from "Kim had the acorns." (10) the story has 10, not 4 - but this may have changed it: "Kim ate the acorns per day."

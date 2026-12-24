@@ -1,0 +1,160 @@
+== persons
+1 I like my dog.  
+2 You gave me a book.  
+3 We ate our bread.  
+4 My dog is happy.  
+5 I am not sad.  
+6 You are late.  
+7 We saw the river.  
+8 I saw myself in the water.  
+9 We saw the boats.  
+10  UNREAD it rained .   [unread words: it, the weather] 
+P01 like~01781131-v {"tense": "present"}
+P02 give~02321848-v {"recipient": {"entity": "E01"}}
+P04 be {"tense": "present"}
+P05 be {"tense": "present"}
+P06 be {"tense": "present"}
+E01 {"person": "writer"}
+E03 {"person": "reader"}
+E05 {"person": "we"}
+== short
+1 Kim does not like the cat.  
+2 Kim is not here.  
+3  UNREAD they are not here .   [no one for "they" to refer to] 
+4  UNREAD it will not rain .   [unread words: it, the weather] 
+5 Kim can not swim.  
+P01 like~01781131-v {"tense": "present"}
+P02 be {"tense": "present"}
+== present
+1 Kim likes the dog.  
+2 The dog runs.  
+3 The tests pass on Linux.  
+4  UNREAD the release notes . 
+5 Kim walks to the river.  
+6 Kim put the key on the shelf.  
+7 The list is here.  
+8 The books are here.  
+P01 like~01781131-v {"tense": "present"}
+P02 run {"tense": "present"}
+P03 pass~02530710-v {"tense": "present"}
+P04 walk {"tense": "present"}
+P06 be {"tense": "present"}
+P07 be {"tense": "present"}
+== ownwords
+1 Kim saw a toad on the grass.  
+2 The boat was in the harbour.  
+3 Kim had 12 keys.  
+4 The clock started ticking.  
+5 Kim placed the soil in the jar.  
+== names
+1 Jeff Sherrar slept.  
+2 Jeff ran.  
+3 Jeff ate the apple.  
+4 Jeff Miller sat.  
+5 Jeff Miller ate the bread.  
+6  UNREAD jeff slept .   [more than one "jeff"] 
+7 South Korea holds 200 billion dollars.  
+P06 hold {"passedOver": ["about"], "tense": "present"}
+E01 {"fullName": "jeff sherrar"}
+E03 {"fullName": "jeff miller"}
+E05 {"fullName": "south korea"}
+== places
+1 Tom was captured in Paris.  
+2 Tom turned away. Tom ran.  
+== after
+1 Tom ate the apple. After Tom ate the apple, Tom ran.  
+2 Kim opened the door. After Kim opened the door, Tom ran.  
+3 Tom arrived. When Tom arrived, Kim was at home.  
+4 Because Kim was sad, Kim slept. Kim was sad.  
+5 Kim slept. While Kim slept, Tom cooked the meal. While Kim slept, Tom washed the plates.  
+P02 run {"link": "after", "linked": [{"proposition": "P01"}]}
+P04 run {"link": "after", "linked": [{"proposition": "P03"}]}
+P06 be {"link": "when", "linked": [{"proposition": "P05"}]}
+P07 sleep~00014735-v {"link": "because", "linked": [{"proposition": "P08"}]}
+P10 cook~01669533-v {"link": "while", "linked": [{"proposition": "P09"}]}
+P11 wash~01272763-v {"link": "while", "linked": [{"proposition": "P09"}]}
+== before
+1 Before the glass fell, Kim caught the glass. Before the glass fell.  
+2 Before Kim slept. Before Kim slept, Kim ate.  
+P01 catch {"link": "before", "linked": [{"proposition": "P02"}]}
+P02 fall~01976312-v {"supposed": true}
+P03 sleep~00014735-v {"supposed": true}
+P04 eat {"link": "before", "linked": [{"proposition": "P03"}]}
+== nottold
+1  UNREAD when it rains , kim sleeps . 
+2  UNREAD unless the wall falls , kim sleeps . 
+3  UNREAD kim knew when tom left .   [unread words: when tom left] 
+4  UNREAD when did kim leave ? 
+== think
+1 I think that Tom would be a good fit.  
+2 I hope that Tom will be happy.  
+3 I am sure that Tom ate the apple.  
+4 Kim saw the dog run.  
+5  UNREAD kim remembered what tom had told her .   [unread words: what tom had told her] 
+P01 be {"kind": {"concept": "fit~14429707-n", "oewn": "14429707-n"}}
+P02 think {"content": {"proposition": "P01"}, "tense": "present"}
+P04 hope {"content": {"proposition": "P03"}, "tense": "present"}
+P06 be {"content": {"proposition": "P05"}, "tense": "present"}
+P08 see {"content": {"proposition": "P07"}}
+E01 {"person": "writer"}
+== kinds
+1 Paris is a city in Spain.  
+2 Kim is a member of our family.  
+3 Kim is my best friend.  
+4 Kim is Tom's friend.  
+5 Kim is happy about the job.  
+6 The dog is here.  
+P01 be {"kind": {"concept": "city", "oewn": "08542298-n"}, "place": {"to": {"entity": "E02"}, "via": {"concept": "rel-in"}}, "tense": "present"}
+P02 be {"about": {"entity": "E05"}, "kind": {"concept": "member", "oewn": "10326901-n"}, "tense": "present"}
+P03 be {"ident": {"entity": "E07"}, "tense": "present"}
+P04 be {"ident": {"entity": "E09"}, "tense": "present"}
+P05 be {"about": {"to": {"entity": "E10"}, "via": {"concept": "rel-topic"}}, "tense": "present"}
+P06 be {"tense": "present"}
+E04 {"person": "we"}
+E06 {"person": "writer"}
+== until
+1 Kim is in a meeting from 9:30 until 3:00.  
+2 Kim slept until 3:00.  
+3 Kim ate the bread without butter.  
+P01 be {"tense": "present", "until": {"to": {"clock": 180}, "via": {"concept": "rel-until"}}}
+P02 sleep~00014735-v {"until": {"to": {"clock": 180}, "via": {"concept": "rel-until"}}}
+P03 eat {"without": {"to": {"entity": "E04"}, "via": {"concept": "rel-without"}}}
+== refused
+1  UNREAD i am in all week .   [no one for "all (one whole time)" to refer to] 
+2  UNREAD kim slept all day .   [no one for "all (one whole time)" to refer to] 
+3  UNREAD the fact is .   [unread copula: ] 
+4  UNREAD kim had .   [unread words: what was had] 
+5  UNREAD even though kim slept .   [half a sentence: even] 
+6  UNREAD tom is grobbled . 
+7  UNREAD you appear to be feeling better .   [unread copula: nothing read after be] 
+8  UNREAD my legs are full of scratches .   [unread copula: full of scratches] 
+9 Kim ran. UNREAD after being treated , kim ran .   [unread front: after being treated; the clause after the comma is read] 
+E01 {"person": "writer"}
+== lost
+1 The top are here.  LOST ten most requested books
+2 The rest are boys.  
+3  UNREAD myanmar has six regions . 
+P01 be {"tense": "present"}
+P02 be {"kind": {"concept": "boy"}, "tense": "present"}
+== ing
+1 28 children were riding on the bus.  
+2 Kim took the cat camping.  
+3 Kim had a bad experience buying the book.  
+4 The situation seems sad.  
+5 The deal looks better.  
+6  UNREAD every thing here is good . 
+7  UNREAD this place is clean and well run .   [unread words: run] 
+8 Calls are forwarded to Kim now.  
+9 You are an idiot.  
+10 The fries are cold.  
+11  UNREAD kim was surprised by the news .   [unread words: by the news] 
+12 The hill is higher.  
+P03 take {"content": {"proposition": "P02"}}
+P05 have {"content": {"proposition": "P04"}}
+P06 seem {"tense": "present"}
+P07 look {"passedOver": ["much"], "tense": "present"}
+P08 forward~01959367-v {"tense": "present"}
+P09 be {"kind": {"concept": "idiot", "oewn": "10217144-n"}, "tense": "present"}
+P10 be {"tense": "present"}
+P11 be {"passedOver": ["much"], "tense": "present"}
+E09 {"person": "reader"}
