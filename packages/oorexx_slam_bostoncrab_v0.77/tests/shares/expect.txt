@@ -1,0 +1,132 @@
+== eating
+1 Mara had twelve acorns. 
+2 Mara ate two acorns. 
+3 Mara had ten acorns. 
+E01 mara {}
+E02 acorn {"amount": {"concept": "twelve"}, "plural": true}
+E03 acorn {"amount": {"concept": "two"}, "plural": true}
+E04 acorn {"amount": {"concept": "ten"}, "plural": true}
+HOLDS     (consistent) Mara had the acorns. - the text says 10; counting from "Mara had the acorns." (12) and "Mara ate the acorns." the story has 10 too
+== eating_wrong
+1 Mara had twelve acorns. 
+2 Mara ate two acorns. 
+3 Mara had twelve acorns. 
+E01 mara {}
+E02 acorn {"amount": {"concept": "twelve"}, "plural": true}
+E03 acorn {"amount": {"concept": "two"}, "plural": true}
+E04 acorn {"amount": {"concept": "twelve"}, "plural": true}
+HOLDS     (conflict) Mara had the acorns. - the text says 12; counting from "Mara had the acorns." (12) and "Mara ate the acorns." the story has 10, not 12
+== giving_to
+1 Mara had twelve acorns. 
+2 Mara gave two acorns to Pip. 
+3 Mara had ten acorns. 
+E01 mara {}
+E02 acorn {"amount": {"concept": "twelve"}, "plural": true}
+E03 acorn {"amount": {"concept": "two"}, "plural": true}
+E04 pip {}
+E05 acorn {"amount": {"concept": "ten"}, "plural": true}
+HOLDS     (consistent) Mara had the acorns. - the text says 10; counting from "Mara had the acorns." (12) and "Mara gave the acorns to Pip." the story has 10 too
+== giving_two
+1 Mara had twelve acorns. 
+2 Mara gave Pip two acorns. 
+3 Mara had nine acorns. 
+E01 mara {}
+E02 acorn {"amount": {"concept": "twelve"}, "plural": true}
+E03 acorn {"amount": {"concept": "two"}, "plural": true}
+E04 pip {}
+E05 acorn {"amount": {"concept": "nine"}, "plural": true}
+HOLDS     (conflict) Mara had the acorns. - the text says 9; counting from "Mara had the acorns." (12) and "Mara gave Pip the acorns." the story has 10, not 9
+== some
+1 Mara had twelve acorns. 
+2 Mara gave the green acorns to Pip. 
+3 Mara had nine acorns. 
+E01 mara {}
+E02 acorn {"amount": {"concept": "twelve"}, "plural": true}
+E03 acorn {"plural": true}
+E04 pip {}
+E05 acorn {"amount": {"concept": "nine"}, "plural": true}
+HOLDS     (unsure) Mara had the acorns. - the text says 9; counting from "Mara had the acorns." (12) the story has 12, not 9 - but this may have changed it: "Mara gave the green acorns to Pip."
+== half_left
+1 Mara had twelve acorns. 
+2 Mara ate two acorns. 
+3 Mara gave half of the remaining acorns to Pip. 
+4 Mara had five acorns. 
+5 Pip ate a third of his acorns. 
+E01 mara {}
+E02 acorn {"amount": {"concept": "twelve"}, "plural": true}
+E03 acorn {"amount": {"concept": "two"}, "plural": true}
+E04 acorn {"plural": true, "remaining": true}
+E05 acorn {"plural": true, "share": {"of": 2, "part": 1}, "of": {"entity": "E04"}}
+E06 pip {}
+E07 acorn {"amount": {"concept": "five"}, "plural": true}
+E08 acorn {"plural": true, "owner": {"entity": "E06"}}
+E09 acorn {"plural": true, "share": {"of": 3, "part": 1}, "of": {"entity": "E08"}}
+HOLDS     (consistent) Mara had the acorns. - the text says 5; counting from "Mara had the acorns." (12) and "Mara ate the acorns." and "Mara gave half of the remaining acorns to Pip." the story has 5 too
+== third
+1 Mara had nine keys. 
+2 Mara gave Pip a third of the keys. 
+3 Mara had six keys. 
+4 Two thirds of the keys were green. 
+5 Half of the keys were white. 
+E01 mara {}
+E02 key {"amount": {"concept": "nine"}, "plural": true}
+E03 key {"plural": true, "share": {"of": 3, "part": 1}, "of": {"entity": "E02"}}
+E04 pip {}
+E05 key {"amount": {"concept": "six"}, "plural": true}
+E06 key {"plural": true, "share": {"of": 3, "part": 2}, "of": {"entity": "E05"}}
+E07 key {"plural": true, "share": {"of": 2, "part": 1}, "of": {"entity": "E05"}}
+HOLDS     (consistent) Mara had the keys. - the text says 6; counting from "Mara had the keys." (9) and "Mara gave Pip a third of the keys." the story has 6 too
+== not_whole
+1 Mara had ten acorns. 
+2 Mara gave Pip a third of the acorns. 
+3 Mara had seven acorns. 
+E01 mara {}
+E02 acorn {"amount": {"concept": "ten"}, "plural": true}
+E03 acorn {"plural": true, "share": {"of": 3, "part": 1}, "of": {"entity": "E02"}}
+E04 pip {}
+E05 acorn {"amount": {"concept": "seven"}, "plural": true}
+HOLDS     (unsure) Mara had the acorns. - the text says 7; counting from "Mara had the acorns." (10) the story has 10, not 7 - but this may have changed it: "Mara gave Pip a third of the acorns."
+== number_left
+1 Mara had twelve acorns. 
+2 Pip ate one of the six remaining acorns. 
+3 Pip ate two of the remaining acorns. 
+4 Pip ate the five remaining acorns. 
+5 Mara ate her three remaining acorns. 
+E01 mara {}
+E02 acorn {"amount": {"concept": "twelve"}, "plural": true}
+E03 pip {}
+E04 acorn {"amount": {"concept": "six"}, "plural": true, "remaining": true}
+E05 acorn {"amount": {"concept": "one"}, "of": {"entity": "E04"}}
+E06 acorn {"plural": true, "remaining": true}
+E07 acorn {"amount": {"concept": "two"}, "plural": true, "of": {"entity": "E06"}}
+E08 acorn {"amount": {"concept": "five"}, "plural": true, "remaining": true}
+E09 acorn {"amount": {"concept": "three"}, "plural": true, "remaining": true, "owner": {"entity": "E01"}}
+== unread_left
+1 Mara had twelve acorns. 
+2  UNREAD each remaining acorn was green .   [no one for "remaining" to refer to]
+3  UNREAD mara slept for half an hour .   [unread words: an hour]
+E01 mara {}
+E02 acorn {"amount": {"concept": "twelve"}, "plural": true}
+== her_five
+1 Mara was a mouse. 
+2 Mara had a dog. 
+3 Pip gave the dog five acorns. 
+4 Pip ate Mara's two acorns. 
+5 The dog's three keys were white. 
+E01 mara {}
+E02 dog {}
+E03 pip {}
+E04 acorn {"amount": {"concept": "five"}, "plural": true}
+E05 acorn {"amount": {"concept": "two"}, "plural": true, "owner": {"entity": "E01"}}
+E06 key {"amount": {"concept": "three"}, "plural": true, "owner": {"entity": "E02"}}
+== whose
+1 Mara had five acorns. 
+2 Pip ate his acorns. 
+3 Mara gave Pip an acorn. 
+4 Mara gave her acorns to Pip. 
+E01 mara {}
+E02 acorn {"amount": {"concept": "five"}, "plural": true}
+E03 pip {}
+E04 acorn {"plural": true, "owner": {"entity": "E03"}}
+E05 acorn {}
+E06 acorn {"plural": true, "owner": {"entity": "E01"}}
