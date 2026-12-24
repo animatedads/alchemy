@@ -1,0 +1,59 @@
+{
+ "authority": "project-artifact",
+ "id": "slam-csharp.results",
+ "kind": "article",
+ "section": "results",
+ "sphere": "slam-csharp",
+ "title": "What was measured",
+ "version": "0.1.1",
+ "summary": "Real C# from three public repositories, each file broken in one place by 20 kinds of fault. Two held-out sets were each run once on code frozen by hash. First set, 269 files: 2,311 faults repaired to the original, 5 flagged, 43 refused, 4 wrong, 7 false alarms. Its faults were fixed, then a second set of 260 unused files was run: 2,416 repaired, 3 flagged, 20 refused, 1 wrong, 9 false alarms. Architecture: Tom Dyer. Code: Claude (Opus 5.6). Article written by Claude (Opus 5.6), 24 December 2026.",
+ "invariants": [
+  "In each held-out run 3 of the false alarms changed the text; the others were refusals that left it alone.",
+  "The one wrong answer in the second run is the original plus an added using line.",
+  "Another 332 and 368 faults were not visible, because the broken line uses names from files not given; those say UNCHECKED.",
+  "53 and 42 intact files got only a using line that their projects supply globally.",
+  "All 780 files after fixing (development data): 7,171 repaired, 16 flagged, 12 refused, 3 wrong (an added using each), no false alarms.",
+  "Worst find of the first run: string.format(\"{0}\", x) became \"{{0}}\". Fixed, with a test.",
+  "Limits: the faults are machine-made and single, and the 155 test cases are Claude's own. No set from another author has been run yet.",
+  "Tests: 168 checks and 8 run-time checks pass. Of four deliberate breaks three were caught at once; the fourth showed a gap in the cases, now closed."
+ ],
+ "provenance": [
+  {
+   "artifact": "packages/oorexx_slam_csharp_v0.1.1/devtools/FROZEN_1.sha256",
+   "sha256": "c54c6fe3b9a2c95eedaa613144d7d186cf984122de43e9bd3c8e336099be15a4"
+  },
+  {
+   "artifact": "packages/oorexx_slam_csharp_v0.1.1/devtools/HELD_OUT_1.txt",
+   "sha256": "d0798f9e9ed5a8757e5ce85f69b2c42d8b934b4b32370879e68db56c7c825dac"
+  },
+  {
+   "artifact": "packages/oorexx_slam_csharp_v0.1.1/devtools/FROZEN_2.sha256",
+   "sha256": "f66f3774cad49e15a8b9d3dc6b10abcca6aa2c5384c58917eca39c7c80834f04"
+  },
+  {
+   "artifact": "packages/oorexx_slam_csharp_v0.1.1/devtools/HELD_OUT_2.txt",
+   "sha256": "da2c7aecb2f98a2611ca21d484f34c886d935b76d8691b009fd7e3330e5fc63c"
+  },
+  {
+   "artifact": "packages/oorexx_slam_csharp_v0.1.1/devtools/REGRESSION_RESULT.txt",
+   "sha256": "b830b559e752ae48f4ff719736db849a817406f1a46c4e1aaec4cc8d952292de"
+  },
+  {
+   "artifact": "packages/oorexx_slam_csharp_v0.1.1/devtools/CORPUS.txt",
+   "sha256": "0ba713619822d81194bd5cb6197ca5cef4059a32c8385b3a64d673d7c8188c63"
+  },
+  {
+   "artifact": "packages/oorexx_slam_csharp_v0.1.1/tests/test_csharp.rex",
+   "sha256": "1987b3ae91e178a74314ad77157d05b300237e3a3fb2dd33f825453d867e0c57"
+  },
+  {
+   "artifact": "packages/oorexx_slam_csharp_v0.1.1/tests/test_runtime.rex",
+   "sha256": "3fffef3457e41aaf1022991162cdde3327a50c03bcc3691e875e3f7532b957ce"
+  }
+ ],
+ "related": [
+  "slam-csharp.start",
+  "slam-csharp.rules"
+ ],
+ "selectors": []
+}

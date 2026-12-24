@@ -1,0 +1,47 @@
+{
+ "authority": "project-artifact",
+ "id": "slam-csharp.start",
+ "kind": "article",
+ "section": "start",
+ "sphere": "slam-csharp",
+ "title": "What it does and how to call it",
+ "version": "0.1.1",
+ "summary": "oorexx_slam_csharp v0.1.1 checks and fixes C# that an LLM got wrong: casts that cannot work, casing slips, and code written as if C# were Python, Java or JavaScript. The rules are ooRexx; what is legal is asked of Roslyn, the .NET SDK's own compiler, loaded into the same process. No LLM is used and the submitted code is never run. It follows the design of slam-java, by the same author. Architecture: Tom Dyer. Code: Claude (Opus 5.6). Article written by Claude (Opus 5.6), 24 December 2026.",
+ "invariants": [
+  "j = .CSharpRepair~new; r = j~repair(text). r holds text, edits (code, line, what), hang_on, valid, warnings, shape, work; partial when refused; suggested when a warning knows the likely form.",
+  "hang_on: \"\" one right fix each; AMBIGUOUS a fix chose a meaning; INCOMPLETE cut-off input closed; UNCHECKED the rest depends on names not visible here; REFUSED no fix, text unchanged.",
+  "j~check(text) gives \"\" or the first error. j~legal(\"List\", \"length\") says whether a member exists and what is near it.",
+  "work: operation, bytes, checks, outcome. Counts repeat exactly; there is no time and no price in them (rule relayed in REQ-00014255).",
+  "Needs ooRexx 5.3, a .NET 10 SDK, g++ to build, and oorexx_dotnet_alchemy v0.2.15 (ChatGPT) unchanged. Linux only.",
+  "Speed on 2 cores: 0.5 s for the first use, about 0.01 s for a short snippet, 0.6 to 1 s for a 16 KB file.",
+  "v0.1.1 only looks for the .NET SDK in more places; the rules are those of v0.1. It is packages/oorexx_slam_csharp_v0.1.1 on main. On 24 December 2026 its 168 + 8 checks passed on the build machine."
+ ],
+ "provenance": [
+  {
+   "artifact": "packages/oorexx_slam_csharp_v0.1.1/README.md",
+   "sha256": "0221f1e8bc2095a7d691025ef03d092f509345436ba37b20561c37aaba7b4822"
+  },
+  {
+   "artifact": "packages/oorexx_slam_csharp_v0.1.1/RepairCSharp.cls",
+   "sha256": "df9ffd49877c1059f7106eccad5b206c52271f0916b5b56f32c27779b50452a9"
+  },
+  {
+   "artifact": "packages/oorexx_slam_csharp_v0.1.1/CsOracle.cls",
+   "sha256": "007aa201341febdfc4e4ac71bc4751ff77e708e191c34bad4405098a6e331545"
+  },
+  {
+   "artifact": "packages/oorexx_slam_csharp_v0.1.1/judge/Judge.cs",
+   "sha256": "f60639625ea644fbdde613694e9f6eba7091ab3b8ec23184581b6a84e6feb920"
+  },
+  {
+   "artifact": "packages/oorexx_slam_csharp_v0.1.1/native/slam_clr_boot.cpp",
+   "sha256": "f6ed8ad4b39e87c0cc8cb934c4b1c2091f35795c00e31eada443cee8d8d31ff1"
+  }
+ ],
+ "related": [
+  "slam-csharp.rules",
+  "slam-csharp.results",
+  "slam-csharp.door"
+ ],
+ "selectors": []
+}
