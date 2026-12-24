@@ -1,0 +1,86 @@
+/* CustomerFile.crexx -- the grid's CustomerFile job in cREXX: the same six sums per block as CustomerFile.cls
+   (rexxos_grid_emulator examples, Tom Dyer's architecture, Claude's ooRexx), for the cREXX MI.
+   The interface ClusterPart uses: steps, zero, add(a, b), compute(k).  Sums are 64-bit integers: over the 1000-row
+   fixture the largest, Syy, is about 2e13.  x is the name's length in UTF-8 bytes (the reference, as ooRexx counts);
+   y is the amount in pence, truncated: the digits from the first digit of the last comma-separated field, times 100.
+   Architecture: Tom Dyer.  Coding: Claude (Opus 5.5), 17 Dec 2026. */
+options levelb
+namespace crexxjobs expose CustomerFile
+import rxfnsb
+
+CustomerFile: class
+lines_ = .string[]
+n_ = .int
+rows_ = .int
+
+  *: factory
+    arg data = .string, rows = .int
+    n_ = 0
+    rows_ = rows
+    if rows_ < 1 then rows_ = 1
+    start = 1
+    do forever
+      at = pos("0a"x, data, start)
+      if at = 0 then l = substr(data, start)
+      else l = substr(data, start, at - start)
+      if right(l, 1) = "0d"x then l = left(l, length(l) - 1)
+      if l \= "" then do
+        n_ = n_ + 1
+        lines_[n_] = l
+      end
+      if at = 0 then leave
+      start = at + 1
+    end
+    return
+
+  steps: method = .int
+    /* cREXX Level B: "/" on .int is integer division and "%" is the remainder (classic Rexx: "%" and "//") */
+    return (n_ + rows_ - 1) / rows_
+
+  zero: method = .string
+    return "0 0 0 0 0 0"
+
+  add: method = .string
+    arg a = .string, b = .string
+    out = ""
+    do i = 1 to 6
+      s = word(a, i) + word(b, i)
+      out = out s
+    end
+    return strip(out)
+
+  /* pence, truncated, from an amount such as "$1178.66", "1578.1" or "£12" */
+  _pence: method = .int
+    arg amt = .string
+    first = verify(amt, "0123456789", "M")
+    if first = 0 then return 0
+    t = substr(amt, first)
+    parse var t whole "." frac
+    whole = left(whole, verify(whole || "x", "0123456789") - 1)
+    frac = left(frac, verify(frac || "x", "0123456789") - 1)
+    frac = left(frac || "00", 2)
+    if whole = "" then whole = "0"
+    return whole * 100 + frac
+
+  compute: method = .string
+    arg k = .int
+    n = 0
+    sx = 0
+    sy = 0
+    sxy = 0
+    sxx = 0
+    syy = 0
+    last = k * rows_
+    if last > n_ then last = n_
+    do i = (k - 1) * rows_ + 1 to last
+      l = lines_[i]
+      x = binlength(substr(l, 1, pos(',"', l) - 1) as .binary)
+      y = _pence(strip(substr(l, lastpos(",", l) + 1)))
+      n = n + 1
+      sx = sx + x
+      sy = sy + y
+      sxy = sxy + x * y
+      sxx = sxx + x * x
+      syy = syy + y * y
+    end
+    return n sx sy sxy sxx syy

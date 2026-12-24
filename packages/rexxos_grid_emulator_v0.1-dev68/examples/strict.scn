@@ -1,0 +1,15 @@
+# strict.scn -- run with GRID_QF_STRICT=1: Queue Fabric refuses what the genuine grid's sender refuses
+# (rexxos_grid_emulator v0.1-dev26).  Architecture: Tom Dyer.  Written by Claude (Opus 5.5), grid chat.
+# C (CustomerFile, 1000 rows) is handed to its MI in one message far larger than the genuine grid's frame allows
+# (REQ-00011421: about 2.6 KB of payload).  With GRID_QF_STRICT=1 the sender refuses it, says so once, and C never
+# runs, as it would not on ED209M today.  The MU keeps offering it, as a Queue Fabric lane keeps a refused package at the
+# head of XMIT, so nothing after it reaches that MI either.  (A StepJob of 61 rows fits and runs: it is not here.)
+# tests/run_tests.sh runs this and requires the refusal line, the audit, and the run to fail on C.
+MODE processes memory 512
+MU MU-A uk-london
+MI MI1 MU-A
+MI MI2 MU-A
+JOB C uk-london CustomerFile.cls CustomerFile mock_customers.csv ANY 1 100
+TIMEOUT 40
+EXPECT GRID_QF_STRICT=1, so it is not sent
+EXPECT AUDIT CARRIER: messages the genuine grid's sender refuses (XTP_FRAME_TOO_LARGE): 1; sent here in pieces: 0; refused here: 1
