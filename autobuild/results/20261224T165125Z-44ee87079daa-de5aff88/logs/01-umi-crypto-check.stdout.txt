@@ -1,0 +1,36 @@
+umicrypto.so: OK
+PASS closed: no import, relative relocations only, one export
+== shipped
+PASS SHA-256 of nothing
+PASS SHA-256 abc (FIPS 180-4)
+PASS SHA-256 of a million a
+PASS SHA-512 abc
+PASS HMAC RFC 4231 case 1
+PASS HMAC RFC 4231 case 2
+PASS HMAC RFC 4231 case 6
+PASS Ed25519 RFC 8032, message of 0 bytes: public key, signature, and two forgeries refused
+PASS Ed25519 RFC 8032, message of 1 bytes: public key, signature, and two forgeries refused
+PASS Ed25519 RFC 8032, message of 2 bytes: public key, signature, and two forgeries refused
+PASS UmiSame
+PASS a key that is not 32 bytes is an error, not an answer
+PASS a signature of the wrong length is not valid
+PASS four threads, 200 signatures each, every one verifies and is the same twice
+umicrypto: umicrypto 0.1-dev1 OpenSSL 3.5.4 pass=14 fail=0
+== built
+PASS SHA-256 of nothing
+PASS SHA-256 abc (FIPS 180-4)
+PASS SHA-256 of a million a
+PASS SHA-512 abc
+PASS HMAC RFC 4231 case 1
+PASS HMAC RFC 4231 case 2
+PASS HMAC RFC 4231 case 6
+PASS Ed25519 RFC 8032, message of 0 bytes: public key, signature, and two forgeries refused
+PASS Ed25519 RFC 8032, message of 1 bytes: public key, signature, and two forgeries refused
+PASS Ed25519 RFC 8032, message of 2 bytes: public key, signature, and two forgeries refused
+PASS UmiSame
+PASS a key that is not 32 bytes is an error, not an answer
+PASS a signature of the wrong length is not valid
+PASS four threads, 200 signatures each, every one verifies and is the same twice
+umicrypto: umicrypto 0.1-dev1 OpenSSL 3.5.4 pass=14 fail=0
+built with another compiler: other bytes, the same answers
+RESULT PASS
