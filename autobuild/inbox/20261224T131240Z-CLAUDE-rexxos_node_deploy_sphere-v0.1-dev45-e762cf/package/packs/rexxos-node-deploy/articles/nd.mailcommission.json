@@ -1,0 +1,42 @@
+{
+ "kind": "article",
+ "id": "nd.mailcommission",
+ "sphere": "rexxos-node-deploy",
+ "version": "0.1-dev45",
+ "section": "model",
+ "title": "The mail server's keys, certificates and lists: Tom's own tool (oorexx_mail_commission)",
+ "summary": "mail_commission.sh init, person, service, dns, check. It makes the mail CA (its key stays with Tom), a certificate for each person that is good for signing and for login, the DKIM key, the senders and users lists, and prints the DNS records. check names what is missing. The folder server/ goes to london1 as /etc/mail/secrets.",
+ "authority": "architecture Tom Dyer; coding and writing Claude (Opus 5.6), grid chat, lane rexxos-node-deploy",
+ "invariants": [
+  "Tom runs it; no agent runs it for a real folder",
+  "The CA key never goes to a server",
+  "The gateway has no revocation check: a lost key stays good for signed mail until its certificate ends",
+  "tls.crt and tls.key for gateway.rasenfalcon.com come from a public CA and are not made by it"
+ ],
+ "procedure": [
+  "sh mail_commission.sh init FOLDER rasenfalcon.com",
+  "sh mail_commission.sh person FOLDER tom@rasenfalcon.com Tom Dyer",
+  "sh mail_commission.sh service FOLDER cornerman@rasenfalcon.com Cornerman",
+  "sh mail_commission.sh dns FOLDER",
+  "sh mail_commission.sh check FOLDER"
+ ],
+ "provenance": [
+  {
+   "artifact": "packages/oorexx_mail_commission_v0.1-dev1/README.md",
+   "sha256": "54c61714bb35cc35d45e6a2c9d29988d4dc569ab7102f7bae81cac5f9fea106b",
+   "claim": "use and limits"
+  },
+  {
+   "artifact": "packages/oorexx_mail_commission_v0.1-dev1/tests/check.sh",
+   "sha256": "daae2755b4562605460af6a0c333139e063a6b5b4c562fe2d7ad2d18f5688b9a",
+   "claim": "29 checks; three with the mail server's own classes"
+  }
+ ],
+ "related": [
+  "nd.mailmi"
+ ],
+ "qualification_boundaries": {
+  "status": "dev45 20261224T130348Z-d12e4911c117-bab34ab6; orders 20261224T131052Z-1246da11a2ac-48ae0002",
+  "field": "scratch passphrases only; not tried with a real mail program"
+ }
+}
