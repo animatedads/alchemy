@@ -1,0 +1,70 @@
+{
+ "kind": "article",
+ "id": "asm.isa",
+ "sphere": "oorexx-asm-machine",
+ "version": "0.1-dev6",
+ "title": "The published instruction set is the authority",
+ "section": "architecture",
+ "summary": "Each chip has one .isa file in the manufacturer's notation. The assembler encodes from it, the CPU decodes from it, and the random tests hold every instruction to its published flag effects.",
+ "authority": "built and tested offline (architecture Tom Dyer; code and writing Claude (Opus 5.6), 2026-12-24)",
+ "invariants": [
+  "Change an encoding in the .isa file, never in a class",
+  "A mnemonic that is refused is listed with the reason on a ! line",
+  "No MC68000 operation word may match two forms"
+ ],
+ "procedure": [
+  "rexx asm.rex isa m68000",
+  "rexx asm.rex isa x86-64 IMUL"
+ ],
+ "provenance": [
+  {
+   "artifact": "packages/oorexx_asm_machine_v0.1-dev6/isa/m68000.isa",
+   "sha256": "520f6b981e062d0f3be3c282ebc63b83c461cac41bdabc370fea2e94c1f8e30a",
+   "claim": "complete MC68000 set"
+  },
+  {
+   "artifact": "packages/oorexx_asm_machine_v0.1-dev6/isa/x86-64.isa",
+   "sha256": "3d382dea4073da8d67641deea58ea168e205afc243432faefb8f86ba1f886fb3",
+   "claim": "64-bit mode, integer, SSE and SSE2"
+  },
+  {
+   "artifact": "packages/oorexx_asm_machine_v0.1-dev6/isa/riscv32.isa",
+   "sha256": "a8278cd92b38107efd341e9ae8a309262c8794d33ff93a069a1ae77b6be13f0d",
+   "claim": "RV32IMAC"
+  },
+  {
+   "artifact": "packages/oorexx_asm_machine_v0.1-dev6/isa/ch32v003.isa",
+   "sha256": "e2f4ca7d78bfbb2e63fbeb277f4c52da390cc12d8f47a7cf79f0f336f1c69cf4",
+   "claim": "RV32EC"
+  },
+  {
+   "artifact": "packages/oorexx_asm_machine_v0.1-dev6/isa/mcs51.isa",
+   "sha256": "69f13e0c7edcca78c0ac2bba09794131876ba066772fa81fc109d0405a61aac1",
+   "claim": "all 255 codes of the 8051"
+  },
+  {
+   "artifact": "packages/oorexx_asm_machine_v0.1-dev6/isa/armv4t.isa",
+   "sha256": "2d5a42891de07ff929f4d3115cc87e4b5efb596330c8e248bc1181a927f441da",
+   "claim": "ARM and Thumb"
+  },
+  {
+   "artifact": "packages/oorexx_asm_machine_v0.1-dev6/isa/mos6502.isa",
+   "sha256": "89af93f4ee428b2c0c2588bb8b0745b2926f62eb90e6f5e593c04e87c471e3fd",
+   "claim": "151 documented opcodes"
+  },
+  {
+   "artifact": "packages/oorexx_asm_machine_v0.1-dev6/isa/z80.isa",
+   "sha256": "be76799bf7683f2c2cda92cce44ce9a40a1aa1ba9c1a4a83aa7d1aa440c5549e",
+   "claim": "documented instructions"
+  },
+  {
+   "artifact": "packages/oorexx_asm_machine_v0.1-dev6/src/InstructionSet.cls",
+   "sha256": "b8173d1017e70b3d9267f9aa4d699b7c0c03a4f0a68c80673f0f04b1c75db545",
+   "claim": "the reader"
+  }
+ ],
+ "qualification_boundaries": {
+  "status": "576 suite checks pass; 0 unexplained differences from hardware, QEMU, SingleStepTests or uCsim on eight chips; 48 of 48 compiled C runs agree",
+  "field": "ooRexx 5.3.0 from the GitHub mirror; dev1 to dev5 also in Autobuild; not run on r13196"
+ }
+}

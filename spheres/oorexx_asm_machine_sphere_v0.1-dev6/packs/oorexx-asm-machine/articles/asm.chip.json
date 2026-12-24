@@ -1,0 +1,41 @@
+{
+ "kind": "article",
+ "id": "asm.chip",
+ "sphere": "oorexx-asm-machine",
+ "version": "0.1-dev6",
+ "title": "How to add a chip",
+ "section": "extension",
+ "summary": "One .isa file, one subclass of AsmCpu or AsmPlainCpu, one subclass of AsmPlainAssembler if it needs source text, and its lines in AsmMachines.cls. RiscV32.cls is the best model. The toy chip in the suite shows the smallest case.",
+ "authority": "built and tested offline (architecture Tom Dyer; code and writing Claude (Opus 5.6), 2026-12-24)",
+ "invariants": [
+  "Flag names and register names must differ: they share one state",
+  "A flag that the manual leaves undefined becomes ?",
+  "Prove a chip against an independent witness and the assembler against another assembler: a wrong field in the .isa file fools both halves"
+ ],
+ "procedure": [
+  "Read TinyCpu at the end of tests/test_machine.rex",
+  "Write isa/NAME.isa",
+  "Implement decode, execute, reset, registerNames, registerSize, stackPointer, resultValue, parseRegister"
+ ],
+ "provenance": [
+  {
+   "artifact": "packages/oorexx_asm_machine_v0.1-dev6/tests/test_machine.rex",
+   "sha256": "8db7f936071fe20b5cbac226fd334348b883cd280921b02b193649c136b29aba",
+   "claim": "TinyCpu"
+  },
+  {
+   "artifact": "packages/oorexx_asm_machine_v0.1-dev6/src/RiscV32.cls",
+   "sha256": "344c3fcf28a373a2442203a9ed19a224ca5a7993bb10c23bb72e76580f75064d",
+   "claim": "a small full example"
+  },
+  {
+   "artifact": "packages/oorexx_asm_machine_v0.1-dev6/src/AsmPlain.cls",
+   "sha256": "a1b0f1f3b6045fd1addfd4c87e5b71c18fbbd82bd984392496323f29c624ead0",
+   "claim": "what the simpler chips share"
+  }
+ ],
+ "qualification_boundaries": {
+  "status": "576 suite checks pass; 0 unexplained differences from hardware, QEMU, SingleStepTests or uCsim on eight chips; 48 of 48 compiled C runs agree",
+  "field": "ooRexx 5.3.0 from the GitHub mirror; dev1 to dev5 also in Autobuild; not run on r13196"
+ }
+}

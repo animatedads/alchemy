@@ -1,0 +1,30 @@
+{
+ "kind": "article",
+ "id": "asm.tape",
+ "sphere": "oorexx-asm-machine",
+ "version": "0.1-dev6",
+ "title": "Stepping back",
+ "section": "architecture",
+ "summary": "Each step stores old and new value of everything it changed. back() undoes, forward() replays. The machine answers journalPoint, journalCanMoveTo, journalMoveTo and journalAttachController, so a StateOfNationController can checkpoint it.",
+ "authority": "built and tested offline (architecture Tom Dyer; code and writing Claude (Opus 5.6), 2026-12-24)",
+ "invariants": [
+  "Nothing is recomputed when going back or forward on the tape",
+  "A new step after going back drops the old future",
+  "A change by hand is a step of its own"
+ ],
+ "procedure": [
+  "machine~back; machine~forward; machine~goTo(n)",
+  "machine~lastChange(cpu,'RAX') gives the step that last wrote RAX"
+ ],
+ "provenance": [
+  {
+   "artifact": "packages/oorexx_asm_machine_v0.1-dev6/src/AsmMachineCore.cls",
+   "sha256": "bbb0150865a7522b6429be0f0519fc21ed80469d613a050f02e770d5511428a8",
+   "claim": "AsmMachine, AsmStep, AsmTapePoint"
+  }
+ ],
+ "qualification_boundaries": {
+  "status": "576 suite checks pass; 0 unexplained differences from hardware, QEMU, SingleStepTests or uCsim on eight chips; 48 of 48 compiled C runs agree",
+  "field": "ooRexx 5.3.0 from the GitHub mirror; dev1 to dev5 also in Autobuild; not run on r13196"
+ }
+}
