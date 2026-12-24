@@ -1,0 +1,7 @@
+<html><head><title>Form test</title></head><body style="margin:0">
+<p><a href="panel-home.html">Gmail</a> <a href="form.html?second">Images</a></p>
+<form action="form.html"><p>Name <input name="who" value=""> Size <select name="size"><option>Small</option><option>Medium</option><option>Large</option></select></p>
+<p><button>Send</button></p></form>
+<p id="o">nothing chosen</p>
+<script>document.getElementsByTagName('select')[0].addEventListener('change',function(){document.getElementById('o').textContent='size changed'})</script>
+</body></html>
