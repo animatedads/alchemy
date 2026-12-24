@@ -1,0 +1,20 @@
+{
+ "kind": "corpus",
+ "id": "plan42-harvest.continuity",
+ "title": "plan42-harvest continuity: the rules other chats must keep",
+ "sphere": "plan42-harvest",
+ "version": "0.1",
+ "records": [
+  {"topic": "rules", "rule": "The converter is ooRexx; Python grammar is read only by the estate's existing py2plan42.py (Tom, 18 Dec 2026)."},
+  {"topic": "rules", "rule": "Two tables: lift = plan42 - language - sample; lower = plan42 - language - normalised form (Tom, 18 Dec 2026)."},
+  {"topic": "licence", "rule": "Structural (AST) harvest from permissive licences only; copyleft goes through the behaviour route, never through this converter. Policy is Tom's decision."},
+  {"topic": "licence", "rule": "UNKNOWN is never harvested; an excluded entry is still verified so the exclusion has evidence."},
+  {"topic": "pins", "rule": "Harvest only at the pinned commit; checkout proves HEAD equals the pin; pre-release tags are never pinned."},
+  {"topic": "samples", "rule": "Samples never ship to users; they are evidence with licence, commit, git blob and line range."},
+  {"topic": "patterns", "rule": "A fragment holding a front-end raw fallback is not harvested: patterns must be language neutral."},
+  {"topic": "patterns", "rule": "Anchors (builtins, module-qualified names, method names on values) never become holes; a local binding is never hidden in a hole."},
+  {"topic": "roundtrip", "rule": "Round-trip qualification uses the lift record's concrete_plan42, not the pattern."},
+  {"topic": "backends", "rule": "A backend that cannot render a routine is reported as backend-gap, never as generated."},
+  {"topic": "credits", "rule": "Architecture Tom Dyer; code Claude (Opus 5.5), plan42-harvest chat; selection criteria Claude (Opus 5.5), free-coder chat."}
+ ]
+}
