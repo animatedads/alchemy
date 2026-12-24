@@ -1,0 +1,97 @@
+{
+ "schema": "plan42.harvest.behaviour_support/1",
+ "credits": "Architecture: Tom Dyer. Written by: Claude (Opus 5.5), plan42-harvest chat, 24 Dec 2026 (dev6; CPython entries dev7).",
+ "note": [
+  "What a target's own tests need beyond the harvested scope, for p42h_behaviour.rex.",
+  "checkout: paths added to the copies' sparse checkout (test data); the harvest's checkout is not changed and these paths are never harvested.",
+  "pytest_args: added to every run of the target's tests. The tool runs pytest with -o addopts= (a target's addopts can name plugins this environment does not have), so a filter a target needs from its addopts is repeated here.",
+  "skip: the target's tests cannot run against its harvested scope, with the reason.",
+  "runner cpython (dev7): CPython's own tests, run with unittest by an interpreter built from the target's pinned commit (option cpython=). unittest: the test modules; more than the harvest scope's test files where a library module of the scope has its own test module."
+ ],
+ "targets": {
+  "click": {
+   "pytest_args": [
+    "-m",
+    "not stress"
+   ],
+   "why": "its addopts deselect the stress tests"
+  },
+  "csvkit": {
+   "checkout": [
+    "examples"
+   ],
+   "why": "the tests read example files from examples/"
+  },
+  "structlog": {
+   "pytest_args": [
+    "--import-mode=importlib"
+   ],
+   "why": "from its addopts"
+  },
+  "pytest": {
+   "skip": "the scope is part of _pytest only; putting it on the path would shadow the pytest that runs the tests"
+  },
+  "frictionless-py": {
+   "skip": "the scope is three subpackages without the package's __init__.py; nothing in it can be imported"
+  },
+  "cpython-csv-py": {
+   "runner": "cpython",
+   "unittest": [
+    "test.test_csv"
+   ],
+   "why": "CPython's own tests need test.support and the interpreter of the pinned commit"
+  },
+  "cpython-json-py": {
+   "runner": "cpython",
+   "unittest": [
+    "test.test_json"
+   ],
+   "why": "CPython's own tests need test.support and the interpreter of the pinned commit"
+  },
+  "cpython-configparser": {
+   "runner": "cpython",
+   "unittest": [
+    "test.test_configparser"
+   ],
+   "why": "CPython's own tests need test.support and the interpreter of the pinned commit"
+  },
+  "cpython-argparse": {
+   "runner": "cpython",
+   "unittest": [
+    "test.test_argparse"
+   ],
+   "why": "CPython's own tests need test.support and the interpreter of the pinned commit"
+  },
+  "cpython-logging": {
+   "runner": "cpython",
+   "unittest": [
+    "test.test_logging"
+   ],
+   "why": "CPython's own tests need test.support and the interpreter of the pinned commit"
+  },
+  "cpython-textwrap": {
+   "runner": "cpython",
+   "unittest": [
+    "test.test_textwrap"
+   ],
+   "why": "CPython's own tests need test.support and the interpreter of the pinned commit"
+  },
+  "cpython-hashlib": {
+   "runner": "cpython",
+   "unittest": [
+    "test.test_hashlib",
+    "test.test_hmac",
+    "test.test_base64"
+   ],
+   "why": "CPython's own tests need test.support and the interpreter of the pinned commit"
+  },
+  "cpython-statistics": {
+   "runner": "cpython",
+   "unittest": [
+    "test.test_statistics",
+    "test.test_fractions"
+   ],
+   "why": "CPython's own tests need test.support and the interpreter of the pinned commit"
+  }
+ }
+}

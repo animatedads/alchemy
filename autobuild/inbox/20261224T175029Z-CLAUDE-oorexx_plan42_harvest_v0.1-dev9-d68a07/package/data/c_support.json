@@ -1,0 +1,84 @@
+{
+ "schema": "plan42.harvest.c_support/1",
+ "credits": "Architecture: Tom Dyer. Written by: Claude (Fable 5.2), plan42-harvest chat, 23 Dec 2026.",
+ "note": [
+  "What a C target needs so that the parser can read its files: headers outside the harvested scope (checkout), the include path (include, relative to the checkout, searched before the default path), preprocessor defines, the C standard, and headers the target's build would generate (generate).",
+  "Nothing here is harvested: only files in the target's scope are. Nothing from a target is run: a generated header is written by this package from the recipe named in kind.",
+  "A target not listed here is parsed with the default include path (the file's directory, the checkout, its include/ and src/).",
+  "A text generated header stands in for one the target's own configure step would write; its values are those of a usual Linux x86-64 build."
+ ],
+ "profiles": {
+  "musl": {
+   "why": "musl builds with its own headers only: -std=c99 -ffreestanding -D_XOPEN_SOURCE=700 and the include order of its Makefile. bits/alltypes.h, bits/syscall.h and version.h are written by its Makefile; here they are written by this package from the same inputs.",
+   "checkout": ["src/internal", "src/include", "arch/x86_64", "arch/generic", "include"],
+   "std": "c99",
+   "args": ["-ffreestanding"],
+   "define": ["_XOPEN_SOURCE=700"],
+   "include": ["arch/x86_64", "arch/generic", "p42h_generated/src/internal", "src/include", "src/internal", "p42h_generated/include", "include"],
+   "generate": [
+    {"kind": "musl-alltypes", "from": ["arch/x86_64/bits/alltypes.h.in", "include/alltypes.h.in"], "to": "p42h_generated/include/bits/alltypes.h"},
+    {"kind": "musl-syscall", "from": ["arch/x86_64/bits/syscall.h.in"], "to": "p42h_generated/include/bits/syscall.h"},
+    {"kind": "version", "from": ["VERSION"], "to": "p42h_generated/src/internal/version.h"}
+   ]
+  }
+ },
+ "targets": {
+  "musl-math": {"use": "musl"},
+  "musl-string": {"use": "musl"},
+  "musl-time": {"use": "musl"},
+  "musl-getopt": {"use": "musl"},
+  "cjson": {
+   "why": "the tests include the Unity test framework that the repository carries under tests/unity (already inside the scope)",
+   "include": ["tests/unity/src", "tests/unity/extras/fixture/src", "tests/unity/extras/memory/src"]
+  },
+  "jansson": {
+   "why": "jansson_config.h and jansson_private_config.h are written by its configure step",
+   "include": ["p42h_generated"],
+   "generate": [
+    {"kind": "text", "to": "p42h_generated/jansson_config.h", "text": [
+      "/* written by oorexx_plan42_harvest: stands in for the header jansson's configure step writes */",
+      "#ifndef JANSSON_CONFIG_H",
+      "#define JANSSON_CONFIG_H",
+      "#define JSON_INLINE inline",
+      "#define JSON_INTEGER_IS_LONG_LONG 1",
+      "#define JSON_HAVE_ATOMIC_BUILTINS 1",
+      "#define JSON_HAVE_SYNC_BUILTINS 1",
+      "#define JSON_PARSER_MAX_DEPTH 2048",
+      "#endif"]},
+    {"kind": "text", "to": "p42h_generated/jansson_private_config.h", "text": [
+      "/* written by oorexx_plan42_harvest: stands in for the header jansson's configure step writes */",
+      "#define HAVE_ENDIAN_H 1",
+      "#define HAVE_FCNTL_H 1",
+      "#define HAVE_SCHED_H 1",
+      "#define HAVE_STDINT_H 1",
+      "#define HAVE_SYS_PARAM_H 1",
+      "#define HAVE_SYS_STAT_H 1",
+      "#define HAVE_SYS_TIME_H 1",
+      "#define HAVE_SYS_TYPES_H 1",
+      "#define HAVE_UNISTD_H 1",
+      "#define HAVE_CLOSE 1",
+      "#define HAVE_GETPID 1",
+      "#define HAVE_GETTIMEOFDAY 1",
+      "#define HAVE_LOCALECONV 1",
+      "#define HAVE_OPEN 1",
+      "#define HAVE_READ 1",
+      "#define HAVE_SCHED_YIELD 1",
+      "#define HAVE_SETLOCALE 1",
+      "#define HAVE_STRTOLL 1",
+      "#define HAVE_ATOMIC_BUILTINS 1",
+      "#define HAVE_SYNC_BUILTINS 1",
+      "#define HAVE_INT32_T 1",
+      "#define HAVE_UINT32_T 1",
+      "#define HAVE_UINT16_T 1",
+      "#define HAVE_UINT8_T 1",
+      "#define HAVE_SSIZE_T 1",
+      "#define HAVE_LOCALE_H 1",
+      "#define INITIAL_HASHTABLE_ORDER 3"]}
+   ]
+  },
+  "libyaml": {
+   "why": "the version numbers come from its build system as -D options",
+   "define": ["YAML_VERSION_MAJOR=0", "YAML_VERSION_MINOR=2", "YAML_VERSION_PATCH=5", "YAML_VERSION_STRING=\"0.2.5\""]
+  }
+ }
+}
