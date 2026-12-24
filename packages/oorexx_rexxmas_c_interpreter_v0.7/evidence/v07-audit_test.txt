@@ -1,0 +1,44 @@
+PASS normal execution
+PASS return from written cell
+PASS set function write recorded
+PASS exact writer line
+PASS main read joined to writer ID
+PASS exact reader line
+WRITE event 4 set#2 line 2 scope1:x 1 -> 7
+READ event 6 main#1 line 7 scope1:x writer 4
+PASS rewind before reader
+PASS read event absent after rewind
+PASS rerun
+PASS stable replay event ID
+PASS use after free refused
+PASS use after free category
+PASS fault journal exists
+PASS fault links to freeing event
+PASS free line
+PASS fault line
+FREE event 6 main#1/builtin:free line 5 heap1
+FAULT event 9 main#1 line 6 heap1[0] UB_DANGLING: expired array previous 6
+PASS leak is not language UB
+PASS leak separately reported
+PASS optional fail-on-leak policy
+PASS security policy diagnostic
+PASS byte-level write finishes
+PASS byte-level write changes scalar
+PASS byte-specific writer captured
+PASS byte writer exact source line
+PASS scalar read joins changed byte to writer
+PASS scalar reader exact source line
+PASS scalar read also identifies unchanged byte
+PASS unchanged byte links initial writer
+BYTE WRITE event 4 patch#2 line 2 scope1:x.byte[1]
+BYTE READ event 7 main#1 line 7 writer 4
+PASS callback executes
+PASS callback result
+PASS indirect call event recorded
+PASS call identifies symbolic target
+PASS call identifies target read
+PASS linked event is pointer read
+PASS pointer read links writer
+PASS call target traces to setter invocation and line
+CALL event 6 &function:a read 5 writer 3 set#2 line 3
+36 provenance assertions, 0 failures
