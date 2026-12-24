@@ -1,0 +1,24 @@
+15:54:48 kernel=6.12.111 (rexxos@rexxos-build) wait=1200s scratch=/var/tmp/g12nn.Lp6OmR
+PASS service MI image MN1-ED209A built (32791552 bytes) with the service layer
+PASS layers appended as the deployer appends them: cornerman-native (34853376 bytes)
+PASS MU receiver started
+PASS layer built with --net none
+15:54:57 started (pid 19525)
+15:56:25 88 s
+RexxOS GRID MI: SERVICE SHARE state at /var/lib/nonic rw transport=virtiofs
+RexxOS GRID MI: SERVICE nonic STARTED program=/usr/local/bin/rexx pid=28
+QF XTP SESSION SERVICE READY carriers=l2 listeners=1
+PASS the MI is on the grid: registered, heartbeats answered
+PASS its service runs
+  seen: proc none
+  seen: nameservers 0
+  seen: connect 1.1.1.1:443 no: ENETUNREACH
+  seen: connect 10.209.1.1:443 no: ENETUNREACH
+  seen: share written
+PASS no name server
+PASS it can open no connection, outside or to the MU: the network is unreachable
+PASS its share works both ways
+PASS one network card, the grid's: one TAP and one card in QEMU's command, no service address in the MI
+PASS QEMU is not root: uid=996 996 996 996 gid=995 995 995 995 groups=995 capabilities=none seccomp=2 no_new_privs=1 root=/run/rexxos-mi-empty
+RESULT PASS
+RC=0

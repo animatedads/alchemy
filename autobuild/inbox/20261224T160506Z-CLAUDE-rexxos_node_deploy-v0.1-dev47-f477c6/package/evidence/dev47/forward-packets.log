@@ -1,0 +1,23 @@
+PASS before: a service MI can open a port of its own host (the gap)
+PASS the table loads, and loads again
+PASS outside to the public 443: the service MI answers
+PASS outside to another port of the service MI
+PASS outside to the host's own SSH port: as before
+PASS outside to another port of the host: as before
+PASS the host to the service MI (its checks)
+PASS a service MI out to a public address on 443, seen as the host
+PASS Cornerman out on a port it does not name (80)
+PASS the browser out on 80, which it names
+PASS the browser out on 25
+PASS the browser to 10.9.9.9, not a public address
+PASS the browser to 192.168.1.9, not a public address
+PASS the browser to 169.254.169.254, not a public address
+PASS the browser to 100.64.0.9, not a public address
+PASS DNS (TCP 53) at a provider's link-local name server
+PASS a service MI to a port of its host, on the service address
+PASS a service MI to the host's SSH
+PASS a service MI to a port of its host, on the public address
+PASS one service MI to the other
+PASS one service MI to the other, by the public address
+PASS the table taken away: the host is as before
+RESULT PASS
