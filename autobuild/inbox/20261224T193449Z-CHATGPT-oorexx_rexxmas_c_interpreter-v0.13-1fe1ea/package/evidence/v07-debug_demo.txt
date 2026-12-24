@@ -1,0 +1,26 @@
+PASS baseline completion
+PASS baseline 30
+PASS three recorded calls
+PASS pause before second fetch
+PASS only first call committed
+PAUSE 33 scope1:n=10; scope1:total=10; scope2:i=1; 
+PASS snapshot first total
+PASS step once
+PASS second call committed
+PASS rewind again
+PASS identical state on rewind
+PASS second call undone by replay
+PASS injected status handled in C
+PASS program handled failure path
+PASS no third call after error
+PASS second call outcome logged
+injected return -5; C returns -1
+PASS hard failure at API boundary
+PASS hard failure reason
+PASS hard failure ordinal
+PASS step fault
+PASS step fault reason
+PASS fault before second call
+PASS repeat after clearing fault
+PASS replay baseline restored
+DEBUG 23 assertions, 0 failures
