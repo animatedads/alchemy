@@ -1,0 +1,225 @@
+# From rexxmas-browser v3.0.21 to these packages
+
+Architecture: Tom Dyer. Written by Claude (Opus 5.6), 23 December 2026.
+
+## dev9, 24 December 2026
+
+The plugin is v0.1-dev8; the rest is dev8's.
+
+- The browser host starts and ends its workers without a shell, because Cornerman runs in an
+  MI that has none. bin/worker.sh is gone. dev4 to dev8 could not have run there.
+- `users=N`: every account's worker is a user of its own on the machine. Before, all of them ran
+  as the user of the host.
+- The memory limit counts memory in use, 1.5 GB for a worker, and is looked at by the host. The
+  limit on the size of a file that a worker writes is gone: it needed the shell.
+- When the host ends, its workers end.
+- tools/mi/MANIFEST.txt: an MI image for the browser host.
+
+## dev8, 24 December 2026
+
+The plugin is v0.1-dev7: tests, readme and the example rules. Its behaviour is dev7's.
+
+- tests/run_core.sh WORKDIR try: a signed install on a throwaway node, and real sites.
+- Correction: run_core.sh tested in core dev34 unless told otherwise, so what was said here
+  and in messages about dev35 had not been run. It takes the newest core now. The plugin of
+  dev7 was run in dev35 and dev36 on 24 December: 13 of 13 in both.
+
+## dev7, 24 December 2026
+
+The transport is v0.1-dev3, the browser v0.1-dev7, the plugin v0.1-dev6; the engine is dev6's.
+
+- Our own user-agent is what every site gets (Tom Dyer's ruling). For a site that turns
+  away names it does not know, the rules line `compatible-name HOST` sends our name in the
+  form of the common browsers. See the plugin's README.
+- Correction: the Guardian and the BBC did not refuse this browser on 24 December. The
+  network filter of the workspace where it was tested did.
+
+## dev6, 24 December 2026
+
+The engine is v0.9-dev6, the browser v0.1-dev6, the plugin v0.1-dev5.
+
+- Profiles put a page's JavaScript out of action (Tom Dyer's idea). The plugin's README
+  says how; the rules are at the top of ScriptProfile.cls. Loading a page the second time,
+  two slow processors, seconds in full and under `relentless`:
+
+      www.gov.uk             5.7   2.4   the cookie and survey questions go
+      en.wikipedia.org/Rexx 14.6   7.2   one word less of 2,693
+      react.dev             14.2   5.4   the same words and links
+      www.rexxla.org         3.9   1.7   six words less of 195
+      todomvc (React)        6.1   8.6   empty without scripts: read again with them
+
+- A list of known trackers alone gained nothing measurable on GOV.UK, Wikipedia or
+  rexxla.org: there the time goes into the sites' own scripts.
+- bin/profile.rex proposes a profile for one page by trying.
+- REXXMAS_HEAP_ROOM_MB reaches the host's workers. In dev5 it did not.
+- `typeof` a proxy of a function is "function".
+
+## dev5, 24 December 2026
+
+The engine is v0.9-dev5 and the browser v0.1-dev5. The plugin, the panel, the
+transport and the URL package are the published ones, unchanged. This version is about
+the scripts of real pages: libraries that the web is made of are loaded in a page and
+then used. In dev4, 2 of 27 worked. Now 26 do: jQuery 1.12, 2.2 and 3.7, underscore, lodash, mustache,
+handlebars, moment, dayjs, axios, react and react-dom, preact, vue, alpine, angular,
+bootstrap, htmx, knockout, backbone, d3, cash, dompurify, marked, zone, rxjs. The
+27th, the whole of core-js in one file, needs more than the 10 seconds a script gets.
+The libraries are not in this package; the tests hold small cases of our own.
+
+Wrong answers put right:
+
+- A function declaration made its function a second time when the program reached it.
+  What was set on the first one (`exports.F = F; F.prototype = {...}`) was lost.
+- `a["#x"]` was taken for the private field `a.#x`.
+- Taking a node out of a page left a gap: `childNodes.length` and `nextSibling` of its
+  neighbours were wrong. DOMPurify walks over a page while it takes nodes out, and
+  stopped at the first gap: what came after was not cleaned. Its result is right now.
+- `f.call(other)` for a function of a node acted on the node that f came from.
+- `self` was another object than `window`, and names set on it were not names of the program.
+- `o.__proto__ = p` did nothing.
+- `removeEventListener` could end in an internal error.
+
+New in the engine: `eval` (global scope), `new Function`, `with`, tagged templates and
+`String.raw`, `#x in o`, `for (x = "a" in b ? 1 : 2; ...)`, a regular expression after
+`if (...)` or a block, `\p{P}` and the other general categories, and the standard
+functions that were missing (reduceRight, toPrecision, encodeURI, Math.imul, WeakRef...).
+
+New in the browser: the classes of nodes and events with their prototypes, comments and
+fragments, cloneNode, replaceChild, append, before, after and their kin, dataset,
+template, form values, XMLHttpRequest on fetch, tree walkers, a small XPath.
+
+Speed: three quarters of the time went to clearing away short-lived objects. The engine
+makes fewer of them, and the browser asks once for room (README there). toLowerCase and
+nine more functions of text run in ooRexx for ASCII text: 11 milliseconds before, 0.1 now.
+lodash loads in 2.4 seconds
+(dev4: 5.9), rxjs in 0.8 (2.3), GOV.UK's front page 9 (13).
+
+## dev4, 24 December 2026
+
+The engine is v0.9-dev4, browser and plugin v0.1-dev4. The rest is as in dev2.
+dev3 was not published; its changes are in here.
+
+- Speed, on two slow processors: GOV.UK's front page 13 seconds the first time
+  (dev3: 33) and 7 with its scripts already read (dev3: 14). Starting an engine
+  takes 3 seconds the first time (dev3: 8).
+  - Scripts are read about four times faster. The old and the new reader gave the
+    same tree for 1,428 scripts; the engine's own suites pass.
+  - Style rules that can never fit (:hover, :before), or that ask for a class, an id
+    or a tag that is not on the page, are not tried.
+- The engine reads `a?.[b]`, a bracket inside a text among an arrow function's
+  parameters, `1?.5:2`, names with letters beyond ASCII, and a byte order mark.
+- CSS: `a:link` fits, and `var(--name, fallback)` is resolved.
+- The plugin is tested in Cornerman dev34.
+
+## dev3, 24 December 2026
+
+The engine is v0.9-dev3, browser and plugin v0.1-dev3. The rest is as in dev2.
+
+- An assignment evaluated its target after the right side, and twice for `+=`,
+  `++` and the like. `a[i++] += 1` moved i by two: a wrong answer without an
+  error. The wrapper that many libraries come in, `(t = globalThis).X = t.X || {}`,
+  failed. This is what stopped GOV.UK's main script.
+- `[].push.call({length: 4294967296}, 1)`, a check that the core-js library makes,
+  started to copy four billion elements and the time budget did not see it: the
+  browser hung. push and pop on such an object work at its end now.
+- An array holds at most 10 million elements, and copying loops inside the engine
+  count for the time budget: Array.from, concat, slice and spread.
+- Reading a script is not running it: that time is given back to the time budget,
+  up to three times the budget. When the budget is used up, no more scripts are read.
+- `performance` has getEntries, getEntriesByType, getEntriesByName (always empty),
+  mark, measure, clearMarks and clearMeasures (do nothing).
+- GOV.UK's front page loads without a script error.
+- The plugin is tested in Cornerman dev33.
+
+## dev2, 23 December 2026, afternoon
+
+- Tom Dyer: an interface for a model has fetch and show. `browser.fetch` and
+  `browser.show` take the place of open and find: numbered lines, words with
+  the lines around them, a limit in tokens, and more looks in a page by its fetch
+  id with no new request.
+- Tom Dyer: the panel's fields and drop-downs are in the page, not in a field at
+  the bottom. The browser says on which line, column and width each stands (`screen`).
+- Google went to Gmail: before a line was chosen the first button was the page's
+  first link, and Enter or a double click followed the first link of a line. Now
+  nothing is offered before a line is chosen, and a line with several asks which.
+- The styles inside `noscript` were applied although scripts run. A page that hid
+  its text there (Google's does) was blank.
+- Tables keep their links and wrap; a stray quote in a tag no longer swallows what
+  follows; text such as "01" from the page is not turned into a number.
+- A script may give a function of the page more arguments than it takes, as
+  JavaScript allows (`addEventListener` with three stopped scripts).
+- `navigator.sendBeacon` exists, answers false and sends nothing.
+- Tom Dyer: the transport uses several threads. `fetchAll` takes a list, runs up to
+  six requests at the same time (`parallel N`, at most 16) and answers in order. The
+  browser fetches the style sheets and scripts that a page names together, then
+  uses them in the page's order. `import` and a script's own fetch() still go one
+  at a time.
+- What the threads share (budgets, addresses, cookies, approvals, log) is behind
+  guarded methods. No guarded method waits for the network.
+- Measured on ooRexx 5.3.0 r14252, 2 processors: activities overlap fully while
+  they wait, but Rexx code takes turns, whatever is unguarded: two activities were
+  slower than one after the other (0.6 to 0.8 times). Two processes used both
+  processors. So threads are for waiting; CSS or JavaScript would need processes.
+- A page's modules are parsed once for a process, as its other scripts were, and
+  that store now has a limit (8 million characters).
+- BrowserFiles~write could not replace a file that was there, and manifest.rex
+  said "written" all the same. Both fixed.
+- The panel offered "Transparency" twice more on the line "Transparency documents":
+  words inside a longer link were taken for links of their own.
+- The panel's address line stays filled while a page loads.
+
+## Security faults found and fixed
+
+| Fault in v3.0.21 | Now |
+|---|---|
+| A page's script could call any ooRexx method of a DOM object that was not in a list of 13 names. `document.instanceMethod` led to .Stream and .Routine: files and shell commands | A host class names what may be called (`jsHostMethods`). Without such a list only methods written in ooRexx source are callable, never ooRexx's own |
+| The same by a second way: a script could rewrite the hidden method name of a host function | Checked again at the call |
+| A script that caught the budget's error in a loop ran for ever | A used-up budget cannot be caught |
+| Deep recursion took minutes to unwind | A depth limit, 200 in the browser |
+| Pages could ask this computer and its network for anything | Every request and redirect is examined; the examined address is the one connected to |
+| A script could read other sites' answers, with cookies | Same-origin rules; no cookies across origins |
+| Cookies: only the last of several was kept, attributes were ignored, all browsers in a process shared them | A cookie store for each transport, with path, Secure, HttpOnly, expiry and host |
+| gzip went through a shell and files with guessable names in /tmp | Read in ooRexx, with a size limit |
+| `import()` in a page fell back to local files | Off in the browser |
+
+## Other faults fixed
+
+- The security manager broke on methods named by a symbol: `fetch` with options,
+  `new Request` and generators in `for...of` failed in every page.
+- Module scripts that touched the page could stop the browser for ever: a
+  guarded method was called from the module's thread.
+- Every `import` in a page failed (ModuleResolver had no lastStatus).
+- Style scores have more than nine digits: source order was lost.
+- Style sheets were fetched and read again at every redraw.
+- GOV.UK: `document.cookie`, "The NIL object" for undefined, console text over
+  the address line, the hidden skip link, the empty request list.
+- `window.foo = 1` now makes `foo` readable, and `var foo` makes `window.foo`.
+
+GOV.UK's home page: over 200 seconds in an early build of mine without the CSS
+work; now 22 seconds, of which about 7 are the engine's first start in a process.
+
+Muse's time budget is merged. Its patch notes are in TIME-BUDGET.md; "not merged"
+there is history.
+
+## Still open
+
+- Google's results: Google answers this browser with its check for automated clients
+  instead of results. The browser shows that message; it does not try to pass.
+
+1. It is not installed anywhere. Cornerman needs a line in plugins.book, signed by
+   Tom Dyer (bin/manifest.rex prints it), and the host must run beside it.
+2. Approval is a command for the operator (bin/approve.rex). Cornerman has no
+   Console yet, so a customer cannot approve in Cornerman itself.
+3. One rules file serves every customer of a host.
+4. A worker has a memory limit, an empty environment and a time limit. It is not
+   walled off from files: run the host as a user of its own. In an MI the host
+   would need the no-shell way of starting a worker (OWN_MI, not in the core yet).
+5. A GET is taken as harmless. A site that changes something on a GET breaks HTTP's
+   own rule, and is not caught.
+6. Nobody can sign in with a password through it: the fields are refused.
+7. IPv4 only. No WebSocket, no canvas, no uploads or downloads.
+8. Some work inside the engine is still not seen by the script budget (sorting,
+   joining, regular expressions up to their own limit). In Cornerman the worker's
+   time limit ends it, 90 seconds by default. The panel has no worker.
+9. A page with much JavaScript is slow the first time: GOV.UK took 13 seconds on
+   two slow processors, then 7 with its scripts already read. Some sites need more
+   than the 10 seconds that their scripts get; the page is shown without the rest.
