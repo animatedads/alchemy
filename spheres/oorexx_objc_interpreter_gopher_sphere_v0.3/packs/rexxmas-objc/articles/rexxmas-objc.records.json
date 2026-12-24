@@ -1,0 +1,41 @@
+{
+ "authority": "project-artifact",
+ "id": "rexxmas-objc.records",
+ "kind": "article",
+ "section": "interfaces",
+ "sphere": "rexxmas-objc",
+ "title": "The records: state, objects, ledger, trace, events, and changes by hand",
+ "version": "0.3",
+ "summary": "What a layer above the interpreter reads, such as Cornerman Bench. Every record is an array with its items in a fixed order. With keepTrace one run writes all of them; stopping before a step gives the same state as the trace has for it. Architecture: Tom Dyer. Code: Claude (Opus 5.6). Article written by Claude (Opus 5.6), 24 December 2026.",
+ "invariants": [
+  "r[\"state\"]: for each running function, the innermost first: name, variables, line it stands at. A variable: name, value as text, .true if it has a value, type in words.",
+  "r[\"objects\"]: id, class, line made, retain count, ivars (as variables), what it keeps (id, by what), short text.",
+  "r[\"ledger\"]: id, step, line, where, old, new, PROGRAM or OUTSIDE.",
+  "r[\"trace\"]: step, line, state before the step, number of events before it. r[\"events\"]: id, step, line, kind, where, old, new, PROGRAM or OUTSIDE. Kinds: READ WRITE ALLOC RETAIN RELEASE FREE FOREVER.",
+  "No value yet: the third item is .false and the text is \"never given a value\"; the first write has the old value \"nothing\".",
+  "e~change(step, function, variable, text) before run, or .OcSession~change(function, variable, text). Refusals: CHANGE_NOT_LIVE, CHANGE_DOES_NOT_FIT. A change at step n comes before a stop at step n.",
+  "traceLimit is 20,000 steps; the run goes on after it."
+ ],
+ "provenance": [
+  {
+   "artifact": "packages/oorexx_objc_interpreter_v0.3/OcEngine.cls",
+   "sha256": "a2e6e259c7a4da20b81d6f742c1f09ebf2b281029ca44dbf51ecff1cce3d87b3"
+  },
+  {
+   "artifact": "packages/oorexx_objc_interpreter_v0.3/OcDebug.cls",
+   "sha256": "28f71dfb80cb021a1a27bd392a4fe6d78cc573371f10cea7972482c36da0f4bf"
+  },
+  {
+   "artifact": "packages/oorexx_objc_interpreter_v0.3/tests/replay.rex",
+   "sha256": "dfb26e6569cf1ba9194f37c094d7a8a135f633391e4a6316369cc43f92f54aa0"
+  },
+  {
+   "artifact": "packages/oorexx_objc_interpreter_v0.3/tests/replay/bench.m",
+   "sha256": "35ee4c6fe3b9a6ba63190928385bcbe7247078b7c8650d0611e05379a3e89fe1"
+  }
+ ],
+ "related": [
+  "rexxmas-objc.tools",
+  "rexxmas-objc.start"
+ ]
+}

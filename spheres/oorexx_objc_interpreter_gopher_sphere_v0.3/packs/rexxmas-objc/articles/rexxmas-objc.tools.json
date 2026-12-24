@@ -1,0 +1,41 @@
+{
+ "authority": "project-artifact",
+ "id": "rexxmas-objc.tools",
+ "kind": "article",
+ "section": "start",
+ "sphere": "rexxmas-objc",
+ "title": "Testing a program: stepping, history, dummies, faults",
+ "version": "0.3",
+ "summary": "A run is the same every time, so stepping back is running again and stopping earlier. A program under test can be given canned answers, a failing alloc or an exception out of nowhere, and every write can be asked about afterwards. The hook is told before each statement, message and write, and can stop the run. Architecture: Tom Dyer. Code: Claude (Opus 5.6). Article written by Claude (Opus 5.6), 24 December 2026.",
+ "invariants": [
+  "rexx bin/debug.rex FILE: s, b, g N, l N, e, v, w NAME, o, h N, p, n, q.",
+  "e~dummy(name, value ..) and e~dummyThrows(name, exception, reason): name is a C function or \"-[Class sel]\" or \"+[Class sel]\".",
+  "e~failAlloc = n; e~throwAt = n; e~stopAt = n gives outcome STOPPED and state.",
+  "e~keepLedger = .true: r[\"ledger\"] holds id, step, line, where, old, new of every write.",
+  "e~hook = object with before(kind, line, what); .false answered refuses with STOPPED.",
+  "A LEAK in a program that counts for itself names the lines where it was kept and let go."
+ ],
+ "provenance": [
+  {
+   "artifact": "packages/oorexx_objc_interpreter_v0.3/OcDebug.cls",
+   "sha256": "28f71dfb80cb021a1a27bd392a4fe6d78cc573371f10cea7972482c36da0f4bf"
+  },
+  {
+   "artifact": "packages/oorexx_objc_interpreter_v0.3/bin/debug.rex",
+   "sha256": "e62b3b817dfe1388c476fa5ee9786e9b29f08cb16ee73022ad314c1f5009dac6"
+  },
+  {
+   "artifact": "packages/oorexx_objc_interpreter_v0.3/tests/tools.rex",
+   "sha256": "906b3e5143493339221fd061c7d8e4e1b5c668e67eefce5b350ec5addc2b0ed6"
+  },
+  {
+   "artifact": "packages/oorexx_objc_interpreter_v0.3/OcEngine.cls",
+   "sha256": "a2e6e259c7a4da20b81d6f742c1f09ebf2b281029ca44dbf51ecff1cce3d87b3"
+  }
+ ],
+ "related": [
+  "rexxmas-objc.start",
+  "rexxmas-objc.inside",
+  "rexxmas-objc.records"
+ ]
+}
