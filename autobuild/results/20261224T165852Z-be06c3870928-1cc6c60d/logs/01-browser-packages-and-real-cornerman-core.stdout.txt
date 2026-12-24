@@ -1,0 +1,249 @@
+== interpreter 16:58:52
+Open Object Rexx Version 5.3.0 r13762
+== boundaries 16:58:52
+PASS check_boundaries (49 files)
+== url 16:58:52
+PASS test_url (19 checks)
+== transport 16:58:52
+PASS test_transport (71 checks)
+== engine 16:59:14
+-- arithmetic and coercion
+-- comparison and equality
+-- strings
+-- arrays
+-- objects and prototypes
+-- constructor return rule
+-- functions, closures, hoisting
+-- control flow
+-- exceptions
+-- classes
+-- JSON and Math
+-- ToPrimitive hints
+-- ooRexx operator dispatch
+-- generated-id dispatch (Tom's design)
+-- case variants foo/Foo
+-- reassignment, stale id, deletion
+-- built-in-named JS properties
+-- prototype method dispatch from ooRexx
+-- host object seam
+-- Christmas demo
+PASS test_rexxmas: 238 asserts
+-- coercion horrors
+   (deviation: JS doubles give 0.30000000000000004; ooRexx decimal is exact here)
+-- prototype shadowing
+-- closures in loops
+-- this detachment (non-strict: global object)
+-- hoisting
+-- short-circuit values
+-- more horrors
+-- Tom's checks 22 Dec
+-- Tom's round 2: ToPrimitive hints
+-- Tom's round 2: sparse arrays
+-- Tom's round 2: ASI restricted productions
+-- Tom's round 2: signed zero and Object.is
+-- Tom's round 2: comma and division vs regex
+-- Tom's round 2: delete semantics
+PASS test_laugh: 105 asserts
+-- getters and setters
+-- descriptors
+-- Symbol
+-- Proxy and Reflect
+-- try/catch/finally completions
+-- DOM/CSS host seam (mini-DOM fixture)
+PASS test_round4: 86 asserts
+-- Promise
+-- microtask order
+-- async/await
+-- timers (virtual clock)
+-- manual clock advance
+-- destructuring
+-- generators
+-- super and private fields
+-- strict mode
+-- logical assignment
+-- unhandled rejection reporting
+PASS test_round5: 109 asserts
+interp has addProto: 1
+-- globals and prototype shape (JS, no routing needed)
+-- Map basics
+-- Map SameValueZero keys
+-- Map constructor iterable, forEach, clear, brand
+-- Set
+-- WeakMap / WeakSet
+-- Date epoch and fields
+-- Date construction and parsing
+-- Date invalid, setters, now, toPrimitive, brand
+-- subclass-instance initialisation shape
+-- second engine isolation
+-- end-to-end JS through parent routing
+PASS test_collections: 180 asserts
+-- BigInt literals and arithmetic
+-- BigInt comparison and equality
+-- BigInt bitwise
+-- BigInt conversion
+PASS test_round6: 68 asserts
+-- named, default, namespace, side-effect imports
+-- namespace shape
+-- live bindings
+-- export list, re-export, export *
+-- export default forms
+-- export async and generator declarations
+-- circular imports
+-- top-level await and dependency order
+-- module strict mode, this, scope
+-- import.meta and relative string modules
+-- dynamic import
+-- missing export and missing module
+-- module evaluated once
+-- host resolver seam
+-- filesystem modules
+-- async generator basics
+-- async generator queue, return, throw
+-- async generator methods
+-- for await
+-- yield* delegation in async generators
+-- re-export of an imported binding stays live
+-- BigInt interpreter hooks
+PASS test_modules: 105 asserts
+-- globals present
+-- URL parsing
+-- URL relative resolution
+-- URL setters and searchParams link
+-- URLSearchParams
+-- Headers
+-- Event / EventTarget / CustomEvent
+-- AbortController / AbortSignal
+-- Uint8Array / ArrayBuffer
+-- TextEncoder / TextDecoder
+-- atob / btoa
+-- FormData
+-- Request / Response
+-- fetch with host fetcher
+-- fetch with no fetcher / JS fetcher
+-- structuredClone
+-- crypto / performance
+-- Intl.NumberFormat
+-- Intl.DateTimeFormat
+-- AbortSignal.timeout (virtual clock)
+PASS test_platform: 252 asserts
+-- using declarations
+-- SuppressedError
+-- await using
+-- JSON modules
+PASS test_round7_core: 23 asserts
+-- globals, brands, sizes
+-- integer conversion wraps
+-- float conversion
+-- BigInt arrays
+-- constructors
+-- views alias the buffer
+-- set fill copyWithin reverse
+-- sort and friends
+-- search and access
+-- iteration and callbacks
+-- from and of
+-- string conversion
+-- DataView
+-- ArrayBuffer
+-- structuredClone, crypto, text, body
+PASS test_round7_typed: 235 asserts
+-- named capture groups
+-- lookbehind
+-- unicode property escapes
+-- u flag and code points
+-- v flag set notation
+-- y sticky and lastIndex
+-- d indices
+-- flags
+-- matchAll
+-- RegExp.escape
+-- existing behaviour kept
+PASS test_round7_regexp: 117 asserts
+-- globals present
+-- install is idempotent
+-- ReadableStream start/enqueue/close
+-- WritableStream sink/write/close/abort/ready
+-- TransformStream and text streams
+-- Blob and File
+-- FormData Blob values and multipart fetch
+-- Response/Request body streams
+-- MessageChannel and BroadcastChannel
+-- Intl extras
+-- language leftovers
+-- Iterator helpers
+-- Temporal-lite
+-- URLPattern
+-- second engine is isolated
+PASS test_round7_platform: 247 asserts
+-- Storage in-memory
+-- Storage host-backed
+-- WebSocket fake transport
+-- crypto.subtle.digest
+-- WebSocket no factory
+PASS test_round7_extra: 32 asserts
+-- codePointAt / fromCodePoint
+-- code-point iteration
+-- byte-model indices, boundary-safe slice/at
+-- case mapping
+-- normalize
+-- Intl.Segmenter
+PASS test_round7_unicode: 46 asserts
+-- acceleration reporting
+   digest provider: foreign:libcrypto foreignPresent: 1 version: 0.22.6
+-- digest vectors (provider-independent)
+-- typed array index hook semantics
+-- array sort stability and defaults
+-- JSON fast paths
+-- base64 and text codec bulk
+-- math series values
+PASS test_perf ( 40 asserts)
+-- no manager: ordinary semantics
+-- watch: hot method throttled by identity
+-- stub action and explicit relaxation
+-- deny by name catches captured reference
+-- Rexx-side UNKNOWN dispatch is examined
+-- loop budget: loops that never dispatch
+-- total call budget
+-- host unknown dispatch is examined
+-- time budget: wall clock, rearmed by resetCounts
+PASS test_security ( 34 asserts)
+PASS test_hostseam (40 checks)
+PASS test_standard: 42 checks
+PASS engine: all suites
+== browser 17:00:35
+99 asserts, 0 failures
+PASS
+http tests, 0 failures
+PASS
+== cornerman 17:01:25
+PASS the manifest fits the tools and the surface
+PASS test_session (65 checks)
+PASS test_host (15 checks)
+PASS test_umi (36 checks)
+PASS test_host (15 checks)
+EXPECT ok       PASS BROWSER UK-RESIDENT service: 12 requests answered in order
+EXPECT-NOT ok   FAIL
+EXPECT-NOT ok   JOB ERROR (default)
+GRID SCENARIO PASS
+== core oorexx_cornerman_v0.1-dev37
+== build librexxsql.so (oorexx_rexxsql_backend_v0.1.1)
+built /tmp/tmp.2YyTxvEgL2/core/lib/librexxsql.so
+crypto provider installed: foreign.openssl.crypto (Foreign Runtime v0.22.6)
+GUARD installed on 27 Cornerman packages
+BC01 PASS
+BC02 PASS
+BC03 PASS
+BC04 PASS
+BC05 PASS
+BC06 PASS
+BC07 PASS
+BC08 PASS
+BC09 PASS
+BC10 PASS
+BC11 PASS
+BC12 PASS
+BC13 PASS
+GUARD refused 0
+PASS unit_core (13 checks) in oorexx_cornerman_v0.1-dev37
+== end 17:04:41
+PASS oorexx_browser v0.1-dev11
