@@ -1,0 +1,65 @@
+Held-out run, once, 22 December 2026, code frozen in FROZEN.sha256.
+Corpus: CORPUS.txt lines marked held, from animatedads/alchemy at 6484f2c7be99.
+
+== part 1
+FALSE ALARM wire_ui_swing__WireSwingComponentFactory.java REFUSED
+      NO_FIX line 497: reference to createMatteBorder is ambiguous; both method createMatteBorder(int,int,int,int,java.awt.Color) in javax.swing.BorderFactory and method createMatteBorder(int,int,int,int,javax.swing.Icon) in javax.swing.BorderFactory match
+      NO_FIX line 513: reference to createMatteBorder is ambiguous; both method createMatteBorder(int,int,int,int,java.awt.Color) in javax.swing.BorderFactory and method createMatteBorder(int,int,int,int,javax.swing.Icon) in javax.swing.BorderFactory match
+FALSE ALARM rexxos_java_umi__customerfile.java REFUSED
+      IMPORT_ADDED line 10: import java.util.logging.Level
+      NO_FIX line 53: cannot find symbol; symbol: method valueOf(String); location: class java.util.logging.Level
+FALSE ALARM wire_ui_swing__WireSwingLayoutEngine.java REFUSED
+      CAST_ADDED line 75: Object cast to Map<String,Object>; it fails at run time if the object is something else
+      NO_FIX line 73: cannot find symbol; symbol: method isEmpty(); location: variable p of type Object; it has nothing like that name
+FALSE ALARM oorexx_sip__JainSipPeer.java REFUSED
+      IMPORT_ADDED line 70: import java.awt.Dialog
+      NO_FIX line 74: cannot find symbol; symbol: method createAck(int); location: variable dialog of type java.awt.Dialog; it has nothing like that name
+REFUSED semi cornerman_teach_client__Speech.java line 109 REFUSED: [;] -> []
+      NO_FIX line 110: incompatible types: unexpected return value
+files 28 left alone 24 false alarms 4
+kind         right flagged refused unseen legal wrong
+semi            42       0       1      0     0     0
+keyword         47       0       0      0     0     0
+typecase        45       0       0      0     0     0
+methodcase      21       0       0     15     0     0
+length          15       0       0      5     0     0
+quotes          34       0       0      0     0     0
+words           30       0       0      0     0     0
+import          33       0       0      2     0     0
+equals3         25       0       0      0     0     0
+cast             2       0       0      1     2     0
+brace           24       0       0      0     0     0
+foreach         10       0       0      0     0     0
+hash            18       0       0      0     0     0
+bool            31       0       0      0     0     0
+ALL            377       0       1     23     2     0
+== part 2
+REFUSED keyword cornerman_teach_client__LocalServer.java line 90 REFUSED: [void] -> [Void]
+      NO_FIX line 96: incompatible types: missing return value
+      NO_FIX line 101: incompatible types: missing return value
+      NO_FIX line 106: incompatible types: missing return value
+      NO_FIX line 110: incompatible types: missing return value
+      NO_FIX line 115: incompatible types: missing return value
+REFUSED words federationbank_java_atm__ConsoleIo.java line 20 REFUSED: [&&] -> [ and ]
+      NO_FIX line 20: ')' expected
+      NO_FIX line 20: ';' expected
+      NO_FIX line 20: not a statement
+      NO_FIX line 20: ';' expected
+      NO_FIX line 20: ';' expected
+files 27 left alone 27 false alarms 0
+kind         right flagged refused unseen legal wrong
+semi            54       0       0      0     0     0
+keyword         52       0       1      1     0     0
+typecase        52       0       0      0     0     0
+methodcase      38       0       0     11     0     0
+length          17       0       0      2     0     0
+quotes          46       0       0      0     0     0
+words           35       0       1      0     0     0
+import          48       0       0      0     0     0
+equals3         32       0       0      0     0     0
+cast             1       0       0      2     2     0
+brace           27       0       0      0     0     0
+foreach         14       0       0      0     0     0
+hash             5       0       0      0     0     0
+bool            35       0       0      0     0     0
+ALL            456       0       2     16     2     0

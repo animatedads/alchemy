@@ -1,0 +1,226 @@
+# j001 |  | LITERAL_SUFFIX | 
+<long b = 3000000000;
+>long b = 3000000000L;
+# j002 | AMBIGUOUS | LITERAL_SUFFIX WIDENED | 
+<int b = 3000000000;
+>long b = 3000000000L;
+# j003 | AMBIGUOUS | LOSSY_CAST | 
+<int x = Math.pow(2, 3);
+>int x = (int) Math.pow(2, 3);
+# j004 |  |  | 
+<int x = (int) Math.pow(2, 3);
+>int x = (int) Math.pow(2, 3);
+# j005 |  |  | INT_DIVISION
+<double d = (double) (1 / 2);
+>double d = (double) (1 / 2);
+?double d = (double) 1 / 2;
+# j006 |  |  | CAST_BINDS_FIRST
+<int r = (int) Math.random() * 10;
+>int r = (int) Math.random() * 10;
+# j007 |  | LITERAL_SUFFIX LITERAL_SUFFIX LITERAL_SUFFIX | 
+<Long l = 5; Double d = 3; Float f = 2.5;
+>Long l = 5L; Double d = 3.0; Float f = 2.5f;
+# j008 |  | CAST_FIXED | 
+<Integer i = 5; Long l = (Long) i;
+>Integer i = 5; Long l = i.longValue();
+# j009 |  |  | CAST_WILL_FAIL
+<Object o = "a"; Integer i = (Integer) o;
+>Object o = "a"; Integer i = (Integer) o;
+# j010 | AMBIGUOUS | CAST_ADDED | 
+<Object o = "a"; String s = o;
+>Object o = "a"; String s = (String) o;
+# j011 |  | CAST_FIXED | 
+<Integer i = (Integer) 5.5;
+>Integer i = (int) 5.5;
+# j012 |  | QUOTES QUOTES | 
+<char c = "a"; String s = 'b';
+>char c = 'a'; String s = "b";
+# j013 |  | SUBSCRIPT QUOTES SUBSCRIPT | 
+<String s = "abc"; if (s[0] == "a") { char c = s[1]; }
+>String s = "abc"; if (s.charAt(0) == 'a') { char c = s.charAt(1); }
+# j014 |  | OPERATOR NAME_FIXED | 
+<boolean ok = True; if (ok === true) { }
+>boolean ok = true; if (ok == true) { }
+# j015 | AMBIGUOUS | CONDITION | 
+<String s = "x"; if (s) { }
+>String s = "x"; if (!s.isEmpty()) { }
+# j016 | AMBIGUOUS | CONDITION | 
+<java.util.List<String> l = new java.util.LinkedList<>(); if (!l) { l.add("x"); }
+>java.util.List<String> l = new java.util.LinkedList<>(); if (l.isEmpty()) { l.add("x"); }
+# j017 |  | SEMICOLON ASSIGN_IN_CONDITION | 
+<int n = 5; if (n = 5) { n++ }
+>int n = 5; if (n == 5) { n++; }
+# j018 |  | STRING_REPEATED | 
+<String s = "ab" * 3;
+>String s = "ab".repeat(3);
+# j019 |  | STRING_COMPARED | 
+<String s = "a"; String u = "b"; if (s > u) { }
+>String s = "a"; String u = "b"; if (s.compareTo(u) > 0) { }
+# j020 |  | FOREACH IMPORT_ADDED IMPORT_ADDED SUBSCRIPT | 
+<Map<String, Integer> m = new HashMap<>(); for (String k in m.keySet()) { m[k] += 1; }
+>import java.util.Map;\nimport java.util.HashMap;\n\nMap<String, Integer> m = new HashMap<>(); for (String k : m.keySet()) { m.put(k, m.get(k) + 1); }
+# j021 |  | LAMBDA IMPORT_ADDED NAME_FIXED | 
+<List<String> xs = List.of("b","a"); xs.map(x => x.trim());
+>import java.util.List;\n\nList<String> xs = List.of("b","a"); xs.stream().map(x -> x.trim());
+# j022 |  | IMPORT_ADDED SUBSCRIPT NAME_FIXED | 
+<List<String> xs = List.of("b","a"); String last = xs[-1]; var f = xs.filter(x -> x.length() > 1);
+>import java.util.List;\n\nList<String> xs = List.of("b","a"); String last = xs.get(xs.size() - 1); var f = xs.stream().filter(x -> x.length() > 1);
+# j023 |  | NAME_FIXED CASE_FIXED NAME_FIXED | 
+<String s = "hello"; String r = s.reverse(); boolean b = s.startswith("h"); String t = s.strip().upper();
+>String s = "hello"; String r = new StringBuilder(s).reverse().toString(); boolean b = s.startsWith("h"); String t = s.strip().toUpperCase();
+# j024 | REFUSED | NO_FIX | 
+<String s = "hello"; String r = s.foozle();
+# j025 |  | NAME_FIXED NAME_FIXED CASE_FIXED | 
+<int[] a = {1,2}; System.out.println(a.length() + a.size() + a.Length);
+>int[] a = {1,2}; System.out.println(a.length + a.length + a.length);
+# j026 |  | DECLARATION_WORD DECLARATION_WORD | 
+<let x = 5; const y = 6; x += y;
+>var x = 5; final var y = 6; x += y;
+# j027 |  | TEMPLATE_STRING | 
+<int x = 5; String msg = `value ${x} of ${x + 1}`;
+>int x = 5; String msg = ("value " + x + " of " + (x + 1));
+# j028 |  | KEYWORD_CASE KEYWORD_CASE KEYWORD_CASE CASE_FIXED CASE_FIXED | NEAR_NAME
+<Public Static Void Main(String[] args) { System.Out.PrintLn("hi"); }
+>public static void Main(String[] args) { System.out.println("hi"); }
+# j029 | AMBIGUOUS | NAME_FIXED MISSPELLED | 
+<public static void main(string[] args) { int count = 0; cuont++; }
+>public static void main(String[] args) { int count = 0; count++; }
+# j030 |  | NAME_FIXED CASE_FIXED | 
+<class A { int x; A(int x) { self.x = x; } @Override public String tostring() { return "" + x; } }
+>class A { int x; A(int x) { this.x = x; } @Override public String toString() { return "" + x; } }
+# j031 |  |  | NEAR_NAME NEAR_NAME
+<class A { public String tostring() { return ""; } public static void Main(String[] a) { } }
+>class A { public String tostring() { return ""; } public static void Main(String[] a) { } }
+# j032 | AMBIGUOUS | MISSPELLED | UNCHECKED UNCHECKED
+<import org.springframework.stereotype.Service; import java.util.*; @Service public class Foo { List<Strng> a; }
+>import org.springframework.stereotype.Service; import java.util.*; @Service public class Foo { List<String> a; }
+# j033 | AMBIGUOUS | WRONG_PACKAGE WRONG_PACKAGE | 
+<import java.util.Stream; import java.utils.Date; class Foo { Stream<String> s; Date d; }
+>import java.util.stream.Stream; import java.util.Date; class Foo { Stream<String> s; Date d; }
+# j034 | AMBIGUOUS | IMPORT_ADDED THROWS_ADDED | 
+<class Foo { void f() { new FileReader("x"); } }
+>import java.io.FileReader;\n\nclass Foo { void f() throws java.io.FileNotFoundException { new FileReader("x"); } }
+# j035 | INCOMPLETE | BRACE_ADDED | 
+<class Foo { void f() { int x = 1; if (x > 0) { x = 2;
+>class Foo { void f() { int x = 1; if (x > 0) { x = 2;\n        }\n    }\n}\n
+# j036 | AMBIGUOUS | STATIC_ADDED | 
+<class Foo { int g() { return 1; } public static void main(String[] a) { System.out.println(g()); } }
+>class Foo { static int g() { return 1; } public static void main(String[] a) { System.out.println(g()); } }
+# j037 | REFUSED | NO_FIX | 
+<def add(a, b):\n    return a + b
+# j038 |  | CAST_CALL CAST_CALL STRING_PARSED NAME_FIXED STRING_PARSED | 
+<int x = int("5"); String y = str(x); double z = float("2.5");
+>int x = Integer.parseInt("5"); String y = String.valueOf(x); double z = Double.parseDouble("2.5");
+# j039 | UNCHECKED | WORD_OPERATOR MEMBERSHIP | UNCHECKED UNCHECKED UNCHECKED
+<if (x > 1 and x not in seen) { doThing(); }
+>if (x > 1 && !seen.contains(x)) { doThing(); }
+# j040 | UNCHECKED | TERNARY | UNCHECKED UNCHECKED
+<String s = x if true else y;
+>String s = true ? x : y;
+# j041 |  |  | CAST_WILL_FAIL
+<Object o = new Object(); String t = (String) new Object();
+>Object o = new Object(); String t = (String) new Object();
+# j042 |  | SEMICOLON TO_STRING | 
+<int x = Integer.parseInt(5); Thread.sleep(100)
+>int x = Integer.parseInt(String.valueOf(5)); Thread.sleep(100);
+# j043 |  |  | INT_DIVISION
+<double avg = 7 / 2;
+>double avg = 7 / 2;
+?double avg = (double) 7 / 2;
+# j044 | AMBIGUOUS | CONDITION | 
+<String s = "x"; if (s) { }
+>String s = "x"; if (!s.isEmpty()) { }
+# j045 |  | LAMBDA IMPORT_ADDED | 
+<List<String> xs = List.of("b","a"); xs.forEach(x => System.out.println(x));
+>import java.util.List;\n\nList<String> xs = List.of("b","a"); xs.forEach(x -> System.out.println(x));
+# j046 |  | KEYWORD_CASE KEYWORD_CASE KEYWORD_CASE CASE_FIXED CASE_FIXED | NEAR_NAME
+<Public Static Void Main(String[] args) { System.Out.PrintLn("hi"); }
+>public static void Main(String[] args) { System.out.println("hi"); }
+# j047 | AMBIGUOUS | NAME_FIXED MISSPELLED | 
+<public static void main(string[] args) { int count = 0; cuont++; }
+>public static void main(String[] args) { int count = 0; count++; }
+# j048 |  | NAME_FIXED CASE_FIXED | 
+<class A { int x; A(int x) { self.x = x; } @Override public String tostring() { return "" + x; } }
+>class A { int x; A(int x) { this.x = x; } @Override public String toString() { return "" + x; } }
+# j049 | AMBIGUOUS | IMPORT_ADDED MISSPELLED MISSPELLED | 
+<class A { int f() { List<Strng> a = null; a.sizee(); return 1; } }
+>import java.util.List;\n\nclass A { int f() { List<String> a = null; a.size(); return 1; } }
+# j050 | REFUSED | NO_FIX | 
+<def add(a, b):\n    return a + b
+# j051 |  | CAST_CALL CAST_CALL STRING_PARSED | 
+<int x = int("5"); double z = float(x + 1);
+>int x = Integer.parseInt("5"); double z = (double) (x + 1);
+# j052 | AMBIGUOUS | PYTHON_CLASS PYTHON_DEF PYTHON_DEF SEMICOLONS POWER POWER POWER NAME_FIXED DECLARED NAME_FIXED DECLARED NAME_FIXED NAME_FIXED | 
+<class Point:\n    def __init__(self, x: int, y: int):\n        self.x = x\n        self.y = y\n\n    def norm(self) -> float:\n        return (self.x ** 2 + self.y ** 2) ** 0.5\n
+>class Point {\n    private int y;\n    private int x;\n    Point(int x, int y) {\n        this.x = x;\n        this.y = y;\n    }\n\n    double norm() {\n        return Math.pow((Math.pow(this.x, 2) + Math.pow(this.y, 2)), 0.5);\n    }\n}\n
+# j053 |  | IMPORT_ADDED IMPORT_ADDED IMPORT_ADDED IMPORT_ADDED CAST_ALWAYS_FAILS CAST_ALWAYS_FAILS | 
+<ArrayList<String> a = (ArrayList<String>) List.of("x"); HashSet<String> h = (HashSet<String>) new HashMap<String,Integer>().keySet();
+>import java.util.ArrayList;\nimport java.util.List;\nimport java.util.HashSet;\nimport java.util.HashMap;\n\nArrayList<String> a = new ArrayList<>(List.of("x")); HashSet<String> h = new HashSet<>(new HashMap<String,Integer>().keySet());
+# j054 |  |  | BOXED_IDENTITY
+<Integer a = 200; Integer b = 200; boolean same = a == b;
+>Integer a = 200; Integer b = 200; boolean same = a == b;
+?Integer a = 200; Integer b = 200; boolean same = java.util.Objects.equals(a, b);
+# j055 |  |  | INT_OVERFLOW
+<int a = 100000; int b = 100000; long c = (long) (a * b);
+>int a = 100000; int b = 100000; long c = (long) (a * b);
+?int a = 100000; int b = 100000; long c = (long) a * b;
+# j056 |  |  | NEGATIVE_INDEX
+<int[] xs = {1}; int last = xs[-1];
+>int[] xs = {1}; int last = xs[-1];
+# j057 |  |  | CAST_LOSES_VALUE CAST_LOSES_VALUE
+<int n = (int) 3000000000L; byte b = (byte) 200;
+>int n = (int) 3000000000L; byte b = (byte) 200;
+# j058 |  |  | CAST_WILL_FAIL
+<class Animal {} class Dog extends Animal { public static void main(String[] a) { Dog d = (Dog) new Animal(); } }
+>class Animal {} class Dog extends Animal { public static void main(String[] a) { Dog d = (Dog) new Animal(); } }
+# j059 |  |  | 
+<class Animal {} class Dog extends Animal { void f() { Animal a = new Dog(); Dog d = (Dog) a; } }
+>class Animal {} class Dog extends Animal { void f() { Animal a = new Dog(); Dog d = (Dog) a; } }
+# j060 |  |  | LOOP_PAST_END
+<String[] names = {"a"}; for (int i = 0; i <= names.length; i++) { if (i == 9) break; System.out.println(names[i]); }
+>String[] names = {"a"}; for (int i = 0; i <= names.length; i++) { if (i == 9) break; System.out.println(names[i]); }
+?String[] names = {"a"}; for (int i = 0; i < names.length; i++) { if (i == 9) break; System.out.println(names[i]); }
+# j061 |  |  | 
+<import java.util.*; class A { double avg(List<Integer> xs) { if (xs.isEmpty()) return 0; double t = 0; for (int x : xs) t += x; return t / xs.size(); } }
+>import java.util.*; class A { double avg(List<Integer> xs) { if (xs.isEmpty()) return 0; double t = 0; for (int x : xs) t += x; return t / xs.size(); } }
+# j062 | AMBIGUOUS | CONDITION NAME_FIXED | 
+<class A { boolean isAdmin(int level) { if (level) { return True; } return false; } }
+>class A { boolean isAdmin(int level) { if (level != 0) { return true; } return false; } }
+# j063 |  | CASE_FIXED CASE_FIXED | 
+<class A { void Run() { int Count = 0; count++; System.out.printLn(Count); } }
+>class A { void Run() { int Count = 0; Count++; System.out.println(Count); } }
+# j064 |  | NAME_FIXED NAME_FIXED NAME_FIXED CASE_FIXED | 
+<class A { private string name; public A(string name) { this.name = name; } public string getName() { return this.Name; } }
+>class A { private String name; public A(String name) { this.name = name; } public String getName() { return this.name; } }
+# j065 |  | SEMICOLON | 
+<class A { static int fact(int n) { return n <= 1 ? 1 : n * fact(n - 1) } }
+>class A { static int fact(int n) { return n <= 1 ? 1 : n * fact(n - 1); } }
+# j066 |  |  | 
+<class A { String f(Object o) { String s = (String) o; return s; } int g(Object o) { return (int) o; } }
+>class A { String f(Object o) { String s = (String) o; return s; } int g(Object o) { return (int) o; } }
+# j067 |  |  | REDUNDANT_CAST
+<import java.util.*; class A { List<String> f(Map<String, Integer> m) { return (List<String>) m.values().stream().map(v -> "" + v).toList(); } }
+>import java.util.*; class A { List<String> f(Map<String, Integer> m) { return (List<String>) m.values().stream().map(v -> "" + v).toList(); } }
+# j068 | UNCHECKED | NAME_FIXED NAME_FIXED TEMPLATE_STRING PYTHON_BLOCK PYTHON_BLOCK PYTHON_BLOCK SEMICOLONS WORD_OPERATOR WORD_OPERATOR WORD_OPERATOR NAME_FIXED | UNCHECKED UNCHECKED
+<if x > 3:\n    print("big")\nelif x is not None and not done:\n    print(f"{x:.2f} small")\nelse:\n    pass\n
+>if (x > 3) {\n    System.out.println("big");\n}\nelse if (x != null && !done) {\n    System.out.println((String.format("%.2f", x) + " small"));\n}\nelse {\n}\n
+# j069 | AMBIGUOUS | NAME_FIXED NAME_FIXED PYTHON_BLOCK PYTHON_EXCEPT PYTHON_BLOCK SEMICOLONS CAST_CALL DECLARED | UNCHECKED
+<try:\n    n = int(text)\nexcept ValueError as e:\n    print(e)\nfinally:\n    print("done")\n
+>try {\n    var n = (int) text;\n}\ncatch (IllegalArgumentException e) {\n    System.out.println(e);\n}\nfinally {\n    System.out.println("done");\n}\n
+# j070 | AMBIGUOUS | NAME_FIXED PYTHON_FOR SEMICOLONS | UNCHECKED
+<for i, name in enumerate(names):\n    print(i, name)\n
+>for (int i = 0; i < names.size(); i++) {\n    var name = names.get(i);\n    System.out.println("" + i + " " + name);\n}\n
+# j071 | AMBIGUOUS | BRACE_REMOVED | 
+<class A { void f() { for (int i = 0; i < 3; i++) { System.out.println(i); } } }}
+>class A { void f() { for (int i = 0; i < 3; i++) { System.out.println(i); } } }
+# j072 |  | SEMICOLON MISSING_CALL | 
+<class A { int f(String s) { return s.length } }
+>class A { int f(String s) { return s.length(); } }
+# v001 | REFUSED | FLOOR_DIVISION NO_FIX | 
+<def f(a: int, b: int = 2) -> int:\n    return a // b
+# v002 |  | FLOOR_DIVISION PYTHON_DEF SEMICOLONS TERNARY | 
+<def f(a: int, b: int) -> int:\n    return a // b if b > 0 else 0
+>static int f(int a, int b) {\n    return b > 0 ? Math.floorDiv(a, b) : 0;\n}
+# v003 | AMBIGUOUS | FLOOR_DIVISION PYTHON_DEF SEMICOLONS | 
+<def f(a: int, b: int) -> int:\n    return a // the first one
+>static int f(int a, int b) {\n    return a; // the first one\n}
