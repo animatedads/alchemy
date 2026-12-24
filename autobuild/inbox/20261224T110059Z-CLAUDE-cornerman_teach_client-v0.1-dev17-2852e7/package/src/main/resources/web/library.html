@@ -1,0 +1,86 @@
+<!DOCTYPE html>
+<!-- Cornerman Teach: offline Library page. Architecture: Tom Dyer. Coding: Claude (Opus 5.5), 19-21 Dec 2026; the look of the desktop app: Claude (Opus 5.6), 24 Dec 2026. -->
+<html lang="en" class="follows-scheme">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="cornerman-teach-page" content="library">
+<title>Library - Cornerman Teach</title>
+<link rel="stylesheet" href="/cm.css">
+<link rel="stylesheet" href="/library.css">
+</head>
+<body>
+<aside class="lib dark rail-dark">
+  <div class="brand"><svg class="mark" viewBox="0 0 24 24" aria-hidden="true"><path class="rope" d="M5 6l18-4M5 12l18-4M5 18l18-4"/><rect class="post" x="2" y="1" width="5" height="22"/></svg><div class="name"><b>Cornerman Teach</b><span>Library</span></div></div>
+  <nav id="list" class="list" aria-label="Lessons">
+    <div class="listhead"><h2><button id="home" type="button" class="home">Lessons</button></h2><span id="count" class="note"></span></div>
+    <table><tbody id="rows"></tbody></table>
+    <div id="none" class="empty" hidden><p>None yet</p></div>
+    <details id="learned" class="learned" hidden><summary>Words Teach has learned <span id="learnedcount" class="note"></span></summary>
+      <p class="note">From your corrections of spoken notes. They are offered, never applied by themselves, and stay on this computer.</p>
+      <ul id="learnedlist"></ul>
+      <button id="forgetall" type="button" class="quiet">Forget all</button>
+    </details>
+    <details id="connect" class="learned" hidden><summary>Connect an agent</summary>
+      <p class="note">An MCP agent on this computer can read the lessons you approved. Work lessons wait until Cornerman seals them. The agent cannot change a lesson. For Claude Code, run this once in a terminal:</p>
+      <pre id="concmd"></pre>
+      <p class="note">For another agent, add this to its MCP settings:</p>
+      <pre id="conjson"></pre>
+      <p class="note">If you move or delete this app's folder, connect the agent again.</p>
+    </details>
+  </nav>
+  <div class="foot">
+    <span id="status" class="conn" role="status">Connecting</span>
+    <span id="queued" class="note"></span>
+    <button id="sync" type="button" title="Sends approved lessons to Cornerman when this device is paired">Sync now</button>
+    <span id="device" class="note mono"></span>
+  </div>
+</aside>
+<main>
+  <div class="scroll">
+    <section id="pick" class="sheet pick" aria-label="What needs you"></section>
+    <section id="detail" class="sheet detail" hidden aria-label="Lesson">
+      <button id="back" type="button" class="quiet back">Back to lessons</button>
+      <input id="title" class="titlefield" aria-label="Title" placeholder="Name this lesson" autocomplete="off">
+      <p id="dstate" class="dstate"></p>
+      <div class="meta card">
+        <div class="what"><label class="field" for="what">What this does</label>
+          <input id="what" placeholder="One line the agent reads back to you for a yes" autocomplete="off"></div>
+        <div><label class="field" for="profile">Profile</label>
+          <select id="profile"><option value="personal">Personal</option><option value="work">Work</option></select></div>
+        <button id="savemeta" type="button">Save changes</button>
+      </div>
+      <div id="keepout" class="keepoutbox" role="alert" hidden><p id="keepouttext"></p>
+        <button id="keepoutfix" type="button">Take them out</button></div>
+      <div id="report" class="keepoutbox report" hidden><p id="reporttext"></p>
+        <button id="reportok" type="button">The lesson is right</button></div>
+      <div class="sechead"><h2>Steps</h2></div><p class="note legend">
+        <span class="k c-CONSTANT">Constant</span> used as taught
+        <span class="k c-PROFILE">Profile</span> from your profile
+        <span class="k c-ASK">Ask</span> the agent asks you
+        <span class="k c-CONFIRM">Confirm</span> needs your yes
+        <span class="k c-NEVER">Never</span> never filled in</p>
+      <ol id="steps" class="steps card"></ol>
+      <div id="narrationblock"><h2>Notes</h2><ul id="narration" class="narration card"></ul></div>
+      <section id="exportbox" class="exportbox" hidden aria-label="Export">
+        <div class="sechead"><h2>Export for local agents</h2><span><button id="copyexport" type="button" class="quiet">Copy</button><button id="closeexport" type="button" class="quiet">Close</button></span></div>
+        <pre id="exportpre"></pre>
+      </section>
+    </section>
+  </div>
+  <div class="actions">
+    <p id="out" class="msg" role="status" aria-live="polite"></p>
+    <span class="grow"></span>
+    <div id="lessonacts" class="lessonacts" hidden>
+      <span id="delconfirm" class="delconfirm" hidden>Delete this lesson and every version of it from this computer?
+        <button id="delyes" type="button" class="danger">Delete</button><button id="delno" type="button">Keep it</button></span>
+      <button id="delete" type="button" class="quiet">Delete</button>
+      <button id="export" type="button">Export for local agents</button>
+      <button id="rebase" type="button" hidden>Keep mine, on top of Cornerman's</button>
+      <button id="approve" type="button" class="primary">Approve on this device</button>
+    </div>
+  </div>
+</main>
+<script src="/library.js"></script>
+</body>
+</html>
