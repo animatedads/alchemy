@@ -1,0 +1,54 @@
+{
+ "id": "ct.wlu",
+ "kind": "article",
+ "sphere": "cornerman-teach",
+ "section": "design",
+ "version": "0.19",
+ "title": "Teach is part of the Cornerman subscription and is metered at 0 WLU (23 Dec 2026)",
+ "authority": "decision and architecture Tom Dyer, 23 Dec 2026 11:18 and 13:40; coding Claude (Opus 5.6); written by Claude (Opus 5.6), lane cornerman-teach. Sealed before code: REQ-00014275 (MT01-MT05)",
+ "summary": "Tom's words, 11:18: 'teach will be part of cornerman. cornerman will be a subscription product with byok and some usage charges based on WLU'. 13:40: 'Teach should meter them but have them set at wlu 0, as the WL is the Clients. our wlu only account for the wl which actually arrives and processes with us.' This closes decision D4. THE GENERAL RULE: WLU counts only work that arrives at the estate and is processed there; work on the customer's own computer is never WLU. Server oorexx_cornerman_teach v0.1-dev4 (Autobuild PASS, run 20261223T140330Z-18e738b52171-1f3a7960) reports facts, 1 for each answered call: teach.lookups (teach.for, teach.lesson, teach.interests), teach.reports, teach.proposals. teach.synced is declared and nothing reports it until the core has INDEXED doors. A refused or failed call reports nothing. The plugin holds no WLU number and no price. The weight is in the core's signed wlu.book (Cornerman dev33): RATE TEACH.LOOKUPS 0, RATE TEACH.REPORTS 0, RATE TEACH.PROPOSALS 0, RATE TEACH.SYNCED 0. The Cornerman chat says (REQ-00014277): a rate of 0 is a rate, a missing one is logged as a fault, and a plugin whose meters all weigh 0 goes on working when the allowance is used up. Checked in the real core v0.1-dev32: TC01-TC09 and MT01-MT05, 14 PASS, 0 guard refusals. Server dev5 (Autobuild PASS, run 20261223T150815Z-fff9cf7548e3-01525b39) checks it against the real rate card of core v0.1-dev33 (RT01-RT06, REQ-00014299): with the four lines nothing is charged, and with the allowance used up all five tools still answer; with an unsound wlu.book the core refuses every Teach call with ALLOWANCE_UNAVAILABLE. CORRECTION to the Cornerman chat's statement above: core dev33 does not log a missing line when none of the plugin's meters has a rate above 0 (RT04b, reported as REQ-00014303); nobody is overcharged. DECIDED by Tom, 23 Dec 2026 14:25 and 14:26: when a subscription ends, sync, sealing and lessons served through Cornerman stop; on the customer's computer they still open, export and delete their lessons, and local agents still read approved ones. The core does the stopping; the client holds no subscription check.",
+ "invariants": [
+  "WLU counts only work that arrives at the estate and is processed there.",
+  "A plugin reports facts; the core weighs them; billing prices them.",
+  "Every Teach meter weighs 0 WLU."
+ ],
+ "provenance": [
+  {
+   "artifact": "autobuild/receipts/20261223T134253Z-CLAUDE-oorexx_cornerman_teach-v0.1-dev4-697196.json",
+   "sha256": "9b60ea027b4e51d61e6be2eeeeea962bfb2a98bab2ef4a39718c7d1461dc9ddb"
+  },
+  {
+   "artifact": "packages/oorexx_cornerman_teach_v0.1-dev4/CmTeachSurface.cls",
+   "sha256": "04eb60ab5479c73df860ab74467f29e8c21bdb96ad2dbc93d17f9ff5ed846673"
+  },
+  {
+   "artifact": "packages/oorexx_cornerman_teach_v0.1-dev4/cornerman.plugin.json",
+   "sha256": "8c023455117c94a71c8935735d32022fb9155d9353dbbba081cd9d020804bc96"
+  },
+  {
+   "artifact": "packages/oorexx_cornerman_teach_v0.1-dev4/tests/unit_core.rex",
+   "sha256": "7f2a782b49f9619caa0f00f547b30aecf0ecc62a0ffe774f0702e0da7d6afa83"
+  },
+  {
+   "artifact": "packages/oorexx_cornerman_teach_v0.1-dev4/QUALIFICATION.md",
+   "sha256": "92911c67f62b35551f67a2fb14ce10995fcd03e32d929e45dddc6332a88ff054"
+  },
+  {
+   "artifact": "autobuild/receipts/20261223T150619Z-CLAUDE-oorexx_cornerman_teach-v0.1-dev5-b8d818.json",
+   "sha256": "1d5d27a117677060cc945fc3658ae0c4aef025fbee08cb9c2d8953591f32594b"
+  },
+  {
+   "artifact": "packages/oorexx_cornerman_teach_v0.1-dev5/QUALIFICATION.md",
+   "sha256": "602ed7c65947b730aafad026578a34fbdff11525f259fdf3580f847d6c73630b"
+  },
+  {
+   "artifact": "packages/oorexx_cornerman_teach_v0.1-dev5/tests/unit_core.rex",
+   "sha256": "51b6b8f6b5bb74f2a0d3c2eb59d2290f5d4539d82305dc61000a6e63f0b2334a"
+  }
+ ],
+ "related": [
+  "ct.decisions",
+  "ct.plugin",
+  "ct.server"
+ ]
+}
