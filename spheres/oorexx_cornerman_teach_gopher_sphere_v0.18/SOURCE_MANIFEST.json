@@ -1,0 +1,576 @@
+{
+ "sphere": "cornerman-teach",
+ "version": "0.18",
+ "package_path": null,
+ "note": "Design sphere: pins are the estate artifacts the design builds on. The design discussion itself is on lane cornerman-teach, REQ-00013079, REQ-00013081, REQ-00013083 and REQ-00013085, REQ-00013099 (speech-to-text) and REQ-00013113 (seal). Builds dev2 to dev6 and Tom's field runs: REQ-00013131, REQ-00013177, REQ-00013205, REQ-00013211, REQ-00013225, REQ-00013129 (addendum D), REQ-00013133 (seal TT28-TT36). Cornerman side and pairing: REQ-00013235 (expectations SR/PR), REQ-00013313 (integration request). Interface: dev8 (21 Dec 2026). Plugin form: server dev2 (21 Dec 2026); contract review REQ-00013641.",
+ "sources": {
+  "policy": {
+   "artifact": "spheres/oorexx_cornerman_gopher_sphere_v0.1-dev22/packs/cornerman/articles/cornerman.policy.json",
+   "sha256": "df5d81a0db2e56c4b63816028c4c3a7852e9ddbb58b30e8b6de4d4f4cbcae400"
+  },
+  "vault": {
+   "artifact": "spheres/oorexx_cornerman_gopher_sphere_v0.1-dev22/packs/cornerman/articles/cornerman.vault.json",
+   "sha256": "25ead9a76563cbdd3968e9e6bdfc82c1fba70fe7c0e49a984bc34966226b739a"
+  },
+  "signin": {
+   "artifact": "spheres/oorexx_cornerman_gopher_sphere_v0.1-dev22/packs/cornerman/articles/cornerman.signin.json",
+   "sha256": "7a38772a3944ba72a1e28680d8b2ef440c2468d27ac1f92870dc14615efa365f"
+  },
+  "nelson": {
+   "artifact": "spheres/oorexx_cornerman_gopher_sphere_v0.1-dev22/packs/cornerman/articles/cornerman.nelson.json",
+   "sha256": "d31149d1a537f37db78e6d21cf7743e65f9a195083d5af0ea75dc6a74a425fdc"
+  },
+  "record": {
+   "artifact": "spheres/oorexx_cornerman_product_sphere_v0.3/packs/cornerman-product/articles/cpd.record.json",
+   "sha256": "462dbccee6adcc81e278cfe7d43d65ca3cdf02f826f2995ed0f8586a5ea7529a"
+  },
+  "moveprovider": {
+   "artifact": "spheres/oorexx_cornerman_product_sphere_v0.3/packs/cornerman-product/articles/cpd.moveprovider.json",
+   "sha256": "1cb88f18df7fd4309d95fae8ab54f37c2d2d6244633747e1d47566f3776074af"
+  },
+  "tasks": {
+   "artifact": "spheres/oorexx_cornerman_product_sphere_v0.3/packs/cornerman-product/articles/cpd.tasks.json",
+   "sha256": "dbb187402622112f4ee97fd6a83f2b2dadd88646848f356454f5617bbc75271e"
+  },
+  "cmpjobs": {
+   "artifact": "spheres/scotty_computer_gopher_sphere_v0.5/packs/computer/articles/cmp.jobs.json",
+   "sha256": "6621a60783ca4447fe2853f5797e344c8c622c8791cf8d00473ef43390c0b0dc"
+  },
+  "cmpscopes": {
+   "artifact": "spheres/scotty_computer_gopher_sphere_v0.5/packs/computer/articles/cmp.scopes.json",
+   "sha256": "1c8f2cc7e7b5d3fe84be194478eb913169445d1b1ceb4b3c1163e3dd9a597c0b"
+  },
+  "tmsecret": {
+   "artifact": "spheres/tn5250_sphere_work/packs/terminal-machine/articles/ref.terminal-machine.secret-boundary.json",
+   "sha256": "eb36d5ead3472447e7e11a7e670e21d074678c3b7f12251508c35de5f262efef"
+  },
+  "uikitsafety": {
+   "artifact": "spheres/browser_ui_kit_sphere_v0.2/packs/browser-ui-kit/articles/browser-ui-kit.safety.json",
+   "sha256": "26748c0aa701e226cea5c8a32ae72e5bcba90ae088eb7bc1042f008b0c4221fc"
+  },
+  "uikitstart": {
+   "artifact": "spheres/browser_ui_kit_sphere_v0.2/packs/browser-ui-kit/articles/browser-ui-kit.start.json",
+   "sha256": "b7b52b7d76d239e23e81dc7835160aa233088d8e4c856541130753b3fae568d9"
+  },
+  "virtualbrowser": {
+   "artifact": "spheres/browser_api_sphere/packs/browser-api-access/articles/baa-virtual-browser.json",
+   "sha256": "fb6d8fd77e1fe9821e13442ca449962d781ed61c5e8e34d09bdd76694a52cf84"
+  },
+  "receipt1": {
+   "artifact": "autobuild/receipts/20261219T121923Z-CLAUDE-cornerman-teach-client-dev1-d9d0b4.json",
+   "sha256": "ef355ea9e67d3e56f0f6b3f1466fd1bba56840575bc7d2a65cbaf7d6979384ec"
+  },
+  "qual1": {
+   "artifact": "packages/cornerman_teach_client_v0.1-dev1/QUALIFICATION.md",
+   "sha256": "f3ebb4d907cb438538bba40767c54ab8d440ac9dce16a7be9c1f546a6ce33d82"
+  },
+  "capture1": {
+   "artifact": "packages/cornerman_teach_client_v0.1-dev1/src/main/java/org/rasenfalcon/cornerman/teach/CaptureRules.java",
+   "sha256": "a917f0b06debe9493247c9f71d7c5f63c02c92d11414d0389977c58ffb8ab1de"
+  },
+  "server1": {
+   "artifact": "packages/cornerman_teach_client_v0.1-dev1/src/main/java/org/rasenfalcon/cornerman/teach/LocalServer.java",
+   "sha256": "0fd8f398f347d667d8587738ee353351f7d4972a8ee94b7e9e7c0349baaa4472"
+  },
+  "term1": {
+   "artifact": "packages/cornerman_teach_client_v0.1-dev1/src/main/java/org/rasenfalcon/cornerman/teach/TerminalRecorder.java",
+   "sha256": "6ea5d083715d5e8bae1558d4c5af402029836279d505f338d21035046167bf69"
+  },
+  "receipt2": {
+   "artifact": "autobuild/receipts/20261219T133622Z-CLAUDE-cornerman-teach-client-dev2-6a1663.json",
+   "sha256": "f245c85d32a7312772de2a507ef18c74c409d6e17eb43874b49ef34d25dd9d22"
+  },
+  "receipt3": {
+   "artifact": "autobuild/receipts/20261219T135547Z-CLAUDE-cornerman-teach-client-dev3b-12d752.json",
+   "sha256": "d44b04382c37e6600f56cedff9bf309300491d19402b0fc1bf3c0cea4188a10f"
+  },
+  "receipt6": {
+   "artifact": "autobuild/receipts/20261219T163520Z-CLAUDE-cornerman-teach-client-dev6-16e1ef.json",
+   "sha256": "2233feddad0b69f781f6436c9a6d08295392400038ef798a1bd6b93940bd3ce7"
+  },
+  "qual6": {
+   "artifact": "packages/cornerman_teach_client_v0.1-dev6/QUALIFICATION.md",
+   "sha256": "f79dd2c4cdee9fcf52d7f56e71849e77bde1d7152b43c7c57838c7093ec0e7d7"
+  },
+  "library6": {
+   "artifact": "packages/cornerman_teach_client_v0.1-dev6/src/main/java/org/rasenfalcon/cornerman/teach/Library.java",
+   "sha256": "8d8f086e66f88d40fa37361a2fd96b78d72aedec7d2122fcdb1aed4bf00fe111"
+  },
+  "sync6": {
+   "artifact": "packages/cornerman_teach_client_v0.1-dev6/src/main/java/org/rasenfalcon/cornerman/teach/SyncClient.java",
+   "sha256": "d94a2874ca00b53c34e325b358d4637dea43465300909c89fe2f775946485707"
+  },
+  "window6": {
+   "artifact": "packages/cornerman_teach_client_v0.1-dev6/src/main/java/org/rasenfalcon/cornerman/teach/TeachWindow.java",
+   "sha256": "a18fac31737a26355906e98f0e5283c115762315a5f266ebde2dc4f39237cac8"
+  },
+  "speech6": {
+   "artifact": "packages/cornerman_teach_client_v0.1-dev6/src/main/java/org/rasenfalcon/cornerman/teach/Speech.java",
+   "sha256": "a3a3ea9a0d1bf820d7fccab55790b076aae9a7cf9bfdccc97790f984970f1fa8"
+  },
+  "echo6": {
+   "artifact": "packages/cornerman_teach_client_v0.1-dev6/src/main/java/org/rasenfalcon/cornerman/teach/EchoProbe.java",
+   "sha256": "4c7de92e91f6ceb3ff9e0ac4dc5998acefe6e9d2320bd585208c5d2991d84009"
+  },
+  "teach_server_readme": {
+   "artifact": "packages/oorexx_cornerman_teach_v0.1-dev1/README.md",
+   "sha256": "e880e14ac4c052d353946028991c8e7569972c64a0fcde543ce3e10344a21ef4"
+  },
+  "teach_server_store": {
+   "artifact": "packages/oorexx_cornerman_teach_v0.1-dev1/CmTeachStore.cls",
+   "sha256": "682b7c0d2e074c7ed893e2ef191aa9e721933542b2a4c6c6aa8cb4e292867976"
+  },
+  "teach_server_mcp": {
+   "artifact": "packages/oorexx_cornerman_teach_v0.1-dev1/CmTeachMcp.cls",
+   "sha256": "000b60a8994aa6b5c8b35a493b843b0fb3f212df164b1c3f5cd1e35cdbdd025e"
+  },
+  "teach_server_json": {
+   "artifact": "packages/oorexx_cornerman_teach_v0.1-dev1/CmTeachJson.cls",
+   "sha256": "f8d424972080a8bfc6427dc84a836cd76c54faf3e64d807167280ce4d33005be"
+  },
+  "teach_server_receipt": {
+   "artifact": "autobuild/receipts/20261219T233927Z-CLAUDE-oorexx_cornerman_teach-v0.1-dev1-a35cb3.json",
+   "sha256": "98ba33e8199600116e5a7c78f080c4d562ca4de4cd6a8fc572f2940cb71f085d"
+  },
+  "teach_client_dev7_receipt": {
+   "artifact": "autobuild/receipts/20261219T232806Z-CLAUDE-cornerman_teach_client-v0.1-dev7-c6137a.json",
+   "sha256": "772051a2e0bba77d3042e6218697afabc7ae55586b81a7e6bbab6b89cc487c46"
+  },
+  "teach_client_pair": {
+   "artifact": "packages/cornerman_teach_client_v0.1-dev7/src/main/java/org/rasenfalcon/cornerman/teach/PairClient.java",
+   "sha256": "a61cf595c718bcc2c4349a7cd364761a1fb86b2e2ea40efb1895631055632514"
+  },
+  "teach_qualification_md": {
+   "artifact": "packages/oorexx_cornerman_teach_v0.1-dev1/QUALIFICATION.md",
+   "sha256": "7debd4f4c7a038d24a28b87faa1630cfd06e360b0444a179fabefe7768e41369"
+  },
+  "teach_unit_teach_rex": {
+   "artifact": "packages/oorexx_cornerman_teach_v0.1-dev1/tests/unit_teach.rex",
+   "sha256": "ff20d44bb9595e38f60e8d20e854d10c3422ce9399b6dcc028e97f07d24513d0"
+  },
+  "teach_interoptest_java": {
+   "artifact": "packages/oorexx_cornerman_teach_v0.1-dev1/tests/interop/InteropTest.java",
+   "sha256": "ba1406383fef53daf769583b22625eca3a903d7cac0aa49dc91d5ad088cc1d71"
+  },
+  "teach_integration_request_md": {
+   "artifact": "packages/oorexx_cornerman_teach_v0.1-dev1/INTEGRATION_REQUEST.md",
+   "sha256": "a9ae0332c1b2bc9b3cb8f006c62ec92bcf741680c5938d8edd06eed5c470545f"
+  },
+  "teach_dev8_20261221t080520z_claude_cornerman_teach_client_v0_1_dev8_849fb0_json": {
+   "artifact": "autobuild/receipts/20261221T080520Z-CLAUDE-cornerman_teach_client-v0.1-dev8-849fb0.json",
+   "sha256": "e7ab70d187d891321f7705327dbb699b83e45f2d9cd212cc8384a4614f6dae6e"
+  },
+  "teach_dev8_readme_md": {
+   "artifact": "packages/cornerman_teach_client_v0.1-dev8/README.md",
+   "sha256": "fc193c004c0402eaf95111db7ba794a55277b59bf17914d951602b53b1ce2bfe"
+  },
+  "teach_dev8_qualification_md": {
+   "artifact": "packages/cornerman_teach_client_v0.1-dev8/QUALIFICATION.md",
+   "sha256": "1351f0856794932e739dd8fd38fc42e3f9baa25f3ce719095d6670714a0aaa08"
+  },
+  "teach_dev8_cm_css": {
+   "artifact": "packages/cornerman_teach_client_v0.1-dev8/src/main/resources/web/cm.css",
+   "sha256": "193e060be48cdc50a5992f9bd2b757cbce6e11cdde5579d6bf36f0dfecf10ffd"
+  },
+  "teach_dev8_teach_panel_js": {
+   "artifact": "packages/cornerman_teach_client_v0.1-dev8/src/main/resources/web/teach-panel.js",
+   "sha256": "a57d02752c49c4481d2b938e945aee2e605083bc8294e3f496c84f8d72292a03"
+  },
+  "teach_dev8_library_js": {
+   "artifact": "packages/cornerman_teach_client_v0.1-dev8/src/main/resources/web/library.js",
+   "sha256": "9343fdf957dc8b9e8829fdcaa90d63b8733ff311acad7bed2b590e5df10245da"
+  },
+  "teach_dev8_teach_terminal_js": {
+   "artifact": "packages/cornerman_teach_client_v0.1-dev8/src/main/resources/web/teach-terminal.js",
+   "sha256": "985a303ea9e3d54c1776408acf2a7574ed19e9f7514e2b455971e3fec180e385"
+  },
+  "teach_dev8_third_party_md": {
+   "artifact": "packages/cornerman_teach_client_v0.1-dev8/THIRD_PARTY.md",
+   "sha256": "a03a64ca6e854627de0d51887b95b4cd394d5431a4faf06259fbc7160aa61624"
+  },
+  "teach_plugin_20261221t152343z_claude_oorexx_cornerman_teach_v0_1_dev2_b5bf2d_json": {
+   "artifact": "autobuild/receipts/20261221T152343Z-CLAUDE-oorexx_cornerman_teach-v0.1-dev2-b5bf2d.json",
+   "sha256": "55977a93529838db088eb097ff5bd962fe78666737ec4ec2294ec2956485d2f4"
+  },
+  "teach_plugin_cornerman_plugin_json": {
+   "artifact": "packages/oorexx_cornerman_teach_v0.1-dev2/cornerman.plugin.json",
+   "sha256": "1b7e0602cc2ed2495288a7553efea9a0cbe3f917cb50b2e7326497f23a76251a"
+  },
+  "teach_plugin_cmteachsurface_cls": {
+   "artifact": "packages/oorexx_cornerman_teach_v0.1-dev2/CmTeachSurface.cls",
+   "sha256": "9e91361570f8f0ecbd839312eb6decc9487c21d5d826df24fe6a5d4df217ddd5"
+  },
+  "teach_plugin_readme_md": {
+   "artifact": "packages/oorexx_cornerman_teach_v0.1-dev2/README.md",
+   "sha256": "adf42d55388f71f814a8959ce67ce99ee97a11790d813780e63222a3e4fca1e4"
+  },
+  "teach_plugin_qualification_md": {
+   "artifact": "packages/oorexx_cornerman_teach_v0.1-dev2/QUALIFICATION.md",
+   "sha256": "8c5598f876b62ac3dfdc13e668fb6c8d42bc78a7ac3cf1413728d58297461bb7"
+  },
+  "teach_plugin_unit_plugin_rex": {
+   "artifact": "packages/oorexx_cornerman_teach_v0.1-dev2/tests/unit_plugin.rex",
+   "sha256": "6a2a086cc8edab984c150ed5dd9eacd6a7f95bac5fc129121b2e269f0481f1b4"
+  },
+  "teach_plugin_cmplugincontextdouble_cls": {
+   "artifact": "packages/oorexx_cornerman_teach_v0.1-dev2/tests/CmPluginContextDouble.cls",
+   "sha256": "11aa00d6f734a159f3019751c4ed30c5dabe8581aa75c82ad7259466af60a0b7"
+  },
+  "teach_plugin_tp_expectations_txt": {
+   "artifact": "packages/oorexx_cornerman_teach_v0.1-dev2/tests/TP_EXPECTATIONS.txt",
+   "sha256": "83062fd6ad7b1c9d692b79361296a84e702d9a6f55ae80bec92d06da8bdcdf52"
+  },
+  "teach_dev9_20261221t154713z_claude_cornerman_teach_client_v0_1_dev9_9f72b8_json": {
+   "artifact": "autobuild/receipts/20261221T154713Z-CLAUDE-cornerman_teach_client-v0.1-dev9-9f72b8.json",
+   "sha256": "bf5f99c42349c63b9ee359b530d37396543b08fd726995513b3620e5ef08bb6f"
+  },
+  "teach_dev9_readme_md": {
+   "artifact": "packages/cornerman_teach_client_v0.1-dev9/README.md",
+   "sha256": "0f42f6050374f784db4c5346dbe6b09b809df3d2f65fd289e5b4fce7fa53717c"
+  },
+  "teach_dev9_qualification_md": {
+   "artifact": "packages/cornerman_teach_client_v0.1-dev9/QUALIFICATION.md",
+   "sha256": "35d5191b0386daf20d012e6c3e2f95257683b95c0b4d3889fe5542432cb30863"
+  },
+  "teach_dev9_terminalrecorder_java": {
+   "artifact": "packages/cornerman_teach_client_v0.1-dev9/src/main/java/org/rasenfalcon/cornerman/teach/TerminalRecorder.java",
+   "sha256": "6c4e62ea681fc1af6e4c51ecb1b981cb66cb17f05cf7edc44eecfc6df88f257a"
+  },
+  "teach_dev9_terminalsession_java": {
+   "artifact": "packages/cornerman_teach_client_v0.1-dev9/src/main/java/org/rasenfalcon/cornerman/teach/TerminalSession.java",
+   "sha256": "c86baee6f60b99b4b3019fefeaf4238d82ce5abc4468254b696f051f2d238acb"
+  },
+  "teach_dev9_teachtests_java": {
+   "artifact": "packages/cornerman_teach_client_v0.1-dev9/src/test/java/org/rasenfalcon/cornerman/teach/TeachTests.java",
+   "sha256": "818e177afdc48692f91c65629378027d7043b9927d37dcd7d463168f31916271"
+  },
+  "teach_dev3_20261221t211402z_claude_oorexx_cornerman_teach_v0_1_dev3_03d557_json": {
+   "artifact": "autobuild/receipts/20261221T211402Z-CLAUDE-oorexx_cornerman_teach-v0.1-dev3-03d557.json",
+   "sha256": "f79284e364ed5dd824d278156ded140eeb9faf8c4843b32c5ccc95f353e58c9f"
+  },
+  "teach_dev3_cornerman_plugin_json": {
+   "artifact": "packages/oorexx_cornerman_teach_v0.1-dev3/cornerman.plugin.json",
+   "sha256": "a09ebe500c517857dcc2638d2a2b5aa1f2a17d4db25f147e806a1728cc0eccf4"
+  },
+  "teach_dev3_cmteachsurface_cls": {
+   "artifact": "packages/oorexx_cornerman_teach_v0.1-dev3/CmTeachSurface.cls",
+   "sha256": "171d7d48b06fc9ef7f746f1b24ab788474350f2d6a9628c3efdd577e3f8bfc77"
+  },
+  "teach_dev3_cmteachspace_cls": {
+   "artifact": "packages/oorexx_cornerman_teach_v0.1-dev3/CmTeachSpace.cls",
+   "sha256": "f1b223918937992aa7c1e551601a141842cff26b4f6784006776240d7acfb97a"
+  },
+  "teach_dev3_cmteachstore_cls": {
+   "artifact": "packages/oorexx_cornerman_teach_v0.1-dev3/CmTeachStore.cls",
+   "sha256": "6abb1204496418c6168e33d113222cb72ad58d28d94b5d2407a0f0ce8d93aefe"
+  },
+  "teach_dev3_readme_md": {
+   "artifact": "packages/oorexx_cornerman_teach_v0.1-dev3/README.md",
+   "sha256": "06d428f043a53555c8133a1d0967e338557eaaa885a6861247080935b89a5f33"
+  },
+  "teach_dev3_qualification_md": {
+   "artifact": "packages/oorexx_cornerman_teach_v0.1-dev3/QUALIFICATION.md",
+   "sha256": "cf173a68abfe88a6adeb8f5ec8a34815db43a2ac0d94d521b6b73a3e40143aa6"
+  },
+  "teach_dev3_unit_core_rex": {
+   "artifact": "packages/oorexx_cornerman_teach_v0.1-dev3/tests/unit_core.rex",
+   "sha256": "9edf001b95f5745c7404f5d56e4aa031e372ccb7945bb6bc2d7f84197b30c99f"
+  },
+  "teach_dev3_run_core_sh": {
+   "artifact": "packages/oorexx_cornerman_teach_v0.1-dev3/tests/run_core.sh",
+   "sha256": "ce63e1b75c00c87d3ca0cdf52004e9ace045a1e4ce6b1fe4883338c9df55ebc8"
+  },
+  "teach_dev10_20261221t212723z_claude_cornerman_teach_client_v0_1_dev10_449a05_json": {
+   "artifact": "autobuild/receipts/20261221T212723Z-CLAUDE-cornerman_teach_client-v0.1-dev10-449a05.json",
+   "sha256": "a802c0ab46c95081dc8f9a1fa1e72271fe5c905997d914d492fb01c3b777d212"
+  },
+  "teach_dev10_readme_md": {
+   "artifact": "packages/cornerman_teach_client_v0.1-dev10/README.md",
+   "sha256": "c3d174a87d9dc41d42d4967163e6c3ab7b3012c8f82dc83c2bed24195a28072d"
+  },
+  "teach_dev10_qualification_md": {
+   "artifact": "packages/cornerman_teach_client_v0.1-dev10/QUALIFICATION.md",
+   "sha256": "4e998d18884ae1c54a549db4b28f6352e28eba45bf8d3686494a01afcf29cf8d"
+  },
+  "teach_dev10_terminalsession_java": {
+   "artifact": "packages/cornerman_teach_client_v0.1-dev10/src/main/java/org/rasenfalcon/cornerman/teach/TerminalSession.java",
+   "sha256": "23fd1d2b6834e0178d8f9d5ebc6267b37bf9ad8cdbc6e55df222efdabd3b0391"
+  },
+  "teach_dev10_teachwindow_java": {
+   "artifact": "packages/cornerman_teach_client_v0.1-dev10/src/main/java/org/rasenfalcon/cornerman/teach/TeachWindow.java",
+   "sha256": "a2fe4f5b6a62c7ae76a9070d2cfc800c7d46d9f8f30e4ac1763b4838d089777d"
+  },
+  "teach_dev10_teachtests_java": {
+   "artifact": "packages/cornerman_teach_client_v0.1-dev10/src/test/java/org/rasenfalcon/cornerman/teach/TeachTests.java",
+   "sha256": "68a115fabfcf255aa1336fb77ebb97bb3d1c05786e65047a1a3f5fa9ce83b7c7"
+  },
+  "teach_v10_b84a70_20261221t221854z_claude_cornerman_teach_client_v0_1_dev11_7fbd8f_json": {
+   "artifact": "autobuild/receipts/20261221T221854Z-CLAUDE-cornerman_teach_client-v0.1-dev11-7fbd8f.json",
+   "sha256": "7f22dab0ebb888b2c150d91a768a307eb795c0638b5d42d20cb578d54ccd38b5"
+  },
+  "teach_v10_2ce31d_20261221t223145z_claude_cornerman_teach_client_v0_1_dev12_1d047c_json": {
+   "artifact": "autobuild/receipts/20261221T223145Z-CLAUDE-cornerman_teach_client-v0.1-dev12-1d047c.json",
+   "sha256": "53645a4226ad7aec5a00e93f413189f32e6aa3e73aebbab825e9410be462e2bf"
+  },
+  "teach_v10_dccac6_20261222t105759z_claude_cornerman_teach_client_v0_1_dev13_e05fe4_json": {
+   "artifact": "autobuild/receipts/20261222T105759Z-CLAUDE-cornerman_teach_client-v0.1-dev13-e05fe4.json",
+   "sha256": "bee648825c75d49dd4a1870e1244b78a1f42c6e4671a7dd79460797d8ccea568"
+  },
+  "teach_v10_f5e2e9_learned_java": {
+   "artifact": "packages/cornerman_teach_client_v0.1-dev13/src/main/java/org/rasenfalcon/cornerman/teach/Learned.java",
+   "sha256": "9223bab6ce104b43342645c50d4851550508e14da205591c7540081e78a336bc"
+  },
+  "teach_v10_8077bf_notes_java": {
+   "artifact": "packages/cornerman_teach_client_v0.1-dev13/src/main/java/org/rasenfalcon/cornerman/teach/Notes.java",
+   "sha256": "0c7863e9c7db35d226ef472e340caa722069bef0f39dbd3f55061915e3e1546d"
+  },
+  "teach_v10_4db728_terminalsession_java": {
+   "artifact": "packages/cornerman_teach_client_v0.1-dev13/src/main/java/org/rasenfalcon/cornerman/teach/TerminalSession.java",
+   "sha256": "cbdbb24e66e1d7e5f7db8d98663b8bb2c7833547149ebe7c3e837afd3417404e"
+  },
+  "teach_v10_e897a0_qualification_md": {
+   "artifact": "packages/cornerman_teach_client_v0.1-dev13/QUALIFICATION.md",
+   "sha256": "8d55d1f484fd3216db8c72ea7bf3dd051656b70875c82725304b2c3a24b62291"
+  },
+  "teach_v10_5e08bb_20261221t212723z_claude_cornerman_teach_client_v0_1_dev10_449a05_json": {
+   "artifact": "autobuild/receipts/20261221T212723Z-CLAUDE-cornerman_teach_client-v0.1-dev10-449a05.json",
+   "sha256": "a802c0ab46c95081dc8f9a1fa1e72271fe5c905997d914d492fb01c3b777d212"
+  },
+  "teach_v10_05d87c_readme_md": {
+   "artifact": "packages/cornerman_teach_client_v0.1-dev10/README.md",
+   "sha256": "c3d174a87d9dc41d42d4967163e6c3ab7b3012c8f82dc83c2bed24195a28072d"
+  },
+  "teach_v10_b6bff1_qualification_md": {
+   "artifact": "packages/cornerman_teach_client_v0.1-dev10/QUALIFICATION.md",
+   "sha256": "4e998d18884ae1c54a549db4b28f6352e28eba45bf8d3686494a01afcf29cf8d"
+  },
+  "teach_v10_0ed60b_terminalsession_java": {
+   "artifact": "packages/cornerman_teach_client_v0.1-dev10/src/main/java/org/rasenfalcon/cornerman/teach/TerminalSession.java",
+   "sha256": "23fd1d2b6834e0178d8f9d5ebc6267b37bf9ad8cdbc6e55df222efdabd3b0391"
+  },
+  "teach_v10_2db575_teachwindow_java": {
+   "artifact": "packages/cornerman_teach_client_v0.1-dev10/src/main/java/org/rasenfalcon/cornerman/teach/TeachWindow.java",
+   "sha256": "a2fe4f5b6a62c7ae76a9070d2cfc800c7d46d9f8f30e4ac1763b4838d089777d"
+  },
+  "teach_v10_11c42b_teachtests_java": {
+   "artifact": "packages/cornerman_teach_client_v0.1-dev10/src/test/java/org/rasenfalcon/cornerman/teach/TeachTests.java",
+   "sha256": "68a115fabfcf255aa1336fb77ebb97bb3d1c05786e65047a1a3f5fa9ce83b7c7"
+  },
+  "teach_v10_6ae4a3_keepout_java": {
+   "artifact": "packages/cornerman_teach_client_v0.1-dev13/src/main/java/org/rasenfalcon/cornerman/teach/KeepOut.java",
+   "sha256": "8bc34fed10e691aa0328df16ff412ac2654f14305729eecd80691c6dd7c2c230"
+  },
+  "teach_v10_4200fa_library_java": {
+   "artifact": "packages/cornerman_teach_client_v0.1-dev13/src/main/java/org/rasenfalcon/cornerman/teach/Library.java",
+   "sha256": "ab77f5baaba5eded623fc32a120c4be4c6c63ca8098db598d9d567478da6837f"
+  },
+  "teach_v11_a4e397_20261223t003547z_claude_cornerman_teach_client_v0_1_dev14_47edad_json": {
+   "artifact": "autobuild/receipts/20261223T003547Z-CLAUDE-cornerman_teach_client-v0.1-dev14-47edad.json",
+   "sha256": "2b593dcfd11bbf4116a7d80737129ab2380d8803c8c2c64cf9915ab36dd2ec0d"
+  },
+  "teach_v11_17cc94_teachwindow_java": {
+   "artifact": "packages/cornerman_teach_client_v0.1-dev14/src/main/java/org/rasenfalcon/cornerman/teach/TeachWindow.java",
+   "sha256": "f8650999c02a97566889b83b2616807fdcb7b7cf7d9326aba4f90ce037df04c0"
+  },
+  "teach_v11_27e508_devtools_java": {
+   "artifact": "packages/cornerman_teach_client_v0.1-dev14/src/main/java/org/rasenfalcon/cornerman/teach/DevTools.java",
+   "sha256": "ced57c10ccd8216131a1af447c6892255a99b4422066fc3ae845c881f525188f"
+  },
+  "teach_v11_9ddc5a_notes_java": {
+   "artifact": "packages/cornerman_teach_client_v0.1-dev14/src/main/java/org/rasenfalcon/cornerman/teach/Notes.java",
+   "sha256": "71849b69b7965f70e1e9801c51eee3672477740efa08bfb2d1cc1c2d519e721a"
+  },
+  "teach_v11_e03b4a_teach_panel_js": {
+   "artifact": "packages/cornerman_teach_client_v0.1-dev14/src/main/resources/web/teach-panel.js",
+   "sha256": "6bff9e81ae366b4499fb7b2181288189219d580f6b54b392cae497182a76a0b8"
+  },
+  "teach_v11_c48f1e_teachwindowlive_java": {
+   "artifact": "packages/cornerman_teach_client_v0.1-dev14/src/test/java/org/rasenfalcon/cornerman/teach/TeachWindowLive.java",
+   "sha256": "4eed7c6a9748d9aa1b9d4883b4b1afdc75675fe7fefd26b47d966f27e3254c5b"
+  },
+  "teach_v11_def9d5_qualification_md": {
+   "artifact": "packages/cornerman_teach_client_v0.1-dev14/QUALIFICATION.md",
+   "sha256": "c7033839ad3e8ac7052bd4fca6e05fc3ca5c09bea403b684d52c2876351eadb4"
+  },
+  "teach_v12_c1aa2d_20261223t104445z_claude_cornerman_teach_client_v0_1_dev15_d96a6c_json": {
+   "artifact": "autobuild/receipts/20261223T104445Z-CLAUDE-cornerman_teach_client-v0.1-dev15-d96a6c.json",
+   "sha256": "748b886e2d35fdcd31319adb9151656ea39a416fe86e87ad045a00c0c3cea5a4"
+  },
+  "teach_v12_3abef1_localmcp_java": {
+   "artifact": "packages/cornerman_teach_client_v0.1-dev15/src/main/java/org/rasenfalcon/cornerman/teach/LocalMcp.java",
+   "sha256": "d7ea7e645304dd5054aedd5835d03055c51d14bf3a0735cb21f0b6bf3d92469b"
+  },
+  "teach_v12_a55784_library_java": {
+   "artifact": "packages/cornerman_teach_client_v0.1-dev15/src/main/java/org/rasenfalcon/cornerman/teach/Library.java",
+   "sha256": "d875465ed4c6427a511f56a59a5caf15a3f7b581e42cca2cdc80b55aaaf8dc5f"
+  },
+  "teach_v12_f3b3b7_browserrecorder_java": {
+   "artifact": "packages/cornerman_teach_client_v0.1-dev15/src/main/java/org/rasenfalcon/cornerman/teach/BrowserRecorder.java",
+   "sha256": "c7e8e23c74e9e09499c4209a78ef1c1e4968b16c27865ad10e916552f23726ff"
+  },
+  "teach_v12_f55d8e_teachtests_java": {
+   "artifact": "packages/cornerman_teach_client_v0.1-dev15/src/test/java/org/rasenfalcon/cornerman/teach/TeachTests.java",
+   "sha256": "c3b584821a128d25a3675b766e2791955786a5f0e295f90a8cad85ee10127f03"
+  },
+  "teach_v12_5254d2_qualification_md": {
+   "artifact": "packages/cornerman_teach_client_v0.1-dev15/QUALIFICATION.md",
+   "sha256": "5c68dfdc634c8fb5d207e52b36fe292b9db383b5c7e24b86e2f497546fa3cbbe"
+  },
+  "teach_v13_d636e1_20261223t134253z_claude_oorexx_cornerman_teach_v0_1_dev4_697196_json": {
+   "artifact": "autobuild/receipts/20261223T134253Z-CLAUDE-oorexx_cornerman_teach-v0.1-dev4-697196.json",
+   "sha256": "9b60ea027b4e51d61e6be2eeeeea962bfb2a98bab2ef4a39718c7d1461dc9ddb"
+  },
+  "teach_v13_e3d5be_cmteachsurface_cls": {
+   "artifact": "packages/oorexx_cornerman_teach_v0.1-dev4/CmTeachSurface.cls",
+   "sha256": "04eb60ab5479c73df860ab74467f29e8c21bdb96ad2dbc93d17f9ff5ed846673"
+  },
+  "teach_v13_7864d6_cornerman_plugin_json": {
+   "artifact": "packages/oorexx_cornerman_teach_v0.1-dev4/cornerman.plugin.json",
+   "sha256": "8c023455117c94a71c8935735d32022fb9155d9353dbbba081cd9d020804bc96"
+  },
+  "teach_v13_082244_unit_core_rex": {
+   "artifact": "packages/oorexx_cornerman_teach_v0.1-dev4/tests/unit_core.rex",
+   "sha256": "7f2a782b49f9619caa0f00f547b30aecf0ecc62a0ffe774f0702e0da7d6afa83"
+  },
+  "teach_v13_f658ee_qualification_md": {
+   "artifact": "packages/oorexx_cornerman_teach_v0.1-dev4/QUALIFICATION.md",
+   "sha256": "92911c67f62b35551f67a2fb14ce10995fcd03e32d929e45dddc6332a88ff054"
+  },
+  "teach_v14_94bb31_20261224t061137z_claude_oorexx_cornerman_desktop_v0_1_dev1_b8f5e2_json": {
+   "artifact": "autobuild/receipts/20261224T061137Z-CLAUDE-oorexx_cornerman_desktop-v0.1-dev1-b8f5e2.json",
+   "sha256": "33d768773b750cc9fc6bf3ab073ba1b85cca26dc49ca82aa3b48e2f7afb1e027"
+  },
+  "teach_v14_44a412_readme_md": {
+   "artifact": "packages/oorexx_cornerman_desktop_v0.1-dev1/README.md",
+   "sha256": "96833ae7373f8c0f9a53ef8dacaf892e19ff1549beb3234a485d75dada7e8087"
+  },
+  "teach_v14_907417_qualification_md": {
+   "artifact": "packages/oorexx_cornerman_desktop_v0.1-dev1/QUALIFICATION.md",
+   "sha256": "cdeb277804596bf6069f78e1b4076df569ec5a063a46d8e82f52bd7b5d0920e5"
+  },
+  "teach_v14_44003f_deskapp_cls": {
+   "artifact": "packages/oorexx_cornerman_desktop_v0.1-dev1/src/DeskApp.cls",
+   "sha256": "087f82b6637db8250a1d34a2af486c32ecc7eef8bb102d3991a0bfc935ae3a07"
+  },
+  "teach_v14_14c952_deskguard_cls": {
+   "artifact": "packages/oorexx_cornerman_desktop_v0.1-dev1/src/DeskGuard.cls",
+   "sha256": "b4b4a16dddb06d34592a0d6ce215903560f85013035558ad201c658d3b439590"
+  },
+  "teach_v14_af112d_deskteach_cls": {
+   "artifact": "packages/oorexx_cornerman_desktop_v0.1-dev1/src/DeskTeach.cls",
+   "sha256": "af127c77103916ce8822d2b105242c3ada45b20b06c20bc8bdbb860f7f04ee17"
+  },
+  "teach_v14_be63bf_deskagents_cls": {
+   "artifact": "packages/oorexx_cornerman_desktop_v0.1-dev1/src/DeskAgents.cls",
+   "sha256": "bfb496edf43a3f9f0f226c29c0e04838398564219889643128ec7675ce8e6a99"
+  },
+  "teach_v14_4a11c2_20261223t150619z_claude_oorexx_cornerman_teach_v0_1_dev5_b8d818_json": {
+   "artifact": "autobuild/receipts/20261223T150619Z-CLAUDE-oorexx_cornerman_teach-v0.1-dev5-b8d818.json",
+   "sha256": "1d5d27a117677060cc945fc3658ae0c4aef025fbee08cb9c2d8953591f32594b"
+  },
+  "teach_v14_6212e4_qualification_md": {
+   "artifact": "packages/oorexx_cornerman_teach_v0.1-dev5/QUALIFICATION.md",
+   "sha256": "602ed7c65947b730aafad026578a34fbdff11525f259fdf3580f847d6c73630b"
+  },
+  "teach_v14_80ff07_unit_core_rex": {
+   "artifact": "packages/oorexx_cornerman_teach_v0.1-dev5/tests/unit_core.rex",
+   "sha256": "51b6b8f6b5bb74f2a0d3c2eb59d2290f5d4539d82305dc61000a6e63f0b2334a"
+  },
+  "teach_v15_af1f62_20261224t071935z_claude_oorexx_cornerman_desktop_v0_1_dev3_bfd47d_json": {
+   "artifact": "autobuild/receipts/20261224T071935Z-CLAUDE-oorexx_cornerman_desktop-v0.1-dev3-bfd47d.json",
+   "sha256": "1dc57d92b3837a771180c43013612a0814e88af3363d157eb2413e26d9d73025"
+  },
+  "teach_v15_d2810e_deskchanges_cls": {
+   "artifact": "packages/oorexx_cornerman_desktop_v0.1-dev3/src/DeskChanges.cls",
+   "sha256": "d9cccbcacdc6d39ee53cc3223460e3d49e8ef98a73a18672c2a51947e4efcf8a"
+  },
+  "teach_v15_f33b29_deskagents_cls": {
+   "artifact": "packages/oorexx_cornerman_desktop_v0.1-dev3/src/DeskAgents.cls",
+   "sha256": "78843f37a6f940f37c67b64676ba36bc90a6c154c15b92eb029ae7287629b15b"
+  },
+  "teach_v15_44e48c_unit_changes_rex": {
+   "artifact": "packages/oorexx_cornerman_desktop_v0.1-dev3/tests/unit_changes.rex",
+   "sha256": "d592e7cd7b9d2ffe7b51dc2f00b8b14aa6cf9d61570ecdb1bdc8c7f09b7ad3f8"
+  },
+  "teach_v15_f1c87b_qualification_md": {
+   "artifact": "packages/oorexx_cornerman_desktop_v0.1-dev3/QUALIFICATION.md",
+   "sha256": "859a108724a15cf8b0e7c0984d55b5d45fc22e24c06773c0e3f9f07cca56dc3f"
+  },
+  "teach_v16_37f638_20261224t092150z_claude_cornerman_teach_client_v0_1_dev16_f8ef84_json": {
+   "artifact": "autobuild/receipts/20261224T092150Z-CLAUDE-cornerman_teach_client-v0.1-dev16-f8ef84.json",
+   "sha256": "76d74daa2da83b3308eee5e41506fbbc28aec16442e9a425793acd771903ee91"
+  },
+  "teach_v16_a6e6a3_account_java": {
+   "artifact": "packages/cornerman_teach_client_v0.1-dev16/src/main/java/org/rasenfalcon/cornerman/teach/Account.java",
+   "sha256": "1854ca4c06bb163293f010c1f87622ef4f5bfc6048731389869d5702059792c5"
+  },
+  "teach_v16_ef9ea7_bridge_java": {
+   "artifact": "packages/cornerman_teach_client_v0.1-dev16/src/main/java/org/rasenfalcon/cornerman/teach/Bridge.java",
+   "sha256": "977dd1a7ebd1569ca6eba83fde05b3cf2897b7fec80f3836e6ce67ebb39ac2f2"
+  },
+  "teach_v16_17ea40_qualification_md": {
+   "artifact": "packages/cornerman_teach_client_v0.1-dev16/QUALIFICATION.md",
+   "sha256": "b1cd32d877457859e53d66ae7e8ec5f8114fb9e8df4f58c1930109364cf6d42f"
+  },
+  "teach_v16_a76cb3_20261224t094329z_claude_oorexx_cornerman_desktop_v0_1_dev4_27509a_json": {
+   "artifact": "autobuild/receipts/20261224T094329Z-CLAUDE-oorexx_cornerman_desktop-v0.1-dev4-27509a.json",
+   "sha256": "91c7ac5da57b9ccea1f414ef57570e2c88eef81f37302f2307447a0fe829c86b"
+  },
+  "teach_v16_18fdd6_deskservice_cls": {
+   "artifact": "packages/oorexx_cornerman_desktop_v0.1-dev4/src/DeskService.cls",
+   "sha256": "293de9b8e48804d8c1c91f782d6ff10be8bb060b329e2119838f74d5e70827ee"
+  },
+  "teach_v16_39ad15_deskdecisions_cls": {
+   "artifact": "packages/oorexx_cornerman_desktop_v0.1-dev4/src/DeskDecisions.cls",
+   "sha256": "4b9a4ba65e537fd6150c8fee4f6ab392a8819c35345ad606f09ef396be9c7dcb"
+  },
+  "teach_v16_e6242e_qualification_md": {
+   "artifact": "packages/oorexx_cornerman_desktop_v0.1-dev4/QUALIFICATION.md",
+   "sha256": "af6059fe042805e8d54b1279475f6394be70331468182444f2ddc32d906e6427"
+  },
+  "teach_v17_600dc7_20261224t110059z_claude_cornerman_teach_client_v0_1_dev17_2852e7_json": {
+   "artifact": "autobuild/receipts/20261224T110059Z-CLAUDE-cornerman_teach_client-v0.1-dev17-2852e7.json",
+   "sha256": "725f23041f0d27861ee85f7f57396cdfed7c8b9f152d9bcf6aa82607a0b0eb03"
+  },
+  "teach_v17_a12da7_cm_css": {
+   "artifact": "packages/cornerman_teach_client_v0.1-dev17/src/main/resources/web/cm.css",
+   "sha256": "2997d2ebe8ea1a1cde02dde20e34b92e2b7cc957cac6fb4969438a3b032f7972"
+  },
+  "teach_v17_6b3d3b_library_js": {
+   "artifact": "packages/cornerman_teach_client_v0.1-dev17/src/main/resources/web/library.js",
+   "sha256": "d09d86d607d29b6a9918c2031d26029a39be39d0f1b19baaacdf21d662a2a325"
+  },
+  "teach_v17_b68ea3_teach_panel_js": {
+   "artifact": "packages/cornerman_teach_client_v0.1-dev17/src/main/resources/web/teach-panel.js",
+   "sha256": "964f57c63b7a8a3a8bbcc5c659470d6c4734877d5d6980b982ecde30e0cce0d8"
+  },
+  "teach_v17_8d9fef_measure_py": {
+   "artifact": "packages/cornerman_teach_client_v0.1-dev17/tools/preview/measure.py",
+   "sha256": "a2cb2df2023464d92dd820decf50a8f865a542a2b5a0fa18e96578d71b155df2"
+  },
+  "teach_v17_70369e_qualification_md": {
+   "artifact": "packages/cornerman_teach_client_v0.1-dev17/QUALIFICATION.md",
+   "sha256": "730b1aa8a258fd1ff47bffb12ccba9ddc6b543836e763c815b521d9e852e1f3f"
+  },
+  "teach_v18_114c3e_20261224t111711z_claude_oorexx_cornerman_desktop_v0_1_dev5_8a2b0c_json": {
+   "artifact": "autobuild/receipts/20261224T111711Z-CLAUDE-oorexx_cornerman_desktop-v0.1-dev5-8a2b0c.json",
+   "sha256": "83d96c0082d7ab1f002a3e0224ea179eb0811c7208d6250478493c9915b81ba4"
+  },
+  "teach_v18_fb3650_deskdecisions_cls": {
+   "artifact": "packages/oorexx_cornerman_desktop_v0.1-dev5/src/DeskDecisions.cls",
+   "sha256": "1471f14b49c111b09553f73ad08ff60db14bc315e45be83bdcf059616073ff7f"
+  },
+  "teach_v18_d69e3f_deskpage_cls": {
+   "artifact": "packages/oorexx_cornerman_desktop_v0.1-dev5/src/DeskPage.cls",
+   "sha256": "7664dcd554aa2133b9246f0fafa63978811720fcfd5c9d950928f1a94797dae7"
+  },
+  "teach_v18_e8e4a4_unit_service_rex": {
+   "artifact": "packages/oorexx_cornerman_desktop_v0.1-dev5/tests/unit_service.rex",
+   "sha256": "23333a67115ff01a16b199554d6a0e7ca127a0eacfe2c009a78a4334e13e4a2f"
+  },
+  "teach_v18_4d0dd4_qualification_md": {
+   "artifact": "packages/oorexx_cornerman_desktop_v0.1-dev5/QUALIFICATION.md",
+   "sha256": "156670689a6218cbc5602431bbe2e1992d8f9291689c7ee6848c3349466df2b6"
+  }
+ }
+}
