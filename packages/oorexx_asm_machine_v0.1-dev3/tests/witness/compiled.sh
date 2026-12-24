@@ -1,0 +1,55 @@
+#!/bin/sh
+# compiled.sh [CHIP...] - C through each chip's own compiler, run by the emulator from the same bytes,
+# against the answer of this processor.  Chips whose compiler is not installed are skipped and named.
+# Architecture: Tom Dyer.  Code: Claude (Opus 5.6).  x86-64 Linux with gcc.
+cd "$(dirname "$0")" || exit 2
+W=$(mktemp -d); trap 'rm -rf "$W"' EXIT; bad=0
+export REXX_PATH="$PWD/../../src:$REXX_PATH"
+[ $# = 0 ] && set -- x86-64 riscv32 riscv32c ch32v003 arm thumb mos6502 z80 mcs51
+echo 'SECTIONS{ .text BASE : { *(.text.entry) *(.text*) *(.glue_7*) *(.rodata* .srodata*) *(.data* .sdata*) } /DISCARD/ : {*(.comment .note* .ARM* .riscv* .eh_frame*)} }' > "$W/ld"
+gcc -DNATIVE -o "$W/n32" compiled.c && gcc -DNATIVE -o "$W/n16" compiled8.c || exit 2
+n32=$("$W/n32"); n16=$("$W/n16"); echo "this processor: compiled.c $n32, compiled8.c $n16"
+show(){ # name, expected, emulator arguments
+  l=$1; e=$2; shift 2; b=$(rexx run_bytes.rex "$@" 2>"$W/how"); v=MATCH; [ "$b" = "$e" ] || { v="DIFFERENT, $b"; bad=1; }
+  echo "$l: $v, $(cat "$W/how")"; }
+F="-ffunction-sections -ffreestanding -fno-asynchronous-unwind-tables -fno-stack-protector -nostartfiles"
+for chip; do
+  case $chip in
+    x86-64) P=; X="-mno-sse -mno-mmx -mno-80387 -fcf-protection=none -fno-tree-vectorize -fno-pic"; B=401000;;
+    riscv32) P=riscv64-unknown-elf-; X="-march=rv32ima -mabi=ilp32 -mno-relax"; B=10000;;
+    riscv32c) P=riscv64-unknown-elf-; X="-march=rv32imac -mabi=ilp32 -mno-relax"; B=10000;;
+    ch32v003) P=riscv64-unknown-elf-; X="-march=rv32ec -mabi=ilp32e -mno-relax"; B=0;;
+    arm) P=arm-none-eabi-; X="-mcpu=arm7tdmi -marm"; B=10000;;
+    thumb) P=arm-none-eabi-; X="-mcpu=arm7tdmi -mthumb"; B=10000;;
+    mos6502)
+      command -v cl65 >/dev/null || { echo "mos6502: skipped, no cc65"; continue; }
+      for o in "" -O -Oirs; do
+        cc65 $o -t none --cpu 6502 -o "$W/s.s" compiled8.c && ca65 -o "$W/s.o" "$W/s.s" && ca65 -o "$W/c.o" cc65_start.s || exit 2
+        ld65 -C cc65.cfg -o "$W/b" "$W/c.o" "$W/s.o" none.lib || exit 2
+        show "mos6502 cc65 $o" "$n16" "$W/b" 6502 0800 4096
+      done; continue;;
+    z80)
+      command -v sdcc >/dev/null || { echo "z80: skipped, no sdcc"; continue; }
+      printf '\t.area _HEADER (ABS)\n\t.globl _entry\n\t.org 0x100\n\tjp _entry\n' > "$W/h.asm"; sdasz80 -o "$W/h.rel" "$W/h.asm"
+      for o in --opt-code-size --opt-code-speed; do
+        (cd "$W" && sdcc -mz80 $o -c -o s.rel "$OLDPWD/compiled8.c" && sdcc -mz80 --no-std-crt0 --code-loc 0x110 --data-loc 0x4000 -o s.ihx h.rel s.rel) || exit 2
+        objcopy -I ihex -O binary "$W/s.ihx" "$W/b"; pad=$((0x4200-0x100-$(wc -c < "$W/b")))
+        show "z80 sdcc $o" "$n16" "$W/b" z80 0100 $pad
+      done; continue;;
+    mcs51)
+      command -v sdcc >/dev/null || { echo "mcs51: skipped, no sdcc"; continue; }
+      for o in --model-medium --model-large "--model-large --stack-auto --opt-code-speed"; do
+        for f in compiled8 start8051; do sdcc -mmcs51 $o -c -o "$W/$f.rel" $f.c || exit 2; done
+        (cd "$W" && sdcc -mmcs51 $o -o s.ihx start8051.rel compiled8.rel) || exit 2
+        objcopy -I ihex -O binary "$W/s.ihx" "$W/b"
+        show "mcs51 sdcc $o" "$n16" "$W/b" mcs51 0
+      done; continue;;
+  esac
+  command -v ${P}gcc >/dev/null || { echo "$chip: skipped, no ${P}gcc"; continue; }
+  sed "s/BASE/0x$B/" "$W/ld" > "$W/l.ld"
+  for o in -O0 -O1 -O2 -O3 -Os; do
+    ${P}gcc $o $X $F -c -o "$W/c.o" compiled.c && ${P}gcc $X $F -nostdlib -static -Wl,-T,"$W/l.ld",-e,entry,--build-id=none -o "$W/e" "$W/c.o" $(${P}gcc $X -print-libgcc-file-name) && ${P}objcopy -O binary -j .text "$W/e" "$W/b" || exit 2
+    show "$chip $o" "$n32" "$W/b" $(echo $chip | sed s/32c/32/) $B
+  done
+done
+exit $bad
