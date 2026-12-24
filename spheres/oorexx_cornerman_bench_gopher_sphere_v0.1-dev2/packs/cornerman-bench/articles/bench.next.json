@@ -1,0 +1,28 @@
+{
+ "kind": "article",
+ "id": "bench.next",
+ "sphere": "cornerman-bench",
+ "version": "0.1-dev2",
+ "title": "What is not there yet",
+ "section": "qualification",
+ "summary": "The carrier between the Cornerman core and the bench's MI comes with Cornerman dev38 (REQ-00015003), and the plugin manifest after it. A starter for micro-MIs on real nodes. The published ooRexx guest has a 16 MiB heap, too small for C and C++; the tests used a private copy with 64 MiB. Objective-C v0.5 has what the bench needs and waits for git. KVM was not tried, and the bench has not run in an MI. Output of a C program at a step in the middle is not known. C++ is v11.1 of Muse: it gives another answer than g++ on 17 of 165 small C programs, some of them without a warning (REQ-00015071); v15.0 mends 13 (REQ-00015115). Panels for the Console and the desktop app.",
+ "authority": "built and tested offline (architecture Tom Dyer; code and writing Claude (Opus 5.6), 2026-12-24)",
+ "invariants": [
+  "What is missing is refused by name, never guessed",
+  "A C++ answer is that of the interpreter, not yet that of every compiler"
+ ],
+ "procedure": [
+  "Requests go to lane cornerman-bench"
+ ],
+ "provenance": [
+  {
+   "artifact": "packages/oorexx_cornerman_bench_v0.1-dev2/README.md",
+   "sha256": "180362c6f564b0850933d86ccf3ad6800cec8e58816ca090337ba18e60052475",
+   "claim": "limits"
+  }
+ ],
+ "qualification_boundaries": {
+  "status": "186 checks pass, Autobuild PASS 20261224T161455Z-cf160cb62fb1-8d45052f; all answers of the C corpus are the manifest's; 269 answers on QEMU micro-MIs the same as in one process",
+  "field": "ooRexx 5.3.0 from the RexxLA mirror; QEMU without KVM; not run in an MI"
+ }
+}
