@@ -1,0 +1,33 @@
+# stale_backup.scn -- a backup the live replaced must never take over; an intent out to a lost backup is sent again
+# (rexxos_grid_emulator v0.1-dev14).  Architecture: Tom Dyer.  Written by Claude (Opus 5.5).  Found on the Autobuild
+# host (dev14 run 20261211T115436Z, bulldozer_processes.scn): after a stall two MIs ran J1.P1 at one epoch and the
+# backup that held the newest state never promoted.  Here: the backup MI3 is frozen for 8 s at call 20, so the live
+# MI1 takes MI4 as its backup (the call in hand had its intent out to MI3).  MI3 thaws, still holding old state; then
+# the live is killed.  Before dev14 the job stopped at the re-spare (the in-flight intent was never sent again).
+MU MU-LON uk-london
+MU MU-MAN uk-manchester
+MU MU-EDI uk-edinburgh
+MU MU-GLA uk-glasgow
+MI MI1 MU-LON
+MI MI3 MU-MAN
+MI MI4 MU-EDI
+STORAGE MU-LON
+STORAGE MU-MAN
+STORAGE MU-EDI
+LINK MU-LON MU-MAN
+LINK MU-LON MU-EDI
+LINK MU-MAN MU-EDI
+LINK MU-GLA MU-LON
+LINK MU-GLA MU-MAN
+LINK MU-GLA MU-EDI
+JOB J1 uk-london FileMaker.cls FileMaker - UK-RESIDENT 1 150 client=MU-GLA
+AT J1.P1 20 FREEZE MI3 8
+AT J1.P1 90 KILL @live
+TIMEOUT 300
+EXPECT RESENT J1.P1 call
+EXPECT MI4       UK  PROMOTED: now RUNNING J1.P1 at epoch 2
+EXPECT PASS J1 UK-RESIDENT bulldozer: 150 files
+EXPECT-NOT MI3       UK  PROMOTED
+# (in REAL time the stale MI3 may never need to refuse: the new live can name it its backup first.  Under
+#  GRID_CLOCK=VIRTUAL the order is fixed and its refusal is checked: tests/virtual_replay.sh, section 8)
+EXPECT-NOT FAIL

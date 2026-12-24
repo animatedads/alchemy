@@ -1,0 +1,30 @@
+#!/usr/bin/env bash
+# grid-xtp-native -- builds XTP dev38's native ooRexx library (liboorexx_xtp_native.so) for the grid emulator's
+# Queue Fabric carrier (queue.transport/2 over XTP sessions on UDP, dev22), and prints the folder that holds it.
+# Builds once, in a private copy of packages/oorexx_xtp_v0.1-dev38 (never in the repository), into
+#   $GRID_XTP_NATIVE_DIR (default ${XDG_CACHE_HOME:-$HOME/.cache}/rexxos-grid-emulator/xtp-dev38-<hash of the source>).
+# A copy whose library is already built is used as it is.  Needs g++, make, OpenSSL's libcrypto headers and the
+# ooRexx headers (beside the rexx on PATH, or OOREXX_INCLUDE).
+# Architecture: Tom Dyer.  Coding: Claude (Opus 5.5), 13 Dec 2026.
+set -euo pipefail
+PKG="$(cd "$(dirname "$0")/.." && pwd)"
+REPO_ROOT="${REPO_ROOT:-$(cd "$PKG/../.." && pwd)}"
+SRC="$REPO_ROOT/packages/oorexx_xtp_v0.1-dev38"
+PLAN="$REPO_ROOT/packages/oorexx_operational_degradation_planner_v0.1-dev5"
+[ -d "$SRC" ] || { echo "grid-xtp-native: needs packages/oorexx_xtp_v0.1-dev38 in $REPO_ROOT" >&2; exit 2; }
+[ -d "$PLAN" ] || { echo "grid-xtp-native: needs packages/oorexx_operational_degradation_planner_v0.1-dev5 in $REPO_ROOT" >&2; exit 2; }
+H=$(cd "$SRC" && find src include Makefile -type f -print0 | sort -z | xargs -0 sha256sum | sha256sum | cut -c1-12)
+OUT="${GRID_XTP_NATIVE_DIR:-${XDG_CACHE_HOME:-$HOME/.cache}/rexxos-grid-emulator/xtp-dev38-$H}"
+if [ -f "$OUT/lib/liboorexx_xtp_native.so" ]; then echo "$OUT/lib"; exit 0; fi
+REXX="$(command -v "${REXX_BIN:-rexx}")"
+INC="${OOREXX_INCLUDE:-$(cd "$(dirname "$(readlink -f "$REXX")")/.." && pwd)/include}"
+[ -f "$INC/oorexxapi.h" ] || { echo "grid-xtp-native: no oorexxapi.h in $INC (set OOREXX_INCLUDE)" >&2; exit 2; }
+mkdir -p "$(dirname "$OUT")"; T="$(mktemp -d "$(dirname "$OUT")/.build.XXXXXX")"
+trap 'rm -rf "$T"' EXIT
+cp -r "$SRC/." "$T/"; rm -rf "$T/build" "$T/lib" "$T/bin"
+cp -r "$PLAN" "$T/planner-src"
+echo "grid-xtp-native: building XTP dev38 native library in $T (a few minutes, once)" >&2
+make -C "$T" -s OPERATIONAL_PLANNER_DIR="$T/planner-src" OOREXX_INCLUDE="$INC" REXX_BIN= lib/liboorexx_xtp_native.so >&2
+[ -f "$T/lib/liboorexx_xtp_native.so" ] || { echo "grid-xtp-native: build gave no library" >&2; exit 1; }
+rm -rf "$OUT"; mv "$T" "$OUT"; trap - EXIT
+echo "$OUT/lib"
