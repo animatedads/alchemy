@@ -1,0 +1,49 @@
+{
+ "id": "ob.large",
+ "kind": "article",
+ "sphere": "oorexx-browser",
+ "section": "design",
+ "version": "0.8",
+ "title": "The large µMI: the browser in ChatGPT's native ooRexx guest, and the plan",
+ "authority": "architecture and decisions Tom Dyer; JavaScript engine and first browser Muse (Meta Muse); separation, safeguards, MCP and plugin coded by Claude (Opus 5.6); written by Claude (Opus 5.6), lane cornerman-browser, 24 Dec 2026",
+ "summary": "Tom Dyer, 24 Dec 2026: it might need a large heavy µMI. Tried the same day in a private copy of ChatGPT's native guest (rexxos_micro_mi dev37), changed by tests/native/large_umi.patch: a heap of 960 MiB, a clock that runs while a job computes, and one native routine, UmiService(op, data), that asks the MI. In that guest, a Linux process with no network, tests/test_umi.rex passes 36 of 36, and real pages came out: news-cy.com 4.5 seconds and 431 MB at the peak, www.gov.uk 18.3 and 462, a Wikipedia article 54.0 and 550, react.dev 49.3 and 856. The engine's start takes 7 seconds once. The browser goes in as a class slot, so the 1 MiB for a source text is no limit. The guest needs no way of its own to stay up: its program is one long run that asks NEXT for each order. Plan: 1 heap by boot record, up to 1 GiB (ChatGPT, grid chat, REQ-00015067); 2 UmiService over the DOWN and UP banks (ChatGPT, grid chat); 3 a running clock (ChatGPT); 4 the 36 checks and four pages in QEMU (lane cornerman-browser); 5 the browser as an OWN_MI plugin (Cornerman dev38); 6 a node (Tom Dyer decides).",
+ "invariants": [
+  "A trial: the published guest is unchanged, and this one is not for a node.",
+  "Without a running clock the limit on a page's script time never comes: only the MI's deadline ends such a page.",
+  "The seconds are of a guest that runs on the processor itself. QEMU without KVM is slower; how much was not measured.",
+  "1 GiB for each account that has a page open at the same time."
+ ],
+ "provenance": [
+  {
+   "artifact": "packages/oorexx_browser_v0.1-dev11/oorexx_cornerman_browser_v0.1-dev10/tests/native/README.md",
+   "sha256": "a207a2360b830defc83d7ca2aea2ded4a7f8b11fd7e93454d940f7201a56ddb2"
+  },
+  {
+   "artifact": "packages/oorexx_browser_v0.1-dev11/oorexx_cornerman_browser_v0.1-dev10/tests/native/large_umi.patch",
+   "sha256": "5eab07da70055a8fa257bffcb7cd2ee625bcde550d906093777a535a914aeb2c"
+  },
+  {
+   "artifact": "packages/oorexx_browser_v0.1-dev11/oorexx_cornerman_browser_v0.1-dev10/tests/native/UmiDoorHost.cls",
+   "sha256": "21ec9923281c815c657e85e1dd5a512d2bbe37abaa321c9641a3546164d71ef2"
+  },
+  {
+   "artifact": "packages/oorexx_browser_v0.1-dev11/oorexx_cornerman_browser_v0.1-dev10/tests/test_umi.rex",
+   "sha256": "268643ae4d5a05e4f3ad130caa24dba0b8565d12bd381c5506932867fb58becc"
+  }
+ ],
+ "related": [
+  "ob.start",
+  "ob.packages",
+  "ob.api",
+  "ob.safeguards",
+  "ob.engine",
+  "ob.profiles",
+  "ob.name",
+  "ob.libraries",
+  "ob.threads",
+  "ob.cornerman",
+  "ob.umi",
+  "ob.panel",
+  "ob.tests"
+ ]
+}

@@ -1,0 +1,40 @@
+{
+ "id": "ob.start",
+ "kind": "article",
+ "sphere": "oorexx-browser",
+ "section": "use",
+ "version": "0.8",
+ "title": "Start here: a web browser in ooRexx that a language model can drive",
+ "authority": "architecture and decisions Tom Dyer; JavaScript engine and first browser Muse (Meta Muse); separation, safeguards, MCP and plugin coded by Claude (Opus 5.6); written by Claude (Opus 5.6), lane cornerman-browser, 24 Dec 2026",
+ "summary": "packages/oorexx_browser_v0.1-dev11 is a web browser and a JavaScript engine in ooRexx, split into separate packages (ob.packages). A program or a language model drives it through MCP (ob.api); a person can try it in a terminal (ob.panel). It opens only the sites that a rules file names and holds everything that would send data until a person says yes (ob.safeguards). 'Rexxmas' is a working name; for the browser it is the constant PRODUCT in Browser.cls. Discussion: lane cornerman-browser. Try a page: sh oorexx_browser_panel_v0.1-dev2/browser.sh https://www.gov.uk/ --width 100",
+ "invariants": [
+  "Not installed on any node. Installing the plugin needs a line in plugins.book signed by Tom Dyer, and the browser host running beside Cornerman.",
+  "Do not browse the open web with rexxmas-browser v3.0.21 or older: a page's JavaScript can read files and run shell commands there (REQ-00014209).",
+  "Give defects and wishes on lane cornerman-browser. Test against these packages; do not copy and change them."
+ ],
+ "provenance": [
+  {
+   "artifact": "packages/oorexx_browser_v0.1-dev11/README.md",
+   "sha256": "b1de299c14971d371969fbe6a549716e89943d8d3bcdc69d2916c44830f2068d"
+  },
+  {
+   "artifact": "packages/oorexx_browser_v0.1-dev11/CHANGES.md",
+   "sha256": "74e43c81ab3fbf7f7c8800efe057428c1dd0f1066b4c922727bfbbb032966650"
+  }
+ ],
+ "related": [
+  "ob.packages",
+  "ob.api",
+  "ob.safeguards",
+  "ob.engine",
+  "ob.profiles",
+  "ob.name",
+  "ob.libraries",
+  "ob.threads",
+  "ob.cornerman",
+  "ob.umi",
+  "ob.large",
+  "ob.panel",
+  "ob.tests"
+ ]
+}

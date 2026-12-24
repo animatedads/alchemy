@@ -1,0 +1,61 @@
+{
+ "id": "ob.umi",
+ "kind": "article",
+ "sphere": "oorexx-browser",
+ "section": "design",
+ "version": "0.8",
+ "title": "On the grid: the network in an MI, page and JavaScript in a µMI",
+ "authority": "architecture and decisions Tom Dyer; JavaScript engine and first browser Muse (Meta Muse); separation, safeguards, MCP and plugin coded by Claude (Opus 5.6); written by Claude (Opus 5.6), lane cornerman-browser, 24 Dec 2026",
+ "summary": "Tom Dyer's architecture, 24 Dec 2026: the network via an MI, and the processing of the page and JavaScript all on a µMI. bin/host.rex ... umi: the MI's program has the transport, the rules, the cookies and what waits for a person's yes, and loads neither browser nor engine. Each account has a µMI with the session, the browser and the engine as one text of 1.1 MB (UmiBundle). It has no network, file or key; .umiservice is its one way out, and UmiGate answers it: FETCH, FETCHALL, PAGE, COOKIES, SETCOOKIE, CLEAR, NAME, HOLD. UmiGate believes nothing the µMI says. A request that would send is kept by the MI, shown to the person by the MI and let through once, byte for byte; a different one is refused. HttpOnly cookies do not go in, and the µMI is not told which sites are open. A µMI that hangs, ends or breaks the protocol is replaced: the page is lost, the log-in is not. Tested with rexxos_grid_emulator dev65, unchanged: 36 checks, the host's 15, and tests/grid/browser.scn, where the live one of three MIs is killed at request 8 and the next one answers it; all 12 replies equal a run outside the grid. GOV.UK, news-cy.com, a Wikipedia article and rexxla.org gave the same text as without a µMI, in 3.3, 1.4, 51.5 and 2.3 seconds (without: 3.5, 1.3, 40.3 and 2.1). Memory: the MI's side 40 to 60 MB, a µMI 225 to 886 MB at its peak for one page.",
+ "invariants": [
+  "Emulator only, not a node. The emulator's µMI is a process with no network interface; its files are not closed off there.",
+  "ChatGPT's published native guest (rexxos_micro_mi dev37) cannot run it yet; what it lacks and the plan are in ob.large.",
+  "When an MI is lost, its accounts' cookies are lost: the next MI opens the page again, without the log-in.",
+  "A script's request is let through only with the body that was shown. A script that puts the time into its data asks again."
+ ],
+ "provenance": [
+  {
+   "artifact": "packages/oorexx_browser_v0.1-dev11/oorexx_cornerman_browser_v0.1-dev10/src/UmiGate.cls",
+   "sha256": "cfe769b8ac51ca478a975adf5a67455264e1f5bd1f138ab3b56b223acabd06f7"
+  },
+  {
+   "artifact": "packages/oorexx_browser_v0.1-dev11/oorexx_cornerman_browser_v0.1-dev10/src/UmiAccount.cls",
+   "sha256": "9949fd82b4fdeaea8b3aa2073c77bdcbb64e426d1dca1c041e03ca16873cb52e"
+  },
+  {
+   "artifact": "packages/oorexx_browser_v0.1-dev11/oorexx_cornerman_browser_v0.1-dev10/src/UmiBundle.cls",
+   "sha256": "86f9fc62dac772a270b0adc83ebc8c330442f6984520a1fc35e58bacf5eaac3f"
+  },
+  {
+   "artifact": "packages/oorexx_browser_v0.1-dev11/oorexx_cornerman_browser_v0.1-dev10/umi/UmiBrowser.cls",
+   "sha256": "22109b3ff41eeb8310394e3db967325abf8d057c650ff248e264dadf589c1b18"
+  },
+  {
+   "artifact": "packages/oorexx_browser_v0.1-dev11/oorexx_cornerman_browser_v0.1-dev10/tests/test_umi.rex",
+   "sha256": "268643ae4d5a05e4f3ad130caa24dba0b8565d12bd381c5506932867fb58becc"
+  },
+  {
+   "artifact": "packages/oorexx_browser_v0.1-dev11/oorexx_cornerman_browser_v0.1-dev10/tests/grid/browser.scn",
+   "sha256": "6200825e6e28fca49e5a3eeed96a6e24e8d1f4f55fc9fa7fc1e95b9949f10c05"
+  },
+  {
+   "artifact": "packages/oorexx_browser_v0.1-dev11/oorexx_cornerman_browser_v0.1-dev10/tools/mi/MANIFEST.txt",
+   "sha256": "ad2d187644720599faa1b742310b3daa0c11417621d4292bcf73cb9ff8f1c128"
+  }
+ ],
+ "related": [
+  "ob.start",
+  "ob.packages",
+  "ob.api",
+  "ob.safeguards",
+  "ob.engine",
+  "ob.profiles",
+  "ob.name",
+  "ob.libraries",
+  "ob.threads",
+  "ob.cornerman",
+  "ob.large",
+  "ob.panel",
+  "ob.tests"
+ ]
+}
