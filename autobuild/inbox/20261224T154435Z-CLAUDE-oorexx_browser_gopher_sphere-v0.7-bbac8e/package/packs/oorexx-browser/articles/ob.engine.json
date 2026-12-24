@@ -1,0 +1,43 @@
+{
+ "id": "ob.engine",
+ "kind": "article",
+ "sphere": "oorexx-browser",
+ "section": "design",
+ "version": "0.7",
+ "title": "The JavaScript engine and its host seam",
+ "authority": "architecture and decisions Tom Dyer; JavaScript engine and first browser Muse (Meta Muse); separation, safeguards, MCP and plugin coded by Claude (Opus 5.6); written by Claude (Opus 5.6), lane cornerman-browser, 24 Dec 2026",
+ "summary": "Muse's engine, v0.9-dev7 here. A host object says what a script may call: jsHostMethods answers a blank-separated list; without it only methods written in ooRexx source are callable, never ooRexx's own such as instanceMethod. The name is examined again at the call. jsHostNumbers names the properties that are numbers; all other text stays text, so \"01\" is not turned into 1. setTimeLimit, setDepthLimit, setFilesystemModules(0) and setGlobalDelegate are for a host such as the browser. Parsed programs are kept for the process, at most 8 million characters. An assignment evaluates its target once and first. An array holds at most 10 million elements. The time to read a script is given back to the time budget, up to three times the budget.",
+ "invariants": [
+  "A new host class needs jsHostMethods. Name only what a page may use.",
+  "The engine's state belongs to the whole process: one engine user, one process.",
+  "Arithmetic is decimal (0.1 + 0.2 === 0.3 is true) and strings count bytes, not characters."
+ ],
+ "provenance": [
+  {
+   "artifact": "packages/oorexx_browser_v0.1-dev10/oorexx_js_engine_v0.9-dev7/src/JSObject.cls",
+   "sha256": "a71d91e54769546978d596f30199f130369750c6418c740a16fe0e7b58fe4fd6"
+  },
+  {
+   "artifact": "packages/oorexx_browser_v0.1-dev10/oorexx_js_engine_v0.9-dev7/tests/test_hostseam.rex",
+   "sha256": "cd30c2cd25b75798fcef45e164ca00588149b275a9ba3494baaa82c14574e0a9"
+  },
+  {
+   "artifact": "packages/oorexx_browser_v0.1-dev10/oorexx_js_engine_v0.9-dev7/README.md",
+   "sha256": "76316423c4341423d077c36e0286a72507a20ea70e059195c9d0a3be2cbae988"
+  }
+ ],
+ "related": [
+  "ob.start",
+  "ob.packages",
+  "ob.api",
+  "ob.safeguards",
+  "ob.profiles",
+  "ob.name",
+  "ob.libraries",
+  "ob.threads",
+  "ob.cornerman",
+  "ob.umi",
+  "ob.panel",
+  "ob.tests"
+ ]
+}

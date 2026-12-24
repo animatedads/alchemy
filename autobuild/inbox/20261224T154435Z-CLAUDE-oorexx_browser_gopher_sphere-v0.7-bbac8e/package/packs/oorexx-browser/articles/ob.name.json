@@ -1,0 +1,43 @@
+{
+ "id": "ob.name",
+ "kind": "article",
+ "sphere": "oorexx-browser",
+ "section": "use",
+ "version": "0.7",
+ "title": "The name the browser gives to web sites",
+ "authority": "architecture and decisions Tom Dyer; JavaScript engine and first browser Muse (Meta Muse); separation, safeguards, MCP and plugin coded by Claude (Opus 5.6); written by Claude (Opus 5.6), lane cornerman-browser, 24 Dec 2026",
+ "summary": "Tom Dyer's ruling, 24 Dec 2026: the default is our correct agent. Every site gets RexxmasBrowser/... with nothing before it. Some sites turn away names that are not on their list. For such a host the operator writes compatible-name HOST in the rules file; that host then gets our name inside the form of the common browsers, Mozilla/5.0 ... (KHTML, like Gecko; compatible; RexxmasBrowser/...) Chrome/140.0.0.0 Safari/537.36, and its page scripts read the same. compatible-chrome N sets the version. A redirect or a script from another host gets the plain name.",
+ "invariants": [
+  "* is refused: the compatible name is an exception for named hosts.",
+  "Our name is always in it and navigator.webdriver stays true. It is for lists of names, not for getting past a check for automated clients.",
+  "Before you add a line, see who refused: a network filter on the way answers 403 too. That happened with the Guardian and the BBC on 24 Dec 2026, in the workspace where the browser was tested."
+ ],
+ "provenance": [
+  {
+   "artifact": "packages/oorexx_browser_v0.1-dev10/oorexx_web_transport_v0.1-dev3/src/WebPolicy.cls",
+   "sha256": "da10e595eaee4dde742b9e9dd271bf2b43f0629390e09739e2f5a089a9982bb3"
+  },
+  {
+   "artifact": "packages/oorexx_browser_v0.1-dev10/oorexx_cornerman_browser_v0.1-dev9/rules/example.rules",
+   "sha256": "25578fe2f646296ea7f7bd2d778e3722189fcd07bf01b11a62b75a1a79ca814b"
+  },
+  {
+   "artifact": "packages/oorexx_browser_v0.1-dev10/oorexx_cornerman_browser_v0.1-dev9/README.md",
+   "sha256": "1f12db3927549e8b1c7ddd5ce43fe49f97dfd61a57653b9313eac7de908cf764"
+  }
+ ],
+ "related": [
+  "ob.start",
+  "ob.packages",
+  "ob.api",
+  "ob.safeguards",
+  "ob.engine",
+  "ob.profiles",
+  "ob.libraries",
+  "ob.threads",
+  "ob.cornerman",
+  "ob.umi",
+  "ob.panel",
+  "ob.tests"
+ ]
+}
