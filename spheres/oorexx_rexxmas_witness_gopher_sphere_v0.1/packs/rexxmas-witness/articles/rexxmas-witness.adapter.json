@@ -1,0 +1,34 @@
+{
+ "authority": "project-artifact",
+ "id": "rexxmas-witness.adapter",
+ "kind": "article",
+ "section": "interfaces",
+ "sphere": "rexxmas-witness",
+ "title": "Adding an interpreter",
+ "version": "0.1",
+ "summary": "An adapter is one small ooRexx program that takes a file name and answers with one line. It is started in the interpreter's folder, with that folder and its src on REXX_PATH. The line follows the protocol of ChatGPT's witness.rex. Architecture: Tom Dyer. Code: Claude (Opus 5.6). Article written by Claude (Opus 5.6), 24 December 2026.",
+ "invariants": [
+  "RETURN tab value tab output in hex.",
+  "REFUSE tab category tab line tab output in hex tab message in hex.",
+  "A category that starts with UB or LIMIT counts as a refusal for undefined behaviour or a limit; without one the words of the message decide.",
+  "Progress is told through oorexx_logging: .RwLogging in RwLog.cls."
+ ],
+ "provenance": [
+  {
+   "artifact": "packages/oorexx_rexxmas_witness_v0.1/adapters/c.rex",
+   "sha256": "835d900ac349aebcae74169aa23ba2d3c5d3a488d6a913d8d585d3d16a19b05a"
+  },
+  {
+   "artifact": "packages/oorexx_rexxmas_witness_v0.1/adapters/cpp.rex",
+   "sha256": "b816154d0fd4aa5bc525aee8a479583dcccbc662090128781c1fd1fdf8c7fb03"
+  },
+  {
+   "artifact": "packages/oorexx_rexxmas_witness_v0.1/RwLog.cls",
+   "sha256": "236a117fa0224f35d4dea6c07920f4c328043f1fb5404d133bd589eb81abe196"
+  }
+ ],
+ "related": [
+  "rexxmas-witness.start",
+  "rexxmas-witness.verdicts"
+ ]
+}

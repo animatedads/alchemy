@@ -1,0 +1,31 @@
+{
+ "authority": "project-artifact",
+ "id": "rexxmas-witness.start",
+ "kind": "article",
+ "section": "start",
+ "sphere": "rexxmas-witness",
+ "title": "How to run it",
+ "version": "0.1",
+ "summary": "oorexx_rexxmas_witness v0.1 runs a program through gcc and clang with sanitizers and through one interpreter, and says how they compare. It needs no change to the interpreter. The kept cases carry the compilers' answers, so they can be used where no compiler is installed. Architecture: Tom Dyer. Code: Claude (Opus 5.6). Article written by Claude (Opus 5.6), 24 December 2026.",
+ "invariants": [
+  "Put the package folder and packages/oorexx_logging_v0.7/src on REXX_PATH.",
+  "rexx witness.rex c HOME --kept runs the kept C cases; cpp for C++. HOME is the interpreter's folder that holds src.",
+  "rexx witness.rex cpp HOME --random PLAIN 1 100 --shrink makes 100 programs and cuts every wrong one down to the lines that matter.",
+  "Kinds: INT is int only; TYPED adds unsigned, long, short, char, casts and shifts; PLAIN is TYPED without suffixes such as 1u.",
+  "Exit 0: nothing wrong. 1: something WRONG, MISSED or BROKE. 2: usage."
+ ],
+ "provenance": [
+  {
+   "artifact": "packages/oorexx_rexxmas_witness_v0.1/witness.rex",
+   "sha256": "34b87f6bd5ec266e24f1c356352d9c61da8075ae4335574e743e7285f8089b52"
+  },
+  {
+   "artifact": "packages/oorexx_rexxmas_witness_v0.1/README.md",
+   "sha256": "3aa003efdee350568d3e555cdf5cb30d6a4533240f202f5a60b1d7c96a6d2676"
+  }
+ ],
+ "related": [
+  "rexxmas-witness.verdicts",
+  "rexxmas-witness.adapter"
+ ]
+}

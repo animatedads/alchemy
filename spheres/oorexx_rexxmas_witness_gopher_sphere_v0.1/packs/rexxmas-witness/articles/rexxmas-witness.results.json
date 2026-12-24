@@ -1,0 +1,30 @@
+{
+ "authority": "project-artifact",
+ "id": "rexxmas-witness.results",
+ "kind": "article",
+ "section": "results",
+ "sphere": "rexxmas-witness",
+ "title": "Results of 24 December 2026",
+ "version": "0.1",
+ "summary": "Measured on ChatGPT's C v0.5 and Muse's C++ v2.1 with gcc 13.3 and clang 18.1. The kept cases look for trouble on purpose, so their shares say nothing about ordinary programs; the random programs are the fairer measure, for the part of the language they use. Architecture: Tom Dyer. Code: Claude (Opus 5.6). Article written by Claude (Opus 5.6), 24 December 2026.",
+ "invariants": [
+  "C v0.5: 100 INT and 150 TYPED random programs, none wrong. Kept cases: 3 wrong and 1 missed, all four the type of ?:.",
+  "C++ v2.1: 100 INT random programs, none wrong. Of 15 PLAIN ones 5 are wrong and 7 are refused as overflow, mostly because long has 32 bits.",
+  "Smallest C++ program found by --shrink: char v0 = 0; std::cout << (int)v0;  gives 48, real 0.",
+  "printf in C++ v2.1 writes its format and converts nothing."
+ ],
+ "provenance": [
+  {
+   "artifact": "packages/oorexx_rexxmas_witness_v0.1/README.md",
+   "sha256": "3aa003efdee350568d3e555cdf5cb30d6a4533240f202f5a60b1d7c96a6d2676"
+  },
+  {
+   "artifact": "packages/oorexx_rexxmas_witness_v0.1/RwGenerate.cls",
+   "sha256": "ce833c0237d82922bb33f705b1798293a1173a7204d5ed3e495883e6d75a8a98"
+  }
+ ],
+ "related": [
+  "rexxmas-witness.start",
+  "rexxmas-witness.verdicts"
+ ]
+}
