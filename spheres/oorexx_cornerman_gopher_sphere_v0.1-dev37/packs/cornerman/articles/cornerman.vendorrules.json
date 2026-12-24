@@ -1,0 +1,57 @@
+{
+ "authority": "project-artifact",
+ "id": "cornerman.vendorrules",
+ "kind": "article",
+ "sphere": "cornerman",
+ "section": "operations",
+ "title": "Requests by the vendors' own rules: Anthropic system field, output limit, replies cut short (dev32)",
+ "summary": "Architecture Tom Dyer. Code Claude (Opus 5.6). Autobuild run 20261223T115446Z-ae8f00eb616b-63f726f8. Expectations sealed before code (REQ-00014221): VR01-VR11, PV11. WHY: up to dev31 the request to Anthropic had its instructions in a first message with the role system. Anthropic refuses that with 400, so every real call to it would have failed. The tests had used a recorded answer and never looked at the request by the vendor's rules. NOW: the instructions are in the top-level field system. Without maxOutputTokens a quote for openai or anthropic asks for 16000 output tokens (OUTLIMIT in providers.src), because both vendors count the model's thinking in that limit; xai and deepseek stay at 2000. The estimate covers the whole limit. A reply that reached its limit is SENT with outcome CUT_SHORT; a declined one is SENT with outcome REFUSED; both were billed and the note says so. Models added: claude-opus-5-6 (default) and claude-sonnet-5-6. COUNTRIES in a model= line of a node facts file: ANY for an API that may process anywhere, or two-letter codes; GLOBAL is refused by the signing tool. LIMITS: no real provider has been called; the loopback provider keeps the published rules but is not the vendor; the effort of the thinking is not set.",
+ "invariants": [
+  "A request to a provider keeps the rules that the provider publishes, and a test provider enforces them.",
+  "A reply that is not whole says so."
+ ],
+ "provenance": [
+  {
+   "artifact": "autobuild/receipts/20261223T113338Z-CLAUDE-cornerman-dev32-e06268.json",
+   "sha256": "f1d8c302f6ee916320d57062d019fc2bf606fb768afd211a9657b1cd3f1ed0b6"
+  },
+  {
+   "artifact": "packages/oorexx_cornerman_v0.1-dev32/SleeperHoldOpinion.cls",
+   "sha256": "565342293cd60d41b0c72a4b867ef8e849cee0070f6eab6204fc9cfc03dfab9e"
+  },
+  {
+   "artifact": "packages/oorexx_cornerman_v0.1-dev32/providers.src",
+   "sha256": "dc06a34064e45757fbb9adb5aa245114f61f17f50216a875ebffdd1a17e2ac79"
+  },
+  {
+   "artifact": "packages/oorexx_cornerman_v0.1-dev32/tests/vendorrules/expected.txt",
+   "sha256": "869d3e514418b8107f617461cc567af7a48cc4aa61b1a7ac9dc7ff1f00250c8b"
+  },
+  {
+   "artifact": "packages/oorexx_cornerman_v0.1-dev32/tests/vendorrules/addendum1.txt",
+   "sha256": "e3907bd18550f7bdf487051c14967b0568da728560b77b33402c036c3891058b"
+  },
+  {
+   "artifact": "packages/oorexx_cornerman_v0.1-dev32/tests/vendorrules/SEAL.sha256",
+   "sha256": "59ad891a94c132faca8ff8164e26161d350be5a4cc29c5444d1128bea110b183"
+  },
+  {
+   "artifact": "packages/oorexx_cornerman_v0.1-dev32/tests/unit_vendorrules.rex",
+   "sha256": "da940f15780905389f5376785fa666945cd112ebc0466396cd91459077dd3f57"
+  },
+  {
+   "artifact": "packages/oorexx_cornerman_v0.1-dev32/tests/vendorrules_fixture.rex",
+   "sha256": "1c3f6fe15351c4becd6bd75b93c228a32aefb4d897b72091e98b74a51025c982"
+  },
+  {
+   "artifact": "packages/oorexx_cornerman_v0.1-dev32/README.md",
+   "sha256": "4769a1b9802fb17d1f286e0ab1e188d82dafa006e5c923868480b099a988e92b"
+  }
+ ],
+ "related": [
+  "cornerman.userpages",
+  "cornerman.outside",
+  "cornerman.start",
+  "cornerman.next"
+ ]
+}
