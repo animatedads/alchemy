@@ -1,0 +1,35 @@
+{
+ "authority": "project-artifact",
+ "id": "rexxmas-objc.limits",
+ "kind": "article",
+ "section": "interfaces",
+ "sphere": "rexxmas-objc",
+ "title": "What is not there",
+ "version": "0.1",
+ "summary": "The interpreter has the language and the collections, strings, numbers and exceptions of Foundation, and not much beyond. Missing things are refused by name, not guessed. The first things to add, by how often real files asked for them, are NSData, NSFileManager, NSDate and function pointers. Architecture: Tom Dyer. Code: Claude (Opus 5.6). Article written by Claude (Opus 5.6), 24 December 2026.",
+ "invariants": [
+  "No NSDate, NSData, NSFileManager, NSInvocation, predicates, threads, UIKit or AppKit.",
+  "No function pointers, unions, goto, char arrays, malloc, class properties, octal, or # and ## in macros.",
+  "No minus zero, NaN or infinity. Strings beyond ASCII cannot be taken apart.",
+  "Release order inside collections is GNUstep's; Apple documents none. Descriptions follow Apple's layout.",
+  "Changing an object while it is in a set or used as a key is not detected."
+ ],
+ "provenance": [
+  {
+   "artifact": "packages/oorexx_objc_interpreter_v0.1/README.md",
+   "sha256": "14b8c821007848d1acddb739961e7b6be1b5c1fd3880f6ecbf878d9fa62aafeb"
+  },
+  {
+   "artifact": "packages/oorexx_objc_interpreter_v0.1/OcFoundation.cls",
+   "sha256": "76b6208b51a305d27f248cc97eae4ab1e5247cc5c52a11e73d6a794416ad4cc5"
+  },
+  {
+   "artifact": "packages/oorexx_objc_interpreter_v0.1/OcParse.cls",
+   "sha256": "c5face42fb79c35a3473f115fefa7d7b0fe268d5ba9b5584b8ffeb7de2db09ec"
+  }
+ ],
+ "related": [
+  "rexxmas-objc.start",
+  "rexxmas-objc.inside"
+ ]
+}
