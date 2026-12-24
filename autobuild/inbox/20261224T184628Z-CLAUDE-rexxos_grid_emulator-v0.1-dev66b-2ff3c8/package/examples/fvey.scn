@@ -1,0 +1,69 @@
+# fvey.scn -- material coded FVEY: lawful in the UK and the US, never in the EU (rexxos_grid_emulator v0.1-dev20).
+# Architecture: Tom Dyer (12 Dec 2026: "we found one no-eu but uk and us situation with was material coded fvey").
+# Written by Claude (Opus 5.5), grid chat.  Two UK sites, two US sites, two EU sites (Frankfurt, Dublin).  FVEYDOCS
+# (FVEY) starts in London; both UK sites are destroyed in turn, so for a while only the US is lawful for it: the live
+# and its backup must go to New York and Atlanta, never to the EU MIs standing by, and its objects to US storage.
+# EUDOCS (EU-RESIDENT) runs alongside in Frankfurt and Dublin and never leaves the EU.  A call to FVEYDOCS from
+# Frankfurt and to EUDOCS from New York are refused at the hub.  The client in Glasgow has links to London, Manchester
+# and Frankfurt only: while both UK sites are down its only way to New York is through Frankfurt, which an FVEY frame
+# may not pass, so it waits (NO ROUTE) until a UK site is rebuilt and then relays through it.  Acceptance for both services, and the residency audit
+# over every MI, storage node and relay hop.
+LABEL FVEY UK US CA AU NZ
+MU MU-LON uk-london
+MU MU-MAN uk-manchester
+MU MU-NYC us-newyork
+MU MU-ATL us-atlanta
+MU MU-FRA de-frankfurt
+MU MU-DUB ie-dublin
+MU MU-GLA uk-glasgow
+MI MI1 MU-LON
+MI MI2 MU-MAN
+MI MI3 MU-NYC
+MI MI4 MU-ATL
+MI MI5 MU-FRA
+MI MI6 MU-DUB
+STORAGE MU-LON
+STORAGE MU-MAN
+STORAGE MU-NYC
+STORAGE MU-ATL
+STORAGE MU-FRA
+STORAGE MU-DUB
+LINK MU-LON MU-MAN
+LINK MU-LON MU-NYC
+LINK MU-LON MU-ATL
+LINK MU-LON MU-FRA
+LINK MU-LON MU-DUB
+LINK MU-MAN MU-NYC
+LINK MU-MAN MU-ATL
+LINK MU-MAN MU-FRA
+LINK MU-MAN MU-DUB
+LINK MU-NYC MU-ATL
+LINK MU-NYC MU-FRA
+LINK MU-NYC MU-DUB
+LINK MU-ATL MU-FRA
+LINK MU-ATL MU-DUB
+LINK MU-FRA MU-DUB
+LINK MU-GLA MU-LON
+LINK MU-GLA MU-MAN
+LINK MU-GLA MU-FRA
+SERVICE FVEYDOCS uk-london DocStore.cls DocStore doc_requests_70.txt FVEY client=MU-GLA
+SERVICE EUDOCS de-frankfurt DocStore.cls DocStore doc_requests_70.txt EU-RESIDENT client=MU-FRA
+AT FVEYDOCS.P1 r20:executed KILL SITE uk-london 40
+AT FVEYDOCS.P1 r30:committed KILL SITE uk-manchester 40
+AFTER 4 PROBE-CALL FVEYDOCS MU-FRA
+AFTER 4 PROBE-CALL EUDOCS MU-NYC
+TIMEOUT 300
+EXPECT LABEL FVEY lawful in UK US CA AU NZ
+EXPECT SERVING FVEYDOCS.P1 FVEY
+EXPECT SERVING EUDOCS.P1 EU-RESIDENT
+EXPECT REFUSED REQ FVEYDOCS.P1 FVEY from PROBE.MU-FRA
+EXPECT REFUSED REQ EUDOCS.P1 EU-RESIDENT from PROBE.MU-NYC
+EXPECT KILL SITE uk-london
+EXPECT KILL SITE uk-manchester
+EXPECT PASS FVEYDOCS FVEY service
+EXPECT PASS EUDOCS EU-RESIDENT service
+EXPECT AUDIT labelled items on MIs outside their label's zones: 0
+EXPECT NO ROUTE
+EXPECT frames through an MU unlawful for their label: 0
+EXPECT-NOT FAIL
+EXPECT-NOT COMMIT REFUSED
