@@ -1,0 +1,58 @@
+{
+ "authority": "project-artifact",
+ "id": "cornerman.outsideallowance",
+ "kind": "article",
+ "sphere": "cornerman",
+ "section": "operations",
+ "title": "Tools that go on when the allowance is used up: \"allowance\": \"OUTSIDE\" in a plugin manifest (dev35)",
+ "summary": "Architecture and decision Tom Dyer (24 Dec 2026 09:10). Code Claude (Opus 5.6). Autobuild run 20261224T100214Z-562d639c495d-ac9948f5. Sealed before code in REQ-00014645: EX01-EX08, PV14. WHY: a person has a right to challenge a decision, and that right has a date; an empty allowance must not stop it. HOW: a tool or a PROGRAM door in the manifest has the field allowance with the value OUTSIDE. It runs when nothing is left and when wlu.book is not sound, and it is never charged, also when it reports a fact that has a rate or calls a plugin that does. The log names such a fact. EVERY OTHER CHECK STAYS: sign-in, entitlement, arguments, the state of the plugin, the calls in a minute. WHO DECIDES: Tom. plugins.book, which he signs, holds the digest of the manifest; the log names each such tool at the start. His yes covers the receipt and review tools of the rules plugin: receipt_check, review_open, review_delay, review_close, reviews. It does not cover other tools. ALSO: a read-only account that opens /programs gets 403 and a reason, not 503.",
+ "invariants": [
+  "A tool outside the allowance is never charged.",
+  "No plugin can put a tool outside the allowance without a manifest that Tom signed for."
+ ],
+ "provenance": [
+  {
+   "artifact": "autobuild/receipts/20261224T095905Z-CLAUDE-cornerman-dev35-36e5f1.json",
+   "sha256": "a02a92a142ad780eb77a5fd78f5cdd90e79324cde0082b7119f769e0f3084302"
+  },
+  {
+   "artifact": "packages/oorexx_cornerman_v0.1-dev35/CornermanPlugins.cls",
+   "sha256": "f285be6906efd2ae3eb75e63b1026731a8865c59c55163e7a47be5f09bc60a93"
+  },
+  {
+   "artifact": "packages/oorexx_cornerman_v0.1-dev35/CornermanService.cls",
+   "sha256": "9f501e882d8dd5423aec7a8f53bcde54ced14b79b44e267d08648deef1b94b9c"
+  },
+  {
+   "artifact": "packages/oorexx_cornerman_v0.1-dev35/CornermanListener.cls",
+   "sha256": "9071140c22c2f22422652e804528b0741da6c31424f71dfdbf321d5bae25ff6d"
+  },
+  {
+   "artifact": "packages/oorexx_cornerman_v0.1-dev35/tests/exempt/expected.txt",
+   "sha256": "65e8673a9efec47042d449b2ff7b4cc81dd0633056cb3b27f7c86a736ef8a4a3"
+  },
+  {
+   "artifact": "packages/oorexx_cornerman_v0.1-dev35/tests/exempt/SEAL.sha256",
+   "sha256": "b53fa746321ea1d7f4139fe2518397e92cddcc8ad7686ba4d62e35ba2ec4d0ef"
+  },
+  {
+   "artifact": "packages/oorexx_cornerman_v0.1-dev35/tests/exempt/fixtures/desk/cornerman.plugin.json",
+   "sha256": "c8a1ec7eced9f9b29553befa94f89e532b79fe4a391817b65e622451509941f1"
+  },
+  {
+   "artifact": "packages/oorexx_cornerman_v0.1-dev35/tests/unit_exempt.rex",
+   "sha256": "66757302eb2477f4d16bdc8a5ae014abf5135ed3515ed8f7d484228de99a279f"
+  },
+  {
+   "artifact": "packages/oorexx_cornerman_v0.1-dev35/README.md",
+   "sha256": "37c5e185724065e411b6e0f0b3f5ea1888e7af533175cf8e7dea94e4a3cc3ae5"
+  }
+ ],
+ "related": [
+  "cornerman.allowance",
+  "cornerman.programs",
+  "cornerman.plugins",
+  "cornerman.start",
+  "cornerman.next"
+ ]
+}

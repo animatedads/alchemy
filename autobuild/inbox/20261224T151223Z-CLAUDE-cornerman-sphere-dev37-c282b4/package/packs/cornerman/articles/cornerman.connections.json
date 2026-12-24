@@ -1,0 +1,73 @@
+{
+ "authority": "project-artifact",
+ "id": "cornerman.connections",
+ "kind": "article",
+ "sphere": "cornerman",
+ "section": "operations",
+ "title": "Quiet connections hold no worker; /connected, /revoke, usage.status and the issuer (dev37)",
+ "summary": "Architecture Tom Dyer. Code Claude (Opus 5.6). HTTPS server oorexx_https_server v0.4.5 by ChatGPT, not changed. Autobuild run 20261224T145631Z-5cb0be7bff1b-ce5b56b6. Sealed before code in REQ-00014849: WR01-WR10, CP01, CP02, RV01, UT01, SO01, PV16. THE FAULT: up to dev36 each open connection held one worker, also when it said nothing, so a few idle connections could stop the site. Found by the Teach chat (REQ-00014711). THE WAITING ROOM: CmHttpsServer in CornermanServer.cls is a subclass of the server. One activity watches all quiet sockets; a worker takes a connection only when something has come, and puts it back. PRIVATE PARTS: CmServerParts adds seven methods in memory to HttpsConnection and TlsSession. With a server that lacks a needed part the listener does not start (SERVER_PARTS). CONFIG: waitfirst 2 to 60 seconds, default 15, for the first whole request; waitidle 2 to 600, default 60, for a kept-alive connection. A body that stops for 15 seconds ends its connection. At 128 connections the one that has been quiet for longest goes. PEOPLE: /connected lists the programs that a person allowed through OAuth and ends the access of one. Program keys stay on /programs. CLIENTS: POST /revoke (RFC 7009) with token, a refresh or an access token, ends the whole grant; an unknown token gets 200 too. The metadata names revocation_endpoint. MCP: usage.status answers counted, month, allowanceWlu, usedWlu, leftWlu, extraWlu, startsAgain and page; counted is no on a node without wlu.book. It reads only and costs nothing. ISSUER: with issuer in the config the site origin follows it, for links, the confirm page and the Origin check. LIMITS: an answer that the other side reads slowly still holds its worker until the write timeout; no limit of connections for one address; no HTTP/2; tested on 127.0.0.1 and not on a node.",
+ "invariants": [
+  "A connection that says nothing holds no worker.",
+  "A connection that is being answered is never closed to make room.",
+  "The package of the HTTPS server on disk is not changed.",
+  "No token is shown on a page."
+ ],
+ "provenance": [
+  {
+   "artifact": "autobuild/receipts/20261224T141958Z-CLAUDE-cornerman-dev37-c5ebde.json",
+   "sha256": "086d2c6d6136549673e086bfd1ab3d7bbba852a9da3bbbf2506bea570bbb8454"
+  },
+  {
+   "artifact": "packages/oorexx_cornerman_v0.1-dev37/CornermanServer.cls",
+   "sha256": "31feb654ee244b8887207a055f14ca058e72a8cdc8f355fa0f628a10f2a091a6"
+  },
+  {
+   "artifact": "packages/oorexx_cornerman_v0.1-dev37/CornermanListener.cls",
+   "sha256": "d5d575381d201d111fdcbd2de63e786aa992880104bca7b9968d5c78ab85f5ba"
+  },
+  {
+   "artifact": "packages/oorexx_cornerman_v0.1-dev37/CornermanOAuth.cls",
+   "sha256": "93b0b8dbf52fe208c9f66790e9f15902e06f5da54b6164c8774ad8ed706091d3"
+  },
+  {
+   "artifact": "packages/oorexx_cornerman_v0.1-dev37/CornermanService.cls",
+   "sha256": "b56b6d8fe8a82aa21c47ecc91795f33f8f05c2a8bab29f68cee85aeee7c5e7de"
+  },
+  {
+   "artifact": "packages/oorexx_cornerman_v0.1-dev37/CornermanSurfaces.cls",
+   "sha256": "b041615535c2afc6dd164d16d4378e0854d729b48568e52b91e13f64504f3518"
+  },
+  {
+   "artifact": "packages/oorexx_cornerman_v0.1-dev37/CornermanAuthority.cls",
+   "sha256": "82c043975800bf3e3d8bb6ddda4c1ce642a46b8575f86c8e2f96570a9367c079"
+  },
+  {
+   "artifact": "packages/oorexx_cornerman_v0.1-dev37/tests/waitroom/expected.txt",
+   "sha256": "4b16828eadff2cc0dcf726e2e70dbf3b1250f0ba4a36a0cd4f35635323eb14e3"
+  },
+  {
+   "artifact": "packages/oorexx_cornerman_v0.1-dev37/tests/waitroom/SEAL.sha256",
+   "sha256": "1d7f168a5754b21a9be7416bc6e336886d0314a604ccb2387a3ba1c754d9ca10"
+  },
+  {
+   "artifact": "packages/oorexx_cornerman_v0.1-dev37/tests/unit_waitroom.rex",
+   "sha256": "b6138474dd8420dace080b5a6198597603dd52690e78dd678ef4dc5d9cc35654"
+  },
+  {
+   "artifact": "packages/oorexx_cornerman_v0.1-dev37/tools/mi/MANIFEST.txt",
+   "sha256": "c2153f58cca871f4d8c703c0f281968b01a70ff680233d8008c52be753da04f6"
+  },
+  {
+   "artifact": "packages/oorexx_cornerman_v0.1-dev37/README.md",
+   "sha256": "38b0ae79b34b6f6ed10417c846b41c695513844b59d7b3c8895d2ec2e72b387d"
+  }
+ ],
+ "related": [
+  "cornerman.questions",
+  "cornerman.programs",
+  "cornerman.allowance",
+  "cornerman.userpages",
+  "cornerman.start",
+  "cornerman.next"
+ ]
+}
