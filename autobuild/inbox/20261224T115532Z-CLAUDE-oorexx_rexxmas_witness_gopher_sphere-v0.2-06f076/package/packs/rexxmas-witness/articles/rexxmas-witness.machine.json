@@ -1,0 +1,40 @@
+{
+ "authority": "project-artifact",
+ "id": "rexxmas-witness.machine",
+ "kind": "article",
+ "section": "results",
+ "sphere": "rexxmas-witness",
+ "title": "Compiled C on the ooRexx x86-64 machine",
+ "version": "0.2",
+ "summary": "rexx witness.rex machine HOME compiles a C program with gcc or clang, loads the ELF segments into oorexx_asm_machine (Claude (Opus 5.6), lane rexxmas-asm) and runs the machine code there as it is. The answer is compared with that of the real processor. Architecture: Tom Dyer. Code: Claude (Opus 5.6). Article written by Claude (Opus 5.6), 24 December 2026.",
+ "invariants": [
+  "--with \"gcc -O2\" chooses a compiler and its options; it may be repeated. Without it: gcc and clang at -O0 -O1 -O2 -O3 -Os.",
+  "The random programs hold a volatile zero, so that the compiler cannot work them out itself.",
+  "130 programs at ten settings on v0.1-dev1: 943 runs agree, 0 wrong, 57 refused, 300 not run because the C is undefined.",
+  "The 57 refusals are false alarms of one kind: arithmetic on a register of which only some bits have a value, where the other bits do not reach the result, such as OR ECX,-1.",
+  "The CS prefix (2E) in padding instructions is not modelled in v0.1-dev1. clang -O1 to -O3 needs -falign-loops=1 there.",
+  "Only a small printf, puts and putchar are supplied (machine/runtime.c); an unknown format traps."
+ ],
+ "provenance": [
+  {
+   "artifact": "packages/oorexx_rexxmas_witness_v0.2/adapters/machine.rex",
+   "sha256": "5638be97095bd1a4c0785ef10354b6475e68c0cf2c13ec25f31f370c32131212"
+  },
+  {
+   "artifact": "packages/oorexx_rexxmas_witness_v0.2/machine/runtime.c",
+   "sha256": "df18233224a6d4eaa3a458b394ebf2c833127e7a8f23353a10404355efc0d272"
+  },
+  {
+   "artifact": "packages/oorexx_rexxmas_witness_v0.2/machine/link.ld",
+   "sha256": "ba002dd05caac7fdfc8249296ac5a284be3b6e39c17520dc47b57a0c478c02de"
+  },
+  {
+   "artifact": "packages/oorexx_rexxmas_witness_v0.2/witness.rex",
+   "sha256": "4b35355d0e10531e5c048763b5d0333aaf960e9db00354e63f62e74ed5544141"
+  }
+ ],
+ "related": [
+  "rexxmas-witness.start",
+  "rexxmas-witness.results"
+ ]
+}
