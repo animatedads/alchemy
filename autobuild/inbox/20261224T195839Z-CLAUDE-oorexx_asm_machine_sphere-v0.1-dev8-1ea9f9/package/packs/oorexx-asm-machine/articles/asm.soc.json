@@ -1,0 +1,72 @@
+{
+ "kind": "article",
+ "id": "asm.soc",
+ "sphere": "oorexx-asm-machine",
+ "version": "0.1-dev8",
+ "title": "Whole microcontrollers: interrupts, timers, converters",
+ "section": "start",
+ "summary": "The ATmega328P and ATmega2560 with their peripherals, for control programs from avr-gcc or in assembly. Interrupts are steps of their own on the tape, so a control loop can be taken back clock by clock.",
+ "authority": "built and tested offline (architecture Tom Dyer; code and writing Claude (Opus 5.6), 2026-12-24)",
+ "invariants": [
+  "A .soc file is the authority: registers, bits, vectors, memories, parts and their pins",
+  "Time is the clock count of the core; a part says when its next event is and does not count clocks",
+  "A pin or a voltage nobody gave is unknown: the converter refuses it, a digital read is noted",
+  "A handler that leaves SREG or a register changed is noted by name",
+  "What is not modelled is refused by name: TWI, SPI slave, boot section",
+  "simavr checks instructions, pin interrupts and fast PWM; for up-and-down PWM, converter scaling and CTC flags the data sheet decides"
+ ],
+ "procedure": [
+  "rexx asm.rex run examples/control.elf --stimuli examples/control.stimuli",
+  "rexx asm.rex run sketch.elf --pin PC0=2500mV --hertz 8000000",
+  "In the debugger: io, pin PD2 0, why OCR0A, watch PB5",
+  "soc=machine~devices[1]; soc~addStimuli('5000 PD2 0'); soc~setRegister('PC0','2500mV')",
+  "soc~watch=object with pinMoved(pin,old,new,clock) is a logic analyser",
+  "In assembly: .vector TIMER1_COMPA places a handler"
+ ],
+ "provenance": [
+  {
+   "artifact": "packages/oorexx_asm_machine_v0.1-dev8/soc/atmega328p.soc",
+   "sha256": "a03b022a1205a2c1220b475093ae5990d5586a5f52ce9eddd8104c2c649d711f",
+   "claim": "one whole chip"
+  },
+  {
+   "artifact": "packages/oorexx_asm_machine_v0.1-dev8/soc/README.md",
+   "sha256": "13db737f4bd80677f8d205f0900ded8769d0cda8e3f207c853bd54243c5810c8",
+   "claim": "the format"
+  },
+  {
+   "artifact": "packages/oorexx_asm_machine_v0.1-dev8/src/SocDevice.cls",
+   "sha256": "6b40ae8d09f8adb1a8d1ec7161aac10301ea3dd025ed3ae1ca09633acda47907",
+   "claim": "registers, pins, events, stimuli; knows no maker"
+  },
+  {
+   "artifact": "packages/oorexx_asm_machine_v0.1-dev8/src/AvrParts.cls",
+   "sha256": "e21cb689cc73e6d77d55d97ced72536f2182eea5eee9173bf6ccb539dcbf5ac9",
+   "claim": "the peripherals"
+  },
+  {
+   "artifact": "packages/oorexx_asm_machine_v0.1-dev8/src/Avr.cls",
+   "sha256": "66e5df375219f3cc307f52af7661aa53c2ccf784353fd59b421923bbeb447aff",
+   "claim": "core, assembler, board"
+  },
+  {
+   "artifact": "packages/oorexx_asm_machine_v0.1-dev8/examples/control.c",
+   "sha256": "0a17ba6268390347d6d439f300d796a499ad1d8818fa5c9d818f71c953b19c64",
+   "claim": "a controller with an emergency stop"
+  },
+  {
+   "artifact": "packages/oorexx_asm_machine_v0.1-dev8/tests/test_soc.rex",
+   "sha256": "7c73045e1545920523d5ae93191427225a970308eb5e4ed05fe879e8f4309295",
+   "claim": "numbers from the data sheets"
+  },
+  {
+   "artifact": "packages/oorexx_asm_machine_v0.1-dev8/tests/witness/soc.sh",
+   "sha256": "fed42d260eae8f07a3267cceb79449f6dd0deef329459209308432d098afe366",
+   "claim": "against simavr"
+  }
+ ],
+ "qualification_boundaries": {
+  "status": "699 suite checks pass; 0 unexplained differences from hardware, QEMU, SingleStepTests, uCsim or simavr; 63 of 63 compiled C runs agree",
+  "field": "ooRexx 5.3.0 from the GitHub mirror; dev1 to dev7 also in Autobuild; not run on r13196"
+ }
+}
