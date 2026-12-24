@@ -1,0 +1,42 @@
+{
+ "kind": "article",
+ "id": "asm.newsoc",
+ "sphere": "oorexx-asm-machine",
+ "version": "0.1-dev13",
+ "title": "How to add a chip or a family of chips",
+ "section": "extension",
+ "summary": "A sister chip is a .soc file. A new family is its core as a CPU module and its peripherals as subclasses of SocPart. SocDevice brings registers, pins, stimuli, events, sleep and interrupts for all of them.",
+ "authority": "built and tested offline (architecture Tom Dyer; code and writing Claude (Opus 5.6), 2026-12-24; Machine Interface revised by Claude (Fable 5.2))",
+ "invariants": [
+  "mine names the registers, sources the interrupts, due the next event, happen carries it out",
+  "written returns what a register keeps; after acts on it",
+  "keep and kept store the part's own state on the tape",
+  "A core with interrupts answers pendingInterrupt between two instructions"
+ ],
+ "procedure": [
+  "Make the registers: python3 tests/witness/make_soc.py CHIP HEADER",
+  "Add PART lines from the data sheet",
+  "Name the chip in src/AsmMachines.cls and src/AsmElf.cls"
+ ],
+ "provenance": [
+  {
+   "artifact": "packages/oorexx_asm_machine_v0.1-dev13/soc/README.md",
+   "sha256": "2eab5f77059f7b4c019c5a0d11065c57f7f0d230e465e5919aa0f256163c6dcb",
+   "claim": "the format"
+  },
+  {
+   "artifact": "packages/oorexx_asm_machine_v0.1-dev13/tests/witness/make_soc.py",
+   "sha256": "ab8ad40e973eebf85153e1d2005bd60d43a87b332cfff38697e8cba6567bcbc3",
+   "claim": "registers from the maker's headers"
+  },
+  {
+   "artifact": "packages/oorexx_asm_machine_v0.1-dev13/src/SocDevice.cls",
+   "sha256": "11d825b11307b9737f2dee5a4481753137bb598897f169850d5b523d575a6546",
+   "claim": "SocPart and SocDevice"
+  }
+ ],
+ "qualification_boundaries": {
+  "status": "1030 suite checks pass; 0 unexplained differences from hardware, QEMU, SingleStepTests, uCsim or simavr; 63 of 63 compiled C runs agree",
+  "field": "ooRexx 5.3.0 from the GitHub mirror; dev1 to dev12 also in Autobuild; not run on r13196"
+ }
+}
