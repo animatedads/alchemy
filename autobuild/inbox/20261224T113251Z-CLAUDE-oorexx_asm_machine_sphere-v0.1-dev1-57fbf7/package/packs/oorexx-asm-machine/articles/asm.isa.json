@@ -1,0 +1,40 @@
+{
+ "kind": "article",
+ "id": "asm.isa",
+ "sphere": "oorexx-asm-machine",
+ "version": "0.1-dev1",
+ "title": "The published instruction set is the authority",
+ "section": "architecture",
+ "summary": "Each chip has one .isa file in the manufacturer's notation. The assembler encodes from it, the CPU decodes from it, and the random tests hold every instruction to its published flag effects.",
+ "authority": "built and tested offline (architecture Tom Dyer; code and writing Claude (Opus 5.6), 2026-12-24)",
+ "invariants": [
+  "Change an encoding in the .isa file, never in a class",
+  "A mnemonic that is refused is listed with the reason on a ! line",
+  "No MC68000 operation word may match two forms"
+ ],
+ "procedure": [
+  "rexx asm.rex isa m68000",
+  "rexx asm.rex isa x86-64 IMUL"
+ ],
+ "provenance": [
+  {
+   "artifact": "packages/oorexx_asm_machine_v0.1-dev1/isa/m68000.isa",
+   "sha256": "520f6b981e062d0f3be3c282ebc63b83c461cac41bdabc370fea2e94c1f8e30a",
+   "claim": "complete MC68000 set"
+  },
+  {
+   "artifact": "packages/oorexx_asm_machine_v0.1-dev1/isa/x86-64.isa",
+   "sha256": "f133adccc707c757a0ce793f0a6a3e4e1dc4e133bb17eb302bcfc3fffc05e56c",
+   "claim": "64-bit mode integer set"
+  },
+  {
+   "artifact": "packages/oorexx_asm_machine_v0.1-dev1/src/InstructionSet.cls",
+   "sha256": "33c13dc09b4ee99ba66cc8ab3c5a3c434ed0d348af18b121167233ee9ed65268",
+   "claim": "the reader"
+  }
+ ],
+ "qualification_boundaries": {
+  "status": "99 suite checks pass; 0 differences against an Intel Xeon (32460 instructions) and QEMU's MC68000 (32100)",
+  "field": "ooRexx 5.3.0 from the GitHub mirror only; not yet run on r13196 or r13762"
+ }
+}

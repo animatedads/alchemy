@@ -1,0 +1,36 @@
+{
+ "kind": "article",
+ "id": "asm.start",
+ "sphere": "oorexx-asm-machine",
+ "version": "0.1-dev1",
+ "title": "What it is and how to run it",
+ "section": "start",
+ "summary": "Assembly language interpreted in ooRexx for x86-64 (NASM syntax) and the MC68000 (Motorola syntax). It assembles, checks the program for that chip, runs it, and steps forward and back.",
+ "authority": "built and tested offline (architecture Tom Dyer; code and writing Claude (Opus 5.6), 2026-12-24)",
+ "invariants": [
+  "A refused instruction changes nothing",
+  "Every refusal has a code, a line and a sentence"
+ ],
+ "procedure": [
+  "rexx asm.rex help",
+  "rexx asm.rex run examples/strings.asm",
+  "rexx asm.rex debug examples/faulty.asm",
+  "sh run_tests.sh"
+ ],
+ "provenance": [
+  {
+   "artifact": "packages/oorexx_asm_machine_v0.1-dev1/README.md",
+   "sha256": "29502a0d7a4d4abb65474cd24799be00654570a6c8077e3f3dad996e740c79bd",
+   "claim": "use, checks, results, limits"
+  },
+  {
+   "artifact": "packages/oorexx_asm_machine_v0.1-dev1/asm.rex",
+   "sha256": "942cba2509f04ffb3ff31b93284997011982546342b7c195efa3630d6cb38371",
+   "claim": "the command"
+  }
+ ],
+ "qualification_boundaries": {
+  "status": "99 suite checks pass; 0 differences against an Intel Xeon (32460 instructions) and QEMU's MC68000 (32100)",
+  "field": "ooRexx 5.3.0 from the GitHub mirror only; not yet run on r13196 or r13762"
+ }
+}

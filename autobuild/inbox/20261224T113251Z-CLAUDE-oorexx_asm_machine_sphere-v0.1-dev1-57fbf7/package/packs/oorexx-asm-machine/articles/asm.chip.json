@@ -1,0 +1,36 @@
+{
+ "kind": "article",
+ "id": "asm.chip",
+ "sphere": "oorexx-asm-machine",
+ "version": "0.1-dev1",
+ "title": "How to add a chip",
+ "section": "extension",
+ "summary": "One .isa file, one subclass of AsmCpu, one subclass of AsmAssembler if it needs source text, one line in AsmMachines.cls. The toy chip in the suite shows the smallest case.",
+ "authority": "built and tested offline (architecture Tom Dyer; code and writing Claude (Opus 5.6), 2026-12-24)",
+ "invariants": [
+  "Copying a value that was never set is allowed; computing with it is refused",
+  "A flag that the manual leaves undefined becomes ?",
+  "Prove a chip against an independent witness, not against itself"
+ ],
+ "procedure": [
+  "Read TinyCpu at the end of tests/test_machine.rex",
+  "Write isa/NAME.isa",
+  "Implement decode, execute, reset, registerNames, registerSize, stackPointer, resultValue, parseRegister"
+ ],
+ "provenance": [
+  {
+   "artifact": "packages/oorexx_asm_machine_v0.1-dev1/tests/test_machine.rex",
+   "sha256": "ecd413358d1e43ee2ada6005e0dfca4e3e8d3d478d73edeb984e357f824a803c",
+   "claim": "TinyCpu"
+  },
+  {
+   "artifact": "packages/oorexx_asm_machine_v0.1-dev1/src/M68000.cls",
+   "sha256": "e9904b6bd799034bb391db7c7d92c9f73fc6c2fc8b866d4b4d2c044948475ea7",
+   "claim": "a full example"
+  }
+ ],
+ "qualification_boundaries": {
+  "status": "99 suite checks pass; 0 differences against an Intel Xeon (32460 instructions) and QEMU's MC68000 (32100)",
+  "field": "ooRexx 5.3.0 from the GitHub mirror only; not yet run on r13196 or r13762"
+ }
+}
