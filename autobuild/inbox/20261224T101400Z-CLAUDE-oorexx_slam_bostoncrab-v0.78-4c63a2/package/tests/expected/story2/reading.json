@@ -1,0 +1,957 @@
+{
+   "entities": {
+      "E01": {
+         "concept": {"concept":"living"},
+         "loc": {
+            "to": {"entity":"E21"},
+            "via": {"concept":"rel-at"}
+         },
+         "name": "barnaby"
+      },
+      "E02": {
+         "attrs": [
+            {"concept":"morning"}
+         ],
+         "concept": {"concept":"inspection","oewn":"00880949-n"}
+      },
+      "E03": {
+         "concept": {"concept":"corner","oewn":"08561994-n"}
+      },
+      "E04": {
+         "attrs": [
+            {"concept":"compost","oewn":"14842271-n"}
+         ],
+         "concept": {"concept":"bank-identification-number","oewn":"06437204-n"}
+      },
+      "E05": {
+         "attrs": [
+            {"concept":"dark"},
+            {"concept":"warm"},
+            {"concept":"damp","oewn":"02559590-s"}
+         ],
+         "concept": {"concept":"soil"}
+      },
+      "E06": {
+         "attrs": [
+            {"concept":"wet"},
+            {"concept":"nose"}
+         ],
+         "concept": {"concept":"stopping-point","oewn":"15292365-n"},
+         "owner": {"entity":"E01"}
+      },
+      "E07": {
+         "concept": {"concept":"decomposition","oewn":"06022820-n"}
+      },
+      "E08": {
+         "attrs": [
+            {"concept":"manner","oewn":"04936080-n"},
+            {"concept":"natural~01574358-a","oewn":"01574358-a"},
+            {"concept":"things","oewn":"13267231-n"},
+            {"concept":"like~01412553-a","oewn":"01412553-a"},
+            {"concept":"dead"}
+         ],
+         "concept": {"concept":"leaf"},
+         "plural": true
+      },
+      "E09": {
+         "concept": {"concept":"branchlet","oewn":"13184889-n"},
+         "plural": true
+      },
+      "E10": {
+         "attrs": [
+            {"concept":"vegetable","oewn":"07723196-n"},
+            {"concept":"peel","oewn":"07754329-n"}
+         ],
+         "concept": {"concept":"interruption","oewn":"07382412-n"}
+      },
+      "E11": {
+         "concept": {"concept":"living"},
+         "members": [
+            {"entity":"E07"},
+            {"entity":"E08"},
+            {"entity":"E09"},
+            {"entity":"E10"}
+         ],
+         "plural": true
+      },
+      "E12": {
+         "concept": {"concept":"time","oewn":"07324217-n"}
+      },
+      "E13": {
+         "concept": {"concept":"earthworm","oewn":"01938036-n"},
+         "loc": {
+            "to": {"entity":"E15"},
+            "via": {"concept":"rel-in"}
+         }
+      },
+      "E14": {
+         "attrs": [
+            {"concept":"pink"}
+         ],
+         "concept": {"concept":"head","oewn":"05546258-n"},
+         "partOf": {"entity":"E13"}
+      },
+      "E15": {
+         "attrs": [
+            {"concept":"dark"},
+            {"concept":"belowground","oewn":"02481459-s"}
+         ],
+         "concept": {"concept":"tunnel","oewn":"04505257-n"},
+         "owner": {"entity":"E13"}
+      },
+      "E16": {
+         "attrs": [
+            {"concept":"soft","oewn":"01156249-a"},
+            {"concept":"green"}
+         ],
+         "concept": {"concept":"lawn"}
+      },
+      "E17": {
+         "concept": {"concept":"living"},
+         "name": "chirp-chirp-chirp"
+      },
+      "E18": {
+         "concept": {"concept":"living"},
+         "name": "pip"
+      },
+      "E19": {
+         "attrs": [
+            {"concept":"concealed","oewn":"02527874-s"}
+         ],
+         "concept": {"concept":"cache","oewn":"02938272-n"},
+         "hypothetical": true,
+         "owner": {"entity":"E18"},
+         "plural": true
+      },
+      "E20": {
+         "concept": {"concept":"flowerbed","oewn":"03373198-n"}
+      },
+      "E21": {
+         "attrs": [
+            {"concept":"cheery","oewn":"00365018-s"}
+         ],
+         "concept": {"concept":"spot","oewn":"04689819-n"}
+      },
+      "E22": {
+         "concept": {"concept":"ear"},
+         "owner": {"entity":"E01"},
+         "plural": true
+      },
+      "E23": {
+         "concept": {"concept":"hedge","oewn":"03516319-n"}
+      },
+      "E24": {
+         "attrs": [
+            {"concept":"powerful","oewn":"01831389-a"}
+         ],
+         "concept": {"concept":"hearing","oewn":"01202187-n"}
+      }
+   },
+   "findings": [],
+   "lines": [
+      {
+         "line": 1,
+         "read": [
+            {
+               "ref": {"proposition":"P01"},
+               "said": "\"Time for morning inspection!\" [someone] said."
+            },
+            {
+               "ref": {"proposition":"P02"},
+               "said": "Barnaby thought."
+            }
+         ],
+         "text": "The morning sun was just waking up over the oak tree when Barnaby stepped out into the yard. Barnaby was a hound with long, velvety ears and a black nose that worked like a super-sensor. His nose had millions of tiny scent receptors inside it, which meant he could smell things humans couldn't even imagine! \"Time for morning inspection,\" Barnaby thought, sniffing the cool autumn air.",
+         "unread": [
+            "the morning sun was just waking up over the oak tree when barnaby stepped out into the yard .   [unread words: waking up over the oak tree when barnaby stepped out into the yard]",
+            "barnaby was a hound with long , velvety ears and a black nose that worked like a super-sensor .   [unread words: with long , velvety ears and a black nose that worked like a super-sensor]",
+            "barnaby thought , sniffing the cool autumn air .   [unread adjunct: , sniffing the cool autumn air; the clause before it is read]"
+         ]
+      },
+      {
+         "line": 3,
+         "read": [
+            {
+               "ref": {"proposition":"P03"},
+               "said": "Barnaby walked over to the compost bin in the corner."
+            }
+         ],
+         "text": "His job every morning was to check every part of the yard. First, he walked over to the compost bin in the corner.",
+         "unread": [
+            "his job every morning was to check every part of the yard ."
+         ]
+      },
+      {
+         "line": 4,
+         "read": [
+            {
+               "ref": {"proposition":"P04"},
+               "said": "The dirt was dark, warm and damp."
+            },
+            {
+               "ref": {"proposition":"P05"},
+               "said": "Barnaby pressed his wet nose close to the dirt."
+            },
+            {
+               "ref": {"proposition":"P06"},
+               "said": "Barnaby was smelling decomposition, the way natural things like dead leaves, twigs and vegetable peel break down over time."
+            }
+         ],
+         "text": "Underneath a decaying pile of brown oak leaves, the soil was dark, warm, and damp. Barnaby pressed his wet nose close to the dirt. He was smelling decomposition—the way natural things like dead leaves, twigs, and vegetable peels break down over time. Microscopic bacteria, fungi, and tiny earthworms were hard at work turning last year's fallen leaves into rich, nutrient-dense soil called humus.",
+         "unread": [
+            "underneath a decaying pile of brown oak leaves , the soil was dark , warm , and damp .   [unread front: underneath a decaying pile of brown oak leaves; the clause after the comma is read]",
+            "microscopic bacteria , fungi , and tiny earthworms were hard at work turning last year 's fallen leaves into rich , nutrient-dense soil called humus .   [unread words: last year 's fallen leaves into rich , nutrient-dense soil called humus]"
+         ]
+      },
+      {
+         "line": 5,
+         "text": "Wiggle, wiggle.",
+         "unread": [
+            "wiggle , wiggle ."
+         ]
+      },
+      {
+         "line": 6,
+         "read": [
+            {
+               "ref": {"proposition":"P07"},
+               "said": "An earthworm poked its pink head out of the dirt."
+            }
+         ],
+         "text": "An earthworm poked its pink head out of the soil."
+      },
+      {
+         "line": 7,
+         "read": [
+            {
+               "ref": {"proposition":"P08"},
+               "said": "The earthworm wiggled back into its dark underground tunnel."
+            }
+         ],
+         "text": "\"Good morning, earthworm,\" Barnaby woofed softly. Earthworms don't have eyes or ears, but they can feel vibrations in the ground. The worm quickly wiggled back into its dark underground tunnel. Earthworms are incredible diggers—as they eat their way through dirt, they create tiny tunnels that let air and water reach the deep roots of plants and grass.",
+         "unread": [
+            "\"good morning , earthworm ,\"",
+            "earthworms don't have eyes or ears , but they can feel vibrations in the ground .",
+            "earthworms are incredible diggers , as they eat their way through dirt , they create tiny tunnels that let air and water reach the deep roots of plants and grass .   [unread words: , as they eat their way through dirt , they create tiny tunnels that let air and water reach the deep roots of plants and grass]"
+         ]
+      },
+      {
+         "line": 8,
+         "read": [
+            {
+               "ref": {"proposition":"P09"},
+               "said": "Barnaby trotted across the soft green lawn."
+            }
+         ],
+         "text": "Barnaby trotted across the soft green lawn. The grass felt cool on his paws because it was covered in tiny droplets of dew. Dew forms overnight when moisture in the air cools down and turns back into liquid water on plant leaves.",
+         "unread": [
+            "the grass felt cool on his paws because it was covered in tiny droplets of dew .   [unread words: because it was covered in tiny droplets of dew]",
+            "dew forms overnight when moisture in the air cools down and turns back into liquid water on plant leaves .   [unread words: when moisture in the air cools down and turns back into liquid water on plant leaves]"
+         ]
+      },
+      {
+         "line": 9,
+         "text": "Chirp-chirp-chirp!",
+         "unread": [
+            "chirp-chirp-chirp !"
+         ]
+      },
+      {
+         "line": 10,
+         "read": [
+            {
+               "ref": {"proposition":"P10"},
+               "said": "Barnaby looked up."
+            }
+         ],
+         "text": "Barnaby looked up. High on a wooden fence post sat Pip, a grey squirrel with a big, bushy tail. Pip held a large acorn between his front paws.",
+         "unread": [
+            "high on a wooden fence post sat pip , a grey squirrel with a big , bushy tail .",
+            "pip held a large acorn between his front paws .   [unread words: his front paws]"
+         ]
+      },
+      {
+         "line": 11,
+         "text": "\"What are you doing up there, Pip?\" Barnaby asked, tilting his head.",
+         "unread": [
+            "\"what are you doing up there ?\""
+         ]
+      },
+      {
+         "line": 12,
+         "text": "\"I’m getting ready for winter!\" Pip chattered, leaping from the fence to the thick trunk of the oak tree.",
+         "unread": [
+            "\"i'm getting ready for winter !\""
+         ]
+      },
+      {
+         "line": 13,
+         "read": [
+            {
+               "ref": {"proposition":"P12"},
+               "said": "Pip can dig up his hidden caches to eat."
+            }
+         ],
+         "text": "Pip was practicing a behavior called caching. During autumn, trees drop seeds like acorns and walnuts. Squirrels spend all day gathering these seeds and burying them in secret spots all across the yard. In the winter, when fresh food is hard to find under the snow, Pip can dig up his hidden caches to eat. And if Pip forgets where he buried an acorn? That buried seed can sprout in the spring and grow into a brand-new oak tree!",
+         "unread": [
+            "pip was practicing a behavior called caching .   [unread copula: practicing a behavior called caching]",
+            "during autumn , trees drop seeds like acorns and walnuts .",
+            "squirrels spend all day gathering these seeds and burying them in secret spots all across the yard .   [unread words: and burying them in secret spots all across the yard]",
+            "in the winter , when fresh food is hard to find under the snow , pip can dig up his hidden caches to eat .   [unread front: in the winter , when fresh food is hard to find under the snow; the clause after the comma is read]",
+            "and if pip forgets where he buried an acorn ?",
+            "that buried seed can sprout in the spring and grow into a brand-new oak tree !   [unread words: seed can sprout in the spring and grow into a brand-new oak tree]"
+         ]
+      },
+      {
+         "line": 14,
+         "read": [
+            {
+               "ref": {"proposition":"P13"},
+               "said": "Barnaby trotted over to the sunny patch near the flowerbed."
+            }
+         ],
+         "text": "Barnaby gave a gentle woof to say goodbye to Pip and trotted over to the sunny patch near the flowerbed. He lay down in the grass and let the warm sunlight soak into his fur.",
+         "unread": [
+            "barnaby gave a gentle woof to say goodbye to pip .   [unread words: a gentle woof to say goodbye to pip]",
+            "he lay down in the grass and let the warm sunlight soak into his fur .   [unread words: and let the warm sunlight soak into his fur]"
+         ]
+      },
+      {
+         "line": 15,
+         "read": [
+            {
+               "ref": {"proposition":"P14"},
+               "said": "Barnaby's ears flicked toward the hedge."
+            },
+            {
+               "ref": {"proposition":"P15"},
+               "said": "Dogs had powerful hearing."
+            }
+         ],
+         "text": "As he rested, Barnaby’s ears flicked toward the hedge. Dogs have powerful hearing—they can hear sounds at frequencies twice as high as human ears can detect! He heard the faint buzz of a late-season honeybee gathering nectar from a purple aster flower, transferring pollen from blossom to blossom to help the plants reproduce.",
+         "unread": [
+            "as he rested , barnaby 's ears flicked toward the hedge .   [unread front: as he rested; the clause after the comma is read]",
+            "they can hear sounds at frequencies twice as high as human ears can detect .   [unread words: high as human ears can detect]",
+            "he heard the faint buzz of a late-season honeybee gathering nectar from a purple aster flower , transferring pollen from blossom to blossom to help the plants reproduce .   [unread words: of a late-season honeybee gathering nectar from a purple aster flower , transferring pollen from blossom to blossom to help the plants reproduce]"
+         ]
+      },
+      {
+         "line": 16,
+         "text": "He closed his eyes, his tail giving one satisfied thump against the warm earth. The yard was a busy, living ecosystem full of soil builders, seed planters, and pollinators—and Barnaby was proud to keep watch over it all.",
+         "unread": [
+            "he closed his eyes , his tail giving one satisfied thump against the warm earth .   [unread words: , his tail giving one satisfied thump against the warm earth]",
+            "the yard was a busy , living ecosystem full of soil builders , seed planters , and pollinators , and barnaby was proud to keep watch over it all .   [unread copula: a busy , living ecosystem full of soil builders , seed planters , and pollinators , and barnaby was proud to keep watch over it all]"
+         ]
+      }
+   ],
+   "propositions": {
+      "P01": {
+         "act": "order",
+         "addressee": {"entity":"E01"},
+         "event": {"concept":"clock","oewn":"00491904-v"},
+         "line": 1,
+         "roles": {
+            "agent": {"entity":"E01"},
+            "for": {
+               "to": {"entity":"E02"},
+               "via": {"concept":"rel-for"}
+            }
+         },
+         "said": "\"Time for morning inspection!\" [someone] said.",
+         "segments": [
+            {
+               "sep": "",
+               "text": "\""
+            },
+            {
+               "concept": {"concept":"clock","oewn":"00491904-v"},
+               "sep": "",
+               "text": "Time"
+            },
+            {
+               "text": "for"
+            },
+            {
+               "refers": {"entity":"E02"},
+               "text": "morning inspection"
+            },
+            {
+               "sep": "",
+               "text": "!\""
+            },
+            {
+               "text": "[someone]"
+            },
+            {
+               "text": "said."
+            }
+         ]
+      },
+      "P02": {
+         "act": "narrate",
+         "event": {"concept":"think","oewn":"00691086-v"},
+         "line": 1,
+         "roles": {
+            "agent": {"entity":"E01"}
+         },
+         "said": "Barnaby thought.",
+         "segments": [
+            {
+               "refers": {"entity":"E01"},
+               "sep": "",
+               "text": "Barnaby"
+            },
+            {
+               "concept": {"concept":"think","oewn":"00691086-v"},
+               "text": "thought"
+            },
+            {
+               "sep": "",
+               "text": "."
+            }
+         ],
+         "words": "barnaby thought ."
+      },
+      "P03": {
+         "act": "narrate",
+         "event": {"concept":"walk"},
+         "line": 3,
+         "passedOver": [
+            "first"
+         ],
+         "roles": {
+            "agent": {"entity":"E01"},
+            "at": {
+               "to": {"entity":"E03"},
+               "via": {"concept":"rel-in"}
+            },
+            "dir": {"concept":"rel-over"},
+            "to": {
+               "to": {"entity":"E04"},
+               "via": {"concept":"rel-at"}
+            }
+         },
+         "said": "Barnaby walked over to the compost bin in the corner.",
+         "segments": [
+            {
+               "refers": {"entity":"E01"},
+               "sep": "",
+               "text": "Barnaby"
+            },
+            {
+               "concept": {"concept":"walk"},
+               "text": "walked"
+            },
+            {
+               "text": "over to"
+            },
+            {
+               "refers": {"entity":"E04"},
+               "text": "the compost bin"
+            },
+            {
+               "text": "in"
+            },
+            {
+               "refers": {"entity":"E03"},
+               "text": "the corner"
+            },
+            {
+               "sep": "",
+               "text": "."
+            }
+         ],
+         "words": "first , he walked over to the compost bin in the corner ."
+      },
+      "P04": {
+         "act": "narrate",
+         "event": {"concept":"be"},
+         "line": 4,
+         "roles": {
+            "attr": [
+               {"concept":"dark"},
+               {"concept":"warm"},
+               {"concept":"damp","oewn":"02559590-s"}
+            ],
+            "holder": {"entity":"E05"}
+         },
+         "said": "The dirt was dark, warm and damp.",
+         "segments": [
+            {
+               "refers": {"entity":"E05"},
+               "sep": "",
+               "text": "The dirt"
+            },
+            {
+               "concept": {"concept":"be"},
+               "text": "was"
+            },
+            {
+               "text": "dark, warm and damp."
+            }
+         ],
+         "words": "the soil was dark , warm , and damp ."
+      },
+      "P05": {
+         "act": "narrate",
+         "event": {"concept":"press","oewn":"01449876-v"},
+         "line": 4,
+         "roles": {
+            "agent": {"entity":"E01"},
+            "patient": {"entity":"E06"},
+            "to": {
+               "to": {"entity":"E05"},
+               "via": {"concept":"rel-at"}
+            }
+         },
+         "said": "Barnaby pressed his wet nose close to the dirt.",
+         "segments": [
+            {
+               "refers": {"entity":"E01"},
+               "sep": "",
+               "text": "Barnaby"
+            },
+            {
+               "concept": {"concept":"press","oewn":"01449876-v"},
+               "text": "pressed"
+            },
+            {
+               "refers": {"entity":"E06"},
+               "text": "his wet nose close"
+            },
+            {
+               "text": "to"
+            },
+            {
+               "refers": {"entity":"E05"},
+               "text": "the dirt"
+            },
+            {
+               "sep": "",
+               "text": "."
+            }
+         ],
+         "words": "barnaby pressed his wet nose close to the dirt ."
+      },
+      "P06": {
+         "act": "narrate",
+         "event": {"concept":"smell~02129213-v","oewn":"02129213-v"},
+         "line": 4,
+         "roles": {
+            "agent": {"entity":"E01"},
+            "dir": {"concept":"rel-down"},
+            "path": {
+               "to": {"entity":"E12"},
+               "via": {"concept":"rel-over"}
+            },
+            "patient": {"entity":"E11"}
+         },
+         "said": "Barnaby was smelling decomposition, the way natural things like dead leaves, twigs and vegetable peel break down over time.",
+         "segments": [
+            {
+               "refers": {"entity":"E01"},
+               "sep": "",
+               "text": "Barnaby"
+            },
+            {
+               "text": "was"
+            },
+            {
+               "concept": {"concept":"smell~02129213-v","oewn":"02129213-v"},
+               "text": "smelling"
+            },
+            {
+               "refers": {"entity":"E07"},
+               "text": "decomposition",
+               "within": [
+                  {"entity":"E11"}
+               ]
+            },
+            {
+               "refers": {"entity":"E11"},
+               "sep": "",
+               "text": ","
+            },
+            {
+               "refers": {"entity":"E08"},
+               "text": "the way natural things like dead leaves",
+               "within": [
+                  {"entity":"E11"}
+               ]
+            },
+            {
+               "refers": {"entity":"E11"},
+               "sep": "",
+               "text": ","
+            },
+            {
+               "refers": {"entity":"E09"},
+               "text": "twigs",
+               "within": [
+                  {"entity":"E11"}
+               ]
+            },
+            {
+               "refers": {"entity":"E11"},
+               "text": "and"
+            },
+            {
+               "refers": {"entity":"E10"},
+               "text": "vegetable peel break",
+               "within": [
+                  {"entity":"E11"}
+               ]
+            },
+            {
+               "text": "down over"
+            },
+            {
+               "refers": {"entity":"E12"},
+               "text": "time"
+            },
+            {
+               "sep": "",
+               "text": "."
+            }
+         ],
+         "underWay": true,
+         "words": "he was smelling decomposition , the way natural things like dead leaves , twigs , and vegetable peels break down over time ."
+      },
+      "P07": {
+         "act": "narrate",
+         "event": {"concept":"jab","oewn":"01232540-v"},
+         "line": 6,
+         "roles": {
+            "agent": {"entity":"E13"},
+            "from": {
+               "to": {"entity":"E05"},
+               "via": {"concept":"rel-out"}
+            },
+            "patient": {"entity":"E14"}
+         },
+         "said": "An earthworm poked its pink head out of the dirt.",
+         "segments": [
+            {
+               "refers": {"entity":"E13"},
+               "sep": "",
+               "text": "An earthworm"
+            },
+            {
+               "concept": {"concept":"jab","oewn":"01232540-v"},
+               "text": "poked"
+            },
+            {
+               "refers": {"entity":"E14"},
+               "text": "its pink head"
+            },
+            {
+               "text": "out of"
+            },
+            {
+               "refers": {"entity":"E05"},
+               "text": "the dirt"
+            },
+            {
+               "sep": "",
+               "text": "."
+            }
+         ],
+         "words": "an earthworm poked its pink head out of the soil ."
+      },
+      "P08": {
+         "act": "narrate",
+         "event": {"concept":"wiggle"},
+         "line": 7,
+         "passedOver": [
+            "quickly"
+         ],
+         "roles": {
+            "agent": {"entity":"E13"},
+            "dir": {"concept":"rel-back"},
+            "to": {
+               "to": {"entity":"E15"},
+               "via": {"concept":"rel-in"}
+            }
+         },
+         "said": "The earthworm wiggled back into its dark underground tunnel.",
+         "segments": [
+            {
+               "refers": {"entity":"E13"},
+               "sep": "",
+               "text": "The earthworm"
+            },
+            {
+               "concept": {"concept":"wiggle"},
+               "text": "wiggled"
+            },
+            {
+               "text": "back into"
+            },
+            {
+               "refers": {"entity":"E15"},
+               "text": "its dark underground tunnel"
+            },
+            {
+               "sep": "",
+               "text": "."
+            }
+         ],
+         "words": "the worm quickly wiggled back into its dark underground tunnel ."
+      },
+      "P09": {
+         "act": "narrate",
+         "event": {"concept":"trot"},
+         "line": 8,
+         "roles": {
+            "agent": {"entity":"E01"},
+            "path": {
+               "to": {"entity":"E16"},
+               "via": {"concept":"rel-across"}
+            }
+         },
+         "said": "Barnaby trotted across the soft green lawn.",
+         "segments": [
+            {
+               "refers": {"entity":"E01"},
+               "sep": "",
+               "text": "Barnaby"
+            },
+            {
+               "concept": {"concept":"trot"},
+               "text": "trotted"
+            },
+            {
+               "text": "across"
+            },
+            {
+               "refers": {"entity":"E16"},
+               "text": "the soft green lawn"
+            },
+            {
+               "sep": "",
+               "text": "."
+            }
+         ],
+         "words": "barnaby trotted across the soft green lawn ."
+      },
+      "P10": {
+         "act": "narrate",
+         "event": {"concept":"look"},
+         "line": 10,
+         "roles": {
+            "agent": {"entity":"E01"},
+            "dir": {"concept":"rel-up"}
+         },
+         "said": "Barnaby looked up.",
+         "segments": [
+            {
+               "refers": {"entity":"E01"},
+               "sep": "",
+               "text": "Barnaby"
+            },
+            {
+               "concept": {"concept":"look"},
+               "text": "looked"
+            },
+            {
+               "text": "up."
+            }
+         ],
+         "words": "barnaby looked up ."
+      },
+      "P11": {
+         "act": "content",
+         "event": {"concept":"eat"},
+         "inside": true,
+         "line": 13,
+         "roles": {
+            "agent": {"entity":"E18"}
+         }
+      },
+      "P12": {
+         "act": "narrate",
+         "event": {"concept":"dig~01312361-v","oewn":"01312361-v"},
+         "line": 13,
+         "modal": {"concept":"ability"},
+         "roles": {
+            "agent": {"entity":"E18"},
+            "path": {
+               "to": {"entity":"E19"},
+               "via": {"concept":"rel-up"}
+            },
+            "purpose": {"proposition":"P11"}
+         },
+         "said": "Pip can dig up his hidden caches to eat.",
+         "segments": [
+            {
+               "refers": {"entity":"E18"},
+               "sep": "",
+               "text": "Pip"
+            },
+            {
+               "text": "can"
+            },
+            {
+               "concept": {"concept":"dig~01312361-v","oewn":"01312361-v"},
+               "text": "dig"
+            },
+            {
+               "text": "up"
+            },
+            {
+               "refers": {"entity":"E19"},
+               "text": "his hidden caches"
+            },
+            {
+               "text": "to"
+            },
+            {
+               "concept": {"concept":"eat"},
+               "text": "eat"
+            },
+            {
+               "sep": "",
+               "text": "."
+            }
+         ],
+         "words": "pip can dig up his hidden caches to eat ."
+      },
+      "P13": {
+         "act": "narrate",
+         "event": {"concept":"trot"},
+         "line": 14,
+         "roles": {
+            "agent": {"entity":"E01"},
+            "at": {
+               "to": {"entity":"E20"},
+               "via": {"concept":"rel-near"}
+            },
+            "dir": {"concept":"rel-over"},
+            "to": {
+               "to": {"entity":"E21"},
+               "via": {"concept":"rel-at"}
+            }
+         },
+         "said": "Barnaby trotted over to the sunny patch near the flowerbed.",
+         "segments": [
+            {
+               "refers": {"entity":"E01"},
+               "sep": "",
+               "text": "Barnaby"
+            },
+            {
+               "concept": {"concept":"trot"},
+               "text": "trotted"
+            },
+            {
+               "text": "over to"
+            },
+            {
+               "refers": {"entity":"E21"},
+               "text": "the sunny patch"
+            },
+            {
+               "text": "near"
+            },
+            {
+               "refers": {"entity":"E20"},
+               "text": "the flowerbed"
+            },
+            {
+               "sep": "",
+               "text": "."
+            }
+         ],
+         "words": "barnaby trotted over to the sunny patch near the flowerbed ."
+      },
+      "P14": {
+         "act": "narrate",
+         "event": {"concept":"flicker","oewn":"02164607-v"},
+         "line": 15,
+         "roles": {
+            "agent": {"entity":"E22"},
+            "to": {
+               "to": {"entity":"E23"},
+               "via": {"concept":"rel-toward"}
+            }
+         },
+         "said": "Barnaby's ears flicked toward the hedge.",
+         "segments": [
+            {
+               "refers": {"entity":"E01"},
+               "sep": "",
+               "text": "Barnaby",
+               "within": [
+                  {"entity":"E22"}
+               ]
+            },
+            {
+               "refers": {"entity":"E22"},
+               "sep": "",
+               "text": "'s ears"
+            },
+            {
+               "concept": {"concept":"flicker","oewn":"02164607-v"},
+               "text": "flicked"
+            },
+            {
+               "text": "toward"
+            },
+            {
+               "refers": {"entity":"E23"},
+               "text": "the hedge"
+            },
+            {
+               "sep": "",
+               "text": "."
+            }
+         ],
+         "words": "barnaby 's ears flicked toward the hedge ."
+      },
+      "P15": {
+         "act": "narrate",
+         "event": {"concept":"have"},
+         "line": 15,
+         "roles": {
+            "agent": {
+               "kinds": [
+                  {"concept":"dog"}
+               ]
+            },
+            "patient": {"entity":"E24"}
+         },
+         "said": "Dogs had powerful hearing.",
+         "segments": [
+            {
+               "refers": {
+                  "kinds": [
+                     {"concept":"dog"}
+                  ]
+               },
+               "sep": "",
+               "text": "Dogs"
+            },
+            {
+               "concept": {"concept":"have"},
+               "text": "had"
+            },
+            {
+               "refers": {"entity":"E24"},
+               "text": "powerful hearing"
+            },
+            {
+               "sep": "",
+               "text": "."
+            }
+         ],
+         "words": "dogs have powerful hearing ."
+      }
+   },
+   "reader": {
+      "package": "oorexx_slam_bostoncrab"
+   },
+   "schema": "alchemy.bostoncrab.reading\/1",
+   "source": {
+      "file": "story2\/story.txt"
+   }
+}
