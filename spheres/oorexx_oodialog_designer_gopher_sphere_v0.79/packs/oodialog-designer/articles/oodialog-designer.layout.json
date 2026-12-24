@@ -1,0 +1,32 @@
+{
+  "kind": "article",
+  "id": "oodialog-designer.layout",
+  "sphere": "oodialog-designer",
+  "version": "0.1",
+  "section": "integration",
+  "title": "Code layout: granular rules in layout files, chosen by the project or the person, never changing what code means",
+  "authority": "project-artifact",
+  "summary": "Designer v0.63 (docs/LAYOUT.md, src/OodLayout.cls, no ooDialog). A layout file name.layout.txt holds rule = value lines: name, description, indent.width, indent.tabs, tab.width, indent.do, indent.end (outer|body), indent.select, indent.then, indent.continuation, indent.method, indent.label (left|code), comments.indent (code|keep), keywords.case (keep|lower|upper|capital), space.after.comma (keep|one), blank.lines.max (-1 as written), trailing.blanks (strip|keep); unknown rules and values refused naming the line. Shipped in layouts/: designer, oodialog (3 spaces, method bodies a level in, as ooDialog.cls), capitals, lowercase, tabs, endbody; the person's own in ~/.ood-layouts. Choice: the project's (layout use=ID in .oodproj), else the person's (OOD_LAYOUT or first line of ~/.ood-layout), else the designer's (.OodLayout~chosen(project)). Studio: Code > Code layout... (Use it for me, Use it for this project), Lay out this code (one undoable edit), Lay out all the form's code. tools/oodlayout.rex [--layout ID|FILE] [--write|--check] FILE... (--check exits 1 for a commit hook; logging via oorexx_logging_v0.7 when ESTATE_PACKAGES has it). format(text) changes only leading/trailing blanks, instruction keyword case, a blank after commas and blank-line runs; strings and comments never; it compares oodLayoutSignature before and after and refuses (93.900) any change of meaning. Trial: the designer's 44 class files laid out as oodialog all compiled, passed the suite, and were stable. Tests: t35_layout 21 checks; tests/ood/st21_layout on both runners.",
+  "invariants": [
+    "A layout never changes what code means: its signature is checked after every layout and a change is refused.",
+    "Nobody's layout is imposed: the project's choice, else the person's, else the designer's own.",
+    "Strings and comments are never laid out; a block comment's continued lines are kept as they are."
+  ],
+  "topics": [
+    "code-layout",
+    "indentation",
+    "formatter",
+    "style",
+    "tools"
+  ],
+  "related": [
+    "oodialog-designer.tabs",
+    "oodialog-designer.richedit"
+  ],
+  "provenance": {
+    "package": "packages/oorexx_oodialog_designer_v0.63",
+    "branch": "animatedads/oorexx oodialog-designer 8df7bd2",
+    "written_by": "Claude (Opus 5.5)",
+    "date": "2026-12-13"
+  }
+}
