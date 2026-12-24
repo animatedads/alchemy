@@ -1,0 +1,89 @@
+{
+ "kind": "article",
+ "id": "plan42.spec-1-6",
+ "version": "0.8",
+ "sphere": "plan42",
+ "title": "Node specification 1.6: BLOCK and LEAVE, unions, python3-only nodes, decorators, and front-end faults that gave wrong results",
+ "authority": "Architecture: Tom Dyer. Code dev21: Claude (Fable 5.2), label check by Claude (Opus 5.5), on dev20; earlier core: Claude (Opus 5.5) and ChatGPT. Written by: Claude (Opus 5.5), plan42-harvest chat, 23 Dec 2026",
+ "summary": "Plan42 1.6 (package dev21, Autobuild PASS 23 Dec 2026). BLOCK and LEAVE carry forward gotos, switch fall-through and continue in general for loops. A union is a STRUCT with one live member. yield_from, format_value, import_from, bytes, ellipsis and decorators are python3 only. Faults repaired: the C front end lifted libclang's guesses after a missing header; the Python front end turned tuples and sets of constants into lists and bytes into text, and the python3 lowering dropped decorators. Every harvest table made before dev21 can hold wrong lifts.",
+ "instruction": "Tom Dyer, 23 Dec 2026: 00:07 continue; 00:58 continue.",
+ "decided": [
+  "BLOCK {name, body} runs its body; LEAVE {name} ends the nearest enclosing BLOCK of that name, through any loops and blocks inside it. BREAK, CONTINUE and RETURN keep their meaning inside a block.",
+  "A LEAVE outside a BLOCK of its name in the same routine is a field problem in --validate.",
+  "python3: a block whose leaves are all directly in it, with no break or continue to an outer loop, is a loop that runs once; any other block catches _P42Leave(name), a BaseException. ooRexx: DO LABEL and LEAVE label. Classic Rexx: a loop that runs once; refused when a break or continue would pass through it.",
+  "A STRUCT with union: true has one live member. A store makes a member live; a read of another member raises (C would reinterpret bytes, Plan42 does not model bytes); a union nothing has stored to reads as zero-filled; copy keeps the live member only.",
+  "yield, await and walrus were in the python3 backend before 1.4 and need no newer label. yield_from, format_value, import_from, bytes, ellipsis, decorators, async routines and unions need spec 1.6.",
+  "A target that cannot carry a routine (variadic, decorated, async) refuses inside the routine, when it is called. dev20 said Classic Rexx, C and Bash refused a variadic routine; they did not.",
+  "A constant becomes a LITERAL only when JSON holds it as it is. A tuple, a set or a dictionary with keys that are not text is a TUPLE, SET or DICT node.",
+  "c2plan42 0.8 parses with keep-going. A statement, block, declaration or function a parse error touches stays raw, and so does every use of a declaration an error touches."
+ ],
+ "faults_fixed": [
+  "c2plan42 0.4 to 0.7: libclang's guesses after a parse error were lifted (scale_it(x) / 2 with scale_it undeclared became an integer division). Errors after the first missing header were not reported.",
+  "py2plan42: (1, 2) became [1, 2]; a set became a list; {1: v} became {'1': v}; b'x' became 'x'; ... became 'Ellipsis'.",
+  "python3 lowering: decorators were dropped; a static method gained self; module-level async def became def; a class kept its first base only; from __future__ was written after the helpers; _ and __ parameters both became _p42_value; an empty set was written {}; return (yield) lost its parentheses; a raw statement of several lines kept the file's indentation.",
+  "Classic Rexx, C and Bash wrote a routine with a *rest parameter as if it took one argument.",
+  "C backend: C that newer compilers reject (a number passed to fputs, .len on a const char *, numeric parameters typed as text). 5 of 17 conformance cases failed to compile on Tom's host under dev20."
+ ],
+ "measured": {
+  "python_harvest_files_whose_python3_lowering_compiles": {
+   "dev20": "289 of 434",
+   "dev21": "434 of 434"
+  },
+  "python_census_raw_statements": {
+   "dev20": 1998,
+   "dev21": 607
+  },
+  "c_files_with_parse_errors_default_include_path": "408 of 707 (12,525 errors); see sphere plan42-harvest for the harvest with dev4's headers",
+  "conformance": "21 cases; run_plan42 python3 and ooRexx, plan42c python3, ooRexx and Classic Rexx 21 of 21 each; Bash 3 pass, 18 refused; C 2 pass, 19 refused; no wrong answer on any route",
+  "end_to_end": "tests/frontend/c_v16.c: gcc's program, the python3 lowering and the ooRexx lowering print the same 20 lines; tests/frontend/py_v16.py round-trips on python3",
+  "autobuild": "run 20261223T012326Z-e4766f310ffc-4001ebd6: PASS, 176 unit tests, 1 older skip; the C end-to-end and missing-header tests ran on the host; the C route had no compile failures (5 under dev20)"
+ },
+ "not_done": [
+  "A backward goto, a goto into a block, a computed goto, a switch with the default before a case, and a union of numbers stay raw.",
+  "normalise_inline_block in plan42c.py comments out all but the first line of an inline impl when no indentation parses (ChatGPT's code; reported, REQ-00014139).",
+  "The compile check proves the python3 lowering is valid Python, not that it behaves as the source; fixtures and conformance cases test behaviour."
+ ],
+ "invariants": [
+  "A lift that could change what the program computes stays raw, with the reason.",
+  "A target that cannot carry a node refuses; compatibility reports it high.",
+  "What a parse error touches is never lifted."
+ ],
+ "related": [
+  "plan42.spec-1-5",
+  "plan42.spec-1-4",
+  "plan42.core-dev9-dev13",
+  "plan42.conformance",
+  "plan42.known-issues",
+  "plan42.version-sequence"
+ ],
+ "provenance": [
+  {
+   "artifact": "packages/plan42_alchemy_bridge_v0.1-dev21/spec/PLAN42_NODE_SPECIFICATION.md",
+   "sha256": "263243beb7943849f0620c680886b2bc50d7e381fdfec27ab425ffffa3ccdd34"
+  },
+  {
+   "artifact": "packages/plan42_alchemy_bridge_v0.1-dev21/docs/PLAN42_SPEC_1_6_DEV21.md",
+   "sha256": "d9cfb72e50029f73819aeacd59a6f79a785a5b2f01771f2443455dbef352daba"
+  },
+  {
+   "artifact": "packages/plan42_alchemy_bridge_v0.1-dev21/tools/plan42_v14.py",
+   "sha256": "108722d173045fd80e5c7dee2a13194694a3e3e0779093441682d25c640d4722"
+  },
+  {
+   "artifact": "packages/plan42_alchemy_bridge_v0.1-dev21/tools/c2plan42.py",
+   "sha256": "839314a65d4c776e0882934489a17a0d4d7b2d909e69519fc70adbac8809ec18"
+  },
+  {
+   "artifact": "packages/plan42_alchemy_bridge_v0.1-dev21/tools/py2plan42.py",
+   "sha256": "b785c90ed47415d09776c5d7a7667039614299052a0db3b553d07ee9ef8e3d79"
+  },
+  {
+   "artifact": "packages/plan42_alchemy_bridge_v0.1-dev21/tests/frontend/c_v16.c",
+   "sha256": "9a46fb44decbcda53ed72f405c8a21198cc9c10a2e8e3ea55d5c9f7c776eb112"
+  },
+  {
+   "artifact": "packages/plan42_alchemy_bridge_v0.1-dev21/tests/conformance/cases.json",
+   "sha256": "8d6b3dcfca10b47393a213e02348e2fa74badc5068809b5ec78e9de53851f53e"
+  }
+ ]
+}
