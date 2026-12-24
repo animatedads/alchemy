@@ -1,0 +1,29 @@
+/* guarded.mi - larger.mi with a return code and a monitor for MCH1202, decimal data error.
+   Program: Gemini; the monitor is the one of IBM's example, whose program MI01 is made safe in the same way. */
+DCL SPCPTR ARG1_PTR PARM;
+DCL SPCPTR ARG2_PTR PARM;
+DCL SPCPTR RES_PTR  PARM;
+DCL SPCPTR RC_PTR   PARM;
+DCL OL PARM_LIST (ARG1_PTR, ARG2_PTR, RES_PTR, RC_PTR) PARM EXT;
+
+DCL DD ARG1   PKD(7,2) BAS(ARG1_PTR);
+DCL DD ARG2   PKD(7,2) BAS(ARG2_PTR);
+DCL DD RESULT PKD(7,2) BAS(RES_PTR);
+DCL DD RC     CHAR(1)  BAS(RC_PTR);
+
+DCL EXCM DATAERROR EXCID(H'0C02') BP (M1202) IMD;
+
+ENTRY * (PARM_LIST) EXT;
+
+        CMPNV(B) ARG1, ARG2 / HI(USE_ARG1);
+        CPYNV    RESULT, ARG2;
+        B        RETURN;
+USE_ARG1:
+        CPYNV    RESULT, ARG1;
+RETURN:
+        CPYBLA   RC, '0';          /* no error */
+        RTX      *;
+M1202:
+        CPYBLA   RC, '1';          /* what the caller gave is no number */
+        RTX      *;
+PEND;
