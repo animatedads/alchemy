@@ -1,0 +1,35 @@
+from typing import List, Optional
+import math
+
+class Account:
+    """A bank account."""
+    def __init__(self, owner: str, balance: float = 0.0):
+        self.owner = owner
+        self.balance = balance
+
+    def deposit(self, amount: float) -> None:
+        if amount <= 0:
+            raise ValueError(f"bad amount {amount:.2f}")
+        self.balance += amount
+
+    def __str__(self) -> str:
+        return f"{self.owner}: {self.balance:,.2f}"
+
+def total(xs: List[int]) -> int:
+    t: int = 0
+    for i, x in enumerate(xs):
+        if x % 2 == 0 and x not in [2, 4]:
+            t += x
+        elif x is None:
+            pass
+        else:
+            t -= x
+    return t
+
+if __name__ == "__main__":
+    a = Account("bob", 5.0)
+    a.deposit(3)
+    print(a)
+    print("total", total([1, 2, 3]))
+    for i in range(10):
+        print(i)
