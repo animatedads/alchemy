@@ -1,0 +1,52 @@
+{
+ "id": "ct.webnotes",
+ "kind": "article",
+ "sphere": "cornerman-teach",
+ "section": "use",
+ "version": "0.17",
+ "title": "Notes in the teach window for web pages, and the DevTools send order: client 0.1-dev14 (23 Dec 2026)",
+ "authority": "architecture Tom Dyer (23 Dec 2026 00:08, \"continue\"); coding Claude (Fable 5.2); written by Claude (Fable 5.2), lane cornerman-teach. Sealed before code: REQ-00014113 (WN01-WN07, GT04) and REQ-00014119 (DT01)",
+ "summary": "Client 0.1-dev14, Autobuild PASS (run 20261223T004657Z-f323382e4a5b-4b03cca4). NOTES: the panel injected into each page of the teach window lists the session's notes, typed and spoken, with Edit and Remove, and has a note line. A spoken note stays as heard: in the teach window nothing is changed without a click, the certain git phrases included. Learned words (ct.notes) and the certain git phrases are offered on one button; a correction teaches. The loose git guesses of Teach Terminal ('get stuff', 'get status') are not offered on web pages: this is narrower than the sealed WN02, because one button carries the whole offer and 'we get stuff delivered' is ordinary speech. The list lives in the client (TeachWindow), not the page, so it is redrawn on every page; the Speech switch too (before dev14 it showed off after a move while speech was on). A session of notes with no steps is saved (before: dropped). PRIVACY: what is typed in the panel's text boxes cannot be read by the page. The panel script is added before any script of the page (Page.addScriptToEvaluateOnNewDocument, isolated world cornermanTeach), so its capture listeners on window come first; they stop key, input, composition and clipboard events whose target is the panel while one of its text boxes has focus. Enter and Esc are acted on in that listener; F8 (hold to talk) passes. Limit: this rests on being first, which holds in the teach window's own profile (no extensions). Mutation: with the shield removed the live check WN05 fails and the page sees every key. DT01, A DEFECT IN THE CLIENT SINCE dev1: DevTools.send sent on java.net.http.WebSocket from several threads. That WebSocket refuses a send while another is pending; the refusal was ignored, so the command was dropped and its caller waited 15 s. Measured: 8 threads x 50 commands at once, 73 of 400 answered in the browser, 50 of 400 against a stand-in server. Sends now go one at a time and a failed send completes its future with the reason. Tests: DT01 (unit, stand-in server, runs in Autobuild) and DT01-live. Any other program that shares one java.net.http.WebSocket between threads has the same fault. Possibly the cause of dev10's page set-up timeout ('no page to teach in'), which dev10 answered with a retry: not proven (retry taken once in five runs before the fix today, none in seven after). TESTS: unit 182 PASS, 7 NOT RUN, as root and as an ordinary user; speech 9 (synthetic voices); live browser 39 PASS in seven runs after the fix; interop with server dev3 12. Not tested: speech in the panel with a microphone; the teach window started from the packaged app. ALSO: GT04, 'get push notifications' is left as heard in Teach Terminal. On a short window the panel scrolls inside the window.",
+ "invariants": [
+  "In the teach window a spoken note is never changed without the user’s click.",
+  "The page cannot read what the user types in the panel.",
+  "DevTools commands are sent one at a time; none is dropped silently."
+ ],
+ "provenance": [
+  {
+   "artifact": "autobuild/receipts/20261223T003547Z-CLAUDE-cornerman_teach_client-v0.1-dev14-47edad.json",
+   "sha256": "2b593dcfd11bbf4116a7d80737129ab2380d8803c8c2c64cf9915ab36dd2ec0d"
+  },
+  {
+   "artifact": "packages/cornerman_teach_client_v0.1-dev14/src/main/java/org/rasenfalcon/cornerman/teach/TeachWindow.java",
+   "sha256": "f8650999c02a97566889b83b2616807fdcb7b7cf7d9326aba4f90ce037df04c0"
+  },
+  {
+   "artifact": "packages/cornerman_teach_client_v0.1-dev14/src/main/java/org/rasenfalcon/cornerman/teach/DevTools.java",
+   "sha256": "ced57c10ccd8216131a1af447c6892255a99b4422066fc3ae845c881f525188f"
+  },
+  {
+   "artifact": "packages/cornerman_teach_client_v0.1-dev14/src/main/java/org/rasenfalcon/cornerman/teach/Notes.java",
+   "sha256": "71849b69b7965f70e1e9801c51eee3672477740efa08bfb2d1cc1c2d519e721a"
+  },
+  {
+   "artifact": "packages/cornerman_teach_client_v0.1-dev14/src/main/resources/web/teach-panel.js",
+   "sha256": "6bff9e81ae366b4499fb7b2181288189219d580f6b54b392cae497182a76a0b8"
+  },
+  {
+   "artifact": "packages/cornerman_teach_client_v0.1-dev14/src/test/java/org/rasenfalcon/cornerman/teach/TeachWindowLive.java",
+   "sha256": "4eed7c6a9748d9aa1b9d4883b4b1afdc75675fe7fefd26b47d966f27e3254c5b"
+  },
+  {
+   "artifact": "packages/cornerman_teach_client_v0.1-dev14/QUALIFICATION.md",
+   "sha256": "c7033839ad3e8ac7052bd4fca6e05fc3ca5c09bea403b684d52c2876351eadb4"
+  }
+ ],
+ "related": [
+  "ct.notes",
+  "ct.capture",
+  "ct.speech",
+  "ct.client",
+  "ct.tests"
+ ]
+}
