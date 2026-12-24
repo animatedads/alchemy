@@ -1,0 +1,44 @@
+{
+ "id": "ct.desktopreach",
+ "kind": "article",
+ "sphere": "cornerman-teach",
+ "section": "design",
+ "version": "0.19",
+ "title": "Cornerman desktop: what an agent may reach (24 Dec 2026)",
+ "authority": "architecture Tom Dyer, 23 Dec 2026 15:07 and 24 Dec 2026 11:59; coding and written by Claude (Opus 5.6), lane cornerman-teach. Sealed before code: REQ-00014829 (AU01-AU12)",
+ "summary": "Package oorexx_cornerman_desktop v0.1-dev6, Autobuild PASS (run 20261224T123129Z-63cecf287d19-10cdd5f6). FAULT MENDED, there since dev1: Claude Code and Codex were started with the person's own MCP servers, so a tool there that was once allowed could write. Now only the servers that the app names are loaded. LESSONS go to the agent through cornerman-teach mcp, on at first. DECISIONS go through cornerman-teach bridge --only rules.endpoints,rules.describe,rules.call,rules.snippet --calls 20, off until the person switches them on, for each conversation. This needs Teach dev18: dev17 passes over --only and would open every rules tool, so the app asks Teach for its version and refuses an older one. CLAUDE CODE: --restricted --strict-mcp-config --mcp-config, --allowedTools with the named tools, and --settings with deny rules Read(//path/**); the signs * ? [ ] ( ) in a path are escaped. CODEX: --ignore-user-config (only the model and provider lines of config.toml are given again), mcp_servers.* by -c, and in place of --sandbox a permissions profile that extends :read-only and denies folders. In its paths [ * ? are patterns and are escaped, and a folder that is a link must be named by what it leads to, else Codex does not start. GEMINI CLI takes servers from its settings files only, so it gets no tools of ours, none of the person's, and the never-go-here rule as words. The side panel says which it is. TESTED with the real programs and a stand-in for the model: Claude Code 2.1.358 and 2.1.346, Codex 0.180.0 and 0.177.3, Gemini CLI 0.74.1, with decisions from core dev34 and dev36 and rules dev6. NOT TESTED: a real model, the live Cornerman, Windows, macOS.",
+ "invariants": [
+  "No MCP server but those that the app names is loaded for a task.",
+  "An agent cannot release, promote, publish or fill a hole.",
+  "The app says locked only where the program was seen to lock.",
+  "No agent is started in a folder that the person said never to enter.",
+  "Decisions are off until the person switches them on."
+ ],
+ "provenance": [
+  {
+   "artifact": "autobuild/receipts/20261224T122836Z-CLAUDE-oorexx_cornerman_desktop-v0.1-dev6-087e20.json",
+   "sha256": "4090548d92d4b313deaeac9fe91eaebc383162c2da3e45a3ca53a02cb6f47209"
+  },
+  {
+   "artifact": "packages/oorexx_cornerman_desktop_v0.1-dev6/src/DeskReach.cls",
+   "sha256": "9508d8cc238f09a16ba67752b7a22854f6eb20cac24784db03747ace4b9e48a5"
+  },
+  {
+   "artifact": "packages/oorexx_cornerman_desktop_v0.1-dev6/tests/unit_reach.rex",
+   "sha256": "a5c9a99cdcf961a83bbce2b5eb0c182125e7ae7578255b69d6db133ffa1b6a9d"
+  },
+  {
+   "artifact": "packages/oorexx_cornerman_desktop_v0.1-dev6/tests/live/live_agents.rex",
+   "sha256": "be6c04ffd6e1b37c910a0ecf535f9d527d40c8cc8788464b602430e680f364f7"
+  },
+  {
+   "artifact": "packages/oorexx_cornerman_desktop_v0.1-dev6/QUALIFICATION.md",
+   "sha256": "23e202626990c8f42ebc1a68de8c890a322fe0872e0ee0534ca30613d44ccd65"
+  }
+ ],
+ "related": [
+  "ct.desktopdecisions",
+  "ct.bridge",
+  "ct.keepout"
+ ]
+}

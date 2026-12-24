@@ -1,0 +1,39 @@
+{
+ "id": "ct.capture",
+ "kind": "article",
+ "sphere": "cornerman-teach",
+ "section": "design",
+ "version": "0.19",
+ "title": "The teach window: a Chromium-family browser driven over DevTools, and what it captures",
+ "authority": "architecture and decision C2 Tom Dyer (19 Dec 2026 11:15); coding none yet; written by Claude (Opus 5.5), lane cornerman-teach (REQ-00013079, REQ-00013083, REQ-00013085)",
+ "summary": "Decision C2: no browser extension in v0.1. The Java client opens a Chromium-family browser (Chrome, Edge or Chromium) with its own teaching profile and drives it over the DevTools protocol, as browser-ui-kit drives Claude and ChatGPT pages from ooRexx; the app adds the Teach panel to each page itself. Reasons: one install, no store-listed extension, no per-browser package, nothing tied to a browser vendor's store. Cost: the user teaches in a separate profile and signs in there. The person's main profile is not used: a debugging port on it would expose every cookie to any local process, and current Chrome refuses remote debugging on the default profile. Firefox later through WebDriver BiDi. Fallback (Route 2, only if users will not teach in a separate window): a thin extension that forwards captures to the Java app as its native-messaging host. Capture rules: recording only while the user has Teach switched on, with a visible indicator; no passive capture, no history collection. Element identity is semantic first (role, accessible name, label text, nearest heading, form name); the CSS path is a fallback, because sites change layout more often than labels. URLs are kept as origin plus path template; query strings dropped. Values: selects, radios and checkboxes record the choice; free text records nothing by default and the field becomes ASK unless the user ticks keep-this-value (D2, recommended, open). Never read at all: password fields, one-time-code and cc-* autocomplete fields, card- or IBAN-shaped inputs. Page text captured into a lesson is marked PAGE-DERIVED and Full Nelson's POLICY_INSTRUCTION detector runs on it, because a page can plant label text that reads like instructions. The teach window declares automation in its user agent, as browser-ui-kit does, and never answers a bot check.",
+ "invariants": [
+  "Recording happens only while Teach is switched on, with a visible indicator.",
+  "The person's main browser profile is never driven over DevTools.",
+  "Password, one-time-code and card fields are never read.",
+  "Page-derived text in a lesson is marked PAGE-DERIVED and checked for planted instructions."
+ ],
+ "provenance": [
+  {
+   "artifact": "spheres/browser_ui_kit_sphere_v0.2/packs/browser-ui-kit/articles/browser-ui-kit.start.json",
+   "sha256": "b7b52b7d76d239e23e81dc7835160aa233088d8e4c856541130753b3fae568d9"
+  },
+  {
+   "artifact": "spheres/browser_ui_kit_sphere_v0.2/packs/browser-ui-kit/articles/browser-ui-kit.safety.json",
+   "sha256": "26748c0aa701e226cea5c8a32ae72e5bcba90ae088eb7bc1042f008b0c4221fc"
+  },
+  {
+   "artifact": "spheres/oorexx_cornerman_gopher_sphere_v0.1-dev22/packs/cornerman/articles/cornerman.nelson.json",
+   "sha256": "d31149d1a537f37db78e6d21cf7743e65f9a195083d5af0ea75dc6a74a425fdc"
+  },
+  {
+   "artifact": "spheres/browser_api_sphere/packs/browser-api-access/articles/baa-virtual-browser.json",
+   "sha256": "fb6d8fd77e1fe9821e13442ca449962d781ed61c5e8e34d09bdd76694a52cf84"
+  }
+ ],
+ "related": [
+  "ct.lessons",
+  "ct.client",
+  "ct.tests"
+ ]
+}

@@ -1,0 +1,42 @@
+{
+ "id": "ct.desktopchanges",
+ "kind": "article",
+ "sphere": "cornerman-teach",
+ "section": "design",
+ "version": "0.19",
+ "title": "Cornerman desktop: an agent suggests changes to files, the person applies them (24 Dec 2026)",
+ "authority": "architecture Tom Dyer, \"continue\", 24 Dec 2026 07:04; coding and written by Claude (Opus 5.6), lane cornerman-teach. Sealed before code: REQ-00014539 (CH01-CH12)",
+ "summary": "Package oorexx_cornerman_desktop v0.1-dev3, Autobuild PASS (run 20261224T072151Z-8d9bee6d8a59-35dc0956). dev2 (run 20261224T071831Z-6c65fd37b25c-9637f193) has the same behaviour with one untrue sentence on screen: use dev3. THE IDEA: the agent is started read-only and stays so. It writes a change in its answer, the same way for Claude Code, Codex and Gemini CLI. THE FORM, each mark alone at the start of a line: @@CHANGE path, @@FIND, whole lines as they are now, @@WITH, the lines to put there, @@END; @@FIND and @@WITH may come again before @@END. A new file: @@NEW path, the file, @@END. DeskChanges.cls reads, checks, applies and undoes; it is the only class that writes to the person's folder. CHECK: the lines must be in the file exactly once, compared as whole lines; the parts are placed in the file as it is, not one after another; line ends, permissions and all other bytes stay. REFUSED: absolute paths, .., any link on the way, .git, a folder the person said never to enter (a lock here, not only an instruction), text that is missing or there twice, files that are not text, mixed line ends, over 2 MB. ooRexx is translated, never run, and the card says if it would not compile. APPLY checks again and refuses if the file is not what was shown. The file as it was is kept first in ~/.cornerman-desktop/undo; the write is read back, because a full disk does not say so, and put back if it is not whole. UNDO refuses if the file changed since. Apply all checks all of them first, and puts the earlier ones back if a later one cannot be written. The next message tells the agent what was applied, undone or left. NOT BUILT: deleting, renaming, binary files, running tests, clearing the undo folder. NOT TESTED: whether a real agent keeps to the form; if it does not, its words are shown and nothing is applied.",
+ "invariants": [
+  "The agent never gets a tool that writes; only the person's Apply does.",
+  "What is written is exactly what was shown.",
+  "A place that is not found exactly once is refused, never guessed.",
+  "Nothing is written before the old file is kept."
+ ],
+ "provenance": [
+  {
+   "artifact": "autobuild/receipts/20261224T071935Z-CLAUDE-oorexx_cornerman_desktop-v0.1-dev3-bfd47d.json",
+   "sha256": "1dc57d92b3837a771180c43013612a0814e88af3363d157eb2413e26d9d73025"
+  },
+  {
+   "artifact": "packages/oorexx_cornerman_desktop_v0.1-dev3/src/DeskChanges.cls",
+   "sha256": "d9cccbcacdc6d39ee53cc3223460e3d49e8ef98a73a18672c2a51947e4efcf8a"
+  },
+  {
+   "artifact": "packages/oorexx_cornerman_desktop_v0.1-dev3/src/DeskAgents.cls",
+   "sha256": "78843f37a6f940f37c67b64676ba36bc90a6c154c15b92eb029ae7287629b15b"
+  },
+  {
+   "artifact": "packages/oorexx_cornerman_desktop_v0.1-dev3/tests/unit_changes.rex",
+   "sha256": "d592e7cd7b9d2ffe7b51dc2f00b8b14aa6cf9d61570ecdb1bdc8c7f09b7ad3f8"
+  },
+  {
+   "artifact": "packages/oorexx_cornerman_desktop_v0.1-dev3/QUALIFICATION.md",
+   "sha256": "859a108724a15cf8b0e7c0984d55b5d45fc22e24c06773c0e3f9f07cca56dc3f"
+  }
+ ],
+ "related": [
+  "ct.desktop",
+  "ct.keepout"
+ ]
+}
