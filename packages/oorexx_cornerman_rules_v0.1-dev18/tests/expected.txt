@@ -1,0 +1,18 @@
+oorexx_cornerman_rules v0.1-dev18 -- expectations, written before the code.
+Architecture: Tom Dyer. Questions that led here: Gemini, passed on by Tom Dyer, 24 December 2026. Text: Claude (Opus 5.6). DRAFT until Tom Dyer approves it.
+The lists of dev1 to dev17 stay in force (expected_dev1.txt to expected_dev17.txt), but for the end code in EX04, which SE04 replaces.
+
+SE01 JSON with the same name twice in one object is refused, at any depth, wherever text from outside is read: a call over MCP, /api/decide, the
+     gateway, a chain, a rule, an endpoint, a kept case, an answer to a question, a reply of an LLM and of an API. Also when one of the two is written
+     with \u or in another Unicode form. The refusal names the name.
+SE02 Text that looks the same decides the same: values, items of lists, names and what a rule says are brought to Unicode form NFC. NFC in ooRexx
+     gives the same as Python's unicodedata for every code point with a decomposition or a class, and for 20,000 random strings.
+     Upper and lower case, spaces and look-alikes of other scripts are not changed. Text that is not UTF-8 is left as it is.
+SE03 A notice says plainly that an AI model answered a question that was used, which model, and which question; and that the rules then decided.
+     Without such an answer the notice is as before. A receipt decided again gives the same notice.
+SE04 The program for old code runs the old code also where the rules do not decide, and prints what it says. It ends with 1 when something is
+     different, else with 2 when something is not decided, else with 0. In all four languages.
+SE05 A warning when, with LATEST, a rule for a wider area is newer than one for a place in it, both can apply to one request and they disagree: it names
+     both rules, an example and what to do. Also when the newer one starts only later. None when they agree, when they can never meet, when
+     exceptRegions leaves the place out, or when priority decides. Random sets against trying every request: 0 differences.
+SE06 Nothing that was decided before is decided otherwise, but for text in another form than NFC. A warning stops no release. DP28 holds.

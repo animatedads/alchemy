@@ -1,0 +1,13 @@
+{"process":"openAccount","title":"Open an account",
+ "parameters":[{"name":"customer","type":"STRING","required":true},{"name":"age","type":"NUMBER","min":0,"max":130,"required":true,"title":"Your age"}],
+ "steps":[
+  {"id":"age","ask":"checkAge","with":{"years":"input.age"},"go":["yes"]},
+  {"id":"credit","get":"bureau","with":{"who":"input.customer"},"take":{"score":{"from":"data.score","type":"NUMBER","min":0,"max":999}}},
+  {"id":"decide","ask":"mayOpen","with":{"score":"credit.score"},"go":["yes"]},
+  {"id":"look","person":"Is the picture on the passport the same person?","with":{"customer":"input.customer"},"go":["yes"],"days":7},
+  {"id":"open","do":"accounts","with":{"customer":"input.customer","kind":{"is":"current"}},"take":{"number":{"type":"STRING"}}}],
+ "targets":{
+  "bureau":{"url":{"dev":"https://dev.bureau.example.org/v1/{who}","prod":"https://bureau.example.org/v1/{who}"},"credential":"bureau-key"},
+  "accounts":{"url":"https://core.example.org/accounts","credential":"core-key"}},
+ "data":{"about":"PEOPLE","effect":"SIGNIFICANT","decides":"PERSON","law":["UK"],"basis":"CONTRACT","purpose":"To decide whether we can open an account for you",
+  "contact":"rights@bank.example.org","keepDays":400,"children":false,"fields":{"customer":"PERSONAL","age":"PERSONAL"}}}

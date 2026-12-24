@@ -1,0 +1,19 @@
+oorexx_cornerman_rules v0.1-dev17 -- expectations, written before the code.
+Architecture: Tom Dyer. Text: Claude (Opus 5.6), 2026-12-24. DRAFT until Tom Dyer approves it.
+The lists of dev1 to dev16 stay in force (expected_dev1.txt to expected_dev16.txt).
+
+HOW MANY ITEMS. A rule can count the items of a list.
+
+CN01 count(tags) > 3 stands in a sentence wherever a number can; also in when, in applies and at the head of a table column. An item that comes
+     twice counts twice. An empty list counts 0.
+CN02 The check knows what cannot be: no gap and no conflict is reported for a list that cannot exist (it has "red" and no items; or it has items,
+     and none of those that are allowed). Every example in a finding is a list that really has the count and the items it speaks of.
+CN03 Random rule sets that mix has and count, against a separate judge and against trying every kind of list: 0 differences in calls; PROVED is
+     never wrong, in either direction.
+CN04 The walk through the holes says "the number of items in tags", and a choice settles the hole.
+CN05 rules.examples gives lists with the right number of items, at each limit and beside it, and the programs run on them. A limit above 100 items
+     is left out and told.
+CN06 Kept cases, receipts, impact (also when only one side counts), the gateway and CLARIFY work as for has.
+CN07 count of something that is not a list, count(tags) compared with text, and count sent as a parameter are refused with the reason.
+CN08 Rules without count give the answers of dev16 to the last character.
+CN09 DP28 holds. rules.coverage was looked at (0.94 s in Autobuild in dev15): what is found is written down, also when nothing can be gained.

@@ -1,0 +1,23 @@
+oorexx_cornerman_rules v0.1-dev11 -- expectations, written before the code.
+Architecture: Tom Dyer. Text: Claude (Opus 5.6), 2026-12-24. DRAFT until Tom Dyer approves it.
+The lists of dev1 to dev10 stay in force (expected_dev1.txt to expected_dev10.txt).
+
+KEPT CASES. The check says whether rules agree and leave no gap. It cannot say whether they are right. A customer knows some answers that
+must stay as they are: "17 years old, in the UK: no". Each is kept beside the endpoint, and each release is held against them.
+
+KC01 rules.case_put keeps a case: a name, parameters, the result that must come, and if wanted a date, answers to questions, a reason.
+     It says at once whether the rules on main give that result now.
+KC02 A case that could never hold is refused: a parameter, a result or a value that the endpoint does not have, or a required parameter left out.
+KC03 rules.release runs all cases, counts the broken ones and lists the first ten (all, when this list was first written): what was expected, what came, and which rules said it. dev takes the release.
+KC04 live and prod refuse a release while a case is broken. No flag gets round it. The way out is the rule or the case, and the history has both.
+KC05 A rollback is never held up by a case.
+KC06 No LLM, API, note or other endpoint is asked. A question gets the answer that stands in the case; without one the case is broken and says so.
+KC07 Cases are not decisions: no count, no receipt, no charge.
+KC08 A case with a date is decided on that date, one without on the day it is run.
+KC09 At most 50 for an endpoint. 50 cases over 60 rules: release and promotion each stay under the limit of DP28.
+     (100 when this list was first written, sha256 10b38f37...: they took up to 0.86 s here, too near to the second on a slower machine.)
+KC10 rules.cases runs them against main, a stage or a release, and shows who put each, when and why. Changes and removals stay in the history.
+KC11 A case says broken exactly when a call would give another result: random rule sets, random changes, 0 differences.
+KC12 For an endpoint about people the answer reminds the user to keep invented people only.
+KC13 A read-only account sees the cases and cannot change them.
+KC14 bin/try.sh knows them: keep NAME {parameters} RESULT, cases, forget NAME.
