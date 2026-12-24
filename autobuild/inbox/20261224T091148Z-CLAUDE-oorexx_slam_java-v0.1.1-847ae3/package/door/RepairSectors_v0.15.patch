@@ -1,0 +1,57 @@
+--- RepairSectors.cls	2026-12-21 22:50:14.000000000 +0000
++++ RepairSectors.cls	2026-12-22 00:22:43.695947980 +0000
+@@ -18,7 +18,7 @@
+ ::constant module_lastChanged "2026-12-21"
+ 
+ ::method formats class
+-  return "json xml edi jcl code"
++  return "json xml edi jcl java code"
+ 
+ ::method repair class
+   use strict arg format, text
+@@ -27,11 +27,33 @@
+     when format~lower == "xml" then return .XmlRepair~repair(text)
+     when format~lower == "edi" then return .EdiRepair~repair(text)
+     when format~lower == "jcl" then return .JclRepair~repair(text)
++    when format~lower == "java" then do
++      /* oorexx_slam_java asks the JDK's own compiler, through BSF4ooRexx.
++         A node without a JDK still gets the layout repair, and is told so. */
++      j = self~java
++      if j \== .nil then return j~repair(text)
++      r = .CodeRepair~repair(text, format)
++      if \r~hasIndex("warnings") then r["warnings"] = .array~new
++      r["warnings"]~append(.RepairEdit~make("JAVA_NOT_CHECKED", 1, "layout only: no JDK, BSF4ooRexx or oorexx_slam_java on this node"))
++      return r
++    end
+     when format~lower == "code" then return .CodeRepair~repair(text)
+     when .CodeRepair~family(format) \== "" & .CodeRepair~family(format) \== "other" then return .CodeRepair~repair(text, format)
+     otherwise raise syntax 93.900 array("unknown repair format:" format "(formats:" self~formats || ")")
+   end
+ 
++/* the Java checker, loaded when first asked for; .nil where it cannot run */
++::method java class
++  expose java
++  if \var("java") then do
++    java = .nil
++    signal on any name none
++    p = .context~package~loadPackage("RepairJava.cls")
++    java = p~findClass("JAVAREPAIR")~new
++  end
++none:
++  return java
++
+ /* is the text already right? "" or the first error */
+ ::method check class
+   use strict arg format, text
+@@ -40,6 +62,11 @@
+     when format~lower == "xml" then return .XmlStrict~check(text)
+     when format~lower == "edi" then return .EdiRepair~check(text)
+     when format~lower == "jcl" then return .JclRepair~check(text)
++    when format~lower == "java" then do
++      j = self~java
++      if j == .nil then return ""
++      return j~check(text)
++    end
+     when format~lower == "code" then do
+       r = .CodeRepair~repair(text)
+       if r["edits"]~items = 0 then return ""

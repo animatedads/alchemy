@@ -1,0 +1,20 @@
+public class ShoppingCart {
+    public static double averagePrice(double[] prices) {
+        double total = 0;
+
+        for (int i = 0; i <= prices.length; i++) {
+            total += prices[i];
+        }
+
+        return total / prices.length;
+    }
+
+    public static boolean isMember(String status) {
+        return status == "ACTIVE";
+    }
+
+    public static void main(String[] args) {
+        System.out.println(averagePrice(new double[]{10, 20, 30}));
+        System.out.println(isMember(new String("ACTIVE")));
+    }
+}
