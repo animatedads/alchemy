@@ -1,0 +1,27 @@
+{
+ "authority": "project-artifact",
+ "id": "cornerman-rules.try",
+ "kind": "article",
+ "section": "use",
+ "sphere": "cornerman-rules",
+ "version": "0.1-dev7",
+ "title": "Try it on your own computer",
+ "summary": "sh bin/try.sh in the package starts the real Cornerman core with the plugin on this computer only, with an example endpoint, and gives a prompt: ask, rules, rule, holes, publish, code, raw, quit. Architecture: Tom Dyer. Code and article: Claude (Opus 5.6), 23 December 2026. Rule engine: oorexx_business_rules, by ChatGPT.",
+ "invariants": [
+  "It needs ooRexx, curl, openssl and the repository of the estate. Set ALCHEMY_REPO_ROOT when the package is not in its packages folder.",
+  "code python writes a program that runs as it is in another terminal, after reading env.sh of the folder.",
+  "Everything at the prompt goes over MCP and TLS, as an agent would send it.",
+  "quit stops it and deletes its keys. It reads nothing of a real node."
+ ],
+ "provenance": [
+  {
+   "artifact": "packages/oorexx_cornerman_rules_v0.1-dev7.zip",
+   "sha256": "0e04c80774305ca41b7b98d3ca13523a09b4bca738234556f2f5a33af0e5fc17"
+  }
+ ],
+ "related": [
+  "cornerman-rules.endpoint",
+  "cornerman-rules.paste",
+  "cornerman-rules.holes"
+ ]
+}

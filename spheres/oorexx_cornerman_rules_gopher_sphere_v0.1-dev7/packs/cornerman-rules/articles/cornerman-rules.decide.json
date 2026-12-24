@@ -1,0 +1,27 @@
+{
+ "authority": "project-artifact",
+ "id": "cornerman-rules.decide",
+ "kind": "article",
+ "section": "use",
+ "sphere": "cornerman-rules",
+ "version": "0.1-dev7",
+ "title": "rules.select and rules.decide",
+ "summary": "select lists every rule with SELECTED, OUT_OF_SCOPE, NOT_IN_FORCE or SCOPE_UNKNOWN and the reason. decide gives DECIDED, CLARIFY, GAP, CONFLICT, INVALID or RULE_ERROR for the request and for each output. Architecture: Tom Dyer. Code and article: Claude (Opus 5.6), 23 December 2026. Rule engine: oorexx_business_rules, by ChatGPT.",
+ "invariants": [
+  "CLARIFY names only the facts that can change the answer. A missing fact that cannot change it does not stop the decision and is listed in notNeeded.",
+  "GAP lists the nearest rows and the test that each failed. The program never guesses.",
+  "A request without an endpoint name goes to the only one it fits; otherwise the answer is WHICH_ENDPOINT or NO_ENDPOINT.",
+  "Each answer has the version, its SHA-256 and what each rule said.",
+  "Pass declaration to try rules that are not published."
+ ],
+ "provenance": [
+  {
+   "artifact": "packages/oorexx_cornerman_rules_v0.1-dev7.zip",
+   "sha256": "0e04c80774305ca41b7b98d3ca13523a09b4bca738234556f2f5a33af0e5fc17"
+  }
+ ],
+ "related": [
+  "cornerman-rules.check",
+  "cornerman-rules.declare"
+ ]
+}
