@@ -1,0 +1,37 @@
+{
+ "kind": "article",
+ "id": "asm.start",
+ "sphere": "oorexx-asm-machine",
+ "version": "0.1-dev2",
+ "title": "What it is and how to run it",
+ "section": "start",
+ "summary": "Assembly language interpreted in ooRexx for six chips: x86-64, MC68000, RISC-V RV32IMA, ARMv4T with Thumb, MOS 6502 and Zilog Z80. It assembles, checks the program for that chip, runs it, and steps forward and back.",
+ "authority": "built and tested offline (architecture Tom Dyer; code and writing Claude (Opus 5.6), 2026-12-24)",
+ "invariants": [
+  "A refused instruction changes nothing",
+  "Every refusal has a code, a line and a sentence"
+ ],
+ "procedure": [
+  "rexx asm.rex help",
+  "rexx asm.rex run examples/strings.asm",
+  "rexx asm.rex run examples/hello.arm",
+  "rexx asm.rex debug examples/faulty.asm",
+  "sh run_tests.sh"
+ ],
+ "provenance": [
+  {
+   "artifact": "packages/oorexx_asm_machine_v0.1-dev2/README.md",
+   "sha256": "d5789af3546de8091a6b2c754ecf50cf35d8b8c080be3b69f8eab78f0f865380",
+   "claim": "use, checks, results, limits"
+  },
+  {
+   "artifact": "packages/oorexx_asm_machine_v0.1-dev2/asm.rex",
+   "sha256": "4c15db0a85d97d82e354e04fb47658a49de0f23c142e37bff4c4ccdfdfb6219f",
+   "claim": "the command"
+  }
+ ],
+ "qualification_boundaries": {
+  "status": "189 suite checks pass; 0 differences from hardware or QEMU on six chips; 25 of 25 compiled C runs agree",
+  "field": "ooRexx 5.3.0 from the GitHub mirror; dev1 also on r13762; not run on r13196"
+ }
+}
