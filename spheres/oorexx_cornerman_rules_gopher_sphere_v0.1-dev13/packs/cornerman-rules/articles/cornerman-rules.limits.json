@@ -1,0 +1,26 @@
+{
+ "authority": "project-artifact",
+ "id": "cornerman-rules.limits",
+ "kind": "article",
+ "section": "evidence",
+ "sphere": "cornerman-rules",
+ "version": "0.1-dev13",
+ "title": "What it does not do",
+ "summary": "It tells whether rules are consistent and complete within the declared limits. It does not tell whether they are right or lawful. Architecture: Tom Dyer. Code and article: Claude (Opus 5.6), 23 December 2026. Rule engine: oorexx_business_rules, by ChatGPT.",
+ "invariants": [
+  "Conflicts under PRIORITY or with mandatory rules are only SAMPLED when the cases are too many to walk.",
+  "A value that a rule computes is only sampled in the search for conflicts.",
+  "A check in the core is cut short; very large libraries need jobs, which the core does not have yet.",
+  "No importer for JRules, Drools, SBVR or other products; only DMN decision tables."
+ ],
+ "provenance": [
+  {
+   "artifact": "packages/oorexx_cornerman_rules_v0.1-dev13.zip",
+   "sha256": "a8b4b0a2289ee542a8606e87231ffcfc9278ea531c7eab34f0506f53a91ca23b"
+  }
+ ],
+ "related": [
+  "cornerman-rules.results",
+  "cornerman-rules.install"
+ ]
+}

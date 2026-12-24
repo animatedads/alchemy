@@ -1,0 +1,27 @@
+{
+ "authority": "project-artifact",
+ "id": "cornerman-rules.tasks",
+ "kind": "article",
+ "section": "use",
+ "sphere": "cornerman-rules",
+ "version": "0.1-dev13",
+ "title": "A task for an LLM on a date",
+ "summary": "rules.task_put holds a date, an instruction and the rule to set when the answer is yes. On the date an agent asks rules.tasks with due, does the check, and calls rules.task_report with YES, NO or CANNOT_TELL and evidence. Architecture: Tom Dyer. Code and article: Claude (Opus 5.6), 23 December 2026. Rule engine: oorexx_business_rules, by ChatGPT.",
+ "invariants": [
+  "The rule is written by the user beforehand; the agent cannot change it.",
+  "NO and CANNOT_TELL look again after againInDays, until the last day.",
+  "It reaches prod only when the task says so and nothing else is waiting to be released.",
+  "The core has no scheduler for plugins: something must start the agent each day.",
+  "Prefer a dated rule with a lookup when the state can be looked up."
+ ],
+ "provenance": [
+  {
+   "artifact": "packages/oorexx_cornerman_rules_v0.1-dev13.zip",
+   "sha256": "a8b4b0a2289ee542a8606e87231ffcfc9278ea531c7eab34f0506f53a91ca23b"
+  }
+ ],
+ "related": [
+  "cornerman-rules.questions",
+  "cornerman-rules.agents"
+ ]
+}

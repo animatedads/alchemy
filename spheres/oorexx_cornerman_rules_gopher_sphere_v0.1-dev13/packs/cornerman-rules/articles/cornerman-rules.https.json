@@ -1,0 +1,29 @@
+{
+ "authority": "project-artifact",
+ "id": "cornerman-rules.https",
+ "kind": "article",
+ "section": "use",
+ "sphere": "cornerman-rules",
+ "version": "0.1-dev13",
+ "title": "Over HTTPS, with a key",
+ "summary": "A person makes a key for the plugin rules on the page /programs of Cornerman (v0.1-dev34 or later). A program sends it as a bearer token to POST /api/decide/NAME, to /api/gateway/NAME/... or to POST /api/process/NAME. Architecture: Tom Dyer. Code and article: Claude (Opus 5.6), 23 December 2026. Rule engine: oorexx_business_rules, by ChatGPT.",
+ "invariants": [
+  "Read status, not only the HTTP code: a GAP or a CLARIFY of /api/decide is a 200 without a decision.",
+  "A chain answers 200 however it ends, also UNSURE, so that a program which repeats every 5xx repeats nothing. A chain that changes something needs key.",
+  "A gateway may read only the headers that the manifest names; one that reads another answers 501 and decides nothing.",
+  "The receipt is in the body, or with a redirect in Decision-Receipt, Decision-Receipt-2 and so on.",
+  "PASS, get and do wait for the carrier of the core. Web pages have no address in the core yet.",
+  "Tested over TLS from the real listener, on the loopback address, not on the internet."
+ ],
+ "provenance": [
+  {
+   "artifact": "packages/oorexx_cornerman_rules_v0.1-dev13.zip",
+   "sha256": "a8b4b0a2289ee542a8606e87231ffcfc9278ea531c7eab34f0506f53a91ca23b"
+  }
+ ],
+ "related": [
+  "cornerman-rules.gateway",
+  "cornerman-rules.chains",
+  "cornerman-rules.paste"
+ ]
+}

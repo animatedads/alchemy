@@ -1,0 +1,29 @@
+{
+ "authority": "project-artifact",
+ "id": "cornerman-rules.kept",
+ "kind": "article",
+ "section": "use",
+ "sphere": "cornerman-rules",
+ "version": "0.1-dev13",
+ "title": "Answers that must stay",
+ "summary": "rules.case_put keeps a case beside an endpoint: these parameters, this result. Each release is held against the cases, and none goes to live or prod while one is broken. The check says whether rules agree; only the customer can say whether they are right. Architecture: Tom Dyer. Code and article: Claude (Opus 5.6), 23 December 2026. Rule engine: oorexx_business_rules, by ChatGPT.",
+ "invariants": [
+  "No flag gets round a broken case. Correct the rule, or change the case; the history has both.",
+  "rules.release counts the broken ones and explains the first ten: expected, got, and which rule said it. dev takes the release.",
+  "A case asks no LLM and nobody else; the answers to questions stand in the case.",
+  "as_of keeps it for one day; without it the case is run for today.",
+  "Ask the user for the right result. Never keep what the rules say now without asking.",
+  "At most 50 for an endpoint. For decisions about people, use invented people."
+ ],
+ "provenance": [
+  {
+   "artifact": "packages/oorexx_cornerman_rules_v0.1-dev13.zip",
+   "sha256": "a8b4b0a2289ee542a8606e87231ffcfc9278ea531c7eab34f0506f53a91ca23b"
+  }
+ ],
+ "related": [
+  "cornerman-rules.stages",
+  "cornerman-rules.check",
+  "cornerman-rules.holes"
+ ]
+}
