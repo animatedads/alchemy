@@ -1,0 +1,365 @@
+# Published instruction set: Intel 64 / AMD64, 64-bit mode, integer subset
+# Notation follows the Intel 64 and IA-32 Architectures Software Developer's Manual, volume 2.
+#   = MNEMONIC | what it does | flag effects, one letter per flag in the order of the flags: line
+#       m modified by the result   0 cleared   1 set   - unchanged   u undefined
+#       c depends on the shift or repeat count, see the manual   t modified, or tested
+#   operands | encoding
+#       V stands for 16, 32 and 64 and is expanded to three forms (66 prefix, none, REX.W)
+#       immZ is 16, 32, 32 sign-extended    imm8s is a sign-extended byte    immV is full width
+#       /0../7 and /r are the ModRM reg field    +r is a register in the opcode    +cc a condition
+#       d64 means 64 bits without REX.W     ib iw id iz iv are immediates    cb cd are branch offsets
+#       ~ marks an operand order that assemblers accept but the chip does not distinguish
+#   ! MNEMONIC... | why this chip file refuses it
+chip: x86-64
+title: Intel 64 / AMD64, 64-bit mode, integer instructions
+source: Intel 64 and IA-32 Architectures Software Developer's Manual, volume 2 (instruction set reference)
+byteorder: little
+flags: OF SF ZF AF PF CF
+= ADD | Add | mmmmmm
+acc8, imm8 | 04 ib
+accV, immZ | 05 iz
+r/m8, imm8 | 80 /0 ib
+r/mV, imm8s | 83 /0 ib
+r/mV, immZ | 81 /0 iz
+r/m8, r8 | 00 /r
+r/mV, rV | 01 /r
+r8, r/m8 | 02 /r
+rV, r/mV | 03 /r
+= OR | Logical inclusive or | 0mmum0
+acc8, imm8 | 0C ib
+accV, immZ | 0D iz
+r/m8, imm8 | 80 /1 ib
+r/mV, imm8s | 83 /1 ib
+r/mV, immZ | 81 /1 iz
+r/m8, r8 | 08 /r
+r/mV, rV | 09 /r
+r8, r/m8 | 0A /r
+rV, r/mV | 0B /r
+= ADC | Add with carry | mmmmmm
+acc8, imm8 | 14 ib
+accV, immZ | 15 iz
+r/m8, imm8 | 80 /2 ib
+r/mV, imm8s | 83 /2 ib
+r/mV, immZ | 81 /2 iz
+r/m8, r8 | 10 /r
+r/mV, rV | 11 /r
+r8, r/m8 | 12 /r
+rV, r/mV | 13 /r
+= SBB | Subtract with borrow | mmmmmm
+acc8, imm8 | 1C ib
+accV, immZ | 1D iz
+r/m8, imm8 | 80 /3 ib
+r/mV, imm8s | 83 /3 ib
+r/mV, immZ | 81 /3 iz
+r/m8, r8 | 18 /r
+r/mV, rV | 19 /r
+r8, r/m8 | 1A /r
+rV, r/mV | 1B /r
+= AND | Logical and | 0mmum0
+acc8, imm8 | 24 ib
+accV, immZ | 25 iz
+r/m8, imm8 | 80 /4 ib
+r/mV, imm8s | 83 /4 ib
+r/mV, immZ | 81 /4 iz
+r/m8, r8 | 20 /r
+r/mV, rV | 21 /r
+r8, r/m8 | 22 /r
+rV, r/mV | 23 /r
+= SUB | Subtract | mmmmmm
+acc8, imm8 | 2C ib
+accV, immZ | 2D iz
+r/m8, imm8 | 80 /5 ib
+r/mV, imm8s | 83 /5 ib
+r/mV, immZ | 81 /5 iz
+r/m8, r8 | 28 /r
+r/mV, rV | 29 /r
+r8, r/m8 | 2A /r
+rV, r/mV | 2B /r
+= XOR | Logical exclusive or | 0mmum0
+acc8, imm8 | 34 ib
+accV, immZ | 35 iz
+r/m8, imm8 | 80 /6 ib
+r/mV, imm8s | 83 /6 ib
+r/mV, immZ | 81 /6 iz
+r/m8, r8 | 30 /r
+r/mV, rV | 31 /r
+r8, r/m8 | 32 /r
+rV, r/mV | 33 /r
+= CMP | Compare: subtract, keep only the flags | mmmmmm
+acc8, imm8 | 3C ib
+accV, immZ | 3D iz
+r/m8, imm8 | 80 /7 ib
+r/mV, imm8s | 83 /7 ib
+r/mV, immZ | 81 /7 iz
+r/m8, r8 | 38 /r
+r/mV, rV | 39 /r
+r8, r/m8 | 3A /r
+rV, r/mV | 3B /r
+= ROL | Rotate left | c----c
+r/m8, 1 | D0 /0
+r/mV, 1 | D1 /0
+r/m8, CL | D2 /0
+r/mV, CL | D3 /0
+r/m8, imm8 | C0 /0 ib
+r/mV, imm8 | C1 /0 ib
+= ROR | Rotate right | c----c
+r/m8, 1 | D0 /1
+r/mV, 1 | D1 /1
+r/m8, CL | D2 /1
+r/mV, CL | D3 /1
+r/m8, imm8 | C0 /1 ib
+r/mV, imm8 | C1 /1 ib
+= RCL | Rotate left through carry | c----c
+r/m8, 1 | D0 /2
+r/mV, 1 | D1 /2
+r/m8, CL | D2 /2
+r/mV, CL | D3 /2
+r/m8, imm8 | C0 /2 ib
+r/mV, imm8 | C1 /2 ib
+= RCR | Rotate right through carry | c----c
+r/m8, 1 | D0 /3
+r/mV, 1 | D1 /3
+r/m8, CL | D2 /3
+r/mV, CL | D3 /3
+r/m8, imm8 | C0 /3 ib
+r/mV, imm8 | C1 /3 ib
+= SHL | Shift left | cccccc
+r/m8, 1 | D0 /4
+r/mV, 1 | D1 /4
+r/m8, CL | D2 /4
+r/mV, CL | D3 /4
+r/m8, imm8 | C0 /4 ib
+r/mV, imm8 | C1 /4 ib
+= SHR | Shift right, zero fill | cccccc
+r/m8, 1 | D0 /5
+r/mV, 1 | D1 /5
+r/m8, CL | D2 /5
+r/mV, CL | D3 /5
+r/m8, imm8 | C0 /5 ib
+r/mV, imm8 | C1 /5 ib
+= SAR | Shift right, sign fill | cccccc
+r/m8, 1 | D0 /7
+r/mV, 1 | D1 /7
+r/m8, CL | D2 /7
+r/mV, CL | D3 /7
+r/m8, imm8 | C0 /7 ib
+r/mV, imm8 | C1 /7 ib
+= NOT | One's complement | ------
+r/m8 | F6 /2
+r/mV | F7 /2
+= NEG | Two's complement | mmmmmm
+r/m8 | F6 /3
+r/mV | F7 /3
+= MUL | Unsigned multiply, double-width result | muuuum
+r/m8 | F6 /4
+r/mV | F7 /4
+= DIV | Unsigned divide of a double-width dividend | uuuuuu
+r/m8 | F6 /6
+r/mV | F7 /6
+= IDIV | Signed divide of a double-width dividend | uuuuuu
+r/m8 | F6 /7
+r/mV | F7 /7
+= MOVSB | Copy string element, byte | ------
+ | A4 str8
+= MOVSW | Copy string element, word | ------
+ | 66 A5 str16
+= MOVSD | Copy string element, doubleword | ------
+ | A5 str32
+= MOVSQ | Copy string element, quadword | ------
+ | REX.W A5 str64
+= CMPSB | Compare string elements, byte | cccccc
+ | A6 str8
+= CMPSW | Compare string elements, word | cccccc
+ | 66 A7 str16
+= CMPSD | Compare string elements, doubleword | cccccc
+ | A7 str32
+= CMPSQ | Compare string elements, quadword | cccccc
+ | REX.W A7 str64
+= STOSB | Store accumulator to string, byte | ------
+ | AA str8
+= STOSW | Store accumulator to string, word | ------
+ | 66 AB str16
+= STOSD | Store accumulator to string, doubleword | ------
+ | AB str32
+= STOSQ | Store accumulator to string, quadword | ------
+ | REX.W AB str64
+= LODSB | Load string element, byte | ------
+ | AC str8
+= LODSW | Load string element, word | ------
+ | 66 AD str16
+= LODSD | Load string element, doubleword | ------
+ | AD str32
+= LODSQ | Load string element, quadword | ------
+ | REX.W AD str64
+= SCASB | Compare accumulator with string element, byte | cccccc
+ | AE str8
+= SCASW | Compare accumulator with string element, word | cccccc
+ | 66 AF str16
+= SCASD | Compare accumulator with string element, doubleword | cccccc
+ | AF str32
+= SCASQ | Compare accumulator with string element, quadword | cccccc
+ | REX.W AF str64
+= BT | Test a bit | uu-uum
+r/mV, rV | 0F A3 /r
+r/mV, imm8 | 0F BA /4 ib
+= BTS | Test a bit and set it | uu-uum
+r/mV, rV | 0F AB /r
+r/mV, imm8 | 0F BA /5 ib
+= BTR | Test a bit and clear it | uu-uum
+r/mV, rV | 0F B3 /r
+r/mV, imm8 | 0F BA /6 ib
+= BTC | Test a bit and flip it | uu-uum
+r/mV, rV | 0F BB /r
+r/mV, imm8 | 0F BA /7 ib
+= TEST | And, keep only the flags | 0mmum0
+acc8, imm8 | A8 ib
+accV, immZ | A9 iz
+r/m8, imm8 | F6 /0 ib
+r/mV, immZ | F7 /0 iz
+r/m8, r8 | 84 /r
+r/mV, rV | 85 /r
+~r8, r/m8 | 84 /r
+~rV, r/mV | 85 /r
+= MOV | Copy | ------
+r/m8, r8 | 88 /r
+r/mV, rV | 89 /r
+r8, r/m8 | 8A /r
+rV, r/mV | 8B /r
+r8, imm8 | B0+r ib
+rV, immV | B8+r iv
+r/m8, imm8 | C6 /0 ib
+r/mV, immZ | C7 /0 iz
+= MOVZX | Copy, zero-extended | ------
+rV, r/m8 | 0F B6 /r
+r32, r/m16 | 0F B7 /r
+r64, r/m16 | REX.W 0F B7 /r
+= MOVSX | Copy, sign-extended | ------
+rV, r/m8 | 0F BE /r
+r32, r/m16 | 0F BF /r
+r64, r/m16 | REX.W 0F BF /r
+= MOVSXD | Copy a doubleword, sign-extended to 64 bits | ------
+r64, r/m32 | REX.W 63 /r
+= LEA | Load effective address: arithmetic, memory is not touched | ------
+rV, m | 8D /r
+= PUSH | Push 64 bits on the stack | ------
+r64 | d64 50+r
+r/m64 | d64 FF /6
+imm8s | d64 6A ib
+imm32s | d64 68 id
+= POP | Pop 64 bits from the stack | ------
+r64 | d64 58+r
+r/m64 | d64 8F /0
+= XCHG | Exchange | ------
+accV, rV | 90+r
+~rV, accV | 90+r
+r/m8, r8 | 86 /r
+r/mV, rV | 87 /r
+~r8, r/m8 | 86 /r
+~rV, r/mV | 87 /r
+= XADD | Exchange and add | mmmmmm
+r/m8, r8 | 0F C0 /r
+r/mV, rV | 0F C1 /r
+= CMPXCHG | Compare with the accumulator and exchange if equal | mmmmmm
+r/m8, r8 | 0F B0 /r
+r/mV, rV | 0F B1 /r
+= INC | Add 1, carry flag untouched | mmmmm-
+r/m8 | FE /0
+r/mV | FF /0
+= DEC | Subtract 1, carry flag untouched | mmmmm-
+r/m8 | FE /1
+r/mV | FF /1
+= IMUL | Signed multiply | muuuum
+r/m8 | F6 /5
+r/mV | F7 /5
+rV, r/mV | 0F AF /r
+rV, r/mV, imm8s | 6B /r ib
+rV, r/mV, immZ | 69 /r iz
+= SHLD | Shift left, bits come in from the second register | cccccc
+r/mV, rV, imm8 | 0F A4 /r ib
+r/mV, rV, CL | 0F A5 /r
+= SHRD | Shift right, bits come in from the second register | cccccc
+r/mV, rV, imm8 | 0F AC /r ib
+r/mV, rV, CL | 0F AD /r
+= CBW | Sign-extend AL into AX | ------
+ | 66 98
+= CWDE | Sign-extend AX into EAX | ------
+ | 98
+= CDQE | Sign-extend EAX into RAX | ------
+ | REX.W 98
+= CWD | Sign-extend AX into DX:AX | ------
+ | 66 99
+= CDQ | Sign-extend EAX into EDX:EAX | ------
+ | 99
+= CQO | Sign-extend RAX into RDX:RAX | ------
+ | REX.W 99
+= JMP | Jump | ------
+rel8 | EB cb
+rel32 | E9 cd
+r/m64 | d64 FF /4
+= Jcc | Jump if the condition holds | ------
+rel8 | 70+cc cb
+rel32 | 0F 80+cc cd
+= SETcc | Set a byte to 1 or 0 by a condition | ------
+r/m8 | 0F 90+cc /0
+= CMOVcc | Copy if the condition holds | ------
+rV, r/mV | 0F 40+cc /r
+= CALL | Push the return address and jump | ------
+rel32 | E8 cd
+r/m64 | d64 FF /2
+= RET | Pop the return address and jump to it | ------
+ | C3
+imm16 | C2 iw
+= LEAVE | Undo a stack frame: RSP = RBP, pop RBP | ------
+ | C9
+= LOOP | Decrement RCX, jump if it is not 0 | ------
+rel8 | E2 cb
+= LOOPE | Decrement RCX, jump if it is not 0 and ZF is 1 | ------
+rel8 | E1 cb
+= LOOPNE | Decrement RCX, jump if it is not 0 and ZF is 0 | ------
+rel8 | E0 cb
+= JRCXZ | Jump if RCX is 0 | ------
+rel8 | E3 cb
+= BSF | Find the lowest set bit | uumuuu
+rV, r/mV | 0F BC /r
+= BSR | Find the highest set bit | uumuuu
+rV, r/mV | 0F BD /r
+= TZCNT | Count trailing zero bits | uumuum
+rV, r/mV | F3 0F BC /r
+= LZCNT | Count leading zero bits | uumuum
+rV, r/mV | F3 0F BD /r
+= POPCNT | Count the set bits | 00m000
+rV, r/mV | F3 0F B8 /r
+= BSWAP | Reverse the byte order | ------
+r32 | 0F C8+r
+r64 | REX.W 0F C8+r
+= CLC | Clear the carry flag | -----0
+ | F8
+= STC | Set the carry flag | -----1
+ | F9
+= CMC | Flip the carry flag | -----m
+ | F5
+= CLD | String instructions go up | ------
+ | FC
+= STD | String instructions go down | ------
+ | FD
+= NOP | Nothing | ------
+ | 90
+r/mV | 0F 1F /0
+= ENDBR64 | Marks a legal target of an indirect branch | ------
+ | F3 0F 1E FA
+= SYSCALL | Ask the operating system; RCX and R11 are destroyed | ------
+ | 0F 05
+= INT3 | Breakpoint | ------
+ | CC
+= UD2 | Deliberately undefined | ------
+ | 0F 0B
+= HLT | Stop the processor (operating system only) | ------
+ | F4
+alias: SAL=SHL RETN=RET LOOPZ=LOOPE LOOPNZ=LOOPNE
+! AAA AAD AAM AAS DAA DAS PUSHA PUSHAD POPA POPAD BOUND INTO LDS LES SALC ARPL JCXZ | exists on 16- and 32-bit x86 but not in 64-bit mode
+! MOVSS MOVAPS MOVAPD MOVUPS MOVUPD MOVDQA MOVDQU MOVD MOVQ ADDSS ADDSD SUBSS SUBSD MULSS MULSD DIVSS DIVSD SQRTSS SQRTSD COMISD COMISS UCOMISD UCOMISS CVTSI2SD CVTTSD2SI CVTSD2SI CVTSS2SD CVTSD2SS PXOR XORPS XORPD PADDB PADDW PADDD PADDQ ADDPS ADDPD MULPS MULPD | is SSE; this version models the integer instructions only
+! VMOVAPS VMOVUPS VADDPS VADDPD VMULPS VMULPD VPXOR VPADDD VZEROUPPER | is AVX; this version models the integer instructions only
+! FLD FST FSTP FADD FSUB FMUL FDIV FILD FISTP FINIT FCOMI FXCH FSQRT | is x87 floating point; this version models the integer instructions only
+! CPUID RDTSC RDTSCP RDRAND RDSEED RDPMC | gives a different answer on each machine or run, so a run could not be repeated or stepped back
+! PUSHF PUSHFQ POPF POPFQ LAHF SAHF ENTER XLAT XLATB CMPXCHG8B CMPXCHG16B MOVBE ANDN BLSR BLSI BZHI PDEP PEXT MULX RORX SARX SHLX SHRX ADCX ADOX LOCK MFENCE LFENCE SFENCE PAUSE | is a real instruction that this chip file does not publish yet
+! IN OUT INSB OUTSB CLI STI LGDT LIDT LLDT LTR INVLPG WRMSR RDMSR IRET IRETQ SYSRET SYSEXIT SWAPGS INT | belongs to the operating system, not to a user program

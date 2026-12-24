@@ -1,0 +1,82 @@
+/* AsmMachines.cls - the catalogue: which chips exist and how to put a machine together.
+ * Architecture: Tom Dyer.  Code: Claude (Opus 5.6).
+ * A new chip is one more line in chips(), one .isa file and one class file. */
+::requires "AsmMachineCore.cls"
+::requires "AsmEnvironment.cls"
+::requires "M68000.cls"
+::requires "X86_64.cls"
+::requires "RiscV32.cls"
+::requires "ArmV4T.cls"
+::requires "Mos6502.cls"
+::requires "Z80.cls"
+::options digits 45
+
+::class AsmMachines public
+::constant module_version "0.1-dev2"
+::constant module_lastChanged "2026-12-24"
+::method chips class
+  return .array~of("x86-64","m68000","riscv32","armv4t","mos6502","z80")
+::method realChip class
+  use arg name
+  n=name~lower~translate("-","_")
+  if wordpos(n,"x86-64 x64 amd64 intel64 x86")>0 then return "x86-64"
+  if wordpos(n,"m68000 68000 68k m68k mc68000")>0 then return "m68000"
+  if wordpos(n,"riscv32 rv32ima rv32im rv32i rv32 riscv risc-v")>0 then return "riscv32"
+  if wordpos(n,"armv4t arm7tdmi arm arm7 thumb")>0 then return "armv4t"
+  if wordpos(n,"mos6502 6502")>0 then return "mos6502"
+  if wordpos(n,"z80 zilog-z80")>0 then return "z80"
+  call fault "UNKNOWN_CHIP","there is no chip module for" name,"Chips:" self~chips~toString("L",", ")
+::method isaDirectory class
+  s=.context~package~name
+  s=s~left(s~lastPos("/")-1)
+  return s"/../isa/"
+::method publishedSet class
+  use arg name
+  return .instructionSet~new(self~isaDirectory||self~realChip(name)".isa")
+::method newCpu class
+  use arg name
+  n=self~realChip(name); set=self~publishedSet(n)
+  select
+    when n="m68000" then return .M68000~new(set)
+    when n="riscv32" then return .RiscV32~new(set)
+    when n="armv4t" then return .ArmV4T~new(set)
+    when n="mos6502" then return .Mos6502~new(set)
+    when n="z80" then return .Z80~new(set)
+    otherwise return .X86_64~new(set)
+  end
+::method newAssembler class
+  use arg cpu
+  select
+    when cpu~isA(.M68000) then return .M68000Assembler~new(cpu~instructionSet)
+    when cpu~isA(.RiscV32) then return .RiscV32Assembler~new(cpu)
+    when cpu~isA(.ArmV4T) then return .ArmV4TAssembler~new(cpu)
+    when cpu~isA(.Mos6502) then return .Mos6502Assembler~new(cpu)
+    when cpu~isA(.Z80) then return .Z80Assembler~new(cpu)
+    otherwise return .X86_64Assembler~new(cpu)
+  end
+::method newEnvironment class
+  use arg cpu,input=""
+  select
+    when cpu~isA(.M68000) then return .Easy68kEnvironment~new(input)
+    when cpu~isA(.RiscV32) then return .LinuxCalls~new("Linux system calls",.array~of("A7","A0","A1","A2"),.array~of(63,64,93,94),input)
+    when cpu~isA(.ArmV4T) then return .LinuxCalls~new("Linux system calls",.array~of("R7","R0","R1","R2"),.array~of(3,4,1,248),input)
+    when cpu~isA(.Mos6502) then return .KernalEnvironment~new(input)
+    when cpu~isA(.Z80) then return .CpmEnvironment~new(input)
+    otherwise return .LinuxEnvironment~new(input)
+  end
+::method newMemory class
+  use arg name="paged"
+  select
+    when name="paged" then return .PagedMemory~new
+    when name="sparse" then return .SparseMemory~new
+    when name="cache" then return .CacheMemory~new(.PagedMemory~new)
+    otherwise call fault "UNKNOWN_MEMORY","there is no memory module" name,"Memories: paged, sparse, cache"
+  end
+/* source text -> a loaded machine, ready for its first step */
+::method build class
+  use arg chip,source,input="",memory="paged",selfModify=.false,tapeLimit=50000
+  cpu=self~newCpu(chip)
+  program=self~newAssembler(cpu)~assemble(source)
+  if selfModify then do s over program~segments; s~perm="rwx"; end
+  if memory~isA(.String) then memory=self~newMemory(memory)
+  return .AsmMachine~new(cpu,memory,self~newEnvironment(cpu,input),tapeLimit)~load(program)

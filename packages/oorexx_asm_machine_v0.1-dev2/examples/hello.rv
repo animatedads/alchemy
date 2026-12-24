@@ -1,0 +1,13 @@
+# hello.rv - RISC-V RV32IMA, Linux system calls: print a text, then exit with its length
+main:   la   a1, text          # what
+        la   a2, end
+        sub  a2, a2, a1        # how many bytes
+        mv   s0, a2
+        li   a0, 1             # to standard output
+        li   a7, 64            # write
+        ecall
+        mv   a0, s0
+        li   a7, 93            # exit
+        ecall
+text:   .ascii "Merry Rexxmas from RISC-V\n"
+end:
