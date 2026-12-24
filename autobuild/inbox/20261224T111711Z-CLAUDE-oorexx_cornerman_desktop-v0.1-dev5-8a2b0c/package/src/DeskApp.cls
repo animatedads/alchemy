@@ -1,0 +1,960 @@
+/* DeskApp.cls -- Cornerman desktop: the window. One set of ooDialog calls, so the same program runs on every
+ * renderer ("ooPanels"). Its drawing surfaces are the ooDialog Designer's (OodSurface, used unchanged).
+ * Architecture: Tom Dyer. Code: Claude (Opus 5.6), 24 Dec 2026. */
+::requires "ooDialog.cls"
+::requires "OodSurfaceDlg.cls"
+::requires "DeskPage.cls"
+::requires "DeskStore.cls"
+::requires "DeskGuard.cls"
+::requires "DeskTeach.cls"
+::requires "DeskTools.cls"
+::requires "DeskAgents.cls"
+::requires "DeskChanges.cls"
+::requires "DeskLog.cls"
+::requires "DeskService.cls"
+::requires "DeskDecisions.cls"
+
+::class DeskApp public subclass UserDialog inherit OodSurfaceHost
+::constant module_version "0.1-dev5"
+::constant module_lastChanged "2026-12-24"
+::constant RAIL 100
+::constant PAGE 110
+::constant SIDE 120
+::constant CARD 130
+::constant EDIT 131
+::attribute lock
+::attribute mode                           -- WORK DECIDE LESSONS TOOLS
+::attribute tool                           -- the tool chosen: code private english
+::attribute talk                           -- the open conversation
+::attribute talks                          -- all of them, newest first
+::attribute agents
+::attribute teach
+::attribute log                            -- the running log
+::attribute service                        -- the person's own Cornerman, through Teach's bridge
+::attribute decisions                      -- the Decisions page
+::attribute guard
+::attribute store
+::attribute tools
+::attribute running                            -- the agent's run, or .nil
+::attribute runTalk                        -- the conversation it belongs to: the person may look at another meanwhile
+::attribute steps                          -- what it has done so far
+::attribute held                           -- a message the guard stopped: a directory, or .nil
+::attribute lastCheck                      -- what the guard said of the last message, in words
+::attribute toolSaid                       -- the last tool's answer
+::attribute pageView
+::attribute railView
+::attribute sideView
+::attribute cardView
+::attribute edgeViews                      -- the card round the field: above it, left of it, right of it
+::attribute cardW
+::attribute cardH
+::attribute readyToType
+::attribute tallBox                        -- a task from another page is in the box: it is shown whole, to be read
+::attribute changes                        -- checks, applies and undoes what an agent suggests
+::attribute startAt                        -- the entry to show from, once: where a new answer begins
+::attribute opened                         -- the steps the person asked to see
+::attribute escapeAt
+::attribute enterAt                        -- when Enter last sent something
+::method init
+  use strict arg home, teachProgram = "", folder = ""
+  self~init:super
+  self~lock = .DeskPaintLock~new
+  self~store = .DeskStore~new(home)
+  self~guard = .DeskGuard~new
+  self~tools = .DeskTools~new(self~guard)
+  self~teach = .DeskTeach~new(teachProgram)
+  self~service = .DeskService~new(teachProgram, home, value("CORNERMAN_URL", , "ENVIRONMENT"), value("CORNERMAN_CA", , "ENVIRONMENT"))
+  self~log = .DeskLog~new(home"/desktop.log")
+  self~log~note("started")
+  self~service~listener = self; self~service~log = self~log
+  self~decisions = .DeskDecisions~new(self, self~service)
+  self~agents = .DeskAgents~new
+  self~mode = "WORK"; self~tool = "code"; self~running = .nil; self~runTalk = .nil; self~held = .nil
+  self~opened = .array~new; self~startAt = 0
+  self~changes = .DeskChanges~new(home"/undo")
+  self~steps = .array~new; self~lastCheck = ""; self~toolSaid = ""; self~readyToType = .false; self~tallBox = .false
+  self~talks = self~store~all
+  self~talk = .DeskConversation~new(folder)
+  parse value self~sizeFor(790, 470) with w h
+  self~create(0, 0, w, h, "Cornerman", "CENTER THICKFRAME MINIMIZEBOX MAXIMIZEBOX")
+::method defineDialog
+  /* made before the card's pieces, which reach 2 pixels over its edge: Qt 6 (v0.31) draws a frame round a field of
+     several lines whatever its style says, and there the later-made lie on top */
+  self~createEdit(self~EDIT, 0, 0, 10, 10, "MULTILINE AUTOSCROLLV WANTRETURN NOBORDER")
+  self~defineSurface(self~RAIL, 0, 0, 10, 10, "rail")
+  self~defineSurface(self~PAGE, 0, 0, 10, 10, "page")
+  self~defineSurface(self~SIDE, 0, 0, 10, 10, "side")
+  self~defineSurface(self~CARD, 0, 0, 10, 10, "card")
+  do id = 132 to 134; self~defineSurface(id, 0, 0, 10, 10, "card" || id); end
+  self~createPushButton(1, -50, -50, 10, 10, "DEFAULT NOTAB", "Send")
+::method initDialog
+  self~buildMenu
+  self~railView = self~view(.DeskRail, self~RAIL)
+  self~pageView = self~view(.DeskPage, self~PAGE)
+  self~sideView = self~view(.DeskSide, self~SIDE)
+  self~cardView = self~view(.DeskCard, self~CARD)
+  self~edgeViews = .array~new
+  do id = 132 to 134; self~edgeViews~append(self~view(.DeskCard, id)); end
+  e = self~newEdit(self~EDIT)
+  e~setFont(self~createFontEx(.DeskTheme~uiFont, 10))
+  self~enterAt = 0
+  e~connectKeyPress("onFieldKey", 13)
+  self~escapeAt = 0
+  e~connectKeyPress("onFieldEscape", 27)
+  self~connectEditEvent(self~EDIT, "CHANGE", "onFieldChange")
+  self~connectResize("onDeskResize")
+  self~arrange
+  self~readLessons
+  self~service~readState
+  self~show_
+  self~readyToType = .true
+  e~assignFocus
+::method view private
+  use strict arg class, id
+  v = class~new
+  v~app = self
+  self~attachSurface(id, v)
+  return v
+::method buildMenu private
+  m = .UserMenuBar~new(300, , , .false)
+  m~addPopup(301, "&Cornerman")
+  m~addItem(310, "&New conversation" || "09"x || "Ctrl+N", "", "onNew")
+  m~addItem(311, "Choose &folder...", "", "onFolder")
+  m~addItem(312, "&Stop the agent", "", "onStop")
+  m~addSeparator(390)
+  m~addItem(319, "E&xit", "END", "onExit")
+  m~addPopup(302, "&View")
+  m~addItem(320, "&Work", "", "onWork")
+  m~addItem(326, "&Decisions", "", "onDecide")
+  m~addItem(321, "&Lessons", "", "onLessons")
+  m~addItem(322, "&Tools", "", "onTools")
+  m~addSeparator(391)
+  m~addItem(323, "Page &up", "", "onPageUp")
+  m~addItem(324, "Page &down", "", "onPageDown")
+  m~addItem(325, "To the &end", "END", "onPageEnd")
+  m~addPopup(303, "&Agent", "END")
+  n = 0
+  do id over self~agents~talkers
+    n = n + 1
+    opt = ""; if id == self~agents~talkers~lastItem then opt = "END"
+    m~addItem(340 + n, self~agents~titleOf(id), opt, "onAgent" || n)
+  end
+  if \m~complete then return
+  do n = 1 to self~agents~talkers~items; m~connectCommandEvent(340 + n, "onAgent" || n, self); end
+  do pair over .array~of("310 onNew", "311 onFolder", "312 onStop", "319 onExit", "320 onWork", "321 onLessons", "326 onDecide", "322 onTools", "323 onPageUp", "324 onPageDown", "325 onPageEnd")
+    m~connectCommandEvent(pair~word(1), pair~word(2), self)
+  end
+  m~attachTo(self)
+/* ---- where things are ---- */
+::method sizeFor private unguarded         -- in dialog units: what is wanted, or what a small screen has room for
+  use strict arg w, h
+  signal on syntax name asItIs
+  d = .DlgUtil~screenSize                  -- the screen in dialog units, then in pixels
+  if \datatype(d[1], "N") | \datatype(d[2], "N") then return w h
+  if d[1] < 300 | d[2] < 200 then return w h
+  return min(w, trunc(d[1] - 8)) min(h, trunc(d[2] - 60))     -- 60: the title, the menu and a task bar
+asItIs:
+  return w h
+::method arrange unguarded
+  r = self~clientRect
+  w = r~right - r~left; h = r~bottom - r~top
+  rail = 228; side = 268
+  if w < 980 then side = 224
+  mid = w - rail - side
+  card = 118; if self~tallBox then card = min(330, h % 2)
+  if self~mode == "LESSONS" then card = 0
+  if self~mode == "TOOLS" then card = 190
+  if self~mode == "DECIDE" then card = self~decisions~boxHeight
+  self~put(self~RAIL, 0, 0, rail, h)
+  self~put(self~PAGE, rail, 0, mid, h - card)
+  self~put(self~SIDE, w - side, 0, side, h)
+  /* The field stands in a gap between four drawn pieces of one card. Nothing overlaps: Windows puts the first-made
+     control on top and Qt the last-made, so a field lying on a drawn card would be hidden on one of them. */
+  self~cardW = mid; self~cardH = card
+  cw = min(740, mid - 72); x = max(36, (mid - cw) % 2) + 14; fw = cw - 28
+  top = 11; fh = card - 72
+  if card = 0 then do; x = 0; fw = 1; fh = 1; rail = -9000; end      -- put away, not hidden: a drawn layer outlives hide
+  y = h - card
+  self~edge(self~cardView, self~CARD, rail, y, 0, top + fh - 2, mid, max(1, card - top - fh + 2))
+  self~edge(self~edgeViews[1], 132, rail, y, 0, 0, mid, top + 2)
+  self~edge(self~edgeViews[2], 133, rail, y, 0, top + 2, x + 2, max(1, fh - 4))
+  self~edge(self~edgeViews[3], 134, rail, y, x + fw - 2, top + 2, max(1, mid - x - fw + 2), max(1, fh - 4))
+  e = self~newEdit(self~EDIT)
+  e~moveTo(rail + x, y + top); e~resizeTo(fw, fh)
+::method edge private unguarded
+  use strict arg view, id, left, top, x, y, w, h
+  view~ox = x; view~oy = y
+  self~put(id, left + x, top + y, w, h)
+::method put private unguarded
+  use strict arg id, x, y, w, h
+  b = self~newPushButton(id)
+  b~moveTo(x, y); b~resizeTo(max(1, w), max(1, h))
+::method onDeskResize unguarded
+  self~arrange
+  self~surfacesMoved
+  return 0
+/* ---- what the page shows ---- */
+::method show_ unguarded
+  select case self~mode
+    when "WORK" then b = self~workBlocks
+    when "LESSONS" then b = self~lessonBlocks
+    when "DECIDE" then b = self~decisions~blocks
+    otherwise b = self~toolBlocks
+  end
+  self~pageView~goTo = .nil
+  if self~startAt > 0 & self~mode == "WORK" then do x over b; if x~entry = self~startAt then do; self~pageView~goTo = x; leave; end; end
+  self~startAt = 0
+  self~pageView~blocks = b
+  do v over .array~of(self~pageView, self~railView, self~sideView, self~cardView); v~redraw; end
+  do v over self~edgeViews; v~redraw; end
+::method workBlocks private unguarded
+  B = .DeskBlock; out = .array~new
+  c = self~talk
+  if c~entries~items = 0 & self~held == .nil then do
+    out~append(B~new("HERO"))
+    out~append(B~new("H1", "What needs doing?"))
+    if c~folder == "" then do
+      out~append(B~new("PARA", "Choose the folder the work is in, then say what you want in your own words."))
+      out~append(B~new("GAP"))
+      out~append(B~new("CARD", "The agent starts there and reads what it needs. It can suggest changes. Nothing changes until you press Apply.", , .array~of(.array~of("Choose folder...", "folder", .true)), "Start with a folder"))
+    end
+    else do
+      out~append(B~new("PARA", "The agent works in `" || c~folder || "`. It can read files there and suggest changes. Nothing changes until you press Apply."))
+      out~append(B~new("GAP"))
+      out~append(B~new("SOFT", "To begin with, you could ask:"))
+      out~append(B~new("LINKS", , , .array~of(.array~of("What is in this folder?", "say What is in this folder, and what is it for? Keep it short."))))
+      out~append(B~new("LINKS", , , .array~of(.array~of("What looks unfinished here?", "say What looks unfinished or broken here? Show me where."))))
+      out~append(B~new("LINKS", , , .array~of(.array~of("What have I taught you about it?", "say What have I taught you about this folder, and where must you never go?"))))
+    end
+    return out
+  end
+  n = 0
+  do e over c~entries
+    n = n + 1
+    select case e~kind
+      when "YOU" then do; q = B~new("YOU", e~text); q~entry = n; out~append(q); end
+      when "STEP" then do                  -- once there is an answer it leads; the steps are a click away
+        first = n
+        do while first > 1; if c~entries[first - 1]~kind \== "STEP" then leave; first = first - 1; end
+        last = n
+        do while last < c~entries~items; if c~entries[last + 1]~kind \== "STEP" then leave; last = last + 1; end
+        done = last < c~entries~items
+        if done then done = wordPos(c~entries[last + 1]~kind, "ANSWER CHANGE BROKEN") > 0
+        key = c~id"."first
+        if done & \self~opened~hasItem(key) then do
+          if n == first then out~append(B~new("LINKS", , , .array~of(.array~of("Show its" (last - first + 1) "steps", "steps" key))))
+        end
+        else do
+          out~append(B~new("STEP", e~text))
+          if n == last & done then out~append(B~new("LINKS", , , .array~of(.array~of("Hide the steps", "steps" key))))
+        end
+      end
+      when "ANSWER" then do
+        out~append(B~new("GAP"))
+        out~appendAll(blocksOf(e~text))
+        out~append(B~new("LINKS", , , .array~of(.array~of("Copy", "copy" n))))
+        out~append(B~new("GAP"))
+      end
+      when "CHANGE" then do
+        out~append(self~changeBlock(c, e, n))
+        last = n = c~entries~items
+        if \last then last = c~entries[n + 1]~kind \== "CHANGE"
+        if last then do
+          m = 0
+          do j = n to 1 by -1 while c~entries[j]~kind == "CHANGE"; if self~canApply(c~entries[j]) then m = m + 1; end
+          if m > 1 then out~append(B~new("CARD", "They are all checked first. If one no longer fits, none is applied.", , .array~of(.array~of("Apply all" m, "applyall" n, .true)), m "changes are waiting"))
+        end
+      end
+      when "BROKEN" then do
+        out~append(B~new("CODE", e~text))
+        out~append(B~new("SOFT", "This looks like a change, but it cannot be used:" e~who || ". Ask for it again.", "amber"))
+      end
+      when "CHECK" then out~append(B~new("SOFT", e~text, "amber"))
+      when "TROUBLE" then do; out~append(B~new("GAP")); out~append(B~new("CARD", e~text, "red")); end
+      otherwise out~append(B~new("SOFT", e~text))
+    end
+  end
+  if self~runTalk == c then do
+    do s over self~steps; out~append(B~new("STEP", s)); end
+    out~append(B~new("STEP", "Working..."))
+  end
+  if self~held \== .nil then if self~held["TALK"] == c then do
+    r = self~held["CHECK"]
+    out~append(B~new("YOU", self~held["TEXT"]))
+    list = ""
+    k = r["FOUND"]~items
+    do i = 1 to k
+      list = list || r["FOUND"][i]
+      if i = k - 1 then list = list "and "; else if i < k then list = list || ", "
+    end
+    if list \== "" then t = "Your message seems to hold" list || "."
+    else t = r["LIMIT"]
+    if list \== "" & r["LIMIT"] \== "" then t = t r["LIMIT"]
+    out~append(B~new("CARD", t "Nothing has been sent. If you send it, it goes to" self~agents~titleOf(c~agent) || ".", "amber",,
+      .array~of(.array~of("Change it", "heldchange", .true), .array~of("Send it anyway", "heldsend", .false)), "Hold on"))
+  end
+  return out
+/* ---- suggested changes ---- */
+::method canApply unguarded
+  use strict arg e
+  return e~who == "WAITING" & e~data \== .nil & e~data~problem == ""
+::method look private unguarded             -- a waiting change checked against its file as it is now
+  use strict arg c, e
+  if e~data == .nil then e~data = .DeskChanges~parse(e~text)
+  self~changes~check(e~data, c~folder, self~teach~keepOut, self~teach~state == "READY")
+::method changeBlock private unguarded
+  use strict arg c, e, n
+  B = .DeskBlock
+  if e~data == .nil then self~look(c, e)
+  d = e~data
+  words = ""; acts = .array~new; tone = ""; rows = .array~new
+  fate = e~who~word(1)
+  key = "change" c~id"."n
+  select
+    when fate == "APPLIED" then do
+      k = self~changes~kept(e~who~word(2))
+      if k == .nil then words = "What was there before is no longer kept, so it cannot be undone."
+      else do; rows = deskDiff(k[1], k[2]); acts~append(.array~of("Undo", "undo" n, .false)); end
+      state = "Applied"; tone = "green"
+    end
+    when fate == "WAITING" & d~problem == "" then do
+      rows = deskDiff(d~before, d~after)
+      state = "Not applied yet"; words = d~note
+      if words \== "" then tone = "amber"
+      acts~append(.array~of("Apply", "apply" n, .true)); acts~append(.array~of("Leave it", "leave" n, .false))
+    end
+    otherwise do
+      do x over d~edits
+        do l over x[1]; rows~append(.array~of("-", l)); end
+        do l over x[2]; rows~append(.array~of("+", l)); end
+      end
+      do l over d~content; rows~append(.array~of("+", l)); end
+      state = "Left"
+      if fate == "UNDONE" then state = "Undone"
+      if fate == "WAITING" then do
+        state = "Cannot be applied"; tone = "red"; words = d~problem
+        acts~append(.array~of("Look again", "relook" n, .false)); acts~append(.array~of("Leave it", "leave" n, .false))
+      end
+    end
+  end
+  most = 40
+  if rows~items > most + 5 & \self~opened~hasItem(key) then do
+    acts~append(.array~of("Show" (rows~items - most) "more lines", "steps" key, .false))
+    rows = rows~section(1, most)
+  end
+  title = d~path; if d~kind == "NEW" then title = title "(new file)"
+  if e~said \== "" then do
+    words = strip(e~said words)
+    if tone == "" & fate == "WAITING" then tone = "amber"
+  end
+  b = B~new("DIFF", rows, tone, acts, title)
+  b~words = words; b~state = state
+  return b
+::method applyOne private unguarded         -- answers "" or why not
+  use strict arg c, n
+  e = c~entries[n]
+  key = c~id"-"n
+  do i = 2 while \(self~changes~kept(key) == .nil); key = c~id"-"n"-"i; end      -- (applied, undone, applied again)
+  why = self~changes~apply(e~data, c~folder, self~teach~keepOut, self~teach~state == "READY", key)
+  if why == "" then e~who = "APPLIED" key
+  return why
+::method decide unguarded                   -- Apply, Leave it, Undo, Look again, Apply all
+  use strict arg what, n
+  c = self~talk
+  self~pageView~follow = .false
+  do x over c~entries; x~said = ""; end
+  e = c~entries[n]
+  if self~runTalk == c then do; e~said = "Wait for the agent to finish, or stop it first."; self~show_; return; end
+  if wordPos(what, "apply applyall relook") > 0 then self~teach~read(c~folder)       -- the rules as they are now
+  select case what
+    when "apply" then do
+      why = self~applyOne(c, n)
+      if why \== "" then e~said = "Not applied." why
+    end
+    when "undo" then do
+      why = self~changes~undo(e~who~word(2))
+      if why == "" then do; e~who = "UNDONE"; e~said = "The file is as it was before."; end
+      else e~said = "Not undone." why
+    end
+    when "leave" then e~who = "LEFT"
+    when "relook" then self~look(c, e)
+    when "applyall" then do
+      group = .array~new
+      do j = n to 1 by -1 while c~entries[j]~kind == "CHANGE"; if self~canApply(c~entries[j]) then group~insert(j, .nil); end
+      bad = 0; paths = .stringTable~new
+      do j over group                       -- first every one is checked, then the first is written
+        d = c~entries[j]~data; before = d~before; after = d~after
+        self~look(c, c~entries[j])
+        if d~problem \== "" | \same(d~before, before) | d~after \== after then bad = j
+        if paths~hasIndex(d~path) then bad = j; paths[d~path] = j
+      end
+      if bad > 0 then c~entries[bad]~said = "None was applied:" c~entries[bad]~data~path "has changed since it was shown, or is there twice. Apply them one by one."
+      else do
+        done = .array~new; why = ""; failed = 0
+        do j over group
+          why = self~applyOne(c, j)
+          if why \== "" then do; failed = j; leave; end
+          done~append(j)
+        end
+        if why == "" then nop
+        else do                             -- one could not be written: the ones before it are taken back
+          back = 0
+          do j over done
+            if self~changes~undo(c~entries[j]~who~word(2)) == "" then do; c~entries[j]~who = "WAITING"; self~look(c, c~entries[j]); back = back + 1; end
+          end
+          if back = done~items then why = why "The others were put back."
+          else why = why "Some of the others could not be put back: see their cards."
+          c~entries[failed]~said = "Not applied." why
+        end
+      end
+    end
+  end
+  self~keep(c)
+  self~show_
+::method lessonBlocks private unguarded
+  B = .DeskBlock; out = .array~new; t = self~teach
+  out~append(B~new("H1", "Lessons"))
+  out~append(B~new("PARA", "What you taught in Cornerman Teach, and approved. Agents started here are told your rules every time."))
+  out~append(B~new("GAP"))
+  if t~state \== "READY" then do
+    out~append(B~new("CARD", t~why "So no rules of yours are being passed on now.", "amber", .array~of(.array~of("Try again", "relearn", .true)), "Your lessons could not be read"))
+    return out
+  end
+  if t~keepOut~items > 0 then do
+    out~append(B~new("H2", "Never go here"))
+    do k over t~keepOut
+      note = k["note"]; if note == .nil then note = ""
+      if note == "" then note = "No reason was given."
+      out~append(B~new("CARD", note, "plum", , k["path"]))
+    end
+  end
+  out~append(B~new("H2", "In the terminal"))
+  if t~lessons~items = 0 then out~append(B~new("PARA", "None approved yet. Teach one in Cornerman Teach, then approve it in its Library."))
+  do l over t~lessons
+    les = l; if l~hasIndex("lesson") then les = l["lesson"]
+    n = 0; if les["steps"] \== .nil then n = les["steps"]~items
+    title = les["title"]; if title == .nil then title = "Untitled"
+    words = n "steps."; if n = 1 then words = "One step."
+    d = les["whatThisDoes"]; if d \== .nil then if d \== "" then words = d
+    out~append(B~new("CARD", words, , , title))
+  end
+  if t~interests~items > 0 then do
+    out~append(B~new("H2", "What interests you"))
+    do i over t~interests
+      out~append(B~new("POINT", i["text"]~string~changeStr("0a"x, " ")~left(200)~strip))
+    end
+  end
+  out~append(B~new("LINKS", , , .array~of(.array~of("Read them again", "relearn"))))
+  return out
+::method toolBlocks private unguarded
+  B = .DeskBlock; out = .array~new
+  out~append(B~new("H1", .DeskTools~title(self~tool)))
+  out~append(B~new("PARA", .DeskTools~about(self~tool)))
+  others = .array~new
+  do id over .DeskTools~names
+    if id \== self~tool then others~append(.array~of(.DeskTools~title(id), "tool" id))
+  end
+  out~append(B~new("LINKS", , , others))
+  if self~toolSaid \== "" then do
+    out~append(B~new("GAP"))
+    out~appendAll(blocksOf(self~toolSaid))
+    out~append(B~new("LINKS", , , .array~of(.array~of("Copy", "copytool"))))
+  end
+  else out~append(B~new("SOFT", "It runs on this computer. Nothing is sent anywhere and no model is asked."))
+  return out
+/* ---- what the person does ---- */
+::method act unguarded                     -- a click on something drawn
+  use strict arg a
+  signal on syntax name broken
+  self~doAct(a)
+  return
+broken:
+  self~wentWrong(condition("O"))
+::method wentWrong unguarded               -- a fault of the app is said and logged: an error in an event is shown nowhere else
+  use strict arg c, draw = .true
+  at = ""; if c~program \== .nil then at = filespec("name", c~program)
+  self~log~note("fault in" at "line" c~position || ":" c~message, .Log~ERROR)
+  self~lastCheck = "Something went wrong in this app (" || at "line" c~position || "). It is in desktop.log."
+  if \draw then return
+  signal on syntax name silent
+  self~sideView~redraw
+silent:
+::method doAct private unguarded
+  use strict arg a
+  parse var a verb rest
+  select case verb
+    when "mode" then self~go(rest~strip)
+    when "d" then self~decided(rest)
+    when "copypage" then self~copyText(self~service~pageAddress)
+    when "tool" then do; self~tool = rest; self~toolSaid = ""; self~go("TOOLS"); end
+    when "new" then self~onNew
+    when "open" then self~open(rest)
+    when "folder" then self~onFolder
+    when "agent" then self~chooseAgent
+    when "send" then self~ok
+    when "stop" then self~onStop
+    when "say" then self~sayText(rest)
+    when "steps" then do
+      if self~opened~hasItem(rest) then self~opened~removeItem(rest); else self~opened~append(rest)
+      self~pageView~follow = .false
+      self~show_
+    end
+    when "copy" then self~copyText(self~talk~entries[rest]~text)
+    when "copytool" then self~copyText(self~toolSaid)
+    when "apply", "leave", "undo", "relook", "applyall" then self~decide(verb, rest)
+    when "relearn" then do; self~readLessons; self~show_; end
+    when "heldsend" then do; h = self~held; self~held = .nil; self~sendTask(h["TEXT"], .true); end
+    when "heldchange" then do; t = self~held["TEXT"]; self~held = .nil; self~newEdit(self~EDIT)~setText(t); self~show_; self~newEdit(self~EDIT)~assignFocus; end
+    otherwise nop
+  end
+/* ---- the Decisions page ---- */
+::method decided private unguarded         -- something was pressed on it
+  use strict arg a
+  self~decisions~act(a)
+  self~pageView~scroll = 0
+  if self~mode == "DECIDE" then self~settle
+::method settle unguarded                  -- the message box may have come or gone
+  self~arrange
+  self~show_
+  self~surfacesMoved
+::method serviceCame unguarded             -- told by DeskService, on its own thread
+  use strict arg tag, answers
+  signal on syntax name broken
+  if \self~decisions~came(tag, answers) then return
+  if self~mode == "DECIDE" then self~settle
+  return
+broken:
+  self~wentWrong(condition("O"))
+::method serviceChanged unguarded
+  use strict arg what
+  signal on syntax name broken
+  if what == "SIGNIN" & self~service~state == "IN" then do; self~decisions~names = .nil; self~decisions~enter; end
+  if self~mode == "DECIDE" then self~settle; else self~railView~redraw
+  return
+broken:
+  self~wentWrong(condition("O"))
+::method fillBox unguarded
+  use strict arg text, atEnd = .false
+  e = self~newEdit(self~EDIT)
+  e~setText(text~changeStr("0a"x, "0d0a"x))
+  if self~mode \== "DECIDE" then return
+  e~assignFocus
+  if text == "" then return
+  n = text~pos("0a"x); if n = 0 | atEnd then n = text~changeStr("0a"x, "0d0a"x)~length + 1
+  e~select(n, n)                           -- the caret after the first name: there the person types
+::method taskFromPage unguarded            -- a task made on another page: the person reads it and sends it
+  use strict arg text
+  if self~talk~entries~items > 0 | self~runTalk == self~talk then self~talk = .DeskConversation~new(self~talk~folder, self~talk~agent)
+  self~held = .nil
+  self~tallBox = .true
+  self~go("WORK", .true)
+  self~fillBox(text)
+  self~lastCheck = "Read the task below, then press Send."
+  self~sideView~redraw
+::method go unguarded
+  use strict arg mode, tall = .false
+  was = self~mode; self~tallBox = tall
+  self~mode = mode
+  self~pageView~scroll = 0; self~pageView~follow = mode == "WORK"
+  if was \== mode then self~newEdit(self~EDIT)~setText("")
+  if mode == "DECIDE" then do
+    if was \== mode then self~decisions~enter
+    self~decisions~refill
+  end
+  self~arrange
+  self~show_
+  self~surfacesMoved
+  if mode \== "LESSONS" then self~newEdit(self~EDIT)~assignFocus
+/* Enter is handled here and not by a style: Qt 6 (v0.31) knows no NOWANTRETURN. The field also puts in the new line
+   that Enter means to it, before or after this is called: ok strips it, and onFieldChange clears one left alone. */
+::method onFieldKey unguarded
+  use arg code, shift, control, alt
+  if shift | control | alt | self~mode == "TOOLS" | self~mode == "DECIDE" then return 0
+  self~enterAt = .DateTime~new~fullDate
+  self~ok
+  return 0
+::method onFieldChange unguarded
+  if millisecondsSince(self~enterAt) > 700 then return 0
+  e = self~newEdit(self~EDIT)
+  t = e~getText
+  if t \== "" then if t~verify("0d0a"x) = 0 then e~setText("")
+  return 0
+::method ok unguarded                      -- Enter, or Send: never closes the window
+  if \self~readyToType then return 0
+  t = self~newEdit(self~EDIT)~getText~changeStr("0d"x, "")~strip("B", "0a"x)
+  if self~mode == "TOOLS" then do
+    if t~strip == "" then return 0
+    self~toolSaid = self~tools~run(self~tool, t)
+    self~pageView~scroll = 0
+    self~show_
+    return 0
+  end
+  if self~mode == "DECIDE" then do
+    if self~decisions~boxHeight = 0 then return 0
+    self~decisions~pressed(t)
+    self~settle
+    return 0
+  end
+  if self~mode == "LESSONS" | t~strip == "" then return 0
+  if self~running \== .nil then return 0       -- (what was typed stays where it is)
+  self~newEdit(self~EDIT)~setText("")
+  if self~tallBox then do; self~tallBox = .false; self~arrange; self~surfacesMoved; end
+  self~sayText(t)
+  return 0
+::method sayText unguarded
+  use strict arg t
+  if self~running \== .nil then return
+  if self~talk~folder == "" then do
+    self~newEdit(self~EDIT)~setText(t)
+    if \self~pickFolder then return
+    self~newEdit(self~EDIT)~setText("")
+  end
+  r = self~guard~check(t)
+  if r["STOP"] then do
+    h = .directory~new; h["TEXT"] = t; h["CHECK"] = r; h["TALK"] = self~talk
+    self~held = h
+    self~lastCheck = "Stopped: it needs your yes."
+    self~pageView~follow = .true
+    self~show_
+    return
+  end
+  self~sendTask(t, .false)
+::method sendTask unguarded
+  use strict arg t, anyway
+  c = self~talk
+  history = c~history
+  c~add(.DeskEntry~new("YOU", t))
+  if anyway then do; c~add(.DeskEntry~new("CHECK", "You chose to send this after a warning.")); self~lastCheck = "Sent on your yes."; end
+  else self~lastCheck = "Nothing sensitive was seen."
+  self~teach~read(c~folder)                -- the rules as they are now, not as they were when the app started
+  if self~teach~state \== "READY" then c~add(.DeskEntry~new("CHECK", "Your lessons could not be read, so the agent was not told your rules." self~teach~why))
+  self~steps = .array~new
+  self~runTalk = c
+  self~pageView~follow = .true
+  signal on syntax name refused
+  self~running = self~agents~askIn(t, history, c~folder, self~teach~rulesText, c~agent, self)
+  signal off syntax
+  self~keep(c)
+  self~show_
+  return
+refused:
+  self~running = .nil; self~runTalk = .nil
+  c~add(.DeskEntry~new("TROUBLE", condition("A")[1]))
+  self~keep(c)
+  self~show_
+::method keep unguarded
+  use strict arg c
+  if \self~store~save(c) then self~lastCheck = "This conversation could not be saved: is the disk full?"
+  self~talks = self~store~all
+/* told by the run, on its own thread */
+::method agentLine unguarded
+  use strict arg run, text
+  self~steps = self~steps~copy~~append(text)
+  if self~runTalk == self~talk & self~mode == "WORK" then self~show_
+::method agentEnded unguarded
+  use strict arg run
+  c = self~runTalk
+  if c == .nil then return
+  last = ""
+  do s over self~steps; c~add(.DeskEntry~new("STEP", s)); last = s; end
+  o = run~outcome
+  select
+    when wordPos(run~state, "STOPPED TIMEOUT") > 0 then nop      -- its last step says so
+    when o == .nil then c~add(.DeskEntry~new("TROUBLE", "The agent ended without an answer."))
+    when o["STATUS"] == "answer" then do p over .DeskChanges~read(run~answerText)
+      select case p[1]
+        when "TEXT" then c~add(.DeskEntry~new("ANSWER", p[2], c~agent))
+        when "CHANGE" then c~add(.DeskEntry~new("CHANGE", p[2], "WAITING"))
+        otherwise c~add(.DeskEntry~new("BROKEN", p[2], p[3]))
+      end
+    end
+    otherwise c~add(.DeskEntry~new("TROUBLE", o["NOTES"]~makeString("L", " ")))
+  end
+  self~running = .nil; self~runTalk = .nil; self~steps = .array~new
+  if c == self~talk then do i = c~entries~items to 1 by -1        -- a new answer is shown from the question it answers
+    if c~entries[i]~kind == "YOU" then do; self~startAt = i; leave; end
+  end
+  self~keep(c)
+  self~show_
+::method onStop unguarded
+  if self~running \== .nil then self~agents~stop
+  return 0
+::method onNew unguarded
+  f = self~talk~folder; a = self~talk~agent
+  self~talk = .DeskConversation~new(f, a)
+  self~held = .nil
+  self~go("WORK")
+  return 0
+::method open unguarded
+  use strict arg id
+  if self~runTalk \== .nil then if self~runTalk~id == id then do; self~talk = self~runTalk; self~go("WORK"); return; end
+  c = self~store~load(id)
+  if c == .nil then return
+  self~talk = c; self~held = .nil
+  self~go("WORK")
+::method onFolder unguarded
+  if self~running \== .nil then return 0
+  self~pickFolder
+  self~show_
+  return 0
+::method pickFolder private unguarded
+  f = simpleFolderBrowse("Choose the folder the work is in", "Cornerman", self~talk~folder, self)
+  if f == .nil then return .false
+  if f == "" | f == 0 then return .false
+  self~talk~folder = f~string~strip("T", "/")
+  self~readLessons
+  return .true
+::method readLessons unguarded
+  self~teach~read(self~talk~folder)
+::method chooseAgent unguarded
+  if self~running \== .nil then return
+  menu = .PopupMenu~new(999)
+  ids = self~agents~talkers; before = 0
+  do i = ids~items to 1 by -1
+    t = self~agents~titleOf(ids[i])
+    if self~agents~adapter(ids[i])~unavailable \== "" then t = t "(not on this computer)"
+    if before = 0 then menu~insertItem(1000 + i, 1000 + i, t); else menu~insertItem(before, 1000 + i, t)
+    before = 1000 + i
+  end
+  p = .Point~new(self~cardView~chipX, 30)
+  self~newPushButton(self~CARD)~client2screen(p)
+  chosen = menu~track(p, self)
+  menu~destroy
+  if chosen > 1000 & chosen <= 1000 + ids~items then self~useAgent(chosen - 1000)
+::method useAgent unguarded
+  use strict arg n
+  if self~running == .nil then self~talk~agent = self~agents~talkers[n]
+  self~show_
+  return 0
+::method onAgent1 unguarded
+  return self~useAgent(1)
+::method onAgent2 unguarded
+  return self~useAgent(2)
+::method onAgent3 unguarded
+  return self~useAgent(3)
+::method onWork unguarded
+  self~go("WORK"); return 0
+::method onDecide unguarded
+  self~go("DECIDE"); return 0
+::method onLessons unguarded
+  self~go("LESSONS"); return 0
+::method onTools unguarded
+  self~go("TOOLS"); return 0
+::method onPageUp unguarded
+  self~pageView~page("UP"); return 0
+::method onPageDown unguarded
+  self~pageView~page("DOWN"); return 0
+::method onPageEnd unguarded
+  self~pageView~page("END"); return 0
+::method copyText unguarded
+  use strict arg t
+  signal on syntax name cannot
+  .context~package~loadPackage("winsystm.cls")
+  .context~package~findClass("WindowsClipboard")~new~copy(t)
+  self~lastCheck = "Copied."
+  self~sideView~redraw
+  return
+cannot:
+  self~lastCheck = "Copying is not possible here."
+  self~sideView~redraw
+/* The close button and Escape both arrive as cancel. Escape in the field must not throw the window away. */
+::method onFieldEscape unguarded
+  self~escapeAt = .DateTime~new~fullDate
+  return 0
+::method cancel unguarded
+  if millisecondsSince(self~escapeAt) < 400 then return 0
+  return self~onExit
+::method onExit unguarded
+  if self~running \== .nil then self~agents~stop      -- its last words are kept by agentEnded
+  do 30 while self~running \== .nil; call SysSleep 0.1; end
+  return self~cancel:super
+
+/* ---- the rail ---- */
+::class DeskRail subclass DeskView
+::method draw unguarded
+  use strict arg g, w, h
+  T = .DeskTheme; app = self~app
+  self~hits = .array~new
+  g~fill(0, 0, w, h, T~c("rail"))
+  T~mark(g, 18, 18, 22, T~c("railink"), T~c("railsteel"))
+  g~text(50, 19, "Cornerman", T~c("railink"), "H2")
+  y = 62
+  do row over .array~of("WORK Work", "DECIDE Decisions", "LESSONS Lessons", "TOOLS Tools")
+    parse var row id label
+    on = app~mode == id
+    if on then T~box(g, 10, y, w - 20, 34, 7, T~c("rail2"))
+    ink = T~c("railsoft"); if on | self~hot == "mode" id then ink = T~c("railink")
+    font = "BODY"; if on then font = "STRONG"
+    g~textIn(label, 22, y, w - 44, 34, ink, "LEFT", font)
+    if id == "LESSONS" & app~teach~state \== "READY" then g~textIn("not read", 22, y, w - 44, 34, T~c("railsoft"), "RIGHT", "SMALL")
+    self~hit(10, y, w - 20, 34, "mode" id)
+    y = y + 38
+  end
+  y = y + 18
+  g~textIn("Conversations", 22, y, w - 44, 24, T~c("railsoft"), "LEFT", "SMALLB")
+  ink = T~c("railsteel"); if self~hot == "new" then ink = T~c("railink")
+  g~textIn("New", 22, y, w - 44, 24, ink, "RIGHT", "SMALLB")
+  self~hit(w - 62, y, 52, 24, "new")
+  y = y + 30
+  foot = h - 62
+  if app~talks~items = 0 then g~textIn("None yet", 22, y, w - 44, 24, T~c("railsoft"), "LEFT", "SMALL")
+  do c over app~talks
+    if y + 46 > foot then leave
+    on = app~talk~id == c~id & app~mode == "WORK"
+    if on then T~box(g, 10, y, w - 20, 44, 7, T~c("rail2"))
+    ink = T~c("railink")
+    g~text(22, y + 5, g~fitText(c~shownTitle, w - 48, "BODY"), ink, "BODY")
+    where = filespec("name", c~folder); if where == "" then where = c~folder
+    if app~runTalk \== .nil then if app~runTalk~id == c~id then where = "Working"
+    g~text(22, y + 24, g~fitText(where, w - 48, "SMALL"), T~c("railsoft"), "SMALL")
+    self~hit(10, y, w - 20, 44, "open" c~id)
+    y = y + 48
+  end
+  if app~store~problems~items > 0 then do
+    n = app~store~problems~items
+    g~textIn(n "could not be read", 22, foot - 24, w - 44, 20, T~c("railsteel"), "LEFT", "SMALL")
+  end
+  g~fill(0, foot, w, 1, T~c("rail2"))
+  g~textIn("Cornerman service", 22, foot + 10, w - 44, 18, T~c("railink"), "LEFT", "SMALL")
+  s = app~service; how = "Not signed in"
+  if s~state == "IN" then how = "Signed in at" s~host
+  if s~state == "WAITING" then how = "Finish in your browser"
+  if wordPos(s~state, "MISSING OLD") > 0 then how = "Not connected"
+  ink = T~c("railsoft"); if self~hot == "mode DECIDE " then ink = T~c("railink")
+  g~textIn(g~fitText(how, w - 44, "SMALL"), 22, foot + 29, w - 44, 18, ink, "LEFT", "SMALL")
+  self~hit(10, foot + 2, w - 20, 56, "mode DECIDE ")
+
+/* ---- the message box ---- */
+::class DeskCard subclass DeskView
+::attribute chipX
+::attribute ox                             -- this piece's place in the whole card
+::attribute oy
+::method draw unguarded
+  use strict arg g, w, h
+  T = .DeskTheme; app = self~app
+  self~hits = .array~new
+  g~fill(0, 0, w, h, T~c("ground"))
+  if app~cardH = 0 then return
+  cw = min(740, app~cardW - 72); x = max(36, (app~cardW - cw) % 2)
+  self~chipX = x + 12
+  T~box(g, x - self~ox, -self~oy, cw, app~cardH - 18, 10, T~c("paper"), T~c("line"))
+  if self~oy <= 13 then return             -- only the lower piece has anything in it
+  y = app~cardH - 18 - 40 - self~oy
+  if app~mode == "TOOLS" then do
+    label = "Look"; if app~tool == "english" then label = "Rewrite"
+    g~textIn(.DeskTools~hint(app~tool) || ", then press" label || ".", x + 16, y, cw - 140, 30, T~c("soft"), "LEFT", "SMALL")
+    bw = g~textSize(label, "STRONG")[1] + 28
+    self~button(g, x + cw - bw - 10, y, label, "send", .true)
+    return
+  end
+  if app~mode == "DECIDE" then do
+    label = app~decisions~boxLabel
+    g~textIn(app~decisions~boxHint, x + 16, y, cw - 140, 30, T~c("soft"), "LEFT", "SMALL")
+    bw = g~textSize(label, "STRONG")[1] + 28
+    self~button(g, x + cw - bw - 10, y, label, "send", app~decisions~busy == "")
+    return
+  end
+  name = app~agents~titleOf(app~talk~agent)
+  ink = T~c("steel"); if app~running \== .nil then ink = T~c("soft")
+  z = g~textSize(name, "SMALLB")
+  if self~hot == "agent" then T~box(g, x + 8, y + 2, z[1] + 32, 26, 6, T~c("steelpale"))
+  g~text(x + 16, y + 7, name, ink, "SMALLB")
+  ax = x + 16 + z[1] + 8
+  g~line(ax, y + 13, ax + 4, y + 17, ink); g~line(ax + 4, y + 17, ax + 8, y + 13, ink)
+  self~hit(x + 8, y + 2, z[1] + 32, 26, "agent")
+  g~textIn("Enter sends. Shift+Enter starts a new line.", ax + 24, y, x + cw - ax - 24 - 90, 30, T~c("soft"), "LEFT", "SMALL")
+  label = "Send"; act = "send"
+  if app~running \== .nil then do; label = "Stop"; act = "stop"; end
+  bw = g~textSize(label, "STRONG")[1] + 28
+  self~button(g, x + cw - bw - 10, y, label, act, act == "send")
+
+/* ---- the side: what the corner sees ---- */
+::class DeskSide subclass DeskPage
+::method columnWidth unguarded
+  use strict arg w
+  return w - 40
+::method mouseUp unguarded
+  forward class (super)
+::method draw unguarded
+  use strict arg g, w, h
+  T = .DeskTheme; app = self~app
+  self~hits = .array~new
+  g~fill(0, 0, w, h, T~c("paper"))
+  g~fill(0, 0, 1, h, T~c("line"))
+  x = 20; cw = w - 40
+  y = 22
+  if app~mode == "DECIDE" then do; self~drawService(g, x, cw); return; end
+  y = self~head(g, x, y, "In your corner", "H2") + 10
+  y = self~head(g, x, y, "Working folder")
+  f = app~talk~folder
+  if f == "" then y = self~words(g, x, y, cw, "None chosen yet.", "soft")
+  else y = self~words(g, x, y, cw, f, "ink", .false)
+  if app~running == .nil then do
+    label = "Change"; if f == "" then label = "Choose folder..."
+    z = g~textSize(label, "SMALLB")
+    g~text(x, y + 1, label, T~c("steel"), "SMALLB")
+    self~hit(x - 4, y - 3, z[1] + 8, z[2] + 8, "folder")
+    y = y + 22
+  end
+  y = self~head(g, x, y + 14, "What the agent may do")
+  y = self~words(g, x, y, cw, "Read files, starting in that folder, and suggest changes. It is started read-only: only your Apply writes.", "ink")
+  y = self~head(g, x, y + 14, "Never go here")
+  k = app~teach
+  if k~state \== "READY" then do
+    y = self~words(g, x, y, cw, "Not known:" k~why, "amber")
+  end
+  else if k~keepOut~items = 0 then y = self~words(g, x, y, cw, "You have set no such rule.", "soft")
+  else do
+    seen = .array~new
+    do r over k~keepOut
+      if seen~hasItem(r["path"]) then iterate
+      seen~append(r["path"])
+      if y > h - 150 then do; y = self~words(g, x, y, cw, "and more, under Lessons", "soft"); leave; end
+      T~box(g, x, y, cw, 28, 6, T~c("plumpale"))
+      g~textIn(r["path"], x + 10, y, cw - 20, 28, T~c("plum"), "LEFT", "SMALLB")
+      y = y + 34
+    end
+    y = self~words(g, x, y, cw, "The agent is told this with every message. It is an instruction, not a lock.", "soft")
+    if k~cwdKeptOut then y = self~words(g, x, y, cw, "The folder you chose is one of these.", "red")
+  end
+  y = self~head(g, x, y + 14, "Before it is sent")
+  s = app~lastCheck
+  if s == "" then s = "Each message is read here first for sensitive details."
+  y = self~words(g, x, y, cw, s, "ink")
+::method drawService private unguarded     -- beside the Decisions page: what is sent, and what is not done here
+  use strict arg g, x, cw
+  T = .DeskTheme; s = self~app~service
+  y = self~head(g, x, 22, "Your Cornerman", "H2") + 10
+  y = self~head(g, x, y, "Signed in at")
+  if s~state == "IN" then do
+    y = self~words(g, x, y, cw, s~host, "ink", .false)
+    z = g~textSize("Sign out", "SMALLB")
+    g~text(x, y + 1, "Sign out", T~c("steel"), "SMALLB")
+    self~hit(x - 4, y - 3, z[1] + 8, z[2] + 8, "d signout")
+    y = y + 22
+  end
+  else y = self~words(g, x, y, cw, "Not signed in. Work, Lessons and Tools do not need it.", "soft")
+  y = self~head(g, x, y + 14, "What goes there")
+  y = self~words(g, x, y, cw, "Only what you do on this page. Never your conversations, your files or your lessons.", "ink")
+  y = self~head(g, x, y + 14, "What counts")
+  y = self~words(g, x, y, cw, "Each decision that Cornerman makes counts on your allowance, a try too. An answer without a decision is not one.", "ink")
+  y = self~head(g, x, y + 14, "What is not done here")
+  y = self~words(g, x, y, cw, "This app does not release rules, make keys, or answer a question for you. Keys are made by you, on Cornerman's page /programs.", "ink")
+::method head private unguarded
+  use strict arg g, x, y, text, font = "SMALLB"
+  ink = "soft"; if font == "H2" then ink = "ink"
+  g~text(x, y, text, .DeskTheme~c(ink), font)
+  return y + 21
+::method words private unguarded
+  use strict arg g, x, y, w, text, ink, marks = .true
+  do line over self~wrap(g, text, w, "SMALL", marks)
+    do r over line; g~text(x + r[1], y, r[2], .DeskTheme~c(ink), r[3]); end
+    y = y + 19
+  end
+  return y
+
+/* a moment as .DateTime~fullDate gives it has 18 digits: at the usual 9 the difference of two would be nothing */
+::routine millisecondsSince
+  use strict arg moment
+  numeric digits 20
+  return (.DateTime~new~fullDate - moment) % 1000

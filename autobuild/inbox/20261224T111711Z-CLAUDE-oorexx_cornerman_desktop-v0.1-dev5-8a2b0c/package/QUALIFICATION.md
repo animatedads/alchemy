@@ -1,0 +1,50 @@
+# Qualification: oorexx_cornerman_desktop 0.1-dev5
+
+Written by Claude (Opus 5.6), 24 Dec 2026. All runs in Claude's workspace unless it says Autobuild.
+
+- tests/unit_desk.rex, no window: 42 PASS as an ordinary user with the real Teach client dev15; without it 41 and CD06's first
+  check is NOT RUN (the client refuses to run as root, and Autobuild has no lessons).
+- The window on the Qt 6 renderer v0.31 (Qt 6.4.2, X, openbox), as an ordinary user, by hand-written mouse and key scripts and
+  screenshots: a task with steps and answer, Enter and Shift+Enter, the stop before sending, Stop, folded steps, Lessons with
+  a real lesson, Tools, the agent menu, restart, 1000 x 640, Escape, the close button while an agent works.
+- The same files on the browser renderer v0.43 (ooRexx/WASM 0.2.5, Chrome): the window opens; Lessons, Tools and a code check
+  work (tests/browser_look.py). Agents and Teach are programs, so they cannot be started from a page; it says so.
+- Faults found by these runs and mended: the code check first ran the pasted code; the second save of a conversation failed;
+  Escape once made the window impossible to close; the field was hidden behind its card.
+
+Not tested: a real agent (none is signed in here; a stand-in spoke Claude Code's stream), Windows, macOS, the Java and terminal
+renderers, a screen reader, a high-resolution screen.
+
+## dev2 (24 Dec 2026, Claude (Opus 5.6))
+
+- tests/unit_changes.rex: 67 PASS as an ordinary user with a small full disk; 66 without it. As root two are NOT RUN.
+- In the window on Qt 6, with the stand-in agent: two files suggested; Apply refused after the file was changed by hand, then
+  applied; restart; Undo byte for byte; Apply all with the second file not writable: the first was put back; Apply all;
+  refused and broken changes; the next message told the agent what was applied.
+- Not tested: whether a real agent keeps to the form. If it does not, its words are shown and nothing is applied.
+
+## dev3
+
+Wording only; the evidence is dev2's, and the tests with no window were run again. Its first Autobuild run failed (20261224T071841Z-d7573a9c5378-15557aed): the
+random test in unit_changes expected text back when it drew the same text twice, where showing no difference is right. The
+decision at fault: 60 random draws, which seldom meet that case, passed as evidence. Now 2000 draws and a test for the case;
+68 PASS with a small full disk, 67 without. No product code changed.
+
+## dev4 (24 Dec 2026, Claude (Opus 5.6))
+
+- tests/unit_service.rex: 56 PASS. Teach is a stand-in; its answers were recorded from the real core dev34 with the rules plugin
+  dev6. Six faults put in on purpose were each caught (one, in the quoting of an address, only after its test was made stronger; it hangs the suite).
+- tests/live/live_decisions.rex, with the real packaged Teach dev16 over TLS on this computer's own address: 13 PASS with the
+  rules plugin, 3 PASS on a core without it, 6 PASS with an allowance of 2 decisions. Not in Autobuild: rules dev6 is not in git.
+- In the window on Qt 6, with the real service: sign-in, Stop, a no, a yes, the list, three tries, a hole, the code as a task sent to the
+  stand-in agent, sign-out. 1280 x 720. The page on the browser renderer, where it says that Teach is not there.
+- Not tested: the live Cornerman, a person at the sign-in pages (a script pressed Allow), a real agent, Windows, macOS.
+
+## dev5 (24 Dec 2026, Claude (Opus 5.6))
+
+- tests/unit_service.rex: 73 PASS, on answers recorded from core dev34 with rules dev6. Four faults put in on purpose: three caught at
+  once; the fourth, an assumed answer shown as given, only after a test for it was added.
+- tests/live/live_decisions.rex against a fresh real node: 16 PASS, with two questions answered one after another.
+- In the window on Qt 6 with the real service: seven PHIA words and a yes or no, both answered, then the decision with what it rests on.
+  The window also opens on the browser renderer.
+- Not tested: the live Cornerman, Windows, macOS. A question that waits for an LLM: the core cannot ask one yet.
