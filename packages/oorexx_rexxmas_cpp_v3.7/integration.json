@@ -1,0 +1,29 @@
+{
+  "schema": "alchemy.autobuild.integration/0.3",
+  "package": {
+    "name": "oorexx_rexxmas_cpp",
+    "version": "3.7",
+    "kind": "oorexx"
+  },
+  "working_directory": ".",
+  "environment": {
+    "set": {
+      "REXX_PATH": "${PACKAGE_ROOT}/src"
+    },
+    "prepend_path": []
+  },
+  "tests": [
+    {
+      "name": "cpp-interpreter-asserts",
+      "argv": ["sh", "run_tests.sh"],
+      "timeout_seconds": 300
+    }
+  ],
+  "publish": {
+    "tree": {
+      "source": ".",
+      "path": "packages/oorexx_rexxmas_cpp_v3.7"
+    },
+    "files": []
+  }
+}
