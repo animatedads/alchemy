@@ -1,0 +1,172 @@
+# Published instruction set: Intel MCS-51 (8051, 8052)
+# Notation follows the MCS-51 Microcontroller Family User's Manual, chapter 2.
+#   operands | bytes, machine cycles      hex pairs are fixed; 00101rrr and 0010011i are bytes with fields
+#       rrr register R0 to R7 of the current bank     i register R0 or R1 as a pointer     aaa address bits 10 to 8
+#       data constant  hi lo 16-bit constant, high byte first  direct internal address  src dst two of them
+#       bit bit address  rel relative jump  low address bits 7 to 0
+# Memories: CODE (MOVC, instructions), IRAM (direct below 80h, @Ri), SFR (direct from 80h), XDATA (MOVX)
+chip: mcs51
+title: Intel MCS-51 (8051 family, 256 bytes of internal RAM)
+source: MCS-51 Microcontroller Family User's Manual, Intel, 272383-002
+byteorder: big
+flags: CY AC OV P
+= ADD | Add to the accumulator | cccc
+A, Rn | 00101rrr 1
+A, direct | 25 direct 1
+A, @Ri | 0010011i 1
+A, #data | 24 data 1
+= ADDC | Add with carry | cccc
+A, Rn | 00111rrr 1
+A, direct | 35 direct 1
+A, @Ri | 0011011i 1
+A, #data | 34 data 1
+= SUBB | Subtract with borrow | cccc
+A, Rn | 10011rrr 1
+A, direct | 95 direct 1
+A, @Ri | 1001011i 1
+A, #data | 94 data 1
+= INC | Add 1, no carry | ---c
+A | 04 1
+Rn | 00001rrr 1
+direct | 05 direct 1
+@Ri | 0000011i 1
+DPTR | A3 2
+= DEC | Subtract 1, no borrow | ---c
+A | 14 1
+Rn | 00011rrr 1
+direct | 15 direct 1
+@Ri | 0001011i 1
+= MUL | A times B, low byte to A, high byte to B | 0-cc
+AB | A4 4
+= DIV | A by B, quotient to A, remainder to B | 0-cc
+AB | 84 4
+= DA | Decimal adjust after an addition | c--c
+A | D4 1
+= ANL | And | c--c
+A, Rn | 01011rrr 1
+A, direct | 55 direct 1
+A, @Ri | 0101011i 1
+A, #data | 54 data 1
+direct, A | 52 direct 1
+direct, #data | 53 direct data 2
+C, bit | 82 bit 2
+C, /bit | B0 bit 2
+= ORL | Or | c--c
+A, Rn | 01001rrr 1
+A, direct | 45 direct 1
+A, @Ri | 0100011i 1
+A, #data | 44 data 1
+direct, A | 42 direct 1
+direct, #data | 43 direct data 2
+C, bit | 72 bit 2
+C, /bit | A0 bit 2
+= XRL | Exclusive or | ---c
+A, Rn | 01101rrr 1
+A, direct | 65 direct 1
+A, @Ri | 0110011i 1
+A, #data | 64 data 1
+direct, A | 62 direct 1
+direct, #data | 63 direct data 2
+= CLR | Clear | c--c
+A | E4 1
+C | C3 1
+bit | C2 bit 1
+= SETB | Set a bit | c---
+C | D3 1
+bit | D2 bit 1
+= CPL | Complement | c--c
+A | F4 1
+C | B3 1
+bit | B2 bit 1
+= RL | Rotate the accumulator left | ----
+A | 23 1
+= RLC | Rotate the accumulator left through carry | c--c
+A | 33 1
+= RR | Rotate the accumulator right | ----
+A | 03 1
+= RRC | Rotate the accumulator right through carry | c--c
+A | 13 1
+= SWAP | Exchange the halves of the accumulator | ----
+A | C4 1
+= MOV | Copy inside the chip | c--c
+A, Rn | 11101rrr 1
+A, direct | E5 direct 1
+A, @Ri | 1110011i 1
+A, #data | 74 data 1
+Rn, A | 11111rrr 1
+Rn, direct | 10101rrr direct 2
+Rn, #data | 01111rrr data 1
+direct, A | F5 direct 1
+direct, Rn | 10001rrr direct 2
+direct, direct | 85 src dst 2
+direct, @Ri | 1000011i direct 2
+direct, #data | 75 direct data 2
+@Ri, A | 1111011i 1
+@Ri, direct | 1010011i direct 2
+@Ri, #data | 0111011i data 1
+C, bit | A2 bit 1
+bit, C | 92 bit 2
+DPTR, #data16 | 90 hi lo 2
+= MOVC | Read program memory | ---c
+A, @A+DPTR | 93 2
+A, @A+PC | 83 2
+= MOVX | Read or write external memory | ---c
+A, @Ri | 1110001i 2
+A, @DPTR | E0 2
+@Ri, A | 1111001i 2
+@DPTR, A | F0 2
+= PUSH | Put a byte on the stack | ----
+direct | C0 direct 2
+= POP | Take a byte from the stack | ---c
+direct | D0 direct 2
+= XCH | Exchange with the accumulator | ---c
+A, Rn | 11001rrr 1
+A, direct | C5 direct 1
+A, @Ri | 1100011i 1
+= XCHD | Exchange the low half with the accumulator | ---c
+A, @Ri | 1101011i 1
+= ACALL | Call within the 2 KB block | ----
+addr11 | aaa10001 low 2
+= LCALL | Call | ----
+addr16 | 12 hi lo 2
+= RET | Return from a call | ----
+ | 22 2
+= RETI | Return from an interrupt | ----
+ | 32 2
+= AJMP | Jump within the 2 KB block | ----
+addr11 | aaa00001 low 2
+= LJMP | Jump | ----
+addr16 | 02 hi lo 2
+= SJMP | Jump, 127 bytes at most | ----
+rel | 80 rel 2
+= JMP | Jump through a table | ----
+@A+DPTR | 73 2
+= JZ | Jump if A is zero | ----
+rel | 60 rel 2
+= JNZ | Jump if A is not zero | ----
+rel | 70 rel 2
+= JC | Jump if carry | ----
+rel | 40 rel 2
+= JNC | Jump if no carry | ----
+rel | 50 rel 2
+= JB | Jump if a bit is set | ----
+bit, rel | 20 bit rel 2
+= JNB | Jump if a bit is not set | ----
+bit, rel | 30 bit rel 2
+= JBC | Jump if a bit is set, and clear it | ----
+bit, rel | 10 bit rel 2
+= CJNE | Compare and jump if not equal | c---
+A, direct, rel | B5 direct rel 2
+A, #data, rel | B4 data rel 2
+Rn, #data, rel | 10111rrr data rel 2
+@Ri, #data, rel | 1011011i data rel 2
+= DJNZ | Subtract 1 and jump if not zero | ----
+Rn, rel | 11011rrr rel 2
+direct, rel | D5 direct rel 2
+= NOP | Nothing | ----
+ | 00 1
+! CALL | is a generic call of the assembler: write CALL label
+! SUB | does not exist; SUBB subtracts with borrow, so CLR C comes first
+! CMP | does not exist; CJNE compares and jumps, and leaves the borrow in the carry
+! LD ST LDX STX | does not exist; MOV is for internal memory, MOVX for external, MOVC for program memory
+! HALT STOP SLEEP | does not exist; set bit 0 or 1 of PCON, or jump to itself

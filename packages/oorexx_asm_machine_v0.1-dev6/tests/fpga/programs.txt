@@ -1,0 +1,119 @@
+# One program for each chip, all with the probe design.  @n is the address of its word n.
+== x86-64 0x40000000 64 32
+main:   mov rax,0x1122334455667788
+        mov [@0],rax
+        mov byte [@0+3],0x99
+        mov dx,[@0+2]
+        mov rcx,[@0]
+        mov dword [@4],0xA5
+        movzx esi,byte [@4]
+        mov rax,[@0+1]
+        mov [@9],eax
+        movups xmm0,[@0]
+        movups [@9+1],xmm0
+        mov eax,[@9]
+        add dword [@0],1
+        mov eax,[@0]
+        movzx eax,byte [@1]
+        ret
+== m68000 0xD00000 32 16
+main:   lea     $D00000,a0
+        move.l  #$11223344,d0
+        move.l  d0,(a0)
+        move.b  #$99,1(a0)
+        move.w  2(a0),d1
+        move.l  (a0),d2
+        move.b  #$A5,@4+LAST
+        move.b  @4+LAST,d3
+        movem.l d0-d2,@9
+        move.l  @9,d4
+        addq.l  #1,(a0)
+        move.l  (a0),d5
+        moveq   #0,d0
+        move.b  @1+LAST,d0
+        rts
+== riscv32 0x40000000 64 32
+main:   li      t0,0x40000000
+        li      t1,0x11223344
+        sw      t1,@0-BASE(t0)
+        li      t2,0x99
+        sb      t2,@0-BASE+1(t0)
+        lhu     a1,@0-BASE+2(t0)
+        lw      a2,@0-BASE(t0)
+        sb      t2,@4-BASE(t0)
+        lbu     a3,@4-BASE(t0)
+        sw      a2,@9-BASE(t0)
+        sh      a1,@9-BASE+6(t0)
+        lw      a4,@9-BASE(t0)
+        lbu     a0,@1-BASE(t0)
+        ret
+== armv4t 0x40000000 64 32
+main:   mov     r0,#0x40000000
+        ldr     r1,=0x11223344
+        str     r1,[r0]
+        mov     r2,#0x99
+        strb    r2,[r0,#1]
+        ldrh    r3,[r0,#2]
+        ldr     r2,[r0]
+        ldr     r0,=@9
+        stmia   r0!,{r1,r2,r3}
+        ldr     r0,=@9
+        ldmia   r0,{r1,r2,r3}
+        ldr     r0,=@1
+        ldrb    r0,[r0]
+        mov     pc,lr
+== ch32v003 0x60000000 32
+main:   li      x5,0x60000000
+        li      x6,0x11223344
+        sw      x6,@0-BASE(x5)
+        li      x7,0x99
+        sb      x7,@0-BASE+1(x5)
+        lhu     x11,@0-BASE+2(x5)
+        lw      x12,@0-BASE(x5)
+        sw      x12,@9-BASE(x5)
+        lw      x13,@9-BASE(x5)
+        lbu     x10,@1-BASE(x5)
+stop:   j       stop
+== mos6502 0xD000 16 8
+main:   LDA #$5A
+        STA @0
+        INC @0
+        LDX @0
+        STX @9
+        LDY #$01
+        LDA @8,Y
+        LDA #$A5
+        STA @4
+        LDA @4
+        LDA @1
+        RTS
+== z80 0xD000 16 8
+main:   LD HL,1234H
+        LD (@0),HL
+        LD DE,(@0)
+        LD HL,@9
+        LD (HL),D
+        INC (HL)
+        LD A,(HL)
+        LD A,0A5H
+        LD (@4),A
+        LD A,(@4)
+        LD HL,@0
+        LD DE,@9
+        LD BC,2
+        LDIR
+        LD A,(@1)
+        RET
+== mcs51 0xD000 16 8
+main:   MOV DPTR,#@0
+        MOV A,#5AH
+        MOVX @DPTR,A
+        INC A
+        MOVX A,@DPTR
+        MOV DPTR,#@9
+        MOVX @DPTR,A
+        MOVX A,@DPTR
+        MOV DPTR,#@1
+        MOVX A,@DPTR
+        MOV R7,A
+        RET

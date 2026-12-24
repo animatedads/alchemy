@@ -1,0 +1,50 @@
+# gowin.cells - the primitives of the Gowin LittleBee and Arora families that this package interprets.
+# Architecture: Tom Dyer.  Code: Claude (Opus 5.6).
+family: gowin
+title: Gowin GW1N and GW2A logic
+source: Gowin FPGA Primitive User Guide SUG283
+LUT    LUT1       F I0             INIT
+LUT    LUT2       F I0 I1          INIT
+LUT    LUT3       F I0 I1 I2       INIT
+LUT    LUT4       F I0 I1 I2 I3    INIT
+TABLE  MUX2       O I0 I1 S0       01010011
+TABLE  MUX2_LUT5  O I0 I1 S0       01010011
+TABLE  MUX2_LUT6  O I0 I1 S0       01010011
+TABLE  MUX2_LUT7  O I0 I1 S0       01010011
+TABLE  MUX2_LUT8  O I0 I1 S0       01010011
+TABLE  VCC        V                1
+TABLE  GND        G                0
+WIRE   IBUF       O I
+WIRE   OBUF       O I
+WIRE   BUFG       O I
+FF     DFF        Q rise CLK D 0
+FF     DFFE       Q rise CLK D 0  enable=CE
+FF     DFFR       Q rise CLK D 0  sync0=RESET
+FF     DFFRE      Q rise CLK D 0  enable=CE sync0=RESET
+FF     DFFS       Q rise CLK D 1  sync1=SET
+FF     DFFSE      Q rise CLK D 1  enable=CE sync1=SET
+FF     DFFC       Q rise CLK D 0  async0=CLEAR
+FF     DFFCE      Q rise CLK D 0  enable=CE async0=CLEAR
+FF     DFFP       Q rise CLK D 1  async1=PRESET
+FF     DFFPE      Q rise CLK D 1  enable=CE async1=PRESET
+FF     DFFN       Q fall CLK D 0
+FF     DFFNE      Q fall CLK D 0  enable=CE
+FF     DFFNR      Q fall CLK D 0  sync0=RESET
+FF     DFFNRE     Q fall CLK D 0  enable=CE sync0=RESET
+FF     DFFNS      Q fall CLK D 1  sync1=SET
+FF     DFFNSE     Q fall CLK D 1  enable=CE sync1=SET
+FF     DFFNC      Q fall CLK D 0  async0=CLEAR
+FF     DFFNCE     Q fall CLK D 0  enable=CE async0=CLEAR
+FF     DFFNP      Q fall CLK D 1  async1=PRESET
+FF     DFFNPE     Q fall CLK D 1  enable=CE async1=PRESET
+WIRE   GSR        - GSRI
+REFUSE ALU        the arithmetic unit is not modelled yet: synthesise with -noalu
+REFUSE rPLL       a PLL is an analogue circuit: give the design its clock through a port
+REFUSE PLLVR      a PLL is an analogue circuit: give the design its clock through a port
+REFUSE SP         block RAM of this family is not modelled yet: synthesise with -nobram
+REFUSE SDPB       block RAM of this family is not modelled yet: synthesise with -nobram
+REFUSE SDPX9B     block RAM of this family is not modelled yet: synthesise with -nobram
+REFUSE DPB        block RAM of this family is not modelled yet: synthesise with -nobram
+REFUSE RAM16SDP4  distributed RAM is not modelled yet: synthesise with -nolutram
+REFUSE RAM16SDP2  distributed RAM is not modelled yet: synthesise with -nolutram
+REFUSE RAM16SDP1  distributed RAM is not modelled yet: synthesise with -nolutram
