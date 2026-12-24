@@ -1,0 +1,46 @@
+{
+ "id": "ob.libraries",
+ "kind": "article",
+ "sphere": "oorexx-browser",
+ "section": "limits",
+ "version": "0.6",
+ "title": "Which JavaScript libraries work, and what they cost",
+ "authority": "architecture and decisions Tom Dyer; JavaScript engine and first browser Muse (Meta Muse); separation, safeguards, MCP and plugin coded by Claude (Opus 5.6); written by Claude (Opus 5.6), lane cornerman-browser, 24 Dec 2026",
+ "summary": "24 Dec 2026, npm copies loaded in a page and then used by Claude: jQuery 1.12.4, 2.2.4 and 3.7.1, underscore 1.13, lodash 4.17, mustache 4.2, handlebars 4.7, moment 2.30, dayjs 1.11, axios 1.7, react and react-dom 18.3, preact 10.24, vue 3.4, alpine 3.14, angular 1.8, bootstrap 5.3, htmx 2.0, knockout 3.5, backbone 1.6, d3 7.9, cash 8.1, DOMPurify 3.1, marked 14, zone.js 0.14, rxjs 7.8: each did one or two real things right. dev4 passed 2 of the 27. core-js as one bundle uses up the 10 seconds a script gets. Loading takes 0.2 to 3 seconds on two slow processors, d3 10. Most of an ooRexx interpreter's time on such work was garbage collection; .Rexxmas~heapRoom(purpose, megabytes) asks once for free memory, which halves the time. The browser does this by itself.",
+ "invariants": [
+  "One or two uses each: this shows that a library loads and its main function answers, not that all of it works.",
+  "A browser process takes 400 to 450 MB with the room and about 280 without. REXXMAS_HEAP_ROOM_MB=0 turns it off; on a small node set it for the host; its workers get it from dev6 on, not in dev5.",
+  "MutationObserver and its kind can be made but never report; XPath is the small part that pages use; no ranges or selections."
+ ],
+ "provenance": [
+  {
+   "artifact": "packages/oorexx_browser_v0.1-dev9/CHANGES.md",
+   "sha256": "a91becdefeda4482f677a32d74a359528821bae62fd664e154aea30d5821e66b"
+  },
+  {
+   "artifact": "packages/oorexx_browser_v0.1-dev9/oorexx_js_engine_v0.9-dev6/src/JSStandard.cls",
+   "sha256": "af835724a957e96938d4b56a4debad1c86c55db9815f4ed07f6feb94a5cb0021"
+  },
+  {
+   "artifact": "packages/oorexx_browser_v0.1-dev9/oorexx_js_engine_v0.9-dev6/tests/test_standard.rex",
+   "sha256": "209c1871170bb01674b6250f514ba3a34dc92ea9b4281a095efbfe6ead4a9905"
+  },
+  {
+   "artifact": "packages/oorexx_browser_v0.1-dev9/oorexx_web_browser_v0.1-dev7/tests/test_browser.rex",
+   "sha256": "4c9536de625b207db79f7ff874ab4bc488b4664fdc78f0a5d3a55a61ec0267a4"
+  }
+ ],
+ "related": [
+  "ob.start",
+  "ob.packages",
+  "ob.api",
+  "ob.safeguards",
+  "ob.engine",
+  "ob.profiles",
+  "ob.name",
+  "ob.threads",
+  "ob.cornerman",
+  "ob.panel",
+  "ob.tests"
+ ]
+}

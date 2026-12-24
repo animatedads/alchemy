@@ -1,0 +1,54 @@
+{
+ "id": "ob.cornerman",
+ "kind": "article",
+ "sphere": "oorexx-browser",
+ "section": "design",
+ "version": "0.6",
+ "title": "How the plugin runs beside Cornerman",
+ "authority": "architecture and decisions Tom Dyer; JavaScript engine and first browser Muse (Meta Muse); separation, safeguards, MCP and plugin coded by Claude (Opus 5.6); written by Claude (Opus 5.6), lane cornerman-browser, 24 Dec 2026",
+ "summary": "Cornerman's work runs on one activity and a page takes seconds, so the plugin browses nothing: a tool writes an order in the plugin's own store and answers at once. bin/host.rex, another process, reads <state>/plugins_data/<tenant>/browser/orders, starts one worker process for each account, and writes the answer into the answers store in the CMSTORE/1 form. The core is not changed. Tested in the real cores oorexx_cornerman v0.1-dev30 and dev32 to dev36: 13 checks, no guard refusal. An install with a signed plugins.book was tried on a throwaway node with a throwaway key (tests/run_core.sh WORKDIR try): Cornerman's own tool signed it, a changed book, another key and a changed plugin file were refused, and GOV.UK, news-cy.com and narkive.com were read through the plugin. A signature for a real node is Tom Dyer's. No shell is used: Cornerman runs in an MI that has none. With users=N, as root, the worker of each account is a user of its own that cannot read root's files or another account's; 22 checks try to get out. tools/mi/MANIFEST.txt proposes an MI of its own for the browser host, sharing only plugins_data with Cornerman's; Tom Dyer has not decided that yet. Run: rexx bin/host.rex <state>/plugins_data SPOOL RULESFILE users=620000 workers=3. rexx bin/manifest.rex write prints the line for plugins.book.",
+ "invariants": [
+  "The host reads and writes CmPluginStore's file format. A change of it breaks the host: tell lane cornerman-browser first (REQ-00014283).",
+  "One rules file serves every customer of a host.",
+  "A customer cannot approve in Cornerman itself yet: approval is a command for the operator."
+ ],
+ "provenance": [
+  {
+   "artifact": "packages/oorexx_browser_v0.1-dev9/oorexx_cornerman_browser_v0.1-dev8/plugin/CmBrowserSurface.cls",
+   "sha256": "8f6dc323576a60cbc8a207ceabb6c5bca69de365f33179435d5351f1051c9ada"
+  },
+  {
+   "artifact": "packages/oorexx_browser_v0.1-dev9/oorexx_cornerman_browser_v0.1-dev8/plugin/cornerman.plugin.json",
+   "sha256": "86dbde95231fff55b1ad22e6e3582a164fcf9a5e53359587af286cdbdde96402"
+  },
+  {
+   "artifact": "packages/oorexx_browser_v0.1-dev9/oorexx_cornerman_browser_v0.1-dev8/bin/host.rex",
+   "sha256": "b825619a4361a38dcfa81b5e3bc7934e0ee9873fa8a719d056a143f9fcd9e9d2"
+  },
+  {
+   "artifact": "packages/oorexx_browser_v0.1-dev9/oorexx_cornerman_browser_v0.1-dev8/src/WorkerSide.cls",
+   "sha256": "809b1e19ae50662eb0189825ba401de1ffd742ebd797ac20646ffc416dadfc8c"
+  },
+  {
+   "artifact": "packages/oorexx_browser_v0.1-dev9/oorexx_cornerman_browser_v0.1-dev8/tools/mi/MANIFEST.txt",
+   "sha256": "f0f64a5b3b8e1766329655a8c90b1c0f10d7a30e82fc18a2b922e287b536edc4"
+  },
+  {
+   "artifact": "packages/oorexx_browser_v0.1-dev9/oorexx_cornerman_browser_v0.1-dev8/tests/run_core.sh",
+   "sha256": "1ae95fc45bbe0921a7e081ea1021b495776459e827dcf8ecd750a669dd6f6df0"
+  }
+ ],
+ "related": [
+  "ob.start",
+  "ob.packages",
+  "ob.api",
+  "ob.safeguards",
+  "ob.engine",
+  "ob.profiles",
+  "ob.name",
+  "ob.libraries",
+  "ob.threads",
+  "ob.panel",
+  "ob.tests"
+ ]
+}

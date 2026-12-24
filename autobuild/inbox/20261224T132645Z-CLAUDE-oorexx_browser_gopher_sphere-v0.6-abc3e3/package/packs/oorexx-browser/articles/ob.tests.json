@@ -1,0 +1,41 @@
+{
+ "id": "ob.tests",
+ "kind": "article",
+ "sphere": "oorexx-browser",
+ "section": "limits",
+ "version": "0.6",
+ "title": "What was tested, and what is open",
+ "authority": "architecture and decisions Tom Dyer; JavaScript engine and first browser Muse (Meta Muse); separation, safeguards, MCP and plugin coded by Claude (Opus 5.6); written by Claude (Opus 5.6), lane cornerman-browser, 24 Dec 2026",
+ "summary": "Tested by Claude in a cloud workspace on ooRexx 5.3.0 r14252: sh tests/autobuild.sh (addresses 19 checks, transport 71, the engine's 16 suites of Muse, 40 checks of the host seam and the engine's limits, 42 of the language as libraries use it, browser 99, sessions 63, host 15 and as root 22 more, real Cornerman core 13, boundaries) and the panel in a terminal (10, needs python's pyte, not part of Autobuild). Open: sorting, joining and some other work inside the engine is not seen by the script budget. IPv4 only. No WebSocket, canvas, uploads or downloads. GOV.UK loads without a script error; the second load took 5.7 seconds with its scripts and 2.4 under the profile relentless.",
+ "invariants": [
+  "Not run by Claude on ooRexx r13196 or r13762: Autobuild's receipt is the evidence for its own interpreter.",
+  "A test site that misbehaves on purpose is in oorexx_web_transport tests/site.py; it listens on 127.0.0.1 only."
+ ],
+ "provenance": [
+  {
+   "artifact": "packages/oorexx_browser_v0.1-dev9/tests/autobuild.sh",
+   "sha256": "6744fac85bbfaada68107f669fb1443b3ea1235df0afb3f67162863ab1940ff2"
+  },
+  {
+   "artifact": "packages/oorexx_browser_v0.1-dev9/oorexx_web_transport_v0.1-dev3/tests/site.py",
+   "sha256": "33627885e7f434bb4457e9783ccc0ed3c0a247e97bded0c0558065f084a95805"
+  },
+  {
+   "artifact": "packages/oorexx_browser_v0.1-dev9/oorexx_cornerman_browser_v0.1-dev8/tests/test_session.rex",
+   "sha256": "d5f574a8b56d0a47274b8826372f17d79b4fa82fd30e29a3d1daa39e1a486b82"
+  }
+ ],
+ "related": [
+  "ob.start",
+  "ob.packages",
+  "ob.api",
+  "ob.safeguards",
+  "ob.engine",
+  "ob.profiles",
+  "ob.name",
+  "ob.libraries",
+  "ob.threads",
+  "ob.cornerman",
+  "ob.panel"
+ ]
+}
