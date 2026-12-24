@@ -1,0 +1,60 @@
+{
+ "id": "ob.ownmi",
+ "kind": "article",
+ "sphere": "oorexx-browser",
+ "section": "design",
+ "version": "0.12",
+ "title": "The browser as a Cornerman plugin in its own MI",
+ "authority": "architecture and decisions Tom Dyer; JavaScript engine and first browser Muse (Meta Muse); separation, safeguards, MCP and plugin coded by Claude (Opus 5.6); written by Claude (Opus 5.6), lane cornerman-browser, 24 Dec 2026",
+ "summary": "Tom Dyer, 24 Dec 2026: the browser gets its own MI, and rendering and JavaScript a µMI. plugin_own_mi/ is the plugin for that, for oorexx_cornerman v0.1-dev38 or later (core, plugin host and link: Claude (Opus 5.6), Cornerman chat). A tool answers with the page itself; there is no ticket and no browser.result. The manifest marks page text as UNTRUSTED, so the core puts its own warning on it. Two programs run in the browser's MI: Cornerman's plugin host, which has the key of the link and never touches the web, and bin/host.rex ... umi, which has the web and no key. Between them are the plugin's stores orders and answers. The core sends the checked arguments and opaque ids, no address, token or key. Tested by tests/unit_own.rex, 12 checks, with core, both hosts and the µMIs as separate processes on one computer: a page in one call, a held form, two customers at once, a slow page that keeps nobody else waiting, nothing left in the stores, and the MI going away.",
+ "invariants": [
+  "Not on a node. Tom Dyer decides on the node, the addresses, the firewall, the sites and the signature.",
+  "LINK id=browser ... seconds=110 and LIMIT id=browser wait=100 give slow pages time. Without them a tool waits 55 seconds and the page can be read a little later with browser.read.",
+  "A person's yes is still the operator's command bin/approve.rex: dev38 opens no page to a plugin where its customer could say it.",
+  "plugin/ stays for cores before dev38: ob.cornerman."
+ ],
+ "provenance": [
+  {
+   "artifact": "packages/oorexx_browser_v0.1-dev15/oorexx_cornerman_browser_v0.1-dev14/plugin_own_mi/CmBrowserSurface.cls",
+   "sha256": "6d64bbc70181443a1f134ae524dbddedff5d8803aecaa90accede7b664d5fef8"
+  },
+  {
+   "artifact": "packages/oorexx_browser_v0.1-dev15/oorexx_cornerman_browser_v0.1-dev14/plugin_own_mi/cornerman.plugin.json",
+   "sha256": "6266c692535fc0263a3afbce059e75795a0dc5c55e31838f66ad330c30406ab4"
+  },
+  {
+   "artifact": "packages/oorexx_browser_v0.1-dev15/oorexx_cornerman_browser_v0.1-dev14/tests/unit_own.rex",
+   "sha256": "61714e33bcf30e5fa97c29acd99b94d0ccad3834c52d0db56af8b38d1776874f"
+  },
+  {
+   "artifact": "packages/oorexx_browser_v0.1-dev15/oorexx_cornerman_browser_v0.1-dev14/tests/run_core.sh",
+   "sha256": "88d86bedaeef74a95a09314b9c20caacc99925aa7f1694ddf6098661157947a6"
+  },
+  {
+   "artifact": "packages/oorexx_browser_v0.1-dev15/oorexx_cornerman_browser_v0.1-dev14/tools/mi/MANIFEST.txt",
+   "sha256": "d8cb67bcea0ec7cdb1ce3b71f2edfa20aae4eb5300377c3ba0db763dab67f224"
+  },
+  {
+   "artifact": "packages/oorexx_browser_v0.1-dev15/oorexx_cornerman_browser_v0.1-dev14/README.md",
+   "sha256": "cfd95c4b5f429932caf26e1a678b6fa2aea7125ae37f68a6057506185979ddb7"
+  }
+ ],
+ "related": [
+  "ob.start",
+  "ob.packages",
+  "ob.api",
+  "ob.safeguards",
+  "ob.engine",
+  "ob.profiles",
+  "ob.prepared",
+  "ob.kept",
+  "ob.name",
+  "ob.libraries",
+  "ob.threads",
+  "ob.cornerman",
+  "ob.umi",
+  "ob.large",
+  "ob.panel",
+  "ob.tests"
+ ]
+}
