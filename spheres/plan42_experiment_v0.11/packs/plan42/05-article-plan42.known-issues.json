@@ -1,0 +1,369 @@
+{
+ "kind": "article",
+ "id": "plan42.known-issues",
+ "version": "0.11",
+ "sphere": "plan42",
+ "title": "Plan42 known issues and repair guidance",
+ "authority": "project framework",
+ "summary": "Plan42 guidance and executable evidence for plan42.known-issues",
+ "issues": [
+  {
+   "id": "BUG-001",
+   "area": "ooRexx runner",
+   "status": "likely-resolved-needs-live-retest",
+   "symptom": "generated entry routine was previously called as MAIN",
+   "evidence": "docs/KNOWN_ISSUES.md"
+  },
+  {
+   "id": "BUG-002",
+   "area": "Bash runner",
+   "status": "open",
+   "symptom": "generated shebang was treated as a command",
+   "repair": "invoke bash with the generated script path",
+   "evidence": "docs/KNOWN_ISSUES.md"
+  },
+  {
+   "id": "BUG-003",
+   "area": "Python emitter",
+   "status": "fixed",
+   "symptom": "call expression emitted a placeholder",
+   "repair": "emit the routine call expression",
+   "evidence": "docs/KNOWN_ISSUES.md"
+  },
+  {
+   "id": "BUG-004",
+   "area": "Python preferred helpers",
+   "status": "needs-verification",
+   "symptom": "generated helper call may lack injected definition",
+   "repair": "inject only referenced preferred helpers into the preamble",
+   "evidence": "docs/KNOWN_ISSUES.md"
+  },
+  {
+   "id": "BUG-005",
+   "area": "Python emitter",
+   "status": "fixed",
+   "symptom": "FORMAT/DICT/LIST syntax generation failures",
+   "evidence": "docs/KNOWN_ISSUES.md"
+  },
+  {
+   "id": "BUG-006",
+   "area": "legacy in-process generator (run_plan42 --generator rexx)",
+   "status": "fixed",
+   "symptom": "prints wrong answers on 5 of 10 conformance cases",
+   "repair": "retired in dev14 on Tom Dyer's decision (19 Dec 2026); the route refuses",
+   "evidence": "packages/plan42_alchemy_bridge_v0.1-dev14/docs/PLAN42_DEV9_CORE_FIXES.md"
+  },
+  {
+   "id": "BUG-007",
+   "area": "Bash and C backends",
+   "status": "by-design-refused",
+   "symptom": "lists and dicts (Bash), return values and built strings (C) are not carried",
+   "repair": "refused loudly since dev10; a typed value model would be new work",
+   "evidence": "packages/plan42_alchemy_bridge_v0.1-dev12/tests/test_plan42_dev10_backends.py"
+  },
+  {
+   "id": "BUG-008",
+   "area": "C front end on Autobuild",
+   "status": "fixed",
+   "symptom": "the libclang wheel is absent on the Autobuild host, so tests/test_plan42_c_frontend.py lifting tests skip",
+   "repair": "dev18: vendored bindings load the system libclang; Autobuild run 20261221T234535Z-b1bae5c089b9-316b0a4b runs the C front-end tests (105 tests, the 1 remaining skip is older)",
+   "evidence": "autobuild/results/20261221T232407Z-a9d33a981002-525eae03 (skipped=3)"
+  },
+  {
+   "id": "BUG-009",
+   "area": "ooRexx and Classic Rexx backends",
+   "status": "fixed",
+   "symptom": "generated Rexx ran at the default 9 significant digits: 4294967295 + 1 printed 4.29496730E+9, with no message",
+   "repair": "dev19: ::options digits 30 (ooRexx), numeric digits 30 (Classic Rexx); conformance case v14_bits prints 4294967296 and 123456789000",
+   "evidence": "packages/plan42_alchemy_bridge_v0.1-dev19/tests/conformance/v14/v14_bits.plan42.json"
+  },
+  {
+   "id": "BUG-010",
+   "area": "preferred registry",
+   "status": "fixed",
+   "symptom": "any name under preferred.string. or preferred.math. was reported native on every target; python3 emitted a call to a helper that did not exist",
+   "repair": "dev19: per-function library table; a name that is not in it is unknown and --validate rejects the spec",
+   "evidence": "packages/plan42_alchemy_bridge_v0.1-dev19/tests/test_plan42_dev19.py"
+  },
+  {
+   "id": "BUG-011",
+   "area": "ooRexx backend",
+   "status": "fixed",
+   "symptom": "Python-named methods were sent as direct messages (Directory~items is a count, Array~remove takes an index, Array~sort orders numbers as text); an assignment to self.x assigned a local variable self_x",
+   "repair": "dev19: library-named methods go through p42_send, which picks the library function for a String, an Array or a Directory; a dotted assignment is a message",
+   "evidence": "packages/plan42_alchemy_bridge_v0.1-dev19/tests/test_plan42_dev19.py"
+  },
+  {
+   "id": "BUG-012",
+   "area": "C front end (c2plan42 0.4 and 0.5)",
+   "status": "fixed",
+   "symptom": "int a[5]; lifted as a = 5; NULL lifted as the number 0; static locals lifted as plain locals; unsigned arithmetic lifted without wrap",
+   "repair": "dev19 (c2plan42 0.6): arrays lift as zero-filled lists of their size, the null pointer is nil, static locals stay raw with the reason, unsigned arithmetic and narrowing conversions carry wrap",
+   "evidence": "packages/plan42_alchemy_bridge_v0.1-dev19/tests/test_plan42_c_frontend.py"
+  },
+  {
+   "id": "BUG-013",
+   "area": "all backends",
+   "status": "fixed",
+   "symptom": "UNTIL had no definition: python3, C and Bash tested before the body, ooRexx and Classic Rexx after it, so the Rexx targets ran the body once more when the condition was true on entry",
+   "repair": "dev20: UNTIL tests before the body on every target; DO_WHILE (1.5) tests after it; conformance case v15_loops",
+   "evidence": "packages/plan42_alchemy_bridge_v0.1-dev20/tests/conformance/v14/v15_loops.plan42.json"
+  },
+  {
+   "id": "BUG-014",
+   "area": "C front end (c2plan42 0.4 to 0.6)",
+   "status": "fixed",
+   "symptom": "C do-while was lifted as UNTIL; lowered to python3 its body did not run when the condition was false at first (every do { } while (0) macro body)",
+   "repair": "dev20 (c2plan42 0.7): DO_WHILE",
+   "evidence": "packages/plan42_alchemy_bridge_v0.1-dev20/tests/test_plan42_c_frontend.py"
+  },
+  {
+   "id": "BUG-015",
+   "area": "C front end (c2plan42 0.4 to 0.6)",
+   "status": "fixed",
+   "symptom": "a counted for loop was FOR_RANGE even when its limit could change in the body, and the loop variable was left one short of C's final value",
+   "repair": "dev20 (c2plan42 0.7): FOR_RANGE only for a limit that cannot change; C's final value is assigned after the loop when it can be read, else the loop is WHILE",
+   "evidence": "packages/plan42_alchemy_bridge_v0.1-dev20/tests/test_plan42_c_frontend.py"
+  },
+  {
+   "id": "BUG-016",
+   "area": "Python front end",
+   "status": "fixed",
+   "symptom": "*rest, **options and keyword-only parameters were flattened into plain parameters: def f(*rest) was lowered as def f(rest)",
+   "repair": "dev20: param_kinds on routine and method; python3 writes them back; other targets refuse such a routine",
+   "evidence": "packages/plan42_alchemy_bridge_v0.1-dev20/tests/test_plan42_dev20.py"
+  },
+  {
+   "id": "BUG-017",
+   "area": "C front end (c2plan42 0.4 to 0.7)",
+   "status": "fixed",
+   "symptom": "after a parse error (often a missing header) libclang's guesses were lifted: an undeclared function as int f(), an unknown type as int; errors after the first missing header were not reported",
+   "repair": "dev21 (c2plan42 0.8): keep-going parse; what an error touches stays raw",
+   "evidence": "packages/plan42_alchemy_bridge_v0.1-dev21/tests/frontend/c_missing_header.c"
+  },
+  {
+   "id": "BUG-018",
+   "area": "Python front end",
+   "status": "fixed",
+   "symptom": "a display of constants was lifted through JSON: a tuple or set became a list, {1: v} became {'1': v}, b'x' became 'x', ... became 'Ellipsis'",
+   "repair": "dev21: LITERAL only for what JSON holds as it is; TUPLE, SET, DICT, BYTES and ELLIPSIS nodes",
+   "evidence": "packages/plan42_alchemy_bridge_v0.1-dev21/tests/test_plan42_dev21.py"
+  },
+  {
+   "id": "BUG-019",
+   "area": "python3 lowering",
+   "status": "fixed",
+   "symptom": "decorators dropped; static method given self; module-level async def written as def; class written with its first base only; from __future__ written after the helpers; _ and __ parameters renamed to one name; raw statements of several lines mis-indented. 145 of 434 harvest files lowered to Python that did not compile",
+   "repair": "dev21: all 434 compile",
+   "evidence": "packages/plan42_alchemy_bridge_v0.1-dev21/tests/frontend/py_v16.py"
+  },
+  {
+   "id": "BUG-020",
+   "area": "Classic Rexx, C, Bash backends",
+   "status": "fixed",
+   "symptom": "a routine with a *rest parameter was written as if it took one argument (dev20 said these targets refused)",
+   "repair": "dev21: each refuses inside the routine",
+   "evidence": "packages/plan42_alchemy_bridge_v0.1-dev21/tests/test_plan42_dev21.py"
+  },
+  {
+   "id": "BUG-021",
+   "area": "C backend",
+   "status": "fixed",
+   "symptom": "C that newer compilers reject: a number passed to fputs, .len on a const char *, numeric parameters typed as text (5 of 17 conformance cases on Tom's host)",
+   "repair": "dev21: typed, or refused; nothing written after a refusal in the same block",
+   "evidence": "packages/plan42_alchemy_bridge_v0.1-dev21/tests/test_plan42_dev21.py"
+  },
+  {
+   "id": "BUG-022",
+   "area": "Python front end",
+   "status": "fixed",
+   "symptom": "-x lifted as 0 - x (TypeError for a timedelta: pyyaml); +x dropped (+Counter, +Decimal change the value)",
+   "repair": "dev22: NEG and POS nodes (1.7)",
+   "evidence": "packages/plan42_alchemy_bridge_v0.1-dev22/tests/test_plan42_dev22.py"
+  },
+  {
+   "id": "BUG-023",
+   "area": "python3 lowering",
+   "status": "fixed",
+   "symptom": "x: T with no value written x: Any = None, binding the name (ValueError beside __slots__: click); annotations other than basic types written as Any",
+   "repair": "dev22: declare bind:false and annotation (1.7)",
+   "evidence": "packages/plan42_alchemy_bridge_v0.1-dev22/tests/test_plan42_dev22.py"
+  },
+  {
+   "id": "BUG-024",
+   "area": "Python front end",
+   "status": "fixed",
+   "symptom": "x += y lifted as x = x + y: a list not extended in place, a tuple on the right raises (more-itertools factor)",
+   "repair": "dev22: assign augmented (1.7); python3 writes op=",
+   "evidence": "packages/plan42_alchemy_bridge_v0.1-dev22/tests/test_plan42_dev22.py"
+  },
+  {
+   "id": "BUG-025",
+   "area": "Python front end (dev19)",
+   "status": "fixed",
+   "symptom": "zip, enumerate, reversed and dict keys/values/items lifted as list-returning library functions; zip over an infinite iterator never ended (more-itertools)",
+   "repair": "dev22: ordinary calls",
+   "evidence": "packages/plan42_alchemy_bridge_v0.1-dev22/tests/test_plan42_dev22.py"
+  },
+  {
+   "id": "BUG-026",
+   "area": "Python front end, python3 lowering",
+   "status": "fixed",
+   "symptom": "raise f() written raise f (tenacity); RAISE and ASSERT message written as text: raise Exit(code) became raise Exit('code') (click)",
+   "repair": "dev22: RAISE_VALUE for a call with no argument or several; message is an expression",
+   "evidence": "packages/plan42_alchemy_bridge_v0.1-dev22/tests/test_plan42_dev22.py"
+  },
+  {
+   "id": "BUG-027",
+   "area": "python3 lowering",
+   "status": "fixed",
+   "symptom": "class body written methods first: a default naming a class attribute failed (structlog)",
+   "repair": "dev22: python.body_order kept and followed",
+   "evidence": "packages/plan42_alchemy_bridge_v0.1-dev22/tests/test_plan42_dev22.py"
+  },
+  {
+   "id": "BUG-028",
+   "area": "Python front end",
+   "status": "fixed",
+   "symptom": "a raw elif kept the keyword elif; its text did not parse and the python3 lowering lost the branch (dateutil); the unresolved call was a NameError",
+   "repair": "dev22: raw text reads if; the unresolved helper is always defined",
+   "evidence": "packages/plan42_alchemy_bridge_v0.1-dev22/tests/test_plan42_dev22.py"
+  },
+  {
+   "id": "BUG-029",
+   "area": "python3 lowering",
+   "status": "fixed",
+   "symptom": "pathlib.Path and typing.Any imported into every module (click test_light_imports)",
+   "repair": "dev22: imported only where read unbound",
+   "evidence": "packages/plan42_alchemy_bridge_v0.1-dev22/tests/test_plan42_dev22.py"
+  },
+  {
+   "id": "BUG-030",
+   "area": "python3 lowering",
+   "status": "fixed",
+   "symptom": "a function in a class body whose first parameter is not named self gained self; fractions did not import (test_statistics: 450 of 450)",
+   "repair": "dev23: a method lifted from Python keeps its parameter list",
+   "evidence": "packages/plan42_alchemy_bridge_v0.1-dev23/tests/test_plan42_dev23.py"
+  },
+  {
+   "id": "BUG-031",
+   "area": "python3 lowering",
+   "status": "fixed",
+   "symptom": "a module docstring replaced by the writer's header with the source pasted in unescaped (json doctests); docstrings cleaned, and invented where there were none",
+   "repair": "dev23: python.doc and source.docstring as written, or null",
+   "evidence": "packages/plan42_alchemy_bridge_v0.1-dev23/tests/test_plan42_dev23.py"
+  },
+  {
+   "id": "BUG-032",
+   "area": "python3 lowering",
+   "status": "fixed",
+   "symptom": "an argparse parser with no arguments in front of main(), refusing every argument; a lifted guard ran main twice (python -m json.tool --tab)",
+   "repair": "dev23: the program's own guard, or nothing",
+   "evidence": "packages/plan42_alchemy_bridge_v0.1-dev23/tests/test_plan42_dev23.py"
+  },
+  {
+   "id": "BUG-033",
+   "area": "every backend",
+   "status": "fixed",
+   "symptom": "a Python module that defines main and never calls it had main called on every target",
+   "repair": "dev23: spec.entry (1.8), Backend.entry_node",
+   "evidence": "packages/plan42_alchemy_bridge_v0.1-dev23/tests/test_plan42_dev23.py"
+  },
+  {
+   "id": "BUG-034",
+   "area": "Python front end",
+   "status": "fixed",
+   "symptom": "'get' + key lifted as coercing concat; None accepted (configparser)",
+   "repair": "dev23: concat strict:true (1.8)",
+   "evidence": "packages/plan42_alchemy_bridge_v0.1-dev23/tests/test_plan42_dev23.py"
+  },
+  {
+   "id": "BUG-035",
+   "area": "Python front end",
+   "status": "fixed",
+   "symptom": "the positional-only / dropped; f(a=1) accepted",
+   "repair": "dev23: param_kinds posonly (1.8)",
+   "evidence": "packages/plan42_alchemy_bridge_v0.1-dev23/tests/test_plan42_dev23.py"
+  },
+  {
+   "id": "BUG-036",
+   "area": "Python front end",
+   "status": "fixed",
+   "symptom": "lazy import (3.15) made eager",
+   "repair": "dev23: import lazy:true (1.8)",
+   "evidence": "packages/plan42_alchemy_bridge_v0.1-dev23/tests/test_plan42_dev23.py"
+  },
+  {
+   "id": "BUG-037",
+   "area": "python3 lowering",
+   "status": "fixed",
+   "symptom": "parameter and return annotations dropped; from __future__ import annotations added to every module",
+   "repair": "dev23: python.param_annotations and returns written; the future import only where the program has it",
+   "evidence": "packages/plan42_alchemy_bridge_v0.1-dev23/tests/test_plan42_dev23.py"
+  },
+  {
+   "id": "BUG-038",
+   "area": "C front end",
+   "status": "fixed",
+   "symptom": "a comparison, &&, || or ! used as a value gave a boolean (python3 printed True for 1) and 5 && 7 gave 7",
+   "repair": "dev24 (c2plan42 0.9): cast int, except as a condition",
+   "evidence": "packages/plan42_alchemy_bridge_v0.1-dev24/tests/test_plan42_dev24.py"
+  },
+  {
+   "id": "BUG-039",
+   "area": "C front end",
+   "status": "fixed",
+   "symptom": "a C library call with no Plan42 form was a CALL to a routine no target defines; every target failed when it ran",
+   "repair": "dev24: raw, with the reason",
+   "evidence": "packages/plan42_alchemy_bridge_v0.1-dev24/tests/test_plan42_dev24.py"
+  },
+  {
+   "id": "BUG-040",
+   "area": "C front end",
+   "status": "fixed",
+   "symptom": "an inner block's variable assigned the outer one (shadow.c: 10 for 2)",
+   "repair": "dev24: shadowing declarations renamed",
+   "evidence": "packages/plan42_alchemy_bridge_v0.1-dev24/tests/test_plan42_dev24.py"
+  },
+  {
+   "id": "BUG-041",
+   "area": "C front end",
+   "status": "fixed",
+   "symptom": "a file-scope object with no initialiser had no value; (*f)(x) through a pointer to a function pointer called the cell",
+   "repair": "dev24: zero; the read of f kept",
+   "evidence": "packages/plan42_alchemy_bridge_v0.1-dev24/tests/test_plan42_dev24.py"
+  },
+  {
+   "id": "BUG-042",
+   "area": "every backend",
+   "status": "fixed",
+   "symptom": "a C program's module variables were not shared with its routines (ooRexx multi_global.c gave AB; python3 UnboundLocalError); ooRexx constants invisible in a ::routine",
+   "repair": "dev24: python3 global, Classic Rexx expose, ooRexx .p42g",
+   "evidence": "packages/plan42_alchemy_bridge_v0.1-dev24/tests/test_plan42_dev24.py"
+  },
+  {
+   "id": "BUG-043",
+   "area": "Classic Rexx, ooRexx",
+   "status": "fixed",
+   "symptom": "call name() written for a statement call: a syntax error (Error 35.1) where a loud refusal was meant",
+   "repair": "dev24: call name args",
+   "evidence": "packages/plan42_alchemy_bridge_v0.1-dev24/tests/test_plan42_dev24.py"
+  },
+  {
+   "id": "BUG-044",
+   "area": "C target, python3",
+   "status": "fixed",
+   "symptom": "C that did not compile (file-scope variables, function-pointer parameters, prototype and definition disagreeing); python3 accessor of an address-taken module variable defined after its use",
+   "repair": "dev24: the C target refuses; signatures agree; accessors first",
+   "evidence": "packages/plan42_alchemy_bridge_v0.1-dev24/tests/test_plan42_dev24.py"
+  }
+ ],
+ "rule": "An issue is not closed by a static claim; close it with a reproducible target-runtime test and retained report.",
+ "updated_by": "Claude (Opus 5.5), 19 Dec 2026; original issues ChatGPT",
+ "provenance": [
+  {
+   "artifact": "packages/plan42_alchemy_bridge_v0.1-dev12/docs/PLAN42_DEV9_CORE_FIXES.md",
+   "sha256": "af86b34c9399a0fb643a1988153018718c87845af97bf29c267e531e773cd454"
+  }
+ ]
+}
