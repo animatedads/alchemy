@@ -1,0 +1,31 @@
+{
+ "authority": "project-artifact",
+ "id": "cornerman-rules.seams",
+ "kind": "article",
+ "section": "use",
+ "sphere": "cornerman-rules",
+ "version": "0.1-dev19",
+ "title": "Doubles, letters, regions, and what the notice says",
+ "summary": "Five weak places that questions of Gemini showed in dev17, and how they are now. Architecture: Tom Dyer. Code and article: Claude (Opus 5.6), 23 December 2026. Rule engine: oorexx_business_rules, by ChatGPT.",
+ "invariants": [
+  "JSON with one name twice in an object is refused wherever it comes from.",
+  "Text is brought to Unicode form NFC, so two ways to write one letter decide the same. Upper and lower case and spaces are not changed.",
+  "A notice names the AI model that answered a question, the question and the answer.",
+  "LATEST takes the newest rule, not the narrowest. A warning names a rule for a place that a newer rule for a wider area overrules.",
+  "A call or chain about people that decides nothing has a receipt too (ruling of Tom Dyer, 24 December 2026): why, when and by which release, and nothing that the caller sent.",
+  "To be decided by Tom Dyer: a short receipt without personal data, for long keeping."
+ ],
+ "provenance": [
+  {
+   "artifact": "packages/oorexx_cornerman_rules_v0.1-dev19.zip",
+   "sha256": "a91f888b6a705e99f29e7550119e043523cb3973b81a1a2d3de106dceb83673d"
+  }
+ ],
+ "related": [
+  "cornerman-rules.rules",
+  "cornerman-rules.stages",
+  "cornerman-rules.questions",
+  "cornerman-rules.people",
+  "cornerman-rules.oldcode"
+ ]
+}

@@ -1,0 +1,30 @@
+{
+ "authority": "project-artifact",
+ "id": "cornerman-rules.lists",
+ "kind": "article",
+ "section": "use",
+ "sphere": "cornerman-rules",
+ "version": "0.1-dev19",
+ "title": "Parameters that are lists",
+ "summary": "A parameter with list true takes a list in the call: tags, products, countries. A rule asks what is in it: tags has \"red\", tags has any (\"red\", \"blue\"), tags has all (\"red\", \"blue\"), and not ( ) around it. Architecture: Tom Dyer. Code and article: Claude (Opus 5.6), 23 December 2026. Rule engine: oorexx_business_rules, by ChatGPT.",
+ "invariants": [
+  "Up to 1,000 items; each is checked for type, limits and allowed values. One value that is not in a list is refused.",
+  "Inside, each item that a rule names is a yes-or-no fact. So a proof stays a proof: 500 of 500 random rule sets agreed with a separate judge that tried every combination.",
+  "A rule that compares the list itself (tags = \"red\") is refused when the endpoint is made, and told how to write it.",
+  "count(tags) > 3 counts the items; one that comes twice counts twice. The check knows that a list with a named item is not empty: 600 of 600 random rule sets agreed with trying every kind of list.",
+  "Not there yet: the sum of the items, and rows with several fields.",
+  "From an address the gateway takes a name that comes more than once: tag=red and tag=blue."
+ ],
+ "provenance": [
+  {
+   "artifact": "packages/oorexx_cornerman_rules_v0.1-dev19.zip",
+   "sha256": "a91f888b6a705e99f29e7550119e043523cb3973b81a1a2d3de106dceb83673d"
+  }
+ ],
+ "related": [
+  "cornerman-rules.endpoint",
+  "cornerman-rules.rules",
+  "cornerman-rules.oldcode",
+  "cornerman-rules.gateway"
+ ]
+}
