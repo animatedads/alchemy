@@ -1,0 +1,219 @@
+ok    fence: fenced and closed
+ok    fence: code between the fences only, ending in a newline
+ok    fence: cut-off block is fenced, not closed
+ok    fence: no fence answers the whole text
+ok    module name: 100-doors -> T_100_doors (T_100_doors)
+ok    module name: slash and space become _ (Hello_world_Text)
+ok    brackets: balanced text answers empty
+ok    brackets: brackets inside strings are ignored
+ok    brackets: escaped quote stays inside the string
+ok    brackets: } closing a [ found by line and column (line 1 column 10: '}' closes the '[' opened at line 1 column 6; one closing bracket too many, or one missing, in the lines just before it)
+ok    brackets: unclosed [ reported (the text ends with 2 bracket(s) still open; the innermost is '[' opened at line 2 column 5)
+ok    brackets: extra } reported (line 1 column 3: '}' has nothing open to close)
+ok    spec label: 1.9 from the Version: line
+ok    spec label: none answers empty
+ok    price card: Haiku 5.5 input 0.10 USD a million
+ok    price card: Sonnet 5.5 output 10 USD a million
+ok    price card: Opus 5.5 cache write 5 + cache read 0.20
+ok    price card: unknown model has no price
+ok    price card: unknown model cost is empty
+ok    fcMkDirs: nested folders created
+ok    fcMkDirs: existing folder is fine
+ok    scan: 4 tasks with a statement (NoStatement skipped), got 4
+ok    scan: sorted by id
+ok    scan: url from 00-META.yaml
+  run1| 20261224T19:29:31.948406 [INFO] RUN: free-coder rosetta 0.1-dev11 tasks 4 stages plan42,validate,python,unittest out /tmp/fc_rosetta_test_782293/out
+  run1| 20261224T19:29:31.948602 [INFO] RUN: hashes: crypto Foreign Runtime (OpenSSL libcrypto)
+  run1| 20261224T19:29:32.008160 [INFO] RUN: 1/4 Alpha-Task plan42 917 bytes json=1 out 320 stop end_turn cache_read 900 42ms spent 0.0002 USD
+  run1| 20261224T19:29:32.051900 [INFO] RUN: 1/4 Alpha-Task plan42c validate rc 0 python3 native python.plan42c.py 58 bytes
+  run1| 20261224T19:29:32.084585 [INFO] RUN: 1/4 Alpha-Task python 89 bytes out 60
+  run1| 20261224T19:29:32.108836 [INFO] RUN: 1/4 Alpha-Task unittest 173 bytes out 70
+  run1| 20261224T19:29:32.149929 [INFO] RUN: 2/4 Beta-Task plan42 50 bytes json=0 out 320 stop end_turn cache_read 900 36ms spent 0.0004 USD
+  run1| 20261224T19:29:32.150259 [INFO] RUN: 2/4 Beta-Task plan42 repair: no bracket mismatch found; the text is not one JSON object
+  run1| 20261224T19:29:32.196582 [INFO] RUN: 2/4 Beta-Task plan42 repair 50 bytes json=0 out 320 stop end_turn cache_read 900 45ms
+  run1| 20261224T19:29:32.235596 [INFO] RUN: 3/4 Delta-Task plan42 803 bytes json=0 out 340 stop end_turn cache_read 900 32ms spent 0.0007 USD
+  run1| 20261224T19:29:32.237092 [INFO] RUN: 3/4 Delta-Task plan42 repair: line 47 column 8: '}' closes the '[' opened at line 26 column 14; one closing bracket too many, or one missing, in the lines just before it
+  run1| 20261224T19:29:32.272610 [INFO] RUN: 3/4 Delta-Task plan42 repair 802 bytes json=1 out 330 stop end_turn cache_read 900 32ms
+  run1| 20261224T19:29:32.318119 [INFO] RUN: 3/4 Delta-Task plan42c validate rc 0 python3 native python.plan42c.py 58 bytes
+  run1| 20261224T19:29:32.340944 [INFO] RUN: 3/4 Delta-Task python 89 bytes out 60
+  run1| 20261224T19:29:32.358052 [INFO] RUN: 3/4 Delta-Task unittest 173 bytes out 70
+  run1| 20261224T19:29:32.411580 [WARN] RUN: 4/4 Gamma-Task haiku attempt 1 failed: AI_ANTHROPIC_OVERLOADED_ERROR fixture busy
+  run1| 20261224T19:29:32.446940 [INFO] RUN: 4/4 Gamma-Task plan42 609 bytes json=1 out 320 stop end_turn cache_read 900 70ms spent 0.0011 USD
+  run1| 20261224T19:29:32.486442 [INFO] RUN: 4/4 Gamma-Task plan42c validate rc 4 python3 runtime_unresolved python.plan42c.py 58 bytes
+  run1| 20261224T19:29:32.503670 [INFO] RUN: 4/4 Gamma-Task python 89 bytes out 60
+  run1| 20261224T19:29:32.521227 [INFO] RUN: 4/4 Gamma-Task unittest 173 bytes out 70
+  run1| 20261224T19:29:32.570032 [INFO] RUN: index.jsonl records 4
+  run1| 20261224T19:29:32.570258 [INFO] RUN: totals  cost_usd=0.001119 haiku_cache_read=5400 haiku_cache_write=0 haiku_in=900 haiku_out=1950 invalid=1 plan42_failed=0 plan42_kept=0 plan42_not_json=2 plan42_repair_failed=0 plan42_repair_not_json=1 plan42_repaired=1 plan42_written=4 python_failed=0 python_kept=0 python_skipped=1 python_too_long=0 python_written=3 tasks=4 unittest_failed=0 unittest_kept=0 unittest_skipped=1 unittest_too_long=0 unittest_written=3 valid=2 validated=3
+ok    run 1: exit 0 (rc 0)
+ok    run 1: 7 Anthropic calls (Gamma retried once, Beta and Delta repaired once) + 3 python + 3 unittest bridge calls, got 13
+ok    run 1: Delta's repair request carries the bracket diagnosis (line 47 column 8)
+ok    alpha: plan42.json stored
+ok    alpha: plan42.json parses, module Alpha_Task
+ok    alpha: python.py stored with def main()
+ok    alpha: python.py has no fence lines
+ok    alpha record: url
+ok    alpha record: statement sha256
+ok    alpha record: Haiku cache-read tokens
+ok    alpha record: cost from the price card, 150 in + 320 out + 900 cache read = 0.000184 USD (0.000184)
+ok    alpha record: bridge output tokens
+ok    alpha record: plan42 sha256
+ok    alpha record: python sha256
+ok    alpha record: plan42c --validate rc 0
+ok    alpha record: python3 compatibility native
+ok    alpha: plan42c's own Python kept as python.plan42c.py
+ok    alpha record: plan42c Python sha256
+ok    alpha record: Haiku wall time measured here
+ok    alpha record: unittest output tokens
+ok    alpha record: unittest marked stored, not run
+ok    alpha: test_python.py stored
+ok    alpha: test_python.py has no fence lines
+ok    beta: prose reply is not stored as plan42.json
+ok    beta: prose reply kept as plan42.reply.txt
+ok    beta: repair reply kept as plan42.repair.reply.txt
+ok    beta: no python without a JSON plan42
+ok    beta record: repair tried, still not JSON
+ok    beta record: repair call recorded
+ok    delta: repaired spec stored as plan42.json
+ok    delta: repaired plan42.json parses, module Delta_Task
+ok    delta: broken first reply kept as plan42.reply.txt
+ok    delta: repair reply kept
+ok    delta record: plan42_repaired true
+ok    delta record: repair problem by line and column
+ok    delta record: unrepaired spec's sha256 kept
+ok    delta record: plan42 sha256 is the repaired spec's
+ok    delta: python.py from the repaired spec
+ok    gamma: overloaded once, retried, attempts 2
+ok    gamma: python.py stored after the retry
+ok    gamma: invented op -> plan42c --validate rc 4
+ok    gamma: python3 compatibility runtime_unresolved
+ok    gamma: unknown op kept in plan42.validate.txt (needs-node census)
+ok    index.jsonl: 4 records, got 4
+ok    run.log written
+ok    hashing through the Foreign Runtime (Tom's rule: native ooRexx is fallover only)
+ok    no output file (run.log included) holds the key
+ok    no output file holds statement text
+ok    run 2: exit 0
+ok    run 2: resumed, no new calls; Beta's failed repair is not asked again (calls 13)
+ok    stages=plan42 only=Alpha-Task: exit 0
+ok    stages=plan42: plan42 written
+ok    stages=plan42: no python
+ok    stages=plan42: no validate (and no plan42c given)
+ok    stages=plan42: no unittest
+ok    only=Alpha-Task: Beta untouched
+ok    gate: exit 0 (a skip is not a failure)
+ok    gate: only the Haiku call, no bridge call (new calls 1)
+ok    gate: no python.py
+ok    gate: record says skipped too_long
+ok    gate: estimated prompt tokens recorded
+ok    repairs=0: exit 0
+ok    repairs=0: broken reply not stored as plan42.json
+ok    repairs=0: no repair asked
+ok    resume: one fresh write, then one repair (new calls 2)
+ok    resume: the second call is a repair, not a fresh write
+ok    resume: repaired plan42.json stored
+ok    unknown model refused before any call (rc 64)
+ok    cost cap: one task, then stop (new calls 1)
+ok    cost cap: Alpha done, Beta not started
+ok    cost cap: run.log says why it stopped
+ok    every=2: exit 0
+ok    every=2: tasks 1 and 3 (Alpha, Delta)
+ok    every=2: tasks 2 and 4 skipped
+ok    shard=2/2: exit 0
+ok    shard=2/2: tasks 2 and 4 (Beta, Gamma)
+ok    shard=2/2: tasks 1 and 3 left to shard 1
+ok    shard=3/2 refused (rc 64)
+  credit| 20261224T19:29:35.146291 [INFO] CREDIT: free-coder credit runs 0.1-dev11 work /tmp/fc_rosetta_test_782293/credit
+  credit| 20261224T19:29:35.146458 [INFO] CREDIT: kit: API key present (not shown)
+  credit| 20261224T19:29:35.146605 [INFO] CREDIT: kit: Rosetta tasks /home/hc3/alchemy-autobuild/staging/run-uznsz1yx/tests/../tests/fixtures/rosetta
+  credit| 20261224T19:29:35.146835 [INFO] CREDIT: kit: node specification /home/hc3/alchemy-autobuild/staging/run-uznsz1yx/tests/../tests/fixtures/node_spec.md (spec label 1.9)
+  credit| 20261224T19:29:35.146979 [INFO] CREDIT: kit: plan42c /home/hc3/alchemy-autobuild/staging/run-uznsz1yx/tests/../tests/fixtures/fake_plan42c.py
+  credit| 20261224T19:29:35.170477 [INFO] CREDIT: check: 5 tasks on claude-haiku-5-5 before any paid run
+  credit| 20261224T19:29:35.326076 [INFO] RUN: free-coder rosetta 0.1-dev11 tasks 4 stages plan42,validate out /tmp/fc_rosetta_test_782293/credit/p42-haiku
+  credit| 20261224T19:29:35.326264 [INFO] RUN: hashes: crypto Foreign Runtime (OpenSSL libcrypto)
+  credit| 20261224T19:29:35.379589 [INFO] RUN: 1/4 Alpha-Task plan42 917 bytes json=1 out 320 stop end_turn cache_read 900 39ms spent 0.0002 USD
+  credit| 20261224T19:29:35.423229 [INFO] RUN: 1/4 Alpha-Task plan42c validate rc 0 python3 native python.plan42c.py 58 bytes
+  credit| 20261224T19:29:35.473131 [INFO] RUN: 2/4 Beta-Task plan42 50 bytes json=0 out 320 stop end_turn cache_read 900 35ms spent 0.0004 USD
+  credit| 20261224T19:29:35.473582 [INFO] RUN: 2/4 Beta-Task plan42 repair: no bracket mismatch found; the text is not one JSON object
+  credit| 20261224T19:29:35.504273 [INFO] RUN: 2/4 Beta-Task plan42 repair 50 bytes json=0 out 320 stop end_turn cache_read 900 29ms
+  credit| 20261224T19:29:35.539612 [INFO] RUN: 3/4 Delta-Task plan42 803 bytes json=0 out 340 stop end_turn cache_read 900 29ms spent 0.0007 USD
+  credit| 20261224T19:29:35.541446 [INFO] RUN: 3/4 Delta-Task plan42 repair: line 47 column 8: '}' closes the '[' opened at line 26 column 14; one closing bracket too many, or one missing, in the lines just before it
+  credit| 20261224T19:29:35.585434 [INFO] RUN: 3/4 Delta-Task plan42 repair 802 bytes json=1 out 330 stop end_turn cache_read 900 41ms
+  credit| 20261224T19:29:35.623935 [INFO] RUN: 3/4 Delta-Task plan42c validate rc 0 python3 native python.plan42c.py 58 bytes
+  credit| 20261224T19:29:35.665816 [INFO] RUN: 4/4 Gamma-Task plan42 609 bytes json=1 out 320 stop end_turn cache_read 900 34ms spent 0.0011 USD
+  credit| 20261224T19:29:35.712732 [INFO] RUN: 4/4 Gamma-Task plan42c validate rc 4 python3 runtime_unresolved python.plan42c.py 58 bytes
+  credit| 20261224T19:29:35.742857 [INFO] RUN: index.jsonl records 4
+  credit| 20261224T19:29:35.743060 [INFO] RUN: totals  cost_usd=0.001119 haiku_cache_read=5400 haiku_cache_write=0 haiku_in=900 haiku_out=1950 invalid=1 plan42_failed=0 plan42_kept=0 plan42_not_json=2 plan42_repair_failed=0 plan42_repair_not_json=1 plan42_repaired=1 plan42_written=4 python_failed=0 python_kept=0 python_skipped=0 python_too_long=0 python_written=0 tasks=4 unittest_failed=0 unittest_kept=0 unittest_skipped=0 unittest_too_long=0 unittest_written=0 valid=2 validated=3
+  credit| 20261224T19:29:35.763251 [INFO] CREDIT: check: rc 0; 2 of 4 specs pass plan42c --validate
+  credit| 20261224T19:29:35.786524 [INFO] CREDIT: running p42-haiku claude-haiku-5-5  cap 5 USD (in turn)
+  credit| 20261224T19:29:35.940680 [INFO] RUN: free-coder rosetta 0.1-dev11 tasks 4 stages plan42,validate out /tmp/fc_rosetta_test_782293/credit/p42-haiku
+  credit| 20261224T19:29:35.940858 [INFO] RUN: hashes: crypto Foreign Runtime (OpenSSL libcrypto)
+  credit| 20261224T19:29:35.991670 [INFO] RUN: index.jsonl records 4
+  credit| 20261224T19:29:35.991887 [INFO] RUN: totals  cost_usd=0 haiku_cache_read=0 haiku_cache_write=0 haiku_in=0 haiku_out=0 invalid=0 plan42_failed=0 plan42_kept=4 plan42_not_json=0 plan42_repair_failed=0 plan42_repair_not_json=0 plan42_repaired=0 plan42_written=0 python_failed=0 python_kept=0 python_skipped=0 python_too_long=0 python_written=0 tasks=4 unittest_failed=0 unittest_kept=0 unittest_skipped=0 unittest_too_long=0 unittest_written=0 valid=0 validated=0
+  credit| 20261224T19:29:36.001629 [INFO] CREDIT: finished p42-haiku rc 0
+  credit| 20261224T19:29:36.027378 [INFO] CREDIT: running p42-sonnet-1 claude-sonnet-5-5 shard=1/2 cap 30 USD (in turn)
+  credit| 20261224T19:29:36.182474 [INFO] RUN: free-coder rosetta 0.1-dev11 tasks 2 stages plan42,validate out /tmp/fc_rosetta_test_782293/credit/p42-sonnet-1
+  credit| 20261224T19:29:36.182655 [INFO] RUN: hashes: crypto Foreign Runtime (OpenSSL libcrypto)
+  credit| 20261224T19:29:36.233611 [INFO] RUN: 1/2 Alpha-Task plan42 917 bytes json=1 out 320 stop end_turn cache_read 900 36ms spent 0.0002 USD
+  credit| 20261224T19:29:36.277861 [INFO] RUN: 1/2 Alpha-Task plan42c validate rc 0 python3 native python.plan42c.py 58 bytes
+  credit| 20261224T19:29:36.328154 [INFO] RUN: 2/2 Delta-Task plan42 803 bytes json=0 out 340 stop end_turn cache_read 900 44ms spent 0.0004 USD
+  credit| 20261224T19:29:36.329445 [INFO] RUN: 2/2 Delta-Task plan42 repair: line 47 column 8: '}' closes the '[' opened at line 26 column 14; one closing bracket too many, or one missing, in the lines just before it
+  credit| 20261224T19:29:36.367588 [INFO] RUN: 2/2 Delta-Task plan42 repair 802 bytes json=1 out 330 stop end_turn cache_read 900 35ms
+  credit| 20261224T19:29:36.415052 [INFO] RUN: 2/2 Delta-Task plan42c validate rc 0 python3 native python.plan42c.py 58 bytes
+  credit| 20261224T19:29:36.441195 [INFO] RUN: index.jsonl records 2
+  credit| 20261224T19:29:36.441524 [INFO] RUN: totals  cost_usd=0.000567 haiku_cache_read=2700 haiku_cache_write=0 haiku_in=450 haiku_out=990 invalid=0 plan42_failed=0 plan42_kept=0 plan42_not_json=1 plan42_repair_failed=0 plan42_repair_not_json=0 plan42_repaired=1 plan42_written=2 python_failed=0 python_kept=0 python_skipped=0 python_too_long=0 python_written=0 tasks=2 unittest_failed=0 unittest_kept=0 unittest_skipped=0 unittest_too_long=0 unittest_written=0 valid=2 validated=2
+  credit| 20261224T19:29:36.457622 [INFO] CREDIT: finished p42-sonnet-1 rc 0
+  credit| 20261224T19:29:36.481491 [INFO] CREDIT: running p42-sonnet-2 claude-sonnet-5-5 shard=2/2 cap 30 USD (in turn)
+  credit| 20261224T19:29:36.644655 [INFO] RUN: free-coder rosetta 0.1-dev11 tasks 2 stages plan42,validate out /tmp/fc_rosetta_test_782293/credit/p42-sonnet-2
+  credit| 20261224T19:29:36.644827 [INFO] RUN: hashes: crypto Foreign Runtime (OpenSSL libcrypto)
+  credit| 20261224T19:29:36.697139 [INFO] RUN: 1/2 Beta-Task plan42 50 bytes json=0 out 320 stop end_turn cache_read 900 40ms spent 0.0002 USD
+  credit| 20261224T19:29:36.697436 [INFO] RUN: 1/2 Beta-Task plan42 repair: no bracket mismatch found; the text is not one JSON object
+  credit| 20261224T19:29:36.730684 [INFO] RUN: 1/2 Beta-Task plan42 repair 50 bytes json=0 out 320 stop end_turn cache_read 900 32ms
+  credit| 20261224T19:29:36.783374 [INFO] RUN: 2/2 Gamma-Task plan42 609 bytes json=1 out 320 stop end_turn cache_read 900 37ms spent 0.0006 USD
+  credit| 20261224T19:29:36.826046 [INFO] RUN: 2/2 Gamma-Task plan42c validate rc 4 python3 runtime_unresolved python.plan42c.py 58 bytes
+  credit| 20261224T19:29:36.848825 [INFO] RUN: index.jsonl records 2
+  credit| 20261224T19:29:36.849141 [INFO] RUN: totals  cost_usd=0.000552 haiku_cache_read=2700 haiku_cache_write=0 haiku_in=450 haiku_out=960 invalid=1 plan42_failed=0 plan42_kept=0 plan42_not_json=1 plan42_repair_failed=0 plan42_repair_not_json=1 plan42_repaired=0 plan42_written=2 python_failed=0 python_kept=0 python_skipped=0 python_too_long=0 python_written=0 tasks=2 unittest_failed=0 unittest_kept=0 unittest_skipped=0 unittest_too_long=0 unittest_written=0 valid=0 validated=1
+  credit| 20261224T19:29:36.860998 [INFO] CREDIT: finished p42-sonnet-2 rc 0
+  credit| 20261224T19:29:36.885620 [INFO] CREDIT: running p42-opus claude-opus-5-5 every=4 cap 23 USD (in turn)
+  credit| 20261224T19:29:37.039218 [INFO] RUN: free-coder rosetta 0.1-dev11 tasks 1 stages plan42,validate out /tmp/fc_rosetta_test_782293/credit/p42-opus
+  credit| 20261224T19:29:37.039402 [INFO] RUN: hashes: crypto Foreign Runtime (OpenSSL libcrypto)
+  credit| 20261224T19:29:37.086703 [INFO] RUN: 1/1 Alpha-Task plan42 917 bytes json=1 out 320 stop end_turn cache_read 900 33ms spent 0.0002 USD
+  credit| 20261224T19:29:37.125075 [INFO] RUN: 1/1 Alpha-Task plan42c validate rc 0 python3 native python.plan42c.py 58 bytes
+  credit| 20261224T19:29:37.139464 [INFO] RUN: index.jsonl records 1
+  credit| 20261224T19:29:37.139649 [INFO] RUN: totals  cost_usd=0.000184 haiku_cache_read=900 haiku_cache_write=0 haiku_in=150 haiku_out=320 invalid=0 plan42_failed=0 plan42_kept=0 plan42_not_json=0 plan42_repair_failed=0 plan42_repair_not_json=0 plan42_repaired=0 plan42_written=1 python_failed=0 python_kept=0 python_skipped=0 python_too_long=0 python_written=0 tasks=1 unittest_failed=0 unittest_kept=0 unittest_skipped=0 unittest_too_long=0 unittest_written=0 valid=1 validated=1
+  credit| 20261224T19:29:37.150541 [INFO] CREDIT: finished p42-opus rc 0
+  credit| 20261224T19:29:37.150845 [INFO] CREDIT: watch with: ./credit.sh status    stop with: ./credit.sh stop
+ok    credit.sh start: exit 0 (rc 0)
+ok    credit: Haiku run written
+ok    credit: Haiku takes every task
+ok    credit: Sonnet shard 1/2 takes tasks 1 and 3
+ok    credit: Sonnet shard 2/2 takes tasks 2 and 4
+ok    credit: Opus takes every 4th task
+ok    credit: Sonnet 5.5 and Opus 5.5 asked for
+ok    credit: Sonnet and Opus calls answered (adaptive thinking, effort low)
+ok    credit: run list p42-runs.txt written
+ok    credit.log: kit checked, key present, spec label 1.9
+ok    credit.log: the 5-task check ran first
+ok    credit: no file (logs, run list, records) holds the key
+ok    credit.sh status: every run and the total
+ok    credit.sh start with an empty key refused (rc 64)
+ok    credit.sh start with a missing kit item refused (rc 66)
+ok    background start: exit 0, not hung (rc 0, 124 = timed out)
+ok    background start: returned in 0.9 s
+ok    background start: the four runs finished on their own
+ok    background start: every run wrote its index
+ok    background start: pid kept in p42-haiku.pid
+ok    status after the runs: stopped or finished, none running
+ok    FCROSETTABUILD module_version/module_lastChanged
+ok    FCROSETTATASK module_version/module_lastChanged
+ok    FCROSETTATASKS module_version/module_lastChanged
+ok    FCFENCE module_version/module_lastChanged
+ok    FCJSONBRACKETS module_version/module_lastChanged
+ok    FCPRICECARD module_version/module_lastChanged
+ok    FCCREDITRUN module_version/module_lastChanged
+ok    FCPLAN42WRITER module_version/module_lastChanged
+ok    FCPYTHONLOWERER module_version/module_lastChanged
+ok    FCTESTWRITER module_version/module_lastChanged
+ok    FCPLAN42CHECK module_version/module_lastChanged
+ok    FCSTORE module_version/module_lastChanged
+ok    FCROSETTARUN module_version/module_lastChanged
+PASS fc_rosetta: 136 checks
