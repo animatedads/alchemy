@@ -1,0 +1,40 @@
+{
+ "id": "ob.tests",
+ "kind": "article",
+ "sphere": "oorexx-browser",
+ "section": "limits",
+ "version": "0.3",
+ "title": "What was tested, and what is open",
+ "authority": "architecture and decisions Tom Dyer; JavaScript engine and first browser Muse (Meta Muse); separation, safeguards, MCP and plugin coded by Claude (Opus 5.6); written by Claude (Opus 5.6), lane cornerman-browser, 24 Dec 2026",
+ "summary": "Tested by Claude in a cloud workspace on ooRexx 5.3.0 r14252: sh tests/autobuild.sh (addresses 19 checks, transport 66, the engine's 16 suites of Muse, 40 checks of the host seam and the engine's limits, 42 of the language as libraries use it, browser 99, sessions 61, host 14, real Cornerman core 13, boundaries) and the panel in a terminal (10, needs python's pyte, not part of Autobuild). Open: sorting, joining and some other work inside the engine is not seen by the script budget. IPv4 only. No WebSocket, canvas, uploads or downloads. GOV.UK loads without a script error; the second load took 5.7 seconds with its scripts and 2.4 under the profile relentless.",
+ "invariants": [
+  "Not run by Claude on ooRexx r13196 or r13762: Autobuild's receipt is the evidence for its own interpreter.",
+  "A test site that misbehaves on purpose is in oorexx_web_transport tests/site.py; it listens on 127.0.0.1 only."
+ ],
+ "provenance": [
+  {
+   "artifact": "packages/oorexx_browser_v0.1-dev6/tests/autobuild.sh",
+   "sha256": "94785bb8e310949ed6d06eb66d2ccc3d69dc117a99dd8fd35ad9701c388e8652"
+  },
+  {
+   "artifact": "packages/oorexx_browser_v0.1-dev6/oorexx_web_transport_v0.1-dev2/tests/site.py",
+   "sha256": "bf46cb54f63a75bbd59238f6edc1cb4c01fdce356b4aadba3b0bb06ac4b33242"
+  },
+  {
+   "artifact": "packages/oorexx_browser_v0.1-dev6/oorexx_cornerman_browser_v0.1-dev5/tests/test_session.rex",
+   "sha256": "e25785122e426cc8baf6424ee505d5cea3f69daf1a2cbe32a2dfe40f5f1c5693"
+  }
+ ],
+ "related": [
+  "ob.start",
+  "ob.packages",
+  "ob.api",
+  "ob.safeguards",
+  "ob.engine",
+  "ob.profiles",
+  "ob.libraries",
+  "ob.threads",
+  "ob.cornerman",
+  "ob.panel"
+ ]
+}
