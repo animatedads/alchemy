@@ -1,0 +1,50 @@
+{
+  "kind": "article",
+  "id": "oodialog-designer.portable",
+  "sphere": "oodialog-designer",
+  "version": "0.1",
+  "section": "integration",
+  "title": "Portability: what ties ooRexx code to Windows or to Unix, and what the others have instead",
+  "authority": "project-artifact",
+  "summary": "Designer v0.52 (architecture Tom Dyer; design, code and table Claude (Opus 5.5); docs/PORTABLE.md). Tom's brief, 12 Dec 2026: Linux in the estate has D-Bus, Windows ooDialog has DDE and OLE; a plugin to find platform-bound calls and their equivalents so programs move between Windows and Linux; look at ooRexx's Windows and Unix extensions; many Unix extensions could be ported to Windows and some Windows ones to Linux and WASM; compatibility classes (clipboard and more) as a library beside ooDialog's classes. plugins/portable: portable.txt (the map, 60 entries: item NAMES / kind class|routine|requires|address|text|path / on windows|unix / from / what / windows, linux, wasm (each platform it is not on) / portable yes|partly|no: proposed class / fix). Covers winsystm.cls (WindowsRegistry, WindowsProgramManager = DDE with the shell, WindowsEventLog, WindowsManager, WindowObject, MenuObject, WindowsClipboard, VirtualKeyCodes), orexxole.cls (OLEObject, OLEVariant), RexxUtil Windows-only (31: SysWinVer, SysIni, SysWin*Printer*, SysToUnicode/SysFromUnicode, SysCurPos..., SysDrive*, SysShutDownSystem, SysPulseEventSem...) and Unix-only (SysFork, SysWait, SysCreatePipe, SysGetMessage(X), SysLinVer), all 50 rxunixsys functions, SysQueryProcess choices on one platform (TID TPRIO TTIME Windows; PPID PGID Unix), ::requires winsystm.cls orexxole.cls rxwinsys rxunixsys orxncurses.cls dbus.cls, ADDRESS CMD and BASH/SH/KSH/CSH/ZSH, drive paths and Unix root paths. Linux answers name D-Bus where it is the answer (Klipper clipboard, dconf, logind, AT-SPI, dbusoorexx for OLE's role). PortableCore.cls: PortableMap (beside, entry(kind,name), names(kind), missingOn(e,targets)), PortableScanner~scan(lines, targets) -> PortableUse (line column name written entry missing), PortableReport (items, lines(title), plan: YES PARTLY NO). PortablePlugin (provides diagnose fix port; setting targets 'windows linux wasm'; first use full, later 'X again: see line N'; note, or warning when portable = no; fixId line:col:name; fix only SysWinVer->SysVersion and SysGetpid()->SysQueryProcess(\"PID\"); report(text)). tools/portcheck.rex [--to a,b] [--plan] FILE... (exit = items). Studio: Code, Portability... (menu 365, onPortability: pluginHost shared with the agent box; OodTextViewDlg 'text'). The library plan (the map's portable lines): yes - Clipboard (WindowsClipboard's names), Desktop (WindowsProgramManager's names, .desktop files), Printers (CUPS), Ini (plain ooRexx), VirtualKeyCodes (copy), System hostName, and calls that already exist everywhere; partly - Settings, Process, Volumes, Console, event logging via oorexx_logging, Files, shutdown via logind, encodings, local channel; no - OLE vs D-Bus/UNO, other programs' windows, signals and sessions, owners/chroot/umask, NTFS attributes and EFS, curses on Windows. Not written: the library (on Linux and in the page it needs the Qt6 and ooDialog/WASM lanes).",
+  "invariants": [
+    "The map is checked against the ooRexx it runs on (t30): every routine it puts on this platform answers rxfuncquery 0, every routine it puts only on the other answers 1, every fix's call answers 0. Run on Windows it checks the other half.",
+    "rxfuncquery answers 0 when a function is registered; RexxUtil's are registered, rxunixsys's only after .context~package~loadLibrary('rxunixsys').",
+    "Linux's SysQueryProcess has PID PPID PGID PPRIO PTIME (and times), Windows' PID TID PPRIO TPRIO PTIME TTIME: SysQueryProcess('TID') is Windows-only code, SysQueryProcess('PPID') Unix-only.",
+    "A fix is offered only where the call is the same on every platform; on Windows RexxUtil registers SysVersion as SysWinVer.",
+    "Code is read as ooRexx reads it: nested block comments across lines, line comments and strings are not uses; nor are x.Name (a compound tail) or obj~Name (a message).",
+    "Object~run is private: run a line of test code with .Routine~new(name, source)~call."
+  ],
+  "topics": [
+    "portability",
+    "DDE",
+    "OLE",
+    "D-Bus",
+    "clipboard",
+    "rxunixsys",
+    "winsystm",
+    "RexxUtil"
+  ],
+  "related": [
+    "oodialog-designer.plugins",
+    "oodialog-designer.components",
+    "oodialog-designer.build-and-test"
+  ],
+  "provenance": [
+    {
+      "artifact": "animatedads/oorexx@ca266ec:oodialog-designer/docs/PORTABLE.md",
+      "claim": "Portability, designer v0.52.",
+      "sha256": "8ee9a82b86d2bafe812976d100741e98d72ec033430bfb8cad665801a5c38c2f"
+    },
+    {
+      "artifact": "animatedads/oorexx@ca266ec:oodialog-designer/plugins/portable/portable.txt",
+      "claim": "The map.",
+      "sha256": "8875b72192e7bd658289b9a21c69126527668527163846f19171f3b086665dbe"
+    },
+    {
+      "artifact": "animatedads/oorexx@ca266ec:oodialog-designer/plugins/portable/PortableCore.cls",
+      "claim": "The scan and the report.",
+      "sha256": "71edfa2e5704d282d9fc6e5776bd9a65ad0c71683e7b31c3b2b25e30947028c2"
+    }
+  ]
+}
