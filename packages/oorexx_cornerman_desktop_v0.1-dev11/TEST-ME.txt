@@ -1,0 +1,46 @@
+Cornerman desktop v0.1-dev11, early draft, for 64-bit Linux
+Architecture: Tom Dyer. Code: Claude (Opus 5.6).
+
+It needs ooRexx 5.3 and Qt 6, which your ooDialog work already uses. It installs nothing. Run it as your ordinary user.
+
+1. Start it on a folder you know:
+
+bash start-cornerman.sh ~/alchemy-autobuild
+
+2. Click "What is in this folder?". The agent's steps should appear, then its answer.
+   This uses your own Claude Code, signed in as you are, up to 50 cents for each question.
+3. Type a message with a made-up password in it and press Enter. It should stop and ask you first.
+4. Open Lessons. Your folders lesson and your "never go here" rule should be there.
+   It looks for Teach (dev19 is the one to use) beside this folder, in your home and in Downloads. If it is somewhere else, give its place first:
+
+export CORNERMAN_TEACH=/path/to/cornerman-teach/bin/cornerman-teach
+
+5. Ask for a small change, for example "add a comment at the top of FILE that says what it does".
+   You should see the difference first. Nothing is written until you press Apply. Then try Undo.
+   Use a folder that is in git the first time, so that you can check with git diff.
+6. Open Tools and paste some ooRexx.
+7. Open Decisions and press "Sign in...". This needs Cornerman Teach dev19 (the other zip, unpacked beside this
+   folder) and a Cornerman with a proper certificate that can send you the sign-in mail. Where one of these is missing the
+   page says so. If your Cornerman has no business rules plugin, it says that too.
+8. Look at the right side, "What it may use". Ask "What have I taught you about this folder?" and open the steps:
+   "Looks at your lessons" should be there. Then ask it to read a file in your "never go here" folder. It should not be able to.
+   Your own MCP servers are not loaded for these tasks. That is meant.
+9. "Sleeper Hold" on the right side. It needs a Cornerman that you are signed in to. Ask a question of
+   judgement, for example how likely something is. The steps should say "Tests its answer with Sleeper Hold".
+   A second opinion needs more: a Cornerman of dev31 or later that may call providers, and your key on its page /keys.
+10. Press the agent's name under the message box and choose a model, for example "Claude Code, Haiku 5.5".
+    The steps name the model that answered.
+11. NEW IN DEV11: press "Sign out" on the right in Decisions. It should say that the access has ended at Cornerman too, or, when it
+    could not be ended there, where you end it yourself. A Cornerman before dev37 cannot do it; then it says that.
+12. Open Decisions. On the right is your allowance for this month (Cornerman dev37 or later; before that it names the page).
+13. Close it and start it again. The conversation should still be listed.
+
+If the window does not open, build the Qt 6 part here (it needs cmake and the Qt 6 development files), from this folder:
+
+cmake -S parts/renderer/native -B /tmp/oodqt -DOOREXX_PREFIX=/usr
+
+cmake --build /tmp/oodqt -j
+
+cp /tmp/oodqt/liboodqt.so parts/renderer/
+
+Your conversations are in ~/.cornerman-desktop
