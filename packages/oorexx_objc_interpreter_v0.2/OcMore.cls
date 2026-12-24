@@ -1,0 +1,1309 @@
+/* OcMore.cls -- the runtime's own functions, key-value observing,
+ *  notifications, GCD, locks, and the tools for testing a program.
+ *  Architecture: Tom Dyer (Rexxmas).  Code: Claude (Opus 5.6), 2026-12-24.
+ *
+ *  GCD here is one thread that says exactly what the many could do wrong. A
+ *  block handed over with dispatch_async waits until somebody waits for it.
+ *  Who has seen whose work is kept in clocks (one number for each task), and
+ *  two uses of one variable that no clock puts in order are a data race,
+ *  whether or not it would have shown itself today.
+ */
+::requires "OcFoundation.cls"
+::requires "OcParse.cls"
+::options digits 60
+
+/* a Method: its class, the table it stands in, its selector */
+::class OcMethodRef
+::constant module_version "0.2"
+::constant module_lastChanged "2026-12-24"
+::method init
+  expose p
+  p = arg(1, "A")
+::method "[]"
+  expose p
+  use strict arg i
+  return p[i]
+
+::class OcMore public subclass OcFoundation
+::constant module_version "0.2"
+::constant module_lastChanged "2026-12-24"
+
+::constant I_NSValue "rangeValue pointValue sizeValue pointerValue nonretainedObjectValue isEqual: isEqualToValue: hash description copy"
+::constant C_NSValue "valueWithRange: valueWithPoint: valueWithSize: valueWithPointer: valueWithNonretainedObject:"
+::constant I_NSData "length bytes isEqual: isEqualToData: hash subdataWithRange: copy mutableCopy initWithBytes:length: initWithData: init"
+::constant C_NSData "data dataWithBytes:length: dataWithData:"
+::constant I_NSMutableData "appendData: appendBytes:length: setLength:"
+::constant C_NSMutableData "dataWithLength: dataWithCapacity:"
+::constant I_NSDate "timeIntervalSince1970 timeIntervalSinceDate: timeIntervalSinceNow timeIntervalSinceReferenceDate compare: isEqual: isEqualToDate: earlierDate: laterDate: dateByAddingTimeInterval: hash copy init"
+::constant C_NSDate "date dateWithTimeIntervalSinceNow: dateWithTimeIntervalSince1970: distantFuture distantPast"
+::constant I_NSSortDescriptor "key ascending initWithKey:ascending: initWithKey:ascending:selector:"
+::constant C_NSSortDescriptor "sortDescriptorWithKey:ascending: sortDescriptorWithKey:ascending:selector:"
+::constant I_NSPredicate "evaluateWithObject:"
+::constant C_NSPredicate "predicateWithBlock:"
+::constant I_NSNotification "name object userInfo"
+::constant C_NSNotification "notificationWithName:object: notificationWithName:object:userInfo:"
+::constant I_NSNotificationCenter "addObserver:selector:name:object: addObserverForName:object:queue:usingBlock: postNotification: postNotificationName:object: postNotificationName:object:userInfo: removeObserver: removeObserver:name:object:"
+::constant C_NSNotificationCenter "defaultCenter"
+::constant I_NSLock "init lock unlock tryLock"
+::constant C_NSLock ""
+::constant I_NSRecursiveLock "init lock unlock tryLock"
+::constant C_NSRecursiveLock ""
+::constant I_NSRunLoop "run runUntilDate:"
+::constant C_NSRunLoop "mainRunLoop currentRunLoop"
+::constant I_NSThread ""
+::constant C_NSThread "isMainThread sleepForTimeInterval:"
+::constant I_NSOperationQueue "init addOperationWithBlock: waitUntilAllOperationsAreFinished setMaxConcurrentOperationCount: maxConcurrentOperationCount"
+::constant C_NSOperationQueue "mainQueue"
+::constant I_OS_dispatch_queue ""
+::constant C_OS_dispatch_queue ""
+::constant I_OS_dispatch_group ""
+::constant C_OS_dispatch_group ""
+::constant I_OS_dispatch_semaphore ""
+::constant C_OS_dispatch_semaphore ""
+
+::constant moreNames "class_getInstanceMethod class_getClassMethod method_exchangeImplementations method_getImplementation method_setImplementation method_getName class_addMethod class_replaceMethod class_getMethodImplementation imp_implementationWithBlock class_getName class_getSuperclass class_respondsToSelector object_getClass object_getClassName objc_getClass sel_getName sel_registerName sel_isEqual objc_setAssociatedObject objc_getAssociatedObject objc_removeAssociatedObjects dispatch_queue_create dispatch_get_main_queue dispatch_get_global_queue dispatch_async dispatch_sync dispatch_barrier_async dispatch_barrier_sync dispatch_after dispatch_apply dispatch_time dispatch_main dispatch_group_create dispatch_group_async dispatch_group_enter dispatch_group_leave dispatch_group_wait dispatch_group_notify dispatch_semaphore_create dispatch_semaphore_wait dispatch_semaphore_signal dispatch_release dispatch_retain dispatch_queue_get_label strcpy strcat strncmp strchr atoi toupper tolower isdigit isalpha isspace snprintf sprintf memset sleep usleep"
+::constant moreSizes "OBJC_ASSOCIATION_ASSIGN=0 OBJC_ASSOCIATION_RETAIN_NONATOMIC=1 OBJC_ASSOCIATION_COPY_NONATOMIC=3 OBJC_ASSOCIATION_RETAIN=769 OBJC_ASSOCIATION_COPY=771 NSKeyValueObservingOptionNew=1 NSKeyValueObservingOptionOld=2 NSKeyValueObservingOptionInitial=4 NSKeyValueObservingOptionPrior=8 NSKeyValueChangeSetting=1 DISPATCH_QUEUE_SERIAL=0 DISPATCH_QUEUE_CONCURRENT=1 DISPATCH_TIME_NOW=0 DISPATCH_TIME_FOREVER=18446744073709551615 NSEC_PER_SEC=1000000000 NSEC_PER_MSEC=1000000 NSEC_PER_USEC=1000 DISPATCH_QUEUE_PRIORITY_DEFAULT=0 DISPATCH_QUEUE_PRIORITY_HIGH=2 DISPATCH_QUEUE_PRIORITY_LOW=-2 DISPATCH_QUEUE_PRIORITY_BACKGROUND=-32768 QOS_CLASS_DEFAULT=21 QOS_CLASS_UTILITY=17 QOS_CLASS_BACKGROUND=9 QOS_CLASS_USER_INITIATED=25 QOS_CLASS_USER_INTERACTIVE=33 NSUTF8StringEncoding=4 NSASCIIStringEncoding=1 UINT_MAX=4294967295 CHAR_MAX=127 CHAR_MIN=-128 UCHAR_MAX=255 SHRT_MAX=32767 SHRT_MIN=-32768 ULONG_MAX=18446744073709551615"
+
+/* ---- begin and end of a run ---- */
+::method openMore
+  expose threads cur pending nextTask mainQ mainOpen center centerList changes locks allocs hush globalQ clockNow plays impBlocks
+  impBlocks = .array~new
+  threads = .false; hush = .false; allocs = 0; nextTask = 1; pending = .array~new; changes = .array~new
+  center = .nil; centerList = .array~new; locks = .identityTable~new; clockNow = 0; plays = .directory~new
+  cur = .OcTask~new(1, .directory~new, 0); cur~clock[1] = 1
+  mainQ = .OcQueue~new("com.apple.main-thread", .true); mainQ~busy = .true; mainQ~owner = "main"; mainOpen = .false
+  globalQ = .nil
+::method closeMore
+  expose pending centerList
+  n = pending~items
+  if n > 0 then do t over pending
+    what = "handed over here"; if t~at > 0 then what = "to run later"
+    self~note("NEVER_RUN", "the block" what "had not run when main returned: here it never does, elsewhere it is a matter of luck", t~line)
+  end
+  do e over centerList
+    if e[2]~isA(.OcObject) then self~note("OBSERVER_LEFT", "the block that observes" self~plain(e[3]) "is never removed: it and all it captured stay", e[5])
+  end
+::method roots
+  expose centerList pending mainQ impBlocks
+  r = impBlocks~copy
+  do e over centerList; if e[2]~isA(.OcObject) then do; r~append(e[2]); r~append(e[1]); end; end
+  do t over pending; if t~block~isA(.OcObject) then r~append(t~block); end
+  return r
+
+/* ---- tools for testing a program ---- */
+::method dummy
+  expose dummies
+  use arg name
+  if \var("dummies") then dummies = .directory~new
+  dummies[name] = .array~of("ANSWER", arg(2, "A"))
+::method dummyThrows
+  expose dummies
+  use strict arg name, exception, reason = "a dummy"
+  if \var("dummies") then dummies = .directory~new
+  dummies[name] = .array~of("THROW", .array~of(exception, reason))
+::method anyDummy
+  expose dummies
+  return var("dummies")
+::method hasDummy
+  expose dummies
+  use strict arg name
+  if \var("dummies") then return .false
+  return dummies~hasIndex(name)
+::method playDummy
+  expose dummies plays
+  use strict arg name, ret
+  d = dummies[name]; n = 1; if plays~hasIndex(name) then n = plays[name] + 1
+  plays[name] = n
+  if d[1] == "THROW" then self~throwNew(d[2][1], d[2][2])
+  if d[2]~items = 0 then return .OcV~new("void", .nil)
+  v = d[2][min(n, d[2]~items)]
+  select
+    when ret == "void" then return .OcV~new("void", .nil)
+    when v == .nil then return .OcV~new("@", .nil)
+    when v~isA(.OcV) then return v
+    when self~objectType(ret) & ret \== "" then do
+      if v~datatype("N") & ret \== "@NSString" then do; t = "int"; if \v~datatype("W") then t = "double"; return .OcV~new("@NSNumber", self~newNumber(.OcV~new(t, v))); end
+      return .OcV~new("@NSString", self~fresh(self~newString(v)))
+    end
+    when ret == "cstr" | \v~datatype("N") then return .OcV~new("cstr", v)
+    when ret == "" then do; t = "int"; if \v~datatype("W") then t = "double"; return .OcV~new(t, v); end
+    otherwise return .OcV~new(ret, v)
+  end
+::method allocFails
+  expose allocs
+  allocs = allocs + 1
+  return allocs = self~failAlloc
+
+::method moreConstant
+  use strict arg w
+  if wordpos(w, "NSKeyValueChangeNewKey NSKeyValueChangeOldKey NSKeyValueChangeKindKey") > 0 then do
+    s = "new"; if w == "NSKeyValueChangeOldKey" then s = "old"; if w == "NSKeyValueChangeKindKey" then s = "kind"
+    o = self~newString(s); self~forGood(o); return .OcV~new("@NSString", o)
+  end
+  if w == "objc_msgSend" then return .OcV~new("!@", .OcFn~new("SEND", .nil))
+  p = (" "self~moreSizes" ")~pos(" "w"=")
+  if p = 0 then return .nil
+  v = self~moreSizes~substr(p + w~length + 1)~word(1); t = "int"
+  if v > 4294967295 then t = "ulong"
+  else if v > 2147483647 then t = "uint"
+  if w~startsWith("NSEC") then t = "ulong"
+  return .OcV~new(t, v)
+
+::method cFunction
+  use strict arg w
+  if wordpos(w, self~moreNames) > 0 then return .true
+  return self~cFunction:super(w)
+::method callC
+  use strict arg w, nodes
+  if wordpos(w, self~moreNames) = 0 then return self~callC:super(w, nodes)
+  a = .array~new
+  do x over nodes; a~append(self~eval(x)); end
+  signal on nomethod
+  return self~sendWith("f_" || w, .array~of(a))
+nomethod: self~refuse("UNSUPPORTED", w)
+
+::method void private
+  return .OcV~new("void", .nil)
+::method truthOf private
+  use strict arg b
+  return .OcV~new("bool", b)
+::method classArg private
+  use strict arg a
+  if a~v == .nil then self~refuse("NULL_POINTER", "a runtime function is given no class")
+  if \a~v~isA(.OcClass) then self~refuse("TYPE", "a runtime function wants a class and is given" self~words(a~t))
+  return a~v
+
+/* ---- the Objective-C runtime ---- */
+/* a Method: class, table, selector */
+::method lookup private
+  use strict arg c, sel, ofClass
+  do while c \== .nil
+    t = c~imeth; if ofClass then t = c~cmeth
+    if t~hasIndex(sel) then return .OcMethodRef~new(c, t, sel)
+    if c~builtin then if self~native(c~name, sel, ofClass) then do
+      m = .OcDef~new(sel, "native", self~nativeAnswer(sel), .array~new, .nil, 0); m~cls = c~name; m~prop = ofClass
+      return .OcMethodRef~new(c, t, sel, m)
+    end
+    c = c~up
+  end
+  return .nil
+::method implOf private
+  use strict arg m
+  if m[2]~hasIndex(m[3]) then return m[2][m[3]]
+  return m[4]
+::method f_class_getInstanceMethod private
+  use strict arg a
+  if a[1]~v == .nil then return .OcV~new("M", .nil)
+  return .OcV~new("M", self~lookup(self~classArg(a[1]), a[2]~v, .false))
+::method f_class_getClassMethod private
+  use strict arg a
+  return .OcV~new("M", self~lookup(self~classArg(a[1]), a[2]~v, .true))
+::method f_method_exchangeImplementations private
+  use strict arg a
+  if a[1]~v == .nil | a[2]~v == .nil then do; self~note("SWIZZLED_NOTHING", "method_exchangeImplementations is given a Method that is NULL: nothing is exchanged"); return self~void; end
+  x = self~implOf(a[1]~v); y = self~implOf(a[2]~v)
+  a[1]~v[2][a[1]~v[3]] = y; a[2]~v[2][a[2]~v[3]] = x
+  do m over .array~of(a[1]~v, a[2]~v)
+    if m[1]~builtin then self~note("SWIZZLED_FOUNDATION", m[1]~name m[3] "now means something else in the whole program")
+  end
+  return self~void
+::method f_method_getName private
+  use strict arg a
+  return .OcV~new(":", a[1]~v[3])
+::method impOf private
+  use strict arg m
+  if m == .nil then return .nil
+  d = self~implOf(m)
+  if d~kind == "imp" then return d~body
+  return .OcFn~new("METHOD", d, m[1])
+::method f_method_getImplementation private
+  use strict arg a
+  return .OcV~new("!@", self~impOf(a[1]~v))
+::method f_class_getMethodImplementation private
+  use strict arg a
+  return .OcV~new("!@", self~impOf(self~lookup(self~classArg(a[1]), a[2]~v, .false)))
+::method defFrom private                      /* an IMP as an entry of a class */
+  use strict arg imp, sel, line
+  if imp == .nil then self~refuse("NULL_POINTER", "a method is given no implementation")
+  if imp~kind == "METHOD" then return imp~def
+  ret = "@"; if imp~kind == "FUNCTION" then ret = imp~def~ret
+  return .OcDef~new(sel, "imp", ret, .array~new, imp, line)
+::method f_method_setImplementation private
+  use strict arg a
+  m = a[1]~v; old = self~impOf(m)
+  m[2][m[3]] = self~defFrom(self~convert(a[2], "!@"), m[3], self~underLine)
+  return .OcV~new("!@", old)
+::method f_class_addMethod private
+  use strict arg a
+  c = self~classArg(a[1]); s = a[2]~v
+  if c~imeth~hasIndex(s) then return self~truthOf(.false)
+  c~imeth[s] = self~defFrom(self~convert(a[3], "!@"), s, self~underLine)
+  return self~truthOf(.true)
+::method f_class_replaceMethod private
+  use strict arg a
+  c = self~classArg(a[1]); s = a[2]~v; old = .nil
+  if c~imeth~hasIndex(s) then old = self~impOf(.OcMethodRef~new(c, c~imeth, s))
+  c~imeth[s] = self~defFrom(self~convert(a[3], "!@"), s, self~underLine)
+  return .OcV~new("!@", old)
+::method f_imp_implementationWithBlock private
+  expose impBlocks
+  use strict arg a
+  self~keep(a[1]~v); impBlocks~append(a[1]~v)
+  return .OcV~new("!@", .OcFn~new("BLOCK", a[1]~v))
+::method f_class_getName private
+  use strict arg a
+  if a[1]~v == .nil then return .OcV~new("cstr", "nil")
+  return .OcV~new("cstr", self~classArg(a[1])~name)
+::method f_class_getSuperclass private
+  use strict arg a
+  return .OcV~new("#", self~classArg(a[1])~up)
+::method f_class_respondsToSelector private
+  use strict arg a
+  return self~truthOf(self~lookup(self~classArg(a[1]), a[2]~v, .false) \== .nil)
+::method f_object_getClass private
+  use strict arg a
+  if a[1]~v == .nil then return .OcV~new("#", .nil)
+  if a[1]~v~isA(.OcClass) then self~refuse("UNSUPPORTED", "the class of a class")
+  return .OcV~new("#", a[1]~v~cls)
+::method f_object_getClassName private
+  use strict arg a
+  return .OcV~new("cstr", self~shownName(a[1]~v))
+::method f_objc_getClass private
+  use strict arg a
+  return .OcV~new("#", self~classKnown(self~cText(a[1]~v)))
+::method f_sel_getName private
+  use strict arg a
+  return .OcV~new("cstr", a[1]~v)
+::method f_sel_registerName private
+  use strict arg a
+  return .OcV~new(":", self~cText(a[1]~v))
+::method f_sel_isEqual private
+  use strict arg a
+  return self~truthOf(a[1]~v == a[2]~v)
+
+::method tieKey private
+  use strict arg k
+  if k~isA(.OcPtr) then return k~cells[k~at]
+  return k
+::method f_objc_setAssociatedObject private
+  use strict arg a
+  o = a[1]~v; if o == .nil then return self~void
+  if o~isA(.OcClass) then self~refuse("UNSUPPORTED", "an object associated with a class")
+  if o~tied == .nil then o~tied = .table~new
+  k = self~tieKey(a[2]~v); x = self~convert(a[3], "@"); how = a[4]~v; kept = how \= 0
+  old = .nil; if o~tied~hasIndex(k) then old = o~tied[k]
+  if x \== .nil then do
+    if how // 256 = 3 then x = self~copyOf(x)
+    if kept then do; if how // 256 \= 3 | self~arc then self~keep(x); end
+    else self~note("ASSOCIATED_UNKEPT", "OBJC_ASSOCIATION_ASSIGN keeps nothing and is not cleared when the object goes")
+    o~tied[k] = .array~of(x, kept)
+  end
+  else o~tied~remove(k)
+  if old \== .nil then if old[2] then self~drop(old[1])
+  return self~void
+::method f_objc_getAssociatedObject private
+  use strict arg a
+  o = a[1]~v; if o == .nil then return .OcV~new("@", .nil)
+  if o~tied == .nil then return .OcV~new("@", .nil)
+  k = self~tieKey(a[2]~v); if \o~tied~hasIndex(k) then return .OcV~new("@", .nil)
+  self~living(o~tied[k][1])
+  return .OcV~new("@", o~tied[k][1])
+::method f_objc_removeAssociatedObjects private
+  use strict arg a
+  o = a[1]~v; if o == .nil then return self~void
+  t = o~tied; o~tied = .nil
+  if t \== .nil then do x over t~allItems; if x[2] then self~drop(x[1]); end
+  return self~void
+
+/* ---- C text ---- */
+::method putText private
+  use strict arg p, s, room = 1000000000
+  q = self~convert(p, "^char")
+  if q == .nil then self~refuse("NULL_POINTER", "text is written to NULL")
+  if q~cells[q~at]~const then self~refuse("CONST", "a string literal is written to")
+  if s~length + 1 > room then s = s~left(max(room - 1, 0))
+  if room < 1 then return
+  if q~at + s~length > q~cells~items then self~refuse("OUT_OF_BOUNDS", s~length + 1 "characters, the zero among them, are written to" q~cells[1]~name || ", which has room for" q~cells~items - q~at + 1)
+  do i = 1 to s~length; self~store(q~cells[q~at + i - 1], .OcV~new("int", s~subchar(i)~c2d)); end
+  self~store(q~cells[q~at + s~length], .OcV~new("int", 0))
+::method txt private
+  use strict arg x
+  v = self~cText(self~convert(x, "cstr"))
+  if v == .nil then self~refuse("NULL_POINTER", "a NULL string is read")
+  return v
+::method f_strcpy private
+  use strict arg a
+  self~putText(a[1], self~txt(a[2])); return a[1]
+::method f_strcat private
+  use strict arg a
+  self~putText(a[1], self~txt(a[1]) || self~txt(a[2])); return a[1]
+::method f_strncmp private
+  use strict arg a
+  n = a[3]~v; return .OcV~new("int", self~txt(a[1])~left(n, "00"x)~compareTo(self~txt(a[2])~left(n, "00"x)))
+::method f_strchr private
+  use strict arg a
+  p = self~txt(a[1])~pos((a[2]~v // 256)~d2c); if p = 0 then return .OcV~new("cstr", .nil)
+  return self~arith("+", .OcV~new("cstr", self~convert(a[1], "cstr")), .OcV~new("long", p - 1))
+::method f_atoi private
+  use strict arg a
+  o = self~newString(self~txt(a[1])); self~fresh(o)
+  return self~send(.OcV~new("@", o), "intValue", .array~new)
+::method f_toupper private
+  use strict arg a
+  v = a[1]~v; if v >= 97 & v <= 122 then v = v - 32
+  return .OcV~new("int", v)
+::method f_tolower private
+  use strict arg a
+  v = a[1]~v; if v >= 65 & v <= 90 then v = v + 32
+  return .OcV~new("int", v)
+::method f_isdigit private
+  use strict arg a
+  return .OcV~new("int", a[1]~v >= 48 & a[1]~v <= 57)
+::method f_isalpha private
+  use strict arg a
+  v = a[1]~v; return .OcV~new("int", (v >= 65 & v <= 90) | (v >= 97 & v <= 122))
+::method f_isspace private
+  use strict arg a
+  v = a[1]~v; return .OcV~new("int", v = 32 | (v >= 9 & v <= 13))
+::method f_snprintf private
+  use strict arg a
+  s = self~format(self~txt(a[3]), a, 4); self~putText(a[1], s, a[2]~v); return .OcV~new("int", s~length)
+::method f_sprintf private
+  use strict arg a
+  s = self~format(self~txt(a[2]), a, 3); self~putText(a[1], s); return .OcV~new("int", s~length)
+::method f_memset private
+  use strict arg a
+  p = a[1]~v; if \p~isA(.OcPtr) then self~refuse("NULL_POINTER", "memset without memory")
+  c = p~cells[p~at]; w = self~evSize(c~t)
+  if a[3]~v // w \= 0 | (a[2]~v \= 0 & w > 1) then self~refuse("UNSUPPORTED", "memset of anything but whole elements to 0")
+  if p~at + a[3]~v % w - 1 > p~cells~items then self~refuse("OUT_OF_BOUNDS", "memset past the end of" c~name)
+  do i = 0 to a[3]~v % w - 1; self~store(p~cells[p~at + i], .OcV~new("int", self~wrap(a[2]~v, "char"))); end
+  return a[1]
+::method f_sleep private
+  use strict arg a
+  self~slept; return .OcV~new("int", 0)
+::method f_usleep private
+  use strict arg a
+  self~slept; return .OcV~new("int", 0)
+
+/* ---- key-value observing ---- */
+::method keyOf private
+  use strict arg sel
+  if \sel~startsWith("set") | sel~length < 5 | sel~right(1) \== ":" | sel~countStr(":") \= 1 then return ""
+  return sel~substr(4, 1)~lower || sel~substr(5, sel~length - 5)
+::method watching private                      /* the watchers a change of key concerns */
+  use strict arg o, key
+  r = .array~new
+  if o~watchers == .nil then return r
+  do w over o~watchers
+    if w[2] == key then do; r~append(w); iterate; end
+    s = "keyPathsForValuesAffecting" || w[2]~left(1)~upper || w[2]~substr(2)
+    m = self~lookupOwn(o~cls, s)
+    if m then do
+      a = self~send(.OcV~new("#", o~cls), s, .array~new)
+      if a~v \== .nil then do x over a~v~data~keys; if self~plain(x) == key then do; r~append(w); leave; end; end
+    end
+  end
+  return r
+::method lookupOwn private
+  use strict arg c, s
+  do while c \== .nil; if c~cmeth~hasIndex(s) then return .true; c = c~up; end
+  return .false
+::method watchedSetter
+  use strict arg o, sel
+  k = self~keyOf(sel); if k == "" then return ""
+  if self~watching(o, k)~items = 0 then return ""
+  return k
+::method toldSetter
+  use strict arg r, c, m, args, sel
+  k = self~keyOf(sel); o = r~v
+  self~willChange(o, k)
+  v = self~sendUser(r, c, m, args, sel, "-")
+  self~didChange(o, k)
+  return v
+::method valueOf private
+  use strict arg o, key
+  v = self~send(.OcV~new("@", o), "valueForKey:", .array~of(.OcV~new("@NSString", self~fresh(self~newString(key)))))
+  if v~v == .nil then return self~xc_nsnull_null(.nil, .nil)~v
+  return v~v
+::method willChange
+  expose changes
+  use strict arg o, key
+  if o~watchers == .nil then return
+  l = .array~new
+  do w over self~watching(o, key)
+    old = .nil; if w[3] % 2 // 2 = 1 then do; old = self~valueOf(o, w[2]); self~keep(old); end
+    l~append(.array~of(w, old))
+  end
+  changes~append(.array~of(o, key, l))
+::method didChange
+  expose changes
+  use strict arg o, key
+  if o~watchers == .nil then return
+  do i = changes~items to 1 by -1
+    e = changes[i]; if e[1] \== o | e[2] \== key then iterate
+    changes~delete(i)
+    do x over e[3]
+      if o~watchers~hasItem(x[1]) then self~tellWatcher(o, x[1], x[2])
+      if x[2] \== .nil then self~drop(x[2])
+    end
+    return
+  end
+  self~note("DIDCHANGE_ALONE", "didChangeValueForKey: without willChangeValueForKey: before it")
+::method tellWatcher private
+  use strict arg o, w, old
+  if w[1]~isA(.OcObject) then if w[1]~dead then self~refuse("USE_AFTER_FREE", "the observer of" w[2] || "," self~article(w[1]~cls~name) "made on line" w[1]~line || ", was freed without removeObserver:forKeyPath: and is told now")
+  d = self~create("NSDictionary"); d~data = .OcTable~new(self); self~fresh(d)
+  self~tablePut(d, self~strObj("kind"), self~numberOf("ulong", 1)~v)
+  if w[3] // 2 = 1 then self~tablePut(d, self~strObj("new"), self~valueOf(o, w[2]))
+  if old \== .nil then self~tablePut(d, self~strObj("old"), old)
+  self~send(.OcV~new("@", w[1]), "observeValueForKeyPath:ofObject:change:context:", .array~of(.OcV~new("@", w[5]), .OcV~new("@", o), .OcV~new("@", d), .OcV~new("^void", w[4])))
+::method strObj private
+  use strict arg s
+  return self~fresh(self~newString(s))
+::method xi_nsobject_addObserver_forKeyPath_options_context_
+  use strict arg o, args
+  k = self~text(args[2]~v); if k~pos(".") > 0 then self~refuse("NOT_HERE", "observing the key path" k "with a dot in it")
+  if args[3]~v >= 8 then self~refuse("NOT_HERE", "NSKeyValueObservingOptionPrior")
+  if o~watchers == .nil then o~watchers = .array~new
+  if self~isText(o) | self~kindOf(o, "NSArray") then self~throwNew("NSInvalidArgumentException", "[" || self~shownName(o) "addObserver:forKeyPath:options:context:] is not supported. Key path:" k)
+  s = "keyPathsForValuesAffecting" || k~left(1)~upper || k~substr(2)
+  if self~lookupOwn(o~cls, s) then do
+    a = self~send(.OcV~new("#", o~cls), s, .array~new)
+    if a~v \== .nil then do x over a~v~data~keys; if self~plain(x)~pos(".") > 0 then self~refuse("NOT_HERE", "observing" k || ", which depends on the key path" self~plain(x) "with a dot in it"); end
+  end
+  p = self~newString(k); self~forGood(p)
+  w = .array~of(args[1]~v, k, args[3]~v, args[4]~v, p); o~watchers~append(w)
+  if args[3]~v % 4 // 2 = 1 then self~tellWatcher(o, w, .nil)
+  return self~void
+::method unwatch private
+  use strict arg o, args, context
+  k = self~text(args[2]~v)
+  if o~watchers \== .nil then do i = o~watchers~items to 1 by -1
+    w = o~watchers[i]
+    if w[1] == args[1]~v & w[2] == k then do; o~watchers~delete(i); return self~void; end
+  end
+  self~throwNew("NSRangeException", "Cannot remove an observer <" || self~shownName(args[1]~v) || "> for the key path """ || k || """ from <" || o~cls~name || "> because it is not registered as an observer.")
+::method xi_nsobject_removeObserver_forKeyPath_
+  use strict arg o, args
+  return self~unwatch(o, args, .nil)
+::method xi_nsobject_removeObserver_forKeyPath_context_
+  use strict arg o, args
+  return self~unwatch(o, args, args[3]~v)
+::method xi_nsobject_willChangeValueForKey_
+  use strict arg o, args
+  self~willChange(o, self~text(args[1]~v)); return self~void
+::method xi_nsobject_didChangeValueForKey_
+  use strict arg o, args
+  self~didChange(o, self~text(args[1]~v)); return self~void
+::method xi_nsobject_observeValueForKeyPath_ofObject_change_context_
+  use strict arg o, args
+  self~throwNew("NSInternalInconsistencyException", "<" || o~cls~name || ">: An -observeValueForKeyPath:ofObject:change:context: message was received but not handled. Key path:" self~plain(args[1]~v))
+
+/* ---- notifications ---- */
+::method xc_nsnotificationcenter_defaultCenter
+  expose center
+  use strict arg c, args
+  if center == .nil then do; center = self~create("NSNotificationCenter"); self~forGood(center); end
+  return .OcV~new("@NSNotificationCenter", center)
+::method xi_nsnotificationcenter_addObserver_selector_name_object_
+  expose centerList
+  use strict arg o, args
+  n = args[3]~v; if n \== .nil then self~keep(n)
+  centerList~append(.array~of(args[1]~v, args[2]~v, n, args[4]~v, self~underLine)); return self~void
+::method xi_nsnotificationcenter_addObserverForName_object_queue_usingBlock_
+  expose centerList
+  use strict arg o, args
+  t = self~create("NSObject"); b = self~copyOf(args[4]~v); if self~arc then self~keep(b)
+  n = args[1]~v; if n \== .nil then self~keep(n)
+  centerList~append(.array~of(t, b, n, args[2]~v, self~underLine))
+  self~keep(t); self~later(t)
+  return .OcV~new("@", t)
+::method note2 private
+  use strict arg name, object, info
+  o = self~create("NSNotification"); d = .directory~new; o~data = d; self~fresh(o)
+  if name \== .nil then do; self~keep(name); d["name"] = name; end
+  if object \== .nil then do; self~keep(object); d["object"] = object; end
+  if info \== .nil then do; self~keep(info); d["userInfo"] = info; end
+  return .OcV~new("@NSNotification", o)
+::method xc_nsnotification_notificationWithName_object_
+  use strict arg c, args
+  return self~note2(args[1]~v, args[2]~v, .nil)
+::method xc_nsnotification_notificationWithName_object_userInfo_
+  use strict arg c, args
+  return self~note2(args[1]~v, args[2]~v, args[3]~v)
+::method part private
+  use strict arg o, k, t
+  if o~data~hasIndex(k) then return .OcV~new(t, o~data[k])
+  return .OcV~new(t, .nil)
+::method xi_nsnotification_name
+  use strict arg o, args
+  return self~part(o, "name", "@NSString")
+::method xi_nsnotification_object
+  use strict arg o, args
+  return self~part(o, "object", "@")
+::method xi_nsnotification_userInfo
+  use strict arg o, args
+  return self~part(o, "userInfo", "@NSDictionary")
+::method xi_nsnotificationcenter_postNotification_
+  expose centerList
+  use strict arg o, args
+  n = args[1]~v; name = self~plain(self~part(n, "name", "@")~v); from = self~part(n, "object", "@")~v
+  do e over centerList~copy
+    if \centerList~hasItem(e) then iterate
+    if e[3] \== .nil then if self~plain(e[3]) \== name then iterate
+    if e[4] \== .nil & e[4] \== from then iterate
+    if e[2]~isA(.OcObject) then do; self~callBlock(e[2], .array~of(args[1])); iterate; end
+    if e[1]~isA(.OcObject) then if e[1]~dead then do
+      self~note("OBSERVER_GONE", "the observer added on line" e[5] "is freed and was never removed: here and on newer systems it is passed over, on older ones the program crashes"); iterate
+    end
+    a = .array~new; if e[2]~countStr(":") = 1 then a~append(args[1])
+    self~send(.OcV~new("@", e[1]), e[2], a)
+  end
+  return self~void
+::method xi_nsnotificationcenter_postNotificationName_object_
+  use strict arg o, args
+  return self~xi_nsnotificationcenter_postNotification_(o, .array~of(self~note2(args[1]~v, args[2]~v, .nil)))
+::method xi_nsnotificationcenter_postNotificationName_object_userInfo_
+  use strict arg o, args
+  return self~xi_nsnotificationcenter_postNotification_(o, .array~of(self~note2(args[1]~v, args[2]~v, args[3]~v)))
+::method unlisten private
+  expose centerList
+  use strict arg who, name = .nil, object = .nil
+  do i = centerList~items to 1 by -1
+    e = centerList[i]; if e[1] \== who then iterate
+    if name \== .nil then do; if e[3] == .nil then iterate; if self~plain(e[3]) \== name then iterate; end
+    if object \== .nil & e[4] \== object then iterate
+    centerList~delete(i)
+    if e[3] \== .nil then self~drop(e[3])
+    if e[2]~isA(.OcObject) then do; self~drop(e[2]); self~drop(e[1]); end
+  end
+  return self~void
+::method xi_nsnotificationcenter_removeObserver_
+  use strict arg o, args
+  return self~unlisten(args[1]~v)
+::method xi_nsnotificationcenter_removeObserver_name_object_
+  use strict arg o, args
+  n = args[2]~v; if n \== .nil then n = self~plain(n)
+  return self~unlisten(args[1]~v, n, args[3]~v)
+
+/* ---- who has seen whose work ---- */
+::method join private
+  use strict arg into, other
+  do i over other~allIndexes
+    if \into~hasIndex(i) then into[i] = other[i]
+    else if other[i] > into[i] then into[i] = other[i]
+  end
+::method tickOn private
+  expose cur
+  cur~clock[cur~id] = cur~clock[cur~id] + 1
+::method quiet
+  expose hush
+  use strict arg b
+  hush = b
+::method touch
+  expose threads cur hush
+  use strict arg c, write
+  if \threads | hush then return
+  self~meet(c, write, c~name)
+::method meet private
+  expose cur
+  use strict arg c, write, name, more = ""
+  k = cur~clock; me = cur~id; ln = self~underLine
+  w = c~lastW
+  if w \== .nil then if w[1] \= me then if \self~seen(k, w[1], w[2]) then self~race(name, w[3], ln, "written", write, more)
+  if write then do
+    if c~reads \== .nil then do i over c~reads~allIndexes
+      x = c~reads[i]; if i \= me then if \self~seen(k, i, x[1]) then self~race(name, x[2], ln, "read", .true, more)
+    end
+    c~lastW = .array~of(me, k[me], ln); c~reads = .nil
+  end
+  else do
+    if c~reads == .nil then c~reads = .directory~new
+    c~reads[me] = .array~of(k[me], ln)
+  end
+::method seen private
+  use strict arg k, id, n
+  if \k~hasIndex(id) then return .false
+  return k[id] >= n
+::method race private
+  use strict arg name, l1, l2, did, write, more
+  now = "read"; if write then now = "written"
+  self~note("DATA_RACE", name "is" did "on line" l1 "and" now "here, and nothing puts the two in order" || more, l2)
+::method touchObject
+  expose threads
+  use strict arg o, write
+  if \threads then return
+  if \o~isA(.OcObject) then return
+  if o~cls~name~pos("Mutable") = 0 then return
+  if o~guard == .nil then o~guard = .OcCell~new("int", "guard")
+  self~meet(o~guard, write, "the contents of the" o~cls~name "made on line" o~line, ": Foundation's mutable collections are not safe to share")
+/* a += 1 on an atomic property: two steps, each atomic, not one */
+::method together
+  expose threads
+  use strict arg p
+  if \threads then return
+  if p~isA(.OcCell) then return
+  if p[2] \== "property" then return
+  o = p[1]~v; if \o~isA(.OcObject) then return
+  c = o~cls
+  do while c \== .nil
+    if c~props~hasIndex(p[3]) then do
+      q = c~props[p[3]]; if \q["atomic"] | \q~hasIndex("ivar") then return
+      if \o~ivars~hasIndex(q["ivar"]) then return
+      self~meet(o~ivars[q["ivar"]], .true, "the property" p[3], ": atomic covers the read and the write, not the step between them")
+      return
+    end
+    c = c~up
+  end
+
+/* ---- GCD ---- */
+::method dispatchObject private
+  use strict arg cls, q
+  o = self~create(cls); o~data = q
+  if self~arc then self~later(o)
+  return .OcV~new("@", o)
+::method queueArg private
+  use strict arg x, what = "a queue"
+  if x~v == .nil then self~refuse("NULL_POINTER", "GCD is given NULL for" what || ": the program would crash here")
+  if \x~v~isA(.OcObject) then self~refuse("TYPE", "GCD is given" self~words(x~t) "for" what)
+  self~living(x~v)
+  if \x~v~data~isA(.OcQueue) then self~refuse("TYPE", "GCD is given" self~article(x~v~cls~name) "for" what)
+  return x~v~data
+::method f_dispatch_queue_create private
+  use strict arg a
+  l = self~cText(self~convert(a[1], "cstr")); if l == .nil then l = "a queue without a name"
+  return self~dispatchObject("OS_dispatch_queue", .OcQueue~new(l, \self~truth(a[2])))
+::method f_dispatch_get_main_queue private
+  expose mainQ mainObj
+  use strict arg a
+  new = \var("mainObj"); if \new then new = mainQ \== mainObj~data
+  if new then do; mainObj = self~create("OS_dispatch_queue"); mainObj~data = mainQ; self~forGood(mainObj); end
+  return .OcV~new("@", mainObj)
+::method f_dispatch_get_global_queue private
+  expose globalQ
+  use strict arg a
+  if globalQ == .nil then do; globalQ = self~create("OS_dispatch_queue"); globalQ~data = .OcQueue~new("the global queue", .false); self~forGood(globalQ); end
+  return .OcV~new("@", globalQ)
+::method f_dispatch_queue_get_label private
+  use strict arg a
+  return .OcV~new("cstr", self~queueArg(a[1])~label)
+::method f_dispatch_retain private
+  use strict arg a
+  self~keep(a[1]~v); return self~void
+::method f_dispatch_release private
+  use strict arg a
+  self~drop(a[1]~v); return self~void
+
+::method submit private
+  expose threads cur pending nextTask
+  use strict arg q, b, group = .nil, at = 0, barrier = .false
+  if b == .nil then self~refuse("NIL_BLOCK", "GCD is given a block that is nil: the program would crash here")
+  threads = .true; nextTask = nextTask + 1
+  t = .OcTask~new(nextTask, cur~clock~copy, self~underLine); t~clock[nextTask] = 1
+  self~tickOn
+  self~keep(b); t~block = b; t~queue = q; t~group = group; t~at = at
+  if barrier then q~after~append(t)
+  if group \== .nil then group~count = group~count + 1
+  pending~append(t)
+  return t
+::method f_dispatch_async private
+  use strict arg a
+  self~submit(self~queueArg(a[1]), a[2]~v); return self~void
+::method f_dispatch_barrier_async private
+  use strict arg a
+  self~submit(self~queueArg(a[1]), a[2]~v, .nil, 0, .true); return self~void
+::method f_dispatch_group_async private
+  use strict arg a
+  self~submit(self~queueArg(a[2]), a[3]~v, self~queueArg(a[1], "a group")); return self~void
+::method f_dispatch_after private
+  use strict arg a
+  self~submit(self~queueArg(a[2]), a[3]~v, .nil, max(a[1]~v, 1)); return self~void
+::method f_dispatch_time private
+  expose clockNow
+  use strict arg a
+  if a[1]~v > 9000000000000000000 then return a[1]
+  return .OcV~new("ulong", self~wrap(a[1]~v + a[2]~v + clockNow + 1, "ulong"))
+
+::method runnable private
+  expose mainQ mainOpen pending
+  use strict arg t
+  q = t~queue
+  if q == mainQ & \mainOpen then return .false
+  if q~serial then return \q~busy
+  /* a barrier waits for what came before it, and the rest waits for it */
+  if q~after~items = 0 then return .true
+  do u over pending
+    if u == t then return .true
+    if u~queue == q then if q~after~hasItem(t) | q~after~hasItem(u) then return .false
+  end
+  return .true
+::method runOne private
+  expose pending clockNow
+  use strict arg until = (10 ** 30)
+  best = .nil; at = 0
+  do i = 1 to pending~items
+    t = pending[i]; if \self~runnable(t) then iterate
+    if t~at = 0 | t~at <= clockNow then do; best = t; at = i; leave; end
+    if t~at > until then iterate
+    if best == .nil then do; best = t; at = i; end
+    else if t~at < best~at then do; best = t; at = i; end
+  end
+  if best == .nil then return .false
+  pending~delete(at); if best~at > clockNow then clockNow = best~at
+  self~runTask(best)
+  return .true
+::method runTask private
+  expose cur
+  use strict arg t
+  q = t~queue; saved = cur; cur = t; barrier = q~after~hasItem(t)
+  if q~serial then do; q~busy = .true; self~join(t~clock, q~clock); end
+  else do
+    if barrier then self~join(t~clock, q~clock)
+    if q~owner \== .nil then self~join(t~clock, q~owner)
+  end
+  mark = self~tempMark
+  signal on syntax name thrownOut
+  self~callBlock(t~block, .array~new)
+  self~settle(mark)
+  signal off syntax
+  self~join(q~clock, t~clock)
+  if barrier then do; q~owner = t~clock~copy; do i = q~after~items to 1 by -1; if q~after[i] == t then q~after~delete(i); end; end
+  if q~serial then q~busy = .false
+  if t~group \== .nil then do; self~join(t~group~clock, t~clock); self~leave(t~group); end
+  b = t~block; t~block = .nil; self~drop(b)
+  cur = saved
+  return
+thrownOut:
+  self~fatal
+  raise propagate
+
+/* the block is run here and now, in the name of whoever asked */
+::method inline private
+  expose cur
+  use strict arg q, b, args = (.array~new)
+  self~join(cur~clock, q~clock)
+  if \q~serial & q~owner \== .nil then if q~owner~isA(.directory) then self~join(cur~clock, q~owner)
+  was = q~busy; q~busy = .true
+  self~callBlock(b, args)
+  q~busy = was
+  self~join(q~clock, cur~clock); self~tickOn
+::method f_dispatch_sync private
+  expose mainQ pending
+  use strict arg a
+  q = self~queueArg(a[1])
+  if q~serial then do
+    if q~busy then do
+      if q == mainQ then self~refuse("DEADLOCK", "dispatch_sync to the main queue, and main itself is waiting or running: neither can go on")
+      self~refuse("DEADLOCK", "dispatch_sync to" q~label "from work that this very queue is carrying out: the queue waits for the block and the block for the queue")
+    end
+    self~emptyQueue(q)
+  end
+  else if q~after~items > 0 then self~emptyQueue(q)
+  self~inline(q, a[2]~v)
+  return self~void
+::method emptyQueue private
+  expose pending
+  use strict arg q
+  do forever
+    found = .false
+    do i = 1 to pending~items
+      t = pending[i]; if t~queue \== q | t~at > 0 then iterate
+      if \self~runnable(t) then iterate
+      pending~delete(i); self~runTask(t); found = .true; leave
+    end
+    if \found then return
+  end
+::method f_dispatch_barrier_sync private
+  use strict arg a
+  q = self~queueArg(a[1]); self~emptyQueue(q); self~inline(q, a[2]~v)
+  if \q~serial then q~owner = q~clock~copy
+  return self~void
+::method f_dispatch_apply private
+  expose cur nextTask threads
+  use strict arg a
+  if a[2]~v == .nil then return self~applyOn(.nil, a)
+  return self~applyOn(self~queueArg(a[2]), a)
+::method applyOn private
+  expose cur nextTask threads
+  use strict arg q, a
+  threads = .true; me = cur; base = cur~clock~copy; self~tickOn; all = .directory~new
+  do i = 0 to a[1]~v - 1
+    nextTask = nextTask + 1; t = .OcTask~new(nextTask, base~copy, self~underLine); t~clock[nextTask] = 1
+    cur = t; if q \== .nil then if q~serial then self~join(t~clock, q~clock)
+    self~callBlock(a[3]~v, .array~of(.OcV~new("ulong", i)))
+    self~join(all, t~clock); if q \== .nil then if q~serial then self~join(q~clock, t~clock)
+  end
+  cur = me; self~join(cur~clock, all)
+  return self~void
+
+::method stuck private
+  expose cur
+  use strict arg what
+  if cur~id > 1 then self~refuse("DEADLOCK", what "that nobody left to run can end. Other work is waiting further down the stack: with real threads it might come to an end, here it cannot be told")
+  self~refuse("DEADLOCK", what "that nobody left to run can end: the program would stand still for ever")
+::method limitOf private
+  expose clockNow
+  use strict arg x
+  if x~v >= 9000000000000000000 then return 10 ** 30
+  return max(x~v, clockNow)
+::method f_dispatch_group_create private
+  use strict arg a
+  return self~dispatchObject("OS_dispatch_group", .OcQueue~new("a group", .false))
+::method f_dispatch_group_enter private
+  use strict arg a
+  g = self~queueArg(a[1], "a group"); g~count = g~count + 1; return self~void
+::method f_dispatch_group_leave private
+  expose cur
+  use strict arg a
+  g = self~queueArg(a[1], "a group"); self~join(g~clock, cur~clock); self~tickOn; self~leave(g); return self~void
+::method leave private
+  use strict arg g
+  if g~count = 0 then self~refuse("GROUP_LEFT_TWICE", "dispatch_group_leave without a dispatch_group_enter: the program would crash here")
+  g~count = g~count - 1
+  if g~count = 0 then do
+    l = g~after; g~after = .array~new
+    do n over l; t = self~submit(n[1], n[2]); self~join(t~clock, g~clock); self~drop(n[2]); end
+  end
+::method f_dispatch_group_notify private
+  use strict arg a
+  g = self~queueArg(a[1], "a group"); q = self~queueArg(a[2])
+  if g~count = 0 then do; t = self~submit(q, a[3]~v); self~join(t~clock, g~clock); end
+  else do; self~keep(a[3]~v); g~after~append(.array~of(q, a[3]~v)); end
+  return self~void
+::method f_dispatch_group_wait private
+  expose cur
+  use strict arg a
+  g = self~queueArg(a[1], "a group"); u = self~limitOf(a[2])
+  do while g~count > 0
+    if \self~runOne(u) then do
+      if u < 10 ** 30 then return .OcV~new("long", 49)
+      self~stuck("dispatch_group_wait waits for" g~count "more")
+    end
+  end
+  self~join(cur~clock, g~clock)
+  return .OcV~new("long", 0)
+::method f_dispatch_semaphore_create private
+  use strict arg a
+  if a[1]~v < 0 then return .OcV~new("@", .nil)
+  return self~dispatchObject("OS_dispatch_semaphore", .OcQueue~new("a semaphore", .false, a[1]~v))
+::method f_dispatch_semaphore_signal private
+  expose cur
+  use strict arg a
+  s = self~queueArg(a[1], "a semaphore"); s~count = s~count + 1; self~join(s~clock, cur~clock); self~tickOn
+  return .OcV~new("long", 0)
+::method f_dispatch_semaphore_wait private
+  expose cur
+  use strict arg a
+  s = self~queueArg(a[1], "a semaphore"); u = self~limitOf(a[2])
+  do while s~count = 0
+    if \self~runOne(u) then do
+      if u < 10 ** 30 then return .OcV~new("long", 49)
+      self~stuck("dispatch_semaphore_wait waits for a signal")
+    end
+  end
+  s~count = s~count - 1; self~join(cur~clock, s~clock)
+  return .OcV~new("long", 0)
+::method runLoop private
+  expose mainOpen mainQ
+  mainOpen = .true; mainQ~busy = .false
+  do while self~runOne; end
+  mainOpen = .false; mainQ~busy = .true
+::method f_dispatch_main private
+  use strict arg a
+  self~runLoop
+  self~refuse("NOTHING_LEFT", "dispatch_main never returns, and there is nothing left to run")
+::method slept private
+  expose pending
+  do i = 1 to pending~items + 100; if \self~runOne then leave; end
+  self~note("SLEEP_IS_NOT_WAITING", "sleeping until other work is surely done: here it is, elsewhere it is a guess")
+
+/* ---- locks ---- */
+::method lockOf
+  expose locks
+  use strict arg o
+  if o == .nil then return .nil
+  if \locks~hasIndex(o) then locks[o] = .OcQueue~new("a lock", .true)
+  return locks[o]
+::method lock
+  expose cur
+  use strict arg q, again
+  if q == .nil then return
+  if q~owner == cur then do
+    if again then do; q~count = q~count + 1; return; end
+    self~refuse("DEADLOCK", "an NSLock is locked a second time by whoever holds it: it waits for itself. NSRecursiveLock allows it")
+  end
+  do while q~owner \== .nil; if \self~runOne then self~stuck("a lock is waited for"); end
+  q~owner = cur; q~count = 1; self~join(cur~clock, q~clock)
+::method unlock
+  expose cur
+  use strict arg q
+  if q == .nil then return
+  if q~owner \== cur then do; self~note("UNLOCK_NOT_HELD", "a lock is opened by somebody who does not hold it"); if q~owner == .nil then return; end
+  q~count = q~count - 1
+  if q~count = 0 then do; q~owner = .nil; q~clock = cur~clock~copy; self~tickOn; end
+::method newLock private
+  use strict arg o
+  o~data = .OcQueue~new("a lock", .true)
+  return .OcV~new("@", o)
+::method xi_nslock_init
+  use strict arg o, args
+  return self~newLock(o)
+::method xi_nsrecursivelock_init
+  use strict arg o, args
+  return self~newLock(o)
+::method xi_nslock_lock
+  use strict arg o, args
+  self~lock(o~data, .false); return self~void
+::method xi_nsrecursivelock_lock
+  use strict arg o, args
+  self~lock(o~data, .true); return self~void
+::method xi_nslock_unlock
+  use strict arg o, args
+  self~unlock(o~data); return self~void
+::method xi_nsrecursivelock_unlock
+  use strict arg o, args
+  self~unlock(o~data); return self~void
+::method xi_nslock_tryLock
+  use strict arg o, args
+  if o~data~owner \== .nil then return self~truthOf(.false)
+  self~lock(o~data, .false); return self~truthOf(.true)
+::method xi_nsrecursivelock_tryLock
+  expose cur
+  use strict arg o, args
+  if o~data~owner \== .nil & o~data~owner \== cur then return self~truthOf(.false)
+  self~lock(o~data, .true); return self~truthOf(.true)
+
+::method xc_nsrunloop_mainRunLoop
+  use strict arg c, args
+  o = self~create("NSRunLoop"); return .OcV~new("@NSRunLoop", self~fresh(o))
+::method xc_nsrunloop_currentRunLoop
+  use strict arg c, args
+  return self~xc_nsrunloop_mainRunLoop(c, args)
+::method xi_nsrunloop_run
+  use strict arg o, args
+  self~runLoop; return self~void
+::method xi_nsrunloop_runUntilDate_
+  use strict arg o, args
+  self~runLoop; return self~void
+::method xc_nsthread_isMainThread
+  expose cur mainQ
+  use strict arg c, args
+  if cur~id = 1 then return self~truthOf(.true)
+  return self~truthOf(cur~queue == mainQ)
+::method xc_nsthread_sleepForTimeInterval_
+  use strict arg c, args
+  self~slept; return self~void
+
+::method xi_nsoperationqueue_init
+  use strict arg o, args
+  d = .directory~new; d["q"] = .OcQueue~new("an NSOperationQueue", .false); d["g"] = .OcQueue~new("its operations", .false); d["n"] = -1
+  o~data = d; return .OcV~new("@", o)
+::method xc_nsoperationqueue_mainQueue
+  expose mainQ
+  use strict arg c, args
+  o = self~create("NSOperationQueue"); d = .directory~new; d["q"] = mainQ; d["g"] = .OcQueue~new("its operations", .false); d["n"] = 1
+  o~data = d; return .OcV~new("@", self~fresh(o))
+::method xi_nsoperationqueue_addOperationWithBlock_
+  use strict arg o, args
+  self~submit(o~data["q"], args[1]~v, o~data["g"]); return self~void
+::method xi_nsoperationqueue_setMaxConcurrentOperationCount_
+  use strict arg o, args
+  o~data["n"] = args[1]~v; o~data["q"]~serial = args[1]~v = 1; return self~void
+::method xi_nsoperationqueue_maxConcurrentOperationCount
+  use strict arg o, args
+  return .OcV~new("long", o~data["n"])
+::method xi_nsoperationqueue_waitUntilAllOperationsAreFinished
+  expose cur
+  use strict arg o, args
+  g = o~data["g"]
+  do while g~count > 0; if \self~runOne then self~stuck("the NSOperationQueue waits for an operation"); end
+  self~join(cur~clock, g~clock); return self~void
+
+/* ---- more collections and values ---- */
+::method valued private
+  use strict arg k, v
+  o = self~create("NSValue"); d = .directory~new; d["kind"] = k; d["v"] = .array~of(v); o~data = d
+  return .OcV~new("@NSValue", self~fresh(o))
+::method unvalued private
+  use strict arg o, k, t
+  if o~data["kind"] \== k then self~refuse("TYPE", "an NSValue made with" o~data["kind"] "is asked for" k)
+  return .OcV~new(t, o~data["v"][1])
+::method xc_nsvalue_valueWithRange_
+  use strict arg c, args
+  return self~valued("a range", args[1]~v)
+::method xi_nsvalue_rangeValue
+  use strict arg o, args
+  return self~unvalued(o, "a range", "{NSRange}")
+::method xc_nsvalue_valueWithPoint_
+  use strict arg c, args
+  return self~valued("a point", args[1]~v)
+::method xi_nsvalue_pointValue
+  use strict arg o, args
+  return self~unvalued(o, "a point", "{CGPoint}")
+::method xc_nsvalue_valueWithSize_
+  use strict arg c, args
+  return self~valued("a size", args[1]~v)
+::method xi_nsvalue_sizeValue
+  use strict arg o, args
+  return self~unvalued(o, "a size", "{CGSize}")
+::method xc_nsvalue_valueWithPointer_
+  use strict arg c, args
+  return self~valued("a pointer", args[1]~v)
+::method xi_nsvalue_pointerValue
+  use strict arg o, args
+  return self~unvalued(o, "a pointer", "^void")
+::method xc_nsvalue_valueWithNonretainedObject_
+  use strict arg c, args
+  return self~valued("an object", args[1]~v)
+::method xi_nsvalue_nonretainedObjectValue
+  use strict arg o, args
+  return self~unvalued(o, "an object", "@")
+::method xi_nsvalue_isEqual_
+  use strict arg o, args
+  b = args[1]~v; if \self~kindOf(b, "NSValue") then return self~truthOf(.false)
+  if self~boxed(b) then return self~truthOf(.false)
+  return self~truthOf(self~sayValue("", o~data["v"][1]) == self~sayValue("", b~data["v"][1]))
+::method xi_nsvalue_isEqualToValue_
+  use strict arg o, args
+  return self~xi_nsvalue_isEqual_(o, args)
+::method xi_nsvalue_hash
+  use strict arg o, args
+  return .OcV~new("ulong", 1)
+::method xi_nsvalue_description
+  use strict arg o, args
+  x = o~data["v"][1]
+  if o~data["kind"] \== "a range" then self~refuse("NOT_HERE", "the description of an NSValue with" o~data["kind"])
+  return .OcV~new("@NSString", self~strObj("NSRange: {" || x~cells["location"]~v || "," x~cells["length"]~v || "}"))
+::method xi_nsvalue_copy
+  use strict arg o, args
+  self~keep(o); if self~arc then self~later(o); return .OcV~new("@NSValue", o)
+
+::method xc_nsdate_date
+  expose clockNow
+  use strict arg c, args
+  self~note("CLOCK", "the time here is made up and moves only with dispatch_after")
+  return self~dated(1798113600 + clockNow / 1000000000)
+::method dated private
+  use strict arg n
+  o = self~create("NSDate"); o~data = .OcV~new("double", .OcFloat~round(n)); return .OcV~new("@NSDate", self~fresh(o))
+::method xc_nsdate_dateWithTimeIntervalSince1970_
+  use strict arg c, args
+  return self~dated(self~convert(args[1], "double"))
+::method xc_nsdate_dateWithTimeIntervalSinceNow_
+  expose clockNow
+  use strict arg c, args
+  return self~dated(1798113600 + clockNow / 1000000000 + self~convert(args[1], "double"))
+::method xc_nsdate_distantFuture
+  use strict arg c, args
+  return self~dated(64092211200)
+::method xc_nsdate_distantPast
+  use strict arg c, args
+  return self~dated(-62135769600)
+::method dbl private
+  use strict arg v
+  return .OcV~new("double", .OcFloat~round(v))
+::method xi_nsdate_timeIntervalSince1970
+  use strict arg o, args
+  return self~dbl(o~data~v)
+::method xi_nsdate_timeIntervalSinceReferenceDate
+  use strict arg o, args
+  return self~dbl(o~data~v - 978307200)
+::method xi_nsdate_timeIntervalSinceNow
+  expose clockNow
+  use strict arg o, args
+  return self~dbl(o~data~v - 1798113600 - clockNow / 1000000000)
+::method xi_nsdate_timeIntervalSinceDate_
+  use strict arg o, args
+  return self~dbl(o~data~v - args[1]~v~data~v)
+::method xi_nsdate_dateByAddingTimeInterval_
+  use strict arg o, args
+  return self~dated(o~data~v + self~convert(args[1], "double"))
+::method xi_nsdate_compare_
+  use strict arg o, args
+  return .OcV~new("long", (o~data~v - args[1]~v~data~v)~sign)
+::method xi_nsdate_isEqual_
+  use strict arg o, args
+  if \self~kindOf(args[1]~v, "NSDate") then return self~truthOf(.false)
+  return self~truthOf(o~data~v = args[1]~v~data~v)
+::method xi_nsdate_isEqualToDate_
+  use strict arg o, args
+  return self~xi_nsdate_isEqual_(o, args)
+::method xi_nsdate_earlierDate_
+  use strict arg o, args
+  if o~data~v <= args[1]~v~data~v then return .OcV~new("@NSDate", o)
+  return args[1]
+::method xi_nsdate_laterDate_
+  use strict arg o, args
+  if o~data~v >= args[1]~v~data~v then return .OcV~new("@NSDate", o)
+  return args[1]
+::method xi_nsdate_hash
+  use strict arg o, args
+  return .OcV~new("ulong", abs(o~data~v % 1))
+::method xi_nsdate_init
+  expose clockNow
+  use strict arg o, args
+  o~data = .OcV~new("double", .OcFloat~round(1798113600 + clockNow / 1000000000)); return .OcV~new("@NSDate", o)
+::method xi_nsdate_copy
+  use strict arg o, args
+  self~keep(o); if self~arc then self~later(o); return .OcV~new("@NSDate", o)
+
+::method described private
+  use strict arg o, key, up, sel
+  if key == .nil then self~refuse("NOT_HERE", "a sort descriptor without a key")
+  self~keep(key); d = .directory~new; d["key"] = key; d["up"] = up; d["sel"] = sel; o~data = d
+  return .OcV~new("@NSSortDescriptor", o)
+::method xi_nssortdescriptor_initWithKey_ascending_
+  use strict arg o, args
+  return self~described(o, args[1]~v, self~truth(args[2]), "compare:")
+::method xi_nssortdescriptor_initWithKey_ascending_selector_
+  use strict arg o, args
+  return self~described(o, args[1]~v, self~truth(args[2]), args[3]~v)
+::method xc_nssortdescriptor_sortDescriptorWithKey_ascending_
+  use strict arg c, args
+  o = self~create("NSSortDescriptor"); self~fresh(o); return self~described(o, args[1]~v, self~truth(args[2]), "compare:")
+::method xc_nssortdescriptor_sortDescriptorWithKey_ascending_selector_
+  use strict arg c, args
+  o = self~create("NSSortDescriptor"); self~fresh(o); return self~described(o, args[1]~v, self~truth(args[2]), args[3]~v)
+::method xi_nssortdescriptor_key
+  use strict arg o, args
+  return .OcV~new("@NSString", o~data["key"])
+::method xi_nssortdescriptor_ascending
+  use strict arg o, args
+  return self~truthOf(o~data["up"])
+::method byDescriptors private
+  use strict arg a, ds
+  if a~items < 2 then return a
+  m = a~items % 2; l = self~byDescriptors(a~section(1, m), ds); r = self~byDescriptors(a~section(m + 1), ds); out = .array~new; i = 1; j = 1
+  do while i <= l~items & j <= r~items
+    c = 0
+    do d over ds~data
+      k = .array~of(.OcV~new("@NSString", d~data["key"]))
+      x = self~send(.OcV~new("@", l[i]), "valueForKey:", k); y = self~send(.OcV~new("@", r[j]), "valueForKey:", k)
+      if x~v == .nil | y~v == .nil then c = (y~v == .nil) - (x~v == .nil)
+      else do; z = self~send(x, d~data["sel"], .array~of(y)); c = z~v; end
+      if \d~data["up"] then c = -c
+      if c \= 0 then leave
+    end
+    if c > 0 then do; out~append(r[j]); j = j + 1; end
+    else do; out~append(l[i]); i = i + 1; end
+  end
+  do i = i to l~items; out~append(l[i]); end
+  do j = j to r~items; out~append(r[j]); end
+  return out
+::method xi_nsarray_sortedArrayUsingDescriptors_
+  use strict arg o, args
+  return .OcV~new("@NSArray", self~fresh(self~newArrayObject(self~byDescriptors(o~data, args[1]~v), "NSArray")))
+::method xi_nsmutablearray_sortUsingDescriptors_
+  use strict arg o, args
+  o~data = self~byDescriptors(o~data, args[1]~v); return self~void
+
+::method xc_nspredicate_predicateWithBlock_
+  use strict arg c, args
+  o = self~create("NSPredicate"); b = self~copyOf(args[1]~v); if self~arc then self~keep(b)
+  o~data = .array~of(b); return .OcV~new("@NSPredicate", self~fresh(o))
+::method holds private
+  use strict arg p, x
+  return self~truth(self~callBlock(p~data[1], .array~of(.OcV~new("@", x), .OcV~new("@", .nil))))
+::method xi_nspredicate_evaluateWithObject_
+  use strict arg o, args
+  return self~truthOf(self~holds(o, args[1]~v))
+::method xi_nsarray_filteredArrayUsingPredicate_
+  use strict arg o, args
+  a = .array~new; do x over o~data~copy; if self~holds(args[1]~v, x) then a~append(x); end
+  return .OcV~new("@NSArray", self~fresh(self~newArrayObject(a, "NSArray")))
+::method xi_nsmutablearray_filterUsingPredicate_
+  use strict arg o, args
+  a = .array~new; gone = .array~new
+  do x over o~data~copy; if self~holds(args[1]~v, x) then a~append(x); else gone~append(x); end
+  o~data = a; do x over gone; self~drop(x); end
+  self~touchObject(o, .true); o~mut = o~mut + 1; return self~void
+
+/* ---- bytes ---- */
+::method dataOf private
+  use strict arg s, cls = "NSData"
+  o = self~create(cls); o~data = .mutableBuffer~new(s); return .OcV~new("@" || cls, self~fresh(o))
+::method bytesAt private
+  use strict arg p, n
+  if n = 0 then return ""
+  q = p~v; if p~t == "cstr" & q~isA(.string) then do
+    if n > q~length + 1 then self~refuse("OUT_OF_BOUNDS", n "bytes of a text of" q~length + 1)
+    return (q || "00"x)~left(n)
+  end
+  if \q~isA(.OcPtr) then self~refuse("NULL_POINTER", "bytes from NULL")
+  if wordpos(q~cells[q~at]~t, "char uchar") = 0 then self~refuse("UNSUPPORTED", "the bytes of" self~words(q~cells[q~at]~t))
+  if q~at + n - 1 > q~cells~items then self~refuse("OUT_OF_BOUNDS", n "bytes from" q~cells[1]~name || ", which has" q~cells~items - q~at + 1)
+  r = .mutableBuffer~new; do i = 0 to n - 1; c = self~load(q~cells[q~at + i]); r~append(self~wrap(c~v, "uchar")~d2c); end
+  return r~string
+::method xc_nsdata_data
+  use strict arg c, args
+  return self~dataOf("", c~name)
+::method xc_nsdata_dataWithBytes_length_
+  use strict arg c, args
+  return self~dataOf(self~bytesAt(args[1], args[2]~v), c~name)
+::method xc_nsdata_dataWithData_
+  use strict arg c, args
+  return self~dataOf(args[1]~v~data~string, c~name)
+::method xc_nsmutabledata_dataWithLength_
+  use strict arg c, args
+  return self~dataOf(copies("00"x, args[1]~v), c~name)
+::method xc_nsmutabledata_dataWithCapacity_
+  use strict arg c, args
+  return self~dataOf("", c~name)
+::method xi_nsdata_init
+  use strict arg o, args
+  o~data = .mutableBuffer~new; return .OcV~new("@", o)
+::method xi_nsdata_initWithBytes_length_
+  use strict arg o, args
+  o~data = .mutableBuffer~new(self~bytesAt(args[1], args[2]~v)); return .OcV~new("@", o)
+::method xi_nsdata_initWithData_
+  use strict arg o, args
+  o~data = .mutableBuffer~new(args[1]~v~data~string); return .OcV~new("@", o)
+::method xi_nsdata_length
+  use strict arg o, args
+  return .OcV~new("ulong", o~data~length)
+::method xi_nsdata_bytes
+  use strict arg o, args
+  a = .array~new; s = o~data~string
+  do i = 1 to s~length; c = .OcCell~new("uchar", "the bytes of an NSData"); c~v = s~subchar(i)~c2d; c~set = .true; c~const = .true; a~append(c); end
+  return .OcV~new("^void", .OcPtr~new(a, 1))
+::method xi_nsdata_isEqual_
+  use strict arg o, args
+  if \self~kindOf(args[1]~v, "NSData") then return self~truthOf(.false)
+  return self~truthOf(o~data~string == args[1]~v~data~string)
+::method xi_nsdata_isEqualToData_
+  use strict arg o, args
+  return self~xi_nsdata_isEqual_(o, args)
+::method xi_nsdata_hash
+  use strict arg o, args
+  return .OcV~new("ulong", o~data~length)
+::method xi_nsdata_subdataWithRange_
+  use strict arg o, args
+  a = args[1]~v~cells["location"]~v; n = args[1]~v~cells["length"]~v
+  if a + n > o~data~length then self~throwNew("NSRangeException", "*** -[NSData subdataWithRange:]: range {" || a || "," n || "} exceeds data length" o~data~length)
+  return self~dataOf(o~data~string~substr(a + 1, n))
+::method xi_nsdata_copy
+  use strict arg o, args
+  n = self~create("NSData"); n~data = .mutableBuffer~new(o~data~string); if self~arc then self~later(n); return .OcV~new("@NSData", n)
+::method xi_nsdata_mutableCopy
+  use strict arg o, args
+  n = self~create("NSMutableData"); n~data = .mutableBuffer~new(o~data~string); if self~arc then self~later(n); return .OcV~new("@NSMutableData", n)
+::method xi_nsmutabledata_appendData_
+  use strict arg o, args
+  if args[1]~v \== .nil then o~data~append(args[1]~v~data~string)
+  self~touchObject(o, .true); return self~void
+::method xi_nsmutabledata_appendBytes_length_
+  use strict arg o, args
+  o~data~append(self~bytesAt(args[1], args[2]~v)); self~touchObject(o, .true); return self~void
+::method xi_nsmutabledata_setLength_
+  use strict arg o, args
+  o~data = .mutableBuffer~new(o~data~string~left(args[1]~v, "00"x)); return self~void
+::method xi_nsstring_dataUsingEncoding_
+  use strict arg o, args
+  s = o~data~string
+  if args[1]~v = 1 & s~verify(xrange("00"x, "7f"x)) > 0 then return .OcV~new("@NSData", .nil)
+  if wordpos(args[1]~v, "1 4") = 0 then self~refuse("NOT_HERE", "the string encoding" args[1]~v)
+  return self~dataOf(s)
+::method xi_nsstring_initWithData_encoding_
+  use strict arg o, args
+  o~data = .mutableBuffer~new(args[1]~v~data~string); return .OcV~new("@NSString", o)

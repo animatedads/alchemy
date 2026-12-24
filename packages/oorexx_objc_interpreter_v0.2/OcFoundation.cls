@@ -1,0 +1,1713 @@
+/* OcFoundation.cls -- the part of Foundation this interpreter has.
+ *  Architecture: Tom Dyer (Rexxmas).  Code: Claude (Opus 5.6), 2026-12-24.
+ *
+ *  Each class lists its selectors; a selector's method is named after class,
+ *  I (instance) or C (class) and selector, with _ for :. What is not listed
+ *  is an unrecognized selector, as it would be for a misspelled one: the
+ *  README says what is here.
+ */
+::requires "OcRuntime.cls"
+::options digits 60
+
+/* a dictionary's or a set's keys, by isEqual: */
+::class OcTable public
+::constant module_version "0.2"
+::constant module_lastChanged "2026-12-24"
+::attribute keys get
+::attribute values get
+::method init
+  expose engine keys values index
+  use strict arg engine
+  keys = .array~new; values = .array~new; index = .directory~new
+::method tag private
+  expose engine
+  use strict arg k
+  d = k~data
+  if engine~isText(k) then return "s" || d~string
+  if engine~boxed(k) then return "n" || d~v
+  return ""
+::method at
+  expose engine keys index
+  use strict arg k
+  g = self~tag(k)
+  if g \== "" then do; if index~hasIndex(g) then return index[g]; return 0; end
+  do i = 1 to keys~items; if engine~same(keys[i], k) then return i; end
+  return 0
+::method add
+  expose keys values index
+  use strict arg k, v
+  keys~append(k); values~append(v)
+  g = self~tag(k); if g \== "" then index[g] = keys~items
+::method delete
+  expose keys values index
+  use strict arg i
+  keys~delete(i); values~delete(i)
+  index = .directory~new
+  do j = 1 to keys~items; g = self~tag(keys[j]); if g \== "" then index[g] = j; end
+::method copy
+  expose engine keys values
+  t = .OcTable~new(engine)
+  do i = 1 to keys~items; t~add(keys[i], values[i]); end
+  return t
+
+::class OcFoundation public
+::constant module_version "0.2"
+::constant module_lastChanged "2026-12-24"
+
+::constant I_NSObject "addObserver:forKeyPath:options:context: removeObserver:forKeyPath: removeObserver:forKeyPath:context: willChangeValueForKey: didChangeValueForKey: observeValueForKeyPath:ofObject:change:context: init class superclass isKindOfClass: isMemberOfClass: respondsToSelector: conformsToProtocol: isEqual: hash description debugDescription self performSelector: performSelector:withObject: performSelector:withObject:withObject: retain release autorelease retainCount copy mutableCopy dealloc doesNotRecognizeSelector: valueForKey: setValue:forKey:"
+::constant C_NSObject "isKindOfClass: isMemberOfClass: isEqual: hash performSelector: performSelector:withObject: copy retain release autorelease debugDescription alloc new class superclass description respondsToSelector: instancesRespondToSelector: conformsToProtocol: isSubclassOfClass: self initialize load"
+::constant I_NSString "dataUsingEncoding: initWithData:encoding: longLongValue length characterAtIndex: isEqualToString: isEqual: hash description uppercaseString lowercaseString capitalizedString stringByAppendingString: stringByAppendingFormat: initWithFormat: initWithString: initWithUTF8String: UTF8String substringFromIndex: substringToIndex: substringWithRange: rangeOfString: hasPrefix: hasSuffix: containsString: componentsSeparatedByString: stringByReplacingOccurrencesOfString:withString: stringByTrimmingCharactersInSet: intValue integerValue doubleValue floatValue boolValue compare: caseInsensitiveCompare: copy mutableCopy init"
+::constant C_NSString "string stringWithFormat: stringWithString: stringWithUTF8String:"
+::constant I_NSMutableString "appendString: appendFormat: setString: insertString:atIndex: deleteCharactersInRange: initWithCapacity:"
+::constant C_NSMutableString "stringWithCapacity:"
+::constant I_NSNumber "intValue integerValue longValue unsignedIntegerValue unsignedIntValue doubleValue floatValue boolValue charValue isEqualToNumber: isEqual: hash compare: stringValue description initWithInt: initWithDouble: copy"
+::constant C_NSNumber "numberWithInt: numberWithInteger: numberWithLong: numberWithUnsignedInteger: numberWithUnsignedInt: numberWithDouble: numberWithFloat: numberWithBool: numberWithChar:"
+::constant I_NSArray "sortedArrayUsingDescriptors: filteredArrayUsingPredicate: valueForKey: arrayByAddingObjectsFromArray: init count objectAtIndex: objectAtIndexedSubscript: firstObject lastObject containsObject: indexOfObject: arrayByAddingObject: componentsJoinedByString: sortedArrayUsingSelector: sortedArrayUsingComparator: enumerateObjectsUsingBlock: subarrayWithRange: reverseObjectEnumerator objectEnumerator isEqualToArray: isEqual: hash makeObjectsPerformSelector: initWithObjects: initWithArray: copy mutableCopy description"
+::constant C_NSArray "array arrayWithObjects: arrayWithObject: arrayWithArray:"
+::constant I_NSMutableArray "sortUsingDescriptors: filterUsingPredicate: removeObjectsInArray: addObject: insertObject:atIndex: removeObjectAtIndex: removeObject: removeLastObject removeAllObjects replaceObjectAtIndex:withObject: setObject:atIndexedSubscript: addObjectsFromArray: sortUsingSelector: sortUsingComparator: exchangeObjectAtIndex:withObjectAtIndex: initWithCapacity:"
+::constant C_NSMutableArray "arrayWithCapacity:"
+::constant I_NSDictionary "objectEnumerator keysSortedByValueUsingSelector: keysSortedByValueUsingComparator: init count objectForKey: objectForKeyedSubscript: valueForKey: allKeys allValues enumerateKeysAndObjectsUsingBlock: keyEnumerator isEqualToDictionary: isEqual: hash initWithObjectsAndKeys: initWithDictionary: copy mutableCopy description"
+::constant C_NSDictionary "dictionary dictionaryWithObjectsAndKeys: dictionaryWithObject:forKey: dictionaryWithDictionary: dictionaryWithObjects:forKeys:"
+::constant I_NSMutableDictionary "setObject:forKey: setObject:forKeyedSubscript: setValue:forKey: removeObjectForKey: removeAllObjects addEntriesFromDictionary: initWithCapacity:"
+::constant C_NSMutableDictionary "dictionaryWithCapacity:"
+::constant I_NSSet "valueForKey: objectEnumerator enumerateObjectsUsingBlock: makeObjectsPerformSelector: isSubsetOfSet: intersectsSet: setByAddingObject: init count containsObject: member: allObjects anyObject isEqualToSet: isEqual: hash initWithObjects: initWithArray: copy mutableCopy description"
+::constant C_NSSet "set setWithObjects: setWithArray: setWithObject:"
+::constant I_NSMutableSet "unionSet: minusSet: intersectSet: addObject: removeObject: removeAllObjects addObjectsFromArray: initWithCapacity:"
+::constant C_NSMutableSet "setWithCapacity:"
+::constant I_NSException "name reason userInfo raise initWithName:reason:userInfo: description"
+::constant C_NSException "exceptionWithName:reason:userInfo: raise:format:"
+::constant I_NSError "domain code userInfo localizedDescription initWithDomain:code:userInfo: description"
+::constant C_NSError "errorWithDomain:code:userInfo:"
+::constant I_NSNull "description"
+::constant C_NSNull "null"
+::constant I_NSAutoreleasePool "init drain release"
+::constant C_NSAutoreleasePool ""
+::constant I_NSCharacterSet ""
+::constant C_NSCharacterSet "whitespaceCharacterSet whitespaceAndNewlineCharacterSet newlineCharacterSet characterSetWithCharactersInString:"
+::constant I_NSEnumerator "nextObject allObjects"
+::constant C_NSEnumerator ""
+::constant I_NSZone ""
+::constant C_NSZone ""
+::constant I_NSProxy ""
+::constant C_NSProxy ""
+
+/* what a message to nil answers, where only Foundation knows the message */
+::constant answerTypes "length=ulong count=ulong hash=ulong retainCount=ulong intValue=int integerValue=long longValue=long unsignedIntegerValue=ulong doubleValue=double floatValue=float boolValue=bool isEqual:=bool isEqualToString:=bool isEqualToArray:=bool isEqualToNumber:=bool containsObject:=bool containsString:=bool hasPrefix:=bool hasSuffix:=bool isKindOfClass:=bool respondsToSelector:=bool code=long compare:=long indexOfObject:=ulong characterAtIndex:=ushort UTF8String=cstr rangeOfString:={NSRange} addObject:=void release=void"
+
+::method native
+  expose have
+  use strict arg cls, sel, ofClass
+  if \var("have") then have = .directory~new
+  k = "I_"; if ofClass then k = "C_"
+  k = k || cls
+  if \have~hasIndex(k) then do
+    s = .set~new; do w over self~nativeList(cls, ofClass); s~put(w); end
+    have[k] = s
+  end
+  return have[k]~hasIndex(sel)
+
+::method nativeList
+  use strict arg cls, ofClass
+  k = "I_"; if ofClass then k = "C_"
+  if \self~hasMethod(k || cls) then return .array~new
+  return self~sendWith(k || cls, .array~new)~makeArray(" ")
+
+::method nativeAnswer
+  expose answer
+  use strict arg sel
+  if \var("answer") then do
+    answer = .directory~new
+    do w over self~answerTypes~makeArray(" "); p = w~lastPos("="); answer[w~left(p - 1)] = w~substr(p + 1); end
+  end
+  if answer~hasIndex(sel) then return answer[sel]
+  return "@"
+
+::method callNative
+  use strict arg cls, sel, r, args, ofClass
+  k = "XI_"; if ofClass then k = "XC_"
+  many = wordpos(sel, "stringByAppendingFormat: initWithFormat: stringWithFormat: appendFormat: initWithObjects: arrayWithObjects: setWithObjects: dictionaryWithObjectsAndKeys: initWithObjectsAndKeys: raise:format:") > 0
+  if \many then if args~items \= sel~countStr(":") then self~refuse("ARGUMENTS", sel "is given" args~items "argument(s)")
+  if \ofClass then if cls~pos("Array") + cls~pos("Dictionary") + cls~pos("Set") > 0 then self~touchObject(r~v, .false)
+  v = self~sendWith(k || cls || "_" || sel~changeStr(":", "_"), .array~of(r~v, args))
+  return v
+
+/* ---- small helpers ---- */
+::method isText
+  use strict arg o
+  if \o~isA(.OcObject) then return .false
+  return o~cls~name == "NSString" | o~cls~name == "NSMutableString"
+::method boxed
+  use strict arg o
+  if \o~isA(.OcObject) then return .false
+  return o~cls~name == "NSNumber"
+::method kindOf
+  use strict arg o, name
+  if \o~isA(.OcObject) then return .false
+  return o~cls~under(self~classNamed(name))
+::method newString
+  use strict arg s, cls = "NSString"
+  o = self~create(cls); o~data = .mutableBuffer~new(s)
+  return o
+::method newArrayObject
+  use strict arg a, cls
+  o = self~create(cls); o~data = a
+  do x over a; self~keep(x); end
+  return o
+::method newNumber
+  use strict arg x
+  o = self~create("NSNumber"); o~data = .OcV~new(x~t, x~v)
+  self~fresh(o)
+  return o
+::method newException
+  use strict arg name, reason
+  o = self~create("NSException"); d = .directory~new
+  d["name"] = self~newString(name); d["reason"] = self~newString(reason)
+  o~data = d; self~fresh(o)
+  return o
+::method blockClass
+  expose blocks
+  if \var("blocks") then blocks = .OcClass~new("NSBlock", self~classNamed("NSObject"), .true)
+  return blocks
+
+::method some private            /* an object answered to the program */
+  use strict arg o, t = "@"
+  return .OcV~new(t, o)
+::method yes private
+  use strict arg b
+  return .OcV~new("bool", b)
+::method obj private            /* argument i as an object */
+  use strict arg args, i
+  return self~convert(args[i], "@")
+::method int private
+  use strict arg args, i, t = "ulong"
+  return self~convert(args[i], t)
+::method text                   /* the text of an NSString, .nil for nil */
+  use strict arg o
+  if o == .nil then return .nil
+  self~living(o)
+  if \self~isText(o) then self~throwNew("NSInvalidArgumentException", "-[" || self~shownName(o) "length]: unrecognized selector sent to instance")
+  return o~data~string
+::method needText private
+  use strict arg args, i, what
+  o = self~obj(args, i)
+  if o == .nil then self~throwNew("NSInvalidArgumentException", "***" what || ": nil argument")
+  return self~text(o)
+
+::method shownName
+  use strict arg o
+  if o~isA(.OcClass) then return o~name
+  return o~cls~name
+
+/* isEqual: , the author's own where there is one */
+::method same
+  use strict arg a, b
+  if a == b then return .true
+  if self~isText(a) & self~isText(b) then return a~data~string == b~data~string
+  if self~boxed(a) & self~boxed(b) then return a~data~v = b~data~v
+  return self~truth(self~send(.OcV~new("@", a), "isEqual:", .array~of(.OcV~new("@", b))))
+
+/* characters, as NSString counts them: UTF-16 units */
+::method units private
+  use strict arg s
+  if s~verify(xrange("00"x, "7f"x)) = 0 then return s~length
+  n = 0
+  do i = 1 to s~length
+    b = s~subchar(i)~c2d
+    if b < 128 | b >= 192 then n = n + 1
+    if b >= 240 then n = n + 1
+  end
+  return n
+::method plainText private
+  use strict arg s
+  if s~verify(xrange("00"x, "7f"x)) > 0 then self~refuse("UNSUPPORTED", "taking apart a string with characters beyond ASCII")
+  return s
+
+/* description, for %@ */
+::method plain
+  use strict arg o
+  if o == .nil then return "(null)"
+  if o~isA(.OcClass) then return o~name
+  if self~isText(o) then do; self~living(o); return o~data~string; end
+  v = self~send(.OcV~new("@", o), "description", .array~new)
+  if v~v == .nil then return "(null)"
+  return self~text(v~v)
+
+::method quoted private
+  use strict arg s
+  if s \== "" & s~verify("abcdefghijklmnopqrstuvwxyzABCDEFGHIJKLMNOPQRSTUVWXYZ0123456789_") = 0 then return s
+  return '"' || s~changeStr("\", "\\")~changeStr('"', '\"')~changeStr("0a"x, "\n") || '"'
+
+/* a collection's text, nested by four */
+::method shown private
+  use strict arg o, depth
+  pad = " "~copies(4 * depth); nl = "0a"x
+  if self~isText(o) then return self~quoted(o~data~string)
+  if self~boxed(o) then return self~quoted(self~plain(o))
+  if self~kindOf(o, "NSArray") then do
+    s = "(" || nl; n = 0
+    do x over o~data; n = n + 1; if n > 1 then s = s || "," || nl; s = s || pad || "    " || self~shown(x, depth + 1); end
+    if n > 0 then s = s || nl
+    return s || pad || ")"
+  end
+  if self~kindOf(o, "NSDictionary") then do
+    s = "{" || nl; list = .array~new
+    do i = 1 to o~data~keys~items; list~append(self~plain(o~data~keys[i]) || "00"x || i); end
+    do k over list~sort
+      parse var k "00"x i
+      s = s || pad || "    " || self~shown(o~data~keys[i], depth + 1) "=" self~shown(o~data~values[i], depth + 1) || ";" || nl
+    end
+    return s || pad || "}"
+  end
+  return self~quoted(self~plain(o))
+
+/* ---- printf and NSLog ---- */
+::method format
+  use strict arg f, args, from
+  out = .mutableBuffer~new; i = 1; n = f~length; a = from
+  do while i <= n
+    p = f~pos("%", i)
+    if p = 0 then do; out~append(f~substr(i)); leave; end
+    out~append(f~substr(i, p - i))
+    if f~substr(p + 1, 1) == "%" then do; out~append("%"); i = p + 2; iterate; end
+    q = f~verify("-+ 0#", "N", p + 1); if q = 0 then self~refuse("FORMAT", "a % at the end of the format")
+    flags = f~substr(p + 1, q - p - 1); width = ""; prec = ""
+    if f~subchar(q) == "*" then do; width = self~nextArg(args, a, f)~v; a = a + 1; q = q + 1; end
+    else do; e = f~verify("0123456789", "N", q); if e = 0 then self~refuse("FORMAT", "a % at the end of the format"); width = f~substr(q, e - q); q = e; end
+    if f~subchar(q) == "." then do
+      q = q + 1
+      if f~subchar(q) == "*" then do; prec = self~nextArg(args, a, f)~v; a = a + 1; q = q + 1; end
+      else do; e = f~verify("0123456789", "N", q); prec = f~substr(q, e - q); if prec == "" then prec = 0; q = e; end
+    end
+    l = ""
+    do while "hlqzjt"~pos(f~subchar(q)) > 0 & q <= n; l = l || f~subchar(q); q = q + 1; end
+    c = f~subchar(q); i = q + 1
+    x = self~nextArg(args, a, f); a = a + 1
+    spec = f~substr(p, q - p + 1)
+    select
+      when c == "@" then do
+        if self~number(x~t) then do
+          if x~v = 0 then s = "(null)"
+          else self~refuse("FORMAT", "%@ is given" self~words(x~t) x~v || ": the program would crash. %d or %f prints a number")
+        end
+        else if x~t == "cstr" | x~v~isA(.OcPtr) then self~refuse("FORMAT", "%@ is given" self~words(x~t) || ": the program would crash. %s prints a C string")
+        else do; if x~v~isA(.OcObject) then self~living(x~v); s = self~plain(x~v); end
+      end
+      when "diuxXocC"~pos(c) > 0 & c \== "" then do
+        if \self~whole(x~t) then do
+          if x~v == .nil & \self~number(x~t) then x = .OcV~new("long", 0)
+          else self~refuse("FORMAT", spec "is given" self~words(x~t) || ": what it prints is garbage. %@ prints an object, %f a double")
+        end
+        t = "int"; if l~pos("l") > 0 | "qzjt"~pos(l~left(1)) > 0 & l \== "" then t = "long"
+        if l == "h" then t = "short"
+        if l == "hh" then t = "char"
+        v = x~v
+        if t == "int" & x~t~right(4) == "long" then self~note("FORMAT_WIDTH", spec "is given" self~words(x~t) || ", which has 64 bits: %ld or %lu, with a cast, prints all of it")
+        if c \== "d" & c \== "i" then do; if c~upper \== "C" then t = "u" || t; end
+        v = self~wrap(v, t)
+        select case c
+          when "x", "X" then do; s = v~d2x; if c == "x" then s = s~lower; if flags~pos("#") > 0 & v \= 0 then s = "0" || c || s; end
+          when "o" then do; s = ""; do until v = 0; s = v // 8 || s; v = v % 8; end; end
+          when "c" then s = self~wrap(v, "uchar")~d2c
+          when "C" then do; if v > 127 then self~refuse("UNSUPPORTED", "%C beyond ASCII"); s = v~d2c; end
+          otherwise s = v
+        end
+        if prec \== "" & c~upper \== "C" then do; m = ""; if s~left(1) == "-" then do; m = "-"; s = s~substr(2); end; s = m || s~right(max(s~length, prec), "0"); flags = flags~changeStr("0", ""); end
+        if (c == "d" | c == "i") & v >= 0 then do; if flags~pos("+") > 0 then s = "+" || s; else if flags~pos(" ") > 0 then s = " " || s; end
+      end
+      when "fFeEgG"~pos(c) > 0 & c \== "" then do
+        if x~t \== "double" & x~t \== "float" then self~refuse("FORMAT", spec "is given" self~words(x~t) || ": what it prints is garbage. %d prints a whole number")
+        if prec == "" then prec = 6
+        select case c~lower
+          when "f" then s = .OcFloat~fixed(x~v, prec)
+          when "e" then s = .OcFloat~scientific(x~v, prec)
+          otherwise s = .OcFloat~general(x~v, prec, flags~pos("#") > 0)
+        end
+        if c~datatype("U") then s = s~upper
+        if x~v >= 0 then do; if flags~pos("+") > 0 then s = "+" || s; else if flags~pos(" ") > 0 then s = " " || s; end
+      end
+      when c == "s" then do
+        if x~t == "^char" | x~t == "^uchar" then x = .OcV~new("cstr", x~v)
+        if x~t \== "cstr" then do
+          if x~v~isA(.OcObject) then self~refuse("FORMAT", "%s is given an object: the program would crash or print garbage. %@ prints an object")
+          if x~v == .nil then s = "(null)"
+          else self~refuse("FORMAT", "%s is given" self~words(x~t))
+        end
+        else if x~v == .nil then s = "(null)"
+        else s = self~cText(x~v)
+        if prec \== "" then s = s~left(min(prec, s~length))
+        flags = flags~changeStr("0", "")
+      end
+      when c == "p" then do
+        if x~v == .nil then s = "0x0"
+        else if x~v~isA(.OcObject) then s = self~address(x~v)
+        else s = "0x7ffe0000"
+        self~note("ADDRESS", "%p prints an address: it is made up here, and differs from run to run elsewhere")
+      end
+      otherwise self~refuse("FORMAT", spec "is not a format this interpreter has")
+    end
+    if width \== "" then if width > s~length then do
+      if flags~pos("-") > 0 then s = s~left(width)
+      else if flags~pos("0") > 0 then do; m = ""; if "+- "~pos(s~left(1)) > 0 then do; m = s~left(1); s = s~substr(2); end; s = m || s~right(width - m~length, "0"); end
+      else s = s~right(width)
+    end
+    out~append(s)
+  end
+  if a <= args~items then self~note("FORMAT_EXTRA", "more arguments than the format uses")
+  return out~string
+::method nextArg private
+  use strict arg args, a, f
+  if a > args~items then self~refuse("FORMAT", "the format asks for more than it is given: what it would print, or whether it would crash, is anybody's guess")
+  return args[a]
+::method address private
+  use strict arg o
+  return "0x6000" || (o~id * 16)~d2x(8)~lower
+
+::constant cNames "dispatch_once NSLog printf abs labs fabs sqrt pow floor ceil round fmod MIN MAX ABS NSStringFromClass NSStringFromSelector NSSelectorFromString NSClassFromString NSMakeRange NSMaxRange NSStringFromRange CGPointMake CGSizeMake CGRectMake NSMakePoint NSMakeSize strlen strcmp puts putchar fflush NSAssert assert exit"
+::method cFunction
+  use strict arg w
+  return wordpos(w, self~cNames) > 0
+
+::method callC
+  use strict arg w, nodes
+  args = .array~new
+  if w == "NSAssert" then nodes = nodes~section(1, 2)
+  do x over nodes; if x~k == "id" & x~a == "stdout" then args~append(.OcV~new("@", .nil)); else args~append(self~eval(x)); end
+  n = args~items
+  select case w
+    when "NSLog" then do
+      if n = 0 then self~refuse("ARGUMENTS", "NSLog needs a format")
+      if args[1]~t == "cstr" then self~refuse("TYPE", 'NSLog is given a C string: NSLog(@"..") needs the @')
+      f = self~text(self~obj(args, 1)); if f == .nil then f = "(null)"
+      self~logLine(self~format(f, args, 2)); return .OcV~new("void", .nil)
+    end
+    when "dispatch_once" then do
+      c = args[1]~v~cells[args[1]~v~at]
+      if c~v = 0 then do; c~v = 1; self~callBlock(args[2]~v, .array~new); end
+      return .OcV~new("void", .nil)
+    end
+    when "printf" then do
+      if n = 0 then self~refuse("ARGUMENTS", "printf needs a format")
+      if args[1]~t \== "cstr" then self~refuse("TYPE", "printf is given" self~words(args[1]~t) || ': its format is a C string, "..", without the @')
+      s = self~format(self~cText(args[1]~v), args, 2); self~write(s); return .OcV~new("int", s~length)
+    end
+    when "puts" then do; self~write(self~cText(self~convert(args[1], "cstr")) || "0a"x); return .OcV~new("int", 0); end
+    when "putchar" then do; self~write(self~wrap(args[1]~v, "uchar")~d2c); return args[1]; end
+    when "fflush" then return .OcV~new("int", 0)
+    when "exit" then self~refuse("UNSUPPORTED", "exit")
+    when "abs", "labs" then do
+      t = "int"; if w == "labs" then t = "long"
+      v = self~convert(args[1], t)
+      if v < 0 then return self~arith("-", .OcV~new(t, 0), .OcV~new(t, v))
+      return .OcV~new(t, v)
+    end
+    when "MIN", "MAX" then do
+      op = "<"; if w == "MAX" then op = ">"
+      if \self~number(args[1]~t) | \self~number(args[2]~t) then self~refuse("TYPE", w "on something that is not a number")
+      t = self~common(args[1]~t, args[2]~t)
+      x = args[2]; if self~arith(op, args[1], args[2])~v then x = args[1]
+      return .OcV~new(t, self~convert(x, t))
+    end
+    when "ABS" then do; if self~arith("<", args[1], .OcV~new("int", 0))~v then return self~arith("-", .OcV~new("int", 0), args[1]); return args[1]; end
+    when "fabs" then do; v = self~convert(args[1], "double"); return .OcV~new("double", abs(v)); end
+    when "floor", "ceil", "round" then do
+      v = self~convert(args[1], "double"); numeric digits 420; i = v % 1; r = v - i
+      select case w
+        when "floor" then if r < 0 then i = i - 1
+        when "ceil" then if r > 0 then i = i + 1
+        otherwise do; if r >= 0.5 then i = i + 1; if r <= -0.5 then i = i - 1; end
+      end
+      return .OcV~new("double", i)
+    end
+    when "sqrt" then do
+      v = self~convert(args[1], "double")
+      if v < 0 then self~refuse("FLOAT_RANGE", "the square root of a negative number is not a number (NaN), which this interpreter does not have")
+      return .OcV~new("double", .OcFloat~round(self~root(v)))
+    end
+    when "pow" then do
+      a = self~convert(args[1], "double"); b = self~convert(args[2], "double")
+      if b \= b % 1 then self~refuse("UNSUPPORTED", "pow with a fraction as its power")
+      if a = 0 & b < 0 then self~refuse("FLOAT_RANGE", "0 to a negative power")
+      numeric digits 420
+      return .OcV~new("double", .OcFloat~round(a ** (b % 1)))
+    end
+    when "fmod" then do
+      a = self~convert(args[1], "double"); b = self~convert(args[2], "double")
+      if b = 0 then self~refuse("UB_DIVISION", "fmod by 0")
+      numeric digits 420; return .OcV~new("double", .OcFloat~round(a // b))
+    end
+    when "strlen" then do; if args[1]~v == .nil then self~refuse("NULL_POINTER", "strlen of NULL"); s = self~cText(self~convert(args[1], "cstr")); return .OcV~new("ulong", s~length); end
+    when "strcmp" then do
+      if args[1]~v == .nil | args[2]~v == .nil then self~refuse("NULL_POINTER", "strcmp of NULL")
+      v = self~cText(self~convert(args[1], "cstr"))~compareTo(self~cText(self~convert(args[2], "cstr"))); return .OcV~new("int", v)
+    end
+    when "NSStringFromClass" then return self~some(self~fresh(self~newString(self~shownName(self~obj(args, 1)))), "@NSString")
+    when "NSStringFromSelector" then return self~some(self~fresh(self~newString(args[1]~v)), "@NSString")
+    when "NSSelectorFromString" then return .OcV~new(":", self~text(self~obj(args, 1)))
+    when "NSClassFromString" then return .OcV~new("#", self~classNamed(self~text(self~obj(args, 1))))
+    when "NSMakeRange" then return self~range2(self~int(args, 1), self~int(args, 2))
+    when "NSMaxRange" then return self~arith("+", .OcV~new("ulong", self~field(args[1]~v, "location")), .OcV~new("ulong", self~field(args[1]~v, "length")))
+    when "NSStringFromRange" then return self~some(self~fresh(self~newString("{" || self~field(args[1]~v, "location") || "," self~field(args[1]~v, "length") || "}")), "@NSString")
+    when "CGPointMake", "NSMakePoint" then return self~build2("{CGPoint}", "x y", args)
+    when "CGSizeMake", "NSMakeSize" then return self~build2("{CGSize}", "width height", args)
+    when "CGRectMake" then do
+      r = self~newStruct("{CGRect}", .true)
+      self~store(r~cells["origin"], self~build2("{CGPoint}", "x y", args~section(1, 2)))
+      self~store(r~cells["size"], self~build2("{CGSize}", "width height", args~section(3, 2)))
+      return .OcV~new("{CGRect}", r)
+    end
+    when "NSAssert", "assert" then do
+      if self~truth(args[1]) then return .OcV~new("void", .nil)
+      m = "Assertion failed"; if n > 1 then m = self~text(self~obj(args, 2))
+      self~throwNew("NSInternalInconsistencyException", m)
+    end
+    otherwise self~refuse("UNSUPPORTED", w)
+  end
+
+::method root private
+  use strict arg v
+  if v = 0 then return 0
+  numeric digits 60
+  x = v; parse value format(v, 1, 5, , 0) with "E" e; if e == "" then e = 0
+  x = 10 ** (e % 2)
+  do 200
+    y = (x + v / x) / 2
+    if abs(y - x) <= abs(y) * 1e-45 then leave
+    x = y
+  end
+  return y
+::method field private
+  use strict arg s, f
+  return s~cells[f]~v
+::method build2 private
+  use strict arg t, names, args
+  s = self~newStruct(t, .true); i = 0
+  do f over names~makeArray(" "); i = i + 1; self~store(s~cells[f], args[i]); end
+  return .OcV~new(t, s)
+::method range2 private
+  use strict arg a, b
+  s = self~newStruct("{NSRange}", .true)
+  s~cells["location"]~v = a; s~cells["length"]~v = b
+  return .OcV~new("{NSRange}", s)
+::method walk
+  use strict arg o
+  select
+    when self~kindOf(o, "NSArray") then return o~data~copy
+    when self~kindOf(o, "NSSet") then do; self~unordered(o, "an NSSet"); return o~data~keys~copy; end
+    when self~kindOf(o, "NSDictionary") then do; self~unordered(o, "an NSDictionary"); return o~data~keys~copy; end
+    when self~kindOf(o, "NSEnumerator") then do; r = o~data; o~data = .array~new; do x over r; self~later(x); end; return r; end
+    otherwise self~notRecognized("-", o, "countByEnumeratingWithState:objects:count:")
+  end
+::method unordered private
+  use strict arg o, what
+  if o~data~keys~items > 1 then self~note("NO_ORDER", what "has no order: here its items come in the order they were put in, elsewhere they may not")
+
+/* ---- NSObject ---- */
+::method xc_nsobject_alloc
+  use strict arg c, args
+  if self~allocFails then return .OcV~new("@" || c~name, .nil)
+  o = self~create(c)
+  select
+    when self~kindOf(o, "NSString") then o~data = .mutableBuffer~new
+    when self~kindOf(o, "NSArray") then o~data = .array~new
+    when self~kindOf(o, "NSDictionary") | self~kindOf(o, "NSSet") then o~data = .OcTable~new(self)
+    when self~kindOf(o, "NSException") | self~kindOf(o, "NSError") then o~data = .directory~new
+    otherwise nop
+  end
+  if self~arc then self~later(o)
+  return .OcV~new("@" || c~name, o)
+::method xc_nsobject_new
+  use strict arg c, args
+  return self~send(self~send(.OcV~new("#", c), "alloc", .array~new), "init", .array~new)
+::method xc_nsobject_class
+  use strict arg c, args
+  return .OcV~new("#", c)
+::method xc_nsobject_self
+  use strict arg c, args
+  return .OcV~new("#", c)
+::method xc_nsobject_superclass
+  use strict arg c, args
+  return .OcV~new("#", c~up)
+::method xc_nsobject_initialize
+  use strict arg c, args
+  return .OcV~new("void", .nil)
+::method xc_nsobject_load
+  use strict arg c, args
+  return .OcV~new("void", .nil)
+::method xc_nsobject_description
+  use strict arg c, args
+  return self~some(self~fresh(self~newString(c~name)), "@NSString")
+::method xc_nsobject_respondsToSelector_
+  use strict arg c, args
+  return self~yes(self~responds(c, args[1]~v))
+::method xc_nsobject_instancesRespondToSelector_
+  use strict arg c, args
+  return self~yes(self~finds2(c, args[1]~v))
+::method finds2 private
+  use strict arg c, sel
+  do while c \== .nil
+    if c~imeth~hasIndex(sel) then return .true
+    if c~builtin then if self~native(c~name, sel, .false) then return .true
+    c = c~up
+  end
+  return .false
+::method follows private
+  use strict arg c, p
+  do while c \== .nil; if c~protocols~hasIndex(p) then return .true; c = c~up; end
+  return .false
+::method xc_nsobject_conformsToProtocol_
+  use strict arg c, args
+  return self~yes(self~follows(c, args[1]~v))
+::method xc_nsobject_isSubclassOfClass_
+  use strict arg c, args
+  return self~yes(c~under(args[1]~v))
+
+::method xi_nsobject_init
+  use strict arg o, args
+  return .OcV~new("@", o)
+::method xi_nsobject_self
+  use strict arg o, args
+  return .OcV~new("@", o)
+::method xi_nsobject_class
+  use strict arg o, args
+  return .OcV~new("#", o~cls)
+::method xi_nsobject_superclass
+  use strict arg o, args
+  return .OcV~new("#", o~cls~up)
+::method xi_nsobject_isKindOfClass_
+  use strict arg o, args
+  if args[1]~v == .nil then return self~yes(.false)
+  return self~yes(o~cls~under(args[1]~v))
+::method xi_nsobject_isMemberOfClass_
+  use strict arg o, args
+  return self~yes(o~cls == args[1]~v)
+::method xi_nsobject_respondsToSelector_
+  use strict arg o, args
+  return self~yes(self~responds(o, args[1]~v))
+::method xi_nsobject_conformsToProtocol_
+  use strict arg o, args
+  return self~yes(self~follows(o~cls, args[1]~v))
+::method xi_nsobject_isEqual_
+  use strict arg o, args
+  return self~yes(o == args[1]~v)
+::method xi_nsobject_hash
+  use strict arg o, args
+  return .OcV~new("ulong", 105553116266496 + o~id * 16)
+::method xi_nsobject_description
+  use strict arg o, args
+  self~note("ADDRESS", "the description of" self~article(o~cls~name) "holds its address: it is made up here, and differs from run to run elsewhere")
+  return self~some(self~fresh(self~newString("<" || o~cls~name || ":" self~address(o) || ">")), "@NSString")
+::method xi_nsobject_debugDescription
+  use strict arg o, args
+  return self~send(.OcV~new("@", o), "description", .array~new)
+::method performed private
+  use strict arg o, s, args
+  if s == .nil then self~throwNew("NSInvalidArgumentException", "-performSelector: with a null selector")
+  return self~send(.OcV~new("@", o), s, args)
+::method xi_nsobject_performSelector_
+  use strict arg o, args
+  return self~performed(o, args[1]~v, .array~new)
+::method xi_nsobject_performSelector_withObject_
+  use strict arg o, args
+  a = .array~new; if args[1]~v \== .nil then if args[1]~v~countStr(":") > 0 then a = .array~of(args[2])
+  return self~performed(o, args[1]~v, a)
+::method xi_nsobject_performSelector_withObject_withObject_
+  use strict arg o, args
+  return self~performed(o, args[1]~v, .array~of(args[2], args[3]))
+::method xi_nsobject_retain
+  use strict arg o, args
+  self~keep(o)
+  return .OcV~new("@", o)
+::method xi_nsobject_release
+  use strict arg o, args
+  self~drop(o)
+  return .OcV~new("void", .nil)
+::method xi_nsobject_autorelease
+  use strict arg o, args
+  self~later(o)
+  return .OcV~new("@", o)
+::method xi_nsobject_retainCount
+  use strict arg o, args
+  n = o~rc; if n < 0 then n = 18446744073709551615
+  self~note("RETAIN_COUNT", "retainCount is not to be relied on: Foundation keeps objects for reasons of its own")
+  return .OcV~new("ulong", n)
+::method xi_nsobject_copy
+  use strict arg o, args
+  if o~data~isA(.OcBlock) then do; self~keep(o); if self~arc then self~later(o); return .OcV~new("@", o); end
+  return self~send(.OcV~new("@", o), "copyWithZone:", .array~of(.OcV~new("@", .nil)))
+::method xi_nsobject_mutableCopy
+  use strict arg o, args
+  return self~send(.OcV~new("@", o), "mutableCopyWithZone:", .array~of(.OcV~new("@", .nil)))
+::method xi_nsobject_dealloc
+  use strict arg o, args
+  if \o~dying then self~refuse("DEALLOC", "dealloc is sent by the last release, never by the author")
+  self~finish(o)
+  return .OcV~new("void", .nil)
+::method xi_nsobject_doesNotRecognizeSelector_
+  use strict arg o, args
+  self~notRecognized("-", o, args[1]~v)
+::method xi_nsobject_valueForKey_
+  use strict arg o, args
+  if o~cls~builtin then self~refuse("NOT_HERE", "valueForKey: on" self~article(o~cls~name))
+  k = self~text(self~obj(args, 1))
+  up = k~left(1)~upper || k~substr(2); getter = ""
+  do g over .array~of("get" || up, k, "is" || up); if self~finds2(o~cls, g) then do; getter = g; leave; end; end
+  if getter \== "" then v = self~send(.OcV~new("@", o), getter, .array~new)
+  else do
+    c = .nil
+    do n over .array~of("_" || k, "_is" || up, k, "is" || up); if o~ivars~hasIndex(n) then do; c = o~ivars[n]; leave; end; end
+    if c == .nil then self~throwNew("NSUnknownKeyException", "[<" || o~cls~name self~address(o) || "> valueForUndefinedKey:]: this class is not key value coding-compliant for the key" k || ".")
+    v = self~load(c)
+  end
+  if self~number(v~t) then return .OcV~new("@NSNumber", self~newNumber(v))
+  return v
+::method xi_nsobject_setValue_forKey_
+  use strict arg o, args
+  k = self~text(self~obj(args, 2)); s = "set" || k~left(1)~upper || k~substr(2) || ":"
+  c = .nil
+  do n over .array~of("_" || k, k); if o~ivars~hasIndex(n) then do; c = o~ivars[n]; leave; end; end
+  x = args[1]; if c \== .nil then if self~number(c~t) & self~boxed(x~v) then x = x~v~data
+  if self~finds2(o~cls, s) then self~send(.OcV~new("@", o), s, .array~of(x))
+  else if c \== .nil then do; self~willChange(o, k); self~store(c, x); self~didChange(o, k); end
+  else self~throwNew("NSUnknownKeyException", "[<" || o~cls~name self~address(o) || "> setValue:forUndefinedKey:]: this class is not key value coding-compliant for the key" k || ".")
+  return .OcV~new("void", .nil)
+
+/* ---- NSString ---- */
+::method str private            /* a new string for the program */
+  use strict arg s, cls = "NSString"
+  return .OcV~new("@" || cls, self~fresh(self~newString(s, cls)))
+::method made private           /* of the class the message was sent to */
+  use strict arg c, s
+  return self~str(s, c~name)
+::method xc_nsstring_string
+  use strict arg c, args
+  return self~made(c, "")
+::method xc_nsstring_stringWithFormat_
+  use strict arg c, args
+  return self~made(c, self~format(self~needText(args, 1, "stringWithFormat:"), args, 2))
+::method xc_nsstring_stringWithString_
+  use strict arg c, args
+  return self~made(c, self~needText(args, 1, "stringWithString:"))
+::method xc_nsstring_stringWithUTF8String_
+  use strict arg c, args
+  if args[1]~v == .nil then self~throwNew("NSInvalidArgumentException", "*** +[NSString stringWithUTF8String:]: NULL cString")
+  return self~made(c, self~cText(self~convert(args[1], "cstr")))
+::method xi_nsstring_init
+  use strict arg o, args
+  return .OcV~new("@", o)
+::method xi_nsstring_initWithFormat_
+  use strict arg o, args
+  o~data = .mutableBuffer~new(self~format(self~needText(args, 1, "initWithFormat:"), args, 2))
+  return .OcV~new("@NSString", o)
+::method xi_nsstring_initWithString_
+  use strict arg o, args
+  o~data = .mutableBuffer~new(self~needText(args, 1, "initWithString:"))
+  return .OcV~new("@NSString", o)
+::method xi_nsstring_initWithUTF8String_
+  use strict arg o, args
+  o~data = .mutableBuffer~new(self~cText(self~convert(args[1], "cstr")))
+  return .OcV~new("@NSString", o)
+::method xi_nsstring_length
+  use strict arg o, args
+  return .OcV~new("ulong", self~units(o~data~string))
+::method xi_nsstring_description
+  use strict arg o, args
+  return .OcV~new("@NSString", o)
+::method xi_nsstring_hash
+  use strict arg o, args
+  h = 5381; do i = 1 to o~data~length; h = (h * 33 + o~data~subchar(i)~c2d) // 4294967296; end
+  return .OcV~new("ulong", h)
+::method xi_nsstring_UTF8String
+  use strict arg o, args
+  return .OcV~new("cstr", o~data~string)
+::method xi_nsstring_characterAtIndex_
+  use strict arg o, args
+  s = self~plainText(o~data~string); i = self~int(args, 1)
+  if i >= s~length then self~beyond("-[NSString characterAtIndex:]", i, s~length)
+  return .OcV~new("ushort", s~subchar(i + 1)~c2d)
+::method beyond private
+  use strict arg who, i, n
+  if n = 0 then b = "for empty array"
+  else b = "[0 .." (n - 1) || "]"
+  self~throwNew("NSRangeException", "***" who || ": index" i "beyond bounds" b)
+::method xi_nsstring_isEqualToString_
+  use strict arg o, args
+  b = self~obj(args, 1)
+  if \self~isText(b) then return self~yes(.false)
+  self~living(b)
+  return self~yes(o~data~string == b~data~string)
+::method xi_nsstring_isEqual_
+  use strict arg o, args
+  return self~xi_nsstring_isEqualToString_(o, args)
+::method xi_nsstring_uppercaseString
+  use strict arg o, args
+  return self~str(o~data~string~upper)
+::method xi_nsstring_lowercaseString
+  use strict arg o, args
+  return self~str(o~data~string~lower)
+::method xi_nsstring_capitalizedString
+  use strict arg o, args
+  s = o~data~string~lower; r = ""; start = .true
+  do i = 1 to s~length
+    c = s~subchar(i); if start then c = c~upper
+    start = c~datatype("W") = 0 & \c~datatype("M") & c \== "'"
+    r = r || c
+  end
+  return self~str(r)
+::method xi_nsstring_stringByAppendingString_
+  use strict arg o, args
+  return self~str(o~data~string || self~needText(args, 1, "-[NSString stringByAppendingString:]"))
+::method xi_nsstring_stringByAppendingFormat_
+  use strict arg o, args
+  return self~str(o~data~string || self~format(self~needText(args, 1, "stringByAppendingFormat:"), args, 2))
+::method cut private
+  use strict arg o, from, n, who
+  s = self~plainText(o~data~string)
+  if from + n > s~length then self~throwNew("NSRangeException", "***" who || ": Index" (from + n) "out of bounds; string length" s~length)
+  return self~str(s~substr(from + 1, n))
+::method xi_nsstring_substringFromIndex_
+  use strict arg o, args
+  i = self~int(args, 1); n = o~data~length
+  if i > n then self~throwNew("NSRangeException", "*** -[NSString substringFromIndex:]: Index" i "out of bounds; string length" n)
+  return self~cut(o, i, n - i, "")
+::method xi_nsstring_substringToIndex_
+  use strict arg o, args
+  return self~cut(o, 0, self~int(args, 1), "-[NSString substringToIndex:]")
+::method xi_nsstring_substringWithRange_
+  use strict arg o, args
+  r = args[1]~v
+  return self~cut(o, self~field(r, "location"), self~field(r, "length"), "-[NSString substringWithRange:]")
+::method xi_nsstring_rangeOfString_
+  use strict arg o, args
+  f = self~needText(args, 1, "-[NSString rangeOfString:]"); p = 0
+  if f \== "" then p = self~plainText(o~data~string)~pos(f)
+  if p = 0 then return self~range2(9223372036854775807, 0)
+  return self~range2(p - 1, f~length)
+::method xi_nsstring_hasPrefix_
+  use strict arg o, args
+  f = self~needText(args, 1, "-[NSString hasPrefix:]")
+  return self~yes(o~data~string~startsWith(f) & f \== "")
+::method xi_nsstring_hasSuffix_
+  use strict arg o, args
+  f = self~needText(args, 1, "-[NSString hasSuffix:]")
+  return self~yes(o~data~string~endsWith(f) & f \== "")
+::method xi_nsstring_containsString_
+  use strict arg o, args
+  f = self~needText(args, 1, "-[NSString containsString:]")
+  return self~yes(o~data~string~pos(f) > 0)
+::method xi_nsstring_componentsSeparatedByString_
+  use strict arg o, args
+  f = self~needText(args, 1, "componentsSeparatedByString:"); s = o~data~string; a = .array~new
+  do while f \== "" & s~pos(f) > 0; p = s~pos(f); a~append(s~left(p - 1)); s = s~substr(p + f~length); end
+  a~append(s); b = .array~new
+  do x over a; n = self~newString(x); b~append(n); end
+  r = self~newArrayObject(b, "NSArray"); do n over b; self~drop(n); end
+  return .OcV~new("@NSArray", self~fresh(r))
+::method xi_nsstring_stringByReplacingOccurrencesOfString_withString_
+  use strict arg o, args
+  f = self~needText(args, 1, "stringByReplacing.."); t = self~needText(args, 2, "stringByReplacing..")
+  if f == "" then return self~str(o~data~string)
+  return self~str(o~data~string~changeStr(f, t))
+::method xi_nsstring_stringByTrimmingCharactersInSet_
+  use strict arg o, args
+  c = self~obj(args, 1)
+  if c == .nil then self~throwNew("NSInvalidArgumentException", "*** stringByTrimmingCharactersInSet: nil argument")
+  s = o~data~string; set = c~data; p = s~verify(set)
+  if p = 0 then return self~str("")
+  return self~str(s~reverse~substr(s~reverse~verify(set))~reverse~substr(p))
+::method leading private         /* the number a string begins with */
+  use strict arg s, real
+  s = s~strip("L", " " || "090a0d"x); g = ""
+  if "+-"~pos(s~left(1)) > 0 & s \== "" then do; g = s~left(1); s = s~substr(2); end
+  p = s~verify("0123456789"); if p = 0 then p = s~length + 1
+  d = s~left(p - 1); s = s~substr(p)
+  if real then do
+    if s~left(1) == "." then do
+      q = s~verify("0123456789", "N", 2); if q = 0 then q = s~length + 1
+      if q > 2 then d = d || s~left(q - 1); s = s~substr(q)
+    end
+    if d \== "" & s~left(1)~upper == "E" then do
+      q = 2; if "+-"~pos(s~substr(2, 1)) > 0 then q = 3
+      e = s~verify("0123456789", "N", q); if e = 0 then e = s~length + 1
+      if e > q then d = d || s~left(e - 1)
+    end
+  end
+  if d == "" | d == "." then return 0
+  if real & d = 0 & g == "-" then self~minusZero
+  return (g || d) + 0
+::method clamp private
+  use strict arg v, t
+  r = .OcInt~range(t)
+  return max(r[1], min(r[2], v))
+::method xi_nsstring_intValue
+  use strict arg o, args
+  return .OcV~new("int", self~clamp(self~leading(o~data~string, .false), "int"))
+::method xi_nsstring_integerValue
+  use strict arg o, args
+  return .OcV~new("long", self~clamp(self~leading(o~data~string, .false), "long"))
+::method xi_nsstring_doubleValue
+  use strict arg o, args
+  return .OcV~new("double", .OcFloat~round(self~leading(o~data~string, .true)))
+::method xi_nsstring_floatValue
+  use strict arg o, args
+  return .OcV~new("float", .OcFloat~round(self~leading(o~data~string, .true), 24))
+::method xi_nsstring_boolValue
+  use strict arg o, args
+  s = o~data~string~strip("L")~strip("L", "+")~strip("L", "-")~strip("L", "0")
+  return self~yes("YyTt123456789"~pos(s~left(1)) > 0 & s \== "")
+::method order private
+  use strict arg a, b
+  if a == b then return .OcV~new("long", 0)
+  if a << b then return .OcV~new("long", -1)
+  return .OcV~new("long", 1)
+::method xi_nsstring_compare_
+  use strict arg o, args
+  return self~order(o~data~string, self~needText(args, 1, "compare:"))
+::method xi_nsstring_caseInsensitiveCompare_
+  use strict arg o, args
+  return self~order(o~data~string~lower, self~needText(args, 1, "caseInsensitiveCompare:")~lower)
+::method owned private          /* copy and mutableCopy: the caller owns it */
+  use strict arg o, t
+  if self~arc then self~later(o)
+  return .OcV~new(t, o)
+::method xi_nsstring_copy
+  use strict arg o, args
+  if o~cls~name == "NSString" then do; self~keep(o); return self~owned(o, "@NSString"); end
+  return self~owned(self~newString(o~data~string), "@NSString")
+::method xi_nsstring_mutableCopy
+  use strict arg o, args
+  return self~owned(self~newString(o~data~string, "NSMutableString"), "@NSMutableString")
+::method xc_nsmutablestring_stringWithCapacity_
+  use strict arg c, args
+  return self~str("", "NSMutableString")
+::method xi_nsmutablestring_initWithCapacity_
+  use strict arg o, args
+  return .OcV~new("@NSMutableString", o)
+::method xi_nsmutablestring_appendString_
+  use strict arg o, args
+  o~data~append(self~needText(args, 1, "-[NSMutableString appendString:]")); return .OcV~new("void", .nil)
+::method xi_nsmutablestring_appendFormat_
+  use strict arg o, args
+  o~data~append(self~format(self~needText(args, 1, "appendFormat:"), args, 2)); return .OcV~new("void", .nil)
+::method xi_nsmutablestring_setString_
+  use strict arg o, args
+  o~data = .mutableBuffer~new(self~needText(args, 1, "setString:")); return .OcV~new("void", .nil)
+::method xi_nsmutablestring_insertString_atIndex_
+  use strict arg o, args
+  i = self~int(args, 2); if i > o~data~length then self~beyond("-[NSMutableString insertString:atIndex:]", i, o~data~length)
+  s = o~data~string; o~data = .mutableBuffer~new(s~left(i) || self~needText(args, 1, "insertString:") || s~substr(i + 1)); return .OcV~new("void", .nil)
+::method xi_nsmutablestring_deleteCharactersInRange_
+  use strict arg o, args
+  a = self~field(args[1]~v, "location"); n = self~field(args[1]~v, "length"); s = o~data~string
+  if a + n > s~length then self~throwNew("NSRangeException", "*** -[NSMutableString deleteCharactersInRange:]: Range or index out of bounds")
+  o~data = .mutableBuffer~new(s~left(a) || s~substr(a + n + 1)); return .OcV~new("void", .nil)
+::method xc_nscharacterset_whitespaceCharacterSet
+  use strict arg c, args
+  o = self~create("NSCharacterSet"); o~data = " " || "09"x; return .OcV~new("@NSCharacterSet", self~fresh(o))
+::method xc_nscharacterset_whitespaceAndNewlineCharacterSet
+  use strict arg c, args
+  o = self~create("NSCharacterSet"); o~data = " " || "090a0b0c0d"x; return .OcV~new("@NSCharacterSet", self~fresh(o))
+::method xc_nscharacterset_newlineCharacterSet
+  use strict arg c, args
+  o = self~create("NSCharacterSet"); o~data = "0a0b0c0d"x; return .OcV~new("@NSCharacterSet", self~fresh(o))
+::method xc_nscharacterset_characterSetWithCharactersInString_
+  use strict arg c, args
+  o = self~create("NSCharacterSet"); o~data = self~needText(args, 1, "characterSet.."); return .OcV~new("@NSCharacterSet", self~fresh(o))
+
+/* ---- NSNumber ---- */
+::method boxAs private
+  use strict arg args, t
+  return .OcV~new("@NSNumber", self~newNumber(.OcV~new(t, self~convert(args[1], t))))
+::method xc_nsnumber_numberWithInt_
+  use strict arg c, args
+  return self~boxAs(args, "int")
+::method xc_nsnumber_numberWithInteger_
+  use strict arg c, args
+  return self~boxAs(args, "long")
+::method xc_nsnumber_numberWithLong_
+  use strict arg c, args
+  return self~boxAs(args, "long")
+::method xc_nsnumber_numberWithUnsignedInteger_
+  use strict arg c, args
+  return self~boxAs(args, "ulong")
+::method xc_nsnumber_numberWithUnsignedInt_
+  use strict arg c, args
+  return self~boxAs(args, "uint")
+::method xc_nsnumber_numberWithDouble_
+  use strict arg c, args
+  return self~boxAs(args, "double")
+::method xc_nsnumber_numberWithFloat_
+  use strict arg c, args
+  return self~boxAs(args, "float")
+::method xc_nsnumber_numberWithBool_
+  use strict arg c, args
+  return self~boxAs(args, "bool")
+::method xc_nsnumber_numberWithChar_
+  use strict arg c, args
+  return self~boxAs(args, "char")
+::method xi_nsnumber_initWithInt_
+  use strict arg o, args
+  o~data = .OcV~new("int", self~convert(args[1], "int")); return .OcV~new("@NSNumber", o)
+::method xi_nsnumber_initWithDouble_
+  use strict arg o, args
+  o~data = .OcV~new("double", self~convert(args[1], "double")); return .OcV~new("@NSNumber", o)
+::method as private
+  use strict arg o, t
+  if t \== "double" & t \== "float" & self~whole(t) & \self~whole(o~data~t) then return .OcV~new(t, self~wrap(o~data~v % 1, t))
+  return .OcV~new(t, self~convert(o~data, t))
+::method xi_nsnumber_intValue
+  use strict arg o, args
+  return self~as(o, "int")
+::method xi_nsnumber_charValue
+  use strict arg o, args
+  return self~as(o, "char")
+::method xi_nsnumber_integerValue
+  use strict arg o, args
+  return self~as(o, "long")
+::method xi_nsnumber_longValue
+  use strict arg o, args
+  return self~as(o, "long")
+::method xi_nsnumber_unsignedIntegerValue
+  use strict arg o, args
+  return self~as(o, "ulong")
+::method xi_nsnumber_unsignedIntValue
+  use strict arg o, args
+  return self~as(o, "uint")
+::method xi_nsnumber_doubleValue
+  use strict arg o, args
+  return self~as(o, "double")
+::method xi_nsnumber_floatValue
+  use strict arg o, args
+  return self~as(o, "float")
+::method xi_nsnumber_boolValue
+  use strict arg o, args
+  return .OcV~new("bool", o~data~v \= 0)
+::method xi_nsnumber_isEqualToNumber_
+  use strict arg o, args
+  b = self~obj(args, 1); if \self~boxed(b) then return self~yes(.false)
+  numeric digits 420; return self~yes(o~data~v = b~data~v)
+::method xi_nsnumber_isEqual_
+  use strict arg o, args
+  return self~xi_nsnumber_isEqualToNumber_(o, args)
+::method xi_nsnumber_hash
+  use strict arg o, args
+  return .OcV~new("ulong", self~wrap(abs(o~data~v % 1), "ulong"))
+::method xi_nsnumber_compare_
+  use strict arg o, args
+  b = self~obj(args, 1); if \self~boxed(b) then self~throwNew("NSInvalidArgumentException", "*** -[NSNumber compare:]: nil argument")
+  numeric digits 420; return .OcV~new("long", (o~data~v - b~data~v)~sign)
+::method xi_nsnumber_stringValue
+  use strict arg o, args
+  if self~whole(o~data~t) then return self~str(o~data~v)
+  bits = 53; if o~data~t == "float" then bits = 24
+  return self~str(.OcFloat~shortest(o~data~v, bits))
+::method xi_nsnumber_description
+  use strict arg o, args
+  return self~xi_nsnumber_stringValue(o, args)
+::method xi_nsnumber_copy
+  use strict arg o, args
+  self~keep(o); return self~owned(o, "@NSNumber")
+
+/* ---- NSArray ---- */
+::method listed private         /* a, b, nil */
+  use strict arg args
+  a = .array~new; ended = .false
+  do x over args; v = self~convert(x, "@"); if v == .nil then do; ended = .true; leave; end; a~append(v); end
+  if \ended then self~refuse("NO_NIL", "the list has no nil at its end: the program would read on into whatever comes next")
+  if a~items < args~items - 1 then self~note("NIL_IN_LIST", "a nil in the middle ends the list there: what follows is lost")
+  return a
+::method arr private
+  use strict arg a, cls = "NSArray"
+  return .OcV~new("@" || cls, self~fresh(self~newArrayObject(a, cls)))
+::method xc_nsarray_array
+  use strict arg c, args
+  return self~arr(.array~new, c~name)
+::method xc_nsarray_arrayWithObjects_
+  use strict arg c, args
+  return self~arr(self~listed(args), c~name)
+::method xc_nsarray_arrayWithObject_
+  use strict arg c, args
+  return self~arr(.array~of(self~notNil(args, 1, "arrayWithObject:")), c~name)
+::method xc_nsarray_arrayWithArray_
+  use strict arg c, args
+  return self~arr(self~itemsOf(args[1]), c~name)
+::method xc_nsmutablearray_arrayWithCapacity_
+  use strict arg c, args
+  return self~arr(.array~new, c~name)
+::method itemsOf private
+  use strict arg x
+  if x~v == .nil then return .array~new
+  if \self~kindOf(x~v, "NSArray") then self~throwNew("NSInvalidArgumentException", "*** array argument is not an NSArray")
+  return x~v~data~copy
+::method notNil private
+  use strict arg args, i, who
+  o = self~obj(args, i)
+  if o == .nil then self~throwNew("NSInvalidArgumentException", "***" who || ": object cannot be nil")
+  self~living(o)
+  return o
+::method fill private
+  use strict arg o, a
+  do x over a; self~keep(x); o~data~append(x); end
+  return .OcV~new("@" || o~cls~name, o)
+::method xi_nsarray_init
+  use strict arg o, args
+  return .OcV~new("@", o)
+::method xi_nsarray_initWithObjects_
+  use strict arg o, args
+  return self~fill(o, self~listed(args))
+::method xi_nsarray_initWithArray_
+  use strict arg o, args
+  return self~fill(o, self~itemsOf(args[1]))
+::method xi_nsmutablearray_initWithCapacity_
+  use strict arg o, args
+  return .OcV~new("@NSMutableArray", o)
+::method xi_nsarray_count
+  use strict arg o, args
+  return .OcV~new("ulong", o~data~items)
+::method xi_nsarray_objectAtIndex_
+  use strict arg o, args
+  i = self~int(args, 1); n = o~data~items
+  if i >= n then self~beyond("-[__NSArray objectAtIndex:]", i, n)
+  return self~lent(o~data[i + 1])
+::method lent private           /* an item answered: kept until the statement ends */
+  use strict arg x
+  if x~isA(.OcObject) then if self~arc & x~rc >= 0 & \x~dying then do; self~keep(x); self~later(x); end
+  return .OcV~new("@", x)
+::method xi_nsarray_objectAtIndexedSubscript_
+  use strict arg o, args
+  return self~xi_nsarray_objectAtIndex_(o, args)
+::method xi_nsarray_firstObject
+  use strict arg o, args
+  if o~data~items = 0 then return .OcV~new("@", .nil)
+  return self~lent(o~data[1])
+::method xi_nsarray_lastObject
+  use strict arg o, args
+  if o~data~items = 0 then return .OcV~new("@", .nil)
+  return self~lent(o~data~lastItem)
+::method where private
+  use strict arg o, x
+  if x == .nil then return 0
+  do i = 1 to o~data~items; if self~same(x, o~data[i]) then return i; end
+  return 0
+::method xi_nsarray_containsObject_
+  use strict arg o, args
+  return self~yes(self~where(o, self~obj(args, 1)) > 0)
+::method xi_nsarray_indexOfObject_
+  use strict arg o, args
+  i = self~where(o, self~obj(args, 1)); if i = 0 then return .OcV~new("ulong", 9223372036854775807)
+  return .OcV~new("ulong", i - 1)
+::method xi_nsarray_arrayByAddingObject_
+  use strict arg o, args
+  a = o~data~copy; a~append(self~notNil(args, 1, "arrayByAddingObject:")); return self~arr(a)
+::method xi_nsarray_componentsJoinedByString_
+  use strict arg o, args
+  f = self~needText(args, 1, "componentsJoinedByString:"); s = ""; n = 0
+  do x over o~data; n = n + 1; if n > 1 then s = s || f; s = s || self~plain(x); end
+  return self~str(s)
+::method ordered private        /* a stable merge sort: how is a selector or a block */
+  use strict arg a, how
+  if a~items < 2 then return a
+  m = a~items % 2; l = self~ordered(a~section(1, m), how); r = self~ordered(a~section(m + 1), how)
+  out = .array~new; i = 1; j = 1
+  do while i <= l~items & j <= r~items
+    x = .OcV~new("@", l[i]); y = .OcV~new("@", r[j])
+    if how~isA(.OcObject) then c = self~callBlock(how, .array~of(x, y))
+    else c = self~send(x, how, .array~of(y))
+    if c~v > 0 then do; out~append(r[j]); j = j + 1; end
+    else do; out~append(l[i]); i = i + 1; end
+  end
+  do i = i to l~items; out~append(l[i]); end
+  do j = j to r~items; out~append(r[j]); end
+  return out
+::method xi_nsarray_sortedArrayUsingSelector_
+  use strict arg o, args
+  return self~arr(self~ordered(o~data, args[1]~v))
+::method xi_nsarray_sortedArrayUsingComparator_
+  use strict arg o, args
+  return self~arr(self~ordered(o~data, args[1]~v))
+::method xi_nsmutablearray_sortUsingSelector_
+  use strict arg o, args
+  o~data = self~ordered(o~data, args[1]~v); return .OcV~new("void", .nil)
+::method xi_nsmutablearray_sortUsingComparator_
+  use strict arg o, args
+  o~data = self~ordered(o~data, args[1]~v); return .OcV~new("void", .nil)
+::method flag private
+  c = .OcCell~new("bool", "stop"); c~v = 0; c~set = .true
+  return c
+::method xi_nsarray_enumerateObjectsUsingBlock_
+  use strict arg o, args
+  stop = self~flag; i = 0; before = o~mut
+  do x over o~data~copy
+    b = args[1]~v
+    self~callBlock(b, .array~of(.OcV~new("@", x), .OcV~new("ulong", i), .OcV~new("^bool", .OcPtr~new(.array~of(stop), 1))))
+    if o~mut \= before then self~throwNew("NSGenericException", "*** Collection <" || o~cls~name || "> was mutated while being enumerated.")
+    if stop~v \= 0 then leave
+    i = i + 1
+  end
+  return .OcV~new("void", .nil)
+::method xi_nsarray_subarrayWithRange_
+  use strict arg o, args
+  a = self~field(args[1]~v, "location"); n = self~field(args[1]~v, "length")
+  if a + n > o~data~items then self~throwNew("NSRangeException", "*** -[NSArray subarrayWithRange:]: range {" || a || "," n || "} extends beyond bounds")
+  return self~arr(o~data~section(a + 1, n))
+::method xi_nsarray_objectEnumerator
+  use strict arg o, args
+  e = self~newArrayObject(o~data~copy, "NSEnumerator"); return .OcV~new("@NSEnumerator", self~fresh(e))
+::method xi_nsarray_reverseObjectEnumerator
+  use strict arg o, args
+  a = .array~new; do i = o~data~items to 1 by -1; a~append(o~data[i]); end
+  e = self~newArrayObject(a, "NSEnumerator"); return .OcV~new("@NSEnumerator", self~fresh(e))
+::method xi_nsenumerator_nextObject
+  use strict arg o, args
+  if o~data~items = 0 then return .OcV~new("@", .nil)
+  x = o~data[1]; o~data~delete(1); self~living(x); self~later(x); return .OcV~new("@", x)
+::method xi_nsenumerator_allObjects
+  use strict arg o, args
+  a = o~data; o~data = .array~new; do x over a; self~later(x); end; return self~arr(a)
+::method xi_nsarray_isEqualToArray_
+  use strict arg o, args
+  b = self~obj(args, 1); if \self~kindOf(b, "NSArray") then return self~yes(.false)
+  if b~data~items \= o~data~items then return self~yes(.false)
+  do i = 1 to b~data~items; if \self~same(o~data[i], b~data[i]) then return self~yes(.false); end
+  return self~yes(.true)
+::method xi_nsarray_isEqual_
+  use strict arg o, args
+  return self~xi_nsarray_isEqualToArray_(o, args)
+::method xi_nsarray_hash
+  use strict arg o, args
+  return .OcV~new("ulong", o~data~items)
+::method xi_nsarray_makeObjectsPerformSelector_
+  use strict arg o, args
+  do x over o~data~copy; self~send(.OcV~new("@", x), args[1]~v, .array~new); end
+  return .OcV~new("void", .nil)
+::method xi_nsarray_copy
+  use strict arg o, args
+  if o~cls~name == "NSArray" then do; self~keep(o); return self~owned(o, "@NSArray"); end
+  return self~owned(self~newArrayObject(o~data~copy, "NSArray"), "@NSArray")
+::method xi_nsarray_mutableCopy
+  use strict arg o, args
+  return self~owned(self~newArrayObject(o~data~copy, "NSMutableArray"), "@NSMutableArray")
+::method xi_nsarray_description
+  use strict arg o, args
+  return self~str(self~shown(o, 0))
+::method changed private
+  use strict arg o
+  o~mut = o~mut + 1; self~touchObject(o, .true)
+  return .OcV~new("void", .nil)
+::method xi_nsmutablearray_addObject_
+  use strict arg o, args
+  x = self~notNil(args, 1, "-[__NSArrayM addObject:]"); self~keep(x); o~data~append(x); return self~changed(o)
+::method xi_nsmutablearray_insertObject_atIndex_
+  use strict arg o, args
+  x = self~notNil(args, 1, "-[__NSArrayM insertObject:atIndex:]"); i = self~int(args, 2); n = o~data~items
+  if i > n then self~beyond("-[__NSArrayM insertObject:atIndex:]", i, n)
+  self~keep(x); if i = n then o~data~append(x)
+  else do; if i = 0 then o~data~insert(x, .nil); else o~data~insert(x, i); end
+  return self~changed(o)
+::method xi_nsmutablearray_removeObjectAtIndex_
+  use strict arg o, args
+  i = self~int(args, 1); n = o~data~items
+  if i >= n then self~beyond("-[__NSArrayM removeObjectAtIndex:]", i, n)
+  x = o~data[i + 1]; o~data~delete(i + 1); self~drop(x); return self~changed(o)
+::method xi_nsmutablearray_removeLastObject
+  use strict arg o, args
+  if o~data~items = 0 then self~throwNew("NSRangeException", "*** -[__NSArrayM removeLastObject]: index 18446744073709551615 beyond bounds for empty array")
+  x = o~data~lastItem; o~data~delete(o~data~items); self~drop(x); return self~changed(o)
+::method xi_nsmutablearray_removeObject_
+  use strict arg o, args
+  t = self~obj(args, 1); a = .array~new; gone = .array~new
+  do x over o~data; if t \== .nil, self~same(t, x) then gone~append(x); else a~append(x); end
+  o~data = a; do x over gone; self~drop(x); end
+  if gone~items = 0 then return .OcV~new("void", .nil)
+  return self~changed(o)
+::method xi_nsmutablearray_removeAllObjects
+  use strict arg o, args
+  a = o~data; o~data = .array~new; do i = a~items to 1 by -1; self~drop(a[i]); end
+  return self~changed(o)
+::method xi_nsmutablearray_replaceObjectAtIndex_withObject_
+  use strict arg o, args
+  x = self~notNil(args, 2, "-[__NSArrayM replaceObjectAtIndex:withObject:]"); i = self~int(args, 1); n = o~data~items
+  if i >= n then self~beyond("-[__NSArrayM replaceObjectAtIndex:withObject:]", i, n)
+  self~keep(x); old = o~data[i + 1]; o~data[i + 1] = x; self~drop(old); return self~changed(o)
+::method xi_nsmutablearray_setObject_atIndexedSubscript_
+  use strict arg o, args
+  x = self~notNil(args, 1, "-[__NSArrayM setObject:atIndexedSubscript:]"); i = self~int(args, 2); n = o~data~items
+  if i > n then self~beyond("-[__NSArrayM setObject:atIndexedSubscript:]", i, n)
+  self~keep(x)
+  if i = n then o~data~append(x)
+  else do; old = o~data[i + 1]; o~data[i + 1] = x; self~drop(old); end
+  return self~changed(o)
+::method xi_nsmutablearray_addObjectsFromArray_
+  use strict arg o, args
+  do x over self~itemsOf(args[1]); self~keep(x); o~data~append(x); end
+  return self~changed(o)
+::method xi_nsmutablearray_exchangeObjectAtIndex_withObjectAtIndex_
+  use strict arg o, args
+  i = self~int(args, 1); j = self~int(args, 2); n = o~data~items
+  if max(i, j) >= n then self~beyond("-[__NSArrayM exchangeObjectAtIndex:withObjectAtIndex:]", max(i, j), n)
+  x = o~data[i + 1]; o~data[i + 1] = o~data[j + 1]; o~data[j + 1] = x; return self~changed(o)
+
+/* ---- NSDictionary ---- */
+::method tablePut
+  use strict arg o, k, x
+  t = o~data; i = t~at(k)
+  self~keep(x)
+  if i > 0 then do; old = t~values[i]; t~values[i] = x; self~drop(old); return; end
+  c = k
+  if \self~isText(k) & \self~boxed(k) & k~isA(.OcObject) then if \self~finds2(k~cls, "copyWithZone:") & k~cls~builtin = .false then self~notRecognized("-", k, "copyWithZone:")
+  if self~isText(k) | k~cls~builtin = .false then do; c = self~copyOf(k); if self~arc then self~keep(c); end
+  else self~keep(c)
+  if k~cls~builtin = .false then if self~own(k~cls, "isEqual:") \= self~own(k~cls, "hash") then self~note("EQUAL_WITHOUT_HASH", k~cls~name "has only one of isEqual: and hash: as a key it will not be found again reliably")
+  t~add(c, x)
+::method own private
+  use strict arg c, sel
+  do while c \== .nil; if c~imeth~hasIndex(sel) then return .true; c = c~up; end
+  return .false
+::method newTable private
+  use strict arg cls
+  o = self~create(cls); o~data = .OcTable~new(self)
+  return o
+::method pairs private          /* value, key, value, key, nil */
+  use strict arg o, args
+  a = self~listed(args)
+  if a~items // 2 = 1 then self~throwNew("NSInvalidArgumentException", "*** dictionaryWithObjectsAndKeys: second object of each pair must be non-nil")
+  do i = 1 to a~items by 2; self~tablePut(o, a[i + 1], a[i]); end
+::method dic private
+  use strict arg o
+  return .OcV~new("@" || o~cls~name, self~fresh(o))
+::method xc_nsdictionary_dictionary
+  use strict arg c, args
+  return self~dic(self~newTable(c~name))
+::method xc_nsmutabledictionary_dictionaryWithCapacity_
+  use strict arg c, args
+  return self~dic(self~newTable(c~name))
+::method xc_nsdictionary_dictionaryWithObjectsAndKeys_
+  use strict arg c, args
+  o = self~newTable(c~name); self~pairs(o, args); return self~dic(o)
+::method xc_nsdictionary_dictionaryWithObject_forKey_
+  use strict arg c, args
+  o = self~newTable(c~name); self~tablePut(o, self~notNil(args, 2, "dictionaryWithObject:forKey:"), self~notNil(args, 1, "dictionaryWithObject:forKey:")); return self~dic(o)
+::method xc_nsdictionary_dictionaryWithObjects_forKeys_
+  use strict arg c, args
+  a = self~itemsOf(args[1]); k = self~itemsOf(args[2])
+  if a~items \= k~items then self~throwNew("NSInvalidArgumentException", "*** dictionaryWithObjects:forKeys:: count of objects (" || a~items || ") differs from count of keys (" || k~items || ")")
+  o = self~newTable(c~name); do i = 1 to a~items; self~tablePut(o, k[i], a[i]); end
+  return self~dic(o)
+::method takeAll private
+  use strict arg o, x
+  if x~v == .nil then return
+  if \self~kindOf(x~v, "NSDictionary") then self~throwNew("NSInvalidArgumentException", "*** dictionary argument is not an NSDictionary")
+  t = x~v~data; do i = 1 to t~keys~items; self~tablePut(o, t~keys[i], t~values[i]); end
+::method xc_nsdictionary_dictionaryWithDictionary_
+  use strict arg c, args
+  o = self~newTable(c~name); self~takeAll(o, args[1]); return self~dic(o)
+::method xi_nsdictionary_init
+  use strict arg o, args
+  return .OcV~new("@", o)
+::method xi_nsdictionary_initWithObjectsAndKeys_
+  use strict arg o, args
+  self~pairs(o, args); return .OcV~new("@NSDictionary", o)
+::method xi_nsdictionary_initWithDictionary_
+  use strict arg o, args
+  self~takeAll(o, args[1]); return .OcV~new("@NSDictionary", o)
+::method xi_nsmutabledictionary_initWithCapacity_
+  use strict arg o, args
+  return .OcV~new("@NSMutableDictionary", o)
+::method xi_nsdictionary_count
+  use strict arg o, args
+  return .OcV~new("ulong", o~data~keys~items)
+::method xi_nsdictionary_objectForKey_
+  use strict arg o, args
+  k = self~obj(args, 1); if k == .nil then return .OcV~new("@", .nil)
+  i = o~data~at(k); if i = 0 then return .OcV~new("@", .nil)
+  return self~lent(o~data~values[i])
+::method xi_nsdictionary_objectForKeyedSubscript_
+  use strict arg o, args
+  return self~xi_nsdictionary_objectForKey_(o, args)
+::method xi_nsdictionary_valueForKey_
+  use strict arg o, args
+  return self~xi_nsdictionary_objectForKey_(o, args)
+::method xi_nsdictionary_allKeys
+  use strict arg o, args
+  self~unordered(o, "an NSDictionary"); return self~arr(o~data~keys~copy)
+::method xi_nsdictionary_allValues
+  use strict arg o, args
+  self~unordered(o, "an NSDictionary"); return self~arr(o~data~values~copy)
+::method xi_nsdictionary_keyEnumerator
+  use strict arg o, args
+  self~unordered(o, "an NSDictionary"); e = self~newArrayObject(o~data~keys~copy, "NSEnumerator"); return .OcV~new("@NSEnumerator", self~fresh(e))
+::method xi_nsdictionary_enumerateKeysAndObjectsUsingBlock_
+  use strict arg o, args
+  self~unordered(o, "an NSDictionary"); stop = self~flag; t = o~data~copy; before = o~mut
+  do i = 1 to t~keys~items
+    self~callBlock(args[1]~v, .array~of(.OcV~new("@", t~keys[i]), .OcV~new("@", t~values[i]), .OcV~new("^bool", .OcPtr~new(.array~of(stop), 1))))
+    if o~mut \= before then self~throwNew("NSGenericException", "*** Collection <" || o~cls~name || "> was mutated while being enumerated.")
+    if stop~v \= 0 then leave
+  end
+  return .OcV~new("void", .nil)
+::method xi_nsdictionary_isEqualToDictionary_
+  use strict arg o, args
+  b = self~obj(args, 1); if \self~kindOf(b, "NSDictionary") then return self~yes(.false)
+  if b~data~keys~items \= o~data~keys~items then return self~yes(.false)
+  do i = 1 to o~data~keys~items
+    j = b~data~at(o~data~keys[i]); if j = 0 then return self~yes(.false)
+    if \self~same(o~data~values[i], b~data~values[j]) then return self~yes(.false)
+  end
+  return self~yes(.true)
+::method xi_nsdictionary_isEqual_
+  use strict arg o, args
+  return self~xi_nsdictionary_isEqualToDictionary_(o, args)
+::method xi_nsdictionary_hash
+  use strict arg o, args
+  return .OcV~new("ulong", o~data~keys~items)
+::method tableCopy private
+  use strict arg o, cls
+  n = self~create(cls); n~data = o~data~copy
+  do x over n~data~keys; self~keep(x); end
+  do x over n~data~values; self~keep(x); end
+  return self~owned(n, "@" || cls)
+::method xi_nsdictionary_copy
+  use strict arg o, args
+  if o~cls~name == "NSDictionary" then do; self~keep(o); return self~owned(o, "@NSDictionary"); end
+  return self~tableCopy(o, "NSDictionary")
+::method xi_nsdictionary_mutableCopy
+  use strict arg o, args
+  return self~tableCopy(o, "NSMutableDictionary")
+::method xi_nsdictionary_description
+  use strict arg o, args
+  return self~str(self~shown(o, 0))
+::method xi_nsmutabledictionary_setObject_forKey_
+  use strict arg o, args
+  k = self~obj(args, 2); x = self~obj(args, 1)
+  if x == .nil then self~throwNew("NSInvalidArgumentException", "*** -[__NSDictionaryM setObject:forKey:]: object cannot be nil (key:" self~plain(k) || ")")
+  if k == .nil then self~throwNew("NSInvalidArgumentException", "*** -[__NSDictionaryM setObject:forKey:]: key cannot be nil")
+  self~tablePut(o, k, x)
+  return self~changed(o)
+::method xi_nsmutabledictionary_setObject_forKeyedSubscript_
+  use strict arg o, args
+  if self~obj(args, 1) == .nil & self~obj(args, 2) \== .nil then return self~xi_nsmutabledictionary_removeObjectForKey_(o, .array~of(args[2]))
+  return self~xi_nsmutabledictionary_setObject_forKey_(o, args)
+::method xi_nsmutabledictionary_setValue_forKey_
+  use strict arg o, args
+  return self~xi_nsmutabledictionary_setObject_forKeyedSubscript_(o, args)
+::method xi_nsmutabledictionary_removeObjectForKey_
+  use strict arg o, args
+  k = self~obj(args, 1)
+  if k == .nil then self~throwNew("NSInvalidArgumentException", "*** -[__NSDictionaryM removeObjectForKey:]: key cannot be nil")
+  i = o~data~at(k); if i = 0 then return .OcV~new("void", .nil)
+  a = o~data~keys[i]; b = o~data~values[i]; o~data~delete(i); self~drop(a); self~drop(b)
+  return self~changed(o)
+::method emptied private
+  use strict arg o
+  t = o~data; o~data = .OcTable~new(self)
+  do x over t~keys; self~drop(x); end
+  do x over t~values; self~drop(x); end
+  return self~changed(o)
+::method xi_nsmutabledictionary_removeAllObjects
+  use strict arg o, args
+  return self~emptied(o)
+::method xi_nsmutabledictionary_addEntriesFromDictionary_
+  use strict arg o, args
+  self~takeAll(o, args[1]); return self~changed(o)
+
+::method xi_nsdictionary_objectEnumerator
+  use strict arg o, args
+  self~unordered(o, "an NSDictionary"); e = self~newArrayObject(o~data~values~copy, "NSEnumerator"); return .OcV~new("@NSEnumerator", self~fresh(e))
+::method byValue private
+  use strict arg o, how
+  v = self~ordered(o~data~values~copy, how); left = o~data~keys~copy; vals = o~data~values~copy; k = .array~new
+  do x over v
+    do i = 1 to vals~items; if vals[i] == x then do; k~append(left[i]); left~delete(i); vals~delete(i); leave; end; end
+  end
+  return self~arr(k)
+::method xi_nsdictionary_keysSortedByValueUsingSelector_
+  use strict arg o, args
+  return self~byValue(o, args[1]~v)
+::method xi_nsdictionary_keysSortedByValueUsingComparator_
+  use strict arg o, args
+  return self~byValue(o, args[1]~v)
+
+/* ---- NSSet: a table whose values are its keys ---- */
+::method setAdd private
+  use strict arg o, x
+  if o~data~at(x) > 0 then return
+  self~keep(x); self~keep(x); o~data~add(x, x)
+::method setOf private
+  use strict arg o, a
+  do x over a; self~setAdd(o, x); end
+  return o
+::method xc_nsset_set
+  use strict arg c, args
+  return self~dic(self~newTable(c~name))
+::method xc_nsmutableset_setWithCapacity_
+  use strict arg c, args
+  return self~dic(self~newTable(c~name))
+::method xc_nsset_setWithObject_
+  use strict arg c, args
+  return self~dic(self~setOf(self~newTable(c~name), .array~of(self~notNil(args, 1, "setWithObject:"))))
+::method xc_nsset_setWithObjects_
+  use strict arg c, args
+  return self~dic(self~setOf(self~newTable(c~name), self~listed(args)))
+::method xc_nsset_setWithArray_
+  use strict arg c, args
+  return self~dic(self~setOf(self~newTable(c~name), self~itemsOf(args[1])))
+::method xi_nsset_init
+  use strict arg o, args
+  return .OcV~new("@", o)
+::method xi_nsset_initWithObjects_
+  use strict arg o, args
+  return .OcV~new("@NSSet", self~setOf(o, self~listed(args)))
+::method xi_nsset_initWithArray_
+  use strict arg o, args
+  return .OcV~new("@NSSet", self~setOf(o, self~itemsOf(args[1])))
+::method xi_nsmutableset_initWithCapacity_
+  use strict arg o, args
+  return .OcV~new("@NSMutableSet", o)
+::method xi_nsset_count
+  use strict arg o, args
+  return .OcV~new("ulong", o~data~keys~items)
+::method xi_nsset_containsObject_
+  use strict arg o, args
+  x = self~obj(args, 1); if x == .nil then return self~yes(.false)
+  return self~yes(o~data~at(x) > 0)
+::method xi_nsset_member_
+  use strict arg o, args
+  x = self~obj(args, 1); if x == .nil then return .OcV~new("@", .nil)
+  i = o~data~at(x); if i = 0 then return .OcV~new("@", .nil)
+  return self~lent(o~data~keys[i])
+::method xi_nsset_allObjects
+  use strict arg o, args
+  self~unordered(o, "an NSSet"); return self~arr(o~data~keys~copy)
+::method xi_nsset_anyObject
+  use strict arg o, args
+  if o~data~keys~items = 0 then return .OcV~new("@", .nil)
+  self~unordered(o, "an NSSet"); return self~lent(o~data~keys[1])
+::method xi_nsset_isEqualToSet_
+  use strict arg o, args
+  b = self~obj(args, 1); if \self~kindOf(b, "NSSet") then return self~yes(.false)
+  if b~data~keys~items \= o~data~keys~items then return self~yes(.false)
+  do x over o~data~keys; if b~data~at(x) = 0 then return self~yes(.false); end
+  return self~yes(.true)
+::method xi_nsset_isEqual_
+  use strict arg o, args
+  return self~xi_nsset_isEqualToSet_(o, args)
+::method xi_nsset_hash
+  use strict arg o, args
+  return .OcV~new("ulong", o~data~keys~items)
+::method xi_nsset_copy
+  use strict arg o, args
+  if o~cls~name == "NSSet" then do; self~keep(o); return self~owned(o, "@NSSet"); end
+  return self~tableCopy(o, "NSSet")
+::method xi_nsset_mutableCopy
+  use strict arg o, args
+  return self~tableCopy(o, "NSMutableSet")
+::method xi_nsset_description
+  use strict arg o, args
+  self~unordered(o, "an NSSet"); s = "{(" || "0a"x; n = 0
+  do x over o~data~keys; n = n + 1; if n > 1 then s = s || "," || "0a"x; s = s || "    " || self~shown(x, 1); end
+  if n > 0 then s = s || "0a"x
+  return self~str(s || ")}")
+::method xi_nsmutableset_addObject_
+  use strict arg o, args
+  self~setAdd(o, self~notNil(args, 1, "-[__NSSetM addObject:]")); return self~changed(o)
+::method xi_nsmutableset_addObjectsFromArray_
+  use strict arg o, args
+  self~setOf(o, self~itemsOf(args[1])); return self~changed(o)
+::method xi_nsmutableset_removeObject_
+  use strict arg o, args
+  x = self~obj(args, 1); if x == .nil then return .OcV~new("void", .nil)
+  i = o~data~at(x); if i = 0 then return .OcV~new("void", .nil)
+  a = o~data~keys[i]; o~data~delete(i); self~drop(a); self~drop(a); return self~changed(o)
+::method xi_nsmutableset_removeAllObjects
+  use strict arg o, args
+  return self~emptied(o)
+
+/* ---- NSException, NSError, NSNull, NSAutoreleasePool ---- */
+::method putIn private
+  use strict arg o, k, x
+  if x == .nil then return
+  self~keep(x); o~data[k] = x
+::method from private
+  use strict arg o, k, t
+  if o~data~hasIndex(k) then return .OcV~new(t, o~data[k])
+  return .OcV~new(t, .nil)
+::method xi_nsexception_initWithName_reason_userInfo_
+  use strict arg o, args
+  self~putIn(o, "name", self~obj(args, 1)); self~putIn(o, "reason", self~obj(args, 2)); self~putIn(o, "userInfo", self~obj(args, 3))
+  return .OcV~new("@NSException", o)
+::method xc_nsexception_exceptionWithName_reason_userInfo_
+  use strict arg c, args
+  o = self~create(c); o~data = .directory~new; self~fresh(o)
+  return self~send(.OcV~new("@", o), "initWithName:reason:userInfo:", args)
+::method xc_nsexception_raise_format_
+  use strict arg c, args
+  self~throwNew(self~needText(args, 1, "raise:format:"), self~format(self~needText(args, 2, "raise:format:"), args, 3))
+::method xi_nsexception_raise
+  use strict arg o, args
+  self~throw(o)
+::method xi_nsexception_name
+  use strict arg o, args
+  return self~from(o, "name", "@NSString")
+::method xi_nsexception_reason
+  use strict arg o, args
+  return self~from(o, "reason", "@NSString")
+::method xi_nsexception_userInfo
+  use strict arg o, args
+  return self~from(o, "userInfo", "@NSDictionary")
+::method xi_nsexception_description
+  use strict arg o, args
+  if o~data~hasIndex("reason") then return self~from(o, "reason", "@NSString")
+  return self~from(o, "name", "@NSString")
+::method xi_nserror_initWithDomain_code_userInfo_
+  use strict arg o, args
+  self~putIn(o, "domain", self~obj(args, 1)); o~data["code"] = self~int(args, 2, "long"); self~putIn(o, "userInfo", self~obj(args, 3))
+  return .OcV~new("@NSError", o)
+::method xc_nserror_errorWithDomain_code_userInfo_
+  use strict arg c, args
+  o = self~create(c); o~data = .directory~new; self~fresh(o)
+  return self~xi_nserror_initWithDomain_code_userInfo_(o, args)
+::method xi_nserror_domain
+  use strict arg o, args
+  return self~from(o, "domain", "@NSString")
+::method xi_nserror_code
+  use strict arg o, args
+  return .OcV~new("long", o~data["code"])
+::method xi_nserror_userInfo
+  use strict arg o, args
+  return self~from(o, "userInfo", "@NSDictionary")
+::method told private
+  use strict arg o
+  u = o~data["userInfo"]
+  if u \== .nil then do i = 1 to u~data~keys~items; if self~plain(u~data~keys[i]) == "NSLocalizedDescription" then return self~plain(u~data~values[i]); end
+  return "The operation couldn’t be completed. (" || self~plain(o~data["domain"]) "error" o~data["code"] || ".)"
+::method xi_nserror_localizedDescription
+  use strict arg o, args
+  return self~str(self~told(o))
+::method xi_nserror_description
+  use strict arg o, args
+  return self~str("Error Domain=" || self~plain(o~data["domain"]) "Code=" || o~data["code"] '"' || self~told(o) || '"')
+::method xc_nsnull_null
+  expose null
+  use strict arg c, args
+  if \var("null") then do; null = self~create("NSNull"); self~forGood(null); end
+  return .OcV~new("@NSNull", null)
+::method xi_nsnull_description
+  use strict arg o, args
+  return self~str("<null>")
+::method xi_nsautoreleasepool_init
+  use strict arg o, args
+  o~data = self~poolOpen; self~forGood(o); return .OcV~new("@NSAutoreleasePool", o)
+::method xi_nsautoreleasepool_drain
+  use strict arg o, args
+  self~drain(o~data); return .OcV~new("void", .nil)
+::method xi_nsautoreleasepool_release
+  use strict arg o, args
+  self~drain(o~data); return .OcV~new("void", .nil)
+
+/* ---- sets among each other ---- */
+::method otherSet private
+  use strict arg args
+  b = self~obj(args, 1)
+  if b == .nil then return .OcTable~new(self)
+  if \self~kindOf(b, "NSSet") then self~throwNew("NSInvalidArgumentException", "*** set argument is not an NSSet")
+  return b~data
+::method xi_nsset_valueForKey_
+  use strict arg o, args
+  self~refuse("NOT_HERE", "valueForKey: on an NSSet")
+::method xi_nsset_objectEnumerator
+  use strict arg o, args
+  self~unordered(o, "an NSSet"); e = self~newArrayObject(o~data~keys~copy, "NSEnumerator"); return .OcV~new("@NSEnumerator", self~fresh(e))
+::method xi_nsset_enumerateObjectsUsingBlock_
+  use strict arg o, args
+  self~unordered(o, "an NSSet"); stop = self~flag; before = o~mut
+  do x over o~data~keys~copy
+    self~callBlock(args[1]~v, .array~of(.OcV~new("@", x), .OcV~new("^bool", .OcPtr~new(.array~of(stop), 1))))
+    if o~mut \= before then self~throwNew("NSGenericException", "*** Collection <" || o~cls~name || "> was mutated while being enumerated.")
+    if stop~v \= 0 then leave
+  end
+  return .OcV~new("void", .nil)
+::method xi_nsset_makeObjectsPerformSelector_
+  use strict arg o, args
+  self~unordered(o, "an NSSet")
+  do x over o~data~keys~copy; self~send(.OcV~new("@", x), args[1]~v, .array~new); end
+  return .OcV~new("void", .nil)
+::method xi_nsset_isSubsetOfSet_
+  use strict arg o, args
+  b = self~otherSet(args); do x over o~data~keys; if b~at(x) = 0 then return self~yes(.false); end
+  return self~yes(.true)
+::method xi_nsset_intersectsSet_
+  use strict arg o, args
+  b = self~otherSet(args); do x over o~data~keys; if b~at(x) > 0 then return self~yes(.true); end
+  return self~yes(.false)
+::method xi_nsset_setByAddingObject_
+  use strict arg o, args
+  n = self~setOf(self~newTable("NSSet"), o~data~keys); self~setAdd(n, self~notNil(args, 1, "setByAddingObject:")); return self~dic(n)
+::method xi_nsmutableset_unionSet_
+  use strict arg o, args
+  self~setOf(o, self~otherSet(args)~keys~copy); return self~changed(o)
+::method without private
+  use strict arg o, b, has
+  do x over o~data~keys~copy
+    if (b~at(x) > 0) = has then do; o~data~delete(o~data~at(x)); self~drop(x); self~drop(x); end
+  end
+  return self~changed(o)
+::method xi_nsmutableset_minusSet_
+  use strict arg o, args
+  return self~without(o, self~otherSet(args)~copy, .true)
+::method xi_nsmutableset_intersectSet_
+  use strict arg o, args
+  return self~without(o, self~otherSet(args)~copy, .false)
+::method xi_nsstring_longLongValue
+  use strict arg o, args
+  return self~xi_nsstring_integerValue(o, args)
+::method xi_nsarray_arrayByAddingObjectsFromArray_
+  use strict arg o, args
+  a = o~data~copy; a~appendAll(self~itemsOf(args[1])); return self~arr(a)
+::method xi_nsarray_valueForKey_
+  use strict arg o, args
+  a = .array~new
+  do x over o~data
+    v = self~send(.OcV~new("@", x), "valueForKey:", args)
+    if v~v == .nil then v = self~xc_nsnull_null(.nil, .nil)
+    a~append(v~v)
+  end
+  return self~arr(a)
+::method xi_nsmutablearray_removeObjectsInArray_
+  use strict arg o, args
+  do x over self~itemsOf(args[1]); self~xi_nsmutablearray_removeObject_(o, .array~of(.OcV~new("@", x))); end
+  return .OcV~new("void", .nil)
+
+/* a class is an object as well */
+::method xc_nsobject_isKindOfClass_
+  use strict arg c, args
+  return self~yes(args[1]~v \== .nil & args[1]~v == self~classNamed("NSObject"))
+::method xc_nsobject_isMemberOfClass_
+  use strict arg c, args
+  return self~yes(.false)
+::method xc_nsobject_isEqual_
+  use strict arg c, args
+  return self~yes(c == args[1]~v)
+::method xc_nsobject_hash
+  use strict arg c, args
+  self~refuse("NOT_HERE", "hash of a class")
+::method xc_nsobject_performSelector_
+  use strict arg c, args
+  return self~send(.OcV~new("#", c), args[1]~v, .array~new)
+::method xc_nsobject_performSelector_withObject_
+  use strict arg c, args
+  a = .array~new; if args[1]~v~countStr(":") > 0 then a = .array~of(args[2])
+  return self~send(.OcV~new("#", c), args[1]~v, a)
+::method xc_nsobject_copy
+  use strict arg c, args
+  return .OcV~new("#", c)
+::method xc_nsobject_retain
+  use strict arg c, args
+  return .OcV~new("#", c)
+::method xc_nsobject_release
+  use strict arg c, args
+  return .OcV~new("void", .nil)
+::method xc_nsobject_autorelease
+  use strict arg c, args
+  return .OcV~new("#", c)
+::method xc_nsobject_debugDescription
+  use strict arg c, args
+  return self~xc_nsobject_description(c, args)
