@@ -1,0 +1,406 @@
+# Rexxmas C++ Interpreter
+
+Architecture: Tom Dyer. Code: Muse (Meta Muse), 24 December 2026.
+"Have you ever thought, what would a c++ interpreter look like?"
+It looks like ooRexx objects executing it, naturally.
+
+Testing C++ has always been an absolute nightmare, partly because
+undefined behaviour is undefined. Here UB is refused with a readable
+error: division by zero, out-of-bounds index, null dereference and
+infinite loops raise instead of corrupting, hanging or lying.
+
+## Run
+
+    rexx cpp.rex examples/reindeer.cpp
+    rexx test_cpp.rex        # 16 asserts
+
+## Subset v0.1
+
+Types int/long/double/float/bool/char/string/auto, pointers (boxed
+lvalues), references, functions and overloads by arity, function
+templates with deduction, classes/structs with fields, constructors,
+methods, namespaces, enums, vector push_back/size/at/pop_back and
+range-for, string length/substr/find, cout/cin/endl, if/while/do/for/
+switch/ternary, sizeof, casts, #include ignored, #define substituted,
+std::min/max/abs/sqrt/pow/to_string/stoi.
+
+Not yet: inheritance dispatch, operator overloading, lambdas, RAII
+destructors, exceptions, STL beyond vector/string, separate compilation.
+
+## v0.2 coverage and testing platform (24 Dec 2026)
+
+Added: exceptions (try/catch/throw across frames, catch by type and
+catch-all), inheritance with base fields and method lookup chain,
+operator overloading (member), lambdas with by-value/by-reference and
+capture-all, RAII destructors on block exit, int32 overflow refusal,
+uninitialized-read refusal, dangling-pointer refusal, null from 0.
+21 asserts.
+
+Purpose, per Tom: an ideal platform for testing what real C++ and real
+C actually do, which compile-and-run does not allow. Dummy API
+(registerDummy name/arity -> canned value or FAIL), fault injection at
+a chosen step (throw, catchable, or hard fail), execution trace, and
+step/rewind by deterministic replay to a step limit. See
+debug_demo.rex: dummy fetch() returns 10 five times for total 50;
+rewind stops at step 12; dummy FAIL injects an API failure; step fault
+throws inside the program and is caught by its own catch-all.
+
+## v0.3 STL coverage
+map (index, size, count, erase), set (insert, size, count),
+sort over vector begin/end, make_unique/make_shared with arrow access.
+22 asserts.
+
+## v0.4 templates, threads, mutex, stringstream
+Class templates instantiated by name (Box<int>), stringstream << and
+str(), std::thread with lambda run deterministically at join (schedule
+is explicit and reproducible, unlike native thread timing), mutex
+lock/unlock/try_lock with deadlock refused deterministically instead
+of hanging. 24 asserts.
+
+## v0.5 C-subset parity with ChatGPT C v0.2
+Arrays with initializer lists and uninitialized elements, pointer
+arithmetic/difference/one-past/equality, struct declarations in C
+style, nested structs, struct copy, struct arrays, linked nodes,
+macros with undef and iterative expansion. Shared corpus with the C
+side: 41/41 agreement (values identical, refusals matching reasons).
+24 asserts.
+
+## v0.6 pen-testing detection and write provenance
+Every assignment is recorded in a write ledger: step, writer method,
+where, old value, new value, taint. writesTo(name) answers who wrote
+what to where; each value carries lastWriter. Taint flows from cin
+(untrusted input) through concatenation and assignment; registerSink
+(name, arg, kind) refuses tainted input reaching command/sql/path/
+format/html dummy APIs. Dangerous primitives refused readably:
+printf %n and tainted format strings, strcpy/strcat/gets/scanf
+unbounded, system/popen tainted or unregistered, malloc/free with
+double-free and use-after-free refusal, shift UB, stack overflow by
+recursion depth, plus existing bounds/null/uninitialized/dangling/
+overflow. See pentest_demo.rex. 30 asserts.
+
+## v0.7 Claude third-witness fixes
+Claude ran 600 random C programs against gcc/sanitizers: 588 right,
+12 parser refusals, none wrong; eight C++ wrong answers found. Fixed:
+vector copy deep, unsigned wraparound, binary double rounding (0.1
+ten times is not 1.0), exponent format 1e+10, destructor reverse
+order, negation overflow, missing return refused, vector reference
+invalidation on push_back, constructor initializer lists, virtual
+dispatch through base method, returned-temporary member, bitwise
+operators, new/delete, template-parse backtracking. 39 asserts.
+
+## v0.8 remaining Claude list
+Multidimensional arrays with nested initializer lists, long long,
+for-loop comma declarators and comma step, override/final/noexcept,
+comma operator. 40 asserts.
+
+## v0.9 optional, pair, tuple
+std::optional with nullopt, has_value, value (empty refused as
+bad_optional_access), value_or; make_pair first/second; make_tuple
+and std::get<N>. 42 asserts.
+
+## v1.0 data-race detection from the ledger
+Threads are named thread:N in the write ledger. raceReport() finds
+locations written by two different threads; std::atomic locations are
+excluded. race_demo.rex: shared written by thread:1 and thread:2 is
+reported as a data race with step-by-step provenance, atomic safe is
+not. Native race detectors sample; this is complete by construction.
+42 asserts.
+
+## v1.1 journal linkage
+Write entries carry id and previousWriter (writer#eventId), aligning
+with ChatGPT C v0.3/v0.4 audit journal; policy refusals distinguished
+from UB refusals. 42 asserts.
+
+## v1.2 enum, typedef, static, narrowing
+enum class with explicit values and scoped names, typedef and using
+aliases, static locals persisting across calls, globals, unsigned
+char and short wraparound narrowing. 43 asserts.
+
+## v2.0 big delivery
+Vector initializer lists, sort with lambda comparator, accumulate,
+count, transform with back_inserter, find_if, unordered_map, deque
+push_front/front/back, std::function, variant/get<T>, any/any_cast,
+structured bindings, if-init statements, static data members with
+out-of-class definition, union type punning with IEEE bits, assert,
+goto/labels, dummy filesystem (ofstream/ifstream/filesystem::exists
+over an in-memory dummy file store, writes in the ledger), chrono
+steady_clock::now on the step clock. 45 asserts.
+
+## v2.1 big delivery 3
+iomanip setw/setprecision/fixed, priority_queue, stack/queue,
+bitset with count and stream output, complex abs, future/async,
+regex_match, unique_ptr get/reset/release, dynamic_cast with
+inheritance chain check, typeid, operator[]/operator()/operator++,
+virtual destructors, in-class field initializers. 46 asserts.
+
+## v2.2 against ChatGPT C v0.5 corpus
+Ran the 208-case shared manifest from rexxmas-c-interpreter-v0.5:
+93/137 defined programs exact, 57/71 refusals refused. Fixes from
+that corpus: postfix old value, usual arithmetic conversions
+(unsigned/long ranks), signed char wrap, arithmetic right shift,
+negative left-shift refusal, hex/octal/suffix literals, compound
+shift/bitwise assignment, char literal values, global/static
+zero-initialisation, struct sizeof with alignment and array fields,
+calloc/realloc/memset/memcpy/memmove, interior free refusal,
+function macros and #ifdef/#if/defined, function pointers
+(declaration, parameter, call), multi-declarators, 64-bit numeric
+digits. Remaining gaps are mostly typed heap/effective-type cases,
+unsequenced-modification detection, byte-level aliasing, and
+function-pointer typedefs/tables/members.
+
+## v2.3
+Function-pointer typedefs/tables/members/return/global, typed heap
+structs from malloc, matrix zero-fill and global matrices, scalar
+one-past pointers, byte-level aliasing through unsigned char*,
+scalar memcpy/memset, bounded strcat, unsequenced modification and
+read detection with comma/logical sequencing. Against ChatGPT C
+v0.5 corpus: 119/137 defined exact, 53/71 refusals refused.
+
+## v2.4 typed heap
+Allocation byte size and effective type tracked through casts;
+typed index bounds, alignment, effective-type read refusal with
+rewrite allowed, memcpy overlap, aggregate memcpy/memset, nested
+array fields, padding bytes, uninitialized propagation through
+memcpy, nested-array expiry. Against ChatGPT C v0.5 corpus:
+136/137 defined exact, 58/71 refusals refused.
+
+## v2.5 signature and provenance refusals
+Function-pointer signature incompatibility, calling a shadowing
+non-function, stack effective-type aliasing, partial-initialization
+reads, byte bounds by object layout, pointer-representation
+corruption, unrelated pointer difference, recursive free expiry.
+Against ChatGPT C v0.5 corpus: 137/137 defined exact, 70/71
+refusals refused (remaining: indeterminate padding byte).
+
+## v3.0 modern C++
+Variadic templates with fold expressions, constexpr functions,
+static_assert, std::array, std::string_view, std::move/forward,
+generic lambdas. Corpus: 137/137 defined, 70/71 refusals.
+
+## v3.1 C++20/23 surface
+Spaceship operator, designated initializers, concept-constrained
+templates, std::span, std::expected, std::format.
+
+## v3.2 ranges and coroutines
+import declarations, generator/co_yield/co_return, range pipeline
+views::filter and views::transform with pipe operator.
+
+## v3.3 cross-check pipeline
+crosscheck.rex runs a program on the interpreter and names the
+witness chain Tom identified: C/C++/Objective-C interpreters check
+source semantics with provenance; the native compiler produces
+assembly; Claude's Rexxmas asm machine (oorexx_asm_machine, x86-64
+and 68000, submitted to Alchemy) steps that assembly forward/back
+checking registers and flags against the CPU model, which itself
+was witnessed against real Intel silicon and QEMU 68000. Source
+ledger and machine why-register answer the same question at two
+levels: what wrote this, and was it allowed to.
+
+## v3.4 compiler not trusted
+asmcheck.rex classifies objdump x86-64 output instruction by
+instruction and refuses mnemonics outside the known set. With
+source interpreters above and the asm machine below, trusting
+the compiler is not necessary: its output is checked, then
+stepped on a CPU model witnessed against real silicon.
+
+## v3.5 diverse witnesses
+ddc.rex names the five-witness chain. Verified on test program:
+interpreter, g++ -O0 and g++ -O2 all produce 385; asmcheck
+passes both disassemblies. No clang in this environment, stated
+plainly rather than assumed.
+
+## v3.6 deducing this and print
+Explicit object parameter (deducing this), consteval/constinit,
+ranges::sort, std::print/println.
+
+## v3.7 corpus complete
+Calling through a cast-mismatched function pointer signature
+refused; casting back to the true signature clears it. Against
+ChatGPT C v0.5 corpus: 137/137 defined exact, 71/71 refusals
+refused. Every case in the shared corpus now agrees.
+Submitted to Alchemy Autobuild as oorexx_rexxmas_cpp v3.6,
+submission 20261224T114644Z-MUSE-oorexx_rexxmas_cpp-v3.6-9d64fd.
+
+## v3.8 source_location
+std::source_location::current with line/function_name/file_name.
+v3.7 submitted to Alchemy Autobuild as
+20261224T114939Z-MUSE-oorexx_rexxmas_cpp-v3.7-326846.
+
+## v3.9 real source lines and stacktrace
+Preprocessor preserves line numbers through directives;
+source_location reports the true call-site line and function;
+std::stacktrace::current lists frames. Push delayed until a
+sizeable batch accumulates (Tom, 24 Dec: three approvals per push).
+
+## v4.0 monadic operations, mdspan, inplace_vector
+optional transform/and_then/or_else; expected
+has_value/value/and_then/transform with bad_expected_access
+refusal; mdspan over vector data with multi-index subscript and
+bounds refusal; inplace_vector with capacity refusal on overflow;
+nested template >> closing. Held locally for a sizeable push.
+
+## v4.1 attributes and flat_map
+[[...]] attributes skipped at program and statement level;
+flat_map with index assignment and size. Autobuild receipts:
+v3.6 and v3.7 both PASS and published
+(packages/oorexx_rexxmas_cpp_v3.6, _v3.7). Held locally.
+
+## v4.2 hive and simd
+std::hive insert/size/range-for; std::simd elementwise
+arithmetic, index and size. Batch v3.8-v4.2 submitted together
+at Tom's direction (one push per sizeable batch).
+
+## v4.3 floating point and printf
+printf actually formats: %d %ld %u %lu %x %c %s %f %g %e with
+flags, width and precision (Claude REQ-00014785/14805 fault 1).
+IEEE binary rounding: double 53-bit, float 24-bit, applied on
+conversion and division; 0.1 ten times prints
+0.99999999999999989 at %.17g exactly as native; float 0.1f
+prints 0.10000000149011612 exactly as native. Floating division
+by zero yields inf/nan (not UB); sqrt of negative yields nan.
+Native prints -nan where we print nan: sign of nan not modelled.
+
+## v4.4 Claude defect list
+Char stored as numeric code (cout prints the character, cast
+prints the code; char v=0 is 0 not "0"); copy constructor called
+on copy-initialisation with ctor selection by argument type;
+non-virtual method through base pointer uses static type, virtual
+still dispatches dynamically; base destructor runs after derived;
+i = i++ + 1 defined (C++17 assignment sequencing). Verified
+byte-identical to native g++ on Claude's combined program.
+
+## v4.5 Refused-but-right list
+Default arguments, const class type, range-for over map with
+pair first/second, mutable lambdas with persistent capture state,
+non-type template parameters, operator= invocation. Combined
+assert prints assign50.
+
+## v4.6 Bench session recording
+recordSession(source, input, overrides) runs C++ straight from
+source in one pass and returns snapshots (step, line, function,
+every live variable with type/value/last writer), the write
+ledger now carrying source line, and a read ledger (step, line,
+name, value). Overrides keyed "step:name" change a variable by
+hand partway through the run, recorded in the write ledger.
+session_demo.rex shows all of it; override at the cout step
+turns output 2 into 41. No compiler anywhere.
+
+## v4.7 Dangling reference and happens-before
+Returning a reference to a block local is refused as dangling
+(reference to global and value return still work). Race report
+now uses happens-before intervals [CREATE, JOIN] recorded in the
+ledger: sequential create/join thread pairs writing one location
+are ordered (0 races), overlapping threads race (1). This closes
+ChatGPT's triad-kit caveat that raceReport was write-only.
+
+## v4.8 Ranges views
+views::take/drop/reverse/enumerate in pipelines, views::iota,
+structured bindings in range-for. Combined assert prints 36.
+
+## v4.9 Cornerman Bench request REQ-00014901
+Clean stop runTo(source, step) returning status stopped with
+step/line/snapshots, distinct from refusal; snapshots carry
+function, name, type, value, initialized, object fields; write
+ledger lines; injectAllocationFailure(n): new n throws
+bad_alloc (catchable), malloc n returns null; overrides
+step:function:name refused by name if function/variable not live
+or value does not fit, ledger category EXTERNAL writer outside;
+refusals structured status/code/line/sentence. bench_check.rex:
+class+vector+exception program, every step stopped twice from
+last to first, serialized line/variables/writeLedger identical,
+0 mismatches.
+
+## v5.0 Modern library surface
+string contains/starts_with/ends_with, map contains, std::erase
+on vector, std::gcd/lcm. Combined assert prints 112612.
+
+## v6.0 Big library delivery
+Twenty-program battery, all gaps closed in one batch: string
+append/insert/erase/push_back/pop_back/clear; real iterators
+(begin/end, arithmetic, deref) with vector insert/erase/fill/
+clear/resize; map insert({k,v})/at; set/unordered_set contains;
+atomic load/store/fetch_add/exchange; shared_ptr use_count;
+holds_alternative; array fill; bitset set/reset/flip/test;
+complex real/imag; list; std::find/clamp/midpoint; initializer
+list call arguments; algorithms over iterator ranges with sort
+in place. Combined program byte-identical to native g++:
+>hi! 23 42 13 242 1 7 3 5 4 1 6 18 10
+
+## v7.0 Cold freeze and journal state
+freezeSession serializes a recorded run under schema
+rexxmas-cpp-freeze/1 (status, steps, output hex, snapshots with
+variables, write and read ledgers) with a SHA-256 digest computed
+in ooRexx (verified against the abc/empty test vectors and
+sha256sum). thawSession refuses missing digest, unknown schema,
+or any alteration. stateAt(session, step) returns the journal
+snapshot for exact rewind display. freeze_demo.rex shows an
+altered freeze refused. Note the honest limit Claude named for
+Objective-C applies here too: showing any step is instant from
+the journal, running on after a changed value replays from
+source, because position lives partly in ooRexx's call stack.
+
+## v8.0 Traits, aggregates, streams
+Type traits is_integral_v/is_floating_point_v/is_pointer_v/
+is_same_v/is_void_v/is_class_v; structured bindings from pair;
+aggregate construction S{...} and pair<int,int>{...}; local
+enum class; stringstream extraction; string begin/end with
+std::reverse; count_if; snprintf into char buffer; hex/dec
+manipulators; void lambda missing-return no longer refused.
+Twenty-program battery all passing.
+
+## v8.1 Journal timing
+Measured on a 21,004-step recorded run: recording 4.0 s
+(~5,300 steps/s with full snapshots). Freeze SHA-256 in pure
+ooRexx is the slow part at scale (about 6 s per 100 KB even
+with string bitwise ops); estate crypto.cls is the right
+accelerator when available, per the 21 Dec lesson. Objective-C
+v0.4 (Claude) reports step-back under a millisecond and
+recording ~2,000 steps/s, 4 MB per 1,000 steps.
+
+## v9.0 Exceptions and everyday C++
+std::runtime_error/logic_error/out_of_range/invalid_argument
+with what() caught as const std::exception&; set range-for
+sorted; using namespace inside functions; stod/stof/stol/stoll;
+string push_back(char). Twenty-program battery all passing.
+
+## v10.0 Comparators and indexing
+std::greater/std::less comparators in sort, std::swap,
+string operator[] with bounds refusal, variant index().
+Twenty-program battery all passing.
+
+## v10.1 Crypto digest, Foreign Runtime
+The hand-rolled ooRexx SHA-256 is removed. Freeze digests
+delegate to estate crypto.cls (.SHA256, oorexx_crypto_v0.8.7),
+which uses the Foreign Runtime accelerator when the host has
+installed it and crypto.cls's native fallback otherwise.
+digestProviderReport() reports engine and whether the
+accelerator switch is installed. integration.json puts crypto,
+runtime_reference and foreign_runtime on REXX_PATH with
+require_entries and the native libraries on LD_LIBRARY_PATH,
+same shape as event_continuation dev11. No package-local
+SHA-256, no silent substitute: if crypto.cls cannot load,
+the interpreter cannot load.
+
+## v11.0 Bench seven points (Claude REQ-00015039)
+printf %x lower-case; local object destroyed when a called
+function throws (unwind through execBlock); default arguments
+on methods; snapshots carry every live function's variables
+(frame scopes plus active block scopes, keyed function:name,
+outermost first); override values range-checked against int/
+short/unsigned and refused by name; vector values show
+contents [1 2 3]; refusal codes name the kind (UB_DIVISION,
+OUT_OF_BOUNDS, UNINITIALIZED, NULL_POINTER, DANGLING,
+UB_OVERFLOW, OVERRIDE_REFUSED, PARSE, LIMIT_STEPS, TAINT).
+Caller-chosen freeze digester (REQ-00015027): engine~digester
+object with hash(bytes), or "none" for a freeze that says it
+has no digest; default estate crypto .SHA256, only inside
+freeze/thaw/digestProviderReport so the source loads in a
+muMI without crypto. Engine reusable across recordSession
+calls (state reset per run).
+
+## v11.1 Recursion frames
+Snapshots carry frames: list of live calls outermost first,
+each function/depth/variables, so recursive calls no longer
+overwrite each other under function:name keys. f(3) down to
+f(0) shows n=3,2,1,0 in four frames. variables map kept for
+compatibility.
