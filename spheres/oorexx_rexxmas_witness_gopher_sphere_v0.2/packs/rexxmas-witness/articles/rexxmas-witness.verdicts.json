@@ -1,0 +1,32 @@
+{
+ "authority": "project-artifact",
+ "id": "rexxmas-witness.verdicts",
+ "kind": "article",
+ "section": "rules",
+ "sphere": "rexxmas-witness",
+ "title": "What each verdict means",
+ "version": "0.2",
+ "summary": "A verdict compares what the compilers show with what the interpreter says. The compilers are the witness for values; for undefined behaviour the sanitizers are a witness that can miss things, so a refusal they do not support is given to a person to read and is not counted against the interpreter. Architecture: Tom Dyer. Code: Claude (Opus 5.6). Article written by Claude (Opus 5.6), 24 December 2026.",
+ "invariants": [
+  "AGREE: the same output and status. NAMED: undefined, and refused.",
+  "WRONG: both answer, differently. MISSED: undefined, and the interpreter answers. BROKE: no answer in time.",
+  "READ: refused as undefined, and no sanitizer objects. NOT_THERE: right code refused because a part of the language is missing.",
+  "NO_WITNESS: it does not compile, or gcc and clang differ.",
+  "A return value counts modulo 256. Unset values are detected for C, not for C++.",
+  "UNDEFINED, for machine code only: the C is undefined, so its machine code was not run."
+ ],
+ "provenance": [
+  {
+   "artifact": "packages/oorexx_rexxmas_witness_v0.2/RwWitness.cls",
+   "sha256": "9325567ee1f195737be89dd07aa2e9d12605cc0f488bf566b6612b5f7a58857b"
+  },
+  {
+   "artifact": "packages/oorexx_rexxmas_witness_v0.2/README.md",
+   "sha256": "735d04f78bf1db833a91ecd702d8615bf86fb696946671e4f1b863995998f129"
+  }
+ ],
+ "related": [
+  "rexxmas-witness.start",
+  "rexxmas-witness.results"
+ ]
+}
