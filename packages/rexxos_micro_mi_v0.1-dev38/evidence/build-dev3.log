@@ -1,0 +1,24 @@
+rm -rf build
+mkdir -p build
+g++ -m64 -c src/boot.S -o build/boot.o
+g++ -m64 -O2 -ffreestanding -fno-builtin -fno-exceptions -fno-rtti -fno-stack-protector -fno-pic -fno-pie -mno-red-zone -mgeneral-regs-only -Wall -Wextra -Werror -c src/kernel.cpp -o build/kernel.o
+g++ -m64 -O2 -ffreestanding -fno-builtin -fno-exceptions -fno-rtti -fno-stack-protector -fno-pic -fno-pie -mno-red-zone -mgeneral-regs-only -Wall -Wextra -Werror -c src/heap.cpp -o build/heap.o
+g++ -m64 -O2 -ffreestanding -fno-builtin -fno-exceptions -fno-rtti -fno-stack-protector -fno-pic -fno-pie -mno-red-zone -mgeneral-regs-only -Wall -Wextra -Werror -c src/runtime.cpp -o build/runtime.o
+g++ -m64 -O2 -ffreestanding -fno-builtin -fno-exceptions -fno-rtti -fno-stack-protector -fno-pic -fno-pie -mno-red-zone -mgeneral-regs-only -Wall -Wextra -Werror -c src/image.cpp -o build/image.o
+g++ -std=c++17 -O2 -Wall -Wextra -Werror -Isrc tests/pack.cpp src/image.cpp -o build/pack
+./build/pack image/boot.rex build/boot.umi
+g++ -m64 -c src/image.S -o build/image_blob.o
+ld -m elf_x86_64 -T src/link.ld -o build/umi64.elf build/boot.o build/kernel.o build/heap.o build/runtime.o build/image.o build/image_blob.o
+objcopy -O elf32-i386 build/umi64.elf build/umi.elf
+g++ -std=c++17 -O1 -g -Wall -Wextra -Werror -fsanitize=address,undefined -fno-omit-frame-pointer -no-pie -Isrc tests/heap_test.cpp src/heap.cpp -o build/heap-test
+./build/heap-test
+PASS 50000 deterministic operations, full recovery 2097120 bytes
+g++ -std=c++17 -O1 -g -Wall -Wextra -Werror -fsanitize=address,undefined -fno-omit-frame-pointer -no-pie -fno-builtin -Dmemcpy=umi_memcpy -Dmemset=umi_memset -Dmemmove=umi_memmove -Dmemcmp=umi_memcmp -c src/runtime.cpp -o build/runtime-host.o
+g++ -std=c++17 -O1 -g -Wall -Wextra -Werror -fsanitize=address,undefined -fno-omit-frame-pointer -no-pie tests/runtime_test.cpp build/runtime-host.o -o build/runtime-test
+./build/runtime-test
+PASS byte primitives: copy, fill, compare, overlapping moves, zero length
+g++ -std=c++17 -O1 -g -Wall -Wextra -Werror -fsanitize=address,undefined -fno-omit-frame-pointer -no-pie -Isrc tests/image_test.cpp src/image.cpp -o build/image-test
+./build/image-test build/boot.umi image/boot.rex
+PASS image exact source, CRC vector and 3593 malformed cases
+sh tests/check.sh
+PASS ELF classes, static link, Multiboot checksum and entry

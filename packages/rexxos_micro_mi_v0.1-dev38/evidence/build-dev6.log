@@ -1,0 +1,39 @@
+rm -rf build
+mkdir -p build
+g++ -m64 -c src/boot.S -o build/boot.o
+g++ -m64 -O2 -ffreestanding -fno-builtin -fno-exceptions -fno-rtti -fno-stack-protector -fno-pic -fno-pie -mno-red-zone -mgeneral-regs-only -Wall -Wextra -Werror -Isrc -Iport -c src/kernel.cpp -o build/kernel.o
+g++ -m64 -O2 -ffreestanding -fno-builtin -fno-exceptions -fno-rtti -fno-stack-protector -fno-pic -fno-pie -mno-red-zone -mgeneral-regs-only -Wall -Wextra -Werror -Isrc -Iport -c src/heap.cpp -o build/heap.o
+g++ -m64 -O2 -ffreestanding -fno-builtin -fno-exceptions -fno-rtti -fno-stack-protector -fno-pic -fno-pie -mno-red-zone -mgeneral-regs-only -Wall -Wextra -Werror -Isrc -Iport -c src/cxx_heap.cpp -o build/cxx_heap.o
+g++ -m64 -O2 -ffreestanding -fno-builtin -fno-exceptions -fno-rtti -fno-stack-protector -fno-pic -fno-pie -mno-red-zone -mgeneral-regs-only -Wall -Wextra -Werror -Isrc -Iport -c src/runtime.cpp -o build/runtime.o
+g++ -m64 -O2 -ffreestanding -fno-builtin -fno-exceptions -fno-rtti -fno-stack-protector -fno-pic -fno-pie -mno-red-zone -mgeneral-regs-only -Wall -Wextra -Werror -Isrc -Iport -c src/image.cpp -o build/image.o
+g++ -std=c++17 -O2 -Wall -Wextra -Werror -Isrc tests/pack.cpp src/image.cpp -o build/pack
+./build/pack image/boot.rex build/boot.umi
+g++ -m64 -c src/image.S -o build/image_blob.o
+g++ -m64 -O2 -ffreestanding -fno-builtin -fno-exceptions -fno-rtti -fno-stack-protector -fno-pic -fno-pie -mno-red-zone -mgeneral-regs-only -Wall -Wextra -Werror -Isrc -Iport -c src/activity.cpp -o build/activity.o
+g++ -m64 -O2 -ffreestanding -fno-builtin -fno-exceptions -fno-rtti -fno-stack-protector -fno-pic -fno-pie -mno-red-zone -mgeneral-regs-only -Wall -Wextra -Werror -Isrc -Iport -c src/clock.cpp -o build/clock.o
+g++ -m64 -c src/switch.S -o build/switch.o
+g++ -m64 -O2 -ffreestanding -fno-builtin -fno-exceptions -fno-rtti -fno-stack-protector -fno-pic -fno-pie -mno-red-zone -mgeneral-regs-only -Wall -Wextra -Werror -Isrc -Iport -c port/Platform.cpp -o build/platform.o
+g++ -m64 -O2 -ffreestanding -fno-builtin -fno-exceptions -fno-rtti -fno-stack-protector -fno-pic -fno-pie -mno-red-zone -mgeneral-regs-only -Wall -Wextra -Werror -Isrc -Iport -c port/selftest.cpp -o build/platform-selftest.o
+ld -m elf_x86_64 -T src/link.ld -o build/umi64.elf build/boot.o build/kernel.o build/heap.o build/cxx_heap.o build/runtime.o build/image.o build/image_blob.o build/activity.o build/clock.o build/switch.o build/platform.o build/platform-selftest.o
+objcopy -O elf32-i386 build/umi64.elf build/umi.elf
+g++ -std=c++17 -O1 -g -Wall -Wextra -Werror -fsanitize=address,undefined -fno-omit-frame-pointer -no-pie -Isrc tests/heap_test.cpp src/heap.cpp -o build/heap-test
+./build/heap-test
+PASS 50000 deterministic operations, full recovery 2097120 bytes
+g++ -std=c++17 -O1 -g -Wall -Wextra -Werror -fsanitize=address,undefined -fno-omit-frame-pointer -no-pie -fno-builtin -Dmemcpy=umi_memcpy -Dmemset=umi_memset -Dmemmove=umi_memmove -Dmemcmp=umi_memcmp -c src/runtime.cpp -o build/runtime-host.o
+g++ -std=c++17 -O1 -g -Wall -Wextra -Werror -fsanitize=address,undefined -fno-omit-frame-pointer -no-pie tests/runtime_test.cpp build/runtime-host.o -o build/runtime-test
+./build/runtime-test
+PASS byte primitives: copy, fill, compare, overlapping moves, zero length
+g++ -std=c++17 -O1 -g -Wall -Wextra -Werror -fsanitize=address,undefined -fno-omit-frame-pointer -no-pie -Isrc tests/image_test.cpp src/image.cpp -o build/image-test
+./build/image-test build/boot.umi image/boot.rex
+PASS image exact source, CRC vector and 3593 malformed cases
+g++ -std=c++17 -O2 -g -Wall -Wextra -Werror -fsanitize=undefined -fno-omit-frame-pointer -mno-red-zone -mgeneral-regs-only -no-pie -Isrc tests/activity_test.cpp src/activity.cpp src/switch.S -pthread -o build/activity-test
+./build/activity-test
+PASS 1000 activity suites, broadcast event, recursive mutex, stack bounds, join and stale ID rejection
+g++ -std=c++17 -O2 -g -Wall -Wextra -Werror -fsanitize=undefined -fno-omit-frame-pointer -mno-red-zone -mgeneral-regs-only -no-pie -Isrc tests/timing_test.cpp src/activity.cpp src/switch.S -pthread -o build/timing-test
+./build/timing-test
+PASS 1000 deterministic timed-wait suites, 3000 idle deadlines, deadline ties, saturation, and host monotonic clock smoke
+g++ -std=c++17 -O2 -g -Wall -Wextra -Werror -fsanitize=undefined -fno-omit-frame-pointer -mno-red-zone -mgeneral-regs-only -no-pie -Isrc -Iport tests/platform_test.cpp port/Platform.cpp port/selftest.cpp src/activity.cpp src/switch.S -pthread -o build/platform-test
+./build/platform-test
+PASS 1000 platform suites, 20000 detach/reap cycles, thread identity, bounded creation, timed waits and joins
+sh tests/check.sh
+PASS ELF classes, static link, Multiboot checksum and entry

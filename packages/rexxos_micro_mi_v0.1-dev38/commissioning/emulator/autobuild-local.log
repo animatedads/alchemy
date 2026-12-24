@@ -1,0 +1,45 @@
+commissioning/witnesses/native-core.elf: OK
+commissioning/witnesses/native-json.elf: OK
+commissioning/witnesses/native-personality.elf: OK
+commissioning/dev36-compiler-archives.o: OK
+commissioning/emulator/native-emulator.elf: OK
+api/platform/unix/rexxapitypes.h: OK
+api/platform/unix/rexxplatformapis.h: OK
+api/platform/unix/rexxplatformdefs.h: OK
+api/rexx.h: OK
+api/rexxapidefs.h: OK
+after constructors
+before RexxStart
+after RexxStart
+RexxStart=0 program_rc=42 result=42
+PASS actual native interpreter class/method/array result 42
+PASS 1000 entropy boundary suites; deterministic fixture only
+JSON PASS
+REGEX PASS
+after RexxStart
+RexxStart=0 program_rc=42 result=42
+PASS actual native interpreter JSON and regex result 42
+PASS 1000 entropy boundary suites; deterministic fixture only
+Results: 284 / 284 passed, 0 failed
+================================================================
+after RexxStart
+RexxStart=0 program_rc=0 result=0
+PASS upstream JSON suite returned zero
+PASS 1000 entropy boundary suites; deterministic fixture only
+commissioning/dev36-compiler-archives.o: OK
+PASS real native input, working, output and absent slot; job log and return
+PASS standard JSON and regex personality
+PASS provisioned class resource
+PASS failed job suppresses output export and retains error log
+PASS ROM input and unprovisioned write refusal
+PASS 6 malformed request rejection cases
+PASS 27 independent native processes in a six-worker host pool
+PASS emulator commissioning transport; not production ABI2
+PASS real native input, working, output and absent slot; job log and return
+PASS standard JSON and regex personality
+PASS provisioned class resource
+PASS failed job suppresses output export and retains error log
+PASS ROM input and unprovisioned write refusal
+PASS 6 malformed request rejection cases
+PASS 27 independent native processes in a six-worker host pool
+PASS emulator commissioning transport; not production ABI2

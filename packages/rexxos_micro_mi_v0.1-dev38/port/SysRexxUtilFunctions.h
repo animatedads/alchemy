@@ -1,0 +1,15 @@
+// Native µMI registration profile: expose only system routines backed by
+// the guest's virtual slots, deterministic scheduler or local adapters.
+INTERNAL_ROUTINE(SysCreateMutexSem,      SysCreateMutexSem)
+INTERNAL_ROUTINE(SysOpenMutexSem,        SysOpenMutexSem)
+INTERNAL_ROUTINE(SysCloseMutexSem,       SysCloseMutexSem)
+INTERNAL_ROUTINE(SysRequestMutexSem,     SysRequestMutexSem)
+INTERNAL_ROUTINE(SysReleaseMutexSem,     SysReleaseMutexSem)
+INTERNAL_ROUTINE(SysCreateEventSem,      SysCreateEventSem)
+INTERNAL_ROUTINE(SysOpenEventSem,        SysOpenEventSem)
+INTERNAL_ROUTINE(SysCloseEventSem,       SysCloseEventSem)
+INTERNAL_ROUTINE(SysResetEventSem,       SysResetEventSem)
+INTERNAL_ROUTINE(SysPostEventSem,        SysPostEventSem)
+INTERNAL_ROUTINE(SysWaitEventSem,        SysWaitEventSem)
+INTERNAL_ROUTINE(SysVersion,             SysVersion)
+INTERNAL_ROUTINE(SysGetErrorText,        SysGetErrorText)

@@ -1,0 +1,19 @@
+# Dev11 — static C++ runtime experiment
+
+## Why
+Dev9/10 actual link diagnostics on GCC 14 and 16 exposed native exception-state, static unwind discovery, synchronisation and libc requirements. Instead of implementing an exception unwinder from scratch, this experiment links the selected installed GCC `libsupc++`, `libgcc_eh` and `libgcc` archives and gives them a narrow native ABI boundary. The normal bootstrap does not link those libraries. This is a controlled static-runtime experiment, not an accepted general cross-toolchain.
+
+## Implementation
+- GNU ld generates the `.eh_frame_hdr` search index and preserves `.eh_frame` and `.gcc_except_table`. `_dl_find_object` returns the actual statically linked image range and real unwind header. No dynamic loader or simulated success for an unknown address.
+- `__cxa_get_globals` and `__cxa_get_globals_fast` expose the GCC Itanium ABI caught-exception pointer and uncaught counter in each activity slot. Reset on slot reuse; bootstrap state separate. No switching between bootstrap and scheduler state while an exception is active. General ELF TLS is not implemented.
+- A bounded runtime-private keyed lock/condition/once bridge uses the cooperative scheduler's park/wake. It is not a general pthread implementation, does not interpret arbitrary glibc mutex objects, and supports the selected archive's static default-key usage only. No asynchronous cancellation, full POSIX attributes or recursive once callbacks. A blocked wait with no runnable peer reports failure. The initialiser passed to once must not throw. No multiple vCPUs/preemption.
+- The image has no process environment; secure_getenv returns no entry. The GCC pool uses its defaults. Local unsigned integer conversion and errno state support the selected archive ABI. Termination/abort trap; a bounded `__cxa_atexit`/`__cxa_finalize` registry exists, not a complete process shutdown lifecycle. Global `new` still traps on allocation exhaustion, not standard `bad_alloc`; the general STL runtime and OOM exception paths are unqualified.
+- The experimental guest initialises the heap and runs heap regression checks before invoking static constructors, because the real GCC emergency exception pool can allocate at startup. The ordinary bootstrap keeps its prior constructor order.
+
+## Evidence
+`make clean all check eh-check` passed locally. The exception probe is a static no-libc process with its own stack, native allocator and activities. Real GCC routines perform typed throws, catches, RTTI, destructor unwinding and exception_ptr rethrows. Two activities switch while unwinding, then inside handlers; uncaught and caught state remain independent and the heap recovers to the post-initialisation baseline on each iteration. A separate handoff suite exercises the actual runtime-private synchronization adapters. Both ELF64 images link without undefined symbols and have no PT_INTERP/PT_TLS/DT_NEEDED; a disassembly check rejects direct FS/GS memory references. These checks are bounded evidence, not a proof of every runtime path.
+
+Guest build uses the same probe, separate bootable ELF32 wrapper, normal QEMU regression markers and an additional `UMI EH PASS GCC STATIC RUNTIME`. No local QEMU available. Host proof does not substitute for QEMU. The user's GCC 16 archive may differ from the locally tested GCC 14.2; report actual diagnostics rather than adding dummy symbols. Runtime library versions and hashes in evidence/eh-toolchain-dev11.txt. GCC library files are supplied by the local toolchain, not redistributed in this package; their respective upstream licenses apply.
+
+## Remaining gates
+Actual QEMU EH execution, native interpreter translation units with exceptions enabled, full STL, native I/O and image restore, static package/REXXAPI binding, VirtIO/XTP and functioning estate MI. No accepted git or Autobuilder receipt. Earlier 203-unit evidence remains hosted only.

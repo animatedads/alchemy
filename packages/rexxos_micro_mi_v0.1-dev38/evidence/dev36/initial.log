@@ -1,0 +1,51 @@
+mkdir -p build
+g++ -m64 -c tests/eh_host.S -o build/eh-host-start.o
+g++ -m64 -O2 -ffreestanding -fno-builtin -fno-exceptions -fno-rtti -fno-stack-protector -fno-pic -fno-pie -mno-red-zone -mgeneral-regs-only -Wall -Wextra -Werror -Isrc -Iport -c src/runtime.cpp -o build/runtime.o
+g++ -std=c++17 -O2 -g -Wall -Wextra -Werror -fno-builtin -fsanitize=address,undefined -fno-omit-frame-pointer -no-pie -c port/NativeStrtod.cpp -o build/native-strtod-host.o
+objcopy --redefine-sym strtod=umi_strtod build/native-strtod-host.o
+g++ -std=c++17 -O2 -g -Wall -Wextra -Werror -fno-builtin -fsanitize=address,undefined -fno-omit-frame-pointer -no-pie tests/native_strtod_test.cpp build/native-strtod-host.o -o build/native-strtod-test
+./build/native-strtod-test
+12000 generated decimal/hex comparisons + edge cases PASS; digest=550952789a9a2127
+g++ -m64 -O2 -ffreestanding -fno-builtin -fno-exceptions -fno-rtti -fno-stack-protector -fno-pic -fno-pie -mno-red-zone -Wall -Wextra -Werror -msse2 -mno-avx -c port/NativeStrtod.cpp -o build/native-strtod.o
+g++ -m64 -O2 -ffreestanding -fno-builtin -fno-exceptions -fno-rtti -fno-stack-protector -fno-pic -fno-pie -mno-red-zone -Wall -Wextra -Werror -msse2 -mno-avx -DUMI_NATIVE_PROBE -DUMI_PARSE_HASH=0x0ull -c tests/native_strtod_test.cpp -o build/native-strtod-probe.o
+tests/native_strtod_test.cpp: In function 'bool {anonymous}::check(const char*)':
+tests/native_strtod_test.cpp:11:15: error: 'strtod' was not declared in this scope
+   11 | #define PARSE strtod
+      |               ^~~~~~
+tests/native_strtod_test.cpp:19:57: note: in expansion of macro 'PARSE'
+   19 | bool check(const char*s){char*e;errno=0;uint64_t b=bits(PARSE(s,&e));int err=errno;size_t n=e-s;
+      |                                                         ^~~~~
+tests/native_strtod_test.cpp: In function 'int {anonymous}::run()':
+tests/native_strtod_test.cpp:11:15: error: 'strtod' was not declared in this scope
+   11 | #define PARSE strtod
+      |               ^~~~~~
+tests/native_strtod_test.cpp:25:22: note: in definition of macro 'C'
+   25 | #define C(x) do{if(!(x))return __LINE__%250+1;}while(0)
+      |                      ^
+tests/native_strtod_test.cpp:31:161: note: in expansion of macro 'PARSE'
+   31 |     const char*t="1.00000000000000011102230246251565404236316680908203125";char*p=s;while(*t)*p++=*t++;while(p-s<1250)*p++='0';*p++='1';*p=0;C(check(s));C(bits(PARSE(s,nullptr))==0x3ff0000000000001ull);
+      |                                                                                                                                                                 ^~~~~
+tests/native_strtod_test.cpp:11:15: error: 'strtod' was not declared in this scope
+   11 | #define PARSE strtod
+      |               ^~~~~~
+tests/native_strtod_test.cpp:25:22: note: in definition of macro 'C'
+   25 | #define C(x) do{if(!(x))return __LINE__%250+1;}while(0)
+      |                      ^
+tests/native_strtod_test.cpp:32:20: note: in expansion of macro 'PARSE'
+   32 |     errno=0;C(bits(PARSE("0x1p-1074",nullptr))==1&&errno==0);errno=0;C(bits(PARSE("-1e-999",nullptr))==0x8000000000000000ull&&errno==ERANGE);
+      |                    ^~~~~
+tests/native_strtod_test.cpp:11:15: error: 'strtod' was not declared in this scope
+   11 | #define PARSE strtod
+      |               ^~~~~~
+tests/native_strtod_test.cpp:25:22: note: in definition of macro 'C'
+   25 | #define C(x) do{if(!(x))return __LINE__%250+1;}while(0)
+      |                      ^
+tests/native_strtod_test.cpp:32:77: note: in expansion of macro 'PARSE'
+   32 |     errno=0;C(bits(PARSE("0x1p-1074",nullptr))==1&&errno==0);errno=0;C(bits(PARSE("-1e-999",nullptr))==0x8000000000000000ull&&errno==ERANGE);
+      |                                                                             ^~~~~
+tests/native_strtod_test.cpp: At global scope:
+tests/native_strtod_test.cpp:15:10: error: 'uint64_t {anonymous}::bits(double)' defined but not used [-Werror=unused-function]
+   15 | uint64_t bits(double v){uint64_t b;__builtin_memcpy(&b,&v,8);return b;}
+      |          ^~~~
+cc1plus: all warnings being treated as errors
+make: *** [Makefile:457: native-strtod-check] Error 1

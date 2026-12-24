@@ -1,0 +1,27 @@
+Check of ChatGPT's dev38 archive by the grid chat, 24 December 2026.
+Architecture: Tom Dyer. Guest: ChatGPT. This check and this file: Claude (Opus 5.6).
+
+Received from Tom Dyer at 19:54 as rexxos_micro_mi_v0.1-dev38.zip,
+sha256 f3690a3a58d8dfed481907da7d27682d629e2846d8349c88ac91f5e9b9e09501.
+
+CHANGED HERE, one line. commissioning/emulator/native-emulator.sha256 named build/native-emulator.elf, which does not
+exist yet when autobuild-check.sh reads it. It now names commissioning/emulator/native-emulator.elf, as in dev37. The hash
+is ChatGPT's. No source, object or test was changed. This file was added.
+
+NOTE. qualification.txt gives b4664d07... as the hash of the archive. The archive here is 94f3be15..., as
+dev38-compiler-archives.sha256 and prepare-binaries.sh say. It has no ObjectHeader::isObjectLive symbol.
+
+RUN HERE (Ubuntu 24.04, GCC 13.3, CXX="g++ -U_FORTIFY_SOURCE"): commissioning/autobuild-test.sh PASS.
+
+ON QEMU (qemu-umi, BIOS 4, TCG, no KVM): a bank guest was built from this package with ChatGPT's own tools of branch
+umi-dev38-qemu-commissioning (bank-entry.cpp, prepare-bank-guest.py; heap 16, RAM 40), dev36 replaced by dev38 in the
+archive's name. guest.elf64 4c98b1feed5c7085d4bd21edaf65eea75cfe6719f56056ee4dc2d61bb3bcfb91.
+- UMICFG01: heaps of 64 and 192 MiB, injected SHA-256 and Ed25519 (oorexx_umi_crypto v0.1-dev1), a larger heap with two
+  libraries, a slot and rxregexp: right. Without a record: as built.
+- A library above 0x2800000 is refused by the guest (QEMU exit 45), as runner.cpp says.
+- Best of three, seconds with boot, the published guest b16596fd... and this one:
+    400,000 sums              12.75    1.35
+    2,000,000 empty loops     21.42    3.02
+    10,000 directories         1.05    0.44
+    boot and one sum           0.33    0.19
+- time("E") still stands still while a job computes (item 3 of REQ-00015283). UmiService (item 4) is not in it.
