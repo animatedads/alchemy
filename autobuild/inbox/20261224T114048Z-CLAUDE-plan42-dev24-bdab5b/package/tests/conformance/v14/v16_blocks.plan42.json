@@ -1,0 +1,414 @@
+{
+ "spec": "1.6",
+ "module": "v16_blocks",
+ "description": "Plan42 1.6: BLOCK and LEAVE -- directly, from two loops deep, from a block inside, of the same name, and with a RETURN through a block",
+ "nodes": [
+  {
+   "op": "routine",
+   "name": "size",
+   "params": [
+    "x"
+   ],
+   "body": [
+    {
+     "op": "block",
+     "name": "q",
+     "body": [
+      {
+       "op": "if",
+       "cond": {
+        "op": "gt",
+        "left": {
+         "op": "var",
+         "name": "x"
+        },
+        "right": {
+         "op": "literal",
+         "value": 2
+        }
+       },
+       "body": [
+        {
+         "op": "return",
+         "expr": {
+          "op": "literal",
+          "value": "big"
+         }
+        }
+       ]
+      },
+      {
+       "op": "if",
+       "cond": {
+        "op": "gt",
+        "left": {
+         "op": "var",
+         "name": "x"
+        },
+        "right": {
+         "op": "literal",
+         "value": 1
+        }
+       },
+       "body": [
+        {
+         "op": "leave",
+         "name": "q"
+        }
+       ]
+      },
+      {
+       "op": "return",
+       "expr": {
+        "op": "literal",
+        "value": "small"
+       }
+      }
+     ]
+    },
+    {
+     "op": "return",
+     "expr": {
+      "op": "literal",
+      "value": "mid"
+     }
+    }
+   ]
+  },
+  {
+   "op": "routine",
+   "name": "main",
+   "params": [],
+   "body": [
+    {
+     "op": "declare",
+     "name": "total",
+     "value": {
+      "op": "literal",
+      "value": 0
+     }
+    },
+    {
+     "op": "block",
+     "name": "a",
+     "body": [
+      {
+       "op": "assign",
+       "target": "total",
+       "value": {
+        "op": "add",
+        "left": {
+         "op": "var",
+         "name": "total"
+        },
+        "right": {
+         "op": "literal",
+         "value": 1
+        }
+       }
+      },
+      {
+       "op": "leave",
+       "name": "a"
+      },
+      {
+       "op": "assign",
+       "target": "total",
+       "value": {
+        "op": "add",
+        "left": {
+         "op": "var",
+         "name": "total"
+        },
+        "right": {
+         "op": "literal",
+         "value": 100
+        }
+       }
+      }
+     ]
+    },
+    {
+     "op": "output",
+     "expr": {
+      "op": "var",
+      "name": "total"
+     }
+    },
+    {
+     "op": "block",
+     "name": "b",
+     "body": [
+      {
+       "op": "for_range",
+       "var": "i",
+       "from": {
+        "op": "literal",
+        "value": 0
+       },
+       "to": {
+        "op": "literal",
+        "value": 5
+       },
+       "body": [
+        {
+         "op": "for_range",
+         "var": "j",
+         "from": {
+          "op": "literal",
+          "value": 0
+         },
+         "to": {
+          "op": "literal",
+          "value": 5
+         },
+         "body": [
+          {
+           "op": "if",
+           "cond": {
+            "op": "eq",
+            "left": {
+             "op": "mul",
+             "left": {
+              "op": "var",
+              "name": "i"
+             },
+             "right": {
+              "op": "var",
+              "name": "j"
+             }
+            },
+            "right": {
+             "op": "literal",
+             "value": 6
+            }
+           },
+           "body": [
+            {
+             "op": "leave",
+             "name": "b"
+            }
+           ]
+          },
+          {
+           "op": "assign",
+           "target": "total",
+           "value": {
+            "op": "add",
+            "left": {
+             "op": "var",
+             "name": "total"
+            },
+            "right": {
+             "op": "literal",
+             "value": 1
+            }
+           }
+          }
+         ]
+        }
+       ]
+      },
+      {
+       "op": "assign",
+       "target": "total",
+       "value": {
+        "op": "add",
+        "left": {
+         "op": "var",
+         "name": "total"
+        },
+        "right": {
+         "op": "literal",
+         "value": 1000
+        }
+       }
+      }
+     ]
+    },
+    {
+     "op": "output",
+     "expr": {
+      "op": "var",
+      "name": "total"
+     }
+    },
+    {
+     "op": "block",
+     "name": "outer",
+     "body": [
+      {
+       "op": "block",
+       "name": "inner",
+       "body": [
+        {
+         "op": "assign",
+         "target": "total",
+         "value": {
+          "op": "add",
+          "left": {
+           "op": "var",
+           "name": "total"
+          },
+          "right": {
+           "op": "literal",
+           "value": 1
+          }
+         }
+        },
+        {
+         "op": "leave",
+         "name": "outer"
+        }
+       ]
+      },
+      {
+       "op": "assign",
+       "target": "total",
+       "value": {
+        "op": "add",
+        "left": {
+         "op": "var",
+         "name": "total"
+        },
+        "right": {
+         "op": "literal",
+         "value": 500
+        }
+       }
+      }
+     ]
+    },
+    {
+     "op": "output",
+     "expr": {
+      "op": "var",
+      "name": "total"
+     }
+    },
+    {
+     "op": "block",
+     "name": "outer",
+     "body": [
+      {
+       "op": "block",
+       "name": "inner",
+       "body": [
+        {
+         "op": "leave",
+         "name": "inner"
+        },
+        {
+         "op": "assign",
+         "target": "total",
+         "value": {
+          "op": "add",
+          "left": {
+           "op": "var",
+           "name": "total"
+          },
+          "right": {
+           "op": "literal",
+           "value": 500
+          }
+         }
+        }
+       ]
+      },
+      {
+       "op": "assign",
+       "target": "total",
+       "value": {
+        "op": "add",
+        "left": {
+         "op": "var",
+         "name": "total"
+        },
+        "right": {
+         "op": "literal",
+         "value": 2
+        }
+       }
+      }
+     ]
+    },
+    {
+     "op": "output",
+     "expr": {
+      "op": "var",
+      "name": "total"
+     }
+    },
+    {
+     "op": "output",
+     "expr": {
+      "op": "call",
+      "routine": "size",
+      "args": [
+       {
+        "op": "literal",
+        "value": 3
+       }
+      ]
+     }
+    },
+    {
+     "op": "output",
+     "expr": {
+      "op": "call",
+      "routine": "size",
+      "args": [
+       {
+        "op": "literal",
+        "value": 2
+       }
+      ]
+     }
+    },
+    {
+     "op": "output",
+     "expr": {
+      "op": "call",
+      "routine": "size",
+      "args": [
+       {
+        "op": "literal",
+        "value": 1
+       }
+      ]
+     }
+    },
+    {
+     "op": "block",
+     "name": "r",
+     "body": [
+      {
+       "op": "block",
+       "name": "r",
+       "body": [
+        {
+         "op": "leave",
+         "name": "r"
+        },
+        {
+         "op": "output",
+         "expr": {
+          "op": "literal",
+          "value": "not reached"
+         }
+        }
+       ]
+      },
+      {
+       "op": "output",
+       "expr": {
+        "op": "literal",
+        "value": "inner left"
+       }
+      }
+     ]
+    }
+   ]
+  }
+ ]
+}
