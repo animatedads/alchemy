@@ -1,0 +1,28 @@
+oorexx_cornerman_rules v0.1-dev6 -- expectations, written before the code.
+Architecture: Tom Dyer. Text: Claude (Opus 5.6), 2026-12-24. DRAFT until Tom Dyer approves it.
+The lists of dev1 to dev5 stay in force (expected_dev1.txt to expected_dev5.txt). Core: oorexx_cornerman v0.1-dev34, whose
+doors are used as they are (REQ-00014301, REQ-00014305). Everything here is asked over TLS from the core's real listener.
+
+DO01 POST /api/decide/NAME with a program key gives the same decision as rules.call over MCP; GET gives the description.
+DO02 The snippets of rules.snippet for Python, JavaScript, PHP, ooRexx and curl, as they are given, decide in the real core.
+     Yes for yes, no for no, and they stop with a wrong key.
+DO03 /api/gateway/NAME/...: REDIRECT gives 307 and the address; REFUSE its status and message; ANSWER the decision; CLARIFY 422 with
+     needs. PASS answers 503 while the core has no carrier, and says that nothing was carried.
+DO04 The core hands over only the headers that the manifest names. A gateway that reads another header is refused with 501 and the
+     name of the header. It is never decided as if the header were absent.
+DO05 The core takes header values up to 2,048 characters. The receipt of a decision is in the body where the body is ours; with a
+     redirect it comes in parts, decision-receipt, decision-receipt-2 and so on, that put together check as unchanged.
+DO06 /api/process/NAME runs a chain: the parameters, or the state and the answer of a person, whose name must be given. A chain that
+     changes something needs a key of the customer's own, such as an order number, unless it is a try.
+DO07 A chain that ended in any way answers 200 with its status word, also UNSURE: a program that repeats every 5xx by itself
+     must not repeat something that may have been done.
+DO08 200 hostile addresses, sent as they are: none leaves its target (the judge is roads.py), and the core and the plugin agree on
+     the path.
+DO09 The key of a read-only account decides, and cannot run a chain. A key opens nothing but these doors.
+DO10 A decided call is charged once; a bad parameter, a CLARIFY and a 5xx are no decision. The log has no parameter.
+DO11 A header sent twice: what the plugin gets is refused, or is one of the two values with the other one named here as lost.
+
+FOUND in the tests, 24 December: a header sent twice reaches the plugin as one value, joined with a comma ("UK,EU" for UK and EU).
+It matches neither value, so a rule that names values does not speak. A gateway with "otherwise" would answer from that. DO11 is
+met in this sense: neither value is taken in silence. A read-only account cannot make a key; a key made before the account became
+read-only goes on for what a read-only account may do.

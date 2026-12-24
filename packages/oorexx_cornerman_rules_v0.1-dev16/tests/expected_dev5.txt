@@ -1,0 +1,72 @@
+oorexx_cornerman_rules v0.1-dev5 -- expectations, written before the code.
+Architecture: Tom Dyer (23 Dec 2026, 14:32). Text: Claude (Opus 5.6), 2026-12-23. DRAFT until Tom Dyer approves it.
+The lists of dev1 to dev3 stay in force (expected_dev1.txt, expected_dev2.txt, expected_dev3.txt).
+
+CHAINS: a process is a list of steps. ask = one of our endpoints; get = read from an API; person = wait for a
+person; do = an API call that changes something.
+CH01 A process with ask, get, ask, do runs in order. The result says what each step gave, with its release.
+CH02 An ask names the results that go on (go). Every other result, and no decision, stops. Nothing goes on by default.
+CH03 What get brings is read against declared fields: a missing name, a wrong type or a value outside the limits stops.
+CH04 Every step gets only what its "with" lists. Nothing else reaches an endpoint, an address or a body.
+CH05 A do step is only allowed after every check. A check after it is refused when the process is put.
+CH06 A do step is sent once, with an Idempotency-Key. If it may have acted and gave no answer: UNSURE, and it is not
+     sent again. If a later do step fails after an earlier one acted: PARTLY_DONE, and it lists what was done.
+CH07 A person step stops the run with WAITING. The program of the customer holds the state; here is only its digest. The run goes
+     on with the same state once. A changed, used or expired state is refused.
+CH08 Refused when put: an unknown endpoint, step or value; a value of a later step; a result in go that the endpoint
+     does not have; a chain that an endpoint would close to a circle.
+CH09 dev, live, prod: a process is promoted as it is, and only when every endpoint that it asks is in that stage.
+CH10 try: the whole chain up to the first do step, which is shown and not sent. A get is carried.
+
+DATA: what an endpoint or a process says of the data and of the decision. Not legal advice.
+DA01 UK: special category data, a significant decision, no person: refused for live and prod without a condition of
+     article 22B(2) or (3).
+DA02 UK: such a decision on the basis of recognised legitimate interests (article 6(1)(ea)) is refused: 22B(4).
+DA03 EU: such a decision needs contract, law or explicit consent: article 22(2).
+DA04 A significant decision by the machine needs a contact for views, a person and a challenge: 22C(2).
+DA05 "A person decides" is refused where the machine acts: a gateway that passes or refuses, or a chain with no person
+     step between the last check and the first do step.
+DA06 In such a chain, an ask that can stop the run before the person is named: there the machine decided.
+DA07 Data that is asked for and not used by any rule, question or step is named. So is who gets what: each API, LLM and target.
+DA08 What nobody has said is asked, not assumed: about people or not, significant or not, purpose, basis, class of each field, how long to keep.
+DA09 An endpoint without these statements works as before.
+
+RECEIPTS
+RC01 A decision about a person comes with a receipt (all that is needed to make it again) and a notice in plain words:
+     the result, the information used, the reasons, that a machine decided, and how to give a view, get a person, or challenge it.
+RC02 The receipt stays with the customer. Here is only its digest, made with a random number in it.
+RC03 A receipt is checked by deciding again with the same release, date and answers. A changed receipt is refused. No LLM is asked again.
+RC04 A reason on the list "withhold" is not described in the notice, and the notice says that something is left out.
+RC05 A review is opened with a receipt and has a date one month later; it can be put off once, by at most two months, with a reason.
+RC06 Only a person closes a review, with UPHELD or CHANGED and a reason. A call that names an agent is refused.
+RC07 The list of reviews shows what is late, and for each endpoint how often a person changed the decision.
+
+PASTE
+PA01 rules.snippet gives the code for an endpoint with its own names in it: html, javascript, python, php, curl, oorexx, ai.
+PA02 The Python line decides in one line. It raises when there is no decision; it never answers yes by default.
+PA03 The HTML needs one script line and attributes. What it guards is hidden until the rules say so, and hidden again when they
+     change their mind or cannot be reached. Tested in a real browser.
+PA04 A web page can only reach an endpoint that says public, only from the sites listed, and gets only the results listed:
+     no reasons, no receipt, no release.
+PA05 No snippet holds a secret. The browser snippet says that the server must check again.
+PA06 No snippet holds a rule. The text for an AI that writes code tells it to call and not to copy the rules.
+PA07 Every answer says on which date the rules in force change next, when that is known.
+PA08 A release that would break code already pasted (a new required parameter, a parameter or result gone, narrower values,
+     a new result value) says so, and goes to prod only when that is accepted.
+
+HOLES
+HO01 rules.holes gives one hole at a time, in plain words, with an example and the choices, and how many are left.
+HO02 A choice becomes a rule for exactly the cases of that hole, its dates included. It is tried first and written only when the example then gets
+     that answer.
+HO03 Two rules that disagree: choose which counts for the cases where both speak.
+HO04 After the rules come the data questions (DA08), the same way.
+HO05 A choice for a hole that is not there any more is refused.
+HO06 Walking 100 random rule sets from many holes to none ends every time, and each example along the way got the answer that was chosen.
+HO07 A hole that was only sampled is said to be so, and no rule is offered for it from samples.
+
+IN THE CORE
+CO05 All new tools pass in the real core with no guard refusal. An account that only reads cannot put, run, promote, fill or close.
+
+CHANGED at 14:45, before any code. Crypto has HMAC-SHA-512, so receipts and waiting states are sealed with a key of the customer's
+library, and nothing at all is kept here for a decision. RC02 and CH07 read "here is only the key that seals it" in place of "its digest".
+A state that went on is marked as used.
