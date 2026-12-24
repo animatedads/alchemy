@@ -1,0 +1,45 @@
+# ice40.cells - the primitives of the Lattice iCE40 family that this package interprets.
+# Architecture: Tom Dyer.  Code: Claude (Opus 5.6).
+# The names, ports and behaviour are published by the maker.  A line of this file is one primitive; see fpga/README.md.
+family: ice40
+title: Lattice iCE40 LP/HX/UP logic
+source: Lattice iCE Technology Library; iCE40 LP/HX Family Data Sheet DS1040
+LUT    SB_LUT4    O I0 I1 I2 I3   LUT_INIT
+TABLE  SB_CARRY   CO I0 I1 CI     00010111
+WIRE   SB_GB      GLOBAL_BUFFER_OUTPUT USER_SIGNAL_TO_GLOBAL_BUFFER
+FF     SB_DFF      Q rise C D 0
+FF     SB_DFFE     Q rise C D 0  enable=E
+FF     SB_DFFSR    Q rise C D 0  sync0=R
+FF     SB_DFFR     Q rise C D 0  async0=R
+FF     SB_DFFSS    Q rise C D 0  sync1=S
+FF     SB_DFFS     Q rise C D 0  async1=S
+FF     SB_DFFESR   Q rise C D 0  enable=E sync0=R enablefirst
+FF     SB_DFFER    Q rise C D 0  enable=E async0=R
+FF     SB_DFFESS   Q rise C D 0  enable=E sync1=S enablefirst
+FF     SB_DFFES    Q rise C D 0  enable=E async1=S
+FF     SB_DFFN     Q fall C D 0
+FF     SB_DFFNE    Q fall C D 0  enable=E
+FF     SB_DFFNSR   Q fall C D 0  sync0=R
+FF     SB_DFFNR    Q fall C D 0  async0=R
+FF     SB_DFFNSS   Q fall C D 0  sync1=S
+FF     SB_DFFNS    Q fall C D 0  async1=S
+FF     SB_DFFNESR  Q fall C D 0  enable=E sync0=R enablefirst
+FF     SB_DFFNER   Q fall C D 0  enable=E async0=R
+FF     SB_DFFNESS  Q fall C D 0  enable=E sync1=S enablefirst
+FF     SB_DFFNES   Q fall C D 0  enable=E async1=S
+RAM4K  SB_RAM40_4K      rise RCLK  rise WCLK
+RAM4K  SB_RAM40_4KNR    fall RCLKN rise WCLK
+RAM4K  SB_RAM40_4KNW    rise RCLK  fall WCLKN
+RAM4K  SB_RAM40_4KNRNW  fall RCLKN fall WCLKN
+REFUSE SB_IO           pads belong to the board: write the netlist before place and route puts them in
+REFUSE SB_GB_IO        pads belong to the board: write the netlist before place and route puts them in
+REFUSE SB_PLL40_CORE   a PLL is an analogue circuit: give the design its clock through a port
+REFUSE SB_PLL40_PAD    a PLL is an analogue circuit: give the design its clock through a port
+REFUSE SB_PLL40_2_PAD  a PLL is an analogue circuit: give the design its clock through a port
+REFUSE SB_PLL40_2F_CORE a PLL is an analogue circuit: give the design its clock through a port
+REFUSE SB_PLL40_2F_PAD a PLL is an analogue circuit: give the design its clock through a port
+REFUSE SB_HFOSC        an oscillator inside the chip: give the design its clock through a port
+REFUSE SB_LFOSC        an oscillator inside the chip: give the design its clock through a port
+REFUSE SB_MAC16        the multiplier block is not modelled yet: synthesise without -dsp
+REFUSE SB_SPRAM256KA   the large RAM is not modelled yet: synthesise without -spram
+REFUSE SB_WARMBOOT     loading another configuration is not modelled

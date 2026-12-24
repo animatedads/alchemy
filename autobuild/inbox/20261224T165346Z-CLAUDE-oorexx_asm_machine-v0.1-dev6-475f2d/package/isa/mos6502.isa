@@ -1,0 +1,218 @@
+# Published instruction set: MOS Technology 6502 (NMOS), the 151 documented opcodes
+#   operands | opcode, cycles     4+ one more when an index crosses a page
+#                                 2* one more when the branch is taken, two when it also crosses a page
+chip: mos6502
+title: MOS 6502, documented instructions
+source: MCS6500 Microcomputer Family Programming Manual, MOS Technology, 1976
+byteorder: little
+flags: N V D I Z C
+= ORA | Or with accumulator | m---m-
+imm | 09 2
+zp | 05 3
+zp,X | 15 4
+abs | 0D 4
+abs,X | 1D 4+
+abs,Y | 19 4+
+(zp,X) | 01 6
+(zp),Y | 11 5+
+= AND | And with accumulator | m---m-
+imm | 29 2
+zp | 25 3
+zp,X | 35 4
+abs | 2D 4
+abs,X | 3D 4+
+abs,Y | 39 4+
+(zp,X) | 21 6
+(zp),Y | 31 5+
+= EOR | Exclusive or with accumulator | m---m-
+imm | 49 2
+zp | 45 3
+zp,X | 55 4
+abs | 4D 4
+abs,X | 5D 4+
+abs,Y | 59 4+
+(zp,X) | 41 6
+(zp),Y | 51 5+
+= ADC | Add with carry | mm--mm
+imm | 69 2
+zp | 65 3
+zp,X | 75 4
+abs | 6D 4
+abs,X | 7D 4+
+abs,Y | 79 4+
+(zp,X) | 61 6
+(zp),Y | 71 5+
+= STA | Store accumulator | ------
+zp | 85 3
+zp,X | 95 4
+abs | 8D 4
+abs,X | 9D 5
+abs,Y | 99 5
+(zp,X) | 81 6
+(zp),Y | 91 6
+= LDA | Load accumulator | m---m-
+imm | A9 2
+zp | A5 3
+zp,X | B5 4
+abs | AD 4
+abs,X | BD 4+
+abs,Y | B9 4+
+(zp,X) | A1 6
+(zp),Y | B1 5+
+= CMP | Compare accumulator | m---mm
+imm | C9 2
+zp | C5 3
+zp,X | D5 4
+abs | CD 4
+abs,X | DD 4+
+abs,Y | D9 4+
+(zp,X) | C1 6
+(zp),Y | D1 5+
+= SBC | Subtract with borrow | mm--mm
+imm | E9 2
+zp | E5 3
+zp,X | F5 4
+abs | ED 4
+abs,X | FD 4+
+abs,Y | F9 4+
+(zp,X) | E1 6
+(zp),Y | F1 5+
+= ASL | Shift left | m---mm
+A | 0A 2
+zp | 06 5
+zp,X | 16 6
+abs | 0E 6
+abs,X | 1E 7
+= ROL | Rotate left through carry | m---mm
+A | 2A 2
+zp | 26 5
+zp,X | 36 6
+abs | 2E 6
+abs,X | 3E 7
+= LSR | Shift right | 0---mm
+A | 4A 2
+zp | 46 5
+zp,X | 56 6
+abs | 4E 6
+abs,X | 5E 7
+= ROR | Rotate right through carry | m---mm
+A | 6A 2
+zp | 66 5
+zp,X | 76 6
+abs | 6E 6
+abs,X | 7E 7
+= DEC | Decrement memory | m---m-
+zp | C6 5
+zp,X | D6 6
+abs | CE 6
+abs,X | DE 7
+= INC | Increment memory | m---m-
+zp | E6 5
+zp,X | F6 6
+abs | EE 6
+abs,X | FE 7
+= LDX | Load X | m---m-
+imm | A2 2
+zp | A6 3
+zp,Y | B6 4
+abs | AE 4
+abs,Y | BE 4+
+= LDY | Load Y | m---m-
+imm | A0 2
+zp | A4 3
+zp,X | B4 4
+abs | AC 4
+abs,X | BC 4+
+= STX | Store X | ------
+zp | 86 3
+zp,Y | 96 4
+abs | 8E 4
+= STY | Store Y | ------
+zp | 84 3
+zp,X | 94 4
+abs | 8C 4
+= CPX | Compare X | m---mm
+imm | E0 2
+zp | E4 3
+abs | EC 4
+= CPY | Compare Y | m---mm
+imm | C0 2
+zp | C4 3
+abs | CC 4
+= BIT | Test bits: N and V from memory, Z from the And | mm--m-
+zp | 24 3
+abs | 2C 4
+= JMP | Jump | ------
+abs | 4C 3
+(abs) | 6C 5
+= JSR | Call a subroutine | ------
+abs | 20 6
+= RTS | Return from subroutine | ------
+ | 60 6
+= RTI | Return from interrupt | mmmmmm
+ | 40 6
+= BRK | Software interrupt through $FFFE | ---1--
+ | 00 7
+= NOP | Nothing | ------
+ | EA 2
+= PHA | Push accumulator | ------
+ | 48 3
+= PLA | Pull accumulator | m---m-
+ | 68 4
+= PHP | Push flags | ------
+ | 08 3
+= PLP | Pull flags | mmmmmm
+ | 28 4
+= TAX | A to X | m---m-
+ | AA 2
+= TAY | A to Y | m---m-
+ | A8 2
+= TXA | X to A | m---m-
+ | 8A 2
+= TYA | Y to A | m---m-
+ | 98 2
+= TSX | Stack pointer to X | m---m-
+ | BA 2
+= TXS | X to stack pointer | ------
+ | 9A 2
+= INX | Increment X | m---m-
+ | E8 2
+= INY | Increment Y | m---m-
+ | C8 2
+= DEX | Decrement X | m---m-
+ | CA 2
+= DEY | Decrement Y | m---m-
+ | 88 2
+= CLC | Clear carry | -----0
+ | 18 2
+= SEC | Set carry | -----1
+ | 38 2
+= CLI | Allow interrupts | ---0--
+ | 58 2
+= SEI | Block interrupts | ---1--
+ | 78 2
+= CLV | Clear overflow | -0----
+ | B8 2
+= CLD | Binary arithmetic | --0---
+ | D8 2
+= SED | Decimal arithmetic | --1---
+ | F8 2
+= BPL | Branch if N is 0 | ------
+rel | 10 2*
+= BMI | Branch if N is 1 | ------
+rel | 30 2*
+= BVC | Branch if V is 0 | ------
+rel | 50 2*
+= BVS | Branch if V is 1 | ------
+rel | 70 2*
+= BCC | Branch if C is 0 | ------
+rel | 90 2*
+= BCS | Branch if C is 1 | ------
+rel | B0 2*
+= BNE | Branch if Z is 0 | ------
+rel | D0 2*
+= BEQ | Branch if Z is 1 | ------
+rel | F0 2*
+alias: BLT=BCC BGE=BCS
+! BRA PHX PHY PLX PLY STZ TRB TSB WAI STP RMB SMB BBR BBS INA DEA | was added with the 65C02 and does not exist on the NMOS 6502
+! LAX SAX DCP ISC ISB SLO RLA SRE RRA ANC ALR ARR XAA AXS KIL JAM | is an undocumented opcode of the NMOS 6502, not in the published set
