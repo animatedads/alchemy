@@ -1,0 +1,75 @@
+{
+  "kind": "article",
+  "id": "smtp-secure-stack.durable-dispatch",
+  "version": "0.5",
+  "sphere": "smtp-secure-stack",
+  "title": "Durable delivery, Storage Fabric and outbound dispatch",
+  "summary": "Message bytes are stored once as an immutable Storage Fabric object. Mailbox, quarantine and outbound spool state are projections referencing that object. Queue Fabric carries durable work references rather than a second authoritative message body.",
+  "authority": "implementation-contract",
+  "invariants": [
+    "Mailbox membership, quarantine and outbound spool records reference one authoritative stored message object.",
+    "Storage durability is verified before a location is treated as durable.",
+    "Queue Fabric transport and ACL semantics remain owned by Queue Fabric; SMTP publishes only its request contract.",
+    "Every dispatch attempt re-enters signature, EMAIL_SEND and egress-policy checks.",
+    "Recipient state is tracked independently so partial success does not retransmit recipients already accepted.",
+    "SMTP cannot provide exactly-once delivery across an ambiguous post-DATA connection loss; ambiguous outcomes must be represented explicitly rather than silently retried as certain failure.",
+    "A successful final SMTP DATA reply is remote acceptance evidence; a failed local journal commit after that point is not grounds to pretend the remote acceptance did not happen.",
+    "After a definitive final DATA reply, QUIT and close are cleanup only; cleanup exceptions must not replace the known recipient outcome or manufacture a retry.",
+    "DISPATCHING is journaled before network; unknown post-DATA outcome becomes UNCERTAIN, not automatic retry.",
+    "Owning worker tick recovers persisted due work; Queue Fabric retains CLAIM/ACK/NACK and partition ownership. Fleet lease fencing and power-loss recovery are not qualified.",
+    "Dev7.8 uses real durable Queue Fabric CLAIM/ACK/RELEASE; notification contains only opaque spool_id. A missed wakeup after spool commit remains accepted; native flock on the same local directory inode protects dispatcher journal transitions across processes. A killed process loses its lock, and interrupted recipient recovery becomes UNCERTAIN.",
+    "Dev7.9 keeps independent deferred recipient retry even with another HELD recipient, and revisits old aggregate HELD entries when recipient state is retryable.",
+    "Remote application admission idempotency and distributed transaction remain open (REQ-00009111/09113/09117); duplicate wakeup suppression is not duplicate SEND admission. RTO2 service ownership below application requires quorum and both journal and external-effect fencing. No replayable job compute may submit SMTP."
+  ],
+  "procedure": [
+    "Resolve the durable spool reference and reload the immutable Storage Fabric object.",
+    "Reconstruct the attributed session/principal evidence.",
+    "Call SmtpService.validateRelayRelease immediately before network release.",
+    "Establish next-hop SMTP and mandatory STARTTLS under the configured transport policy.",
+    "Persist recipient-level DELIVERED, DEFERRED, FAILED or ambiguous evidence and retry metadata."
+  ],
+  "provenance": [
+    {
+      "artifact": "oorexx_smtp_secure_stack_v0.1-dev11.zip",
+      "sha256": "95bf988357505e2ab59ec3264d702e9179c99be530cb55248647cf23ac3229bc",
+      "member": "oorexx_smtp_secure_stack_v0.1-dev11/src/SmtpDurableDelivery.cls",
+      "claim": "Implements Storage Fabric object, mailbox, quarantine and spool projections."
+    },
+    {
+      "artifact": "oorexx_smtp_secure_stack_v0.1-dev11.zip",
+      "sha256": "95bf988357505e2ab59ec3264d702e9179c99be530cb55248647cf23ac3229bc",
+      "member": "oorexx_smtp_secure_stack_v0.1-dev11/src/SmtpOutboundDispatcher.cls",
+      "claim": "Implements release-time revalidation and recipient-safe outbound dispatch/retry semantics."
+    },
+    {
+      "artifact": "animatedads/alchemy",
+      "member": "packages/oorexx_smtp_secure_stack_v0.1-dev7.7/src/SmtpInternetRelay.cls",
+      "claim": "Trusted relay construction and single-owner worker tick."
+    },
+    {
+      "artifact": "animatedads/alchemy",
+      "member": "packages/oorexx_smtp_secure_stack_v0.1-dev7.7/PUBLIC_INTERNET_DELIVERY.md",
+      "claim": "Retry, uncertainty, network and operator gates."
+    },
+    {
+      "artifact": "animatedads/alchemy",
+      "member": "packages/oorexx_smtp_secure_stack_v0.1-dev7.8/src/SmtpQueueFabricWorker.cls",
+      "claim": "Canonical durable notification consumption."
+    },
+    {
+      "artifact": "animatedads/alchemy",
+      "member": "packages/oorexx_smtp_secure_stack_v0.1-dev7.8/tests/qualification_queue.sh",
+      "claim": "Actual durable queue and independent process contention and death."
+    },
+    {
+      "artifact": "animatedads/alchemy",
+      "member": "packages/oorexx_smtp_secure_stack_v0.1-dev7.9/tests/test_outbound_dispatcher.rex",
+      "claim": "Mixed recipient state regression."
+    },
+    {
+      "artifact": "animatedads/alchemy",
+      "member": "autobuild/results/20261209T232110Z-bcb3fc327545-26892cf2/logs/01-smtp_grid_named_service_delivery.stdout.txt",
+      "claim": "Duplicate queue wakeup suppressed after delivery in logical MI demo."
+    }
+  ]
+}
