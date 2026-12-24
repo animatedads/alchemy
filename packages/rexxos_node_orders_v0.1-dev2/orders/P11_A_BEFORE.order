@@ -1,0 +1,16 @@
+# Order P11.a, ED209F (london1), before the change: it reads.  Architecture: Tom Dyer.  Written by: Claude (Opus 5.6), 24 Dec 2026.
+ORDER P11_A_BEFORE
+STEP 1 check the live site is up and as order P9.b left it
+RUN sha256sum -c /root/p9b-rexx-before.txt; echo "units=$(echo $(systemctl is-active rasenfalcon-public-https rasenfalcon-preview rasenfalcon-http-redirect))"; echo "site=$(curl -s -m 20 -o /dev/null -w "%{http_code}" https://www.rasenfalcon.com/)"; uptime
+EXPECT /usr/local/bin/rexx: OK
+EXPECT units=active active active
+EXPECT site=200
+STEP 2 check QEMU here can run an MI without KVM, and there is room for the kernel build
+RUN Q=$(ls /usr/libexec/qemu-kvm /usr/bin/qemu-system-x86_64 2>/dev/null | head -1); $Q --version | head -1; $Q -accel help; $Q -machine help | grep -m2 q35; ls /usr/libexec/virtiofsd; echo "free-mb=$(df -m --output=avail /var/lib | tail -1 | tr -d " ")"; [ "$(df -m --output=avail /var/lib | tail -1)" -gt 12000 ] && echo room=ok; [ "$(awk "/MemAvailable/{print \$2}" /proc/meminfo)" -gt 2500000 ] && echo memory=ok
+EXPECT tcg
+EXPECT q35
+EXPECT room=ok
+EXPECT memory=ok
+STEP 3 check what listens for the outside on the mail ports now (for the mail release later)
+RUN echo "mail ports taken: $(ss -ltnH | grep -c -E ":(25|587|993) ")"
+ONFAIL note

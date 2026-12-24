@@ -1,0 +1,49 @@
+PASS run.sh pins the published bundle dev45
+PASS the bundle has the check order G11_A
+PASS the bundle has the check order P11_A
+PASS the layer is built with every configuration line that the node file names
+PASS G11_A passes
+PASS exit code 0
+PASS the release is g11-1
+PASS no rollback on a pass
+PASS libffi is built when it is not there
+PASS a second run only checks
+PASS a second run does not deploy
+PASS a second run builds nothing
+PASS no libffi: stops at step 2
+PASS and applies nothing
+PASS a bad plan stops at step 4
+PASS and is not applied
+PASS a deploy that fails before the switch stops
+PASS and is not rolled back to an older one
+PASS a failed check 1 rolls back
+PASS with exit code 1
+PASS a failed check 7 keeps the release
+PASS and does not roll back
+PASS an unexpected release stops
+PASS nothing deployed there
+PASS G11_A refuses another node
+PASS P11_A passes
+PASS london1 runs g11-1
+PASS no unit is stopped on a pass
+PASS the grid step is applied once
+PASS a second run only checks
+PASS a second run makes no keys
+PASS P11_A refuses another node
+PASS nothing deployed there
+PASS P11_A needs P9.b first
+PASS a unit file that names the old folder stops it
+PASS nothing applied
+PASS a program that holds the old folder open stops it
+PASS nothing applied
+PASS a program started with the old folder's name stops it
+PASS nothing applied
+PASS a rexxos unit that runs stops it
+PASS nothing applied
+PASS a site that is down before stops it
+PASS nothing applied
+PASS a failed install takes the grid's units down
+PASS and shows the live site
+PASS a failed check of the live site takes the grid's units down
+PASS only the grid's own three units are stopped
+RESULT PASS
