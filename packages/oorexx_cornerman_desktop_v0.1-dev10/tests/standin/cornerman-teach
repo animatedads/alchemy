@@ -1,0 +1,22 @@
+#!/bin/sh
+# STAND-IN for Cornerman Teach dev16, for tests only: its answers are those that the real Cornerman core dev34 with the
+# rules plugin dev6 gave on 24 Dec 2026, kept in tests/recorded. What it was asked goes to $STANDIN_HOME/asked.
+here=$(cd "$(dirname "$0")/.." && pwd); H="${STANDIN_HOME:?}"
+echo "$1" >> "$H/ran"
+case "$1" in
+ account) [ -f "$H/old" ] && { echo "usage: teach terminal | teach browse [url]"; exit 0; }
+   if [ -f "$H/in" ]; then echo '{"status":"SIGNED_IN","endpoint":"https://corner.example","since":"2026-12-24T09:00:00Z"}'; else echo '{"status":"NOT_SIGNED_IN"}'; fi;;
+ signout) rm -f "$H/in"; echo '{"status":"SIGNED_OUT"}';;
+ signin) printf '%s\n' "$@" > "$H/signin.args"; echo '{"status":"OPEN","address":"https://corner.example/authorize?x=1"}'
+   i=0; while [ $i -lt 100 ]; do [ -f "$H/yes" ] && { touch "$H/in"; echo '{"status":"SIGNED_IN","endpoint":"https://corner.example"}'; exit 0; }
+     [ -f "$H/no" ] && { echo '{"status":"FAILED","code":"DENIED","says":"The answer was no."}'; exit 1; }; sleep 0.1; i=$((i+1)); done;;
+ bridge) while IFS= read -r l; do
+     case "$l" in *'"usage.status"'*) echo x >> "$H/usage.asked"; id=$(printf '%s' "$l" | sed 's/.*"id": *\([0-9]*\).*/\1/')
+       if [ -f "$H/usage.raw" ]; then cat "$H/usage.raw"; else sed 's/^{"id":[0-9]*,/{"id":'"$id"',/' "$here/recorded/usage.json"; fi; continue;; esac
+     printf '%s\n' "$l" >> "$H/asked"
+     t=$(printf '%s' "$l" | sed 's/.*"name": *"\(rules[a-z_.]*\)".*/\1/'); id=$(printf '%s' "$l" | sed 's/.*"id": *\([0-9]*\).*/\1/')
+     a=$(cat "$H/next" 2>/dev/null)
+     if [ -z "$a" ]; then case "$t" in rules.endpoints) a=list;; rules.describe) a=describe;; rules.holes) a=holes;; rules.hole_fill) a=holesdata;; rules.snippet) a=snippet;; *) a=decided;; esac; fi
+     [ -f "$H/slow" ] && sleep 1
+     case "$a" in raw:*) printf '%s\n' "${a#raw:}";; *) sed 's/^{"id":[0-9]*,/{"id":'"$id"',/' "$here/recorded/$a.json";; esac; done;;
+esac
