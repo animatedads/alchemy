@@ -1,0 +1,35 @@
+{
+ "kind": "article",
+ "id": "bench.mi",
+ "sphere": "cornerman-bench",
+ "version": "0.1-dev1",
+ "title": "In its own MI: store, loss, limits, log",
+ "section": "architecture",
+ "summary": "Tom, 24 December 2026: 'it will need it's own mi'. The bench holds no key and makes no outside call. A session is a recipe in lines of words: program, engine and version, faults, steps. BenchStore writes a new numbered copy ending in the line end and then removes the older, because ooRexx cannot replace a file in one move; reading takes the highest complete copy. Limits (steps, sessions, timelines) come with the request. A write repeated under one requestId runs once; that memory is lost with the MI. BenchLog writes one line for each call through oorexx_logging and never a word of a program.",
+ "authority": "built and tested offline (architecture Tom Dyer; code and writing Claude (Opus 5.6), 2026-12-24)",
+ "invariants": [
+  "A lost MI costs time, not work",
+  "A recipe of another engine version is refused",
+  "The log never has source, values or titles"
+ ],
+ "procedure": [
+  "service~exportTenant(tenant)",
+  "service~eraseTenant(tenant)"
+ ],
+ "provenance": [
+  {
+   "artifact": "packages/oorexx_cornerman_bench_v0.1-dev1/src/BenchStore.cls",
+   "sha256": "1e2788b6ed0bfe0671a5b1b07126a76b079cd69640ce222fa04cdde5091be692",
+   "claim": "numbered copies"
+  },
+  {
+   "artifact": "packages/oorexx_cornerman_bench_v0.1-dev1/src/BenchLog.cls",
+   "sha256": "e650d21cec9341b4ce56b4b40ca06ba2ced881dcca88172c0e32cb49961f837c",
+   "claim": "log through LogService"
+  }
+ ],
+ "qualification_boundaries": {
+  "status": "111 checks pass; 240 programs of the C corpus answer as their manifest says",
+  "field": "ooRexx 5.3.0 from the RexxLA mirror; not run in an MI"
+ }
+}
