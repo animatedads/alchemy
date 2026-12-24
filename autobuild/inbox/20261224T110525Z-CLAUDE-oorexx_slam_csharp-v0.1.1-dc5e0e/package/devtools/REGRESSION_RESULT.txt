@@ -1,0 +1,291 @@
+All 780 files (first held-out pair, dev and held, and the fresh set), after every fault found was fixed. Development data.
+Code: RELEASED.sha256. 24 December 2026.
+
+== part 1
+USING ONLY 3b0517_ExtendedEuclideanAlgorithm.cs  using System.Numerics
+USING ONLY 0a2f03_VietnameseClockNotationTests.cs UNCHECKED using System.Globalization
+USING ONLY 5ecaab_NegativeIntegersSequence.cs UNCHECKED using System.Numerics
+FLAGGED cast 033115_TimeoutHelper.cs line 193 AMBIGUOUS: [(int)] -> []
+      LOSSY_CAST line 193: long to int needs a cast; a value outside int's range changes
+REFUSED using 42e021_Program.cs line 2 REFUSED: [using Humanizer;
+] -> []
+      NO_FIX line 8: CS1061 'TimeSpan' does not contain a definition for 'Humanize'; it has nothing like that name
+      NO_FIX line 10: CS1061 'TimeSpan' does not contain a definition for 'Humanize'; it has nothing like that name
+USING ONLY 271b82_UrduTimeUnitTests.cs UNCHECKED using System.Globalization
+USING ONLY 1da17f_Geohash.cs  using System.Text
+USING ONLY 342e0b_AlbanianLocaleParityTests.cs UNCHECKED using System.Globalization
+FLAGGED cast 84da48_Md2Digest.cs line 66 AMBIGUOUS: [(byte)] -> []
+      LOSSY_CAST line 70: int to byte needs a cast; a value outside byte's range changes
+FLAGGED cast 84da48_Md2Digest.cs line 136 AMBIGUOUS: [(byte)] -> []
+      LOSSY_CAST line 136: int to byte needs a cast; a value outside byte's range changes
+USING ONLY 1abaf4_NewtonSquareRoot.cs  using System.Numerics
+USING ONLY 0843b5_HausaTimeUnitTests.cs UNCHECKED using System.Globalization
+USING ONLY 2c8a69_ByteSizeMultiSectionFormatTests.cs UNCHECKED using System.Globalization
+USING ONLY 40dc45_SwahiliRelativeDateTests.cs UNCHECKED using System.Globalization
+USING ONLY 3bb65a_StackBasedQueueTests.cs UNCHECKED using System.Text
+USING ONLY 41957f_Floor.cs  using System.Numerics
+USING ONLY 18475d_Abs.cs  using System.Numerics
+USING ONLY 409d17_UrduNumberToWordsTests.cs UNCHECKED using System.Globalization
+USING ONLY 5745e5_CakeNumbersSequenceTests.cs UNCHECKED using System.Numerics
+USING ONLY 3a2d07_DefaultDateTimeOffsetHumanizeStrategy.cs UNCHECKED using System.Globalization
+FLAGGED cast 061d0a_ContractedOneScaleNumberToWordsConverter.cs line 141 AMBIGUOUS: [(ulong)] -> []
+      LOSSY_CAST line 141: long to ulong needs a cast; a value outside ulong's range changes
+USING ONLY 2b7eff_NepaliRelativeDateTests.cs UNCHECKED using System.Globalization
+FLAGGED cast 409ff4_FibonacciHeap.cs line 344 AMBIGUOUS: [(int)] -> []
+      LOSSY_CAST line 347: double to int needs a cast, and the cast drops the fraction (Math.Round would round it)
+USING ONLY 224512_ModuloSuffixOrdinalizer.cs UNCHECKED using System.Collections.Frozen
+USING ONLY 023768_MatchstickTriangleSequence.cs UNCHECKED using System.Numerics
+USING ONLY 4eb233_CaesarEncoder.cs UNCHECKED using System.Text
+USING ONLY 3f6916_TraditionalChineseFinancialNumeralTests.cs UNCHECKED using System.Globalization
+REFUSED new 14c392_ThreadPerTaskkScheduler.cs line 21 REFUSED: [new ] -> []
+      SEMICOLON line 22: ; added
+      BRACE_REMOVED line 34: a } with no { removed
+      NO_FIX line 23: CS1519 Invalid token '{' in a member declaration
+      NO_FIX line 24: CS1519 Invalid token '=' in a member declaration
+      NO_FIX line 24: CS1519 Invalid token '=' in a member declaration
+      NO_FIX line 25: CS1022 Type or namespace definition, or end-of-file expected
+FLAGGED cast 81c06d_NarcissisticNumberChecker.cs line 29 AMBIGUOUS: [(int)] -> []
+      WIDENED line 31: sum is given a double later: declared double
+USING ONLY 571d07_PermutationTests.cs UNCHECKED using System.Numerics
+REFUSED using 29cb13_Program.cs line 2 REFUSED: [using Humanizer;
+] -> []
+      NO_FIX line 6: CS1061 'string[]' does not contain a definition for 'Humanize'; it has nothing like that name
+      NO_FIX line 8: CS1061 'Person[]' does not contain a definition for 'Humanize'; it has nothing like that name
+      NO_FIX line 9: CS1061 'string?[]' does not contain a definition for 'Humanize'; it has nothing like that name
+      NO_FIX line 10: CS1061 'int' does not contain a definition for 'Tupleize'; it has nothing like that name
+USING ONLY 1cd076_KummerNumbersSequenceTests.cs UNCHECKED using System.Numerics
+USING ONLY 07f461_ArabicWordsToNumberTests.cs UNCHECKED using System.Globalization
+USING ONLY 288969_SinhalaLocaleParityTests.cs UNCHECKED using System.Globalization
+USING ONLY 4b4eac_FibonacciSequence.cs UNCHECKED using System.Numerics
+USING ONLY 25fa9f_MillerRabinPrimalityTest.cs UNCHECKED using System.Numerics
+USING ONLY 5b8b2f_MatchstickTriangleSequenceTests.cs UNCHECKED using System.Numerics
+USING ONLY 0dac8b_FeistelCipher.cs UNCHECKED using System.Text
+USING ONLY 42e038_RtlBidiControlSweep.cs UNCHECKED using System.Globalization
+USING ONLY 39d85e_ToTitleCase.cs UNCHECKED using System.Globalization
+USING ONLY 27b213_BankAccount.cs UNCHECKED using System.Transactions
+USING ONLY 302fa7_DefaultCollectionFormatter.cs UNCHECKED using System.Text
+USING ONLY 77cc65_FermatPrimeChecker.cs  using System.Numerics
+USING ONLY 3b2d9e_CollectionHumanizeTests.cs UNCHECKED using System.Globalization
+USING ONLY 24b157_SwahiliTimeUnitTests.cs UNCHECKED using System.Globalization
+WRONG methodcase 21e60a_SlovakGenderedOrdinalTests.cs line 27 UNCHECKED: [ToString] -> [toString]
+      USING_ADDED line 6: using System.Globalization
+      CASE_FIXED line 29: toString() is spelled ToString()
+REFUSED cast 11f383_TransformersBenchmarks.cs line 9 REFUSED: [(int)] -> []
+      NO_FIX line 8: CS1929 'IEnumerable<char>' does not contain a definition for 'Concat' and the best extension method overload 'ParallelEnumerable.Concat<int>(ParallelQuery<int>, IEnumerable<int>)' requires a receiver of type 'System.Linq.ParallelQ
+REFUSED cast 11f383_TransformersBenchmarks.cs line 21 REFUSED: [(char)] -> []
+      NO_FIX line 8: CS0029 Cannot implicitly convert type 'int' to 'char'
+USING ONLY 7dc7c7_ListBasedQueueTests.cs UNCHECKED using System.Text
+USING ONLY 2bdc2d_NumberOfPrimesByPowersOf10Sequence.cs UNCHECKED using System.Numerics
+USING ONLY 26d836_KummerNumbersSequence.cs UNCHECKED using System.Numerics
+USING ONLY 08b63f_VigesimalCompoundWordsToNumberConverter.cs UNCHECKED using System.Collections.Frozen
+USING ONLY 2ebdf4_WordsToDecimalNumberExtension.cs UNCHECKED using System.Globalization
+FLAGGED methodcase 361303_SortedListTests.cs line 92 AMBIGUOUS: [Remove] -> [remove]
+      NAME_FIXED line 92: remove with a number read as Java's remove(index): RemoveAt
+USING ONLY 01985f_SupportedCultureTests.cs UNCHECKED using System.Globalization
+USING ONLY 604f00_CatalanSequence.cs UNCHECKED using System.Numerics
+USING ONLY 011294_Program.cs UNCHECKED using System.Text
+USING ONLY 06c5db_NumberWordPhraseTests.cs UNCHECKED using System.Globalization
+USING ONLY 0483a9_Program.cs UNCHECKED using System.Diagnostics
+USING ONLY 2d9ad9_IDateTimeOffsetHumanizeStrategy.cs  using System.Globalization
+USING ONLY 33eb35_WordsToNumberLongTests.cs UNCHECKED using System.Globalization
+USING ONLY 2ec248_Factorial.cs  using System.Numerics
+USING ONLY 0b17f5_UseCultureAttribute.cs UNCHECKED using System.Globalization
+USING ONLY 2bb78e_CentralPolygonalNumbersSequenceTests.cs UNCHECKED using System.Numerics
+USING ONLY 0ba42d_IndianScaleFormNumberToWordsConverter.cs UNCHECKED using System.Collections.Frozen
+USING ONLY 2e1a05_SimplifiedChineseFinancialNumeralTests.cs UNCHECKED using System.Globalization
+REFUSED using 372ad4_Program.cs line 2 REFUSED: [using Humanizer;
+] -> []
+      NO_FIX line 5: CS1061 'string' does not contain a definition for 'ToNumber'; it has nothing like that name
+      NO_FIX line 6: CS1061 'string' does not contain a definition for 'TryToNumber'; it has nothing like that name
+      NO_FIX line 10: CS1061 'string' does not contain a definition for 'TryToNumber'; it has nothing like that name
+USING ONLY 17fe43_LocalizedInflectionCatalog.cs UNCHECKED using System.Globalization
+USING ONLY 30382d_WordsToNumberExtension.cs UNCHECKED using System.Globalization
+REFUSED using 13769b_client.cs line 6 REFUSED: [using System.Security.Cryptography.X509Certificates;
+] -> []
+      NO_FIX line 104: CS0123 No overload for 'RemoteCertValidate' matches delegate 'RemoteCertificateValidationCallback'
+USING ONLY 110345_TetrahedralSequenceTests.cs UNCHECKED using System.Numerics
+USING ONLY 2ad128_ConjoinedGenderedScaleNumberToWordsConverterTests.cs UNCHECKED using System.Globalization
+USING ONLY 39d39a_BinomialCoefficient.cs  using System.Numerics
+FLAGGED cast 146b8c_LinkingScaleNumberToWordsConverter.cs line 102 AMBIGUOUS: [(ulong)] -> []
+      LOSSY_CAST line 102: long to ulong needs a cast; a value outside ulong's range changes
+USING ONLY 185ae4_Program.cs UNCHECKED using System.Diagnostics
+USING ONLY 2fe4f4_JoinedScaleNumberToWordsConverterTests.cs UNCHECKED using System.Globalization
+USING ONLY 23bbeb_DateTimeHumanizeAlgorithms.cs UNCHECKED using System.Globalization
+USING ONLY 4106f1_SwissGermanWordsToNumberTests.cs UNCHECKED using System.Globalization
+USING ONLY 3504c0_SinhalaWordsToNumberTests.cs UNCHECKED using System.Globalization
+USING ONLY 5eb0b2_EuclidNumbersSequence.cs UNCHECKED using System.Numerics
+USING ONLY 0cb00b_LocalizedInflectionTests.cs UNCHECKED using System.Globalization
+USING ONLY 245f35_AllThreesSequence.cs UNCHECKED using System.Numerics
+USING ONLY 818dda_KolakoskiSequence.cs UNCHECKED using System.Numerics
+USING ONLY 63ddbf_ArrayBasedQueueTests.cs UNCHECKED using System.Text
+USING ONLY 3b1c2b_SerbianWordsToNumberTests.cs UNCHECKED using System.Globalization
+USING ONLY 282f1a_ByteFormattingAdditionalTests.cs UNCHECKED using System.Globalization
+USING ONLY 62304a_CatalanSequenceTest.cs UNCHECKED using System.Numerics
+WRONG methodcase 07c269_PolishGenderedOrdinalTests.cs line 27 UNCHECKED: [ToString] -> [toString]
+      USING_ADDED line 6: using System.Globalization
+      CASE_FIXED line 29: toString() is spelled ToString()
+files 390 left alone 319 using added only 71 false alarms 0
+kind         right flagged refused unseen legal warned wrong
+semi           594       0       0      0     3      0     0
+keyword        589       0       0      7     6      0     0
+typecase       271       0       0      0     0      0     0
+methodcase     213       1       0    253     6      0     2
+length          89       0       0     45     0      0     0
+quotes         293       0       0      1     5      0     0
+words           77       0       0      3     0      0     0
+using           14       0       4    180     0     11     0
+equals3        165       0       0      1     0      0     0
+cast             3       7       2      9     0      1     0
+brace          310       0       0      0     3      0     0
+foreach         59       0       0      1     0      0     0
+hash           439       0       0      0     0      0     0
+bool           215       0       0      9     0      0     0
+break            5       0       0      0     0      0     0
+suffix           0       0       0      2     0      0     0
+new             48       0       1      6     0      0     0
+template         2       0       0      0     0      0     0
+loop             8       0       0     12     2      5     0
+heads          148       0       0     20     9      0     0
+ALL           3542       8       7    549    34     17     2
+
+== part 2
+USING ONLY 32a6f0_PortugueseWordsToNumberTests.cs UNCHECKED using System.Globalization
+REFUSED using 24196e_Program.cs line 2 REFUSED: [using Humanizer;
+] -> []
+      NO_FIX line 8: CS1061 'DateTime' does not contain a definition for 'Humanize'; it has nothing like that name
+      NO_FIX line 12: CS1061 'TimeSpan' does not contain a definition for 'Humanize'; it has nothing like that name
+USING ONLY 1abed3_FermatPrimesSequence.cs UNCHECKED using System.Numerics
+WRONG methodcase 3bfb15_HausaOrdinalTests.cs line 13 UNCHECKED: [ToString] -> [toString]
+      USING_ADDED line 13: using System.Globalization
+      CASE_FIXED line 15: toString() is spelled ToString()
+USING ONLY 659ab5_BinaryPrimeConstantSequence.cs UNCHECKED using System.Numerics
+USING ONLY 32eb6b_DelimitedCollectionFormatter.cs UNCHECKED using System.Text
+USING ONLY 2df1b4_IgboNumberToWordsTests.cs UNCHECKED using System.Globalization
+FLAGGED cast 0a3c7f_GallopingStrategy.cs line 85 AMBIGUOUS: [(int)] -> []
+      LOSSY_CAST line 89: long to int needs a cast; a value outside int's range changes
+      LOSSY_CAST line 93: long to int needs a cast; a value outside int's range changes
+USING ONLY 39ee8d_InvertedTensNumberToWordsConverter.cs UNCHECKED using System.Text
+USING ONLY 15a5e2_TimeSpanDehumanizeTests.cs UNCHECKED using System.Globalization
+USING ONLY 3703dd_ContextualDecimalNumberToWordsConverter.cs UNCHECKED using System.Collections.Frozen
+USING ONLY 262752_PolicyFromService.cs UNCHECKED using System.Diagnostics
+FLAGGED cast 101ac1_JulianEaster.cs line 21 AMBIGUOUS: [(int)] -> []
+      ARGUMENT_FIXED line 24: decimal to int needs a cast, and the cast drops the fraction (Math.Round would round it)
+USING ONLY 23ad4f_WordsToNumberTokenizer.cs  using System.Diagnostics.CodeAnalysis
+USING ONLY 49f271_Palindrome.cs  using System.Text.RegularExpressions
+USING ONLY 1a3c37_GujaratiOrdinalTests.cs UNCHECKED using System.Globalization
+USING ONLY 7e97ab_FactorialSequence.cs UNCHECKED using System.Numerics
+USING ONLY 38f123_PunjabiDurationTests.cs UNCHECKED using System.Globalization
+USING ONLY 342977_TimeSpanDehumanizeExtensions.cs  using System.Globalization
+USING ONLY 283c30_FixedNumberOfWordsTruncator.cs UNCHECKED using System.Diagnostics.CodeAnalysis
+USING ONLY 512857_EuclidNumbersSequenceTests.cs UNCHECKED using System.Numerics
+USING ONLY 5d0185_OnesCountingSequenceTest.cs UNCHECKED using System.Numerics
+FLAGGED cast 32cc2b_TbcPadding.cs line 51 AMBIGUOUS: [(byte)] -> []
+      LOSSY_CAST line 51: int to byte needs a cast; a value outside byte's range changes
+FLAGGED cast 4198ea_SkipList.cs line 44 AMBIGUOUS: [(int)] -> []
+      LOSSY_CAST line 44: double to int needs a cast, and the cast drops the fraction (Math.Round would round it)
+USING ONLY 008b6e_ExtendedEuclideanAlgorithmTest.cs UNCHECKED using System.Numerics
+USING ONLY 076ec5_IrishLocaleParityTests.cs UNCHECKED using System.Globalization
+USING ONLY 088854_MillerRabinPrimalityChecker.cs  using System.Numerics
+USING ONLY 3b455a_IGrammaticalCaseTimeSpanHumanizeStrategy.cs UNCHECKED using System.Globalization
+USING ONLY 4470b7_PunjabiArabicVariantTests.cs UNCHECKED using System.Globalization
+USING ONLY 023efa_EnumBenchmarks.cs UNCHECKED using System.ComponentModel
+USING ONLY 8245e8_DivisorsCountSequenceTests.cs UNCHECKED using System.Numerics
+USING ONLY 277cdb_AbsTests.cs UNCHECKED using System.Numerics
+USING ONLY 0ee1cc_AllOnesSequence.cs UNCHECKED using System.Numerics
+USING ONLY 418cae_PowersOf10Sequence.cs UNCHECKED using System.Numerics
+USING ONLY 1ef752_RomanianLocaleRegressionTests.cs UNCHECKED using System.Globalization
+USING ONLY 09f015_SwahiliNumberToWordsTests.cs UNCHECKED using System.Globalization
+USING ONLY 546b71_FermatNumbersSequence.cs UNCHECKED using System.Numerics
+USING ONLY 3111c4_RomanNumeralExtensions.cs UNCHECKED using System.Text.RegularExpressions
+USING ONLY 25b4d6_DefaultTimeSpanHumanizeStrategy.cs UNCHECKED using System.Globalization
+USING ONLY 23fb70_PunjabiOrdinalTests.cs UNCHECKED using System.Globalization
+USING ONLY 5761e2_KolakoskiSequence2.cs UNCHECKED using System.Numerics
+USING ONLY 006b37_SomaliPhraseTests.cs UNCHECKED using System.Globalization
+USING ONLY 05bfb5_Program.cs UNCHECKED using System.Diagnostics
+REFUSED using 03b34a_Program.cs line 3 REFUSED: [using Humanizer;
+] -> []
+      NO_FIX line 9: CS1061 'Access' does not contain a definition for 'Humanize'; it has nothing like that name
+      NO_FIX line 10: CS1061 'string' does not contain a definition for 'DehumanizeTo'; it has nothing like that name
+      NO_FIX line 11: CS1061 'Access' does not contain a definition for 'Humanize'; it has nothing like that name
+REFUSED using 1cf668_Program.cs line 2 REFUSED: [using Humanizer;
+] -> []
+      NO_FIX line 6: CS1061 'string[]' does not contain a definition for 'Humanize'; it has nothing like that name
+      NO_FIX line 8: CS1061 'Person[]' does not contain a definition for 'Humanize'; it has nothing like that name
+      NO_FIX line 9: CS1061 'string?[]' does not contain a definition for 'Humanize'; it has nothing like that name
+      NO_FIX line 10: CS1061 'int' does not contain a definition for 'Tupleize'; it has nothing like that name
+USING ONLY 1bd000_GolombsSequence.cs UNCHECKED using System.Numerics
+USING ONLY 3b88c8_AsconDigestTests.cs UNCHECKED using System.Text
+FLAGGED cast 4d8dcc_SegmentTree.cs line 20 AMBIGUOUS: [(int)] -> []
+      LOSSY_CAST line 21: double to int needs a cast, and the cast drops the fraction (Math.Round would round it)
+      ARGUMENT_FIXED line 24: double to int needs a cast, and the cast drops the fraction (Math.Round would round it)
+      LOSSY_CAST line 29: double to int needs a cast, and the cast drops the fraction (Math.Round would round it)
+      ARGUMENT_FIXED line 29: double to int needs a cast, and the cast drops the fraction (Math.Round would round it)
+      ARGUMENT_FIXED line 29: double to int needs a cast, and the cast drops the fraction (Math.Round would round it)
+USING ONLY 0d7414_KonkaniLocaleTests.cs UNCHECKED using System.Globalization
+USING ONLY 3f7d25_FrenchWordsToNumberTests.cs UNCHECKED using System.Globalization
+USING ONLY 11ef14_QueueBasedStackTests.cs UNCHECKED using System.Text
+USING ONLY 579a2e_PrimesSequence.cs UNCHECKED using System.Numerics
+USING ONLY 39859d_DynamicLengthAndPreserveWordsTruncator.cs UNCHECKED using System.Diagnostics.CodeAnalysis
+USING ONLY 1bb36c_HarmonyOrdinalNumberToWordsConverter.cs UNCHECKED using System.Collections.Frozen
+USING ONLY 400d00_RecamansSequence.cs UNCHECKED using System.Numerics
+USING ONLY 09d18e_GreekWordsToNumberTests.cs UNCHECKED using System.Globalization
+USING ONLY 04b66b_BengaliWordsToNumberTests.cs UNCHECKED using System.Globalization
+USING ONLY 020a4c_ProductDetails.cs UNCHECKED using System.Text.Json.Serialization
+USING ONLY 0e438d_KochSnowflake.cs UNCHECKED using System.Numerics
+USING ONLY 65cef7_OpenKnightTourTests.cs UNCHECKED using System.ComponentModel
+USING ONLY 1ec087_Program.cs UNCHECKED using System.Diagnostics
+USING ONLY 10f2d2_WordsToNumberCompatibilityTests.cs UNCHECKED using System.Globalization
+REFUSED using 383cf3_Program.cs line 2 REFUSED: [using Humanizer;
+] -> []
+      NO_FIX line 8: CS1061 'TimeSpan' does not contain a definition for 'Humanize'; it has nothing like that name
+      NO_FIX line 10: CS1061 'TimeSpan' does not contain a definition for 'Humanize'; it has nothing like that name
+USING ONLY 2209ed_NumberToWordsTests.cs UNCHECKED using System.Globalization
+USING ONLY 7147e1_TetranacciNumbersSequenceTests.cs UNCHECKED using System.Numerics
+FLAGGED cast 162ab6_examples.cs line 19 AMBIGUOUS: [(int)] -> []
+      LOSSY_CAST line 19: double to int needs a cast, and the cast drops the fraction (Math.Round would round it)
+USING ONLY 1fd133_CodeMetricsReportExtensions.cs UNCHECKED using System.Globalization
+USING ONLY 1d83b8_RomanianWordsToNumberTests.cs UNCHECKED using System.Globalization
+USING ONLY 41416a_PrimePiSequence.cs UNCHECKED using System.Numerics
+USING ONLY 4991b0_InfixToPostfix.cs  using System.Text
+FLAGGED cast 1528e5_TrialDivisionFactorizer.cs line 17 AMBIGUOUS: [(int)] -> []
+      ARGUMENT_FIXED line 17: double to int needs a cast, and the cast drops the fraction (Math.Round would round it)
+USING ONLY 20c788_Program.cs UNCHECKED using System.Diagnostics
+USING ONLY 3d4a28_LocaleDurationCaseTable.cs UNCHECKED using System.Globalization
+USING ONLY 3025a1_SwahiliDataUnitsTests.cs UNCHECKED using System.Globalization
+USING ONLY 20818c_NumberWordMagnitudeTests.cs UNCHECKED using System.Globalization
+REFUSED using 2d47f1_Program.cs line 2 REFUSED: [using Humanizer;
+] -> []
+      NO_FIX line 8: CS1061 'TimeSpan' does not contain a definition for 'Humanize'; it has nothing like that name
+      NO_FIX line 10: CS1061 'TimeSpan' does not contain a definition for 'Humanize'; it has nothing like that name
+USING ONLY 712e48_LucasNumbersBeginningAt2Sequence.cs UNCHECKED using System.Numerics
+USING ONLY 4df023_ChineseRemainderTheoremTest.cs UNCHECKED using System.Numerics
+USING ONLY 1ad0e9_TruncateExtensions.cs UNCHECKED using System.Diagnostics.CodeAnalysis
+USING ONLY 3517fe_CentralPolygonalNumbersSequence.cs UNCHECKED using System.Numerics
+FLAGGED cast 232988_BucketSorter.cs line 57 AMBIGUOUS: [(int)] -> []
+      LOSSY_CAST line 67: double to int needs a cast, and the cast drops the fraction (Math.Round would round it)
+      LOSSY_CAST line 68: double to int needs a cast, and the cast drops the fraction (Math.Round would round it)
+USING ONLY 130475_HindiDataUnitsTests.cs UNCHECKED using System.Globalization
+USING ONLY 1df534_NewtonSquareRootTests.cs UNCHECKED using System.Numerics
+files 390 left alone 321 using added only 69 false alarms 0
+kind         right flagged refused unseen legal warned wrong
+semi           595       0       0      1     8      0     0
+keyword        592       0       0      9    10      0     0
+typecase       284       0       0      0     0      0     0
+methodcase     235       0       0    244    11      0     1
+length         104       0       0     42     0      0     0
+quotes         275       0       0      1     7      0     0
+words           96       0       0      1     0      0     0
+using           26       0       5    169     2      7     0
+equals3        175       0       0      0     0      0     0
+cast             3       8       0      9     2      4     0
+brace          309       0       0      0     6      0     0
+foreach         71       0       0      0     0      0     0
+hash           436       0       0      0     0      0     0
+bool           205       0       0     15     0      0     0
+break            1       0       0      2     0      0     0
+suffix           2       0       0      4     0      0     0
+new             51       0       0      7     0      0     0
+template         3       0       0      0     0      0     0
+loop             1       0       0     12     0      4     0
+heads          165       0       0     24    10      0     0
+ALL           3629       8       5    540    56     15     1

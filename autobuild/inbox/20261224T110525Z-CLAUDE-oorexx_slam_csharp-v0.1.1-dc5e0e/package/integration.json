@@ -1,0 +1,11 @@
+{
+  "schema": "alchemy.autobuild.integration/0.3",
+  "package": {"name": "oorexx_slam_csharp", "version": "0.1.1", "kind": "oorexx"},
+  "working_directory": ".",
+  "environment": {"set": {"ALCHEMY_REPO_ROOT": "${REPO_ROOT}"}},
+  "tests": [
+    {"name": "manifest", "argv": ["sha256sum", "-c", "--quiet", "MANIFEST.sha256"], "timeout_seconds": 60},
+    {"name": "all", "argv": ["bash", "run_tests.sh"], "timeout_seconds": 900}
+  ],
+  "publish": {"tree": {"source": ".", "path": "packages/oorexx_slam_csharp_v0.1.1"}}
+}

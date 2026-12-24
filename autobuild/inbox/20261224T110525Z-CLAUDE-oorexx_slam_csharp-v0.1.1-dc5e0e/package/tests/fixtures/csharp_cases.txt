@@ -1,0 +1,447 @@
+# c001 |  | STRING_PARSED TO_STRING TO_STRING | 
+<int x = (int) "42"; string s = (string) 42; string t = 5;
+>int x = int.Parse("42"); string s = 42.ToString(); string t = 5.ToString();
+# c002 | AMBIGUOUS | LITERAL_SUFFIX LITERAL_SUFFIX WIDENED WIDENED LOSSY_CAST | 
+<float f = 1.5; decimal m = 1.5; byte b = 300; int big = 3000000000; long l = 5; int i = l;
+>float f = 1.5f; decimal m = 1.5m; int b = 300; long big = 3000000000; long l = 5; int i = (int) l;
+# c003 |  | QUOTES QUOTES QUOTES | 
+<char c = "a"; string s = 'a'; string u = 'abc';
+>char c = 'a'; string s = "a"; string u = "abc";
+# c004 | AMBIGUOUS | CONDITION ASSIGN_IN_CONDITION CONDITION CONDITION CONDITION | IMPLICIT_USINGS
+<int n = 3; if (n) {} if (n = 5) {} string s = ""; if (s) {} if (!s) {} var l = new List<int>(); if (!l) {}
+>int n = 3; if (n != 0) {} if (n == 5) {} string s = ""; if (!string.IsNullOrEmpty(s)) {} if (string.IsNullOrEmpty(s)) {} var l = new List<int>(); if (l.Count == 0) {}
+# c005 | AMBIGUOUS | NOT_A_METHOD CASE_FIXED MISSING_CALL NAME_FIXED NAME_FIXED NOT_A_METHOD | 
+<string s = "ab"; int n = s.Length(); int k = s.length; var u = s.ToUpper; int[] a = {1}; int z = a.Count; if (a.Count > 0) {} int y = a.length();
+>string s = "ab"; int n = s.Length; int k = s.Length; var u = s.ToUpper(); int[] a = {1}; int z = a.Length; if (a.Length > 0) {} int y = a.Length;
+# c006 | REFUSED | MISSING_CALL NO_FIX NO_FIX | 
+<var l = new List<string>(); int n = l.Count(); int q = l.Count; if (l.Count > 1) {} l.Length; int m = l.Length;
+# c007 | AMBIGUOUS | NAME_FIXED NAME_FIXED NAME_FIXED CASE_FIXED | IMPLICIT_USINGS
+<var d = new Dictionary<string,int>(); d.put("a", 1); foreach (var k in d.keySet()) {} int v = d.get("a"); bool h = d.containsKey("a");
+>var d = new Dictionary<string,int>(); d["a"] = 1; foreach (var k in d.Keys) {} int v = d["a"]; bool h = d.ContainsKey("a");
+# c008 |  | CASE_FIXED CASE_FIXED CASE_FIXED CASE_FIXED CASE_FIXED CASE_FIXED | IMPLICIT_USINGS
+<console.writeline("x"); Console.Writeline("x"); math.max(1, 2); Console.writeline(1);
+>Console.WriteLine("x"); Console.WriteLine("x"); Math.Max(1, 2); Console.WriteLine(1);
+# c009 |  | KEYWORD_CASE KEYWORD_CASE KEYWORD_CASE | IMPLICIT_USINGS
+<Public Static Void Main(String[] args) { }
+>public static void Main(String[] args) { }
+# c010 |  | SEMICOLON | 
+<int x = 5
+>int x = 5;
+# c011 | AMBIGUOUS | DECLARED NAME_FIXED NAME_FIXED | IMPLICIT_USINGS
+<x = 5; print("a"); int n = len("abc");
+>var x = 5; Console.WriteLine("a"); int n = "abc".Length;
+# c012 |  | NAME_FIXED NAME_FIXED DIAMOND NAME_FIXED NAME_FIXED | IMPLICIT_USINGS
+<String s = null; boolean b = true; ArrayList<String> l = new ArrayList<>(); HashMap<String, Integer> m = null;
+>String s = null; bool b = true; List<String> l = new(); Dictionary<String, int> m = null;
+# c013 | REFUSED | WORD_OPERATOR NO_FIX | 
+<if (true and false) {} var q = x => x + 1;
+# c014 |  | COLLECTION_MADE COLLECTION_MADE | IMPLICIT_USINGS
+<var x = [1, 2]; int[] y = [1, 2]; List<int> z = [1]; Dictionary<string,int> w = {};
+>var x = new[] { 1, 2 }.ToList(); int[] y = [1, 2]; List<int> z = [1]; Dictionary<string,int> w = new() {};
+# c015 |  | NAME_FIXED | IMPLICIT_USINGS
+<System.out.println("a");
+>Console.WriteLine("a");
+# c016 |  | FOREACH | IMPLICIT_USINGS
+<for (String s : new string[]{"a"}) { }
+>foreach (String s in new string[]{"a"}) { }
+# c017 |  | JAVA_OVERRIDE CASE_FIXED | IMPLICIT_USINGS
+<class A { @Override public String toString() { return ""; } }
+>class A { public override String ToString() { return ""; } }
+# c018 | UNCHECKED | INHERITANCE INHERITANCE | UNCHECKED UNCHECKED
+<class A extends B implements C { }
+>class A : B, C { }
+# c019 | REFUSED | STRING_PARSED NO_FIX NO_FIX NO_FIX | 
+<class A { public string ToString() { return ""; } public override string Tostring() { return ""; } int f(){ return "a"; } void g(){ return 1; } int h(){ } }
+# c020 | AMBIGUOUS | STATIC_ADDED ASYNC_ADDED | IMPLICIT_USINGS
+<class A { int g() { return 1; } static void Main() { g(); } void h() { await Task.Delay(1); } }
+>class A { static int g() { return 1; } static void Main() { g(); } async Task h() { await Task.Delay(1); } }
+# c021 | INCOMPLETE | BRACE_ADDED | 
+<class A { void f() { int x = 1;
+>class A { void f() { int x = 1;\n    }\n}\n
+# c022 | AMBIGUOUS | BRACE_REMOVED | 
+<class A { void f() { } } }
+>class A { void f() { } } 
+# c023 | UNCHECKED | WRONG_NAMESPACE WRONG_NAMESPACE | UNCHECKED UNCHECKED
+<using System.Collection.Generic; using System.linq; using Newtonsoft.Json; class A { Widget w; }
+>using System.Collections.Generic; using System.Linq; using Newtonsoft.Json; class A { Widget w; }
+# c024 |  | CAST_ALWAYS_FAILS CAST_ALWAYS_FAILS CAST_ALWAYS_FAILS | IMPLICIT_USINGS
+<object o = 5; long l = (long) o; List<string> r = (List<string>) new[]{"a"}.Where(x => x != ""); string[] ar = (string[]) r.Select(x => x);
+>object o = 5; long l = (long) (int) o; List<string> r = (new[]{"a"}.Where(x => x != "")).ToList(); string[] ar = r.Select(x => x).ToArray();
+# c025 | REFUSED | SUBSTRING_LENGTH NAME_FIXED CASE_FIXED NAME_FIXED NO_FIX | 
+<var s = "hello"; var u = s.substring(1, 3); var r = s.reverse(); s.equals("a"); s.charAt(0); s.isEmpty();
+# c026 | AMBIGUOUS | ARGUMENT_FIXED ARGUMENT_FIXED FORMAT_STRING | IMPLICIT_USINGS
+<int a = int.Parse(5); Math.Max("1", 2); string j = string.Join(", ", 1, 2); string.format("%s", a);
+>int a = 5; Math.Max(int.Parse("1"), 2); string j = string.Join(", ", 1, 2); string.Format("{0}", a);
+# c027 | AMBIGUOUS | LOSSY_CAST LOSSY_CAST POWER | INT_DIVISION IMPLICIT_USINGS
+<int r = Math.Round(2.5); int p = Math.Pow(2, 3); double d = 7 / 2; var e = 2 ** 3;
+>int r = (int) Math.Round(2.5); int p = (int) Math.Pow(2, 3); double d = 7 / 2; var e = Math.Pow(2, 3);
+?int r = (int) Math.Round(2.5); int p = (int) Math.Pow(2, 3); double d = (double) 7 / 2; var e = Math.Pow(2, 3);
+# c028 |  | OPERATOR DECLARATION_WORD DECLARATION_WORD | 
+<string s = null; if (s === null) {} let y = 5; const z = 6;
+>string s = null; if (s == null) {} var y = 5; var z = 6;
+# c029 |  | SLICE | NEGATIVE_INDEX NEGATIVE_INDEX
+<var a = new int[]{1}; var b = a[-1]; string s = "abc"; var c = s[-1]; var t = s[1:2];
+>var a = new int[]{1}; var b = a[-1]; string s = "abc"; var c = s[-1]; var t = s[1..2];
+?var a = new int[]{1}; var b = a[^1]; string s = "abc"; var c = s[^1]; var t = s[1..2];
+# c030 | REFUSED | NO_FIX NO_FIX | 
+<int x; Console.WriteLine(x); int x = 5;
+# c031 | UNCHECKED | SEMICOLON CASE_FIXED | UNCHECKED
+<using System; Console.WriteLine($"{DateTime.now} {names.length()}"); throw new Exception("a") 
+>using System; Console.WriteLine($"{DateTime.Now} {names.length()}"); throw new Exception("a"); 
+# c032 | UNCHECKED | TEMPLATE_STRING LAMBDA | UNCHECKED
+<Func<int,int> f = (x) -> x * 2; string s = f"hi {x}";
+>Func<int,int> f = (x) => x * 2; string s = $"hi {x}";
+# c033 | REFUSED | THROWS_REMOVED JAVA_FINAL JAVA_SUPER WORD_OPERATOR BRACKET_ADDED NO_FIX NO_FIX NO_FIX NO_FIX NO_FIX NO_FIX | 
+<class A { void f() throws IOException { } final int x = 5; super.f(); if (o instanceof A) {} }
+# c034 | AMBIGUOUS | BREAK_ADDED | IMPLICIT_USINGS
+<switch (1) { case 1: Console.WriteLine(1); case 2: break; }
+>switch (1) { case 1: Console.WriteLine(1); break; case 2: break; }
+# c035 | AMBIGUOUS | PYTHON_DEF PYTHON_FOR SEMICOLONS DECLARED NAME_FIXED WIDENED | EMPTY_NOT_DECIDED IMPLICIT_USINGS
+<def avg(xs: list[float]) -> float:\n    total = 0\n    for x in xs:\n        total += x\n    return total / len(xs)
+>static double avg(List<double> xs) {\n    double total = 0;\n    foreach (var x in xs) {\n        total += x;\n    }\n    return total / xs.Count;\n}
+# c036 | AMBIGUOUS | WIDENED | INT_DIVISION INT_DIVISION
+<int total = 0; foreach (var p in new[]{1.5}) { total += p; } double d = 7 / 2; int q = 7; double r = q / 2;
+>double total = 0; foreach (var p in new[]{1.5}) { total += p; } double d = 7 / 2; int q = 7; double r = q / 2;
+?double total = 0; foreach (var p in new[]{1.5}) { total += p; } double d = (double) 7 / 2; int q = 7; double r = (double) q / 2;
+# c037 | AMBIGUOUS | NULLABLE | 
+<int x = null; string s = null; int? y = null; if (x == null) {}
+>int? x = null; string s = null; int? y = null; if (x == null) {}
+# c038 |  | COMPREHENSION SEMICOLON NAME_FIXED NAME_FIXED | PRINTS_TYPE_NAME IMPLICIT_USINGS
+<var xs = [i * 2 for i in range(5) if i % 2 == 0]; print(xs)
+>var xs = Enumerable.Range(0, 5).Where(i => i % 2 == 0).Select(i => i * 2).ToList(); Console.WriteLine(xs);
+?var xs = Enumerable.Range(0, 5).Where(i => i % 2 == 0).Select(i => i * 2).ToList(); Console.WriteLine(string.Join(", ", xs));
+# c039 | AMBIGUOUS | COMPREHENSION SEMICOLON DECLARED | UNCHECKED
+<squares = [x*x for x in nums]
+>var squares = nums.Select(x => x*x).ToList();
+# c040 |  | BRACKETS_ADDED MEMBERSHIP SLICE SLICE | NEGATIVE_INDEX IMPLICIT_USINGS
+<var s = "abc"; Console.WriteLine(s[1:]); Console.WriteLine(s[-1]); Console.WriteLine(s[:-1]); if "a" in s { }
+>var s = "abc"; Console.WriteLine(s[1..]); Console.WriteLine(s[-1]); Console.WriteLine(s[..^1]); if (s.Contains("a")) { }
+?var s = "abc"; Console.WriteLine(s[1..]); Console.WriteLine(s[^1]); Console.WriteLine(s[..^1]); if (s.Contains("a")) { }
+# c041 | UNCHECKED |  | UNCHECKED
+<if (x is > 1 and < 5 or 9) { }
+>if (x is > 1 and < 5 or 9) { }
+# c042 |  |  | 
+<int x = 3; if (x is > 1 and < 5 or 9) { }
+>int x = 3; if (x is > 1 and < 5 or 9) { }
+# c043 | UNCHECKED | WORD_OPERATOR SEMICOLON | UNCHECKED UNCHECKED
+<var ok = x > 1 and y < 3
+>var ok = x > 1 && y < 3;
+# c044 | UNCHECKED | TERNARY | UNCHECKED
+<string s = "a" if x else "b";
+>string s = x ? "a" : "b";
+# c045 |  | TEMPLATE_STRING DECLARATION_WORD DECLARATION_WORD | 
+<val x = 5; let y = `hi ${x}`;
+>var x = 5; var y = $"hi {x}";
+# c046 | AMBIGUOUS | NAME_FIXED PYTHON_BLOCK PYTHON_EXCEPT SEMICOLONS | UNCHECKED
+<try:\n    f()\nexcept (ValueError, KeyError) as e:\n    print(e)
+>try {\n    f();\n}\ncatch (Exception e) when (e is ArgumentException or KeyNotFoundException) {\n    Console.WriteLine(e);\n}
+# c047 | UNCHECKED | NAME_FIXED PYTHON_BLOCK SEMICOLONS | UNCHECKED
+<with open("f") as f:\n    print(f.read())
+>using (var f = open("f")) {\n    Console.WriteLine(f.read());\n}
+# c048 | REFUSED | NO_FIX | 
+<def f(x):\n    return x
+# c049 | REFUSED | NO_FIX | 
+<class P:\n    def __init__(self):\n        self.items = []
+# c050 |  | NAME_FIXED | IMPLICIT_USINGS
+<for (int i = 0; i < 3; i++)\n{\n    System.out.printf("%d %s", i, "a");\n}
+>for (int i = 0; i < 3; i++)\n{\n    Console.Write("{0} {1}", i, "a");\n}
+# c051 |  | SEMICOLON | 
+<public static int Add(int a, int b) { return a + b }
+>public static int Add(int a, int b) { return a + b; }
+# c052 | REFUSED | NO_FIX | 
+<public int Foo(string s) { if (s == "a") return 1; }
+# c053 | REFUSED | NAME_FIXED NAME_FIXED NAME_FIXED NAME_FIXED NO_FIX | 
+<List<int> l = new List<int>(); foreach (int i in l) l.remove(0); l.add(0, 5); l.push(3); l.append(4); l.length();
+# c054 | AMBIGUOUS | BRACKET_ADDED SEMICOLON | IMPLICIT_USINGS
+<Console.WriteLine("Hello World"
+>Console.WriteLine("Hello World");
+# c055 | REFUSED | QUOTES NO_FIX | 
+<string s = 'It''s';
+# c056 |  | BRACKETS_ADDED | IMPLICIT_USINGS
+<var x = 10; if x > 5 { Console.WriteLine("big"); }
+>var x = 10; if (x > 5) { Console.WriteLine("big"); }
+# c057 |  | FOREACH NOT_A_METHOD NAME_FIXED | IMPLICIT_USINGS
+<int[] a = new int[5]; Console.WriteLine(a.length()); Console.WriteLine(a.size()); foreach (int i of a) { }
+>int[] a = new int[5]; Console.WriteLine(a.Length); Console.WriteLine(a.Length); foreach (int i in a) { }
+# c058 |  | CASE_FIXED NAME_FIXED CASE_FIXED NAME_FIXED CASE_FIXED NAME_FIXED CASE_FIXED | IMPLICIT_USINGS
+<String name = "x"; if (name.equals("x")) { } if (name.isEmpty()) { } int n = name.indexOf("x"); char c = name.charAt(0); string[] p = name.split(","); string u = name.toUpperCase(); string t = name.trim();
+>String name = "x"; if (name.Equals("x")) { } if (string.IsNullOrEmpty(name)) { } int n = name.IndexOf("x"); char c = name[0]; string[] p = name.Split(","); string u = name.ToUpper(); string t = name.Trim();
+# c059 |  | NAME_FIXED NAME_FIXED NAME_FIXED NAME_FIXED NAME_FIXED CASE_FIXED | IMPLICIT_USINGS
+<int n = Integer.parseInt("5"); double d = Double.parseDouble("5"); string s = String.valueOf(5); int m = Integer.MAX_VALUE; long t = System.currentTimeMillis();
+>int n = int.Parse("5"); double d = double.Parse("5"); string s = 5.ToString(); int m = int.MaxValue; long t = DateTimeOffset.UtcNow.ToUnixTimeMilliseconds();
+# c060 |  | USING_ADDED CASE_FIXED CASE_FIXED CASE_FIXED | 
+<var sb = new StringBuilder(); sb.append("a"); sb.append(1); string s = sb.toString();
+>using System.Text;\n\nvar sb = new StringBuilder(); sb.Append("a"); sb.Append(1); string s = sb.ToString();
+# c061 | REFUSED | NO_FIX NO_FIX NO_FIX | 
+<Scanner sc = new Scanner(System.in);
+# c062 | AMBIGUOUS | QUOTES TO_STRING LOSSY_CAST LOSSY_CAST | 
+<char c = 'a'; if (c == "a") { } string s = c; int i = c; char d = 65; char e = i;
+>char c = 'a'; if (c == 'a') { } string s = c.ToString(); int i = c; char d = (char) 65; char e = (char) i;
+# c063 |  | CASE_FIXED | 
+<enum Color { Red, Green } class A { Color c = Color.red; }
+>enum Color { Red, Green } class A { Color c = Color.Red; }
+# c064 |  | PAIRS | IMPLICIT_USINGS
+<var d = new Dictionary<string, int> { "a": 1, "b": 2 };
+>var d = new Dictionary<string, int> { ["a"] = 1, ["b"] = 2 };
+# c065 |  | PAIRS | 
+<var o = new { Name: "x", Age: 5 };
+>var o = new { Name = "x", Age = 5 };
+# c066 |  | SEMICOLON | 
+<public class A { public string Name { get; set } }
+>public class A { public string Name { get; set; } }
+# c067 |  | ACCESSOR_ADDED | 
+<public class A { private int x; public int X { return x; } }
+>public class A { private int x; public int X { get { return x; } } }
+# c068 | AMBIGUOUS | BREAK_ADDED | IMPLICIT_USINGS
+<int i = 0; switch (i) { case 0: return; case 1: Console.WriteLine(1); }
+>int i = 0; switch (i) { case 0: return; case 1: Console.WriteLine(1); break; }
+# c069 |  | AWAIT_ADDED | IMPLICIT_USINGS
+<async void F() { var r = await Task.Run(() => 1); int n = Task.Run(() => 1); }
+>async void F() { var r = await Task.Run(() => 1); int n = await Task.Run(() => 1); }
+# c070 | REFUSED | CASE_FIXED NAME_FIXED NO_FIX | 
+<Thread.sleep(100); Math.random(); Math.floorDiv(7, 2);
+# c071 |  |  | CAST_BINDS_FIRST IMPLICIT_USINGS
+<double r = new Random().NextDouble(); int k = (int) r * 10; int m = (int) new Random().NextDouble() * 10;
+>double r = new Random().NextDouble(); int k = (int) r * 10; int m = (int) new Random().NextDouble() * 10;
+# c072 |  |  | CAST_OF_SEQUENCE IMPLICIT_USINGS
+<var list = new List<int>{1,2}; var longs = list.Cast<long>().ToList(); var strs = list.Cast<string>();
+>var list = new List<int>{1,2}; var longs = list.Cast<long>().ToList(); var strs = list.Cast<string>();
+?var list = new List<int>{1,2}; var longs = list.Select(x => (long) x).ToList(); var strs = list.Cast<string>();
+# c073 |  | SEMICOLON | IMPLICIT_USINGS
+<if (true) { Console.WriteLine("a") } else { }
+>if (true) { Console.WriteLine("a"); } else { }
+# c074 | AMBIGUOUS | STRING_PARSED STRING_PARSED QUOTES CONDITION CONDITION | IMPLICIT_USINGS
+<DateTime d = "2020-01-01"; decimal p = "1.5"; bool b = "true"; bool c = 1; int z = true;
+>DateTime d = DateTime.Parse("2020-01-01"); decimal p = decimal.Parse("1.5"); bool b = true; bool c = 1 != 0; int z = (true ? 1 : 0);
+# c075 |  | BRACKETS_ADDED MEMBERSHIP SLICE | IMPLICIT_USINGS
+<var s = "abc"; if "a" in s { Console.WriteLine(s[:-1]); }
+>var s = "abc"; if (s.Contains("a")) { Console.WriteLine(s[..^1]); }
+# c076 |  | BRACKETS_ADDED SEMICOLON NAME_FIXED | IMPLICIT_USINGS
+<for x in new[]{1,2} { print(x, 1) }
+>foreach (var x in new[]{1,2}) { Console.WriteLine($"{x} {1}"); }
+# c077 |  | NAME_FIXED NAME_FIXED | IMPLICIT_USINGS
+<long t = System.currentTimeMillis(); int q = Math.floorDiv(7, 2);
+>long t = DateTimeOffset.UtcNow.ToUnixTimeMilliseconds(); int q = (int) Math.Floor((double) 7 / 2);
+# c078 |  | QUOTES | 
+<char c = 'a'; if (c == "a") { }
+>char c = 'a'; if (c == 'a') { }
+# c079 |  | NAME_FIXED | RESULT_UNUSED RESULT_UNUSED RESULT_UNUSED PRINTS_TYPE_NAME PRINTS_TYPE_NAME IMPLICIT_USINGS
+<var l = new List<int>(); l.append(3); l.Append(4); string s = "a"; s.ToUpper(); s.Replace("a", "b"); Console.WriteLine(l); Console.WriteLine($"{l}");
+>var l = new List<int>(); l.Add(3); l.Append(4); string s = "a"; s.ToUpper(); s.Replace("a", "b"); Console.WriteLine(l); Console.WriteLine($"{l}");
+?var l = new List<int>(); l.Add(3); l.Add(4); string s = "a"; s = s.ToUpper(); s = s.Replace("a", "b"); Console.WriteLine(string.Join(", ", l)); Console.WriteLine($"{string.Join(", ", l)}");
+# c080 | UNCHECKED |  | UNCHECKED UNCHECKED UNCHECKED UNCHECKED UNCHECKED UNCHECKED UNCHECKED
+<[ApiController] public class A : ControllerBase { [HttpGet] public IActionResult Get() { return Ok(1); } }
+>[ApiController] public class A : ControllerBase { [HttpGet] public IActionResult Get() { return Ok(1); } }
+# c081 |  | NAME_FIXED | IMPLICIT_USINGS
+<String text = null; if (text.equalsIgnoreCase("a")) {}
+>String text = null; if (text.Equals("a", StringComparison.OrdinalIgnoreCase)) {}
+# c082 |  | NAME_FIXED LAMBDA NAME_FIXED NAME_FIXED NAME_FIXED CASE_FIXED CASE_FIXED | IMPLICIT_USINGS
+<int[] a = {3,1}; Arrays.sort(a); List<int> l = Arrays.asList(1,2); Collections.sort(l); l.sort(); l.forEach(x -> System.out.println(x));
+>int[] a = {3,1}; Array.Sort(a); List<int> l = new[] { 1,2 }.ToList(); l.Sort(); l.Sort(); l.ForEach(x => Console.WriteLine(x));
+# c083 |  | WORD_OPERATOR | IMPLICIT_USINGS
+<Object o = new Object(); if (o instanceof String) { String s = (String) o; }
+>Object o = new Object(); if (o is String) { String s = (String) o; }
+# c084 | REFUSED | NOT_A_METHOD NO_FIX | 
+<string s = null ?? "a"; s?.length(); var n = s != null ? s.length() : 0;
+# c085 | UNCHECKED |  | UNCHECKED UNCHECKED
+<Optional<string> x = Optional.empty();
+>Optional<string> x = Optional.empty();
+# c086 |  | CASE_FIXED CASE_FIXED CASE_FIXED OUT_ADDED | IMPLICIT_USINGS
+<int parsed = Convert.toInt32("5"); parsed = int.parse("7"); string z = parsed.toString(); bool ok = int.TryParse("5", parsed);
+>int parsed = Convert.ToInt32("5"); parsed = int.Parse("7"); string z = parsed.ToString(); bool ok = int.TryParse("5", out parsed);
+# c087 | REFUSED | NO_FIX | 
+<function add(a, b) { return a + b; }
+# c088 | REFUSED | DECLARATION_WORD NO_FIX | 
+<const add = (a, b) => a + b;
+# c089 |  | NAME_FIXED DECLARATION_WORD COLLECTION_MADE NAME_FIXED NAME_FIXED NAME_FIXED | RESULT_UNUSED IMPLICIT_USINGS
+<let xs = [1,2,3]; xs.map(x => x * 2); xs.filter(x => x > 1).forEach(x => console.log(x));
+>var xs = new[] { 1,2,3 }.ToList(); xs.Select(x => x * 2); xs.Where(x => x > 1).ToList().ForEach(x => Console.WriteLine(x));
+# c090 |  | JAVA_FINAL NAME_FIXED CASE_FIXED NAME_FIXED | IMPLICIT_USINGS
+<List<String> f = new List<String>(); if (!f.isEmpty()) { f.clear(); } final int n = f.size() + 1;
+>List<String> f = new List<String>(); if (!(f.Count == 0)) { f.Clear(); } int n = f.Count + 1;
+# c091 |  | JAVA_WORD JAVA_GENERIC JAVA_WORD FOREACH | 
+<public class A { public static <T> T id(T x) { return x; } public synchronized int next() { return 1; } public int sum(int... xs) { int t = 0; for (int x : xs) t += x; return t; } }
+>public class A { public static T id<T>(T x) { return x; } [System.Runtime.CompilerServices.MethodImpl(System.Runtime.CompilerServices.MethodImplOptions.Synchronized)] public int next() { return 1; } public int sum(params int[] xs) { int t = 0; foreach (int x in xs) t += x; return t; } }
+# c092 |  | NAME_FIXED JAVA_WORD JAVA_WORD CASE_FIXED NAME_FIXED | IMPLICIT_USINGS
+<try (StreamReader r = new StreamReader("a")) { System.out.println(r.readLine()); } catch (IOException | IllegalStateException e) { e.printStackTrace(); }
+>try { using (StreamReader r = new StreamReader("a")) { Console.WriteLine(r.ReadLine()); } } catch (Exception e) when (e is IOException or InvalidOperationException) { Console.Error.WriteLine(e); }
+# c093 |  | JAVA_WORD CASE_FIXED | IMPLICIT_USINGS
+<try (StreamReader r = new StreamReader("a")) { String s = r.readLine(); }
+>using (StreamReader r = new StreamReader("a")) { String s = r.ReadLine(); }
+# c094 |  | JAVA_ANNOTATION JAVA_WORD JAVA_WORD | IMPLICIT_USINGS
+<@SuppressWarnings("unchecked") class A { Object lk = new Object(); void f() { synchronized (lk) { } Type t = String.class; } }
+>class A { Object lk = new Object(); void f() { lock (lk) { } Type t = typeof(String); } }
+# c095 |  | JAVA_WORD | 
+<interface I { default int f() { return 1; } int g(); }
+>interface I { int f() { return 1; } int g(); }
+# c096 |  | NAME_FIXED NAME_FIXED FOREACH NAME_FIXED NAME_FIXED DIAMOND NAME_FIXED NAME_FIXED NAME_FIXED NAME_FIXED NAME_FIXED | IMPLICIT_USINGS
+<Map<String, List<Integer>> m = new HashMap<>(); for (Map.Entry<String, List<Integer>> e : m.entrySet()) { System.out.println(e.getKey() + e.getValue().size()); }
+>Dictionary<String, List<int>> m = new(); foreach (KeyValuePair<String, List<int>> e in m) { Console.WriteLine(e.Key + e.Value.Count); }
+# c097 |  | LAMBDA LAMBDA NAME_FIXED NAME_FIXED NAME_FIXED NAME_FIXED | RESULT_UNUSED IMPLICIT_USINGS
+<List<int> xs = [3, 1]; xs.stream().filter(x -> x > 1).map(x -> x * 2).collect(Collectors.toList());
+>List<int> xs = [3, 1]; xs.AsEnumerable().Where(x => x > 1).Select(x => x * 2).ToList();
+# c098 | UNCHECKED | DECLARATION_WORD | UNCHECKED
+<let total = items.reduce((a, b) => a + b, 0);
+>var total = items.reduce((a, b) => a + b, 0);
+# c099 | REFUSED | CASE_FIXED NO_FIX | 
+<string s = "a" + 5 + null; if (s.equals("a") == true) { } s.format("%d", 5);
+# c100 |  | SUBSCRIPT | IMPLICIT_USINGS
+<var t = (1, 2); (int a, int b) = t; int c = t.Item1; Console.WriteLine(t[0]);
+>var t = (1, 2); (int a, int b) = t; int c = t.Item1; Console.WriteLine(t.Item1);
+# c101 | UNCHECKED |  | UNCHECKED
+<string json = JsonConvert.SerializeObject(new { a = 1 });
+>string json = JsonConvert.SerializeObject(new { a = 1 });
+# c102 |  | NAME_FIXED PYTHON_FOR PYTHON_BLOCK SEMICOLONS NAME_FIXED | IMPLICIT_USINGS
+<for i in range(3):\n    print(i)\nwhile True:\n    break
+>for (int i = 0; i < 3; i++) {\n    Console.WriteLine(i);\n}\nwhile (true) {\n    break;\n}
+# c103 | AMBIGUOUS | TEMPLATE_STRING CAST_CALL SEMICOLON SEMICOLON SEMICOLON DECLARED NAME_FIXED DECLARED NAME_FIXED STRING_PARSED | IMPLICIT_USINGS
+<x = input("name? ")\nn = int(x)\nprint(f"{n * 2:>10} {x!r}")
+>var x = Console.ReadLine();\nvar n = int.Parse(x);\nConsole.WriteLine($"{n * 2,10} {x}");
+# c104 | AMBIGUOUS | SEMICOLON SEMICOLON SEMICOLON DECLARED NAME_FIXED NAME_FIXED NAME_FIXED NAME_FIXED NAME_FIXED COLLECTION_MADE NAME_FIXED NAME_FIXED | PRINTS_TYPE_NAME IMPLICIT_USINGS
+<nums = [1, 2, 3]\nnums.append(4)\nprint(sum(nums), max(nums), len(nums), sorted(nums))
+>var nums = new[] { 1, 2, 3 }.ToList();\nnums.Add(4);\nConsole.WriteLine($"{nums.Sum()} {nums.Max()} {nums.Count} {nums.OrderBy(x => x).ToList()}");
+?var nums = new[] { 1, 2, 3 }.ToList();\nnums.Add(4);\nConsole.WriteLine($"{nums.Sum()} {nums.Max()} {nums.Count} {string.Join(", ", nums.OrderBy(x => x).ToList())}");
+# c105 | AMBIGUOUS | NAME_FIXED COLLECTION_MADE PYTHON_FOR SEMICOLONS PAIRS SEMICOLON DECLARED | IMPLICIT_USINGS
+<d = {"a": 1}\nfor k, v in d.items():\n    print(k, v)
+>var d = new Dictionary<string, int> {["a"] = 1};\nforeach (var (k, v) in d) {\n    Console.WriteLine($"{k} {v}");\n}
+# c106 |  | TUPLE TUPLE SEMICOLON SEMICOLON | 
+<a, b = 1, 2\na, b = b, a
+>var (a, b) = (1, 2);\n(a, b) = (b, a);
+# c107 | AMBIGUOUS | FLOOR_DIVISION DOCSTRING PYTHON_DEF SEMICOLONS TERNARY CONDITION | IMPLICIT_USINGS
+<def f(a: int, b: int = 2) -> int:\n    """Adds."""\n    return a // b if b else 0
+>static int f(int a, int b = 2) {\n    /* Adds. */\n    return b != 0 ? (int) Math.Floor((double) (a) / b) : 0;\n}
+# c108 | REFUSED | SEMICOLON NO_FIX NO_FIX NO_FIX | 
+<assert x == 1, "bad"
+# c109 | REFUSED | LAMBDA SEMICOLON NO_FIX | 
+<lambda x: x + 1
+# c110 | UNCHECKED | PYTHON_CLASS PYTHON_DEF SEMICOLONS JAVA_SUPER | UNCHECKED
+<class Dog(Animal):\n    def speak(self) -> str:\n        return super().speak() + "!"
+>class Dog : Animal {\n    public string speak() {\n        return base.speak() + "!";\n    }\n}
+# c111 | AMBIGUOUS | SEMICOLON DECLARED NAME_FIXED | IMPLICIT_USINGS
+<x = input("name? ")
+>var x = Console.ReadLine();
+# c112 |  | COLLECTION_MADE PAIRS | IMPLICIT_USINGS
+<var d = {"a": 1, "b": 2.5};
+>var d = new Dictionary<string, double> {["a"] = 1, ["b"] = 2.5};
+# c113 | AMBIGUOUS | FLOOR_DIVISION PYTHON_DEF SEMICOLONS TERNARY CONDITION | IMPLICIT_USINGS
+<def f(a: int, b: int = 2) -> int:\n    return a // b if b else 0
+>static int f(int a, int b = 2) {\n    return b != 0 ? (int) Math.Floor((double) (a) / b) : 0;\n}
+# c114 | AMBIGUOUS | FLOOR_DIVISION PYTHON_DEF SEMICOLONS | 
+<def f(a: int, b: int = 2) -> int:\n    return a // the first one
+>static int f(int a, int b = 2) {\n    return a; // the first one\n}
+# c115 |  | PYTHON_CLASS PYTHON_DEF PYTHON_DEF PYTHON_CLASS PYTHON_DEF PYTHON_DEF SEMICOLONS JAVA_SUPER JAVA_SUPER NAME_FIXED | 
+<class Dog(Animal):\n    def __init__(self, n: str):\n        super().__init__(n)\n        self.n = n\n    def speak(self) -> str:\n        return super().speak() + "!"\nclass Animal:\n    def __init__(self, n: str):\n        pass\n    def speak(self) -> str:\n        return "a"
+>class Dog : Animal {\n    public string n;\n    public Dog(string n) : base(n) {\n        \n        this.n = n;\n    }\n    public string speak() {\n        return base.speak() + "!";\n    }\n}\nclass Animal {\n    public Animal(string n) {\n    }\n    public string speak() {\n        return "a";\n    }\n}
+# c116 |  |  | 
+<int[] a = {1, 2}; var b = new int[] {1, 2}; for (int i = 0, j = 1; i < 2; i++, j++) { }
+>int[] a = {1, 2}; var b = new int[] {1, 2}; for (int i = 0, j = 1; i < 2; i++, j++) { }
+# c117 | AMBIGUOUS | CONDITION | 
+<int f(int b) { return b ? 1 : 0; }
+>int f(int b) { return b != 0 ? 1 : 0; }
+# c118 | AMBIGUOUS | CONDITION | 
+<int x = 1; if (x > 0) { return "a"; } return x ? 1 : 2;
+>int x = 1; if (x > 0) { return "a"; } return x != 0 ? 1 : 2;
+# c119 |  | TO_STRING | IMPLICIT_USINGS
+<Func<int, string> g = n => { return n; };
+>Func<int, string> g = n => { return n.ToString(); };
+# c120 | REFUSED | NAME_FIXED LOSSY_CAST NO_FIX NO_FIX | 
+<long r = Math.round(2.5); double q = Math.round(x: 2.5); int k = Math.round(2.4f);
+# c121 | AMBIGUOUS | BRACKETS_ADDED MEMBERSHIP MEMBERSHIP NAME_FIXED NAME_FIXED NAME_FIXED NAME_FIXED | IMPLICIT_USINGS
+<var d = new Dictionary<string, int>(); if "a" in d { } if ("a" in d) { } int v = d.get("a"); int w = d.getOrDefault("a", 5);
+>var d = new Dictionary<string, int>(); if (d.ContainsKey("a")) { } if (d.ContainsKey("a")) { } int v = d["a"]; int w = d.GetValueOrDefault("a", 5);
+# c122 |  | NAME_FIXED NAME_FIXED NAME_FIXED NAME_FIXED NAME_FIXED | IMPLICIT_USINGS
+<var l = new List<int> {1, 2}; l.pop(0); l.pop(); int t = l.reduce((a, b) => a + b, 0); l.filter(x => x > 1).forEach(x => Console.WriteLine(x));
+>var l = new List<int> {1, 2}; l.RemoveAt(0); l.RemoveAt(l.Count - 1); int t = l.Aggregate(0, (a, b) => a + b); l.Where(x => x > 1).ToList().ForEach(x => Console.WriteLine(x));
+# c123 |  | NAME_FIXED FORMAT_STRING SUBSCRIPT POWER | IMPLICIT_USINGS
+<var s = "abc"; string r = s.reverse(); string u = "{} is {}".format(s, 5); var p = (1, 2); int one = p[0]; var e = 2 ** 3;
+>var s = "abc"; string r = new string(s.Reverse().ToArray()); string u = string.Format("{0} is {1}", s, 5); var p = (1, 2); int one = p.Item1; var e = Math.Pow(2, 3);
+# c124 | UNCHECKED | LAMBDA | UNCHECKED UNCHECKED
+<List<string> names = people.stream().map(p -> p.getName()).collect(Collectors.toList());
+>List<string> names = people.stream().map(p => p.getName()).collect(Collectors.toList());
+# c125 |  | CASE_FIXED NAME_FIXED NAME_FIXED NAME_FIXED NAME_FIXED NAME_FIXED | IMPLICIT_USINGS
+<int[] a = {3, 1}; a.sort(); a.forEach(x => Console.WriteLine(x)); string j = a.join(","); bool h = a.includes(3); int n = a.map(x => x + 1).length;
+>int[] a = {3, 1}; a.Sort(); a.ToList().ForEach(x => Console.WriteLine(x)); string j = string.Join(",", a); bool h = a.Contains(3); int n = a.Select(x => x + 1).Count();
+# c126 |  | TO_STRING STRING_PARSED | CAST_WILL_FAIL
+<object o = "5"; int n = (int) o; string s = (string) 5; double d = (double) "1.5"; int c = (int) 'a'; int f = (int) 3.7;
+>object o = "5"; int n = (int) o; string s = 5.ToString(); double d = double.Parse("1.5"); int c = (int) 'a'; int f = (int) 3.7;
+# c127 | AMBIGUOUS | CONDITION CONDITION CONDITION | 
+<string name = null; if (name) { } int count = 0; while (count) { count--; } bool b = !count;
+>string name = null; if (!string.IsNullOrEmpty(name)) { } int count = 0; while (count != 0) { count--; } bool b = count == 0;
+# c128 | REFUSED | LITERAL_SUFFIX LITERAL_SUFFIX LOSSY_CAST NO_FIX | 
+<decimal price = 9.99; decimal tax = price * 0.2; float f = 0.1 + 0.2; long big = 2147483648 * 2;
+# c129 | REFUSED | NOT_A_METHOD NAME_FIXED NO_FIX | 
+<DateTime now = DateTime.now(); string iso = now.toISOString(); var t = now.getTime();
+# c130 | REFUSED | NO_FIX | 
+<Console.WriteLine("Total: " + total); int total = 5;
+# c131 | REFUSED | NO_FIX | 
+<if (x = null) { } string x = "";
+# c132 | AMBIGUOUS | STRING_PARSED | 
+<int n = "5" + 1; string s = "5" + 1; int m = '5' - '0';
+>int n = int.Parse("5" + 1); string s = "5" + 1; int m = '5' - '0';
+# c133 | AMBIGUOUS | ARGUMENT_FIXED ARGUMENT_FIXED STRING_PARSED CASE_FIXED CASE_FIXED NAME_FIXED CASE_FIXED | IMPLICIT_USINGS
+<var list = new List<int>(); list.Add("5"); list.Add(5.5); list[0] = "x"; list.sort((a, b) => a - b); list.toArray(); list.addAll(list); list.contains(5);
+>var list = new List<int>(); list.Add(int.Parse("5")); list.Add((int) 5.5); list[0] = int.Parse("x"); list.Sort((a, b) => a - b); list.ToArray(); list.AddRange(list); list.Contains(5);
+# c134 |  | STATEMENTS_FIRST CASE_FIXED CASE_FIXED | IMPLICIT_USINGS
+<public class P { public string name; } var p = new P(); p.Name = "x"; Console.WriteLine(p.NAME);
+>var p = new P(); p.name = "x"; Console.WriteLine(p.name);\n\npublic class P { public string name; }\n
+# c135 | REFUSED | STATEMENTS_FIRST CASE_FIXED NO_FIX | 
+<public class P { private int x; public int getX() { return this.X; } } var p = new P { x = 5 };
+# c136 |  | SEMICOLON | IMPLICIT_USINGS
+<for (int i = 0; i < 10; i++) Console.WriteLine(i) 
+>for (int i = 0; i < 10; i++) Console.WriteLine(i); 
+# c137 | REFUSED | QUOTES NO_FIX | 
+<Console.WriteLine("a" "b"); Console.WriteLine('single');
+# c138 | REFUSED | NO_FIX NO_FIX NO_FIX | 
+<if (a > b) { Console.WriteLine("x"); } else if { Console.WriteLine("y"); }
+# c139 | UNCHECKED | SEMICOLON | UNCHECKED
+<switch (day) { case "Mon": Console.WriteLine(1) break; default: break; }
+>switch (day) { case "Mon": Console.WriteLine(1); break; default: break; }
+# d001 |  | FORMAT_STRING FORMAT_STRING | IMPLICIT_USINGS
+<string a = string.format("{0} of {1}", 1, 2); string b = String.format("%s %d%%", "x", 5);
+>string a = string.Format("{0} of {1}", 1, 2); string b = String.Format("{0} {1}%", "x", 5);
+# d002 |  | WORD_OPERATOR WORD_OPERATOR | 
+<string s = null, t = null; if (s is null or t is null) { } if (s is not null and s.Length > 1) { }
+>string s = null, t = null; if (s is null || t is null) { } if (s is not null && s.Length > 1) { }
+# d003 |  | SEMICOLON | IMPLICIT_USINGS
+<int[] a = {1}; var q = from i in a let x = i * 2 select x\nConsole.WriteLine(q.Count());
+>int[] a = {1}; var q = from i in a let x = i * 2 select x;\nConsole.WriteLine(q.Count());
+# d004 |  | KEYWORD_CASE | IMPLICIT_USINGS
+<class A { Public const string X = "a"; [Obsolete] public void Out() { } int f(int Params) { return Params; } }
+>class A { public const string X = "a"; [Obsolete] public void Out() { } int f(int Params) { return Params; } }
+# d005 |  | NAME_FIXED | 
+<var s = "x"; s = s.Trim().Substr(0, 1);
+>var s = "x"; s = s.Trim().Substring(0, 1);
+# d006 | AMBIGUOUS | CAST_FIXED | 
+<int? n = null; int m = n; int k = n ?? 0;
+>int? n = null; int m = n.Value; int k = n ?? 0;
+# d007 |  |  | NEAR_NAME HIDES_MEMBER
+<class Shape { public virtual double Area() { return 0; } } class Sq : Shape { double s; public double Area() { return s * s; } public string tostring() { return "sq"; } }
+>class Shape { public virtual double Area() { return 0; } } class Sq : Shape { double s; public double Area() { return s * s; } public string tostring() { return "sq"; } }
+?class Shape { public virtual double Area() { return 0; } } class Sq : Shape { double s; public override double Area() { return s * s; } public string tostring() { return "sq"; } }
+# d008 | REFUSED | NO_FIX | 
+<object a = "x"; string b = "x"; bool same = a == b; long big = (long) (1000000 * 1000000);
+# e001 | AMBIGUOUS | SUBSTRING_LENGTH CASE_FIXED SUBSTRING_LENGTH SUBSTRING_LENGTH NAME_FIXED | 
+<var s = "hello"; var u = s.substring(1, 3); var v = s.substring(2); int i = 1; var w = s.substring(i, i + 2); var z = s.substring(0, i); char c = s.charAt(0);
+>var s = "hello"; var u = s.Substring(1, 2); var v = s.Substring(2); int i = 1; var w = s.Substring(i, (i + 2) - i); var z = s.Substring(0, i); char c = s[0];
+# e002 | AMBIGUOUS | LITERAL_SUFFIX LITERAL_SUFFIX LOSSY_CAST NAME_FIXED LOSSY_CAST | INT_DIVISION IMPLICIT_USINGS
+<decimal price = 9.99; decimal tax = price * 0.2; float f = 0.1 + 0.2; double third = 1 / 3; long k = Math.round(2.5);
+>decimal price = 9.99m; decimal tax = price * 0.2m; float f = (float) (0.1 + 0.2); double third = 1 / 3; long k = (long) Math.Round(2.5, MidpointRounding.AwayFromZero);
+?decimal price = 9.99m; decimal tax = price * 0.2m; float f = (float) (0.1 + 0.2); double third = (double) 1 / 3; long k = (long) Math.Round(2.5, MidpointRounding.AwayFromZero);
+# e003 |  | CASE_FIXED NAME_FIXED NAME_FIXED NOT_A_METHOD NAME_FIXED | IMPLICIT_USINGS
+<Thread.sleep(100); var r = Math.random(); int q = Math.floorDiv(7, 2); string iso = DateTime.now().toISOString();
+>Thread.Sleep(100); var r = Random.Shared.NextDouble(); int q = (int) Math.Floor((double) 7 / 2); string iso = DateTime.Now.ToString("o");
+# e004 |  | SEMICOLON CASE_FIXED | 
+<int Fact(int n) { return n <= 1 ? 1 : n * fact(n - 1) }
+>int Fact(int n) { return n <= 1 ? 1 : n * Fact(n - 1); }
+# f001 |  | SEMICOLON | IMPLICIT_USINGS
+<#!/usr/bin/env dotnet\n#:package Humanizer@2.14.1\nConsole.WriteLine("hi")
+>#!/usr/bin/env dotnet\n#:package Humanizer@2.14.1\nConsole.WriteLine("hi");
+# f002 |  | HASH_COMMENT SEMICOLON NAME_FIXED | IMPLICIT_USINGS
+<#!/usr/bin/env python3\nprint("hi")
+>//!/usr/bin/env python3\nConsole.WriteLine("hi");
+# f003 |  | SEMICOLON | 
+<var final = new[] {1}; int k = final[0] int b = 2;
+>var final = new[] {1}; int k = final[0]; int b = 2;
+# f004 | AMBIGUOUS | LOSSY_CAST WIDENED | 
+<byte[] f = new byte[2]; int n = 3; f[0] |= 1 << n; int s = 0; s += 2.5;
+>byte[] f = new byte[2]; int n = 3; f[0] |= (byte) (1 << n); double s = 0; s += 2.5;

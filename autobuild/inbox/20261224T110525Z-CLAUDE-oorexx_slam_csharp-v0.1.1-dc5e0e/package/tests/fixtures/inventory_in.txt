@@ -1,0 +1,43 @@
+Here is the code:
+```csharp
+using System;
+using System.Collections.Generic;
+using System.Linq;
+
+public class Inventory
+{
+    private Dictionary<string, int> stock = new Dictionary<string, int>();
+    public decimal Price { get; set; }
+
+    public void Add(string name, int qty)
+    {
+        if (stock.ContainsKey(name)) stock[name] += qty;
+        else stock.Add(name, qty)
+    }
+
+    public decimal Total(double tax)
+    {
+        return Price * tax;
+    }
+
+    public List<string> Low()
+    {
+        return stock.Where(kv => kv.Value < 5).Select(kv => kv.Key);
+    }
+
+    public int Count() { return stock.count; }
+
+    static void Main(string[] args)
+    {
+        var inv = new Inventory();
+        inv.add("nut", "5");
+        int[] a = { 1, 2, 3 };
+        for (int i = 0; i <= a.Length; i++) Console.WriteLine(a[i]);
+        double avg = a.Sum() / a.Length;
+        object o = 5;
+        long l = (long)o;
+        console.writeline($"avg {avg}");
+    }
+}
+```
+Hope this helps!
