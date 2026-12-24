@@ -1,0 +1,8 @@
+{
+  "schema": "alchemy.autobuild.integration/0.3",
+  "package": {"name": "oorexx_mail_commission", "version": "0.1-dev1", "kind": "oorexx"},
+  "working_directory": ".",
+  "tests": [{"name": "make-and-check-with-scratch-passphrases", "argv": ["sh", "tests/check.sh"], "timeout_seconds": 300}],
+  "publish": {"tree": {"source": ".", "path": "packages/oorexx_mail_commission_v0.1-dev1"}},
+  "environment": {"set": {"ALCHEMY_REPO_ROOT": "${REPO_ROOT}"}, "report": ["ALCHEMY_REPO_ROOT"]}
+}
