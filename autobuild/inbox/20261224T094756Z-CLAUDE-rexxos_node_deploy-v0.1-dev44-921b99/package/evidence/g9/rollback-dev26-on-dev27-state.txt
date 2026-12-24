@@ -1,0 +1,16 @@
+Rollback check, 22 Dec 2026, Claude (Fable 5.2), in the grid chat's workspace.
+The state share that Cornerman dev27 served in the booted test (boot-service-9p.log: 2 boots, 2 clients registered,
+then listener.stop) was copied, and Cornerman dev26 was run on the copy on the workspace host.
+
+$ rexx cornerman.rex health --config rb26.conf        (dev26)
+role=MAIN epoch=1 version=0.1-dev26 schema=1 lastSnapshotUtc=none lastSnapshotOk=no tenantCount=0 writable=yes frontedFiles=0 frontedBytes=0 mail=RECORDED crypto=foreign.openssl.crypto
+rc=0
+
+$ rexx cornerman.rex listen --config rb26.conf        (dev26, port 24443 on loopback)
+listen ACCEPTING port 24443
+GET /health -> {"role":"MAIN","status":"ok","version":"0.1-dev26"}
+oauth.sqlite read with sqlite3: client 6 rows, code 7, oauth_grant 7, refresh 7, tx 1
+listener.stop created -> listen STOPPED
+
+What this shows: dev26 opens and serves the state after dev27 has used it (schema 1 in both).
+What it does not show: a signed-in user's data, because no test here signs a user in.
