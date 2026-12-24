@@ -1,0 +1,686 @@
+/* Rexxmas - JavaScript lexer, entirely in ooRexx.
+   Architecture/invitation: Tom Dyer. Code: Muse (Meta Muse).
+   Tokens are directories: type, value, line, col, newlineBefore.
+   Types: num, str, name, punct, template, regex, eof.
+   newlineBefore records whether a LineTerminator appeared in the
+   whitespace/comments before the token; the parser enforces the
+   [no LineTerminator here] restricted productions with it.
+   Division vs regex literal is decided here from the previous
+   token, as in ECMAScript's InputElementDiv/InputElementRegExp
+   goal symbols.
+   A template token's value is an array of parts, each a directory
+   with kind "str" (value = text) or "expr" (value = source text of
+   the ${...} interpolation, parsed by the parser). */
+
+::class JSLexer public
+::constant module_version "0.9-dev4"
+::constant module_lastChanged "2026-12-24"
+/* Tokens of two characters and more. An entry's value is 1. */
+::method punctTable class
+  expose table
+  if var("table") then return table
+  t = .stringTable~new
+  do p over (">>>= >>> === !== **= ... <<= &&= ||= ??= >>= == != <= >= && || ++ -- += -= *= /= %= ** => << >> ?. ?? &= |= ^=")~makeArray(" ")
+    t[p] = 1
+  end
+  table = t
+  return table
+/* How tightly an operator binds; what is not here is no binary operator. */
+::method precTable class
+  expose prec
+  if var("prec") then return prec
+  t = .stringTable~new
+  do e over .array~of("3 ??", "4 ||", "5 &&", "6 |", "7 ^", "8 &", "9 == != === !==", "10 < > <= >=", "11 << >> >>>", "12 + -", "13 * / %", "14 **")
+    do i = 2 to e~words
+      t[e~word(i)] = e~word(1)
+    end
+  end
+  prec = t
+  return prec
+::method init unguarded
+  expose src len pos line col nameChars digits puncts oneChar
+  use strict arg src
+  len = length(src)
+  pos = 1
+  if left(src, 3) == "efbbbf"x then pos = 4        /* a byte order mark */
+  line = 1
+  col = 1
+  digits = "0123456789"
+  nameChars = digits || "ABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghijklmnopqrstuvwxyz_$" || xrange("80"x, "ff"x)    /* letters beyond ASCII, as UTF-8 bytes */
+  puncts = .JSLexer~punctTable
+  oneChar = "(){}[];,.:?+-*/%<>=!&|^~#"
+
+::method tokenize unguarded
+  expose src len pos line col prevToken newlinePending
+  tokens = .array~new
+  prevToken = .nil
+  prec = .JSLexer~precTable
+  open = .array~new                    /* the brackets ( that wait for theirs */
+  arrowOf = .nil
+  do forever
+    newlinePending = 0
+    if pos <= len then if pos(substr(src, pos, 1), " /" || "090a0d"x) > 0 then newlinePending = self~skipSpaceAndComments
+    if pos > len then leave
+    tok = self~nextToken
+    tok["newlineBefore"] = newlinePending
+    if tok["type"] == "punct" then do
+      v = tok["value"]
+      if prec~hasIndex(v) then tok["prec"] = prec[v]
+      if arrowOf~identityHash \== .nil~identityHash then do
+        if v == "=>" then arrowOf["arrow"] = 1
+        arrowOf = .nil
+      end
+      if v == "(" then open~append(tok)
+      else if v == ")" then if open~items > 0 then do
+        arrowOf = open~lastItem
+        open~delete(open~items)
+      end
+    end
+    else arrowOf = .nil
+    tokens~append(tok)
+    prevToken = tok
+  end
+  eof = .directory~new
+  eof["type"] = "eof"
+  eof["value"] = ""
+  eof["line"] = line
+  eof["col"] = col
+  eof["newlineBefore"] = newlinePending
+  tokens~append(eof)
+  return tokens
+
+/* A regex literal may follow anything that cannot end an
+   expression. After a value (number, string, template, regex,
+   identifier, this, ), ], }, ++, --) a slash is division. */
+::method regexAllowed unguarded
+  expose prevToken
+  if prevToken~identityHash == .nil~identityHash then return 1
+  type = prevToken["type"]
+  if type = "num" then return 0
+  if type = "bigint" then return 0
+  if type = "str" then return 0
+  if type = "template" then return 0
+  if type = "regex" then return 0
+  if type = "name" then do
+    kw = prevToken["value"]
+    return wordpos(kw, "return typeof void delete in instanceof new case do else yield await throw") > 0
+  end
+  if type = "punct" then do
+    v = prevToken["value"]
+    if v = ")" then return 0
+    if v = "]" then return 0
+    if v = "}" then return 0
+    if v = "++" then return 0
+    if v = "--" then return 0
+    return 1
+  end
+  return 1
+
+::method peekChar unguarded
+  expose src len pos
+  use arg offset = 0
+  p = pos + offset
+  if p > len then return ""
+  return substr(src, p, 1)
+
+::method advance unguarded
+  expose src len pos line col
+  if pos > len then return ""
+  c = substr(src, pos, 1)
+  pos = pos + 1
+  if c == "0a"x then do
+    line = line + 1
+    col = 1
+  end
+  else col = col + 1
+  return c
+
+/* on to position p; keeps count of the line and the column */
+::method goTo unguarded
+  expose src pos line col
+  use strict arg p
+  n = substr(src, pos, p - pos)~countStr("0a"x)
+  if n = 0 then col = col + p - pos
+  else do
+    line = line + n
+    col = p - src~lastPos("0a"x, p - 1)
+  end
+  pos = p
+  return
+::method skipSpaceAndComments unguarded
+  expose src len pos line col
+  sawNewline = 0
+  do forever
+    if pos > len then return sawNewline
+    p = verify(src, " " || "090a0d"x, "N", pos)
+    if p = 0 then p = len + 1
+    if p > pos then do
+      if \sawNewline then sawNewline = verify(substr(src, pos, p - pos), "0a0d"x, "M") > 0
+      self~goTo(p)
+    end
+    two = substr(src, min(pos, len + 1), 2)
+    if two == "//" then do
+      p = pos("0a"x, src, pos)
+      if p = 0 then p = len + 1
+      col = col + p - pos
+      pos = p
+      iterate
+    end
+    if two == "/*" then do
+      p = pos("*/", src, pos + 2)
+      if p = 0 then raise syntax 93.900 additional ("SyntaxError: unterminated comment")
+      if \sawNewline then sawNewline = verify(substr(src, pos, p - pos), "0a0d"x, "M") > 0
+      self~goTo(p + 2)
+      iterate
+    end
+    return sawNewline
+  end
+
+::method makeToken unguarded
+  expose line col
+  use strict arg type, value, tokLine, tokCol
+  t = .directory~new
+  t["type"] = type
+  t["value"] = value
+  t["line"] = tokLine
+  t["col"] = tokCol
+  return t
+
+::method nextToken unguarded
+  expose src line col pos len nameChars digits puncts oneChar
+  tokLine = line
+  tokCol = col
+  c = substr(src, pos, 1)
+  at = pos(c, nameChars)
+  if at > 10 then do
+    p = verify(src, nameChars, "N", pos)
+    if p = 0 then p = len + 1
+    t = .directory~new
+    t["type"] = "name"
+    t["value"] = substr(src, pos, p - pos)
+    t["line"] = line
+    t["col"] = col
+    col = col + p - pos
+    pos = p
+    return t
+  end
+  if at > 0 then return self~lexNumber(tokLine, tokCol)
+  if c == "'" | c == '"' then return self~lexString(c, tokLine, tokCol)
+  if c == "`" then return self~lexTemplate(tokLine, tokCol)
+  if c == "." then if pos < len then if pos(substr(src, pos + 1, 1), digits) > 0 then return self~lexNumber(tokLine, tokCol)
+  if c == "/" then if self~regexAllowed then return self~lexRegex(tokLine, tokCol)
+  if pos(c, oneChar) = 0 then raise syntax 93.900 additional ("SyntaxError: unexpected character '"c"' at line "tokLine)
+  n = 1
+  if pos < len then if pos(substr(src, pos + 1, 1), "=<>&|+-*?.") > 0 then do k = 4 to 2 by -1
+    if pos + k - 1 <= len then if puncts~hasIndex(substr(src, pos, k)) then do
+      n = k
+      leave
+    end
+  end
+  if n = 2 then if c == "?" then if pos + 2 <= len then ,
+    if substr(src, pos + 1, 1) == "." then if pos(substr(src, pos + 2, 1), digits) > 0 then n = 1    /* 1?.5:2 */
+  t = .directory~new
+  t["type"] = "punct"
+  t["value"] = substr(src, pos, n)
+  t["line"] = line
+  t["col"] = col
+  pos = pos + n
+  col = col + n
+  return t
+
+/* /pattern/flags - escapes and character classes are scanned so
+   an escaped or in-class slash does not end the literal. The
+   pattern text is kept verbatim; JSRegExpEngine compiles it. */
+::method lexRegex unguarded
+  expose src pos len
+  use strict arg tokLine, tokCol
+  self~advance
+  start = pos
+  inClass = 0
+  do forever
+    if pos > len then do
+      raise syntax 93.900 additional ("SyntaxError: unterminated regex literal at line "tokLine)
+    end
+    c = self~peekChar
+    if c == "0a"x then do
+      raise syntax 93.900 additional ("SyntaxError: unterminated regex literal at line "tokLine)
+    end
+    if c == "0d"x then do
+      raise syntax 93.900 additional ("SyntaxError: unterminated regex literal at line "tokLine)
+    end
+    if c = "\" then do
+      self~advance
+      if pos <= len then self~advance
+      iterate
+    end
+    if inClass then do
+      /* JS: ] always closes, [] is an empty class, [^] matches any */
+      if c = "]" then inClass = 0
+      self~advance
+      iterate
+    end
+    if c = "[" then do
+      inClass = 1
+      self~advance
+      iterate
+    end
+    if c = "/" then leave
+    self~advance
+  end
+  pattern = substr(src, start, pos - start)
+  self~advance
+  flagStart = pos
+  do while pos <= len
+    if \datatype(self~peekChar, "A") then leave
+    self~advance
+  end
+  flags = substr(src, flagStart, pos - flagStart)
+  value = .directory~new
+  value["pattern"] = pattern
+  value["flags"] = flags
+  return self~makeToken("regex", value, tokLine, tokCol)
+
+::method isNameStart unguarded
+  use strict arg c
+  if datatype(c, "A") then return 1
+  if c = "_" then return 1
+  if c = "$" then return 1
+  return 0
+
+::method isNameChar unguarded
+  use strict arg c
+  if datatype(c, "A") then return 1
+  if datatype(c, "W") then return 1
+  if c = "_" then return 1
+  if c = "$" then return 1
+  return 0
+
+::method lexName unguarded
+  expose src pos len
+  use strict arg tokLine, tokCol
+  start = pos
+  do while pos <= len
+    if \self~isNameChar(self~peekChar) then leave
+    self~advance
+  end
+  name = substr(src, start, pos - start)
+  return self~makeToken("name", name, tokLine, tokCol)
+
+::method lexNumber unguarded
+  expose src pos len
+  use strict arg tokLine, tokCol
+  start = pos
+  /* hex / octal / binary, optionally BigInt-suffixed */
+  if self~peekChar = "0" then do
+    n = lower(self~peekChar(1))
+    if n = "x" then return self~lexRadix(tokLine, tokCol, 16)
+    if n = "o" then return self~lexRadix(tokLine, tokCol, 8)
+    if n = "b" then return self~lexRadix(tokLine, tokCol, 2)
+  end
+  do while pos <= len
+    c = self~peekChar
+    if datatype(c, "W") then self~advance
+    else if c = "_" then self~advance
+    else leave
+  end
+  /* BigInt literal: integer digits then n (no dot/exponent) */
+  if self~peekChar = "n" then do
+    text = substr(src, start, pos - start)
+    self~advance
+    clean = changestr("_", text, "")
+    if length(clean) > 1 then do
+      if left(clean, 1) = "0" then do
+        if datatype(substr(clean, 2, 1), "W") then do
+          raise syntax 93.900 additional ("SyntaxError: BigInt literal with leading zero at line "tokLine)
+        end
+      end
+    end
+    return self~makeToken("bigint", clean, tokLine, tokCol)
+  end
+  if self~peekChar = "." then do
+    /* only consume dot if not member access on integer like 1.toString
+       JS actually allows 1..toString; 1.toString is a syntax error in
+       JS too, so consuming the dot matches JS here */
+    self~advance
+    do while pos <= len
+      if \datatype(self~peekChar, "W") then leave
+      self~advance
+    end
+  end
+  e = self~peekChar
+  if e = "e" then self~lexExponent
+  if e = "E" then self~lexExponent
+  text = changestr("_", substr(src, start, pos - start), "")
+  numeric digits 17
+  tok = self~makeToken("num", text + 0, tokLine, tokCol)
+  /* legacy octal-looking literal 0123: sloppy value is octal,
+     strict mode rejects (parser checks this flag) */
+  if length(text) > 1 then do
+    if left(text, 1) = "0" then do
+      if datatype(substr(text, 2, 1), "W") then do
+        if pos(".", text) = 0 then do
+          if pos("e", text) = 0 then do
+            if pos("E", text) = 0 then do
+              tok["octal"] = 1
+              if verify(text, "01234567") = 0 then do
+                octVal = 0
+                do i = 1 to length(text)
+                  octVal = octVal * 8 + substr(text, i, 1)
+                end
+                tok["value"] = octVal
+              end
+            end
+          end
+        end
+      end
+    end
+  end
+  return tok
+
+::method lexExponent unguarded
+  expose pos len
+  self~advance
+  s = self~peekChar
+  if s = "+" then self~advance
+  if s = "-" then self~advance
+  do while pos <= len
+    if \datatype(self~peekChar, "W") then leave
+    self~advance
+  end
+  return self
+
+::method lexRadix unguarded
+  expose src pos len
+  use strict arg tokLine, tokCol, radix
+  self~advance
+  self~advance
+  start = pos
+  do while pos <= len
+    c = lower(self~peekChar)
+    d = pos(c, "0123456789abcdefghijklmnopqrstuvwxyz") - 1
+    if d < 0 then leave
+    if d >= radix then leave
+    self~advance
+    if self~peekChar = "_" then self~advance
+  end
+  text = changestr("_", substr(src, start, pos - start), "")
+  if text == "" then do
+    raise syntax 93.900 additional ("SyntaxError: invalid number at line "tokLine)
+  end
+  isBig = 0
+  if self~peekChar = "n" then do
+    isBig = 1
+    self~advance
+  end
+  numeric digits max(50, length(text) * 2)
+  acc = 0
+  do i = 1 to length(text)
+    acc = acc * radix + (pos(lower(substr(text, i, 1)), "0123456789abcdefghijklmnopqrstuvwxyz") - 1)
+  end
+  if isBig then return self~makeToken("bigint", acc, tokLine, tokCol)
+  numeric digits 17
+  return self~makeToken("num", acc + 0, tokLine, tokCol)
+
+::method lexString unguarded
+  expose src pos len line col
+  use strict arg quote, tokLine, tokCol
+  pos = pos + 1
+  col = col + 1
+  stops = quote || "\" || "0a"x
+  out = ""
+  do forever
+    p = verify(src, stops, "M", pos)
+    if p = 0 then raise syntax 93.900 additional ("SyntaxError: unterminated string at line "tokLine)
+    if p > pos then do
+      out = out || substr(src, pos, p - pos)
+      col = col + p - pos
+      pos = p
+    end
+    c = substr(src, pos, 1)
+    if c == "0a"x then raise syntax 93.900 additional ("SyntaxError: unterminated string at line "tokLine)
+    pos = pos + 1
+    col = col + 1
+    if c == quote then leave
+    out = out || self~lexEscape(tokLine)
+  end
+  return self~makeToken("str", out, tokLine, tokCol)
+
+::method lexEscape unguarded
+  expose pos len
+  use strict arg tokLine
+  if pos > len then return ""
+  c = self~advance
+  select
+    when c = "n" then return "0a"x
+    when c = "t" then return "09"x
+    when c = "r" then return "0d"x
+    when c = "b" then return "08"x
+    when c = "f" then return "0c"x
+    when c = "v" then return "0b"x
+    when c = "0" then return "00"x
+    when c = "x" then do
+      h = ""
+      do 2
+        if datatype(self~peekChar, "X") then h = h || self~advance
+      end
+      if h == "" then return "x"
+      return x2c(h)
+    end
+    when c = "u" then do
+      if self~peekChar = "{" then do
+        self~advance
+        h = ""
+        do while self~peekChar \= "}"
+          if pos > len then leave
+          h = h || self~advance
+        end
+        self~advance
+        return self~codePointToUtf8(x2d(h))
+      end
+      h = ""
+      do 4
+        if datatype(self~peekChar, "X") then h = h || self~advance
+      end
+      if length(h) < 4 then return "u"h
+      return self~codePointToUtf8(x2d(h))
+    end
+    when c == "0a"x then return ""
+    otherwise return c
+  end
+
+::method codePointToUtf8 unguarded
+  use strict arg cp
+  if cp < 128 then return d2c(cp)
+  if cp < 2048 then do
+    return d2c(192 + cp % 64) || d2c(128 + cp // 64)
+  end
+  if cp < 65536 then do
+    return d2c(224 + cp % 4096) || d2c(128 + (cp % 64) // 64) || d2c(128 + cp // 64)
+  end
+  return d2c(240 + cp % 262144) || d2c(128 + (cp % 4096) // 64) ,
+    || d2c(128 + (cp % 64) // 64) || d2c(128 + cp // 64)
+
+::method lexTemplate unguarded
+  expose pos len src
+  use strict arg tokLine, tokCol
+  self~advance
+  parts = .array~new
+  text = ""
+  do forever
+    if pos > len then do
+      raise syntax 93.900 additional ("SyntaxError: unterminated template literal at line "tokLine)
+    end
+    c = self~peekChar
+    if c = "`" then do
+      self~advance
+      leave
+    end
+    if c = "\" then do
+      self~advance
+      text = text || self~lexEscape(tokLine)
+      iterate
+    end
+    if c = "$" then do
+      if self~peekChar(1) = "{" then do
+        if text \== "" then do
+          part = .directory~new
+          part["kind"] = "str"
+          part["value"] = text
+          parts~append(part)
+          text = ""
+        end
+        self~advance
+        self~advance
+        exprSource = self~scanInterpolation(tokLine)
+        part = .directory~new
+        part["kind"] = "expr"
+        part["value"] = exprSource
+        parts~append(part)
+        iterate
+      end
+    end
+    text = text || self~advance
+  end
+  if text \== "" then do
+    part = .directory~new
+    part["kind"] = "str"
+    part["value"] = text
+    parts~append(part)
+  end
+  return self~makeToken("template", parts, tokLine, tokCol)
+
+/* Scan a ${ ... } body, returning its source. Brace depth, strings,
+   templates and comments inside are tracked. The closing brace is
+   consumed. */
+::method scanInterpolation unguarded
+  expose pos len src
+  use strict arg tokLine
+  start = pos
+  depth = 1
+  do forever
+    if pos > len then do
+      raise syntax 93.900 additional ("SyntaxError: unterminated template interpolation at line "tokLine)
+    end
+    c = self~peekChar
+    if c = "{" then do
+      depth = depth + 1
+      self~advance
+      iterate
+    end
+    if c = "}" then do
+      depth = depth - 1
+      if depth = 0 then do
+        text = substr(src, start, pos - start)
+        self~advance
+        return text
+      end
+      self~advance
+      iterate
+    end
+    if c = "'" then do
+      self~skipQuoted(c)
+      iterate
+    end
+    if c = '"' then do
+      self~skipQuoted(c)
+      iterate
+    end
+    if c = "`" then do
+      self~skipTemplate
+      iterate
+    end
+    self~advance
+  end
+
+::method skipQuoted unguarded
+  expose pos len
+  use strict arg quote
+  self~advance
+  do while pos <= len
+    c = self~advance
+    if c = "\" then self~advance
+    else if c = quote then return
+  end
+  return
+
+::method skipTemplate unguarded
+  expose pos len
+  self~advance
+  do while pos <= len
+    c = self~peekChar
+    if c = "\" then do
+      self~advance
+      self~advance
+      iterate
+    end
+    if c = "`" then do
+      self~advance
+      return
+    end
+    if c = "$" then do
+      if self~peekChar(1) = "{" then do
+        self~advance
+        self~advance
+        self~scanInterpolation(0)
+        iterate
+      end
+    end
+    self~advance
+  end
+  return
+
+::method lexPunct unguarded
+  expose src pos
+  use strict arg tokLine, tokCol
+  if substr(src, pos, 4) = ">>>=" then return self~takePunct(4, tokLine, tokCol)
+  three = substr(src, pos, 3)
+  if three = ">>>" then return self~takePunct(3, tokLine, tokCol)
+  if three = "===" then return self~takePunct(3, tokLine, tokCol)
+  if three = "!==" then return self~takePunct(3, tokLine, tokCol)
+  if three = "**=" then return self~takePunct(3, tokLine, tokCol)
+  if three = "..." then return self~takePunct(3, tokLine, tokCol)
+  if three = "<<=" then return self~takePunct(3, tokLine, tokCol)
+  if three = "&&=" then return self~takePunct(3, tokLine, tokCol)
+  if three = "||=" then return self~takePunct(3, tokLine, tokCol)
+  if three = "??=" then return self~takePunct(3, tokLine, tokCol)
+  if three = ">>=" then return self~takePunct(3, tokLine, tokCol)
+  two = substr(src, pos, 2)
+  select
+    when two = "==" then return self~takePunct(2, tokLine, tokCol)
+    when two = "!=" then return self~takePunct(2, tokLine, tokCol)
+    when two = "<=" then return self~takePunct(2, tokLine, tokCol)
+    when two = ">=" then return self~takePunct(2, tokLine, tokCol)
+    when two = "&&" then return self~takePunct(2, tokLine, tokCol)
+    when two = "||" then return self~takePunct(2, tokLine, tokCol)
+    when two = "++" then return self~takePunct(2, tokLine, tokCol)
+    when two = "--" then return self~takePunct(2, tokLine, tokCol)
+    when two = "+=" then return self~takePunct(2, tokLine, tokCol)
+    when two = "-=" then return self~takePunct(2, tokLine, tokCol)
+    when two = "*=" then return self~takePunct(2, tokLine, tokCol)
+    when two = "/=" then return self~takePunct(2, tokLine, tokCol)
+    when two = "%=" then return self~takePunct(2, tokLine, tokCol)
+    when two = "**" then return self~takePunct(2, tokLine, tokCol)
+    when two = "=>" then return self~takePunct(2, tokLine, tokCol)
+    when two = "<<" then return self~takePunct(2, tokLine, tokCol)
+    when two = ">>" then return self~takePunct(2, tokLine, tokCol)
+    when two = "?." then return self~takePunct(2, tokLine, tokCol)
+    when two = "??" then return self~takePunct(2, tokLine, tokCol)
+    when two = "&=" then return self~takePunct(2, tokLine, tokCol)
+    when two = "|=" then return self~takePunct(2, tokLine, tokCol)
+    when two = "^=" then return self~takePunct(2, tokLine, tokCol)
+    otherwise nop
+  end
+  c = self~peekChar
+  if pos(c, "(){}[];,.:?+-*/%<>=!&|^~#") > 0 then do
+    return self~takePunct(1, tokLine, tokCol)
+  end
+  raise syntax 93.900 additional ("SyntaxError: unexpected character '"c"' at line "tokLine)
+
+::method takePunct unguarded
+  expose src pos
+  use strict arg count, tokLine, tokCol
+  text = substr(src, pos, count)
+  do count
+    self~advance
+  end
+  return self~makeToken("punct", text, tokLine, tokCol)
