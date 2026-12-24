@@ -1,0 +1,2463 @@
+/* Browser.cls - pages: load HTML, styles and scripts, lay out, click, submit.
+   Architecture: Tom Dyer. First version: Muse (Meta Muse), 22 Dec 2026.
+   This version: Claude (Opus 5.6), 23 Dec 2026, lane cornerman-browser.
+   One character cell stands for roughly 8x16 px.
+
+   The browser has no network and no policy of its own. It is given a
+   transport (the contract is in WebTransport.cls) and without one it works
+   on local files and text only. The JavaScript engine is reached through its
+   host seam; each class here says in jsHostMethods what a page may call.  */
+
+::class RexxmasBrowser public
+::method module_version class unguarded
+  return "0.1-dev6"
+::method module_lastChanged class unguarded
+  return "2026-12-24"
+::attribute lastStatus unguarded
+::attribute lastRefused unguarded      /* why the last page was not fetched: the transport's code */
+::attribute lastError unguarded
+::attribute resourceBudget unguarded
+::attribute transport get unguarded
+::attribute scripts unguarded  /* run the page's JavaScript */
+::attribute scriptSeconds unguarded  /* for one load or one click; 0 = no limit */
+::attribute scriptDepth unguarded  /* nested JavaScript calls; 0 = no limit */
+::attribute localFiles unguarded  /* may open files of this computer */
+::attribute held get unguarded  /* a form that waits for approval, or .nil */
+::attribute notices get unguarded  /* what was refused or skipped on this page */
+::attribute profiles unguarded  /* a .ScriptProfiles, or .nil: the operator's */
+::attribute noops get unguarded  /* what the profile put out of action on this page */
+::attribute recorder unguarded  /* .nil, or who is asked and told about each script */
+::method init unguarded
+  expose width document engine rules alerts url baseUrl history securityManager transport held notices styles parts profile noops noopValue
+  use strict arg width = 80, transport = (.OfflineTransport~new)
+  self~scripts = 1
+  self~profiles = .nil
+  self~recorder = .nil
+  profile = .nil
+  noops = .array~new
+  self~scriptSeconds = 10
+  self~scriptDepth = 200
+  self~localFiles = 1
+  held = .nil
+  notices = .array~new
+  styles = .directory~new
+  parts = .directory~new
+  document = .nil
+  engine = .nil
+  rules = .array~new
+  alerts = .array~new
+  url = "about:blank"
+  baseUrl = ""
+  history = .array~new
+  self~lastStatus = ""
+  self~lastRefused = ""
+  self~lastError = ""
+  self~resourceBudget = 12
+  securityManager = .nil
+::method userAgent class unguarded
+  return .RexxmasBrowser~PRODUCT || "Browser/" || .RexxmasBrowser~module_version "(ooRexx)"
+::constant PRODUCT "Rexxmas"         /* the name, in one place: it may change */
+::method documentNode unguarded
+  expose document
+  return document
+::method engineObject unguarded
+  expose engine
+  return engine
+::method securityManagerObject unguarded
+  expose securityManager
+  return securityManager
+::method setSecurityPolicy unguarded
+  /* Host/Cornerman policy: pass a JSSecurityManager, or .nil to
+     remove. Applies to the current page engine and future loads. */
+  expose engine securityManager
+  use arg manager = .nil
+  securityManager = manager
+  if engine~identityHash \== .nil~identityHash then engine~setSecurityManager(manager)
+  return self
+::method jsLog unguarded
+  expose engine
+  signal on syntax name noLog
+  text = engine~eval("window.__rexxmasLog ? window.__rexxmasLog.join('\\n') : ''")~string
+  return text~makeArray("0a"x)
+  noLog:
+  return .array~new
+::method alertsList unguarded
+  expose alerts
+  return alerts
+::method addAlert unguarded
+  expose alerts
+  use strict arg text
+  alerts~append(text)
+  return .nil
+::method viewportWidth unguarded
+  expose width
+  return width
+
+::method currentURL unguarded
+  expose url
+  return url
+::method urlValue unguarded
+  expose url
+  return url
+::method baseUrlValue unguarded
+  expose baseUrl
+  return baseUrl
+::method loadURL unguarded
+  use strict arg target, runScripts = 1
+  self~startPage
+  return self~showAnswer(self~ask(target, "PAGE", ""), target, runScripts)
+/* A page that is empty without its scripts is read again with more of them;
+   the page itself is not asked for again. */
+::method readAgainWhenThin private unguarded
+  expose profile noops
+  use strict arg html, runScripts, address
+  if profile~identityHash == .nil~identityHash then return
+  if noops~items = 0 | profile~thin~identityHash == .nil~identityHash | self~lastError \== "" then return
+  words = self~render(0)~words
+  if words >= profile~FEWWORDS then return
+  was = profile~name
+  other = profile~thin
+  if other~isA(.ScriptProfile) then how = "with the profile" other~name
+  else how = "with all its scripts"
+  given = self~profiles
+  self~profiles = .OneProfile~new(other)
+  self~loadHTML(html, runScripts, address)
+  self~profiles = given
+  self~notice("under the profile" was "the page had only" words "words; it was read again" how)
+::method startPage private unguarded
+  expose transport held notices
+  held = .nil
+  notices = .array~new
+  self~lastRefused = ""
+  self~lastError = ""
+  transport~pageStarted
+::method ask private unguarded
+  expose transport
+  use strict arg target, purpose, initiator, method = "GET", body = ""
+  request = .directory~new
+  request["url"] = target
+  request["purpose"] = purpose
+  request["initiator"] = initiator
+  request["method"] = method
+  request["body"] = body
+  return transport~fetch(request)
+::method partRequest private unguarded
+  expose baseUrl
+  use strict arg address
+  request = .directory~new
+  request["url"] = address
+  request["purpose"] = "PART"
+  request["initiator"] = baseUrl
+  return request
+::method part private unguarded
+  /* a style sheet or script of the page: fetched ahead, or now */
+  expose transport parts
+  use strict arg address
+  if \parts~hasIndex(address) then parts[address] = transport~fetch(self~partRequest(address))
+  return parts[address]
+::method fetchAhead private unguarded
+  /* what the page names itself, all at once. It is used later in the page's
+     own order, so scripts run in turn as they always did. */
+  expose document transport parts baseUrl width profile
+  use strict arg withScripts
+  parts = .directory~new
+  wanted = .array~new
+  scripts = .array~new
+  do el over document~descendants
+    if el~tagNameValue == "link" then do
+      if wordpos("stylesheet", lower(el~getAttributeValue("rel"))) = 0 | el~getAttributeValue("href") == "" then iterate
+      if \.CSSParser~mediaMatches(el~getAttributeValue("media"), width * 8) then iterate
+      self~wantOnce(wanted, .WebUrl~resolve(baseUrl, el~getAttributeValue("href")))
+    end
+    else if withScripts & el~tagNameValue == "script" then ,
+      if el~getAttributeValue("src") \== "" then scripts~append(.WebUrl~resolve(baseUrl, el~getAttributeValue("src")))
+  end
+  do address over scripts
+    if profile~identityHash \== .nil~identityHash then if profile~verdict(address, "")~identityHash \== .nil~identityHash then iterate
+    self~wantOnce(wanted, address)
+  end
+  if wanted~items < 2 | \transport~hasMethod("fetchAll") then return
+  requests = .array~new
+  do address over wanted
+    if requests~items >= self~resourceBudget then leave
+    requests~append(self~partRequest(address))
+  end
+  answers = transport~fetchAll(requests)
+  do i = 1 to requests~items
+    parts[requests[i]["url"]] = answers[i]
+  end
+::method wantOnce private unguarded
+  use strict arg list, address
+  if \list~hasItem(address) then list~append(address)
+/* the profile of this page's host; without scripts there is nothing to do */
+::method chooseProfile private unguarded
+  expose profile noops noopValue baseUrl
+  use strict arg withScripts
+  profile = .nil
+  noopValue = .nil
+  noops = .array~new
+  if \withScripts | self~profiles~identityHash == .nil~identityHash then return
+  parts = .WebUrl~parseURL(baseUrl)
+  host = "localhost"
+  if parts~identityHash \== .nil~identityHash then if parts~hasIndex("host") then if parts["host"] \== "" then host = parts["host"]
+  profile = self~profiles~forHost(host)
+/* 1 when the profile leaves no script of this page */
+::method everyScriptOut private unguarded
+  expose profile document noops baseUrl
+  if profile~identityHash == .nil~identityHash then return 0
+  out = .array~new
+  do el over document~getElementsNamed("script")
+    src = el~getAttributeValue("src")
+    if src \== "" then address = .WebUrl~resolve(baseUrl, src)
+    else address = ""
+    code = el~textContentValue
+    if address == "" then if code~strip == "" | \self~isProgram(el) then iterate
+    if profile~verdict(address, code)~identityHash == .nil~identityHash then return 0
+    out~append(self~nameOfScript(address, code))
+  end
+  if out~items = 0 then return 0
+  noops = out
+  self~notice("profile" profile~name || ": none of the page's" out~items "scripts was run")
+  return 1
+::method isProgram private unguarded
+  use strict arg el
+  parse value lower(strip(el~getAttributeValue("type"))) with kind ";"
+  return kind == "" | kind == "module" | wordpos(kind, .RexxmasBrowser~SCRIPTTYPES) > 0
+::method nameOfScript private unguarded
+  use strict arg address, code
+  if address \== "" then return address
+  return "in the page:" .DOMUtil~cut(code~translate(" ", xrange("00"x, "1f"x))~space, 60)
+::method armProfile private unguarded
+  expose profile engine
+  if profile~identityHash == .nil~identityHash then return
+  do n over profile~absent
+    engine~interpreter~declareGlobal(n, self~noopValue, 1)
+  end
+  if profile~browserNames~items + profile~onceNames~items > 0 then do
+    /* the names are letters, digits, _ $ and . only: ScriptProfile looked */
+    set = engine~eval("(function (noop) { return " || .ScriptProfile~onceSource || "(globalThis, '" || profile~onceNames~toString("L", " ") || "'.split(' '), '" || profile~browserNames~toString("L", " ") || "'.split(' '), noop); })")
+    left = engine~callJS(set, .nil, .array~of(self~noopValue))~string
+    if left \== "" then self~notice("the profile cannot replace" left)
+  end
+  if profile~codeNames~items > 0 then engine~interpreter~setStandIns(profile~codeNames, self~noopValue)
+::method noopValue private unguarded
+  expose noopValue engine
+  if noopValue~identityHash == .nil~identityHash then noopValue = engine~eval(.ScriptProfile~noopSource)
+  return noopValue
+/* 1 when this script is out of action. address "": written in the page. */
+::method outOfAction private unguarded
+  expose profile noops engine
+  use strict arg n, address, code
+  names = .nil
+  if self~recorder~identityHash \== .nil~identityHash then names = self~recorder~verdict(n, address, code)
+  if names~identityHash == .nil~identityHash then if profile~identityHash \== .nil~identityHash then names = profile~verdict(address, code)
+  if names~identityHash == .nil~identityHash then return 0
+  noops~append(self~nameOfScript(address, code))
+  do name over names~makeArray(" ")
+    if name == "" then iterate
+    if engine~interpreter~globalNames~hasIndex(name) then iterate
+    engine~interpreter~declareGlobal(name, self~noopValue, 1)
+  end
+  return 1
+::method notice unguarded
+  expose notices
+  use strict arg text
+  if notices~items < 50 then notices~append(text)
+  return self
+::method problemPage private unguarded
+  use strict arg target, why
+  return self~loadHTML("<html><head><title>Cannot load</title></head><body><h1>Cannot load</h1><p>" || ,
+    .HTMLSerializer~escape(target) || "</p><p>" || .HTMLSerializer~escape(why) || "</p></body></html>", 0, target)
+::method showAnswer private unguarded
+  use strict arg fetched, target, runScripts = 1
+  self~lastStatus = "HTTP" fetched["status"] length(fetched["body"]) "bytes" fetched["error"]
+  self~lastRefused = fetched["refused"]
+  self~lastError = fetched["error"]
+  if fetched["error"] \== "" then return self~problemPage(target, fetched["error"])
+  type = ""
+  if fetched["headers"]~hasIndex("content-type") then type = fetched["headers"]["content-type"]~lower
+  parse var type type ";" .
+  type = type~strip
+  select
+    when type == "" | type == "text/html" | type == "application/xhtml+xml" then do
+      self~loadHTML(fetched["body"], runScripts, fetched["url"])
+      self~readAgainWhenThin(fetched["body"], runScripts, fetched["url"])
+      return self
+    end
+    when type~left(5) == "text/" | type~pos("json") > 0 | type~pos("xml") > 0 then ,
+      return self~loadHTML("<html><head><title></title></head><body><pre>" || .HTMLSerializer~escape(fetched["body"]) || "</pre></body></html>", 0, fetched["url"])
+    otherwise do
+      self~lastError = "not a page:" type
+      return self~problemPage(fetched["url"], "This is not a page:" type || "," fetched["body"]~length "bytes. It was not kept.")
+    end
+  end
+::method loadHTML unguarded
+  expose document engine rules alerts width url baseUrl securityManager transport styles
+  use strict arg html, runScripts = 1, base = ""
+  baseUrl = base
+  if base \== "" then url = base
+  styles = .directory~new
+  if engine~identityHash \== .nil~identityHash then engine~dispose
+  document = .HTMLParser~parse(html)
+  /* with scripts, what noscript holds is text and nothing of it counts;
+     without them it is part of the page */
+  self~chooseProfile(runScripts & self~scripts)
+  every = runScripts & self~scripts & self~everyScriptOut
+  if every then runScripts = 0            /* then it is a page without scripts */
+  document~scripting = runScripts & self~scripts
+  if document~scripting then do el over document~getElementsNamed("noscript")
+    inner = el~innerHTMLValue
+    el~childNodesList~empty
+    el~appendChild(.DOMText~new(inner, document))
+  end
+  .Rexxmas~heapRoom("engine", self~heapRoomSize)
+  engine = .Rexxmas~new
+  engine~setOutput(.array~new)          /* console text goes to jsLog, not to the screen */
+  engine~setFilesystemModules(0)
+  if securityManager~identityHash == .nil~identityHash then do
+    securityManager = .JSSecurityManager~new
+    loopLimit = value("REXXMAS_LOOP_LIMIT", , "ENVIRONMENT")
+    if datatype(loopLimit, "W"), loopLimit > 0 then securityManager~setLoopLimit(loopLimit)
+    callLimit = value("REXXMAS_TOTAL_CALL_LIMIT", , "ENVIRONMENT")
+    if datatype(callLimit, "W"), callLimit > 0 then securityManager~setTotalCallLimit(callLimit)
+  end
+  self~armLimits
+  engine~setSecurityManager(securityManager)
+  alerts = .array~new
+  window = .DOMWindow~new(self, document)
+  document~window = window
+  engine~registerHost("document", document)
+  engine~registerHost("window", window)
+  engine~setGlobalDelegate(engine~wrapHost(window))
+  engine~registerFetcher(.PageFetcher~new(self))
+  engine~setModuleResolver(.ModuleResolver~new(self))
+  engine~run(.DOMPrelude~source)
+  .Rexxmas~heapRoom("scripts", self~heapRoomSize)
+  document~jsWrapper~setProto(.DOMUtil~protoOf("HTMLDocument"))
+  window~jsWrapper~setProto(.DOMUtil~protoOf("Window"))
+  /* engine v0.4 event loop: surface timers/Promise/fetch on window */
+  engine~run("window.setTimeout = setTimeout; window.setInterval = setInterval;" || ,
+    "window.clearTimeout = clearTimeout; window.clearInterval = clearInterval;" || ,
+    "window.queueMicrotask = queueMicrotask; window.Promise = Promise;" || ,
+    "window.URL = URL; window.Headers = Headers; window.Request = Request;" || ,
+    "window.Response = Response; window.AbortController = AbortController;" || ,
+    "window.EventTarget = EventTarget; window.FormData = FormData;" || ,
+    "window.fetch = (function(orig, base) { return function(u, init) {" || ,
+    "  try { u = new URL(String(u), base).href; } catch (e) {}" || ,
+    "  return orig(u, init); }; })(fetch, " || ,
+    "'" || changestr("'", changestr("\", baseUrl, "\\"), "\'") || "');" || ,
+    "fetch = window.fetch;" || ,
+    "window.__rexxmasLog = [];" || ,
+    "['log','info','warn','error','debug'].forEach(function(k) { var orig = console[k]; console[k] = function() { window.__rexxmasLog.push(k + ': ' + Array.prototype.join.call(arguments, ' ')); if (orig) orig.apply(console, arguments); }; });" || ,
+    "window.addEventListener('error', function(e) { window.__rexxmasLog.push('error: ' + e.message); });")
+  if \every then self~armProfile
+  self~resourceBudget = 12
+  self~fetchAhead(runScripts & self~scripts)
+  self~collectStyles
+  if runScripts & self~scripts then self~runScripts
+  document~dispatchEventObject(.DOMEvent~new("DOMContentLoaded", 1, 0))
+  self~settle("dispatchLoad", window)
+  self~settle("drainEventLoop", engine)
+  do e over engine~unhandledRejections
+    self~notice("a script failed:" .DOMUtil~cut(.JSConvert~inspect(e), 300))
+  end
+  if securityManager~stopped then self~notice("the page's scripts were stopped after" self~scriptSeconds "seconds")
+  self~restyle
+  return self
+/* Megabytes of free memory asked for before an engine is made and again
+   before the first scripts run; REXXMAS_HEAP_ROOM_MB=0 on a small machine. */
+::method heapRoomSize private unguarded
+  room = value("REXXMAS_HEAP_ROOM_MB", , "ENVIRONMENT")
+  if datatype(room, "W") then return max(room, 0)
+  return 192
+::method armLimits private unguarded
+  /* each load and each click has its own script budget */
+  expose securityManager
+  securityManager~setTimeLimit(self~scriptSeconds)
+  securityManager~setDepthLimit(self~scriptDepth)
+  securityManager~resetCounts
+::method settle private unguarded
+  /* a script that fails, or meets its limit, does not end the browser */
+  use strict arg message, target
+  signal on syntax name stopped
+  target~send(message)
+  return
+  stopped:
+  self~notice("a script stopped:" self~reason(condition("O")))
+  return
+::method reason private unguarded
+  use strict arg cond
+  if cond["ADDITIONAL"]~isA(.Array) then if cond["ADDITIONAL"]~items > 0 then if cond["ADDITIONAL"][1]~isA(.JSValue) then return .DOMUtil~cut(.JSConvert~inspect(cond["ADDITIONAL"][1]), 300)
+  return .DOMUtil~cut(cond["MESSAGE"]~string, 300)
+::method loadFile unguarded
+  use strict arg path, runScripts = 1
+  if \self~localFiles then return self~problemPage(path, "This session may not open files of this computer.")
+  self~startPage
+  stream = .stream~new(path)
+  if stream~query("exists") == "" then do
+    self~lastStatus = "file not found:" path
+    return self~problemPage(path, "File not found.")
+  end
+  stream~open("read")
+  html = stream~charin(, stream~chars)
+  stream~close
+  self~lastStatus = "file" length(html) "bytes"
+  return self~loadHTML(html, runScripts, path)
+::method collectStyles unguarded
+  /* the page's rules; read again only when its style sheets have changed */
+  expose document rules ruleIndex width baseUrl styles styleSources
+  sources = .array~new
+  do el over document~descendants
+    if el~tagNameValue = "style" then sources~append(el~textContentValue)
+    else if el~tagNameValue = "link" then do
+      if wordpos("stylesheet", lower(el~getAttributeValue("rel"))) = 0 | el~getAttributeValue("href") == "" then iterate
+      if \.CSSParser~mediaMatches(el~getAttributeValue("media"), width * 8) then iterate
+      href = .WebUrl~resolve(baseUrl, el~getAttributeValue("href"))
+      if \styles~hasIndex(href) then do
+        if self~resourceBudget <= 0 then iterate
+        self~resourceBudget = self~resourceBudget - 1
+        fetched = self~part(href)
+        ok = fetched["error"] == "" & fetched["status"] >= 200 & fetched["status"] < 300
+        if ok then styles[href] = fetched["body"]
+        else do
+          styles[href] = ""
+          el~setAttributeValue("data-rexxmas-unfetched", href || " (" || fetched["error"] || ")")
+          self~notice("a style sheet did not load:" .DOMUtil~cut(href, 200) fetched["error"])
+        end
+      end
+      sources~append(styles[href])
+    end
+  end
+  same = var("styleSources")
+  if same then same = sources~items = styleSources~items
+  if same then do i = 1 to sources~items
+    if sources[i] \== styleSources[i] then do
+      same = 0
+      leave
+    end
+  end
+  if same then return rules
+  styleSources = sources
+  rules = .array~new
+  order = 0
+  do text over sources
+    do r over .CSSParser~parseStylesheet(text, width * 8, order)
+      rules~append(r)
+      order = r["order"] + 1
+    end
+  end
+  ruleIndex = .CSSRuleIndex~new(rules)
+  return rules
+::method runScripts unguarded
+  expose document engine baseUrl securityManager noops profile
+  number = 0
+  do el over document~descendants
+    if el~tagNameValue = "script" then do
+      if securityManager~stopped then leave      /* reading more is for nothing */
+      src = el~getAttributeValue("src")
+      kind = lower(strip(el~getAttributeValue("type")))
+      isModule = kind == "module"
+      parse var kind kind ";"
+      if \isModule then if kind \== "" & wordpos(kind, .RexxmasBrowser~SCRIPTTYPES) = 0 then iterate    /* data, a template */
+      if \isModule then if el~hasAttributeValue("nomodule") then iterate                /* for browsers without modules */
+      if src \== "" then do
+        href = .WebUrl~resolve(baseUrl, src)
+        number = number + 1
+        if self~outOfAction(number, href, "") then iterate
+        if self~resourceBudget <= 0 then iterate
+        self~resourceBudget = self~resourceBudget - 1
+        fetched = self~part(href)
+        if length(fetched["body"]) > .RexxmasBrowser~MOSTSCRIPT then self~tooLarge(el, fetched["body"])
+        else if fetched["error"] == "", fetched["status"] >= 200, fetched["status"] < 300 then do
+          self~telling("before", number, href, fetched["body"])
+          if isModule then do
+            outcome = self~moduleSafely(fetched["body"], href)
+          end
+          else outcome = engine~runSafe(fetched["body"])
+          self~telling("after", number, href, fetched["body"])
+          if outcome["status"] \== "ok" then ,
+            self~scriptFailed(el, outcome)
+        end
+        else el~setAttributeValue("data-rexxmas-unfetched", href || " (" || fetched["error"] || ")")
+      end
+      else do
+        code = el~textContentValue
+        number = number + 1
+        if self~outOfAction(number, "", code) then iterate
+        if length(code) > .RexxmasBrowser~MOSTSCRIPT then self~tooLarge(el, code)
+        else if strip(code) \== "" then do
+          self~telling("before", number, "", code)
+          if isModule then do
+            outcome = self~moduleSafely(code, baseUrl)
+          end
+          else outcome = engine~runSafe(code)
+          self~telling("after", number, "", code)
+          if outcome["status"] \== "ok" then ,
+            self~scriptFailed(el, outcome)
+        end
+      end
+    end
+  end
+  if noops~items > 0 & self~recorder~identityHash == .nil~identityHash then self~notice("profile" profile~name || ":" noops~items "of" number "scripts were not run")
+  /* inline event handler attributes: onclick="..." */
+  do el over document~descendants
+    do a over el~attributesMap~allIndexes
+      if left(a, 2) = "on", length(a) > 2 then do
+        code = el~getAttributeValue(a)
+        self~attachHandler(el, a, code)
+      end
+    end
+  end
+  return self
+::constant SCRIPTTYPES "text/javascript application/javascript application/x-javascript text/ecmascript application/ecmascript text/jscript"
+::constant MOSTSCRIPT 600000
+::method telling private unguarded
+  use strict arg when, number, address, code
+  if self~recorder~identityHash \== .nil~identityHash then self~recorder~send(when, self, number, address, code)
+::method tooLarge private unguarded
+  use strict arg el, code
+  el~setAttributeValue("data-rexxmas-skipped", "script too large:" length(code))
+  self~notice("a script of" length(code) "characters was not run; the most is" self~MOSTSCRIPT)
+::method scriptFailed private unguarded
+  use strict arg el, outcome
+  text = outcome["message"]~string
+  if outcome~hasIndex("error") then if outcome["error"]~isA(.JSValue) then text = .JSConvert~inspect(outcome["error"])
+  el~setAttributeValue("data-rexxmas-script-error", .DOMUtil~cut(text, 300))
+  self~notice("a script failed:" .DOMUtil~cut(text, 300))
+::method moduleSafely private unguarded
+  expose engine
+  use strict arg code, address
+  outcome = .directory~new
+  outcome["status"] = "ok"
+  outcome["message"] = ""
+  signal on syntax name failed
+  engine~runModule(code, address)
+  engine~drainEventLoop
+  return outcome
+  failed:
+  outcome["status"] = "error"
+  outcome["message"] = self~reason(condition("O"))
+  return outcome
+::method attachHandler private unguarded
+  expose engine
+  use strict arg el, name, code
+  signal on syntax name failed
+  el~jsWrapper~jsSet(name, engine~eval("(function(event) { " || code || "0a"x || " })"))
+  return
+  failed:
+  self~notice("the page's" name "handler cannot be read:" self~reason(condition("O")))
+  return
+::method restyle unguarded
+  /* only when the page has changed since the last time */
+  expose document rules ruleIndex styledAt
+  if var("styledAt") then if styledAt == .DOMNode~changes then return self
+  self~collectStyles
+  root = document~documentElementNode
+  if root~identityHash \== .nil~identityHash then .CSSCascade~computeTree(root, ruleIndex)
+  styledAt = .DOMNode~changes
+  return self
+::method computedStyleFor unguarded
+  expose document
+  use strict arg selector
+  self~restyle
+  el = document~querySelector(selector)
+  if el~isA(.JSNull) then return .nil
+  return el~hostObject~computed
+::method clickSelector unguarded
+  expose document baseUrl
+  use strict arg selector
+  nodes = document~querySelectorAllNodes(selector)
+  if nodes~items = 0 then return 0
+  return self~clickNode(nodes[1])
+::method clickNode unguarded
+  /* the click event, then what a browser does with it */
+  expose document baseUrl
+  use strict arg node
+  self~armLimits
+  event = .DOMEvent~new("click", 1, 1)
+  node~dispatchEventObject(event)
+  self~settle("drainEventLoop", self~engineObject)
+  if \event~defaultPrevented then do
+    anchor = node
+    do while anchor~identityHash \== .nil~identityHash
+      if anchor~nodeType = 1, anchor~tagNameValue = "a", ,
+         anchor~getAttributeValue("href") \== "" then do
+        href = anchor~getAttributeValue("href")
+        if left(href, 1) \= "#" then return self~navigate(.WebUrl~resolve(baseUrl, href))
+        leave
+      end
+      anchor = anchor~parentNode
+    end
+  end
+  self~restyle
+  return 1
+::method navigate unguarded
+  expose history url
+  use strict arg target
+  if url \== "", url \= "about:blank", history~items < 200 then history~append(url)
+  target = target~strip
+  if .WebUrl~hasScheme(target) then do
+    scheme = target~left(target~pos(":") - 1)~lower
+    if scheme == "http" | scheme == "https" then return self~loadURL(target)
+    self~notice("not followed: a" scheme "address")
+    return 0
+  end
+  if url~pos("://") > 0 then do                       /* a web page may not open a file here */
+    self~notice("not followed:" .DOMUtil~cut(target, 200))
+    return 0
+  end
+  parse value target with filePart "?" .
+  result = self~loadFile(filePart)
+  url = target
+  return result
+::method back unguarded
+  expose history
+  if history~items = 0 then return 0
+  target = history[history~items]
+  history~delete(history~items)
+  if left(target, 7) = "http://" | left(target, 8) = "https://" then self~loadURL(target)
+  else self~loadFile(target)
+  return 1
+::method links unguarded
+  expose document baseUrl
+  out = .array~new
+  do el over document~descendants
+    if el~tagNameValue = "a", el~getAttributeValue("href") \== "" then do
+      d = .directory~new
+      d["text"] = strip(.DOMUtil~collapseSpace(el~textContentValue))
+      if d["text"] == "" then d["text"] = el~getAttributeValue("href")
+      d["href"] = .WebUrl~resolve(baseUrl, el~getAttributeValue("href"))
+      out~append(d)
+    end
+  end
+  return out
+::method urlEncode class unguarded
+  use strict arg text
+  out = ""
+  do i = 1 to length(text)
+    ch = substr(text, i, 1)
+    if datatype(ch, "A") | pos(ch, "-_.~") > 0 then out = out || ch
+    else if ch = " " then out = out || "+"
+    else out = out || "%" || right(c2x(ch), 2, "0")
+  end
+  return out
+::method submitFirstForm unguarded
+  expose document
+  use strict arg value
+  do el over document~descendants
+    if el~tagNameValue = "form" then return self~submitForm(el, .nil, value)
+  end
+  return 0
+::method submitForm unguarded
+  expose baseUrl
+  use strict arg form, submitter = .nil, override = .nil
+  mainInput = .nil
+  pairs = .array~new
+  do el over form~descendants
+    tag = el~tagNameValue
+    name = el~getAttributeValue("name")
+    if name == "" | el~hasAttributeValue("disabled") then iterate
+    select
+      when tag = "input" then do
+        type = lower(el~getAttributeValue("type"))
+        if type == "" then type = "text"
+        select
+          when wordpos(type, "text search email password tel url number date") > 0 then do
+            if mainInput~identityHash == .nil~identityHash, override~identityHash \== .nil~identityHash then do
+              mainInput = el
+              pairs~append(name || "=" || .RexxmasBrowser~urlEncode(override))
+            end
+            else pairs~append(name || "=" || .RexxmasBrowser~urlEncode(el~getAttributeValue("value")))
+          end
+          when type = "hidden" then pairs~append(name || "=" || .RexxmasBrowser~urlEncode(el~getAttributeValue("value")))
+          when type = "checkbox" | type = "radio" then do
+            if el~hasAttributeValue("checked") then do
+              v = el~getAttributeValue("value")
+              if v == "" then v = "on"
+              pairs~append(name || "=" || .RexxmasBrowser~urlEncode(v))
+            end
+          end
+          otherwise nop
+        end
+      end
+      when tag = "textarea" then pairs~append(name || "=" || .RexxmasBrowser~urlEncode(el~textContentValue))
+      when tag = "select" then do
+        chosen = ""
+        do opt over el~descendants
+          if opt~tagNameValue = "option" then do
+            if chosen == "" then chosen = opt~getAttributeValue("value")
+            if opt~hasAttributeValue("selected") then chosen = opt~getAttributeValue("value")
+            if chosen == "" then chosen = strip(opt~textContentValue)
+          end
+        end
+        pairs~append(name || "=" || .RexxmasBrowser~urlEncode(chosen))
+      end
+      otherwise nop
+    end
+  end
+  if submitter~identityHash \== .nil~identityHash then do
+    sname = submitter~getAttributeValue("name")
+    if sname \== "" then pairs~append(sname || "=" || .RexxmasBrowser~urlEncode(submitter~getAttributeValue("value")))
+  end
+  if pairs~items = 0 then return 0
+  event = .DOMEvent~new("submit", 1, 1)
+  form~dispatchEventObject(event)
+  if event~defaultPrevented then do
+    self~restyle
+    return 1
+  end
+  if lower(form~getAttributeValue("method")) = "post" then do
+    action = form~getAttributeValue("action")
+    if action == "" then action = baseUrl
+    target = .WebUrl~resolve(baseUrl, action)
+    if left(target, 7) = "http://" | left(target, 8) = "https://" then return self~send(target, pairs~toString("L", "&"))
+    self~notice("the form was not sent: its address is not on the web")
+    return 0
+  end
+  action = form~getAttributeValue("action")
+  if action == "" then action = baseUrl
+  target = .WebUrl~resolve(baseUrl, action)
+  sep = "?"
+  if pos("?", target) > 0 then sep = "&"
+  return self~navigate(target || sep || pairs~toString("L", "&"))
+::method send private unguarded
+  expose baseUrl held
+  use strict arg target, data
+  fetched = self~ask(target, "FORM", baseUrl, "POST", data)
+  if fetched["refused"] == "EFFECT" then do
+    held = .directory~new
+    held["method"] = "POST"
+    held["url"] = .WebUrl~parseURL(target)["text"]
+    held["purpose"] = "FORM"
+    held["body"] = data
+    self~notice("the form was not sent: sending data needs approval")
+    return 0
+  end
+  self~startPage
+  return self~showAnswer(fetched, target)
+::method sendHeld unguarded
+  /* the held form, exactly as it was held; the caller has the approval */
+  expose held transport
+  if held~identityHash == .nil~identityHash then return 0
+  form = held
+  held = .nil
+  transport~arm(form)
+  out = self~send(form["url"], form["body"])
+  transport~disarm
+  return out
+::method requestLog unguarded
+  expose transport
+  return transport~log
+::method setControlValue unguarded
+  /* what a person does by typing: the value, then the events */
+  use strict arg node, text
+  self~armLimits
+  if node~tagNameValue == "textarea" then node~setTextContentValue(text)
+  node~setAttributeValue("value", text)
+  self~tellPage(node)
+  return 1
+::method chooseOption unguarded
+  /* by the option's text or value; 0 when there is none */
+  use strict arg node, wanted
+  found = .nil
+  do opt over node~descendants
+    if opt~tagNameValue \== "option" | opt~hasAttributeValue("disabled") then iterate
+    if strip(opt~textContentValue) == wanted | opt~getAttributeValue("value") == wanted then do
+      found = opt
+      leave
+    end
+  end
+  if found~identityHash == .nil~identityHash then return 0
+  self~armLimits
+  do opt over node~descendants
+    if opt~tagNameValue == "option" then opt~removeAttribute("selected")
+  end
+  found~setAttributeValue("selected", "selected")
+  self~tellPage(node)
+  return 1
+::method tellPage private unguarded
+  use strict arg node
+  node~dispatchEventObject(.DOMEvent~new("input", 1, 0))
+  node~dispatchEventObject(.DOMEvent~new("change", 1, 0))
+  self~settle("drainEventLoop", self~engineObject)
+::method linkSpansInLine unguarded
+  /* Every link whose text occurs in this rendered line, with columns.
+     A line can carry several links; each gets its own span so the
+     caller can tell them apart instead of following the first. */
+  use strict arg line
+  spans = .array~new
+  lowerLine = lower(line)
+  do link over self~links
+    text = link["text"]
+    if length(text) >= 2 then do
+      at = pos(lower(text), lowerLine)
+      if at > 0 then do
+        d = .directory~new
+        d["text"] = text
+        d["href"] = link["href"]
+        d["start"] = at
+        d["end"] = at + length(text) - 1
+        spans~append(d)
+      end
+    end
+  end
+  /* a link whose words lie inside a longer link's words is not on this line:
+     "Transparency" in "Transparency documents"; the same link twice is one */
+  kept = .array~new
+  do d over spans
+    drop_ = 0
+    do o over spans
+      if o~identityHash == d~identityHash then iterate
+      if o["start"] <= d["start"] & o["end"] >= d["end"] & o["end"] - o["start"] > d["end"] - d["start"] then drop_ = 1
+    end
+    do o over kept
+      if o["start"] = d["start"] & o["end"] = d["end"] & o["href"] == d["href"] then drop_ = 1
+    end
+    if \drop_ then kept~append(d)
+  end
+  spans = kept
+  /* sort by start column */
+  do i = 1 to spans~items - 1
+    do j = i + 1 to spans~items
+      if spans[j]["start"] < spans[i]["start"] then do
+        tmp = spans[i]
+        spans[i] = spans[j]
+        spans[j] = tmp
+      end
+    end
+  end
+  return spans
+::method pageBackground unguarded
+  /* RGB of body/html background-color, or .nil if none/transparent.
+     Named, hex and rgb() colours; the panel and ANSI paint use it. */
+  expose document
+  do tag over .array~of("body", "html")
+    node = .nil
+    do el over document~descendants
+      if el~tagNameValue = tag then node = el
+    end
+    if node~identityHash \== .nil~identityHash then do
+      value = lower(strip(.BrowserLayout~styleOf(node, "background-color", "")))
+      if value == "" | value = "transparent" then do
+        shorthand = lower(.BrowserLayout~styleOf(node, "background", ""))
+        do token over shorthand~makeArray(" ")
+          if left(token, 1) = "#" | left(token, 4) = "rgb(" then value = token
+        end
+      end
+      if value \== "", value \= "transparent" then do
+        rgb = .BrowserLayout~parseColor(value)
+        if rgb~identityHash \== .nil~identityHash then return rgb
+        named = .directory~new
+        named["white"] = .array~of(255,255,255)
+        named["black"] = .array~of(0,0,0)
+        named["red"] = .array~of(255,0,0)
+        named["green"] = .array~of(0,128,0)
+        named["blue"] = .array~of(0,0,255)
+        named["yellow"] = .array~of(255,255,0)
+        named["cyan"] = .array~of(0,255,255)
+        named["magenta"] = .array~of(255,0,255)
+        named["gray"] = .array~of(128,128,128)
+        named["grey"] = .array~of(128,128,128)
+        named["orange"] = .array~of(255,165,0)
+        named["pink"] = .array~of(255,192,203)
+        named["brown"] = .array~of(165,42,42)
+        named["purple"] = .array~of(128,0,128)
+        if named~hasIndex(value) then return named[value]
+      end
+    end
+  end
+  return .nil
+::method controls unguarded
+  expose document
+  out = .array~new
+  do el over document~descendants
+    tag = el~tagNameValue
+    if tag = "button" | (tag = "input" & (el~getAttributeValue("type") == "" | wordpos(lower(el~getAttributeValue("type")), "submit button checkbox radio text search email password") > 0)) | tag = "select" | tag = "textarea" then do
+      d = .directory~new
+      label = strip(space(el~textContentValue))
+      if label == "" then label = el~getAttributeValue("value")
+      if label == "" then label = el~getAttributeValue("aria-label")
+      if label == "" then label = el~getAttributeValue("name")
+      if label == "" then label = tag
+      d["text"] = label
+      d["tag"] = tag
+      d["type"] = lower(el~getAttributeValue("type"))
+      d["element"] = el
+      out~append(d)
+    end
+  end
+  return out
+::method controlsInLine unguarded
+  use strict arg line
+  out = .array~new
+  do c over self~controls
+    at = pos(lower(space(c["text"])), lower(space(line)))
+    if length(c["text"]) >= 2, at > 0 then do
+      c["start"] = at
+      out~append(c)
+    end
+  end
+  do i = 1 to out~items - 1
+    do j = i + 1 to out~items
+      if out[j]["start"] < out[i]["start"] then do
+        tmp = out[i]
+        out[i] = out[j]
+        out[j] = tmp
+      end
+    end
+  end
+  return out
+::method activateControl unguarded
+  use strict arg control
+  self~armLimits
+  el = control["element"]
+  if control["type"] = "checkbox" | control["type"] = "radio" then do
+    if el~hasAttributeValue("checked") then el~removeAttribute("checked")
+    else el~setAttributeValue("checked", "checked")
+  end
+  signal on syntax name clickFailed
+  notPrevented = el~click
+  self~settle("drainEventLoop", self~engineObject)
+  signal off syntax
+  /* Default action: a submit control submits its form (Google
+     Search / I'm Feeling Lucky did nothing on click before this;
+     only the panel Form field submitted). */
+  isSubmit = control["type"] = "submit" | (control["tag"] = "button" & control["type"] == "")
+  if isSubmit, notPrevented then do
+    node = el~parentNode
+    do while node~identityHash \== .nil~identityHash
+      if node~nodeType = 1, node~tagNameValue = "form" then return self~submitForm(node, el)
+      node = node~parentNode
+    end
+  end
+  self~restyle
+  return 1
+  clickFailed:
+  cond = condition("O")
+  el~setAttributeValue("data-rexxmas-click-error", cond["MESSAGE"])
+  self~restyle
+  return 1
+::method followLinkText unguarded
+  expose document baseUrl
+  use strict arg text
+  do el over document~descendants
+    if el~tagNameValue = "a", pos(lower(text), lower(el~textContentValue)) > 0 then ,
+      return self~navigate(.WebUrl~resolve(baseUrl, el~getAttributeValue("href")))
+  end
+  return 0
+::method title unguarded
+  expose document
+  return document~titleValue
+::method render unguarded
+  expose document width
+  use strict arg ansi = 0
+  self~restyle
+  body = document~bodyNode
+  lines = .array~new
+  .BrowserLayout~layoutBlock(body, width, lines, ansi, 0)
+  /* trim trailing blank lines */
+  do while lines~items > 0, strip(lines[lines~items]) == ""
+    lines~delete(lines~items)
+  end
+  return lines~toString("L", "0a"x)
+::method screen unguarded
+  /* The page as numbered lines, and where each link and control stands:
+     a directory with lines (an array of text) and items (an array of
+     directories: element, kind LINK, BUTTON, ENTRY, SECRET, CHOICE, CHECK or
+     RADIO, line, column, width). A link over two lines gives two items.
+     Columns count characters, from 1. */
+  expose document width
+  use strict arg borders = 1
+  document~noBorders = \borders
+  marked = .array~new
+  do el over document~descendants
+    el~markNumber = 0
+    kind = .RexxmasBrowser~kindOf(el)
+    if kind == "" then iterate
+    marked~append(.array~of(el, kind))
+    el~markNumber = marked~items
+  end
+  text = self~render(2)
+  document~noBorders = 0
+  out = .directory~new
+  lines = .array~new
+  items = .array~new
+  do raw over text~makeArray("0a"x)
+    plain = .MutableBuffer~new
+    from = 1
+    open = 0
+    last = .nil
+    do forever
+      i = raw~pos("1b"x, from)
+      if i = 0 then leave
+      plain~append(raw~substr(from, i - from))
+      j = raw~pos("m", i)
+      if j = 0 then leave
+      number = raw~substr(i + 2, j - i - 2)
+      from = j + 1
+      if number \= 0 then do
+        open = number
+        start = .RexxmasBrowser~cells(plain~string) + 1
+        iterate
+      end
+      stop = .RexxmasBrowser~cells(plain~string)
+      m = marked[open]
+      if last~identityHash == .nil~identityHash then same = 0
+      else same = last["element"]~identityHash == m[1]~identityHash
+      /* the blank before a link is not the link */
+      if \same then if .RexxmasBrowser~cutCells(plain~string, start, stop - start + 1)~strip == "" then iterate
+      if last~identityHash \== .nil~identityHash then ,
+        if last["element"]~identityHash == m[1]~identityHash & start - last["column"] - last["width"] <= 1 then do
+          last["width"] = stop - last["column"] + 1
+          iterate
+        end
+      last = .directory~new
+      last["element"] = m[1]
+      last["kind"] = m[2]
+      last["line"] = lines~items + 1
+      last["column"] = start
+      last["width"] = stop - start + 1
+      items~append(last)
+    end
+    plain~append(raw~substr(from))
+    lines~append(strip(plain~string, "T"))
+  end
+  out["lines"] = lines
+  out["items"] = items
+  return out
+::method cells class unguarded
+  /* characters, not bytes */
+  use strict arg text
+  if text~verify(xrange("80"x, "ff"x), "M") = 0 then return text~length
+  return text~length - text~translate("", xrange("00"x, "7f"x) || xrange("c0"x, "ff"x), "00"x)~changeStr("00"x, "")~length
+::method cutCells class unguarded
+  /* as substr, by characters */
+  use strict arg text, start, count
+  if text~verify(xrange("80"x, "ff"x), "M") = 0 then return text~substr(start, count)
+  out = .MutableBuffer~new
+  n = 0
+  do i = 1 to text~length
+    c = text~subchar(i)
+    if c < "80"x | c > "bf"x then n = n + 1
+    if n >= start + count then leave
+    if n >= start then out~append(c)
+  end
+  return out~string || copies(" ", max(0, start + count - 1 - n))
+::method kindOf class unguarded
+  use strict arg el
+  tag = el~tagNameValue
+  type = lower(el~getAttributeValue("type"))
+  select
+    when tag == "a" then if el~getAttributeValue("href") \== "" then return "LINK"; else return ""
+    when tag == "button" then return "BUTTON"
+    when tag == "select" then return "CHOICE"
+    when tag == "textarea" then return "ENTRY"
+    when tag \== "input" | type == "hidden" | type == "file" then return ""
+    when wordpos(type, "submit button image reset") > 0 then return "BUTTON"
+    when type == "checkbox" then return "CHECK"
+    when type == "radio" then return "RADIO"
+    when type == "password" then return "SECRET"
+    otherwise return "ENTRY"
+  end
+::method formOf unguarded
+  use strict arg node
+  do while node~identityHash \== .nil~identityHash
+    if node~nodeType = 1 then if node~tagNameValue == "form" then return node
+    node = node~parentNode
+  end
+  return .nil
+::method dumpDOM unguarded
+  expose document
+  use strict arg node = .nil, indent = ""
+  if node~identityHash == .nil~identityHash then node = document~documentElementNode
+  if node~nodeType = 3 then do
+    text = strip(.DOMUtil~collapseSpace(node~dataValue))
+    if text == "" then return ""
+    return indent || '"' || text || '"' || "0a"x
+  end
+  out = indent || "<" || node~tagNameValue
+  attrs = node~attributesMap
+  do a over attrs~allIndexes
+    out = out || " " || a || '="' || attrs[a] || '"'
+  end
+  out = out || ">" || "0a"x
+  do c over node~childNodesList
+    out = out || self~dumpDOM(c, indent || "  ")
+  end
+  return out
+
+/* What a page expects to find and what is simplest said in JavaScript. */
+::class DOMPrelude public
+::constant module_version "0.1-dev6"
+::constant module_lastChanged "2026-12-24"
+::method source class unguarded
+  expose text
+  if var("text") then return text
+  text = .context~package~resource("PRELUDE")~toString("L", "0a"x)
+  return text
+
+::resource PRELUDE
+(function (window) {
+  function define(name, parent, make) {
+    var f = make || function () { throw new TypeError('Illegal constructor'); };
+    f.prototype = Object.create(parent ? parent.prototype : Object.prototype);
+    Object.defineProperty(f.prototype, 'constructor', { value: f, writable: true, configurable: true });
+    Object.defineProperty(f, 'name', { value: name, configurable: true });
+    Object.defineProperty(f.prototype, Symbol.toStringTag, { value: name, configurable: true });
+    window[name] = f;
+    return f;
+  }
+  var Node = define('Node', EventTarget);
+  Node.ELEMENT_NODE = 1; Node.TEXT_NODE = 3; Node.COMMENT_NODE = 8; Node.DOCUMENT_NODE = 9; Node.DOCUMENT_FRAGMENT_NODE = 11;
+  var El = define('Element', Node), Html = define('HTMLElement', El), Data = define('CharacterData', Node);
+  define('Window', EventTarget);
+  define('SVGElement', El); define('MathMLElement', El);
+  define('Text', Data, function (t) { return document.createTextNode(t === undefined ? '' : t); });
+  define('Comment', Data, function (t) { return document.createComment(t === undefined ? '' : t); });
+  define('DocumentFragment', Node, function () { return document.createDocumentFragment(); });
+  define('ShadowRoot', window.DocumentFragment);
+  define('HTMLDocument', define('Document', Node));
+  ['Script', 'Anchor', 'Button', 'Form', 'Input', 'Select', 'Option', 'TextArea', 'Template', 'Image', 'IFrame', 'Media'].forEach(function (n) { define('HTML' + n + 'Element', Html); });
+  ['NodeList', 'HTMLCollection', 'DOMTokenList', 'CSSStyleDeclaration', 'Attr', 'NamedNodeMap'].forEach(function (n) { define(n); });
+  window.HTMLScriptElement.prototype.noModule = false;
+  window.Image = function (w, h) { var i = document.createElement('img'); if (w !== undefined) i.width = w; if (h !== undefined) i.height = h; return i; };
+
+  /* Libraries take the functions of a node from its prototype and call them
+     later. The node itself answers; these only pass the question on. */
+  function lend(proto, readable, callable) {
+    readable.split(' ').forEach(function (n) {
+      var asking = null;
+      Object.defineProperty(proto, n, {
+        get: function () { if (asking === this) return null; asking = this; try { return this[n]; } finally { asking = null; } },
+        set: function (v) { if (asking === this) return; asking = this; try { this[n] = v; } finally { asking = null; } },
+        configurable: true, enumerable: true
+      });
+    });
+    callable.split(' ').forEach(function (n) {
+      var f = function () { var own = this[n]; if (own === f || typeof own !== 'function') throw new TypeError('Illegal invocation'); return own.apply(this, arguments); };
+      proto[n] = f;
+    });
+  }
+  lend(Node.prototype, 'nodeType nodeName nodeValue parentNode childNodes firstChild lastChild nextSibling previousSibling ownerDocument textContent', 'appendChild removeChild insertBefore replaceChild cloneNode contains hasChildNodes compareDocumentPosition');
+  lend(El.prototype, 'attributes innerHTML outerHTML className', 'getAttribute setAttribute removeAttribute hasAttribute querySelector querySelectorAll getElementsByTagName getElementsByClassName matches closest remove insertAdjacentHTML');
+
+  /* walking through a tree */
+  window.NodeFilter = { FILTER_ACCEPT: 1, FILTER_REJECT: 2, FILTER_SKIP: 3, SHOW_ALL: 4294967295, SHOW_ELEMENT: 1, SHOW_ATTRIBUTE: 2, SHOW_TEXT: 4, SHOW_CDATA_SECTION: 8, SHOW_PROCESSING_INSTRUCTION: 64, SHOW_COMMENT: 128, SHOW_DOCUMENT: 256, SHOW_DOCUMENT_FRAGMENT: 1024 };
+  function walker(root, show, filter) {
+    show = show === undefined || show === null ? 4294967295 : show >>> 0;
+    function verdict(n) {
+      if (Math.floor(show / Math.pow(2, n.nodeType - 1)) % 2 !== 1) return 3;
+      return !filter ? 1 : Number(typeof filter === 'function' ? filter(n) : filter.acceptNode(n));
+    }
+    function after(n, skip) {                      /* the next one in the order of the text */
+      var c = skip ? null : n.firstChild;
+      if (c) return c;
+      while (n && n !== root) { if (n.nextSibling) return n.nextSibling; n = n.parentNode; }
+      return null;
+    }
+    function before(n) {
+      if (n === root) return null;
+      var p = n.previousSibling;
+      if (!p) return n.parentNode;
+      while (p.lastChild) p = p.lastChild;
+      return p;
+    }
+    function shown(n) {                            /* no rejected parent, and accepted */
+      for (var p = n.parentNode; p && n !== root && p !== root; p = p.parentNode) if (verdict(p) === 2) return false;
+      return verdict(n) === 1;
+    }
+    return { verdict: verdict, after: after, before: before, shown: shown, show: show };
+  }
+  define('TreeWalker'); define('NodeIterator');
+  function treeWalker(root, show, filter) {
+    var w = walker(root, show, filter), t = Object.create(window.TreeWalker.prototype);
+    t.root = t.currentNode = root; t.whatToShow = w.show; t.filter = filter || null;
+    function go(n) { if (n) t.currentNode = n; return n || null; }
+    t.nextNode = function () {
+      var n = t.currentNode, skip = false;
+      while ((n = w.after(n, skip))) { var v = w.verdict(n); if (v === 1) return go(n); skip = v === 2; }
+      return null;
+    };
+    t.previousNode = function () { var n = t.currentNode; while ((n = w.before(n))) if (w.shown(n)) return go(n); return null; };
+    t.parentNode = function () { var n = t.currentNode; while (n && n !== root) { n = n.parentNode; if (n && w.verdict(n) === 1) return go(n); } return null; };
+    function child(first, step) { return function () { for (var n = t.currentNode[first]; n; n = n[step]) if (w.verdict(n) === 1) return go(n); return null; }; }
+    t.firstChild = child('firstChild', 'nextSibling'); t.lastChild = child('lastChild', 'previousSibling');
+    t.nextSibling = child('nextSibling', 'nextSibling'); t.previousSibling = child('previousSibling', 'previousSibling');
+    return t;
+  }
+  function nodeIterator(root, show, filter) {
+    var w = walker(root, show, filter), t = Object.create(window.NodeIterator.prototype), last = null, done = false;
+    t.root = root; t.whatToShow = w.show; t.filter = filter || null; t.referenceNode = root;
+    /* The one just given may have been taken out of the tree since: then go on
+       from the last one before it that is still there, as a cleaner of HTML
+       relies on - what it is not shown it does not clean. */
+    var trail = [];
+    function there(n) { while (n && n !== root) n = n.parentNode; return n === root; }
+    t.nextNode = function () {
+      var n;
+      if (!done) { done = true; n = root; }
+      else { while (trail.length && !there(trail[trail.length - 1])) trail.pop(); n = trail.length ? w.after(trail[trail.length - 1]) : null; }
+      for (; n; n = w.after(n)) { trail.push(n); if (w.verdict(n) === 1) { last = t.referenceNode = n; return n; } }
+      return null;
+    };
+    t.previousNode = function () { while (trail.length) { last = trail.pop(); if (there(last) && w.verdict(last) === 1) { t.referenceNode = last; return last; } } done = false; return null; };
+    t.detach = function () {};
+    return t;
+  }
+  document.createTreeWalker = treeWalker; document.createNodeIterator = nodeIterator;
+
+  /* XPath as far as pages use it: steps with / and //, names, and in brackets
+     a place, @a, @a="b", starts-with(), contains(), text(), name(), and, or */
+  function xpath(text) {
+    var src = String(text), at = 0;
+    function no() { throw new SyntaxError('XPath: not understood here: ' + src); }
+    function blank() { while (/\s/.test(src.charAt(at))) at++; }
+    function take(s) { blank(); if (src.substr(at, s.length) !== s) return false; at += s.length; return true; }
+    function word() { blank(); var m = /^[A-Za-z_*][\w:.\-]*/.exec(src.slice(at)); if (!m) no(); at += m[0].length; return m[0]; }
+    function value() {
+      blank();
+      var c = src.charAt(at), end;
+      if (c === '"' || c === "'") { end = src.indexOf(c, at + 1); if (end < 0) no(); c = src.slice(at + 1, end); at = end + 1; return function () { return c; }; }
+      if (take('@')) {
+        c = word();
+        if (c !== '*') return function (n) { return n.getAttribute ? n.getAttribute(c) : null; };
+        var inner = take('[') ? either() : null;
+        if (inner && !take(']')) no();
+        return function (n) { var a = n.attributes || [], i; for (i = 0; i < a.length; i++) if (!inner || inner(a[i])) return a[i].value || ' '; return null; };
+      }
+      if (take('text()')) return function (n) { for (var c = n.firstChild; c; c = c.nextSibling) if (c.nodeType === 3) return c.nodeValue; return null; };
+      if (take('normalize-space(')) { var v = src.charAt(at) === ')' ? function (n) { return n.textContent; } : value(); if (!take(')')) no(); return function (n) { return String(v(n) || '').trim().replace(/\s+/g, ' '); }; }
+      if (take('name()') || take('local-name()')) return function (n) { return n.nodeType === 2 ? n.name : n.nodeName.toLowerCase(); };
+      if (take('.')) return function (n) { return n.nodeType === 2 ? n.value : n.textContent; };
+      no();
+    }
+    function test() {
+      blank();
+      var f, a, b;
+      if (take('not(')) { f = either(); if (!take(')')) no(); return function (n, i) { return !f(n, i); }; }
+      if (take('(')) { f = either(); if (!take(')')) no(); return f; }
+      if ((f = /^\d+/.exec(src.slice(at)))) { at += f[0].length; a = Number(f[0]); return function (n, i) { return i === a; }; }
+      if ((f = /^(starts-with|contains)\(/.exec(src.slice(at)))) {
+        at += f[0].length; a = value(); if (!take(',')) no(); b = value(); if (!take(')')) no();
+        return f[1] === 'contains' ? function (n) { return String(a(n) || '').indexOf(b(n)) >= 0; } : function (n) { return String(a(n) || '').indexOf(b(n)) === 0; };
+      }
+      a = value();
+      if (take('!=')) { b = value(); return function (n) { var v = a(n); return v !== null && v !== b(n); }; }
+      if (take('=')) { b = value(); return function (n) { return a(n) === b(n); }; }
+      return function (n) { var v = a(n); return v !== null && v !== ''; };
+    }
+    function both() { var f = test(), g; while (take('and ')) { g = (function (x, y) { return function (n, i) { return x(n, i) && y(n, i); }; })(f, test()); f = g; } return f; }
+    function either() { var f = both(), g; while (take('or ')) { g = (function (x, y) { return function (n, i) { return x(n, i) || y(n, i); }; })(f, both()); f = g; } return f; }
+    var steps = [], whole = false, deep, step;
+    blank();
+    if (src.charAt(at) === '/') whole = true; else if (src.charAt(at) === '.' && src.charAt(at + 1) === '/') at++;
+    while (blank(), at < src.length) {
+      deep = take('//'); if (!deep && !take('/') && steps.length) no();
+      step = { deep: deep, name: word().toLowerCase(), tests: [] };
+      while (take('[')) { step.tests.push(either()); if (!take(']')) no(); }
+      steps.push(step);
+    }
+    if (!steps.length) no();
+    return function (from) {
+      var now = [whole ? (from.nodeType === 9 ? from : from.ownerDocument) : from];
+      steps.forEach(function (s) {
+        var next = [];
+        now.forEach(function (n) {
+          var kids = s.deep ? n.querySelectorAll(s.name) : [].filter.call(n.childNodes, function (c) { return c.nodeType === 1 && (s.name === '*' || c.nodeName.toLowerCase() === s.name); });
+          var list = [].slice.call(kids);
+          s.tests.forEach(function (t) {
+            var seen = [], count = [];
+            list = list.filter(function (c, i) {
+              if (s.deep) { var k = seen.indexOf(c.parentNode); if (k < 0) { k = seen.push(c.parentNode) - 1; count[k] = 0; } i = count[k]++; }
+              return t(c, i + 1);
+            });
+          });
+          list.forEach(function (c) { if (next.indexOf(c) < 0) next.push(c); });
+        });
+        now = next;
+      });
+      return now;
+    };
+  }
+  function xresult(list, type) {
+    var i = 0, r = Object.create(window.XPathResult.prototype);
+    r.resultType = type || 4; r.snapshotLength = list.length; r.singleNodeValue = list[0] || null; r.numberValue = list.length; r.booleanValue = list.length > 0; r.stringValue = list.length ? list[0].textContent : '';
+    r.iterateNext = function () { return list[i++] || null; };
+    r.snapshotItem = function (k) { return list[k] || null; };
+    return r;
+  }
+  var kinds = define('XPathResult');
+  ['ANY_TYPE', 'NUMBER_TYPE', 'STRING_TYPE', 'BOOLEAN_TYPE', 'UNORDERED_NODE_ITERATOR_TYPE', 'ORDERED_NODE_ITERATOR_TYPE', 'UNORDERED_NODE_SNAPSHOT_TYPE', 'ORDERED_NODE_SNAPSHOT_TYPE', 'ANY_UNORDERED_NODE_TYPE', 'FIRST_ORDERED_NODE_TYPE'].forEach(function (n, i) { kinds[n] = i; });
+  window.XPathEvaluator = function XPathEvaluator() {};
+  window.XPathEvaluator.prototype.createExpression = function (t) { var f = xpath(t); return { evaluate: function (n, type) { return xresult(f(n), type); } }; };
+  window.XPathEvaluator.prototype.evaluate = document.evaluate = function (t, n, resolver, type) { return xresult(xpath(t)(n || document), type); };
+
+  var Ev = define('Event', null, function Event(type, how) { return event(type, how); });
+  function event(type, how, more) {
+    if (type === undefined) throw new TypeError('Event: a type is needed');
+    var e = document.createEvent('Event');
+    how = how || {};
+    e.initEvent(String(type), !!how.bubbles, !!how.cancelable);
+    (more || '').split(' ').forEach(function (k) { if (k) e[k] = how[k] === undefined ? null : how[k]; });
+    return e;
+  }
+  Ev.NONE = 0; Ev.CAPTURING_PHASE = 1; Ev.AT_TARGET = 2; Ev.BUBBLING_PHASE = 3;
+  define('CustomEvent', Ev, function (t, h) { return event(t, h, 'detail'); });
+  define('UIEvent', Ev, function (t, h) { return event(t, h, 'detail view'); });
+  define('MouseEvent', window.UIEvent, function (t, h) { return event(t, h, 'detail view button buttons clientX clientY relatedTarget ctrlKey shiftKey altKey metaKey'); });
+  define('KeyboardEvent', window.UIEvent, function (t, h) { return event(t, h, 'detail view key code keyCode ctrlKey shiftKey altKey metaKey'); });
+  define('FocusEvent', window.UIEvent, function (t, h) { return event(t, h, 'relatedTarget'); });
+  define('InputEvent', window.UIEvent, function (t, h) { return event(t, h, 'data inputType'); });
+
+  /* nothing moves here: these watch and never report */
+  ['MutationObserver', 'ResizeObserver', 'IntersectionObserver', 'PerformanceObserver'].forEach(function (n) {
+    var f = define(n, null, function () {});
+    f.prototype.observe = f.prototype.unobserve = f.prototype.disconnect = function () {};
+    f.prototype.takeRecords = function () { return []; };
+  });
+  window.requestAnimationFrame = function (f) { return setTimeout(function () { f(performance.now()); }, 16); };
+  window.cancelAnimationFrame = function (id) { clearTimeout(id); };
+  window.requestIdleCallback = function (f) { return setTimeout(function () { f({ didTimeout: false, timeRemaining: function () { return 10; } }); }, 1); };
+  window.cancelIdleCallback = window.cancelAnimationFrame;
+  window.matchMedia = function (q) {
+    return { matches: false, media: String(q), onchange: null, addListener: function () {}, removeListener: function () {}, addEventListener: function () {}, removeEventListener: function () {}, dispatchEvent: function () { return false; } };
+  };
+  window.getSelection = function () { return { rangeCount: 0, isCollapsed: true, type: 'None', toString: function () { return ''; }, removeAllRanges: function () {}, addRange: function () {} }; };
+  window.screen = { width: window.innerWidth, height: 600, availWidth: window.innerWidth, availHeight: 600, colorDepth: 24, pixelDepth: 24 };
+  window.name = '';
+  window.history = { length: 1, state: null, scrollRestoration: 'auto', pushState: function (s) { this.state = s; }, replaceState: function (s) { this.state = s; }, back: function () {}, forward: function () {}, go: function () {} };
+  var elements = {};
+  window.customElements = { define: function (n, c) { elements[n] = c; }, get: function (n) { return elements[n]; }, whenDefined: function (n) { return n in elements ? Promise.resolve(elements[n]) : new Promise(function () {}); }, upgrade: function () {} };
+  window.DOMParser = function DOMParser() {};
+  window.DOMParser.prototype.parseFromString = function (text) { var d = document.implementation.createHTMLDocument(''); d.body.innerHTML = String(text); return d; };
+  window.XMLSerializer = function XMLSerializer() {};
+  window.XMLSerializer.prototype.serializeToString = function (n) { return n.outerHTML === undefined ? String(n.nodeValue) : n.outerHTML; };
+  window.CSS = { supports: function () { return false; }, escape: function (s) { return String(s).replace(/[^a-zA-Z0-9_\-]/g, '\\$&'); } };
+
+  /* XMLHttpRequest on fetch, so that the same rules hold for it; never waits */
+  var Xhr = define('XMLHttpRequest', EventTarget, function () {
+    this.readyState = 0; this.status = 0; this.statusText = ''; this.responseText = ''; this.response = ''; this.responseType = ''; this.responseURL = '';
+    this.timeout = 0; this.withCredentials = false; this._h = {}; this._l = {}; this._a = {}; this.upload = { addEventListener: function () {} };
+  });
+  Xhr.UNSENT = 0; Xhr.OPENED = 1; Xhr.HEADERS_RECEIVED = 2; Xhr.LOADING = 3; Xhr.DONE = 4;
+  var x = Xhr.prototype;
+  x.open = function (method, url, async) {
+    if (async === false) throw new Error('XMLHttpRequest: a request that waits is not possible here');
+    this._m = method; this._u = url; this._h = {}; this.readyState = 1; this._say('readystatechange');
+  };
+  x.setRequestHeader = function (k, v) { this._h[k] = String(v); };
+  x.getResponseHeader = function (k) { var v = this._a[String(k).toLowerCase()]; return v === undefined ? null : v; };
+  x.getAllResponseHeaders = function () { var a = this._a; return Object.keys(a).map(function (k) { return k + ': ' + a[k] + '\r\n'; }).join(''); };
+  x.overrideMimeType = function () {};
+  x.abort = function () { this._gone = true; };
+  x.addEventListener = function (t, f) { (this._l[t] = this._l[t] || []).push(f); };
+  x.removeEventListener = function (t, f) { this._l[t] = (this._l[t] || []).filter(function (g) { return g !== f; }); };
+  x._say = function (t) {
+    var self = this, e = { type: t, target: self, currentTarget: self, loaded: 0, total: 0, lengthComputable: false };
+    if (typeof self['on' + t] === 'function') self['on' + t](e);
+    (self._l[t] || []).slice().forEach(function (f) { f.call(self, e); });
+  };
+  x.send = function (body) {
+    var self = this, how = { method: self._m, headers: self._h };
+    if (body !== undefined && body !== null && !/^(get|head)$/i.test(self._m)) how.body = body;
+    window.fetch(self._u, how).then(function (r) {
+      self.status = r.status; self.statusText = r.statusText; self.responseURL = r.url;
+      if (r.headers && r.headers.forEach) r.headers.forEach(function (v, k) { self._a[String(k).toLowerCase()] = v; });
+      return r.text();
+    }).then(function (t) {
+      if (self._gone) return;
+      self.responseText = t; self.response = self.responseType === 'json' ? JSON.parse(t) : t; self.readyState = 4;
+      self._say('readystatechange'); self._say('load'); self._say('loadend');
+    }, function () {
+      if (self._gone) return;
+      self.status = 0; self.readyState = 4; self._say('readystatechange'); self._say('error'); self._say('loadend');
+    });
+  };
+})(window);
+::END
+
+::class DOMWindow public
+::method jsHostNumbers unguarded      /* all else here is text */
+  return "innerWidth innerHeight outerWidth outerHeight devicePixelRatio pageXOffset pageYOffset scrollX scrollY screenX screenY length"
+::constant module_version "0.1-dev6"
+::constant module_lastChanged "2026-12-24"
+::method jsHostMethods unguarded  /* all that a page's JavaScript may call here */
+  return "alert confirm prompt addEventListener removeEventListener dispatchEvent getComputedStyle scrollTo scrollBy scroll focus blur print stop close postMessage"
+::method documentValue unguarded
+  expose browser locationObj
+  use strict arg key
+  select
+    when key = "cookie" then return browser~transport~scriptCookies(browser~currentURL)
+    when key = "URL" then return browser~currentURL
+    when key = "location" then return self~jsHostGet("location")
+    otherwise return self~jsWrapper
+  end
+::method setCookie unguarded
+  expose browser
+  use strict arg text
+  browser~transport~setScriptCookie(browser~currentURL, text)
+  return 1
+::method init unguarded
+  expose browser document listeners jsWrapper locationObj navigatorObj locationWrapper
+  use strict arg browser, document
+  listeners = .directory~new
+  jsWrapper = .nil
+  locationObj = .DOMLocation~new(browser)
+  locationWrapper = .nil
+  navigatorObj = .DOMNavigator~new
+::method alert unguarded
+  expose browser
+  use strict arg text = "", ...
+  browser~addAlert(text~string)
+  return .nil
+::method addEventListener unguarded
+  expose listeners
+  use strict arg type, fn, ...
+  if \listeners~hasIndex(type) then listeners[type] = .array~new
+  listeners[type]~append(fn)
+  return .nil
+::method dispatchLoad unguarded
+  expose listeners
+  if listeners~hasIndex("load") then do
+    do fn over listeners["load"]
+      if fn~isA(.JSValue) then do
+        interp = .JSMethodDispatch~interpreter
+        if interp~identityHash \== .nil~identityHash then ,
+          interp~callFunction(fn, self~jsWrapper, .array~of(.DOMEvent~new("load")~jsWrapper))
+      end
+    end
+  end
+  return self
+/* there is nobody at the screen to answer: "no", and the host is told */
+::method confirm unguarded
+  expose browser
+  use strict arg text = "", ...
+  browser~addAlert("(confirm)" text~string)
+  return .false
+::method prompt unguarded
+  expose browser
+  use strict arg text = "", ...
+  browser~addAlert("(prompt)" text~string)
+  return .JSNull~instance
+::method scrollTo unguarded
+  return .nil
+::method scrollBy unguarded
+  return .nil
+::method scroll unguarded
+  return .nil
+::method focus unguarded
+  return .nil
+::method blur unguarded
+  return .nil
+::method print unguarded
+  return .nil
+::method stop unguarded
+  return .nil
+::method close unguarded
+  return .nil
+::method postMessage unguarded
+  return .nil
+::method removeEventListener unguarded
+  expose listeners
+  use strict arg type, fn = .nil, ...
+  if listeners~hasIndex(type) then do
+    i = .DOMUtil~indexOf(listeners[type], fn)
+    if i > 0 then listeners[type]~delete(i)
+  end
+  return .nil
+::method dispatchEvent unguarded
+  expose listeners
+  use strict arg event, ...
+  type = event~eventType
+  if listeners~hasIndex(type) then do fn over listeners[type]~copy
+    if fn~isA(.JSValue) then .JSMethodDispatch~interpreter~callFunction(fn, self~jsWrapper, .array~of(event~jsWrapper))
+  end
+  if event~defaultPrevented then return .false
+  return .true
+::method tell unguarded
+  expose browser
+  use strict arg text
+  if \browser~notices~hasItem(text) then browser~notice(text)
+::method wholeAddress unguarded
+  expose browser
+  use strict arg address
+  return .WebUrl~resolve(browser~baseUrlValue, address)
+::method partOf unguarded
+  use strict arg address, key
+  return .DOMLocation~partOf(address, key)
+::method sizeOf unguarded
+  /* in points of 8 by 16 a character; 0 for what is not shown */
+  expose browser document
+  use strict arg element
+  wide = browser~viewportWidth * 8
+  if element~nodeType = 9 | wordpos(element~tagNameValue, "html body") > 0 then return .array~of(wide, 600)
+  if element~rootNode~identityHash \== document~identityHash then return .array~of(0, 0)
+  browser~restyle
+  node = element
+  do while node~identityHash \== .nil~identityHash
+    if node~nodeType = 1 then if .BrowserLayout~isNone(node) then return .array~of(0, 0)
+    node = node~parentNode
+  end
+  n = element~textContentValue~space~length
+  if element~getAttributeValue("width")~datatype("N") then return .array~of(element~getAttributeValue("width"), max(1, 16 * (element~getAttributeValue("height")~datatype("N") = 0)))
+  if n = 0 & wordpos(element~tagNameValue, "input select textarea button img") = 0 then return .array~of(0, 0)
+  n = max(n, 10)
+  return .array~of(min(wide, n * 8), 16 * ((n * 8 - 1) % wide + 1))
+::method getComputedStyle unguarded
+  expose browser
+  use strict arg el, ...
+  if el~isA(.JSHostObject) then el = el~hostObject
+  if \el~isA(.DOMElement) then return .nil
+  browser~restyle
+  return .JSHostObject~new(.ComputedStyleView~new(el))
+::method jsWrapper unguarded
+  expose jsWrapper
+  if jsWrapper~identityHash == .nil~identityHash then jsWrapper = .JSHostObject~new(self)
+  return jsWrapper
+::method jsHostGet unguarded
+  expose browser document locationObj navigatorObj locationWrapper
+  use strict arg key
+  select
+    when key = "document" then return document~jsWrapper
+    when wordpos(key, "window self top parent frames") > 0 then return self~jsWrapper
+    when key = "innerWidth" | key = "outerWidth" then return browser~viewportWidth * 8
+    when key = "innerHeight" | key = "outerHeight" then return 600
+    when key = "devicePixelRatio" then return 1
+    when wordpos(key, "pageXOffset pageYOffset scrollX scrollY screenX screenY length") > 0 then do
+      e = browser~engineObject
+      if e~identityHash \== .nil~identityHash then if e~globalValue(key)~identityHash \== .nil~identityHash then return e~globalValue(key)
+      return 0
+    end
+    when key = "frameElement" | key = "opener" then return .JSNull~instance
+    when key = "location" then do
+      if locationWrapper~identityHash == .nil~identityHash then locationWrapper = .JSHostObject~new(locationObj)
+      return locationWrapper
+    end
+    when key = "navigator" then return .JSHostObject~new(navigatorObj)
+    otherwise do                            /* var foo is also window.foo */
+      e = browser~engineObject
+      if e~identityHash == .nil~identityHash then return .nil
+      return e~globalValue(key)
+    end
+  end
+
+::class ComputedStyleView public
+::method jsHostNumbers unguarded      /* all else here is text */
+  return ""
+::constant module_version "0.1-dev6"
+::constant module_lastChanged "2026-12-24"
+::method jsHostMethods unguarded
+  return "getPropertyValue"
+::method init unguarded
+  expose element
+  use strict arg element
+::method getPropertyValue unguarded
+  expose element
+  use strict arg name, ...
+  computed = element~computed
+  if computed~hasIndex(lower(name)) then return computed[lower(name)]
+  return ""
+::method jsHostGet unguarded
+  use strict arg key
+  return self~getPropertyValue(.CSSParser~camelToKebab(key))
+
+::class DOMLocation public
+::method jsHostNumbers unguarded      /* all else here is text */
+  return ""
+::constant module_version "0.1-dev6"
+::constant module_lastChanged "2026-12-24"
+::method jsHostMethods unguarded
+  return "reload assign replace toString"
+::method init unguarded
+  expose browser
+  use strict arg browser = .nil
+::method jsHostGet unguarded
+  expose browser
+  use strict arg key
+  address = "about:blank"
+  if browser~identityHash \== .nil~identityHash then address = browser~currentURL
+  return .DOMLocation~partOf(address, key)
+::method partOf class unguarded       /* one part of an address, as location and links have it */
+  use strict arg address, key
+  if key = "href" then return address
+  if wordpos(key, "protocol host hostname port pathname search hash origin") = 0 then return .nil
+  u = .WebUrl~parseURL(address)
+  web = u["scheme"] \== ""
+  parse value u["path"] with path "?" query
+  select
+    when key = "protocol" then if web then return u["scheme"] || ":"; else return "about:"
+    when \web then return ""
+    when key = "hostname" then return u["host"]
+    when key = "origin" then return .WebUrl~originOf(u)
+    when key = "host" then return .WebUrl~originOf(u)~substr(u["scheme"]~length + 4)
+    when key = "port" then do
+      parse value .WebUrl~originOf(u)~substr(u["scheme"]~length + 4) with . ":" port
+      return .JSString~new(port)
+    end
+    when key = "pathname" then return path
+    when key = "search" then if query == "" then return ""; else return "?" || query
+    otherwise do
+      if address~pos("#") = 0 then return ""
+      return address~substr(address~pos("#"))
+    end
+  end
+::method jsHostSet unguarded
+  /* a script that sends the page elsewhere is told to the user, not obeyed */
+  expose browser
+  use strict arg key, value
+  if key == "href" then self~assign(value)
+  return 1
+::method assign unguarded
+  expose browser
+  use strict arg address, ...
+  if browser~identityHash \== .nil~identityHash then browser~notice("a script wanted to go to" .DOMUtil~cut(.DOMUtil~text(address, "undefined"), 300))
+  return .nil
+::method replace unguarded
+  use strict arg address, ...
+  return self~assign(address)
+::method toString unguarded
+  return self~jsHostGet("href")
+::method reload unguarded
+  return .nil
+
+::class DOMNavigator public
+::method jsHostNumbers unguarded      /* all else here is text */
+  return ""
+::constant module_version "0.1-dev6"
+::constant module_lastChanged "2026-12-24"
+::method jsHostMethods unguarded
+  return "sendBeacon javaEnabled"
+::method sendBeacon unguarded          /* false: "not queued". Nothing is sent */
+  return .false
+::method javaEnabled unguarded
+  return .false
+::method jsHostGet unguarded
+  use strict arg key
+  if key = "userAgent" then return .RexxmasBrowser~userAgent
+  if key = "language" then return "en-GB"
+  if key = "cookieEnabled" | key = "onLine" then return .true
+  if key = "languages" then return .DOMUtil~jsList(.array~of("en-GB", "en"))
+  if key = "appName" then return "Netscape"
+  if key = "appVersion" then return "5.0"
+  if key = "product" then return "Gecko"
+  if key = "platform" then return "Linux"
+  if key = "vendor" | key = "doNotTrack" then return ""
+  if key = "webdriver" then return .true         /* a program is at the wheel, and says so */
+  if key = "maxTouchPoints" then return .JSNumber~new(0)
+  if key = "hardwareConcurrency" then return .JSNumber~new(1)
+  if key = "plugins" | key = "mimeTypes" then return .DOMUtil~jsList(.array~new)
+  return .nil
+
+::class BrowserLayout public
+::constant module_version "0.1-dev6"
+::constant module_lastChanged "2026-12-24"
+::method styleOf class unguarded
+  use strict arg element, prop, default = ""
+  computed = element~computed
+  if computed~hasIndex(prop) then return computed[prop]
+  return default
+::method isBlock class unguarded
+  use strict arg element
+  display = lower(.BrowserLayout~styleOf(element, "display", "inline"))
+  return wordpos(display, "block list-item table flex grid") > 0
+::method isNone class unguarded
+  use strict arg element
+  if wordpos(element~tagNameValue, "head link meta title script style base") > 0 then return 1
+  if .BrowserLayout~clippedAway(element) then return 1
+  return lower(.BrowserLayout~styleOf(element, "display", "inline")) = "none" | ,
+         lower(.BrowserLayout~styleOf(element, "visibility", "visible")) = "hidden"
+::method clippedAway class unguarded
+  /* text kept for screen readers: taken out of the flow and cut to a dot */
+  use strict arg element
+  if wordpos(word(lower(.BrowserLayout~styleOf(element, "position", "")), 1), "absolute fixed") = 0 then return 0
+  w = word(lower(.BrowserLayout~styleOf(element, "width", "")), 1)
+  h = word(lower(.BrowserLayout~styleOf(element, "height", "")), 1)
+  tiny = wordpos(w, "0 0px 1px") > 0 & wordpos(h, "0 0px 1px") > 0
+  return tiny & word(lower(.BrowserLayout~styleOf(element, "overflow", "")) "-", 1) == "hidden"
+::method lengthCells class unguarded
+  use strict arg value, available
+  v = lower(strip(value))
+  if v == "" | v = "auto" | v = "none" then return -1
+  /* Split numeric prefix from unit suffix. Longest unit first is
+     handled naturally here: "1rem" parses as 1 + "rem", never as
+     "1r" + "em" (the news-cy.com crash, 22 Dec 2026). Unknown
+     units and non-numeric values (calc(), var(), keywords) return
+     -1 (auto) instead of raising bad arithmetic conversion. */
+  i = 1
+  if substr(v, 1, 1) = "-" | substr(v, 1, 1) = "+" then i = 2
+  do while i <= length(v)
+    c = substr(v, i, 1)
+    if datatype(c, "N") | c = "." then i = i + 1
+    else leave
+  end
+  num = left(v, i - 1)
+  unit = substr(v, i)
+  if \datatype(num, "N") then return -1
+  n = num + 0
+  select
+    when unit == "%" then return trunc(available * n / 100)
+    when unit == "px" then return max(0, trunc(n / 8))
+    when unit == "em" | unit == "rem" then return max(0, trunc(n * 2))
+    when unit == "ch" | unit == "ex" then return max(0, trunc(n))
+    when unit == "pt" then return max(0, trunc(n / 6))
+    when unit == "pc" then return max(0, trunc(n * 2))
+    when unit == "in" then return max(0, trunc(n * 12))
+    when unit == "cm" then return max(0, trunc(n * 4.7))
+    when unit == "mm" then return max(0, trunc(n * 0.47))
+    when unit == "vw" | unit == "vh" | unit == "vmin" | unit == "vmax" then ,
+      return max(0, trunc(available * n / 100))
+    when unit == "" then return max(0, trunc(n / 8))
+    otherwise return -1
+  end
+::method boxSides class unguarded
+  use strict arg element, prop, available
+  value = .BrowserLayout~styleOf(element, prop, "")
+  sides = .directory~new
+  sides["top"] = 0
+  sides["right"] = 0
+  sides["bottom"] = 0
+  sides["left"] = 0
+  sides["leftAuto"] = 0
+  sides["rightAuto"] = 0
+  if value \== "" then do
+    words = .DOMUtil~splitWords(value)
+    vals = .array~new
+    do w over words
+      if lower(w) = "auto" then vals~append("auto")
+      else vals~append(max(0, .BrowserLayout~lengthCells(w, available)))
+    end
+    select
+      when vals~items = 1 then do
+        sides["top"] = vals[1]
+        sides["right"] = vals[1]
+        sides["bottom"] = vals[1]
+        sides["left"] = vals[1]
+      end
+      when vals~items = 2 then do
+        sides["top"] = vals[1]
+        sides["bottom"] = vals[1]
+        sides["right"] = vals[2]
+        sides["left"] = vals[2]
+      end
+      when vals~items = 3 then do
+        sides["top"] = vals[1]
+        sides["right"] = vals[2]
+        sides["bottom"] = vals[3]
+        sides["left"] = vals[2]
+      end
+      when vals~items >= 4 then do
+        sides["top"] = vals[1]
+        sides["right"] = vals[2]
+        sides["bottom"] = vals[3]
+        sides["left"] = vals[4]
+      end
+      otherwise nop
+    end
+  end
+  do side over .array~of("top", "right", "bottom", "left")
+    specific = .BrowserLayout~styleOf(element, prop || "-" || side, "")
+    if specific \== "" then do
+      if lower(specific) = "auto" then sides[side] = "auto"
+      else sides[side] = max(0, .BrowserLayout~lengthCells(specific, available))
+    end
+  end
+  if sides["left"] = "auto" then do
+    sides["leftAuto"] = 1
+    sides["left"] = 0
+  end
+  if sides["right"] = "auto" then do
+    sides["rightAuto"] = 1
+    sides["right"] = 0
+  end
+  if sides["top"] = "auto" then sides["top"] = 0
+  if sides["bottom"] = "auto" then sides["bottom"] = 0
+  /* vertical margins in cells are rows, and 1em is about one row */
+  if prop = "margin" then do
+    sides["top"] = min(sides["top"], 1)
+    sides["bottom"] = min(sides["bottom"], 1)
+  end
+  return sides
+::method hasBorder class unguarded
+  use strict arg element
+  doc = element~ownerDocument
+  if doc~identityHash \== .nil~identityHash then if doc~noBorders then return 0
+  border = lower(.BrowserLayout~styleOf(element, "border", ""))
+  if border \== "", border \= "none", border \= "0" then return 1
+  width = lower(.BrowserLayout~styleOf(element, "border-width", ""))
+  if width \== "", width \= "0", width \= "none" then return 1
+  return 0
+
+::method layoutBlock class unguarded
+  use strict arg element, available, lines, ansi, depth
+  if .BrowserLayout~isNone(element) then return .nil
+  tag = element~tagNameValue
+  if tag = "hr" then do
+    lines~append(copies("-", available))
+    return .nil
+  end
+  margin = .BrowserLayout~boxSides(element, "margin", available)
+  padding = .BrowserLayout~boxSides(element, "padding", available)
+  border = .BrowserLayout~hasBorder(element)
+  borderCells = 0
+  if border then borderCells = 1
+  widthCells = .BrowserLayout~lengthCells(.BrowserLayout~styleOf(element, "width", ""), available)
+  inner = available - margin["left"] - margin["right"] - padding["left"] - padding["right"] - borderCells * 2
+  if widthCells >= 0 then inner = min(inner, widthCells)
+  inner = max(4, inner)
+  leftPad = margin["left"] + padding["left"] + borderCells
+  if margin["leftAuto"], margin["rightAuto"] then ,
+    leftPad = max(0, trunc((available - inner) / 2))
+  do m = 1 to margin["top"]
+    lines~append("")
+  end
+  startLine = lines~items + 1
+  if border then lines~append(copies(" ", leftPad - 1) || "+" || copies("-", inner) || "+")
+  do p = 1 to min(padding["top"], 1)
+    lines~append("")
+  end
+  if tag = "table" then .BrowserLayout~layoutTable(element, inner, lines, ansi, leftPad, depth)
+  else if tag = "pre" then do
+    do line over element~textContentValue~makeArray("0a"x)
+      lines~append(copies(" ", leftPad) || left(line, inner))
+    end
+  end
+  else if lower(.BrowserLayout~styleOf(element, "display", "")) = "flex", ,
+          lower(.BrowserLayout~styleOf(element, "flex-direction", "row")) \= "column" then ,
+    .BrowserLayout~layoutFlexRow(element, inner, lines, ansi, leftPad, depth)
+  else .BrowserLayout~layoutChildren(element, inner, lines, ansi, leftPad, depth)
+  do p = 1 to min(padding["bottom"], 1)
+    lines~append("")
+  end
+  if border then lines~append(copies(" ", leftPad - 1) || "+" || copies("-", inner) || "+")
+  /* side borders and background */
+  if border | .BrowserLayout~styleOf(element, "background-color", "") \== "" then do
+    do i = startLine to lines~items
+      line = lines[i]
+      if border, i > startLine, i < lines~items then do
+        plain = .BrowserLayout~stripAnsi(line)
+        if length(plain) <= leftPad then ,
+          lines[i] = copies(" ", leftPad - 1) || "|" || copies(" ", inner) || "|"
+        else do
+          padded = line || copies(" ", max(0, leftPad + inner - length(plain)))
+          lines[i] = .BrowserLayout~overlayPlain(padded, "|", leftPad) || "|"
+        end
+      end
+      if ansi = 1 then lines[i] = .BrowserLayout~ansiWrap(lines[i], element)
+    end
+  end
+  do m = 1 to margin["bottom"]
+    lines~append("")
+  end
+  return .nil
+
+::method layoutFlexRow class unguarded
+  use strict arg element, inner, lines, ansi, leftPad, depth
+  gap = .BrowserLayout~lengthCells(.BrowserLayout~styleOf(element, "gap", "1em"), inner)
+  if gap < 0 then gap = 2
+  wrap = lower(.BrowserLayout~styleOf(element, "flex-wrap", "nowrap")) = "wrap"
+  items = .array~new
+  do child over element~childNodesList
+    if child~nodeType = 1, \.BrowserLayout~isNone(child) then items~append(child)
+    else if child~nodeType = 3, strip(child~dataValue) \== "" then do
+      span = .DOMElement~new("span", element~ownerDocument)
+      span~appendChildNode(.DOMText~new(strip(child~dataValue), element~ownerDocument))
+      items~append(span)
+    end
+  end
+  if items~items = 0 then return .nil
+  /* column widths: explicit width/flex-basis, else share what remains */
+  widths = .array~new
+  fixed = 0
+  flexible = 0
+  do child over items
+    w = .BrowserLayout~lengthCells(.BrowserLayout~styleOf(child, "flex-basis", ""), inner)
+    if w < 0 then w = .BrowserLayout~lengthCells(.BrowserLayout~styleOf(child, "width", ""), inner)
+    if w >= 0 then do
+      widths~append(w)
+      fixed = fixed + w
+    end
+    else do
+      widths~append(-1)
+      flexible = flexible + 1
+    end
+  end
+  share = 0
+  if flexible > 0 then share = max(8, trunc((inner - fixed - gap * (items~items - 1)) / flexible))
+  do i = 1 to widths~items
+    if widths[i] < 0 then widths[i] = share
+  end
+  /* pack into rows */
+  rowStart = 1
+  do while rowStart <= items~items
+    rowEnd = rowStart
+    rowWidth = widths[rowStart]
+    do while rowEnd < items~items
+      nextWidth = rowWidth + gap + widths[rowEnd + 1]
+      if wrap, nextWidth > inner then leave
+      rowEnd = rowEnd + 1
+      rowWidth = nextWidth
+    end
+    columns = .array~new
+    maxRows = 0
+    do i = rowStart to rowEnd
+      sub = .array~new
+      .BrowserLayout~layoutBlock(items[i], widths[i], sub, ansi, depth + 1)
+      do while sub~items > 0, strip(sub[1]) == ""
+        sub~delete(1)
+      end
+      do while sub~items > 0, strip(sub[sub~items]) == ""
+        sub~delete(sub~items)
+      end
+      columns~append(sub)
+      if sub~items > maxRows then maxRows = sub~items
+    end
+    do r = 1 to maxRows
+      line = copies(" ", leftPad)
+      do c = 1 to columns~items
+        cell = ""
+        if r <= columns[c]~items then cell = columns[c][r]
+        if cell~identityHash == .nil~identityHash then cell = ""
+        plain = .BrowserLayout~stripAnsi(cell)
+        line = line || cell || copies(" ", max(0, widths[rowStart + c - 1] - length(plain)))
+        if c < columns~items then line = line || copies(" ", gap)
+      end
+      lines~append(strip(line, "T"))
+    end
+    rowStart = rowEnd + 1
+  end
+  return .nil
+::method layoutChildren class unguarded
+  use strict arg element, inner, lines, ansi, leftPad, depth
+  inlineRuns = .array~new
+  listIndex = 0
+  do child over element~childNodesList
+    if child~nodeType = 3 then do
+      .BrowserLayout~addRun(inlineRuns, child~dataValue, element)
+      iterate
+    end
+    if child~nodeType \= 1 then iterate
+    if .BrowserLayout~isNone(child) then iterate
+    if child~tagNameValue = "br" then do
+      .BrowserLayout~flushInline(inlineRuns, element, inner, lines, ansi, leftPad)
+      inlineRuns = .array~new
+      iterate
+    end
+    if .BrowserLayout~isBlock(child) then do
+      .BrowserLayout~flushInline(inlineRuns, element, inner, lines, ansi, leftPad)
+      inlineRuns = .array~new
+      if child~tagNameValue = "li" then do
+        listIndex = listIndex + 1
+        marker = "* "
+        parent = child~parentNode
+        if parent~identityHash \== .nil~identityHash, parent~tagNameValue = "ol" then ,
+          marker = listIndex || ". "
+        sub = .array~new
+        .BrowserLayout~layoutBlock(child, inner - length(marker), sub, ansi, depth + 1)
+        first = 1
+        do line over sub
+          if first, strip(line) \== "" then do
+            lines~append(copies(" ", leftPad) || marker || strip(line, "L"))
+            first = 0
+          end
+          else if strip(line) \== "" then ,
+            lines~append(copies(" ", leftPad + length(marker)) || strip(line, "L"))
+        end
+      end
+      else do
+        sub = .array~new
+        .BrowserLayout~layoutBlock(child, inner, sub, ansi, depth + 1)
+        do line over sub
+          if strip(line) == "" then do
+            if lines~items > 0, strip(lines[lines~items]) \== "" then lines~append("")
+          end
+          else lines~append(copies(" ", leftPad) || line)
+        end
+      end
+    end
+    else .BrowserLayout~collectInline(child, inlineRuns)
+  end
+  .BrowserLayout~flushInline(inlineRuns, element, inner, lines, ansi, leftPad)
+  return .nil
+::method addRun class unguarded
+  use strict arg runs, text, element
+  if text == "" then return .nil
+  run = .directory~new
+  run["text"] = text
+  run["element"] = element
+  runs~append(run)
+  return .nil
+::method collectInline class unguarded
+  use strict arg element, runs
+  tag = element~tagNameValue
+  if tag = "img" then do
+    alt = element~getAttributeValue("alt")
+    if alt == "" then alt = "image"
+    .BrowserLayout~addRun(runs, "[img: " || alt || "] ", element)
+    return .nil
+  end
+  if tag = "svg" then do                     /* a drawing: only its name */
+    name = element~getAttributeValue("aria-label")
+    if element~getAttributeValue("aria-hidden") \== "true" & name \== "" then .BrowserLayout~addRun(runs, "[img: " || name || "] ", element)
+    return .nil
+  end
+  if tag = "input" then do
+    type = lower(element~getAttributeValue("type"))
+    if type = "hidden" then return .nil
+    if type = "checkbox" then do
+      if element~hasAttributeValue("checked") then .BrowserLayout~addRun(runs, "[x] ", element)
+      else .BrowserLayout~addRun(runs, "[ ] ", element)
+    end
+    else if type = "radio" then do
+      if element~hasAttributeValue("checked") then .BrowserLayout~addRun(runs, "(*) ", element)
+      else .BrowserLayout~addRun(runs, "( ) ", element)
+    end
+    else if type = "submit" | type = "button" then do
+      label = element~getAttributeValue("value")
+      if label == "" then label = "Submit"
+      .BrowserLayout~addRun(runs, "[ " || label || " ] ", element)
+    end
+    else do
+      value = element~getAttributeValue("value")
+      if type = "password" | element~masked then if value \== "" then value = "********"
+      if value == "" then value = element~getAttributeValue("placeholder")
+      widthCells = 34
+      if type = "search" | element~getAttributeValue("name") = "q" then widthCells = 46
+      .BrowserLayout~addRun(runs, "[" || left(value || copies("_", widthCells), widthCells) || "] ", element)
+    end
+    return .nil
+  end
+  if tag = "button" then do
+    .BrowserLayout~addRun(runs, "[ ", element)
+    do c over element~childNodesList
+      if c~nodeType = 3 then .BrowserLayout~addRun(runs, .DOMUtil~collapseSpace(c~dataValue), element)
+      else if c~nodeType = 1 then .BrowserLayout~collectInline(c, runs)
+    end
+    .BrowserLayout~addRun(runs, " ] ", element)
+    return .nil
+  end
+  if tag = "select" then do
+    chosen = ""
+    do opt over element~descendants
+      if opt~tagNameValue = "option" then do
+        if chosen == "" then chosen = strip(opt~textContentValue)
+        if opt~hasAttributeValue("selected") then chosen = strip(opt~textContentValue)
+      end
+    end
+    .BrowserLayout~addRun(runs, "[" || chosen || " v] ", element)
+    return .nil
+  end
+  do c over element~childNodesList
+    if c~nodeType = 3 then .BrowserLayout~addRun(runs, c~dataValue, element)
+    else if c~nodeType = 1, \.BrowserLayout~isNone(c) then do
+      .BrowserLayout~collectInline(c, runs)
+      if c~tagNameValue = "a" then .BrowserLayout~addRun(runs, "  ", c)
+    end
+  end
+  return .nil
+::method flushInline class unguarded
+  use strict arg runs, element, inner, lines, ansi, leftPad
+  if runs~items = 0 then return .nil
+  /* word-wrap runs, keeping each word's element for ANSI */
+  words = .array~new
+  pendingSpace = 0
+  do run over runs
+    text = run["text"]
+    if lower(.BrowserLayout~styleOf(run["element"], "white-space", "")) = "pre" then do
+      w = .directory~new
+      w["text"] = text
+      w["element"] = run["element"]
+      words~append(w)
+      iterate
+    end
+    collapsed = .DOMUtil~collapseSpace(text)
+    if collapsed == "" then do
+      if words~items > 0 then pendingSpace = 1
+      iterate
+    end
+    leadingSpace = left(text, 1) = " " | left(text, 1) = "0a"x | left(text, 1) = "09"x
+    trailingSpace = right(text, 1) = " " | right(text, 1) = "0a"x | right(text, 1) = "09"x
+    parts = .DOMUtil~splitWords(collapsed)
+    do k = 1 to parts~items
+      w = .directory~new
+      w["text"] = parts[k]
+      w["element"] = run["element"]
+      w["spaceBefore"] = (k > 1) | leadingSpace | pendingSpace
+      words~append(w)
+      pendingSpace = 0
+    end
+    if trailingSpace then pendingSpace = 1
+  end
+  align = lower(.BrowserLayout~styleOf(element, "text-align", "left"))
+  line = ""
+  lineWords = .array~new
+  lineLen = 0
+  do w over words
+    wordLen = length(w["text"])
+    need = wordLen
+    if lineLen > 0, w~hasIndex("spaceBefore"), w["spaceBefore"] then need = need + 1
+    if lineLen > 0, lineLen + need > inner then do
+      .BrowserLayout~emitLine(lineWords, align, inner, lines, ansi, leftPad)
+      lineWords = .array~new
+      lineLen = 0
+      need = wordLen
+    end
+    if w["text"] \== "" then do
+      if lineLen > 0, w~hasIndex("spaceBefore"), w["spaceBefore"] then do
+        space = .directory~new
+        space["text"] = " "
+        space["element"] = w["element"]
+        lineWords~append(space)
+        lineLen = lineLen + 1
+      end
+      lineWords~append(w)
+      lineLen = lineLen + wordLen
+    end
+  end
+  if lineWords~items > 0 then .BrowserLayout~emitLine(lineWords, align, inner, lines, ansi, leftPad)
+  return .nil
+::method emitLine class unguarded
+  use strict arg lineWords, align, inner, lines, ansi, leftPad
+  text = ""
+  plainLen = 0
+  do w over lineWords
+    plainLen = plainLen + length(w["text"])
+    if ansi = 2 then text = text || .BrowserLayout~markWrap(w["text"], w["element"])
+    else if ansi then text = text || .BrowserLayout~ansiWrap(w["text"], w["element"])
+    else text = text || w["text"]
+  end
+  pad = 0
+  if align = "center" then pad = max(0, trunc((inner - plainLen) / 2))
+  if align = "right" then pad = max(0, inner - plainLen)
+  lines~append(copies(" ", leftPad + pad) || text)
+  return .nil
+::method layoutTable class unguarded
+  /* the rows of this table, not of one inside it; each cell is laid out like
+     a block of its own, so that no words are lost */
+  use strict arg table, inner, lines, ansi, leftPad, depth = 0
+  rows = .array~new
+  parts = .array~of(table)
+  do while parts~items > 0
+    part = parts[1]
+    parts~delete(1)
+    ahead = .array~new
+    do c over part~childNodesList
+      if c~nodeType \= 1 then iterate
+      if .BrowserLayout~isNone(c) then iterate
+      select
+        when c~tagNameValue == "tr" then rows~append(c)
+        when wordpos(c~tagNameValue, "thead tbody tfoot form center") > 0 then ahead~append(c)
+        when wordpos(c~tagNameValue, "caption") > 0 then .BrowserLayout~layoutBlock(c, inner, lines, ansi, depth + 1)
+        otherwise nop
+      end
+    end
+    do i = ahead~items to 1 by -1
+      parts~insert(ahead[i], .nil)
+    end
+  end
+  grid = .array~new
+  columns = 0
+  do row over rows
+    cells = .array~new
+    do c over row~childNodesList
+      if c~nodeType \= 1 then iterate
+      if c~tagNameValue \== "td" & c~tagNameValue \== "th" then iterate
+      if .BrowserLayout~isNone(c) then iterate
+      cells~append(c)
+    end
+    if cells~items > 0 then grid~append(cells)
+    columns = max(columns, cells~items)
+  end
+  if grid~items = 0 then return .nil
+  /* one column: a page laid out with a table */
+  if columns = 1 | inner < columns * 7 then do
+    do cells over grid
+      do c over cells
+        sub = .array~new
+        .BrowserLayout~layoutChildren(c, inner, sub, ansi, 0, depth + 1)
+        do l over sub
+          lines~append(copies(" ", leftPad) || l)
+        end
+      end
+    end
+    return .nil
+  end
+  room = inner - (columns - 1) * 3
+  wish = .array~new
+  total = 0
+  do k = 1 to columns
+    w = 4
+    do cells over grid
+      if cells~items \= columns then iterate
+      w = max(w, min(room, length(.DOMUtil~collapseSpace(cells[k]~textContentValue)) + 8 * (cells[k]~childNodesList~items > 1)))
+    end
+    wish[k] = w
+    total = total + w
+  end
+  if total > room then do
+    /* narrow columns keep their width, the others share */
+    fair = room % columns
+    wide = 0
+    left_ = room
+    do k = 1 to columns
+      if wish[k] <= fair then left_ = left_ - wish[k]
+      else wide = wide + wish[k]
+    end
+    do k = 1 to columns
+      if wish[k] > fair then wish[k] = max(4, trunc(left_ * wish[k] / wide))
+    end
+  end
+  do cells over grid
+    subs = .array~new
+    height = 0
+    do k = 1 to cells~items
+      sub = .array~new
+      w = wish[k]
+      if cells~items < columns & k = cells~items then do z = k + 1 to columns
+        w = w + wish[z] + 3
+      end
+      .BrowserLayout~layoutChildren(cells[k], w, sub, ansi, 0, depth + 1)
+      do while sub~items > 0
+        if .BrowserLayout~stripAnsi(sub[sub~items])~strip \== "" then leave
+        sub~delete(sub~items)
+      end
+      subs~append(sub)
+      height = max(height, sub~items)
+    end
+    do r = 1 to height
+      out = ""
+      do k = 1 to cells~items
+        cell = ""
+        if r <= subs[k]~items then cell = subs[k][r]
+        plain = .BrowserLayout~stripAnsi(cell)
+        out = out || cell
+        if k < cells~items then out = out || copies(" ", max(0, wish[k] - length(plain))) || " | "
+      end
+      lines~append(copies(" ", leftPad) || strip(out, "T"))
+    end
+  end
+  return .nil
+
+::method overlayPlain class unguarded
+  use strict arg text, ch, plainPos
+  plain = 0
+  i = 1
+  do while i <= length(text)
+    if substr(text, i, 1) = "1b"x then do
+      j = pos("m", text, i)
+      if j = 0 then leave
+      i = j + 1
+      iterate
+    end
+    plain = plain + 1
+    if plain = plainPos then return left(text, i - 1) || ch || substr(text, i + 1)
+    i = i + 1
+  end
+  return text || copies(" ", max(0, plainPos - plain - 1)) || ch
+::method stripAnsi class unguarded
+  use strict arg text
+  if text~pos("1b"x) = 0 then return text
+  out = .MutableBuffer~new
+  from = 1
+  do forever
+    i = text~pos("1b"x, from)
+    if i = 0 then leave
+    out~append(text~substr(from, i - from))
+    j = text~pos("m", i)
+    if j = 0 then return out~string
+    from = j + 1
+  end
+  out~append(text~substr(from))
+  return out~string
+::method markWrap class unguarded
+  /* for a screen: the word carries the number of the link or control that it
+     belongs to. The numbers are given by RexxmasBrowser~screen. */
+  use strict arg text, element
+  node = element
+  do while node~identityHash \== .nil~identityHash
+    if node~nodeType = 1 then if node~markNumber > 0 then ,
+      return "1b"x || "[" || node~markNumber || "m" || text || "1b"x || "[0m"
+    node = node~parentNode
+  end
+  return text
+::method ansiWrap class unguarded
+  use strict arg text, element
+  if text == "" then return text
+  codes = .array~new
+  if lower(.BrowserLayout~styleOf(element, "font-weight", "")) = "bold" then codes~append("1")
+  if lower(.BrowserLayout~styleOf(element, "font-style", "")) = "italic" then codes~append("3")
+  if pos("underline", lower(.BrowserLayout~styleOf(element, "text-decoration", ""))) > 0 then codes~append("4")
+  fg = .BrowserLayout~ansiColor(.BrowserLayout~styleOf(element, "color", ""), 0)
+  if fg \== "" then codes~append(fg)
+  bg = .BrowserLayout~ansiColor(.BrowserLayout~styleOf(element, "background-color", ""), 1)
+  if bg \== "" then codes~append(bg)
+  if codes~items = 0 then return text
+  return "1b"x || "[" || codes~toString("L", ";") || "m" || text || "1b"x || "[0m"
+::method ansiColor class unguarded
+  use strict arg value, background
+  v = lower(strip(value))
+  if v == "" | v = "transparent" | v = "inherit" then return ""
+  names = .directory~new
+  names["black"] = 0
+  names["red"] = 1
+  names["green"] = 2
+  names["yellow"] = 3
+  names["blue"] = 4
+  names["magenta"] = 5
+  names["purple"] = 5
+  names["cyan"] = 6
+  names["white"] = 7
+  names["gray"] = 8
+  names["grey"] = 8
+  names["orange"] = 3
+  names["pink"] = 5
+  names["brown"] = 3
+  base = 30
+  if background then base = 40
+  if names~hasIndex(v) then do
+    code = names[v]
+    if code >= 8 then return (base + 60 + code - 8)~string
+    return (base + code)~string
+  end
+  rgb = .BrowserLayout~parseColor(v)
+  if rgb~identityHash == .nil~identityHash then return ""
+  r = trunc(rgb[1] * 5 / 255 + 0.5)
+  g = trunc(rgb[2] * 5 / 255 + 0.5)
+  b = trunc(rgb[3] * 5 / 255 + 0.5)
+  cube = 16 + 36 * r + 6 * g + b
+  if background then return "48;5;" || cube
+  return "38;5;" || cube
+::method parseColor class unguarded
+  use strict arg v
+  if left(v, 1) = "#" then do
+    hex = substr(v, 2)
+    if length(hex) = 3 then hex = substr(hex,1,1)||substr(hex,1,1)||substr(hex,2,1)||substr(hex,2,1)||substr(hex,3,1)||substr(hex,3,1)
+    if length(hex) >= 6 then return .array~of(x2d(left(hex,2)), x2d(substr(hex,3,2)), x2d(substr(hex,5,2)))
+    return .nil
+  end
+  if left(v, 4) = "rgb(" | left(v, 5) = "rgba(" then do
+    inner = substr(v, pos("(", v) + 1)
+    inner = left(inner, pos(")", inner) - 1)
+    parts = inner~makeArray(",")
+    if parts~items >= 3 then return .array~of(strip(parts[1]) + 0, strip(parts[2]) + 0, strip(parts[3]) + 0)
+  end
+  return .nil
+
+::class OneProfile          /* the same answer for every host */
+::method init
+  expose profile
+  use strict arg profile
+  if \profile~isA(.ScriptProfile) then profile = .nil
+::method forHost
+  expose profile
+  use strict arg host
+  return profile
+::requires "ScriptProfile.cls"
+::requires "Rexxmas.cls"
+::requires "DOMCSS.cls"
+
+::class PageFetcher public
+::constant module_version "0.1-dev6"
+::constant module_lastChanged "2026-12-24"
+/* fetch() for a page's scripts, with a browser's rules: another origin
+   answers only a simple request, and is read only when it says so. */
+::method init unguarded
+  expose browser
+  use strict arg browser
+::method fetch unguarded
+  expose browser
+  use strict arg request
+  page = browser~baseUrlValue
+  target = .WebUrl~resolve(page, request["url"])
+  ask = .directory~new
+  ask["url"] = target
+  ask["purpose"] = "SCRIPT"
+  ask["initiator"] = page
+  ask["method"] = request["method"]
+  if request["body"]~identityHash \== .nil~identityHash then ask["body"] = request["body"]
+  if request["headers"]~hasIndex("content-type") then ask["contentType"] = request["headers"]["content-type"]
+  foreign = \.WebUrl~sameOrigin(page, target)
+  if foreign then do
+    simple = wordpos(ask["method"]~upper, "GET HEAD POST") > 0
+    if ask["contentType"]~isA(.String) then do
+      type = ask["contentType"]~lower
+      parse var type type ";" .
+      if type \== "" then if wordpos(type, "application/x-www-form-urlencoded multipart/form-data text/plain") = 0 then simple = 0
+    end
+    if \simple then raise syntax 98.900 array("another origin answers only a simple request")
+  end
+  fetched = browser~transport~fetch(ask)
+  if fetched["refused"] \== "" then browser~notice("a script's request was" fetched["error"])
+  if fetched["error"] \== "" then raise syntax 98.900 array(fetched["error"])
+  if \.WebUrl~sameOrigin(page, fetched["url"]) then do
+    allowed = ""
+    if fetched["headers"]~hasIndex("access-control-allow-origin") then allowed = fetched["headers"]["access-control-allow-origin"]
+    if allowed \== "*" & allowed \== .WebUrl~originOf(.WebUrl~parseURL(page)) then ,
+      raise syntax 98.900 array("the other origin does not let this page read the answer")
+  end
+  headers = .directory~new
+  do name over fetched["headers"]~allIndexes
+    if name \== "set-cookie" then headers[name] = fetched["headers"][name]
+  end
+  response = .directory~new
+  response["status"] = fetched["status"]
+  response["headers"] = headers
+  response["body"] = fetched["body"]
+  response["url"] = fetched["url"]
+  response["redirected"] = (fetched["url"] \= target)
+  return response
+
+::class ModuleResolver public
+::constant module_version "0.1-dev6"
+::constant module_lastChanged "2026-12-24"
+::method init unguarded
+  expose browser
+  use strict arg browser
+::method resolve unguarded
+  expose browser
+  use strict arg spec, referrer = ""
+  base = referrer
+  if base == "" then base = browser~baseUrlValue
+  ask = .directory~new
+  ask["url"] = .WebUrl~resolve(base, spec)
+  ask["purpose"] = "PART"
+  ask["initiator"] = browser~baseUrlValue
+  fetched = browser~transport~fetch(ask)
+  if fetched["error"] \== "" then return .nil
+  if fetched["status"] < 200 | fetched["status"] > 299 then return .nil
+  out = .directory~new
+  out["source"] = fetched["body"]
+  out["url"] = fetched["url"]
+  return out
+
+::class OfflineTransport public
+::constant module_version "0.1-dev6"
+::constant module_lastChanged "2026-12-24"
+/* The transport of a browser that was given none. */
+::method log unguarded
+  return .array~new
+::method heldSends unguarded
+  return .array~new
+::method scriptCookies unguarded
+  return ""
+::method setScriptCookie unguarded
+  return self
+::method pageStarted unguarded
+  return self
+::method arm unguarded
+  return self
+::method disarm unguarded
+  return self
+::method fetch unguarded
+  use strict arg request
+  out = .directory~new
+  out["status"] = 0
+  out["headers"] = .directory~new
+  out["body"] = ""
+  out["url"] = request["url"]
+  out["error"] = "this browser has no network"
+  out["refused"] = "OFFLINE"
+  return out
+
+::requires "WebUrl.cls"
+::requires "Rexxmas.cls"
+::requires "DOMCSS.cls"

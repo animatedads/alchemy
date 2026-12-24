@@ -1,0 +1,14 @@
+#!/bin/sh
+# The driven browser's tests. With ALCHEMY_REPO_ROOT set, also in the real Cornerman core.
+set -e
+me=$(cd "$(dirname "$0")/.." && pwd)
+REXX="${REXX:-rexx}"; W=$(mktemp -d); trap 'kill $A 2>/dev/null; rm -rf "$W"' EXIT
+P=${TEST_PORT:-18801}; : > "$W/log"
+SITE=$(ls -d "$me"/../oorexx_web_transport_v*/tests/site.py | tail -1)
+python3 "$SITE" $P "$W/log" >/dev/null 2>&1 & A=$!
+sleep 1
+"$REXX" "$me/bin/manifest.rex" check
+"$REXX" "$me/tests/test_session.rex" $P "$W/log"
+: > "$W/log"; mkdir "$W/h"
+"$REXX" "$me/tests/test_host.rex" "$W/h" $P "$W/log"
+if [ -n "${ALCHEMY_REPO_ROOT:-}" ]; then sh "$me/tests/run_core.sh" "$W/core"; fi

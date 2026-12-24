@@ -1,0 +1,13 @@
+# The sites a session may open. "site example.com" takes the hosts below it too; "site =www.example.com" does not.
+site www.gov.uk
+site news-cy.com
+site narkive.com
+# never, whatever a site line says
+deny rasenfalcon.com
+# forms and scripts that send data: HOLD for a person, NEVER, or ALLOW
+effects HOLD
+scripts on
+# which scripts of a page are put out of action: a file beside this one
+script-profiles scripts.profiles
+script-seconds 10
+page-requests 40
