@@ -1,0 +1,25 @@
+{
+ "authority": "project-artifact",
+ "id": "cornerman-rules.agents",
+ "kind": "article",
+ "section": "use",
+ "sphere": "cornerman-rules",
+ "version": "0.1-dev11",
+ "title": "Two kinds of agent through MCP",
+ "summary": "An agent that requests has a read-only account and uses rules.call and rules.describe. An agent that configures works in the account of a user and names itself in agent; history shows both. Architecture: Tom Dyer. Code and article: Claude (Opus 5.6), 23 December 2026. Rule engine: oorexx_business_rules, by ChatGPT.",
+ "invariants": [
+  "A read-only account cannot put, merge, release, promote, note or report; tested in the core.",
+  "The core has two roles, so a read-only account can also read groups, history and reports.",
+  "The name in agent is what the agent says of itself."
+ ],
+ "provenance": [
+  {
+   "artifact": "packages/oorexx_cornerman_rules_v0.1-dev11.zip",
+   "sha256": "f4680253af5320ae07cbebdead90fc43ba27f76ecce36a4891b2c9bd83e449af"
+  }
+ ],
+ "related": [
+  "cornerman-rules.endpoint",
+  "cornerman-rules.tasks"
+ ]
+}

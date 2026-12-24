@@ -1,0 +1,25 @@
+{
+ "authority": "project-artifact",
+ "id": "cornerman-rules.languages",
+ "kind": "article",
+ "section": "use",
+ "sphere": "cornerman-rules",
+ "version": "0.1-dev11",
+ "title": "Which rule languages, and what each can read",
+ "summary": "DECISION-TABLE 1 is in this package. FEEL (two profiles), DATALOG (two), NORMATIVE, NUMERIC-DECISION and LITERAL-DECISION are ChatGPT's plugins, used through their contract. Architecture: Tom Dyer. Code and article: Claude (Opus 5.6), 23 December 2026. Rule engine: oorexx_business_rules, by ChatGPT.",
+ "invariants": [
+  "Only DECISION-TABLE reads text. The others read numbers, true and false as 1 and 0, and dates as YYYYMMDD; DATALOG also reads relations.",
+  "The FEEL here is a profile, not full FEEL.",
+  "To add a language: keep the engine's plugin contract, add one line to RulesLanguages, and say in RulesUse~look which limits it compares with; without that its checks cannot be trusted."
+ ],
+ "provenance": [
+  {
+   "artifact": "packages/oorexx_cornerman_rules_v0.1-dev11.zip",
+   "sha256": "f4680253af5320ae07cbebdead90fc43ba27f76ecce36a4891b2c9bd83e449af"
+  }
+ ],
+ "related": [
+  "cornerman-rules.declare",
+  "cornerman-rules.check"
+ ]
+}

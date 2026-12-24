@@ -1,0 +1,29 @@
+{
+ "authority": "project-artifact",
+ "id": "cornerman-rules.paste",
+ "kind": "article",
+ "section": "use",
+ "sphere": "cornerman-rules",
+ "version": "0.1-dev11",
+ "title": "Code to paste into a site or a program",
+ "summary": "rules.snippet gives code for an endpoint with its own names in it: html, javascript, python, php, curl, oorexx, and ai, a text for an AI that writes code. With clients/cornerman_rules.py a Python program decides in one line. Architecture: Tom Dyer. Code and article: Claude (Opus 5.6), 23 December 2026. Rule engine: oorexx_business_rules, by ChatGPT.",
+ "invariants": [
+  "No snippet holds a rule or a secret. Rules change here; the pasted code stays as it is.",
+  "Without a decision it stops, or stays hidden. Nothing says yes by default.",
+  "A page may only ask an endpoint that has public, from the sites listed, and gets only the results listed. The server must ask again. The core has no address for web pages yet, so html shows nothing today.",
+  "files in the answer holds what goes beside the code. For a number the code keeps the value.",
+  "rulesChangeOn in an answer is the next day on which the rules in force change.",
+  "A release that breaks code already pasted goes to prod only with accept_breaks.",
+  "The clients were run over HTTP, and the page in Chromium, against the real desk. The programs also decide over TLS in the real core; web pages have no address in the core yet."
+ ],
+ "provenance": [
+  {
+   "artifact": "packages/oorexx_cornerman_rules_v0.1-dev11.zip",
+   "sha256": "f4680253af5320ae07cbebdead90fc43ba27f76ecce36a4891b2c9bd83e449af"
+  }
+ ],
+ "related": [
+  "cornerman-rules.endpoint",
+  "cornerman-rules.gateway"
+ ]
+}
