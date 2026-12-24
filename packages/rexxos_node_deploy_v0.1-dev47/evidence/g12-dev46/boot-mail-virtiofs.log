@@ -1,0 +1,143 @@
+13:59:18 kernel=6.12.111 (rexxos@rexxos-build) wait=600s scratch=/var/tmp/g8svc.5oxgHw
+PASS service MI image MN1-ED209A built (32791552 bytes) with the service layer
+PASS layers appended as the deployer appends them: cornerman-native libffi mail-test2 (46370304 bytes)
+PASS MU receiver started
+13:59:27 boot 1: MN1-ED209A started (pid 15678): QEMU_EXEC node=MN1-ED209A binary=/usr/bin/qemu-system-x86_64 source=/home/claude/svc/kernel/out/rexxos-bzImage QEMU_ACCEL node=MN1-ED209A accel=tcg cpu=max guest=x86_64 host=x86_64 QEMU_USER node=MN1-ED209A user=rexxos-mi1 uid=996 root=/run/rexxos-mi-empty syscall_filter=on QEMU_SERVICE node=MN1-ED209A shares=2 transport=virtiofs 
+PASS boot 1: MI on the grid, SMTP and IMAP started after 119 s
+     RexxOS GRID MI: SERVICE SHARE state at /var/lib/mail rw transport=virtiofs
+     RexxOS GRID MI: SERVICE SHARE secrets at /etc/mail/secrets ro transport=virtiofs
+     Rasen Falcon IMAP starting host=0.0.0.0 port=993 users=3 node=MU-ED209A country=GB
+PASS boot 1 (G12): QEMU is not root: uid=996 996 996 996 gid=995 995 995 995 groups=995 capabilities=none seccomp=2 no_new_privs=1 root=/run/rexxos-mi-empty
+PASS boot 1: IMAP4rev1 and IDLE are offered IMAP4rev1 ID IDLE NAMESPACE UIDPLUS UNSELECT X-OOREXX-SERVER-CORE X-OOREXX-SERVER-MESSAGE
+PASS boot 1: INBOX: the signed mail, byte for byte
+PASS boot 1: INBOX holds the signed mail only
+PASS boot 1: INBOX-UNSIGNED: the other mail, byte for byte, and its size
+PASS boot 1: each part fetched by its number is what Python's mail parser finds ['1.1', '1.2', '2']
+PASS boot 1: BODYSTRUCTURE
+PASS boot 1: ENVELOPE
+PASS boot 1: PEEK does not mark a mail as read
+PASS boot 1: SEARCH, also in encoded text
+PASS boot 1: SEARCH with a UTF-8 literal
+PASS boot 1: no command of a client puts a mail into INBOX
+PASS boot 1: the other user sees the other user's mail only
+PASS boot 1: a read-only user cannot change a flag
+PASS boot 1: FETCH and SEARCH go on when new mail has come
+PASS boot 1: STORE too
+PASS boot 1: NOOP tells of the new mail
+PASS boot 1: the other session learns of the flag b'1 (FLAGS (\\Flagged) UID 1)'
+PASS boot 1: IDLE: new mail is told without a question * 3 EXISTS after 5.7 s
+PASS boot 1: IDLE ends with DONE
+PASS boot 1: EXPUNGE
+PASS boot 1: message numbers move up, UIDs do not
+PASS boot 1: nothing before login
+PASS boot 1: three wrong passwords: refused, and the connection is closed
+PASS boot 1: login with literals
+PASS boot 1: malformed commands are answered BAD and the session goes on 6
+PASS boot 1: an oversized literal ends the session
+PASS boot 1: login while 20 clients say nothing and 5 stop before login 6.2 s
+PASS boot 1: 10 clients at once 168.4 s
+PASS boot 1: SMTP: mail while 10 clients say nothing: 250 in 1.5 s
+PASS boot 1: SMTP: mail while 5 clients stop half way through TLS: 250 in 1.4 s
+PASS boot 1: SMTP: mail after 20 TLS clients reset: 250 in 0.9 s
+PASS boot 1: SMTP: 24 mails at once: 24 accepted in 39.1 s set()
+PASS boot 1: SMTP: RCPT before MAIL: 503 5.5.1 Need MAIL FROM
+PASS boot 1: the reader finds in INBOX the signed mails and no other C01 C09 C12 C15 C16 C26
+PASS boot 1: and in INBOX-UNSIGNED every other accepted mail C02 C03 C04 C05 C06 C07 C08 C13 C14 C17 C20 C21 C22 C23 C25
+14:09:30 power cut
+PASS boot 1: no address on the console
+14:09:31 boot 2: MN1-ED209A started (pid 18905): QEMU_EXEC node=MN1-ED209A binary=/usr/bin/qemu-system-x86_64 source=/home/claude/svc/kernel/out/rexxos-bzImage QEMU_ACCEL node=MN1-ED209A accel=tcg cpu=max guest=x86_64 host=x86_64 QEMU_USER node=MN1-ED209A user=rexxos-mi1 uid=996 root=/run/rexxos-mi-empty syscall_filter=on QEMU_SERVICE node=MN1-ED209A shares=2 transport=virtiofs 
+PASS boot 2: MI on the grid, SMTP and IMAP started after 101 s
+     RexxOS GRID MI: SERVICE SHARE state at /var/lib/mail rw transport=virtiofs
+     RexxOS GRID MI: SERVICE SHARE secrets at /etc/mail/secrets ro transport=virtiofs
+     Rasen Falcon IMAP starting host=0.0.0.0 port=993 users=3 node=MU-ED209A country=GB
+PASS boot 2 (G12): QEMU is not root: uid=996 996 996 996 gid=995 995 995 995 groups=995 capabilities=none seccomp=2 no_new_privs=1 root=/run/rexxos-mi-empty
+PASS boot 2: the reader finds in INBOX the signed mails and no other C01 C09 C12 C15 C16 C26
+PASS boot 2: and in INBOX-UNSIGNED every other accepted mail C02 C03 C04 C05 C06 C07 C08 C13 C14 C17 C20 C21 C22 C23 C25
+     200 mails delivered in 114.9 s
+PASS boot 2: SELECT with 200 mails 4.1 s
+PASS boot 2: FETCH 1:* (UID FLAGS) 3.6 s
+PASS boot 2: all of them
+PASS boot 2: FETCH 1:* headers 6.2 s
+PASS boot 2: SEARCH SUBJECT 7.5 s
+PASS boot 2: and finds them
+PASS boot 2: FETCH 1:* whole mails 8.7 s
+PASS boot 2: all the bytes
+PASS boot 2: without TLS no way to log in is offered
+PASS boot 2: without TLS nothing but STARTTLS
+PASS boot 2: no certificate shown: no EXTERNAL
+PASS boot 2: not logged in: no MAIL
+PASS boot 2: EXTERNAL without a certificate is refused
+PASS boot 2: wrong password
+PASS boot 2: unknown name
+PASS boot 2: right password, but not in the senders file
+PASS boot 2: cornerman logs in with a certificate
+PASS boot 2: and cannot be tom
+PASS boot 2: a certificate for cornerman does not log in tom
+PASS boot 2: a certificate of another CA: SMTPServerDisconnected
+PASS boot 2: a certificate without clientAuth: SMTPServerDisconnected
+PASS boot 2: a certificate that names no person
+PASS boot 2: 3 wrong passwords, then the line is cut
+PASS boot 2: AUTH LOGIN
+PASS boot 2: S01 250: signed, to the Internet ({})
+PASS boot 2: S02 550: not signed (5.7.1 Not sent: sign the mail (S/MIME))
+PASS boot 2: S03 550: signed by somebody else (5.7.1 Not sent: signed by somebody else)
+PASS boot 2: S04 550: changed after signing (5.7.1 Not sent: the signature is not valid)
+PASS boot 2: S05 550: signed by another CA (5.7.1 Not sent: the signature is not valid)
+PASS boot 2: S06 550: From says somebody else (5.7.1 Not sent: you may not send this (EMAIL_SEND_NOT_AUTHORIZED))
+PASS boot 2: S07 550: no Date (5.6.0 Not sent: it needs one Date and one Message-ID, and no Bcc line)
+PASS boot 2: S08 550: a Bcc line (5.6.0 Not sent: it needs one Date and one Message-ID, and no Bcc line)
+PASS boot 2: S09 250: to one of our own people ({})
+PASS boot 2: S10 250: to our own people and the Internet ({})
+PASS boot 2: S11 no such mailbox here
+PASS boot 2: S12 250: one receiver exists, one does not ({})
+PASS boot 2: S13 250: first server dead, second has no address, third takes it ({})
+PASS boot 2: S14 250: no such domain ({})
+PASS boot 2: S15 250: a domain that takes no mail ({})
+PASS boot 2: S16 250: the server has a certificate for another name ({})
+PASS boot 2: S17 250: the server has no TLS ({})
+PASS boot 2: S18 250: the connection breaks after the mail ({})
+PASS boot 2: S19 250: the server is down ({})
+PASS boot 2: S20 250: "try again later" ({})
+PASS boot 2: S21 250: a mail ({})
+PASS boot 2: S21 250: the same mail again (client did not hear the 250) ({})
+PASS boot 2: S22 250: cornerman, by certificate ({})
+PASS boot 2: S23 250: 8 MB, with lines that begin with dots ({})
+PASS boot 2: S24 250: a domain whose mail server is said to be inside our own network
+     sending tests took 231 s
+     all of it was out 47 s later
+PASS boot 2: S01 reached another server 1 times
+PASS boot 2: S02 reached another server 0 times
+PASS boot 2: S03 reached another server 0 times
+PASS boot 2: S04 reached another server 0 times
+PASS boot 2: S05 reached another server 0 times
+PASS boot 2: S06 reached another server 0 times
+PASS boot 2: S07 reached another server 0 times
+PASS boot 2: S08 reached another server 0 times
+PASS boot 2: S09 reached another server 0 times
+PASS boot 2: S10 reached another server 1 times
+PASS boot 2: S12 reached another server 1 times
+PASS boot 2: S13 reached another server 1 times
+PASS boot 2: S16 reached another server 0 times
+PASS boot 2: S17 reached another server 0 times
+PASS boot 2: S18 reached another server 1 times
+PASS boot 2: S20 reached another server 0 times
+PASS boot 2: S21 reached another server 1 times
+PASS boot 2: S22 reached another server 1 times
+PASS boot 2: S23 reached another server 1 times
+PASS boot 2: S24 reached another server 0 times
+PASS boot 2: every mail left over TLS
+14:18:46 power cut
+      1 RexxOS GRID MI: SERVICE mail STARTED program=/usr/local/bin/rexx pid=28
+      1 RexxOS GRID MI: SERVICE mail STARTED program=/usr/local/bin/rexx pid=29
+PASS boot 2: no address on the console
+14:18:47 boot 3: MN1-ED209A started (pid 20812): QEMU_EXEC node=MN1-ED209A binary=/usr/bin/qemu-system-x86_64 source=/home/claude/svc/kernel/out/rexxos-bzImage QEMU_ACCEL node=MN1-ED209A accel=tcg cpu=max guest=x86_64 host=x86_64 QEMU_USER node=MN1-ED209A user=rexxos-mi1 uid=996 root=/run/rexxos-mi-empty syscall_filter=on QEMU_SERVICE node=MN1-ED209A shares=2 transport=virtiofs 
+PASS boot 3: MI on the grid, SMTP and IMAP started after 144 s
+     RexxOS GRID MI: SERVICE SHARE state at /var/lib/mail rw transport=virtiofs
+     RexxOS GRID MI: SERVICE SHARE secrets at /etc/mail/secrets ro transport=virtiofs
+     Rasen Falcon IMAP starting host=0.0.0.0 port=993 users=3 node=MU-ED209A country=GB
+PASS boot 3 (G12): QEMU is not root: uid=996 996 996 996 gid=995 995 995 995 groups=995 capabilities=none seccomp=2 no_new_privs=1 root=/run/rexxos-mi-empty
+PASS boot 3: after the power cut no mail is sent twice
+PASS boot 3: tom reads four notices in INBOX-UNSIGNED, and the mail to postmaster in INBOX, over IMAP
+PASS boot 3: no address on the console
+RC=0
+RC=0

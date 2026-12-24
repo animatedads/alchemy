@@ -1,0 +1,27 @@
+10:51:10 kernel=6.8.12 (root@vm) wait=200s scratch=/var/tmp/g8svc.Ra6qHU
+PASS service MI image MN1-ED209A built (32791552 bytes) with the service layer
+PASS layers appended as the deployer appends them: cornerman-native smtp-inbound-dev7.9 (44620800 bytes)
+PASS MU receiver started
+10:51:16 boot 1: MN1-ED209A started (pid 5587): QEMU_EXEC node=MN1-ED209A binary=/usr/bin/qemu-system-x86_64 source=/home/claude/svc/g8/work/kout/rexxos-bzImage QEMU_ACCEL node=MN1-ED209A accel=tcg cpu=max guest=x86_64 host=x86_64 QEMU_SERVICE node=MN1-ED209A shares=2 transport=9p 
+PASS boot 1: MI on the grid and receiver started after 69 s: Rasen Falcon inbound SMTP starting host=0.0.0.0 port=25 domains=rasenfalcon.com
+     RexxOS GRID MI: SERVICE SHARE state at /var/lib/smtp rw transport=9p
+     RexxOS GRID MI: SERVICE SHARE secrets at /etc/smtp/secrets ro transport=9p
+PASS boot 1: a mail over STARTTLS (certificate checked) is accepted: tls TLSv1.3 tls {} 0.9s 
+PASS boot 1: a mail without TLS is accepted: clear {} 0.2s 
+PASS boot 1: relay refused: tls TLSv1.3 relay SMTPDataError (550, b'5.7.1 MX_RELAY_DENIED') 0.6s 
+PASS boot 1: exactly 2 more mails stored (2)
+10:52:36 boot 1: 5 mails, one after the other: 6656 ms
+      1 Rasen Falcon inbound SMTP starting host=0.0.0.0 port=25 domains=rasenfalcon.com
+10:52:38 power cut
+10:52:39 boot 2: MN1-ED209A started (pid 5929): QEMU_EXEC node=MN1-ED209A binary=/usr/bin/qemu-system-x86_64 source=/home/claude/svc/g8/work/kout/rexxos-bzImage QEMU_ACCEL node=MN1-ED209A accel=tcg cpu=max guest=x86_64 host=x86_64 QEMU_SERVICE node=MN1-ED209A shares=2 transport=9p 
+PASS boot 2: MI on the grid and receiver started after 72 s: Rasen Falcon inbound SMTP starting host=0.0.0.0 port=25 domains=rasenfalcon.com
+     RexxOS GRID MI: SERVICE SHARE state at /var/lib/smtp rw transport=9p
+     RexxOS GRID MI: SERVICE SHARE secrets at /etc/smtp/secrets ro transport=9p
+PASS boot 2: the 7 mails of boot 1 are on the state share after the power cut
+PASS boot 2: a mail over STARTTLS (certificate checked) is accepted: tls TLSv1.3 tls {} 0.9s 
+PASS boot 2: a mail without TLS is accepted: clear {} 0.5s 
+PASS boot 2: relay refused: tls TLSv1.3 relay SMTPDataError (550, b'5.7.1 MX_RELAY_DENIED') 0.4s 
+PASS boot 2: exactly 2 more mails stored (9)
+10:54:02 boot 2: 5 mails, one after the other: 7109 ms
+      1 Rasen Falcon inbound SMTP starting host=0.0.0.0 port=25 domains=rasenfalcon.com
+RC=0
