@@ -1,0 +1,17 @@
+/* cf_block.crexx FILE -- dev55: one block of customer rows (the file's lines, no header) through the cREXX MI chat's
+   CustomerFile.crexx (rexxos_crexx_mi v0.1-dev1, jobs/CustomerFile.crexx, copied unchanged beside this file); prints
+   compute(1) for the whole block: n Sx Sy Sxy Sxx Syy on one line.  The arithmetic of a cREXX JSON worker in the
+   grid emulator's tests (examples/json_worker.rex with GRID_JSON_CF_COMMAND), until Adrian Sutherland's own cREXX
+   worker takes its place.  Built with the cREXX dev snapshot (crexx CustomerFile.crexx cf_block.crexx -program ...).
+   Architecture: Tom Dyer.  CustomerFile.crexx: Claude (Opus 5.5), cREXX MI chat.  This file: Claude (Opus 5.5),
+   grid chat, 18 Dec 2026. */
+options levelb
+import rxfnsb
+import crexxjobs
+
+main: procedure = .int
+  arg args = .string[]
+  text = readbinary(args[1]) as .string
+  cf = .CustomerFile(text, 1000000)
+  say cf.compute(1)
+  return 0

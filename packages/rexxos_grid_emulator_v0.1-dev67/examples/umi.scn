@@ -1,0 +1,27 @@
+# umi.scn -- step jobs run in each MI's µMI (rexxos_grid_emulator v0.1-dev25).  Architecture: Tom Dyer (13 Dec 2026:
+# the main MI runs the work "on a umi which sits entirely slotless ... a box which has no doors and only a peep hole").
+# Written by Claude (Opus 5.5), grid chat.  The µMI and its mailbox ABI are ChatGPT's; here the emulator's stand-in
+# guest (bin/umi-guest.rex) is an OS process with no network, driven by the MI's UmiHost.
+# J1 runs in two parts in µMIs, and its live MI is killed at step 3: the backup is promoted and starts its own µMI.
+# X kills the process it runs in at step 3, every time: its µMI is restarted twice, then X is a JOB ERROR, and the
+# MI that hosted it, and J1, carry on.
+MU MU-A uk-london
+MU MU-B uk-manchester
+MI MI1 MU-A
+MI MI2 MU-B
+MI MI3 MU-A
+LINK MU-A MU-B
+JOB J1 uk-london CustomerFile.cls CustomerFile mock_customers.csv ANY 2 10 umi
+JOB X uk-london UmiCrash.cls UmiCrash step_ok.csv ANY 1 2 umi
+AT J1.P1 3 KILL @live
+TIMEOUT 180
+EXPECT UMI J1.P1: job CustomerFile runs in this MI's µMI
+EXPECT started: OS process
+EXPECT X.P1 compute(3) attempt 1: CRASHED
+EXPECT X.P1 compute(3) attempt 3: CRASHED
+EXPECT JOB ERROR X.P1 step 3 93.900: µMI gave up on X.P1 compute(3) after 3 attempts
+EXPECT STOPPED X by JOB ERROR in X.P1
+EXPECT PROMOTED: now RUNNING J1.P1
+EXPECT PASS J1 ANY
+EXPECT-NOT FAIL J1
+EXPECT-NOT MI ERROR
