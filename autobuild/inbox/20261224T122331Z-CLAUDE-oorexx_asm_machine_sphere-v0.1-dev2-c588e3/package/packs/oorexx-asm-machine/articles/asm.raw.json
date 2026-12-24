@@ -1,0 +1,36 @@
+{
+ "kind": "article",
+ "id": "asm.raw",
+ "sphere": "oorexx-asm-machine",
+ "version": "0.1-dev2",
+ "title": "Running a compiler's machine code",
+ "section": "start",
+ "summary": "Give the machine the bytes of each segment at its own address. Nothing is translated. tests/witness/run_bytes.rex is a complete loader.",
+ "authority": "built and tested offline (architecture Tom Dyer; code and writing Claude (Opus 5.6), 2026-12-24)",
+ "invariants": [
+  "entryName _start starts a process; any other name is called like a function",
+  "An odd ARM entry address starts in Thumb state",
+  "run() returns RETURNED, EXITED, REFUSED, BREAKPOINT or STEP_LIMIT"
+ ],
+ "procedure": [
+  "Put each segment into an AsmSegment and p~segments",
+  "m=.AsmMachine~new(cpu,.PagedMemory~new,.AsmMachines~newEnvironment(cpu))~load(p)",
+  "how=m~run(500000,stops)"
+ ],
+ "provenance": [
+  {
+   "artifact": "packages/oorexx_asm_machine_v0.1-dev2/tests/witness/run_bytes.rex",
+   "sha256": "f429c99d9b9aafbcb76df19cfa55b150336ecb9b4c2270ffdf5f41783c72d92e",
+   "claim": "the loader"
+  },
+  {
+   "artifact": "packages/oorexx_asm_machine_v0.1-dev2/tests/witness/compiled.sh",
+   "sha256": "ebb6563b1420b63b15f70a987f4caaf314a392b2f43a92c72c2b4c4d930bc014",
+   "claim": "compiler options that fit"
+  }
+ ],
+ "qualification_boundaries": {
+  "status": "189 suite checks pass; 0 differences from hardware or QEMU on six chips; 25 of 25 compiled C runs agree",
+  "field": "ooRexx 5.3.0 from the GitHub mirror; dev1 also on r13762; not run on r13196"
+ }
+}
