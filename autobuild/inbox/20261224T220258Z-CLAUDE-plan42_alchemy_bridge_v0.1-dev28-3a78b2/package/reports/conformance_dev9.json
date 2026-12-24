@@ -1,0 +1,907 @@
+{
+   "interpreter": "REXX-ooRexx_5.3.0(MT)_64-bit 6.07 18 Dec 2026",
+   "required_routes": "rp-python3 rp-oorexx pc-python3 pc-oorexx pc-classicrexx",
+   "results": [
+      {
+         "case": "full_nodes",
+         "detail": "",
+         "output": [
+            "hello world",
+            "logic preserved",
+            "i=0",
+            "i=1",
+            "i=2",
+            "item=a",
+            "item=c",
+            "alpha",
+            "in ok",
+            "matched"
+         ],
+         "route": "rp-python3",
+         "status": "PASS"
+      },
+      {
+         "case": "hello_math",
+         "detail": "",
+         "output": [
+            "hello world",
+            "logic preserved",
+            "item=a",
+            "item=b",
+            "item=c"
+         ],
+         "route": "rp-python3",
+         "status": "PASS"
+      },
+      {
+         "case": "call_in_if",
+         "detail": "",
+         "output": [
+            "call-in-if: pass"
+         ],
+         "route": "rp-python3",
+         "status": "PASS"
+      },
+      {
+         "case": "safe_subset_world",
+         "detail": "",
+         "output": [
+            "hello world",
+            "i=0",
+            "i=1",
+            "i=2",
+            "item=a",
+            "item=c",
+            "logic preserved",
+            "matched default"
+         ],
+         "route": "rp-python3",
+         "status": "PASS"
+      },
+      {
+         "case": "safe_subset_claude",
+         "detail": "",
+         "output": [
+            "hello Claude",
+            "i=0",
+            "i=1",
+            "i=2",
+            "item=a",
+            "item=c",
+            "logic preserved",
+            "in ok",
+            "matched Claude"
+         ],
+         "route": "rp-python3",
+         "status": "PASS"
+      },
+      {
+         "case": "literals_beta",
+         "detail": "",
+         "output": [
+            "true ok",
+            "false ok",
+            "line one",
+            "line two",
+            "say \"quoted\" and 'single'",
+            "v",
+            "member",
+            "twice=betabeta!"
+         ],
+         "route": "rp-python3",
+         "status": "PASS"
+      },
+      {
+         "case": "literals_gamma",
+         "detail": "",
+         "output": [
+            "true ok",
+            "false ok",
+            "line one",
+            "line two",
+            "say \"quoted\" and 'single'",
+            "v",
+            "not member",
+            "twice=gammagamma!"
+         ],
+         "route": "rp-python3",
+         "status": "PASS"
+      },
+      {
+         "case": "lifted_class",
+         "detail": "",
+         "output": [
+            "hits=6",
+            7
+         ],
+         "route": "rp-python3",
+         "status": "PASS"
+      },
+      {
+         "case": "lifted_lists",
+         "detail": "",
+         "output": [
+            "[0, 1, 4, 9, 16]",
+            "0..16 middle=[1, 4, 9] count=5",
+            "alpha",
+            "gamma",
+            "True",
+            "at"
+         ],
+         "route": "rp-python3",
+         "status": "PASS"
+      },
+      {
+         "case": "full_nodes",
+         "detail": "",
+         "output": [
+            "hello world",
+            "logic preserved",
+            "i=0",
+            "i=1",
+            "i=2",
+            "item=a",
+            "item=c",
+            "alpha",
+            "in ok",
+            "matched"
+         ],
+         "route": "rp-oorexx",
+         "status": "PASS"
+      },
+      {
+         "case": "hello_math",
+         "detail": "",
+         "output": [
+            "hello world",
+            "logic preserved",
+            "item=a",
+            "item=b",
+            "item=c"
+         ],
+         "route": "rp-oorexx",
+         "status": "PASS"
+      },
+      {
+         "case": "call_in_if",
+         "detail": "",
+         "output": [
+            "call-in-if: pass"
+         ],
+         "route": "rp-oorexx",
+         "status": "PASS"
+      },
+      {
+         "case": "safe_subset_world",
+         "detail": "",
+         "output": [
+            "hello world",
+            "i=0",
+            "i=1",
+            "i=2",
+            "item=a",
+            "item=c",
+            "logic preserved",
+            "matched default"
+         ],
+         "route": "rp-oorexx",
+         "status": "PASS"
+      },
+      {
+         "case": "safe_subset_claude",
+         "detail": "",
+         "output": [
+            "hello Claude",
+            "i=0",
+            "i=1",
+            "i=2",
+            "item=a",
+            "item=c",
+            "logic preserved",
+            "in ok",
+            "matched Claude"
+         ],
+         "route": "rp-oorexx",
+         "status": "PASS"
+      },
+      {
+         "case": "literals_beta",
+         "detail": "",
+         "output": [
+            "true ok",
+            "false ok",
+            "line one",
+            "line two",
+            "say \"quoted\" and 'single'",
+            "v",
+            "member",
+            "twice=betabeta!"
+         ],
+         "route": "rp-oorexx",
+         "status": "PASS"
+      },
+      {
+         "case": "literals_gamma",
+         "detail": "",
+         "output": [
+            "true ok",
+            "false ok",
+            "line one",
+            "line two",
+            "say \"quoted\" and 'single'",
+            "v",
+            "not member",
+            "twice=gammagamma!"
+         ],
+         "route": "rp-oorexx",
+         "status": "PASS"
+      },
+      {
+         "case": "lifted_class",
+         "detail": "",
+         "output": [
+            "hits=6",
+            7
+         ],
+         "route": "rp-oorexx",
+         "status": "PASS"
+      },
+      {
+         "case": "lifted_lists",
+         "detail": "",
+         "output": [
+            "[0, 1, 4, 9, 16]",
+            "0..16 middle=[1, 4, 9] count=5",
+            "alpha",
+            "gamma",
+            "True",
+            "at"
+         ],
+         "route": "rp-oorexx",
+         "status": "PASS"
+      },
+      {
+         "case": "full_nodes",
+         "detail": "got 6 lines, wanted 10; line 3 got [item=a                                  ] wanted [i=0]",
+         "output": [
+            "hello world",
+            "logic preserved",
+            "item=a",
+            "item=c",
+            "alpha",
+            "in ok"
+         ],
+         "route": "rp-python3-legacy",
+         "status": "WRONG"
+      },
+      {
+         "case": "hello_math",
+         "detail": "rc=1 NameError: name 'hello' is not defined. Did you mean: 'help'?                                                           ",
+         "output": [],
+         "route": "rp-python3-legacy",
+         "status": "RUN_FAIL"
+      },
+      {
+         "case": "call_in_if",
+         "detail": "got 0 lines, wanted 1; line 1 got [                                        ] wanted [call-in-if: pass]",
+         "output": [],
+         "route": "rp-python3-legacy",
+         "status": "WRONG"
+      },
+      {
+         "case": "safe_subset_world",
+         "detail": "got 3 lines, wanted 8; line 2 got [item=a                                  ] wanted [i=0]",
+         "output": [
+            "hello world",
+            "item=a",
+            "item=c"
+         ],
+         "route": "rp-python3-legacy",
+         "status": "WRONG"
+      },
+      {
+         "case": "safe_subset_claude",
+         "detail": "got 4 lines, wanted 9; line 2 got [item=a                                  ] wanted [i=0]",
+         "output": [
+            "hello Claude",
+            "item=a",
+            "item=c",
+            "in ok"
+         ],
+         "route": "rp-python3-legacy",
+         "status": "WRONG"
+      },
+      {
+         "case": "literals_beta",
+         "detail": "",
+         "output": [
+            "true ok",
+            "false ok",
+            "line one",
+            "line two",
+            "say \"quoted\" and 'single'",
+            "v",
+            "member",
+            "twice=betabeta!"
+         ],
+         "route": "rp-python3-legacy",
+         "status": "PASS"
+      },
+      {
+         "case": "literals_gamma",
+         "detail": "got 7 lines, wanted 8; line 7 got [twice=gammagamma!                       ] wanted [not member]",
+         "output": [
+            "true ok",
+            "false ok",
+            "line one",
+            "line two",
+            "say \"quoted\" and 'single'",
+            "v",
+            "twice=gammagamma!"
+         ],
+         "route": "rp-python3-legacy",
+         "status": "WRONG"
+      },
+      {
+         "case": "lifted_class",
+         "detail": "rc=1 SyntaxError: invalid syntax                                                                                             ",
+         "output": [],
+         "route": "rp-python3-legacy",
+         "status": "RUN_FAIL"
+      },
+      {
+         "case": "lifted_lists",
+         "detail": "rc=1 TypeError: 'NoneType' object is not subscriptable                                                                       ",
+         "output": [
+            "[]"
+         ],
+         "route": "rp-python3-legacy",
+         "status": "RUN_FAIL"
+      },
+      {
+         "case": "full_nodes",
+         "detail": "",
+         "output": [
+            "hello world",
+            "logic preserved",
+            "i=0",
+            "i=1",
+            "i=2",
+            "item=a",
+            "item=c",
+            "alpha",
+            "in ok",
+            "matched"
+         ],
+         "route": "pc-python3",
+         "status": "PASS"
+      },
+      {
+         "case": "hello_math",
+         "detail": "",
+         "output": [
+            "hello world",
+            "logic preserved",
+            "item=a",
+            "item=b",
+            "item=c"
+         ],
+         "route": "pc-python3",
+         "status": "PASS"
+      },
+      {
+         "case": "call_in_if",
+         "detail": "",
+         "output": [
+            "call-in-if: pass"
+         ],
+         "route": "pc-python3",
+         "status": "PASS"
+      },
+      {
+         "case": "safe_subset_world",
+         "detail": "",
+         "output": [
+            "hello world",
+            "i=0",
+            "i=1",
+            "i=2",
+            "item=a",
+            "item=c",
+            "logic preserved",
+            "matched default"
+         ],
+         "route": "pc-python3",
+         "status": "PASS"
+      },
+      {
+         "case": "safe_subset_claude",
+         "detail": "",
+         "output": [
+            "hello Claude",
+            "i=0",
+            "i=1",
+            "i=2",
+            "item=a",
+            "item=c",
+            "logic preserved",
+            "in ok",
+            "matched Claude"
+         ],
+         "route": "pc-python3",
+         "status": "PASS"
+      },
+      {
+         "case": "literals_beta",
+         "detail": "",
+         "output": [
+            "true ok",
+            "false ok",
+            "line one",
+            "line two",
+            "say \"quoted\" and 'single'",
+            "v",
+            "member",
+            "twice=betabeta!"
+         ],
+         "route": "pc-python3",
+         "status": "PASS"
+      },
+      {
+         "case": "literals_gamma",
+         "detail": "",
+         "output": [
+            "true ok",
+            "false ok",
+            "line one",
+            "line two",
+            "say \"quoted\" and 'single'",
+            "v",
+            "not member",
+            "twice=gammagamma!"
+         ],
+         "route": "pc-python3",
+         "status": "PASS"
+      },
+      {
+         "case": "lifted_class",
+         "detail": "",
+         "output": [
+            "hits=6",
+            7
+         ],
+         "route": "pc-python3",
+         "status": "PASS"
+      },
+      {
+         "case": "lifted_lists",
+         "detail": "",
+         "output": [
+            "[0, 1, 4, 9, 16]",
+            "0..16 middle=[1, 4, 9] count=5",
+            "alpha",
+            "gamma",
+            "True",
+            "at"
+         ],
+         "route": "pc-python3",
+         "status": "PASS"
+      },
+      {
+         "case": "full_nodes",
+         "detail": "",
+         "output": [
+            "hello world",
+            "logic preserved",
+            "i=0",
+            "i=1",
+            "i=2",
+            "item=a",
+            "item=c",
+            "alpha",
+            "in ok",
+            "matched"
+         ],
+         "route": "pc-oorexx",
+         "status": "PASS"
+      },
+      {
+         "case": "hello_math",
+         "detail": "",
+         "output": [
+            "hello world",
+            "logic preserved",
+            "item=a",
+            "item=b",
+            "item=c"
+         ],
+         "route": "pc-oorexx",
+         "status": "PASS"
+      },
+      {
+         "case": "call_in_if",
+         "detail": "",
+         "output": [
+            "call-in-if: pass"
+         ],
+         "route": "pc-oorexx",
+         "status": "PASS"
+      },
+      {
+         "case": "safe_subset_world",
+         "detail": "",
+         "output": [
+            "hello world",
+            "i=0",
+            "i=1",
+            "i=2",
+            "item=a",
+            "item=c",
+            "logic preserved",
+            "matched default"
+         ],
+         "route": "pc-oorexx",
+         "status": "PASS"
+      },
+      {
+         "case": "safe_subset_claude",
+         "detail": "",
+         "output": [
+            "hello Claude",
+            "i=0",
+            "i=1",
+            "i=2",
+            "item=a",
+            "item=c",
+            "logic preserved",
+            "in ok",
+            "matched Claude"
+         ],
+         "route": "pc-oorexx",
+         "status": "PASS"
+      },
+      {
+         "case": "literals_beta",
+         "detail": "",
+         "output": [
+            "true ok",
+            "false ok",
+            "line one",
+            "line two",
+            "say \"quoted\" and 'single'",
+            "v",
+            "member",
+            "twice=betabeta!"
+         ],
+         "route": "pc-oorexx",
+         "status": "PASS"
+      },
+      {
+         "case": "literals_gamma",
+         "detail": "",
+         "output": [
+            "true ok",
+            "false ok",
+            "line one",
+            "line two",
+            "say \"quoted\" and 'single'",
+            "v",
+            "not member",
+            "twice=gammagamma!"
+         ],
+         "route": "pc-oorexx",
+         "status": "PASS"
+      },
+      {
+         "case": "lifted_class",
+         "detail": "",
+         "output": [
+            "hits=6",
+            7
+         ],
+         "route": "pc-oorexx",
+         "status": "PASS"
+      },
+      {
+         "case": "lifted_lists",
+         "detail": "",
+         "output": [
+            "[0, 1, 4, 9, 16]",
+            "0..16 middle=[1, 4, 9] count=5",
+            "alpha",
+            "gamma",
+            "True",
+            "at"
+         ],
+         "route": "pc-oorexx",
+         "status": "PASS"
+      },
+      {
+         "case": "full_nodes",
+         "detail": "",
+         "output": [
+            "hello world",
+            "logic preserved",
+            "i=0",
+            "i=1",
+            "i=2",
+            "item=a",
+            "item=c",
+            "alpha",
+            "in ok",
+            "matched"
+         ],
+         "route": "pc-classicrexx",
+         "status": "PASS"
+      },
+      {
+         "case": "hello_math",
+         "detail": "",
+         "output": [
+            "hello world",
+            "logic preserved",
+            "item=a",
+            "item=b",
+            "item=c"
+         ],
+         "route": "pc-classicrexx",
+         "status": "PASS"
+      },
+      {
+         "case": "call_in_if",
+         "detail": "",
+         "output": [
+            "call-in-if: pass"
+         ],
+         "route": "pc-classicrexx",
+         "status": "PASS"
+      },
+      {
+         "case": "safe_subset_world",
+         "detail": "",
+         "output": [
+            "hello world",
+            "i=0",
+            "i=1",
+            "i=2",
+            "item=a",
+            "item=c",
+            "logic preserved",
+            "matched default"
+         ],
+         "route": "pc-classicrexx",
+         "status": "PASS"
+      },
+      {
+         "case": "safe_subset_claude",
+         "detail": "",
+         "output": [
+            "hello Claude",
+            "i=0",
+            "i=1",
+            "i=2",
+            "item=a",
+            "item=c",
+            "logic preserved",
+            "in ok",
+            "matched Claude"
+         ],
+         "route": "pc-classicrexx",
+         "status": "PASS"
+      },
+      {
+         "case": "literals_beta",
+         "detail": "",
+         "output": [
+            "true ok",
+            "false ok",
+            "line one",
+            "line two",
+            "say \"quoted\" and 'single'",
+            "v",
+            "member",
+            "twice=betabeta!"
+         ],
+         "route": "pc-classicrexx",
+         "status": "PASS"
+      },
+      {
+         "case": "literals_gamma",
+         "detail": "",
+         "output": [
+            "true ok",
+            "false ok",
+            "line one",
+            "line two",
+            "say \"quoted\" and 'single'",
+            "v",
+            "not member",
+            "twice=gammagamma!"
+         ],
+         "route": "pc-classicrexx",
+         "status": "PASS"
+      },
+      {
+         "case": "lifted_class",
+         "detail": "(refused as required)",
+         "output": [
+            "Plan42 unresolved Regina implementation: expr:new"
+         ],
+         "route": "pc-classicrexx",
+         "status": "PASS"
+      },
+      {
+         "case": "lifted_lists",
+         "detail": "(refused as required)",
+         "output": [
+            "Plan42 unresolved Regina method: append"
+         ],
+         "route": "pc-classicrexx",
+         "status": "PASS"
+      },
+      {
+         "case": "full_nodes",
+         "detail": "got 0 lines, wanted 10; line 1 got [                                        ] wanted [hello world]",
+         "output": [],
+         "route": "pc-bash",
+         "status": "WRONG"
+      },
+      {
+         "case": "hello_math",
+         "detail": "got 0 lines, wanted 5; line 1 got [                                        ] wanted [hello world]",
+         "output": [],
+         "route": "pc-bash",
+         "status": "WRONG"
+      },
+      {
+         "case": "call_in_if",
+         "detail": "got 0 lines, wanted 1; line 1 got [                                        ] wanted [call-in-if: pass]",
+         "output": [],
+         "route": "pc-bash",
+         "status": "WRONG"
+      },
+      {
+         "case": "safe_subset_world",
+         "detail": "got 0 lines, wanted 8; line 1 got [                                        ] wanted [hello world]",
+         "output": [],
+         "route": "pc-bash",
+         "status": "WRONG"
+      },
+      {
+         "case": "safe_subset_claude",
+         "detail": "got 0 lines, wanted 9; line 1 got [                                        ] wanted [hello Claude]",
+         "output": [],
+         "route": "pc-bash",
+         "status": "WRONG"
+      },
+      {
+         "case": "literals_beta",
+         "detail": "got 0 lines, wanted 8; line 1 got [                                        ] wanted [true ok]",
+         "output": [],
+         "route": "pc-bash",
+         "status": "WRONG"
+      },
+      {
+         "case": "literals_gamma",
+         "detail": "got 0 lines, wanted 8; line 1 got [                                        ] wanted [true ok]",
+         "output": [],
+         "route": "pc-bash",
+         "status": "WRONG"
+      },
+      {
+         "case": "lifted_class",
+         "detail": "got 0 lines, wanted 2; line 1 got [                                        ] wanted [hits=6]",
+         "output": [],
+         "route": "pc-bash",
+         "status": "WRONG"
+      },
+      {
+         "case": "lifted_lists",
+         "detail": "got 0 lines, wanted 6; line 1 got [                                        ] wanted [[0, 1, 4, 9, 16]]",
+         "output": [],
+         "route": "pc-bash",
+         "status": "WRONG"
+      },
+      {
+         "case": "full_nodes",
+         "detail": "rc=139 Segmentation fault                                                                                                      ",
+         "output": [],
+         "route": "pc-c",
+         "status": "RUN_FAIL"
+      },
+      {
+         "case": "hello_math",
+         "detail": "rc=1       |                                                 realloc                                                         ",
+         "output": [],
+         "route": "pc-c",
+         "status": "RUN_FAIL"
+      },
+      {
+         "case": "call_in_if",
+         "detail": "rc=139 Segmentation fault                                                                                                      ",
+         "output": [],
+         "route": "pc-c",
+         "status": "RUN_FAIL"
+      },
+      {
+         "case": "safe_subset_world",
+         "detail": "",
+         "output": [
+            "hello world",
+            "i=0",
+            "i=1",
+            "i=2",
+            "item=a",
+            "item=c",
+            "logic preserved",
+            "matched default"
+         ],
+         "route": "pc-c",
+         "status": "PASS"
+      },
+      {
+         "case": "safe_subset_claude",
+         "detail": "",
+         "output": [
+            "hello Claude",
+            "i=0",
+            "i=1",
+            "i=2",
+            "item=a",
+            "item=c",
+            "logic preserved",
+            "in ok",
+            "matched Claude"
+         ],
+         "route": "pc-c",
+         "status": "PASS"
+      },
+      {
+         "case": "literals_beta",
+         "detail": "got 8 lines, wanted 8; line 6 got [                                        ] wanted [v]",
+         "output": [
+            "true ok",
+            "false ok",
+            "line one",
+            "line two",
+            "say \"quoted\" and 'single'",
+            "",
+            "member",
+            "twice=!"
+         ],
+         "route": "pc-c",
+         "status": "WRONG"
+      },
+      {
+         "case": "literals_gamma",
+         "detail": "got 8 lines, wanted 8; line 6 got [                                        ] wanted [v]",
+         "output": [
+            "true ok",
+            "false ok",
+            "line one",
+            "line two",
+            "say \"quoted\" and 'single'",
+            "",
+            "not member",
+            "twice=!"
+         ],
+         "route": "pc-c",
+         "status": "WRONG"
+      },
+      {
+         "case": "lifted_class",
+         "detail": "rc=1 _plan42_tmp\/conformance\/pc-c_lifted_class.c:84:5: note: each undeclared identifier is reported only once for each functi",
+         "output": [],
+         "route": "pc-c",
+         "status": "RUN_FAIL"
+      },
+      {
+         "case": "lifted_lists",
+         "detail": "rc=1 RecursionError: maximum recursion depth exceeded                                                                        ",
+         "route": "pc-c",
+         "status": "GEN_FAIL"
+      }
+   ],
+   "schema": "plan42.conformance.report\/1",
+   "when": "20261218T10:27:44"
+}
