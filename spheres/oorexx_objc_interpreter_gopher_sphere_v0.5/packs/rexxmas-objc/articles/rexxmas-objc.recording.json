@@ -1,0 +1,39 @@
+{
+ "authority": "project-artifact",
+ "id": "rexxmas-objc.recording",
+ "kind": "article",
+ "section": "interfaces",
+ "sphere": "rexxmas-objc",
+ "title": "The recording: go to any step without running, freeze it, load it",
+ "version": "0.5",
+ "summary": "e~keepJournal = .true gives r[\"recording\"], one run as changes. The way back is that of the hot journal of the KL10 and IBM 4361 emulators; the file is their cold freeze: a schema, a SHA-256, refused when it is not whole. The KL10 class itself costs about 9 KB for each step, so the steps here are single texts, and that class is kept in the tests as a witness. Running on from a step is not possible: part of where the interpreter stands is in the call stack of ooRexx, so a value changed by hand means a new run from the start. Architecture: Tom Dyer. Code: Claude (Opus 5.6). Article written by Claude (Opus 5.6), 24 December 2026.",
+ "invariants": [
+  "rec~at(n): what a run stopped before step n answers: outcome, line, state, objects, ledger, output, log, notes. Nothing is run.",
+  "rec~steps, rec~lineAt(n), rec~events, rec~event(i), rec~eventsBefore(n), rec~final, rec~madeFrom.",
+  "rec~freeze([directory of remarks]) answers text, the same wherever one has been in the recording. .OcRecording~load(text) answers the same recording. Schema OBJC_RECORDING/2 (from v0.5; /1 is refused). sha256sum must be there.",
+  "rec~confirm(.OcEngine~new): .true when the source run again gives the same text to the byte. Faults and dummies are in the recording; refused only for a hook or a dummy made of a Rexx object.",
+  "The SHA-256 shows that a file is whole, not who made it. The file holds the source.",
+  "Cost: about 2,000 steps a second to record, about 4 MB of memory for each 1,000 steps. One step back: under a millisecond. Longest jump in 21,014 steps: 0.2 seconds.",
+  ".OcSession records 2,000 steps at first (horizon) and doubles that when asked to go further. Call forget after changing what setUp prepares.",
+  "rec~text and .OcRecording~read(text): the same without the SHA-256, for a place where another does the hashing. .OcWriter writes that text while the program runs."
+ ],
+ "provenance": [
+  {
+   "artifact": "packages/oorexx_objc_interpreter_v0.5/OcRecord.cls",
+   "sha256": "e1b11793fec5b26884c2d5cdd3e3807ac05902b843dd7cc70b8aa637693ad615"
+  },
+  {
+   "artifact": "packages/oorexx_objc_interpreter_v0.5/OcDebug.cls",
+   "sha256": "72d44a56092cacd086693462ad6e3c8d1e0898e19ab9c72e96dbbc44a2e85297"
+  },
+  {
+   "artifact": "packages/oorexx_objc_interpreter_v0.5/tests/journal.rex",
+   "sha256": "a54c583548d5b95f424bf4d02d292e1fb4d3403f22fc78c79dc4ed6365017124"
+  }
+ ],
+ "related": [
+  "rexxmas-objc.records",
+  "rexxmas-objc.tools",
+  "rexxmas-objc.umi"
+ ]
+}

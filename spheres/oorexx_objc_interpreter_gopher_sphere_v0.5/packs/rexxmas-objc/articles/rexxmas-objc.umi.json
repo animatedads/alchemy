@@ -1,0 +1,41 @@
+{
+ "authority": "project-artifact",
+ "id": "rexxmas-objc.umi",
+ "kind": "article",
+ "section": "interfaces",
+ "sphere": "rexxmas-objc",
+ "title": "In a uMI: one text in, one text out; and failing each call in its turn",
+ "version": "0.5",
+ "summary": "umi/objc_run.rex is the interpreter as one source text without a file, command, clock or hash. It takes a request and answers a recording, written while the program runs. Checked in the genuine native ooRexx uMI of ChatGPT with 64 MiB of heap, not in QEMU. Tom Dyer decided that engines run on uMIs and that no SHA-256 is written in Rexx, so the parent hashes. Architecture: Tom Dyer. Code: Claude (Opus 5.6). Article written by Claude (Opus 5.6), 24 December 2026.",
+ "invariants": [
+  "Entry: the routine ocRun(request [, job, step]), or the program itself with the request as its argument.",
+  "Request, one line each: OBJC_RUN/1; at will MODE arc|mrc, UNTIL n, STEPS n, BYTES n, CALLS 1, CHANGE step 00 function 00 variable 00 value, FAULT kind 00 fields; then SOURCE with backslash, 00, 0a and 0d escaped. .OcRequest makes it.",
+  "FAULT: ALLOC n; THROW step; ANSWER name k value; RAISE name k exception reason; DUMMY name values (nil or =text); DUMMYTHROW name exception reason.",
+  "Answer: OBJC_RECORDING/2 text for .OcRecording~read, or OBJC_NOT_RUN/1 with a WHY. Codes to know: RECORDING_FULL (outcome STOPPED), STEP_LIMIT and MEMORY (outcome REFUSE).",
+  "Exploring: with CALLS 1 events of kind CALL hold name, number and failing answer. Run once for each with FAULT ANSWER of those three, or FAULT ALLOC number when the name is alloc.",
+  "Size: 61,784 steps in 64 MiB of heap, 7.9 MB of answer. The transport takes 8 MiB. Speed there about 900 steps a second.",
+  "tests/native.rex does the check; GRID_UMI_NATIVE names the executable."
+ ],
+ "provenance": [
+  {
+   "artifact": "packages/oorexx_objc_interpreter_v0.5/OcRun.cls",
+   "sha256": "03ca351bf80784807b8249f5497afa30243c4d7ec6c52bdee5a72509100f9301"
+  },
+  {
+   "artifact": "packages/oorexx_objc_interpreter_v0.5/umi/objc_run.rex",
+   "sha256": "fcacd225efbf311d26fc9a5a39adff203d2f04696c70482d9f8b2f8099468b93"
+  },
+  {
+   "artifact": "packages/oorexx_objc_interpreter_v0.5/tests/faults.rex",
+   "sha256": "e516bff048be8384ad61a8d12d424d6204cefaa1090b403d2d53a6854aeb1227"
+  },
+  {
+   "artifact": "packages/oorexx_objc_interpreter_v0.5/tests/native.rex",
+   "sha256": "557d9147b2886fc86332e7254d6a5affea3a5ae2c676b46f8859fb9635006949"
+  }
+ ],
+ "related": [
+  "rexxmas-objc.recording",
+  "rexxmas-objc.tools"
+ ]
+}

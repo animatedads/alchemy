@@ -1,0 +1,44 @@
+{
+ "authority": "project-artifact",
+ "id": "rexxmas-objc.tools",
+ "kind": "article",
+ "section": "start",
+ "sphere": "rexxmas-objc",
+ "title": "Testing a program: stepping, history, dummies, faults",
+ "version": "0.5",
+ "summary": "A run is the same every time, so one run is written down as changes, and stepping back undoes them without running anything. A program under test can be given canned answers, a failing alloc or an exception out of nowhere, and every write can be asked about afterwards. The hook is told before each statement, message and write, and can stop the run. Architecture: Tom Dyer. Code: Claude (Opus 5.6). Article written by Claude (Opus 5.6), 24 December 2026.",
+ "invariants": [
+  "rexx bin/debug.rex FILE: s, b, g N, l N, e, v, w NAME, o, h N, p, n, q.",
+  "e~dummy(name, value ..) and e~dummyThrows(name, exception, reason): name is a C function or \"-[Class sel]\" or \"+[Class sel]\".",
+  "e~failAlloc = n; e~throwAt = n; e~stopAt = n gives outcome STOPPED and state.",
+  "e~keepLedger = .true: r[\"ledger\"] holds id, step, line, where, old, new of every write.",
+  "e~hook = object with before(kind, line, what); .false answered refuses with STOPPED.",
+  "A LEAK in a program that counts for itself names the lines where it was kept and let go.",
+  "e~failCall(name, k, value), e~raiseCall(name, k, exception, reason): the k-th call of that name alone. e~keepCalls lists what may fail."
+ ],
+ "provenance": [
+  {
+   "artifact": "packages/oorexx_objc_interpreter_v0.5/OcDebug.cls",
+   "sha256": "72d44a56092cacd086693462ad6e3c8d1e0898e19ab9c72e96dbbc44a2e85297"
+  },
+  {
+   "artifact": "packages/oorexx_objc_interpreter_v0.5/bin/debug.rex",
+   "sha256": "089ef7922b2fe83beeaa354da8497b874f0789ad836adb54c523640992868ae1"
+  },
+  {
+   "artifact": "packages/oorexx_objc_interpreter_v0.5/tests/tools.rex",
+   "sha256": "906b3e5143493339221fd061c7d8e4e1b5c668e67eefce5b350ec5addc2b0ed6"
+  },
+  {
+   "artifact": "packages/oorexx_objc_interpreter_v0.5/OcEngine.cls",
+   "sha256": "4fb91530d99fc77b62c9642d8f6e490d2861c1fb258a6f45e98553522a667cbb"
+  }
+ ],
+ "related": [
+  "rexxmas-objc.start",
+  "rexxmas-objc.inside",
+  "rexxmas-objc.records",
+  "rexxmas-objc.recording",
+  "rexxmas-objc.umi"
+ ]
+}

@@ -1,0 +1,43 @@
+{
+ "authority": "project-artifact",
+ "id": "rexxmas-objc.records",
+ "kind": "article",
+ "section": "interfaces",
+ "sphere": "rexxmas-objc",
+ "title": "The records: state, objects, ledger, trace, events, and changes by hand",
+ "version": "0.5",
+ "summary": "What a layer above the interpreter reads, such as Cornerman Bench. Every record is an array with its items in a fixed order. With keepTrace one run writes all of them; stopping before a step gives the same state as the trace has for it. Architecture: Tom Dyer. Code: Claude (Opus 5.6). Article written by Claude (Opus 5.6), 24 December 2026.",
+ "invariants": [
+  "r[\"state\"]: for each running function, the innermost first: name, variables, line it stands at. A variable: name, value as text, .true if it has a value, type in words.",
+  "r[\"objects\"]: id, class, line made, retain count, ivars (as variables), what it keeps (id, by what), short text.",
+  "r[\"ledger\"]: id, step, line, where, old, new, PROGRAM or OUTSIDE.",
+  "r[\"trace\"]: step, line, state before the step, number of events before it. r[\"events\"]: id, step, line, kind, where, old, new, PROGRAM or OUTSIDE. Kinds: READ WRITE ALLOC RETAIN RELEASE FREE FOREVER.",
+  "No value yet: the third item is .false and the text is \"never given a value\"; the first write has the old value \"nothing\".",
+  "e~change(step, function, variable, text) before run, or .OcSession~change(function, variable, text). Refusals: CHANGE_NOT_LIVE, CHANGE_DOES_NOT_FIT. A change at step n comes before a stop at step n.",
+  "traceLimit is 20,000 steps; the run goes on after it.",
+  "From v0.4 .OcSession~record answers \"recording\" in place of \"trace\"; keepTrace of the engine is unchanged. Any step: rec~at(n)."
+ ],
+ "provenance": [
+  {
+   "artifact": "packages/oorexx_objc_interpreter_v0.5/OcEngine.cls",
+   "sha256": "4fb91530d99fc77b62c9642d8f6e490d2861c1fb258a6f45e98553522a667cbb"
+  },
+  {
+   "artifact": "packages/oorexx_objc_interpreter_v0.5/OcDebug.cls",
+   "sha256": "72d44a56092cacd086693462ad6e3c8d1e0898e19ab9c72e96dbbc44a2e85297"
+  },
+  {
+   "artifact": "packages/oorexx_objc_interpreter_v0.5/tests/replay.rex",
+   "sha256": "b43b561740678ad2f9ce9ac829b00b5db90909420a39c1e8fc0bccb2d6a1ec8c"
+  },
+  {
+   "artifact": "packages/oorexx_objc_interpreter_v0.5/tests/replay/bench.m",
+   "sha256": "35ee4c6fe3b9a6ba63190928385bcbe7247078b7c8650d0611e05379a3e89fe1"
+  }
+ ],
+ "related": [
+  "rexxmas-objc.tools",
+  "rexxmas-objc.start",
+  "rexxmas-objc.recording"
+ ]
+}
