@@ -1,0 +1,42 @@
+{
+ "kind": "article",
+ "id": "asm.memories",
+ "sphere": "oorexx-asm-machine",
+ "version": "0.1-dev4",
+ "title": "A chip with several memories",
+ "section": "architecture",
+ "summary": "A chip names its memories in spaces(), the one with the program first. The machine gets one memory module for each and hands them out by name. On the 8051 the same number means another byte in CODE, IRAM, SFR and XDATA, and reaching into the wrong one is refused by name.",
+ "authority": "built and tested offline (architecture Tom Dyer; code and writing Claude (Opus 5.6), 2026-12-24)",
+ "invariants": [
+  "machine~memory is the memory with the program; machine~memoryNamed(name) is any of them",
+  "Labels, lines and segments carry the name of their memory; it is empty on a chip with one",
+  "Every address shown to a person comes from memory~where(address), which adds the memory's name",
+  "A register that lives in a memory says so in placeOf(name)"
+ ],
+ "procedure": [
+  "machine=.AsmMachine~new(cpu,.AsmMachines~newMemories(cpu,'paged'),.AsmMachines~newEnvironment(cpu))",
+  "In the debugger: m XDATA LINE 16, why COUNT, watch SBUF",
+  "rexx asm.rex trace examples/hello.a51"
+ ],
+ "provenance": [
+  {
+   "artifact": "packages/oorexx_asm_machine_v0.1-dev4/src/AsmMachineCore.cls",
+   "sha256": "292eb42cc8bef0ebb806ca657261fc2e5d580977bfbaa52ea0c3aea6d2c11e46",
+   "claim": "AsmMachine, memoryNamed, where, elsewhere"
+  },
+  {
+   "artifact": "packages/oorexx_asm_machine_v0.1-dev4/src/Mcs51.cls",
+   "sha256": "b631bdabbea675eae2af17622a923153079d0cb4fda77fb4606252cc4e0ed629",
+   "claim": "the 8051: four memories, assembler, board"
+  },
+  {
+   "artifact": "packages/oorexx_asm_machine_v0.1-dev4/examples/hello.a51",
+   "sha256": "2e43aee966e169aa3955403440b909eb497996244e346f161e3e017c1d383e04",
+   "claim": "one program that uses all four"
+  }
+ ],
+ "qualification_boundaries": {
+  "status": "375 suite checks pass; 0 unexplained differences from hardware, QEMU, SingleStepTests or uCsim on eight chips; 48 of 48 compiled C runs agree",
+  "field": "ooRexx 5.3.0 from the GitHub mirror; dev1 to dev3 also in Autobuild; not run on r13196"
+ }
+}
