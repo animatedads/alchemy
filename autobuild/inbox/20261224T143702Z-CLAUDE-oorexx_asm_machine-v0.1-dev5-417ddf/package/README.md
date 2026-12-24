@@ -1,0 +1,232 @@
+# oorexx_asm_machine v0.1-dev5
+
+Assembly language, interpreted in ooRexx, for eight chips. Write some assembly, or bring a compiler's machine
+code, have it checked for the chip it is meant for, run it, and step forward and back.
+
+- Architecture: Tom Dyer
+- Code and tests: Claude (Opus 5.6)
+- This file: Claude (Opus 5.6), 24 December 2026
+- Rasen Falcon lane: `rexxmas-asm`, sister of `rexxmas-c-cpp` and `rexxmas-objc`
+
+| Chip | `--chip` | Syntax | Surroundings |
+|---|---|---|---|
+| Intel 64 / AMD64, integer, SSE and SSE2 | `x86-64` | NASM | Linux system calls |
+| Motorola MC68000, complete | `m68000` | Motorola, EASy68K | TRAP #15 tasks |
+| RISC-V RV32IMAC | `riscv32` | GNU | Linux system calls |
+| WCH CH32V003 (RISC-V RV32EC) | `ch32v003` | GNU | 16 KB flash, 2 KB RAM, USART1 |
+| ARM7TDMI (ARMv4T), ARM and Thumb | `armv4t` | GNU | Linux system calls |
+| MOS 6502, with cycles | `mos6502` | common 6502 | C64 CHROUT and CHRIN |
+| Zilog Z80, with T states | `z80` | Zilog | CP/M BDOS 0, 1, 2, 9 |
+| Intel 8051, 256 bytes of RAM, with machine cycles | `mcs51` | Intel ASM51 | serial port, plain ports |
+
+## Use
+
+    rexx asm.rex run examples/strings.asm
+    rexx asm.rex run examples/hello.arm
+    rexx asm.rex run examples/hello.a51
+    rexx asm.rex debug examples/faulty.asm
+    rexx asm.rex isa z80 DAA
+    rexx asm.rex run a.out                                   a linked ELF file
+    rexx asm.rex run a.out --entry fib --set edi=10          one function of it
+    rexx asm.rex freeze a.out --steps 900 --to a.state       and later: rexx asm.rex debug a.state
+    rexx asm.rex help
+
+Other commands: `check` `list` `trace` `witness`. In the debugger `s` steps, `b` steps back, `c` and `rc` run
+forward and backward to a breakpoint or a watch, and `why X` names the instruction that last set a register,
+a flag or a label.
+
+`tests/witness/run_bytes.rex` runs raw machine code. RISC-V, ARM and Thumb also take the text that `gcc -S` writes,
+as long as it needs no library.
+
+## Linked programs
+
+`AsmElf.cls` reads statically linked ELF files for `x86-64`, `m68000`, `riscv32`, `ch32v003` and `armv4t`: segments with
+their permissions, zeroed memory behind them, the entry, functions and data by name.
+
+    program=.AsmElf~read(bytes)            -- or .AsmElf~read(bytes,"fib") for one function
+    cpu=.AsmMachines~newCpu(program~chip)
+    machine=.AsmMachines~machineFor(cpu,program)
+
+The file may come from a stranger. Every offset, size and count is checked before use, at most 64 MB of file and 16 MB of
+memory are taken, and nothing in it is run while reading. Refused by name: other chips, object files, dynamic linking,
+thread-local storage (unless one function is started), damaged headers. A stripped file runs without names.
+
+## Freezing a machine
+
+`AsmState.cls` writes a machine as text, `ASM_MACHINE_STATE/1`, and makes a fresh machine from it. It follows KL10_STATE/1
+and IBM4361_STATE/2 of this estate: a versioned contract with a SHA-256 digest, not an object dump.
+
+    state=.AsmState~new
+    state~freeze(machine)~save(path)
+    other=state~load(path)
+    twin=state~twin(machine)               -- a second future from the same moment
+
+- Whatever could change how the program goes on is in it. A module or value without a codec makes `freeze` refuse.
+- The tape, notes and earlier refusals are history and stay out. The same state gives the same bytes, however it was reached.
+- A thawed machine keeps its step number and cannot go back further than the freeze.
+- An own environment answers `stateSchema`, `frozenOptions` and `restoreOptions`, and is passed to `load` or `thaw`.
+- The digest shows damage. It does not show who wrote the file.
+
+## In a µMI
+
+A run can be a pure function: text in, text out. The MI assembles, reads ELF files and keeps the recordings. The µMI holds one
+program at a time and only runs it. If it hangs or breaks, the same request goes to a fresh one and gives the same answer.
+
+    engine=.AsmEngine~text("z80")                          -- one source text, for UmiHost~load; or rexx engine.rex z80 FILE
+    request=.AsmRecording~request(machine,20000,faults)    -- faults: array of (step, kind, name, value)
+    answer                                                 -- UmiHost~run(sha,"asmRun",job,step,attempt,request,deadline)
+    r=.AsmRecording~new(request,answer)
+    r~machine~goTo(120)                                    -- also back, forward, tapeAt, lastChange, registers, memories
+    r~outcome; r~steps; r~value; r~refusal
+
+- `r~machine` is an `AsmMachine` with the whole tape. It shows and never runs: `step` and `poke` are refused (RECORDED_ONLY).
+- Fault kinds are `register`, `flip_bit` and `memory` (an address, or `XDATA:0x10`). Each is a step of its own.
+- The answer is taken as hostile. Every line is checked, and a wrong one is refused as BAD_RECORD.
+- An engine carries one chip and no assembler, ELF reader or comments: 69 KB (6502) to 136 KB (x86-64) of source.
+- `AsmRun.cls` describes both texts line by line.
+
+Tried with rexxos_grid_emulator v0.1-dev65 (`tests/witness/umi_engines.rex`), one example program on each chip, two on x86-64.
+Every state of every recording was compared with a direct run, in both directions:
+
+| Guest | Result |
+|---|---|
+| native ooRexx µMI without QEMU, 64 MiB heap | all eight chips, 0 states differ, 0.1 to 0.6 s |
+| QEMU, µMI BIOS 4, no KVM, 16 MiB heap as published | 6502 runs, 0 states differ. RISC-V and larger: resources exhausted |
+| the same with a heap of 32 or 64 MiB in 256 MiB | all eight chips, 0 states differ, 2 to 12 s with boot |
+
+The larger heaps were made for the test in a scratch copy of the guest and are not published. The heap's size and place are
+compiled into the guest, so QEMU's `-m` alone does not change it. Two linked C programs of 6,588 and 6,128 steps gave the same
+end: 3 to 5 s on the native guest, 64 to 81 s under QEMU without KVM. KVM has not been tried.
+
+## Refusals
+
+`machine~fault` is the refusal the machine stands at. `machine~lastRefusal` is the latest one, with its step and address, and
+stays readable after `back` and `goTo`. In the debugger: `refusal`.
+
+## The modules
+
+CPU, memory and environment are separate. Any chip runs on any memory (`PagedMemory`, `SparseMemory`, `CacheMemory`).
+`AsmMachineCore.cls` contains no chip name.
+
+    cpu=.AsmMachines~newCpu("riscv32")
+    machine=.AsmMachine~new(cpu,.SparseMemory~new,.AsmMachines~newEnvironment(cpu))
+
+A chip can have several memories. It names them, and the machine gets one memory module for each:
+
+    cpu=.AsmMachines~newCpu("mcs51")              -- cpu~spaces is CODE, IRAM, SFR, XDATA
+    machine=.AsmMachine~new(cpu,.AsmMachines~newMemories(cpu,"paged"),.AsmMachines~newEnvironment(cpu))
+    machine~memoryNamed("XDATA")
+
+A chip with one memory is built as before; `machine~memory` is always the one that holds the program.
+
+Each chip has a published instruction set in `isa`, in the manufacturer's notation. The assembler encodes from that
+file, the CPU decodes from it, and the tests hold each instruction to its published flag effects.
+
+## What is checked
+
+By the assembler, with the line: unknown instructions, operands the chip does not have, sizes, constants and branches
+out of range, instructions of another model (`STZ is 65C02`, `MOVW is ARMv7`), other dialects, overlapping code.
+
+While running, before the instruction takes effect: values never set, undefined flags and results, unmapped or
+read-only memory, misaligned access, writes to code, running into data, division by zero, returns to a wrong address,
+an overwritten link register, a jump to itself. A refused instruction changes nothing.
+
+On a chip with several memories, reaching into the wrong one. The assembler refuses what it can see
+(`buf is in XDATA ... Use MOV DPTR,#buf and MOVX`), the machine refuses the rest while running (`reads 1 byte(s) at XDATA 0x5,
+where there is no memory. CODE has T at this address: MOVC reads program memory`). Every address in a trace, a refusal
+or the debugger comes with its memory, and `why X` gives the instruction that last wrote it.
+
+On the two microcontrollers also what the real chip does silently: a stack that grows into the variables, a program or
+variables that do not fit, a register bank under the stack, a device register that is not modelled.
+
+On x86-64, bits without a value travel through arithmetic and are refused where they decide something: a condition, an
+address, a divisor, output. The refusal says where the missing value began. This holds for the XMM registers too. The other chips refuse at the arithmetic.
+
+Floating point is calculated from whole numbers, exact to the last bit, with the rounding modes, flush and denormal switches and
+the flags of MXCSR. An exception that the program has unmasked is refused by name. A misaligned address is refused where the
+processor would fault.
+
+`--selfmod` allows a program to change its own code. `--no-abi` turns off the watch on returns and preserved registers.
+
+## Qualification
+
+Run on ooRexx 5.3.0 built from the GitHub mirror, 24 December 2026. dev1 to dev4 also passed in Autobuild.
+Not run on r13196.
+
+Random operands for every published form, seed 2412. Each instruction was also taken back and the state compared.
+
+| Chip | Instructions | Witness | Differences |
+|---|---|---|---|
+| x86-64, all forms | 22,230 | this host's Intel Xeon, single-stepped | 0 |
+| SSE and SSE2 alone | 21,840 | the same Xeon, all XMM registers and MXCSR | 0 |
+| MC68000 | 12,840 | QEMU | 0, see below |
+| RISC-V, with compressed | 8,300 | QEMU | 0 |
+| CH32V003, the core | 6,400 | QEMU | 0 |
+| ARM | 5,780 | QEMU | 0 |
+| Thumb | 10,030 | QEMU | 0 |
+| 6502 | 4,530 | SingleStepTests, all 151 opcodes, with cycles | 0 |
+| Z80 | 19,742 | SingleStepTests, 689 opcodes, with T states | 0 |
+| 8051 | 22,000 | uCsim, registers, all of IRAM, SFRs, XDATA, cycles | 0, see below |
+
+The x86-64, SSE, MC68000 and Z80 rows were run on dev4, and smaller samples of the others; the classes of
+those changed in nothing but freezing. dev5 changed no chip. The counts include instructions that were refused here and so not compared: 1,600 of the
+RISC-V cases (misaligned or unmapped addresses), 306 of the MC68000, 510 of SSE (misaligned: the processor faults too), at most 421 of the others.
+
+All 49,152 possible 16-bit RISC-V codes were decoded. Compared with GNU objdump, every code published here has the same
+meaning there, and each assembles back to itself. The rest is floating point, RV64, reserved, a hint that does nothing, or on the
+CH32V003 a register above X15; these are refused.
+
+Compiled C, the emulator's answer against this processor's (`tests/witness/compiled.sh`): gcc at -O0 -O1 -O2 -O3 -Os for
+x86-64, RISC-V with and without compressed instructions, CH32V003, ARM and Thumb, cc65 at three settings, SDCC at two for
+the Z80 and three for the 8051. 48 of 48 are the
+same. For x86-64 that is integer code without SSE, the same program with SSE allowed, and floating point and vector code
+(`compiledfp.c`). The CH32V003 runs compare the core and compiler, not its devices.
+
+Linked programs (`tests/witness/elf.sh`): x86-64, RISC-V, ARM and Thumb at -O0 -O2 -Os give the output and exit code of the
+native program. Each was frozen eight times on the way: the thawed machine freezes to the same bytes and ends in the same
+state. 8,000 damaged ELF files: each was read or refused by name, none broke the reader.
+
+Harnesses of other chats, run here on dev4 unchanged except for the version name. gcc got -U_FORTIFY_SOURCE, which Ubuntu turns on:
+
+- ChatGPT's compiler witness: 765 of 765 images agree, among them the one that dev2 refused for SSE.
+- ChatGPT's API witness 60 of 60 and I/O witness 158 of 158, and the same again with SSE allowed in the compiler.
+- oorexx_rexxmas_witness v0.2 by the rexxmas-objc chat, new programs TYPED 261 to 275: 150 of 150 agree.
+
+By others, on x86-64, earlier versions:
+
+- ChatGPT's compiler witness on dev1: 765 ELF images, 761 agree, 4 refused, 0 wrong. Three of the four were gaps here,
+  closed in dev2. The fourth uses SSE.
+- oorexx_rexxmas_witness by the rexxmas-objc chat (Claude, Opus 5.6) on dev1: 1,000 runs, 943 agree, 57 refused without
+  need, 0 wrong. Its 60 mixed-type programs run again on dev2, here, with that harness unchanged: 570 of 570 agree.
+
+The assemblers were compared as text with GNU as, NASM (also 21,840 SSE lines), ca65, z80asm and SDCC's sdas8051 (2,664 lines, all the same). Every difference is an equivalent encoding.
+
+Bits without a value: 13,600 x86-64 instructions run twice with different junk in those bits. No bit, byte or flag that
+was claimed to be known differed. The same for SSE on dev4: 18,200 instructions, none differed. That test found one real fault
+before release: values moved from XMM to general registers lost their marks.
+
+About the witnesses:
+
+- QEMU gets shifts of an MC68000 memory word wrong. Those cases are counted apart, and V is not compared for ASL there.
+- For the Z80, bits 5 and 3 of F and the internal WZ and Q are not compared. The manual gives them no meaning.
+- uCsim lets a program write the P bit of PSW. The manual ties P to the accumulator. Those cases are counted apart (105).
+- No witness checks the devices: the serial ports of the CH32V003 and the 8051 follow the manuals and were tested by example.
+- Undocumented 6502 and Z80 opcodes are refused, and so are HALT and the eight Z80 block port instructions.
+- ARM and Thumb cases that the manual leaves undefined are refused here and not compared.
+
+What the witnesses found: 64-bit forms decoded as 32-bit, N after DIVU, RRX taken for a plain move, and the high bit of a
+Thumb register lost. The assembler and the decoder agreed with each other on the last one, so only compiled C showed it.
+
+    ./run_tests.sh             suites and short random runs, under a minute
+    ./run_tests.sh witness     also the witnesses that are installed: gcc and cross compilers, UNICORN, VECTORS
+
+## Not in it
+
+x87, MMX, SSE3 and later, AVX, the approximations RCPSS and RSQRTSS (they differ between processors), thread-local storage,
+source lines from DWARF, privileged state and interrupts, timers, RISC-V CSRs, WCH's own XW
+instructions, the 65C02, a linker, macros. The 6502 and Z80 count cycles but do not model each bus cycle.
+
+## Another chip
+
+One `.isa` file, one subclass of `AsmCpu` or `AsmPlainCpu`, one of `AsmPlainAssembler`, and its lines in
+`AsmMachines.cls`. The RISC-V chip is about 500 lines with its assembler.
