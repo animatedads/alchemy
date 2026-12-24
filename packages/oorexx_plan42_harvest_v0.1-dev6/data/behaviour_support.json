@@ -1,0 +1,17 @@
+{
+ "schema": "plan42.harvest.behaviour_support/1",
+ "credits": "Architecture: Tom Dyer. Written by: Claude (Opus 5.5), plan42-harvest chat, 24 Dec 2026.",
+ "note": [
+  "What a target's own tests need beyond the harvested scope, for p42h_behaviour.rex.",
+  "checkout: paths added to the copies' sparse checkout (test data); the harvest's checkout is not changed and these paths are never harvested.",
+  "pytest_args: added to every run of the target's tests. The tool runs pytest with -o addopts= (a target's addopts can name plugins this environment does not have), so a filter a target needs from its addopts is repeated here.",
+  "skip: the target's tests cannot run against its harvested scope, with the reason."
+ ],
+ "targets": {
+  "click": {"pytest_args": ["-m", "not stress"], "why": "its addopts deselect the stress tests"},
+  "csvkit": {"checkout": ["examples"], "why": "the tests read example files from examples/"},
+  "structlog": {"pytest_args": ["--import-mode=importlib"], "why": "from its addopts"},
+  "pytest": {"skip": "the scope is part of _pytest only; putting it on the path would shadow the pytest that runs the tests"},
+  "frictionless-py": {"skip": "the scope is three subpackages without the package's __init__.py; nothing in it can be imported"}
+ }
+}
