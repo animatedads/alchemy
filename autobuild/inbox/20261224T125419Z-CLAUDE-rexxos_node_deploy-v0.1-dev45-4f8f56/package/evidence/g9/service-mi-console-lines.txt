@@ -1,0 +1,21 @@
+Console lines of the service MI in the booted test, shares over virtiofs (boot-service-virtiofs.log). 22 Dec 2026.
+== boot 2: check, start, listener.stop
+RexxOS GRID MI: SERVICE SHARE state at /var/lib/cornerman rw transport=virtiofs
+RexxOS GRID MI: SERVICE SHARE secrets at /etc/cornerman/secrets ro transport=virtiofs
+RexxOS GRID MI: SERVICE ADDRESS eth1 ip=10.209.1.2 netmask=255.255.255.252 gateway=10.209.1.1
+RexxOS GRID MI: SERVICE cornerman CHECK program=/usr/local/bin/rexx pid=28 (the service starts when it exits 0)
+19:48:24.663 INFO  CMSELFTEST~LOGLINE: selftest OK
+RexxOS GRID MI: SERVICE cornerman CHECK PASS program=/usr/local/bin/rexx
+RexxOS GRID MI: SERVICE cornerman STARTED program=/usr/local/bin/rexx pid=35
+listen ACCEPTING port 443
+listen STOPPED
+RexxOS GRID MI: SERVICE cornerman EXIT program=/usr/local/bin/rexx status=0
+RexxOS GRID MI: SERVICE cornerman STOPPED program=/usr/local/bin/rexx status=0; not started again
+== boot without access.key in the secrets share
+RexxOS GRID MI: SERVICE SHARE state at /var/lib/cornerman rw transport=virtiofs
+RexxOS GRID MI: SERVICE SHARE secrets at /etc/cornerman/secrets ro transport=virtiofs
+RexxOS GRID MI: SERVICE ADDRESS eth1 ip=10.209.1.2 netmask=255.255.255.252 gateway=10.209.1.1
+RexxOS GRID MI: SERVICE cornerman CHECK program=/usr/local/bin/rexx pid=28 (the service starts when it exits 0)
+19:51:33.899 INFO  CMSELFTEST~LOGLINE: selftest FAIL secret access.key missing
+19:51:36.266 INFO  CMSELFTEST~LOGLINE: selftest FAILED 1
+RexxOS GRID MI: SERVICE cornerman NOT STARTED: check program=/usr/local/bin/rexx status=1
