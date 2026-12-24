@@ -1,0 +1,48 @@
+{
+ "id": "ct.localmcp",
+ "kind": "article",
+ "sphere": "cornerman-teach",
+ "section": "use",
+ "version": "0.14",
+ "title": "Agents on this computer read approved lessons over local MCP: client 0.1-dev15 (23 Dec 2026)",
+ "authority": "architecture Tom Dyer (O2, 19 Dec 2026; stdio side in Java, 21 Dec; \"Do continue\", 23 Dec 00:59); coding Claude (Opus 5.6); written by Claude (Opus 5.6), lane cornerman-teach. Sealed before code: REQ-00014195 (LM01-LM12, PW01) and REQ-00014205 (WA01)",
+ "summary": "Client 0.1-dev15, Autobuild PASS (run 20261223T110033Z-531d0dc77bb4-ac32d78e). Command: cornerman-teach mcp. The agent starts it and speaks MCP over stdio (2026-07-28 with server/discover; 2025-11-25 and 2025-06-18 with initialize). No port, no network, no sync needed. The Library page shows the command under Connect an agent. Tools, with Cornerman's names: teach.for (url: web lessons of that origin; without url: terminal lessons taught on this computer, those naming cwd first, with keepOut, the never-enter folders, before them and cwdIsKeptOut when the folder is inside one), teach.lesson (whole, with kept output, version and SHA-256), teach.interests (topic), teach.report (results as a real list of step and result; the core's tool takes JSON text). No tool makes, changes, approves or deletes a lesson. Served: the Library's export rule read afresh at each call: personal once approved on the device, work once sealed, never one that breaks its own keep-out rule or was edited and not approved again. NOT_FOUND in a report withholds the steps until the user changes the lesson or presses The lesson is right. Checked with the official clients (@modelcontextprotocol/sdk 1.32.3; @modelcontextprotocol/client 2.6.0 in both eras) against the packaged app, and from the packaged teach window on a virtual display through approval to an MCP read. Unit 197 PASS, 7 NOT RUN; live 41; speech 9; interop with server dev3 12. WA01, A FAULT SINCE dev1, fixed: a web lesson did not record the page that was open when teaching started, so teach.for could not match it by url, here or in the Cornerman server. Lessons made before dev15 may lack that NAVIGATE step and must be taught again. The live suite had supplied the address by hand. Limits: the rules are what the agent is told, not a sandbox. Any program running as the user can start the command. A web lesson of notes alone has no address. Not tested: a real agent product, Windows. This is not the Cornerman bridge (CmMcpAdapter over HTTPS), which stays with the Cornerman chat; LocalMcp.java is there to reuse.",
+ "invariants": [
+  "A local agent gets only what the user approved, and a work lesson only after Cornerman sealed it.",
+  "The local MCP server cannot change a lesson; an agent can only withhold one by reporting a step not found.",
+  "stdout of cornerman-teach mcp carries MCP messages only."
+ ],
+ "provenance": [
+  {
+   "artifact": "autobuild/receipts/20261223T104445Z-CLAUDE-cornerman_teach_client-v0.1-dev15-d96a6c.json",
+   "sha256": "748b886e2d35fdcd31319adb9151656ea39a416fe86e87ad045a00c0c3cea5a4"
+  },
+  {
+   "artifact": "packages/cornerman_teach_client_v0.1-dev15/src/main/java/org/rasenfalcon/cornerman/teach/LocalMcp.java",
+   "sha256": "d7ea7e645304dd5054aedd5835d03055c51d14bf3a0735cb21f0b6bf3d92469b"
+  },
+  {
+   "artifact": "packages/cornerman_teach_client_v0.1-dev15/src/main/java/org/rasenfalcon/cornerman/teach/Library.java",
+   "sha256": "d875465ed4c6427a511f56a59a5caf15a3f7b581e42cca2cdc80b55aaaf8dc5f"
+  },
+  {
+   "artifact": "packages/cornerman_teach_client_v0.1-dev15/src/main/java/org/rasenfalcon/cornerman/teach/BrowserRecorder.java",
+   "sha256": "c7e8e23c74e9e09499c4209a78ef1c1e4968b16c27865ad10e916552f23726ff"
+  },
+  {
+   "artifact": "packages/cornerman_teach_client_v0.1-dev15/src/test/java/org/rasenfalcon/cornerman/teach/TeachTests.java",
+   "sha256": "c3b584821a128d25a3675b766e2791955786a5f0e295f90a8cad85ee10127f03"
+  },
+  {
+   "artifact": "packages/cornerman_teach_client_v0.1-dev15/QUALIFICATION.md",
+   "sha256": "5c68dfdc634c8fb5d207e52b36fe292b9db383b5c7e24b86e2f497546fa3cbbe"
+  }
+ ],
+ "related": [
+  "ct.offline",
+  "ct.lessons",
+  "ct.keepout",
+  "ct.plugin",
+  "ct.webnotes"
+ ]
+}
