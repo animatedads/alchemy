@@ -1,0 +1,11 @@
+PASS baseline stop
+PASS baseline result 15
+PASS found second allocation transaction by tape
+PASS rewound to before second allocation
+PASS first allocation remains live
+PASS second allocation removed
+PASS new execution stopped
+PASS new result -2
+PASS new path released first allocation
+PASS new failure journaled
+10 assertions, branch boundary 17 new steps 33 trace malloc 1 4 1610612736 0;malloc 2 4 0 1;free 1 1610612736 0 0
