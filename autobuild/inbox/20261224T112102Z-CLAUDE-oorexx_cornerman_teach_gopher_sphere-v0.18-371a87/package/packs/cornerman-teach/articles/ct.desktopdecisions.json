@@ -1,0 +1,60 @@
+{
+ "id": "ct.desktopdecisions",
+ "kind": "article",
+ "sphere": "cornerman-teach",
+ "section": "design",
+ "version": "0.18",
+ "title": "Cornerman desktop: business rules as decisions (24 Dec 2026)",
+ "authority": "architecture Tom Dyer, \"continue / note the plans around cornerman business rules api\", 24 Dec 2026 09:07; coding and written by Claude (Opus 5.6), lane cornerman-teach. Sealed before code: REQ-00014627 (DC01-DC12)",
+ "summary": "Package oorexx_cornerman_desktop v0.1-dev4, Autobuild PASS (run 20261224T094636Z-a61fd20199ea-7a83823e). The page Decisions shows the rules plugin of the person's own Cornerman (sphere cornerman-rules), through the bridge of Teach dev16 (ct.bridge). The app holds no token. LIST: the endpoints and the stages they are released in. TRY: values in, the answer out with its reason and source. GAP, CONFLICT, INVALID, CLARIFY, QUESTIONS and every status it does not know are shown as no decision. HOLES: one at a time in the plugin's words; the person chooses and must say where the answer comes from; it counts after a release. CODE: the plugin's snippet becomes a task that the person reads and sends to their agent, whose change is applied or not as in ct.desktopchanges. IT CAN ASK SIX TOOLS: rules.endpoints, describe, call, holes, hole_fill, snippet. It does not release, promote, roll back, close a review, answer for a person or touch a key. LOG: desktop.log through oorexx_logging v0.7, with the tool and how it ended, never a value or an answer. TESTED in the window and by script with the real core dev34 and rules dev6 over TLS on the computer's own address: with rules, without them, and with an allowance used up. NOT TESTED: the live Cornerman, a real agent, Windows. NOT BUILT: the allowance on screen (the core has no tool for it), chains, receipts, reviews. DEV5 (sealed AN01-AN09 in REQ-00014791, Autobuild PASS run 20261224T111942Z-5296889c1654-bf735505): an open question of a try can be answered when the plugin says callerMayAnswer; the allowed answers are buttons, a number has a line in the box. The answer goes with rules.call as answers, for that case only: another value drops it, and nothing is saved. A question that somebody else must answer is shown with nothing to press. A decision says what it rests on, and calls an assumed answer assumed.",
+ "invariants": [
+  "What is no decision is never shown as a yes or a no.",
+  "The app never chooses for the person.",
+  "No rule logic is in the app.",
+  "Nothing is asked of Cornerman before the person signs in, and conversations never go there.",
+  "The app sends an answer only to a question that the plugin says the caller may answer."
+ ],
+ "provenance": [
+  {
+   "artifact": "autobuild/receipts/20261224T094329Z-CLAUDE-oorexx_cornerman_desktop-v0.1-dev4-27509a.json",
+   "sha256": "91c7ac5da57b9ccea1f414ef57570e2c88eef81f37302f2307447a0fe829c86b"
+  },
+  {
+   "artifact": "packages/oorexx_cornerman_desktop_v0.1-dev4/src/DeskService.cls",
+   "sha256": "293de9b8e48804d8c1c91f782d6ff10be8bb060b329e2119838f74d5e70827ee"
+  },
+  {
+   "artifact": "packages/oorexx_cornerman_desktop_v0.1-dev4/src/DeskDecisions.cls",
+   "sha256": "4b9a4ba65e537fd6150c8fee4f6ab392a8819c35345ad606f09ef396be9c7dcb"
+  },
+  {
+   "artifact": "packages/oorexx_cornerman_desktop_v0.1-dev4/QUALIFICATION.md",
+   "sha256": "af6059fe042805e8d54b1279475f6394be70331468182444f2ddc32d906e6427"
+  },
+  {
+   "artifact": "autobuild/receipts/20261224T111711Z-CLAUDE-oorexx_cornerman_desktop-v0.1-dev5-8a2b0c.json",
+   "sha256": "83d96c0082d7ab1f002a3e0224ea179eb0811c7208d6250478493c9915b81ba4"
+  },
+  {
+   "artifact": "packages/oorexx_cornerman_desktop_v0.1-dev5/src/DeskDecisions.cls",
+   "sha256": "1471f14b49c111b09553f73ad08ff60db14bc315e45be83bdcf059616073ff7f"
+  },
+  {
+   "artifact": "packages/oorexx_cornerman_desktop_v0.1-dev5/src/DeskPage.cls",
+   "sha256": "7664dcd554aa2133b9246f0fafa63978811720fcfd5c9d950928f1a94797dae7"
+  },
+  {
+   "artifact": "packages/oorexx_cornerman_desktop_v0.1-dev5/tests/unit_service.rex",
+   "sha256": "23333a67115ff01a16b199554d6a0e7ca127a0eacfe2c009a78a4334e13e4a2f"
+  },
+  {
+   "artifact": "packages/oorexx_cornerman_desktop_v0.1-dev5/QUALIFICATION.md",
+   "sha256": "156670689a6218cbc5602431bbe2e1992d8f9291689c7ee6848c3349466df2b6"
+  }
+ ],
+ "related": [
+  "ct.desktop",
+  "ct.desktopchanges",
+  "ct.bridge"
+ ]
+}
