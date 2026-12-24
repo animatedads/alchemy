@@ -1,0 +1,30 @@
+{
+ "kind": "article",
+ "id": "plan42.backend.c",
+ "version": "0.2",
+ "sphere": "plan42",
+ "title": "C backend safe-subset strategy",
+ "rules": [
+  "Keep generated C within the qualified safe subset.",
+  "Compile with warnings visible.",
+  "Do not infer portability from one compiler invocation."
+ ],
+ "sources": [
+  "spec/CNodes.cls",
+  "tests/c_backend_safe_subset_smoke.sh",
+  "tools/c_lossy.plan42.json"
+ ],
+ "authority": "project framework",
+ "summary": "Plan42 guidance and executable evidence for plan42.backend.c",
+ "status_dev12": "dev10 (Claude): tools/plan42c.py fails closed: return values, calls inside expressions, dicts and strings built outside output are refused at the statement (p42_unresolved, exit 99). Conformance: 2 pass, 8 refused, 0 wrong.",
+ "related": [
+  "plan42.core-dev9-dev13"
+ ],
+ "updated_by": "Claude (Opus 5.5), 19 Dec 2026; original text ChatGPT",
+ "provenance": [
+  {
+   "artifact": "packages/plan42_alchemy_bridge_v0.1-dev12/tests/test_plan42_dev10_backends.py",
+   "sha256": "34b33c2bf73509ed4e7a79665fe5a39f2ecc962d40c60ccbea5a133cd98cd45b"
+  }
+ ]
+}
