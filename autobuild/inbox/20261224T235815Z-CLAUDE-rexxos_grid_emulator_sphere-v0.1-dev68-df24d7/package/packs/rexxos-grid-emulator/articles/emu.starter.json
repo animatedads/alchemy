@@ -1,0 +1,71 @@
+{
+ "kind": "article",
+ "id": "emu.starter",
+ "sphere": "rexxos-grid-emulator",
+ "version": "0.1-dev68",
+ "title": "rexxos_umi_starter: µMIs that run outside the MI that controls them",
+ "section": "model",
+ "summary": "Tom Dyer, 24 Dec 2026: a µMI is kick started and runs outside the MI that controls the run. umi-starter is a program on a management unit. An MI sends it one run over Queue Fabric (program, arguments, files, heap, time, zone); it starts one fresh µMI and sends one answer back. A running µMI can talk to its MI through the starter. UmiRemoteHost in the MI has the methods of UmiHost, so the Bench runs on it unchanged. The starter decides whether a caller may, in which zone, and when there is room; the MI decides what runs. Measured here without KVM: 0.26 s a run when the program is already there.",
+ "authority": "architecture Tom Dyer; coding and writing Claude (Opus 5.6), grid chat; native ooRexx guest and ROM2 rules ChatGPT; µMI BIOS and QEMU cut Muse",
+ "invariants": [
+  "Who is asking follows from the link and its key, never from the record",
+  "The zone is checked by the MI and again by the place",
+  "A caller cannot name a file, a command or a guest; a library is one of the starter's own, by name and SHA-256",
+  "A run that had an answer from its MI is not begun again elsewhere: it is LOST",
+  "No node runs it yet: node_deploy must place it and open the link between an MI and its management unit"
+ ],
+ "procedure": [
+  "rexx bin/umi-starter.rex CONFIG FOLDER",
+  "places=umiPlacesFrom(text); h=.UmiRemoteHost~new(\"bench1\", places, \"UKEU\")"
+ ],
+ "provenance": [
+  {
+   "artifact": "packages/rexxos_umi_starter_v0.1-dev1/README.md",
+   "sha256": "b2c0071e1d33821d24f18cb3a1596ee1c05b41e53d3e30319055a61913561453",
+   "claim": "use, rules, numbers, what is missing"
+  },
+  {
+   "artifact": "packages/rexxos_umi_starter_v0.1-dev1/src/UmiStarter.cls",
+   "sha256": "67d0be32c8904790b2c2dfa0c3029c821ee6660bcf5ec8dd175ffd25744bf46f",
+   "claim": "room, turns, zones"
+  },
+  {
+   "artifact": "packages/rexxos_umi_starter_v0.1-dev1/src/UmiRemote.cls",
+   "sha256": "e2643f9ab17b8c13b95ffd93b1c71ecd87b96de8fdc554b3154dc36c5c3afca6",
+   "claim": "the side of the MI"
+  },
+  {
+   "artifact": "packages/rexxos_umi_starter_v0.1-dev1/src/UmiFabric.cls",
+   "sha256": "74660a37afcb3953226cbac57c3c5fffd5d6db0bdd3ebed8ea95d352f3b7121a",
+   "claim": "Queue Fabric links"
+  },
+  {
+   "artifact": "packages/rexxos_umi_starter_v0.1-dev1/src/UmiWire.cls",
+   "sha256": "8308c38da8f944687cb432cd6bae67ca6489407c56c608f93159bfc2765439b4",
+   "claim": "the records"
+  },
+  {
+   "artifact": "packages/rexxos_umi_starter_v0.1-dev1/examples/starter.conf",
+   "sha256": "39f629cbdc10bc4f5f78a5789b76b8d5e2ea978ebd02324f2d9b80b5e4ab61aa",
+   "claim": "a configuration"
+  },
+  {
+   "artifact": "packages/rexxos_umi_starter_v0.1-dev1/tests/unit_starter.rex",
+   "sha256": "28c10c7cc9517d2bb9901f7fe4bfaed00e0deec42ad842d493dde176cb24d5c1",
+   "claim": "61 checks"
+  },
+  {
+   "artifact": "packages/rexxos_umi_starter_v0.1-dev1/tests/unit_fabric.rex",
+   "sha256": "90403bc2d79694951ba0c6190341adfab8b85a42d1efc483ea51a4aafc231bc8",
+   "claim": "23 checks, two processes"
+  }
+ ],
+ "related": [
+  "emu.messageslot",
+  "emu.umiprofile"
+ ],
+ "qualification_boundaries": {
+  "status": "dev68 Autobuild PASS 20261224T232413Z-bbc6d041349d-3e067e54; rexxos_umi_starter v0.1-dev1 Autobuild PASS 20261224T235614Z-9e4f45101da7-9ad9a74e",
+  "field": "QEMU without KVM, on the published guest; not on a node"
+ }
+}
