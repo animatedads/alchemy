@@ -1,0 +1,46 @@
+{
+ "authority": "project-artifact",
+ "id": "slam-csharp.rules",
+ "kind": "article",
+ "section": "rules",
+ "sphere": "slam-csharp",
+ "title": "How a fault is fixed, and when it is not",
+ "version": "0.1.1",
+ "summary": "Every fix is a proposal that the compiler accepts or throws out. Roslyn parses and type-checks the text; for each fault, candidates are built from the compiler's exact span and the members it sees on the type; each is recompiled and kept only if that fault is gone and nothing new is wrong there. Code that compiles is not edited, except where it fails every time it runs. Legal code that was probably not meant is warned about. What C# needs and the text does not say is never guessed. Architecture: Tom Dyer. Code: Claude (Opus 5.6). Article written by Claude (Opus 5.6), 24 December 2026.",
+ "invariants": [
+  "Submitted code is never run: nothing is emitted, no analyzer or source generator is loaded. test_runtime.rex checks this with a source that would write a file.",
+  "Fixed though it compiles, because it always fails: a boxed value cast to another number type ((long) o where o holds an int), a LINQ query cast to List, array or HashSet, a loop to i <= a.Length that reads a[i] with nothing to stop it.",
+  "Warned, not changed: INT_DIVISION, INT_OVERFLOW, CAST_BINDS_FIRST, CAST_WILL_FAIL, CAST_OF_SEQUENCE (Cast<long>() on ints), RESULT_UNUSED, PRINTS_TYPE_NAME, OBJECT_IDENTITY, HIDES_MEMBER, NEAR_NAME, NEGATIVE_INDEX, FORMAT_PERCENT, EMPTY_NOT_DECIDED.",
+  "== on strings is right in C#, unlike Java, and is never flagged.",
+  "Same name, other meaning: Java substring(a, b) becomes Substring(a, b - a); Java and JavaScript round gets MidpointRounding.AwayFromZero; Python append becomes Add, because LINQ has an Append that changes nothing.",
+  "and, or and not are C#'s own inside patterns (x is > 1 and < 5) and are left alone there; between two conditions they become && and ||.",
+  "Python's // is a comment in C#. A division after it is rebuilt, or the result says AMBIGUOUS; it is never dropped in silence."
+ ],
+ "provenance": [
+  {
+   "artifact": "packages/oorexx_slam_csharp_v0.1.1/CsProposals.cls",
+   "sha256": "fcee8c90ee579d4e3d31a226126168d14cd854bd4dba42c4e359848afcc978e6"
+  },
+  {
+   "artifact": "packages/oorexx_slam_csharp_v0.1.1/CsOtherLanguage.cls",
+   "sha256": "4865a54878b7f90d082920702561c39f90f3b878a82e060799757fb82643229a"
+  },
+  {
+   "artifact": "packages/oorexx_slam_csharp_v0.1.1/CsTraps.cls",
+   "sha256": "104d5e17b269db8835684dbf32b97f4de8b1a1accc51ca3df465e28a62a8c996"
+  },
+  {
+   "artifact": "packages/oorexx_slam_csharp_v0.1.1/CsNames.cls",
+   "sha256": "5362a31dd0d43b90057b74f2e49e20d6b5987984d55ea11aca9758c8b3497c49"
+  },
+  {
+   "artifact": "packages/oorexx_slam_csharp_v0.1.1/CsLex.cls",
+   "sha256": "ccb23aa45781a2e4aa761aee1a07e49af15de1c3981b509c32199028c6485933"
+  }
+ ],
+ "related": [
+  "slam-csharp.start",
+  "slam-csharp.results"
+ ],
+ "selectors": []
+}

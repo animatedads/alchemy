@@ -1,0 +1,41 @@
+{
+ "authority": "project-artifact",
+ "id": "slam-csharp.door",
+ "kind": "article",
+ "section": "interfaces",
+ "sphere": "slam-csharp",
+ "title": "Plugging it into the repair door, and known issues",
+ "version": "0.1.1",
+ "summary": "door/RepairSectors_after_java.patch adds format csharp (also c# and cs) to RepairSectors.cls of oorexx_slam_decision v0.15 with the Java patch in. The checker is loaded when first asked for, so a node without a .NET SDK still starts, does the layout repair it did before, and says CSHARP_NOT_CHECKED. It was tried on that copy with and without an SDK, and the five repair suites still pass there. The chat that owns the decision package merges it. Architecture: Tom Dyer. Code: Claude (Opus 5.6). Article written by Claude (Opus 5.6), 24 December 2026.",
+ "invariants": [
+  "Later versions of the decision package were not available to this chat, so the patch may need placing by hand.",
+  "Bridge defect: in oorexx_dotnet_alchemy v0.2.14 and v0.2.15 AlchemyDotNetObject~init sends initMethodInterposition, which nothing shipped defines, and rexx crashes on the first object. CsJudgeObject in CsOracle.cls works round it; the bridge was not changed.",
+  "The bridge starts .NET programs that load ooRexx. native/slam_clr_boot.cpp adds the other direction, ooRexx loading .NET through hostfxr.",
+  "build/ must be the one beside CsOracle.cls: two copies in one process do not work.",
+  "The C# and Java checkers were tried together in one process, JVM and CLR side by side, and both answered.",
+  "Known: new left out before a class from another file is refused with a hint; whole Java files are mostly refused; print with end=, *args and with without as are refused; one CsOracle serves one caller at a time."
+ ],
+ "provenance": [
+  {
+   "artifact": "packages/oorexx_slam_csharp_v0.1.1/door/RepairSectors_after_java.patch",
+   "sha256": "07681ad53920f4000490efd032dd4ff2d18bdeb5fbd868b78b9b3dff4759925d"
+  },
+  {
+   "artifact": "packages/oorexx_slam_csharp_v0.1.1/RepairCSharp.cls",
+   "sha256": "df9ffd49877c1059f7106eccad5b206c52271f0916b5b56f32c27779b50452a9"
+  },
+  {
+   "artifact": "packages/oorexx_slam_csharp_v0.1.1/CsOracle.cls",
+   "sha256": "007aa201341febdfc4e4ac71bc4751ff77e708e191c34bad4405098a6e331545"
+  },
+  {
+   "artifact": "packages/oorexx_slam_csharp_v0.1.1/build.sh",
+   "sha256": "80e1e34c6e1a54a0a96bd3662485e344f7f68da1115403c65d753461706d8823"
+  }
+ ],
+ "related": [
+  "slam-csharp.start",
+  "slam-csharp.rules"
+ ],
+ "selectors": []
+}
