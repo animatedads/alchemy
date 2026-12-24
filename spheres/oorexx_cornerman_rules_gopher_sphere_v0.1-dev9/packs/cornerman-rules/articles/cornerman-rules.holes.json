@@ -1,0 +1,27 @@
+{
+ "authority": "project-artifact",
+ "id": "cornerman-rules.holes",
+ "kind": "article",
+ "section": "use",
+ "sphere": "cornerman-rules",
+ "version": "0.1-dev9",
+ "title": "Talk a person through the holes in their rules",
+ "summary": "rules.holes gives one hole at a time in plain words, with an example and choices. The user chooses; rules.hole_fill tries it, writes a rule for exactly those cases and days, and gives the next hole. Architecture: Tom Dyer. Code and article: Claude (Opus 5.6), 23 December 2026. Rule engine: oorexx_business_rules, by ChatGPT.",
+ "invariants": [
+  "Kinds: GAP (no rule speaks), CONFLICT (two rules disagree), DATA (nobody has said it).",
+  "Read says and the choices to the user. Never choose for the user. Ask where the answer comes from and send it as reason.",
+  "A choice that cannot be one rule changes nothing and says why.",
+  "A hole that was only sampled gets no rule from samples.",
+  "Nothing is live before a release."
+ ],
+ "provenance": [
+  {
+   "artifact": "packages/oorexx_cornerman_rules_v0.1-dev9.zip",
+   "sha256": "f29249b56f3ff4394237a2562d7541bac71eca7381fd759da34d70d37225bb7e"
+  }
+ ],
+ "related": [
+  "cornerman-rules.check",
+  "cornerman-rules.people"
+ ]
+}
