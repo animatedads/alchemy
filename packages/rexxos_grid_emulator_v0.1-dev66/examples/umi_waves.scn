@@ -1,0 +1,29 @@
+# umi_waves.scn -- a job's steps in waves over a pool of µMIs, each wave one RTO step (rexxos_grid_emulator v0.1-dev27).
+# Architecture: Tom Dyer (13 Dec 2026): work handed to µMIs "would effectively be an rto"; "if the uMI runs fail,
+# your initial move is state~rollback"; "a very neat snapshot point for mi -> mi replication".
+# Written by Claude (Opus 5.5), grid chat.  The µMI and its mailbox ABI are ChatGPT's; here the stand-in guest.
+# J1: CustomerFile, 1000 rows, 25 rows a step, one part: 40 steps in waves of 6 on the live MI's pool.  Each wave is
+# committed whole and mirrored to the backup MI in the other site.  The live MI is killed after step 12: the backup
+# is promoted, starts its own pool and carries on from the last committed wave; J1 equals the unsplit run.
+# X: UmiCrash kills its µMI at step 3, every time.  The wave holding step 3 fails; the first move is state~rollback to
+# the committed step; the wave runs again, three times, then X is a JOB ERROR.  J1 and the MIs carry on.
+MU MU-A uk-london
+MU MU-B uk-manchester
+MI MI1 MU-A
+MI MI2 MU-B
+MI MI3 MU-A
+LINK MU-A MU-B
+JOB J1 uk-london CustomerFile.cls CustomerFile mock_customers.csv ANY 1 25 umiwidth=6
+JOB X uk-manchester UmiCrash.cls UmiCrash step_ok.csv ANY 1 2 umiwidth=3
+AT J1.P1 12 KILL @live
+TIMEOUT 240
+EXPECT runs in waves of 6 steps on this MI's pool of 6 µMIs; each wave is one RTO step
+EXPECT WAVE J1.P1 steps 1-6 on 6 µMI(s)
+EXPECT STATE ROLLBACK X.P1 to committed step 0: wave 1-3 failed (step 3: CRASHED); running it again
+EXPECT STATE ROLLBACK X.P1 to committed step 0: wave 1-3 failed (step 3: CRASHED)
+EXPECT JOB ERROR X.P1 step 1 93.900: µMI wave 1-3 failed three times, rolled back each time
+EXPECT STOPPED X by JOB ERROR in X.P1
+EXPECT PROMOTED: now RUNNING J1.P1
+EXPECT PASS J1 ANY
+EXPECT-NOT FAIL J1
+EXPECT-NOT MI ERROR

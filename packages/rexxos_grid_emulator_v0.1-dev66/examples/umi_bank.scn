@@ -1,0 +1,26 @@
+# umi_bank.scn -- step jobs in µMIs that are real QEMU guests: ChatGPT's genuine native ooRexx (the pinned Standard
+# 16/40 bundle), booted per invocation from a preloaded template, the frame through the DOWN/UP banks (dev38 UMIWIRE1
+# commissioning layout; not production ABI 2) (rexxos_grid_emulator v0.1-dev35).  Run with GRID_UMI_GUEST=bank and
+# GRID_UMI_BANK_BUNDLE, GRID_UMI_QEMU, GRID_UMI_ACCEL, GRID_UMI_BOOT (and GRID_UMI_BIOS for Muse's µMI BIOS 3).
+# Architecture: Tom Dyer.  Guest: ChatGPT.  qemu-umi and µMI BIOS: Muse.  Written by Claude (Opus 5.5), grid chat.
+# J1 runs in waves of 6 on each MI's pool of native µMIs; its live MI is killed after step 12 and the backup carries on
+# from its committed step with its own pool.  J2 runs one part step by step.  Both against the unsplit reference.
+MU MU-A uk-london
+MU MU-B uk-manchester
+MI MI1 MU-A
+MI MI2 MU-B
+MI MI3 MU-A
+LINK MU-A MU-B
+JOB J1 uk-london CustomerFile.cls CustomerFile mock_customers.csv ANY 1 25 umiwidth=6
+JOB J2 uk-manchester StepJob.cls StepJob step_ok.csv ANY 1 10 umi
+AT J1.P1 12 KILL @live
+TIMEOUT 240
+EXPECT native µMI: a fresh QEMU bank guest rexx b16596fd55457392
+EXPECT runs in waves of 6 steps on this MI's pool of 6 µMIs; each wave is one RTO step
+EXPECT PROMOTED: now RUNNING J1.P1
+EXPECT PASS J1 ANY
+EXPECT PASS J2 ANY
+EXPECT-NOT FAIL J
+EXPECT-NOT MI ERROR
+EXPECT-NOT JOB ERROR
+EXPECT-NOT UMI gen 1: stopped by the parent

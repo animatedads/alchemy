@@ -1,0 +1,22 @@
+# umi_provision.scn -- a job that needs an injected library, in each MI's µMI (rexxos_grid_emulator v0.1-dev32).
+# Architecture: Tom Dyer (15 Dec 2026: injection of specially compiled external libraries; in the emulator, normal
+# libraries).  Written by Claude (Opus 5.5), grid chat.  The provision file names the library, its path and its
+# SHA-256; tests/run_tests.sh writes it beside a copy of this scenario, because the library is the interpreter's own
+# librxmath.so, copied at test time as libumimath.so.  J1's live MI is killed at step 3: the backup is given the same
+# provision and carries on.  The reference run is in a µMI of the runner's own, given the same provision: a job needing
+# an injected library is never compiled where the library is not.
+MU MU-A uk-london
+MU MU-B uk-manchester
+MI MI1 MU-A
+MI MI2 MU-B
+MI MI3 MU-A
+LINK MU-A MU-B
+JOB J1 uk-london RootSum.cls RootSum step_ok.csv ANY 2 5 umiprovide=umi_provision.txt
+AT J1.P1 3 KILL @live
+TIMEOUT 180
+EXPECT provisioned: umimath injected
+EXPECT PROMOTED: now RUNNING J1.P1
+EXPECT PASS J1 ANY rootsum=
+EXPECT-NOT FAIL J1
+EXPECT-NOT MI ERROR
+EXPECT-NOT JOB ERROR

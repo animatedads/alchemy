@@ -1,0 +1,25 @@
+# names.scn -- MIs need not be called MI-anything (rexxos_grid_emulator v0.1-dev23).  Full Nelson (REQ-00010955)
+# named its MIs L1, M1, E1: up to dev22 the grid took them for submitters (only names beginning MI were MIs), quorum
+# saw "0 of 0" and every job hung.  An MI is now an MI because the scenario made it one.  A name that cannot be a
+# unit name stops the scenario at once (tests/run_tests.sh runs names_bad.scn as a negative control).
+# Architecture: Tom Dyer.  Written by Claude (Opus 5.5), grid chat, 13 Dec 2026.
+MODE processes memory 512
+MU MU-LON uk-london
+MU MU-NYC us-newyork
+MU MU-FRA de-frankfurt
+MI L1 MU-LON
+MI M1 MU-NYC
+MI E1 MU-FRA
+LINK MU-LON MU-NYC
+LINK MU-LON MU-FRA
+LINK MU-NYC MU-FRA
+JOB J1 uk-london CustomerFile.cls CustomerFile mock_customers.csv ANY 2 10
+AT J1.P1 5 KILL @live
+TIMEOUT 300
+EXPECT GRID PLATFORM node=L1 platform=rexxos-mi-emulated
+EXPECT GRID PLATFORM node=E1 platform=rexxos-mi-emulated
+EXPECT PROMOTED
+EXPECT PASS J1 ANY
+EXPECT AUDIT PLATFORMS: MIs declared 3
+EXPECT-NOT QUORUM LOST
+EXPECT-NOT FAIL
