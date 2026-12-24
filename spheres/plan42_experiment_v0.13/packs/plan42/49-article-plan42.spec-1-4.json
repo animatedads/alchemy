@@ -1,0 +1,177 @@
+{
+ "kind": "article",
+ "id": "plan42.spec-1-4",
+ "version": "0.6",
+ "sphere": "plan42",
+ "title": "Node specification 1.4: bitwise, pointers, records, objects, unpacking and the library table",
+ "authority": "Architecture: Tom Dyer. Code dev19: Claude (Opus 5.5), on dev18; earlier core: Claude (Opus 5.5) and ChatGPT. Written by: Claude (Opus 5.5), plan42-harvest chat, 22 Dec 2026",
+ "summary": "Plan42 1.4 (package dev19, Autobuild PASS 22 Dec 2026) adds 24 nodes and a 59-function library table. python3 and ooRexx lower all of it; Classic Rexx lowers the bitwise and integer nodes; Bash, C and Rust refuse loudly. Both front ends lift the new nodes.",
+ "instruction": "Tom Dyer, 22 Dec 2026: expand the coverage of the specification so that we have improved library, object operations, pointer ops etc.",
+ "decided": [
+  "The portable node specification goes from 1.2 to 1.4. There is no 1.3: the string 1.3-candidate names ChatGPT's ooRexx source profile (plan42.oorexx/1), which is a source-specific profile and is untouched.",
+  "A spec that uses a 1.4 node carries spec 1.4. plan42c dev19 reads 1.0, 1.1, 1.2 and 1.4.",
+  "Pointers are places, not addresses: a pointer names a variable, a list item or a record field. What depends on byte layout (unions, a pointer cast that changes the pointee type, pointer to integer conversions) is not in the model and the C front end keeps it raw with the reason.",
+  "C integer behaviour is written out: wrap where C converts to a narrower or differently signed type and after unsigned arithmetic; trunc_div and trunc_mod for / and %. Signed overflow is undefined in C and is not wrapped.",
+  "Library functions are impl_use of preferred.string, preferred.list, preferred.dict or preferred.math names, one row per function. A name under those families that is not in the table is unknown on every target and makes the spec invalid.",
+  "The Python front end maps a method to a library function only when the receiver is evidently text, a list or a dictionary. Otherwise the node stays method; ooRexx then chooses at run time from the receiver's class (p42_send)."
+ ],
+ "nodes": [
+  {
+   "group": "bitwise and C integers (8.1)",
+   "ops": "bit_and bit_or bit_xor bit_not shl shr wrap trunc_div trunc_mod",
+   "fields": "left, right (value for bit_not; expr for wrap); width 8/16/32/64 and signed are optional, required on wrap",
+   "targets": "python3, ooRexx, Classic Rexx"
+  },
+  {
+   "group": "places and pointers (8.2)",
+   "ops": "addr_of deref ptr_offset ptr_diff sizeof copy; struct at top level; assign to a deref target",
+   "fields": "addr_of target (variable, index, attribute, deref); deref ptr; ptr_offset ptr, offset; ptr_diff left, right; sizeof type, bytes, abi; copy expr; struct name, fields [{name, type, count?, default?}]",
+   "targets": "python3, ooRexx"
+  },
+  {
+   "group": "routines as values (8.3)",
+   "ops": "func_ref invoke",
+   "fields": "func_ref name; invoke callee, args",
+   "targets": "python3, ooRexx"
+  },
+  {
+   "group": "objects (8.4)",
+   "ops": "is_instance has_attr get_attr type_of super_call (expressions); set_attr (statement)",
+   "fields": "obj, class (name or list of names), name, default, value, args",
+   "targets": "python3; ooRexx (is_instance only for classes the spec defines and dict)"
+  },
+  {
+   "group": "unpacking (8.4)",
+   "ops": "unpack (statement); for_each with vars",
+   "fields": "unpack targets, value; for_each vars in place of var",
+   "targets": "python3, ooRexx"
+  },
+  {
+   "group": "library (8.5)",
+   "ops": "impl_use of 59 names: preferred.string 24, preferred.list 20, preferred.dict 9, preferred.math 6",
+   "fields": "name, args (the value worked on first; for join, the separator)",
+   "targets": "python3 native; ooRexx runtime routines; every other target refused"
+  }
+ ],
+ "model_limits": [
+  "Reading or storing through a pointer outside its list raises IndexError; through nil, ValueError; through a value that is not a pointer, TypeError. A lowered program stops; it does not continue with a wrong value.",
+  "ptr_offset works on pointers into lists only. A pointer one past the last item may be formed and compared.",
+  "sizeof is lowered as the size libclang computed at lift time for the ABI recorded in abi; compatibility reports it as abi_dependent (low).",
+  "malloc, free and libc string functions are external calls; no target lowers them.",
+  "Dictionary order differs: Python keeps insertion order, an ooRexx Directory does not.",
+  "Text functions on Rexx are per byte: ord and chr above 127 raise."
+ ],
+ "faults_fixed": [
+  "Rexx lowerings ran at 9 significant digits: 4294967295 + 1 printed 4.29496730E+9 with no message. Now ::options digits 30 (ooRexx) and numeric digits 30 (Classic Rexx).",
+  "preferred.string. and preferred.math. matched any leaf name: compatibility reported native on every target and python3 emitted a call to a helper that did not exist.",
+  "ooRexx sent library-named methods as direct messages: d.items() returned a count, xs.remove(v) removed by index, xs.sort() ordered numbers as text.",
+  "ooRexx assignment to a dotted name (self.x = v) assigned a local variable self_x.",
+  "c2plan42 0.5 (dev17): int a[5]; lifted as a = 5; NULL lifted as the number 0; static locals lifted as plain locals; unsigned arithmetic lifted without wrap."
+ ],
+ "measured": {
+  "method": "census of the harvest's pinned sources with the dev18 and dev19 front ends; a raw fallback is a statement kept as source text",
+  "python_434_files_raw_fallbacks": {
+   "dev18": 4155,
+   "dev19": 2942
+  },
+  "c_707_files_raw_fallbacks": {
+   "dev18": 6776,
+   "dev19": 4325
+  },
+  "python_lifted_once_counted": {
+   "library calls by name": 2001,
+   "unpack": 801,
+   "is_instance": 875,
+   "get_attr": 194,
+   "type_of": 187,
+   "super_call": 135,
+   "invoke": 134,
+   "func_ref": 210,
+   "has_attr": 86,
+   "set_attr": 79,
+   "bitwise": 283,
+   "methods with a library name and a receiver that is not evident": 3436
+  },
+  "c_lifted_once_counted": {
+   "deref": 7028,
+   "copy": 4132,
+   "addr_of": 2563,
+   "wrap": 2511,
+   "new": 2455,
+   "nil": 2224,
+   "ptr_offset": 1898,
+   "bitwise": 1696,
+   "trunc_div and trunc_mod": 428,
+   "sizeof": 347,
+   "func_ref": 249,
+   "ptr_diff": 123,
+   "output": 106,
+   "invoke": 70,
+   "struct": 63
+  },
+  "c_still_raw_largest": {
+   "an expression the parser could not resolve (often a missing header)": 1006,
+   "union member": 429,
+   "goto": 386,
+   "comma operator": 366,
+   "pointer cast that changes the pointee type": 355,
+   "increment inside an expression": 338,
+   "assignment inside an expression": 310
+  },
+  "conformance": "14 cases; run_plan42 python3 and ooRexx, plan42c python3, ooRexx and Classic Rexx 14 of 14 each; Bash 3 pass, 11 refused; C on the Autobuild host 2 pass, 8 refused, 4 fail to compile (no output; two of the four are older cases the host's gcc already rejected in dev18)",
+  "end_to_end": "tests/frontend/c_v14.c: the program gcc builds, its python3 lowering and its ooRexx lowering print the same 20 lines",
+  "autobuild": "run 20261222T113815Z-a08d60e15842-169ad633: PASS, 5 of 5 tests; 132 unit tests (1 older skip); the C end-to-end test ran with the host's libclang 23, gcc and ooRexx"
+ },
+ "use": [
+  "python3 tools/plan42c.py SPEC.json --validate      (schema plan42.validate/3: unknown_ops, unknown_capabilities, field_problems)",
+  "python3 -I tools/py2plan42.py SOURCE.py -o SPEC.json --stats",
+  "python3 -I tools/c2plan42.py SOURCE.c -I include_dir -o SPEC.json --stats",
+  "python3 tools/plan42c.py SPEC.json --target python3|oorexx -o OUT --compatibility COMPAT.json",
+  "Specification: spec/PLAN42_NODE_SPECIFICATION.md section 8. Why and what was measured: docs/PLAN42_SPEC_1_4_DEV19.md. Code: tools/plan42_v14.py."
+ ],
+ "not_done": [
+  "No Bash, C or Rust lowering of any 1.4 node.",
+  "Python generators (yield), await, starred arguments, step slices and f-string format specifications have no nodes.",
+  "C switch, goto, the comma operator and ++ inside an expression have no nodes.",
+  "The Python harvest was not re-run on dev19."
+ ],
+ "invariants": [
+  "A target that cannot carry a 1.4 node refuses loudly and compatibility reports it high.",
+  "A front end keeps a statement raw, with the reason, when lifting it could change what the program computes.",
+  "Every library function has a python3 and an ooRexx implementation and a row in the specification (tests/test_plan42_dev19.py)."
+ ],
+ "related": [
+  "plan42.core-dev9-dev13",
+  "plan42.conformance",
+  "plan42.validate-and-contract",
+  "plan42.known-issues",
+  "plan42.preferred-registry",
+  "plan42.version-sequence"
+ ],
+ "provenance": [
+  {
+   "artifact": "packages/plan42_alchemy_bridge_v0.1-dev19/spec/PLAN42_NODE_SPECIFICATION.md",
+   "sha256": "b6cbd1870fe6abf6d8ed5acb0ac3a012de4a63d43f5089991a594f5767af324c"
+  },
+  {
+   "artifact": "packages/plan42_alchemy_bridge_v0.1-dev19/docs/PLAN42_SPEC_1_4_DEV19.md",
+   "sha256": "9a9ff0012aeab3af345b36ccb5ec7b5c87653d16f0caec56a59c2e1a8e8dab32"
+  },
+  {
+   "artifact": "packages/plan42_alchemy_bridge_v0.1-dev19/tools/plan42_v14.py",
+   "sha256": "b7c09a5d9158694bf4d4147f5aa96ff03228ef6fbf6904597cabe4f369d7a55e"
+  },
+  {
+   "artifact": "packages/plan42_alchemy_bridge_v0.1-dev19/tests/conformance/cases.json",
+   "sha256": "2590879e9fa1ee0824372694b7a8ffb80a9288696fe58f5d51eb96a6753ea24f"
+  },
+  {
+   "artifact": "packages/plan42_alchemy_bridge_v0.1-dev19/tests/frontend/c_v14.c",
+   "sha256": "86c7daffa67b357c6bb87b64aa83f3662ed232ae05aa4b15a6ab25c5cfc0a620"
+  },
+  {
+   "artifact": "packages/plan42_alchemy_bridge_v0.1-dev19/tests/frontend/py_v14.py",
+   "sha256": "953959ca2b95c9a60d0f9416087f25d678d118fa625798d1e4944f01deeb9fa8"
+  }
+ ]
+}
