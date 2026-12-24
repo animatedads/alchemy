@@ -1,0 +1,34 @@
+Cornerman v0.1-dev30. Second opinions that reach the provider (outside=LIVE).
+Architecture: Tom Dyer. Written by Claude (Opus 5.6), Cornerman chat, 23 Dec 2026, before the code.
+
+Why: every version up to dev29 gives a node the test transport (ShRecordedTransport). On newyork1 a confirmed
+second opinion would answer "status 0" and no provider would ever be called. No user has met this, because no one
+could sign in yet.
+
+Words: "the client" is packages/oorexx_api_client_v0.4.1 (ChatGPT), used and not changed, HTTP/1.1 only, no redirects.
+"The egress" is the new class CmEgress. "The owner" is the activity that owns the service and its databases.
+
+OU01 With no outside= line, opinion.prepare and opinion.send answer the failure OUTSIDE_OFF, and no quote is made. opinion.status still works. The earlier SYNC and ASYNC modes, which hosts and tests set, do not change.
+OU02 outside=LIVE needs outsideca, a PEM file. Without it, with a file that is not there, or with an outsidetimeout that is not 5 to 600, or an outsidecalls that is not 1 to 32, listen is refused with exit 1 and OUTSIDE_CONFIG or OUTSIDE_CA_MISSING.
+OU03 With outside=LIVE, opinion.send answers DISPATCHED in under one second when the provider takes 3 seconds. The answer holds the quote ID, the provider, the model and a note that says to call opinion.status. It holds no request body, no header and no key.
+OU04 While that call runs, the same service answers other calls. GET /health on the live listener answers in under one second.
+OU05 The provider receives exactly one POST, with the tenant's key in the provider's own header, and a body whose SHA-256 is the quote's requestSha256.
+OU06 When the answer arrives, the owner records it as a SYNC send does: the same status SENT, the same tokens, cost and opinion file for the same answer. opinion.status then also holds the reply text, its references and the testimony note.
+OU07 A provider answer that is not 200 makes the quote FAILED. opinion.status says PROVIDER_ERROR and the status number. Nothing is recorded as billed. The provider's error text is not shown and not logged.
+OU08 When nothing reached the provider (no connection, a certificate from another CA, a certificate for another name), the quote is FAILED with NOT_SENT. Nothing is billed.
+OU09 When the request may have reached the provider and no whole answer came (time limit, a cut connection, a 200 answer that is not JSON), the quote is UNCERTAIN: it may have been billed. It is never sent again. A second opinion.send answers UNCERTAIN.
+OU10 A quote that an earlier process left DISPATCHED becomes UNCERTAIN when its status is next asked. It is not sent again.
+OU11 At most outsidecalls calls (default 8) run at once. One more opinion.send answers BUSY and its quote stays CONFIRMED.
+OU12 The day's cap counts the estimates of quotes that are DISPATCHED or UNCERTAIN, with the cost of those SENT. opinion.send in LIVE mode checks the cap again and answers OVER_CAP.
+OU13 No log line holds the key, the packet or the reply. The egress log line holds the quote ID, the provider, the outcome, the status number and the milliseconds.
+OU14 Name lookups by the egress run one at a time.
+OU15 selftest prints "selftest PASS outside" when outside=LIVE is complete, "selftest FAIL outside ..." when it is not, and "selftest NOTE outside ..." when there is no outside= line. It opens no socket.
+OU16 "rexx cornerman.rex outsidecheck --config FILE" makes one TLS connection to each provider in providers.src with the certificate check, sends no request and no key, and prints "outsidecheck PASS PROVIDER PROTOCOL" or "outsidecheck FAIL PROVIDER CODE" for each. It exits 0 only when all pass.
+OU17 tools/mi/MANIFEST.txt names the new package, the new keys in an "optional outside" line, the CA file and the outbound port 443. ST11 still passes.
+
+PV09 ShCornerman answers 0.1-dev30. CmEgress answers 0.1-dev30 with 2026-12-23. All 488 earlier expectations pass.
+
+Not in dev30 (limits, stated now):
+- No provider can be reached from my workspace or from Autobuild. The tests use a loopback provider with a scratch CA. The first real call to a provider will be on a node, with Tom's key.
+- The answer is not pushed: the model asks opinion.status for it.
+- A stop waits for calls that run, up to outsidetimeout for each read.

@@ -1,0 +1,60 @@
+# Cornerman v0.1-dev5: C8, OAuth for MCP clients. Expectations sealed before
+# any of this code was written.
+# Architecture: Tom Dyer (grid brief C8, 5 Dec 2026): MCP survives a failover;
+# OAuth tokens for MCP clients stay valid across main and spare; the signing
+# key is shared (C2); tokens carry the service's issuer, never a node name.
+# Tom, 6 Dec 2026 16:57: "Continue".
+# Standard followed: MCP authorization, revision 2026-07-28 (OAuth 2.1, RFC
+# 9728 protected resource metadata, RFC 8414 server metadata, RFC 8707
+# resource indicators, RFC 9207 iss in the authorization response, Client ID
+# Metadata Documents; Dynamic Client Registration deprecated, kept for older
+# clients).
+# Expectations: Claude (Opus 5.5), 2026-12-06, worked by hand.
+#
+# Readings taken by Claude, for Tom to overturn:
+#  - the kit's OidcProvider (oorexx_callback_auth) needs a client secret, the
+#    openid scope and a nonce; MCP clients are public clients with PKCE and
+#    resource indicators, not OIDC. So Cornerman has its own small
+#    authorization server, using the kit's HS256 JWT authority, PKCE check and
+#    base64url codec.
+#  - each zone's service is its own resource and issuer: the US service
+#    https://cornerman.rasenfalcon.com (resource .../mcp), the UKEU service
+#    https://cornerman-sovereign.rasenfalcon.com. A token for one is refused
+#    by the other.
+#  - the signing key is <secrets>/oauth.key, provisioned by Tom, the same on
+#    main and spare of one zone; tests make their own in scratch.
+#  - one scope, cornerman.
+#  - fetching a client's metadata document over the network uses a fetcher
+#    object; the tests use a recorded one. The live fetcher arrives with the
+#    live transport over oorexx_api_client_v0.4.1.
+#
+# Discovery
+O01 the protected resource metadata (/.well-known/oauth-protected-resource and /.well-known/oauth-protected-resource/mcp) names the resource, the issuer as its one authorization server, scope cornerman and bearer by header only
+O02 the authorization server metadata (/.well-known/oauth-authorization-server) names the issuer and its authorize, token and register endpoints, code only, grants authorization_code and refresh_token, S256 only, auth method none, client_id_metadata_document_supported and authorization_response_iss_parameter_supported true
+O03 an MCP call with no token, or a token in the query string, is answered 401 with WWW-Authenticate Bearer, the resource_metadata URL and scope cornerman
+#
+# Clients
+O04 a client_id that is an https URL with a path is resolved by fetching its metadata document: the document's client_id must equal the URL exactly and it must carry client_name and redirect_uris; anything else is invalid_client
+O05 a metadata URL that is not https, has no path, names an IP address, localhost or a private address, or answers more than 5120 bytes is refused without using its document
+O06 Dynamic Client Registration accepts public clients only (token_endpoint_auth_method none) whose redirect URIs are https or http on a loopback address, and answers an opaque client_id kept in the state root
+#
+# Authorization
+O07 an unknown client or a redirect_uri not exactly registered gets an error page and is never redirected
+O08 response_type other than code, a missing code_challenge, or a method other than S256 is redirected back as invalid_request; a resource other than this service's is invalid_target
+O09 without a signed-in web session the user is sent to sign in, and nothing is issued
+O10 with a session the user sees a consent page naming the client and its redirect host; nothing is issued until the user approves on the user channel; denial redirects with access_denied
+O11 approval redirects with the code, the state and iss set to the issuer
+#
+# Tokens
+O12 the code, with the right PKCE verifier, client, redirect_uri and resource, gives an access token (JWT, HS256, iss the issuer, aud the resource, sub the account, client_id, scope, iat, exp one hour on, a grant id), token type Bearer, and a refresh token
+O13 a code is used once and lives 120 seconds; a second use is invalid_grant and revokes what the first use issued
+O14 a wrong verifier, another client, another redirect_uri or another resource is refused, and the code is spent
+O15 an MCP call with the access token runs as its account; a token with another audience, an altered signature, alg other than HS256, a lapsed exp, a revoked grant, or an account no longer here is answered 401 invalid_token
+O16 a refresh rotates: a new access token and a new refresh token, the old one spent; presenting a spent refresh token revokes the whole grant; refresh tokens are stored only as SHA-256 and lapse after 30 days
+#
+# Failover, revocation, failing closed, records
+O17 a token issued by main is accepted by the spare with the same key; no claim names a node; a refresh token issued before a snapshot works on a spare restored from it
+O18 the user revokes a client on the user channel: its access tokens fail at once and its refresh tokens are spent
+O19 without <secrets>/oauth.key the authorize and token endpoints answer temporarily_unavailable and every MCP call is 401; nothing is signed with any other key
+O20 no log line, record or error answer holds an access token, refresh token, code or verifier
+O21 moving a tenant into its zone (dev3) also removes its grants and refresh tokens at the node it left
