@@ -1,0 +1,226 @@
+# Rexxmas C Interpreter v0.6
+Architecture: Tom Dyer. Independent ooRexx C implementation, ChatGPT,
+24 December 2026. Partner to Muse's Rexxmas C++ interpreter.
+Executed as ooRexx objects; no compiler required at execution time.
+
+## Run from the extracted c-side-v06 directory, ooRexx 5.3.0 r13938
+    rexx c.rex shared/fib.c
+    rexx test_c.rex
+    rexx io_test.rex
+    rexx debug_demo.rex
+    rexx allocation_test.rex
+    rexx audit_test.rex
+    rexx taint_test.rex
+    rexx debug.rex shared/loop.c
+    rexx witness.rex shared/fib.c
+    ./native_oracle.sh
+
+c.rex is the legacy full signed main-return CLI. It prints the return
+value and exits 0 on interpreted success, 1 on refusal. Standard output
+of interpreted C is captured in engine~output. witness.rex exposes both.
+
+## Independent comparison protocol
+    rexx witness.rex source.c [stdin.bin]
+Paths are whitespace-free. Source and optional input file are read as
+bytes. The default entry is int main() with no parameters. Command-line
+argv support is not implemented. Exactly one TSV line is returned:
+  RETURN<TAB>full signed main return<TAB>stdout hex
+  REFUSE<TAB>category<TAB>source line (0 unknown)<TAB>stdout hex<TAB>message hex
+  ERROR<TAB>harness error
+OS status 0 / 1 / 2 respectively. Hex fields preserve NULs, tabs and
+newlines, unlike plain line output. The legacy human CLI is unchanged.
+Code: .CEngine~new~run(source); set engine~input before execution.
+
+Shared sources in shared/; manifest.tsv: filename<TAB>RETURN|REFUSE<TAB>
+full signed return or exact diagnostic category. Defined witnesses run
+under native C17, via a wrapper that prints the entire main result.
+Do not execute UB witnesses natively without an appropriate contained
+sanitizer harness. Compare exact diagnostic reasons; NOT all refusals
+are language UB. Native or standards evidence arbitrates disagreements.
+Raw Muse v0.6 comparison is observational, including unsupported subset
+syntax. Copy compare_muse.rex into Muse's extracted sibling folder.
+
+## Language coverage
+- C17-oriented Linux x86-64 LP64 integer profile: char signed, 8-bit
+  char, 16-bit short, 32-bit int, 64-bit long and long long, 64-bit
+  pointer layout. Unsigned modular arithmetic, integer promotions,
+  usual arithmetic conversions for binary arithmetic/comparison,
+  two's complement narrowing and arithmetic signed right shift.
+  Signed overflow and invalid shifts refused. Hex/octal/decimal
+  literals, integer suffixes, simple byte character literals.
+- int/void/pointers, typed pointers including multiple indirection,
+  local arrays, nested arrays with checked row bounds, array decay,
+  scalar and array one-past formation, checked indexing, same-array
+  pointer subtraction and comparison, pointer equality.
+- Structs with nested fields, struct arrays, self-referential pointers,
+  value copy/pass/return, dot and arrow, declared array members; LP64
+  simple struct layout. Heap scalar members, member arrays and nested
+  row arrays have bounded subobject pointers, including cast and copy.
+- Function pointers: named C declarators, typedefs, callback parameters,
+  function-pointer fields, arrays through typedefs or raw declarators, array parameters, indirect calls,
+  pointer equality, casts between function signatures, returned pointers.
+  Stored function addresses are symbolic (not host executable addresses).
+- File-scope globals and file-static names in one translation unit,
+  persistent function-local static cells, default zero initialization;
+  local scopes, recursion, prototypes, basic typedef and enums.
+- if/else, while/do/for, switch fall-through, break/continue/return,
+  grouped declarations, comma expressions, assignments, compound
+  assignments, ++/--, ternary, short circuit,
+  bitwise operators and shifts; integer casts; sizeof named type or unevaluated expression (including
+  array types, rows, calls, and dereferences). Conditional result typing
+  considers both arms without evaluating the unused one. Integer scalar
+  const declarations supported; modification refuses TYPE_CONST.
+- Object-like and simple function-like macros, undef, nested
+  #ifdef/#ifndef/#else/#endif and limited #if (numeric or defined);
+  virtual includes; standard header
+  names stdio.h/string.h/stdlib.h map to modeled library subset.
+- Byte strings, character arrays, simple printf (%d/%i/%u/%x with l/ll,
+  %s/%c/%%), puts, getchar, putchar, strlen, strcmp.
+- Typed byte-region malloc/calloc/realloc/free; checked memcpy/memmove,
+  memset, strcpy/strcat. Heap supports integer, pointer and simple
+  struct access, alignment and effective-type checks, allocation bounds
+  and void* transport. Virtual pointer representation fragments travel
+  with copied bytes; invalid nonzero pointer representations refuse
+  rather than manufacture host addresses.
+- Little-endian byte views of declared scalars, structs and nested arrays
+  including padding, pointer representations, typed memcpy, memset and
+  character aliases. Representation copies propagate indeterminate bytes
+  without evaluating scalar values; subsequent reads still refuse.
+  Canonical byte identities detect memcpy overlap even across member and
+  aggregate views.
+
+## Refusals and security
+Language: signed overflow, zero division, bad shift count/negative signed
+left shift, null, expired pointer, bounds, uninitialized reads, invalid or
+double free, misalignment, incompatible effective type, corrupted pointer
+representation, null indirect calls (UB_NULL_CALL) and incompatible
+indirect signatures (UB_CALL_TYPE), memcpy overlap, writes to read-only strings, invalid format
+type/arity, selected direct unsequenced conflicting accesses between
+ordinary operands or function arguments. A conflict links the two
+journal events. This check detects direct same-frame accesses and does
+not claim full C sequencing analysis; it requires audit enabled, default.
+The offending accesses may appear in the stopped run's journal, useful
+for diagnosing them; interpreter side effects are isolated from host.
+Indirect CALL events link their target pointer read, when directly
+observable, to the prior write event. Callback address corruption or
+invalid signatures cannot cause a native indirect branch.
+Typed heap accesses track byte ownership; declared representation byte
+reads/writes retain per-byte previous writer IDs, including scalar reads
+after byte modification. Aliasing and sequencing are still incomplete.
+
+Security-policy results separate from C UB: unspecified declared padding
+observations refused as SEC_INDETERMINATE_PADDING (copying those same
+bytes is allowed), gets and simple unbounded scanf refused, unregistered command execution refused; percent-n printf refused
+even with valid arguments; live heap leaks reported at normal exit and
+optional failOnLeak=1 raises SEC_LEAK; explicit taint sinks refuse
+SEC_TAINT before a registered dummy call. Untrusted getchar bytes carry
+"stdin"; taint survives integer conversions, ordinary arithmetic,
+bit operations, assignment, arrays and byte copies. A tainted format
+string is refused. Taint is explicit dataflow, not implicit control
+flow, pointer arithmetic taint, or general sanitization proof.
+APIs are simulated; no native command/shell/network/syscall execution.
+
+Resource refusals: separate node, recursion-depth, cell allocation,
+array/heap byte region, copy and audit-event budgets. Per-region heap
+limit currently 10000 bytes; cumulative cell allocation 100000. These
+are harness limits, not C undefined behavior or native allocation
+failure simulation. Separately, allocator failure injection returns
+modeled NULL and allows actual C handlers to execute.
+
+## Memory provenance
+By default engine~auditEnabled=1 and each addressed cell access records
+[id, step, action, address, function invocation / builtin or dummy,
+source line, old value, new value, previous writer or lifetime event].
+engine~auditEvents is ordered and reset on each run. IDs are stable
+for identical replay. Cells use deterministic scope/region labels,
+not identity hashes. Reads link the latest write, region faults link
+allocation/free; expired objects, allocations, writes, reads,
+security findings and leaks appear in the journal. Source line is
+best effort for modeled operations and macro/header origins.
+Object API access: e~auditEvents[eventID]. Console audit optionally
+filters address fragments, who EVENT inspects a particular event.
+Example verified: set#2 line 2 wrote scope1:x from 1 to 7 at event 4;
+main#1 line 7 read 7 at event 6, previous writer 4. A free at line 5
+is linked by the fault at line 6. Replay restores the same event IDs. Byte mutation and subsequent scalar
+read are also checked: the changed byte links its modifying function,
+while an unchanged byte links the initial declaration. An indirect call
+through a callback assigned by set#2 is traced CALL event 6 -> READ
+event 5 -> WRITE event 3, setter source line 3.
+
+## Dummy API and debugger
+    e=.CEngine~new
+    e~registerHeader("fetch.h","int fetch(int *out);")
+    ok=.CDummyResult~new(0,.array~of(.array~of(1,10)))
+    e~registerDummy("fetch",1,.array~of(ok,-5,ok))
+    d=.CDebugSession~new(source,e)
+    d~finish
+
+registerDummy(name,arity,value-or-sequence), repeats last value; FAIL
+hard refusal; CDummyResult result plus 1-based argument/value output
+writes. Can explicitly taint dummy data with e~taint(value,origin).
+e~registerSink("execute",1,"command") checks scalar or NUL-terminated
+byte string argument before invocation; a constant is accepted, tainted
+argument refused. API call record [name, ordinal, step, arguments,
+outcome, writes]. Stable cross-engine fault coordinate is name+ordinal
+rather than raw AST tick.
+
+CDebugSession runTo(N), step(), rewind(N), finish() return PAUSE,
+RETURN or REFUSE; position is pre-operation boundary, result value or
+diagnostic. engine~snapshot and optional tracing expose current scopes,
+engine~output, ~calls, ~auditEvents and ~heapLeaks are inspectable.
+engine~injectFaultAt(N) refuses before N; zero clears.
+Allocator failure configuration:
+    e~injectAllocationFailure("malloc",2)
+    e~injectAllocationFailure("realloc",1)
+    e~clearAllocationFailures
+
+Coordinates are per-name 1-based ordinals. For disabled single fault
+pass third argument 0. Injections return NULL without allocating or
+freeing existing data; failed realloc leaves original allocation live.
+calloc size multiplication overflow is a separate NULL result. Allocation
+attempts are exposed via e~allocationCalls (name, ordinal, step, byte
+count, attempt/injected-null/size-overflow); a normal attempt may still
+be refused by harness resource budgets. Config persists across rewind,
+while attempts reset per replay. errno is not modeled.
+Console: step s, rewind r, go g N, finish c, state v, calls, audit,
+who ID, leaks, simple dummy and fault commands; allocations,
+allocfail NAME ORDINAL, allocclear.
+
+Rewind is reproducible rerun from source + configured input/dummies,
+not a serialized persistent continuation. Changing outcomes replays
+from the beginning. Audit detects some direct unsequenced effects
+after collecting operand events. No host-native side effects.
+
+## Evidence on supplied r13938
+240 language/security cases (165 defined-result native C17 witnesses,
+75 expected refusals including unsupported operations and policy);
+7 modeled I/O witnesses, 23 debugger assertions, 36 provenance,
+22 allocation fault assertions and 18 taint/policy assertions.
+Claude independently tested v0.5: 1,000/1,000 untyped and 298/300
+new typed generated programs matched gcc/clang witnesses. Both wrong
+results arose from the conditional operator common type. All four
+minimized reports now pass v0.6, including hidden long overflow.
+The full independently generated typed corpus has not yet been rerun
+on v0.6. Raw current outputs in evidence/. Native compiler warns on
+the deliberately unevaluated divide-by-zero branch of ternary.c.
+Historical console/witness files are v0.3; muse-v0.6.txt is a historical
+C v0.5 comparison. Latest cross-engine evidence in the triad test kit.
+
+## Remaining limitations
+Floating point, unions, designated initializers, full qualifiers,
+full derived declarators, old-style declarations, variadic functions,
+argv, wide characters, full preprocessing and multi-unit linkage.
+Const integer scalar addresses, pointer/array/member const qualifiers,
+const parameters and typedefs not modeled. Conditional static type
+inspection covers supported expressions; full constant-expression
+constraints, null pointer constant detection and qualifiers incomplete.
+VLA sizeof, flexible arrays, aggregate effective type and pointer
+provenance incomplete. Declared indeterminate padding observations
+are a security policy; heap padding may conservatively refuse as
+uninitialized. Aggregate first-member identity and conversions,
+relational comparison of distinct members, pointer representation
+provenance mixing, full sequencing and alias analysis incomplete.
+Virtual LP64 little-endian, no native ABI or external API state, errno,
+pointer/integer and function/object pointer conversions. No durable
+serialized continuation; rewind is replay. Not full C conformance or
+proof of security.

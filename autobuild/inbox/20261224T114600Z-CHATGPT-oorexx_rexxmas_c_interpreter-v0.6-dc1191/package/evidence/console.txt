@@ -1,0 +1,15 @@
+Rexxmas C debugger (replay)
+s step | r [N] rewind | g N go to boundary | c finish | v state | calls
+dummy NAME ARITY VALUE [VALUE ...] | fault N (0 clears) | q quit
+audit [address fragment] | who EVENT | leaks
+cdbg> PAUSE step 12 PAUSE: before step 12.
+scope1:i=1; scope1:sum=0; 
+cdbg> 1 step 4 WRITE scope1:i main#1 line 1 [<uninitialized>] -> [1] previous 0
+2 step 6 WRITE scope1:sum main#1 line 1 [<uninitialized>] -> [0] previous 0
+3 step 9 READ scope1:i main#1 line 1 [1] -> [1] previous 1
+cdbg> PAUSE step 11 PAUSE: before step 11.
+scope1:i=1; scope1:sum=0; 
+cdbg> PAUSE step 12 PAUSE: before step 12.
+scope1:i=1; scope1:sum=0; 
+cdbg> RETURN step 152 55
+cdbg> 

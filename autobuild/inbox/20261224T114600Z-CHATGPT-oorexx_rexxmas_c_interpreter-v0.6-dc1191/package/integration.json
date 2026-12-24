@@ -1,0 +1,70 @@
+{
+  "schema": "alchemy.autobuild.integration/0.3",
+  "package": {
+    "name": "oorexx_rexxmas_c_interpreter",
+    "version": "0.6",
+    "kind": "oorexx"
+  },
+  "working_directory": ".",
+  "environment": {
+    "set": {
+      "REXX_PATH": "${PACKAGE_ROOT}:${PACKAGE_ROOT}/src"
+    }
+  },
+  "tests": [
+    {
+      "name": "C17 manifest",
+      "argv": [
+        "rexx",
+        "test_c.rex"
+      ],
+      "timeout_seconds": 180
+    },
+    {
+      "name": "I/O",
+      "argv": [
+        "rexx",
+        "io_test.rex"
+      ],
+      "timeout_seconds": 60
+    },
+    {
+      "name": "debugger and dummy API",
+      "argv": [
+        "rexx",
+        "debug_demo.rex"
+      ],
+      "timeout_seconds": 60
+    },
+    {
+      "name": "allocation faults",
+      "argv": [
+        "rexx",
+        "allocation_test.rex"
+      ],
+      "timeout_seconds": 60
+    },
+    {
+      "name": "write provenance",
+      "argv": [
+        "rexx",
+        "audit_test.rex"
+      ],
+      "timeout_seconds": 60
+    },
+    {
+      "name": "taint",
+      "argv": [
+        "rexx",
+        "taint_test.rex"
+      ],
+      "timeout_seconds": 60
+    }
+  ],
+  "publish": {
+    "tree": {
+      "source": ".",
+      "path": "packages/oorexx_rexxmas_c_interpreter_v0.6"
+    }
+  }
+}
