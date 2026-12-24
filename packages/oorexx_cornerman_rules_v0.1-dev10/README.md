@@ -1,0 +1,361 @@
+# oorexx_cornerman_rules v0.1-dev10
+
+Architecture: Tom Dyer. Code and text: Claude (Opus 5.6), 23 December 2026.
+Rule engine used, not changed: oorexx_business_rules v0.1-dev13, by ChatGPT.
+Core: tested in oorexx_cornerman v0.1-dev36. Lane: cornerman-rules.
+
+A Cornerman plugin. A customer makes a named decision endpoint, such as
+`checkPermitted` or `SourceControlLocation`: its parameters, what comes back, and
+groups of rules. Agents and programs call it and get a decision with its reasons.
+
+
+## Try it on your own computer
+
+    sh bin/try.sh
+
+It starts the real Cornerman core with this plugin, on your computer only, with an example endpoint and a prompt.
+Type `help`. `key anthropic` and then `message TEXT` asks a real model on your own key, at most 0.05 USD a question and
+0.50 USD a day; the key is typed unseen and stays in the scratch node until `quit`. `code python` writes code that runs as it is in another terminal. It needs ooRexx, curl, openssl and the
+repository of the estate; if this package is not in its `packages/`, set `ALCHEMY_REPO_ROOT`. `quit` stops it and deletes its keys.
+
+## The shortest path
+
+    rules.rule_put      group src, rule {"id":"now","rule":"code -> git"}
+    rules.endpoint_put  {"endpoint":"SourceControlLocation","groups":["src"],
+                         "returns":[{"name":"code","type":"STRING","values":["git","sourceforge"]}]}
+    rules.release       endpoint SourceControlLocation      (into dev)
+    rules.promote       to live, then to prod
+    rules.call          endpoint SourceControlLocation      -> {"code":"git"}
+
+`examples/permitted.rex` runs a larger one from first rule to coverage page.
+
+## Rules
+
+One of three forms:
+
+- a sentence: `if age < 18 and not (place = "Wales") then permitted -> no`.
+  Signs: = != < <= > >= in ( ), and, or, not, brackets. `code -> git` alone is always so.
+- `when` and `then`: `{"when":{"age":"< 18"},"then":{"permitted":"no"}}`
+- `language` and `definition`: any language below.
+
+Every rule can have `title`, `source`, `owner`, `from` (the day it comes into force),
+`until`, `regions`, `exceptRegions`, `applies`, `mandatory`, `priority`.
+
+- **Dates.** A new revision with a later `from` leaves the old one in force until the
+  day before. With the same or an earlier `from` it replaces the later ones. When a
+  revision ends, the one before it does not come back.
+- **LATEST** is how opinions are combined unless the endpoint says otherwise: the rule
+  that came into force last counts, and where it has no opinion the earlier rule stands.
+  Two rules of the same date that disagree are a conflict.
+- **History.** Every revision is kept with who, when and why, in a chain of digests.
+  `rules.history` says INTACT, or BROKEN and where. Somebody who can write the store could
+  rewrite the whole chain; the core's own journal has the digest of every change.
+- **Branches.** `rules.branch`, `rules.compare`, `rules.merge`. Where both sides changed one
+  rule the merge stops and asks. An endpoint can use a group under a condition
+  (`{"group":"eu","applies":{"place":["France"]}}`): a branch of the decision.
+
+## dev, live, prod
+
+`rules.release` puts a release into dev. `rules.promote` moves the same release to live,
+then prod. dev takes conflicts and gaps, to try them. live and prod refuse conflicts, and
+refuse gaps or an unfinished check unless somebody accepts that. A call goes to prod
+unless it names a stage, and never falls back to another. `rules.rollback` goes back to a
+release that was in the stage before. `rules.impact` says what would change, with example calls.
+
+## Questions and lookups
+
+A rule can need a value that somebody else must give.
+
+- `questions`: YESNO, LIKELIHOOD (the PHIA words, in order), PROBABILITY, CHOICE, NUMBER.
+- `lookups`: `project("sourceforge migration").state` in a sentence.
+- `from`, for all stages or for each: LLM, API, PERSON, ENDPOINT (another endpoint of the
+  same customer) or NOTED (the last `rules.note` about it, with `maxAgeDays`).
+
+A question is put only when its answer can change the decision, and only the
+parameters in `sends` go with it. A reply that is not one of the allowed answers is no
+answer. Then `ifNoAnswer` is used and marked as assumed, or the call answers QUESTIONS.
+A caller may answer only questions with `callerMayAnswer`: otherwise an agent that asks for
+permission would judge its own case.
+
+**What works today:** LLM, NOTED, ENDPOINT, and answers from a caller that may answer. API still needs a door in the core.
+
+To let an endpoint ask an LLM, the customer puts a key of anthropic, openai or xai on the page `/keys` and a limit for this
+plugin on `/questions`. Until then nothing is sent, and the answer says what is missing. In `from`, `provider`, `model` and
+`maxOutputTokens` may be named. An account that may only read asks nothing. One question can take a minute.
+**Tested against a provider on this computer. No model of a vendor has been called yet.**
+
+How it asks: one question at a time, first the one on which most open rules rest, and it stops as soon as the decision is
+known. The core gives four passes, so after two answers all questions that still matter go together; in a chain with
+more than one step that asks they go together from the start. Nothing is written until no question is out.
+A probability from an LLM is its opinion, not a measured frequency.
+
+## A task for an LLM on a date
+
+`rules.task_put`: a date, an instruction, the rule to set when the answer is yes, and when to
+look again. Something must start the agent each day, for example its own scheduler:
+
+    Call rules.tasks with due = true. Do each task. Report with rules.task_report.
+
+The user writes the rule beforehand; the agent only reports YES, NO or CANNOT_TELL with
+evidence. The rule goes to prod only when the task says so and nothing else is waiting.
+Prefer a dated rule with a lookup when the state can be looked up: then no agent needs
+the right to change rules.
+
+## Who may do what through MCP
+
+- An agent that **requests** has a read-only account: `rules.call`, `rules.describe`. The core has
+  two roles, so it can also read groups, history and reports. It cannot change anything.
+- An agent that **configures for a user** works in the user's account and names itself in
+  `agent`. History records both. The name is what the agent says; it is not proved.
+
+## Code to paste
+
+`rules.snippet` with an endpoint and a language gives code with the endpoint's own names in it. Show it to the
+user as it is. Python, with `clients/cornerman_rules.py` beside the program:
+
+    from cornerman_rules import decide
+
+    if decide("checkPermitted", age=44, place="Wales")["permitted"] == "yes":
+
+The answer has `files`: what goes beside the code (`cornerman_rules.py`, `decide.cls`, `decide.js`). For a number,
+a date or free text the code keeps the value; it compares nothing.
+
+A web page, with `decide.js` on your own site. **Not yet:** Cornerman has no address for web pages, so it shows nothing today.
+
+    <script src="/decide.js" data-url="https://..." data-key="YOUR-PUBLIC-KEY" defer></script>
+    <div data-decide="checkPermitted" data-with="age: #age, place: #place" data-show="permitted = yes" hidden> ... </div>
+
+Also javascript (on a server), php, curl, oorexx, and `ai`: a text for CLAUDE.md or AGENTS.md that tells an AI
+which writes code to call the endpoint and never to copy its rules.
+
+- Without a decision each of them stops or stays hidden. None says yes by default.
+- What a page hides is still in the page. The server must ask again before it does anything.
+- A page may only ask an endpoint with `"public":{"sites":["https://shop.example"],"results":["permitted"]}`. It gets those results and nothing else.
+- Every answer has `rulesChangeOn` when the rules in force change on a known day.
+- A release that would break code already pasted goes to prod only with `accept_breaks`.
+
+## Talk through the holes
+
+`rules.holes` gives one hole at a time: a case that no rule covers, two rules that disagree, or something about the
+data that nobody has said. It has the words to read out, an example and the choices. The user chooses, never the
+agent. `rules.hole_fill` tries the choice on a copy, writes it as a rule for exactly those cases and days when the
+example then gets that answer, and gives the next hole. Nothing is live before a release.
+
+A hole that was only sampled gets no rule from samples. Two rules that come into force on the same day and disagree
+cannot be settled by a later rule: that is said, and a person changes one of them.
+
+## A chain of checks and API calls
+
+`examples/process.json`. A process has steps:
+
+| Step | What it does |
+|---|---|
+| `ask` | one of your endpoints decides. `go` lists the results that go on; every other result stops |
+| `get` | reads from your API. `take` names each value, its type and limits; anything else stops |
+| `person` | the run waits. The answer has `state`; your program keeps it and sends it back with the answer |
+| `do` | an API call that changes something. Sent once, with an Idempotency-Key |
+
+- Every check comes before the first `do`. A process that checks later is refused when it is put.
+- A step gets what its `with` lists and nothing else. `whoGetsWhat` shows it for the whole chain.
+- The result is DONE, STOPPED, WAITING, COULD_NOT_CHECK, NOT_DONE, PARTLY_DONE, UNSURE, ALREADY_SENT or INVALID. UNSURE: it may have been done, and it is not sent again.
+- Give a `key`, for example the order number: the same key changes something once.
+- `try` runs the checks, carries every `get`, and shows the first `do` without sending it.
+
+## Decisions about people
+
+In an endpoint or a process:
+
+    "data":{"about":"PEOPLE","effect":"SIGNIFICANT","decides":"MACHINE","law":["UK"],"basis":"CONTRACT",
+            "purpose":"...","contact":"rights@bank.example.org","keepDays":400,"children":false,
+            "fields":{"income":"PERSONAL","illness":"SPECIAL"},"condition":"EXPLICIT_CONSENT","withhold":["fraud-rule"]}
+
+What follows from it. Sources: UK GDPR 22A to 22D (in force since 5 February 2026), EU GDPR 22, and the Information
+Commission's guidance on automated decisions of 9 December 2026. **This is a tool, not legal advice.**
+
+- Refused for live and prod, and nobody can accept it here: special category data without a condition; recognised legitimate interests as the basis (UK); no contract, law or explicit consent (EU); no contact; "a person decides" where the machine acts before a person has seen the case.
+- Setting rules beforehand does not make a decision a person's decision. In a chain, a step that can say no before the person is named: there the machine decided.
+- Data that is asked for and used by nothing is named, and so is sensitive data that goes to an API or an LLM.
+- What nobody has said is asked, by `rules.holes` too.
+- Each decision has a **receipt** and a **notice** in plain words. Keep the receipt; send the notice. We keep neither, only the key that seals receipts. Who can read the library can make a seal, so it proves nothing to a third party.
+- `rules.receipt_check` decides again with the same release, day and answers.
+- `rules.review_open`, `rules.reviews`, `rules.review_delay`, `rules.review_close`: due in one month, put off once by at most two. Only a person closes one. A call that names an agent is refused; an agent that does not name itself cannot be seen here.
+
+Notices are in English only. The program makes no impact assessment and keeps no register of processing.
+
+## Over HTTPS, with a key
+
+With Cornerman v0.1-dev36 a person makes a key for this plugin on the page `/programs`. A program sends it as
+`Authorization: Bearer cmk_...`. The code of `rules.snippet` works as it is, with the key in the environment as `CORNERMAN_KEY`.
+
+| Address | What it does |
+|---|---|
+| `POST /api/decide/NAME` | Decides. Body: `{"parameters":{...}}`, optional `answers`, `stage`, `asOf`. `GET` describes the endpoint |
+| any method `/api/gateway/NAME/...` | The call gateway, below |
+| `POST /api/process/NAME` | Runs a chain. Body: `{"parameters":{...}}`, optional `stage`, `key`, `try` |
+| the same address | Goes on after a person: `{"state":{...},"answer":"yes","person":"Ann","reason":"..."}` |
+
+- **Read `status`, not only the HTTP code.** A GAP or a CLARIFY of `/api/decide` is a 200 with no decision. The clients in `clients/` do this.
+- A chain answers 200 however it ends, also UNSURE. Many programs repeat every 5xx by themselves, and this one must not be repeated blindly.
+- A chain that changes something needs `key`, your own name for the run, such as the order number. The same key changes it once.
+- `person` says who gave the answer. It is what your program says; it cannot be checked here.
+- A gateway may read only these headers here: Decision-Stage, Decision-Answers, X-Region, X-Country, X-Language, X-Channel, X-Client, X-Version, Accept-Language. The core hands over no others, so a gateway that reads another one answers 501 and decides nothing. For something else use the query or the body.
+- A header sent twice arrives as one value with a comma. It matches no rule that names a value, but `otherwise` would answer.
+- The receipt of a decision about a person is in the body, with the notice. With a redirect it comes in the headers Decision-Receipt, Decision-Receipt-2 and so on: put them together, then decode base64.
+- PASS, and the steps `get` and `do` of a chain, wait for the carrier of the core: 503, or NOT_DONE.
+- Web pages (`/api/public/`) have no address in the core yet.
+- A read-only account cannot make a key.
+
+## The call gateway
+
+A client's program calls `/api/gateway/NAME/...` as if it were the API behind it. The rules
+decide what happens to the call. In the definition of the endpoint (`examples/gateway.json`):
+
+    "gateway": {
+      "read":    {"repo":"path.1", "amount":"body.order.amount", "region":"header.x-region",
+                  "tag":{"from":"query.tag","ifAbsent":"none"}},
+      "by":      "code",
+      "do":      {"git":{"action":"PASS","target":"git"},
+                  "sourceforge":{"action":"REDIRECT","target":"sf"}},
+      "targets": {"git":{"url":{"dev":"https://dev.git.example.org/api","prod":"https://git.example.org/api"},
+                         "rest":true,"query":true,"credential":"git-key"},
+                  "sf":{"url":"https://sourceforge.example.org/p/{repo}"}}}
+
+| Action | What the client gets |
+|---|---|
+| PASS | the target's own answer, unchanged: also its redirects and its own questions |
+| REDIRECT | 307, 302 or 303 and Location. Never a permanent one: rules have dates |
+| ANSWER | the decision |
+| REFUSE | 403, or the status and message of the endpoint |
+| clarify | 422 `application/problem+json` with `needs`: each has name, `in` (where to put it), a JSON schema, and the question. The client sends the whole call again. Nothing is kept, and the rules are asked afresh |
+
+- No decision means that nothing is carried (503). There is no default target.
+- A parameter that is absent is not known, and the client is asked when it matters. `ifAbsent` says what absence means.
+- `Decision-Stage` picks dev, live or prod; `Decision-Answers` holds answers as JSON. Every answer names endpoint, stage, release and digest.
+- The client cannot choose the host. Parameters go into path and query only, encoded.
+- A call that can be read in two ways is refused: a JSON name twice, a query name or header that is read and comes twice, a number such as 1e3 or 007. Otherwise the rules could judge one value and the target act on another.
+- `Authorization`, `Cookie` and hop-by-hop headers are not passed on. `credential` is the name of a key; the carrier adds it.
+- When a target fails after it may have acted, the answer says `mayHaveActed` and nothing is sent again.
+- `rules.gateway_try` shows over MCP what would happen, without carrying and without the target's host.
+
+**Meters.** The plugin reports facts, never WLU or a price: `rules.decisions` (1 when the rules decided, also
+when they decided to refuse), `rules.evaluated` (rules looked at, in every round, also for a try) and
+`rules.carried` (1 when a target answered). A bad parameter, a call that needs more, a gap or a conflict is no
+decision. An endpoint that asks another one counts as one decision. The core does the rest. The core's route
+will read them from `RulesDesk~work`; the MCP tools report them already.
+
+**The carrier.** The plugin carries nothing itself. `RulesDesk~carrier` is an object with the method
+`carry(packet)`. The packet has method, url, headers, body, credential (a name), timeoutSeconds, maxBody,
+`publicOnly` (after looking up the name, refuse a private address) and `followRedirects` (always false).
+It answers a directory: status, headers, body; or failed (TIMEOUT, CONNECT, ...) and sent. The core has no such
+door yet, so PASS answers 503 there. The other four work over HTTPS.
+
+## Digests
+
+SHA-256 is computed by OpenSSL through Foreign Runtime: inside Cornerman by the core, and in the tests and
+`bin/rules.rex` by `RulesCrypto.cls`. Your own program outside Cornerman should also have
+`::requires "RulesCrypto.cls"`. Without it the pure ooRexx version is used, which takes about a second for 1,500 bytes.
+
+## Coverage
+
+`rules.coverage`: for each period and region covered, gaps, conflict or not proved; every rule
+with its state and warnings; counts of real calls. As data or one HTML page
+(`examples/coverage.html`). Counts only: no parameters and no answers.
+
+---
+
+A release made by dev2 is refused by dev3, because the digest now covers questions, lookups and gateway too: release it again.
+
+---
+
+The rest describes a whole declaration in one JSON text, for `rules.check` and `rules.decide`.
+
+## A declaration
+
+See `examples/loan.json`.
+
+- `fields`: name, type (NUMBER, STRING, BOOLEAN, DATE, RELATION), and limits:
+  `values`, `min`, `max`, `whole`. Limits matter: they say which requests are
+  allowed, so the check looks for gaps there and nowhere else.
+- `outputs`: name, type, `values`, and `combine`, how several opinions become one.
+- `rules`: `id`, `language`, `version`, `definition`, `output`. Optional:
+  `applies` (field to test; the rule is used only then), `from` and `until`
+  (first and last day, both included), `priority`, `mandatory`, `map` (what the
+  rule says, to a value of the output). A rule that says `NONE` has no opinion.
+- `derived`: a name given by one rule and read by others.
+- `otherwise`: the value of an output when no rule speaks. The answer says so.
+
+`combine`: ANY (all must agree), UNIQUE (only one may speak), SEVEREST (first in
+`values`), PRIORITY (highest number), SUM, MIN, MAX, COLLECT (a list). For the
+first four a `mandatory` rule that speaks silences those that are not mandatory.
+
+## Languages
+
+| Language | Reads | For |
+|---|---|---|
+| DECISION-TABLE 1 | numbers, text, true/false, dates | tables with the DMN hit policies (this package) |
+| FEEL 1.5-profile2, profile1 | numbers | one expression. Not full FEEL |
+| DATALOG positive-2, positive-1 | relations, numbers | facts and clauses with one query |
+| NORMATIVE snapshot-1 | numbers, dates | oblige, prohibit, permit |
+| NUMERIC-DECISION 1, LITERAL-DECISION 1 | numbers; nothing | one limit; a constant |
+
+"Numbers" includes true/false as 1/0 and a date as YYYYMMDD. A rule that reads
+text in a language that has none is refused with that reason. A new language needs
+the engine's plugin contract and one line in `RulesLanguages`.
+
+    policy UNIQUE
+    age | country || decision
+    < 18 | - || "REJECT"
+    [18..65) | "UK","IE" || "APPROVE"
+
+## What PROVED means
+
+A rule that only compares facts with limits says the same everywhere between two
+limits, so one request for each interval stands for all of them. The check runs
+the real rules on those: that is PROVED. Where a rule calculates with a fact that has no
+short list of values, compares two facts, or the cases are too many, the answer is SAMPLED: what is
+reported is real, and something may be missing. Relations are NOT_ANALYSED.
+`proof` is about gaps, `conflicts` about conflicts; they can differ.
+Conflicts under PRIORITY or with mandatory rules are SAMPLED when the cases are
+too many to walk.
+
+## Publishing
+
+An endpoint with an error is not published. One with gaps needs `accept_gaps`. A
+published version never changes; every decision names its version and SHA-256.
+Each customer's library is in that customer's own zoned store.
+
+## Install
+
+The plugin needs `oorexx_business_rules_v0.1-dev13` on Cornerman's REXX_PATH and a
+line in `plugins.book`, signed by Tom Dyer. Nothing is installed or sealed yet.
+
+## At a shell
+
+    rexx bin/rules.rex check examples/loan.json
+    rexx bin/rules.rex decide examples/loan.json examples/loan.facts.json
+    rexx bin/rules.rex dmn examples/approval.dmn holiday 1
+
+## Limits
+
+- The core passes scalar arguments, so declarations and facts travel as JSON text.
+- The store has no "write only if absent": two publishes of one new version at the
+  same moment could both be accepted, and the later text would stand.
+- DMN import takes decision tables and simple expressions. Contexts, functions,
+  invocations and imported models are named and left out.
+- One tool call does a limited amount of work, under one second here for 60 rules on 10 parameters. Beyond it the check says SAMPLED. `bin/rules.rex check` has no limit.
+- Without OpenSSL the digest runs in Rexx and takes seconds. In the core it does not.
+- It tells whether rules are consistent and complete, not whether they are right
+  or lawful.
+
+## Tests
+
+`rexx bin/run_integration.rex .` with ALCHEMY_REPO_ROOT set. The Cornerman core
+test builds librexxsql.so unless REXXSQL_LIB names one. `tests/brute.py` is Python
+on purpose: a judge that shares no code with the thing it judges. Results:
+`MEASUREMENTS.md`. DMN models of the kit are not in the package.
+
+## Speed
+
+What was compiled once is kept (`RulesShelf.cls`), keyed by the SHA-256 of its whole content and never by a name, so a change is seen at
+once and two customers never share a rule that differs. At most 48 of each kind and 4,000,000 characters. A release is checked against
+its digest at each call. `tests/walk_same.rex` compares the answers with and without it.
