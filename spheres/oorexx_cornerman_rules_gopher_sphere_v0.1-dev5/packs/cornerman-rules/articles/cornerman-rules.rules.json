@@ -1,0 +1,28 @@
+{
+ "authority": "project-artifact",
+ "id": "cornerman-rules.rules",
+ "kind": "article",
+ "section": "use",
+ "sphere": "cornerman-rules",
+ "version": "0.1-dev5",
+ "title": "Rules: sentences, dates, regions, history, branches",
+ "summary": "A rule is a sentence (if project(\"x\").state = \"ready\" then code -> sourceforge), or when and then, or a language and a definition. Groups hold rules; a rule put again is a new revision. Architecture: Tom Dyer. Code and article: Claude (Opus 5.6), 23 December 2026. Rule engine: oorexx_business_rules, by ChatGPT.",
+ "invariants": [
+  "A later from leaves the old revision in force until the day before; the same or an earlier from replaces the later ones.",
+  "LATEST is the default way to combine: the rule that came into force last counts, and where it has no opinion the earlier rule stands. Rules of the same date that disagree are a CONFLICT.",
+  "regions names areas of the endpoint; exceptRegions takes some away.",
+  "rules.history shows who, when, why and what changed, and whether the chain of digests is INTACT.",
+  "rules.branch, rules.compare and rules.merge; a merge stops where both sides changed one rule.",
+  "A group under applies is a branch of the decision."
+ ],
+ "provenance": [
+  {
+   "artifact": "packages/oorexx_cornerman_rules_v0.1-dev5.zip",
+   "sha256": "34f0c1f11549bb8bc1acd5c238d3d0813ade8201f0393d2d1b1cdb9b63354476"
+  }
+ ],
+ "related": [
+  "cornerman-rules.endpoint",
+  "cornerman-rules.stages"
+ ]
+}

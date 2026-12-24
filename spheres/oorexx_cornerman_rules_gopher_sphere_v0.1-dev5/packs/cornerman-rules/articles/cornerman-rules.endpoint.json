@@ -1,0 +1,27 @@
+{
+ "authority": "project-artifact",
+ "id": "cornerman-rules.endpoint",
+ "kind": "article",
+ "section": "use",
+ "sphere": "cornerman-rules",
+ "version": "0.1-dev5",
+ "title": "Make and call a decision endpoint",
+ "summary": "Five calls: rules.rule_put, rules.endpoint_put, rules.release, rules.promote, rules.call. The definition holds endpoint, title, parameters, returns, groups, regions, questions, lookups, derived and otherwise. Architecture: Tom Dyer. Code and article: Claude (Opus 5.6), 23 December 2026. Rule engine: oorexx_business_rules, by ChatGPT.",
+ "invariants": [
+  "parameters may be absent: SourceControlLocation has none.",
+  "Without returns, permitted comes back: no, refer or yes, the most severe first.",
+  "rules.call answers DECIDED, QUESTIONS, CLARIFY, GAP, CONFLICT, INVALID or RULE_ERROR, with because: each rule, its revision, title and source.",
+  "rules.describe gives parameters and an OpenAPI 3.1 text.",
+  "rules.coverage reports by period and region, with counts of real calls and no parameters."
+ ],
+ "provenance": [
+  {
+   "artifact": "packages/oorexx_cornerman_rules_v0.1-dev5.zip",
+   "sha256": "34f0c1f11549bb8bc1acd5c238d3d0813ade8201f0393d2d1b1cdb9b63354476"
+  }
+ ],
+ "related": [
+  "cornerman-rules.rules",
+  "cornerman-rules.stages"
+ ]
+}
