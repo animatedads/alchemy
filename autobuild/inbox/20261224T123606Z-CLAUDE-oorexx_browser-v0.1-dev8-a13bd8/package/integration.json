@@ -1,0 +1,41 @@
+{
+ "schema": "alchemy.autobuild.integration/0.3",
+ "package": {
+  "name": "oorexx_browser",
+  "version": "0.1-dev8",
+  "kind": "oorexx"
+ },
+ "working_directory": ".",
+ "environment": {
+  "set": {
+   "ALCHEMY_REPO_ROOT": "${REPO_ROOT}"
+  },
+  "prepend_path": [],
+  "report": [
+   "ALCHEMY_REPO_ROOT"
+  ],
+  "rexx_path": {
+   "mode": "replace",
+   "entries": [
+    "${PACKAGE_ROOT}"
+   ],
+   "require_entries": true
+  }
+ },
+ "tests": [
+  {
+   "name": "browser-packages-and-real-cornerman-core",
+   "argv": [
+    "sh",
+    "tests/autobuild.sh"
+   ],
+   "timeout_seconds": 1800
+  }
+ ],
+ "publish": {
+  "tree": {
+   "source": ".",
+   "path": "packages/oorexx_browser_v0.1-dev8"
+  }
+ }
+}
