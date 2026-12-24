@@ -1,0 +1,44 @@
+{
+ "kind": "article",
+ "id": "asm.freeze",
+ "sphere": "oorexx-asm-machine",
+ "version": "0.1-dev4",
+ "title": "Freezing a machine and making a twin",
+ "section": "architecture",
+ "summary": "AsmState.cls writes a machine as text, ASM_MACHINE_STATE/1, and builds a fresh machine from it. It follows KL10_STATE/1 and IBM4361_STATE/2: a versioned contract with a SHA-256 digest, not an object dump.",
+ "authority": "built and tested offline (architecture Tom Dyer; code and writing Claude (Opus 5.6), 2026-12-24)",
+ "invariants": [
+  "Whatever could change how the program goes on is in it, or freeze refuses (NOT_FREEZABLE)",
+  "The tape, notes and refusals are history and stay out: the same state gives the same bytes, however it was reached",
+  "A thawed machine keeps its step number and cannot go back further than the freeze",
+  "Unknown, repeated, missing or changed records are refused (BAD_STATE)",
+  "The digest shows damage, not who wrote the file"
+ ],
+ "procedure": [
+  "state=.AsmState~new; state~freeze(machine)~save(path); other=state~load(path)",
+  "twin=state~twin(machine) gives a second future from the same moment",
+  "An own environment answers stateSchema, frozenOptions and restoreOptions and is passed to load(path,environment)",
+  "rexx asm.rex freeze a.out --steps 900 --to a.state; rexx asm.rex debug a.state"
+ ],
+ "provenance": [
+  {
+   "artifact": "packages/oorexx_asm_machine_v0.1-dev4/src/AsmState.cls",
+   "sha256": "c934a44c43272a096282a456ddc534404dfaad63a380e13d80b34a7cf02b0a01",
+   "claim": "the codec"
+  },
+  {
+   "artifact": "packages/oorexx_asm_machine_v0.1-dev4/tests/witness/midway.rex",
+   "sha256": "a3f54e95e098762c1d422d6a47a7d9ee1918ef2d5cb63a08ea8d70ca4c48f296",
+   "claim": "frozen eight times on the way"
+  },
+  {
+   "artifact": "packages/oorexx_asm_machine_v0.1-dev4/tests/test_programs.rex",
+   "sha256": "41c2bef598a2093e3b21c492d234b53c888a222b9b2e1fc8821bde66463e7dbb",
+   "claim": "every chip and every memory"
+  }
+ ],
+ "qualification_boundaries": {
+  "status": "375 suite checks pass; 0 unexplained differences from hardware, QEMU, SingleStepTests or uCsim on eight chips; 48 of 48 compiled C runs agree",
+  "field": "ooRexx 5.3.0 from the GitHub mirror; dev1 to dev3 also in Autobuild; not run on r13196"
+ }
+}

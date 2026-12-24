@@ -1,0 +1,66 @@
+{
+ "kind": "article",
+ "id": "asm.witness",
+ "sphere": "oorexx-asm-machine",
+ "version": "0.1-dev4",
+ "title": "Evidence",
+ "section": "qualification",
+ "summary": "Random instructions are run here, taken back, and compared with a witness: the host processor for x86-64, QEMU for MC68000, RISC-V, ARM and Thumb, SingleStepTests for the 6502 and Z80, uCsim for the 8051. C from each chip's own compiler gives the processor's answer.",
+ "authority": "built and tested offline (architecture Tom Dyer; code and writing Claude (Opus 5.6), 2026-12-24)",
+ "invariants": [
+  "QEMU's memory shifts are defective and are counted apart; its V flag for memory ASL is not compared",
+  "Unicorn 2.1.4 model number 0 is the MC68000, although its header names it otherwise",
+  "uCsim lets a program write the P bit of PSW; the manual ties it to the accumulator, so those cases are counted apart",
+  "No witness checks the serial ports of the CH32V003 and the 8051",
+  "A case refused by both sides counts as refused, not as passed"
+ ],
+ "procedure": [
+  "UNICORN=/path/to/unicorn sh run_tests.sh witness"
+ ],
+ "provenance": [
+  {
+   "artifact": "packages/oorexx_asm_machine_v0.1-dev4/tests/witness/native_x86.c",
+   "sha256": "4fbeaa7a1bf13ace81678b2bdfe692a26c28d02ae793f391c0d3efb7d1787922",
+   "claim": "the processor as witness"
+  },
+  {
+   "artifact": "packages/oorexx_asm_machine_v0.1-dev4/tests/witness/qemu_m68k.c",
+   "sha256": "1cc0fa2ae306af98cb2bb6fcf6e27901867962cd05ce2152bcf434f49d805554",
+   "claim": "QEMU as witness"
+  },
+  {
+   "artifact": "packages/oorexx_asm_machine_v0.1-dev4/tests/witness/compiled.sh",
+   "sha256": "6249ac3028e366eda0511aabf91da306c98185cbfb23ec55f0b7f048ff878978",
+   "claim": "compiled C on eight chips"
+  },
+  {
+   "artifact": "packages/oorexx_asm_machine_v0.1-dev4/tests/witness/ucsim_8051.rex",
+   "sha256": "d31610d9f5d908730eb23a26a67dddd4c8e88dab31e83a8637739dfcc5040585",
+   "claim": "uCsim as witness"
+  },
+  {
+   "artifact": "packages/oorexx_asm_machine_v0.1-dev4/tests/witness/short_forms.rex",
+   "sha256": "fab9daa981ad7d1f4d1c4c4db9a3dde6e5e4d285a8de423f7735444a2daa04c3",
+   "claim": "every 16-bit RISC-V code"
+  },
+  {
+   "artifact": "packages/oorexx_asm_machine_v0.1-dev4/tests/witness/vectors.rex",
+   "sha256": "92243478f99c4320957ce13c198e77a5923f6cf1adf72306212ef77ba734896f",
+   "claim": "hardware vectors"
+  },
+  {
+   "artifact": "packages/oorexx_asm_machine_v0.1-dev4/tests/witness/unknown_sse.rex",
+   "sha256": "265f6f52ac9ce921fb354aa807302034782ecc2443b87e7996f29901fe60b234",
+   "claim": "the same for SSE"
+  },
+  {
+   "artifact": "packages/oorexx_asm_machine_v0.1-dev4/tests/witness/unknown_x86.rex",
+   "sha256": "cfabc2632a4812a376e3c6fb17cc7ab9e2901a55e9e8d3b45e6aa32f5d067782",
+   "claim": "proof that no bit is wrongly claimed to be known"
+  }
+ ],
+ "qualification_boundaries": {
+  "status": "375 suite checks pass; 0 unexplained differences from hardware, QEMU, SingleStepTests or uCsim on eight chips; 48 of 48 compiled C runs agree",
+  "field": "ooRexx 5.3.0 from the GitHub mirror; dev1 to dev3 also in Autobuild; not run on r13196"
+ }
+}

@@ -1,0 +1,43 @@
+{
+ "kind": "article",
+ "id": "asm.elf",
+ "sphere": "oorexx-asm-machine",
+ "version": "0.1-dev4",
+ "title": "Reading a linked ELF file",
+ "section": "start",
+ "summary": "AsmElf.cls reads statically linked ELF files for x86-64, m68000, riscv32, ch32v003 and armv4t: segments with permissions, zeroed memory behind them, entry, functions and data by name. The file may come from a stranger.",
+ "authority": "built and tested offline (architecture Tom Dyer; code and writing Claude (Opus 5.6), 2026-12-24)",
+ "invariants": [
+  "Every offset, size and count is checked before use; at most 64 MB of file and 16 MB of memory",
+  "Refused by name: another chip, object files, dynamic linking, damaged headers (BAD_ELF, NOT_LINKED, UNKNOWN_CHIP, DOES_NOT_FIT)",
+  "Thread-local storage is refused for a whole program and allowed when one function is started",
+  "Reading a file never runs anything in it"
+ ],
+ "procedure": [
+  "program=.AsmElf~read(bytes)",
+  "program=.AsmElf~read(bytes,'fib') starts one function like a C function",
+  "machine=.AsmMachines~machineFor(.AsmMachines~newCpu(program~chip),program)",
+  "rexx asm.rex list a.out disassembles its functions"
+ ],
+ "provenance": [
+  {
+   "artifact": "packages/oorexx_asm_machine_v0.1-dev4/src/AsmElf.cls",
+   "sha256": "ff39729282e97150970f8ae60f8b48db7ca9fec252ca6fb786f38248a2ed284c",
+   "claim": "the reader"
+  },
+  {
+   "artifact": "packages/oorexx_asm_machine_v0.1-dev4/tests/witness/elf.sh",
+   "sha256": "602b5c314674b37566a03b447c1ab2d623f425a0b07bb103bcd5009ecd59e5c0",
+   "claim": "programs of four compilers"
+  },
+  {
+   "artifact": "packages/oorexx_asm_machine_v0.1-dev4/tests/witness/fuzz_elf.rex",
+   "sha256": "36f4aa6a6cfddad9595aad04adcc037d3a865eabfbe2c7c70e04538fc5786ca3",
+   "claim": "damaged files"
+  }
+ ],
+ "qualification_boundaries": {
+  "status": "375 suite checks pass; 0 unexplained differences from hardware, QEMU, SingleStepTests or uCsim on eight chips; 48 of 48 compiled C runs agree",
+  "field": "ooRexx 5.3.0 from the GitHub mirror; dev1 to dev3 also in Autobuild; not run on r13196"
+ }
+}
