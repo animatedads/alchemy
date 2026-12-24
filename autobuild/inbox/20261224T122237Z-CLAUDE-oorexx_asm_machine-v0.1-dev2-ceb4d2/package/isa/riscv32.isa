@@ -1,0 +1,132 @@
+# Published instruction set: RISC-V RV32IMA
+# Notation follows the RISC-V Unprivileged ISA manual, "Instruction Set Listings": bit 31 first,
+# imm[12|10:5] says which bits of the immediate stand in that place.  RISC-V has no flags.
+chip: riscv32
+title: RISC-V RV32IMA, user level
+source: The RISC-V Instruction Set Manual, Volume I: Unprivileged ISA (RV32I 2.1, M 2.0, A 2.1)
+byteorder: little
+flags:
+= LUI | Load the upper 20 bits |
+rd, uimm | imm[31:12] rd 0110111
+= AUIPC | Add upper 20 bits to PC |
+rd, uimm | imm[31:12] rd 0010111
+= JAL | Jump and link |
+rd, label | imm[20|10:1|11|19:12] rd 1101111
+= JALR | Jump to register and link |
+rd, imm(rs1) | imm[11:0] rs1 000 rd 1100111
+= BEQ | Branch if equal |
+rs1, rs2, label | imm[12|10:5] rs2 rs1 000 imm[4:1|11] 1100011
+= BNE | Branch if not equal |
+rs1, rs2, label | imm[12|10:5] rs2 rs1 001 imm[4:1|11] 1100011
+= BLT | Branch if less, signed |
+rs1, rs2, label | imm[12|10:5] rs2 rs1 100 imm[4:1|11] 1100011
+= BGE | Branch if not less, signed |
+rs1, rs2, label | imm[12|10:5] rs2 rs1 101 imm[4:1|11] 1100011
+= BLTU | Branch if less, unsigned |
+rs1, rs2, label | imm[12|10:5] rs2 rs1 110 imm[4:1|11] 1100011
+= BGEU | Branch if not less, unsigned |
+rs1, rs2, label | imm[12|10:5] rs2 rs1 111 imm[4:1|11] 1100011
+= LB | Load byte, sign-extended |
+rd, imm(rs1) | imm[11:0] rs1 000 rd 0000011
+= LH | Load halfword, sign-extended |
+rd, imm(rs1) | imm[11:0] rs1 001 rd 0000011
+= LW | Load word |
+rd, imm(rs1) | imm[11:0] rs1 010 rd 0000011
+= LBU | Load byte, zero-extended |
+rd, imm(rs1) | imm[11:0] rs1 100 rd 0000011
+= LHU | Load halfword, zero-extended |
+rd, imm(rs1) | imm[11:0] rs1 101 rd 0000011
+= SB | Store byte |
+rs2, imm(rs1) | imm[11:5] rs2 rs1 000 imm[4:0] 0100011
+= SH | Store halfword |
+rs2, imm(rs1) | imm[11:5] rs2 rs1 001 imm[4:0] 0100011
+= SW | Store word |
+rs2, imm(rs1) | imm[11:5] rs2 rs1 010 imm[4:0] 0100011
+= ADDI | Add immediate |
+rd, rs1, imm | imm[11:0] rs1 000 rd 0010011
+= SLTI | Set if less, signed, immediate |
+rd, rs1, imm | imm[11:0] rs1 010 rd 0010011
+= SLTIU | Set if less, unsigned, immediate |
+rd, rs1, imm | imm[11:0] rs1 011 rd 0010011
+= XORI | Exclusive or immediate |
+rd, rs1, imm | imm[11:0] rs1 100 rd 0010011
+= ORI | Or immediate |
+rd, rs1, imm | imm[11:0] rs1 110 rd 0010011
+= ANDI | And immediate |
+rd, rs1, imm | imm[11:0] rs1 111 rd 0010011
+= SLLI | Shift left by a constant |
+rd, rs1, shamt | 0000000 shamt rs1 001 rd 0010011
+= SRLI | Shift right, zero fill, by a constant |
+rd, rs1, shamt | 0000000 shamt rs1 101 rd 0010011
+= SRAI | Shift right, sign fill, by a constant |
+rd, rs1, shamt | 0100000 shamt rs1 101 rd 0010011
+= ADD | Add |
+rd, rs1, rs2 | 0000000 rs2 rs1 000 rd 0110011
+= SUB | Subtract |
+rd, rs1, rs2 | 0100000 rs2 rs1 000 rd 0110011
+= SLL | Shift left |
+rd, rs1, rs2 | 0000000 rs2 rs1 001 rd 0110011
+= SLT | Set if less, signed |
+rd, rs1, rs2 | 0000000 rs2 rs1 010 rd 0110011
+= SLTU | Set if less, unsigned |
+rd, rs1, rs2 | 0000000 rs2 rs1 011 rd 0110011
+= XOR | Exclusive or |
+rd, rs1, rs2 | 0000000 rs2 rs1 100 rd 0110011
+= SRL | Shift right, zero fill |
+rd, rs1, rs2 | 0000000 rs2 rs1 101 rd 0110011
+= SRA | Shift right, sign fill |
+rd, rs1, rs2 | 0100000 rs2 rs1 101 rd 0110011
+= OR | Or |
+rd, rs1, rs2 | 0000000 rs2 rs1 110 rd 0110011
+= AND | And |
+rd, rs1, rs2 | 0000000 rs2 rs1 111 rd 0110011
+= FENCE | Order memory accesses (nothing to do with one hart) |
+ | imm[11:0] 00000 000 00000 0001111
+= ECALL | Ask the operating system |
+ | 000000000000 00000 000 00000 1110011
+= EBREAK | Breakpoint |
+ | 000000000001 00000 000 00000 1110011
+= MUL | Multiply, low 32 bits |
+rd, rs1, rs2 | 0000001 rs2 rs1 000 rd 0110011
+= MULH | Multiply, high 32 bits, signed |
+rd, rs1, rs2 | 0000001 rs2 rs1 001 rd 0110011
+= MULHSU | Multiply, high 32 bits, signed by unsigned |
+rd, rs1, rs2 | 0000001 rs2 rs1 010 rd 0110011
+= MULHU | Multiply, high 32 bits, unsigned |
+rd, rs1, rs2 | 0000001 rs2 rs1 011 rd 0110011
+= DIV | Divide, signed; by zero gives -1 |
+rd, rs1, rs2 | 0000001 rs2 rs1 100 rd 0110011
+= DIVU | Divide, unsigned; by zero gives all ones |
+rd, rs1, rs2 | 0000001 rs2 rs1 101 rd 0110011
+= REM | Remainder, signed; by zero gives the dividend |
+rd, rs1, rs2 | 0000001 rs2 rs1 110 rd 0110011
+= REMU | Remainder, unsigned; by zero gives the dividend |
+rd, rs1, rs2 | 0000001 rs2 rs1 111 rd 0110011
+= LR.W | Load word and reserve |
+rd, (rs1) | 00010 aq rl 00000 rs1 010 rd 0101111
+= SC.W | Store word if still reserved; rd is 0 on success |
+rd, rs2, (rs1) | 00011 aq rl rs2 rs1 010 rd 0101111
+= AMOSWAP.W | Atomic swap; rd gets the old word |
+rd, rs2, (rs1) | 00001 aq rl rs2 rs1 010 rd 0101111
+= AMOADD.W | Atomic add; rd gets the old word |
+rd, rs2, (rs1) | 00000 aq rl rs2 rs1 010 rd 0101111
+= AMOXOR.W | Atomic exclusive or; rd gets the old word |
+rd, rs2, (rs1) | 00100 aq rl rs2 rs1 010 rd 0101111
+= AMOAND.W | Atomic and; rd gets the old word |
+rd, rs2, (rs1) | 01100 aq rl rs2 rs1 010 rd 0101111
+= AMOOR.W | Atomic or; rd gets the old word |
+rd, rs2, (rs1) | 01000 aq rl rs2 rs1 010 rd 0101111
+= AMOMIN.W | Atomic minimum, signed; rd gets the old word |
+rd, rs2, (rs1) | 10000 aq rl rs2 rs1 010 rd 0101111
+= AMOMAX.W | Atomic maximum, signed; rd gets the old word |
+rd, rs2, (rs1) | 10100 aq rl rs2 rs1 010 rd 0101111
+= AMOMINU.W | Atomic minimum, unsigned; rd gets the old word |
+rd, rs2, (rs1) | 11000 aq rl rs2 rs1 010 rd 0101111
+= AMOMAXU.W | Atomic maximum, unsigned; rd gets the old word |
+rd, rs2, (rs1) | 11100 aq rl rs2 rs1 010 rd 0101111
+! LD SD LWU ADDIW SLLIW SRLIW SRAIW ADDW SUBW SLLW SRLW SRAW MULW DIVW DIVUW REMW REMUW | is RV64; this is a 32-bit chip
+! CSRRW CSRRS CSRRC CSRRWI CSRRSI CSRRCI CSRR CSRW RDCYCLE RDTIME RDINSTRET | needs control and status registers (Zicsr), which this chip file does not publish yet
+! FLW FSW FADD.S FSUB.S FMUL.S FDIV.S FLD FSD FADD.D FSUB.D FMUL.D FDIV.D | is floating point (F and D extensions); this version models integers only
+! C.LI C.ADDI C.LW C.SW C.J C.JR C.MV C.ADD | is a compressed instruction (C extension); compile with -march=rv32ima
+! MRET SRET WFI SFENCE.VMA | is privileged; this program runs at user level
+! FENCE.I | is the Zifencei extension; use --selfmod for self-changing code
