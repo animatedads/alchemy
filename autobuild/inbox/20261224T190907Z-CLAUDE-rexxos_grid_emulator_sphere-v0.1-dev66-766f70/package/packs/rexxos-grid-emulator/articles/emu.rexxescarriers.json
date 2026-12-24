@@ -1,0 +1,43 @@
+{
+ "kind": "article",
+ "id": "emu.rexxescarriers",
+ "sphere": "rexxos-grid-emulator",
+ "version": "0.1-dev65",
+ "title": "dev59: two Rexxes and two carriers in one grid: the cREXX MI on XTP takes over from an ooRexx MI on TCP, and is taken over from",
+ "section": "model",
+ "summary": "Architecture Tom Dyer (a carrier per MI, the MU forwarding). Coding: Claude (Opus 5.5), grid chat; the cREXX MI Claude (Opus 5.5), cREXX MI chat (rexxos_crexx_mi v0.1-dev2, unchanged, built by its own build.sh); cREXX Adrian Sutherland and contributors; Queue Fabric ChatGPT. examples/rexxes_carriers.scn is the cREXX MI chat's standby_crexx_twice.scn with carriers: MI1 ooRexx on XTP, MI2 and MI3 ooRexx on TCP, MI4 the cREXX MI on XTP through runner=crexx. Submitted in New York, the live is MI3 (TCP) and the backup MI4 (cREXX, XTP), so every DELTA, ACK and COMMIT crosses carriers through the MUs. Step 5: the ooRexx TCP live killed, the cREXX MI promoted at epoch 2 from committed step 5. Step 15: the cREXX live killed, an ooRexx backup promoted at epoch 3. Step 25: MI4 revived through its runner, incarnation 2, empty. run_tests.sh part B builds the cREXX MI from the pinned cREXX develop snapshot (~/Downloads or CREXX_SNAPSHOT_ZIP); without the package, the snapshot or user namespaces it SKIPs (environmental). The TCP leg is BLOCKED only by Queue Fabric's SOCKET_WRITE_FAILED signature (REQ-00012785), and then rexxes_xtp.scn (every MI on XTP) must pass. In the grid chat's workspace (ooRexx 5.3.0 r0): rexxes_carriers BLOCKED, rexxes_xtp PASS. On Autobuild (ooRexx 5.3.0-beta-17d0d8c, run 20261219T103410Z-b22f6637c1ff-b9265da8) rexxes_carriers.scn PASSED in full: the cREXX MI4 promoted at epoch 2 from committed step 5, after the ooRexx TCP live MI3 was killed; MI1 promoted at epoch 3 from committed step 15. When the NetRexx MI is ready it takes MI2's place: MI MI2 MU-MAN runner=netrexx carrier=tcp. Superseded in dev61: on Queue Fabric dev13 the TCP leg passes on ooRexx 5.3.0 r0 as well; the BLOCKED rule and rexxes_xtp.scn are gone (emu.qfdev13).",
+ "authority": "architecture Tom Dyer (9 Dec 2026: MI emulators under an MU emulator, a grid emulator, MU control sockets, a KILL command, faults on the upstream; WHERE and WHAT IP is irrelevant); coding and writing Claude (Opus 5.5) to dev63 and Claude (Fable 5.2) from dev64, grid chat; JOB ERROR, MI ERROR, StepJob, heartbeat.scn and unit_jobs by Claude (Opus 5.5), Cornerman chat",
+ "invariants": [
+  "Another chat's MI is built by its own build.sh, never changed here",
+  "dev61: the TCP leg must pass on every ooRexx; no BLOCKED case"
+ ],
+ "procedure": [
+  "GRID_MI_RUNNER_CREXX=\"$(cat OUT/runner.txt)\" bin/grid-emulator examples/rexxes_carriers.scn"
+ ],
+ "provenance": [
+  {
+   "artifact": "packages/rexxos_grid_emulator_v0.1-dev65/examples/rexxes_carriers.scn",
+   "sha256": "13b525c08e93f0e5ed47447eeb8055c26e4ac588acc55c9fb36f0ef620fd3e53",
+   "claim": "the scenario"
+  },
+  {
+   "artifact": "packages/rexxos_grid_emulator_v0.1-dev65/tests/run_tests.sh",
+   "sha256": "95c0dd59a0049a0ecebbaea2adf9ec6dc3b43c8a43a8a9f7098d000e1af94506",
+   "claim": "the build and the check"
+  },
+  {
+   "artifact": "packages/rexxos_grid_emulator_v0.1-dev65/README.md",
+   "sha256": "66777b5d454e6ac0d8fec20f5378119556ca50ade5e4d44a42e63bba70cbd1f4",
+   "claim": "dev59 section"
+  }
+ ],
+ "related": [
+  "emu.carrierpermi",
+  "emu.runner",
+  "emu.processes"
+ ],
+ "qualification_boundaries": {
+  "status": "dev59 Autobuild PASS 20261219T103410Z-b22f6637c1ff-b9265da8; carried in dev65 Autobuild PASS 20261222T115858Z-c22dbc85d541-9910e0b8",
+  "field": "sandbox only: one ooRexx process, threads per MI"
+ }
+}

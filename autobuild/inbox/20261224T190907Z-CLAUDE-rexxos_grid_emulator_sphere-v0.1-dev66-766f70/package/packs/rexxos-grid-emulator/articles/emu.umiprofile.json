@@ -1,0 +1,67 @@
+{
+ "kind": "article",
+ "id": "emu.umiprofile",
+ "sphere": "rexxos-grid-emulator",
+ "version": "0.1-dev66",
+ "title": "dev66: how large a µMI is, and what is injected into it: the parent composes the memory it starts from",
+ "section": "model",
+ "summary": "A provision may name a heap (16 to 896 MiB) and native libraries. The parent composes one RAM file for each shape: the published guest image byte for byte, the libraries relocated for their address from 0x2500000, the record UMICFG01 at 0x27FF000 that says where heap and libraries are, and the heap from 0x2800000. QEMU maps it privately, so guests of one shape share it and each pays for what it writes. The published guest (b16596fd...) does not read the record yet: it is refused by name. ChatGPT has the ten lines it needs (REQ-00015067). The tests lay the same change over a copy of its template, which the parent takes only when GRID_UMI_BANK_TRIAL names its SHA-256. Measured: 8 MiB of 8 KB strings in a 16 MiB heap, 46 in 64. A guest also waits until the host has the memory it may write.",
+ "authority": "architecture Tom Dyer; coding and writing Claude (Opus 5.6), grid chat; native ooRexx guest and ROM2 rules ChatGPT; µMI BIOS and QEMU cut Muse",
+ "invariants": [
+  "The published guest and its bundle are never changed",
+  "A library with an import, an initialiser, thread storage, a relocation that is not relative, or no RexxGetPackage is refused before a guest starts",
+  "Form is checked, not intent: an injected library has all the rights of the guest",
+  "The wait for memory is a brake, not a reservation: two parents can see the same free memory"
+ ],
+ "procedure": [
+  "p=.UmiProvision~new~heap(64)~library(\"umicrypto\", file, sha256); host~provide(p)",
+  "in a provision file: heap 64"
+ ],
+ "provenance": [
+  {
+   "artifact": "packages/rexxos_grid_emulator_v0.1-dev66/src/UmiProfile.cls",
+   "sha256": "9dc2a7e088ee5c79061c8b7b8866765930659218a2f1aa12c4f2d0f9c4c7de86",
+   "claim": "the layout and the checks"
+  },
+  {
+   "artifact": "packages/rexxos_grid_emulator_v0.1-dev66/src/UmiProvision.cls",
+   "sha256": "ce5ec20b116b4c538bcd974bc9197e68897c5d5c034f11904ea8b7f1f517a6c1",
+   "claim": "heap and library"
+  },
+  {
+   "artifact": "packages/rexxos_grid_emulator_v0.1-dev66/src/UmiNativeHost.cls",
+   "sha256": "aca294c5f8d857548a43cfb16296b2d15d6ee29e44df8dc8ac31617471d35298",
+   "claim": "the parent"
+  },
+  {
+   "artifact": "packages/rexxos_grid_emulator_v0.1-dev66/tests/unit_umi_profile.rex",
+   "sha256": "8574245fbff81c19dd0a256dbb29670b0b065e0256afaaf9f785ef91ec0d3d4c",
+   "claim": "34 checks"
+  },
+  {
+   "artifact": "packages/rexxos_grid_emulator_v0.1-dev66/tests/fixtures/trial_guest/stub.asm",
+   "sha256": "96dabc08f2ad87e46b87c4b5f1290ebfccd12ffe420fb68d91ce4bfb082aff52",
+   "claim": "the change a guest needs"
+  },
+  {
+   "artifact": "packages/rexxos_grid_emulator_v0.1-dev66/tests/FULL_RUN.txt",
+   "sha256": "07df25af960320ecbbd6c1a2ef14a398a55eca4886b4fb20cec1a9aed87ccf06",
+   "claim": "the full suite"
+  },
+  {
+   "artifact": "packages/rexxos_grid_emulator_v0.1-dev66/README.md",
+   "sha256": "b80e8ca1cc2a009013548001c2c516fd56e5ec12337dde06d76b5345274424ba",
+   "claim": "what is new"
+  }
+ ],
+ "related": [
+  "emu.umicrypto",
+  "emu.provision",
+  "emu.bank",
+  "emu.guestlimit"
+ ],
+ "qualification_boundaries": {
+  "status": "dev66 Autobuild PASS 20261224T185922Z-a0daa5a322eb-ae545b02; oorexx_umi_crypto v0.1-dev1 Autobuild PASS 20261224T165125Z-44ee87079daa-de5aff88",
+  "field": "QEMU without KVM, on a test copy of the published guest; not on a node"
+ }
+}

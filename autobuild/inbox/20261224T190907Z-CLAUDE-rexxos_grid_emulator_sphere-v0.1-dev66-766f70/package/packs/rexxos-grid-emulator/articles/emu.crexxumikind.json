@@ -1,0 +1,48 @@
+{
+ "kind": "article",
+ "id": "emu.crexxumikind",
+ "sphere": "rexxos-grid-emulator",
+ "version": "0.1-dev65",
+ "title": "dev65: CustomerFile on real cREXX \u00b5MIs: a guest as a worker kind; Java \u00b5MI dev47",
+ "section": "model",
+ "summary": "Architecture Tom Dyer. Coding: Claude (Fable 5.2), grid chat; the cREXX \u00b5MI, its grid adapter and compiled CustomerFile procedure ChatGPT (rexxos_crexx_umi v0.1-dev10); Java \u00b5MI Muse (Muse Spark 1.3); the three-Rexx exercise Adrian Sutherland. Kind crexxumi (GRID_UMI_JSON_WORKER_CREXXUMI) is ChatGPT's grid_stdio_v2.py with tests/fixtures/crexx_cf_backend.py: each CustomerFile block it takes runs in a fresh cREXX guest under QEMU and \u00b5MI BIOS 4, the typed CRXARG02 frame carried by this package's bank transport (bin/umi-frame-exchange.rex, UmiNativeHost~exchangeFrame). unit_umi_rexxes section 4, in the gate: a guest alone gives Adrian's golden block 3 (25 347 3038353 40677767 4911 525767003735); an amount beyond the fixture's bound is rejected by the adapter before any guest starts; the CustomerFile job (40 blocks of 25) on a pool of two ooRexx workers and two cREXX \u00b5MIs, blocks 11-20 named for the guest, every block equal to CustomerFile.cls, each counted once, sums and report the file's own (14 of 40 in guests, 6 s, about 0.9 s a block under TCG). Limits: the fixture admits 100 rows a block and amounts to 100000 whole units; KVM not rerun; SKIP without python3, the cREXX bundle, qemu-umi or the dev10 package. Java \u00b5MI dev47 (rexxos_umi_guest_bundles v0.1-dev6, guest.elf f030960d..., template ee3b60d2...): typed CRXARG02 in the Java guest. Not dev48: its published source builds 6ad85113... where Muse recorded 1191cfb6... (REQ-00013835). UmiNativeHost 0.1-dev65.",
+ "authority": "architecture Tom Dyer (9 Dec 2026: MI emulators under an MU emulator, a grid emulator, MU control sockets, a KILL command, faults on the upstream; WHERE and WHAT IP is irrelevant); coding and writing Claude (Opus 5.5) to dev63 and Claude (Fable 5.2) from dev64, grid chat; JOB ERROR, MI ERROR, StepJob, heartbeat.scn and unit_jobs by Claude (Opus 5.5), Cornerman chat",
+ "invariants": [
+  "A real guest is a worker kind like any other",
+  "The adapter refuses a bad block before a guest starts",
+  "The grid pins only a guest whose tested binary it can reproduce"
+ ],
+ "procedure": [
+  "bash tests/run_tests.sh"
+ ],
+ "provenance": [
+  {
+   "artifact": "packages/rexxos_grid_emulator_v0.1-dev65/tests/fixtures/crexx_cf_backend.py",
+   "sha256": "8be87c6d5a7711f1a97fbf549c371dbd3487dd890080b68cae2abdcdcb540aa4",
+   "claim": "the backend factory"
+  },
+  {
+   "artifact": "packages/rexxos_grid_emulator_v0.1-dev65/tests/unit_umi_rexxes.rex",
+   "sha256": "0a50952a32b75882247cd19b113069528528e34e9d1256e6472899f12a255111",
+   "claim": "section 4"
+  },
+  {
+   "artifact": "packages/rexxos_grid_emulator_v0.1-dev65/src/UmiNativeHost.cls",
+   "sha256": "673248d57d812fbf1eccaa12ac390c7ad3bfb798da69a320f46c06bc7e55b76a",
+   "claim": "JAVA_PINS"
+  },
+  {
+   "artifact": "packages/rexxos_grid_emulator_v0.1-dev65/README.md",
+   "sha256": "66777b5d454e6ac0d8fec20f5378119556ca50ade5e4d44a42e63bba70cbd1f4",
+   "claim": "dev65 section"
+  }
+ ],
+ "related": [
+  "emu.java46",
+  "emu.bios4"
+ ],
+ "qualification_boundaries": {
+  "status": "dev65 Autobuild PASS 20261222T115858Z-c22dbc85d541-9910e0b8",
+  "field": "sandbox only: one ooRexx process, threads per MI"
+ }
+}
