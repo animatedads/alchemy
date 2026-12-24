@@ -1,0 +1,65 @@
+{
+ "id": "ct.desktopopinion",
+ "kind": "article",
+ "sphere": "cornerman-teach",
+ "section": "design",
+ "version": "0.21",
+ "title": "Cornerman desktop: Sleeper Hold and the second opinion in Work (24 Dec 2026)",
+ "authority": "architecture Tom Dyer (a second opinion is gated by Sleeper Hold, confirmed by the user and billed to their own key), \"continue\" 24 Dec 2026 12:57; coding and written by Claude (Opus 5.6), lane cornerman-teach. Sealed before code: REQ-00014887 (SH01-SH12)",
+ "summary": "Package oorexx_cornerman_desktop v0.1-dev7, Autobuild PASS (run 20261224T134046Z-a3fc4f4181b1-7966d819). SWITCH: reasoning checks, off until the person switches them on. The agent then has hold.check, hold.reframe and opinion.prepare through cornerman-teach bridge --only, 20 calls for one answer, and no way to send or confirm. The app has no button to ask another model: only the hold (ESCALATE or BUDGET) opens one. FINDING IT: the quote number is taken from the agent program's stream and is worth nothing by itself; opinion.status says whether it is this person's, and gives every fact on the card. CONFIRMING: on Cornerman's page /opinions at the address that the person signed in to. The app looks at the quote every 6 seconds; when Cornerman says CONFIRMED it calls opinion.send once. Leave it, a restart or a refusal sends nothing. The reply is shown as another model's word and not a fact, with the real cost; the person may put it in the box for the agent. SERVICE CHECK: before a task with decisions or reasoning checks the app asks tools/list; what is not there is given up and said. CODEX sends its first turn before MCP servers are ready unless each has required=true; with it, a server that fails stops Codex, so the check comes first. FOR THE CORE: a refusal of opinion.send arrives as code INTERNAL with the real code (STALE, ZONE_DENIED) before a colon in detail; opinion.prepare does not warn of ZONE_DENIED; opinion.status does not give the ask. TESTED with the real Claude Code 2.1.358 and 2.1.346 and Codex 0.180.0 and 0.177.3, a stand-in for the model, core dev36 and its loopback provider. NOT TESTED: a real provider or model, the live Cornerman, Windows, macOS. DEV8 AND DEV9 (dev9 Autobuild PASS run 20261224T153603Z-57801c5901fc-0e8f0167), AFTER THE FIRST RUNS WITH REAL MODELS on Tom's computer, 24 Dec 2026. A real second opinion (claude-opus-5-6, 0.09 USD) went the whole way through core dev36. SAFEGUARDS: dev7 told the agent that the hold checks its reasoning and named the tool server reasoning; Anthropic's safeguards stopped 3 of 3 hard questions (reasoning_extraction). dev8 asks for the answer and what it rests on, never for private thinking: 0 of 6 stopped with claude-opus-5-5 and 0 of 6 with claude-haiku-5-5. Any client of the hold should word its prompt so. SMALL MODELS: Haiku 5.5 corrected a wrong PHIA range (20-45%, which is ICD 203) to 25-35% through the hold's facts; one other question escalated without need, one showed no clear gain; Opus 5.5 gained nothing on the three. Three questions, not a measure. dev9 lets the person choose the model for Claude Code, and tells the agent to leave the address and the sending to the app, because Haiku had promised to send.",
+ "invariants": [
+  "Only Cornerman's hold opens a second opinion.",
+  "Only the person confirms one, on Cornerman's page.",
+  "A second opinion is sent once and never again by itself.",
+  "A reply is shown as testimony, never as fact.",
+  "The app opens no address that came from an agent.",
+  "An agent is asked for its answer and what it rests on, never for its private thinking."
+ ],
+ "provenance": [
+  {
+   "artifact": "autobuild/receipts/20261224T133756Z-CLAUDE-oorexx_cornerman_desktop-v0.1-dev7-f7c036.json",
+   "sha256": "7e8dc29ac77be5c5e79912f645f236389de77a6de90ec35ba8c00be811c854d4"
+  },
+  {
+   "artifact": "packages/oorexx_cornerman_desktop_v0.1-dev7/src/DeskOpinion.cls",
+   "sha256": "96e2da46bd20f50e3a971c312b899a6a1db72e33d411f330064af839279af349"
+  },
+  {
+   "artifact": "packages/oorexx_cornerman_desktop_v0.1-dev7/src/DeskReach.cls",
+   "sha256": "9a5d393cdf470289bd66181ac9a8375bef490ca00be34c99f8445781ddb70dea"
+  },
+  {
+   "artifact": "packages/oorexx_cornerman_desktop_v0.1-dev7/tests/unit_opinion.rex",
+   "sha256": "360f8e98976bd75febc4687234bc1c857dffeaeec3c4974d7bb2b262014e33e1"
+  },
+  {
+   "artifact": "packages/oorexx_cornerman_desktop_v0.1-dev7/tests/live/live_opinion.rex",
+   "sha256": "155e92ff45a6c28b40980b85bb5a8aaf020183b793e7cd88ae86c11ed4687b2e"
+  },
+  {
+   "artifact": "packages/oorexx_cornerman_desktop_v0.1-dev7/QUALIFICATION.md",
+   "sha256": "d75a63f74d43cfc1d991ca2599cf42f7bc58b000e3769cdb019df9393b1853ed"
+  },
+  {
+   "artifact": "autobuild/receipts/20261224T143847Z-CLAUDE-oorexx_cornerman_desktop-v0.1-dev9-faa577.json",
+   "sha256": "dfc983f5a134825a4ab928e0ff199053154a148b80661bfc915b2e0334bd95aa"
+  },
+  {
+   "artifact": "packages/oorexx_cornerman_desktop_v0.1-dev9/src/DeskAgents.cls",
+   "sha256": "497b2ae1f1aa2c27dd59fb4ee36c317990ff21cfea2f98a6e5835be40697382c"
+  },
+  {
+   "artifact": "packages/oorexx_cornerman_desktop_v0.1-dev9/QUALIFICATION.md",
+   "sha256": "feeaf19addb3449db36c52042f4482c5fd332f530a09f1c6c6ccf300603687c0"
+  },
+  {
+   "artifact": "packages/oorexx_cornerman_desktop_v0.1-dev9/tests/recorded/opinion_real.txt",
+   "sha256": "affb9ed6284f42913270189f9882fbf57148a9b9e3aa64f4178d2b665d1f8749"
+  }
+ ],
+ "related": [
+  "ct.desktopreach",
+  "ct.desktopdecisions",
+  "ct.bridge"
+ ]
+}

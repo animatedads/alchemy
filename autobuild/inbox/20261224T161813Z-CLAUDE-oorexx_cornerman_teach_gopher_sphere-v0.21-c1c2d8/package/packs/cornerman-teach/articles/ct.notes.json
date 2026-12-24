@@ -1,0 +1,51 @@
+{
+ "id": "ct.notes",
+ "kind": "article",
+ "sphere": "cornerman-teach",
+ "section": "use",
+ "version": "0.21",
+ "title": "Notes, the word \"git\", and learning from corrections: client 0.1-dev11 to 0.1-dev13 (21-22 Dec 2026)",
+ "authority": "architecture Tom Dyer (21 Dec 2026 22:05, \"we need to be able to type things, as in notes\"; 22 Dec 10:51, \"continue\"); coding Claude (Opus 5.6); written by Claude (Opus 5.6), lane cornerman-teach",
+ "summary": "Typed notes: a line under the terminal, reached with Ctrl+Enter, never sent to the shell; saved as narration with taughtBy 'stated-by-user (typed)', credential shapes and card numbers masked. Typed or spoken, a note can be corrected or removed in the terminal page and in the Library. Git: the small Vosk model has the word but cannot tell it from 'get' by sound. Before commit, push, pull, clone, rebase, stash or checkout it is corrected and heardAs keeps the heard words; before stuff, status, repo and the like it is only offered. Learning (dev13, sealed LC01-LC06, REQ-00013831): correcting a spoken note teaches the changed words with one unchanged neighbour ('good stuff' to 'git stuff', never bare 'good'). The learned reading is offered for one click in later sessions, never applied alone. Typed notes, rewrites, added or deleted words, digits and masked secrets teach nothing. Pairs are encrypted in library/_words on that computer and are in no lesson, export or sync; no audio is kept. The Library lists them with Forget. An automatic git the user undoes is left as heard from then on. Tests for dev13: unit 173 PASS, 7 NOT RUN; speech 9; live browser 28; interop with server dev3 12. Limits: speech was tested with synthetic voices only. From client 0.1-dev14 the teach window for web pages lists, corrects and offers notes too: see ct.webnotes.",
+ "invariants": [
+  "A guess about speech is offered; it does not silently become an instruction.",
+  "Learned words never leave the computer."
+ ],
+ "provenance": [
+  {
+   "artifact": "autobuild/receipts/20261221T221854Z-CLAUDE-cornerman_teach_client-v0.1-dev11-7fbd8f.json",
+   "sha256": "7f22dab0ebb888b2c150d91a768a307eb795c0638b5d42d20cb578d54ccd38b5"
+  },
+  {
+   "artifact": "autobuild/receipts/20261221T223145Z-CLAUDE-cornerman_teach_client-v0.1-dev12-1d047c.json",
+   "sha256": "53645a4226ad7aec5a00e93f413189f32e6aa3e73aebbab825e9410be462e2bf"
+  },
+  {
+   "artifact": "autobuild/receipts/20261222T105759Z-CLAUDE-cornerman_teach_client-v0.1-dev13-e05fe4.json",
+   "sha256": "bee648825c75d49dd4a1870e1244b78a1f42c6e4671a7dd79460797d8ccea568"
+  },
+  {
+   "artifact": "packages/cornerman_teach_client_v0.1-dev13/src/main/java/org/rasenfalcon/cornerman/teach/Learned.java",
+   "sha256": "9223bab6ce104b43342645c50d4851550508e14da205591c7540081e78a336bc"
+  },
+  {
+   "artifact": "packages/cornerman_teach_client_v0.1-dev13/src/main/java/org/rasenfalcon/cornerman/teach/Notes.java",
+   "sha256": "0c7863e9c7db35d226ef472e340caa722069bef0f39dbd3f55061915e3e1546d"
+  },
+  {
+   "artifact": "packages/cornerman_teach_client_v0.1-dev13/src/main/java/org/rasenfalcon/cornerman/teach/TerminalSession.java",
+   "sha256": "cbdbb24e66e1d7e5f7db8d98663b8bb2c7833547149ebe7c3e837afd3417404e"
+  },
+  {
+   "artifact": "packages/cornerman_teach_client_v0.1-dev13/QUALIFICATION.md",
+   "sha256": "8d55d1f484fd3216db8c72ea7bf3dd051656b70875c82725304b2c3a24b62291"
+  }
+ ],
+ "related": [
+  "ct.speech",
+  "ct.terminal",
+  "ct.keepout",
+  "ct.offline",
+  "ct.webnotes"
+ ]
+}
