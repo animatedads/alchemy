@@ -1,0 +1,35 @@
+{
+ "kind": "article",
+ "id": "bench.engines",
+ "sphere": "cornerman-bench",
+ "version": "0.1-dev1",
+ "title": "How to add an engine",
+ "section": "architecture",
+ "summary": "One subclass of BenchEngine (id, version, faults, targets, newRun) and one of BenchRun (extend, state, lineAt, changes, memory, lastWrite, stepText). BenchC.cls is the model for an interpreter that starts again to go back; BenchMachine.cls for a machine with a tape. The needs N1 to N7 are in REQ-00014889. An engine is used unchanged; its owner changes it. C++ waits for REQ-00014901, Objective-C for REQ-00014893.",
+ "authority": "built and tested offline (architecture Tom Dyer; code and writing Claude (Opus 5.6), 2026-12-24)",
+ "invariants": [
+  "An engine repeats a run exactly: the same source, input and faults give the same numbered steps",
+  "The engine's version is part of every recipe",
+  "What an engine cannot do is refused by name"
+ ],
+ "procedure": [
+  "Copy BenchC.cls",
+  "Add its programs to tests/test_bench.rex, sections 5 and 14"
+ ],
+ "provenance": [
+  {
+   "artifact": "packages/oorexx_cornerman_bench_v0.1-dev1/src/BenchC.cls",
+   "sha256": "9bdbf27b24e823ded9b5b412ac39a214413580b3d44fcfebf41f87950f620b4c",
+   "claim": "C adapter"
+  },
+  {
+   "artifact": "packages/oorexx_cornerman_bench_v0.1-dev1/src/BenchMachine.cls",
+   "sha256": "a25eb5ff4464716a109305a94defb67e5f147023b50bbf354cf15ce52d6b96d4",
+   "claim": "adapter for six chips"
+  }
+ ],
+ "qualification_boundaries": {
+  "status": "111 checks pass; 240 programs of the C corpus answer as their manifest says",
+  "field": "ooRexx 5.3.0 from the RexxLA mirror; not run in an MI"
+ }
+}

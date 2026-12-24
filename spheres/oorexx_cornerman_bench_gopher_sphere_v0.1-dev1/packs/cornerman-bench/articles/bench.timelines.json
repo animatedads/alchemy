@@ -1,0 +1,35 @@
+{
+ "kind": "article",
+ "id": "bench.timelines",
+ "sphere": "cornerman-bench",
+ "version": "0.1-dev1",
+ "title": "Timelines, faults and going back",
+ "section": "architecture",
+ "summary": "Position n means n steps done; state at n is what the next step finds. A fault or a rollback makes a new timeline with a parent, a step and at most one fault. It is run from the start and compared step by step with its parent up to the fork; a difference is INTERNAL and nothing is given out. api_fail and halt rule from their step on; register, flip_bit and memory are put in at their step. A timeline taken from before a fault does not have that fault.",
+ "authority": "built and tested offline (architecture Tom Dyer; code and writing Claude (Opus 5.6), 2026-12-24)",
+ "invariants": [
+  "Nothing is overwritten",
+  "A call that already happened cannot be made to fail",
+  "A refused instruction does not count as a step"
+ ],
+ "procedure": [
+  "fault session s1 step 44 kind api_fail name malloc value 2",
+  "rollback session s1 timeline t1 step 20"
+ ],
+ "provenance": [
+  {
+   "artifact": "packages/oorexx_cornerman_bench_v0.1-dev1/src/BenchSession.cls",
+   "sha256": "c6b891aeb988254fa5cd8d66955c2cc08912043af695cda75aa56e3ec4b86f65",
+   "claim": "timelines, fork check, recipe"
+  },
+  {
+   "artifact": "packages/oorexx_cornerman_bench_v0.1-dev1/src/BenchCore.cls",
+   "sha256": "b957316cc69b1dffb8c9296f08f749358e7287cdd65992df06d47a4c3972ff96",
+   "claim": "faults and the engine contract"
+  }
+ ],
+ "qualification_boundaries": {
+  "status": "111 checks pass; 240 programs of the C corpus answer as their manifest says",
+  "field": "ooRexx 5.3.0 from the RexxLA mirror; not run in an MI"
+ }
+}
