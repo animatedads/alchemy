@@ -1,0 +1,43 @@
+# Cornerman v0.1-dev25: the HTTPS listener, and typed answers from plugins.
+# Expectations sealed before any of this code was written.
+# Architecture: Tom Dyer (21 Dec 2026 21:03 continue work; 21:56 continue; 21:58 oorexx_https_server v0.4.5).
+# Expectations: Claude (Opus 5.6), Cornerman chat, 2026-12-21.
+# Kit: oorexx_https_server_v0.4.5 (HttpsServer, HttpRequest, HttpResponse, interceptors; unchanged),
+# CmMcpAdapter (dev24), ShOAuth and ShSignin (their answers unchanged), CmTransferRoutes (dev7).
+# Known before sealing: v0.4.5 always sends a Content-Length and has a fixed set of workers, so it cannot hold
+# an open stream. HL10 and HL11 are written for that. A live server on a scratch certificate was seen to answer.
+# HL01-HL14 run in process; LV01-LV06 run over real TLS on a loopback port with a scratch certificate.
+#
+# Routing
+HL01 POST /mcp is answered by the MCP adapter: status, headers and body are the adapter's own; a GET is 405 with Allow POST; a request with no bearer is 401 with the WWW-Authenticate challenge
+HL02 a Host that is not the node's own site host or a configured name answers 421 before any handler runs; the port in Host is ignored; an unknown path answers 404; a known path with a wrong method answers 405 with Allow
+HL03 GET /.well-known/oauth-protected-resource, the same with /mcp, and /.well-known/oauth-authorization-server answer the OAuth door's own documents as JSON
+HL04 GET /health answers 200 with only status, role and version when the node is MAIN and writable, else 503; no tenant count, path or key appears
+#
+# Sign-in and consent
+HL05 POST /signin with an address sends the one-time link; the answer page is the same for a known and an unknown address; GET /signin/confirm spends nothing; POST /signin/confirm sets the cm_session cookie (HttpOnly, Secure, SameSite=Lax) and the link does not work a second time
+HL06 GET /authorize when signed out answers a sign-in page and a cm_tx cookie; after sign-in in that browser the person is sent to the consent page of that same request; allow gives a 303 to the client's address with the code and state; deny gives error access_denied; POST /token with the code answers a token the MCP door accepts
+HL07 a form POST whose Origin is not the node's own site, or that has neither an Origin nor a Referer of the site, is refused 403 and changes nothing; /token and /register are for programs and are not subject to this
+HL08 text from outside (a client's name holding markup, an address) appears in pages only HTML-escaped; every page has a Content-Security-Policy with default-src none and frame-ancestors none, X-Frame-Options DENY, Referrer-Policy no-referrer or same-origin, and Cache-Control no-store
+HL09 POST /token needs a form body and POST /register a JSON body: another type is 415; a repeated form field is 400
+#
+# Subscriptions on a server that cannot stream
+HL10 subscriptions/listen is answered as one finished event stream after at most the configured hold: the acknowledgement, a list_changed frame if the caller's catalogue changed during the hold, and the listen request's own result; a change ends the hold early; other requests are answered during the hold
+HL11 the bearer is checked again when the hold ends: a grant revoked during it gives 401 and no frame; at most half the workers may hold, and one more is answered 503 with Retry-After; no subscription is left in the service after an answer
+#
+# Safety
+HL12 one request at a time enters the service: 8 activities making 5 MCP calls each all get their own right answer, with no error and no deadlock
+HL13 the log line for a request holds method, path and status only: no query string, no ticket, no token, link, code, cookie or address; the server's own access log is off
+HL14 a handler that raises answers 500 with no detail in the body; the reason is in the log
+#
+# Live, over TLS
+LV01 the operator's command starts the listener from the config file (listenport, tlscert, tlskey); it refuses a missing certificate or key, and a key readable by group or others (KEY_MODE), with exit 1 and no socket opened
+LV02 over TLS 1.2 and 1.3 with the scratch certificate verified, GET /health and an MCP tools/list and tools/call answer 200
+LV03 a whole first connection over TLS: 401 challenge, metadata, registration, authorize, sign-in by link, consent, token, tools/list
+LV04 a subscription held over TLS ends early when a plugin is switched off for that caller's company, and holds the list_changed frame
+LV05 stopping the listener refuses new connections, answers a held subscription with its own result, and leaves no activity running
+LV06 no key, token, code, cookie or link is in the listener's output or in any log
+#
+# Typed answers from plugins (Teach's findings 1 and 2, REQ-00013733)
+TV01 a plugin may answer CmJsonNum, CmJsonBool and nested maps and arrays of them: structuredContent holds JSON numbers, true and false; a plain ooRexx string stays a JSON string, digits included; .nil is null
+TV02 an answer of more than 4096 values passes; an answer over 1 MiB of JSON, or one holding an object that is not data, is a tool error INTERNAL with the reason in the log and not in the answer
