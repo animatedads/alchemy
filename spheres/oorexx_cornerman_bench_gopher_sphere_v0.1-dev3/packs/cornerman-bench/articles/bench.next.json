@@ -1,0 +1,28 @@
+{
+ "kind": "article",
+ "id": "bench.next",
+ "sphere": "cornerman-bench",
+ "version": "0.1-dev3",
+ "title": "What is not there yet",
+ "section": "qualification",
+ "summary": "The carrier between the Cornerman core and the bench's MI comes with Cornerman dev38 (REQ-00015003), and the plugin manifest after it. A starter for micro-MIs on real nodes. The published ooRexx guest has a 16 MiB heap, too small for C and C++; the tests used a private copy with 64 MiB. KVM was not tried, and the bench has not run in an MI. Output of a C program at a step in the middle is not known. C++ is v16.0 of Muse: it gives another answer than g++ without a warning on 9 of 72 programs written to probe it, and refuses a program with a negative char (REQ-00015115). Objective-C: the source decides between ARC and manual counting, and there is no standard input. Panels for the Console and the desktop app.",
+ "authority": "built and tested offline (architecture Tom Dyer; code and writing Claude (Opus 5.6), 2026-12-24)",
+ "invariants": [
+  "What is missing is refused by name, never guessed",
+  "A C++ answer is that of the interpreter, not yet that of every compiler"
+ ],
+ "procedure": [
+  "Requests go to lane cornerman-bench"
+ ],
+ "provenance": [
+  {
+   "artifact": "packages/oorexx_cornerman_bench_v0.1-dev3/README.md",
+   "sha256": "d2190b1dfc9299b0b0af6fec950a3358ef04ace3ef4e2b5877b0e90740515e8e",
+   "claim": "limits"
+  }
+ ],
+ "qualification_boundaries": {
+  "status": "207 checks pass; every answer of the C corpus is the manifest's; 285 answers on QEMU micro-MIs the same as in one process",
+  "field": "ooRexx 5.3.0 from the RexxLA mirror; QEMU without KVM; not run in an MI"
+ }
+}

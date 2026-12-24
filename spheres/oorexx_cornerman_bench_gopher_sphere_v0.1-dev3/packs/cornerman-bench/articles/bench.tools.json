@@ -1,0 +1,30 @@
+{
+ "kind": "article",
+ "id": "bench.tools",
+ "sphere": "cornerman-bench",
+ "version": "0.1-dev3",
+ "title": "The fifteen tools",
+ "section": "interfaces",
+ "summary": "READ: engines, sessions, state, memory, changes, why, compare. WRITE: open, run, step, breakpoint, fault, rollback, explore. DESTRUCTIVE: close. All arguments are scalar. BenchTools holds the catalogue as data with the least and most of each argument and its default. run stops at the end, a refusal, a breakpoint or its count and says which. step moves by steps or source lines, forward or back. why names the step that last wrote a variable, register, flag or address. explore fails each allocation of a timeline in turn, each in a run of its own, and says how each ends; forkStep, name and number of its answer are what fault takes. The fault kind set changes a variable of C, C++ or Objective-C by hand. A result can carry notes: legal but seldom meant, such as RETAIN_CYCLE or LEAK in Objective-C. engines gives a caution for an engine whose answers need care.",
+ "authority": "built and tested offline (architecture Tom Dyer; code and writing Claude (Opus 5.6), 2026-12-24)",
+ "invariants": [
+  "Every read names a timeline and a step: there is no shared position",
+  "An argument that is not in the catalogue is refused",
+  "explore makes no timeline",
+  "C takes a changed value only between statements; the refusal names the next such step"
+ ],
+ "procedure": [
+  "Read BenchTools in BenchService.cls"
+ ],
+ "provenance": [
+  {
+   "artifact": "packages/oorexx_cornerman_bench_v0.1-dev3/src/BenchService.cls",
+   "sha256": "0098f7b25f1bf3a4107c9edf5173ff86bed6c3bea6bc07ff8ba8367209e4fa1d",
+   "claim": "catalogue and dispatch"
+  }
+ ],
+ "qualification_boundaries": {
+  "status": "207 checks pass; every answer of the C corpus is the manifest's; 285 answers on QEMU micro-MIs the same as in one process",
+  "field": "ooRexx 5.3.0 from the RexxLA mirror; QEMU without KVM; not run in an MI"
+ }
+}
