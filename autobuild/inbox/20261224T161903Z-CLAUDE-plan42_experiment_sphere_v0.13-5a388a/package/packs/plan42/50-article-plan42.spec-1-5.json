@@ -1,0 +1,135 @@
+{
+ "kind": "article",
+ "id": "plan42.spec-1-5",
+ "version": "0.7",
+ "sphere": "plan42",
+ "title": "Node specification 1.5: loop meanings, allocation, python3-only nodes, the label check, and what the C front end guarantees",
+ "authority": "Architecture: Tom Dyer. Code dev20: Claude (Opus 5.5), on dev19; earlier core: Claude (Opus 5.5) and ChatGPT. Written by: Claude (Opus 5.5), plan42-harvest chat, 22 Dec 2026",
+ "summary": "Plan42 1.5 (package dev20, Autobuild PASS 22 Dec 2026). UNTIL now tests before its body on every target; DO_WHILE tests after. ALLOC and FREE complete the pointer model. SPREAD, SLICE_STEP, RAISE_VALUE and param_kinds are python3 only. --validate rejects a spec that uses a node newer than its label. c2plan42 0.7 corrects three faults that gave wrong results without a message.",
+ "instruction": "Tom Dyer, 22 Dec 2026, 19:27: continue.",
+ "decided": [
+  "UNTIL tests before its body: repeat while the condition is false; no pass when it is true on entry. It had no definition; python3, C and Bash tested first, the two Rexx targets tested after the body. Both Rexx backends are changed. A spec that relied on the Rexx behaviour must use DO_WHILE.",
+  "DO_WHILE: the body runs, then the condition is tested; repeat while it is true; CONTINUE goes to the test.",
+  "ALLOC {type, count} gives a pointer to the first of count zero values; FREE {ptr} empties them, so a later use raises IndexError. The C front end writes them only for malloc and calloc of a whole number of typed objects.",
+  "SPREAD, SLICE_STEP and RAISE_VALUE are nodes of their own, not fields on CALL, SLICE and RAISE, so that a target which cannot carry them refuses instead of ignoring a field.",
+  "A spec's \"spec\" label must be at least the newest specification any of its nodes needs. --validate (schema plan42.validate/4) lists offenders under label_problems and the spec is invalid. Both front ends write the label from the nodes they emit.",
+  "A counted C loop is FOR_RANGE only when that cannot differ from C: the variable is a local scalar whose address is never taken, the body does not assign it, the limit cannot change in the body, and the value the loop leaves is either never read or assigned after the loop.",
+  "An increment or assignment inside a C expression is moved out to a statement before or after it only when the variable is a local scalar whose address is never taken, the effect is not under &&, || or ?:, and the variable appears nowhere else in the expression."
+ ],
+ "nodes": [
+  {
+   "group": "loops (9.1)",
+   "ops": "until (defined), do_while",
+   "fields": "cond, body",
+   "targets": "until: all; do_while: python3, ooRexx, Classic Rexx"
+  },
+  {
+   "group": "allocation (9.2)",
+   "ops": "alloc (expression), free (statement)",
+   "fields": "alloc type, count; free ptr",
+   "targets": "python3, ooRexx"
+  },
+  {
+   "group": "arguments (9.3)",
+   "ops": "spread; kwargs entry named \"**\"; param_kinds {name: vararg | kwarg | kwonly} on routine and method",
+   "fields": "spread expr",
+   "targets": "python3"
+  },
+  {
+   "group": "slices and raise (9.3)",
+   "ops": "slice_step, raise_value (statement)",
+   "fields": "slice_step obj, from, to, step; raise_value expr, cause",
+   "targets": "python3"
+  }
+ ],
+ "faults_fixed": [
+  "UNTIL lowered as test-first on python3, C and Bash and as test-last on ooRexx and Classic Rexx (since the 1.0 framework).",
+  "c2plan42 0.4 to 0.6 wrote C do-while as UNTIL: on python3 a do-while whose condition is false at first did not run its body. That includes the do { } while (0) bodies of macros: 947 loops in the harvest.",
+  "c2plan42 0.4 to 0.6 wrote a counted for loop as FOR_RANGE whatever its limit was: a limit changed in the body or read through a pointer was read once.",
+  "c2plan42 0.4 to 0.6 left the loop variable one short after a FOR_RANGE: for (i = 0; i < n; i++) ...; if (i == n) compared against n - 1.",
+  "py2plan42 flattened *rest, **options and keyword-only parameters into plain parameters.",
+  "A spec labelled 1.2 could carry 1.4 nodes."
+ ],
+ "measured": {
+  "method": "census of the harvest's pinned sources with each front end; raw = kept as source text",
+  "python_434_files_raw_statements": {
+   "dev18": 4155,
+   "dev19": 2942,
+   "dev20": 1998
+  },
+  "c_707_files_raw_source_lines_of_74231_in_routines": {
+   "dev19": 24243,
+   "dev20": 17262
+  },
+  "c_raw_statements": {
+   "dev18": 6776,
+   "dev19": 4325,
+   "dev20": 4497,
+   "note": "dev20 lifts the inside of switch statements, so one raw switch became several smaller raw statements; compare lines, not statements"
+  },
+  "c_loops_counted_once": {
+   "for_range": {
+    "dev19": 254,
+    "dev20": 107
+   },
+   "while": {
+    "dev19": 397,
+    "dev20": 702
+   },
+   "do_while": {
+    "dev19 (as until)": 947,
+    "dev20": 965
+   }
+  },
+  "conformance": "17 cases; run_plan42 python3 and ooRexx, plan42c python3, ooRexx and Classic Rexx 17 of 17 each; Bash 3 pass, 14 refused; C 2 pass, 10 refused, 5 fail to compile on the host (never a wrong answer)",
+  "end_to_end": "tests/frontend/c_v15.c (linked list with malloc and free, switch, every loop shape, effects inside expressions): the program gcc builds, its python3 lowering and its ooRexx lowering print the same 20 lines",
+  "autobuild": "run 20261222T195905Z-d912a52dc204-ebe30cb6: PASS, 146 unit tests, 1 older skip; the C end-to-end tests for 1.4 and 1.5 ran on the host"
+ },
+ "use": [
+  "python3 tools/plan42c.py SPEC.json --validate      (schema plan42.validate/4: unknown_ops, unknown_capabilities, field_problems, label_problems)",
+  "Specification: spec/PLAN42_NODE_SPECIFICATION.md section 9. Faults and measurements: docs/PLAN42_SPEC_1_5_DEV20.md."
+ ],
+ "not_done": [
+  "yield and await have no nodes.",
+  "C: switch with fall-through, goto, unions, designated initialisers, continue in a for loop that is not a counted loop, realloc, allocation of bytes.",
+  "ooRexx does not lower spread, slice_step, raise_value or variadic parameters."
+ ],
+ "invariants": [
+  "A lift that could change what the program computes stays raw, with the reason.",
+  "A target that cannot carry a node refuses; compatibility reports it high."
+ ],
+ "related": [
+  "plan42.spec-1-4",
+  "plan42.core-dev9-dev13",
+  "plan42.conformance",
+  "plan42.validate-and-contract",
+  "plan42.known-issues",
+  "plan42.version-sequence"
+ ],
+ "provenance": [
+  {
+   "artifact": "packages/plan42_alchemy_bridge_v0.1-dev20/spec/PLAN42_NODE_SPECIFICATION.md",
+   "sha256": "ffc54681461f9c54b441a7cbdd19bc838f62f038145f0609105de5d0e21f31c2"
+  },
+  {
+   "artifact": "packages/plan42_alchemy_bridge_v0.1-dev20/docs/PLAN42_SPEC_1_5_DEV20.md",
+   "sha256": "3a85a764434719fd905e67f4b5081436e362c450b350b3dc3110caa75ef72389"
+  },
+  {
+   "artifact": "packages/plan42_alchemy_bridge_v0.1-dev20/tools/plan42_v14.py",
+   "sha256": "b5f644444cd136580dd055e0affb4967491ec5e5a7ca785d0a0cc30385b9351b"
+  },
+  {
+   "artifact": "packages/plan42_alchemy_bridge_v0.1-dev20/tools/c2plan42.py",
+   "sha256": "143bc34355e27a4b488716b53a235962b7b50d19b872e78192b4db0758933d52"
+  },
+  {
+   "artifact": "packages/plan42_alchemy_bridge_v0.1-dev20/tests/conformance/cases.json",
+   "sha256": "53b6c5353665570f841de9bafbbc08d532eaa73095063d3ee38235513f58b84c"
+  },
+  {
+   "artifact": "packages/plan42_alchemy_bridge_v0.1-dev20/tests/frontend/c_v15.c",
+   "sha256": "1a7eca8c55dd205697c09fcd67b61679fac697619777e549672d72804b229cc5"
+  }
+ ]
+}

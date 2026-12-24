@@ -1,0 +1,88 @@
+{
+ "kind": "article",
+ "id": "plan42.spec-1-9",
+ "version": "0.12",
+ "sphere": "plan42",
+ "title": "Node specification 1.9 (dev25): standard error, no line end, EXIT; C string literals as the compiler sees them",
+ "authority": "Architecture: Tom Dyer. Code dev22 to dev25: Claude (Opus 5.5), on dev21 (Claude (Fable 5.2), Claude (Opus 5.5)); earlier core: Claude (Opus 5.5) and ChatGPT. Written by: Claude (Opus 5.5), plan42-harvest chat, 24 Dec 2026",
+ "summary": "Plan42 dev25, node specification 1.9 (spec section 14). OUTPUT gains stream (stdout or stderr) and newline:false; EXIT {code?} ends the program with a status. c2plan42 0.10 lifts exit, putchar, fputc, putc, fputs, fprintf to stdout or stderr, and printf of any line structure, and reads string literals from libclang's spelling as UTF-8 bytes. C harvest raw share 37.8% to 28.8%.",
+ "instruction": "Tom Dyer, 24 Dec 2026 12:36: \"Correct.  Continue\" (accepting the proposed specification 1.9).",
+ "decided": [
+  "OUTPUT stream: \"stdout\" (default) or \"stderr\". newline: true (default) or false; false writes the text as it is, which carries its own line ends.",
+  "EXIT {code?}: end the program now with this status (0 when absent); output written before it is kept.",
+  "python3: print(x, end='', file=sys.stderr) as the fields say; sys.exit(code).",
+  "ooRexx: say, call charout , x, .error~lineout(x), .error~charout(x). EXIT in a ::routine only returns from it, so EXIT raises SYNTAX 98.900 with additional data P42EXIT and the code, and the program's SYNTAX handler exits with that code.",
+  "Classic Rexx: call charout , x and exit code; standard error is refused (Regina and ooRexx name it differently).",
+  "Rust: print!, eprint!, eprintln!, std::process::exit. C and Bash refuse the new fields and EXIT.",
+  "c2plan42 0.10: a printf that writes exactly one line keeps its 0.6 form; any other is OUTPUT with newline false. The stream must be stdout or stderr; any other stays raw.",
+  "c2plan42 0.10: a string literal is libclang's spelling of it (adjacent pieces joined, macros expanded), decoded as bytes and then as UTF-8. Bytes that are not UTF-8, prefixed literals and __FILE__ stay raw."
+ ],
+ "faults_fixed": [
+  "c2plan42 0.9 read a string literal from the tokens of its cursor's extent. A literal that a macro in another file supplies has no tokens there and was lifted as \"\" without a message (puts(MSG) printed an empty line). In the harvest's C files 3,532 of 10,422 non-empty literals have no tokens, and 1,912 more are __FILE__.",
+  "c2plan42 0.9 turned \"\\xff\" into the character U+00FF, which python3 writes as two bytes."
+ ],
+ "measured": {
+  "c_v19_fixture": "stdout, stderr and exit status 3 equal to gcc's on python3 and ooRexx; Classic Rexx refuses at its first write to standard error",
+  "c_witness_defined_cases": "0 faults (unchanged); python3 87 same / 50 refused, ooRexx 86 / 51, Classic Rexx 40 / 97, C 0 / 137",
+  "python_behaviour_check": "0 of 15,361 tests differ (unchanged)",
+  "c_harvest": {
+   "dev24": "24,122 raw of 63,850 fragments (37.8%); fprintf 2,653, exit 1,247, putchar 620",
+   "dev25": "18,356 raw of 63,842 (28.8%); fprintf, exit and putchar gone from the listed reasons; __FILE__ 1,292",
+   "dev25_before_literal_repair": "21,321 raw (33.4%); fprintf 2,573, because its formats came from macros"
+  },
+  "unit_tests": {
+   "dev24": 232,
+   "dev25": 243
+  },
+  "autobuild": "run 20261224T134908Z-77851032562a-6096d6bb: PASS, 5 of 5 tests (243 unit tests, conformance routes, estate native, Grid emulator)"
+ },
+ "not_done": [
+  "__FILE__ (1,292 fragments, nearly all jansson's test macros) stays raw; it could be lifted as the file name given to the front end. Tom's call.",
+  "The undefined-behaviour options of dev24 are unchanged (Tom's call).",
+  "The C target still refuses nearly everything."
+ ],
+ "invariants": [
+  "A lift that could change what the program computes stays raw, with the reason.",
+  "A target that cannot carry a node refuses; it does not stop with an error.",
+  "A lowering is checked against what the source language computes, where a witness exists.",
+  "One spec has one meaning on every target."
+ ],
+ "related": [
+  "plan42.c-route-dev24",
+  "plan42.spec-1-8",
+  "plan42.core-dev9-dev13",
+  "plan42.conformance",
+  "plan42.known-issues",
+  "plan42.version-sequence"
+ ],
+ "provenance": [
+  {
+   "artifact": "packages/plan42_alchemy_bridge_v0.1-dev25/spec/PLAN42_NODE_SPECIFICATION.md",
+   "sha256": "98a399ab0708df7a42ca366e2b116d14940a26fa5beaa3303e9e86c708bab0bb"
+  },
+  {
+   "artifact": "packages/plan42_alchemy_bridge_v0.1-dev25/docs/PLAN42_SPEC_1_9_DEV25.md",
+   "sha256": "079436fcd8f4c2c467ad1292ceab043d793d7638fef22b94d36181057e738949"
+  },
+  {
+   "artifact": "packages/plan42_alchemy_bridge_v0.1-dev25/tools/c2plan42.py",
+   "sha256": "6b2a7fc0951a03283c578a0f1f1db980ae1408e5428a2d4fa57ff8bb229cffb2"
+  },
+  {
+   "artifact": "packages/plan42_alchemy_bridge_v0.1-dev25/tools/plan42c.py",
+   "sha256": "db65dad0dc54567e929f00cb8a6c99386c60b26e3d9575baa567ed3913d33055"
+  },
+  {
+   "artifact": "packages/plan42_alchemy_bridge_v0.1-dev25/tools/plan42_v14.py",
+   "sha256": "8f2f8f9d6f45eb93b056598dcf8fea4d2a6d2985731c104da1fe796857f53385"
+  },
+  {
+   "artifact": "packages/plan42_alchemy_bridge_v0.1-dev25/tests/test_plan42_dev25.py",
+   "sha256": "a92fc194f6b449641a368154fd4dd025cb66f0d2833ada366b09d05b3f0842a8"
+  },
+  {
+   "artifact": "packages/plan42_alchemy_bridge_v0.1-dev25/tests/frontend/c_v19.c",
+   "sha256": "88a3dfac1ca820d31c790d5c9fdcef4e4ae864a8c2a153a4749296ef4db9f508"
+  }
+ ]
+}

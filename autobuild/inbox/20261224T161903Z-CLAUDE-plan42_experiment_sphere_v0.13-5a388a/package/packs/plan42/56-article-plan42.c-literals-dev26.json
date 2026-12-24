@@ -1,0 +1,68 @@
+{
+ "kind": "article",
+ "id": "plan42.c-literals-dev26",
+ "version": "0.13",
+ "sphere": "plan42",
+ "title": "dev26: C literals from libclang's evaluator (an integer from a macro in another file was lifted as 0)",
+ "authority": "Architecture: Tom Dyer. Code dev22 to dev26: Claude (Opus 5.5), on dev21 (Claude (Fable 5.2), Claude (Opus 5.5)); earlier core: Claude (Opus 5.5) and ChatGPT. Written by: Claude (Opus 5.5), plan42-harvest chat, 24 Dec 2026",
+ "summary": "Plan42 dev26, c2plan42 0.11, node specification 1.9 (section 14.3 gains one rule). Up to c2plan42 0.10, an integer literal was read from its first token; a literal that a macro in another file supplies has none and was lifted as 0 without a message (10,471 of 46,440 integer literals in the harvest's C files). Integer, floating and character literals now come from libclang's evaluator; long double and non-finite literals stay raw.",
+ "instruction": "Tom Dyer, 24 Dec 2026 15:11: continue.",
+ "decided": [
+  "c2plan42 0.11: an integer, floating or character literal is the value libclang's evaluator gives it; an unsigned literal as unsigned; a character literal as the int C gives it ('\\xff' is -1 where char is signed).",
+  "c2plan42 0.11: a long double literal stays raw (more range and precision than a Plan42 number); a floating literal that is not finite stays raw.",
+  "c2plan42 0.11: JSON is written with allow_nan=False, so a non-finite number stops that file's lift, not the run that reads it."
+ ],
+ "faults_fixed": [
+  "c2plan42 0.10 and earlier: an integer literal from a macro in another file (N, INT_MAX, EXIT_FAILURE) lifted as 0: a loop to N ran no times; exit(EXIT_FAILURE) gave status 0.",
+  "c2plan42 0.10 and earlier: '\\xff' lifted as 255 (C: -1).",
+  "c2plan42 0.11 before its release: 0x1p10000L evaluated as a double is Infinity, which the front end wrote into JSON; the harvest stopped on musl's hypotl.c."
+ ],
+ "measured": {
+  "literals_in_harvest_c_files": "integer 46,440 (10,471 with no tokens); floating 3,453 (52); character 3,535 (106)",
+  "c_witness_defined_cases": "0 faults (unchanged; no case uses a macro from a header)",
+  "c_harvest": {
+   "dev25": "18,356 raw of 63,842 (28.8%); 1,973 patterns (263 cross-project)",
+   "dev26": "18,049 raw of 64,091 (28.2%); 2,006 patterns (266 cross-project); long double literal 219"
+  },
+  "unit_tests": {
+   "dev25": 243,
+   "dev26": 246
+  },
+  "autobuild": "run 20261224T161709Z-11cb6839cf06-95ff95ff: PASS, 5 of 5 tests (246 unit tests, conformance routes, estate native, Grid emulator)"
+ },
+ "not_done": [
+  "sizeof from a macro is refused (tokens decide sizeof against alignof).",
+  "A for header from a macro in the same file is read from the #define's tokens; wrong only if a macro argument is empty.",
+  "__FILE__ and the undefined-behaviour options: Tom's call."
+ ],
+ "invariants": [
+  "A lift that could change what the program computes stays raw, with the reason.",
+  "A value is taken from the compiler's own evaluation, not from source text, wherever the compiler offers it.",
+  "A lowering is checked against what the source language computes, where a witness exists."
+ ],
+ "related": [
+  "plan42.spec-1-9",
+  "plan42.c-route-dev24",
+  "plan42.core-dev9-dev13",
+  "plan42.known-issues",
+  "plan42.version-sequence"
+ ],
+ "provenance": [
+  {
+   "artifact": "packages/plan42_alchemy_bridge_v0.1-dev26/spec/PLAN42_NODE_SPECIFICATION.md",
+   "sha256": "6f829a7d4267482738c8b07feb2091aac3ba1f2653c2243ff1cb24acf3be7690"
+  },
+  {
+   "artifact": "packages/plan42_alchemy_bridge_v0.1-dev26/docs/PLAN42_DEV26_C_LITERALS.md",
+   "sha256": "a7e7b6011b5f6117d096d2898b738ef712859c5816ba8552bcd1f781e2002ad6"
+  },
+  {
+   "artifact": "packages/plan42_alchemy_bridge_v0.1-dev26/tools/c2plan42.py",
+   "sha256": "3f79d785d221d2bb421f905d0fe3baae0fc39e3ff704708c4497bbd8dc490bfa"
+  },
+  {
+   "artifact": "packages/plan42_alchemy_bridge_v0.1-dev26/tests/test_plan42_dev26.py",
+   "sha256": "e763ffd6dbe25d8796263f05ff5589dfb4061b41c274837c07e49176efa00c53"
+  }
+ ]
+}
