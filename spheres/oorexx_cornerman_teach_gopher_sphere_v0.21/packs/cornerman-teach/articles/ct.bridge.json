@@ -1,0 +1,51 @@
+{
+ "id": "ct.bridge",
+ "kind": "article",
+ "sphere": "cornerman-teach",
+ "section": "design",
+ "version": "0.21",
+ "title": "Sign-in to Cornerman and the local MCP bridge, in the Teach client (24 Dec 2026)",
+ "authority": "architecture Tom Dyer, \"continue / note the plans around cornerman business rules api\", 24 Dec 2026 09:07; coding and written by Claude (Opus 5.6), lane cornerman-teach. Sealed before code: REQ-00014627 (BR01-BR12)",
+ "summary": "Package cornerman_teach_client v0.1-dev16, Autobuild PASS (run 20261224T092502Z-ccda98500b7d-c292ca4a). For an agent that can only start a local program. COMMANDS: cornerman-teach signin https://your-cornerman; account; signout; bridge. SIGNIN reads the published metadata, registers, opens Cornerman's page in the person's browser and takes the answer on 127.0.0.1, with PKCE S256, state and iss. It writes one JSON object to a line, so another program can follow it. BRIDGE is MCP over stdio, passed to /mcp with the sign-in, in 2026-07-28, 2025-11-25 and 2025-06-18. It adds the headers that the service asks for. Tools, rights and limits are Cornerman's. ERRORS of the road: JSON-RPC code -32050 with data.code NOT_SIGNED_IN, SIGNIN_ENDED, NOT_REACHED (nothing was sent), NOT_AVAILABLE, or UNCERTAIN (it may have arrived and was not sent again). RENEWAL: a spent refresh token used again ends the sign-in at Cornerman, so a lock lets one renewal run at a time across threads and programs. IDLE CONNECTIONS are closed after one second: a node of core dev34 gives each open connection one of its workers for about 15 seconds, also an idle one. TESTED against the real core dev34 over TLS on the computer's own address, and with the official Python MCP client 2.4.1. NOT TESTED: Windows, macOS, a person at the pages. The command mcp (offline lessons) is unchanged and needs no sign-in. DEV18 (Autobuild PASS run 20261224T120537Z-562beba17366-abdfb0c4): bridge --only TOOL,TOOL --calls N. A tool that is not named is refused on this computer, never sent and not listed (code NOT_ALLOWED). An answer may take up to 15 minutes; core dev36 may need one.",
+ "invariants": [
+  "No token is on the screen, in the log, in an argument or in an error.",
+  "Only https. Nothing turns certificate checks off.",
+  "A message that may have arrived is not sent twice.",
+  "The bridge decides nothing."
+ ],
+ "provenance": [
+  {
+   "artifact": "autobuild/receipts/20261224T092150Z-CLAUDE-cornerman_teach_client-v0.1-dev16-f8ef84.json",
+   "sha256": "76d74daa2da83b3308eee5e41506fbbc28aec16442e9a425793acd771903ee91"
+  },
+  {
+   "artifact": "packages/cornerman_teach_client_v0.1-dev16/src/main/java/org/rasenfalcon/cornerman/teach/Account.java",
+   "sha256": "1854ca4c06bb163293f010c1f87622ef4f5bfc6048731389869d5702059792c5"
+  },
+  {
+   "artifact": "packages/cornerman_teach_client_v0.1-dev16/src/main/java/org/rasenfalcon/cornerman/teach/Bridge.java",
+   "sha256": "977dd1a7ebd1569ca6eba83fde05b3cf2897b7fec80f3836e6ce67ebb39ac2f2"
+  },
+  {
+   "artifact": "packages/cornerman_teach_client_v0.1-dev16/QUALIFICATION.md",
+   "sha256": "b1cd32d877457859e53d66ae7e8ec5f8114fb9e8df4f58c1930109364cf6d42f"
+  },
+  {
+   "artifact": "autobuild/receipts/20261224T120241Z-CLAUDE-cornerman_teach_client-v0.1-dev18-facff1.json",
+   "sha256": "5e596fca5ea4324f563f651a56e239da1dd335ca8939a042dd85ed9f2b951c44"
+  },
+  {
+   "artifact": "packages/cornerman_teach_client_v0.1-dev18/src/main/java/org/rasenfalcon/cornerman/teach/Bridge.java",
+   "sha256": "b2b11ed9499488ddc8aef645c5fbea36504cf75c3e1ad471dcf9b7bb0b237552"
+  },
+  {
+   "artifact": "packages/cornerman_teach_client_v0.1-dev18/QUALIFICATION.md",
+   "sha256": "e8dad4a04668368be0ea272c2b88dd85dd984cf64ac6065a02d221162b1d500a"
+  }
+ ],
+ "related": [
+  "ct.localmcp",
+  "ct.desktopdecisions",
+  "ct.desktopreach"
+ ]
+}

@@ -1,0 +1,39 @@
+{
+ "id": "ct.policy",
+ "kind": "article",
+ "sphere": "cornerman-teach",
+ "section": "design",
+ "version": "0.21",
+ "title": "Profiles, company policy, zone, erasure and pairing",
+ "authority": "architecture Tom Dyer; coding none yet; written by Claude (Opus 5.5), lane cornerman-teach (REQ-00013079)",
+ "summary": "Profiles: every lesson belongs to a profile, personal or work. The app asks which at pairing and always shows it. A work profile falls under the company's policy file (cornerman.policy): a lesson on a FORBID purpose (CV, job sites) is refused PURPOSE_FORBIDDEN at seal time, quoting the policy line; the user may override one seal on the user channel, recorded POLICY_OVERRIDE, as for calls. Zone: PROFILE values and any kept free text or output are personal data, stored and resolved in the tenant's zone; sovereign tenants keep lessons on cornerman-sovereign; CANNOT TELL means sovereign. Erasure: per lesson, per site and per host, by destroying the content key and the digest salt together (the Record rule, cpd.record). Pairing: the app pairs by the e-mailed one-time sign-in link or a QR shown on the signed-in web page (cornerman.signin), then a signed challenge to a short-lived opaque bearer, as the SSC design; refresh by re-pairing. The app's token can submit captures and seal on the user's click; it cannot read lessons back in bulk. Agent tokens are separate and scoped (ct.lessons). Keys for any provider stay in the vault and never pass through the app or a lesson (cornerman.vault).",
+ "invariants": [
+  "A work-profile lesson on a forbidden purpose is refused at seal time unless the user overrides it on the user channel.",
+  "Personal data in lessons stays in the tenant's zone; CANNOT TELL means sovereign.",
+  "Erasure destroys the content key and the digest salt together.",
+  "The client app's token cannot read lessons back in bulk."
+ ],
+ "provenance": [
+  {
+   "artifact": "spheres/oorexx_cornerman_gopher_sphere_v0.1-dev22/packs/cornerman/articles/cornerman.policy.json",
+   "sha256": "df5d81a0db2e56c4b63816028c4c3a7852e9ddbb58b30e8b6de4d4f4cbcae400"
+  },
+  {
+   "artifact": "spheres/oorexx_cornerman_gopher_sphere_v0.1-dev22/packs/cornerman/articles/cornerman.signin.json",
+   "sha256": "7a38772a3944ba72a1e28680d8b2ef440c2468d27ac1f92870dc14615efa365f"
+  },
+  {
+   "artifact": "spheres/oorexx_cornerman_gopher_sphere_v0.1-dev22/packs/cornerman/articles/cornerman.vault.json",
+   "sha256": "25ead9a76563cbdd3968e9e6bdfc82c1fba70fe7c0e49a984bc34966226b739a"
+  },
+  {
+   "artifact": "spheres/oorexx_cornerman_product_sphere_v0.3/packs/cornerman-product/articles/cpd.record.json",
+   "sha256": "462dbccee6adcc81e278cfe7d43d65ca3cdf02f826f2995ed0f8586a5ea7529a"
+  }
+ ],
+ "related": [
+  "ct.lessons",
+  "ct.client",
+  "ct.tests"
+ ]
+}

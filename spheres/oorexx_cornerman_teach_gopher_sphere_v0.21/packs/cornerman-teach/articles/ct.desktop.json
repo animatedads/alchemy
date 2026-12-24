@@ -1,0 +1,55 @@
+{
+ "id": "ct.desktop",
+ "kind": "article",
+ "sphere": "cornerman-teach",
+ "section": "design",
+ "version": "0.21",
+ "title": "Cornerman desktop: an early draft on ooPanels (24 Dec 2026)",
+ "authority": "architecture Tom Dyer, 23 Dec 2026 15:07; coding and written by Claude (Opus 5.6), lane cornerman-teach. Sealed before code: REQ-00014325 (CD01-CD12)",
+ "summary": "Tom's words: 'a slick app designed which is multiplatform and allows users to use cornerman features, and to use trained llm tools, with integration into what we have already done. Think of it like a claude code or codex, which is platform agnostic, and knows how to behave ... we can already deliver one UI over multiple platforms with (ooPanels) ... I want an early draft. Take some inspiration from the ooDialog designer desktop app.' Two readings by Claude, not Tom's words: ooPanels is the cross-platform ooDialog; trained LLM tools are the SLAMs and the taught lessons. Package oorexx_cornerman_desktop v0.1-dev1, Autobuild PASS (run 20261224T061909Z-5d3b72eb6542-23e8250c; that run tests the parts with no window). WHAT IT IS: one ooDialog program. The same files ran on the Qt 6 renderer v0.31 and on the browser renderer v0.43. Work: a task goes to Claude Code, Codex or Gemini CLI through the Designer's agent box (unchanged), started in the person's folder with read-only tools; steps, answer, Stop. Before a message is sent, Full Nelson reads it on the computer; if it finds something, nothing goes until the person chooses. Lessons: read from Cornerman Teach through its own local MCP (ct.localmcp), so only approved lessons are seen; keep-out rules go to the agent with every message, and if they cannot be read the app says so. Tools: code check, sensitive data, plain English; no model is asked. PARTS: DeskStore (conversations), DeskGuard, DeskTeach, DeskTools, DeskAgents have no window and are tested without one; DeskTheme (colours are Teach's own), DeskPage, DeskApp are the window, on the Designer's OodSurface. LESSONS LEARNT: ooRexx .Package~new runs the first lines of the text it is given, and .Routine~new runs what its ::REQUIRES names, so pasted code is cut at its directives and each piece only translated with .Method~new. SysFileMove does not replace a file. Two .DateTime~fullDate values must be subtracted under numeric digits 20. Controls must not overlap: Windows puts the first-made on top, Qt the last-made. Since dev2 agents may suggest changes to files (ct.desktopchanges). Since dev4 it signs in to Cornerman for business rules (ct.desktopdecisions). NOT BUILT: the rest of the Cornerman service, sign-in, allowance, encryption of conversations, installers. NOT TESTED: a real agent, Windows, macOS, the Java and terminal renderers, a screen reader.",
+ "invariants": [
+  "One program for every renderer: only upstream ooDialog calls in the window.",
+  "Lessons are read through Teach's own MCP, never from its files.",
+  "Pasted code is translated, never run.",
+  "A part that is not connected says so; nothing on screen is invented."
+ ],
+ "provenance": [
+  {
+   "artifact": "autobuild/receipts/20261224T061137Z-CLAUDE-oorexx_cornerman_desktop-v0.1-dev1-b8f5e2.json",
+   "sha256": "33d768773b750cc9fc6bf3ab073ba1b85cca26dc49ca82aa3b48e2f7afb1e027"
+  },
+  {
+   "artifact": "packages/oorexx_cornerman_desktop_v0.1-dev1/README.md",
+   "sha256": "96833ae7373f8c0f9a53ef8dacaf892e19ff1549beb3234a485d75dada7e8087"
+  },
+  {
+   "artifact": "packages/oorexx_cornerman_desktop_v0.1-dev1/QUALIFICATION.md",
+   "sha256": "cdeb277804596bf6069f78e1b4076df569ec5a063a46d8e82f52bd7b5d0920e5"
+  },
+  {
+   "artifact": "packages/oorexx_cornerman_desktop_v0.1-dev1/src/DeskApp.cls",
+   "sha256": "087f82b6637db8250a1d34a2af486c32ecc7eef8bb102d3991a0bfc935ae3a07"
+  },
+  {
+   "artifact": "packages/oorexx_cornerman_desktop_v0.1-dev1/src/DeskGuard.cls",
+   "sha256": "b4b4a16dddb06d34592a0d6ce215903560f85013035558ad201c658d3b439590"
+  },
+  {
+   "artifact": "packages/oorexx_cornerman_desktop_v0.1-dev1/src/DeskTeach.cls",
+   "sha256": "af127c77103916ce8822d2b105242c3ada45b20b06c20bc8bdbb860f7f04ee17"
+  },
+  {
+   "artifact": "packages/oorexx_cornerman_desktop_v0.1-dev1/src/DeskAgents.cls",
+   "sha256": "bfb496edf43a3f9f0f226c29c0e04838398564219889643128ec7675ce8e6a99"
+  }
+ ],
+ "related": [
+  "ct.localmcp",
+  "ct.keepout",
+  "ct.interface",
+  "ct.desktopchanges",
+  "ct.desktopdecisions",
+  "ct.desktopreach",
+  "ct.desktopopinion"
+ ]
+}
