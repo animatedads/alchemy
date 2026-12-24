@@ -1,0 +1,8237 @@
+/* reader.cls - a concept reader. English in, concepts out.                */
+/* The reasoning works on concept ids (C.nnnn) and entity ids (Ennn) only. */
+/* English exists in the lexicon and nowhere else; glosses are never read  */
+/* by the reasoning (the gloss-scramble test proves it).                   */
+/* Architecture: Tom Dyer. Code: Claude (Opus 5.5).                        */
+
+::requires 'story_rules.cls'
+::class ConceptStore public
+/* Boston Crab version and date this class last changed */
+::method module_version class
+  return "0.60"
+::method module_lastChanged class
+  return "2026-12-12"
+::method module_version
+  return "0.60"
+::method module_lastChanged
+  return "2026-12-12"
+::attribute parentOf unguarded
+::attribute partOfDef unguarded
+::attribute gloss unguarded
+::attribute withinDef unguarded
+::attribute byName unguarded
+::attribute instances unguarded
+::attribute lex unguarded
+::attribute nextX unguarded
+::attribute synsets unguarded
+::attribute ilis unguarded
+
+::method init
+  expose parentOf partOfDef gloss withinDef byName instances lex nextX synsets synsetOf ilis iliSyn
+  use arg file
+  synsets   = .nil
+  synsetOf  = .nil
+  ilis      = .nil
+  iliSyn    = .nil
+  byName    = .StringTable~new
+  instances = .StringTable~new
+  lex       = .nil
+  nextX     = 0
+  parentOf  = .StringTable~new
+  partOfDef = .StringTable~new
+  gloss     = .StringTable~new
+  withinDef = .StringTable~new
+  s = .Stream~new(file)~~open('read')
+  do while s~lines > 0
+    ln = s~linein
+    if ln~strip == '' then iterate
+    parse var ln id '|' g '|' pid '|' defs
+    parentOf[id] = pid
+    gloss[id] = g
+    byName[g~strip] = id
+    do while defs \== ''
+      parse var defs d ';' defs
+      parse var d k '=' v
+      if k~strip == 'part-of' then partOfDef[id] = v~strip
+      /* the northeast is within the north and within the east */
+      if k~strip == 'within' then withinDef[id] = v~strip
+    end
+  end
+  s~close
+
+/* ---- concept objects (v0.40) -------------------------------------
+   The boundary with other programs (Topic Follower) is by the concept's
+   source name: a hand concept by its name (say, river-bank), a WordNet
+   concept as lemma~synset-pos (engagement~00955670-n). The compiled id
+   (C.nnnn) is internal: the gloss-scramble test renumbers it on purpose.
+   One Concept instance per concept per store, so == is identity. */
+
+/* the Concept for a source name, or .nil. With a synset map loaded, an
+   OEWN synset id also names its concept: "oewn:00955670-n" (battle) */
+::method concept
+  expose byName synsets iliSyn
+  use arg name
+  if name~left(5) == 'oewn:' then do
+    if synsets == .nil then return .nil
+    sid = name~substr(6)
+    if \synsets~hasIndex(sid) then return .nil
+    name = synsets[sid]
+  end
+  /* v0.50: an ILI id names a concept too, "ili:i35545" (battle), when
+     wordnet/wn_ili.words is loaded; ILI is a candidate join only */
+  if name~left(4) == 'ili:' then do
+    if iliSyn == .nil then return .nil
+    if \iliSyn~hasIndex(name~substr(5)) then return .nil
+    return self~concept('oewn:'iliSyn[name~substr(5)])
+  end
+  /* a whole number in digits ("12", "3000") is a concept under number,
+     made when first asked for (v0.55): the number words are concepts, and
+     a text may write any number. Its name is the digits, so it is the
+     same concept in every build and a reading that names it reads back. */
+  if \byName~hasIndex(name) then if self~isNumeral(name) then return self~extend(name, 'number')
+  if \byName~hasIndex(name) then return .nil
+  return self~conceptById(byName[name])
+
+/* digits only, no sign, no leading zero, at most 15 */
+::method isNumeral
+  use arg name
+  if name == '' | name~length > 15 then return .false
+  /* v0.60: a decimal, "3.5", "0.25": digits, one point, digits */
+  if name~countStr('.') = 1 then do
+    parse var name whole '.' frac
+    if whole == '' | frac == '' then return .false
+    if verify(whole || frac, '0123456789') > 0 then return .false
+    if whole~length > 1 then if whole~left(1) == '0' then return .false
+    return .true
+  end
+  if verify(name, '0123456789') > 0 then return .false
+  if name~length > 1 then if name~left(1) == '0' then return .false
+  return .true
+
+/* wordnet/wn_ili.words (synset|ili, "#" lines are provenance), from Open
+   English WordNet 2025 by wordnet/build_ili.rex (v0.50). A synset with no
+   line has no ILI. */
+::method loadIliMap
+  expose ilis iliSyn
+  use arg file
+  ilis = .StringTable~new
+  iliSyn = .StringTable~new
+  s = .Stream~new(file)
+  if s~open('read') \= 'READY:' then return .false
+  do while s~lines > 0
+    ln = s~linein
+    if ln~left(1) == '#' then iterate
+    parse var ln sid '|' ili
+    if sid~strip == '' | ili~strip == '' then iterate
+    ilis[sid~strip] = ili~strip
+    iliSyn[ili~strip] = sid~strip
+  end
+  s~close
+  return .true
+
+/* the ILI id of a concept name, through its OEWN synset, or '' (v0.50) */
+::method iliOf
+  expose ilis
+  use arg name
+  if ilis == .nil then return ''
+  sid = self~synsetOf(name)
+  if sid == '' then return ''
+  if \ilis~hasIndex(sid) then return ''
+  return ilis[sid]
+
+/* wordnet/wn_map.words (synset|name): which concept each OEWN synset
+   was imported as. A name, once given, is never changed by the import. */
+::method loadSynsetMap
+  expose synsets synsetOf
+  use arg file
+  synsets = .StringTable~new
+  synsetOf = .StringTable~new
+  s = .Stream~new(file)
+  if s~open('read') \= 'READY:' then return .false
+  do while s~lines > 0
+    parse value s~linein with sid '|' g
+    if sid~strip \== '' then do
+      synsets[sid~strip] = g~strip
+      synsetOf[g~strip] = sid~strip
+    end
+  end
+  s~close
+  return .true
+
+/* the OEWN synset a concept name was imported from, or '' (v0.43) */
+::method synsetOf
+  expose synsetOf
+  use arg name
+  if synsetOf == .nil then return ''
+  if \synsetOf~hasIndex(name) then return ''
+  return synsetOf[name]
+
+/* the Concept for a compiled id, or .nil; internal ids only */
+::method conceptById
+  expose instances parentOf gloss
+  use arg cid
+  if cid == '' then return .nil
+  if instances~hasIndex(cid) then return instances[cid]
+  if \gloss~hasIndex(cid) then return .nil
+  c = .Concept~new(self, cid, gloss[cid])
+  instances[cid] = c
+  return c
+
+/* a concept another program coined, under a parent this store knows
+   (tf:skirmish under engagement~00955670-n). It lives for this store
+   only. Returns its Concept, or .nil if the parent is unknown. */
+::method extend
+  expose byName parentOf gloss nextX
+  use arg name, parentName
+  if byName~hasIndex(name) then return self~concept(name)
+  if \byName~hasIndex(parentName) then return .nil
+  nextX = nextX + 1
+  cid = 'X.'||nextX
+  parentOf[cid] = byName[parentName]
+  gloss[cid] = name
+  byName[name] = cid
+  return self~conceptById(cid)
+
+/* the lexicon's word for a compiled id: noun, verb, adjective; '' if none */
+::method wordFor
+  expose lex
+  use arg cid
+  if lex == .nil then return ''
+  do key over .array~of('N/'cid'/sg', 'V/'cid'/base', 'V/'cid'/past', 'A/'cid, 'N/'cid'/pl')
+    w = lex~label(key)
+    if w \== '' then return w
+  end
+  return ''
+
+/* true if concept id is, or descends from, concept anc */
+::method isa
+  expose parentOf
+  use arg id, anc
+  if id == '' then return .false
+  cur = id
+  do 64
+    if cur == anc then return .true
+    if \parentOf~hasIndex(cur) then return .false
+    cur = parentOf[cur]
+    if cur == '' then return .false
+  end
+  return .false
+
+/* the values a value falls within: northeast -> north east */
+::method within
+  expose withinDef
+  use arg id
+  if withinDef~hasIndex(id) then return withinDef[id]
+  return ''
+
+::method parent
+  expose parentOf
+  use arg id
+  if parentOf~hasIndex(id) then return parentOf[id]
+  return ''
+
+::method wholeOf
+  expose partOfDef
+  use arg id
+  if partOfDef~hasIndex(id) then return partOfDef[id]
+  return ''
+
+/* a nose is part of an animal because a body part is: the slot inherited.
+   Used only to identify a seen part with its owner ("It was Molly") */
+::method wholeOfKind
+  expose partOfDef
+  use arg id
+  do 40 while id \== ''
+    if partOfDef~hasIndex(id) then return partOfDef[id]
+    id = self~parent(id)
+  end
+  return ''
+
+
+/* A concept as an object (v0.40). ~id is the source name, stable across
+   builds, and ~string is the same name, for SAY and concatenation
+   ("battle", "river-bank"); ~word is the lexicon's word for it ("bank"). */
+::class Concept public
+::method module_version class
+  return "0.50"
+::method module_lastChanged class
+  return "2026-12-09"
+::method module_version
+  return "0.50"
+::method module_lastChanged
+  return "2026-12-09"
+::attribute id get
+::attribute cid get
+::attribute store get
+
+::method init
+  expose store cid id
+  use arg store, cid, id
+
+/* the source name: the same as ~id */
+::method gloss
+  expose id
+  return id
+
+::method string
+  expose id
+  return id
+
+/* the lexicon's word for this concept; the name if it has none */
+::method word
+  expose store cid id
+  w = store~wordFor(cid)
+  if w == '' then return id
+  return w
+
+::method makeString
+  return self~string
+
+/* the OEWN synset this concept was imported from, or '' (a hand concept) */
+::method oewn
+  expose store id
+  return store~synsetOf(id)
+
+/* the Interlingual Index id, or '' (v0.50): a candidate join to other
+   wordnets and Wikidata, never proof of the same meaning on its own */
+::method ili
+  expose store id
+  return store~iliOf(id)
+
+/* in a file: {"concept":"battle","oewn":"00955670-n"} (v0.43) */
+::method makeJson
+  expose id
+  sid = self~oewn
+  q = '"'||id~changeStr('\', '\\')~changeStr('"', '\"')||'"'
+  if sid == '' then return '{"concept":'q'}'
+  return '{"concept":'q',"oewn":"'sid'"}'
+
+::method parent
+  expose store cid
+  return store~conceptById(store~parent(cid))
+
+::method wholeOf
+  expose store cid
+  return store~conceptById(store~wholeOf(cid))
+
+/* other: a Concept, a source name, or any object that answers ~id.
+   Given a class, this is Object's isA ("c~isA(.Concept)" still works). */
+::method isA
+  expose store cid
+  use arg other
+  if other == .nil then return .false
+  if other~isInstanceOf(.Class) then forward class (super)
+  if other~isInstanceOf(.Concept) then oc = other
+  else if other~isInstanceOf(.String) then oc = store~concept(other)
+  else oc = store~concept(other~id)
+  if oc == .nil then return .false
+  return store~isa(cid, oc~cid)
+
+::class Lexicon public
+/* v0.60: verb forms that are only participles, never a simple past
+   ("the work done", "the town seen from the hill"); forms that are also a
+   past (shone, struck, sunk, shrunk) are not listed. The reader does not
+   read a clause led by one with no auxiliary as finite, and the realiser
+   never says one as a simple past. */
+::method ppOnly
+  return "been done gone seen taken shown fallen hidden eaten given written spoken broken chosen driven forgotten frozen ridden risen stolen sworn torn worn known grown thrown flown drawn blown begun sung rung swum"
+/* v0.77: -ing words that say what something is like, not what it is
+   doing, when nothing follows them: "was missing", "was boring" */
+::method ingStates
+  return "missing boring exciting interesting amusing charming willing unwilling loving caring annoying surprising confusing tiring lacking outstanding living promising demanding relaxing shocking frightening disappointing embarrassing satisfying inviting"
+/* v0.70: comparatives in a comparison by a difference ("eight pounds
+   lighter than Jim"), by which way the difference runs. Lists here, not
+   lexicon lines: a hand lexicon line takes the word from the WordNet
+   import, and "lower" and "more" are other words too. */
+::method cmpMore
+  return "more taller older heavier longer farther further bigger larger higher faster wider deeper"
+/* v0.74: the adjectives of a measure, "12 years old", "five metres long" */
+::method pastIsBase
+  return "cost"
+::method measureAdj
+  return "old long tall high wide deep thick"
+::method cmpFewer
+  return "less fewer lighter shorter younger smaller lower slower narrower"
+
+/* v0.68: participles that are the base form, for the passive "was run" */
+::method ppBase
+  return "run come become overcome put cut hit set let shut hurt read cast cost split spread"
+/* Boston Crab version and date this class last changed */
+::method module_version class
+  return "0.79"
+::method module_lastChanged class
+  return "2026-12-24"
+::method module_version
+  return "0.79"
+::method module_lastChanged
+  return "2026-12-24"
+::attribute entries unguarded
+::attribute maxLen unguarded
+::attribute phrasal unguarded
+::attribute reverse unguarded
+::attribute nameConcept unguarded
+::attribute clockConcept unguarded
+::attribute genderClass unguarded
+::attribute placeConcept unguarded
+::attribute buildingConcept unguarded
+::attribute slotConcepts unguarded
+::attribute obs unguarded
+::attribute cs unguarded
+
+::method init
+  expose entries maxLen phrasal reverse nameConcept clockConcept genderClass placeConcept buildingConcept slotConcepts obs cs numVal noForm own
+  noForm = .nil
+  own = .nil
+  use arg file
+  obs = .nil
+  cs = .nil
+  numVal = .nil
+  entries = .StringTable~new
+  phrasal = .StringTable~new
+  reverse = .StringTable~new
+  maxLen = 1
+  nameConcept = ''
+  genderClass = .StringTable~new
+  placeConcept = ''
+  buildingConcept = ''
+  slotConcepts = ''
+  s = .Stream~new(file)~~open('read')
+  do while s~lines > 0
+    ln = s~linein
+    if ln~strip == '' then iterate
+    parse var ln label '|' pos '|' cid '|' feats
+    e = .Directory~new
+    e['LABEL'] = label
+    e['POS'] = pos
+    if cid == '-' then cid = ''
+    e['CONCEPT'] = cid
+    f = .StringTable~new
+    do while feats \== ''
+      parse var feats kv ';' feats
+      parse var kv k '=' v
+      if k~strip \== '' then f[k~strip] = v~strip
+    end
+    e['FEATS'] = f
+    if pos == 'name' then do
+      nameConcept = cid
+      iterate
+    end
+    if pos == 'clock' then do
+      clockConcept = cid
+      iterate
+    end
+    if pos == 'placeclass' then placeConcept = cid
+    if pos == 'slotclass' then slotConcepts = (slotConcepts cid)~strip
+    if pos == 'buildingclass' then buildingConcept = cid
+    if pos == 'genderclass' then do
+      if genderClass~hasIndex(f['gender']) then genderClass[f['gender']] = genderClass[f['gender']] cid
+      else genderClass[f['gender']] = cid
+      iterate
+    end
+    if pos == 'phrasal' then do
+      phrasal[label] = e
+      parse var label vid '+' word
+      reverse['PH/'||cid] = e
+      iterate
+    end
+    if \entries~hasIndex(label) then entries[label] = .Array~new
+    entries[label]~append(e)
+    if words(label) > maxLen then maxLen = words(label)
+    /* a Ukrainian word (lang=uk) reads into the concept; the realiser
+       still says it in English */
+    /* nosay=yes: read the word, never say it ("topmost": say "top", v0.36) */
+    if \f~hasIndex('lang') then if \f~hasIndex('nosay') then call addReverse reverse, e
+  end
+  s~close
+  /* v0.74: a verb whose past is its base form ("the pizza cost ten
+     dollars"). The WordNet import brings the base form only, and a hand
+     lexicon line would take the whole word, noun and all, from the import. */
+  do pbLabel over self~pastIsBase~subWords
+    if \entries~hasIndex(pbLabel) then iterate
+    pbHas = .false
+    pbAdd = .Array~new
+    do pbE over entries[pbLabel]
+      if pbE['POS'] \== 'verb' then iterate
+      if pbE['FEATS']['form'] == 'past' then pbHas = .true
+      if pbE['FEATS']['form'] == 'base' then pbAdd~append(pbE)
+    end
+    if pbHas then iterate
+    do pbE over pbAdd
+      pbNew = .Directory~new
+      pbNew['LABEL'] = pbLabel
+      pbNew['POS'] = 'verb'
+      pbNew['CONCEPT'] = pbE['CONCEPT']
+      pbF = pbE['FEATS']~copy
+      pbF['form'] = 'past'
+      pbNew['FEATS'] = pbF
+      entries[pbLabel]~append(pbNew)
+      call addReverse reverse, pbNew
+    end
+  end
+  return
+
+addReverse: procedure
+  use arg reverse, e
+  pos = e['POS']
+  cid = e['CONCEPT']
+  f = e['FEATS']
+  key = ''
+  select
+    /* v0.63: a degree word ("very"), said before an adjective */
+    when pos == 'intens' then key = 'I/'||cid
+    when pos == 'noun' then do
+      num = 'sg'
+      if f~hasIndex('num') then num = f['num']
+      key = 'N/'||cid||'/'||num
+    end
+    when pos == 'verb' then do
+      key = 'V/'||cid||'/'||f['form']
+      if f['num'] == 'pl' then key = key'/pl'
+      if f['pp'] == 'yes' then key = key'/pp'
+    end
+    when pos == 'adj' then key = 'A/'||cid
+    when pos == 'prep' then key = 'P/'||f['role']||'/'||cid
+    when pos == 'part' then key = 'T/'||cid
+    when pos == 'wh' then key = 'WH/'||f['ask']
+    when pos == 'aux' then do
+      key = 'AUX/'||f['tense']
+      if f['perfect'] == 'yes' then key = key'/perf'
+    end
+    otherwise key = pos~upper||'/'||cid
+  end
+  if key \== '' then if \reverse~hasIndex(key) then reverse[key] = e['LABEL']
+  return
+
+/* a whole number written in digits is a number word (v0.55): "12", and
+   "3,000", which the tokeniser keeps whole. The first time one is met it
+   gets an entry like a number word's: the concept of the word with that
+   value ("3" is three), or else its own concept under number. */
+::method numeral
+  expose entries reverse cs numVal
+  use arg label
+  digits = label~changeStr(',', '')
+  if cs == .nil then return .false
+  if \cs~isNumeral(digits) then return .false
+  if numVal == .nil then do
+    numVal = .StringTable~new
+    do lab over entries~allIndexes
+      do e over entries[lab]
+        if e['POS'] \== 'num' then iterate
+        v = e['FEATS']['val']
+        if v \== .nil then if \numVal~hasIndex(v) then numVal[v] = e['CONCEPT']
+      end
+    end
+  end
+  cid = numVal[digits]
+  if cid == .nil then do
+    c = cs~concept(digits)
+    if c == .nil then return .false
+    cid = c~cid
+    numVal[digits] = cid
+  end
+  e = .Directory~new
+  e['LABEL'] = label
+  e['POS'] = 'num'
+  e['CONCEPT'] = cid
+  f = .StringTable~new
+  f['val'] = digits
+  e['FEATS'] = f
+  entries[label] = .Array~of(e)
+  if \reverse~hasIndex('NUM/'cid) then reverse['NUM/'cid] = label
+  return .true
+
+/* v0.79: a regular form of a word the lexicon holds: "kills", "killed",
+   "killing" of "kill", "wobblers" of "wobbler". It gets an entry the first
+   time it is met, as a number in digits does. An irregular past is not made
+   up here: it is in the lexicon or it is not known. */
+::method namesOnly
+  expose noForm entries
+  use arg caps, low
+  if noForm == .nil then noForm = .StringTable~new
+  do w over caps~allIndexes
+    if \low~hasIndex(w) then if \entries~hasIndex(w) then noForm[w] = 1
+  end
+
+::method inflected
+  expose entries reverse noForm
+  use arg w
+  if noForm == .nil then noForm = .StringTable~new
+  if noForm~hasIndex(w) then return
+  noForm[w] = 1
+  n = w~length
+  got = .Array~new
+  if w~right(1) == 's' then if wordpos(w~right(2), 'ss us is') = 0 then do
+    call takeForm w~left(n - 1), 'noun', 'num', 'pl'
+    call takeForm w~left(n - 1), 'verb', 'form', 'pres3'
+    if got~items = 0 then if w~right(2) == 'es' then do
+      call takeForm w~left(n - 2), 'noun', 'num', 'pl'
+      call takeForm w~left(n - 2), 'verb', 'form', 'pres3'
+    end
+    if got~items = 0 then if w~right(3) == 'ies' then do
+      call takeForm w~left(n - 3)'y', 'noun', 'num', 'pl'
+      call takeForm w~left(n - 3)'y', 'verb', 'form', 'pres3'
+    end
+  end
+  if w~right(2) == 'ed' then do b over self~bases(w~left(n - 2)) while got~items = 0
+    call takeForm b, 'verb', 'form', 'past'
+  end
+  if w~right(3) == 'ing' then if n > 5 then do b over self~bases(w~left(n - 3)) while got~items = 0
+    call takeForm b, 'verb', 'form', 'ing'
+  end
+  if got~items = 0 then return
+  entries[w] = got
+  return
+
+takeForm:
+  use arg tfB, tfPos, tfKey, tfVal
+  if \entries~hasIndex(tfB) then return
+  do tfE over entries[tfB]
+    if tfE['POS'] \== tfPos then iterate
+    if tfPos == 'verb' then if tfE['FEATS']['form'] \== 'base' then iterate
+    if tfPos == 'noun' then if tfE['FEATS']~hasIndex('num') | tfE['FEATS']~hasIndex('nosay') then iterate
+    tfN = .Directory~new
+    tfN['LABEL'] = w
+    tfN['POS'] = tfPos
+    tfN['CONCEPT'] = tfE['CONCEPT']
+    tfF = tfE['FEATS']~copy
+    tfF[tfKey] = tfVal
+    tfN['FEATS'] = tfF
+    got~append(tfN)
+    if tfPos == 'verb' then tfK = 'V/'tfE['CONCEPT']'/'tfVal
+    else tfK = 'N/'tfE['CONCEPT']'/pl'
+    if \reverse~hasIndex(tfK) then reverse[tfK] = w
+  end
+  return
+
+/* what an ending may have been put on: "stopp" stop, "bak" bake, "carri"
+   carry; the longest match with a verb of the lexicon wins */
+::method bases
+  use arg st
+  out = .Array~of(st, st'e')
+  if st~length > 2 then if st~right(1) == st~substr(st~length - 1, 1) then out~append(st~left(st~length - 1))
+  if st~right(1) == 'i' then out~append(st~left(st~length - 1)'y')
+  return out
+
+/* v0.71: number words in a row are one number: "ten thousand", "twenty
+   five", "two hundred and fifty", "3 hundred". The phrase gets an entry of
+   its own, as a numeral does, the first time it is met. "one two" and
+   "twenty thirty" are not numbers. */
+::method compound
+  expose entries maxLen reverse cs
+  use arg toks, i
+  if i >= toks~items | cs == .nil then return
+  if self~wordNum(toks[i]) == '' then return
+  total = 0      /* the thousands, once said */
+  part = 0       /* what is under the next thousand */
+  room = 1000    /* the next word must be under this */
+  last = 0
+  k = i
+  do while k <= toks~items
+    w = toks[k]
+    if w == 'and' then do
+      /* only after hundred or thousand, and before a smaller number */
+      if k = i | k = toks~items then leave
+      if wordpos(toks[k - 1], 'hundred thousand') = 0 then leave
+      v = self~wordNum(toks[k + 1])
+      if v == '' then leave
+      if v >= 100 | v >= room then leave
+      k = k + 1
+      iterate
+    end
+    v = self~wordNum(w)
+    if v == '' then leave
+    select
+      when v = 1000 then do
+        if part = 0 | total > 0 then leave
+        total = part * 1000
+        part = 0
+        room = 1000
+      end
+      when v = 100 then do
+        if part = 0 | part > 99 then leave
+        part = part * 100
+        room = 100
+      end
+      when k = i then do
+        part = v
+        room = 1
+        if v >= 20 then if v < 100 then if v // 10 = 0 then if \datatype(w, 'W') then room = 10
+      end
+      when v < room & \datatype(w, 'W') then do
+        part = part + v
+        room = 1
+        if v >= 20 then room = 10
+      end
+      otherwise leave
+    end
+    last = k
+    k = k + 1
+  end
+  len = last - i + 1
+  if len < 2 then return
+  label = toks~section(i, len)~makeString('L', ' ')
+  if entries~hasIndex(label) then return
+  value = total + part
+  c = cs~concept(value)
+  if c == .nil then return
+  e = .Directory~new
+  e['LABEL'] = label
+  e['POS'] = 'num'
+  e['CONCEPT'] = c~cid
+  f = .StringTable~new
+  f['val'] = value
+  e['FEATS'] = f
+  entries[label] = .Array~of(e)
+  if len > maxLen then maxLen = len
+  if \reverse~hasIndex('NUM/'c~cid) then reverse['NUM/'c~cid] = label
+
+/* the value of one number word or whole number in digits, or '' */
+::method wordNum
+  expose entries
+  use arg w
+  if datatype(w, 'W') then if verify(w, '0123456789') = 0 then return w + 0
+  if \entries~hasIndex(w) then return ''
+  do e over entries[w]
+    if e['POS'] == 'num' then if datatype(e['FEATS']['val'], 'W') then return e['FEATS']['val']
+  end
+  return ''
+
+/* all lexicon entries starting at token i, longest first */
+::method candidates
+  expose entries maxLen obs
+  use arg toks, i
+  found = .Array~new
+  self~compound(toks, i)
+  do len = maxLen to 1 by -1
+    if i + len - 1 > toks~items then iterate
+    label = ''
+    tags = ''
+    do k = 0 to len - 1
+      parse value self~untag(toks[i + k]) with wd tg
+      label = label wd
+      if tg \== '' then tags = tags tg
+    end
+    label = label~strip
+    if len = 1 then if \entries~hasIndex(label) then do
+      if datatype(label~left(1), 'W') then self~numeral(label)
+      else if label~length > 3 then if datatype(label, 'L') then self~inflected(label)
+    end
+    if \entries~hasIndex(label) then iterate
+    here = .Array~new
+    do e over entries[label]
+      ce = e
+      if tags \== '' then ce = self~allowed(e, tags)
+      if ce == .nil then iterate
+      c = .Directory~new
+      c['E'] = ce
+      c['LEN'] = len
+      c['PROB'] = self~probOf(ce, tags)
+      /* a likelier sense goes first among entries of the same length */
+      at = here~items + 1
+      do while at > 1
+        if here[at - 1]['PROB'] >= c['PROB'] then leave
+        at = at - 1
+      end
+      if at = 1 then here~insert(c, .nil)
+      else here~insert(c, at - 1)
+    end
+    do c over here
+      found~append(c)
+    end
+  end
+  return found
+
+/* ---- observations (v0.40) -----------------------------------------
+   A token another program has observed carries a tag: the word, then
+   qobs<n>q (engagementqobs3q). obs[tag] holds what it chose: ALLOW, the
+   compiled ids it allows; PROB, a probability per id; MATCHED, set when
+   an entry agreed. */
+
+/* "engagementqobs3q" -> "engagement qobs3q"; an untagged token -> "word" */
+::method untag
+  use arg tok
+  p = tok~pos('qobs')
+  if p <= 1 then return tok
+  if tok~right(1) \== 'q' then return tok
+  return tok~left(p - 1) tok~substr(p)
+
+/* the token without its tag */
+::method bare
+  use arg tok
+  parse value self~untag(tok) with wd .
+  return wd
+
+/* entry e if every tag allows it; a copy carrying the chosen concept when
+   the chosen one is narrower (tf:skirmish chosen, engagement in the
+   lexicon); .nil if some tag allows none of it */
+::method allowed
+  expose obs cs
+  use arg e, tags
+  out = e
+  do tg over tags~subWords
+    if obs == .nil then return .nil
+    if \obs~hasIndex(tg) then iterate
+    d = obs[tg]
+    ok = .false
+    do a over d['ALLOW']
+      if cs~isa(e['CONCEPT'], a) then do
+        ok = .true
+        leave
+      end
+      if cs~isa(a, e['CONCEPT']) then do
+        out = e~copy
+        out['CONCEPT'] = a
+        ok = .true
+        leave
+      end
+    end
+    if \ok then return .nil
+    d['MATCHED'] = 1
+  end
+  return out
+
+/* the probability an observation gave the entry's sense; 0 if none */
+::method probOf
+  expose obs cs
+  use arg e, tags
+  if tags == '' then return 0
+  best = 0
+  do tg over tags~subWords
+    if obs == .nil then leave
+    if \obs~hasIndex(tg) then iterate
+    d = obs[tg]
+    do a over d['ALLOW']
+      if \cs~isa(e['CONCEPT'], a) then if e['CONCEPT'] \== a then iterate
+      pr = d['PROB'][a]
+      if pr == .nil then pr = 0
+      if pr > best then best = pr
+    end
+  end
+  return best
+
+/* first (longest) entry at token i whose part of speech is in posList */
+::method find
+  use arg toks, i, posList
+  if i > toks~items then return .nil
+  do c over self~candidates(toks, i)
+    if wordpos(c['E']['POS'], posList) > 0 then return c
+  end
+  return .nil
+
+::method known
+  expose entries
+  use arg tok
+  return entries~hasIndex(self~bare(tok))
+
+/* v0.71: a noun met in a text, for this Lexicon only */
+::method addNoun
+  expose entries reverse
+  use arg label, cid, num
+  e = .Directory~new
+  e['LABEL'] = label
+  e['POS'] = 'noun'
+  e['CONCEPT'] = cid
+  f = .StringTable~new
+  if num == 'pl' then f['num'] = 'pl'
+  e['FEATS'] = f
+  if \entries~hasIndex(label) then entries[label] = .Array~new
+  entries[label]~append(e)
+  if \reverse~hasIndex('N/'cid'/'num) then reverse['N/'cid'/'num] = label
+
+::method phrasalFor
+  expose phrasal
+  use arg verbId, word
+  key = verbId||'+'||word
+  if phrasal~hasIndex(key) then return phrasal[key]
+  return .nil
+
+/* v0.79: say a thing with the word the text used. A concept has one label in
+   the lexicon and many words, so "movie" was said back as "film", "the
+   government" as "the authorities", "hesitate" as "waffle". */
+::method ownWords
+  expose own entries reverse
+  use arg reader, text
+  own = .StringTable~new
+  second = .StringTable~new        /* words the lexicon would not say itself */
+  have = .StringTable~new
+  do ln over text
+    if ln~strip~left(1) == '#' then iterate
+    toks = reader~tokens(ln)
+    do i = 1 to toks~items
+      w = toks[i]
+      have[w] = 1
+      if \entries~hasIndex(w) then call_ = self~candidates(.Array~of(w), 1)
+      if \entries~hasIndex(w) then iterate
+      do e over entries[w]
+        f = e['FEATS']
+        if f~hasIndex('lang') then iterate
+        c = e['CONCEPT']
+        select
+          when e['POS'] == 'noun' then do
+            key = 'N/'c'/sg'
+            if f~hasIndex('num') then key = 'N/'c'/'f['num']
+          end
+          when e['POS'] == 'verb' then do
+            if f~hasIndex('cop') then iterate
+            key = 'V/'c'/'f['form']
+            if f['pp'] == 'yes' then key = key'/pp'
+          end
+          when e['POS'] == 'adj' then key = 'A/'c
+          when e['POS'] == 'num' then key = 'NUM/'c
+          otherwise iterate
+        end
+        if f~hasIndex('nosay') then do
+          if \second~hasIndex(key) then second[key] = w
+        end
+        else if \own~hasIndex(key) then own[key] = w
+      end
+    end
+  end
+  do key over second~allIndexes
+    if \own~hasIndex(key) then own[key] = second[key]
+  end
+  /* the lexicon's own word is kept where the text uses it too: "tree" in a
+     text with a tree and an oak */
+  do key over own~allIndexes
+    if \reverse~hasIndex(key) then iterate
+    here = .true
+    do x over reverse[key]~subWords
+      if \have~hasIndex(x) then here = .false
+    end
+    if here then own~remove(key)
+  end
+
+::method label
+  expose reverse own
+  use arg key
+  if own \== .nil then if own~hasIndex(key) then return own[key]
+  if reverse~hasIndex(key) then return reverse[key]
+  return ''
+
+
+::class Entity public
+/* Boston Crab version and date this class last changed */
+::method module_version class
+  return "0.79"
+::method module_lastChanged class
+  return "2026-12-24"
+::method module_version
+  return "0.79"
+::method module_lastChanged
+  return "2026-12-24"
+::attribute id unguarded
+::attribute concept unguarded
+::attribute name unguarded
+::attribute attrs unguarded
+::attribute loc unguarded
+::attribute holder unguarded
+::attribute home unguarded
+::attribute owner unguarded
+::attribute partOf unguarded
+::attribute amount unguarded
+::attribute plural unguarded
+::attribute intro unguarded
+::attribute introAttrs unguarded
+::attribute gender unguarded
+::attribute scenes unguarded
+::attribute members unguarded
+::attribute status unguarded
+::attribute locHist unguarded
+::attribute ordinal unguarded
+::attribute ordval unguarded
+::attribute stale unguarded
+::attribute relation unguarded
+::attribute locInfer unguarded
+::attribute relOf unguarded
+::attribute hypo unguarded
+/* v0.73: "the remaining acorns", "half of the acorns", "two of the acorns" */
+::attribute remaining unguarded
+::attribute restOf unguarded     /* "the rest" (v0.78) */
+::attribute kindFrom unguarded   /* "18 more": of the kind of this (v0.78) */
+::attribute person unguarded     /* writer, reader, we: "I", "you", "we" in a text (v0.79) */
+::attribute fullName unguarded   /* "jeff sherrar"; name is "jeff" (v0.79) */
+::attribute saidLeft unguarded   /* "had four stones left" (v0.77) */
+::attribute share unguarded
+::attribute shareWords unguarded
+::attribute ofWhole unguarded
+
+::method init
+  expose id concept name attrs loc holder home owner partOf amount plural intro introAttrs gender scenes members status locHist ordinal ordval stale relation relOf locInfer
+  use arg id, concept
+  intro = 'def'
+  introAttrs = ''
+  self~hypo = 0
+  self~remaining = 0
+  self~saidLeft = 0
+  self~fullName = ''
+  self~person = ''
+  self~restOf = 0
+  self~kindFrom = ''
+  self~share = ''
+  self~shareWords = ''
+  self~ofWhole = ''
+  gender = ''
+  scenes = ''
+  members = ''
+  status = ''
+  locHist = ''
+  ordinal = ''
+  ordval = ''
+  stale = 0
+  relation = ''
+  relOf = ''
+  locInfer = ''
+  name = ''
+  attrs = ''
+  loc = ''
+  holder = ''
+  home = ''
+  owner = ''
+  partOf = ''
+  amount = ''
+  plural = .false
+
+
+::class Rule public
+/* Boston Crab version and date this class last changed */
+::method module_version class
+  return "0.27"
+::method module_lastChanged class
+  return "2026-12-03"
+::method module_version
+  return "0.27"
+::method module_lastChanged
+  return "2026-12-03"
+::attribute event unguarded
+::attribute pre unguarded
+::attribute effects unguarded
+
+
+::class Reader public
+/* Boston Crab version and date this class last changed */
+::method module_version class
+  return "0.79"
+::method module_lastChanged class
+  return "2026-12-24"
+::method module_version
+  return "0.79"
+::method module_lastChanged
+  return "2026-12-24"
+/* the folder holding the compiled vocabulary (concepts.words), found on
+   REXX_PATH, or '' (v0.51): for a job that is handed only its data */
+::method home class
+  f = SysSearchPath('REXX_PATH', 'concepts.words')
+  if f == '' then return ''
+  return f~left(f~lastPos('/') - 1)
+/* everything given to the Reader, in order, as text (v0.47): the lines of
+   a story file, cast names, concepts observed, and each observed sentence
+   with the concepts chosen for its items. With the build it fixes the
+   reading, so a reading's id is a hash of the two (reading.cls). */
+::attribute inputs unguarded
+::attribute dataDir unguarded
+/* the vocabulary's SHA-256, worked out once by reading.cls (v0.48) */
+::attribute vocabFp unguarded
+::attribute cs unguarded
+::attribute counts unguarded
+::attribute unreadAt unguarded
+::attribute unreadPlaced unguarded
+/* while an observed sentence is read (v0.55): every token array the
+   tokeniser makes, so a part of a proposition can be traced to its item */
+::attribute obsTrack unguarded
+::attribute mkRole unguarded
+::attribute mkProp unguarded
+::attribute mkCount unguarded
+::attribute lex unguarded
+/* v0.71: .true takes an unknown plural noun after a number ("28 marbles")
+   as a new kind, marked unknown and reported. Off by default: in an order
+   or a story an unknown word stops the reading. Set it before the text. */
+::attribute unknownKinds unguarded
+/* what was taken so: Directories WORD, CONCEPT, LINE, NEW */
+::attribute kindsTaken unguarded
+/* v0.77: "It took Kim ten days to finish the book". Roles: patient, the
+   span; content, what was done, with who did it as its agent. "it" is no
+   thing. .nil when the parts do not read whole. */
+::method itTook
+  expose lex
+  use arg t, n, k, p
+  roles = p['ROLES']
+  v = lex~find(t, 2, 'verb')
+  i = 3
+  who = .nil
+  if self~numAt(t, 3) == '' then do
+    /* "Frank 30 days": a name, though "frank" is an adjective too */
+    if self~isName(t[3]) & self~numAt(t, 4) \== '' then who = self~parseNP(t~section(3, 1), 1)~~put(4, 'NEXT')
+    else who = self~parseNP(t, 3)
+    if who == .nil then return .nil
+    if who['NEXT'] = k then who = .nil    /* "it took a day to ..." */
+    else i = who['NEXT']
+  end
+  if i >= k then return .nil
+  span = self~parseNP(t, i)
+  if span == .nil then return .nil
+  if span['NEXT'] \= k then return .nil
+  if \span~hasIndex('CORE') then return .nil
+  if span['CORE'] == .nil then return .nil
+  if \self~inClass(span['CORE']['CONCEPT'], '*span') then return .nil
+  inner = self~newProp('content')
+  if who \== .nil then inner['SUBJ'] = who
+  inner = self~parseVerbPhrase(t, k + 1, n, inner)
+  if inner == .nil then return .nil
+  if inner['NOTE'] \== '' then return .nil
+  if inner['FORM'] \== 'base' then return .nil
+  p['EVENT'] = v['E']['CONCEPT']
+  p['FORM'] = v['E']['FEATS']['form']
+  p['ITTOOK'] = 1
+  roles['patient'] = span
+  roles['content'] = inner
+  return p
+
+/* v0.77: an adverb that has no place in the reading ("soon", "already",
+   "still"): the clause is read without it, and the word is kept, so whoever
+   uses the reading can see that it was there */
+::method passedOver
+  use arg p, t, i, len
+  if \p~hasIndex('PASSED') then p['PASSED'] = .Array~new
+  p['PASSED']~append(self~join(t, i, i + len - 1))
+
+/* v0.77: a word or two for when, at token i, said without a preposition:
+   its length, or 0 */
+::method whenAt
+  expose lex
+  use arg t, i
+  if i > t~items then return 0
+  if wordpos(t[i], 'yesterday today tomorrow tonight now initially currently') > 0 then return 1
+  if wordpos(t[i], 'last next this') = 0 then return 0
+  c = lex~find(t, i, 'adv')
+  if c == .nil then return 0
+  if c['LEN'] = 2 then return 2
+  return 0
+
+/* v0.77: a phrase put first is being tried (frontedPhrase) */
+::attribute fronting
+/* v0.76: inside "If Kim ate two acorns.": supposed, not told */
+::attribute supposing unguarded
+/* v0.74: set while a clause that did not read is tried once more, with a
+   noun that is also a verb taken as the verb ("the pizza costs ...") */
+::attribute verbFirst unguarded
+::attribute rules unguarded
+::attribute ents unguarded
+::attribute byName unguarded
+::attribute mentions unguarded
+::attribute props unguarded
+::attribute order unguarded
+::attribute findings unguarded
+::attribute nextE unguarded
+::attribute nextP unguarded
+::attribute lastSpeaker unguarded
+::attribute unread unguarded
+::attribute roleNames unguarded
+::attribute capSeen unguarded
+::attribute castNames unguarded
+::attribute capMid unguarded
+::attribute lastSubj unguarded
+::attribute missRef unguarded
+::attribute scene unguarded
+::attribute prevLineSubj unguarded
+::attribute lastAsk unguarded
+::attribute subjHist unguarded
+::attribute sceneUsed unguarded
+::attribute lastOrdConcept unguarded
+::attribute remainsCond unguarded
+::attribute lastPatient unguarded
+::attribute voice unguarded
+::attribute reporter unguarded
+::attribute pronBlock unguarded
+::attribute orderFrom unguarded
+::attribute orderTo unguarded
+::attribute orderAddr unguarded
+::attribute orderKind unguarded
+::attribute numNames unguarded
+::attribute spelling unguarded
+::attribute orders unguarded
+::attribute hiding unguarded
+::attribute hidingProp unguarded
+::attribute voiceTier unguarded
+::attribute party unguarded
+::attribute lastPlace unguarded
+::attribute context unguarded
+::attribute salvSubj unguarded
+::attribute lineNo unguarded
+::attribute lineTexts unguarded
+
+::method init
+  expose cs lex rules ents byName mentions props order findings nextE nextP lastSpeaker unread roleNames capSeen lastSubj scene prevLineSubj lastAsk subjHist sceneUsed lastOrdConcept remainsCond lastPatient voice reporter pronBlock orderFrom orderTo orders hiding hidingProp voiceTier party lastPlace bearers stateOf persons
+  use arg dir
+  cs  = .ConceptStore~new(dir'/concepts.words')
+  lex = .Lexicon~new(dir'/lexicon.words')
+  /* concept objects need the words; observations need the hierarchy (v0.40) */
+  cs~lex = lex
+  lex~cs = cs
+  /* OEWN synset ids name concepts when the import's map is at hand */
+  /* beside the compiled words, or the package's wordnet folder on REXX_PATH
+     (v0.43: a story folder has neither copy) */
+  mapFound = ''
+  do mapAt over .array~of(dir'/wn_map.words', dir'/wordnet/wn_map.words')
+    if SysFileExists(mapAt) then do
+      mapFound = mapAt
+      leave
+    end
+  end
+  if mapFound == '' then mapFound = SysSearchPath('REXX_PATH', 'wn_map.words')
+  if mapFound \== '' then do
+    cs~loadSynsetMap(mapFound)
+    /* v0.50: ILI ids beside the map, when present */
+    iliAt = mapFound~left(mapFound~lastPos('/'))'wn_ili.words'
+    if SysFileExists(iliAt) then cs~loadIliMap(iliAt)
+  end
+  self~context = .Array~new
+  self~fronting = .false
+  self~unknownKinds = .false
+  self~kindsTaken = .Array~new
+  self~verbFirst = .false
+  self~supposing = .false
+  self~salvSubj = ''
+  /* which line of the source each reading came from (v0.43) */
+  self~lineNo = 0
+  self~lineTexts = .Array~new
+  self~inputs = .Array~new
+  self~dataDir = dir
+  self~vocabFp = ''
+  remainsCond = ''
+  rules = .StringTable~new
+  s = .Stream~new(dir'/rules.words')~~open('read')
+  do while s~lines > 0
+    ln = s~linein
+    if ln~strip == '' then iterate
+    parse var ln ev '|' pre '|' eff
+    r = .Rule~new
+    r~event = ev
+    r~pre = pre
+    r~effects = eff
+    rules[ev] = r
+    if pre == 'remains-if' then remainsCond = eff
+  end
+  s~close
+  ents = .StringTable~new
+  byName = .StringTable~new
+  mentions = .Array~new
+  props = .StringTable~new
+  order = .Array~new
+  findings = .Array~new
+  bearers = .StringTable~new
+  stateOf = .StringTable~new
+  self~counts = .StringTable~new
+  self~unreadAt = .Array~new
+  self~unreadPlaced = 0
+  self~obsTrack = .nil
+  self~mkRole = ''
+  self~mkProp = .nil
+  self~mkCount = ''
+  nextE = 0
+  nextP = 0
+  lastSpeaker = ''
+  unread = .Array~new
+  capSeen = .StringTable~new
+  self~castNames = .StringTable~new
+  self~capMid = .StringTable~new
+  self~numNames = .StringTable~new
+  self~spelling = .StringTable~new
+  lastSubj = ''
+  scene = 1
+  prevLineSubj = ''
+  lastAsk = ''
+  subjHist = ''
+  persons = .StringTable~new
+  self~twoOf = .StringTable~new
+  self~placeNames = .StringTable~new
+  sceneUsed = .false
+  lastOrdConcept = ''
+  lastPatient = ''
+  voice = ''
+  reporter = ''
+  pronBlock = .false
+  orderFrom = ''
+  orderTo = ''
+  orders = .Array~new
+  hiding = ''
+  hidingProp = ''
+  voiceTier = ''
+  party = ''
+  lastPlace = ''
+  roleNames = 'agent patient recipient holder instrument at to from path time amount manner source about purpose content dir result kind attr company until before after ident occasion duration for degree than without against place'
+
+/* ------------------------------------------------------------------ */
+/* text handling                                                      */
+/* ------------------------------------------------------------------ */
+::method tokens
+  use arg text
+  /* a URL is one token, as written (its case and dots are part of it):
+     "Fetch https://sourceforge.net/projects/oorexx/files/." */
+  urls = .array~new
+  if text~pos('://') > 0 | text~pos('www.') > 0 then do
+    t2 = ''
+    do w over text~subWords
+      if w~pos('://') > 0 | w~left(4)~lower == 'www.' then do
+        tail = ''
+        do while w~length > 0 & verify(w~right(1), '.,;:!?)»') = 0
+          tail = w~right(1) || tail
+          w = w~left(w~length - 1)
+        end
+        urls~append(w)
+        w = 'qurlq'urls~items || tail
+      end
+      t2 = t2 w
+    end
+    text = t2
+  end
+  text = self~titleDots(text)
+  t = text~changeStr('’', "'")~changeStr('‘', "'")~lower
+  /* "3,000": a comma between a digit and three digits is part of the
+     number (v0.55; it was read as 3 , 000) */
+  if t~pos(',') > 0 then do
+    p = t~pos(',')
+    do while p > 0
+      if p > 1 & p + 3 <= t~length then if datatype(t~substr(p - 1, 1), 'W') then if verify(t~substr(p + 1, 3), '0123456789') = 0 then do
+        nx = ' '
+        if p + 4 <= t~length then nx = t~substr(p + 4, 1)
+        if verify(nx, '0123456789') > 0 then t = t~left(p - 1)'qcommaq't~substr(p + 1)
+      end
+      p = t~pos(',', p + 1)
+    end
+  end
+  /* Cyrillic capitals, byte by byte (lower only knows A-Z) */
+  if t~pos('D0'x) > 0 | t~pos('D2'x) > 0 then t = cyrLower(t)
+  /* «» mark the words of a radio message; the heading says who speaks */
+  t = t~changeStr('«', ' ')~changeStr('»', ' ')
+  /* "5.1": a dot between digits is part of the number */
+  if t~pos('.') > 0 then do
+    p = t~pos('.')
+    do while p > 0
+      if p > 1 & p < t~length then if datatype(t~substr(p - 1, 1), 'W') & datatype(t~substr(p + 1, 1), 'W') then t = t~left(p - 1)'qdotq't~substr(p + 1)
+      p = t~pos('.', p + 1)
+    end
+  end
+  /* "the Shared Memory Space—a shimmering pool": a dash written between
+     two words is read as a comma (v0.39). A dash with spaces round it stays
+     (the Ukrainian copula: "ваша зона — circular quay"), and a hyphen
+     ("crystal-clear") stays in the word. */
+  t = t~changeStr(' — ', ' qmdashq ')~changeStr(' – ', ' qndashq ')
+  t = t~changeStr('—', ' , ')~changeStr('–', ' , ')
+  t = t~changeStr('qmdashq', '—')~changeStr('qndashq', '–')
+  t = t~changeStr(',', ' , ')~changeStr('.', ' . ')~changeStr('!', ' ! ')~changeStr('?', ' ? ')
+  t = t~changeStr('qdotq', '.')~changeStr('qcommaq', ',')
+  if t~pos("'") > 0 | t~pos(' to be ') > 0 then t = self~uncontract(t)
+  t = t~changeStr(" n't ", ' not ')~changeStr(' was able to ', ' could ')~changeStr(' were able to ', ' could ')~changeStr(' is able to ', ' can ')~changeStr(' are able to ', ' can ')   /* v0.78 */
+  /* v0.79: "plenty of dentists", "lots of", "a lot of": many */
+  t = t~changeStr(' plenty of ', ' many ')~changeStr(' lots of ', ' many ')~changeStr(' a lot of ', ' many ')
+  t = t~changeStr(' t - shirt', ' t-shirt')   /* v0.78 */
+  t = t~changeStr('%', ' percent ')~changeStr(' per cent', ' percent')   /* v0.77 */
+  t = t~changeStr('(', ' ( ')~changeStr(')', ' ) ')~changeStr(';', ' ; ')
+  toks = .Array~new
+  do w over t~subWords
+    /* a bullet */
+    if w == '*' then iterate
+    /* "Alpha:" a speaker or address label (3:10 stays a time) */
+    if w~length > 1 then if w~right(1) == ':' then do
+      toks~append(w~left(w~length - 1))
+      toks~append(':')
+      iterate
+    end
+    /* "6:00am", "7:15pm": the time and its mark, as "3:15 pm" (v0.30) */
+    if w~length > 5 then if wordpos(w~right(2)~lower, 'am pm') > 0 then if w~pos(':') > 1 then do
+      parse value w~left(w~length - 2) with twH ':' twM
+      if datatype(twH, 'W') then if datatype(twM, 'W') then if twM~length = 2 then do
+        toks~append(w~left(w~length - 2))
+        toks~append(w~right(2))
+        iterate
+      end
+    end
+    if w~length > 2 then if w~right(2) == "'s" then do
+      toks~append(w~left(w~length - 2))
+      toks~append("'s")
+      iterate
+    end
+    if urls~items > 0 then if w~left(5) == 'qurlq' then if datatype(w~substr(6), 'W') then w = urls[w~substr(6)]
+    /* "$30", "$2.50", "$3,000" (v0.74): the number, then its unit, as
+       "30 dollars" is written. Other currency signs stay unread. */
+    /* "$200 billion" (v0.79): 200 billion dollars */
+    if wordpos(w, 'hundred thousand million billion trillion') > 0 then if toks~items > 1 then if toks[toks~items] == 'dollars' then if datatype(toks[toks~items - 1]~changeStr(',', ''), 'N') then do
+      toks[toks~items] = w
+      toks~append('dollars')
+      iterate
+    end
+    if w~length > 1 then if w~left(1) == '$' then if datatype(w~substr(2)~changeStr(',', ''), 'N') then do
+      toks~append(w~substr(2))
+      if w~substr(2) = 1 then toks~append('dollar')
+      else toks~append('dollars')
+      iterate
+    end
+    /* "$ 30", the sign apart from its number (v0.76) */
+    if toks~items > 0 then if toks[toks~items] == '$' then if datatype(w~changeStr(',', ''), 'N') then do
+      toks[toks~items] = w
+      if w = 1 then toks~append('dollar')
+      else toks~append('dollars')
+      iterate
+    end
+    /* "$ 51 dollars" (v0.78): dollars once */
+    if wordpos(w, 'dollar dollars') > 0 then if toks~items > 1 then if wordpos(toks[toks~items], 'dollar dollars') > 0 then iterate
+    toks~append(w)
+  end
+  if self~obsTrack \== .nil then self~obsTrack~append(toks)
+  return toks
+
+/* "# Statement 1 - Liam Carter": what follows is Liam's testimony.
+   "# Official record - ...": what follows is a document. Other headings
+   (chapters) leave the narrator as the source. */
+::method heading
+  expose lex
+  use arg ln
+  t = self~tokens(ln~changeStr('#', ' ')~changeStr('—', ' ')~changeStr('-', ' '))
+  tier = ''
+  do k = 1 to t~items
+    c = lex~find(t, k, 'section')
+    if c \== .nil then tier = c['E']['FEATS']['tier']
+  end
+  self~voiceTier = tier
+  self~voice = ''
+  self~party = ''
+  self~lastPlace = ''
+  /* "# Order - Raglan to Lucan": kept as an order from one to the other,
+     never read into the world (an order says what should happen) */
+  self~orderFrom = ''
+  self~orderTo = ''
+  self~orderAddr = ''
+  do k = 1 to t~items
+    c = lex~find(t, k, 'section')
+    if c == .nil then iterate
+    if c['E']['FEATS']['mode'] \== 'order' then iterate
+    /* order or message: orders.words says which */
+    self~orderKind = t[k]~lower
+    do j = k + 1 to t~items
+      if \self~isName(t[j]) then iterate
+      if self~orderFrom == '' then self~orderFrom = self~nameEntity(t[j])
+      else if self~orderTo == '' then if j > 1 then if t[j - 1] == 'to' then self~orderTo = self~nameEntity(t[j])
+    end
+    self~orderAddr = self~orderTo
+    return
+  end
+  if tier \== 'TESTIMONY' then return
+  do k = 1 to t~items
+    if self~isName(t[k]) then do
+      self~voice = self~nameEntity(t[k])
+      self~party = self~voice
+      return
+    end
+  end
+
+/* a title with a dot before a capital (v0.55). The dot ends no sentence:
+   "Sam walked to St. Mary." was read as "... to St." and "Mary.".
+   "Dr. Reed", "Mrs. Hale": a person's title is left out and the name
+   stands ("Reed"), so "Reed" later is the same person. "St. Mary",
+   "Mt. Etna": the title is part of the name and only the dot goes; the
+   name is then "st mary" (parseNP). A title with no dot is not touched. */
+::method titleDots
+  use arg text
+  if text~pos('.') = 0 then return text
+  ws = text~subWords
+  out = ''
+  do k = 1 to ws~items
+    w = ws[k]
+    if w~right(1) == '.' & k < ws~items then if datatype(ws[k + 1]~left(1), 'U') then do
+      t = w~left(w~length - 1)
+      if wordpos(t, 'Mr Mrs Ms Dr Prof Lt Col Gen Capt Sgt Maj Cdr Adm Rev') > 0 then iterate
+      if wordpos(t, 'St Mt Ft') > 0 then w = t
+    end
+    out = out w
+  end
+  return out~strip
+
+/* v0.79: "I'm", "don't", "they've", "it's": two words. "Kim's" stays an
+   owner: only after a pronoun or a question word is 's short for is or has. */
+::method uncontract
+  use arg t
+  ws = t~subWords
+  out = .Array~new
+  do k = 1 to ws~items
+    w = ws[k]
+    nx = ''
+    if k < ws~items then nx = ws[k + 1]
+    if wordpos(nx, 'not never always just also already only') > 0 then if k + 1 < ws~items then nx = ws[k + 2]
+    select
+      when w == "can't" then out~append('can not')
+      when w == "won't" then out~append('will not')
+      when w == "shan't" then out~append('shall not')
+      when w == "let's" then out~append('let us')
+      when w~length > 3 & w~right(3) == "n't" then out~append(w~left(w~length - 3) 'not')
+      when w~length > 3 & w~right(3) == "'re" then out~append(w~left(w~length - 3) 'are')
+      when w~length > 3 & w~right(3) == "'ve" then out~append(w~left(w~length - 3) 'have')
+      when w~length > 3 & w~right(3) == "'ll" then out~append(w~left(w~length - 3) 'will')
+      when w == "i'm" then out~append('i am')
+      when w~right(2) == "'d" then if wordpos(w~left(w~length - 2), 'i you he she it we they who that there') > 0 then do
+        /* "I'd gone", "I'd better" had; "I'd go" would */
+        if wordpos(nx, 'been had better gone done seen taken given made got heard come known') > 0 | nx~right(2) == 'ed' then out~append(w~left(w~length - 2) 'had')
+        else out~append(w~left(w~length - 2) 'would')
+      end
+      else out~append(w)
+      when w~right(2) == "'s" then if wordpos(w~left(w~length - 2), 'it he she that this what there here who where how') > 0 then do
+        if wordpos(nx, 'been got had') > 0 then out~append(w~left(w~length - 2) 'has')
+        else out~append(w~left(w~length - 2) 'is')
+      end
+      else out~append(w)
+      otherwise out~append(w)
+    end
+  end
+  /* v0.79: "appears to be worse" is seems worse; "appears" alone is comes
+     into view. "to be feeling" is left as it is. */
+  do k = 1 to out~items - 3
+    s = wordpos(out[k], 'appear appears appeared seem seems seemed')
+    if s = 0 | out[k + 1] \== 'to' | out[k + 2] \== 'be' then iterate
+    if out[k + 3]~strip('T', '.')~right(3) == 'ing' then iterate
+    out[k] = word('seem seems seemed seem seems seemed', s)
+    out[k + 1] = ''
+    out[k + 2] = ''
+  end
+  return ' 'space(out~makeString('L', ' '))' '
+
+/* split text into sentences, keeping the end mark as the last token */
+::method sentences
+  use arg text
+  out = .Array~new
+  cur = .Array~new
+  do w over self~tokens(text)
+    cur~append(w)
+    if wordpos(w, '. ! ?') > 0 then do
+      out~append(cur)
+      cur = .Array~new
+    end
+  end
+  if cur~items > 0 then out~append(cur)
+  return out
+
+::method readFile
+  use arg file
+  text = .Array~new
+  s = .Stream~new(file)~~open('read')
+  do while s~lines > 0
+    text~append(s~linein)
+  end
+  s~close
+  /* a cast list beside the story (cast.words), one name a line */
+  cast = .nil
+  cf = filespec('L', file)'cast.words'
+  if SysFileExists(cf) then do
+    cast = .Array~new
+    cst = .Stream~new(cf)~~open('read')
+    do while cst~lines > 0
+      cast~append(cst~linein)
+    end
+    cst~close
+  end
+  self~readText(text, cast)
+  return
+
+/* a story given as data (v0.51): its lines, and its cast list or .nil.
+   readFile reads both from files and comes here, so a story read from a
+   file and the same story handed in as lines give the same reading and the
+   same reading id. A job in an MI is handed its data and opens no files. */
+::method readText
+  expose capSeen lex
+  use arg text, cast = .nil
+  capStart = .StringTable~new
+  lowSeen = .StringTable~new
+  /* a name is a word written with a capital where a sentence does not start */
+  do ln over text
+    t = self~titleDots(ln)~changeStr('"', ' . ')~changeStr('“', ' . ')~changeStr('”', ' . ')
+    t = t~changeStr('.', ' . ')~changeStr('!', ' . ')~changeStr('?', ' . ')
+    start = .true
+    prevCap = ''
+    do w over t~subWords
+      if w == '.' then do
+        start = .true
+        prevCap = ''
+        iterate
+      end
+      w2 = w~strip('T', ',')~changeStr('’s', '')~changeStr("'s", '')
+      /* "Wharf 3", "Gate 12": a capitalised word and a number are a name */
+      /* "Wharf 3", "ooRexx 5.1": a capitalised word and a number are a name */
+      if prevCap \== '' then if datatype(w2~strip('T', '.'), 'N') then if wordpos(prevCap, 'if while when after before since until because although though once then so and but or as at in on of the a an') = 0 then self~numNames[prevCap] = 1
+      prevCap = ''
+      isCap = w2~left(1) \== w2~left(1)~lower
+      /* "ooRexx", "iPhone": a capital inside the word makes it a name */
+      if \isCap then if w2~substr(2) \== w2~substr(2)~lower then if datatype(w2~left(1), 'L') then isCap = .true
+      if isCap then prevCap = w2~lower
+      /* how a name is written, to say it back the same way: "ooRexx", "README" */
+      if isCap then if \start | w2~substr(2) \== w2~substr(2)~lower then self~spelling[w2~lower~strip('T', '.')] = w2~strip('T', '.')
+      /* HUGE, BIG: emphasis, not a name; README, NATO (no such word): a name */
+      if w2~length > 1 then if w2 == w2~upper then if self~lex~known(w2~lower) then isCap = .false
+      if isCap then do
+        if start then capStart[w2~lower] = 1
+        else do
+          capSeen[w2~lower] = 1
+          self~capMid[w2~lower] = 1
+        end
+      end
+      else lowSeen[w2~lower] = 1
+      start = .false
+    end
+  end
+  /* a word capitalised only where a sentence starts is a name, unless a
+     cast list beside the story says who the people are (v0.34 and
+     before: always a name, so "Scritch!", "Without the green match" and
+     "Warmth flowed" became people, and "she" went to them). With a cast
+     list, only its names are names among those words. */
+  castGiven = cast \== .nil
+  castT = .StringTable~new
+  if castGiven then do ln over cast
+    nm = ln~strip~lower
+    if nm \== '' then castT[nm] = 1
+  end
+  do w over capStart~allIndexes
+    if lowSeen~hasIndex(w) then iterate
+    if castGiven then if \castT~hasIndex(w) then iterate
+    capSeen[w] = 1
+  end
+  /* a cast list beside the story declares names outright (KLM is a name,
+     though all capitals usually mean emphasis) */
+  if castGiven then do ln over cast
+      nm = ln~strip~lower
+      if nm == '' then iterate
+      self~inputs~append('cast:'nm)
+      capSeen[nm] = 1
+      self~capMid[nm] = 1
+      self~castNames[nm] = 1
+  end
+  /* "Blues Point Tower" is a name: blues is no form of blue there (v0.79) */
+  lex~namesOnly(self~capMid, lowSeen)
+  lex~ownWords(self, text)
+  /* the switch changes the reading, so it is part of the reading's id */
+  if self~unknownKinds then do
+    self~inputs~append('option:unknownKinds')
+    self~takeKinds(text)
+  end
+  do ln over text
+    self~inputs~append('line:'ln)
+  end
+  k = 0
+  do while k < text~items
+    k = k + 1
+    ln = text[k]
+    if ln~strip == '' then iterate
+    /* a heading starts a new scene; text before any heading is scene 1 */
+    self~lineNo = k
+    self~lineTexts[k] = ln
+    if ln~strip~left(1) == '#' then do
+      if self~sceneUsed then self~scene = self~scene + 1
+      self~sceneUsed = .false
+      self~prevLineSubj = ''
+      self~hiding = ''
+      self~heading(ln)
+      iterate
+    end
+    self~sceneUsed = .true
+    /* "Arthur called out from the door." then a line that is only a quote */
+    if ln~pos('"') = 0 then if k < text~items then if text[k + 1]~strip~left(1) == '"' then do
+      ss = self~sentences(ln)
+      if ss~items > 0 then if self~hasSpeechVerb(ss[ss~items]) then do
+        ln = ln text[k + 1]
+        k = k + 1
+        self~lineTexts[self~lineNo] = ln
+      end
+    end
+    self~readLine(ln)
+    self~placeUnread
+  end
+  /* rules over the whole story: holdings, needs, only, time (v0.31) */
+  .StoryRules~new(self)~check
+
+/* v0.71: unknown plural nouns that follow a number, or more, fewer, less
+   or many, with known adjectives between ("28 marbles", "two more red
+   marbles", "as many marbles as"). A plural of a noun the lexicon has is
+   that noun ("pencils", pencil); any other is a new kind directly under
+   thing. The word is then known in the whole text, its singular too. */
+::method takeKinds
+  expose lex cs
+  use arg text
+  seen = .StringTable~new
+  do ln over text
+    do w over self~tokens(ln~changeStr('"', ' '))
+      seen[w] = 1
+    end
+  end
+  do n = 1 to text~items
+    t = self~tokens(text[n]~changeStr('"', ' '))
+    do i = 1 to t~items - 1
+      if self~numAt(t, i) == '' then if wordpos(t[i], 'more fewer less many') = 0 then iterate
+      len = 1
+      if self~numAt(t, i) \== '' then len = word(self~numAt(t, i), 2)
+      j = i + len
+      do while j < t~items
+        if wordpos(t[j], 'more fewer less') > 0 then j = j + 1
+        else if lex~find(t, j, 'adj') \== .nil then if lex~find(t, j, 'noun') == .nil then j = j + 1
+        else leave
+        else leave
+      end
+      if j > t~items then iterate
+      w = t[j]
+      if \self~pluralShape(w) then iterate
+      /* "5 costs 3 dollars": a verb, by what follows it */
+      if j < t~items then if self~numAt(t, j + 1) \== '' | t[j + 1] == '$' then iterate
+      sing = self~singulars(w)
+      cid = ''
+      do s over sing~subWords
+        c = lex~find(.array~of(s), 1, 'noun')
+        if c == .nil then iterate
+        cid = c['E']['CONCEPT']
+        leave
+      end
+      new = cid == ''
+      if new then do
+        c = cs~extend('unknown:'w, 'thing')
+        if c == .nil then iterate
+        cid = c~cid
+        /* the singular as the text writes it, when it does */
+        first = ''
+        do s over sing~subWords
+          if seen~hasIndex(s) then do
+            first = s
+            leave
+          end
+        end
+        do s over (first sing)~subWords
+          if \lex~known(s) then lex~addNoun(s, cid, 'sg')
+        end
+      end
+      lex~addNoun(w, cid, 'pl')
+      d = .Directory~new
+      d['WORD'] = w
+      d['CONCEPT'] = cid
+      d['LINE'] = n
+      d['NEW'] = new
+      self~kindsTaken~append(d)
+    end
+  end
+
+/* could this unknown word be a plural noun? */
+::method pluralShape
+  expose lex
+  use arg w
+  if w~length < 4 then return .false
+  if \datatype(w, 'M') then return .false
+  if w~right(1) \== 's' then return .false
+  if wordpos(w~right(2), 'ss us is') > 0 then return .false
+  if lex~known(w) then return .false
+  if self~capMid~hasIndex(w) | self~castNames~hasIndex(w) then return .false
+  /* s-words that are no kind of thing, and counts of counts */
+  if wordpos(w, 'others ones hers theirs yours ours times always perhaps towards afterwards besides sometimes whereas does goes dozens hundreds thousands millions billions') > 0 then return .false
+  return .true
+
+/* the singulars a plural may have: "cookies" cookie or cooky */
+::method singulars
+  use arg w
+  if w~right(3) == 'ies' then return w~left(w~length - 3)'y' w~left(w~length - 1)
+  if w~right(3) == 'ves' then return w~left(w~length - 1) w~left(w~length - 3)'f' w~left(w~length - 3)'fe'
+  if w~right(2) == 'es' then if wordpos(w~substr(w~length - 2, 1), 's x z h o') > 0 then return w~left(w~length - 2) w~left(w~length - 1)
+  return w~left(w~length - 1)
+
+/* where each unread sentence falls among the propositions (v0.34): a story
+   rule can then tell that an unread sentence lies between two it compares.
+   Called after each narrated sentence, and after each line for the rest. */
+::method placeUnread
+  do urK = self~unreadPlaced + 1 to self~unread~items
+    urD = .Directory~new
+    urD['POS'] = self~order~items
+    urD['TEXT'] = self~unread[urK]
+    urD['LINE'] = self~lineNo
+    self~unreadAt~append(urD)
+  end
+  self~unreadPlaced = self~unread~items
+
+/* ---- observations: another program's words and senses (v0.40) ------
+   sentence: any ordered collection (DO ... OVER). Each item answers
+   ~string, the word as written, and may answer ~concept (a Concept, a
+   source name, or any object answering ~id, and ~parent if Boston does
+   not know it) and ~senses (objects answering ~concept and ~probability).
+   A chosen sense narrows the parse at its word; it does not replace it.
+   Returns a Directory:
+     PROPS   the propositions read from this sentence, each with HEADS, a
+             StringTable from 'verb' and each role to an item index
+     UNREAD  Directories, one for each clause not read: FROM and TO, its
+             items (from v0.53 the clause, not the whole sentence);
+             CAUSE_FROM and CAUSE_TO, the items of the words that stopped
+             it, 0 when the reason names none; WORDS; REASON; TEXT, as
+             before; EXACT, .false when the clause could not be placed
+             among the items and FROM and TO are the whole sentence
+     NOTES   Directories: ITEM, WORD and TEXT
+   The Reader keeps its entities and propositions between calls, so a
+   session is a series of calls on one Reader. */
+::method readObservations
+  expose cs lex
+  use arg sentence
+  obs = .StringTable~new
+  notes = .Array~new
+  items = .Array~new
+  words_ = .Array~new
+  text = ''
+  n = 0
+  /* the input as given, for the reading id (v0.47): each item's words and
+     what was chosen for it, by concept name, never by compiled id */
+  given = 'sentence:'
+  do item over sentence
+    n = n + 1
+    items[n] = item
+    w = item~string
+    words_[n] = w
+    allow = .Array~new
+    prob = .StringTable~new
+    chosen = .nil
+    gi = w
+    if item~hasMethod('CONCEPT') then chosen = item~concept
+    if chosen \== .nil then do
+      bc = self~bostonConcept(chosen)
+      if bc == .nil then do
+        notes~append(self~obsNote(n, w, 'unknown concept' self~obsId(chosen)'; the word is kept, unread'))
+        allow~append('-none-')
+        gi = gi'=?'self~obsId(chosen)
+      end
+      else do
+        allow~append(bc~cid)
+        prob[bc~cid] = 1
+        gi = gi'='self~inputName(bc)
+      end
+    end
+    else if item~hasMethod('SENSES') then do
+      ss = item~senses
+      if ss \== .nil then do sv over ss
+        bc = .nil
+        if sv \== .nil then if sv~hasMethod('CONCEPT') then bc = self~bostonConcept(sv~concept)
+        if bc == .nil then iterate
+        allow~append(bc~cid)
+        pr = 0
+        if sv~hasMethod('PROBABILITY') then pr = sv~probability
+        if \datatype(pr, 'N') then pr = 0
+        prob[bc~cid] = pr
+        gi = gi'~'self~inputName(bc)'@'pr
+      end
+    end
+    given = given || '1F'x || gi
+    /* a name with a capital is a name: a capital not at the start, or an
+       unknown word at the start */
+    lw = w~strip~lower
+    if w~left(1) \== w~left(1)~lower then if datatype(w~strip~left(1), 'M') then do
+      if n > 1 | \lex~known(lw) then do
+        self~capSeen[lw] = 1
+        self~capMid[lw] = 1
+      end
+    end
+    tagged = w
+    if allow~items > 0 then if \self~castNames~hasIndex(lw) then do
+      /* the tag goes after the last letter or digit: "engagement," */
+      p = 0
+      do k = w~length to 1 by -1
+        if datatype(w~substr(k, 1), 'A') then do
+          p = k
+          leave
+        end
+      end
+      if p > 0 then do
+        tg = 'qobs'||n||'q'
+        tagged = w~left(p)||tg||w~substr(p + 1)
+        d = .Directory~new
+        d['ALLOW'] = allow
+        d['PROB'] = prob
+        d['ITEM'] = n
+        d['WORD'] = w
+        obs[tg] = d
+      end
+    end
+    text = text tagged
+  end
+  self~inputs~append(given)
+  text = text~strip
+  if text == '' then return self~obsResult(.Array~new, .Array~new, notes)
+  /* no final punctuation: read as a statement, and said so (v0.42) */
+  if verify(text~right(1), '.!?"') > 0 then do
+    text = text '.'
+    notes~append(self~obsNote(n + 1, '', 'no final punctuation; read as a statement ending "."'))
+  end
+  lex~obs = obs
+  /* each observed sentence is a line of its own (v0.43) */
+  self~lineNo = self~lineNo + 1
+  self~lineTexts[self~lineNo] = text
+  p0 = self~order~items
+  u0 = self~unread~items
+  self~obsTrack = .Array~new
+  self~readLine(text)
+  track = self~obsTrack
+  self~obsTrack = .nil
+  self~placeUnread
+  lex~obs = .nil
+  /* a sense no entry agreed with */
+  do tg over obs~allIndexes
+    d = obs[tg]
+    if d['MATCHED'] == 1 then iterate
+    if d['ALLOW'][1] == '-none-' then iterate
+    if \lex~known(d['WORD']~strip~lower) then iterate
+    names = ''
+    do a over d['ALLOW']
+      names = names cs~gloss[a]
+    end
+    notes~append(self~obsNote(d['ITEM'], d['WORD'], 'observation says' names~strip'; no sense of "'d['WORD']~strip~lower'" under it; the word is kept, unread'))
+  end
+  /* the reader's tokens of every item, in order, each knowing its item */
+  tokW = .Array~new
+  tokI = .Array~new
+  do k = 1 to words_~items
+    do tk over self~tokens(words_[k])
+      tokW~append(tk)
+      tokI~append(k)
+    end
+  end
+  itemOf = self~obsItemOf(track, tokW, tokI)
+  newProps = .Array~new
+  do k = p0 + 1 to self~order~items
+    pr = self~props[self~order[k]]
+    pr['HEADS'] = self~obsHeads(pr, words_, itemOf)
+    if pr~hasIndex('SPANS') then pr~remove('SPANS')
+    newProps~append(pr)
+  end
+  /* each unread part as the items it came from (v0.53) */
+  ur = .Array~new
+  at = 1
+  do k = u0 + 1 to self~unread~items
+    d = self~obsUnread(self~unread[k], tokW, tokI, at, n)
+    if d['EXACT'] then at = d['NEXT']
+    d~remove('NEXT')
+    ur~append(d)
+  end
+  return self~obsResult(newProps, ur, notes)
+
+/* one unread entry as item indexes (v0.53). The entry is the clause the
+   reader gave up on, as its tokens, and perhaps a reason in brackets; for
+   "unread words: ..." and "unread copula: ..." the reason names the words
+   that stopped the clause; for "unread front: ..." (v0.60) the reason
+   names the part left unread, the clause after the comma having been
+   read, and FROM and TO are that part. Returns a Directory:
+     FROM, TO   the items of the clause, none of which was read
+     CAUSE_FROM, CAUSE_TO  the items of the words that stopped it (0 if the
+                reason names none)
+     WORDS      the clause's words, as the reader has them
+     REASON     the reason, '' if there is none
+     TEXT       the entry as before
+     EXACT      .true when the clause was found among the items; .false
+                when not, and then FROM and TO are the whole sentence
+   The search starts at item token at, so two unread clauses of one
+   sentence are found in order. */
+::method obsUnread
+  use arg entry, tokW, tokI, at, n
+  d = .Directory~new
+  d['TEXT'] = entry
+  body = entry
+  reason = ''
+  p = entry~pos('  [')
+  if p > 0 then do
+    body = entry~left(p - 1)~strip
+    reason = entry~substr(p + 3)~strip
+    if reason~right(1) == ']' then reason = reason~left(reason~length - 1)
+  end
+  body = body~strip
+  if body~left(1) == '"' then body = body~substr(2)
+  if body~right(1) == '"' then body = body~left(body~length - 1)
+  body = body~strip
+  d['WORDS'] = body
+  d['REASON'] = reason
+  d['FROM'] = 1
+  d['TO'] = n
+  d['CAUSE_FROM'] = 0
+  d['CAUSE_TO'] = 0
+  d['EXACT'] = .false
+  d['NEXT'] = at
+  seq = body~subWords
+  q = self~obsFind(tokW, seq, at, tokW~items)
+  if q = 0 then return d
+  last = q + seq~items - 1
+  d['FROM'] = tokI[q]
+  d['TO'] = tokI[last]
+  d['EXACT'] = .true
+  d['NEXT'] = last + 1
+  parse var reason kind ':' cause
+  if kind~strip == 'unread words' | kind~strip == 'unread copula' then do
+    cs_ = cause~subWords
+    c = self~obsFind(tokW, cs_, q, last)
+    if c > 0 then do
+      d['CAUSE_FROM'] = tokI[c]
+      d['CAUSE_TO'] = tokI[c + cs_~items - 1]
+    end
+  end
+  /* v0.60: "unread front: X; the clause after the comma is read": that
+     clause was read, so the unread clause is X alone, and X is its cause.
+     "unread adjunct" (v0.57) keeps its published form: the whole sentence,
+     no cause (Topic Follower reads it so; offered to its owner) */
+  if kind~strip == 'unread front' then do
+    parse var cause cause ';' .
+    cs_ = cause~subWords
+    c = self~obsFind(tokW, cs_, q, last)
+    if c > 0 then do
+      d['FROM'] = tokI[c]
+      d['TO'] = tokI[c + cs_~items - 1]
+      d['CAUSE_FROM'] = d['FROM']
+      d['CAUSE_TO'] = d['TO']
+    end
+  end
+  return d
+
+/* the first token index i, from a to b, where seq starts; 0 if none */
+::method obsFind
+  use arg tokW, seq, a, b
+  if seq~items = 0 then return 0
+  do i = a to b - seq~items + 1
+    ok = .true
+    do j = 1 to seq~items
+      if tokW[i + j - 1] \== seq[j] then do
+        ok = .false
+        leave
+      end
+    end
+    if ok then return i
+  end
+  return 0
+
+::method obsResult
+  use arg props_, unread_, notes_
+  r = .Directory~new
+  r['PROPS'] = props_
+  r['UNREAD'] = unread_
+  r['NOTES'] = notes_
+  return r
+
+::method obsNote
+  use arg item, w, text
+  d = .Directory~new
+  d['ITEM'] = item
+  d['WORD'] = w
+  d['TEXT'] = text
+  return d
+
+::method obsId
+  use arg c
+  if c~isInstanceOf(.String) then return c
+  if c~hasMethod('ID') then return c~id
+  return c~string
+
+/* Boston's Concept for what another program chose, or .nil. A source name
+   Boston knows is that concept; an unknown one with a ~parent Boston knows
+   is added under that parent, for this Reader's store only. */
+/* a concept as the inputs record it: its name, and for a concept coined
+   in this session the parent it was coined under (v0.47) */
+::method inputName
+  use arg bc
+  nm = bc~id
+  if bc~parent \== .nil then nm = nm'<'bc~parent~id
+  return nm
+
+::method bostonConcept
+  expose cs
+  use arg c
+  if c == .nil then return .nil
+  if c~isInstanceOf(.Concept) then if c~store == cs then return c
+  id = self~obsId(c)
+  bc = cs~concept(id)
+  if bc \== .nil then return bc
+  if c~isInstanceOf(.String) then return .nil
+  if \c~hasMethod('PARENT') then return .nil
+  pc = c~parent
+  if pc == .nil then return .nil
+  pb = self~bostonConcept(pc)
+  if pb == .nil then return .nil
+  return cs~extend(id, pb~id)
+
+/* the item of each token object the reader made from the observed sentence
+   (v0.55). track: the token arrays the tokeniser made while the sentence
+   was read; tokW, tokI: the tokens of each item and the item of each. A
+   token array is placed where its words stand among the items' tokens; one
+   that cannot be placed (a quote mark inside an item) is left out. An
+   object seen at two items (a literal the tokeniser shares) is left out. */
+::method obsItemOf
+  expose lex
+  use arg track, tokW, tokI
+  itemOf = .IdentityTable~new
+  twice = .IdentityTable~new
+  at = 1
+  do pass over track
+    if pass~items = 0 then iterate
+    seq = .Array~new
+    do tk over pass
+      seq~append(lex~bare(tk))
+    end
+    q = self~obsFind(tokW, seq, at, tokW~items)
+    if q > 0 then at = q + seq~items
+    else q = self~obsFind(tokW, seq, 1, tokW~items)
+    if q = 0 then iterate
+    do j = 1 to pass~items
+      tk = pass[j]
+      it = tokI[q + j - 1]
+      if itemOf~hasIndex(tk) then if itemOf[tk] \== it then twice[tk] = 1
+      itemOf[tk] = it
+    end
+  end
+  do tk over twice~allIndexes
+    itemOf~remove(tk)
+  end
+  return itemOf
+
+/* which item each part of a proposition came from. From v0.55 a role
+   whose noun phrase the parser placed (SPANS, its first and last token)
+   is looked for among that phrase's items only, so two items with one
+   concept ("the army attacked the army") each go to their own role; a
+   phrase of one item whose word does not name the entity (a pronoun) is
+   that item. The verb, and a role with no placed phrase, are matched as
+   before: by the event, or by the entity's concept or name, among the
+   items not yet used, first to last. An item is used once; a part with
+   no matching item has no entry. */
+::method obsHeads
+  expose lex cs ents
+  use arg pr, words_, itemOf = (.IdentityTable~new)
+  heads = .StringTable~new
+  used = .StringTable~new
+  spans = pr['SPANS']
+  if spans == .nil then spans = .Directory~new
+  placed = .Array~new
+  loose = .Array~new
+  if pr['EVENT'] \== '' then loose~append(.array~of('verb', pr['EVENT'], '', 1, words_~items, .false))
+  roles = pr['ROLES']
+  do rn over roles~allIndexes~sort
+    v = roles[rn]
+    if \v~isInstanceOf(.String) then iterate
+    /* a place: "in the box" is in@E03 */
+    if v~pos('@') > 0 then parse var v . '@' v
+    if \ents~hasIndex(v) then iterate
+    en = ents[v]~name
+    if en == .nil then en = ''
+    a = 0
+    b = 0
+    sp = spans[rn]
+    if sp \== .nil then do
+      if itemOf~hasIndex(sp[1]) then a = itemOf[sp[1]]
+      if itemOf~hasIndex(sp[2]) then b = itemOf[sp[2]]
+    end
+    if a > 0 & b >= a then placed~append(.array~of(rn, ents[v]~concept, en, a, b, .true))
+    else loose~append(.array~of(rn, ents[v]~concept, en, 1, words_~items, .false))
+  end
+  /* placed phrases first: their items are not for the others */
+  do wnt over placed
+    k = self~obsMatch(wnt, words_, used)
+    if k = 0 then if wnt[4] = wnt[5] then if \used~hasIndex(wnt[4]) then k = wnt[4]
+    if k = 0 then iterate
+    heads[wnt[1]] = k
+    used[k] = 1
+  end
+  do wnt over placed
+    do k = wnt[4] to wnt[5]
+      used[k] = 1
+    end
+  end
+  /* the verb and the rest: from the first placed phrase on, so the verb of
+     a second sentence is not taken from the first ("Sam saw the dog . It
+     saw the cat ."); before it only if there is none after */
+  first = words_~items + 1
+  do wnt over placed
+    first = min(first, wnt[4])
+  end
+  do wnt over loose
+    k = 0
+    if first <= words_~items then do
+      wnt[4] = first
+      k = self~obsMatch(wnt, words_, used)
+      wnt[4] = 1
+    end
+    if k = 0 then k = self~obsMatch(wnt, words_, used)
+    if k = 0 then iterate
+    heads[wnt[1]] = k
+    used[k] = 1
+  end
+  return heads
+
+/* the first unused item from wnt[4] to wnt[5] whose word is the entity's
+   name (wnt[3]) or has a sense under its concept (wnt[2]); 0 if none */
+::method obsMatch
+  expose lex cs
+  use arg wnt, words_, used
+  do k = wnt[4] to wnt[5]
+    if used~hasIndex(k) then iterate
+    wd = words_[k]~strip~lower
+    do while wd \== '' & \datatype(wd~right(1), 'A')
+      wd = wd~left(wd~length - 1)
+    end
+    if wnt[3] \== '' then if wd == wnt[3] then return k
+    if wnt[2] \== '' then do c over lex~candidates(.array~of(wd), 1)
+      if c['E']['CONCEPT'] == '' then iterate
+      if cs~isa(wnt[2], c['E']['CONCEPT']) then return k
+    end
+  end
+  return 0
+
+/* a concept another program observed in the scene, with no words: it
+   counts as present when a word's sense depends on what is present
+   ("bank" by a river). Returns .false if Boston does not know it. */
+::method observeConcept
+  use arg c
+  bc = self~bostonConcept(c)
+  if bc == .nil then return .false
+  self~inputs~append('observe:'self~inputName(bc))
+  self~context~append(bc~cid)
+  return .true
+
+/* a person's name for the session, as cast.words gives it for a story */
+::method cast
+  use arg name
+  nm = name~strip~lower
+  self~inputs~append('cast:'nm)
+  self~castNames[nm] = 1
+  self~capSeen[nm] = 1
+  self~capMid[nm] = 1
+
+/* the story rules over everything read so far; the findings */
+::method check
+  .StoryRules~new(self)~check
+  return self~findings
+
+/* one line of the story: narration, quotes and speech tags */
+::method readLine
+  expose lastSpeaker lex
+  use arg ln
+  t = ln~changeStr('“', '"')~changeStr('”', '"')
+  segs = .Array~new
+  inQ = .false
+  do while t \== ''
+    parse var t piece '"' t
+    seg = .Directory~new
+    seg['Q'] = inQ
+    seg['TEXT'] = piece
+    segs~append(seg)
+    inQ = \inQ
+  end
+  /* find speech tags: a narrative sentence next to a quote with a speech verb */
+  do k = 1 to segs~items
+    seg = segs[k]
+    seg['SENTS'] = .Array~new
+    seg['TAG'] = .nil
+    seg['INLINE'] = .Array~new
+    if seg['Q'] then iterate
+    sents = self~sentences(seg['TEXT'])
+    do j = 1 to sents~items
+      toks = sents[j]
+      /* inline tag: "Sam says: ..." -- a speech tag, a colon, then the words said.
+         The tag is the head, the rest is quoted speech on the same line. */
+      colon = 0
+      do ci = 1 to toks~items
+        if toks[ci] == ':' then do
+          colon = ci
+          leave
+        end
+      end
+      if colon > 1 then do
+        head = toks~section(1, colon - 1)
+        if self~hasSpeechVerb(head) then do
+          tag = self~parseTag(head)
+          if tag['SPEAKER'] \== '' then do
+            content = toks~section(colon + 1)
+            if content~items > 0 then do
+              il = .Directory~new
+              il['TAG'] = tag
+              il['CONTENT'] = content
+              seg['INLINE']~append(il)
+              iterate
+            end
+          end
+        end
+      end
+      isTag = .false
+      if self~hasSpeechVerb(toks) then do
+        if j = 1 then if k > 1 then isTag = .true
+        if j = sents~items then if k < segs~items then isTag = .true
+      end
+      if isTag then seg['TAG'] = self~parseTag(toks)
+      else seg['SENTS']~append(toks)
+    end
+  end
+  /* read in order */
+  lastSubject = ''
+  hasQuote = .false
+  do k = 1 to segs~items
+    seg = segs[k]
+    if \seg['Q'] then if self~orderFrom \== '' then do
+      do toks over seg['SENTS']
+        /* "Alpha: ..." the sender's own label */
+        if toks~items >= 2 then if toks[2] == ':' then if self~isName(toks[1]) then if self~nameEntity(toks[1]) == self~orderFrom then do
+          toks = toks~section(3)
+          if toks~items = 0 then iterate
+        end
+        /* a message to all: "Bravo, ..." is to Bravo until another call
+           sign, and "Усім бортам" (to all aircraft) is to all again */
+        if toks~items >= 2 then if wordpos(toks[2], ', :') > 0 then if self~isName(toks[1]) then do
+          ad = self~nameEntity(toks[1])
+          if ad \== self~orderFrom then self~orderAddr = ad
+        end
+        if lex~find(toks, 1, 'addrall') \== .nil then self~orderAddr = ''
+        if toks~items = 0 then iterate
+        od = .Directory~new
+        od['FROM'] = self~orderFrom
+        od['TO'] = self~orderAddr
+        od['TOKS'] = toks
+        od['SECTION'] = self~scene
+        od['KIND'] = self~orderKind
+        self~orders~append(od)
+      end
+      iterate
+    end
+    if \seg['Q'] then if self~voice \== '' then do
+      /* a witness's own words: claims by the witness, never facts */
+      do toks over seg['SENTS']
+        self~testify(toks)
+      end
+      self~speakInline(seg)
+      iterate
+    end
+    if \seg['Q'] then do
+      do toks over seg['SENTS']
+        p = self~narrate(toks)
+        self~placeUnread
+        if p \== .nil then do
+          if p['ROLES']~hasIndex('agent') then lastSubject = self~speakerOf(p['ROLES']['agent'])
+          else if p['ROLES']~hasIndex('holder') then lastSubject = self~speakerOf(p['ROLES']['holder'])
+        end
+      end
+      self~speakInline(seg)
+      iterate
+    end
+    hasQuote = .true
+    if seg['TEXT']~strip == '' then iterate
+    tag = .nil
+    if k < segs~items then tag = segs[k + 1]['TAG']
+    if tag == .nil then if k > 1 then tag = segs[k - 1]['TAG']
+    speaker = ''
+    sverb = ''
+    source = ''
+    if tag \== .nil then do
+      speaker = tag['SPEAKER']
+      sverb = tag['EVENT']
+      source = tag['SOURCE']
+    end
+    /* no tag: someone named in this line's narration, else the subject of the
+       line before, else the person a question was put to, else the last speaker */
+    /* a tag whose speaker is not read ("cheered the other GPUs") names
+       someone the reader cannot find: not the last speaker (v0.39) */
+    tagged = .false
+    if tag \== .nil then if tag['EVENT'] \== '' then tagged = .true
+    if \tagged then do
+    if speaker == '' then speaker = lastSubject
+    if speaker == '' then speaker = self~prevLineSubj
+    if speaker == '' then if self~lastAsk \== '' then speaker = self~lastAsk
+    if speaker == '' then speaker = lastSpeaker
+    end
+    /* a quote inside a statement is what the witness says someone said */
+    if self~voice \== '' then self~reporter = self~voice
+    else self~reporter = ''
+    self~speech(seg['TEXT'], speaker, sverb, source)
+    self~reporter = ''
+    lastSpeaker = speaker
+  end
+  if hasQuote then self~prevLineSubj = ''
+  else self~prevLineSubj = lastSubject
+
+/* an inline "Sam says: ..." on this segment: the words after the colon are
+   speech by the tag's speaker. The reporter is the witness, if any, exactly
+   as for a quoted segment. */
+::method speakInline
+  use arg seg
+  do il over seg['INLINE']
+    tag = il['TAG']
+    content = il['CONTENT']
+    if self~voice \== '' then self~reporter = self~voice
+    else self~reporter = ''
+    self~speech(self~join(content, 1, content~items), tag['SPEAKER'], tag['EVENT'], tag['SOURCE'])
+    self~reporter = ''
+    self~lastSpeaker = tag['SPEAKER']
+  end
+
+::method hasSpeechVerb
+  expose lex
+  use arg toks
+  do i = 1 to toks~items
+    c = lex~find(toks, i, 'verb')
+    /* "laughed Gorgon" after a quote is a tag; "Pip laughed." is not (v0.39) */
+    if c \== .nil then if c['E']['FEATS']~hasIndex('speech') then do
+      if c['E']['FEATS']['speech'] \== 'after' then return .true
+      if i = 1 then return .true
+    end
+  end
+  return .false
+
+/* a speech tag: [from NP ,] NP verb [particle] | verb NP */
+::method parseTag
+  expose lex
+  use arg toks
+  tag = .Directory~new
+  tag['SPEAKER'] = ''
+  tag['EVENT'] = ''
+  tag['SOURCE'] = ''
+  i = 1
+  pp = self~parsePP(toks, i)
+  if pp \== .nil then if pp['ROLE'] == 'source' then do
+    tag['SOURCE'] = self~resolvePlace(pp, .nil, '')
+    i = pp['NEXT']
+  end
+  do while i <= toks~items
+    if toks[i] \== ',' then leave
+    i = i + 1
+  end
+  v = lex~find(toks, i, 'verb')
+  if v \== .nil then do
+    np = self~parseNP(toks, i + v['LEN'])
+    ev = v['E']['CONCEPT']
+    i = i + v['LEN']
+  end
+  else do
+    np = self~parseNP(toks, i)
+    if np == .nil then return tag
+    i = np['NEXT']
+    v = lex~find(toks, i, 'verb')
+    if v == .nil then return tag
+    ev = v['E']['CONCEPT']
+    i = i + v['LEN']
+  end
+  /* "I was told that Liam shouted," (v0.57): the verb found is no speech
+     verb; the speaker is the noun phrase just before the speech verb, and
+     if there is none, the speaker is unknown. It was "I", with "was". */
+  if \v['E']['FEATS']~hasIndex('speech') then do
+    np = .nil
+    ev = ''
+    do k = i to toks~items
+      sv = lex~find(toks, k, 'verb')
+      if sv == .nil then iterate
+      if \sv['E']['FEATS']~hasIndex('speech') then iterate
+      do j = k - 1 to 1 by -1
+        cand = self~parseNP(toks, j)
+        if cand == .nil then iterate
+        if cand['NEXT'] == k then do
+          np = cand
+          leave
+        end
+      end
+      if np \== .nil then do
+        ev = sv['E']['CONCEPT']
+        i = k + sv['LEN']
+      end
+      leave
+    end
+    if np == .nil then return tag
+  end
+  if i <= toks~items then do
+    ph = lex~phrasalFor(ev, toks[i])
+    if ph \== .nil then ev = ph['CONCEPT']
+  end
+  tag['EVENT'] = ev
+  if np \== .nil then do
+    tctx = .nil
+    if self~voice \== '' then do
+      tctx = .Directory~new
+      tctx['SPEAKER'] = self~voice
+      tctx['ADDRESSEE'] = ''
+    end
+    tag['SPEAKER'] = self~resolveRef(np, tctx, '', .nil)
+  end
+  return tag
+
+/* ------------------------------------------------------------------ */
+/* phrase parsing                                                     */
+/* ------------------------------------------------------------------ */
+::method isName
+  expose lex capSeen
+  use arg tok
+  if self~castNames~hasIndex(tok) then return .true
+  /* a URL names one document exactly */
+  if tok~pos('://') > 0 then return .true
+  if lex~known(tok) then return .false
+  if tok == "'s" then return .false
+  /* v0.76: small words of the language are never names, capital or not:
+     "If Matthew gave two crackers" had a person called If, and lost Matthew */
+  if wordpos(tok, 'if how why while during because although though unless whether since until than whereas despite per vs etc') > 0 then return .false
+  if \capSeen~hasIndex(tok) then return .false
+  /* "BSF4ooRexx", "Win32": a digit inside a name that starts with a letter */
+  inTok = tok~changeStr('-', '')
+  if datatype(inTok~left(1), 'M') then if datatype(inTok, 'A') then return .true
+  return datatype(inTok, 'M')
+
+/* a run of capitalised words from i: names, and ordinary nouns or
+   adjectives the text always capitalises ("Opera House", "North Valley").
+   A run with no ordinary word is a person (Liam Carter: LABEL liam, as
+   before); a run of two or more with one is a place, named in full. */
+::method nameRun
+  expose lex capSeen
+  use arg toks, i
+  j = i
+  names = 0
+  words_ = 0
+  nouns_ = 0
+  typeC = ''
+  states = ''
+  stWords = ''
+  head = ''
+  lab = ''
+  do while j <= toks~items
+    t = toks[j]
+    if j < toks~items then if self~numNames~hasIndex(t) then if datatype(toks[j + 1], 'N') then do
+      words_ = words_ + 2
+      lab = lab t toks[j + 1]
+      j = j + 2
+      iterate
+    end
+    lead = .false
+    if self~isName(t) then names = names + 1
+    /* an ordinary word counts only if the text capitalises it where no
+       sentence starts: "Search Observatory Hill" is an order, not a place
+       called "Search Observatory Hill" */
+    else if self~capMid~hasIndex(t) & lex~find(toks, j, 'noun adj') \== .nil then do
+      words_ = words_ + 1
+      /* v0.71: the one noun in the run says what the thing is */
+      tn = lex~find(toks, j, 'noun')
+      /* Tom Dyer, 22 December 2026: "Old sal, needs to be treated as Sal who
+         has state old. Circular quay has the same rule: Quay with state
+         circular". An adjective before the head is a state of the thing, not
+         its kind, even when the word is a noun too. "New" is part of a
+         place's name (New York is not York). */
+      ta = lex~find(toks, j, 'adj')
+      if ta \== .nil then if head == '' then if t \== 'new' then if j < toks~items then if self~isName(toks[j + 1]) | lex~find(toks, j + 1, 'noun adj') \== .nil then lead = .true
+      if lead then do
+        states = (states ta['E']['CONCEPT'])~strip
+        stWords = (stWords t)~strip
+      end
+      else if tn \== .nil then do
+        nouns_ = nouns_ + 1
+        /* v0.76: of two nouns the last says what it is, "Blues Point
+           Tower", unless the name begins with its kind, "Lake Crystal" */
+        if nouns_ = 1 then kindFirst = wordpos(t, 'lake mount river cape fort port pier') > 0
+        if nouns_ = 1 | \kindFirst then typeC = tn['E']['CONCEPT']
+      end
+    end
+    else leave
+    lab = lab t
+    if \lead then head = (head t)~strip
+    j = j + 1
+  end
+  if j == i then return .nil
+  r = .Directory~new
+  r['END'] = j
+  r['PLACE'] = .false
+  if words_ > 0 then do
+    if names + words_ < 2 then return .nil
+    r['PLACE'] = .true
+    r['LABEL'] = lab~strip
+    if nouns_ >= 1 then if names >= 1 | states \== '' then r['TYPE'] = typeC
+    if states \== '' then if head \== '' then do
+      r['STATES'] = states
+      r['STWORDS'] = stWords
+      r['HEAD'] = head
+      r['CAPS'] = .true
+    end
+  end
+  else r['LABEL'] = toks[i]
+  if names + words_ >= 2 then if words_ = 0 then r['LABEL'] = lab~strip
+  return r
+
+/* "black Jackson", and "Old Sal" at the start of a sentence: state words, no
+   article, then one name. .nil when it is anything else. */
+::method statedRun
+  expose lex
+  use arg toks, i
+  j = i
+  states = ''
+  stWords = ''
+  do while j < toks~items
+    t = toks[j]
+    if t == 'new' | self~isName(t) then leave
+    ta = lex~find(toks, j, 'adj')
+    if ta == .nil then leave
+    states = (states ta['E']['CONCEPT'])~strip
+    stWords = (stWords t)~strip
+    j = j + 1
+  end
+  if states == '' then return .nil
+  if \self~isName(toks[j]) then return .nil
+  if j < toks~items then do
+    if toks[j + 1] == "'s" then return .nil
+    if self~isName(toks[j + 1]) then return .nil
+    if lex~find(toks, j + 1, 'noun') \== .nil then if lex~find(toks, j + 1, 'verb') == .nil then return .nil
+  end
+  r = .Directory~new
+  r['KIND'] = 'name'
+  r['LABEL'] = stWords toks[j]
+  r['HEAD'] = toks[j]
+  r['STATES'] = states
+  r['STWORDS'] = stWords
+  r['CAPS'] = .false
+  r['NEXT'] = j + 1
+  return r
+
+/* how many words a name run covers: "Walsh Bay" is two, one name */
+::method runWords
+  use arg toks, i, run
+  return run['END'] - i
+
+/* a noun at token i, disambiguated by the scene. When a word has more than
+   one noun sense, prefer the sense that is a part of something already in
+   the scene (its whole is present); otherwise the first sense that is not
+   a part (the default). A river bank is a part of a body of water, so
+   "bank" is a river bank when water is in the scene, and a bank-building
+   when it is not. A word with one sense is returned at once, no scene check. */
+::method nounSense
+  expose lex cs ents
+  use arg toks, i
+  nouns = .Array~new
+  do c over lex~candidates(toks, i)
+    if c['E']['POS'] \== 'noun' then iterate
+    nouns~append(c)
+  end
+  if nouns~items = 0 then return .nil
+  if nouns~items = 1 then return nouns[1]
+  /* v0.67: a sense for a scene (senses.src scene=): "platform" is the
+     computer-and-operating-system platform when a system is in the scene,
+     "MacOS was an operating system. The tests passed on all platforms." */
+  do c over nouns
+    f = c['E']['FEATS']
+    if \f~hasIndex('scene') then iterate
+    do id over self~recent
+      if cs~isa(ents[id]~concept, f['scene']) then return c
+    end
+    do cx over self~context
+      if cs~isa(cx, f['scene']) then return c
+    end
+  end
+  do c over nouns
+    whole = cs~wholeOf(c['E']['CONCEPT'])
+    if whole == '' then iterate
+    do id over self~recent
+      if cs~isa(ents[id]~concept, whole) then return c
+    end
+    /* a concept another program observed in the scene (v0.40) */
+    do cx over self~context
+      if cs~isa(cx, whole) then return c
+    end
+  end
+  /* the default: the first sense that is neither a part nor for a scene */
+  do c over nouns
+    if c['E']['FEATS']~hasIndex('scene') then iterate
+    whole = cs~wholeOf(c['E']['CONCEPT'])
+    if whole == '' then return c
+    /* v0.77: a battle is part of a war, and stands on its own all the same */
+    if self~inClass(whole, '*event') then return c
+  end
+  return nouns[1]
+
+/* "his five acorns", "the dog's three bones" (v0.73): the number is kept
+   on the reference */
+::method countedCore
+  expose lex
+  use arg toks, i, ref
+  c = lex~find(toks, i, 'num')
+  if c == .nil then return .nil
+  core = self~parseCore(toks, i + c['LEN'])
+  if core == .nil then return .nil
+  ref['COUNT'] = c['E']['FEATS']['val']
+  ref['COUNTC'] = c['E']['CONCEPT']
+  return core
+
+/* A share of known things (v0.73): "half of the acorns", "half the acorns",
+   "a third of his acorns", "two thirds of them". Only of things already
+   picked out (the, his, them): "half an hour" is not read here. */
+::method parseShare
+  expose lex
+  use arg toks, i
+  n = toks~items
+  if i >= n then return .nil
+  j = i
+  top = 1
+  if toks[j] == 'a' then j = j + 1
+  else do
+    c = lex~find(toks, j, 'num')
+    if c \== .nil then do
+      top = c['E']['FEATS']['val']
+      j = j + c['LEN']
+    end
+  end
+  if j >= n then return .nil
+  if \datatype(top, 'W') then return .nil
+  if top < 1 then return .nil
+  w = toks[j]
+  under = 0
+  if w == 'half' then under = 2
+  else if w == 'percent' then do   /* v0.77: "25% of the acorns" */
+    if j > i then under = 100
+  end
+  else if w == 'quarter' | w == 'quarters' then under = 4
+  else if j > i then do
+    c = lex~find(.Array~of(w), 1, 'ord')
+    if c == .nil then if w~right(1) == 's' then c = lex~find(.Array~of(w~left(w~length - 1)), 1, 'ord')
+    if c \== .nil then if datatype(c['E']['FEATS']['val'], 'W') then if c['E']['FEATS']['val'] > 2 then under = c['E']['FEATS']['val']
+  end
+  if under = 0 then return .nil
+  if top >= under then return .nil
+  k = j + 1
+  if toks[k] == 'of' then k = k + 1
+  else if w \== 'half' | j > i then return .nil
+  if k > n then return .nil
+  inner = self~parseNP(toks, k)
+  if inner == .nil then return .nil
+  if wordpos(inner['KIND'], 'def poss pron') = 0 then return .nil
+  if inner['KIND'] == 'pron' then if toks[k - 1] \== 'of' then return .nil
+  ref = .Directory~new
+  ref['KIND'] = 'share'
+  ref['SHARE'] = top under
+  words = ''
+  do m = i to j
+    words = words toks[m]
+  end
+  ref['WORDS'] = words~strip
+  ref['INNER'] = inner
+  ref['NEXT'] = inner['NEXT']
+  return ref
+
+/* adjectives then a noun */
+::method parseCore
+  expose lex
+  use arg toks, i, lead = .false
+  first = i
+  /* "clean and well run": a well has its article (v0.79) */
+  if i <= toks~items then if toks[i] == 'well' then if i = 1 | lex~find(toks, max(1, i - 1), 'det poss adj num') == .nil then return .nil
+  attrs = ''
+  remaining = 0
+  do while i <= toks~items
+    if toks[i] == ',' then do
+      i = i + 1
+      iterate
+    end
+    if lex~find(toks, i, 'intens') \== .nil then do
+      i = i + 1
+      iterate
+    end
+    if lex~find(toks, i, 'qual') \== .nil then do
+      remaining = 1
+      i = i + 1
+      iterate
+    end
+    /* the KLM aircraft, the Pan Am aircraft: a name before a noun says which
+       one (only after an article or adjective: "Pip collect" is not a noun) */
+    /* "the Circular Quay wharves": a name of one or more words is one
+       attribute (N:circular_quay), so it is said as one name */
+    nameMod = .false
+    okMod = .false
+    if i > 1 then if lex~find(toks, i - 1, 'det adj') \== .nil then okMod = .true
+    if lead then if i == first then okMod = .true
+    if okMod then do
+      run = self~nameRun(toks, i)
+      if run \== .nil then if run['END'] <= toks~items then if lex~find(toks, run['END'], 'noun adj') \== .nil then nameMod = .true
+    end
+    if nameMod then do
+      attrs = attrs 'N:'run['LABEL']~space(1, '_')
+      i = run['END']
+      iterate
+    end
+    n = self~nounSense(toks, i)
+    a = lex~find(toks, i, 'adj')
+    if n \== .nil then do
+      /* an adjective that is also a noun start: prefer adjective if a noun follows */
+      useAdj = .false
+      if a \== .nil then if lex~find(toks, i + 1, 'noun adj') \== .nil then if \self~verbHere(toks, i + 1) then useAdj = .true
+      /* "the latest ooRexx release notes": an adjective before a name that
+         says which one */
+      if a \== .nil then if \useAdj then if i < toks~items then do
+        nr2 = self~nameRun(toks, i + 1)
+        if nr2 \== .nil then if nr2['END'] <= toks~items then if lex~find(toks, nr2['END'], 'noun') \== .nil then useAdj = .true
+      end
+      if \useAdj then if lex~find(toks, i + n['LEN'], 'noun') \== .nil then if \self~verbHere(toks, i + n['LEN']) then if \self~headHere(toks, i, n) then if attrs == '' | \self~doingNext(toks, i + n['LEN']) then do
+        /* a noun before a noun is a modifier: fence post, pollen dust */
+        attrs = attrs n['E']['CONCEPT']
+        i = i + n['LEN']
+        iterate
+      end
+      if \useAdj then do
+        core = .Directory~new
+        core['REMAINING'] = remaining
+        core['CONCEPT'] = n['E']['CONCEPT']
+        core['ATTRS'] = attrs~strip
+        core['PLURAL'] = n['E']['FEATS']~hasIndex('num')
+        core['MASS'] = n['E']['FEATS']~hasIndex('mass')
+        core['NEXT'] = i + n['LEN']
+        return core
+      end
+    end
+    if a == .nil then return .nil
+    attrs = attrs a['E']['CONCEPT']
+    i = i + a['LEN']
+  end
+  return .nil
+
+/* v0.76: is the noun at i the head, though a noun word follows? "nine shirts
+   yesterday", "three families living here": a day word is not what the
+   shirts are of, and a plural is not a modifier of an -ing word */
+::method headHere
+  use arg toks, i, n
+  j = i + n['LEN']
+  if j > toks~items then return .false
+  if self~whenAt(toks, j) > 0 then return .true
+  if n['E']['FEATS']~hasIndex('num') then if toks[j]~length > 4 then if toks[j]~right(3) == 'ing' then return .true
+  return self~onlyVerb(toks, i, j, n['E']['FEATS']~hasIndex('num'))
+
+/* v0.79: "the tests pass", "the test passes": the noun word at j is the one
+   word of the sentence that can be its verb, and it agrees with the noun
+   before it, so it is the verb */
+::method onlyVerb
+  expose lex
+  use arg toks, i, j, plural
+  if wordpos(toks[j], 'pass passes fail fails run runs work works stop stops start starts') = 0 then return .false   /* "the release notes" is no sentence */
+  want = 'pres3'
+  if plural then want = 'base'
+  ok = .false
+  do c over lex~candidates(toks, j)
+    if c['E']['POS'] == 'verb' then if c['E']['FEATS']['form'] == want then ok = .true
+  end
+  if \ok then return .false
+  do k = 1 to toks~items
+    if k < i | k > j then if lex~find(toks, k, 'verb aux modal') \== .nil then return .false
+  end
+  return .true
+
+/* the phrases that follow a copula and what it says (v0.79): as many as
+   there are. The first place not read is given back. */
+::method tails
+  use arg t, i, n, p
+  roles = p['ROLES']
+  do while i <= n
+    j = self~tailItem(t, i, n, p, 'at')
+    if j > i then do
+      i = j
+      iterate
+    end
+    pp = self~parsePP(t, i)
+    if pp == .nil then leave
+    role = pp['ROLE']
+    if roles~hasIndex(role) then role = role||'2'
+    if roles~hasIndex(role) then leave
+    roles[role] = pp
+    i = pp['NEXT']
+  end
+  return i
+
+/* "the best dog in the world", "a city in Spain": where goes with the noun;
+   it does not say where the subject is standing (v0.79) */
+::method kindTails
+  use arg t, i, n, p
+  roles = p['ROLES']
+  had = roles~hasIndex('at')
+  i = self~tails(t, i, n, p)
+  if \had then if roles~hasIndex('at') then do
+    roles['place'] = roles['at']
+    roles~remove('at')
+  end
+  return i
+
+/* is the phrase an hour, a day, a week (v0.75)? */
+::method timeUnit
+  expose cs
+  use arg np
+  if \np~hasIndex('CORE') then return .false
+  if np['CORE'] == .nil then return .false
+  return self~inClass(np['CORE']['CONCEPT'], '*span')
+
+/* v0.75: what "each" shares out over, once the things are known: the one
+   role that is more than one thing. "The jars had four acorns each": the
+   jars; "Mara gave the dogs two acorns each": the dogs; "sold three pizzas
+   for two dollars each": the pizzas. Two such roles, or none, and "each"
+   is unread: nothing is guessed. */
+::method eachOver
+  expose ents
+  use arg p
+  roles = p['ROLES']
+  want = p['EACHWORD']
+  if want == 'last' then do
+    want = 'agent holder recipient to'
+    if roles~hasIndex('for') | roles~hasIndex('instrument') then want = 'patient'
+  end
+  hits = ''
+  do r over want~subWords
+    if \roles~hasIndex(r) then iterate
+    v = roles[r]
+    if \v~isA(.String) then iterate
+    if v~pos('@') > 0 then parse var v . '@' v
+    many = v~pos('KINDS:') = 1
+    if ents~hasIndex(v) then many = ents[v]~plural == 1 | ents[v]~members \== ''
+    if many then hits = hits v
+  end
+  if words(hits) = 1 then roles['each'] = hits~strip
+  else if self~missRef == '' then self~missRef = 'each'
+  return
+
+/* v0.72: "at the bait shop mending nets": an -ing verb with its own noun
+   after it is what someone was doing, not one more modifier of the nets.
+   Asked only once the noun before it has a modifier of its own. */
+::method doingNext
+  expose lex
+  use arg toks, i
+  if i >= toks~items then return .false
+  do c over lex~candidates(toks, i)
+    if c['E']['POS'] == 'verb' then if c['E']['FEATS']['form'] == 'ing' then return lex~find(toks, i + c['LEN'], 'noun det adj num') \== .nil
+  end
+  return .false
+
+/* a noun phrase from toks[i]; .nil if there is none. From v0.55 the
+   phrase also keeps its first and last token (TOK1, TOKN: the objects,
+   not copies), so readObservations can say which items it came from. */
+::method parseNP
+  use arg toks, i
+  ref = self~parseNP0(toks, i)
+  if ref == .nil then ref = self~parseShort(toks, i)
+  if ref == .nil then return .nil
+  if ref~hasIndex('TOK1') then return ref
+  if \ref~hasIndex('NEXT') then return ref
+  if i > toks~items then return ref
+  /* v0.77: "a dog called Rex": one dog, and its name. It was read as a dog
+     and, besides, a dog called Rex. */
+  if ref['KIND'] == 'indef' then if \ref~hasIndex('COUNT') | ref['COUNT'] == '' then do
+    nm = ref['NEXT']
+    if nm < toks~items then if wordpos(toks[nm], 'called named') > 0 then if self~isName(toks[nm + 1]) then do
+      ref['APPNAME'] = toks[nm + 1]
+      ref['NEXT'] = nm + 2
+    end
+  end
+  n = ref['NEXT'] - 1
+  if n < i | n > toks~items then n = i
+  ref['TOK1'] = toks[i]
+  ref['TOKN'] = toks[n]
+  return ref
+
+/* v0.78: a number or "some" with the noun left out, "18 more", "some got
+   off", "ate three": things of the kind just counted (resolveShort). And
+   "the rest". Tried only where no noun phrase reads. */
+::method parseShort
+  expose lex
+  use arg toks, i
+  if i > toks~items then return .nil
+  ref = .Directory~new
+  if i < toks~items then if toks[i] == 'the' & toks[i + 1] == 'rest' then do
+    ref['KIND'] = 'short'
+    ref['REST'] = 1
+    ref['NEXT'] = i + 2
+    if i + 2 <= toks~items then if toks[i + 2] == 'of' then return .nil
+    return ref
+  end
+  nm = self~numAt(toks, i)
+  if nm \== '' then do
+    if \datatype(word(nm, 1), 'W') then return .nil
+    ref['COUNT'] = word(nm, 1)
+    nn = lex~find(toks, i, 'num')
+    if nn == .nil then return .nil
+    ref['COUNTC'] = nn['E']['CONCEPT']
+    j = i + word(nm, 2)
+  end
+  else do
+    if toks[i] \== 'some' then return .nil
+    j = i + 1
+  end
+  if j <= toks~items then if toks[j] == 'more' then do
+    ref['MORE'] = 1
+    j = j + 1
+  end
+  if j <= toks~items then do
+    if wordpos(toks[j], '. , ! ? ; and but while') = 0 then do
+      if wordpos(toks[j], "of percent times than am pm o'clock out per or 's :") > 0 then return .nil
+      if lex~find(toks, j, 'verb modal aux prep adv') == .nil then return .nil
+      if lex~find(toks, j, 'num unit') \== .nil then return .nil
+    end
+  end
+  ref['KIND'] = 'short'
+  ref['NEXT'] = j
+  return ref
+
+/* v0.78: the kind left out is that of the things last counted: the nearest
+   earlier clause with a counted or plural thing doing or done to. Two kinds
+   there ("3 cats and 2 dogs. Two ran.") and nobody can say which: unread.
+   Whoever acts must be living. */
+::method doerOf
+  use arg p
+  do r over .Array~of('agent', 'holder')
+    if p['ROLES'][r]~isA(.String) then return p['ROLES'][r]
+  end
+  return ''
+
+::method resolveShort
+  expose ents cs lex
+  use arg ref, role, p
+  say_ = 'the rest'
+  if \ref~hasIndex('REST') then do
+    say_ = 'some'
+    if ref~hasIndex('COUNT') then say_ = ref['COUNT']
+    if ref['MORE'] == 1 then say_ = say_ 'more'
+  end
+  someC = lex~find(.Array~of('some'), 1, 'adj')['E']['CONCEPT']
+  moreC = lex~find(.Array~of('more'), 1, 'adj')['E']['CONCEPT']
+  kinds = ''
+  from = ''
+  if p \== .nil then if wordpos(role, 'agent holder patient') > 0 then do
+    if ref~hasIndex('REST') then if role == 'holder' then if p['ROLES']['kind']~isA(.String) then kinds = p['ROLES']['kind']
+    ord = self~order
+    steps = 0
+    if kinds == '' then do k = ord~items to 1 by -1 while steps < 4
+      steps = steps + 1
+      q = self~props[ord[k]]
+      if q == p then iterate
+      /* what he had left is of what he had, not of what somebody else did;
+         "five more" may follow the clause just before, whoever it is about */
+      if role == 'patient' then do
+        if self~doerOf(q) \== self~doerOf(p) then if \(ref['MORE'] == 1 & steps = 1) then iterate
+      end
+      do r over .Array~of('agent', 'holder', 'patient')
+        v = q['ROLES'][r]
+        if \v~isA(.String) then iterate
+        if \ents~hasIndex(v) then iterate
+        ids = v
+        if ents[v]~members \== '' then ids = ents[v]~members
+        do id over ids~subWords
+          e = ents[id]
+          if e~name \== '' then iterate
+          if \e~plural then iterate
+          if role == 'agent' then if \self~livingKind(e~concept) then iterate
+          if wordpos(e~concept, kinds) = 0 then kinds = (kinds e~concept)~strip
+          if from == '' then from = id
+        end
+      end
+      if kinds \== '' then leave
+    end
+  end
+  if words(kinds) \= 1 then do
+    self~missRef = say_
+    return ''
+  end
+  core = .Directory~new
+  core['CONCEPT'] = kinds
+  core['PLURAL'] = .true
+  core['ATTRS'] = ''
+  if ref~hasIndex('COUNT') then core['PLURAL'] = ref['COUNT'] \= 1
+  /* the kind only: "3 red apples", then "2 more", may be green ones */
+  if \ref~hasIndex('REST') then if \ref~hasIndex('COUNT') then core['ATTRS'] = (someC core['ATTRS'])~strip
+  if ref['MORE'] == 1 then if ref~hasIndex('COUNT') then core['ATTRS'] = (moreC core['ATTRS'])~strip
+  e = self~makeOf(core)
+  e~intro = 'bare'
+  if ref~hasIndex('COUNT') then e~intro = 'indef'
+  if ref~hasIndex('REST') then e~restOf = 1
+  if from \== '' then e~kindFrom = from
+  if ref~hasIndex('COUNT') then self~setCount(e, ref)
+  if p['LEFT'] == 1 then do
+    e~remaining = 1
+    e~saidLeft = 1
+  end
+  self~mention(e~id)
+  return e~id
+
+/* is a kind a living one? The kind is the one "who" and "she" need. */
+::method livingKind
+  expose cs lex
+  use arg c
+  f = lex~find(.Array~of('she'), 1, 'pron')['E']['FEATS']
+  return cs~isa(c, f['need'])
+
+::method parseNP0
+  expose lex
+  use arg toks, i
+  /* v0.78: "the rest of the acorns": the remaining acorns */
+  if i + 4 <= toks~items then if toks[i] == 'the' & toks[i + 1] == 'rest' & toks[i + 2] == 'of' then do
+    t2 = toks~section(1, i - 1)
+    if lex~find(toks, i + 3, 'det') == .nil then if wordpos(toks[i + 3], 'her his its their my your our') = 0 then return .nil
+    t2~append(toks[i + 3])
+    t2~append('remaining')
+    t2~appendAll(toks~section(i + 4))
+    inner = self~parseNP(t2, i)
+    if inner == .nil then return .nil
+    if \inner~hasIndex('CORE') then return .nil
+    inner['NEXT'] = inner['NEXT'] + 2
+    return inner
+  end
+  /* v0.71: a noun and a letter the text capitalises is a labelled thing,
+     "Jar A", "bucket B": a name, and that kind of thing. "a" is the
+     article when a noun phrase can follow it. */
+  if i < toks~items then do
+    lbN = self~lex~find(toks, i, 'noun')
+    if lbN \== .nil then if \lbN['E']['FEATS']~hasIndex('num') then if i + lbN['LEN'] <= toks~items then do
+      lbT = toks[i + lbN['LEN']]
+      lbOk = .false
+      if lbT~length = 1 then if datatype(lbT, 'M') then if self~capMid~hasIndex(lbT) then lbOk = .true
+      lbNx = i + lbN['LEN'] + 1
+      if lbOk then if lbT == 'a' then if lbNx <= toks~items then if self~lex~find(toks, lbNx, 'noun adj num') \== .nil then lbOk = .false
+      if lbOk then do
+        lbR = .Directory~new
+        lbR['KIND'] = 'name'
+        lbR['LABEL'] = toks~section(i, lbN['LEN'])~makeString('L', ' ') lbT
+        lbR['TYPE'] = lbN['E']['CONCEPT']
+        lbR['NEXT'] = lbNx
+        return lbR
+      end
+    end
+  end
+  if i > toks~items then return .nil
+  ref = .Directory~new
+  /* 3:10, 3:20 pm, about 3:20 */
+  ci = i
+  if lex~find(toks, ci, 'intens') \== .nil then if ci < toks~items then ci = ci + 1
+  tk = toks[ci]
+  if tk~pos(':') > 1 then do
+    parse var tk hh ':' mm
+    if datatype(hh, 'W') then if datatype(mm, 'W') then if mm~length = 2 then do
+      ref['KIND'] = 'clock'
+      ref['CONCEPT'] = lex~clockConcept
+      ref['MIN'] = hh * 60 + mm
+      ref['APPROX'] = (ci > i)
+      ref['NEXT'] = ci + 1
+      if ci < toks~items then if lex~find(toks, ci + 1, 'clockmark') \== .nil then ref['NEXT'] = ci + 2
+      return ref
+    end
+  end
+  /* the North Valley, the Causeway Heights: a proper name with its article */
+  c = lex~find(toks, i, 'det')
+  if c \== .nil then if c['E']['FEATS']['kind'] == 'def' then do
+    run = self~nameRun(toks, i + c['LEN'])
+    /* but "the KLM aircraft" is an aircraft: the names say which */
+    if run \== .nil then if lex~find(toks, run['END'], 'noun') \== .nil then run = .nil
+    if run \== .nil then do
+      ref['KIND'] = 'name'
+      ref['LABEL'] = run['LABEL']
+      if run~hasIndex('STATES') then do
+        ref['STATES'] = run['STATES']
+        ref['STWORDS'] = run['STWORDS']
+        ref['CAPS'] = .true
+        ref['HEAD'] = run['HEAD']
+      end
+      ref['NEXT'] = run['END']
+      return ref
+    end
+  end
+  /* v0.75: "each of the jars", "each of them": the jars, one by one */
+  if i + 1 < toks~items then if toks[i] == 'each' then if toks[i + 1] == 'of' then do
+    inner = self~parseNP(toks, i + 2)
+    if inner == .nil then return .nil
+    if wordpos(inner['KIND'], 'def poss pron') = 0 then return .nil
+    if inner['KIND'] \== 'pron' then if \inner['CORE']['PLURAL'] then return .nil
+    inner['EACHOF'] = 1
+    return inner
+  end
+  /* all three of us */
+  c = lex~find(toks, i, 'det')
+  if c \== .nil then if c['E']['FEATS']['kind'] == 'all' then do
+    j = i + c['LEN']
+    nn = lex~find(toks, j, 'num')
+    if nn \== .nil then j = j + nn['LEN']
+    /* "light all the lanterns", "all the money" (v0.57): all, then a noun
+       phrase with "the" (or this, these, his ...), is that phrase whole */
+    if nn == .nil then if j <= toks~items then if toks[j] \== 'of' then if lex~find(toks, j, 'det poss') \== .nil then do
+      inner = self~parseNP(toks, j)
+      if inner \== .nil then if inner~hasIndex('KIND') then if wordpos(inner['KIND'], 'def poss') > 0 then do
+        ref['KIND'] = 'allof'
+        ref['INNER'] = inner
+        ref['COUNT'] = ''
+        ref['NEXT'] = inner['NEXT']
+        return ref
+      end
+    end
+    if j < toks~items then if toks[j] == 'of' then do
+      inner = self~parseNP(toks, j + 1)
+      if inner \== .nil then do
+        ref['KIND'] = 'allof'
+        ref['INNER'] = inner
+        if nn \== .nil then ref['COUNT'] = nn['E']['FEATS']['val']
+        else ref['COUNT'] = ''
+        ref['NEXT'] = inner['NEXT']
+        return ref
+      end
+    end
+  end
+  c = lex~find(toks, i, 'pron')
+  if c \== .nil then if lex~find(toks, i, 'poss det') \== .nil then do
+    pc = self~parseCore(toks, i + 1)
+    if pc == .nil then if lex~find(toks, i, 'poss') \== .nil then pc = self~countedCore(toks, i + 1, .Directory~new)
+    if pc \== .nil then do
+      /* "That makes complete sense": "that" with a plural after it is the
+         pronoun, not "that makes" (the brands) (v0.39) */
+      keepPron = .false
+      if c['E']['FEATS']~hasIndex('demo') then if pc['PLURAL'] then keepPron = .true
+      if \keepPron then c = .nil
+    end
+  end
+  if c \== .nil then do
+    ref['KIND'] = 'pron'
+    ref['FEATS'] = c['E']['FEATS']
+    ref['LABEL'] = c['E']['LABEL']
+    ref['NEXT'] = i + c['LEN']
+    return ref
+  end
+  c = lex~find(toks, i, 'poss')
+  if c \== .nil then do
+    core = self~parseCore(toks, i + c['LEN'])
+    if core == .nil then core = self~countedCore(toks, i + c['LEN'], ref)
+    if core == .nil then return .nil
+    owner = .Directory~new
+    owner['KIND'] = 'pron'
+    owner['FEATS'] = c['E']['FEATS']
+    /* "their", so a note can name it (v0.45: it said "The NIL object") */
+    owner['LABEL'] = c['E']['LABEL']
+    ref['KIND'] = 'poss'
+    ref['OWNER'] = owner
+    ref['CORE'] = core
+    ref['NEXT'] = core['NEXT']
+    /* my brother, Noah: the name is the person, the noun his relation to the speaker */
+    nx = core['NEXT']
+    if nx < toks~items then if toks[nx] == ',' then if self~isName(toks[nx + 1]) then do
+      ref['APPNAME'] = toks[nx + 1]
+      ref['NEXT'] = nx + 2
+      do while ref['NEXT'] <= toks~items
+        if \self~isName(toks[ref['NEXT']]) then leave
+        ref['NEXT'] = ref['NEXT'] + 1
+      end
+    end
+    return ref
+  end
+  c = lex~find(toks, i, 'deixis')
+  if c \== .nil then do
+    ref['KIND'] = 'deixis'
+    ref['CONCEPT'] = c['E']['CONCEPT']
+    ref['NEXT'] = i + c['LEN']
+    return ref
+  end
+  c = lex~find(toks, i, 'verb')
+  /* v0.77: "two pages of reading homework": the kind of homework */
+  if c \== .nil then if i > 1 then if toks[i - 1] == 'of' then if lex~find(toks, i, 'noun') \== .nil then if lex~find(toks, i + 1, 'noun') \== .nil then c = .nil
+  if c \== .nil then if c['E']['FEATS']['form'] == 'ing' then do
+    inner = self~parseNP(toks, i + c['LEN'])
+    ref['KIND'] = 'gerund'
+    ref['EVENT'] = c['E']['CONCEPT']
+    ref['PATIENT'] = inner
+    ref['NEXT'] = i + c['LEN']
+    if inner \== .nil then ref['NEXT'] = inner['NEXT']
+    return ref
+  end
+  /* v0.76: "a total of 34 hours", "some more acorns" (more of them) */
+  if i + 3 <= toks~items then if toks[i] == 'a' & toks[i + 1] == 'total' & toks[i + 2] == 'of' then if self~numAt(toks, i + 3) \== '' then do
+    inner = self~parseNP(toks, i + 3)
+    if inner \== .nil then inner['TOTAL'] = 1
+    return inner
+  end
+  if i + 2 <= toks~items then if toks[i] == 'some' & toks[i + 1] == 'more' then do
+    t2 = toks~section(1, i)
+    do k = i + 2 to toks~items
+      t2~append(toks[k])
+    end
+    inner = self~parseNP(t2, i)
+    if inner \== .nil then inner['NEXT'] = inner['NEXT'] + 1
+    return inner
+  end
+  /* "some of his marbles", "many of the acorns" (v0.76): part of known
+     things, nobody said how many */
+  if i + 2 <= toks~items then if wordpos(toks[i], 'some many most several few') > 0 then if toks[i + 1] == 'of' then do
+    inner = self~parseNP(toks, i + 2)
+    if inner == .nil then return .nil
+    if wordpos(inner['KIND'], 'def poss pron') > 0 then do
+      sr = .Directory~new
+      sr['KIND'] = 'share'
+      sr['SHARE'] = ''
+      sr['WORDS'] = toks[i]
+      sr['INNER'] = inner
+      sr['NEXT'] = inner['NEXT']
+      return sr
+    end
+  end
+  /* v0.73: half of the acorns, a third of his acorns, half the acorns */
+  fr = self~parseShare(toks, i)
+  if fr \== .nil then return fr
+  /* one of the seven remaining acorns */
+  c = lex~find(toks, i, 'num')
+  if c \== .nil then if i + c['LEN'] <= toks~items then if toks[i + c['LEN']] == 'of' then do
+    inner = self~parseNP(toks, i + c['LEN'] + 1)
+    if inner \== .nil then do
+      ref['KIND'] = 'partof'
+      ref['INNER'] = inner
+      ref['OFC'] = c['E']['CONCEPT']
+      ref['OFN'] = c['E']['FEATS']['val']
+      ref['NEXT'] = inner['NEXT']
+      return ref
+    end
+  end
+  /* "the README": the before a name that is no word names that thing */
+  c = lex~find(toks, i, 'det')
+  if c \== .nil then if c['E']['FEATS']['kind'] == 'def' then if i + c['LEN'] <= toks~items then do
+    nr = self~nameRun(toks, i + c['LEN'])
+    if nr \== .nil then if \nr['PLACE'] then if lex~find(toks, nr['END'], 'noun') == .nil then if \lex~known(toks[i + c['LEN']]) then do
+      ref['KIND'] = 'name'
+      ref['LABEL'] = nr['LABEL']
+      ref['NEXT'] = nr['END']
+      return ref
+    end
+  end
+  /* the sixth acorn / the final acorn / (near) the first */
+  if c \== .nil then if c['E']['FEATS']['kind'] == 'def' then do
+    o = lex~find(toks, i + c['LEN'], 'ord')
+    /* "the first 50 tanks" is fifty tanks, not one: not read as an ordinal
+       (v0.44; before, it stopped the reader) */
+    if o \== .nil then if lex~find(toks, i + c['LEN'] + o['LEN'], 'num') \== .nil then o = .nil
+    if o \== .nil then do
+      ref['KIND'] = 'ord'
+      ref['ORDC'] = o['E']['CONCEPT']
+      ref['ORDV'] = o['E']['FEATS']['val']
+      core = self~parseCore(toks, i + c['LEN'] + o['LEN'])
+      ref['CORE'] = core
+      ref['NEXT'] = i + c['LEN'] + o['LEN']
+      if core \== .nil then ref['NEXT'] = core['NEXT']
+      return ref
+    end
+  end
+  c = lex~find(toks, i, 'det num')
+  if c \== .nil then do
+    /* all twelve acorns / the seven remaining acorns */
+    cnt = ''
+    cntc = ''
+    j = i + c['LEN']
+    if c['E']['POS'] == 'num' then do
+      cnt = c['E']['FEATS']['val']
+      cntc = c['E']['CONCEPT']
+    end
+    else do
+      nn = lex~find(toks, j, 'num')
+      if nn \== .nil then do
+        cnt = nn['E']['FEATS']['val']
+        cntc = nn['E']['CONCEPT']
+        j = j + nn['LEN']
+      end
+    end
+    core = self~parseCore(toks, j)
+    /* "eight o'clock": a number that starts no noun phrase leaves it to the noun */
+    if core == .nil then c = .nil
+  end
+  if c \== .nil then do
+    ref['COUNT'] = cnt
+    ref['COUNTC'] = cntc
+    if c['E']['POS'] == 'num' then do
+      ref['KIND'] = 'indef'
+      ref['AMOUNT'] = c['E']['CONCEPT']
+    end
+    else ref['KIND'] = c['E']['FEATS']['kind']
+    ref['OTHER'] = c['E']['FEATS']~hasIndex('other')
+    ref['CORE'] = core
+    ref['NEXT'] = core['NEXT']
+    nx = core['NEXT']
+    if nx <= toks~items then if toks[nx] == "'s" then do
+      core2 = self~parseCore(toks, nx + 1)
+      poss = .Directory~new
+      if core2 == .nil then core2 = self~countedCore(toks, nx + 1, poss)
+      if core2 \== .nil then do
+        poss['KIND'] = 'poss'
+        poss['OWNER'] = ref
+        poss['CORE'] = core2
+        poss['NEXT'] = core2['NEXT']
+        return poss
+      end
+    end
+    if nx <= toks~items then if toks[nx] == 'of' then do
+      ofnp = self~parseNP(toks, nx + 1)
+      if ofnp \== .nil then do
+        poss = .Directory~new
+        poss['KIND'] = 'poss'
+        poss['DET'] = ref['KIND']
+        poss['OWNER'] = ofnp
+        poss['CORE'] = core
+        poss['NEXT'] = ofnp['NEXT']
+        /* v0.76: "20 pieces of candy": the 20 was dropped */
+        if ref~hasIndex('COUNT') then do
+          poss['COUNT'] = ref['COUNT']
+          poss['COUNTC'] = ref['COUNTC']
+        end
+        return poss
+      end
+    end
+    return ref
+  end
+  /* Circular Quay, Blues Point Tower: capitalised words that are also
+     ordinary words, run together, are a place's name */
+  sn = self~statedRun(toks, i)
+  if sn \== .nil then return sn
+  run = self~nameRun(toks, i)
+  /* "Search Walsh Bay wharves": a name before a noun with no article is
+     still one known thing, as "the Walsh Bay wharves" is */
+  if run \== .nil then if self~runWords(toks, i, run) >= 2 then if lex~find(toks, run['END'], 'noun') \== .nil then if lex~find(toks, run['END'], 'verb') == .nil then do
+    core = self~parseCore(toks, i, .true)
+    if core \== .nil then if core['ATTRS']~pos('N:') > 0 then do
+      ref['KIND'] = 'def'
+      ref['CORE'] = core
+      ref['NEXT'] = core['NEXT']
+      return ref
+    end
+  end
+  if run \== .nil then if run['PLACE'] then if lex~find(toks, run['END'], 'noun') == .nil then do
+    ref['KIND'] = 'name'
+    ref['LABEL'] = run['LABEL']
+      if run~hasIndex('STATES') then do
+        ref['STATES'] = run['STATES']
+        ref['STWORDS'] = run['STWORDS']
+        ref['CAPS'] = .true
+        ref['HEAD'] = run['HEAD']
+      end
+    ref['NEXT'] = run['END']
+    if run~hasIndex('TYPE') then ref['TYPE'] = run['TYPE']
+    return ref
+  end
+  /* a cast name is a name, even when it is a word too ("Scarlet", the
+     colour): the cast list says so */
+  core = .nil
+  if \self~castNames~hasIndex(toks[i]) then core = self~parseCore(toks, i)
+  if core \== .nil then do
+    nx = core['NEXT']
+    if nx < toks~items then if lex~find(toks, nx, 'numword') \== .nil then do
+      nn = lex~find(toks, nx + 1, 'num')
+      if nn \== .nil then do
+        ref['KIND'] = 'ord'
+        ref['ORDC'] = nn['E']['CONCEPT']
+        ref['ORDV'] = nn['E']['FEATS']['val']
+        ref['CORE'] = core
+        ref['NEXT'] = nx + 1 + nn['LEN']
+        return ref
+      end
+    end
+    ref['KIND'] = 'bare'
+    ref['CORE'] = core
+    ref['NEXT'] = core['NEXT']
+    return ref
+  end
+  if self~isName(toks[i]) then do
+    if i < toks~items then if toks[i + 1] == "'s" then do
+      core = self~parseCore(toks, i + 2)
+      if core == .nil then core = self~countedCore(toks, i + 2, ref)
+      if core == .nil then return .nil
+      owner = .Directory~new
+      owner['KIND'] = 'name'
+      owner['LABEL'] = toks[i]
+      ref['KIND'] = 'poss'
+      ref['OWNER'] = owner
+      ref['CORE'] = core
+      ref['NEXT'] = core['NEXT']
+      return ref
+    end
+    ref['KIND'] = 'name'
+    ref['LABEL'] = toks[i]
+    ref['NEXT'] = i + 1
+    do while ref['NEXT'] <= toks~items
+      if \self~isName(toks[ref['NEXT']]) then leave
+      ref['NEXT'] = ref['NEXT'] + 1
+    end
+    /* v0.79: "Jeff Sherrar", "South Korea": known by the first word, as
+       before, and the whole name is kept; it was cut to "South" */
+    if ref['NEXT'] > i + 1 then ref['FULL'] = self~join(toks, i, ref['NEXT'] - 1)
+    if ref['NEXT'] < toks~items then if ref['NEXT'] > i + 1 then if toks[ref['NEXT']] == "'s" then do
+      core = self~parseCore(toks, ref['NEXT'] + 1)
+      if core \== .nil then do
+        owner = ref
+        ref = .Directory~new
+        ref['KIND'] = 'poss'
+        ref['OWNER'] = owner
+        ref['CORE'] = core
+        ref['NEXT'] = core['NEXT']
+        return ref
+      end
+    end
+    /* "St Mary", "Mt Etna" (v0.55): the title is part of the name */
+    if ref['NEXT'] > i + 1 then if wordpos(toks[i], 'st mt ft') > 0 then ref['LABEL'] = self~join(toks, i, ref['NEXT'] - 1)
+    d = lex~find(toks, ref['NEXT'], 'det')
+    if d \== .nil then if d['E']['FEATS']['kind'] == 'def' then do
+      ap = self~parseCore(toks, ref['NEXT'] + 1)
+      if ap \== .nil then do
+        ref['APPOS'] = ap['CONCEPT']
+        ref['APPOSAT'] = ref['NEXT']
+        ref['NEXT'] = ap['NEXT']
+      end
+    end
+    return ref
+  end
+  core = self~parseCore(toks, i)
+  if core == .nil then return .nil
+  ref['KIND'] = 'bare'
+  ref['CORE'] = core
+  ref['NEXT'] = core['NEXT']
+  return ref
+
+/* the concept a ref names, if the parse tells us */
+::method refConcept
+  use arg ref
+  if ref == .nil then return ''
+  /* "(near) the first": an ordinal with no noun has no core (v0.44: it
+     stopped the reader on "the first 50 tanks") */
+  if ref~hasIndex('CORE') then if ref['CORE'] \== .nil then return ref['CORE']['CONCEPT']
+  if ref~hasIndex('CONCEPT') then return ref['CONCEPT']
+  if ref['KIND'] == 'gerund' then return ref['EVENT']
+  if ref['KIND'] == 'name' then return self~lex~nameConcept
+  if ref['KIND'] == 'pron' then do
+    f = ref['FEATS']
+    if f~hasIndex('need') then return f['need']
+    if wordpos(f['ref'], 'speaker addressee we') > 0 then return self~lex~nameConcept
+  end
+  return ''
+
+/* v0.65: a verb with a sense for one kind of subject (senses.src, subj=):
+   "the tests passed" is passing a test, since tests are an abstraction;
+   "the dog passed" keeps the first sense, going past. v is the first verb
+   entry at i; another entry of the same length is chosen when its subj
+   need is met by the subject. */
+::method verbSense
+  expose lex cs
+  use arg t, i, v, subj
+  if subj == .nil then return v
+  sc = ''
+  do c over lex~candidates(t, i)
+    if c['E']['POS'] \== 'verb' then iterate
+    if c['LEN'] \= v['LEN'] then iterate
+    f = c['E']['FEATS']
+    if \f~hasIndex('subj') then iterate
+    if sc == '' then sc = self~refConcept(subj)
+    if sc == '' then return v
+    if cs~isa(sc, f['subj']) then return c
+  end
+  return v
+
+/* preposition + NP; picks the reading whose need the NP meets */
+::method parsePP
+  expose lex cs
+  use arg toks, i
+  if i > toks~items then return .nil
+  /* "surprised by the news" is not near it (v0.79) */
+  if toks[i] == 'by' then if i > 1 then if wordpos(toks[i - 1], 'surprised amazed impressed pleased bored annoyed upset shocked disappointed confused scared frightened delighted excited disgusted offended moved') > 0 then return .nil
+  if toks[i] == 'about' then if self~numAt(toks, i + 1) \== '' then return .nil   /* nearly (v0.79) */
+  cands = lex~candidates(toks, i)
+  do c over cands
+    e = c['E']
+    if e['POS'] \== 'prep' then iterate
+    np = self~parseNP(toks, i + c['LEN'])
+    /* "in 1943", "in one bite": no noun left out after a preposition (v0.78) */
+    if np \== .nil then if np['KIND'] == 'short' then np = .nil
+    if np == .nil then iterate
+    f = e['FEATS']
+    if f~hasIndex('need') then do
+      if \cs~isa(self~refConcept(np), f['need']) then iterate
+    end
+    /* "with the brass key, the iron key, and the driftwood key" (v0.37):
+       a list of things is one group. The list must end the phrase: "and"
+       followed by a verb starts a new clause, not another item. */
+    lsRefs = .array~of(np)
+    lsJ = np['NEXT']
+    lsName = .false
+    lsClosed = .false
+    do forever
+      lsK = lsJ
+      if lsK <= toks~items then if toks[lsK] == ',' then lsK = lsK + 1
+      lsAnd = .false
+      if lsK <= toks~items then if toks[lsK] == 'and' then do
+        lsK = lsK + 1
+        lsAnd = .true
+      end
+      if lsK = lsJ then leave
+      /* v0.65: the preposition said again, "on Linux and on macOS" */
+      if lsAnd then if c['LEN'] = 1 then if lsK < toks~items then if toks[lsK] == toks[i] then lsK = lsK + 1
+      /* each further item starts with a determiner ("the iron key"), so
+         "in the grass and let the sunlight..." is not a list; v0.65: or a
+         name, "on macOS and Linux" (a verb after the list still ends it) */
+      if lsK > toks~items then leave
+      /* v0.77: or with a number, "calls for 12 cups of sugar and 14 cups of
+         flour", when the list began with one */
+      lsNum = .false
+      if self~numAt(toks, i + c['LEN']) \== '' then lsNum = self~numAt(toks, lsK) \== ''
+      if lsNum then lsName = .true
+      else if lex~find(toks, lsK, 'det') == .nil then do
+        if \self~isName(toks[lsK]) then leave
+        lsName = .true
+      end
+      lsNp = self~parseNP(toks, lsK)
+      if lsNp \== .nil then if lsNp['KIND'] == 'short' then lsNp = .nil
+      if lsNp == .nil then leave
+      lsRefs~append(lsNp)
+      lsJ = lsNp['NEXT']
+      if lsAnd then do
+        lsClosed = .true
+        leave
+      end
+    end
+    /* a name joins a list only when "and" closes it: "with my girlfriend,
+       Emma" is one person, said twice (v0.65) */
+    if lsName then if \lsClosed then do
+      lsRefs = .array~of(np)
+      lsJ = np['NEXT']
+    end
+    if lsRefs~items > 1 then do
+      lsOk = .true
+      if lsJ <= toks~items then if lex~find(toks, lsJ, 'verb aux modal') \== .nil then lsOk = .false
+      if lsOk then do
+        g = .Directory~new
+        g['KIND'] = 'group'
+        g['REFS'] = lsRefs
+        g['NEXT'] = lsJ
+        np = g
+      end
+    end
+    pp = .Directory~new
+    pp['ROLE'] = f['role']
+    pp['REL'] = e['CONCEPT']
+    pp['WORD'] = e['LABEL']
+    pp['NP'] = np
+    pp['NEXT'] = np['NEXT']
+    return pp
+  end
+  return .nil
+
+/* "took the key and the jar", "saw Liam, Mara and Sam", "had 3 keys and 2
+   jars" (v0.55): the things after a verb, joined by commas and one "and",
+   are one group, as after a preposition (v0.37). Each further thing starts
+   with a determiner, a number or a name. The list must end with "and" and
+   a thing, and no verb may follow it: "saw the dog and the cat ran" is two
+   clauses, not a list. Returns the group, or np as it was. Until v0.54
+   such a sentence was unread from the "and". */
+::method objectList
+  expose lex
+  use arg toks, np, n
+  if np~hasIndex('KIND') then if wordpos(np['KIND'], 'clock no') > 0 then return np
+  refs = .array~of(np)
+  j = np['NEXT']
+  closed = .false
+  do forever
+    k = j
+    if k <= n then if toks[k] == ',' then k = k + 1
+    isAnd = .false
+    if k <= n then if toks[k] == 'and' then do
+      k = k + 1
+      isAnd = .true
+    end
+    /* v0.78: "99 bananas 9 eggs and 27 marbles": the comma left out, each
+       item with its number, and an "and" before the last */
+    if k = j then if k < n then if np~hasIndex('COUNT') then if self~numAt(toks, k) \== '' then if lex~find(toks, k - 1, 'noun') \== .nil then do m = k + 2 to n - 1
+      if toks[m] == 'and' then if self~numAt(toks, m + 1) \== '' then k = -k
+      if k < 0 then leave
+    end
+    if k < 0 then k = -k
+    else if k = j then leave
+    if k > n then leave
+    /* v0.60: a bare noun list, "bread and milk", "salt, pepper and oil":
+       when the first item is bare, the next may be a bare noun too */
+    bareOk = .false
+    if np~hasIndex('KIND') then if np['KIND'] == 'bare' then if lex~find(toks, k, 'noun') \== .nil then bareOk = .true
+    if \bareOk then if lex~find(toks, k, 'det num') == .nil then if toks[k] \== 'some' then if \self~isName(toks[k]) then leave
+    nx = self~parseNP(toks, k)
+    if nx == .nil then leave
+    if nx['NEXT'] - 1 > n then leave
+    if bareOk then if lex~find(toks, k, 'det num') == .nil then if \self~isName(toks[k]) then do
+      if \nx~hasIndex('KIND') then leave
+      if nx['KIND'] \== 'bare' then leave
+    end
+    refs~append(nx)
+    j = nx['NEXT']
+    if isAnd then do
+      closed = .true
+      leave
+    end
+  end
+  if \closed then return np
+  if j <= n then if lex~find(toks, j, 'verb aux modal') \== .nil then return np
+  g = .Directory~new
+  g['KIND'] = 'group'
+  g['REFS'] = refs
+  g['NEXT'] = j
+  if np~hasIndex('TOK1') then g['TOK1'] = np['TOK1']
+  if refs[refs~items]~hasIndex('TOKN') then g['TOKN'] = refs[refs~items]['TOKN']
+  return g
+
+/* is a concept in a lexicon class (*ditrans, *partnoun ...)? */
+::method inClass
+  expose lex cs
+  use arg icC, icK
+  if \lex~entries~hasIndex(icK) then return .false
+  do icE over lex~entries[icK]
+    if cs~isa(icC, icE['CONCEPT']) then return .true
+  end
+  return .false
+
+/* ------------------------------------------------------------------ */
+/* clause parsing                                                     */
+/* ------------------------------------------------------------------ */
+::method newProp
+  expose nextP
+  use arg act
+  p = .Directory~new
+  p['ACT'] = act
+  p['EVENT'] = ''
+  p['ROLES'] = .StringTable~new
+  p['POL'] = '+'
+  p['MODAL'] = ''
+  p['ASPECT'] = ''
+  p['NOTE'] = ''
+  return p
+
+/* parse one clause into a prop with unresolved refs; .nil if unread.
+   v0.74: a clause that does not read at all is tried once more with a noun
+   that is also a verb taken as the verb: "the acorn fell" ("fell" is a hide
+   too), "the pizza costs ten dollars" (costs). A clause that read before
+   reads as it did. */
+::method parseClause
+  use arg toks, act
+  p = self~parseClause1(toks, act)
+  if p \== .nil then return p
+  if self~verbFirst then return .nil
+  self~verbFirst = .true
+  p = self~parseClause1(toks, act)
+  self~verbFirst = .false
+  if p == .nil then if act == 'narrate' then if \self~fronting then p = self~frontedPhrase(toks)
+  return p
+
+/* v0.77: "In a school there are 34 girls", "At the zoo, a cage had 93
+   snakes", "On Monday Fred had 47 dollars", "Last week Fred had ...": where
+   or when, said first. Tried only when the clause does not read. The phrase
+   is the shortest one after which the rest opens as a clause and reads
+   whole; it takes the role it would have at the end. .nil when there is
+   none. */
+::method frontedPhrase
+  expose lex lastSubj cs
+  use arg toks
+  n = toks~items
+  if n < 5 then return .nil
+  isPrep = lex~find(toks, 1, 'prep') \== .nil
+  isSpan = wordpos(toks[1], 'last next this that one') > 0
+  if \isPrep then if \isSpan then return .nil
+  keepSubj = lastSubj
+  keepPat = self~lastPatient
+  keepM = self~mentions~items
+  self~fronting = .true
+  out = .nil
+  do j = 2 to n - 3
+    if wordpos(toks[j], ', ;') > 0 then leave
+    k = j + 1
+    if toks[k] == ',' then k = k + 1
+    b = toks~section(k)
+    if \self~opensClause(b) then if lex~find(b, 1, 'expl num') == .nil then iterate
+    a = toks~section(1, j)
+    if isPrep then f = self~parsePP(a, 1)
+    else f = self~parseNP(a, 1)
+    if f == .nil then iterate
+    if f['NEXT'] \= j + 1 then iterate
+    if isPrep then role = f['ROLE']
+    else do
+      if \cs~isa(self~refConcept(f), lex~clockConcept) then if \self~inClass(self~refConcept(f), '*span') then iterate
+      role = 'time'
+    end
+    if wordpos(role, 'at time for') = 0 then iterate
+    q = self~parseClause(b, 'narrate')
+    if q == .nil then iterate
+    if q['NOTE'] \== '' then iterate
+    if q['ROLES']~hasIndex(role) then do
+      if role \== 'at' then iterate
+      role = 'at2'
+      if q['ROLES']~hasIndex(role) then iterate
+    end
+    q['ROLES'][role] = f
+    out = q
+    leave
+  end
+  self~fronting = .false
+  if out == .nil then do
+    lastSubj = keepSubj
+    self~lastPatient = keepPat
+    self~dropMentions(keepM)
+  end
+  return out
+
+/* in the second try: is the word after a noun its verb, not its head?
+   A past form always ("fell"); a present form that is a plural noun too
+   ("costs", "notes") only with words after it, so "The release notes."
+   stays a heading. Only while no verb has been met in the clause. */
+::method verbHere
+  expose lex
+  use arg toks, j
+  if \self~verbFirst then return .false
+  if j > toks~items then return .false
+  if toks[j]~right(3) == 'ing' then return .false
+  /* only in the subject: once a verb has been met, a noun after a noun is
+     its head as before ("lit the main stove": stove is not "staved") */
+  do k = 1 to j - 1
+    do c over lex~candidates(toks, k)
+      if c['E']['POS'] == 'verb' then if wordpos(c['E']['FEATS']['form'], 'past pres3') > 0 then return .false
+      if wordpos(c['E']['POS'], 'aux modal') > 0 then return .false
+    end
+  end
+  do c over lex~candidates(toks, j)
+    if c['E']['POS'] \== 'verb' then iterate
+    f = c['E']['FEATS']['form']
+    if f == 'past' then return .true
+    if f == 'pres3' then if j + c['LEN'] <= toks~items then if wordpos(toks[j + c['LEN']], '. , ! ? ; and') = 0 then return .true
+  end
+  return .false
+
+/* "is 12 years old", "was five metres long", "was ten dollars" (v0.74):
+   a measure of the subject. Roles: amount (the number), counted (the
+   unit), measure (the adjective, when one is said). The subject is not
+   called old. Without an adjective the noun must be a unit. */
+::method measure
+  expose lex cs
+  use arg t, i, n, p
+  nm = self~numAt(t, i)
+  if nm == '' then return .false
+  k = i + word(nm, 2)
+  if k > n then return .false
+  last = n
+  adj = ''
+  if last > k then if wordpos(t[last], lex~measureAdj) > 0 then do
+    a = lex~find(t, last, 'adj')
+    if a == .nil then return .false
+    adj = a['E']['CONCEPT']
+    last = last - 1
+  end
+  counted = self~kindOf(t, k, last)
+  if counted == .nil then return .false
+  if counted == '' then return .false
+  if adj == '' then do
+    if \self~inClass(counted~substr(7), '*measure') then return .false
+  end
+  roles = p['ROLES']
+  roles['amount'] = word(nm, 1)
+  roles['counted'] = counted
+  if adj \== '' then roles['measure'] = adj
+  return .true
+
+::method parseClause1
+  expose lex cs
+  use arg toks, act
+  n = toks~items
+  do while n > 0
+    if wordpos(toks[n], '. ! ? ,') = 0 then leave
+    n = n - 1
+  end
+  if n = 0 then return .nil
+  t = toks~section(1, n)
+  /* "this shrimp is for Tuesday when Barnaby was hungry" (v0.31): the clause
+     after "when" happened at the time named just before "when". It is read
+     with that time; the words before the time are noted as unread. */
+  whW = 0
+  do whK = 2 to n - 1
+    if t[whK] == 'when' then do
+      whW = whK
+      leave
+    end
+  end
+  if whW > 0 then do
+    whSub = self~parseClause(t~section(whW + 1, n - whW), act)
+    whTime = .nil
+    if whSub \== .nil then do whK = whW - 1 to 1 by -1
+      whNp = self~parseNP(t, whK)
+      if whNp == .nil then iterate
+      /* "for Wednesday, when ...": a comma may stand between (v0.33) */
+      if whNp['NEXT'] \= whW then if \(whNp['NEXT'] = whW - 1 & t[whW - 1] == ',') then iterate
+      if whNp['KIND'] == 'clock' then whTime = whNp
+      else if cs~isa(self~refConcept(whNp), lex~clockConcept) then whTime = whNp
+      leave
+    end
+    if whTime \== .nil then do
+      whSub['ROLES']['time'] = whTime
+      /* in speech a NOTE drops the whole claim, so the part before the time
+         is kept apart: listed as unread, and the claim is still stored */
+      whMiss = 'unread words:' self~join(t, 1, whK - 1)
+      /* the clause after "when" may leave words of its own unread too */
+      if whSub['NOTE'] \== '' then do
+        whMiss = whMiss '...' whSub['NOTE']~changeStr('unread words:', '')~strip
+        whSub['NOTE'] = ''
+      end
+      if act == 'tell' then whSub['SKIPPED'] = whMiss
+      else whSub['NOTE'] = whMiss
+      return whSub
+    end
+  end
+  p = self~newProp(act)
+  roles = p['ROLES']
+  /* v0.75: "The jars had four acorns each": over what is settled when the
+     things are known (eachOver) */
+  /* v0.76: "baked 40 cookies yesterday": when, not dropped, and not the
+     thing eaten in "Kim ate yesterday" */
+  /* v0.77: also "last week", "this morning", "now", "initially"; and said
+     first ("Yesterday Kim ate an acorn", where it was dropped), or after
+     be ("There are now 13 roses") */
+  wAt = 0
+  wLen = 0
+  if n > 2 then do
+    if lex~find(t, n - 1, 'prep') == .nil then wLen = self~whenAt(t, n)
+    if wLen > 0 then wAt = n
+    else do
+      if n > 3 then if self~whenAt(t, n - 1) = 2 then if lex~find(t, n - 2, 'prep') == .nil then wLen = 2
+      if wLen > 0 then wAt = n - 1
+    end
+    if wAt = 0 then if t[1] \== 'now' then do
+      wLen = self~whenAt(t, 1)
+      if wLen > 0 then if wLen + 2 <= n then do
+        /* "Today was warm": the subject, not when */
+        if t[wLen + 1] == ',' then wAt = 1
+        else if lex~find(t, wLen + 1, 'verb aux modal prep') == .nil then wAt = 1
+      end
+    end
+    if wAt = 0 then do m = 3 to n - 1
+      if t[m] == 'now' then if wordpos(t[m - 1], 'is are was were') > 0 then do
+        wAt = m
+        wLen = 1
+        leave
+      end
+    end
+  end
+  if wAt > 0 then do
+    dw = lex~find(t, wAt, 'adv')
+    if dw \== .nil then if dw['LEN'] = wLen then do
+      p['WHEN'] = dw['E']['CONCEPT']
+      p['WHENWORD'] = self~join(t, wAt, wAt + wLen - 1)
+      t2 = .Array~new
+      do m = 1 to n
+        if m < wAt | m >= wAt + wLen then t2~append(t[m])
+      end
+      if t2~items > 0 then if t2[1] == ',' then t2 = t2~section(2)
+      t = t2
+      n = t~items
+    end
+  end
+  /* v0.77: "he had ten crackers left", "there are 38 blocks left": the ten
+     remaining crackers */
+  if n > 3 then if t[n] == 'left' then do m = 2 to n - 2
+    if wordpos(t[m], 'has had have are were is was') = 0 then iterate
+    /* "he had 14 left" (v0.78): the noun left out too */
+    if self~numAt(t, m + 1) \== '' then if m + word(self~numAt(t, m + 1), 2) = n - 1 then do
+      n = n - 1
+      t = t~section(1, n)
+      p['LEFT'] = 1
+      leave
+    end
+    if lex~find(t, n - 1, 'noun') == .nil then leave
+    if lex~find(t, m + 1, 'num') == .nil then if \datatype(t[m + 1], 'N') then leave
+    q2 = lex~find(t, m + 1, 'num')
+    m2 = m + 2
+    if q2 \== .nil then m2 = m + 1 + q2['LEN']
+    if m2 > n - 1 then leave
+    t2 = t~section(1, m2 - 1)~~append('remaining')
+    t2~appendAll(t~section(m2, n - m2))
+    t = t2
+    n = t~items
+    p['LEFT'] = 1
+    leave
+  end
+  /* v0.78: "bought only bacon", "ate only two acorns": the word is kept
+     (passedOver); it was dropped, or the clause was unread */
+  if n > 3 then if t[n - 1] == 'very' then if lex~find(t, n - 2, 'verb') \== .nil then if \lex~find(t, n - 2, 'verb')['E']['FEATS']~hasIndex('cop') then do
+    self~passedOver(p, t, n - 1, 1)      /* "stood very still" */
+    t = t~section(1, n - 2)~~append(t[n])
+    n = t~items
+  end
+  do m = 3 to n - 1
+    if wordpos(t[m], 'only just nearly almost exactly about') = 0 then iterate
+    if lex~find(t, m - 1, 'verb prep') == .nil then iterate
+    if self~numAt(t, m + 1) == '' then if t[m] \== 'only' then iterate
+    if lex~find(t, m + 1, 'num noun det adj prep') == .nil then if self~numAt(t, m + 1) == '' then iterate
+    self~passedOver(p, t, m, 1)
+    t = t~section(1, m - 1)~~appendAll(t~section(m + 1))
+    n = t~items
+    leave
+  end
+  /* v0.78: "Each pot has 40 flowers in it": "in it" says nothing more */
+  if n > 5 then if wordpos(t[1], 'each every') > 0 then if t[n] == 'it' & wordpos(t[n - 1], 'in on') > 0 then do m = 3 to n - 3
+    if wordpos(t[m], 'has had have') = 0 then iterate
+    self~passedOver(p, t, n - 1, 2)
+    n = n - 2
+    t = t~section(1, n)
+    leave
+  end
+  /* v0.76: "in total", "in all", "altogether", "combined" */
+  if n > 3 then if t[n - 1] == 'in' & wordpos(t[n], 'total all') > 0 then do
+    p['TOTAL'] = 1
+    n = n - 2
+    t = t~section(1, n)
+  end
+  if n > 2 then if wordpos(t[n], 'altogether combined') > 0 then do
+    p['TOTAL'] = 1
+    n = n - 1
+    t = t~section(1, n)
+  end
+  /* "It took Kim ten days to finish the book": it is not a thing (v0.76) */
+  /* "It rained" is the weather, not the cat last spoken of (v0.79) */
+  if n > 1 then if t[1] == 'it' then do k = 2 to min(n, 5)
+    if wordpos(t[k], 'rain rains rained raining snow snows snowed snowing hail hailed hailing drizzle drizzled drizzling thunder thundered') > 0 then do
+      p['NOTE'] = 'unread words: it, the weather'
+      return p
+    end
+    if lex~find(t, k, 'aux modal neg adv') == .nil then if wordpos(t[k], 'is was be been has had did does') = 0 then leave
+  end
+  if n > 4 then if t[1] == 'it' then if wordpos(t[2], 'took takes take') > 0 then do k = 4 to n - 1
+    if t[k] == 'to' then if lex~find(t, k + 1, 'verb') \== .nil then return self~itTook(t, n, k, p)
+  end
+  if n > 2 then if t[n] == 'each' then do
+    p['EACHWORD'] = 'last'
+    n = n - 1
+    t = t~section(1, n)
+  end
+  /* v0.79: "is being run by the head of a firm": the passive, under way */
+  do m = 2 to n - 1
+    if t[m] == 'being' then if wordpos(t[m - 1], 'is are was were not') > 0 then if lex~find(t, m + 1, 'verb') \== .nil then if t[m + 1]~right(3) \== 'ing' then do
+      self~passedOver(p, t, m, 1)
+      t = t~section(1, m - 1)~~appendAll(t~section(m + 1))
+      n = t~items
+      leave
+    end
+  end
+  /* v0.77: "had been running": was running */
+  do m = 2 to n - 2
+    if t[m + 1] == 'been' then if wordpos(t[m], 'has have had') > 0 then if t[m + 2]~right(3) == 'ing' then do
+      t2 = t~section(1, m - 1)~~append('was')
+      t2~appendAll(t~section(m + 2))
+      t = t2
+      n = t~items
+      leave
+    end
+  end
+  i = 1
+  /* fixed formulas and sounds */
+  c = lex~find(t, i, 'formula')
+  if c \== .nil then if c['E']['FEATS']['act'] == 'exclaim' then if c['LEN'] \= n then c = .nil
+  if c \== .nil then do
+    p['ACT'] = c['E']['FEATS']['act']
+    p['EVENT'] = c['E']['CONCEPT']
+    if i + c['LEN'] <= n then do
+      d = self~parseNP(t, i + c['LEN'])
+      if d \== .nil then roles['time'] = d
+    end
+    return p
+  end
+  c = lex~find(t, i, 'sound')
+  if c \== .nil then if c['LEN'] = n then do
+    p['ACT'] = 'sound'
+    p['EVENT'] = c['E']['CONCEPT']
+    return p
+  end
+  /* leading adverbials */
+  do forever
+    if i > n then leave
+    if t[i] == ',' then do
+      i = i + 1
+      iterate
+    end
+    if lex~find(t, i, 'conj intens') \== .nil then do
+      /* "Only the brass key opened the door": the subject is the only one
+         that does it (v0.31, rule only-is-exclusive in story_rules.cls) */
+      if t[i] == 'only' then p['ONLY'] = 1
+      else if lex~find(t, i, 'conj') == .nil then self~passedOver(p, t, i, 1)
+      i = i + 1
+      iterate
+    end
+    c = lex~find(t, i, 'adv')
+    /* v0.73: "Half the acorns were green": the share, not the adverb */
+    if c \== .nil then if self~parseShare(t, i) \== .nil then c = .nil
+    /* "after the robbery" is a PP, not the adverb "after" */
+    if c \== .nil then if lex~find(t, i, 'prep') \== .nil then if self~parsePP(t, i) \== .nil then c = .nil
+    if c \== .nil then do
+      if c['E']['FEATS']~hasIndex('time') then roles['time'] = c['E']['CONCEPT']
+      else self~passedOver(p, t, i, c['LEN'])
+      i = i + c['LEN']
+      iterate
+    end
+    c = lex~find(t, i, 'det')
+    if c \== .nil then if c['E']['FEATS']['kind'] == 'every' then do
+      np = self~parseNP(t, i)
+      /* v0.75: "Each jar had four acorns": before the verb it is the
+         subject, not a time as "Every day, Kim ran" */
+      if np \== .nil then if np['KIND'] \== 'every' then np = .nil
+      /* "Every thing here is good": every thing is not when (v0.79) */
+      if np \== .nil then if lex~find(t, np['NEXT'], 'deixis') \== .nil then np = .nil
+      if np \== .nil then if lex~find(t, np['NEXT'], 'verb aux modal neg') \== .nil then np = .nil
+      if np \== .nil then do
+        roles['time'] = np
+        i = np['NEXT']
+        iterate
+      end
+    end
+    pp = self~parsePP(t, i)
+    if pp \== .nil then if wordpos(pp['ROLE'], 'time source after before') > 0 then do
+      if roles~hasIndex(pp['ROLE']) then roles['time2'] = pp
+      else roles[pp['ROLE']] = pp
+      i = pp['NEXT']
+      iterate
+    end
+    leave
+  end
+  /* there was / were (no) NP [PP] */
+  c = lex~find(t, i, 'expl')
+  if c \== .nil then do
+    v = lex~find(t, i + 1, 'verb')
+    if v \== .nil then if v['E']['FEATS']~hasIndex('cop') then do
+      j = i + 1 + v['LEN']
+      do while lex~find(t, j, 'intens') \== .nil
+        j = j + 1
+      end
+      /* v0.77: "there are 142 more boys than girls" */
+      if self~comparison(t, j, n, p, .false) then do
+        if p['ROLES']~hasIndex('compare') then do
+          p['EVENT'] = v['E']['CONCEPT']
+          p['FORM'] = v['E']['FEATS']['form']
+          p['EXIST'] = 1
+          return p
+        end
+        return .nil
+      end
+      np = self~parseNP(t, j)
+      if np == .nil then return .nil
+      p['EVENT'] = v['E']['CONCEPT']
+      p['FORM'] = v['E']['FEATS']['form']
+      p['EXIST'] = 1
+      if np['KIND'] == 'no' then p['POL'] = '-'
+      else do
+        /* "some baskets of peaches" (v0.76): the peaches are what is in
+           them, not where they are */
+        if np['NEXT'] < n then if t[np['NEXT']] == 'of' then if np~hasIndex('CORE') then if np['CORE'] \== .nil then do
+          ofn = self~parseNP(t, np['NEXT'] + 1)
+          if ofn \== .nil then do
+            np2 = .Directory~new
+            np2['KIND'] = 'poss'
+            np2['DET'] = 'bare'
+            np2['OWNER'] = ofn
+            np2['CORE'] = np['CORE']
+            np2['NEXT'] = ofn['NEXT']
+            if np~hasIndex('COUNT') then do
+              np2['COUNT'] = np['COUNT']
+              np2['COUNTC'] = np['COUNTC']
+            end
+            np = np2
+          end
+        end
+        np = self~objectList(t, np, n)  /* "roses and orchids" (v0.76) */
+      end
+      roles['holder'] = np
+      j = np['NEXT']
+      if j <= n then if t[j] == 'altogether' then do
+        p['TOTAL'] = 1
+        j = j + 1
+      end
+      pp = self~parsePP(t, j)
+      if pp \== .nil then do
+        roles['at'] = pp
+        j = pp['NEXT']
+      end
+      if j <= n then p['NOTE'] = 'unread words:' self~join(t, j, n)
+      return p
+    end
+  end
+  /* inside the log was a huge pile of nuts */
+  pp = self~parsePP(t, i)
+  if pp \== .nil then do
+    v = lex~find(t, pp['NEXT'], 'verb')
+    if v \== .nil then if v['E']['FEATS']~hasIndex('cop') then do
+      np = self~parseNP(t, pp['NEXT'] + v['LEN'])
+      if np \== .nil then do
+        p['EVENT'] = v['E']['CONCEPT']
+        p['FORM'] = v['E']['FEATS']['form']
+        roles['holder'] = np
+        roles['at'] = pp
+        if np['NEXT'] <= n then p['NOTE'] = 'unread words:' self~join(t, np['NEXT'], n)
+        return p
+      end
+    end
+  end
+  /* why ... */
+  c = lex~find(t, i, 'wh')
+  if c \== .nil then do
+    p['ACT'] = 'ask'
+    p['ASKS'] = c['E']['FEATS']['ask']
+    i = i + c['LEN']
+    a = lex~find(t, i, 'aux')
+    if a \== .nil then do
+      p['AUXT'] = a['E']['FEATS']['tense']
+      if a['E']['FEATS']['perfect'] == 'yes' then p['PERF'] = 1
+      i = i + a['LEN']
+    end
+  end
+  /* to + verb: a purpose fragment */
+  c = lex~find(t, i, 'inf')
+  if c \== .nil then do
+    v = lex~find(t, i + 1, 'verb')
+    if v \== .nil then do
+      p['FRAG'] = 'purpose'
+      return self~parseVerbPhrase(t, i + 1, n, p)
+    end
+  end
+  /* here + copula + NP */
+  c = lex~find(t, i, 'deixis')
+  if c \== .nil then do
+    v = lex~find(t, i + c['LEN'], 'verb')
+    if v \== .nil then if v['E']['FEATS']~hasIndex('cop') then do
+      np = self~parseNP(t, i + c['LEN'] + v['LEN'])
+      if np \== .nil then do
+        p['EVENT'] = v['E']['CONCEPT']
+        roles['holder'] = np
+        p['FORM'] = v['E']['FEATS']['form']     /* v0.79: "here is" is now */
+        d = .Directory~new
+        d['ROLE'] = 'at'
+        d['REL'] = ''
+        d['NP'] = self~parseNP(t, i)
+        roles['at'] = d
+        return p
+      end
+    end
+  end
+  /* subject, or none (an order) */
+  v = lex~find(t, i, 'verb')
+  if v \== .nil then if v['E']['FEATS']['form'] == 'ing' then v = .nil
+  if v \== .nil then if p['ACT'] == 'narrate' then do
+    np0 = self~parseNP(t, i)
+    if np0 \== .nil then if lex~find(t, np0['NEXT'], 'verb aux modal aspect neg') \== .nil then v = .nil
+  end
+  subj = .nil
+  if v == .nil then do
+    subj = self~parseNP(t, i)
+    if subj == .nil then return .nil
+    i = subj['NEXT']
+  end
+  else if p['ACT'] \== 'ask' then do
+    if p['ACT'] == 'narrate' then return .nil
+    p['ACT'] = 'order'
+    subj = self~parseNP(self~tokens('you'), 1)
+  end
+  /* aux / modal / aspect / not */
+  do forever
+    if i > n then leave
+    c = lex~find(t, i, 'aux modal aspect neg')
+    /* I also heard: an adverb between subject and verb */
+    if c == .nil then do
+      c = lex~find(t, i, 'adv')
+      if c == .nil then leave
+      if c['E']['FEATS']~hasIndex('dir') then leave
+      if lex~find(t, i + c['LEN'], 'verb aux neg') == .nil then leave
+      /* v0.77: "now weighed", "currently weighs": when, kept */
+      if \p~hasIndex('WHEN') then if self~whenAt(t, i) = 1 then do
+        p['WHEN'] = c['E']['CONCEPT']
+        p['WHENWORD'] = t[i]
+      end
+      else self~passedOver(p, t, i, c['LEN'])
+      i = i + c['LEN']
+      iterate
+    end
+    /* "do" is also a verb: an aux only if a verb or subject follows */
+    if c['E']['POS'] == 'aux' then do
+      if lex~find(t, i + c['LEN'], 'verb neg pron') == .nil then leave
+      /* "Kim did it": after the subject a pronoun is what was done (v0.78) */
+      if i > 1 then if wordpos(t[i], 'did do does') > 0 then if lex~find(t, i + c['LEN'], 'verb neg') == .nil then leave
+    end
+    select
+      when c['E']['POS'] == 'modal' then p['MODAL'] = c['E']['CONCEPT']
+      when c['E']['POS'] == 'aspect' then p['ASPECT'] = c['E']['CONCEPT']
+      when c['E']['POS'] == 'neg' then do
+        p['POL'] = '-'
+        /* "had never carried": not at any time (v0.36, rule NEVER) */
+        if t[i] == 'never' then p['NEVER'] = 1
+      end
+      when c['E']['FEATS']['perfect'] == 'yes' then p['HASPERF'] = 1
+      otherwise nop
+    end
+    i = i + c['LEN']
+  end
+  /* Pip and Barnaby ran: one group as subject. v0.60: and a list,
+     "Tom, Mara and Leo were friends": ", X" items, then "and Y", then
+     the verb; anything else leaves the subject as it was */
+  if subj \== .nil then if i <= n then if wordpos(t[i], ', and') > 0 then do
+    sgRefs = .array~of(subj)
+    sgJ = i
+    sgDone = .false
+    do forever
+      if sgJ > n then leave
+      if t[sgJ] == ',' then sgK = sgJ + 1
+      else sgK = sgJ
+      sgAnd = .false
+      if sgK <= n then if t[sgK] == 'and' then do
+        sgK = sgK + 1
+        sgAnd = .true
+      end
+      if sgK = sgJ | sgK > n then leave
+      sgNp = self~parseNP(t, sgK)
+      if sgNp == .nil then leave
+      sgRefs~append(sgNp)
+      sgJ = sgNp['NEXT']
+      if sgAnd then do
+        sgDone = .true
+        leave
+      end
+    end
+    sgV = sgJ
+    if sgDone then if sgJ < n then if t[sgJ] == 'each' then sgV = sgJ + 1
+    if sgDone then if lex~find(t, sgV, 'verb aux modal') \== .nil then do
+      g = .Directory~new
+      g['KIND'] = 'group'
+      g['REFS'] = sgRefs
+      g['NEXT'] = sgJ
+      subj = g
+      i = sgJ
+    end
+  end
+  /* why do YOU push: the subject comes after the aux */
+  if subj == .nil then do
+    subj = self~parseNP(t, i)
+    if subj == .nil then return .nil
+    i = subj['NEXT']
+  end
+  /* we all, they all */
+  if i <= n then do
+    c = lex~find(t, i, 'det')
+    if c \== .nil then if c['E']['FEATS']['kind'] == 'all' then if lex~find(t, i + c['LEN'], 'verb aux modal neg') \== .nil then i = i + c['LEN']
+  end
+  /* v0.75: "Tom and Pip each had five acorns" */
+  if i < n then if t[i] == 'each' then if lex~find(t, i + 1, 'verb aux modal') \== .nil then do
+    p['EACHWORD'] = 'agent holder'
+    i = i + 1
+  end
+  p['SUBJ'] = subj
+  return self~parseVerbPhrase(t, i, n, p)
+
+/* verb [particle] [object] [particle] [verb] [PP...] , or copula forms */
+::method parseVerbPhrase
+  expose lex cs
+  use arg t, i, n, p
+  roles = p['ROLES']
+  v = lex~find(t, i, 'verb')
+  if v == .nil then return .nil
+  subj = .nil
+  if p~hasIndex('SUBJ') then subj = p['SUBJ']
+  v = self~verbSense(t, i, v, subj)
+  p['EVENT'] = v['E']['CONCEPT']
+  p['FORM'] = v['E']['FEATS']['form']
+  do k = 1 to i - 1
+    if t[k] == 'did' then p['DID'] = 1
+  end
+  i = i + v['LEN']
+  if v['E']['FEATS']~hasIndex('cop') then return self~parseCopula(t, i, n, p, subj)
+  /* v0.62: a linking verb and an adjective that stands alone (not before
+     a noun): "Barnaby looked surprised", "Tom became angry". */
+  if i <= n then if self~inClass(v['E']['CONCEPT'], '*linking') then do
+    if self~pastDegree(t, i, n, .Directory~new~~put('', 'NOTE')) \= i then return self~parseCopula(t, i, n, p, subj)
+    la = lex~find(t, i, 'adj')
+    /* a word that can also be a particle or a preposition is the verb's
+       direction: "Mara looked back at the bank", not "looked like a back" */
+    if la \== .nil then if lex~find(t, i, 'part prep') \== .nil then la = .nil
+    if la \== .nil then do
+      laNext = i + la['LEN']
+      standsAlone = .true
+      if laNext <= n then if lex~find(t, laNext, 'noun') \== .nil then standsAlone = .false
+      if standsAlone then return self~parseCopula(t, i, n, p, subj)
+    end
+  end
+  if subj \== .nil then roles['agent'] = subj
+  ph = .nil
+  i = self~particle(t, i, n, p)
+  i = self~particle(t, i, n, p)
+  /* heard that S / told the police that S / told me S */
+  if self~complement(t, i, n, p, v['E']['FEATS']) then return p
+  /* v0.70: "has two more acorns than Pip", "has twice as many acorns as Pip" */
+  if self~comparison(t, i, n, p, .false) then return p
+  obj = .nil
+  if i <= n then if lex~find(t, i, 'prep') == .nil then obj = self~parseNP(t, i)
+  if obj == .nil then if i <= n then do
+    /* a word that is both preposition and particle with an NP after it is a PP */
+    obj = .nil
+  end
+  if obj \== .nil then do
+    roles['patient'] = obj
+    /* "Barnaby had no shrimp": did not have one (v0.30; was read as had).
+       "no brass key" cannot keep brass ("no" refers to a kind, not a
+       thing), so it is left unread rather than read as "no key" */
+    if obj['KIND'] == 'no' then do
+      p['POL'] = '-'
+      /* "had no brass key": with its attribute it names the brass key, so it
+         is read as "did not have the brass key" (v0.31). If the story has
+         none, "the" finds no referent and says so. */
+      if obj['CORE']~hasIndex('ATTRS') then if obj['CORE']['ATTRS'] \== '' then obj['KIND'] = 'def'
+    end
+    /* "took the key and the jar" (v0.55): the things after the verb as one group */
+    obj = self~objectList(t, obj, n)
+    roles['patient'] = obj
+    /* v0.61: "Tom ran three hours": after a movement verb, a span of time
+       is how long, not what was run. Only movement verbs: "spent three
+       hours" and "the trip took three hours" keep the span as the object. */
+    if obj~hasIndex('CORE') then if obj['KIND'] \== 'def' then if self~inClass(v['E']['CONCEPT'], '*move') then do
+      spC = obj['CORE']['CONCEPT']
+      isSpan = self~inClass(spC, '*span')
+      if isSpan then if obj['KIND'] == 'every' then do
+        /* v0.75: "Kim ran every day" is when, not how long */
+        roles~remove('patient')
+        roles['time'] = obj
+        isSpan = .false
+      end
+      if isSpan then do
+        sp = .Directory~new
+        sp['ROLE'] = 'duration'
+        sp['REL'] = lex~find(.Array~of('for'), 1, 'prep')['E']['CONCEPT']
+        sp['WORD'] = 'for'
+        sp['NP'] = obj
+        sp['NEXT'] = obj['NEXT']
+        roles~remove('patient')
+        roles['duration'] = sp
+      end
+    end
+    /* "Mara gave Liam the lantern" (v0.55): after a *ditrans verb, a name
+       and "the" noun are the name and a second object, unless the noun
+       says what the named one is ("gave Barnaby the crab a shrimp"). It
+       was read as "gave Liam", the lantern dropped without a note. */
+    if obj['KIND'] == 'name' then if obj~hasIndex('APPOSAT') then if self~inClass(v['E']['CONCEPT'], '*ditrans') then if \cs~isa(obj['APPOS'], lex~nameConcept) then do
+      obj~remove('APPOS')
+      obj['NEXT'] = obj['APPOSAT']
+      obj['TOKN'] = t[obj['NEXT'] - 1]
+    end
+    /* v0.73: "Pip gave her five acorns" gives five acorns to her; "gave her
+       five acorns to Mara" gives her acorns away */
+    if obj['KIND'] == 'poss' then if obj~hasIndex('COUNT') then if self~inClass(v['E']['CONCEPT'], '*ditrans') then do
+      herC = lex~find(t, i, 'pron')
+      toSeen = .false
+      do hk = obj['NEXT'] to n
+        if t[hk] == 'to' then toSeen = .true
+      end
+      if herC \== .nil then if \toSeen then do
+        obj = .Directory~new
+        obj['KIND'] = 'pron'
+        obj['FEATS'] = herC['E']['FEATS']
+        obj['LABEL'] = herC['E']['LABEL']
+        obj['NEXT'] = i + herC['LEN']
+        roles['patient'] = obj
+      end
+    end
+    i = obj['NEXT']
+    /* "Sal gave Barnaby a shrimp" (v0.37): a verb of the *ditrans class
+       with a second object, which starts with a determiner, gives that
+       object to the first */
+    /* v0.73: or with a number or a share: "gave Pip two acorns" */
+    dtStart = .false
+    if i <= n then if lex~find(t, i, 'det num') \== .nil then dtStart = .true
+    else dtStart = self~parseShare(t, i) \== .nil
+    if dtStart then if self~inClass(v['E']['CONCEPT'], '*ditrans') then do
+      dtNp = self~parseNP(t, i)
+      /* v0.75: "paid five dollars an hour": a rate, not a second object */
+      if dtNp \== .nil then if self~timeUnit(dtNp) then dtNp = .nil
+      if dtNp \== .nil then dtNp = self~objectList(t, dtNp, n)
+      if dtNp \== .nil then do
+        roles['recipient'] = obj
+        roles['patient'] = dtNp
+        i = dtNp['NEXT']
+      end
+    end
+    if self~complement(t, i, n, p, v['E']['FEATS']) then do
+      /* told the police that S: the object is who was told */
+      roles['recipient'] = roles['patient']
+      roles~remove('patient')
+      return p
+    end
+  end
+  i = self~particle(t, i, n, p)
+  /* looked left / looked right */
+  if i = n then do
+    c = lex~find(t, i, 'adv')
+    if c \== .nil then if c['E']['FEATS']~hasIndex('dir') then do
+      roles['dir'] = c['E']['CONCEPT']
+      i = i + 1
+    end
+  end
+  /* serial verb (come eat), or an event as object (watched Pip hide it) */
+  if i <= n then do
+    v2 = lex~find(t, i, 'verb')
+    /* "a behavior called caching": not that the behavior called (v0.77) */
+    if obj \== .nil then if wordpos(t[i], 'called named') > 0 then v2 = .nil
+    /* can prove I was at the supermarket: the rest is the inner copula's */
+    if v2 \== .nil then if obj \== .nil then if v2['E']['FEATS']~hasIndex('cop') then do
+      inner = self~newProp('content')
+      inner['EVENT'] = v2['E']['CONCEPT']
+      inner['FORM'] = v2['E']['FEATS']['form']
+      inner = self~parseCopula(t, i + v2['LEN'], n, inner, obj)
+      roles['content'] = inner
+      roles~remove('patient')
+      if inner['NOTE'] \== '' then p['NOTE'] = inner['NOTE']
+      return p
+    end
+    /* v0.60: a serial verb with no object is a movement verb and a base
+       verb ("come eat", "go see"); "took command of a large submarine"
+       is not "took, to command" */
+    if v2 \== .nil then if obj == .nil then do
+      serialOk = (v2['E']['FEATS']['form'] == 'base')
+      if serialOk then serialOk = self~inClass(v['E']['CONCEPT'], '*move')
+      if \serialOk then do
+        p['NOTE'] = 'unread words:' self~join(t, i, n)
+        return p
+      end
+    end
+    /* v0.76: "scored 21 points playing some games": the points do not play.
+       An -ing word after a number of things is what they do only when they
+       are seen doing it ("saw three birds singing") */
+    if v2 \== .nil then if obj \== .nil then if v2['E']['FEATS']['form'] == 'ing' then if obj~hasIndex('COUNT') then if datatype(obj['COUNT'], 'N') then if \self~inClass(v['E']['CONCEPT'], '*see') then do
+      p['NOTE'] = 'unread words:' self~join(t, i, n)
+      return p
+    end
+    if v2 \== .nil then do
+      inner = self~newProp('content')
+      inner['EVENT'] = v2['E']['CONCEPT']
+      inner['FORM'] = v2['E']['FEATS']['form']
+      if t[i]~right(3) == 'ing' then inner['FORM'] = 'ing'
+      i = i + v2['LEN']
+      if obj == .nil then roles['purpose'] = inner
+      else do
+        inner['ROLES']['agent'] = obj
+        o2 = self~parseNP(t, i)
+        if o2 \== .nil then do
+          inner['ROLES']['patient'] = o2
+          i = o2['NEXT']
+        end
+        roles['content'] = inner
+      end
+    end
+  end
+  /* adjective result: keep the yard clean (but "outside the bank" is a PP) */
+  if i <= n then if self~parsePP(t, i) == .nil then do
+    a = lex~find(t, i, 'adj')
+    if a \== .nil then do
+      roles['result'] = a['E']['CONCEPT']
+      i = i + a['LEN']
+    end
+  end
+  /* prepositional phrases */
+  do forever
+    if i > n then leave
+    /* a preposition with an object beats an adverb reading of the same word */
+    j = self~tailItem(t, i, n, p, 'to')
+    if j > i then do
+      i = j
+      iterate
+    end
+    c = lex~find(t, i, 'inf')
+    if c \== .nil then do
+      v3 = lex~find(t, i + 1, 'verb')
+      if roles~hasIndex('purpose') then v3 = .nil   /* a second one is not read over the first (v0.77) */
+      if v3 \== .nil then do
+        inner = self~newProp('content')
+        inner['EVENT'] = v3['E']['CONCEPT']
+        inner['INF'] = 1
+        i = i + 1 + v3['LEN']
+        o3 = self~parseNP(t, i)
+        if o3 \== .nil then o3 = self~objectList(t, o3, n)   /* v0.77 */
+        if o3 \== .nil then do
+          inner['ROLES']['patient'] = o3
+          i = o3['NEXT']
+        end
+        /* v0.79: "a chance to talk to Paul": to Paul goes with talk, the verb
+           beside it; it was said "a chance to Paul to talk" */
+        else if wordpos(t[i], 'to with about for at from') > 0 then do
+          if t[i] \== 'to' | lex~find(t, i + 1, 'verb') == .nil then do
+            ip = self~parsePP(t, i)
+            if ip \== .nil then do
+              inner['ROLES'][ip['ROLE']] = ip
+              i = ip['NEXT']
+            end
+          end
+        end
+        roles['purpose'] = inner
+        iterate
+      end
+    end
+    /* "to buy pens" after "to buy books" is not a place called buy (v0.77) */
+    if t[i] == 'to' then if roles~hasIndex('purpose') then if lex~find(t, i + 1, 'verb') \== .nil then leave
+    pp = self~parsePP(t, i)
+    if pp == .nil then leave
+    i = pp['NEXT']
+    ph = lex~phrasalFor(p['EVENT'], pp['WORD'])
+    if ph \== .nil then do
+      p['EVENT'] = ph['CONCEPT']
+      if ph['FEATS']['pp'] == 'patient' then do
+        roles['patient'] = pp['NP']
+        iterate
+      end
+    end
+    role = pp['ROLE']
+    if roles~hasIndex(role) then role = role||'2'
+    roles[role] = pp
+  end
+  if i <= n then do
+    p['NOTE'] = 'unread words:' self~join(t, i, n)
+  end
+  return p
+
+/* a reported clause after a verb of saying or hearing: "that" then a
+   whole clause, or (for a reporting verb) a clause with no "that". The
+   clause is a content prop, never a fact; who it is a claim by is decided
+   by whoever weighs it. True if the rest of the sentence was taken. */
+::method complement
+  expose lex
+  use arg t, i, n, p, vf
+  if i > n then return .false
+  /* v0.79: also what is thought, known, hoped or felt */
+  if \vf~hasIndex('report') then if vf['speech'] \== 'yes' then if \self~inClass(p['EVENT'], '*clausal') then return .false
+  j = i
+  if t[i] == 'that' then j = i + 1
+  /* v0.79: "I think he would be a good fit", with no "that": the clause
+     must start at the verb and be read to its last word */
+  else if p['ROLES']~hasIndex('patient') | p['ROLES']~hasIndex('recipient') then return .false
+  if j > n then return .false
+  /* "remembered what his mother had told him": what, not that (v0.79) */
+  if wordpos(t[j], 'what who whom whose which why how when where whether if to , and or but') > 0 then return .false
+  sub = t~section(j, n - j + 1)~~append('.')
+  inner = self~parseClause(sub, 'content')
+  if inner == .nil then return .false
+  if inner['NOTE'] \== '' then return .false
+  if inner['EVENT'] == '' then return .false
+  if inner~hasIndex('SUBJ') then if \inner['ROLES']~hasIndex('agent') then if \inner['ROLES']~hasIndex('holder') then inner['ROLES']['agent'] = inner['SUBJ']
+  /* v0.79: without "that", only a clause with its own subject and tense:
+     "saw the dog run" is not "saw that the dogs run" */
+  if j = i then do
+    if \self~inClass(p['EVENT'], '*clausal') then if \vf~hasIndex('adj') then return .false
+    if \inner['ROLES']~hasIndex('agent') then if \inner['ROLES']~hasIndex('holder') then return .false
+    if inner['MODAL'] == '' then if inner['FORM'] == 'base' | inner['FORM'] == .nil then if wordpos(t[j], 'i you we they') = 0 then return .false
+    if self~inClass(p['EVENT'], '*see') then return .false
+  end
+  /* "I am sure all three of us were together": not "that we were" */
+  if inner['ROLES']~items <= 1 then if inner['ROLES']~hasIndex('holder') then return .false
+  p['ROLES']['content'] = inner
+  /* v0.69: a clause with its own tense, said back as one ("that ...") */
+  inner['THATCL'] = 1
+  if vf~hasIndex('report') then p['REPORT'] = vf['report']
+  return .true
+
+/* a particle is a direction word not followed by an NP */
+::method particle
+  expose lex
+  use arg t, i, n, p
+  if i > n then return i
+  c = lex~find(t, i, 'part')
+  if c == .nil then return i
+  /* v0.68: "looked up and down", "ran back and forth": two directions
+     joined by "and" that end the clause */
+  if i + 2 = n then if t[i + 1] == 'and' then do
+    c2 = lex~find(t, i + 2, 'part')
+    if c2 \== .nil then if c['E']['CONCEPT'] \== '' then if c2['E']['CONCEPT'] \== '' then if \p['ROLES']~hasIndex('dir') then do
+      p['ROLES']['dir'] = c['E']['CONCEPT'] c2['E']['CONCEPT']
+      p['DIRAND'] = 1
+      return n + 1
+    end
+  end
+  word = c['E']['LABEL']
+  ph = lex~phrasalFor(p['EVENT'], word)
+  phParticle = .false
+  if ph \== .nil then if \ph['FEATS']~hasIndex('pp') then phParticle = .true
+  pr = lex~find(t, i, 'prep')
+  if pr \== .nil then if \phParticle then do
+    if self~parseNP(t, i + pr['LEN']) \== .nil then return i
+  end
+  if ph \== .nil then p['EVENT'] = ph['CONCEPT']
+  else if c['E']['CONCEPT'] \== '' then do
+    if p['ROLES']~hasIndex('dir') then p['ROLES']['dir'] = p['ROLES']['dir'] c['E']['CONCEPT']
+    else p['ROLES']['dir'] = c['E']['CONCEPT']
+  end
+  return i + c['LEN']
+
+/* v0.70: a comparison after the verb, to the end of the clause.
+     by a difference:  [N] more|fewer|less [NOUNS] than X
+                       [N] [UNIT] taller|lighter|... than X     (after be)
+     by a multiple:    twice | half | N times  as many|much [NOUNS] as X
+   Roles set: than (X: a thing, or a kind for a bare plural, "as boas");
+   counted (the kind counted or the unit, when said); compare "more" or
+   "fewer" with by N (N left out: by is not set); times F. p['CMPWORD']
+   is the word as read. Nothing here goes into the story world: the count
+   itself is not known. Returns .true when the clause is taken (it may be
+   taken as unread, with p['NOTE']); .false and nothing changed otherwise. */
+::method comparison
+  expose lex cs
+  use arg t, i, n, p, afterBe
+  if i > n then return .false
+  roles = p['ROLES']
+  k = i
+  by = ''
+  times = ''
+  nm = self~numAt(t, k)
+  /* by a multiple */
+  if t[k] == 'twice' then do
+    times = 2
+    k = k + 1
+  end
+  else if t[k] == 'half' then if k < n then if t[k + 1] == 'as' then do
+    times = 0.5
+    k = k + 1
+  end
+  if times == '' then if nm \== '' then if word(nm, 2) + k <= n then if t[k + word(nm, 2)] == 'times' then do
+    times = word(nm, 1)
+    k = k + word(nm, 2) + 1
+    /* "3 times more than": people mean x3 and x4 by it */
+    if k <= n then if wordpos(t[k], 'more fewer less') > 0 then do
+      p['NOTE'] = 'unread comparison: "times' t[k] 'than" is said for both N times and N + 1 times'
+      return .true
+    end
+  end
+  if times \== '' then do
+    if k + 1 > n then return .false
+    if t[k] \== 'as' then return .false
+    if wordpos(t[k + 1], 'many much') = 0 then return .false
+    k = k + 2
+    j = 0
+    do m = n to k by -1
+      if t[m] == 'as' then do
+        j = m
+        leave
+      end
+    end
+    if j = 0 | j = n then return .false
+    counted = self~kindOf(t, k, j - 1)
+    if counted == .nil then return .false
+    than = self~thanOf(t, j + 1, n)
+    if than == .nil then return .false
+    if counted \== '' then roles['counted'] = counted
+    roles['than'] = than
+    roles['times'] = times
+    p['CMPWORD'] = 'as'
+    return .true
+  end
+  /* by a difference */
+  if nm \== '' then do
+    by = word(nm, 1)
+    k = k + word(nm, 2)
+  end
+  j = 0
+  do m = k to n
+    if t[m] == 'than' then do
+      j = m
+      leave
+    end
+  end
+  if j = 0 | j = n | j = k then return .false
+  dir = ''
+  cw = ''
+  first = k
+  last = j - 1
+  if \afterBe then do
+    /* more|fewer|less, then the kind counted */
+    if wordpos(t[k], 'more fewer less') = 0 then return .false
+    cw = t[k]
+    dir = 'more'
+    if cw \== 'more' then dir = 'fewer'
+    first = k + 1
+  end
+  else do
+    /* the unit, then the comparative: "eight pounds lighter" */
+    cw = t[last]
+    if wordpos(cw, lex~cmpMore) > 0 then dir = 'more'
+    else if wordpos(cw, lex~cmpFewer) > 0 then dir = 'fewer'
+    else return .false
+    last = last - 1
+  end
+  counted = self~kindOf(t, first, last)
+  /* v0.78: "five more cups of flour than sugar": cups are the unit, and
+     flour is measured against sugar */
+  unit = ''
+  if counted == .nil then do m = first + 1 to last - 1
+    if t[m] \== 'of' then iterate
+    unit = self~kindOf(t, first, m - 1)
+    if unit == .nil then return .false
+    counted = self~kindOf(t, m + 1, last)
+    leave
+  end
+  if counted == .nil then return .false
+  than = self~thanOf(t, j + 1, n)
+  if unit \== '' then if self~kindOf(t, j + 1, n) \== .nil then than = self~kindOf(t, j + 1, n)
+  if than == .nil then return .false
+  if unit \== '' then roles['unit'] = unit
+  if counted \== '' then roles['counted'] = counted
+  roles['than'] = than
+  roles['compare'] = dir
+  if by \== '' then roles['by'] = by
+  p['CMPWORD'] = cw
+  return .true
+
+/* a number at token i: "value length", or '' */
+::method numAt
+  expose lex
+  use arg t, i
+  if i > t~items then return ''
+  if datatype(t[i], 'N') then return t[i] 1
+  c = lex~find(t, i, 'num')
+  if c == .nil then return ''
+  if \c['E']['FEATS']~hasIndex('val') then return ''
+  return c['E']['FEATS']['val'] c['LEN']
+ 
+/* the kind tokens a to b name: 'KINDS:cid', '' for no tokens, .nil when
+   they are not one known noun */
+::method kindOf
+  expose lex
+  use arg t, a, b
+  if b < a then return ''
+  c = lex~find(t, a, 'noun')
+  if c == .nil then return .nil
+  if a + c['LEN'] - 1 \= b then return .nil
+  return 'KINDS:'c['E']['CONCEPT']
+
+/* what is compared with: a kind for a bare plural noun ("as boas"),
+   otherwise a thing; .nil when tokens a to n are not one of them */
+::method thanOf
+  expose lex
+  use arg t, a, n
+  /* "than Tim does", "than Ed did", "than Tim has" (v0.74): the verb said
+     again in short adds nothing */
+  if n > a then if wordpos(t[n], 'does did do has have had is are was were') > 0 then do
+    short = self~thanOf(t, a, n - 1)
+    if short \== .nil then return short
+  end
+  c = lex~find(t, a, 'noun')
+  if c \== .nil then if a + c['LEN'] - 1 = n then if c['E']['FEATS']~hasIndex('num') then return 'KINDS:'c['E']['CONCEPT']
+  np = self~parseNP(t, a)
+  if np == .nil then return .nil
+  if np['NEXT'] <= n then return .nil
+  return np
+
+/* v0.77: be and an -ing verb: "was baking a cake", "were riding on the
+   bus". The clause is read as that verb's, marked PROG: under way, not
+   said to be finished, so no count and no place changes by it. The word
+   itself is kept (INGWORD) for saying it back. A word that says what
+   something is like stays an adjective when nothing follows it ("was
+   boring", "was missing": lex~ingStates). .nil, and
+   nothing changed, when the whole clause does not read that way. */
+::method progressive
+  expose lex
+  use arg t, i, n, p, subj
+  if i > n then return .nil
+  if t[i]~right(3) \== 'ing' then return .nil
+  if t[i]~length < 5 then return .nil
+  v = .nil
+  do c over lex~candidates(t, i)
+    if c['E']['POS'] == 'verb' then if v == .nil then if t[i] \== lex~label('V/'c['E']['CONCEPT']'/base') then v = c
+  end
+  ingWord = t[i]
+  /* "was going to eat" is not going anywhere: left unread */
+  if ingWord == 'going' then if i + 2 <= n then if t[i + 1] == 'to' then if lex~find(t, i + 2, 'verb') \== .nil then return .nil
+  /* the lexicon may hold "bark" and not "barking" */
+  if v == .nil then do
+    /* "were riding on the bus": riding is a noun too (v0.79) */
+    if lex~entries~hasIndex(ingWord) then if i = n | lex~find(t, i, 'noun') == .nil | lex~find(t, i, 'adj') \== .nil then return .nil
+    st = ingWord~left(ingWord~length - 3)
+    do cand over .Array~of(st, st'e', st~left(st~length - 1))
+      if cand~length < 2 then iterate
+      if cand~length < st~length then if st~right(1) \== cand~right(1) then iterate
+      if cand == st'e' then nop
+      do c over lex~candidates(.Array~of(cand), 1)
+        if c['E']['POS'] == 'verb' then if c['E']['FEATS']['form'] == 'base' then v = c
+      end
+      if v \== .nil then leave
+    end
+    if v == .nil then return .nil
+    t = t~section(1, t~items)
+    t[i] = cand
+  end
+  if i + v['LEN'] > n then if wordpos(ingWord, lex~ingStates) > 0 then return .nil
+  q = self~newProp(p['ACT'])
+  q['POL'] = p['POL']
+  if subj \== .nil then q['SUBJ'] = subj
+  q = self~parseVerbPhrase(t, i, n, q)
+  if q == .nil then return .nil
+  if q['NOTE'] \== '' then return .nil
+  if q['ROLES']~hasIndex('than') then return .nil
+  form = p['FORM']
+  p['ROLES']~remove('holder')      /* a time said first is kept */
+  do k over q['ROLES']~allIndexes
+    if p['ROLES']~hasIndex(k) then if \p['ROLES']~hasIndex(k||'2') then p['ROLES'][k||'2'] = p['ROLES'][k]
+  end
+  do k over q~allIndexes
+    if wordpos(k, 'ACT POL MODAL ASPECT NOTE ROLES') > 0 then iterate
+    if k == 'PASSED' then if p~hasIndex('PASSED') then do
+      p['PASSED']~appendAll(q['PASSED'])
+      iterate
+    end
+    p[k] = q[k]
+  end
+  do k over q['ROLES']~allIndexes
+    p['ROLES'][k] = q['ROLES'][k]
+  end
+  p['FORM'] = form
+  p['PROG'] = 1
+  p['INGWORD'] = ingWord
+  return p
+
+/* v0.68: the participle of a passive at token i, or .nil */
+::method passiveVerb
+  expose lex
+  use arg t, i, n
+  if i > n then return .nil
+  if lex~find(t, i, 'adj') \== .nil then return .nil
+  /* an -ing form is never a participle of a passive ("is lying"), whatever
+     the imported lexicon calls it */
+  if t[i]~right(3) == 'ing' then return .nil
+  do c over lex~candidates(t, i)
+    if c['E']['POS'] \== 'verb' then iterate
+    f = c['E']['FEATS']
+    if f~hasIndex('cop') then iterate
+    /* run, come, put: the participle is the base form */
+    if f['form'] \== 'past' then if wordpos(t[i], lex~ppOnly) = 0 then if wordpos(t[i], lex~ppBase) = 0 then iterate
+    return c
+  end
+  return .nil
+
+/* "looks much better", "are far closer", "is even later": where the word that
+   says how it is stands; 0, and p noted unread, when it is not known */
+::method pastDegree
+  expose lex
+  use arg t, i, n, p
+  if i >= n then return i
+  if wordpos(t[i], 'much far even still so') = 0 then return i
+  w = t[i + 1]
+  if wordpos(w, 'better worse more less') = 0 then if w~length < 5 | w~right(2) \== 'er' then return i
+  if lex~find(t, i + 1, 'adj') == .nil then do
+    if wordpos(w, 'more less') > 0 then return i
+    p['NOTE'] = 'unread copula:' self~join(t, i, n)
+    return 0
+  end
+  self~passedOver(p, t, i, 1)
+  return i + 1
+
+::method parseCopula
+  expose lex cs
+  use arg t, i, n, p, subj
+  roles = p['ROLES']
+  roles['holder'] = subj
+  do forever
+    c = lex~find(t, i, 'neg')
+    if c == .nil then leave
+    p['POL'] = '-'
+    i = i + c['LEN']
+  end
+  /* "was also killed", "is always sad" (v0.79): the word is kept as passed over */
+  do while i < n
+    if wordpos(t[i], 'even also always still already now currently usually often again therefore probably finally recently actually really never ever') = 0 then leave
+    if t[i] == 'never' then p['POL'] = '-'
+    self~passedOver(p, t, i, 1)
+    i = i + 1
+  end
+  /* v0.68: a passive, "was eaten by the dog", "were run", "was opened":
+     the subject is what it was done to. A past form that is not also an
+     adjective ("was scared", "was tired" stay states). "by" and a thing
+     that is not a place is who did it; with none, nobody is named. */
+  /* "are full of scratches", "is right in part" (v0.79): the word is what is
+     said, and it was passed over as if it only made the rest stronger */
+  if i < n then if wordpos(t[i], 'full right') > 0 then if lex~find(t, i + 1, 'prep') \== .nil | t[i + 1] == 'of' then do
+    p['NOTE'] = 'unread copula:' self~join(t, i, n)
+    return p
+  end
+  /* "much better", "far closer" (v0.79): the second word is what is said */
+  i2 = self~pastDegree(t, i, n, p)
+  if i2 = 0 then return p
+  i = i2
+  /* "I am sure that Tom is happy" (v0.79) */
+  if i < n then if wordpos(t[i], 'sure glad happy sad afraid sorry aware certain confident pleased excited surprised proud grateful thankful worried') > 0 then do
+    a = lex~find(t, i, 'adj')
+    if a \== .nil then if self~complement(t, i + 1, n, p, .Directory~new~~put('yes', 'speech')~~put('yes', 'adj')) then do
+      roles['attr'] = a['E']['CONCEPT']
+      return p
+    end
+  end
+  /* v0.70: "is eight pounds lighter than Jim" */
+  if self~comparison(t, i, n, p, .true) then return p
+  if self~measure(t, i, n, p) then return p
+  /* v0.77: "was baking a cake", "was running": the act, under way */
+  pg = self~progressive(t, i, n, p, subj)
+  if pg \== .nil then return pg
+  pv = self~passiveVerb(t, i, n)
+  if pv \== .nil then do
+    keepForm = p['FORM']
+    keepEvent = p['EVENT']
+    keepNote = p['NOTE']
+    keepKeys = ''
+    do k over roles~allIndexes
+      keepKeys = keepKeys k
+    end
+    roles~remove('holder')
+    p~remove('SUBJ')
+    t2 = t
+    n2 = n
+    doer = .nil
+    do k = i + pv['LEN'] to n - 1
+      if t[k] \== 'by' then iterate
+      bnp = self~parseNP(t, k + 1)
+      if bnp == .nil then leave
+      bc = self~refConcept(bnp)
+      if bc \== '' then if self~inClass(bc, '*place') then leave
+      doer = bnp
+      t2 = .Array~new
+      do m = 1 to t~items
+        if m < k | m >= bnp['NEXT'] then t2~append(t[m])
+      end
+      n2 = n - (bnp['NEXT'] - k)
+      leave
+    end
+    /* v0.69: an adverb that ends the clause is not the thing it was done
+       to: "was opened yesterday" (an active clause passes over it too) */
+    do while n2 > i + pv['LEN'] - 1
+      if lex~find(t2, n2, 'adv') == .nil then leave
+      if lex~find(t2, n2, 'part') \== .nil then leave
+      n2 = n2 - 1
+    end
+    q = self~parseVerbPhrase(t2, i, n2, p)
+    if q \== .nil then if p['NOTE'] == keepNote then do
+      /* v0.69: what the subject is. Told that S, it is who was told; after
+         a verb with two objects ("was given a book") it is who received;
+         with nothing else after the verb it is what it was done to.
+         "is called Sam" has an object and no such verb: not a passive. */
+      subjRole = ''
+      if \roles~hasIndex('patient') then do
+        subjRole = 'patient'
+        if roles~hasIndex('content') then subjRole = 'recipient'
+      end
+      else if \roles~hasIndex('recipient') then if self~inClass(pv['E']['CONCEPT'], '*ditrans') then subjRole = 'recipient'
+      if subjRole \== '' then do
+        p['FORM'] = keepForm
+        p['PASSIVE'] = 1
+        roles[subjRole] = subj
+        if doer \== .nil then roles['agent'] = doer
+        return p
+      end
+    end
+    /* not a passive after all: as it was before v0.68 */
+    do k over roles~allIndexes
+      if wordpos(k, keepKeys) = 0 then roles~remove(k)
+    end
+    roles['holder'] = subj
+    p['SUBJ'] = subj
+    p['EVENT'] = keepEvent
+    p['FORM'] = keepForm
+    p['NOTE'] = keepNote
+  end
+  /* was to watch the back yard */
+  c = lex~find(t, i, 'inf')
+  if c \== .nil then do
+    inner = self~newProp('content')
+    inner = self~parseVerbPhrase(t, i + 1, n, inner)
+    if inner \== .nil then roles['content'] = inner
+    return p
+  end
+  /* that is acorn number one */
+  np = self~parseNP(t, i)
+  /* it was Molly the mouse: who the thing just seen is */
+  if np \== .nil then if np['KIND'] == 'name' then do
+    roles['ident'] = np
+    if np['NEXT'] <= n then p['NOTE'] = 'unread words:' self~join(t, np['NEXT'], n)
+    return p
+  end
+  if np \== .nil then if np['KIND'] == 'ord' then if np['CORE'] \== .nil then do
+    roles['kind'] = np['CORE']['CONCEPT']
+    p['ORDC'] = np['ORDC']
+    p['ORDV'] = np['ORDV']
+    if np['NEXT'] <= n then p['NOTE'] = 'unread words:' self~join(t, np['NEXT'], n)
+    return p
+  end
+  /* "is three years old", "am 27 years old" (v0.55): a number and a noun
+     after "is" are a measure, not a kind. It was read as a kind and said
+     back as "is a years old"; it is left unread and says so. */
+  if np \== .nil then if np['KIND'] == 'indef' then if np~hasIndex('COUNT') then if np['COUNT'] \== '' then do
+    p['NOTE'] = 'unread copula:' self~join(t, i, n)
+    return p
+  end
+  /* was a big, floppy dog */
+  isKind = .false
+  if np \== .nil then if np['KIND'] == 'indef' then isKind = .true
+  /* "they are lovely sticks": a bare plural is a kind too */
+  if np \== .nil then if np['KIND'] == 'bare' then if np['CORE']['PLURAL'] then isKind = .true
+  /* v0.79: "a member of our family" says what kind, and of whom; "my best
+     friend", "the head of the firm" say who it is */
+  if np \== .nil then if np['KIND'] == 'poss' then do
+    if np['DET'] == 'indef' then if np['CORE']~hasIndex('NEXT') then if t[np['CORE']['NEXT']] == 'of' then isKind = .true
+    if isKind then np = np['CORE']~~put(np['CORE'], 'CORE')
+  end
+  if \isKind then if np \== .nil then if wordpos(np['KIND'], 'poss def') > 0 then if np['CORE'] \== .nil then do
+    if lex~find(t, i, 'adj') == .nil | lex~find(t, i, 'det poss') \== .nil then do
+      roles['ident'] = np
+      i = self~kindTails(t, np['NEXT'], n, p)
+      if i <= n then p['NOTE'] = 'unread words:' self~join(t, i, n)
+      return p
+    end
+  end
+  if isKind then do
+    roles['kind'] = np['CORE']['CONCEPT']
+    roles['attr'] = np['CORE']['ATTRS']
+    /* v0.79: "a member of our family", "a city in Spain" */
+    i = self~kindTails(t, np['NEXT'], n, p)
+    if i <= n then p['NOTE'] = 'unread words:' self~join(t, i, n)
+    return p
+  end
+  /* was not scared of Barnaby / is fun */
+  /* v0.63: "was very happy": a degree before the adjective is kept as the
+     role degree, said back; an intensifier with no concept (so, about,
+     only) is not a degree */
+  dg = ''
+  de = lex~find(t, i, 'intens')
+  if de \== .nil then if de['E']['CONCEPT'] \== '-' then if lex~find(t, i + de['LEN'], 'adj') \== .nil then do
+    dg = de['E']['CONCEPT']
+    i = i + de['LEN']
+  end
+  a = lex~find(t, i, 'adj')
+  if a \== .nil then do
+    if dg \== '' then roles['degree'] = dg
+    roles['attr'] = a['E']['CONCEPT']
+    i = i + a['LEN']
+    do forever
+      j = i
+      do while j <= n
+        if wordpos(t[j], ', and') = 0 then leave
+        j = j + 1
+      end
+      if j = i then leave
+      a2 = lex~find(t, j, 'adj')
+      if a2 == .nil then leave
+      roles['attr'] = roles['attr'] a2['E']['CONCEPT']
+      i = j + a2['LEN']
+    end
+    i = self~tails(t, i, n, p)
+    /* every word must be accounted for, or the sentence is unread */
+    if i <= n then p['NOTE'] = 'unread words:' self~join(t, i, n)
+    return p
+  end
+  /* was mud: a mass noun as the substance, in copula position only.
+     This is not an adjective entry for the noun, so "on the mud" still
+     reads as a noun everywhere else. */
+  mn = lex~find(t, i, 'noun')
+  if mn \== .nil then if mn['E']['FEATS']~hasIndex('mass') then do
+    roles['attr'] = mn['E']['CONCEPT']
+    i = i + mn['LEN']
+    pp = self~parsePP(t, i)
+    if pp \== .nil then do
+      roles[pp['ROLE']] = pp
+      i = pp['NEXT']
+    end
+    /* every word must be accounted for, or the sentence is unread */
+    if i <= n then p['NOTE'] = 'unread words:' self~join(t, i, n)
+    return p
+  end
+  /* is called Sam: a passive naming. The name is the ident, exactly as
+     "it was Molly the mouse" -- the holder is the thing named. */
+  if t[i] == 'called' then do
+    v = lex~find(t, i, 'verb')
+    if v \== .nil then do
+      nm = self~parseNP(t, i + v['LEN'])
+      if nm \== .nil then if nm['KIND'] == 'name' then do
+        roles['ident'] = nm
+        i = nm['NEXT']
+        if i <= n then p['NOTE'] = 'unread words:' self~join(t, i, n)
+        return p
+      end
+    end
+  end
+  /* "the dog is here" (v0.79) */
+  c = lex~find(t, i, 'deixis')
+  if c \== .nil then if i + c['LEN'] > n then do
+    d = .Directory~new
+    d['ROLE'] = 'at'
+    d['REL'] = ''
+    d['NP'] = self~parseNP(t, i)
+    roles['at'] = d
+    return p
+  end
+  /* am in my tree / was with me at the bank / was there */
+  i0 = i
+  do forever
+    if i > n then leave
+    j = self~tailItem(t, i, n, p, 'at')
+    if j > i then do
+      i = j
+      iterate
+    end
+    pp = self~parsePP(t, i)
+    if pp == .nil then leave
+    role = pp['ROLE']
+    if roles~hasIndex(role) then role = role||'2'
+    roles[role] = pp
+    i = pp['NEXT']
+  end
+  if i > i0 then do
+    if i <= n then p['NOTE'] = 'unread words:' self~join(t, i, n)
+    return p
+  end
+  /* "the README was updated yesterday": a past form after the copula is
+     the passive, the act done to the subject (no adjective of that word).
+     Orders and messages only: a story's passive stays unread until the
+     realiser can say one. "is lying" is not a passive (WordNet's import
+     marks -ing forms past). */
+  pv = .nil
+  if p['ACT'] == 'order' then if t[i]~right(3) \== 'ing' then pv = lex~find(t, i, 'verb')
+  if pv \== .nil then if pv['E']['FEATS']~hasIndex('form') then if pv['E']['FEATS']['form'] == 'past' then do
+    p['EVENT'] = pv['E']['CONCEPT']
+    roles~remove('holder')
+    roles['patient'] = subj
+    i = pv['LEN'] + i
+    do forever
+      if i > n then leave
+      j = self~tailItem(t, i, n, p, 'at')
+      if j > i then do
+        i = j
+        iterate
+      end
+      pp = self~parsePP(t, i)
+      if pp == .nil then leave
+      role = pp['ROLE']
+      if roles~hasIndex(role) then role = role||'2'
+      roles[role] = pp
+      i = pp['NEXT']
+    end
+    if i <= n then p['NOTE'] = 'unread words:' self~join(t, i, n)
+    return p
+  end
+  p['NOTE'] = 'unread copula:' self~join(t, i, n)
+  return p
+
+/* one item after the verb that is not a PP: an adverb ("alone", "together"
+   mark who was in company), "there" (the place last named), or a time NP
+   ("that afternoon"). Returns the next index, or i if nothing was taken. */
+::method tailItem
+  expose lex cs
+  use arg t, i, n, p, placeRole
+  roles = p['ROLES']
+  c = lex~find(t, i, 'locpron')
+  if c \== .nil then do
+    d = .Directory~new
+    d['ROLE'] = placeRole
+    d['REL'] = c['E']['CONCEPT']
+    d['WORD'] = c['E']['LABEL']
+    there = .Directory~new
+    there['KIND'] = 'there'
+    /* v0.66: "everywhere" is at every thing, as "on every system" is at
+       every system (claims.cls compares the two) */
+    if c['E']['FEATS']~hasIndex('every') then do
+      there['KIND'] = 'every'
+      evCore = .Directory~new
+      evCore['CONCEPT'] = c['E']['FEATS']['every']
+      there['CORE'] = evCore
+      /* where it happened, unless it was a movement: "the tests passed
+         everywhere" is at, as "on macOS" is; "ran everywhere" stays to */
+      if p['EVENT'] \== '' then if \self~inClass(p['EVENT'], '*move') then do
+        placeRole = 'at'
+        d['ROLE'] = 'at'
+      end
+    end
+    there['NEXT'] = i + c['LEN']
+    d['NP'] = there
+    d['NEXT'] = i + c['LEN']
+    if roles~hasIndex(placeRole) then roles[placeRole||'2'] = d
+    else roles[placeRole] = d
+    return i + c['LEN']
+  end
+  c = lex~find(t, i, 'adv')
+  if c \== .nil then if self~parsePP(t, i) == .nil then do
+    if c['E']['FEATS']~hasIndex('company') then p['COMPANY'] = c['E']['FEATS']['company']
+    else self~passedOver(p, t, i, c['LEN'])
+    return i + c['LEN']
+  end
+  /* v0.75: "per hour", "per pound"; "two acorns a day", "$12 an hour" after
+     a number of things; "every day" and "each hour" are when */
+  if t[i] == 'per' then if \roles~hasIndex('per') then do
+    c = lex~find(t, i + 1, 'noun')
+    if c \== .nil then if \c['E']['FEATS']~hasIndex('num') then do
+      roles['per'] = 'KINDS:'c['E']['CONCEPT']
+      return i + 1 + c['LEN']
+    end
+  end
+  if lex~find(t, i, 'det') \== .nil then do
+    np = self~parseNP(t, i)
+    if np \== .nil then if self~timeUnit(np) then do
+      if np['KIND'] == 'every' then do
+        if roles~hasIndex('time') then roles['time2'] = np
+        else roles['time'] = np
+        return np['NEXT']
+      end
+      if wordpos(t[i], 'a an') > 0 then if \roles~hasIndex('per') then if roles~hasIndex('patient') then do
+        pt = roles['patient']
+        cnt = ''
+        if pt~isA(.Directory) then if pt~hasIndex('COUNT') then cnt = pt['COUNT']
+        if cnt == .nil then cnt = ''
+        if cnt \== '' then if np['CORE']['ATTRS'] == '' then do
+          roles['per'] = 'KINDS:'np['CORE']['CONCEPT']
+          return np['NEXT']
+        end
+      end
+    end
+    if np \== .nil then if np['KIND'] \== 'clock' then if cs~isa(self~refConcept(np), lex~clockConcept) then do
+      if roles~hasIndex('time') then roles['time2'] = np
+      else roles['time'] = np
+      return np['NEXT']
+    end
+  end
+  return i
+
+::method join
+  use arg t, a, b
+  s = ''
+  do k = a to b
+    s = s self~lex~bare(t[k])
+  end
+  return s~strip
+
+/* ------------------------------------------------------------------ */
+/* narration and speech                                               */
+/* ------------------------------------------------------------------ */
+/* "slipped and rolled under a flowerpot" (v0.57): when the parse stopped
+   at "and" and a verb with the tense of the clause's verb follows, the two
+   token arrays to read: the clause up to "and", and the clause's subject
+   with the words after "and". .nil otherwise. */
+::method verbAnd
+  expose lex
+  use arg toks, p
+  parse value p['NOTE'] with kind ':' tail
+  if kind~strip \== 'unread words' then return .nil
+  tail = tail~strip
+  if tail~word(1) \== 'and' then return .nil
+  n = toks~items
+  do while n > 0
+    if wordpos(toks[n], '. ! ? ,') = 0 then leave
+    n = n - 1
+  end
+  k = n - tail~words + 1
+  if k < 3 | k >= n then return .nil
+  if toks[k] \== 'and' then return .nil
+  if p['FORM'] == .nil then return .nil
+  ok = .false
+  do c over lex~candidates(toks, k + 1)
+    if c['E']['POS'] \== 'verb' then iterate
+    if c['E']['FEATS']['form'] == p['FORM'] then ok = .true
+  end
+  if \ok then return .nil
+  subj = self~parseNP(toks, 1)
+  if subj == .nil then return .nil
+  e = subj['NEXT']
+  if e < 2 | e >= k then return .nil
+  a = toks~section(1, k - 1)~~append('.')
+  b = self~sameAgain(toks~section(1, e - 1))
+  do m = k + 1 to toks~items
+    b~append(toks[m])
+  end
+  return .array~of(a, b)
+
+/* "glowed faintly, waiting" (v0.57): the index of the comma when the parse
+   stopped there and an -ing verb follows it (after at most one adverb,
+   "already thinking"); 0 otherwise */
+::method freeAdjunct
+  expose lex
+  use arg toks, note
+  parse var note kind ':' tail
+  if kind~strip \== 'unread words' then return 0
+  tail = tail~strip
+  if tail~word(1) \== ',' then return 0
+  n = toks~items
+  do while n > 0
+    if wordpos(toks[n], '. ! ?') = 0 then leave
+    n = n - 1
+  end
+  c = n - tail~words + 1
+  if c < 3 | toks[c] \== ',' then return 0
+  j = c + 1
+  if j < n then if lex~find(toks, j, 'adv') \== .nil then if lex~find(toks, j, 'verb') == .nil then j = j + 1
+  if j > n then return 0
+  do cand over lex~candidates(toks, j)
+    if cand['E']['POS'] == 'verb' then if cand['E']['FEATS']['form'] == 'ing' then return c
+  end
+  return 0
+
+/* v0.60: verb forms that are only participles are Lexicon~ppOnly. A
+   clause whose first verb is one of these, with no auxiliary before it,
+   is not read as a finite clause: "The work done." was read as "The work
+   made." */
+::constant PP_AUX "had has have having was were is are am be been being get got gets getting"
+
+/* the index of a participle-only first verb with no auxiliary before it
+   (v0.60), or 0 */
+::method bareParticiple
+  expose lex
+  use arg toks
+  do k = 1 to toks~items
+    if k > 1 then if wordpos(toks[k - 1], 'the a an') > 0 then iterate
+    if lex~find(toks, k, 'verb aux modal') == .nil then iterate
+    if wordpos(toks[k], lex~ppOnly) = 0 then return 0
+    do j = 1 to k - 1
+      if wordpos(toks[j], self~PP_AUX) > 0 then return 0
+      if lex~find(toks, j, 'modal') \== .nil then return 0
+    end
+    return k
+  end
+  return 0
+
+/* does a token array open as a clause does (v0.60): a determiner, a
+   pronoun or a name first, and no relative, subordinate or joining word */
+::method opensClause
+  expose lex
+  use arg b
+  if b~items < 3 then return .false
+  if wordpos(b[1], 'where which who whom whose that when whenever while whereas because if unless although though as since until after before and but or nor so then yet') > 0 then return .false
+  if lex~find(b, 1, 'det pron') \== .nil then return .true
+  if self~isName(b[1]) then return .true
+  return .false
+
+/* a sentence that did not read, split at a comma (v0.60). Answers .nil,
+   or a directory: MODE 'splice' when both sides read whole as clauses
+   ("Mara slept, Tom ran": two sentences), or MODE 'front' when only the
+   side after the comma reads ("In 1943, the war was long", "The work
+   done, Mara slept", "When Tom ran, Mara slept"): that side is read and
+   the front is kept as unread with its reason. A front that opens with
+   a subordinator is never read as a clause of its own. A and B are the
+   two token arrays, each ending in '.'. The trial parses leave no trace:
+   subject, patient and mentions are put back. */
+::method commaSplit
+  expose lex lastSubj
+  use arg toks
+  n = toks~items
+  do while n > 0
+    if wordpos(toks[n], '. ! ?') = 0 then leave
+    n = n - 1
+  end
+  out = .nil
+  keepSubj = lastSubj
+  keepPat = self~lastPatient
+  keepM = self~mentions~items
+  subord = wordpos(toks[1], 'when whenever if unless because after before since until while although though as once') > 0
+  front = 0
+  do c = 2 to n - 2
+    if toks[c] \== ',' then iterate
+    if c + 1 <= n then if toks[c + 1] == 'and' then iterate
+    a = toks~section(1, c - 1)~~append('.')
+    b = toks~section(c + 1, n - c)~~append('.')
+    /* the part after the comma must open like a clause's subject: a
+       determiner, a pronoun or a name; never a relative or subordinate
+       word ("..., where the tiles glowed") or a word inside a list of
+       adjectives ("they were enormous, gleaming engines") */
+    if \self~opensClause(b) then iterate
+    /* a whole clause before the comma: read it, and the rest as its own
+       sentence (which may split again, or be unread with its reason) */
+    okA = .false
+    if \subord then if self~bareParticiple(a) = 0 then do
+      pa = self~parseClause(a, 'narrate')
+      if pa \== .nil then okA = (pa['NOTE'] == '')
+      lastSubj = keepSubj; self~lastPatient = keepPat; self~dropMentions(keepM)
+    end
+    if okA then do
+      out = .Directory~new
+      out['A'] = a; out['B'] = b; out['C'] = c; out['MODE'] = 'splice'
+      return out
+    end
+    /* otherwise remember the first comma after which a whole clause reads */
+    if front = 0 then if self~bareParticiple(b) = 0 then do
+      pb = self~parseClause(b, 'narrate')
+      if pb \== .nil then if pb['NOTE'] == '' then front = c
+      lastSubj = keepSubj; self~lastPatient = keepPat; self~dropMentions(keepM)
+    end
+  end
+  if front = 0 then return .nil
+  out = .Directory~new
+  out['A'] = toks~section(1, front - 1)~~append('.')
+  out['B'] = toks~section(front + 1, n - front)~~append('.')
+  out['C'] = front
+  out['MODE'] = 'front'
+  return out
+
+/* where a sentence that stopped at "and" starts a second clause (v0.55):
+   the index of that "and" in toks when the words after it are a noun
+   phrase and then a verb; 0 otherwise. note is the parse's note: "unread
+   words: and ..." or "unread words: , and ...". */
+::method clauseAnd
+  expose lex
+  use arg toks, note
+  parse var note kind ':' tail
+  if kind~strip \== 'unread words' then return 0
+  tail = tail~strip
+  if tail~word(1) == ',' then tail = tail~subWord(2)
+  if tail~word(1) \== 'and' then return 0
+  n = toks~items
+  do while n > 0
+    if wordpos(toks[n], '. ! ? ,') = 0 then leave
+    n = n - 1
+  end
+  k = n - tail~words + 1
+  if k < 3 | k >= n then return 0
+  if toks[k] \== 'and' then return 0
+  np = self~parseNP(toks, k + 1)
+  if np == .nil then return 0
+  if np['NEXT'] > n then return 0
+  if lex~find(toks, np['NEXT'], 'verb') == .nil then return 0
+  return k
+
+/* v0.60: narrate a sentence that did not read, split at a comma; 0 when
+   commaSplit finds no split */
+::method noPast
+  expose lex
+  use arg toks
+  do k = 1 to toks~items
+    if wordpos(toks[k], 'did had was were') > 0 then return .false
+    do c over lex~candidates(toks, k)
+      if c['E']['POS'] == 'verb' then if c['E']['FEATS']['form'] == 'past' then return .false
+    end
+  end
+  return .true
+
+::method narrateSplit
+  expose unread
+  use arg toks
+  /* v0.78: "If the wall falls, Ed ran" with an unread first half does not say
+     that Ed ran; until v0.77 the second half was told as a fact */
+  if toks~items > 0 then if wordpos(toks[1], 'if unless until whenever') > 0 then return 0
+  /* nor "When it rains, Kim sleeps" that Kim is asleep (v0.79) */
+  if toks~items > 0 then if wordpos(toks[1], 'when before once') > 0 then if self~noPast(toks) then return 0
+  sp = self~commaSplit(toks)
+  if sp == .nil then return 0
+  if sp['MODE'] == 'splice' then do
+    self~narrate(sp['A'])
+    return self~narrate(sp['B'])
+  end
+  r = self~narrate(sp['B'])
+  unread~append(self~join(toks, 1, toks~items) '  [unread front:' self~join(toks, 1, sp['C'] - 1)'; the clause after the comma is read]')
+  return r
+
+/* v0.77: a subject said once for two clauses, in the second: "A crab took a
+   key and ran" is one crab. The words were copied, so a second crab ran. */
+::method sameAgain
+  use arg s
+  if s~items = 0 then return s
+  if wordpos(s[1], 'a an some') > 0 then s[1] = 'the'
+  else if s~items > 1 then if self~numAt(s, 1) \== '' then do
+    s2 = .Array~of('the')
+    do w over s
+      s2~append(w)
+    end
+    return s2
+  end
+  return s
+
+/* v0.77: does a sentence read whole? Leaves no trace. */
+::method readsWhole
+  expose lastSubj
+  use arg toks
+  keepSubj = lastSubj
+  keepPat = self~lastPatient
+  keepM = self~mentions~items
+  ok = .false
+  if self~bareParticiple(toks) = 0 then do
+    q = self~parseClause(toks, 'narrate')
+    if q \== .nil then ok = (q['NOTE'] == '')
+  end
+  lastSubj = keepSubj
+  self~lastPatient = keepPat
+  self~dropMentions(keepM)
+  return ok
+
+/* v0.77: a sentence that did not read, as several that do: an array of
+   token arrays, or .nil. Every part must read whole; otherwise the sentence
+   stays unread as it was.
+     two clauses       He found six marbles while he lost five marbles.
+     one subject       Fred washed cars and now has 115 dollars.
+     a list, each item with its own time, place or purpose
+                       Jack got 4 letters in the morning, 5 in ... */
+::method joinParts
+  expose lex lastSubj
+  use arg toks, depth
+  if depth > 4 then return .nil
+  n = toks~items
+  do while n > 0
+    if wordpos(toks[n], '. ! ? ,') = 0 then leave
+    n = n - 1
+  end
+  if n < 5 | n > 60 then return .nil
+  if wordpos(toks[1], 'if when because although though unless until since') > 0 then return .nil
+  subj = self~parseNP(toks, 1)
+  do k = 3 to n - 1
+    if wordpos(toks[k], 'that which who whom whose until when whenever because if unless whereas although though') > 0 then leave
+    if wordpos(toks[k], 'and while') = 0 then iterate
+    e = k - 1
+    if toks[e] == ',' then e = e - 1
+    a = toks~section(1, e)~~append('.')
+    b = toks~section(k + 1, n - k)~~append('.')
+    opens = self~opensClause(b)
+    if \opens then opens = lex~find(b, 1, 'expl num') \== .nil | b[1] == 'some'
+    if \opens then if toks[k] == 'and' then if subj \== .nil then if subj['NEXT'] <= e then do
+      /* the subject once, a verb after "and", with "now" or "then" before it */
+      h = 1
+      do while h < b~items
+        if wordpos(b[h], 'now then also later') = 0 then leave
+        h = h + 1
+      end
+      fin = .false
+      do c over lex~candidates(b, h)
+        if c['E']['POS'] == 'verb' then if wordpos(c['E']['FEATS']['form'], 'past pres3 pres') > 0 then fin = .true
+      end
+      if h = 1 then if lex~find(b, h, 'det prep') \== .nil then fin = .false
+      /* with no such word the tense must be the first verb's: "was placing
+         her pencils and crayons": crayons is no verb there */
+      if h = 1 then if fin then if \(h + 1 < b~items & b[h + 1] == 'now') then do
+        t1 = ''
+        do m = subj['NEXT'] to e
+          do c over lex~candidates(toks, m)
+            if c['E']['POS'] == 'verb' then t1 = t1 c['E']['FEATS']['form']
+          end
+          /* "you read 4 books and watched ...": read is its own past (v0.78) */
+          if wordpos(toks[m], 'read put cut hit set let cost hurt shut spread split bet quit') > 0 then t1 = t1 'past'
+          if t1 \== '' then leave
+        end
+        fin = .false
+        do c over lex~candidates(b, h)
+          if c['E']['POS'] == 'verb' then if wordpos(c['E']['FEATS']['form'], t1) > 0 then if wordpos(c['E']['FEATS']['form'], 'past pres3 pres') > 0 then fin = .true
+        end
+      end
+      /* "was baking a cake and eating an apple": the "was" again too */
+      be = ''
+      if \fin then if b[h]~right(3) == 'ing' then if wordpos(toks[subj['NEXT']], 'is was are were am') > 0 then do
+        be = toks[subj['NEXT']]
+        fin = .true
+      end
+      if fin then do
+        b2 = self~sameAgain(toks~section(1, subj['NEXT'] - 1))
+        if be \== '' then b2~append(be)
+        do m = 1 to b~items      /* with its "now" or "then" */
+          b2~append(b[m])
+        end
+        b = b2
+        opens = .true
+      end
+    end
+    if \opens then iterate
+    /* "4 water bottles and 87 soda bottles a day": 87 soda do not bottle */
+    if self~numAt(b, 1) \== '' then if word(self~numAt(b, 1), 1) \= 1 then do
+      kS = lastSubj; kP = self~lastPatient; kM = self~mentions~items
+      q = self~parseClause(b, 'narrate')
+      lastSubj = kS; self~lastPatient = kP; self~dropMentions(kM)
+      if q \== .nil then if q['FORM'] == 'pres3' then iterate
+    end
+    pa = self~joinTry(a, depth)
+    if pa == .nil then iterate
+    /* "Last week Fred had 47 dollars and Jason had 99": when, for both */
+    fw = self~whenAt(toks, 1)
+    if fw > 0 then if toks[1] \== 'now' then do
+      hasOwn = .false
+      do m = 1 to b~items
+        if self~whenAt(b, m) > 0 then hasOwn = .true
+      end
+      if \hasOwn then do
+        b2 = toks~section(1, fw)
+        b2~appendAll(b)
+        b = b2
+      end
+    end
+    pb = self~joinTry(b, depth)
+    if pb == .nil then iterate
+    return pa~~appendAll(pb)
+  end
+  return self~joinList(toks, n, depth)
+
+::method joinTry
+  use arg toks, depth
+  if self~readsWhole(toks) then return .Array~of(toks)
+  return self~joinParts(toks, depth + 1)
+
+/* a list whose items each say more than what: "8 kids on Monday and 11 kids
+   on Tuesday", "$16 to buy books and $8 to buy pens", "9 shirts yesterday
+   and 8 shirts today", "8 fewer peaches and 10 more apples than Steven" */
+::method joinList
+  expose lex
+  use arg toks, n, depth
+  q = 0
+  do k = 2 to n
+    if self~numAt(toks, k) \== '' then do
+      q = k
+      leave
+    end
+    if wordpos(toks[k], ', and that which who if') > 0 then return .nil
+  end
+  if q = 0 then return .nil
+  segs = .Array~new
+  cur = .Array~new
+  k = q
+  do while k <= n
+    if toks[k] == ',' | toks[k] == 'and' then do
+      if toks[k] == ',' then if k < n then if toks[k + 1] == 'and' then k = k + 1
+      if cur~items = 0 then return .nil
+      segs~append(cur)
+      cur = .Array~new
+    end
+    else cur~append(toks[k])
+    k = k + 1
+  end
+  if cur~items = 0 then return .nil
+  segs~append(cur)
+  if segs~items < 2 then return .nil
+  /* the words of a comparison shared by all */
+  last = segs[segs~items]
+  th = 0
+  do m = 3 to last~items - 1
+    if last[m] == 'than' then th = m
+  end
+  heads = .Array~new
+  do s over segs
+    nm = self~numAt(s, 1)
+    if nm == '' then return .nil
+    if th > 0 then do
+      w = word(nm, 2) + 1
+      if w > s~items then return .nil
+      if wordpos(s[w], 'more fewer less') = 0 then return .nil
+      heads~append('than')
+      iterate
+    end
+    np = self~parseNP(s, 1)
+    if np == .nil then return .nil
+    if np['NEXT'] > s~items then return .nil
+    h = s[np['NEXT']]
+    if self~whenAt(s, np['NEXT']) > 0 then h = 'when'
+    else if lex~find(s, np['NEXT'], 'prep inf') == .nil then return .nil
+    if h == 'of' then return .nil
+    heads~append(h)
+  end
+  do h over heads
+    if h \== heads[1] then return .nil
+  end
+  out = .Array~new
+  do si = 1 to segs~items
+    s = segs[si]
+    pt = toks~section(1, q - 1)
+    if si > 1 then pt = self~sameAgain(pt)
+    pt~appendAll(s)
+    if th > 0 then if si < segs~items then if \s~hasItem('than') then pt~appendAll(last~section(th))
+    pt~append('.')
+    if \self~readsWhole(pt) then return .nil
+    out~append(pt)
+  end
+  return out
+
+::attribute joinedLast
+/* the parts narrated one after the other; .false when there are none */
+::method narrateJoined
+  use arg toks
+  parts = self~joinParts(toks, 0)
+  if parts == .nil then return .false
+  if parts~items < 2 then return .false
+  self~joinedLast = .nil
+  do pt over parts
+    self~joinedLast = self~narrate(pt)
+  end
+  return .true
+
+/* v0.78: "If Kim ate two acorns, she had three left", "Kim will run if Ed
+   sleeps". The premise is supposed, as "If X." on its own is. What follows
+   holds only given the premise: GIVEN names it. Neither is told, so neither
+   changes the world or a count. Read only when both sides read whole;
+   "asked if", "knew if" are not conditions. .false when it is not one. */
+::method narrateIf
+  expose unread
+  use arg toks
+  n = toks~items
+  do while n > 0
+    if wordpos(toks[n], '. ! ? ,') = 0 then leave
+    n = n - 1
+  end
+  if n < 5 then return .false
+  prem = .nil
+  if toks[1] == 'if' then do k = 4 to n - 1
+    if wordpos(toks[k], ', then') = 0 then iterate
+    j = k + 1
+    if toks[k] == ',' then if toks[j] == 'then' then j = j + 1
+    if j > n then leave
+    a = toks~section(2, k - 2)~~append('.')
+    b = toks~section(j, n - j + 1)~~append('.')
+    prem = self~joinTry(a, 0)
+    if prem == .nil then iterate
+    cons = self~joinTry(b, 0)
+    if cons \== .nil then leave
+    prem = .nil
+  end
+  else do k = 3 to n - 2
+    if toks[k] \== 'if' then iterate
+    if wordpos(toks[k - 1], 'as even only what') > 0 then return .false
+    do m = 1 to k - 1
+      if wordpos(toks[m], 'ask asked asks asking wonder wondered wonders wondering know knew knows see saw sees check checked checks tell told tells say said says decide decided sure doubt doubted find found learn learned remember remembered') > 0 then return .false
+    end
+    b = toks~section(1, k - 1)
+    if b[b~items] == ',' then b = b~section(1, b~items - 1)
+    b~append('.')
+    a = toks~section(k + 1, n - k)~~append('.')
+    prem = self~joinTry(a, 0)
+    if prem == .nil then return .false
+    cons = self~joinTry(b, 0)
+    if cons == .nil then return .false
+    leave
+  end
+  if prem == .nil then return .false
+  self~supposing = .true
+  given = .Array~new
+  np0 = self~order~items
+  un0 = unread~items
+  self~joinedLast = .nil
+  do a over prem
+    self~narrate(a)
+  end
+  do k = np0 + 1 to self~order~items
+    self~props[self~order[k]]['SUPPOSED'] = 1
+    given~append(self~order[k])
+  end
+  /* the premise parsed, but nobody fits its "it": then what follows is not
+     told either, with or without a condition */
+  if unread~items > un0 | given~items = 0 then do
+    self~supposing = .false
+    do while unread~items > un0
+      why = unread[unread~items]
+      unread~delete(unread~items)
+    end
+    unread~append(self~join(toks, 1, toks~items) '  [the condition is not read:' why']')
+    return .true
+  end
+  np0 = self~order~items
+  do b over cons
+    self~joinedLast = self~narrate(b)
+  end
+  self~supposing = .false
+  if given~items > 0 then do k = np0 + 1 to self~order~items
+    self~props[self~order[k]]['GIVEN'] = given
+  end
+  return .true
+
+/* v0.79: "After Tom ate, he ran", "Kim was at home when Tom arrived", "Kim
+   slept because she was tired": two clauses, both told, and the second
+   thing knows the first: LINK is the word, LINKED the propositions of the
+   clause after it. "Before X" does not tell X ("caught the glass before it
+   fell"), so X is supposed. Only a clause in the past is told by "when",
+   "after", "once" and "while": "when it rains" is any time it rains. Both
+   clauses must read whole or the sentence is left to be read as it was. */
+::method narrateWhen
+  expose unread lex
+  use arg toks
+  n = toks~items
+  if n < 6 then return .false
+  if toks[n] \== '.' then return .false
+  n = n - 1
+  words = 'after before when once while because'
+  at = 0
+  do k = 1 to n - 2
+    if wordpos(toks[k], words) = 0 then iterate
+    if at > 0 then return .false      /* two of them: which hangs on which? */
+    at = k
+  end
+  if at = 0 | at = 2 then return .false
+  w = toks[at]
+  x = .nil
+  if at = 1 then do k = 4 to n - 1
+    if toks[k] \== ',' then iterate
+    a = toks~section(2, k - 2)~~append('.')
+    x = self~joinTry(a, 0)
+    if x == .nil then iterate
+    y = self~joinTry(toks~section(k + 1, n - k)~~append('.'), 0)
+    if y \== .nil then leave
+    x = .nil
+  end
+  else do
+    if wordpos(toks[at - 1], 'just soon right shortly long only except not') > 0 then return .false
+    do m = 1 to at - 1
+      if wordpos(toks[m], 'ask asked asks asking wonder wondered wonders wondering know knew knows remember remembered forgot forget tell told tells say said says think thinks thought believe believed not never') > 0 then return .false
+    end
+    b = toks~section(1, at - 1)
+    if b[b~items] == ',' then b = b~section(1, b~items - 1)
+    b~append('.')
+    a = toks~section(at + 1, n - at)~~append('.')
+    x = self~joinTry(a, 0)
+    if x \== .nil then y = self~joinTry(b, 0)
+    if x \== .nil then if y == .nil then x = .nil
+  end
+  if x == .nil then return .false
+  if a[1]~right(3) == 'ing' then return .false      /* "after being treated": who was? */
+  if w \== 'because' then do
+    past = .false
+    do k = 1 to a~items
+      if lex~find(a, k, 'modal') \== .nil then return .false
+      do c over lex~candidates(a, k)
+        if c['E']['POS'] == 'verb' then if c['E']['FEATS']['form'] == 'past' then past = .true
+      end
+      if wordpos(a[k], 'did had was were') > 0 then past = .true
+    end
+    if \past then return .false
+  end
+  /* what happened first is told first. After Y with "after X", an X about
+     "he" or "she" would have nobody to mean before Y is told. */
+  firstX = at = 1 | w == 'after' | w == 'once'
+  if firstX then if at > 1 then if lex~find(a, 1, 'pron') \== .nil then return .false
+  un0 = unread~items
+  self~joinedLast = .nil
+  xs = .Array~new
+  ys = .Array~new
+  do part over .Array~of(firstX, \firstX)
+    np0 = self~order~items
+    if part then do
+      if w == 'before' then self~supposing = .true
+      do c over x
+        self~narrate(c)
+      end
+      self~supposing = .false
+    end
+    else do c over y
+      self~joinedLast = self~narrate(c)
+    end
+    do k = np0 + 1 to self~order~items
+      if part then do
+        xs~append(self~order[k])
+        if w == 'before' then self~props[self~order[k]]['SUPPOSED'] = 'before'
+      end
+      else ys~append(self~order[k])
+    end
+  end
+  if xs~items > 0 then do pid over ys
+    self~props[pid]['LINK'] = w
+    self~props[pid]['LINKED'] = xs
+  end
+  return .true
+
+::method narrate
+  expose unread lex lastSubj ents
+  use arg toks
+  /* v0.76: "If Kim ate two acorns." on its own supposes; it does not tell.
+     The clause is read, marked supposed, and changes nothing in the world
+     and no count. "If ..., ..." with a second clause is not read here. */
+  if toks~items > 3 then if toks[1] == 'if' then if \self~supposing then do
+    whole = .true
+    do k = 2 to toks~items
+      if wordpos(toks[k], ', then ;') > 0 then whole = .false
+    end
+    if whole then do
+      np0 = self~order~items
+      un0 = unread~items
+      self~supposing = .true
+      p = self~narrate(toks~section(2))
+      self~supposing = .false
+      do k = np0 + 1 to self~order~items
+        self~props[self~order[k]]['SUPPOSED'] = 1
+      end
+      do k = un0 + 1 to unread~items
+        unread[k] = 'if' unread[k]
+      end
+      return p
+    end
+  end
+  if \self~supposing then if toks~hasItem('if') then if self~narrateIf(toks) then return self~joinedLast
+  if \self~supposing then if self~narrateWhen(toks) then return self~joinedLast
+  keepPatient = self~lastPatient
+  self~lastPatient = ''
+  /* "closed his eyes and rested his paws": two clauses, one subject */
+  firstV = 0
+  do k = 1 to toks~items
+    /* "In the middle sat ...": a word after the or a is not the verb (v0.39) */
+    afterArt = .false
+    if k > 1 then if wordpos(toks[k - 1], 'the a an') > 0 then afterArt = .true
+    /* "this place is clean and ...": place is no verb there (v0.79) */
+    if k > 1 then if k < toks~items then if wordpos(toks[k - 1], 'this that these those my your our his its their every each') > 0 then if lex~find(toks, k, 'noun') \== .nil then if lex~find(toks, k + 1, 'verb aux modal') \== .nil then afterArt = .true
+    if firstV = 0 then if \afterArt then if lex~find(toks, k, 'verb') \== .nil then firstV = k
+    v2 = .nil
+    /* "announced that the missile had failed and spiraled": an "and" after
+       that, until, which ... joins inside that clause (v0.41) */
+    if firstV > 0 then if k > firstV then if wordpos(toks[k], 'that which who until when whenever because if unless while whereas although though after before since where whereupon') > 0 then leave
+    if toks[k] == 'and' then if firstV > 0 then if k > firstV then v2 = lex~find(toks, k + 1, 'verb')
+    /* bread and milk: "milk" can be a verb, but not one in the same tense as "wanted" */
+    if v2 \== .nil then do
+      v1 = lex~find(toks, firstV, 'verb')
+      if v1['E']['FEATS']['form'] \== v2['E']['FEATS']['form'] then v2 = .nil
+      /* v0.62: after a copula or a linking verb, a word after "and" that
+         can be an adjective is the copula's second attribute, which the
+         copula reads itself ("cool and wet"): "Tom was happy and tired"
+         was read "Tom tired" ("tired" as the past of "tire") */
+      if v2 \== .nil then if lex~find(toks, k + 1, 'adj') \== .nil then do
+        isLink = v1['E']['FEATS']~hasIndex('cop')
+        if \isLink then isLink = self~inClass(v1['E']['CONCEPT'], '*linking')
+        if isLink then v2 = .nil
+      end
+    end
+    if v2 \== .nil then do
+      a = toks~section(1, k - 1)~~append('.')
+      b = self~sameAgain(toks~section(1, firstV - 1))
+      do m = k + 1 to toks~items
+        b~append(toks[m])
+      end
+      self~narrate(a)
+      return self~narrate(b)
+    end
+  end
+  self~lastPatient = keepPatient
+  /* a bare number list: "One, two, three." -- the count itself, spoken
+     after a count statement. Attach it to that statement and read it. */
+  nums = self~numberList(toks)
+  if nums \== .nil then do
+    p = self~countList(nums)
+    if p \== .nil then return p
+  end
+  /* a sentence that is not read leaves no subject behind from the failed
+     parse ("the Hunt" in "In the 1984 Tom Clancy thriller, The Hunt for Red
+     October ..."); only salvageNames may name one (v0.41) */
+  keepSubj = lastSubj
+  /* nor any mention from the failed parse (v0.45): "they got their hands
+     on the T42" unread left "the hands" for the next "they" */
+  keepM = self~mentions~items
+  keepP = self~nextP
+  bpK = self~bareParticiple(toks)
+  if bpK > 0 then p = .nil
+  else p = self~parseClause(toks, 'narrate')
+  /* v0.79: what cannot be the whole of the sentence is not told as if it
+     were: "One night was" of "was too much", "had" with nothing had, half of
+     "Even though you are expensive", a question out of a statement */
+  if p \== .nil then if p['NOTE'] == '' then p['NOTE'] = self~halfRead(p, toks)
+  if p == .nil then do
+    self~lastPatient = ''
+    lastSubj = keepSubj
+    self~dropMentions(keepM)
+    if self~narrateJoined(toks) then return self~joinedLast
+    r = self~narrateSplit(toks)
+    if r \== 0 then return r
+    if bpK > 0 then unread~append(self~join(toks, 1, toks~items) '  [participle with no auxiliary: 'toks[bpK]'; not read as a finite verb]')
+    else unread~append(self~join(toks, 1, toks~items))
+    self~salvageNames(toks)
+    return .nil
+  end
+  if p['NOTE'] \== '' then do
+    lastSubj = keepSubj
+    self~dropMentions(keepM)
+    /* "A crab carried a key and a crab carried a jar" (v0.55): two clauses,
+       each with its own subject. Only a sentence that stopped at such an
+       "and" is cut there; one that reads whole is left whole. */
+    k = self~clauseAnd(toks, p['NOTE'])
+    if k > 0 then do
+      a = toks~section(1, k - 1)~~append('.')
+      b = toks~section(k + 1)
+      self~narrate(a)
+      return self~narrate(b)
+    end
+    /* "The blue jar slipped and rolled under a flowerpot" (v0.57): a clause
+       that stopped at "and" and a verb of the same tense as the clause's
+       own; the second verb shares the subject the parser found */
+    sp = self~verbAnd(toks, p)
+    if sp \== .nil then do
+      self~narrate(sp[1])
+      return self~narrate(sp[2])
+    end
+    /* "Barnaby thought, sniffing the cool autumn air" (v0.57): a clause
+       followed by a comma and a phrase on an -ing verb is read without the
+       phrase, which is kept as unread with that reason */
+    if self~narrateJoined(toks) then return self~joinedLast
+    c = self~freeAdjunct(toks, p['NOTE'])
+    if c > 0 then do
+      r = self~narrate(toks~section(1, c - 1)~~append('.'))
+      unread~append(self~join(toks, 1, toks~items) '  [unread adjunct:' self~join(toks, c, toks~items - 1)'; the clause before it is read]')
+      return r
+    end
+    r = self~narrateSplit(toks)
+    if r \== 0 then return r
+    unread~append(self~join(toks, 1, toks~items) '  ['p['NOTE']']')
+    self~salvageNames(toks)
+    return .nil
+  end
+  ctx = .Directory~new
+  /* v0.79: "I" in a text is whoever wrote it, "you" whoever reads it. In
+     speech they are the speaker and the one spoken to, as before. */
+  ctx['SPEAKER'] = ''
+  ctx['ADDRESSEE'] = ''
+  ctx['WRITTEN'] = 1
+  self~missRef = ''
+  self~resolveProp(p, ctx)
+  if self~missRef \== '' then do
+    self~lastPatient = ''
+    lastSubj = keepSubj
+    self~dropMentions(keepM)
+    /* the clauses inside a sentence that is refused go with it (v0.79) */
+    do while self~nextP > keepP
+      self~props~remove('P'||self~nextP~right(max(2, self~nextP~length), '0'))
+      self~nextP = self~nextP - 1
+    end
+    if self~sharedName(self~missRef) then unread~append(self~join(toks, 1, toks~items) '  [more than one "'self~missRef'"]')
+    else unread~append(self~join(toks, 1, toks~items) '  [no one for "'self~missRef'" to refer to]')
+    self~salvageNames(toks)
+    return .nil
+  end
+  if self~isPresent(p, toks) then p['PRESENT'] = 1
+  /* the text's own "are": "the fries are cold"; and "the rest are boys" is
+     several boys, "you are an idiot" one idiot */
+  if p~hasIndex('PRESENT') then if toks~hasItem('are') then do
+    p['ARE'] = 1
+    at = toks~index('are')
+    if at < toks~items then if p['ROLES']~hasIndex('kind') then if wordpos(toks[at + 1], 'a an not') = 0 then p['KINDPL'] = 1
+  end
+  /* the words as read, for people checking a premise; never reasoned on */
+  if \p~hasIndex('TEXT') then p['TEXT'] = self~join(toks, 1, toks~items)
+  if self~voiceTier == 'DOCUMENTARY' then do
+    p['TIER'] = 'DOCUMENTARY'
+    p['SECTION'] = self~scene
+  end
+  self~store(p)
+  if p['ACT'] == 'narrate' then if \self~supposing then self~apply(p)
+  lastSubj = ''
+  /* "that" can only point at what the previous sentence handled */
+  self~lastPatient = ''
+  if p['ROLES']['patient']~isA(.String) then self~lastPatient = p['ROLES']['patient']
+  if p['ROLES']~hasIndex('agent') then lastSubj = p['ROLES']['agent']
+  if p['ROLES']~hasIndex('holder') then lastSubj = p['ROLES']['holder']
+  /* the last two different people who were subjects, for "they" */
+  if lastSubj~isA(.String) then do
+    sp = self~speakerOf(lastSubj)
+    if sp \== '' then if ents[sp]~person \== '' then sp = ''
+    if sp \== '' then if ents[sp]~members == '' then do
+      h = self~subjHist
+      k = wordpos(sp, h)
+      if k > 0 then h = delword(h, k, 1)
+      self~subjHist = subword((h sp)~strip, max(1, words((h sp)~strip) - 1))
+    end
+  end
+  return p
+
+/* a sentence of only number words and an end mark: the values, or .nil */
+::method numberList
+  expose lex
+  use arg toks
+  vals = .Array~new
+  do k = 1 to toks~items
+    w = toks[k]
+    if wordpos(w, '. ! ?') > 0 then do
+      if k \== toks~items then return .nil
+      iterate
+    end
+    if w == ',' then iterate
+    c = lex~find(toks, k, 'num')
+    if c == .nil then return .nil
+    vals~append(c['E']['FEATS']['val'])
+  end
+  if vals~items = 0 then return .nil
+  return vals
+
+/* the concept of the verb "count" */
+::method countConcept
+  expose lex
+  t = .Array~new
+  t~append('count')
+  c = lex~find(t, 1, 'verb')
+  if c == .nil then return ''
+  return c['E']['CONCEPT']
+
+/* attach a counted list to the preceding count statement, if there is one.
+   The count is the last number spoken. A proper count runs 1, 2, 3, ...;
+   a list whose last number is not how many numbers it has is a count error. */
+::method countList
+  expose ents
+  use arg vals
+  last = .nil
+  ord = self~order
+  if ord~items > 0 then last = self~props[ord[ord~items]]
+  if last == .nil then return .nil
+  cc = self~countConcept
+  if cc == '' then return .nil
+  if last['EVENT'] \== cc then return .nil
+  n = vals[vals~items]
+  last['COUNTED'] = n
+  if vals~items \= n then do
+    cid = ''
+    if last['ROLES']~hasIndex('patient') then do
+      pid = last['ROLES']['patient']
+      if pid~isA(.String) then if ents~hasIndex(pid) then cid = ents[pid]~concept
+    end
+    self~countFinding('count', n, vals~items, last, cid)
+  end
+  return last
+
+/* one sentence of a witness's statement: parsed like speech, stored as the
+   witness's claim (testimony tier), with the witness as I and the party as we */
+::method testify
+  expose unread lex
+  use arg toks
+  blocked = self~pronBlock
+  self~pronBlock = .false
+  p = self~parseClause(toks, 'tell')
+  if p == .nil then do
+    unread~append(self~join(toks, 1, toks~items) '  [testimony of' self~nameOfEnt(self~voice)']')
+    self~salvageNames(toks)
+    self~pronBlock = .true
+    return
+  end
+  if p['NOTE'] \== '' then do
+    unread~append(self~join(toks, 1, toks~items) '  ['p['NOTE']'; testimony of' self~nameOfEnt(self~voice)']')
+    self~salvageNames(toks)
+    self~pronBlock = .true
+    return
+  end
+  /* "I do not understand how Liam could ... He was standing next to me":
+     the person "he" means may be in the sentence that was not read */
+  if blocked then do k = 1 to toks~items
+    c = lex~find(toks, k, 'pron')
+    if c == .nil then iterate
+    f = c['E']['FEATS']
+    if f['ref'] \== 'third' then iterate
+    if f~hasIndex('gender') then do
+      unread~append(self~join(toks, 1, toks~items) '  ["'toks[k]'" may mean someone in the unread sentence before; testimony of' self~nameOfEnt(self~voice)']')
+      self~pronBlock = .true
+      return
+    end
+  end
+  ctx = .Directory~new
+  ctx['SPEAKER'] = self~voice
+  ctx['ADDRESSEE'] = ''
+  self~missRef = ''
+  self~resolveProp(p, ctx)
+  if self~missRef \== '' then do
+    unread~append(self~join(toks, 1, toks~items) '  [no one for "'self~missRef'" to refer to; testimony of' self~nameOfEnt(self~voice)']')
+    return
+  end
+  if p['ACT'] == 'tell' then p['ACT'] = 'testify'
+  p['TEXT'] = self~join(toks, 1, toks~items)
+  p['SPEAKER'] = self~voice
+  p['ADDRESSEE'] = ''
+  p['SVERB'] = ''
+  p['SOURCE'] = ''
+  p['TIER'] = 'TESTIMONY'
+  p['SECTION'] = self~scene
+  self~store(p)
+  self~joinParty(p)
+  self~notePlace(p)
+
+/* "there" means the last place a sentence put someone at or to */
+::method notePlace
+  expose ents lex cs
+  use arg p
+  do r over .array~of('to', 'at', 'from')
+    v = p['ROLES'][r]
+    if v == .nil then iterate
+    if \v~isA(.String) then iterate
+    parse var v . '@' eid
+    if eid == '' then eid = v
+    if \ents~hasIndex(eid) then iterate
+    if cs~isa(ents[eid]~concept, lex~clockConcept) then iterate
+    self~lastPlace = eid
+    return
+  end
+
+/* people who go "with" the witness, or come "with us", join the party "we" means */
+::method joinParty
+  expose ents
+  use arg p
+  roles = p['ROLES']
+  c = roles['company']
+  if \c~isA(.String) then return
+  parse var c . '@' cid
+  if cid == '' then cid = c
+  if \ents~hasIndex(cid) then return
+  inParty = .false
+  do m over self~membersOf(cid)
+    if wordpos(m, self~party) > 0 then inParty = .true
+  end
+  a = roles['agent']
+  if a == .nil then a = roles['holder']
+  if \a~isA(.String) then return
+  if inParty | wordpos(a, self~party) > 0 then do
+    do m over (self~membersOf(cid) self~membersOf(a))~subWords
+      if wordpos(m, self~party) = 0 then self~party = (self~party m)~strip
+    end
+  end
+
+::method membersOf
+  expose ents
+  use arg id
+  if \ents~hasIndex(id) then return ''
+  if ents[id]~members \== '' then return ents[id]~members
+  return id
+
+::method namesIn
+  use arg toks
+  do k = 1 to toks~items
+    if self~isName(toks[k]) then return .true
+  end
+  return .false
+
+/* "the shop" when only a supermarket has been named: a definite building with
+   no match is taken as the latest building of a sibling kind (same parent),
+   and the reader says so as a SAME? finding. Only buildings: the dirt and the
+   lawn are different ground, but a shop and a supermarket are one place. */
+::method bridge
+  expose ents cs lex findings
+  use arg core
+  pc = lex~buildingConcept
+  if pc == '' then return .nil
+  c = core['CONCEPT']
+  if \cs~isa(c, pc) then return .nil
+  par = cs~parent(c)
+  if par == '' | par == pc then return .nil
+  do id over self~recent
+    e = ents[id]
+    if e~concept == c then iterate
+    if \cs~isa(e~concept, par) then iterate
+    if e~plural \== core['PLURAL'] then if (e~plural == 1) \= (core['PLURAL'] == 1) then iterate
+    f = .Directory~new
+    f['TYPE'] = 'BRIDGE'
+    f['A'] = id
+    f['CONCEPT'] = c
+    findings~append(f)
+    return id
+  end
+  return .nil
+
+/* "It was Molly the mouse": the thing just seen is Molly, or a part of her.
+   A part (its concept has a whole) gets Molly as its whole; Molly takes the
+   place the thing was seen at, with the same inference trail if it had one. */
+::method identify
+  expose ents cs
+  use arg h, n, p
+  if \ents~hasIndex(h) then return
+  if \ents~hasIndex(n) then return
+  if h == n then return
+  eh = ents[h]
+  en = ents[n]
+  if cs~wholeOfKind(eh~concept) \== '' then if eh~partOf == '' then eh~partOf = n
+  if eh~loc \== '' then if en~loc == '' then do
+    en~loc = eh~loc
+    en~locHist = (en~locHist eh~loc)~strip
+    en~locInfer = (eh~locInfer p['ID'])~strip
+    if eh~locInfer == '' then en~locInfer = ''
+  end
+
+/* two values of one slot (red and blue; northeast and northwest) */
+/* the slot of a value; a slot in a slot counts as the outer one ("middle" is a
+   level, a level is a height, as "high" is: v0.77); '' for none */
+::method slotOf
+  expose cs
+  use arg a, slots
+  pa = cs~parent(a)
+  if wordpos(pa, slots) = 0 then return ''
+  do while wordpos(cs~parent(pa), slots) > 0
+    pa = cs~parent(pa)
+  end
+  return pa
+
+::method slotClash
+  expose cs lex
+  use arg had, new
+  slots = lex~slotConcepts
+  do a over new~subWords
+    pa = self~slotOf(a, slots)
+    if pa == '' then iterate
+    do b over had~subWords
+      if b \== a then if self~slotOf(b, slots) == pa then return .true
+    end
+  end
+  return .false
+
+/* "the finger wharves" are not "the ferry wharves": a noun before a noun
+   says which kind, so two different ones are two things (adjectives may
+   still add: "the soft leaf" after "a green leaf") */
+::method kindClash
+  expose lex
+  use arg had, new
+  /* v0.64: a name before a noun also says which one. "The Clock job" and
+     "the Suite job" are two jobs, though Suite is an unknown word kept as a
+     name (N:suite) and clock is a known noun (REQ-00012101, lane alchemytest) */
+  do a over new~subWords
+    if \self~isWhichWord(a) then iterate
+    do b over had~subWords
+      if b \== a then if self~isWhichWord(b) then return .true
+    end
+  end
+  return .false
+
+/* a noun or a name before the head noun: a word that picks out which one */
+::method isWhichWord
+  use arg a
+  if a~left(2) == 'N:' then return .true
+  return self~isKindWord(a)
+
+::method isKindWord
+  expose lex
+  use arg a
+  if a~left(2) == 'N:' then return .false
+  if lex~label('A/'a) \== '' then return .false
+  return lex~label('N/'a'/sg') \== '' | lex~label('N/'a'/pl') \== ''
+
+/* Does a word of the description stand in a sentence that was not read
+   (v0.74)? Then the story may have said which thing it describes, and it
+   is not given to the thing already known. The words are those of attrs
+   that the entity e does not have yet. */
+::method unreadSaid
+  expose lex
+  use arg attrs, e
+  words = ''
+  do a over attrs~subWords
+    if wordpos(a, e~attrs) > 0 then iterate
+    if a~left(2) == 'N:' then iterate
+    do key over .Array~of('A/'a, 'N/'a'/sg', 'N/'a'/pl')
+      w = lex~label(key)
+      if w \== '' then if words(w) = 1 then words = words w
+    end
+  end
+  if words == '' then return .false
+  do u over self~unread
+    text = u
+    if u~pos('  [') > 0 then do
+      parse var u sent '  [' why
+      text = sent
+      if why~left(7) == 'unread ' then parse var why . ':' text ';' .
+      text = text~strip('T', ']')
+    end
+    do w over words~subWords
+      if wordpos(w, text) > 0 then return .true
+    end
+  end
+  return .false
+
+::method properClash
+  expose lex capSeen
+  use arg had, new
+  ph = ''
+  do a over had~subWords
+    if a~left(2) == 'N:' then ph = ph a
+    else do
+      w = lex~label('A/'a)
+      if w \== '' then if capSeen~hasIndex(w) then ph = ph a
+    end
+  end
+  if ph == '' then return .false
+  do a over new~subWords
+    if a~left(2) \== 'N:' then do
+      w = lex~label('A/'a)
+      if w == '' then iterate
+      if \capSeen~hasIndex(w) then iterate
+    end
+    if wordpos(a, ph) = 0 then return .true
+  end
+  return .false
+
+/* gender learnt from a pronoun, else from the concept (a girlfriend is female) */
+::method genderOf
+  expose ents cs lex
+  use arg id
+  if ents[id]~gender \== '' then return ents[id]~gender
+  do g over lex~genderClass~allIndexes
+    do gc over lex~genderClass[g]~subWords
+      if cs~isa(ents[id]~concept, gc) then return g
+    end
+  end
+  return ''
+
+::method nameOfEnt
+  expose ents
+  use arg id
+  if ents~hasIndex(id) then return ents[id]~name
+  return '?'
+
+/* a quoted phrase with no verb: "No thief," "Footprints!" "Maybe a very small
+   elephant?" kept as what the speaker named, with no and not as negation and
+   maybe as a guess */
+::method fragment
+  expose lex
+  use arg toks
+  n = toks~items
+  do while n > 0
+    if wordpos(toks[n], '. ! ? ,') = 0 then leave
+    n = n - 1
+  end
+  if n = 0 then return .nil
+  p = self~newProp('fragment')
+  i = 1
+  do while i <= n
+    c = lex~find(toks, i, 'adv neg intens conj')
+    if c == .nil then leave
+    if c['E']['POS'] == 'neg' then p['POL'] = '-'
+    if c['E']['FEATS']~hasIndex('hypo') then p['HYPO'] = 1
+    i = i + c['LEN']
+  end
+  np = self~parseNP(toks, i)
+  if np == .nil then return .nil
+  if np['NEXT'] <= n then return .nil
+  if np['KIND'] == 'name' then return .nil
+  if np['KIND'] == 'no' then do
+    p['POL'] = '-'
+    p['NODET'] = 1
+  end
+  p['ROLES']['content'] = np
+  return p
+
+/* an unread sentence still tells us who is in the scene: its names are
+   mentioned, and a name before the first verb becomes the subject */
+::method salvageNames
+  expose lex lastSubj
+  use arg toks
+  seenVerb = .false
+  first = ''
+  /* "In the 1984 Tom Clancy thriller, ... Marco Ramius takes command": a
+     name inside a phrase that starts with a preposition is not the
+     subject; a comma ends the phrase (v0.41) */
+  inPP = .false
+  runHead = ''
+  finSubj = ''
+  do k = 1 to toks~items
+    vk = lex~find(toks, k, 'verb')
+    if vk \== .nil then do
+      /* a name just before a verb in a finite form is its subject, wherever
+         that verb falls: "..., its 1990 film adaptation, Soviet Captain
+         Marco Ramius takes command" ("film" is a verb too, in base form) */
+      if finSubj == '' then if k > 1 then if runHead \== '' then if self~isName(toks[k - 1]) then
+        if wordpos(vk['E']['FEATS']['form'], 'past pres3') > 0 then finSubj = runHead
+      seenVerb = .true
+    end
+    if toks[k] == ',' then inPP = .false
+    if \seenVerb then if lex~find(toks, k, 'prep') \== .nil then if \self~isName(toks[k]) then inPP = .true
+    if \self~isName(toks[k]) then iterate
+    if k > 1 then if self~isName(toks[k - 1]) then iterate
+    id = self~nameEntity(toks[k])
+    runHead = id
+    self~mention(id)
+    self~ents[id]~stale = 1
+    if \seenVerb then if \inPP then if first == '' then first = id
+  end
+  if finSubj \== '' then first = finSubj
+  if first \== '' then lastSubj = first
+  self~salvSubj = first
+
+/* forget the mentions after the first n (a parse that failed) */
+::method dropMentions
+  use arg n
+  do while self~mentions~items > n
+    self~mentions~delete(self~mentions~items)
+  end
+
+/* an event, an attribute, or an idea (an abstraction that is no social
+   group): by the lexicon's classes *idea and *agentgroup, which compile to
+   ids, so no concept name is read (the gloss-scramble test) (v0.45) */
+::method abstractKind
+  use arg cid
+  if cid == '' then return .false
+  if self~inClass(cid, '*agentgroup') then return .false
+  return self~inClass(cid, '*idea')
+
+/* who a subject stands for as a speaker: itself if alive, else its owner */
+::method speakerOf
+  expose ents cs lex
+  use arg id
+  if \ents~hasIndex(id) then return ''
+  if cs~isa(ents[id]~concept, lex~nameConcept) then return id
+  o = ents[id]~owner
+  if o \== '' then if ents~hasIndex(o) then if cs~isa(ents[o]~concept, lex~nameConcept) then return o
+  return ''
+
+::method speech
+  expose lastSpeaker unread ents
+  use arg text, speaker, sverb, source
+  self~lastAsk = ''
+  sents = self~sentences(text)
+  /* vocatives: a sentence that is only a name, or ", Name" at the end */
+  addressee = ''
+  do toks over sents
+    n = toks~items
+    if n = 2 then if self~isName(toks[1]) then addressee = self~nameEntity(toks[1])
+    if n >= 4 then if toks[n - 2] == ',' then if self~isName(toks[n - 1]) then addressee = self~nameEntity(toks[n - 1])
+  end
+  voc = addressee \== ''
+  if addressee == '' then if lastSpeaker \== '' then if lastSpeaker \== speaker then addressee = lastSpeaker
+  if addressee == '' then addressee = self~recentOther(speaker)
+  /* a guessed addressee who is named in the quote, not as a vocative, is not the addressee */
+  if \voc then if addressee \== '' then do toks over sents
+    n = toks~items
+    do k = 1 to n
+      if \self~isName(toks[k]) then iterate
+      if self~nameEntity(toks[k]) \== addressee then iterate
+      isVoc = .false
+      if n = 2 then isVoc = .true
+      if k = n - 1 then if k > 1 then if toks[k - 1] == ',' then isVoc = .true
+      if \isVoc then addressee = ''
+    end
+  end
+  ctx = .Directory~new
+  ctx['SPEAKER'] = speaker
+  ctx['ADDRESSEE'] = addressee
+  do toks over sents
+    n = toks~items
+    /* strip a trailing vocative */
+    if n >= 3 then if self~isName(toks[n - 1]) then if toks[n - 2] == ',' then do
+      toks = toks~section(1, n - 3)~~append(toks[n])
+    end
+    if toks~items = 2 then if self~isName(toks[1]) then iterate
+    q = toks[toks~items] == '?'
+    p = self~parseClause(toks, 'tell')
+    if p == .nil then p = self~fragment(toks)
+    if p == .nil then do
+      unread~append('"'self~join(toks, 1, toks~items)'"')
+      iterate
+    end
+    if p['NOTE'] \== '' then do
+      unread~append('"'self~join(toks, 1, toks~items)'"  ['p['NOTE']']')
+      iterate
+    end
+    if p['SKIPPED'] \== .nil then unread~append('"'self~join(toks, 1, toks~items)'"  ['p['SKIPPED']']')
+    if q then if p['ACT'] \== 'fragment' then p['ACT'] = 'ask'
+    p['Q'] = q
+    self~missRef = ''
+    p['EMPH'] = toks[toks~items] == '!'
+    p['VOC'] = voc
+    self~resolveProp(p, ctx)
+    if self~missRef \== '' then do
+      unread~append('"'self~join(toks, 1, toks~items)'"  [no one for "'self~missRef'" to refer to]')
+      iterate
+    end
+    p['SPEAKER'] = speaker
+    p['ADDRESSEE'] = addressee
+    p['SVERB'] = sverb
+    p['SOURCE'] = source
+    self~store(p)
+    self~checkSpeech(p)
+    /* "Maybe a small elephant?" "Not a dog": a guess or a denial, never a fact */
+    if p['ACT'] == 'fragment' then do
+      cid = p['ROLES']['content']
+      if ents~hasIndex(cid) then do
+        if p['HYPO'] == 1 then ents[cid]~status = 'guessed'
+        else if p['POL'] == '-' then ents[cid]~status = 'denied'
+      end
+    end
+    asked = ''
+    if p['ACT'] == 'ask' then asked = addressee
+    self~lastAsk = asked
+  end
+
+/* ------------------------------------------------------------------ */
+/* reference                                                          */
+/* ------------------------------------------------------------------ */
+::method newEntity
+  expose ents nextE
+  use arg concept
+  nextE = nextE + 1
+  e = .Entity~new('E'||nextE~right(max(2, nextE~length), '0'), concept)
+  ents[e~id] = e
+  return e
+
+::method mention
+  expose mentions ents scene
+  use arg id
+  if id == '' then return
+  mentions~append(id)
+  if ents~hasIndex(id) then if wordpos(scene, ents[id]~scenes) = 0 then ents[id]~scenes = (ents[id]~scenes scene)~strip
+
+::method halfRead
+  expose lex
+  use arg p, toks
+  if toks~items > 2 then if wordpos(toks[1], 'although though because unless whereas') > 0 | (toks[1] == 'even' & toks[2] == 'though') then return 'half a sentence:' toks[1]
+  if p['ACT'] == 'ask' then if toks[toks~items] == '.' then return 'a question in form, a statement by its full stop'
+  r = p['ROLES']
+  be = lex~find(.Array~of('was'), 1, 'verb')['E']['CONCEPT']
+  have = lex~find(.Array~of('had'), 1, 'verb')['E']['CONCEPT']
+  if p['EVENT'] == be then if p['EXIST'] \== 1 then do
+    more = .false
+    do k over r~allIndexes
+      if wordpos(k, 'holder time') = 0 then more = .true
+    end
+    if \more then return 'unread copula: nothing read after it'
+  end
+  /* "You appear to be ...": the be inside it has nothing after it either */
+  do x over .Array~of('purpose', 'content')
+    q = r[x]
+    if \q~isA(.Directory) then iterate
+    if q['EVENT'] == be then if q~hasIndex('ROLES') then do
+      more = .false
+      do k over q['ROLES']~allIndexes
+        if wordpos(k, 'holder agent time patient') = 0 then more = .true      /* a patient here is "to be feeling" */
+      end
+      if \more then return 'unread copula: nothing read after be'
+    end
+  end
+  if p['EVENT'] == have then if \r~hasIndex('patient') then if \r~hasIndex('purpose') then if \r~hasIndex('content') then if \r~hasIndex('compare') then if \r~hasIndex('than') then return 'unread words: what was had'
+  return ''
+
+/* v0.79: is a sentence said in the present? Until now every narrated clause
+   was said back in the past, and the reading did not hold which it was. */
+::method isPresent
+  expose lex
+  use arg p, toks
+  if p['MODAL'] \== '' then return .false
+  f = p['FORM']
+  if f == .nil then return .false
+  if p['HASPERF'] == 1 then return .false     /* "has become" */
+  if f~left(4) == 'pres' then return .true
+  if f \== 'base' then return .false
+  if toks~hasItem('did') then return .false
+  /* "Kim cut the rope", "Kim read a book": the past is written the same */
+  do w over toks
+    if wordpos(w, 'read put cut hit set let cost hurt shut spread split bet quit burst cast') > 0 then return .false
+  end
+  return .true
+
+/* the writer, the reader, or "we" of a text; made when first spoken of.
+   None is ever taken for "he", "she" or "they": they are not mentions. */
+::method personOf
+  expose persons lex ents
+  use arg who
+  if persons~hasIndex(who) then return persons[who]
+  e = self~newEntity(lex~nameConcept)
+  e~person = who
+  if who == 'we' then e~plural = .true
+  persons[who] = e~id
+  return e~id
+
+/* its id, or '' when the text never speaks of it */
+::method personId
+  expose persons
+  use arg who
+  if persons~hasIndex(who) then return persons[who]
+  return ''
+
+/* v0.79: "Jeff Sherrar" is the Jeff there is, unless that one has another
+   last name; then he is a second one, and a bare "Jeff" is either */
+::method fullNamed
+  expose byName ents
+  use arg first, full
+  if byName~hasIndex(full) then return byName[full]
+  if byName~hasIndex(first) then do
+    e = ents[byName[first]]
+    if e~fullName == full then return e~id
+    if e~fullName \== '' then do
+      id = self~nameEntity(full)
+      ents[id]~fullName = full
+      self~twoOf[first] = 1
+      return id
+    end
+    e~fullName = full
+    byName[full] = e~id
+    return e~id
+  end
+  id = self~nameEntity(first)
+  ents[id]~fullName = full
+  byName[full] = id
+  return id
+
+/* "Sherrar slept" after "Jeff Sherrar": the one person with that last name.
+   A first name two people have is nobody in particular: ''. */
+::method byLastName
+  expose byName ents
+  use arg label
+  if self~twoOf~hasIndex(label) then return ''
+  if byName~hasIndex(label) then return label
+  hit = ''
+  do full over byName~allIndexes
+    if words(full) < 2 then iterate
+    if word(full, words(full)) \== label then iterate
+    if hit \== '' then if byName[hit] \== byName[full] then return label
+    hit = full
+  end
+  if hit \== '' then return hit
+  return label
+
+::attribute twoOf unguarded
+::attribute placeNames unguarded
+
+::method nameEntity
+  expose byName lex
+  use arg label
+  if label == '' then return ''
+  if byName~hasIndex(label) then return byName[label]
+  e = self~newEntity(lex~nameConcept)
+  e~name = label
+  byName[label] = e~id
+  return e~id
+
+/* Tom Dyer, 22 December 2026: "Old Sal" is Sal who has the state old; "black
+   Jackson and white Jackson ... are different Jacksons"; "a reference to
+   Jackson when you have more than one Jackson is ambiguous".
+   Which bearer of this name is meant by the name with these states?
+     - one who already holds them all;
+     - one with no state yet (Sal, then "Old Sal");
+     - for a lower-case description, one whose states are not contrary
+       ("hungry Barnaby", then "happy Barnaby", is one Barnaby);
+     - otherwise somebody else. */
+::method statedName
+  expose byName ents bearers stateOf
+  use arg label, head, states, stWords, caps
+  if \bearers~hasIndex(head) then do
+    bearers[head] = .Array~new
+    if byName~hasIndex(head) then bearers[head]~append(byName[head])
+  end
+  id = ''
+  if caps then if byName~hasIndex(label) then id = byName[label]
+  if id == '' then do b over bearers[head]
+    if stateOf~hasIndex(b) then if self~holdsAll(stateOf[b], stWords) then id = b
+  end
+  if id == '' then do b over bearers[head]
+    if id \== '' then leave
+    if \stateOf~hasIndex(b) then id = b
+    else if \caps then if \self~contrary(stateOf[b], stWords) then if bearers[head]~items = 1 then id = b
+  end
+  if id == '' then do
+    /* a second bearer: from here the first is told apart by its state too */
+    do b over bearers[head]
+      if ents[b]~name == head then if stateOf~hasIndex(b) then ents[b]~name = stateOf[b]~word(1) head
+    end
+    e = self~newEntity(self~lexName)
+    /* the only bearer keeps the bare name: "Hungry Barnaby ran. Happy
+       Barnaby ate." is Barnaby, hungry and then happy */
+    if bearers[head]~items = 0 then e~name = head
+    else e~name = label
+    id = e~id
+    bearers[head]~append(id)
+  end
+  if caps then do
+    ents[id]~name = label
+    byName[label] = id
+  end
+  if \byName~hasIndex(head) then byName[head] = id
+  if \stateOf~hasIndex(id) then stateOf[id] = ''
+  do w over stWords~makeArray(' ')
+    if wordpos(w, stateOf[id]) = 0 then stateOf[id] = (stateOf[id] w)~strip
+  end
+  self~addAttrs(ents[id], states)
+  return id
+
+::method lexName
+  expose lex
+  return lex~nameConcept
+
+::method holdsAll
+  use arg held, wanted
+  do w over wanted~makeArray(' ')
+    if wordpos(w, held) = 0 then return .false
+  end
+  return .true
+
+/* states one person cannot hold at once */
+::method contrary
+  use arg held, wanted
+  do pair over .Array~of('old young', 'black white', 'big little', 'big small', 'tall short', 'fat thin', 'rich poor')
+    parse var pair a b
+    if wordpos(a, held) > 0 then if wordpos(b, wanted) > 0 then return .true
+    if wordpos(b, held) > 0 then if wordpos(a, wanted) > 0 then return .true
+  end
+  return .false
+
+::method sharedName
+  expose bearers
+  use arg label
+  if self~twoOf~hasIndex(label) then return .true
+  if \bearers~hasIndex(label) then return .false
+  return bearers[label]~items > 1
+
+/* a bare name borne by more than one: nobody is chosen; the finding says who
+   it could be */
+::method whichBearer
+  expose bearers ents findings
+  use arg label
+  if \bearers~hasIndex(label) then return .false
+  if bearers[label]~items < 2 then return .false
+  f = .Directory~new
+  f['TYPE'] = 'WHICH'
+  f['NAME'] = label
+  ids = ''
+  do b over bearers[label]
+    ids = (ids b)~strip
+  end
+  f['IDS'] = ids
+  findings~append(f)
+  return .true
+
+/* recent entities, newest first, each once */
+::method recent
+  expose mentions
+  seen = .StringTable~new
+  out = .Array~new
+  do k = mentions~items to 1 by -1
+    id = mentions[k]
+    if seen~hasIndex(id) then iterate
+    seen[id] = 1
+    out~append(id)
+  end
+  return out
+
+/* v0.65: "the seven acorns" are not a known set of another size: twelve
+   buried acorns (a group of twelve members) or "twelve acorns" (counted
+   twelve). A definite with no number, or a thing of unknown size, does not
+   clash. */
+::method countClash
+  expose ents
+  use arg id, cnt
+  if cnt == '' | cnt == .nil then return .false
+  if \datatype(cnt, 'W') then return .false
+  if \ents~hasIndex(id) then return .false
+  if ents[id]~members \== '' then return words(ents[id]~members) \= cnt
+  if self~counts~hasIndex(id) then if datatype(self~counts[id], 'W') then return self~counts[id] \= cnt
+  return .false
+
+/* how many times an entity has been mentioned so far (v0.65) */
+::method mentionCount
+  expose mentions
+  use arg id
+  n = 0
+  do m over mentions
+    if m == id then n = n + 1
+  end
+  return n
+
+/* a group entity for several members (we, Pip and Barnaby) */
+::method groupOf
+  expose ents lex
+  use arg list
+  list = list~space
+  do id over ents~allIndexes
+    if ents[id]~members == list then return id
+  end
+  e = self~newEntity(self~groupConcept(list))
+  e~plural = .true
+  e~members = list
+  e~intro = 'group'
+  return e~id
+
+/* v0.65: a group is the kind its members share, "on macOS and Linux" a
+   group of systems. A living kind, the root or no shared kind keeps the
+   name concept, as before ("Pip and Barnaby"). */
+::method groupConcept
+  expose ents lex cs
+  use arg list
+  common = ''
+  do m over list~subWords
+    if \ents~hasIndex(m) then return lex~nameConcept
+    c = ents[m]~concept
+    if c == '' then return lex~nameConcept
+    if common == '' then common = c
+    else do while \cs~isa(c, common)
+      common = cs~parent(common)
+      if common == '' then return lex~nameConcept
+    end
+  end
+  if common == '' then return lex~nameConcept
+  if cs~isa(common, lex~nameConcept) then return lex~nameConcept
+  if cs~parent(common) == '' then return lex~nameConcept
+  return common
+
+::method recentOther
+  expose ents lex cs
+  use arg not
+  do id over self~recent
+    if id == not then iterate
+    if cs~isa(ents[id]~concept, lex~nameConcept) then return id
+  end
+  return ''
+
+::method attrsMatch
+  use arg e, attrs
+  do a over attrs~subWords
+    if wordpos(a, e~attrs) = 0 then return .false
+  end
+  return .true
+
+/* find the most recent entity of a concept (and attrs); else any; else .nil */
+::method findOf
+  expose ents cs
+  use arg concept, attrs, owner, plural
+  /* "the oak tree" is not "the trees": a singular never means a plural thing */
+  num = arg(4, 'E')
+  do id over self~recent
+    e = ents[id]
+    if e~concept \== concept then iterate
+    if \self~attrsMatch(e, attrs) then iterate
+    if num then if (e~plural == 1) \= (plural == 1) then iterate
+    if e~ofWhole \== '' then if e~plural == 1 then iterate
+    if owner \== '' then if e~owner \== owner then if e~partOf \== owner then iterate
+    return id
+  end
+  do id over self~recent
+    e = ents[id]
+    if \cs~isa(e~concept, concept) then iterate
+    if \self~attrsMatch(e, attrs) then iterate
+    if num then if (e~plural == 1) \= (plural == 1) then iterate
+    if e~ofWhole \== '' then if e~plural == 1 then iterate
+    if owner \== '' then if e~owner \== owner then if e~partOf \== owner then iterate
+    return id
+  end
+  do id over ents~allIndexes~sortWith(.CaselessComparator~new)
+    e = ents[id]
+    if \cs~isa(e~concept, concept) then iterate
+    if \self~attrsMatch(e, attrs) then iterate
+    if num then if (e~plural == 1) \= (plural == 1) then iterate
+    if e~ofWhole \== '' then if e~plural == 1 then iterate
+    if owner \== '' then if e~owner \== owner then do
+      if ents~hasIndex(owner) then if ents[owner]~home \== '' then if self~placeEntity(ents[owner]~home) == id then return id
+      iterate
+    end
+    return id
+  end
+  return .nil
+
+/* was this thing last said to be had by someone else? */
+::method hadByOther
+  expose lex cs
+  use arg id, who
+  if who == '' then return .false
+  hv = lex~find(.Array~of('had'), 1, 'verb')
+  if hv == .nil then return .false
+  had = ''
+  do pid over self~order
+    q = self~props[pid]
+    if q['ACT'] \== 'narrate' | q['POL'] \== '+' then iterate
+    if q['ROLES']['patient'] \== id then iterate
+    if \cs~isa(q['EVENT'], hv['E']['CONCEPT']) then iterate
+    if q['ROLES']['agent']~isA(.String) then had = q['ROLES']['agent']
+  end
+  return had \== '' & had \== who
+
+::method addAttrs
+  use arg e, attrs
+  do a over attrs~subWords
+    if wordpos(a, e~attrs) = 0 then e~attrs = (e~attrs a)~strip
+  end
+
+::method makeOf
+  expose cs
+  use arg core
+  e = self~newEntity(core['CONCEPT'])
+  /* a thing first named in "had never carried a green jar", "the purple jar
+     could sit", "needed five jars", or a tally "One jar glowed" is spoken
+     of, not in the world, so COUNT leaves it out (v0.38, Grok's Rosie) */
+  mp = self~mkProp
+  if mp~isA(.Directory) then if mp['ACT'] == 'narrate' then do
+    if mp['POL'] == '-' then e~hypo = 1
+    if mp['MODAL'] \== '' then e~hypo = 1
+    if self~mkRole == 'patient' then do
+      mkNeed = self~lex~find(.array~of('needed'), 1, 'verb')
+      if mkNeed \== .nil then if cs~isa(mp['EVENT'], mkNeed['E']['CONCEPT']) then e~hypo = 1
+    end
+    if self~mkCount == 1 then if wordpos(self~mkRole, 'agent holder') > 0 then e~hypo = 1
+  end
+  e~attrs = core['ATTRS']
+  e~introAttrs = core['ATTRS']
+  e~plural = core['PLURAL']
+  whole = cs~wholeOf(core['CONCEPT'])
+  /* a branch joins the latest tree; a nose is never guessed onto an animal */
+  if whole \== '' then if cs~isa(whole, self~lex~nameConcept) then whole = ''
+  if whole \== '' then do
+    w = self~findOf(whole, '', '')
+    if w == .nil then if wordpos(whole, core['ATTRS']) > 0 then do
+      we = self~newEntity(whole)
+      w = we~id
+    end
+    if w \== .nil then e~partOf = w
+  end
+  return e
+
+/* resolve a parsed ref to an entity id (or a value). event/role give
+   the preconditions a pronoun must meet. */
+::method resolveRef
+  expose ents cs lex findings
+  use arg ref, ctx, role, p
+  if ref == .nil then return ''
+  if \ref~isA(.Directory) then return ref
+  /* for makeOf: is a new thing only spoken of, not in the world? (v0.38) */
+  self~mkRole = role
+  self~mkProp = p
+  self~mkCount = ''
+  if ref~hasIndex('COUNT') then self~mkCount = ref['COUNT']
+  kind = ref['KIND']
+  /* v0.73: what remains is never the whole: its own thing, or unread */
+  if ref~hasIndex('CORE') then if ref['CORE'] \== .nil then if ref['CORE']['REMAINING'] == 1 then return self~resolveRemaining(ref, ctx, p)
+  select
+    when kind == 'short' then return self~resolveShort(ref, role, p)
+    when kind == 'share' then do
+      id = self~resolveRef(ref['INNER'], ctx, role, p)
+      if self~missRef \== '' then return ''
+      if \ents~hasIndex(id) then do
+        self~missRef = ref['WORDS'] 'of it'
+        return ''
+      end
+      e = self~partEntity(id)
+      e~share = ref['SHARE']
+      e~shareWords = ref['WORDS']
+      return e~id
+    end
+    when kind == 'name' then do
+      if ref~hasIndex('STATES') then id = self~statedName(ref['LABEL'], ref['HEAD'], ref['STATES'], ref['STWORDS'], ref['CAPS'])
+      else if self~whichBearer(ref['LABEL']) then do
+        self~missRef = ref['LABEL']
+        return ''
+      end
+      else if ref~hasIndex('FULL') then id = self~fullNamed(ref['LABEL'], ref['FULL'])
+      else id = self~nameEntity(self~byLastName(ref['LABEL']))
+      if id == '' then do
+        self~missRef = ref['LABEL']
+        return ''
+      end
+      /* v0.71: a name with its kind in it ("Jar A", "Lake Crystal") is
+         that kind from its first mention */
+      if ref~hasIndex('TYPE') then if ents[id]~concept == lex~nameConcept then if self~mentionCount(id) = 0 then ents[id]~concept = ref['TYPE']
+      if ref~hasIndex('APPOS') then if cs~isa(ref['APPOS'], ents[id]~concept) then ents[id]~concept = ref['APPOS']
+      self~mention(id)
+      return id
+    end
+    when kind == 'pron' then do
+      f = ref['FEATS']
+      who = f['ref']
+      /* v0.78: "Kim did it": an act, not the last thing named */
+      if role == 'patient' then if p \== .nil then if wordpos(ref['LABEL'], 'it that this') > 0 then if p['EVENT'] == lex~find(.Array~of('did'), 1, 'verb')['E']['CONCEPT'] then do
+        self~missRef = ref['LABEL']
+        return ''
+      end
+      /* I / you with nobody known to be speaking: unread, never a blank subject */
+      if who == 'speaker' | who == 'addressee' then do
+        v = ''
+        if ctx \== .nil then do
+          if who == 'speaker' then v = ctx['SPEAKER']
+          else v = ctx['ADDRESSEE']
+        end
+        if v == .nil then v = ''
+        if v == '' then if ctx \== .nil then if ctx['WRITTEN'] == 1 then do
+          if who == 'speaker' then return self~personOf('writer')
+          return self~personOf('reader')
+        end
+        if v == '' then self~missRef = ref['LABEL']
+        return v
+      end
+      /* v0.68: himself, herself, itself: the subject of this clause */
+      if who == 'self' then do
+        v = ''
+        if p \== .nil then do
+          pr = p['ROLES']
+          if pr~hasIndex('agent') then v = pr['agent']
+          else if pr~hasIndex('holder') then v = pr['holder']
+        end
+        if v~isA(.Directory) then v = ''
+        if v == '' then self~missRef = ref['LABEL']
+        else self~mention(v)
+        return v
+      end
+      /* nobody / everyone: no single referent; the reader does not invent one */
+      if who == 'none' then do
+        self~missRef = ref['LABEL']
+        return ''
+      end
+      if who == 'new' then do
+        e = self~newEntity(f['need'])
+        e~intro = 'someone'
+        if \cs~isa(f['need'], lex~nameConcept) then e~intro = 'something'
+        self~mention(e~id)
+        return e~id
+      end
+      if who == 'we' then do
+        sp = ''
+        if ctx \== .nil then sp = ctx['SPEAKER']
+        if sp == .nil then sp = ''
+        if sp == '' then do
+          if ctx \== .nil then if ctx['WRITTEN'] == 1 then return self~personOf('we')
+          self~missRef = ref['LABEL']
+          return ''
+        end
+        ad = ctx['ADDRESSEE']
+        if ad == .nil then ad = ''
+        if ad == '' then if self~party \== '' then do
+          if words(self~party) = 1 then return self~party
+          return self~groupOf(self~party)
+        end
+        return self~groupOf(sp ad)
+      end
+      id = self~pronoun(ref, role, p)
+      if id == '' then self~missRef = ref['LABEL']
+      else if f~hasIndex('gender') then if ents[id]~gender == '' then ents[id]~gender = f['gender']
+      self~mention(id)
+      return id
+    end
+    when kind == 'clock' then return 'CLOCK:'ref['MIN']
+    when kind == 'there' then do
+      if self~lastPlace == '' then do
+        self~missRef = 'there'
+        return ''
+      end
+      return self~lastPlace
+    end
+    when kind == 'allof' then do
+      id = self~resolveRef(ref['INNER'], ctx, role, p)
+      if ref['COUNT'] \== '' then if ents~hasIndex(id) then if words(self~membersOf(id)) \= ref['COUNT'] then do
+        fd = .Directory~new
+        fd['TYPE'] = 'COUNT'
+        fd['WHAT'] = 'all'
+        fd['CLAIMED'] = ref['COUNT']
+        fd['ACTUAL'] = words(self~membersOf(id))
+        fd['CONCEPT'] = lex~nameConcept
+        fd['TRUE'] = .false
+        fd['PROP'] = p
+        findings~append(fd)
+      end
+      return id
+    end
+    when kind == 'poss' then if ref~hasIndex('APPNAME') then do
+      /* my brother, Noah */
+      owner = self~resolveRef(ref['OWNER'], ctx, 'owner', p)
+      id = self~nameEntity(ref['APPNAME'])
+      e = ents[id]
+      if cs~isa(ref['CORE']['CONCEPT'], e~concept) then e~concept = ref['CORE']['CONCEPT']
+      e~relation = ref['CORE']['CONCEPT']
+      e~relOf = owner
+      self~mention(id)
+      return id
+    end
+    else do
+      owner = self~resolveRef(ref['OWNER'], ctx, 'owner', p)
+      core = ref['CORE']
+      /* v0.73: "her acorns" is never the one acorn she gave away */
+      id = self~findOf(core['CONCEPT'], core['ATTRS'], owner, core['PLURAL'])
+      if id == .nil then do
+        id = self~findOf(core['CONCEPT'], '', owner, core['PLURAL'])
+        if id \== .nil then self~addAttrs(ents[id], core['ATTRS'])
+      end
+      if id == .nil then do
+        id = self~findOf(core['CONCEPT'], core['ATTRS'], '', core['PLURAL'])
+        /* Pip's head is not Molly's head: a part already belongs to its whole */
+        if id \== .nil then if ents[id]~owner \== '' | ents[id]~partOf \== '' then id = .nil
+        /* "Kim's dog" is not Rex, a dog told of by name (v0.77) */
+        if id \== .nil then if ents[id]~intro == 'called' then id = .nil
+        /* nor are the acorns Mara had Pip's acorns (v0.73) */
+        if id \== .nil then if self~hadByOther(id, owner) then id = .nil
+      end
+      if ref~hasIndex('COUNT') then if id \== .nil then if self~countClash(id, ref['COUNT']) then id = .nil
+      /* v0.77: "12 cups of sugar" with no "the" or "her" is a new twelve,
+         as "twelve acorns" is */
+      if ref~hasIndex('COUNT') then if ref['COUNT'] \== '' then if ref['DET'] == 'bare' then id = .nil
+      if id == .nil then do
+        e = self~makeOf(core)
+        if ref~hasIndex('COUNT') then self~setCount(e, ref)
+        e~intro = 'poss'
+        if ref['DET'] == 'indef' then e~intro = 'indef'
+        whole = cs~wholeOf(core['CONCEPT'])
+        isPart = .false
+        if whole \== '' then if ents~hasIndex(owner) then if cs~isa(ents[owner]~concept, whole) then isPart = .true
+        if isPart then e~partOf = owner
+        else e~owner = owner
+        id = e~id
+      end
+      else if ents[id]~owner == '' then ents[id]~owner = owner
+      self~mention(id)
+      return id
+    end
+    when kind == 'def' then do
+      core = ref['CORE']
+      id = self~findOf(core['CONCEPT'], core['ATTRS'], '', core['PLURAL'])
+      if id \== .nil then if self~countClash(id, ref['COUNT']) then id = .nil
+      if id == .nil then do
+        id = self~findOf(core['CONCEPT'], '', '', core['PLURAL'])
+        if id \== .nil then if self~countClash(id, ref['COUNT']) then id = .nil
+        /* "the Russian guns" are not "the British guns" (proper adjectives
+           pick a thing out), and "the northwest pylon" is not "the northeast
+           pylon" (two values of one slot). "The soft leaf" after "a green
+           leaf" is the same leaf: new words of another slot add to it. */
+        if id \== .nil then if self~properClash(ents[id]~attrs, core['ATTRS']) then id = .nil
+        if id \== .nil then if self~slotClash(ents[id]~attrs, core['ATTRS']) then id = .nil
+        if id \== .nil then if self~kindClash(ents[id]~attrs, core['ATTRS']) then id = .nil
+        /* v0.74: "One brass, one iron, one made of driftwood." was not
+           read: "the iron key" is then not known to be the brass key */
+        if id \== .nil then if core['ATTRS'] \== '' then if self~unreadSaid(core['ATTRS'], ents[id]) then id = .nil
+        /* "One lantern glowed. ... The middle lantern hung": a thing only
+           spoken of (a tally, a need) takes no new words (v0.38) */
+        if id \== .nil then if ents[id]~hypo == 1 then if core['ATTRS'] \== '' then id = .nil
+        /* "Mara had twelve acorns. ... the green acorns": some of the twelve,
+           nobody said how many (v0.73) */
+        if id \== .nil then if core['ATTRS'] \== '' then if core['PLURAL'] then if self~counts~hasIndex(id) then id = .nil
+        if id \== .nil then self~addAttrs(ents[id], core['ATTRS'])
+      end
+      if id == .nil then id = self~bridge(core)
+      if id == .nil then do
+        e = self~makeOf(core)
+        id = e~id
+        /* v0.73: "the five acorns", five of which nothing was said before */
+        if ref['COUNT'] \== '' then if ref['COUNT'] \== .nil then self~setCount(e, ref)
+      end
+      self~mention(id)
+      return id
+    end
+    when kind == 'indef' then do
+      core = ref['CORE']
+      /* "Six acorns remained": a count to check, not six new acorns */
+      if ref['COUNT'] \== '' then if p \== .nil then do
+        r = self~ruleFor(p['EVENT'])
+        if r \== .nil then if r~pre == 'remains-if' then return 'COUNT:'core['CONCEPT']':'ref['COUNTC']':'ref['COUNT']
+      end
+      if ref~hasIndex('APPNAME') then do
+        id = self~nameEntity(ref['APPNAME'])
+        e = ents[id]
+        if cs~isa(core['CONCEPT'], e~concept) then e~concept = core['CONCEPT']
+        self~addAttrs(e, core['ATTRS'])
+        if self~mentionCount(id) = 0 then do
+          e~intro = 'called'
+          e~introAttrs = core['ATTRS']
+        end
+        self~mention(id)
+        return id
+      end
+      e = self~makeOf(core)
+      e~intro = 'indef'
+      if ref~hasIndex('AMOUNT') then e~amount = ref['AMOUNT']
+      /* "three keys": the number, for the holdings rule (story_rules.cls) */
+      if ref['COUNT'] \== '' then self~counts[e~id] = ref['COUNT']
+      if ref['OTHER'] == 1 then e~intro = 'other'
+      else self~maybeSame(e, p)
+      self~mention(e~id)
+      return e~id
+    end
+    when kind == 'every' then return 'EVERY:'||ref['CORE']['CONCEPT']
+    when kind == 'ord' then return self~resolveOrdinal(ref)
+    when kind == 'all' then return self~resolveAll(ref, p)
+    when kind == 'partof' then do
+      id = self~resolvePartOf(ref, ctx, p)
+      if id == '' then self~missRef = 'one of them'
+      else self~mention(id)
+      return id
+    end
+    when kind == 'no' then do
+      if ref['CORE']['PLURAL'] then return 'KINDS:'||ref['CORE']['CONCEPT']
+      return 'KIND:'||ref['CORE']['CONCEPT']
+    end
+    when kind == 'group' then do
+      ids = ''
+      do r over ref['REFS']
+        ids = ids self~resolveRef(r, ctx, role, p)
+      end
+      g = self~groupOf(ids)
+      self~mention(g)
+      return g
+    end
+    when kind == 'deixis' then return ref['CONCEPT']
+    when kind == 'bare' then do
+      core = ref['CORE']
+      episodic = .false
+      if p \== .nil then if p['FORM'] == 'past' then episodic = .true
+      /* dogs have very good noses: the kind keeps its adjectives */
+      if core['PLURAL'] then if \episodic then do
+        if core['ATTRS'] \== '' then return 'KINDS:'||core['CONCEPT']||'/'||core['ATTRS']~space(1, '+')
+        return 'KINDS:'||core['CONCEPT']
+      end
+      if core['PLURAL'] then do
+        e = self~makeOf(core)
+        e~intro = 'bare'
+        self~mention(e~id)
+        return e~id
+      end
+      id = self~findOf(core['CONCEPT'], core['ATTRS'], '')
+      if id == .nil then do
+        e = self~makeOf(core)
+        e~intro = 'bare'
+        id = e~id
+      end
+      self~mention(id)
+      return id
+    end
+    when kind == 'gerund' then do
+      inner = self~newProp('content')
+      inner['EVENT'] = ref['EVENT']
+      if ref['PATIENT'] \== .nil then inner['ROLES']['patient'] = ref['PATIENT']
+      self~resolveProp(inner, ctx)
+      self~store(inner)
+      return inner['ID']
+    end
+    otherwise return ''
+  end
+
+/* the sixth acorn: the acorn carrying that number, or else the latest
+   unnumbered acorn, which takes the number */
+::method resolveOrdinal
+  expose ents cs lastOrdConcept
+  use arg ref
+  cid = ''
+  if ref['CORE'] \== .nil then cid = ref['CORE']['CONCEPT']
+  if cid == '' then cid = lastOrdConcept
+  if cid == '' then return ''
+  if ref['ORDV'] == 'last' then do
+    best = ''
+    bv = -1
+    do id over ents~allIndexes
+      e = ents[id]
+      if \cs~isa(e~concept, cid) then iterate
+      if datatype(e~ordval, 'W') then if e~ordval > bv then do
+        bv = e~ordval
+        best = id
+      end
+    end
+    if best \== '' then self~mention(best)
+    return best
+  end
+  do id over ents~allIndexes
+    e = ents[id]
+    if e~ordinal == ref['ORDC'] then if cs~isa(e~concept, cid) then do
+      self~mention(id)
+      return id
+    end
+  end
+  do id over self~recent
+    e = ents[id]
+    if \cs~isa(e~concept, cid) then iterate
+    if e~ordinal \== '' | e~members \== '' | e~plural | e~status \== '' then iterate
+    e~ordinal = ref['ORDC']
+    e~ordval = ref['ORDV']
+    lastOrdConcept = cid
+    self~mention(id)
+    return id
+  end
+  /* v0.71: "the first school", with no school yet: a new one, labelled by
+     its ordinal. Until v0.70 nothing came back and the sentence was read
+     without its subject ("Had ten dogs."). */
+  if ref['CORE'] \== .nil then do
+    e = self~makeOf(ref['CORE'])
+    e~ordinal = ref['ORDC']
+    e~ordval = ref['ORDV']
+    e~intro = 'ord'
+    lastOrdConcept = cid
+    self~mention(e~id)
+    return e~id
+  end
+  self~missRef = 'the one with that number'
+  return ''
+
+/* singular, real things of a kind, in the world now */
+::method countable
+  expose ents cs
+  use arg cid
+  out = .Array~new
+  do id over ents~allIndexes~sortWith(.CaselessComparator~new)
+    e = ents[id]
+    if \cs~isa(e~concept, cid) then iterate
+    if e~plural | e~members \== '' | e~status \== '' then iterate
+    if e~ofWhole \== '' then iterate
+    if e~hypo == 1 then iterate
+    out~append(id)
+  end
+  return out
+
+/* does a thing still remain (by the rules' remains-if condition)? */
+::method remains
+  expose remainsCond
+  use arg id, p
+  if remainsCond == '' then return .true
+  return self~preState(id, 'x.'remainsCond, p) \== 'fail'
+
+::method countFinding
+  expose findings
+  use arg kind, claimed, actual, p, cid
+  fd = .Directory~new
+  fd['TYPE'] = 'COUNT'
+  fd['WHAT'] = kind
+  fd['CLAIMED'] = claimed
+  fd['ACTUAL'] = actual
+  fd['CONCEPT'] = cid
+  fd['TRUE'] = claimed = actual
+  fd['PROP'] = p
+  findings~append(fd)
+
+/* all twelve acorns: every one there is, checked against the number given */
+::method resolveAll
+  use arg ref, p
+  cid = ref['CORE']['CONCEPT']
+  /* v0.79: "all day", "all week" is one whole day. It was read as every
+     day, which is another claim; it has no reading yet. */
+  if \ref['CORE']['PLURAL'] then if self~timeUnit(ref) then do
+    self~missRef = 'all (one whole time)'
+    return ''
+  end
+  list = self~countable(cid)
+  if ref['COUNT'] \== '' then self~countFinding('all', ref['COUNT'], list~items, p, cid)
+  ids = ''
+  do id over list
+    ids = ids id
+  end
+  /* v0.66: all X with no X known yet is every X, as "every X" is; until
+     v0.65 the role was left with nothing in it ("passed on all systems") */
+  if ids == '' then if ref['COUNT'] == '' then return 'EVERY:'cid
+  /* v0.67: so is all X when some are known: "the tests passed on all
+     platforms" claims every platform, not only the ones named so far.
+     "all the platforms" (allof) and "all twelve acorns" (a count) are the
+     known ones. */
+  if ref['COUNT'] == '' then return 'EVERY:'cid
+  if ids == '' then return ''
+  g = self~groupOf(ids)
+  ents = self~ents
+  ents[g]~intro = 'all'
+  ents[g]~amount = ref['COUNTC']
+  self~mention(g)
+  return g
+
+/* a number given with a new thing ("the five acorns") */
+::method setCount
+  use arg e, ref
+  e~amount = ref['COUNTC']
+  self~counts[e~id] = ref['COUNT']
+
+/* some of a known thing: same kind, a new thing, tied to the whole */
+::method partEntity
+  expose ents
+  use arg whole
+  w = ents[whole]
+  e = self~newEntity(w~concept)
+  e~plural = w~plural
+  if w~members \== '' then e~plural = .true
+  e~ofWhole = whole
+  e~intro = 'indef'
+  self~mention(e~id)
+  return e
+
+/* "the remaining acorns", "his five remaining acorns" (v0.73): what is left
+   when this is said. It is a new thing each time, because what is left
+   changes; it carries "remaining" and any number given. "The remaining
+   acorn" is the one known acorn still there, if there is just one.
+   "Each remaining acorn" and "no remaining acorns" are left unread. */
+::method resolveRemaining
+  expose ents
+  use arg ref, ctx, p
+  core = ref['CORE']
+  kind = ref['KIND']
+  if wordpos(kind, 'def poss indef bare all allof') = 0 | ref~hasIndex('APPNAME') then do
+    self~missRef = 'remaining'
+    return ''
+  end
+  owner = ''
+  if kind == 'poss' then do
+    owner = self~resolveRef(ref['OWNER'], ctx, 'owner', p)
+    if self~missRef \== '' then return ''
+  end
+  if kind == 'def' then if \core['PLURAL'] then do
+    left = .Array~new
+    do id over self~countable(core['CONCEPT'])
+      if self~remains(id, p) then left~append(id)
+    end
+    if left~items = 1 then do
+      self~mention(left[1])
+      return left[1]
+    end
+  end
+  e = self~makeOf(core)
+  e~remaining = 1
+  if owner \== '' then do
+    e~owner = owner
+    e~intro = 'poss'
+  end
+  else if kind == 'indef' then e~intro = 'indef'
+  else if kind == 'bare' then e~intro = 'bare'
+  if ref~hasIndex('COUNT') then if ref['COUNT'] \== '' then if ref['COUNT'] \== .nil then do
+    self~setCount(e, ref)
+    /* v0.77: "had four stones left": four of hers, not all there are */
+    if p \== .nil then if p['LEFT'] == 1 then do
+      e~saidLeft = 1
+      self~mention(e~id)
+      return e~id
+    end
+    known = self~countable(core['CONCEPT'])
+    if known~items > 0 then do
+      n = 0
+      do id over known
+        if id \== e~id then if self~remains(id, p) then n = n + 1
+      end
+      if n > 0 then self~countFinding('remaining', ref['COUNT'], n, p, core['CONCEPT'])
+    end
+  end
+  self~mention(e~id)
+  return e~id
+
+/* one of the seven remaining acorns: checks the seven, picks one if any.
+   v0.73: where the acorns are known only as a number of them, or more than
+   one is taken ("two of the acorns"), the part is a new thing of its own;
+   no count is checked against acorns nobody has named. */
+::method resolvePartOf
+  expose ents
+  use arg ref, ctx, p
+  inner = ref['INNER']
+  if inner['KIND'] \== 'pron' then if inner['CORE'] == .nil then return ''
+  list = .Array~new
+  if inner['CORE'] \== .nil then list = self~countable(inner['CORE']['CONCEPT'])
+  if ref['OFN'] \= 1 | list~items = 0 then do
+    whole = self~resolveRef(inner, ctx, 'patient', p)
+    if self~missRef \== '' then return ''
+    if \ents~hasIndex(whole) then return ''
+    if \(ents[whole]~plural == 1 | ents[whole]~members \== '') then return ''
+    e = self~partEntity(whole)
+    e~plural = ref['OFN'] \= 1
+    e~amount = ref['OFC']
+    self~counts[e~id] = ref['OFN']
+    return e~id
+  end
+  cid = inner['CORE']['CONCEPT']
+  if inner['CORE']['REMAINING'] = 1 then do
+    keep = .Array~new
+    do id over list
+      if self~remains(id, p) then keep~append(id)
+    end
+    list = keep
+  end
+  if inner['COUNT'] \== '' then do
+    what = 'all'
+    if inner['CORE']['REMAINING'] = 1 then what = 'remaining'
+    self~countFinding(what, inner['COUNT'], list~items, p, cid)
+  end
+  if list~items = 0 then return ''
+  return list[list~items]
+
+/* a new indefinite thing that may be one we already know */
+::method maybeSame
+  expose ents cs findings
+  use arg e, p
+  do id over self~recent
+    o = ents[id]
+    if o~id == e~id then iterate
+    if o~concept \== e~concept then iterate
+    if o~plural \== e~plural then iterate
+    if e~attrs == '' then iterate
+    if \self~attrsMatch(o, e~attrs) then iterate
+    f = .Directory~new
+    f['TYPE'] = 'MAYBE-SAME'
+    f['A'] = e~id
+    f['B'] = o~id
+    findings~append(f)
+    return
+  end
+
+/* pronoun: agreement, recency, then the event's precondition decides */
+::method pronoun
+  expose ents cs findings lastSubj nextE lex
+  use arg ref, role, p
+  f = ref['FEATS']
+  need = ''
+  avoid = ''
+  if f~hasIndex('need') then need = f['need']
+  if f~hasIndex('avoid') then avoid = f['avoid']
+  agree = .Array~new
+  later = .Array~new
+  others = .Array~new
+  gen = ''
+  if f~hasIndex('gender') then gen = f['gender']
+  num = ''
+  if f~hasIndex('num') then num = f['num']
+  /* "it is a clever elephant": it must be something that can be an elephant */
+  kind = ''
+  if role == 'holder' then if p \== .nil then if p['ROLES']['kind']~isA(.String) then kind = p['ROLES']['kind']
+  /* v0.60: a plain pronoun is never another participant of its own clause
+     ("She gave him a single shrimp": him is not the shrimp, nor she). The
+     lexicon has no reflexives; a possessive (role owner) may be the subject's
+     own ("she put her hat on"), so owners are not held to this. */
+  coArgs = ''
+  if p \== .nil then if role \== 'owner' then do r over p['ROLES']~allIndexes
+    if r == role then iterate
+    v = p['ROLES'][r]
+    if v~isA(.String) then if ents~hasIndex(v) then coArgs = coArgs v ents[v]~members
+  end
+  /* v0.77: nor a thing this clause itself brings in: "3 more birds came to
+     join them", "He put them into bags with 9 pieces in each" */
+  newFrom = nextE + 1
+  if p \== .nil then if role \== 'owner' then if p~hasIndex('FIRSTE') then newFrom = p['FIRSTE']
+  /* v0.78: "Each pot has 40 flowers in it": in the pot */
+  if ref['LABEL'] == 'it' then if role == 'at' then if p \== .nil then if self~doerOf(p) \== '' & p['ROLES']~hasIndex('patient') then if p['EVENT'] == lex~find(.Array~of('had'), 1, 'verb')['E']['CONCEPT'] then do
+    v = self~doerOf(p)
+    if v~isA(.String) then if ents~hasIndex(v) then if ents[v]~name == '' then if \self~livingKind(ents[v]~concept) then return v
+  end
+  do id over self~recent
+    if wordpos(id, coArgs) > 0 then iterate
+    if id~substr(2) >= newFrom then if ents[id]~name == '' then iterate
+    c = ents[id]~concept
+    if gen \== '' then if self~placeNames~hasIndex(id) then iterate
+    if gen \== '' then do
+      eg = self~genderOf(id)
+      if eg \== '' then if eg \== gen then iterate
+    end
+    if num == 'pl' then if \ents[id]~plural then iterate
+    if num == 'sg' then if ents[id]~plural then iterate
+    if kind \== '' then if \cs~isa(kind, c) then if \cs~isa(c, kind) then iterate
+    if need \== '' then if \cs~isa(c, need) then do
+      others~append(id)
+      iterate
+    end
+    if avoid == 'named' then if ents[id]~name \== '' then do
+      later~append(id)
+      iterate
+    end
+    agree~append(id)
+  end
+  if avoid \== 'named' then do id over later
+    agree~append(id)
+  end
+  /* v0.60: "He thanked her" after "Old Sal ... She gave him a shrimp":
+     a pronoun with a gender passes over an unnamed thing whose gender is
+     unknown (the shrimp) when one known to have that gender is in reach.
+     A named one keeps its place by recency ("Mara met Kim. She smiled."
+     does not skip Kim), and the passed-over ones stay as the fallback. */
+  if gen \== '' then do
+    hasKnown = .false
+    do id over agree
+      if self~genderOf(id) == gen then hasKnown = .true
+    end
+    if hasKnown then do
+      kept = .Array~new
+      passed = .Array~new
+      do id over agree
+        if self~genderOf(id) == '' then if ents[id]~name == '' then do
+          passed~append(id)
+          iterate
+        end
+        kept~append(id)
+      end
+      do id over passed
+        kept~append(id)
+      end
+      agree = kept
+    end
+  end
+  /* "They all demanded their piece of the pie" after "There were two main
+     reasons": "they" doing something is people, a group (an army, an
+     organisation) or things, not an event, an attribute or an idea (v0.45).
+     "It" is left alone: "The plan was bold. It failed." The same for
+     "their" as an owner, and for a thing that is part of an idea ("the
+     hands" of the reasons, left by an unread sentence). */
+  if f['ref'] == 'third' then if num == 'pl' then if wordpos(role, 'agent owner') > 0 then if p \== .nil then if wordpos(p['ACT'], 'narrate tell') > 0 then do
+    k = agree~items
+    do while k > 0
+      cand = ents[agree[k]]
+      drop_ = self~abstractKind(cand~concept)
+      if \drop_ then if cand~owner \== '' then if ents~hasIndex(cand~owner) then drop_ = self~abstractKind(ents[cand~owner]~concept)
+      if drop_ then do
+        /* the nearest is an idea: the writer means someone the text has not
+           named, not an older thing further back ("the missiles") */
+        /* unless two people were the last subjects: "They both laughed"
+           is them (the rule below) */
+        if k = 1 then if role \== 'agent' | p['ACT'] \== 'narrate' | words(self~subjHist) < 2 then return ''
+        agree~delete(k)
+      end
+      k = k - 1
+    end
+  end
+  if agree~items = 0 then return ''
+  /* "they" as a narrated subject: the last two different people who were subjects */
+  if num == 'pl' then if wordpos(role, 'agent holder') > 0 then if p \== .nil then if p['ACT'] == 'narrate' then do
+    hist = self~subjHist~subWords
+    if hist~items >= 2 then do
+      g = self~groupOf(hist[hist~items - 1] hist[hist~items])
+      return g
+    end
+  end
+  /* "That is acorn number two": that points at what was just handled */
+  if f~hasIndex('demo') then do
+    k = .nil
+    if self~lastPatient \== '' then k = agree~index(self~lastPatient)
+    /* "That is not true": no thing was just handled, so that is a statement, not a thing */
+    if k == .nil then return ''
+    return self~lastPatient
+  end
+  /* an owner is this clause's subject if that agrees, else the last subject */
+  if role == 'owner' then if p \== .nil then do
+    cur = ''
+    if p['ROLES']~hasIndex('agent') then cur = p['ROLES']['agent']
+    if cur~isA(.String) then if agree~index(cur) \== .nil then return cur
+  end
+  /* the subject of the last sentence stays the subject if it agrees */
+  if wordpos(role, 'agent holder owner') > 0 then if lastSubj \== '' then do
+    k = agree~index(lastSubj)
+    if k \== .nil then if later~index(lastSubj) == .nil then do
+      agree~delete(k)
+      agree~insert(lastSubj, .nil)
+    end
+  end
+  /* "She pushed the flowerpot with her nose. It was heavy." (v0.36): "it"
+     is first the thing the last sentence handled, not a thing named on the
+     way (the nose she pushed with) */
+  /* but when that sentence's subject is itself an "it" ("A caterpillar
+     chewed a leaf. It left holes"), the subject stays first */
+  itSubj = .false
+  if lastSubj \== '' then if agree~index(lastSubj) \== .nil then itSubj = .true
+  if ref['LABEL'] == 'it' then if \itSubj then if self~lastPatient \== '' then do
+    k = agree~index(self~lastPatient)
+    if k \== .nil then do
+      agree~delete(k)
+      agree~insert(self~lastPatient, .nil)
+    end
+  end
+  pre = self~preFor(p, role)
+  if pre == '' then return agree[1]
+  /* known to pass beats unknown; unknown beats known to fail */
+  do id over agree
+    if self~preState(id, pre, p) == 'pass' then return id
+  end
+  do id over others
+    if self~preState(id, pre, p) == 'pass' then do
+      fd = .Directory~new
+      fd['TYPE'] = 'PRONOUN-MISMATCH'
+      fd['WORD'] = ref['LABEL']
+      fd['CHOSEN'] = id
+      fd['TEXT'] = agree[1]
+      fd['EVENT'] = p['EVENT']
+      fd['PRE'] = pre
+      fd['PROP'] = p
+      findings~append(fd)
+      return id
+    end
+  end
+  do id over agree
+    if self~preState(id, pre, p) == 'unknown' then return id
+  end
+  fd = .Directory~new
+  fd['TYPE'] = 'PRECONDITION-FAILS'
+  fd['CHOSEN'] = agree[1]
+  fd['EVENT'] = p['EVENT']
+  fd['PRE'] = pre
+  fd['PROP'] = p
+  findings~append(fd)
+  return agree[1]
+
+::method ruleFor
+  expose rules cs
+  use arg ev
+  cur = ev
+  do 64
+    if cur == '' then return .nil
+    if rules~hasIndex(cur) then return rules[cur]
+    cur = cs~parent(cur)
+  end
+  return .nil
+
+/* the precondition clause that applies to a role, if any */
+::method preFor
+  use arg p, role
+  if p == .nil then return ''
+  r = self~ruleFor(p['EVENT'])
+  if r == .nil then return ''
+  do clause over r~pre~makeArray(';')
+    parse var clause r1 '.' .
+    if r1 == role then return clause
+  end
+  return ''
+
+::method placeEntity
+  use arg place
+  parse var place . '@' id
+  return id
+
+::method prePasses
+  use arg id, clause, p
+  return self~preState(id, clause, p) \== 'fail'
+
+/* open world: 'pass', 'fail' (a known contradiction) or 'unknown' */
+::method preState
+  expose ents cs
+  use arg id, clause, p
+  if id == '' then return 'unknown'
+  if \ents~hasIndex(id) then return 'unknown'
+  e = ents[id]
+  parse var clause . '.' rest
+  if rest~pos('~') > 0 then do
+    parse var rest field '~' target
+    neg = field~right(1) == '!'
+    if neg then field = field~left(field~length - 1)
+    if field \== 'loc' then return 'unknown'
+    if e~loc == '' then return 'unknown'
+    parse var target trel '@' tcon
+    if tcon == '' then do
+      tcon = trel
+      trel = ''
+    end
+    parse value e~loc with prel '@' pent
+    ok = .false
+    if trel == '' | prel == trel then do
+      /* in a hole that is in the dirt is in the dirt */
+      x = pent
+      do 4
+        if x == '' then leave
+        if \ents~hasIndex(x) then leave
+        if cs~isa(ents[x]~concept, tcon) then do
+          ok = .true
+          leave
+        end
+        parse value ents[x]~loc with r2 '@' x
+        if r2 \== prel then leave
+      end
+    end
+    if neg then ok = \ok
+    if ok then return 'pass'
+    return 'fail'
+  end
+  parse var rest op '=' r2
+  v = p['ROLES'][r2]
+  if v == .nil then return 'unknown'
+  if \v~isA(.String) then return 'unknown'
+  if op == 'within' then do
+    if e~loc == '' then return 'unknown'
+    if self~inside(id, self~placeEntity(v)) then return 'pass'
+    return 'fail'
+  end
+  if op == 'on-same' then do
+    if e~loc == '' then return 'unknown'
+    up = ''
+    x = self~placeEntity(e~loc)
+    do 32
+      if x == '' then leave
+      up = up x
+      x = ents[x]~partOf
+    end
+    x = self~placeEntity(v)
+    do 32
+      if x == '' then leave
+      if wordpos(x, up) > 0 then return 'pass'
+      x = ents[x]~partOf
+    end
+    return 'fail'
+  end
+  if e~send(op) == '' then return 'unknown'
+  if e~send(op) == v then return 'pass'
+  return 'fail'
+
+/* "That is acorn number one": the thing it points at carries that number */
+::method nameOrdinal
+  expose ents findings lastOrdConcept
+  use arg p
+  h = p['ROLES']['holder']
+  if \h~isA(.String) then return
+  if \ents~hasIndex(h) then return
+  e = ents[h]
+  if e~ordinal == '' then do
+    e~ordinal = p['ORDC']
+    e~ordval = p['ORDV']
+    lastOrdConcept = e~concept
+  end
+  else if e~ordinal \== p['ORDC'] then do
+    fd = .Directory~new
+    fd['TYPE'] = 'CONFLICT-NUMBER'
+    fd['PROP'] = p
+    findings~append(fd)
+  end
+
+/* is entity id in or on target (or a part of it)? */
+::method inside
+  expose ents
+  use arg id, target
+  if id == '' then return .false
+  x = self~placeEntity(ents[id]~loc)
+  do 32
+    if x == '' then return .false
+    if x == target then return .true
+    x = ents[x]~partOf
+  end
+  return .false
+
+::method resolvePlace
+  use arg pp, ctx, role, p
+  np = pp['NP']
+  id = self~resolveRef(np, ctx, role, p)
+  /* v0.79: "Tom was captured in Paris. He turned away.": a name first met
+     after "in" is a place, not somebody for "he" or "she" to mean */
+  if np \== .nil then if np['KIND'] == 'name' then if pp['REL'] == self~lex~find(.Array~of('in'), 1, 'prep')['E']['CONCEPT'] then if self~mentionCount(id) <= 1 then self~placeNames[id] = 1
+  return pp['REL']||'@'||id
+
+/* resolve all refs in a prop; the agent first, then the rest */
+::method resolveProp
+  expose roleNames nextE
+  use arg p, ctx
+  roles = p['ROLES']
+  p['FIRSTE'] = nextE + 1
+  order = 'agent holder' roleNames
+  done = ''
+  do r over order~subWords
+    if wordpos(r, done) > 0 then iterate
+    done = done r
+    call one r
+    call one r||'2'
+  end
+  if p~hasIndex('SUBJ') then p~remove('SUBJ')
+  if p~hasIndex('EACHWORD') then self~eachOver(p)
+  return
+
+one:
+  parse arg rr
+  if \roles~hasIndex(rr) then return
+  v = roles[rr]
+  if \v~isA(.Directory) then return
+  if v~hasIndex('ROLES') then do
+    /* a nested prop: shares the outer agent if it has none */
+    if \v['ROLES']~hasIndex('agent') then if \v['ROLES']~hasIndex('holder') then if roles~hasIndex('agent') then v['ROLES']['agent'] = roles['agent']
+    if \v['ROLES']~hasIndex('agent') then if roles~hasIndex('holder') then do
+      h = roles['holder']
+      if \h~isA(.Directory) then v['ROLES']['agent'] = self~ownerOf(h)
+    end
+    self~resolveProp(v, ctx)
+    self~store(v)
+    roles[rr] = v['ID']
+    return
+  end
+  /* where the phrase stood, for readObservations (v0.55) */
+  np = v
+  if v~hasIndex('ROLE') then np = v['NP']
+  if self~obsTrack \== .nil then if np \== .nil then if np~isA(.Directory) then if np~hasIndex('TOK1') then do
+    if \p~hasIndex('SPANS') then p['SPANS'] = .Directory~new
+    p['SPANS'][rr] = .array~of(np['TOK1'], np['TOKN'])
+  end
+  if v~hasIndex('ROLE') then do
+    if v['NP'] == .nil then roles[rr] = v['REL']
+    else if v['REL'] == '' then roles[rr] = self~resolveRef(v['NP'], ctx, rr, p)
+    else roles[rr] = self~resolvePlace(v, ctx, rr, p)
+    if np \== .nil then if np~hasIndex('EACHOF') then do
+      parse value roles[rr] with . '@' eoId
+      if eoId \== '' then roles['each'] = eoId
+    end
+    return
+  end
+  /* v0.77: "saw three birds singing": the birds seen are the birds singing,
+     one phrase in two roles, resolved once (it was three birds, and three) */
+  if v~hasIndex('DONEAS') then roles[rr] = v['DONEAS']
+  else do
+    roles[rr] = self~resolveRef(v, ctx, rr, p)
+    if roles[rr]~isA(.String) then if roles[rr] \== '' then v['DONEAS'] = roles[rr]
+  end
+  if v~hasIndex('TOTAL') then p['TOTAL'] = 1
+  if v~hasIndex('EACHOF') then roles['each'] = roles[rr]
+  return
+
+::method ownerOf
+  expose ents
+  use arg id
+  if ents~hasIndex(id) then return ents[id]~owner
+  return ''
+
+::method store
+  expose props order nextP
+  use arg p
+  if p~hasIndex('ID') then return
+  nextP = nextP + 1
+  p['ID'] = 'P'||nextP~right(max(2, nextP~length), '0')
+  props[p['ID']] = p
+  if \p~hasIndex('LINE') then p['LINE'] = self~lineNo
+  if p['ACT'] \== 'content' then order~append(p['ID'])
+
+/* ------------------------------------------------------------------ */
+/* world: apply narrated events, check what speakers claim            */
+/* ------------------------------------------------------------------ */
+::method apply
+  expose ents cs findings
+  use arg p
+  roles = p['ROLES']
+  r0 = self~ruleFor(p['EVENT'])
+  /* copula: kind and attributes */
+  if roles~hasIndex('holder') then if roles~hasIndex('kind') then do
+    h = roles['holder']
+    if ents~hasIndex(h) then do
+      e = ents[h]
+      if e~concept == '' | cs~isa(roles['kind'], e~concept) then e~concept = roles['kind']
+      /* v0.65: a name says what it names in its first sentence, "MacOS was
+         an operating system": a name not yet typed takes a kind that is
+         not a living thing only there, so "Mara was a pain" later on does
+         not make Mara a pain */
+      else if p['POL'] \== '-' then if e~name \== '' then if e~concept == self~lex~nameConcept then if self~mentionCount(h) <= 1 then e~concept = roles['kind']
+      e~attrs = (e~attrs roles['attr'])~strip
+    end
+  end
+  if p~hasIndex('ORDC') then self~nameOrdinal(p)
+  if p['POL'] == '-' then return
+  if roles~hasIndex('holder') then if roles~hasIndex('ident') then do
+    self~identify(roles['holder'], roles['ident'], p)
+    return
+  end
+  /* "Six acorns remained": count what remains and compare */
+  if r0 \== .nil then if r0~pre == 'remains-if' then if roles['agent']~isA(.String) then if roles['agent']~pos('COUNT:') = 1 then do
+    parse value roles['agent'] with 'COUNT:' cid ':' . ':' cnt
+    n2 = 0
+    do id over self~countable(cid)
+      if self~remains(id, p) then n2 = n2 + 1
+    end
+    self~countFinding('remaining', cnt, n2, p, cid)
+    return
+  end
+  if roles~hasIndex('holder') then if \roles~hasIndex('kind') then if roles['attr'] \== .nil then do
+    if ents~hasIndex(roles['holder']) then self~addAttrs(ents[roles['holder']], roles['attr'])
+  end
+  r = self~ruleFor(p['EVENT'])
+  if r == .nil then return
+  /* narrated preconditions that fail are findings, not stops */
+  do clause over r~pre~makeArray(';')
+    if clause == '' then iterate
+    parse var clause r1 '.' .
+    if \roles~hasIndex(r1) then iterate
+    if self~preState(roles[r1], clause, p) == 'fail' then do
+      fd = .Directory~new
+      fd['LOC'] = ''
+      if ents~hasIndex(roles[r1]) then fd['LOC'] = ents[roles[r1]]~loc
+      fd['TYPE'] = 'PRECONDITION-FAILS'
+      /* an unread sentence about them since their state was last known: unsure */
+      if ents~hasIndex(roles[r1]) then if ents[roles[r1]]~stale = 1 then fd['UNSURE'] = 1
+      fd['CHOSEN'] = roles[r1]
+      fd['EVENT'] = p['EVENT']
+      fd['PRE'] = clause
+      fd['PROP'] = p
+      findings~append(fd)
+    end
+  end
+  /* v0.77: "was carrying the jar out" is under way: nothing is done yet */
+  if p['PROG'] == 1 then return
+  do eff over r~effects~makeArray(';')
+    if eff == '' then iterate
+    self~effect(eff, p)
+  end
+
+::method effect
+  expose ents findings cs
+  use arg eff, p
+  roles = p['ROLES']
+  /* a bush that shakes by itself: something unseen may be in it */
+  if eff~left(8) == 'hiding<-' then do
+    parse var eff 'hiding<-' who '!' notc
+    if \roles~hasIndex(who) then return
+    id = roles[who]
+    if \ents~hasIndex(id) then return
+    if notc \== '' then if cs~isa(ents[id]~concept, notc) then return
+    self~hiding = id
+    self~hidingProp = p['ID']
+    return
+  end
+  inferred = ''
+  check = .false
+  if eff~pos('?=') > 0 then do
+    parse var eff lhs '?=' rhs
+    check = .true
+  end
+  else parse var eff lhs '<-' rhs
+  parse var lhs who '.' field
+  if \roles~hasIndex(who) then return
+  id = roles[who]
+  if \ents~hasIndex(id) then return
+  e = ents[id]
+  val = ''
+  do alt over rhs~makeArray('/')
+    /* ^rel@hidden: the place last marked hiding, as an inference with its trail */
+    if alt~pos('@hidden') > 0 then do
+      if self~hiding == '' then iterate
+      inferred = self~hidingProp p['ID']
+    end
+    val = self~value(alt, p)
+    if val \== '' then leave
+  end
+  if val == '' then return
+  if val == 'none' then val = ''
+  if e~members \== '' then do m over e~members~subWords
+    if ents~hasIndex(m) then if \check then do
+      ents[m]~send(field'=', val)
+      if field == 'loc' then if val \== '' then ents[m]~locHist = (ents[m]~locHist val)~strip
+    end
+  end
+  if field == 'loc' then if val \== '' then if \check then do
+    e~locHist = (e~locHist val)~strip
+    e~stale = 0
+    e~locInfer = inferred
+  end
+  if check then do
+    old = e~send(field)
+    if old \== '' then do
+      if self~placeEntity(old) \== self~placeEntity(val) then do
+        fd = .Directory~new
+        fd['TYPE'] = 'CONFLICT'
+        fd['ENT'] = id
+        fd['OLD'] = old
+        fd['NEW'] = val
+        fd['PROP'] = p
+        findings~append(fd)
+      end
+      else do
+        fd = .Directory~new
+        fd['TYPE'] = 'CONSISTENT'
+        fd['ENT'] = id
+        fd['NEW'] = val
+        fd['PROP'] = p
+        findings~append(fd)
+      end
+      return
+    end
+    if field == 'loc' then e~locHist = (e~locHist val)~strip
+  end
+  e~send(field'=', val)
+
+::method value
+  expose roleNames ents cs
+  use arg alt, p
+  roles = p['ROLES']
+  if alt == 'none' then return 'none'
+  if alt~pos('@') > 0 then do
+    parse var alt rel '@' tgt
+    if wordpos(tgt, roleNames) > 0 then do
+      if \roles~hasIndex(tgt) then return ''
+      v = roles[tgt]
+      if v~pos('@') > 0 then v = self~placeEntity(v)
+      return rel||'@'||v
+    end
+    if tgt == 'hidden' then return rel||'@'||self~hiding
+    id = self~findOf(tgt, '', '')
+    if id == .nil then id = self~newEntity(tgt)~id
+    return rel||'@'||id
+  end
+  if roles~hasIndex(alt) then return roles[alt]
+  return ''
+
+::method checkSpeech
+  expose ents findings
+  use arg p
+  roles = p['ROLES']
+  /* a claim about where something is; only when the location is known.
+     An unknown location is not a contradiction (open world), so a claim
+     about an entity whose location is not known is not checked. */
+  if roles~hasIndex('holder') then if roles~hasIndex('at') then do
+    h = roles['holder']
+    tgt = self~placeEntity(roles['at'])
+    if ents~hasIndex(h) then if ents~hasIndex(tgt) then if ents[h]~loc \== '' then do
+      truth = self~inside(h, tgt)
+      if p['POL'] == '-' then truth = \truth
+      fd = .Directory~new
+      fd['TYPE'] = 'CLAIM'
+      fd['TRUE'] = truth
+      fd['LOC'] = ents[h]~loc
+      fd['PROP'] = p
+      findings~append(fd)
+    end
+  end
+  /* a character numbering things: "That is acorn number one," Pip chattered */
+  if p~hasIndex('ORDC') then self~nameOrdinal(p)
+  /* an order presupposes its precondition */
+  if p['ACT'] == 'order' then do
+    r = self~ruleFor(p['EVENT'])
+    if r \== .nil then do clause over r~pre~makeArray(';')
+      if clause == '' then iterate
+      parse var clause r1 '.' .
+      if \roles~hasIndex(r1) then iterate
+      st = self~preState(roles[r1], clause, p)
+      if st == 'unknown' then iterate
+      fd = .Directory~new
+      fd['TYPE'] = 'PREMISE'
+      fd['TRUE'] = st == 'pass'
+      fd['WHO'] = roles[r1]
+      fd['LOC'] = ''
+      if ents~hasIndex(roles[r1]) then fd['LOC'] = ents[roles[r1]]~loc
+      fd['PROP'] = p
+      findings~append(fd)
+    end
+  end
+  /* an answer: a purpose fragment after a why-question */
+  if p~hasIndex('FRAG') then do
+    do k = self~order~items to 1 by -1
+      q = self~props[self~order[k]]
+      if q['ID'] == p['ID'] then iterate
+      if q~hasIndex('ASKS') then do
+        fd = .Directory~new
+        fd['TYPE'] = 'ANSWER'
+        fd['Q'] = q
+        fd['PROP'] = p
+        findings~append(fd)
+        leave
+      end
+    end
+  end
+
+/* lower-case Cyrillic in UTF-8: А-П, Р-Я, Ё, Є, І, Ї, Ґ */
+::routine cyrLower
+  use arg t
+  out = ''
+  i = 1
+  n = t~length
+  do while i <= n
+    b = t~substr(i, 1)
+    if i < n then do
+      c = t~substr(i + 1, 1)
+      if b == 'D0'x then do
+        cv = c2d(c)
+        select
+          when cv >= 144 & cv <= 159 then do; out = out || 'D0'x || d2c(cv + 32); i = i + 2; iterate; end
+          when cv >= 160 & cv <= 175 then do; out = out || 'D1'x || d2c(cv - 32); i = i + 2; iterate; end
+          when cv >= 128 & cv <= 143 then do; out = out || 'D1'x || d2c(cv + 16); i = i + 2; iterate; end
+          otherwise nop
+        end
+      end
+      if b == 'D2'x then if c == '90'x then do
+        out = out || 'D2'x || '91'x
+        i = i + 2
+        iterate
+      end
+    end
+    out = out || b
+    i = i + 1
+  end
+  return out
