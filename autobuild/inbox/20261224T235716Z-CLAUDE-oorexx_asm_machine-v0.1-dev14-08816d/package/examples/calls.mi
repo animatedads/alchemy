@@ -1,0 +1,40 @@
+/* calls.mi - three programs: MAIN calls TAX for each of two prices, and FACT, which calls itself.
+   Each program ends with PEND; the next one begins with its name in a QPRCRTPG comment. */
+/* QPRCRTPG: MAIN */
+DCL SYSPTR .TAX  INIT("TAX", CTX("PAYLIB"), TYPE(PGM));
+DCL SYSPTR .FACT INIT("FACT", TYPE(PGM));
+DCL DD PRICE PKD(7,2) INIT(P'100.00');  DCL DD GROSS PKD(7,2);
+DCL DD N BIN(2) INIT(6);                DCL DD F PKD(15,0);
+DCL OL ARGS (PRICE, GROSS) ARG;         DCL OL FARGS (N, F) ARG;
+ENTRY * EXT;
+        CALLX    .TAX, ARGS, *;
+        CPYNV    PRICE, GROSS;
+        CALLX    .TAX, ARGS, *;
+        CALLX    .FACT, FARGS, *;
+        RTX      *;
+PEND;
+/* QPRCRTPG: TAX */
+DCL DD NET PKD(7,2) PARM;  DCL DD SUM PKD(7,2) PARM;
+DCL OL PARMS (NET, SUM) PARM EXT;
+DCL DD CALLS BIN(2) STAT INIT(0);       /* static: it counts all calls */
+DCL DD VAT PKD(7,2) AUTO;               /* automatic: new for every call */
+ENTRY * (PARMS) EXT;
+        MULT(R)  VAT, NET, P'0.20';
+        ADDN     SUM, NET, VAT;
+        ADDN(S)  CALLS, 1;
+        RTX      *;
+PEND;
+/* QPRCRTPG: FACT */
+DCL DD K BIN(2) PARM;  DCL DD R PKD(15,0) PARM;
+DCL OL PARMS (K, R) PARM EXT;
+DCL DD LESS BIN(2) AUTO;  DCL DD PART PKD(15,0) AUTO;
+DCL OL AGAIN (LESS, PART) ARG;
+DCL SYSPTR .SELF INIT("FACT", TYPE(PGM));
+ENTRY * (PARMS) EXT;
+        CPYNV    R, 1;
+        CMPNV(B) K, 2 / LO(DONE);
+        SUBN     LESS, K, 1;
+        CALLX    .SELF, AGAIN, *;
+        MULT     R, K, PART;
+DONE:   RTX      *;
+PEND;

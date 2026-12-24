@@ -1,0 +1,17 @@
+# hello.ch32 - WCH CH32V003: print through USART1, then stop as firmware stops
+USART1 = 0x40013800
+        .equ STATR, 0
+        .equ DATAR, 4
+main:   lui   s0, 0x40014          # USART1 is 0x800 below this
+        addi  s0, s0, -2048
+        la    a0, text
+next:   lbu   a1, 0(a0)
+        c.beqz a1, stop
+wait:   lw    a2, STATR(s0)
+        andi  a2, a2, 128          # room to send?
+        beqz  a2, wait
+        sw    a1, DATAR(s0)
+        c.addi a0, 1
+        c.j   next
+stop:   c.j   stop
+text:   .asciz "Merry Rexxmas from a ten cent chip\n"
