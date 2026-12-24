@@ -1,0 +1,41 @@
+oorexx_plan42_harvest v0.1-dev7 dependencies
+
+Interpreter
+- ooRexx 5.3.0 (no CATCH/FINALLY used: runs on r13196)
+- json.cls (ships with ooRexx 5.x)
+
+Estate packages (on REXX_PATH)
+- oorexx_logging_v0.7 (LoggingCore.cls, MethodInterposition.cls): progress log
+- oorexx_crypto_v0.8.6 (crypto.cls): SHA-256 for pattern ids, licence and sample
+  hashes. CryptoForeignRuntimeProvider.cls is loaded when present (with
+  runtime_reference_v0.4 and oorexx_foreign_runtime_v0.22.6); otherwise the
+  native ooRexx path answers and every output names which path produced it.
+
+Plan42 framework (path given on the command line)
+- tools/py2plan42.py: Python front end. Python is read by Python's own
+  grammar (ast); it is the estate's existing parse-only converter, run with
+  python3 -I. This package adds no Python.
+- tools/c2plan42.py (Plan42 0.1-dev21 or later: --clang-arg, and raw where a parse error is): C front end, libclang through
+  the pip wheel `libclang`, parse only; needs a host C compiler's builtin
+  headers (gcc -print-file-name=include). Only for languages=c.
+- run_plan42.rex with spec/, preferred/, external/, monitors/, rules/,
+  contracts/: renders the lower table (normalised forms).
+
+Tools
+- git (ls-remote, sparse shallow blobless fetch of one pinned commit)
+- coreutils: ls, find, wc, test, rm, mkdir
+
+Behaviour check only (bin/p42h_behaviour.rex, dev6)
+- a Python 3 (python=) with pytest 9 and the targets' test dependencies:
+  hypothesis, freezegun, pretend, tornado, pytest-asyncio, pytest-cov
+  (registers dateutil's no_cover mark), typeguard, simplejson, rich, twisted,
+  trio, anyio, charset_normalizer, urllib3, idna, certifi, pytest-httpbin,
+  trustme, PySocks, agate, openpyxl, xlrd, sqlalchemy, python-slugify,
+  olefile. Measured with Python 3.13.18 and pytest 9.1.1.
+- timeout (coreutils): ends a test run that does not finish.
+- The Plan42 framework's front end runs with frontPython= (default python3).
+- CPython targets (dev7): CPython built from commit
+  3c3c05ec04b647b404a16fc93ec6ab8bd2e1e2d3 (3.15.3), passed as cpython=.
+  Building it needs gcc, make and the headers of OpenSSL, zlib, libffi, bzip2,
+  xz, SQLite and readline; measured: 2 minutes 40 seconds on two cores.
+
