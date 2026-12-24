@@ -1,0 +1,38 @@
+{
+ "id": "ct.branches",
+ "kind": "article",
+ "sphere": "cornerman-teach",
+ "section": "design",
+ "version": "0.24",
+ "title": "Explored thought branches: the ways looked at before a plan, and why each is open or closed (24 Dec 2026)",
+ "authority": "architecture Tom Dyer (idea, possible plan, step option, requirement, blocker; 24 Dec 2026 23:13); coding and written by Claude (Opus 5.6), lane cornerman-teach. Sealed before code: REQ-00015379 (TB01-TB12)",
+ "summary": "Package oorexx_cornerman_branches v0.1-dev1, Autobuild PASS (run 20261224T233557Z-969566bad4e0-543b330c). An LLM keeps its state in prose, so one wrong step makes it write the whole tree again and walk back into a closed way. BranchBook keeps the tree outside: an idea has plans, a plan has step options (the same step name: alternatives) and requirements, blockers stand on any of them. STATE is worked out from the entries: open, in doubt, set aside, blocked. A blocker is TESTED, TOLD or GUESSED; a guess closes nothing. One blocker can stand on many branches and is lifted once. A branch that exists is not made again: the answer is the old one with its blocker. next names the guess to check first, or the blocker whose lifting would open a way. CHOOSE gives a draft for Task SLAM's PLAN.PROPOSE and names the missing fields. The journal alone gives the tree again. NOT YET: storage, MCP tools, pages, a trial with a model, a run against Task SLAM. The same thought in other words is not noticed.",
+ "invariants": [
+  "Whether a branch is open is worked out and never typed in.",
+  "A guess closes no branch.",
+  "Nothing is deleted; a change of mind needs a reason.",
+  "More than one open way is a choice to be asked for, not made silently."
+ ],
+ "provenance": [
+  {
+   "artifact": "autobuild/receipts/20261224T232233Z-CLAUDE-oorexx_cornerman_branches-v0.1-dev1-a87791.json",
+   "sha256": "2e589fb141f6c9a189da126160260784461cfbc189c0bc6881af021a53d0eccc"
+  },
+  {
+   "artifact": "packages/oorexx_cornerman_branches_v0.1-dev1/src/BranchBook.cls",
+   "sha256": "9aabe5455b296b0488e9f68396e8569fd24fd4968a930893e83310a9770f5acd"
+  },
+  {
+   "artifact": "packages/oorexx_cornerman_branches_v0.1-dev1/tests/unit_branches.rex",
+   "sha256": "2aad84b52d32ce6e302b2a9401162f883cee6ac27bd7cd7cdd02b843220217fb"
+  },
+  {
+   "artifact": "packages/oorexx_cornerman_branches_v0.1-dev1/README.md",
+   "sha256": "57550cd260de0b0123e371794bd65073697d22c36cdfd443ace352a3b9302075"
+  }
+ ],
+ "related": [
+  "ct.desktopdecisions",
+  "ct.desktopopinion"
+ ]
+}
