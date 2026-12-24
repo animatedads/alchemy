@@ -1,0 +1,45 @@
+{
+ "kind": "article",
+ "id": "emu.bios4",
+ "sphere": "rexxos-grid-emulator",
+ "version": "0.1-dev65",
+ "title": "dev63: \u00b5MI BIOS 4 and the Java \u00b5MI dev42; the dev14 allowance gone",
+ "section": "model",
+ "summary": "Architecture Tom Dyer (BIOS 4 adopted 19 Dec 2026). Coding: Claude (Opus 5.5), grid chat; Java \u00b5MI Muse (Muse Spark 1.3); the BIOS 4 change proposed by Claude (REQ-00012089), written by Muse. The parent boots \u00b5MIs only under \u00b5MI BIOS 4 (a3cf30db..., packages/umi_abi2_witness_v0.1-dev5): BIOS 3 plus the local APIC software-enabled and LVT LINT0 set to ExtINT, so 8259 interrupts reach the guest as under SeaBIOS. Every \u00b5MI family the suite runs boots under it: bank (native ooRexx), Java, Python, Rust, GA, cREXX. The Java \u00b5MI is dev42 (rexxos_umi_guest_bundles v0.1-dev4: guest built here from Muse's published source, identical to Muse's local build, d81b5841...; guest.elf64 bae49d4a...; template c4956a6d...): the run-header fix, the right export count, strings to 8191 bytes. unit_umi_mixed's allowance for Java dev14's torn UP run header (REQ-00012079, since dev45) is removed: any refusal fails. UmiNativeHost 0.1-dev63. Queue Fabric stays at dev13.",
+ "authority": "architecture Tom Dyer (9 Dec 2026: MI emulators under an MU emulator, a grid emulator, MU control sockets, a KILL command, faults on the upstream; WHERE and WHAT IP is irrelevant); coding and writing Claude (Opus 5.5) to dev63 and Claude (Fable 5.2) from dev64, grid chat; JOB ERROR, MI ERROR, StepJob, heartbeat.scn and unit_jobs by Claude (Opus 5.5), Cornerman chat",
+ "invariants": [
+  "\u00b5MIs boot under BIOS 4 only",
+  "The Java \u00b5MI is dev42, pinned",
+  "No allowance for a torn run header"
+ ],
+ "procedure": [
+  "bash tests/run_tests.sh"
+ ],
+ "provenance": [
+  {
+   "artifact": "packages/rexxos_grid_emulator_v0.1-dev65/src/UmiNativeHost.cls",
+   "sha256": "673248d57d812fbf1eccaa12ac390c7ad3bfb798da69a320f46c06bc7e55b76a",
+   "claim": "ROM_PIN, JAVA_PINS"
+  },
+  {
+   "artifact": "packages/rexxos_grid_emulator_v0.1-dev65/tests/run_tests.sh",
+   "sha256": "95c0dd59a0049a0ecebbaea2adf9ec6dc3b43c8a43a8a9f7098d000e1af94506",
+   "claim": "the bundles and BIOS paths"
+  },
+  {
+   "artifact": "packages/rexxos_grid_emulator_v0.1-dev65/README.md",
+   "sha256": "66777b5d454e6ac0d8fec20f5378119556ca50ade5e4d44a42e63bba70cbd1f4",
+   "claim": "dev63 section"
+  }
+ ],
+ "related": [
+  "emu.bank",
+  "emu.umikvm",
+  "emu.diag",
+  "emu.java46"
+ ],
+ "qualification_boundaries": {
+  "status": "dev63 Autobuild PASS 20261221T173437Z-c62334a4ca98-8079c492; carried in dev65 Autobuild PASS 20261222T115858Z-c22dbc85d541-9910e0b8",
+  "field": "sandbox only: one ooRexx process, threads per MI"
+ }
+}
