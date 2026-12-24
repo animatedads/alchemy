@@ -1,0 +1,30 @@
+PASS init makes the mail CA and the DKIM key
+PASS a second init changes nothing
+PASS check: nobody may send yet, no public certificate
+PASS a person
+PASS a program
+PASS a person's key is only in the locked .p12; a program's is a file
+PASS both may send
+PASS mailbox access: the person rw, the program ro
+PASS a second certificate for the same person is refused
+PASS another domain is refused
+PASS a path in the address is refused
+PASS a quote or slash in the name is refused
+PASS a wrong CA passphrase: nothing is kept
+PASS and no trace of that person is left
+PASS nobody else can read any of it
+PASS the CA key is locked and not in the folder for the server
+PASS check: ready
+PASS check: both certificates are good for signing and for login
+PASS check prints no key and no password
+PASS check finds a certificate for another name
+PASS and its foreign key
+PASS and that it ends soon
+PASS check finds a file that others can read
+PASS the DNS records
+PASS the DKIM record holds the public half of the key
+PASS no part of a record is longer than 255
+PASS the gateway takes Tom's mail as signed (this goes to INBOX)
+PASS the same mail in another person's name is not signed for the gateway
+PASS the mailbox password works for sending, and a wrong one does not
+RESULT PASS
