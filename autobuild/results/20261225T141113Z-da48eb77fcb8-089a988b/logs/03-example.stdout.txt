@@ -1,0 +1,26 @@
+plan | with the newest rules plugin                                OK: P1 is noted.
+option | P1 | plugin | rules dev17                                 OK: S1 is noted.
+block | S1 | core dev37 may not load dev17 | GUESSED               OK: B1 stands on S1. It is a guess, so it closes nothing until somebody checks it.
+Idea: Test kept answers on core dev37 [in doubt]
+- P1 with the newest rules plugin [in doubt]
+-- S1 plugin: rules dev17 [in doubt]
+--- B1 blocker: core dev37 may not load dev17 (a guess, not checked)
+-> Check B1 first, it is a guess: core dev37 may not load dev17. The answer decides 2 branches.
+
+check | B1 | TESTED | live run: no business rules on the page      OK: B1 stands: tested: live run: no business rules on the page.
+-> No way is left. One of these would open one if it no longer stood: B1 core dev37 may not load dev17.
+
+plan | with the plugin made for dev37                              OK: P2 is noted.
+option | P2 | plugin | rules dev12                                 OK: S2 is noted.
+option | P2 | plugin | rules dev9                                  OK: S3 is noted.
+requirement | P2 | the plugin has kept answers                     OK: R1 is noted.
+block | S3 | dev9 has no kept answers | TESTED | the tool is not t OK: B2 stands on S3.
+meet | R1 | TESTED | rules.cases answers in dev12                  OK: R1 is met.
+option | P1 | plugin | Rules DEV17.                                EXISTS: S1 is that already: blocked, B1 core dev37 may not load dev17
+choose | P2                                                        OK: P2 is chosen, with 1 step. It is a draft: Task SLAM still needs REVISION PARENT_HASH BUDGET; for each step BUDGET MAX_ATTEMPTS LEASE_SECONDS MAX_SECONDS EFFECT TEST_TEMPLATE TEMPLATE_HASH.
+Idea: Test kept answers on core dev37 [open]
+- P1 with the newest rules plugin [blocked] S1: B1 core dev37 may not load dev17
+- P2 with the plugin made for dev37 [open]
+-- R1 needs: the plugin has kept answers [met] (tested: rules.cases answers in dev12)
+-- S2 plugin: rules dev12 [open]
+-- S3 plugin: rules dev9 [blocked] B2 dev9 has no kept answers
