@@ -1,0 +1,246 @@
+{
+ "schema": "cornerman.plugin/1",
+ "id": "bench",
+ "version": "0.1-dev4",
+ "title": "Bench",
+ "summary": "Run C, Objective-C or assembly step by step on an emulator: go forward and back, put faults in, and see every variable, register and byte. Nothing is compiled.",
+ "credits": {"architect": "Tom Dyer", "coder": "Claude (Opus 5.6); C interpreter ChatGPT; C++ interpreter Muse", "lane": "cornerman-bench"},
+ "package": {"files": [{"path": "BenchSurface.cls", "sha256": "23b7fb411523ac1a8b4ce825aed58dd2c4f5473f8293660b97ea5932c0d7238f"}], "main": "BenchSurface.cls"},
+ "surface": "BenchSurface",
+ "placement": "OWN_MI",
+ "requires": {"core": ">=0.1-dev38"},
+ "scopes": {"bench.read": "READONLY", "bench.use": "USER"},
+ "data": {"stores": [{"name": "sessions", "residency": "ZONED"}]},
+ "meters": ["bench.steps"],
+ "tools": [
+  {
+   "name": "bench.engines",
+   "title": "List languages and chips",
+   "description": "List what the bench can run: each engine's id, its version, the faults it takes, what why and memory take as a target, and any caution. Call this first.",
+   "inputSchema": {"type": "object", "properties": {
+   }, "required": [], "additionalProperties": false},
+   "method": "TOOL_ENGINES",
+   "scope": "bench.read",
+   "effect": "READ",
+   "idempotent": true
+  },
+  {
+   "name": "bench.sessions",
+   "title": "List my sessions",
+   "description": "List this account's open sessions with their timelines. Runs nothing.",
+   "inputSchema": {"type": "object", "properties": {
+   }, "required": [], "additionalProperties": false},
+   "method": "TOOL_SESSIONS",
+   "scope": "bench.read",
+   "effect": "READ",
+   "content": "UNTRUSTED",
+   "idempotent": true
+  },
+  {
+   "name": "bench.open",
+   "title": "Open a program",
+   "description": "Put a program on the bench and get its state before the first step. It is run by an emulator, never compiled. The answer has the session id that every other tool takes. A program that is refused at once is an answer, not a failure of the bench.",
+   "inputSchema": {"type": "object", "properties": {
+     "engine": {"type": "string", "maxLength": 32, "description": "An id from engines, such as c or asm-z80."},
+     "source": {"type": "string", "maxLength": 262144, "description": "The whole program. For a chip: assembly, or an ELF file written in hexadecimal."},
+     "input": {"type": "string", "maxLength": 65536, "description": "Standard input for the program."},
+     "title": {"type": "string", "maxLength": 120, "description": "A name for you."}
+   }, "required": ["engine", "source"], "additionalProperties": false},
+   "method": "TOOL_OPEN",
+   "scope": "bench.use",
+   "effect": "WRITE",
+   "content": "UNTRUSTED",
+   "idempotent": false
+  },
+  {
+   "name": "bench.run",
+   "title": "Run on",
+   "description": "Run a timeline on from a step, to its end, to a breakpoint, or for count steps. stopped says why it stopped: STEP_LIMIT, BREAKPOINT, RETURNED, EXITED, REFUSED (the program did something undefined; refusal says what and on which line) or LIMIT.",
+   "inputSchema": {"type": "object", "properties": {
+     "session": {"type": "string", "maxLength": 32, "description": "From open or sessions, such as s1."},
+     "timeline": {"type": "string", "maxLength": 32, "description": "main, or t1, t2 and so on. main if left out."},
+     "from": {"type": "integer", "minimum": 0, "maximum": 1000000000, "description": "The step to start from. 0 is before the first step."},
+     "count": {"type": "integer", "minimum": 1, "maximum": 1000000, "description": "At most this many steps. 1000 if left out."}
+   }, "required": ["session"], "additionalProperties": false},
+   "method": "TOOL_RUN",
+   "scope": "bench.use",
+   "effect": "WRITE",
+   "content": "UNTRUSTED",
+   "idempotent": true
+  },
+  {
+   "name": "bench.step",
+   "title": "Step forward or back",
+   "description": "Move count steps or source lines from a step, forward or back, and get the state there. Going back costs nothing.",
+   "inputSchema": {"type": "object", "properties": {
+     "session": {"type": "string", "maxLength": 32, "description": "From open or sessions, such as s1."},
+     "timeline": {"type": "string", "maxLength": 32, "description": "main, or t1, t2 and so on. main if left out."},
+     "from": {"type": "integer", "minimum": 0, "maximum": 1000000000, "description": "The step to start from. 0 is before the first step."},
+     "count": {"type": "integer", "minimum": -100000, "maximum": 100000, "description": "How many steps or lines; below 0 goes back. 1 if left out."},
+     "unit": {"type": "string", "enum": ["step", "line"], "description": "step or line. step if left out."}
+   }, "required": ["session", "from"], "additionalProperties": false},
+   "method": "TOOL_STEP",
+   "scope": "bench.use",
+   "effect": "WRITE",
+   "content": "UNTRUSTED",
+   "idempotent": true
+  },
+  {
+   "name": "bench.breakpoint",
+   "title": "Set or clear a breakpoint",
+   "description": "Stop runs of this session at a source line. The answer lists the lines that are set.",
+   "inputSchema": {"type": "object", "properties": {
+     "session": {"type": "string", "maxLength": 32, "description": "From open or sessions, such as s1."},
+     "line": {"type": "integer", "minimum": 1, "maximum": 1000000, "description": "A line number of the source."},
+     "action": {"type": "string", "enum": ["set", "clear"], "description": "set or clear. set if left out."}
+   }, "required": ["session", "line"], "additionalProperties": false},
+   "method": "TOOL_BREAKPOINT",
+   "scope": "bench.use",
+   "effect": "WRITE",
+   "idempotent": true
+  },
+  {
+   "name": "bench.fault",
+   "title": "Put a fault in",
+   "description": "Make a new timeline that is like this one up to a step and has one fault more: a call that fails, a variable or register that changes, a bit that flips, or a stop. The old timeline stays as it is. engines says which kinds an engine takes.",
+   "inputSchema": {"type": "object", "properties": {
+     "session": {"type": "string", "maxLength": 32, "description": "From open or sessions, such as s1."},
+     "timeline": {"type": "string", "maxLength": 32, "description": "main, or t1, t2 and so on. main if left out."},
+     "step": {"type": "integer", "minimum": 0, "maximum": 1000000000, "description": "A step number: n means that n steps are done."},
+     "kind": {"type": "string", "enum": ["api_fail", "halt", "set", "register", "flip_bit", "memory"], "description": "api_fail, halt or set for source; register, flip_bit, memory or halt for a chip."},
+     "name": {"type": "string", "maxLength": 64, "description": "What the fault is put on: a call (malloc), a variable (total.sum), a register, or an address."},
+     "value": {"type": "string", "minLength": 1, "maxLength": 39, "description": "A whole number, written as text because it can be too large for a JSON number. For api_fail it is which call: 2 is the second."},
+     "title": {"type": "string", "maxLength": 120, "description": "A name for you."}
+   }, "required": ["session", "step", "kind"], "additionalProperties": false},
+   "method": "TOOL_FAULT",
+   "scope": "bench.use",
+   "effect": "WRITE",
+   "content": "UNTRUSTED",
+   "idempotent": false
+  },
+  {
+   "name": "bench.rollback",
+   "title": "Go back and start a new timeline",
+   "description": "Make a new timeline from a step of this one, without the faults that come after it. Nothing is deleted.",
+   "inputSchema": {"type": "object", "properties": {
+     "session": {"type": "string", "maxLength": 32, "description": "From open or sessions, such as s1."},
+     "timeline": {"type": "string", "maxLength": 32, "description": "main, or t1, t2 and so on. main if left out."},
+     "step": {"type": "integer", "minimum": 0, "maximum": 1000000000, "description": "A step number: n means that n steps are done."},
+     "title": {"type": "string", "maxLength": 120, "description": "A name for you."}
+   }, "required": ["session", "step"], "additionalProperties": false},
+   "method": "TOOL_ROLLBACK",
+   "scope": "bench.use",
+   "effect": "WRITE",
+   "content": "UNTRUSTED",
+   "idempotent": false
+  },
+  {
+   "name": "bench.explore",
+   "title": "Fail every call in turn",
+   "description": "Fail each allocation (or other call) that a timeline makes, one at a time, each in a run of its own, and say how each ends and what is leaked. Makes no timeline: give name, number and forkStep of a trial to fault to look into it. If more is true, call again with first set to next.",
+   "inputSchema": {"type": "object", "properties": {
+     "session": {"type": "string", "maxLength": 32, "description": "From open or sessions, such as s1."},
+     "timeline": {"type": "string", "maxLength": 32, "description": "main, or t1, t2 and so on. main if left out."},
+     "name": {"type": "string", "maxLength": 64, "description": "Only calls of this name. All if left out."},
+     "first": {"type": "integer", "minimum": 1, "maximum": 1000000, "description": "The first call to fail, counted from 1."},
+     "count": {"type": "integer", "minimum": 1, "maximum": 50, "description": "At most this many calls. 20 if left out."}
+   }, "required": ["session"], "additionalProperties": false},
+   "method": "TOOL_EXPLORE",
+   "scope": "bench.use",
+   "effect": "WRITE",
+   "content": "UNTRUSTED",
+   "idempotent": true
+  },
+  {
+   "name": "bench.state",
+   "title": "See the state",
+   "description": "Everything at one step: line, variables, heap blocks and output for source; registers, flags and the next instruction for a chip. State at step n is what the next step will find.",
+   "inputSchema": {"type": "object", "properties": {
+     "session": {"type": "string", "maxLength": 32, "description": "From open or sessions, such as s1."},
+     "timeline": {"type": "string", "maxLength": 32, "description": "main, or t1, t2 and so on. main if left out."},
+     "step": {"type": "integer", "minimum": 0, "maximum": 1000000000, "description": "A step number: n means that n steps are done."}
+   }, "required": ["session", "step"], "additionalProperties": false},
+   "method": "TOOL_STATE",
+   "scope": "bench.read",
+   "effect": "READ",
+   "content": "UNTRUSTED",
+   "idempotent": true
+  },
+  {
+   "name": "bench.memory",
+   "title": "See memory",
+   "description": "Bytes at one step, from an address of a chip or from a heap block of a program (heap2).",
+   "inputSchema": {"type": "object", "properties": {
+     "session": {"type": "string", "maxLength": 32, "description": "From open or sessions, such as s1."},
+     "timeline": {"type": "string", "maxLength": 32, "description": "main, or t1, t2 and so on. main if left out."},
+     "step": {"type": "integer", "minimum": 0, "maximum": 1000000000, "description": "A step number: n means that n steps are done."},
+     "address": {"type": "string", "maxLength": 64, "description": "An address (4198400 or 0x401000), or a heap block (heap2)."},
+     "count": {"type": "integer", "minimum": 1, "maximum": 4096, "description": "How many bytes. 64 if left out."}
+   }, "required": ["session", "step", "address"], "additionalProperties": false},
+   "method": "TOOL_MEMORY",
+   "scope": "bench.read",
+   "effect": "READ",
+   "content": "UNTRUSTED",
+   "idempotent": true
+  },
+  {
+   "name": "bench.changes",
+   "title": "See what steps did",
+   "description": "What each step from first to last wrote: where, the old value, the new one, and by what. At most 200 steps in one answer.",
+   "inputSchema": {"type": "object", "properties": {
+     "session": {"type": "string", "maxLength": 32, "description": "From open or sessions, such as s1."},
+     "timeline": {"type": "string", "maxLength": 32, "description": "main, or t1, t2 and so on. main if left out."},
+     "first": {"type": "integer", "minimum": 0, "maximum": 1000000000, "description": "Where to begin."},
+     "last": {"type": "integer", "minimum": 0, "maximum": 1000000000, "description": "Where to end."}
+   }, "required": ["session", "first", "last"], "additionalProperties": false},
+   "method": "TOOL_CHANGES",
+   "scope": "bench.read",
+   "effect": "READ",
+   "content": "UNTRUSTED",
+   "idempotent": true
+  },
+  {
+   "name": "bench.why",
+   "title": "Ask who wrote this",
+   "description": "The last write to a variable, register or address before a step: its step, line, old value and new value. This is the way to walk back from a wrong value to its cause.",
+   "inputSchema": {"type": "object", "properties": {
+     "session": {"type": "string", "maxLength": 32, "description": "From open or sessions, such as s1."},
+     "timeline": {"type": "string", "maxLength": 32, "description": "main, or t1, t2 and so on. main if left out."},
+     "step": {"type": "integer", "minimum": 0, "maximum": 1000000000, "description": "A step number: n means that n steps are done."},
+     "target": {"type": "string", "maxLength": 64, "description": "A variable (total.sum), a register, a flag or an address."}
+   }, "required": ["session", "step", "target"], "additionalProperties": false},
+   "method": "TOOL_WHY",
+   "scope": "bench.read",
+   "effect": "READ",
+   "content": "UNTRUSTED",
+   "idempotent": true
+  },
+  {
+   "name": "bench.compare",
+   "title": "Compare two timelines",
+   "description": "The first step at which two timelines differ, and how each ends.",
+   "inputSchema": {"type": "object", "properties": {
+     "session": {"type": "string", "maxLength": 32, "description": "From open or sessions, such as s1."},
+     "one": {"type": "string", "maxLength": 32, "description": "A timeline. main if left out."},
+     "two": {"type": "string", "maxLength": 32, "description": "The other timeline."}
+   }, "required": ["session", "two"], "additionalProperties": false},
+   "method": "TOOL_COMPARE",
+   "scope": "bench.read",
+   "effect": "READ",
+   "content": "UNTRUSTED",
+   "idempotent": true
+  },
+  {
+   "name": "bench.close",
+   "title": "Close a session",
+   "description": "Delete a session with all its timelines. This cannot be undone.",
+   "inputSchema": {"type": "object", "properties": {
+     "session": {"type": "string", "maxLength": 32, "description": "From open or sessions, such as s1."}
+   }, "required": ["session"], "additionalProperties": false},
+   "method": "TOOL_CLOSE",
+   "scope": "bench.use",
+   "effect": "DESTRUCTIVE",
+   "idempotent": false
+  }
+ ]
+}
