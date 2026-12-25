@@ -1,0 +1,1 @@
+int main(){ std::istringstream f("l1 w\nl2\n\nl4"); std::string l; int n=0; while(std::getline(f,l)){ std::istringstream w(l); std::string q; while(w>>q) std::cout<<q<<"."; ++n; } std::cout<<n; return 0; }

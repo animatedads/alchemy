@@ -1,0 +1,2 @@
+struct P{ int a,b; bool operator<(const P& o) const { return a<o.a || (a==o.a&&b<o.b); } };
+int main(){ std::map<P,int> m; m[{1,2}]=3; m[P{0,5}]=4; ++m[{1,2}]; for(auto& [k,v]:m) std::cout<<k.a<<k.b<<v<<" "; std::cout<<m.count(P{1,2})<<m.count({9,9})<<m.at({0,5}); m.erase({0,5}); std::cout<<m.size()<<m.begin()->first.b; auto it=m.find({1,2}); std::cout<<(it!=m.end())<<it->second; std::map<P,std::string> n{{{3,1},"x"},{{2,1},"y"}}; std::cout<<n.begin()->second<<n.size(); auto w=n; w[{0,0}]="z"; std::cout<<w.size()<<n.size()<<w.begin()->second; return 0; }

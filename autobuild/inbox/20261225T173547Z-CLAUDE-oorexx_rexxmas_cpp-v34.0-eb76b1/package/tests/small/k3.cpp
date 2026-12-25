@@ -1,0 +1,2 @@
+#include <cmath>
+int main(){ std::cout<<std::sin(1.0)<<" "<<std::cos(1.0)<<" "<<std::tan(1.0)<<" "<<std::atan(1.0)*4<<" "<<std::atan2(1.0,-1.0)<<" "<<std::exp(1.0)<<" "<<std::log(10.0)<<" "<<std::log10(1000.0)<<" "<<std::log2(8.0)<<" "<<std::sin(10.0)<<" "<<std::exp(-3.5)<<" "<<std::asin(0.5)<<" "<<std::acos(0.5)<<" "<<std::cbrt(27.0)<<" "<<std::atan2(-1.0,-1.0)<<" "<<std::atan(-20.0)<<" "<<std::sinh(1.0)<<" "<<std::cosh(1.0)<<" "<<std::tanh(1.0); return 0; }
