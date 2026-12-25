@@ -1,0 +1,43 @@
+Cornerman v0.1-dev41: who pays, and a customer's own Claude organization. Architecture and decision: Tom Dyer (24 Dec 2026, 17:15: "and then it bills their anthropic acct"; 25 Dec 2026, 19:32: "Openai and xai will have similar features").
+Expectations: Claude (Opus 5.6), Cornerman chat, 25 Dec 2026, written before the code.
+Rules of the other side: platform.claude.com/docs/en/manage-claude/oauth-apps (linked-billing with set-up-your-app, link-and-bill-a-customer, manage-customers, credential-for-each-customer, what-your-customers-see, errors; oauth-reference) and the Linked Billing Beta Terms, read on 25 Dec 2026.
+The way chosen: each customer's own access token. It can bill that customer and nobody else, so a mistake here cannot bill us or another customer.
+Not in this version: OpenAI's and xAI's ways, streamed answers, a check of the link's state between calls.
+Not provable here: that Anthropic takes a client secret and an ordinary API key for these calls. The tests use a stand-in.
+
+SETTINGS
+LB01 Without claudebilling=ON nothing changes: /keys has no link button, the callback answers 404, and no call goes to auth.claude.com.
+LB02 With claudebilling=ON, listen is refused, with a code and a reason, when claudeclient, secrets/claude-client.secret or secrets/claude-operator.key is missing, empty or readable by others, or when outside is not LIVE. selftest says the same and opens no socket.
+LB03 providers.src says for each provider who can pay: PAYS: key, or key and linked. Only anthropic has linked. A link for another provider is refused.
+
+LINKING
+LB04 The person's own button on /keys, with a cap for one call and for a day, makes a user profile at Anthropic once, with an opaque reference and no name or address; it is kept and used again. Then a pushed request with scope "billing:attribution offline_access", organization_shared, platform, S256, a state and that profile. The browser goes to Anthropic with client_id and request_uri only.
+LB05 The page says before the button: this uses Claude Platform credit and not a Claude subscription; Anthropic bills the customer directly; Admin or Billing role is needed; the questions run under Cornerman's organization and its data settings there.
+LB06 The callback checks state, then iss, then error, and that the same account is signed in. An unknown, used or 15 minutes old state, another browser or another account, another iss, or an error: no exchange, no link.
+LB07 A sound callback makes one exchange, and /keys then says that the linked organization pays. Tokens are in the vault only, enciphered and with a MAC; they are in no page, log line or answer.
+LB08 An exchange that fails or gives no refresh token leaves no link, and the person is told to try again. A new try first ends at Anthropic what the profile may still have.
+LB09 At most a quarter of the workers wait for Anthropic, and other people are answered meanwhile.
+
+WHO PAYS
+LB10 With a link the call carries the customer's access token and no other credential, and a stored key is not used. The caps of the link hold. A person with a link and no key can ask for a second opinion.
+LB11 A quote, the opinions page and opinion.status say who pays. When that has changed between quote and send, nothing is sent (PAYER_CHANGED).
+LB12 A question of a plugin (dev36) is paid in the same way, under its own caps too.
+LB13 A link that has ended, or a node with claudebilling off, refuses the call. The key is never used in its place unless the person removes the link.
+
+RENEWING
+LB14 A token with less than 10 minutes left is renewed before the call: one renewal for each customer at a time, other calls of that customer wait for it, and everyone else is served.
+LB15 The vault says RENEWING, on disk, before the renewal token leaves; the new renewal token is on disk before the new access token is used.
+LB16 Not reached, 429, 503 and another 4xx: the link stays and the call has not been sent. invalid_grant: the link has ended. An answer that is lost: the same token once more, within 4 seconds of the first, and otherwise the link has ended.
+LB17 A service that starts and finds RENEWING does not send that token: the link has ended and the person is asked to link again.
+
+REFUSALS
+LB18 402 spend limit or no credit, 403 not billable, 403 not authorized, 429 our own limit and 401: each has its own word in opinion.status and a sentence on what the person can do. 401 makes the next call renew first. 403 not authorized ends the link, but not in its first minute. No refused call is sent again by itself.
+
+ENDING
+LB19 The person's button ends the link here at once and then at Anthropic. When Anthropic cannot be told, the page says so and names Anthropic's own page for it. A renewal that comes back after that is thrown away.
+LB20 A purge takes the link out of the vault and out of every kept snapshot. A move takes it along, and the old node keeps nothing. verify and drill check the MAC of links too.
+LB21 No log line has a secret, token, code, state, verifier or address.
+LB22 tools/mi/MANIFEST.txt names the setting, the two secrets and the hosts.
+
+SELF
+PV20 The changed classes answer 0.1-dev41, and all 701 earlier expectations pass.

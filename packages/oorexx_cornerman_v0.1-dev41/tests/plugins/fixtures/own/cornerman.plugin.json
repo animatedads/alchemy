@@ -1,0 +1,54 @@
+{
+ "schema": "cornerman.plugin/1",
+ "id": "own",
+ "version": "0.1",
+ "title": "Test plugin own",
+ "summary": "dev23 test fixture own",
+ "credits": {
+  "architect": "Tom Dyer",
+  "coder": "Claude (Opus 5.5)",
+  "lane": "sleeper-hold"
+ },
+ "package": {
+  "files": [
+   {
+    "path": "OwnSurface.cls",
+    "sha256": "0407249a5fb3b200ff48abadf2c06b5b226591eaa8d8c69d013bf25623966fbf"
+   }
+  ],
+  "main": "OwnSurface.cls"
+ },
+ "surface": "OwnSurface",
+ "placement": "OWN_MI",
+ "requires": {
+  "core": ">=0.1-dev23"
+ },
+ "scopes": {
+  "own.read": "READONLY"
+ },
+ "tools": [
+  {
+   "name": "own.say",
+   "title": "Say",
+   "description": "x",
+   "inputSchema": {
+    "type": "object",
+    "properties": {
+     "text": {
+      "type": "string",
+      "maxLength": 200,
+      "description": "Text to echo"
+     }
+    },
+    "required": [
+     "text"
+    ],
+    "additionalProperties": false
+   },
+   "method": "SAY",
+   "scope": "own.read",
+   "effect": "READ",
+   "idempotent": true
+  }
+ ]
+}
