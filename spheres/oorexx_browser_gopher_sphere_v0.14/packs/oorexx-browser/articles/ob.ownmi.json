@@ -1,0 +1,63 @@
+{
+ "id": "ob.ownmi",
+ "kind": "article",
+ "sphere": "oorexx-browser",
+ "section": "design",
+ "version": "0.14",
+ "title": "The browser as a Cornerman plugin in its own MI",
+ "authority": "architecture and decisions Tom Dyer; JavaScript engine and first browser Muse (Meta Muse); separation, safeguards, MCP and plugin coded by Claude (Opus 5.6); written by Claude (Opus 5.6), lane cornerman-browser, 25 Dec 2026",
+ "summary": "Tom Dyer, 24 Dec 2026: the browser gets its own MI, and rendering and JavaScript a µMI. plugin_own_mi/ is the plugin for that, for oorexx_cornerman v0.1-dev40 or later (core, plugin host and link: Claude (Opus 5.6), Cornerman chat). A tool answers with the page itself; there is no ticket and no browser.result. The manifest marks page text as UNTRUSTED, so the core puts its own warning on it. Two programs run in the browser's MI: Cornerman's plugin host, which has the key of the link and never touches the web, and bin/host.rex ... umi, which has the web and no key. Between them are the plugin's stores orders and answers. The core sends the checked arguments and opaque ids, no address, token or key. Tested by tests/unit_own.rex, 16 checks, with core, both hosts and the µMIs as separate processes on one computer: a page in one call, a held form, two customers at once, a slow page that keeps nobody else waiting, nothing left in the stores, and the MI going away.",
+ "invariants": [
+  "Not on a node. Tom Dyer decides on the node, the addresses, the firewall, the sites and the signature.",
+  "LINK id=browser ... seconds=110 and LIMIT id=browser wait=100 give slow pages time. Without them a tool waits 55 seconds and the page can be read a little later with browser.read.",
+  "A person says yes or no on Cornerman's page /approvals (the page and its contract: Claude (Opus 5.6), Cornerman chat, dev40). The plugin gives what waits, with address and every field whole, through browser.approvals, and takes the answer through browser.approval_answer. No tool has these two methods.",
+  "The outcome is SENT, DECLINED, GONE (the page has changed, nothing was sent) or FAILED. A second press gives the first outcome and sends nothing. What waited is dropped when the account opens another page.",
+  "The list is read from the store, so it answers while a slow page loads.",
+  "plugin/ stays for cores before dev38: ob.cornerman."
+ ],
+ "provenance": [
+  {
+   "artifact": "packages/oorexx_browser_v0.1-dev17/oorexx_cornerman_browser_v0.1-dev15/plugin_own_mi/CmBrowserSurface.cls",
+   "sha256": "8270e7e3e761183d805f465d339cc92babdc926a9f28027be471ad777b9aaa63"
+  },
+  {
+   "artifact": "packages/oorexx_browser_v0.1-dev17/oorexx_cornerman_browser_v0.1-dev15/plugin_own_mi/cornerman.plugin.json",
+   "sha256": "5897613d25f499108695aeac624e926895d97d3eb517f04bcb58dd5a16492c0c"
+  },
+  {
+   "artifact": "packages/oorexx_browser_v0.1-dev17/oorexx_cornerman_browser_v0.1-dev15/tests/unit_own.rex",
+   "sha256": "e09ac5227ff5e9f94425b352f4c6459bf03f4d82b62fe0233d4b601a6fb8a9a8"
+  },
+  {
+   "artifact": "packages/oorexx_browser_v0.1-dev17/oorexx_cornerman_browser_v0.1-dev15/tests/run_core.sh",
+   "sha256": "3babf2e0a7907f587e8cfeae6ff7fe3ccdcc6b58b7082e8d2d982758fdef26e4"
+  },
+  {
+   "artifact": "packages/oorexx_browser_v0.1-dev17/oorexx_cornerman_browser_v0.1-dev15/tools/mi/MANIFEST.txt",
+   "sha256": "7d8fa0ad2c31c20fea00902b7dd4ead9eb26fef92d7623f478ba01e831b26a1f"
+  },
+  {
+   "artifact": "packages/oorexx_browser_v0.1-dev17/oorexx_cornerman_browser_v0.1-dev15/README.md",
+   "sha256": "f7c346b3083bd3163012e5a7a9866ee098a773b12bda8e58ed3ae25d6a93edd8"
+  }
+ ],
+ "related": [
+  "ob.start",
+  "ob.packages",
+  "ob.api",
+  "ob.safeguards",
+  "ob.engine",
+  "ob.profiles",
+  "ob.prepared",
+  "ob.kept",
+  "ob.speed",
+  "ob.name",
+  "ob.libraries",
+  "ob.threads",
+  "ob.cornerman",
+  "ob.umi",
+  "ob.large",
+  "ob.panel",
+  "ob.tests"
+ ]
+}

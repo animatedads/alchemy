@@ -1,0 +1,47 @@
+{
+ "id": "ob.tests",
+ "kind": "article",
+ "sphere": "oorexx-browser",
+ "section": "limits",
+ "version": "0.14",
+ "title": "What was tested, and what is open",
+ "authority": "architecture and decisions Tom Dyer; JavaScript engine and first browser Muse (Meta Muse); separation, safeguards, MCP and plugin coded by Claude (Opus 5.6); written by Claude (Opus 5.6), lane cornerman-browser, 25 Dec 2026",
+ "summary": "Tested by Claude in a cloud workspace on ooRexx 5.3.0 r14252: sh tests/autobuild.sh (addresses 19 checks, transport 77, the engine's 16 suites of Muse, 40 checks of the host seam and the engine's limits, 42 of the language as libraries use it, browser 99, sessions 65, host 15 and as root 22 more, a browser in a µMI 38 and the host with µMIs 15, a grid scenario that kills the live MI, real Cornerman core 13 and in an MI of its own 12, boundaries) and the panel in a terminal (10, needs python's pyte, not part of Autobuild). Open: sorting, joining and some other work inside the engine is not seen by the script budget. IPv4 only. No WebSocket, canvas, uploads or downloads. GOV.UK loads without a script error; the second load took 5.7 seconds with its scripts and 2.4 under the profile relentless.",
+ "invariants": [
+  "Not run by Claude on ooRexx r13196 or r13762: Autobuild's receipt is the evidence for its own interpreter.",
+  "A test site that misbehaves on purpose is in oorexx_web_transport tests/site.py; it listens on 127.0.0.1 only."
+ ],
+ "provenance": [
+  {
+   "artifact": "packages/oorexx_browser_v0.1-dev17/tests/autobuild.sh",
+   "sha256": "61e79390d6c1a54fd27ad2776bbc10c5d42a47403878fbcffa9e687fa92740c3"
+  },
+  {
+   "artifact": "packages/oorexx_browser_v0.1-dev17/oorexx_web_transport_v0.1-dev5/tests/site.py",
+   "sha256": "1dcfac5880ec27b44335f3176b0e3ac0a96d57a77a5788fd6651165ad475f42b"
+  },
+  {
+   "artifact": "packages/oorexx_browser_v0.1-dev17/oorexx_cornerman_browser_v0.1-dev15/tests/test_session.rex",
+   "sha256": "70603d5409493d94e24ac2963ddf6671329ad2ac171285143447ecbfe01b96cd"
+  }
+ ],
+ "related": [
+  "ob.start",
+  "ob.packages",
+  "ob.api",
+  "ob.safeguards",
+  "ob.engine",
+  "ob.profiles",
+  "ob.prepared",
+  "ob.kept",
+  "ob.speed",
+  "ob.name",
+  "ob.libraries",
+  "ob.threads",
+  "ob.cornerman",
+  "ob.ownmi",
+  "ob.umi",
+  "ob.large",
+  "ob.panel"
+ ]
+}
