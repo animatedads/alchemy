@@ -1,0 +1,52 @@
+{
+ "id": "ob.prepared",
+ "kind": "article",
+ "sphere": "oorexx-browser",
+ "section": "design",
+ "version": "0.13",
+ "title": "Prepared pages: when no script runs, no engine is made",
+ "authority": "architecture and decisions Tom Dyer; JavaScript engine and first browser Muse (Meta Muse); separation, safeguards, MCP and plugin coded by Claude (Opus 5.6); written by Claude (Opus 5.6), lane cornerman-browser, 24 Dec 2026",
+ "summary": "Tom Dyer, 24 Dec 2026: there is an argument for preparing unwieldy pages, those that do not need their JavaScript to be shown properly. When scripts are off, or a profile puts every script of a page out of action (ob.profiles), the browser prepares the page: no JavaScript engine is made; script and template nodes and drawings without words go; of the style rules only those stay that a screen of text depends on, so what a page hides stays hidden. Eight kept pages gave the same lines and links as before. Loading and drawing, seconds, dev11 and dev13: a long Wikipedia article 22.7 and 3.8, gov.uk 2.9 and 0.9, react.dev 8.6 and 1.2, python.org 6.4 and 0.5. Memory of the process after the first page: 555 MB and 270, of which about 100 is free memory asked for at the start (REXXMAS_HEAP_ROOM_MB). In ChatGPT's native guest dev38 (ob.large) prepared pages took 2.8 seconds for gov.uk, 2.2 for react.dev and 12.0 for the article, at a peak of about 400 MB. A page that has fewer than 40 words without its scripts is read again with them, in full.",
+ "invariants": [
+  "A program that asks for browser~engineObject still gets an engine, made then.",
+  "Styling is faster for every page: a selector such as .x a is tried only where an x stands above.",
+  "An engine that is disposed of is let go. Before engine v0.9-dev8 about 45 MB and the whole page stayed for each one."
+ ],
+ "provenance": [
+  {
+   "artifact": "packages/oorexx_browser_v0.1-dev16/oorexx_web_browser_v0.1-dev11/src/Browser.cls",
+   "sha256": "b1442a748fb06545f09294ae212d0e982a538f43c688350f1be4aa7ca3dd8685"
+  },
+  {
+   "artifact": "packages/oorexx_browser_v0.1-dev16/oorexx_web_browser_v0.1-dev11/src/DOMCSS.cls",
+   "sha256": "461e622792459692064e2f5d9967b0c6850947d2f30efc97e04754d95e63ec4b"
+  },
+  {
+   "artifact": "packages/oorexx_browser_v0.1-dev16/oorexx_web_browser_v0.1-dev11/tests/test_prepared.rex",
+   "sha256": "59b2b4fa091dff9a06d692f9082ab8d84ba6c6c88a6a2c67cbedacb794b32db7"
+  },
+  {
+   "artifact": "packages/oorexx_browser_v0.1-dev16/oorexx_js_engine_v0.9-dev10/tests/test_release.rex",
+   "sha256": "5d08f990c2d9c5c2499b29280f37f4a6bedc2dbc26fbea48ed36a057995b3d7d"
+  }
+ ],
+ "related": [
+  "ob.start",
+  "ob.packages",
+  "ob.api",
+  "ob.safeguards",
+  "ob.engine",
+  "ob.profiles",
+  "ob.kept",
+  "ob.speed",
+  "ob.name",
+  "ob.libraries",
+  "ob.threads",
+  "ob.cornerman",
+  "ob.ownmi",
+  "ob.umi",
+  "ob.large",
+  "ob.panel",
+  "ob.tests"
+ ]
+}
