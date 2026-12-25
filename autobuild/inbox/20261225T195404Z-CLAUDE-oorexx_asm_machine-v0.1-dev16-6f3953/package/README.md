@@ -1,0 +1,582 @@
+# oorexx_asm_machine v0.1-dev16
+
+Assembly language, interpreted in ooRexx, for eight chips, three whole microcontrollers and one machine that is no chip at all. Write some assembly, or bring a compiler's machine
+code, have it checked for the chip it is meant for, run it, and step forward and back.
+
+- Architecture: Tom Dyer
+- Code and tests: Claude (Opus 5.6); the Machine Interface: dev9 Claude (Opus 5.6), dev10 to dev13 Claude (Fable 5.2), dev14 to dev16 Claude (Opus 5.6); Control Language (`IbmCl.cls`): Claude (Opus 5.6)
+- This file: Claude (Opus 5.6), 25 December 2026; the parts on the Machine Interface revised by Claude (Fable 5.2)
+- Rasen Falcon lane: `rexxmas-asm`, sister of `rexxmas-c-cpp` and `rexxmas-objc`
+
+| Chip | `--chip` | Syntax | Surroundings |
+|---|---|---|---|
+| Intel 64 / AMD64, integer, SSE and SSE2 | `x86-64` | NASM | Linux system calls |
+| Motorola MC68000, complete | `m68000` | Motorola, EASy68K | TRAP #15 tasks |
+| RISC-V RV32IMAC | `riscv32` | GNU | Linux system calls |
+| WCH CH32V003 (RISC-V RV32EC) | `ch32v003` | GNU | 16 KB flash, 2 KB RAM, USART1 |
+| ARM7TDMI (ARMv4T), ARM and Thumb | `armv4t` | GNU | Linux system calls |
+| MOS 6502, with cycles | `mos6502` | common 6502 | C64 CHROUT and CHRIN |
+| Zilog Z80, with T states | `z80` | Zilog | CP/M BDOS 0, 1, 2, 9 |
+| Intel 8051, 256 bytes of RAM, with machine cycles | `mcs51` | Intel ASM51 | serial port, plain ports |
+| Microchip ATmega328P (Arduino Uno), with clocks | `atmega328p` | GNU avr-as | the whole chip, see below |
+| Microchip ATmega2560 (Arduino Mega, small PLCs), with clocks | `atmega2560` | GNU avr-as | the whole chip |
+| ST STM32F103CB (Cortex-M3, "Blue Pill") | `stm32f103cb` | GNU as, unified | the whole chip, see below |
+| IBM Machine Interface (System/38, AS/400, IBM i) | `ibm-mi` | that of QPRCRTPG | the job that calls the program, see below |
+
+## Use
+
+    rexx asm.rex run examples/strings.asm
+    rexx asm.rex run examples/hello.arm
+    rexx asm.rex run examples/hello.a51
+    rexx asm.rex debug examples/faulty.asm
+    rexx asm.rex isa z80 DAA
+    rexx asm.rex run a.out                                   a linked ELF file
+    rexx asm.rex run a.out --entry fib --set edi=10          one function of it
+    rexx asm.rex freeze a.out --steps 900 --to a.state       and later: rexx asm.rex debug a.state
+    rexx asm.rex help
+
+Other commands: `check` `list` `trace` `witness`. In the debugger `s` steps, `b` steps back, `c` and `rc` run
+forward and backward to a breakpoint or a watch, and `why X` names the instruction that last set a register,
+a flag or a label.
+
+`tests/witness/run_bytes.rex` runs raw machine code. RISC-V, ARM and Thumb also take the text that `gcc -S` writes,
+as long as it needs no library.
+
+## Microcontrollers for control systems
+
+The ATmega chips come with what makes them controllers: interrupts, timers with PWM and capture, the converter, ports, serial ports,
+SPI as master, EEPROM, sleep, and the watchdog. A program that avr-gcc built runs unchanged.
+
+    rexx asm.rex run examples/blink.avr
+    rexx asm.rex run examples/control.elf --stimuli examples/control.stimuli
+    rexx asm.rex run sketch.elf --pin PC0=2500mV --pin PD2=1 --hertz 8000000
+
+- **Stimuli** say what happens at the pins: lines of `CLOCK PIN VALUE`, a value is 0, 1, ? or a voltage.
+- **Interrupts** are steps of their own on the tape, `<TIMER1_COMPA>`. All of it goes back and forward.
+- **In the debugger** `io` shows registers, pins, and in words what each timer does (`PD6 (OC0A): PWM 50.39% at 976.56 Hz`);
+  `pin PC0 1200mV` changes the world from here on; `why TCCR1B`, `watch PB5` work with registers and pins.
+- **Found while running**: a handler that leaves SREG or a register changed, an interrupt without a handler, a stack that grows into
+  the variables, a watchdog nobody served, a converter channel or an input with nothing connected, characters lost in a full serial
+  register, EEPROM and watchdog changes without their unlocking step, a pin driven from two sides, reserved registers.
+- **When it ends**: a jump to itself or a sleep that no interrupt can end. With interrupts on, both skip to the next event.
+- **Assembly**: names of registers and bits are known; `.vector TIMER1_COMPA` places a handler; `IN`, `OUT`, `SBI` take register names
+  and refuse those out of their reach. `.org` counts bytes, as in avr-as.
+- **Not modelled, refused by name**: TWI, SPI as slave, the analogue comparator's interrupt, the boot loader section, timer 2 on a watch
+  crystal, division of the clock. SPI hears FF. The other end of the serial port waits until a character was read.
+- Time is counted in clocks. The converter answers exactly; a real one has noise and offset.
+- Speed: about 4,000 instructions a second, so 10 ms of a busy chip take half a minute; sleeping costs nothing.
+
+### STM32F103
+
+Clocks, ports, pin interrupts, four timers, three serial ports, two SPI as master, two I2C as master, CAN, two converters, DMA, watchdog, CRC, SysTick and the
+nested interrupts of the Cortex-M3. A program that arm-none-eabi-gcc built for the chip runs unchanged; ST's own register names are used
+everywhere.
+
+    rexx asm.rex run examples/blink.m3
+    rexx asm.rex run firmware.elf --pin PA0=1650mV --stimuli pins.txt
+    rexx asm.rex debug firmware.elf                          io, why TIM1_CCR1, pin PB12 0
+
+- **Timers**: up, down and centred, PWM, complementary pairs with dead time, repetition counter, emergency stop, capture, encoder,
+  one-shot, one timer as clock or reset of another, starting the converter, asking DMA.
+- **Interrupts**: priorities, groups, BASEPRI, PRIMASK, nesting, PendSV and SVC, two stacks. A program that switches tasks with PendSV works.
+- **Found while running**, by name: a peripheral used while its clock is off (`CLOCK_OFF`), too few wait states of the flash
+  (`FLASH_LATENCY`), PB3, PB4 or PA15 still held by the debug port (`DEBUG_PIN`), a serial port whose pin was not given to it
+  (`USART_PIN`), one pin given to two functions (`PIN_SHARED`), SPI that turns itself off (`SPI_NSS`), a converter start without its trigger
+  (`ADC_TRIGGER`), buses or converter clocked too fast, a function address without its Thumb bit, an exception without a handler.
+- **Where the chip would enter HardFault, the run stops** and says why. HardFault handlers are not called.
+- **Assembly**: `.vector SysTick, tick` fills the vector table; `RCC_APB2ENR` is an address and `RCC_APB2ENR_IOPCEN` a mask; conditions need
+  their `it`, as in GNU as; the text of `gcc -S` is taken.
+- **Linking**: `-T examples/stm32f103.ld`, or any script that puts the program at 0x08000000.
+- **Not modelled, refused by name**: the real-time clock, the window watchdog, USB, I2C as slave and with SMBus, writing the flash, SPI as slave, joined
+  converters, gated timers, DMA bursts, Standby, sleep on exit.
+- **Approximate**: clocks of the core follow ARM's table without wait states, so they repeat exactly and are near those of the chip, not
+  equal. Oscillators are ready after 200 clocks. Clocks of timers, serial ports and converters are exact counts of the core's clock.
+- `--hertz` is the crystal, 8 MHz if nothing is said.
+
+**The other end of the buses** is given like a pin, or in the stimuli with a clock before it:
+
+    rexx asm.rex run examples/buses.elf --stimuli examples/buses.stimuli
+    --pin I2C1:48=1950            a device at address 0x48 whose registers from 0 on hold 19 50
+    --pin I2C1:50=2:FFFFFF        with register numbers of two bytes, as a larger EEPROM has
+    40000 I2C1:48 00=1A           its register 00 changes          80000 I2C1:48 ?      it is unplugged
+    --pin CAN1=on                 other nodes are there and acknowledge
+    5000 CAN1 100#DEADBEEF        one of them sends; 8 digits are a long identifier, #R4 asks for data
+    60000 CAN1 short              the wires touch
+
+What went over the wires stands in `io`. I2C is modelled byte by byte with its clocks, start, repeated start, stop, NACK, and DMA. CAN has its three
+mailboxes, arbitration, filters, both FIFOs, the exact length of each frame with its stuffed bits, error counters, bus off and loop back.
+Named while running: `I2C_PIN` `I2C_FREQ` `I2C_NO_NACK` `I2C_ADDR_UNSEEN` `I2C_STOP_EARLY` `CAN_ALONE` `CAN_NOT_INIT` `CAN_FILTER` `CAN_OVERRUN`.
+A device takes every address and every byte, and is never slow; bits are not drawn on the pins; a CAN node that sends at another bit rate is
+not noticed.
+
+`soc/README.md` explains the chip files.
+
+## Control Language
+
+    rexx asm.rex run   examples/orders.clp       a CL program that calls one in CL and one in MI
+    rexx asm.rex mi    examples/orders.clp       what it becomes: the source of its MI programs
+    rexx asm.rex trace examples/orders.clp       every step of the machine under the CL command it belongs to
+
+A program in Control Language (`.cl`, `.clp`) becomes a program of the Machine Interface, as the compiler of the AS/400 made one, and runs there; so it goes back
+and forward, freezes, and runs in a µMI guest like the others. The MI is this translator's, not IBM's.
+
+- **Several programs in one file**, also in different languages: each after the first begins with `/* CRTCLPGM: NAME */`, or `/* QPRCRTPG: NAME */` for MI.
+- **Commands**: `PGM` `DCL` `CHGVAR` `IF` `ELSE` `DO` `DOWHILE` `DOUNTIL` `DOFOR` `SELECT` `WHEN` `OTHERWISE` `LEAVE` `ITERATE` `GOTO` `CALL` `RETURN` `MONMSG` `SNDPGMMSG`
+  `SUBR` `CALLSUBR` `RTNSUBR` and their ends. Any other command is refused by its name.
+- **Variables**: `*DEC` `*CHAR` `*LGL` `*INT` `*UINT`. **Expressions**: + - * /, `*CAT` `*BCAT` `*TCAT`, the comparisons, `*AND` `*OR` `*NOT`, in words or signs, `%SST` and `%BIN`.
+- **`CHGVAR`** converts as IBM's text says: a number in characters is right-aligned with leading zeros, its sign leftmost; characters that are no number send CPF0818.
+- **`CALL`** passes variables themselves, numbers as decimal 15 5, and characters in at least 32 bytes.
+- **`MONMSG`** stands behind `CHGVAR`, `CALL`, `CALLSUBR` or `SNDPGMMSG`, or behind the declarations for the whole program. MCH1211 is division by 0 as on the machine. CPF9999 is
+  the function check, which takes what nothing else took; CPF0000 includes it.
+
+## IBM's Machine Interface
+
+An instruction set above the hardware, published by IBM: no registers, objects with types, and pointers with a tag that ordinary data cannot
+forge. `CPYNV` copies a packed number to a binary one; whoever writes over a pointer with `CPYBLA` has no pointer any more.
+
+    rexx asm.rex run examples/orders.mi
+    rexx asm.rex run examples/larger.mi --set ARG1=12.50 --set ARG2=7
+    rexx asm.rex run examples/guarded.mi --set "ARG1=X'81828340'" --set ARG2=7      a return code instead of a refusal
+    rexx asm.rex debug examples/orders.mi                    r shows all objects with their values; why SUM; set I 2
+
+- **Declarations**: `DD` with BIN, PKD, ZND, CHAR, arrays, BAS, DEF, POS, INIT; `SPCPTR` `INSPTR` `PTR` `CON`; `OL` for the parameters.
+- **Instructions**: 102 of the 225 in IBM's manual, with the short, round, branch and indicator forms, and `END`, which `PEND` makes: a program that runs into it
+  returns, as on the machine. `rexx asm.rex isa ibm-mi CMPNV` shows one.
+- **Refusals** name the message the machine sends: MCH1202 decimal data, MCH1210 size, MCH1211 division by 0, MCH3601 pointer not set.
+- **Since dev11**: bytes from the right (`CPYBRA` `CPYBRAP` `CMPBRA` `CMPBRAP`), `CPYBOLA` `CPYBOLAP`, `TRIML`, `XLATE` `XLATEWT`, `TSTRPLC`,
+  bits (`TSTBTS` `SETBTS` `CLRBTS` `CPYBTL` `CPYBTA` `CPYBBTL` `CPYBBTA` `CPYBTLLS` `CPYBTRLS` `CPYBTRAS`), `DIVREM`, `ADDLC` `SUBLC`,
+  the four `CPYHEX`, and pointers with their spaces (`SETSPPFP` `SETSPPO` `STSPPO` `SUBSPPFO` `CMPPTRE` `CMPPTRT` `CMPSPAD` `CMPPSPAD`).
+  A space is one piece of storage: the storage of the program, the constants, or one argument.
+- **Relative targets**: `CMPBLA(B) A,'1' / EQ( =+2);` branches two instructions on, `=-1` one back.
+- **Creation options** of QPRCRTPG stand in a comment, since a source file has no other place for them: `/* QPRCRTPG: *IGNDEC *IGNBIN */`.
+  `*IGNDEC` takes a wrong digit as 0 and a wrong sign as plus. `*IGNBIN` reports no size error for a binary receiver. `*UNCON` lets an
+  index leave its array. `*CLRPSSA` clears the storage of the program, so that a variable without INIT is zero. With `*NOSUBSCR` and
+  `*NOSUBSTR` IBM calls a reference outside undefined; it is refused here as `UNDEFINED_RESULT`, which no monitor takes.
+  Which of each pair IBM has as its default is not known here; without the comment everything is checked and nothing is cleared.
+- **Size errors** leave the cut-off result in the receiver, as on the machine, before the exception goes to a monitor.
+- **Since dev15, objects of the system**: `rexx asm.rex run examples/names.mi`. `CRTS` creates a space from a template and gives a system pointer
+  to it; `SETSPPFP .P, S;` points to its first byte. A space has the size, the first value and the attributes of its template; with the
+  attribute for it, a space of variable length extends itself when it is used behind its end, here to whole pages of 4096. `MODS` changes size and
+  attributes, `MATS` reads them, `DESS` destroys. `CRTINX` creates an independent index; `INSINXEN` `FNDINXEN` `RMVINXEN` work on its
+  entries by all eight search rules, with keys, with entries of any length, and with pointers in entries. The order is that of the bytes: in
+  EBCDIC letters come before digits. `MATINXAT` counts, `DESINX` destroys. `MATPTR` says what a pointer points to, `SETSPFP` gives its object.
+- **Spaces lie apart**: at 0x100000000 and every 16 MB from there. A pointer cannot be moved out of its space; what is used behind the end of
+  a space is MCH0601, a destroyed object MCH3402, a wrong type of object MCH3603.
+- **Text and numbers**: `EDIT` lays a number out as its mask says, `CVTEFN` reads one with sign, commas, point and currency symbol.
+- **Arrays**: `SEARCH` finds elements. `SCAN`, `VERIFY` and `SEARCH` take a whole array as receiver and note as many finds as it has elements.
+  `CAI` makes one subscript of two. `OVRPGATR` changes a creation option from its place in the source on; behind a pointer, subscripts
+  without a limit (`OVRPGATR 1, 2`) reach any element, as programs in print do it, and in a variable of the program that is refused.
+- **And** `TSTBUM` `CMPSW` `SETSPPD`, `SETALLEN` for lists with `ARG MIN(n)`, `MODASA` for more automatic storage.
+- **Since dev14, several programs**: `rexx asm.rex run examples/calls.mi`. One source file holds them; each ends with `PEND;`, and each after
+  the first begins with its name, `/* QPRCRTPG: PAYROLL *IGNDEC */`. The first one is run. `DCL SYSPTR .P INIT("PAYROLL", CTX("LIB"), TYPE(PGM));`
+  points to a program (the library is read and not used), `RSLVSP` finds one by its name, `CALLX .P, ARGS, *;` calls it, `XCTL .P, ARGS;` goes
+  there and does not come back. A parameter list can have `MIN(1)`, and `STPLLEN` tells how many arguments came.
+- **Since dev16, programs of the system**: `DCL SPC PCO BASPCO; DCL SPCPTR P DIR;` leads to the process communication object, and its first
+  pointer to the system entry point table. `CALLX .SEPT(4268), ...` calls `QMHSNDM` there, which sends a message: it is printed. `QMHSNDPM` is found
+  by its name (`INIT("QMHSNDPM", TYPE(PGM))` or `RSLVSP`); with `*ESCAPE` it ends the program and goes to its caller as an exception with the
+  number of the message, CPF9898 as H'9898', and the compare value CPF. The parameters are those of IBM's API manual; every other entry is refused by its number.
+- **Since dev16, spaces in declarations**: `DCL SPC NAME BAS(.P);` and then `DIR`: each object lies behind the one before, `POS` sets the place, a pointer
+  goes to the next multiple of 16. `DEF(NAME) POS(n)` works too. An operand list with neither `ARG` nor `PARM` is the list of a call.
+- **Storage**: a variable is static, as IBM's default is, and keeps its value from call to call. With `AUTO` it is new in every invocation,
+  so a program can call itself. Without INIT it then has no value, unless the program is created with `*CLRPASA`.
+- **Exceptions between programs**: a monitor with `RSG` hands an exception to the program that called; if that one takes it, the called
+  programs end. A handler can be a program, `EXT(.P)`; it ends with `RTNEXCP` to the invocation that failed, and can signal the exception
+  again. `SIGEXCP` can signal to an earlier invocation. What no monitor takes ends the run: it does not go to the caller by itself.
+- **Since dev13, routines with arguments**: `DCL DD X PKD(5,2) PARM;` declares a parameter, `DCL OL PL (X, Y) PARM INT;` the list of a
+  routine, `ENTRY SUM (PL) INT;` the routine, and `DCL OL A1 (A, B) ARG;` with `CALLI SUM, A1, .RET;` the call. A scalar parameter is
+  the storage of its argument; a pointer parameter gets the value of the pointer that is passed. The program itself can take scalars too:
+  `DCL OL L (N, S) PARM EXT;`. A wrong count of arguments is MCH0802, a parameter that never got an argument MCH0801.
+  `MODEXCPD M, X'2000', X'01';` switches a monitor off while the program runs, `X'A000'` on again.
+- **Since dev12, exceptions as on the machine**: a handler can be a routine, `DCL EXCM E EXCID(H'0C02') INT(ERROR) IMD;` with
+  `ENTRY ERROR INT;`. `RETEXCPD` gives it the data of the exception, with the number of the instruction that failed, and `RTNEXCP` ends it:
+  do the instruction again (X'0000'), go on behind it (X'0100'), or go on behind `RTNEXCP` (X'0200'). `SIGEXCP` signals an exception of
+  the program's own, with a compare value and data; `MATINVAT` gives the invocation pointer it needs. A monitor with `DFR` keeps the
+  exception for `TESTEXCP`; one with `IGN` lets the program go on. `IGN` and `DFR` are also the conditions of `SIGEXCP`, and cannot be negated.
+- For an exception of the machine, `IGN` and `DFR` are modelled for a size error only, where IBM says what the receiver holds.
+- **Exception monitors**: `DCL EXCM NAME EXCID(H'0C02') BP(LABEL) IMD;` with `SKP`, `RSG` and `CV`, and up to 5 numbers in one `EXCID`. The first monitor that fits takes the
+  exception, in the order of declaration; H'0C00' takes the whole class, H'0000' every exception. The two halves of the message number are
+  written in hexadecimal: MCH1202 is H'0C02'. The register view shows which exception was handled and where it came from; a step back undoes it.
+- What a monitor can take: MCH0601 0602 0603 0605 0801 0802 1201 1202 1203 1204 1205 1208 1210 1211 2203 2401 3401 3402 3601 3602 3603 4210 4401 4402 4429 5003 5401 5402 5601 5603. Refusals that only this emulator has, such as a
+  variable without a value, go past every monitor. A compare value fits the machine's exceptions when it is `MCH` or up to four bytes of zero.
+- `--set NAME=X'..'` gives a variable its bytes, also those that are no number.
+- **Characters** are EBCDIC in memory, code page 37, and shown as text.
+- **The caller** has storage for each parameter; `--set` fills it, and at the end it is shown.
+- `CALLI` takes an internal entry point, `ENTRY NAME INT;`, as IBM's text says, and not a label. `RTX` takes `*` or a binary number;
+  a number other than 0 asks for a return list that no caller gives here (MCH4402).
+- `SCALE` shifts digits in a field like its source: powers of 10 for decimal, of 2 for binary. It has no round form.
+- **Not modelled, refused by name**: system objects other than programs, spaces and indexes (queues, libraries, users and authorities), floating point, data pointers, lists of return points for `CALLX`. The object table in memory has a layout of its own, not IBM's.
+- A variable without INIT has no value here, and reading it is refused.
+
+## An FPGA beside the processor
+
+A design for an FPGA answers at a window of addresses, for any of the eight chips. It is interpreted cell by cell and lies on
+the same tape: step back, and its flip-flops go back too.
+
+    rexx asm.rex run examples/multiply.a65 --fpga examples/multiply.blif --fpga-at $D000
+    rexx asm.rex fabric examples/multiply.blif               what is in it, and is it right for the interface?
+
+    fpga=.AsmMachines~newFpga(netlist)
+    machine~attach(fpga,x2d("40000000"))                     -- for the 8051: attach(fpga,address,"XDATA")
+    fpga~setRegister("switches",9)                           -- an input pin; on the tape with machine~poke(fpga,"switches",9)
+    fpga~named("product")                                    -- a register, output or pin by the name the designer gave it
+
+- **The design** is a flat netlist in BLIF. From Verilog: `yosys -p "read_verilog x.v; synth_ice40 -top x; write_blif -gates -param x.blif"`,
+  or `synth_gowin -top x -noalu -nobram -nolutram -noiopads`. Plain BLIF with `.names` and `.latch` works too. This package does not
+  read Verilog.
+- **The bus** is Wishbone B4, classic cycles, 8 to 64 bits wide. Ports are found by their published names. Wide accesses of the
+  chip become several transfers, the lowest address first; byte lanes follow the byte order of the chip.
+- **Time**: one clock of the design for each clock of the chip (6502, Z80, 8051) or for each instruction (the others), changed with
+  `--fpga-clocks N`. A transfer takes as many clocks as the design needs. This repeats exactly; it is not the timing of a real board.
+- **In the debugger** `fpga` shows registers, pins and outputs, `pin NAME V` sets a pin, and `why`, `watch` and `rc` take register names.
+- **Unknown stays unknown**: a pin nobody drives makes what depends on it unknown, and a program that uses it is refused.
+- **Refused by name**: no answer (`BUS_TIMEOUT`), `err_o` (`BUS_ERROR`), partial writes without `sel_i`, two clocks or a clock made inside,
+  logic that feeds itself, PLLs, multiplier blocks, pads, damaged files.
+- **Not modelled**: signal delays, interrupts from the design to the chip, burst and pipelined cycles, bus masters in the design.
+- Freezing, recordings and µMI runs carry the design. `.AsmEngine~text(chip,.true)` is the engine with the FPGA in it; a run can set pins
+  on the way with the fault kind `pin`.
+- Other devices fulfil the class `AsmDevice` in `src/AsmMachineCore.cls`: a window, reads, writes, time.
+- Speed: about 1 ms for each clock of a design with 100 look-up tables, 3 ms with 240 and block RAM.
+
+`fpga/README.md` explains the files of primitives.
+
+## Linked programs
+
+`AsmElf.cls` reads statically linked ELF files for `x86-64`, `m68000`, `riscv32`, `ch32v003` and `armv4t`: segments with
+their permissions, zeroed memory behind them, the entry, functions and data by name.
+
+    program=.AsmElf~read(bytes)            -- or .AsmElf~read(bytes,"fib") for one function
+    cpu=.AsmMachines~newCpu(program~chip)
+    machine=.AsmMachines~machineFor(cpu,program)
+
+The file may come from a stranger. Every offset, size and count is checked before use, at most 64 MB of file and 16 MB of
+memory are taken, and nothing in it is run while reading. Refused by name: other chips, object files, dynamic linking,
+thread-local storage (unless one function is started), damaged headers. A stripped file runs without names.
+
+## Freezing a machine
+
+`AsmState.cls` writes a machine as text, `ASM_MACHINE_STATE/1`, and makes a fresh machine from it. It follows KL10_STATE/1
+and IBM4361_STATE/2 of this estate: a versioned contract with a SHA-256 digest, not an object dump.
+
+    state=.AsmState~new
+    state~freeze(machine)~save(path)
+    other=state~load(path)
+    twin=state~twin(machine)               -- a second future from the same moment
+
+- Whatever could change how the program goes on is in it. A module or value without a codec makes `freeze` refuse.
+- The tape, notes and earlier refusals are history and stay out. The same state gives the same bytes, however it was reached.
+- A thawed machine keeps its step number and cannot go back further than the freeze.
+- An own environment answers `stateSchema`, `frozenOptions` and `restoreOptions`, and is passed to `load` or `thaw`.
+- The digest shows damage. It does not show who wrote the file.
+
+## In a µMI
+
+A run can be a pure function: text in, text out. The MI assembles, reads ELF files and keeps the recordings. The µMI holds one
+program at a time and only runs it. If it hangs or breaks, the same request goes to a fresh one and gives the same answer.
+
+    engine=.AsmEngine~text("z80")                          -- one source text, for UmiHost~load; or rexx engine.rex z80 FILE
+    request=.AsmRecording~request(machine,20000,faults)    -- faults: array of (step, kind, name, value)
+    answer                                                 -- UmiHost~run(sha,"asmRun",job,step,attempt,request,deadline)
+    r=.AsmRecording~new(request,answer)
+    r~machine~goTo(120)                                    -- also back, forward, tapeAt, lastChange, registers, memories
+    r~outcome; r~steps; r~value; r~refusal
+
+- `r~machine` is an `AsmMachine` with the whole tape. It shows and never runs: `step` and `poke` are refused (RECORDED_ONLY).
+- Fault kinds are `register`, `flip_bit` and `memory` (an address, or `XDATA:0x10`). Each is a step of its own.
+- The answer is taken as hostile. Every line is checked, and a wrong one is refused as BAD_RECORD.
+- An engine carries one chip and no assembler, ELF reader or comments: 69 KB (6502) to 136 KB (x86-64) of source.
+- `AsmRun.cls` describes both texts line by line.
+
+Tried with rexxos_grid_emulator v0.1-dev65 (`tests/witness/umi_engines.rex`), one example program on each chip, two on x86-64.
+Every state of every recording was compared with a direct run, in both directions:
+
+| Guest | Result |
+|---|---|
+| native ooRexx µMI without QEMU, 64 MiB heap | all eight chips, 0 states differ, 0.1 to 0.6 s |
+| QEMU, µMI BIOS 4, no KVM, 16 MiB heap as published | 6502 runs, 0 states differ. RISC-V and larger: resources exhausted |
+| the same with a heap of 32 or 64 MiB in 256 MiB | all eight chips, 0 states differ, 2 to 12 s with boot |
+
+The larger heaps were made for the test in a scratch copy of the guest and are not published. The heap's size and place are
+compiled into the guest, so QEMU's `-m` alone does not change it. Two linked C programs of 6,588 and 6,128 steps gave the same
+end: 3 to 5 s on the native guest, 64 to 81 s under QEMU without KVM. KVM has not been tried.
+
+## Refusals
+
+`machine~fault` is the refusal the machine stands at. `machine~lastRefusal` is the latest one, with its step and address, and
+stays readable after `back` and `goTo`. In the debugger: `refusal`.
+
+## The modules
+
+CPU, memory and environment are separate. Any chip runs on any memory (`PagedMemory`, `SparseMemory`, `CacheMemory`).
+`AsmMachineCore.cls` contains no chip name.
+
+    cpu=.AsmMachines~newCpu("riscv32")
+    machine=.AsmMachine~new(cpu,.SparseMemory~new,.AsmMachines~newEnvironment(cpu))
+
+A chip can have several memories. It names them, and the machine gets one memory module for each:
+
+    cpu=.AsmMachines~newCpu("mcs51")              -- cpu~spaces is CODE, IRAM, SFR, XDATA
+    machine=.AsmMachine~new(cpu,.AsmMachines~newMemories(cpu,"paged"),.AsmMachines~newEnvironment(cpu))
+    machine~memoryNamed("XDATA")
+
+A chip with one memory is built as before; `machine~memory` is always the one that holds the program.
+
+Each chip has a published instruction set in `isa`, in the manufacturer's notation. The assembler encodes from that
+file, the CPU decodes from it, and the tests hold each instruction to its published flag effects.
+
+## What is checked
+
+By the assembler, with the line: unknown instructions, operands the chip does not have, sizes, constants and branches
+out of range, instructions of another model (`STZ is 65C02`, `MOVW is ARMv7`), other dialects, overlapping code.
+
+While running, before the instruction takes effect: values never set, undefined flags and results, unmapped or
+read-only memory, misaligned access, writes to code, running into data, division by zero, returns to a wrong address,
+an overwritten link register, a jump to itself. A refused instruction changes nothing.
+
+On a chip with several memories, reaching into the wrong one. The assembler refuses what it can see
+(`buf is in XDATA ... Use MOV DPTR,#buf and MOVX`), the machine refuses the rest while running (`reads 1 byte(s) at XDATA 0x5,
+where there is no memory. CODE has T at this address: MOVC reads program memory`). Every address in a trace, a refusal
+or the debugger comes with its memory, and `why X` gives the instruction that last wrote it.
+
+On the two microcontrollers also what the real chip does silently: a stack that grows into the variables, a program or
+variables that do not fit, a register bank under the stack, a device register that is not modelled.
+
+On x86-64, bits without a value travel through arithmetic and are refused where they decide something: a condition, an
+address, a divisor, output. The refusal says where the missing value began. This holds for the XMM registers too. The other chips refuse at the arithmetic.
+
+Floating point is calculated from whole numbers, exact to the last bit, with the rounding modes, flush and denormal switches and
+the flags of MXCSR. An exception that the program has unmasked is refused by name. A misaligned address is refused where the
+processor would fault.
+
+`--selfmod` allows a program to change its own code. `--no-abi` turns off the watch on returns and preserved registers.
+
+## Qualification
+
+Run on ooRexx 5.3.0 built from the GitHub mirror, 24 December 2026. dev1 to dev6 also passed in Autobuild.
+Not run on r13196.
+
+Random operands for every published form, seed 2412. Each instruction was also taken back and the state compared.
+
+| Chip | Instructions | Witness | Differences |
+|---|---|---|---|
+| x86-64, all forms | 22,230 | this host's Intel Xeon, single-stepped | 0 |
+| SSE and SSE2 alone | 21,840 | the same Xeon, all XMM registers and MXCSR | 0 |
+| MC68000 | 12,840 | QEMU | 0, see below |
+| RISC-V, with compressed | 8,300 | QEMU | 0 |
+| CH32V003, the core | 6,400 | QEMU | 0 |
+| ARM | 5,780 | QEMU | 0 |
+| Thumb | 10,030 | QEMU | 0 |
+| 6502 | 4,530 | SingleStepTests, all 151 opcodes, with cycles | 0 |
+| Z80 | 19,742 | SingleStepTests, 689 opcodes, with T states | 0 |
+| 8051 | 22,000 | uCsim, registers, all of IRAM, SFRs, XDATA, cycles | 0, see below |
+
+The x86-64, SSE, MC68000 and Z80 rows were run on dev4, and smaller samples of the others; the classes of
+those changed in nothing but freezing. dev5 and dev6 changed no chip but for one check on the CH32V003; dev6 changed the core they share,
+and smaller samples of all rows but the two of SingleStepTests were run again on it, 0 differences. The counts include instructions that were refused here and so not compared: 1,600 of the
+RISC-V cases (misaligned or unmapped addresses), 306 of the MC68000, 510 of SSE (misaligned: the processor faults too), at most 421 of the others.
+
+All 49,152 possible 16-bit RISC-V codes were decoded. Compared with GNU objdump, every code published here has the same
+meaning there, and each assembles back to itself. The rest is floating point, RV64, reserved, a hint that does nothing, or on the
+CH32V003 a register above X15; these are refused.
+
+Compiled C, the emulator's answer against this processor's (`tests/witness/compiled.sh`): gcc at -O0 -O1 -O2 -O3 -Os for
+x86-64, RISC-V with and without compressed instructions, CH32V003, ARM and Thumb, both ATmegas and the Cortex-M3, cc65 at three
+settings, SDCC at two for the Z80 and three for the 8051. 63 of 63 are the same. For x86-64 that is integer code without SSE, the same program with SSE allowed, and floating point and vector code
+(`compiledfp.c`). The CH32V003 runs compare the core and compiler, not its devices.
+
+Linked programs (`tests/witness/elf.sh`): x86-64, RISC-V, ARM and Thumb at -O0 -O2 -Os give the output and exit code of the
+native program. Each was frozen eight times on the way: the thawed machine freezes to the same bytes and ends in the same
+state. 8,000 damaged ELF files: each was read or refused by name, none broke the reader.
+
+The ATmega chips, on dev7:
+
+| What | Witness | Result |
+|---|---|---|
+| every published instruction, random operands, both chips | simavr | 40,920 instructions, 0 differ, all clock counts the same |
+| C through avr-gcc at -O0 -O1 -O2 -O3 -Os, both chips | this processor | 10 of 10 |
+| pin interrupts, pin changes, capture | simavr | the same output |
+| fast PWM of timers 1 and 2: width and period | simavr | the same to the clock |
+| timer counts in four modes and four prescalers, converter, EEPROM, watchdog, serial timing | numbers worked out from the data sheets | the same |
+| a controller in a µMI, with an emergency stop on the way | the same run outside, in both directions | 0 states differ |
+
+simavr is no witness for some of these, and differs there: it has no up-and-down PWM, scales the converter to 1023 instead of 1024 steps,
+sets the overflow flag in CTC mode, takes 11 bits for a character of 8N1, and reads a stopped counter as 0. The data sheets decide.
+In the µMI: the native guest, and the QEMU guest with 64 MiB of heap; 32 MiB were too few for this example.
+No program was compared with a real chip.
+
+IBM's Machine Interface, on dev16:
+
+| What | Witness | Result |
+|---|---|---|
+| the instruction stream of IBM's example MI01 | the listing of IBM's compiler in "Compiling an MI program", IBM i 7.3 | all 16 words the same, at the same offsets |
+| a part of a string as operand, and the mark on the instruction after `CALLI` | the compiler listing in Leif Svalgaard's "MI Programming" | the same words |
+| two programs of Leif Svalgaard's "MI Programming": a handler that repairs decimal errors, and a signal with data | the values his own run printed: 404040 00000F 99999F 99999F 99998F | the same |
+| the Program Call Example of Leif Svalgaard's "MI Programming": two of three possible arguments | what his text says the programs do | the same |
+| Svalgaard's MIHELLO with SHOWMSG as printed, which calls entry 4268 of the system entry point table | the message he shows | the same |
+| IBM's two examples of `CHGVAR` and six of logical expressions in CL | the results that IBM's text gives | the same |
+| Svalgaard's masks for six COBOL pictures, and his program MIEDTNBR | what COBOL showed, and what his sample run shows | the same; his mask 6 takes 11 digits, and gives his result for a number of 11 digits, not for the 9 of his example |
+| Svalgaard's Combsort MICMBSRT, which declares its table with one element, called with his random numbers | the same numbers sorted by ooRexx, both directions | the same |
+| 28,658 pieces of random work on indexes and edit masks (`tests/witness/mi_index.rex`) | Python's lists, and a second reading of IBM's text in Python | 0 differ |
+| 235 operation codes with their optional forms | the tables of IBM's manual "Machine Interface Instructions", V5R4 | 0 differ; the manual has no form that is missing here |
+| 6,000 calculations with random types, with `SCALE`, half of the others rounded | Python's decimal module | bytes, condition and refusal the same, all taken back exactly; see below |
+| strings, pointers, conditions, refusals, exception monitors, creation options, handlers, signals and arguments: 300 checks; several programs: 50; objects, arrays, text: 249; Control Language: 184 | worked out from IBM's descriptions | the same |
+| `examples/orders.mi`, `guarded.mi`, `calls.mi`, `names.mi` and `orders.clp` in a µMI, native and QEMU with 32 MiB | the same run outside | 0 states differ |
+
+The Python side of the 6,000 calculations did not know the refusal MCH1203 until dev15. From dev11 to dev14 this file said "the same", and with that number of
+calculations about 1 in 75 differed; the short run in `run_tests.sh` was too small to meet one. The rule is now in the Python program too, written from IBM's text, and
+nothing differs. The emulator itself did not change here.
+
+The search order and the general numbers of monitors are from IBM's text on SIGEXCP. No program was run on an IBM i.
+
+What reading IBM's manual changed in dev10; dev9 had each of these wrong:
+
+- `PEND` makes the instruction `END` (0260), and running into it returns. dev9 made no word and refused the run.
+- The mark 2000 in the first word also stands on the instruction after `CALLI`.
+- `SCALE`: no round form; a binary source is scaled by powers of 2; digits that leave the field of the source are a size error.
+- `RTX` takes a binary number or `*`, not an operand list. `CALLI` takes an internal entry point.
+- `CVTHC` and `CVTCH` take character operands only, fill a longer receiver with zeros, and refuse a source that is too long (MCH1208).
+- `CVTNC` and `CVTCN` use the leftmost bytes of a longer operand; a blank at the end of a zoned source is a plus sign and 0.
+- `CPYBWP` between places that do not lie alike in their 16 bytes is refused (MCH0602); with `*` it makes a pointer that is not set.
+- A part of a string outside the string is MCH0603, and a monitor for it takes it. dev9 named a second message that does not apply.
+- `EXCID` takes a list. `CV` is compared as the machine does.
+
+What IBM's page "Arithmetic Operations", its text on QPRCRTPG and an article on the instruction stream settled in dev11:
+
+- A size error writes the cut-off result. dev10 left the receiver as it was.
+- Aligning a decimal operand to more than 31 digits is MCH1203. dev10 calculated on.
+- Rounding is half up, signs B and D are minus and A C E F plus: as built.
+- The order in a compound operand is base pointer, then index, or position and length; immediates are 3FFF for 8191, BFC9 for -55, 20C1 for
+  'A' (Junlei Li, "Analyzing the MI Instruction Stream of an OPM Program", MC Press). As built; no compiler listing with a base was seen.
+- The conditions belong to four groups (HI POS ZC, LO NEG NTZNTC, EQ ZER ZNTC, UNOR NAN NTZC UNEQ), as built, now with those of `ADDLC`.
+
+Still open after the manual:
+
+- Binary results are calculated exactly. IBM's text does binary operations in the length of the longer operand; whether a real machine
+  reports a size error where the result still fits the receiver was not determined. Products and quotients of decimal numbers are not
+  limited to 31 digits here.
+- The unused half byte of a packed number with an even count of digits must be 0 here, except for `EDIT`, where IBM's text says that it is not looked at.
+- The new instructions of dev11 are tested against results worked out by hand from IBM's text, not against a second program.
+- A space pointer that `ADDSPP` moves out of its piece of storage belongs to whatever lies there; on the machine it stays in its space.
+- The number that `TSTBUM` has for the condition ones in the word behind its operation code is not in the documents at hand; 2 is used here. The word `ONES`
+  is from Svalgaard's quick reference.
+- A space gets exactly the size that its template asks for; IBM says that the machine may give more. By how much a space extends itself is the
+  machine's affair too.
+- `FNDINXEN` compares as many bytes as the argument has, for the rules greater and less too; IBM's text says so for equal.
+- An entry in the option list of `INSINXEN` whose length is not that of the index is refused as undefined; IBM's text leaves it open.
+- The text of messages is known here for CPF9897 and CPF9898 only; others are shown with their number. A message goes to the output, whatever queue it is for.
+- `DIR` lets the counter go on from each object, as Svalgaard's text says. In his example two halves of a time stamp stand behind it and seem to be meant to lie over it; by the text they do not.
+- In CL: `*BCAT` puts its blank also behind a first text that is all blank, as the rule in the manual reads. How a decimal number goes into `*INT` with `CHGVAR` is cut off here;
+  IBM's text says rounded for characters and is silent for numbers. A number too long for characters is MCH1210, or CPF0819 when only the sign has no place.
+- An exception that a program does not monitor ends the run; on the machine a function check would go on to the caller.
+- Objects are in no library, and temporary and permanent ones end with the run. There is no instruction to create a queue in the manual.
+- The words for the two conditions of `TSTBTS` are taken to be `ZER` and `NZER`.
+- A part of a string with length 0 is refused; IBM allows it for operands that are declared so.
+- `ADDSPP` and `SUBSPP` refuse an address outside the space of an object, and not one outside the storage of the program; there the first use does.
+- `IGN` and `DFR` for other machine exceptions than size stay refused: IBM's text does not say what the instruction leaves behind.
+- IBM's text does not say whether `TESTEXCP` ends the deferred state; here the exception stays deferred.
+- A pointer parameter gets a copy of the pointer that is passed; a routine that changes its parameter does not change the caller's pointer.
+- `MODEXCPD` with option X'02', which changes the compare value, is not modelled.
+- When `RSG` hands an exception to a caller whose handler is a routine, the called programs end before the handler runs. On the machine they
+  end when the handler returns.
+- A program that is called while it is running gets its external parameters back when the inner call ends; they have fixed places here.
+- Whether the instruction after `CALLX` carries the mark 2000 in the stream is not known; it does not here. No compiler listing with `CALLX` was seen.
+- `CVTHC` and `CVTCH` are documented with variables as their sources; constants are taken here too.
+- The manual prints 104B for `MULTS`; every other short form has 01 more in the high byte, so 114B is used.
+- `tests/witness/mi_opcodes.py` repeats the comparison of the operation codes for whoever has IBM's manual as text.
+Gemini's program `examples/larger.mi` had the condition `GT`, which MI does not have; it is refused with a hint to `HI`.
+
+The buses of the STM32F103, on dev9:
+
+| What | Witness | Result |
+|---|---|---|
+| ST's own I2C driver (HAL), unmodified: reads of 1 to 5 bytes and writes, polled, by interrupt, by DMA | the contents of the devices | 25 lines, all right |
+| ST's own CAN driver, unmodified: loop back, filters, arbitration, errors to bus off and back | worked out by hand | 16 lines, all right |
+| the length of 3,000 random CAN frames with CRC and stuffed bits | other code, from ISO 11898-1 | the same |
+| a controller on both buses in a µMI | the same run outside, in both directions | 0 states differ |
+
+ST's driver by interrupt at 400 kHz on a core of 8 MHz lost an answer here: it reads SR2 before SR1, and RM0008 says that this can clear ADDR
+unseen. At 100 kHz it does not happen. That was not tried on a real chip.
+Since dev9 a run in a µMI forgets the steps it has already written out; 4,000 steps need 39 MB instead of 62.
+
+The STM32F103, on dev8:
+
+| What | Witness | Result |
+|---|---|---|
+| every published form of the instructions, random operands, half of them in an IT block | QEMU's Cortex-M3 (Unicorn) | 34,514 instructions, 0 differ in registers, flags, memory and PC |
+| the same taken back and forward again | itself | all exact |
+| random interrupts, priorities, groups, masks and pending bits | QEMU, board stm32vldiscovery | 6 programs of 400 rounds, the same hash of what every handler saw |
+| two tasks changed by PendSV, with a system call | QEMU, same board | the same |
+| the assembler, 9,147 texts | GNU as | the same bytes |
+| the text of gcc -S at five levels | GNU as | 1,248 instructions, each at the same address and of the same length |
+| C at -O0 -O1 -O2 -O3 -Os | this processor | 5 of 5 |
+| pulses of six PWM outputs, dead time, capture, encoder, chained timers | numbers worked out from RM0008 | the same to the clock |
+| converter, DMA, serial echo, SPI, CRC, Stop, watchdog | numbers worked out from RM0008 | the same |
+| 12,000 damaged ELF files | | each read or refused by name |
+| two tasks in a µMI | the same run outside, in both directions | 0 states differ |
+
+There is no second witness for the timers, the converter and DMA: QEMU does not have those of this chip. They follow the manual as it was read.
+The interrupt test agreed with QEMU at its first run. The timers had two mistakes that the test programs showed: a capture in reset mode
+read 0, and a capture came one clock late when the program looked at the timer at the same moment.
+With the guest of rexxos_micro_mi dev38, whose interpreter is optimized, the native run takes 2 seconds.
+In the µMI: the native guest of dev37, 4 seconds, and the QEMU guest with 64 MiB of heap, 58 seconds.
+
+The FPGA, on dev6:
+
+| What | Witness | Result |
+|---|---|---|
+| every primitive of both families, in 460 random designs | Icarus Verilog with the simulation models in Yosys 0.33 | 2,709,760 net values, 0 differ |
+| what is claimed to be known while inputs are not | the same designs with random values there | 7,406,586 claims, 0 false |
+| the bus: 15 programs on eight chips, ports of 8 to 64 bits | the design as written in Verilog, with a Wishbone master written in Verilog | 187 transfers, every value and clock the same |
+| three of these programs | the bitstream for an iCE40 HX8K from nextpnr, read back by IceStorm | 29 transfers, the same |
+| 5,000 damaged netlists | | each read or refused by name |
+| all eight chips with a design in a µMI | the same run outside, in both directions | 0 states differ |
+
+The random designs found one defect before release: a flip-flop held in asynchronous reset took data at the edge that ended the reset.
+In the µMI: the native guest ran all eight. The QEMU guest as published, with 16 MiB of heap, ran neither of the two that were
+tried (6502, RISC-V); a test copy with 32 MiB ran all but x86-64, and one with 64 MiB ran that too.
+No design was run on a real FPGA. The large RAM modes, clock enables and resets are covered by the random designs; PLLs, multipliers
+and pads are not modelled.
+
+Harnesses of other chats, run here on dev4 unchanged except for the version name. gcc got -U_FORTIFY_SOURCE, which Ubuntu turns on:
+
+- ChatGPT's compiler witness: 765 of 765 images agree, among them the one that dev2 refused for SSE.
+- ChatGPT's API witness 60 of 60 and I/O witness 158 of 158, and the same again with SSE allowed in the compiler.
+- oorexx_rexxmas_witness v0.2 by the rexxmas-objc chat, new programs TYPED 261 to 275: 150 of 150 agree.
+
+By others, on x86-64, earlier versions:
+
+- ChatGPT's compiler witness on dev1: 765 ELF images, 761 agree, 4 refused, 0 wrong. Three of the four were gaps here,
+  closed in dev2. The fourth uses SSE.
+- oorexx_rexxmas_witness by the rexxmas-objc chat (Claude, Opus 5.6) on dev1: 1,000 runs, 943 agree, 57 refused without
+  need, 0 wrong. Its 60 mixed-type programs run again on dev2, here, with that harness unchanged: 570 of 570 agree.
+
+The assemblers were compared as text with GNU as, NASM (also 21,840 SSE lines), ca65, z80asm and SDCC's sdas8051 (2,664 lines, all the same). Every difference is an equivalent encoding.
+
+Bits without a value: 13,600 x86-64 instructions run twice with different junk in those bits. No bit, byte or flag that
+was claimed to be known differed. The same for SSE on dev4: 18,200 instructions, none differed. That test found one real fault
+before release: values moved from XMM to general registers lost their marks.
+
+About the witnesses:
+
+- QEMU gets shifts of an MC68000 memory word wrong. Those cases are counted apart, and V is not compared for ASL there.
+- For the Z80, bits 5 and 3 of F and the internal WZ and Q are not compared. The manual gives them no meaning.
+- uCsim lets a program write the P bit of PSW. The manual ties P to the accumulator. Those cases are counted apart (105).
+- No witness checks the devices: the serial ports of the CH32V003 and the 8051 follow the manuals and were tested by example.
+- Undocumented 6502 and Z80 opcodes are refused, and so are HALT and the eight Z80 block port instructions.
+- ARM and Thumb cases that the manual leaves undefined are refused here and not compared.
+
+What the witnesses found: 64-bit forms decoded as 32-bit, N after DIVU, RRX taken for a plain move, and the high bit of a
+Thumb register lost. The assembler and the decoder agreed with each other on the last one, so only compiled C showed it.
+
+    ./run_tests.sh             suites and short random runs, under a minute
+    ./run_tests.sh witness     also the witnesses that are installed: gcc and cross compilers, UNICORN, VECTORS
+
+## Not in it
+
+x87, MMX, SSE3 and later, AVX, the approximations RCPSS and RSQRTSS (they differ between processors), thread-local storage,
+source lines from DWARF, privileged state and interrupts, timers, RISC-V CSRs, WCH's own XW
+instructions, the 65C02, a linker, macros. The 6502 and Z80 count cycles but do not model each bus cycle.
+
+## Another chip
+
+One `.isa` file, one subclass of `AsmCpu` or `AsmPlainCpu`, one of `AsmPlainAssembler`, and its lines in
+`AsmMachines.cls`. The RISC-V chip is about 500 lines with its assembler.
