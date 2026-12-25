@@ -1,0 +1,35 @@
+{
+ "kind": "article",
+ "id": "bench.timelines",
+ "sphere": "cornerman-bench",
+ "version": "0.1-dev4",
+ "title": "Timelines, faults and going back",
+ "section": "architecture",
+ "summary": "Position n means n steps done; state at n is what the next step finds. A fault or a rollback makes a new timeline with a parent, a step and at most one fault. It is run from the start and compared step by step with its parent up to the fork; a difference is refused and nothing is given out. api_fail and halt rule from their step on; register, flip_bit, memory and set are put in at their step. A timeline taken from before a fault does not have that fault.",
+ "authority": "built and tested offline (architecture Tom Dyer; code and writing Claude (Opus 5.6), 2026-12-24)",
+ "invariants": [
+  "Nothing is overwritten",
+  "A call that already happened cannot be made to fail",
+  "A refused instruction does not count as a step"
+ ],
+ "procedure": [
+  "fault session s1 step 44 kind api_fail name malloc value 2",
+  "rollback session s1 timeline t1 step 20"
+ ],
+ "provenance": [
+  {
+   "artifact": "packages/oorexx_cornerman_bench_v0.1-dev4/src/BenchSession.cls",
+   "sha256": "f839410c85c701b3755cc417c1f4690722f9b1a0fdb6238e388df6244a29af58",
+   "claim": "timelines, fork check, recipe, explore"
+  },
+  {
+   "artifact": "packages/oorexx_cornerman_bench_v0.1-dev4/src/BenchCore.cls",
+   "sha256": "0ed4c864466968539929e4358bfa28a5bc450ee39683aec21379e55e7cd48d2c",
+   "claim": "faults and the engine contract"
+  }
+ ],
+ "qualification_boundaries": {
+  "status": "220 checks and 48 checks with Cornerman v0.1-dev38 as a second program pass; the 48 also with two QEMU micro-MIs as places",
+  "field": "ooRexx 5.3.0 from the RexxLA mirror; QEMU without KVM; not run in a real MI"
+ }
+}

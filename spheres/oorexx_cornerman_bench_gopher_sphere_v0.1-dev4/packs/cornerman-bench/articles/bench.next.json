@@ -1,0 +1,28 @@
+{
+ "kind": "article",
+ "id": "bench.next",
+ "sphere": "cornerman-bench",
+ "version": "0.1-dev4",
+ "title": "What is not there yet",
+ "section": "qualification",
+ "summary": "A starter for micro-MIs on real nodes: bench.places takes any class that gives places, and the grid chat makes the starter. KVM was not tried, and the bench has not run in a real MI. C and the chips fit in a heap of 32 MiB; C++ and Objective-C need 64. Output of a C program at a step in the middle is not known. C++ is v27.0 of Muse: at 1,000 new programs it gave 54 wrong answers without a warning (oorexx_rexxmas_cpp_gate), so it is hidden; proposed rule for opening it: 1,000 new programs with 0 wrong and 0 missed. Objective-C is v0.5: the source decides between ARC and manual counting, and there is no standard input. The Arduino chips run with nothing at their pins. A page for people, and panels for the Console and the desktop app.",
+ "authority": "built and tested offline (architecture Tom Dyer; code and writing Claude (Opus 5.6), 2026-12-24)",
+ "invariants": [
+  "What is missing is refused by name, never guessed",
+  "A C++ answer is that of the interpreter, not yet that of every compiler"
+ ],
+ "procedure": [
+  "Requests go to lane cornerman-bench"
+ ],
+ "provenance": [
+  {
+   "artifact": "packages/oorexx_cornerman_bench_v0.1-dev4/README.md",
+   "sha256": "00eecf680419f24a2898799bee308e07e211a068feaf2f93d83e95ff9e6b9451",
+   "claim": "limits"
+  }
+ ],
+ "qualification_boundaries": {
+  "status": "220 checks and 48 checks with Cornerman v0.1-dev38 as a second program pass; the 48 also with two QEMU micro-MIs as places",
+  "field": "ooRexx 5.3.0 from the RexxLA mirror; QEMU without KVM; not run in a real MI"
+ }
+}
