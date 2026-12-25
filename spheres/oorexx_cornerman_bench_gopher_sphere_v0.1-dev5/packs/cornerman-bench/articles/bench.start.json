@@ -1,0 +1,38 @@
+{
+ "kind": "article",
+ "id": "bench.start",
+ "sphere": "cornerman-bench",
+ "version": "0.1-dev5",
+ "title": "What Cornerman Bench is and how to call it",
+ "section": "start",
+ "summary": "The service behind a Cornerman feature decided by Tom Dyer on 24 December 2026: run C, C++, Objective-C and machine code step by step, forward and back, put faults in and see the state, for a person and for an LLM through the same sixteen tools. Source is run on the estate's interpreters and never compiled. The bench has its own MI, and that MI never runs a customer's program: each run goes to a micro-MI outside it and comes back as a recording. v0.1-dev5 has C, C++, Objective-C, and assembly or ELF files for twelve machines, among them the Arduino chips, the STM32F103 and the IBM Machine Interface. BenchService~call takes a request (tenant, requestId, tool, arguments, zone, limits) and answers a reply (ok, steps, result or error).",
+ "authority": "built and tested offline (architecture Tom Dyer; code and writing Claude (Opus 5.6), 2026-12-25)",
+ "invariants": [
+  "The Cornerman core names the tenant and the zone; a caller never does",
+  "A program that is refused is a result, not an error",
+  "Customers' source is never compiled",
+  "BenchHerePlace (own/) is for your own programs on your own computer and for tests, never for customers"
+ ],
+ "procedure": [
+  "export ALCHEMY_REPO_ROOT=/path/to/clone",
+  "sh run_tests.sh",
+  "sh run_cornerman.sh",
+  "sh run_page.sh"
+ ],
+ "provenance": [
+  {
+   "artifact": "packages/oorexx_cornerman_bench_v0.1-dev5/README.md",
+   "sha256": "b0b3cead5ba20305e4f1c8bf794e4a78d1ca8d5211ff686cbbc33716d5256a8c",
+   "claim": "use, tools, checks, limits"
+  },
+  {
+   "artifact": "packages/oorexx_cornerman_bench_v0.1-dev5/src/BenchService.cls",
+   "sha256": "930f01322fbe533a72745035b2de812d11f22cc01c6f3e85768bdd31e335f85a",
+   "claim": "the service"
+  }
+ ],
+ "qualification_boundaries": {
+  "status": "230 checks, 51 with Cornerman v0.1-dev39 as a second program and 17 of the page server pass; the 51 also with rexxos_umi_starter and QEMU micro-MIs",
+  "field": "ooRexx 5.3.0 from the RexxLA mirror; QEMU without KVM; not run in a real MI"
+ }
+}

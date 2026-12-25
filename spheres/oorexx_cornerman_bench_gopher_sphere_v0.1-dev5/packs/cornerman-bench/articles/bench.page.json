@@ -1,0 +1,41 @@
+{
+ "kind": "article",
+ "id": "bench.page",
+ "sphere": "cornerman-bench",
+ "version": "0.1-dev5",
+ "title": "The page for people",
+ "section": "interfaces",
+ "summary": "page/ holds one page in three files (HTML, CSS, JavaScript) without any other source. It shows source or registers, variables, heap, memory, output, what the last step changed and who wrote a value; it steps by step or line, forward and back, sets breakpoints, puts faults in, rolls back, compares, and fails every allocation in turn. A box shows the same move as a tool call. All goes through one function, tool(name, arguments), and what a program made is put in as text, never as HTML. tools/bench_page.rex serves it on 127.0.0.1 for a person's own programs. It is not in Cornerman yet: the core has no door that lets a signed-in person's page call a plugin's tools (asked for in REQ-00015427).",
+ "authority": "built and tested offline (architecture Tom Dyer; code and writing Claude (Opus 5.6), 2026-12-25)",
+ "invariants": [
+  "The server answers on 127.0.0.1 only and refuses any other host name",
+  "No tool answers without the key from the printed address; the key is new at every start",
+  "A register 09 stays 09: only the fields that BenchTools names are numbers"
+ ],
+ "procedure": [
+  "export ALCHEMY_REPO_ROOT=/path/to/clone",
+  "sh run_page.sh",
+  "Open the address that it prints"
+ ],
+ "provenance": [
+  {
+   "artifact": "packages/oorexx_cornerman_bench_v0.1-dev5/page/bench.js",
+   "sha256": "279e2e992ef06d8450a0da6efd0455b23b5fb7292aac69f9880e56b3376afc2d",
+   "claim": "the page"
+  },
+  {
+   "artifact": "packages/oorexx_cornerman_bench_v0.1-dev5/tools/bench_page.rex",
+   "sha256": "f7e826c8d0aff2650983d05809dd5bb099fd5f319ccceebe6739bdde224ed9c2",
+   "claim": "the local server"
+  },
+  {
+   "artifact": "packages/oorexx_cornerman_bench_v0.1-dev5/tests/test_page.sh",
+   "sha256": "17df52b76d1dc65f9af9b3e94b9f284b19e183f49fca623d9e451149db84c6be",
+   "claim": "17 checks"
+  }
+ ],
+ "qualification_boundaries": {
+  "status": "230 checks, 51 with Cornerman v0.1-dev39 as a second program and 17 of the page server pass; the 51 also with rexxos_umi_starter and QEMU micro-MIs",
+  "field": "ooRexx 5.3.0 from the RexxLA mirror; QEMU without KVM; not run in a real MI"
+ }
+}

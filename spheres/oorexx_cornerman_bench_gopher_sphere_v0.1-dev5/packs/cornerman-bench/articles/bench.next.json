@@ -1,0 +1,28 @@
+{
+ "kind": "article",
+ "id": "bench.next",
+ "sphere": "cornerman-bench",
+ "version": "0.1-dev5",
+ "title": "What is not there yet",
+ "section": "qualification",
+ "summary": "No node runs the starter yet; KVM and a real MI were not tried. The page inside Cornerman, and panels for the Console and the desktop app. C and the chips fit in a heap of 32 MiB (measured with dev3); C++ and Objective-C need 64. Output of a C program at a step in the middle is not known. C v0.13 and later can open files in a store of their own; the bench does not offer that yet. C++ is v33.0 and hidden from customers unless bench.engines names cpp: three C programs of the corpus are wrong or refused on it. v34.0 has them right, and all of dev5's checks pass with it. The gate (oorexx_rexxmas_cpp_gate) is not enough to open C++: v32.0 passed it and was wrong on 9 of 40 programs that the gate does not have. Objective-C: the source decides between ARC and manual counting. The chips run with nothing at their pins.",
+ "authority": "built and tested offline (architecture Tom Dyer; code and writing Claude (Opus 5.6), 2026-12-25)",
+ "invariants": [
+  "What is missing is refused by name, never guessed",
+  "A C++ answer is that of the interpreter, not yet that of every compiler"
+ ],
+ "procedure": [
+  "Requests go to lane cornerman-bench"
+ ],
+ "provenance": [
+  {
+   "artifact": "packages/oorexx_cornerman_bench_v0.1-dev5/README.md",
+   "sha256": "b0b3cead5ba20305e4f1c8bf794e4a78d1ca8d5211ff686cbbc33716d5256a8c",
+   "claim": "limits"
+  }
+ ],
+ "qualification_boundaries": {
+  "status": "230 checks, 51 with Cornerman v0.1-dev39 as a second program and 17 of the page server pass; the 51 also with rexxos_umi_starter and QEMU micro-MIs",
+  "field": "ooRexx 5.3.0 from the RexxLA mirror; QEMU without KVM; not run in a real MI"
+ }
+}

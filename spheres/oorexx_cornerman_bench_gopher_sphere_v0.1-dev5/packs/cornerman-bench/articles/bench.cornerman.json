@@ -1,0 +1,46 @@
+{
+ "kind": "article",
+ "id": "bench.cornerman",
+ "sphere": "cornerman-bench",
+ "version": "0.1-dev5",
+ "title": "The bench as a Cornerman plugin in its own MI",
+ "section": "architecture",
+ "summary": "plugin/bench holds cornerman.plugin.json (id bench, placement OWN_MI, core 0.1-dev38 or later) and BenchSurface.cls, one method for each tool. That file runs under Cornerman's guard; the bench is the estate package, taken by bare name. BenchHome builds one bench for the MI from the same configuration file that Cornerman's host program reads: zone, logs, bench.places (a class that gives the places) and bench.engines. BenchPluginStore keeps the recipes in the store that Cornerman gives for each tenant. tools/make_manifest.rex writes the manifest from BenchTools. Numbers and yes-or-no are typed JSON; a program's value stays text, because 2**64-1 is not safe as a JSON number. A byte that is not UTF-8 is shown as \\xNN and shownDifferently says so. Tools that give a program's text are marked UNTRUSTED. The meter is bench.steps.",
+ "authority": "built and tested offline (architecture Tom Dyer; code and writing Claude (Opus 5.6), 2026-12-25)",
+ "invariants": [
+  "C++ is not offered unless bench.engines names cpp",
+  "A place inside the bench's own process is refused unless bench.test=1",
+  "A tool's method must not be named RUN: Cornerman dev38 accepts the manifest and then refuses every call of the plugin",
+  "The zone stands in one file only"
+ ],
+ "procedure": [
+  "BENCH_CONFIG=bench.conf rexx tools/cornerman_plugin_host.rex --config bench.conf",
+  "sh run_cornerman.sh"
+ ],
+ "provenance": [
+  {
+   "artifact": "packages/oorexx_cornerman_bench_v0.1-dev5/plugin/bench/cornerman.plugin.json",
+   "sha256": "5f38d53c35bcd6afef2add18d125db4c204c5650ac6f36cab155c4ac7806e665",
+   "claim": "the manifest"
+  },
+  {
+   "artifact": "packages/oorexx_cornerman_bench_v0.1-dev5/plugin/bench/BenchSurface.cls",
+   "sha256": "7b40ad77ff2ad6f0d1e35768186671b912718df57d92c5fffe83cf934f672299",
+   "claim": "sixteen methods"
+  },
+  {
+   "artifact": "packages/oorexx_cornerman_bench_v0.1-dev5/src/BenchHome.cls",
+   "sha256": "18697ae9098714aee17b84c56cf5d7510e4c287305c2becdbf92ef8317478737",
+   "claim": "configuration and store"
+  },
+  {
+   "artifact": "packages/oorexx_cornerman_bench_v0.1-dev5/tests/test_cornerman.rex",
+   "sha256": "dfaf8a55bb30a9588e8a91b87cdab092fc7e8a47e069f9c83f1e9cee2794400c",
+   "claim": "two programs, MCP over HTTPS"
+  }
+ ],
+ "qualification_boundaries": {
+  "status": "230 checks, 51 with Cornerman v0.1-dev39 as a second program and 17 of the page server pass; the 51 also with rexxos_umi_starter and QEMU micro-MIs",
+  "field": "ooRexx 5.3.0 from the RexxLA mirror; QEMU without KVM; not run in a real MI"
+ }
+}
