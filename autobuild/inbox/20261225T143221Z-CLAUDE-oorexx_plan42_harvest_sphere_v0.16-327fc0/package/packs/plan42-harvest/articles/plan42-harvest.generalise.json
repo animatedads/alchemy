@@ -1,0 +1,27 @@
+{
+ "id": "plan42-harvest.generalise",
+ "kind": "article",
+ "sphere": "plan42-harvest",
+ "section": "design",
+ "version": "0.1",
+ "title": "AST generalisation: canonical form, fragments, holes, anti-unification",
+ "authority": "architecture Tom Dyer ('identify code patterns and create plan42 for the model using AST generalisation', 18 Dec 2026); method and code Claude (Opus 5.5), plan42-harvest chat",
+ "summary": "Everything after the front end works on Plan42 JSON only, so it is language neutral. (1) Canonical form (P42hCanon): the compatibility duplicates front ends emit collapse to the Plan42 1.1 node names (then/body -> body, else -> else_body, value/expr, collection/key -> obj/index, on -> obj, iter_expr -> in); source locations and prose are dropped; x.__contains__(y) becomes IN; raise and catch keep the exception class only. (2) Fragments (P42hFragmenter): each routine or method whole, every compound statement (if, while, for_each, for_range, try), and windows of 2 and 3 consecutive statements; kept if 8 to 400 nodes and free of front-end raw fallbacks. (3) Generalisation (P42hAbstractor): parameters -> p1.. in signature order; local bindings -> v1.. with first binding DECLARE and later ASSIGN; free names -> e1..; project calls -> f1.. (callable holes); self attributes -> self.a1..; self methods -> m1..; literals -> l1.. unless they mean something by themselves (-1 0 1 2, '' ',' tab newline 'r' 'w' 'utf-8' ...). API anchors stay: builtins, module-qualified names (os.environ, csv.reader) and method names on values (append, strip, get), because plan steps are matched against them. Bindings keep hole -> original per instance. (4) Clustering by the canonical JSON of the generalised fragment. (5) Anti-unification (P42hUnify, Plotkin's least general generalisation): clusters with the same skeleton (leaves erased) are merged when the merge needs at most lggHoles new holes h1..; two outside-supplied values (parameter, free value, literal) may become one shared hole; a differing local binding, anchor, statement or list length refuses the merge. (6) Grades: cross-project (support in minProjects or more projects) or single-project (minSupport instances in one project).",
+ "decided": [
+  "AST generalisation into Plan42 (Tom, 18 Dec 2026)"
+ ],
+ "proposed": [
+  "Windows of 2 and 3 statements as the smallest pattern unit; size 8 to 400 nodes",
+  "At most 2 anti-unification holes per merge"
+ ],
+ "invariants": [
+  "Anchors never become holes",
+  "A local binding is never hidden inside a hole",
+  "The same pair of differing expressions reuses the same hole"
+ ],
+ "provenance": [
+  {"artifact": "spheres/plan42_experiment_v0.1/packs/plan42/13-article-plan42.spec-language.json", "sha256": "780c412681525eeb2f946c4c8f87d365e96a022dc4f9596131b95019aeec3cf9"}
+ ],
+ "related": ["plan42-harvest.tables", "plan42-harvest.gaps"],
+ "selectors": []
+}
