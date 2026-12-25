@@ -1,0 +1,390 @@
+{
+ "spec": "1.4",
+ "module": "v14_bits",
+ "description": "Plan42 1.4: bitwise operators (unbounded and fixed width), wrap, C truncating division and remainder, exact whole numbers",
+ "nodes": [
+  {
+   "op": "routine",
+   "name": "main",
+   "params": [],
+   "body": [
+    {
+     "op": "output",
+     "expr": {
+      "op": "bit_and",
+      "left": {
+       "op": "literal",
+       "value": 12
+      },
+      "right": {
+       "op": "literal",
+       "value": 10
+      }
+     }
+    },
+    {
+     "op": "output",
+     "expr": {
+      "op": "bit_or",
+      "left": {
+       "op": "literal",
+       "value": 12
+      },
+      "right": {
+       "op": "literal",
+       "value": 10
+      }
+     }
+    },
+    {
+     "op": "output",
+     "expr": {
+      "op": "bit_xor",
+      "left": {
+       "op": "literal",
+       "value": 12
+      },
+      "right": {
+       "op": "literal",
+       "value": 10
+      }
+     }
+    },
+    {
+     "op": "output",
+     "expr": {
+      "op": "bit_not",
+      "value": {
+       "op": "literal",
+       "value": 5
+      }
+     }
+    },
+    {
+     "op": "output",
+     "expr": {
+      "op": "shl",
+      "left": {
+       "op": "literal",
+       "value": 1
+      },
+      "right": {
+       "op": "literal",
+       "value": 40
+      }
+     }
+    },
+    {
+     "op": "output",
+     "expr": {
+      "op": "shr",
+      "left": {
+       "op": "literal",
+       "value": -17
+      },
+      "right": {
+       "op": "literal",
+       "value": 2
+      }
+     }
+    },
+    {
+     "op": "output",
+     "expr": {
+      "op": "bit_and",
+      "left": {
+       "op": "literal",
+       "value": -6
+      },
+      "right": {
+       "op": "literal",
+       "value": 255
+      }
+     }
+    },
+    {
+     "op": "output",
+     "expr": {
+      "op": "bit_not",
+      "value": {
+       "op": "literal",
+       "value": 0
+      },
+      "width": 8,
+      "signed": false
+     }
+    },
+    {
+     "op": "output",
+     "expr": {
+      "op": "shl",
+      "left": {
+       "op": "literal",
+       "value": 200
+      },
+      "right": {
+       "op": "literal",
+       "value": 1
+      },
+      "width": 8,
+      "signed": false
+     }
+    },
+    {
+     "op": "output",
+     "expr": {
+      "op": "shl",
+      "left": {
+       "op": "literal",
+       "value": 100
+      },
+      "right": {
+       "op": "literal",
+       "value": 1
+      },
+      "width": 8,
+      "signed": true
+     }
+    },
+    {
+     "op": "output",
+     "expr": {
+      "op": "wrap",
+      "expr": {
+       "op": "add",
+       "left": {
+        "op": "literal",
+        "value": 4294967295
+       },
+       "right": {
+        "op": "literal",
+        "value": 1
+       }
+      },
+      "width": 32,
+      "signed": false
+     }
+    },
+    {
+     "op": "output",
+     "expr": {
+      "op": "wrap",
+      "expr": {
+       "op": "sub",
+       "left": {
+        "op": "literal",
+        "value": 0
+       },
+       "right": {
+        "op": "literal",
+        "value": 1
+       }
+      },
+      "width": 16,
+      "signed": false
+     }
+    },
+    {
+     "op": "output",
+     "expr": {
+      "op": "wrap",
+      "expr": {
+       "op": "literal",
+       "value": 40000
+      },
+      "width": 16,
+      "signed": true
+     }
+    },
+    {
+     "op": "output",
+     "expr": {
+      "op": "trunc_div",
+      "left": {
+       "op": "literal",
+       "value": -7
+      },
+      "right": {
+       "op": "literal",
+       "value": 2
+      }
+     }
+    },
+    {
+     "op": "output",
+     "expr": {
+      "op": "trunc_mod",
+      "left": {
+       "op": "literal",
+       "value": -7
+      },
+      "right": {
+       "op": "literal",
+       "value": 2
+      }
+     }
+    },
+    {
+     "op": "output",
+     "expr": {
+      "op": "trunc_div",
+      "left": {
+       "op": "literal",
+       "value": 7
+      },
+      "right": {
+       "op": "literal",
+       "value": -2
+      }
+     }
+    },
+    {
+     "op": "output",
+     "expr": {
+      "op": "trunc_mod",
+      "left": {
+       "op": "literal",
+       "value": 7
+      },
+      "right": {
+       "op": "literal",
+       "value": -2
+      }
+     }
+    },
+    {
+     "op": "output",
+     "expr": {
+      "op": "floordiv",
+      "left": {
+       "op": "literal",
+       "value": -7
+      },
+      "right": {
+       "op": "literal",
+       "value": 2
+      }
+     }
+    },
+    {
+     "op": "output",
+     "expr": {
+      "op": "mod",
+      "left": {
+       "op": "literal",
+       "value": -7
+      },
+      "right": {
+       "op": "literal",
+       "value": 2
+      }
+     }
+    },
+    {
+     "op": "output",
+     "expr": {
+      "op": "add",
+      "left": {
+       "op": "literal",
+       "value": 4294967295
+      },
+      "right": {
+       "op": "literal",
+       "value": 1
+      }
+     }
+    },
+    {
+     "op": "output",
+     "expr": {
+      "op": "mul",
+      "left": {
+       "op": "literal",
+       "value": 123456789
+      },
+      "right": {
+       "op": "literal",
+       "value": 1000
+      }
+     }
+    },
+    {
+     "op": "declare",
+     "name": "flags",
+     "value": {
+      "op": "literal",
+      "value": 15
+     }
+    },
+    {
+     "op": "assign",
+     "target": "flags",
+     "value": {
+      "op": "bit_or",
+      "left": {
+       "op": "var",
+       "name": "flags"
+      },
+      "right": {
+       "op": "shl",
+       "left": {
+        "op": "literal",
+        "value": 1
+       },
+       "right": {
+        "op": "literal",
+        "value": 6
+       }
+      }
+     }
+    },
+    {
+     "op": "output",
+     "expr": {
+      "op": "var",
+      "name": "flags"
+     }
+    },
+    {
+     "op": "if",
+     "cond": {
+      "op": "neq",
+      "left": {
+       "op": "bit_and",
+       "left": {
+        "op": "var",
+        "name": "flags"
+       },
+       "right": {
+        "op": "literal",
+        "value": 64
+       }
+      },
+      "right": {
+       "op": "literal",
+       "value": 0
+      }
+     },
+     "body": [
+      {
+       "op": "output",
+       "expr": {
+        "op": "literal",
+        "value": "bit 6 set"
+       }
+      }
+     ],
+     "else_body": [
+      {
+       "op": "output",
+       "expr": {
+        "op": "literal",
+        "value": "bit 6 clear"
+       }
+      }
+     ]
+    }
+   ]
+  }
+ ]
+}

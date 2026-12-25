@@ -1,0 +1,910 @@
+{
+ "spec": "1.4",
+ "module": "v14_pointers",
+ "description": "Plan42 1.4: pointers as places (variables, list items, record fields), pointer offset and difference, records with value copy, a routine as a value",
+ "nodes": [
+  {
+   "op": "struct",
+   "name": "Point",
+   "fields": [
+    {
+     "name": "x",
+     "type": "int"
+    },
+    {
+     "name": "y",
+     "type": "int"
+    }
+   ]
+  },
+  {
+   "op": "struct",
+   "name": "Box",
+   "fields": [
+    {
+     "name": "corner",
+     "type": "Point"
+    },
+    {
+     "name": "tags",
+     "type": "int",
+     "count": 2
+    }
+   ]
+  },
+  {
+   "op": "routine",
+   "name": "swap",
+   "params": [
+    "a",
+    "b"
+   ],
+   "body": [
+    {
+     "op": "declare",
+     "name": "t",
+     "value": {
+      "op": "deref",
+      "ptr": {
+       "op": "var",
+       "name": "a"
+      }
+     }
+    },
+    {
+     "op": "assign",
+     "target": {
+      "op": "deref",
+      "ptr": {
+       "op": "var",
+       "name": "a"
+      }
+     },
+     "value": {
+      "op": "deref",
+      "ptr": {
+       "op": "var",
+       "name": "b"
+      }
+     }
+    },
+    {
+     "op": "assign",
+     "target": {
+      "op": "deref",
+      "ptr": {
+       "op": "var",
+       "name": "b"
+      }
+     },
+     "value": {
+      "op": "var",
+      "name": "t"
+     }
+    }
+   ]
+  },
+  {
+   "op": "routine",
+   "name": "bump",
+   "params": [
+    "p"
+   ],
+   "body": [
+    {
+     "op": "assign",
+     "target": {
+      "op": "deref",
+      "ptr": {
+       "op": "var",
+       "name": "p"
+      }
+     },
+     "value": {
+      "op": "add",
+      "left": {
+       "op": "deref",
+       "ptr": {
+        "op": "var",
+        "name": "p"
+       }
+      },
+      "right": {
+       "op": "literal",
+       "value": 1
+      }
+     }
+    }
+   ]
+  },
+  {
+   "op": "routine",
+   "name": "sum_list",
+   "params": [
+    "p",
+    "n"
+   ],
+   "body": [
+    {
+     "op": "declare",
+     "name": "total",
+     "value": {
+      "op": "literal",
+      "value": 0
+     }
+    },
+    {
+     "op": "declare",
+     "name": "last",
+     "value": {
+      "op": "ptr_offset",
+      "ptr": {
+       "op": "var",
+       "name": "p"
+      },
+      "offset": {
+       "op": "var",
+       "name": "n"
+      }
+     }
+    },
+    {
+     "op": "while",
+     "cond": {
+      "op": "lt",
+      "left": {
+       "op": "var",
+       "name": "p"
+      },
+      "right": {
+       "op": "var",
+       "name": "last"
+      }
+     },
+     "body": [
+      {
+       "op": "assign",
+       "target": "total",
+       "value": {
+        "op": "add",
+        "left": {
+         "op": "var",
+         "name": "total"
+        },
+        "right": {
+         "op": "deref",
+         "ptr": {
+          "op": "var",
+          "name": "p"
+         }
+        }
+       }
+      },
+      {
+       "op": "assign",
+       "target": "p",
+       "value": {
+        "op": "ptr_offset",
+        "ptr": {
+         "op": "var",
+         "name": "p"
+        },
+        "offset": {
+         "op": "literal",
+         "value": 1
+        }
+       }
+      }
+     ]
+    },
+    {
+     "op": "return",
+     "expr": {
+      "op": "var",
+      "name": "total"
+     }
+    }
+   ]
+  },
+  {
+   "op": "routine",
+   "name": "twice",
+   "params": [
+    "n"
+   ],
+   "body": [
+    {
+     "op": "return",
+     "expr": {
+      "op": "mul",
+      "left": {
+       "op": "var",
+       "name": "n"
+      },
+      "right": {
+       "op": "literal",
+       "value": 2
+      }
+     }
+    }
+   ]
+  },
+  {
+   "op": "routine",
+   "name": "main",
+   "params": [],
+   "body": [
+    {
+     "op": "declare",
+     "name": "x",
+     "value": {
+      "op": "literal",
+      "value": 1
+     }
+    },
+    {
+     "op": "declare",
+     "name": "y",
+     "value": {
+      "op": "literal",
+      "value": 2
+     }
+    },
+    {
+     "op": "expr",
+     "expr": {
+      "op": "call",
+      "routine": "swap",
+      "args": [
+       {
+        "op": "addr_of",
+        "target": {
+         "op": "var",
+         "name": "x"
+        }
+       },
+       {
+        "op": "addr_of",
+        "target": {
+         "op": "var",
+         "name": "y"
+        }
+       }
+      ]
+     }
+    },
+    {
+     "op": "output",
+     "expr": {
+      "op": "format",
+      "template": "{a} {b}",
+      "args": {
+       "a": {
+        "op": "var",
+        "name": "x"
+       },
+       "b": {
+        "op": "var",
+        "name": "y"
+       }
+      }
+     }
+    },
+    {
+     "op": "declare",
+     "name": "p",
+     "value": {
+      "op": "addr_of",
+      "target": {
+       "op": "var",
+       "name": "x"
+      }
+     }
+    },
+    {
+     "op": "expr",
+     "expr": {
+      "op": "call",
+      "routine": "bump",
+      "args": [
+       {
+        "op": "var",
+        "name": "p"
+       }
+      ]
+     }
+    },
+    {
+     "op": "expr",
+     "expr": {
+      "op": "call",
+      "routine": "bump",
+      "args": [
+       {
+        "op": "var",
+        "name": "p"
+       }
+      ]
+     }
+    },
+    {
+     "op": "output",
+     "expr": {
+      "op": "var",
+      "name": "x"
+     }
+    },
+    {
+     "op": "declare",
+     "name": "nums",
+     "value": {
+      "op": "list",
+      "items": [
+       {
+        "op": "literal",
+        "value": 10
+       },
+       {
+        "op": "literal",
+        "value": 20
+       },
+       {
+        "op": "literal",
+        "value": 30
+       },
+       {
+        "op": "literal",
+        "value": 40
+       }
+      ]
+     }
+    },
+    {
+     "op": "output",
+     "expr": {
+      "op": "call",
+      "routine": "sum_list",
+      "args": [
+       {
+        "op": "addr_of",
+        "target": {
+         "op": "index",
+         "obj": {
+          "op": "var",
+          "name": "nums"
+         },
+         "index": {
+          "op": "literal",
+          "value": 0
+         }
+        }
+       },
+       {
+        "op": "literal",
+        "value": 4
+       }
+      ]
+     }
+    },
+    {
+     "op": "declare",
+     "name": "q",
+     "value": {
+      "op": "addr_of",
+      "target": {
+       "op": "index",
+       "obj": {
+        "op": "var",
+        "name": "nums"
+       },
+       "index": {
+        "op": "literal",
+        "value": 1
+       }
+      }
+     }
+    },
+    {
+     "op": "assign",
+     "target": {
+      "op": "deref",
+      "ptr": {
+       "op": "var",
+       "name": "q"
+      }
+     },
+     "value": {
+      "op": "literal",
+      "value": 21
+     }
+    },
+    {
+     "op": "output",
+     "expr": {
+      "op": "index",
+      "obj": {
+       "op": "var",
+       "name": "nums"
+      },
+      "index": {
+       "op": "literal",
+       "value": 1
+      }
+     }
+    },
+    {
+     "op": "declare",
+     "name": "r",
+     "value": {
+      "op": "ptr_offset",
+      "ptr": {
+       "op": "var",
+       "name": "q"
+      },
+      "offset": {
+       "op": "literal",
+       "value": 2
+      }
+     }
+    },
+    {
+     "op": "output",
+     "expr": {
+      "op": "deref",
+      "ptr": {
+       "op": "var",
+       "name": "r"
+      }
+     }
+    },
+    {
+     "op": "output",
+     "expr": {
+      "op": "ptr_diff",
+      "left": {
+       "op": "var",
+       "name": "r"
+      },
+      "right": {
+       "op": "var",
+       "name": "q"
+      }
+     }
+    },
+    {
+     "op": "if",
+     "cond": {
+      "op": "eq",
+      "left": {
+       "op": "ptr_offset",
+       "ptr": {
+        "op": "var",
+        "name": "q"
+       },
+       "offset": {
+        "op": "literal",
+        "value": 2
+       }
+      },
+      "right": {
+       "op": "var",
+       "name": "r"
+      }
+     },
+     "body": [
+      {
+       "op": "output",
+       "expr": {
+        "op": "literal",
+        "value": "same place"
+       }
+      }
+     ],
+     "else_body": [
+      {
+       "op": "output",
+       "expr": {
+        "op": "literal",
+        "value": "different place"
+       }
+      }
+     ]
+    },
+    {
+     "op": "if",
+     "cond": {
+      "op": "neq",
+      "left": {
+       "op": "var",
+       "name": "p"
+      },
+      "right": {
+       "op": "nil"
+      }
+     },
+     "body": [
+      {
+       "op": "output",
+       "expr": {
+        "op": "literal",
+        "value": "p is set"
+       }
+      }
+     ]
+    },
+    {
+     "op": "declare",
+     "name": "z",
+     "value": {
+      "op": "nil"
+     }
+    },
+    {
+     "op": "if",
+     "cond": {
+      "op": "eq",
+      "left": {
+       "op": "var",
+       "name": "z"
+      },
+      "right": {
+       "op": "nil"
+      }
+     },
+     "body": [
+      {
+       "op": "output",
+       "expr": {
+        "op": "literal",
+        "value": "z is nil"
+       }
+      }
+     ]
+    },
+    {
+     "op": "declare",
+     "name": "a",
+     "value": {
+      "op": "new",
+      "class": "Point",
+      "args": [
+       {
+        "op": "literal",
+        "value": 1
+       },
+       {
+        "op": "literal",
+        "value": 2
+       }
+      ]
+     }
+    },
+    {
+     "op": "declare",
+     "name": "b",
+     "value": {
+      "op": "copy",
+      "expr": {
+       "op": "var",
+       "name": "a"
+      }
+     }
+    },
+    {
+     "op": "assign",
+     "target": {
+      "op": "attribute",
+      "obj": {
+       "op": "var",
+       "name": "b"
+      },
+      "name": "x"
+     },
+     "value": {
+      "op": "literal",
+      "value": 9
+     }
+    },
+    {
+     "op": "output",
+     "expr": {
+      "op": "format",
+      "template": "{a} {b}",
+      "args": {
+       "a": {
+        "op": "attribute",
+        "obj": {
+         "op": "var",
+         "name": "a"
+        },
+        "name": "x"
+       },
+       "b": {
+        "op": "attribute",
+        "obj": {
+         "op": "var",
+         "name": "b"
+        },
+        "name": "x"
+       }
+      }
+     }
+    },
+    {
+     "op": "declare",
+     "name": "pa",
+     "value": {
+      "op": "addr_of",
+      "target": {
+       "op": "var",
+       "name": "a"
+      }
+     }
+    },
+    {
+     "op": "assign",
+     "target": {
+      "op": "attribute",
+      "obj": {
+       "op": "deref",
+       "ptr": {
+        "op": "var",
+        "name": "pa"
+       }
+      },
+      "name": "y"
+     },
+     "value": {
+      "op": "literal",
+      "value": 7
+     }
+    },
+    {
+     "op": "output",
+     "expr": {
+      "op": "attribute",
+      "obj": {
+       "op": "var",
+       "name": "a"
+      },
+      "name": "y"
+     }
+    },
+    {
+     "op": "declare",
+     "name": "px",
+     "value": {
+      "op": "addr_of",
+      "target": {
+       "op": "attribute",
+       "obj": {
+        "op": "var",
+        "name": "a"
+       },
+       "name": "x"
+      }
+     }
+    },
+    {
+     "op": "assign",
+     "target": "a",
+     "value": {
+      "op": "copy",
+      "expr": {
+       "op": "var",
+       "name": "b"
+      }
+     }
+    },
+    {
+     "op": "output",
+     "expr": {
+      "op": "deref",
+      "ptr": {
+       "op": "var",
+       "name": "px"
+      }
+     }
+    },
+    {
+     "op": "declare",
+     "name": "bx",
+     "value": {
+      "op": "new",
+      "class": "Box",
+      "args": []
+     }
+    },
+    {
+     "op": "assign",
+     "target": {
+      "op": "attribute",
+      "obj": {
+       "op": "attribute",
+       "obj": {
+        "op": "var",
+        "name": "bx"
+       },
+       "name": "corner"
+      },
+      "name": "x"
+     },
+     "value": {
+      "op": "literal",
+      "value": 5
+     }
+    },
+    {
+     "op": "assign",
+     "target": {
+      "op": "index",
+      "obj": {
+       "op": "attribute",
+       "obj": {
+        "op": "var",
+        "name": "bx"
+       },
+       "name": "tags"
+      },
+      "index": {
+       "op": "literal",
+       "value": 1
+      }
+     },
+     "value": {
+      "op": "literal",
+      "value": 8
+     }
+    },
+    {
+     "op": "declare",
+     "name": "bx2",
+     "value": {
+      "op": "copy",
+      "expr": {
+       "op": "var",
+       "name": "bx"
+      }
+     }
+    },
+    {
+     "op": "assign",
+     "target": {
+      "op": "attribute",
+      "obj": {
+       "op": "attribute",
+       "obj": {
+        "op": "var",
+        "name": "bx2"
+       },
+       "name": "corner"
+      },
+      "name": "x"
+     },
+     "value": {
+      "op": "literal",
+      "value": 6
+     }
+    },
+    {
+     "op": "assign",
+     "target": {
+      "op": "index",
+      "obj": {
+       "op": "attribute",
+       "obj": {
+        "op": "var",
+        "name": "bx2"
+       },
+       "name": "tags"
+      },
+      "index": {
+       "op": "literal",
+       "value": 1
+      }
+     },
+     "value": {
+      "op": "literal",
+      "value": 3
+     }
+    },
+    {
+     "op": "output",
+     "expr": {
+      "op": "format",
+      "template": "{a} {b} {c} {d}",
+      "args": {
+       "a": {
+        "op": "attribute",
+        "obj": {
+         "op": "attribute",
+         "obj": {
+          "op": "var",
+          "name": "bx"
+         },
+         "name": "corner"
+        },
+        "name": "x"
+       },
+       "b": {
+        "op": "attribute",
+        "obj": {
+         "op": "attribute",
+         "obj": {
+          "op": "var",
+          "name": "bx2"
+         },
+         "name": "corner"
+        },
+        "name": "x"
+       },
+       "c": {
+        "op": "index",
+        "obj": {
+         "op": "attribute",
+         "obj": {
+          "op": "var",
+          "name": "bx"
+         },
+         "name": "tags"
+        },
+        "index": {
+         "op": "literal",
+         "value": 1
+        }
+       },
+       "d": {
+        "op": "index",
+        "obj": {
+         "op": "attribute",
+         "obj": {
+          "op": "var",
+          "name": "bx2"
+         },
+         "name": "tags"
+        },
+        "index": {
+         "op": "literal",
+         "value": 1
+        }
+       }
+      }
+     }
+    },
+    {
+     "op": "output",
+     "expr": {
+      "op": "sizeof",
+      "type": "int",
+      "bytes": 4,
+      "abi": "x86_64-linux-gnu"
+     }
+    },
+    {
+     "op": "declare",
+     "name": "f",
+     "value": {
+      "op": "func_ref",
+      "name": "twice"
+     }
+    },
+    {
+     "op": "output",
+     "expr": {
+      "op": "invoke",
+      "callee": {
+       "op": "var",
+       "name": "f"
+      },
+      "args": [
+       {
+        "op": "literal",
+        "value": 21
+       }
+      ]
+     }
+    }
+   ]
+  }
+ ]
+}
