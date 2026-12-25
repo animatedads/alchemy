@@ -1,0 +1,69 @@
+{
+ "kind": "article",
+ "id": "plan42.loops-dev30",
+ "version": "0.18",
+ "sphere": "plan42",
+ "title": "dev30: loop conditions with effects; (void) in comma lists; struct tags with ordinary names",
+ "authority": "Architecture: Tom Dyer. Code dev22 to dev30: Claude (Opus 5.5), on dev21 (Claude (Fable 5.2), Claude (Opus 5.5)); earlier core: Claude (Opus 5.5) and ChatGPT. Written by: Claude (Opus 5.5), plan42-harvest chat, 24 Dec 2026",
+ "summary": "Plan42 dev30, c2plan42 0.14, node specification 1.10 (section 15.5), no new node. A while or for condition whose effects must run on every pass and only where C runs them (A && B, A ? B : 0, the comma operator; jq's foreach macros) becomes tests at the top of a while-true loop body. (void)e in a comma list is e (cJSON_Utils). A struct tag equal to a variable, parameter or function name gets _rec (struct n beside int n broke the python3 program).",
+ "instruction": "Tom Dyer, 25 Dec 2026 14:01: Continue (the comma operator left raw in dev29).",
+ "decided": [
+  "Loop condition with effects: A && B -> A's tests then B's; A ? B : 0 -> the same; X, Y -> X as statements then Y's tests; a true constant -> nothing; else effects moved out then if not value: break. A continue in a for body still runs the step first.",
+  "(void)e in a comma list is e.",
+  "A struct tag equal to an ordinary name of the file gets _rec added."
+ ],
+ "faults_fixed": [
+  "c2plan42 0.13 and earlier: struct n beside int n gave a python3 program that raised (int object is not callable)."
+ ],
+ "measured": {
+  "c_loops_fixture": "tests/frontend/c_loops.c: python3 and ooRexx equal to gcc",
+  "c_witness_defined_cases": "0 faults (unchanged)",
+  "raw_comma_operators": "236 -> 217 (c2plan42 over the 751 harvest C files; the rest are libyaml's BUFFER_INIT/STACK_INIT/QUEUE_INIT in if conditions followed by goto)",
+  "c_harvest": {
+   "dev29": "17,004 raw of 65,226 (26.1%); 2,153 patterns",
+   "dev30": "16,861 raw of 66,205 (25.5%); 2,233 patterns (323 cross-project)"
+  },
+  "unit_tests": {
+   "dev29": 260,
+   "dev30": 263
+  },
+  "autobuild": "run 20261225T141849Z-2f724c4c1c5d-37187d91: PASS, 5 of 5 tests (263 unit tests, conformance routes, estate native, Grid emulator)"
+ },
+ "not_done": [
+  "libyaml's init macros: the comma operator inside an if condition under ?:, then goto (goto stays raw).",
+  "__FILE__ and the undefined-behaviour options: Tom's call."
+ ],
+ "invariants": [
+  "A lift that could change what the program computes stays raw, with the reason.",
+  "Effects run where C runs them: a test under && runs only when its left side was true."
+ ],
+ "related": [
+  "plan42.effects-dev29",
+  "plan42.spec-1-10",
+  "plan42.core-dev9-dev13",
+  "plan42.known-issues",
+  "plan42.version-sequence"
+ ],
+ "provenance": [
+  {
+   "artifact": "packages/plan42_alchemy_bridge_v0.1-dev30/spec/PLAN42_NODE_SPECIFICATION.md",
+   "sha256": "907eca2c420b27c3151aaef618df38b0f5fd77dac161f367dc426bb2807eb92c"
+  },
+  {
+   "artifact": "packages/plan42_alchemy_bridge_v0.1-dev30/docs/PLAN42_DEV30_LOOPS.md",
+   "sha256": "649790b8f79021b5628237af988de94e27072aab49180cc8198e6e91b3362309"
+  },
+  {
+   "artifact": "packages/plan42_alchemy_bridge_v0.1-dev30/tools/c2plan42.py",
+   "sha256": "9c4eac014b2c51b55aef24326c58187502d6a6f2f5e0a8d41a0b5441253175e7"
+  },
+  {
+   "artifact": "packages/plan42_alchemy_bridge_v0.1-dev30/tests/test_plan42_dev30.py",
+   "sha256": "1decc76dce851e1f1b084e281f8a31fbec54de0fbf4c5ddcd0d0de8da067efb4"
+  },
+  {
+   "artifact": "packages/plan42_alchemy_bridge_v0.1-dev30/tests/frontend/c_loops.c",
+   "sha256": "5a35ecc4fa1abf9fef94fbe23a9dc431f33be285250150ed5beebe5e60f91a2d"
+  }
+ ]
+}
