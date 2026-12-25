@@ -1,0 +1,29 @@
+# Order G12.a, ED209M, the part that changes the node.  Architecture: Tom Dyer.  Written by: Claude (Opus 5.6), 24 Dec 2026.
+# Only after Tom's sign-in test (his words of 23 Dec 2026 10:33 to the Cornerman chat).  Run by run.sh G12_A.
+ORDER G12_A_APPLY
+STEP 1 check the kit for the service layer is whole, and the tools that kit G12 needs are here
+RUN echo "kit-packages=$(sh service_layer.sh needs cornerman | wc -l)"; echo "missing=$(for p in $(sh service_layer.sh needs cornerman); do ls -d /root/alchemy/$p >/dev/null 2>&1 || echo $p; done | wc -l)"; echo "native=$(ls /var/lib/rexxos-mi-build/layers/cornerman-native.cpio | wc -l)"; echo "tools=$(ls /usr/bin/setpriv /usr/sbin/useradd /usr/libexec/virtiofsd | wc -l)"; echo "qemu-can-drop=$(/usr/libexec/qemu-kvm -help | grep -A6 "^-run-with" | grep -c "user=")$(/usr/libexec/qemu-kvm -help | grep -c "^-runas")"; echo "filter=$(/usr/libexec/qemu-kvm -help | grep -c "^-sandbox")"
+EXPECT kit-packages=33
+EXPECT missing=0
+EXPECT native=1
+EXPECT tools=3
+REJECT qemu-can-drop=00
+EXPECT filter=1
+STEP 2 check the libffi layer is here, or build it in a builder MI (2 to 15 minutes)
+RUN [ -f /var/lib/rexxos-mi-build/layers/libffi.cpio ] || timeout 3600 sh mi_build.sh build libffi 2>&1 | tail -15; ls -l /var/lib/rexxos-mi-build/layers/libffi.cpio /var/lib/rexxos-mi-build/layers/libffi.cpio.sha256
+EXPECT layers/libffi.cpio.sha256
+STEP 3 check that the service layer builds (a file under /var/lib/rexxos-mi-build; the grid is not touched)
+RUN timeout 900 sh service_layer.sh --net 3 --node newyork1 --zone US --conf mail=OUTBOX --conf outside=LIVE --conf outsideca=/etc/ssl/certs/ca-certificates.crt --conf outsidebridge=/srv/alchemy/packages/oorexx_api_client_v0.4.1/bridge build cornerman 2>&1 | tail -3; grep "^conf " /var/lib/rexxos-mi-build/layers/cornerman-dev36.manifest
+EXPECT LAYER /var/lib/rexxos-mi-build/layers/cornerman-dev36.cpio
+EXPECT conf mail=OUTBOX
+EXPECT conf outside=LIVE
+STEP 4 check the plan (it changes nothing)
+RUN timeout 600 sh deploy.sh ed209m --only=newshell,grid > /tmp/g12a-plan.txt 2>&1; echo plan-rc=$?; echo release=$(grep -c "CHANGE install and activate release ed209m-g12-1" /tmp/g12a-plan.txt); echo layer=$(grep -c "CHANGE MI image MN3-ED209M + layers cornerman-native libffi cornerman-dev36" /tmp/g12a-plan.txt); echo conf=$(grep -c "this node adds to its configuration: mail=OUTBOX outside=LIVE" /tmp/g12a-plan.txt); echo bad=$(grep -c -E "STOP|build the MI kernel|kernel-out.before|commissioning keys|keep the old commissioning|service forward|rexxos_service" /tmp/g12a-plan.txt); echo users=$(grep -c "CHANGE system user rexxos-mi" /tmp/g12a-plan.txt); grep -E "CHANGE|STOP" /tmp/g12a-plan.txt | cut -c1-200
+EXPECT plan-rc=0
+EXPECT release=1
+EXPECT layer=1
+EXPECT conf=1
+EXPECT bad=0
+EXPECT users=3
+STEP 5 apply release ed209m-g12-1 (Cornerman is off the air for 1 to 3 minutes)
+RUN timeout 3000 sh deploy.sh ed209m --apply --only=newshell,grid > /tmp/g12a-apply.txt 2>&1; rc=$?; tail -45 /tmp/g12a-apply.txt; exit $rc
