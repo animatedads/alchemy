@@ -1,0 +1,11 @@
+Cornerman v0.1-dev35: tools that go on when the allowance is used up. Architecture and decision: Tom Dyer (24 Dec 2026 09:10, "3. yes"). Expectations: Claude (Opus 5.6), before the code.
+
+EX01 A tool or a door may have the manifest field "allowance": "OUTSIDE". Any other value, or another type, refuses the plugin. Without the field nothing changes.
+EX02 With the allowance used up, a tool that is OUTSIDE runs and answers. A tool of the same plugin without the field answers ALLOWANCE_USED, and its code does not run.
+EX03 The same holds for a door: OUTSIDE answers, the other answers 429.
+EX04 A call that is OUTSIDE is never charged, also when something is left of the allowance, also when the tool reports a fact that has a rate, and also when that fact comes from a plugin that it calls. The log then names the tool and the fact.
+EX05 With an unsound wlu.book a tool that is OUTSIDE runs. The other answers ALLOWANCE_UNAVAILABLE.
+EX06 OUTSIDE lifts nothing else: a plugin that is not entitled or not available, a wrong argument, a missing sign-in, a key of another plugin and the limit of calls in a minute refuse as before.
+EX07 At the start the log names each tool and door that is OUTSIDE, once. The field is part of the manifest, so a manifest changed after Tom signed plugins.book is refused.
+EX08 A read-only account that opens /programs, or sends its form, gets status 403 and a reason in plain words, and no key.
+PV14 ShCornerman, CmPluginManifest and CmHttpDoor answer 0.1-dev35, and all 581 earlier expectations pass.

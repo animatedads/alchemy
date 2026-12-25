@@ -1,0 +1,54 @@
+{
+ "schema": "cornerman.plugin/1",
+ "id": "hold",
+ "version": "0.1",
+ "title": "Test plugin hold",
+ "summary": "dev23 test fixture loud",
+ "credits": {
+  "architect": "Tom Dyer",
+  "coder": "Claude (Opus 5.5)",
+  "lane": "sleeper-hold"
+ },
+ "package": {
+  "files": [
+   {
+    "path": "LoudSurface.cls",
+    "sha256": "6fb1ffda558a60da4022a8b53d85ea5f3ffe91138b65f72db738f0dfca33bfd9"
+   }
+  ],
+  "main": "LoudSurface.cls"
+ },
+ "surface": "LoudSurface",
+ "placement": "CORE_MI",
+ "requires": {
+  "core": ">=0.1-dev23"
+ },
+ "scopes": {
+  "hold.read": "READONLY"
+ },
+ "tools": [
+  {
+   "name": "hold.say",
+   "title": "Say",
+   "description": "x",
+   "inputSchema": {
+    "type": "object",
+    "properties": {
+     "text": {
+      "type": "string",
+      "maxLength": 200,
+      "description": "Text to echo"
+     }
+    },
+    "required": [
+     "text"
+    ],
+    "additionalProperties": false
+   },
+   "method": "SAY",
+   "scope": "hold.read",
+   "effect": "READ",
+   "idempotent": true
+  }
+ ]
+}
