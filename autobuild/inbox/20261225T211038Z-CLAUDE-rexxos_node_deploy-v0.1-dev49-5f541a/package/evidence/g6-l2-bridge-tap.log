@@ -1,0 +1,40 @@
+# it_l2_bridge.sh 300 (TAP per MI) -- 2026-12-09T23:22:54Z
+TAP_RELAY xtp001 to_guest=8251 to_bridge=10809
+TAP_RELAY xtp002 to_guest=8279 to_bridge=10805
+== MI 1 (source 32:b1:52:16:f5:fd)
+PASS probe over an in-process XTP session (OK xtp-peer=GRID.MU.TEST)
+PASS session evidence kept for the receipt
+INFO transport alone: RSS grew 4 kB over probes 50 to 300
+PASS transport memory flat over 300 probes (grew 4 kB)
+PASS 300 deliveries acknowledged by the receiver (300)
+INFO with a Queue Fabric manager (renewed every 100, F14): RSS grew 3084 kB over sends 50 to 300
+PASS JOB-POLL answered (OK)
+PASS JOB-POLL reply is a JOB row (JOB)
+PASS probe with the wrong key refused (XTP_SECURE_AUTHENTICATION_FAILED)
+PASS unknown principal refused (REMOTE_UNAUTHENTICATED PEER_NOT_TRUSTED                                                )
+PASS a helper path is refused (Queue XTP session service name required (dev4 runs no helper)
+PASS forwarded route refused (XTP_SESSION_FORWARDING_UNAVAILABLE)
+CLIENT 10 of 10 passed
+== MI 2 (source ce:55:c2:d9:52:38)
+PASS probe over an in-process XTP session (OK xtp-peer=GRID.MU.TEST)
+PASS session evidence kept for the receipt
+INFO transport alone: RSS grew 4 kB over probes 50 to 300
+PASS transport memory flat over 300 probes (grew 4 kB)
+PASS 300 deliveries acknowledged by the receiver (300)
+INFO with a Queue Fabric manager (renewed every 100, F14): RSS grew 2644 kB over sends 50 to 300
+PASS JOB-POLL answered (OK)
+PASS JOB-POLL reply is a JOB row (JOB)
+PASS probe with the wrong key refused (XTP_SECURE_AUTHENTICATION_FAILED)
+PASS unknown principal refused (REMOTE_UNAUTHENTICATED PEER_NOT_TRUSTED                                                )
+PASS a helper path is refused (Queue XTP session service name required (dev4 runs no helper)
+PASS forwarded route refused (XTP_SESSION_FORWARDING_UNAVAILABLE)
+CLIENT 10 of 10 passed
+== MU server: 1208 served, 0 dropped
+QF XTP SESSION SERVED carrier=l2 source=32:b1:52:16:f5:fd request_bytes=738 reply_bytes=976 ms=4
+QF XTP SESSION SERVED carrier=l2 source=ce:55:c2:d9:52:38 request_bytes=738 reply_bytes=976 ms=3
+QF XTP SESSION SERVED carrier=l2 source=ce:55:c2:d9:52:38 request_bytes=738 reply_bytes=976 ms=3
+== MU queue store: traffic.log 
+PASS no child process of the server or either client during the run
+PASS the MU served 1208 sessions from two MIs on one bridge
+INFO wall time 54 s for 600 deliveries plus checks
+PASS Queue Fabric over in-process XTP sessions, L2 bridge, two MIs

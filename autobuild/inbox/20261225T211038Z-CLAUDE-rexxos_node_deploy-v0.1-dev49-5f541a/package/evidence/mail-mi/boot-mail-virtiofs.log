@@ -1,0 +1,66 @@
+12:56:55 kernel=6.8.12 (root@vm) wait=200s scratch=/var/tmp/g8svc.7A69Yb
+PASS service MI image MN1-ED209A built (32791552 bytes) with the service layer
+PASS layers appended as the deployer appends them: cornerman-native libffi mail-dev1 (46208512 bytes)
+PASS MU receiver started
+12:57:01 boot 1: MN1-ED209A started (pid 7611): QEMU_EXEC node=MN1-ED209A binary=/usr/bin/qemu-system-x86_64 source=/home/claude/svc/g8/work/kout/rexxos-bzImage QEMU_ACCEL node=MN1-ED209A accel=tcg cpu=max guest=x86_64 host=x86_64 QEMU_SERVICE node=MN1-ED209A shares=2 transport=virtiofs 
+PASS boot 1: MI on the grid, SMTP and IMAP started after 81 s
+     RexxOS GRID MI: SERVICE SHARE state at /var/lib/mail rw transport=virtiofs
+     RexxOS GRID MI: SERVICE SHARE secrets at /etc/mail/secrets ro transport=virtiofs
+     Rasen Falcon IMAP starting host=0.0.0.0 port=993 users=2 node=MU-ED209A country=GB
+PASS boot 1: IMAP4rev1 and IDLE are offered IMAP4rev1 ID IDLE NAMESPACE UIDPLUS UNSELECT X-OOREXX-SERVER-CORE X-OOREXX-SERVER-MESSAGE
+PASS boot 1: INBOX: the signed mail, byte for byte
+PASS boot 1: INBOX holds the signed mail only
+PASS boot 1: INBOX-UNSIGNED: the other mail, byte for byte, and its size
+PASS boot 1: each part fetched by its number is what Python's mail parser finds ['1.1', '1.2', '2']
+PASS boot 1: BODYSTRUCTURE
+PASS boot 1: ENVELOPE
+PASS boot 1: PEEK does not mark a mail as read
+PASS boot 1: SEARCH, also in encoded text
+PASS boot 1: SEARCH with a UTF-8 literal
+PASS boot 1: no command of a client puts a mail into INBOX
+PASS boot 1: the other user sees the other user's mail only
+PASS boot 1: a read-only user cannot change a flag
+PASS boot 1: FETCH and SEARCH go on when new mail has come
+PASS boot 1: STORE too
+PASS boot 1: NOOP tells of the new mail
+PASS boot 1: the other session learns of the flag b'1 (FLAGS (\\Flagged) UID 1)'
+PASS boot 1: IDLE: new mail is told without a question * 3 EXISTS after 5.2 s
+PASS boot 1: IDLE ends with DONE
+PASS boot 1: EXPUNGE
+PASS boot 1: message numbers move up, UIDs do not
+PASS boot 1: nothing before login
+PASS boot 1: three wrong passwords: refused, and the connection is closed
+PASS boot 1: login with literals
+PASS boot 1: malformed commands are answered BAD and the session goes on 6
+PASS boot 1: an oversized literal ends the session
+PASS boot 1: login while 20 clients say nothing and 5 stop before login 1.3 s
+PASS boot 1: 10 clients at once 68.6 s
+PASS boot 1: SMTP: mail while 10 clients say nothing: 250 in 0.9 s
+PASS boot 1: SMTP: mail while 5 clients stop half way through TLS: 250 in 1.0 s
+PASS boot 1: SMTP: mail after 20 TLS clients reset: 250 in 0.6 s
+PASS boot 1: SMTP: 24 mails at once: 24 accepted in 25.7 s set()
+PASS boot 1: SMTP: RCPT before MAIL: 503 5.5.1 Need MAIL FROM
+PASS boot 1: the reader finds in INBOX the signed mails and no other C01 C09 C12 C15 C16
+PASS boot 1: and in INBOX-UNSIGNED every other accepted mail C02 C03 C04 C05 C06 C07 C08 C13 C14 C17 C20 C21 C22
+13:02:07 power cut
+PASS boot 1: no address on the console
+13:02:08 boot 2: MN1-ED209A started (pid 8049): QEMU_EXEC node=MN1-ED209A binary=/usr/bin/qemu-system-x86_64 source=/home/claude/svc/g8/work/kout/rexxos-bzImage QEMU_ACCEL node=MN1-ED209A accel=tcg cpu=max guest=x86_64 host=x86_64 QEMU_SERVICE node=MN1-ED209A shares=2 transport=virtiofs 
+PASS boot 2: MI on the grid, SMTP and IMAP started after 76 s
+     RexxOS GRID MI: SERVICE SHARE state at /var/lib/mail rw transport=virtiofs
+     RexxOS GRID MI: SERVICE SHARE secrets at /etc/mail/secrets ro transport=virtiofs
+     Rasen Falcon IMAP starting host=0.0.0.0 port=993 users=2 node=MU-ED209A country=GB
+PASS boot 2: the reader finds in INBOX the signed mails and no other C01 C09 C12 C15 C16
+PASS boot 2: and in INBOX-UNSIGNED every other accepted mail C02 C03 C04 C05 C06 C07 C08 C13 C14 C17 C20 C21 C22
+     200 mails delivered in 62.3 s
+PASS boot 2: SELECT with 200 mails 4.6 s
+PASS boot 2: FETCH 1:* (UID FLAGS) 2.4 s
+PASS boot 2: all of them
+PASS boot 2: FETCH 1:* headers 3.7 s
+PASS boot 2: SEARCH SUBJECT 3.5 s
+PASS boot 2: and finds them
+PASS boot 2: FETCH 1:* whole mails 6.2 s
+PASS boot 2: all the bytes
+      1 RexxOS GRID MI: SERVICE mail STARTED program=/usr/local/bin/rexx pid=28
+      1 RexxOS GRID MI: SERVICE mail STARTED program=/usr/local/bin/rexx pid=29
+PASS boot 2: no address on the console
+RC=0

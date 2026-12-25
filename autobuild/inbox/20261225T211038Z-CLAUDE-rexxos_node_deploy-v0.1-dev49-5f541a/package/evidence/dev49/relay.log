@@ -1,0 +1,13 @@
+PASS both nodes' tables load
+umi-starter READY ed209m-umi callers 1
+umi-starter READY ed209a-umi callers 1
+PASS zone UKEU run 1, 20 messages, 2.22s
+PASS zone UKEU run 2, 20 messages, 1.93s
+PASS zone TEST run 1, 20 messages, 1.20s
+PASS zone TEST run 2, 20 messages, 1.01s
+PASS zone UKEU ran on ed209a, zone TEST on ed209m
+PASS from ed209a to port 7480 of ed209m: gets in
+PASS from ed209a to port 9999 of ed209m: is kept out
+PASS from ed209a to port 7471 of ed209m: is kept out
+PASS from a stranger to port 7480 of ed209m: is kept out
+PASS the MI does not reach the port for ed209a
