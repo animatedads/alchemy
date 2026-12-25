@@ -1,0 +1,176 @@
+# Published instruction set: AVR, the 8-bit core of the ATmega family (AVRe+)
+# Notation follows the AVR Instruction Set Manual, DS40002198.
+#   operands | 16 or 32 bits, clock cycles      a letter is a field, highest bit first
+#       d destination (R16 up where it has 4 bits)  r source  K constant  k address or distance  A I/O address
+#       b bit number  s bit of SREG  q displacement
+#   One clock more when a branch is taken; skips take 1, 2 or 3; calls and returns one more with a 22-bit program counter.
+# Memories: FLASH (instructions, LPM), DATA (registers 0 to 1Fh, I/O, RAM), EEPROM (through its registers)
+chip: avr8
+title: AVR 8-bit core (ATmega, AVRe+)
+source: AVR Instruction Set Manual, Microchip, DS40002198
+byteorder: little
+flags: I T H S V N Z C
+= ADD | Add | --cccccc
+Rd, Rr | 000011rdddddrrrr 1
+= ADC | Add with carry | --cccccc
+Rd, Rr | 000111rdddddrrrr 1
+= ADIW | Add a constant to a pair of registers | ---ccccc
+Rp, K | 10010110KKddKKKK 2
+= SUB | Subtract | --cccccc
+Rd, Rr | 000110rdddddrrrr 1
+= SUBI | Subtract a constant | --cccccc
+Rh, K | 0101KKKKddddKKKK 1
+= SBC | Subtract with carry; Z only stays | --cccccc
+Rd, Rr | 000010rdddddrrrr 1
+= SBCI | Subtract a constant with carry; Z only stays | --cccccc
+Rh, K | 0100KKKKddddKKKK 1
+= SBIW | Subtract a constant from a pair of registers | ---ccccc
+Rp, K | 10010111KKddKKKK 2
+= AND | And | ---c0cc-
+Rd, Rr | 001000rdddddrrrr 1
+= ANDI | And with a constant | ---c0cc-
+Rh, K | 0111KKKKddddKKKK 1
+= OR | Or | ---c0cc-
+Rd, Rr | 001010rdddddrrrr 1
+= ORI | Or with a constant | ---c0cc-
+Rh, K | 0110KKKKddddKKKK 1
+= EOR | Exclusive or | ---c0cc-
+Rd, Rr | 001001rdddddrrrr 1
+= COM | Complement of one | ---c0cc1
+Rd | 1001010ddddd0000 1
+= NEG | Complement of two | --cccccc
+Rd | 1001010ddddd0001 1
+= INC | Add 1, no carry | ---cccc-
+Rd | 1001010ddddd0011 1
+= DEC | Subtract 1, no borrow | ---cccc-
+Rd | 1001010ddddd1010 1
+= MUL | Multiply, unsigned, to R1:R0 | ------cc
+Rd, Rr | 100111rdddddrrrr 2
+= MULS | Multiply, signed | ------cc
+Rh, Rs | 00000010ddddrrrr 2
+= MULSU | Multiply, signed by unsigned | ------cc
+Rm, Rn | 000000110ddd0rrr 2
+= FMUL | Multiply fractions, unsigned | ------cc
+Rm, Rn | 000000110ddd1rrr 2
+= FMULS | Multiply fractions, signed | ------cc
+Rm, Rn | 000000111ddd0rrr 2
+= FMULSU | Multiply fractions, signed by unsigned | ------cc
+Rm, Rn | 000000111ddd1rrr 2
+= RJMP | Jump, up to 2K words away | --------
+k | 1100kkkkkkkkkkkk 2
+= IJMP | Jump to the address in R31:R30 | --------
+ | 1001010000001001 2
+= EIJMP | Jump to EIND:R31:R30 | --------
+ | 1001010000011001 2
+= JMP | Jump | --------
+k | 1001010kkkkk110kkkkkkkkkkkkkkkkk 3
+= RCALL | Call, up to 2K words away | --------
+k | 1101kkkkkkkkkkkk 3
+= ICALL | Call the address in R31:R30 | --------
+ | 1001010100001001 3
+= EICALL | Call EIND:R31:R30 | --------
+ | 1001010100011001 3
+= CALL | Call | --------
+k | 1001010kkkkk111kkkkkkkkkkkkkkkkk 4
+= RET | Return | --------
+ | 1001010100001000 4
+= RETI | Return from an interrupt and allow interrupts | 1-------
+ | 1001010100011000 4
+= CPSE | Skip the next instruction if equal | --------
+Rd, Rr | 000100rdddddrrrr 1
+= CP | Compare | --cccccc
+Rd, Rr | 000101rdddddrrrr 1
+= CPC | Compare with carry; Z only stays | --cccccc
+Rd, Rr | 000001rdddddrrrr 1
+= CPI | Compare with a constant | --cccccc
+Rh, K | 0011KKKKddddKKKK 1
+= SBRC | Skip if the bit in the register is clear | --------
+Rr, b | 1111110rrrrr0bbb 1
+= SBRS | Skip if the bit in the register is set | --------
+Rr, b | 1111111rrrrr0bbb 1
+= SBIC | Skip if the I/O bit is clear | --------
+A, b | 10011001AAAAAbbb 1
+= SBIS | Skip if the I/O bit is set | --------
+A, b | 10011011AAAAAbbb 1
+= BRBS | Branch if the bit in SREG is set | --------
+s, k | 111100kkkkkkksss 1
+= BRBC | Branch if the bit in SREG is clear | --------
+s, k | 111101kkkkkkksss 1
+= MOV | Copy | --------
+Rd, Rr | 001011rdddddrrrr 1
+= MOVW | Copy a pair of registers | --------
+Re, Rf | 00000001ddddrrrr 1
+= LDI | Load a constant | --------
+Rh, K | 1110KKKKddddKKKK 1
+= LDS | Load from data memory | --------
+Rd, k | 1001000ddddd0000kkkkkkkkkkkkkkkk 2
+= LD | Load through a pointer | --------
+Rd, X | 1001000ddddd1100 2
+Rd, X+ | 1001000ddddd1101 2
+Rd, -X | 1001000ddddd1110 2
+Rd, Y+ | 1001000ddddd1001 2
+Rd, -Y | 1001000ddddd1010 2
+Rd, Z+ | 1001000ddddd0001 2
+Rd, -Z | 1001000ddddd0010 2
+= LDD | Load through a pointer with a displacement | --------
+Rd, Y+q | 10q0qq0ddddd1qqq 2
+Rd, Z+q | 10q0qq0ddddd0qqq 2
+= STS | Store to data memory | --------
+k, Rr | 1001001rrrrr0000kkkkkkkkkkkkkkkk 2
+= ST | Store through a pointer | --------
+X, Rr | 1001001rrrrr1100 2
+X+, Rr | 1001001rrrrr1101 2
+-X, Rr | 1001001rrrrr1110 2
+Y+, Rr | 1001001rrrrr1001 2
+-Y, Rr | 1001001rrrrr1010 2
+Z+, Rr | 1001001rrrrr0001 2
+-Z, Rr | 1001001rrrrr0010 2
+= STD | Store through a pointer with a displacement | --------
+Y+q, Rr | 10q0qq1rrrrr1qqq 2
+Z+q, Rr | 10q0qq1rrrrr0qqq 2
+= LPM | Load from flash | --------
+ | 1001010111001000 3
+Rd, Z | 1001000ddddd0100 3
+Rd, Z+ | 1001000ddddd0101 3
+= ELPM | Load from flash above 64 KB, with RAMPZ | --------
+ | 1001010111011000 3
+Rd, Z | 1001000ddddd0110 3
+Rd, Z+ | 1001000ddddd0111 3
+= IN | Read an I/O register | --------
+Rd, A | 10110AAdddddAAAA 1
+= OUT | Write an I/O register | --------
+A, Rr | 10111AArrrrrAAAA 1
+= PUSH | Put a register on the stack | --------
+Rr | 1001001rrrrr1111 2
+= POP | Take a register from the stack | --------
+Rd | 1001000ddddd1111 2
+= LSR | Shift right, 0 comes in | ---cc0cc
+Rd | 1001010ddddd0110 1
+= ROR | Rotate right through the carry | ---ccccc
+Rd | 1001010ddddd0111 1
+= ASR | Shift right, the sign stays | ---ccccc
+Rd | 1001010ddddd0101 1
+= SWAP | Exchange the halves | --------
+Rd | 1001010ddddd0010 1
+= BSET | Set a bit of SREG | cccccccc
+s | 100101000sss1000 1
+= BCLR | Clear a bit of SREG | cccccccc
+s | 100101001sss1000 1
+= SBI | Set a bit of an I/O register | --------
+A, b | 10011010AAAAAbbb 2
+= CBI | Clear a bit of an I/O register | --------
+A, b | 10011000AAAAAbbb 2
+= BST | Copy a bit of a register to T | -c------
+Rr, b | 1111101rrrrr0bbb 1
+= BLD | Copy T to a bit of a register | --------
+Rd, b | 1111100ddddd0bbb 1
+= NOP | Nothing | --------
+ | 0000000000000000 1
+= SLEEP | Wait for an interrupt, if SE in SMCR is set | --------
+ | 1001010110001000 1
+= WDR | Restart the watchdog | --------
+ | 1001010110101000 1
+! SPM | writes program memory, which this machine does not model: it needs a boot loader section
+! BREAK | is for a debugger on the chip
+! DES | is on the XMEGA only
+! XCH LAS LAC LAT | is on the XMEGA only
