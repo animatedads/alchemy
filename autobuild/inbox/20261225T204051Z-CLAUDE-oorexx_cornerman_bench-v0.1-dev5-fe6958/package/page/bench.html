@@ -1,0 +1,40 @@
+<!DOCTYPE html>
+<!-- Cornerman Bench, the page.  Architecture: Tom Dyer.  Code: Claude (Opus 5.6), 25 December 2026.
+     It holds no program and no key.  All it shows comes from the bench's sixteen tools, the same ones that an LLM calls. -->
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Cornerman Bench</title><link rel="stylesheet" href="bench.css"></head><body>
+<header><div class="w"><div id="head"><h1>Cornerman Bench</h1><label id="pick" hidden>Session <select id="ses"></select></label><button id="new" class="light">New program</button></div>
+<div id="tls"></div></div></header>
+<p id="msg" class="w" role="alert" hidden></p>
+<main class="w">
+<form id="open" hidden><h2>Put a program on the bench</h2>
+<p class="soft">It runs on an emulator as it is. Nothing is compiled.</p>
+<label>Language or chip<select id="eng"></select></label><p id="care" class="care" hidden></p>
+<label>Program<textarea id="srcin" rows="14" spellcheck="false" autocapitalize="off" autocomplete="off"></textarea></label>
+<label>Input, if it reads any<textarea id="inp" rows="2" spellcheck="false"></textarea></label>
+<label>A name for you<input id="ttl" maxlength="120"></label>
+<div class="row"><button type="submit">Open and run</button><button type="button" id="ex" class="plain">Put in an example</button><button type="button" id="back" class="plain">Cancel</button></div></form>
+<div id="bench" hidden>
+<div id="now" aria-live="polite"><strong id="where"></strong> <span id="what" class="m"></span><div id="ref" hidden></div></div>
+<div id="g">
+<section id="S"><h2>Program</h2><div id="src" class="code m"></div></section>
+<div class="col">
+<section id="R" hidden><h2>Registers <small>yellow: changed by the last step</small></h2><div id="regs" class="m"></div><div id="flags" class="m"></div></section>
+<section id="V" hidden><h2>Variables <small>yellow: changed by the last step</small></h2><div id="vars" class="m"></div></section>
+<section id="W"><h2>Who wrote it</h2><div id="why" class="soft">Press a value.</div></section>
+<section><h2>What the last step did</h2><div id="did" class="m"></div></section>
+<section id="H" hidden><h2>Heap</h2><div id="heap" class="m"></div></section>
+<section><h2>Memory</h2><form id="mf" class="row"><input id="ma" class="m" placeholder="heap1 or 0x401000" aria-label="Address"><button type="submit" class="plain">Show</button></form><div id="mem" class="m"></div></section>
+<section><h2>Output</h2><pre id="out" class="code m"></pre></section>
+</div></div>
+<section id="acts"><h2>Change what happens</h2>
+<p class="soft">Each of these makes a new timeline. The one you are on stays as it is.</p>
+<form id="ff" class="row"><label>Fault<select id="fk"></select></label><label id="fnl">On<input id="fn" class="m"></label><label id="fvl">Value<input id="fv" class="m" inputmode="numeric"></label><button type="submit">Put it in here</button></form>
+<div class="row"><button id="rb" class="plain">Start again from this step</button><button id="exp" class="plain">Fail every allocation in turn</button><button id="cmp" class="plain">Compare with its parent</button><button id="cls" class="plain red">Delete this session</button></div>
+<div id="res"></div></section>
+<section><h2>The same move, made by an LLM</h2><p class="soft">Everything on this page is one of the bench's tools. This is the last one that ran.</p><pre id="call" class="code m"></pre></section>
+</div></main>
+<nav id="bar" hidden><div class="w"><input type="range" id="pos" min="0" value="0" aria-label="Step"><div id="btns">
+<button id="lb" aria-label="Back one line">◀◀ line</button><button id="sb" aria-label="Back one step">◀ step</button><button id="pl">Play</button><button id="sf" aria-label="Forward one step">step ▶</button><button id="lf" aria-label="Forward one line">line ▶▶</button></div></div></nav>
+<footer class="w soft">Architecture: Tom Dyer. Bench, page, Objective-C and chips: Claude (Opus 5.6). C: ChatGPT. C++: Muse, Claude.</footer>
+<script src="bench.js"></script></body></html>
