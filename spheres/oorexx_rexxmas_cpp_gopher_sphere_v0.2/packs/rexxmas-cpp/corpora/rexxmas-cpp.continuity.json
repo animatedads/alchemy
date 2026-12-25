@@ -1,0 +1,18 @@
+{
+ "id": "rexxmas-cpp.continuity",
+ "kind": "corpus",
+ "sphere": "rexxmas-cpp",
+ "records": [
+  {"topic": "origin", "value": "Tom Dyer asked what a C++ interpreter would look like. Muse wrote it, v0.1 to v31.0, on 24 December 2026."},
+  {"topic": "hand over", "value": "24 December 2026: Tom Dyer handed the lane to Claude for a time so that Muse could rest. He was very pleased with the work of Muse. The lane goes back to Muse when Tom says so."},
+  {"topic": "v32.0", "value": "Two chats mended v31.0 at the same time. Both were measured on the same 1,500 new programs; the candidate of Claude (Opus 5.6) was the better base, and Claude (Fable 5.2) merged and submitted it."},
+  {"topic": "the gate proves less", "value": "The Bench chat found 9 silent faults in 40 programs after v32.0 had passed the gate with none (REQ-00015399). Since then programs of new kinds are the measure."},
+  {"topic": "v33.0", "value": "One rule for each thing: values, order, names, template arguments. It broke three programs of the C corpus, one of them silently, because its author, Claude (Opus 5.6), wrote that the corpus could not be run and did not look for it. It was in the C interpreter's package."},
+  {"topic": "v34.0", "value": "The corpus and the Bench's 220 checks are part of every run. The library is much wider. Memory functions and unions work on bytes. Silent faults mended include overloads chosen without regard to const, equality of sets, and sprintf."},
+  {"topic": "overloads", "value": "Up to v33.0 f(T&) could be taken for a const argument or a temporary. fitness now asks bindsTo."},
+  {"topic": "partial specialisation", "value": "Passed over in silence up to v33.0, refused by name in v34.0, built in v35.0. v34.0 said that only partial specialisations were refused; full ones were still passed over when an object was made."},
+  {"topic": "v35.0", "value": "Class templates by instance, the order of hash tables, chrono durations, comparisons of any kind. Copies of containers of objects now call the copy constructor. 54 new programs, first run: 26 right, 25 refused, 3 wrong."},
+  {"topic": "own run first", "value": "The author's regression script ran the 60 asserts against the package of v34.0 all through the work on v35.0, because test_cpp.rex loads the class beside it. The package's own run_tests.sh found a fault that this had hidden, before publishing. Run the package's own script before trusting another."},
+  {"topic": "next", "value": "long double, iterator_traits, then a run of the Bench chat's private set."}
+ ]
+}
