@@ -1,0 +1,376 @@
+{
+ "spec": "1.5",
+ "module": "v15_python",
+ "description": "Plan42 1.5, python3 only: SPREAD in arguments and displays, parameters that take the rest of the arguments, SLICE_STEP, RAISE_VALUE with a cause",
+ "nodes": [
+  {
+   "op": "routine",
+   "name": "total",
+   "params": [
+    "first",
+    "rest"
+   ],
+   "param_kinds": {
+    "rest": "vararg"
+   },
+   "body": [
+    {
+     "op": "declare",
+     "name": "t",
+     "value": {
+      "op": "var",
+      "name": "first"
+     }
+    },
+    {
+     "op": "for_each",
+     "var": "x",
+     "in": {
+      "op": "var",
+      "name": "rest"
+     },
+     "body": [
+      {
+       "op": "assign",
+       "target": "t",
+       "value": {
+        "op": "add",
+        "left": {
+         "op": "var",
+         "name": "t"
+        },
+        "right": {
+         "op": "var",
+         "name": "x"
+        }
+       }
+      }
+     ]
+    },
+    {
+     "op": "return",
+     "expr": {
+      "op": "var",
+      "name": "t"
+     }
+    }
+   ]
+  },
+  {
+   "op": "routine",
+   "name": "label",
+   "params": [
+    "name",
+    "sep",
+    "options"
+   ],
+   "param_kinds": {
+    "sep": "kwonly",
+    "options": "kwarg"
+   },
+   "param_defaults": {
+    "sep": {
+     "op": "literal",
+     "value": "-"
+    }
+   },
+   "body": [
+    {
+     "op": "return",
+     "expr": {
+      "op": "concat",
+      "left": {
+       "op": "concat",
+       "left": {
+        "op": "var",
+        "name": "name"
+       },
+       "right": {
+        "op": "var",
+        "name": "sep"
+       }
+      },
+      "right": {
+       "op": "cast",
+       "expr": {
+        "op": "len",
+        "expr": {
+         "op": "var",
+         "name": "options"
+        }
+       },
+       "to": "str"
+      }
+     }
+    }
+   ]
+  },
+  {
+   "op": "routine",
+   "name": "main",
+   "params": [],
+   "body": [
+    {
+     "op": "declare",
+     "name": "xs",
+     "value": {
+      "op": "list",
+      "items": [
+       {
+        "op": "literal",
+        "value": 1
+       },
+       {
+        "op": "literal",
+        "value": 2
+       },
+       {
+        "op": "literal",
+        "value": 3
+       },
+       {
+        "op": "literal",
+        "value": 4
+       },
+       {
+        "op": "literal",
+        "value": 5
+       },
+       {
+        "op": "literal",
+        "value": 6
+       }
+      ]
+     }
+    },
+    {
+     "op": "output",
+     "expr": {
+      "op": "call",
+      "routine": "total",
+      "args": [
+       {
+        "op": "spread",
+        "expr": {
+         "op": "var",
+         "name": "xs"
+        }
+       }
+      ]
+     }
+    },
+    {
+     "op": "output",
+     "expr": {
+      "op": "call",
+      "routine": "total",
+      "args": [
+       {
+        "op": "literal",
+        "value": 100
+       },
+       {
+        "op": "spread",
+        "expr": {
+         "op": "list",
+         "items": [
+          {
+           "op": "literal",
+           "value": 1
+          },
+          {
+           "op": "literal",
+           "value": 2
+          }
+         ]
+        }
+       },
+       {
+        "op": "literal",
+        "value": 3
+       }
+      ]
+     }
+    },
+    {
+     "op": "output",
+     "expr": {
+      "op": "call",
+      "routine": "label",
+      "args": [
+       {
+        "op": "literal",
+        "value": "a"
+       }
+      ],
+      "kwargs": [
+       {
+        "name": "sep",
+        "value": {
+         "op": "literal",
+         "value": "+"
+        }
+       },
+       {
+        "name": "**",
+        "value": {
+         "op": "dict",
+         "entries": [
+          {
+           "key": {
+            "op": "literal",
+            "value": "k"
+           },
+           "value": {
+            "op": "literal",
+            "value": 1
+           }
+          }
+         ]
+        }
+       }
+      ]
+     }
+    },
+    {
+     "op": "output",
+     "expr": {
+      "op": "list",
+      "items": [
+       {
+        "op": "literal",
+        "value": 0
+       },
+       {
+        "op": "spread",
+        "expr": {
+         "op": "slice",
+         "obj": {
+          "op": "var",
+          "name": "xs"
+         },
+         "to": {
+          "op": "literal",
+          "value": 2
+         }
+        }
+       },
+       {
+        "op": "literal",
+        "value": 9
+       }
+      ]
+     }
+    },
+    {
+     "op": "output",
+     "expr": {
+      "op": "slice_step",
+      "obj": {
+       "op": "var",
+       "name": "xs"
+      },
+      "step": {
+       "op": "literal",
+       "value": 2
+      }
+     }
+    },
+    {
+     "op": "output",
+     "expr": {
+      "op": "slice_step",
+      "obj": {
+       "op": "var",
+       "name": "xs"
+      },
+      "from": {
+       "op": "literal",
+       "value": 4
+      },
+      "to": {
+       "op": "literal",
+       "value": 1
+      },
+      "step": {
+       "op": "literal",
+       "value": -1
+      }
+     }
+    },
+    {
+     "op": "output",
+     "expr": {
+      "op": "slice_step",
+      "obj": {
+       "op": "literal",
+       "value": "abcdef"
+      },
+      "step": {
+       "op": "literal",
+       "value": -1
+      }
+     }
+    },
+    {
+     "op": "try",
+     "body": [
+      {
+       "op": "raise_value",
+       "expr": {
+        "op": "call",
+        "routine": "ValueError",
+        "args": [
+         {
+          "op": "literal",
+          "value": "bad"
+         },
+         {
+          "op": "literal",
+          "value": 7
+         }
+        ]
+       },
+       "cause": {
+        "op": "call",
+        "routine": "KeyError",
+        "args": [
+         {
+          "op": "literal",
+          "value": "k"
+         }
+        ]
+       }
+      }
+     ],
+     "catches": [
+      {
+       "type": "ValueError",
+       "var": "e",
+       "body": [
+        {
+         "op": "output",
+         "expr": {
+          "op": "index",
+          "obj": {
+           "op": "attribute",
+           "obj": {
+            "op": "var",
+            "name": "e"
+           },
+           "name": "args"
+          },
+          "index": {
+           "op": "literal",
+           "value": 1
+          }
+         }
+        }
+       ]
+      }
+     ]
+    }
+   ]
+  }
+ ]
+}
