@@ -1,0 +1,77 @@
+{
+ "kind": "article",
+ "id": "plan42.effects-dev29",
+ "version": "0.17",
+ "sphere": "plan42",
+ "title": "dev29: assignment and ++ inside expressions on places that are not local scalars; the shadowed-local fault",
+ "authority": "Architecture: Tom Dyer. Code dev22 to dev29: Claude (Opus 5.5), on dev21 (Claude (Fable 5.2), Claude (Opus 5.5)); earlier core: Claude (Opus 5.5) and ChatGPT. Written by: Claude (Opus 5.5), plan42-harvest chat, 24 Dec 2026",
+ "summary": "Plan42 dev29, c2plan42 0.13, node specification 1.10 (section 15.4). Fault: a local moved out of an expression was read by its C spelling, so an inner x renamed x__2 read the outer x ({ int x = 5; y = x++ + 10; } gave 11). New: assignment and ++/-- inside an expression to p->v, a[i], *p or a file-scope variable lift when the place is computed without effects and no call runs beside it; nil comparison is identity on Rexx.",
+ "instruction": "Tom Dyer, 24 Dec 2026 23:46: Continue (dev29 as proposed).",
+ "decided": [
+  "A local moved out of an expression is read under its name in the spec.",
+  "An effect on a place that is not a local scalar moves out when the place is computed without effects and no call runs beside it in the expression (a call inside an assigned value runs with that assignment); the value used is the place read again after the store.",
+  "f(p->n++) stays raw: C finishes the increment before the call.",
+  "Rexx: eq and neq with nil compile to == and \\==."
+ ],
+ "faults_fixed": [
+  "c2plan42 0.12 and earlier: a hoisted local on a renamed block-scope variable read the outer variable."
+ ],
+ "measured": {
+  "c_effects_fixture": "tests/frontend/c_effects.c: python3 and ooRexx equal to gcc",
+  "c_witness_defined_cases": "0 faults (unchanged)",
+  "c_harvest": {
+   "dev28": "17,943 raw of 64,231 (27.9%); 2,041 patterns",
+   "dev29": "17,004 raw of 65,226 (26.1%); 2,153 patterns (289 cross-project)"
+  },
+  "unit_tests": {
+   "dev28": 256,
+   "dev29": 260
+  },
+  "autobuild": "run 20261225T001145Z-d240be7b2053-2909fe04: PASS, 5 of 5 tests (260 unit tests, conformance routes, estate native, Grid emulator)",
+  "raw_nodes_by_reason_dev28_to_dev29": "c2plan42 run on the 751 C files of the harvest checkouts (gcc's built-in headers only): assignment inside an expression to a place that is not a local scalar 161 -> 3 (a call beside it) + 4 (the place computed with effects); increment to such a place 148 -> 11 (a call beside it); comma operator 236 -> 236"
+ },
+ "not_done": [
+  "The comma operator in a value (jq's foreach macros: an assignment under && in a for condition) needs a loop that runs statements before each test: a new node, not in dev29.",
+  "__FILE__ and the undefined-behaviour options: Tom's call."
+ ],
+ "invariants": [
+  "A lift that could change what the program computes stays raw, with the reason.",
+  "A moved effect must be invisible to everything else in its expression."
+ ],
+ "related": [
+  "plan42.spec-1-10",
+  "plan42.compatibility-dev27",
+  "plan42.core-dev9-dev13",
+  "plan42.known-issues",
+  "plan42.version-sequence"
+ ],
+ "provenance": [
+  {
+   "artifact": "packages/plan42_alchemy_bridge_v0.1-dev29/spec/PLAN42_NODE_SPECIFICATION.md",
+   "sha256": "62e9f4f99112bc61a43765759da4d6633d4c4e1f89f0d1476607abd75e5c3c2f"
+  },
+  {
+   "artifact": "packages/plan42_alchemy_bridge_v0.1-dev29/docs/PLAN42_DEV29_EFFECTS.md",
+   "sha256": "c90456263af0d3d7b23c3c9fd3f5ca669a2336d15050097efe4b30b8a087f174"
+  },
+  {
+   "artifact": "packages/plan42_alchemy_bridge_v0.1-dev29/tools/c2plan42.py",
+   "sha256": "85909e2239c68ede0232069d9cc9650be9b316616aed0289d56e915fccb8ea7d"
+  },
+  {
+   "artifact": "packages/plan42_alchemy_bridge_v0.1-dev29/tools/plan42c.py",
+   "sha256": "3de1cbaf9f077c1c7cce05d47cf58dad72eb6f2a69c19f31fefa6d5d6ca468bb"
+  },
+  {
+   "artifact": "packages/plan42_alchemy_bridge_v0.1-dev29/tests/test_plan42_dev29.py",
+   "sha256": "a807615bf619eefa727edd3332509ee94d948cac4e9ab6cc0d8cca075966636a"
+  },
+  {
+   "artifact": "packages/plan42_alchemy_bridge_v0.1-dev29/tests/frontend/c_effects.c",
+   "sha256": "7f2c67b83532d05f61ac9806e4186e04d5716d33c058dca8ebf42acbc21a49a3"
+  }
+ ],
+ "corrections": [
+  "0.16 gave this reason as 225 -> 0 in the harvest; the harvest report lists only its 25 largest reasons, and the remaining cases carry new reason texts. The counts above replace it."
+ ]
+}
