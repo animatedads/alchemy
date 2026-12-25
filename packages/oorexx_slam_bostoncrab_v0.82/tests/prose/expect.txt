@@ -1,0 +1,570 @@
+== persons
+1 I like my dog.  
+2 You gave me a book.  
+3 We ate our bread.  
+4 My dog is happy.  
+5 I am not sad.  
+6 You are late.  
+7 We saw the river.  
+8 I saw myself in the water.  
+9 We saw the boats.  
+10  UNREAD it rained .   [unread words: it, the weather] 
+P01 like~01781131-v {"tense": "present"}
+P02 give~02321848-v {"recipient": {"entity": "E01"}}
+P04 be {"tense": "present"}
+P05 be {"tense": "present"}
+P06 be {"tense": "present"}
+E01 {"person": "writer"}
+E03 {"person": "reader"}
+E05 {"person": "we"}
+== short
+1 Kim does not like the cat.  
+2 Kim is not here.  
+3  UNREAD they are not here .   [no one for "they" to refer to] 
+4  UNREAD it will not rain .   [unread words: it, the weather] 
+5 Kim can not swim.  
+P01 like~01781131-v {"tense": "present"}
+P02 be {"tense": "present"}
+== present
+1 Kim likes the dog.  
+2 The dog runs.  
+3 The tests pass on Linux.  
+4  UNREAD the release notes . 
+5 Kim walks to the river.  
+6 Kim put the key on the shelf.  
+7 The list is here.  
+8 The books are here.  
+P01 like~01781131-v {"tense": "present"}
+P02 run {"tense": "present"}
+P03 pass~02530710-v {"tense": "present"}
+P04 walk {"tense": "present"}
+P06 be {"tense": "present"}
+P07 be {"tense": "present"}
+== ownwords
+1 Kim saw a toad on the grass.  
+2 The boat was in the harbour.  
+3 Kim had 12 keys.  
+4 The clock started ticking.  
+5 Kim placed the soil in the jar.  
+== names
+1 Jeff Sherrar slept.  
+2 Jeff ran.  
+3 Jeff ate the apple.  
+4 Jeff Miller sat.  
+5 Jeff Miller ate the bread.  
+6  UNREAD jeff slept .   [more than one "jeff"] 
+7 South Korea sold 200 cakes for 3 million dollars.  
+P06 sell~02247246-v {"for": {"to": {"entity": "E07"}, "via": {"concept": "rel-for"}}}
+E01 {"fullName": "jeff sherrar"}
+E03 {"fullName": "jeff miller"}
+E05 {"fullName": "south korea"}
+== places
+1 Tom was captured in Paris.  
+2 Tom turned away. Tom ran.  
+== after
+1 Tom ate the apple. After Tom ate the apple, Tom ran.  
+2 Kim opened the door. After Kim opened the door, Tom ran.  
+3 Tom arrived. When Tom arrived, Kim was at home.  
+4 Because Kim was sad, Kim slept. Kim was sad.  
+5 Kim slept. While Kim slept, Tom cooked the meal. While Kim slept, Tom washed the plates.  
+P02 run {"link": "after", "linked": [{"proposition": "P01"}]}
+P04 run {"link": "after", "linked": [{"proposition": "P03"}]}
+P06 be {"link": "when", "linked": [{"proposition": "P05"}]}
+P07 sleep~00014735-v {"link": "because", "linked": [{"proposition": "P08"}]}
+P10 cook~01669533-v {"link": "while", "linked": [{"proposition": "P09"}]}
+P11 wash~01272763-v {"link": "while", "linked": [{"proposition": "P09"}]}
+== before
+1 Before the glass fell, Kim caught the glass. Before the glass fell.  
+2 Before Kim slept. Before Kim slept, Kim ate.  
+P01 catch {"link": "before", "linked": [{"proposition": "P02"}]}
+P02 fall~01976312-v {"supposed": true}
+P03 sleep~00014735-v {"supposed": true}
+P04 eat {"link": "before", "linked": [{"proposition": "P03"}]}
+== nottold
+1  UNREAD when it rains , kim sleeps . 
+2  UNREAD unless the wall falls , kim sleeps . 
+3 Kim knew when Tom left.  
+4  UNREAD when did kim leave ? 
+P01 leave {"open": "when"}
+P02 know~00596016-v {"content": {"proposition": "P01"}}
+== think
+1 I think that Tom would be a good fit.  
+2 I hope that Tom will be happy.  
+3 I am sure that Tom ate the apple.  
+4 Kim saw the dog run.  
+5 Kim remembered what Tom told Kim.  
+P01 be {"kind": {"concept": "fit~14429707-n", "oewn": "14429707-n"}}
+P02 think {"content": {"proposition": "P01"}, "tense": "present"}
+P04 hope {"content": {"proposition": "P03"}, "tense": "present"}
+P06 be {"content": {"proposition": "P05"}, "tense": "present"}
+P08 see {"content": {"proposition": "P07"}}
+P09 tell {"open": "what"}
+P10 remember {"content": {"proposition": "P09"}}
+E01 {"person": "writer"}
+== kinds
+1 Paris is a city in Spain.  
+2 Kim is a member of our family.  
+3 Kim is my best friend.  
+4 Kim is Tom's friend.  
+5 Kim is happy about the job.  
+6 The dog is here.  
+P01 be {"kind": {"concept": "city", "oewn": "08542298-n"}, "place": {"to": {"entity": "E02"}, "via": {"concept": "rel-in"}}, "tense": "present"}
+P02 be {"about": {"entity": "E05"}, "kind": {"concept": "member", "oewn": "10326901-n"}, "tense": "present"}
+P03 be {"ident": {"entity": "E07"}, "tense": "present"}
+P04 be {"ident": {"entity": "E09"}, "tense": "present"}
+P05 be {"about": {"to": {"entity": "E10"}, "via": {"concept": "rel-topic"}}, "tense": "present"}
+P06 be {"tense": "present"}
+E04 {"person": "we"}
+E06 {"person": "writer"}
+== until
+1 Kim is in a meeting from 9:30 until 3:00.  
+2 Kim slept until 3:00.  
+3 Kim ate the bread without butter.  
+P01 be {"tense": "present", "until": {"to": {"clock": 180}, "via": {"concept": "rel-until"}}}
+P02 sleep~00014735-v {"until": {"to": {"clock": 180}, "via": {"concept": "rel-until"}}}
+P03 eat {"without": {"to": {"entity": "E04"}, "via": {"concept": "rel-without"}}}
+== refused
+1  UNREAD kim is in all week .   [no one for "all (one whole time)" to refer to] 
+2  UNREAD kim slept all day .   [no one for "all (one whole time)" to refer to] 
+3  UNREAD the fact is .   [unread copula: ] 
+4  UNREAD kim had .   [unread words: what was had] 
+5  UNREAD even though kim slept .   [half a sentence: even] 
+6  UNREAD tom is grobbled . 
+7  UNREAD you appear to be feeling better .   [unread copula: nothing read after be] 
+8 My legs are full of scratches.  
+9 Kim ran. UNREAD after being treated , kim ran .   [unread front: after being treated; the clause after the comma is read] 
+P01 be {"about": {"kinds": [{"concept": "abrasion", "oewn": "14310051-n"}]}, "tense": "present"}
+E02 {"person": "writer"}
+== lost
+1  UNREAD here are the top ten most requested books .   [unread words: ten most requested books] 
+2 The rest are boys.  
+3  UNREAD myanmar has six regions . 
+P01 be {"kind": {"concept": "boy"}, "tense": "present"}
+== ing
+1 28 children were riding on the bus.  
+2 Kim took the cat camping.  
+3 Kim had a bad experience buying the book.  
+4 The situation seems sad.  
+5 The deal looks better.  
+6  UNREAD every thing here is good . 
+7  UNREAD this place is clean and well run .   [unread words: run] 
+8 Calls are forwarded to Kim now.  
+9 You are an idiot.  
+10 The fries are cold.  
+11  UNREAD kim was surprised by the news .   [unread words: by the news] 
+12 The hill is higher.  
+P03 take {"content": {"proposition": "P02"}}
+P05 have {"content": {"proposition": "P04"}}
+P06 seem {"tense": "present"}
+P07 look {"passedOver": ["much"], "tense": "present"}
+P08 forward~01959367-v {"tense": "present"}
+P09 be {"kind": {"concept": "idiot", "oewn": "10217144-n"}, "tense": "present"}
+P10 be {"tense": "present"}
+P11 be {"passedOver": ["much"], "tense": "present"}
+E09 {"person": "reader"}
+== which
+1 Tom saw a site. The site charges money.  
+2 A dog bit Kim. The dog ran.  
+3 Kim met a man. The man sells cars.  
+4 Tom read a book. The book was red.  
+5 Kim picked an apple. Tom ate the apple.  
+6 Kim is a man. Kim sells hats.  
+7 A horse bit Tom. This is the horse.  
+8 A cat liked milk. The cat ran.  
+9 Kim knew a goat. The goat died in its sleep.  
+P02 charge {"describes": {"entity": "E02"}, "tense": "present"}
+P03 bite~01448551-v {"describes": {"entity": "E04"}}
+P06 sell~02247246-v {"describes": {"entity": "E06"}, "tense": "present"}
+P07 read~00626756-v {"describes": {"entity": "E07"}}
+P09 pick {"describes": {"entity": "E08"}}
+P11 be {"kind": {"concept": "man", "oewn": "10306910-n"}, "tense": "present"}
+P12 sell~02247246-v {"describes": {"entity": "E05"}, "tense": "present"}
+P13 bite~01448551-v {"describes": {"entity": "E09"}}
+P14 be {"ident": {"entity": "E09"}, "tense": "present"}
+P15 like~01781131-v {"describes": {"entity": "E11"}}
+P18 die {"describes": {"entity": "E13"}}
+E10 {"demo": "this"}
+== whichknown
+1 Kim had a dog.  
+2 Tom had a dog.  
+3 The dog bit Tom.  
+4 The dog bit Tom. The dog ran.  
+P04 bite~01448551-v {"describes": {"entity": "E04"}}
+== whichnot
+1  UNREAD kim likes people who are kind .   [unread words: who are kind] 
+2  UNREAD kim never met a dog that ran .   [unread words: that ran] 
+3  UNREAD kim would like a dog who sings .   [unread words: who sings] 
+4 Kim said that the dog ran.  
+P02 say {"content": {"proposition": "P01"}}
+== bare
+1 I described a picture. The picture is good.  
+2 Tom read a book. The book was red.  
+3 Tom picked an apple. Kim ate the apple.  
+P01 describe {"describes": {"entity": "E02"}}
+P02 be {"tense": "present"}
+P03 read~00626756-v {"describes": {"entity": "E04"}}
+P05 pick {"describes": {"entity": "E05"}}
+E01 {"person": "writer"}
+== this
+1 This is good.  
+2 That would be fun.  
+3 I sent this to Tom.  
+4 These are good books.  
+5 The dogs are small.  
+6 I lost my book.  
+7 I hope that my book helps.  
+P01 be {"tense": "present"}
+P04 be {"kind": {"concept": "book", "oewn": "06422547-n"}, "tense": "present"}
+P05 be {"tense": "present"}
+P08 hope {"content": {"proposition": "P07"}, "tense": "present"}
+E01 {"demo": "this"}
+E02 {"demo": "that"}
+E03 {"person": "writer"}
+E04 {"demo": "this"}
+E06 {"demo": "these"}
+== degrees
+1 The dog is small.  
+2 The place was nice and clean.  
+3 Kim did the job.  
+4 Kim likes the dog.  
+5 Kim is very happy here.  
+6 Bread is the answer here.  
+7 Bread was too much.  
+P01 be {"passedOver": ["quite"], "tense": "present"}
+P02 be {"passedOver": ["very"]}
+P03 do {"passedOver": ["very well"]}
+P04 like~01781131-v {"passedOver": ["a lot"], "tense": "present"}
+P05 be {"tense": "present"}
+P06 be {"ident": {"entity": "E06"}, "place": {"concept": "here"}, "tense": "present"}
+== openers
+1 The dog is sad.  
+2 The dog is sad.  
+3 Kim ran.  
+4 Kim left two years ago.  
+5  UNREAD that was years ago .   [unread words: years ago] 
+P01 be {"passedOver": ["yeah"], "tense": "present"}
+P02 be {"passedOver": ["in short"], "tense": "present"}
+P03 run {"passedOver": ["however"]}
+P04 leave {"passedOver": ["two years ago"]}
+== nothing
+1 Kim does not have anything to eat.  
+2 Kim did not see anything.  
+3 Kim does not have anything to do with bread and cheese.  
+P02 have {"tense": "present"}
+P05 have {"tense": "present"}
+== able
+1 Kim will be able to swim.  
+2 I hope that you will be able to attend the meeting.  
+3 Kim is ready to eat the bread.  
+P02 be {"content": {"proposition": "P01"}}
+P04 be {"content": {"proposition": "P03"}}
+P05 hope {"content": {"proposition": "P04"}, "tense": "present"}
+P07 be {"content": {"proposition": "P06"}, "tense": "present"}
+E02 {"person": "writer"}
+E03 {"person": "reader"}
+== shared
+1 Kim is happy. Kim will add a book to our collection.  
+2 Kim is happy. Kim does not have car.  
+3 The box is heavy and small.  
+4 Kim ran. Tom slept.  
+5 Dogs are fast. Dogs bite.  
+6 Kim is good with dogs and cats.  
+P01 be {"tense": "present"}
+P03 be {"tense": "present"}
+P04 have {"tense": "present"}
+P05 be {"tense": "present"}
+P08 be {"tense": "present"}
+P09 bite {"tense": "present"}
+P10 be {"tense": "present"}
+E03 {"person": "we"}
+== afterhe
+1 Tom ate the apple. After Tom ate the apple, Tom ran.  
+2 The dog ate the bone. After the dog ate the bone, the dog slept.  
+3 I ate. After I ate, I slept.  
+P02 run {"link": "after", "linked": [{"proposition": "P01"}]}
+P04 sleep~00014735-v {"link": "after", "linked": [{"proposition": "P03"}]}
+P06 sleep~00014735-v {"link": "after", "linked": [{"proposition": "P05"}]}
+E05 {"person": "writer"}
+== message
+1 The message is late.  
+2  UNREAD each pack of books costs 76 dollars . 
+3 Every pot had the same number of flowers.  
+P01 be {"tense": "present"}
+== nobody
+1 He was drinking.  
+2 They kill people.  
+3 I love them.  
+4 She trained her dog.  
+5 Her dog is ruthless.  
+P02 kill {"tense": "present"}
+P03 love {"tense": "present"}
+P05 be {"tense": "present"}
+E03 {"person": "writer"}
+== notnobody
+1 Tom met Kim.  
+2  UNREAD he grobbled the hat . 
+3 Tom ran.  
+== open
+1 I do not know if Tom ran.  
+2 Kim asked if the dog was red.  
+3 Kim knows where the dog slept.  
+4 I love what Kim did.  
+5 Please tell me what you think.  
+P01 run {"open": "if"}
+P02 know~00596016-v {"content": {"proposition": "P01"}, "tense": "present"}
+P03 be {"open": "if"}
+P04 ask {"content": {"proposition": "P03"}}
+P05 sleep~00014735-v {"open": "where"}
+P06 know~00596016-v {"content": {"proposition": "P05"}, "tense": "present"}
+P07 do {"open": "what"}
+P08 love {"content": {"proposition": "P07"}, "tense": "present"}
+P09 think {"open": "what"}
+P10 state~01011267-v {"asked": true, "content": {"proposition": "P09"}, "recipient": {"entity": "E01"}, "supposed": true, "tense": "present"}
+E01 {"person": "writer"}
+E05 {"person": "reader"}
+== asked
+1 Please call Tom.  
+2 Please do not eat the bread.  
+3 Please let me know if you have any questions.  
+4 If you have any questions. If you have any questions, please call Tom.  
+5 My book is attached.  
+6 My book is here.  
+7 I hope that this helps.  
+P01 call~00791110-v {"asked": true, "supposed": true, "tense": "present"}
+P02 eat {"asked": true, "supposed": true, "tense": "present"}
+P03 have {"open": "if"}
+P04 state~01011267-v {"asked": true, "content": {"proposition": "P03"}, "recipient": {"entity": "E04"}, "supposed": true, "tense": "present"}
+P05 have {"supposed": true, "tense": "present"}
+P06 call~00791110-v {"asked": true, "tense": "present"}
+P07 be {"tense": "present"}
+P08 be {"tense": "present"}
+P10 hope {"content": {"proposition": "P09"}, "tense": "present"}
+E01 {"person": "reader"}
+E04 {"person": "writer"}
+E06 {"demo": "this"}
+== more
+1 My book is less expensive than the hat.  
+2 Kim is more careful than Tom.  
+3 Kim is taller than most other dogs.  
+4 Kim has too many dogs.  
+5 Kim cost much money.  
+P01 be {"more": "less", "tense": "present", "than": {"entity": "E03"}}
+P02 be {"more": "more", "tense": "present", "than": {"entity": "E05"}}
+P03 be {"compare": "more", "tense": "present", "than": {"kinds": [{"concept": "dog"}, {"word": "most"}, {"concept": "other", "oewn": "02076759-a"}]}}
+P04 have {"tense": "present"}
+E01 {"person": "writer"}
+== first
+1 It is my first book.  
+2 Kim had a second chance.  
+3 Kim ate the revised cake.  
+4 Tom saw the broken window.  
+P01 be {"ident": {"entity": "E03"}, "tense": "present"}
+E02 {"person": "writer"}
+== perhaps
+1 Perhaps the dog was sad.  
+2 Maybe Kim ran.  
+3 Every person was happy.  
+4 Kim lived there for two years.  
+5 The dog is worth a look.  
+6 The rays feel soft and warm.  
+P01 be {"hedge": "perhaps", "supposed": true}
+P02 run {"hedge": "maybe", "supposed": true}
+P05 be {"tense": "present", "worth": {"to": {"entity": "E05"}, "via": {"concept": "rel-worth"}}}
+P06 feel~01775456-v {"tense": "present"}
+E03 {"demo": "there"}
+== nodoer
+1 Kim knows that Sal was seen.  
+2 I see that we are scheduled to have lunch.  
+3 Please note that the books were taken.  
+4 Kim likes living in the house.  
+P02 know~00596016-v {"content": {"proposition": "P01"}, "tense": "present"}
+P05 see {"content": {"proposition": "P04"}, "tense": "present"}
+P07 note~01022014-v {"asked": true, "content": {"proposition": "P06"}, "supposed": true, "tense": "present"}
+P09 like~01781131-v {"tense": "present"}
+E03 {"person": "writer"}
+E04 {"person": "we"}
+E06 {"person": "reader"}
+== notinside
+1  UNREAD kim does not seem to know that they are food .   [unread words: they are food] 
+2  UNREAD kim seems to lope one stride and trot the next .   [unread words: one stride and trot the next] 
+3 Most other dogs ran.  
+4  UNREAD not every person likes bread . 
+== hedge
+1 Probably Tom is sad.  
+2 Reportedly Kim ate the cake.  
+3 Probably Tom ran.  
+P01 be {"hedge": "probably", "supposed": true, "tense": "present"}
+P02 eat {"hedge": "reportedly", "supposed": true}
+P03 run {"hedge": "probably", "supposed": true}
+== unseen
+1 If you do not practice. If you do not practice, nothing happens.  
+2  UNREAD kim has ties with the bank . 
+3 I find that hard to believe.  
+4  UNREAD good to hear from you . 
+5  UNREAD kim ate much more .   [unread words: more] 
+6  UNREAD the department blows , service department is worse .   [unread words: , service department is worse] 
+P01 practice {"supposed": true, "tense": "present"}
+P02 happen {"tense": "present"}
+P04 find {"tense": "present"}
+E01 {"person": "reader"}
+E03 {"person": "writer"}
+E04 {"demo": "that"}
+== unseensaid
+1 Kim sat with his dogs.  
+2 Kim marked the box for the ease of use.  
+3 Tom saw a 2-year-old dog.  
+4 The parks have all types of rides.  
+5 We need a man to help us.  
+6 Tom needs a man to help Tom.  
+7 I look forward to hearing from you.  
+8 These are the steps.  
+9 Kim is happy about the job.  
+10 Tom painted the house.  
+P01 sit {"passedOver": ["as well"]}
+P02 tag {"for": {"to": {"entity": "E05"}, "via": {"concept": "rel-for"}}}
+P04 have {"about": {"kinds": [{"concept": "drive", "oewn": "00308457-n"}]}, "tense": "present"}
+P06 necessitate {"tense": "present"}
+P08 necessitate {"tense": "present"}
+P10 look {"content": {"proposition": "P09"}, "tense": "present"}
+P11 be {"ident": {"entity": "E16"}, "tense": "present"}
+P12 be {"about": {"to": {"entity": "E17"}, "via": {"concept": "rel-topic"}}, "tense": "present"}
+E09 {"person": "we"}
+E12 {"person": "writer"}
+E13 {"person": "reader"}
+E15 {"demo": "these"}
+== either
+1 Kim wants tea or milk.  
+2 Kim or Tom ran.  
+3 The box is on the table or the chair.  
+4 Kim did not eat bread or cake.  
+5 If you have questions or problems. If you have questions or problems, please let me know .  
+P01 desire {"supposed": true, "tense": "present"}
+P02 run {"supposed": true}
+P03 be {"supposed": true, "tense": "present"}
+P04 eat {"supposed": true}
+P05 have {"supposed": true, "tense": "present"}
+P06 state~01011267-v {"asked": true, "tense": "present"}
+E14 {"person": "reader"}
+E16 {"person": "writer"}
+== none
+1 Nobody ran.  
+2 Nothing happens.  
+3 No dog ran.  
+4 Kim knows that nobody ran.  
+5 Nobody fired any gun.  
+6  UNREAD no red dog ran . 
+7  UNREAD no dog did not run . 
+8 Kim ate the bread with no butter.  
+P02 happen {"tense": "present"}
+P05 know~00596016-v {"content": {"proposition": "P04"}, "tense": "present"}
+== most
+1  UNREAD most dogs like bread . 
+2 Most other dogs ran.  
+3 Any dog would be the same.  
+4  UNREAD i would recommend it to any person .   [no one for "it" to refer to] 
+5 Kim did not see anyone.  
+6  UNREAD most of the dogs ran . 
+E02 {"person": "writer"}
+== loose
+1 Until they die, they stay here. Until they die.  
+2 Until Tom left, Kim waited. Tom left.  
+3 When we see Tom, Tom is friendly. When we see Tom.  
+4 Before you leave, please call Tom. Before you leave.  
+5 If you like bread. If you like bread, please call me.  
+6 Although Tom slept, Kim ran. Tom slept.  
+P01 stay {"link": "until", "linked": [{"proposition": "P02"}], "supposed": true, "tense": "present"}
+P02 die {"supposed": true, "tense": "present"}
+P03 wait~02644022-v {"link": "until", "linked": [{"proposition": "P04"}]}
+P05 be {"link": "when", "linked": [{"proposition": "P06"}], "supposed": true, "tense": "present"}
+P06 see {"supposed": true, "tense": "present"}
+P07 call~00791110-v {"asked": true, "link": "before", "linked": [{"proposition": "P08"}], "supposed": true, "tense": "present"}
+P08 leave~02013448-v {"supposed": true, "tense": "present"}
+P09 like~01781131-v {"supposed": true, "tense": "present"}
+P10 call~00791110-v {"asked": true, "tense": "present"}
+P11 run {"link": "although", "linked": [{"proposition": "P12"}]}
+E04 {"person": "we"}
+E05 {"person": "reader"}
+E07 {"person": "writer"}
+== where
+1 Some people were at the bank. The people were kind.  
+2 Some books are in the box. The books are red.  
+3 Some dogs were living in the house. The dogs ran.  
+P01 be {"describes": {"entity": "E01"}}
+P03 be {"describes": {"entity": "E03"}, "tense": "present"}
+P04 be {"tense": "present"}
+P05 populate {"describes": {"entity": "E05"}}
+== largest
+1 Kim is the tallest.  
+2 This is the largest dog.  
+3 The dogs are the same.  
+4 One cake was too much.  
+5 The car is not worth the cake.  
+6 The box is full of red cakes.  
+P01 be {"tense": "present"}
+P02 be {"ident": {"entity": "E03"}, "tense": "present"}
+P03 be {"tense": "present"}
+P05 be {"passedOver": ["just"], "tense": "present", "worth": {"to": {"entity": "E05"}, "via": {"concept": "rel-worth"}}}
+P06 be {"about": {"kinds": [{"concept": "cake~02940853-n", "oewn": "02940853-n"}, {"concept": "red"}]}, "tense": "present"}
+E02 {"demo": "this"}
+== whatwe
+1 I am proud of what we did.  
+2 Kim agrees with what Tom said.  
+3 Kim laughed about how Tom ran.  
+P01 do {"open": "what"}
+P02 be {"about": {"proposition": "P01"}, "tense": "present"}
+P03 say {"open": "what"}
+P04 agree {"about": {"proposition": "P03"}, "tense": "present"}
+P05 run {"open": "how"}
+P06 laugh {"about": {"proposition": "P05"}}
+E01 {"person": "writer"}
+E02 {"person": "we"}
+== goingto
+1 Kim will eat bread.  
+2 You will not like bread.  
+3 Kim is going to the bank.  
+4  UNREAD the dog was going to eat .   [unread copula: going to eat] 
+P03 move {"tense": "present"}
+E03 {"person": "reader"}
+== hoped
+1 Kim hoped that Tom ran.  
+2 Kim hated the bread.  
+3 I hope that you read the book.  
+4 Please make sure that the bread is good.  
+5 Kim ate a cake.  
+6 Kim did it.  
+P02 hope {"content": {"proposition": "P01"}}
+P05 hope {"content": {"proposition": "P04"}, "tense": "present"}
+P07 make-sure {"asked": true, "content": {"proposition": "P06"}, "supposed": true, "tense": "present"}
+P08 eat {"passedOver": ["already"]}
+E04 {"person": "writer"}
+E05 {"person": "reader"}
+== together
+1 Kim and Tom will be happy.  
+2 Kim wants to take a cruise around the world.  
+3  UNREAD it was the best food i have ever had .   [unread words: i have ever had] 
+P03 desire {"tense": "present"}
+== notread
+1  UNREAD kim had a chance to send it .   [no one for "it" to refer to] 
+2  UNREAD it sounds as though his health is bad .   [unread words: his health is bad] 
+3  UNREAD kim is available by phone .   [unread words: by phone] 
+4  UNREAD the cake coming soon . 
+5  UNREAD kim is at the corner of bell and hope .   [unread words: and hope] 
+6  UNREAD if you have limited options , try the bank . 
+7  UNREAD kim saw tom every-few days .   [unread words: every-few days] 
+8  UNREAD kim wanted to try someplace new .   [unread words: someplace new] 
+9  UNREAD here are the four steps to success .   [unread words: to success] 
+== notlost
+1 Kim has a 10-gallon box.  
+2 Tom is willing to meet Kim halfway.  
+3 Kim needs to include every red cake.  
+4 Every red dog ran.  
+5 Kim had long ears.  
+6 Kim will need to talk to Tom about his cake.  
+7 Tom gave Kim a book to read in the garden.  
+8 The list is here with the missing cakes.  
+P01 have {"tense": "present"}
+P03 be {"content": {"proposition": "P02"}, "tense": "present"}
+P05 necessitate {"tense": "present"}
+P09 necessitate {"about": {"to": {"entity": "E05"}, "via": {"concept": "rel-topic"}}}
+P11 give~02321848-v {"recipient": {"entity": "E01"}}
+P12 be {"tense": "present"}
