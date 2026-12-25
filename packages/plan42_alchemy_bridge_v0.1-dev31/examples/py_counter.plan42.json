@@ -1,0 +1,400 @@
+{
+  "spec": "1.0",
+  "module": "PyCounter",
+  "description": "Lifted-class conformance fixture (dev9, Claude (Opus 5.5)): attributes, constructor, defaults, dict assignment.",
+  "source": {
+    "language": "python3",
+    "filename": "tests/frontend/py_counter.py",
+    "sha256": "f1a07e6ece4534f00e4cbc4613c19fcaae1ccc5b6dbe8c23ebb62d755ba32a8b",
+    "conversion": "structural where possible; python impl fallback where required",
+    "python_entry_guard": true
+  },
+  "nodes": [
+    {
+      "op": "class",
+      "name": "Counter",
+      "parent": null,
+      "parents": [],
+      "methods": [
+        {
+          "op": "method",
+          "name": "__init__",
+          "params": [
+            "self",
+            "label",
+            "start"
+          ],
+          "body": [
+            {
+              "op": "assign",
+              "name": "self.label",
+              "target": {
+                "op": "attribute",
+                "obj": "self",
+                "name": "label"
+              },
+              "value": "label",
+              "expr": "label",
+              "python_location": {
+                "lineno": 4,
+                "col_offset": 8,
+                "end_lineno": 4,
+                "end_col_offset": 26
+              }
+            },
+            {
+              "op": "assign",
+              "name": "self.count",
+              "target": {
+                "op": "attribute",
+                "obj": "self",
+                "name": "count"
+              },
+              "value": "start",
+              "expr": "start",
+              "python_location": {
+                "lineno": 5,
+                "col_offset": 8,
+                "end_lineno": 5,
+                "end_col_offset": 26
+              }
+            }
+          ],
+          "flags": [],
+          "business_purpose": "Python method `__init__` converted to a Plan42 method.",
+          "python": {
+            "decorators": [],
+            "returns": null,
+            "signature": "def __init__(self, label, start=0)"
+          },
+          "python_location": {
+            "lineno": 3,
+            "col_offset": 4,
+            "end_lineno": 5,
+            "end_col_offset": 26
+          },
+          "param_defaults": {
+            "start": {
+              "op": "literal",
+              "value": 0
+            }
+          }
+        },
+        {
+          "op": "method",
+          "name": "bump",
+          "params": [
+            "self",
+            "by"
+          ],
+          "body": [
+            {
+              "op": "assign",
+              "name": "self.count",
+              "target": {
+                "op": "attribute",
+                "obj": "self",
+                "name": "count"
+              },
+              "value": {
+                "op": "add",
+                "left": "self.count",
+                "right": "by"
+              },
+              "expr": {
+                "op": "add",
+                "left": "self.count",
+                "right": "by"
+              },
+              "python_location": {
+                "lineno": 8,
+                "col_offset": 8,
+                "end_lineno": 8,
+                "end_col_offset": 36
+              }
+            },
+            {
+              "op": "return",
+              "expr": "self.count",
+              "value": "self.count",
+              "python_location": {
+                "lineno": 9,
+                "col_offset": 8,
+                "end_lineno": 9,
+                "end_col_offset": 25
+              }
+            }
+          ],
+          "flags": [],
+          "business_purpose": "Python method `bump` converted to a Plan42 method.",
+          "python": {
+            "decorators": [],
+            "returns": null,
+            "signature": "def bump(self, by=1)"
+          },
+          "python_location": {
+            "lineno": 7,
+            "col_offset": 4,
+            "end_lineno": 9,
+            "end_col_offset": 25
+          },
+          "param_defaults": {
+            "by": {
+              "op": "literal",
+              "value": 1
+            }
+          }
+        },
+        {
+          "op": "method",
+          "name": "show",
+          "params": [
+            "self"
+          ],
+          "body": [
+            {
+              "op": "return",
+              "expr": {
+                "op": "concat",
+                "left": {
+                  "op": "concat",
+                  "left": "self.label",
+                  "right": {
+                    "op": "literal",
+                    "value": "="
+                  }
+                },
+                "right": {
+                  "op": "cast",
+                  "expr": "self.count",
+                  "to": "str"
+                }
+              },
+              "value": {
+                "op": "concat",
+                "left": {
+                  "op": "concat",
+                  "left": "self.label",
+                  "right": {
+                    "op": "literal",
+                    "value": "="
+                  }
+                },
+                "right": {
+                  "op": "cast",
+                  "expr": "self.count",
+                  "to": "str"
+                }
+              },
+              "python_location": {
+                "lineno": 12,
+                "col_offset": 8,
+                "end_lineno": 12,
+                "end_col_offset": 49
+              }
+            }
+          ],
+          "flags": [],
+          "business_purpose": "Python method `show` converted to a Plan42 method.",
+          "python": {
+            "decorators": [],
+            "returns": null,
+            "signature": "def show(self)"
+          },
+          "python_location": {
+            "lineno": 11,
+            "col_offset": 4,
+            "end_lineno": 12,
+            "end_col_offset": 49
+          }
+        }
+      ],
+      "attributes": [],
+      "business_purpose": "Python class `Counter` converted to a Plan42 class.",
+      "python": {
+        "decorators": [],
+        "keywords": {},
+        "residual_body": []
+      },
+      "python_location": {
+        "lineno": 2,
+        "col_offset": 0,
+        "end_lineno": 12,
+        "end_col_offset": 49
+      }
+    },
+    {
+      "op": "routine",
+      "name": "main",
+      "business_purpose": "Python function `main` converted to a Plan42 routine.",
+      "params": [],
+      "body": [
+        {
+          "op": "declare",
+          "name": "c",
+          "target": "c",
+          "value": {
+            "op": "new",
+            "class": "Counter",
+            "args": [
+              {
+                "op": "literal",
+                "value": "hits"
+              }
+            ]
+          },
+          "expr": {
+            "op": "new",
+            "class": "Counter",
+            "args": [
+              {
+                "op": "literal",
+                "value": "hits"
+              }
+            ]
+          },
+          "python_location": {
+            "lineno": 16,
+            "col_offset": 4,
+            "end_lineno": 16,
+            "end_col_offset": 23
+          }
+        },
+        {
+          "op": "expr",
+          "expr": {
+            "op": "method",
+            "obj": "c",
+            "on": "c",
+            "name": "bump",
+            "args": []
+          },
+          "python_location": {
+            "lineno": 17,
+            "col_offset": 4,
+            "end_lineno": 17,
+            "end_col_offset": 12
+          }
+        },
+        {
+          "op": "expr",
+          "expr": {
+            "op": "method",
+            "obj": "c",
+            "on": "c",
+            "name": "bump",
+            "args": [
+              {
+                "op": "literal",
+                "value": 5
+              }
+            ]
+          },
+          "python_location": {
+            "lineno": 18,
+            "col_offset": 4,
+            "end_lineno": 18,
+            "end_col_offset": 13
+          }
+        },
+        {
+          "op": "output",
+          "expr": {
+            "op": "method",
+            "obj": "c",
+            "on": "c",
+            "name": "show",
+            "args": []
+          },
+          "python_location": {
+            "lineno": 19,
+            "col_offset": 4,
+            "end_lineno": 19,
+            "end_col_offset": 19
+          }
+        },
+        {
+          "op": "declare",
+          "name": "d",
+          "target": "d",
+          "value": {
+            "op": "literal",
+            "value": {}
+          },
+          "expr": {
+            "op": "literal",
+            "value": {}
+          },
+          "python_location": {
+            "lineno": 20,
+            "col_offset": 4,
+            "end_lineno": 20,
+            "end_col_offset": 10
+          }
+        },
+        {
+          "op": "assign",
+          "name": "d['k']",
+          "target": {
+            "op": "index",
+            "collection": "d",
+            "key": {
+              "op": "literal",
+              "value": "k"
+            }
+          },
+          "value": {
+            "op": "literal",
+            "value": 7
+          },
+          "expr": {
+            "op": "literal",
+            "value": 7
+          },
+          "python_location": {
+            "lineno": 21,
+            "col_offset": 4,
+            "end_lineno": 21,
+            "end_col_offset": 14
+          }
+        },
+        {
+          "op": "output",
+          "expr": {
+            "op": "index",
+            "collection": "d",
+            "key": {
+              "op": "literal",
+              "value": "k"
+            }
+          },
+          "python_location": {
+            "lineno": 22,
+            "col_offset": 4,
+            "end_lineno": 22,
+            "end_col_offset": 17
+          }
+        }
+      ],
+      "python": {
+        "async": false,
+        "decorators": [],
+        "returns": null,
+        "signature": "def main()"
+      },
+      "python_location": {
+        "lineno": 15,
+        "col_offset": 0,
+        "end_lineno": 22,
+        "end_col_offset": 17
+      }
+    }
+  ],
+  "conversion_stats": {
+    "structural_nodes": 17,
+    "impl_blocks": 0,
+    "unsupported_statements": 0,
+    "unsupported_expressions": 0,
+    "warnings": []
+  }
+}
