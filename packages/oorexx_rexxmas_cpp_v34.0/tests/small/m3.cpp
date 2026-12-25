@@ -1,0 +1,1 @@
+enum E{ A=1<<2, B, C=A|1, D=-3, F=~0, G=(2+3)*4, H=B-A }; enum class P:int{ X=5, Y, Z=Y*2 }; int X=77; int main(){ std::cout<<A<<" "<<B<<" "<<C<<" "<<D<<" "<<F<<" "<<G<<" "<<H<<" "<<(int)P::X<<(int)P::Y<<(int)P::Z<<" "<<X; return 0; }

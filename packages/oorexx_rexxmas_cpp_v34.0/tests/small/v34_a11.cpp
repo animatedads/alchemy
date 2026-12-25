@@ -1,0 +1,1 @@
+int main(){ char c=65; c+=1; std::cout<<c<<c+1<<(char)(c+1); char d='a'; d-=32; std::cout<<d<<'z'-'a'<<(d<'b'); std::string s; s+=c; s+='x'; s=s+"yz"+c; std::cout<<s<<s.length(); int n='0'+5; std::cout<<n<<(char)n; return 0; }
