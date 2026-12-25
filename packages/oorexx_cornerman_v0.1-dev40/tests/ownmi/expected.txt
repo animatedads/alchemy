@@ -1,0 +1,38 @@
+Cornerman v0.1-dev38: plugins in their own MI (OWN_MI). Architecture and decision: Tom Dyer (24 Dec 2026, 13:04: "it will need it's own mi").
+Expectations: Claude (Opus 5.6), Cornerman chat, 24 Dec 2026, written before the code.
+
+THE CORE
+OM01 A plugin with placement OWN_MI in the signed plugins.book is admitted by the same checks as a CORE_MI plugin (signature, manifest hash, every file's hash, uses, door paths). None of its code is loaded in the core: its package is not in the core's process.
+OM02 Its tools and doors are listed and called like any others: visibility, consent, schema, allowance, READONLY and Idempotency-Key act before anything leaves the core.
+OM03 Without a link to its MI in the config the plugin is shown as not available, with the reason, and the core starts. A CORE_MI plugin beside it is not affected.
+OM04 The call that leaves has: schema, id, plugin, version, manifest hash, tool, zone, tenant and account as opaque ids, checked args, limits, seconds left. It has no e-mail address, token, key, cookie or header that the door does not declare.
+OM05 While the other side works, the service answers other people: with one call of 3 seconds out, ten other calls are each answered within 1 second.
+OM06 No answer within the plugin's time (config, default 60 seconds): PLUGIN_UNAVAILABLE, 503 at a door. A late answer changes nothing and is not charged. The next call works.
+OM07 The other side down: PLUGIN_UNAVAILABLE at once or after the set time, never a hang; when it is back, calls work without a restart of the core.
+OM08 The value that comes back is checked as a CORE_MI plugin's: types, size, declared doors' status and headers. Something else is an error of the plugin, and nothing of it is shown.
+OM09 Meters come back as name and count. Only meters that the manifest declares are charged, each once for one id. A FAILED or REFUSED call charges nothing.
+OM10 An answer is taken only for a call that waits, with its id, from the plugin's own link. A repeated, unknown or foreign answer is dropped and logged.
+OM11 An OWN_MI plugin with "asks": "LLM", "uses" or "exports" is refused with that reason: this version does not carry them.
+
+THE HOST (tools/cornerman_plugin_host.rex, for the plugin's MI)
+OH01 It loads one plugin under the core's own checks and the same guard: a manifest whose hash is not the one it was given, or a changed file, stops it.
+OH02 The surface class is written as for CORE_MI: the same class gives the same answers in both places.
+OH03 context gives pluginId, tenant, account, requestId, now, log, store, meter, record and limits. ask answers NONE OFF. call answers as for an undeclared capability.
+OH04 A call with another manifest hash, plugin or schema is REFUSED and no plugin code runs.
+OH05 The same id again within 15 minutes gets the kept answer and runs nothing; while the first still runs it does not start a second. The same id with other content is REFUSED.
+OH06 A plugin method that fails answers FAILED with no text of the error; the cause is in the host's own log. The host goes on.
+OH07 One tenant's store cannot be reached with another tenant's call.
+OH08 Calls of one tenant run one after another. How many run at once in all is a config value, default 1.
+
+THE WAY BETWEEN THEM
+OT01 The calls go over Queue Fabric (ChatGPT's package, not changed), sealed, with a key for this one link. A wrong key gets nothing through, in either direction.
+OT02 The core and the host run as two processes over it, and OM01 to OM10 pass there, not only with a stand-in.
+OT03 No secret is on a command line, in a log or in an error.
+
+SELF
+PV17 The changed classes answer 0.1-dev38, and all 627 earlier expectations pass.
+
+FOUND BY THE TEACH CHAT (REQ-00014957)
+SO02 Over MCP a refusal of opinion.send gives its own code (STALE, ZONE_DENIED, EXPIRED and the rest) in code, not INTERNAL, and a sentence in detail.
+SO03 opinion.prepare refuses a provider that the zone book does not place, before anybody is asked to confirm.
+SO04 opinion.status gives the question that was asked.

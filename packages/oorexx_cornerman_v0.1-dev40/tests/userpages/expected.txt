@@ -1,0 +1,26 @@
+Cornerman v0.1-dev31. The person's own pages: provider keys, and confirming a second opinion.
+Architecture: Tom Dyer. Written by Claude (Opus 5.6), Cornerman chat, 23 Dec 2026, before the code.
+
+Why: a node has no page where a person can enter a provider key, and none where a person can confirm a quote.
+Both exist only as service calls that tests make. So on a live node no second opinion can be confirmed or sent,
+and opinion.prepare names a confirmation page that does not exist. The pages follow the listener's rules HL07-HL09 and HL13.
+
+KP01 GET /keys and GET /opinions with no signed-in session answer 401 with the sign-in form. They show nothing else.
+KP02 GET /keys, signed in, lists the providers of providers.src. For each one with a key it shows the date and the two caps. It never shows a key or a part of one.
+KP03 POST /keys with action=store, a provider, a key and the two caps stores the key in the vault for this person only and answers 303 to /keys. A second store replaces the first. vault reveal then gives exactly the key.
+KP04 These are refused with 400 and change nothing: an unknown provider; a key that is empty, shorter than 8 or longer than 512 characters, or that holds a space or a non-printing character; a cap that is not a number above 0 and at most 1000; a per-call cap above the daily cap. The answer does not repeat the key.
+KP05 POST /keys with action=remove and a provider removes that key only and answers 303.
+KP06 GET /opinions, signed in, shows each quote that waits for this person and is not older than 15 minutes: provider, model, question, estimated cost, and the whole packet that would leave. Each has a Confirm button. Another person's quotes never appear.
+KP07 POST /opinions with a quote ID confirms that quote and answers 303 to /opinions. opinion.send then answers as for a confirmed quote. A quote ID of another person, or one that does not wait, is refused with 400 and changes nothing.
+KP08 GET /opinions also shows the last 10 quotes of this person that no longer wait: provider, model, status and cost.
+KP09 A form that was not sent from this site is refused 403 on both pages and changes nothing (HL07). A repeated field is 400 (HL09). Text from outside appears only HTML-escaped (HL08).
+KP10 All four actions pass the front doors as user-channel actions: KEYS.LIST, KEYS.STORE, KEYS.REMOVE, OPINION.PENDING. KEYS.STORE and KEYS.REMOVE need a one-use ticket. An MCP client that calls any of them, or opinion.confirm, gets no effect.
+KP11 No log line, audit event or error page holds the key.
+KP12 On a node with outside=LIVE, opinion.prepare also answers confirmAt, the address of the opinions page on the node's own site. The page after sign-in links to both pages.
+KP13 The whole way works on a live listener over TLS with a loopback provider: sign in, store a key on /keys, prepare over MCP, confirm on /opinions, send over MCP, and the provider's reply text comes back by opinion.status over MCP.
+
+PV10 ShCornerman answers 0.1-dev31, CmListener and CmUserSurface answer 0.1-dev31 with 2026-12-23. All 506 earlier expectations pass.
+
+Limits, stated now:
+- The pages have no design. They are plain forms under the listener's strict content policy. The Console is still to come.
+- The key is not tried against the provider when it is stored.
