@@ -1,0 +1,82 @@
+{
+ "kind": "article",
+ "id": "asm.stm32",
+ "sphere": "oorexx-asm-machine",
+ "version": "0.1-dev15",
+ "title": "The STM32F103 with its Cortex-M3",
+ "section": "start",
+ "summary": "The whole chip of the Blue Pill board, for control programs from arm-none-eabi-gcc or in assembly: clocks, ports, timers with dead time and encoder, converters, DMA, serial ports, SPI, and nested interrupts with priorities.",
+ "authority": "built and tested offline (architecture Tom Dyer; code and writing Claude (Opus 5.6), 2026-12-25; Machine Interface dev10 to dev14 by Claude (Fable 5.2))",
+ "invariants": [
+  "Three layers: CortexM.cls is the core, CortexParts.cls what ARM puts around it, Stm32Parts.cls what ST adds; the .soc file has the registers and pins",
+  "An interrupt line is the OR of flag and enable; it sets a pending bit when it rises, and again if it is still up when the handler ends",
+  "A peripheral without its clock ignores writes and reads 0, as on the chip; that is noted as CLOCK_OFF",
+  "Where the chip would enter HardFault, the run stops with the reason; HardFault handlers are not called",
+  "Core clocks repeat exactly and are near those of the chip; clocks of the peripherals are exact counts of them",
+  "QEMU checks the instructions and the interrupts; timers, converter and DMA follow RM0008 and have no second witness"
+ ],
+ "procedure": [
+  "arm-none-eabi-gcc -mcpu=cortex-m3 -mthumb -T examples/stm32f103.ld ...",
+  "rexx asm.rex run firmware.elf --pin PA0=1650mV --stimuli pins.txt",
+  "rexx asm.rex run examples/blink.m3",
+  "In the debugger: io, why TIM1_CCR1, pin PB12 0",
+  "In assembly: .vector SysTick, tick; RCC_APB2ENR_IOPCEN is a mask",
+  "--hertz N is the crystal"
+ ],
+ "provenance": [
+  {
+   "artifact": "packages/oorexx_asm_machine_v0.1-dev15/src/CortexM.cls",
+   "sha256": "a4ae2df194b910e038cc134419ea029bfe657ee71a20aa22c85e512a45e6874a",
+   "claim": "core, assembler, board"
+  },
+  {
+   "artifact": "packages/oorexx_asm_machine_v0.1-dev15/src/CortexParts.cls",
+   "sha256": "306bf61365880985a070e95102d6cdae5b2740e297f6ddba26a1683840e6e9c2",
+   "claim": "NVIC, SysTick, SCB, cycle counter"
+  },
+  {
+   "artifact": "packages/oorexx_asm_machine_v0.1-dev15/src/Stm32Parts.cls",
+   "sha256": "eae8d72f8f157eb02456c1495ce760c027dc2693b1611de0485b2a301cce4eb4",
+   "claim": "the peripherals"
+  },
+  {
+   "artifact": "packages/oorexx_asm_machine_v0.1-dev15/isa/armv7m.isa",
+   "sha256": "40f2cf0234806af69a3e70716165e94bf4b1daf082c3d43ed4c0005eaf29d76f",
+   "claim": "the instructions"
+  },
+  {
+   "artifact": "packages/oorexx_asm_machine_v0.1-dev15/soc/stm32f103cb.soc",
+   "sha256": "6bc2c1537211098de8b2e2e6a316535f46af0d5f41cda95b0b8ada14517c8f25",
+   "claim": "registers, pins, requests"
+  },
+  {
+   "artifact": "packages/oorexx_asm_machine_v0.1-dev15/examples/blink.m3",
+   "sha256": "b6be7704c499c90aa612acc93f63c76e794882054de0a42cb1594b476bbf9ddc",
+   "claim": "SysTick and a lamp"
+  },
+  {
+   "artifact": "packages/oorexx_asm_machine_v0.1-dev15/tests/test_stm32.rex",
+   "sha256": "25d901a35e658a54cbd35bbca7cdde901401f3668789070a1bbe4ac8a2d32719",
+   "claim": "numbers from the manuals"
+  },
+  {
+   "artifact": "packages/oorexx_asm_machine_v0.1-dev15/tests/soc/stm32/timers.c",
+   "sha256": "657bfe5a16288e0cb43c93f6cb1ffa3d5bfec35d1549816fddbf210f75ec8006",
+   "claim": "three phases, capture, encoder"
+  },
+  {
+   "artifact": "packages/oorexx_asm_machine_v0.1-dev15/tests/witness/stm32.sh",
+   "sha256": "37845990e48a017f0e6ec12a28ab226e430d5b681258d418404a868f1be1aa5b",
+   "claim": "interrupts against QEMU"
+  },
+  {
+   "artifact": "packages/oorexx_asm_machine_v0.1-dev15/tests/witness/asm_m3.sh",
+   "sha256": "0031fc70e4034c4475fefa93382c75107d8e8cb972ada2cbfb68a813cb17864b",
+   "claim": "the assembler against GNU as"
+  }
+ ],
+ "qualification_boundaries": {
+  "status": "1329 suite checks pass; 0 unexplained differences from hardware, QEMU, SingleStepTests, uCsim or simavr; 63 of 63 compiled C runs agree",
+  "field": "ooRexx 5.3.0 from the GitHub mirror; dev1 to dev14 also in Autobuild; not run on r13196"
+ }
+}
