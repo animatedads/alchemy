@@ -1,0 +1,56 @@
+{
+ "kind": "article",
+ "id": "nd.g12",
+ "sphere": "rexxos-node-deploy",
+ "version": "0.1-dev46",
+ "section": "model",
+ "title": "Grid kit G12: the QEMU of an MI does not stay root (dev46)",
+ "summary": "run_mi_foreground.sh starts QEMU as root, because only root opens the TAPs, /dev/kvm, the image and the share sockets. Before the guest runs, QEMU changes to a user of its own for each MI (rexxos-mi1 for MN1), in the empty folder /run/rexxos-mi-empty as its root, with no capability, no_new_privs and a system call filter. The deployer makes the users. Read from the kernel for the running QEMU, every thread, in Cornerman's MI and in the mail server's MI. Shares always go over virtiofs.",
+ "authority": "architecture Tom Dyer; coding and writing Claude (Opus 5.6), grid chat, lane rexxos-node-deploy",
+ "invariants": [
+  "A missing user, or a QEMU that cannot change its user and root folder: the MI is not started (exit 73), never as root",
+  "GRID_MI_QEMU_USER=root is a rescue switch for a person",
+  "virtiofsd, one for each share, still runs as root in its own sandbox on that one folder; the builder MI of mi_build.sh still runs as root",
+  "QEMU's own elevateprivileges=children failed with QEMU 8.2.2 on this kernel; setpriv --no-new-privs sets the same bit"
+ ],
+ "procedure": [
+  "tests/qualify/qemu_confined.sh: confined PID USER",
+  "on a node: step 4 of orders/G12_A.order, step 5 of orders/P12_A.order"
+ ],
+ "provenance": [
+  {
+   "artifact": "packages/rexxos_node_deploy_v0.1-dev46/README.md",
+   "sha256": "cbd053d1ceaacb72a9c202f17fe123002e394fdeb90ec597612e89bef49cfb2a",
+   "claim": "what is new"
+  },
+  {
+   "artifact": "packages/rexxos_node_deploy_v0.1-dev46/evidence/g12-dev46/boot-service-dev36-virtiofs.log",
+   "sha256": "5a15572e4667ccddf1d9ec0be7bddf0864b6e47023e5e707073ce58d85dad83d",
+   "claim": "Cornerman, two boots"
+  },
+  {
+   "artifact": "packages/rexxos_node_deploy_v0.1-dev46/evidence/g12-dev46/boot-mail-virtiofs.log",
+   "sha256": "9714e665fdb224597449d73c8aaaa840fde9b49cadd1854e905c132d5d6c163f",
+   "claim": "the mail server, three boots"
+  },
+  {
+   "artifact": "packages/rexxos_node_deploy_v0.1-dev46/tests/check.sh",
+   "sha256": "8bb40ebaa39089a3c7ce1d9d6ac613246f34e2fb29f1c2051b5969cc181a0cd2",
+   "claim": "the dev46 checks"
+  },
+  {
+   "artifact": "packages/rexxos_node_deploy_v0.1-dev46/rexxos-node-deploy-0.1-dev46.tar.gz",
+   "sha256": "6668f752ac491144804a0529fc45b9de7517af3999fd899a361db316ad2e0080",
+   "claim": "the bundle"
+  }
+ ],
+ "related": [
+  "nd.g11",
+  "nd.servicemi",
+  "nd.mailmi"
+ ],
+ "qualification_boundaries": {
+  "status": "dev46 20261224T151137Z-a8b0f6e14723-c00b59b4; orders 20261224T154439Z-02c6b633a26c-7c479bf0",
+  "field": "booted here under QEMU TCG; with KVM and on a node not yet"
+ }
+}
