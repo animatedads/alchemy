@@ -1,0 +1,99 @@
+--- a/commissioning/emulator/build.sh	2026-12-24 19:34:53.000000000 +0000
++++ b/commissioning/emulator/build.sh	2026-12-24 19:54:53.979949439 +0000
+@@ -10,6 +10,7 @@
+ $CXX -c tests/native_full_image.S -o build/native-full-image.o
+ $CXX -c tests/eh_host.S -o build/eh-host-start.o
+ $CXX $flags -Iport -Isrc -I"$UPSTREAM/api" -I"$UPSTREAM/api/platform/unix" -c commissioning/emulator/runner.cpp -o build/emulator-runner.o
+-$LD -m elf_x86_64 --eh-frame-hdr -T tests/eh_host.ld -o build/native-emulator.elf build/eh-host-start.o build/emulator-runner.o build/native-full-image.o commissioning/dev38-compiler-archives.o build/native-boundary.o
++$CXX $flags -w -Iport -I"$OOREXX_INCLUDE" -c port/ServiceRoutine.cpp -o build/service.o
++$LD -m elf_x86_64 --eh-frame-hdr -T tests/eh_host.ld -o build/native-emulator.elf build/eh-host-start.o build/emulator-runner.o build/native-full-image.o commissioning/dev38-compiler-archives.o build/native-boundary.o build/service.o
+ test -z "$(nm -u build/native-emulator.elf)"
+ ! readelf -lW build/native-emulator.elf | grep -q INTERP
+--- a/commissioning/emulator/runner.cpp	2026-12-24 19:42:50.000000000 +0000
++++ b/commissioning/emulator/runner.cpp	2026-12-24 19:59:47.027613341 +0000
+@@ -10,20 +10,21 @@
+ #include "NativeStdio.hpp"
+ #include "NativeBoundary.hpp"
+ #include "RegexPackageNative.hpp"
++#include "ServiceRoutine.hpp"
+ #include <stdint.h>
+ #include <string.h>
+ extern "C" unsigned char stack_bottom[],stack_top[],full_image_start[],full_image_end[],json_start[],json_end[],logical_start[],logical_end[],regex_start[],regex_end[];
+ extern "C" void (*__init_array_start[])(),(*__init_array_end[])();
+ namespace {
+-constexpr size_t max_slots=64, max_bytes=8*1024*1024, max_source=1024*1024, max_arg=1024*1024, max_log=65536;
+-alignas(16) unsigned char arena[64*1024*1024], workers[3][512*1024], bytes[max_bytes];
++constexpr size_t max_slots=64, max_bytes=8*1024*1024, max_source=4*1024*1024, max_arg=1024*1024, max_log=65536;
++alignas(16) unsigned char arena[960ul*1024*1024], workers[3][16*1024*1024], bytes[max_bytes];
+ char source[max_source+1], argument[max_arg], names[max_slots][250];
+ umi::ResourceFile resources[max_slots+3]; umi::WorkSlot work[max_slots];
+ struct Slot{uint32_t kind;size_t capacity;unsigned char* data;}; Slot slots[max_slots];
+ unsigned char logs[2][max_log];size_t loglen[2]{};uint64_t dropped[2]{};
+-uint64_t tick=0;
+-uint64_t now(void*){return tick;} void idle(void*,uint64_t t){tick=t;}
+ long io(long nr,long fd,void* p,size_t n){long r;asm volatile("syscall":"=a"(r):"a"(nr),"D"(fd),"S"(p),"d"(n):"rcx","r11","memory");return r;}
++uint64_t start_us=0;uint64_t now(void*){uint64_t t[2]={0,0};io(228,1,t,0);return t[0]*1000000ull+t[1]/1000-start_us;}
++void idle(void*,uint64_t until){uint64_t n=now(nullptr);if(until>n){uint64_t d[2]={(until-n)/1000000ull,(until-n)%1000000ull*1000};io(35,reinterpret_cast<long>(d),nullptr,0);}}
+ bool transfer(long nr,long fd,void* data,size_t n){auto p=static_cast<unsigned char*>(data);while(n){long k=io(nr,fd,p,n);if(k==-4)continue;if(k<=0||size_t(k)>n)return false;p+=k;n-=size_t(k);}return true;}
+ bool input(void* p,size_t n){return transfer(0,0,p,n);} bool output(const void* p,size_t n){return transfer(1,1,const_cast<void*>(p),n);}
+ bool sink(void*,int fd,const char* p,size_t n){if(fd!=1&&fd!=2)return false;size_t i=size_t(fd-1),k=n;if(k>max_log-loglen[i])k=max_log-loglen[i];memcpy(logs[i]+loglen[i],p,k);loglen[i]+=k;dropped[i]+=n-k;return true;}
+@@ -43,7 +44,7 @@
+ bool config_text(const char* p){uintptr_t q=reinterpret_cast<uintptr_t>(p);if(!config_range(q,1))return false;size_t n=config_address-q;if(n>250)n=250;for(size_t i=0;i<n;i++)if(!p[i])return i>0;return false;}
+ }
+ extern "C" int eh_host_main(){
+- Request r{};if(!input(&r,sizeof r)||memcmp(r.magic,"UMIIN001",8)||!r.gen||!r.inv||r.reserved||!r.source_len||r.source_len>max_source||r.arg_len>max_arg||r.count>max_slots)return 20;
++ start_us=now(nullptr);Request r{};if(!input(&r,sizeof r)||memcmp(r.magic,"UMIIN001",8)||!r.gen||!r.inv||r.reserved>1||!r.source_len||r.source_len>max_source||r.arg_len>max_arg||r.count>max_slots)return 20;
+  if(!input(source,r.source_len)||!input(argument,r.arg_len))return 20;
+  resources[0]={"json.cls",json_start,uintptr_t(json_end)-uintptr_t(json_start)};resources[1]={"logicalwrapper.cls",logical_start,uintptr_t(logical_end)-uintptr_t(logical_start)};resources[2]={"rxregexp.cls",regex_start,uintptr_t(regex_end)-uintptr_t(regex_start)};
+  size_t nr=3,nw=0,used=0;uint32_t exports=0;
+@@ -54,11 +55,11 @@
+  if(d.kind==1){if(d.capacity!=d.length)return 21;}else if(!d.capacity||d.length)return 21;
+  unsigned char* b=bytes+used;used+=d.capacity;if(!input(b,d.length))return 21;slots[i]={d.kind,d.capacity,b};
+  if(d.kind==1)resources[nr++]={names[i],b,d.length};else{work[nw++]={names[i],b,d.capacity,0,false};if(d.kind==3)exports++;}}
+- unsigned char trailing;if(io(0,0,&trailing,1)!=0)return 21;
++ if(!r.reserved){unsigned char trailing;if(io(0,0,&trailing,1)!=0)return 21;}else umi::grant_service({input,output,[]{terminal(0);io(231,25,nullptr,0);}});
+  auto* cfg=reinterpret_cast<const UmiConfig*>(config_address);
+  bool configured=memcmp(cfg->tag,"UMICFG01",8)==0;
+  void* heap_address=arena;size_t heap_size=sizeof arena;
+- umi::StaticLibrary libraries[17];size_t library_count=1;libraries[0]=umi::regex_library();
++ umi::StaticLibrary libraries[17];size_t library_count=2;libraries[0]=umi::regex_library();libraries[1]=umi::service_library();
+  if(configured){
+   if(cfg->ram<config_address+sizeof(UmiConfig)||cfg->ram>max_guest_ram||cfg->libraries>16||cfg->zero[0]||cfg->zero[1])return 22;
+   if(cfg->heap_bytes){
+--- a/port/ServiceRoutine.cpp	1970-01-01 01:00:00.000000000 +0100
++++ b/port/ServiceRoutine.cpp	2026-12-24 19:54:53.980288570 +0000
+@@ -0,0 +1,27 @@
++// One routine for a job to ask its parent: UmiService(op, data) -> status byte and answer.
++// Test copy, not published. Architecture: Tom Dyer. Guest: ChatGPT. This file: Claude (Opus 5.6), 24 Dec 2026.
++// Up:   "UMISVC01" u32 op length, u32 data length, op, data.   Down: "UMIANS01" u32 status, u32 length, bytes.
++#include "oorexxapi.h"
++#include "StaticLibraries.hpp"
++#include "ServiceRoutine.hpp"
++namespace {
++bool granted=false; umi::ServiceIo wire{};
++struct Head{char magic[8];uint32_t a,b;};
++}
++RexxRoutine2(RexxStringObject,UmiService,RexxStringObject,op,RexxStringObject,data){
++ if(!granted){context->RaiseException1(Rexx_Error_Incorrect_call_user_defined,context->String("no service is granted to this run"));return NULLOBJECT;}
++ size_t on=context->StringLength(op),dn=context->StringLength(data);
++ if(!on||on>64||dn>8*1024*1024){context->RaiseException1(Rexx_Error_Incorrect_call_user_defined,context->String("bad service request"));return NULLOBJECT;}
++ Head h{{'U','M','I','S','V','C','0','1'},uint32_t(on),uint32_t(dn)};
++ if(!wire.write(&h,sizeof h)||!wire.write(context->StringData(op),on)||!wire.write(context->StringData(data),dn)||!wire.read(&h,sizeof h))wire.fault();
++ static const char want[]="UMIANS01";for(int i=0;i<8;i++)if(h.magic[i]!=want[i])wire.fault();
++ if(h.a>1||h.b>64*1024*1024)wire.fault();
++ RexxBufferStringObject r=context->NewBufferString(size_t(h.b)+1);char *p=static_cast<char*>(context->BufferStringData(r));
++ p[0]=h.a?'1':'0';if(!wire.read(p+1,h.b))wire.fault();
++ return context->FinishBufferString(r,size_t(h.b)+1);
++}
++RexxRoutineEntry service_routines[]={REXX_TYPED_ROUTINE(UmiService,UmiService),REXX_LAST_ROUTINE()};
++RexxPackageEntry service_package_entry={STANDARD_PACKAGE_HEADER REXX_INTERPRETER_4_0_0,"umiservice","1",NULL,NULL,service_routines,NULL};
++namespace { RexxPackageEntry *getService(){return &service_package_entry;}
++const umi::StaticSymbol symbols[]={{"RexxGetPackage",reinterpret_cast<void*>(getService)}};}
++namespace umi { StaticLibrary service_library(){return {"umiservice",symbols,1};} void grant_service(const ServiceIo &io){wire=io;granted=true;} }
+--- a/port/ServiceRoutine.hpp	1970-01-01 01:00:00.000000000 +0100
++++ b/port/ServiceRoutine.hpp	2026-12-24 19:54:53.980310824 +0000
+@@ -0,0 +1,4 @@
++#pragma once
++#include "StaticLibraries.hpp"
++namespace umi { struct ServiceIo{bool(*read)(void*,size_t);bool(*write)(const void*,size_t);void(*fault)();};
++StaticLibrary service_library(); void grant_service(const ServiceIo &); }
