@@ -1,0 +1,23 @@
+{
+ "authority": "project-artifact",
+ "id": "rexxmas-cpp.limits",
+ "kind": "article",
+ "section": "interfaces",
+ "sphere": "rexxmas-cpp",
+ "title": "What is refused although it is right C++",
+ "version": "0.2",
+ "summary": "These are refused in v35.0. The most useful next step is long double as a type of its own; then the element type of an iterator that is a template argument, which many small ranges and views need. A refusal names what is missing; tests/open holds four whole programs, one for each of the larger gaps.",
+ "invariants": [
+  "Types: long double, save in simple literal operators; iterator_traits of an iterator given as a template argument.",
+  "Templates: specialisations for a const type or a function type, packs of values in function templates, template parameters that are templates, deduction guides that say more than a constructor does.",
+  "Classes: virtual base classes, the same base twice, members of the same name in a base and a derived class.",
+  "Library: throw_with_nested, unordered containers with an == of their own.",
+  "Memory: raw storage with alignas, an object in bytes made with malloc whose type changes, references and pointers to arrays.",
+  "Plain strcpy, gets, scanf, system and popen are refused on purpose. std::strcpy is checked against the size of the array.",
+  "Known and not refused: auto r = b[5] of a bitset is a copy here; in C++ it follows the bit."
+ ],
+ "provenance": [
+  {"artifact": "packages/oorexx_rexxmas_cpp_v35.0/README.md", "sha256": "eaf1bfd1d55b3659d430e407aa70884e21adefbe80bc4330dcb436143f07c3c6"}
+ ],
+ "related": ["rexxmas-cpp.expect", "rexxmas-cpp.tests"]
+}
