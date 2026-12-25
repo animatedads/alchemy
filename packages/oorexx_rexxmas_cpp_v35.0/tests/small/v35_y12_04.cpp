@@ -1,0 +1,1 @@
+int main(){ std::map<int,std::vector<int>> m{{1,{1,2}}}; auto c=m; c[1][0]=9; std::cout<<m[1][0]; std::vector<std::map<int,int>> v(2); auto w=v; w[0][1]=2; std::cout<<v[0].size()<<w[0].size(); std::unordered_map<int,std::set<int>> u; u[1].insert(2); auto z=u; z[1].insert(3); std::cout<<u[1].size()<<z[1].size(); return 0; }

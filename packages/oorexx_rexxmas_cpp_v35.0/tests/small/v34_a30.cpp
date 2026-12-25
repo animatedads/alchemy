@@ -1,0 +1,1 @@
+struct L{ int v; L* n; }; L* push(L* h,int v){ return new L{v,h}; } int len(const L* h){ return h?1+len(h->n):0; } void ins(L*& h,int v){ if(!h||h->v>=v) h=new L{v,h}; else ins(h->n,v); } int main(){ L* h=nullptr; for(int x:{3,1,2}) ins(h,x); for(L* p=h;p;p=p->n) std::cout<<p->v; std::cout<<len(h); while(h){ L* t=h; h=h->n; delete t; } return 0; }

@@ -1,0 +1,1 @@
+int main(){ int b[2]={7,8}; std::unique_ptr<int[]> a(new int[4]()); std::copy(b,b+2,a.get()); std::cout<<a[0]<<a[1];std::copy_n(b,2,&a[2]); std::cout<<a[3]; std::sort(a.get(),a.get()+4,std::greater<int>()); std::cout<<a[0]<<*std::min_element(a.get(),a.get()+4); return 0; }

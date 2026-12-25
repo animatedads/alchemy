@@ -1,0 +1,1 @@
+template<typename D> struct C{ int k() const { const D& me=static_cast<const D&>(*this); return me.v; } }; struct L:C<L>{ int v; L(int x):v(x){} }; int main(){ L a(3); std::cout<<a.k()<<L(4).k(); return 0; }

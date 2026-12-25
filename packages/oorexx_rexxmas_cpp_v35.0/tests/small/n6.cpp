@@ -1,0 +1,1 @@
+struct T{ std::string s="abc"; char& at(int i){ return s[i]; } }; int main(){ T t; t.at(1)=88; std::cout<<t.s<<" "; std::string q="hey"; char& c=q[0]; c=89; std::cout<<q<<" "; auto& d=q[1]; d++; std::cout<<q; char* p=&q[2]; *p=90; std::cout<<q; return 0; }

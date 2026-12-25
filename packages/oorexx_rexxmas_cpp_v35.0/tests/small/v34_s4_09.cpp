@@ -1,0 +1,1 @@
+int main(){ std::list<int> d{1,2,3}; int* p=&d.back(); d.pop_front(); std::cout<<*p<<(p==&d.back()); std::vector<int> v{1,2,3,2,5}; v.erase(std::remove(v.begin(),v.end(),2),v.end()); std::cout<<v.size()<<v[1]; std::vector<int> u{1,1,2,2,3}; auto e=std::unique(u.begin(),u.end()); std::cout<<e-u.begin(); u.erase(e,u.end()); u[1]=9; for(int x:u) std::cout<<x; return 0; }
