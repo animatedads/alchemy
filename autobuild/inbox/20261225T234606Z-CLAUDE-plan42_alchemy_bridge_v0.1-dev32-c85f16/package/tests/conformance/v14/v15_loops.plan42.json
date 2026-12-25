@@ -1,0 +1,371 @@
+{
+ "spec": "1.5",
+ "module": "v15_loops",
+ "description": "Plan42 1.5: UNTIL tests before its body (0 passes when the condition is true on entry); DO_WHILE tests after it, and CONTINUE goes to the test",
+ "nodes": [
+  {
+   "op": "routine",
+   "name": "main",
+   "params": [],
+   "body": [
+    {
+     "op": "declare",
+     "name": "k",
+     "value": {
+      "op": "literal",
+      "value": 0
+     }
+    },
+    {
+     "op": "until",
+     "cond": {
+      "op": "gte",
+      "left": {
+       "op": "var",
+       "name": "k"
+      },
+      "right": {
+       "op": "literal",
+       "value": 0
+      }
+     },
+     "body": [
+      {
+       "op": "assign",
+       "target": "k",
+       "value": {
+        "op": "add",
+        "left": {
+         "op": "var",
+         "name": "k"
+        },
+        "right": {
+         "op": "literal",
+         "value": 1
+        }
+       }
+      }
+     ]
+    },
+    {
+     "op": "output",
+     "expr": {
+      "op": "var",
+      "name": "k"
+     }
+    },
+    {
+     "op": "declare",
+     "name": "m",
+     "value": {
+      "op": "literal",
+      "value": 0
+     }
+    },
+    {
+     "op": "until",
+     "cond": {
+      "op": "gte",
+      "left": {
+       "op": "var",
+       "name": "m"
+      },
+      "right": {
+       "op": "literal",
+       "value": 3
+      }
+     },
+     "body": [
+      {
+       "op": "assign",
+       "target": "m",
+       "value": {
+        "op": "add",
+        "left": {
+         "op": "var",
+         "name": "m"
+        },
+        "right": {
+         "op": "literal",
+         "value": 1
+        }
+       }
+      }
+     ]
+    },
+    {
+     "op": "output",
+     "expr": {
+      "op": "var",
+      "name": "m"
+     }
+    },
+    {
+     "op": "declare",
+     "name": "n",
+     "value": {
+      "op": "literal",
+      "value": 10
+     }
+    },
+    {
+     "op": "do_while",
+     "cond": {
+      "op": "lt",
+      "left": {
+       "op": "var",
+       "name": "n"
+      },
+      "right": {
+       "op": "literal",
+       "value": 5
+      }
+     },
+     "body": [
+      {
+       "op": "assign",
+       "target": "n",
+       "value": {
+        "op": "add",
+        "left": {
+         "op": "var",
+         "name": "n"
+        },
+        "right": {
+         "op": "literal",
+         "value": 1
+        }
+       }
+      }
+     ]
+    },
+    {
+     "op": "output",
+     "expr": {
+      "op": "var",
+      "name": "n"
+     }
+    },
+    {
+     "op": "declare",
+     "name": "i",
+     "value": {
+      "op": "literal",
+      "value": 0
+     }
+    },
+    {
+     "op": "declare",
+     "name": "total",
+     "value": {
+      "op": "literal",
+      "value": 0
+     }
+    },
+    {
+     "op": "do_while",
+     "cond": {
+      "op": "lt",
+      "left": {
+       "op": "var",
+       "name": "i"
+      },
+      "right": {
+       "op": "literal",
+       "value": 4
+      }
+     },
+     "body": [
+      {
+       "op": "assign",
+       "target": "i",
+       "value": {
+        "op": "add",
+        "left": {
+         "op": "var",
+         "name": "i"
+        },
+        "right": {
+         "op": "literal",
+         "value": 1
+        }
+       }
+      },
+      {
+       "op": "if",
+       "cond": {
+        "op": "eq",
+        "left": {
+         "op": "var",
+         "name": "i"
+        },
+        "right": {
+         "op": "literal",
+         "value": 2
+        }
+       },
+       "body": [
+        {
+         "op": "continue"
+        }
+       ]
+      },
+      {
+       "op": "assign",
+       "target": "total",
+       "value": {
+        "op": "add",
+        "left": {
+         "op": "var",
+         "name": "total"
+        },
+        "right": {
+         "op": "var",
+         "name": "i"
+        }
+       }
+      }
+     ]
+    },
+    {
+     "op": "output",
+     "expr": {
+      "op": "format",
+      "template": "{a} {b}",
+      "args": {
+       "a": {
+        "op": "var",
+        "name": "i"
+       },
+       "b": {
+        "op": "var",
+        "name": "total"
+       }
+      }
+     }
+    },
+    {
+     "op": "declare",
+     "name": "j",
+     "value": {
+      "op": "literal",
+      "value": 0
+     }
+    },
+    {
+     "op": "declare",
+     "name": "seen",
+     "value": {
+      "op": "literal",
+      "value": 0
+     }
+    },
+    {
+     "op": "do_while",
+     "cond": {
+      "op": "and",
+      "left": {
+       "op": "lt",
+       "left": {
+        "op": "var",
+        "name": "j"
+       },
+       "right": {
+        "op": "literal",
+        "value": 2
+       }
+      },
+      "right": {
+       "op": "gt",
+       "left": {
+        "op": "floordiv",
+        "left": {
+         "op": "literal",
+         "value": 12
+        },
+        "right": {
+         "op": "sub",
+         "left": {
+          "op": "literal",
+          "value": 2
+         },
+         "right": {
+          "op": "var",
+          "name": "j"
+         }
+        }
+       },
+       "right": {
+        "op": "literal",
+        "value": 0
+       }
+      }
+     },
+     "body": [
+      {
+       "op": "assign",
+       "target": "seen",
+       "value": {
+        "op": "add",
+        "left": {
+         "op": "var",
+         "name": "seen"
+        },
+        "right": {
+         "op": "floordiv",
+         "left": {
+          "op": "literal",
+          "value": 12
+         },
+         "right": {
+          "op": "sub",
+          "left": {
+           "op": "literal",
+           "value": 2
+          },
+          "right": {
+           "op": "var",
+           "name": "j"
+          }
+         }
+        }
+       }
+      },
+      {
+       "op": "assign",
+       "target": "j",
+       "value": {
+        "op": "add",
+        "left": {
+         "op": "var",
+         "name": "j"
+        },
+        "right": {
+         "op": "literal",
+         "value": 1
+        }
+       }
+      }
+     ]
+    },
+    {
+     "op": "output",
+     "expr": {
+      "op": "format",
+      "template": "{a} {b}",
+      "args": {
+       "a": {
+        "op": "var",
+        "name": "j"
+       },
+       "b": {
+        "op": "var",
+        "name": "seen"
+       }
+      }
+     }
+    }
+   ]
+  }
+ ]
+}

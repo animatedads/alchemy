@@ -1,0 +1,322 @@
+{
+ "spec": "1.6",
+ "module": "v16_union",
+ "description": "Plan42 1.6: a union -- zero-filled until stored to, one live member, copied with its live member, first member set by NEW, a pointer member",
+ "nodes": [
+  {
+   "op": "struct",
+   "name": "Pair",
+   "fields": [
+    {
+     "name": "a",
+     "type": "int"
+    },
+    {
+     "name": "b",
+     "type": "int"
+    }
+   ]
+  },
+  {
+   "op": "struct",
+   "name": "Value",
+   "union": true,
+   "fields": [
+    {
+     "name": "pair",
+     "type": "Pair"
+    },
+    {
+     "name": "ptr",
+     "type": "ptr"
+    },
+    {
+     "name": "n",
+     "type": "int"
+    }
+   ]
+  },
+  {
+   "op": "routine",
+   "name": "main",
+   "params": [],
+   "body": [
+    {
+     "op": "declare",
+     "name": "v",
+     "value": {
+      "op": "new",
+      "class": "Value",
+      "args": []
+     }
+    },
+    {
+     "op": "output",
+     "expr": {
+      "op": "attribute",
+      "obj": {
+       "op": "var",
+       "name": "v"
+      },
+      "name": "n"
+     }
+    },
+    {
+     "op": "assign",
+     "target": {
+      "op": "attribute",
+      "obj": {
+       "op": "var",
+       "name": "v"
+      },
+      "name": "n"
+     },
+     "value": {
+      "op": "literal",
+      "value": 5
+     }
+    },
+    {
+     "op": "output",
+     "expr": {
+      "op": "attribute",
+      "obj": {
+       "op": "var",
+       "name": "v"
+      },
+      "name": "n"
+     }
+    },
+    {
+     "op": "assign",
+     "target": {
+      "op": "attribute",
+      "obj": {
+       "op": "var",
+       "name": "v"
+      },
+      "name": "pair"
+     },
+     "value": {
+      "op": "new",
+      "class": "Pair",
+      "args": [
+       {
+        "op": "literal",
+        "value": 2
+       },
+       {
+        "op": "literal",
+        "value": 3
+       }
+      ]
+     }
+    },
+    {
+     "op": "output",
+     "expr": {
+      "op": "mul",
+      "left": {
+       "op": "attribute",
+       "obj": {
+        "op": "attribute",
+        "obj": {
+         "op": "var",
+         "name": "v"
+        },
+        "name": "pair"
+       },
+       "name": "a"
+      },
+      "right": {
+       "op": "attribute",
+       "obj": {
+        "op": "attribute",
+        "obj": {
+         "op": "var",
+         "name": "v"
+        },
+        "name": "pair"
+       },
+       "name": "b"
+      }
+     }
+    },
+    {
+     "op": "declare",
+     "name": "w",
+     "value": {
+      "op": "copy",
+      "expr": {
+       "op": "var",
+       "name": "v"
+      }
+     }
+    },
+    {
+     "op": "assign",
+     "target": {
+      "op": "attribute",
+      "obj": {
+       "op": "attribute",
+       "obj": {
+        "op": "var",
+        "name": "v"
+       },
+       "name": "pair"
+      },
+      "name": "a"
+     },
+     "value": {
+      "op": "literal",
+      "value": 10
+     }
+    },
+    {
+     "op": "output",
+     "expr": {
+      "op": "format",
+      "template": "{a} {b}",
+      "args": {
+       "a": {
+        "op": "attribute",
+        "obj": {
+         "op": "attribute",
+         "obj": {
+          "op": "var",
+          "name": "w"
+         },
+         "name": "pair"
+        },
+        "name": "a"
+       },
+       "b": {
+        "op": "attribute",
+        "obj": {
+         "op": "attribute",
+         "obj": {
+          "op": "var",
+          "name": "v"
+         },
+         "name": "pair"
+        },
+        "name": "a"
+       }
+      }
+     }
+    },
+    {
+     "op": "declare",
+     "name": "u",
+     "value": {
+      "op": "new",
+      "class": "Value",
+      "args": [
+       {
+        "op": "new",
+        "class": "Pair",
+        "args": [
+         {
+          "op": "literal",
+          "value": 7
+         },
+         {
+          "op": "literal",
+          "value": 8
+         }
+        ]
+       }
+      ]
+     }
+    },
+    {
+     "op": "output",
+     "expr": {
+      "op": "attribute",
+      "obj": {
+       "op": "attribute",
+       "obj": {
+        "op": "var",
+        "name": "u"
+       },
+       "name": "pair"
+      },
+      "name": "b"
+     }
+    },
+    {
+     "op": "declare",
+     "name": "x",
+     "value": {
+      "op": "literal",
+      "value": 9
+     }
+    },
+    {
+     "op": "assign",
+     "target": {
+      "op": "attribute",
+      "obj": {
+       "op": "var",
+       "name": "u"
+      },
+      "name": "ptr"
+     },
+     "value": {
+      "op": "addr_of",
+      "target": "x"
+     }
+    },
+    {
+     "op": "assign",
+     "target": {
+      "op": "deref",
+      "ptr": {
+       "op": "attribute",
+       "obj": {
+        "op": "var",
+        "name": "u"
+       },
+       "name": "ptr"
+      }
+     },
+     "value": {
+      "op": "literal",
+      "value": 11
+     }
+    },
+    {
+     "op": "output",
+     "expr": {
+      "op": "var",
+      "name": "x"
+     }
+    },
+    {
+     "op": "declare",
+     "name": "z",
+     "value": {
+      "op": "new",
+      "class": "Value",
+      "args": []
+     }
+    },
+    {
+     "op": "output",
+     "expr": {
+      "op": "attribute",
+      "obj": {
+       "op": "attribute",
+       "obj": {
+        "op": "var",
+        "name": "z"
+       },
+       "name": "pair"
+      },
+      "name": "b"
+     }
+    }
+   ]
+  }
+ ]
+}
