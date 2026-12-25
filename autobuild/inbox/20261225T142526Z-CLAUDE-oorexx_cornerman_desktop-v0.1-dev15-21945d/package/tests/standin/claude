@@ -1,0 +1,9 @@
+#!/bin/bash
+# STAND-IN for Claude Code: speaks its stream, thinks nothing. For tests only.
+cat > "${STANDIN_LOG:-/tmp/standin.stdin}"
+say() { echo '{"type":"system","subtype":"init","model":"stand-in"}'; echo '{"type":"assistant","message":{"content":[{"type":"tool_use","name":"Read","input":{"file_path":"'"$PWD"'/report.rex"}}]}}'; sleep 1; printf '{"type":"result","subtype":"success","is_error":false,"total_cost_usd":0.01,"result":"%s"}\n' "$1"; }
+if grep -q 'BADCODE' "${STANDIN_LOG:-/tmp/standin.stdin}"; then
+say 'A stand-in answer with code that would not compile.\n@@CHANGE report.rex\n@@FIND\nsay \"Report for\" month\n@@WITH\nsay (\"Report for\" month\n@@END\n@@CHANGE nowhere.rex\n@@FIND\nx\n@@WITH\ny\n@@END\n@@CHANGE report.rex\n@@FIND\nunfinished'
+else
+say 'This is a **stand-in answer**; no model wrote it.\n\nThe report was only shown on the screen. It is now written to a file as well, and it asks for the month when none is given. A short note says how to run it.\n@@CHANGE report.rex\n@@FIND\nparse arg month\n@@WITH\nparse arg month\nif month == \"\" then do\n  say \"Which month?\"\n  parse pull month\nend\n@@FIND\nsay \"Report for\" month\n@@WITH\nfile = \"reports/\"month\".txt\"\ncall lineout file, \"Report for\" month\ncall lineout file\nsay \"Written to\" file\n@@END\n@@NEW HOWTO.md\n# Monthly report\n\nRun it with a month:\n\n    rexx report.rex March\n@@END'
+fi
