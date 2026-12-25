@@ -1,0 +1,33 @@
+# Cornerman v0.1-dev24: the MCP protocol adapter (one engine, 2026-07-28 and the two earlier revisions).
+# Expectations sealed before any of this code was written.
+# Architecture: Tom Dyer (21 Dec 2026 07:57: a solid, cross-platform MCP interface; 21:03: continue work).
+# Expectations: Claude (Opus 5.5), Cornerman chat, 2026-12-21.
+# PM05, PM06 and PM07 are copied verbatim from the sealed v0.1 list (sha256 39414ec1...ce67, REQ-00013633).
+# MA01-MA11 are new: my readings of the MCP 2026-07-28 pages read today (Streamable HTTP, Versioning,
+# Discovery, Subscriptions, Key Changes) and of 2025-06-18 and 2025-11-25, for Tom to overturn.
+# Kit: ShCornerman~mcpTools and ~mcpToolCall (dev23), ShOAuth~bearer and ~challenge, json.cls, CmJson.
+# The adapter takes an HTTP method, headers and a body and answers a status, headers and a body. The HTTP
+# listener is not in this build; a subscription's stream is an object the listener will pump.
+# PM10 (long tools and jobs) is not in dev24.
+#
+- PM05 2026-07-28 requests: `server/discover` answers; a header and body mismatch gives -32020; an unknown version gives -32022.
+- PM06 2025-06-18 and 2025-11-25 requests reach the same catalogue and give the same structured results as 2026-07-28 requests.
+- PM07 Enabling a plugin for a company, or editing a client's tool profile, emits toolsListChanged to that caller's subscription and to no other tenant's.
+#
+# Transport
+MA01 a well-formed request without a usable bearer answers HTTP 401 with the OAuth door's WWW-Authenticate challenge, for every method in all three versions (server/discover and initialize included); nothing is dispatched
+MA02 GET and DELETE answer 405 with Allow: POST; a body that is not JSON answers 400 with -32700 and a null id; a JSON array answers 400 with -32600; a notification (no id) answers 202 with an empty body
+MA03 Origin: a request with no Origin passes; an Origin that is not the node's own site and not in the configured list answers 403 before anything else is read; the node's own site origin passes
+# 2026-07-28
+MA04 a request whose _meta names a protocol version is served as 2026-07-28: a missing MCP-Protocol-Version or Mcp-Method header answers 400 with -32020; tools/call without Mcp-Name answers -32020; Mcp-Name in the form =?base64?...?= that decodes to the body's name is accepted; _meta without clientCapabilities answers 400 with -32602
+MA05 the -32022 error answers HTTP 400 and its data holds requested (the version asked for) and supported, exactly 2026-07-28, 2025-11-25, 2025-06-18 in that order
+MA06 every 2026-07-28 result holds resultType "complete" and _meta io.modelcontextprotocol/serverInfo with name cornerman and the package version; tools/list also holds ttlMs and cacheScope "private"; server/discover holds supportedVersions (the three, same order), capabilities.tools.listChanged true, ttlMs and cacheScope "public"; results for the two earlier versions hold none of resultType, ttlMs, cacheScope
+# The earlier revisions
+MA07 initialize naming 2025-06-18 or 2025-11-25 answers that same version; naming any other version answers 2025-11-25; no Mcp-Session-Id is issued, and a request that sends one with no bearer is still 401; ping answers an empty result; a request with 2026-07-28 _meta naming initialize or ping answers 404 with -32601
+MA08 an unknown method answers -32601: HTTP 404 for 2026-07-28, HTTP 200 for the earlier versions; subscriptions/listen from an earlier version is such an unknown method, and initialize answers capabilities.tools.listChanged false
+# Calls
+MA09 tools/call arguments: JSON string, number and boolean values reach the tool as text (true and false as "true" and "false"); an array or object value answers a tool error INVALID_ARGUMENT and the tool is not called; absent arguments are an empty set
+# Subscriptions (PM07's detail)
+MA10 subscriptions/listen answers 200 text/event-stream; the stream's first frame is notifications/subscriptions/acknowledged whose subscriptionId is the request's id and whose notifications hold toolsListChanged true only (other requested types are omitted); each frame is "event: message", "data: <one line of JSON>" and a blank line; a switch that leaves the caller's catalogue unchanged emits nothing; when the service closes a subscription its last frame is the listen request's own result with resultType complete
+# Secrets
+MA11 after every request in this battery the bearer tokens' text appears in no response body, no response header, no stream frame and no log line

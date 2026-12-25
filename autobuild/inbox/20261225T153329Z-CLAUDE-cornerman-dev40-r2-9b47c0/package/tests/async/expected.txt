@@ -1,0 +1,25 @@
+# Cornerman v0.1-dev22: outside calls in two halves, and identifiers from the request (REQ-00011259 A and B).
+# Expectations sealed before any code was written.
+# Architecture: Tom Dyer (approved A and B, scratch ID keys only: "continue", 13 Dec 2026 11:22).
+# Expectations: Claude (Opus 5.5), Cornerman chat, 2026-12-13.
+# The ID source uses HMAC-SHA512, which crypto.cls offers and the vault already uses (the proposal said SHA256;
+# crypto.cls has no HMAC-SHA256 class).  Keys in these tests are scratch test values only.
+#
+# Fixture: the opinion battery's stuck session (test2_haiku rounds 0-3), provider xai, recorded transport.
+#
+# Synchronous mode (the default) is unchanged
+AS01 with no mode set, opinion.send sends and records in one step exactly as dev21 (the opinion battery still passes); a sync send and an async dispatch-then-receive of the same recorded response store the same opinion text, tokens, cost and B14 notes
+# Asynchronous mode: send only dispatches
+AS02 with opinionMode ASYNC, opinion.send on a confirmed quote answers DISPATCHED with quoteId, provider, model, url, body and requestSha256 (the SHA-256 of body), and no credential: no header, and the key's text appears nowhere in the answer
+AS03 after dispatch the quote's status is DISPATCHED with dispatchedAt set; no cost, no tokens, no opinion file; the transport was not called
+AS04 a second opinion.send on a dispatched quote answers ALREADY_DISPATCHED: a quote is dispatched at most once
+AS05 an expired quote is refused EXPIRED in ASYNC mode as in sync
+# The provider's answer comes back through receive, not through a tool
+AS06 receive(quoteId, tenant, requestSha, 200, body) with the dispatched SHA records the opinion: status SENT, the same stored text, tokens, cost and B14 notes as AS01's sync send
+AS07 receive refuses: a different requestSha answers MISMATCH; a quote not dispatched answers NOT_DISPATCHED; a second receive answers ALREADY_SENT; none records anything
+AS08 receive with a non-200 status answers PROVIDER_ERROR and the quote becomes FAILED with nothing billed
+AS09 receive is not a tool: SLEEPERHOLD.OPINION.RECEIVE through dispatch, and through ShCornerman, is an unknown operation; a model cannot forge a provider's answer
+# Identifiers from the request
+AS10 by default two quotes get different IDs of the form Q + 16 hex; with an ShRequestIds(key, requestId) source the quote ID is Q + the first 16 hex of HMAC-SHA512(key, requestId|quote|1), the same on replay, different for another request ID or another key
+AS11 a quote table made by an earlier version gains the two new columns on open and keeps its rows
+AS12 all earlier expectations still pass (361); ShServiceBroker and ShCornerman answer module_version 0.1-dev22

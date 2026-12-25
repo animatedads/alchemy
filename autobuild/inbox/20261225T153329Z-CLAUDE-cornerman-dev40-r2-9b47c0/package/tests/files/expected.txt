@@ -1,0 +1,65 @@
+# Cornerman v0.1-dev7: files and storage behind the front doors. Sealed
+# before any of this code was written.
+# Architecture: Tom Dyer (7 Dec 2026 17:08: examine the Wire side for the
+# admin, and files and storage). Expectations: Claude (Opus 5.5),
+# 2026-12-07, worked by hand from the examination of wire_ui_server_v0.17,
+# oorexx_https_server_v0.4.4, oorexx_storage_fabric_v0.1-dev23 and the
+# dev6 code.
+#
+# What the examination found, and these expectations answer:
+#  - Wire carries no bytes: actions are scalar detail, and the dev6
+#    dispatcher projects a result string of at most 1 MiB. A Fronted
+#    delivery larger than that cannot come back through the web door.
+#  - dev6 defect: the web door's FRONTED.PREPARE takes a filesystem path
+#    as a client field, and CornermanFronted copies it with a shell "cp".
+#    A signed-in user could name another file on the node or inject a
+#    shell command. Not exposed: no listener is built. Fixed here first.
+#  - an uploaded sheet sits in the tenant folder in clear until the job
+#    is swept; the mapping is encrypted, the sheet is not.
+#  - oorexx_https_server_v0.4.4 takes binary-exact bodies on exact routes,
+#    bounded by maxBodyBytes (1 MiB by default), whole in memory; no
+#    multipart, no chunked encoding.
+#  - Storage Fabric (dev23, candidate) is built for large media across
+#    providers (Google Drive, Git) with replica repair. It has a region
+#    label but no residency placement, no encryption at rest, and keeps
+#    the last safe replica, which conflicts with the UKEU zone and with
+#    the dev3 purge. Not used for tenant files.
+#
+# Readings taken by Claude, for Tom to overturn:
+#  - files move only by one-use transfer tickets: minted by a user-channel
+#    action through the web door, redeemed at an HTTPS route that takes or
+#    serves raw bytes; Wire and MCP answers never carry file bytes.
+#  - limits: 16 MiB per upload, 256 MiB of Fronted files per tenant,
+#    tickets valid 10 minutes; all three are config keys.
+#  - uploads and deliveries are encrypted at rest like the mapping and live
+#    and die with it.
+#  - the routes are built as request-to-response objects and tested in
+#    process; the live HTTPS listener stays a separate gate.
+#
+# No path from the caller
+FS01 no front-door action takes a filesystem path, file name or URL as a location; FRONTED.PREPARE names the job only; a quote, a slash, ".." or a shell metacharacter sent in any field of any action reaches no shell and no file outside the tenant's folder
+FS02 no business method builds a shell command from a value that came from a caller; files are copied, moved and deleted by ooRexx streams and SysFile functions
+#
+# Upload
+FS03 an upload ticket is minted by the user-channel action FRONTED.UPLOADTICKET through the web door, for the signed-in account, that job and direction IN, valid 10 minutes, with the byte ceiling it allows; it is redeemed at most once
+FS04 the upload route (POST /fronted/upload/<ticket>) takes the raw body only and writes it under a name the server chooses in the tenant's folder; the client's file name is kept as a display label of at most 120 printable characters and never used to find or name a file
+FS05 the format is read from the bytes, not the name: .xlsx and .ods must be zip packages carrying their own content markers, .csv must be UTF-8 text without NUL; a binary .xls is refused UNSUPPORTED_FORMAT as in F05; a mismatch keeps nothing
+FS06 an upload over 16 MiB is refused TOO_LARGE before anything is stored (413 at the route); an upload that would take the tenant over 256 MiB of Fronted files is refused QUOTA; both are config keys
+#
+# Download
+FS07 a download ticket is minted by FRONTED.DOWNLOADTICKET, a sensitive action under the dev6 rules (CS09), for that account, job and direction OUT, valid 10 minutes; the route (GET /fronted/download/<ticket>) serves the delivery whole, so a delivery over 1 MiB is served; no Wire or MCP answer carries its bytes
+FS08 a ticket for another account, another job or the other direction, an expired ticket and a ticket used once already are all refused, and the route answers 404 without saying which
+#
+# At rest and lifetime
+FS09 an uploaded sheet and its delivery are encrypted at rest under keys derived from the vault master key (ChaCha20, HMAC-SHA-512), as the mapping is; no file in the state root holds a cell of the sheet in clear
+FS10 an upload and its delivery are deleted when the job's mapping is (JOB: at download, or 7 days after upload if the job never completes; N days: at expiry); their rows go with VACUUM and WAL truncation
+FS11 Cornerman's files stay in its own state root, on the node of their zone; they are snapshotted, restored, moved and purged with the tenant under the dev3 rules, retained snapshots included; Storage Fabric is not used for tenant files
+FS12 a tenant id read from an imported tenant's manifest must be a safe id (letters, digits, - and _, at most 64), else the import is refused BAD_MANIFEST and no path is built from it
+#
+# Accounting
+FS13 health reports Fronted files and bytes for the node; the operator's doors report gives them per tenant id; never a file name or label
+FS14 every transfer event (mint, redeem, refuse) leaves one log line: direction, tenant, job, bytes and code; never a ticket, a file name, a label or a cell value
+#
+# The rest
+FS15 the routes are request-to-response objects tested in process; no live listener is claimed
+FS16 all 161 earlier sealed expectations still pass, F01 to F21 with the sheet arriving and the delivery leaving through tickets

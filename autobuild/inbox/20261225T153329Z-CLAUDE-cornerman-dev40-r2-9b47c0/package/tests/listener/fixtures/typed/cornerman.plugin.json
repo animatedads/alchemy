@@ -1,0 +1,52 @@
+{
+ "schema": "cornerman.plugin/1",
+ "id": "typed",
+ "version": "0.1",
+ "title": "Test plugin typed",
+ "summary": "dev25 test fixture typed",
+ "credits": {
+  "architect": "Tom Dyer",
+  "coder": "Claude (Opus 5.6)",
+  "lane": "sleeper-hold"
+ },
+ "package": {
+  "files": [
+   {
+    "path": "TypedSurface.cls",
+    "sha256": "029dfaa83985752c696e62776a2da71781e7185786552f8dc16a259a9394d504"
+   }
+  ],
+  "main": "TypedSurface.cls"
+ },
+ "surface": "TypedSurface",
+ "placement": "CORE_MI",
+ "requires": {
+  "core": ">=0.1-dev23"
+ },
+ "scopes": {
+  "typed.read": "READONLY"
+ },
+ "tools": [
+  {
+   "name": "typed.give",
+   "title": "Give",
+   "description": "Answer one shape.",
+   "inputSchema": {
+    "type": "object",
+    "properties": {
+     "what": {
+      "type": "string"
+     }
+    },
+    "required": [
+     "what"
+    ],
+    "additionalProperties": false
+   },
+   "method": "GIVE",
+   "scope": "typed.read",
+   "effect": "READ",
+   "idempotent": true
+  }
+ ]
+}

@@ -1,0 +1,25 @@
+Cornerman v0.1-dev36: a decision may ask an LLM on the customer's own key. Architecture and decision: Tom Dyer (23 Dec 2026 13:13, REQ-00014265). Expectations: Claude (Opus 5.6), before the code.
+
+THE SHAPE. A tool or a PROGRAM door has the manifest field "asks": "LLM". Its method calls context~ask(d) with d: question (a name), prompt, and if wanted provider, model, maxOutputTokens. The answer is a directory with state: ANSWERED (text, by), NONE (why), or WAIT. On WAIT the core sends the question, throws away whatever the method answers, waits outside the service's activity, and calls the method again with the same request; then ask gives the answer. The method needs no code for WAIT beyond going on to its end.
+
+QA01 "asks" takes only "LLM". Together with "allowance": "OUTSIDE" the plugin is refused. The log names each tool and door that asks, once at the start. A tool without the field gets NONE NOT_DECLARED, and nothing is sent.
+QA02 Until the person sets a cap for that plugin on /questions, ask gives NONE CAP_NOT_SET and nothing is sent. A cap of 0 turns it off again.
+QA03 The caps count US dollars at our price table: one for a question, one for a day, for each plugin. A question over either gives NONE CAP. The caps for the provider on /keys stay above them, and questions and second opinions count together there. Without a key: NONE NO_KEY.
+QA04 The cap is checked with the estimate before anything is sent. Afterwards the real cost counts. A question that was sent and got no usable reply counts at its estimate; one that never left counts nothing.
+QA05 In LIVE mode a door call with one question answers once, with the decision made from the answer. The provider gets exactly one request, with the customer's key. The program sees one answer and no sign of the wait.
+QA06 Two questions in one pass go out together. A question that depends on an earlier answer goes out in the next pass. At most 8 questions and 4 passes for one request; after that NONE TOO_MANY.
+QA07 What a method does in a pass that is thrown away leaves no trace: no charge, no journal line, and no write to a store after the first WAIT of that pass.
+QA08 When the provider does not answer within asktimeout seconds (config, 5 to 120, default 60), ask gives NONE TIMEOUT and the method finishes. The call to the provider goes on, and its cost is recorded.
+QA09 The same request again (same Idempotency-Key, body and day) within 15 minutes gets the answer that is there, or waits for the one under way: nothing is sent twice.
+QA10 While a call waits, other people's requests are answered. At most a quarter of the workers wait for questions; one more gets NONE BUSY and goes on without its answer.
+QA11 A provider that refuses, breaks off, cuts the reply short or declines gives NONE with PROVIDER_ERROR, UNCERTAIN, CUT_SHORT or REFUSED. The provider's own error text does not reach the plugin or the log.
+QA12 A provider that the zone book does not place, or places where the customer's company does not allow its data, gives NONE ZONE. Nothing is sent.
+QA13 A read-only account gets NONE READ_ONLY. A node with outside=OFF gives NONE OFF.
+QA14 Our side is the fact QUESTION.SENT, 1 for each question that was answered. It is held before the question leaves, settled with the answer and released otherwise. With nothing left: NONE ALLOWANCE. Without wlu.book nothing is counted.
+QA15 /questions shows, for each plugin that asks, its caps, what today's questions cost, and the last 20 questions with time, name, provider, status and cost. It never shows a prompt or a reply. Only the person's own form sets a cap; over MCP questions.cap answers NEEDS_WEB.
+QA16 Neither the prompt nor the reply is written to a file, a database or a log. The database keeps digests, names, tokens and costs.
+QA17 The same tool over MCP waits and answers in the same way, in the present and the earlier protocol revision.
+QA18 A question whose service stopped before the answer came counts at its estimate and shows as uncertain. Its held WLU is released. It is not sent again by itself.
+QA19 A bad question (no name, no prompt, a prompt over 65536 bytes or not UTF-8, an unknown field, a model without a price) gives NONE BAD_QUESTION with the reason, and nothing is sent.
+QA20 Second opinions work as before: their request, record, page and caps are unchanged when no question was asked.
+PV15 ShCornerman, CmPluginManifest, CmHttpDoor and CmAskDesk answer 0.1-dev36, and all 590 earlier expectations pass.
