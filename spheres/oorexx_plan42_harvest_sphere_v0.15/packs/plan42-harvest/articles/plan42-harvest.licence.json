@@ -1,0 +1,26 @@
+{
+ "id": "plan42-harvest.licence",
+ "kind": "article",
+ "sphere": "plan42-harvest",
+ "section": "design",
+ "version": "0.1",
+ "title": "Licence identification and the gate",
+ "authority": "architecture Tom Dyer; code and text Claude (Opus 5.5), plan42-harvest chat. Identification, not legal advice: the policy table is Tom's decision (open item P1)",
+ "summary": "P42hLicence identifies licences by fixed phrases taken from each licence's own text (an SPDX-License-Identifier line wins). Whitespace, case and comment leaders (* and #) are folded so wrapping or a licence held in a C comment cannot hide a phrase. GPL-family rules require the exact version line (for example 'Version 3, 29 June 2007'), and LGPL-3.0 requires its own preamble sentence, because GPL-3.0's last paragraph names the Lesser GPL and CPython's licence history table names the GPL; both false readings were caught in the first verification run and are now fixtures in tests/test_p42h.rex. A weaker reading is dropped beside a stronger one (BSD-2 beside BSD-3, ISC beside curl, GPL beside LGPL or AGPL). The gate answers STRUCTURAL (harvest by AST), BEHAVIOUR (tests and documentation only), DENY or UNKNOWN. A dual licence listed in the entry's expect field passes when one alternative is allowed. Per file: the first 60 lines are read; a file naming a licence outside structural_allow is skipped even in an allowed repository; a silent header inherits the repository gate; vendor, third_party, extern, external, deps and site-packages trees are skipped.",
+ "decided": [
+  "Permissive for structural harvest; copyleft through the behaviour route only (criterion C1)"
+ ],
+ "proposed": [
+  "structural_allow: MIT, BSD-2-Clause, BSD-3-Clause, Apache-2.0, ISC, Zlib, BSL-1.0, PSF-2.0, Unlicense, 0BSD, curl, blessing, CC0-1.0, Apache-2.0 WITH LLVM-exception; behaviour_only: GPL, LGPL, AGPL, MPL-2.0, EPL-2.0, CPL-1.0; deny: SSPL-1.0, BUSL-1.1, RSALv2, Elastic-2.0",
+  "Apache-2.0 lift records carry a reference to the upstream NOTICE"
+ ],
+ "invariants": [
+  "A phrase either appears or it does not; the matched phrase is kept as evidence with the licence file's SHA-256",
+  "UNKNOWN is never harvested"
+ ],
+ "provenance": [
+  {"artifact": "packages/oorexx_crypto_v0.8.6/README.md", "sha256": "98ea7b4247e1c5b998889205fdb4db3f9888643e2a8efbd303813bf71668a63d"}
+ ],
+ "related": ["plan42-harvest.targets", "plan42-harvest.open"],
+ "selectors": []
+}
