@@ -1,0 +1,22 @@
+{
+ "authority": "project-artifact",
+ "id": "rexxmas-cpp.limits",
+ "kind": "article",
+ "section": "interfaces",
+ "sphere": "rexxmas-cpp",
+ "title": "What is refused although it is right C++",
+ "version": "0.1",
+ "summary": "These are refused by name in v34.0. The first is the most useful next step: a partial specialisation of a class template. v33.0 passed over it and used the general template, which was a wrong answer; v34.0 refuses it. Then std::chrono durations, and from_chars, to_chars and strtok.",
+ "invariants": [
+  "Templates: partial specialisation of a class template, packs of values, template parameters that are templates, requires-expressions, user-defined literals.",
+  "Classes: virtual base classes, unions and structs without a name inside a class, the same base twice, members of the same name in two bases.",
+  "Library: std::chrono durations and 250ms, from_chars and to_chars, strtok, multimap and multiset, unordered_map with keys of a class, throw_with_nested, long double.",
+  "Memory: raw storage with alignas, an object in bytes made with malloc whose type changes, references and pointers to arrays.",
+  "Plain strcpy, gets, scanf, system and popen are refused on purpose. std::strcpy is checked against the size of the array.",
+  "The order in which an unordered container is walked is not that of libstdc++."
+ ],
+ "provenance": [
+  {"artifact": "packages/oorexx_rexxmas_cpp_v34.0/README.md", "sha256": "b750608a010d538ff3bfa54a616f7f459f93c42c9288f123e6aa3d946b59b83e"}
+ ],
+ "related": ["rexxmas-cpp.expect", "rexxmas-cpp.tests"]
+}

@@ -1,0 +1,23 @@
+{
+ "authority": "project-artifact",
+ "id": "rexxmas-cpp.inside",
+ "kind": "article",
+ "section": "rules",
+ "sphere": "rexxmas-cpp",
+ "title": "How it is built, one rule for each thing",
+ "version": "0.1",
+ "summary": "CppLexer makes tokens, CppParser a tree of directories, CppEngine walks the tree. Values are CppValue cells: a type as text, a value, and flags. Since v33.0 each question is answered in one method, because v32.0 answered the same question in many places and was wrong in some of them. Change the one method, not the caller.",
+ "invariants": [
+  "How a value becomes an object: place, store, fresh, returned. Constructor or copy: construct, copyConstructor, memberwise.",
+  "Order and equality: same, order, before. What a name means: placeOf. A braced list into a type: elementFrom. A type with its template arguments: boundType.",
+  "Which overload: fitness. A const argument or one without a name does not go to T&: bindsTo, which uses constOf and the category of the value.",
+  "Bytes: leavesAt lists the plain values in a stretch of memory, bytesOf and fromBytes turn them into bytes and back, memoryWork does memset, memcpy and memmove.",
+  "Library algorithms take ranges as .iterator cells, a holder and a key. overRange turns std::ranges calls into them; walked does it for iterators of the program's own.",
+  "The Bench joins the source text to its own and drops ::requires and ::options. So every method sets numeric digits 40 itself. v33.0 left it to ::options and gave a wrong unsigned wrap there.",
+  "ooRexx traps met here: & and | do not stop early, so nest the ifs or use commas; \\pos(x) = 1 negates pos(x) before it compares; = pads and compares numbers, == does not; to is a keyword inside DO."
+ ],
+ "provenance": [
+  {"artifact": "packages/oorexx_rexxmas_cpp_v34.0/src/CppInterpreter.cls", "sha256": "ba5b802963271931d75cdf822ab5daa1da39c29da9dd060a2ce17033386a0fdc"}
+ ],
+ "related": ["rexxmas-cpp.tests", "rexxmas-cpp.language", "rexxmas-cpp.tools"]
+}
