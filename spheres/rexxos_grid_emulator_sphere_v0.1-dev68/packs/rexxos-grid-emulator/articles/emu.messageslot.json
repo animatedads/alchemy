@@ -1,0 +1,63 @@
+{
+ "kind": "article",
+ "id": "emu.messageslot",
+ "sphere": "rexxos-grid-emulator",
+ "version": "0.1-dev68",
+ "title": "dev68: a running µMI and its MI talk through the memory slot of mailbox ABI 2",
+ "section": "model",
+ "summary": "The service pages, reserved in both banks since the ABI 2 proposal, are in use. UP: header at 0x3000, data at 0x4000, written by the guest. DOWN: the same for the answer, written by the MI. 4096 bytes a message; the sequence number is written last on each side. In the job: .umiservice~call(op, data). In the MI: a handler object with umiOps (the names it offers) and umiService(op, data), given as the last argument of run. A closed library of 9 KB, umimessage, is injected into the guest for such a run only; the published ooRexx guest is unchanged. Requests to 1 MiB, answers to 8 MiB. Measured without KVM: 300 messages at 2 ms each, start of the guest included.",
+ "authority": "architecture Tom Dyer; coding and writing Claude (Opus 5.6), grid chat; native ooRexx guest and ROM2 rules ChatGPT; µMI BIOS and QEMU cut Muse",
+ "invariants": [
+  "An operation the MI does not offer ends the run",
+  "The time the MI takes for an answer is not counted against the job",
+  "An error of the MI is a Rexx error in the job, which may go on",
+  "A header is read once and judged as hostile: sequence, generation, invocation, length, reserved bytes",
+  "A run without a handler has no message slot",
+  "Since dev68 a parent ends its child also in the first milliseconds, never its own process group, and a child holds none of its parent's open files"
+ ],
+ "procedure": [
+  "r=h~run(sha, entry, job, step, attempt, args, ms, \"\", handler)",
+  "in the job: answer=.umiservice~call(\"OP\", data)"
+ ],
+ "provenance": [
+  {
+   "artifact": "packages/rexxos_micro_mi_v0.1-dev38/docs/mailbox.abi2-proposal.md",
+   "sha256": "b4fe1cfb14b1ecbf908a109ede78b06a30f5f390669c7c08752dca10256fef23",
+   "claim": "the layout"
+  },
+  {
+   "artifact": "packages/rexxos_grid_emulator_v0.1-dev68/umimessage/umimessage.cpp",
+   "sha256": "e23e5cd12b109e6b3f0498b7f88aa936a30243753e397aa04b2c90d127d7edb1",
+   "claim": "the side of the guest"
+  },
+  {
+   "artifact": "packages/rexxos_grid_emulator_v0.1-dev68/src/UmiNativeHost.cls",
+   "sha256": "bfe99518b0d30e0547b50d6c39e9d273c95212d6bd815bc33689909e0a715e2a",
+   "claim": "the side of the MI"
+  },
+  {
+   "artifact": "packages/rexxos_grid_emulator_v0.1-dev68/tests/unit_umi_bank.rex",
+   "sha256": "ec436a69d1bfa4a442071c01cd983a92c1c33162406c91b316ac1bec8a125b57",
+   "claim": "real and hostile messages"
+  },
+  {
+   "artifact": "packages/rexxos_grid_emulator_v0.1-dev68/tests/FULL_RUN.txt",
+   "sha256": "9d36cad3b1ba5f6a0151ee9ee6196f124b8d33f9bfdca9569ca11e3e0cdb57ea",
+   "claim": "the full suite"
+  },
+  {
+   "artifact": "packages/rexxos_grid_emulator_v0.1-dev68/README.md",
+   "sha256": "59295f274caf1254b24a2bda2b35bc9b705ebc4ab36867028999c1bbcb560e98",
+   "claim": "what is new"
+  }
+ ],
+ "related": [
+  "emu.starter",
+  "emu.umiprofile",
+  "emu.bank"
+ ],
+ "qualification_boundaries": {
+  "status": "dev68 Autobuild PASS 20261224T232413Z-bbc6d041349d-3e067e54; rexxos_umi_starter v0.1-dev1 Autobuild PASS 20261224T235614Z-9e4f45101da7-9ad9a74e",
+  "field": "QEMU without KVM, on the published guest; not on a node"
+ }
+}
