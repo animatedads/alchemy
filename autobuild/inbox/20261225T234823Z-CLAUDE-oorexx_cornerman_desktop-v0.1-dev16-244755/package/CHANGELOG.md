@@ -1,0 +1,97 @@
+# Changelog
+
+## 0.1-dev1 (2026-12-24, Claude (Opus 5.6); architecture Tom Dyer)
+
+First draft: Work, Lessons, Tools; read-only agents; the check before sending; conversations kept on the computer.
+
+## 0.1-dev2 (2026-12-24, Claude (Opus 5.6); architecture Tom Dyer)
+
+An agent may suggest changes to files; the person applies, leaves or undoes them (DeskChanges, CH01-CH12, REQ-00014539).
+A new answer is shown from its beginning. The stand-in agent used in tests is in tests/standin.
+
+## 0.1-dev3 (2026-12-24, Claude (Opus 5.6); architecture Tom Dyer)
+
+The side panel said that an agent cannot run commands. Codex, read-only, may run commands that only read. Wording only.
+
+## 0.1-dev4 (2026-12-24, Claude (Opus 5.6); architecture Tom Dyer)
+
+Decisions (DC01-DC12, REQ-00014627): sign-in to the person's Cornerman through Teach dev16; list, try, holes, code as a task.
+A running log. A fault while drawing is said and logged; before, the page only stood still. The window fits a small screen:
+before, it opened larger than 1280 x 800.
+
+## 0.1-dev5 (2026-12-24, Claude (Opus 5.6); architecture Tom Dyer)
+
+Open questions can be answered in Decisions (AN01-AN09, REQ-00014791). Buttons in a card go on to a second row when they do not fit.
+
+## 0.1-dev6 (2026-12-24, Claude (Opus 5.6); architecture Tom Dyer)
+
+FAULT MENDED, there since dev1: Claude Code and Codex were started with the person's own MCP servers. A tool there that the
+person had once allowed could write, so "read-only" was not true. The decision at fault: only the agent's own tools were
+limited, and no real agent program was run. Now no server but ours is loaded, and the real programs are part of the tests.
+New (AU01-AU12, REQ-00014829): the agent may use the person's lessons and, when switched on, their decisions (Teach dev18).
+"Never go here" is a lock for reading with Claude Code and Codex. No agent starts in such a folder.
+
+## 0.1-dev7 (2026-12-24, Claude (Opus 5.6); architecture Tom Dyer)
+
+Reasoning checks with Sleeper Hold, and a second opinion that the person confirms on Cornerman's page (SH01-SH12, REQ-00014887).
+FAULT MENDED, there since dev6: Codex sent its first turn before our tools were ready, so an answer in one turn never saw the
+lessons or decisions. Codex now waits for them. The decision at fault: the test asked for the tools from the second turn on.
+FAULT MENDED, there since dev6: with Cornerman out of reach an agent lost its decisions and nobody was told. Now it is said.
+
+## 0.1-dev8 (2026-12-24, Claude (Opus 5.6); architecture Tom Dyer)
+
+First run with a real model, on Tom's computer. FAULT MENDED, there since dev7: the agent was told that Sleeper Hold checks its
+reasoning, through a tool server named "reasoning". Anthropic's safeguards took that for a request for the model's own thinking
+and stopped all three hard questions (reasoning_extraction). The hold needs the answer and what it rests on, and now only that
+is asked for. The switch is called "Sleeper Hold". A stop by a maker's safeguards is said in words and not shown as an answer.
+A second opinion keeps its lines apart, seen with the first real one.
+
+## 0.1-dev9 (2026-12-24, Claude (Opus 5.6); architecture Tom Dyer)
+
+The person chooses the model for Claude Code (Tom: "knock that down to haiku"); before, the app took its maker's default, unsaid.
+FAULT MENDED, there since dev7: Haiku told the person to open an address, confirm, and "tell me, and I will send it". It cannot send.
+It had followed the reply of opinion.prepare, which says so for other clients. The agent is now told that the app does this.
+
+## 0.1-dev10 (2026-12-24, Claude (Opus 5.6); architecture Tom Dyer)
+
+The month's allowance beside Decisions and Work, from Cornerman's own tool (core dev37), with links to its pages Usage and
+Connected programs (AW01-AW09, REQ-00015031). The code of a decision comes with its client file: the agent says where it goes and
+the app puts in Cornerman's own text, byte for byte. The words for a used-up allowance are plain now.
+FAULT MENDED: the Decisions page said that it was ready an instant before it held the answer.
+
+## 0.1-dev11 (2026-12-24, Claude (Opus 5.6); architecture Tom Dyer)
+
+Sign out runs beside the window and says what happened at Cornerman: ended there too, or not and where the person ends it, with a link
+(SO03, SO04, SO06, REQ-00015111). It needs Teach dev19 and core dev37; with an older Teach it says that Cornerman was not told.
+MENDED in the tests: tests/live/person.sh of dev10 could not say Allow, and live_decisions.rex had not followed the app. That suite had
+not been run for dev10.
+
+## 0.1-dev12 (2026-12-24, Claude (Opus 5.6); architecture Tom Dyer)
+
+FAULT MENDED, there since dev1: Claude Code runs a message that its maker's safeguards flag again, on another model unless told not to. In the
+first real run 0.17 of 0.64 USD went to Opus 5 and the app named Opus 5.5 only; Tom's cost page showed it. Now a chosen model stays
+(switchModelsOnFlag false, for this run only), a change under "its own default" is a step, and the cost is given for each model (MC01-MC08, REQ-00015191).
+
+## 0.1-dev13 (2026-12-24, Claude (Opus 5.6); architecture Tom Dyer)
+
+A change of model stands beside the answer. In dev12 it was only a step, and the steps are folded away when the answer comes. Seen in the window.
+
+## 0.1-dev14 (2026-12-24, Claude (Opus 5.6); architecture Tom Dyer)
+
+Answers that must stay, on the page of a decision: keep one after a try, see which the rules no longer give, take one away (rules plugin dev12;
+KA01-KA08, REQ-00015327). A second opinion: the card shows the question that will be asked, and a provider outside the zone book is said when it is
+prepared (core dev38, KA09). MENDED: for an instant after a sign-out the page had the end and not yet what became of the access at Cornerman.
+
+## 0.1-dev15 (2026-12-25, Claude (Opus 5.6); architecture Tom Dyer)
+
+Thought branches (BW01-BW11, REQ-00015413): the page Branches and a switch in Work. Beside an answer stands which book the
+agent used. With core dev39 the agent prepares a second opinion with confirmBy client, so the core's reply no longer tells it
+to give an address and to send: the prompt need not argue with it. An older core works as before.
+The switch test knew only Claude Code 2.1.346. Version 2.1.358 starts on its own newer Opus whatever its settings file says,
+so the refusing stand-in was never asked. The test refuses on both now; the app needed no change.
+
+## 0.1-dev16 (2026-12-25, Claude (Opus 5.6); architecture Tom Dyer)
+
+The web browser of Cornerman as a switch in Work, and what waits for the person's yes or no (WB01-WB10, REQ-00015483).
+On the right, "Never go here" stands above the switches now: with all of them on, their explanations had pushed it out of
+the window (since dev15 at the latest). The explanations are shorter.
