@@ -1,0 +1,57 @@
+{
+ "id": "ob.speed",
+ "kind": "article",
+ "sphere": "oorexx-browser",
+ "section": "design",
+ "version": "0.13",
+ "title": "Where the time of a page with scripts goes",
+ "authority": "architecture and decisions Tom Dyer; JavaScript engine and first browser Muse (Meta Muse); separation, safeguards, MCP and plugin coded by Claude (Opus 5.6); written by Claude (Opus 5.6), lane cornerman-browser, 24 Dec 2026",
+ "summary": "Measured 25 Dec 2026 by sampling the interpreter: on GOV.UK and react.dev more than half of the time went into making ooRexx objects and clearing them away, and that work grows with all that is alive. So what counts is how few objects are made and how few stay. dev16: a finished page is let go (before, the engine's fetcher held every page with scripts, about 120 MB for each load of GOV.UK); objects share empty tables and plain descriptors, as a table takes about 1 KB even when empty; a program has one node for each name and constant; tokens are arrays; scopes are made only where a name or a function needs one; two ordinary numbers are added and compared directly. Seconds, dev15 and dev16, all scripts on: GOV.UK 8.7 and 6.5, a long Wikipedia article 16.6 and 11.0, python.org 4.4 and 3.7. The sixth load of GOV.UK in one process: 12.1 at 1015 MB, now 6.5 at 404 MB.",
+ "invariants": [
+  "react.dev still uses up its 10 seconds.",
+  "On the Wikipedia article one styling of the whole page takes about 4 seconds when a script asks for a size or a style. That is the next thing to look at.",
+  "Free room in the heap helps any ooRexx program that keeps much and makes many small objects: small loops ran three times as fast with 200 MB made and given back first. The browser does this once (Rexxmas~heapRoom).",
+  "Whoever disposes of an engine must drop its own references as well."
+ ],
+ "provenance": [
+  {
+   "artifact": "packages/oorexx_browser_v0.1-dev16/oorexx_js_engine_v0.9-dev10/src/JSInterpreter.cls",
+   "sha256": "30d20981a0aae29d5b0318a637f6eb17e366504b009966773d443af7c82aa929"
+  },
+  {
+   "artifact": "packages/oorexx_browser_v0.1-dev16/oorexx_js_engine_v0.9-dev10/src/JSObject.cls",
+   "sha256": "522442a425ea42d7e9aaa1c5ce50213a586d55d533d859d3983bcb2a69c5bea6"
+  },
+  {
+   "artifact": "packages/oorexx_browser_v0.1-dev16/oorexx_js_engine_v0.9-dev10/src/JSLexer.cls",
+   "sha256": "e6f4284fd62c28d05c2df4c488a41178d3978906eee356b47f0583ec679ac585"
+  },
+  {
+   "artifact": "packages/oorexx_browser_v0.1-dev16/oorexx_js_engine_v0.9-dev10/tests/test_scopes.rex",
+   "sha256": "c7fd79e86883681ed74e1a728e025832b45024578a154fbec7d4c0cc5bd54531"
+  },
+  {
+   "artifact": "packages/oorexx_browser_v0.1-dev16/CHANGES.md",
+   "sha256": "9f664eb289d8e015ea83a9ccc12896550794bc35b3898b74a59c78c6f4057ebe"
+  }
+ ],
+ "related": [
+  "ob.start",
+  "ob.packages",
+  "ob.api",
+  "ob.safeguards",
+  "ob.engine",
+  "ob.profiles",
+  "ob.prepared",
+  "ob.kept",
+  "ob.name",
+  "ob.libraries",
+  "ob.threads",
+  "ob.cornerman",
+  "ob.ownmi",
+  "ob.umi",
+  "ob.large",
+  "ob.panel",
+  "ob.tests"
+ ]
+}
