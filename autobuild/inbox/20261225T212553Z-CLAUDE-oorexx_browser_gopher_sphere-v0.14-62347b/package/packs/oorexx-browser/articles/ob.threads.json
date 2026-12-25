@@ -1,0 +1,43 @@
+{
+ "id": "ob.threads",
+ "kind": "article",
+ "sphere": "oorexx-browser",
+ "section": "design",
+ "version": "0.14",
+ "title": "Threads for waiting, processes for work",
+ "authority": "architecture and decisions Tom Dyer; JavaScript engine and first browser Muse (Meta Muse); separation, safeguards, MCP and plugin coded by Claude (Opus 5.6); written by Claude (Opus 5.6), lane cornerman-browser, 25 Dec 2026",
+ "summary": "Tom Dyer: the transport uses several threads. fetchAll runs up to six requests at the same time (at most 16) and answers in order. The browser fetches a page's style sheets and scripts together and uses them in the page's order. What the threads share is behind guarded methods; no guarded method waits for the network. Measured on ooRexx 5.3.0 r14252 with 2 processors: two activities overlap fully while they wait; two activities computing in Rexx were slower than one after the other (0.6 to 0.8 times); two processes used both processors.",
+ "invariants": [
+  "All of the browser's page methods are unguarded: a guarded one called from a module's thread stopped the browser for ever.",
+  "Measured on one build and one computer. Measure again before you rely on it elsewhere."
+ ],
+ "provenance": [
+  {
+   "artifact": "packages/oorexx_browser_v0.1-dev17/oorexx_web_transport_v0.1-dev5/src/WebTransport.cls",
+   "sha256": "49a4386588408a2e6f295c513340149724a66ea8c2e768eb866598379679cf1a"
+  },
+  {
+   "artifact": "packages/oorexx_browser_v0.1-dev17/oorexx_web_browser_v0.1-dev12/src/Browser.cls",
+   "sha256": "403a3f062f33bd219cde6093d541d90cd239cb29b2f4db0a5cdbbd7a0bf20282"
+  }
+ ],
+ "related": [
+  "ob.start",
+  "ob.packages",
+  "ob.api",
+  "ob.safeguards",
+  "ob.engine",
+  "ob.profiles",
+  "ob.prepared",
+  "ob.kept",
+  "ob.speed",
+  "ob.name",
+  "ob.libraries",
+  "ob.cornerman",
+  "ob.ownmi",
+  "ob.umi",
+  "ob.large",
+  "ob.panel",
+  "ob.tests"
+ ]
+}
