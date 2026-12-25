@@ -1,0 +1,234 @@
+# Published instruction set: Zilog Z80, documented instructions
+# Notation follows the Z80 CPU User Manual (UM0080).
+#   operands | bytes, T states      hex pairs are fixed; 01rrrsss is a byte with fields
+#       rrr sss register B C D E H L - A     dd BC DE HL SP     qq BC DE HL AF     pp BC DE I SP
+#       ccc condition NZ Z NC C PO PE P M    bbb bit number    ttt restart address / 8
+#       I is IX or IY: the prefix DD or FD   n byte  nn word, low byte first  d displacement  e relative
+#       12/7 is taken / not taken, or repeated / finished
+chip: z80
+title: Zilog Z80, documented instructions
+source: Z80 CPU User Manual, UM0080, Zilog
+byteorder: little
+flags: SF ZF HF PV NF CF
+= LD | Load | cccccc
+r, s | 01rrrsss 4
+r, n | 00rrr110 n 7
+r, (HL) | 01rrr110 7
+r, (I+d) | I 01rrr110 d 19
+(HL), s | 01110sss 7
+(I+d), s | I 01110sss d 19
+(HL), n | 36 n 10
+(I+d), n | I 36 d n 19
+A, (BC) | 0A 7
+A, (DE) | 1A 7
+A, (nn) | 3A nn 13
+(BC), A | 02 7
+(DE), A | 12 7
+(nn), A | 32 nn 13
+A, I | ED 57 9
+A, R | ED 5F 9
+I, A | ED 47 9
+R, A | ED 4F 9
+dd, nn | 00dd0001 nn 10
+IX, nn | I 21 nn 14
+HL, (nn) | 2A nn 16
+dd, (nn) | ED 01dd1011 nn 20
+IX, (nn) | I 2A nn 20
+(nn), HL | 22 nn 16
+(nn), dd | ED 01dd0011 nn 20
+(nn), IX | I 22 nn 20
+SP, HL | F9 6
+SP, IX | I F9 10
+= PUSH | Push 16 bits | ------
+qq | 11qq0101 11
+IX | I E5 15
+= POP | Pop 16 bits | cccccc
+qq | 11qq0001 10
+IX | I E1 14
+= EX | Exchange | cccccc
+DE, HL | EB 4
+AF, AF' | 08 4
+(SP), HL | E3 19
+(SP), IX | I E3 23
+= EXX | Exchange BC DE HL with the second set | ------
+ | D9 4
+= LDI | Copy (HL) to (DE), up | --0m0-
+ | ED A0 16
+= LDIR | Repeat LDI until BC is 0 | --000-
+ | ED B0 21/16
+= LDD | Copy (HL) to (DE), down | --0m0-
+ | ED A8 16
+= LDDR | Repeat LDD until BC is 0 | --000-
+ | ED B8 21/16
+= CPI | Compare A with (HL), up | mmmm1-
+ | ED A1 16
+= CPIR | Repeat CPI until equal or BC is 0 | mmmm1-
+ | ED B1 21/16
+= CPD | Compare A with (HL), down | mmmm1-
+ | ED A9 16
+= CPDR | Repeat CPD until equal or BC is 0 | mmmm1-
+ | ED B9 21/16
+= ADD | Add | ccmc0m
+A, s | 10000sss 4
+A, (HL) | 10000110 7
+A, (I+d) | I 10000110 d 19
+A, n | 11000110 n 7
+HL, dd | 00dd1001 11
+IX, pp | I 00pp1001 15
+= ADC | Add with carry | mmmm0m
+A, s | 10001sss 4
+A, (HL) | 10001110 7
+A, (I+d) | I 10001110 d 19
+A, n | 11001110 n 7
+HL, dd | ED 01dd1010 15
+= SUB | Subtract | mmmm1m
+s | 10010sss 4
+(HL) | 10010110 7
+(I+d) | I 10010110 d 19
+n | 11010110 n 7
+= SBC | Subtract with carry | mmmm1m
+A, s | 10011sss 4
+A, (HL) | 10011110 7
+A, (I+d) | I 10011110 d 19
+A, n | 11011110 n 7
+HL, dd | ED 01dd0010 15
+= AND | And | mm1m00
+s | 10100sss 4
+(HL) | 10100110 7
+(I+d) | I 10100110 d 19
+n | 11100110 n 7
+= XOR | Exclusive or | mm0m00
+s | 10101sss 4
+(HL) | 10101110 7
+(I+d) | I 10101110 d 19
+n | 11101110 n 7
+= OR | Or | mm0m00
+s | 10110sss 4
+(HL) | 10110110 7
+(I+d) | I 10110110 d 19
+n | 11110110 n 7
+= CP | Compare | mmmm1m
+s | 10111sss 4
+(HL) | 10111110 7
+(I+d) | I 10111110 d 19
+n | 11111110 n 7
+= INC | Add 1 (no flags for 16 bits) | cccccc
+r | 00rrr100 4
+(HL) | 00110100 11
+(I+d) | I 00110100 d 23
+dd | 00dd0011 6
+IX | I 23 10
+= DEC | Subtract 1 (no flags for 16 bits) | cccccc
+r | 00rrr101 4
+(HL) | 00110101 11
+(I+d) | I 00110101 d 23
+dd | 00dd1011 6
+IX | I 2B 10
+= DAA | Correct A after decimal arithmetic | mmmm-m
+ | 27 4
+= CPL | One's complement of A | --1-1-
+ | 2F 4
+= NEG | Two's complement of A | mmmm1m
+ | ED 44 8
+= CCF | Flip carry | --m-0m
+ | 3F 4
+= SCF | Set carry | --0-01
+ | 37 4
+= NOP | Nothing | ------
+ | 00 4
+= HALT | Wait for an interrupt | ------
+ | 76 4
+= DI | Block interrupts | ------
+ | F3 4
+= EI | Allow interrupts | ------
+ | FB 4
+= IM | Interrupt mode | ------
+0 | ED 46 8
+1 | ED 56 8
+2 | ED 5E 8
+= RLCA | Rotate A left | --0-0m
+ | 07 4
+= RLA | Rotate A left through carry | --0-0m
+ | 17 4
+= RRCA | Rotate A right | --0-0m
+ | 0F 4
+= RRA | Rotate A right through carry | --0-0m
+ | 1F 4
+= RLC | Rotate left | mm0m0m
+r | CB 00000rrr 8
+(HL) | CB 00000110 15
+(I+d) | I CB d 00000110 23
+= RRC | Rotate right | mm0m0m
+r | CB 00001rrr 8
+(HL) | CB 00001110 15
+(I+d) | I CB d 00001110 23
+= RL | Rotate left through carry | mm0m0m
+r | CB 00010rrr 8
+(HL) | CB 00010110 15
+(I+d) | I CB d 00010110 23
+= RR | Rotate right through carry | mm0m0m
+r | CB 00011rrr 8
+(HL) | CB 00011110 15
+(I+d) | I CB d 00011110 23
+= SLA | Shift left | mm0m0m
+r | CB 00100rrr 8
+(HL) | CB 00100110 15
+(I+d) | I CB d 00100110 23
+= SRA | Shift right, sign fill | mm0m0m
+r | CB 00101rrr 8
+(HL) | CB 00101110 15
+(I+d) | I CB d 00101110 23
+= SRL | Shift right, zero fill | mm0m0m
+r | CB 00111rrr 8
+(HL) | CB 00111110 15
+(I+d) | I CB d 00111110 23
+= RLD | Rotate digits left between A and (HL) | mm0m0-
+ | ED 6F 18
+= RRD | Rotate digits right between A and (HL) | mm0m0-
+ | ED 67 18
+= BIT | Test a bit | um1u0-
+b, r | CB 01bbbrrr 8
+b, (HL) | CB 01bbb110 12
+b, (I+d) | I CB d 01bbb110 20
+= SET | Set a bit | ------
+b, r | CB 11bbbrrr 8
+b, (HL) | CB 11bbb110 15
+b, (I+d) | I CB d 11bbb110 23
+= RES | Clear a bit | ------
+b, r | CB 10bbbrrr 8
+b, (HL) | CB 10bbb110 15
+b, (I+d) | I CB d 10bbb110 23
+= JP | Jump | ------
+nn | C3 nn 10
+cc, nn | 11ccc010 nn 10
+(HL) | E9 4
+(IX) | I E9 8
+= JR | Jump relative | ------
+e | 18 e 12
+NZ, e | 20 e 12/7
+Z, e | 28 e 12/7
+NC, e | 30 e 12/7
+C, e | 38 e 12/7
+= DJNZ | Decrement B, jump relative if it is not 0 | ------
+e | 10 e 13/8
+= CALL | Call a subroutine | ------
+nn | CD nn 17
+cc, nn | 11ccc100 nn 17/10
+= RET | Return | ------
+ | C9 10
+cc | 11ccc000 11/5
+= RETI | Return from interrupt | ------
+ | ED 4D 14
+= RETN | Return from non-maskable interrupt | ------
+ | ED 45 14
+= RST | Call one of eight fixed addresses | ------
+t | 11ttt111 11
+= IN | Read a port | cccccc
+A, (n) | DB n 11
+r, (C) | ED 01rrr000 12
+= OUT | Write a port | ------
+(n), A | D3 n 11
+(C), r | ED 01rrr001 12
+! INI INIR IND INDR OUTI OTIR OUTD OTDR | is a block port instruction that this chip file does not publish yet
+! SLL SLI SL1 | is an undocumented Z80 instruction, not in the published set
+! SWAP LDH STOP | belongs to the Game Boy's LR35902, not to the Z80
