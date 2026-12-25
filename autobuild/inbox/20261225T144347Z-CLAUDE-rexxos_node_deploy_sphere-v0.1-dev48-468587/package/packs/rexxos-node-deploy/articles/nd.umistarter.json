@@ -1,0 +1,76 @@
+{
+ "kind": "article",
+ "id": "nd.umistarter",
+ "sphere": "rexxos-node-deploy",
+ "version": "0.1-dev48",
+ "section": "model",
+ "title": "The \u00b5MI starter on a management unit (dev48)",
+ "summary": "deploy.sh NODE --umi-starter plans the step umi for a node file with umi_starter=yes, umi_starter_zones, umi_starter_callers, umi_starter_heap, umi_starter_seconds and umi_starter_memory. It installs the starter kit (rexxos_umi_starter v0.1-dev2, 6 MB) in /opt/rexxos, the user rexxos-umi, /etc/umi-starter/starter.conf and rexxos-umi-starter.service. A service MI of the node reaches it on the MU side of its service NIC, 10.209.N.1:7471, and listens itself on 10.209.N.2:7472. The unit has no privilege, a fifth of an MI's share of processor time, a memory limit of its own, and is ended first when memory is short. umi-starter check says whether a computer can run \u00b5MIs, with or without KVM, and how fast; order U1 runs it on a node and leaves nothing there.",
+ "authority": "architecture Tom Dyer; coding and writing Claude (Opus 5.6), grid chat, lane rexxos-node-deploy; guest and Queue Fabric ChatGPT, QEMU and BIOS Muse",
+ "invariants": [
+  "The key of a link is the owner's file, /etc/umi-starter/NAME.key, owner rexxos-umi, mode 600; the step makes and reads none, and without it the unit stays off",
+  "One new opening: that port, from that MI, on that NIC; every other port of the host stays closed to the MI",
+  "A node without umi_starter=yes has the firewall and the plan of dev47",
+  "The bundled kit is byte for byte the one made from the published packages"
+ ],
+ "procedure": [
+  "sh deploy.sh NODE --only=network,umi,forward --umi-starter --service-forward (plan; the owner's yes before --apply)",
+  "sh run.sh U1 (rexxos_node_orders v0.1-dev4)",
+  "tests/qualify/umi-starter/link.sh BUNDLE REXX F.nft N.nft (root; own network namespaces only)"
+ ],
+ "provenance": [
+  {
+   "artifact": "packages/rexxos_node_deploy_v0.1-dev48/README.md",
+   "sha256": "689d12130706f2f3abe3b3a07886b93ba0b8958436cf33e57a296241e01d4d40",
+   "claim": "what is new"
+  },
+  {
+   "artifact": "packages/rexxos_node_deploy_v0.1-dev48/evidence/dev48/link.log",
+   "sha256": "cd17964989f842d00a0577a63b6792a559b9a20bfc5eea5ba13635cbdffd8716",
+   "claim": "the link with real packets"
+  },
+  {
+   "artifact": "packages/rexxos_umi_starter_v0.1-dev2/README.md",
+   "sha256": "8dc7bbe3b226d6e3336be75047bad228792bd51f31df9d2a167f20e457e5d977",
+   "claim": "the starter"
+  },
+  {
+   "artifact": "packages/rexxos_umi_starter_v0.1-dev2/kit/umi-starter",
+   "sha256": "e892209ebc7434cf06def5745b72f601e472d158e01c3d77bcfb5e481a25ae24",
+   "claim": "its commands"
+  },
+  {
+   "artifact": "packages/rexxos_umi_starter_v0.1-dev2/kit/make_kit.sh",
+   "sha256": "60da1071d1d2dea1dc91da423d49e9117e61ad5d9bd85d8035cb560aacc27225",
+   "claim": "how the kit is made"
+  },
+  {
+   "artifact": "packages/rexxos_umi_starter_v0.1-dev2/bin/umi-check.rex",
+   "sha256": "b385104120ad27a2a8bba5db45db1dd62b42aebd773d958cc56c90d6fc398580",
+   "claim": "the check"
+  },
+  {
+   "artifact": "packages/rexxos_node_orders_v0.1-dev4/README.md",
+   "sha256": "b3f2f455a65200054daf52983aa6415314fc2328fe47d5c46c0c654bac65762a",
+   "claim": "order U1"
+  },
+  {
+   "artifact": "packages/rexxos_node_deploy_v0.1-dev48/tests/check.sh",
+   "sha256": "813240b8661c24830cecdc72d6d78582c41e279b495f6dcd9b69f8e3f50d4947",
+   "claim": "the dev48 checks"
+  },
+  {
+   "artifact": "packages/rexxos_node_deploy_v0.1-dev48/rexxos-node-deploy-0.1-dev48.tar.gz",
+   "sha256": "55385822edd305a34d6d895195e579c59b0e86d39be7a7c9afa5bc13ecedc021",
+   "claim": "the bundle"
+  }
+ ],
+ "related": [
+  "nd.services",
+  "nd.servicemi"
+ ],
+ "qualification_boundaries": {
+  "status": "dev48 20261225T143516Z-123d3d54390f-f7d17809",
+  "field": "not on a node; a booted service MI as the caller, KVM, firewalld and ufw with real packets, and a real systemd not tested"
+ }
+}
