@@ -1,0 +1,31 @@
+#!/bin/sh
+# umi-starter COMMAND: the starter as installed on a management unit.  rexxos_umi_starter v0.1-dev2.
+# Architecture: Tom Dyer.  Coding: Claude (Opus 5.6), grid chat, 25 Dec 2026.
+#   umi-starter run CONFIG FOLDER    the resident program (the systemd unit runs this)
+#   umi-starter check [FOLDER]       starts four µMIs one after the other on this computer and says what it found.  It opens
+#                                    no port, needs no key, and takes away its own temporary folder.
+# Environment: UMI_ACCEL=kvm|tcg     default: kvm when this user can open /dev/kvm, else tcg.  Which one is always said.
+#              UMI_REXX=FOLDER       the ooRexx to use (default /opt/rexxos/oorexx, else the one on PATH)
+set -eu
+H=$(cd "$(dirname "$0")/.." && pwd); P=$H/packages; ulimit -c 0
+R=${UMI_REXX:-/opt/rexxos/oorexx}
+if [ -x "$R/bin/rexx" ]; then X=$R/bin/rexx; L=$R/lib; RP=$R/bin; else X=$(command -v rexx) || { echo "umi-starter: no ooRexx" >&2; exit 2; }; L=; RP=; fi
+export PATH="$(dirname "$X"):$PATH"
+export LD_LIBRARY_PATH="$P/oorexx_foreign_runtime_v0.22.6/build:$P/oorexx_crypto_v0.8.6/native${L:+:$L}${LD_LIBRARY_PATH:+:$LD_LIBRARY_PATH}"
+S=$P/rexxos_umi_starter_v0.1-dev2; E=$P/rexxos_grid_emulator_v0.1-dev68; B=$P/rexxos_umi_guest_bundles_v0.1-dev7
+export REXX_PATH="$S/src:$E/src:$P/oorexx_crypto_v0.8.6/src:$P/runtime_reference_v0.4/src:$P/oorexx_foreign_runtime_v0.22.6/rexx:$P/oorexx_logging_v0.7/src:$P/oorexx_queue_fabric_v0.9-dev15/src:$P/alchemy_objects_v0.8/src:$P/oorexx_socket_provider/src:$P/oorexx_cornerman_v0.1-dev38${RP:+:$RP}${REXX_PATH:+:$REXX_PATH}"
+A=${UMI_ACCEL:-auto}
+if [ "$A" = auto ]; then A=tcg; if [ -r /dev/kvm ] && [ -w /dev/kvm ]; then A=kvm; fi; fi
+export GRID_UMI_ACCEL=$A GRID_UMI_GUEST=bank GRID_UMI_BOOT=rom GRID_UMI_QEMU="$B/qemu-umi/qemu-umi" GRID_UMI_BIOS="$P/umi_abi2_witness_v0.1-dev5/bios/umi-bios.bin" GRID_REXX="$X"
+CMD=${1:-}; [ $# -gt 0 ] && shift
+guest() {   # the guest's 40 MiB start image is made from its program, once, and checked against its pinned SHA-256
+  if [ ! -f "$1/guest/made" ]; then rm -rf -- "${1:?}/guest"; "$X" "$B/bin/umi-bundles.rex" "$1/guest" bank; touch "$1/guest/made"; fi
+  export GRID_UMI_BANK_BUNDLE="$1/guest/bank" GRID_UMI_SLOT_DIR="$1/slots"
+}
+case $CMD in
+  run) [ $# = 2 ] || { echo "usage: umi-starter run CONFIG FOLDER" >&2; exit 2; }
+    mkdir -p "$2"; guest "$2"; echo "umi-starter: accel $A"; exec "$X" "$S/bin/umi-starter.rex" "$1" "$2" ;;
+  check) W=${1:-}; if [ -z "$W" ]; then W=$(mktemp -d /var/tmp/umi-check.XXXXXX); trap 'rm -rf -- "${W:?}"' EXIT; else mkdir -p "$W"; fi
+    guest "$W"; "$X" "$S/bin/umi-check.rex" "$W/run" ;;
+  *) echo "usage: umi-starter run CONFIG FOLDER | check [FOLDER]" >&2; exit 2 ;;
+esac
