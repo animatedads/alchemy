@@ -1,0 +1,52 @@
+{
+ "kind": "article",
+ "id": "plan42.compatibility-dev27",
+ "version": "0.14",
+ "sphere": "plan42",
+ "title": "dev27: --compatibility refuses specs that fail --validate",
+ "authority": "Architecture: Tom Dyer. Code dev22 to dev27: Claude (Opus 5.5), on dev21 (Claude (Fable 5.2), Claude (Opus 5.5)); earlier core: Claude (Opus 5.5) and ChatGPT. Written by: Claude (Opus 5.5), plan42-harvest chat, 24 Dec 2026",
+ "summary": "Plan42 dev27. plan42c --compatibility used to judge only what the target backend can carry, so a spec failing --validate (for example invoke with \"routine\" for \"callee\") could be native and deliverable while its lowering raised NotImplementedError. target_compatibility now runs validate_vocabulary first; an invalid spec gets issue invalid_spec, status runtime_unresolved, contract unsupported, deliverable false. Made for the free-coder Rosetta runs (Haiku, Sonnet, Opus), which record python3 compatibility beside every model-written spec.",
+ "instruction": "Tom Dyer, 24 Dec 2026 18:14: make sure that free-coder has the appropriate new Plan42 (Haiku credit expiring 26 Dec).",
+ "decided": [
+  "--compatibility: a spec that fails --validate is not deliverable on any target; the reason counts unknown ops, field problems, nodes newer than the spec label and unknown capabilities.",
+  "The node specification text and its Version line (1.9) are unchanged, so a run that takes its spec label from that line gives 1.9."
+ ],
+ "faults_fixed": [
+  "plan42c dev26 and earlier: --compatibility reported native for specs that fail --validate."
+ ],
+ "measured": {
+  "unit_tests": {
+   "dev26": 246,
+   "dev27": 249
+  },
+  "free_coder_rosetta_dev7_offline_tests_with_real_plan42c": "94 of 95 pass; the one failure is the fixture's word unresolved where plan42c writes runtime_unresolved",
+  "autobuild": "run 20261224T182432Z-417a8cc2ffd7-b85b2342: PASS, 5 of 5 tests (249 unit tests, conformance routes, estate native, Grid emulator)"
+ },
+ "not_done": [
+  "The harvest does not call --compatibility; its tables are unchanged."
+ ],
+ "invariants": [
+  "A status that says deliverable must hold for the spec as written, not only for what the backend supports."
+ ],
+ "related": [
+  "plan42.c-literals-dev26",
+  "plan42.spec-1-9",
+  "plan42.core-dev9-dev13",
+  "plan42.known-issues",
+  "plan42.version-sequence"
+ ],
+ "provenance": [
+  {
+   "artifact": "packages/plan42_alchemy_bridge_v0.1-dev27/tools/plan42c.py",
+   "sha256": "cbe75d08982d09fdd9b8c35193596fa6f00b10747618e50ecc26200712231b19"
+  },
+  {
+   "artifact": "packages/plan42_alchemy_bridge_v0.1-dev27/docs/PLAN42_DEV27_COMPATIBILITY.md",
+   "sha256": "dd98570aa1399fb0864af250f98dc5120da8beb107b8e72a530f1c5f6e96deb9"
+  },
+  {
+   "artifact": "packages/plan42_alchemy_bridge_v0.1-dev27/tests/test_plan42_dev27.py",
+   "sha256": "064fa229f7c7678f061fe8672522d5916a77c127096385bd491ece4bff226dee"
+  }
+ ]
+}
