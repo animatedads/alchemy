@@ -1,0 +1,1 @@
+int main(){ std::set<int> s{1,2,3,4,5}; auto it=s.erase(s.begin(),s.find(3)); std::cout<<*it<<s.size(); s.erase(s.find(5),s.end()); std::cout<<s.size(); struct Q{int a;} q{4}, r=q; std::cout<<r.a; return 0; }

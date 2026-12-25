@@ -1,0 +1,1 @@
+int count=3; int size=4; struct Q{ int count=0; int size() const { return 8; } void add(){ count++; } }; int main(){ Q q; q.add(); q.add(); std::cout<<q.count<<count<<q.size()<<size; int max=5,min=2,abs=1; std::cout<<max+min+abs; return 0; }

@@ -1,0 +1,1 @@
+int main(){ std::map<std::pair<int,int>,int> m; m[{10,1}]=1; m[{9,5}]=2; m[{9,1}]=3; for(auto& p:m) std::cout<<p.first.first<<p.first.second<<p.second<<" "; std::set<std::pair<int,int>> s; s.insert({10,2}); s.insert({3,7}); for(auto& p:s) std::cout<<p.first<<p.second<<" "; return 0; }

@@ -1,0 +1,2 @@
+#include <stdexcept>
+int main(){ std::string s="hello"; s.insert(1,"XY"); s.insert(0,2,(char)45); s.erase(3,1); s.erase(s.begin()); std::cout<<s<<" "; s.insert(s.begin()+1,(char)33); std::cout<<s<<" "; s.erase(4); std::cout<<s<<" "; s.replace(0,2,"abc"); std::cout<<s<<" "; try{ s.insert(99,"q"); }catch(const std::out_of_range& e){ std::cout<<"oor "; } try{ s.erase(99); }catch(const std::exception& e){ std::cout<<"ex "; } s.erase(); std::cout<<s.size(); return 0; }

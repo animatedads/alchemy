@@ -1,0 +1,1 @@
+struct N{ int v; }; int main(){ std::set<int> s{1,2,3,4}; auto it=s.find(3); std::cout<<(it==s.begin())<<*it; ++it; std::cout<<*it; std::map<int,int> m{{1,1},{2,2},{3,3}}; for(auto i=m.begin();i!=m.end();) if(i->first%2) i=m.erase(i); else ++i; std::cout<<m.size()<<m.begin()->first; N a{1},b{1}; std::set<N*> t{&a,&b,&a}; std::cout<<t.size()<<t.count(&b); return 0; }

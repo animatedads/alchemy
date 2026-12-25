@@ -1,0 +1,1 @@
+int main(){ long a=1234567890123L; std::cout<<std::max(a,a+1)<<" "<<std::min(a,a-1)<<" "<<std::abs(-a)<<" "<<a/7<<" "<<a%7<<" "<<std::to_string(a)<<" "<<std::to_string(2.0/3)<<" "<<std::to_string(1e10/3)<<" "<<a*1000<<" "<<(a>>3)<<" "<<(a<<2); std::vector<long> v{a,a+2,a+1}; std::sort(v.begin(),v.end()); for(long x:v) std::cout<<" "<<x; return 0; }

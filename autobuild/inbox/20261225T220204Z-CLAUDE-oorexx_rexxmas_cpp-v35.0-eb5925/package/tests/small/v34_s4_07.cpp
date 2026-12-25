@@ -1,0 +1,1 @@
+int main(){ std::string s="abc"; s.resize(5,(char)46); std::cout<<s; s.resize(2); s.insert(1,"XY"); s.insert(0,2,(char)45); std::cout<<s<<s.compare(2,1,"a"); s.assign("zz"); std::string t="q"; s.swap(t); std::cout<<s<<t<<(s<t)<<(s+t).find((char)122); s.append(3,(char)33).append("abcdef",2); std::cout<<s; return 0; }

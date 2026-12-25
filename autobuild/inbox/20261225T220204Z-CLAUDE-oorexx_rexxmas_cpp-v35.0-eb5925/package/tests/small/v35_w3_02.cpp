@@ -1,0 +1,2 @@
+ template<class T,class=void> struct S{ static std::string to(const T& t){ std::ostringstream o; o<<t; return o.str(); } }; template<class A,class B> struct S<std::pair<A,B>>{ static std::string to(const std::pair<A,B>& p){ return S<A>::to(p.first)+S<B>::to(p.second); } }; template<class T> std::string str(const T& t){ return S<T>::to(t); }
+int main(){ std::cout<<str(std::pair<int,bool>{7,false}); return 0; }
