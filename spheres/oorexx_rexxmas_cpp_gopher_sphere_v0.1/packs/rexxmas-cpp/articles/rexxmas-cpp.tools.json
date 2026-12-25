@@ -1,0 +1,26 @@
+{
+ "authority": "project-artifact",
+ "id": "rexxmas-cpp.tools",
+ "kind": "article",
+ "section": "rules",
+ "sphere": "rexxmas-cpp",
+ "title": "Stepping, faults, races, provenance and freezing",
+ "version": "0.1",
+ "summary": "The interpreter is a testing platform before it is a way to run C++. A run can be recorded step by step, stopped at a step, given a fault at a step, or given dummy answers for functions that do not exist. The write ledger says who wrote what and from where. Designed by Tom Dyer; these tools were made by Muse, v0.2 to v10.1.",
+ "invariants": [
+  "registerDummy(name, arity, value or FAIL) answers for a function that the program only declares.",
+  "stepLimit stops a run at a step. injectFaultAt(step, throw) throws there; injectAllocationFailure(n) makes the n-th allocation fail.",
+  "recordSession(source, input, overrides) returns every step with the live variables, and the write and read ledgers. An override changes a variable by hand partway.",
+  "writesTo(name) lists the writes to a place. raceReport() names places that two threads write without an order between them.",
+  "registerSink(name, arg, kind) refuses input of the user that reaches a command, SQL, path, format or HTML function.",
+  "freezeSession and thawSession keep a recorded run with a SHA-256; an altered freeze is refused. To run on after a changed value, the source is replayed."
+ ],
+ "provenance": [
+  {"artifact": "packages/oorexx_rexxmas_cpp_v34.0/debug_demo.rex", "sha256": "755d954b1c742dedf9591c0fcf72216375b805dd391c8dc22b28403d1d3cd41f"},
+  {"artifact": "packages/oorexx_rexxmas_cpp_v34.0/session_demo.rex", "sha256": "52630c618690de9e7b5c6c9487b134199e563fff2dcb399aa885b04b211de4df"},
+  {"artifact": "packages/oorexx_rexxmas_cpp_v34.0/race_demo.rex", "sha256": "e90beffca5b81fd6e7abc2c939f0a544c67fce325fef49ffcf13f641338ac6bd"},
+  {"artifact": "packages/oorexx_rexxmas_cpp_v34.0/pentest_demo.rex", "sha256": "6713433d3d62e0860b5d504231d0255fdc691da995a4d613e2b5fcc9fb88d35f"},
+  {"artifact": "packages/oorexx_rexxmas_cpp_v34.0/freeze_demo.rex", "sha256": "93eb1da034d00ea06d5b715995b82c230122149ef34471b859c90dfb471a0465"}
+ ],
+ "related": ["rexxmas-cpp.start", "rexxmas-cpp.inside"]
+}
