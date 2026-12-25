@@ -1,0 +1,26 @@
+# wire dev2, candidate1 tests, receipt gate -- 2026-12-09T23:12:39Z
+PASS W1 trickling peer stopped by the one deadline (XTP_DEADLINE_EXCEEDED, 1605 ms)
+PASS W1 stopped near 1500 ms, not after the per-read timeout (1605 ms)
+PASS W1 the session was aborted
+PASS W2 session to the route's address accepted (OK)
+PASS W2 reply bytes returned
+PASS W2 session to another address refused (XTP_SESSION_IDENTITY_MISMATCH)
+PASS W3 authenticate refused when encrypt is the minimum
+PASS W3 the minimum was asked of libxtp at open
+PASS W3 minimum none accepts an unprotected session (OK)
+PASS W3 encrypt without a key id refused
+PASS W4 reply over the bound refused
+PASS W4 peer closing before EOM is uncertain
+PASS W4 session to another service refused
+PASS W4 short write is uncertain
+PASS W4 an exception in the session aborts it
+PASS W4 empty request refused
+PASS W5 write timeout bounded by the deadline (2000)
+PASS W5 open timeout bounded (1000)
+18 of 18 passed
+PASS QueueXtpSessionWire dev2 (18 assertions)
+rc=0
+PASS queue XTP session wire source smoke (5 assertions)
+rc=0
+PASS XTP receipt gate 11 contract assertions
+rc=0
