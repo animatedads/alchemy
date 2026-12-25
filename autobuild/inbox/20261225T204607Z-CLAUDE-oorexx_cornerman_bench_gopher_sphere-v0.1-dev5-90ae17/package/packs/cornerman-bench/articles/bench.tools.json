@@ -1,0 +1,30 @@
+{
+ "kind": "article",
+ "id": "bench.tools",
+ "sphere": "cornerman-bench",
+ "version": "0.1-dev5",
+ "title": "The sixteen tools",
+ "section": "interfaces",
+ "summary": "READ: engines, sessions, source, state, memory, changes, why, compare. WRITE: open, run, step, breakpoint, fault, rollback, explore. DESTRUCTIVE: close. All arguments are scalar. BenchTools holds the catalogue as data with the least and most of each argument and its default. run stops at the end, a refusal, a breakpoint or its count and says which. step moves by steps or source lines, forward or back. why names the step that last wrote a variable, register, flag or address. explore fails each allocation of a timeline in turn, each in a run of its own, and says how each ends; forkStep, name and number of its answer are what fault takes. The fault kind set changes a variable of C, C++ or Objective-C by hand. A result can carry notes: legal but seldom meant, such as RETAIN_CYCLE or LEAK in Objective-C. engines gives a caution for an engine whose answers need care.",
+ "authority": "built and tested offline (architecture Tom Dyer; code and writing Claude (Opus 5.6), 2026-12-25)",
+ "invariants": [
+  "Every read names a timeline and a step: there is no shared position",
+  "An argument that is not in the catalogue is refused",
+  "explore makes no timeline",
+  "C takes a changed value only between statements; the refusal names the next such step"
+ ],
+ "procedure": [
+  "Read BenchTools in BenchService.cls"
+ ],
+ "provenance": [
+  {
+   "artifact": "packages/oorexx_cornerman_bench_v0.1-dev5/src/BenchService.cls",
+   "sha256": "930f01322fbe533a72745035b2de812d11f22cc01c6f3e85768bdd31e335f85a",
+   "claim": "catalogue and dispatch"
+  }
+ ],
+ "qualification_boundaries": {
+  "status": "230 checks, 51 with Cornerman v0.1-dev39 as a second program and 17 of the page server pass; the 51 also with rexxos_umi_starter and QEMU micro-MIs",
+  "field": "ooRexx 5.3.0 from the RexxLA mirror; QEMU without KVM; not run in a real MI"
+ }
+}
