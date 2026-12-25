@@ -1,0 +1,69 @@
+# Cornerman v0.1-dev3: the corporate policy statement, chat summaries, purpose
+# rules, the residency gate (REFER to cornerman-sovereign), moving a tenant into
+# the zone, and the SOVEREIGN_DATA and POLICY_OVERRIDE events. Expectations
+# sealed before any of this code was written.
+# Architecture: Tom Dyer (5 Dec 2026, 20:19 and 20:24): UK and EU are one zone,
+# served by a dual pair, one node smaller than the other; Cornerman signs the
+# statement with a key Tom provisions; CANNOT TELL means sovereign.
+# Expectations: Claude (Opus 5.5), 2026-12-05, worked by hand.
+#
+# Readings taken by Claude, for Tom to overturn:
+#  - zone names US and UKEU.
+#  - a node outside the zone cannot prove a call free of sovereign data, so it
+#    refers every call of an account under a residency policy; the detectors
+#    decide only whether SOVEREIGN_DATA is raised, and on what basis.
+#  - a caller whose region is not given counts as outside the zone.
+#  - an override is the user's, on the user channel, one call at a time; it is
+#    recorded and the call proceeds (Tom: the argument belongs upstream).
+#  - events about a residency company go to the zone's node; an out-of-zone
+#    node keeps no copy.
+#  - the service log keeps opaque tenant ids on its call lines; T05 covers the
+#    state root, the snapshot directory and the tenant's own log folder.
+#  - the test signs with a key made in its scratch directory and deleted with
+#    it; the service's statement key and transfer key are Tom's.
+#
+# Policy statement
+P01 a company policy file (key=value lines) loads; a malformed line is refused BAD_POLICY with its line number
+P02 policy.statement for an account whose address is in the company's domains answers the statement: company, payer, forbidden purposes, summary requirement, zone for each data category, data-protection coverage, the referral endpoint for each zone, and one line for each Cornerman function
+P03 the statement carries its version and the SHA-256 of its text, and an Ed25519 signature by the statement key that verifies with the public key
+P04 one character of the text changed: the signature no longer verifies
+P05 an account in no company's domains: policy.statement answers that no corporate policy applies, signed the same way
+P06 no statement key: policy.statement is refused NO_SIGNING_KEY, and every call of an account under a policy is refused POLICY_UNAVAILABLE (fail closed)
+#
+# Notice and acknowledgement
+A01 before acknowledgement, a hold call of an account under a policy is refused POLICY_NOTICE, and the answer carries the statement for the user to read
+A02 acknowledgement exists only on the user channel: dispatch of policy.acknowledge answers UNKNOWN_OPERATION
+A03 acknowledging a hash that is not the current statement's: refused STALE
+A04 after acknowledgement the same call proceeds
+A05 a new policy version needs a new acknowledgement: calls are refused POLICY_NOTICE again
+#
+# Chat summaries
+R01 policy.record stores a summary for the company with account, chat id, declared provider and model, and time; its status is TESTIMONY, never FACT
+R02 policy.record before acknowledgement: refused POLICY_NOTICE
+R03 policy.record where the policy requires no summaries: refused NOT_REQUIRED, and nothing is stored
+R04 a company's export holds its own summaries and none of another company's
+#
+# Purpose
+U01 a call declaring purpose CV where the policy forbids CV: refused PURPOSE_FORBIDDEN, the answer quoting the policy line
+U02 a call with no declared purpose whose text mentions a CV or a job application: refused PURPOSE_FORBIDDEN, basis DETECTED
+U03 the user's override on the user channel lets the refused call through once when it is repeated with its reference, and raises POLICY_OVERRIDE (account, company, rule, operation, time); a reference older than 900 seconds is refused EXPIRED
+U04 the same call under a policy that does not forbid CV proceeds, and no event is raised
+#
+# Residency
+Z01 at a US node, every call of an account whose policy puts PERSONAL in UKEU is answered REFER with the UKEU endpoint, and the hold does not run it
+Z02 the detectors find, by name, EMAIL, POSTCODE, NINO and PHONE_UK (category PERSONAL) and the company's customer-id prefix (category CUSTOMER)
+Z03 text the detectors cannot read (a run of 64 or more base64 characters) is CANNOT_TELL and counts as sovereign
+Z04 at the UKEU node, a caller outside the zone (anthropic/us) sending detected PERSONAL data is served, and SOVEREIGN_DATA is raised with the categories, basis DETECTED and hop CALLER anthropic/us
+Z05 at the UKEU node, clean text from the same caller is served, and no event is raised
+Z06 a caller with no region given counts as outside the zone
+Z07 at the US node, a referred call carrying PERSONAL data raises SOVEREIGN_DATA with both hops, CALLER and NODE newyork1/US, recorded at the UKEU node; the US node keeps no copy
+Z08 no event, log line or record holds the matched text: only categories, counts, basis, hops, account, company, operation and time
+#
+# Moving a tenant into the zone
+T01 the first REFER for a tenant still homed at the US node exports that tenant alone (slot store, session folders, quotes, account row, vault entries re-wrapped under the transfer key) with a SHA-256 manifest
+T02 an export with one byte changed is refused BAD_MANIFEST by the UKEU node, and the US node keeps the tenant
+T03 the UKEU node imports, integrity-checks every store, verifies every vault MAC and replays one session read-only before the US node purges anything
+T04 the purge removes the tenant's folder, account row, vault entries and log folder at the US node, and rebuilds every retained snapshot there without the tenant; the purge is logged with counts
+T05 after the purge no file under the US node's state root, snapshot directory or the tenant's log folder contains the tenant id, the account's address or any of its stored text
+T06 the US node answers a later sign-in request for a company address with REFER, from the policy alone
+T07 at the UKEU node the moved account resolves, and its slots and keys are there

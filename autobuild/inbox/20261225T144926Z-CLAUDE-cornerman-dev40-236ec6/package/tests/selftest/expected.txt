@@ -1,0 +1,22 @@
+# Cornerman v0.1-dev27: the selftest command and the MI manifest.
+# Expectations sealed before any of this code was written.
+# Architecture: Tom Dyer (22 Dec 2026 11:26: Cornerman in an MI on newyork1, urgent). Asked for by the grid chat
+# (REQ-00013875 items C1-C10, REQ-00013883). Expectations: Claude (Fable 5.2), Cornerman chat, 2026-12-22.
+# Kit: CmCrypto, CmZoneFile, CmServiceBook, CmPluginBook, CmFs, CmListener~problem, the RexxSQL backend, oorexx_logging.
+# Measured before sealing, on dev26: without vault.key the service does not start; without zone.key, zone.book,
+# attribution.key, access.key or oauth.key it starts and says nothing; session.key is not read.
+# The command: rexx cornerman.rex selftest [--config FILE]. It starts no service and opens no socket.
+# Lines: "selftest PASS <item> ...", "selftest FAIL <item> <reason>", "selftest NOTE <item> ...", then
+# "selftest OK" (exit 0) or "selftest FAILED <count>" (exit 1).
+#
+ST01 on a sound node: exit 0; the last line is selftest OK; there is a PASS line for version, crypto, config, each of the six required secrets (vault.key, zone.key, zone.book, attribution.key, access.key, oauth.key), book zone, state and logs; there is no FAIL line
+ST02 with any one of the six required secrets removed: exit 1; a line selftest FAIL secret <name> says it is missing; the last line is selftest FAILED with the count
+ST03 a required key file that group or others can read is FAIL secret <name> KEY_MODE; zone.book, which is not a key, passes with mode 644
+ST04 a zone.book with one byte changed is FAIL book zone with the loader's reason; a sound zone.book signed for another node name is FAIL book zone, naming both nodes
+ST05 statement.key, transfer.key, services.book, plugins.book, mail.key and mail.crt, when absent, each give a NOTE line and no failure; a plugins.book that is present and does not verify is FAIL book plugins
+ST06 state: the test makes a SQLite database under root through the service's own backend, writes a row and reads it back, replaces a file by renaming another over it, and removes what it made; the listing of root is the same before and after; a root that is a plain file is FAIL state
+ST07 crypto: the PASS line names foreign.openssl.crypto; with bridge= naming a file that is not there, it is FAIL crypto
+ST08 with listenport set, a missing tlscert or tlskey, or a tlskey that group or others can read, is FAIL listener with the listener's own reason; with listenport absent there is a NOTE and no failure
+ST09 no secret's text is in the output or in any log; the secrets directory is byte for byte unchanged; the same lines are in <logs>/cornerman-selftest.log
+ST10 as a command, rexx cornerman.rex selftest --config FILE exits 0 on the sound node and 1 on a node with a missing secret; it leaves no lock file and no new file under root, and the role file is unchanged
+ST11 tools/mi/MANIFEST.txt: its version line is VERSION.txt's; its rexxpath lines are integration.json's REXX_PATH, in order, under /srv/alchemy/packages; every package in its files lines is a folder of the kit; it names the six required secrets
