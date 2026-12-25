@@ -1,0 +1,39 @@
+<!doctype html>
+<html>
+<head>
+<title>Santa's Terminal Dispatch Office</title>
+<style>
+  body { font-family: monospace; color: #123; }
+  .office { width: 70%; margin: 0 auto; border: 1px solid green; padding: 1em; background-color: #efe; }
+  h1 { color: green; text-align: center; }
+  .fuel { background-color: #cfc; }
+  #status { font-weight: bold; }
+  li.done { color: gray; text-decoration: line-through; }
+  button { font-weight: bold; }
+</style>
+</head>
+<body>
+<div class="office">
+  <h1>Santa's terminal dispatch office</h1>
+  <p>Recipient: <span id="who">RexxLA</span></p>
+  <ul id="gifts">
+    <li class="done">Socks</li>
+    <li>ncurses</li>
+    <li>coal</li>
+  </ul>
+  <p class="fuel">Sleigh fuel: 75% ready</p>
+  <p id="status">Waiting for dispatch.</p>
+  <button id="dispatch">Dispatch</button>
+  <button id="cancel">Cancel</button>
+</div>
+<script>
+  var clicks = 0;
+  document.getElementById('dispatch').addEventListener('click', function(event) {
+    clicks = clicks + 1;
+    document.querySelector('#status').textContent =
+      'Dispatched to ' + document.getElementById('who').textContent + ' (' + clicks + ')';
+    document.querySelectorAll('#gifts li')[1].classList.add('done');
+  });
+</script>
+</body>
+</html>
