@@ -1,0 +1,71 @@
+{
+ "kind": "article",
+ "id": "nd.umixtp",
+ "sphere": "rexxos-node-deploy",
+ "version": "0.1-dev50",
+ "section": "model",
+ "title": "Starter to starter over XTP (dev50; replaces the TCP link of dev49)",
+ "summary": "The way between two nodes' \u00b5MI starters is the XTP service umi.run.NODE, NODE being the one that asks. The asking starter asks its own xtpd (OPEN umi.run.ed209m ed209a) and gets a connected descriptor. On the other node xtpd admits the session, runs a hook that hands the descriptor to the starter, and the hook ends. Queue Fabric's channels, envelopes and receipts travel on that one session, both ways. No port is opened: carrier, route, key and firewall are xtpd's. This replaces what nd.umirelay says of a TCP link, ports 7480 and up, and key files for other nodes; which runs are passed on is unchanged.",
+ "authority": "architecture Tom Dyer (25 Dec 2026: why do we need a TCP, we can use XTP); coding and writing Claude (Opus 5.6), grid chat, lane rexxos-node-deploy; guest and Queue Fabric ChatGPT, QEMU and BIOS Muse, xtpd and XTP dev38 Claude (Opus 5.5)",
+ "invariants": [
+  "Traffic of our own between nodes goes over XTP, through xtpd; a component does not open a port of its own for it",
+  "Each asking node has a service and a service key of its own: a hook is not told the peer, so the service name says who asks",
+  "The key is the owner's to make and place on both nodes; the deployer looks for its name only and does not register a service without it",
+  "The hop from an MI to the starter of its own management unit is still TCP inside the one computer"
+ ],
+ "procedure": [
+  "bash tests/qualify/umi-starter/relay.sh BUNDLE REXX (root; own network namespaces only; raw IP protocol 36)",
+  "rexxos_umi_starter: tests/xtp_nodes.sh XTPDKIT raw36 or udp"
+ ],
+ "provenance": [
+  {
+   "artifact": "packages/rexxos_node_deploy_v0.1-dev50/README.md",
+   "sha256": "e2bd30803740e94d7e263a7811fbc4fb6d038ea676b68bf33b8bb1ded3fdaca3",
+   "claim": "what is new"
+  },
+  {
+   "artifact": "packages/rexxos_node_deploy_v0.1-dev50/evidence/dev50/relay.log",
+   "sha256": "5668dc1894b03fa422f752b125dd871ac8adc6d25126c98913575ed7e8eeec3a",
+   "claim": "two nodes and an MI, the deployer's tables, the real xtpd"
+  },
+  {
+   "artifact": "packages/rexxos_umi_starter_v0.1-dev4/README.md",
+   "sha256": "991d59594f412375cb3862f1770dac2dffe2d25b6491220d016e123f0509e4a4",
+   "claim": "the starter"
+  },
+  {
+   "artifact": "packages/rexxos_umi_starter_v0.1-dev4/src/UmiXtp.cls",
+   "sha256": "21c53accc9ccb1eb008b8cc1bff44b538c4cce50a36826a2a4bc33d0bbf6f47a",
+   "claim": "the link"
+  },
+  {
+   "artifact": "packages/rexxos_umi_starter_v0.1-dev4/bin/umi-xtp-hook.rex",
+   "sha256": "2fadd216219e2b1e9b0c1f0030dd96181b9c8a1f6dac1f706d6a8ab5fcef126d",
+   "claim": "the hook"
+  },
+  {
+   "artifact": "packages/rexxos_umi_starter_v0.1-dev4/tests/xtp_nodes.sh",
+   "sha256": "32173fed48d3a12b578c2d21dd4feb91e3485a7a1a1a2cee4e454f5459b1b54c",
+   "claim": "the test with xtpd"
+  },
+  {
+   "artifact": "packages/rexxos_node_deploy_v0.1-dev50/tests/check.sh",
+   "sha256": "627218d254234088780084d8d56475e1372b97392bfcdac89e0f6b2f0c933e6f",
+   "claim": "the dev50 checks"
+  },
+  {
+   "artifact": "packages/rexxos_node_deploy_v0.1-dev50/rexxos-node-deploy-0.1-dev50.tar.gz",
+   "sha256": "28d14663a2c90780bdb7fa5a898ad22f1b8e568710732840dc78995b67152b66",
+   "claim": "the bundle"
+  }
+ ],
+ "related": [
+  "nd.umirelay",
+  "nd.umistarter",
+  "nd.services"
+ ],
+ "qualification_boundaries": {
+  "status": "dev50 20261226T003834Z-c77b345d3e4a-ffcc0ad0",
+  "field": "not between two real nodes; whether xtpd is joined on ed209a and ed209b is not known from the records; KVM, a booted service MI as the caller, a real systemd and SELinux not tested"
+ }
+}

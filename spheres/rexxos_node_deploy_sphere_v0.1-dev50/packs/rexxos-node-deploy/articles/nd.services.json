@@ -1,0 +1,54 @@
+{
+ "kind": "article",
+ "id": "nd.services",
+ "sphere": "rexxos-node-deploy",
+ "version": "0.1-dev47",
+ "section": "model",
+ "title": "Several services on one node, and what a service may reach (dev47)",
+ "summary": "A node may carry up to eight services, each in its own MI: grid_service, then grid_service2 to grid_service8, each with _mi, _layers, _net, _memory, _shares and _conf. _net=none, with a layer built by service_layer.sh --net none, gives an MI without a service network card: the grid and its share are its only way in and out. The forward step (--service-forward) writes one table for all services: a service opens its declared ports on public addresses only (private, link-local, shared and multicast ranges are refused, DNS to its own name servers excepted), and no port of its own host. Until dev46 both were possible.",
+ "authority": "architecture Tom Dyer; coding and writing Claude (Opus 5.6), grid chat, lane rexxos-node-deploy",
+ "invariants": [
+  "One service, one MI; the plan stops when two services want one MI, net, shared folder or public port",
+  "The rule looks at the address and not at the name, so a name that points to a private address is refused too",
+  "A node gets the new rules only with its next forward step, which needs Tom's yes"
+ ],
+ "procedure": [
+  "bash tests/qualify/it_forward_packets.sh BUNDLE (root, nft; own network namespaces only)",
+  "tests/qualify/it_boot_nonic.sh: an MI with no service network card, booted"
+ ],
+ "provenance": [
+  {
+   "artifact": "packages/rexxos_node_deploy_v0.1-dev47/README.md",
+   "sha256": "f35c75dced03ea5c933134553dec7cec4135305bad5601f5899c17b561939b5f",
+   "claim": "what is new"
+  },
+  {
+   "artifact": "packages/rexxos_node_deploy_v0.1-dev47/evidence/dev47/forward-packets.log",
+   "sha256": "1aa6cdc0942d24bf0fce624ac12d348d00e4ff32bcbeb4c73eda71a82846c797",
+   "claim": "22 checks with real packets"
+  },
+  {
+   "artifact": "packages/rexxos_node_deploy_v0.1-dev47/evidence/dev47/boot-nonic-virtiofs.log",
+   "sha256": "cfac5b2b2f87c83b42e2b50684fd4e5212cd851688f7044f0ce9d9fc61491c05",
+   "claim": "the booted MI"
+  },
+  {
+   "artifact": "packages/rexxos_node_deploy_v0.1-dev47/tests/check.sh",
+   "sha256": "a31939c1c6dc38a39281f7d8dd257c8c691668b9166e141ed17d553e18ab7e62",
+   "claim": "the dev47 checks"
+  },
+  {
+   "artifact": "packages/rexxos_node_deploy_v0.1-dev47/rexxos-node-deploy-0.1-dev47.tar.gz",
+   "sha256": "77d1fcf5d8203452cc211c2f4c61083c5e008ea0c56e57e6c6e89e3702467bb0",
+   "claim": "the bundle"
+  }
+ ],
+ "related": [
+  "nd.servicemi",
+  "nd.g12"
+ ],
+ "qualification_boundaries": {
+  "status": "dev47 20261224T161842Z-b74a2a86d8fa-462ba132",
+  "field": "not on a node; two service MIs booted at once on one MU not tested"
+ }
+}

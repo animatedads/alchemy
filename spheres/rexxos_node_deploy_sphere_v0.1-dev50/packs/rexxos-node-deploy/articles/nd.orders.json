@@ -1,0 +1,41 @@
+{
+ "kind": "article",
+ "id": "nd.orders",
+ "sphere": "rexxos-node-deploy",
+ "version": "0.1-dev35",
+ "title": "Writing an order for CODEX-PC: what went wrong on 22 Dec 2026 and the rules that came of it",
+ "section": "use",
+ "summary": "CODEX-PC (GPT-6) runs orders on nodes through Scotty Computer. It reads \"approved\" as a goal and fills in the steps it thinks were meant; Tom, 22 Dec 2026: \"if you say approved, codex ... goes oh, you must mean ... It improvises\". That is why it is fast, and why an order must be closed. Five order faults that day were the order writer's (Claude, grid chat), not the runner's. Rules. (1) Say where the order ends: \"This order ends at your reply. Do not start any next step, even if one looks implied.\" (2) Name the next step and who releases it. (3) Attach \"approved\" to the one action it covers, with who approved and when; never to the goal. (4) Every node command is one sh -c block in single quotes; brackets and $( ) inside double quotes outside such a block break on the way to the node. (5) Give anything that can hang a time limit (timeout N): qemu-kvm -fsdev help on AlmaLinux starts an empty VM instead of exiting. (6) Name files exactly and say where they are: the bundle tarball is inside the package folder, and a git archive of the folder has another checksum. (7) State expected output lines and say STOP where the runner must stop; say what is not a failure. (8) Say what must not be touched. (9) In a reply to Tom, name the request number of an order; do not write \"start it\" or \"go ahead\", because Tom pastes replies to the runner and those words get lifted as an instruction. Order files (orders/*.order, run by order_run.sh) are for checks on the node: STEP id check|read|apply text, RUN, EXPECT, REJECT, ONFAIL. A read step notes a failure and goes on; a check step stops. The guard refuses firewall, sshd, reboot, SELinux, systemctl enable, the forwarder unit, the commissioning folder, --grid-keys and --service-forward.",
+ "authority": "architecture Tom Dyer (22 Dec 2026: \"Want to be able to get cornerman running in a mi on newyork1 to start. This is urgent now.\"); coding and writing Claude (Fable 5.2), grid chat, lane rexxos-node-deploy; Cornerman by the Cornerman chat (Claude (Fable 5.2), lane sleeper-hold); node work run by CODEX-PC (GPT-6)",
+ "invariants": [
+  "An order says where it ends and what the next step is",
+  "An approval covers one named action",
+  "A node command reaches the node as one single-quoted sh -c block",
+  "Anything that could hang has a time limit"
+ ],
+ "procedure": [
+  "Read orders/G9_A.order as the model of a check order",
+  "Send the order with project.request.create to CODEX-PC on lane rexxos-node-deploy; the reply comes with project.request.reply"
+ ],
+ "provenance": [
+  {
+   "artifact": "packages/rexxos_node_deploy_v0.1-dev35/README.md",
+   "sha256": "2fa234e46db0ce194d50a00e09997cfdb3f760bbc838b013edf6a6c1855f4675",
+   "claim": "dev35 and the dev34 self-score"
+  },
+  {
+   "artifact": "packages/rexxos_node_deploy_v0.1-dev35/tests/check.sh",
+   "sha256": "60a5e961d532de0688148222f4fe15dc4eb07123fa02d47cc8545091edceffc6",
+   "claim": "the checks on order G9_A: no guarded word, no unit change"
+  }
+ ],
+ "related": [
+  "nd.cornerman",
+  "nd.hazards",
+  "nd.deploy"
+ ],
+ "qualification_boundaries": {
+  "status": "dev35 Autobuild PASS 20261222T200447Z-f8c331876d7d-4d151268",
+  "field": "dev34: deployed on ED209M (newyork1) on 22 Dec 2026 by order G8_A (ORDER PASS WITH NOTES 2), then orders K8.a, K8.b, F8.a: Cornerman dev26 answers on public TCP 443 in TEST form. dev35: tested in the grid chat workspace under QEMU TCG (no KVM there); not yet on a node when this sphere was written."
+ }
+}

@@ -1,0 +1,61 @@
+{
+ "kind": "article",
+ "id": "nd.g72",
+ "sphere": "rexxos-node-deploy",
+ "version": "0.1-dev33",
+ "title": "Grid kit G7.2: the Queue Fabric session service can be stopped; the payload limit stated (dev33)",
+ "section": "model",
+ "summary": "Architecture Tom Dyer; coding Claude (Opus 5.5), grid chat; defect found and proved by Claude (Opus 5.5), node-deploy chat (REQ-00011423, branch review/qf-xtp-probes-20261213). deps/qf/QueueXtpSessionService.cls: run is a guarded method that loops, and stop, served and refused were guarded, so stop from another thread waited for ever. They are unguarded in G7.2; tests/test_session_service_stop.sh checks it. Latent in the field (systemd ends the process); the grid emulator dev26 receives through this class and stops it (evidence: STOPPED served=20 refused=0). platform_version 1.1 because an MI image carries deps/qf; kit 0.1-dev16-g7.2; slot contract unchanged; releases ed209m-g7-3 and ed209a-g7-3; order G7_A updated. The image grid from real G7.2 images passed 30 of 30 here. Unchanged and stated: a queue.transport/2 frame over 48 KB is refused at the sender (XTP_FRAME_TOO_LARGE), about 2.6 KB of payload (REQ-00011421; 2,615 bytes measured by the emulator dev26); ChatGPT's compact carrier (oorexx_queue_fabric_xtp_compact v0.1-dev1, opt-in review candidate, about 12 KB) is not in this kit. Correction: the dev32 sphere's SOURCE_MANIFEST named its package as dev30; it was dev32.",
+ "authority": "architecture Tom Dyer; coding Claude (Opus 5.5), with ChatGPT Queue Fabric v0.9-dev8 and QueueXtpMonotonicClock; writing Claude (Opus 5.5), rexxos-node-deploy lane",
+ "invariants": [
+  "A service that serves in a guarded loop has an unguarded stop",
+  "A change to what an MI is built from moves platform_version; the slot contract moves only with the contract",
+  "A message over the frame limit is refused at the sender, never cut into pieces by the grid"
+ ],
+ "procedure": [
+  "sh tests/check.sh (bundle)",
+  "bash grid/tests/test_session_service_stop.sh (kit)",
+  "KIT=<kit grid> REXX_BIN=<rexx> BUSYBOX=<busybox> G54_HOME=<bundle> bash tests/qualify/it_image_grid.sh"
+ ],
+ "provenance": [
+  {
+   "artifact": "packages/rexxos_node_deploy_v0.1-dev33/README.md",
+   "sha256": "3c12164b9dc63e32aa41ced93b9124001b5dd23dfc7fb0d567392152f2833d5b",
+   "claim": "dev33: G7.2"
+  },
+  {
+   "artifact": "packages/rexxos_node_deploy_v0.1-dev33/tests/check.sh",
+   "sha256": "b16380c021f499f7eecd88cc4165e89688a0e6ac6b0e7ae14ea6ab6f2e55bbf2",
+   "claim": "dev33 checks"
+  },
+  {
+   "artifact": "packages/rexxos_node_deploy_v0.1-dev33/rexxos-node-deploy-0.1-dev33.tar.gz",
+   "sha256": "fff511becdab41b4996d241df8921f2eacad24f8cd9f207375d89abee1fb80bf",
+   "claim": "the bundle with the G7.2 kit"
+  },
+  {
+   "artifact": "packages/rexxos_node_deploy_v0.1-dev33/evidence/g7-2-session-service-stop-dev33.log",
+   "sha256": "394dc82e6efc0a6c15609834cc4a33d5cc20a9adebf6ba4483ee4b744bed6186",
+   "claim": "the class stopped while serving"
+  },
+  {
+   "artifact": "packages/rexxos_node_deploy_v0.1-dev33/evidence/g7-2-image-grid-dev33.log",
+   "sha256": "4b03d016fae54104271850b88491f1b8d045f2470e8b902d84623cef4a123c97",
+   "claim": "image grid 30/30 at platform 1.1"
+  },
+  {
+   "artifact": "packages/rexxos_node_deploy_v0.1-dev33/tests/qualify/it_image_grid.sh",
+   "sha256": "13465415f9e76394424ff2749192b96e3e83465ff7e038e320bf1b2dc3c49bf5",
+   "claim": "reads the version from the kit"
+  }
+ ],
+ "related": [
+  "nd.receiver",
+  "nd.platform",
+  "nd.contract"
+ ],
+ "qualification_boundaries": {
+  "status": "Autobuild PASS (dev33 run below); image grid here",
+  "field": "not deployed: order G7_A (release g7-3) waits for Codex"
+ }
+}
