@@ -1,0 +1,323 @@
+# Published instruction set: ARMv7-M (Cortex-M3), Thumb-2
+# Notation after the ARMv7-M Architecture Reference Manual, ARM DDI 0403, chapter A7.
+#   flags | operands | 16 bits, or 32 bits with the first halfword first
+#   flags: i  a 16-bit form that sets the flags outside an IT block and leaves them alone inside one     o  outside an IT block only
+#          s  the letter S in the pattern decides      f  always sets them      -  never
+#   A letter is a field, highest bit first.  d n m t a s l h x registers: Rd Rn Rm Rt Ra Rs RdLo RdHi Rt2;  =d the same register as Rd
+#   q the register Rm again     #i constant   #i*4 times 4   #i0 0 means 32   #M constant made of 8 bits, repeated or rotated   #W 16 bits
+#   Rm<> with a shift (y kind, i amount)   Rm>r turned by 8r   #w+1 a width   #w-i a last bit   Rn<y shifted before saturation
+#   [Rn+i*4] [Rn+Rm] [Rn+Rm<u] addresses   [Rn;PUW] with P index U add W write back   [PC+i*4] a constant near the code
+#   {L} registers   K z u v parts of a distance   c condition   e f high parts of #W
+# The most specific pattern wins.
+chip: armv7m
+title: ARMv7-M (Cortex-M3), Thumb-2 instructions
+source: ARMv7-M Architecture Reference Manual, ARM DDI 0403
+byteorder: little
+flags: N Z C V
+= LSL | Shift left | ccc-
+i | Rd, Rm, #i | 00000iiiiimmmddd
+i | Rd, =d, Rm | 0100000010mmmddd
+s | Rd, Rm, #i | 11101010010S11110iiiddddii00mmmm
+s | Rd, Rn, Rm | 11111010000Snnnn1111dddd0000mmmm
+= LSR | Shift right, zeros come in | ccc-
+i | Rd, Rm, #i0 | 00001iiiiimmmddd
+i | Rd, =d, Rm | 0100000011mmmddd
+s | Rd, Rm, #i0 | 11101010010S11110iiiddddii01mmmm
+s | Rd, Rn, Rm | 11111010001Snnnn1111dddd0000mmmm
+= ASR | Shift right, the sign comes in | ccc-
+i | Rd, Rm, #i0 | 00010iiiiimmmddd
+i | Rd, =d, Rm | 0100000100mmmddd
+s | Rd, Rm, #i0 | 11101010010S11110iiiddddii10mmmm
+s | Rd, Rn, Rm | 11111010010Snnnn1111dddd0000mmmm
+= ROR | Rotate right | ccc-
+i | Rd, =d, Rm | 0100000111mmmddd
+s | Rd, Rm, #i | 11101010010S11110iiiddddii11mmmm
+s | Rd, Rn, Rm | 11111010011Snnnn1111dddd0000mmmm
+= RRX | Rotate right by one through the carry | ccc-
+s | Rd, Rm | 11101010010S11110000dddd0011mmmm
+= ADD | Add | cccc
+i | Rd, =d, #i | 00110dddiiiiiiii
+i | Rd, Rn, #i | 0001110iiinnnddd
+i | Rd, Rn, Rm | 0001100mmmnnnddd
+- | Rd, =d, Rm | 01000100dmmmmddd
+- | Rd, SP, #i*4 | 10101dddiiiiiiii
+- | SP, SP, #i*4 | 101100000iiiiiii
+s | Rd, Rn, #M | 11110i01000Snnnn0iiiddddiiiiiiii
+- | Rd, Rn, #i | 11110i100000nnnn0iiiddddiiiiiiii
+s | Rd, Rn, Rm<> | 11101011000Snnnn0iiiddddiiyymmmm
+= ADR | The address of a place near the code | ----
+- | Rd, [PC+i*4] | 10100dddiiiiiiii
+- | Rd, [PC+i] | 11110i10000011110iiiddddiiiiiiii
+- | Rd, [PC-i] | 11110i10101011110iiiddddiiiiiiii
+= ADC | Add with carry | cccc
+i | Rd, =d, Rm | 0100000101mmmddd
+s | Rd, Rn, #M | 11110i01010Snnnn0iiiddddiiiiiiii
+s | Rd, Rn, Rm<> | 11101011010Snnnn0iiiddddiiyymmmm
+= SUB | Subtract | cccc
+i | Rd, =d, #i | 00111dddiiiiiiii
+i | Rd, Rn, #i | 0001111iiinnnddd
+i | Rd, Rn, Rm | 0001101mmmnnnddd
+- | SP, SP, #i*4 | 101100001iiiiiii
+s | Rd, Rn, #M | 11110i01101Snnnn0iiiddddiiiiiiii
+- | Rd, Rn, #i | 11110i101010nnnn0iiiddddiiiiiiii
+s | Rd, Rn, Rm<> | 11101011101Snnnn0iiiddddiiyymmmm
+= SBC | Subtract with carry | cccc
+i | Rd, =d, Rm | 0100000110mmmddd
+s | Rd, Rn, #M | 11110i01011Snnnn0iiiddddiiiiiiii
+s | Rd, Rn, Rm<> | 11101011011Snnnn0iiiddddiiyymmmm
+= RSB | Subtract the other way round | cccc
+i | Rd, Rn, #0 | 0100001001nnnddd
+s | Rd, Rn, #M | 11110i01110Snnnn0iiiddddiiiiiiii
+s | Rd, Rn, Rm<> | 11101011110Snnnn0iiiddddiiyymmmm
+= AND | And | ccc-
+i | Rd, =d, Rm | 0100000000mmmddd
+s | Rd, Rn, #M | 11110i00000Snnnn0iiiddddiiiiiiii
+s | Rd, Rn, Rm<> | 11101010000Snnnn0iiiddddiiyymmmm
+= ORR | Or | ccc-
+i | Rd, =d, Rm | 0100001100mmmddd
+s | Rd, Rn, #M | 11110i00010Snnnn0iiiddddiiiiiiii
+s | Rd, Rn, Rm<> | 11101010010Snnnn0iiiddddiiyymmmm
+= EOR | Exclusive or | ccc-
+i | Rd, =d, Rm | 0100000001mmmddd
+s | Rd, Rn, #M | 11110i00100Snnnn0iiiddddiiiiiiii
+s | Rd, Rn, Rm<> | 11101010100Snnnn0iiiddddiiyymmmm
+= BIC | And with the complement | ccc-
+i | Rd, =d, Rm | 0100001110mmmddd
+s | Rd, Rn, #M | 11110i00001Snnnn0iiiddddiiiiiiii
+s | Rd, Rn, Rm<> | 11101010001Snnnn0iiiddddiiyymmmm
+= ORN | Or with the complement | ccc-
+s | Rd, Rn, #M | 11110i00011Snnnn0iiiddddiiiiiiii
+s | Rd, Rn, Rm<> | 11101010011Snnnn0iiiddddiiyymmmm
+= MOV | Copy | ccc-
+i | Rd, #i | 00100dddiiiiiiii
+- | Rd, Rm | 01000110dmmmmddd
+o | Rd, Rm | 0000000000mmmddd
+s | Rd, #M | 11110i00010S11110iiiddddiiiiiiii
+- | Rd, #W | 11110e100100ffff0iiiddddiiiiiiii
+s | Rd, Rm | 11101010010S11110000dddd0000mmmm
+= MOVW | Copy a constant of 16 bits | ----
+- | Rd, #W | 11110e100100ffff0iiiddddiiiiiiii
+= MOVT | Put 16 bits into the upper half | ----
+- | Rd, #W | 11110e101100ffff0iiiddddiiiiiiii
+= MVN | Copy the complement | ccc-
+i | Rd, Rm | 0100001111mmmddd
+s | Rd, #M | 11110i00011S11110iiiddddiiiiiiii
+s | Rd, Rm<> | 11101010011S11110iiiddddiiyymmmm
+= CMP | Compare | cccc
+f | Rn, #i | 00101nnniiiiiiii
+f | Rn, Rm | 0100001010mmmnnn
+f | Rn, Rm | 01000101nmmmmnnn
+f | Rn, #M | 11110i011011nnnn0iii1111iiiiiiii
+f | Rn, Rm<> | 111010111011nnnn0iii1111iiyymmmm
+= CMN | Compare with the negative | cccc
+f | Rn, Rm | 0100001011mmmnnn
+f | Rn, #M | 11110i010001nnnn0iii1111iiiiiiii
+f | Rn, Rm<> | 111010110001nnnn0iii1111iiyymmmm
+= TST | And, keep only the flags | ccc-
+f | Rn, Rm | 0100001000mmmnnn
+f | Rn, #M | 11110i000001nnnn0iii1111iiiiiiii
+f | Rn, Rm<> | 111010100001nnnn0iii1111iiyymmmm
+= TEQ | Exclusive or, keep only the flags | ccc-
+f | Rn, #M | 11110i001001nnnn0iii1111iiiiiiii
+f | Rn, Rm<> | 111010101001nnnn0iii1111iiyymmmm
+= MUL | Multiply, the low 32 bits | cc--
+i | Rd, Rn, =d | 0100001101nnnddd
+- | Rd, Rn, Rm | 111110110000nnnn1111dddd0000mmmm
+= MLA | Multiply and add | ----
+- | Rd, Rn, Rm, Ra | 111110110000nnnnaaaadddd0000mmmm
+= MLS | Multiply and subtract from Ra | ----
+- | Rd, Rn, Rm, Ra | 111110110000nnnnaaaadddd0001mmmm
+= UMULL | Multiply to 64 bits, unsigned | ----
+- | Rl, Rh, Rn, Rm | 111110111010nnnnllllhhhh0000mmmm
+= SMULL | Multiply to 64 bits, signed | ----
+- | Rl, Rh, Rn, Rm | 111110111000nnnnllllhhhh0000mmmm
+= UMLAL | Multiply to 64 bits and add, unsigned | ----
+- | Rl, Rh, Rn, Rm | 111110111110nnnnllllhhhh0000mmmm
+= SMLAL | Multiply to 64 bits and add, signed | ----
+- | Rl, Rh, Rn, Rm | 111110111100nnnnllllhhhh0000mmmm
+= SDIV | Divide, signed; by 0 gives 0 | ----
+- | Rd, Rn, Rm | 111110111001nnnn1111dddd1111mmmm
+= UDIV | Divide, unsigned; by 0 gives 0 | ----
+- | Rd, Rn, Rm | 111110111011nnnn1111dddd1111mmmm
+= CLZ | Count the zeros at the top | ----
+- | Rd, Rm | 111110101011qqqq1111dddd1000mmmm
+= RBIT | Turn the bits round | ----
+- | Rd, Rm | 111110101001qqqq1111dddd1010mmmm
+= REV | Turn the bytes round | ----
+- | Rd, Rm | 1011101000mmmddd
+- | Rd, Rm | 111110101001qqqq1111dddd1000mmmm
+= REV16 | Exchange the bytes in each half | ----
+- | Rd, Rm | 1011101001mmmddd
+- | Rd, Rm | 111110101001qqqq1111dddd1001mmmm
+= REVSH | Exchange the low two bytes and extend the sign | ----
+- | Rd, Rm | 1011101011mmmddd
+- | Rd, Rm | 111110101001qqqq1111dddd1011mmmm
+= SXTH | Extend 16 bits with the sign | ----
+- | Rd, Rm | 1011001000mmmddd
+- | Rd, Rm>r | 11111010000011111111dddd10rrmmmm
+= SXTB | Extend 8 bits with the sign | ----
+- | Rd, Rm | 1011001001mmmddd
+- | Rd, Rm>r | 11111010010011111111dddd10rrmmmm
+= UXTH | Extend 16 bits with zeros | ----
+- | Rd, Rm | 1011001010mmmddd
+- | Rd, Rm>r | 11111010000111111111dddd10rrmmmm
+= UXTB | Extend 8 bits with zeros | ----
+- | Rd, Rm | 1011001011mmmddd
+- | Rd, Rm>r | 11111010010111111111dddd10rrmmmm
+= SSAT | Saturate to a signed width | ----
+- | Rd, #w+1, Rn<y | 1111001100y0nnnn0iiiddddii0wwwww
+= USAT | Saturate to an unsigned width | ----
+- | Rd, #w, Rn<y | 1111001110y0nnnn0iiiddddii0wwwww
+= SBFX | Take a field out, signed | ----
+- | Rd, Rn, #i, #w+1 | 111100110100nnnn0iiiddddii0wwwww
+= UBFX | Take a field out, unsigned | ----
+- | Rd, Rn, #i, #w+1 | 111100111100nnnn0iiiddddii0wwwww
+= BFI | Put a field in | ----
+- | Rd, Rn, #i, #w-i | 111100110110nnnn0iiiddddii0wwwww
+= BFC | Clear a field | ----
+- | Rd, #i, #w-i | 11110011011011110iiiddddii0wwwww
+= B | Branch, also with a condition | ----
+- | @c8 | 1101ccccKKKKKKKK
+- | @11 | 11100KKKKKKKKKKK
+- | @c20 | 11110zccccKKKKKK10u0vKKKKKKKKKKK
+- | @24 | 11110zKKKKKKKKKK10u1vKKKKKKKKKKK
+= BL | Branch and link | ----
+- | @24 | 11110zKKKKKKKKKK11u1vKKKKKKKKKKK
+= BX | Branch to the address in a register | ----
+- | Rm | 010001110mmmm000
+= BLX | Branch to the address in a register, and link | ----
+- | Rm | 010001111mmmm000
+= CBZ | Branch if the register is zero, forward only | ----
+- | Rn, @6 | 101100K1KKKKKnnn
+= CBNZ | Branch if the register is not zero, forward only | ----
+- | Rn, @6 | 101110K1KKKKKnnn
+= TBB | Branch by a table of bytes | ----
+- | [Rn+Rm] | 111010001101nnnn111100000000mmmm
+= TBH | Branch by a table of halfwords | ----
+- | [Rn+Rm<1] | 111010001101nnnn111100000001mmmm
+= LDR | Load a word | ----
+- | Rt, [Rn+Rm] | 0101100mmmnnnttt
+- | Rt, [Rn+i*4] | 01101iiiiinnnttt
+- | Rt, [SP+i*4] | 10011tttiiiiiiii
+- | Rt, [PC+i*4] | 01001tttiiiiiiii
+- | Rt, [Rn+i] | 111110001101nnnnttttiiiiiiiiiiii
+- | Rt, [Rn;PUW] | 111110000101nnnntttt1PUWiiiiiiii
+- | Rt, [Rn+Rm<u] | 111110000101nnnntttt000000uummmm
+- | Rt, [PC;U] | 11111000U1011111ttttiiiiiiiiiiii
+= STR | Store a word | ----
+- | Rt, [Rn+Rm] | 0101000mmmnnnttt
+- | Rt, [Rn+i*4] | 01100iiiiinnnttt
+- | Rt, [SP+i*4] | 10010tttiiiiiiii
+- | Rt, [Rn+i] | 111110001100nnnnttttiiiiiiiiiiii
+- | Rt, [Rn;PUW] | 111110000100nnnntttt1PUWiiiiiiii
+- | Rt, [Rn+Rm<u] | 111110000100nnnntttt000000uummmm
+= LDRB | Load a byte, zeros above | ----
+- | Rt, [Rn+Rm] | 0101110mmmnnnttt
+- | Rt, [Rn+i] | 01111iiiiinnnttt
+- | Rt, [Rn+i] | 111110001001nnnnttttiiiiiiiiiiii
+- | Rt, [Rn;PUW] | 111110000001nnnntttt1PUWiiiiiiii
+- | Rt, [Rn+Rm<u] | 111110000001nnnntttt000000uummmm
+- | Rt, [PC;U] | 11111000U0011111ttttiiiiiiiiiiii
+= STRB | Store a byte | ----
+- | Rt, [Rn+Rm] | 0101010mmmnnnttt
+- | Rt, [Rn+i] | 01110iiiiinnnttt
+- | Rt, [Rn+i] | 111110001000nnnnttttiiiiiiiiiiii
+- | Rt, [Rn;PUW] | 111110000000nnnntttt1PUWiiiiiiii
+- | Rt, [Rn+Rm<u] | 111110000000nnnntttt000000uummmm
+= LDRH | Load a halfword, zeros above | ----
+- | Rt, [Rn+Rm] | 0101101mmmnnnttt
+- | Rt, [Rn+i*2] | 10001iiiiinnnttt
+- | Rt, [Rn+i] | 111110001011nnnnttttiiiiiiiiiiii
+- | Rt, [Rn;PUW] | 111110000011nnnntttt1PUWiiiiiiii
+- | Rt, [Rn+Rm<u] | 111110000011nnnntttt000000uummmm
+- | Rt, [PC;U] | 11111000U0111111ttttiiiiiiiiiiii
+= STRH | Store a halfword | ----
+- | Rt, [Rn+Rm] | 0101001mmmnnnttt
+- | Rt, [Rn+i*2] | 10000iiiiinnnttt
+- | Rt, [Rn+i] | 111110001010nnnnttttiiiiiiiiiiii
+- | Rt, [Rn;PUW] | 111110000010nnnntttt1PUWiiiiiiii
+- | Rt, [Rn+Rm<u] | 111110000010nnnntttt000000uummmm
+= LDRSB | Load a byte, the sign above | ----
+- | Rt, [Rn+Rm] | 0101011mmmnnnttt
+- | Rt, [Rn+i] | 111110011001nnnnttttiiiiiiiiiiii
+- | Rt, [Rn;PUW] | 111110010001nnnntttt1PUWiiiiiiii
+- | Rt, [Rn+Rm<u] | 111110010001nnnntttt000000uummmm
+- | Rt, [PC;U] | 11111001U0011111ttttiiiiiiiiiiii
+= LDRSH | Load a halfword, the sign above | ----
+- | Rt, [Rn+Rm] | 0101111mmmnnnttt
+- | Rt, [Rn+i] | 111110011011nnnnttttiiiiiiiiiiii
+- | Rt, [Rn;PUW] | 111110010011nnnntttt1PUWiiiiiiii
+- | Rt, [Rn+Rm<u] | 111110010011nnnntttt000000uummmm
+- | Rt, [PC;U] | 11111001U0111111ttttiiiiiiiiiiii
+= LDRD | Load two words | ----
+- | Rt, Rx, [Rn;PUW*4] | 1110100PU1W1nnnnttttxxxxiiiiiiii
+= STRD | Store two words | ----
+- | Rt, Rx, [Rn;PUW*4] | 1110100PU1W0nnnnttttxxxxiiiiiiii
+= LDREX | Load a word and watch the address | ----
+- | Rt, [Rn+i*4] | 111010000101nnnntttt1111iiiiiiii
+= STREX | Store a word if nobody wrote in between; 0 when it was done | ----
+- | Rd, Rt, [Rn+i*4] | 111010000100nnnnttttddddiiiiiiii
+= LDREXB | Load a byte and watch the address | ----
+- | Rt, [Rn] | 111010001101nnnntttt111101001111
+= LDREXH | Load a halfword and watch the address | ----
+- | Rt, [Rn] | 111010001101nnnntttt111101011111
+= STREXB | Store a byte if nobody wrote in between | ----
+- | Rd, Rt, [Rn] | 111010001100nnnntttt11110100dddd
+= STREXH | Store a halfword if nobody wrote in between | ----
+- | Rd, Rt, [Rn] | 111010001100nnnntttt11110101dddd
+= CLREX | Stop watching | ----
+- | | 11110011101111111000111100101111
+= LDM | Load many registers | ----
+- | Rn!, {L} | 11001nnnLLLLLLLL
+- | Rn!W, {L} | 1110100010W1nnnnLLLLLLLLLLLLLLLL
+= LDMDB | Load many registers, downward | ----
+- | Rn!W, {L} | 1110100100W1nnnnLLLLLLLLLLLLLLLL
+= STM | Store many registers | ----
+- | Rn!, {L} | 11000nnnLLLLLLLL
+- | Rn!W, {L} | 1110100010W0nnnnLLLLLLLLLLLLLLLL
+= STMDB | Store many registers, downward | ----
+- | Rn!W, {L} | 1110100100W0nnnnLLLLLLLLLLLLLLLL
+= PUSH | Put registers on the stack | ----
+- | {L;LR} | 1011010RLLLLLLLL
+- | {L} | 1110100100101101LLLLLLLLLLLLLLLL
+= POP | Take registers from the stack | ----
+- | {L;PC} | 1011110RLLLLLLLL
+- | {L} | 1110100010111101LLLLLLLLLLLLLLLL
+= IT | The next one to four instructions have a condition | ----
+- | c:M | 10111111ccccMMMM
+= SVC | Call the system | ----
+- | #i | 11011111iiiiiiii
+= BKPT | Stop for a debugger; 0xAB asks it for a service | ----
+- | #i | 10111110iiiiiiii
+= NOP | Nothing | ----
+- | | 1011111100000000
+- | | 11110011101011111000000000000000
+= YIELD | A hint, nothing here | ----
+- | | 1011111100010000
+= WFE | Wait for an event | ----
+- | | 1011111100100000
+= WFI | Wait for an interrupt | ----
+- | | 1011111100110000
+= SEV | Send an event | ----
+- | | 1011111101000000
+= CPSIE | Allow interrupts: I PRIMASK, F FAULTMASK | ----
+- | IF | 10110110011000if
+= CPSID | Hold interrupts back: I PRIMASK, F FAULTMASK | ----
+- | IF | 10110110011100if
+= MRS | Copy a special register | ----
+- | Rd, special | 11110011111011111000ddddiiiiiiii
+= MSR | Write a special register | cccc
+- | special, Rn | 111100111000nnnn10001000iiiiiiii
+= DMB | Data memory barrier | ----
+- | barrier | 1111001110111111100011110101iiii
+= DSB | Data synchronisation barrier | ----
+- | barrier | 1111001110111111100011110100iiii
+= ISB | Instruction synchronisation barrier | ----
+- | barrier | 1111001110111111100011110110iiii
+! UDF | is undefined on purpose
+! LDRT STRT LDRBT STRBT LDRHT STRHT LDRSBT LDRSHT | loads and stores as an unprivileged program, which needs the memory protection unit
+! LDC STC MCR MRC MCRR MRRC CDP | needs a coprocessor, and the Cortex-M3 has none
+! VADD VSUB VMUL VDIV VMOV VLDR VSTR VCVT VCMP VPUSH VPOP | needs the floating-point unit of a Cortex-M4F or M7
+! SMLABB SMLAD SMUAD QADD QSUB UADD8 SADD16 SEL USAD8 PKHBT SXTAB UXTAB UXTAH SXTAH SMMUL UQADD8 | needs the DSP instructions of a Cortex-M4 or M7
+! SWI | is SVC on this chip
+! RSC | is not in Thumb-2: use RSB and carry
