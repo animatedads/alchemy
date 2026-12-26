@@ -1,0 +1,89 @@
+# Cornerman v0.1-dev9: the MCP and web front doors on zonal ApplicationAuthorization.
+# Expectations sealed before any of this code was written.
+# Architecture: Tom Dyer (7 Dec 2026 19:57: zonal role authorization; 19:58: a
+# zone file Tom signs is the zone authority, companies declare where their
+# clients are; 20:08: best routing, in zone, and routing at all; 23:32:
+# continue, the migration of both doors). Tom's readings, 23:4x: stored data
+# under a residency policy never reaches an out-of-zone model (ZONE_DENIED);
+# Sovereign Fronted's model-facing calls carry the fronted file as their data,
+# and the name map stays inside the method; a client with no attested location
+# is one signed RECIPIENT:UNDECLARED endpoint whose footprint is every country.
+# Kit: alchemy_secured_dispatch_v0.1-dev6 (AuthorizationConfiguration,
+# ApplicationAuthorization, SecuredIngress, McpSecuredAdapter, zonal gate),
+# oorexx_access_roles_v0.1-dev3, StorageZoning.cls as pinned by
+# oorexx_memory_fabric_xtp_candidate8 (ChatGPT).
+# Call sites (Code-Assist dev2 on dev8, ChatGPT, REQ-00008459; checked against
+# source at 7f8bd74 by Claude, REQ-00008477): CornermanGateway.cls:34 and :46
+# (SessionDispatcher~dispatch); CornermanConsole.cls:54, :72, :104 and :106,
+# SecuredAdapters.cls:56, :64 and :75 (SecuredIngress~invoke and its kit callers).
+# Expectations: Claude (Opus 5.5), 2026-12-07, worked by hand.
+#
+# Readings taken by Claude, for Tom to overturn:
+#  - one zonal AuthorizationConfiguration, family CORNERMAN.DOORS, with the two
+#    dev6 scopes CORNERMAN.MCP (front door mcp) and CORNERMAN.WEB (front door
+#    wire), the dev6 ceilings, the dev6 roles CORNERMAN.USER and
+#    CORNERMAN.USER.READONLY and their grants; bindings stay in roles.sqlite,
+#    now with countries.
+#  - the zone file (Tom's) gains DOMAIN lines for the two scopes, ROLE lines for
+#    the two door roles, MODEL lines placing each second-opinion provider, and
+#    the word ANY (every country) for an endpoint footprint. The doors take
+#    every country set from the zone file; none is written in code.
+#  - one live book: the doors and the admin scope read the same StorageZoneBook.
+#  - the data a call carries: the account's tenant record
+#    CORNERMAN:TENANT:<tenant>, digest-bound to the tenant and its company
+#    policy, in the countries of the company's personal-data zone, or GLOBAL
+#    when no policy names one. policy.statement and policy.acknowledge carry
+#    the company's statement record (GLOBAL: it is published to members) and
+#    nothing else. fronted.open, fetch, return, retain and status carry the
+#    job's fronted-file record (GLOBAL) when the job has a fronted file, and
+#    nothing else. opinion.send also carries the leg from this node to the
+#    quote's provider, as the zone file places it.
+#  - the recipient: on the MCP door, RECIPIENT:CLIENT:<host of the OAuth
+#    client_id the token was issued to> when the zone file names it; on the web
+#    door, RECIPIENT:COMPANY:<id> when the company declares RECIPIENTS;
+#    otherwise RECIPIENT:UNDECLARED. The caller string (provider/region) stays
+#    testimony for SOVEREIGN_DATA hops and is never zone evidence.
+#  - at a node outside an account's personal-data zone the door refuses
+#    ZONE_DENIED; the service then gives the dev3 answer, REFER with the zone's
+#    endpoint, and starts the tenant move, for an ACTIVE account only.
+#  - ShCornerman~dispatch stays the business-logic harness, reached by no door.
+#    Z04 and Z06 remain true of the business layer behind the doors; DZ05 and
+#    DZ06 supersede them for every call that arrives through a door.
+#  - the earlier batteries change only in their fixtures: every test node gets
+#    a zone file signed with a scratch key (tests/TestZones.cls), placing the
+#    batteries' OAuth client hosts in GB; test companies whose members use the
+#    user channel under a personal-data zone declare RECIPIENTS=GB; and
+#    unit_secured's direct calls on the dev6 dispatcher (CS03, CS06, the CS18
+#    profile) use the ingress API instead.
+#  - every key and zone file in the tests is made in scratch; zone.key and each
+#    node's zone.book are Tom's.
+#
+# The route
+DZ01 both front doors are ApplicationAuthorization services started from one zonal AuthorizationConfiguration: CornermanAuthority.cls builds no SessionDispatcher and passes no legacyUnzoned; the locked gateway holds only sealed ingresses and calls invoke (web) or toolsCall (MCP), never dispatch; its own direct call to a protected method is still refused 98.948
+DZ02 without zone.book or zone.key, or with a zone file whose MAC fails, or one that lacks either door's DOMAIN line or either door role's ROLE line, the service starts, both doors answer AUTHORITY_UNAVAILABLE, nothing runs, and the service log says why
+DZ03 a call that runs leaves an audit record carrying its ZONE_EVIDENCE identity; a call refused by the zone leaves one record at STAGE ZONE_ADMISSION and no method runs; the service log carries both without argument values
+#
+# Residency through the MCP door (UKEU node, a company with personal data in UKEU)
+DZ04 slot.search from an OAuth client the zone file places in GB runs and answers the slot
+DZ05 the same call from a client the zone file places in the US is refused ZONE_DENIED, the slot store is not read and no SOVEREIGN_DATA event is raised
+DZ06 the same call from a client the zone file does not name is RECIPIENT:UNDECLARED and refused ZONE_DENIED; for an account under no residency policy (GLOBAL data) the same unnamed client runs
+DZ07 the caller string sent with a call changes nothing: the US client sending caller "anthropic/eu" is still refused, and the GB client sending "anthropic/us" still runs
+#
+# Sovereign Fronted from an out-of-zone model (UKEU node)
+DZ08 the US client runs fronted.open, fetch, return, retain and status; fetch's zone evidence names the job's fronted-file record and not the tenant record; a returned row carrying a withheld name is still caught LEAK (dev4)
+#
+# Second opinions: best routing, in zone
+DZ09 opinion.send for a UKEU tenant to a provider the zone file places in GB runs; to a provider it places in the US, ZONE_DENIED and the recorded transport holds no request; to a provider it does not place, ZONE_DENIED
+#
+# The web door
+DZ10 a member's browser is RECIPIENT:COMPANY:<id> when the company declares RECIPIENTS: user-channel actions on the tenant run when those countries lie inside the company's personal-data zone, and are refused ZONE_DENIED when they do not or when the company declares none; policy.acknowledge runs in every case
+#
+# Out of zone, expiry, bindings
+DZ11 at the US node, an MCP call of an ACTIVE account whose company puts personal data in UKEU is refused ZONE_DENIED by the door and answered REFER with the UKEU endpoint, and the tenant move starts (dev3 Z01 and T01 through the door); the same account SUSPENDED gets the door's answer and no move
+DZ12 an expired endpoint (this node, the client or the provider), a suspended book and a quarantined book each refuse every door call ZONE_DENIED, data-free ones included; resumed, calls run again
+DZ13 a binding made before dev9 (no countries) is rebound once at start with its role's countries from the zone file, and the rebind is logged with a count; a binding cannot be wider than its role; CS04, CS05, CS07 and CS13 hold for rebound bindings
+DZ14 the gateway source sends no dispatch and names no dispatcher; CmAdminConsole is unchanged and its suspend and resume still reach SecuredIngress~invoke through dispatchSemanticAction:super (CornermanConsole.cls:104 and :106)
+#
+# Cost and the floor
+DZ15 the time of an MCP call through the zonal door is measured and recorded with the Crypto provider installed; no target is claimed
+DZ16 all 202 earlier sealed expectations still pass, with both doors zonal and only the fixture changes stated above

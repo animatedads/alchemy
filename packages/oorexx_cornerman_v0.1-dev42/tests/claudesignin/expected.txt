@@ -1,0 +1,41 @@
+Cornerman v0.1-dev39: sign in with Claude. Architecture and decision: Tom Dyer (24 Dec 2026, 17:14: "that's for the log on to claude to painlessly pass through claude -> cornerman").
+Expectations: Claude (Opus 5.6), Cornerman chat, 24 Dec 2026, written before the code.
+Rules of the other side: platform.claude.com/docs/en/manage-claude/oauth-apps (sign-in-with-claude-flow, -setup, -scopes-tokens-and-claims, -id-token-signatures, sign-in-from-your-connector, endpoints-and-parameters), read on 24 Dec 2026.
+Limits of this version: RS256 only (one setting of the app in the Console), a client secret, no refresh token, no linked billing.
+
+SETTINGS
+CL01 Without claudesignin=ON nothing changes: no button, /signin/claude and its callback answer 404, idp_hint is ignored, and the HTTPS client is not loaded for it.
+CL02 With claudesignin=ON, listen is refused, with a code and a reason, when one of these is missing or unsound: claudeclient, secrets/claude-client.secret (there, not empty, not readable by group or others), outsideca, privacyurl and termsurl (https). selftest says the same and opens no socket.
+
+THE WAY OUT AND BACK
+CL03 /signin/claude answers 303 to https://auth.claude.com/oauth/authorize with response_type=code, client_id, redirect_uri (the site's own /signin/claude/callback), scope "openid email", state, nonce, code_challenge and S256. State, nonce and verifier are new each time; the verifier is in no address. The browser gets a cookie that is HttpOnly, Secure and SameSite=Lax.
+CL04 The callback checks state, then iss, then error. An unknown, used or 15 minutes old state, a state of another browser, a missing or other iss, or an error: nothing is sent to Anthropic, nobody is signed in, and the page offers another try and the e-mail link.
+CL05 A sound callback makes one POST to the token endpoint with grant_type, code, code_verifier, redirect_uri, client_id and client_secret in the body. The verifier fits the challenge that was sent. While the other side takes 3 seconds, other people are each answered within 1 second.
+CL06 The ID token is refused, and nobody is signed in and no account is made, for: a changed signature, a key that is not in the set, ES256, HS256 or none, another iss, another aud, an expired one, one not yet valid, a wrong or missing nonce, a missing or over-long sub.
+CL07 The keys come from the jwks_uri of the discovery document and are kept for at most a day. A token with a new key id makes one new fetch, and then it is accepted. A jwks_uri on another host than the issuer's is refused.
+
+WHO IT IS
+CL08 A person who is known by sub is signed in, also when the address at Claude has changed. The account's address stays.
+CL09 A new person with a verified address sees the address and the links to the privacy policy and the terms. There is an account only after the button on that page, in the same browser, once. Then the person is signed in.
+CL10 A verified address that has an account here: the Claude identity is joined to it and the person is signed in.
+CL11 An address that Claude does not call verified, or an account that has another Claude identity already: no account, no session and no join. A sign-in link goes to the address. Confirmed in the same browser it signs in and joins; the next sign-in with Claude goes straight in. Confirmed in another browser it signs in there and joins nothing.
+CL12 No address or an unusable one: the page says so and offers the e-mail link.
+
+FROM CLAUDE TO CORNERMAN
+CL13 /authorize with idp_hint=claude and nobody signed in goes straight to Claude; afterwards the person lands on the permission screen of that same request. Without the hint the page offers both ways. A person who is signed in sees the permission screen at once.
+CL14 The permission screen is always shown and names the application, the host it returns to and the account's address. Its form carries the account: if the browser is signed in to another account by then, the answer does not count and the screen is shown again for the account that is signed in.
+CL15 The address of a company whose people sign in in another zone is referred there and nothing is written here: by Claude and by the e-mail form. (The e-mail form of the listener has not done so since dev25.)
+
+KEEPING AND DELETING
+CL16 The identity goes with an account that moves to another node, and signs in there. A purge takes it out of the store and out of every kept snapshot.
+CL17 No log line has the client secret, a code, a token, a verifier, a state, a sub or an address. A refusal is logged with its code.
+CL18 Anthropic not reachable: a page that says so, within the time limit. At most a quarter of the workers wait for Anthropic; one more person is asked to try again shortly, and that person's attempt is not used up.
+CL19 At most 2000 attempts are kept, in memory only; the oldest go first.
+CL20 tools/mi/MANIFEST.txt names the settings, the secret and the two hosts.
+
+FOR THE TEACH CHAT (REQ-00015011)
+CF01 opinion.prepare with confirmBy "client": the same quote, and the answer has no address for the model to pass on and no instruction to call opinion.send; it says that the client asks the person. It can still be confirmed only by the person.
+CF02 Any other confirmBy is INVALID_ARGUMENT, and nothing is quoted. Without it the answer is as before.
+
+SELF
+PV18 The changed classes answer 0.1-dev39, and all 659 earlier expectations pass.
