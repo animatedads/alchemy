@@ -1,0 +1,36 @@
+oorexx_cornerman_task v0.1-dev1: Task SLAM as a Cornerman plugin, with the bench as judge. Architecture: Tom Dyer.
+Engine: ChatGPT (oorexx_cornerman_task_slam v0.1-dev6, not changed). Expectations: Claude (Opus 5.6), Cornerman chat, 26 Dec 2026, before the code.
+
+THE PLAN
+TK01 task.propose takes a plan as one JSON text: title, scope, steps (id, text, after, engine, attempts, minutes, tests with input, expect, exit) and, if wanted, not_taken as branches.choose gives it. What is wrong is refused with its place, such as steps[2].tests[1].expect, and nothing is kept.
+TK02 The engine of a step must be one that the bench offers. Its title, version and caution stand in the plan.
+TK03 The test template is written by the plugin from the tests. The plan's hash covers title, scope, words, tests and ways not taken: one changed character gives another hash.
+TK04 A plan that /approvals could not show whole is refused at task.propose.
+
+THE PERSON'S SEAL
+TK05 No tool seals. The plan waits at /approvals with each step and each test whole. Yes seals exactly the plan that was shown. No is kept, and exactly the same plan is not taken again.
+TK06 A yes that the engine refuses, such as while an attempt is under way, answers FAILED with the reason, and nothing changes.
+
+THE WORK
+TK07 task.claim works only on a sealed plan and when the steps before it have passed. It gives attempt, fence, until when, the words of the step and its tests.
+TK08 task.submit runs every test of the step on the bench with the program as it was given, and answers PASSED only when all pass. The verdict is entered by Cornerman's own actor. No argument of any tool carries a verdict, output or evidence.
+TK09 A test that fails says which one, and the first line that differs with what was expected and what came, or the bench's refusal with its line. Undefined behaviour is a failure also when the output is right. A program that has not ended within the bench's steps has failed.
+TK10 Output is compared byte for byte, except newlines at its very end. The value of main or exit must be the one in the test (0 when not given).
+TK11 After the last allowed attempt the step is closed. The answer says that a new revision needs the person's seal, and gives the words for a TESTED blocker in the thought branches.
+TK12 When the bench does not answer, the program is kept, no verdict is made and no attempt is lost. task.check asks for the verdict later, and no test is run twice for it.
+TK13 A new revision names the sealed plan as its parent. A step that could never run under it is refused at task.propose with the reason (BranchPlan~stuck).
+
+THE RECORD
+TK14 Every event is kept with its number, the mark of the one before and the core's mark. After a restart everything is as it was. When an event is changed, missing in between, or another account's, the task is refused as not sound and nothing is written to it.
+TK15 The same request twice gives one event and the same answer.
+TK16 Another account and another tenant do not find the task. A read-only person can list and show, and nothing else.
+
+WHAT IT COSTS
+TK17 The bench's steps are charged once for each submit that got a verdict. Proposing, sealing, claiming and reading cost no steps.
+
+THE FIRST PROOF
+TK18 With three real parts (Cornerman, the bench in its own process, ChatGPT's C interpreter): a plan is proposed over MCP, a person seals it at /approvals over HTTPS, a C program with a fault fails with the line that differs, the corrected one passes, and the step after it opens. A stand-in takes the LLM's place.
+
+SELF
+TK19 Every file of the engine has the SHA-256 that its own manifest gives.
+TK20 The README says what a pass does not prove: whoever writes the program sees the tests, and a program can be written to fit them alone.

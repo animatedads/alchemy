@@ -1,0 +1,65 @@
+{
+ "schema": "cornerman.plugin/1",
+ "id": "task",
+ "version": "0.1-dev1",
+ "title": "Tasks",
+ "summary": "A programming job as a plan with tests: you seal it, an agent does the work, and Cornerman runs the tests and says whether it passed.",
+ "credits": {"architect": "Tom Dyer", "coder": "Claude (Opus 5.6); engine Task SLAM ChatGPT", "lane": "sleeper-hold"},
+ "package": {"main": "CmTaskSurface.cls", "files": [
+  {"path": "CmTaskSurface.cls", "sha256": "b3fe05ee78aed2848efb2e72106ba29872d692ab514646b02aefc2aa756056e1"},
+  {"path": "TaskPlan.cls", "sha256": "e71e205fc1498afe02f840cf6002e0451fe38375f2673566d3c1477a0d2452c6"},
+  {"path": "TaskHost.cls", "sha256": "c47210fc3cd1688112f4045f0cce02ba720c89a70d6e4206f9016599e51e348a"},
+  {"path": "TaskJudge.cls", "sha256": "2141327ca6bfe7b946c543f29f3b80972d1c711f488a56f3f12425f4389e8948"}
+ ]},
+ "surface": "CmTaskSurface",
+ "placement": "CORE_MI",
+ "requires": {"core": ">=0.1-dev42", "tools": ["bench.engines", "bench.open", "bench.run", "bench.state", "bench.close"]},
+ "scopes": {"task.read": "READONLY", "task.work": "USER"},
+ "data": {"stores": [{"name": "tasks", "residency": "ZONED"}, {"name": "record", "residency": "ZONED"}, {"name": "programs", "residency": "ZONED"}, {"name": "results", "residency": "ZONED"}]},
+ "meters": ["task.verdicts"],
+ "events": ["task.event"],
+ "approvals": {"scope": "task.work", "list": "listWaiting", "answer": "takeAnswer"},
+ "tools": [
+  {"name": "task.propose", "title": "Propose a plan with tests", "description": "Turn a programming job into steps with tests, before any program is written. The person reads the plan and its tests on the Cornerman site and says yes or no; no tool can. With task, a new plan for that task in place of its old one. Write tests that would catch a wrong program: edge cases, empty input, large values.",
+   "method": "toolPropose", "scope": "task.work", "effect": "WRITE", "idempotent": false,
+   "inputSchema": {"type": "object", "additionalProperties": false, "properties": {
+     "plan": {"type": "string", "minLength": 2, "maxLength": 65536, "description": "The plan as one JSON object. title: one line. scope: what the work is for. steps, 1 to 10: each has id (such as S1), text (what the program must do), engine (an id from bench.engines, such as c), tests (1 to 10, each with expect, the exact output, and if needed input, what the program reads, and exit, the value of main, 0 if left out), and if needed after (ids of steps that must pass first) and attempts (3 if left out). not_taken: other ways and why not, as branches.choose gives them. Each step is one whole program."},
+     "task": {"type": "string", "minLength": 2, "maxLength": 4, "description": "An existing task, such as K1, to give it a new plan."}
+    }, "required": ["plan"]}}
+  ,
+  {"name": "task.list", "title": "Your tasks", "description": "The tasks of this account: id, title and how each stands.",
+   "method": "toolList", "scope": "task.read", "effect": "READ", "idempotent": true,
+   "inputSchema": {"type": "object", "additionalProperties": false, "properties": {
+    }, "required": []}}
+  ,
+  {"name": "task.show", "title": "One task", "description": "The sealed plan with every test, how each step stands, the last verdict and what comes next. If an attempt is under way, its attempt and fence.",
+   "method": "toolShow", "scope": "task.read", "effect": "READ", "idempotent": true,
+   "inputSchema": {"type": "object", "additionalProperties": false, "properties": {
+     "task": {"type": "string", "minLength": 2, "maxLength": 4, "description": "Such as K1."}
+    }, "required": ["task"]}}
+  ,
+  {"name": "task.claim", "title": "Take a step", "description": "Begin an attempt at a step of a sealed plan whose earlier steps have passed. The answer has the attempt and the fence that task.submit needs. An attempt lasts 60 minutes, and a step has only a few.",
+   "method": "toolClaim", "scope": "task.work", "effect": "WRITE", "idempotent": false,
+   "inputSchema": {"type": "object", "additionalProperties": false, "properties": {
+     "task": {"type": "string", "minLength": 2, "maxLength": 4, "description": "Such as K1."},
+     "step": {"type": "string", "minLength": 1, "maxLength": 12, "description": "Such as S1."}
+    }, "required": ["task", "step"]}}
+  ,
+  {"name": "task.submit", "title": "Hand in a program", "description": "Hand in the whole program for an attempt. Cornerman runs every sealed test on its emulator and answers PASSED or FAILED, with the line that differs or the rule of the language that was broken. When the emulator cannot run the program it says so, and the attempt goes on. You do not report results.",
+   "method": "toolSubmit", "scope": "task.work", "effect": "WRITE", "idempotent": false,
+   "inputSchema": {"type": "object", "additionalProperties": false, "properties": {
+     "task": {"type": "string", "minLength": 2, "maxLength": 4, "description": "Such as K1."},
+     "step": {"type": "string", "minLength": 1, "maxLength": 12, "description": "Such as S1."},
+     "attempt": {"type": "string", "minLength": 1, "maxLength": 80, "description": "From task.claim."},
+     "fence": {"type": "string", "minLength": 1, "maxLength": 80, "description": "From task.claim."},
+     "program": {"type": "string", "minLength": 1, "maxLength": 200000, "description": "The whole program."}
+    }, "required": ["task", "step", "attempt", "fence", "program"]}}
+  ,
+  {"name": "task.check", "title": "Ask for a verdict again", "description": "For a program that was handed in while the bench could not answer: runs its tests now. A verdict that is there is given again.",
+   "method": "toolCheck", "scope": "task.work", "effect": "WRITE", "idempotent": true,
+   "inputSchema": {"type": "object", "additionalProperties": false, "properties": {
+     "task": {"type": "string", "minLength": 2, "maxLength": 4, "description": "Such as K1."},
+     "step": {"type": "string", "minLength": 1, "maxLength": 12, "description": "Such as S1."}
+    }, "required": ["task", "step"]}}
+ ]
+}
