@@ -1,0 +1,23 @@
+{
+ "authority": "project-artifact",
+ "id": "rexxmas-cpp.limits",
+ "kind": "article",
+ "section": "interfaces",
+ "sphere": "rexxmas-cpp",
+ "title": "What is refused although it is right C++",
+ "version": "0.3",
+ "summary": "These are refused in v36.0. No single gap stops many programs any more; each batch of new programs stops on different ones. The next step is therefore another set of programs by somebody else, best the private set of the Bench chat, and short lines on the parts that are new here. A refusal names what is missing; tests/open holds three whole programs that are refused, and blind34d_alloc, which runs now and is there by oversight.",
+ "invariants": [
+  "Threads: std::packaged_task and std::condition_variable.",
+  "Templates: specialisations for a const type or a function type, a class template inside a class template, a pack in the arguments of a variable template, deduction guides that say more than a constructor does.",
+  "Classes: a copy of an object with a virtual base, the same base twice, members of the same name in a base and a derived class, std::nested_exception as a base.",
+  "Library: node handles (map::extract), unordered containers with an == of their own, a string_view of a string whose length has changed.",
+  "Memory: new (place) in the place of a variable or a union member, sizeof of a class with alignas, offsetof, pointers to arrays.",
+  "Plain strcpy, gets, scanf, system and popen are refused on purpose. std::strcpy is checked against the size of the array; sscanf is checked in every argument.",
+  "Known and not refused: auto r = b[5] of a bitset is a copy here; in C++ it follows the bit."
+ ],
+ "provenance": [
+  {"artifact": "packages/oorexx_rexxmas_cpp_v36.0/README.md", "sha256": "a7601f4f949e8ffb8e0d4d09d2c3c2b5b4c62c52c7282669a8af3905fd20dbde"}
+ ],
+ "related": ["rexxmas-cpp.expect", "rexxmas-cpp.tests"]
+}
