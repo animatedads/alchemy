@@ -1,0 +1,55 @@
+{
+ "kind": "article",
+ "id": "asm.umi",
+ "sphere": "oorexx-asm-machine",
+ "version": "0.1-dev27",
+ "title": "Running an engine in a uMI",
+ "section": "start",
+ "summary": "A run can be a pure function, text in and text out, so a uMI can do it. The Machine Interface assembles, reads ELF files and keeps recordings; the uMI holds one program at a time and only runs it.",
+ "authority": "built and tested offline (architecture Tom Dyer; code Claude (Opus 5.6) up to 0.1-dev18, and Claude (Fable 5.2) from 0.1-dev19, who wrote this; 2026-12-26; Machine Interface in the four releases 0.1-dev10, 0.1-dev11, 0.1-dev12 and 0.1-dev13 by Claude (Fable 5.2))",
+ "invariants": [
+  "The entry is asmRun(request, job, step); the engine is one source text with one chip, no files and no ::requires",
+  "The same request always gives the same answer, so a lost uMI is replaced and asked again",
+  "The machine made from a recording shows and never runs: step and poke are refused (RECORDED_ONLY)",
+  "A recording is taken as hostile: a wrong line is refused as BAD_RECORD",
+  "The published 16 MiB QEMU guest is enough for the 6502 only; 32 MiB of heap ran all eight chips, with an FPGA all but x86-64, which ran with 64. The ATmega example needs 64. The heap is compiled into the guest, -m alone does not change it"
+ ],
+ "procedure": [
+  "engine=.AsmEngine~text('z80'); sha=host~load(engine)",
+  "request=.AsmRecording~request(machine,20000,.array~of(.array~of(5,'flip_bit','A',3)))",
+  "r=host~run(sha,'asmRun','J1',1,1,request,60000)",
+  "rec=.AsmRecording~new(request,r~output); rec~machine~goTo(5); say rec~outcome rec~steps",
+  "rexx engine.rex z80 FILE writes the engine to a file"
+ ],
+ "provenance": [
+  {
+   "artifact": "packages/oorexx_asm_machine_v0.1-dev27/src/AsmRun.cls",
+   "sha256": "7f44fa0aab271c23b7980d90858937bc69bc355710c9b7010b24f691c121169a",
+   "claim": "both texts, line by line"
+  },
+  {
+   "artifact": "packages/oorexx_asm_machine_v0.1-dev27/src/AsmRecording.cls",
+   "sha256": "4db4ef619612fe8e5c00426fe7f5ec1cb09b840590c3bf5ee377cee7b102ee8b",
+   "claim": "the half in the Machine Interface"
+  },
+  {
+   "artifact": "packages/oorexx_asm_machine_v0.1-dev27/src/AsmEngine.cls",
+   "sha256": "9ed1e51238ad33888d5fe4c4125105f9be0b21611afe8dff069194a13ff6113e",
+   "claim": "builds the engine text"
+  },
+  {
+   "artifact": "packages/oorexx_asm_machine_v0.1-dev27/tests/witness/umi_engines.rex",
+   "sha256": "d8ccb0d3f670ba5cc2318e3d48672c3454b8964d3d4a72c0ea326cbef836210e",
+   "claim": "all chips in a uMI guest"
+  },
+  {
+   "artifact": "packages/oorexx_asm_machine_v0.1-dev27/tests/test_run.rex",
+   "sha256": "829b6ce85e4ce4a225a2d20682dd292f0da737c400f0b8b77968c7271873c3ed",
+   "claim": "faults and lying guests"
+  }
+ ],
+ "qualification_boundaries": {
+  "status": "2154 suite checks pass; 0 unexplained differences from hardware, QEMU, SingleStepTests, uCsim or simavr; 63 of 63 compiled C runs agree",
+  "field": "ooRexx 5.3.0 from the GitHub mirror; dev1 to dev26 also in Autobuild; not run on r13196"
+ }
+}

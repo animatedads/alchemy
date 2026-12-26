@@ -1,0 +1,110 @@
+{
+ "kind": "article",
+ "id": "asm.ppc",
+ "sphere": "oorexx-asm-machine",
+ "version": "0.1-dev27",
+ "title": "The ppc64 chip: IBM Power with 64 bits",
+ "section": "start",
+ "summary": "The Power ISA version 3.0, 64-bit, big-endian: the 158 fixed-point and branch instructions of a program in problem state, in the syntax of the GNU and LLVM tools, with Linux system calls. It is the processor under AIX and IBM i. This release is the processor; it is not yet an AIX.",
+ "authority": "built and tested offline (architecture Tom Dyer; code Claude (Opus 5.6) up to 0.1-dev18, and Claude (Fable 5.2) from 0.1-dev19, who wrote this; 2026-12-26; Machine Interface in the four releases 0.1-dev10, 0.1-dev11, 0.1-dev12 and 0.1-dev13 by Claude (Fable 5.2))",
+ "invariants": [
+  "Registers R0 to R31, LR, CTR and CR; XER is the flags SO OV CA OV32 CA32",
+  "Each of the 32 bits of CR has a value or has none: the state key K.CR.BITS has a mark for each bit",
+  "What the book leaves undefined has no value: the upper half of a register after MULHW MULHWU DIVW DIVWU MODSW MODUW, the whole register after a division by zero, CR0 after those with a dot, all but the four bits of the field after MFOCRF",
+  "A value that is known in part goes on: an instruction asks only for the bytes it reads, and its result is known as far as its operands were",
+  "Marks are kept for each byte in K.Rn, and for each of the 64 bits in K.Rn.BITS where the bytes do not say it all (logic, rotate, shift, moves to and from CR)",
+  "A byte without a value stops the program only where it decides something: an address, a branch, a comparison, a count, a value for the system",
+  "A program starts with SO and OV clear and without a carry: ADDE before a carry exists is refused (UNDEFINED_FLAG)",
+  "At the start R1 is 256 bytes below the top of the stack and R12 holds the entry address, as the ELF V2 ABI says; R14 to R31 are checked as preserved",
+  "System calls: SC with the number in R0 and arguments in R3 to R5; read 3, write 4, exit 1",
+  "Registers are written r3, %r3 or 3; the simplified mnemonics of the book are accepted (li mr cmpdi sldi beq bdnz blr and their relatives, with + and - hints)",
+  "@l @h @ha @higher @highest are supported",
+  "Since 0.1-dev24 the text that clang -S writes for powerpc64 with -mabi=elfv2 is taken: the anchor .TOC., name@toc with @ha and @l, .tc and .localentry; a BL inside the file goes to the local entry of a function",
+  "Since 0.1-dev24 AsmElf.cls reads linked ELF files of the ELF V2 ABI for this chip; ELF V1 and little-endian are refused by name",
+  "Refused by name: floating point, VMX and VSX, the string instructions, privileged instructions, special registers other than XER, LR and CTR",
+  "Not in this release: XCOFF, the assembler dialect of AIX, ELF V1, @got and thread-local storage, the calls and the library of AIX",
+  "Witnesses: llvm-mc for the assembler; QEMU through Unicorn for the instructions that a 32-bit Power processor also has; a second model in Python by the same author for the 64-bit ones; C through clang against the answer of an x86-64 processor",
+  "Unicorn runs its Power models in 32-bit mode only and refuses the 64-bit instructions: the compiled C is the independent check of those",
+  "Since 0.1-dev24 Ghidra's description of the processor (package pypcode) is a third witness: its p-code for each instruction is executed and compared; it covers about six in ten of the cases that QEMU does not run",
+  "Ghidra's description departs from the book in three places, where the book decides: BCLR and BCCTR keep the two low bits of LR and CTR, the divisions without O write OV and SO, SRADI with a dot does not record CR0",
+  "Nothing was run on a Power processor"
+ ],
+ "procedure": [
+  "rexx asm.rex run examples/hello.ppc",
+  "rexx asm.rex trace examples/hello.ppc",
+  "rexx asm.rex isa ppc64 rldicl",
+  "m=.AsmMachines~build('ppc64',source); m~run(5000); say m~cpu~resultValue",
+  "rexx tests/witness/run_bytes.rex FILE ppc64 10000000 runs a flat binary linked at that address",
+  "sh tests/witness/compiled.sh ppc64 needs clang with a PowerPC target and ld.lld",
+  "python3 tests/witness/ghidra_ppc.py CASES needs pip install pypcode",
+  "rexx asm.rex run a.out --entry fib --set r3=10 calls one function of a linked program",
+  "rexx tests/witness/run_text.rex FILE.s ppc64 entry",
+  "python3 tests/witness/unicorn_ppc.py CASES needs pip install unicorn; CASES comes from rexx tests/witness/random_ppc.rex 20 1 CASES"
+ ],
+ "provenance": [
+  {
+   "artifact": "packages/oorexx_asm_machine_v0.1-dev27/src/Ppc64.cls",
+   "sha256": "10e516fe2ab38dcc7d80b2a2470f58144c21ec7f475b295555ebb409ba1ab185",
+   "claim": "the chip and its assembler"
+  },
+  {
+   "artifact": "packages/oorexx_asm_machine_v0.1-dev27/isa/ppc64.isa",
+   "sha256": "2907d9de6c8a8ca80b38e20dde49fea0ca3e8d6778a870a21b6c2574f9fe1542",
+   "claim": "the 158 instructions"
+  },
+  {
+   "artifact": "packages/oorexx_asm_machine_v0.1-dev27/examples/hello.ppc",
+   "sha256": "5e7ea4cb770b9b4df2e6e270117658cacff132aa42d613a1db2b2c5db03a6608",
+   "claim": "a first program"
+  },
+  {
+   "artifact": "packages/oorexx_asm_machine_v0.1-dev27/tests/test_ppc.rex",
+   "sha256": "d6291e974f20186c7defa0017cf0e831c9cbdd96c80950573b6bccd8b5b1d848",
+   "claim": "89 checks"
+  },
+  {
+   "artifact": "packages/oorexx_asm_machine_v0.1-dev27/tests/witness/random_ppc.rex",
+   "sha256": "fb57cbda90f8f71d2e137163c1a7fdadd138942b1650c40ca0256ac9eba361b4",
+   "claim": "random operands for every form"
+  },
+  {
+   "artifact": "packages/oorexx_asm_machine_v0.1-dev27/tests/witness/unknown_ppc.rex",
+   "sha256": "deb7de0c2dd104783b21d1379718378d4cc2a4a2ff1b23931bf69e8dd09b3e57",
+   "claim": "no unknown byte or bit is called known"
+  },
+  {
+   "artifact": "packages/oorexx_asm_machine_v0.1-dev27/tests/witness/asm_ppc.py",
+   "sha256": "ddfc97708882a9349e93fd1cf0960d4b54f53b8102d58068981cea99236e39e6",
+   "claim": "the assembler against llvm-mc"
+  },
+  {
+   "artifact": "packages/oorexx_asm_machine_v0.1-dev27/tests/witness/unicorn_ppc.py",
+   "sha256": "cbce0304139ec521bd61193ad3b32577e13d961ccee1ae7350e963e359246f42",
+   "claim": "QEMU and the second model"
+  },
+  {
+   "artifact": "packages/oorexx_asm_machine_v0.1-dev27/tests/witness/ghidra_ppc.py",
+   "sha256": "a9fbf708a413cbac8c3a3f1804efd680a29f07362686dc4dab38ec3b6f5d1adf",
+   "claim": "Ghidra's description as witness"
+  },
+  {
+   "artifact": "packages/oorexx_asm_machine_v0.1-dev27/tests/witness/run_text.rex",
+   "sha256": "727e52a0a49db47d93e6790b88ce5345adad3ef048b7397b3aef02decf6521ce",
+   "claim": "runs one function of a compiler's text"
+  },
+  {
+   "artifact": "packages/oorexx_asm_machine_v0.1-dev27/src/AsmElf.cls",
+   "sha256": "61eec01e01006745972026713843e9c8b3603806bf494217b80dc5fd51490cbf",
+   "claim": "linked programs"
+  },
+  {
+   "artifact": "packages/oorexx_asm_machine_v0.1-dev27/tests/witness/compiled64.c",
+   "sha256": "db7bbc78d1998c475c0260ea70dfe00efe09f88b61cab7d32c1ac4b26c34fa50",
+   "claim": "C that needs 64-bit instructions"
+  }
+ ],
+ "qualification_boundaries": {
+  "status": "2154 suite checks pass; 0 unexplained differences from hardware, QEMU, SingleStepTests, uCsim or simavr; 63 of 63 compiled C runs agree",
+  "field": "ooRexx 5.3.0 from the GitHub mirror; dev1 to dev26 also in Autobuild; not run on r13196"
+ }
+}
