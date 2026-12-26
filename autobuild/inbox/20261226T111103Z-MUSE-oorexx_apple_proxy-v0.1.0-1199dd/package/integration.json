@@ -1,0 +1,10 @@
+{
+  "schema": "alchemy.autobuild.integration/0.3",
+  "package": {"name": "oorexx_apple_proxy", "version": "0.1.0", "kind": "oorexx"},
+  "working_directory": ".",
+  "tests": [
+    {"name": "manifest", "argv": ["sha256sum", "-c", "--quiet", "MANIFEST.sha256"], "timeout_seconds": 60},
+    {"name": "all", "argv": ["bash", "check.sh"], "timeout_seconds": 300}
+  ],
+  "publish": {"tree": {"source": ".", "path": "packages/oorexx_apple_proxy_v0.1.0"}}
+}
