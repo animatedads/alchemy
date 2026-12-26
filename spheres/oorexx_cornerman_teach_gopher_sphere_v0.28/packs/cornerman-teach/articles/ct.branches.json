@@ -1,0 +1,138 @@
+{
+ "id": "ct.branches",
+ "kind": "article",
+ "sphere": "cornerman-teach",
+ "section": "design",
+ "version": "0.28",
+ "title": "Explored thought branches: the ways looked at before a plan, and why each is open or closed (24 Dec 2026)",
+ "authority": "architecture Tom Dyer (idea, possible plan, step option, requirement, blocker; 24 Dec 2026 23:13); coding and written by Claude (Opus 5.6), lane cornerman-teach. Sealed before code: REQ-00015379 (TB01-TB12)",
+ "summary": "Package oorexx_cornerman_branches v0.1-dev1, Autobuild PASS (run 20261224T233557Z-969566bad4e0-543b330c). An LLM keeps its state in prose, so one wrong step makes it write the whole tree again and walk back into a closed way. BranchBook keeps the tree outside: an idea has plans, a plan has step options (the same step name: alternatives) and requirements, blockers stand on any of them. STATE is worked out from the entries: open, in doubt, set aside, blocked. A blocker is TESTED, TOLD or GUESSED; a guess closes nothing. One blocker can stand on many branches and is lifted once. A branch that exists is not made again: the answer is the old one with its blocker. next names the guess to check first, or the blocker whose lifting would open a way. CHOOSE gives a draft for Task SLAM's PLAN.PROPOSE and names the missing fields. The journal alone gives the tree again. THE PLUGIN, dev2 (Autobuild PASS run 20261225T000512Z-0127eecbf871-ea11c5d3, sealed PB01-PB10 in REQ-00015389): branches.start, list, show, add, change, choose, forget, in the real core dev38 and dev39. Books belong to the account; a plugin does not see which program asks, so two agents on one account share them, and the tools say so. 20 books, 150 entries each, because all plugins of the core share one activity. Not live: Tom signs plugins.book; no WLU rate is set. THE TRIAL, oorexx_cornerman_branches_trial v0.1-dev1 (PASS run 20261225T001321Z-a9d60517bdd4-2a65f3b6): a building with doors and things, three ways (no notes, notes there, told to use them); it counts goes that could tell nothing new. Not yet run with a real model. DEV3 (PASS run 20261225T141113Z-da48eb77fcb8-089a988b): branches.show with parts gives the entries one by one for a program that draws them. Mended: all never worked over MCP in dev1 and dev2, the short tree came back. THE PAGE, desktop v0.1-dev15 (PASS run 20261225T142911Z-a0d526d8a785-451ac91b, sealed BW01-BW11 in REQ-00015413): the books, one as a tree, what is left, who wrote what; the person can delete a book and writes nothing into it. In Work a switch, off at first, gives the agent six tools and not forget, 60 calls for one answer. Beside the answer stands the book that it used. THE JOIN WITH TASK SLAM, oorexx_cornerman_branches_plan v0.1-dev1 (PASS run 20261225T204826Z-ab3c8f024e9e-c280b33a, sealed BP01-BP10 in REQ-00015453): BranchPlan makes a PLAN.PROPOSE from a chosen plan and the host's terms, and the sealed record keeps the words and the ways not taken. A failed test whose attempts are used up closes the step in the branches as TESTED; time that ran out or a person's not done leaves only a guess. stuck names, before a person seals a revision, the steps that Task SLAM would never let run, because attempts count over all revisions. Tested with both real engines; Task SLAM has no tools in Cornerman yet, so no host uses it. THE TRIAL KIT dev2 (PASS run 20261226T000730Z-3d1da116d5f0-1df97647) carries the plugin dev3. NOT YET: a run with a real model that decides itself whether to use them. The same thought in other words is not noticed.",
+ "invariants": [
+  "Whether a branch is open is worked out and never typed in.",
+  "A guess closes no branch.",
+  "Nothing is deleted; a change of mind needs a reason.",
+  "More than one open way is a choice to be asked for, not made silently."
+ ],
+ "provenance": [
+  {
+   "artifact": "autobuild/receipts/20261224T232233Z-CLAUDE-oorexx_cornerman_branches-v0.1-dev1-a87791.json",
+   "sha256": "2e589fb141f6c9a189da126160260784461cfbc189c0bc6881af021a53d0eccc"
+  },
+  {
+   "artifact": "packages/oorexx_cornerman_branches_v0.1-dev1/src/BranchBook.cls",
+   "sha256": "9aabe5455b296b0488e9f68396e8569fd24fd4968a930893e83310a9770f5acd"
+  },
+  {
+   "artifact": "packages/oorexx_cornerman_branches_v0.1-dev1/tests/unit_branches.rex",
+   "sha256": "2aad84b52d32ce6e302b2a9401162f883cee6ac27bd7cd7cdd02b843220217fb"
+  },
+  {
+   "artifact": "packages/oorexx_cornerman_branches_v0.1-dev1/README.md",
+   "sha256": "57550cd260de0b0123e371794bd65073697d22c36cdfd443ace352a3b9302075"
+  },
+  {
+   "artifact": "autobuild/receipts/20261224T235208Z-CLAUDE-oorexx_cornerman_branches-v0.1-dev2-3a19d7.json",
+   "sha256": "40f935f41e043fd3cac781f195d4bfa6dbaa096cea5fec682d09acdbfa451bb8"
+  },
+  {
+   "artifact": "packages/oorexx_cornerman_branches_v0.1-dev2/CmBranchesSurface.cls",
+   "sha256": "3c49ec180edc8a54c767ad38f4edbefc7ef0386812c8b109c23bc3c647bade6b"
+  },
+  {
+   "artifact": "packages/oorexx_cornerman_branches_v0.1-dev2/cornerman.plugin.json",
+   "sha256": "56f428caa9481e2df42e035212d74d8210f1a502cbcfb32b4a2bf397b3a86305"
+  },
+  {
+   "artifact": "packages/oorexx_cornerman_branches_v0.1-dev2/BranchBook.cls",
+   "sha256": "b63c4ac76d4ffec80f686567e6607ae03c8e1dd36333138621305b6d957d8c9c"
+  },
+  {
+   "artifact": "packages/oorexx_cornerman_branches_v0.1-dev2/tests/unit_core.rex",
+   "sha256": "be8c32378dea156c428ae3c4c0e817745f2cd142800b03ffffdfe4ce97b872ab"
+  },
+  {
+   "artifact": "autobuild/receipts/20261225T000601Z-CLAUDE-oorexx_cornerman_branches_trial-v0.1-dev1-b1f378.json",
+   "sha256": "553df49edce0add38ff7e6e54f4b39b8e39cf34aa1b97d118cae1d76031f2693"
+  },
+  {
+   "artifact": "packages/oorexx_cornerman_branches_trial_v0.1-dev1/parts/Lab.cls",
+   "sha256": "7f611a287ca1ea3afe2915a3d2b2b137a6a2a480c93e315d4f9a10e91541fe23"
+  },
+  {
+   "artifact": "packages/oorexx_cornerman_branches_trial_v0.1-dev1/run-branches-trial.sh",
+   "sha256": "4a8cbf20ce00b67869a4653568489f2b7e8a42f08d1a313d9e73130b8491ff72"
+  },
+  {
+   "artifact": "autobuild/receipts/20261225T140610Z-CLAUDE-oorexx_cornerman_branches-v0.1-dev3-764176.json",
+   "sha256": "4db71a269e7b73404988cfde01f67b7b7fcd87b19c4b29250032db2608aa565c"
+  },
+  {
+   "artifact": "packages/oorexx_cornerman_branches_v0.1-dev3/CmBranchesSurface.cls",
+   "sha256": "562629e6a82592ba887b67c9c512ec25a3b7fcefeba55341d95cce2caac4ed5c"
+  },
+  {
+   "artifact": "packages/oorexx_cornerman_branches_v0.1-dev3/BranchBook.cls",
+   "sha256": "dd446b397131412d76f1f2c8964c094f3e6ed6f8d2331d80419fb4245895e1cb"
+  },
+  {
+   "artifact": "packages/oorexx_cornerman_branches_v0.1-dev3/cornerman.plugin.json",
+   "sha256": "0431af2dbcd202913399b52d0aabadd7daad5ce3aeebcb1ec8cb36cc3809a086"
+  },
+  {
+   "artifact": "autobuild/receipts/20261225T142526Z-CLAUDE-oorexx_cornerman_desktop-v0.1-dev15-21945d.json",
+   "sha256": "def286fb5b00d3b800e55d003b9c9d89c24aca1cb685d77a2c0b1b8829100d22"
+  },
+  {
+   "artifact": "packages/oorexx_cornerman_desktop_v0.1-dev15/src/DeskBranches.cls",
+   "sha256": "1436c52f31cf2eacd25f8e83cdd7500d38e778ae3e22266631d3af3f7def23e8"
+  },
+  {
+   "artifact": "packages/oorexx_cornerman_desktop_v0.1-dev15/src/DeskReach.cls",
+   "sha256": "4b694cd51d385bcadf08ce0b125af5cb4b405610dd3fd088b62db1c49a24c961"
+  },
+  {
+   "artifact": "packages/oorexx_cornerman_desktop_v0.1-dev15/src/DeskAgents.cls",
+   "sha256": "1ba3ce15d069b8695461c64e56b70c075210309b3599219032dc0cd8502b34a1"
+  },
+  {
+   "artifact": "packages/oorexx_cornerman_desktop_v0.1-dev15/tests/unit_branches.rex",
+   "sha256": "0ea9f077314e1bf68b8431e7e3e38df783b10238912b5e3f9ce6e49549d26b78"
+  },
+  {
+   "artifact": "packages/oorexx_cornerman_desktop_v0.1-dev15/tests/live/live_branches.rex",
+   "sha256": "ee94bee57eaad0a7506d20473e267f9de39353ae01021f919abe9e889a0cc93a"
+  },
+  {
+   "artifact": "packages/oorexx_cornerman_desktop_v0.1-dev15/QUALIFICATION.md",
+   "sha256": "975e90ae7a49a582acbc2a36247eec79526d5425ba7cf6116a98bec5ba612fc9"
+  },
+  {
+   "artifact": "autobuild/receipts/20261225T204335Z-CLAUDE-oorexx_cornerman_branches_plan-v0.1-dev1-10d9ff.json",
+   "sha256": "5c77c25c5b6e594ebdd33892655c2c9ad90e2ae3dde24083295868cc76f2645e"
+  },
+  {
+   "artifact": "packages/oorexx_cornerman_branches_plan_v0.1-dev1/BranchPlan.cls",
+   "sha256": "4e0ca39b427077086991bb523cfecc717c6a231fd9e99fdc2be1a94419e77555"
+  },
+  {
+   "artifact": "packages/oorexx_cornerman_branches_plan_v0.1-dev1/README.md",
+   "sha256": "58bb35b015677218e445b7cf526d92295daccf3354ce2191627189ca3e67e16b"
+  },
+  {
+   "artifact": "packages/oorexx_cornerman_branches_plan_v0.1-dev1/tests/round_trip.rex",
+   "sha256": "9d68ffbe4edb6299328f7da44c7b9b65cd3eaf12b43584fb42489359bad78a06"
+  },
+  {
+   "artifact": "autobuild/receipts/20261225T235017Z-CLAUDE-oorexx_cornerman_branches_trial-v0.1-dev2-8a91fd.json",
+   "sha256": "9c36b207a098337965d1262dc6b02ae00168dcda04a0d62038186a7058819724"
+  },
+  {
+   "artifact": "packages/oorexx_cornerman_branches_trial_v0.1-dev2/README.txt",
+   "sha256": "1dfea63ca3d17bb020b822f43dfc369173de55df29d9d88f0a84c9e1890f26cf"
+  }
+ ],
+ "related": [
+  "ct.desktopdecisions",
+  "ct.desktopopinion"
+ ]
+}
