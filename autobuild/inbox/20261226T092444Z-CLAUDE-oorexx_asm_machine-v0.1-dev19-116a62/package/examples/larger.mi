@@ -1,0 +1,23 @@
+/* larger.mi - the larger of two numbers.  Program: Gemini, as a challenge; HI stands where it wrote GT, which is no condition of MI. */
+DCL SPCPTR ARG1_PTR PARM;
+DCL SPCPTR ARG2_PTR PARM;
+DCL SPCPTR RES_PTR  PARM;
+
+DCL OL PARM_LIST (ARG1_PTR, ARG2_PTR, RES_PTR) PARM EXT;
+
+DCL DD ARG1   PKD(7,2) BAS(ARG1_PTR);
+DCL DD ARG2   PKD(7,2) BAS(ARG2_PTR);
+DCL DD RESULT PKD(7,2) BAS(RES_PTR);
+
+ENTRY * (PARM_LIST) EXT;
+
+        CMPNV(B) ARG1, ARG2 / HI(USE_ARG1);
+        CPYNV    RESULT, ARG2;
+        B        DONE;
+
+USE_ARG1:
+        CPYNV    RESULT, ARG1;
+
+DONE:
+        RTX      *;
+PEND;
