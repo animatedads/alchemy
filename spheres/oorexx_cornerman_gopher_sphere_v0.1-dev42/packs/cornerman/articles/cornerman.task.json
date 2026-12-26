@@ -1,0 +1,65 @@
+{
+ "authority": "project-artifact",
+ "kind": "article",
+ "sphere": "cornerman",
+ "section": "operations",
+ "id": "cornerman.task",
+ "title": "Tasks: a programming job as a plan with tests, sealed by a person, judged by the bench (plugin oorexx_cornerman_task v0.1-dev1)",
+ "summary": "Architecture Tom Dyer. Engine Task SLAM and C interpreter ChatGPT, used unchanged. Bench and BranchPlan Claude (Opus 5.6), used unchanged. Plugin code Claude (Opus 5.6). Autobuild run 20261226T180109Z-f274927472c2-922d6e3b. Sealed before code in REQ-00015541 and REQ-00015547: TK01-TK22. THE WAY: task.propose takes a plan as one JSON text (title, scope, steps with id, text, engine, after, attempts, tests with input, expect, exit; and not_taken as branches.choose gives it). The person reads every test at /approvals and says yes or no; no tool can. task.claim gives an attempt, a fence and the tests. task.submit takes the whole program, runs every test on the bench and answers PASSED, FAILED or not judged. task.check, task.show and task.list. THE VERDICT is entered by Cornerman's own actor; no argument of any tool carries one. Undefined behaviour fails also when the output is right: a sorting program that printed the right lines failed with UB_UNINITIALIZED on line 18. A GAP OF OUR EMULATOR NEVER COUNTS AGAINST A PROGRAM: only a code that names a fault of the program (UB_ and the rest, USE_AFTER_FREE and the like) is a failure. Any other refusal is not judged, and the attempt goes on. One exception (TK22): the bench did not answer at task.submit and cannot run the program at task.check. WHAT A PASS DOES NOT PROVE: whoever writes the program sees the tests, and a program can be written to fit them alone. LIMITS: 10 steps, 10 tests for a step, 40 in all, 60 minutes for an attempt, 20,000 steps of the bench unless its operator allows more, 50 tasks for an account. NOT YET: a real LLM has not used it, a stand-in did; it ran with the bench's places in one process and not in a uMI; the agent carries a draft of the thought branches over by hand. TO RUN IT: core dev42, bench in its own MI, both in the signed plugins.book; oorexx_cornerman_task_slam_v0.1-dev6 and oorexx_cornerman_branches_plan_v0.1-dev1 on the core's REXX_PATH; the estate's OpenSSL.",
+ "invariants": [
+  "No tool seals a plan.",
+  "No agent gives a verdict.",
+  "A changed or missing entry stops every tool for that task."
+ ],
+ "provenance": [
+  {
+   "artifact": "autobuild/receipts/20261226T173333Z-CLAUDE-oorexx_cornerman_task-v0.1-dev1-56a4c3.json",
+   "sha256": "1ce8ec29b4472e6c1aec23770f27a8ed2bda17b86f3be4e1375800fc2f7627f7"
+  },
+  {
+   "artifact": "packages/oorexx_cornerman_task_v0.1-dev1/plugin/task/CmTaskSurface.cls",
+   "sha256": "b3fe05ee78aed2848efb2e72106ba29872d692ab514646b02aefc2aa756056e1"
+  },
+  {
+   "artifact": "packages/oorexx_cornerman_task_v0.1-dev1/plugin/task/TaskPlan.cls",
+   "sha256": "e71e205fc1498afe02f840cf6002e0451fe38375f2673566d3c1477a0d2452c6"
+  },
+  {
+   "artifact": "packages/oorexx_cornerman_task_v0.1-dev1/plugin/task/TaskHost.cls",
+   "sha256": "c47210fc3cd1688112f4045f0cce02ba720c89a70d6e4206f9016599e51e348a"
+  },
+  {
+   "artifact": "packages/oorexx_cornerman_task_v0.1-dev1/plugin/task/TaskJudge.cls",
+   "sha256": "2141327ca6bfe7b946c543f29f3b80972d1c711f488a56f3f12425f4389e8948"
+  },
+  {
+   "artifact": "packages/oorexx_cornerman_task_v0.1-dev1/plugin/task/cornerman.plugin.json",
+   "sha256": "1397de0818a10a7f7aa40471be016d1c43d427537f37f25715c3c1f11cc3ffc4"
+  },
+  {
+   "artifact": "packages/oorexx_cornerman_task_v0.1-dev1/tests/expected.txt",
+   "sha256": "82f3995ac0ee482b04f0a12c3868590f90eb8858658946c39befa02a07ad0f7c"
+  },
+  {
+   "artifact": "packages/oorexx_cornerman_task_v0.1-dev1/tests/addendum1.txt",
+   "sha256": "f8797cea44f6b0f5dddb5f218875539b60a31b626d558a30ca0d5ef9de3358be"
+  },
+  {
+   "artifact": "packages/oorexx_cornerman_task_v0.1-dev1/tests/SEAL.sha256",
+   "sha256": "3ae99f96352f380513b5b27954133b2a645a3e3451e6babba8e598fcb48a028b"
+  },
+  {
+   "artifact": "packages/oorexx_cornerman_task_v0.1-dev1/tests/test_task.rex",
+   "sha256": "0cafd02a032668d30db1aebe8260a9231b2bfc45b3ecd8be026ad6285834b84d"
+  },
+  {
+   "artifact": "packages/oorexx_cornerman_task_v0.1-dev1/README.md",
+   "sha256": "282121ef3b280942386f251c0c603ea4eec6e459e8ffb388eac9ca4bdf66001c"
+  }
+ ],
+ "related": [
+  "cornerman.usetool",
+  "cornerman.approvals",
+  "cornerman.start"
+ ]
+}
