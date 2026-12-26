@@ -1,0 +1,30 @@
+{
+ "authority": "project-artifact",
+ "id": "rexxmas-cpp.inside",
+ "kind": "article",
+ "section": "rules",
+ "sphere": "rexxmas-cpp",
+ "title": "How it is built, one rule for each thing",
+ "version": "0.8",
+ "summary": "CppLexer makes tokens, CppParser a tree of directories, CppEngine walks the tree. Values are CppValue cells: a type as text, a value, and flags. Since v33.0 each question is answered in one method, because v32.0 answered the same question in many places and was wrong in some of them. Change the one method, not the caller.",
+ "invariants": [
+  "How a value becomes an object: place, store, fresh, returned. Constructor or copy: construct, copyConstructor, memberwise.",
+  "Order and equality: same, order, before. What a name means: placeOf. A braced list into a type: elementFrom. A type with its template arguments: boundType.",
+  "Class templates: findSpecials keeps their tokens. The class of Box<int> is made when CppClasses is first asked for it, by instance, from instanceTokens; matched and weightOf choose the specialisation. wholeName adds default arguments. A template whose arguments are left out somewhere goes an older way: one class for all, with typeBindings.",
+  "Copies of containers: deepCopy makes each element as its class says. memberCopy does the members of an object. ~copy alone is for plain values.",
+  "Which overload: fitness. A const argument or one without a name does not go to T&: bindsTo, which uses constOf and the category of the value.",
+  "Overloads that are templates: fitOf binds the parameters for this call, asks the constraints, and compares the bound types. greedyConstructor is for template <class T> S(T&&) against a copy.",
+  "Values without an initialiser: defaultInit for T x, valueInit for T(). Do not call construct for either.",
+  "algorithmSource holds algorithms in C++ itself, by name and number of arguments. fromLibrary parses one when it is first called. That is the cheapest way to add an algorithm.",
+  "CppView is the cell of a std::string_view; it reads its string each time. rawMemory, rawCells, placeNew and endPlace do memory without objects.",
+  "A look from outside, by the Bench at each step, uses shown and never toString: toString refuses what a program may not read.",
+  "Bytes: leavesAt lists the plain values in a stretch of memory, bytesOf and fromBytes turn them into bytes and back, memoryWork does memset, memcpy and memmove.",
+  "Library algorithms take ranges as .iterator cells, a holder and a key. overRange turns std::ranges calls into them; walked does it for iterators of the program's own.",
+  "The Bench joins the source text to its own and drops ::requires and ::options. So every method sets numeric digits 40 itself. v33.0 left it to ::options and gave a wrong unsigned wrap there.",
+  "ooRexx traps met here: & and | do not stop early, so nest the ifs or use commas; \\pos(x) = 1 negates pos(x) before it compares; = pads and compares numbers, == does not; to is a keyword inside DO."
+ ],
+ "provenance": [
+  {"artifact": "packages/oorexx_rexxmas_cpp_v38.1/src/CppInterpreter.cls", "sha256": "fa8a8e04dd7c99be88079726e0c8008311944ffbbd995d2c21ccf36d5cccd8ce"}
+ ],
+ "related": ["rexxmas-cpp.tests", "rexxmas-cpp.language", "rexxmas-cpp.tools"]
+}
