@@ -1,0 +1,56 @@
+/* IbmLanguages.cls - a source file with programs in several languages of the AS/400 -> one source of the Machine Interface.
+ * Architecture: Tom Dyer.  Code: Claude (Opus 5.6).
+ * A program begins with a comment that has the name of its compiler and its own:   /* CRTCLPGM: PAYROLL */   /* QPRCRTPG: TAX */
+ * The first program needs none: its language is that of the file, and its name MAIN. */
+::requires "AsmMachineCore.cls"
+::requires "IbmMi.cls"
+::requires "IbmCl.cls"
+::requires "IbmRpg.cls"
+::options digits 70
+
+::class IbmLanguages public
+::constant module_version "0.1-dev18"
+::constant module_lastChanged "2026-12-26"
+::method languages class                   /* a name for --chip, the comment that begins a program, the translator */
+  return .array~of(.array~of("ibm-cl","CRTCLPGM:",.ClTranslator),.array~of("ibm-rpg","CRTRPGPGM:",.RpgTranslator),.array~of("ibm-mi","QPRCRTPG:",.nil))
+::method isLanguage class
+  use arg name
+  do l over self~languages; if name~lower==l[1] & l[3]\==.nil then return .true; end
+  return .false
+/* -> the source itself, when all of it is MI; otherwise an array of lines of MI */
+::method translate class
+  use arg text,language="ibm-mi"
+  if text~isA(.array) then lines=text
+  else lines=text~changestr("0D"x,"")~makearray
+  now=language~lower; name="MAIN"; parts=.array~new; from=1; n=0; other=(now\=="ibm-mi")
+  do l over lines
+    n=n+1; m=self~mark(l); if m==.nil then iterate
+    if m[1]\=="ibm-mi" then other=.true
+    if m[1]=="ibm-mi" & now=="ibm-mi" then iterate        /* MI has several programs in one source by itself */
+    if self~hasText(lines,from,n-1) then parts~append(.array~of(now,name,from,n-1)); else if parts~items=0 then nop
+    now=m[1]; name=m[2]; from=n+(now\=="ibm-mi")
+  end
+  if \other then return text
+  if self~hasText(lines,from,n) | parts~items=0 then parts~append(.array~of(now,name,from,n))
+  out=.array~new
+  do p over parts
+    a=lines~section(p[3],p[4]-p[3]+1)
+    if p[1]=="ibm-mi" then do; if self~mark(a[1]~string)==.nil then out~append("/* QPRCRTPG:" p[2] "*/"); out~appendAll(a); iterate; end
+    do l over self~languages; if l[1]==p[1] then out~appendAll(l[3]~new~translate(a,p[2],p[3])); end
+  end
+  return out
+::method mark class private                /* the line that begins a program -> language and name, or .nil */
+  use arg line
+  u=line~upper
+  do l over self~languages
+    p=u~pos(l[2]); if p=0 then iterate
+    if u~left(p-1)~strip~verify("/* ")>0 then iterate
+    w=u~substr(p+l[2]~length)~translate(" ","*/")~word(1); if l[1]=="ibm-mi" then do; w=u~substr(p+l[2]~length)~word(1); if w~left(1)=="*" then w=""; end
+    if w=="" then do; if l[1]=="ibm-mi" then return .nil; call fault "BAD_DIRECTIVE",l[2] "names no program","/*" l[2] "NAME */"; end
+    return .array~of(l[1],w)
+  end
+  return .nil
+::method hasText class private
+  use arg lines,from,last
+  do j=from to last; if lines[j]~strip\=="" then return .true; end
+  return .false
