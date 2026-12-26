@@ -1,0 +1,24 @@
+{
+ "id": "rexxmas-cpp.continuity",
+ "kind": "corpus",
+ "sphere": "rexxmas-cpp",
+ "records": [
+  {"topic": "origin", "value": "Tom Dyer asked what a C++ interpreter would look like. Muse wrote it, v0.1 to v31.0, on 24 December 2026."},
+  {"topic": "hand over", "value": "24 December 2026: Tom Dyer handed the lane to Claude for a time so that Muse could rest. He was very pleased with the work of Muse. The lane goes back to Muse when Tom says so."},
+  {"topic": "v32.0", "value": "Two chats mended v31.0 at the same time. Both were measured on the same 1,500 new programs; the candidate of Claude (Opus 5.6) was the better base, and Claude (Fable 5.2) merged and submitted it."},
+  {"topic": "the gate proves less", "value": "The Bench chat found 9 silent faults in 40 programs after v32.0 had passed the gate with none (REQ-00015399). Since then programs of new kinds are the measure."},
+  {"topic": "v33.0", "value": "One rule for each thing: values, order, names, template arguments. It broke three programs of the C corpus, one of them silently, because its author, Claude (Opus 5.6), wrote that the corpus could not be run and did not look for it. It was in the C interpreter's package."},
+  {"topic": "v34.0", "value": "The corpus and the Bench's 220 checks are part of every run. The library is much wider. Memory functions and unions work on bytes. Silent faults mended include overloads chosen without regard to const, equality of sets, and sprintf."},
+  {"topic": "overloads", "value": "Up to v33.0 f(T&) could be taken for a const argument or a temporary. fitness now asks bindsTo."},
+  {"topic": "partial specialisation", "value": "Passed over in silence up to v33.0, refused by name in v34.0, built in v35.0. v34.0 said that only partial specialisations were refused; full ones were still passed over when an object was made."},
+  {"topic": "v35.0", "value": "Class templates by instance, the order of hash tables, chrono durations, comparisons of any kind. Copies of containers of objects now call the copy constructor. 54 new programs, first run: 26 right, 25 refused, 3 wrong."},
+  {"topic": "own run first", "value": "The author's regression script ran the 60 asserts against the package of v34.0 all through the work on v35.0, because test_cpp.rex loads the class beside it. The package's own run_tests.sh found a fault that this had hidden, before publishing. Run the package's own script before trusting another."},
+  {"topic": "v36.0", "value": "long double, iterator types, one rule for overloads that are templates, views that are views, value and default initialisation apart, raw memory, virtual bases, packs, algorithms in C++ itself. 54 new programs, first run: 24 right, 28 refused, 2 wrong. 58 silent faults of v35.0 mended."},
+  {"topic": "the Bench chat's round", "value": "On v35.0: 30 good programs, 21 right, 7 refused, 2 wrong without a word: packs by reference were copied, and what() under runtime_error was passed over (REQ-00015489). It came while v36.0 was in its last checks; publishing waited until all that it names was mended."},
+  {"topic": "a look is not a read", "value": "A mend in v36.0 made text without a value a refusal. The Bench records every variable at every step, so three C programs were refused there and nowhere else. Its 220 checks found it before publishing. shown and tests/recorded.rex came from that."},
+  {"topic": "v37.0", "value": "By Claude (Fable 5.2). C++ from the manual: 155 probe lines by chapter of the standard, 153 right. A preprocessor class, one rule for numbers and one for declarators, 18 kinds of silent fault of v36.0 mended, more than 45 type traits of classes, the ends of a program. Flavours as modules: CppDialect, the sync feature set, and an ILE C++ mode that Tom asked for on 26 December 2026."},
+  {"topic": "v37.1", "value": "By Claude (Fable 5.2). A third flavour, IBM Open XL C/C++ for AIX, with the feature set power. Flavours fail closed: v37.0 had the ILE mode say that char has no sign while char kept its sign. The C interpreter of ChatGPT, v0.17, had the better rule (refuse what is not modelled) and the same class names; v37.1 took the rule and the names."},
+  {"topic": "probe lines beat programs", "value": "v36.0 passed 1,048 small cases and 355 whole programs and still could not do int w(7); or call an operator new of a class. A walk through the grammar found what programs had not asked."},
+  {"topic": "next", "value": "The library header by header in tests/manual. The feature sets of the ILE mode from SC09-2712: sizes and pointers, char without a sign, _DecimalT, record I/O. A new round of the Bench chat, on programs that this lane has not seen."}
+ ]
+}
