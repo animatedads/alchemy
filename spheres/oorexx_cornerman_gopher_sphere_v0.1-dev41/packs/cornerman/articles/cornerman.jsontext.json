@@ -1,0 +1,66 @@
+{
+ "authority": "project-artifact",
+ "id": "cornerman.jsontext",
+ "kind": "article",
+ "sphere": "cornerman",
+ "section": "architecture",
+ "title": "JSON text read correctly: Unicode escapes and UTF-8 (dev26)",
+ "summary": "Architecture Tom Dyer; code Claude (Fable 5.2), 22 Dec 2026; Autobuild run 20261222T110616Z-935e30adb8cf-5b736bf9. Expectations sealed before code (REQ-00013829): JT01-JT08 and PV04; addendum JT09 and PV05 sealed before the ShOAuth change (REQ-00013833); the 440 earlier expectations still pass. json.cls is the ooRexx file and is not edited: alone it keeps a backslash-u escape above U+00FF as six characters, reads U+0080 to U+00FF as one byte that is not UTF-8, and reads U+0000 as a NUL byte. CmJson~parse is now the one JSON reader for the MCP door, /register, plugin manifests and plugin answers. It refuses text that is not well-formed UTF-8 (no overlong form, no surrogate, nothing above U+10FFFF), turns each escape of U+0080 and above into UTF-8 before json.cls reads the text, joins surrogate pairs, and refuses the escape of U+0000 and a surrogate without its partner (HTTP 400 with -32700 at the MCP door). Escapes below U+0080 keep their meaning. A plugin manifest that is not UTF-8 is refused at load and by book sign plugins. A plugin answer holding text that is not UTF-8 is the tool error INTERNAL with the reason in the log. ShOAuth~register no longer pads a client name with spaces to 120 bytes; a longer name is cut on a character; names registered before dev26 keep their trailing spaces. A 1 MiB text of 100,000 escapes is read correctly. Eight single-line faults were each caught by the battery. Limits: other estate packages that call json.cls directly still misread such escapes; the choices to refuse a lone surrogate and U+0000, not repair them, are open for Tom to overturn.",
+ "invariants": [
+  "Every JSON text Cornerman reads from outside is well-formed UTF-8, or it is refused.",
+  "A Unicode escape and the character itself give the same bytes to a tool.",
+  "json.cls is not edited."
+ ],
+ "provenance": [
+  {
+   "artifact": "autobuild/receipts/20261222T110250Z-CLAUDE-cornerman-v0.1-dev26-f9c8ea.json",
+   "sha256": "13bbd0f2999ef0aa512d0ca46b0479b376651835f4568ad873193f21ce87b40c"
+  },
+  {
+   "artifact": "packages/oorexx_cornerman_v0.1-dev26/CornermanPlugins.cls",
+   "sha256": "3743d41dae591eedc141962e420482e7fdfa070935e5bcb9d1a9aa1e55892657"
+  },
+  {
+   "artifact": "packages/oorexx_cornerman_v0.1-dev26/CornermanOAuth.cls",
+   "sha256": "576adf7fe87bed562877dfa6c63f7a7083d4387a24f93ed5f2ecb0eae967a187"
+  },
+  {
+   "artifact": "packages/oorexx_cornerman_v0.1-dev26/CornermanListener.cls",
+   "sha256": "a5f73780b620f584d18506430cb9629087a0d1def22ff36c3d2b00693b3eeef3"
+  },
+  {
+   "artifact": "packages/oorexx_cornerman_v0.1-dev26/CornermanMcp.cls",
+   "sha256": "1a00d16f4544d4e13b058a4d39f7c67b814f177a4f17ab49a14e72bedd29ae97"
+  },
+  {
+   "artifact": "packages/oorexx_cornerman_v0.1-dev26/tests/jsontext/expected.txt",
+   "sha256": "b513f443a3fb2aba3e85c6d710b2c4838de58883824a8a7993bc0fb9d37eddc7"
+  },
+  {
+   "artifact": "packages/oorexx_cornerman_v0.1-dev26/tests/jsontext/versions.txt",
+   "sha256": "fbcab66f40990f715e8b146d30bc0f1d5aeaf3e1c49b3cc077ce6e869d75ffc6"
+  },
+  {
+   "artifact": "packages/oorexx_cornerman_v0.1-dev26/tests/jsontext/addendum.txt",
+   "sha256": "2e4299617e0f0628e7dc6a576538db9f809ba490dd4033ff07b20a9a48520282"
+  },
+  {
+   "artifact": "packages/oorexx_cornerman_v0.1-dev26/tests/jsontext/SEAL.sha256",
+   "sha256": "f0edb6c4c0b7fd5dca4cfcb8904bcddf06416a4242e5f14fc63866b629c16681"
+  },
+  {
+   "artifact": "packages/oorexx_cornerman_v0.1-dev26/tests/unit_jsontext.rex",
+   "sha256": "786cb73e9dc9d721141866c8d1368e0d33b7f15ca7ef0b59cb0baca6a91aa661"
+  },
+  {
+   "artifact": "packages/oorexx_cornerman_v0.1-dev26/README.md",
+   "sha256": "bb20d2044a4c9e38dfae1340e53e7792ea753e8a7d4366e0f6d1744adb52cea5"
+  }
+ ],
+ "related": [
+  "cornerman.listener",
+  "cornerman.mcp",
+  "cornerman.plugins",
+  "cornerman.start"
+ ]
+}
