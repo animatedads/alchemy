@@ -1,0 +1,11 @@
+; hello.a65 - MOS 6502 with the C64's CHROUT at $FFD2
+CHROUT = $FFD2
+        ldx #0
+next:   lda text,x
+        beq done
+        jsr CHROUT
+        inx
+        bne next
+done:   txa                 ; the length is the result
+        rts
+text:   .byte "Merry Rexxmas from the 6502", 13, 0
