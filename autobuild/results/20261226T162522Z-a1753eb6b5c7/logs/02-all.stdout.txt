@@ -1,0 +1,110 @@
+Wrote 20 bytes to t-out.txt
+ok - no fault: rc 0
+ok - no fault: output upper
+ok - no fault: two .stream rewrites
+ok - no fault: nothing injected
+Wrote 20 bytes to t-out.txt
+ok - disk full: program still exits 0 (untrapped NOTREADY)
+ok - disk full: partial file is the allowed prefix
+ok - disk full: one injection ledgered
+Error: NOTREADY on t-out.txt
+ok - disk full, careful program: rc 1
+ok - disk full, careful program: partial file
+Wrote 20 bytes to t-out.txt
+ok - no rewrite: .stream writes are invisible to the manager
+ok - no rewrite: full file written despite the plan
+Error: input file not found: t-in.txt
+ok - query exists -> '' : rc 1
+ok - read truncate: 5 bytes read
+ok - read truncate: 5 bytes written
+ok - read eof: 0 bytes
+ok - write corrupt: first byte flipped, rest intact
+ok - write drop: reports success, writes nothing
+ok - partialReturn: caller sees the return value
+ok - partialReturn: prefix on disk
+ok - closeFailure: NOTREADY at close, trapped by program
+ok - BIF charout faulted via STREAM checkpoint: 4 bytes
+ok - CALL: SysFileExists made to lie
+ok - COMMAND: FAILURE condition with rc 28
+Wrote 17 bytes to t-out.txt
+ok - custom injector: SECRET write refused, empty file
+ok - rule every(2) once: exactly one line dropped
+ok - delay: operation proceeded after >= 0.15s
+ok - rewrite: string untouched
+ok - rewrite: block comment untouched
+ok - rewrite: code rewritten, line comment untouched
+ok - rewrite: case-insensitive
+ok - rewrite: longer names untouched
+ok - rewrite: count reported
+socket: 8
+connect: 0
+send 1 returned 7
+recv 1 returned 12 [PONG PING 1]
+send 2 returned -1
+send failed, giving up
+close: -1
+ok - socket RxSock: second send closed for real
+connect: 0
+send 1 returned 7
+recv 1 [PONG PING 1]
+send 2 returned -1
+send failed, giving up
+close: -1
+ok - socket.cls: second send closed via METHOD checkpoint
+ok - controller script loads with one plan rule
+Wrote 20 bytes to output.txt
+ok - controller script faults the write at 10 bytes
+ok - controller loads by bare name
+ok - controller file loads with scenario argument
+ok - unknown controller name raises, never silently passes
+ok - bad controller script raises with line context
+a Message
+socket: 8
+connect: 0
+send 1 returned 7
+recv 1 returned 12 [PONG PING 1]
+send 2 returned -1
+send failed, giving up
+close: 0
+ok - live scheduled arm closes the second send
+a Message
+ok - closeLive unblocks accept, which returns .nil
+Listening on 127.0.0.1:15432
+Accepted connection; received: ping from unguarded thread
+Worker status: reply=pong
+ok - gemnet no fault: rc 0, nothing injected
+Listening on 127.0.0.1:15432
+Worker status: connect error 0
+ok - gemnet connect-fails: connect and accept faulted
+Listening on 127.0.0.1:15432
+Accepted connection; received: 
+Worker status: reply=The NIL object
+ok - gemnet send-closes: ping send closed for real
+
+45 passed, 0 failed
+TRAPPED
+ok - dev/full NOTREADY traps under harness, no fault
+ok - EOF NOTREADY ends read loop (2 lines then trap)
+ok - failed open returns ERROR and state ERROR
+ok - charin(,5) linein(,1) BIF charin(name,,5)
+ok - arrayOut/arrayIn LINES and CHARS
+ok - lines('N') matches native
+ok - lines('C') matches native
+plain exit
+ok - plain exit returns .nil, no 91.999
+ok - bare return returns .nil
+ok - exit 0 still returns 0
+ok - status/disarm during run: no deadlock, rc 0
+ok - delay in one thread, other writes at once
+ok - script 'fail diskFull target x' raises
+ok - script misspelt kind raises
+ok - plan misspelt kind raises
+ok - armNext misspelt kind raises
+ok - eof on stream.write raises at rule creation
+ok - commandFailure on stream.write raises
+the .stream class
+ok - resource program runs, .stream untouched
+ok - state READY before, ERROR after injected disk-full
+ok - corrupt reads still end with real NOTREADY
+
+21 of 21 transparency checks passed
