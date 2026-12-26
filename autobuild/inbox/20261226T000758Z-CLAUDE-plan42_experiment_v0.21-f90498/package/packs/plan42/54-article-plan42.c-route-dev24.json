@@ -1,0 +1,98 @@
+{
+ "kind": "article",
+ "id": "plan42.c-route-dev24",
+ "version": "0.11",
+ "sphere": "plan42",
+ "title": "dev24: the C route checked against ChatGPT's Rexxmas C corpus, and repaired",
+ "authority": "Architecture: Tom Dyer. Code dev22 to dev24: Claude (Opus 5.5), on dev21 (Claude (Fable 5.2), Claude (Opus 5.5)); earlier core: Claude (Opus 5.5) and ChatGPT. Written by: Claude (Opus 5.5), plan42-harvest chat, 24 Dec 2026; corpus and manifest: ChatGPT (Rexxmas C interpreter v0.5)",
+ "summary": "Plan42 dev24 (specification 1.8; section 13 makes meanings precise, no new node). ChatGPT's Rexxmas C corpus (208 C programs; 137 with the value main returns, checked by gcc) through c2plan42 and every target (oorexx_plan42_harvest 0.1-dev8, p42h_cwitness.rex). dev23: 127 faults in the 137 defined cases across python3, ooRexx, Classic Rexx and C, 14 of them silently wrong answers. dev24: none; every target prints what gcc's program prints, or refuses.",
+ "instruction": "Tom Dyer, 24 Dec 2026 11:06: continue (check the C route against the Rexxmas C corpus, repair, measure undefined behaviour).",
+ "decided": [
+  "In a spec whose source.language is c, a top-level declare is one variable that every routine shares: python3 declares it global where a routine assigns it, Classic Rexx exposes it, ooRexx keeps it in the directory .p42g, the C target refuses a routine that uses it. Specs from other front ends keep their module names as before.",
+  "ooRexx keeps every program's constants in .p42g, so a ::routine sees them.",
+  "c2plan42 0.9: a comparison, &&, || and ! used as a value are cast to int; as a condition they are not. An operand of && , || or ! that is not a truth value is compared with zero.",
+  "c2plan42 0.9: a function a system header declares and the translation unit does not define, and that is not lifted as something else, stays raw: C library function NAME has no Plan42 form.",
+  "c2plan42 0.9: a variable declared over a visible one of the same name is renamed (x, x__2); a file-scope object with no initialiser is zero; (*f)(x) keeps the read of f unless f is a function pointer.",
+  "Rexx targets write call name args, never call name(args)."
+ ],
+ "faults_fixed": [
+  "c2plan42: return a == b gave a boolean (python3 printed True); 5 && 7 gave 7.",
+  "c2plan42: memcpy, memset, strcat, malloc of bytes and printf with %g were calls to routines no target defines.",
+  "c2plan42: an inner block's variable assigned the outer one (shadow.c, 10 for 2, on python3 and ooRexx).",
+  "every backend: a C program's module variables were not shared with its routines (multi_global.c gave AB on ooRexx; UnboundLocalError on python3).",
+  "Classic Rexx and ooRexx: call name() is a syntax error; 48 refusals stopped with Error 35.1.",
+  "C target: C that did not compile for file-scope variables, function-pointer parameters, and prototypes that disagreed with definitions."
+ ],
+ "measured": {
+  "c_corpus_defined_cases": 137,
+  "dev23": {
+   "python3": "73 same, 24 refused, 10 silently wrong, 30 errors",
+   "oorexx": "78 same, 3 refused, 2 silently wrong, 54 errors",
+   "classic_rexx": "37 same, 72 refused, 2 silently wrong, 26 errors",
+   "c": "134 refused, 3 did not compile"
+  },
+  "dev24": {
+   "python3": "87 same, 50 refused",
+   "oorexx": "86 same, 51 refused",
+   "classic_rexx": "40 same, 97 refused",
+   "c": "137 refused"
+  },
+  "undefined_behaviour_cases_dev24": {
+   "python3": "39 refused, 12 errors, 19 printed a value, 1 timeout",
+   "oorexx": "39 refused, 12 errors, 18 printed a value, 1 nothing, 1 timeout"
+  },
+  "python_behaviour_check": "0 of 15,361 tests differ (unchanged)",
+  "unit_tests": {
+   "dev23": 222,
+   "dev24": 232
+  },
+  "autobuild": "run 20261224T114327Z-e1ecb6b100da-6124d81d: PASS, 5 of 5 tests (232 unit tests, conformance routes, estate native, Grid emulator)"
+ },
+ "not_done": [
+  "Undefined behaviour is measured, not changed: some values printed are ones C could never give (2147483648 for an int; a[-1] as the last element; dangling and uninitialised reads). Three options are set out for Tom in docs/PLAN42_DEV24_C_ROUTE.md.",
+  "A pointer one past a scalar is refused; C allows forming and comparing it.",
+  "The C target refuses nearly everything (its routines are void).",
+  "The C++ and Objective-C interpreters (Muse; Claude (Opus 5.6)) are not used yet."
+ ],
+ "invariants": [
+  "A lift that could change what the program computes stays raw, with the reason.",
+  "A target that cannot carry a node refuses; it does not stop with an error.",
+  "A lowering is checked against what the source language computes, where a witness exists.",
+  "One spec has one meaning on every target."
+ ],
+ "related": [
+  "plan42.spec-1-8",
+  "plan42.spec-1-7",
+  "plan42.spec-1-6",
+  "plan42.core-dev9-dev13",
+  "plan42.conformance",
+  "plan42.known-issues",
+  "plan42.version-sequence"
+ ],
+ "provenance": [
+  {
+   "artifact": "packages/plan42_alchemy_bridge_v0.1-dev24/spec/PLAN42_NODE_SPECIFICATION.md",
+   "sha256": "39b1d98cc67ad741ab7a2b42d0fef70793c561f18d480dd00e0eeb7825929b6d"
+  },
+  {
+   "artifact": "packages/plan42_alchemy_bridge_v0.1-dev24/docs/PLAN42_DEV24_C_ROUTE.md",
+   "sha256": "287026bafdc8e4b3c1619cb2b02e1d07a6f5511d1c9e3b7444a2bd42f22e1031"
+  },
+  {
+   "artifact": "packages/plan42_alchemy_bridge_v0.1-dev24/tools/c2plan42.py",
+   "sha256": "0f65b391e79cd77d3451b9f601925023f80d7479440d1c7e43255d25c9ca1a3d"
+  },
+  {
+   "artifact": "packages/plan42_alchemy_bridge_v0.1-dev24/tools/plan42c.py",
+   "sha256": "510292c72103c495852b87014727aa0ac461f26944d6502ede1471ccf43344e4"
+  },
+  {
+   "artifact": "packages/plan42_alchemy_bridge_v0.1-dev24/tests/test_plan42_dev24.py",
+   "sha256": "530ef87566daccdfd89e25c2b2b502c121c5eab9197d09dbc6e6075113f7793e"
+  },
+  {
+   "artifact": "packages/plan42_alchemy_bridge_v0.1-dev24/tests/frontend/rexxmas_c/manifest.tsv",
+   "sha256": "84bbebb1d1594e3ffa898d6e83d18e04336d23cee7fa3e0c8fbe69fbfeeb422a"
+  }
+ ]
+}

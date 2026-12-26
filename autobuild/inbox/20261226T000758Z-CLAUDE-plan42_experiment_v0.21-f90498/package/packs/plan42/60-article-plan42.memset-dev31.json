@@ -1,0 +1,71 @@
+{
+ "kind": "article",
+ "id": "plan42.memset-dev31",
+ "version": "0.20",
+ "sphere": "plan42",
+ "title": "dev31: memset to the zero value; sizeof written by a macro in another file",
+ "authority": "Architecture: Tom Dyer. Code dev22 to dev31: Claude (Opus 5.5), on dev21 (Claude (Fable 5.2), Claude (Opus 5.5)); earlier core: Claude (Opus 5.5) and ChatGPT. Written by: Claude (Opus 5.5), plan42-harvest chat, 25 Dec 2026",
+ "summary": "Plan42 dev31, c2plan42 0.15, node specification 1.10 (section 15.6), no new node. memset(&x, 0, sizeof x) as a statement is x = the zero value of x's type (records field by field, arrays element by element, 0, 0.0, nil); the destination may be &x, an array, or a pointer variable p (meaning *p); the count must be the whole object's size and the place must have no effects. A sizeof written by a macro in another file has no tokens (libyaml's EVENT_INIT); it lifts when the evaluator's value equals the operand's size.",
+ "instruction": "Tom Dyer, 25 Dec 2026 20:39: Continue (the C raw reasons that need no decision from Tom).",
+ "decided": [
+  "memset with fill 0 and the whole object's size is the zero value of the type; any other memset stays raw.",
+  "sizeof without tokens: the evaluator's value must equal the operand's size, else it stays raw as alignof."
+ ],
+ "faults_fixed": [],
+ "measured": {
+  "c_memset_fixture": "tests/frontend/c_memset.c with c_memset.h: python3 and ooRexx equal to gcc",
+  "c_witness_defined_cases": "0 faults; same as gcc: python3 87 -> 89, ooRexx 86 -> 88, Classic Rexx 40 -> 41",
+  "raw_memset": "98 -> 31 (c2plan42 over the 751 harvest C files)",
+  "raw_alignof_or_unresolved": "70 -> 0",
+  "c_harvest": {
+   "dev30": "16,861 raw of 66,205 (25.5%); 2,233 patterns",
+   "dev31": "16,498 raw of 66,531 (24.8%); 2,280 patterns (323 cross-project)"
+  },
+  "unit_tests": {
+   "dev30": 263,
+   "dev31": 265
+  },
+  "autobuild": "run 20261225T205744Z-ffcb493e128b-806de459: PASS, 265 unit tests, conformance and estate qualification"
+ },
+ "not_done": [
+  "_setjmp: 2 raw nodes (Unity's TEST_PROTECT); not worth a node.",
+  "__FILE__, the undefined-behaviour options, and a byte-level memory model for unions and pointer casts: Tom's call."
+ ],
+ "invariants": [
+  "A lift that could change what the program computes stays raw, with the reason."
+ ],
+ "related": [
+  "plan42.loops-dev30",
+  "plan42.effects-dev29",
+  "plan42.spec-1-10",
+  "plan42.core-dev9-dev13",
+  "plan42.known-issues",
+  "plan42.version-sequence"
+ ],
+ "provenance": [
+  {
+   "artifact": "packages/plan42_alchemy_bridge_v0.1-dev31/spec/PLAN42_NODE_SPECIFICATION.md",
+   "sha256": "4ad12544da3b8868a5666476575cf2914d0aa26187c1e34fa095792a34e62466"
+  },
+  {
+   "artifact": "packages/plan42_alchemy_bridge_v0.1-dev31/docs/PLAN42_DEV31_MEMSET.md",
+   "sha256": "96f065f371f716054c395a85a8e7bea0e3889144c4297ad3b52d163569d6c685"
+  },
+  {
+   "artifact": "packages/plan42_alchemy_bridge_v0.1-dev31/tools/c2plan42.py",
+   "sha256": "378c300c857989a15aec11e80fd41df5729893be252d6b4a398cd3e1b1e0b4b9"
+  },
+  {
+   "artifact": "packages/plan42_alchemy_bridge_v0.1-dev31/tests/test_plan42_dev31.py",
+   "sha256": "0f146bf24b71b12c58d0fc8d2176f49e49b89b19d1a950fffbe288ceb36b59f6"
+  },
+  {
+   "artifact": "packages/plan42_alchemy_bridge_v0.1-dev31/tests/frontend/c_memset.c",
+   "sha256": "df2df7c71df2152e3e5a1ba53ea6b44b9658e76e2d46750120a6aa3c59f21ad1"
+  },
+  {
+   "artifact": "packages/plan42_alchemy_bridge_v0.1-dev31/tests/frontend/c_memset.h",
+   "sha256": "7e8bc4879c8fc1100f796c595b386c47bed549c4096f422b464876827499fee3"
+  }
+ ]
+}
