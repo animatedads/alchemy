@@ -1,0 +1,85 @@
+{
+ "authority": "project-artifact",
+ "id": "cornerman.questions",
+ "kind": "article",
+ "sphere": "cornerman",
+ "section": "operations",
+ "title": "A decision may ask an LLM on the customer own key: context~ask, the caps on /questions, and passes (dev36)",
+ "summary": "Architecture and decision Tom Dyer (23 Dec 2026 13:13, REQ-00014265). Code Claude (Opus 5.6). Autobuild run 20261224T114916Z-67d758742db0-ddbfaf56. Sealed before code in REQ-00014779: QA01-QA20, PV15. MANIFEST: a tool or PROGRAM door has the field asks with the value LLM. Not together with allowance OUTSIDE. THE CALL: context~ask(d) with question (a name), prompt, and if wanted provider, model, maxOutputTokens (default 2000). It answers a directory: state ANSWERED (text, by), NONE (why, detail) or WAIT. WHY: NOT_DECLARED CAP_NOT_SET CAP NO_KEY ZONE READ_ONLY OFF BUSY ALLOWANCE TIMEOUT TOO_MANY BAD_QUESTION PROVIDER_ERROR UNCERTAIN CUT_SHORT REFUSED. PASSES: all plugin code runs on the one activity that owns the service, so it cannot wait. After a WAIT the core throws the pass away, a worker of the listener waits outside every lock, and the same request runs again; ask then answers at once. Treat WAIT like no reply and go on to the end. Questions of one pass go out together. At most 8 questions and 4 passes. RULES FOR A PLUGIN: the same request must build the same prompt, so no clock time in it; ask first and write afterwards. A lost pass is not charged, leaves no journal line, and writes nothing to a store after the WAIT. MONEY: the person sets US dollars for one question and for one day, for each plugin, on /questions; 0 until set. The caps on /keys stay above, together with second opinions. The estimate is checked before anything leaves; a question sent without a usable reply counts at its estimate. A model cannot set a cap. WLU: the core fact QUESTION.SENT, 1 for each answered question; provider tokens are never WLU. PRIVACY: the zone book decides whether the customer data may go to the provider. Prompts and replies are only in memory, for 15 minutes; the database has names, digests, tokens and costs. TIME: asktimeout in the config, 5 to 120 seconds, default 60. The call goes on after it, and the same request with the same Idempotency-Key within 15 minutes gets the answer without a second call. At most a quarter of the workers wait. LIMITS: tested with a loopback provider over TLS and not with a real one; no cap for one endpoint; no questions to other APIs; no calls to a customer target (carrier).",
+ "invariants": [
+  "Nothing is asked before the person has set a cap.",
+  "A question is sent at most once for one request.",
+  "No prompt and no reply is written to a file, a database or a log.",
+  "A plugin never sees the key."
+ ],
+ "provenance": [
+  {
+   "artifact": "autobuild/receipts/20261224T114612Z-CLAUDE-cornerman-dev36-aa59de.json",
+   "sha256": "c76ea44f1aabc527a3dd595ff766451ae2cc2059250116b8d23414e0f6f84a6a"
+  },
+  {
+   "artifact": "packages/oorexx_cornerman_v0.1-dev36/CornermanAsk.cls",
+   "sha256": "42acaaa6c4ea1b2511b634e7a096a23bd7a6e66ee5ca8c315e7921214c16fd44"
+  },
+  {
+   "artifact": "packages/oorexx_cornerman_v0.1-dev36/CornermanPlugins.cls",
+   "sha256": "a2d99a80b8a260687ed7e23870cd6a9667bb29a6c9fbd4af6650281a9aacc702"
+  },
+  {
+   "artifact": "packages/oorexx_cornerman_v0.1-dev36/CornermanService.cls",
+   "sha256": "a509a42e8483f0ffc0c1d71c8d8013a0c8c565531bf2d6b335f0c5a91d6297b3"
+  },
+  {
+   "artifact": "packages/oorexx_cornerman_v0.1-dev36/CornermanListener.cls",
+   "sha256": "96bb4e27171ab59277c5bf7e50ed2959d86ec4767acca6d7fde99691821bcc3f"
+  },
+  {
+   "artifact": "packages/oorexx_cornerman_v0.1-dev36/CornermanMcp.cls",
+   "sha256": "1503b7b492a5fb7c1637dbf588f393cda43e2c561821c61a126c52489263e6f7"
+  },
+  {
+   "artifact": "packages/oorexx_cornerman_v0.1-dev36/CornermanZones.cls",
+   "sha256": "399f171c4a23437724870985246a37a95a84bef20bc1c7fe4dd7addab7b591d3"
+  },
+  {
+   "artifact": "packages/oorexx_cornerman_v0.1-dev36/SleeperHoldOpinion.cls",
+   "sha256": "378b81de2d767b5304daafca55f442c88c94f5c63a892918d28b96670e4e5c48"
+  },
+  {
+   "artifact": "packages/oorexx_cornerman_v0.1-dev36/tests/questions/expected.txt",
+   "sha256": "2663dfb4109c1c93a7a7903ecedd274d546e9e06fb9637b3555f4269eefbb41d"
+  },
+  {
+   "artifact": "packages/oorexx_cornerman_v0.1-dev36/tests/questions/SEAL.sha256",
+   "sha256": "590be5732401b41029a31b087ae1c9e211a5bf8026b975426af7a753f9b080e6"
+  },
+  {
+   "artifact": "packages/oorexx_cornerman_v0.1-dev36/tests/questions/fixtures/judge/JudgeSurface.cls",
+   "sha256": "3c9ce5fca49a579972d7f1221834a8bfb85131ada958e0864cfcec82fdc3622d"
+  },
+  {
+   "artifact": "packages/oorexx_cornerman_v0.1-dev36/tests/questions/fixtures/judge/cornerman.plugin.json",
+   "sha256": "a223355a1c0f9734e0f4e021f72a8b7ac55f7c7c6d91b22587391555baf23589"
+  },
+  {
+   "artifact": "packages/oorexx_cornerman_v0.1-dev36/tests/unit_questions.rex",
+   "sha256": "a4589611b16ccde84ec4b4d50a770be2961ec17ec561ce4e879d14c24a950ce0"
+  },
+  {
+   "artifact": "packages/oorexx_cornerman_v0.1-dev36/tools/mi/MANIFEST.txt",
+   "sha256": "687982b1a1976b62bdeb6f7add5591b873bb40afe9d8f9b124d838cf673e91e8"
+  },
+  {
+   "artifact": "packages/oorexx_cornerman_v0.1-dev36/README.md",
+   "sha256": "49655e7ff4383b5cd9db63ae7248b9b9062ccf770d21d86c84de8862b12ae46b"
+  }
+ ],
+ "related": [
+  "cornerman.programs",
+  "cornerman.allowance",
+  "cornerman.plugins",
+  "cornerman.userpages",
+  "cornerman.start",
+  "cornerman.next"
+ ]
+}

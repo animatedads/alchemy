@@ -1,0 +1,67 @@
+{
+ "authority": "project-artifact",
+ "kind": "article",
+ "sphere": "cornerman",
+ "section": "operations",
+ "id": "cornerman.usetool",
+ "title": "For plugin authors: use another plugin's tool, a signed record, a decision for the person (dev42)",
+ "summary": "Architecture Tom Dyer (26 Dec 2026, 10:50: converting programming jobs from an essay writing competition to a testable job). Code Claude (Opus 5.6). Autobuild run 20261226T170727Z-19201bf49cbf-5ea1ce05. Sealed before code in REQ-00015541 and REQ-00015545: PT01-PT10, SL01-SL04, DC01-DC04, PD01-PD03, WD01, PV21. A TOOL OF ANOTHER PLUGIN: requires.tools in the manifest, such as [\"bench.open\"]; then context~tool(name, args, key) answers a directory with state ANSWERED (ok, value, or code and detail), NONE (why, detail) or WAIT. The other plugin must run in its own MI; one in the core exports instead (uses, exports). On WAIT ask for what else can go at the same time, then answer anything: the core throws the pass away, waits outside its locks and runs the method again. SO WRITE TO A STORE ONLY WHEN NOTHING WAITS ANY MORE. At most 8 passes, so 7 answers that wait for one another. KEY: the same key is the same call and runs nothing twice, but a refusal is repeated too, for 15 minutes: take a new key to try again. The person's rights, the company's switch and the schema are checked, and the other plugin's meters go to the person's one request. A SIGNED RECORD: context~seal(text) and context~sealHolds(text, mark). It shows a change in the files. It does not show that a whole record with its marks was put back to an earlier state. It holds after a move to the other node of the pair when both have the same transfer.key. A DECISION: an approvals item with kind DECIDE and no address: Yes and No, nothing is sent; the outcome is DONE, DECLINED, GONE or FAILED. The page keeps an answer for an hour by the item's id, so a new question needs a new id. A FAULT REPAIRED: from dev23 to dev41 purging an account left what plugins in the core kept for it, on the node and in snapshots, and a move left it behind. What a plugin keeps in its own MI is still not reached (REQ-00014287); the log names it.",
+ "invariants": [
+  "A plugin cannot do through another plugin's tool what the person could not do.",
+  "A pass that waits leaves nothing in the journal or the usage.",
+  "Purging an account erases what plugins in the core keep for it."
+ ],
+ "provenance": [
+  {
+   "artifact": "autobuild/receipts/20261226T165440Z-CLAUDE-oorexx_cornerman-v0.1-dev42-b8b89d.json",
+   "sha256": "62580a08330442b319f056622772ed3a5e1035de9debea38ac862e8931393b7e"
+  },
+  {
+   "artifact": "packages/oorexx_cornerman_v0.1-dev42/CornermanPlugins.cls",
+   "sha256": "0e6a5fb1cfda283d829748f5062e89575d8b1e97ce6ea175e4aef55a0b59b2bc"
+  },
+  {
+   "artifact": "packages/oorexx_cornerman_v0.1-dev42/CornermanAsk.cls",
+   "sha256": "96c55538f80a6022ecf082f5207a4521f2fa4e9424bf4f2970a6b636ba0dd402"
+  },
+  {
+   "artifact": "packages/oorexx_cornerman_v0.1-dev42/CornermanApprovals.cls",
+   "sha256": "916224b35cd3808dfa3f9f0157310ae15668550d2d0926e78569f57c5c431498"
+  },
+  {
+   "artifact": "packages/oorexx_cornerman_v0.1-dev42/CornermanService.cls",
+   "sha256": "ca41d0cdb0dd3813ccc2013b8e6ece12fbd7bf34f9cc0828e64458b50bf9bbed"
+  },
+  {
+   "artifact": "packages/oorexx_cornerman_v0.1-dev42/CornermanListener.cls",
+   "sha256": "820427a689f9cb5ef1ede24f3aef44e7bd85421d0a8163b9da4f0a2354beb0a7"
+  },
+  {
+   "artifact": "packages/oorexx_cornerman_v0.1-dev42/tests/usetool/expected.txt",
+   "sha256": "677495ddb6bd128b0d4434cd92960e36076603938f6a24a854506868e98f605b"
+  },
+  {
+   "artifact": "packages/oorexx_cornerman_v0.1-dev42/tests/usetool/addendum1.txt",
+   "sha256": "960ffe1cb7a22b1f2a40247017883f24de81744dc203914d45d5faa41dd5a011"
+  },
+  {
+   "artifact": "packages/oorexx_cornerman_v0.1-dev42/tests/usetool/SEAL.sha256",
+   "sha256": "3091158a22f9304b5210c6f2e8e37eaa56125ce6d35dddc729bfa78f6d73ee3a"
+  },
+  {
+   "artifact": "packages/oorexx_cornerman_v0.1-dev42/tests/unit_usetool.rex",
+   "sha256": "ba2932a08d7202b96963c09b3edca0d7b985d5472932e4ec1d2993f6c73cec0c"
+  },
+  {
+   "artifact": "packages/oorexx_cornerman_v0.1-dev42/README.md",
+   "sha256": "f71daa4f0087d6c3be4184ee7cbe50ac38563d7fe726f48190a775684039ed51"
+  }
+ ],
+ "related": [
+  "cornerman.plugins",
+  "cornerman.ownmi",
+  "cornerman.approvals",
+  "cornerman.task",
+  "cornerman.start"
+ ]
+}

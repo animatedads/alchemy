@@ -1,0 +1,92 @@
+{
+ "authority": "project-artifact",
+ "id": "cornerman.programs",
+ "kind": "article",
+ "sphere": "cornerman",
+ "section": "operations",
+ "title": "Program keys and plugin doors: a customer program calls a plugin at /api/WORD/ over HTTPS (dev34)",
+ "summary": "Architecture Tom Dyer. Code Claude (Opus 5.6). Autobuild run 20261224T064408Z-b2b53bc75f23-6081376f. Sealed in REQ-00014301 with addenda REQ-00014305, REQ-00014333 and REQ-00014335: PK01-PK09, DR01-DR14, PV13, AL20, AP03, AP04. THE KEY: a person makes it on the page /programs. cmk_ and 65 more characters, shown once, SHA-256 on disk, one plugin, 1 to 365 days, 20 live keys for a person, 120 calls a minute for a key. A model can neither make nor end one. Send it as Authorization: Bearer; a key in an address answers 400. THE DOOR, in the manifest: auth PROGRAM, name, path /api/WORD/, method (one or an array), handler (a PROTECTED method of the surface), scope, effect, maxBytes (at most 65536), requestHeaders, responseHeaders. THE HANDLER reads toolArgs(\"ID.door_NAME\", values): verb, path, query, body, and headers as JSON text (an array of [name, value]). It answers ok() with a directory: status, body, headers (an array of [name, value]). It never gets the key or a cookie. It is called through the same gateway, policy and Security Manager as a tool. STATUSES of the core: 401 no live key, 429 too many calls or ALLOWANCE_USED, 404 no such door, 403 another plugin or not entitled, 405, 413, 415, 400 not UTF-8, 503 a node that takes no work or a plugin that is not available. A refusal by the plugin: INVALID_ARGUMENT 400, NOT_FOUND 404, CONFLICT 409, others as above, INTERNAL 500 without its detail. USAGE: charged by the plugin facts, as a tool call; a refusal and an answer of 500 or more are free. With Idempotency-Key the same call on the same UTC day is charged once, but the plugin runs each time. OTHER DOORS (SESSION, BEARER, INDEXED, NONE) are recorded in the log and not opened. MENDS OF dev33: the start names each meter without a RATE line (Teach chat); a new log line does not join a half-written one (grid chat); a half line in turns.log no longer stops the time stamp. LIMITS: keys do not move with an exported tenant; the count of calls in a minute starts again with the service; no door that asks an LLM yet.",
+ "invariants": [
+  "A key opens one plugin and nothing else.",
+  "A plugin never sees a key.",
+  "A model cannot make a key.",
+  "An answer that the door did not declare is not sent."
+ ],
+ "provenance": [
+  {
+   "artifact": "autobuild/receipts/20261224T064155Z-CLAUDE-cornerman-dev34-b82f7f.json",
+   "sha256": "f8cf00eeac34d561041b1369a3de82254e51752f9eebc41fa93a9d5b3a770ba8"
+  },
+  {
+   "artifact": "packages/oorexx_cornerman_v0.1-dev34/CornermanPrograms.cls",
+   "sha256": "d7d04cc8c462198eaf30558c54443906ca8451aa358396f8d2702293bbd38916"
+  },
+  {
+   "artifact": "packages/oorexx_cornerman_v0.1-dev34/CornermanPlugins.cls",
+   "sha256": "b3ad6ec300b13a4f83a75ad00bbcb35b73092c4cfe4da28d255ae894cd00d7b3"
+  },
+  {
+   "artifact": "packages/oorexx_cornerman_v0.1-dev34/CornermanService.cls",
+   "sha256": "77fd87516a15eb58fce5fef76b8f5b120267e91ff72b2f518cc433821a668644"
+  },
+  {
+   "artifact": "packages/oorexx_cornerman_v0.1-dev34/CornermanListener.cls",
+   "sha256": "987423f4c44f2fd1aaf1cc2dc02291cae5b313d3325cc19cb07ac9c8e197829e"
+  },
+  {
+   "artifact": "packages/oorexx_cornerman_v0.1-dev34/CornermanAuthority.cls",
+   "sha256": "1fba2445df9710125f9db9dd4c9d0327a73075c3d23022797cf8e399184ff5bc"
+  },
+  {
+   "artifact": "packages/oorexx_cornerman_v0.1-dev34/CornermanSurfaces.cls",
+   "sha256": "8483392c6112127a9b0506d636ef09184d4aea9117f04e691286ba7ed099bcfe"
+  },
+  {
+   "artifact": "packages/oorexx_cornerman_v0.1-dev34/CornermanAllowance.cls",
+   "sha256": "cb55a47e1909ca2ebd8694cdd6b1f122a0ad757142e222bc25d0604f508e6e37"
+  },
+  {
+   "artifact": "packages/oorexx_cornerman_v0.1-dev34/CornermanFs.cls",
+   "sha256": "729083d5960a7d229071b7f4a669fcf8e126dcde50b488f21e4bf2fe67de06f1"
+  },
+  {
+   "artifact": "packages/oorexx_cornerman_v0.1-dev34/CornermanFresh.cls",
+   "sha256": "583e66f99c00051692bf3917d5855c3bc13a0c0c3e38540b48794149d0d29d68"
+  },
+  {
+   "artifact": "packages/oorexx_cornerman_v0.1-dev34/tests/programs/expected.txt",
+   "sha256": "1d54d97b0ef1b91be8529c0e62b70b315d17836650ace48811ea535f3bfe8941"
+  },
+  {
+   "artifact": "packages/oorexx_cornerman_v0.1-dev34/tests/programs/addendum1.txt",
+   "sha256": "463ded741b8273263b09628032f79a83238933a4ce23a18dfd8f4e7e87165b8c"
+  },
+  {
+   "artifact": "packages/oorexx_cornerman_v0.1-dev34/tests/programs/addendum2.txt",
+   "sha256": "6714c9ea66e1a7f2f00556c6341fa712ee23e14f6db8e22c2c02a19e1f4435a1"
+  },
+  {
+   "artifact": "packages/oorexx_cornerman_v0.1-dev34/tests/programs/addendum3.txt",
+   "sha256": "29b5ed88d8287055f43fb0da9fe68925cb757fe2b94bc07cd395ba6579bbe283"
+  },
+  {
+   "artifact": "packages/oorexx_cornerman_v0.1-dev34/tests/programs/SEAL.sha256",
+   "sha256": "ac66195e29f05cc88c2b6e1810d0a48ade971c4310c389b22652eea6de2cebb5"
+  },
+  {
+   "artifact": "packages/oorexx_cornerman_v0.1-dev34/tests/unit_programs.rex",
+   "sha256": "26f4b48aaf1f1ce53f3bca3ea575390da95d6ccb79992a3ba94e89d1020cbe7a"
+  },
+  {
+   "artifact": "packages/oorexx_cornerman_v0.1-dev34/README.md",
+   "sha256": "abc1581ee078c31359e497a19904eb8a65130aad5797623f8499b0d077e1f2fd"
+  }
+ ],
+ "related": [
+  "cornerman.plugins",
+  "cornerman.allowance",
+  "cornerman.userpages",
+  "cornerman.start",
+  "cornerman.next"
+ ]
+}
