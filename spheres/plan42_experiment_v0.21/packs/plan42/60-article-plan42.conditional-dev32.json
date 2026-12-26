@@ -1,0 +1,70 @@
+{
+ "kind": "article",
+ "id": "plan42.conditional-dev32",
+ "version": "0.21",
+ "sphere": "plan42",
+ "title": "dev32: effects in ?: branches; (void) statements run once (BUG-058)",
+ "authority": "Architecture: Tom Dyer. Code dev22 to dev32: Claude (Opus 5.5), on dev21 (Claude (Fable 5.2), Claude (Opus 5.5)); earlier core: Claude (Opus 5.5) and ChatGPT. Written by: Claude (Opus 5.5), plan42-harvest chat, 25 Dec 2026",
+ "summary": "Plan42 dev32, c2plan42 0.16, node specification 1.10 (section 15.7), no new node. x = A ? B : C as a statement with effects in a branch (dtoa's w = xa > xa0 ? *--xa : 0, musl's c = shgetc(f)) is if A: x = B else: x = C. The same assignment inside a larger expression, such as a loop condition, runs first as that if, when nothing else in the expression calls a function or reads what the branches change. A ? B : C as a statement (musl's shunget) is if A: B else: C, and (void)0 is no statement. BUG-058: (void)x--; took 2 from x on every target in c2plan42 0.15 and earlier.",
+ "instruction": "Tom Dyer, 25 Dec 2026 23:31: Continue.",
+ "decided": [
+  "x = A ? B : C splits only when the ?: has x's type, x is computed without effects, and x names no variable the branches change.",
+  "Inside a larger expression: no call outside the assignment, and no other mention of a variable the branches change.",
+  "A branch with no effect and no call is no statement; glibc's assert keeps its own form."
+ ],
+ "faults_fixed": [
+  "BUG-058: (void)x--; ran the decrement twice (hoist moved it out, then expr_stmt ran it again). No harvested table holds one: in the harvest's C sources, (void) with an effect occurs only inside comma lists (correct since dev30) and in musl's shunget (raw before dev32)."
+ ],
+ "measured": {
+  "c_conditional_fixture": "tests/frontend/c_conditional.c: python3 and ooRexx equal to gcc",
+  "c_witness_defined_cases": "0 faults; python3 89 same, ooRexx 88, Classic Rexx 41 (unchanged from dev31)",
+  "raw_increment_under_conditional": "211 -> 5 (c2plan42 over the 751 harvest C files, the harvest's own include arguments)",
+  "raw_nodes_all_reasons": "5,395 -> 5,173",
+  "c_harvest": {
+   "dev31": "16,498 raw of 66,531 (24.8%); 2,280 patterns",
+   "dev32": "16,402 raw of 66,606 (24.6%); 2,294 patterns (323 cross-project)"
+  },
+  "unit_tests": {
+   "dev31": 265,
+   "dev32": 268
+  },
+  "autobuild": "run 20261226T000524Z-8d33854362d0-9d368c33: PASS, 268 unit tests, conformance and estate qualification"
+ },
+ "not_done": [
+  "__FILE__, the undefined-behaviour options, and a byte-level memory model for unions and pointer casts: Tom's call."
+ ],
+ "invariants": [
+  "A lift that could change what the program computes stays raw, with the reason.",
+  "Effects run where C runs them: a branch of ?: runs only when chosen."
+ ],
+ "related": [
+  "plan42.memset-dev31",
+  "plan42.loops-dev30",
+  "plan42.effects-dev29",
+  "plan42.spec-1-10",
+  "plan42.known-issues",
+  "plan42.version-sequence"
+ ],
+ "provenance": [
+  {
+   "artifact": "packages/plan42_alchemy_bridge_v0.1-dev32/spec/PLAN42_NODE_SPECIFICATION.md",
+   "sha256": "cda5aadbae59aee87195c4f2b418ebbbbe5234c157439907185e145435e1edbf"
+  },
+  {
+   "artifact": "packages/plan42_alchemy_bridge_v0.1-dev32/docs/PLAN42_DEV32_CONDITIONAL.md",
+   "sha256": "e6589fbd83c6de20a29ccc7c81814d752563f0c36e97ecd4671993aabdde6a75"
+  },
+  {
+   "artifact": "packages/plan42_alchemy_bridge_v0.1-dev32/tools/c2plan42.py",
+   "sha256": "d0fa6f3b6eba93e3e44e560a8473a0bde6741596f6a3e48e954049bf48f94457"
+  },
+  {
+   "artifact": "packages/plan42_alchemy_bridge_v0.1-dev32/tests/test_plan42_dev32.py",
+   "sha256": "1c0db9947481f67c1a749436a63072a1683e0d3e1f68c36094779714fbaa8df7"
+  },
+  {
+   "artifact": "packages/plan42_alchemy_bridge_v0.1-dev32/tests/frontend/c_conditional.c",
+   "sha256": "48a839959652815276561b09b067e27af28c914069ee57915eae9cd149be0a0e"
+  }
+ ]
+}
