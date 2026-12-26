@@ -1,0 +1,25 @@
+{
+ "authority": "project-artifact",
+ "id": "rexxmas-cpp.libraries",
+ "kind": "article",
+ "section": "interfaces",
+ "sphere": "rexxmas-cpp",
+ "title": "Libraries as entry points outside the interpreted program: OpenSSL digests",
+ "version": "0.8",
+ "summary": "Tom Dyer's design for C and C++: the language is interpreted, a library is modelled or is an approved entry point into the host, the operating system is a third layer. A program that includes an OpenSSL header gets an entry point, not an interpreted OpenSSL. Nothing of the program is compiled.",
+ "invariants": [
+  "e = .CppEngine~new; e~addLibrary(.CppLibOpenSsl~new); e~run(source, input). On the command line: rexx cpp.rex --openssl FILE.cpp. Without addLibrary the header is refused: no such header here.",
+  "To make a library: subclass CppLibrary (in CppInterpreter.cls). name returns its name. headers returns a directory, header name to text of macros. functionNames returns the entry points as words. call (engine, name, args) returns .nil where the name is not its own and else leaves the value in lastBuilt. self~refuse(what) raises API_UNSUPPORTED. A function of the program's own with the same name wins.",
+  "The boundary is checked. engine~bytesIn(pointer, count, name) reads the bytes of the program's objects with the checks of memcpy: bounds, lifetime, every byte set. engine~bytesOut(pointer, bytes, name) writes through the checked writes, so the writer of each byte is known to the provenance tools.",
+  "The boundary is written down. engine~foreignJournal has one directory for each call: library, function, input (SHA-256 of the bytes in), bytesIn, output (hex), provider. Replay from the journal is not there yet.",
+  "src/CppLibOpenSsl.cls: SHA256, SHA512, MD5 in the one-shot form F(const unsigned char* d, size_t n, unsigned char* md); headers openssl/sha.h, openssl/md5.h, openssl/evp.h with the DIGEST_LENGTH macros. The digest is done by oorexx_crypto. SHA-256 goes through the Foreign Runtime switch where it is installed; SHA-512 and MD5 are pure ooRexx in oorexx_crypto v0.8.7. Refused by name: md == NULL, SHA1, SHA224, SHA384, the Init, Update and Final forms.",
+  "examples/openssl/digests.exp is the answer of the real OpenSSL on examples/openssl/digests.cpp; the interpreter gives the same bytes. Not there: a general adapter that calls any native library through Foreign Runtime by its ABI. This version goes through estate classes only."
+ ],
+ "provenance": [
+  {"artifact": "packages/oorexx_rexxmas_cpp_v38.1/src/CppLibOpenSsl.cls", "sha256": "c88d4837e3ad35ec598ffa57c8b88329bca201923485c2557f816c259667911f"},
+  {"artifact": "packages/oorexx_rexxmas_cpp_v38.1/tests/library_check.rex", "sha256": "7e5ac5fe8101e4db411d13a2c21f7a520cdfc2fae3952430fc751efa766b1197"},
+  {"artifact": "packages/oorexx_rexxmas_cpp_v38.1/examples/openssl/digests.cpp", "sha256": "db01b55a2e600e751d8ff2c901a432f0fc59845736d65ed7fcff3e7f8c44f8d3"},
+  {"artifact": "packages/oorexx_rexxmas_cpp_v38.1/README.md", "sha256": "0d2b6a015f3dbf9a59959e2722d83fdfa664ed1dcccf6b9ffccb5da603bcb00b"}
+ ],
+ "related": ["rexxmas-cpp.start", "rexxmas-cpp.flavours", "rexxmas-cpp.tools"]
+}

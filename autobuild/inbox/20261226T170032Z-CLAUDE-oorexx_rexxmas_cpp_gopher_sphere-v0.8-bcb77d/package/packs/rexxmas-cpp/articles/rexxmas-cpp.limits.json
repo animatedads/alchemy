@@ -1,0 +1,25 @@
+{
+ "authority": "project-artifact",
+ "id": "rexxmas-cpp.limits",
+ "kind": "article",
+ "section": "interfaces",
+ "sphere": "rexxmas-cpp",
+ "title": "What is refused although it is right C++",
+ "version": "0.8",
+ "summary": "These are refused in v37.0 (tests/manual/OPEN.txt has the list by chapter of the standard). No single gap stops many programs any more; each batch of new programs stops on different ones. The next step is therefore another set of programs by somebody else, best the private set of the Bench chat, and short lines on the parts that are new here. A refusal names what is missing; tests/open holds three whole programs that are refused, and blind34d_alloc, which runs now and is there by oversight.",
+ "invariants": [
+  "Threads: std::packaged_task and std::condition_variable.",
+  "Templates: specialisations for a const type or a function type, a class template inside a class template, a pack in the arguments of a variable template or of an alias template, a conversion function template, a template parameter that is a pointer or of a class type.",
+  "Classes: a copy of an object with a virtual base, the same base twice, members of the same name in a base and a derived class, std::nested_exception as a base.",
+  "Library: node handles (map::extract), unordered containers with an == of their own, a string_view of a string whose length has changed.",
+  "Memory: new (place) in the place of a variable or a union member, offsetof.",
+  "Language: modules (import and export lines are passed over), a function-try-block on a constructor, std::is_constant_evaluated, wide strings, std::complex literals.",
+  "Library: it has not been gone through header by header yet. std::reference_wrapper in expressions, <system_error>, std::invoke_result_t are known gaps.",
+  "Plain strcpy, gets, scanf, system and popen are refused on purpose. std::strcpy is checked against the size of the array; sscanf is checked in every argument.",
+  "Known and not refused: auto r = b[5] of a bitset is a copy here; in C++ it follows the bit."
+ ],
+ "provenance": [
+  {"artifact": "packages/oorexx_rexxmas_cpp_v38.1/README.md", "sha256": "0d2b6a015f3dbf9a59959e2722d83fdfa664ed1dcccf6b9ffccb5da603bcb00b"}
+ ],
+ "related": ["rexxmas-cpp.expect", "rexxmas-cpp.tests"]
+}
