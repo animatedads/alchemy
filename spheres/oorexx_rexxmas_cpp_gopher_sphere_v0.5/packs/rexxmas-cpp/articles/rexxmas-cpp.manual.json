@@ -1,0 +1,24 @@
+{
+ "authority": "project-artifact",
+ "id": "rexxmas-cpp.manual",
+ "kind": "article",
+ "section": "rules",
+ "sphere": "rexxmas-cpp",
+ "title": "C++ by the chapters of the standard",
+ "version": "0.5",
+ "summary": "Since v37.0 the interpreter is tested against the standard chapter by chapter, not only against programs. tests/manual has one file of probe lines for each chapter; each line was run on g++ 13.3 and on the interpreter. 155 lines, 153 right, 2 refused by name. v36.0 on the same lines: 50 of 123 right, 68 refused, 5 wrong without a word.",
+ "invariants": [
+  "Files: lex2 (14 lines), cpp (16), basic (22), conv (11), expr (19), stmt (9), dcl (15), class (16), over (6), temp (14), except (8), lib_traits (5). A line is: statements ||| text before main; @@ is a new line.",
+  "tests/manual/OPEN.txt lists the forms that were taken out of a line after they showed a refusal. Each of them is refused, not answered. Mend one, put it back in its line, and make the line a small case.",
+  "The lines are also 119 small cases, tests/small/v37_*. Two lines that are refused are in tests/open.",
+  "18 kinds of wrong answer without a word were found this way in v36.0 and mended: the README section v37.0 lists them. Among them: an operator new of a class was not called, using B::f was passed over in overload choice, an array chose f(double) over f(int*), decltype lost its &.",
+  "Not done: the library header by header (only type_traits has lines), modules, and the forms in OPEN.txt. This is the next work of the lane.",
+  "To add a chapter: write lines, run them on g++ with the sanitizers and on cpp.rex, sort them into right, refused and wrong, mend every wrong one first."
+ ],
+ "provenance": [
+  {"artifact": "packages/oorexx_rexxmas_cpp_v37.1/README.md", "sha256": "31fa138db14c24bc7aeaf9c0b3ddbc2be60f3c846a60ee185fdda457b5c59806"},
+  {"artifact": "packages/oorexx_rexxmas_cpp_v37.1/tests/manual/OPEN.txt", "sha256": "ccc0f6847c242383632963d944db7247a0332bf5779e345fa4c699b596abb0ee"},
+  {"artifact": "packages/oorexx_rexxmas_cpp_v37.1/tests/manual/expr.txt", "sha256": "582b987a6f82787b26482b27aa96aae2b938e03cc1d34c81baa6e90a2243f364"}
+ ],
+ "related": ["rexxmas-cpp.tests", "rexxmas-cpp.limits", "rexxmas-cpp.flavours"]
+}
