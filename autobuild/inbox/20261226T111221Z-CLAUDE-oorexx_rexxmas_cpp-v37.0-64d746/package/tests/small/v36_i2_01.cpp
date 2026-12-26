@@ -1,0 +1,2 @@
+ template<std::size_t... I> auto pick(const std::array<int,6>& a, std::index_sequence<I...>){ return std::array{a[I*2]...}; } template<class T, std::size_t... I> void show_(const T& t, std::index_sequence<I...>){ ((std::cout<<(I?",":"(")<<std::get<I>(t)),...); std::cout<<')'<<sizeof...(I); } template<class... T> void show(const std::tuple<T...>& t){ show_(t,std::index_sequence_for<T...>{}); }
+int main(){ auto a=pick(std::array{1,2,3,4,5,6},std::make_index_sequence<3>{}); for(int x:a) std::cout<<x; show(std::make_tuple(1,"b",2.5)); return 0; }

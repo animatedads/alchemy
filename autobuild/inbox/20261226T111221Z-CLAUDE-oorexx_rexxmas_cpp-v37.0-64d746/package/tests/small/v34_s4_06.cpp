@@ -1,0 +1,1 @@
+int main(){ std::stack<double> s; s.push(1); s.push(3); std::cout<<s.top()/2; s.pop(); std::cout<<s.top()/2; std::queue<std::string> q; q.push("a"); q.emplace("bc"); std::cout<<q.front()<<q.back()<<q.size(); q.pop(); std::cout<<q.front(); return 0; }

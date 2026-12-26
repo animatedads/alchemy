@@ -1,0 +1,1 @@
+template<typename V> struct T{ V v; const V* get() const { return &v; } const V* no() const { return nullptr; } }; int main(){ T<int> t; t.v=4; std::cout<<*t.get(); std::cout<<(t.no()==nullptr)<<(t.get()?*t.get():-1); return 0; }

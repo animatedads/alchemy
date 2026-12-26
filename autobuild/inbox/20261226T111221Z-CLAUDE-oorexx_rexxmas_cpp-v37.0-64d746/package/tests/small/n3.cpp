@@ -1,0 +1,1 @@
+enum{ N=4, M=N*2 }; struct S{ enum{ Cap=3 }; int a[Cap]; int n=0; bool push(int x){ if(n>=Cap) return false; a[n++]=x; return true; } }; int g[N]; int main(){ S s; int k=0; while(s.push(k)) k++; std::cout<<k<<M<<S::Cap<<sizeof(g); return 0; }

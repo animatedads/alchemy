@@ -1,0 +1,1 @@
+int main(){ struct P{std::uint8_t a; std::uint16_t b; std::uint32_t c;}; P p{1,2,3}; std::vector<unsigned char> v(sizeof p); std::memcpy(v.data(),&p,sizeof p); std::cout<<(int)v[2]<<(int)v[4]; P q; std::memcpy(&q,v.data(),v.size()); std::cout<<q.c; return 0; }

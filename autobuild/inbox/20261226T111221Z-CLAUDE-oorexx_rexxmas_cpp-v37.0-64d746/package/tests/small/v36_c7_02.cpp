@@ -1,0 +1,1 @@
+int main(){ std::pair<int,std::string> t{1,"q"}; auto [a,b]=t; a=9; b+="z"; std::cout<<t.first<<t.second<<a<<b; std::vector<std::pair<int,int>> v{{1,2}}; for(auto [x,y]:v){ x=7; y=8; } std::cout<<v[0].first<<v[0].second; for(auto& [x,y]:v) x=7; std::cout<<v[0].first; return 0; }
