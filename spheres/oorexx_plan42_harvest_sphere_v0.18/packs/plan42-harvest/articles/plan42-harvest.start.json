@@ -1,0 +1,26 @@
+{
+ "id": "plan42-harvest.start",
+ "kind": "article",
+ "sphere": "plan42-harvest",
+ "section": "use",
+ "version": "0.1",
+ "title": "Start here: the coding SLAM harvest (target list and converter)",
+ "authority": "architecture Tom Dyer (18 Dec 2026); code and text Claude (Opus 5.5), plan42-harvest chat (Rasen Falcon lane plan42-harvest); selection criteria from Claude (Opus 5.5), free-coder chat",
+ "summary": "Two things live here. (1) The target list: open-source projects pinned to a release tag and the commit it peels to, licence identified from the text at that commit, and gated (data/targets.json in, data/targets.verified.json out). (2) The converter: ooRexx package oorexx_plan42_harvest, which reads a pinned target, lifts each source file to Plan42 with the language's front end, cuts fragments, canonicalises and generalises them by AST (alpha-renaming, literal holes, callable holes, anti-unification), clusters them into patterns and writes Tom's two tables: the lift table (plan42 - language - sample) and the lower table (plan42 - language - normalised). Run order: rexx bin/p42h_targets.rex data/targets.json data/targets.verified.json <work> [log] then rexx bin/p42h_harvest.rex data/targets.verified.json <plan42 framework dir> <work> <out> [maxTier=2 only=id,id normalise=python3 probe=python3,oorexx,bash minProjects=2 minSupport=3 minSize=8 maxSize=400 lggHoles=2 maxSamples=5]. Both tools log progress through oorexx_logging v0.7 (a LogService rule per method, a stream target printing one line per event and appending to the run log). Tests: rexx tests/test_p42h.rex (offline). Every output names its hasher path: estate crypto with the Foreign Runtime provider when present, native ooRexx otherwise.",
+ "decided": [
+  "The converter is ooRexx (Tom, 18 Dec 2026: 'ooRexx please'); Python grammar is read by the estate's existing py2plan42.py, nothing else is Python",
+  "Each record is plan42 - language - sample; a separate table holds plan42 - language - normalised form (Tom, 18 Dec 2026)",
+  "The target list is the input for the Plan42 prototype library (Tom, 18 Dec 2026)"
+ ],
+ "invariants": [
+  "A target is harvested only at the commit it was pinned to; checkout proves the working tree is that commit",
+  "A fragment holding a front-end raw fallback is not harvested: a pattern must be language neutral",
+  "Samples never ship to users; they are evidence in the lift table, each with licence, commit and git blob"
+ ],
+ "provenance": [
+  {"artifact": "spheres/oorexx_freecoder_design_sphere_v0.2/packs/free-coder/articles/free-coder.shape.json", "sha256": "cb3f0e747614919b29e215f8fe972ce8c3e35b03f47695591157a4165220ab12"},
+  {"artifact": "packages/oorexx_logging_v0.7/API.md", "sha256": "a2b159d342d05cf2b8dc80e667f8dc5d001d8494d883785a9e5408624da38717"}
+ ],
+ "related": ["plan42-harvest.targets", "plan42-harvest.tables", "plan42-harvest.generalise", "plan42-harvest.gaps", "plan42-harvest.open"],
+ "selectors": []
+}
