@@ -1,0 +1,101 @@
+{
+  "artifact_path": "autobuild/artifacts/oorexx_rexxmas_c_interpreter/0.20/c71b4854a05cb2e0d7471247051aa905dbe7fc4c3dc8bcfd7b43534747cd1549.zip",
+  "package": {
+    "kind": "oorexx",
+    "name": "oorexx_rexxmas_c_interpreter",
+    "version": "0.20"
+  },
+  "published_tree": "packages/oorexx_rexxmas_c_interpreter_v0.20",
+  "run": {
+    "elapsed_ms": 26492.21,
+    "ended_at": "2026-12-26T15:38:05.031Z",
+    "started_at": "2026-12-26T15:37:38.539Z"
+  },
+  "run_id": "20261226T153738Z-c71b4854a05c-f51bd005",
+  "runner": {
+    "started_at": "2026-12-23T14:18:20.556Z",
+    "started_ns": 1798035500556460990
+  },
+  "schema": "alchemy.autobuild.result/0.5",
+  "source": {
+    "arrival_ns": null,
+    "ctime_ns": null,
+    "filename": null,
+    "kind": "git-branch",
+    "mtime_ns": null,
+    "sha256": "c71b4854a05cb2e0d7471247051aa905dbe7fc4c3dc8bcfd7b43534747cd1549",
+    "size": 319010,
+    "source_branch": "autobuild-submit/20261226T153430Z-CHATGPT-oorexx_rexxmas_c_interpreter-v0.20-0fa9d4",
+    "source_commit": "53fed6db8cdafbfef26753a5d8f6dbaa92455cfb",
+    "source_path": "autobuild/inbox/20261226T153430Z-CHATGPT-oorexx_rexxmas_c_interpreter-v0.20-0fa9d4/package",
+    "source_ref": "refs/remotes/origin/autobuild-submit/20261226T153430Z-CHATGPT-oorexx_rexxmas_c_interpreter-v0.20-0fa9d4",
+    "submission_id": "20261226T153430Z-CHATGPT-oorexx_rexxmas_c_interpreter-v0.20-0fa9d4",
+    "tree_sha256": "c71b4854a05cb2e0d7471247051aa905dbe7fc4c3dc8bcfd7b43534747cd1549"
+  },
+  "status": "PASS",
+  "tests": [
+    {
+      "argv": [
+        "sh",
+        "run_tests.sh"
+      ],
+      "elapsed_ms": 24952.661,
+      "ended_at": "2026-12-26T15:38:03.547Z",
+      "environment": {
+        "ALCHEMY_PACKAGE_ROOT": "/home/hc3/alchemy-autobuild/staging/run-fegxztay",
+        "ALCHEMY_REPO_ROOT": "/home/hc3/alchemy-autobuild/repo",
+        "PATH": "/opt/oorexx-5.3.0-beta-17d0d8c/bin:/usr/local/sbin:/usr/local/bin:/usr/sbin:/usr/bin",
+        "REXX_PATH": "/home/hc3/alchemy-autobuild/staging/run-fegxztay:/home/hc3/alchemy-autobuild/staging/run-fegxztay/src"
+      },
+      "name": "C source-only regression and replay",
+      "returncode": 0,
+      "started_at": "2026-12-26T15:37:38.594Z",
+      "status": "PASS",
+      "stderr_path": "autobuild/results/20261226T153738Z-c71b4854a05c-f51bd005/logs/01-C_source-only_regression_and_replay.stderr.txt",
+      "stdout_path": "autobuild/results/20261226T153738Z-c71b4854a05c-f51bd005/logs/01-C_source-only_regression_and_replay.stdout.txt",
+      "timed_out": false
+    },
+    {
+      "argv": [
+        "python3",
+        "scan_generated_test.py"
+      ],
+      "elapsed_ms": 485.417,
+      "ended_at": "2026-12-26T15:38:04.032Z",
+      "environment": {
+        "ALCHEMY_PACKAGE_ROOT": "/home/hc3/alchemy-autobuild/staging/run-fegxztay",
+        "ALCHEMY_REPO_ROOT": "/home/hc3/alchemy-autobuild/repo",
+        "PATH": "/opt/oorexx-5.3.0-beta-17d0d8c/bin:/usr/local/sbin:/usr/local/bin:/usr/sbin:/usr/bin",
+        "REXX_PATH": "/home/hc3/alchemy-autobuild/staging/run-fegxztay:/home/hc3/alchemy-autobuild/staging/run-fegxztay/src"
+      },
+      "name": "Generated scan boundary and arithmetic witnesses",
+      "returncode": 0,
+      "started_at": "2026-12-26T15:38:03.547Z",
+      "status": "PASS",
+      "stderr_path": "autobuild/results/20261226T153738Z-c71b4854a05c-f51bd005/logs/02-Generated_scan_boundary_and_arithmetic_witnesses.stderr.txt",
+      "stdout_path": "autobuild/results/20261226T153738Z-c71b4854a05c-f51bd005/logs/02-Generated_scan_boundary_and_arithmetic_witnesses.stdout.txt",
+      "timed_out": false
+    },
+    {
+      "argv": [
+        "python3",
+        "aix32_generated_test.py"
+      ],
+      "elapsed_ms": 929.201,
+      "ended_at": "2026-12-26T15:38:04.962Z",
+      "environment": {
+        "ALCHEMY_PACKAGE_ROOT": "/home/hc3/alchemy-autobuild/staging/run-fegxztay",
+        "ALCHEMY_REPO_ROOT": "/home/hc3/alchemy-autobuild/repo",
+        "PATH": "/opt/oorexx-5.3.0-beta-17d0d8c/bin:/usr/local/sbin:/usr/local/bin:/usr/sbin:/usr/bin",
+        "REXX_PATH": "/home/hc3/alchemy-autobuild/staging/run-fegxztay:/home/hc3/alchemy-autobuild/staging/run-fegxztay/src"
+      },
+      "name": "Generated AIX32/64 integer arithmetic witnesses",
+      "returncode": 0,
+      "started_at": "2026-12-26T15:38:04.033Z",
+      "status": "PASS",
+      "stderr_path": "autobuild/results/20261226T153738Z-c71b4854a05c-f51bd005/logs/03-Generated_AIX32_64_integer_arithmetic_witnesses.stderr.txt",
+      "stdout_path": "autobuild/results/20261226T153738Z-c71b4854a05c-f51bd005/logs/03-Generated_AIX32_64_integer_arithmetic_witnesses.stdout.txt",
+      "timed_out": false
+    }
+  ]
+}
