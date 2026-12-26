@@ -1,0 +1,246 @@
+/* GridUmiJsonWorker.nrx -- imported grid worker library (dev44).
+   Architecture: Tom Dyer. Proposal: Marc Remes, 2026-12-21.
+   Written by Muse (Muse Spark 1.3).
+
+   The operation class imports this worker and hands it its own
+   class from main:
+
+     import org.netrexx.umi.GridUmiJsonWorker
+     class customerfile public
+       method main(args = String[]) static
+         GridUmiJsonWorker.run(customerfile.class)
+       method compute(text = String) public static returns Rexx
+         ...
+
+   Admission rule, no list file: an op may name only a public
+   static method DECLARED in the host class itself -- not main,
+   not run, not inherited, not Object's, not another class's.
+   op is either the bare method name (compute) or Class.method
+   where Class is the host class (customerfile.compute).
+   Anything else is rejected/2. The host class IS the list of
+   valid operations; the operation methods know nothing of the
+   grid. dev45: guest reflection now reads runtime annotations,
+   so a host class may opt in per method with
+   @org.netrexx.umi.Operate. If ANY declared method carries
+   @Operate, only @Operate methods are admitted and an
+   unannotated public static helper is rejected/2 -- that closes
+   the dev44 residual risk (every public static helper callable)
+   for classes that opt in. A host class with no @Operate at all
+   keeps the dev44 rule unchanged, so existing operation classes
+   (Marc's included) run as before.
+
+   Package name is provisional: org.netrexx.umi. org.rexxla would
+   need RexxLA's permission; renaming is one line here and one
+   import line in the operation class. No namespace is claimed.
+
+   Reply semantics (host judge, rexxos_grid_emulator UmiJsonHost):
+   ok/0 and error/1 carry the matching inv; rejected/2 carries
+   inv null; unknown_outcome/3 is host-side and never emitted
+   here. Canonical form is Python json.dumps(v,
+   ensure_ascii=True, separators=(',',':')) for args_sha256 and
+   result_sha256 alike. Field order is canonical emission by the
+   host, not enforced on receipt; exactly the eight named fields
+   are required and a ninth is rejected. */
+package org.netrexx.umi
+import org.json.JSONObject
+import org.json.JSONArray
+import org.json.JSONException
+import java.math.BigDecimal
+import java.math.BigInteger
+import java.lang.reflect.Method
+import java.lang.reflect.Modifier
+
+class GridUmiJsonWorker public
+
+  method run(host = Class) static
+    invText = String 'null'
+    status  = String 'ok'
+    code    = int 0
+    msg     = String ''
+    res     = JSONArray null
+    do
+      text = String ''
+      text = pull
+      j = JSONObject(text)
+      if j.length() \= 8 then
+        signal JSONException('json object has 'j.length()' fields, need 8')
+      loop f over ['op','job','step','attempt','inv','args','args_sha256','deadline_ms']
+        if \j.has(f) then signal JSONException('missing field 'f)
+      end f
+      op          = j.getString('op')
+      job         = j.getString('job')
+      step        = j.getInt('step')
+      attempt     = j.getInt('attempt')
+      invText     = String.valueOf(j.getLong('inv'))
+      aargs       = j.getJSONArray('args')
+      sha256      = j.getString('args_sha256')
+      deadline_ms = j.getLong('deadline_ms')
+      job = job; step = step; attempt = attempt; deadline_ms = deadline_ms
+
+      calc = sha256hex(asciiJson(aargs.toString()))
+      if \calc.equalsIgnoreCase(sha256) then -
+        signal JSONException('args_sha256 MISMATCH: expected' sha256 'calculated' calc)
+
+      -- op = method | HostClass.method ; no other class, ever
+      cut = op.lastIndexOf('.')
+      if cut >= 0 then do
+        classname  = op.substring(0, cut)
+        methodname = op.substring(cut + 1)
+        if classname \== host.getName() & classname \== host.getSimpleName() then
+          signal JSONException('op class' classname 'is not host class' host.getName())
+      end
+      else methodname = op
+      if methodname == 'main' | methodname == 'run' then
+        signal JSONException('op' methodname 'is not an operation of' host.getName())
+
+      -- admission: public static, declared in the host class only;
+      -- dev45: if any declared method is @Operate, only those are
+      meth = Method null
+      refused = int 0
+      ms = host.getDeclaredMethods()
+      anyOperate = int 0
+      loop k = 0 to ms.length - 1
+        if annotated(ms[k]) = 1 then anyOperate = 1
+      end k
+      loop k = 0 to ms.length - 1
+        if ms[k].getName() == methodname -
+           & Modifier.isPublic(ms[k].getModifiers()) -
+           & Modifier.isStatic(ms[k].getModifiers()) -
+           & ms[k].getDeclaringClass().getName() == host.getName() -
+           & ms[k].getParameterTypes().length == aargs.length() then do
+          if anyOperate = 1 & annotated(ms[k]) = 0 then refused = 1
+          else meth = ms[k]
+          leave k
+        end
+      end k
+      if refused = 1 then -
+        signal JSONException('op' methodname 'is not @Operate-annotated in' host.getName())
+      if meth = null then do
+        status = 'error'
+        code   = 1
+        msg    = 'java.lang.NoSuchMethodException:' op 'with' aargs.length() 'argument(s)'
+      end
+      else do
+        ptypes = meth.getParameterTypes()
+        ovals  = Object[aargs.length()]
+        do
+          loop i = 0 to aargs.length() - 1
+            ovals[i] = convert(aargs.get(i), ptypes[i])
+          end i
+        catch ce = Exception
+          signal JSONException('argument conversion failed:' ce.toString())
+        end
+        do
+          res = toResult(meth.invoke(null, ovals))
+        catch ite = java.lang.reflect.InvocationTargetException
+          status = 'error'
+          code   = 1
+          msg    = ite.getCause().toString()
+          res    = null
+        end
+      end
+    catch jse = JSONException
+      status = 'rejected'
+      code   = 2
+      msg    = jse.getMessage()
+      res    = null
+    catch e = Exception
+      status = 'error'
+      code   = 1
+      msg    = e.toString()
+      res    = null
+    end
+    reply(invText, status, code, msg, res)
+
+  method annotated(m = Method) private static returns int
+    anns = m.getAnnotations()
+    loop i = 0 to anns.length - 1
+      if anns[i].annotationType().getName() == 'org.netrexx.umi.Operate' then return 1
+    end i
+    return 0
+
+  -- ok/0 and error/1 carry the matching inv; rejected/2 inv null.
+  method reply(invText = String, status = String, code = int, msg = String, res = JSONArray) private static signals java.security.NoSuchAlgorithmException
+    inv = invText
+    if code = 2 then inv = 'null'
+    resText = String 'null'
+    digest  = String 'null'
+    if res \= null then do
+      resText = asciiJson(res.toString())
+      digest  = '"' || sha256hex(resText) || '"'
+    end
+    say '{"inv":' || inv || ',"status":' || quote(status) || ',"code":' || code || -
+        ',"msg":' || quote(msg) || ',"result":' || resText || -
+        ',"result_sha256":' || digest || '}'
+
+  -- canonical quoted string, via the JSON layer so guest UTF-8
+  -- byte-strings and host UTF-16 strings both come out ensure_ascii
+  method quote(s = String) private static returns String
+    a = JSONArray()
+    a.put(s)
+    t = asciiJson(a.toString())
+    return t.substring(1, t.length() - 1)
+
+  method toResult(r = Object) private static returns JSONArray
+    out = JSONArray()
+    if r = null then return out
+    if JSONArray.class.isInstance(r) then return JSONArray r
+    cn = r.getClass().getName()
+    if cn == 'java.lang.Integer' | cn == 'java.lang.Long' | cn == 'java.lang.Short' | cn == 'java.lang.Byte' | cn == 'java.math.BigInteger' then
+      out.put(r.toString())
+    else if cn == 'netrexx.lang.Rexx' | cn == 'java.lang.String' then do
+      w = Rexx(r.toString())
+      loop i = 1 to w.words()
+        out.put(w.word(i).toString())
+      end i
+    end
+    else out.put(r)
+    return out
+
+  method convert(v = Object, t = Class) private static returns Object signals Exception
+    if JSONObject.NULL.equals(v) then return null
+    if t.isInstance(v) then return v
+    tn = t.getName()
+    s  = v.toString()
+    select
+      when tn == 'java.lang.String'     then return s
+      when tn == 'int'     | tn == 'java.lang.Integer'    then return Integer.valueOf(Integer.parseInt(s))
+      when tn == 'long'    | tn == 'java.lang.Long'       then return Long.valueOf(Long.parseLong(s))
+      when tn == 'double'  | tn == 'java.lang.Double'     then return Double.valueOf(Double.parseDouble(s))
+      when tn == 'float'   | tn == 'java.lang.Float'      then return Float.valueOf(Float.parseFloat(s))
+      when tn == 'short'   | tn == 'java.lang.Short'      then return Short.valueOf(Short.parseShort(s))
+      when tn == 'byte'    | tn == 'java.lang.Byte'       then return Byte.valueOf(Byte.parseByte(s))
+      when tn == 'boolean' | tn == 'java.lang.Boolean'    then return Boolean.valueOf(Boolean.parseBoolean(s))
+      when tn == 'char'    | tn == 'java.lang.Character'  then return Character.valueOf(s.charAt(0))
+      when tn == 'java.math.BigDecimal' then return BigDecimal(s)
+      when tn == 'java.math.BigInteger' then return BigInteger(s)
+      when tn == 'netrexx.lang.Rexx'    then return Rexx(s)
+      otherwise
+        signal Exception('Cannot convert' v.getClass().getName() 'to' tn)
+    end
+
+  -- canonical ensure_ascii: undo org.json's </ escape, escape
+  -- DEL and everything above ASCII (the slot org.json subset
+  -- already emits canonical ASCII, so this is a no-op there)
+  method asciiJson(json = String) private static returns String
+    s = json.replace('<\\/', '</')
+    b = StringBuilder()
+    loop i = 0 to s.length() - 1
+      n = s.substring(i, i + 1).codePointAt(0)
+      if n < 127 then b.append(s.substring(i, i + 1))
+      else b.append('\\u').append(String.format('%04x', [Object Integer.valueOf(n)]))
+    end i
+    return b.toString()
+
+  method sha256hex(s = String) private static returns String signals java.security.NoSuchAlgorithmException
+    md  = java.security.MessageDigest.getInstance('SHA-256')
+    dig = md.digest(s.getBytes(java.nio.charset.StandardCharsets.UTF_8))
+    hex = StringBuilder()
+    loop i = 0 to dig.length - 1
+      n = int dig[i]
+      if n < 0 then n = n + 256
+      h = Integer.toHexString(n)
+      if h.length() == 1 then h = '0' || h
+      hex.append(h)
+    end i
+    return hex.toString()
