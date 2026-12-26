@@ -1,0 +1,1 @@
+int main(){ char b[16]; std::snprintf(b,sizeof b,"%d-%s",5,"x"); std::string s="n"; s+=b; std::cout<<s; std::sprintf(b,"%02d",7); s+=b; s+=':'; std::cout<<s; return s==std::string("n5-x07:")?0:1; return 0; }

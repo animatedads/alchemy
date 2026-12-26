@@ -1,0 +1,1 @@
+int f(int k){ switch(k){ default: return -1; case 1: return 10; case 2: { int z=5; return z; } } } int main(){ int r=0; for(int i=0;i<4;i++){ switch(i){ case 0: r+=1; default: r+=10; break; case 2: r+=100; } } std::cout<<f(1)<<f(2)<<f(3)<<" "<<r; return 0; }

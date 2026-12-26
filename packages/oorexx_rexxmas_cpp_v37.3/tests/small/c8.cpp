@@ -1,0 +1,1 @@
+int main(){ int a[5]={3,1,2,5,4}; std::sort(a,a+5); for(int x:a) std::cout<<x; std::cout<<std::accumulate(a,a+5,0)<<std::count(a,a+5,2)<<(std::find(a,a+5,4)-a)<<*std::min_element(a,a+5); std::reverse(a,a+5); std::cout<<a[0]; std::vector<int> v(a,a+3); std::cout<<v.size()<<v[2]; return 0; }

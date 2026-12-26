@@ -1,0 +1,35 @@
+#include <iostream>
+#include <vector>
+#include <string>
+#include <map>
+#include <set>
+#include <algorithm>
+#include <memory>
+#include <functional>
+#include <numeric>
+#include <sstream>
+#include <iomanip>
+#include <optional>
+#include <array>
+#include <queue>
+#include <stack>
+#include <deque>
+#include <list>
+#include <unordered_map>
+#include <unordered_set>
+#include <variant>
+#include <tuple>
+#include <cmath>
+#include <cstdint>
+#include <stdexcept>
+#include <type_traits>
+#include <utility>
+#include <cassert>
+#include <climits>
+#include <chrono>
+#include <bitset>
+#include <cstddef>
+#include <cstdio>
+#include <compare>
+class Config { using Value = std::variant<bool, long, double, std::string>; std::map<std::string, Value, std::less<>> v; const Config* up = nullptr; static Value guess(const std::string& s) { if (s == "true" || s == "false") return s == "true"; std::size_t n = 0; try { long l = std::stol(s, &n); if (n == s.size()) return l; double d = std::stod(s, &n); if (n == s.size()) return d; } catch (const std::invalid_argument&) {} return s; } public: Config() = default; explicit Config(const Config& parent, int) : up(&parent) {} void load(std::istream& in) { std::string line; int no = 0; while (std::getline(in, line)) { ++no; if (auto h = line.find('#'); h != std::string::npos) line.erase(h); auto eq = line.find('='); auto trim = [](std::string s) { auto b = s.find_first_not_of(" \t"), e = s.find_last_not_of(" \t"); return b == std::string::npos ? std::string() : s.substr(b, e - b + 1); }; if (trim(line).empty()) continue; if (eq == std::string::npos) throw std::runtime_error("line " + std::to_string(no)); v.insert_or_assign(trim(line.substr(0, eq)), guess(trim(line.substr(eq + 1)))); } } template <class T> T get(std::string_view k, T fallback) const { for (const Config* c = this; c; c = c->up) if (auto it = c->v.find(k); it != c->v.end()) { if (auto* p = std::get_if<T>(&it->second)) return *p; if constexpr (std::is_same_v<T, double>) if (auto* l = std::get_if<long>(&it->second)) return static_cast<double>(*l); throw std::invalid_argument("type of " + std::string(k)); } return fallback; } std::size_t size() const { return v.size(); } };
+int main() { Config base; std::istringstream a("port = 80\nratio=0.75 # half\n\nname = main server\nssl=false\n"); base.load(a); Config user(base, 0); std::istringstream b("port=8080\nratio = 2\n"); user.load(b); std::cout << user.get("port", 1L) << ' ' << user.get("ratio", 0.0) << ' ' << base.get("ratio", 0.0) << ' ' << user.get<std::string>("name", "") << ' ' << user.get("ssl", true) << user.get("none", true) << ' ' << base.size() << user.size() << ' '; try { user.get("name", 1L); } catch (const std::invalid_argument& e) { std::cout << e.what() << ' '; } std::istringstream c("ok=1\nbroken\n"); try { base.load(c); } catch (const std::runtime_error& e) { std::cout << e.what() << '\n'; } }

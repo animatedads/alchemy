@@ -1,0 +1,1 @@
+class W{ struct I; std::unique_ptr<I> p; public: W(int k); ~W(); int g() const; }; struct W::I{ int v; int w=2; }; W::W(int k):p(new I{k}){} W::~W()=default; int W::g() const { return p->v+p->w; } int main(){ W w(5); std::cout<<w.g(); }
