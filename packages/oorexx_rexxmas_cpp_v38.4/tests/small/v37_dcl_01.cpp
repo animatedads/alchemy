@@ -1,0 +1,2 @@
+ 
+int main(){ int a[2][3] = {{1, 2, 3}, {4, 5, 6}}; int (*row)[3] = a; int* cell = a[1]; int (&ref)[3] = a[0]; std::cout<<a[1][2]<<(*row)[1]<<row[1][0]<<cell[1]<<ref[2]<<sizeof(a)/sizeof(a[0])<<**a<<*(*(a + 1) + 1); int b[] = {1, 2, 3, 4}; int c[5] = {1}; char s[] = "hey"; char t[10] = "ab"; std::cout<<sizeof(b)/sizeof(int)<<c[4]<<sizeof(s)<<s<<t<<std::strlen(t)<<int(t[5]); int d[2][2][2] = {}; d[1][1][1] = 8; std::cout<<d[1][1][1]<<d[0][1][0]; return 0; }

@@ -1,0 +1,1 @@
+int main(){ long long a = 5; int i = 3; double d = a; long l = a; a = i; a += d; short h = a; unsigned u = a; std::cout<<a<<d<<l<<h<<u<<(a == 8)<<(a == 8LL)<<(a == 8u)<<static_cast<long long>(2.9)<<(long long)'a'<<std::is_integral_v<long long><<std::is_signed_v<long long><<std::is_unsigned_v<unsigned long long>; return 0; }
