@@ -1,0 +1,1 @@
+int main(){ std::vector<std::string> v{"7","07","7.0"}; std::cout<<std::count(v.begin(),v.end(),std::string("7")); std::set<std::string> s{"7","7.0","07"}; std::cout<<s.size()<<s.count("7.0"); std::string a="abc",b="abd"; std::cout<<a.compare(b)<<(a<b)<<std::min(a,b)<<std::max(std::string("10"),std::string("9")); switch(a[0]){ case 97: std::cout<<"A"; } return 0; }

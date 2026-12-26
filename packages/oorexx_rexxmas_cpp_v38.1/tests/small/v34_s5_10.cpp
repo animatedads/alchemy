@@ -1,0 +1,2 @@
+template<class... T> auto sum(T... t){ return (t+...); } template<class... T> void pr(const T&... t){ ((std::cout<<t<<","),...); } template<class... T> constexpr std::size_t cnt(){ return sizeof...(T); }
+int main(){ std::cout<<sum(1,2,3)<<" "; pr(1,"b",2.5); std::cout<<cnt<int,char,double>(); auto t=std::make_tuple(1,std::string("z"),2.5); std::cout<<std::get<1>(t)<<std::tuple_size<decltype(t)>::value; std::apply([](auto... a){ ((std::cout<<a<<";"),...); },t); return 0; }

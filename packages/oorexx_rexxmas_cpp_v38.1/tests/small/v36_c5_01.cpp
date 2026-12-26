@@ -1,0 +1,1 @@
+int main(){ auto c=std::make_shared<int>(2); std::set<std::shared_ptr<int>> s{c}; std::cout<<c.use_count(); std::optional<std::shared_ptr<int>> o=c; std::cout<<c.use_count(); o.reset(); std::cout<<c.use_count(); std::variant<int,std::shared_ptr<int>> v=c; std::cout<<c.use_count(); v=3; std::cout<<c.use_count(); return 0; }

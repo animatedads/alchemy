@@ -1,0 +1,1 @@
+int main(){ int a[4]={1,2,3,4}; std::unique_ptr<int[]> p(new int[3]{1,2,3}); std::cout<<p[2]; int* q=new int[2]; q[0]=1; std::cout<<q[0]; delete[] q; int* r=new int(3); delete r; int* m=(int*)std::malloc(8); m[0]=2; std::cout<<m[0]; std::free(m); std::shared_ptr<int> s(new int(4)); std::cout<<*s; char* c=new char[4]{"abc"}; std::cout<<c; delete[] c; }

@@ -1,0 +1,31 @@
+#include <iostream>
+#include <vector>
+#include <string>
+#include <map>
+#include <set>
+#include <algorithm>
+#include <memory>
+#include <functional>
+#include <numeric>
+#include <sstream>
+#include <iomanip>
+#include <optional>
+#include <array>
+#include <queue>
+#include <stack>
+#include <deque>
+#include <list>
+#include <unordered_map>
+#include <unordered_set>
+#include <variant>
+#include <tuple>
+#include <cmath>
+#include <cstdint>
+#include <stdexcept>
+#include <type_traits>
+#include <utility>
+#include <cassert>
+#include <climits>
+#include <chrono>
+struct Emp { std::string name, dept; int age; double pay; };
+int main() { std::vector<Emp> es{{"zoe", "ops", 31, 41.5}, {"abe", "dev", 45, 60}, {"cat", "dev", 29, 60}, {"bob", "ops", 31, 38}, {"dan", "hr", 52, 38}}; std::stable_sort(es.begin(), es.end(), [](const Emp& a, const Emp& b) { return std::tie(b.pay, a.age) < std::tie(a.pay, b.age); }); for (auto& e : es) std::cout << e.name << ' '; std::map<std::string, std::vector<const Emp*>> by; for (const auto& e : es) by[e.dept].push_back(&e); for (const auto& [d, list] : by) { double sum = std::accumulate(list.begin(), list.end(), 0.0, [](double t, const Emp* e) { return t + e->pay; }); std::cout << d << ':' << sum / static_cast<double>(list.size()) << '/' << (*std::min_element(list.begin(), list.end(), [](auto* a, auto* b) { return a->age < b->age; }))->name << ' '; } auto mid = std::partition(es.begin(), es.end(), [](const Emp& e) { return e.age < 40; }); std::cout << std::distance(es.begin(), mid) << ' '; std::nth_element(es.begin(), es.begin() + 2, es.end(), [](auto& a, auto& b) { return a.name < b.name; }); std::cout << es[2].name << ' '; std::vector<int> ages; std::transform(es.begin(), es.end(), std::back_inserter(ages), std::mem_fn(&Emp::age)); std::sort(ages.rbegin(), ages.rend()); ages.erase(std::unique(ages.begin(), ages.end()), ages.end()); for (int a : ages) std::cout << a << ','; std::cout << '\n'; }

@@ -1,0 +1,2 @@
+ void f(const std::map<std::string,double>& m){ std::cout<<m.size(); if(!m.empty()) std::cout<<m.at("x"); } void g(const std::vector<std::pair<int,int>>& v){ std::cout<<v.size(); } void g(const std::vector<int>& v){ std::cout<<'i'<<v.size(); } void h(std::pair<int,int> p){ std::cout<<p.first; }
+int main(){ f({{"x",2},{"y",0.5}}); f({{"x",2}}); f({}); g({1,2}); g({{1,2},{3,4}}); h({1,2}); return 0; }

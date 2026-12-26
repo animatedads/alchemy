@@ -1,0 +1,1 @@
+int main(){ std::priority_queue<std::pair<int,std::string>> q; q.push({2,"b"}); q.push({10,"a"}); q.push({2,"c"}); while(!q.empty()){ std::cout<<q.top().first<<q.top().second<<" "; q.pop(); } return 0; }

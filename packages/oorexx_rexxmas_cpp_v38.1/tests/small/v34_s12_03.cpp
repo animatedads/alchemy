@@ -1,0 +1,2 @@
+template<class U> struct T{ U a; std::vector<U> v; }; struct P{ int x,y; }; struct R{ P a,b; };
+int main(){ T<int> t{1,{2,3}}; std::cout<<t.a<<t.v[1]; T<std::string> w{"x",{"y","z"}}; std::cout<<w.a+w.v[0]; auto l=[](P p){ return p.x*10+p.y; }; std::cout<<l({1,2})<<l(P{3})<<l({}); P* h=new P{5,6}; std::cout<<h->y; delete h; P arr[2]={{1,2},{3,4}}; std::cout<<arr[1].x; R r{{1,2},{3,4}}; std::cout<<r.b.y; const R c{.a={7,8}}; std::cout<<c.a.y<<c.b.x; return 0; }

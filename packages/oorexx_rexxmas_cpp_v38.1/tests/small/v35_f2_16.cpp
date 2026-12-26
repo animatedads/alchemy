@@ -1,0 +1,2 @@
+ template<class T> class Box{T v; public: explicit Box(T x):v(x){} T get()const;}; template<class T> T Box<T>::get()const{return v;} template<class T> class Box<T*>{T* p; public: explicit Box(T* q):p(q){} Box(Box&& o):p(o.p){o.p=nullptr;} ~Box(){std::cout<<(p?"d":"n"); delete p;} T get()const{return *p;}};
+int main(){ Box<int> a(4); Box<int*> b(new int(5)); std::cout<<a.get()<<b.get(); Box<int*> c(std::move(b)); std::cout<<c.get(); std::vector<Box<int>> v; v.emplace_back(7); std::cout<<v[0].get(); return 0; }
