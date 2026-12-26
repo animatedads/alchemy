@@ -1,0 +1,166 @@
+OK   bank: made guest-ram-preloaded.bin (40 MiB, elf guest.elf64) = 9d57913da3828592..., in /tmp/umi_starter.RKGNQN/bundles/bank
+== unit_starter.rex
+PASS a RUN comes back as it was written, every byte value
+PASS cut short at each of 398 places: refused
+PASS a byte too many, an unknown kind, no string: refused
+PASS 400 damaged records: read or refused, never an error
+PASS a slot over its capacity or of no known kind: refused
+PASS the file is sound: 
+PASS refused: no STARTER line
+PASS refused: line 1: STARTER needs zones
+PASS refused: line 1: STARTER has no field x
+PASS refused: line 1: most is not 0 to 64
+PASS refused: line 5: a second CALLER BENCH
+PASS refused: caller C has zone US, which this place does not serve
+PASS refused: line 5: is not STARTER, CALLER, PEER or LIBRARY
+PASS refused: line 5: the file is not its SHA-256
+PASS refused: line 5: no file /none
+PASS refused: line 5: seconds is not 1 to 3600
+PASS a program runs elsewhere and answers: OK cba J1 4 program rc 0 (0.14s)
+PASS what it said comes back
+PASS an error of the program is its answer: REXX_ERROR 42.3 Error 42.3:  Arithmetic overflow; divisor must not be zero.
+PASS an endless program is ended: DEADLINE no answer within 2000 ms (answer): the QEMU guest's process group killed by the parent
+PASS and, as at home, the new generation has nothing loaded: package not loaded in this generation
+PASS an answer of 1 MiB: OK program rc 0 0.19s
+PASS a program of 100 KB travels once: 100395 bytes, then 171
+PASS and again when the place no longer has it
+PASS another caller does not get at it
+PASS a program under another one's SHA-256: the program is not its SHA-256
+PASS twenty messages and a large one: OK 230 200000 program rc 0
+PASS an error at the MI is an error in the job: Error 93.900:  service FAIL: 93.900 42.3 Arithmetic overflow; divisor must not be zero...
+PASS an operation the MI does not offer: service operation RM is not offered
+PASS a run that offers nothing has no message slot
+PASS 64 MiB of heap and the starter's own library: OK ba7816bf8f01cfea414140de5dae2223b00361a396177a9cb410ff61f20015ad 5120 program rc 0
+PASS a file in, a file back: olleh
+PASS more heap than this caller may have: NOT_ALLOWED a heap of 128 MiB; this caller may have 64
+PASS a longer time than this caller may have: NOT_ALLOWED a deadline of 31000 ms; this caller may have 30000
+PASS a library this place does not have: BAD_REQUEST this place has no library other.
+PASS no place serves the zone, so nothing is sent: BUSY no place serves zone TEST2
+PASS a place that does not serve the zone says so itself: BUSY here: NOT_HERE a run of zone US may not run here; this place serves UKEU TEST;
+PASS a caller without that zone: NOT_ALLOWED this caller has no runs in zone UKEU
+PASS a caller the file does not name: NOT_ALLOWED this caller is not known here
+PASS the place says what it can: 2 at once, heap 64, free 3975 MiB, guest f33a90b81ea6b243 tcg
+PASS the MI stops its run: STOPPED 0.6s
+PASS and the place is free again
+PASS stopped at twelve odd moments: each one ended at once 0 0
+PASS four runs at once on a place of two: each has its own answer, 0.4s
+PASS a closed place takes no run: this place is closing
+PASS one run of a second caller is not behind the twelve of the first: it waited 238 ms
+PASS never more than three at once; three parents made, used again: 3 13 3
+PASS a caller's own queue is full: 1 runs of this caller wait already
+PASS a run that will not wait: no room within 0 seconds
+PASS the same id twice at once: a run with this id is in work
+PASS a caller cannot stop another's run
+PASS a run stopped while it waits never starts: stopped by its MI before it started
+PASS when the parent itself fails, the run may go elsewhere: this place could not run it: no folder.
+PASS and the place goes on
+PASS first place SILENT: the second one answers OK 
+PASS first place NOISE: the second one answers OK 
+PASS first place OTHERS: the second one answers OK 
+PASS first place CHANGED: the second one answers OK 
+PASS first place BUSY: the second one answers OK 
+PASS a place lost after it had an answer from the MI: the run is not begun again elsewhere: LOST odd: no answer;
+PASS no other place: LOST odd: no answer;
+RESULT 61 PASS 0 FAIL
+== unit_fabric.rex
+PASS a link for nobody: it does not start
+PASS a key others may read: it does not start
+PASS the starter runs as a program of its own
+PASS a run over the link, with its program of 300 KB: 0.40s OK program rc 0
+PASS five more, the program is there already: 0.18s each
+PASS an answer of 1 MiB: 0.78s
+PASS an answer of 3.5 MB, in four parts: 2.11s OK program rc 0
+PASS a running µMI talks to its MI over the link, 21 messages: 0.90s OK 230 200000 program rc 0
+PASS an MI that thinks for 7 s about a message of a run that has 1 s: OK late program rc 0
+PASS the place says what it can: 2 UKEU TEST
+PASS six runs at once over one link, on two µMIs: 6
+PASS the MI stops its run over the link: 0.02s STOPPED the µMI was stopped by its MI
+PASS another MI has the zones of its own line: this caller has no runs in zone UKEU
+PASS the starter is killed and started again: the MI knows after 4.0s: T-UMI: no answer;
+PASS and the next run is answered: OK program rc 0
+PASS what the killed starter left in its folder was ended by the new one
+PASS it is gone for good: known after 19.0s
+PASS and a run to a place that is not there: 0.0s
+PASS a link with another key: nothing reaches the starter: T-UMI: no answer;
+PASS the µMI of a starter that never comes back ends by itself, after 55s
+PASS FOLDER/stop ends it
+PASS its log: 2026-12-26T00:09:11Z INFO closed after 0 runs
+PASS a terminate signal ends it in order
+RESULT 23 PASS 0 FAIL
+== unit_relay.rex
+PASS does not start: CALLER name=X zones=UKEU | umi-starter: caller X has zone UKEU, which this place does not serve                                          
+PASS does not start: CALLER name=X zones=UKEU relay=2 | umi-starter: line 2: relay is not 0 to 1                                                                      
+PASS does not start: PEER name=A | umi-starter: line 2: zones is missing                                                                         
+PASS does not start: PEER name=A zones=UKEU me=MU-M listen=127.0.0.1:1 to=127.0.0.1:2 key=x | umi-starter: line 2: no field listen here                                                                     
+PASS does not start: PEER name=A zones=UKEU me=MU-M xtp=a | umi-starter: line 2: xtp is not NODE/SERVICE                                                                  
+PASS does not start: CALLER name=X zones=TEST
+LINK caller=X xtp=a | umi-starter: a LINK over XTP needs the XTP line                                                               
+PASS two starters run
+PASS run 1 of zone UKEU ran at the peer: 0.37s OK program rc 0
+PASS run 2 of zone UKEU ran at the peer: 0.15s OK program rc 0
+PASS run 3 of zone UKEU ran at the peer: 0.21s OK program rc 0
+PASS both logs say so
+PASS twenty messages between the µMI there and the MI here: 1.22s OK program rc 230
+PASS files and heap go along: OK program rc 0
+PASS no room at home: it ran at the peer, after 2.2s
+PASS the one at home was stopped
+PASS stopped by its MI, and the peer has ended it: 0.2s
+PASS a zone nobody serves: no place serves zone US
+PASS the peer dies: the MI knows after 23.1s: A: no answer;
+PASS a peer that is not there: 0.0s A: no answer;
+PASS and the starter at home goes on
+PASS the peer is back: OK program rc 0
+PASS both end in order
+RESULT 22 PASS 0 FAIL
+== two nodes, each with its own xtpd (dev4; XTP over UDP: raw IP needs root)
+PASS two xtpd and two starters run, carrier udp
+FAIL first run, a program of 300 KB goes along: LOST A: no answer;
+FAIL run 2: LOST A: no answer;
+FAIL run 3: LOST A: no answer;
+FAIL run 4: LOST A: no answer;
+FAIL 20 messages: LOST A: no answer;
+FAIL a message answered with 300 KB: LOST A: no answer;
+FAIL an answer of 3 MB: LOST A: no answer;
+FAIL stop: LOST A: no answer;
+FAIL xtpd of the other node was killed and started again: LOST A: no answer;
+FAIL the other starter was started again: LOST A: no answer;
+FAIL the sessions
+PASS no hook program stays
+PASS the other node's starter has no TCP port
+PASS both starters end in order
+umi-starter READY M callers 1
+umi-starter closed
+umi-starter READY A callers 1
+umi-starter closed
+2026-12-26T00:10:00Z INFO MI-BENCH b.071930569029.1.7 LOST at the peers: A: no answer;
+2026-12-26T00:10:00Z INFO MI-BENCH b.071930569029.1.8 LOST at the peers: A: no answer;
+2026-12-26T00:10:08Z INFO MI-BENCH b.110333046420.1.1 LOST at the peers: A: no answer;
+2026-12-26T00:10:10Z INFO MI-BENCH b.569924607362.1.1 LOST at the peers: A: no answer;
+2026-12-26T00:10:12Z INFO closed after 0 runs
+2026-12-26T00:09:51Z INFO open: 1 links
+2026-12-26T00:10:10Z INFO closed after 0 runs
+2026-12-26T00:10:10Z INFO ready: zones UKEU, at most 2 uMIs at once, heap to 64 MiB, guest f33a90b81ea6b243 tcg
+2026-12-26T00:10:10Z INFO open: 1 links
+2026-12-26T00:10:12Z INFO closed after 0 runs
+20261226 00:10:08.466409 xtpd firewall: no helper configured; not changed (flush )
+20261226 00:10:08.466457 xtpd firewall: no helper configured; not changed (add 127.0.0.1)
+20261226 00:10:08.466634 xtpd listening on xtpd.listen.1 for umi.run.m
+20261226 00:10:08.471821 xtpd requests on /tmp/umi_xtp.6L57DC/a/xtpd.sock
+20261226 00:10:08.471918 xtpd running: 1 services, 1 peerages
+20261226 00:10:00.375000 xtpd request refused: uid 1000 gid 1000 pid 3737654 is not allowed
+20261226 00:10:00.392841 xtpd request refused: uid 1000 gid 1000 pid 3737654 is not allowed
+20261226 00:10:00.408970 xtpd request refused: uid 1000 gid 1000 pid 3737654 is not allowed
+20261226 00:10:08.919207 xtpd request refused: uid 1000 gid 1000 pid 3737654 is not allowed
+20261226 00:10:10.958121 xtpd request refused: uid 1000 gid 1000 pid 3737654 is not allowed
+== the kit (dev2)
+PASS made twice, the same bytes
+PASS its manifest
+OK   bank: made guest-ram-preloaded.bin (40 MiB, elf guest.elf64) = 9d57913da3828592..., in /tmp/umi_starter.RKGNQN/check/guest/bank
+INFO processors 22 accel tcg memory a uMI may use now 3660 MiB
+PASS a uMI starts and answers
+PASS 400000 sums
+INFO seconds: start and answer 0.13, the sums alone 0.39
+PASS 200 messages to its MI and back
+INFO milliseconds for one message 0.9
+PASS 40 MB of data in 64 MiB of heap
+UMI-CHECK PASS
