@@ -1,0 +1,2 @@
+ 
+int main(){ constexpr auto sq = [](int x) constexpr { return x * x; }; static_assert(sq(3) == 9); auto l = [](int x) noexcept -> long { return x; }; std::cout<<sq(4)<<sizeof(l(1))<<noexcept(l(1)); auto up = std::make_unique<int>(5); auto m = [p = std::move(up)]{ return *p; }; std::cout<<m()<<(up == nullptr); auto cmp = [](int a, int b){ return a > b; }; std::set<int, decltype(cmp)> st(cmp); st.insert({1, 3, 2}); std::cout<<*st.begin(); std::map<int, int, decltype([](int a, int b){ return a > b; })> mm{{1, 1}, {2, 2}}; std::cout<<mm.begin()->first; return 0; }

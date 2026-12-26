@@ -1,0 +1,1 @@
+int main(){ std::vector<std::string> v{"10","9","abc","ab"}; std::sort(v.begin(),v.end()); for(auto& x:v) std::cout<<x<<" "; std::cout<<(std::string("10")<std::string("9"))<<(std::string("a ")==std::string("a"))<<(std::string("1.0")==std::string("1"))<<(std::string("1e2")==std::string("100")); std::string t="7"; std::cout<<(t=="07")<<(t<"10"); return 0; }

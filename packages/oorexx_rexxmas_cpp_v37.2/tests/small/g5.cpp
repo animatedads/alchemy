@@ -1,0 +1,1 @@
+struct K{ int a; bool operator<(const K& o) const { return a>o.a; } }; int main(){ std::set<K> s; s.insert(K{1}); s.insert(K{3}); s.insert(K{2}); s.insert(K{2}); for(auto& k:s) std::cout<<k.a; std::priority_queue<K> q; q.push(K{1}); q.push(K{3}); std::cout<<q.top().a; return 0; }

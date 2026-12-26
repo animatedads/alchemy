@@ -1,0 +1,2 @@
+ template<class T> using Row=std::vector<T>; template<class T> using Grid=std::vector<Row<T>>; template<typename A,typename B> using P=std::pair<A,B>; template<class T> void f(const T& t){ std::cout<<t.size(); }
+int main(){ Grid<int> g(2,std::vector<int>(3,7)); std::cout<<g[1][2]; g[0].push_back(1); std::cout<<g[0].size(); P<int,char> p{1,'c'}; std::cout<<p.second; Grid<P<int,int>> h; h.push_back({{1,2}}); std::cout<<h[0][0].second; f<Grid<double>>(Grid<double>(4)); return 0; }

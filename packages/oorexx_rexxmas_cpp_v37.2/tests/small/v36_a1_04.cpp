@@ -1,0 +1,1 @@
+int main(){ using L=std::numeric_limits<long double>; std::cout<<L::digits<<L::digits10<<' '<<L::max()<<' '<<L::min()<<' '<<L::epsilon()<<' '<<L::lowest()<<' '<<L::denorm_min()<<std::numeric_limits<double>::digits10<<std::numeric_limits<double>::max_digits10<<' '<<std::numeric_limits<float>::max_digits10<<std::numeric_limits<double>::denorm_min()<<LDBL_DIG; return 0; }

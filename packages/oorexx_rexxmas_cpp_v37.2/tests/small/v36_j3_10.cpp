@@ -1,0 +1,2 @@
+ template<class T> concept Rng=requires(T t){ t.begin(); t.end(); }; template<class T> concept Str=std::is_same_v<T,std::string>; template<class T> std::string nm(const T&){ return "o"; } template<Rng T> std::string nm(const T&){ return "r"; } template<Rng T> requires Str<T> std::string nm(const T&){ return "s"; }
+int main(){ std::cout<<nm(std::vector<int>{})<<nm(std::map<int,int>{})<<nm(3)<<nm("a")<<nm(std::string("b")); return 0; }
