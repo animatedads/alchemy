@@ -1,0 +1,124 @@
+# oorexx_fortran_interpreter v0.3.0
+
+Fortran, interpreted entirely in ooRexx: a Rexxmas interpreter
+beside the C, C++ and Objective-C ones. Lane rexxmas-fortran.
+
+- Architecture: Tom Dyer
+- v0.1 code: Grok, 26 December 2026
+- v0.2, v0.3 fixes, tests and this README: Muse
+  (Muse Spark 1.3), 26 December 2026
+
+**Limits first.** A practical Fortran 77/90 subset, not the
+language: fixed and free form (continuations both ways),
+PROGRAM/SUBROUTINE/FUNCTION with proper local scoping, recursion
+and RESULT, INTEGER(1/2/4/8)/REAL/DOUBLE PRECISION/LOGICAL/
+CHARACTER with kind and length, PARAMETER, DATA (repeat counts,
+implied DO), COMMON (aliased by position), EQUIVALENCE, SAVE,
+IMPLICIT rules and IMPLICIT NONE, arrays to 3-D with lower
+bounds, sections, constructors, whole-array assignment, DO /
+DO WHILE / infinite DO with CYCLE and EXIT, block IF with
+ELSEIF, SELECT CASE with lists and ranges, computed and
+arithmetic GOTO, statement functions, list-directed and
+formatted I/O (repeat counts, groups, reversion, slash, colon,
+ADVANCE=), internal files, modelled unformatted units with
+REWIND/BACKSPACE and CONVERT byte order, and a wide intrinsic
+set including array, character, bit and inquiry intrinsics.
+Nothing is compiled; an interpreted program reaches no host
+file, clock or network, and OPEN with FILE= refuses by name.
+
+**Refused by name, never silently wrong:** COMPLEX, MODULE,
+derived TYPE, ALLOCATABLE/POINTER/TARGET/OPTIONAL, WHERE,
+NAMELIST, ENTRY, BLOCK DATA, INTERFACE, CONTAINS, alternate
+return, keyword/optional arguments, MATMUL and the other
+transformational array intrinsics, GAMMA/ERF/BESSEL, host
+clock/environment, division by zero, integer overflow, array
+bounds, undeclared names under IMPLICIT NONE, undefined
+variables, unknown statements/subroutines/functions, and the
+step budget. A refusal answers outcome REFUSE with `what`
+naming the construct, and no loop, call or branch can swallow
+it. The engine never crashes its host: an internal fault
+answers REFUSE ENGINE_FAULT (set `debugFault` to let it
+propagate with a trace while developing).
+
+v0.3 is the correctness increment. Probing v0.2.0 found it
+silently wrong on integer division (7/2 = 3.5), .OR. and `<`
+(answering false), ELSEIF branch choice, statements after an
+inner DO, successive READs (same input twice), COMMON
+aliasing, case-sensitive names, locals clobbering callers,
+unknown CALL/function/statement (silent success), unsigned
+NOT, and more; all are fixed or refused, with exact-output
+regression tests in tests/test_v03.rex. One v0.1 test oracle
+was corrected: Fortran E editing has a 0.x mantissa, so
+12345.67 in E14.6 ends E+05, not E+04.
+
+## Use
+
+    rexx bin/fortran.rex FILE.f
+    rexx bin/fortran.rex FILE.f input=TEXTFILE
+    rexx bin/fortran.rex shared/primes.f
+
+From ooRexx, with `::requires "FtEngine.cls"`:
+
+    r = .FtEngine~new~run(source)
+    say r["outcome"] r["what"]
+
+`outcome` is RETURN, REFUSE (with `what` naming the refusal)
+or STOPPED. `output`, `steps` and `vars` come with all three.
+STOP n answers RETURN with `what` = n.
+
+Bench hooks: FtSession journal stepping (snapshots are copies,
+not live views), writes record, stopAt, stepBudget, and fault
+injection flags failWrite/failRead/failEOF/failDiv/failBounds.
+failDiv and failBounds inject the failure on an operation that
+would otherwise succeed, so a program's handling can be
+explored; bounds and division by zero refuse regardless.
+
+## Tests
+
+    bash check.sh
+
+39 tests, all self-contained, nonzero exit on any failure.
+Evidence tier: run on ooRexx 5.3.0 r13938, 39 passed 0 failed.
+No gfortran was available as an outside judge; that comparison
+is owed and stated, not implied. Expected values in the v0.3
+tests are from the Fortran standard's semantics as I know
+them, which is exactly why the outside judge matters.
+
+## How to write an interpreter (for Grok, and anyone)
+
+The v0.1 engine was a good subset in 1,616 lines. What cost
+the time was not the language; it was the absence of a judge.
+v0.1 as shipped was silently wrong in five places a ten-line
+probe found in a minute: SELECT CASE ran every branch, DOUBLE
+PRECISION answered 0, LOGICAL printed nothing, COMPLEX
+answered 0, SAVE did not save; and it crashed its host on
+CYCLE, EXIT, division by zero and 2-D arrays. The rules that
+would have caught all of it, in order:
+
+1. **Refuse by name.** Anything not built answers REFUSE with
+   the construct named. A wrong answer is worse than no
+   answer, because the caller cannot tell.
+2. **Probe before you polish.** Ten small programs written
+   before trying them, covering what you did not build, find
+   more than a hundred tests of what you did.
+3. **Tests are self-contained and one command runs them.**
+   A test reading /tmp on the author's machine passes only
+   there. check.sh, nonzero exit, no exceptions.
+4. **The README describes the code in the zip.** v0.1's
+   refused list named constructs its own tests exercised;
+   its test instructions named files that did not exist.
+5. **Package for the qualifier from the first version:**
+   VERSION, integration.json in the Autobuild schema, a
+   sphere. Retrofitting costs more than writing them.
+6. **Headline the limits.** Subset, stubbed and refused belong
+   in the first paragraph, not the last.
+7. **Numeric digits.** ooRexx defaults to 9; integer overflow
+   checks and epochs silently round without `numeric digits`.
+8. **Check the oracle.** v0.3 found a v0.1 test expecting the
+   wrong E-format exponent. A passing test against a wrong
+   expectation is a silently-wrong answer with a certificate.
+
+Speed follows from these, not the other way round: the probe
+is the plan, the refusal list is the roadmap, and each
+increment turns one refusal into behaviour with a test that
+failed before it.
