@@ -1,0 +1,1 @@
+template<class... A> int refs(A&&...){ return (std::is_lvalue_reference_v<A>+...+0); } template<class... A> int same(A...){ return (std::is_same_v<A,int>+...+0); } int main(){ int x=1; const int y=2; std::cout<<refs(x,3,y)<<same(x,3,2.5); std::string s="k"; auto f=[](auto&... r){ ((r+=r),...); }; f(x,s); std::cout<<x<<s; }

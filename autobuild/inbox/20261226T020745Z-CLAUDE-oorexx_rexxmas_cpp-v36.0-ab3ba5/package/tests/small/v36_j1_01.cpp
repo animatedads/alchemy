@@ -1,0 +1,2 @@
+ struct B{ int n; B():n(0){ std::cout<<"B0"; } B(int k):n(k){ std::cout<<"B"<<k; } virtual ~B(){ std::cout<<"~B"; } virtual int f() const { return 1; } }; struct L: virtual B{ L():B(5){ std::cout<<"L"; } ~L(){ std::cout<<"~L"; } }; struct R: public virtual B{ R(){ std::cout<<"R"; } ~R(){ std::cout<<"~R"; } int f() const override { return n+2; } }; struct D: L,R{ D(){ std::cout<<"D"; } D(int k):B(k){} ~D(){ std::cout<<"~D"; } };
+int main(){ { D d; std::cout<<d.n<<d.f()<<static_cast<L&>(d).f()<<' '; } { L l; std::cout<<l.n; } { D e(4); std::cout<<e.n; } return 0; }

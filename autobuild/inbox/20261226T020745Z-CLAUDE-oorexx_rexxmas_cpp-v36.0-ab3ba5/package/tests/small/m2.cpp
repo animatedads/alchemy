@@ -1,0 +1,1 @@
+int n=1; struct S{ int n=2; int g(){ return n; } int h(){ return ::n; } void set(int k){ n=k; } int l(int n){ return n; } }; int f(){ return n; } int main(){ S s; std::cout<<s.g()<<s.h()<<s.l(9)<<f(); s.set(5); std::cout<<s.n<<n; return 0; }

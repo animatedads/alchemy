@@ -1,0 +1,2 @@
+ struct E:std::runtime_error{ E():std::runtime_error("x"){} const char* what() const noexcept override { return "two"; } }; struct F:std::runtime_error{ std::string m; F(int k):std::runtime_error("f"),m("m"+std::to_string(k)){} const char* what() const noexcept override { return m.c_str(); } };
+int main(){ try{ throw E(); }catch(const std::exception& e){ std::cout<<e.what(); } E e; std::cout<<e.what(); try{ throw F(4); }catch(const std::runtime_error& e){ std::cout<<e.what(); } const std::exception* p=&e; std::cout<<p->what()<<e.std::runtime_error::what(); return 0; }
