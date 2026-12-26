@@ -1,0 +1,889 @@
+# Proxy Apple API surface - generated from src/appleproxy.cls
+# Architecture: Tom Dyer. Code: Muse (Muse Spark 1.3).
+# One fact per line, tab-separated. METHOD lines end with
+# IMPLEMENTED or STUBBED: stubbed selectors are declared for
+# checking, return a typed default, and are logged as stubbed.
+# Versions are first macOS version where known, else unknown.
+# URLs are the Apple documentation page for the class.
+CLASS	NSObject	-	-	10.0	https://developer.apple.com/documentation/objectivec/nsobject
+METHOD	NSObject	+	alloc	instancetype	-	10.0	https://developer.apple.com/documentation/objectivec/nsobject	IMPLEMENTED
+METHOD	NSObject	+	class	Class	-	10.0	https://developer.apple.com/documentation/objectivec/nsobject	IMPLEMENTED
+METHOD	NSObject	+	copyWithZone:	id	void*	10.0	https://developer.apple.com/documentation/objectivec/nsobject	STUBBED
+METHOD	NSObject	+	initialize	void	-	10.0	https://developer.apple.com/documentation/objectivec/nsobject	STUBBED
+METHOD	NSObject	+	instancesRespondToSelector:	BOOL	SEL	10.0	https://developer.apple.com/documentation/objectivec/nsobject	IMPLEMENTED
+METHOD	NSObject	+	isSubclassOfClass:	BOOL	Class	10.0	https://developer.apple.com/documentation/objectivec/nsobject	IMPLEMENTED
+METHOD	NSObject	+	load	void	-	10.0	https://developer.apple.com/documentation/objectivec/nsobject	STUBBED
+METHOD	NSObject	+	mutableCopyWithZone:	id	void*	10.0	https://developer.apple.com/documentation/objectivec/nsobject	STUBBED
+METHOD	NSObject	+	new	instancetype	-	10.0	https://developer.apple.com/documentation/objectivec/nsobject	IMPLEMENTED
+METHOD	NSObject	+	respondsToSelector:	BOOL	SEL	10.0	https://developer.apple.com/documentation/objectivec/nsobject	IMPLEMENTED
+METHOD	NSObject	+	superclass	Class	-	10.0	https://developer.apple.com/documentation/objectivec/nsobject	IMPLEMENTED
+METHOD	NSObject	-	autorelease	instancetype	-	10.0	https://developer.apple.com/documentation/objectivec/nsobject	IMPLEMENTED
+METHOD	NSObject	-	class	Class	-	10.0	https://developer.apple.com/documentation/objectivec/nsobject	IMPLEMENTED
+METHOD	NSObject	-	conformsToProtocol:	BOOL	Protocol*	10.0	https://developer.apple.com/documentation/objectivec/nsobject	IMPLEMENTED
+METHOD	NSObject	-	copy	id	-	10.0	https://developer.apple.com/documentation/objectivec/nsobject	IMPLEMENTED
+METHOD	NSObject	-	dealloc	void	-	10.0	https://developer.apple.com/documentation/objectivec/nsobject	IMPLEMENTED
+METHOD	NSObject	-	debugDescription	NSString*	-	10.0	https://developer.apple.com/documentation/objectivec/nsobject	IMPLEMENTED
+METHOD	NSObject	-	description	NSString*	-	10.0	https://developer.apple.com/documentation/objectivec/nsobject	IMPLEMENTED
+METHOD	NSObject	-	doesNotRecognizeSelector:	void	SEL	10.0	https://developer.apple.com/documentation/objectivec/nsobject	IMPLEMENTED
+METHOD	NSObject	-	forwardingTargetForSelector:	id	SEL	10.0	https://developer.apple.com/documentation/objectivec/nsobject	STUBBED
+METHOD	NSObject	-	hash	NSUInteger	-	10.0	https://developer.apple.com/documentation/objectivec/nsobject	IMPLEMENTED
+METHOD	NSObject	-	init	instancetype	-	10.0	https://developer.apple.com/documentation/objectivec/nsobject	IMPLEMENTED
+METHOD	NSObject	-	isEqual:	BOOL	id	10.0	https://developer.apple.com/documentation/objectivec/nsobject	IMPLEMENTED
+METHOD	NSObject	-	isKindOfClass:	BOOL	Class	10.0	https://developer.apple.com/documentation/objectivec/nsobject	IMPLEMENTED
+METHOD	NSObject	-	isMemberOfClass:	BOOL	Class	10.0	https://developer.apple.com/documentation/objectivec/nsobject	IMPLEMENTED
+METHOD	NSObject	-	isProxy	BOOL	-	10.0	https://developer.apple.com/documentation/objectivec/nsobject	IMPLEMENTED
+METHOD	NSObject	-	methodForSelector:	IMP	SEL	10.0	https://developer.apple.com/documentation/objectivec/nsobject	STUBBED
+METHOD	NSObject	-	methodSignatureForSelector:	id	SEL	10.0	https://developer.apple.com/documentation/objectivec/nsobject	STUBBED
+METHOD	NSObject	-	mutableCopy	id	-	10.0	https://developer.apple.com/documentation/objectivec/nsobject	IMPLEMENTED
+METHOD	NSObject	-	performSelector:	id	SEL	10.0	https://developer.apple.com/documentation/objectivec/nsobject	IMPLEMENTED
+METHOD	NSObject	-	performSelector:withObject:	id	SEL,id	10.0	https://developer.apple.com/documentation/objectivec/nsobject	IMPLEMENTED
+METHOD	NSObject	-	performSelector:withObject:afterDelay:	void	SEL,id,NSTimeInterval	10.0	https://developer.apple.com/documentation/objectivec/nsobject	STUBBED
+METHOD	NSObject	-	performSelector:withObject:withObject:	id	SEL,id,id	10.0	https://developer.apple.com/documentation/objectivec/nsobject	IMPLEMENTED
+METHOD	NSObject	-	release	void	-	10.0	https://developer.apple.com/documentation/objectivec/nsobject	IMPLEMENTED
+METHOD	NSObject	-	respondsToSelector:	BOOL	SEL	10.0	https://developer.apple.com/documentation/objectivec/nsobject	IMPLEMENTED
+METHOD	NSObject	-	retain	instancetype	-	10.0	https://developer.apple.com/documentation/objectivec/nsobject	IMPLEMENTED
+METHOD	NSObject	-	retainCount	NSUInteger	-	10.0	https://developer.apple.com/documentation/objectivec/nsobject	IMPLEMENTED
+METHOD	NSObject	-	setValue:forKey:	void	id,NSString*	10.0	https://developer.apple.com/documentation/objectivec/nsobject	STUBBED
+METHOD	NSObject	-	superclass	Class	-	10.0	https://developer.apple.com/documentation/objectivec/nsobject	IMPLEMENTED
+METHOD	NSObject	-	valueForKey:	id	NSString*	10.0	https://developer.apple.com/documentation/objectivec/nsobject	STUBBED
+METHOD	NSObject	-	zone	void*	-	10.0	https://developer.apple.com/documentation/objectivec/nsobject	STUBBED
+CLASS	NSString	NSObject	NSCopying,NSMutableCopying	10.0	https://developer.apple.com/documentation/foundation/nsstring
+METHOD	NSString	+	localizedStringWithFormat:	instancetype	NSString*,...	10.0	https://developer.apple.com/documentation/foundation/nsstring	STUBBED
+METHOD	NSString	+	string	instancetype	-	10.0	https://developer.apple.com/documentation/foundation/nsstring	IMPLEMENTED
+METHOD	NSString	+	stringWithContentsOfFile:encoding:error:	instancetype	NSString*,NSUInteger,id*	10.0	https://developer.apple.com/documentation/foundation/nsstring	STUBBED
+METHOD	NSString	+	stringWithFormat:	instancetype	NSString*,...	10.0	https://developer.apple.com/documentation/foundation/nsstring	IMPLEMENTED
+METHOD	NSString	+	stringWithString:	instancetype	NSString*	10.0	https://developer.apple.com/documentation/foundation/nsstring	IMPLEMENTED
+METHOD	NSString	+	stringWithUTF8String:	instancetype	const char*	10.0	https://developer.apple.com/documentation/foundation/nsstring	STUBBED
+METHOD	NSString	-	UTF8String	const char*	-	10.0	https://developer.apple.com/documentation/foundation/nsstring	IMPLEMENTED
+METHOD	NSString	-	boolValue	BOOL	-	10.0	https://developer.apple.com/documentation/foundation/nsstring	IMPLEMENTED
+METHOD	NSString	-	capitalizedString	NSString*	-	10.0	https://developer.apple.com/documentation/foundation/nsstring	IMPLEMENTED
+METHOD	NSString	-	caseInsensitiveCompare:	NSInteger	NSString*	10.0	https://developer.apple.com/documentation/foundation/nsstring	IMPLEMENTED
+METHOD	NSString	-	characterAtIndex:	unichar	NSUInteger	10.0	https://developer.apple.com/documentation/foundation/nsstring	IMPLEMENTED
+METHOD	NSString	-	compare:	NSInteger	NSString*	10.0	https://developer.apple.com/documentation/foundation/nsstring	IMPLEMENTED
+METHOD	NSString	-	componentsSeparatedByCharactersInSet:	NSArray*	NSCharacterSet*	10.0	https://developer.apple.com/documentation/foundation/nsstring	STUBBED
+METHOD	NSString	-	componentsSeparatedByString:	NSArray*	NSString*	10.0	https://developer.apple.com/documentation/foundation/nsstring	IMPLEMENTED
+METHOD	NSString	-	containsString:	BOOL	NSString*	10.10	https://developer.apple.com/documentation/foundation/nsstring	IMPLEMENTED
+METHOD	NSString	-	dataUsingEncoding:	NSData*	NSUInteger	10.0	https://developer.apple.com/documentation/foundation/nsstring	IMPLEMENTED
+METHOD	NSString	-	doubleValue	double	-	10.0	https://developer.apple.com/documentation/foundation/nsstring	IMPLEMENTED
+METHOD	NSString	-	hasPrefix:	BOOL	NSString*	10.0	https://developer.apple.com/documentation/foundation/nsstring	IMPLEMENTED
+METHOD	NSString	-	hasSuffix:	BOOL	NSString*	10.0	https://developer.apple.com/documentation/foundation/nsstring	IMPLEMENTED
+METHOD	NSString	-	initWithData:encoding:	instancetype	NSData*,NSUInteger	10.0	https://developer.apple.com/documentation/foundation/nsstring	STUBBED
+METHOD	NSString	-	initWithFormat:	instancetype	NSString*,...	10.0	https://developer.apple.com/documentation/foundation/nsstring	IMPLEMENTED
+METHOD	NSString	-	initWithString:	instancetype	NSString*	10.0	https://developer.apple.com/documentation/foundation/nsstring	IMPLEMENTED
+METHOD	NSString	-	initWithUTF8String:	instancetype	const char*	10.0	https://developer.apple.com/documentation/foundation/nsstring	STUBBED
+METHOD	NSString	-	intValue	int	-	10.0	https://developer.apple.com/documentation/foundation/nsstring	IMPLEMENTED
+METHOD	NSString	-	integerValue	NSInteger	-	10.0	https://developer.apple.com/documentation/foundation/nsstring	IMPLEMENTED
+METHOD	NSString	-	isEqualToString:	BOOL	NSString*	10.0	https://developer.apple.com/documentation/foundation/nsstring	IMPLEMENTED
+METHOD	NSString	-	lastPathComponent	NSString*	-	10.0	https://developer.apple.com/documentation/foundation/nsstring	IMPLEMENTED
+METHOD	NSString	-	length	NSUInteger	-	10.0	https://developer.apple.com/documentation/foundation/nsstring	IMPLEMENTED
+METHOD	NSString	-	localizedCompare:	NSInteger	NSString*	10.0	https://developer.apple.com/documentation/foundation/nsstring	STUBBED
+METHOD	NSString	-	lowercaseString	NSString*	-	10.0	https://developer.apple.com/documentation/foundation/nsstring	IMPLEMENTED
+METHOD	NSString	-	pathExtension	NSString*	-	10.0	https://developer.apple.com/documentation/foundation/nsstring	IMPLEMENTED
+METHOD	NSString	-	rangeOfString:	NSRange	NSString*	10.0	https://developer.apple.com/documentation/foundation/nsstring	IMPLEMENTED
+METHOD	NSString	-	rangeOfString:options:	NSRange	NSString*,NSUInteger	10.0	https://developer.apple.com/documentation/foundation/nsstring	STUBBED
+METHOD	NSString	-	stringByAppendingFormat:	NSString*	NSString*,...	10.0	https://developer.apple.com/documentation/foundation/nsstring	IMPLEMENTED
+METHOD	NSString	-	stringByAppendingPathComponent:	NSString*	NSString*	10.0	https://developer.apple.com/documentation/foundation/nsstring	IMPLEMENTED
+METHOD	NSString	-	stringByAppendingString:	NSString*	NSString*	10.0	https://developer.apple.com/documentation/foundation/nsstring	IMPLEMENTED
+METHOD	NSString	-	stringByDeletingLastPathComponent	NSString*	-	10.0	https://developer.apple.com/documentation/foundation/nsstring	IMPLEMENTED
+METHOD	NSString	-	stringByReplacingOccurrencesOfString:withString:	NSString*	NSString*,NSString*	10.0	https://developer.apple.com/documentation/foundation/nsstring	IMPLEMENTED
+METHOD	NSString	-	stringByTrimmingCharactersInSet:	NSString*	NSCharacterSet*	10.0	https://developer.apple.com/documentation/foundation/nsstring	IMPLEMENTED
+METHOD	NSString	-	substringFromIndex:	NSString*	NSUInteger	10.0	https://developer.apple.com/documentation/foundation/nsstring	IMPLEMENTED
+METHOD	NSString	-	substringToIndex:	NSString*	NSUInteger	10.0	https://developer.apple.com/documentation/foundation/nsstring	IMPLEMENTED
+METHOD	NSString	-	substringWithRange:	NSString*	NSRange	10.0	https://developer.apple.com/documentation/foundation/nsstring	IMPLEMENTED
+METHOD	NSString	-	uppercaseString	NSString*	-	10.0	https://developer.apple.com/documentation/foundation/nsstring	IMPLEMENTED
+METHOD	NSString	-	writeToFile:atomically:encoding:error:	BOOL	NSString*,BOOL,NSUInteger,id*	10.0	https://developer.apple.com/documentation/foundation/nsstring	STUBBED
+CLASS	NSMutableString	NSString	-	10.0	https://developer.apple.com/documentation/foundation/nsmutablestring
+METHOD	NSMutableString	+	stringWithCapacity:	instancetype	NSUInteger	10.0	https://developer.apple.com/documentation/foundation/nsmutablestring	STUBBED
+METHOD	NSMutableString	-	appendFormat:	void	NSString*,...	10.0	https://developer.apple.com/documentation/foundation/nsmutablestring	IMPLEMENTED
+METHOD	NSMutableString	-	appendString:	void	NSString*	10.0	https://developer.apple.com/documentation/foundation/nsmutablestring	IMPLEMENTED
+METHOD	NSMutableString	-	deleteCharactersInRange:	void	NSRange	10.0	https://developer.apple.com/documentation/foundation/nsmutablestring	IMPLEMENTED
+METHOD	NSMutableString	-	initWithCapacity:	instancetype	NSUInteger	10.0	https://developer.apple.com/documentation/foundation/nsmutablestring	STUBBED
+METHOD	NSMutableString	-	insertString:atIndex:	void	NSString*,NSUInteger	10.0	https://developer.apple.com/documentation/foundation/nsmutablestring	IMPLEMENTED
+METHOD	NSMutableString	-	replaceCharactersInRange:withString:	void	NSRange,NSString*	10.0	https://developer.apple.com/documentation/foundation/nsmutablestring	IMPLEMENTED
+METHOD	NSMutableString	-	setString:	void	NSString*	10.0	https://developer.apple.com/documentation/foundation/nsmutablestring	IMPLEMENTED
+CLASS	NSNumber	NSObject	NSCopying	10.0	https://developer.apple.com/documentation/foundation/nsnumber
+METHOD	NSNumber	+	numberWithBool:	instancetype	BOOL	10.0	https://developer.apple.com/documentation/foundation/nsnumber	IMPLEMENTED
+METHOD	NSNumber	+	numberWithDouble:	instancetype	double	10.0	https://developer.apple.com/documentation/foundation/nsnumber	IMPLEMENTED
+METHOD	NSNumber	+	numberWithFloat:	instancetype	float	10.0	https://developer.apple.com/documentation/foundation/nsnumber	IMPLEMENTED
+METHOD	NSNumber	+	numberWithInt:	instancetype	int	10.0	https://developer.apple.com/documentation/foundation/nsnumber	IMPLEMENTED
+METHOD	NSNumber	+	numberWithInteger:	instancetype	NSInteger	10.0	https://developer.apple.com/documentation/foundation/nsnumber	IMPLEMENTED
+METHOD	NSNumber	+	numberWithLong:	instancetype	long	10.0	https://developer.apple.com/documentation/foundation/nsnumber	STUBBED
+METHOD	NSNumber	+	numberWithUnsignedInteger:	instancetype	NSUInteger	10.0	https://developer.apple.com/documentation/foundation/nsnumber	IMPLEMENTED
+METHOD	NSNumber	-	boolValue	BOOL	-	10.0	https://developer.apple.com/documentation/foundation/nsnumber	IMPLEMENTED
+METHOD	NSNumber	-	compare:	NSInteger	NSNumber*	10.0	https://developer.apple.com/documentation/foundation/nsnumber	IMPLEMENTED
+METHOD	NSNumber	-	doubleValue	double	-	10.0	https://developer.apple.com/documentation/foundation/nsnumber	IMPLEMENTED
+METHOD	NSNumber	-	floatValue	float	-	10.0	https://developer.apple.com/documentation/foundation/nsnumber	IMPLEMENTED
+METHOD	NSNumber	-	initWithDouble:	instancetype	double	10.0	https://developer.apple.com/documentation/foundation/nsnumber	IMPLEMENTED
+METHOD	NSNumber	-	initWithInt:	instancetype	int	10.0	https://developer.apple.com/documentation/foundation/nsnumber	STUBBED
+METHOD	NSNumber	-	intValue	int	-	10.0	https://developer.apple.com/documentation/foundation/nsnumber	IMPLEMENTED
+METHOD	NSNumber	-	integerValue	NSInteger	-	10.0	https://developer.apple.com/documentation/foundation/nsnumber	IMPLEMENTED
+METHOD	NSNumber	-	isEqualToNumber:	BOOL	NSNumber*	10.0	https://developer.apple.com/documentation/foundation/nsnumber	IMPLEMENTED
+METHOD	NSNumber	-	longValue	long	-	10.0	https://developer.apple.com/documentation/foundation/nsnumber	STUBBED
+METHOD	NSNumber	-	stringValue	NSString*	-	10.0	https://developer.apple.com/documentation/foundation/nsnumber	IMPLEMENTED
+METHOD	NSNumber	-	unsignedIntegerValue	NSUInteger	-	10.0	https://developer.apple.com/documentation/foundation/nsnumber	IMPLEMENTED
+CLASS	NSArray	NSObject	NSCopying,NSMutableCopying,NSFastEnumeration	10.0	https://developer.apple.com/documentation/foundation/nsarray
+METHOD	NSArray	+	array	instancetype	-	10.0	https://developer.apple.com/documentation/foundation/nsarray	IMPLEMENTED
+METHOD	NSArray	+	arrayWithArray:	instancetype	NSArray*	10.0	https://developer.apple.com/documentation/foundation/nsarray	IMPLEMENTED
+METHOD	NSArray	+	arrayWithContentsOfFile:	instancetype	NSString*	10.0	https://developer.apple.com/documentation/foundation/nsarray	STUBBED
+METHOD	NSArray	+	arrayWithObject:	instancetype	id	10.0	https://developer.apple.com/documentation/foundation/nsarray	IMPLEMENTED
+METHOD	NSArray	+	arrayWithObjects:	instancetype	id,...	10.0	https://developer.apple.com/documentation/foundation/nsarray	IMPLEMENTED
+METHOD	NSArray	-	componentsJoinedByString:	NSString*	NSString*	10.0	https://developer.apple.com/documentation/foundation/nsarray	IMPLEMENTED
+METHOD	NSArray	-	containsObject:	BOOL	id	10.0	https://developer.apple.com/documentation/foundation/nsarray	IMPLEMENTED
+METHOD	NSArray	-	count	NSUInteger	-	10.0	https://developer.apple.com/documentation/foundation/nsarray	IMPLEMENTED
+METHOD	NSArray	-	enumerateObjectsUsingBlock:	void	block	10.6	https://developer.apple.com/documentation/foundation/nsarray	STUBBED
+METHOD	NSArray	-	firstObject	id	-	10.6	https://developer.apple.com/documentation/foundation/nsarray	IMPLEMENTED
+METHOD	NSArray	-	indexOfObject:	NSUInteger	id	10.0	https://developer.apple.com/documentation/foundation/nsarray	IMPLEMENTED
+METHOD	NSArray	-	initWithArray:	instancetype	NSArray*	10.0	https://developer.apple.com/documentation/foundation/nsarray	IMPLEMENTED
+METHOD	NSArray	-	initWithObjects:	instancetype	id,...	10.0	https://developer.apple.com/documentation/foundation/nsarray	IMPLEMENTED
+METHOD	NSArray	-	isEqualToArray:	BOOL	NSArray*	10.0	https://developer.apple.com/documentation/foundation/nsarray	IMPLEMENTED
+METHOD	NSArray	-	lastObject	id	-	10.0	https://developer.apple.com/documentation/foundation/nsarray	IMPLEMENTED
+METHOD	NSArray	-	objectAtIndex:	id	NSUInteger	10.0	https://developer.apple.com/documentation/foundation/nsarray	IMPLEMENTED
+METHOD	NSArray	-	objectEnumerator	id	-	10.0	https://developer.apple.com/documentation/foundation/nsarray	STUBBED
+METHOD	NSArray	-	reverseObjectEnumerator	id	-	10.0	https://developer.apple.com/documentation/foundation/nsarray	STUBBED
+METHOD	NSArray	-	sortedArrayUsingSelector:	NSArray*	SEL	10.0	https://developer.apple.com/documentation/foundation/nsarray	STUBBED
+METHOD	NSArray	-	subarrayWithRange:	NSArray*	NSRange	10.0	https://developer.apple.com/documentation/foundation/nsarray	IMPLEMENTED
+METHOD	NSArray	-	writeToFile:atomically:	BOOL	NSString*,BOOL	10.0	https://developer.apple.com/documentation/foundation/nsarray	STUBBED
+CLASS	NSMutableArray	NSArray	-	10.0	https://developer.apple.com/documentation/foundation/nsmutablearray
+METHOD	NSMutableArray	+	arrayWithCapacity:	instancetype	NSUInteger	10.0	https://developer.apple.com/documentation/foundation/nsmutablearray	IMPLEMENTED
+METHOD	NSMutableArray	-	addObject:	void	id	10.0	https://developer.apple.com/documentation/foundation/nsmutablearray	IMPLEMENTED
+METHOD	NSMutableArray	-	initWithCapacity:	instancetype	NSUInteger	10.0	https://developer.apple.com/documentation/foundation/nsmutablearray	STUBBED
+METHOD	NSMutableArray	-	insertObject:atIndex:	void	id,NSUInteger	10.0	https://developer.apple.com/documentation/foundation/nsmutablearray	IMPLEMENTED
+METHOD	NSMutableArray	-	removeAllObjects	void	-	10.0	https://developer.apple.com/documentation/foundation/nsmutablearray	IMPLEMENTED
+METHOD	NSMutableArray	-	removeLastObject	void	-	10.0	https://developer.apple.com/documentation/foundation/nsmutablearray	IMPLEMENTED
+METHOD	NSMutableArray	-	removeObject:	void	id	10.0	https://developer.apple.com/documentation/foundation/nsmutablearray	IMPLEMENTED
+METHOD	NSMutableArray	-	removeObjectAtIndex:	void	NSUInteger	10.0	https://developer.apple.com/documentation/foundation/nsmutablearray	IMPLEMENTED
+METHOD	NSMutableArray	-	replaceObjectAtIndex:withObject:	void	NSUInteger,id	10.0	https://developer.apple.com/documentation/foundation/nsmutablearray	IMPLEMENTED
+METHOD	NSMutableArray	-	sortUsingSelector:	void	SEL	10.0	https://developer.apple.com/documentation/foundation/nsmutablearray	STUBBED
+CLASS	NSDictionary	NSObject	NSCopying,NSMutableCopying,NSFastEnumeration	10.0	https://developer.apple.com/documentation/foundation/nsdictionary
+METHOD	NSDictionary	+	dictionary	instancetype	-	10.0	https://developer.apple.com/documentation/foundation/nsdictionary	IMPLEMENTED
+METHOD	NSDictionary	+	dictionaryWithContentsOfFile:	instancetype	NSString*	10.0	https://developer.apple.com/documentation/foundation/nsdictionary	STUBBED
+METHOD	NSDictionary	+	dictionaryWithObject:forKey:	instancetype	id,id	10.0	https://developer.apple.com/documentation/foundation/nsdictionary	IMPLEMENTED
+METHOD	NSDictionary	+	dictionaryWithObjects:forKeys:	instancetype	NSArray*,NSArray*	10.0	https://developer.apple.com/documentation/foundation/nsdictionary	STUBBED
+METHOD	NSDictionary	-	allKeys	NSArray*	-	10.0	https://developer.apple.com/documentation/foundation/nsdictionary	IMPLEMENTED
+METHOD	NSDictionary	-	allValues	NSArray*	-	10.0	https://developer.apple.com/documentation/foundation/nsdictionary	IMPLEMENTED
+METHOD	NSDictionary	-	count	NSUInteger	-	10.0	https://developer.apple.com/documentation/foundation/nsdictionary	IMPLEMENTED
+METHOD	NSDictionary	-	enumerateKeysAndObjectsUsingBlock:	void	block	10.6	https://developer.apple.com/documentation/foundation/nsdictionary	STUBBED
+METHOD	NSDictionary	-	initWithObjects:forKeys:	instancetype	NSArray*,NSArray*	10.0	https://developer.apple.com/documentation/foundation/nsdictionary	IMPLEMENTED
+METHOD	NSDictionary	-	keyEnumerator	id	-	10.0	https://developer.apple.com/documentation/foundation/nsdictionary	STUBBED
+METHOD	NSDictionary	-	objectForKey:	id	id	10.0	https://developer.apple.com/documentation/foundation/nsdictionary	IMPLEMENTED
+METHOD	NSDictionary	-	writeToFile:atomically:	BOOL	NSString*,BOOL	10.0	https://developer.apple.com/documentation/foundation/nsdictionary	STUBBED
+CLASS	NSMutableDictionary	NSDictionary	-	10.0	https://developer.apple.com/documentation/foundation/nsmutabledictionary
+METHOD	NSMutableDictionary	+	dictionaryWithCapacity:	instancetype	NSUInteger	10.0	https://developer.apple.com/documentation/foundation/nsmutabledictionary	IMPLEMENTED
+METHOD	NSMutableDictionary	-	initWithCapacity:	instancetype	NSUInteger	10.0	https://developer.apple.com/documentation/foundation/nsmutabledictionary	STUBBED
+METHOD	NSMutableDictionary	-	removeAllObjects	void	-	10.0	https://developer.apple.com/documentation/foundation/nsmutabledictionary	IMPLEMENTED
+METHOD	NSMutableDictionary	-	removeObjectForKey:	void	id	10.0	https://developer.apple.com/documentation/foundation/nsmutabledictionary	IMPLEMENTED
+METHOD	NSMutableDictionary	-	setObject:forKey:	void	id,id	10.0	https://developer.apple.com/documentation/foundation/nsmutabledictionary	IMPLEMENTED
+CLASS	NSSet	NSObject	NSCopying,NSMutableCopying,NSFastEnumeration	10.0	https://developer.apple.com/documentation/foundation/nsset
+METHOD	NSSet	+	set	instancetype	-	10.0	https://developer.apple.com/documentation/foundation/nsset	IMPLEMENTED
+METHOD	NSSet	+	setWithArray:	instancetype	NSArray*	10.0	https://developer.apple.com/documentation/foundation/nsset	IMPLEMENTED
+METHOD	NSSet	+	setWithObject:	instancetype	id	10.0	https://developer.apple.com/documentation/foundation/nsset	IMPLEMENTED
+METHOD	NSSet	-	allObjects	NSArray*	-	10.0	https://developer.apple.com/documentation/foundation/nsset	IMPLEMENTED
+METHOD	NSSet	-	anyObject	id	-	10.0	https://developer.apple.com/documentation/foundation/nsset	IMPLEMENTED
+METHOD	NSSet	-	containsObject:	BOOL	id	10.0	https://developer.apple.com/documentation/foundation/nsset	IMPLEMENTED
+METHOD	NSSet	-	count	NSUInteger	-	10.0	https://developer.apple.com/documentation/foundation/nsset	IMPLEMENTED
+METHOD	NSSet	-	initWithArray:	instancetype	NSArray*	10.0	https://developer.apple.com/documentation/foundation/nsset	IMPLEMENTED
+METHOD	NSSet	-	objectEnumerator	id	-	10.0	https://developer.apple.com/documentation/foundation/nsset	STUBBED
+CLASS	NSMutableSet	NSSet	-	10.0	https://developer.apple.com/documentation/foundation/nsmutableset
+METHOD	NSMutableSet	+	setWithCapacity:	instancetype	NSUInteger	10.0	https://developer.apple.com/documentation/foundation/nsmutableset	STUBBED
+METHOD	NSMutableSet	-	addObject:	void	id	10.0	https://developer.apple.com/documentation/foundation/nsmutableset	IMPLEMENTED
+METHOD	NSMutableSet	-	removeAllObjects	void	-	10.0	https://developer.apple.com/documentation/foundation/nsmutableset	STUBBED
+METHOD	NSMutableSet	-	removeObject:	void	id	10.0	https://developer.apple.com/documentation/foundation/nsmutableset	IMPLEMENTED
+CLASS	NSData	NSObject	NSCopying,NSMutableCopying	10.0	https://developer.apple.com/documentation/foundation/nsdata
+METHOD	NSData	+	data	instancetype	-	10.0	https://developer.apple.com/documentation/foundation/nsdata	IMPLEMENTED
+METHOD	NSData	+	dataWithBytes:length:	instancetype	void*,NSUInteger	10.0	https://developer.apple.com/documentation/foundation/nsdata	IMPLEMENTED
+METHOD	NSData	+	dataWithContentsOfFile:	instancetype	NSString*	10.0	https://developer.apple.com/documentation/foundation/nsdata	STUBBED
+METHOD	NSData	-	bytes	void*	-	10.0	https://developer.apple.com/documentation/foundation/nsdata	IMPLEMENTED
+METHOD	NSData	-	initWithBytes:length:	instancetype	void*,NSUInteger	10.0	https://developer.apple.com/documentation/foundation/nsdata	IMPLEMENTED
+METHOD	NSData	-	isEqualToData:	BOOL	NSData*	10.0	https://developer.apple.com/documentation/foundation/nsdata	IMPLEMENTED
+METHOD	NSData	-	length	NSUInteger	-	10.0	https://developer.apple.com/documentation/foundation/nsdata	IMPLEMENTED
+METHOD	NSData	-	subdataWithRange:	NSData*	NSRange	10.0	https://developer.apple.com/documentation/foundation/nsdata	IMPLEMENTED
+METHOD	NSData	-	writeToFile:atomically:	BOOL	NSString*,BOOL	10.0	https://developer.apple.com/documentation/foundation/nsdata	STUBBED
+CLASS	NSMutableData	NSData	-	10.0	https://developer.apple.com/documentation/foundation/nsmutabledata
+METHOD	NSMutableData	+	dataWithCapacity:	instancetype	NSUInteger	10.0	https://developer.apple.com/documentation/foundation/nsmutabledata	IMPLEMENTED
+METHOD	NSMutableData	-	appendBytes:length:	void	void*,NSUInteger	10.0	https://developer.apple.com/documentation/foundation/nsmutabledata	IMPLEMENTED
+METHOD	NSMutableData	-	appendData:	void	NSData*	10.0	https://developer.apple.com/documentation/foundation/nsmutabledata	IMPLEMENTED
+METHOD	NSMutableData	-	setLength:	void	NSUInteger	10.0	https://developer.apple.com/documentation/foundation/nsmutabledata	IMPLEMENTED
+CLASS	NSDate	NSObject	NSCopying	10.0	https://developer.apple.com/documentation/foundation/nsdate
+METHOD	NSDate	+	date	instancetype	-	10.0	https://developer.apple.com/documentation/foundation/nsdate	IMPLEMENTED
+METHOD	NSDate	+	dateWithTimeIntervalSince1970:	instancetype	NSTimeInterval	10.0	https://developer.apple.com/documentation/foundation/nsdate	IMPLEMENTED
+METHOD	NSDate	+	dateWithTimeIntervalSinceNow:	instancetype	NSTimeInterval	10.0	https://developer.apple.com/documentation/foundation/nsdate	IMPLEMENTED
+METHOD	NSDate	+	dateWithTimeIntervalSinceReferenceDate:	instancetype	NSTimeInterval	10.0	https://developer.apple.com/documentation/foundation/nsdate	STUBBED
+METHOD	NSDate	+	distantFuture	instancetype	-	10.0	https://developer.apple.com/documentation/foundation/nsdate	IMPLEMENTED
+METHOD	NSDate	+	distantPast	instancetype	-	10.0	https://developer.apple.com/documentation/foundation/nsdate	IMPLEMENTED
+METHOD	NSDate	-	compare:	NSInteger	NSDate*	10.0	https://developer.apple.com/documentation/foundation/nsdate	IMPLEMENTED
+METHOD	NSDate	-	dateByAddingTimeInterval:	NSDate*	NSTimeInterval	10.0	https://developer.apple.com/documentation/foundation/nsdate	IMPLEMENTED
+METHOD	NSDate	-	earlierDate:	NSDate*	NSDate*	10.0	https://developer.apple.com/documentation/foundation/nsdate	IMPLEMENTED
+METHOD	NSDate	-	initWithTimeIntervalSince1970:	instancetype	NSTimeInterval	10.0	https://developer.apple.com/documentation/foundation/nsdate	IMPLEMENTED
+METHOD	NSDate	-	isEqualToDate:	BOOL	NSDate*	10.0	https://developer.apple.com/documentation/foundation/nsdate	IMPLEMENTED
+METHOD	NSDate	-	laterDate:	NSDate*	NSDate*	10.0	https://developer.apple.com/documentation/foundation/nsdate	IMPLEMENTED
+METHOD	NSDate	-	timeIntervalSince1970	NSTimeInterval	-	10.0	https://developer.apple.com/documentation/foundation/nsdate	IMPLEMENTED
+METHOD	NSDate	-	timeIntervalSinceDate:	NSTimeInterval	NSDate*	10.0	https://developer.apple.com/documentation/foundation/nsdate	IMPLEMENTED
+METHOD	NSDate	-	timeIntervalSinceNow	NSTimeInterval	-	10.0	https://developer.apple.com/documentation/foundation/nsdate	IMPLEMENTED
+METHOD	NSDate	-	timeIntervalSinceReferenceDate	NSTimeInterval	-	10.0	https://developer.apple.com/documentation/foundation/nsdate	IMPLEMENTED
+CLASS	NSValue	NSObject	-	10.0	https://developer.apple.com/documentation/foundation/nsvalue
+METHOD	NSValue	+	valueWithPoint:	instancetype	NSPoint	10.0	https://developer.apple.com/documentation/foundation/nsvalue	IMPLEMENTED
+METHOD	NSValue	+	valueWithRange:	instancetype	NSRange	10.0	https://developer.apple.com/documentation/foundation/nsvalue	IMPLEMENTED
+METHOD	NSValue	+	valueWithRect:	instancetype	NSRect	10.0	https://developer.apple.com/documentation/foundation/nsvalue	IMPLEMENTED
+METHOD	NSValue	+	valueWithSize:	instancetype	NSSize	10.0	https://developer.apple.com/documentation/foundation/nsvalue	IMPLEMENTED
+METHOD	NSValue	-	pointValue	NSPoint	-	10.0	https://developer.apple.com/documentation/foundation/nsvalue	IMPLEMENTED
+METHOD	NSValue	-	rangeValue	NSRange	-	10.0	https://developer.apple.com/documentation/foundation/nsvalue	IMPLEMENTED
+METHOD	NSValue	-	rectValue	NSRect	-	10.0	https://developer.apple.com/documentation/foundation/nsvalue	IMPLEMENTED
+METHOD	NSValue	-	sizeValue	NSSize	-	10.0	https://developer.apple.com/documentation/foundation/nsvalue	IMPLEMENTED
+CLASS	NSError	NSObject	-	10.0	https://developer.apple.com/documentation/foundation/nserror
+METHOD	NSError	+	errorWithDomain:code:userInfo:	instancetype	NSString*,NSInteger,NSDictionary*	10.0	https://developer.apple.com/documentation/foundation/nserror	IMPLEMENTED
+METHOD	NSError	-	code	NSInteger	-	10.0	https://developer.apple.com/documentation/foundation/nserror	IMPLEMENTED
+METHOD	NSError	-	domain	NSString*	-	10.0	https://developer.apple.com/documentation/foundation/nserror	IMPLEMENTED
+METHOD	NSError	-	initWithDomain:code:userInfo:	instancetype	NSString*,NSInteger,NSDictionary*	10.0	https://developer.apple.com/documentation/foundation/nserror	IMPLEMENTED
+METHOD	NSError	-	localizedDescription	NSString*	-	10.0	https://developer.apple.com/documentation/foundation/nserror	IMPLEMENTED
+METHOD	NSError	-	localizedFailureReason	NSString*	-	10.0	https://developer.apple.com/documentation/foundation/nserror	STUBBED
+METHOD	NSError	-	localizedRecoverySuggestion	NSString*	-	10.0	https://developer.apple.com/documentation/foundation/nserror	STUBBED
+METHOD	NSError	-	userInfo	NSDictionary*	-	10.0	https://developer.apple.com/documentation/foundation/nserror	IMPLEMENTED
+CLASS	NSException	NSObject	-	10.0	https://developer.apple.com/documentation/foundation/nsexception
+METHOD	NSException	+	exceptionWithName:reason:userInfo:	instancetype	NSString*,NSString*,NSDictionary*	10.0	https://developer.apple.com/documentation/foundation/nsexception	IMPLEMENTED
+METHOD	NSException	-	callStackSymbols	NSArray*	-	10.0	https://developer.apple.com/documentation/foundation/nsexception	STUBBED
+METHOD	NSException	-	initWithName:reason:userInfo:	instancetype	NSString*,NSString*,NSDictionary*	10.0	https://developer.apple.com/documentation/foundation/nsexception	IMPLEMENTED
+METHOD	NSException	-	name	NSString*	-	10.0	https://developer.apple.com/documentation/foundation/nsexception	IMPLEMENTED
+METHOD	NSException	-	raise	void	-	10.0	https://developer.apple.com/documentation/foundation/nsexception	IMPLEMENTED
+METHOD	NSException	-	reason	NSString*	-	10.0	https://developer.apple.com/documentation/foundation/nsexception	IMPLEMENTED
+METHOD	NSException	-	userInfo	NSDictionary*	-	10.0	https://developer.apple.com/documentation/foundation/nsexception	IMPLEMENTED
+CLASS	NSURL	NSObject	NSCopying	10.0	https://developer.apple.com/documentation/foundation/nsurl
+METHOD	NSURL	+	URLWithString:	instancetype	NSString*	10.0	https://developer.apple.com/documentation/foundation/nsurl	IMPLEMENTED
+METHOD	NSURL	+	fileURLWithPath:	instancetype	NSString*	10.0	https://developer.apple.com/documentation/foundation/nsurl	IMPLEMENTED
+METHOD	NSURL	-	URLByAppendingPathComponent:	NSURL*	NSString*	10.6	https://developer.apple.com/documentation/foundation/nsurl	IMPLEMENTED
+METHOD	NSURL	-	absoluteString	NSString*	-	10.0	https://developer.apple.com/documentation/foundation/nsurl	IMPLEMENTED
+METHOD	NSURL	-	fragment	NSString*	-	10.0	https://developer.apple.com/documentation/foundation/nsurl	STUBBED
+METHOD	NSURL	-	host	NSString*	-	10.0	https://developer.apple.com/documentation/foundation/nsurl	IMPLEMENTED
+METHOD	NSURL	-	initWithString:	instancetype	NSString*	10.0	https://developer.apple.com/documentation/foundation/nsurl	IMPLEMENTED
+METHOD	NSURL	-	isFileURL	BOOL	-	10.0	https://developer.apple.com/documentation/foundation/nsurl	STUBBED
+METHOD	NSURL	-	lastPathComponent	NSString*	-	10.0	https://developer.apple.com/documentation/foundation/nsurl	IMPLEMENTED
+METHOD	NSURL	-	path	NSString*	-	10.0	https://developer.apple.com/documentation/foundation/nsurl	IMPLEMENTED
+METHOD	NSURL	-	pathExtension	NSString*	-	10.0	https://developer.apple.com/documentation/foundation/nsurl	IMPLEMENTED
+METHOD	NSURL	-	query	NSString*	-	10.0	https://developer.apple.com/documentation/foundation/nsurl	STUBBED
+METHOD	NSURL	-	scheme	NSString*	-	10.0	https://developer.apple.com/documentation/foundation/nsurl	IMPLEMENTED
+CLASS	NSCharacterSet	NSObject	-	10.0	https://developer.apple.com/documentation/foundation/nscharacterset
+METHOD	NSCharacterSet	+	alphanumericCharacterSet	instancetype	-	10.0	https://developer.apple.com/documentation/foundation/nscharacterset	IMPLEMENTED
+METHOD	NSCharacterSet	+	characterSetWithCharactersInString:	instancetype	NSString*	10.0	https://developer.apple.com/documentation/foundation/nscharacterset	STUBBED
+METHOD	NSCharacterSet	+	decimalDigitCharacterSet	instancetype	-	10.0	https://developer.apple.com/documentation/foundation/nscharacterset	IMPLEMENTED
+METHOD	NSCharacterSet	+	letterCharacterSet	instancetype	-	10.0	https://developer.apple.com/documentation/foundation/nscharacterset	IMPLEMENTED
+METHOD	NSCharacterSet	+	whitespaceAndNewlineCharacterSet	instancetype	-	10.0	https://developer.apple.com/documentation/foundation/nscharacterset	IMPLEMENTED
+METHOD	NSCharacterSet	+	whitespaceCharacterSet	instancetype	-	10.0	https://developer.apple.com/documentation/foundation/nscharacterset	IMPLEMENTED
+METHOD	NSCharacterSet	-	characterIsMember:	BOOL	unsigned	10.0	https://developer.apple.com/documentation/foundation/nscharacterset	IMPLEMENTED
+METHOD	NSCharacterSet	-	invertedSet	NSCharacterSet*	-	10.0	https://developer.apple.com/documentation/foundation/nscharacterset	IMPLEMENTED
+CLASS	NSMutableCharacterSet	NSCharacterSet	-	10.0	https://developer.apple.com/documentation/foundation/nsmutablecharacterset
+METHOD	NSMutableCharacterSet	-	addCharactersInString:	void	NSString*	10.0	https://developer.apple.com/documentation/foundation/nsmutablecharacterset	IMPLEMENTED
+METHOD	NSMutableCharacterSet	-	removeCharactersInString:	void	NSString*	10.0	https://developer.apple.com/documentation/foundation/nsmutablecharacterset	STUBBED
+CLASS	NSIndexSet	NSObject	-	10.4	https://developer.apple.com/documentation/foundation/nsindexset
+METHOD	NSIndexSet	+	indexSet	instancetype	-	10.4	https://developer.apple.com/documentation/foundation/nsindexset	IMPLEMENTED
+METHOD	NSIndexSet	+	indexSetWithIndex:	instancetype	NSUInteger	10.4	https://developer.apple.com/documentation/foundation/nsindexset	IMPLEMENTED
+METHOD	NSIndexSet	-	containsIndex:	BOOL	NSUInteger	10.4	https://developer.apple.com/documentation/foundation/nsindexset	IMPLEMENTED
+METHOD	NSIndexSet	-	count	NSUInteger	-	10.4	https://developer.apple.com/documentation/foundation/nsindexset	IMPLEMENTED
+METHOD	NSIndexSet	-	firstIndex	NSUInteger	-	10.4	https://developer.apple.com/documentation/foundation/nsindexset	IMPLEMENTED
+METHOD	NSIndexSet	-	initWithIndex:	instancetype	NSUInteger	10.4	https://developer.apple.com/documentation/foundation/nsindexset	IMPLEMENTED
+METHOD	NSIndexSet	-	lastIndex	NSUInteger	-	10.4	https://developer.apple.com/documentation/foundation/nsindexset	IMPLEMENTED
+CLASS	NSAutoreleasePool	NSObject	-	10.0	https://developer.apple.com/documentation/foundation/nsautoreleasepool
+METHOD	NSAutoreleasePool	+	addObject:	void	id	10.0	https://developer.apple.com/documentation/foundation/nsautoreleasepool	STUBBED
+METHOD	NSAutoreleasePool	-	drain	void	-	10.0	https://developer.apple.com/documentation/foundation/nsautoreleasepool	IMPLEMENTED
+CLASS	NSBundle	NSObject	-	10.0	https://developer.apple.com/documentation/foundation/nsbundle
+METHOD	NSBundle	+	bundleWithPath:	instancetype	NSString*	10.0	https://developer.apple.com/documentation/foundation/nsbundle	IMPLEMENTED
+METHOD	NSBundle	+	mainBundle	instancetype	-	10.0	https://developer.apple.com/documentation/foundation/nsbundle	IMPLEMENTED
+METHOD	NSBundle	-	bundleIdentifier	NSString*	-	10.0	https://developer.apple.com/documentation/foundation/nsbundle	IMPLEMENTED
+METHOD	NSBundle	-	bundlePath	NSString*	-	10.0	https://developer.apple.com/documentation/foundation/nsbundle	IMPLEMENTED
+METHOD	NSBundle	-	infoDictionary	NSDictionary*	-	10.0	https://developer.apple.com/documentation/foundation/nsbundle	STUBBED
+METHOD	NSBundle	-	pathForResource:ofType:	NSString*	NSString*,NSString*	10.0	https://developer.apple.com/documentation/foundation/nsbundle	STUBBED
+METHOD	NSBundle	-	resourcePath	NSString*	-	10.0	https://developer.apple.com/documentation/foundation/nsbundle	IMPLEMENTED
+CLASS	NSFileManager	NSObject	-	10.0	https://developer.apple.com/documentation/foundation/nsfilemanager
+METHOD	NSFileManager	+	defaultManager	instancetype	-	10.0	https://developer.apple.com/documentation/foundation/nsfilemanager	IMPLEMENTED
+METHOD	NSFileManager	-	attributesOfItemAtPath:error:	NSDictionary*	NSString*,id*	10.0	https://developer.apple.com/documentation/foundation/nsfilemanager	STUBBED
+METHOD	NSFileManager	-	contentsOfDirectoryAtPath:error:	NSArray*	NSString*,id*	10.0	https://developer.apple.com/documentation/foundation/nsfilemanager	IMPLEMENTED
+METHOD	NSFileManager	-	createDirectoryAtPath:withIntermediateDirectories:attributes:error:	BOOL	NSString*,BOOL,NSDictionary*,id*	10.0	https://developer.apple.com/documentation/foundation/nsfilemanager	IMPLEMENTED
+METHOD	NSFileManager	-	currentDirectoryPath	NSString*	-	10.0	https://developer.apple.com/documentation/foundation/nsfilemanager	IMPLEMENTED
+METHOD	NSFileManager	-	fileExistsAtPath:	BOOL	NSString*	10.0	https://developer.apple.com/documentation/foundation/nsfilemanager	IMPLEMENTED
+METHOD	NSFileManager	-	fileExistsAtPath:isDirectory:	BOOL	NSString*,void*	10.0	https://developer.apple.com/documentation/foundation/nsfilemanager	IMPLEMENTED
+METHOD	NSFileManager	-	removeItemAtPath:error:	BOOL	NSString*,id*	10.0	https://developer.apple.com/documentation/foundation/nsfilemanager	IMPLEMENTED
+CLASS	NSNotificationCenter	NSObject	-	10.0	https://developer.apple.com/documentation/foundation/nsnotificationcenter
+METHOD	NSNotificationCenter	+	defaultCenter	instancetype	-	10.0	https://developer.apple.com/documentation/foundation/nsnotificationcenter	IMPLEMENTED
+METHOD	NSNotificationCenter	-	addObserver:selector:name:object:	void	id,SEL,NSString*,id	10.0	https://developer.apple.com/documentation/foundation/nsnotificationcenter	IMPLEMENTED
+METHOD	NSNotificationCenter	-	postNotification:	void	NSNotification*	10.0	https://developer.apple.com/documentation/foundation/nsnotificationcenter	IMPLEMENTED
+METHOD	NSNotificationCenter	-	postNotificationName:object:	void	NSString*,id	10.0	https://developer.apple.com/documentation/foundation/nsnotificationcenter	IMPLEMENTED
+METHOD	NSNotificationCenter	-	postNotificationName:object:userInfo:	void	NSString*,id,NSDictionary*	10.0	https://developer.apple.com/documentation/foundation/nsnotificationcenter	STUBBED
+METHOD	NSNotificationCenter	-	removeObserver:	void	id	10.0	https://developer.apple.com/documentation/foundation/nsnotificationcenter	IMPLEMENTED
+CLASS	NSNotification	NSObject	-	10.0	https://developer.apple.com/documentation/foundation/nsnotification
+METHOD	NSNotification	-	initWithName:object:userInfo:	instancetype	NSString*,id,NSDictionary*	10.0	https://developer.apple.com/documentation/foundation/nsnotification	IMPLEMENTED
+METHOD	NSNotification	-	name	NSString*	-	10.0	https://developer.apple.com/documentation/foundation/nsnotification	IMPLEMENTED
+METHOD	NSNotification	-	object	id	-	10.0	https://developer.apple.com/documentation/foundation/nsnotification	IMPLEMENTED
+METHOD	NSNotification	-	userInfo	NSDictionary*	-	10.0	https://developer.apple.com/documentation/foundation/nsnotification	IMPLEMENTED
+CLASS	NSTimer	NSObject	-	10.0	https://developer.apple.com/documentation/foundation/nstimer
+METHOD	NSTimer	+	scheduledTimerWithTimeInterval:target:selector:userInfo:repeats:	instancetype	NSTimeInterval,id,SEL,id,BOOL	10.0	https://developer.apple.com/documentation/foundation/nstimer	IMPLEMENTED
+METHOD	NSTimer	+	timerWithTimeInterval:target:selector:userInfo:repeats:	instancetype	NSTimeInterval,id,SEL,id,BOOL	10.0	https://developer.apple.com/documentation/foundation/nstimer	IMPLEMENTED
+METHOD	NSTimer	-	fire	void	-	10.0	https://developer.apple.com/documentation/foundation/nstimer	IMPLEMENTED
+METHOD	NSTimer	-	invalidate	void	-	10.0	https://developer.apple.com/documentation/foundation/nstimer	IMPLEMENTED
+METHOD	NSTimer	-	isValid	BOOL	-	10.0	https://developer.apple.com/documentation/foundation/nstimer	IMPLEMENTED
+METHOD	NSTimer	-	timeInterval	NSTimeInterval	-	10.0	https://developer.apple.com/documentation/foundation/nstimer	IMPLEMENTED
+METHOD	NSTimer	-	userInfo	id	-	10.0	https://developer.apple.com/documentation/foundation/nstimer	IMPLEMENTED
+CLASS	NSResponder	NSObject	-	10.0	https://developer.apple.com/documentation/appkit/nsresponder
+METHOD	NSResponder	-	acceptsFirstResponder	BOOL	-	10.0	https://developer.apple.com/documentation/appkit/nsresponder	IMPLEMENTED
+METHOD	NSResponder	-	becomeFirstResponder	BOOL	-	10.0	https://developer.apple.com/documentation/appkit/nsresponder	IMPLEMENTED
+METHOD	NSResponder	-	keyDown:	void	id	10.0	https://developer.apple.com/documentation/appkit/nsresponder	STUBBED
+METHOD	NSResponder	-	mouseDown:	void	id	10.0	https://developer.apple.com/documentation/appkit/nsresponder	STUBBED
+METHOD	NSResponder	-	nextResponder	NSResponder*	-	10.0	https://developer.apple.com/documentation/appkit/nsresponder	IMPLEMENTED
+METHOD	NSResponder	-	resignFirstResponder	BOOL	-	10.0	https://developer.apple.com/documentation/appkit/nsresponder	IMPLEMENTED
+METHOD	NSResponder	-	setNextResponder:	void	NSResponder*	10.0	https://developer.apple.com/documentation/appkit/nsresponder	IMPLEMENTED
+CLASS	NSView	NSResponder	-	10.0	https://developer.apple.com/documentation/appkit/nsview
+METHOD	NSView	-	addSubview:	void	NSView*	10.0	https://developer.apple.com/documentation/appkit/nsview	IMPLEMENTED
+METHOD	NSView	-	autoresizingMask	NSUInteger	-	10.0	https://developer.apple.com/documentation/appkit/nsview	STUBBED
+METHOD	NSView	-	bounds	NSRect	-	10.0	https://developer.apple.com/documentation/appkit/nsview	IMPLEMENTED
+METHOD	NSView	-	drawRect:	void	NSRect	10.0	https://developer.apple.com/documentation/appkit/nsview	STUBBED
+METHOD	NSView	-	frame	NSRect	-	10.0	https://developer.apple.com/documentation/appkit/nsview	IMPLEMENTED
+METHOD	NSView	-	initWithFrame:	instancetype	NSRect	10.0	https://developer.apple.com/documentation/appkit/nsview	IMPLEMENTED
+METHOD	NSView	-	isHidden	BOOL	-	10.0	https://developer.apple.com/documentation/appkit/nsview	IMPLEMENTED
+METHOD	NSView	-	needsDisplay	BOOL	-	10.0	https://developer.apple.com/documentation/appkit/nsview	IMPLEMENTED
+METHOD	NSView	-	removeFromSuperview	void	-	10.0	https://developer.apple.com/documentation/appkit/nsview	IMPLEMENTED
+METHOD	NSView	-	setAutoresizingMask:	void	NSUInteger	10.0	https://developer.apple.com/documentation/appkit/nsview	STUBBED
+METHOD	NSView	-	setBounds:	void	NSRect	10.0	https://developer.apple.com/documentation/appkit/nsview	IMPLEMENTED
+METHOD	NSView	-	setFrame:	void	NSRect	10.0	https://developer.apple.com/documentation/appkit/nsview	IMPLEMENTED
+METHOD	NSView	-	setHidden:	void	BOOL	10.0	https://developer.apple.com/documentation/appkit/nsview	IMPLEMENTED
+METHOD	NSView	-	setNeedsDisplay:	void	BOOL	10.0	https://developer.apple.com/documentation/appkit/nsview	IMPLEMENTED
+METHOD	NSView	-	setTag:	void	NSInteger	10.0	https://developer.apple.com/documentation/appkit/nsview	IMPLEMENTED
+METHOD	NSView	-	setTranslatesAutoresizingMaskIntoConstraints:	void	BOOL	10.0	https://developer.apple.com/documentation/appkit/nsview	STUBBED
+METHOD	NSView	-	subviews	NSArray*	-	10.0	https://developer.apple.com/documentation/appkit/nsview	IMPLEMENTED
+METHOD	NSView	-	superview	NSView*	-	10.0	https://developer.apple.com/documentation/appkit/nsview	IMPLEMENTED
+METHOD	NSView	-	tag	NSInteger	-	10.0	https://developer.apple.com/documentation/appkit/nsview	IMPLEMENTED
+METHOD	NSView	-	window	NSWindow*	-	10.0	https://developer.apple.com/documentation/appkit/nsview	IMPLEMENTED
+CLASS	NSControl	NSView	-	10.0	https://developer.apple.com/documentation/appkit/nscontrol
+METHOD	NSControl	-	action	SEL	-	10.0	https://developer.apple.com/documentation/appkit/nscontrol	IMPLEMENTED
+METHOD	NSControl	-	doubleValue	double	-	10.0	https://developer.apple.com/documentation/appkit/nscontrol	IMPLEMENTED
+METHOD	NSControl	-	font	NSFont*	-	10.0	https://developer.apple.com/documentation/appkit/nscontrol	STUBBED
+METHOD	NSControl	-	intValue	int	-	10.0	https://developer.apple.com/documentation/appkit/nscontrol	IMPLEMENTED
+METHOD	NSControl	-	isEnabled	BOOL	-	10.0	https://developer.apple.com/documentation/appkit/nscontrol	IMPLEMENTED
+METHOD	NSControl	-	sendAction:to:	BOOL	SEL,id	10.0	https://developer.apple.com/documentation/appkit/nscontrol	IMPLEMENTED
+METHOD	NSControl	-	setAction:	void	SEL	10.0	https://developer.apple.com/documentation/appkit/nscontrol	IMPLEMENTED
+METHOD	NSControl	-	setAlignment:	void	NSInteger	10.0	https://developer.apple.com/documentation/appkit/nscontrol	STUBBED
+METHOD	NSControl	-	setDoubleValue:	void	double	10.0	https://developer.apple.com/documentation/appkit/nscontrol	IMPLEMENTED
+METHOD	NSControl	-	setEnabled:	void	BOOL	10.0	https://developer.apple.com/documentation/appkit/nscontrol	IMPLEMENTED
+METHOD	NSControl	-	setFont:	void	NSFont*	10.0	https://developer.apple.com/documentation/appkit/nscontrol	STUBBED
+METHOD	NSControl	-	setIntValue:	void	int	10.0	https://developer.apple.com/documentation/appkit/nscontrol	IMPLEMENTED
+METHOD	NSControl	-	setStringValue:	void	NSString*	10.0	https://developer.apple.com/documentation/appkit/nscontrol	IMPLEMENTED
+METHOD	NSControl	-	setTarget:	void	id	10.0	https://developer.apple.com/documentation/appkit/nscontrol	IMPLEMENTED
+METHOD	NSControl	-	stringValue	NSString*	-	10.0	https://developer.apple.com/documentation/appkit/nscontrol	IMPLEMENTED
+METHOD	NSControl	-	target	id	-	10.0	https://developer.apple.com/documentation/appkit/nscontrol	IMPLEMENTED
+CLASS	NSButton	NSControl	-	10.0	https://developer.apple.com/documentation/appkit/nsbutton
+METHOD	NSButton	-	image	NSImage*	-	10.0	https://developer.apple.com/documentation/appkit/nsbutton	IMPLEMENTED
+METHOD	NSButton	-	keyEquivalent	NSString*	-	10.0	https://developer.apple.com/documentation/appkit/nsbutton	IMPLEMENTED
+METHOD	NSButton	-	performClick:	void	id	10.0	https://developer.apple.com/documentation/appkit/nsbutton	IMPLEMENTED
+METHOD	NSButton	-	setAlternateTitle:	void	NSString*	10.0	https://developer.apple.com/documentation/appkit/nsbutton	STUBBED
+METHOD	NSButton	-	setBezelStyle:	void	NSUInteger	10.0	https://developer.apple.com/documentation/appkit/nsbutton	STUBBED
+METHOD	NSButton	-	setButtonType:	void	NSUInteger	10.0	https://developer.apple.com/documentation/appkit/nsbutton	IMPLEMENTED
+METHOD	NSButton	-	setImage:	void	NSImage*	10.0	https://developer.apple.com/documentation/appkit/nsbutton	IMPLEMENTED
+METHOD	NSButton	-	setKeyEquivalent:	void	NSString*	10.0	https://developer.apple.com/documentation/appkit/nsbutton	IMPLEMENTED
+METHOD	NSButton	-	setState:	void	NSInteger	10.0	https://developer.apple.com/documentation/appkit/nsbutton	IMPLEMENTED
+METHOD	NSButton	-	setTitle:	void	NSString*	10.0	https://developer.apple.com/documentation/appkit/nsbutton	IMPLEMENTED
+METHOD	NSButton	-	state	NSInteger	-	10.0	https://developer.apple.com/documentation/appkit/nsbutton	IMPLEMENTED
+METHOD	NSButton	-	title	NSString*	-	10.0	https://developer.apple.com/documentation/appkit/nsbutton	IMPLEMENTED
+CLASS	NSTextField	NSControl	-	10.0	https://developer.apple.com/documentation/appkit/nstextfield
+METHOD	NSTextField	-	isEditable	BOOL	-	10.0	https://developer.apple.com/documentation/appkit/nstextfield	IMPLEMENTED
+METHOD	NSTextField	-	placeholderString	NSString*	-	10.10	https://developer.apple.com/documentation/appkit/nstextfield	IMPLEMENTED
+METHOD	NSTextField	-	setBackgroundColor:	void	NSColor*	10.0	https://developer.apple.com/documentation/appkit/nstextfield	STUBBED
+METHOD	NSTextField	-	setBezeled:	void	BOOL	10.0	https://developer.apple.com/documentation/appkit/nstextfield	IMPLEMENTED
+METHOD	NSTextField	-	setEditable:	void	BOOL	10.0	https://developer.apple.com/documentation/appkit/nstextfield	IMPLEMENTED
+METHOD	NSTextField	-	setPlaceholderString:	void	NSString*	10.10	https://developer.apple.com/documentation/appkit/nstextfield	IMPLEMENTED
+METHOD	NSTextField	-	setSelectable:	void	BOOL	10.0	https://developer.apple.com/documentation/appkit/nstextfield	STUBBED
+METHOD	NSTextField	-	setTextColor:	void	NSColor*	10.0	https://developer.apple.com/documentation/appkit/nstextfield	STUBBED
+CLASS	NSTextView	NSView	-	10.0	https://developer.apple.com/documentation/appkit/nstextview
+METHOD	NSTextView	-	insertText:replacementRange:	void	id,NSRange	10.0	https://developer.apple.com/documentation/appkit/nstextview	STUBBED
+METHOD	NSTextView	-	setEditable:	void	BOOL	10.0	https://developer.apple.com/documentation/appkit/nstextview	STUBBED
+METHOD	NSTextView	-	setString:	void	NSString*	10.0	https://developer.apple.com/documentation/appkit/nstextview	IMPLEMENTED
+METHOD	NSTextView	-	string	NSString*	-	10.0	https://developer.apple.com/documentation/appkit/nstextview	IMPLEMENTED
+CLASS	NSScrollView	NSView	-	10.0	https://developer.apple.com/documentation/appkit/nsscrollview
+METHOD	NSScrollView	-	documentView	NSView*	-	10.0	https://developer.apple.com/documentation/appkit/nsscrollview	IMPLEMENTED
+METHOD	NSScrollView	-	setBorderType:	void	NSUInteger	10.0	https://developer.apple.com/documentation/appkit/nsscrollview	STUBBED
+METHOD	NSScrollView	-	setDocumentView:	void	NSView*	10.0	https://developer.apple.com/documentation/appkit/nsscrollview	IMPLEMENTED
+METHOD	NSScrollView	-	setHasHorizontalScroller:	void	BOOL	10.0	https://developer.apple.com/documentation/appkit/nsscrollview	IMPLEMENTED
+METHOD	NSScrollView	-	setHasVerticalScroller:	void	BOOL	10.0	https://developer.apple.com/documentation/appkit/nsscrollview	IMPLEMENTED
+CLASS	NSTableView	NSControl	-	10.0	https://developer.apple.com/documentation/appkit/nstableview
+METHOD	NSTableView	-	addTableColumn:	void	NSTableColumn*	10.0	https://developer.apple.com/documentation/appkit/nstableview	IMPLEMENTED
+METHOD	NSTableView	-	dataSource	id	-	10.0	https://developer.apple.com/documentation/appkit/nstableview	IMPLEMENTED
+METHOD	NSTableView	-	delegate	id	-	10.0	https://developer.apple.com/documentation/appkit/nstableview	IMPLEMENTED
+METHOD	NSTableView	-	numberOfColumns	NSInteger	-	10.0	https://developer.apple.com/documentation/appkit/nstableview	IMPLEMENTED
+METHOD	NSTableView	-	numberOfRows	NSInteger	-	10.0	https://developer.apple.com/documentation/appkit/nstableview	IMPLEMENTED
+METHOD	NSTableView	-	reloadData	void	-	10.0	https://developer.apple.com/documentation/appkit/nstableview	IMPLEMENTED
+METHOD	NSTableView	-	selectRowIndexes:byExtendingSelection:	void	NSIndexSet*,BOOL	10.0	https://developer.apple.com/documentation/appkit/nstableview	STUBBED
+METHOD	NSTableView	-	selectedRow	NSInteger	-	10.0	https://developer.apple.com/documentation/appkit/nstableview	STUBBED
+METHOD	NSTableView	-	setDataSource:	void	id	10.0	https://developer.apple.com/documentation/appkit/nstableview	IMPLEMENTED
+METHOD	NSTableView	-	setDelegate:	void	id	10.0	https://developer.apple.com/documentation/appkit/nstableview	IMPLEMENTED
+METHOD	NSTableView	-	tableColumns	NSArray*	-	10.0	https://developer.apple.com/documentation/appkit/nstableview	IMPLEMENTED
+CLASS	NSTableColumn	NSObject	-	10.0	https://developer.apple.com/documentation/appkit/nstablecolumn
+METHOD	NSTableColumn	-	identifier	id	-	10.0	https://developer.apple.com/documentation/appkit/nstablecolumn	IMPLEMENTED
+METHOD	NSTableColumn	-	initWithIdentifier:	instancetype	id	10.0	https://developer.apple.com/documentation/appkit/nstablecolumn	IMPLEMENTED
+METHOD	NSTableColumn	-	setIdentifier:	void	id	10.0	https://developer.apple.com/documentation/appkit/nstablecolumn	IMPLEMENTED
+METHOD	NSTableColumn	-	setTitle:	void	NSString*	10.0	https://developer.apple.com/documentation/appkit/nstablecolumn	STUBBED
+METHOD	NSTableColumn	-	setWidth:	void	CGFloat	10.0	https://developer.apple.com/documentation/appkit/nstablecolumn	IMPLEMENTED
+METHOD	NSTableColumn	-	width	CGFloat	-	10.0	https://developer.apple.com/documentation/appkit/nstablecolumn	IMPLEMENTED
+CLASS	NSWindow	NSResponder	-	10.0	https://developer.apple.com/documentation/appkit/nswindow
+METHOD	NSWindow	-	center	void	-	10.0	https://developer.apple.com/documentation/appkit/nswindow	IMPLEMENTED
+METHOD	NSWindow	-	close	void	-	10.0	https://developer.apple.com/documentation/appkit/nswindow	IMPLEMENTED
+METHOD	NSWindow	-	contentRectForFrameRect:	NSRect	NSRect	10.0	https://developer.apple.com/documentation/appkit/nswindow	STUBBED
+METHOD	NSWindow	-	contentView	NSView*	-	10.0	https://developer.apple.com/documentation/appkit/nswindow	IMPLEMENTED
+METHOD	NSWindow	-	delegate	id	-	10.0	https://developer.apple.com/documentation/appkit/nswindow	IMPLEMENTED
+METHOD	NSWindow	-	frame	NSRect	-	10.0	https://developer.apple.com/documentation/appkit/nswindow	IMPLEMENTED
+METHOD	NSWindow	-	initWithContentRect:styleMask:backing:defer:	instancetype	NSRect,NSUInteger,NSUInteger,BOOL	10.0	https://developer.apple.com/documentation/appkit/nswindow	IMPLEMENTED
+METHOD	NSWindow	-	isKeyWindow	BOOL	-	10.0	https://developer.apple.com/documentation/appkit/nswindow	IMPLEMENTED
+METHOD	NSWindow	-	isVisible	BOOL	-	10.0	https://developer.apple.com/documentation/appkit/nswindow	IMPLEMENTED
+METHOD	NSWindow	-	makeFirstResponder:	BOOL	NSResponder*	10.0	https://developer.apple.com/documentation/appkit/nswindow	STUBBED
+METHOD	NSWindow	-	makeKeyAndOrderFront:	void	id	10.0	https://developer.apple.com/documentation/appkit/nswindow	IMPLEMENTED
+METHOD	NSWindow	-	minSize	NSSize	-	10.0	https://developer.apple.com/documentation/appkit/nswindow	IMPLEMENTED
+METHOD	NSWindow	-	orderFront:	void	id	10.0	https://developer.apple.com/documentation/appkit/nswindow	IMPLEMENTED
+METHOD	NSWindow	-	orderOut:	void	id	10.0	https://developer.apple.com/documentation/appkit/nswindow	IMPLEMENTED
+METHOD	NSWindow	-	setContentSize:	void	NSSize	10.0	https://developer.apple.com/documentation/appkit/nswindow	STUBBED
+METHOD	NSWindow	-	setContentView:	void	NSView*	10.0	https://developer.apple.com/documentation/appkit/nswindow	IMPLEMENTED
+METHOD	NSWindow	-	setDelegate:	void	id	10.0	https://developer.apple.com/documentation/appkit/nswindow	IMPLEMENTED
+METHOD	NSWindow	-	setFrame:display:	void	NSRect,BOOL	10.0	https://developer.apple.com/documentation/appkit/nswindow	IMPLEMENTED
+METHOD	NSWindow	-	setMenu:	void	NSMenu*	10.0	https://developer.apple.com/documentation/appkit/nswindow	IMPLEMENTED
+METHOD	NSWindow	-	setMinSize:	void	NSSize	10.0	https://developer.apple.com/documentation/appkit/nswindow	IMPLEMENTED
+METHOD	NSWindow	-	setReleasedWhenClosed:	void	BOOL	10.0	https://developer.apple.com/documentation/appkit/nswindow	IMPLEMENTED
+METHOD	NSWindow	-	setTitle:	void	NSString*	10.0	https://developer.apple.com/documentation/appkit/nswindow	IMPLEMENTED
+METHOD	NSWindow	-	styleMask	NSUInteger	-	10.0	https://developer.apple.com/documentation/appkit/nswindow	IMPLEMENTED
+METHOD	NSWindow	-	title	NSString*	-	10.0	https://developer.apple.com/documentation/appkit/nswindow	IMPLEMENTED
+CLASS	NSPanel	NSWindow	-	10.0	https://developer.apple.com/documentation/appkit/nspanel
+METHOD	NSPanel	-	isFloatingPanel	BOOL	-	10.0	https://developer.apple.com/documentation/appkit/nspanel	STUBBED
+METHOD	NSPanel	-	setFloatingPanel:	void	BOOL	10.0	https://developer.apple.com/documentation/appkit/nspanel	STUBBED
+CLASS	NSApplication	NSResponder	-	10.0	https://developer.apple.com/documentation/appkit/nsapplication
+METHOD	NSApplication	+	sharedApplication	instancetype	-	10.0	https://developer.apple.com/documentation/appkit/nsapplication	IMPLEMENTED
+METHOD	NSApplication	-	activateIgnoringOtherApps:	void	BOOL	10.0	https://developer.apple.com/documentation/appkit/nsapplication	IMPLEMENTED
+METHOD	NSApplication	-	delegate	id	-	10.0	https://developer.apple.com/documentation/appkit/nsapplication	IMPLEMENTED
+METHOD	NSApplication	-	keyWindow	NSWindow*	-	10.0	https://developer.apple.com/documentation/appkit/nsapplication	IMPLEMENTED
+METHOD	NSApplication	-	mainMenu	NSMenu*	-	10.0	https://developer.apple.com/documentation/appkit/nsapplication	IMPLEMENTED
+METHOD	NSApplication	-	mainWindow	NSWindow*	-	10.0	https://developer.apple.com/documentation/appkit/nsapplication	STUBBED
+METHOD	NSApplication	-	run	void	-	10.0	https://developer.apple.com/documentation/appkit/nsapplication	IMPLEMENTED
+METHOD	NSApplication	-	setActivationPolicy:	BOOL	NSInteger	10.6	https://developer.apple.com/documentation/appkit/nsapplication	STUBBED
+METHOD	NSApplication	-	setDelegate:	void	id	10.0	https://developer.apple.com/documentation/appkit/nsapplication	IMPLEMENTED
+METHOD	NSApplication	-	setMainMenu:	void	NSMenu*	10.0	https://developer.apple.com/documentation/appkit/nsapplication	IMPLEMENTED
+METHOD	NSApplication	-	terminate:	void	id	10.0	https://developer.apple.com/documentation/appkit/nsapplication	IMPLEMENTED
+METHOD	NSApplication	-	windows	NSArray*	-	10.0	https://developer.apple.com/documentation/appkit/nsapplication	IMPLEMENTED
+CLASS	NSMenu	NSObject	-	10.0	https://developer.apple.com/documentation/appkit/nsmenu
+METHOD	NSMenu	-	addItem:	void	NSMenuItem*	10.0	https://developer.apple.com/documentation/appkit/nsmenu	IMPLEMENTED
+METHOD	NSMenu	-	addItemWithTitle:action:keyEquivalent:	NSMenuItem*	NSString*,SEL,NSString*	10.0	https://developer.apple.com/documentation/appkit/nsmenu	IMPLEMENTED
+METHOD	NSMenu	-	initWithTitle:	instancetype	NSString*	10.0	https://developer.apple.com/documentation/appkit/nsmenu	IMPLEMENTED
+METHOD	NSMenu	-	insertItem:atIndex:	void	NSMenuItem*,NSInteger	10.0	https://developer.apple.com/documentation/appkit/nsmenu	IMPLEMENTED
+METHOD	NSMenu	-	itemArray	NSArray*	-	10.0	https://developer.apple.com/documentation/appkit/nsmenu	IMPLEMENTED
+METHOD	NSMenu	-	itemAtIndex:	NSMenuItem*	NSInteger	10.0	https://developer.apple.com/documentation/appkit/nsmenu	IMPLEMENTED
+METHOD	NSMenu	-	numberOfItems	NSInteger	-	10.0	https://developer.apple.com/documentation/appkit/nsmenu	IMPLEMENTED
+METHOD	NSMenu	-	removeAllItems	void	-	10.0	https://developer.apple.com/documentation/appkit/nsmenu	IMPLEMENTED
+METHOD	NSMenu	-	removeItemAtIndex:	void	NSInteger	10.0	https://developer.apple.com/documentation/appkit/nsmenu	IMPLEMENTED
+METHOD	NSMenu	-	setAutoenablesItems:	void	BOOL	10.0	https://developer.apple.com/documentation/appkit/nsmenu	STUBBED
+METHOD	NSMenu	-	setSubmenu:forItem:	void	NSMenu*,NSMenuItem*	10.0	https://developer.apple.com/documentation/appkit/nsmenu	IMPLEMENTED
+METHOD	NSMenu	-	setTitle:	void	NSString*	10.0	https://developer.apple.com/documentation/appkit/nsmenu	IMPLEMENTED
+METHOD	NSMenu	-	title	NSString*	-	10.0	https://developer.apple.com/documentation/appkit/nsmenu	IMPLEMENTED
+CLASS	NSMenuItem	NSObject	-	10.0	https://developer.apple.com/documentation/appkit/nsmenuitem
+METHOD	NSMenuItem	+	separatorItem	instancetype	-	10.0	https://developer.apple.com/documentation/appkit/nsmenuitem	IMPLEMENTED
+METHOD	NSMenuItem	-	action	SEL	-	10.0	https://developer.apple.com/documentation/appkit/nsmenuitem	IMPLEMENTED
+METHOD	NSMenuItem	-	initWithTitle:action:keyEquivalent:	instancetype	NSString*,SEL,NSString*	10.0	https://developer.apple.com/documentation/appkit/nsmenuitem	IMPLEMENTED
+METHOD	NSMenuItem	-	isEnabled	BOOL	-	10.0	https://developer.apple.com/documentation/appkit/nsmenuitem	IMPLEMENTED
+METHOD	NSMenuItem	-	isSeparatorItem	BOOL	-	10.0	https://developer.apple.com/documentation/appkit/nsmenuitem	IMPLEMENTED
+METHOD	NSMenuItem	-	keyEquivalent	NSString*	-	10.0	https://developer.apple.com/documentation/appkit/nsmenuitem	IMPLEMENTED
+METHOD	NSMenuItem	-	setAction:	void	SEL	10.0	https://developer.apple.com/documentation/appkit/nsmenuitem	IMPLEMENTED
+METHOD	NSMenuItem	-	setEnabled:	void	BOOL	10.0	https://developer.apple.com/documentation/appkit/nsmenuitem	IMPLEMENTED
+METHOD	NSMenuItem	-	setState:	void	NSInteger	10.0	https://developer.apple.com/documentation/appkit/nsmenuitem	IMPLEMENTED
+METHOD	NSMenuItem	-	setSubmenu:	void	NSMenu*	10.0	https://developer.apple.com/documentation/appkit/nsmenuitem	IMPLEMENTED
+METHOD	NSMenuItem	-	setTarget:	void	id	10.0	https://developer.apple.com/documentation/appkit/nsmenuitem	IMPLEMENTED
+METHOD	NSMenuItem	-	setTitle:	void	NSString*	10.0	https://developer.apple.com/documentation/appkit/nsmenuitem	IMPLEMENTED
+METHOD	NSMenuItem	-	state	NSInteger	-	10.0	https://developer.apple.com/documentation/appkit/nsmenuitem	IMPLEMENTED
+METHOD	NSMenuItem	-	submenu	NSMenu*	-	10.0	https://developer.apple.com/documentation/appkit/nsmenuitem	IMPLEMENTED
+METHOD	NSMenuItem	-	target	id	-	10.0	https://developer.apple.com/documentation/appkit/nsmenuitem	IMPLEMENTED
+METHOD	NSMenuItem	-	title	NSString*	-	10.0	https://developer.apple.com/documentation/appkit/nsmenuitem	IMPLEMENTED
+CLASS	NSColor	NSObject	-	10.0	https://developer.apple.com/documentation/appkit/nscolor
+METHOD	NSColor	+	blackColor	instancetype	-	10.0	https://developer.apple.com/documentation/appkit/nscolor	IMPLEMENTED
+METHOD	NSColor	+	blueColor	instancetype	-	10.0	https://developer.apple.com/documentation/appkit/nscolor	IMPLEMENTED
+METHOD	NSColor	+	clearColor	instancetype	-	10.0	https://developer.apple.com/documentation/appkit/nscolor	IMPLEMENTED
+METHOD	NSColor	+	colorWithCalibratedRed:green:blue:alpha:	instancetype	CGFloat,CGFloat,CGFloat,CGFloat	10.0	https://developer.apple.com/documentation/appkit/nscolor	IMPLEMENTED
+METHOD	NSColor	+	colorWithRed:green:blue:alpha:	instancetype	CGFloat,CGFloat,CGFloat,CGFloat	10.0	https://developer.apple.com/documentation/appkit/nscolor	IMPLEMENTED
+METHOD	NSColor	+	greenColor	instancetype	-	10.0	https://developer.apple.com/documentation/appkit/nscolor	IMPLEMENTED
+METHOD	NSColor	+	labelColor	instancetype	-	10.14	https://developer.apple.com/documentation/appkit/nscolor	IMPLEMENTED
+METHOD	NSColor	+	redColor	instancetype	-	10.0	https://developer.apple.com/documentation/appkit/nscolor	IMPLEMENTED
+METHOD	NSColor	+	systemRedColor	instancetype	-	10.14	https://developer.apple.com/documentation/appkit/nscolor	IMPLEMENTED
+METHOD	NSColor	+	whiteColor	instancetype	-	10.0	https://developer.apple.com/documentation/appkit/nscolor	IMPLEMENTED
+METHOD	NSColor	+	windowBackgroundColor	instancetype	-	10.0	https://developer.apple.com/documentation/appkit/nscolor	IMPLEMENTED
+METHOD	NSColor	-	alphaComponent	CGFloat	-	10.0	https://developer.apple.com/documentation/appkit/nscolor	IMPLEMENTED
+METHOD	NSColor	-	blueComponent	CGFloat	-	10.0	https://developer.apple.com/documentation/appkit/nscolor	IMPLEMENTED
+METHOD	NSColor	-	colorWithAlphaComponent:	NSColor*	CGFloat	10.0	https://developer.apple.com/documentation/appkit/nscolor	IMPLEMENTED
+METHOD	NSColor	-	greenComponent	CGFloat	-	10.0	https://developer.apple.com/documentation/appkit/nscolor	IMPLEMENTED
+METHOD	NSColor	-	redComponent	CGFloat	-	10.0	https://developer.apple.com/documentation/appkit/nscolor	IMPLEMENTED
+METHOD	NSColor	-	setFill	void	-	10.0	https://developer.apple.com/documentation/appkit/nscolor	STUBBED
+METHOD	NSColor	-	setStroke	void	-	10.0	https://developer.apple.com/documentation/appkit/nscolor	STUBBED
+CLASS	NSFont	NSObject	-	10.0	https://developer.apple.com/documentation/appkit/nsfont
+METHOD	NSFont	+	boldSystemFontOfSize:	instancetype	CGFloat	10.0	https://developer.apple.com/documentation/appkit/nsfont	IMPLEMENTED
+METHOD	NSFont	+	fontWithName:size:	instancetype	NSString*,CGFloat	10.0	https://developer.apple.com/documentation/appkit/nsfont	IMPLEMENTED
+METHOD	NSFont	+	systemFontOfSize:	instancetype	CGFloat	10.0	https://developer.apple.com/documentation/appkit/nsfont	IMPLEMENTED
+METHOD	NSFont	-	displayName	NSString*	-	10.0	https://developer.apple.com/documentation/appkit/nsfont	STUBBED
+METHOD	NSFont	-	fontName	NSString*	-	10.0	https://developer.apple.com/documentation/appkit/nsfont	IMPLEMENTED
+METHOD	NSFont	-	pointSize	CGFloat	-	10.0	https://developer.apple.com/documentation/appkit/nsfont	IMPLEMENTED
+CLASS	NSScreen	NSObject	-	10.0	https://developer.apple.com/documentation/appkit/nsscreen
+METHOD	NSScreen	+	mainScreen	instancetype	-	10.0	https://developer.apple.com/documentation/appkit/nsscreen	IMPLEMENTED
+METHOD	NSScreen	+	screens	NSArray*	-	10.0	https://developer.apple.com/documentation/appkit/nsscreen	IMPLEMENTED
+METHOD	NSScreen	-	backingScaleFactor	CGFloat	-	10.7	https://developer.apple.com/documentation/appkit/nsscreen	IMPLEMENTED
+METHOD	NSScreen	-	deviceDescription	NSDictionary*	-	10.0	https://developer.apple.com/documentation/appkit/nsscreen	STUBBED
+METHOD	NSScreen	-	frame	NSRect	-	10.0	https://developer.apple.com/documentation/appkit/nsscreen	IMPLEMENTED
+METHOD	NSScreen	-	visibleFrame	NSRect	-	10.0	https://developer.apple.com/documentation/appkit/nsscreen	IMPLEMENTED
+CLASS	NSAlert	NSObject	-	10.3	https://developer.apple.com/documentation/appkit/nsalert
+METHOD	NSAlert	-	addButtonWithTitle:	NSButton*	NSString*	10.3	https://developer.apple.com/documentation/appkit/nsalert	IMPLEMENTED
+METHOD	NSAlert	-	alertStyle	NSUInteger	-	10.3	https://developer.apple.com/documentation/appkit/nsalert	IMPLEMENTED
+METHOD	NSAlert	-	beginSheetModalForWindow:completionHandler:	void	NSWindow*,block	10.3	https://developer.apple.com/documentation/appkit/nsalert	STUBBED
+METHOD	NSAlert	-	informativeText	NSString*	-	10.3	https://developer.apple.com/documentation/appkit/nsalert	IMPLEMENTED
+METHOD	NSAlert	-	messageText	NSString*	-	10.3	https://developer.apple.com/documentation/appkit/nsalert	IMPLEMENTED
+METHOD	NSAlert	-	runModal	NSInteger	-	10.3	https://developer.apple.com/documentation/appkit/nsalert	IMPLEMENTED
+METHOD	NSAlert	-	setAlertStyle:	void	NSUInteger	10.3	https://developer.apple.com/documentation/appkit/nsalert	IMPLEMENTED
+METHOD	NSAlert	-	setInformativeText:	void	NSString*	10.3	https://developer.apple.com/documentation/appkit/nsalert	IMPLEMENTED
+METHOD	NSAlert	-	setMessageText:	void	NSString*	10.3	https://developer.apple.com/documentation/appkit/nsalert	IMPLEMENTED
+CLASS	NSImage	NSObject	-	10.0	https://developer.apple.com/documentation/appkit/nsimage
+METHOD	NSImage	+	imageNamed:	instancetype	NSString*	10.0	https://developer.apple.com/documentation/appkit/nsimage	IMPLEMENTED
+METHOD	NSImage	-	initWithSize:	instancetype	NSSize	10.0	https://developer.apple.com/documentation/appkit/nsimage	IMPLEMENTED
+METHOD	NSImage	-	isValid	BOOL	-	10.0	https://developer.apple.com/documentation/appkit/nsimage	STUBBED
+METHOD	NSImage	-	name	NSString*	-	10.0	https://developer.apple.com/documentation/appkit/nsimage	IMPLEMENTED
+METHOD	NSImage	-	setName:	void	NSString*	10.0	https://developer.apple.com/documentation/appkit/nsimage	IMPLEMENTED
+METHOD	NSImage	-	setSize:	void	NSSize	10.0	https://developer.apple.com/documentation/appkit/nsimage	IMPLEMENTED
+METHOD	NSImage	-	size	NSSize	-	10.0	https://developer.apple.com/documentation/appkit/nsimage	IMPLEMENTED
+STRUCT	NSPoint	x:CGFloat,y:CGFloat	10.0	https://developer.apple.com/documentation/foundation/nsgeometry
+STRUCT	NSSize	width:CGFloat,height:CGFloat	10.0	https://developer.apple.com/documentation/foundation/nsgeometry
+STRUCT	NSRect	origin:NSPoint,size:NSSize	10.0	https://developer.apple.com/documentation/foundation/nsgeometry
+STRUCT	NSRange	location:NSUInteger,length:NSUInteger	10.0	https://developer.apple.com/documentation/foundation/nsrange
+CLASS	NSProxy	-	-	10.0	https://developer.apple.com/documentation/objectivec/nsproxy
+METHOD	NSProxy	+	alloc	instancetype	-	10.0	https://developer.apple.com/documentation/objectivec/nsproxy	IMPLEMENTED
+METHOD	NSProxy	-	autorelease	instancetype	-	10.0	https://developer.apple.com/documentation/objectivec/nsproxy	IMPLEMENTED
+METHOD	NSProxy	-	conformsToProtocol:	BOOL	Protocol*	10.0	https://developer.apple.com/documentation/objectivec/nsproxy	IMPLEMENTED
+METHOD	NSProxy	-	dealloc	void	-	10.0	https://developer.apple.com/documentation/objectivec/nsproxy	IMPLEMENTED
+METHOD	NSProxy	-	description	NSString*	-	10.0	https://developer.apple.com/documentation/objectivec/nsproxy	IMPLEMENTED
+METHOD	NSProxy	-	finalize	void	-	10.0	https://developer.apple.com/documentation/objectivec/nsproxy	STUBBED
+METHOD	NSProxy	-	forwardInvocation:	void	id	10.0	https://developer.apple.com/documentation/objectivec/nsproxy	STUBBED
+METHOD	NSProxy	-	hash	NSUInteger	-	10.0	https://developer.apple.com/documentation/objectivec/nsproxy	IMPLEMENTED
+METHOD	NSProxy	-	isEqual:	BOOL	id	10.0	https://developer.apple.com/documentation/objectivec/nsproxy	IMPLEMENTED
+METHOD	NSProxy	-	isKindOfClass:	BOOL	Class	10.0	https://developer.apple.com/documentation/objectivec/nsproxy	IMPLEMENTED
+METHOD	NSProxy	-	isMemberOfClass:	BOOL	Class	10.0	https://developer.apple.com/documentation/objectivec/nsproxy	IMPLEMENTED
+METHOD	NSProxy	-	isProxy	BOOL	-	10.0	https://developer.apple.com/documentation/objectivec/nsproxy	IMPLEMENTED
+METHOD	NSProxy	-	methodSignatureForSelector:	id	SEL	10.0	https://developer.apple.com/documentation/objectivec/nsproxy	STUBBED
+METHOD	NSProxy	-	performSelector:	id	SEL	10.0	https://developer.apple.com/documentation/objectivec/nsproxy	IMPLEMENTED
+METHOD	NSProxy	-	performSelector:withObject:	id	SEL,id	10.0	https://developer.apple.com/documentation/objectivec/nsproxy	IMPLEMENTED
+METHOD	NSProxy	-	release	void	-	10.0	https://developer.apple.com/documentation/objectivec/nsproxy	IMPLEMENTED
+METHOD	NSProxy	-	respondsToSelector:	BOOL	SEL	10.0	https://developer.apple.com/documentation/objectivec/nsproxy	IMPLEMENTED
+METHOD	NSProxy	-	retain	instancetype	-	10.0	https://developer.apple.com/documentation/objectivec/nsproxy	IMPLEMENTED
+CLASS	Protocol	NSObject	-	10.0	https://developer.apple.com/documentation/objectivec/protocol
+METHOD	Protocol	-	conformsToProtocol:	BOOL	Protocol*	10.0	https://developer.apple.com/documentation/objectivec/protocol	IMPLEMENTED
+METHOD	Protocol	-	isEqual:	BOOL	id	10.0	https://developer.apple.com/documentation/objectivec/protocol	IMPLEMENTED
+METHOD	Protocol	-	name	NSString*	-	10.0	https://developer.apple.com/documentation/objectivec/protocol	IMPLEMENTED
+CLASS	NSTimeZone	NSObject	-	10.0	https://developer.apple.com/documentation/foundation/nstimezone
+METHOD	NSTimeZone	+	defaultTimeZone	instancetype	-	10.0	https://developer.apple.com/documentation/foundation/nstimezone	IMPLEMENTED
+METHOD	NSTimeZone	+	localTimeZone	instancetype	-	10.0	https://developer.apple.com/documentation/foundation/nstimezone	IMPLEMENTED
+METHOD	NSTimeZone	+	systemTimeZone	instancetype	-	10.0	https://developer.apple.com/documentation/foundation/nstimezone	IMPLEMENTED
+METHOD	NSTimeZone	+	timeZoneWithAbbreviation:	instancetype	NSString*	10.0	https://developer.apple.com/documentation/foundation/nstimezone	IMPLEMENTED
+METHOD	NSTimeZone	+	timeZoneWithName:	instancetype	NSString*	10.0	https://developer.apple.com/documentation/foundation/nstimezone	IMPLEMENTED
+METHOD	NSTimeZone	-	abbreviation	NSString*	-	10.0	https://developer.apple.com/documentation/foundation/nstimezone	IMPLEMENTED
+METHOD	NSTimeZone	-	initWithName:	instancetype	NSString*	10.0	https://developer.apple.com/documentation/foundation/nstimezone	IMPLEMENTED
+METHOD	NSTimeZone	-	isDaylightSavingTime	BOOL	-	10.0	https://developer.apple.com/documentation/foundation/nstimezone	STUBBED
+METHOD	NSTimeZone	-	name	NSString*	-	10.0	https://developer.apple.com/documentation/foundation/nstimezone	IMPLEMENTED
+METHOD	NSTimeZone	-	secondsFromGMT	NSInteger	-	10.0	https://developer.apple.com/documentation/foundation/nstimezone	IMPLEMENTED
+CLASS	NSLocale	NSObject	-	10.0	https://developer.apple.com/documentation/foundation/nslocale
+METHOD	NSLocale	+	currentLocale	instancetype	-	10.0	https://developer.apple.com/documentation/foundation/nslocale	IMPLEMENTED
+METHOD	NSLocale	+	localeWithLocaleIdentifier:	instancetype	NSString*	10.0	https://developer.apple.com/documentation/foundation/nslocale	IMPLEMENTED
+METHOD	NSLocale	+	systemLocale	instancetype	-	10.0	https://developer.apple.com/documentation/foundation/nslocale	IMPLEMENTED
+METHOD	NSLocale	-	initWithLocaleIdentifier:	instancetype	NSString*	10.0	https://developer.apple.com/documentation/foundation/nslocale	IMPLEMENTED
+METHOD	NSLocale	-	localeIdentifier	NSString*	-	10.0	https://developer.apple.com/documentation/foundation/nslocale	IMPLEMENTED
+CLASS	NSDateComponents	NSObject	-	10.4	https://developer.apple.com/documentation/foundation/nsdatecomponents
+METHOD	NSDateComponents	-	day	NSInteger	-	10.4	https://developer.apple.com/documentation/foundation/nsdatecomponents	IMPLEMENTED
+METHOD	NSDateComponents	-	era	NSInteger	-	10.4	https://developer.apple.com/documentation/foundation/nsdatecomponents	STUBBED
+METHOD	NSDateComponents	-	hour	NSInteger	-	10.4	https://developer.apple.com/documentation/foundation/nsdatecomponents	IMPLEMENTED
+METHOD	NSDateComponents	-	minute	NSInteger	-	10.4	https://developer.apple.com/documentation/foundation/nsdatecomponents	IMPLEMENTED
+METHOD	NSDateComponents	-	month	NSInteger	-	10.4	https://developer.apple.com/documentation/foundation/nsdatecomponents	IMPLEMENTED
+METHOD	NSDateComponents	-	second	NSInteger	-	10.4	https://developer.apple.com/documentation/foundation/nsdatecomponents	IMPLEMENTED
+METHOD	NSDateComponents	-	setDay:	void	NSInteger	10.4	https://developer.apple.com/documentation/foundation/nsdatecomponents	IMPLEMENTED
+METHOD	NSDateComponents	-	setEra:	void	NSInteger	10.4	https://developer.apple.com/documentation/foundation/nsdatecomponents	STUBBED
+METHOD	NSDateComponents	-	setHour:	void	NSInteger	10.4	https://developer.apple.com/documentation/foundation/nsdatecomponents	IMPLEMENTED
+METHOD	NSDateComponents	-	setMinute:	void	NSInteger	10.4	https://developer.apple.com/documentation/foundation/nsdatecomponents	IMPLEMENTED
+METHOD	NSDateComponents	-	setMonth:	void	NSInteger	10.4	https://developer.apple.com/documentation/foundation/nsdatecomponents	IMPLEMENTED
+METHOD	NSDateComponents	-	setSecond:	void	NSInteger	10.4	https://developer.apple.com/documentation/foundation/nsdatecomponents	IMPLEMENTED
+METHOD	NSDateComponents	-	setTimeZone:	void	NSTimeZone*	10.4	https://developer.apple.com/documentation/foundation/nsdatecomponents	STUBBED
+METHOD	NSDateComponents	-	setWeekday:	void	NSInteger	10.4	https://developer.apple.com/documentation/foundation/nsdatecomponents	IMPLEMENTED
+METHOD	NSDateComponents	-	setYear:	void	NSInteger	10.4	https://developer.apple.com/documentation/foundation/nsdatecomponents	IMPLEMENTED
+METHOD	NSDateComponents	-	timeZone	NSTimeZone*	-	10.4	https://developer.apple.com/documentation/foundation/nsdatecomponents	STUBBED
+METHOD	NSDateComponents	-	weekday	NSInteger	-	10.4	https://developer.apple.com/documentation/foundation/nsdatecomponents	IMPLEMENTED
+METHOD	NSDateComponents	-	year	NSInteger	-	10.4	https://developer.apple.com/documentation/foundation/nsdatecomponents	IMPLEMENTED
+CLASS	NSCalendar	NSObject	-	10.4	https://developer.apple.com/documentation/foundation/nscalendar
+METHOD	NSCalendar	+	calendarWithIdentifier:	instancetype	NSString*	10.4	https://developer.apple.com/documentation/foundation/nscalendar	IMPLEMENTED
+METHOD	NSCalendar	+	currentCalendar	instancetype	-	10.4	https://developer.apple.com/documentation/foundation/nscalendar	IMPLEMENTED
+METHOD	NSCalendar	-	calendarIdentifier	NSString*	-	10.4	https://developer.apple.com/documentation/foundation/nscalendar	IMPLEMENTED
+METHOD	NSCalendar	-	component:fromDate:	NSInteger	NSUInteger,NSDate*	10.4	https://developer.apple.com/documentation/foundation/nscalendar	IMPLEMENTED
+METHOD	NSCalendar	-	components:fromDate:	NSDateComponents*	NSUInteger,NSDate*	10.4	https://developer.apple.com/documentation/foundation/nscalendar	IMPLEMENTED
+METHOD	NSCalendar	-	dateByAddingUnit:value:toDate:options:	NSDate*	NSUInteger,NSInteger,NSDate*,NSUInteger	10.4	https://developer.apple.com/documentation/foundation/nscalendar	IMPLEMENTED
+METHOD	NSCalendar	-	dateFromComponents:	NSDate*	NSDateComponents*	10.4	https://developer.apple.com/documentation/foundation/nscalendar	IMPLEMENTED
+METHOD	NSCalendar	-	initWithCalendarIdentifier:	instancetype	NSString*	10.4	https://developer.apple.com/documentation/foundation/nscalendar	IMPLEMENTED
+METHOD	NSCalendar	-	isDateInToday:	BOOL	NSDate*	10.4	https://developer.apple.com/documentation/foundation/nscalendar	IMPLEMENTED
+METHOD	NSCalendar	-	locale	NSLocale*	-	10.4	https://developer.apple.com/documentation/foundation/nscalendar	STUBBED
+METHOD	NSCalendar	-	setLocale:	void	NSLocale*	10.4	https://developer.apple.com/documentation/foundation/nscalendar	STUBBED
+METHOD	NSCalendar	-	setTimeZone:	void	NSTimeZone*	10.4	https://developer.apple.com/documentation/foundation/nscalendar	STUBBED
+METHOD	NSCalendar	-	timeZone	NSTimeZone*	-	10.4	https://developer.apple.com/documentation/foundation/nscalendar	STUBBED
+CLASS	NSDateFormatter	NSObject	-	10.0	https://developer.apple.com/documentation/foundation/nsdateformatter
+METHOD	NSDateFormatter	-	dateFormat	NSString*	-	10.0	https://developer.apple.com/documentation/foundation/nsdateformatter	IMPLEMENTED
+METHOD	NSDateFormatter	-	dateFromString:	NSDate*	NSString*	10.0	https://developer.apple.com/documentation/foundation/nsdateformatter	IMPLEMENTED
+METHOD	NSDateFormatter	-	dateStyle	NSUInteger	-	10.0	https://developer.apple.com/documentation/foundation/nsdateformatter	IMPLEMENTED
+METHOD	NSDateFormatter	-	locale	NSLocale*	-	10.0	https://developer.apple.com/documentation/foundation/nsdateformatter	STUBBED
+METHOD	NSDateFormatter	-	setDateFormat:	void	NSString*	10.0	https://developer.apple.com/documentation/foundation/nsdateformatter	IMPLEMENTED
+METHOD	NSDateFormatter	-	setDateStyle:	void	NSUInteger	10.0	https://developer.apple.com/documentation/foundation/nsdateformatter	IMPLEMENTED
+METHOD	NSDateFormatter	-	setLocale:	void	NSLocale*	10.0	https://developer.apple.com/documentation/foundation/nsdateformatter	STUBBED
+METHOD	NSDateFormatter	-	setTimeStyle:	void	NSUInteger	10.0	https://developer.apple.com/documentation/foundation/nsdateformatter	IMPLEMENTED
+METHOD	NSDateFormatter	-	setTimeZone:	void	NSTimeZone*	10.0	https://developer.apple.com/documentation/foundation/nsdateformatter	STUBBED
+METHOD	NSDateFormatter	-	stringFromDate:	NSString*	NSDate*	10.0	https://developer.apple.com/documentation/foundation/nsdateformatter	IMPLEMENTED
+METHOD	NSDateFormatter	-	timeStyle	NSUInteger	-	10.0	https://developer.apple.com/documentation/foundation/nsdateformatter	IMPLEMENTED
+METHOD	NSDateFormatter	-	timeZone	NSTimeZone*	-	10.0	https://developer.apple.com/documentation/foundation/nsdateformatter	STUBBED
+CLASS	NSNumberFormatter	NSObject	-	10.0	https://developer.apple.com/documentation/foundation/nsnumberformatter
+METHOD	NSNumberFormatter	-	locale	NSLocale*	-	10.0	https://developer.apple.com/documentation/foundation/nsnumberformatter	STUBBED
+METHOD	NSNumberFormatter	-	numberFromString:	NSNumber*	NSString*	10.0	https://developer.apple.com/documentation/foundation/nsnumberformatter	IMPLEMENTED
+METHOD	NSNumberFormatter	-	numberStyle	NSUInteger	-	10.0	https://developer.apple.com/documentation/foundation/nsnumberformatter	IMPLEMENTED
+METHOD	NSNumberFormatter	-	setGroupingSeparator:	void	NSString*	10.0	https://developer.apple.com/documentation/foundation/nsnumberformatter	STUBBED
+METHOD	NSNumberFormatter	-	setLocale:	void	NSLocale*	10.0	https://developer.apple.com/documentation/foundation/nsnumberformatter	STUBBED
+METHOD	NSNumberFormatter	-	setMaximumFractionDigits:	void	NSUInteger	10.0	https://developer.apple.com/documentation/foundation/nsnumberformatter	IMPLEMENTED
+METHOD	NSNumberFormatter	-	setMinimumFractionDigits:	void	NSUInteger	10.0	https://developer.apple.com/documentation/foundation/nsnumberformatter	IMPLEMENTED
+METHOD	NSNumberFormatter	-	setNumberStyle:	void	NSUInteger	10.0	https://developer.apple.com/documentation/foundation/nsnumberformatter	IMPLEMENTED
+METHOD	NSNumberFormatter	-	stringFromNumber:	NSString*	NSNumber*	10.0	https://developer.apple.com/documentation/foundation/nsnumberformatter	IMPLEMENTED
+CLASS	NSPredicate	NSObject	-	10.4	https://developer.apple.com/documentation/foundation/nspredicate
+METHOD	NSPredicate	+	predicateWithFormat:	instancetype	NSString*	10.4	https://developer.apple.com/documentation/foundation/nspredicate	IMPLEMENTED
+METHOD	NSPredicate	+	predicateWithValue:	instancetype	BOOL	10.4	https://developer.apple.com/documentation/foundation/nspredicate	IMPLEMENTED
+METHOD	NSPredicate	-	evaluateWithObject:	BOOL	id	10.4	https://developer.apple.com/documentation/foundation/nspredicate	IMPLEMENTED
+METHOD	NSPredicate	-	evaluateWithObject:substitutionVariables:	BOOL	id,NSDictionary*	10.4	https://developer.apple.com/documentation/foundation/nspredicate	STUBBED
+METHOD	NSPredicate	-	predicateFormat	NSString*	-	10.4	https://developer.apple.com/documentation/foundation/nspredicate	IMPLEMENTED
+CLASS	NSTextCheckingResult	NSObject	-	10.6	https://developer.apple.com/documentation/foundation/nstextcheckingresult
+METHOD	NSTextCheckingResult	-	numberOfRanges	NSUInteger	-	10.6	https://developer.apple.com/documentation/foundation/nstextcheckingresult	IMPLEMENTED
+METHOD	NSTextCheckingResult	-	range	NSRange	-	10.6	https://developer.apple.com/documentation/foundation/nstextcheckingresult	IMPLEMENTED
+METHOD	NSTextCheckingResult	-	resultType	NSUInteger	-	10.6	https://developer.apple.com/documentation/foundation/nstextcheckingresult	STUBBED
+CLASS	NSRegularExpression	NSObject	-	10.7	https://developer.apple.com/documentation/foundation/nsregularexpression
+METHOD	NSRegularExpression	+	regularExpressionWithPattern:options:error:	instancetype	NSString*,NSUInteger,id*	10.7	https://developer.apple.com/documentation/foundation/nsregularexpression	IMPLEMENTED
+METHOD	NSRegularExpression	-	firstMatchInString:options:range:	NSTextCheckingResult*	NSString*,NSUInteger,NSRange	10.7	https://developer.apple.com/documentation/foundation/nsregularexpression	IMPLEMENTED
+METHOD	NSRegularExpression	-	initWithPattern:options:error:	instancetype	NSString*,NSUInteger,id*	10.7	https://developer.apple.com/documentation/foundation/nsregularexpression	IMPLEMENTED
+METHOD	NSRegularExpression	-	matchesInString:options:range:	NSArray*	NSString*,NSUInteger,NSRange	10.7	https://developer.apple.com/documentation/foundation/nsregularexpression	STUBBED
+METHOD	NSRegularExpression	-	numberOfMatchesInString:options:range:	NSUInteger	NSString*,NSUInteger,NSRange	10.7	https://developer.apple.com/documentation/foundation/nsregularexpression	IMPLEMENTED
+METHOD	NSRegularExpression	-	pattern	NSString*	-	10.7	https://developer.apple.com/documentation/foundation/nsregularexpression	IMPLEMENTED
+METHOD	NSRegularExpression	-	rangeOfFirstMatchInString:options:range:	NSRange	NSString*,NSUInteger,NSRange	10.7	https://developer.apple.com/documentation/foundation/nsregularexpression	IMPLEMENTED
+METHOD	NSRegularExpression	-	stringByReplacingMatchesInString:options:range:withTemplate:	NSString*	NSString*,NSUInteger,NSRange,NSString*	10.7	https://developer.apple.com/documentation/foundation/nsregularexpression	IMPLEMENTED
+CLASS	NSJSONSerialization	NSObject	-	10.7	https://developer.apple.com/documentation/foundation/nsjsonserialization
+METHOD	NSJSONSerialization	+	JSONObjectWithData:options:error:	id	NSData*,NSUInteger,id*	10.7	https://developer.apple.com/documentation/foundation/nsjsonserialization	IMPLEMENTED
+METHOD	NSJSONSerialization	+	dataWithJSONObject:options:error:	NSData*	id,NSUInteger,id*	10.7	https://developer.apple.com/documentation/foundation/nsjsonserialization	IMPLEMENTED
+METHOD	NSJSONSerialization	+	isValidJSONObject:	BOOL	id	10.7	https://developer.apple.com/documentation/foundation/nsjsonserialization	IMPLEMENTED
+METHOD	NSJSONSerialization	+	writeJSONObject:toStream:options:error:	NSInteger	id,id,NSUInteger,id*	10.7	https://developer.apple.com/documentation/foundation/nsjsonserialization	STUBBED
+CLASS	NSNull	NSObject	-	10.0	https://developer.apple.com/documentation/foundation/nsnull
+METHOD	NSNull	+	null	instancetype	-	10.0	https://developer.apple.com/documentation/foundation/nsnull	IMPLEMENTED
+CLASS	NSMethodSignature	NSObject	-	10.0	https://developer.apple.com/documentation/foundation/nsmethodsignature
+METHOD	NSMethodSignature	+	signatureWithObjCTypes:	instancetype	const char*	10.0	https://developer.apple.com/documentation/foundation/nsmethodsignature	IMPLEMENTED
+METHOD	NSMethodSignature	-	frameLength	NSUInteger	-	10.0	https://developer.apple.com/documentation/foundation/nsmethodsignature	STUBBED
+METHOD	NSMethodSignature	-	getArgumentTypeAtIndex:	const char*	NSUInteger	10.0	https://developer.apple.com/documentation/foundation/nsmethodsignature	IMPLEMENTED
+METHOD	NSMethodSignature	-	isOneway	BOOL	-	10.0	https://developer.apple.com/documentation/foundation/nsmethodsignature	STUBBED
+METHOD	NSMethodSignature	-	methodReturnLength	NSUInteger	-	10.0	https://developer.apple.com/documentation/foundation/nsmethodsignature	STUBBED
+METHOD	NSMethodSignature	-	methodReturnType	const char*	-	10.0	https://developer.apple.com/documentation/foundation/nsmethodsignature	IMPLEMENTED
+METHOD	NSMethodSignature	-	numberOfArguments	NSUInteger	-	10.0	https://developer.apple.com/documentation/foundation/nsmethodsignature	IMPLEMENTED
+CLASS	NSInvocation	NSObject	-	10.0	https://developer.apple.com/documentation/foundation/nsinvocation
+METHOD	NSInvocation	+	invocationWithMethodSignature:	instancetype	NSMethodSignature*	10.0	https://developer.apple.com/documentation/foundation/nsinvocation	IMPLEMENTED
+METHOD	NSInvocation	-	argumentsRetained	BOOL	-	10.0	https://developer.apple.com/documentation/foundation/nsinvocation	IMPLEMENTED
+METHOD	NSInvocation	-	getArgument:atIndex:	void	id*,NSInteger	10.0	https://developer.apple.com/documentation/foundation/nsinvocation	IMPLEMENTED
+METHOD	NSInvocation	-	getReturnValue:	void	id*	10.0	https://developer.apple.com/documentation/foundation/nsinvocation	IMPLEMENTED
+METHOD	NSInvocation	-	invoke	void	-	10.0	https://developer.apple.com/documentation/foundation/nsinvocation	IMPLEMENTED
+METHOD	NSInvocation	-	invokeWithTarget:	void	id	10.0	https://developer.apple.com/documentation/foundation/nsinvocation	IMPLEMENTED
+METHOD	NSInvocation	-	methodSignature	NSMethodSignature*	-	10.0	https://developer.apple.com/documentation/foundation/nsinvocation	IMPLEMENTED
+METHOD	NSInvocation	-	retainArguments	void	-	10.0	https://developer.apple.com/documentation/foundation/nsinvocation	IMPLEMENTED
+METHOD	NSInvocation	-	selector	SEL	-	10.0	https://developer.apple.com/documentation/foundation/nsinvocation	IMPLEMENTED
+METHOD	NSInvocation	-	setArgument:atIndex:	void	id*,NSInteger	10.0	https://developer.apple.com/documentation/foundation/nsinvocation	IMPLEMENTED
+METHOD	NSInvocation	-	setReturnValue:	void	id*	10.0	https://developer.apple.com/documentation/foundation/nsinvocation	IMPLEMENTED
+METHOD	NSInvocation	-	setSelector:	void	SEL	10.0	https://developer.apple.com/documentation/foundation/nsinvocation	IMPLEMENTED
+METHOD	NSInvocation	-	setTarget:	void	id	10.0	https://developer.apple.com/documentation/foundation/nsinvocation	IMPLEMENTED
+METHOD	NSInvocation	-	target	id	-	10.0	https://developer.apple.com/documentation/foundation/nsinvocation	IMPLEMENTED
+CLASS	NSOperation	NSObject	-	10.5	https://developer.apple.com/documentation/foundation/nsoperation
+METHOD	NSOperation	-	addDependency:	void	NSOperation*	10.5	https://developer.apple.com/documentation/foundation/nsoperation	IMPLEMENTED
+METHOD	NSOperation	-	cancel	void	-	10.5	https://developer.apple.com/documentation/foundation/nsoperation	IMPLEMENTED
+METHOD	NSOperation	-	completionBlock	id	-	10.5	https://developer.apple.com/documentation/foundation/nsoperation	STUBBED
+METHOD	NSOperation	-	dependencies	NSArray*	-	10.5	https://developer.apple.com/documentation/foundation/nsoperation	IMPLEMENTED
+METHOD	NSOperation	-	isCancelled	BOOL	-	10.5	https://developer.apple.com/documentation/foundation/nsoperation	IMPLEMENTED
+METHOD	NSOperation	-	isExecuting	BOOL	-	10.5	https://developer.apple.com/documentation/foundation/nsoperation	IMPLEMENTED
+METHOD	NSOperation	-	isFinished	BOOL	-	10.5	https://developer.apple.com/documentation/foundation/nsoperation	IMPLEMENTED
+METHOD	NSOperation	-	isReady	BOOL	-	10.5	https://developer.apple.com/documentation/foundation/nsoperation	IMPLEMENTED
+METHOD	NSOperation	-	main	void	-	10.5	https://developer.apple.com/documentation/foundation/nsoperation	IMPLEMENTED
+METHOD	NSOperation	-	name	NSString*	-	10.5	https://developer.apple.com/documentation/foundation/nsoperation	IMPLEMENTED
+METHOD	NSOperation	-	queuePriority	NSInteger	-	10.5	https://developer.apple.com/documentation/foundation/nsoperation	IMPLEMENTED
+METHOD	NSOperation	-	setCompletionBlock:	void	id	10.5	https://developer.apple.com/documentation/foundation/nsoperation	STUBBED
+METHOD	NSOperation	-	setName:	void	NSString*	10.5	https://developer.apple.com/documentation/foundation/nsoperation	IMPLEMENTED
+METHOD	NSOperation	-	setQueuePriority:	void	NSInteger	10.5	https://developer.apple.com/documentation/foundation/nsoperation	IMPLEMENTED
+METHOD	NSOperation	-	start	void	-	10.5	https://developer.apple.com/documentation/foundation/nsoperation	IMPLEMENTED
+METHOD	NSOperation	-	waitUntilFinished	void	-	10.5	https://developer.apple.com/documentation/foundation/nsoperation	STUBBED
+CLASS	NSBlockOperation	NSOperation	-	10.5	https://developer.apple.com/documentation/foundation/nsblockoperation
+METHOD	NSBlockOperation	+	blockOperationWithBlock:	instancetype	id	10.5	https://developer.apple.com/documentation/foundation/nsblockoperation	IMPLEMENTED
+METHOD	NSBlockOperation	-	addExecutionBlock:	void	id	10.5	https://developer.apple.com/documentation/foundation/nsblockoperation	IMPLEMENTED
+METHOD	NSBlockOperation	-	executionBlocks	NSArray*	-	10.5	https://developer.apple.com/documentation/foundation/nsblockoperation	STUBBED
+CLASS	NSOperationQueue	NSObject	-	10.5	https://developer.apple.com/documentation/foundation/nsoperationqueue
+METHOD	NSOperationQueue	+	currentQueue	instancetype	-	10.5	https://developer.apple.com/documentation/foundation/nsoperationqueue	IMPLEMENTED
+METHOD	NSOperationQueue	+	mainQueue	instancetype	-	10.5	https://developer.apple.com/documentation/foundation/nsoperationqueue	IMPLEMENTED
+METHOD	NSOperationQueue	-	addOperation:	void	NSOperation*	10.5	https://developer.apple.com/documentation/foundation/nsoperationqueue	IMPLEMENTED
+METHOD	NSOperationQueue	-	addOperationWithBlock:	void	id	10.5	https://developer.apple.com/documentation/foundation/nsoperationqueue	IMPLEMENTED
+METHOD	NSOperationQueue	-	addOperations:waitUntilFinished:	void	NSArray*,BOOL	10.5	https://developer.apple.com/documentation/foundation/nsoperationqueue	IMPLEMENTED
+METHOD	NSOperationQueue	-	cancelAllOperations	void	-	10.5	https://developer.apple.com/documentation/foundation/nsoperationqueue	IMPLEMENTED
+METHOD	NSOperationQueue	-	isSuspended	BOOL	-	10.5	https://developer.apple.com/documentation/foundation/nsoperationqueue	IMPLEMENTED
+METHOD	NSOperationQueue	-	maxConcurrentOperationCount	NSInteger	-	10.5	https://developer.apple.com/documentation/foundation/nsoperationqueue	IMPLEMENTED
+METHOD	NSOperationQueue	-	name	NSString*	-	10.5	https://developer.apple.com/documentation/foundation/nsoperationqueue	IMPLEMENTED
+METHOD	NSOperationQueue	-	operationCount	NSUInteger	-	10.5	https://developer.apple.com/documentation/foundation/nsoperationqueue	IMPLEMENTED
+METHOD	NSOperationQueue	-	operations	NSArray*	-	10.5	https://developer.apple.com/documentation/foundation/nsoperationqueue	IMPLEMENTED
+METHOD	NSOperationQueue	-	qualityOfService	NSInteger	-	10.5	https://developer.apple.com/documentation/foundation/nsoperationqueue	STUBBED
+METHOD	NSOperationQueue	-	setMaxConcurrentOperationCount:	void	NSInteger	10.5	https://developer.apple.com/documentation/foundation/nsoperationqueue	IMPLEMENTED
+METHOD	NSOperationQueue	-	setName:	void	NSString*	10.5	https://developer.apple.com/documentation/foundation/nsoperationqueue	IMPLEMENTED
+METHOD	NSOperationQueue	-	setQualityOfService:	void	NSInteger	10.5	https://developer.apple.com/documentation/foundation/nsoperationqueue	STUBBED
+METHOD	NSOperationQueue	-	setSuspended:	void	BOOL	10.5	https://developer.apple.com/documentation/foundation/nsoperationqueue	IMPLEMENTED
+METHOD	NSOperationQueue	-	waitUntilAllOperationsAreFinished	void	-	10.5	https://developer.apple.com/documentation/foundation/nsoperationqueue	IMPLEMENTED
+CLASS	NSCoder	NSObject	-	10.0	https://developer.apple.com/documentation/foundation/nscoder
+METHOD	NSCoder	-	allowsKeyedCoding	BOOL	-	10.0	https://developer.apple.com/documentation/foundation/nscoder	IMPLEMENTED
+METHOD	NSCoder	-	containsValueForKey:	BOOL	NSString*	10.0	https://developer.apple.com/documentation/foundation/nscoder	IMPLEMENTED
+METHOD	NSCoder	-	decodeBoolForKey:	BOOL	NSString*	10.0	https://developer.apple.com/documentation/foundation/nscoder	IMPLEMENTED
+METHOD	NSCoder	-	decodeDoubleForKey:	double	NSString*	10.0	https://developer.apple.com/documentation/foundation/nscoder	STUBBED
+METHOD	NSCoder	-	decodeIntForKey:	NSInteger	NSString*	10.0	https://developer.apple.com/documentation/foundation/nscoder	IMPLEMENTED
+METHOD	NSCoder	-	decodeObjectForKey:	id	NSString*	10.0	https://developer.apple.com/documentation/foundation/nscoder	IMPLEMENTED
+METHOD	NSCoder	-	encodeBool:forKey:	void	BOOL,NSString*	10.0	https://developer.apple.com/documentation/foundation/nscoder	IMPLEMENTED
+METHOD	NSCoder	-	encodeDouble:forKey:	void	double,NSString*	10.0	https://developer.apple.com/documentation/foundation/nscoder	STUBBED
+METHOD	NSCoder	-	encodeInt:forKey:	void	NSInteger,NSString*	10.0	https://developer.apple.com/documentation/foundation/nscoder	IMPLEMENTED
+METHOD	NSCoder	-	encodeObject:forKey:	void	id,NSString*	10.0	https://developer.apple.com/documentation/foundation/nscoder	IMPLEMENTED
+CLASS	NSKeyedArchiver	NSCoder	-	10.2	https://developer.apple.com/documentation/foundation/nskeyedarchiver
+METHOD	NSKeyedArchiver	+	archivedDataWithRootObject:	NSData*	id	10.2	https://developer.apple.com/documentation/foundation/nskeyedarchiver	IMPLEMENTED
+METHOD	NSKeyedArchiver	+	archivedDataWithRootObject:requiringSecureCoding:error:	NSData*	id,BOOL,id*	10.2	https://developer.apple.com/documentation/foundation/nskeyedarchiver	IMPLEMENTED
+METHOD	NSKeyedArchiver	-	finishEncoding	void	-	10.2	https://developer.apple.com/documentation/foundation/nskeyedarchiver	STUBBED
+CLASS	NSKeyedUnarchiver	NSCoder	-	10.2	https://developer.apple.com/documentation/foundation/nskeyedunarchiver
+METHOD	NSKeyedUnarchiver	+	unarchiveObjectWithData:	id	NSData*	10.2	https://developer.apple.com/documentation/foundation/nskeyedunarchiver	IMPLEMENTED
+METHOD	NSKeyedUnarchiver	+	unarchivedObjectOfClass:fromData:error:	id	Class,NSData*,id*	10.2	https://developer.apple.com/documentation/foundation/nskeyedunarchiver	IMPLEMENTED
+METHOD	NSKeyedUnarchiver	-	finishDecoding	void	-	10.2	https://developer.apple.com/documentation/foundation/nskeyedunarchiver	STUBBED
+PROPERTY	NSArray	count	NSUInteger	readonly	10.0	https://developer.apple.com/documentation/foundation/nsarray
+PROPERTY	NSString	length	NSUInteger	readonly	10.0	https://developer.apple.com/documentation/foundation/nsstring
+PROPERTY	NSDictionary	count	NSUInteger	readonly	10.0	https://developer.apple.com/documentation/foundation/nsdictionary
+PROPERTY	NSSet	count	NSUInteger	readonly	10.0	https://developer.apple.com/documentation/foundation/nsset
+PROPERTY	NSData	length	NSUInteger	readonly	10.0	https://developer.apple.com/documentation/foundation/nsdata
+PROPERTY	NSError	domain	NSString*	readonly	10.0	https://developer.apple.com/documentation/foundation/nserror
+PROPERTY	NSError	code	NSInteger	readonly	10.0	https://developer.apple.com/documentation/foundation/nserror
+PROPERTY	NSException	name	NSString*	readonly	10.0	https://developer.apple.com/documentation/foundation/nsexception
+PROPERTY	NSException	reason	NSString*	readonly	10.0	https://developer.apple.com/documentation/foundation/nsexception
+PROPERTY	NSURL	scheme	NSString*	readonly	10.0	https://developer.apple.com/documentation/foundation/nsurl
+PROPERTY	NSURL	host	NSString*	readonly	10.0	https://developer.apple.com/documentation/foundation/nsurl
+PROPERTY	NSURL	path	NSString*	readonly	10.0	https://developer.apple.com/documentation/foundation/nsurl
+PROPERTY	NSURL	absoluteString	NSString*	readonly	10.0	https://developer.apple.com/documentation/foundation/nsurl
+PROPERTY	NSDate	timeIntervalSince1970	NSTimeInterval	readonly	10.0	https://developer.apple.com/documentation/foundation/nsdate
+PROPERTY	NSView	frame	NSRect	readwrite	10.0	https://developer.apple.com/documentation/appkit/nsview
+PROPERTY	NSView	bounds	NSRect	readwrite	10.0	https://developer.apple.com/documentation/appkit/nsview
+PROPERTY	NSView	hidden	BOOL	readwrite	10.0	https://developer.apple.com/documentation/appkit/nsview
+PROPERTY	NSView	tag	NSInteger	readwrite	10.0	https://developer.apple.com/documentation/appkit/nsview
+PROPERTY	NSControl	enabled	BOOL	readwrite	10.0	https://developer.apple.com/documentation/appkit/nscontrol
+PROPERTY	NSControl	stringValue	NSString*	readwrite	10.0	https://developer.apple.com/documentation/appkit/nscontrol
+PROPERTY	NSButton	title	NSString*	readwrite	10.0	https://developer.apple.com/documentation/appkit/nsbutton
+PROPERTY	NSButton	state	NSInteger	readwrite	10.0	https://developer.apple.com/documentation/appkit/nsbutton
+PROPERTY	NSWindow	title	NSString*	readwrite	10.0	https://developer.apple.com/documentation/appkit/nswindow
+PROPERTY	NSWindow	visible	BOOL	readonly	10.0	https://developer.apple.com/documentation/appkit/nswindow
+PROPERTY	NSWindow	frame	NSRect	readonly	10.0	https://developer.apple.com/documentation/appkit/nswindow
+PROPERTY	NSMenuItem	title	NSString*	readwrite	10.0	https://developer.apple.com/documentation/appkit/nsmenuitem
+PROPERTY	NSMenuItem	state	NSInteger	readwrite	10.0	https://developer.apple.com/documentation/appkit/nsmenuitem
+PROPERTY	NSMenuItem	enabled	BOOL	readwrite	10.0	https://developer.apple.com/documentation/appkit/nsmenuitem
+PROPERTY	NSAlert	messageText	NSString*	readwrite	10.3	https://developer.apple.com/documentation/appkit/nsalert
+PROPERTY	NSImage	size	NSSize	readwrite	10.0	https://developer.apple.com/documentation/appkit/nsimage
+PROPERTY	NSObjectProtocol	hash	NSUInteger	readonly	10.0	https://developer.apple.com/documentation/objectivec/nsobject
+PROPERTY	NSObjectProtocol	superclass	Class	readonly	10.0	https://developer.apple.com/documentation/objectivec/nsobject
+PROPERTY	NSObjectProtocol	description	NSString*	readonly	10.0	https://developer.apple.com/documentation/objectivec/nsobject
+PROPERTY	NSObjectProtocol	debugDescription	NSString*	readonly	10.0	https://developer.apple.com/documentation/objectivec/nsobject
+FUNCTION	objc_msgSend	id	id,SEL,...	10.0	https://developer.apple.com/documentation/objectivec
+FUNCTION	objc_getClass	Class	const-char*	10.0	https://developer.apple.com/documentation/objectivec/objective-c-runtime
+FUNCTION	objc_lookUpClass	Class	const-char*	10.0	https://developer.apple.com/documentation/objectivec/objective-c-runtime
+FUNCTION	objc_getMetaClass	Class	const-char*	10.0	https://developer.apple.com/documentation/objectivec/objective-c-runtime
+FUNCTION	objc_getClassList	int	Class*,int	10.0	https://developer.apple.com/documentation/objectivec/objective-c-runtime
+FUNCTION	class_getName	const-char*	Class	10.0	https://developer.apple.com/documentation/objectivec/objective-c-runtime
+FUNCTION	class_getSuperclass	Class	Class	10.0	https://developer.apple.com/documentation/objectivec/objective-c-runtime
+FUNCTION	class_isMetaClass	BOOL	Class	10.0	https://developer.apple.com/documentation/objectivec/objective-c-runtime
+FUNCTION	class_respondsToSelector	BOOL	Class,SEL	10.0	https://developer.apple.com/documentation/objectivec/objective-c-runtime
+FUNCTION	class_getInstanceMethod	Method	Class,SEL	10.0	https://developer.apple.com/documentation/objectivec/objective-c-runtime
+FUNCTION	class_getClassMethod	Method	Class,SEL	10.0	https://developer.apple.com/documentation/objectivec/objective-c-runtime
+FUNCTION	class_copyMethodList	Method*	Class,unsigned*	10.0	https://developer.apple.com/documentation/objectivec/objective-c-runtime
+FUNCTION	class_addMethod	BOOL	Class,SEL,IMP,const-char*	10.0	https://developer.apple.com/documentation/objectivec/objective-c-runtime
+FUNCTION	sel_registerName	SEL	const-char*	10.0	https://developer.apple.com/documentation/objectivec/objective-c-runtime
+FUNCTION	sel_getName	const-char*	SEL	10.0	https://developer.apple.com/documentation/objectivec/objective-c-runtime
+FUNCTION	sel_isEqual	BOOL	SEL,SEL	10.0	https://developer.apple.com/documentation/objectivec/objective-c-runtime
+FUNCTION	objc_getProtocol	Protocol*	const-char*	10.0	https://developer.apple.com/documentation/objectivec/objective-c-runtime
+FUNCTION	protocol_copyMethodDescriptionList	objc_method_description*	Protocol*,BOOL,BOOL,unsigned*	10.0	https://developer.apple.com/documentation/objectivec/objective-c-runtime
+FUNCTION	method_getName	SEL	Method	10.0	https://developer.apple.com/documentation/objectivec/objective-c-runtime
+FUNCTION	method_getTypeEncoding	const-char*	Method	10.0	https://developer.apple.com/documentation/objectivec/objective-c-runtime
+FUNCTION	object_getClass	Class	id	10.0	https://developer.apple.com/documentation/objectivec/objective-c-runtime
+FUNCTION	object_getClassName	const-char*	id	10.0	https://developer.apple.com/documentation/objectivec/objective-c-runtime
+FUNCTION	NSLog	void	NSString*,...	10.0	https://developer.apple.com/documentation/foundation/nslog
+FUNCTION	NSMakeRange	NSRange	NSUInteger,NSUInteger	10.0	https://developer.apple.com/documentation/foundation/nsmakerange
+FUNCTION	NSMakePoint	NSPoint	CGFloat,CGFloat	10.0	https://developer.apple.com/documentation/foundation/nsmakepoint
+FUNCTION	NSMakeSize	NSSize	CGFloat,CGFloat	10.0	https://developer.apple.com/documentation/foundation/nsmakesize
+FUNCTION	NSMakeRect	NSRect	CGFloat,CGFloat,CGFloat,CGFloat	10.0	https://developer.apple.com/documentation/foundation/nsmakerect
+FUNCTION	NSStringFromClass	NSString*	Class	10.0	https://developer.apple.com/documentation/foundation/nsstringfromclass
+FUNCTION	NSClassFromString	Class	NSString*	10.0	https://developer.apple.com/documentation/foundation/nsclassfromstring
+FUNCTION	NSStringFromSelector	NSString*	SEL	10.0	https://developer.apple.com/documentation/foundation/nsstringfromselector
+FUNCTION	NSSelectorFromString	SEL	NSString*	10.0	https://developer.apple.com/documentation/foundation/nsselectorfromstring
+CONSTANT	DISPATCH_QUEUE_PRIORITY_BACKGROUND	NSInteger	-32768	https://developer.apple.com/documentation/appkit
+CONSTANT	DISPATCH_QUEUE_PRIORITY_DEFAULT	NSInteger	0	https://developer.apple.com/documentation/appkit
+CONSTANT	DISPATCH_QUEUE_PRIORITY_HIGH	NSInteger	2	https://developer.apple.com/documentation/appkit
+CONSTANT	DISPATCH_QUEUE_PRIORITY_LOW	NSInteger	-2	https://developer.apple.com/documentation/appkit
+CONSTANT	NSASCIIStringEncoding	NSStringEncoding	1	https://developer.apple.com/documentation/foundation
+CONSTANT	NSAlertFirstButtonReturn	NSModalResponse	1000	https://developer.apple.com/documentation/appkit
+CONSTANT	NSAlertSecondButtonReturn	NSModalResponse	1001	https://developer.apple.com/documentation/appkit
+CONSTANT	NSAlertStyleCritical	NSAlertStyle	2	https://developer.apple.com/documentation/appkit
+CONSTANT	NSAlertStyleInformational	NSAlertStyle	1	https://developer.apple.com/documentation/appkit
+CONSTANT	NSAlertStyleWarning	NSAlertStyle	0	https://developer.apple.com/documentation/appkit
+CONSTANT	NSAlertThirdButtonReturn	NSModalResponse	1002	https://developer.apple.com/documentation/appkit
+CONSTANT	NSBackingStoreBuffered	NSBackingStoreType	2	https://developer.apple.com/documentation/appkit
+CONSTANT	NSBackingStoreNonretained	NSBackingStoreType	1	https://developer.apple.com/documentation/appkit
+CONSTANT	NSBackingStoreRetained	NSBackingStoreType	0	https://developer.apple.com/documentation/appkit
+CONSTANT	NSButtonTypeAccelerator	NSButtonType	8	https://developer.apple.com/documentation/appkit
+CONSTANT	NSButtonTypeMomentaryChange	NSButtonType	5	https://developer.apple.com/documentation/appkit
+CONSTANT	NSButtonTypeMomentaryLight	NSButtonType	0	https://developer.apple.com/documentation/appkit
+CONSTANT	NSButtonTypeMomentaryPushIn	NSButtonType	7	https://developer.apple.com/documentation/appkit
+CONSTANT	NSButtonTypeMultiLevelAccelerator	NSButtonType	9	https://developer.apple.com/documentation/appkit
+CONSTANT	NSButtonTypeOnOff	NSButtonType	6	https://developer.apple.com/documentation/appkit
+CONSTANT	NSButtonTypePushOnPushOff	NSButtonType	1	https://developer.apple.com/documentation/appkit
+CONSTANT	NSButtonTypeRadio	NSButtonType	4	https://developer.apple.com/documentation/appkit
+CONSTANT	NSButtonTypeSwitch	NSButtonType	3	https://developer.apple.com/documentation/appkit
+CONSTANT	NSButtonTypeToggle	NSButtonType	2	https://developer.apple.com/documentation/appkit
+CONSTANT	NSCalendarUnitDay	NSInteger	16	https://developer.apple.com/documentation/appkit
+CONSTANT	NSCalendarUnitEra	NSInteger	2	https://developer.apple.com/documentation/appkit
+CONSTANT	NSCalendarUnitHour	NSInteger	32	https://developer.apple.com/documentation/appkit
+CONSTANT	NSCalendarUnitMinute	NSInteger	64	https://developer.apple.com/documentation/appkit
+CONSTANT	NSCalendarUnitMonth	NSInteger	8	https://developer.apple.com/documentation/appkit
+CONSTANT	NSCalendarUnitSecond	NSInteger	128	https://developer.apple.com/documentation/appkit
+CONSTANT	NSCalendarUnitWeekday	NSInteger	512	https://developer.apple.com/documentation/appkit
+CONSTANT	NSCalendarUnitYear	NSInteger	4	https://developer.apple.com/documentation/appkit
+CONSTANT	NSControlStateValueMixed	NSControlStateValue	-1	https://developer.apple.com/documentation/appkit
+CONSTANT	NSControlStateValueOff	NSControlStateValue	0	https://developer.apple.com/documentation/appkit
+CONSTANT	NSControlStateValueOn	NSControlStateValue	1	https://developer.apple.com/documentation/appkit
+CONSTANT	NSDateFormatterFullStyle	NSInteger	4	https://developer.apple.com/documentation/appkit
+CONSTANT	NSDateFormatterLongStyle	NSInteger	3	https://developer.apple.com/documentation/appkit
+CONSTANT	NSDateFormatterMediumStyle	NSInteger	2	https://developer.apple.com/documentation/appkit
+CONSTANT	NSDateFormatterNoStyle	NSInteger	0	https://developer.apple.com/documentation/appkit
+CONSTANT	NSDateFormatterShortStyle	NSInteger	1	https://developer.apple.com/documentation/appkit
+CONSTANT	NSJSONReadingAllowFragments	NSInteger	4	https://developer.apple.com/documentation/appkit
+CONSTANT	NSJSONReadingMutableContainers	NSInteger	1	https://developer.apple.com/documentation/appkit
+CONSTANT	NSJSONReadingMutableLeaves	NSInteger	2	https://developer.apple.com/documentation/appkit
+CONSTANT	NSJSONWritingPrettyPrinted	NSInteger	1	https://developer.apple.com/documentation/appkit
+CONSTANT	NSJSONWritingSortedKeys	NSInteger	2	https://developer.apple.com/documentation/appkit
+CONSTANT	NSModalResponseCancel	NSModalResponse	0	https://developer.apple.com/documentation/appkit
+CONSTANT	NSModalResponseOK	NSModalResponse	1	https://developer.apple.com/documentation/appkit
+CONSTANT	NSNotFound	NSInteger	9223372036854775807	https://developer.apple.com/documentation/foundation
+CONSTANT	NSNumberFormatterCurrencyStyle	NSInteger	2	https://developer.apple.com/documentation/appkit
+CONSTANT	NSNumberFormatterDecimalStyle	NSInteger	1	https://developer.apple.com/documentation/appkit
+CONSTANT	NSNumberFormatterNoStyle	NSInteger	0	https://developer.apple.com/documentation/appkit
+CONSTANT	NSNumberFormatterPercentStyle	NSInteger	3	https://developer.apple.com/documentation/appkit
+CONSTANT	NSNumberFormatterScientificStyle	NSInteger	4	https://developer.apple.com/documentation/appkit
+CONSTANT	NSNumberFormatterSpellOutStyle	NSInteger	5	https://developer.apple.com/documentation/appkit
+CONSTANT	NSOperationQueueDefaultMaxConcurrentOperationCount	NSInteger	-1	https://developer.apple.com/documentation/appkit
+CONSTANT	NSOperationQueuePriorityHigh	NSInteger	4	https://developer.apple.com/documentation/appkit
+CONSTANT	NSOperationQueuePriorityLow	NSInteger	-4	https://developer.apple.com/documentation/appkit
+CONSTANT	NSOperationQueuePriorityNormal	NSInteger	0	https://developer.apple.com/documentation/appkit
+CONSTANT	NSOperationQueuePriorityVeryHigh	NSInteger	8	https://developer.apple.com/documentation/appkit
+CONSTANT	NSOperationQueuePriorityVeryLow	NSInteger	-8	https://developer.apple.com/documentation/appkit
+CONSTANT	NSOrderedAscending	NSComparisonResult	-1	https://developer.apple.com/documentation/foundation
+CONSTANT	NSOrderedDescending	NSComparisonResult	1	https://developer.apple.com/documentation/foundation
+CONSTANT	NSOrderedSame	NSComparisonResult	0	https://developer.apple.com/documentation/foundation
+CONSTANT	NSRegularExpressionAllowCommentsAndWhitespace	NSInteger	2	https://developer.apple.com/documentation/appkit
+CONSTANT	NSRegularExpressionAnchorsMatchLines	NSInteger	16	https://developer.apple.com/documentation/appkit
+CONSTANT	NSRegularExpressionCaseInsensitive	NSInteger	1	https://developer.apple.com/documentation/appkit
+CONSTANT	NSRegularExpressionDotMatchesLineSeparators	NSInteger	8	https://developer.apple.com/documentation/appkit
+CONSTANT	NSRegularExpressionIgnoreMetacharacters	NSInteger	4	https://developer.apple.com/documentation/appkit
+CONSTANT	NSUTF8StringEncoding	NSStringEncoding	4	https://developer.apple.com/documentation/foundation
+CONSTANT	NSWindowStyleMaskBorderless	NSWindowStyleMask	0	https://developer.apple.com/documentation/appkit
+CONSTANT	NSWindowStyleMaskClosable	NSWindowStyleMask	2	https://developer.apple.com/documentation/appkit
+CONSTANT	NSWindowStyleMaskMiniaturizable	NSWindowStyleMask	4	https://developer.apple.com/documentation/appkit
+CONSTANT	NSWindowStyleMaskResizable	NSWindowStyleMask	8	https://developer.apple.com/documentation/appkit
+CONSTANT	NSWindowStyleMaskTitled	NSWindowStyleMask	1	https://developer.apple.com/documentation/appkit
