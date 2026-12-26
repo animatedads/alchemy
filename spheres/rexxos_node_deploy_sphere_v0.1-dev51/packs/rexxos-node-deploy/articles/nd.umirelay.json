@@ -1,0 +1,71 @@
+{
+ "kind": "article",
+ "id": "nd.umirelay",
+ "sphere": "rexxos-node-deploy",
+ "version": "0.1-dev49",
+ "section": "model",
+ "title": "A run goes to another node's \u00b5MI starter (dev49)",
+ "summary": "umi_starter_peers=ed209a:UKEU on the node of the MI and umi_starter_serves=ed209m:UKEU on the other node link two starters. The way is MI, its own management unit, the other node's management unit, \u00b5MI, and the messages and the answer come back the same way. A run is passed on when its zone is not served at home or there is no room there within two seconds. The link is TCP both ways, encrypted by Queue Fabric; a node listens for ed209X on 7480 plus the place of the letter X, for that node's address only. The MI needs nothing new.",
+ "authority": "architecture Tom Dyer; coding and writing Claude (Opus 5.6), grid chat, lane rexxos-node-deploy; guest and Queue Fabric ChatGPT, QEMU and BIOS Muse",
+ "invariants": [
+  "One key file for each pair of nodes, made and placed by the owner; without it the unit stays off",
+  "A run is passed on once at most; two nodes are not peers of each other in both directions",
+  "The provider's own firewall (Oracle's security list) is the owner's change",
+  "A zone says where a run is computed; the program and its data pass through the MI and its management unit first",
+  "A run that had an answer from its MI is not begun again elsewhere"
+ ],
+ "procedure": [
+  "bash tests/qualify/umi-starter/relay.sh BUNDLE REXX (root; own network namespaces only)",
+  "order U1 as one file for a node without git: rexxos_node_orders v0.1-dev5, u1/umi-check.tar.gz"
+ ],
+ "provenance": [
+  {
+   "artifact": "packages/rexxos_node_deploy_v0.1-dev49/README.md",
+   "sha256": "953a62e28160cecad7575175d426505e2bd1c1fe0157ea12adf606e6a48a979e",
+   "claim": "what is new"
+  },
+  {
+   "artifact": "packages/rexxos_node_deploy_v0.1-dev49/evidence/dev49/relay.log",
+   "sha256": "71c0abbeba027d01e825ca51ca8517c17490b336696c5c555a2f4a2507db0cae",
+   "claim": "two nodes and an MI with real packets"
+  },
+  {
+   "artifact": "packages/rexxos_umi_starter_v0.1-dev3/README.md",
+   "sha256": "67a44c8cbf98964c5a55cab9189e69a8e59cc4986280b0cf4a8531d5e85cd0a3",
+   "claim": "the starter"
+  },
+  {
+   "artifact": "packages/rexxos_umi_starter_v0.1-dev3/src/UmiStarter.cls",
+   "sha256": "3ddba1f8a3dbcb0f51f8f3ccc4f547de741d5987e72ea307b8b2fbf76d75a25b",
+   "claim": "how a run is passed on"
+  },
+  {
+   "artifact": "packages/rexxos_umi_starter_v0.1-dev3/tests/unit_relay.rex",
+   "sha256": "488bc107d08df27cb3a75b0af3f4f92744008ef392d2848c97c42f800356c99a",
+   "claim": "19 checks, three programs"
+  },
+  {
+   "artifact": "packages/rexxos_node_orders_v0.1-dev5/README.md",
+   "sha256": "bf443b36fdbc8b385db5039481b5e1201ab853f1ac20095cc316726469bc7fd1",
+   "claim": "order U1"
+  },
+  {
+   "artifact": "packages/rexxos_node_deploy_v0.1-dev49/tests/check.sh",
+   "sha256": "cf4ed650ea5206b5d8388082ed423a1cf9ef83e83fb8fed255870a80c492ac01",
+   "claim": "the dev49 checks"
+  },
+  {
+   "artifact": "packages/rexxos_node_deploy_v0.1-dev49/rexxos-node-deploy-0.1-dev49.tar.gz",
+   "sha256": "62f27cf4cd4915ace50d7bf89b05c97f84b1b9274e4c1ba81b48146234184910",
+   "claim": "the bundle"
+  }
+ ],
+ "related": [
+  "nd.umistarter",
+  "nd.services"
+ ],
+ "qualification_boundaries": {
+  "status": "dev49 20261225T211418Z-5bc541b53e8e-037e6af1",
+  "field": "not between two real nodes; KVM, a booted service MI as the caller, a real systemd, firewalld and ufw with real packets not tested; XTP as the carrier not built"
+ }
+}
