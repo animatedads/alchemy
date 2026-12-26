@@ -1,0 +1,1 @@
+int main(){ auto t=std::make_tuple(1,std::string("z"),2.5); std::apply([](auto... a){ ((std::cout<<a<<";"),...); },t); auto [a,b,c]=t; std::cout<<a<<b<<c; std::get<0>(t)=9; std::cout<<std::get<int>(t); return 0; }

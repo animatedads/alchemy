@@ -1,0 +1,2 @@
+ struct B{ virtual ~B() = default; virtual int k(){ return 1; } }; struct D: B{ int k() override { return 2; } };
+int main(){ int i = 1; double d = 2.5; auto r = true ? i : d; std::cout<<r<<sizeof(r); int a = 1, b = 2; (a < b ? a : b) = 9; std::cout<<a; const char* s = a > 5 ? "big" : "small"; std::cout<<s; std::string t = b ? std::string("y") : "n"; std::cout<<t<<(a ? b ? 1 : 2 : 3)<<(false ? 1 : true ? 2 : 3); B* p = a ? static_cast<B*>(new D) : new B; std::cout<<p->k(); delete p; return 0; }

@@ -1,0 +1,2 @@
+ 
+int main(){ auto id = [](auto v){ return v; }; auto add = [](auto a, auto b){ return a + b; }; auto sum = [](auto... xs){ return (xs + ... + 0); }; auto fwd = [](auto&& v) -> decltype(auto) { return std::forward<decltype(v)>(v); }; int n = 1; fwd(n) = 5; std::cout<<id(1)<<id("s")<<add(1, 2.5)<<add(std::string("a"), "b")<<sum(1, 2, 3)<<n<<[](int x){ return x * x; }(4)<<[]<class T>(T t){ return sizeof(T); }('c'); return 0; }

@@ -1,0 +1,2 @@
+ template<class It> void h(It b,std::iter_difference_t<It> i,std::iter_difference_t<It> n){ std::cout<<b[i]<<n; } template<std::random_access_iterator It,class C=std::less<>> void g(It b,It e,C c={}){ std::iter_difference_t<It> n=e-b; std::cout<<n<<c(b[0],b[1]); h(b,std::iter_difference_t<It>{1},n); }
+int main(){ int a[3]={3,1,2}; std::sort(std::begin(a),std::end(a)); std::cout<<a[0]<<*std::next(std::begin(a),2)<<std::size(a); g(std::begin(a),std::end(a)); return 0; }

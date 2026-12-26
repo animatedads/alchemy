@@ -1,0 +1,2 @@
+ struct P{ int x; int y = 7; }; struct Q{ P p; int k; int arr[3]; }; struct D: P{ int z; };
+int main(){ P a{1, 2}; P b = {3}; P c{}; P d = a; Q q{{1, 2}, 3, {4, 5, 6}}; Q r{1, 2, 3, 4}; std::cout<<a.x<<a.y<<b.y<<c.x<<d.y<<q.p.y<<q.k<<q.arr[2]<<r.k<<r.arr[0]<<r.arr[1]; P arr[2] = {{1, 2}, {3, 4}}; P* dyn = new P{5, 6}; std::cout<<arr[1].x<<dyn->y; delete dyn; D e{{1, 2}, 9}; std::cout<<e.x<<e.z; std::array<P, 2> ap{{{1, 2}, {3, 4}}}; std::cout<<ap[1].y; return 0; }

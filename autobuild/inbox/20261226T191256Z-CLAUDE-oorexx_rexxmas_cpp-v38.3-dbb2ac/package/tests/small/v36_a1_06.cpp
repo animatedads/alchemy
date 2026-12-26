@@ -1,0 +1,2 @@
+ void f(long double){ std::cout<<'L'; } void f(double){ std::cout<<'d'; } void f(float){ std::cout<<'f'; } void f(int){ std::cout<<'i'; }
+int main(){ f(1.5L); f(1.5); f(1.5f); f(2); std::cout<<std::is_same_v<decltype(1.0L+1),long double><<std::is_same_v<decltype(1.0L*1.0f),long double><<std::is_floating_point_v<long double>; auto x=2.5L; x++; ++x; x-=0.5; std::cout<<x<<-x<<(x>4)<<(int)x<<(long)(x*3); long double z=7; std::cout<<z/2<<std::max(1.0L,x)<<std::fmod(7.5L,2); return 0; }

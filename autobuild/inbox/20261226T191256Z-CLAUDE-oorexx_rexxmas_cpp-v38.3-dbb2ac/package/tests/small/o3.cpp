@@ -1,0 +1,1 @@
+struct P{ int x,y; }; int main(){ std::vector<P> v{{1,2},{3,4}}; for(auto [a,b]:v){ a=0; std::cout<<a+b; } for(auto& [a,b]:v) a+=b; for(const auto& [a,b]:v) std::cout<<a<<b; std::string s="abc"; const char* c=s.c_str(); std::cout<<c<<c[1]; int g[2][2]={{1,2},{3}}; std::cout<<g[1][0]<<g[1][1]; return 0; }

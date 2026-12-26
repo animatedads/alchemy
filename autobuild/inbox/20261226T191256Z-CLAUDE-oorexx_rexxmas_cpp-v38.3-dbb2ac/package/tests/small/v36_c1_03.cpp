@@ -1,0 +1,1 @@
+int main(){ struct S{ std::istringstream in; S(const std::string& s):in(s){} int g(){ int v; in>>std::ws; in>>v; return v; } char p(){ in>>std::ws; return static_cast<char>(in.peek()); } } s(" 42 x"); std::cout<<s.g()<<s.p()<<(s.in.get()=='x')<<(s.p()==static_cast<char>(EOF)); return 0; }
