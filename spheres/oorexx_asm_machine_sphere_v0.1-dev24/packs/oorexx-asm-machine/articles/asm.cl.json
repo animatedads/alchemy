@@ -1,0 +1,56 @@
+{
+ "kind": "article",
+ "id": "asm.cl",
+ "sphere": "oorexx-asm-machine",
+ "version": "0.1-dev24",
+ "title": "Control Language",
+ "section": "start",
+ "summary": "A CL program (.cl, .clp) becomes a program of the Machine Interface and runs there, back and forward too. src/IbmCl.cls is the translator; the Machine Interface is this translator's, not IBM's.",
+ "authority": "built and tested offline (architecture Tom Dyer; code Claude (Opus 5.6) up to 0.1-dev18, and Claude (Fable 5.2) from 0.1-dev19, who wrote this; 2026-12-26; Machine Interface in the four releases 0.1-dev10, 0.1-dev11, 0.1-dev12 and 0.1-dev13 by Claude (Fable 5.2))",
+ "invariants": [
+  "Several programs in one file: each after the first begins with /* CRTCLPGM: NAME */, or /* QPRCRTPG: NAME */ for Machine Interface; they can call each other",
+  "Commands: PGM DCL CHGVAR IF ELSE DO DOWHILE DOUNTIL DOFOR SELECT WHEN OTHERWISE LEAVE ITERATE GOTO CALL RETURN MONMSG SNDPGMMSG SUBR CALLSUBR RTNSUBR CRTPF DLTF CHKOBJ and their ends; any other is refused by its name",
+  "A number in characters is right-aligned with leading zeros and its sign leftmost; characters that are no number send CPF0818",
+  "CALL passes variables themselves, numbers as decimal 15 5, characters in at least 32 bytes",
+  "SNDPGMMSG with MSGTYPE(*ESCAPE) and no TOPGMQ goes to the caller and ends the program: its own MONMSG never sees it. TOPGMQ(*SAME) reaches it",
+  "CRTPF, DLTF and CHKOBJ go as text to QCMDEXC; a file is library, name and record length, without records; libraries QTEMP and QGPL",
+  "The second positional parameter of MONMSG is CMPDTA: write EXEC(...)",
+  "MONMSG stands behind CHGVAR, CALL, CALLSUBR, SNDPGMMSG, CRTPF, DLTF or CHKOBJ, or behind the declarations for the whole program",
+  "CPF9999 is the function check, and CPF0000 includes it; MCH1211 is division by 0",
+  "SNDPGMMSG with MSGTYPE(*ESCAPE) ends the program and goes to its caller as an exception",
+  "Messages go to the output; the text is known for CPF9897 and CPF9898 only",
+  "Not modelled: files, data areas, system values, commands of the system",
+  "RPG is not there yet"
+ ],
+ "procedure": [
+  "rexx asm.rex run examples/orders.clp",
+  "rexx asm.rex mi examples/orders.clp",
+  "rexx asm.rex trace examples/orders.clp"
+ ],
+ "provenance": [
+  {
+   "artifact": "packages/oorexx_asm_machine_v0.1-dev24/src/IbmCl.cls",
+   "sha256": "4903557678bacd19105b33200e4e6c3afa3109bac38abbe8af2d78d23f5a7bb8",
+   "claim": "the translator"
+  },
+  {
+   "artifact": "packages/oorexx_asm_machine_v0.1-dev24/src/IbmLanguages.cls",
+   "sha256": "12e030fdc444073438fde5fcb5a39724550836fd8dc9661e0a73d2c97b48c64f",
+   "claim": "a file with programs in several languages"
+  },
+  {
+   "artifact": "packages/oorexx_asm_machine_v0.1-dev24/examples/orders.clp",
+   "sha256": "ef13aec047d8668ec1f567373e810e434abf0bd87b4863d337e7ecc5aa2c5e8b",
+   "claim": "two programs in CL and one in Machine Interface"
+  },
+  {
+   "artifact": "packages/oorexx_asm_machine_v0.1-dev24/tests/test_cl.rex",
+   "sha256": "5d6086628e7388fdbd42e6de22147fc46240f02aa311b5e17bad33cc525b5394",
+   "claim": "184 checks"
+  }
+ ],
+ "qualification_boundaries": {
+  "status": "2077 suite checks pass; 0 unexplained differences from hardware, QEMU, SingleStepTests, uCsim or simavr; 63 of 63 compiled C runs agree",
+  "field": "ooRexx 5.3.0 from the GitHub mirror; dev1 to dev23 also in Autobuild; not run on r13196"
+ }
+}

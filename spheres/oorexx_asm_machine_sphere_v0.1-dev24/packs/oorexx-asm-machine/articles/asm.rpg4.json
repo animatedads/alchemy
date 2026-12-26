@@ -1,0 +1,51 @@
+{
+ "kind": "article",
+ "id": "asm.rpg4",
+ "sphere": "oorexx-asm-machine",
+ "version": "0.1-dev24",
+ "title": "RPG IV",
+ "section": "start",
+ "summary": "A file .rpgle, or a program after /* CRTBNDRPG: NAME */, is RPG IV in fixed form. The same translator as for RPG III makes it Machine Interface (src/IbmRpg.cls, class RpgIvTranslator); it has the definitions, the calculations, the expressions and, since 0.1-dev22, the files, the cycle and the output that RPG III has here.",
+ "authority": "built and tested offline (architecture Tom Dyer; code Claude (Opus 5.6) up to 0.1-dev18, and Claude (Fable 5.2) from 0.1-dev19, who wrote this; 2026-12-26; Machine Interface in the four releases 0.1-dev10, 0.1-dev11, 0.1-dev12 and 0.1-dev13 by Claude (Fable 5.2))",
+ "invariants": [
+  "Definitions D: S, C, DS with subfields; types A N P S B; keywords INZ DIM LIKE CTDATA PERRCD ASCEND DESCEND CONST OCCURS OVERLAY; names up to 14 characters",
+  "Calculations C in the columns of ILE RPG; the operations of RPG III under their new names; extenders (H) and (P); ARR(I) for an element",
+  "EVAL IF DOW DOU WHEN with expressions: + - * /, comparisons, AND OR NOT with the right side left out when the left one settles it, + for characters",
+  "Built-in functions: %TRIM %TRIML %TRIMR %SUBST %ABS %LEN %SIZE %ELEM %SCAN %EDITC",
+  "The precision of a result between two operations is IBM's table, with 30 digits at most where IBM has 63: the Machine Interface here has packed numbers of 31 digits",
+  "A number too large for the field of an EVAL is the error RPG0103; a part of characters outside of them is RPG0100",
+  "Files F, their records I and output O in the columns of ILE RPG; keywords OFLIND, USROPN, KEYLOC; example examples/stock.clp",
+  "Refused by name: RENAME PREFIX INFDS, %EOF, %FOUND, /FREE, procedures, integers, floating point, dates, VARYING, %CHAR, %DEC, (E)"
+ ],
+ "procedure": [
+  "rexx asm.rex run examples/quote.rpgle",
+  "rexx asm.rex mi examples/quote.rpgle",
+  "rexx tests/witness/rpg4_numbers.rex 400 9 | python3 tests/witness/rpg4_numbers.py compares 4000 random expressions with a second reading of IBM's table"
+ ],
+ "provenance": [
+  {
+   "artifact": "packages/oorexx_asm_machine_v0.1-dev24/src/IbmRpg.cls",
+   "sha256": "7905a2df1be2d8695dc7f2b4554dc5872b753a57776e083c88a3eb6e80158951",
+   "claim": "the translator; RPG IV from the method specs4 on"
+  },
+  {
+   "artifact": "packages/oorexx_asm_machine_v0.1-dev24/examples/quote.rpgle",
+   "sha256": "785d5bf166d7a285deca2c10719fdd7eb5d8d8516a9ab49d5325d58da21a2b45",
+   "claim": "an example"
+  },
+  {
+   "artifact": "packages/oorexx_asm_machine_v0.1-dev24/tests/test_rpg4.rex",
+   "sha256": "12aecc6d2686f6bde9ef834f174eca52a55a9cc259c9fefd27f3ab0e6824030c",
+   "claim": "100 checks"
+  },
+  {
+   "artifact": "packages/oorexx_asm_machine_v0.1-dev24/tests/witness/rpg4_numbers.py",
+   "sha256": "178578210b9076e294908b558096b554bf48f9004d801f2860fdf109bdc985ca",
+   "claim": "IBM's table once more, in Python"
+  }
+ ],
+ "qualification_boundaries": {
+  "status": "2077 suite checks pass; 0 unexplained differences from hardware, QEMU, SingleStepTests, uCsim or simavr; 63 of 63 compiled C runs agree",
+  "field": "ooRexx 5.3.0 from the GitHub mirror; dev1 to dev23 also in Autobuild; not run on r13196"
+ }
+}
