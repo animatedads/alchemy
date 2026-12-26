@@ -1,0 +1,54 @@
+{
+ "kind": "article",
+ "id": "nd.g11",
+ "sphere": "rexxos-node-deploy",
+ "version": "0.1-dev45",
+ "section": "model",
+ "title": "Grid kit G11 and Cornerman dev36 with live second opinions (dev45)",
+ "summary": "Kit G11: vhost=off on both network lines of the MI runner (CVE-2026-137688, brought by Muse). ED209M release ed209m-g11-1: Cornerman dev36, layers cornerman-native libffi cornerman-dev36, and the node's own lines mail=OUTBOX outside=LIVE outsideca= outsidebridge= in grid_service_conf. The service has a second program, outsidecheck: one TLS connection to each provider at each start, no request, no key. ED209F release ed209f-g11-1: a lone MU with one MI without KVM, grid_wait=900. Booted twice with a power cut on 9p and on virtiofs: three stand-in providers reached from inside the MI, one with a wrong certificate refused.",
+ "authority": "architecture Tom Dyer; coding and writing Claude (Opus 5.6), grid chat, lane rexxos-node-deploy",
+ "invariants": [
+  "Release ed209m-g11-1 goes on the node only after Tom's sign-in test",
+  "A provider that cannot be reached does not stop Cornerman",
+  "QEMU runs as root on the nodes: the MI units name no user. An unprivileged user is still to do"
+ ],
+ "procedure": [
+  "tests/qualify/it_boot_service.sh with TESTMAIL=1 OUTSIDE=1"
+ ],
+ "provenance": [
+  {
+   "artifact": "packages/rexxos_node_deploy_v0.1-dev45/README.md",
+   "sha256": "47d42a06225f4e6131c3c4872682d5eac5269695e74002ba7d550840ad5c3626",
+   "claim": "what is new"
+  },
+  {
+   "artifact": "packages/rexxos_node_deploy_v0.1-dev45/evidence/g11-dev45/boot-service-dev36-9p.log",
+   "sha256": "ee2ac660dfe78c68685b5db29e0adf5047e4452ce8481c62ba1802f68cb72b5d",
+   "claim": "42 PASS on 9p"
+  },
+  {
+   "artifact": "packages/rexxos_node_deploy_v0.1-dev45/evidence/g11-dev45/boot-service-dev36-virtiofs.log",
+   "sha256": "8fd0922f3affe1f776598372b8e5f245265fdb50a42b73ac331b6c842f92d4db",
+   "claim": "42 PASS on virtiofs"
+  },
+  {
+   "artifact": "packages/rexxos_node_deploy_v0.1-dev45/tests/check.sh",
+   "sha256": "df60df5dfc18458e76762f01355a986b46917aacb08fa700c6df70ae2c71f768",
+   "claim": "the dev45 checks"
+  },
+  {
+   "artifact": "packages/rexxos_node_deploy_v0.1-dev45/rexxos-node-deploy-0.1-dev45.tar.gz",
+   "sha256": "ede448c8b3842811b4a77c9d28a182934d5ae5f23667b3e23abcd26422df1c78",
+   "claim": "the bundle"
+  }
+ ],
+ "related": [
+  "nd.g10",
+  "nd.cornerman",
+  "nd.runorders"
+ ],
+ "qualification_boundaries": {
+  "status": "dev45 20261224T130348Z-d12e4911c117-bab34ab6; orders 20261224T131052Z-1246da11a2ac-48ae0002",
+  "field": "booted here under QEMU TCG with scratch keys; not on a node at the time of writing"
+ }
+}

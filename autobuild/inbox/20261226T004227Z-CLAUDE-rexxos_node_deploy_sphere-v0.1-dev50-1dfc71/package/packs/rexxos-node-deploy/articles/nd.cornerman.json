@@ -1,0 +1,42 @@
+{
+ "kind": "article",
+ "id": "nd.cornerman",
+ "sphere": "rexxos-node-deploy",
+ "version": "0.1-dev35",
+ "title": "Cornerman in an MI on newyork1 (ED209M): what runs, what is test-only, what is open",
+ "section": "use",
+ "summary": "State on 22 Dec 2026, about 20:00 UTC. Release ed209m-g8-1 (rexxos_node_deploy dev34). MN3-ED209M is the service MI: KVM, 512 MB, two shares over virtiofs, service NIC 10.209.3.2 on svc0003, SELinux enforcing. It runs Cornerman dev26 (layer cornerman-dev26 over cornerman-native). Role MAIN, epoch 1 (the role file is written by the operator on the MU through the state share). Public: cornerman.rasenfalcon.com TCP 443, a Let's Encrypt certificate got by HTTP challenge on 22 Dec 2026 (expires 22 March 2027). GET /health answers 200 with role MAIN; POST /mcp answers 401 with WWW-Authenticate; both .well-known OAuth documents answer 200; POST /register answers 201. GET /mcp answers 405 by design (POST only). TEST-ONLY, to be replaced before any real user: the four keys vault, oauth, attribution and access are test keys made on the node with Tom's yes (data sealed under the test vault key cannot be read under a new one, so the state root is emptied when real keys go in); the TLS key was made on the MU host; there is no mail= line, so nobody can sign in and MCP stops at 401. OPEN: (1) dev35 moves the MI to Cornerman dev27 with its selftest first (order G9_A). (2) Certificate renewal: the certbot renewal file asks for the standalone HTTP challenge but port 80 is closed, and a renewed certificate is not copied to the secrets folder by anything; renew by hand before about 20 February 2027 or build the procedure. (3) The node firewall input chain has hand-added accepts for TCP 8080 and 443 that are not in the deployer firewall file; a reload of that file would drop them. (4) Logs are not rotated. (5) Sign-in needs mail: the Cornerman chat is building mail=SUBMIT and a test mailer mail=OUTBOX as dev28; the mail server MI on london1 is not built. Rule from Tom (9 Dec 2026): everything Cornerman runs is in RexxOS MIs, no shell. Thin MU: Cornerman is not installed on a host.",
+ "authority": "architecture Tom Dyer (22 Dec 2026: \"Want to be able to get cornerman running in a mi on newyork1 to start. This is urgent now.\"); coding and writing Claude (Fable 5.2), grid chat, lane rexxos-node-deploy; Cornerman by the Cornerman chat (Claude (Fable 5.2), lane sleeper-hold); node work run by CODEX-PC (GPT-6)",
+ "invariants": [
+  "The secrets folder on the MU is Tom's: nothing in the deployer makes, copies or prints a key",
+  "A test key is replaced, and the state root emptied, before a real user",
+  "The public forward is changed only with Tom's yes"
+ ],
+ "procedure": [
+  "From outside: curl -s https://cornerman.rasenfalcon.com/health",
+  "On the MU: sh order_run.sh orders/G9_A.order (dev35; read-only checks)",
+  "Stop on purpose: create listener.stop in the state root on the MU share; start again by restarting rexxos-mi@MN3-ED209M"
+ ],
+ "provenance": [
+  {
+   "artifact": "packages/rexxos_node_deploy_v0.1-dev35/README.md",
+   "sha256": "2fa234e46db0ce194d50a00e09997cfdb3f760bbc838b013edf6a6c1855f4675",
+   "claim": "what is deployed, the limits that stay"
+  },
+  {
+   "artifact": "packages/rexxos_node_deploy_v0.1-dev35/evidence/g9/rollback-dev26-on-dev27-state.txt",
+   "sha256": "9ee700ce67062676a6189dc805d9732d789c4d433d1808d2ad34c348a3dc9628",
+   "claim": "dev26 opens and serves the state after dev27 used it"
+  }
+ ],
+ "related": [
+  "nd.servicemi",
+  "nd.g9",
+  "nd.forward",
+  "nd.orders"
+ ],
+ "qualification_boundaries": {
+  "status": "dev35 Autobuild PASS 20261222T200447Z-f8c331876d7d-4d151268",
+  "field": "dev34: deployed on ED209M (newyork1) on 22 Dec 2026 by order G8_A (ORDER PASS WITH NOTES 2), then orders K8.a, K8.b, F8.a: Cornerman dev26 answers on public TCP 443 in TEST form. dev35: tested in the grid chat workspace under QEMU TCG (no KVM there); not yet on a node when this sphere was written."
+ }
+}
