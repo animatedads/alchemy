@@ -1,0 +1,95 @@
+{
+  "artifact_path": "autobuild/artifacts/oorexx_rexxmas_c_interpreter/0.20/0fa9d4c730201ecbc6071399762a874e28c705d74f0c23753bae8da6e5fad1a4.zip",
+  "package": {
+    "kind": "oorexx",
+    "name": "oorexx_rexxmas_c_interpreter",
+    "version": "0.20"
+  },
+  "published_tree": "packages/oorexx_rexxmas_c_interpreter_v0.20",
+  "run": {
+    "elapsed_ms": 29247.0,
+    "ended_at": "2026-12-26T16:11:03.996Z",
+    "started_at": "2026-12-26T16:10:34.749Z"
+  },
+  "run_id": "20261226T161034Z-0fa9d4c73020",
+  "runner": {
+    "started_at": "2026-12-23T14:18:20.556Z",
+    "started_ns": 1798035500556460990
+  },
+  "schema": "alchemy.autobuild.result/0.5",
+  "source": {
+    "arrival_ns": 1798300703518296854,
+    "ctime_ns": 1798300703518296854,
+    "filename": "rexxmas-c-interpreter-v0.20.zip",
+    "kind": "zip",
+    "mtime_ns": 1798300703507908349,
+    "sha256": "0fa9d4c730201ecbc6071399762a874e28c705d74f0c23753bae8da6e5fad1a4",
+    "size": 318558
+  },
+  "status": "PASS",
+  "tests": [
+    {
+      "argv": [
+        "sh",
+        "run_tests.sh"
+      ],
+      "elapsed_ms": 27406.002,
+      "ended_at": "2026-12-26T16:11:02.210Z",
+      "environment": {
+        "ALCHEMY_PACKAGE_ROOT": "/home/hc3/alchemy-autobuild/staging/run-030tgzxx",
+        "ALCHEMY_REPO_ROOT": "/home/hc3/alchemy-autobuild/repo",
+        "PATH": "/opt/oorexx-5.3.0-beta-17d0d8c/bin:/usr/local/sbin:/usr/local/bin:/usr/sbin:/usr/bin",
+        "REXX_PATH": "/home/hc3/alchemy-autobuild/staging/run-030tgzxx:/home/hc3/alchemy-autobuild/staging/run-030tgzxx/src"
+      },
+      "name": "C source-only regression and replay",
+      "returncode": 0,
+      "started_at": "2026-12-26T16:10:34.804Z",
+      "status": "PASS",
+      "stderr_path": "autobuild/results/20261226T161034Z-0fa9d4c73020/logs/01-C_source-only_regression_and_replay.stderr.txt",
+      "stdout_path": "autobuild/results/20261226T161034Z-0fa9d4c73020/logs/01-C_source-only_regression_and_replay.stdout.txt",
+      "timed_out": false
+    },
+    {
+      "argv": [
+        "python3",
+        "scan_generated_test.py"
+      ],
+      "elapsed_ms": 545.923,
+      "ended_at": "2026-12-26T16:11:02.757Z",
+      "environment": {
+        "ALCHEMY_PACKAGE_ROOT": "/home/hc3/alchemy-autobuild/staging/run-030tgzxx",
+        "ALCHEMY_REPO_ROOT": "/home/hc3/alchemy-autobuild/repo",
+        "PATH": "/opt/oorexx-5.3.0-beta-17d0d8c/bin:/usr/local/sbin:/usr/local/bin:/usr/sbin:/usr/bin",
+        "REXX_PATH": "/home/hc3/alchemy-autobuild/staging/run-030tgzxx:/home/hc3/alchemy-autobuild/staging/run-030tgzxx/src"
+      },
+      "name": "Generated scan boundary and arithmetic witnesses",
+      "returncode": 0,
+      "started_at": "2026-12-26T16:11:02.211Z",
+      "status": "PASS",
+      "stderr_path": "autobuild/results/20261226T161034Z-0fa9d4c73020/logs/02-Generated_scan_boundary_and_arithmetic_witnesses.stderr.txt",
+      "stdout_path": "autobuild/results/20261226T161034Z-0fa9d4c73020/logs/02-Generated_scan_boundary_and_arithmetic_witnesses.stdout.txt",
+      "timed_out": false
+    },
+    {
+      "argv": [
+        "python3",
+        "aix32_generated_test.py"
+      ],
+      "elapsed_ms": 1126.381,
+      "ended_at": "2026-12-26T16:11:03.883Z",
+      "environment": {
+        "ALCHEMY_PACKAGE_ROOT": "/home/hc3/alchemy-autobuild/staging/run-030tgzxx",
+        "ALCHEMY_REPO_ROOT": "/home/hc3/alchemy-autobuild/repo",
+        "PATH": "/opt/oorexx-5.3.0-beta-17d0d8c/bin:/usr/local/sbin:/usr/local/bin:/usr/sbin:/usr/bin",
+        "REXX_PATH": "/home/hc3/alchemy-autobuild/staging/run-030tgzxx:/home/hc3/alchemy-autobuild/staging/run-030tgzxx/src"
+      },
+      "name": "Generated AIX32/64 integer arithmetic witnesses",
+      "returncode": 0,
+      "started_at": "2026-12-26T16:11:02.757Z",
+      "status": "PASS",
+      "stderr_path": "autobuild/results/20261226T161034Z-0fa9d4c73020/logs/03-Generated_AIX32_64_integer_arithmetic_witnesses.stderr.txt",
+      "stdout_path": "autobuild/results/20261226T161034Z-0fa9d4c73020/logs/03-Generated_AIX32_64_integer_arithmetic_witnesses.stdout.txt",
+      "timed_out": false
+    }
+  ]
+}
