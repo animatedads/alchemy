@@ -1,0 +1,38 @@
+{
+  "schema": "alchemy.autobuild.integration/0.3",
+  "package": {
+    "name": "oorexx_rexxmas_c_interpreter",
+    "version": "0.18",
+    "kind": "oorexx"
+  },
+  "working_directory": ".",
+  "environment": {
+    "set": {
+      "REXX_PATH": "${PACKAGE_ROOT}:${PACKAGE_ROOT}/src"
+    }
+  },
+  "tests": [
+    {
+      "name": "source-only C, compact evidence, stateless guarded replay, argument memory, checked standard-library input/conversion virtual file history fault coordinates, Boolean and integer headers, selectable C dialects and optional ILE macro flavour and AIX Power64 integer big-endian flavour, target plain char semantics and checked formatted input",
+      "argv": [
+        "sh",
+        "run_tests.sh"
+      ],
+      "timeout_seconds": 360
+    },
+    {
+      "name": "Generated scan boundary and arithmetic witnesses",
+      "argv": [
+        "python3",
+        "scan_generated_test.py"
+      ],
+      "timeout_seconds": 120
+    }
+  ],
+  "publish": {
+    "tree": {
+      "source": ".",
+      "path": "packages/oorexx_rexxmas_c_interpreter_v0.18"
+    }
+  }
+}
