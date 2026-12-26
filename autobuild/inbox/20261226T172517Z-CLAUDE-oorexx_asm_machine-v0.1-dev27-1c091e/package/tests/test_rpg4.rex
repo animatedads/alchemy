@@ -1,0 +1,185 @@
+/* test_rpg4.rex - RPG IV made into programs of the Machine Interface (dev21, dev22).
+ * Architecture: Tom Dyer.  Code: Claude (Fable 5.2).
+ * d(...) is a definition, c(...) a calculation with factors, x(...) one with an expression, each laid out in the columns of ILE RPG. */
+.local~passed=0; .local~failed=0; nl="0A"x; lr=x("EVAL","*INLR = *ON")
+/* arithmetic in expressions; the precision of what lies between follows IBM's table, with 30 digits at most */
+n=d("A","S",,5,"P",2,"INZ(12.34)")d("B","S",,3,"P",0,"INZ(7)")d("R","S",,9,"P",4)d("W","S",,5,"P",0)
+do l over .array~of("A + B * 2|26.3400","(A + B) * 2|38.6800","A - B - 1|4.3400","-A + B|-5.3400","A / B|1.7628","B / 3 * 3|6.9999","1 / 3|0.3333","(1 / 3) * 3|0.9999","A * A * A|1879.0809","B * (A - 12)|2.3800","%ABS(B - A * 2)|17.6800","A / (B - 7)|MCH1211","10 - 2 - 3|5.0000","2 * 3 + 4 * 5|26.0000","- (A)|-12.3400","B / 4|1.7500","100000 * 100000|RPG0103")
+  parse var l e "|" want; call is e,run(n||x("EVAL","R =" e)lr,"R"),want
+end
+call is "EVAL cuts off, EVAL(H) rounds",run(n||x("EVAL","W = A / B * 10")x("EVAL(H)","R = A / B * 10")x("EVAL(H)","W = R")lr,"W R")run(n||x("EVAL","W = A / B * 10")lr,"W"),"18 17.6286"||"17"
+call is "a number that does not fit is an error: RPG0103",run(n||x("EVAL","W = A * 10000")lr,"W"),"RPG0103"
+call is "a literal that cannot fit",run(n||x("EVAL","W = 123456")lr,"W"),"refused DOES_NOT_FIT"
+call is "an expression over two lines",run(n||x("EVAL","R = A +")x("","      B")lr,"R"),"19.3400"
+/* characters */
+s=d("NAME","S",,10,"A",,"INZ('  Ada  ')")d("T","S",,20,"A")d("K","S",,3,"P",0,"INZ(2)")d("BLANK","S",,4,"A")
+do l over .array~of("NAME + '!'|  Ada     !","%TRIM(NAME) + '!'|Ada!","%TRIML(NAME) + '!'|Ada     !","%TRIMR(NAME) + '!'|  Ada!","%TRIM(BLANK) + '!'|!","'[' + %TRIM(NAME) + '] ' + %TRIM(NAME)|[Ada] Ada","%SUBST(NAME:3:3)|Ada","%SUBST(NAME:K + 1)|Ada","%SUBST(%TRIM(NAME):K:2)|da","%SUBST(NAME:K:10)|RPG0100","%SUBST(NAME:9:5)|refused OUTSIDE_ARRAY","%EDITC(K * 1000.5:'1') + '.'|    2,001.0.","'it''s'|it's","*BLANKS|","%TRIM(NAME) + %TRIM(NAME) + %TRIM(NAME)|AdaAdaAda")
+  parse var l e "|" want; if want~left(7)\=="refused" & want~left(3)\=="RPG" then want="'"want~left(20)"'"; call is e,run(s||x("EVAL","T =" e)lr,"T"),want
+end
+do l over .array~of("%LEN(NAME)|10","%LEN(%TRIM(NAME))|3","%LEN(K)|3","%SIZE(K)|2","%SIZE(NAME)|10","%SCAN('da':NAME)|4","%SCAN('x':NAME)|0","%LEN(%TRIM(NAME) + 'xy') * 2|10","%ELEM(NAME)|refused BAD_OPERAND","%LEN(%CHAR(K))|1","%DEC(K:5:0)|refused NOT_MODELLED","K ** 2|refused NOT_MODELLED")
+  parse var l e "|" want; call is e,run(s||d("N","S",,5,"P",0)x("EVAL","N =" e)lr,"N"),want
+end
+/* conditions */
+q=d("A","S",,3,"P",0,"INZ(5)")d("B","S",,3,"P",0,"INZ(0)")d("C","S",,3,"A",,"INZ('X')")d("R","S",,1,"A",,"INZ('-')")
+do l over .array~of("A = 5|1","A <> 5|0","A > 4 AND A < 6|1","A > 5 OR B = 0|1","NOT (A = 5)|0","NOT A = 4 AND B = 0|1","C = 'X'|1","C = 'X  '|1","C < 'Y'|1","C = *BLANKS|0","B = *ZEROS|1","*IN01|0","NOT *IN01|1","A >= 5 AND (B > 0 OR C <> 'Q')|1","B <> 0 AND A / B > 1|0","B = 0 OR A / B > 1|1","A / B > 1|MCH1211","A + 1 = 2 * 3|1","C + 'Y' = 'X  Y'|1","A|refused BAD_OPERAND","A = C|refused BAD_OPERAND")
+  parse var l e "|" want; if want~length=1 then want="'"want"'"; call is "IF" e,run(q||x("EVAL","R = '0'")x("IF",e)x("EVAL","R = '1'")x("ENDIF")lr,"R"),want
+end
+call is "an indicator takes a condition; an element of *IN",run(q||x("EVAL","*IN21 = A > B")x("EVAL","*IN(A * 4 + 2) = NOT *IN21")x("EVAL","*IN23 = *IN21 AND NOT *IN22")c(,"MOVEA","*IN(21)","T",3)lr,"T"),"'101'"
+call is "DOW, DOU, IF and ELSE",run(q||d("S","S",,5,"P",0)x("DOW","B < A")x("EVAL","B = B + 1")x("IF","B = 2 OR B = 4")x("EVAL","S = S + 100")x("ELSE")x("EVAL","S = S + 1")x("ENDIF")x("ENDDO")x("DOU","B > 0")x("EVAL","S = S + 1000")x("ENDDO")lr,"S B"),"1203 5"
+do v=1 to 4; call is "SELECT" v,run(d("V","S",,1,"P",0,"INZ("v")")d("R","S",,5,"A")c(,"SELECT")x("WHEN","V = 1")x("EVAL","R = 'one'")x("WHEN","V = 2 OR V = 3")x("EVAL","R = 'few'")c(,"OTHER")x("EVAL","R = 'many'")c(,"ENDSL")lr,"R"),"'"word("one few few many",v)~left(5)"'"; end
+/* definitions */
+call is "INZ, a constant, LIKE with more digits, a name of 14 characters",run(d("RATE","C",,,,,"CONST(1.5)")d("GREETING","C",,,,,"'hello'")d("N","S",,3,"P",0,"INZ(-7)")d("BIG","S",,"+2",,,"LIKE(N)")d("A_LONGER_NAME1","S",,8,"A",,"INZ")d("Z","S",,3,"S",0,"INZ(5)")d("F","S",,,"N")x("EVAL","BIG = N * 1000 * RATE")x("EVAL","A_LONGER_NAME1 = GREETING")x("EVAL","F = Z > N")lr,"BIG A_LONGER_NAME1 Z F"),"-10500 'hello   ' 5 '1'"
+call is "an array with its values behind the program",run(d("DAYS","S",,3,"A",,"DIM(7) CTDATA PERRCD(4)")d("I","S",,3,"P",0)d("T","S",,9,"A")x("EVAL","T = DAYS(1) + DAYS(I + 5) + DAYS(%ELEM(DAYS))")lr||"**"nl"MONTUEWEDTHU"nl"FRISATSUN"nl,"T"),"'MONFRISUN'"
+ds=d("ORDER","DS")d("ID",,1,5,,0)d("WHEN",,6,11,,0)d("YEAR",,,2,,0,"OVERLAY(WHEN:5)")d("NOTE",,,6,"A",,"INZ('none')")d("QTY",,,5,"P",0,"INZ(3)")d("ALL",,1,20,"A")
+call is "a data structure: places, lengths, OVERLAY and INZ",run(ds||x("EVAL","ID = 123")x("EVAL","WHEN = 123186")x("EVAL","QTY = QTY * YEAR")d("T","S",,17,"A")x("EVAL","T = %SUBST(ALL:1:17)")lr,"T QTY YEAR"),"'00123123186none  ' 258 86"
+call is "occurrences",run(d("ROW","DS",,,,,"OCCURS(3)")d("QTY",,,3,,0)d("I","S",,3,"P",0)d("S","S",,5,"P",0)c(,"DO",3,"I")c("I","OCCUR","ROW")x("EVAL","QTY = I * 11")c(,"ENDDO")c(2,"OCCUR","ROW")x("EVAL","S = QTY")lr,"S"),"22"
+call is "the calculations with factors, under their new names",run(d("A","S",,5,"P",0)c(,"Z-ADD",40,"A")c("A","ADD",2,"B",5,0)c("*LIKE","DEFINE","A","C")c("B","MULT(H)",1.26,"C")c(,"SETON",,,,,"2122")c(,"SETOFF",,,,,"21")c("A","IFGT",10)c(,"MOVEL(P)","'ok'","T",4)c(,"ENDIF")c(,"MOVEA","*IN(21)","F",2)c(,"RETURN")c(,"Z-ADD",0,"A"),"A B C T F"),"40 42 53 'ok  ' '01'"
+call is "a conditioning indicator and a level",run(d("A","S",,5,"P",0)c(,"SETON",,,,,"21")x("EVAL","A = 1","N21")x("EVAL","A = A + 10"," 21")x("EVAL","*INLR = *ON")x("EVAL","A = A + 100",,"LR"),"A"),"110"
+/* programs in several languages */
+caller="PGM"nl"DCL &N *DEC (5 0) VALUE(20)"nl"DCL &T *CHAR 13"nl"CALL FOUR (&N &T)"nl"ENDPGM"nl"/* CRTBNDRPG: FOUR */"nl
+m=.AsmMachines~build("ibm-cl",caller||c("*ENTRY","PLIST")c(,"PARM",,"N",5,0)c(,"PARM",,"T",13)d("W","S",,5,"P",0)c(,"CALL","'THREE'")c(,"PARM",,"N")c(,"PARM",,"W")x("EVAL","T = %EDITC(W:'Z') + ' / ' + %EDITC(N:'Z')")lr||"/* CRTRPGPGM: THREE */"nl"     C           *ENTRY    PLIST"nl"     C                     PARM           A       50"nl"     C                     PARM           B       50"nl"     C           A         MULT 3         B"nl"     C                     SETON                     LR"nl); m~run(5000)
+call is "CL calls RPG IV, which calls RPG III",m~status value(m,"&T"),"RETURNED '   60 /    20'"
+m=.AsmMachines~build("ibm-rpgle",textOf("../examples/quote.rpgle")); m~run(5000); o=m~environment~output~changestr(nl,"|")
+call is "quote.rpgle",m~status o,"RETURNED DSPLY      23988|DSPLY       3427|DSPLY  widget:        34.27 !|DSPLY  ABidg|DSPLY  AB|DSPLY    64|DSPLY  sixty-four|"
+t=""; do k=1 to 40; y=.AsmView~new(m)~statementLine(m~tapeAt(k)); if y~pos("EVAL(H)")>0 then t=y; end; call is "the trace has the calculation",t,"--- 18 C EVAL(H) TOTAL = TOTAL / 7"
+start=m~steps; do while m~back; end; call is "back over" start "steps",m~steps m~environment~output~length,"0 0"
+/* files in RPG IV (dev22): the same files, cycle and output as RPG III has, in the columns of ILE RPG */
+m=.AsmMachines~build("ibm-cl",textOf("../examples/stock.clp")); m~run(9000)
+call is "stock.clp",m~status m~environment~output~changestr(nl,"|"),"RETURNED          STOCK VALUE ON  6/21/88       1||EDI BOLT      1200         420.00|EDI WASHER    9000         180.00||   WAREHOUSE               600.00|GLA GASKET      25         124.75|GLA WIDGET      40         500.00||   WAREHOUSE               624.75|         ALL             1,224.75|"
+k=m~steps; do while m~back; end; call is "back over" k "steps, the file is empty again",m~cpu~at("DB0") m~environment~output~length,"The NIL object 0"
+src=textOf("../examples/stock.clp"); head=src~left(src~pos("/* CRTBNDRPG: LISTING */")-1)~changestr("CALL LISTING","CALL WORK")"/* CRTBNDRPG: WORK */"nl
+fu="     FSTOCK     UF A E           K DISK"nl
+call is "CHAIN, UPDATE, DELETE, WRITE and READE with a key list",jobs(head||fu||d("K1","S",,3,"A",,"INZ('GLA')")d("N","S",,3,"P",0)c("KEY","KLIST")c(,"KFLD",,"K1")c(,"KFLD",,"K2",8)x("EVAL","K2 = 'WIDGET'")c("KEY","CHAIN","STOCKR",,,,"90")x("EVAL","ONHAND = ONHAND + 2")c(,"UPDATE","STOCKR")c("'EDI'","DELETE","STOCKR",,,,"91")x("EVAL","ITEM = 'NUT'")c(,"WRITE","STOCKR")c("K1","SETLL","STOCKR")c("K1","READE","STOCKR",,,,"    92")x("DOW","NOT *IN92")x("EVAL","N = N + ONHAND")c("ITEM","DSPLY")c("K1","READE","STOCKR",,,,"    92")c(,"ENDDO")c("N","DSPLY")lr),"GASKET NUT WIDGET 109"
+call is "a file that the program describes, with record types and a field indicator",jobs(head||"     FSTOCK     IP   F   18        DISK"nl||r4("STOCK","01",1,"C","G")i4(4,11,,"THING")r4("STOCK","02")i4(12,14,0,"COUNT","P","21")c("THING","DSPLY",,,,,," 01")c("COUNT","DSPLY",,,,,," 02")),"WIDGET 1200 GASKET 9000"
+call is "EXCEPT with a name, a constant of 26 characters, an edit code",jobs("PGM"nl"CALL WORK"nl"ENDPGM"nl"/* CRTBNDRPG: WORK */"nl"     FQSYSPRT   O    F   80        PRINTER"nl||d("AMOUNT","S",,7,"P",2,"INZ(-1234.5)")c(,"EXCEPT","LINE1")lr||"     OQSYSPRT   E            LINE1          1"nl"     O                                           28 'twenty-six characters long'"nl"     O                       AMOUNT        J     40"nl),"  twenty-six characters long   1,234.50-|"
+call ok "a file specification with a keyword that is not here",paper("     FSTOCK     IF   E           K DISK    RENAME(A:B)"nl||lr)~pos("the keyword RENAME of a file")>0
+/* refused by name */
+do l over .array~of("     FSALES     IF   E           K DISK|is described externally","      /COPY QRPGLESRC,M|the compiler directive /COPY",d("P","S",,8,"*")"|the type * of P",d("N","S",,10,"U",0)"|the type U of N",d("F","PR")"|the definition PR of F",d("N","S",,5,"P",0,"VARYING")"|VARYING for N, which is not characters",d("N","S",,5,"A","","TEMPLATE")"|the keyword TEMPLATE",x("EVAL(E)","N = 1")"|the operation extender E",x("EVAL","N = %DEC(1:5:0)")"|is not defined","     H DATEDIT(*YMD)|the keyword DATEDIT")
+  p=l~lastPos("|"); t=paper(l~left(p-1)~strip("T",nl)nl||lr); call ok "refused:" l~substr(p+1) "-" t,t~pos(l~substr(p+1))>0
+end
+signal on syntax name three; t="accepted"; m=.AsmMachines~build("ibm-rpg","     C                     IF   A"nl"     C                     SETON                     LR"nl)
+three: if t=="accepted" then t=faultFrom(condition("O"))~message; call ok "IF is refused in RPG III:" t,t~pos("which is RPG IV")>0
+/* dev25: integers, FOR, ELSEIF, compound assignment, %CHAR, figurative first values */
+st=.stream~new("examples/count.rpgle"); st~open("read"); text=st~charin(1,st~chars); st~close
+m=.AsmMachines~build("ibm-rpgle",text); m~run(50000)
+call is "examples/count.rpgle",m~environment~output~changestr(nl,"|"),"DSPLY  TOTAL 108|DSPLY  10 -70|DSPLY  7 -49|DSPLY  4 -28|DSPLY  -1250.50[    ].00|1|"
+i5=d("S","S",,5,"I",0)d("B","S",,10,"I",0)d("T","S",,20,"A")
+call is "an integer of 2 bytes takes 32767",run(i5||x("EVAL","S = 32767")x("EVAL","T = %CHAR(S)")lr,"T"),"'"||"32767"~left(20)||"'"
+call is "and not 32768: status 103",run(i5||x("EVAL","S = 32767")x("EVAL","S += 1")lr,"S"),"RPG0103"
+call is "nor -32769",run(i5||x("EVAL","S = -32768")x("EVAL","S -= 1")lr,"S"),"RPG0103"
+call is "an integer of 4 bytes takes -2147483648",run(i5||x("EVAL","B = -2147483647")x("EVAL","B -= 1")x("EVAL","T = %CHAR(B)")lr,"T"),"'"||"-2147483648"~left(20)||"'"
+call is "and not 2147483648",run(i5||x("EVAL","B = 2147483647")x("EVAL","B = B + 1")lr,"B"),"RPG0103"
+call is "ADD into an integer that is too small is an error too",run(i5||x("EVAL","S = 32000")c(,"ADD","1000","S")lr,"S"),"RPG0103"
+call is "an integer of 3 digits is refused by name",paper(d("S","S",,3,"I",0)lr)~pos("the integer S of 3 digits")>0,1
+call is "%CHAR of a number with decimals keeps them",run(d("P","S",,7,"P",2,"INZ(-0.5)")d("T","S",,20,"A")x("EVAL","T = '<' + %CHAR(P) + '>'")lr,"T"),"'"||"<-.50>"~left(20)||"'"
+call is "%CHAR of zero",run(d("P","S",,7,"P",0)d("T","S",,20,"A")x("EVAL","T = '<' + %CHAR(P) + '>'")lr,"T"),"'"||"<0>"~left(20)||"'"
+call is "FOR without a limit ends with LEAVE",run(i5||x("FOR","B = 1")x("IF","B > 4")x("LEAVE")x("ENDIF")x("ENDFOR")x("EVAL","T = %CHAR(B)")lr,"T"),"'"||"5"~left(20)||"'"
+call is "FOR that does not start",run(i5||x("EVAL","S = 9")x("FOR","B = 5 TO 4")x("EVAL","S = 0")x("ENDFOR")x("EVAL","T = %CHAR(S) + %CHAR(B)")lr,"T"),"'"||"95"~left(20)||"'"
+call is "ENDDO does not end a FOR",paper(i5||x("FOR","B = 1 TO 2")x("ENDDO")lr)~pos("ENDDO stands where")>0,1
+call is "ELSEIF behind ELSE is refused",paper(i5||x("IF","B = 1")x("ELSE")x("ELSEIF","B = 2")x("ENDIF")lr)~pos("ELSEIF stands behind the ELSE")>0,1
+/* ---- free form (dev26) ---- */
+nl="0A"x; free="**FREE"nl
+call is "free form: fields, FOR, IF, DSPLY of an expression",shown(free"dcl-s i int(10);"nl"dcl-s t packed(7:2) inz(1.5);"nl"for i = 1 to 3;"nl"  t += i;"nl"endfor;"nl"if t > 7;"nl"  dsply ('t ' + %char(t));"nl"endif;"nl"*inlr = *on;"nl),"t 7.50"
+call is "free form: a statement over lines, a comment behind it",shown(free"dcl-s a char(4)"nl"   inz('ab'); // a ; here"nl"dsply"nl"  a;"nl"*inlr = *on;"nl),"ab"
+call is "free form: two statements in a line",shown(free"dcl-s a char(4); a = 'x;y'; dsply a; *inlr = *on;"nl),"x;y"
+call is "free form: // inside a literal is no comment",shown(free"dcl-s a char(8); a = 'a//b'; dsply a; *inlr = *on;"nl),"a//b"
+call is "free form: a constant and a data structure",shown(free"dcl-c TWO 2;"nl"dcl-ds p;"nl"  x zoned(3:0) inz(7);"nl"  y zoned(3:0) inz(8);"nl"end-ds;"nl"dsply %char(x * TWO + y);"nl"dsply p;"nl"*inlr = *on;"nl),"22|007008"
+call is "free form: SELECT, subroutine, DOW, LEAVE, ITER",shown(free"dcl-s i int(5);"nl"dow i < 10;"nl" i += 1;"nl" if i = 2;"nl"  iter;"nl" endif;"nl" select;"nl"  when i = 1;"nl"   exsr one;"nl"  when i = 4;"nl"   leave;"nl"  other;"nl"   dsply %char(i);"nl" endsl;"nl"enddo;"nl"*inlr = *on;"nl"begsr one;"nl" dsply 'one';"nl"endsr;"nl),"one|3"
+call is "free form: a field with the name of an operation",shown(free"dcl-s other char(3); other = 'abc'; dsply other; *inlr = *on;"nl),"abc"
+call is "free form: /FREE in a fixed source",shown(d("K","S","",5,"I",0)"      /FREE"nl"   k = 6 * 7;"nl"   dsply %char(k);"nl"      /END-FREE"nl||lr),"42"
+call is "free form: a free line between fixed lines",shown(d("K","S","",5,"I",0)x("EVAL","K = 5")"        k += 1;"nl"        dsply %char(k);"nl||lr),"6"
+call is "free form: a refusal names its own line",refusal(free"dcl-s a char(4);"nl||nl"a = 'x';"nl"dump;"nl"*inlr = *on;"nl),"NOT_MODELLED 5 the operation DUMP in free form"
+call is "free form: a statement without a semicolon",refusal(free"dcl-s a char(4);"nl"a = 'x'"nl)~word(1),"BAD_DIRECTIVE"
+call is "free form: files are refused by name",refusal(free"dcl-f orders disk;"nl),"NOT_MODELLED 2 files in free form (DCL-F)"
+call is "free form: an unknown type",refusal(free"dcl-s a text(4);"nl)~subword(1,2),"BAD_OPERAND 2"
+call is "free form: a name that is too long",refusal(free"dcl-s averyveryverylongname char(4);"nl)~subword(1,2),"NOT_MODELLED 2"
+call is "free form: the data at the end stays as it is",shown(free"dcl-s a char(3) dim(2) ctdata;"nl"dsply a(2);"nl"*inlr = *on;"nl"**"nl"x;y"nl"p;q"nl),"p;q"
+call is "free form: parameters of the program",paper(free"dcl-pi *n;"nl"  n packed(5:0);"nl"end-pi;"nl"n += 1;"nl"*inlr = *on;"nl),"accepted"
+/* ---- characters of varying length ---- */
+v=free"dcl-s m varchar(10);"nl"dcl-s o varchar(3) inz('abc');"nl"dcl-s f char(4) inz('xy');"nl
+call is "varying: empty at first",shown(v"dsply ('[' + m + ']' + %char(%len(m)));"nl"*inlr = *on;"nl),"[]0"
+call is "varying: INZ gives its length",shown(v"dsply ('[' + o + ']' + %char(%len(o)));"nl"*inlr = *on;"nl),"[abc]3"
+call is "varying: + keeps no blanks between",shown(v"m = 'He'; m += 'llo' + o; dsply m; dsply %char(%len(m));"nl"*inlr = *on;"nl),"Helloabc|8"
+call is "varying: too many characters are cut",shown(v"m = 'Hello'; o = m; dsply ('[' + o + ']' + %char(%len(o)));"nl"*inlr = *on;"nl),"[Hel]3"
+call is "varying: a fixed field gives all its places",shown(v"m = f; dsply ('[' + m + ']' + %char(%len(m)));"nl"*inlr = *on;"nl),"[xy  ]4"
+call is "varying: %TRIM",shown(v"m = %trim(f) + '!'; dsply ('[' + m + ']' + %char(%len(m)));"nl"*inlr = *on;"nl),"[xy!]3"
+call is "varying: compared with blanks behind",shown(v"m = 'xy'; if m = f; dsply 'same'; endif;"nl"*inlr = *on;"nl),"same"
+call is "varying: CLEAR, %SIZE",shown(v"m = 'abc'; clear m; dsply (%char(%len(m)) + ' ' + %char(%size(m)));"nl"*inlr = *on;"nl),"0 12"
+call is "varying: in fixed form",shown(d("M","S","",10,"A","","VARYING")d("T","S","",20,"A")x("EVAL","M = 'ab' + 'c'")x("EVAL","M = M + M")x("EVAL","T = '[' + M + ']'")c("T","DSPLY")lr),"[abcabc]"
+call is "varying: not in an operation of the fixed form",refusal(d("M","S","",10,"A","","VARYING")c("","MOVE","'A'","M")lr)~word(1),"NOT_MODELLED"
+call is "varying: not as a subfield",refusal(free"dcl-ds p;"nl" a varchar(5);"nl"end-ds;"nl)~word(1),"NOT_MODELLED"
+/* ---- qualified data structures ---- */
+q=free"dcl-ds pt qualified;"nl" x int(10) inz(3);"nl" y int(10);"nl" nm char(6) inz('org');"nl"end-ds;"nl"dcl-ds pl;"nl" x zoned(3:0) inz(7);"nl"end-ds;"nl
+call is "qualified: its subfields by their full names",shown(q"pt.y = pt.x * 2 + x; dsply (%trim(pt.nm) + ' ' + %char(pt.x) + ',' + %char(pt.y));"nl"*inlr = *on;"nl),"org 3,13"
+call is "qualified: CLEAR of one subfield",shown(q"clear pt.x; dsply (%char(pt.x) + %char(x));"nl"*inlr = *on;"nl),"07"
+call is "qualified: the short name is not defined",refusal(q"y = 1;"nl)~word(1),"UNDEFINED_LABEL"
+call is "qualified: needs a name",refusal(free"dcl-ds *n qualified;"nl" a char(1);"nl"end-ds;"nl)~word(1),"BAD_OPERAND"
+call is "the example free.rpgle",shown(textOf("../examples/free.rpgle")),"12.5 -3.0 7.5 10.0|low -3.0 high 12.5|sum 27.0 in 18 characters"
+/* ---- procedures (dev27) ---- */
+pm=free"dcl-s r int(10);"nl"dcl-s g int(10) inz(100);"nl
+add="dcl-proc add;"nl" dcl-pi *n int(10);"nl"  a int(10) value;"nl"  b int(10) value;"nl" end-pi;"nl" return a + b;"nl"end-proc;"nl
+fact="dcl-proc fact;"nl" dcl-pi *n int(10);"nl"  n int(10) value;"nl" end-pi;"nl" if n <= 1;"nl"  return 1;"nl" endif;"nl" return n * fact(n - 1);"nl"end-proc;"nl
+fib="dcl-proc fib;"nl" dcl-pi *n int(10);"nl"  n int(10) value;"nl" end-pi;"nl" dcl-s t int(10);"nl" if n < 2;"nl"  return n;"nl" endif;"nl" t = (fib(n - 1) + 0) + (fib(n - 2) * 1);"nl" return t;"nl"end-proc;"nl
+on="*inlr = *on;"nl
+call is "procedure: parameters by value, a number back",shown(pm"r = add(10 : 20); dsply %char(r);"nl||on||add),"30"
+call is "procedure: a prototype of it says nothing new",shown(free"dcl-pr add int(10);"nl" a int(10) value;"nl" b int(10) value;"nl"end-pr;"nl"dsply %char(add(1 : 2) * add(3 : 4));"nl||on||add),"21"
+call is "procedure: it calls itself",shown(pm"dsply %char(fact(5)); dsply %char(fact(10));"nl||on||fact),"120|3628800"
+call is "procedure: it calls itself twice in one expression",shown(pm"dsply %char(fib(10));"nl||on||fib),"55"
+call is "procedure: a call inside the parameters of a call",shown(pm"dsply %char(add(add(1 : 2) : add(add(3 : 4) : 5)));"nl||on||add),"15"
+call is "procedure: characters of varying length back",shown(free"dsply greet('RPG'); dsply %char(%len(greet('')));"nl||on"dcl-proc greet;"nl" dcl-pi *n varchar(30);"nl"  who varchar(10) value;"nl" end-pi;"nl" dcl-s t varchar(30);"nl" t = 'Hello, ' + who + '!';"nl" return t;"nl"end-proc;"nl),"Hello, RPG!|8"
+call is "procedure: an indicator back, and two that call each other",shown(pm"if even(10) and not even(7); dsply 'yes'; endif;"nl||on"dcl-proc even;"nl" dcl-pi *n ind;"nl"  n int(10) value;"nl" end-pi;"nl" if n = 0;"nl"  return *on;"nl" endif;"nl" return odd(n - 1);"nl"end-proc;"nl"dcl-proc odd;"nl" dcl-pi *n ind;"nl"  n int(10) value;"nl" end-pi;"nl" if n = 0;"nl"  return *off;"nl" endif;"nl" return even(n - 1);"nl"end-proc;"nl),"yes"
+bump="dcl-proc bump;"nl" dcl-pi *n;"nl"  n int(10);"nl" end-pi;"nl" n += 1;"nl"end-proc;"nl
+call is "procedure: by reference, called alone and with CALLP",shown(pm"bump(r); callp bump(r); dsply %char(r);"nl||on||bump),"2"
+call is "procedure: its own field has its first value at every call",shown(pm"dsply %char(count()); dsply %char(count());"nl||on"dcl-proc count;"nl" dcl-pi *n int(10);"nl" end-pi;"nl" dcl-s k int(10) inz(5);"nl" k += 1;"nl" return k;"nl"end-proc;"nl),"6|6"
+call is "procedure: STATIC keeps its value",shown(pm"dsply %char(count()); dsply %char(count());"nl||on"dcl-proc count;"nl" dcl-pi *n int(10);"nl" end-pi;"nl" dcl-s k int(10) inz(5) static;"nl" k += 1;"nl" return k;"nl"end-proc;"nl),"6|7"
+call is "procedure: its own name comes before the same name outside",shown(pm"r = 7; dsply %char(mine()); dsply %char(r) ;"nl||on"dcl-proc mine;"nl" dcl-pi *n int(10);"nl" end-pi;"nl" dcl-s r int(10);"nl" dcl-c g 3;"nl" r = g;"nl" return r;"nl"end-proc;"nl),"3|7"
+call is "procedure: it sees the fields outside",shown(pm"setg(); dsply %char(g);"nl||on"dcl-proc setg;"nl" g = g + 1;"nl"end-proc;"nl),"101"
+call is "procedure: EXPORT changes nothing",shown(pm"dsply %char(add(2 : 2));"nl||on||add~changestr("dcl-proc add;","dcl-proc add export;")),"4"
+call is "procedure: a value too large for the parameter",shown(free"dcl-s r packed(3:0);"nl"dcl-s big int(10) inz(1000);"nl"r = small(big);"nl||on"dcl-proc small;"nl" dcl-pi *n packed(3:0);"nl"  n packed(3:0) value;"nl" end-pi;"nl" return n;"nl"end-proc;"nl),"RPG0103"
+call is "procedure: deeper than is modelled is an error with a name",shown(pm"r = down(1);"nl||on"dcl-proc down;"nl" dcl-pi *n int(10);"nl"  n int(10) value;"nl" end-pi;"nl" return down(n + 1);"nl"end-proc;"nl),"ASM0001"
+call is "procedure: by reference needs a field",refusal(pm"bump(r + 1);"nl||on||bump)~word(1),"BAD_OPERAND"
+call is "procedure: by reference needs the same type",refusal(free"dcl-s p packed(5:0);"nl"bump(p);"nl||on||bump)~word(1),"BAD_OPERAND"
+call is "procedure: by reference, and the procedure names the field too",refusal(pm"both(g);"nl||on"dcl-proc both;"nl" dcl-pi *n;"nl"  n int(10);"nl" end-pi;"nl" n += g;"nl"end-proc;"nl)~word(1),"NOT_MODELLED"
+call is "procedure: too few parameters",refusal(pm"r = add(1);"nl||on||add)~word(1),"BAD_OPERAND"
+call is "procedure: too many parameters",refusal(pm"r = add(1 : 2 : 3);"nl||on||add)~word(1),"BAD_OPERAND"
+call is "procedure: one that returns nothing in an expression",refusal(pm"r = bump(r);"nl||on||bump)~word(1),"BAD_OPERAND"
+call is "procedure: it can end without RETURN",refusal(pm||on"dcl-proc f;"nl" dcl-pi *n int(10);"nl" end-pi;"nl" if g = 1;"nl"  return 1;"nl" endif;"nl"end-proc;"nl)~word(1),"NOT_MODELLED"
+call is "procedure: a prototype of something outside",refusal(free"dcl-pr other extpgm('X');"nl"end-pr;"nl||on),"NOT_MODELLED 2 the prototype OTHER of something outside of this source"
+call is "procedure: no subroutine inside",refusal(pm||on"dcl-proc f;"nl" begsr s;"nl" endsr;"nl"end-proc;"nl)~word(1),"NOT_MODELLED"
+call is "procedure: no END-PROC",refusal(pm||on"dcl-proc f;"nl" g = 1;"nl)~word(1),"BAD_DIRECTIVE"
+call is "procedure: a statement behind a procedure",refusal(pm||on"dcl-proc f;"nl"end-proc;"nl"g = 1;"nl)~word(1),"BAD_DIRECTIVE"
+call is "procedure: RETURN with a value outside",refusal(pm"return 1;"nl)~word(1),"BAD_OPERAND"
+call is "procedure: OPTIONS is refused by name",refusal(pm||on"dcl-proc f;"nl" dcl-pi *n;"nl"  a int(10) value options(*nopass);"nl" end-pi;"nl"end-proc;"nl)~word(1),"NOT_MODELLED"
+call is "the example procs.rpgle",shown(textOf("../examples/procs.rpgle")),"4 discs: 15 moves|gcd(1071, 462) = 21|*** *****"
+say .passed "passed," .failed "failed"
+exit .failed>0
+
+is: procedure; use arg what,got,want; if got==want then do; .local~passed=.passed+1; return; end; .local~failed=.failed+1; say "FAILED" what; say "   got " got; say "   want" want; return
+ok: procedure; use arg what,good; if good then .local~passed=.passed+1; else do; .local~failed=.failed+1; say "FAILED" what; end; return
+d: procedure; use arg name,dt="",from="",to="",ty="",dec="",kw=""; return ("     D"name~left(15)"  "dt~left(2)from~right(7)to~right(7)ty~left(1)dec~right(2)" "kw)~strip("T")||"0A"x
+c: procedure; use arg one="",op,two="",res="",len="",dec="",inds="",cond="",level=""; return ("     C"level~left(2)cond~left(3)one~left(14)op~left(10)two~left(14)res~left(14)len~right(5)dec~right(2)inds)~strip("T")||"0A"x
+x: procedure; use arg op,e="",cond="",level=""; return ("     C"level~left(2)cond~left(3)copies(" ",14)op~left(10)e)~strip("T")||"0A"x
+run: procedure; use arg text,names; signal on syntax name no; m=.AsmMachines~build("ibm-rpgle",text); m~run(50000)
+  if m~fault\==.nil then do; f=m~fault; if f~code=="MESSAGE" then return f~message~word(5)~strip("T",":"); p=f~hint~pos("MCH"); if p>0 then return f~hint~substr(p,7); return f~code; end
+  if m~status\=="RETURNED" then return m~status
+  o=""; do n over names~makearray(" "); o=o value(m,n); end; return o~substr(2)
+no: return "refused" faultFrom(condition("O"))~code
+paper: procedure; use arg text; signal on syntax name no2; m=.AsmMachines~build("ibm-rpgle",text); return "accepted"
+no2: return faultFrom(condition("O"))~message
+value: procedure; use arg m,name; do y over m~cpu~people; if y~word(1)==name then return y~substr(max(12,name~length)+15); end; return "-"
+r4: procedure; use arg name,ind,place="",type="",char=""; t="     I"name~left(10)"NS  "ind~left(2); if place\=="" then t=t||place~right(5)" "type||char; return t||"0A"x
+i4: procedure; use arg from,to,dec="",name,format=" ",inds=""; return ("     I"copies(" ",29)format~left(1)from~right(5)to~right(5)dec~right(2)name~left(14)copies(" ",6)inds)~strip("T")||"0A"x
+jobs: procedure; use arg text; signal on syntax name nojob; m=.AsmMachines~build("ibm-cl",text); m~run(60000)
+  if m~fault\==.nil then do; f=m~fault; if f~code=="MESSAGE" then return f~message~word(5)~strip("T",":"); return f~code; end
+  o=m~environment~output; if o~pos("DSPLY")=0 then return o~changestr("0A"x,"|"); t=""; do l over o~makearray; if l~left(5)=="DSPLY" then t=t l~substr(6)~strip; else t=t l; end; return t~strip
+nojob: return "refused" faultFrom(condition("O"))~message
+shown: procedure; use arg text; signal on syntax name noshow; m=.AsmMachines~build("ibm-rpgle",text); m~run(60000)
+  if m~fault\==.nil then do; f=m~fault; if f~code=="MESSAGE" then return f~message~word(5)~strip("T",":"); return f~code; end
+  t=""; do l over m~environment~output~makearray; if l~left(5)=="DSPLY" then t=t"|"l~substr(6)~strip; end; return t~substr(2)
+noshow: return "refused" faultFrom(condition("O"))~code faultFrom(condition("O"))~message
+refusal: procedure; use arg text; signal on syntax name norefusal; m=.AsmMachines~build("ibm-rpgle",text); return "accepted"
+norefusal: f=faultFrom(condition("O")); return f~code f~line f~message
+textOf: procedure; use arg n; parse source . . p; s=.stream~new(p~left(p~lastPos("/"))n); s~open("read"); t=s~charin(1,s~chars); s~close; return t
+::requires "AsmMachines.cls"
+::requires "AsmFrontEnd.cls"
+::options digits 45

@@ -1,0 +1,15 @@
+# hello.ppc - Power ISA, 64-bit big-endian, Linux system calls: print a text, then exit with its length
+main:   lis   r4, text@ha        # what
+        addi  r4, r4, text@l
+        lis   r5, end@ha
+        addi  r5, r5, end@l
+        subf  r5, r4, r5         # how many bytes
+        mr    r31, r5
+        li    r3, 1              # to standard output
+        li    r0, 4              # write
+        sc
+        mr    r3, r31
+        li    r0, 1              # exit
+        sc
+text:   .ascii "Merry Rexxmas from Power\n"
+end:
