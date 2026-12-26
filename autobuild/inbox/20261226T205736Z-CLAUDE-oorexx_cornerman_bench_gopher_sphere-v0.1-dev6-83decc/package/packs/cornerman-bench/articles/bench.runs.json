@@ -1,0 +1,41 @@
+{
+ "kind": "article",
+ "id": "bench.runs",
+ "sphere": "cornerman-bench",
+ "version": "0.1-dev6",
+ "title": "One run is one message: places, zones, sending again",
+ "section": "architecture",
+ "summary": "A run is one text (program, input, faults, most steps) and one recording back, a pure function, so it may be sent again and many may go at once. BenchQueue sends runs to places; a place takes one at a time and has a zone. A place without an answer rests 30 seconds and the run goes to another, three tries in all, then PLUGIN_UNAVAILABLE. BenchUmiPlace takes a host object with load(text), run(...), gen and stop: UmiHost and UmiNativeHost of rexxos_grid_emulator. A place on another node needs the same four. The parts that travel are RunSource.cls, RunC.cls and RunCpp.cls joined to the interpreter's text, umi/objc_run.rex of the Objective-C interpreter, and AsmEngine~text for a chip. A longer record is a new run from the start, at least four times the last.",
+ "authority": "built and tested offline (architecture Tom Dyer; code and writing Claude (Opus 5.6), 2026-12-25)",
+ "invariants": [
+  "A run never leaves its zone, also when no place is left there",
+  "A session stays in the zone it was opened in",
+  "The meter counts each step of a run once, not a run sent twice",
+  "A recording is checked line by line and nothing in it is run"
+ ],
+ "procedure": [
+  "rexx tests/test_umi.rex stand 2",
+  "rexx tests/test_umi.rex native 2"
+ ],
+ "provenance": [
+  {
+   "artifact": "packages/oorexx_cornerman_bench_v0.1-dev6/src/BenchQueue.cls",
+   "sha256": "8a1851dca2b1de9ff3ee2e5979b43b30dfbf54033198fb8e724c8d6862cef553",
+   "claim": "places, zones, tries"
+  },
+  {
+   "artifact": "packages/oorexx_cornerman_bench_v0.1-dev6/src/RunSource.cls",
+   "sha256": "67dba59cf975de6f115b3dee3153e683918f538cb86148bc68d25c075742e06e",
+   "claim": "request and recording"
+  },
+  {
+   "artifact": "packages/oorexx_cornerman_bench_v0.1-dev6/tests/test_umi.rex",
+   "sha256": "2223241fe889fa47639bb054fc0a42bdc72883f0f6ef3953ea91b90e688f44db",
+   "claim": "the bench on micro-MIs"
+  }
+ ],
+ "qualification_boundaries": {
+  "status": "259 checks, 53 with Cornerman v0.1-dev40 as a second program and 17 of the page server pass; the 53 also with rexxos_umi_starter and QEMU micro-MIs",
+  "field": "ooRexx 5.3.0 from the RexxLA mirror; QEMU without KVM; not run in a real MI"
+ }
+}
