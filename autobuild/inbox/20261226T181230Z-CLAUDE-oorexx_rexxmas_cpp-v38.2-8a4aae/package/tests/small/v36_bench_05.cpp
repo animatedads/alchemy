@@ -1,0 +1,1 @@
+using namespace std; int main(){ vector<vector<int>> t(3,vector<int>(2,1)); t[1][1]=4; cout<<t.size()<<t[1][1]<<t[2][0]; vector<string> s(2,string(3,'x')); cout<<s[1]; set<int> q{3,1}; cout<<*q.begin(); map<int,vector<int>> m; m[1]=vector<int>(4); cout<<m[1].size(); }

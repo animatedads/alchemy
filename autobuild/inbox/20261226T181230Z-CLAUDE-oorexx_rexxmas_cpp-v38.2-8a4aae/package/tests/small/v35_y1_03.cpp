@@ -1,0 +1,1 @@
+int main(){ std::map<int,int> m{{1,2}}; m.erase(m.end(),m.end()); auto lo=m.lower_bound(5),hi=m.upper_bound(6); m.erase(lo,hi); std::cout<<m.size(); m.insert_or_assign(1,9); m.insert_or_assign(4,8); m.erase(m.begin(),m.lower_bound(4)); std::cout<<m.size()<<m.begin()->first; return 0; }

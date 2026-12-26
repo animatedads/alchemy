@@ -1,0 +1,2 @@
+ int add(int a, int b){ return a + b; } int mul(int a, int b){ return a * b; } int apply(int (*f)(int, int), int a, int b){ return f(a, b); } int (*pick(int i))(int, int){ return i ? mul : add; }
+int main(){ int (*fp)(int, int) = add; int (*ops[2])(int, int) = {add, mul}; int (*(*pp))(int, int) = &fp; auto get = [](int i) -> int(*)(int, int) { return i ? mul : add; }; using Op = int(*)(int, int); Op tbl[] = {add, mul}; std::cout<<fp(1, 2)<<ops[1](3, 4)<<(*pp)(5, 6)<<get(1)(2, 3)<<tbl[0](7, 8)<<apply(mul, 2, 5)<<pick(0)(1, 1); return 0; }

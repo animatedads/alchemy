@@ -1,0 +1,35 @@
+#include <iostream>
+#include <vector>
+#include <string>
+#include <map>
+#include <set>
+#include <algorithm>
+#include <memory>
+#include <functional>
+#include <numeric>
+#include <sstream>
+#include <iomanip>
+#include <optional>
+#include <array>
+#include <queue>
+#include <stack>
+#include <deque>
+#include <list>
+#include <unordered_map>
+#include <unordered_set>
+#include <variant>
+#include <tuple>
+#include <cmath>
+#include <cstdint>
+#include <stdexcept>
+#include <type_traits>
+#include <utility>
+#include <cassert>
+#include <climits>
+#include <chrono>
+#include <bitset>
+#include <cstddef>
+#include <cstdio>
+#include <compare>
+class Cow { struct Rep { std::string s; int copies = 0; }; std::shared_ptr<Rep> r; void own() { if (r.use_count() > 1) { r = std::make_shared<Rep>(Rep{r->s, r->copies + 1}); } } public: class Ref { Cow& c; std::size_t i; public: Ref(Cow& x, std::size_t k) : c(x), i(k) {} Ref& operator=(char ch) { c.own(); c.r->s[i] = ch; return *this; } Ref& operator=(const Ref& o) { return *this = static_cast<char>(o); } operator char() const { return c.r->s[i]; } }; Cow(const char* s) : r(std::make_shared<Rep>(Rep{s})) {} Ref operator[](std::size_t i) { return Ref(*this, i); } char operator[](std::size_t i) const { return r->s[i]; } Cow& operator+=(const Cow& o) { std::string add = o.r->s; own(); r->s += add; return *this; } bool shares(const Cow& o) const { return r == o.r; } int copies() const { return r->copies; } friend std::ostream& operator<<(std::ostream& os, const Cow& c) { return os << c.r->s; } };
+int main() { Cow a = "hello"; Cow b = a; std::cout << a.shares(b) << ' '; char c = b[1]; std::cout << c << a.shares(b) << ' '; b[0] = 'j'; std::cout << a << b << a.shares(b) << b.copies() << ' '; b[4] = b[1]; Cow d = b; d += d; std::cout << b << ' ' << d << d.copies() << ' ' << (a[0] == 'h') << '\n'; }

@@ -1,0 +1,1 @@
+int main(){ std::set<int> s{5,1,3}; auto it=s.find(3); s.insert(4); ++it; std::cout<<*it; s.erase(1); std::cout<<*s.begin()<<*s.rbegin()<<*s.lower_bound(4)<<s.count(3); auto j=s.erase(s.find(4)); std::cout<<*j<<*std::prev(j); for(auto i=s.begin();i!=s.end();){ if(*i==3) i=s.erase(i); else ++i; } std::cout<<s.size(); return 0; }

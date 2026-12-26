@@ -1,0 +1,2 @@
+ 
+int main(){ std::cout<<0x1p-2<<' '<<0x1.8p3<<' '<<0xAp0f<<' '<<0x.8p1<<' '<<0x1.999999999999ap-4<<0xffp2L<<0xff; return 0; }

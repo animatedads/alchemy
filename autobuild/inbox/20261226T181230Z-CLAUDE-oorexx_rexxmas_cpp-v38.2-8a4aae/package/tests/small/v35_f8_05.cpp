@@ -1,0 +1,2 @@
+ struct P{int a,b; bool operator==(const P& o)const{return a==o.a&&b==o.b;}}; struct HP{size_t operator()(const P& p)const{return p.a*31+p.b;}};
+int main(){ std::unordered_map<P,int,HP> m; m[{1,2}]=3; m[P{1,2}]++; m[{2,1}]=7; std::cout<<m.size()<<m[{1,2}]<<m.count({2,1})<<m.count({9,9}); std::unordered_set<P,HP> s; s.insert({1,2}); s.insert({1,2}); std::cout<<s.size(); auto it=m.find({2,1}); std::cout<<it->second; m.erase({2,1}); std::cout<<m.size(); return 0; }

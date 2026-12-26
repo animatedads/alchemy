@@ -1,0 +1,2 @@
+ 
+int main(){ std::variant<int,double,std::string> v=3; std::cout<<v.index()<<std::get<int>(v); v="hi"; std::cout<<v.index()<<std::get<2>(v); try{ std::get<int>(v); }catch(std::bad_variant_access&){ std::cout<<"!"; } std::cout<<std::visit([](auto&& x)->std::string{ using T=std::decay_t<decltype(x)>; if constexpr(std::is_same_v<T,std::string>) return x+"?"; else return std::to_string(x); },v); std::any a=5; std::cout<<std::any_cast<int>(a)<<a.has_value(); return 0; }

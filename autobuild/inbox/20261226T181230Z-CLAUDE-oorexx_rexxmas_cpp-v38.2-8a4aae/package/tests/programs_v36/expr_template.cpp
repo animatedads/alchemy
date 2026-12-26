@@ -1,0 +1,6 @@
+#include <bits/stdc++.h>
+template <class E> struct Expr { const E& self() const { return static_cast<const E&>(*this); } double operator[](std::size_t i) const { return self().at(i); } std::size_t size() const { return self().len(); } };
+struct Vec : Expr<Vec> { std::vector<double> d; Vec(std::initializer_list<double> l) : d(l) {} explicit Vec(std::size_t n) : d(n) {} template <class E> Vec(const Expr<E>& e) : d(e.size()) { for (std::size_t i = 0; i < d.size(); ++i) d[i] = e[i]; } double at(std::size_t i) const { return d[i]; } std::size_t len() const { return d.size(); } };
+template <class L, class R, class Op> struct Bin : Expr<Bin<L, R, Op>> { const L& l; const R& r; Bin(const L& a, const R& b) : l(a), r(b) {} double at(std::size_t i) const { return Op{}(l[i], r[i]); } std::size_t len() const { return l.size(); } };
+template <class L, class R> auto operator+(const Expr<L>& a, const Expr<R>& b) { return Bin<L, R, std::plus<double>>(a.self(), b.self()); } template <class L, class R> auto operator*(const Expr<L>& a, const Expr<R>& b) { return Bin<L, R, std::multiplies<double>>(a.self(), b.self()); }
+int main() { Vec a{1, 2, 3}, b{4, 5, 6}, c{0.5, 0.25, 0}; Vec r = a + b * c; for (double x : r.d) std::cout << x << ' '; std::cout << (a * a + b)[2] << '\n'; }
