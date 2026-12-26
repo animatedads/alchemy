@@ -1,0 +1,1 @@
+template<class T> void pr(const T& x){ if constexpr(std::is_same_v<T,int>) std::cout<<"i"; else if constexpr(std::is_floating_point_v<T>) std::cout<<"f"; else std::cout<<"o"; } int main(){ pr(1); pr(1.5); pr("x"); pr(std::string("s")); return 0; }

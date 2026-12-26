@@ -1,0 +1,1 @@
+int main(){ std::deque<int> d{1,2,3}; int* p=&d[1]; int& r=d[2]; d.pop_front(); std::cout<<*p<<r; d.push_front(7); std::cout<<*p<<d[0]<<d.back(); d.emplace_front(5); d.insert(d.begin()+1,6); for(int x:d) std::cout<<x; return 0; }

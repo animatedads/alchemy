@@ -1,0 +1,2 @@
+ struct S{ int k = 9; };
+int main(){ int* p = new int; *p = 1; int* q = new int(2); int* r = new int{3}; int* a = new int[3]{4, 5}; auto* s = new std::string(3, 'x'); auto* v = new std::vector<int>{1, 2}; S* t = new S; S* u = new S{7}; S* w = new S[2]; std::cout<<*p<<*q<<*r<<a[0]<<a[2]<<*s<<v->size()<<t->k<<u->k<<w[1].k; delete p; delete q; delete r; delete[] a; delete s; delete v; delete t; delete u; delete[] w; int* z = nullptr; delete z; int* nt = new (std::nothrow) int(5); std::cout<<*nt; delete nt; return 0; }

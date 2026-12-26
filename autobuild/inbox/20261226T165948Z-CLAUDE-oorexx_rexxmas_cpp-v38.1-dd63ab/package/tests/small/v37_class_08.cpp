@@ -1,0 +1,2 @@
+ struct S{ int v = 0; S& set(int x){ this->v = x; return *this; } S& inc(){ ++v; return *this; } int get() const { return v; } char who(){ return 'm'; } char who() const { return 'c'; } static int made(){ return 9; } S* self(){ return this; } const S* self() const { return this; } };
+int main(){ S s; s.set(1).set(2).inc(); const S c{5}; std::cout<<s.get()<<c.get()<<s.who()<<c.who()<<S::made()<<s.self()->get()<<(&s == s.self()); return 0; }
