@@ -1,0 +1,28 @@
+{
+ "authority": "project-artifact",
+ "id": "rexxmas-cpp.flavours",
+ "kind": "article",
+ "section": "interfaces",
+ "sphere": "rexxmas-cpp",
+ "title": "Flavours of C++ as modules: g++, ILE C++ and Open XL for AIX",
+ "version": "0.9",
+ "summary": "A flavour is an object of a class made from CppDialect. It says what its compiler defines before the first line and which built-in functions it adds. Feature sets are mixin classes that a flavour inherits. The engine has g++ 13 on x86-64 Linux where nothing is given; ILE C++ of IBM i and IBM Open XL C/C++ for AIX are modules of their own that are plugged in. A flavour fails closed: what the engine cannot do its way is refused, not answered the Linux way.",
+ "invariants": [
+  "e = .CppEngine~new; e~dialect = .CppDialectIle~new(options) or .CppDialectOpenXlAix~new(options); e~run(source, input). options is .nil or a directory of compiler options. On the command line: rexx cpp.rex --ile FILE.cpp, rexx cpp.rex --aix FILE.cpp.",
+  "Every flavour answers name, abi, byteOrder, plainCharSigned, longDoubleBits, featureSets, optionNames, predefined and builtin. Since v37.2 byteOrder and plainCharSigned are modelled, not refused: on a big-endian flavour memcpy, memset, memcmp, bit_cast, unions and a pointer to the bytes of an object see the greatest byte first, std::endian::native says big, and where plainCharSigned is 0 char holds 0 to 255. An option whose name is not in optionNames is refused when the flavour is made. The names ile and aix-openxl are the same as in the C interpreter of ChatGPT (CDialectIle, CDialectAix, v0.17), which was made at the same time and whose fail-closed rule v37.1 took over.",
+  "To make a flavour: subclass CppDialect. predefined returns a directory of macro name to value, or .nil for the table of g++; an index like name(a,b) is a macro with parameters. builtin (engine, name, args, scope, thisObject) returns .nil where the name is not its own and else leaves the value in lastBuilt; only names that begin with two underscores are asked. Call self~refuse(what) in init for options that are not modelled.",
+  "Feature set sync, class CppSyncBuiltins: the GCC atomic memory access built-in functions, __sync_fetch_and_add and its kin. All three flavours have it. Feature set power, class CppPowerBuiltins: the XL names __cntlz4, __cntlz8, __popcnt4, __popcnt8, __poppar4, __poppar8, __abs, __labs, __llabs, __mulhw, __mulhwu, __mulhd, __mulhdu. Only aix-openxl has it.",
+  "ile, src/CppDialectIle.cls: the macros of the IBM i reference, ILE C/C++ Predefined Macros, by LANGLVL, DFTCHAR, RTTI, OPTIMIZE, TGTVRM, SYSIFCOPT, TERASPACE, STGMDL, DTAMDL, RTBND, LOCALETYPE. It is big-endian. Plain char has no sign where nothing is given, as the compiler has it; DFTCHAR(*SIGNED) gives it a sign. It is the subset DTAMDL(*LLP64) with teraspace: pointers of 8 bytes. DTAMDL(*P128) is refused when the flavour is made. EBCDIC is not modelled.",
+  "aix-openxl, src/CppDialectOpenXlAix.cls: the macros of the Open XL C/C++ for AIX 17.1.2 User's Guide, chapter 8. It is big-endian. CHAR is SIGNED or UNSIGNED; since v37.3 UNSIGNED where nothing is given, as the compiler has it (-funsigned-char). Only __CHAR_UNSIGNED__ is defined; the char macros of XL 16.1 are gone in Open XL 17.1.2. It is the subset -m64: 32-bit mode is refused (the C interpreter v0.19 has it). No IBM compiler was at hand: the big-endian answers are worked out by hand, not compared with a compiler.",
+  "On ile and aix-openxl long double is refused (64 bits there, 80 in the engine). A memset or memcpy that ends inside a number is refused on every flavour. EBCDIC is not modelled.",
+  "Not there yet for ILE: packed decimal (_DecimalT), record I/O, the pragmas of ILE, calls to CL and RPG; the manual is the ILE C/C++ Programmer's Guide, SC09-2712. Not there for AIX: the other built-in functions of chapter 9. No ILE or AIX compiler was at hand: both flavours are made from the IBM documents.",
+  "The Bench joins the text of CppInterpreter.cls to its own: CppDialect, CppSyncBuiltins and CppDialectGcc are in that file, so nothing changes there. The two other files need CppInterpreter.cls on REXX_PATH."
+ ],
+ "provenance": [
+  {"artifact": "packages/oorexx_rexxmas_cpp_v38.2/src/CppDialectIle.cls", "sha256": "f1129b30c07c078deab7558a6a3869b178f918543ab0cbfa9ab0a5ac97bf2da9"},
+  {"artifact": "packages/oorexx_rexxmas_cpp_v38.2/src/CppDialectOpenXlAix.cls", "sha256": "208c97362737a76a616ce98ed6d8f2db16da8d4ad5f966caffb79f70de7ee696"},
+  {"artifact": "packages/oorexx_rexxmas_cpp_v38.2/tests/dialect_check.rex", "sha256": "d5ec50809fd1c67d610d2c97f170a764fe4d9369820edff5fcb6dd292fe43995"},
+  {"artifact": "packages/oorexx_rexxmas_cpp_v38.2/README.md", "sha256": "09e04f26e89fa8753ed4eba30f3e7850a8643e79e29cf87dfb46b6b3705df76f"}
+ ],
+ "related": ["rexxmas-cpp.start", "rexxmas-cpp.manual"]
+}
