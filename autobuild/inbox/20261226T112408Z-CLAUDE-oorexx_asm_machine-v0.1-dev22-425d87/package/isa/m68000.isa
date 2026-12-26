@@ -1,0 +1,231 @@
+# Published instruction set: Motorola MC68000
+# Notation follows the M68000 Family Programmer's Reference Manual, processor MC68000 only.
+#   = MNEMONIC | what it does | effect on X N Z V C
+#       m modified by the result   0 cleared   1 set   - unchanged   u undefined
+#       c depends on the count or on overflow, see the manual
+#   sizes | operands | operation word, bit 15 first
+#   Fields in the operation word:
+#       ss size, 00 byte 01 word 10 long        z size, 0 word 1 long
+#       SS size of MOVE, 01 byte 11 word 10 long
+#       mmmnnn effective address, mode then register      NNNMMM the same for the destination of MOVE
+#       xxx yyy registers     qqq quick value 1-8, 8 is 000     dddddddd 8-bit data or displacement
+#       cccc condition     vvvv trap vector
+#   Operands:
+#       D/x A/x a register in field x      PD/x is -(Ax)     PI/x is (Ax)+     DISP/y is (d16,Ay)
+#       EA(class) effective address in mmmnnn     EA2(class) in NNNMMM
+#       IMM immediate of the operation size in the words that follow     IMM8 IMM16 fixed size
+#       Q/q quick 1-8    Q8/d signed byte    V/v vector    REL/d branch    REL16    LIST registers
+#   Address classes: all, data (no An), alt (writable), dataalt, memalt, ctl (control),
+#       ctlaltpd (control writable or predecrement), ctlpi (control or postincrement), memsrc, bitsrc
+#   ! MNEMONIC... | why this chip file refuses it
+chip: m68000
+title: Motorola MC68000, complete instruction set
+source: M68000 Family Programmer's Reference Manual (M68000PM/AD), MC68000 columns
+byteorder: big
+flags: X N Z V C
+= ABCD | Add decimal with extend | mucum
+.B | D/y, D/x | 1100xxx100000yyy
+.B | PD/y, PD/x | 1100xxx100001yyy
+= SBCD | Subtract decimal with extend | mucum
+.B | D/y, D/x | 1000xxx100000yyy
+.B | PD/y, PD/x | 1000xxx100001yyy
+= ADD | Add | mmmmm
+.B .W .L | EA(all), D/x | 1101xxx0ssmmmnnn
+.B .W .L | D/x, EA(memalt) | 1101xxx1ssmmmnnn
+= ADDA | Add to an address register, all 32 bits | -----
+.W .L | EA(all), A/x | 1101xxxz11mmmnnn
+= ADDI | Add immediate | mmmmm
+.B .W .L | IMM, EA(dataalt) | 00000110ssmmmnnn
+= ADDQ | Add a value from 1 to 8 (no flags when the destination is An) | ccccc
+.B .W .L | Q/q, EA(alt) | 0101qqq0ssmmmnnn
+= ADDX | Add with extend | mmcmm
+.B .W .L | D/y, D/x | 1101xxx1ss000yyy
+.B .W .L | PD/y, PD/x | 1101xxx1ss001yyy
+= SUB | Subtract | mmmmm
+.B .W .L | EA(all), D/x | 1001xxx0ssmmmnnn
+.B .W .L | D/x, EA(memalt) | 1001xxx1ssmmmnnn
+= SUBA | Subtract to an address register, all 32 bits | -----
+.W .L | EA(all), A/x | 1001xxxz11mmmnnn
+= SUBI | Subtract immediate | mmmmm
+.B .W .L | IMM, EA(dataalt) | 00000100ssmmmnnn
+= SUBQ | Subtract a value from 1 to 8 (no flags when the destination is An) | ccccc
+.B .W .L | Q/q, EA(alt) | 0101qqq1ssmmmnnn
+= SUBX | Subtract with extend | mmcmm
+.B .W .L | D/y, D/x | 1001xxx1ss000yyy
+.B .W .L | PD/y, PD/x | 1001xxx1ss001yyy
+= AND | Logical and | -mm00
+.B .W .L | EA(data), D/x | 1100xxx0ssmmmnnn
+.B .W .L | D/x, EA(memalt) | 1100xxx1ssmmmnnn
+= OR | Logical inclusive or | -mm00
+.B .W .L | EA(data), D/x | 1000xxx0ssmmmnnn
+.B .W .L | D/x, EA(memalt) | 1000xxx1ssmmmnnn
+= EOR | Logical exclusive or | -mm00
+.B .W .L | D/x, EA(dataalt) | 1011xxx1ssmmmnnn
+= ANDI | Logical and immediate | ccccc
+.B .W .L | IMM, EA(dataalt) | 00000010ssmmmnnn
+.B | IMM, CCR | 0000001000111100
+.W | IMM, SR | 0000001001111100
+= ORI | Logical inclusive or immediate | ccccc
+.B .W .L | IMM, EA(dataalt) | 00000000ssmmmnnn
+.B | IMM, CCR | 0000000000111100
+.W | IMM, SR | 0000000001111100
+= EORI | Logical exclusive or immediate | ccccc
+.B .W .L | IMM, EA(dataalt) | 00001010ssmmmnnn
+.B | IMM, CCR | 0000101000111100
+.W | IMM, SR | 0000101001111100
+= ASL | Arithmetic shift left | cmmcc
+.B .W .L | Q/q, D/y | 1110qqq1ss000yyy
+.B .W .L | D/x, D/y | 1110xxx1ss100yyy
+.W | EA(memalt) | 1110000111mmmnnn
+= ASR | Arithmetic shift right | cmmcc
+.B .W .L | Q/q, D/y | 1110qqq0ss000yyy
+.B .W .L | D/x, D/y | 1110xxx0ss100yyy
+.W | EA(memalt) | 1110000011mmmnnn
+= LSL | Logical shift left | cmm0c
+.B .W .L | Q/q, D/y | 1110qqq1ss001yyy
+.B .W .L | D/x, D/y | 1110xxx1ss101yyy
+.W | EA(memalt) | 1110001111mmmnnn
+= LSR | Logical shift right | cmm0c
+.B .W .L | Q/q, D/y | 1110qqq0ss001yyy
+.B .W .L | D/x, D/y | 1110xxx0ss101yyy
+.W | EA(memalt) | 1110001011mmmnnn
+= ROXL | Rotate through extend left | cmm0c
+.B .W .L | Q/q, D/y | 1110qqq1ss010yyy
+.B .W .L | D/x, D/y | 1110xxx1ss110yyy
+.W | EA(memalt) | 1110010111mmmnnn
+= ROXR | Rotate through extend right | cmm0c
+.B .W .L | Q/q, D/y | 1110qqq0ss010yyy
+.B .W .L | D/x, D/y | 1110xxx0ss110yyy
+.W | EA(memalt) | 1110010011mmmnnn
+= ROL | Rotate left | -mm0c
+.B .W .L | Q/q, D/y | 1110qqq1ss011yyy
+.B .W .L | D/x, D/y | 1110xxx1ss111yyy
+.W | EA(memalt) | 1110011111mmmnnn
+= ROR | Rotate right | -mm0c
+.B .W .L | Q/q, D/y | 1110qqq0ss011yyy
+.B .W .L | D/x, D/y | 1110xxx0ss111yyy
+.W | EA(memalt) | 1110011011mmmnnn
+= BTST | Test a bit | --m--
+.L | D/x, D/y | 0000xxx100000yyy
+.B | D/x, EA(bitsrc) | 0000xxx100mmmnnn
+.L | IMM8, D/y | 0000100000000yyy
+.B | IMM8, EA(memsrc) | 0000100000mmmnnn
+= BCHG | Test a bit and flip it | --m--
+.L | D/x, D/y | 0000xxx101000yyy
+.B | D/x, EA(memalt) | 0000xxx101mmmnnn
+.L | IMM8, D/y | 0000100001000yyy
+.B | IMM8, EA(memalt) | 0000100001mmmnnn
+= BCLR | Test a bit and clear it | --m--
+.L | D/x, D/y | 0000xxx110000yyy
+.B | D/x, EA(memalt) | 0000xxx110mmmnnn
+.L | IMM8, D/y | 0000100010000yyy
+.B | IMM8, EA(memalt) | 0000100010mmmnnn
+= BSET | Test a bit and set it | --m--
+.L | D/x, D/y | 0000xxx111000yyy
+.B | D/x, EA(memalt) | 0000xxx111mmmnnn
+.L | IMM8, D/y | 0000100011000yyy
+.B | IMM8, EA(memalt) | 0000100011mmmnnn
+= BRA | Branch always | -----
+.B .W | REL/d | 01100000dddddddd
+= BSR | Branch to subroutine | -----
+.B .W | REL/d | 01100001dddddddd
+= Bcc | Branch if the condition holds | -----
+.B .W | REL/d | 0110ccccdddddddd
+= DBcc | Unless the condition holds, decrement Dn.W and branch until it is -1 | -----
+.W | D/y, REL16 | 0101cccc11001yyy
+= Scc | Set a byte to $FF or $00 by a condition | -----
+.B | EA(dataalt) | 0101cccc11mmmnnn
+= CHK | Check a register against a bound, trap if outside | -cuuu
+.W | EA(data), D/x | 0100xxx110mmmnnn
+= CLR | Clear | -0100
+.B .W .L | EA(dataalt) | 01000010ssmmmnnn
+= CMP | Compare: subtract, keep only the flags | -mmmm
+.B .W .L | EA(all), D/x | 1011xxx0ssmmmnnn
+= CMPA | Compare with an address register, all 32 bits | -mmmm
+.W .L | EA(all), A/x | 1011xxxz11mmmnnn
+= CMPI | Compare with an immediate | -mmmm
+.B .W .L | IMM, EA(dataalt) | 00001100ssmmmnnn
+= CMPM | Compare memory with memory | -mmmm
+.B .W .L | PI/y, PI/x | 1011xxx1ss001yyy
+= DIVS | Signed divide, 32 by 16: quotient low, remainder high | -ccm0
+.W | EA(data), D/x | 1000xxx111mmmnnn
+= DIVU | Unsigned divide, 32 by 16: quotient low, remainder high | -ccm0
+.W | EA(data), D/x | 1000xxx011mmmnnn
+= EXG | Exchange two registers | -----
+.L | D/x, D/y | 1100xxx101000yyy
+.L | A/x, A/y | 1100xxx101001yyy
+.L | D/x, A/y | 1100xxx110001yyy
+= EXT | Sign-extend byte to word or word to long | -mm00
+.W .L | D/y | 010010001z000yyy
+= ILLEGAL | Deliberately illegal | -----
+ | | 0100101011111100
+= JMP | Jump | -----
+ | EA(ctl) | 0100111011mmmnnn
+= JSR | Jump to subroutine | -----
+ | EA(ctl) | 0100111010mmmnnn
+= LEA | Load effective address: arithmetic, memory is not touched | -----
+.L | EA(ctl), A/x | 0100xxx111mmmnnn
+= LINK | Make a stack frame | -----
+.W | A/y, IMM16 | 0100111001010yyy
+= UNLK | Undo a stack frame | -----
+ | A/y | 0100111001011yyy
+= MOVE | Copy | ccccc
+.B .W .L | EA(all), EA2(dataalt) | 00SSNNNMMMmmmnnn
+.W | EA(data), CCR | 0100010011mmmnnn
+.W | EA(data), SR | 0100011011mmmnnn
+.W | SR, EA(dataalt) | 0100000011mmmnnn
+.L | A/y, USP | 0100111001100yyy
+.L | USP, A/y | 0100111001101yyy
+= MOVEA | Copy to an address register, all 32 bits | -----
+.W .L | EA(all), A/x | 00SSxxx001mmmnnn
+= MOVEM | Copy many registers | -----
+.W .L | LIST, EA(ctlaltpd) | 010010001zmmmnnn
+.W .L | EA(ctlpi), LIST | 010011001zmmmnnn
+= MOVEP | Copy to or from every second byte, for 8-bit peripherals | -----
+.W .L | DISP/y, D/x | 0000xxx10z001yyy
+.W .L | D/x, DISP/y | 0000xxx11z001yyy
+= MOVEQ | Copy a signed byte into all 32 bits | -mm00
+.L | Q8/d, D/x | 0111xxx0dddddddd
+= MULS | Signed multiply, 16 by 16 to 32 | -mm00
+.W | EA(data), D/x | 1100xxx111mmmnnn
+= MULU | Unsigned multiply, 16 by 16 to 32 | -mm00
+.W | EA(data), D/x | 1100xxx011mmmnnn
+= NBCD | Negate decimal with extend | mucum
+.B | EA(dataalt) | 0100100000mmmnnn
+= NEG | Two's complement | mmmmm
+.B .W .L | EA(dataalt) | 01000100ssmmmnnn
+= NEGX | Two's complement with extend | mmcmm
+.B .W .L | EA(dataalt) | 01000000ssmmmnnn
+= NOT | One's complement | -mm00
+.B .W .L | EA(dataalt) | 01000110ssmmmnnn
+= NOP | Nothing | -----
+ | | 0100111001110001
+= PEA | Push an effective address | -----
+.L | EA(ctl) | 0100100001mmmnnn
+= RESET | Reset external devices (supervisor only) | -----
+ | | 0100111001110000
+= STOP | Load SR and stop (supervisor only) | mmmmm
+ | IMM16 | 0100111001110010
+= RTE | Return from exception (supervisor only) | mmmmm
+ | | 0100111001110011
+= RTS | Return from subroutine | -----
+ | | 0100111001110101
+= TRAPV | Trap if the overflow flag is set | -----
+ | | 0100111001110110
+= RTR | Pop the condition codes, then return | mmmmm
+ | | 0100111001110111
+= SWAP | Exchange the halves of a register | -mm00
+.W | D/y | 0100100001000yyy
+= TAS | Test a byte and set its top bit | -mm00
+.B | EA(dataalt) | 0100101011mmmnnn
+= TRAP | Call the operating system | -----
+ | V/v | 010011100100vvvv
+= TST | Set the flags from a value | -mm00
+.B .W .L | EA(dataalt) | 01001010ssmmmnnn
+alias: DBRA=DBF BHS=BCC BLO=BCS DBHS=DBCC DBLO=DBCS SHS=SCC SLO=SCS
+generic: ADD=ADD,ADDA,ADDI SUB=SUB,SUBA,SUBI CMP=CMP,CMPA,CMPI,CMPM AND=AND,ANDI OR=OR,ORI EOR=EOR,EORI MOVE=MOVE,MOVEA
+! BFCHG BFCLR BFEXTS BFEXTU BFFFO BFINS BFSET BFTST CALLM CAS CAS2 CHK2 CMP2 DIVSL DIVUL EXTB PACK RTM TRAPCC TRAPEQ TRAPNE UNPK | was added with the MC68020 and does not exist on the MC68000
+! BKPT MOVEC MOVES RTD | was added with the MC68010 and does not exist on the MC68000
+! CINV CPUSH MOVE16 | was added with the MC68040 and does not exist on the MC68000
+! FMOVE FADD FSUB FMUL FDIV FCMP FTST FSQRT FMOVEM FBEQ FBNE | belongs to the MC68881 floating point coprocessor, not to the MC68000
+! PFLUSH PTEST PMOVE | belongs to a memory management unit, not to the MC68000
