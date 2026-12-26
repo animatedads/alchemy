@@ -1,0 +1,1 @@
+struct S{ int a[3]={1,2,3}; int b[4]{4}; char n[8]="hi"; double d[2]={}; int s() const { int t=0; for(int x:a) t+=x; for(int x:b) t+=x; return t; } }; int main(){ S s,q; s.a[0]=10; std::cout<<s.s()<<q.s()<<s.n<<s.d[1]; q=s; std::cout<<q.a[0]; return 0; }

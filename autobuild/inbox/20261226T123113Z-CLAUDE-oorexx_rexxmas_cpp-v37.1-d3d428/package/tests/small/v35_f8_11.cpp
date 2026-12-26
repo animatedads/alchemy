@@ -1,0 +1,1 @@
+int main(){ std::unordered_map<double,int> m; m[1.5]=1; m[0.1]=2; m[-3]=3; for(auto& p:m) std::cout<<p.first<<" "; std::unordered_set<long> s{-1,-2,5}; for(auto x:s) std::cout<<x<<" "; std::unordered_set<bool> b{true,false}; for(auto x:b) std::cout<<x; return 0; }

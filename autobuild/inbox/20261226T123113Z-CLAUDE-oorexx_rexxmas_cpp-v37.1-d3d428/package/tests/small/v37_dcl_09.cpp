@@ -1,0 +1,2 @@
+ 
+int main(){ enum Color{ Red, Green = 5, Blue }; enum class Dir: char{ N = 'n', S = 's' }; enum: int{ Anon = 3 }; enum struct Bits: unsigned{ A = 1u << 0, B = 1u << 1, AB = A | B }; Color c = Blue; Dir d = Dir::S; using enum Dir; Dir e = N; std::cout<<c<<Red<<Anon<<char(d)<<(e == Dir::N)<<static_cast<unsigned>(Bits::AB)<<(c == 6)<<sizeof(Dir)<<(Color)5<<Color(0)<<(Dir::N < Dir::S); Color z{}; std::cout<<z; enum class E2{}; E2 v{7}; std::cout<<int(v); return 0; }
