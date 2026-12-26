@@ -1,0 +1,1 @@
+int main(){ int i=0; auto next=[&]{ return i++; }; int a[5]={0,0,0,0,0}; a[next()]=5; a[next()]+=7; std::vector<int> v(3); v[next()]=9; int* p=a; *(p+next())=4; *p++=1; std::cout<<i<<a[0]<<a[1]<<v[2]<<a[3]<<p-a; int* q=&a[next()]; std::cout<<q-a<<i; return 0; }

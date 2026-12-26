@@ -1,0 +1,1 @@
+int main(){ int i=0; do{ if(i==2) continue; if(i==4) break; std::cout<<i; }while(++i<6); for(int a=0,b=5;a<b;a++,b--) std::cout<<a<<b; while(true){ if(i--==0) break; } std::cout<<i; int k=3; k+=k++*2; std::cout<<(k>0); return 0; }

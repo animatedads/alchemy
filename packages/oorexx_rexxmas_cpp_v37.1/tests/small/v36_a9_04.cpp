@@ -1,0 +1,2 @@
+ void f(const std::vector<std::string>& v){ std::cout<<v.size()<<v[0]; }
+int main(){ std::vector<std::string> v{2,"a"}; std::cout<<v.size()<<v[1]; std::vector<std::string> w{3}; std::cout<<w.size(); std::vector<std::vector<int>> g{2,std::vector<int>(3)}; std::cout<<g.size()<<g[0].size(); std::vector<int> n{3}; std::cout<<n.size(); f({2,"b"}); std::vector<std::string> z{"p","q"}; std::cout<<z.size(); return 0; }

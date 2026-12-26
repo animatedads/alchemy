@@ -1,0 +1,1 @@
+int main(){ std::vector<double> v{1,2,4}; std::cout<<std::accumulate(v.begin(),v.end(),0)<<std::accumulate(v.begin(),v.end(),0.5)<<std::reduce(v.begin(),v.end())/2<<std::inner_product(v.begin(),v.end(),v.begin(),0.0)/2; std::cout<<*std::max_element(v.begin(),v.end())/8; return 0; }

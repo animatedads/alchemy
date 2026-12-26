@@ -1,0 +1,1 @@
+int main(){ std::vector<std::optional<int>> v{1,std::nullopt}; auto w=v; *w[0]=5; std::cout<<*v[0]; std::map<int,std::optional<std::vector<int>>> m; m[1]=std::vector<int>{1}; auto n=m; n[1]->push_back(2); std::cout<<m[1]->size()<<n[1]->size(); return 0; }

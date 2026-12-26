@@ -1,0 +1,1 @@
+int main(){ std::string s="abc"; std::reverse(s.begin(),s.end()); std::cout<<s; std::string r; int c=1; for(size_t i=0;i<std::max(s.size(),size_t(2))||c;i++){ r+=char(48+i%10); c=0; } std::cout<<r; return 0; }

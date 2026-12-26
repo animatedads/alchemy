@@ -1,0 +1,2 @@
+ auto f1(){ return 1; } auto f2(int x) -> double { return x / 2.0; } template<class A, class B> auto f3(A a, B b) -> decltype(a + b) { return a + b; } auto f4() -> std::vector<int> { return {7}; } auto f5(int n){ if(n < 2) return 1; return n * f5(n - 1); } decltype(auto) f6(int x){ return x * 2; } const auto& f7(){ static int s = 6; return s; } int gg = 1; decltype(auto) f8(){ return (gg); }
+int main(){ std::cout<<f1()<<f2(3)<<f3(1, 2.5)<<f4()[0]<<f5(4)<<f6(2)<<f7()<<std::is_same_v<decltype(f8()), int&>; return 0; }

@@ -1,0 +1,1 @@
+int main(){ std::string s; s+=65; s.push_back(66); s=s+(char)67; s.push_back(std::toupper(100)); s+=std::tolower(69); std::cout<<s; s=70; std::cout<<s<<std::string(1,std::toupper(103)); std::cout<<(char)std::toupper(104)<<(int)(char)200; return 0; }

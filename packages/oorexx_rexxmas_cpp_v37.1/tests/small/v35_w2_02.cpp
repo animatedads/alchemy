@@ -1,0 +1,2 @@
+ struct D{ bool r; D(bool x=false):r(x){} bool operator()(int a,int b) const { return r?b<a:a<b; } };
+int main(){ std::set<int,D> s(D(true)); s.insert(1); s.insert(2); std::cout<<*s.begin(); std::set<int,D> t; t.insert(1); t.insert(2); std::cout<<*t.begin(); auto u=s; std::cout<<*u.begin(); std::priority_queue<int,std::vector<int>,D> q(D{true}); q.push(1); q.push(5); std::cout<<q.top(); std::map<int,int,D> m(D(true)); m[1]; m[4]; std::cout<<m.begin()->first; return 0; }

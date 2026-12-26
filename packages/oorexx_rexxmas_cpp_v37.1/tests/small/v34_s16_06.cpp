@@ -1,0 +1,1 @@
+int main(){ std::cout<<std::atan2(1,1)<<std::hypot(1,1)<<std::sin(0)<<std::cos(0)/2<<std::tan(0.5)<<std::asin(1)<<std::acos(0)<<std::sinh(1)<<std::tanh(1)<<std::isinf(1/0.0)<<std::signbit(-0.0)<<std::copysign(3,-1)<<std::fmax(1,2.5)<<std::fmin(1,2)/4; return 0; }

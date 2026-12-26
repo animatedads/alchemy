@@ -1,0 +1,1 @@
+int main(){ std::string s="abc"; std::transform(s.begin(),s.end(),s.begin(),::toupper); std::cout<<s; std::string t; std::transform(s.begin(),s.end(),std::back_inserter(t),[](char c){ return c+1; }); std::cout<<t; int a[3]={1,2,3},b[3]; std::transform(a,a+3,b,[](int x){ return -x; }); std::cout<<b[2]; return 0; }
