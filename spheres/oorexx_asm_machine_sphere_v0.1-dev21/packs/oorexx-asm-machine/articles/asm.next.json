@@ -1,0 +1,27 @@
+{
+ "kind": "article",
+ "id": "asm.next",
+ "sphere": "oorexx-asm-machine",
+ "version": "0.1-dev21",
+ "title": "Not done yet",
+ "section": "qualification",
+ "summary": "Floating point and vector instructions, privileged state and interrupts, timers, the XW instructions of WCH, the 65C02, a linker, macros. x87, MMX, SSE3 and later, AVX. Thread-local storage and DWARF. Unknown bits travel through arithmetic on x86-64 only; the other chips refuse at the arithmetic. For the ATmega: TWI, SPI slave. For the STM32F103: the real-time clock, USB, writing the flash, HardFault handlers. Other microcontrollers: the STM32F4 needs the floating-point unit of the Cortex-M4. For the Machine Interface: queues, libraries, data pointers, floating point, SCANWC, files. For RPG: display files, secondary files and matching records, edit words; for RPG IV: files, free form, procedures, integers, dates. For the FPGA: more than one clock, multiplier blocks, Gowin block RAM, interrupts to the chip, reading Verilog.",
+ "authority": "built and tested offline (architecture Tom Dyer; code Claude (Opus 5.6) up to 0.1-dev18, and Claude (Fable 5.2) from 0.1-dev19, who wrote this; 2026-12-26; Machine Interface in the four releases 0.1-dev10, 0.1-dev11, 0.1-dev12 and 0.1-dev13 by Claude (Fable 5.2))",
+ "invariants": [
+  "What is missing is refused by name, never guessed"
+ ],
+ "procedure": [
+  "Requests go to lane rexxmas-asm"
+ ],
+ "provenance": [
+  {
+   "artifact": "packages/oorexx_asm_machine_v0.1-dev21/README.md",
+   "sha256": "373fdd97164331fa2ee9ce9b6f6e9e4e1cfa56ed3f811f4cdd57c71db4cb17f7",
+   "claim": "limits"
+  }
+ ],
+ "qualification_boundaries": {
+  "status": "1978 suite checks pass; 0 unexplained differences from hardware, QEMU, SingleStepTests, uCsim or simavr; 63 of 63 compiled C runs agree",
+  "field": "ooRexx 5.3.0 from the GitHub mirror; dev1 to dev20 also in Autobuild; not run on r13196"
+ }
+}
