@@ -1,0 +1,16 @@
+Forms of the standard library that were taken out of the probe lines of v38.5 because the interpreter refuses them by name.
+Each one is refused with a message; none gives a wrong answer.
+
+<span>        std::span
+<functional>  std::reference_wrapper, std::ref and std::cref kept in a container
+<iterator>    std::istream_iterator, std::make_reverse_iterator, std::make_move_iterator, std::iterator_traits
+<cmath>       std::div, std::fpclassify, std::scalbn, std::frexp, std::modf
+<string>      string::copy, string::capacity (its value is the library's own choice)
+<iomanip>     std::showpoint
+<istream>     gcount, tellg, seekg, unget, putback
+<ios>         setf and unsetf with a base
+<optional>    std::in_place
+<map>         extract (node handles)
+<forward_list> erase_after of a range, insert_after of more than one value
+<exception>   noexcept of a call into the library
+<algorithm>   std::minmax of two values that are gone after the statement, kept in a pair of values
