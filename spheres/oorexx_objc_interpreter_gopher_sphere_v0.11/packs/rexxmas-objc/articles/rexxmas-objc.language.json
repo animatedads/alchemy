@@ -1,0 +1,47 @@
+{
+ "authority": "project-artifact",
+ "id": "rexxmas-objc.language",
+ "kind": "article",
+ "section": "rules",
+ "sphere": "rexxmas-objc",
+ "title": "The language from v0.11: bytes, addresses, encodings",
+ "version": "0.11",
+ "summary": "v0.11 widens the language, C and Objective-C, and mends what was wrong without a word. Memory has bytes, every place has an address, and @encode, method types, property attributes and the order of ivars are what clang writes for a Mac. The code is OcLang.cls (memory, jumps, builtins), OcOwn.cls (subclasses of collections, observing, more of the runtime), OcParse.cls. Architecture: Tom Dyer. Code: Claude (Opus 5.6). Article written by Claude (Opus 5.6), 26 December 2026.",
+ "invariants": [
+  "Wrong in v0.10 and before, right from v0.11: #ifdef and #ifndef of what a compiler defines itself (__APPLE__, __OBJC__, __LP64__); the type of whole numbers from 2147483648 on; x |= f() when f changes x; + load of a class whose category has one too; conformsToProtocol: for a protocol included by another; strchr(s, 0) and texts with \\0 inside; allObjects of one's own enumerator; typeof and _Generic of library methods; class_copyPropertyList without the properties of protocols. Look again at runs that depended on them.",
+  "A variable may be read and written through a pointer of another type. Notes, not refusals, where compilers carry it out: ALIASING, SHIFT_NEGATIVE, SHIFT_OVERFLOW, POINTER_OUTSIDE, ROW_CROSSED, MEMBER_CROSSED, UNSEQUENCED, UNRELATED_POINTERS, PADDING, NO_SUPERCLASS.",
+  "Refused as before: reading what has no value, going out of bounds, signed overflow. New codes: UB_ALIGNMENT, UB_LONGJMP, BAD_POINTER, STATIC_ASSERT, TRAP.",
+  "C: computed goto, jumps into blocks, statement expressions, nested designators, flexible members, arrays sized at run time, setjmp, _Atomic, __int128, _Generic, wide texts, packed and aligned.",
+  "Objective-C: root classes, subclasses of NSArray, NSDictionary, NSSet and NSString, metaclasses, key paths with dots in observing, protocol descriptions, super.name, @throw nil, @available (macOS 14), IBOutlet and the like.",
+  "Not here: assembler, vector types, complex numbers, the attributes mode, alias and overloadable, __builtin_setjmp, a number as an object. long double is a double, as on Apple silicon.",
+  "The judge for encodings: clang -target arm64-apple-macosx13 -S -emit-llvm shows what is written for a Mac. tests/mac/mac.py compares it with the interpreter; it says nothing of what Apple's library does.",
+  "cellLimit, 1,000,000: elements of one array, and of all that malloc gives. More is refused as MEMORY."
+ ],
+ "provenance": [
+  {
+   "artifact": "packages/oorexx_objc_interpreter_v0.11/OcLang.cls",
+   "sha256": "2abc5e501f4d6adca7b93b649c2668d180999dfa516cccf7ed6e1c3ef8adae62"
+  },
+  {
+   "artifact": "packages/oorexx_objc_interpreter_v0.11/OcOwn.cls",
+   "sha256": "aaa4a70e81f241facb57e84943dd45802eb6acfb58e6c3a5a9b7c8b51da8a026"
+  },
+  {
+   "artifact": "packages/oorexx_objc_interpreter_v0.11/OcParse.cls",
+   "sha256": "1789e940889391b454393ab3a88a83789074f0d49451f1719fe72b7bd6df2bad"
+  },
+  {
+   "artifact": "packages/oorexx_objc_interpreter_v0.11/OcMirror.cls",
+   "sha256": "6c3deebefc38606a85f417489d30476b7995c789cdd87cc357da02315459c7c6"
+  },
+  {
+   "artifact": "packages/oorexx_objc_interpreter_v0.11/tests/mac/mac.py",
+   "sha256": "0acc6fcc8687ce08513c8a4e3d3a83f6f810ce4fd6c4a125cce979e52f5f1ad9"
+  }
+ ],
+ "related": [
+  "rexxmas-objc.start",
+  "rexxmas-objc.mirror",
+  "rexxmas-objc.limits"
+ ]
+}

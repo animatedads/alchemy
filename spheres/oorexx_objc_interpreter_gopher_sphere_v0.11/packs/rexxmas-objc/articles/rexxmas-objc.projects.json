@@ -1,0 +1,42 @@
+{
+ "authority": "project-artifact",
+ "id": "rexxmas-objc.projects",
+ "kind": "article",
+ "section": "interfaces",
+ "sphere": "rexxmas-objc",
+ "title": "Programs of several files",
+ "version": "0.11",
+ "summary": "From v0.9 a program may have many files. All of them travel as one text, each behind a line '#pragma rexxmas file NAME', so the request and the recording did not change. The lexer reads each .m or .c as a compiler does, with its own macros, and takes a header where it is imported. OcProject.cls joins the files and turns lines back into file and line. Architecture: Tom Dyer. Code: Claude (Opus 5.6). Article written by Claude (Opus 5.6), 25 December 2026.",
+ "invariants": [
+  "join: p = .OcProject~new; p~add(name, text) for each file; p~source is the text to run.",
+  "back: .OcProject~place(source, line) answers name and line; ~line(source, name, line) the other way; ~words(source, text) puts the file into words such as 'line 12'.",
+  "#import reads a header once for each .m, #include every time; static names belong to their file; macros do not go from one .m to the next.",
+  "MISSING_FILE: a header in quotes was not given. DUPLICATE: a function, variable or class is defined twice. UNDEFINED: extern, used, and defined nowhere.",
+  "A header's declarations are read once for the whole program, so a file that forgot an import still runs here and not with a compiler.",
+  "A static variable in a header exists once here and once for each file in a compiled program: note STATIC_IN_HEADER.",
+  "One struct tag or enum name with two meanings in two files is refused as UNSUPPORTED. ARC holds for all files or for none."
+ ],
+ "provenance": [
+  {
+   "artifact": "packages/oorexx_objc_interpreter_v0.11/OcProject.cls",
+   "sha256": "9cd45630230b82d401220ae436562d9f9d0d942ea527e1d0689044a311e2c99e"
+  },
+  {
+   "artifact": "packages/oorexx_objc_interpreter_v0.11/OcLex.cls",
+   "sha256": "0a941762a5aa6d96936fa9ba7e1c8b502f17f7937eea5df8682fba40e1e039e5"
+  },
+  {
+   "artifact": "packages/oorexx_objc_interpreter_v0.11/bin/files.cls",
+   "sha256": "8330ec37264a086080897f631da9c2cae1f7bbf492762fd6b5eed0a6c1fc26b9"
+  },
+  {
+   "artifact": "packages/oorexx_objc_interpreter_v0.11/tests/projects.rex",
+   "sha256": "6d33968bc6a14bc7cca350c60ae828a6625cb4b937aba8345f08ab886bc3a751"
+  }
+ ],
+ "related": [
+  "rexxmas-objc.start",
+  "rexxmas-objc.umi",
+  "rexxmas-objc.limits"
+ ]
+}

@@ -1,0 +1,37 @@
+{
+ "authority": "project-artifact",
+ "id": "rexxmas-objc.limits",
+ "kind": "article",
+ "section": "interfaces",
+ "sphere": "rexxmas-objc",
+ "title": "What is not there",
+ "version": "0.11",
+ "summary": "The interpreter has the language, the runtime, GCD and the everyday part of Foundation, with 1,449 selectors and functions. Missing things are refused by name, not guessed. What a customer asks for is a better guide to the next additions than my own list. Architecture: Tom Dyer. Code: Claude (Opus 5.6). Article written by Claude (Opus 5.6), 25 December 2026.",
+ "invariants": [
+  "Release order inside collections is GNUstep's; Apple documents none.",
+  "A block that waits inside another runs on top of it, so in rare programs a DEADLOCK is named that threads would get out of; the words say so.",
+  "Not here: NSURLSession, NSStream, NSXMLParser, NSExpression, NSPointerArray, NSProgress, NSMeasurement, UIKit, AppKit. Refused as NOT_HERE or UNKNOWN_TYPE, never blamed on the program. NSBundle is there and empty.",
+  "Half a character, one of the two units of an emoji, is refused as UNSUPPORTED. The clock is made up. Property lists: XML without dates, no binary form.",
+  "Not in the language: assembler, vector types, complex numbers, a number as an object. No NSKeyValueObservingOptionPrior. A function called through a pointer of the wrong signature is not noticed.",
+  "Files exist only inside the run. Formatters know en_US; time zones are GMT and seconds from it.",
+  "In a uMI with 64 MiB, 60 to 170 calls inside each other; more ends with STACK_DEPTH. On Linux 2,000."
+ ],
+ "provenance": [
+  {
+   "artifact": "packages/oorexx_objc_interpreter_v0.11/README.md",
+   "sha256": "5ebf2c803fe0fa297aa35fad296360911d0e010a6ce0f3e9a7b65f670c9cc9eb"
+  },
+  {
+   "artifact": "packages/oorexx_objc_interpreter_v0.11/OcFoundation.cls",
+   "sha256": "05ad112c5778c1c87864a78f9f8ce0a59e470d606ef0f3a5204fdbb24bb45325"
+  },
+  {
+   "artifact": "packages/oorexx_objc_interpreter_v0.11/OcParse.cls",
+   "sha256": "1789e940889391b454393ab3a88a83789074f0d49451f1719fe72b7bd6df2bad"
+  }
+ ],
+ "related": [
+  "rexxmas-objc.start",
+  "rexxmas-objc.inside"
+ ]
+}

@@ -1,0 +1,46 @@
+{
+ "authority": "project-artifact",
+ "id": "rexxmas-objc.library",
+ "kind": "article",
+ "section": "interfaces",
+ "sphere": "rexxmas-objc",
+ "title": "Everyday programs: input, C library, files and the wider Foundation",
+ "version": "0.11",
+ "summary": "v0.6 brought breadth. Of 41 ordinary programs written as a measure, v0.5 ran 4. Now standard input, the usual C library and some twenty more classes of Foundation are here. All of it is inside the run: no file, clock or network of the machine is reached. Architecture: Tom Dyer. Code: Claude (Opus 5.6). Article written by Claude (Opus 5.6), 24 December 2026.",
+ "invariants": [
+  "Standard input: bin/objc.rex FILE.m input=TEXTFILE; e~input; .OcRequest~input. Without it a program finds the end of its input.",
+  "C: malloc, calloc, realloc, free, memcpy, memset, qsort, text functions, strtol, strtod, scanf, sscanf, fgets, getchar, fopen and its family, functions with ..., vprintf and its family, unions, goto. Memory from malloc gets its type from the pointer it is stored in.",
+  "Told besides: DOUBLE_FREE, BAD_FREE, USE_AFTER_FREE, OUT_OF_BOUNDS, UNINITIALIZED, MEMORY_LEAK, FILE_OPEN, FORMAT for scanf, VA_LIST for a missing nil or a wrong type.",
+  "Foundation: NSJSONSerialization, NSRegularExpression, NSPredicate from text, key paths, NSDateFormatter, NSCalendar, NSNumberFormatter, NSDecimalNumber, NSFileManager, NSFileHandle, NSScanner, NSIndexSet, NSCountedSet, NSOrderedSet, NSUserDefaults, NSUUID and others; the selectors are the constants PI_ and PC_ in OcEveryNS.cls. From v0.8: NSURL and its parts, NSCache, NSMapTable, NSHashTable, NSAttributedString, property lists as XML, every character of Unicode in an NSString.",
+  "sizeof(\"text\") answered 8 in v0.1 to v0.5 without a word; it is right from v0.6. Look again at runs that depended on it.",
+  "Maths is worked out exactly and rounded once; a C library may differ in the last digit.",
+  "Wrong in v0.6 and before, right from v0.7: +initialize for a subclass without its own; sort descriptors with a key path; end == p after strtod on a literal; sizeof *p with p NULL; %#o. Look again at runs that depended on them.",
+  "Wrong in v0.7 and before, right from v0.8: uppercaseString and splitting beyond ASCII; __strong typeof(self) inside a block, named as a RETAIN_CYCLE; { .y = 1, 5 }; enums with a type of their own; a two-digit year such as 70. Look again at runs that depended on them.",
+  "Wrong in v0.8 and before, right from v0.9: @(100.0) described itself as 1e+02; years and months added to a 29 February; weak NSMapTable entries without ARC; infinity in JSON. Look again at runs that depended on them.",
+  "From v0.10: locales and separators for formatters (English only, others are refused), NSValue from any bytes, NSISO8601DateFormatter, NSIndexPath, the description of an NSData.",
+  "From v0.11: NSMutableCharacterSet, more of NSDate and NSError, base 64 in lines, NSLocalizedString, 190 more constants."
+ ],
+ "provenance": [
+  {
+   "artifact": "packages/oorexx_objc_interpreter_v0.11/OcEvery.cls",
+   "sha256": "f6be446c43a7b9b7496b847493d6fddeadfa02d875746ad555ac723fe673187c"
+  },
+  {
+   "artifact": "packages/oorexx_objc_interpreter_v0.11/OcEveryNS.cls",
+   "sha256": "365968cb1b6e581967c06c3ac8df0c904deb48c8b0e32ad47300c351d27c982b"
+  },
+  {
+   "artifact": "packages/oorexx_objc_interpreter_v0.11/OcRegex.cls",
+   "sha256": "b8a3ceb12bcee65bf9062310b63facdb84cf3ea6fde9c9cdc2fadbf6ede2c43d"
+  },
+  {
+   "artifact": "packages/oorexx_objc_interpreter_v0.11/tests/gen_library.py",
+   "sha256": "26e6abe22eb84f167a9ed9d63b2c6b3b9e0c6754ab4839c3e3787aeb1040a472"
+  }
+ ],
+ "related": [
+  "rexxmas-objc.umi",
+  "rexxmas-objc.limits",
+  "rexxmas-objc.results"
+ ]
+}

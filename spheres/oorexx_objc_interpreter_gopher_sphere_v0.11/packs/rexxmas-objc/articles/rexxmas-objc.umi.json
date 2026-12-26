@@ -1,0 +1,53 @@
+{
+ "authority": "project-artifact",
+ "id": "rexxmas-objc.umi",
+ "kind": "article",
+ "section": "interfaces",
+ "sphere": "rexxmas-objc",
+ "title": "In a uMI: one text in, one text out; and failing each call in its turn",
+ "version": "0.11",
+ "summary": "umi/objc_run.rex is the interpreter as one source text without a file, command, clock or hash. It takes a request and answers a recording, written while the program runs. Checked in the genuine native ooRexx uMI of ChatGPT with 64 MiB of heap, not in QEMU. Tom Dyer decided that engines run on uMIs and that no SHA-256 is written in Rexx, so the parent hashes. Architecture: Tom Dyer. Code: Claude (Opus 5.6). Article written by Claude (Opus 5.6), 24 December 2026.",
+ "invariants": [
+  "From v0.8: the job is umi/objc_load.rex, two lines, and umi/objc_run.rex goes with it as a read-only resource (kind 1) of that name. As the job itself the guest keeps a second, translated copy, and 11 of 276 small programs ended with System resources exhausted.",
+  "Entry: the routine ocRun(request [, job, step]), or the program itself with the request as its argument.",
+  "Request, one line each: OBJC_RUN/1; at will MODE arc|mrc, UNTIL n, STEPS n, BYTES n, CALLS 1, INPUT text (coded as SOURCE is), CHANGE step 00 function 00 variable 00 value, FAULT kind 00 fields; then SOURCE with backslash, 00, 0a and 0d escaped. .OcRequest makes it.",
+  "FAULT: ALLOC n; THROW step; ANSWER name k value; RAISE name k exception reason; DUMMY name values (nil or =text); DUMMYTHROW name exception reason.",
+  "Answer: OBJC_RECORDING/2 text for .OcRecording~read, or OBJC_NOT_RUN/1 with a WHY. Codes to know: RECORDING_FULL (outcome STOPPED), STEP_LIMIT and MEMORY (outcome REFUSE).",
+  "Exploring: with CALLS 1 events of kind CALL hold name, number and failing answer. Run once for each with FAULT ANSWER of those three, or FAULT ALLOC number when the name is alloc.",
+  "tests/native.rex does the check; GRID_UMI_NATIVE names the executable.",
+  "Size: the text has 929 KB, without comments. BYTES 6,000,000, the default, fits in 64 MiB.",
+  "A program of several files goes in as one SOURCE: .OcProject~new, ~add(name, text) for each, ~source. OcProject.cls needs no other class, so a parent can load it alone. The recording is as before; .OcProject~place(source, line) gives file and line.",
+  "Depth, from v0.10: 60 to 170 calls inside each other, by what is between them; v0.9 had 10 to 50. When a stack of 512 KiB is nearly full the call goes on in another activity and the first waits; a uMI has three to spare. Every method of the engine is unguarded for this. More ends with STACK_DEPTH.",
+  "In v0.6 to v0.9 a ring of C structs, any doubly linked list, could not be recorded: OBJC_NOT_RUN, Insufficient control stack space, or a segmentation fault of ooRexx. From v0.10 values that point on are followed for four pointers."
+ ],
+ "provenance": [
+  {
+   "artifact": "packages/oorexx_objc_interpreter_v0.11/OcRun.cls",
+   "sha256": "1fe61f5e6357a4c32a1f3bdf1930fe0478258dbba5c6178f924abd2d8c88914b"
+  },
+  {
+   "artifact": "packages/oorexx_objc_interpreter_v0.11/umi/objc_run.rex",
+   "sha256": "8b7f143062be6b63cd9866e805cf5b0e2a5f0d7da680b46ccb53c4209e16b173"
+  },
+  {
+   "artifact": "packages/oorexx_objc_interpreter_v0.11/tests/faults.rex",
+   "sha256": "9b2426ecaaad7701e6e13e3542d3f8c090d33e56a7f24ae0e73169abd789c25e"
+  },
+  {
+   "artifact": "packages/oorexx_objc_interpreter_v0.11/tests/native.rex",
+   "sha256": "4a37a244c1a097797e0fda7e601c9bc1c8ae055cb9db90d84a56cb089cd1e3bf"
+  },
+  {
+   "artifact": "packages/oorexx_objc_interpreter_v0.11/umi/objc_load.rex",
+   "sha256": "f1526b290360a2678eb223bb5fce2ee6fb7c117da43b811295a6c293250890f8"
+  },
+  {
+   "artifact": "packages/oorexx_objc_interpreter_v0.11/OcProject.cls",
+   "sha256": "9cd45630230b82d401220ae436562d9f9d0d942ea527e1d0689044a311e2c99e"
+  }
+ ],
+ "related": [
+  "rexxmas-objc.recording",
+  "rexxmas-objc.tools"
+ ]
+}

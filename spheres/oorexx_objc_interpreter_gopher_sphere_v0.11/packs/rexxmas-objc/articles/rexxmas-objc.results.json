@@ -1,0 +1,53 @@
+{
+ "authority": "project-artifact",
+ "id": "rexxmas-objc.results",
+ "kind": "article",
+ "section": "results",
+ "sphere": "rexxmas-objc",
+ "title": "What was measured, and against what",
+ "version": "0.11",
+ "summary": "Checked against clang 18 with libobjc2, gnustep-base, Apple's libdispatch and LLVM's ThreadSanitizer with dispatch support, all built from source, not against Apple's Foundation. The random programs come from the author's own generators, so they show that the parts agree; the GNUstep files show how much real code is covered, and that is still little. Architecture: Tom Dyer. Code: Claude (Opus 5.6). Article written by Claude (Opus 5.6), 24 December 2026.",
+ "invariants": [
+  "v0.11, programs not mine: GCC's C tests, 1,338 of 1,522 right, 184 refused by name, none wrong. GCC's Objective-C tests: 141 of the 147 that pass with clang. c-testsuite: 214 of 220 right, 5 refused, 1 wrong. ChatGPT's 240 C cases: 218 as expected there, the rest other names or notes.",
+  "v0.11, programs of mine that use the language hard, written before trying them: 29 of 37 right at the first go, 3 wrong without a word, 5 others; all now.",
+  "v0.11 against what clang writes for a Mac: 21 new random programs, 1,075 of 1,075 facts the same. Against Muse's list of Apple's API v0.1.0: 374 of 383 names, 48 of 48 examples, 17 of 17 exceptions.",
+  "v0.10: 12 everyday programs written before looking at what would run: 9 right at the first go, 3 refused; all now.",
+  "v0.9: 6 programs of 3 to 6 files, written when it stood and before looking at what would run: 6 right at the first go, as clang has them. 13 projects and 13 broken ones are kept.",
+  "Whole small programs, right at the first go, each batch written before looking at what would run. 28 on v0.8 when it stood: 21; 4 refused, 2 wrong in a value, 1 in an object's life. The 24 written to ask for what v0.7 lacked: 7 on v0.7. All are right now. The 28 are the fairest figure.",
+  "727 files of GNUstep's own tests (libs-base 556d5d4) on v0.11: 231 ran to the end, 1,198 checks passed, 114 failed, 490 files refused. 48 of the failures are one file that wants equal dictionaries to be unequal.",
+  "400 kept programs print what is kept with them; for 27 (tests/apple) no compiled program agrees and Apple's documentation was followed, 8 (tests/mac) follow clang for a Mac. 137 of 137 programs that go wrong, or look so, are told right, on the right line.",
+  "56 random programs on v0.10 with new seeds: 52 the same, 2 refused for undefined behaviour, 2 where GNUstep reads a text with two signs in its own way.",
+  "v0.11 in the native uMI (dev37, 64 MiB): 411 of 411 programs, the same bytes as on Linux. The journal: 54,089 steps and 5,361 runs, all the same.",
+  "15 deliberate breaks in v0.6: 10 caught at first, all 15 after the tests they asked for were written.",
+  "20 written programs: 20 do what the compiled ones do.",
+  "40 random programs new to v0.5: 39 the same, 1 refused for undefined behaviour. 40 new to v0.4: all the same. 100 new to v0.3: 97 the same, 2 refused for undefined behaviour, 1 differs by a minus zero that was noted.",
+  "40 random GCD programs on v0.2: race or no race in all 40 as ThreadSanitizer says. 300 earlier ones: 298, and the other 2 are races it did not meet.",
+  "25 deliberate breaks on v0.2: all caught, after five had shown what was not tested.",
+  "The check of Cornerman Bench (REQ-00014889) on v0.5: every step from the last to the first, twice, against one recorded run, with and without a change by hand: 36 of 36, 606 stops.",
+  "The journal of v0.4, against runs that know nothing of it: 9,907 steps and 1,830 stopped runs of 125 programs, all the same. 21 deliberate breaks: 19 caught, 2 change nothing that shows.",
+  "v0.5 in ChatGPT's native ooRexx uMI (dev37, 64 MiB heap): 66 programs give the same bytes as on Linux. 34 of 34 checks of requests, faults and exploring; 16 deliberate breaks, 15 caught, 1 costs memory only.",
+  "Not measured for v0.11: ThreadSanitizer, deliberate breaks, QEMU, guest dev38. Those figures are of the versions named."
+ ],
+ "provenance": [
+  {
+   "artifact": "packages/oorexx_objc_interpreter_v0.11/tests/run.rex",
+   "sha256": "4cb26b85dfffce614f1d3bdcfae454910c1486d84e1601a9e48726f1b5eeb241"
+  },
+  {
+   "artifact": "packages/oorexx_objc_interpreter_v0.11/tests/horrors.rex",
+   "sha256": "2bd40e1b058ff5277adfe437e475a6f69b129bceb531679139f5f92fd3994a2b"
+  },
+  {
+   "artifact": "packages/oorexx_objc_interpreter_v0.11/tests/gen.py",
+   "sha256": "361e16004be666c76420449082f0fbd86b9db54ad54d80cd1c8b99adc6acff04"
+  },
+  {
+   "artifact": "packages/oorexx_objc_interpreter_v0.11/README.md",
+   "sha256": "5ebf2c803fe0fa297aa35fad296360911d0e010a6ce0f3e9a7b65f670c9cc9eb"
+  }
+ ],
+ "related": [
+  "rexxmas-objc.start",
+  "rexxmas-objc.limits"
+ ]
+}

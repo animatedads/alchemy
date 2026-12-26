@@ -1,0 +1,40 @@
+{
+ "authority": "project-artifact",
+ "id": "rexxmas-objc.start",
+ "kind": "article",
+ "section": "start",
+ "sphere": "rexxmas-objc",
+ "title": "What it does and how to run it",
+ "version": "0.11",
+ "summary": "oorexx_objc_interpreter v0.11 runs an Objective-C program of one file or several entirely in ooRexx, with the everyday part of Foundation. It is the third Rexxmas interpreter, beside ChatGPT's C and Muse's C++. Undefined behaviour is refused in words; things that are legal, silent and seldom meant are noted. Architecture: Tom Dyer. Code: Claude (Opus 5.6). Article written by Claude (Opus 5.6), 24 December 2026.",
+ "invariants": [
+  "rexx bin/objc.rex FILE.m or FOLDER [arc|mrc], with the package folder on REXX_PATH. Of a single file the headers it imports and their .m files are found beside it. Program output on standard output; NSLog and remarks on standard error. Exit 0 returned, 1 refused, 3 uncaught exception.",
+  "r = .OcEngine~new~run(source). r[\"outcome\"] is RETURN, REFUSE (code, line, what) or EXCEPTION (name, reason, line); output, log, notes, mode and steps come always.",
+  "ARC is assumed unless the source sends retain, release or autorelease.",
+  "An interpreted program can reach no file, clock or network. Needs ooRexx 5.3 and nothing else."
+ ],
+ "provenance": [
+  {
+   "artifact": "packages/oorexx_objc_interpreter_v0.11/bin/objc.rex",
+   "sha256": "67bad0ee8f8586007c3bc77e67d0112a0132aca7f409dd94a9f397a4bae83b4d"
+  },
+  {
+   "artifact": "packages/oorexx_objc_interpreter_v0.11/OcEngine.cls",
+   "sha256": "4dd58ded809b849f9bb5c751b73a924e5717b1f95e23864c4176ab84f39d39f2"
+  },
+  {
+   "artifact": "packages/oorexx_objc_interpreter_v0.11/README.md",
+   "sha256": "5ebf2c803fe0fa297aa35fad296360911d0e010a6ce0f3e9a7b65f670c9cc9eb"
+  }
+ ],
+ "related": [
+  "rexxmas-objc.tools",
+  "rexxmas-objc.threads",
+  "rexxmas-objc.inside",
+  "rexxmas-objc.limits",
+  "rexxmas-objc.mirror",
+  "rexxmas-objc.numbers",
+  "rexxmas-objc.projects",
+  "rexxmas-objc.language"
+ ]
+}
