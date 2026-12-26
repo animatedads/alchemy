@@ -1,0 +1,1 @@
+int main(){ std::unordered_set<int> s{1,2,3,40,17}; for(int x:s) std::cout<<x<<" "; s.insert(14); s.erase(2); for(int x:s) std::cout<<x<<" "; std::unordered_set<int> t=s; t.insert(5); for(int x:t) std::cout<<x<<" "; std::cout<<s.size(); return 0; }

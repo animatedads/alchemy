@@ -1,0 +1,1 @@
+struct S{ int n; S(int k=0):n(k){} S& operator++(){ ++n; return *this; } S operator++(int){ S t=*this; n++; return t; } S& operator--(){ --n; return *this; } operator int() const { return n; } }; int main(){ S s(5); std::cout<<s++<<s<<++s<<--s; int z=s+1; std::cout<<z; return 0; }

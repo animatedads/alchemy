@@ -1,0 +1,2 @@
+#include <bits/stdc++.h>
+int main(){ int i = 0; unsigned char* p = reinterpret_cast<unsigned char*>(&i); p[0] = 1; printf("%d\n", i); struct S { std::uint16_t a; std::uint32_t b; double d; } s{1, 2, 0.0}; unsigned char* q = reinterpret_cast<unsigned char*>(&s); q[0] = 2; q[7] = 1; q[4] = 1; q[8] = 0x40; printf("%u %u %g\n", s.a, s.b, s.d); float f = 0; reinterpret_cast<unsigned char*>(&f)[3] = 0x40; printf("%g\n", f); signed char neg = -1; p[1] = neg; printf("%d\n", i); char buf[4]; int v = 0x61626364; std::memcpy(buf, &v, 4); printf("%c%c\n", buf[0], buf[3]); }
