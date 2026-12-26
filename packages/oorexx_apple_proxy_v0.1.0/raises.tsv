@@ -1,0 +1,19 @@
+# RAISES lines: class, - or +, selector, exception, condition, URL, tier
+# Architecture: Tom Dyer. Written by Muse (Muse Spark 1.3).
+RAISES	NSArray	-	objectAtIndex:	NSRangeException	index beyond the end	https://developer.apple.com/documentation/foundation/nsarray	DOCUMENTED
+RAISES	NSString	-	characterAtIndex:	NSRangeException	index beyond the end	https://developer.apple.com/documentation/foundation/nsstring	DOCUMENTED
+RAISES	NSString	-	substringFromIndex:	NSRangeException	index beyond the end	https://developer.apple.com/documentation/foundation/nsstring	DOCUMENTED
+RAISES	NSString	-	substringToIndex:	NSRangeException	index beyond the end	https://developer.apple.com/documentation/foundation/nsstring	DOCUMENTED
+RAISES	NSMutableArray	-	addObject:	NSInvalidArgumentException	object is nil	https://developer.apple.com/documentation/foundation/nsmutablearray	DOCUMENTED
+RAISES	NSMutableArray	-	insertObject:atIndex:	NSRangeException	index beyond the end	https://developer.apple.com/documentation/foundation/nsmutablearray	DOCUMENTED
+RAISES	NSMutableArray	-	removeObjectAtIndex:	NSRangeException	index beyond the end	https://developer.apple.com/documentation/foundation/nsmutablearray	DOCUMENTED
+RAISES	NSMutableDictionary	-	setObject:forKey:	NSInvalidArgumentException	object or key is nil	https://developer.apple.com/documentation/foundation/nsmutabledictionary	DOCUMENTED
+RAISES	NSMutableDictionary	-	removeObjectForKey:	NSInvalidArgumentException	key is nil	https://developer.apple.com/documentation/foundation/nsmutabledictionary	BELIEVED
+RAISES	NSDictionary	-	initWithObjects:forKeys:	NSInvalidArgumentException	an object or key is nil	https://developer.apple.com/documentation/foundation/nsdictionary	BELIEVED
+RAISES	NSString	-	stringByAppendingString:	NSInvalidArgumentException	argument is nil	https://developer.apple.com/documentation/foundation/nsstring	BELIEVED
+RAISES	NSObject	-	doesNotRecognizeSelector:	NSInvalidArgumentException	unrecognized selector sent to instance	https://developer.apple.com/documentation/objectivec/nsobject	DOCUMENTED
+RAISES	NSException	-	raise	(the exception itself)	always raises the named exception	https://developer.apple.com/documentation/foundation/nsexception	DOCUMENTED
+RAISES	NSMutableString	-	insertString:atIndex:	NSRangeException	index beyond the end	https://developer.apple.com/documentation/foundation/nsmutablestring	BELIEVED
+RAISES	NSMutableString	-	deleteCharactersInRange:	NSRangeException	range beyond the end	https://developer.apple.com/documentation/foundation/nsmutablestring	BELIEVED
+RAISES	NSArray	-	subarrayWithRange:	NSRangeException	range beyond the end	https://developer.apple.com/documentation/foundation/nsarray	BELIEVED
+RAISES	NSData	-	subdataWithRange:	NSRangeException	range beyond the end	https://developer.apple.com/documentation/foundation/nsdata	BELIEVED
