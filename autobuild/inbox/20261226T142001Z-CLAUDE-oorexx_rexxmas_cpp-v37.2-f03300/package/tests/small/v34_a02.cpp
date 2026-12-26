@@ -1,0 +1,1 @@
+struct A{ int a=1; }; struct B{ int b=2; virtual int g(){ return b; } virtual ~B(){ std::cout<<"~B"; } }; struct C:A,B{ int c=3; int g() override { return a+b+c; } ~C(){ std::cout<<"~C"; } }; int f(A& x){ return x.a++; } int main(){ C c; B* p=&c; p->b=7; std::cout<<p->g()<<f(c)<<c.a<<static_cast<C*>(p)->a<<sizeof(A); if(auto q=dynamic_cast<C*>(p)) std::cout<<q->c; return 0; }

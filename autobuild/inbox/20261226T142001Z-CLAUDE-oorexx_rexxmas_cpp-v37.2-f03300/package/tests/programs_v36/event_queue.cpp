@@ -1,0 +1,4 @@
+#include <bits/stdc++.h>
+enum class Kind : std::uint8_t { Arrive = 1, Leave, Stop }; struct Ev { double at; Kind k; int who; auto operator<=>(const Ev& o) const { return at <=> o.at; } };
+int main() { std::priority_queue<Ev, std::vector<Ev>, std::greater<>> q; for (int i = 0; i < 5; ++i) q.push({i * 1.5, Kind::Arrive, i}); q.push({6.5, Kind::Stop, -1}); int inside = 0, peak = 0; double busy = 0, last = 0;
+  while (!q.empty()) { auto [at, k, who] = q.top(); q.pop(); busy += inside * (at - last); last = at; switch (k) { case Kind::Arrive: ++inside; peak = std::max(peak, inside); q.push({at + 2.25, Kind::Leave, who}); break; case Kind::Leave: --inside; break; case Kind::Stop: std::cout << "stop " << at << ' ' << inside << ' ' << peak << ' ' << std::fixed << std::setprecision(3) << busy << ' ' << static_cast<int>(k) << '\n'; return 0; } } }

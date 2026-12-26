@@ -1,0 +1,2 @@
+ struct S{ std::string a; std::vector<int> b,c; std::vector<int> d; std::deque<int> e; double f; std::vector<std::string> g; std::pair<int,char> h; std::array<int,2> i; std::set<int> j; std::map<int,int> k; S(int n):a(n,'x'),b(n),c(n,7),d{n,9},e(n),f(n/2.0),g{"a","b"},h(n,'q'),i{n,n+1},j{1,2},k{{1,2}}{} };
+int main(){ S s(3); std::cout<<s.a<<s.b.size()<<s.c.size()<<s.d.size()<<s.d[0]<<s.e.size()<<s.f<<s.g.size()<<s.h.first<<s.i[1]<<s.j.count(2)<<s.k.size(); return 0; }

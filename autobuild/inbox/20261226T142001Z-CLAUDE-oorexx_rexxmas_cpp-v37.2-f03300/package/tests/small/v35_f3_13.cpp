@@ -1,0 +1,1 @@
+int main(){ char t[]="a b  c"; for(char* w=strtok(t," ");w;w=strtok(NULL," ")) std::cout<<w<<"|"; std::cout<<t; char u[]=",x,,yy;z,"; char* p=std::strtok(u,",;"); while(p!=nullptr){ std::cout<<"["<<p<<"]"; p=std::strtok(nullptr,",;"); } return 0; }

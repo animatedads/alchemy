@@ -1,0 +1,1 @@
+int main(){ int p[3]={0,0,1}; std::function<int(int)> f=[&](int x){ return p[x]==x?x:p[x]=f(p[x]); }; std::cout<<f(2)<<p[2]; int a=1,b=2; a>5?a:b=9; std::cout<<a<<b; int c=a?b:a=3; std::cout<<c<<a; (a?a:b)=4; std::cout<<a; return 0; }

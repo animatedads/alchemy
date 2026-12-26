@@ -1,0 +1,2 @@
+ void f(); int g(int) noexcept; struct A{ int x() const noexcept { return 1; } int y(){ return 1; } int z(int) noexcept(true) { return 1; } }; int h(int) noexcept(false); int k(int) noexcept; void f(){} int g(int) noexcept { return 1; } int h(int) noexcept(false) { return 1; } int k(int) noexcept { return 1; }
+int main(){ A a; int i=0; std::vector<int> v; std::cout<<noexcept(f())<<noexcept(g(1))<<noexcept(a.x())<<noexcept(a.y())<<noexcept(i+1)<<noexcept(new int)<<noexcept(v.size())<<noexcept(v.push_back(1))<<noexcept(h(i))<<noexcept(k(h(1)))<<noexcept(a.z(3)); return 0; }

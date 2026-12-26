@@ -1,0 +1,1 @@
+struct N{ N(){ std::cout<<"N"; } ~N(){ std::cout<<"n"; } }; struct M{ M(int k){ std::cout<<"M"<<k; } ~M(){ std::cout<<"m"; } }; struct D:public N,public M{ D():M(4){ std::cout<<"D"; } ~D(){ std::cout<<"d"; } }; int main(){ D d; std::cout<<"|"; return 0; }
