@@ -1,0 +1,90 @@
+{
+ "kind": "article",
+ "id": "asm.mi",
+ "sphere": "oorexx-asm-machine",
+ "version": "0.1-dev29",
+ "title": "IBM's Machine Interface",
+ "section": "start",
+ "summary": "Programs of the original model for the AS/400 and IBM i, in the source language of QPRCRTPG: 102 of the 225 instructions of IBM's manual and END, on typed objects, checked against IBM's manual and two compiler listings, packed and zoned decimal, tagged pointers, EBCDIC, and exception monitors.",
+ "authority": "built and tested offline (architecture Tom Dyer; code Claude (Opus 5.6) up to 0.1-dev18, and Claude (Fable 5.2) from 0.1-dev19, who wrote this; 2026-12-26; Machine Interface in the four releases 0.1-dev10, 0.1-dev11, 0.1-dev12 and 0.1-dev13 by Claude (Fable 5.2))",
+ "invariants": [
+  "There are no registers: the objects of the program are shown and set by name",
+  "A pointer has a tag that ordinary data cannot forge; writing over it makes it no pointer",
+  "The first exception monitor that fits takes the exception, in the order of declaration; H'0C00' is a class, H'0000' every exception",
+  "MCH1202 is H'0C02': each half of the number in hexadecimal",
+  "Monitors: IMD, SKP, RSG, IGN, DFR and CV, with a branch point, a routine (INT) or a program (EXT)",
+  "A variable that has no value is refused, and no monitor takes that: it is a refusal of this emulator",
+  "The object table in memory has its own layout, not IBM's; no program was compared with a real IBM i",
+  "All 16 words of IBM's listing of its example MI01 are the same, with END (0260) for PEND; 235 operation codes with their forms agree with the tables of IBM's manual",
+  "PEND makes END, and a program that runs into it returns",
+  "CALLI takes an internal entry point (ENTRY NAME INT), RTX a binary number or *",
+  "SCALE shifts digits in a field like its source: powers of 2 for binary, of 10 for decimal, no round form",
+  "Creation options of QPRCRTPG stand in a comment: /* QPRCRTPG: *IGNDEC *IGNBIN *UNCON *CLRPSSA *NOSUBSCR *NOSUBSTR */",
+  "A size error leaves the cut-off result in the receiver before a monitor gets the exception",
+  "A relative target is written =+2 or =-1",
+  "Several programs stand in one source; each ends with PEND, each after the first begins with /* QPRCRTPG: NAME */; the first is run",
+  "DCL SYSPTR .P INIT(\"NAME\", TYPE(PGM)); CALLX .P, ARGS, *; XCTL .P, ARGS; STPLLEN and MIN(n) for a variable number of arguments",
+  "A variable is static and keeps its value between calls; AUTO makes it new for every invocation",
+  "A monitor with RSG hands an exception to the calling program; without RSG it does not go there; EXT(.P) lets a program handle it",
+  "A routine inside takes arguments: DCL DD X ... PARM; DCL OL PL (X) PARM INT; ENTRY NAME (PL) INT; DCL OL A1 (A) ARG; CALLI NAME, A1, .RET",
+  "MODEXCPD M, X'2000', X'01' switches a monitor off, X'A000' on",
+  "A handler can be a routine: DCL EXCM E EXCID(...) INT(NAME); RETEXCPD gives it the exception data, RTNEXCP ends it with X'0000' again, X'0100' go on, X'0200' go on behind RTNEXCP",
+  "SIGEXCP signals an own exception with compare value and data; MATINVAT gives the invocation pointer; DFR keeps it for TESTEXCP",
+  "Two programs of Leif Svalgaard's MI Programming give the values his own run printed",
+  "CRTS creates a space from a template, SETSPPFP points to it, MODS MATS DESS change, read and destroy it; spaces lie at 0x100000000 and every 16 MB",
+  "CRTINX creates an independent index; INSINXEN FNDINXEN RMVINXEN with the eight rules, keys, entries of any length, pointers; the order is that of the bytes, letters before digits",
+  "EDIT lays a number out by a mask, CVTEFN reads one from text; masks for COBOL pictures are in tests/test_mi_objects.rex",
+  "SEARCH, SCAN and VERIFY take a whole array as receiver; CAI; OVRPGATR changes a creation option from its place on",
+  "MATPTR says what a pointer points to; SETALLEN and MODASA change the list and the automatic storage of an invocation",
+  "DCL SPC NAME BAS(.P) and DIR lay out what a pointer points to; BASPCO leads to the system entry point table, whose entry 4268 is QMHSNDM; QMHSNDPM is found by name",
+  "Queues, libraries, data pointers and floating point are not modelled",
+  "A space is one piece of storage: that of an object, of the program, the constants, or one argument",
+  "Open: size errors of binary intermediate results; the defaults of the creation options; the new instructions of dev11 have no second program as witness"
+ ],
+ "procedure": [
+  "rexx asm.rex run examples/orders.mi",
+  "rexx asm.rex run examples/guarded.mi --set \"ARG1=X'81828340'\" --set ARG2=7",
+  "rexx asm.rex isa ibm-mi CMPNV"
+ ],
+ "provenance": [
+  {
+   "artifact": "packages/oorexx_asm_machine_v0.1-dev29/src/IbmMi.cls",
+   "sha256": "0e627e30d86b6a2e24a51f2966a1c5cc39edf631571e6b49ee83ca0b220bc958",
+   "claim": "processor and compiler"
+  },
+  {
+   "artifact": "packages/oorexx_asm_machine_v0.1-dev29/isa/ibm-mi.isa",
+   "sha256": "809f13c34c80438d508a7e3dce38e57069928192bf26d503872288e720a89ceb",
+   "claim": "the instructions"
+  },
+  {
+   "artifact": "packages/oorexx_asm_machine_v0.1-dev29/tests/test_mi.rex",
+   "sha256": "11e4de4f548526adf6aa70346ff9a3e43d17e423304aac5ba41b22539dc091fe",
+   "claim": "167 checks"
+  },
+  {
+   "artifact": "packages/oorexx_asm_machine_v0.1-dev29/tests/test_mi_more.rex",
+   "sha256": "0284ee9f22d82f88eba6cba93e6b02c9352d830427a5bf5c291a5ed8d5dff3f7",
+   "claim": "133 checks"
+  },
+  {
+   "artifact": "packages/oorexx_asm_machine_v0.1-dev29/tests/test_mi_calls.rex",
+   "sha256": "4cb68ff35ccf250a5e9375d720eab448d8aeeabf2f06f2652ff45692b7745adb",
+   "claim": "50 checks for several programs"
+  },
+  {
+   "artifact": "packages/oorexx_asm_machine_v0.1-dev29/tests/test_mi_objects.rex",
+   "sha256": "08efa335bc99b2d50206eb8d0e152c7091f7dc33f7222d4bc99c2d4ba2d69b05",
+   "claim": "249 checks for objects, arrays and text"
+  },
+  {
+   "artifact": "packages/oorexx_asm_machine_v0.1-dev29/tests/witness/mi_opcodes.py",
+   "sha256": "d131934b4f247974c4fc08dcf35ee2139f47a59884d6d1cb99cd5b9d51d3e571",
+   "claim": "the operation codes against IBM's manual, for whoever has it as text"
+  }
+ ],
+ "qualification_boundaries": {
+  "status": "2203 suite checks pass; 0 unexplained differences from hardware, QEMU, SingleStepTests, uCsim or simavr; 63 of 63 compiled C runs agree",
+  "field": "ooRexx 5.3.0 from the GitHub mirror; dev1 to dev28 also in Autobuild; not run on r13196"
+ }
+}
