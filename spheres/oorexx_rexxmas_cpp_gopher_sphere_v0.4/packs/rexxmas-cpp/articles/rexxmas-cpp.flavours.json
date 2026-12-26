@@ -1,0 +1,25 @@
+{
+ "authority": "project-artifact",
+ "id": "rexxmas-cpp.flavours",
+ "kind": "article",
+ "section": "interfaces",
+ "sphere": "rexxmas-cpp",
+ "title": "Flavours of C++ as modules: g++ and ILE C++",
+ "version": "0.4",
+ "summary": "A flavour is an object of a class made from CppDialect. It says what its compiler defines before the first line and which built-in functions it adds. Feature sets are mixin classes that a flavour inherits. The engine has g++ 13 on x86-64 Linux where nothing is given; ILE C++ of IBM i is a module of its own that is plugged in.",
+ "invariants": [
+  "e = .CppEngine~new; e~dialect = .CppDialectIle~new(options); e~run(source, input). options is .nil or a directory of compiler options. On the command line: rexx cpp.rex --ile FILE.cpp.",
+  "To make a flavour: subclass CppDialect, give name, predefined (a directory of macro name to value, or .nil for the table of g++), featureSets, and builtin (engine, name, args, scope, thisObject), which returns .nil where the name is not its own and else leaves the value in lastBuilt. Only names that begin with two underscores are asked.",
+  "Feature set sync, class CppSyncBuiltins: the GCC atomic memory access built-in functions, __sync_fetch_and_add, __sync_add_and_fetch, __sync_bool_compare_and_swap, __sync_val_compare_and_swap, __sync_lock_test_and_set, __sync_lock_release, __sync_synchronize. Both flavours have it.",
+  "CppDialectIle is src/CppDialectIle.cls. Its macros are those of the IBM i reference, ILE C/C++ Predefined Macros, by the options LANGLVL, DFTCHAR, RTTI, OPTIMIZE, TGTVRM, SYSIFCOPT, TERASPACE, STGMDL, DTAMDL, RTBND, LOCALETYPE. The macros of g++ are not defined in this mode.",
+  "Not in the ILE mode yet: 16-byte pointers and the other sizes, char without a sign, EBCDIC, packed decimal (_DecimalT), record I/O, the pragmas of ILE, calls to CL and RPG. Each is a feature set to be written; the manual for them is the ILE C/C++ Programmer's Guide, SC09-2712.",
+  "No ILE compiler was at hand. The mode is made from the IBM documents; nothing in it was compared with a compiler on IBM i.",
+  "The Bench joins the text of CppInterpreter.cls to its own: CppDialect, CppSyncBuiltins and CppDialectGcc are in that file, so nothing changes there. CppDialectIle.cls needs CppInterpreter.cls on REXX_PATH."
+ ],
+ "provenance": [
+  {"artifact": "packages/oorexx_rexxmas_cpp_v37.0/src/CppDialectIle.cls", "sha256": "b9aed5f4e547d794da2853c6ea72a6c418fdadd19fbe2dbd31f1479550f91077"},
+  {"artifact": "packages/oorexx_rexxmas_cpp_v37.0/tests/dialect_check.rex", "sha256": "3c35f2025fb82fe1c7467ed90e37ee2c33b1c3288fa300b2f8d6df6bd11ef95d"},
+  {"artifact": "packages/oorexx_rexxmas_cpp_v37.0/README.md", "sha256": "607a0bcef66e49b60094f881e3923c8f0c33050de690d3d6c0215f6f47668ad4"}
+ ],
+ "related": ["rexxmas-cpp.start", "rexxmas-cpp.manual"]
+}
