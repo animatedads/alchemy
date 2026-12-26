@@ -1,0 +1,152 @@
+# Published instruction set: WCH CH32V003 (QingKe V2A core), RISC-V RV32EC
+# Notation follows the RISC-V Unprivileged ISA manual, "Instruction Set Listings": bit 31 first,
+# imm[12|10:5] says which bits of the immediate stand in that place.  RISC-V has no flags.
+# Compressed forms: rd' rs1' rs2' are X8 to X15, uimm has no sign, nz may not be 0, rd!0,2 may not be X0 or X2.
+chip: ch32v003
+title: WCH CH32V003, RISC-V RV32EC
+source: CH32V003 Reference Manual, WCH; the RISC-V Instruction Set Manual, Volume I: Unprivileged ISA (RV32E 2.0, C 2.0)
+byteorder: little
+flags:
+= LUI | Load the upper 20 bits |
+rd, uimm | imm[31:12] rd 0110111
+= AUIPC | Add upper 20 bits to PC |
+rd, uimm | imm[31:12] rd 0010111
+= JAL | Jump and link |
+rd, label | imm[20|10:1|11|19:12] rd 1101111
+= JALR | Jump to register and link |
+rd, imm(rs1) | imm[11:0] rs1 000 rd 1100111
+= BEQ | Branch if equal |
+rs1, rs2, label | imm[12|10:5] rs2 rs1 000 imm[4:1|11] 1100011
+= BNE | Branch if not equal |
+rs1, rs2, label | imm[12|10:5] rs2 rs1 001 imm[4:1|11] 1100011
+= BLT | Branch if less, signed |
+rs1, rs2, label | imm[12|10:5] rs2 rs1 100 imm[4:1|11] 1100011
+= BGE | Branch if not less, signed |
+rs1, rs2, label | imm[12|10:5] rs2 rs1 101 imm[4:1|11] 1100011
+= BLTU | Branch if less, unsigned |
+rs1, rs2, label | imm[12|10:5] rs2 rs1 110 imm[4:1|11] 1100011
+= BGEU | Branch if not less, unsigned |
+rs1, rs2, label | imm[12|10:5] rs2 rs1 111 imm[4:1|11] 1100011
+= LB | Load byte, sign-extended |
+rd, imm(rs1) | imm[11:0] rs1 000 rd 0000011
+= LH | Load halfword, sign-extended |
+rd, imm(rs1) | imm[11:0] rs1 001 rd 0000011
+= LW | Load word |
+rd, imm(rs1) | imm[11:0] rs1 010 rd 0000011
+= LBU | Load byte, zero-extended |
+rd, imm(rs1) | imm[11:0] rs1 100 rd 0000011
+= LHU | Load halfword, zero-extended |
+rd, imm(rs1) | imm[11:0] rs1 101 rd 0000011
+= SB | Store byte |
+rs2, imm(rs1) | imm[11:5] rs2 rs1 000 imm[4:0] 0100011
+= SH | Store halfword |
+rs2, imm(rs1) | imm[11:5] rs2 rs1 001 imm[4:0] 0100011
+= SW | Store word |
+rs2, imm(rs1) | imm[11:5] rs2 rs1 010 imm[4:0] 0100011
+= ADDI | Add immediate |
+rd, rs1, imm | imm[11:0] rs1 000 rd 0010011
+= SLTI | Set if less, signed, immediate |
+rd, rs1, imm | imm[11:0] rs1 010 rd 0010011
+= SLTIU | Set if less, unsigned, immediate |
+rd, rs1, imm | imm[11:0] rs1 011 rd 0010011
+= XORI | Exclusive or immediate |
+rd, rs1, imm | imm[11:0] rs1 100 rd 0010011
+= ORI | Or immediate |
+rd, rs1, imm | imm[11:0] rs1 110 rd 0010011
+= ANDI | And immediate |
+rd, rs1, imm | imm[11:0] rs1 111 rd 0010011
+= SLLI | Shift left by a constant |
+rd, rs1, shamt | 0000000 shamt rs1 001 rd 0010011
+= SRLI | Shift right, zero fill, by a constant |
+rd, rs1, shamt | 0000000 shamt rs1 101 rd 0010011
+= SRAI | Shift right, sign fill, by a constant |
+rd, rs1, shamt | 0100000 shamt rs1 101 rd 0010011
+= ADD | Add |
+rd, rs1, rs2 | 0000000 rs2 rs1 000 rd 0110011
+= SUB | Subtract |
+rd, rs1, rs2 | 0100000 rs2 rs1 000 rd 0110011
+= SLL | Shift left |
+rd, rs1, rs2 | 0000000 rs2 rs1 001 rd 0110011
+= SLT | Set if less, signed |
+rd, rs1, rs2 | 0000000 rs2 rs1 010 rd 0110011
+= SLTU | Set if less, unsigned |
+rd, rs1, rs2 | 0000000 rs2 rs1 011 rd 0110011
+= XOR | Exclusive or |
+rd, rs1, rs2 | 0000000 rs2 rs1 100 rd 0110011
+= SRL | Shift right, zero fill |
+rd, rs1, rs2 | 0000000 rs2 rs1 101 rd 0110011
+= SRA | Shift right, sign fill |
+rd, rs1, rs2 | 0100000 rs2 rs1 101 rd 0110011
+= OR | Or |
+rd, rs1, rs2 | 0000000 rs2 rs1 110 rd 0110011
+= AND | And |
+rd, rs1, rs2 | 0000000 rs2 rs1 111 rd 0110011
+= FENCE | Order memory accesses (nothing to do with one hart) |
+ | imm[11:0] 00000 000 00000 0001111
+= ECALL | Ask the operating system |
+ | 000000000000 00000 000 00000 1110011
+= EBREAK | Breakpoint |
+ | 000000000001 00000 000 00000 1110011
+= C.NOP | Nothing (compressed) |
+ | 000 0 00000 00000 01
+= C.ADDI | Add a constant (compressed ADDI) |
+rd, nzimm | 000 nzimm[5] rd!0 nzimm[4:0] 01
+= C.ADDI16SP | Move the stack pointer by a multiple of 16 (compressed ADDI) |
+sp, nzimm | 011 nzimm[9] 00010 nzimm[4|6|8:7|5] 01
+= C.ADDI4SPN | Address on the stack (compressed ADDI) |
+rd', sp, nzuimm | 000 nzuimm[5:4|9:6|2|3] rd' 00
+= C.LI | Load a constant (compressed ADDI from ZERO) |
+rd, imm | 010 imm[5] rd!0 imm[4:0] 01
+= C.LUI | Load bits 17 to 12 (compressed LUI) |
+rd, upper | 011 nzimm[17] rd!0,2 nzimm[16:12] 01
+= C.LW | Load word (compressed) |
+rd', uimm(rs1') | 010 uimm[5:3] rs1' uimm[2|6] rd' 00
+= C.SW | Store word (compressed) |
+rs2', uimm(rs1') | 110 uimm[5:3] rs1' uimm[2|6] rs2' 00
+= C.LWSP | Load word from the stack (compressed) |
+rd, uimm(sp) | 010 uimm[5] rd!0 uimm[4:2|7:6] 10
+= C.SWSP | Store word on the stack (compressed) |
+rs2, uimm(sp) | 110 uimm[5:2|7:6] rs2 10
+= C.MV | Copy (compressed ADD) |
+rd, rs2 | 100 0 rd!0 rs2!0 10
+= C.ADD | Add (compressed) |
+rd, rs2 | 100 1 rd!0 rs2!0 10
+= C.SUB | Subtract (compressed) |
+rd', rs2' | 100 0 11 rd' 00 rs2' 01
+= C.XOR | Exclusive or (compressed) |
+rd', rs2' | 100 0 11 rd' 01 rs2' 01
+= C.OR | Or (compressed) |
+rd', rs2' | 100 0 11 rd' 10 rs2' 01
+= C.AND | And (compressed) |
+rd', rs2' | 100 0 11 rd' 11 rs2' 01
+= C.ANDI | And with a constant (compressed) |
+rd', imm | 100 imm[5] 10 rd' imm[4:0] 01
+= C.SLLI | Shift left (compressed) |
+rd, nzuimm | 000 0 rd!0 nzuimm[4:0] 10
+= C.SRLI | Shift right, zero fill (compressed) |
+rd', nzuimm | 100 0 00 rd' nzuimm[4:0] 01
+= C.SRAI | Shift right, sign fill (compressed) |
+rd', nzuimm | 100 0 01 rd' nzuimm[4:0] 01
+= C.J | Jump (compressed JAL) |
+label | 101 imm[11|4|9:8|10|6|7|3:1|5] 01
+= C.JAL | Call (compressed JAL) |
+label | 001 imm[11|4|9:8|10|6|7|3:1|5] 01
+= C.JR | Jump to a register (compressed JALR) |
+rs1 | 100 0 rs1!0 00000 10
+= C.JALR | Call through a register (compressed JALR) |
+rs1 | 100 1 rs1!0 00000 10
+= C.BEQZ | Branch if zero (compressed BEQ) |
+rs1', label | 110 imm[8|4:3] rs1' imm[7:6|2:1|5] 01
+= C.BNEZ | Branch if not zero (compressed BNE) |
+rs1', label | 111 imm[8|4:3] rs1' imm[7:6|2:1|5] 01
+= C.EBREAK | Breakpoint (compressed) |
+ | 100 1 00000 00000 10
+! LD SD LWU ADDIW SLLIW SRLIW SRAIW ADDW SUBW SLLW SRLW SRAW MULW DIVW DIVUW REMW REMUW | is RV64; this is a 32-bit chip
+! CSRRW CSRRS CSRRC CSRRWI CSRRSI CSRRCI CSRR CSRW RDCYCLE RDTIME RDINSTRET | needs control and status registers (Zicsr), which this chip file does not publish yet
+! FLW FSW FADD.S FSUB.S FMUL.S FDIV.S FLD FSD FADD.D FSUB.D FMUL.D FDIV.D | is floating point (F and D extensions); this version models integers only
+! C.FLW C.FSW C.FLWSP C.FSWSP C.FLD C.FSD C.LD C.SD C.LDSP C.SDSP C.ADDIW C.ADDW C.SUBW | is a compressed form for floating point or RV64
+! MRET SRET WFI SFENCE.VMA | is privileged; this program runs at user level
+! FENCE.I | is the Zifencei extension; use --selfmod for self-changing code
+! MUL MULH MULHSU MULHU DIV DIVU REM REMU | needs the M extension, which the CH32V003 does not have; the compiler calls a library routine instead
+! LR.W SC.W AMOSWAP.W AMOADD.W AMOXOR.W AMOAND.W AMOOR.W AMOMIN.W AMOMAX.W AMOMINU.W AMOMAXU.W | needs the A extension, which the CH32V003 does not have
+! XW.C.LBU XW.C.LHU XW.C.SB XW.C.SH XW.C.LBUSP XW.C.LHUSP XW.C.SBSP XW.C.SHSP | is one of WCH's own additions, which this chip file does not publish yet
