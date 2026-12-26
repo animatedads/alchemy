@@ -1,0 +1,62 @@
+{
+  "schema": "plan42.estate.acceptance-evidence/0.1",
+  "package": "plan42_alchemy_bridge",
+  "version": "0.1-dev7",
+  "date": "2026-12-12",
+  "architecture": "Tom Dyer",
+  "development": "ChatGPT (GPT-6)",
+  "runtime": {
+    "name": "ooRexx",
+    "version": "5.3.0",
+    "revision": 13938,
+    "build_date": "2026-12-10",
+    "distribution_sha256": "5610f2dc6369fb26995668d66d075192b9cde6b0d8f7fff273a4680aecb1ea94",
+    "used": "extracted from supplied .deb without system installation"
+  },
+  "qualifications": {
+    "native_service_transport_mock": {
+      "status": "PASS",
+      "result": "real ooRexx compiled and invoked facade, no shell/network"
+    },
+    "native_grid_job_oracle": {
+      "status": "PASS",
+      "result": "5/5 pure ooRexx JOB ABI checks"
+    },
+    "python_regressions": {
+      "status": "PASS",
+      "run": 68,
+      "skipped": 1,
+      "failed": 0,
+      "note": "skipped absent-interpreter branch by design when rexx is present"
+    },
+    "python_syntax": {
+      "status": "PASS"
+    },
+    "grid_emulator_dev17": {
+      "status": "NOT_RUN",
+      "requires": "full Alchemy estate checkout and its dev17 emulator dependencies",
+      "entrypoint": "bash tests/estate_emulator/run_emulator.sh",
+      "manifest_required": true
+    },
+    "rx2cpp_native_cpp_differential": {
+      "status": "NOT_RUN"
+    },
+    "codelet_or_registry_publication": {
+      "status": "NOT_RUN"
+    }
+  },
+  "changes": [
+    "correct ooRexx facade import",
+    "remove redundant historical transport monitor import",
+    "stable Python auto compiler route despite installed interpreter",
+    "refuse native placeholders before replacing output",
+    "native ooRexx facade test",
+    "native JOB oracle and grid emulator scenario",
+    "fail-closed emulator Autobuild gate"
+  ],
+  "rx2cpp_pin": "9047f0e13c8cd67acf4258bd69cf78ea946944ac",
+  "github_oorexx_observed_head": "ac93f9408628ca51af2c725b52111211e0a4d938",
+  "no_network": true,
+  "no_runtime_activation": true,
+  "no_deployment": true
+}
