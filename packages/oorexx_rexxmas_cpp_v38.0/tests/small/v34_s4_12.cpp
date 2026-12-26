@@ -1,0 +1,1 @@
+int main(){ std::vector<double> v{1,2}; std::cout<<v.data()[0]/2; double* q=v.data(); q[1]=5; std::cout<<v[1]; int a[3]={1,2,3}; const int* p=a; std::cout<<p[2]<<*(p+1)<<(p+3-a)<<(&a[1]==p+1); return 0; }

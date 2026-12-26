@@ -1,0 +1,1 @@
+struct Tok{ enum Kind{ Num, Op=5, End } kind; int v; }; int main(){ Tok t{Tok::Op,3}; Tok u; u.kind=Tok::End; std::cout<<t.kind<<t.v<<u.kind<<(t.kind==Tok::Op); switch(t.kind){ case Tok::Num: std::cout<<"n"; break; case Tok::Op: std::cout<<"o"; break; default: std::cout<<"?"; } return 0; }

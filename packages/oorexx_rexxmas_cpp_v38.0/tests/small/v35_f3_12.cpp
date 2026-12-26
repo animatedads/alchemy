@@ -1,0 +1,1 @@
+int main(){ double d; std::string s="3.25e2,x"; auto r=std::from_chars(s.data(),s.data()+s.size(),d); std::cout<<d<<*r.ptr; const char* c="7F"; unsigned u; std::from_chars(c,c+2,u,16); std::cout<<u; unsigned char h; std::string t="300"; std::cout<<(std::from_chars(t.data(),t.data()+3,h).ec==std::errc::result_out_of_range); return 0; }

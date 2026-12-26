@@ -1,0 +1,1 @@
+int main(){ std::cout<<3000000000<<" "<<(3000000000>0)<<" "<<sizeof(3000000000)<<" "<<std::numeric_limits<long>::max()<<" "<<std::numeric_limits<unsigned>::max()<<" "<<std::numeric_limits<int>::min(); return 0; }

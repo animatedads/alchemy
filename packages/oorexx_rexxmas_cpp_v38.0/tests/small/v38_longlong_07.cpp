@@ -1,0 +1,1 @@
+int main(){ long long a = 9223372036854775807LL; unsigned long long b = 18446744073709551615ULL; std::cout<<a<<' '<<b<<' '<<b + 2<<' '<<std::numeric_limits<long long>::min()<<' '<<std::numeric_limits<unsigned long long>::max()<<' '<<LLONG_MAX<<' '<<ULLONG_MAX<<' '<<std::numeric_limits<long long>::digits; return 0; }

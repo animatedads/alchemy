@@ -1,0 +1,2 @@
+ struct A{ std::string s; A& operator<<(int x){ s+='i'; return *this; } A& operator<<(const std::string& t){ s+=t; return *this; } A& operator<<(char c){ s+=c; return *this; } A& operator<<(double){ s+='d'; return *this; } A& operator<<(const std::vector<int>&){ s+='v'; return *this; } A& operator>>(int& x){ x=9; return *this; } };
+int main(){ A a; a<<5<<std::string("xy")<<'c'<<2.5; std::cout<<a.s; std::vector<int> v{1}; a<<v; std::cout<<a.s; int q=0; a>>q; std::cout<<q; return 0; }

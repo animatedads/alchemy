@@ -1,0 +1,1 @@
+int main(){ auto f=[n=0]() mutable { return ++n; }; f(); std::cout<<f(); auto g=f; std::cout<<g()<<f(); std::function<int()> h=f; h(); std::cout<<h()<<f(); auto fib=[](auto self,int n)->int { return n<2?n:self(self,n-1)+self(self,n-2); }; std::cout<<fib(fib,10); return 0; }

@@ -1,0 +1,2 @@
+begin all; begin t1; commit t1; commit all; 
+begin all; begin t1; commit t1; begin t2; rollback t2; seen step 2; rollback all; failed: step 2
