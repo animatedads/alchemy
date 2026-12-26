@@ -1,0 +1,1 @@
+int main(){ int n=0; double s=0,x; std::istringstream in("1.5 2 -0.5 end"); while(in>>x){ s+=x; ++n; } std::cout<<s<<n<<in.fail()<<in.eof(); in.clear(); std::string w; in>>w; std::cout<<w<<in.good(); return 0; }

@@ -1,0 +1,1 @@
+int main(){ std::mutex m; int n=0; { std::lock_guard<std::mutex> g(m); ++n; } { std::unique_lock<std::mutex> g(m); g.unlock(); g.lock(); ++n; } { std::lock_guard g(m); ++n; } { std::scoped_lock g(m); ++n; } std::cout<<n<<m.try_lock(); return 0; }

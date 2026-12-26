@@ -1,0 +1,1 @@
+struct R{ int i; R(int k):i(k){} ~R(){ std::cout<<"~"<<i; } }; int main(){ std::vector<std::unique_ptr<R>> v; v.emplace_back(new R(1)); v.push_back(std::make_unique<R>(2)); v.emplace_back(new R(3)); v.erase(v.begin()); std::cout<<"|"; v.clear(); std::cout<<"|"<<v.size(); return 0; }

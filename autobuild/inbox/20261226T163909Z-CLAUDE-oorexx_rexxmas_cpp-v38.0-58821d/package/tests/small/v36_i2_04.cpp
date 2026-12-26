@@ -1,0 +1,2 @@
+ template<char... C> struct Str { static constexpr char text[]={C...,0}; static constexpr std::size_t size=sizeof...(C); }; template<class... T> constexpr auto total(T... t){ return (t+...+0); } template<class T,class... U> constexpr bool any_same=(std::is_same_v<T,U>||...);
+int main(){ std::cout<<Str<'h','i'>::text<<Str<'h','i'>::size<<total(1,2,3.5)<<any_same<int,char,int><<any_same<int,char>; return 0; }

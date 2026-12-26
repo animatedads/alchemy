@@ -1,0 +1,1 @@
+int main(){ std::map<std::string,int> m{{"b",1},{"a",2},{"b",3}}; for(auto& [k,v]:m) std::cout<<k<<v; int x=5; std::map<int,int> n{{1,x}}; n[1]=9; std::cout<<x<<n.size(); std::set<int> s{3,1,3}; std::cout<<s.size(); return 0; }

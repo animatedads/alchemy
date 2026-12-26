@@ -1,0 +1,2 @@
+ template<class It> void msort(It b,It e){ auto n=std::distance(b,e); if(n<2) return; It m=b+n/2; msort(b,m); msort(m,e); std::vector<typename std::iterator_traits<It>::value_type> t(b,e); std::vector<std::iter_value_t<It>> r; std::merge(b,m,m,e,std::back_inserter(r)); std::copy(r.begin(),r.end(),b); } template<class I> typename std::iterator_traits<I>::difference_type d(I a,I b){ return b-a; }
+int main(){ std::vector<int> v{3,1,2}; msort(v.begin(),v.end()); for(int x:v) std::cout<<x; std::cout<<d(v.begin(),v.end()); return 0; }

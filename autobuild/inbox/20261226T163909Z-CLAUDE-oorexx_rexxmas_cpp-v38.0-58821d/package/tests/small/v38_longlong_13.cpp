@@ -1,0 +1,1 @@
+int main(){ long long a = 1; for (long long i = 0; i < 39; ++i) a *= 3; unsigned long long f = 1; for (unsigned long long i = 2; i <= 20; ++i) f *= i; std::cout<<a<<' '<<f<<' '<<a % 1000000007LL<<' '<<f / 1000000007ULL<<' '<<std::gcd(a, 27LL)<<' '<<std::popcount(f); return 0; }

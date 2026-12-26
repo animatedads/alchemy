@@ -1,0 +1,1 @@
+int main(){ std::cout<<std::gcd(12L,18)/4.0<<std::lcm(4,6)<<std::gcd(-12,18)<<std::clamp(2.5,0.0,2.0)/4<<std::min(3.5,2.5)/2<<std::max(1L<<40,3L)<<std::min<double>(1,2.5)/2<<std::max<int>(3.7,2); return 0; }
