@@ -1,0 +1,27 @@
+{
+ "authority": "project-artifact",
+ "id": "rexxmas-cpp.language",
+ "kind": "article",
+ "section": "rules",
+ "sphere": "rexxmas-cpp",
+ "title": "What of C++ is there",
+ "version": "0.9",
+ "summary": "Classes with several bases, virtual functions, templates with deduction, packs, concepts and if constexpr, lambdas, exceptions, moves with the same constructions and destructions as g++, and the everyday part of the library: containers with iterators, algorithms, std::ranges with projections, streams, smart pointers, variant, optional, function, threads. Class templates are made for each list of arguments, with full and partial specialisation. v36.0 adds long double, virtual base classes, raw memory with placement new, packs of types and values, variable templates and some 50 more algorithms.",
+ "invariants": [
+  "Destruction happens when and in the order that g++ does it: temporaries, returned objects, a constructor that throws, statics after main.",
+  "double is the nearest binary number after every operation, float a type of its own, integers wrap or are refused as C++ says. The text of a NaN is refused, since its sign is not given.",
+  "memset, memcpy, memmove, memcmp, std::bit_cast and unions work on the bytes that gcc and clang would have on x86-64, little end first.",
+  "long double has the 64 bits of mantissa of x86, in arithmetic, printing and reading.",
+  "A std::string_view sees the string as it is now. One of a string that is gone, or whose length has changed, is refused.",
+  "Memory from operator new, std::allocator or an alignas buffer holds no object until placement new or construct_at makes one. delete for new[], delete[] for new and free for new are refused.",
+  "P p; leaves the members of a plain struct without a value and a read is refused; P(), vector<P>(3) and map<int, P> start with zero.",
+  "sizeof gives what gcc and clang give for x86-64 with libstdc++, or is refused.",
+  "An unordered container is walked in the order that libstdc++ has, with its hashes and its growth of buckets. Keys that are pointers are refused there.",
+  "Threads run one after another in a fixed order. raceReport finds the races; the run itself does not vary."
+ ],
+ "provenance": [
+  {"artifact": "packages/oorexx_rexxmas_cpp_v38.2/README.md", "sha256": "09e04f26e89fa8753ed4eba30f3e7850a8643e79e29cf87dfb46b6b3705df76f"},
+  {"artifact": "packages/oorexx_rexxmas_cpp_v38.2/tests/prelude.h", "sha256": "a2c09389c0ff30252ac8da4e90a67e071e01b1228c45653098a29872fee7bc79"}
+ ],
+ "related": ["rexxmas-cpp.start", "rexxmas-cpp.inside", "rexxmas-cpp.limits"]
+}

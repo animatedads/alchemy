@@ -1,0 +1,28 @@
+{
+ "authority": "project-artifact",
+ "id": "rexxmas-cpp.tests",
+ "kind": "article",
+ "section": "results",
+ "sphere": "rexxmas-cpp",
+ "title": "The tests and the judges, and how to add to them",
+ "version": "0.9",
+ "summary": "The judges are g++ 13.3 with the address and undefined sanitizers, and clang++. They are used only to make the expected answers; run_tests.sh needs no compiler. v36.0 has 60 asserts, 24 gate cases, 1,048 small cases, 47 recorded runs, 355 whole programs, the 240 programs of the C corpus and a check of the crypto provider. The corpus takes most of the time, because one of its programs loops until the step limit.",
+ "invariants": [
+  "sh run_tests.sh, with the package's src, crypto, runtime_reference and foreign_runtime on REXX_PATH and C_CORPUS set to packages/oorexx_rexxmas_c_interpreter_v0.8/shared.",
+  "tests/small: NAME.cpp with NAME.exp, joined to tests/prelude.h. tests/programs*: NAME.cpp with NAME.cpp.expected. A file that starts with undefined: must be refused.",
+  "tests/open holds programs that are refused although they are right. They are not run. Move one to tests/programs_v36 when it passes.",
+  "Two programs of the corpus differ on purpose: shift_negative.c and conditional_short_promotion.c, where C++ and C differ.",
+  "Before each version: write programs of kinds not used before, count the first run, and publish that count beside the count after the mends.",
+  "The Bench chat has checks of its own (dev4 220, dev5 230) and gate.rex v0.1-dev2. Run them before each version: they record every step, which the tests here did not do until v36.0. tests/localgate.rex runs the gate's patterns here; it is not an official gate run."
+ ],
+ "provenance": [
+  {"artifact": "packages/oorexx_rexxmas_cpp_v38.2/run_tests.sh", "sha256": "2102e68b35eb52dc103d380110bfc090eadf56e8b6a57c60b10e9e1f46c6d38b"},
+  {"artifact": "packages/oorexx_rexxmas_cpp_v38.2/tests/run_cases.rex", "sha256": "14837328a7c000dd67148ae68a61a2d4f8df4215a7d02aa7526867d0c735fbb8"},
+  {"artifact": "packages/oorexx_rexxmas_cpp_v38.2/tests/run_kept.rex", "sha256": "d814cf9f7472d39c7328c5721c84ad9cdc91818fec3b133556503e46408b1168"},
+  {"artifact": "packages/oorexx_rexxmas_cpp_v38.2/tests/corpus.rex", "sha256": "17decf8f13f60443aa8a3a1bdac0fd4478b91ef34a1bbed13db36dafa2efe3e8"},
+  {"artifact": "packages/oorexx_rexxmas_cpp_v38.2/tests/localgate.rex", "sha256": "0d49190375381223d2de045604d30d77fe54374ec49d5b90633ccc619a5d1abe"},
+  {"artifact": "packages/oorexx_rexxmas_cpp_v38.2/tests/recorded.rex", "sha256": "9ea288cdd6d53f611c1bcf8206a38a5974d96ae3357c7f733f6a0951ddf237f5"},
+  {"artifact": "packages/oorexx_rexxmas_cpp_v38.2/tests/crypto_check.rex", "sha256": "881bab99e6df044098d5b1e3e7236fe4d9c513cbe6c96f176a154ac7d7ac8d6b"}
+ ],
+ "related": ["rexxmas-cpp.expect", "rexxmas-cpp.inside", "rexxmas-cpp.limits"]
+}

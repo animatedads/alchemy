@@ -1,0 +1,27 @@
+{
+ "authority": "project-artifact",
+ "id": "rexxmas-cpp.libraries",
+ "kind": "article",
+ "section": "interfaces",
+ "sphere": "rexxmas-cpp",
+ "title": "Libraries through the shared connector: OpenSSL digests for C, C++ and Objective-C",
+ "version": "0.9",
+ "summary": "Tom Dyer's design: the language is interpreted, a library is modelled or is an approved entry point into the host, the operating system is a third layer. His decision of 26 December 2026: library connectors are selected one by one and are shared by the C, C++ and Objective-C interpreters. Nothing of the program is compiled.",
+ "invariants": [
+  "Three packages. oorexx_rexxmas_connector v0.1 by Luna / ChatGPT is the core: contracts, providers, the journal of events, replay. oorexx_rexxmas_connector_openssl v0.1 by Claude is the contract and the modelled provider of the OpenSSL digests, one implementation for all three interpreters. oorexx_rexxmas_cpp v38.2 has the adapter, src/CppConnectorLibrary.cls.",
+  "Use: e = .CppEngine~new; e~addLibrary(.CppLibOpenSsl~new); e~run(source, input). Or with any connector: e~addLibrary(.CppConnectorLibrary~new(connector)). On the command line: rexx cpp.rex --openssl FILE.cpp. REXX_PATH needs the src of the two connector packages. Without addLibrary the header is refused: no such header here. CppInterpreter.cls itself does not need the connector packages.",
+  "The adapter works from the contract alone. INT: the value of the argument goes across as a number, so the width and the byte order of the guest do not go across. BYTES_IN: the bytes at the pointer, read with the checks of memcpy: bounds, lifetime, every byte set. BYTES_OUT: the destination is looked at before the provider is called. INT_OUT: the number is written in the byte order of the flavour. A null pointer is refused. CSTRING_IN and HANDLE are refused by name.",
+  "After the call the outputs are written through the checked writes and the ids of those writes go to the connector with finishWrites. connector~journal has the full events, schema rexxmas.connector.event/1. engine~foreignJournal has the short form: library, function, input (SHA-256 of the bytes in), bytesIn, output (hex), provider.",
+  "Replay: .LibraryConnector~new(.OpenSslContract~digests, .RecordedProvider~new(events)) in place of the live connector gives the same answers and runs no crypto. A replay on another guest ABI or with another input is refused.",
+  "The digests: SHA256, SHA512, MD5 in the one-shot form F(const unsigned char* d, size_t n, unsigned char* md); headers openssl/sha.h, openssl/md5.h, openssl/evp.h. Done by oorexx_crypto. SHA-256 goes through the Foreign Runtime switch where it is installed; SHA-512 and MD5 are pure ooRexx in oorexx_crypto v0.8.7. examples/openssl/digests.exp is the answer of the real OpenSSL on examples/openssl/digests.cpp; the interpreter gives the same bytes on gcc, aix-openxl and ile.",
+  "Not there: stateful functions such as SHA256_Init, Update and Final (the core v0.1 has no handles); SHA1, SHA224, SHA384; a NATIVE provider that calls libcrypto itself; secrets."
+ ],
+ "provenance": [
+  {"artifact": "packages/oorexx_rexxmas_cpp_v38.2/src/CppConnectorLibrary.cls", "sha256": "63c199f19fa875907f9ef290d72eeb02d4db400f3d15ca43e5db8eeb341c850d"},
+  {"artifact": "packages/oorexx_rexxmas_cpp_v38.2/src/CppLibOpenSsl.cls", "sha256": "00333ac48d1f17b134aa90643d343c0f5d9a45348c5de15cf0191c0067fbe15c"},
+  {"artifact": "packages/oorexx_rexxmas_cpp_v38.2/tests/connector_check.rex", "sha256": "129bab1be01ed1ea9bff1df8294452ffdf82d42edd8f44cc3d8edd7bf7c42bd6"},
+  {"artifact": "packages/oorexx_rexxmas_cpp_v38.2/examples/openssl/digests.cpp", "sha256": "db01b55a2e600e751d8ff2c901a432f0fc59845736d65ed7fcff3e7f8c44f8d3"},
+  {"artifact": "packages/oorexx_rexxmas_cpp_v38.2/README.md", "sha256": "09e04f26e89fa8753ed4eba30f3e7850a8643e79e29cf87dfb46b6b3705df76f"}
+ ],
+ "related": ["rexxmas-cpp.start", "rexxmas-cpp.flavours", "rexxmas-cpp.tools"]
+}
