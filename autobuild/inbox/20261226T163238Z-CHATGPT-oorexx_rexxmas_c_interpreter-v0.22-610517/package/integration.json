@@ -1,0 +1,46 @@
+{
+  "schema": "alchemy.autobuild.integration/0.3",
+  "package": {
+    "name": "oorexx_rexxmas_c_interpreter",
+    "version": "0.22",
+    "kind": "oorexx"
+  },
+  "working_directory": ".",
+  "environment": {
+    "set": {
+      "REXX_PATH": "${PACKAGE_ROOT}:${PACKAGE_ROOT}/src"
+    }
+  },
+  "tests": [
+    {
+      "name": "C source-only regression and replay",
+      "argv": [
+        "sh",
+        "run_tests.sh"
+      ],
+      "timeout_seconds": 360
+    },
+    {
+      "name": "Generated scan boundary and arithmetic witnesses",
+      "argv": [
+        "python3",
+        "scan_generated_test.py"
+      ],
+      "timeout_seconds": 120
+    },
+    {
+      "name": "Generated AIX32/64 integer arithmetic witnesses",
+      "argv": [
+        "python3",
+        "aix32_generated_test.py"
+      ],
+      "timeout_seconds": 120
+    }
+  ],
+  "publish": {
+    "tree": {
+      "source": ".",
+      "path": "packages/oorexx_rexxmas_c_interpreter_v0.22"
+    }
+  }
+}
