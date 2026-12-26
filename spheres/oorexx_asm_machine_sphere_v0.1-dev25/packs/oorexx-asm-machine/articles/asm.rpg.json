@@ -1,0 +1,79 @@
+{
+ "kind": "article",
+ "id": "asm.rpg",
+ "sphere": "oorexx-asm-machine",
+ "version": "0.1-dev25",
+ "title": "RPG III",
+ "section": "start",
+ "summary": "A program in RPG III, as RPG/400 has it (.rpg), becomes a program of the Machine Interface and runs there, back and forward too. src/IbmRpg.cls is the translator. It has the calculations, arrays, data structures, files with and without keys, printed output with edit codes, and the cycle with a primary file and control levels.",
+ "authority": "built and tested offline (architecture Tom Dyer; code Claude (Opus 5.6) up to 0.1-dev18, and Claude (Fable 5.2) from 0.1-dev19, who wrote this; 2026-12-26; Machine Interface in the four releases 0.1-dev10, 0.1-dev11, 0.1-dev12 and 0.1-dev13 by Claude (Fable 5.2))",
+ "invariants": [
+  "The columns are IBM's: specification in 6, conditions 9 to 17, factor 1 18 to 27, operation 28 to 32, factor 2 33 to 42, result 43 to 48, length 49 to 51, decimals 52, H or P 53, indicators 54 to 59",
+  "In a file with several programs each after the first begins with /* CRTRPGPGM: NAME */; CL, RPG and Machine Interface programs can call each other",
+  "A number that does not fit loses digits at both ends without an error, as IBM says",
+  "An error without an indicator in 56 and 57 and without *PSSR ends the program, and its caller gets RPG9001; the first program of a run shows the error itself",
+  "After RETRN a program keeps its fields for the next call, after LR it begins anew; a program that nothing can end is refused as NO_END",
+  "DSPLY shows no decimal point: 22.50 is 2250. IBM's text does not say how it is; this is a decision of the translator",
+  "SQRT without H cuts off, also a decision of the translator",
+  "A physical file is made from DDS that stands in the source after /* CRTPF: NAME */; it is in QGPL and empty when the run begins",
+  "File operations: READ READP READE CHAIN SETLL SETGT WRITE UPDAT DELET OPEN CLOSE EXCPT KLIST KFLD; output records H D T E; edit codes 1 to 4, A to D, J to M, Y, Z",
+  "A program reaches its files through MIFILEIO, a program of this emulator and not of IBM; its control block and results are described above its code in src/IbmMi.cls",
+  "Errors on files have the numbers of RPG's file status: RPG1021 RPG1211 RPG1221 RPG1216; a file that is not there sends CPF4101",
+  "Several record types in a file with record identification codes, field indicators, tables with LOKUP, pages of 66 lines with overflow at line 60, PAGE, UDATE; a job begins on 21 June 1988 and CHGJOB DATE changes that",
+  "A line under an overflow indicator is printed at overflow time only, behind total time: a decision of the translator",
+  "Refused by name: display files, secondary files, edit words, TIME, DSPLY with an answer, the LR indicator of CALL, MOVEA with numbers"
+ ],
+ "procedure": [
+  "rexx asm.rex run examples/payroll.clp",
+  "rexx asm.rex run examples/sales.clp",
+  "rexx asm.rex mi PROGRAM.rpg",
+  "rexx asm.rex trace examples/payroll.clp shows the specification above the steps it became",
+  "rexx tests/witness/rpg_numbers.rex 700 11 | python3 tests/witness/rpg_numbers.py compares 50400 random calculations with a second reading of IBM's text"
+ ],
+ "provenance": [
+  {
+   "artifact": "packages/oorexx_asm_machine_v0.1-dev25/src/IbmRpg.cls",
+   "sha256": "70efa3c58ee377edfb0544feaa8b1064d601a6c3ad817d613b25171b3b08ef34",
+   "claim": "the translator"
+  },
+  {
+   "artifact": "packages/oorexx_asm_machine_v0.1-dev25/src/IbmLanguages.cls",
+   "sha256": "12e030fdc444073438fde5fcb5a39724550836fd8dc9661e0a73d2c97b48c64f",
+   "claim": "one file with programs in several languages"
+  },
+  {
+   "artifact": "packages/oorexx_asm_machine_v0.1-dev25/src/IbmDds.cls",
+   "sha256": "06644edf971018298c0ec6c5a082758daa3a0b14b56a50183a25dbb681a60511",
+   "claim": "DDS of a physical file"
+  },
+  {
+   "artifact": "packages/oorexx_asm_machine_v0.1-dev25/examples/payroll.clp",
+   "sha256": "2eb709e262be1a9e4c4b4b6d417ff8013a5db21fdd3867cdcff71e7824d56cc2",
+   "claim": "CL calls RPG"
+  },
+  {
+   "artifact": "packages/oorexx_asm_machine_v0.1-dev25/examples/sales.clp",
+   "sha256": "e6e0c1aae8cc49c5d0aef00ba5e570ade07cc66f4365b6556cf19d6904a606b9",
+   "claim": "a keyed file and a report with control levels"
+  },
+  {
+   "artifact": "packages/oorexx_asm_machine_v0.1-dev25/tests/test_rpg.rex",
+   "sha256": "fd659173ff41d5f942eb2144e85f78944011239f43c0cd38605bc9fee13334f6",
+   "claim": "346 checks"
+  },
+  {
+   "artifact": "packages/oorexx_asm_machine_v0.1-dev25/tests/witness/rpg_edit.py",
+   "sha256": "4946ef9fe204bffe57fad24e16012a498c9dae58af48e0d52ea92c701f1b7a6c",
+   "claim": "IBM's edit codes once more, in Python"
+  },
+  {
+   "artifact": "packages/oorexx_asm_machine_v0.1-dev25/tests/witness/rpg_numbers.py",
+   "sha256": "60a7b2428c9cfca0a99784f2761cfde25bac34ed5eb55f3b54dd6f54db70f436",
+   "claim": "IBM's rules once more, in Python"
+  }
+ ],
+ "qualification_boundaries": {
+  "status": "2092 suite checks pass; 0 unexplained differences from hardware, QEMU, SingleStepTests, uCsim or simavr; 63 of 63 compiled C runs agree",
+  "field": "ooRexx 5.3.0 from the GitHub mirror; dev1 to dev24 also in Autobuild; not run on r13196"
+ }
+}
