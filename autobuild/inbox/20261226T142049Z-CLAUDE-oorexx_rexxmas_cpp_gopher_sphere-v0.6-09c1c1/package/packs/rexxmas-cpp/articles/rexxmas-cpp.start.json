@@ -1,0 +1,23 @@
+{
+ "authority": "project-artifact",
+ "id": "rexxmas-cpp.start",
+ "kind": "article",
+ "section": "start",
+ "sphere": "rexxmas-cpp",
+ "title": "What it does and how to run it",
+ "version": "0.6",
+ "summary": "oorexx_rexxmas_cpp v37.2 runs one C++ file, C++20 or so, written entirely in ooRexx: no compiler is called. What C++ leaves undefined is refused in words, and what the interpreter does not have is refused by name. Architecture: Tom Dyer. Interpreter up to v31.0: Muse. v32.0: Claude (Fable 5.2) on a candidate of Claude (Opus 5.6). v33.0 to v36.0 and this article: Claude (Opus 5.6), 26 December 2026.",
+ "invariants": [
+  "rexx cpp.rex FILE.cpp [input], in the package folder. Program output on standard output, std::cerr on standard error. The exit status is what main returns; 1 with a line that starts with error: when the program is refused.",
+  "e = .CppEngine~new; r = e~run(source, input). e~output is what it printed, r~value what main returned. A refusal is a SYNTAX condition; its message is the reason.",
+  "Needs ooRexx 5.3. SHA-256 of a freeze uses oorexx_crypto and oorexx_foreign_runtime when they are on REXX_PATH.",
+  "src/CppInterpreter.cls is the whole interpreter. Every class answers module_version and module_lastChanged.",
+  "An interpreted program reaches no file, clock or network of the host: files are a dummy store, the clock counts steps."
+ ],
+ "provenance": [
+  {"artifact": "packages/oorexx_rexxmas_cpp_v37.2/cpp.rex", "sha256": "d7c7693ec7dc80bb1f047cac08e549899699d7a9169de9ddb4de17e634528bfd"},
+  {"artifact": "packages/oorexx_rexxmas_cpp_v37.2/src/CppInterpreter.cls", "sha256": "f02a00685b2d978c7ead39ee782098a1a9099ec7e05847c21e5f9f5cae3d2f52"},
+  {"artifact": "packages/oorexx_rexxmas_cpp_v37.2/README.md", "sha256": "5a9d862c40dbaacd8dd421222b9dad656a4703ca10bf31cb62bfaf0eac518048"}
+ ],
+ "related": ["rexxmas-cpp.tools", "rexxmas-cpp.expect", "rexxmas-cpp.language", "rexxmas-cpp.inside", "rexxmas-cpp.tests", "rexxmas-cpp.limits"]
+}

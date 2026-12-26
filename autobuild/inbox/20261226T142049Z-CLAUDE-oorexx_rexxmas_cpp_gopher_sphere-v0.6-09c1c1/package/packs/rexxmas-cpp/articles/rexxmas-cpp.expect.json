@@ -1,0 +1,21 @@
+{
+ "authority": "project-artifact",
+ "id": "rexxmas-cpp.expect",
+ "kind": "article",
+ "section": "start",
+ "sphere": "rexxmas-cpp",
+ "title": "What to expect of a new program",
+ "version": "0.6",
+ "summary": "Somewhat less than half of new, dense programs of 20 to 40 lines run at once with v36.0. Most of the others are refused by name. A wrong answer without a word is rare in whole programs and still possible. Of 54 programs in four batches, each run before anything was mended for it, v36.0 as it then was ran 24, refused 28 and was wrong on 2; v35.0 ran 20 of the same 54, refused 32 and was wrong on 2. The batches are harder each time. 52 of the 54 run now. The Bench chat ran 30 good programs of its own on v35.0: 21 right, 7 refused, 2 wrong (REQ-00015489). What it named is mended in v36.0.",
+ "invariants": [
+  "The rule of the lane: a refusal is better than a wrong answer.",
+  "The gate mix has shown no wrong answer since v32.0 and still said too little: v32.0 passed it and was wrong on 9 of 40 programs that the Bench chat wrote (REQ-00015399). Judge a version by programs that its author has not seen.",
+  "Short lines that ask one question each find more silent faults than whole programs do: 58 of the 382 small cases of v36.0 were wrong without a word in v35.0. Ask about copies, overloads, lifetimes and names first.",
+  "Keep C++ hidden from customers of Cornerman Bench until the Bench chat's private set says otherwise. That chat decides.",
+  "A program that ends with an ooRexx message, such as Method argument 1 must be a positive whole number, has found a gap. Send the program to lane rexxmas-c-cpp."
+ ],
+ "provenance": [
+  {"artifact": "packages/oorexx_rexxmas_cpp_v37.2/README.md", "sha256": "5a9d862c40dbaacd8dd421222b9dad656a4703ca10bf31cb62bfaf0eac518048"}
+ ],
+ "related": ["rexxmas-cpp.start", "rexxmas-cpp.tests", "rexxmas-cpp.limits"]
+}
