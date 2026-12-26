@@ -1,0 +1,1 @@
+template<typename T> struct Tr{ static const char* name(){ return "?"; } }; template<> struct Tr<int>{ static const char* name(){ return "int"; } }; template<typename T> void who(T){ std::cout<<Tr<T>::name()<<" "; } int main(){ who(1); who(2.5); return 0; }

@@ -1,0 +1,1 @@
+template<class T> struct B{ T v{}; T half() const { return v/2; } }; template<class T> struct D:B<double>{ T w{}; D(T a,double b):w(a){ this->v=b; } T thw() const { return w/2; } }; template<class T> struct P:B<T*>{ bool nul() const { return this->v==nullptr; } }; int main(){ D<int> d(7,7); std::cout<<d.half()<<" "<<d.thw(); P<int> p; std::cout<<p.nul(); return 0; }

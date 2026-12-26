@@ -1,0 +1,2 @@
+ int arr[6]; struct S{ char c; double d; } s; long f(); template<class... Ts> struct P{}; template<class... Ts> constexpr int cnt = sizeof...(Ts);
+int main(){ std::cout<<sizeof(int[5])<<sizeof(arr)/sizeof(arr[0])<<sizeof arr<<sizeof(S)<<sizeof(s.c)<<sizeof(S::d)<<sizeof(int&)<<sizeof(std::array<int,3>)<<sizeof(char[2][3])<<sizeof("ab")<<sizeof(f())<<std::size(arr)<<cnt<int, char, long>; return 0; }

@@ -1,0 +1,2 @@
+ template<class T,class=void> struct S{ static std::string to(const T& t){ std::ostringstream o; o<<t; return o.str(); } }; template<class T> struct S<T,std::void_t<typename T::const_iterator,typename T::value_type>>{ static std::string to(const T& c){ std::string s; for(auto it=c.begin();it!=c.end();++it) s+=S<std::remove_cv_t<typename T::value_type>>::to(*it); return s; } }; template<class T> std::string str(const T& t){ return S<T>::to(t); }
+int main(){ std::cout<<str(std::set<char>{'b','a'})<<str(std::vector<std::vector<bool>>{{true},{}}); return 0; }

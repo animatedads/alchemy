@@ -1,0 +1,1 @@
+int main(){ std::vector<std::vector<int>> g; g.emplace_back(2,7); g.emplace_back(3); g.push_back({4}); std::cout<<g[0][1]<<g[1].size()<<g[2][0]; std::vector<std::string> s; s.emplace_back(3,(char)120); s.emplace_back("ab"); s.emplace_back(); std::cout<<s[0]<<s[1]<<s.size(); return 0; }
