@@ -1,0 +1,2 @@
+ struct T{ char c; T(char x):c(x){ std::cout<<c; if(c=='x') throw 1; } ~T(){ std::cout<<c<<'~'; } }; struct L{ T u{'l'}; }; struct R{ T v{'r'}; R(){ throw 1; } }; struct D:L,R{ T w{'d'}; }; struct E{ T a{'a'}, b{'x'}, c{'c'}; }; struct F:L{ T a{'a'}; T b{'x'}; };
+int main(){ try{ D d; } catch(int){ std::cout<<'!'; } try{ E e; } catch(int){ std::cout<<'?'; } try{ F f; } catch(int){ std::cout<<'*'; } return 0; }

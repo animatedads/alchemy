@@ -1,0 +1,2 @@
+ template<class... T> constexpr std::size_t sz(){ return (sizeof(T)+...+0); } template<class... T> bool all(T...){ return (std::is_integral_v<T>&&...); } template<class T> const char* nm(){ if constexpr(std::is_same_v<T,int>) return "i"; else if constexpr(std::is_same_v<T,double>) return "d"; else return "?"; } template<class... T> void pr(T... t){ ((std::cout<<nm<T>()<<t<<' '),...); }
+int main(){ std::cout<<sz<int,char,double>()<<sz<>()<<all(1,2,3)<<all(1,2.5); pr(1,2.5,'c'); return 0; }

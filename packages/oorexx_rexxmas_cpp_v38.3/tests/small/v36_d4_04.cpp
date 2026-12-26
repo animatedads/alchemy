@@ -1,0 +1,1 @@
+int main(){ std::vector<std::optional<int>> v{1,std::nullopt}; for(auto it=v.begin();it!=v.end();++it) std::cout<<it->has_value()<<it->value_or(7); std::vector<std::unique_ptr<int>> u; u.push_back(std::make_unique<int>(3)); auto i=u.begin(); std::cout<<*i->get()<<(i->get()!=nullptr)<<**i; i->reset(); std::cout<<(*i==nullptr); return 0; }

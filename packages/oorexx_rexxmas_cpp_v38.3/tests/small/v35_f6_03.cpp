@@ -1,0 +1,1 @@
+int main(){ std::multiset<int,std::greater<int>> s; for(int x:{1,5,3,5}) s.insert(x); for(auto x:s) std::cout<<x; std::multimap<int,char,std::greater<>> m; m.insert(std::make_pair(1,'a')); m.insert({2,'b'}); m.insert({1,'c'}); for(auto& p:m) std::cout<<p.first<<p.second; auto it=m.begin(); m.insert({3,'z'}); std::cout<<it->second; return 0; }

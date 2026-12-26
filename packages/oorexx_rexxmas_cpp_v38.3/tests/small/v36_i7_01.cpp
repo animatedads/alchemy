@@ -1,0 +1,2 @@
+ template<class... T> std::tuple<T...> mk(T... x){ return std::tuple<T...>(x...); } template<class... T> int f(){ return sizeof...(T); } template<class... T> int g(){ return f<T...,int>()*10+f<T...>(); } template<class... T> std::size_t h(T... x){ std::variant<T...> v; std::vector<std::variant<T...>> w{x...}; return w.size()*10+w[1].index(); }
+int main(){ auto t=mk(1,std::string("a"),2.5); std::cout<<std::get<1>(t)<<std::tuple_size_v<decltype(t)><<g<int,char>()<<h(1,2.5); return 0; }

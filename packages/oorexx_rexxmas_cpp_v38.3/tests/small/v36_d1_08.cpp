@@ -1,0 +1,1 @@
+int main(){ struct S{ char n[6]; } k{"hey"}; std::string s; s+=k.n; std::cout<<s<<k.n; std::strcpy(k.n,"yo"); std::cout<<s+k.n; std::optional<std::string> o=k.n; std::cout<<*o; std::pair<std::string,int> p{k.n,1}; std::cout<<p.first; return 0; }
