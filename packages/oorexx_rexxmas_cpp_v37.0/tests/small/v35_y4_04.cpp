@@ -1,0 +1,2 @@
+ struct A{int n;}; struct S{std::variant<int,std::vector<int>> v; std::optional<std::string> o; std::map<int,A> m;};
+int main(){ S a; a.v=std::vector<int>{1}; a.o=std::string("x"); a.m[1]=A{5}; S b=a; std::get<1>(b.v).push_back(2); *b.o+="y"; b.m[1].n=6; b.m[2]; std::cout<<std::get<1>(a.v).size()<<*a.o<<a.m[1].n<<a.m.size(); S c=std::move(b); std::cout<<std::get<1>(c.v).size()<<*c.o<<c.m.size()<<b.m.size(); a=c; std::cout<<a.m.size()<<*a.o; return 0; }

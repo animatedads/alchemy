@@ -1,0 +1,2 @@
+ struct A{ int v; A(int x): v(x){} }; struct B{ int v; B(const A& a): v(a.v + 1){} operator int() const { return v; } }; struct C{ explicit operator std::string() const { return "c"; } explicit operator bool() const { return true; } }; int f(A a){ return a.v; } struct E{ int v; explicit E(int x): v(x){} };
+int main(){ A a = 5; B b = a; int i = b; double d = b; std::string s = static_cast<std::string>(C{}); if(C{}) std::cout<<'y'; std::cout<<a.v<<b.v<<i<<d<<s<<f(7)<<(b + 1)<<E(3).v; return 0; }

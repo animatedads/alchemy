@@ -1,0 +1,2 @@
+ template<class T,class=void> struct S{ static std::string to(const T& t){ std::ostringstream o; o<<t; return o.str(); } }; template<> struct S<bool>{ static std::string to(bool b){ return b?"yes":"no"; } }; template<> struct S<std::string>{ static std::string to(const std::string& s){ return '\''+s+'\''; } }; template<class T> std::string str(const T& t){ return S<T>::to(t); }
+int main(){ std::cout<<str(42)<<str(true)<<str(std::string("hi")); return 0; }
