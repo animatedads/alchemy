@@ -1,0 +1,22 @@
+# RAISES lines: class, - or +, selector, exception, condition, expression, URL, tier
+# NIL_AND_ERROR means no exception: nil is returned and an NSError is set.
+# Architecture: Tom Dyer. Written by Muse (Muse Spark 1.3).
+RAISES	NSArray	-	objectAtIndex:	NSRangeException	index beyond the end	[@[@"a"] objectAtIndex:1]	https://developer.apple.com/documentation/foundation/nsarray	DOCUMENTED
+RAISES	NSString	-	characterAtIndex:	NSRangeException	index beyond the end	[@"a" characterAtIndex:1]	https://developer.apple.com/documentation/foundation/nsstring	DOCUMENTED
+RAISES	NSString	-	substringFromIndex:	NSRangeException	index beyond the end	[@"a" substringFromIndex:2]	https://developer.apple.com/documentation/foundation/nsstring	DOCUMENTED
+RAISES	NSString	-	substringToIndex:	NSRangeException	index beyond the end	[@"a" substringToIndex:2]	https://developer.apple.com/documentation/foundation/nsstring	DOCUMENTED
+RAISES	NSMutableArray	-	addObject:	NSInvalidArgumentException	object is nil	[[NSMutableArray array] addObject:nil]	https://developer.apple.com/documentation/foundation/nsmutablearray	DOCUMENTED
+RAISES	NSMutableArray	-	insertObject:atIndex:	NSRangeException	index beyond the end	[[NSMutableArray array] insertObject:@"a" atIndex:1]	https://developer.apple.com/documentation/foundation/nsmutablearray	DOCUMENTED
+RAISES	NSMutableArray	-	removeObjectAtIndex:	NSRangeException	index beyond the end	[[NSMutableArray array] removeObjectAtIndex:0]	https://developer.apple.com/documentation/foundation/nsmutablearray	DOCUMENTED
+RAISES	NSMutableDictionary	-	setObject:forKey:	NSInvalidArgumentException	object or key is nil	[[NSMutableDictionary dictionary] setObject:nil forKey:@"k"]	https://developer.apple.com/documentation/foundation/nsmutabledictionary	DOCUMENTED
+RAISES	NSMutableDictionary	-	removeObjectForKey:	NSInvalidArgumentException	key is nil	[[NSMutableDictionary dictionary] removeObjectForKey:nil]	https://developer.apple.com/documentation/foundation/nsmutabledictionary	BELIEVED
+RAISES	NSDictionary	-	initWithObjects:forKeys:	NSInvalidArgumentException	an object or key is nil	[[NSDictionary alloc] initWithObjects:@[@"v"] forKeys:@[nil]]	https://developer.apple.com/documentation/foundation/nsdictionary	BELIEVED
+RAISES	NSString	-	stringByAppendingString:	NSInvalidArgumentException	argument is nil	[@"a" stringByAppendingString:nil]	https://developer.apple.com/documentation/foundation/nsstring	BELIEVED
+RAISES	NSObject	-	doesNotRecognizeSelector:	NSInvalidArgumentException	unrecognized selector sent to instance	[[NSObject alloc] doesNotRecognizeSelector:@selector(foo)]	https://developer.apple.com/documentation/objectivec/nsobject	DOCUMENTED
+RAISES	NSException	-	raise	(the exception itself)	always raises the named exception	[[NSException exceptionWithName:@"MyException" reason:@"because" userInfo:nil] raise]	https://developer.apple.com/documentation/foundation/nsexception	DOCUMENTED
+RAISES	NSMutableString	-	insertString:atIndex:	NSRangeException	index beyond the end	[[NSMutableString stringWithString:@"a"] insertString:@"b" atIndex:2]	https://developer.apple.com/documentation/foundation/nsmutablestring	BELIEVED
+RAISES	NSMutableString	-	deleteCharactersInRange:	NSRangeException	range beyond the end	[[NSMutableString stringWithString:@"a"] deleteCharactersInRange:NSMakeRange(0, 2)]	https://developer.apple.com/documentation/foundation/nsmutablestring	BELIEVED
+RAISES	NSArray	-	subarrayWithRange:	NSRangeException	range beyond the end	[@[@"a"] subarrayWithRange:NSMakeRange(0, 2)]	https://developer.apple.com/documentation/foundation/nsarray	BELIEVED
+RAISES	NSData	-	subdataWithRange:	NSRangeException	range beyond the end	[[NSData data] subdataWithRange:NSMakeRange(0, 1)]	https://developer.apple.com/documentation/foundation/nsdata	BELIEVED
+RAISES	NSRegularExpression	+	regularExpressionWithPattern:options:error:	NIL_AND_ERROR	pattern is not a valid regular expression	[NSRegularExpression regularExpressionWithPattern:@"(" options:0 error:nil]	https://developer.apple.com/documentation/foundation/nsregularexpression	BELIEVED
+RAISES	NSJSONSerialization	+	JSONObjectWithData:options:error:	NIL_AND_ERROR	data is not valid JSON	[NSJSONSerialization JSONObjectWithData:[@"{" dataUsingEncoding:4] options:0 error:nil]	https://developer.apple.com/documentation/foundation/nsjsonserialization	BELIEVED
