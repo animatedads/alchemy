@@ -1,0 +1,73 @@
+options levelb
+import rxfnsb
+namespace customerfile expose compute
+
+compute: procedure = .string
+  arg block = .string
+  row = .string
+  d = .int
+  n=0; sx=0; sy=0; sxy=0; sxx=0; syy=0
+  start=1
+  do while start <= length(block)
+    tail=substr(block,start)
+    e=pos("0a"x,tail)
+    if e=0 then do
+      row=tail
+      start=length(block)+1
+    end
+    else do
+      row=substr(tail,1,e-1)
+      start=start+e
+    end
+    if length(row)>0 then
+      if right(row,1)=="0d"x then row=left(row,length(row)-1)
+    if length(row)>0 then do
+      if n>=100 then return "invalid"
+      sep=pos(',"',row)
+      if sep=0 then return "invalid"
+      close=lastpos('",',row)
+      if close<sep+2 then return "invalid"
+      name=left(row,sep-1)
+      x=0
+      do j=1 to length(name)
+        ch=substr(name,j,1)
+        if ch << '' then x=x+1
+        else if ch << 'ࠀ' then x=x+2
+        else if ch << '𐀀' then x=x+3
+        else x=x+4
+      end
+      amt=strip(substr(row,close+2))
+      j=1
+      do while j<=length(amt)
+        if pos(substr(amt,j,1),"0123456789")>0 then leave
+        j=j+1
+      end
+      if j>length(amt) then return "invalid"
+      whole=0
+      do while j<=length(amt)
+        d=pos(substr(amt,j,1),"0123456789")-1
+        if d<0 then leave
+        whole=whole*10+d
+        if whole>100000 then return "invalid"
+        j=j+1
+      end
+      cents=0
+      if j<=length(amt) then do
+        if \ (substr(amt,j,1)=='.') then return "invalid"
+        j=j+1
+        if j>length(amt) then return "invalid"
+        k=0
+        do while j<=length(amt)
+          d=pos(substr(amt,j,1),"0123456789")-1
+          if d<0 then return "invalid"
+          if k<2 then cents=cents*10+d
+          k=k+1
+          j=j+1
+        end
+        if k=1 then cents=cents*10
+      end
+      y=whole*100+cents
+      n=n+1; sx=sx+x; sy=sy+y; sxy=sxy+x*y; sxx=sxx+x*x; syy=syy+y*y
+    end
+  end
+  return '["' || n || '","' || sx || '","' || sy || '","' || sxy || '","' || sxx || '","' || syy || '"]'
