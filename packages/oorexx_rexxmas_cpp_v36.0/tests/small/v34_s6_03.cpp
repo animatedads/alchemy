@@ -1,0 +1,1 @@
+int main(){ int x=7; switch(x%3){ case 0: std::cout<<"z"; case 1:{ int y=2; std::cout<<y; } default: std::cout<<"d"; break; case 2: std::cout<<"t"; } int k=0; while(true){ if(++k>5) break; if(k&1) continue; std::cout<<k; } goto end; std::cout<<"no"; end: std::cout<<"e"; int c=(x>5,x+1); std::cout<<c<<(x>5?x<9?"a":"b":"c"); return 0; }

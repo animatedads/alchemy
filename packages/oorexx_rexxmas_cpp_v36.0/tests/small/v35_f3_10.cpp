@@ -1,0 +1,1 @@
+int main(){ char b[16]; auto r=std::to_chars(b,b+16,-1234); std::cout<<std::string(b,r.ptr)<<std::string_view(b,r.ptr-b); auto q=std::to_chars(b,b+2,777); std::cout<<(q.ec==std::errc::value_too_large)<<(q.ptr==b+2); r=std::to_chars(b,b+16,255,16); *r.ptr=0; std::cout<<b; return 0; }
