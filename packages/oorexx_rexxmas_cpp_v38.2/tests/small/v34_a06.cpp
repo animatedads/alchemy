@@ -1,0 +1,1 @@
+int main(){ struct P{ int x; int twice() const { return x*2; } }; P p{4}; std::vector<P> v{{1},{2}}; int s=0; for(auto& q:v) s+=q.twice(); std::cout<<p.twice()<<s; enum K{ A, B }; K k=B; std::cout<<k; return 0; }

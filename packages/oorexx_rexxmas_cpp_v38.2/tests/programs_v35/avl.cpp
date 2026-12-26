@@ -1,0 +1,35 @@
+#include <iostream>
+#include <vector>
+#include <string>
+#include <map>
+#include <set>
+#include <algorithm>
+#include <memory>
+#include <functional>
+#include <numeric>
+#include <sstream>
+#include <iomanip>
+#include <optional>
+#include <array>
+#include <queue>
+#include <stack>
+#include <deque>
+#include <list>
+#include <unordered_map>
+#include <unordered_set>
+#include <variant>
+#include <tuple>
+#include <cmath>
+#include <cstdint>
+#include <stdexcept>
+#include <type_traits>
+#include <utility>
+#include <cassert>
+#include <climits>
+#include <chrono>
+#include <bitset>
+#include <cstddef>
+#include <cstdio>
+#include <compare>
+template <typename K, typename V, typename Less = std::less<K>> class Avl { struct Node { K k; V v; int h = 1; Node* l = nullptr; Node* r = nullptr; Node(const K& a, const V& b) : k(a), v(b) {} }; Node* root = nullptr; std::size_t n = 0; Less less; static int h(Node* x) { return x ? x->h : 0; } static void fix(Node* x) { x->h = 1 + std::max(h(x->l), h(x->r)); } static Node* rotR(Node* y) { Node* x = y->l; y->l = x->r; x->r = y; fix(y); fix(x); return x; } static Node* rotL(Node* x) { Node* y = x->r; x->r = y->l; y->l = x; fix(x); fix(y); return y; } static Node* balance(Node* x) { fix(x); int b = h(x->l) - h(x->r); if (b > 1) { if (h(x->l->l) < h(x->l->r)) x->l = rotL(x->l); return rotR(x); } if (b < -1) { if (h(x->r->r) < h(x->r->l)) x->r = rotR(x->r); return rotL(x); } return x; } Node* put(Node* x, const K& k, const V& v) { if (!x) { ++n; return new Node(k, v); } if (less(k, x->k)) x->l = put(x->l, k, v); else if (less(x->k, k)) x->r = put(x->r, k, v); else x->v = v; return balance(x); } static void drop(Node* x) { if (x) { drop(x->l); drop(x->r); delete x; } } template <typename F> static void walk(Node* x, F& f) { if (!x) return; walk(x->l, f); f(x->k, x->v); walk(x->r, f); } public: Avl() = default; Avl(const Avl&) = delete; Avl& operator=(const Avl&) = delete; ~Avl() { drop(root); } void put(const K& k, const V& v) { root = put(root, k, v); } const V* get(const K& k) const { for (Node* x = root; x;) { if (less(k, x->k)) x = x->l; else if (less(x->k, k)) x = x->r; else return &x->v; } return nullptr; } int height() const { return h(root); } std::size_t size() const { return n; } template <typename F> void each(F f) const { walk(root, f); } };
+int main() { Avl<int, std::string> t; for (int i = 0; i < 40; ++i) t.put((i * 7) % 40, std::to_string(i)); t.put(3, "three"); std::cout << t.size() << ' ' << t.height() << ' ' << *t.get(3) << ' ' << (t.get(99) == nullptr) << ' '; int prev = -1; bool ok = true; t.each([&](int k, const std::string&) { ok = ok && k > prev; prev = k; }); std::cout << ok << ' '; Avl<std::string, int, std::greater<std::string>> g; for (auto s : {"b", "c", "a"}) g.put(s, 1); g.each([](const auto& k, int) { std::cout << k; }); std::cout << '\n'; }

@@ -1,0 +1,1 @@
+int main(){ auto t0=std::chrono::steady_clock::now(); auto t1=std::chrono::steady_clock::now(); std::cout<<((t1-t0).count()>=0)<<(std::chrono::duration_cast<std::chrono::milliseconds>(t1-t0).count()<1000); std::chrono::duration<double,std::milli> e=t1-t0; std::cout<<(e.count()<1000); return 0; }

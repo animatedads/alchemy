@@ -1,0 +1,1 @@
+int main(){ std::optional<std::string> o="x"; o->push_back(66); std::cout<<*o<<o->size(); o.reset(); std::cout<<o.value_or("z")<<o.has_value(); std::optional<int> i; i=3; *i+=1; std::cout<<*i<<(i==4)<<(i>2); i=std::nullopt; std::cout<<(i==std::nullopt)<<bool(i); try{ i.value(); }catch(const std::bad_optional_access&){ std::cout<<"B"; } return 0; }

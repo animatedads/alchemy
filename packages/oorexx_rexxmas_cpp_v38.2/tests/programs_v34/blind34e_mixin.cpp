@@ -1,0 +1,8 @@
+#include <iostream>
+#include <string>
+#include <vector>
+#include <memory>
+#include <algorithm>
+struct Serializable { virtual std::string save() const = 0; virtual ~Serializable() = default; }; struct Comparable { virtual int rank() const = 0; virtual ~Comparable() = default; bool before(const Comparable& o) const { return rank() < o.rank(); } };
+class Employee : public Serializable, public Comparable { protected: std::string name; double salary; public: Employee(std::string n, double s) : name(std::move(n)), salary(s) {} std::string save() const override { return "E|" + name + "|" + std::to_string(static_cast<int>(pay())); } int rank() const override { return static_cast<int>(pay()); } virtual double pay() const { return salary; } }; class Manager : public Employee { std::vector<std::shared_ptr<Employee>> team; public: using Employee::Employee; Manager& hire(std::shared_ptr<Employee> e) { team.push_back(std::move(e)); return *this; } double pay() const override { double b = 0; for (auto& e : team) b += e->pay() * 0.1; return Employee::pay() + b; } std::string save() const override { std::string s = "M" + Employee::save().substr(1); for (auto& e : team) s += "[" + e->save() + "]"; return s; } };
+int main() { auto a = std::make_shared<Employee>("ann", 1000), b = std::make_shared<Employee>("bob", 1500); Manager m("meg", 1400); m.hire(a).hire(b); std::vector<const Comparable*> v{&m, a.get(), b.get()}; std::sort(v.begin(), v.end(), [](const Comparable* x, const Comparable* y) { return x->before(*y); }); for (auto* c : v) { std::cout << c->rank() << ' '; if (auto* s = dynamic_cast<const Serializable*>(c)) std::cout << s->save() << '\n'; } const Serializable& s = m; std::cout << s.save().size() << a.use_count() << '\n'; }
