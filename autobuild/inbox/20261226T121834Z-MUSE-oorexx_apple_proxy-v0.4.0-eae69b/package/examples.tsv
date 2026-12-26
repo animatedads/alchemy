@@ -1,0 +1,79 @@
+# EXAMPLE lines: class, expression, expected, URL, DOCUMENTED or BELIEVED
+# DOCUMENTED = Apple's page states the result. BELIEVED = known behaviour,
+# page does not state it in so many words. Treat the two differently.
+# Architecture: Tom Dyer. Written by Muse (Muse Spark 1.3).
+EXAMPLE	NSString	[@"/a/b.txt" pathExtension]	txt	https://developer.apple.com/documentation/foundation/nsstring	BELIEVED
+EXAMPLE	NSString	[@"/a/b.txt" lastPathComponent]	b.txt	https://developer.apple.com/documentation/foundation/nsstring	BELIEVED
+EXAMPLE	NSString	[@"/a/b.txt" stringByDeletingLastPathComponent]	/a	https://developer.apple.com/documentation/foundation/nsstring	BELIEVED
+EXAMPLE	NSString	[@"" length]	0	https://developer.apple.com/documentation/foundation/nsstring	BELIEVED
+EXAMPLE	NSString	[@"hello" length]	5	https://developer.apple.com/documentation/foundation/nsstring	BELIEVED
+EXAMPLE	NSString	[@"hello" uppercaseString]	HELLO	https://developer.apple.com/documentation/foundation/nsstring	BELIEVED
+EXAMPLE	NSString	[@"HeLLo" lowercaseString]	hello	https://developer.apple.com/documentation/foundation/nsstring	BELIEVED
+EXAMPLE	NSString	[@"hello" substringFromIndex:1]	ello	https://developer.apple.com/documentation/foundation/nsstring	BELIEVED
+EXAMPLE	NSString	[@"hello" substringToIndex:2]	he	https://developer.apple.com/documentation/foundation/nsstring	BELIEVED
+EXAMPLE	NSString	[@"hello" hasPrefix:@"he"]	YES	https://developer.apple.com/documentation/foundation/nsstring	BELIEVED
+EXAMPLE	NSString	[@"hello" hasPrefix:@"lo"]	NO	https://developer.apple.com/documentation/foundation/nsstring	BELIEVED
+EXAMPLE	NSString	[@"hello" hasSuffix:@"lo"]	YES	https://developer.apple.com/documentation/foundation/nsstring	BELIEVED
+EXAMPLE	NSString	[@"hello" containsString:@"ell"]	YES	https://developer.apple.com/documentation/foundation/nsstring	BELIEVED
+EXAMPLE	NSString	[@"42" intValue]	42	https://developer.apple.com/documentation/foundation/nsstring	BELIEVED
+EXAMPLE	NSString	[@"2.5" doubleValue]	2.5	https://developer.apple.com/documentation/foundation/nsstring	BELIEVED
+EXAMPLE	NSString	[@"yes" boolValue]	YES	https://developer.apple.com/documentation/foundation/nsstring	BELIEVED
+EXAMPLE	NSString	[@"no" boolValue]	NO	https://developer.apple.com/documentation/foundation/nsstring	BELIEVED
+EXAMPLE	NSString	[@"a,b,c" componentsSeparatedByString:@","]	(a, b, c)	https://developer.apple.com/documentation/foundation/nsstring	BELIEVED
+EXAMPLE	NSString	[@"hello" rangeOfString:@"ll"]	{2, 2}	https://developer.apple.com/documentation/foundation/nsstring	BELIEVED
+EXAMPLE	NSString	[@"hello" rangeOfString:@"zz"]	{9223372036854775807, 0}	https://developer.apple.com/documentation/foundation/nsstring	DOCUMENTED
+EXAMPLE	NSString	[@"abc" compare:@"abd"]	-1	https://developer.apple.com/documentation/foundation/nsstring	BELIEVED
+EXAMPLE	NSString	[@"abc" compare:@"abc"]	0	https://developer.apple.com/documentation/foundation/nsstring	BELIEVED
+EXAMPLE	NSString	[@"a/b" stringByAppendingPathComponent:@"c"]	a/b/c	https://developer.apple.com/documentation/foundation/nsstring	BELIEVED
+EXAMPLE	NSString	[NSString stringWithString:@"x"]	x	https://developer.apple.com/documentation/foundation/nsstring	BELIEVED
+EXAMPLE	NSArray	[@[@"a",@"b"] count]	2	https://developer.apple.com/documentation/foundation/nsarray	BELIEVED
+EXAMPLE	NSArray	[@[] count]	0	https://developer.apple.com/documentation/foundation/nsarray	BELIEVED
+EXAMPLE	NSArray	[@[@"a",@"b"] objectAtIndex:0]	a	https://developer.apple.com/documentation/foundation/nsarray	BELIEVED
+EXAMPLE	NSArray	[@[@"a",@"b"] firstObject]	a	https://developer.apple.com/documentation/foundation/nsarray	BELIEVED
+EXAMPLE	NSArray	[@[@"a",@"b"] lastObject]	b	https://developer.apple.com/documentation/foundation/nsarray	BELIEVED
+EXAMPLE	NSArray	[@[] firstObject]	nil	https://developer.apple.com/documentation/foundation/nsarray	DOCUMENTED
+EXAMPLE	NSArray	[@[@"a",@"b"] containsObject:@"b"]	YES	https://developer.apple.com/documentation/foundation/nsarray	BELIEVED
+EXAMPLE	NSArray	[@[@"a",@"b"] indexOfObject:@"zz"]	9223372036854775807	https://developer.apple.com/documentation/foundation/nsarray	DOCUMENTED
+EXAMPLE	NSArray	[@[@"a",@"b"] componentsJoinedByString:@"-"]	a-b	https://developer.apple.com/documentation/foundation/nsarray	BELIEVED
+EXAMPLE	NSDictionary	[@{@"k": @"v"} objectForKey:@"k"]	v	https://developer.apple.com/documentation/foundation/nsdictionary	BELIEVED
+EXAMPLE	NSDictionary	[@{@"k": @"v"} objectForKey:@"missing"]	nil	https://developer.apple.com/documentation/foundation/nsdictionary	BELIEVED
+EXAMPLE	NSDictionary	[@{@"k": @"v"} count]	1	https://developer.apple.com/documentation/foundation/nsdictionary	BELIEVED
+EXAMPLE	NSNumber	[@42 stringValue]	42	https://developer.apple.com/documentation/foundation/nsnumber	BELIEVED
+EXAMPLE	NSNumber	[[NSNumber numberWithInt:42] intValue]	42	https://developer.apple.com/documentation/foundation/nsnumber	BELIEVED
+EXAMPLE	NSNumber	[[NSNumber numberWithDouble:2.5] intValue]	2	https://developer.apple.com/documentation/foundation/nsnumber	BELIEVED
+EXAMPLE	NSNumber	[[NSNumber numberWithBool:YES] boolValue]	YES	https://developer.apple.com/documentation/foundation/nsnumber	BELIEVED
+EXAMPLE	NSDate	[[NSDate dateWithTimeIntervalSince1970:0] timeIntervalSince1970]	0	https://developer.apple.com/documentation/foundation/nsdate	BELIEVED
+EXAMPLE	NSDate	[[NSDate dateWithTimeIntervalSince1970:100] timeIntervalSince1970]	100	https://developer.apple.com/documentation/foundation/nsdate	BELIEVED
+EXAMPLE	NSURL	[[NSURL URLWithString:@"https://example.com/a/b.txt"] host]	example.com	https://developer.apple.com/documentation/foundation/nsurl	BELIEVED
+EXAMPLE	NSURL	[[NSURL URLWithString:@"https://example.com/a/b.txt"] scheme]	https	https://developer.apple.com/documentation/foundation/nsurl	BELIEVED
+EXAMPLE	NSURL	[[NSURL URLWithString:@"https://example.com/a/b.txt"] path]	/a/b.txt	https://developer.apple.com/documentation/foundation/nsurl	BELIEVED
+EXAMPLE	NSSet	[[NSSet setWithArray:@[@"a",@"a",@"b"]] count]	2	https://developer.apple.com/documentation/foundation/nsset	BELIEVED
+EXAMPLE	NSObject	[[NSString stringWithString:@"x"] isKindOfClass:[NSObject class]]	YES	https://developer.apple.com/documentation/objectivec/nsobject	BELIEVED
+EXAMPLE	NSObject	[[NSString stringWithString:@"x"] respondsToSelector:@selector(length)]	YES	https://developer.apple.com/documentation/objectivec/nsobject	BELIEVED
+EXAMPLE	NSArray	[NSArray arrayWithObjects:@"a", @"b", nil]	(a, b)	https://developer.apple.com/documentation/foundation/nsarray	BELIEVED
+EXAMPLE	NSArray	[[NSArray arrayWithObjects:@"a", @"b", nil] count]	2	https://developer.apple.com/documentation/foundation/nsarray	BELIEVED
+EXAMPLE	NSCalendar	[[NSCalendar currentCalendar] component:4 fromDate:[NSDate dateWithTimeIntervalSince1970:0]]	1970	https://developer.apple.com/documentation/foundation/nscalendar	BELIEVED	TZ
+EXAMPLE	NSPredicate	[[NSPredicate predicateWithFormat:@"SELF > 2"] evaluateWithObject:@5]	YES	https://developer.apple.com/documentation/foundation/nspredicate	BELIEVED
+EXAMPLE	NSRegularExpression	[[NSRegularExpression regularExpressionWithPattern:@"[0-9]+" options:0 error:nil] numberOfMatchesInString:@"a1b22" options:0 range:NSMakeRange(0, 5)]	2	https://developer.apple.com/documentation/foundation/nsregularexpression	BELIEVED
+EXAMPLE	NSJSONSerialization	[NSJSONSerialization isValidJSONObject:@{@"k": @"v"}]	YES	https://developer.apple.com/documentation/foundation/nsjsonserialization	BELIEVED
+EXAMPLE	NSOperationQueue	[[NSOperationQueue mainQueue] operationCount]	0	https://developer.apple.com/documentation/foundation/nsoperationqueue	BELIEVED
+EXAMPLE	NSMethodSignature	[[NSMethodSignature signatureWithObjCTypes:"Q16@0:8"] numberOfArguments]	2	https://developer.apple.com/documentation/foundation/nsmethodsignature	BELIEVED
+EXAMPLE	NSOperation	[[[NSOperation alloc] init] isFinished]	NO	https://developer.apple.com/documentation/foundation/nsoperation	BELIEVED
+EXAMPLE	NSArray	[@[@"a", @"b", @"a"] indexOfObject:@"a"]	0	https://developer.apple.com/documentation/foundation/nsarray	BELIEVED
+EXAMPLE	NSArray	[@[@"b", @"a", @"c"] sortedArrayUsingSelector:@selector(compare:)]	(a, b, c)	https://developer.apple.com/documentation/foundation/nsarray	BELIEVED
+EXAMPLE	NSArray	[@[@"x", @"x"] firstObject]	x	https://developer.apple.com/documentation/foundation/nsarray	BELIEVED
+EXAMPLE	NSNumber	[@42 compare:@42]	0	https://developer.apple.com/documentation/foundation/nsnumber	BELIEVED
+EXAMPLE	NSNumber	[@1 compare:@2]	-1	https://developer.apple.com/documentation/foundation/nsnumber	BELIEVED
+EXAMPLE	NSNumber	[@3.99 intValue]	3	https://developer.apple.com/documentation/foundation/nsnumber	BELIEVED
+EXAMPLE	NSNumber	[@-3.99 intValue]	-3	https://developer.apple.com/documentation/foundation/nsnumber	BELIEVED
+EXAMPLE	NSNumber	[@42 isEqualToNumber:@42]	YES	https://developer.apple.com/documentation/foundation/nsnumber	BELIEVED
+EXAMPLE	NSString	[NSString stringWithFormat:@"%.2f", 2.567]	2.57	https://developer.apple.com/documentation/foundation/nsstring	BELIEVED
+EXAMPLE	NSString	[NSString stringWithFormat:@"%.0f", 2.5]	2	https://developer.apple.com/documentation/foundation/nsstring	BELIEVED
+EXAMPLE	NSString	[NSString stringWithFormat:@"%.0f", 3.5]	4	https://developer.apple.com/documentation/foundation/nsstring	BELIEVED
+EXAMPLE	NSString	[@"aaa" rangeOfString:@"aa"]	{0, 2}	https://developer.apple.com/documentation/foundation/nsstring	BELIEVED
+EXAMPLE	NSArray	[@[@"a", @"b", @"c"] componentsJoinedByString:@","]	a,b,c	https://developer.apple.com/documentation/foundation/nsarray	BELIEVED
+EXAMPLE	NSDictionary	[@{@"k": @"v"} objectForKey:@"k"]	v	https://developer.apple.com/documentation/foundation/nsdictionary	BELIEVED
+EXAMPLE	NSDate	[[NSDate dateWithTimeIntervalSince1970:0] compare:[NSDate dateWithTimeIntervalSince1970:0]]	0	https://developer.apple.com/documentation/foundation/nsdate	BELIEVED
+EXAMPLE	NSIndexSet	[[NSIndexSet indexSetWithIndex:3] containsIndex:3]	YES	https://developer.apple.com/documentation/foundation/nsindexset	BELIEVED
+EXAMPLE	NSString	[[@"AbC" uppercaseString] isEqualToString:@"ABC"]	YES	https://developer.apple.com/documentation/foundation/nsstring	BELIEVED
+EXAMPLE	NSSet	[[NSSet setWithArray:@[@"a", @"a", @"b"]] containsObject:@"a"]	YES	https://developer.apple.com/documentation/foundation/nsset	BELIEVED
