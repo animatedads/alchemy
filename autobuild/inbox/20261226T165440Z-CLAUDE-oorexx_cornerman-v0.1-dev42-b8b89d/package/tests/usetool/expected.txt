@@ -1,0 +1,34 @@
+Cornerman v0.1-dev42: what a plugin needs to carry a lasting, testable job. Architecture: Tom Dyer (26 Dec 2026, 10:50: "converting programming jobs from an essay writing competition to a testable job").
+Expectations: Claude (Opus 5.6), Cornerman chat, 26 Dec 2026, written before the code.
+
+A PLUGIN USES A TOOL OF ANOTHER PLUGIN
+PT01 The manifest names them in requires.tools, such as "bench.open". A name that is no tool name, is given twice or is the plugin's own, or more than 20 of them, refuses the manifest with the reason.
+PT02 At load the other plugin must be in the signed plugins.book with that tool, be placed OWN_MI, and the tool must not ask an LLM. Otherwise the plugin that uses it is refused with the reason. When the other plugin is there and only its MI is not reachable, the user of it still loads.
+PT03 context~tool(name, args, key) answers a directory: state ANSWERED with ok and value (typed) or code and detail; WAIT; or NONE with why and detail. A name that the manifest does not declare: NONE NOT_DECLARED, and nothing leaves the core.
+PT04 The call is checked as if the person had made it: entitlement, company switch, READONLY role and the tool's schema. When one of them says no: NONE with that code, and nothing leaves the core.
+PT05 Several calls asked for in one pass are all on their way before the first answer. A pass that waits leaves nothing in a store, the journal or the usage.
+PT06 The request id that the other plugin sees is made by the core from the account, the using plugin and key. The same key again runs nothing twice there. It is never equal to an id of a person's own call or of another plugin's.
+PT07 Meters of the other plugin count for the person's one request, once, however many passes it took. An outer call that fails costs nothing.
+PT08 An answer that is not in order is INTERNAL, and nothing of it is given to the using plugin.
+PT09 In a plugin's own MI context~tool answers NONE OFF.
+
+A PLUGIN'S RECORD UNDER THE CORE'S MARK
+SL01 context~seal(text) gives a mark; context~sealHolds(text, mark) is true for exactly that text, plugin and tenant, and false for another text, plugin, tenant or a mark that is no mark.
+SL02 The key is the node's own, made from its secret files. It is in no answer, log or plugin object. With another node's keys a mark does not hold.
+SL03 After a tenant's move to the other node of the pair (the same transfer key), marks made before the move hold there.
+SL04 In a plugin's own MI seal answers "" and sealHolds answers false.
+
+A YES OR NO WHERE NOTHING IS SENT
+DC01 An item of a plugin's approvals list with kind DECIDE has no address. The page shows its what and its fields whole, says that nothing is sent, and has the buttons Yes and No.
+DC02 DECIDE with an address, or a kind that is not known, cannot be approved.
+DC03 The new state DONE says that it is done. For DECIDE no outcome's sentence speaks of sending or of a web site.
+DC04 An item without a kind is as in dev40: all of YN01 to YN18 pass unchanged.
+
+A PLUGIN'S DATA GOES WITH ITS OWNER (a fault of dev23 to dev41, found today)
+PD01 Purging an account erases what plugins in the core keep for that tenant, on the node and in every retained snapshot. Another tenant's data is untouched.
+PD02 A tenant's move takes that data along, byte for byte, and the node it left has none.
+PD03 For an admitted plugin in its own MI the log says that its MI is not cleaned by this. (The way to do it is REQ-00014287, not in this version.)
+
+SELF
+WD01 /usage no longer says that a provider bills "your key": it bills the key or the linked account.
+PV21 The changed classes answer 0.1-dev42, and all 724 earlier expectations pass.

@@ -1,0 +1,173 @@
+{
+ "schema": "cornerman.plugin/1",
+ "id": "taker",
+ "version": "0.1",
+ "title": "Test plugin taker",
+ "summary": "dev42 test fixture taker",
+ "credits": {
+  "architect": "Tom Dyer",
+  "coder": "Claude (Opus 5.6)",
+  "lane": "sleeper-hold"
+ },
+ "package": {
+  "files": [
+   {
+    "path": "TakerSurface.cls",
+    "sha256": "49311f8b48c1b863e12429727c7a6fe808f66798c1dc33537433f72692af818b"
+   }
+  ],
+  "main": "TakerSurface.cls"
+ },
+ "surface": "TakerSurface",
+ "placement": "CORE_MI",
+ "requires": {
+  "core": ">=0.1-dev42",
+  "tools": [
+   "remo.echo",
+   "remo.count",
+   "remo.put",
+   "remo.breaks"
+  ]
+ },
+ "scopes": {
+  "taker.use": "USER",
+  "taker.read": "READONLY"
+ },
+ "data": {
+  "stores": [
+   {
+    "name": "notes",
+    "residency": "ZONED"
+   }
+  ]
+ },
+ "tools": [
+  {
+   "name": "taker.go",
+   "title": "go",
+   "description": "Test tool go.",
+   "inputSchema": {
+    "type": "object",
+    "properties": {
+     "calls": {
+      "type": "string"
+     },
+     "how": {
+      "type": "string"
+     }
+    },
+    "required": [
+     "calls"
+    ],
+    "additionalProperties": false
+   },
+   "method": "GO",
+   "scope": "taker.read",
+   "effect": "READ",
+   "idempotent": false
+  },
+  {
+   "name": "taker.sealit",
+   "title": "sealit",
+   "description": "Test tool sealit.",
+   "inputSchema": {
+    "type": "object",
+    "properties": {
+     "text": {
+      "type": "string"
+     }
+    },
+    "required": [
+     "text"
+    ],
+    "additionalProperties": false
+   },
+   "method": "SEALIT",
+   "scope": "taker.use",
+   "effect": "WRITE",
+   "idempotent": false
+  },
+  {
+   "name": "taker.holds",
+   "title": "holds",
+   "description": "Test tool holds.",
+   "inputSchema": {
+    "type": "object",
+    "properties": {
+     "text": {
+      "type": "string"
+     },
+     "mark": {
+      "type": "string"
+     }
+    },
+    "required": [
+     "text",
+     "mark"
+    ],
+    "additionalProperties": false
+   },
+   "method": "HOLDS",
+   "scope": "taker.use",
+   "effect": "WRITE",
+   "idempotent": false
+  },
+  {
+   "name": "taker.putit",
+   "title": "putit",
+   "description": "Test tool putit.",
+   "inputSchema": {
+    "type": "object",
+    "properties": {
+     "name": {
+      "type": "string"
+     },
+     "text": {
+      "type": "string"
+     }
+    },
+    "required": [
+     "name",
+     "text"
+    ],
+    "additionalProperties": false
+   },
+   "method": "PUTIT",
+   "scope": "taker.use",
+   "effect": "WRITE",
+   "idempotent": false
+  },
+  {
+   "name": "taker.getit",
+   "title": "getit",
+   "description": "Test tool getit.",
+   "inputSchema": {
+    "type": "object",
+    "properties": {
+     "name": {
+      "type": "string"
+     }
+    },
+    "required": [
+     "name"
+    ],
+    "additionalProperties": false
+   },
+   "method": "GETIT",
+   "scope": "taker.read",
+   "effect": "READ",
+   "idempotent": false
+  }
+ ],
+ "approvals": {
+  "scope": "taker.use",
+  "list": "LISTWAITING",
+  "answer": "TAKEANSWER"
+ },
+ "meters": [
+  "taker.work"
+ ],
+ "events": [
+  "taker.went"
+ ]
+}
