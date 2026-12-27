@@ -95,6 +95,7 @@
   answer=""; p=1
   do while p+2<=s~length
     n=s~substr(p,2)~c2d; if n=0 then n=s~length-p+1; if n<3 then leave; x=s~substr(p,n); p=p+n
+    if x~subchar(3)=="03"x then do; self~reset; iterate; end                                       /* Erase/Reset: the characters and the drawing go */
     if graphics\==.nil then do; a=graphics~field(x); if a\==.nil then do; answer=answer||a; iterate; end; end
     r=stream~applyHostRecord("F3"x||x); if \r~ok then .traceOutput~lineout("3270 structured field:" r~code r~detail)
     a=stream~drainStructuredReply; if a\=="" then do; if graphics\==.nil then a=a||graphics~queryReplies; answer=answer||a; end

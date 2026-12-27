@@ -119,7 +119,7 @@
 ::method svg class
   use arg panel
   sp=panel~space; g=panel~graphics; h=16; if g\==.nil then h=g~cellHeight; w=sp~columns*9; t=sp~rows*h; cp=.CodePage3270Registry~forName("37")
-  o=.mutablebuffer~new; o~append("<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0" w t"' width='"w*1.5"' height='"t*1.5"'><rect width='100%' height='100%' fill='#000'/>")
+  o=.mutablebuffer~new; o~append("<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0" w t"' width='"w*1.5"' height='"t*1.5"' shape-rendering='crispEdges'><rect width='100%' height='100%' fill='#000'/>")
   if g\==.nil then do s over g~shapes; o~append(self~shape(s,w,t)); end
   do a=0 to sp~size-1
     b=sp~byteAt(a); if b=="00"x | b=="40"x then iterate
