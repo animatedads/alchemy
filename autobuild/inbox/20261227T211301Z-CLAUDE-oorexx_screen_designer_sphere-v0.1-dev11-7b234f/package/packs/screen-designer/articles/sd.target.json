@@ -1,0 +1,32 @@
+{
+ "kind": "article",
+ "id": "sd.target",
+ "sphere": "screen-designer",
+ "version": "0.1-dev11",
+ "title": "Adding a terminal",
+ "section": "extension",
+ "summary": "A terminal is a subclass of ScreenTarget in a file of its own and one line in plugins/screens/targets.txt. The view, the form and the picture stay as they are. 3270 (BMS maps) would be the next.",
+ "authority": "built and tested (architecture Tom Dyer; code Claude (Opus 5.6), who wrote this; 2026-12-27)",
+ "invariants": [
+  "A target answers id, title, sizes, read, write, cells, problems, setField, fromControl, toControl, and finishRecord"
+ ],
+ "procedure": [
+  "Read ScreenTarget.cls, then Dspf5250Target.cls as the example"
+ ],
+ "provenance": [
+  {
+   "artifact": "packages/oorexx_screen_designer_v0.1-dev11/plugins/screens/ScreenTarget.cls",
+   "sha256": "671b8c0da5c5e973f0127ebd000c58e75dd1b93079fb904356ff62c81abe9949",
+   "claim": "the interface"
+  },
+  {
+   "artifact": "packages/oorexx_screen_designer_v0.1-dev11/plugins/screens/targets.txt",
+   "sha256": "47ce8993ee5b3b26d40fc860402ce71a522aec8f742440cf4be7963780690252",
+   "claim": "the list"
+  }
+ ],
+ "qualification_boundaries": {
+  "status": "t01 72 checks, t03 42 checks, t05 27 checks, t06 44 checks (lists, with a stand-in for the program), t07 40 checks and 300 random pictures against a second reader (5292 graphics), t08 89 checks (GDDM), t10 20 checks (RPG programs at a list and a picture), t11 21 checks (BMS and the 3270), t02 1000 random screens, t04 2164 lines IBM's compiler accepted",
+  "field": "ooRexx 5.3.0 from the GitHub mirror; not opened in the running studio or page; no CRTDSPF and no CRTBNDRPG has been run on this package's output"
+ }
+}
