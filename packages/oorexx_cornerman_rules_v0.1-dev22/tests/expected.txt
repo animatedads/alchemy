@@ -1,0 +1,15 @@
+oorexx_cornerman_rules v0.1-dev22 -- expectations, written before the code.
+Architecture: Tom Dyer. Text: Claude (Opus 5.6), 2026-12-27. DRAFT until Tom Dyer approves it.
+The lists of dev1 to dev20 stay in force (expected_dev1.txt to expected_dev20.txt).
+
+BASKETS, two things that dev20 left out.
+
+BK09 A column can say what a row counts as when the column is left out: "default":0. A row without it, or with null, is read as if it had that value:
+     in decisions, receipts, kept cases, a chain and the gateway. Without a default the column stays required. describe, its schema and the code to
+     paste say so. The default is a value that the column may have; a default at a parameter that is no column is refused, with the way to write it.
+BK10 A sum can have a fixed factor: sum(basket.price * basket.quantity * 1.2). It is a number above 0; it can stand in any place of the product, and two
+     of them are multiplied. sum(basket.price * 1) is sum(basket.price). A sum of numbers alone is refused.
+BK11 For callers: a new column with a default breaks nobody and is not reported as a break. A default that is taken away, or that changes, is told.
+BK12 The check stays right with both: the random sets of BK03 and BK04 have factors and rows without a column, 0 differences and nothing left out in
+     silence. A sum that is a fixed part of another is compared exactly: a gap at a limit such as a third is found, and not lost by rounding.
+BK13 Endpoints without the two decide as in dev21, to the last character. DP28 holds.
