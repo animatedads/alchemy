@@ -1,0 +1,44 @@
+{
+ "kind": "article",
+ "id": "sd.engine",
+ "sphere": "screen-designer",
+ "version": "0.1-dev2",
+ "title": "Check, run, step, test, and adding an engine",
+ "section": "rpg",
+ "summary": "An engine is a subclass of RpgEngine in a file of its own and one line in plugins/rpg/engines.txt. The first is ibm-mi, the estate's RPG III, RPG IV and CL on its emulator of the AS/400 platform's Machine Interface (oorexx_asm_machine dev30, used as it is). PUB400 is meant to be the second. A program takes the members it calls and the files it uses along as one source; a refusal comes back at the person's own member and line.",
+ "authority": "built and tested (architecture Tom Dyer; code Claude (Opus 5.6), who wrote this; 2026-12-27)",
+ "invariants": [
+  "An engine whose real is .true gives the answer of IBM's own system",
+  "Step goes forward and back by statements; it needs an engine with a session",
+  "A test kept from a run (from kept) shows that nothing changed, not that IBM's system does the same",
+  "WORKSTN and EXFMT are refused by dev30: no RPG program can use a screen here yet (REQ-00015807)"
+ ],
+ "procedure": [
+  "Check",
+  "Run",
+  "Step: start, +1, -1, 25",
+  "Test: keep NAME, then Test with nothing typed",
+  "A .rpgtest document: test, of, expect, value FIELD = VALUE, refused CODE, from"
+ ],
+ "provenance": [
+  {
+   "artifact": "packages/oorexx_screen_designer_v0.1-dev2/plugins/rpg/RpgEngine.cls",
+   "sha256": "fd319b75e658e9e46196ec56403debc34a7323655658753c8e78b165a082644d",
+   "claim": "the interface and the unit"
+  },
+  {
+   "artifact": "packages/oorexx_screen_designer_v0.1-dev2/plugins/rpg/MachineInterfaceEngine.cls",
+   "sha256": "b51606d311b6b81cf908a5a4ddda08d2dd58c7ef4f37f43288b41ce73ee0ea5c",
+   "claim": "the first engine"
+  },
+  {
+   "artifact": "packages/oorexx_screen_designer_v0.1-dev2/plugins/rpg/RpgTests.cls",
+   "sha256": "74dd5880b7bfaf712aeffbe3e4b67b1fd62f1ac48e9ebb07332fed5e3ec2f343",
+   "claim": "the tests"
+  }
+ ],
+ "qualification_boundaries": {
+  "status": "t01 72 checks, t03 42 checks, t02 1000 random screens, t04 2164 lines IBM's compiler accepted",
+  "field": "ooRexx 5.3.0 from the GitHub mirror; not opened in the running studio or page; no CRTDSPF and no CRTBNDRPG has been run on this package's output"
+ }
+}
