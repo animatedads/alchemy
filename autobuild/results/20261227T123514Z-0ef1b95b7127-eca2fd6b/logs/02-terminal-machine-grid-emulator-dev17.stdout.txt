@@ -1,0 +1,46 @@
+Open Object Rexx Version 5.3.0 r13762
+Build date: Dec  3 2026
+Addressing mode: 64
+Copyright (c) 1995, 2004 IBM Corporation. All rights reserved.
+Copyright (c) 2005-2026 Rexx Language Association. All rights reserved.
+This program and the accompanying materials are made available under the terms
+of the Common Public License v1.0 which accompanies this distribution or at
+https://www.oorexx.org/license.html
+12:35:40.663 GRID          CLOCK REAL source HOST:grid-emulator (UNVERIFIED), now 1798374940-1798374941 POSIX
+12:35:40.668 GRID          scenario terminal.scn, crypto provider foreign.openssl.crypto
+12:35:40.669 MU-LON    UK  MU up at uk-london
+12:35:40.669 MU-MAN    UK  MU up at uk-manchester
+12:35:40.669 MU-NYC    US  MU up at us-newyork
+12:35:40.730 MI2       UK  ALIVE at uk-manchester in MU-MAN, incarnation 1, service address MI.MI2, crypto foreign.openssl.crypto
+12:35:40.791 MI1       UK  ALIVE at uk-london in MU-LON, incarnation 1, service address MI.MI1, crypto foreign.openssl.crypto
+12:35:40.792 MI3       US  ALIVE at us-newyork in MU-NYC, incarnation 1, service address MI.MI3, crypto foreign.openssl.crypto
+12:35:42.178 SUB.J1    UK  SUBMIT TerminalEstateJob over 0 rows as UK-RESIDENT in 1 parts, from uk-london, to placer MI1
+12:35:42.249 MI1       UK  PLACE J1.P1 UK-RESIDENT live MI1 (uk-london) backup MI2 (uk-manchester)
+12:35:42.281 MI1       UK  SECURITY GRANT J1 (J1.P1): S3270Reference.cls runs outside the MI security manager, granted on the JOB line
+12:35:42.281 MI1       UK  SECURITY GRANT J1 (J1.P1): TN3270Snapshot.cls runs outside the MI security manager, granted on the JOB line
+12:35:42.281 MI1       UK  SECURITY GRANT J1 (J1.P1): TerminalEmulatorJournal.cls runs outside the MI security manager, granted on the JOB line
+12:35:42.282 MI1       UK  RUNNING J1.P1 UK-RESIDENT (5 steps), backup MI2
+12:35:42.349 MI2       UK  SECURITY GRANT J1 (J1.P1): S3270Reference.cls runs outside the MI security manager, granted on the JOB line
+12:35:42.350 MI2       UK  SECURITY GRANT J1 (J1.P1): TN3270Snapshot.cls runs outside the MI security manager, granted on the JOB line
+12:35:42.350 MI2       UK  SECURITY GRANT J1 (J1.P1): TerminalEmulatorJournal.cls runs outside the MI security manager, granted on the JOB line
+12:35:42.351 MI2       UK  BACKUP  J1.P1 UK-RESIDENT for MI1 at epoch 1, holding state, running nothing
+12:35:42.684 MU-LON    UK  KILL MI1 (by scenario): process gone, no warning
+12:35:47.701 MI3       US  NO HEARTBEAT from MI1 for 5.1s: down
+12:35:47.802 MI2       UK  NO HEARTBEAT from MI1 for 5.2s: down
+12:35:47.803 MI2       UK  PROMOTED: now RUNNING J1.P1 at epoch 2 from committed step 3
+12:35:47.804 MI2       UK  NO LAWFUL BACKUP for J1.P1 UK-RESIDENT: running alone until one is up
+12:35:48.054 MI2       UK  FINISHED J1.P1 at step 5
+12:35:48.257 GRID          J1.P1 steps 1-5 each committed once, run by MI1 MI2
+12:35:48.258 GRID          PASS J1 UK-RESIDENT Terminal Machine estate 5/5 = the unsplit, undisturbed run
+12:35:48.258 GRID          AUDIT MI1 (uk-london, zone UK) was given: J1=UK-RESIDENT J1.P1=UK-RESIDENT
+12:35:48.258 GRID          AUDIT MI2 (uk-manchester, zone UK) was given: J1.P1=UK-RESIDENT
+12:35:48.259 GRID          AUDIT MI3 (us-newyork, zone US) was given: 
+12:35:48.259 GRID          AUDIT UK-RESIDENT items on non-UK MIs: 0; residency refusals at the hub: 0
+12:35:48.266 GRID          AUDIT SPLIT: commits at an epoch older than one already committed: 0
+EXPECT ok       PASS J1 UK-RESIDENT
+EXPECT ok       AUDIT UK-RESIDENT items on non-UK MIs: 0
+EXPECT-NOT ok   FAIL
+EXPECT-NOT ok   COMMIT REFUSED
+EXPECT-NOT ok   JOB ERROR (default)
+GRID SCENARIO PASS
+PASS Terminal Machine grid emulator dev17
