@@ -1,0 +1,335 @@
+# Published instruction set: Power ISA, 64-bit, big-endian: the fixed-point and branch instructions a program in problem state uses
+# One line per form: operands | bits, bit 0 (the highest) first, as the Power ISA book draws them.
+# Fields: RT RS RA RB RC TO BO BI BT BA BB SH MB ME BC 5 bits; BF BFA 3; L AA LK Rc OE 1; BH 2; SI UI D 16; DS BD 14; LI 24; FXM 8.
+#   sh[4:0] ... sh[5], mb[4:0] mb[5], spr[4:0] spr[9:5]: the book splits these fields; the number in brackets is the weight of the bit.
+#   Rc: the mnemonic with a dot records LT GT EQ SO in CR0.  OE: the mnemonic with O sets OV, OV32 and SO.
+#   AA LK: B BC BCLR BCCTR take A (absolute) and L (link) on the mnemonic: BL, BA, BLA, BCL, BCLRL, BCCTRL.
+#   D(RA), DS(RA): where the book says (RA|0), register 0 written as RA means the number 0.  DS is a multiple of 4.
+# Flags are the bits of XER.  - unchanged   * set from the result   o set only by the form with O   x set when the register is XER
+# The condition register CR is a register, not a flag: 8 fields of LT GT EQ SO.
+# Not in this file, and refused by name: floating point, vectors (VMX, VSX), decimal, strings (LSWI ...), privileged instructions.
+chip: ppc64
+title: Power ISA 3.0, 64-bit big-endian, fixed-point and branch facilities, problem state
+source: Power ISA Version 3.0 B (IBM, 2017), Book I chapters 2 and 3; mnemonics of Appendix C and E
+byteorder: big
+flags: SO OV CA OV32 CA32
+! FADD FSUB FMUL FDIV FMADD LFD LFS STFD STFS LFDU STFDU FMR FCMPU FCTIWZ FCFID FNEG FABS LFDX STFDX LFSX STFSX | floating point is not modelled on this chip yet
+! LVX STVX VADDUWM VAND VOR VXOR LXVD2X STXVD2X XXLOR XXLXOR LXV STXV LXVX STXVX VSPLTISW MTVSRD MFVSRD | vector instructions (VMX, VSX) are not modelled on this chip yet
+! LSWI LSWX STSWI STSWX | the string instructions are not modelled; compilers do not use them
+! MTMSR MFMSR MTMSRD RFID HRFID TLBIE SLBMTE | this is a privileged instruction; the chip runs programs in problem state
+= TDI | Trap doubleword immediate | -----
+TO, RA, SI | 000010 TO RA SI
+= TWI | Trap word immediate | -----
+TO, RA, SI | 000011 TO RA SI
+= MULLI | Multiply low immediate | -----
+RT, RA, SI | 000111 RT RA SI
+= SUBFIC | Subtract from immediate carrying | --*-*
+RT, RA, SI | 001000 RT RA SI
+= CMPLI | Compare logical immediate | -----
+BF, L, RA, UI | 001010 BF 0 L RA UI
+= CMPI | Compare immediate | -----
+BF, L, RA, SI | 001011 BF 0 L RA SI
+= ADDIC | Add immediate carrying | --*-*
+RT, RA, SI | 001100 RT RA SI
+= ADDIC. | Add immediate carrying and record | --*-*
+RT, RA, SI | 001101 RT RA SI
+= ADDI | Add immediate | -----
+RT, RA, SI | 001110 RT RA SI
+= ADDIS | Add immediate shifted | -----
+RT, RA, SI | 001111 RT RA SI
+= BC | Branch conditional | -----
+BO, BI, target | 010000 BO BI BD AA LK
+= SC | System call | -----
+ | 010001 00000 00000 0000 0000000 000 1 0
+= B | Branch | -----
+target | 010010 LI AA LK
+= MCRF | Move condition register field | -----
+BF, BFA | 010011 BF 00 BFA 00 00000 0000000000 0
+= BCLR | Branch conditional to link register | -----
+BO, BI, BH | 010011 BO BI 000 BH 0000010000 LK
+= BCCTR | Branch conditional to count register | -----
+BO, BI, BH | 010011 BO BI 000 BH 1000010000 LK
+= CRNOR | Condition register nor | -----
+BT, BA, BB | 010011 BT BA BB 0000100001 0
+= CRANDC | Condition register and with complement | -----
+BT, BA, BB | 010011 BT BA BB 0010000001 0
+= CRXOR | Condition register xor | -----
+BT, BA, BB | 010011 BT BA BB 0011000001 0
+= CRNAND | Condition register nand | -----
+BT, BA, BB | 010011 BT BA BB 0011100001 0
+= CRAND | Condition register and | -----
+BT, BA, BB | 010011 BT BA BB 0100000001 0
+= CREQV | Condition register equivalent | -----
+BT, BA, BB | 010011 BT BA BB 0100100001 0
+= CRORC | Condition register or with complement | -----
+BT, BA, BB | 010011 BT BA BB 0110100001 0
+= CROR | Condition register or | -----
+BT, BA, BB | 010011 BT BA BB 0111000001 0
+= MADDHD | Multiply-add high doubleword | -----
+RT, RA, RB, RC | 000100 RT RA RB RC 110000
+= MADDHDU | Multiply-add high doubleword unsigned | -----
+RT, RA, RB, RC | 000100 RT RA RB RC 110001
+= MADDLD | Multiply-add low doubleword | -----
+RT, RA, RB, RC | 000100 RT RA RB RC 110011
+= RLWIMI | Rotate left word immediate then mask insert | -----
+RA, RS, SH, MB, ME | 010100 RS RA SH MB ME Rc
+= RLWINM | Rotate left word immediate then and with mask | -----
+RA, RS, SH, MB, ME | 010101 RS RA SH MB ME Rc
+= RLWNM | Rotate left word then and with mask | -----
+RA, RS, RB, MB, ME | 010111 RS RA RB MB ME Rc
+= ORI | Or immediate | -----
+RA, RS, UI | 011000 RS RA UI
+= ORIS | Or immediate shifted | -----
+RA, RS, UI | 011001 RS RA UI
+= XORI | Xor immediate | -----
+RA, RS, UI | 011010 RS RA UI
+= XORIS | Xor immediate shifted | -----
+RA, RS, UI | 011011 RS RA UI
+= ANDI. | And immediate and record | -----
+RA, RS, UI | 011100 RS RA UI
+= ANDIS. | And immediate shifted and record | -----
+RA, RS, UI | 011101 RS RA UI
+= RLDICL | Rotate left doubleword immediate then clear left | -----
+RA, RS, sh, mb | 011110 RS RA sh[4:0] mb[4:0] mb[5] 000 sh[5] Rc
+= RLDICR | Rotate left doubleword immediate then clear right | -----
+RA, RS, sh, me | 011110 RS RA sh[4:0] me[4:0] me[5] 001 sh[5] Rc
+= RLDIC | Rotate left doubleword immediate then clear | -----
+RA, RS, sh, mb | 011110 RS RA sh[4:0] mb[4:0] mb[5] 010 sh[5] Rc
+= RLDIMI | Rotate left doubleword immediate then mask insert | -----
+RA, RS, sh, mb | 011110 RS RA sh[4:0] mb[4:0] mb[5] 011 sh[5] Rc
+= RLDCL | Rotate left doubleword then clear left | -----
+RA, RS, RB, mb | 011110 RS RA RB mb[4:0] mb[5] 1000 Rc
+= RLDCR | Rotate left doubleword then clear right | -----
+RA, RS, RB, me | 011110 RS RA RB me[4:0] me[5] 1001 Rc
+= CMP | Compare | -----
+BF, L, RA, RB | 011111 BF 0 L RA RB 0000000000 0
+= CMPL | Compare logical | -----
+BF, L, RA, RB | 011111 BF 0 L RA RB 0000100000 0
+= TW | Trap word | -----
+TO, RA, RB | 011111 TO RA RB 0000000100 0
+= TD | Trap doubleword | -----
+TO, RA, RB | 011111 TO RA RB 0001000100 0
+= SUBFC | Subtract from carrying | oo*o*
+RT, RA, RB | 011111 RT RA RB OE 000001000 Rc
+= ADDC | Add carrying | oo*o*
+RT, RA, RB | 011111 RT RA RB OE 000001010 Rc
+= SUBF | Subtract from | oo-o-
+RT, RA, RB | 011111 RT RA RB OE 000101000 Rc
+= NEG | Negate | oo-o-
+RT, RA | 011111 RT RA 00000 OE 001101000 Rc
+= SUBFE | Subtract from extended | oo*o*
+RT, RA, RB | 011111 RT RA RB OE 010001000 Rc
+= ADDE | Add extended | oo*o*
+RT, RA, RB | 011111 RT RA RB OE 010001010 Rc
+= SUBFZE | Subtract from zero extended | oo*o*
+RT, RA | 011111 RT RA 00000 OE 011001000 Rc
+= ADDZE | Add to zero extended | oo*o*
+RT, RA | 011111 RT RA 00000 OE 011001010 Rc
+= SUBFME | Subtract from minus one extended | oo*o*
+RT, RA | 011111 RT RA 00000 OE 011101000 Rc
+= ADDME | Add to minus one extended | oo*o*
+RT, RA | 011111 RT RA 00000 OE 011101010 Rc
+= MULLD | Multiply low doubleword | oo-o-
+RT, RA, RB | 011111 RT RA RB OE 011101001 Rc
+= MULLW | Multiply low word | oo-o-
+RT, RA, RB | 011111 RT RA RB OE 011101011 Rc
+= ADD | Add | oo-o-
+RT, RA, RB | 011111 RT RA RB OE 100001010 Rc
+= DIVDU | Divide doubleword unsigned | oo-o-
+RT, RA, RB | 011111 RT RA RB OE 111001001 Rc
+= DIVWU | Divide word unsigned | oo-o-
+RT, RA, RB | 011111 RT RA RB OE 111001011 Rc
+= DIVD | Divide doubleword | oo-o-
+RT, RA, RB | 011111 RT RA RB OE 111101001 Rc
+= DIVW | Divide word | oo-o-
+RT, RA, RB | 011111 RT RA RB OE 111101011 Rc
+= MULHDU | Multiply high doubleword unsigned | -----
+RT, RA, RB | 011111 RT RA RB 0 000001001 Rc
+= MULHWU | Multiply high word unsigned | -----
+RT, RA, RB | 011111 RT RA RB 0 000001011 Rc
+= MULHD | Multiply high doubleword | -----
+RT, RA, RB | 011111 RT RA RB 0 001001001 Rc
+= MULHW | Multiply high word | -----
+RT, RA, RB | 011111 RT RA RB 0 001001011 Rc
+= MODUD | Modulo unsigned doubleword | -----
+RT, RA, RB | 011111 RT RA RB 0100001001 0
+= MODUW | Modulo unsigned word | -----
+RT, RA, RB | 011111 RT RA RB 0100001011 0
+= MODSD | Modulo signed doubleword | -----
+RT, RA, RB | 011111 RT RA RB 1100001001 0
+= MODSW | Modulo signed word | -----
+RT, RA, RB | 011111 RT RA RB 1100001011 0
+= ISEL | Integer select | -----
+RT, RA, RB, BC | 011111 RT RA RB BC 01111 0
+= MFCR | Move from condition register | -----
+RT | 011111 RT 0 000000000 0000010011 0
+= MFOCRF | Move from one condition register field | -----
+RT, FXM | 011111 RT 1 FXM 0 0000010011 0
+= MTCRF | Move to condition register fields | -----
+FXM, RS | 011111 RS 0 FXM 0 0010010000 0
+= MTOCRF | Move to one condition register field | -----
+FXM, RS | 011111 RS 1 FXM 0 0010010000 0
+= MFSPR | Move from special purpose register | -----
+RT, SPR | 011111 RT spr[4:0] spr[9:5] 0101010011 0
+= MTSPR | Move to special purpose register | xxxxx
+SPR, RS | 011111 RS spr[4:0] spr[9:5] 0111010011 0
+= LWARX | Load word and reserve indexed | -----
+RT, RA, RB | 011111 RT RA RB 0000010100 0
+= LDARX | Load doubleword and reserve indexed | -----
+RT, RA, RB | 011111 RT RA RB 0001010100 0
+= STWCX. | Store word conditional indexed | -----
+RS, RA, RB | 011111 RS RA RB 0010010110 1
+= STDCX. | Store doubleword conditional indexed | -----
+RS, RA, RB | 011111 RS RA RB 0011010110 1
+= LDX | Load doubleword indexed | -----
+RT, RA, RB | 011111 RT RA RB 0000010101 0
+= LDUX | Load doubleword with update indexed | -----
+RT, RA, RB | 011111 RT RA RB 0000110101 0
+= LWZX | Load word and zero indexed | -----
+RT, RA, RB | 011111 RT RA RB 0000010111 0
+= LWZUX | Load word and zero with update indexed | -----
+RT, RA, RB | 011111 RT RA RB 0000110111 0
+= LBZX | Load byte and zero indexed | -----
+RT, RA, RB | 011111 RT RA RB 0001010111 0
+= LBZUX | Load byte and zero with update indexed | -----
+RT, RA, RB | 011111 RT RA RB 0001110111 0
+= LHZX | Load halfword and zero indexed | -----
+RT, RA, RB | 011111 RT RA RB 0100010111 0
+= LHZUX | Load halfword and zero with update indexed | -----
+RT, RA, RB | 011111 RT RA RB 0100110111 0
+= LHAX | Load halfword algebraic indexed | -----
+RT, RA, RB | 011111 RT RA RB 0101010111 0
+= LHAUX | Load halfword algebraic with update indexed | -----
+RT, RA, RB | 011111 RT RA RB 0101110111 0
+= LWAX | Load word algebraic indexed | -----
+RT, RA, RB | 011111 RT RA RB 0101010101 0
+= LWAUX | Load word algebraic with update indexed | -----
+RT, RA, RB | 011111 RT RA RB 0101110101 0
+= LDBRX | Load doubleword byte-reversed indexed | -----
+RT, RA, RB | 011111 RT RA RB 1000010100 0
+= LWBRX | Load word byte-reversed indexed | -----
+RT, RA, RB | 011111 RT RA RB 1000010110 0
+= LHBRX | Load halfword byte-reversed indexed | -----
+RT, RA, RB | 011111 RT RA RB 1100010110 0
+= STDX | Store doubleword indexed | -----
+RS, RA, RB | 011111 RS RA RB 0010010101 0
+= STDUX | Store doubleword with update indexed | -----
+RS, RA, RB | 011111 RS RA RB 0010110101 0
+= STWX | Store word indexed | -----
+RS, RA, RB | 011111 RS RA RB 0010010111 0
+= STWUX | Store word with update indexed | -----
+RS, RA, RB | 011111 RS RA RB 0010110111 0
+= STBX | Store byte indexed | -----
+RS, RA, RB | 011111 RS RA RB 0011010111 0
+= STBUX | Store byte with update indexed | -----
+RS, RA, RB | 011111 RS RA RB 0011110111 0
+= STHX | Store halfword indexed | -----
+RS, RA, RB | 011111 RS RA RB 0110010111 0
+= STHUX | Store halfword with update indexed | -----
+RS, RA, RB | 011111 RS RA RB 0110110111 0
+= STDBRX | Store doubleword byte-reversed indexed | -----
+RS, RA, RB | 011111 RS RA RB 1010010100 0
+= STWBRX | Store word byte-reversed indexed | -----
+RS, RA, RB | 011111 RS RA RB 1010010110 0
+= STHBRX | Store halfword byte-reversed indexed | -----
+RS, RA, RB | 011111 RS RA RB 1110010110 0
+= SLW | Shift left word | -----
+RA, RS, RB | 011111 RS RA RB 0000011000 Rc
+= SLD | Shift left doubleword | -----
+RA, RS, RB | 011111 RS RA RB 0000011011 Rc
+= AND | And | -----
+RA, RS, RB | 011111 RS RA RB 0000011100 Rc
+= ANDC | And with complement | -----
+RA, RS, RB | 011111 RS RA RB 0000111100 Rc
+= NOR | Nor | -----
+RA, RS, RB | 011111 RS RA RB 0001111100 Rc
+= EQV | Equivalent | -----
+RA, RS, RB | 011111 RS RA RB 0100011100 Rc
+= XOR | Xor | -----
+RA, RS, RB | 011111 RS RA RB 0100111100 Rc
+= ORC | Or with complement | -----
+RA, RS, RB | 011111 RS RA RB 0110011100 Rc
+= OR | Or | -----
+RA, RS, RB | 011111 RS RA RB 0110111100 Rc
+= NAND | Nand | -----
+RA, RS, RB | 011111 RS RA RB 0111011100 Rc
+= SRW | Shift right word | -----
+RA, RS, RB | 011111 RS RA RB 1000011000 Rc
+= SRD | Shift right doubleword | -----
+RA, RS, RB | 011111 RS RA RB 1000011011 Rc
+= SRAW | Shift right algebraic word | --*-*
+RA, RS, RB | 011111 RS RA RB 1100011000 Rc
+= SRAD | Shift right algebraic doubleword | --*-*
+RA, RS, RB | 011111 RS RA RB 1100011010 Rc
+= SRAWI | Shift right algebraic word immediate | --*-*
+RA, RS, SH | 011111 RS RA SH 1100111000 Rc
+= SRADI | Shift right algebraic doubleword immediate | --*-*
+RA, RS, sh | 011111 RS RA sh[4:0] 110011101 sh[5] Rc
+= CNTLZW | Count leading zeros word | -----
+RA, RS | 011111 RS RA 00000 0000011010 Rc
+= CNTLZD | Count leading zeros doubleword | -----
+RA, RS | 011111 RS RA 00000 0000111010 Rc
+= CNTTZW | Count trailing zeros word | -----
+RA, RS | 011111 RS RA 00000 1000011010 Rc
+= CNTTZD | Count trailing zeros doubleword | -----
+RA, RS | 011111 RS RA 00000 1000111010 Rc
+= EXTSH | Extend sign halfword | -----
+RA, RS | 011111 RS RA 00000 1110011010 Rc
+= EXTSB | Extend sign byte | -----
+RA, RS | 011111 RS RA 00000 1110111010 Rc
+= EXTSW | Extend sign word | -----
+RA, RS | 011111 RS RA 00000 1111011010 Rc
+= POPCNTB | Population count bytes | -----
+RA, RS | 011111 RS RA 00000 0001111010 0
+= POPCNTW | Population count words | -----
+RA, RS | 011111 RS RA 00000 0101111010 0
+= POPCNTD | Population count doubleword | -----
+RA, RS | 011111 RS RA 00000 0111111010 0
+= EXTSWSLI | Extend sign word and shift left immediate | -----
+RA, RS, sh | 011111 RS RA sh[4:0] 110111101 sh[5] Rc
+= SETB | Set from a condition register field: -1, 1 or 0 | -----
+RT, BFA | 011111 RT BFA 00 00000 0010000000 0
+= CMPB | Compare bytes | -----
+RA, RS, RB | 011111 RS RA RB 0111111100 0
+= LWZ | Load word and zero | -----
+RT, D(RA) | 100000 RT RA D
+= LWZU | Load word and zero with update | -----
+RT, D(RA) | 100001 RT RA D
+= LBZ | Load byte and zero | -----
+RT, D(RA) | 100010 RT RA D
+= LBZU | Load byte and zero with update | -----
+RT, D(RA) | 100011 RT RA D
+= STW | Store word | -----
+RS, D(RA) | 100100 RS RA D
+= STWU | Store word with update | -----
+RS, D(RA) | 100101 RS RA D
+= STB | Store byte | -----
+RS, D(RA) | 100110 RS RA D
+= STBU | Store byte with update | -----
+RS, D(RA) | 100111 RS RA D
+= LHZ | Load halfword and zero | -----
+RT, D(RA) | 101000 RT RA D
+= LHZU | Load halfword and zero with update | -----
+RT, D(RA) | 101001 RT RA D
+= LHA | Load halfword algebraic | -----
+RT, D(RA) | 101010 RT RA D
+= LHAU | Load halfword algebraic with update | -----
+RT, D(RA) | 101011 RT RA D
+= STH | Store halfword | -----
+RS, D(RA) | 101100 RS RA D
+= STHU | Store halfword with update | -----
+RS, D(RA) | 101101 RS RA D
+= LMW | Load multiple word | -----
+RT, D(RA) | 101110 RT RA D
+= STMW | Store multiple word | -----
+RS, D(RA) | 101111 RS RA D
+= LD | Load doubleword | -----
+RT, DS(RA) | 111010 RT RA DS 00
+= LDU | Load doubleword with update | -----
+RT, DS(RA) | 111010 RT RA DS 01
+= LWA | Load word algebraic | -----
+RT, DS(RA) | 111010 RT RA DS 10
+= STD | Store doubleword | -----
+RS, DS(RA) | 111110 RS RA DS 00
+= STDU | Store doubleword with update | -----
+RS, DS(RA) | 111110 RS RA DS 01
