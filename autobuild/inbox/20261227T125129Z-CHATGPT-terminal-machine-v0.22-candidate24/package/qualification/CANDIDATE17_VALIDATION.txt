@@ -1,0 +1,7 @@
+Candidate17 (2026-12-12), source level 15, based on supplied candidate16 archive.
+Correct reference field row division and guard absent field on unformatted screens.
+Add explicit coordinate and unformatted reference regressions.
+Local runtime: ooRexx 5.3.0 r13938, build 2026-12-10, supplied Ubuntu 24.04 deb, executed on Debian 13.
+Focused candidate16 checks with external test-only AlchemyObject substitute: seven 3270 model/snapshot suites, three wire suites, owner surface and s3270 reference passed. Known-state and full owner suites blocked on missing real Alchemy method-contract dependency.
+Candidate17 updated s3270 regression passed with the same test-only substitute. The substitute is not shipped. Full dependency, estate emulator and live-host qualification are outstanding.
+Autobuild integration uses repository dependency paths, verifies the manifest, and runs the full existing test suite; it fails rather than skips missing dependencies. No live host access is part of this new gate. No commit or acceptance receipt is claimed.
