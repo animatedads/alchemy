@@ -12,7 +12,7 @@
 ::attribute counts get
 ::attribute work get
 ::attribute hurry                                         /* instructions until a channel program ends, instead of the device's own time */
-::constant module_version "0.4-dev1"
+::constant module_version "0.4-dev2"
 ::constant module_lastChanged "2026-12-27"
 ::method init
   expose devices work ready log counts next
@@ -37,7 +37,7 @@
 ::method ipl
   expose devices work
   use arg n,cpu
-  dev=devices[n]; if dev==.nil then raise syntax 40.900 array("no device to load from",n)
+  dev=devices[n]; if dev==.nil then raise syntax 40.900 array("no device to load from" n)
   dev~begin; a=dev~execute(2,"",24); cpu~load(0,a[2]~left(24,"00"x))
   p=.directory~new; p["key"]="00"x; p["at"]=8; p["pci"]=0; p["due"]=0
   self~drive(n,p,cpu,0); csw=p["csw"]; work~remove(n); self~reckon; return csw
@@ -63,7 +63,7 @@
   use arg n,p,cpu,now
   dev=devices[n]; at=p["at"]; steps=0
   do forever
-    steps=steps+1; if steps>200000 then raise syntax 40.900 array("channel program does not end",n)
+    steps=steps+1; if steps>200000 then raise syntax 40.900 array("channel program does not end" n)
     if at//8\=0 then do; self~finish(n,p,0,"20"x,0,at,now); return; end
     ccw=cpu~peek(cpu~absolute(at),8); cmd=ccw~subchar(1)~c2d
     if cmd//16=8 then do                                   /* TIC */

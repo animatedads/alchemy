@@ -42,7 +42,7 @@
 ::method read class
   use arg path
   c=self~new; c~base=path~left(max(1,path~lastpos("/")-1)); if path~pos("/")=0 then c~base="."
-  f=.stream~new(path); if f~query("exists")=="" then raise syntax 40.900 array("no configuration",path)
+  f=.stream~new(path); if f~query("exists")=="" then raise syntax 40.900 array("no configuration" path)
   do line over f~arrayin
     line=line~strip; if line="" | line~left(1)="#" then iterate; parse var line kind rest
     select case kind
@@ -63,7 +63,7 @@
 ::method add                                               /* numbers: 0390, or 00C0-00C7 */
   expose entries
   use arg kind,numbers,options=""
-  if self~class~device(kind)==.nil then raise syntax 40.900 array("unknown device kind",kind)
+  if self~class~device(kind)==.nil then raise syntax 40.900 array("unknown device kind" kind)
   parse var numbers from "-" to; if to="" then to=from
   do n=x2d(from) to x2d(to); d=options; if \d~isA(.directory) then d=self~class~options(options); d=d~copy; d["kind"]=kind; entries[d2x(n,4)]=d; end
   return self
@@ -94,8 +94,9 @@
   return say
 ::method build
   expose entries processor absent
-  bad=self~check; if bad~items>0 then raise syntax 40.900 array("the configuration cannot be built:",bad~makestring("L","; "))
+  bad=self~check; if bad~items>0 then raise syntax 40.900 array("the configuration cannot be built:" bad~makestring("L","; "))
   m=.S370Machine~new; m~configuration=self; m~cpu~identify(x2c(processor["version"]processor["serial"]processor["model"]"0000")); if absent\="" then m~cpu~absent(absent)
+  do f over .array~of("operator","spool","cards","tapes"); if self~folders[f]\==.nil then call SysMkDir self~path(self~folders[f]); end
   open=.directory~new
   do n over entries~allIndexes~sort
     d=entries[n]~copy; d["configuration"]=self; dev=m~attach(n,self~class~device(d["kind"])~new(d))

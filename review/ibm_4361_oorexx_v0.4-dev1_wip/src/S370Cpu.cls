@@ -13,7 +13,7 @@
 ::attribute odd get                                       /* operation exceptions the guest has met: code and place */
 ::attribute ic
 ::attribute trace unguarded
-::constant module_version "0.4-dev1"
+::constant module_version "0.4-dev2"
 ::constant module_lastChanged "2026-12-27"
 
 ::attribute paced                                          /* waiting takes real time; otherwise the clock jumps to the next event */
@@ -42,7 +42,7 @@
   expose table refused
   use arg path
   table=.array~new(256); refused=.array~new(256)
-  s=.stream~new(path); if s~query("exists")=="" then raise syntax 40.900 array("instruction table not found",path)
+  s=.stream~new(path); if s~query("exists")=="" then raise syntax 40.900 array("instruction table not found" path)
   do line over s~arrayin
     if line="" | line~left(1)="#" then iterate
     if line~left(1)="!" then do

@@ -10,13 +10,13 @@
 ::attribute trackSize get
 ::attribute changed get
 ::attribute path get
-::constant module_version "0.4-dev1"
+::constant module_version "0.4-dev2"
 ::constant module_lastChanged "2026-12-27"
 ::method init
   expose file heads trackSize type cylinders l1 cache changed path plainEnd
   use arg path
-  file=.stream~new(path); if file~open("read binary shared")\=="READY:" then raise syntax 40.900 array("cannot open volume",path)
-  h=file~charin(1,1024); if h~left(8)\=="CKD_C370" then raise syntax 40.900 array("not a CKD_C370 image",path)
+  file=.stream~new(path); if file~open("read binary shared")\=="READY:" then raise syntax 40.900 array("cannot open volume" path)
+  h=file~charin(1,1024); if h~left(8)\=="CKD_C370" then raise syntax 40.900 array("not a CKD_C370 image" path)
   heads=self~le(h,9); trackSize=self~le(h,13); type=h~subchar(17)~c2x; cylinders=self~le(h,553); plainEnd=h~subchar(557)~c2d; n=self~le(h,517)
   l1=file~charin(1025,n*4); cache=.directory~new; changed=.directory~new
 ::method type; expose type; return "33"type
@@ -55,11 +55,11 @@
   s=file~charin(p+1,len); k=s~subchar(1)~c2d
   if k=0 then return s
   if k=1 then return "00"x||s~substr(2,4)||.MySQLDeflate~decompressZlib(s~substr(6))
-  raise syntax 40.900 array("this image packs tracks in a way that is not read here",k)
+  raise syntax 40.900 array("this image packs tracks in a way that is not read here" k)
 
 ::class S370Disk public subclass S370Device
 ::attribute volume get
-::constant module_version "0.4-dev1"
+::constant module_version "0.4-dev2"
 ::constant module_lastChanged "2026-12-27"
 ::method init
   expose volume type cyl head pos state mask xmark found sector t
@@ -74,7 +74,7 @@
 ::method restore
   expose volume type cyl head pos state mask xmark found sector
   use arg d
-  self~restore:super(d); if d["type"]\==type | d["path"]\==filespec("name",volume~path) then raise syntax 40.900 array("another volume than the one frozen",self~number,d["path"],volume~path)
+  self~restore:super(d); if d["type"]\==type | d["path"]\==filespec("name",volume~path) then raise syntax 40.900 array("another volume than the one frozen" self~number d["path"] volume~path)
   cyl=d["cyl"]+0; head=d["head"]+0; pos=d["pos"]+0; state=d["state"]; mask=d["mask"]+0; xmark=d["xmark"]+0; found=d["found"]+0; sector=d["sector"]+0
 ::method settled; expose volume cyl head t; t=volume~track(cyl,head)
 ::method begin; expose mask xmark found; mask=0; xmark=0; found=0

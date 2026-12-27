@@ -75,7 +75,7 @@
 ::method attach
   use arg device
   self~attach:super(device); cards=.array~new
-  do name over self~rest~makearray(","); f=.stream~new(name); if f~query("exists")=="" then raise syntax 40.900 array("no card deck",name); f~open("read binary"); s=f~charin(1,f~chars); f~close
+  do name over self~rest~makearray(","); f=.stream~new(name); if f~query("exists")=="" then raise syntax 40.900 array("no card deck" name); f~open("read binary"); s=f~charin(1,f~chars); f~close
     do i=1 to s~length by 80; cards~append(s~substr(i,80,"00"x)); end; end
   device~fill(cards)
 
@@ -89,7 +89,7 @@
   use arg rest,options
   self~init:super(rest,options); clients=.array~new
   parse var rest host ":" port; if port="" then do; port=host; host="127.0.0.1"; end
-  listener=.Socket~new; listener~setOption("SO_REUSEADDR",1); if listener~bind(.InetAddress~new(host,port))<0 then raise syntax 40.900 array("cannot listen on",rest)
+  listener=.Socket~new; listener~setOption("SO_REUSEADDR",1); if listener~bind(.InetAddress~new(host,port))<0 then raise syntax 40.900 array("cannot listen on" rest)
   listener~listen(8)
 ::method sockets; expose listener clients; a=.array~of(listener); do c over clients; a~append(c~socket); end; return a
 ::method present; expose clients; use arg d; do c over clients; if c~device==d then return .true; end; return .false

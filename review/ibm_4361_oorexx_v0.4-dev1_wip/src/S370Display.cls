@@ -9,13 +9,23 @@
 ::options digits 20
 ::class S370Display public subclass S370Device
 ::attribute panel get
+::attribute resumed private
 ::method init
   expose panel pending aid
   use arg options
-  self~init:super; model=options["model"]; if model==.nil then model="3278-2"; panel=.S370Panel~new(model); pending=""; aid="60"x
+  self~init:super; self~resumed=0; model=options["model"]; if model==.nil then model="3278-2"; panel=.S370Panel~new(model); pending=""; aid="60"x
 ::method connected; if self~connection==.nil then return .false; return self~connection~present(self)
 /* somebody has switched the terminal on, or off */
-::method switchedOn; expose panel pending aid; panel~reset; pending=""; aid="60"x; self~signal("04"x)
+::method switchedOn
+  expose panel pending aid
+  if self~resumed then do; self~resumed=0; self~connection~show(self,panel~image); return; end       /* the session of a saved machine goes on */
+  panel~reset; pending=""; aid="60"x; self~signal("04"x)
+::method state; expose panel pending aid; d=self~state:super; d["pending"]=pending; d["aid"]=aid; if self~connected | self~resumed then d["panel"]=panel~image; return d
+::method restore
+  expose panel pending aid
+  use arg d
+  self~restore:super(d); if d["pending"]\==.nil then do; pending=d["pending"]; aid=d["aid"]; end; panel~reset
+  self~resumed=d["panel"]\==.nil; if self~resumed then panel~write(d["panel"])
 ::method execute
   expose panel pending aid
   use arg cmd,data,count
@@ -88,6 +98,9 @@
     a=stream~drainStructuredReply; if a\=="" then do; if graphics\==.nil then a=a||graphics~queryReplies; answer=answer||a; end
   end
   return answer
+::method image                                             /* the characters, fields and cursor as one write; not the graphics */
+  expose stream space
+  r=stream~buildReadBuffer("60"x); if \r~isA(.string) then r=r~value; return "F5C2"x||"114040"x||r~substr(4)||"11"x||.Address3270~encode(space~cursor)||"13"x
 ::method readBuffer; expose stream; use arg aid; return stream~buildReadBuffer(aid)
 ::method readModified; expose stream; use arg aid,all; return stream~buildReadModified(aid,all)
 ::method take                                              /* bring this panel to what the terminal has */
