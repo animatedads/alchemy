@@ -1,0 +1,52 @@
+{
+ "kind": "article",
+ "id": "sd.graphics",
+ "sphere": "screen-designer",
+ "version": "0.1-dev7",
+ "title": "Pictures: GDDM on the IBM 5292 Model 2",
+ "section": "graphics",
+ "summary": "Since 0.1-dev7 Gddm400.cls has the graphics routines that an AS/400 program calls, by IBM's names, and draws them on the 5292 Model 2 of the Terminal Machine (Graphics5292.cls, from candidate24 on; it grew out of this package's dev6). Source: Application System/400 GDDM Reference SC41-3718-00 for the calls, 5250 Functions Reference SA21-9247-6 for the orders.",
+ "authority": "built and tested (architecture Tom Dyer; code Claude (Opus 5.6), who wrote this; 2026-12-27)",
+ "invariants": [
+  "gddm~call(NAME, array): the array comes back with what is output; Gddm400~signature(NAME) gives the types: I F C, IA FA arrays, IO output",
+  "FSINIT is the first call; without GSWIN x and y go from 0 to 100, with 0,0 at the lower left",
+  "ASREAD sends the page and waits: refused with WAITING until answer(KEY), then called again, as exchange of a screen",
+  "GSSEG sets all attributes back and the position to 0,0",
+  "GDDM's colours are 1 blue 2 red 3 pink 4 green 5 turquoise 6 yellow 7 white; the 5292's own table is another one, so the table is loaded first",
+  "A pel of the 5292 is not square: the screen is 1 by .529663; use GSPS 1,1 for round circles",
+  "Characters stand in cells of 6 by 12 pels: window 0 80 0 24 gives columns and lines",
+  "A graphic block stands where the characters of a WRITE TO DISPLAY stand; it is not a structured field; only the first begins with FF",
+  "In the scan of SA21-9247-6 trust the picture of the page, not its text layer (B0 reads as 80)",
+  "The 3270 terminals 3179-G and 3192-G are another thing: 720 by 384 pels, lane gddm"
+ ],
+ "procedure": [
+  "rexx examples/gddm400.rex OUT.svg",
+  "call(\"FSINIT\"), call(\"GSMOVE\",.array~of(0,0)), call(\"GSLINE\",.array~of(100,100)), call(\"ASREAD\",.array~of(0,0,0)), answer(\"F3\"), call ASREAD again, call(\"FSTERM\")"
+ ],
+ "provenance": [
+  {
+   "artifact": "packages/oorexx_screen_designer_v0.1-dev7/plugins/screens/Gddm400.cls",
+   "sha256": "1cc0e20e8caf9587bbfe479690d41003c3ab71d1871246a1570cc6c8911f1044",
+   "claim": "the routines"
+  },
+  {
+   "artifact": "packages/oorexx_screen_designer_v0.1-dev7/tests/t08_gddm.rex",
+   "sha256": "3d1e6f5e5e712a9a60928250afe23d3e9c4a4c354c459304a10aefab99906974",
+   "claim": "54 checks"
+  },
+  {
+   "artifact": "packages/oorexx_screen_designer_v0.1-dev7/tests/t07_graphics.rex",
+   "sha256": "cc5f4f79e8f203cf406981569015704afe9975f85ab1e611a9a371b4adfc98e8",
+   "claim": "the orders of the 5292"
+  },
+  {
+   "artifact": "packages/oorexx_screen_designer_v0.1-dev7/examples/gddm400.rex",
+   "sha256": "c1df34a21af4e2a947eee048639904c2614d16f3fca9bf26b95a3fcc00011cdd",
+   "claim": "a chart in GDDM calls"
+  }
+ ],
+ "qualification_boundaries": {
+  "status": "t01 72 checks, t03 42 checks, t05 27 checks, t06 44 checks (lists, with a stand-in for the program), t07 40 checks and 300 random pictures against a second reader (5292 graphics), t08 54 checks (GDDM), t02 1000 random screens, t04 2164 lines IBM's compiler accepted",
+  "field": "ooRexx 5.3.0 from the GitHub mirror; not opened in the running studio or page; no CRTDSPF and no CRTBNDRPG has been run on this package's output"
+ }
+}
