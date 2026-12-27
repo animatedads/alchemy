@@ -1,0 +1,45 @@
+{
+ "kind": "article",
+ "id": "as4.locks",
+ "sphere": "as400-platform",
+ "version": "0.1-dev11",
+ "title": "Locks: objects and records",
+ "section": "architecture",
+ "summary": "As400Locks: ALCOBJ, DLCOBJ, WRKOBJLCK, DSPRCDLCK. A program holds itself and its files while it runs or waits; commands need a state for their moment. A record is locked while the program that read it for update waits at its screen.",
+ "authority": "built and tested offline (architecture Tom Dyer; code Claude (Opus 5.6), who wrote this; 2026-12-27)",
+ "invariants": [
+  "Which states go together is IBM's documented table; a job is never in its own way",
+  "ALCOBJ takes all or none",
+  "Which record is locked comes from the control block of the emulator's open file (64 bytes: 26 open, 27 the record, 37 E4 for update)",
+  "SQL that would change a locked record changes nothing",
+  "Nothing waits: what is in use is refused at once, by CPF3202, CPF1002 or CPF5027, with the job that has it",
+  "A new command that changes or deletes an object asks locks~need(job, object, state) first"
+ ],
+ "procedure": [
+  "ALCOBJ OBJ((NEXT *DTAARA *EXCLRD) (STOCK *FILE *SHRNUP))",
+  "WRKOBJLCK OBJ(STOCK) OBJTYPE(*FILE)",
+  "DSPRCDLCK FILE(STOCK)",
+  "ENDJOB JOB(000004/QSECOFR/DSP01)"
+ ],
+ "provenance": [
+  {
+   "artifact": "packages/oorexx_as400_platform_v0.1-dev11/src/As400Locks.cls",
+   "sha256": "98192e13891aee5bd145e9f370b87b181773eeeebccf8514f9ef638a74385c24",
+   "claim": "locks and their commands"
+  },
+  {
+   "artifact": "packages/oorexx_as400_platform_v0.1-dev11/src/As400Emulator.cls",
+   "sha256": "e4ba82d552f994fe6aa89531afe7e92316ab8c390773754821db3aa57365bcd1",
+   "claim": "open, hasRecords"
+  },
+  {
+   "artifact": "packages/oorexx_as400_platform_v0.1-dev11/tests/test_locks.rex",
+   "sha256": "5ac7375153bc2dfc6855909bd90c7dbc19ef3d795b523017b92e58cd9f8ff64d",
+   "claim": "87 checks"
+  }
+ ],
+ "qualification_boundaries": {
+  "status": "197 platform, 67 DDS, 83 save file, 104 session, 87 network, 24 graphics, 117 FTP, 71 MQ, 92 lock, 52 commander, 122 journal, 296 type and command, 73 LR off, 141 office and 155 cryptography checks pass; the estate's pitfall lint is clean",
+  "field": "ooRexx 5.3.0 built from the GitHub mirror head f6990ea; earlier versions also in Autobuild (r13762); not run on r13196, not compared with a real IBM i"
+ }
+}
