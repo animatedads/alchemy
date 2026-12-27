@@ -1,0 +1,18 @@
+   153 *-*       address system .DeskStart~line(self~quoted(program) "--help") with input using (.array~new) output using (out) error stem e.
+       >>>         "exec bash -c 'for f in /dev/fd/*; do f=${f##*/}; [ "$f" -gt 2 ] && eval "exec $f>&-"; done; exec "$0" "$@"' 'claude' --help"
+       +++         "RC(127)"
+    75 *-*       address system .DeskStart~line(self~quoted(program) "--version") with input using (.array~new) output using (out) error stem e.
+       >>>         "exec bash -c 'for f in /dev/fd/*; do f=${f##*/}; [ "$f" -gt 2 ] && eval "exec $f>&-"; done; exec "$0" "$@"' 'codex' --version"
+       +++         "RC(127)"
+   153 *-*       address system .DeskStart~line(self~quoted(program) "--help") with input using (.array~new) output using (out) error stem e.
+       >>>         "exec bash -c 'for f in /dev/fd/*; do f=${f##*/}; [ "$f" -gt 2 ] && eval "exec $f>&-"; done; exec "$0" "$@"' 'claude' --help"
+       +++         "RC(127)"
+    75 *-*       address system .DeskStart~line(self~quoted(program) "--version") with input using (.array~new) output using (out) error stem e.
+       >>>         "exec bash -c 'for f in /dev/fd/*; do f=${f##*/}; [ "$f" -gt 2 ] && eval "exec $f>&-"; done; exec "$0" "$@"' 'codex' --version"
+       +++         "RC(127)"
+   153 *-*       address system .DeskStart~line(self~quoted(program) "--help") with input using (.array~new) output using (out) error stem e.
+       >>>         "exec bash -c 'for f in /dev/fd/*; do f=${f##*/}; [ "$f" -gt 2 ] && eval "exec $f>&-"; done; exec "$0" "$@"' 'claude' --help"
+       +++         "RC(127)"
+    16 *-* address system .DeskStart~line("no-such-program-x") with error stem e.;
+       >>>   "exec bash -c 'for f in /dev/fd/*; do f=${f##*/}; [ "$f" -gt 2 ] && eval "exec $f>&-"; done; exec "$0" "$@"' no-such-program-x"
+       +++   "RC(127)"
