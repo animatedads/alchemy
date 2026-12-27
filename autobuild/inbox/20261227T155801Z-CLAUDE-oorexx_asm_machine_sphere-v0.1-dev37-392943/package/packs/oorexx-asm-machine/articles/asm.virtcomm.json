@@ -1,0 +1,53 @@
+{
+ "kind": "article",
+ "id": "asm.virtcomm",
+ "sphere": "oorexx-asm-machine",
+ "version": "0.1-dev37",
+ "title": "Virtual commands: a long operation in one snap, or step by step",
+ "section": "architecture",
+ "summary": "Some work of a program is one operation written as a long loop: clear this memory, copy that block. The machine has a switch, virtcomm. On, a chip does a repeated operation that it knows in one snap. Off, a step is one element of it. The idea is Tom Dyer's (27 December 2026). Since 0.1-dev33: x86-64 knows REP MOVS and REP STOS. Since 0.1-dev34 it also does the turns of a loop that a program writes out itself in one snap: see asm.loops.",
+ "authority": "built and tested offline (architecture Tom Dyer; code Claude (Opus 5.6) up to 0.1-dev18, and Claude (Fable 5.2) from 0.1-dev19, who wrote this; 2026-12-26; Machine Interface in the four releases 0.1-dev10, 0.1-dev11, 0.1-dev12 and 0.1-dev13 by Claude (Fable 5.2))",
+ "invariants": [
+  "machine~virtcomm = .true is the default; machine~virtcomm = .false steps every element; on the command line: --virtcomm on or off",
+  "On: the whole move or fill is one step and one entry of the tape, however long; one step back takes all of it back",
+  "Off: a step does one element, the instruction stays where it is and RCX counts down, as the chip itself does it",
+  "The result is the same both ways: all registers, the flags and every byte with what is known of it; tests/witness/virtcomm.rex compares them for random cases, and steps the snapped run back to its start",
+  "A snap is not taken, and the elements are done one by one inside the one step, when the target lies over the source in the direction of the move, or when a range is not all ordinary memory",
+  "One difference is meant: a move that runs out of memory is refused; with the switch on nothing of the refused step stays, with the switch off the elements before the wrong one stay",
+  "REP with LODS, SCAS and CMPS is one step with the switch on and one element at a step with it off",
+  "The switch belongs to the machine and is not part of a frozen state; a thawed machine has it on",
+  "Loops that a program writes out itself: article asm.loops",
+  "Not in it: every other chip"
+ ],
+ "procedure": [
+  "rexx asm.rex run FILE --virtcomm off",
+  "machine~virtcomm = .false",
+  "rexx tests/witness/virtcomm.rex 300 7"
+ ],
+ "provenance": [
+  {
+   "artifact": "packages/oorexx_asm_machine_v0.1-dev37/src/AsmMachineCore.cls",
+   "sha256": "b37748664a387f897808561898fb2a8ab2e25e16e23c21c2b331e6c2fc841a82",
+   "claim": "AsmMachine: the attribute virtcomm; PagedMemory: a long transfer page by page"
+  },
+  {
+   "artifact": "packages/oorexx_asm_machine_v0.1-dev37/src/X86_64.cls",
+   "sha256": "b58b3f25b57f8fceb5283539b157f9f493aa8427ab6ab6066f93b72120fe2539",
+   "claim": "the methods string, block and plain"
+  },
+  {
+   "artifact": "packages/oorexx_asm_machine_v0.1-dev37/tests/test_virtcomm.rex",
+   "sha256": "09541105551b3a1b6d769cd7884d1c7a4e81c6d17087906f334f0950f92f908a",
+   "claim": "20 checks"
+  },
+  {
+   "artifact": "packages/oorexx_asm_machine_v0.1-dev37/tests/witness/virtcomm.rex",
+   "sha256": "2315271b0181a1f934348f19ec2348f8db3bbdfc54bb7950a12efbb68dea13bf",
+   "claim": "the switch on against the switch off"
+  }
+ ],
+ "qualification_boundaries": {
+  "status": "2293 suite checks pass; 0 unexplained differences from hardware, QEMU, SingleStepTests, uCsim or simavr; 63 of 63 compiled C runs agree",
+  "field": "ooRexx 5.3.0 from the GitHub mirror; dev1 to dev32 also in Autobuild; not run on r13196"
+ }
+}
