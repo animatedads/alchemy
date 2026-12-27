@@ -1,0 +1,22 @@
+Expectations for oorexx_vat_rounding_eu v0.1-dev1. Architecture: Tom Dyer. Text: Claude (Opus 5.6), 27 December 2026.
+Written after the first run of the code and before the tests. DRAFT until Tom Dyer approves it.
+VR01 Each of the 27 states has one answer for INVOICE, EINVOICE and OSS_RETURN on 27 December 2026, with its source and its evidence.
+VR02 Where no rule was found for a return or for cash the answer is GAP and not a guess. No two rules disagree.
+VR03 Dates count: Czechia before 1 April 2019, Bulgaria before 2026, and cash in Estonia and Lithuania before their laws have no answer.
+VR04 Amounts of random invoices (all states, their rates, net and gross prices, credit notes) agree with a judge in Python that uses
+     whole numbers only: 0 differences.
+VR05 A credit note is the exact mirror of its invoice. Net and VAT always make the gross amount. A discount shared over parts makes the
+     discount to the last cent.
+VR06 An invoice made by a known faulty method is called WRONG whenever its VAT is not one that the rule allows, and the fault named is
+     one that gives the stated amount. A right invoice is never called WRONG.
+VR07 Cash rounding never changes net or VAT.
+VR08 Bad input is refused with a reason, and never stops the program.
+
+UK, v0.1-dev2. Written before the code, 27 December 2026. DRAFT until Tom Dyer approves it. Source: VAT Notice 700, 17.5, 17.5.1, 17.5.2, 17.6;
+HMRC manual VATREC12010, 12020, 12030.
+UK01 VatRoundingUK answers with every method that a seller may use, each with its paragraph. No rule for a retailer who works by unit: GAP.
+UK02 The examples of the notice: 86.76p by line is 86.7p or 87p; 0.24p for one unit is 0.2p, or 0.5p because it may not become nil.
+UK03 Each method on random invoices agrees with the judge in whole numbers: 0 differences.
+UK04 A stated VAT is RIGHT exactly when one of the allowed methods gives it, and all methods that give it are named.
+UK05 A retailer who rounds the invoice down, and an invoice trader who rounds each line down to a whole penny, are told so.
+UK06 Nothing changes for the 27 EU states.

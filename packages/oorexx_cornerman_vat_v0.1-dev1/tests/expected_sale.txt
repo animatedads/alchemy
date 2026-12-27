@@ -1,0 +1,17 @@
+A sale to a UK customer by a seller who is not established in the UK. Architecture: Tom Dyer. Text: Claude (Opus 5.6), 27 December 2026.
+Written before the code. DRAFT until Tom Dyer approves it.
+SA01 Who accounts for the VAT: SELLER, CUSTOMER, MARKETPLACE, IMPORT or NO_UK_VAT, with the source. Every combination of facts is compared with a
+     separate judge in Python: 0 differences. What the sources read do not say is a GAP and not a guess.
+SA02 Only facts that matter are asked for: a sale of goods in the UK without a marketplace is decided without the value.
+SA03 Services to a UK business that is not registered: CUSTOMER to 31 March 2027, SELLER from 1 April 2027, and that answer says ANNOUNCED.
+SA04 Tax points: payment or invoice in advance, the 14 days for an invoice, and the basic tax point; the parts always make the whole.
+     Random dates against the judge: 0 differences.
+SA05 The period and the last day for the return: monthly, the three quarterly groups, and yearly. HMRC's example: April to June 2016 is due on 7 August.
+SA06 The whole chain: tax point, who, rate, VAT, period. When the seller does not account, he is told to charge none, and why.
+SA07 A sale with parts in two periods puts the VAT into both, and the parts make the VAT to the penny.
+SA08 Bad or missing input: a reason or a question, never a stop.
+
+Added at the question of Tom Dyer (27 December 2026, 10:31) about a digital card with a buyer and a viewer. Written before its code.
+SA09 A customer may be outside the UK. A consumer outside the UK who buys a digital service: NO_UK_VAT. A business outside the UK: GAP.
+SA10 The card. Buyer in Australia, viewer in the UK: no UK VAT; Australian GST only when the seller has reached A$75,000. Buyer in the UK, viewer in
+     Australia: UK VAT from the first sale, no GST. The viewer changes nothing. A country without a table is named as not checked.
