@@ -1,0 +1,50 @@
+{
+ "id": "ob.waiting",
+ "kind": "article",
+ "sphere": "oorexx-browser",
+ "section": "design",
+ "version": "0.16",
+ "title": "Scripts that do not come to an end",
+ "authority": "architecture and decisions Tom Dyer; JavaScript engine and first browser Muse (Meta Muse); separation, safeguards, MCP and plugin coded by Claude (Opus 5.6); written by Claude (Opus 5.6), lane cornerman-browser, 27 Dec 2026",
+ "summary": "A page's program may have more to do than its script time allows; react.dev's would need about a minute here. Of a script only the microtasks run before the next script; timers and messages come after load, and each message is a task of its own. No new task begins after four fifths of the script time: the rest goes on with the next step on the page, with less time, and a notice says so. The hard limit stays behind it for a single task that is too long. A page of 50 words or more that its scripts empty is shown as it was sent, with a notice. performance.now() of a page goes on in full with timers and by a fiftieth with work, as programs that work in slices of 5 ms are made for a faster engine. A page with more than 500,000 bytes of script gets more free heap.",
+ "invariants": [
+  "react.dev, all scripts on, opened alone: 18.7 seconds and cut off by the limit with dev18, 14.9 with dev19 and left in good order; after other pages in the same process it can still meet the limit.",
+  "The engine alone runs all that waits after each script, as before; a host asks for the page's order with setTasksWait(1), setPageClockRate(n) and drainEventLoopUntil(seconds).",
+  "Date.now() is the real clock."
+ ],
+ "provenance": [
+  {
+   "artifact": "packages/oorexx_browser_v0.1-dev19/oorexx_web_browser_v0.1-dev13/src/Browser.cls",
+   "sha256": "f4e12e5543ff5f10c623f9b5562aff158acf75faeef3ae9793bca85e044a77e4"
+  },
+  {
+   "artifact": "packages/oorexx_browser_v0.1-dev19/oorexx_js_engine_v0.9-dev11/src/JSInterpreter.cls",
+   "sha256": "3b0fd28e15496a574fdd9204865a7e4255afd7b79d6b32d09aae8b63c16868c6"
+  },
+  {
+   "artifact": "packages/oorexx_browser_v0.1-dev19/oorexx_web_browser_v0.1-dev13/tests/test_waiting.rex",
+   "sha256": "83200902bc184caed17473269dd05cede1dd4a4f7f2c6db9b62c07d7e6ed64bb"
+  }
+ ],
+ "related": [
+  "ob.start",
+  "ob.packages",
+  "ob.api",
+  "ob.safeguards",
+  "ob.engine",
+  "ob.profiles",
+  "ob.prepared",
+  "ob.searches",
+  "ob.kept",
+  "ob.speed",
+  "ob.name",
+  "ob.libraries",
+  "ob.threads",
+  "ob.cornerman",
+  "ob.ownmi",
+  "ob.umi",
+  "ob.large",
+  "ob.panel",
+  "ob.tests"
+ ]
+}

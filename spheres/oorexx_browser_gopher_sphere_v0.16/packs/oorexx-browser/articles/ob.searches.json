@@ -1,0 +1,51 @@
+{
+ "id": "ob.searches",
+ "kind": "article",
+ "sphere": "oorexx-browser",
+ "section": "use",
+ "version": "0.16",
+ "title": "Does a search hold the model's own guess?",
+ "authority": "architecture and decisions Tom Dyer; JavaScript engine and first browser Muse (Meta Muse); separation, safeguards, MCP and plugin coded by Claude (Opus 5.6); written by Claude (Opus 5.6), lane cornerman-browser, 27 Dec 2026",
+ "summary": "Tom Dyer, 26 Dec 2026, after Dan Shapiro's report on search smuggling: a model guesses a figure, searches with it, and cites a real page that repeats it. Checking the citation finds nothing. The browser keeps the words of each search in order and the figures of every page that the model was given. browser.searches lists the searches; own holds the figures that no page had shown before, again says that the model had brought the figure in already. Kinds: ADDRESS, the query of an address that the model wrote itself (one that a page gave does not count); FIELD, typed into a field that is not in a form that sends; LOOK, the words of show. 42% and 42 per cent are the same figure, and so are 26 December 2026 and 2026-12-26; 1.2 million is taken as shown when a page said 1,234,567. A percentage is shown only by a percentage. On www.gov.uk a guessed 12,570 pounds and 43% were flagged, and 20% and 50,270 pounds, which a page had shown, were not.",
+ "invariants": [
+  "A flag and never a block: a model may search for something that it knows.",
+  "The browser does not know the person's question, so its figures are listed too. Whoever knows it takes them away with .SearchFigures~of(question).",
+  "Figures only: no names, no conclusions, no figures written as words, and a year alone is not listed.",
+  "Only searches through this browser are seen. A record is in the memory of the account's worker, at most 200 searches; it can be read after browser.close until new work begins."
+ ],
+ "provenance": [
+  {
+   "artifact": "packages/oorexx_browser_v0.1-dev19/oorexx_cornerman_browser_v0.1-dev16/src/SearchRecord.cls",
+   "sha256": "51dd4474cab0955131cb30d891edaf3ff81e3691d9fa27229c302aa214a9a340"
+  },
+  {
+   "artifact": "packages/oorexx_browser_v0.1-dev19/oorexx_cornerman_browser_v0.1-dev16/tests/test_searches.rex",
+   "sha256": "26836db5dede93643c0b7e3e193462c4afe57df674cc1e544b5035c6782d85a2"
+  },
+  {
+   "artifact": "packages/oorexx_browser_v0.1-dev19/oorexx_cornerman_browser_v0.1-dev16/README.md",
+   "sha256": "77b1062956c185457b0e60fcb24eb3509db4085b074582de89e4cbac2b1fbb71"
+  }
+ ],
+ "related": [
+  "ob.start",
+  "ob.packages",
+  "ob.api",
+  "ob.safeguards",
+  "ob.engine",
+  "ob.profiles",
+  "ob.prepared",
+  "ob.waiting",
+  "ob.kept",
+  "ob.speed",
+  "ob.name",
+  "ob.libraries",
+  "ob.threads",
+  "ob.cornerman",
+  "ob.ownmi",
+  "ob.umi",
+  "ob.large",
+  "ob.panel",
+  "ob.tests"
+ ]
+}
