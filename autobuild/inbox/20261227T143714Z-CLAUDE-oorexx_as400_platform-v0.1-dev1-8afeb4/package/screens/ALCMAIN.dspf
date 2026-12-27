@@ -1,0 +1,36 @@
+     A* The screens of the platform itself: sign on, and a command line with
+     A* what the last command showed.  Our own design; nothing of IBM is copied.
+     A* Architecture: Tom Dyer.  Code: Claude (Opus 5.6).
+     A                                      DSPSIZ(24 80 *DS3)
+     A          R SIGNON
+     A                                      CA03(03 'Exit')
+     A                                  1 32'S i g n   O n'
+     A                                      DSPATR(HI)
+     A                                  3 48'System  . . :'
+     A            SYSTEM        10A  O  3 62
+     A                                  4 48'Display . . :'
+     A            DEVICE        10A  O  4 62
+     A                                  8 17'User  . . . . . . . . . . .'
+     A            USER          10A  B  8 46
+     A                                 12 17'The host checks who you are;'
+     A                                 13 17'no password is asked for here.'
+     A                                 23  3'F3=Exit'
+     A            MSG           76A  O 24  3DSPATR(HI)
+     A          R LINES                     SFL
+     A            LINE          78A  O  3  2
+     A          R MAIN                      SFLCTL(LINES)
+     A                                      SFLSIZ(9999)
+     A                                      SFLPAG(16)
+     A                                      SFLDSP
+     A                                      SFLDSPCTL
+     A                                      SFLEND(*MORE)
+     A                                      CA03(03 'Sign off')
+     A                                      CA12(12 'Menu')
+     A            TITLE         40A  O  1  2DSPATR(HI)
+     A            SYSTEM        10A  O  1 58
+     A            USER          10A  O  1 70
+     A                                 20  2'Type an option or a command'
+     A                                 21  2'===>'
+     A            CMD          150A  B 21  7CHECK(LC)
+     A                                 23  2'F3=Sign off  F12=Menu  PageUp/Down'
+     A            MSG           78A  O 24  2DSPATR(HI)
