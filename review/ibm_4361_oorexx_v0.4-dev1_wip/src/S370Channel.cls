@@ -121,9 +121,10 @@
     x=cpu~peek(cpu~absolute(a),4)~c2d//16777216; k=min(n,2048-x//2048); parts~append(.array~of(cpu~absolute(x),k,skip)); n=n-k; a=a+4
   end
 ::method finish private
-  expose devices work next
+  expose devices work next log
   use arg n,p,unit,chan,rest,at,now
   if p["pci"] then chan=bitor(chan,"80"x)
+  if log\==.nil then log~ended(n,unit,chan,rest,at)
   p["csw"]=p["key"]||d2c(at//16777216,3)||d2c(unit,1)||chan||d2c(rest,2); if self~hurry\==.nil then p["due"]=now+self~hurry; else p["due"]=now+devices[n]~delay; work[n]=p
   self~reckon
 ::method pciStatus private

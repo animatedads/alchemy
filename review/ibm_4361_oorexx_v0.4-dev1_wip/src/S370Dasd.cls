@@ -13,11 +13,11 @@
 ::constant module_version "0.4-dev1"
 ::constant module_lastChanged "2026-12-27"
 ::method init
-  expose file heads trackSize type cylinders l1 cache changed path
+  expose file heads trackSize type cylinders l1 cache changed path plainEnd
   use arg path
   file=.stream~new(path); if file~open("read binary shared")\=="READY:" then raise syntax 40.900 array("cannot open volume",path)
   h=file~charin(1,1024); if h~left(8)\=="CKD_C370" then raise syntax 40.900 array("not a CKD_C370 image",path)
-  heads=self~le(h,9); trackSize=self~le(h,13); type=h~subchar(17)~c2x; cylinders=self~le(h,553); n=self~le(h,517)
+  heads=self~le(h,9); trackSize=self~le(h,13); type=h~subchar(17)~c2x; cylinders=self~le(h,553); plainEnd=h~subchar(557)~c2d; n=self~le(h,517)
   l1=file~charin(1025,n*4); cache=.directory~new; changed=.directory~new
 ::method type; expose type; return "33"type
 ::method le private; use arg s,p; return s~substr(p,4)~reverse~c2d
@@ -38,14 +38,20 @@
   use arg c,h
   n=c*heads+h; if changed[n]\==.nil then return changed[n]
   t=.array~new; do x over self~track(c,h); t~append(x~copy); end; changed[n]=t; return t
+/* a track the image does not store has a form of its own: 0 record 0 and an end of file, 1 record 0 only, 2 twelve empty 4 KB records */
+::method unstored private
+  use arg h,form
+  id=h~right(4); s=h||id||"00000008"x||copies("00"x,8)
+  if form=0 then s=s||id||"01000000"x
+  if form=2 then do i=1 to 12; s=s||id||d2c(i,1)||"001000"x||copies("00"x,4096); end
+  return s||copies("FF"x,8)
 ::method read private
-  expose file l1 heads
+  expose file l1 heads plainEnd
   use arg n
   a=self~le(l1,(n%256)*4+1); h="00"x||d2c(n%heads,2)||d2c(n//heads,2)
-  null=h||h~right(4)||"00000008"x||copies("00"x,8)||copies("FF"x,8)
-  if a=0 then return null
+  if a=0 then return self~unstored(h,plainEnd)
   e=file~charin(a+(n//256)*8+1,8); p=self~le(e,1); len=e~substr(5,2)~reverse~c2d
-  if p=0 | len<6 then return null
+  if p=0 | len<6 then return self~unstored(h,len)
   s=file~charin(p+1,len); k=s~subchar(1)~c2d
   if k=0 then return s
   if k=1 then return "00"x||s~substr(2,4)||.MySQLDeflate~decompressZlib(s~substr(6))
