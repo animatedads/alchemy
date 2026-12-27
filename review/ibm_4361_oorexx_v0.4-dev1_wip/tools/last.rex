@@ -1,7 +1,7 @@
 /* From a state file, show the way to the stop: branches taken and supervisor calls.  rexx last.rex CONF FOLDER STATE KEEP
    Architecture: Tom Dyer. Code: Claude (Opus 5.6). */
 parse arg conf dir unit keep .
-m=.S370Machine~new; m~configure(conf,dir); .S370State~load(m,unit); w=.way~new(keep); m~cpu~trace=w; why=m~run(20000000)
+m=.S370Configuration~read(conf)~in(dir)~offline~build; .S370State~load(m,unit); w=.way~new(keep); m~cpu~trace=w; why=m~run(20000000)
 say why m~cpu~reason m~cpu~ic m~cpu~pswString~c2x; w~show
 ::options digits 20
 ::class way
@@ -17,3 +17,4 @@ say why m~cpu~reason m~cpu~ic m~cpu~pswString~c2x; w~show
   if kind="PGM" then if code\=17 then do; x=""; do i=0 to 15; x=x d2x(cpu~gpr(i),8); end; checks~queue("CHECK" code "at" d2x(ia,6) cpu~peek(ia,6)~c2x "ic" cpu~ic x); if checks~items>12 then checks~pull; end
 ::method show; expose ring calls checks; do l over checks; say l; end; do l over calls; say l; end; do l over ring; say l; end
 ::requires "S370State.cls"
+::requires "S370Configuration.cls"

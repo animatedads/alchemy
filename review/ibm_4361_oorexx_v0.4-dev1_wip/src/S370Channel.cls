@@ -151,7 +151,7 @@
   use arg n,cpu
   p=work[n]; if p\==.nil then if p["due"]=999999999999999999 then do; work~remove(n); self~drive(n,p,cpu,cpu~now); return; end
   self~attention(n,cpu)
-::method attention; expose ready; use arg n,cpu; if ready[n]==.nil then ready[n]="0000000080000000"x; cpu~setctx
+::method attention; expose ready; use arg n,cpu,status="80"x; if ready[n]==.nil then ready[n]="00000000"x||status||"000000"x; cpu~setctx
 ::method pending                                           /* the device whose interrupt may come now, or -1 */
   expose ready
   use arg ecm,smask,cr2
@@ -200,7 +200,10 @@
 ::attribute number
 ::attribute online
 ::attribute sense
-::method init; self~online=.true; self~sense=copies("00"x,24)
+::method init; self~connection=.nil; self~machine=.nil; self~online=.true; self~sense=copies("00"x,24)
+::attribute connection                                     /* what is at the other end: a terminal, a file, a person; or .nil */
+::attribute machine
+::method signal; use arg status="80"x; self~machine~channels~attention(self~number,self~machine~cpu,status)     /* 80 attention, 04 now ready */
 ::method begin                                             /* a new channel program starts */
 ::method delay; return 300
 ::method state; d=.directory~new; d["online"]=self~online; d["sense"]=self~sense; return d
@@ -210,81 +213,20 @@
 ::method check; use arg bytes; self~sense=bytes~left(24,"00"x); return .array~of(14,"",0,.true)
 ::method senseNow; s=self~sense; self~sense=copies("00"x,24); return .array~of(12,s,24)
 
-/* a printer or punch: takes everything */
-::class S370Output public subclass S370Device
-::attribute lines
-::method init; self~init:super; self~lines=.array~new
-::method execute
-  use arg cmd,data,count
-  if cmd=4 then return self~senseNow
-  if cmd//4=1 then do; self~lines~append(data); return .array~of(12,"",count); end
-  return self~ok(count)
-/* a card reader without cards */
-::class S370Reader public subclass S370Device
-::method execute
-  use arg cmd,data,count
-  if cmd=4 then return self~senseNow
-  if cmd//4=2 then return self~check("40"x)
-  return self~ok(count)
-/* a tape drive without a tape */
-::class S370Tape public subclass S370Device
-::method execute
-  use arg cmd,data,count
-  if cmd=4 then return self~senseNow
-  if cmd=3 then return self~ok(count)
-  return self~check("4000"x)
-/* a communications controller or line with nobody at the other end */
-::class S370Line public subclass S370Device
-::method execute; use arg cmd,data,count; if cmd=4 then return self~senseNow; if cmd//4=3 then return self~ok(count); return self~check("40"x)
-/* a display that nobody has connected */
-::class S370Display public subclass S370Device
-::method init; self~init:super; self~online=.false
-::method execute; use arg cmd,data,count; if cmd=4 then return self~senseNow; return self~check("40"x)
 
-/* the console typewriter 3215 */
-::class S370Console public subclass S370Device
-::attribute lines
-::attribute input
-::attribute listener
-::method init; self~init:super; self~lines=.array~new; self~input=.queue~new; self~listener=.nil
-::method execute
-  use arg cmd,data,count
-  select case cmd
-    when 4 then return self~senseNow
-    when 1,9 then do
-      text=data~translate(.S370Text~ascii,xrange("00"x,"FF"x)); self~lines~append(text); if self~listener\==.nil then self~listener~line(text)
-      return .array~of(12,"",count)
-    end
-    when 10 then do
-      if self~input~items=0 then return "WAIT"
-      s=self~input~pull; return .array~of(12,s,s~length)
-    end
-    otherwise return self~ok(count)
-  end
-::method state; d=self~state:super; d["lines"]=self~lines; d["input"]=self~input; return d
-::method restore; use arg d; self~restore:super(d); self~lines=d["lines"]; self~input=d["input"]
-::method reply; use arg s; self~input~queue(s~translate(.S370Text~ebcdic,xrange("00"x,"FF"x)))
-
-/* EBCDIC code page 037, as far as a console needs it */
+/* EBCDIC code page 037, as far as consoles, cards and printers need it */
 ::class S370Text public
-::method ascii class
-  expose ascii
-  if \var("ascii") then self~build
-  return ascii
-::method ebcdic class
-  expose ebcdic
-  if \var("ebcdic") then self~build
-  return ebcdic
+::method ascii class; expose ascii; if \var("ascii") then self~build; return ascii
+::method ebcdic class; expose ebcdic; if \var("ebcdic") then self~build; return ebcdic
+::method toAscii class; use arg s; return s~translate(self~ascii,xrange("00"x,"FF"x))
+::method toEbcdic class; use arg s; return s~translate(self~ebcdic,xrange("00"x,"FF"x))
 ::method build class private
   expose ascii ebcdic
-  e="40 4B 4C 4D 4E 4F 50 5A 5B 5C 5D 5E 5F 60 61 6B 6C 6D 6E 6F 79 7A 7B 7C 7D 7E 7F C0 D0 E0 A1"
-  a=" .<(+|&!$*);^-/,%_>?`:#@'=""{}\~"
+  e="40 4B 4C 4D 4E 4F 50 5A 5B 5C 5D 5E 5F 60 61 6A 6B 6C 6D 6E 6F 79 7A 7B 7C 7D 7E 7F C0 D0 E0 A1 BA BB B0"
+  a=" .<(+|&!$*);^-/|,%_>?`:#@'=""{}\~[]^"
   ascii=copies(".",256); ebcdic=copies("6F"x,256)
-  do i=1 to e~words; self~pair(x2d(e~word(i)),a~subchar(i)); end
+  do i=e~words to 1 by -1; self~pair(x2d(e~word(i)),a~subchar(i)); end
   do s over .array~of("81 abcdefghi","91 jklmnopqr","A2 stuvwxyz","C1 ABCDEFGHI","D1 JKLMNOPQR","E2 STUVWXYZ","F0 0123456789")
     parse var s h t; do i=1 to t~length; self~pair(x2d(h)+i-1,t~subchar(i)); end
   end
-::method pair class private
-  expose ascii ebcdic
-  use arg n,ch
-  ascii=ascii~overlay(ch,n+1); ebcdic=ebcdic~overlay(d2c(n),ch~c2d+1)
+::method pair class private; expose ascii ebcdic; use arg n,ch; ascii=ascii~overlay(ch,n+1); ebcdic=ebcdic~overlay(d2c(n),ch~c2d+1)

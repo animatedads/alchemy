@@ -1,7 +1,7 @@
 /* From a state file, list channel programs, without the searches that did not match.  rexx iotrace.rex CONF FOLDER STATE INSTRUCTIONS KEEP
    Architecture: Tom Dyer. Code: Claude (Opus 5.6). */
 parse arg conf dir file n keep .
-m=.S370Machine~new; m~configure(conf,dir); .S370State~load(m,file); w=.iolog~new(keep,m~cpu); m~channels~log=w
+m=.S370Configuration~read(conf)~in(dir)~offline~build; .S370State~load(m,file); w=.iolog~new(keep,m~cpu); m~channels~log=w
 why=m~run(n); say why m~cpu~reason m~cpu~ic m~cpu~pswString~c2x; w~show
 ::options digits 20
 ::class iolog
@@ -13,3 +13,4 @@ why=m~run(n); say why m~cpu~reason m~cpu~ic m~cpu~pswString~c2x; w~show
 ::method ended
 ::method show; expose q; do l over q; say l; end
 ::requires "S370State.cls"
+::requires "S370Configuration.cls"

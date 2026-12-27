@@ -16,6 +16,11 @@
 ::constant module_version "0.4-dev1"
 ::constant module_lastChanged "2026-12-27"
 
+::attribute paced                                          /* waiting takes real time; otherwise the clock jumps to the next event */
+::attribute napFor
+::method skip; expose skew; use arg n; skew=skew+n; self~setctx
+::method identify; expose cpuid; use arg cpuid
+
 ::method init
   expose mem r c f dc ft st ctxs ctxkey keys prefix cr0 dat ecm smask pkey amwp cc pm ia ic stop limit table refused exd -
          waits todbase skew ctmr ctmrIc ckc itIc channels trace reason cpuid extpend odd pcode tea
@@ -23,7 +28,7 @@
   mem=.mutablebuffer~new(copies("00"x,16777216)); keys=.array~new(8192); dc=.array~new(8193)
   do i=1 to 8192; keys[i]=0; end
   cpuid=x2c(cpuid); channels=.nil; trace=.nil; reason=""; odd=.directory~new
-  todbase=0; self~loadTable(isaPath); self~reset
+  self~paced=.false; self~napFor=0; todbase=0; self~loadTable(isaPath); self~reset
 
 ::method reset
   expose r c f ctxs ctxkey prefix dat ecm smask pkey amwp cc pm ia ic stop limit exd skew ctmr ctmrIc ckc itIc extpend tea
@@ -229,6 +234,8 @@
   end
   h=s~c2x; op="OP_"t[1]; r1=x2d(h~subchar(3))+1; r2=x2d(h~subchar(4))+1; bb=x2d(h~subchar(5))+1; if bb=1 then bb=17
   dd=x2d(h~substr(6,3)); i2=x2d(h~substr(3,2))
+  if n>31 & n<64 | n>95 & n<128 then                       /* only registers 0, 2, 4 and 6 are floating point registers */
+    if r1//2=0 | r1>7 | (n<64 & (r2//2=0 | r2>7)) then return .array~of("SPECX","",1,1,1,0,len,0,1,0,s~left(len))
   select case t[3]
     when "RR" then return .array~of(op,op,r1,r2,17,0,2,i2,17,0,s~left(2))
     when "RX" then do
@@ -507,6 +514,10 @@ OP_E5:                                                     /* TPROT, the only on
 OP_DC:
   n=d[8]; ea=(r[d[5]]+d[6])//16777216; eb=(r[d[9]]+d[10])//16777216
   v=self~f(ea,n); if v==.nil then signal PGM; w=self~f(eb,256); if w==.nil then signal PGM
+  k=(eb-ea+16777216)//16777216; if k<n | k>16777216-256 then do   /* the table lies in what is being translated: byte after byte */
+    do i=1 to n; b=self~f(eb+v~subchar(i)~c2d,1); if b==.nil then signal PGM; if \self~s(ea+i-1,b) then signal PGM; end
+    signal DONE
+  end
   v=v~translate(w); signal STORE
 OP_DD:
   n=d[8]; ea=(r[d[5]]+d[6])//16777216; eb=(r[d[9]]+d[10])//16777216
@@ -561,13 +572,11 @@ OP_F0: OP_F1: OP_F2: OP_F3: OP_F8: OP_F9: OP_FA: OP_FB: OP_FC: OP_FD:
 OP_DE: OP_DF:
   n=d[8]; ea=(r[d[5]]+d[6])//16777216; eb=(r[d[9]]+d[10])//16777216
   v=self~f(ea,n); if v==.nil then signal PGM
-  k=0; do i=2 to n; x=v~subchar(i); if x=="20"x | x=="21"x then k=k+1; end; if v~subchar(1)=="20"x | v~subchar(1)=="21"x then k=k+1
-  w=self~f(eb,max(1,(k+1)%2)); if w==.nil then signal PGM
-  fill=v~subchar(1); sig=0; h=w~c2x; j=0; z=0; mark=0; bad=0
+  fill=v~subchar(1); sig=0; h=""; j=0; z=0; mark=0; bad=0
   do i=1 to n
     x=v~subchar(i)
     if x=="20"x | x=="21"x then do
-      j=j+1; g=h~subchar(j); if \g~datatype("W") then do; bad=1; leave; end
+      j=j+1; if j>h~length then do; w=self~f(eb+h~length%2,1); if w==.nil then signal PGM; h=h||w~c2x; end; g=h~subchar(j); if \g~datatype("W") then do; bad=1; leave; end
       was=sig; if g\=0 then do; z=1; if \sig then mark=ea+i-1; sig=1; end
       if sig then y=d2c(240+g,1); else y=fill
       if x=="21"x then sig=1
@@ -599,7 +608,7 @@ OP_38: f[d[3]]=f[d[4]]~left(4)||f[d[3]]~right(4); signal DONE
 OP_68: f[d[3]]=w; signal DONE
 OP_78: f[d[3]]=w||f[d[3]]~right(4); signal DONE
 OP_60: v=f[d[3]]; signal STORE
-OP_70: if d[3]//2=0 | d[3]>7 then do; pcode=6; signal PGM; end; v=f[d[3]]~left(4); signal STORE
+OP_70: v=f[d[3]]~left(4); signal STORE
 OP_20: OP_21: OP_22: OP_23: OP_30: OP_31: OP_32: OP_33:
   n=8; if d[2]~subchar(4)="3" then n=4; x=f[d[4]]~left(n); s=x~subchar(1)>>="80"x
   select case d[2]~right(1); when 0 then s=0; when 1 then s=1; when 2 then nop; otherwise s=\s; end
@@ -645,6 +654,7 @@ OP_AF:
   mem~replaceAt("00"x||d2c(d[8],1),self~absolute(148)+1,2); mem~replaceAt("00"x||d2c(ea,3),self~absolute(156)+1,4); pcode=64; signal PGM
 
 /* the ends that are not DONE */
+SPECX: pcode=6; signal PGM
 OPEX:
   k=d[11]~left(2)~c2x "at" d2x(ia,6); if odd[k]==.nil then odd[k]=1; else odd[k]=odd[k]+1; pcode=1; signal PGM
 REFUSE:
@@ -716,6 +726,7 @@ EVENT:
         if (c[1]%1024)//2 then next=min(next,max(now+1,now+(self~cpuTimer*10)%4096+1))
       end
       if next-now>600000000 then if \channels~busy then return "IDLE"        /* nothing for a minute: ask the operator */
+      if self~paced then if next-now>50000 then do; self~napFor=next-now; return "NAP"; end      /* let the clock on the wall catch up */
       skew=skew+next-now; iterate
     end
     stop=min(limit,next-skew); if stop<=ic then stop=ic+1
@@ -787,6 +798,12 @@ EVENT:
     when x2d("11") then return self~s(ea,d2c(prefix,4))
     when x2d("12") then return self~s(ea,"0000"x)
     when x2d("13") then do; x=self~absolute(ea)%2048+1; k=keys[x]; cc=(k%2)//4; keys[x]=k%8*8+(k%2//2)*2; self~flush; return 1; end
+    when x2d("29"),x2d("2A"),x2d("2B") then do             /* the extended key instructions: a block of 4096 bytes has both its keys treated alike */
+      q=d[11]~subchar(4)~c2d; i=q%16+1; x=self~absolute((r[q//16+1]//16777216)%4096*4096)%2048+1; k=c2d(bitor(d2c(keys[x],1),d2c(keys[x+1],1)))
+      if d[8]=x2d("29") then do; r[i]=r[i]%256*256+k; return 1; end
+      if d[8]=x2d("2A") then do; cc=(k%2)//4; k=k%8*8+(k%2//2)*2; end; else k=(r[i]//256)%2*2
+      keys[x]=k; keys[x+1]=k; self~flush; return 1
+    end
     when x2d("22") then do; k=d[11]~subchar(4)~c2d%16+1; r[k]=(cc*16+pm)*16777216+r[k]//16777216; return 1; end
     when x2d("21") then do
       x=self~absolute((r[(d[11]~subchar(4)~c2d)%16+1]//16777216)%8*8+((r[d[11]~subchar(4)~c2d//16+1]//65536)%4096)*2)
@@ -824,7 +841,7 @@ EVENT:
 /* decimal instructions: v and w are the operands; answers bytes, condition code (-1 unchanged), program code (0 none) */
 ::method decimal private
   use arg op,v,w,n,k,shift,round
-  numeric digits 40
+  numeric digits 80
   a=v~c2x; b=w~c2x
   select case op
     when "OP_F2" then do                                   /* PACK */
@@ -838,6 +855,7 @@ EVENT:
     when "OP_F1" then return .array~of(x2c(right(b||a~right(1),n*2,"0")),-1,0)          /* MVO */
     otherwise nop
   end
+  if op=="OP_FC" | op=="OP_FD" then if k>8 | k>=n then return .array~of("",-1,6)
   sa=a~right(1); a=a~left(a~length-1)
   if op\=="OP_F8" then if \a~datatype("W") | sa~datatype("W") then return .array~of("",-1,7)
   if op\=="OP_F8" then do; a=a+0; if sa="B"|sa="D" then a=-a; end

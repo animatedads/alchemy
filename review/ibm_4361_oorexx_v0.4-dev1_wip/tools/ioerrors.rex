@@ -1,7 +1,7 @@
 /* From a state file, show every channel program that ended badly, with the commands before.  rexx ioerrors.rex CONF FOLDER STATE INSTRUCTIONS MOST
    Architecture: Tom Dyer. Code: Claude (Opus 5.6). */
 parse arg conf dir file n most .
-m=.S370Machine~new; m~configure(conf,dir); .S370State~load(m,file); m~channels~log=.w~new(m~cpu,most); m~run(n); say m~cpu~ic
+m=.S370Configuration~read(conf)~in(dir)~offline~build; .S370State~load(m,file); m~channels~log=.w~new(m~cpu,most); m~run(n); say m~cpu~ic
 ::options digits 20
 ::class w
 ::method init; expose cpu most last; use arg cpu,most; last=.directory~new
@@ -17,3 +17,4 @@ m=.S370Machine~new; m~configure(conf,dir); .S370State~load(m,file); m~channels~l
   if bitand(chan,"7F"x)=="00"x & unit\=14 then return; if last[n]==.nil then return
   do l over last[n]; .error~lineout(l~left(min(l~length,170))); end; .error~lineout("  ENDED" n "unit" d2x(unit,2) "channel" chan~c2x "left" rest "at" d2x(at,6)); last[n]~empty; most=most-1; if most<1 then exit
 ::requires "S370State.cls"
+::requires "S370Configuration.cls"

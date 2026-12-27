@@ -4,9 +4,8 @@
 numeric digits 20
 parse arg conf folder unit limit logf tracef from hurry rest
 /* UNIT may be the name of a state file; then the machine goes on from there. At every 10 million instructions LOG.state is written. */
-replies=.array~new; r=.stream~new(conf".replies"); if r~query("exists")\=="" then do l over r~arrayin; if l~left(1)\="#" then if l\="" then replies~append(l); end
-log=.logfile~new(logf); m=.S370Machine~new; m~configure(conf,folder)
-do n over m~channels~numbers; d=m~channels~device(n); if d~isA(.S370Console) then d~listener=.speaker~new(log,n,d,replies); end
+log=.logfile~new(logf); c=.S370Configuration~read(conf)~in(folder); if tracef\="" then c~offline; m=c~build
+do o over m~connections; if o~isA(.S370OperatorConnection) then o~listener=.speaker~new(log,o~devices[1]~number); end
 if hurry\="" then m~channels~hurry=hurry; if unit~length>4 then do; .S370State~load(m,unit); log~say("RESUMED" unit "AT" m~cpu~ic); end; else do; m~load(unit~right(4,0)); log~say("LOADED" unit "PSW" m~cpu~pswString~c2x); end
 tr=.nil; if tracef\="" then do; tr=.tracer~new(tracef,x2d(from)); m~cpu~trace=tr; end
 t=time("E"); done=m~cpu~ic; saved=done; limit=limit+done; step=1000000; if tr\==.nil then step=50000
@@ -14,9 +13,6 @@ do while done<limit
   k=min(step,limit-done); why=m~run(k); done=m~cpu~ic
   log~say("AT" done "SECONDS" format(time("E"),,1) "PSW" m~cpu~pswString~c2x "CLOCK" format(m~cpu~now/10000000,,2) "SIO" m~channels~counts["SIO 0"])
   if done-saved>=10000000 & why="LIMIT" then do; saved=done; call SysFileMove logf".state",logf".older"; .S370State~save(m,logf".state"); log~say("FROZEN AT" done); end
-  if why="IDLE" | why="WAIT" | m~channels~work~items>0 then do                       /* is there something to answer? */
-    do n over m~channels~numbers; d=m~channels~device(n); if d~isA(.S370Console) then if d~listener~answer(m) then why="LIMIT"; end
-  end
   if why\="LIMIT" then leave
 end
 .S370State~save(m,logf".stop"); log~say("STOP" why m~cpu~reason "INSTRUCTIONS" m~cpu~ic "SECONDS" format(time("E"),,1) "PSW" m~cpu~pswString~c2x)
@@ -27,18 +23,9 @@ if tr\==.nil then tr~close
 ::class logfile
 ::method init; expose path; use arg path; call SysFileDelete path
 ::method say; expose path; use arg s; o=.stream~new(path); o~open("write append"); o~lineout(s); o~close
-::class speaker                                            /* writes what a console says and answers from the list of replies */
-::method init; expose log n dev replies due; use arg log,n,dev,replies; due=.queue~new
-::method line
-  expose log n replies due
-  use arg s
-  log~say(n"|" s~strip("T"))
-  do l over replies; parse var l id answer; if s~pos(id)>0 then due~queue(answer); end
-::method answer
-  expose log n dev due
-  use arg m
-  if due~items=0 then return .false
-  a=due~pull; if a="(enter)" then a=""; log~say(n"<" a); dev~reply(a); m~channels~resume(n,m~cpu); return .true
+::class speaker                                            /* writes what a console says */
+::method init; expose log n; use arg log,n
+::method line; expose log n; use arg s; log~say(n"|" s~strip("T"))
 ::class tracer
 ::method init; expose f b on from k; use arg path,from; call SysFileDelete path; f=.stream~new(path); f~open("write replace"); b=.mutablebuffer~new; on=(from=0); k=0
 ::method note
@@ -50,3 +37,4 @@ if tr\==.nil then tr~close
 ::method interrupt; use arg kind,code,ia,cpu
 ::method close; expose f b; f~charout(b~string); f~close
 ::requires "S370State.cls"
+::requires "S370Configuration.cls"
