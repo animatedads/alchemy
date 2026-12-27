@@ -1,0 +1,64 @@
+{
+ "title": "Held-back tests",
+ "scope": "Tests that neither the agent nor the page shows|several names and their order|a sum between 0 and -1|amounts that a binary fraction cannot hold|no newline at the end|one decimal is not sound, and nothing is printed before|empty lines are counted|a name of 21 letters|a name of 20 letters, several spaces|something after the amount|no lines at all",
+ "steps": [
+  {
+   "id": "H1",
+   "text": "held back",
+   "engine": "cpp",
+   "attempts": 3,
+   "tests": [
+    {
+     "input": "pear 1.00\napple 2.50\nzoo 3\napple 0.50\n",
+     "expect": "apple 3.00\npear 1.00\nzoo 3.00\ntotal 7.00",
+     "exit": 0
+    },
+    {
+     "input": "rent -0.75\n",
+     "expect": "rent -0.75\ntotal -0.75",
+     "exit": 0
+    },
+    {
+     "input": "a 0.10\na 0.20\na 1000000.01\n",
+     "expect": "a 1000000.31\ntotal 1000000.31",
+     "exit": 0
+    },
+    {
+     "input": "b 4",
+     "expect": "b 4.00\ntotal 4.00",
+     "exit": 0
+    },
+    {
+     "input": "a 1.00\nb 2.5\n",
+     "expect": "bad line 2",
+     "exit": 2
+    },
+    {
+     "input": "\n\na 1\n\na x\n",
+     "expect": "bad line 5",
+     "exit": 2
+    },
+    {
+     "input": "abcdefghijklmnopqrstu 1\n",
+     "expect": "bad line 1",
+     "exit": 2
+    },
+    {
+     "input": "abcdefghijklmnopqrst    1.05\n",
+     "expect": "abcdefghijklmnopqrst 1.05\ntotal 1.05",
+     "exit": 0
+    },
+    {
+     "input": "a 1.00 b\n",
+     "expect": "bad line 1",
+     "exit": 2
+    },
+    {
+     "input": "",
+     "expect": "total 0.00",
+     "exit": 0
+    }
+   ]
+  }
+ ]
+}
