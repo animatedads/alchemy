@@ -12,7 +12,7 @@
    looks at it or the path is left. A path is not begun when an interruption or a timer may come before its end. */
 ::options digits 20
 ::class S370Paths public
-::constant module_version "0.4-dev11"
+::constant module_version "0.4-dev12"
 ::constant module_lastChanged "2026-12-27"
 ::attribute hot                                            /* so often a branch must have come here */
 ::attribute most                                           /* instructions in a path */

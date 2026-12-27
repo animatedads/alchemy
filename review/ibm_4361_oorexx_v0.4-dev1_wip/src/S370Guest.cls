@@ -2,7 +2,7 @@
    Architecture: Tom Dyer. Code: Claude (Opus 5.6), 27 December 2026. */
 ::options digits 20
 ::class S370Guest public
-::constant module_version "0.4-dev11"
+::constant module_version "0.4-dev12"
 ::constant module_lastChanged "2026-12-27"
 ::method units class                                       /* number -> directory: at, type, volume, status */
   use arg cpu

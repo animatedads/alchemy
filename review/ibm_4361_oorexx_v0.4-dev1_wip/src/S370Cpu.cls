@@ -11,12 +11,6 @@
 ::method verdict95; use arg w; x=self["MASK"]; if w==x then cc=0; else if w<<x then cc=1; else cc=2; self[w]=cc; return cc
 ::method half; use arg w; n=.S370Bytes~place(w~subchar(1))*256+.S370Bytes~place(w~subchar(2)); if n>32767 then n=n-65536; self[w]=n; return n
 ::method word; use arg x; w=d2c(x,4); self[x]=w; return w
-::class S370Bytes
-::method activate class; expose all; all=xrange()
-::method whole class                                       /* the same number as a whole number: x2d, c2d and a file give strings of digits, and every sum with one gives another */
-  use arg x; x=x+0; if x~length>18 then return x; m=x~left(1)="-"; if m then x=x~substr(2); n=0; do i=1 to x~length; n=n*10+"0123456789"~pos(x~subchar(i))-1; end; if m then return 0-n; return n
-::method place class; expose all; use arg b; return all~pos(b)-1                                                 /* a whole number, which c2d does not give */
-
 ::class S370Cpu public
 ::attribute channels unguarded
 /* The interpreter collects its garbage whenever its heap is full, and walks over everything alive to do it. A heap that was large once stays
@@ -51,7 +45,7 @@
 ::attribute odd get                                       /* operation exceptions the guest has met: code and place */
 ::attribute ic
 ::attribute trace unguarded
-::constant module_version "0.4-dev11"
+::constant module_version "0.4-dev12"
 ::constant module_lastChanged "2026-12-27"
 ::constant behaviour "0.4-dev8"                            /* the version since which the same state goes on in the same way; stored paths and timelines are bound to it.
                                                               Raise it whenever a change to processor, channels or devices can change what the guest sees */
@@ -150,7 +144,7 @@
   expose r c f keys prefix smask pkey amwp cc pm ia ecm dat ic skew ctmr ctmrIc ckc itIc extpend tea todbase cpuid dc exd limit stop
   use arg d
   w=.S370Bytes; do i=1 to 16; r[i]=w~whole(d["r"][i]); c[i]=w~whole(d["c"][i]); end; do i=1 to 4; f[2*i-1]=d["f"][i]; end; do i=1 to 8192; keys[i]=w~place(d["keys"]~subchar(i)); end
-  extpend=.array~new; do x over d["extpend"]; extpend~append(x+0); end
+  extpend=.array~new; do x over d["extpend"]; extpend~append(w~whole(x)); end
   prefix=w~whole(d["prefix"]); smask=w~whole(d["smask"]); pkey=w~whole(d["pkey"]); amwp=w~whole(d["amwp"]); cc=w~whole(d["cc"]); pm=w~whole(d["pm"]); ia=w~whole(d["ia"]); ecm=w~whole(d["ecm"]); dat=w~whole(d["dat"]); ic=w~whole(d["ic"]); skew=w~whole(d["skew"])
   ctmr=w~whole(d["ctmr"]); ctmrIc=w~whole(d["ctmrIc"]); ckc=w~whole(d["ckc"]); itIc=w~whole(d["itIc"]); todbase=w~whole(d["todbase"]); cpuid=d["cpuid"]; dc~empty; exd~empty; limit=ic; stop=ic; self~flush
 ::method peek; expose mem; use arg a,n; return mem~substr(a+1,n)
@@ -761,7 +755,7 @@ OP_4E:
   x=r[d[3]]; s="C"; if x>2147483647 then do; x=4294967296-x; s="D"; end; v=x2c(right(x,15,0)||s); signal STORE
 OP_4F:
   h=w~c2x; s=h~right(1); h=h~left(15); if \h~datatype("W") | s~datatype("W") then do; pcode=7; signal PGM; end
-  x=h+0; if s="B"|s="D" then x=-x
+  x=.S370Bytes~whole(h); if s="B"|s="D" then x=-x
   if x>2147483647|x<-2147483648 then do; pcode=9; y=x//4294967296; if y<0 then y=y+4294967296; r[d[3]]=y; signal PGM; end
   if x<0 then x=x+4294967296; r[d[3]]=x; signal DONE
 OP_F0: OP_F1: OP_F2: OP_F3: OP_F8: OP_F9: OP_FA: OP_FB: OP_FC: OP_FD: nia=ia+d[7]
@@ -1074,7 +1068,7 @@ EVENT:
   if op=="OP_FC" | op=="OP_FD" then if k>8 | k>=n then return .array~of("",-1,6)
   sa=a~right(1); a=a~left(a~length-1)
   if op\=="OP_F8" then if \a~datatype("W") | sa~datatype("W") then return .array~of("",-1,7)
-  if op\=="OP_F8" then do; a=a+0; if sa="B"|sa="D" then a=-a; end
+  if op\=="OP_F8" then do; a=a~strip("L","0"); if a=="" then a=0; if sa="B"|sa="D" then a=-a; end
   if op=="OP_F0" then do                                   /* SRP */
     if round>9 then return .array~of("",-1,7)
     s=shift//64; if s>31 then do; s=64-s; x=(abs(a)+round*10**(s-1))%(10**s); if a<0 then x=-x; end; else x=a*10**s
@@ -1082,7 +1076,7 @@ EVENT:
   end
   else do
     sb=b~right(1); b=b~left(b~length-1); if \b~datatype("W") | sb~datatype("W") then return .array~of("",-1,7)
-    b=b+0; if sb="B"|sb="D" then b=-b
+    b=b~strip("L","0"); if b=="" then b=0; if sb="B"|sb="D" then b=-b
     select case op
       when "OP_F8" then do; x=b; neg=sb="B"|sb="D"; end
       when "OP_FA" then do; x=a+b; neg=x<0; end
@@ -1112,3 +1106,4 @@ EVENT:
   do while h~length<n*2; h="F0"h; end; return x2c(h~right(n*2))
 ::method decimalMask private; expose pm; return (pm%4)//2
 ::requires "S370Float.cls"
+::requires "S370Bytes.cls"

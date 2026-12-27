@@ -14,7 +14,7 @@
    A socket belongs to its owner, an address space; nobody else can use its number. */
 ::options digits 20
 ::class S370Offload public subclass S370Device
-::constant module_version "0.4-dev11"
+::constant module_version "0.4-dev12"
 ::constant module_lastChanged "2026-12-27"
 ::constant MOST 4064                                       /* bytes with one request or answer */
 ::attribute counts get
@@ -24,7 +24,7 @@
   self~init:super; ports=.directory~new; calls=.set~new; sockets=.directory~new; answers=.directory~new; chosen=.directory~new; errors=.directory~new; heard=.directory~new; counts=.directory~new; id=0; reply=""
   s=options["serve"]; if s\==.nil then do x over s~makearray(",")
     parse var x a ":" b; parse var a lo "-" hi; if hi="" then hi=lo; if b="" then b=lo
-    if \lo~datatype("W") | \hi~datatype("W") | \b~datatype("W") then raise syntax 40.900 array("serve is PORT, PORT:PORT HERE or FROM-TO, not" x); do p=lo to hi; ports[p+0]=b+p-lo; end; end
+    if \lo~datatype("W") | \hi~datatype("W") | \b~datatype("W") then raise syntax 40.900 array("serve is PORT, PORT:PORT HERE or FROM-TO, not" x); do p=lo to hi; ports[p]=b+p-lo; end; end
   s=options["reach"]; if s\==.nil then do x over s~makearray(","); parse var x h ":" p; if \p~datatype("W") then raise syntax 40.900 array("reach is ADDRESS:PORT, not" x); calls~put(x2c(self~address(h))||d2c(p,2)); end
 ::method address private; use arg s; if s="localhost" then s="127.0.0.1"; o=""; do 4; parse var s n "." s; if \n~datatype("W") then raise syntax 40.900 array("not an address" arg(1)); o=o||d2x(n,2); end; return o
 ::method delay; return 1

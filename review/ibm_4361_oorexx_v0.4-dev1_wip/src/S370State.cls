@@ -4,7 +4,7 @@
    A record is  NAME LENGTH line-end BYTES line-end. */
 ::options digits 20
 ::class S370State public
-::constant module_version "0.4-dev11"
+::constant module_version "0.4-dev12"
 ::constant module_lastChanged "2026-12-27"
 ::method save class
   use arg machine,path

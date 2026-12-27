@@ -7,6 +7,7 @@ P=${ALCHEMY_REPO_ROOT:+$ALCHEMY_REPO_ROOT/packages}; P=${P:-$PWD/..}
 export REXX_PATH="$PWD/src:$PWD/isa:$P/msqlshim_v0.21.2/src:$P/oorexx_terminal_machine_v0.22-candidate23/src:$P/alchemy_objects_v0.8/src:$P/oorexx_crypto_v0.8.3/src:$REXX_PATH"
 W=$(mktemp -d); trap 'rm -rf "$W"' EXIT; bad=0
 echo "1 everything compiles"; for f in src/*.cls tools/*.rex tests/*.rex tests/witness/*.rex; do case $f in */S370Timeline.cls|*/timeline.rex|*/test_timeline.rex) rexxc "$f" -s >/dev/null 2>&1 || [ -z "$REXXSQL" ] || bad=1;; *) rexxc "$f" -s || bad=1;; esac; done
+echo "1b nothing is added to nothing"; rexx tests/check_plus_zero.rex src/*.cls tools/*.rex tests/*.rex tests/witness/*.rex || bad=1
 echo "2 instructions: 690 cases against the answers of the witness, kept in tests/vectors"
 rexx tests/witness/runcases.rex tests/vectors/cases.in "$W/ours" && rexx tests/witness/comparecases.rex tests/vectors/cases.in "$W/ours" tests/vectors/cases.witness 5 || bad=1
 echo "3 configuration, cards, printer, panel, programmed symbols"; rexx tests/test_devices.rex || bad=1; rexx tests/test_lan.rex || bad=1; rexx tests/test_gateway.rex || bad=1; rexx tests/test_offload.rex || bad=1; rexx tests/test_x75.rex || bad=1; rexx tests/test_links.rex || bad=1

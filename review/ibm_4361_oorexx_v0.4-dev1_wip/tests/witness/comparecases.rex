@@ -19,7 +19,7 @@ do i=0 to n-1
   end
 end
 s=""; do o over ops~makearray~sort; if bad.o>0 then s=s o":"bad.o"/"total.o; end
-say n "cases," n-allBad-odd "the same," odd "where the witness departs from the architecture,"  allBad-0 "differ;" ops~items "instructions"; if s\="" then say "differ:" s; exit allBad>0
+say n "cases," n-allBad-odd "the same," odd "where the witness departs from the architecture,"  allBad "differ;" ops~items "instructions"; if s\="" then say "differ:" s; exit allBad>0
 /* where a difference is no fault of this machine. The Principles of Operation is the reference.
    Both ended with the same data exception: the instruction was terminated, and the result fields are unpredictable.
    The witness (SDL Hercules 4.9.1 in S/370 mode) departs from the architecture in three instructions:

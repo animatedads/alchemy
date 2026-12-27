@@ -1,4 +1,4 @@
-# IBM 4361 ooRexx machine, v0.4-dev11
+# IBM 4361 ooRexx machine, v0.4-dev12
 
 Architecture: Tom Dyer. Code, tools and this file: Claude (Opus 5.6), 27 December 2026.
 The rules for disks and channel ends draw on Safety24 to Safety30, code: ChatGPT. The 3270 panel model, its data stream and the
@@ -139,7 +139,7 @@ The profiler said: 19 new objects, 7 array look-ups and 13 method calls for each
 
 | Finding | Remedy |
 |---|---|
-| `c2d`, `x2d` and `+0` give a string of digits, not a whole number. Every sum with one is decimal arithmetic on strings and gives the next string | `S370Bytes~whole`, `S370Bytes~place`: whole numbers from the start |
+| `c2d` and `x2d` give a string of digits, not a whole number, and adding 0 does not cast it: that is a banned convention here (Tom Dyer's rule), and `tests/check_plus_zero.rex` fails when one is found. Every sum with one is decimal arithmetic on strings and gives the next string | `S370Bytes.cls`, `~whole` and `~place`: whole numbers from the start |
 | `c2d` of a word 144 to 220 ns, `d2c` 280 to 310 ns | Tables of the values met (Tom Dyer's idea): bytes to number a `.Directory` with an UNKNOWN method that fills it, 54 ns; number to bytes a stem, as Tom proposed, faster than the directory in this direction |
 | TM and CLI: a function and two comparisons | The condition code of every byte in a table for each mask |
 | Finding the next instruction made four objects | An instruction knows the one behind it; an entry whose storage changed is labelled GONE |
