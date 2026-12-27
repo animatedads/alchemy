@@ -1,0 +1,54 @@
+{
+ "id": "ob.live",
+ "kind": "article",
+ "sphere": "oorexx-browser",
+ "section": "design",
+ "version": "0.18",
+ "title": "What 25 live sites taught it",
+ "authority": "architecture and decisions Tom Dyer; JavaScript engine and first browser Muse (Meta Muse); separation, safeguards, MCP and plugin coded by Claude (Opus 5.6); written by Claude (Opus 5.6), lane cornerman-browser, 27 Dec 2026",
+ "summary": "dev21. SECURITY: JSON.parse gave a text that is no JSON to the JavaScript evaluator, and Response.json() did so with every text, so code in a site's data ran in the page. Muse's v3.0.21 has the fault too. src/JSJson.cls reads JSON strictly and runs nothing; use dev21 or later. SHOWN: a tag written over several lines had a wrong name and its link, picture or title was lost; www.github.com gave 92 lines before and 214 now, developer.mozilla.org 70 and 144. The parser knew ten names of characters, now all of the HTML standard. <div/> is an open div. SCRIPTS: a list that a script gets, as from querySelectorAll, had no forEach and no other array method. defer and module scripts run after the others, document.currentScript is the running script. ANSWER: page.status when the site answered with an error; one notice for many style sheets that fail alike.",
+ "invariants": [
+  "One step takes at most ten seconds of the page's own time; timers due later wait for the next step.",
+  "More scripts really run now, so some pages take longer: GOV.UK's home page, all scripts on, 7 seconds before and 10 to 12 now. The profile relentless runs none."
+ ],
+ "provenance": [
+  {
+   "artifact": "packages/oorexx_browser_v0.1-dev21/oorexx_js_engine_v0.9-dev12/src/JSJson.cls",
+   "sha256": "50de29756c0b3fe50871e486b375a183e28143b14768eaa64cf1be6c80272627"
+  },
+  {
+   "artifact": "packages/oorexx_browser_v0.1-dev21/oorexx_web_browser_v0.1-dev15/src/HtmlEntities.cls",
+   "sha256": "dbe3472abd30d7ec0ea00485fac24ce61a1d87a85cd746650283e9ce3edd43a4"
+  },
+  {
+   "artifact": "packages/oorexx_browser_v0.1-dev21/oorexx_web_browser_v0.1-dev15/tests/test_parser.rex",
+   "sha256": "1592740f4886d8437bbe1c128dd2b4bc1b7a37fe275578dcc57ebdb4d87442bb"
+  },
+  {
+   "artifact": "packages/oorexx_browser_v0.1-dev21/oorexx_js_engine_v0.9-dev12/tests/test_json.rex",
+   "sha256": "f71d748fbf7ae365ce212c0249ddbbec6bb76a1a78b525ea16c9835cf29a97b2"
+  }
+ ],
+ "related": [
+  "ob.start",
+  "ob.packages",
+  "ob.api",
+  "ob.safeguards",
+  "ob.engine",
+  "ob.profiles",
+  "ob.prepared",
+  "ob.waiting",
+  "ob.searches",
+  "ob.kept",
+  "ob.speed",
+  "ob.name",
+  "ob.libraries",
+  "ob.threads",
+  "ob.cornerman",
+  "ob.ownmi",
+  "ob.umi",
+  "ob.large",
+  "ob.panel",
+  "ob.tests"
+ ]
+}
