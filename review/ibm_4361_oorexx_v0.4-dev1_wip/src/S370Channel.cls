@@ -211,6 +211,7 @@
 ::method settled                                           /* after everything was restored */
 ::method ok; use arg n=0; return .array~of(12,"",n,.true)
 ::method check; use arg bytes; self~sense=bytes~left(24,"00"x); return .array~of(14,"",0,.true)
+::method refuse; use arg bytes; self~sense=bytes~left(24,"00"x); return .array~of(2,"",0,.true)                  /* turned away before anything moved: unit check alone */
 ::method senseNow; s=self~sense; self~sense=copies("00"x,24); return .array~of(12,s,24)
 
 

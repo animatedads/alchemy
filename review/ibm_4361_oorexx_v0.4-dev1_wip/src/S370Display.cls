@@ -21,7 +21,7 @@
   use arg cmd,data,count
   if cmd=4 then return self~senseNow
   if cmd=3 then return self~ok(count)
-  if \self~connected then return self~check("40"x)
+  if \self~connected then return self~refuse("40"x)
   select case cmd
     when 1 then w="F1"x; when 5 then w="F5"x; when 13 then w="7E"x; when 15 then w="6F"x; when 17 then w="F3"x
     when 11 then return self~ok(count)                                                 /* SELECT */

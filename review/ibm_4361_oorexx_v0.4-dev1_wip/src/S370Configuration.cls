@@ -87,6 +87,11 @@
     if d["connect"]\==.nil then do; parse value d["connect"] with s ":"; if self~class~scheme(s)==.nil then bad~append(n": unknown connection" s); end
   end
   return bad
+::method advice                                            /* what will work but surprise: the machine is built all the same */
+  expose entries
+  say=.array~new
+  do n over entries~allIndexes~sort; k=entries[n]["kind"]; if entries[n]["connect"]==.nil then if wordpos(k,"printer punch console")>0 then say~append(n": this" k "is connected to nothing and will ask for the operator; MVS keeps what it has for it in its buffers"); end
+  return say
 ::method build
   expose entries processor absent
   bad=self~check; if bad~items>0 then raise syntax 40.900 array("the configuration cannot be built:",bad~makestring("L","; "))

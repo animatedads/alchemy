@@ -628,7 +628,7 @@ OP_44:
   d=exd[w]; if d==.nil then do; d=self~decode(w); if exd~items>5000 then exd=.directory~new; exd[w]=d; end
   signal value d[1]
 OP_80: OP_82: OP_AC: OP_AD: OP_08: OP_09: OP_B6: OP_B7: OP_B1: OP_AE: OP_9C: OP_9D: OP_9E: OP_9F: OP_B2:
-  if amwp//2 then do; pcode=2; signal PGM; end
+  if amwp//2 then if d[2]\=="OP_B2" | (d[8]\=5 & d[8]\=34) then do; pcode=2; signal PGM; end      /* STCK and IPM are for everybody */
   if d[2]=="OP_82" then do
     if ea//8\=0 then do; pcode=6; signal PGM; end
     w=self~f(ea,8); if w==.nil then signal PGM
@@ -734,7 +734,7 @@ EVENT:
   end
 /* privileged instructions: 1 done, 0 program interruption, 2 refused */
 ::method control
-  expose mem r c keys prefix ecm smask pkey amwp cc ic pcode tea ctmr ctmrIc ckc skew channels cpuid dat todbase nullify cvb
+  expose mem r c keys prefix ecm smask pkey amwp cc pm ic pcode tea ctmr ctmrIc ckc skew channels cpuid dat todbase nullify cvb
   use arg d,ea,nia
   op=d[2]~right(2); a=d[3]; b=d[4]
   select case op

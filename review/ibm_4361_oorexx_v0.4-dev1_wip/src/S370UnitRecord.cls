@@ -27,7 +27,7 @@
 ::method execute
   use arg cmd,data,count
   if cmd=4 then return self~senseNow
-  if self~connection==.nil then return self~check("40"x)
+  if self~connection==.nil then return self~refuse("40"x)
   if cmd//4=1 then if cmd<>x2d("FB") then if cmd<>x2d("F3") then if cmd<>x2d("63") then do     /* 01 09 11 19 89: write, then move the paper */
     self~connection~line(.S370Text~toAscii(data)); self~move(cmd); return .array~of(12,"",count)
   end
@@ -43,7 +43,7 @@
 ::method execute
   use arg cmd,data,count
   if cmd=4 then return self~senseNow
-  if self~connection==.nil then return self~check("40"x)
+  if self~connection==.nil then return self~refuse("40"x)
   if cmd//4=1 then do; self~connection~line(.S370Text~toAscii(data)); self~connection~space(1); return .array~of(12,"",count); end
   return self~ok(count)
 
@@ -64,7 +64,7 @@
   use arg cmd,data,count
   if cmd=4 then return self~senseNow
   if cmd//4<>2 then return self~ok(count)
-  if hopper~items=0 then return self~check("40"x)
+  if hopper~items=0 then return self~refuse("40"x)
   c=hopper~pull; if c=="END" then return .array~of(13,"",0,.true)
   return .array~of(12,c,80)
 ::method state; expose hopper; d=self~state:super; d["hopper"]=hopper; return d
@@ -80,7 +80,7 @@
   use arg cmd,data,count
   if cmd=4 then do; s=self~sense; if reel~isNil then s=bitor(s,"0000"x||s~substr(3)); else s=bitor(s,"0040"x); self~sense=copies("00"x,24); return .array~of(12,s,24); end
   if cmd=3 then return self~ok(count)
-  if reel~isNil then return self~check("4000"x)
+  if reel~isNil then return self~refuse("4000"x)
   select case cmd
     when 1 then do; if reel~protected then return self~check("80"x); reel~write(data); return .array~of(12,"",count); end
     when 2 then do; b=reel~read; if b==.nil then return self~check("0800"x); if b=="" then return .array~of(13,"",0,.true); return .array~of(12,b,b~length); end

@@ -4,7 +4,7 @@
 numeric digits 20
 parse arg conf folder unit limit logf tracef from hurry rest
 /* UNIT may be the name of a state file; then the machine goes on from there. At every 10 million instructions LOG.state is written. */
-log=.logfile~new(logf); c=.S370Configuration~read(conf)~in(folder); if tracef\="" then c~offline; m=c~build
+log=.logfile~new(logf); c=.S370Configuration~read(conf)~in(folder); if tracef\="" then c~offline; do a over c~advice; log~say("NOTE" a); end; m=c~build
 do o over m~connections; if o~isA(.S370OperatorConnection) then o~listener=.speaker~new(log,o~devices[1]~number); end
 if hurry\="" then m~channels~hurry=hurry; if unit~length>4 then do; .S370State~load(m,unit); log~say("RESUMED" unit "AT" m~cpu~ic); end; else do; m~load(unit~right(4,0)); log~say("LOADED" unit "PSW" m~cpu~pswString~c2x); end
 tr=.nil; if tracef\="" then do; tr=.tracer~new(tracef,x2d(from)); m~cpu~trace=tr; end
@@ -12,7 +12,7 @@ t=time("E"); done=m~cpu~ic; saved=done; limit=limit+done; step=1000000; if tr\==
 do while done<limit
   k=min(step,limit-done); why=m~run(k); done=m~cpu~ic
   log~say("AT" done "SECONDS" format(time("E"),,1) "PSW" m~cpu~pswString~c2x "CLOCK" format(m~cpu~now/10000000,,2) "SIO" m~channels~counts["SIO 0"])
-  if done-saved>=10000000 & why="LIMIT" then do; saved=done; call SysFileMove logf".state",logf".older"; .S370State~save(m,logf".state"); log~say("FROZEN AT" done); end
+  if done-saved>=10000000 & why="LIMIT" then do; saved=done; call SysFileMove logf".state",logf".older"; .S370State~save(m,logf".state"); log~say("MACHINE SAVED AT" done); end
   if why\="LIMIT" then leave
 end
 .S370State~save(m,logf".stop"); log~say("STOP" why m~cpu~reason "INSTRUCTIONS" m~cpu~ic "SECONDS" format(time("E"),,1) "PSW" m~cpu~pswString~c2x)
