@@ -1,0 +1,34 @@
+{
+ "kind": "article",
+ "id": "s370.lan",
+ "sphere": "ibm-4361",
+ "version": "0.4-dev8",
+ "title": "The private network: an IBM 3172",
+ "section": "use",
+ "summary": "kind lan gives MVS an IBM 3172 as a LAN Channel Station: two units, the even one to read, the odd one to write. The network behind it is private.",
+ "authority": "built and tested offline (architecture Tom Dyer; code and text Claude (Opus 5.6); 3270 panel model and Telnet framing ChatGPT; 2026-12-27)",
+ "invariants": [
+  "vnet:NAME joins machines of one process, vnet:NAME@PORT also other processes on 127.0.0.1",
+  "Nobody is checked at the port, and there is no way out to a real network",
+  "A read waits until there is a frame",
+  "MVS answers ARP and ping over it; there is no TCP yet"
+ ],
+ "procedure": [
+  "lan 0600-0601 type=3172 connect=vnet:alchemy@4600",
+  "VARY 600,ONLINE and VARY 601,ONLINE in MVS",
+  "guest/lantalk.jcl says hello, guest/lanping.jcl answers ping until P LANPING",
+  "tests/witness/tap.c joins the network to the Linux kernel for tests",
+  "rexx tests/witness/lcs.rex compares it with the witness"
+ ],
+ "provenance": [
+  {
+   "artifact": "packages/ibm_4361_oorexx_v0.4-dev8/src/S370Lan.cls",
+   "sha256": "82e137d441079408eae098d3d845f0e42855e76236db252ae7566cb3d8239334",
+   "claim": "S370Lan"
+  }
+ ],
+ "qualification_boundaries": {
+  "status": "690 frozen instruction cases, 0 differ; the TK5, SOS and witness runs were made on the author's machine and are not repeated by Autobuild",
+  "field": "ooRexx built from the GitHub mirror at 4b66b355; not run on r13196"
+ }
+}
