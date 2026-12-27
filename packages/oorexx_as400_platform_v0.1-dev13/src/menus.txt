@@ -1,0 +1,50 @@
+-- The menus of the platform, objects *MENU in QSYS.  MENU name title; then number | text | command.  &USER is who is signed on.
+-- Every option has a command behind it.  The texts are our own.  Architecture: Tom Dyer.  Text: Claude (Opus 5.6).
+MENU MAIN AlchemyOS4 Main Menu
+1 | Library list of this job | DSPLIBL
+2 | Libraries, and what is in them | WRKLIB
+3 | Programs I can call | WRKOBJ OBJ(*ALL) OBJTYPE(*PGM)
+4 | Files I can use | WRKOBJ OBJ(*ALL) OBJTYPE(*FILE)
+5 | My jobs | WRKUSRJOB
+6 | Batch jobs in the queue | WRKJOBQ
+7 | My printed output | WRKSPLF
+8 | My messages | DSPMSG
+9 | What this job has done | DSPJOBLOG
+10 | Help and information | GO MENU(INFO)
+11 | Running the system | GO MENU(OPER)
+90 | Sign off | SIGNOFF
+MENU INFO Help and Information
+1 | How to work here | DSPHLP
+2 | Every command | WRKOBJ OBJ(QSYS/*ALL) OBJTYPE(*CMD)
+3 | Every menu | WRKOBJ OBJ(*ALL) OBJTYPE(*MENU)
+4 | What the system knows about me | DSPOBJD OBJ(QSYS/&USER) OBJTYPE(*USRPRF)
+5 | Which files a program of mine uses: type DSPPGMREF and its name | DSPCMD CMD(DSPPGMREF)
+90 | Sign off | SIGNOFF
+MENU OPER Running the System
+1 | What the system asks, and the replies | DSPMSG MSGQ(QSYS/QSYSOPR)
+2 | Jobs | WRKACTJOB
+3 | Batch jobs in the queue | WRKJOBQ
+4 | Start the batch subsystem | STRSBS SBSD(QBATCH)
+5 | End the batch subsystem | ENDSBS SBSD(QBATCH)
+6 | Printed output of everybody | WRKSPLF USER(*ALL)
+7 | History of the system | DSPLOG
+8 | Network: interfaces, routes, hosts, the servers | WRKNET
+9 | MQ: the queue manager, its queues and messages | WRKMQM
+90 | Sign off | SIGNOFF
+MENU SYSREQ System Request
+2 | End the program that waits at its screen | ENDRQS
+3 | Display this job | DSPJOB
+4 | Display my messages | DSPMSG
+5 | How to send a message: SNDMSG | DSPCMD CMD(SNDMSG)
+6 | Display the messages of the operator | DSPMSG MSGQ(QSYS/QSYSOPR)
+90 | Sign off | SIGNOFF
+MENU OFFICE Office
+1 | Calendar | WRKCAL
+2 | Mail | WRKMAI
+3 | Messages | DSPMSG
+4 | Send a note | SNDNOTE
+5 | Documents and folders | WRKFLR
+6 | Letters: merge a document with a file | ?MRGDOC
+7 | Directory | WRKDIRE
+8 | Mail from outside that nobody signed | WRKMAI BOX(*UNSIGNED)
+90 | Sign off | SIGNOFF
