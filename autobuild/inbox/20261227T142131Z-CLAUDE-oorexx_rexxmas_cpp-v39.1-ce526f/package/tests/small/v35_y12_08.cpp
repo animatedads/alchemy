@@ -1,0 +1,1 @@
+int main(){ std::deque<std::pair<std::string,std::vector<int>>> q; q.push_back({"a",{1,2}}); auto p=q.front(); p.second.push_back(3); std::cout<<q.front().second.size()<<p.second.size(); auto r=q; r[0].first="z"; r[0].second.clear(); std::cout<<q[0].first<<q[0].second.size(); return 0; }
