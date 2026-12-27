@@ -1,0 +1,150 @@
+/* As400NetworkCommands.cls - the commands of lines, interfaces, routes, hosts and servers, for As400Commands.
+ * Architecture: Tom Dyer; the options of WRKNET from the design paper drawn by Gemini.  Code: Claude (Opus 5.6). */
+::requires "As400Core.cls"
+::requires "As400Network.cls"
+::requires "As400WorkList.cls"
+
+::class As400NetworkCommands public mixinclass Object
+::method configures private                /* *IOSYSCFG makes and changes; *JOBCTL is enough to start and to end */
+  use strict arg job, orJobControl = .false
+  if job~has("*IOSYSCFG") then return
+  if orJobControl then do; if job~has("*JOBCTL") then return; call as400Escape "CPF2622", "That needs *IOSYSCFG or *JOBCTL."; end
+  call as400Escape "CPF2622", "That needs *IOSYSCFG."
+::method newLine private
+  use strict arg job, p, kind
+  self~configures(job); l = .As400LineDescription~new(p["LIND"], p["TEXT"]); l~attribute = kind; l~online = p["ONLINE"] == "*YES"; l~owner = job~user~ownerOfNew
+  ignore = self~system~network; self~system~qsys~add(l); job~complete("Line description" l~name "is created.")
+::method do_crtlineth
+  use strict arg job, p
+  self~newLine(job, p, "ELAN")
+::method do_crtlinxtp
+  use strict arg job, p
+  self~newLine(job, p, "XTP")
+::method do_dltlind
+  use strict arg job, p
+  self~configures(job); l = self~line(p["LIND"]); if l~status == "ACTIVE" then call as400Escape "CPF2615", "Line" l~name "is varied on."
+  do r over self~system~network~interfaces; if r[3] == l~name then call as400Escape "CPF2615", "Interface" r[1] "is on line" l~name"."; end
+  self~system~qsys~remove(l); job~complete("Line description" l~name "is deleted.")
+::method line private
+  use strict arg name
+  ignore = self~system~network; l = self~system~qsys~find(name, "*LIND"); if l == .nil then call as400Escape "CPF2702", "There is no line description" name"."
+  return l
+::method do_vrycfg
+  use strict arg job, p
+  self~configures(job, .true); net = self~system~network; t = word("*LIND *CTLD *DEVD", wordPos(p["CFGTYPE"], "*LIN *CTL *DEV"))
+  o = self~system~qsys~find(p["CFGOBJ"], t); if o == .nil then call as400Escape "CPF2702", "There is no" t p["CFGOBJ"]"."
+  why = net~vary(o, p["STATUS"] == "*ON"); if why \== "" then call as400Escape "CPF2640", why
+  job~complete(o~name "is" o~status~lower".")
+/* ---- interfaces ---- */
+::method do_addtcpifc
+  use strict arg job, p
+  self~configures(job); net = self~system~network; a = p["INTNETADR"]~strip; kind = "ELAN"
+  if p["LIND"] \== "*LOOPBACK" then kind = self~line(p["LIND"])~attribute
+  if kind == "XTP" then do
+    if a~verify("0123456789.") = 0 then call as400Escape "ALC0023", "An address of XTP is a service, not a machine: a name such as tn5250.alchemy4, not" a"."
+    if a~length > 40 | a~pos(".") = 0 | a~verify(xrange("a", "z")xrange("A", "Z")"0123456789.-") > 0 then call as400Escape "ALC0023", "'"a"' is no name of a service."
+    mask = ""
+  end
+  else do; ignore = as400Address(a); mask = as400Mask(p["SUBNETMASK"]); end
+  name = p["ALIASNAME"]; if name == "*NONE" then name = p["LIND"]~strip("L", "*")
+  do r over net~interfaces; if r[1]~caselessEquals(a) | r[2] == name then call as400Escape "TCP1B13", "There is an interface" r[1] r[2] "already; ALIASNAME gives another name."; end
+  net~put("QATOCIFC", .array~of(a, name, p["LIND"], mask, p["AUTOSTART"], p["TEXT"]~left(50)~strip)); job~complete("Interface" a "is added; STRTCPIFC starts it.")
+::method do_chgtcpifc
+  use strict arg job, p
+  self~configures(job); net = self~system~network; r = net~interface(p["INTNETADR"])~copy; if p["SUBNETMASK"]p["AUTOSTART"]p["TEXT"] == "*SAME*SAME*SAME" then call as400Escape "CPD0071", "Say what to change: SUBNETMASK, AUTOSTART or TEXT."
+  if p["SUBNETMASK"] \== "*SAME" then r[4] = as400Mask(p["SUBNETMASK"])
+  if p["AUTOSTART"] \== "*SAME" then r[5] = p["AUTOSTART"]
+  if p["TEXT"] \== "*SAME" then r[6] = p["TEXT"]~left(50)~strip
+  net~put("QATOCIFC", r); job~complete("Interface" r[1] "is changed.")
+::method do_rmvtcpifc
+  use strict arg job, p
+  self~configures(job); net = self~system~network; r = net~interface(p["INTNETADR"])
+  if net~statusOf(r[1]) == "ACTIVE" then call as400Escape "TCP1B14", "Interface" r[1] "is active; ENDTCPIFC ends it."
+  ignore = net~take("QATOCIFC", .array~of(r[1])); job~complete("Interface" r[1] "is removed.")
+::method do_strtcpifc
+  use strict arg job, p
+  self~configures(job, .true); net = self~system~network; r = net~interface(p["INTNETADR"]); why = net~start(r)
+  if why \== "" then call as400Escape why~word(1)~strip("T", ":"), why~subWord(2)
+  job~complete("Interface" r[1] "is active.")
+::method do_endtcpifc
+  use strict arg job, p
+  self~configures(job, .true); net = self~system~network; r = net~interface(p["INTNETADR"]); net~stop(r); job~complete("Interface" r[1] "is ended.")
+::method do_strtcpsvr
+  use strict arg job, p
+  self~configures(job, .true); job~show(self~system~network~startServer)
+::method do_endtcpsvr
+  use strict arg job, p
+  self~configures(job, .true); self~system~network~stopServer; job~complete("TN5250D is ended.")
+/* ---- routes and hosts ---- */
+::method networkOf private                 /* .Array of network, mask */
+  use strict arg p
+  d = p["RTEDEST"]~strip; m = p["SUBNETMASK"]~strip; if d == "*DFTROUTE" then return .array~of("0.0.0.0", "0.0.0.0")
+  if as400Address(d)~bitAnd(as400Address(as400Mask(m))) \== as400Address(d) then call as400Escape "CPD0084", d "is no network of the mask" m"."
+  return .array~of(d, m)
+::method do_addtcprte
+  use strict arg job, p
+  self~configures(job); n = self~networkOf(p); ignore = as400Address(p["NEXTHOP"]); n~append(p["NEXTHOP"]); self~system~network~put("QATOCRTE", n, 2); job~complete("Route to" n[1] n[2] "goes by" n[3]".")
+::method do_rmvtcprte
+  use strict arg job, p
+  self~configures(job); n = self~networkOf(p); if \self~system~network~take("QATOCRTE", n) then call as400Escape "TCP1B15", "There is no route" n[1] n[2]"."
+  job~complete("Route to" n[1] n[2] "is removed.")
+::method do_addtcphte
+  use strict arg job, p
+  self~configures(job); h = p["HOSTNAME"]~strip~lower; if h == "" | h~length > 64 | h~verify("abcdefghijklmnopqrstuvwxyz0123456789.-_") > 0 then call as400Escape "CPD0084", "'"h"' is no name of a host."
+  ignore = as400Address(p["INTNETADR"]); self~system~network~put("QATOCHOST", .array~of(h, p["INTNETADR"])); job~complete("Host" h "is" p["INTNETADR"]".")
+::method do_rmvtcphte
+  use strict arg job, p
+  h = p["HOSTNAME"]~strip~lower; self~configures(job); if \self~system~network~take("QATOCHOST", .array~of(h)) then call as400Escape "TCP1B15", "There is no host" h"."
+  job~complete("Host" h "is removed.")
+/* ---- the lists ---- */
+::method do_wrknet
+  use strict arg job, p
+  self~interfaceList(job)
+::method do_netstat
+  use strict arg job, p
+  net = self~system~network
+  select case p["OPTION"]
+    when "*IFC" then self~interfaceList(job)
+    when "*RTE" then do
+      w = .As400WorkList~new("Work with Routes", "Destination      Subnet mask      Next hop", "(no routes)")~option(4, "Remove", "RMVTCPRTE RTEDEST('&NET') SUBNETMASK('&MASK')")~key("F11", "Display interfaces", "WRKNET")~key("F15", "Display host table", "NETSTAT OPTION(*HST)")
+      do r over net~table("QATOCRTE")~rows; w~row(r[1]~left(16) r[2]~left(16) r[3], "NET", r[1], "MASK", r[2]); end
+      job~work(w)
+    end
+    when "*HST" then do
+      w = .As400WorkList~new("Work with Host Table", "Address          Host", "(no hosts)")~option(4, "Remove", "RMVTCPHTE HOSTNAME('&HOST')")~key("F11", "Display interfaces", "WRKNET")
+      do r over net~table("QATOCHOST")~rows; w~row(r[2]~left(16) r[1]~left(57), "HOST", r[1]); end
+      job~work(w)
+    end
+    otherwise do
+      w = .As400WorkList~new("Work with Connections", "Device      From             To                     Job", "(no connections)")~option(4, "End", "&END")~key("F11", "Display interfaces", "WRKNET")
+      if net~server \== .nil then do
+        do a over net~server~places~allIndexes~sort; w~row("*LISTEN     *               " (a":"net~server~port)~left(22) "TN5250D", "END", ""); end
+        do peer over net~server~peers
+          t = "(sign on)"; if peer~session \== .nil then if peer~session~job \== .nil then t = peer~session~job~string
+          w~row(peer~device~left(11) peer~from~left(16) (peer~place":"net~server~port)~left(22) t~left(22), "END", "VRYCFG CFGOBJ("peer~device") CFGTYPE(*DEV) STATUS(*OFF)")
+        end
+      end
+      job~work(w)
+    end
+  end
+::method interfaceList private
+  use strict arg job
+  net = self~system~network; q = self~system~qsys; used = .set~new
+  w = .As400WorkList~new("Work with Network Status", "Interface     Line/Type   Address          Status        Description")
+  w~option(1, "Start", "&START")~option(2, "Change", "&CHANGE")~option(4, "End", "&END")~option(5, "Display", "&SHOW")~option(8, "Work with jobs", "&JOBS")~option(9, "Vary on", "&ON")~option(10, "Vary off", "&OFF")
+  w~key("F11", "Display routes", "NETSTAT OPTION(*RTE)")~key("F15", "Display host table", "NETSTAT OPTION(*HST)")
+  do r over net~interfaces
+    a = r[1]; kind = r[3]; on = ""; show = "RUNSQL SQL("as400Quoted("SELECT * FROM QUSRSYS/QATOCIFC WHERE ADDRESS =" as400Quoted(a))")"
+    if kind \== "*LOOPBACK" then do; used~put(kind); on = kind; show = "DSPOBJD OBJ(QSYS/"kind") OBJTYPE(*LIND)"; l = q~find(kind, "*LIND"); if l \== .nil then kind = "*"l~attribute; end
+    self~networkRow(w, r[2]~left(13) kind~left(11) a~left(16) net~statusOf(a)~left(13) r[6]~left(17), on, show, "STRTCPIFC INTNETADR('"a"')", "ENDTCPIFC INTNETADR('"a"')", "CHGTCPIFC INTNETADR('"a"')", "")
+  end
+  do l over q~objects("*LIND")                                                /* lines that no interface uses */
+    if \used~hasIndex(l~name) then self~networkRow(w, l~name~left(13) ("*"l~attribute)~left(11) "-"~left(16) l~status~left(13) l~text~left(17), l~name, "DSPOBJD OBJ(QSYS/"l~name") OBJTYPE(*LIND)", "", "", "", "")
+  end
+  a = "-"; s = "INACTIVE"; if net~serving then do; s = "ACTIVE"; a = net~server~places~allIndexes~sort[1]":"net~server~port; end
+  self~networkRow(w, "TN5250D      " "*SRV       " a~left(16) s~left(13) "5250 terminals", "", "NETSTAT OPTION(*CNN)", "STRTCPSVR", "ENDTCPSVR", "", "NETSTAT OPTION(*CNN)")
+  job~work(w)
+::method networkRow private
+  use strict arg w, text, line, show, start, stop, change, jobs
+  on = ""; off = ""; if line \== "" then do; on = "VRYCFG CFGOBJ("line") CFGTYPE(*LIN) STATUS(*ON)"; off = "VRYCFG CFGOBJ("line") CFGTYPE(*LIN) STATUS(*OFF)"; end
+  w~row(text, "START", start, "END", stop, "CHANGE", change, "SHOW", show, "JOBS", jobs, "ON", on, "OFF", off)
