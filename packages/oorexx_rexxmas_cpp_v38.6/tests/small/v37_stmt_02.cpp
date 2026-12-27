@@ -1,0 +1,2 @@
+ 
+int main(){ int n = 2; switch(n){ case 1: std::cout<<1; case 2: std::cout<<2; [[fallthrough]]; case 3: std::cout<<3; break; case 4: std::cout<<4; } switch(n){ default: std::cout<<"d"; case 9: std::cout<<9; } switch('b'){ case 'a': case 'b': { int loc = 7; std::cout<<loc; break; } case 'c': std::cout<<'c'; } enum class E{A, B}; switch(E::B){ case E::A: std::cout<<"A"; break; case E::B: std::cout<<"B"; break; } switch(n) case 2: std::cout<<"x"; switch(5){} const int K = 2; switch(n){ case K: std::cout<<"K"; break; case K + 1: break; } return 0; }
