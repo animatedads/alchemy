@@ -1,0 +1,35 @@
+{
+ "kind": "article",
+ "id": "tx.disk",
+ "sphere": "text-extender",
+ "version": "0.1-dev2",
+ "title": "The index on disk",
+ "section": "architecture",
+ "summary": "Give enableTextColumn a file name and the index is read from it at the start, made equal to the table, and written again if that changed it. 3,134 texts, 2.1 MB: making 25 s, saving 2.4 s, loading 0.4 s. A term stays a line of the file until a search uses it, which is why loading is quick and first searches are slower. The file holds the texts themselves: protect it as you protect the table.",
+ "authority": "built and tested (architecture Tom Dyer; code Claude (Opus 5.6), who wrote this; 2026-12-27)",
+ "invariants": [
+  "An old file costs time, never a row",
+  "A file of another dictionary, version or index type, or one cut short, is not used: the index is made again and column~origin says why",
+  "The file has a count at its end but no checksum: an altered file is not noticed"
+ ],
+ "procedure": [
+  "tx~enableTextColumn(sql, 'sample', 'note', 'LINGUISTIC', '/var/lib/me/note.tx')",
+  "without a table: index~save(file), and .TextIndex~load(file, language), which gives .nil and .TextIndex~lastReason when it cannot be used"
+ ],
+ "provenance": [
+  {
+   "artifact": "packages/oorexx_text_extender_v0.1-dev2/src/TextIndex.cls",
+   "sha256": "60de90be4f60d29c3089e54500a6ce801aab40625e69b7e5f705f625510a3ca2",
+   "claim": "save, load, fingerprint"
+  },
+  {
+   "artifact": "packages/oorexx_text_extender_v0.1-dev2/tests/check_save.rex",
+   "sha256": "c36d56e52448735064984614f77463f8cef95ac7c9a3d313349c1e6108476064",
+   "claim": "18 checks"
+  }
+ ],
+ "qualification_boundaries": {
+  "status": "Autobuild PASS, run 20261227T215234Z-88dca594c05a-7b8cdca5: 64 word checks; 18 checks of the index on disk and a reload by another process; 48 search arguments and 15 statements through SQL, plain and with the Db2 personality",
+  "field": "ooRexx 5.3.0. Not compared with a real DB2 Text Extender: only its public manual was at hand"
+ }
+}

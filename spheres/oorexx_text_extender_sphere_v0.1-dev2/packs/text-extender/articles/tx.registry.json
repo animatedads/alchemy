@@ -1,0 +1,33 @@
+{
+ "kind": "article",
+ "id": "tx.registry",
+ "sphere": "text-extender",
+ "version": "0.1-dev2",
+ "title": "SQL functions in NoSQLServer",
+ "section": "extension",
+ "summary": "nosqlserver_v0.94-dev1 has SQLFunctionRegistry: a package registers a name and a provider with one method, sqlFunction(name, values, references), and SQL can use it wherever UPPER can stand. Built-in names cannot be taken. The Db2 personality needed no change.",
+ "authority": "built and tested (architecture Tom Dyer; code Claude (Opus 5.6), who wrote this; 2026-12-27)",
+ "invariants": [
+  "NoSQLServer knows nothing of any provider",
+  "A registered function is evaluated row by row; it gives the planner no index path yet"
+ ],
+ "procedure": [
+  ".SQLFunctionRegistry~register(\"NAME\", provider, fewest, most)"
+ ],
+ "provenance": [
+  {
+   "artifact": "packages/nosqlserver_v0.94-dev1/SQL_FUNCTION_REGISTRY_v0.94-dev1.md",
+   "sha256": "671132bc6b538ba4dcb982ff98ca3690386d83b75696224da390c1afd528194d",
+   "claim": "the contract"
+  },
+  {
+   "artifact": "packages/nosqlserver_v0.94-dev1/tests/v094_sql_function_registry.rex",
+   "sha256": "be18691a0edda528761af7215ac2da4b2750fb648e1fe3e739d6e777b5ac15c5",
+   "claim": "its test"
+  }
+ ],
+ "qualification_boundaries": {
+  "status": "Autobuild PASS, run 20261227T215234Z-88dca594c05a-7b8cdca5: 64 word checks; 18 checks of the index on disk and a reload by another process; 48 search arguments and 15 statements through SQL, plain and with the Db2 personality",
+  "field": "ooRexx 5.3.0. Not compared with a real DB2 Text Extender: only its public manual was at hand"
+ }
+}
