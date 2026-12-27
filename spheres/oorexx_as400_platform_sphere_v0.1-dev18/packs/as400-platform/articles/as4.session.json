@@ -1,0 +1,55 @@
+{
+ "kind": "article",
+ "id": "as4.session",
+ "sphere": "as400-platform",
+ "version": "0.1-dev18",
+ "title": "The 5250: sign on, menus, lists to work with",
+ "section": "architecture",
+ "summary": "As400Session shows everything in one of four frames: sign on, menu, list to work with, lines. A turn is a text: NAME=value; NAME=value; KEY. A menu is an object *MENU, a list is an As400WorkList: rows, and options that are commands.",
+ "authority": "built and tested offline (architecture Tom Dyer; code Claude (Opus 5.6), who wrote this; 2026-12-27)",
+ "invariants": [
+  "A mistake at the keys is refused before the platform or the program knows of it",
+  "An option of a menu or a list is a command, with the rights of who chose it; only LMTCPB does not count for it",
+  "F12 goes back one step: lines, list, the list before it, menu, main menu",
+  "A password is passed to the host's authenticator and kept nowhere; without an authenticator none is taken",
+  "Layouts supplied by Tom Dyer, drawn by Gemini; the texts of menus and options are our own"
+ ],
+ "procedure": [
+  "session~send(\"CMDLINE=WRKLIB\")",
+  "session~send(\"OPT.3=12\")",
+  "session~send(\"OPT.1=7; CMDLINE=NEWOBJ(LOADER)\")",
+  "A new list: make an As400WorkList in the command, give option(number, text, command with &NAME) and row(text, NAME, value), then job~work(list)",
+  "A new menu: a file .menu with MENU NAME title and number | text | command, attached"
+ ],
+ "provenance": [
+  {
+   "artifact": "packages/oorexx_as400_platform_v0.1-dev18/src/As400Session.cls",
+   "sha256": "d3d22946433a08d53448db8626e113f2bb28e9ef281c1b9c30cbda6b6888241c",
+   "claim": "the session"
+  },
+  {
+   "artifact": "packages/oorexx_as400_platform_v0.1-dev18/src/As400WorkList.cls",
+   "sha256": "2e97bf80ec1307cde6a5c07e0c6a9fe9633ce3966d0fd9cbbdde6554f7cf5b0e",
+   "claim": "lists"
+  },
+  {
+   "artifact": "packages/oorexx_as400_platform_v0.1-dev18/src/menus.txt",
+   "sha256": "7b1440c1567dd33a69de7d8de2000bbb991369ee4fc0e2aff7e5e7fb0dcedcf1",
+   "claim": "menus"
+  },
+  {
+   "artifact": "packages/oorexx_as400_platform_v0.1-dev18/screens/QWKFRAME.dspf",
+   "sha256": "1914cdb0cc87f09d4ebbb03b09f5fa6a4eaeb7bb2cf23a2f83123d01a83fb9f9",
+   "claim": "the frame of lists"
+  },
+  {
+   "artifact": "packages/oorexx_as400_platform_v0.1-dev18/tests/test_session.rex",
+   "sha256": "8e6f64a31a170e67da7b39351dfe5f777f036abb70029f1b6813bbbd93b5dd64",
+   "claim": "103 checks"
+  }
+ ],
+ "qualification_boundaries": {
+  "status": "197 platform, 67 DDS, 223 logical file, 226 printer file, 92 text search, 60 hardware, 53 3270, 83 save file, 104 session, 90 network, 5 limit, 24 graphics, 117 FTP, 71 MQ, 92 lock, 52 commander, 122 journal, 296 type and command, 73 LR off, 141 office and 155 cryptography checks pass; the estate's pitfall lint is clean",
+  "field": "ooRexx 5.3.0 built from the GitHub mirror head f6990ea; earlier versions also in Autobuild (r13762); not run on r13196, not compared with a real IBM i"
+ }
+}
