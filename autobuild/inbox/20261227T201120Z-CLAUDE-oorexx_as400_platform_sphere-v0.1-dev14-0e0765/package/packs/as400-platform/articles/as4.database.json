@@ -1,0 +1,31 @@
+{
+ "kind": "article",
+ "id": "as4.database",
+ "sphere": "as400-platform",
+ "version": "0.1-dev14",
+ "title": "Files are the database",
+ "section": "architecture",
+ "summary": "A physical file is a table of its library's schema. SQL and a program's READ and CHAIN see the same rows. A record goes to a program as EBCDIC, zoned, packed and binary bytes and comes back only if the table can hold it exactly.",
+ "authority": "built and tested offline (architecture Tom Dyer; code Claude (Opus 5.6), who wrote this; 2026-12-27)",
+ "invariants": [
+  "One library, one database root, one schema",
+  "Bytes that are no text or no number are refused, not changed",
+  "A row that a program did not touch keeps its stored value",
+  "NoSQLServer 0.92-dev1 refuses rows for CHAR(n) columns, so tables here are made with VARCHAR(n); UPDATE SET X = X + 1 fails there"
+ ],
+ "procedure": [
+  "CRTPF from DDS or RCDLEN",
+  "RUNSQL SQL('CREATE TABLE LIB/NAME (...)') makes a *FILE too"
+ ],
+ "provenance": [
+  {
+   "artifact": "packages/oorexx_as400_platform_v0.1-dev14/src/As400Database.cls",
+   "sha256": "d3d8a3d1c9095ff553cae3de8f41b2e410eac528505b9c5d715344a099f7c0ed",
+   "claim": "files, records, SQL names"
+  }
+ ],
+ "qualification_boundaries": {
+  "status": "197 platform, 67 DDS, 223 logical file, 53 3270, 83 save file, 104 session, 90 network, 5 limit, 24 graphics, 117 FTP, 71 MQ, 92 lock, 52 commander, 122 journal, 296 type and command, 73 LR off, 141 office and 155 cryptography checks pass; the estate's pitfall lint is clean",
+  "field": "ooRexx 5.3.0 built from the GitHub mirror head f6990ea; earlier versions also in Autobuild (r13762); not run on r13196, not compared with a real IBM i"
+ }
+}

@@ -1,0 +1,32 @@
+{
+ "kind": "article",
+ "id": "as4.next",
+ "sphere": "as400-platform",
+ "version": "0.1-dev14",
+ "title": "Not done yet",
+ "section": "qualification",
+ "summary": "In this order: printer files with DDS (IBM manual given by Tom); user spaces; data queue waits.",
+ "authority": "built and tested offline (architecture Tom Dyer; code Claude (Opus 5.6), who wrote this; 2026-12-27)",
+ "invariants": [
+  "What is missing is refused by name",
+  "Wanted of oorexx_asm_machine first of all: READ and CHAIN of RPG IV without an indicator, and refusals that name the columns of RPG IV (REQ-00016101)",
+  "Wanted of nosqlserver: CHAR(n) columns, and arithmetic in UPDATE SET",
+  "Wanted of the Queue Fabric: a GET that chooses by correlation id or package id",
+  "Wanted of oorexx_asm_machine: a command goes to the commander as bytes (commandBytes) and BYTES come back; and CALL of a program that the host provides, as QCRCIPHR",
+  "Wanted of oorexx_asm_machine: keys that go down (DESCEND) and files with several record formats"
+ ],
+ "procedure": [
+  "Requests go to lane as400-platform"
+ ],
+ "provenance": [
+  {
+   "artifact": "packages/oorexx_as400_platform_v0.1-dev14/README.md",
+   "sha256": "5cd1e6de228b2ebf2efd9c16299c790228bf86231926b6649aa5ecc9abf407ca",
+   "claim": "limits"
+  }
+ ],
+ "qualification_boundaries": {
+  "status": "197 platform, 67 DDS, 223 logical file, 53 3270, 83 save file, 104 session, 90 network, 5 limit, 24 graphics, 117 FTP, 71 MQ, 92 lock, 52 commander, 122 journal, 296 type and command, 73 LR off, 141 office and 155 cryptography checks pass; the estate's pitfall lint is clean",
+  "field": "ooRexx 5.3.0 built from the GitHub mirror head f6990ea; earlier versions also in Autobuild (r13762); not run on r13196, not compared with a real IBM i"
+ }
+}
