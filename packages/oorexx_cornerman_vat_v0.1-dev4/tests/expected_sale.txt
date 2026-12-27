@@ -1,0 +1,46 @@
+A sale to a UK customer by a seller who is not established in the UK. Architecture: Tom Dyer. Text: Claude (Opus 5.6), 27 December 2026.
+Written before the code. DRAFT until Tom Dyer approves it.
+SA01 Who accounts for the VAT: SELLER, CUSTOMER, MARKETPLACE, IMPORT or NO_UK_VAT, with the source. Every combination of facts is compared with a
+     separate judge in Python: 0 differences. What the sources read do not say is a GAP and not a guess.
+SA02 Only facts that matter are asked for: a sale of goods in the UK without a marketplace is decided without the value.
+SA03 Services to a UK business that is not registered: CUSTOMER to 31 March 2027, SELLER from 1 April 2027, and that answer says ANNOUNCED.
+SA04 Tax points: payment or invoice in advance, the 14 days for an invoice, and the basic tax point; the parts always make the whole.
+     Random dates against the judge: 0 differences.
+SA05 The period and the last day for the return: monthly, the three quarterly groups, and yearly. HMRC's example: April to June 2016 is due on 7 August.
+SA06 The whole chain: tax point, who, rate, VAT, period. When the seller does not account, he is told to charge none, and why.
+SA07 A sale with parts in two periods puts the VAT into both, and the parts make the VAT to the penny.
+SA08 Bad or missing input: a reason or a question, never a stop.
+
+Added at the question of Tom Dyer (27 December 2026, 10:31) about a digital card with a buyer and a viewer. Written before its code.
+SA09 A customer may be outside the UK. A consumer outside the UK who buys a digital service: NO_UK_VAT. A business outside the UK: GAP.
+SA10 The card. Buyer in Australia, viewer in the UK: no UK VAT; Australian GST only when the seller has reached A$75,000. Buyer in the UK, viewer in
+     Australia: UK VAT from the first sale, no GST. The viewer changes nothing. A country without a table is named as not checked.
+
+v0.1-dev2, at the question of Tom Dyer about a booster seat (27 December 2026, 10:48). Written before the change.
+SA11 For goods the place of delivery counts and not the buyer: goods take deliveredTo, services take customerIn. Goods with customerIn and no deliveredTo
+     are asked for deliveredTo. Goods that are delivered outside the UK never get UK VAT put on them: GAP.
+SA12 A booster seat for a car is 5%. Delivered to Great Britain from outside the UK for 40 pounds: the seller charges 1.90. For 150 pounds: import.
+
+At the message of Tom Dyer that Northern Ireland is a place (27 December 2026, 10:52). Written before the change.
+SA13 Northern Ireland. goodsAt is GB, NI, EU or ELSEWHERE. Services as in Great Britain. Goods delivered to Northern Ireland:
+     from ELSEWHERE to 135 pounds: SELLER, MARKETPLACE, or CUSTOMER with a VAT number (import VAT on his return, no reverse charge note); above: IMPORT.
+     from the EU: CUSTOMER with a VAT number; a consumer who buys from a seller in the EU: NO_UK_VAT up to 8,818 pounds of distance sales in the
+     calendar year, SELLER above; a seller outside the EU: MARKETPLACE when there is one, else GAP.
+     from GB: SELLER, or MARKETPLACE for a consumer. From NI: the same, but SELLER when a marketplace sells for a seller in the EU.
+     The same booster seat for 40 pounds from the EU to a consumer: Great Britain SELLER 1.90, Northern Ireland NO_UK_VAT and the note says whose VAT.
+
+v0.1-dev3, found when the threshold was checked again (27 December 2026, 11:00). Written before the change.
+SA14 The threshold of 8,818 pounds looks at this calendar year and at the one before (VAT Act 1994, Schedule 9ZA paragraph 48(1B)). A seller in the EU
+     who was over it last year: SELLER, also with the first small sale of this year. NO_UK_VAT only when both years are not above it. Last year is asked
+     for only when this year is not above it.
+
+v0.1-dev4, approved to be built by Tom Dyer (27 December 2026, 11:11): a seller in business or not, investment gold, gold sold for its metal value.
+Written before the change.
+SA15 sellerInBusiness is asked first. false: never SELLER, CUSTOMER or MARKETPLACE and never a duty to register. Goods from abroad to Great Britain, and
+     from outside the EU to Northern Ireland: IMPORT. Goods in the UK, goods from the EU to Northern Ireland, and services: NO_UK_VAT. A digital product:
+     no UK VAT and no Australian GST. Goods delivered outside the UK stay a GAP.
+SA16 INVESTMENT_GOLD is exempt: no VAT and no duty to register by it, and none when it is imported. GOLD (a gold record) is 20%.
+SA17 GOLD in the UK, sold for no more or barely more than the gold is worth (goldAtMetalValue): with a customer who gives a VAT number CUSTOMER, also
+     through a marketplace, with the special scheme named, its VAT given, no reverse charge note, and only the day of supply as tax point; without one
+     as other goods. goldAtMetalValue is asked for only when a line is GOLD and the customer has a number. GOLD with other goods in such a sale: INVALID.
+SA18 A platinum record is STANDARD. goldAtMetalValue without a GOLD line: INVALID.

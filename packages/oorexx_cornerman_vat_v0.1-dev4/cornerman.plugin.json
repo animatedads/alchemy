@@ -1,0 +1,178 @@
+{
+ "schema": "cornerman.plugin/1",
+ "id": "vat",
+ "version": "0.1-dev4",
+ "title": "VAT on a sale",
+ "summary": "A seller without an establishment in the UK sells to the UK: tax point, who accounts for the VAT, rate, amount and VAT period. Also a digital product with a buyer in the UK or Australia, and rounding in the EU and the UK. Not tax advice; the rules have not been checked by a VAT adviser.",
+ "surface": "CmVatSurface",
+ "placement": "CORE_MI",
+ "requires": {
+  "core": ">=0.1-dev42"
+ },
+ "scopes": {
+  "vat.read": "READONLY"
+ },
+ "settings": {},
+ "data": {
+  "stores": []
+ },
+ "events": [],
+ "meters": [
+  "vat.answers"
+ ],
+ "actions": [],
+ "console": [],
+ "sphere": "cornerman-vat",
+ "seals": {
+  "posted": "REQ-00015867",
+  "prefix": "AP"
+ },
+ "credits": {
+  "architect": "Tom Dyer",
+  "coder": "Claude (Opus 5.6)",
+  "lane": "cornerman-rules"
+ },
+ "package": {
+  "main": "CmVatSurface.cls",
+  "files": [
+   {
+    "path": "CmVatSurface.cls",
+    "sha256": "a0e70ac6e34040eecd9471ff07452e42ec98c66a82629f19218336be25737da4"
+   },
+   {
+    "path": "VatDoor.cls",
+    "sha256": "6b34bc8bc688455510af597106b98c03966c555c833193916c52977e08556897"
+   },
+   {
+    "path": "VatSale.cls",
+    "sha256": "ab2a1ba6ce7ccb2e6a1c085a61d2ae79f4509bf49004c836d406b452bf495e47"
+   },
+   {
+    "path": "VatPack.cls",
+    "sha256": "eb8cb0c1133a19e8d1d97bae351f69d0104633fa291c15b5d352957e41fd3f8f"
+   },
+   {
+    "path": "VatUk.cls",
+    "sha256": "091c9696e0e34189fb52ccedfeed3e94eb9f6c6d49c238009bf72badba3ac7f4"
+   },
+   {
+    "path": "VatMoney.cls",
+    "sha256": "617c833d081b2282d6779d443041c24e89140ea60dfbe33bc36977a225e46e5f"
+   },
+   {
+    "path": "VatTables.cls",
+    "sha256": "3aba36e8949f33e4cf95258bd65f455c50ecde1186de65e4d86ef753212ba5be"
+   }
+  ]
+ },
+ "doors": [
+  {
+   "auth": "PROGRAM",
+   "effect": "READ",
+   "handler": "doorVat",
+   "maxBytes": 65536,
+   "method": [
+    "GET",
+    "POST"
+   ],
+   "name": "vat",
+   "path": "/api/vat/",
+   "requestHeaders": [],
+   "responseHeaders": [],
+   "scope": "vat.read"
+  }
+ ],
+ "tools": [
+  {
+   "effect": "READ",
+   "idempotent": true,
+   "scope": "vat.read",
+   "asOf": true,
+   "name": "vat.sale",
+   "method": "toolSale",
+   "title": "VAT on a sale to the UK",
+   "description": "Tax point, who accounts for UK VAT, rate, amount, VAT period and duty to register, for a seller who is not established in the UK. Asks for the facts that are missing (NEEDS) and says when the rules do not cover a case (GAP).",
+   "inputSchema": {
+    "additionalProperties": false,
+    "properties": {
+     "request": {
+      "description": "JSON text. sellerInBusiness: true when he sells to earn an income, also as a side gig, false for private things of his own or a pure hobby; supply GOODS or SERVICES; for goods deliveredTo, where they are delivered, and for services customerIn, where the buyer lives or belongs: GB, NI or OUTSIDE_UK; goodsAt, where they are when they are sold: GB, NI, EU or ELSEWHERE; for some sales to Northern Ireland sellerInEU (true or false) and distanceSales and distanceSalesLastYear (pounds in this calendar year and the one before); value of the consignment in pounds; exciseOrGift, marketplace, customerVatNumber, customerIsBusiness: true or false; serviceKind GENERAL, DIGITAL, LAND, EVENT, RESTAURANT or OTHER; prices NET or GROSS; lines: a list of {price, quantity, category}. Categories: STANDARD, FOOD, BOOK_PRINTED, CHILD_CLOTHES, CYCLE_HELMET, SANITARY, CHILD_CAR_SEAT, MOBILITY_AID, NICOTINE_PATCH, INSURANCE, FINANCE, GOLD, INVESTMENT_GOLD; goldAtMetalValue: true when gold is sold for no more, or barely more, than the metal is worth; supplied, invoiced: YYYY-MM-DD; payments: a list of {day, amount}; registeredFrom YYYY-MM-DD; periods MONTHLY, QUARTERLY or YEARLY; ends: the month",
+      "type": "string",
+      "minLength": 2,
+      "maxLength": 65536
+     }
+    },
+    "required": [
+     "request"
+    ],
+    "type": "object"
+   }
+  },
+  {
+   "effect": "READ",
+   "idempotent": true,
+   "scope": "vat.read",
+   "asOf": true,
+   "name": "vat.digital",
+   "method": "toolDigital",
+   "title": "A digital product with a buyer and a viewer",
+   "description": "Is UK VAT or Australian GST due on a digital product that delivers itself, for a seller established in neither country? The buyer counts and not the viewer.",
+   "inputSchema": {
+    "additionalProperties": false,
+    "properties": {
+     "request": {
+      "description": "JSON text. sellerInBusiness: true or false; buyerIn, viewerIn: two letters of a country; buyerIsBusiness, buyerVatNumber, marketplace: true or false; turnoverAU: sales connected with Australia in 12 months in A$; day YYYY-MM-DD",
+      "type": "string",
+      "minLength": 2,
+      "maxLength": 65536
+     }
+    },
+    "required": [
+     "request"
+    ],
+    "type": "object"
+   }
+  },
+  {
+   "effect": "READ",
+   "idempotent": true,
+   "scope": "vat.read",
+   "asOf": true,
+   "name": "vat.invoice",
+   "method": "toolInvoice",
+   "title": "Work out or check the VAT of an invoice",
+   "description": "VAT of an invoice by the rounding rules of an EU state or the UK, or a check of a stated amount that names the fault.",
+   "inputSchema": {
+    "additionalProperties": false,
+    "properties": {
+     "request": {
+      "description": "JSON text. country: two letters (GB for the UK, EL for Greece); prices NET or GROSS; lines: a list of {price, quantity, rate}; stated: {vat, net, gross}; seller INVOICE_TRADER or RETAILER for the UK; day YYYY-MM-DD",
+      "type": "string",
+      "minLength": 2,
+      "maxLength": 65536
+     }
+    },
+    "required": [
+     "request"
+    ],
+    "type": "object"
+   }
+  },
+  {
+   "effect": "READ",
+   "idempotent": true,
+   "scope": "vat.read",
+   "asOf": true,
+   "name": "vat.rules",
+   "method": "toolRules",
+   "title": "The VAT rules with their sources",
+   "description": "Every rule that these answers rest on, with source, state of the law and dates.",
+   "inputSchema": {
+    "additionalProperties": false,
+    "properties": {},
+    "required": [],
+    "type": "object"
+   }
+  }
+ ]
+}
