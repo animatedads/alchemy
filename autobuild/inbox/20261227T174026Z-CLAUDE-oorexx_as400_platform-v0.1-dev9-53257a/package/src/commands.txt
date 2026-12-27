@@ -1,0 +1,182 @@
+-- The commands of the platform: name | what it does | parameters in the order of their places.
+-- A + behind the name: users with limited capabilities may use it at a command line.
+-- KEYWORD:kind=default; without = it is required.  Kinds: N name, Q qualified name, C characters, D number, L list, E(a|b) one of these, X a command.
+CRTLIB     | Create library              | LIB:N TEXT:C= AUT:C=*CHANGE
+DLTLIB     | Delete library              | LIB:N
+DSPLIB     | Display library             | LIB:N=*CURLIB
+ADDLIBLE   | Add library list entry      | LIB:N POSITION:E(*FIRST|*LAST)=*FIRST
+RMVLIBLE   | Remove library list entry   | LIB:N
+CHGCURLIB  | Change current library      | CURLIB:N
+DSPLIBL    | Display library list        |
+CRTPF      | Create physical file        | FILE:Q SRCFILE:Q= SRCMBR:N=*FILE RCDLEN:D= LVLCHK:E(*YES|*NO)=*YES TEXT:C=
+CRTLF      | Create logical file         | FILE:Q SRCFILE:Q=QDDSSRC SRCMBR:N=*FILE LVLCHK:E(*YES|*NO)=*YES TEXT:C=
+CHGPF      | Change physical file        | FILE:Q LVLCHK:E(*YES|*NO)
+DSPFD      | Display file description    | FILE:Q
+DSPPGMREF  | Display program references  | PGM:Q
+CRTDSPF    | Create display file         | FILE:Q SRCFILE:Q=QDDSSRC SRCMBR:N=*FILE TEXT:C=
+CRTSRCPF   | Create source file          | FILE:Q RCDLEN:D=92 TEXT:C=
+DLTF       | Delete file                 | FILE:Q
+CLRPFM     | Clear physical file         | FILE:Q
+CPYF       | Copy file                   | FROMFILE:Q TOFILE:Q MBROPT:E(*ADD|*REPLACE)=*ADD CRTFILE:E(*NO|*YES)=*NO
+DSPPFM     | Display physical file       | FILE:Q MBR:N=*FIRST
+DSPFFD     | Display file fields         | FILE:Q
+RUNSQL     | Run an SQL statement        | SQL:C
+CRTCLPGM   | Create CL program           | PGM:Q SRCFILE:Q=QCLSRC SRCMBR:N=*PGM TEXT:C=
+CRTRPGPGM  | Create RPG III program      | PGM:Q SRCFILE:Q=QRPGSRC SRCMBR:N=*PGM TEXT:C=
+CRTBNDRPG  | Create RPG IV program       | PGM:Q SRCFILE:Q=QRPGLESRC SRCMBR:N=*PGM TEXT:C=
+DLTPGM     | Delete program              | PGM:Q
+CALL       | Call program                | PGM:Q PARM:L=
+WRKNET     | Work with network           |
+NETSTAT    | Network status              | OPTION:E(*IFC|*RTE|*CNN|*HST)=*IFC
+CRTLINETH  | Create line, Ethernet       | LIND:N ONLINE:E(*YES|*NO)=*YES TEXT:C=
+CRTLINXTP  | Create line, XTP            | LIND:N ONLINE:E(*YES|*NO)=*YES TEXT:C=
+DLTLIND    | Delete line description     | LIND:N
+VRYCFG     | Vary configuration          | CFGOBJ:N CFGTYPE:E(*LIN|*CTL|*DEV) STATUS:E(*ON|*OFF)
+ADDTCPIFC  | Add interface               | INTNETADR:C LIND:N SUBNETMASK:C=255.255.255.0 ALIASNAME:N=*NONE AUTOSTART:E(*YES|*NO)=*YES TEXT:C=
+CHGTCPIFC  | Change interface            | INTNETADR:C SUBNETMASK:C=*SAME AUTOSTART:E(*SAME|*YES|*NO)=*SAME TEXT:C=*SAME
+RMVTCPIFC  | Remove interface            | INTNETADR:C
+STRTCPIFC  | Start interface             | INTNETADR:C
+ENDTCPIFC  | End interface               | INTNETADR:C
+STRTCPSVR  | Start server                | SERVER:E(*TELNET|*FTP|*ALL)=*TELNET
+ENDTCPSVR  | End server                  | SERVER:E(*TELNET|*FTP|*ALL)=*TELNET
+ADDTCPRTE  | Add route                   | RTEDEST:C SUBNETMASK:C=255.255.255.0 NEXTHOP:C
+RMVTCPRTE  | Remove route                | RTEDEST:C SUBNETMASK:C=255.255.255.0
+ADDTCPHTE  | Add host table entry        | INTNETADR:C HOSTNAME:C
+RMVTCPHTE  | Remove host table entry     | HOSTNAME:C
+STRMQM     | Start queue manager         |
+ENDMQM     | End queue manager           |
+WRKMQM     | Work with queue managers    |
+WRKMQMQ    | Work with queues            |
+WRKMQMMSG  | Work with messages          | QNAME:C
+CRTMQMQ    | Create queue                | QNAME:C MAXDEPTH:D=5000
+DLTMQMQ    | Delete queue                | QNAME:C
+GRTMQMAUT  | Grant queue authority       | OBJ:C USER:N AUT:L
+RVKMQMAUT  | Revoke queue authority      | OBJ:C USER:N AUT:L
+ALCOBJ     | Allocate object             | OBJ:L WAIT:D=0
+DLCOBJ     | Deallocate object           | OBJ:L
+WRKOBJLCK  | Work with object locks      | OBJ:Q OBJTYPE:C
+DSPRCDLCK  | Display record locks        | FILE:Q
+RTVDTAARA  | Retrieve data area          | DTAARA:L RTNVAR:C=
+RTVSYSVAL  | Retrieve system value       | SYSVAL:N RTNVAR:C=
+RTVJOBA    | Retrieve job attributes     | JOB:C= USER:C= NBR:C= CURLIB:C= TYPE:C=
+RCVDTAQ    | Receive data queue entry    | DTAQ:Q DATA:C= LEN:C=
+SNDDTAQ    | Send data queue entry       | DTAQ:Q DATA:C
+PUTMQMSG   | Put MQ message              | QNAME:C MSG:C PTY:D=0 CORRELID:C= REPLYTOQ:C= SYNCPOINT:E(*NO|*YES)=*NO
+GETMQMSG   | Get MQ message              | QNAME:C MSG:C= CORRELID:C= REPLYTOQ:C= SYNCPOINT:E(*NO|*YES)=*NO
+MQCMIT     | Commit MQ messages          |
+MQBACK     | Back out MQ messages        |
+CRTSAVF    | Create save file            | FILE:Q TEXT:C=
+CLRSAVF    | Clear save file             | FILE:Q
+DSPSAVF    | Display save file           | FILE:Q
+SAVLIB     | Save library                | LIB:N SAVF:Q CLEAR:E(*NONE|*ALL)=*NONE
+SAVOBJ     | Save object                 | OBJ:Q LIB:N= OBJTYPE:C=*ALL SAVF:Q CLEAR:E(*NONE|*ALL)=*NONE
+RSTLIB     | Restore library             | SAVLIB:N SAVF:Q RSTLIB:N=*SAVLIB
+RSTOBJ     | Restore object              | OBJ:Q SAVLIB:N SAVF:Q RSTLIB:N=*SAVLIB OBJTYPE:C=*ALL
+CRTDTAARA  | Create data area            | DTAARA:Q TYPE:E(*CHAR|*DEC|*LGL)=*CHAR LEN:L= VALUE:C= TEXT:C=
+CHGDTAARA  | Change data area            | DTAARA:L VALUE:C
+DSPDTAARA  | Display data area           | DTAARA:Q
+DLTDTAARA  | Delete data area            | DTAARA:Q
+CRTDTAQ    | Create data queue           | DTAQ:Q MAXLEN:D=80 SEQ:E(*FIFO|*LIFO|*KEYED)=*FIFO KEYLEN:D=0 TEXT:C=
+DLTDTAQ    | Delete data queue           | DTAQ:Q
+CRTMSGQ    | Create message queue        | MSGQ:Q TEXT:C=
+DLTMSGQ    | Delete message queue        | MSGQ:Q
+CLRMSGQ    | Clear message queue         | MSGQ:Q
+SNDMSG+    | Send message                | MSG:C TOUSR:N= TOMSGQ:Q=
+DSPMSG+    | Display messages            | MSGQ:Q=
+CRTOUTQ    | Create output queue         | OUTQ:Q TEXT:C=
+DLTOUTQ    | Delete output queue         | OUTQ:Q
+WRKOUTQ    | Work with output queue      | OUTQ:Q=QPRINT
+DSPSPLF    | Display spooled file        | SPLNBR:D OUTQ:Q=QPRINT
+DLTSPLF    | Delete spooled file         | SPLNBR:D OUTQ:Q=QPRINT
+HLDSPLF    | Hold spooled file           | SPLNBR:D OUTQ:Q=QPRINT
+RLSSPLF    | Release spooled file        | SPLNBR:D OUTQ:Q=QPRINT
+SBMJOB     | Submit job                  | CMD:X JOB:N=*FIRST JOBQ:Q=QBATCH JOBPTY:D=5 HOLD:E(*NO|*YES)=*NO INQMSGRPY:E(*RQD|*DFT)=*RQD
+HLDJOB     | Hold job                    | JOB:C
+RLSJOB     | Release job                 | JOB:C
+ENDJOB     | End job                     | JOB:C
+CRTJOBQ    | Create job queue            | JOBQ:Q TEXT:C=
+WRKJOBQ    | Work with job queue         | JOBQ:Q=QBATCH
+HLDJOBQ    | Hold job queue              | JOBQ:Q
+RLSJOBQ    | Release job queue           | JOBQ:Q
+CRTSBSD    | Create subsystem            | SBSD:Q JOBQ:L MAXJOBS:D=1 TEXT:C=
+STRSBS     | Start subsystem             | SBSD:Q
+ENDSBS     | End subsystem               | SBSD:Q
+SNDRPY     | Send reply                  | MSGNBR:D RPY:C MSGQ:Q=
+OVRDBF     | Override database file      | FILE:N TOFILE:Q LVLCHK:E(*YES|*NO)=*YES
+DLTOVR     | Delete override             | FILE:N
+DSPOVR     | Display overrides           |
+WRKACTJOB  | Work with jobs              |
+DSPJOBLOG+ | Display job log             | JOB:C=*
+CHGJOB     | Change job                  | DATE:C
+CRTUSRPRF  | Create user profile         | USRPRF:N SPCAUT:C=*NONE CURLIB:N=QGPL INLPGM:Q= INLMNU:N=MAIN LMTCPB:E(*NO|*YES)=*NO GRPPRF:N=*NONE OWNER:E(*USRPRF|*GRPPRF)=*USRPRF JOBD:Q=QGPL/QDFTJOBD TEXT:C=
+CHGUSRPRF  | Change user profile         | USRPRF:N STATUS:E(*SAME|*ENABLED|*DISABLED)=*SAME LMTCPB:E(*SAME|*NO|*YES)=*SAME
+DLTUSRPRF  | Delete user profile         | USRPRF:N
+CRTAUTL    | Create authorization list   | AUTL:N TEXT:C= AUT:C=*CHANGE
+ADDAUTLE   | Add to authorization list   | AUTL:N USER:N AUT:C=*CHANGE
+RMVAUTLE   | Remove from authoriz. list  | AUTL:N USER:N
+DSPAUTL    | Display authorization list  | AUTL:N
+DLTAUTL    | Delete authorization list   | AUTL:N
+GRTOBJAUT  | Grant object authority      | OBJ:Q OBJTYPE:C USER:N= AUT:C=*CHANGE AUTL:N=
+RVKOBJAUT  | Revoke object authority     | OBJ:Q OBJTYPE:C USER:N
+DSPOBJAUT  | Display object authority    | OBJ:Q OBJTYPE:C
+CHGPGM     | Change program              | PGM:Q USRPRF:E(*USER|*OWNER)
+CRTJOBD    | Create job description      | JOBD:Q INLLIBL:L TEXT:C=
+DLTJOBD    | Delete job description      | JOBD:Q
+CRTMSGF    | Create message file         | MSGF:Q TEXT:C=
+DLTMSGF    | Delete message file         | MSGF:Q
+ADDMSGD    | Add message description     | MSGID:C MSGF:Q MSG:C FMT:L=
+DSPMSGD    | Display message description | RANGE:C MSGF:Q
+SNDUSRMSG  | Send a message of a file    | MSGID:C MSGF:Q MSGDTA:C= TOUSR:N
+CHGOBJOWN  | Change object owner         | OBJ:Q OBJTYPE:C NEWOWN:N
+DSPOBJD    | Display object description  | OBJ:Q OBJTYPE:C=*ALL
+WRKOBJ     | Work with objects           | OBJ:Q OBJTYPE:C=*ALL
+CHKOBJ     | Check object                | OBJ:Q OBJTYPE:C AUT:C=*NONE
+MOVOBJ     | Move object                 | OBJ:Q OBJTYPE:C TOLIB:N
+RNMOBJ     | Rename object               | OBJ:Q OBJTYPE:C NEWOBJ:N
+DSPCMD     | Display command             | CMD:Q
+DSPSYSVAL  | Display system value        | SYSVAL:N
+CHGSYSVAL  | Change system value         | SYSVAL:N VALUE:C
+DSPLOG     | Display history log         |
+GO         | Go to a menu                | MENU:Q=MAIN
+DLTMNU     | Delete menu                 | MENU:Q
+DSPHLP+    | How to work here            |
+WRKLIB     | Work with libraries         | LIB:C=*ALL
+WRKUSRJOB  | Work with user jobs         | USER:C=* STATUS:E(*ALL|*ACTIVE|*JOBQ|*OUTQ)=*ALL
+WRKSPLF    | Work with spooled files     | USER:N=*CURRENT JOB:C=*ALL
+DSPMSGTXT+ | Display one message         | MSGNBR:D MSGQ:Q=
+SIGNOFF+   | Sign off                    |
+CRTJRNRCV  | Create journal receiver     | JRNRCV:Q TEXT:C=
+CRTJRN     | Create journal              | JRN:Q JRNRCV:Q TEXT:C=
+CHGJRN     | Change journal              | JRN:Q JRNRCV:C=*GEN
+DLTJRN     | Delete journal              | JRN:Q
+DLTJRNRCV  | Delete journal receiver     | JRNRCV:Q
+STRJRNPF   | Start journaling a file     | FILE:Q JRN:Q IMAGES:E(*BOTH)=*BOTH
+ENDJRNPF   | End journaling a file       | FILE:Q
+DSPJRN     | Display journal             | JRN:Q FILE:Q= ENTTYP:C=*ALL FROMENT:D= TOENT:D=
+STRCMTCTL  | Start commitment control    | LCKLVL:E(*CHG|*CS|*ALL) CMTSCOPE:E(*JOB)=*JOB
+COMMIT     | Commit                      | CMTID:C=
+ROLLBACK   | Rollback                    |
+ENDCMTCTL  | End commitment control      |
+WRKCMTDFN  | Work with commitment defs   |
+DSPOBJTYP  | Display the object types    | TYPE:C=*ALL
+CLRLIB     | Clear library               | LIB:N
+CHGLIBL    | Change library list         | LIBL:L CURLIB:C=*SAME
+CRTBNDCL   | Create CL program           | PGM:Q SRCFILE:Q=QCLSRC SRCMBR:N=*PGM TEXT:C=
+CRTDUPOBJ  | Create duplicate object     | OBJ:N FROMLIB:N OBJTYPE:C TOLIB:C=*FROMLIB NEWOBJ:C=*OBJ DATA:E(*NO|*YES)=*NO
+DSPDBR     | Display files over a file   | FILE:Q
+RGZPFM     | Reorganize physical file    | FILE:Q
+RUNSQLSTM  | Run SQL statements          | SRCFILE:Q SRCMBR:N
+DSPJOB     | Display job                 | JOB:C=*
+WRKJOB     | Work with job               | JOB:C=*
+WRKSBMJOB  | Work with submitted jobs    |
+WRKSBS     | Work with subsystems        |
+WRKSYSSTS  | Work with system status     |
+WRKSYSVAL  | Work with system values     |
+WRKCFGSTS  | Work with configuration     | CFGTYPE:E(*ALL|*LIN|*CTL|*DEV)=*ALL
+CFGTCP     | Configure TCP/IP            |
+DSPNETA    | Display network attributes  |
+WRKMSGD    | Work with messages of file  | MSGID:C=*ALL MSGF:Q
+DSPUSRPRF  | Display user profile        | USRPRF:N
+WRKUSRPRF  | Work with user profiles     | USRPRF:C=*ALL
+CPYSPLF    | Copy spooled file           | SPLNBR:D TOFILE:Q TOMBR:N OUTQ:Q=QPRINT
+RCLRSC     | Reclaim resources           |
