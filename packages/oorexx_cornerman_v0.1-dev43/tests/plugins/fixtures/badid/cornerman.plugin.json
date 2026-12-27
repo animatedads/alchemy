@@ -1,0 +1,54 @@
+{
+ "schema": "cornerman.plugin/1",
+ "id": "Echo-1",
+ "version": "0.1",
+ "title": "Test plugin Echo-1",
+ "summary": "dev23 test fixture badid",
+ "credits": {
+  "architect": "Tom Dyer",
+  "coder": "Claude (Opus 5.5)",
+  "lane": "sleeper-hold"
+ },
+ "package": {
+  "files": [
+   {
+    "path": "BadidSurface.cls",
+    "sha256": "0c89aeb09ab7015698fbf39294981c69f11e33b35c66744c8620606a6ff7e448"
+   }
+  ],
+  "main": "BadidSurface.cls"
+ },
+ "surface": "BadidSurface",
+ "placement": "CORE_MI",
+ "requires": {
+  "core": ">=0.1-dev23"
+ },
+ "scopes": {
+  "Echo-1.read": "READONLY"
+ },
+ "tools": [
+  {
+   "name": "Echo-1.say",
+   "title": "Say",
+   "description": "x",
+   "inputSchema": {
+    "type": "object",
+    "properties": {
+     "text": {
+      "type": "string",
+      "maxLength": 200,
+      "description": "Text to echo"
+     }
+    },
+    "required": [
+     "text"
+    ],
+    "additionalProperties": false
+   },
+   "method": "SAY",
+   "scope": "Echo-1.read",
+   "effect": "READ",
+   "idempotent": true
+  }
+ ]
+}

@@ -1,0 +1,74 @@
+{
+ "schema": "cornerman.plugin/1",
+ "id": "unia",
+ "version": "0.1",
+ "title": "Test plugin unia",
+ "summary": "dev26 test fixture unia",
+ "credits": {
+  "architect": "Tom Dyer",
+  "coder": "Claude (Fable 5.2)",
+  "lane": "sleeper-hold"
+ },
+ "package": {
+  "files": [
+   {
+    "path": "UniaSurface.cls",
+    "sha256": "f7f5e9cfcd84669e2d7dcbef4f9427633ade5e0c210e372d273f2b9f6489b89a"
+   }
+  ],
+  "main": "UniaSurface.cls"
+ },
+ "surface": "UniaSurface",
+ "placement": "CORE_MI",
+ "requires": {
+  "core": ">=0.1-dev23"
+ },
+ "scopes": {
+  "unia.read": "READONLY"
+ },
+ "tools": [
+  {
+   "name": "unia.show",
+   "title": "Caf\u00e9 \u2019 \ud83d\ude00 show",
+   "description": "R\u00e9pond \u2013 \u201ctexte\u201d \ud83d\ude00",
+   "inputSchema": {
+    "type": "object",
+    "properties": {
+     "text": {
+      "type": "string",
+      "maxLength": 400
+     }
+    },
+    "required": [
+     "text"
+    ],
+    "additionalProperties": false
+   },
+   "method": "SHOW",
+   "scope": "unia.read",
+   "effect": "READ",
+   "idempotent": true
+  },
+  {
+   "name": "unia.give",
+   "title": "Give",
+   "description": "Give one answer.",
+   "inputSchema": {
+    "type": "object",
+    "properties": {
+     "what": {
+      "type": "string"
+     }
+    },
+    "required": [
+     "what"
+    ],
+    "additionalProperties": false
+   },
+   "method": "GIVE",
+   "scope": "unia.read",
+   "effect": "READ",
+   "idempotent": true
+  }
+ ]
+}

@@ -1,0 +1,162 @@
+{
+ "schema": "cornerman.plugin/1",
+ "id": "pager",
+ "version": "0.1",
+ "title": "Test plugin pager",
+ "summary": "dev43 test fixture <pager>",
+ "credits": {
+  "architect": "Tom Dyer",
+  "coder": "Claude (Opus 5.6)",
+  "lane": "sleeper-hold"
+ },
+ "package": {
+  "files": [
+   {
+    "path": "PagerSurface.cls",
+    "sha256": "ea9581a50ce48c04f0ad2bbe5b3218d59e6699e29228862fe23821189d088651"
+   },
+   {
+    "path": "pager.html",
+    "sha256": "779420e13dca9b2c7d84c65b752d77e3d9b71f473e1edae1515ffe3c2cfd88be"
+   },
+   {
+    "path": "pager.css",
+    "sha256": "8e244fffa132c10c5a43b20232f66ae0eb209cdc3d385d851f3088bab3ed3fa5"
+   },
+   {
+    "path": "pager.js",
+    "sha256": "13797b481db8b504eeec40dce428cfbf3bc124b93b00b05eea7c4e4f9bb702aa"
+   }
+  ],
+  "main": "PagerSurface.cls"
+ },
+ "surface": "PagerSurface",
+ "placement": "CORE_MI",
+ "requires": {
+  "core": ">=0.1-dev43"
+ },
+ "scopes": {
+  "pager.use": "USER",
+  "pager.read": "READONLY"
+ },
+ "tools": [
+  {
+   "name": "pager.look",
+   "title": "look",
+   "description": "Test tool look.",
+   "inputSchema": {
+    "type": "object",
+    "properties": {
+     "text": {
+      "type": "string",
+      "maxLength": 200
+     },
+     "count": {
+      "type": "integer",
+      "minimum": 1,
+      "maximum": 9
+     }
+    },
+    "required": [
+     "text"
+    ],
+    "additionalProperties": false
+   },
+   "method": "LOOK",
+   "scope": "pager.read",
+   "effect": "READ",
+   "idempotent": true,
+   "content": "UNTRUSTED"
+  },
+  {
+   "name": "pager.keep",
+   "title": "keep",
+   "description": "Test tool keep.",
+   "inputSchema": {
+    "type": "object",
+    "properties": {
+     "text": {
+      "type": "string"
+     }
+    },
+    "required": [
+     "text"
+    ],
+    "additionalProperties": false
+   },
+   "method": "KEEP",
+   "scope": "pager.use",
+   "effect": "WRITE",
+   "idempotent": false
+  },
+  {
+   "name": "pager.slow",
+   "title": "slow",
+   "description": "Test tool slow.",
+   "inputSchema": {
+    "type": "object",
+    "properties": {},
+    "required": [],
+    "additionalProperties": false
+   },
+   "method": "SLOW",
+   "scope": "pager.use",
+   "effect": "WRITE",
+   "idempotent": false
+  },
+  {
+   "name": "pager.refuse",
+   "title": "refuse",
+   "description": "Test tool refuse.",
+   "inputSchema": {
+    "type": "object",
+    "properties": {},
+    "required": [],
+    "additionalProperties": false
+   },
+   "method": "REFUSE",
+   "scope": "pager.use",
+   "effect": "WRITE",
+   "idempotent": false
+  },
+  {
+   "name": "pager.hidden",
+   "title": "hidden",
+   "description": "Test tool hidden.",
+   "inputSchema": {
+    "type": "object",
+    "properties": {},
+    "required": [],
+    "additionalProperties": false
+   },
+   "method": "HIDDEN",
+   "scope": "pager.use",
+   "effect": "WRITE",
+   "idempotent": false
+  }
+ ],
+ "data": {
+  "stores": [
+   {
+    "name": "notes",
+    "residency": "ZONED"
+   }
+  ]
+ },
+ "meters": [
+  "pager.work"
+ ],
+ "page": {
+  "html": "pager.html",
+  "files": [
+   "pager.css",
+   "pager.js"
+  ],
+  "tools": [
+   "pager.look",
+   "pager.keep",
+   "pager.slow",
+   "pager.refuse"
+  ]
+ }
+}

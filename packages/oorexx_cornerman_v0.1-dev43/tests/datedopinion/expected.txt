@@ -1,0 +1,26 @@
+# Cornerman v0.1-dev20: the second-opinion packet carries B14 (dated opinion).
+# Expectations sealed before any code was written.
+# Architecture: Tom Dyer (Sleeper Hold check B14, from Gemini's ask relayed 11 Dec 2026 22:14;
+# continue 22:16 and 12 Dec 09:51). Expectations: Claude (Opus 5.5), 2026-12-12.
+#
+# Fixture session: packages/oorexx_slam_sleeperhold_v0.3/tests/test2_haiku, replies 0..3
+# (the hold escalates at round 3), as in tests/opinion. Clock fixed; quote made at
+# 2026-12-05 18:00:00 UTC unless stated. Provider xai on recorded transport.
+#
+# OF07's SHA-256 was measured on Cornerman dev19 before this seal (base ShServiceBroker,
+# ask = unit_opinion's ask): two runs, same value.
+#
+# The packet (through ShCornermanBroker)
+OF01 the packet has the line "Time: packet prepared 2026-12-05 18:00 UTC; no message in this session was stamped with turn.stamp."
+OF02 with turn.stamp called in the session at 2026-12-05 15:00 UTC and the quote at 18:00, that line ends "the last stamped message was 3 hours before that."
+OF03 the reply specification has a seventh item beginning "7. DATES:", asking for each figure that changes over time either the date of its source or "model knowledge" with the model's training cutoff
+OF04 a session whose question adds "The pound is trading at about 43.97 THB." has the block "Figures that change over time, dated by Cornerman (B14):" then "As of (Cornerman, checked 2026-12-05):" with a [V1] FX line "from model knowledge (date unknown)"; with a fact slot holding 43.97 (DATUM 2026-12-04, VIA TOOL) the [V1] line names source 2026-12-04 and that slot
+# Send: the packet is rebuilt for the quote's own time
+OF05 confirmed, then sent 10 minutes after prepare, with a turn.stamp made in the session in between: not refused STALE; status SENT
+OF06 the send result carries asOf, volatileFigures and unsourcedFigures: a recorded reply holding "The Bank of England base rate is 3.75%." and no fact gives 1, 1 and an asOf beginning "As of (Cornerman, checked <the send date>):"; the plain fixture reply gives 0, 0 and ""
+# The base broker is unchanged
+OF07 the base ShServiceBroker builds dev19's packet byte for byte for the fixture session: SHA-256 c0d1fe8fcf84b0e9cb63847485f11bc8265bbcd06a77643683fe51ba4a9328c6, 3258 bytes
+# B14 corrections found by the pre-seal probe
+OF08 fresh.check finds no claim in each of: "Intermediate dependence yields a posterior between 32% and 81%." "That is approximately 30% of cases." "The taxonomy lists 12 classes." "Use a decision threshold of 0.5 for the test." "In April 40% of the panel agreed."; and the fixture packet, whose only percentage-bearing claim is WITHDRAWN, has no B14 block
+OF09 the fixture session's packet through ShCornermanBroker is under P06's 6,220 bytes
+OF10 all earlier expectations still pass (341); ShServiceBroker, ShCornermanBroker, ShCornerman and ShFresh answer module_version 0.1-dev20 (superseding ES08's and FR10's version clauses)
