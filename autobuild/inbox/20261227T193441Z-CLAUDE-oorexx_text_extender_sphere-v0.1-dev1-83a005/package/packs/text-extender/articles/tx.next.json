@@ -1,0 +1,25 @@
+{
+ "kind": "article",
+ "id": "tx.next",
+ "sphere": "text-extender",
+ "version": "0.1-dev1",
+ "title": "What is not here yet",
+ "section": "qualification",
+ "summary": "In this order: the index saved to disk; an index path in the planner, so that a scan is not needed (asked of the nosqlserver lane, REQ-00016105); ngram search of parts of words and other scripts; sections of XML and HTML; German with its compounds; decompression found by compress. The AS/400 platform can have CONTAINS when it takes nosqlserver v0.94.",
+ "authority": "built and tested (architecture Tom Dyer; code Claude (Opus 5.6), who wrote this; 2026-12-27)",
+ "invariants": [
+  "Sections, other languages and unknown thesauri are refused by name today"
+ ],
+ "procedure": [],
+ "provenance": [
+  {
+   "artifact": "packages/oorexx_text_extender_v0.1-dev1/README.md",
+   "sha256": "6c6ce023e0c9c369a48c2fdd886a173aab8861abbba85ad1227b29d55ff462b8",
+   "claim": "limits"
+  }
+ ],
+ "qualification_boundaries": {
+  "status": "Autobuild PASS, run 20261227T193309Z-81f1c1c07417-edc5adf7: 64 word checks; 48 search arguments and 15 statements through SQL, plain and with the Db2 personality",
+  "field": "ooRexx 5.3.0. Not compared with a real DB2 Text Extender: only its public manual was at hand"
+ }
+}

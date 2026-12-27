@@ -1,0 +1,43 @@
+{
+ "kind": "article",
+ "id": "tx.start",
+ "sphere": "text-extender",
+ "version": "0.1-dev1",
+ "title": "What it is and how to use it",
+ "section": "start",
+ "summary": "Text search beside a table, after IBM DB2 Text Extender, clean room. SQL gets CONTAINS, RANK, NO_OF_MATCHES, REFINE and HIGHLIGHT. A search word finds its other forms; there are phrases, AND, OR, NOT, same sentence, masks, synonyms, fuzzy, sounds like, thesauri, free text, and SAID, which searches by what is said. It also searches a folder of files without a database.",
+ "authority": "built and tested (architecture Tom Dyer; code Claude (Opus 5.6), who wrote this; 2026-12-27)",
+ "invariants": [
+  "The text a row holds now is what is searched, updated index or not",
+  "What cannot be done is refused with its reason, never answered wrongly"
+ ],
+ "procedure": [
+  "put src on REXX_PATH",
+  "tx = .TextExtender~new",
+  "tx~enableDatabase(.SQLFunctionRegistry)",
+  "tx~enableTextColumn(sql, 'sample', 'note')",
+  "SELECT id FROM sample WHERE CONTAINS(note, '\"mouse\"') = 1",
+  "without a database: rexx txsearch.rex FOLDER 'IS ABOUT \"a question\"'"
+ ],
+ "provenance": [
+  {
+   "artifact": "packages/oorexx_text_extender_v0.1-dev1/README.md",
+   "sha256": "6c6ce023e0c9c369a48c2fdd886a173aab8861abbba85ad1227b29d55ff462b8",
+   "claim": "use, every search argument, differences from IBM, limits"
+  },
+  {
+   "artifact": "packages/oorexx_text_extender_v0.1-dev1/src/TextExtender.cls",
+   "sha256": "2c571e2cc2097c07692ccd8b9ffc959a13f33875d53799ffc398f9179fb2ed6c",
+   "claim": "columns, SQL functions, thesauri"
+  },
+  {
+   "artifact": "packages/oorexx_text_extender_v0.1-dev1/txsearch.rex",
+   "sha256": "219e2a3cacb31f1897cd10c98c847c604ec3b51fa32fb6ef98c21ed59093188c",
+   "claim": "the command"
+  }
+ ],
+ "qualification_boundaries": {
+  "status": "Autobuild PASS, run 20261227T193309Z-81f1c1c07417-edc5adf7: 64 word checks; 48 search arguments and 15 statements through SQL, plain and with the Db2 personality",
+  "field": "ooRexx 5.3.0. Not compared with a real DB2 Text Extender: only its public manual was at hand"
+ }
+}
