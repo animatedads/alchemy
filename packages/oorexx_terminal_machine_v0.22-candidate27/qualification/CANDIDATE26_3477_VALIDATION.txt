@@ -1,0 +1,65 @@
+Architecture: Tom Dyer. Code: ChatGPT.
+2026-12-27. Native ooRexx 5.3.0 r13938. Published candidate25 baseline.
+Focused regression: 20/20 programs pass. Initial live-session test lacked its JSON catalog because the local checkout was partial; reran after retrieving the baseline fixture, PASS.
+=== test_5250_3477_profiles.rex
+PASS 3477 FC/FG profiles
+RC=0
+=== test_5250_datastream.rex
+PASS test_5250_datastream
+RC=0
+=== test_5250_immediate_alt.rex
+PASS test_5250_immediate_alt
+RC=0
+=== test_5250_operator_error_host.rex
+PASS test_5250_operator_error_host
+RC=0
+=== test_5250_pending_aid.rex
+PASS test_5250_pending_aid
+RC=0
+=== test_5250_query.rex
+PASS test_5250_query
+RC=0
+=== test_terminal5250.rex
+PASS test_terminal5250
+RC=0
+=== test_tn5250_wire.rex
+PASS test_tn5250_wire
+RC=0
+=== test_tn5250_vertical.rex
+PASS test_tn5250_vertical
+RC=0
+=== test_tn5250_display_driver.rex
+PASS test_tn5250_display_driver
+RC=0
+=== test_tn5250_save_restore.rex
+PASS test_tn5250_save_restore
+RC=0
+=== test_tn5250_input_wire.rex
+PASS test_tn5250_input_wire
+RC=0
+=== test_tn5250_live_session.rex (rerun with published JSON fixture)
+PASS test_tn5250_live_session
+RC=0
+=== test_tn5250_control.rex
+PASS test_tn5250_control
+RC=0
+=== test_field_navigation_operator_error.rex
+PASS test_field_navigation_operator_error
+RC=0
+=== test_terminal_graphics.rex
+PASS TERMINAL GRAPHICS
+RC=0
+=== test_5292_shared_reader.rex
+PASS 5292 SHARED READER
+RC=0
+=== test_3270_graphics_picture.rex
+PASS 3270 GRAPHICS PICTURE
+RC=0
+=== test_3270_datastream.rex
+PASS 3270 DATASTREAM
+RC=0
+=== test_3270_structured_fields.rex
+PASS 3270 STRUCTURED FIELDS
+RC=0
+
+3477 test covers both profiles through RFC1205 framing: normal-to-wide, address/cursor/MDT at bottom row, SAVE and RESTORE through normal mode, bad CUA and out-of-bounds rejection. Not a live AS/400 session or full estate qualification.
