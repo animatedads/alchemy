@@ -1,0 +1,2 @@
+ template<class K> class T{ struct N{K k; std::unique_ptr<N> l; N(K a):k(std::move(a)){}}; std::unique_ptr<N> root; void walk(const N* t,const std::function<void(const K&)>& f)const{ if(!t) return; f(t->k); walk(t->l.get(),f);} public: void ins(K k){ std::unique_ptr<N>* p=&root; while(*p) p=&(*p)->l; *p=std::make_unique<N>(std::move(k)); } void each(std::function<void(const K&)> f)const{walk(root.get(),f);} };
+int main(){ T<int> t; t.ins(1); t.ins(2); t.each([](int k){std::cout<<k;}); return 0; }

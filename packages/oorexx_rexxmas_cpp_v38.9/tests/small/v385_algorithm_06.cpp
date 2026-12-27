@@ -1,0 +1,1 @@
+int main(){ std::string s = "abc"; int n = 0; do { ++n; } while (std::next_permutation(s.begin(), s.end())); std::cout<<n<<s; std::prev_permutation(s.begin(), s.end()); std::cout<<s<<std::lexicographical_compare(s.begin(), s.end(), s.begin(), s.begin() + 2)<<std::equal(s.begin(), s.end(), s.rbegin())<<(std::mismatch(s.begin(), s.end(), s.rbegin()).first - s.begin()); return 0; }

@@ -1,0 +1,2 @@
+ union U{ int i; char c[4]; }; struct V{ int tag; union{ int i; double d; }; }; union A{ int x; float f; }; struct T{ int k; union{ int n; char ch; }; };
+int main(){ U u; u.i = 0x41424344; std::cout<<u.c[0]<<sizeof(u); V v; v.d = 1.0; v.tag = 1; std::cout<<v.d<<sizeof(V); A a{}; a.x = 1; a.f = 2.5f; std::cout<<a.f; std::variant<int, float> safe = 1.5f; std::cout<<safe.index(); T t{.k = 1, .n = 5}; std::cout<<t.n; return 0; }
