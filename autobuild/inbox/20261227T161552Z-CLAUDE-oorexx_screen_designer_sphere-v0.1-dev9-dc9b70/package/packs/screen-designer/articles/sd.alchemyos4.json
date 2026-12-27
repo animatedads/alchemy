@@ -1,0 +1,41 @@
+{
+ "kind": "article",
+ "id": "sd.alchemyos4",
+ "sphere": "screen-designer",
+ "version": "0.1-dev9",
+ "title": "GDDM in AlchemyOS4",
+ "section": "graphics",
+ "summary": "as400/alchemyos4-graphics.patch gives the jobs of oorexx_as400_platform v0.1-dev5 graphics. An RPG IV program that calls GDDM draws on the 5292 of the Terminal Machine, waits at ASREAD, gets the key, and the menu returns. It is an offer to lane as400-platform, whose package is not changed.",
+ "authority": "built and tested (architecture Tom Dyer; code Claude (Opus 5.6), who wrote this; 2026-12-27)",
+ "invariants": [
+  "Only a terminal of type IBM-5292-2 is sent pictures; at any other, CALL GDDM is refused by name",
+  "Each graphic block waits for the key of the one before",
+  "How a 5292 sends its graphic keys over TN5250 is not known: IBM gives only the scan codes 6F and 38 to 3C"
+ ],
+ "procedure": [
+  "cp -r oorexx_as400_platform_v0.1-dev5 COPY; cd COPY; patch -p1 < alchemyos4-graphics.patch",
+  "rexx as400.rex SYS attach examples/SHOP; then attach examples/CHART SHOP; then run \"CALL SHOP/STOCKRUN\"; at a screen CALL SHOP/STOCKCHT",
+  "rexx tests/t09_alchemyos4.rex ESTATE"
+ ],
+ "provenance": [
+  {
+   "artifact": "packages/oorexx_screen_designer_v0.1-dev9/as400/alchemyos4-graphics.patch",
+   "sha256": "54b4ae3bf507573a349cd4c751987a5870e3df98cdaaec13dd6194f40beb1417",
+   "claim": "the change"
+  },
+  {
+   "artifact": "packages/oorexx_screen_designer_v0.1-dev9/as400/README.md",
+   "sha256": "9755e7d3095da7b55f4368785dfe87ae0aad51f334bf5a34a956d6ad20e6cad2",
+   "claim": "what is known and not"
+  },
+  {
+   "artifact": "packages/oorexx_screen_designer_v0.1-dev9/tests/t09_alchemyos4.rex",
+   "sha256": "8e965ab58dd1fa1bc621cf5b9fbdd7be30715d0811dd8a6e663e3a64b6564802",
+   "claim": "applies it and runs the tests"
+  }
+ ],
+ "qualification_boundaries": {
+  "status": "t01 72 checks, t03 42 checks, t05 27 checks, t06 44 checks (lists, with a stand-in for the program), t07 40 checks and 300 random pictures against a second reader (5292 graphics), t08 89 checks (GDDM), t02 1000 random screens, t04 2164 lines IBM's compiler accepted",
+  "field": "ooRexx 5.3.0 from the GitHub mirror; not opened in the running studio or page; no CRTDSPF and no CRTBNDRPG has been run on this package's output"
+ }
+}
