@@ -1,0 +1,35 @@
+     A* The frame of every list to work with.  Rows and options: As400WorkList.
+     A* Layout from Tom Dyer, drawn by Gemini.  Code: Claude (Opus 5.6).
+     A                                      DSPSIZ(24 80 *DS3)
+     A          R ROWS                      SFL
+     A            OPT            2A  B  8  2DSPATR(UL)
+     A            LINE          74A  O  8  6
+     A          R WORK                      SFLCTL(ROWS)
+     A                                      SFLSIZ(9999)
+     A                                      SFLPAG(11)
+     A                                      SFLDSP
+     A                                      SFLDSPCTL
+     A                                      SFLEND(*MORE)
+     A                                      CA03(03 'Sign off')
+     A                                      CF04(04 'Prompt')
+     A                                      CF09(09 'Retrieve')
+     A                                      CA12(12 'Cancel')
+     A                                      CA16(16 'Main menu')
+     A                                      CF05(05 'Refresh')
+     A            TITLE         50A  O  1 16DSPATR(HI)
+     A            SYSNAME        8A  O  1 72
+     A            STAMP         17A  O  2 62
+     A                                  3  2'Type options, press Enter.'
+     A            LEG1          74A  O  4  4
+     A            LEG2          74A  O  5  4
+     A                                  7  2'Opt'
+     A                                      DSPATR(HI)
+     A            HEAD          74A  O  7  6DSPATR(HI)
+     A                                 20  2'Parameters or command'
+     A                                 21  2'===>'
+     A            CMDLINE       74A  B 21  7DSPATR(UL)
+     A                                      CHECK(LC)
+     A                                 22  2'F3=Sign off  F4=Prompt  F5=Refre-
+     A                                      sh  F9=Retrieve  F12=Cancel  F16=Ma-
+     A                                      in menu'
+     A            MSG           78A  O 24  2DSPATR(HI)
