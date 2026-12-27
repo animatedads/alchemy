@@ -1,0 +1,1 @@
+void f(int a[],int n){ a[n-1]=0; } void g(int* p){ *p++=8; *p=9; } int main(){ int a[4]={1,2,3,4}; f(a,4); g(a); g(&a[1]); for(int x:a) std::cout<<x; int m[2][3]={{1,2,3},{4,5,6}}; int s=0; for(auto& r:m) for(int x:r) s+=x; std::cout<<s<<m[1][2]<<*m[1]<<sizeof(m)/sizeof(m[0]); return 0; }
