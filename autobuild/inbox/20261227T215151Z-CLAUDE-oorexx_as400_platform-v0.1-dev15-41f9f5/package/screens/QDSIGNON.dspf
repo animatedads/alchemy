@@ -1,0 +1,31 @@
+     A* AlchemyOS4 sign on.  Layout: supplied by Tom Dyer, drawn by Gemini.
+     A* Added by Claude (Opus 5.6): MSG, the message line.
+     A*%%TS  SD  20261227  144000  QSECOFR     REL-V1R1M0  AlchemyOS4
+     A                                      DSPSIZ(24 80 *DS3)
+     A                                      CA03(03 'End')
+     A                                      HELP
+     A          R SIGNON
+     A                                  1 36'Sign On'
+     A                                      DSPATR(HI)
+     A                                  2 51'System  . . . . . :'
+     A            SYSNAME        8A  O  2 71
+     A                                  3 51'Subsystem . . . . :'
+     A            SBSNAME       10A  O  3 71
+     A                                  4 51'Display . . . . . :'
+     A            DEVNAME       10A  O  4 71
+     A                                  8 16'User  . . . . . . . . . . . . . .'
+     A            USER          10A  B  8 52DSPATR(UL)
+     A  31                                  DSPATR(RI PC)
+     A                                  9 16'Password  . . . . . . . . . . . .'
+     A            PASSWD        10A  I  9 52DSPATR(ND)
+     A  32                                  DSPATR(RI PC)
+     A                                 10 16'Program/procedure . . . . . . . .'
+     A            INLPGM        10A  B 10 52DSPATR(UL)
+     A                                 11 16'Menu  . . . . . . . . . . . . . .'
+     A            INLMNU        10A  B 11 52DSPATR(UL)
+     A                                 12 16'Current library . . . . . . . . .'
+     A            CURLIB        10A  B 12 52DSPATR(UL)
+     A                                 23 49'(C) AlchemyOS4 Environment'
+     A                                      DSPATR(HI)
+     A            MSG           78A  O 24  2
+     A                                      DSPATR(HI)
