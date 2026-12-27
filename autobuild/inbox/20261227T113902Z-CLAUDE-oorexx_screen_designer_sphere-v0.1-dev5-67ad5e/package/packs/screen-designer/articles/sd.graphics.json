@@ -1,0 +1,51 @@
+{
+ "kind": "article",
+ "id": "sd.graphics",
+ "sphere": "screen-designer",
+ "version": "0.1-dev5",
+ "title": "Pictures: the IBM 5292 Model 2",
+ "section": "graphics",
+ "summary": "Since 0.1-dev5 Graphics5292.cls has both ends of the graphics of the IBM 5292 Model 2: Pen5292 writes graphic orders, Display5292 reads them into 480 by 288 pels, Station5292 joins the picture to a text machine. Source: IBM 5250 Functions Reference SA21-9247-6, pages 1-33 to 1-36 and 2-73 to 2-108, read from the scan.",
+ "authority": "built and tested (architecture Tom Dyer; code Claude (Opus 5.6), who wrote this; 2026-12-27)",
+ "invariants": [
+  "A graphic block stands where the characters of a WRITE TO DISPLAY stand; it is not a structured field, and a block is characters or picture, never both",
+  "Only the first block begins with FF; while graphics mode is on, each write is a graphic block, until 95 or an error",
+  "A block is 11 to 256 bytes, filled up with 40; 90 ends a block, 91 says that the data goes on in the next, 92 ends the data of an order",
+  "A data byte is 01xxxxxx: six bits; x and y are two bytes each, high first: 100 is 41 64",
+  "Set orders B0 to B7: color, style, style offset, function, color table, marker, line weight, fill mode. Draw orders A0 polyline, A1 scan line, A3 background, A4 polymarker, A5 fill polygon, A6 shield",
+  "The text layer of the scanned manual misreads digits (B0 as 80, 3B as 38); trust the picture of the page",
+  "The host waits for the aid key of each block: 6F 3C is well done, 6F 39 went on after an error, 6F 3A stopped, 6F 38 reset",
+  "A character is 6 by 12 pels, so row r of the text is y 288-12r and up",
+  "IBM prints fill mode 10 twice; read here as 00 01 10 11 in the order printed"
+ ],
+ "procedure": [
+  "rexx examples/sales5292.rex OUT.svg",
+  "pen = .Pen5292~new; pen~on~color(1)~lines(0,10,100,50); do s over pen~streams; station~consume(s); end"
+ ],
+ "provenance": [
+  {
+   "artifact": "packages/oorexx_screen_designer_v0.1-dev5/plugins/screens/Graphics5292.cls",
+   "sha256": "4246ae13493b21e7e87713b172dd05254df321c258a93f0d642893f54f4062e3",
+   "claim": "pen, display, station"
+  },
+  {
+   "artifact": "packages/oorexx_screen_designer_v0.1-dev5/tests/t07_graphics.rex",
+   "sha256": "46c0289f3955e8bf0c1d8938ff039bd641213ab3daa04e8cce6b1268ff76ff5d",
+   "claim": "the manual's examples"
+  },
+  {
+   "artifact": "packages/oorexx_screen_designer_v0.1-dev5/tests/witness/g5292.py",
+   "sha256": "29f0ecc8879a029ad427bfd644c15e0bc0bfa8b3d014975efb86f5d9c6c3df58",
+   "claim": "the second reader"
+  },
+  {
+   "artifact": "packages/oorexx_screen_designer_v0.1-dev5/examples/sales5292.rex",
+   "sha256": "5f8523363edf118217a52ab868a9d3636e301c729dd553ce72428c906ecbdea1",
+   "claim": "a chart under a display file"
+  }
+ ],
+ "qualification_boundaries": {
+  "status": "t01 72 checks, t03 42 checks, t05 27 checks, t06 44 checks (lists, with a stand-in for the program), t07 39 checks and 40 random pictures against a second reader (5292 graphics), t02 1000 random screens, t04 2164 lines IBM's compiler accepted",
+  "field": "ooRexx 5.3.0 from the GitHub mirror; not opened in the running studio or page; no CRTDSPF and no CRTBNDRPG has been run on this package's output"
+ }
+}
