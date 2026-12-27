@@ -1,0 +1,56 @@
+{
+ "kind": "article",
+ "id": "as4.crypto",
+ "sphere": "as400-platform",
+ "version": "0.1-dev12",
+ "title": "Cryptographic Support/400",
+ "section": "architecture",
+ "summary": "Master key, cross-domain key table, CPHDTA, GENMAC and the PIN commands after IBM's manual SC41-3342-00. DES of 1994: an emulation, not protection.",
+ "authority": "built and tested offline (architecture Tom Dyer; code Claude (Opus 5.6), who wrote this; 2026-12-27)",
+ "invariants": [
+  "No cipher in this package: everything goes through the Foreign Runtime to libcrypto; without them ALC0064, never a substitute",
+  "Do not use 0.1-dev11: it had a DES in ooRexx",
+  "Use it for no real secret",
+  "The master key is in the clear in the file CRPMSTK of the system's folder; everything else is encrypted under it or a variant",
+  "The variants 88, 22, 44 follow from the manual's list of weak keys; three misprints in that list are corrected",
+  "A key has one use: *SND *RCV *PIN",
+  "In a CL program FORMAT(*HEX) is needed until the emulator can carry any byte; otherwise ALC0060",
+  "What is typed on the key screens stands in no history"
+ ],
+ "procedure": [
+  "ENDSBS for every subsystem, SETMSTK, note the verification code, ADDCRSDMNK",
+  "GENCPHK CPHK(&K) FORMAT(*HEX), then CPHDTA with KTYPE(*CIPHER)",
+  "A new master key: SETMSTK or CHGMSTK encrypts the key table again"
+ ],
+ "provenance": [
+  {
+   "artifact": "packages/oorexx_as400_platform_v0.1-dev12/src/As400Des.cls",
+   "sha256": "c5ea61f206b5ef44d58cd7d5e7e8c83f41a788ac46c880c9adc73247f8ddcf0d",
+   "claim": "the way to libcrypto"
+  },
+  {
+   "artifact": "packages/oorexx_as400_platform_v0.1-dev12/src/As400Crypto.cls",
+   "sha256": "b5d272074a67365931f7aa0b8b2b1a30e3ec72c430c111064d6628894ad8cfbf",
+   "claim": "keys, ciphers, PINs, commands"
+  },
+  {
+   "artifact": "packages/oorexx_as400_platform_v0.1-dev12/tests/openssl-des.txt",
+   "sha256": "1f8d6732578a83ec52ac4f2c0a04d819013b6c5b4cbbffde08d188f7626749fe",
+   "claim": "vectors made with OpenSSL 3.0.13"
+  },
+  {
+   "artifact": "packages/oorexx_as400_platform_v0.1-dev12/tests/test_crypto.rex",
+   "sha256": "853123d84ee415bb015befeb60d56e878d2565f5844f7edc1a6ee6d26ef3bd8b",
+   "claim": "155 checks"
+  },
+  {
+   "artifact": "packages/oorexx_as400_platform_v0.1-dev12/native/openssl_des.bridge.json",
+   "sha256": "de48b6af9494a59fb90c34dd859dfef696fb41b3857b9a5381f9df08d30aa0b2",
+   "claim": "the functions of libcrypto"
+  }
+ ],
+ "qualification_boundaries": {
+  "status": "197 platform, 67 DDS, 223 logical file, 83 save file, 104 session, 87 network, 24 graphics, 117 FTP, 71 MQ, 92 lock, 52 commander, 122 journal, 296 type and command, 73 LR off, 141 office and 155 cryptography checks pass; the estate's pitfall lint is clean",
+  "field": "ooRexx 5.3.0 built from the GitHub mirror head f6990ea; earlier versions also in Autobuild (r13762); not run on r13196, not compared with a real IBM i"
+ }
+}

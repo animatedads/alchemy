@@ -1,0 +1,32 @@
+{
+ "kind": "article",
+ "id": "as4.commands",
+ "sphere": "as400-platform",
+ "version": "0.1-dev12",
+ "title": "Commands as data",
+ "section": "extension",
+ "summary": "src/commands.txt has a line for each command: name, text, parameters with kind and default. What it does is the method DO_ and the name in As400Commands.",
+ "authority": "built and tested offline (architecture Tom Dyer; code Claude (Opus 5.6), who wrote this; 2026-12-27)",
+ "invariants": [
+  "A + behind the name is ALWLMTUSR(*YES)"
+ ],
+ "procedure": [
+  "Add the line, add the method, add a check"
+ ],
+ "provenance": [
+  {
+   "artifact": "packages/oorexx_as400_platform_v0.1-dev12/src/commands.txt",
+   "sha256": "ebd2f3f51ac259277ad6e50eba8a7f5aac802f90cf447f8f90c6ea600b2f7df0",
+   "claim": "the parameters"
+  },
+  {
+   "artifact": "packages/oorexx_as400_platform_v0.1-dev12/src/As400Commands.cls",
+   "sha256": "a3c6733b0f4c479be96a3f7976f25ede2d1c4147ba7c73c46ddf48c36b23d55c",
+   "claim": "reading and doing"
+  }
+ ],
+ "qualification_boundaries": {
+  "status": "197 platform, 67 DDS, 223 logical file, 83 save file, 104 session, 87 network, 24 graphics, 117 FTP, 71 MQ, 92 lock, 52 commander, 122 journal, 296 type and command, 73 LR off, 141 office and 155 cryptography checks pass; the estate's pitfall lint is clean",
+  "field": "ooRexx 5.3.0 built from the GitHub mirror head f6990ea; earlier versions also in Autobuild (r13762); not run on r13196, not compared with a real IBM i"
+ }
+}
