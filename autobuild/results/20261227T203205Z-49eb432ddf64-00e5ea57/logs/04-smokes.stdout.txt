@@ -1,0 +1,112 @@
+PASS v010_left_join_on_antijoin_smoke.rex
+PASS v011_union_subquery_smoke.rex
+PASS v012_recursive_in_subquery_smoke.rex
+PASS v013_aggregate_groupby_smoke.rex
+PASS v013_version_smoke.rex
+PASS v014_interop_transaction_smoke.rex
+PASS v015_scalar_predicate_smoke.rex
+PASS v015_transaction_recovery_smoke.rex
+PASS v016_inner_join_expression_smoke.rex
+PASS v017_case_order_smoke.rex
+PASS v018_correlated_subquery_smoke.rex
+PASS v019_select_expression_smoke.rex
+PASS v020_having_derived_aggregate_smoke.rex
+PASS v021_correlated_aggregate_coalesce_smoke.rex
+PASS v024_set_quantifier_smoke.rex
+PASS v026_full_outer_join_smoke.rex
+PASS v026_set_outer_join_smoke.rex
+PASS v0271_diagnostic_preservation_smoke.rex
+PASS v027_mutation_cast_smoke.rex
+PASS v028_window_smoke.rex
+PASS v029_recursive_cte_smoke.rex
+PASS v02_smoke.rex
+PASS v030_window_extended_smoke.rex
+PASS v031_gemini_hell_smoke.rex
+PASS v032_database_core_adapter_smoke.rex
+PASS v034_derived_window_smoke.rex
+PASS v035_partition_window_smoke.rex
+PASS v036_offset_window_smoke.rex
+PASS v037_aggregate_filter_smoke.rex
+PASS v038_named_window_null_order_smoke.rex
+PASS v039_insert_grammar_smoke.rex
+PASS v03_index_concurrency_smoke.rex
+PASS v040_sql_whitespace_smoke.rex
+PASS v041_limit_offset_smoke.rex
+PASS v042_fetch_with_ties_smoke.rex
+PASS v042_limit_composition_smoke.rex
+PASS v043_database_event_smoke.rex
+PASS v044_foreign_key_event_smoke.rex
+PASS v045_staged_mutation_graph_smoke.rex
+PASS v046_order_by_optimizer_smoke.rex
+PASS v047_values_table_source_smoke.rex
+PASS v048_append_insert_smoke.rex
+PASS v049_tombstone_storage_smoke.rex
+PASS v04_index_planner_smoke.rex
+PASS v050_pk_locator_cache_smoke.rex
+PASS v051_concurrency_hardening_smoke.rex
+PASS v052_object_table_select_smoke.rex
+PASS v053_object_join_aggregate_smoke.rex
+PASS v054_object_update_event_smoke.rex
+PASS v055_federated_file_object_join_smoke.rex
+PASS v056_object_insert_delete_smoke.rex
+PASS v057_object_snapshot_smoke.rex
+PASS v058_recursive_predicate_repair_smoke.rex
+PASS v059_join_on_scalar_subquery_smoke.rex
+PASS v05_join_map_planner_smoke.rex
+PASS v060_update_from_smoke.rex
+PASS v061_delete_using_smoke.rex
+PASS v062_journal_timestamp_smoke.rex
+PASS v062_union_corresponding_smoke.rex
+PASS v063_set_corresponding_by_smoke.rex
+PASS v064_multi_cte_smoke.rex
+PASS v065_natural_join_semantic_smoke.rex
+PASS v066_olap_grouping_smoke.rex
+PASS v067_geopackage_live_smoke.rex
+FAIL v067_geopackage_smoke.rex
+  4853 *-* self~nativeDatabase = .SQLiteNativeDatabase~new(path)
+       *-* Compiled method "NEW" with scope "Object".
+     5 *-* gpkg=.GeoPackageDatabaseEngine~new(file)
+Error 93 running /tmp/tmp.UBfRhTTOXQ/p/src/NoSQLServer.cls line 15986:  Incorrect call to method.
+Error 93.900:  Not a readable SQLite database file: fixtures/v067_inverness_sample.gpkg.
+FAIL v068_federated_facade_external_smoke.rex
+  4853 *-* self~nativeDatabase = .SQLiteNativeDatabase~new(path)
+       *-* Compiled method "NEW" with scope "Object".
+    16 *-* gpkg=.GeoPackageDatabaseEngine~new("fixtures/v067_inverness_sample.gpkg")
+Error 93 running /tmp/tmp.UBfRhTTOXQ/p/src/NoSQLServer.cls line 15986:  Incorrect call to method.
+Error 93.900:  Not a readable SQLite database file: fixtures/v067_inverness_sample.gpkg.
+PASS v068_federated_facade_legacy_smoke.rex
+FAIL v069_dbcore_v034_compat_smoke.rex
+  4853 *-* self~nativeDatabase = .SQLiteNativeDatabase~new(path)
+       *-* Compiled method "NEW" with scope "Object".
+    10 *-* gpkg = .GeoPackageDatabaseEngine~new(fixture)
+Error 93 running /tmp/tmp.UBfRhTTOXQ/p/src/NoSQLServer.cls line 15986:  Incorrect call to method.
+Error 93.900:  Not a readable SQLite database file: fixtures/v067_inverness_sample.gpkg.
+PASS v06_projection_alias_planner_smoke.rex
+PASS v070_external_metadata_boundary_smoke.rex
+PASS v071_external_mutation_dispatch_smoke.rex
+PASS v072_general_join_on_smoke.rex
+PASS v073_json_relation_smoke.rex
+FAIL v074_sqlite_native_smoke.rex
+ 15986 *-*     raise syntax 93.900 additional("Not a readable SQLite database file:" self~path)
+       *-* Compiled method "NEW" with scope "Object".
+     2 *-* db = .SQLiteNativeDatabase~new(fixture)
+Error 93 running /tmp/tmp.UBfRhTTOXQ/p/src/NoSQLServer.cls line 15986:  Incorrect call to method.
+Error 93.900:  Not a readable SQLite database file: fixtures/v074_sqlite_native_fixture.sqlite.
+FAIL v076_spatial_predicates_smoke.rex
+  4853 *-* self~nativeDatabase = .SQLiteNativeDatabase~new(path)
+       *-* Compiled method "NEW" with scope "Object".
+     4 *-* gpkg = .GeoPackageDatabaseEngine~new(fixture)
+Error 93 running /tmp/tmp.UBfRhTTOXQ/p/src/NoSQLServer.cls line 15986:  Incorrect call to method.
+Error 93.900:  Not a readable SQLite database file: fixtures/v067_inverness_sample.gpkg.
+PASS v07_cost_crossjoin_smoke.rex
+PASS v080_db2_personality_smoke.rex
+PASS v081_db2_catalog_schema_smoke.rex
+PASS v082_db2_named_constraints_index_smoke.rex
+PASS v083_db2_isolation_smoke.rex
+PASS v084_distinct_runtime_capability_smoke.rex
+PASS v085_integer_precision_smoke.rex
+PASS v086_bulk_result_materialisation_smoke.rex
+PASS v08_multijoin_distinct_smoke.rex
+PASS v09_left_join_selfjoin_smoke.rex
+PASS sql92_company_smoke.rex
+86 smokes, 5 failed

@@ -1,0 +1,14 @@
+PASS setup create: SUCCESS 
+PASS setup insert: SUCCESS 
+ALL PASS setup
+PASS halfway commit refused: NOTEXECUTED
+PASS halfway none applied, rows=1
+PASS normal commit after failure: COMMITTED
+PASS normal commit exact
+PASS rollback discarded
+ALL PASS halfway
+PASS kill all-or-none, rows=0 of 300
+VERIFY ROWS 0 OF 300
+ALL PASS verify
+CHILD COMMIT COMMITTED
+ALL PASS child
