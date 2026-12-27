@@ -1,0 +1,1 @@
+int main(){ std::istringstream i("5 x"); int a; i>>a; i.setstate(std::ios::failbit); std::cout<<i.fail()<<i.good()<<i.eof(); i.clear(); std::cout<<i.good()<<i.rdstate(); i.setstate(std::ios_base::failbit|std::ios_base::eofbit); std::cout<<i.eof()<<bool(i)<<i.rdstate(); return 0; }
