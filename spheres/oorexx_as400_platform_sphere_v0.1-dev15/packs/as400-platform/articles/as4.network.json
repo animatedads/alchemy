@@ -1,0 +1,53 @@
+{
+ "kind": "article",
+ "id": "as4.network",
+ "sphere": "as400-platform",
+ "version": "0.1-dev15",
+ "title": "Lines, interfaces, routes, hosts, and terminals over the network",
+ "section": "architecture",
+ "summary": "WRKNET. Lines, controllers and devices are objects in QSYS; interfaces, routes and hosts are records of three files in QUSRSYS. ACTIVE is found out by binding or listening, not written down. TN5250D serves any 5250 terminal over a socket.",
+ "authority": "built and tested offline (architecture Tom Dyer; code Claude (Opus 5.6), who wrote this; 2026-12-27)",
+ "invariants": [
+  "ACTIVE is never set because somebody asked for it: an interface is bound, a server listens",
+  "What is varied off takes what is over it along: interfaces, listeners, terminals, their jobs",
+  "An address of XTP is a service, not a machine (Tom Dyer)",
+  "A server needs an authenticator, and listens at the loopback only unless the host sets reach to *ANY",
+  "A terminal returns only fields that were changed: what the screen showed filled still counts",
+  "Whatever a terminal sends costs that terminal only"
+ ],
+ "procedure": [
+  "rexx as400.rex SYSTEM serve",
+  "tn5250 127.0.0.1:2323",
+  "CRTLINETH LIND(ETHLINE01)",
+  "ADDTCPIFC INTNETADR('10.0.0.14') LIND(ETHLINE01)",
+  "VRYCFG CFGOBJ(ETHLINE01) CFGTYPE(*LIN) STATUS(*ON)",
+  "A carrier: system~network~carrier(\"XTP\", object with open(service) and close(service), each \"\" or why not)",
+  "A server: an object with port, open(address), close(address), closeAll, drop(peer, why), peers, places, turn(seconds)"
+ ],
+ "provenance": [
+  {
+   "artifact": "packages/oorexx_as400_platform_v0.1-dev15/src/As400Network.cls",
+   "sha256": "cb39e598c954cde26634ffc3f73eedf5d17c1f28bd722346755a781dfbc7620c",
+   "claim": "the network"
+  },
+  {
+   "artifact": "packages/oorexx_as400_platform_v0.1-dev15/src/As400NetworkCommands.cls",
+   "sha256": "6f4dae6cc126357fe8935fef3fbf239651ee564a5951e9337649e3e58fa464bc",
+   "claim": "the commands and lists"
+  },
+  {
+   "artifact": "packages/oorexx_as400_platform_v0.1-dev15/src/As400Telnet.cls",
+   "sha256": "efa7dfc69046671ab982569209b7e93ef4bf16ca06c3ee528b00e98b66f3cb80",
+   "claim": "the 5250 server"
+  },
+  {
+   "artifact": "packages/oorexx_as400_platform_v0.1-dev15/tests/test_network.rex",
+   "sha256": "37ae455fc52ed1ccfde19fca8ed2eb3b746b911541603e4c40b0b863f2de1c20",
+   "claim": "87 checks"
+  }
+ ],
+ "qualification_boundaries": {
+  "status": "197 platform, 67 DDS, 223 logical file, 226 printer file, 53 3270, 83 save file, 104 session, 90 network, 5 limit, 24 graphics, 117 FTP, 71 MQ, 92 lock, 52 commander, 122 journal, 296 type and command, 73 LR off, 141 office and 155 cryptography checks pass; the estate's pitfall lint is clean",
+  "field": "ooRexx 5.3.0 built from the GitHub mirror head f6990ea; earlier versions also in Autobuild (r13762); not run on r13196, not compared with a real IBM i"
+ }
+}
