@@ -1,0 +1,42 @@
+{
+ "kind": "article",
+ "id": "sd.evidence",
+ "sphere": "screen-designer",
+ "version": "0.1-dev3",
+ "title": "Evidence and limits",
+ "section": "qualification",
+ "summary": "Checked: edited lengths against IBM's own examples; 702 edited numbers against the engine's %EDITC (codes 1-4, A-D, J-M, Z); 1000 random screens over the form and back, each the same on the Terminal Machine's 5250 and in a separate column reader in Python (same author); the column sheets against 95 RPG IV programs that IBM's compiler accepted on a real IBM i (OpenRPG, MIT, not in the package): 2164 lines, none with anything outside a field, all the same when taken apart and put together. RPG III has only 60 lines of the engine's examples behind it.",
+ "authority": "built and tested (architecture Tom Dyer; code Claude (Opus 5.6), who wrote this; 2026-12-27)",
+ "invariants": [
+  "No real AS/400 or IBM i has compiled anything this package wrote",
+  "Not opened in the running studio or on the page; tested through the plugin host of designer v0.84",
+  "The Terminal Machine v0.22-candidate23 takes letters in a numeric field; this plugin refuses them first (REQ-00015821)",
+  "Not modelled in DDS: help specifications, display size conditions, conditions over several lines, date, time, floating point and double-byte types; subfiles show one line of one"
+ ],
+ "procedure": [
+  "rexx tests/t04_columns.rex plugins/rpg OPENRPG/tests OPENRPG/ibmi-conformance-baseline.json",
+  "rexx tests/t02_random.rex 1000 7 TERMINAL_MACHINE/src FOLDER",
+  "python3 tests/witness/dds_columns.py FOLDER"
+ ],
+ "provenance": [
+  {
+   "artifact": "packages/oorexx_screen_designer_v0.1-dev3/tests/t04_columns.rex",
+   "sha256": "b317a03d3494703fb58f62d4188722a0bbcf39aacd971c8d0206059b2b28fd50",
+   "claim": "the columns"
+  },
+  {
+   "artifact": "packages/oorexx_screen_designer_v0.1-dev3/tests/t02_random.rex",
+   "sha256": "71aa44c942d6b56164a238d1c3ad95b61c6100429d13667e85864f9d714811ef",
+   "claim": "the screens"
+  },
+  {
+   "artifact": "packages/oorexx_screen_designer_v0.1-dev3/tests/witness/dds_columns.py",
+   "sha256": "d88e671815f7f0c1b21a75dedc21cd03a406d0a9bd70b3025b7ea2fa3cdecf6f",
+   "claim": "the second reader"
+  }
+ ],
+ "qualification_boundaries": {
+  "status": "t01 72 checks, t03 42 checks, t05 27 checks, t02 1000 random screens, t04 2164 lines IBM's compiler accepted",
+  "field": "ooRexx 5.3.0 from the GitHub mirror; not opened in the running studio or page; no CRTDSPF and no CRTBNDRPG has been run on this package's output"
+ }
+}
