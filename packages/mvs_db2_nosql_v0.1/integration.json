@@ -1,0 +1,9 @@
+{
+  "schema": "alchemy.autobuild.integration/0.3",
+  "package": { "name": "mvs_db2_nosql", "version": "0.1", "kind": "oorexx" },
+  "tests": [
+    { "name": "static", "argv": ["sh", "-c", "test -s host/Db2NoSqlGateway.cls && test -s mvs/DB370.asm && grep -q 'ALL PASS' evidence-dbtest.txt && echo PASS db2-nosql static checks"], "timeout_seconds": 120 }
+  ],
+  "publish": { "tree": { "source": ".", "path": "packages/mvs_db2_nosql_v0.1" } },
+  "environment": { "set": { "ALCHEMY_REPO_ROOT": "${REPO_ROOT}" }, "prepend_path": [] }
+}

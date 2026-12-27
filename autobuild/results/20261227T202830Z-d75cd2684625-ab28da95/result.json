@@ -1,0 +1,60 @@
+{
+  "artifact_path": "autobuild/artifacts/mvs_db2_nosql/0.1/d75cd2684625b4df292675593a2e27ec42d2e5c201a0b9bc65e913a04420afb7.zip",
+  "package": {
+    "kind": "oorexx",
+    "name": "mvs_db2_nosql",
+    "version": "0.1"
+  },
+  "published_tree": "packages/mvs_db2_nosql_v0.1",
+  "run": {
+    "elapsed_ms": 13.532,
+    "ended_at": "2026-12-27T20:28:30.373Z",
+    "started_at": "2026-12-27T20:28:30.359Z"
+  },
+  "run_id": "20261227T202830Z-d75cd2684625-ab28da95",
+  "runner": {
+    "started_at": "2026-12-23T14:18:20.556Z",
+    "started_ns": 1798035500556460990
+  },
+  "schema": "alchemy.autobuild.result/0.5",
+  "source": {
+    "arrival_ns": null,
+    "ctime_ns": null,
+    "filename": null,
+    "kind": "git-branch",
+    "mtime_ns": null,
+    "sha256": "d75cd2684625b4df292675593a2e27ec42d2e5c201a0b9bc65e913a04420afb7",
+    "size": 13939,
+    "source_branch": "autobuild-submit/20261227T202205Z-MUSE-mvs_db2_nosql-v0.1-f88918",
+    "source_commit": "e3e801af13b5d3503a5022ee3a0963c9e6d604b5",
+    "source_path": "autobuild/inbox/20261227T202205Z-MUSE-mvs_db2_nosql-v0.1-f88918/package",
+    "source_ref": "refs/remotes/origin/autobuild-submit/20261227T202205Z-MUSE-mvs_db2_nosql-v0.1-f88918",
+    "submission_id": "20261227T202205Z-MUSE-mvs_db2_nosql-v0.1-f88918",
+    "tree_sha256": "d75cd2684625b4df292675593a2e27ec42d2e5c201a0b9bc65e913a04420afb7"
+  },
+  "status": "PASS",
+  "tests": [
+    {
+      "argv": [
+        "sh",
+        "-c",
+        "test -s host/Db2NoSqlGateway.cls && test -s mvs/DB370.asm && grep -q 'ALL PASS' evidence-dbtest.txt && echo PASS db2-nosql static checks"
+      ],
+      "elapsed_ms": 7.807,
+      "ended_at": "2026-12-27T20:28:30.369Z",
+      "environment": {
+        "ALCHEMY_PACKAGE_ROOT": "/home/hc3/alchemy-autobuild/staging/run-j8rs5dg9",
+        "ALCHEMY_REPO_ROOT": "/home/hc3/alchemy-autobuild/repo",
+        "PATH": "/opt/oorexx-5.3.0-beta-17d0d8c/bin:/usr/local/sbin:/usr/local/bin:/usr/sbin:/usr/bin",
+        "REXX_PATH": null
+      },
+      "name": "static",
+      "returncode": 0,
+      "started_at": "2026-12-27T20:28:30.361Z",
+      "status": "PASS",
+      "stderr_path": "autobuild/results/20261227T202830Z-d75cd2684625-ab28da95/logs/01-static.stderr.txt",
+      "stdout_path": "autobuild/results/20261227T202830Z-d75cd2684625-ab28da95/logs/01-static.stdout.txt",
+      "timed_out": false
+    }
+  ]
+}
