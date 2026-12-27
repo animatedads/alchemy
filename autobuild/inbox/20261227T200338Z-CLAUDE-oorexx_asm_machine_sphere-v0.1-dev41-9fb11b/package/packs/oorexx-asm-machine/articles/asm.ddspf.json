@@ -1,0 +1,39 @@
+{
+ "kind": "article",
+ "id": "asm.ddspf",
+ "sphere": "oorexx-asm-machine",
+ "version": "0.1-dev41",
+ "title": "The DDS of a physical file, by IBM's book",
+ "section": "start",
+ "summary": "Since 0.1-dev41 the reader of a physical file goes by IBM i 7.2, Programming: DDS for physical and logical files, the positional entries (pages 4 to 30). Tom Dyer gave the book.",
+ "authority": "built and tested offline (architecture Tom Dyer; code Claude (Opus 5.6) up to 0.1-dev18, and Claude (Fable 5.2) from 0.1-dev19, who wrote this; 2026-12-26; Machine Interface in the four releases 0.1-dev10, 0.1-dev11, 0.1-dev12 and 0.1-dev13 by Claude (Fable 5.2))",
+ "invariants": [
+  "A line with nothing behind column 6 is a comment; column 6 has A or nothing; columns 8 to 16, 18 and 39 to 44 can hold comment text",
+  "A name begins in column 19 and a length ends in column 34, or the line is refused",
+  "Keywords stand behind what they belong to, also on lines of their own, several on a line, and go on in the next line with + or -",
+  "Type H is bytes: laid out and compared like A; the field knows it (DdsField~hex)",
+  "Read and without effect on the record: TEXT COLHDG ALIAS EDTCDE EDTWRD CHECK CHKMSGID CMP COMP RANGE VALUES REFSHIFT; SIGNED on a numeric key and UNSIGNED on characters",
+  "Refused by name as not modelled: R in column 29, REF, REFFLD; the types F L T Z 5 and DBCS; more than 31 digits (IBM: 63), binary over 9 digits (IBM: 18) or with decimal positions; DESCEND ABSVAL DIGIT ZONE; FIFO LIFO FCFO ALTSEQ; DFT ALWNULL VARLEN CCSID; a logical file",
+  "Not read against the book yet: the keyword pages 37 to 88. The parameters of a keyword that is read without effect are not checked",
+  "The marker of the file and the record state (article asm.records) did not change"
+ ],
+ "procedure": [
+  "rexx tests/test_dds_pf.rex"
+ ],
+ "provenance": [
+  {
+   "artifact": "packages/oorexx_asm_machine_v0.1-dev41/src/IbmDds.cls",
+   "sha256": "6251ca069e4d334451bda26ba8c6c7ed279ffa1783a88fea177e5989747c9c78",
+   "claim": "DdsFile: init, keywordList; DdsField: hex"
+  },
+  {
+   "artifact": "packages/oorexx_asm_machine_v0.1-dev41/tests/test_dds_pf.rex",
+   "sha256": "4f0a6713acba13191bfe8c1ee52a516493be962f1f4757c3e33823fcad2cbdbf",
+   "claim": "42 checks, some with the columns of IBM's figures"
+  }
+ ],
+ "qualification_boundaries": {
+  "status": "2293 suite checks pass; 0 unexplained differences from hardware, QEMU, SingleStepTests, uCsim or simavr; 63 of 63 compiled C runs agree",
+  "field": "ooRexx 5.3.0 from the GitHub mirror; dev1 to dev32 also in Autobuild; not run on r13196"
+ }
+}
