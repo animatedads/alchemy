@@ -17,19 +17,19 @@
 ::attribute hot                                            /* so often a branch must have come here */
 ::attribute most                                           /* instructions in a path */
 ::attribute table get                                      /* address -> array of paths: label, instructions, code ranges */
-::attribute lines get
+::attribute lines
 ::method init; expose table lines; self~hot=40; self~most=90; table=.directory~new; lines=.array~new
 ::method items; expose table; n=0; do x over table~allItems; n=n+x~items; end; return n
 /* ---- learning ---- */
-::method learn; expose cpu rec next; use arg cpu; rec=.nil; next=-1; cpu~trace=self
+::method learn; expose cpu rec next came; use arg cpu; rec=.nil; next=-1; came=.directory~new; cpu~trace=self
 ::method note
-  expose cpu rec next
+  expose cpu rec next came
   use arg ia,d,r,cpu
   if rec\==.nil then do
     s=rec[1]; if ia=s[1] then do; self~store(ia,1); end
     else if ia%2048\=s[1]%2048 | rec~items>=self~most then self~store(ia,0); else if \self~can(d) then self~store(ia,0); else do; rec~append(.array~of(ia,d)); next=ia+d[7]; return; end
   end
-  if ia\=next then do; x=d[16]; if x==.nil then x=0; x=x+1; d[16]=x; if x=self~hot then if self~can(d) then rec=.array~of(.array~of(ia,d)); end
+  if ia\=next then do; x=d[16]; if x==.nil then x=0; x=x+1; d[16]=x; if x>=self~hot then came[ia]=x; if x=self~hot then if self~can(d) then rec=.array~of(.array~of(ia,d)); end
   next=ia+d[7]
 ::method event
 ::method interrupt; expose rec next; use arg kind; if rec\==.nil then do; rec[1][2][16]=self~hot-1; rec=.nil; end; next=-1
@@ -37,6 +37,17 @@
     do c over "05 06 07 10 11 12 13 14 15 16 17 18 19 1A 1B 1E 1F 40 41 42 43 45 46 47 48 49 4A 4B 4C 50 54 55 56 57 58 59 5A 5B 5E 5F 86 87 88 89 8A 90 91 92 94 95 96 97 98 BE BF D2 D4 D5 D6 D7"~makearray(" "); set~put(x2c(c)); end; end
   return set~hasIndex(d[11]~subchar(1)) & d[1]\=="SPECX" & d[1]\=="OPEX"
 ::method can; use arg d; return self~class~can(d)
+/* keep only the paths that were worth most in the learning run: instructions times how often their start was come to. A large collection
+   slows the interpreter down, because all its text is walked over at each collection of garbage. */
+::method keep
+  expose table lines cpu
+  use arg n
+  a=.array~new; do s over table~allIndexes; x=table[s]; k=self~times(s); do y over x; a~append(right(k*y[2]%x~items,12,0) y[1]); end; end
+  a=a~sortWith(.DescendingComparator~new); ok=.set~new; do i=1 to min(n,a~items); ok~put(a[i]~word(2)); end
+  do s over table~allIndexes; b=.array~new; do y over table[s]; if ok~hasIndex(y[1]) then b~append(y); end; if b~items=0 then table~remove(s); else table[s]=b; end
+  b=.array~new; on=.false; do l over lines; if l~left(2)=="B_" then on=ok~hasIndex(l~makearray(":")[1]~changestr("_L","")); if on then b~append(l); end; lines=b
+::method times private; expose came; use arg s; k=came[s]; if k==.nil then return 1; return k
+
 /* ---- the collection as a file ---- */
 ::method save
   expose table lines
@@ -84,7 +95,7 @@
 
 /* ---- one path to ooRexx ---- */
 ::class S370Translation public
-::attribute lines get
+::attribute lines
 ::method init
   expose lines cc n label known count
   use arg label,p,to,loop
@@ -120,7 +131,7 @@
 ::method store private
   use arg l,after,v
   self~put("  mem~replaceAt("v",q+o,"l"); if dc[q%2048+1]\==.nil then do; self~changed(q+o-1,"l"); if dv[cbase%2048+1]\==d[14] then" self~out(after,1)"; end")
-/* conditions: texts for condition code 0 to 3, "" where it cannot be; 5 is what sets cc */
+/* conditions, never two true at once: texts for condition code 0 to 3, "" where it cannot be; 5 is what sets cc */
 ::method cond private
   expose cc
   use arg c0,c1,c2,c3
@@ -155,10 +166,10 @@
     when "40" then do; self~put("  v=d2c("R",2)"); self~set(ia,ea,2,nia); end
     when "42" then do; self~put("  v=d2c("R",1)"); self~set(ia,ea,1,nia); end
     when "92" then self~set(ia,ea,1,nia,"'"d2x(d[8],2)"'x")
-    when "12" then do; self~put("  "||x"=r["||b"]; "R"="||x); self~lose(a); self~cond(x"=0",x">2147483647",x">0",""); end
-    when "10" then do; self~put("  "||x"=r["||b"]; if "||x"=2147483648 then" self~out(ia)"; if "||x">2147483647 then "||x"=4294967296-"||x"; "R"="||x); self~lose(a); self~cond(x"=0","",x">0",""); end
+    when "12" then do; self~put("  "||x"=r["||b"]; "R"="||x); self~lose(a); self~cond(x"=0",x">2147483647","("||x">0 & "||x"<2147483648)",""); end
+    when "10" then do; self~put("  "||x"=r["||b"]; if "||x"=2147483648 then" self~out(ia)"; if "||x">2147483647 then "||x"=4294967296-"||x"; "R"="||x); self~lose(a); self~cond(x"=0","","("||x">0 & "||x"<2147483648)",""); end
     when "11" then do; self~put("  "||x"=r["||b"]; if "||x">0 then if "||x"<2147483648 then "||x"=4294967296-"||x"; "R"="||x); self~lose(a); self~cond(x"=0",x">0","",""); end
-    when "13" then do; self~put("  "||x"=r["||b"]; if "||x"=2147483648 then" self~out(ia)"; if "||x">0 then "||x"=4294967296-"||x"; "R"="||x); self~lose(a); self~cond(x"=0",x">2147483647",x">0",""); end
+    when "13" then do; self~put("  "||x"=r["||b"]; if "||x"=2147483648 then" self~out(ia)"; if "||x">0 then "||x"=4294967296-"||x"; "R"="||x); self~lose(a); self~cond(x"=0",x">2147483647","("||x">0 & "||x"<2147483648)",""); end
     when "1A","1B","5A","5B","4A","4B" then do                       /* signed; an overflow leaves before it */
       if op>>"3F" then do; self~get(ia,ea,4-2*(op<<"50")); if op<<"50" then self~put("  y=w~c2d(2)"); else self~put("  y=w~c2d(4)"); end; else self~put("  y=r["||b"]; if y>2147483647 then y=y-4294967296")
       g="+"; if op~right(1)="B" then g="-"
@@ -193,7 +204,7 @@
     when "D2" then do; l=d[8]; self~get(ia,eb,l,"v"); self~put("  eb=ea; ea="ea"; k=ea-eb; if k>0 then if k<"l "then" self~out(ia)); self~put("  o=ea//2048; q=st[ea%2048+1]; if q==.nil | o>"2048-l "then" self~out(ia)); self~store(l,nia,"v"); end
     when "D5" then do; l=d[8]; self~get(ia,ea,l,x); self~get(ia,eb,l,y); self~cond(x"=="y,x"<<"y,x">>"y,""); end
     when "D4","D6","D7" then do; l=d[8]; f="bitand"; if op="D6" then f="bitor"; if op="D7" then f="bitxor"
-      self~get(ia,eb,l,"z"); self~put("  eb=ea"); self~get(ia,ea,l); self~put("  k=ea-eb; if k>0 then if k<"l "then" self~out(ia)"; q=st[ea%2048+1]; if q==.nil then" self~out(ia)"; "||x"="f"(w,z)")
+      self~get(ia,eb,l,"z"); self~put("  eb=ea"); self~get(ia,ea,l); self~put("  k=ea-eb; if k>0 then if k<"l "then" self~out(ia)"; o=ea//2048; q=st[ea%2048+1]; if q==.nil then" self~out(ia)"; "||x"="f"(w,z)")
       s="'"copies("00",l)"'x"; self~cond(x"=="s,x"\=="s,"",""); self~store(l,nia,x); end
     /* branches */
     when "47","07" then do

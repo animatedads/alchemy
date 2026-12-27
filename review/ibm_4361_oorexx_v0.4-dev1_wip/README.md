@@ -82,7 +82,28 @@ No guest software is here; TK5 comes from prince-webdesign.nl/tk5.
     rexx tools/boot.rex tools/tk5.conf VOLUMES 390 135000000 /tmp/mvs.log                    load, log, a state every 10 million instructions
     rexx tools/live.rex tools/tk5.conf VOLUMES STATE SAVE    for people: TN3270 at port 3270; a snapshot every 5 minutes
     rexx tools/terminal.rex tools/tk5.conf VOLUMES STATE IBM-3278-2-E@00C0:3270 SCRIPT       work at a 3270 by a script
+    rexx tools/learn.rex tools/tk5.conf VOLUMES STATE 3000000 tools/tk5.paths                learn; then  processor paths=tk5.paths  in the configuration
     rexx tools/operator.rex tools/tk5.conf VOLUMES STATE LOG 5000000 d t / d a,l             commands at the console
+
+## Speed
+
+Tom Dyer's idea: run in profile mode, find where behaviour starts and ends, store it under a key, then switch between learning, step by step,
+and operating, by jumps. Three things came of it on 27 December 2026.
+
+| What | Effect on a settled MVS |
+|---|---|
+| RRB, SSK and their like forget the translations of one block, no longer all of them | 54,406 to 101,367 instructions a second, two runs side by side |
+| The heap of the interpreter is stretched once at the start (`S370Cpu~stretch`, `S370_ROOM`) | 134,794 to 335,571, one run alone. Collection of garbage had taken over 40 per cent of the time |
+| Stored operations (`S370Paths.cls`) | 1.2 to 1.3 times more, on work that was not in the learned stretch |
+
+- **Stored operations.** `tools/learn.rex` follows the guest, translates the paths it takes often to ooRexx and keeps the best 300 in a file.
+  `processor paths=FILE` in the configuration uses them. The key of a path is its address and the bytes of its code; changed code is stepped.
+- **Stored results.** `S370Jumps.cls` stores what a stretch of code did with given inputs and sets that state when the same inputs come again:
+  36 per cent of a settled MVS is jumped over, 43 instructions a jump, 1.33 times the speed. In memory only, no file yet, and not yet joined with the stored operations.
+- MVS while it starts gains from the first two only. Its paths do not come again often enough.
+- The witness is the machine itself without jumps: the whole states after a run must be equal byte for byte. `tests/test_operations.rex` does it with
+  random programs over all 58 translated operation codes, `tests/test_paths.rex` and `tests/test_jumps.rex` with MVS.
+- The replay of a whole IPL in a few jumps is not built. A state file gives the end state of an IPL today.
 
 ## Evidence, 27 December 2026
 
@@ -96,11 +117,13 @@ No guest software is here; TK5 comes from prince-webdesign.nl/tk5.
 - 3172: ten channel programs gave the same status, residual count and answer as the LCS of the witness; one place differs, the LAN address,
   because the witness gives its own. Two MVS systems in two processes each printed the greeting of the other.
 - Ping: MVS pinged the Linux kernel, 4 of 4 answered. Linux `ping` sent 17 to MVS, 12 of 56, 3 of 1472 and 2 of 1 byte, and all 17 were answered.
-  A packet with a wrong checksum was dropped. PINGTIMES
+  A packet with a wrong checksum was dropped. On a settled system 60 more: median 32 ms, 19 to 241 ms, none lost.
+  LANPING keeps itself in storage by a timer tick: MVS swaps out who waits long, then waits for the end of the open read, and STOP was not heard before the next packet.
 - Graphics: the Sample Operating System of TK5's `ctca_demo` draws its logo with programmed symbols in three planes; 0 of 39,168 dots
   differ from the bitmap it was made from.
 - A frozen machine goes on exactly as one that was never stopped.
-- About 80,000 to 240,000 instructions a second.
+- A settled MVS: 314,000 instructions a second by steps, 372,000 to 414,000 with stored operations, on work after the stretch that was learned.
+  dev7 did 70,300 and 74,100 on the same 2,000,000 instructions that dev8 with stored operations ran at 381,300 and 377,200: 5.3 times. At rest, by the clock on the wall, it takes 38 per cent of one processor core.
 
 ## Open
 

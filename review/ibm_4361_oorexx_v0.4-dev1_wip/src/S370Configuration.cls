@@ -10,6 +10,7 @@
      machine TK5
      processor version=FD serial=000611 model=3033
      absent BE
+     processor paths=tk5.paths      stored operations, made by tools/learn.rex; without them the machine does the same, slower
      folder dasd=../dasd
      disk 0390 volume=tk5res.390
      display 00C0-00C7 model=3279-S3G connect=tn3270:3270
@@ -96,7 +97,8 @@
 ::method build
   expose entries processor absent
   bad=self~check; if bad~items>0 then raise syntax 40.900 array("the configuration cannot be built:" bad~makestring("L","; "))
-  m=.S370Machine~new; m~configuration=self; m~cpu~identify(x2c(processor["version"]processor["serial"]processor["model"]"0000")); if absent\="" then m~cpu~absent(absent)
+  known=processor["paths"]; if known\==.nil then do; known=.S370Paths~load(self~path(known)); known~install; end        /* stored operations: before the processor is made */
+  m=.S370Machine~new; m~configuration=self; if known\==.nil then m~cpu~paths=known; m~cpu~identify(x2c(processor["version"]processor["serial"]processor["model"]"0000")); if absent\="" then m~cpu~absent(absent)
   do f over .array~of("operator","spool","cards","tapes"); if self~folders[f]\==.nil then call SysMkDir self~path(self~folders[f]); end
   open=.directory~new
   do n over entries~allIndexes~sort
@@ -120,3 +122,4 @@
 ::requires "S370Dasd.cls"
 ::requires "S370Connections.cls"
 ::requires "S370Lan.cls"
+::requires "S370Paths.cls"

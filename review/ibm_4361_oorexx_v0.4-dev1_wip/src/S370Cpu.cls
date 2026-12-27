@@ -8,6 +8,13 @@
 
 ::class S370Cpu public
 ::attribute channels unguarded
+/* The interpreter collects its garbage whenever its heap is full, and walks over everything alive to do it. With a small heap that took over
+   40 per cent of the machine's time. A heap that was large once stays large, so make it large once: ROOM small objects, dropped at once.
+   Measured 27 December 2026 on a settled MVS: 0: 134,794 instructions a second and 157 MB; 1000000: 273,844 and 266 MB; 4000000: 335,571 and 707 MB.
+   S370_ROOM in the environment chooses another number, 0 for none. */
+::attribute room class
+::method activate class; self~room=2000000; x=value("S370_ROOM",,"ENVIRONMENT"); if x~datatype("W") then self~room=x
+::method stretch class; expose done; if var("done") then return; done=1; n=self~room; if n<1 then return; a=.array~new(n); do i=1 to n; a[i]=i"."; end; drop a
 ::attribute limit
 ::attribute reason get
 ::attribute odd get                                       /* operation exceptions the guest has met: code and place */
@@ -35,6 +42,7 @@
 ::method init
   expose mem r c f dc ft st ctxs ctxkey keys prefix cr0 dat ecm smask pkey amwp cc pm ia ic stop limit table refused exd -
          waits todbase skew ctmr ctmrIc ckc itIc channels trace reason cpuid extpend odd pcode tea dv jumps jumped
+  self~class~stretch
   use arg isaPath, cpuid="FD00061130330000"
   mem=.mutablebuffer~new(copies("00"x,16777216)); keys=.array~new(8192); dc=.array~new(8193); dv=.array~new(8193); do i=1 to 8193; dv[i]=0; end; jumps=0; jumped=0; self~jumping=.true; self~paths=.nil
   do i=1 to 8192; keys[i]=0; end
