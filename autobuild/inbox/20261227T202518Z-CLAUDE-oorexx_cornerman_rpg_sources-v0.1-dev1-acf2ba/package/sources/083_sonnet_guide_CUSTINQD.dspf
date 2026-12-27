@@ -1,0 +1,14 @@
+     A                                      DSPSIZ(24 80 *DS3)
+     A                                      CA03(03 'Exit')
+     A          R INQ
+     A                                  1 30'Customer Inquiry'
+     A                                  4  2'Customer number . .'
+     A            CUSTIN         5  0B  4 23EDTCDE(Z)
+     A                                  6  2'Name  . . . . . . .'
+     A  40        NAME          20A  O  6 23
+     A                                  7  2'Balance . . . . . .'
+     A  40        BALANCE        9  2O  7 23EDTCDE(J)
+     A                                  8  2'Credit left . . . .'
+     A  40        CREDIT        10  2O  8 23EDTCDE(J)
+     A  41                             10  2'Customer not found'
+     A                                 23  2'F3=Exit'

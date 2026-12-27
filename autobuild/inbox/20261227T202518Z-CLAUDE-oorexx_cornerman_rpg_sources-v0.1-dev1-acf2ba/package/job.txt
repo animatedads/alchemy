@@ -1,0 +1,20 @@
+You work on an AS/400 (AlchemyOS4, an emulator of our own). Library SHOP is there, with three physical files and a few records:
+
+CUSTOMER (record CUSTR, key CUSTNO): CUSTNO 5S 0, NAME 20A, BALANCE 9P 2, LIMIT 7P 0
+ITEM (record ITEMR, key ITEMNO): ITEMNO 6A, DESCR 20A, ONHAND 5P 0, PRICE 7P 2
+ORDERS (record ORDERR, key ORDNO): ORDNO 6S 0, OCUST 5S 0, OITEM 6A, QTY 5P 0, STATUS 1A, AMOUNT 9P 2
+
+Write two programs in RPG IV.
+
+1. POSTORD, called without parameters and without a screen. It works on every order whose STATUS is blank, in the order of ORDNO, and leaves all others alone. For each one it looks at these points in this order, and the first that is true gives the STATUS:
+   C  there is no such customer
+   I  there is no such item
+   Q  the quantity is not above zero
+   S  there is not enough stock (ONHAND is less than QTY)
+   L  BALANCE plus the order's amount would be more than LIMIT
+   P  none of these: the order is posted
+   The amount is QTY times PRICE, less 5 percent when QTY is 100 or more, rounded half up to the penny.
+   Only for P: AMOUNT gets the amount, ONHAND goes down by QTY, BALANCE goes up by the amount. For any other status AMOUNT is 0, and nothing in ITEM or CUSTOMER changes.
+   Several orders in one run may be for one customer or one item, and each must see what the ones before it did. A second run must change nothing.
+
+2. CUSTINQ, with a display file CUSTINQD. The screen has the title 'Customer Inquiry' and one field that a person types into: the customer number. After ENTER the screen shows NAME, BALANCE and the credit that is left (LIMIT minus BALANCE, with a minus sign when it is negative), and the person can type another number. A number that is not there shows 'Customer not found', and no name or amounts of another customer. F3 ends the program.
