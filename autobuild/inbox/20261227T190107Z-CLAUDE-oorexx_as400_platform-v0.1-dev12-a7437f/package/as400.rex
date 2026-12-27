@@ -1,0 +1,63 @@
+/* as400.rex - the platform from a shell.  Architecture: Tom Dyer.  Code: Claude (Opus 5.6).
+ *   rexx as400.rex FOLDER                      commands from the keyboard, one a line (QSECOFR; --user NAME)
+ *   rexx as400.rex FOLDER run "COMMAND" ...    these commands
+ *   rexx as400.rex FOLDER attach PATH [LIB]    a source, or a folder of sources as a library: it goes to the CPU emulator
+ *   rexx as400.rex FOLDER source FILE LIB/SRCFILE    a file as a source member
+ *   rexx as400.rex FOLDER export LIB/SAVF FILE     a save file, to take to another system: attach FILE.as4sav there
+ *   rexx as400.rex FOLDER serve [PORT [PORT]]  5250 terminals at 127.0.0.1:2323, and FTP at 127.0.0.1:2121
+ *   rexx as400.rex check FILE ...              the DDS referee: everything that is wrong in .pf .lf .dspf, by line and position
+ *   rexx as400.rex FOLDER screen               a 5250 session: type NAME=value; NAME=value; KEY
+ * FOLDER keeps the system; it is made when it is new. */
+args = .array~new; do x over .syscargs; args~append(x); end      /* as the shell parted them */
+user = "QSECOFR"; do i = args~items - 1 to 1 by -1; if args[i] == "--user" then do; user = args[i + 1]; args~delete(i + 1); args~delete(i); end; end
+if args~items = 0 then do; do i = 1 to 11; say sourceline(i); end; exit 2; end
+signal on syntax name failed
+if args[1] == "check" then do
+  bad = 0
+  do i = 2 to args~items
+    kind = pos(args[i]~lower~substr(args[i]~lastPos(".") + 1)~left(1), "pld"); if kind = 0 | \SysIsFile(args[i]) then do; say args[i] "is no file .pf, .lf or .dspf"; bad = 1; iterate; end
+    s = .stream~new(args[i]); r = .As400DdsReferee~new("PLD"~substr(kind, 1), s~arrayIn); s~close
+    do x over r~problems; say args[i]":" x; end; if r~ok then say args[i]": no faults"; else bad = 1
+  end
+  exit bad
+end
+system = .As400System~new(args[1]); verb = "keys"; if args~items > 1 then verb = args[2]; bad = 0
+if verb == "screen" then do
+  p = .context~package~loadPackage("As400Session.cls"); s = p~findClass("As400Session")~new(system)
+  do while s~state \== "ENDED"
+    say s~text; say "NAME=value; KEY (ENTER F3 PAGEDOWN), or a command alone:"; if lines() = 0 then leave
+    parse pull t; if s~state == "COMMAND" & t~pos("=") = 0 & wordPos(t~upper, "F3 F12 ENTER PAGEUP PAGEDOWN") = 0 & t \== "" then t = "CMDLINE="t
+    why = s~send(t); if why \== "" then say "***" why; system~checkpoint
+  end
+  system~powerDown; exit 0
+end
+job = system~newJob("SHELL", user)
+if verb == "serve" then do
+  ports = .array~of(2323, 2121); do i = 1 to 2; if args~items > i + 1 then do; if \args[i + 2]~datatype("W") then do; say "The port is a number."; exit 2; end; ports[i] = args[i + 2] + 0; end; end
+  p = .context~package~loadPackage("As400Telnet.cls"); f = .context~package~loadPackage("As400Ftp.cls"); s = .context~package~loadPackage("As400Server.cls")
+  door = s~findClass("As400RunPassword")~new; net = system~network; wheel = s~findClass("As400Server")
+  net~server = p~findClass("As400TelnetServer")~new(system, door, ports[1]); net~server = f~findClass("As400FtpServer")~new(system, door, ports[2])
+  do n over net~servers; do l over net~startServer(n); say l; end; end
+  say "The password of this run, for every user:" door~text; say "Telnet and FTP can be read on the way: from another machine come through ssh or XTP.  Ctrl-C ends the servers."
+  signal on halt name stop
+  do forever; all = .array~new; do n over net~servers; all~append(net~server(n)); end; if wheel~turn(all, 1) > 0 then system~checkpoint; end
+end
+select case verb
+  when "keys" then do forever
+    call charOut , "> "; if lines() = 0 then leave
+    parse pull t; if wordPos(t~upper~strip, "EXIT SIGNOFF") > 0 then leave
+    o = job~do(t); if o~text \== "" then say o~text; system~checkpoint
+  end
+  when "run" then do i = 3 to args~items; o = job~do(args[i]); if o~text \== "" then say o~text; if \o~ok then bad = 1; end
+  when "attach" then do; lib = ""; if args~items > 3 then lib = args[4]; do l over system~attach(job, args[3], lib); say l; if l~pos("is NOT created") > 0 then bad = 1; end; end
+  when "export" then say system~export(job, .As400Qualified~new(args[3]), args[4])
+  when "source" then say system~attachSource(job, args[3], .As400Qualified~new(args[4]))
+  otherwise do; say "There is no" verb; bad = 2; end
+end
+system~powerDown; exit bad
+stop:
+  say "The servers end."; system~powerDown; exit 0
+failed:
+  if condition("O")~code == 4.1 then signal stop                              /* Ctrl-C inside of a method */
+  say as400Caught(condition("O"))~string; exit 1
+::requires "As400System.cls"
