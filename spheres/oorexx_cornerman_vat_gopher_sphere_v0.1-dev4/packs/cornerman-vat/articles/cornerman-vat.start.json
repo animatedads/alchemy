@@ -1,0 +1,29 @@
+{
+ "authority": "project-artifact",
+ "id": "cornerman-vat.start",
+ "kind": "article",
+ "section": "start",
+ "sphere": "cornerman-vat",
+ "version": "0.1-dev4",
+ "title": "What it is, and where things stand",
+ "summary": "oorexx_cornerman_vat is a Cornerman plugin: a seller without an establishment in the UK asks by API whether UK VAT applies to a sale, who accounts for it, the amount, and the VAT period. Also a digital product with a buyer in the UK or Australia, and rounding in the 27 EU states and the UK. Architecture: Tom Dyer. Code and article: Claude (Opus 5.6), 27 December 2026. Rule engine: oorexx_business_rules, by ChatGPT.",
+ "invariants": [
+  "Nobody with knowledge of VAT has checked the rules. Do not use it for real sales before that. Each answer says so in checkedBy.",
+  "Tested in the real core, oorexx_cornerman v0.1-dev42, with oorexx_cornerman_rules v0.1-dev21 and oorexx_business_rules v0.1-dev13. None was changed.",
+  "6 of 6 integration tests pass from the unpacked zip. Autobuild has not run it. Nothing is installed.",
+  "The lists SA01 to SA10 were approved by Tom Dyer on 27 December 2026 at 10:36. The lists UK01 to UK06 and AP01 to AP10, and SA11 to SA18, are drafts."
+ ],
+ "provenance": [
+  {
+   "artifact": "packages/oorexx_cornerman_vat_v0.1-dev4.zip",
+   "sha256": "755a646b51f67cadf4bf0b2cbde579152b764352b21bbabb7342175e7a188290"
+  }
+ ],
+ "related": [
+  "cornerman-vat.api",
+  "cornerman-vat.sale",
+  "cornerman-vat.card",
+  "cornerman-vat.rounding",
+  "cornerman-vat.limits"
+ ]
+}
