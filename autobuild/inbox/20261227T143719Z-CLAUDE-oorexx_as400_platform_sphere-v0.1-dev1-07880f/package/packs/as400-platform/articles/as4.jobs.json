@@ -1,0 +1,35 @@
+{
+ "kind": "article",
+ "id": "as4.jobs",
+ "sphere": "as400-platform",
+ "version": "0.1-dev1",
+ "title": "Jobs, batch, the operator",
+ "section": "architecture",
+ "summary": "SBMJOB copies library list, *LDA and date into a job on a queue; a subsystem takes it by priority. A batch program that fails asks on QSYS/QSYSOPR and keeps its place until SNDRPY C or D.",
+ "authority": "built and tested offline (architecture Tom Dyer; code Claude (Opus 5.6), who wrote this; 2026-12-27)",
+ "invariants": [
+  "One job at a time, so a run can be repeated",
+  "Overrides stay with the job that made them",
+  "Job logs and reports are spooled files in QGPL/QPRINT"
+ ],
+ "procedure": [
+  "SBMJOB CMD(CALL X) JOBPTY(1)",
+  "SNDRPY MSGNBR(1) RPY(D)"
+ ],
+ "provenance": [
+  {
+   "artifact": "packages/oorexx_as400_platform_v0.1-dev1/src/As400Job.cls",
+   "sha256": "545143789784dcb60f990557fa0cd36b44972a5d484f32b6352aef34c15ef248",
+   "claim": "the job"
+  },
+  {
+   "artifact": "packages/oorexx_as400_platform_v0.1-dev1/src/As400System.cls",
+   "sha256": "195a3ab121fa1fa5a30beabf2cf5c5c05cd6ebe0e057d17de53eab40b560b6fb",
+   "claim": "dispatch and reply"
+  }
+ ],
+ "qualification_boundaries": {
+  "status": "197 platform checks and 20 session checks pass; the estate's pitfall lint is clean",
+  "field": "ooRexx 5.3.0 built from the GitHub mirror head f6990ea; not run on r13196 or r13762, not compared with a real IBM i"
+ }
+}
