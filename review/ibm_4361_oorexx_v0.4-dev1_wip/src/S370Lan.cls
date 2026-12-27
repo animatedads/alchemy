@@ -10,7 +10,7 @@
    The layouts are published in lcs.h of the Linux kernel; no code of it is here. */
 ::options digits 20
 ::class S370Lan public subclass S370Device
-::constant module_version "0.4-dev6"
+::constant module_version "0.4-dev7"
 ::constant module_lastChanged "2026-12-27"
 ::attribute station get
 ::method init
@@ -133,7 +133,7 @@
 ::method poll
   expose listener peers buffers members
   self~open; ready=self~sockets; if ready~items=0 then return .false; if ready[1]~select(ready,.array~new,.array~new,0)<1 then return .false
-  do x over ready
+  do x over ready; x=x~string                              /* numbers, or since December 2026 the sockets themselves */
     if listener\==.nil then if x=listener~string then do; n=listener~accept; if n\==.nil then do; peers~append(n); buffers~append(""); end; iterate; end
     do i=peers~items to 1 by -1; if peers[i]~string\=x then iterate
       s=peers[i]; b=s~recv(65000); if b==.nil | b=="" then do; self~drop(s); leave; end

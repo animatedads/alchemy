@@ -9,7 +9,7 @@
      tapes:FOLDER      a tape drive: mount(name) takes an AWSTAPE file from there */
 ::options digits 20
 ::class S370Connection public
-::constant module_version "0.4-dev6"
+::constant module_version "0.4-dev7"
 ::constant module_lastChanged "2026-12-27"
 ::attribute devices get
 ::attribute rest get
@@ -99,8 +99,8 @@
   ready=.array~new; do s over self~sockets; ready~append(s); end
   if listener~select(ready,.array~new,.array~new,0)<1 then return .false
   do s over ready
-    if s=listener~string then do; n=listener~accept; if n\==.nil then clients~append(.S370TN3270Client~new(n,self)); iterate; end
-    do c over clients~copy; if c~socket~string\=s then iterate
+    if s~string=listener~string then do; n=listener~accept; if n\==.nil then clients~append(.S370TN3270Client~new(n,self)); iterate; end
+    do c over clients~copy; if c~socket~string\=s~string then iterate
       b=c~socket~recv(8192); if b==.nil | b=="" then do; c~gone; clients~removeItem(c); end; else c~feed(b)
     end
   end

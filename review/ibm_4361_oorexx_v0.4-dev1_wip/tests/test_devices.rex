@@ -39,6 +39,10 @@ m~connection("000E")~page; call check read(dir"/out.txt")~pos("ANNA")>0,"what wa
 p=d~panel; r=p~write("F3"x||"0005"x||"01FF02"x~left(3)); call check r~left(1)=="88"x & r~pos("8185"x)>0,"the 3279-S3G answers a query and names its symbol sets"
 f=x2c("0641"||"F0"||"41"||"02")||x2c("8001"||copies("80",15)||"FF"); r=p~write("F3"x||d2c(f~length+2,2)||f); g=p~graphics~symbolSet("F0"x)["41"][0]
 call check g[1]=="110000000" & g[16]=="111111111" & g[2]=="010000000","a symbol is unpacked to its dots"
+/* a terminal over TN3270, with the client of the Terminal Machine */
+port=random(20000,29999); c=.S370Configuration~new("NET"); c~add("display","00C0-00C1","model=3278-2 connect=tn3270:"port); m=c~build; t=.TN3270LiveSession~new(.TcpTerminalTransport~new("127.0.0.1",port),.TN3270Wire~new(,.TN3270TelnetProfile~new("IBM-3278-2-E@00C1"))); r=t~open
+do 40; m~poll; r=t~pumpOnce(0.02); end; call check t~wire~model~text(t~wire~stream~codepage)~pos("DISPLAY 00C1 IS CONNECTED")>0 & m~channels~device("00C1")~connected & \m~channels~device("00C0")~connected,"a terminal gets the display it asks for"
+t~transport~close; do 5; m~poll; call SysSleep 0.02; end; call check \m~channels~device("00C1")~connected,"a terminal that has gone is gone"; m~close
 call SysFileTree dir"/*","x.","FO"; do i=1 to x.0; call SysFileDelete x.i; end; call SysRmDir dir
 say word("PASS FAIL",1+(bad>0)); exit bad>0
 check: procedure expose bad; use arg ok,what; if ok then return; bad=bad+1; say "NOT SO:" what; return
@@ -46,3 +50,5 @@ put: procedure; use arg s,at,b; return s~overlay(b,at+1)
 write: procedure; use arg f,s; o=.stream~new(f); o~open("write replace"); o~charout(s); o~close; return
 read: procedure; use arg f; o=.stream~new(f); o~open("read"); s=o~charin(1,o~chars); o~close; return s
 ::requires "S370Configuration.cls"
+::requires "TN3270LiveSession.cls"
+::requires "TerminalTransport.cls"
