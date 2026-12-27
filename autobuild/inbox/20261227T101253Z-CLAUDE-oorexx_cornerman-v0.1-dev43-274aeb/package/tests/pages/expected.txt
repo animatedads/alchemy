@@ -1,0 +1,36 @@
+Expectations for Cornerman v0.1-dev43, sealed before the code.
+Architecture: Tom Dyer. Text: Claude (Opus 5.6), Cornerman chat, 27 December 2026.
+Asked for by the Teach chat (REQ-00015757) and the bench chat (REQ-00015427).
+
+A. AN EXPORT WORKS IN ITS OWN HOUSE
+EX01 A plugin's export that another plugin calls gets a context of its own plugin: the same person, tenant and request, its own id, its own declared stores.
+EX02 What the export writes goes to its own store. The caller's store and the caller's context are as they were.
+EX03 The caller still cannot reach a store of the provider, also after a call.
+EX04 A meter of the provider counts for the provider, and the caller's meters count for the caller, before, during and after the call.
+EX05 An export that calls a third plugin needs a declaration of its own. The caller's declaration does not serve it.
+EX06 An export of a plugin in its own MI is refused with PLUGIN_UNAVAILABLE and the words that name requires.tools. It is no error.
+EX07 An export that ends with an error leaves the counting as it was before the call.
+
+B. A PLUGIN'S PAGE
+PG01 A manifest may have page: html (one file), files (css and js), tools (names of the plugin's own tools). Every file is one of package.files, so its SHA-256 is in the manifest that Tom's book signs. Anything else is refused with its reason.
+PG02 The core gives out the bytes that it checked when the plugin was loaded, and not what stands on the disk later.
+PG03 /plugin/ID/ is the core's own page with the plugin's page in a frame. Without a sign-in it leads to the sign-in. A plugin that is not there, has no page, does not run, or is not open to this account is not shown.
+PG04 The plugin's page runs in a sandbox without the site's origin. It cannot read a cookie, another page of the site, or the page around it. It cannot send to any address, open a window, or lead the frame or the tab elsewhere. This is tried in a real browser.
+PG05 The page's one way out is a message to the core's page, in the form of MCP Apps (JSON-RPC 2.0: ui/initialize, ping, tools/call). Every other method gets error -32601.
+PG06 tools/call reaches only the tools that page.tools names, of this plugin. Any other is NOT_FOUND, and nothing runs.
+PG07 The call goes the way of an LLM's call: the same schema check, the same visibility, the same limits and allowance, the same meter, the same marks on the answer. The answer has the same structuredContent, or code and detail.
+PG08 The call is taken only from the site's own origin, as application/json, with the person's session. A missing origin, a foreign one and the origin null are refused, and nothing runs.
+PG09 A tool that a page names stays as it was for MCP. A tool that no page names is not on the web door.
+PG10 A plugin in its own MI may have a page. The files come from the core's signed copy, and the calls go to its MI.
+PG11 /plugin/ lists the pages that are open to this person.
+PG12 The log has the plugin, the tool, the outcome and the time, and nothing that the person typed.
+PG13 A read-only account's page reaches only the tools of a READONLY scope.
+PG14 The bench's own page (dev6), with only its function tool() changed to the message, opens a program, steps and shows its state in a real browser.
+
+C. A WORD BEFORE THE HOST STOPS
+HS01 The surface class of a plugin in its own MI may have a class method hostStopping. The host calls it once when it is told to stop, after the last call has ended, and then stops.
+HS02 A hostStopping that fails or takes longer than 5 seconds does not hold up the stop, and the log says which it was.
+HS03 A plugin without it stops as before.
+
+D. NOTHING ELSE CHANGES
+PV22 The 747 earlier expectations pass, with the version words of the changed classes.

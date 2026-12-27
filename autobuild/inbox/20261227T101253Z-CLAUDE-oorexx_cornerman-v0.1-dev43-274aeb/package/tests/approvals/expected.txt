@@ -1,0 +1,28 @@
+Cornerman v0.1-dev40: a person's yes or no to what waits in a plugin. Architecture: Tom Dyer (24 Dec 2026, 15:50 and 15:51: the browser has its own MI; hostile text is the risk that remains).
+Wanted by the browser chat (REQ-00015105 point 4, REQ-00015311 point 5). Expectations: Claude (Opus 5.6), Cornerman chat, 25 Dec 2026, written before the code.
+
+THE PLUGIN'S SIDE. The manifest has "approvals": {"scope": a scope for USER, "list": METHOD, "answer": METHOD}.
+list answers {"waiting": [{"id","what","address","fields":[{"name","value"}],"expires"}]}. It only reads.
+answer gets id and answer (yes or no) and answers {"state": SENT, DECLINED, GONE or FAILED, "detail"}.
+The plugin gives facts; the core draws the page.
+
+YN01 approvals is checked like the rest of a manifest. Refused: an unknown field, an undeclared scope, a scope for READONLY, something that is not a method name, one method for both, a method that a tool or a door has too, a method that is not there or not PROTECTED.
+YN02 The model cannot reach it. Neither method is in tools/list; a tools/call by any name for it is NOT_FOUND; the MCP door's own policy refuses it also to a valid token that asks the door directly; a program's key gets nothing.
+YN03 /approvals needs a signed-in person. A read-only account is refused. When no plugin has approvals the page says so.
+YN04 The page shows for each thing that waits: the plugin's title, what it is, the host that it goes to (taken from the address by the core), the whole address, every field with its name and value, and until when. A person sees only what waits for that person's account.
+YN05 Strangers' text cannot pass for Cornerman's: markup is shown as text, characters that hide or turn text around are shown by their number, and the page says that a web site or a program wrote it.
+YN06 A thing that cannot be shown whole or soundly cannot be approved: no or a bad id, an address that is not http or https or has a user name in it, more than 200 fields, a value over 4000 characters, no expiry or one more than 60 minutes ahead. The page says so and has no Yes for it; a Yes that is sent all the same is refused.
+YN07 Yes and No each reach the plugin once, with the id, and the page says what became of it.
+YN08 The same form sent again gives the same outcome and does not reach the plugin again. After a Yes, a No is refused, and the other way round.
+YN09 Only what was shown can be answered. Nothing reaches the plugin for: an id that was not shown, another person's id, a thing whose content has changed since, one that has expired, a page older than 15 minutes.
+YN10 Only a form of the site's own page counts. A GET answers nothing.
+YN11 A plugin that does not answer is named on the page, within 15 seconds, and the others are shown. Other people are served meanwhile. In a plugin's own MI the list is answered while a tool call of the same person runs.
+YN12 When the outcome of a Yes does not come in time, the page says that it may have gone out, and that the same button does not send it twice. The button then gives the outcome.
+YN13 When a tool of such a plugin answers with code NEEDS_APPROVAL, the core adds the address of /approvals. What the plugin puts under that name does not count.
+YN14 Each Yes and No is in the tenant's journal with the plugin and the digest of what was shown. No log line has an address, a field, a value or an id of it.
+YN15 Neither the page nor an answer is charged, and both go on when the allowance is used up.
+YN16 A plugin that the person's company has switched off is not on the page and takes no answer.
+YN17 A plugin in the core and the same plugin in its own MI give the same page and the same outcomes.
+YN18 README tells an author what the two methods get and give, and what a plugin has to do itself.
+
+PV19 The changed classes answer 0.1-dev40, and all 682 earlier expectations pass.

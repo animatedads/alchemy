@@ -1,0 +1,18 @@
+Cornerman v0.1-dev37: quiet connections hold no worker; connected programs; the person's own usage as a tool. Architecture: Tom Dyer. Findings: the Teach chat (REQ-00014711). Expectations: Claude (Opus 5.6), before the code.
+
+WR01 With 4 workers and these connections open and silent: 30 that sent nothing, 12 that finished TLS and sent nothing, 8 kept alive after an answer, 6 with half a request: ten ordinary requests in a row are each answered within 2 seconds.
+WR02 A kept-alive connection serves its next request, at once or after 3 quiet seconds, without a new handshake.
+WR03 A connection is closed without its first whole request after waitfirst seconds (default 15), a kept-alive one after waitidle seconds (default 60), and a body that stops coming after 15 seconds. Half a request gets 408 first. Nobody else notices.
+WR04 At the limit of connections a new one gets in: the connection that has been quiet for longest goes. A connection that is being answered never goes. When none is quiet the new one is closed, as before.
+WR05 A body of 3 MiB sent in pieces arrives whole. A client that asks with Expect: 100-continue gets one 100 and then its answer.
+WR06 Two requests sent in one piece on one connection get two answers, in order.
+WR07 Broken requests get the answers of dev36: 400, 413, 414, 431, 501, 505.
+WR08 The HTTPS server's package is used and not changed. If a server is found that does not have the parts that this needs, the listener refuses to start and says so.
+WR09 Stopping the listener closes quiet connections at once and lets a request that is being answered finish.
+WR10 An idle listener with 40 quiet connections uses less than a fifth of one processor.
+CP01 /connected shows the person the programs that may act for them through MCP: name, address, since when. It shows nobody else's, and no token.
+CP02 The person's own form ends a program's access: its access token and its refresh token stop working at once. A form from another site changes nothing. Over MCP oauth.revokeclient still answers NEEDS_WEB.
+RV01 POST /revoke (RFC 7009) with a refresh token or an access token ends that grant. It answers 200 for an unknown token too. A client_id that is not the grant's own changes nothing. The server metadata names the endpoint.
+UT01 The MCP tool usage.status gives the person's own month: allowance, used, left, limit for going over, when it starts again. It costs nothing, works when the allowance is used up and for a read-only account, and changes nothing. Without wlu.book it says that usage is not counted.
+SO01 With issuer= in the config, the site's own address follows it: forms, links and the MCP Origin check. Without it nothing changes.
+PV16 ShCornerman, CmHttpDoor, CmListener and CmWaitingRoom answer 0.1-dev37, and all 611 earlier expectations pass.
