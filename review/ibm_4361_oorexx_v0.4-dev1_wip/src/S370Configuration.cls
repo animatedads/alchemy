@@ -17,7 +17,7 @@
    New kinds of device and connection join by S370Configuration~device(kind,class) and ~scheme(name,class). */
 ::options digits 20
 ::class S370Configuration public
-::constant module_version "0.4-dev7"
+::constant module_version "0.4-dev8"
 ::constant module_lastChanged "2026-12-27"
 ::attribute name
 ::attribute processor get

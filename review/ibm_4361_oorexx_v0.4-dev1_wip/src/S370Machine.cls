@@ -6,7 +6,7 @@
 ::attribute channels get
 ::attribute connections
 ::attribute configuration
-::constant module_version "0.4-dev7"
+::constant module_version "0.4-dev8"
 ::constant module_lastChanged "2026-12-27"
 ::method init
   expose cpu channels
@@ -34,10 +34,10 @@
 ::method run
   expose cpu channels wall
   use arg count,until=.nil                                 /* until: an object with done(machine), asked at every stop to look around */
-  if \var("wall") then wall=time("F")-cpu~now%10; end=cpu~ic+count
+  if \var("wall") then wall=time("F")-cpu~now%10; end=cpu~ic+count; slice=50000; if cpu~paced then slice=10000            /* somebody is waiting: look outside more often */
   do while cpu~ic<end
     self~poll; if until\==.nil then if until~done(self) then return "DONE"
-    why=cpu~run(min(50000,end-cpu~ic)); if why="LIMIT" then iterate
+    why=cpu~run(min(slice,end-cpu~ic)); if why="LIMIT" then iterate
     if why\="NAP" & why\="IDLE" & why\="WAIT" then return why
     if self~poll then iterate
     if \cpu~paced then if why="NAP" then do; cpu~skip(cpu~napFor); iterate; end; else return why
