@@ -1,0 +1,30 @@
+{
+ "kind": "article",
+ "id": "as4.next",
+ "sphere": "as400-platform",
+ "version": "0.1-dev7",
+ "title": "Not done yet",
+ "section": "qualification",
+ "summary": "In this order: commitment control; LR off over calls; printer files with DDS; join and multiple-format logical files; user spaces; data queue waits.",
+ "authority": "built and tested offline (architecture Tom Dyer; code Claude (Opus 5.6), who wrote this; 2026-12-27)",
+ "invariants": [
+  "What is missing is refused by name",
+  "Wanted of nosqlserver: CHAR(n) columns, and arithmetic in UPDATE SET",
+  "Wanted of the Queue Fabric: a GET that chooses by correlation id or package id",
+  "Wanted of oorexx_asm_machine: a program that returns with LR off keeps its storage (Tom Dyer decides)"
+ ],
+ "procedure": [
+  "Requests go to lane as400-platform"
+ ],
+ "provenance": [
+  {
+   "artifact": "packages/oorexx_as400_platform_v0.1-dev7/README.md",
+   "sha256": "03a1ac450f5e603ef2a66263aaed40b0dc188fa3eccc0ab2cc680de0f83f622f",
+   "claim": "limits"
+  }
+ ],
+ "qualification_boundaries": {
+  "status": "197 platform, 67 DDS, 83 save file, 103 session, 87 network, 24 graphics, 105 FTP, 71 MQ, 92 lock and 52 commander checks pass; the estate's pitfall lint is clean",
+  "field": "ooRexx 5.3.0 built from the GitHub mirror head f6990ea; earlier versions also in Autobuild (r13762); not run on r13196, not compared with a real IBM i"
+ }
+}
