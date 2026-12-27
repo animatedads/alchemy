@@ -10,6 +10,7 @@
 ::attribute channels unguarded
 ::attribute limit
 ::attribute reason get
+::attribute odd get                                       /* operation exceptions the guest has met: code and place */
 ::attribute ic
 ::attribute trace unguarded
 ::constant module_version "0.4-dev1"
@@ -17,11 +18,11 @@
 
 ::method init
   expose mem r c f dc ft st ctxs ctxkey keys prefix cr0 dat ecm smask pkey amwp cc pm ia ic stop limit table refused exd -
-         waits todbase skew ctmr ctmrIc ckc itIc channels trace reason cpuid extpend tables pcode tea
+         waits todbase skew ctmr ctmrIc ckc itIc channels trace reason cpuid extpend odd pcode tea
   use arg isaPath, cpuid="FD00061130330000"
   mem=.mutablebuffer~new(copies("00"x,16777216)); keys=.array~new(8192); dc=.array~new(8193)
   do i=1 to 8192; keys[i]=0; end
-  cpuid=x2c(cpuid); channels=.nil; trace=.nil; reason=""; tables=.table~new
+  cpuid=x2c(cpuid); channels=.nil; trace=.nil; reason=""; odd=.directory~new
   todbase=0; self~loadTable(isaPath); self~reset
 
 ::method reset
@@ -255,7 +256,7 @@
 /* ---- the machine runs ---- returns why it stopped: LIMIT WAIT REFUSED */
 ::method run
   expose mem r c f dc ft st ctxs keys prefix dat ecm smask pkey amwp cc pm ia ic stop limit exd skew ctmr ctmrIc ckc itIc -
-         extpend tea pcode nullify cvb il channels trace reason cpuid
+         extpend tea pcode nullify cvb il channels trace reason cpuid odd
   use arg count
   limit=ic+count; stop=ic; cvb=-1; nullify=0; il=0
   signal on syntax name BROKEN
@@ -327,6 +328,8 @@ OP_05:
   if d[4]\=1 then ia=t; else ia=nia
   signal NEXT
 OP_45: r[d[3]]=(il%2)*1073741824+cc*268435456+pm*16777216+nia; ia=ea; signal NEXT
+OP_0D: t=r[d[4]]//16777216; r[d[3]]=nia; if d[4]\=1 then ia=t; else ia=nia; signal NEXT
+OP_4D: r[d[3]]=nia; ia=ea; signal NEXT
 OP_06:
   t=r[d[4]]//16777216; x=r[d[3]]-1; if x<0 then x=4294967295; r[d[3]]=x
   if x\=0 then if d[4]\=1 then do; ia=t; signal NEXT; end
@@ -493,6 +496,14 @@ OP_D4: OP_D6: OP_D7: OP_D1: OP_D3:
   else v=self~logic(d[2],v,w)
   if \self~s(ea,v) then signal PGM
   if d[2]\=="OP_D1" then if d[2]\=="OP_D3" then cc=(v\==copies("00"x,n)); signal DONE
+OP_E8:
+  n=d[8]; ea=(r[d[5]]+d[6])//16777216; eb=(r[d[9]]+d[10]-n+1+16777216)//16777216
+  v=self~f(eb,n); if v==.nil then signal PGM; v=v~reverse; signal STORE
+OP_E5:                                                     /* TPROT, the only one of this family here */
+  if d[8]\=2 then do; d[2]="E5"d2x(d[8]-1,2); signal OPEX; end
+  if amwp//2 then do; pcode=2; signal PGM; end
+  ea=(r[d[5]]+d[6])//16777216; k=(r[d[9]]+d[10])%16//16; x=self~real(ea); if x<0 then do; cc=3; signal DONE; end
+  z=keys[self~absolute(x)%2048+1]; if k=0 | z%16=k then cc=0; else cc=1+(z%8)//2; signal DONE
 OP_DC:
   n=d[8]; ea=(r[d[5]]+d[6])//16777216; eb=(r[d[9]]+d[10])//16777216
   v=self~f(ea,n); if v==.nil then signal PGM; w=self~f(eb,256); if w==.nil then signal PGM
@@ -634,7 +645,8 @@ OP_AF:
   mem~replaceAt("00"x||d2c(d[8],1),self~absolute(148)+1,2); mem~replaceAt("00"x||d2c(ea,3),self~absolute(156)+1,4); pcode=64; signal PGM
 
 /* the ends that are not DONE */
-OPEX: pcode=1; signal PGM
+OPEX:
+  k=d[11]~left(2)~c2x "at" d2x(ia,6); if odd[k]==.nil then odd[k]=1; else odd[k]=odd[k]+1; pcode=1; signal PGM
 REFUSE:
   ic=ic-1; reason=d[2] d[11]~c2x "at" d2x(ia,6); return "REFUSED"
 PGM:
@@ -670,7 +682,11 @@ EVENT:
     end
     if smask//2 then do                                    /* external */
       code=-1; y=c[1]
-      if (y%2048)//2 then if self~tod>ckc then code=4100
+      if extpend~items>0 then do                           /* signals from a processor, which is this one */
+        if extpend~hasItem(4609) then if (y%16384)//2 then do; code=4609; extpend~removeItem(4609); end
+        if code<0 then if extpend~hasItem(4610) then if (y%8192)//2 then do; code=4610; extpend~removeItem(4610); end
+      end
+      if code<0 then if (y%2048)//2 then if self~tod>ckc then code=4100
       if code<0 then if (y%1024)//2 then if self~cpuTimer<0 then code=4101
       if code<0 then if extpend~hasItem(128) then if (y%128)//2 then do; code=128; extpend~removeItem(128); end
       if code<0 then if extpend~hasItem(64) then if (y%64)//2 then do; code=64; extpend~removeItem(64); end
@@ -743,7 +759,8 @@ EVENT:
       if r[b]//65536\=0 then do; cc=3; return 1; end
       select case ea//256
         when 1 then do; cc=0; return 1; end                /* sense: nothing to report */
-        when 2 then do; self~external(64); cc=0; return 1; end
+        when 2 then do; self~external(4610); cc=0; return 1; end                /* external call */
+        when 3 then do; self~external(4609); cc=0; return 1; end                /* emergency signal */
         otherwise return 2
       end
     end
@@ -770,6 +787,7 @@ EVENT:
     when x2d("11") then return self~s(ea,d2c(prefix,4))
     when x2d("12") then return self~s(ea,"0000"x)
     when x2d("13") then do; x=self~absolute(ea)%2048+1; k=keys[x]; cc=(k%2)//4; keys[x]=k%8*8+(k%2//2)*2; self~flush; return 1; end
+    when x2d("22") then do; k=d[11]~subchar(4)~c2d%16+1; r[k]=(cc*16+pm)*16777216+r[k]//16777216; return 1; end
     when x2d("21") then do
       x=self~absolute((r[(d[11]~subchar(4)~c2d)%16+1]//16777216)%8*8+((r[d[11]~subchar(4)~c2d//16+1]//65536)%4096)*2)
       w=mem~substr(x+1,2)~c2d; if \((w%8)//2) then mem~replaceAt(d2c(w+8,2),x+1,2); self~flush; return 1

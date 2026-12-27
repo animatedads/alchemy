@@ -11,6 +11,7 @@
 08 | SSK | RR | - | Set storage key
 09 | ISK | RR | - | Insert storage key
 0A | SVC | RR | - | Supervisor call
+0D | BASR | RR | - | Branch and save
 0E | MVCL | RR | - | Move long
 0F | CLCL | RR | - | Compare logical long
 10 | LPR | RR | - | Load positive
@@ -74,6 +75,7 @@
 4A | AH | RX | H | Add halfword
 4B | SH | RX | H | Subtract halfword
 4C | MH | RX | H | Multiply halfword
+4D | BAS | RX | A | Branch and save
 4E | CVD | RX | A | Convert to decimal
 4F | CVB | RX | D | Convert to binary
 50 | ST | RX | A | Store
@@ -157,6 +159,8 @@ DC | TR | SS | - | Translate
 DD | TRT | SS | - | Translate and test
 DE | ED | SS | - | Edit
 DF | EDMK | SS | - | Edit and mark
+E5 | (E5) | SS | - | Instructions with a second opcode byte: TPROT
+E8 | MVCIN | SS | - | Move inverse
 F0 | SRP | SP | - | Shift and round decimal
 F1 | MVO | SP | - | Move with offset
 F2 | PACK | SP | - | Pack

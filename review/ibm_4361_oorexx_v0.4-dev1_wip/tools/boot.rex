@@ -19,8 +19,9 @@ do while done<limit
   end
   if why\="LIMIT" then leave
 end
-log~say("STOP" why m~cpu~reason "INSTRUCTIONS" m~cpu~ic "SECONDS" format(time("E"),,1) "PSW" m~cpu~pswString~c2x)
+.S370State~save(m,logf".stop"); log~say("STOP" why m~cpu~reason "INSTRUCTIONS" m~cpu~ic "SECONDS" format(time("E"),,1) "PSW" m~cpu~pswString~c2x)
 x=""; do i=0 to 15; x=x d2x(m~cpu~gpr(i),8); end; log~say("GPR"||x); x=""; do i=0 to 15; x=x d2x(m~cpu~cr(i),8); end; log~say("CR"||x)
+do k over m~cpu~odd~allIndexes~sort; log~say("OPERATION EXCEPTION" k "times" m~cpu~odd[k]); end
 if tr\==.nil then tr~close
 ::options digits 20
 ::class logfile
