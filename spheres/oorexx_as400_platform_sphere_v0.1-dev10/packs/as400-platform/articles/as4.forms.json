@@ -1,0 +1,36 @@
+{
+ "kind": "article",
+ "id": "as4.forms",
+ "sphere": "as400-platform",
+ "version": "0.1-dev10",
+ "title": "Screens to fill in",
+ "section": "architecture",
+ "summary": "A command can ask for a screen: As400Form with a frame and its fields. F4 or ? before a command is one for every command.",
+ "authority": "built and tested offline (architecture Tom Dyer; code Claude (Opus 5.6), who wrote this; 2026-12-27)",
+ "invariants": [
+  "job~fill(form) shows it; without a display, and in a program, it is ALC0050",
+  "A form stays after a refusal, with what was typed",
+  "1C stands for a semicolon and 1F for a leading blank on the way through a turn",
+  "What a 5250 cannot show becomes a dot before it is sent"
+ ],
+ "procedure": [
+  "CRTDTAARA and F4, or ?CRTDTAARA",
+  "A new form: a subclass of As400Form with key(job, key), a frame in screens/, and its name in As400Session FRAMES"
+ ],
+ "provenance": [
+  {
+   "artifact": "packages/oorexx_as400_platform_v0.1-dev10/src/As400Form.cls",
+   "sha256": "d364eb201abe0a81bf350c68062837ee8b4bc480cfa951299f9c801faa87fda8",
+   "claim": "the forms"
+  },
+  {
+   "artifact": "packages/oorexx_as400_platform_v0.1-dev10/src/As400Session.cls",
+   "sha256": "7f94aaceb384a4dda0ab4cb51c152afc0f5e5b4ff526514889c0e4cc06cd1ced",
+   "claim": "showNow, command, as400Typed, as400Showable"
+  }
+ ],
+ "qualification_boundaries": {
+  "status": "197 platform, 67 DDS, 83 save file, 104 session, 87 network, 24 graphics, 117 FTP, 71 MQ, 92 lock, 52 commander, 122 journal, 296 type and command, 73 LR off and 141 office checks pass; the estate's pitfall lint is clean",
+  "field": "ooRexx 5.3.0 built from the GitHub mirror head f6990ea; earlier versions also in Autobuild (r13762); not run on r13196, not compared with a real IBM i"
+ }
+}
