@@ -1,0 +1,9 @@
+expose nativeOps
+use strict arg raw
+if raw~length<4 then return 0
+op=raw~left(2)~translate
+/* Recreate Safety24 behavior for the new Safety25 opcode boundary. */
+if op="4B" then return 0
+if op="B2" then return raw~length>=8 & raw~substr(3,2)~translate="05"
+if nativeOps~pos(op||"|")>0 then return 1
+return self~hasMethod("OP"||op)

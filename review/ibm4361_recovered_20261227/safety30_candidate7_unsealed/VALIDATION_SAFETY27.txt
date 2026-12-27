@@ -1,0 +1,25 @@
+Safety27 validation
+===================
+BASE Safety26 SHA-256 e0d07f01124f158e3fbea73b5ff603d357de71c175c01b358d0673f7cb5f49b3
+MVTRES.350 SHA-256 095b44517a85bfdd65764d22af8378e30c1437cd8539ed582e1eb45fea7c5b49
+PASS IBM System/370 X'BD' classified as CLM / Compare Logical Characters Under Mask, RS format
+PASS mask selects register bytes left-to-right and storage bytes are contiguous in selected-byte order
+PASS comparison stops on first inequality and sets CC0/1/2 for equal/low/high
+PASS zero mask sets CC0 and performs the architecturally required one-byte storage access check
+PASS exact Safety26 frontier reproduced at 007154 / ICOUNT 641844 / bytes BD2130514770
+PASS exact operand R2=00000002, M3=1, EA=0140C1, storage=03 -> expected CC1
+PASS unsupported CLM is atomic before promotion
+PASS ordinary-RAM -> journalled-RAM exact state handoff at CLM frontier
+PASS live OPBD survives journal rewind while deliberate GPR/RAM dirt is discarded
+PASS live retry advances IA/IC, preserves operands/storage and sets CC1
+PASS permanent OPBD matches live candidate from same state
+PASS permanent CLM focused equal/low/high/mask/zero-mask/24-bit-wrap regressions
+PASS independent permanent whole-MVT replay reproduces exact CLM result
+PASS one further guest instruction executes after CLM
+PASS next untouched causal boundary is X'8C'/SRDL at 0071D0 / ICOUNT 641846 / bytes 8C40000C5D40
+PASS Safety27 deliberately leaves SRDL for Safety28
+PASS Gopher v0.21 ooRexx rules: 0 breaches / 0 blockers / 0 advisories on touched/new Safety27 source
+PASS 177 .cls/.rex sources compile under ooRexx 5.3.0 r13196
+PASS 95/95 runtime tests through run_tests.sh
+PASS supplied MVTRES.350 media fingerprint reverified
+PASS real MVT IPL loads PSW=0000000000000080 and CCHHR=0/0/4

@@ -1,0 +1,28 @@
+Safety30 candidate5-reset — S/370 initial CPU reset correction
+
+Status: UNSEALED candidate. Base: Safety30 candidate4 structured evidence checkpoint.
+
+Candidate5-reset changes one guest-visible architectural boundary only:
+- LOAD/IPL `resetForIPL` now initializes CR0=000000E0, CR2=FFFFFFFF, CR14=C2000000 and CR15=00000200; all other CRs remain zero.
+
+Explicitly unchanged:
+- no asynchronous I/O-interruption delivery;
+- no CPU-timer external-interruption delivery;
+- no operator autopilot or injected console response;
+- no fabricated absent-device success;
+- no change to candidate4 structured evidence / Logging v0.7 seam.
+
+Qualification under supplied ooRexx 5.3.0 r13196:
+- 204 Rexx sources compile;
+- 10 top-level shell runners pass bash -n;
+- 112/112 runtime test programs PASS across split qualification;
+- exact Jay real-media and mechanical MVT IPL tests PASS.
+
+Exact Jay A/B result:
+- candidate4 and candidate5 are trajectory-identical through IC=249332 despite the CR state difference;
+- at IC=249332 both are IA=FFE262 / PSW=00000000A0FFE262 with matching timer/channel state;
+- therefore the reset correction is retained as architecture correctness, not claimed as the MVT boot fix.
+
+Source mapping also establishes that FF7062 is Jay's 100000-count NIP interval-timer test and the following FF70A0 loop is the normal storage-key sweep; both are normal boot initialization, not livelocks.
+
+See HANDOVER_SAFETY30_CANDIDATE5_RESET.md, QUALIFICATION_SAFETY30_CANDIDATE5_RESET.md and NIP_BOOT_FINDINGS_SAFETY30_CANDIDATE5.md.

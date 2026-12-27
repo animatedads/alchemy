@@ -1,0 +1,37 @@
+SAFETY28 CHECKPOINT — CHAPTER 7 OPCODE ROUNDUP
+
+Base: sealed Safety27
+Base archive SHA-256: 5388337779d3f560e972ad9f17661a594f115389cf0235c8b6883ad4c4fbb02d
+MVTRES.350 SHA-256: 095b44517a85bfdd65764d22af8378e30c1437cd8539ed582e1eb45fea7c5b49
+Runtime: ooRexx 5.3.0 r13196 Internal Test Version
+
+CHAPTER 7 COVERAGE
+- 90 distinct operation-code entries in IBM GA22-7000-6 Chapter 7 summary
+- 90/90 now have permanent executable handlers (B205 counted as extended opcode)
+- missing-opcode work has moved to semantic exception/feature/interruptibility subpaths
+
+ADDED/COMPLETED IN SAFETY28
+0E MVCL, 0F CLCL, 4C MH, 4F CVB, 5C M, 5D D, 86 BXH,
+8C SRDL, 8E SRDA, 8F SLDA, 93 TS, 97 XI, BA CS, BB CDS,
+BE STCM, D1 MVN advertised, D3 MVZ, DC TR, DD TRT, E8 MVCIN, F1 MVO.
+
+REPAIRED EXISTING EDGE SEMANTICS
+87 BXLE alias/original-compare behavior; BF ICM mask/fetch/CC behavior;
+D2 MVC, D6 OC, D7 XC left-to-right destructive overlap.
+
+QUALIFICATION
+- 183 .cls/.rex sources compile after the completion batch.
+- 101/101 runtime tests pass using split qualification under the supplied debug runtime.
+- real MVTRES.350 media fingerprint reverified.
+- mechanical real-MVT IPL test still reaches PSW 0000000000000080 at CCHHR 0/0/4.
+- long whole-MVT post-roundup replay did not finish within bounded host wall time;
+  the recorded HALT at ICOUNT 259336 is a host timeout, not a guest failure.
+
+LAST SEALED WHOLE-MVT FRONTIER
+Safety27: X'8C' SRDL @ IA 0071D0 / ICOUNT 641846 / bytes 8C40000C5D40.
+The immediately following X'5D' Divide at 0071D4 is now implemented by Safety28,
+but no new whole-MVT post-D frontier is claimed until a complete replay proves it.
+
+STORAGE FABRIC
+No runtime dependency added. docs/STORAGE_FABRIC_COMPATIBILITY_v0.1.md records the
+future adapter seam below IBM370CCKDMedia / a neutral random-access image source.

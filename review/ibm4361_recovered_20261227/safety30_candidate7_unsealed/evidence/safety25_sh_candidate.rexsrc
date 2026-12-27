@@ -1,0 +1,15 @@
+expose cpu storage
+numeric digits 30
+use strict arg i,ia,t=0
+f=self~rxFields(i)
+ea=self~eaRX(f[2],f[3],f[4])
+a=self~s32(cpu~gprFast(f[1]))
+b=self~s16(x2d(storage~fetchHex(ea,2)))
+exact=a-b
+overflow=(exact>2147483647 | exact< -2147483648)
+if overflow & cpu~psw~programMask>=8 then raise syntax 40.900 array("SH fixed-point-overflow interruption path not yet implemented")
+r=self~u32(exact)
+cpu~setGprFast(f[1],r)
+if overflow then cpu~psw~setConditionCode(3)
+else self~ccSigned(self~s32(r))
+return ia+4

@@ -1,0 +1,34 @@
+Safety30 candidate6 — deterministic real-machine checkpoint seam
+
+Status: UNSEALED EXPERIMENTAL CANDIDATE.
+Safety29 remains the sealed implementation head:
+664d4141ef9ceb5a3ee834997ffd6884dae088849d3c4ed3ebee3d81ca598aba
+
+Base: Safety30 candidate5-reset handover.
+
+Candidate6 adds a separate IBM4361_CHECKPOINT/1 codec.  It does not change the
+existing IBM4361State/2 freeze contract.  The checkpoint explicitly preserves:
+- CPU, clock, sparse storage and storage keys;
+- active channel program state, including CKD fileMask and indexMark;
+- exact attached 3330 position/state, bound to mediaId + mediaDigest;
+- 3215 input/output, alarm, REQUEST attention and request count;
+- 3270 input/output, connection, attention and read-pending state;
+- 1403 output and carriage state.
+
+3330 restore is fail-closed and requires an explicit media resolver.  Missing,
+non-CCKD, wrong-ID or wrong-digest media is rejected; no substitute media is
+invented.
+
+New exact-Jay probes:
+- tests/probe_mvt_safety30_checkpoint_capture.rex
+- tests/probe_mvt_safety30_checkpoint_resume.rex
+
+The probes contain the exact seven candidate5 Jay media identities/digests and
+perform no operator injection, no asynchronous I/O interrupt synthesis and no
+CPU-timer external-interrupt synthesis.
+
+The exact Jay turnkey media is not present in this working session, so the
+capture/resume probes are compile-qualified but not claimed as real-media run
+qualified here.  mvs-tk5.zip is deliberately NOT substituted for Jay MVT.
+
+No Safety30 seal is claimed.

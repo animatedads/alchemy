@@ -1,0 +1,9 @@
+/* Safety26 live STCK candidate. Exact current guest state is post-reset NOT_SET. */
+expose cpu storage clock
+numeric digits 30
+use strict arg i,ia,t=0
+if i~substr(3,2)<>"05" then raise syntax 40.900 array("unsupported B2 extended opcode",i~substr(3,2))
+ea=self~eaS(i)
+storage~storeHex(ea,clock~todHex)
+cpu~psw~setConditionCode(1)
+return ia+4

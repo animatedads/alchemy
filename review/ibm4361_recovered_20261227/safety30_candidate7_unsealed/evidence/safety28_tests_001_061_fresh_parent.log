@@ -1,0 +1,127 @@
+== test_3215_console.rex ==
+PASS test_3215_console
+== test_3330_mt_read_count_file_mask.rex ==
+PASS test_3330_mt_read_count_file_mask
+== test_3330_search_key_semantics.rex ==
+PASS test_3330_search_key_semantics
+== test_ccw0.rex ==
+PASS test_ccw0
+== test_ccw0_ignored_byte.rex ==
+PASS test_ccw0_ignored_byte
+== test_clock_instruction_range.rex ==
+PASS test_clock_instruction_range
+== test_clock_one_instruction_equivalence.rex ==
+PASS test_clock_one_instruction_equivalence
+== test_cpu_al.rex ==
+PASS test_cpu_al
+== test_cpu_al_live_trial.rex ==
+PASS test_cpu_al_live_trial
+== test_cpu_al_promotion_equivalence.rex ==
+PASS test_cpu_al_promotion_equivalence
+== test_cpu_alr.rex ==
+PASS test_cpu_alr
+== test_cpu_alr_live_trial.rex ==
+PASS test_cpu_alr_live_trial
+== test_cpu_alr_promotion_equivalence.rex ==
+PASS test_cpu_alr_promotion_equivalence
+== test_cpu_bal_aliasing.rex ==
+PASS test_cpu_bal_aliasing
+== test_cpu_clm.rex ==
+PASS test_cpu_clm
+== test_cpu_clm_live_trial.rex ==
+PASS test_cpu_clm_live_trial
+== test_cpu_clm_promotion_equivalence.rex ==
+PASS test_cpu_clm_promotion_equivalence
+== test_cpu_cvd.rex ==
+PASS test_cpu_cvd
+== test_cpu_cvd_live_trial.rex ==
+PASS test_cpu_cvd_live_trial
+== test_cpu_ex_sequencing.rex ==
+PASS test_cpu_ex_sequencing
+== test_cpu_fast_gpr_equivalence.rex ==
+PASS test_cpu_fast_gpr_equivalence
+== test_cpu_lcr.rex ==
+PASS test_cpu_lcr
+== test_cpu_lcr_live_trial.rex ==
+PASS test_cpu_lcr_live_trial
+== test_cpu_lpsw_exact.rex ==
+PASS test_cpu_lpsw_exact
+== test_cpu_mc.rex ==
+PASS test_cpu_mc
+== test_cpu_mvn.rex ==
+PASS test_cpu_mvn
+== test_cpu_mvn_live_trial.rex ==
+PASS test_cpu_mvn_live_trial
+== test_cpu_mvn_promotion_equivalence.rex ==
+PASS test_cpu_mvn_promotion_equivalence
+== test_cpu_nc.rex ==
+PASS test_cpu_nc
+== test_cpu_nc_live_trial.rex ==
+PASS test_cpu_nc_live_trial
+== test_cpu_nc_promotion_equivalence.rex ==
+PASS test_cpu_nc_promotion_equivalence
+== test_cpu_nr.rex ==
+PASS test_cpu_nr
+== test_cpu_nr_live_trial.rex ==
+PASS test_cpu_nr_live_trial
+== test_cpu_o.rex ==
+PASS test_cpu_o
+== test_cpu_o_live_trial.rex ==
+PASS test_cpu_o_live_trial
+== test_cpu_o_promotion_equivalence.rex ==
+PASS test_cpu_o_promotion_equivalence
+== test_cpu_opcode_roundup_arithmetic.rex ==
+PASS test_cpu_opcode_roundup_arithmetic
+== test_cpu_opcode_roundup_byte_string.rex ==
+PASS test_cpu_opcode_roundup_byte_string
+== test_cpu_opcode_roundup_inverse_offset.rex ==
+PASS test_cpu_opcode_roundup_inverse_offset
+== test_cpu_opcode_roundup_long_atomic.rex ==
+PASS test_cpu_opcode_roundup_long_atomic
+== test_cpu_opcode_roundup_shift_branch.rex ==
+PASS test_cpu_opcode_roundup_shift_branch
+== test_cpu_opcode_roundup_specification.rex ==
+PASS test_cpu_opcode_roundup_specification
+== test_cpu_pack.rex ==
+PASS test_cpu_pack
+== test_cpu_sh.rex ==
+PASS test_cpu_sh
+== test_cpu_sh_live_trial.rex ==
+PASS test_cpu_sh_live_trial
+== test_cpu_sh_promotion_equivalence.rex ==
+PASS test_cpu_sh_promotion_equivalence
+== test_cpu_sla.rex ==
+PASS test_cpu_sla
+== test_cpu_sra.rex ==
+PASS test_cpu_sra
+== test_cpu_stck.rex ==
+PASS test_cpu_stck
+== test_cpu_stck_promotion_equivalence.rex ==
+PASS test_cpu_stck_promotion_equivalence
+== test_cpu_tch.rex ==
+PASS test_cpu_tch
+== test_cpu_unpk.rex ==
+PASS test_cpu_unpk
+== test_cpu_unpk_live_trial.rex ==
+PASS test_cpu_unpk_live_trial
+== test_executor_live_method_removal.rex ==
+PASS test_executor_live_method_removal
+== test_executor_live_method_replacement.rex ==
+PASS test_executor_live_method_replacement
+== test_executor_live_method_seam.rex ==
+PASS test_executor_live_method_seam
+== test_freeze_fail_closed.rex ==
+PASS test_freeze_fail_closed
+== test_freeze_replay.rex ==
+PASS test_freeze_replay
+== test_ipl_channel_replay.rex ==
+   526 *-* expose char8 int64
+       *-* Compiled method "NEW" with scope "Object".
+   553 *-* return .int64~new(b~left(64-bits)~right(64,'0')~b2x~x2d)
+   263 *-*   s0 = W.im15~rotr(1)~xor(W.im15~rotr(8))~xor(W.im15~shr(7))
+   193 *-*       self~_nativeUpdate(chunk)
+       *-* Compiled method "NEW" with scope "Object".
+   107 *-* digest=.SHA512~new(payload)~digest
+    38 *-* call eq state~freeze(r)~encoded,state~freeze(m)~encoded,"post-replay machine convergence"
+Error 4 running /mnt/data/s370_deps/extracted/oorexx_crypto_v0.8.3/src/crypto.cls line 526:  Program interrupted.
+Error 4.1:  Program interrupted with HALT condition.

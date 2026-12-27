@@ -1,0 +1,12 @@
+SAFETY25 CHECKPOINT
+===================
+BASE Safety24 SHA-256 c9d9fb68aad6dda41c4347f1e9ab0b3ae14a30030ac491183e0fb16801ffe4c2
+PROMOTION System/370 X'4B' SH / Subtract Halfword
+REAL MVT frontier FFB5A8 / ICOUNT 641735 / bytes 4B80D24B1684
+OPERANDS R8=0000000A, R13=00FFCDF9, EA=FFD044, halfword=0009, CC2, PM0
+RESULT R8=00000001, CC2, IA=FFB5AC, ICOUNT=641736, storage unchanged
+LIVE PROOF unsupported -> journal handoff -> insert -> rewind -> exact retry -> remove
+PERMANENT REPLAY PASS exact SH result
+NEXT CAUSAL FAILURE B205/STCK @ 007120 / ICOUNT 641830 / bytes B205B0004730 / host syntax RC93
+STCK NOT REPAIRED IN SAFETY25
+QUALIFICATION 167 compiled sources / 90 runtime tests

@@ -1,0 +1,39 @@
+Safety29 qualification evidence index
+=====================================
+
+Authority base:
+  Safety28 SHA-256 693f16b7459df79c5c447c4eaee68a2137f21206891d2e2cac5073f4eecdc0c0
+
+Runtime:
+  Open Object Rexx 5.3.0 r13196 - Internal Test Version
+
+Compilation:
+  safety29_compile.log
+  COMPILE PASS 189 sources
+
+Current-tree runtime tests (106 total):
+  safety29_tests_001_035.log  — BATCH PASS 35 tests (001-035)
+  safety29_tests_036_063.log  — BATCH PASS 28 tests (036-063)
+  safety29_tests_064_085.log  — BATCH PASS 22 tests (064-085)
+  safety29_tests_086_106.log  — BATCH PASS 21 tests (086-106)
+
+Exact historical media exercised by tests 102-103:
+  corpus: Jay Maynard February 2003 turnkey OS/360 MVT
+  source: TURNKEYMVTJAY1(1).zip :: os360mvt/dasd/mvtres.350
+  size: 7107490 bytes
+  MVTRES.350 SHA-256 095b44517a85bfdd65764d22af8378e30c1437cd8539ed582e1eb45fea7c5b49
+  archive MD5 4546e62e4f77663d29d2c5fd641fb8d1
+  safety29_exact_mvt_corpus_identity.log — CORPUS_IDENTITY PASS
+  test_real_media.rex — PASS
+  test_real_mvt_ipl.rex — PASS; PSW=0000000000000080 CCHHR=0/0/4
+
+Long-run harness:
+  safety29_long_runner_shell_syntax.log — BASH_N PASS run_mvt_long.sh
+  mvt_safety29_long_run_smoke.log — original exact-media 300-tick harness smoke.
+  mvt_safety29_long_run_seal_smoke.log — post-Codex-handoff exact-media 300-tick
+    seal smoke; emits the explicit CORPUS record, reaches ICOUNT=229632 at
+    controlled LIMIT, and retains the 128-entry final ring.
+    These are harness qualification only and are NOT promoted MVT frontiers.
+
+Last sealed independent full-MVT frontier remains:
+  Safety27 IA=0071D0 ICOUNT=641846 X'8C'/SRDL.

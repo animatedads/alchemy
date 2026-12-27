@@ -1,0 +1,26 @@
+/* Safety27 live CLM candidate: System/370 X'BD', RS format. */
+expose cpu storage
+numeric digits 30
+use strict arg i,ia,t=0
+f=self~rsFields(i)
+r=f[1]; mask=f[2]; ea=self~eaBD(f[3],f[4])
+reg=d2x(cpu~gprFast(r),8)
+if mask=0 then do
+  /* IBM specifies one-byte access checking even when no register byte participates. */
+  ignore=storage~fetchHex(ea,1)
+  cpu~psw~setConditionCode(0)
+  return ia+4
+end
+pos=0
+do byte=0 to 3
+  bit=8%(2**byte)
+  if c2d(bitand(d2c(mask),d2c(bit)))<>0 then do
+    a=x2d(reg~substr(byte*2+1,2))
+    b=x2d(storage~fetchHex((ea+pos)//16777216,1))
+    if a<b then do; cpu~psw~setConditionCode(1); return ia+4; end
+    if a>b then do; cpu~psw~setConditionCode(2); return ia+4; end
+    pos=pos+1
+  end
+end
+cpu~psw~setConditionCode(0)
+return ia+4

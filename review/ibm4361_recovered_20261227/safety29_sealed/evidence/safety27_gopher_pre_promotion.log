@@ -1,0 +1,180 @@
+=== safety27 candidate ===
+{
+  "schema": "llm-gopher/0.21",
+  "tool_status": {
+    "rc": 0,
+    "class": "OK"
+  },
+  "operation_status": {
+    "rc": 1,
+    "class": "CORRECT"
+  },
+  "result": {
+    "language": "oorexx",
+    "path": "/mnt/data/s370_safety27_work/ibm_4361_oorexx_v0.3-recovery2-journal2-safety27/evidence/safety27_clm_candidate.rexsrc",
+    "rules_checked": 3,
+    "breaches": [],
+    "breach_count": 0,
+    "blockers": 0,
+    "advisories": 0,
+    "cycle": "cycle://language-rules/c6132fa98fce51cc",
+    "resume": "cycle://language-rules/c6132fa98fce51cc"
+  },
+  "service_proxy": {
+    "kind": "service-proxy",
+    "service": "source.language.rules",
+    "capability": "source.language.rules.evaluate",
+    "operations": [
+      "exec"
+    ],
+    "rank": 10
+  },
+  "route": {
+    "requested_capability": "source.language.rules.evaluate",
+    "service": "source.language.rules",
+    "implementation": "builtin.language.rules.evaluate",
+    "fallback_depth": 0,
+    "attempts": [
+      {
+        "service": "source.language.rules",
+        "implementation": "builtin.language.rules.evaluate",
+        "tool_status": "OK"
+      }
+    ]
+  }
+}
+=== live test ===
+{
+  "schema": "llm-gopher/0.21",
+  "tool_status": {
+    "rc": 0,
+    "class": "OK"
+  },
+  "operation_status": {
+    "rc": 1,
+    "class": "CORRECT"
+  },
+  "result": {
+    "language": "oorexx",
+    "path": "/mnt/data/s370_safety27_work/ibm_4361_oorexx_v0.3-recovery2-journal2-safety27/tests/test_cpu_clm_live_trial.rex",
+    "rules_checked": 3,
+    "breaches": [],
+    "breach_count": 0,
+    "blockers": 0,
+    "advisories": 0,
+    "cycle": "cycle://language-rules/c149b3d54377966f",
+    "resume": "cycle://language-rules/c149b3d54377966f"
+  },
+  "service_proxy": {
+    "kind": "service-proxy",
+    "service": "source.language.rules",
+    "capability": "source.language.rules.evaluate",
+    "operations": [
+      "exec"
+    ],
+    "rank": 10
+  },
+  "route": {
+    "requested_capability": "source.language.rules.evaluate",
+    "service": "source.language.rules",
+    "implementation": "builtin.language.rules.evaluate",
+    "fallback_depth": 0,
+    "attempts": [
+      {
+        "service": "source.language.rules",
+        "implementation": "builtin.language.rules.evaluate",
+        "tool_status": "OK"
+      }
+    ]
+  }
+}
+=== frontier probe ===
+{
+  "schema": "llm-gopher/0.21",
+  "tool_status": {
+    "rc": 0,
+    "class": "OK"
+  },
+  "operation_status": {
+    "rc": 1,
+    "class": "CORRECT"
+  },
+  "result": {
+    "language": "oorexx",
+    "path": "/mnt/data/s370_safety27_work/ibm_4361_oorexx_v0.3-recovery2-journal2-safety27/tests/probe_mvt_safety27_clm_frontier.rex",
+    "rules_checked": 3,
+    "breaches": [],
+    "breach_count": 0,
+    "blockers": 0,
+    "advisories": 0,
+    "cycle": "cycle://language-rules/8e987abe1b1e1a2e",
+    "resume": "cycle://language-rules/8e987abe1b1e1a2e"
+  },
+  "service_proxy": {
+    "kind": "service-proxy",
+    "service": "source.language.rules",
+    "capability": "source.language.rules.evaluate",
+    "operations": [
+      "exec"
+    ],
+    "rank": 10
+  },
+  "route": {
+    "requested_capability": "source.language.rules.evaluate",
+    "service": "source.language.rules",
+    "implementation": "builtin.language.rules.evaluate",
+    "fallback_depth": 0,
+    "attempts": [
+      {
+        "service": "source.language.rules",
+        "implementation": "builtin.language.rules.evaluate",
+        "tool_status": "OK"
+      }
+    ]
+  }
+}
+=== journal probe ===
+{
+  "schema": "llm-gopher/0.21",
+  "tool_status": {
+    "rc": 0,
+    "class": "OK"
+  },
+  "operation_status": {
+    "rc": 1,
+    "class": "CORRECT"
+  },
+  "result": {
+    "language": "oorexx",
+    "path": "/mnt/data/s370_safety27_work/ibm_4361_oorexx_v0.3-recovery2-journal2-safety27/tests/probe_mvt_safety27_clm_journal_handoff.rex",
+    "rules_checked": 3,
+    "breaches": [],
+    "breach_count": 0,
+    "blockers": 0,
+    "advisories": 0,
+    "cycle": "cycle://language-rules/b21cf94964e51ab8",
+    "resume": "cycle://language-rules/b21cf94964e51ab8"
+  },
+  "service_proxy": {
+    "kind": "service-proxy",
+    "service": "source.language.rules",
+    "capability": "source.language.rules.evaluate",
+    "operations": [
+      "exec"
+    ],
+    "rank": 10
+  },
+  "route": {
+    "requested_capability": "source.language.rules.evaluate",
+    "service": "source.language.rules",
+    "implementation": "builtin.language.rules.evaluate",
+    "fallback_depth": 0,
+    "attempts": [
+      {
+        "service": "source.language.rules",
+        "implementation": "builtin.language.rules.evaluate",
+        "tool_status": "OK"
+      }
+    ]
+  }
+}

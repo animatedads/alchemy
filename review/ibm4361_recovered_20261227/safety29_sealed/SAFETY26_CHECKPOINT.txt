@@ -1,0 +1,17 @@
+SAFETY26 CHECKPOINT
+===================
+BASE Safety25 SHA-256 d3d8ea10351e54fabe78e1bc1cdf0f17b8d6ae56c6356971fd3ac51087134c57
+PROMOTION System/370 B205 STCK / Store Clock exact S-format address + current reachable TOD-state semantics
+REAL MVT frontier 007120 / ICOUNT 641830 / bytes B205B0004730
+OPERAND R11=0001E1C8, EA=01E1C8, pre-memory=0000000000000000, deterministic TOD=000000009CB26000
+ROOT CAUSE old OPB2 synthesized a six-hex-digit pseudo instruction; eaS() then saw blank-padded D2 and x2d raised host RC93
+RESULT memory[01E1C8..01E1CF]=000000009CB26000, CC1 (TOD NOT_SET), IA=007124, ICOUNT=641831
+CLOCK guest deterministic only; no host wall-clock input; current implemented/reachable TOD state after reset is NOT_SET
+STATE CONTRACT unchanged: no new mutable/persisted clock-state field; SCK/SET CLOCK remains outside qualified instruction set
+LIVE PROOF permanent RC93 -> journal handoff -> live OPB2 -> rewind -> exact retry
+PERMANENT REPLAY PASS exact STCK result
+FORWARD PROGRESS 13 further successful guest instructions
+NEXT CAUSAL FAILURE BD/CLM @ 007154 / ICOUNT 641844 / bytes BD2130514770
+CLM NOT IMPLEMENTED IN SAFETY26
+QUALIFICATION 171 compiled sources / 92 runtime tests
+GOPHER ooRexx language rules 0 breaches / 0 blockers / 0 advisories on all Safety26 touched/new source

@@ -1,0 +1,42 @@
+LOG_FIRST type=s370.ipl.phase seq=1 IC=0 IA=0x000000
+LOG_FIRST type=s370.io.complete seq=3 IC=0 IA=0x000000
+LOGGING_OBSERVE schema=s370.mvt.logging-observe/1 safety=30-candidate4 logging=oorexx.logging/0.7
+CORPUS id=JAY_MAYNARD_OS360_MVT_TURNKEY_2003_02 mvtresSHA256=095b44517a85bfdd65764d22af8378e30c1437cd8539ed582e1eb45fea7c5b49
+ATTACHED 001F=3215 0150=SYSRES 0151=WORK01 0152=HERC01 0153=SPOOL1 0350=MVTRES 0351=DLIB01 0352=WORK02
+POLICY logging is observation only; no guest storage injection; no fabricated console/unit-record/3270 success
+PROGRESS tick=22 IC=196587 IA=00011E PSW=000000008000011E status=OK rawEvents=10 logEvents=7 console=0 activeIO=0 completedIO=0 cpuTimer=-805220352
+PROGRESS tick=28 IC=229360 IA=00013C PSW=000000008000013C status=OK rawEvents=10 logEvents=7 console=0 activeIO=0 completedIO=0 cpuTimer=-939458560
+LOG_FIRST type=s370.io.attempt seq=8 IC=229363 IA=0x000148
+PROGRESS tick=168 IC=229500 IA=000892 PSW=00000000A0000892 status=OK rawEvents=52 logEvents=15 console=0 activeIO=1 completedIO=0 cpuTimer=-940032000
+PROGRESS tick=418 IC=229750 IA=000356 PSW=0000000060000356 status=OK rawEvents=163 logEvents=16 console=0 activeIO=0 completedIO=0 cpuTimer=-941056000
+PROGRESS tick=668 IC=230000 IA=000350 PSW=00000000A0000350 status=OK rawEvents=163 logEvents=16 console=0 activeIO=0 completedIO=0 cpuTimer=-942080000
+PROGRESS tick=918 IC=230250 IA=000348 PSW=00000000A0000348 status=OK rawEvents=163 logEvents=16 console=0 activeIO=0 completedIO=0 cpuTimer=-943104000
+STOP reason=LIMIT tick=1001 IC=230332 IA=000382 PSW=0000000080000382 rawEvents=163 logEvents=16 console=0
+LOG_FIRST type=s370.io.summary seq=17 IC=The NIL object IA=The NIL object
+RAW_SUMMARY accepted=163 eventTypes=3 ioVariants=4 completeVariants=9
+RAW_COUNT type=s370.io.attempt count=75
+RAW_COUNT type=s370.io.complete count=85
+RAW_COUNT type=s370.ipl.phase count=3
+IO_COUNT key=SIO:0x0350:CC0:STARTED count=6
+IO_COUNT key=TIO:0x0350:CC0:AVAILABLE count=1
+IO_COUNT key=TIO:0x0350:CC1:STATUS_PRESENTED count=6
+IO_COUNT key=TIO:0x0350:CC2:ACTIVE count=62
+CCW_COUNT key=0x0350:CMD0x06:US0x0C:CS0x00:3330 READ DATA count=8
+CCW_COUNT key=0x0350:CMD0x07:US0x0C:CS0x00:3330 SEEK count=7
+CCW_COUNT key=0x0350:CMD0x1F:US0x0C:CS0x00:3330 SET FILE MASK 58 count=2
+CCW_COUNT key=0x0350:CMD0x31:US0x0C:CS0x00:3330 SEARCH ID mismatch count=56
+CCW_COUNT key=0x0350:CMD0x31:US0x4C:CS0x00:3330 SEARCH ID EQUAL count=7
+CCW_COUNT key=0x0350:CMD0x69:US0x4C:CS0x00:3330 SEARCH KEY match count=1
+CCW_COUNT key=0x0350:CMD0x92:US0x0C:CS0x00:3330 READ COUNT count=1
+CCW_COUNT key=0x0350:CMD0xA9:US0x0C:CS0x00:3330 SEARCH KEY mismatch count=2
+CCW_COUNT key=0x0350:CMD0xA9:US0x4C:CS0x00:3330 SEARCH KEY match count=1
+LOG_SUMMARY accepted=17 eventTypes=4
+LOG_COUNT type=s370.io.attempt count=4 firstSeq=8
+LOG_COUNT type=s370.io.complete count=9 firstSeq=3
+LOG_COUNT type=s370.io.summary count=1 firstSeq=17
+LOG_COUNT type=s370.ipl.phase count=3 firstSeq=1
+IO_COUNT key=SIO:0x0350:CC0:STARTED count=1
+IO_COUNT key=TIO:0x0350:CC0:AVAILABLE count=1
+IO_COUNT key=TIO:0x0350:CC1:STATUS_PRESENTED count=1
+IO_COUNT key=TIO:0x0350:CC2:ACTIVE count=1
+WRAPPER_EXIT rc=0 archive=/mnt/data/TURNKEYMVTJAY1(5).zip wall=0 maxTicks=1000

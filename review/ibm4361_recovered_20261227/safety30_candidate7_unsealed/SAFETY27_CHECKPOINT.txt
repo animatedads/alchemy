@@ -1,0 +1,15 @@
+SAFETY27 CHECKPOINT
+===================
+BASE Safety26 SHA-256 e0d07f01124f158e3fbea73b5ff603d357de71c175c01b358d0673f7cb5f49b3
+PROMOTION System/370 X'BD' CLM / Compare Logical Characters Under Mask
+REAL MVT frontier 007154 / ICOUNT 641844 / bytes BD2130514770
+OPERAND R2=00000002, M3=1 selects register byte 02, B2=R3=00014070, D2=051, EA=0140C1, storage byte=03
+RESULT 02 < 03 -> CC1; GPR and storage unchanged; IA=007158; ICOUNT=641845
+LIVE PROOF unsupported -> journal handoff -> live OPBD -> deliberate dirt -> rewind -> exact retry
+PERMANENT REPLAY PASS exact CLM result
+FORWARD PROGRESS one additional successful guest instruction after CLM
+NEXT CAUSAL FAILURE X'8C'/SRDL @ 0071D0 / ICOUNT 641846 / bytes 8C40000C5D40
+SRDL NOT IMPLEMENTED IN SAFETY27
+ARCHITECTURE IBM GA22-7000-6: selected register bytes left-to-right form contiguous first operand; storage contiguous; stop on first inequality; zero mask CC0 with one-byte access check
+QUALIFICATION 177 compiled .cls/.rex sources / 95 runtime tests PASS under ooRexx 5.3.0 r13196
+GOPHER v0.21 ooRexx rules 0 breaches / 0 blockers / 0 advisories on touched/new Safety27 source

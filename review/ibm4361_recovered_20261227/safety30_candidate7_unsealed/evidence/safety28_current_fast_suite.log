@@ -1,0 +1,36 @@
+== test_3215_console.rex ==
+PASS test_3215_console
+== test_3330_mt_read_count_file_mask.rex ==
+PASS test_3330_mt_read_count_file_mask
+== test_3330_search_key_semantics.rex ==
+PASS test_3330_search_key_semantics
+== test_ccw0.rex ==
+PASS test_ccw0
+== test_ccw0_ignored_byte.rex ==
+PASS test_ccw0_ignored_byte
+== test_clock_instruction_range.rex ==
+PASS test_clock_instruction_range
+== test_clock_one_instruction_equivalence.rex ==
+PASS test_clock_one_instruction_equivalence
+== test_cpu_al.rex ==
+PASS test_cpu_al
+== test_cpu_al_live_trial.rex ==
+PASS test_cpu_al_live_trial
+== test_cpu_al_promotion_equivalence.rex ==
+PASS test_cpu_al_promotion_equivalence
+== test_cpu_alr.rex ==
+PASS test_cpu_alr
+== test_cpu_alr_live_trial.rex ==
+PASS test_cpu_alr_live_trial
+== test_cpu_alr_promotion_equivalence.rex ==
+PASS test_cpu_alr_promotion_equivalence
+== test_cpu_bal_aliasing.rex ==
+PASS test_cpu_bal_aliasing
+== test_cpu_clm.rex ==
+PASS test_cpu_clm
+== test_cpu_clm_live_trial.rex ==
+   220 *-* return self~sendWith("OP"||inst~left(2),.array~of(inst,ia,transient))
+   204 *-* next=self~dispatch(inst,ia,0)
+    13 *-* call eq 'OK',m~executor~step,'mask A equal status'
+Error 91 running /mnt/data/s370_roundup/ibm_4361_oorexx_v0.3-recovery2-journal2-safety28-opcode-roundup1/IBM370Executor.cls line 220:  No result object.
+Error 91.999:  Message "SENDWITH" did not return a result.

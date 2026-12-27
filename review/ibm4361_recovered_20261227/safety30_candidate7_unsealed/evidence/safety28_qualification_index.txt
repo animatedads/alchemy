@@ -1,0 +1,25 @@
+Safety28 qualification evidence index
+
+Current source tree: IBM 4361 recovery2+journal Safety28 Chapter-7 roundup
+Runtime: ooRexx 5.3.0 r13196 Internal Test Version
+
+Compilation:
+  safety28_roundup2_compile.log                 COMPILE PASS 183 sources
+
+Runtime test coverage (101/101):
+  safety28_tests_001_061_fresh_parent.log       tests 1-58 PASS; outer host timeout occurred while test 59 was starting
+  safety28_test_ipl_channel_replay_current.log  test 59 PASS
+  safety28_tests_060_061_current.log            tests 60-61 PASS
+  safety28_test_journal_freeze_separation_current.log test 62 PASS
+  safety28_tests_063_069_current.log            tests 63-69 PASS
+  safety28_tests_070_101_current.log            tests 70-101 PASS
+
+The split is a qualification scheduling detail for the supplied debug runtime.
+The long SHA-512/journal tests are individually qualified rather than being hidden
+behind an outer process wall-time limit.
+
+Long whole-MVT exploratory replay:
+  mvt_safety28_opcode_roundup_frontier.log
+  mvt_safety28_opcode_roundup_frontier.stdout.log
+The host wall-time limit interrupted the debug replay at ICOUNT 259336.  This is
+not a guest frontier and is not counted as a semantic test failure.

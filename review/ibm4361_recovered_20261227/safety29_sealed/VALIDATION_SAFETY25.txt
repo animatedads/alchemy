@@ -1,0 +1,23 @@
+Safety25 validation
+===================
+BASE Safety24 SHA-256 c9d9fb68aad6dda41c4347f1e9ab0b3ae14a30030ac491183e0fb16801ffe4c2
+MVTRES.350 SHA-256 095b44517a85bfdd65764d22af8378e30c1437cd8539ed582e1eb45fea7c5b49
+PASS IBM System/370 X'4B' SH classified as RX signed subtract-halfword
+PASS exact pre-Safety25 X'4B' invocation remains atomic UNSUPPORTED
+PASS ordinary-RAM -> journalled-RAM exact state handoff at FFB5A8 / ICOUNT 641735
+PASS live OP4B survives journal rewind while deliberate GPR/RAM dirt is discarded
+PASS exact retry R8 0000000A -> 00000001 / CC2 / IA FFB5AC / ICOUNT 641736
+PASS storage halfword 0009 at FFD044 remains unchanged
+PASS permanent SH zero/negative/positive and signed-halfword-extension cases
+PASS unmasked fixed-point overflow produces low 32-bit result and CC3
+PASS masked fixed-point-overflow path fails closed before architectural mutation
+PASS live candidate -> rewind -> remove -> permanent exact-MVT same-state equivalence
+PASS independent permanent whole-MVT replay reproduces SH result
+PASS 94 further guest instructions -> B205/STCK @ 007120 / ICOUNT 641830 / bytes B205B0004730
+PASS Safety25 deliberately leaves STCK address-decode repair for Safety26
+PASS Gopher v0.21 ooRexx rules: 0 breaches / 0 blockers / 0 advisories
+PASS 167 .cls/.rex sources compile under ooRexx 5.3.0 r13196
+PASS 90/90 runtime tests through run_tests.sh
+PASS original MVTRES.350 media test
+PASS real MVT IPL PSW=0000000000000080 CCHHR=0/0/4
+NEXT Safety26: exact B205/STCK architectural proof and bounded OPB2 repair

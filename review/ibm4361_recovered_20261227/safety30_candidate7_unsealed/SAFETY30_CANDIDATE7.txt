@@ -1,0 +1,11 @@
+Safety30 candidate7 — completed-status checkpoint continuity
+
+Status: UNSEALED development candidate. Safety29 remains the sealed implementation head.
+
+Candidate7 continues candidate6 and fixes a checkpoint correctness hole discovered during continuation: IBM4361_CHECKPOINT/1 serialized the channel subsystem's count of completed-but-unharvested I/O statuses only indirectly through state observation, but did not encode the completion status rows themselves. A checkpoint taken after a CCW completed but before guest TIO could therefore reload without the status the guest was entitled to harvest.
+
+Candidate7 introduces IBM4361_CHECKPOINT/2. It serializes each completed channel status (device, next CCW address, unit status, channel status, residual) and restores it before execution resumes. Pending asynchronous interrupt events remain deliberately unsupported/fail-closed; candidate7 does not implement interrupt delivery.
+
+The loader remains backward-compatible with candidate6 IBM4361_CHECKPOINT/1 files. A preserved candidate6-generated v1 fixture is included under tests/fixtures and is qualified for v1 load -> v2 refreeze.
+
+No Safety30 seal is claimed.

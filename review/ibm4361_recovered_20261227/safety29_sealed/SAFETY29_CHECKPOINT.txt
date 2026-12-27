@@ -1,0 +1,56 @@
+SAFETY29 CHECKPOINT — CONTROL ROUNDUP + CODEX LONG-RUN HARNESS
+
+Base: sealed Safety28
+Base archive SHA-256: 693f16b7459df79c5c447c4eaee68a2137f21206891d2e2cac5073f4eecdc0c0
+Primary MVTRES.350 SHA-256: 095b44517a85bfdd65764d22af8378e30c1437cd8539ed582e1eb45fea7c5b49
+Primary guest source: TURNKEYMVTJAY1(1).zip :: os360mvt/dasd/mvtres.350
+Primary guest size: 7107490 bytes
+Primary guest archive MD5: 4546e62e4f77663d29d2c5fd641fb8d1
+Primary guest corpus: Jay Maynard February 2003 turnkey OS/360 MVT (NOT OS360RICK1)
+Runtime: ooRexx 5.3.0 r13196 Internal Test Version
+
+CHAPTER 10 ROUNDUP
+- IBM GA22-7000-6 Chapter 10 summary: 30 entries classified.
+- 19/30 executable in current single-CPU nucleus.
+- New: 09, AC, AD, B6, B7, B202, B206, B207, B208, B209,
+  B20A, B20B, B20D, B211, B212, B213.
+- Existing retained: 08, 80, 82.
+- Deliberate seams: B200, 83, B201, B221, B1, 85, B204, B210, AE, E501, 84.
+
+CORRECTIONS / STATE
+- SSK and MVT storage-key accelerator now source the architectural R1 low-byte
+  key bits 24-30 and mask the unused low bit.
+- ISK and RRB share the same ACC/F/R/C storage-key representation.
+- PSW key has explicit get/set accessors.
+- virtual 4361 CPU identity is deterministic; CPU address is zero.
+- CPU timer is signed 64-bit and decrements X'1000' per deterministic guest
+  instruction, including accelerated instruction ranges.
+- negative CPU timer exposes cpuTimerInterruptPending; external interrupt
+  delivery remains a later seam.
+
+LONG RUN
+- run_mvt_long.sh pins exact MVTRES.350 digest.
+- alternate OS/360 variants require ALLOW_OTHER_MEDIA=1 plus distinct
+  MVT_MEDIA_ID; they are never silently treated as MVTRES.
+- probe_mvt_long_run.rex flushes progress, first-use opcode ledger, console
+  records and controlled-stop forensic state.
+- final controlled-stop trace is a circular 128-instruction buffer.
+- outer timeout is logged as host termination, never promoted to guest failure.
+- real-3330 whole-machine checkpoint/resume is not yet claimed.
+
+QUALIFICATION
+- 189 .cls/.rex sources compile.
+- 106/106 test_*.rex tests pass under split supplied-debug-runtime qualification.
+- exact real-media test passes.
+- mechanical MVT IPL passes: PSW 0000000000000080, CCHHR 0/0/4.
+- long-run harness smoke reaches ICOUNT 229632; not promoted as a guest frontier.
+
+LAST SEALED FULL-MVT FRONTIER
+Safety27: X'8C' SRDL @ IA 0071D0 / ICOUNT 641846 / bytes 8C40000C5D40.
+Safety28 implements SRDL and the following normal X'5D' D.
+Safety29 makes no fabricated post-D frontier claim; next action is the long Codex run.
+
+STORAGE FABRIC
+No runtime dependency. Compatibility design remains at
+  docs/STORAGE_FABRIC_COMPATIBILITY_v0.1.md
+and keeps IBM device/media semantics emulator-owned.

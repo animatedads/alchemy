@@ -1,0 +1,81 @@
+Safety29 validation
+===================
+
+Authority base
+--------------
+Safety28 archive SHA-256:
+693f16b7459df79c5c447c4eaee68a2137f21206891d2e2cac5073f4eecdc0c0
+
+Historical primary guest
+------------------------
+MVTRES.350 SHA-256:
+095b44517a85bfdd65764d22af8378e30c1437cd8539ed582e1eb45fea7c5b49
+Source archive/member: TURNKEYMVTJAY1(1).zip :: os360mvt/dasd/mvtres.350
+Byte length: 7107490
+Archive MD5: 4546e62e4f77663d29d2c5fd641fb8d1
+Corpus: Jay Maynard February 2003 turnkey OS/360 MVT (not OS360RICK1)
+
+Runtime
+-------
+Open Object Rexx 5.3.0 r13196 - Internal Test Version
+
+Compilation
+-----------
+COMPILE PASS 189 sources
+
+Runtime qualification
+---------------------
+106 test_*.rex tests exist in the Safety29 tree and all pass.
+The supplied debug runtime is sufficiently slow that qualification was split
+across fresh interpreter processes.  The final, current-tree qualification is
+recorded without stale test numbering in four contiguous batches:
+- tests 001-035: evidence/safety29_tests_001_035.log — PASS 35
+- tests 036-063: evidence/safety29_tests_036_063.log — PASS 28
+- tests 064-085: evidence/safety29_tests_064_085.log — PASS 22
+- tests 086-106: evidence/safety29_tests_086_106.log — PASS 21
+No failed semantic test is hidden by the split.
+
+Focused Safety29 tests
+----------------------
+- test_cpu_control_roundup_registers.rex — PASS
+- test_cpu_control_roundup_clock_identity.rex — PASS
+- test_cpu_control_roundup_storage_keys.rex — PASS
+- test_cpu_control_roundup_matrix.rex — PASS
+- test_cpu_timer_progress.rex — PASS
+
+Historical-media regressions
+----------------------------
+- test_real_media.rex — PASS against exact MVTRES.350
+- test_real_mvt_ipl.rex — PASS; PSW=0000000000000080, CCHHR=0/0/4
+
+Long-run harness smoke
+----------------------
+`run_mvt_long.sh` was exercised against the exact pinned MVTRES.350.  A bounded
+300-tick smoke run reached ICOUNT 229632, logged first-use opcodes and progress,
+and retained exactly 128 final trace entries.  After the Codex handoff was made
+explicit, the same 300-tick smoke was rerun successfully and the durable log now
+emits a `CORPUS` record naming `TURNKEYMVTJAY1(1).zip ::
+os360mvt/dasd/mvtres.350`, its size, MD5 and SHA-256.  Direct re-hashing of that
+archive member is recorded in `evidence/safety29_exact_mvt_corpus_identity.log`.
+This validates the harness and its media pinning only; it is not a replacement
+for the forthcoming long Codex run and is not promoted as a new MVT
+architectural frontier.
+
+Architectural residuals intentionally preserved
+------------------------------------------------
+- CPU-timer/clock-comparator external-interruption delivery is not implemented.
+- ordinary storage accesses do not yet universally enforce storage-key
+  protection or maintain R/C bits.
+- privileged-operation guest interruption delivery is not generalized for the
+  newly added privileged instructions; problem-state use fails closed.
+- SCK/SPX/DAT/direct-control/multiprocessing-dependent control instructions are
+  not advertised.
+- real 3330 device state is not yet supported by the durable whole-machine
+  freeze codec; long-run evidence is flushed but not resumable.
+
+Whole-MVT frontier
+------------------
+No new full-trajectory frontier is claimed.  The last sealed independent path
+remains Safety27 X'8C' SRDL at 0071D0 / ICOUNT 641846.  Safety28 implements that
+instruction and the following normal Divide; Safety29 prepares the broader
+control surface and evidence harness for the next long run.

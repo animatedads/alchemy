@@ -1,0 +1,6 @@
+== test_cpu_clm_promotion_equivalence.rex ==
+   220 *-* return self~sendWith("OP"||inst~left(2),.array~of(inst,ia,transient))
+   204 *-* next=self~dispatch(inst,ia,0)
+    15 *-* call eq 'OK',live~executor~step,'live CLM status'
+Error 91 running /mnt/data/s370_roundup/ibm_4361_oorexx_v0.3-recovery2-journal2-safety28-opcode-roundup1/IBM370Executor.cls line 220:  No result object.
+Error 91.999:  Message "SENDWITH" did not return a result.

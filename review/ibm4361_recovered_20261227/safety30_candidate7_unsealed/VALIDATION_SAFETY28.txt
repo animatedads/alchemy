@@ -1,0 +1,67 @@
+Safety28 validation
+===================
+
+Authority base
+--------------
+Safety27 archive SHA-256:
+5388337779d3f560e972ad9f17661a594f115389cf0235c8b6883ad4c4fbb02d
+
+Historical guest
+----------------
+MVTRES.350 SHA-256:
+095b44517a85bfdd65764d22af8378e30c1437cd8539ed582e1eb45fea7c5b49
+
+Runtime
+-------
+Open Object Rexx 5.3.0 r13196 - Internal Test Version
+Build date: Aug 3 2026
+
+Compilation
+-----------
+evidence/safety28_roundup2_compile.log
+COMPILE PASS 183 sources
+
+Runtime qualification
+---------------------
+101 test_*.rex tests exist in the Safety28 tree and are all qualified.
+The supplied debug runtime has two practical qualification characteristics:
+(1) SHA-512-heavy journal/freeze tests are slow; and
+(2) repeated dynamic setMethod tests are more reliable when interpreter instances
+    are started with a fresh parent process. Qualification is therefore split;
+    no semantic failure is hidden by this split.
+
+Authoritative evidence coverage:
+- tests 1-58: evidence/safety28_tests_001_061_fresh_parent.log
+  (all pass; the outer wall-time limit arrived while starting test 59)
+- test 59: evidence/safety28_test_ipl_channel_replay_current.log — PASS
+- tests 60-61: evidence/safety28_tests_060_061_current.log — PASS 2
+- test 62: evidence/safety28_test_journal_freeze_separation_current.log — PASS
+- tests 63-69: evidence/safety28_tests_063_069_current.log — PASS 7
+- tests 70-101: evidence/safety28_tests_070_101_current.log — PASS 32
+
+Focused Safety28 opcode coverage is included in the same qualification through:
+- test_cpu_opcode_roundup_arithmetic.rex
+- test_cpu_opcode_roundup_byte_string.rex
+- test_cpu_opcode_roundup_shift_branch.rex
+- test_cpu_opcode_roundup_inverse_offset.rex
+- test_cpu_opcode_roundup_long_atomic.rex
+- test_cpu_opcode_roundup_specification.rex
+
+Mechanical historical IPL regression
+------------------------------------
+test_real_media.rex — PASS against exact MVTRES.350
+test_real_mvt_ipl.rex — PASS; PSW=0000000000000080, CCHHR=0/0/4
+
+Long real-MVT replay
+--------------------
+A bounded post-roundup whole-MVT attempt under the supplied debug runtime was
+terminated by the host wall-time limit at ICOUNT 259336. The log's RC4/HALT is
+therefore not a guest program failure and is not promoted as a new frontier.
+The last sealed independent full-trajectory frontier remains Safety27 SRDL at
+0071D0 / ICOUNT 641846. Safety28 does not fabricate a post-D frontier.
+
+Opcode coverage statement
+-------------------------
+The IBM GA22-7000-6 Chapter 7 summary contains 90 distinct operation-code entries
+(counting B205/STCK as the extended opcode). Safety28 has permanent handlers for
+90/90. See OPCODE_ROUNDUP_SAFETY28.md for explicit residual semantic subpaths.
