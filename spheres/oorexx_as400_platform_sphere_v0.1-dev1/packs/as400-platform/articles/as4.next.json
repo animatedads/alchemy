@@ -1,0 +1,29 @@
+{
+ "kind": "article",
+ "id": "as4.next",
+ "sphere": "as400-platform",
+ "version": "0.1-dev1",
+ "title": "Not done yet",
+ "section": "qualification",
+ "summary": "In this order: save files with SAVLIB and RSTLIB; object and record locks; commitment control; LR off over calls; logical and printer files; user spaces; data queue waits; *MENU.",
+ "authority": "built and tested offline (architecture Tom Dyer; code Claude (Opus 5.6), who wrote this; 2026-12-27)",
+ "invariants": [
+  "What is missing is refused by name",
+  "Wanted of oorexx_asm_machine (lane rexxmas-asm): QCMDEXC gives a command it does not know to a host object, as EXFMT gives a screen to environment~workstation: commander~command(text, job state) -> message identifier or empty; and CL hands on commands it does not know",
+  "Wanted of nosqlserver: CHAR(n) columns, and arithmetic in UPDATE SET"
+ ],
+ "procedure": [
+  "Requests go to lane as400-platform"
+ ],
+ "provenance": [
+  {
+   "artifact": "packages/oorexx_as400_platform_v0.1-dev1/README.md",
+   "sha256": "2665bb9b0fff50ad6ae9eb90f21da6677779c45bcdedc6f4d60709d3d99704fb",
+   "claim": "limits"
+  }
+ ],
+ "qualification_boundaries": {
+  "status": "197 platform checks and 20 session checks pass; the estate's pitfall lint is clean",
+  "field": "ooRexx 5.3.0 built from the GitHub mirror head f6990ea; not run on r13196 or r13762, not compared with a real IBM i"
+ }
+}

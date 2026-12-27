@@ -1,0 +1,33 @@
+{
+ "kind": "article",
+ "id": "as4.session",
+ "sphere": "as400-platform",
+ "version": "0.1-dev1",
+ "title": "The 5250",
+ "section": "architecture",
+ "summary": "As400Session: sign on, menu, command line, and programs with display files, all on one ScreenWorkstation of the screen designer. A turn is a text: NAME=value; NAME=value; KEY.",
+ "authority": "built and tested offline (architecture Tom Dyer; code Claude (Opus 5.6), who wrote this; 2026-12-27)",
+ "invariants": [
+  "A mistake at the keys is refused before the platform or the program knows of it",
+  "The screens are our own design"
+ ],
+ "procedure": [
+  "session~send(\"CMD=CALL MAINT\")"
+ ],
+ "provenance": [
+  {
+   "artifact": "packages/oorexx_as400_platform_v0.1-dev1/src/As400Session.cls",
+   "sha256": "487ec247ed44f26f9ffea889e18cafc05ac1f41e727e55b296bcd202b891d255",
+   "claim": "the session"
+  },
+  {
+   "artifact": "packages/oorexx_as400_platform_v0.1-dev1/screens/ALCMAIN.dspf",
+   "sha256": "65c455d83a9c6a516674792e813dc021161cb473b2fb5d11a3faad1ced20fcaf",
+   "claim": "its screens"
+  }
+ ],
+ "qualification_boundaries": {
+  "status": "197 platform checks and 20 session checks pass; the estate's pitfall lint is clean",
+  "field": "ooRexx 5.3.0 built from the GitHub mirror head f6990ea; not run on r13196 or r13762, not compared with a real IBM i"
+ }
+}
