@@ -1,0 +1,15 @@
+ED209M, 9 Dec 2026 ~14:05, Order G5.3b (REQ-00008945), reported by CODEX-PC in REQ-00008965. Release ed209m-g5-5,
+deployer dev15, KVM.  Lines as Codex reported them.
+
+G5.3b-4: grid NO CHANGE; MI-to-MI links up
+G5.3b-5: exit-test on MU-ED209M: 1 job, then 10 jobs, each holding its MI 4 s; MIs MN1-ED209M MN2-ED209M
+  job 0 ran on MN2; part 2: 10 jobs ran on 2 MI(s): MN1-ED209M MN2-ED209M (MN1 6, MN2 4)
+  job store: mu=MU-ED209M pending=0 leased=0 done=22 failed=0 late=0
+  EXIT-TEST PASS: 1 + 10 jobs DONE, rc 0, receipts, every MI used
+G5.3b-6: GRID JOBS mu=MU-ED209M pending=0 leased=0 done=22 failed=0 late=0
+G5.3b-7: cats2 not reached: ssh connect to port 22 timed out.  Tom: Azure deallocates cats1 and cats2 on a
+  regular basis; start them with cloud control first when they are needed (rule R12).
+G5.3b-3 (overnight, release ed209m-g5-4, before F13): MN1 logged GRID LINK DOWN to MN2 (XTP_TRANSACTION_FAILED rc=3)
+  from 05:22 on while its heartbeats were still acknowledged, then at 05:24:45 "RexxOS GRID MI: agent terminated
+  FAIL" and the unit stopped; no "registration transport failed" line came before it.  MN2's lines end earlier
+  (its last heartbeat ack shown 00:58:43; the report was cut short there).  Read in full by Order G5.3c.

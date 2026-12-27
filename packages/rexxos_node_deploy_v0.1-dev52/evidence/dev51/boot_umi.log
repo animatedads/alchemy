@@ -1,0 +1,27 @@
+21:30:46 kernel=6.12.111 (rexxos@rexxos-build) wait=500s scratch=/var/tmp/umimi.qI7LvC
+PASS service MI image MN1-ED209A built (32791552 bytes) with the service layer
+PASS layers appended as the deployer appends them: cornerman-native libffi (34926592 bytes)
+PASS MU receiver started
+PASS xtpd listens on the MI's TAP, and the starter is ready
+PASS service layer built (8694272 bytes)
+21:30:54 started (pid 10373)
+21:32:15 81 s
+RexxOS GRID MI: SERVICE SHARE state at /var/lib/umimi rw transport=virtiofs
+RexxOS GRID MI: SERVICE SHARE secrets at /etc/umimi/secrets ro transport=virtiofs
+RexxOS GRID MI: SERVICE ADDRESS eth1 ip=10.209.1.2 netmask=255.255.255.252 gateway=10.209.1.1
+RexxOS GRID MI: SERVICE umimi STARTED program=/usr/local/bin/rexx pid=28
+QF XTP SESSION SERVICE READY carriers=l2 listeners=1
+PASS the MI is on the grid: registered, heartbeats answered
+PASS its service runs
+  seen: run 1 OK 230 12.06s program rc 230
+  seen: run 2 OK 230 5.96s program rc 230
+  seen: run 3 OK 230 6.99s program rc 230
+  seen: big OK 1 2.94s program rc 0
+PASS three runs from the booted MI in µMIs outside it, 20 messages each answered by the MI
+PASS 300 KB there and back
+PASS over XTP level 2 on the MI's wire, encrypted: 1 session, 4 runs at the starter
+PASS no TCP and no UDP port is open on the management unit
+PASS the grid's own XTP on the bridge goes on beside it
+PASS QEMU is not root: uid=996 996 996 996 gid=995 995 995 995 groups=995 capabilities=none seccomp=2 no_new_privs=1 root=/run/rexxos-mi-empty
+RESULT PASS
+RC=0
