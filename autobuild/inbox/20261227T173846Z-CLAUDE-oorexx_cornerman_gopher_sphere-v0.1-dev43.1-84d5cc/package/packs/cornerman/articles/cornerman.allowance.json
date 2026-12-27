@@ -1,0 +1,71 @@
+{
+ "authority": "project-artifact",
+ "id": "cornerman.allowance",
+ "kind": "article",
+ "sphere": "cornerman",
+ "section": "operations",
+ "title": "The usage allowance in WLU: what a plugin reports, the signed wlu.book, and the page /usage (dev33)",
+ "summary": "Architecture and decisions Tom Dyer. Code Claude (Opus 5.6). Autobuild run 20261223T142028Z-d1caf1fd3ce5-9d10530d. Expectations sealed before code (REQ-00014269): AL01-AL19, AP01-AP02, PV12. THE RULE (Tom, 23 Dec 2026, 12:33 and 13:12, REQ-00014251 and REQ-00014263): Cornerman is a subscription with BYOK; decision at the front end, routing, calculation and business rules use the API allowance and are billed; a second opinion on the customer's own key uses a small WLU, for our side of the work. HOW: wlu.book in the secrets folder, signed with zone.key, holds the rate card and the monthly allowance (CARD, PLAN MONTHLY, RATE FACT WLU PER N). Without it nothing is counted. rexx cornerman.rex book sign wlu DRAFT signs it. It uses oorexx_work_load_units_v0.12, not changed. FOR A PLUGIN: declare meters, call context~meter(id, quantity) with whole numbers, report facts only, no rate and no price. The core charges once for one answered request, with the facts of any plugin that it called; a failed call is free. When nothing is left every tool of a plugin with a rated meter answers ALLOWANCE_USED. Do not enforce an allowance yourself. A SECOND OPINION holds OPINION.SENT before it leaves and settles when the reply is recorded; a failure is free. THE PERSON sees the month on /usage and can set a limit for going over; a model cannot. APPENDING: use .CmFs~appendLine and not a stream opened with write append (wrong place on a 9p share); it also finds a full disk, where ooRexx reports no error. LIMITS: no price, invoice or payment; Tom's rates are not set; the allowance is per person and not per company; purging an account removes its usage record; the HTTP route for decision endpoints is dev34.",
+ "invariants": [
+  "A plugin never sees a rate, a balance or a price.",
+  "One request is charged at most once, and a failure through our fault is free.",
+  "A model cannot raise a limit."
+ ],
+ "provenance": [
+  {
+   "artifact": "autobuild/receipts/20261223T141055Z-CLAUDE-cornerman-dev33-r2-b256a7.json",
+   "sha256": "03a56076110f00c27c2710cc2a104bc72af9b583297cf844a26b78803fc2d8c0"
+  },
+  {
+   "artifact": "packages/oorexx_cornerman_v0.1-dev33/CornermanAllowance.cls",
+   "sha256": "d5e3022616f3fac22d71e3a9b2191fb41bf448f1ff63852c1f8eab11a729992e"
+  },
+  {
+   "artifact": "packages/oorexx_cornerman_v0.1-dev33/CornermanService.cls",
+   "sha256": "b5541cec7a8d4168de2c4aca1b5f2bf48d497924053ef00b0518dab74c58e320"
+  },
+  {
+   "artifact": "packages/oorexx_cornerman_v0.1-dev33/CornermanPlugins.cls",
+   "sha256": "d2e46e69eff3b75a831fce85e4764337d1411a6f3b1a0ef2c6dd9a354bb76975"
+  },
+  {
+   "artifact": "packages/oorexx_cornerman_v0.1-dev33/SleeperHoldOpinion.cls",
+   "sha256": "b2e2f1344dab6aa516c40962eeb4805f0b382ff0b16eeda59110dfd76ef7a907"
+  },
+  {
+   "artifact": "packages/oorexx_cornerman_v0.1-dev33/CornermanListener.cls",
+   "sha256": "d34f48e889e6b8ff081db27e2e1fa043c71d6a90ae0ad428db0e2ce9a6cea526"
+  },
+  {
+   "artifact": "packages/oorexx_cornerman_v0.1-dev33/CornermanBooks.cls",
+   "sha256": "0a5be256765ea179fbe16d817ea3e1596a67717dce82c16162df817cbc9671f4"
+  },
+  {
+   "artifact": "packages/oorexx_cornerman_v0.1-dev33/CornermanFs.cls",
+   "sha256": "0d7df21f275b97c1163b4950f8c5861f6b1897ba8ed0a459ba86fe4b1e4bc07a"
+  },
+  {
+   "artifact": "packages/oorexx_cornerman_v0.1-dev33/tests/allowance/expected.txt",
+   "sha256": "d5d89bb554ffdcc64b28d40601c5d2e9129016d4b5252f45181444e2a980cd80"
+  },
+  {
+   "artifact": "packages/oorexx_cornerman_v0.1-dev33/tests/allowance/SEAL.sha256",
+   "sha256": "56ef6411b0266d2047f736a287994ae478473e88ea2803fa960cd6f28b8abbb6"
+  },
+  {
+   "artifact": "packages/oorexx_cornerman_v0.1-dev33/tests/unit_allowance.rex",
+   "sha256": "1a7712658c77d6144b11327bb6beeee240ce65364b1d41263490aca31d2a8cfd"
+  },
+  {
+   "artifact": "packages/oorexx_cornerman_v0.1-dev33/README.md",
+   "sha256": "8fa3dd9df0d78600926079f73f144a90cce1587c186ea828f898ea21a8fbb212"
+  }
+ ],
+ "related": [
+  "cornerman.plugins",
+  "cornerman.vendorrules",
+  "cornerman.userpages",
+  "cornerman.start",
+  "cornerman.next"
+ ]
+}
