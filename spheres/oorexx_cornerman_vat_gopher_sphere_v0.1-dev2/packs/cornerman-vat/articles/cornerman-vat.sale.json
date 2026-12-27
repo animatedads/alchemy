@@ -1,0 +1,29 @@
+{
+ "authority": "project-artifact",
+ "id": "cornerman-vat.sale",
+ "kind": "article",
+ "section": "use",
+ "sphere": "cornerman-vat",
+ "version": "0.1-dev2",
+ "title": "A sale to the UK, step by step",
+ "summary": "Tax point first, because it says which day has to be looked at; then who accounts (SELLER, CUSTOMER, MARKETPLACE, IMPORT or NO_UK_VAT), rate, amount, VAT period and last day for the return, and whether the seller must register. Architecture: Tom Dyer. Code and article: Claude (Opus 5.6), 27 December 2026. Rule engine: oorexx_business_rules, by ChatGPT.",
+ "invariants": [
+  "Who accounts is 27 rules in data/uk_sale.txt, each with source and dates.",
+  "From 1 April 2027 an overseas supplier of services charges a UK business that is not registered. That is announced and not law yet: the answer says ANNOUNCED.",
+  "A seller without an establishment in the UK has no threshold for registration.",
+  "For goods the place of delivery counts (deliveredTo), whoever buys; for services the one who buys (customerIn). v0.1-dev1 asked for the buyer of goods too, which was wrong.",
+  "Northern Ireland: services as in Great Britain; goods by where they come from (GB, NI, EU, ELSEWHERE). From the EU the threshold is 8,818 pounds by Finance Act 2021 Schedule 18; a GOV.UK page still says 70,000.",
+  "What the sources do not say is a GAP: goods from the EU to Northern Ireland by a seller outside the EU without a marketplace, excise goods, gifts, digital services through a marketplace."
+ ],
+ "provenance": [
+  {
+   "artifact": "packages/oorexx_cornerman_vat_v0.1-dev2.zip",
+   "sha256": "0816ba7ac9797c8eae439a5d8afcf23fe50ca7901bdbc42c2d52adf7da607504"
+  }
+ ],
+ "related": [
+  "cornerman-vat.api",
+  "cornerman-vat.card",
+  "cornerman-vat.limits"
+ ]
+}
