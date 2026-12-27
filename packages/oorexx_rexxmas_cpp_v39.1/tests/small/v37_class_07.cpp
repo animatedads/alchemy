@@ -1,0 +1,2 @@
+ class B{ int priv = 1; protected: int prot = 2; public: int x = 3; void pub(){ priv++; } friend struct F; friend int peek2(const B&); }; struct D: B{ int get(){ return prot + x; } }; struct F{ static int peek(const B& b){ return b.priv; } }; int peek2(const B& b){ return b.priv + b.prot; } class P: private B{ public: using B::x; int p(){ return prot; } }; class E2: protected B{ public: int val(){ return prot * 4; } };
+int main(){ D d; d.pub(); std::cout<<d.get()<<d.x<<F::peek(d)<<peek2(d)<<E2().val(); return 0; }
