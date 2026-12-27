@@ -1,0 +1,60 @@
+{
+  "artifact_path": "autobuild/artifacts/mvs_alchemy_services/0.1-dev4-mq-queue-fabric/8806dae3d4fb0d4ac8ea1771dffeef22a9a56dffa3975ee8d1ba84e1d900e719.zip",
+  "package": {
+    "kind": "oorexx",
+    "name": "mvs_alchemy_services",
+    "version": "0.1-dev4-mq-queue-fabric"
+  },
+  "published_tree": "packages/mvs_alchemy_services_v0.1-dev4-mq-queue-fabric",
+  "run": {
+    "elapsed_ms": 55.333,
+    "ended_at": "2026-12-27T17:59:53.608Z",
+    "started_at": "2026-12-27T17:59:53.553Z"
+  },
+  "run_id": "20261227T175953Z-8806dae3d4fb-edb9f89d",
+  "runner": {
+    "started_at": "2026-12-23T14:18:20.556Z",
+    "started_ns": 1798035500556460990
+  },
+  "schema": "alchemy.autobuild.result/0.5",
+  "source": {
+    "arrival_ns": null,
+    "ctime_ns": null,
+    "filename": null,
+    "kind": "git-branch",
+    "mtime_ns": null,
+    "sha256": "8806dae3d4fb0d4ac8ea1771dffeef22a9a56dffa3975ee8d1ba84e1d900e719",
+    "size": 120063,
+    "source_branch": "autobuild-submit/20261227T172127Z-MUSE-mvs_alchemy_services-v0.1-dev4-mq-queue-fabric-43948e",
+    "source_commit": "3c0d2ef9db8f32b25850f1e55efd18ba8e75e8d1",
+    "source_path": "autobuild/inbox/20261227T172127Z-MUSE-mvs_alchemy_services-v0.1-dev4-mq-queue-fabric-43948e/package",
+    "source_ref": "refs/remotes/origin/autobuild-submit/20261227T172127Z-MUSE-mvs_alchemy_services-v0.1-dev4-mq-queue-fabric-43948e",
+    "submission_id": "20261227T172127Z-MUSE-mvs_alchemy_services-v0.1-dev4-mq-queue-fabric-43948e",
+    "tree_sha256": "8806dae3d4fb0d4ac8ea1771dffeef22a9a56dffa3975ee8d1ba84e1d900e719"
+  },
+  "status": "PASS",
+  "tests": [
+    {
+      "argv": [
+        "sh",
+        "-c",
+        "grep -q 'CONNLP' mvs/asm/MASD75.asm && grep -q 'DS    0F' mvs/asm/MASLIVE.asm && test -s mq/mvs/MQ370.asm && test -s mq/host/MqGateway.cls && echo PASS mas static checks"
+      ],
+      "elapsed_ms": 6.482,
+      "ended_at": "2026-12-27T17:59:53.578Z",
+      "environment": {
+        "ALCHEMY_PACKAGE_ROOT": "/home/hc3/alchemy-autobuild/staging/run-7t4e20yf",
+        "ALCHEMY_REPO_ROOT": "/home/hc3/alchemy-autobuild/repo",
+        "PATH": "/opt/oorexx-5.3.0-beta-17d0d8c/bin:/usr/local/sbin:/usr/local/bin:/usr/sbin:/usr/bin",
+        "REXX_PATH": null
+      },
+      "name": "static",
+      "returncode": 0,
+      "started_at": "2026-12-27T17:59:53.572Z",
+      "status": "PASS",
+      "stderr_path": "autobuild/results/20261227T175953Z-8806dae3d4fb-edb9f89d/logs/01-static.stderr.txt",
+      "stdout_path": "autobuild/results/20261227T175953Z-8806dae3d4fb-edb9f89d/logs/01-static.stdout.txt",
+      "timed_out": false
+    }
+  ]
+}
