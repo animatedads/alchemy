@@ -1,0 +1,7 @@
+Candidate20, source level 17, based on candidate19.
+A regression demonstrated that ooRexx numeric comparison equated distinct
+visible rows containing 01 and 1. The s3270 differential now compares
+visible rows and extended attribute values exactly. The new regression
+passes on r13938 after failing against candidate19.
+Both estate gates accept OO_REXX_BIN and optionally OO_REXX_EXPECT.
+A mismatched runtime is rejected before tests execute.
