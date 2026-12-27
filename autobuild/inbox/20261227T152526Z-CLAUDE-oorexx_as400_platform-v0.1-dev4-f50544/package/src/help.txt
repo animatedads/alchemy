@@ -1,0 +1,24 @@
+How to work here
+
+Type the number of an option, or a command. A command has parameters by place
+or by name; these two are the same:
+    CRTDTAARA COUNTER *DEC (5 0)
+    CRTDTAARA DTAARA(COUNTER) TYPE(*DEC) LEN(5 0)
+A text with blanks or small letters stands in quotes: 'like this'.
+
+F4   shows the parameters of the command that is typed
+F5   shows a list as it is now
+F9   brings back the last command
+F12  goes back to the menu, F16 to the main menu, F3 signs off
+GO MENU(NAME) opens a menu
+
+In a list, type the number of an option before a line. What the option still
+needs goes on the command line: 7 before an object, and NEWOBJ(NAME) below.
+
+An object has a library, a name and a type. LIB/NAME names one exactly; NAME
+alone is looked for on the library list, option 1 of the main menu.
+
+    CALL PGM(NAME) PARM('text' 5)        a program
+    DSPPFM FILE(NAME)                    the records of a file
+    RUNSQL SQL('SELECT * FROM NAME')     the same, with SQL
+    SBMJOB CMD(CALL PGM(NAME))           later, in batch

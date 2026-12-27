@@ -1,0 +1,15 @@
+#!/bin/sh
+# run_tests.sh - Architecture: Tom Dyer.  Code: Claude (Opus 5.6).
+cd "$(dirname "$0")" || exit 2
+bad=0
+rexx tests/test_platform.rex || bad=1
+rexx tests/test_dds.rex || bad=1
+rexx tests/test_save.rex || bad=1
+rexx tests/test_session.rex || bad=1
+rexx tests/test_network.rex || bad=1
+# the command itself, as README.md shows it
+W=$(mktemp -d); rexx as400.rex "$W/sys" attach examples/SHOP >/dev/null || bad=1
+if rexx as400.rex "$W/sys" run "CHGCURLIB SHOP" "CALL STOCKRUN" "DSPSPLF 1" "RUNSQL SQL('SELECT ITEM FROM STOCK WHERE ONHAND > 5000')" > "$W/out" && grep -q "1,224.75" "$W/out" && grep -q WASHER "$W/out"; then echo "the command as400.rex works"; else echo "FAILED the command as400.rex"; cat "$W/out"; bad=1; fi
+printf 'USER=QUSER\nDSPSYSVAL QCCSID\nF3\nF3\n' | rexx as400.rex "$W/sys" screen > "$W/out"; if grep -q "QCCSID = 37" "$W/out"; then echo "its screen works"; else echo "FAILED its screen"; tail -30 "$W/out"; bad=1; fi
+rm -rf "$W"
+exit $bad
