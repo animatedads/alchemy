@@ -9,13 +9,15 @@
      tapes:FOLDER      a tape drive: mount(name) takes an AWSTAPE file from there */
 ::options digits 20
 ::class S370Connection public
-::constant module_version "0.4-dev8"
+::constant module_version "0.4-dev9"
 ::constant module_lastChanged "2026-12-27"
 ::attribute devices get
 ::attribute rest get
 ::method init; expose devices rest; use arg rest,options; devices=.array~new
 ::method attach; expose devices; use arg device; devices~append(device); device~connection=self
 ::method present; return .true
+::method keep; return ""                                     /* what a state must have of this side, as a string */
+::method resume
 ::method answers; return .false                            /* does the terminal answer queries itself? */
 ::method poll                                              /* called between stretches of work; answers whether something happened */
   return .false
@@ -37,6 +39,8 @@
   if file\="" then do; o=.stream~new(file); o~open("write append"); o~lineout(s); o~close; end
   do l over replies; parse var l id answer; if s~pos(id)>0 then do; answer=answer~strip; if answer="(enter)" then answer=""; due~queue(answer); end; end
 ::method say; expose due; use arg text; due~queue(text)
+::method keep; expose due; o=""; do x over due; o=o||x~length||":"||x; end; return o
+::method resume; expose due; use arg s; due~empty; do while s\==""; parse var s n ":" s; due~queue(s~left(n)); s=s~substr(n+1); end
 ::method poll                                              /* one line at a time, when the last one has been taken */
   expose due devices
   if due~items=0 then return .false
@@ -49,12 +53,16 @@
 ::method present; return self~on
 ::method show
 ::method switchOn; self~on=.true; self~devices[1]~switchedOn
+::method keep; return self~on
+::method resume; use arg s; self~on=s
 ::method display; return self~devices[1]
 
 ::class S370SpoolConnection public subclass S370Connection
 ::method init; expose file pending; use arg rest,options; self~init:super(rest,options); file=rest; pending=""
 ::method line; expose pending; use arg s; s=s~strip("T"); if pending="" then pending=s; else if s\="" then pending=self~strike(pending,s)
 ::method strike private; use arg a,b; n=max(a~length,b~length); a=a~left(n); b=b~left(n); do i=1 to n; if b~subchar(i)\==" " then a=a~overlay(b~subchar(i),i); end; return a         /* printed over */
+::method keep; expose pending; return pending
+::method resume; expose pending; use arg pending
 ::method space; expose file pending; use arg n; if n=0 then return; self~put(pending); pending=""; do n-1; self~put(""); end
 ::method page; expose pending; if pending\="" then self~put(pending); pending=""; self~put("0c"x,1)
 ::method put private; expose file; use arg s,raw=0; o=.stream~new(file); o~open("write append"); if raw then o~charout(s); else o~lineout(s); o~close

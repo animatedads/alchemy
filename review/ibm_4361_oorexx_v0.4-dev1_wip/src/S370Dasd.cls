@@ -10,7 +10,8 @@
 ::attribute trackSize get
 ::attribute changed get
 ::attribute path get
-::constant module_version "0.4-dev8"
+::attribute touched                                        /* tracks written since somebody looked, S370Timeline.cls */
+::constant module_version "0.4-dev9"
 ::constant module_lastChanged "2026-12-27"
 ::method init
   expose file heads trackSize type cylinders l1 cache changed path plainEnd
@@ -18,7 +19,7 @@
   file=.stream~new(path); if file~open("read binary shared")\=="READY:" then raise syntax 40.900 array("cannot open volume" path)
   h=file~charin(1,1024); if h~left(8)\=="CKD_C370" then raise syntax 40.900 array("not a CKD_C370 image" path)
   heads=self~le(h,9); trackSize=self~le(h,13); type=h~subchar(17)~c2x; cylinders=self~le(h,553); plainEnd=h~subchar(557)~c2d; n=self~le(h,517)
-  l1=file~charin(1025,n*4); cache=.directory~new; changed=.directory~new
+  l1=file~charin(1025,n*4); cache=.directory~new; changed=.directory~new; self~touched=.directory~new
 ::method type; expose type; return "33"type
 ::method le private; use arg s,p; return s~substr(p,4)~reverse~c2d
 ::method track                                             /* array of records: count, key, data; the first is record 0 */
@@ -36,7 +37,7 @@
 ::method update                                            /* the caller is about to change this track */
   expose heads changed
   use arg c,h
-  n=c*heads+h; if changed[n]\==.nil then return changed[n]
+  n=c*heads+h; self~touched[n]=1; if changed[n]\==.nil then return changed[n]
   t=.array~new; do x over self~track(c,h); t~append(x~copy); end; changed[n]=t; return t
 /* a track the image does not store has a form of its own: 0 record 0 and an end of file, 1 record 0 only, 2 twelve empty 4 KB records */
 ::method unstored private
@@ -59,7 +60,7 @@
 
 ::class S370Disk public subclass S370Device
 ::attribute volume get
-::constant module_version "0.4-dev8"
+::constant module_version "0.4-dev9"
 ::constant module_lastChanged "2026-12-27"
 ::method init
   expose volume type cyl head pos state mask xmark found sector t

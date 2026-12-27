@@ -12,7 +12,7 @@
    looks at it or the path is left. A path is not begun when an interruption or a timer may come before its end. */
 ::options digits 20
 ::class S370Paths public
-::constant module_version "0.4-dev8"
+::constant module_version "0.4-dev9"
 ::constant module_lastChanged "2026-12-27"
 ::attribute hot                                            /* so often a branch must have come here */
 ::attribute most                                           /* instructions in a path */
@@ -52,7 +52,7 @@
 ::method save
   expose table lines
   use arg path
-  call SysFileDelete path; o=.stream~new(path); o~open("write replace"); o~lineout("S370PATHS/1" .S370Cpu~module_version)
+  call SysFileDelete path; o=.stream~new(path); o~open("write replace"); o~lineout("S370PATHS/1" .S370Cpu~behaviour)
   do s over table~allIndexes~sort; do x over table[s]; t="PATH" d2x(s,6) x[1] x[2]; do c over x[3]; t=t d2x(c[1],6)":"c[2]; end; o~lineout(t); end; end
   o~lineout("CODE"); do l over lines; o~lineout(l); end; o~close
 ::method load class
@@ -61,7 +61,7 @@
   me=self~new; code=.false; do l over s~arrayin
     if code then do; me~lines~append(l); iterate; end; if l=="CODE" then do; code=.true; iterate; end
     parse var l kind at label n rest
-    if kind="S370PATHS/1" then do; if at\=.S370Cpu~module_version then raise syntax 40.900 array("these paths are for version" at); iterate; end
+    if kind="S370PATHS/1" then do; if at\=.S370Cpu~behaviour then raise syntax 40.900 array("these paths are for version" at); iterate; end
     c=.array~new; do x over rest~makearray(" "); parse var x h ":" b; c~append(.array~of(x2d(h),b)); end
     h=x2d(at); if me~table[h]==.nil then me~table[h]=.array~new; me~table[h]~append(.array~of(label,n,c))
   end

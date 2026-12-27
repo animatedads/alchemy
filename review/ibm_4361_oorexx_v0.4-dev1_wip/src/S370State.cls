@@ -4,7 +4,7 @@
    A record is  NAME LENGTH line-end BYTES line-end. */
 ::options digits 20
 ::class S370State public
-::constant module_version "0.4-dev8"
+::constant module_version "0.4-dev9"
 ::constant module_lastChanged "2026-12-27"
 ::method save class
   use arg machine,path
@@ -70,8 +70,8 @@
   end
   return d
 ::method unlist class private; use arg s,a; p=1; do while p<=s~length; e=s~pos(":",p); n=s~substr(p,e-p); a~append(s~substr(e+1,n)); p=e+1+n; end; return a
-::method packTrack class private; use arg t; o=.array~new; do r over t; do i=1 to 3; o~append(r[i]); end; end; return self~list(o)
-::method unpackTrack class private; use arg s; a=self~unlist(s,.array~new); t=.array~new; do i=1 to a~items by 3; t~append(.array~of(a[i],a[i+1],a[i+2])); end; return t
+::method packTrack class; use arg t; o=.array~new; do r over t; do i=1 to 3; o~append(r[i]); end; end; return self~list(o)
+::method unpackTrack class; use arg s; a=self~unlist(s,.array~new); t=.array~new; do i=1 to a~items by 3; t~append(.array~of(a[i],a[i+1],a[i+2])); end; return t
 ::method put class private; use arg b,name,s; b~append(name s~length||"0a"x); b~append(s); b~append("0a"x)
 /* a digest that shows damage; the estate's crypto package replaces it when the file leaves this machine */
 ::routine crc32

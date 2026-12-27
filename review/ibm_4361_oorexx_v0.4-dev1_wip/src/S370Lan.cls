@@ -10,7 +10,7 @@
    The layouts are published in lcs.h of the Linux kernel; no code of it is here. */
 ::options digits 20
 ::class S370Lan public subclass S370Device
-::constant module_version "0.4-dev8"
+::constant module_version "0.4-dev9"
 ::constant module_lastChanged "2026-12-27"
 ::attribute station get
 ::method init
@@ -100,11 +100,16 @@
 /* ---- the virtual network ---- vnet:NAME joins the stations of this process; vnet:NAME@PORT also other processes of this computer.
    Nothing leaves the computer: the port is on 127.0.0.1. There is no check of who joins at the port. */
 ::class S370VnetConnection public subclass S370Connection
-::method init; expose segment; use arg rest,options; self~init:super(rest,options); segment=.S370Segment~named(rest)
+::method init
+  expose segment gateway
+  use arg rest,options
+  self~init:super(rest,options); segment=.S370Segment~named(rest); gateway=.nil
+  if options["gateway"]\==.nil then do; s=options["serve"]; if s==.nil then s=""; gateway=.S370Gateway~new(options["gateway"],s); segment~join(gateway); end
+::method gateway; expose gateway; return gateway           /* the station of S370Gateway.cls, or .nil */
 ::method attach; expose segment; use arg device; self~attach:super(device); device~attached; if x2d(device~number)//2=0 then segment~join(device~station)
-::method poll; expose segment; return segment~poll
-::method sockets; expose segment; return segment~sockets
-::method close; expose segment; do d over self~devices; segment~leave(d~station); end
+::method poll; expose segment gateway; some=segment~poll; if gateway\==.nil then if gateway~poll then some=.true; return some
+::method sockets; expose segment gateway; a=segment~sockets; if gateway\==.nil then a~appendAll(gateway~sockets); return a
+::method close; expose segment gateway; if gateway\==.nil then do; gateway~close; segment~leave(gateway); end; do d over self~devices; segment~leave(d~station); end
 ::class S370Segment public
 ::attribute members get
 ::method named class; expose all; use arg name; if \var("all") then all=.directory~new; if all[name]==.nil then all[name]=self~new(name); return all[name]
@@ -144,3 +149,4 @@
   end
   return .true
 ::requires "S370Connections.cls"
+::requires "S370Gateway.cls"

@@ -18,7 +18,7 @@
    New kinds of device and connection join by S370Configuration~device(kind,class) and ~scheme(name,class). */
 ::options digits 20
 ::class S370Configuration public
-::constant module_version "0.4-dev8"
+::constant module_version "0.4-dev9"
 ::constant module_lastChanged "2026-12-27"
 ::attribute name
 ::attribute processor get
@@ -39,7 +39,7 @@
   use arg name="S370"
   self~name=name; self~base="."; processor=.directory~new; folders=.directory~new; entries=.directory~new; absent=""
   processor["version"]="FD"; processor["serial"]="000611"; processor["model"]="4361"
-::method absent; expose absent; use arg codes; absent=(absent codes)~strip
+::method absent; expose absent; use arg codes=""; absent=(absent codes)~strip; return absent
 ::method read class
   use arg path
   c=self~new; c~base=path~left(max(1,path~lastpos("/")-1)); if path~pos("/")=0 then c~base="."

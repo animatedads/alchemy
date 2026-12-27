@@ -1,4 +1,4 @@
-# IBM 4361 ooRexx machine, v0.4-dev8
+# IBM 4361 ooRexx machine, v0.4-dev9
 
 Architecture: Tom Dyer. Code, tools and this file: Claude (Opus 5.6), 27 December 2026.
 The rules for disks and channel ends draw on Safety24 to Safety30, code: ChatGPT. The 3270 panel model, its data stream and the
@@ -85,6 +85,19 @@ No guest software is here; TK5 comes from prince-webdesign.nl/tk5.
     rexx tools/learn.rex tools/tk5.conf VOLUMES STATE 3000000 tools/tk5.paths                learn; then  processor paths=tk5.paths  in the configuration
     rexx tools/operator.rex tools/tk5.conf VOLUMES STATE LOG 5000000 d t / d a,l             commands at the console
 
+## Services of this computer for MVS
+
+`lan 0600-0601 type=3172 connect=vnet:mq gateway=10.43.61.1 serve=37075:127.0.0.1:37075` puts a station on the private network that stands for this
+computer (`S370Gateway.cls`): it answers ARP and ping and gives the named TCP ports to services here. Every other port is refused.
+
+- `guest/masd3172.asm` is a TCP client in MVS with the entry and control block of `MASD75` (MVS Alchemy Services, ChatGPT). Linked in place of the one for X'75',
+  it makes programs written for that run here. Steps need `//LANIN DD UNIT=600` and `//LANOUT DD UNIT=601`.
+- Muse's MQ (`MQTEST`) and DB2 (`DBTEST`) for MVS 3.8 end with ALL PASS, their sources unchanged.
+- `guest/growth.asm` and `guest/gdplay.asm` draw a chart with Muse's `GDDM370` on a 3179-G at unit 1C0.
+- The station was tested with the TCP of the Linux kernel: 1 byte to 1 MB, five connections at once, one frame in ten lost. It keeps no segments that come out of
+  order, so a network that loses frames makes it slow; the private one does not lose any.
+- The card reader here takes the ASCII bar as X'4F' (code page 037), Hercules as X'6A'. A program that compares with it can see the difference.
+
 ## Speed
 
 Tom Dyer's idea: run in profile mode, find where behaviour starts and ends, store it under a key, then switch between learning, step by step,
@@ -103,7 +116,28 @@ and operating, by jumps. Three things came of it on 27 December 2026.
 - MVS while it starts gains from the first two only. Its paths do not come again often enough.
 - The witness is the machine itself without jumps: the whole states after a run must be equal byte for byte. `tests/test_operations.rex` does it with
   random programs over all 58 translated operation codes, `tests/test_paths.rex` and `tests/test_jumps.rex` with MVS.
-- The replay of a whole IPL in a few jumps is not built. A state file gives the end state of an IPL today.
+
+### A timeline: whole states in SQLite
+
+`S370Timeline.cls` and `tools/timeline.rex`. The key of a way is made of the configuration, the reply list, the volumes, the start and every input with
+the instruction it was given at. The first time a way is stepped, and every 2 million instructions the blocks, tracks and devices that changed go to a
+database. When the same way comes again the machine jumps to its end, and what the consoles and printers said is given again. A new input
+leads to a new way from there. The states lie in the database, not in the interpreter, so its collection of garbage never sees them.
+
+| A whole IPL of TK5 to "initialization complete", 10 million more, D A,L | |
+|---|---|
+| Stepped and learned (with other jobs on the same two cores) | 220,000,000 instructions, 2,133 s |
+| Again from the database | 0 instructions, 14 s, 7 of them to start |
+| Size of the database | 117 MB |
+
+The 389 lines of the console and three printer files (2.8 MB) are equal. A machine that jumped to instruction 208,000,000 and stepped the last 12 million
+is equal to the one that jumped all the way in all 20,464,201 bytes of its state. `tests/test_timeline.rex` compares three ways: stepped, learned, jumped.
+
+    rexx tools/timeline.rex tools/tk5.conf VOLUMES 390 tk5.sqlite SCRIPT                      SCRIPT: until TEXT, run N, say TEXT, deck UNIT FILE ...
+
+It needs `oorexx_rexxsql_backend` (its `librexxsql.so` on the library path) and `oorexx_native_database_backends`. Terminals, networks and card folders from outside
+come when they like, so a timeline takes them off. A database has pages of the guest's storage in it; its owner's terms hold.
+
 
 ## Evidence, 27 December 2026
 
@@ -130,7 +164,7 @@ and operating, by jumps. Three things came of it on 27 December 2026.
 - The codes of the vector drawing orders are GOCA's and not yet checked against an IBM terminal manual. The size of the picture, 720 by 384,
   is IBM's (announcement letters 185-076 and 187-028, found by lane screen-designer).
 - Every display has 24 by 80 characters for programs that use the alternate size.
-- TK5's HTTPD and FTPD stop with 0C1: they use X'75', a private instruction of Hercules for TCP/IP. The 3172 is there in its place, and MVS answers ping over it. TCP is still to be written.
+- TK5's HTTPD and FTPD stop with 0C1: they use X'75', a private instruction of Hercules for TCP/IP. The 3172 is there in its place, and MVS answers ping over it. A TCP client for MVS is there (`guest/masd3172.asm`), but these two call another interface, `@@75`, and need a server.
 - Tapes have been compiled and not yet used by MVS. Lines answer only as if nobody calls.
 - Branches, BXH, BXLE and input-output instructions are tested by the guest, not one by one.
 - DIAGNOSE, WRD and RDD are refused; dual address space is an operation exception; PER is not modelled.
