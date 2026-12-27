@@ -1,0 +1,30 @@
+{
+ "kind": "article",
+ "id": "s370.witness",
+ "sphere": "ibm-4361",
+ "version": "0.4-dev8",
+ "title": "How it is tested",
+ "section": "evidence",
+ "summary": "Random instructions run on this machine and on Hercules, and every byte is compared. Differences are settled by the Principles of Operation, not by the witness.",
+ "authority": "built and tested offline (architecture Tom Dyer; code and text Claude (Opus 5.6); 3270 panel model and Telnet framing ChatGPT; 2026-12-27)",
+ "invariants": [
+  "The witness is wrong for LRDR, MXDR and SLA with a count above 31",
+  "Problem state is tested apart, because a test in supervisor state cannot see a wrong refusal"
+ ],
+ "procedure": [
+  "HERCULES=FOLDER sh run_tests.sh",
+  "sh tests/witness/all.sh CASES SEED SHOW [OPCODES]",
+  "rexx tests/witness/privilege.rex"
+ ],
+ "provenance": [
+  {
+   "artifact": "packages/ibm_4361_oorexx_v0.4-dev8/tests/witness/comparecases.rex",
+   "sha256": "6bc7d84aac716726df4895e49e00dc498703c44324862dc95270c35dec3c4815",
+   "claim": "compare"
+  }
+ ],
+ "qualification_boundaries": {
+  "status": "690 frozen instruction cases, 0 differ; the TK5, SOS and witness runs were made on the author's machine and are not repeated by Autobuild",
+  "field": "ooRexx built from the GitHub mirror at 4b66b355; not run on r13196"
+ }
+}

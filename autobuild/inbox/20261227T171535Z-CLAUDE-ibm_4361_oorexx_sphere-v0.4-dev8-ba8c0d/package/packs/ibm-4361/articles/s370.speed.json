@@ -1,0 +1,35 @@
+{
+ "kind": "article",
+ "id": "s370.speed",
+ "sphere": "ibm-4361",
+ "version": "0.4-dev8",
+ "title": "Learning and operating: stored operations and stored results",
+ "section": "use",
+ "summary": "Follow the guest once, store the paths it takes often, then run them in one go. 314,000 instructions a second by steps, 372,000 to 414,000 with stored operations on a settled MVS.",
+ "authority": "built and tested offline (architecture Tom Dyer; code and text Claude (Opus 5.6); 3270 panel model and Telnet framing ChatGPT; 2026-12-27)",
+ "invariants": [
+  "The machine without them does exactly the same, slower: that is the witness",
+  "A path is keyed by its address and the bytes of its code",
+  "A path is left, never guessed, at another branch, a missing translation, an overflow or a store into its own code",
+  "Use S370Configuration to install them: it must happen before the processor is made",
+  "A path file has instructions of the guest in it; its owner's terms hold",
+  "For any ooRexx machine: stretch the heap once at the start (S370Cpu stretch); garbage collection had taken over 40 per cent"
+ ],
+ "procedure": [
+  "rexx tools/learn.rex tools/tk5.conf VOLUMES STATE 3000000 tools/tk5.paths",
+  "processor paths=tk5.paths in the configuration",
+  "rexx tests/test_operations.rex SEED PROGRAMS",
+  "stored results: l=.S370Learner~new(cpu); cpu~trace=l; run; cpu~trace=.nil; l~publish; run"
+ ],
+ "provenance": [
+  {
+   "artifact": "packages/ibm_4361_oorexx_v0.4-dev8/src/S370Paths.cls",
+   "sha256": "87da588d24f385c5d74133e9df25da8a779432f7f5f36cbbbec0124cb671188a",
+   "claim": "S370Paths"
+  }
+ ],
+ "qualification_boundaries": {
+  "status": "690 frozen instruction cases, 0 differ; the TK5, SOS and witness runs were made on the author's machine and are not repeated by Autobuild",
+  "field": "ooRexx built from the GitHub mirror at 4b66b355; not run on r13196"
+ }
+}
