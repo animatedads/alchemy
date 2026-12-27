@@ -1,0 +1,23 @@
+Write an RPG IV program that prices one line of an order. Other programs call it.
+
+It begins with the line /* CRTBNDRPG: ORDERPRC */ and is written in free form (**FREE in the next line), with dcl-pi *n for its five parameters, in this order:
+quantity packed(5:0), price packed(7:2), customer class char(1), total packed(11:2), status char(1).
+
+The gross amount is quantity times price. Class A gets 10 percent off when the gross amount is 1000.00 or more, and 5 percent otherwise. Class B gets 5 percent off when it is 1000.00 or more, and nothing otherwise. Any other class gets nothing. The total is rounded half up to the penny. Status is then a blank.
+
+When the quantity is not above zero, or the price is below zero, status is E and total is 0.
+When the total would not fit into its field, status is O and total is 0. The program must not end with an error.
+It may be called several times in one job, with the same variables. What was in total and status before a call must not matter.
+
+A test is a small CL program that calls it, such as:
+/* CRTCLPGM: TEST */
+PGM
+DCL VAR(&QTY) TYPE(*DEC) LEN(5 0) VALUE(2)
+DCL VAR(&PRICE) TYPE(*DEC) LEN(7 2) VALUE(9.99)
+DCL VAR(&CLASS) TYPE(*CHAR) LEN(1) VALUE('C')
+DCL VAR(&TOTAL) TYPE(*DEC) LEN(11 2) VALUE(77)
+DCL VAR(&STATUS) TYPE(*CHAR) LEN(1) VALUE('X')
+CALL PGM(ORDERPRC) PARM(&QTY &PRICE &CLASS &TOTAL &STATUS)
+SNDPGMMSG MSG('TOTAL' *BCAT %CHAR(&TOTAL) *BCAT 'STATUS(' *TCAT &STATUS *CAT ')')
+ENDPGM
+It prints: TOTAL 19.98 STATUS( )
