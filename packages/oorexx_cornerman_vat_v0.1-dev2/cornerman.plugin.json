@@ -1,0 +1,178 @@
+{
+ "schema": "cornerman.plugin/1",
+ "id": "vat",
+ "version": "0.1-dev2",
+ "title": "VAT on a sale",
+ "summary": "A seller without an establishment in the UK sells to the UK: tax point, who accounts for the VAT, rate, amount and VAT period. Also a digital product with a buyer in the UK or Australia, and rounding in the EU and the UK. Not tax advice; the rules have not been checked by a VAT adviser.",
+ "surface": "CmVatSurface",
+ "placement": "CORE_MI",
+ "requires": {
+  "core": ">=0.1-dev42"
+ },
+ "scopes": {
+  "vat.read": "READONLY"
+ },
+ "settings": {},
+ "data": {
+  "stores": []
+ },
+ "events": [],
+ "meters": [
+  "vat.answers"
+ ],
+ "actions": [],
+ "console": [],
+ "sphere": "cornerman-vat",
+ "seals": {
+  "posted": "REQ-00015867",
+  "prefix": "AP"
+ },
+ "credits": {
+  "architect": "Tom Dyer",
+  "coder": "Claude (Opus 5.6)",
+  "lane": "cornerman-rules"
+ },
+ "package": {
+  "main": "CmVatSurface.cls",
+  "files": [
+   {
+    "path": "CmVatSurface.cls",
+    "sha256": "68461173046b97978ae9952da8d1ca601ec4f69a59c3270bc51f6673bc4f24b3"
+   },
+   {
+    "path": "VatDoor.cls",
+    "sha256": "9220731731073ea322a74b9aa63b19fc88a82ca8618ac207eb77da5cf5e50466"
+   },
+   {
+    "path": "VatSale.cls",
+    "sha256": "dbd68ff8485739c17bbeb1094560a40c4d1961a2d9c2a697c2e6856df776d42c"
+   },
+   {
+    "path": "VatPack.cls",
+    "sha256": "77a5f1364196e5ae883457a6c9a2bb1554703efdc3d00a9f122ce3cf1b216090"
+   },
+   {
+    "path": "VatUk.cls",
+    "sha256": "1dfdef78cb5a193a076efa2d64f090f463f67365e10570affa4b8e9be7baaacb"
+   },
+   {
+    "path": "VatMoney.cls",
+    "sha256": "2ab8e73c5e3cd8025d21c42f2f4790485fb5613bb6ae7b3ad426b787305aac88"
+   },
+   {
+    "path": "VatTables.cls",
+    "sha256": "29b9896b55f2bdbde90a6a9af9f7b4d9acbc350439a0952d533b5430f29c8163"
+   }
+  ]
+ },
+ "doors": [
+  {
+   "auth": "PROGRAM",
+   "effect": "READ",
+   "handler": "doorVat",
+   "maxBytes": 65536,
+   "method": [
+    "GET",
+    "POST"
+   ],
+   "name": "vat",
+   "path": "/api/vat/",
+   "requestHeaders": [],
+   "responseHeaders": [],
+   "scope": "vat.read"
+  }
+ ],
+ "tools": [
+  {
+   "effect": "READ",
+   "idempotent": true,
+   "scope": "vat.read",
+   "asOf": true,
+   "name": "vat.sale",
+   "method": "toolSale",
+   "title": "VAT on a sale to the UK",
+   "description": "Tax point, who accounts for UK VAT, rate, amount, VAT period and duty to register, for a seller who is not established in the UK. Asks for the facts that are missing (NEEDS) and says when the rules do not cover a case (GAP).",
+   "inputSchema": {
+    "additionalProperties": false,
+    "properties": {
+     "request": {
+      "description": "JSON text. supply GOODS or SERVICES; for goods deliveredTo, where they are delivered, and for services customerIn, where the buyer lives or belongs: GB, NI or OUTSIDE_UK; goodsAt, where they are when they are sold: GB, NI, EU or ELSEWHERE; for some sales to Northern Ireland sellerInEU (true or false) and distanceSales (pounds in this calendar year); value of the consignment in pounds; exciseOrGift, marketplace, customerVatNumber, customerIsBusiness: true or false; serviceKind GENERAL, DIGITAL, LAND, EVENT, RESTAURANT or OTHER; prices NET or GROSS; lines: a list of {price, quantity, category}. Categories: STANDARD, FOOD, BOOK_PRINTED, CHILD_CLOTHES, CYCLE_HELMET, SANITARY, CHILD_CAR_SEAT, MOBILITY_AID, NICOTINE_PATCH, INSURANCE, FINANCE; supplied, invoiced: YYYY-MM-DD; payments: a list of {day, amount}; registeredFrom YYYY-MM-DD; periods MONTHLY, QUARTERLY or YEARLY; ends: the month",
+      "type": "string",
+      "minLength": 2,
+      "maxLength": 65536
+     }
+    },
+    "required": [
+     "request"
+    ],
+    "type": "object"
+   }
+  },
+  {
+   "effect": "READ",
+   "idempotent": true,
+   "scope": "vat.read",
+   "asOf": true,
+   "name": "vat.digital",
+   "method": "toolDigital",
+   "title": "A digital product with a buyer and a viewer",
+   "description": "Is UK VAT or Australian GST due on a digital product that delivers itself, for a seller established in neither country? The buyer counts and not the viewer.",
+   "inputSchema": {
+    "additionalProperties": false,
+    "properties": {
+     "request": {
+      "description": "JSON text. buyerIn, viewerIn: two letters of a country; buyerIsBusiness, buyerVatNumber, marketplace: true or false; turnoverAU: sales connected with Australia in 12 months in A$; day YYYY-MM-DD",
+      "type": "string",
+      "minLength": 2,
+      "maxLength": 65536
+     }
+    },
+    "required": [
+     "request"
+    ],
+    "type": "object"
+   }
+  },
+  {
+   "effect": "READ",
+   "idempotent": true,
+   "scope": "vat.read",
+   "asOf": true,
+   "name": "vat.invoice",
+   "method": "toolInvoice",
+   "title": "Work out or check the VAT of an invoice",
+   "description": "VAT of an invoice by the rounding rules of an EU state or the UK, or a check of a stated amount that names the fault.",
+   "inputSchema": {
+    "additionalProperties": false,
+    "properties": {
+     "request": {
+      "description": "JSON text. country: two letters (GB for the UK, EL for Greece); prices NET or GROSS; lines: a list of {price, quantity, rate}; stated: {vat, net, gross}; seller INVOICE_TRADER or RETAILER for the UK; day YYYY-MM-DD",
+      "type": "string",
+      "minLength": 2,
+      "maxLength": 65536
+     }
+    },
+    "required": [
+     "request"
+    ],
+    "type": "object"
+   }
+  },
+  {
+   "effect": "READ",
+   "idempotent": true,
+   "scope": "vat.read",
+   "asOf": true,
+   "name": "vat.rules",
+   "method": "toolRules",
+   "title": "The VAT rules with their sources",
+   "description": "Every rule that these answers rest on, with source, state of the law and dates.",
+   "inputSchema": {
+    "additionalProperties": false,
+    "properties": {},
+    "required": [],
+    "type": "object"
+   }
+  }
+ ]
+}
