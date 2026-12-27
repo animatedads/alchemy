@@ -17,7 +17,7 @@
    New kinds of device and connection join by S370Configuration~device(kind,class) and ~scheme(name,class). */
 ::options digits 20
 ::class S370Configuration public
-::constant module_version "0.4-dev4"
+::constant module_version "0.4-dev5"
 ::constant module_lastChanged "2026-12-27"
 ::attribute name
 ::attribute processor get
@@ -28,9 +28,9 @@
   expose kinds schemes
   kinds=.directory~new; schemes=.directory~new
   kinds["disk"]=.S370DiskMaker; kinds["console"]=.S370Console; kinds["display"]=.S370Display; kinds["printer"]=.S370Printer; kinds["punch"]=.S370Punch
-  kinds["reader"]=.S370Reader; kinds["tape"]=.S370Tape; kinds["line"]=.S370Line
+  kinds["reader"]=.S370Reader; kinds["tape"]=.S370Tape; kinds["line"]=.S370Line; kinds["lan"]=.S370Lan
   schemes["operator"]=.S370OperatorConnection; schemes["panel"]=.S370PanelConnection; schemes["tn3270"]=.S370TN3270Connection; schemes["spool"]=.S370SpoolConnection
-  schemes["cards"]=.S370CardsConnection; schemes["deck"]=.S370DeckConnection; schemes["tapes"]=.S370TapesConnection
+  schemes["cards"]=.S370CardsConnection; schemes["deck"]=.S370DeckConnection; schemes["tapes"]=.S370TapesConnection; schemes["vnet"]=.S370VnetConnection
 ::method device class; expose kinds; use arg kind,class; if arg()>1 then kinds[kind]=class; return kinds[kind]
 ::method scheme class; expose schemes; use arg name,class; if arg()>1 then schemes[name]=class; return schemes[name]
 ::method init
@@ -72,7 +72,8 @@
 ::method in; use arg folder; if folder\="" & folder\="." then self~folders["dasd"]=folder; return self                  /* with the volumes from there */
 ::method offline                                           /* without terminals from outside: for tests, and for two machines at once */
   expose entries
-  do n over entries~allIndexes; if entries[n]["connect"]\==.nil then if entries[n]["connect"]~pos("tn3270:")=1 then entries[n]~remove("connect"); end; return self
+  use arg schemes="tn3270"
+  do n over entries~allIndexes; if entries[n]["connect"]\==.nil then if wordpos(entries[n]["connect"]~makearray(":")[1],schemes)>0 then entries[n]~remove("connect"); end; return self
 ::method path                                              /* a file name: in its folder, and that from where the configuration stands */
   expose folders
   use arg name,folder=""
@@ -118,3 +119,4 @@
 ::requires "S370Machine.cls"
 ::requires "S370Dasd.cls"
 ::requires "S370Connections.cls"
+::requires "S370Lan.cls"

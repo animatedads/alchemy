@@ -13,12 +13,13 @@
 ::attribute odd get                                       /* operation exceptions the guest has met: code and place */
 ::attribute ic
 ::attribute trace unguarded
-::constant module_version "0.4-dev4"
+::constant module_version "0.4-dev5"
 ::constant module_lastChanged "2026-12-27"
 
 ::attribute paced                                          /* waiting takes real time; otherwise the clock jumps to the next event */
 ::attribute napFor
 ::method skip; expose skew; use arg n; skew=skew+n; self~setctx
+::method identity; expose cpuid; return cpuid
 ::method identify; expose cpuid; use arg cpuid
 
 ::method init

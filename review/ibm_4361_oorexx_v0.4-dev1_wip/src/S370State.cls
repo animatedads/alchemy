@@ -4,7 +4,7 @@
    A record is  NAME LENGTH line-end BYTES line-end. */
 ::options digits 20
 ::class S370State public
-::constant module_version "0.4-dev4"
+::constant module_version "0.4-dev5"
 ::constant module_lastChanged "2026-12-27"
 ::method save class
   use arg machine,path
@@ -19,11 +19,11 @@
   body=b~string; call SysFileDelete path; f=.stream~new(path); f~open("write replace")
   f~charout("IBM4361_STATE/3" body~length crc32(body)||"0a"x); f~charout(body); f~close; return body~length
 ::method load class                                        /* machine: configured with the same devices and volumes */
-  use arg machine,path
+  use arg machine,path,changed=""                          /* "changed": devices may have been plugged in or pulled out since */
   f=.stream~new(path); f~open("read binary"); all=f~charin(1,f~chars); f~close; e=all~pos("0a"x); parse value all~left(e-1) with schema size sum .
   if schema\=="IBM4361_STATE/3" then raise syntax 40.900 array("not a machine state" path)
   body=all~substr(e+1); drop all; if body~length\=size | crc32(body)\==sum then raise syntax 40.900 array("the machine state is damaged" path)
-  cpu=machine~cpu; cpu~reset; cpu~load(0,copies("00"x,16777216)); p=1; seen=.directory~new
+  cpu=machine~cpu; cpu~reset; cpu~load(0,copies("00"x,16777216)); p=1; seen=.directory~new; gone=.directory~new
   do while p<=size
     e=body~pos("0a"x,p); parse value body~substr(p,e-p) with name len; s=body~substr(e+1,len); p=e+len+2
     parse var name kind "." a "." t
@@ -31,12 +31,13 @@
       when "cpu" then image=self~unpack(s)
       when "mem" then cpu~load(a*2048,s)
       when "channels" then machine~channels~restore(self~unpack(s))
-      when "device" then do; d=machine~channels~device(a); if d==.nil then raise syntax 40.900 array("the state has a device this machine has not" a); d~restore(self~unpack(s)); seen[a]=1; end
-      when "track" then machine~channels~device(a)~volume~changed[t]=self~unpackTrack(s)
+      when "device" then do; d=machine~channels~device(a); if d==.nil & changed\=="" then do; gone[a]=1; iterate; end; if d==.nil then raise syntax 40.900 array("the state has a device this machine has not" a); d~restore(self~unpack(s)); seen[a]=1; end
+      when "track" then if gone[a]==.nil then machine~channels~device(a)~volume~changed[t]=self~unpackTrack(s)
       otherwise raise syntax 40.900 array("unknown record in the machine state" name)
     end
   end
-  do n over machine~channels~numbers; if seen[n]==.nil then raise syntax 40.900 array("this machine has a device the state has not" n); machine~channels~device(n)~settled; end
+  do n over machine~channels~numbers; if seen[n]==.nil & changed=="" then raise syntax 40.900 array("this machine has a device the state has not" n); machine~channels~device(n)~settled; end
+  do n over gone~allIndexes; machine~channels~work~remove(n); end
   cpu~restore(image); return machine
 /* a directory of strings, numbers, arrays and queues of strings, and directories of such */
 ::method pack class
