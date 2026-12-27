@@ -1,0 +1,42 @@
+Architecture: Tom Dyer. Code: ChatGPT.
+2026-12-27 — native ooRexx 5.3.0 r13938 local focused regression.
+Baseline: published candidate24, no broker or 5292 changes.
+=== test_3270_graphics_picture.rex
+PASS 3270 GRAPHICS PICTURE
+RC=0
+=== test_3270_structured_fields.rex
+PASS 3270 STRUCTURED FIELDS
+RC=0
+=== test_3270_datastream.rex
+PASS 3270 DATASTREAM
+RC=0
+=== test_3270_snapshot.rex
+PASS 3270 SNAPSHOT
+RC=0
+=== test_tn3270_wire.rex
+PASS TN3270 WIRE
+RC=0
+=== test_tn3270e_wire.rex
+PASS TN3270E WIRE
+RC=0
+=== test_tn3270_wsf_wire.rex
+PASS TN3270 WSF WIRE
+RC=0
+=== test_terminal_graphics.rex
+PASS TERMINAL GRAPHICS
+RC=0
+=== test_5292_shared_reader.rex
+PASS 5292 SHARED READER
+RC=0
+=== test_5250_datastream.rex
+PASS test_5250_datastream
+RC=0
+=== test_5250_query.rex
+PASS test_5250_query
+RC=0
+PASS replay 2 records; graphics /workspace/scratch/e797a810b991/candidate25.ppm
+REPLAY_RC=0
+
+Final rerun after 32-row PBM correction: PASS 3270 GRAPHICS PICTURE; PASS 3270 STRUCTURED FIELDS.
+Synthetic replay header: P6, 720 384, 255.
+Not full estate regression; not a live TK5 or AS400 capture.

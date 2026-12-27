@@ -1,0 +1,15 @@
+2026-12-27, 0.22-candidate23-gddm1, based on published candidate23.
+This unique graphics branch version avoids a concurrently published
+candidate20/21/22/23 version collision. Prior candidate20 graphics
+submission ready marker withdrawn; do not publish that previous version.
+Local ooRexx 5.3.0 r13938:
+PASS test_3270_graphics_picture.rex
+PASS test_terminal_graphics.rex
+PASS test_s3270_reference.rex
+PASS test_terminal_broker_socket.rex
+11 graphics/protocol tests and synthetic replay passed on the earlier
+candidate19 rebase; see GDDM1_PRE_REBASE_VALIDATION.txt including the
+intermittent broker test crash. Candidate23 includes corrected broker
+read/write handling and independent s3270 evidence.
+Full estate and emulator gates pending. Actual Muse TK5 host stream,
+graphics capability negotiation and 5250 wire qualification pending.
