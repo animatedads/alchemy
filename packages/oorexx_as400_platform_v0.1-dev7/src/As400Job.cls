@@ -1,0 +1,293 @@
+/* As400Job.cls - a job: who, the library list, the log, and how a command is carried out.
+ * Architecture: Tom Dyer.  Code: Claude (Opus 5.6). */
+::requires "As400Core.cls"
+::requires "As400Objects.cls"
+::requires "As400Database.cls"
+::requires "As400Emulator.cls"
+::requires "As400Mq.cls"
+
+::class As400Job public inherit As400Module
+::attribute system get
+::attribute name get
+::attribute number get
+::attribute user get
+::attribute kind get                       /* INTER or BATCH */
+::attribute status                         /* ACTIVE JOBQ OUTQ */
+::attribute localData get                  /* *LDA: 1024 characters of this job's own */
+::attribute currentLibrary                 /* As400Library */
+::attribute temporary get                  /* QTEMP, this job's own */
+::attribute workstation                    /* with exchange(file, format, operation, out), or .nil */
+::attribute graphics                       /* for CALL 'GDDM': with call(name, values) and signature(name), or .nil: a display without graphics */
+::attribute date                           /* yymmdd */
+::attribute log get                        /* .Array of As400Message */
+::attribute commandText                       /* of a batch job: its command */
+::attribute signedOff
+::attribute menu                           /* the initial one: a name, or *SIGNOFF */
+::attribute goTo                           /* GO: the menu that is wanted, or .nil */
+::attribute workList                       /* of the last command, when it gave a list to work with, or .nil */
+::attribute priority                       /* 1 to 9 in a job queue, 1 first */
+::attribute held
+::attribute asks                           /* INQMSGRPY(*RQD): when its program fails, the operator decides */
+::attribute inquiry                        /* the message that it waits for, or .nil */
+::attribute run get                        /* the program that waits at a screen, or .nil */
+::method init
+  expose system name number user kind temporary log userList run lines localData adopted overrides unchecked mqLink given
+  use strict arg system, name, number, user, kind
+  mqLink = .nil; given = .nil; log = .array~new; userList = .array~new; run = .nil; lines = .array~new
+  self~status = "ACTIVE"; self~workstation = .nil; self~graphics = .nil; self~date = date("S")~substr(3); self~commandText = ""; self~signedOff = .false; self~menu = user~initialMenu; self~goTo = .nil; self~workList = .nil; self~priority = 5; self~held = .false; self~asks = .false; self~inquiry = .nil
+  overrides = .directory~new; unchecked = .set~new
+  temporary = system~newTemporary(number)
+  l = system~library(user~currentLibrary); if l == .nil then l = system~library("QGPL")
+  self~currentLibrary = l
+  if \user~enabled then call as400Escape "CPF1394", "The user profile" user~name "is disabled."
+  localData = .As400DataArea~new("LDA", "Local data area", "*CHAR", 1024); adopted = .array~new
+  parse value user~jobDescription with l "/" n; l = system~library(l); d = .nil; if l \== .nil then d = l~find(n, "*JOBD")
+  names = "QGPL"; if d \== .nil then names = d~libraries
+  do n over names~makeArray(" "); l = system~library(n); if l \== .nil then userList~append(l); end
+::method userName
+  expose user
+  return user~name
+/* the user's own rights, and those of the owners of the programs that adopt; an owner's group and *PUBLIC do not count */
+::method rightsTo
+  expose user adopted
+  use strict arg object
+  s = user~rightsTo(object)
+  do o over adopted; a = o~ownRights(object); if a \== .nil then s = s~union(a); end
+  return s
+::method has                               /* a special authority, also an adopted one */
+  expose user adopted
+  use strict arg word
+  if user~has(word) then return .true
+  do o over adopted; if o~special~wordPos(word) > 0 then return .true; end
+  return .false
+::method string
+  expose name number user
+  return number"/"user~name"/"name
+/* ---- the library list: system part, current library, user part ---- */
+::method libraryList
+  expose system userList temporary
+  out = .array~of(system~library("QSYS"), self~currentLibrary)
+  do l over userList; if \out~hasItem(l) then out~append(l); end
+  out~append(temporary)
+  return out
+::method userList
+  expose userList
+  return userList
+::method libraryNamed                      /* or CPF2110 */
+  expose system temporary
+  use strict arg name
+  select case name~upper
+    when "*CURLIB" then return self~currentLibrary
+    when "QTEMP" then return temporary
+    otherwise l = system~library(name)
+  end
+  if l == .nil then call as400Escape "CPF2110", "There is no library" name~upper"."
+  return l
+::method search                            /* a name on the library list, or .nil */
+  use strict arg name, type
+  do l over self~libraryList; o = l~find(name, type); if o \== .nil then return o; end
+  return .nil
+::method locate                            /* or CPF9801, and CPF9802 without authority to it or its library */
+  expose user
+  use strict arg name, type, lib = "*LIBL", level = "*USE"
+  lib = lib~upper
+  if lib == "*LIBL" then o = self~search(name, type)
+  else do; l = self~libraryNamed(lib); l~require(self, "*EXECUTE"); o = l~find(name, type); end
+  if o == .nil then call as400Escape "CPF9801", "There is no" name~upper "type" type~upper "in" lib"."
+  o~library~require(self, "*EXECUTE")
+  if level \== "*NONE" then o~require(self, level)
+  return o
+/* OVRDBF: under this name programs of this job find another file */
+::method override
+  expose overrides unchecked
+  use strict arg name, file = .nil, check = .true
+  unchecked~remove(name~upper); if \check then unchecked~put(name~upper)
+  if file == .nil then overrides~remove(name~upper); else overrides[name~upper] = file
+::method checksLevel                       /* OVRDBF LVLCHK(*NO) switches the check off for this job */
+  expose unchecked
+  use strict arg name
+  return \unchecked~hasIndex(name~upper)
+::method fileNamed                         /* LIB/NAME or NAME -> the file: PFILE, REF */
+  use strict arg text
+  if text~pos("/") > 0 then parse upper var text l "/" n; else do; l = "*LIBL"; n = text~upper; end
+  return self~locate(n~strip, "*FILE", l~strip, "*OBJOPR")
+::method overrides
+  expose overrides
+  return overrides
+::method fileFor                           /* what a program gets under a name: the override, else the library list */
+  expose overrides
+  use strict arg name
+  f = overrides[name~upper]; if f \== .nil then return self~locate(f~name, "*FILE", f~library~name, "*NONE")
+  return self~search(name, "*FILE")
+/* ---- messages and lines ---- */
+::method send                              /* to the job log; what it sends to its person is also shown */
+  expose log lines
+  use strict arg message
+  message~from = self~string; log~append(message)
+  if message~type \== "*ESCAPE" & message~type \== "*CMD" then lines~append(message~string)
+  self~system~record(self, message)
+::method complete
+  use strict arg text, id = ""
+  self~send(.As400Message~new("*COMP", id, text))
+::method work                              /* a list: a session shows it in its frame, everybody else gets the lines */
+  use strict arg list
+  self~workList = list; self~show(list~lines)
+::method show                              /* a line, or an array of them */
+  expose lines
+  use strict arg what
+  if what~isA(.array) then lines~appendAll(what); else lines~append(what)
+/* ---- a command ---- */
+::method do                                /* the text of a command -> As400Outcome */
+  expose lines run
+  use strict arg text, typed = .true       /* typed at a command line, or chosen from a menu */
+  lines = .array~new; self~workList = .nil
+  if text~strip == "" then return .As400Outcome~new("OK", .nil, lines)
+  if run \== .nil then return .As400Outcome~new("ESCAPE", .As400Message~new("*ESCAPE", "ALC0004", "The program" run~program~name "waits at its screen."), lines)
+  signal on syntax name escaped
+  self~log~append(.As400Message~new("*CMD", "", text~strip))
+  self~perform(text, typed & self~kind == "INTER" & self~user~limited)
+  if self~workList \== .nil then self~workList~command = text~strip
+  o = self~outcome; self~rest
+  return o
+escaped:
+  m = as400Caught(condition("O")); self~send(m); self~rest
+  return .As400Outcome~new("ESCAPE", m, lines)
+::method rest private                      /* an interactive job at rest: batch jobs get their turn */
+  expose kind run system
+  if kind == "INTER" & run == .nil then system~dispatch
+::method initial                           /* the program of the user profile; no command line is involved */
+  expose lines
+  use strict arg text
+  lines = .array~new; signal on syntax name escaped
+  parse var text l "/" n; self~call(self~locate(n, "*PGM", l), .array~new)
+  return self~outcome
+escaped:
+  m = as400Caught(condition("O")); self~send(m); self~rest
+  return .As400Outcome~new("ESCAPE", m, lines)
+::method perform                           /* the same, and an escape message goes on to the caller */
+  expose system
+  use strict arg text, limited = .false    /* limited capabilities count at the command line only, not in a program */
+  call = system~parse(self, text)
+  if limited & \call~command~allowsLimited then call as400Escape "CPD0032", call~command~name "is not for the command line of" self~userName "(limited capabilities)."
+  call~command~require(self, "*USE")
+  system~commands~carryOut(self, call)
+/* a command out of a program that runs: with its adopted authority.  -> what it gives back, parameter -> text */
+::method fromProgram
+  expose system given
+  use strict arg text
+  call = system~parse(self, text); n = call~command~name
+  if wordPos(n, "SIGNOFF GO") > 0 then call as400Escape "CPF0001", n "is not modelled in a program."
+  if n == "CALL" then if \self~locate(call~values["PGM"]~name, "*PGM", call~values["PGM"]~library)~isA(.As400SystemProgram) then call as400Escape "CPF0001", "A program calls a program with its own CALL, not by QCMDEXC."
+  given = .directory~new; signal on syntax name done; call~command~require(self, "*USE"); system~commands~carryOut(self, call); g = given; given = .nil; self~workList = .nil
+  return g
+done:
+  c = condition("O"); given = .nil; self~workList = .nil; raise syntax 93.900 array(as400Caught(c))
+::method giveBack                          /* RTNVAR and the like */
+  expose given
+  use strict arg name, value
+  if given == .nil then call as400Escape "CPD0031", "That command gives a value to a variable; it is for programs."
+  given[name] = value
+::method outcome private
+  expose lines run
+  if run \== .nil then return .As400Outcome~new("WAITING", .nil, lines)
+  return .As400Outcome~new("OK", .nil, lines)
+/* ---- a program ---- */
+::method call
+  expose run system
+  use strict arg program, arguments
+  self~adopting(program); signal on syntax name undone
+  run = .As400Run~new(self, program, arguments)
+  signal off syntax
+  self~advance; return
+undone:
+  c = condition("O"); self~adopting(.nil); system~locks~leave(self, .true); raise syntax 93.900 array(as400Caught(c))
+::method adopting private                  /* the owner of the program that runs, when it adopts */
+  expose adopted system
+  use strict arg program
+  adopted~empty; if program == .nil then return
+  program~require(self, "*OBJOPR *EXECUTE")
+  if program~adopts then adopted~append(system~user(program~owner))
+::method resume                            /* the person answered -> As400Outcome */
+  expose lines
+  lines = .array~new
+  signal on syntax name escaped
+  self~advance; o = self~outcome; self~rest
+  return o
+escaped:
+  m = as400Caught(condition("O")); self~send(m)
+  return .As400Outcome~new("ESCAPE", m, lines)
+::method advance private
+  expose run lines system
+  r = run; run = .nil; signal on syntax name failed      /* if the platform fails here, nothing is left waiting */
+  r~go
+  if r~status == "WAITING" then do
+    m = self~holding(r); if m == .nil then do; run = r; return; end
+    r~refuse(m)
+  end
+  else ignore = system~locks~takeRecords(self, .array~new)
+  signal off syntax; self~adopting(.nil)
+  if r~prints then do
+    f = system~library("QGPL")~find("QPRINT", "*OUTQ")~spool(r~program~name, self~string, r~output)
+    self~complete("Spooled file" f~name "number" f~number "is in QGPL/QPRINT.")
+  end
+  else lines~appendAll(r~output)
+  do x over r~results; lines~append(x); end
+  if r~escape == .nil then do; system~locks~leave(self, .true); return; end
+  if self~asks & self~inquiry == .nil then do                              /* a batch job: the operator says how it goes on */
+    m = .As400Message~new("*INQ", r~escape~id, r~escape~text "in" r~program~name "of job" self". Reply C cancel, D dump and cancel.")
+    m~from = self~string; m~job = self; self~inquiry = m; run = r; system~operatorQueue~send(m)
+    return
+  end
+  system~locks~leave(self, .true)
+  raise syntax 93.900 array(r~escape)
+failed:
+  c = condition("O"); self~adopting(.nil); system~locks~leave(self, .true); raise syntax 93.900 array(as400Caught(c))
+::method stop                              /* its program ends where it waits; what it wrote before stays */
+  expose run system
+  if run == .nil then return
+  r = run; run = .nil; signal on syntax name done
+  r~refuse(.As400Message~new("*ESCAPE", "CPF1240", "The program" r~program~name "was ended."))
+done:
+  self~adopting(.nil); system~locks~leave(self, .true); self~send(.As400Message~new("*ESCAPE", "CPF1240", "The program" r~program~name "was ended."))
+::method holding private                   /* what a waiting program holds; a message when another job is in its way */
+  expose system
+  use strict arg r
+  signal on syntax name taken
+  r~holdOpened; x = system~locks~takeRecords(self, r~hasRecords); if x == .nil then return .nil
+  return .As400Message~new("*ESCAPE", "CPF5027", "Record" x[4] "of" x[2]~qualified "is in use by job" x[1]".")
+taken:
+  return as400Caught(condition("O"))
+::method reply                             /* to the inquiry -> As400Outcome */
+  expose run lines system
+  use strict arg answer
+  r = run; run = .nil; self~inquiry = .nil; m = r~escape; self~send(m); system~locks~leave(self, .true)
+  if answer == "D" then do; f = system~library("QGPL")~find("QPRINT", "*OUTQ")~spool("QPPGMDMP", self~string, r~dump); lines~append("The dump is spooled file" f~number"."); end
+  return .As400Outcome~new("ESCAPE", m, lines)
+/* ---- MQ: one connection of the job ---- */
+::method mqConnect                         /* MQCONN -> As400MqConnection, or the answer 2059 */
+  expose system mqLink
+  mq = system~mq; if mq~fabric == .nil then return .As400MqAnswer~new(2059, , mq~name)
+  if mqLink == .nil then mqLink = .As400MqConnection~new(mq, self)
+  return mqLink
+::method leaveMq                           /* MQDISC */
+  expose mqLink
+  if mqLink \== .nil then ignore = mqLink~disconnect; mqLink = .nil
+::method end
+  expose temporary system run
+  self~leaveMq; run = .nil; system~locks~leave(self)
+  self~status = "OUTQ"; system~dropTemporary(temporary)
+
+::class As400Outcome public inherit As400Module
+::attribute status get                     /* OK WAITING ESCAPE */
+::attribute message get                    /* the escape message, or .nil */
+::attribute lines get
+::method init
+  expose status message lines
+  use strict arg status, message, lines
+::method ok
+  expose status
+  return status \== "ESCAPE"
+::method text
+  expose message lines
+  out = lines~section(1); if message \== .nil then out~append(message~string)
+  return out~makeString("L", "0A"x)
