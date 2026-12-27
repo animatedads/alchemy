@@ -1,0 +1,35 @@
+2026-12-27; candidate24; parent published candidate23-gddm1 (candidate23
+plus graphics). Native ooRexx 5.3.0 r13938, local Linux, Alchemy Objects
+v0.8, crypto v0.8.6 and journal pointed state v0.1.
+
+Shared decoder: published screen-designer dev6 Graphics5292.cls blob
+43e817ce30ef8bcd5fc3f8150509b34b14594957, Claude Opus 5.6. Adapted
+framing, detached clone, block rollback, minimal geometry and RGB
+conversion for existing Terminal Machine contract.
+
+PASS test_5292_shared_reader.rex
+PASS test_terminal_graphics.rex
+PASS test_3270_graphics_picture.rex
+PASS test_3270_datastream.rex
+PASS test_3270_aids.rex
+PASS test_3270_extended_attributes.rex
+PASS test_3270_operator_input.rex
+PASS test_3270_structured_fields.rex
+PASS test_3270_partition_io.rex
+PASS test_3270_snapshot.rex
+PASS test_tn3270_wire.rex
+PASS test_tn3270e_wire.rex
+PASS test_tn3270_wsf_wire.rex
+PASS test_5250_datastream.rex
+PASS test_5250_query.rex
+PASS test_tn5250_display_driver.rex
+PASS test_s3270_reference.rex
+PASS test_terminal_broker_socket.rex
+
+18/18 targeted tests passed. Additional padded 90/95 continuation,
+FFFF reset, rollback fixtures rerun PASS on final test revision.
+No actual TK5 GDDM or AS400 host contacted; no graphics wire pacing
+qualification. Full estate and grid emulator gates remain Autobuilder
+qualification obligations. Prior candidate23-gddm1 accepted baseline
+retained in manifest. Claude's reported 1500-picture differential was
+not independently rerun here.
