@@ -9,11 +9,11 @@
    The key says how the machine came to where it is: configuration, contents of the reply list, volumes, start, and every input with the
    instruction it was given at. The machine without a clock on the wall depends on nothing else, so the same key and the same instruction are the
    same state. What nobody has done before is stepped and learned; what is known is jumped. What the machine said meanwhile is given again.
-   Terminals, networks and card folders from outside come when they like, so they are taken off the configuration.
+   Terminals, networks, services and card folders from outside come when they like, so they are taken off the configuration.
    A run is always a whole number of STEP instructions after the last input, because the places where the machine looks outside depend on it. */
 ::options digits 20
 ::class S370Timeline public
-::constant module_version "0.4-dev9"
+::constant module_version "0.4-dev10"
 ::constant module_lastChanged "2026-12-27"
 ::constant STEP 250000
 ::attribute machine get
@@ -29,7 +29,7 @@
   expose machine db key point out sizes was packed since jumped stepped begun why clean
   use arg configuration,start,path
   self~every=8; self~learning=.true; self~jumping=.true; self~listener=.nil; jumped=0; stepped=0; point=0; out=.array~new; sizes=.directory~new; since=0; why="LIMIT"
-  c=configuration~offline("tn3270 vnet cards")
+  c=configuration~offline("tn3270 vnet cards services")
   db=.RexxSqlSqliteSession~open(path); do s over .array~of("PRAGMA synchronous=OFF","PRAGMA journal_mode=MEMORY","PRAGMA cache_size=-65536", -
     "CREATE TABLE IF NOT EXISTS point (id INTEGER PRIMARY KEY, parent INTEGER, key TEXT, ic INTEGER, why TEXT)","CREATE INDEX IF NOT EXISTS way ON point(key,ic)", -
     "CREATE TABLE IF NOT EXISTS part (point INTEGER, name TEXT, data BLOB, PRIMARY KEY(point,name)) WITHOUT ROWID", -

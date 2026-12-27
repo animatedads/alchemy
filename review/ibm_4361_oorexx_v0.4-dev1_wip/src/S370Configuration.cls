@@ -18,7 +18,7 @@
    New kinds of device and connection join by S370Configuration~device(kind,class) and ~scheme(name,class). */
 ::options digits 20
 ::class S370Configuration public
-::constant module_version "0.4-dev9"
+::constant module_version "0.4-dev10"
 ::constant module_lastChanged "2026-12-27"
 ::attribute name
 ::attribute processor get
@@ -29,9 +29,9 @@
   expose kinds schemes
   kinds=.directory~new; schemes=.directory~new
   kinds["disk"]=.S370DiskMaker; kinds["console"]=.S370Console; kinds["display"]=.S370Display; kinds["printer"]=.S370Printer; kinds["punch"]=.S370Punch
-  kinds["reader"]=.S370Reader; kinds["tape"]=.S370Tape; kinds["line"]=.S370Line; kinds["lan"]=.S370Lan
+  kinds["reader"]=.S370Reader; kinds["tape"]=.S370Tape; kinds["line"]=.S370Line; kinds["lan"]=.S370Lan; kinds["offload"]=.S370Offload
   schemes["operator"]=.S370OperatorConnection; schemes["panel"]=.S370PanelConnection; schemes["tn3270"]=.S370TN3270Connection; schemes["spool"]=.S370SpoolConnection
-  schemes["cards"]=.S370CardsConnection; schemes["deck"]=.S370DeckConnection; schemes["tapes"]=.S370TapesConnection; schemes["vnet"]=.S370VnetConnection
+  schemes["cards"]=.S370CardsConnection; schemes["deck"]=.S370DeckConnection; schemes["tapes"]=.S370TapesConnection; schemes["vnet"]=.S370VnetConnection; schemes["services"]=.S370ServicesConnection
 ::method device class; expose kinds; use arg kind,class; if arg()>1 then kinds[kind]=class; return kinds[kind]
 ::method scheme class; expose schemes; use arg name,class; if arg()>1 then schemes[name]=class; return schemes[name]
 ::method init
@@ -123,3 +123,4 @@
 ::requires "S370Connections.cls"
 ::requires "S370Lan.cls"
 ::requires "S370Paths.cls"
+::requires "S370Offload.cls"

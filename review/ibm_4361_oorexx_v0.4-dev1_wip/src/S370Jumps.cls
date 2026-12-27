@@ -18,7 +18,7 @@
      end:   1 99  2 instructions  3 address  4 registers  5 storage  6 inputs of a longer one  7 condition code or -1  8 code blocks  */
 ::options digits 20
 ::class S370Learner public
-::constant module_version "0.4-dev9"
+::constant module_version "0.4-dev10"
 ::constant module_lastChanged "2026-12-27"
 ::attribute most                                           /* instructions in one behaviour */
 ::attribute few                                            /* fewer are not worth a jump */

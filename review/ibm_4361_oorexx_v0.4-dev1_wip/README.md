@@ -1,4 +1,4 @@
-# IBM 4361 ooRexx machine, v0.4-dev9
+# IBM 4361 ooRexx machine, v0.4-dev10
 
 Architecture: Tom Dyer. Code, tools and this file: Claude (Opus 5.6), 27 December 2026.
 The rules for disks and channel ends draw on Safety24 to Safety30, code: ChatGPT. The 3270 panel model, its data stream and the
@@ -33,6 +33,7 @@ AWSTAPE files are the formats of disks and tapes.
 | `reader` | 3505 | `cards:FOLDER` reads what is put there, `deck:FILE,FILE` EBCDIC decks |
 | `tape` | 3420 | `tapes:FOLDER` with `mount(name)` |
 | `lan` | an IBM 3172, two units, the even one to read | `vnet:NAME` this process, `vnet:NAME@PORT` also others on this computer |
+| `offload` | an IBM 3172 with Offload: TCP for programs that use X'75' | `services:` ports and addresses of this computer that are named |
 | `line` | a line nobody calls on | |
 
 New kinds join by `S370Configuration~device(kind,class)` and `~scheme(name,class)`.
@@ -98,6 +99,29 @@ computer (`S370Gateway.cls`): it answers ARP and ping and gives the named TCP po
   order, so a network that loses frames makes it slow; the private one does not lose any.
 - The card reader here takes the ASCII bar as X'4F' (code page 037), Hercules as X'6A'. A program that compares with it can see the difference.
 
+## TK5's own servers: HTTPD and FTPD
+
+    offload 07C0 type=3172-3 connect=services: serve=8080,2121,22000-22200
+
+HTTPD, FTPD and other programs for TK5 call TCP/IP with X'75', a private instruction of Hercules. A System/370 does not have it and this processor does
+not either: it stays an operation exception. What answers it is a pair of things a real system could have had.
+
+- **The device** (`S370Offload.cls`): a 3172 that runs TCP itself, as the real Model 3 could, to spare the host the work. How its requests look is ours, because IBM's
+  protocol was not published. `serve` names the ports a program may listen at; they open on 127.0.0.1 only, `8080:18080` opens 8080 as 18080. `reach=HOST:PORT` names what a
+  program may call. Everything else is refused with an error number. A socket belongs to the address space that made it. Names are not looked up.
+- **The program** (`guest/x75offl.asm`): stands in front of the program interruption handler of MVS. When the interruption is X'75' it asks the device and the program goes on;
+  everything else goes to MVS as it was. It checks storage keys, and a page that is not there becomes an ordinary page fault. `PARM='ON,7C0'` puts it in, `PARM=OFF` takes it out.
+  It stays until the next IPL. It needs the SVC 244 of TK5 to be authorized, uses 8 KB of SQA and the storage locations C8 to D3.
+
+No program is changed. To set it up once, with a file whose first two lines are your job card:
+
+    python3 guest/mkx75.py JOBCARD > x75.jcl      put it into the card folder: it assembles, links into SYS2.LINKLIB, and puts it in
+    S HTTPD    S FTPD                             at the console
+    curl http://127.0.0.1:8080/
+
+After a later IPL a step with `PGM=X75OFFL,PARM='ON,7C0'` is enough. A machine frozen with the servers running takes them up again: they listen, and connections
+of before are reported as reset. Without the device the programs end with 0C1, as they always did.
+
 ## Speed
 
 Tom Dyer's idea: run in profile mode, find where behaviour starts and ends, store it under a key, then switch between learning, step by step,
@@ -153,6 +177,10 @@ come when they like, so a timeline takes them off. A database has pages of the g
 - Ping: MVS pinged the Linux kernel, 4 of 4 answered. Linux `ping` sent 17 to MVS, 12 of 56, 3 of 1472 and 2 of 1 byte, and all 17 were answered.
   A packet with a wrong checksum was dropped. On a settled system 60 more: median 32 ms, 19 to 241 ms, none lost.
   LANPING keeps itself in storage by a timer tick: MVS swaps out who waits long, then waits for the end of the open read, and STOP was not heard before the next packet.
+- X'75': TK5's HTTPD 4.5.1 and FTPD 1.3.4, unchanged, on this machine. curl got the start page, 8,947 bytes. An FTP client logged on, listed 8 data sets, read SYS2.PROCLIB(HTTPD),
+  stored 12,000 random bytes and got the same back. Frozen with both running and thawed in another process, both answered again.
+  `tests/test_offload.rex` asks the device request by request; `tests/test_x75.rex` runs the handler, as MVS assembled it, on a bare processor: three pages that are no neighbours,
+  a page that is not there, storage of another key, another instruction, no device.
 - Graphics: the Sample Operating System of TK5's `ctca_demo` draws its logo with programmed symbols in three planes; 0 of 39,168 dots
   differ from the bitmap it was made from.
 - A frozen machine goes on exactly as one that was never stopped.
@@ -164,7 +192,8 @@ come when they like, so a timeline takes them off. A database has pages of the g
 - The codes of the vector drawing orders are GOCA's and not yet checked against an IBM terminal manual. The size of the picture, 720 by 384,
   is IBM's (announcement letters 185-076 and 187-028, found by lane screen-designer).
 - Every display has 24 by 80 characters for programs that use the alternate size.
-- TK5's HTTPD and FTPD stop with 0C1: they use X'75', a private instruction of Hercules for TCP/IP. The 3172 is there in its place, and MVS answers ping over it. A TCP client for MVS is there (`guest/masd3172.asm`), but these two call another interface, `@@75`, and need a server.
+- The handler for X'75' has to be put in after every IPL; it is not yet part of the start of TK5. HTTPD needs 35 to 70 seconds for its 9 KB start page: about 8 to 17 million instructions.
+- HTTPD, FTPD and RETR, STOR, LIST were tried. Lua, REXX and mvsMF behind HTTPD, and BREXX with sockets, were not, apart from mvsMF asking for a password. Datagrams (UDP) are refused.
 - Tapes have been compiled and not yet used by MVS. Lines answer only as if nobody calls.
 - Branches, BXH, BXLE and input-output instructions are tested by the guest, not one by one.
 - DIAGNOSE, WRD and RDD are refused; dual address space is an operation exception; PER is not modelled.
