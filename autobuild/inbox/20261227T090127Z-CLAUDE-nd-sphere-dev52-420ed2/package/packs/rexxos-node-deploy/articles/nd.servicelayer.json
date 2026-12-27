@@ -1,0 +1,48 @@
+{
+ "kind": "article",
+ "id": "nd.servicelayer",
+ "sphere": "rexxos-node-deploy",
+ "version": "0.1-dev35",
+ "title": "service_layer.sh and a service definition: a layer from an alchemy checkout (dev34, dev35)",
+ "section": "use",
+ "summary": "sh service_layer.sh [--alchemy DIR] [--work DIR] --net N --node NAME --zone ZONE [--resolver IP] build NAME makes a service layer (a cpio archive with its sha256 and a manifest) from an alchemy checkout and services/NAME.service. Commands needs and show list the packages and the definition. The packages and the REXX_PATH come from the service package's own integration.json, in its order. The tool refuses a layer that would carry a key file (*.key, *.pem, a secrets folder with content), an init, a boot folder or a platform file. Definition keys: name, layer, package, exclude, remove*, runtime*, setenv*, dir, run*, check (dev35), norestart (dev35), share*, conf, conf.line*, memory, ports, outbound. In values @P@ is /srv/alchemy/packages, @PKG@ the service package, @IP@ the MI service address, @NODE@ and @ZONE@ the node values. Native libraries are a separate layer built by mi_build.sh in a builder MI against the MI userland: recipe cornerman-native (Rexx/SQL with SQLite, the POSIX gap library, librxsock, librxregexp, librxunixsys), source tar in mibuild/src pinned by sha256. dev35: tests/test_service_layer.sh compares the built Cornerman layer with the package's own tools/mi/MANIFEST.txt (config lines, rexxpath order, workdir, selftest and start lines, files lines, state and secrets paths). A service owner who writes such a manifest gets a layer with no translation by the grid chat. Node file keys for the grid step: grid_service, grid_service_mi, grid_service_layers, grid_service_net, grid_service_memory, grid_service_shares. Only the service MI image gets the service layers. The step makes the state folder (root only) and stops if the secrets folder is absent: the deployer never makes or copies a secret.",
+ "authority": "architecture Tom Dyer (22 Dec 2026: \"Want to be able to get cornerman running in a mi on newyork1 to start. This is urgent now.\"); coding and writing Claude (Fable 5.2), grid chat, lane rexxos-node-deploy; Cornerman by the Cornerman chat (Claude (Fable 5.2), lane sleeper-hold); node work run by CODEX-PC (GPT-6)",
+ "invariants": [
+  "The deployer never makes, copies or prints a secret; an absent secrets folder stops the grid step",
+  "A layer adds files only and replaces nothing of the platform",
+  "The MI REXX_PATH is the service package's own, in its order"
+ ],
+ "procedure": [
+  "sh service_layer.sh --alchemy /root/alchemy needs cornerman",
+  "sh mi_build.sh build cornerman-native",
+  "sh service_layer.sh --net 3 --node newyork1 --zone US build cornerman",
+  "sh deploy.sh ed209m --apply --only=newshell,grid"
+ ],
+ "provenance": [
+  {
+   "artifact": "packages/rexxos_node_deploy_v0.1-dev35/README.md",
+   "sha256": "2fa234e46db0ce194d50a00e09997cfdb3f760bbc838b013edf6a6c1855f4675",
+   "claim": "the deployer parts of dev34 and dev35"
+  },
+  {
+   "artifact": "packages/rexxos_node_deploy_v0.1-dev35/tests/check.sh",
+   "sha256": "60a5e961d532de0688148222f4fe15dc4eb07123fa02d47cc8545091edceffc6",
+   "claim": "the package test that runs the layer test and the manifest comparison"
+  },
+  {
+   "artifact": "packages/rexxos_node_deploy_v0.1-dev35/evidence/g8/mi-build-cornerman-native.log",
+   "sha256": "31a193c2a0b7d45b2f4f7d04e162e0dbba48a0509f4d38ae2b6abe452cc6aaff",
+   "claim": "the native layer built in a builder MI: 7 ELF files, every NEEDED found"
+  }
+ ],
+ "related": [
+  "nd.servicemi",
+  "nd.g9",
+  "nd.cornerman",
+  "nd.deploy"
+ ],
+ "qualification_boundaries": {
+  "status": "dev35 Autobuild PASS 20261222T200447Z-f8c331876d7d-4d151268",
+  "field": "dev34: deployed on ED209M (newyork1) on 22 Dec 2026 by order G8_A (ORDER PASS WITH NOTES 2), then orders K8.a, K8.b, F8.a: Cornerman dev26 answers on public TCP 443 in TEST form. dev35: tested in the grid chat workspace under QEMU TCG (no KVM there); not yet on a node when this sphere was written."
+ }
+}
