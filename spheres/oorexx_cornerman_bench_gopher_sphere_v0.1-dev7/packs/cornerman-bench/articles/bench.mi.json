@@ -1,0 +1,36 @@
+{
+ "kind": "article",
+ "id": "bench.mi",
+ "sphere": "cornerman-bench",
+ "version": "0.1-dev7",
+ "title": "In its own MI: store, loss, limits, log",
+ "section": "architecture",
+ "summary": "Tom, 24 December 2026: 'it will need it's own mi'. The bench holds no key and makes no outside call. A session is a recipe in lines of words: program, engine and version, zone, faults, steps, requests. BenchStore writes a new numbered copy ending in the line end and then removes the older, because ooRexx cannot replace a file in one move; reading takes the highest complete copy. After a restart a timeline is run again only when it is asked for. Limits come with the request: steps, sessions, timelines, bytes, seconds. seconds counts for the call as a whole, with waiting for a place; a call without time left answers RATE_LIMITED, keeps what was done and can be asked again; explore then gives the trials it had time for, more, and next. Only the 40 sessions used last stay in memory; the others come back from their recipe. A write repeated under one requestId runs once; open, fault and rollback are known also after a restart. BenchLog writes one line for each call and each run through oorexx_logging and never a word of a program.",
+ "authority": "built and tested offline (architecture Tom Dyer; code and writing Claude (Opus 5.6), 2026-12-27)",
+ "invariants": [
+  "A lost MI costs time, not work",
+  "A recipe of another engine version is refused",
+  "The log never has source, values or titles",
+  "Listing the sessions runs nothing"
+ ],
+ "procedure": [
+  "service~exportTenant(tenant)",
+  "service~eraseTenant(tenant)"
+ ],
+ "provenance": [
+  {
+   "artifact": "packages/oorexx_cornerman_bench_v0.1-dev7/src/BenchStore.cls",
+   "sha256": "1b86ea546e33e20d73ee93780d7804591eb22e5fed4fae89fc01a58f25ddb2d0",
+   "claim": "numbered copies"
+  },
+  {
+   "artifact": "packages/oorexx_cornerman_bench_v0.1-dev7/src/BenchLog.cls",
+   "sha256": "14cadf5a0440ef380a61c697641388055746a34d60a3edbd2d0e8332a390c840",
+   "claim": "log through LogService"
+  }
+ ],
+ "qualification_boundaries": {
+  "status": "327 checks, 57 with Cornerman v0.1-dev42 as a second program and 17 of the page server pass; the 57 also with rexxos_umi_starter and QEMU micro-MIs",
+  "field": "ooRexx 5.3.0 from the RexxLA mirror; QEMU without KVM; not run in a real MI"
+ }
+}
