@@ -1,0 +1,181 @@
+/* As400Telnet.cls - TN5250D: the platform's screens for terminals that come over the network (RFC 1205, RFC 2877).
+ * Architecture: Tom Dyer.  Code: Claude (Opus 5.6).  The parser of telnet and the frame of a record are the Terminal
+ * Machine's (ChatGPT), which has them for the other end; the data stream is the screen designer's.
+ * Nobody signs on over a network without a password, so a server needs an authenticator. */
+::requires "As400Session.cls"
+::requires "As400Network.cls"
+::requires "As400Server.cls"
+::requires "TerminalCore.cls"
+::requires "TelnetProtocol.cls"
+::requires "TN5250Wire.cls"
+
+/* the session's workstation, which keeps the bytes that it drew */
+::class As400WireGlass public subclass ScreenWorkstation
+::attribute drawn
+::method init
+  expose aim files
+  use strict arg terminal, target, files
+  aim = target; self~drawn = ""; self~init:super(terminal, target, files)
+::method draw
+  expose aim
+  use strict arg record, out
+  self~draw:super(record, out)                                                  /* the estate's own 5250 has accepted it */
+  values = .directory~new
+  do f over record~fields
+    if f~isConstant | f~usage == "I" then iterate
+    v = out[f~name]; if v == .nil then iterate
+    values[f~name] = aim~shownAs(f, v)
+  end
+  clear = \record~hasKeyword("OVERLAY"); s = aim~stream(self~file, record, values, clear)
+  if clear then self~drawn = s; else self~drawn = self~drawn || s
+
+::class As400WireSession public subclass As400Session
+::method newGlass
+  use strict arg terminal, target, files
+  return .As400WireGlass~new(terminal, target, files)
+
+/* the server's half of the telnet options */
+::class As400TelnetProfile public inherit As400Module
+::attribute terminalType get
+::attribute refused get                    /* why the other end cannot be served, or "" */
+::method init
+  expose terminalType refused mine theirs
+  terminalType = ""; refused = ""; mine = .set~new; theirs = .set~new
+::method opening
+  return .TelnetCodec~command(.TelnetByte~DO, .TelnetOption~TERMINAL_TYPE)
+::method negotiate
+  expose refused mine theirs
+  use strict arg command, option
+  out = .array~new; known = option == .TelnetOption~BINARY | option == .TelnetOption~EOR
+  select
+    when command == .TelnetByte~WILL then do
+      if option == .TelnetOption~TERMINAL_TYPE then out~append(.TelnetCodec~subnegotiation(option, .TelnetTerminalType~SEND))
+      else if known then theirs~put(option); else out~append(.TelnetCodec~command(.TelnetByte~DONT, option))
+    end
+    when command == .TelnetByte~DO then if known then mine~put(option); else out~append(.TelnetCodec~command(.TelnetByte~WONT, option))
+    otherwise if known | option == .TelnetOption~TERMINAL_TYPE then refused = "The terminal does not take option" option~c2d"."
+  end
+  return out
+::method subnegotiate
+  expose terminalType refused
+  use strict arg option, data
+  out = .array~new; if option \== .TelnetOption~TERMINAL_TYPE | data~left(1) \== .TelnetTerminalType~IS then return out
+  if terminalType \== "" then return out
+  terminalType = data~substr(2)~upper~left(40)~strip
+  if terminalType~left(4) \== "IBM-" then do; refused = "This server speaks to 5250 terminals only, not to" terminalType~translate(copies("?", 32), xrange("00"x, "1F"x))"."; return out; end
+  do o over .array~of(.TelnetOption~EOR, .TelnetOption~BINARY); out~append(.TelnetCodec~command(.TelnetByte~DO, o)); out~append(.TelnetCodec~command(.TelnetByte~WILL, o)); end
+  return out
+::method ready
+  expose terminalType mine theirs
+  return terminalType \== "" & mine~items = 2 & theirs~items = 2
+
+/* one terminal */
+::class As400TelnetPeer public subclass As400Peer
+::attribute session
+::attribute machine get
+::attribute profile get
+::attribute unread                         /* bytes since the last whole record */
+::method init
+  expose machine profile
+  use strict arg socket, place, from
+  self~init:super(socket, place, from); profile = .As400TelnetProfile~new; machine = .TelnetMachine~new(profile); self~session = .nil; self~unread = 0
+::method greeting
+  return self~profile~opening
+::method job
+  if self~session == .nil then return .nil
+  return self~session~job
+::method left
+  if self~session \== .nil then self~session~hangUp
+  self~session = .nil
+
+::class As400TelnetServer public subclass As400Server
+::constant NAME "TN5250D"
+::constant SERVES "*TELNET"
+::method init
+  use strict arg system, authenticator, port = 2323
+  self~init:super(system, authenticator, port)
+::method newPeer
+  use strict arg socket, place, from
+  return .As400TelnetPeer~new(socket, place, from)
+::method patience                          /* 30 seconds to say what it is; a person at a screen has as long as he likes */
+  use strict arg p
+  if p~session == .nil then return 30
+  return 999999999
+::method drop
+  use strict arg p, why
+  self~drop:super(p, why); if p~device \== "" then do; d = self~system~qsys~find(p~device, "*DEVD"); if d \== .nil then d~jobName = ""; end
+::method hear
+  use strict arg p, from
+  b = p~socket~recv(4096); if b == .nil then b = ""
+  if b == "" then do; self~drop(p, "it hung up"); return; end
+  p~unread += b~length; if p~unread > 16384 then do; self~drop(p, "it sends no whole record"); return; end
+  p~machine~feed(b); out = p~machine~drainOutbound; if out \== "" then if \p~write(out) then do; self~drop(p, "it does not read"); return; end
+  if p~profile~refused \== "" then do; ignore = p~write(p~profile~refused"0D0A"x); self~drop(p, "it is no 5250 terminal"); return; end
+  do e over p~machine~drainEvents
+    if e~eventType == "RECORD" & p~session \== .nil then do; p~unread = 0; self~record(p, e~data); if \self~peers~hasItem(p) then return; end
+  end
+  if p~session == .nil & p~profile~ready then self~begin(p)
+::method begin private
+  use strict arg p
+  system = self~system; taken = .set~new; do x over self~peers; taken~put(x~device); end
+  d = system~network~deviceFor(taken); if d == .nil then do; self~drop(p, "no device is varied on"); return; end
+  p~device = d~name; p~session = .As400WireSession~new(system, d~name); p~session~authenticator = .As400Counting~new(self~authenticator, p)
+  self~show(p)
+::method show private                      /* the screen, and: tell me what changed */
+  use strict arg p
+  r = .TN5250RecordCodec~encode(.TN5250Opcode~PUT_GET, p~session~drawn"04520008"x)
+  if \p~write(.TN5250RecordCodec~telnetFrame(r~value)) then self~drop(p, "it does not read")
+::method complain private                  /* the screen stays; line 24 says why, and the keyboard waits for Reset */
+  use strict arg p, why
+  r = .TN5250RecordCodec~encode(.TN5250Opcode~PUT_GET, "0421"x || "22"x || dspfToEbcdic(why~left(76)~strip) || "20"x || "04520008"x)
+  if \p~write(.TN5250RecordCodec~telnetFrame(r~value)) then self~drop(p, "it does not read")
+::method record private
+  use strict arg p, bytes
+  system = self~system
+  r = .TN5250RecordCodec~decode(bytes); if \r~ok then do; self~drop(p, "its record is wrong:" r~code); return; end
+  body = r~value~payload; if body~length < 3 then return                         /* attention, system request: nothing here */
+  why = self~input(p~session, body); if p~session~state == "ENDED" then do; self~drop(p, "signed off"); return; end
+  j = p~session~job; d = system~qsys~find(p~device, "*DEVD"); if d \== .nil then if j == .nil then d~jobName = ""; else d~jobName = j~string
+  if p~misses >= 5 then do; self~drop(p, "five sign ons were refused"); return; end
+  if why == "" then self~show(p); else self~complain(p, why)
+/* cursor, key, and for each changed field: 11, row, column, its text -> the turn as a session takes it.  "" or why not */
+::method input private
+  use strict arg session, body
+  key = self~keyName(body~substr(3, 1)); if key == "" then return "That key does nothing here."
+  t = ""; rest = body~substr(4); fields = session~fieldsShown
+  if key~left(1) \== "F" | key == "F4" | session~keepsData(key) then do while rest \== ""
+    if rest~left(1) \== "11"x | rest~length < 3 then raise syntax 93.900 array("Its input has no field where one belongs.")
+    at = (rest~substr(2, 1)~c2d - 1) * 80 + rest~substr(3, 1)~c2d; e = rest~pos("11"x, 4); if e = 0 then e = rest~length + 1
+    v = fromEbcdic(rest~substr(4, e - 4)); rest = rest~substr(e)
+    name = fields[at]; if name == .nil then raise syntax 93.900 array("Its input is for a field that is not there.")
+    if v~pos(";") > 0 then return "A ; cannot be typed here yet."
+    t = t || name"="v~strip("T")"; "
+  end
+  return session~send(t || key)
+::method keyName private
+  use strict arg aid
+  n = aid~c2d
+  select
+    when aid == "F1"x then return "ENTER"
+    when n >= x2d(31) & n <= x2d("3C") then return "F"n - x2d(30)
+    when n >= x2d("B1") & n <= x2d("BC") then return "F"n - x2d("B0") + 12
+    when aid == "F4"x then return "PAGEUP"
+    when aid == "F5"x then return "PAGEDOWN"
+    otherwise return ""
+  end
+
+/* counts what was refused for one terminal */
+::class As400Counting inherit As400Module
+::method init
+  expose real peer
+  use strict arg real, peer
+::method check
+  expose real peer
+  use strict arg user, password
+  if real~check(user, password) then do; peer~misses = 0; return .true; end
+  peer~misses += 1; return .false
+
+::routine fromEbcdic
+  use strict arg t
+  ascii = xrange("20"x, "7E"x)
+  return t~translate(ascii || " ", dspfToEbcdic(ascii) || "00"x, "?")
