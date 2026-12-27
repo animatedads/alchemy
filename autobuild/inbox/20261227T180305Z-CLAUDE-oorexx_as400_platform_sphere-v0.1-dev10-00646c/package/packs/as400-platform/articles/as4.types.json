@@ -1,0 +1,46 @@
+{
+ "kind": "article",
+ "id": "as4.types",
+ "sphere": "as400-platform",
+ "version": "0.1-dev10",
+ "title": "The object types and commands of the machine",
+ "section": "architecture",
+ "summary": "All 102 external object types with their MI type and subtype and default library as data, and the commands that people know and that are not here, with the reason.",
+ "authority": "built and tested offline (architecture Tom Dyer; code Claude (Opus 5.6), who wrote this; 2026-12-27)",
+ "invariants": [
+  "The codes are IBM's (CL Concepts V5R3; NWSCFG and SQLXSR: IBM i 7.4)",
+  "The classes say which types live here, not the table",
+  "A known type that is not here is ALC0041, an unknown one CPD0084; a known command that is not here is ALC0040"
+ ],
+ "procedure": [
+  "DSPOBJTYP, DSPOBJTYP *HERE",
+  "To map into rexxos_micro_mi read src/object-types.txt: type | MI type and subtype | default library | text",
+  ".As400Types~code('*JRN') is 0901"
+ ],
+ "provenance": [
+  {
+   "artifact": "packages/oorexx_as400_platform_v0.1-dev10/src/object-types.txt",
+   "sha256": "2ed60e9d14c13b3544c5d6b893c0b95a282bb361282a562b7f2dc63b3b8d70a0",
+   "claim": "the table"
+  },
+  {
+   "artifact": "packages/oorexx_as400_platform_v0.1-dev10/src/other-commands.txt",
+   "sha256": "ea4b0aae3b41b6190050219ecc59cdeda1e6f8a26a7ff0b26a76155384d31222",
+   "claim": "commands with their reason"
+  },
+  {
+   "artifact": "packages/oorexx_as400_platform_v0.1-dev10/src/As400Types.cls",
+   "sha256": "f7c7acfc40a1e09e6b465cb259e9313709eb77c57d3b3e60b0b29a41a6a16ab2",
+   "claim": "the reader"
+  },
+  {
+   "artifact": "packages/oorexx_as400_platform_v0.1-dev10/tests/test_everyday.rex",
+   "sha256": "e6022de93f68ca244fe2beeabcdda0a40ac098a08c70d826fb05399f607c727a",
+   "claim": "294 checks, with System Request"
+  }
+ ],
+ "qualification_boundaries": {
+  "status": "197 platform, 67 DDS, 83 save file, 104 session, 87 network, 24 graphics, 117 FTP, 71 MQ, 92 lock, 52 commander, 122 journal, 296 type and command, 73 LR off and 141 office checks pass; the estate's pitfall lint is clean",
+  "field": "ooRexx 5.3.0 built from the GitHub mirror head f6990ea; earlier versions also in Autobuild (r13762); not run on r13196, not compared with a real IBM i"
+ }
+}
