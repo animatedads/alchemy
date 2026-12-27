@@ -1,0 +1,27 @@
+Candidate20, 2026-12-27; rebased onto published candidate19, source level 17.
+Native ooRexx 5.3.0 r13938, Ubuntu 24.04 package, Linux local.
+Dependencies: alchemy_objects v0.8, oorexx_crypto v0.8.6,
+oorexx_journal_pointed_state v0.1.
+
+PASS test_3270_graphics_picture.rex
+PASS test_terminal_graphics.rex
+PASS test_3270_datastream.rex
+PASS test_3270_structured_fields.rex
+PASS test_3270_partition_io.rex
+PASS test_3270_snapshot.rex
+PASS test_tn3270_wire.rex
+PASS test_tn3270e_wire.rex
+PASS test_tn3270_wsf_wire.rex
+PASS test_5250_datastream.rex
+PASS test_5250_query.rex
+PASS gddm_screen_replay.rex (2 synthetic records, 800x480 RGB PPM,
+monochrome PBM and masked text)
+test_terminal_broker_socket.rex: initial local process segfault, then
+two independent retries PASS. Unmodified candidate19 source baseline
+with this same local interpreter also PASS once. Cause unestablished.
+Retain this as a flaky observation, not an all-green regression run.
+
+Full estate and emulator gates have not been run locally for candidate20;
+both inherited gates are submitted to Autobuilder. No actual Muse/TK5
+host capture, live host negotiation or hardware raster oracle yet.
+See GRAPHICS.md for implemented order subset and refusals.
