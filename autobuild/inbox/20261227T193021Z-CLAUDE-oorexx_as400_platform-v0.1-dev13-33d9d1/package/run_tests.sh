@@ -1,0 +1,28 @@
+#!/bin/sh
+# run_tests.sh - Architecture: Tom Dyer.  Code: Claude (Opus 5.6).
+cd "$(dirname "$0")" || exit 2
+bad=0
+rexx tests/test_platform.rex || bad=1
+rexx tests/test_dds.rex || bad=1
+rexx tests/test_logical.rex || bad=1
+rexx tests/test_save.rex || bad=1
+rexx tests/test_session.rex || bad=1
+rexx tests/test_network.rex || bad=1
+rexx tests/test_3270.rex || bad=1
+rexx tests/test_graphics.rex || bad=1
+rexx tests/test_ftp.rex || bad=1
+rexx tests/test_mq.rex || bad=1
+rexx tests/test_locks.rex || bad=1
+rexx tests/test_commander.rex || bad=1
+rexx tests/test_journal.rex || bad=1
+rexx tests/test_everyday.rex || bad=1
+rexx tests/test_storage.rex || bad=1
+rexx tests/test_office.rex || bad=1
+rexx tests/test_crypto.rex || bad=1
+# the command itself, as README.md shows it
+W=$(mktemp -d); rexx as400.rex "$W/sys" attach examples/SHOP >/dev/null || bad=1
+if rexx as400.rex "$W/sys" run "CHGCURLIB SHOP" "CALL STOCKRUN" "DSPSPLF 1" "RUNSQL SQL('SELECT ITEM FROM STOCK WHERE ONHAND > 5000')" > "$W/out" && grep -q "1,224.75" "$W/out" && grep -q WASHER "$W/out"; then echo "the command as400.rex works"; else echo "FAILED the command as400.rex"; cat "$W/out"; bad=1; fi
+printf 'USER=QUSER\nDSPSYSVAL QCCSID\nF3\nF3\n' | rexx as400.rex "$W/sys" screen > "$W/out"; if grep -q "QCCSID = 37" "$W/out"; then echo "its screen works"; else echo "FAILED its screen"; tail -30 "$W/out"; bad=1; fi
+if rexx examples/growth.rex "$W/growth.svg" > "$W/out" && [ "$(wc -c < "$W/growth.svg")" -gt 5000 ]; then echo "examples/growth.rex works"; else echo "FAILED examples/growth.rex"; cat "$W/out"; bad=1; fi
+rm -rf "$W"
+exit $bad
