@@ -1,0 +1,155 @@
+PASS manual compiler/platform macros
+PASS ISO macro isolation
+PASS manual CPU and language options
+PASS options copied
+PASS options read is detached
+PASS big endian local scalar first byte
+PASS little endian local scalar first byte
+PASS all scalar bytes in address order
+PASS local byte writes decode in target order
+PASS signed 64 bit big endian
+PASS 16 bit big endian
+PASS 64 bit big endian
+PASS big endian heap scalar first byte
+PASS little endian heap scalar first byte
+PASS heap byte writes decode in target order
+PASS local heap representation round trip
+PASS big endian local pointer provenance preserved
+PASS big endian heap pointer provenance preserved
+PASS corrupted pointer provenance refused
+PASS partly initialized big endian scalar refused
+PASS basic LP64 struct and member representation
+PASS capture identifies endian profile
+PASS cold recording replay exact
+PASS untrusted AIX replay refused
+PASS wrong target replay refused
+PASS forged ABI refused
+PASS unsupported mode refused
+PASS invalid plain char selection refused
+PASS freestanding not claimed
+PASS unknown CPU refused
+AIX_FINGERPRINT d3b131bb69006afe5ea881cdf2596dc7780367c80580e51303d1182a695b0fb
+
+PASS AIX unsigned plain char and limits
+PASS AIX default unsigned char LP64
+PASS AIX default unsigned char ILP32
+PASS Open XL signed override unsigned macros absent
+PASS ILE unsigned plain char and limits
+PASS signed AIX plain char
+PASS ISO unaffected
+PASS AIX unsigned char macro and promotion
+PASS unsigned character array
+PASS unsigned character string initializer
+PASS unsigned plain string literal type
+PASS strtol char double pointer
+PASS fgets unsigned character result
+PASS fgets signed character result
+PASS heap unsigned plain char representation
+PASS plain char distinct from unsigned char
+PASS argv target character type
+PASS unsigned char profile cold replay
+PASS scanf numeric and shared cursor
+PASS matching failure leaves input and destination
+PASS EOF before first assignment
+PASS partial assignments survive EOF
+PASS bounded string terminator and remaining input
+PASS character conversion no whitespace skip or terminator
+PASS sscanf fixed byte count
+PASS autodetected octal and hexadecimal
+PASS unsigned numeric conversions
+PASS length modifiers
+PASS suppression width literal and percent
+PASS numeric field width
+PASS sscanf matching failure
+PASS sscanf input failure
+PASS AIX unsigned character scan
+PASS unbounded string refused
+PASS bounded format still checked against allocation
+PASS read-only scan destination
+PASS wrong pointer type
+PASS missing pointer argument
+PASS NULL typed destination
+PASS integer scan overflow
+PASS narrow integer scan overflow
+PASS write count security policy
+PASS zero field width
+PASS input-controlled format refused
+PASS scanset range and cursor
+PASS negated scanset does not skip whitespace
+PASS literal closing bracket in scanset
+PASS unbounded scanset refused
+PASS scanset terminator checked
+PASS unterminated scanset refused
+PASS overlapping sscanf source and destination refused
+PASS scanf taint reaches numeric sink
+PASS scanf cursor captured
+PASS scanf evidence cold replay
+CHAR_SCAN_FINGERPRINT ea85a7f8cd3d8dc09be442e1eb117759928189428fbf7a34402a26f8418e6fc
+
+PASS JSON AIX selectable profile
+PASS JSON  AIX big endian
+PASS JSON  AIX replay retains profile
+PASS JSON  unsupported ABI refused without replacing session
+PASS JSON  arbitrary profile refused
+PASS JSON  ISO profile resets endian
+PASS JSON  AIX default unsigned 32
+PASS JSON  AIX default unsigned replay 32
+PASS JSON  AIX default unsigned 64
+PASS JSON  AIX default unsigned replay 64
+PASS JSON  AIX unsigned char via API
+PASS JSON  AIX signed char via API
+PASS JSON  formatted input via API
+PASS JSON  scanf writer visible over API
+PASS JSON  AIX ILP32 profile
+PASS JSON  ILP32 replay
+PASS JSON  LP64 after ILP32
+PASS JSON session open
+PASS JSON source execution
+PASS JSON dynamic branching and nested recovery
+PASS JSON timeline lineage
+PASS JSON paged alternative fault history
+PASS JSON fault audit provenance
+PASS JSON select and rewind branch
+PASS JSON commit fault by stepping
+PASS JSON replayed branch result
+PASS JSON baseline preserved
+PASS JSON last writer identifies dummy API
+PASS JSON manual intervention over transport
+PASS JSON undo intervention
+PASS JSON bad request is recoverable
+PASS JSON byte-exact source and integer text
+PASS MCP initialize and exact string request id
+PASS MCP 13 advertised tools, notification has no response
+PASS MCP AIX selectable profile
+PASS MCP  AIX big endian
+PASS MCP  AIX replay retains profile
+PASS MCP  unsupported ABI refused without replacing session
+PASS MCP  arbitrary profile refused
+PASS MCP  ISO profile resets endian
+PASS MCP  AIX default unsigned 32
+PASS MCP  AIX default unsigned replay 32
+PASS MCP  AIX default unsigned 64
+PASS MCP  AIX default unsigned replay 64
+PASS MCP  AIX unsigned char via API
+PASS MCP  AIX signed char via API
+PASS MCP  formatted input via API
+PASS MCP  scanf writer visible over API
+PASS MCP  AIX ILP32 profile
+PASS MCP  ILP32 replay
+PASS MCP  LP64 after ILP32
+PASS MCP session open
+PASS MCP source execution
+PASS MCP dynamic branching and nested recovery
+PASS MCP timeline lineage
+PASS MCP paged alternative fault history
+PASS MCP fault audit provenance
+PASS MCP select and rewind branch
+PASS MCP commit fault by stepping
+PASS MCP replayed branch result
+PASS MCP baseline preserved
+PASS MCP last writer identifies dummy API
+PASS MCP manual intervention over transport
+PASS MCP undo intervention
+PASS MCP bad request is recoverable
+PASS MCP byte-exact source and integer text
+API 66 assertions, 0 failures
