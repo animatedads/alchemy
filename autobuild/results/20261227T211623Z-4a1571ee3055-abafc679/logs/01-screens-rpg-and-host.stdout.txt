@@ -1,0 +1,420 @@
+  ok   EDTCDE(J) on 5,2 takes 7
+  ok   EDTCDE(K $) on 7,2 takes 11
+  ok   EDTCDE(1 *) on 8,2 takes 10
+  ok   EDTCDE(Z) on 6,0 takes 6
+  ok   EDTCDE(J) on 9,2 takes 13
+  ok   EDTCDE(Y) on 6,0 takes 8
+  ok   EDTCDE(3) on 4,2 takes 5
+  ok   signed numeric, input: one more for the sign
+  ok   numeric only with decimals, input: one more for the point
+  ok     output: the program's length
+  ok   two records, their fields
+  ok   a relative position is resolved
+  ok   a text carried on with '-', its doubled quote
+  ok   a conditioned keyword keeps its indicator
+  ok   a hidden field has no place
+  ok   no errors in it
+  ok   no line written is over 80
+  ok   written, read and written again: the same lines
+  ok   comments are still there
+  ok   the columns: name 19, length 30-34, decimals 36-37, usage 38, line 39-41, position 42-44
+  ok   refused: Line 2: a help specification
+  ok   refused: is '2','0X'
+  ok   refused: before the first record
+  ok   refused: a quote is not closed
+  ok   refused: two fields F
+  ok   refused: the line '2' does not end in position 41
+  ok   refused: the length '5' does not end in position 34
+  ok   DATE with edit code Y takes 8, and shows in the picture
+  ok   refused: DSPSIZ
+  ok   planted at B  1  1: beginning attribute character
+  ok     allowed at B  2 78
+  ok   planted at B 25  2: off a screen
+  ok   planted at B 24 78: runs off the end
+  ok   F1 at 2,2 for 5, F2 at 2,7: refused
+  ok   F1 at 2,2 for 5, F2 at 2,8: allowed
+  ok   F1 at 2,2 for 5, F2 at 2,4: refused
+  ok   F1 at 2,76 for 5, F2 at 3,1: refused
+  ok   name A2345678901: 10 are the most
+  ok   name 1ABC: begins with a letter
+  ok   the form is 320 by 192 dialog units
+  ok   BALANCE is on its cells: x 92, y 40, w 52
+  ok   an output field is read only, F3=Exit a button
+  ok   the designer writes a program from it
+  ok   form to source with nothing changed: the same lines
+  ok     and no report
+  ok   dragged: the nearest cell, and the control put on it
+  ok     its edit code and conditioned colour stayed
+  ok   a new entry field: 15 characters, both, lower case kept
+  ok   a new button F12=Cancel: its text, and CA12
+  ok     still no errors
+  ok   a text on two lines is left off the form, and that is said
+  ok     and kept in the source
+  ok   a new text past the right edge is refused
+  ok   a list box is refused by name
+  ok   a form of another size is refused
+  ok   Set: 9 2, then EDTCDE(J)
+  ok   Set: EDTCDE(L) takes the place of J; -EDTCDE takes it away
+  ok   Set: nonsense is said
+  ok   the host lists the view
+  ok   nothing yet: how to begin
+  ok   New screen
+  ok   Form to source
+  ok     the project's document ORDERS.dspf has it
+  ok   Set on the field's row
+  ok   5250 check, by the Terminal Machine
+  ok   DDS typed into the document: 19 rows, no error
+  ok   Source to form: a new form CUSTREC
+  ok   5250 check of CUSTREC
+  ok   5250 check of CONFIRM
+  ok   an overlap is not written, and the source is untouched
+  ok   source that cannot be read says its line
+  ok     and is not written over
+t01_screens: 72 of 72 checks passed
+t02_random: 300 screens of 3469 fields and texts written, 300 the same on the 5250, 0 too crowded, 0 wrong
+  ok   RPG III, by fields: every column its own
+  ok   RPG IV: EVAL has an expression from 36
+  ok   a definition
+  ok   a literal keeps its quotes and blanks
+  ok   refused: has 10 columns
+  ok   refused: has no field WIDTH
+  ok   a line without a slip has none
+  ok   a slip: everything from MULT on one column left
+  ok   a slip: column 43 of a definition belongs to nothing
+  ok   a slip: a length not at the right
+  ok   colours: EVAL a keyword, *INLR a directive word
+  ok     a comment in column 7
+  ok     behind **FREE all is free form
+  ok     behind ** all is data, until another program begins
+  ok     CL: a comment over two lines
+  ok   completion in the operation: EVAL, EVALR; no names
+  ok     in the expression: the program's GROSS
+  ok     functions
+  ok   nothing yet: how to begin
+  ok   New
+  ok   Line: three put in by their fields
+  ok     the editor is sent to it
+  ok   Check, by the Machine Interface engine
+  ok   Run: it prints 42, and N is 42
+  ok   Step: back to the first statement
+  ok     N is 6 there
+  ok     one statement on: line 4, N is 42
+  ok     and back: N is 6 again
+  ok   Test: kept, with the advice to read it
+  ok     it passes, and the view says what a kept test is worth
+  ok     the program changed: the test fails and says how
+  ok   Check: a name that is not there, at the person's own line
+  ok   Run: divided by zero, at line 3
+  ok   RPG IV calls RPG III of the same project
+  ok   a mistake in the called member is shown there, not in the caller
+  ok   tests that cannot be read say their line
+  ok   Try: typed on the 5250, what the program gets
+  ok     the screen shows it
+  ok     F3 is a CA key: no fields
+  ok     F7 is no key of this screen
+  ok     an output field takes no input
+  ok     letters in a number: said
+t03_rpg: 42 of 42 checks passed
+t04_columns: 5 programs, 172 lines by columns; 0 with something outside a field, 0 on the wrong side, 0 not the same when put together, 0 marked by the editor
+  lines by sheet:  rpg C 41, rpg E 1, rpg F 3, rpg IF 1, rpg IR 1, rpg OF 9, rpg OR 4, rpgle C 24, rpgle CX 35, rpgle D 30, rpgle F 3, rpgle H 2, rpgle IF 1, rpgle IR 1, rpgle OF 11, rpgle OR 5
+  ok   Run stops at the screen, at the EXFMT line
+  ok     the screen has the program's values, edited
+  ok     and says which fields can be typed
+  ok   Send: letters in a number are refused at the keys, the program knows nothing
+  ok     a key the screen does not have, too
+  ok   Enter: the program goes on and waits again
+  ok   Step back from the screen
+  ok     there nothing can be sent
+  ok   forward again, F6: *IN06 on, customer 1043
+  ok   F3: the other screen; the first is gone from the glass
+  ok   ANSWER is typed small and arrives large (no CHECK(LC))
+  ok     a CA key brought no name
+  ok     nothing waits now
+  ok   kept with what was shown and sent
+  ok   played again: passes
+  ok   the program changed: the test says what the screen does not show
+  ok   the workstation gone: RPG1255; a test that sends too little says so
+  ok   RPG III waits at CONFRM
+  ok     and has the answer
+  ok   BALANCE is red with 40 on, and not without
+  ok   N40, and 40 without 41
+  ok   signed numeric: digits, the point is where the field has it
+  ok   numeric only: the point is typed
+  ok     too much is said
+  ok   numeric shift: letters are dropped (IBM's 5_KAK_ without the sign)
+  ok   edited numbers: 702 against the engine's %EDITC
+  ok   the engine's reader and this one: the same formats, fields and places
+t05_workstation: 27 of 27 checks passed
+  ok   the example has no errors
+  ok   read, written, read, written: the same
+  ok   a page of 5 on lines 7 to 11
+  ok   the picture has the lines of a page and More...
+  ok   a control record not right behind
+  ok   SFLSIZ less than SFLPAG
+  ok   a page over the end of the screen
+  ok   no SFLDSP
+  ok   a heading on the subfile's lines
+-- exchange, a page, keys
+  ok   it waits at the control record
+  ok   page 1: customers 1 to 5, More...
+  ok     a record's own indicator colours only that record
+  ok   a field of a record that is not on the page
+  ok   typed in record 2, page down: the page turns, the program is not told
+  ok     page 2: 6 to 10
+  ok     what was typed in the head is still there
+  ok   typed in record 7, page down
+  ok     page 3: 11 and 12, the rest blank, Bottom
+  ok   page up, page up: 2 stands in record 2
+  ok   page up on page 1: said, nothing sent
+  ok   Enter with record 1
+  ok     the program gets it
+  ok     the head's field, by its name
+  ok     records 1, 2 and 7, and no others
+  ok   to the last page and past it: the program's key
+  ok     AID PAGEDOWN and record 12
+  ok     nothing of the last round is left in it
+  ok   SFLRCDNBR(CURSOR) 8: its page, the cursor in it
+  ok   a CA key brings nothing
+  ok     only the key
+  ok   SFLRCDNBR 13 of 12 is refused
+  ok   SFLDSP with no records is refused, as IBM's text says
+  ok   SFLDSP off: the head alone
+  ok   WRITE, then READ with no records given again
+  ok     and it can be typed in and paged
+  ok     record 3 comes back
+  ok   SFLSIZ = SFLPAG: page down goes to the program at once
+  ok     page up, which the DDS does not name, is refused in words
+  ok   SFLDROP is refused by name
+  ok   5250 check on the control record: the same picture on both
+  ok   Try: sample records, and what the program gets
+  ok   Try PAGEDOWN: the next page
+  ok   the record of the list as a form and back: the source is the same
+  ok   60 random lists, 198 keys: pages, kept options and CHANGED as a plain table says
+t06: 44 of 44
+  ok   1-35: a red line on green, the pen writes the manual's 17 bytes
+  ok     the display takes them: Cmd-12, switched on, mode ended
+  ok     red from (0,10) to (100,50), green elsewhere
+  ok   2-92: polyline of three points
+  ok   2-96: the same as a polygon
+  ok   2-81: red two steps darker
+  ok   2-85: begin with the third segment, 1 pel
+  ok   2-89: solid edge, +45 degree fill, 3 to the left
+  ok   2-86: red over white is white by OR, turquoise by XOR, red by replace
+  ok   2-81: the colour of index 1 then
+  ok   a style, twice round
+  ok   2-85: its picture: 1 pel, 2 off, then 10, 2, 2, 2
+  ok   2-94: a scan line: 3 set, 5 not, 4 set
+  ok     over the edge it is cut off
+  ok   2-90: the background is written with the current function
+  ok   2-96: a shield is left out, a shield in a shield is not
+  ok     and the next polygon has none
+  ok   inside only and boundary only
+  ok   300 points: spanned with 91, no block over 256
+  ok     one line comes out
+  ok   a short block is filled with 40
+  ok   FFFF: reset, Cmd-8
+  ok   a block without FF when no picture is under way is refused
+  ok   96: no key is sent back
+  ok   G1: a byte that is none: Cmd-10, mode ended
+  ok   G2: an order that is none: Cmd-10, mode ended
+  ok   G3: colour index 0 cannot be changed: Cmd-10, mode ended
+  ok   G3: marker 9: Cmd-10, mode ended
+  ok   G4: over 128 edges
+  ok   G5: a marker over the edge: said (Cmd-9), and the others are drawn
+  ok   the pen refuses lines(480, 0)
+  ok   the pen refuses lines(0, 288)
+  ok   the pen refuses color(8)
+  ok   the pen refuses table(0, 1, 1, 1)
+  ok   the pen refuses marker(9)
+  ok   the pen refuses style(16, 0, 0, 0)
+  ok   characters and picture on one station
+  ok     a key for each block
+  ok     after the picture characters again
+  ok     as SVG, with its text
+t07: 40 of 40
+g5292: 300 of 300 pictures, 0 different
+3 graphic blocks, 700 bytes; keys sent back: 6F3C 6F3C 6F3C
+  ok   without GSWIN the window is 0 to 100: corner to corner
+  ok     colour 0 is green on a display; the keys of the blocks are good
+  ok   a window of its own
+  ok   GSMIX 1: colour 2 and then 4 give 6
+  ok   GSMIX 1: colour 3 and then 5 give 7
+  ok   GSMIX 4: colour 3 and then 5 give 6
+  ok   GSMIX 4: colour 7 and then 7 give 0
+  ok   GSMIX 2: colour 7 and then 1 give 1
+  ok   GSMIX 0: colour 5 and then 2 give 2
+  ok     colour 1 is blue on the glass, 2 red, 4 green
+  ok   GSPLNE and GSVECM draw the same line
+  ok   line type 1 is dotted, 8 is invisible
+  ok   line width 2; a new segment has the defaults again
+  ok   a full arc in a square picture space: as wide as it is high on IBM's screen of 1 by .529663
+  ok   a positive angle goes counterclockwise, and the position is at its end
+  ok   GSCLP 1: nothing outside the viewport
+  ok   a figure in a figure is a hole
+  ok   two figures side by side are both filled
+  ok   patterns 0 and 16 are solid, 15 is empty
+  ok     1 to 8 get thinner, as IBM says
+  ok     9 stands and 10 lies
+  ok     11 rises to the right, 13 falls
+  ok   a marker that does not fit is left out, the other is drawn
+  ok   GSCHAR: x 10, y 22 of 80 by 24 is line 2, position 11; the length counts
+  ok     each of 288 cells is hit by its own number
+  ok   GSIMG: the first row on top, 1 is a pel
+  ok   an H in a box of 10 by 20 stands where the font has it: 5 to 19 of 24 across, 7 to 28 of 32 up
+  ok   GSQTB: top left, bottom left, top right, bottom right, the next letter
+  ok   GSCD 1: three letters go to 30 0
+  ok   GSCD 2: three letters go to 0 -60
+  ok   GSCD 3: three letters go to -30 0
+  ok   GSCD 4: three letters go to 0 60
+  ok   GSCA 0 5: the line goes up, the length does not count
+  ok   a new line is one box lower
+  ok   mode 0 set 0: letter by letter as in one piece
+  ok   mode 3 set 0: letter by letter as in one piece
+  ok   mode 3 set 65: letter by letter as in one piece
+  ok   V sets have even spacing, W sets their own widths
+  ok   all 94 characters of ADMMVSS
+  ok   all 94 characters of ADMUVSRP
+  ok   all 94 characters of ADMUWDRP
+  ok   all 94 characters of ADMUWCRP
+  ok   all 94 characters of ADMUWTRP
+  ok   all 94 characters of ADMUWCIP
+  ok   all 94 characters of ADMUWTIP
+  ok   all 94 characters of ADMUWCSP
+  ok   all 94 characters of ADMUWGEP
+  ok   all 94 characters of ADMUWGGP
+  ok   all 94 characters of ADMUWGIP
+  ok   GSCH 1 1 leans to the right by its height
+  ok   GSCH 0 -1 puts it on its head: the bar of the T is below
+  ok   line type and width do not change letters
+  ok   FSPCLR and FSFRCE: an empty screen
+  ok   nothing is sent before FSFRCE
+  ok   ASREAD sends, and waits
+  ok     called again without a key it waits on, and sends nothing twice
+  ok     a key that is none
+  ok     key ENTER comes back as 0 0 0
+  ok     key F3 comes back as 1 3 0
+  ok     key CLEAR comes back as 5 0 0
+  ok     key ROLLUP comes back as 6 0 0
+  ok   refused: GSCM 2
+  ok   refused: GSCM 1
+  ok   refused: GSCS 65
+  ok   refused: GSLSS 2 ADMVMOB 65
+  ok   refused: GSLSS 1 ADMMVSS 65
+  ok   refused: GSLSS 2 ADMMVSS 64
+  ok   refused: GSCB 0 1
+  ok   refused: GSCA 0 0
+  ok   refused: GSCH 1 0
+  ok   refused: GSCD 5
+  ok   refused: GSMIX 3
+  ok   refused: GSLT 9
+  ok   refused: GSMS 65
+  ok   refused: GSPAT 17
+  ok   refused: GSCOL 9
+  ok   refused: GSARC 0 0 90
+  ok   refused: GSELPS 1 1 1 1 1
+  ok   refused: GSCLP 2
+  ok   refused: GSVIEW 0 2 0 1
+  ok   refused: GSWIN 0 0 1 1
+  ok   refused: GSMOVE 1
+  ok   refused: GSMOVE A 1
+  ok   refused: GSENDA
+  ok   refused: FSINIT
+  ok   refused: DSUSE 2 1
+  ok   refused: an area in an area
+  ok   refused: anything before FSINIT
+  ok   the engine can ask for the types
+t08: 89 of 89
+75 blocks sent
+ASREAD waits; 8 blocks sent
+ASREAD: 1 3 0 (1 is a function key, then its number)
+  ok   the list waits, with the program's records
+  ok     five of seven, and More...
+  ok   Page Down turns the page without the program
+  ok   Enter: READC has the records of both pages, the last one is on the screen
+  ok     the other was updated too
+  ok   Page Down at the end is the program's: it loads five more
+  ok   a choice that VALUES does not have is refused at the keys
+  ok   F3 ends it; one was deleted
+  ok   the chart waits at its picture
+  ok     the sketch has the bars, the texts are listed
+  ok     a picture has no fields
+  ok     nor a key F99
+  ok   *PICTURE keeps it as an SVG document
+  ok     with lines, letters and bars
+  ok   F3: the program goes on to its end
+  ok     and no picture waits
+  ok   kept as a test and played again
+  ok     another chart: the test says what the picture does not show
+  ok   a project without any screen can draw
+  ok   VALUES, RANGE, COMP and CHECK(AB), text in the order of EBCDIC
+t10: 20 of 20
+  ok   ACTSET: 93 fields, none wrong
+  ok   written, it is the same source
+  ok   the 3270 shows what is drawn
+  ok   a key and what was typed come back
+  ok     PA1 brings no fields
+  ok     nine characters do not fit into eight
+  ok     a protected field takes none
+refused, with the line
+  ok   OCCURS
+  ok   a map not at line 1
+  ok   an attribute there is not
+  ok   a text not closed
+  ok   a macro this does not know
+  ok   overlap
+  ok   a name of eight
+  ok   off the end
+cards
+  ok   a long text goes over cards and comes back
+random maps
+  ok   300 maps of 12533 fields: 298 the same on the 3270 and after BMS, 2 with fields too close
+  ok     the assembler constants are that screen, byte by byte
+the view
+  ok   a form becomes a BMS map
+  ok     the terminal shows it
+  ok     a key is tried
+t11: 21 of 21
+the session
+telnet
+
+24 checks, 0 failed
+objects: a name, a type, a library
+the library list decides
+commands
+data queues
+files are the database
+programs and the platform
+   SHOP/QCLSRC(TAKES) has 5 lines.
+who may do what
+adopted authority
+limited capabilities
+batch
+over a power down
+
+197 checks, 0 failed
+the referee: one fault each, on the right line and position
+references
+logical files
+a program through a logical file
+another job changes a record while the program has it
+level check
+
+67 checks, 0 failed
+sign on
+commands and programs
+menus
+lists to work with
+who sees what
+the operator
+
+104 checks, 0 failed
+lines and interfaces
+XTP
+routes and hosts
+who may
+a terminal
+what comes over a network
+
+87 checks, 0 failed
+t09: fine
+run_all: PASS
