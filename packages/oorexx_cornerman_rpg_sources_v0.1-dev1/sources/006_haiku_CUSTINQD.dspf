@@ -1,0 +1,14 @@
+     A                                      DSPSIZ(24 80 *DS3)
+     A                                      CA03
+     A          R CUSTSCR
+     A                                  1 28'Customer Inquiry'
+     A                                  5 10'Customer number . . .'
+     A            CUSTIN         5S 0B  5 35EDTCDE(Z)
+     A                                  7 10'Name . . . . . . . .'
+     A            CNAME         20A  O  7 35
+     A                                  8 10'Balance . . . . . .'
+     A            CBAL          12A  O  8 35
+     A                                  9 10'Credit left . . . .'
+     A            CCRED         12A  O  9 35
+     A            MSG           40A  O 12 10
+     A                                 23  2'F3=Exit'

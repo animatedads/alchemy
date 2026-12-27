@@ -1,0 +1,10 @@
+
+
+WHAT THE RPG IV OF THIS MACHINE TAKES
+- A file is described by an F specification in fixed form (no DCL-F). READ, CHAIN and UPDATE of a database file are C specifications in fixed form, with an indicator for "no record" or "end of file" (no %EOF, no %FOUND).
+- In RPG IV a C specification has factor 1 in column 12, the operation in 26, factor 2 in 36, the result in 50, and the three indicators in 71-72, 73-74 and 75-76.
+- The compiler's messages name the places of the older RPG III. For columns 54 and 55 read 71 and 72, for 56 and 57 read 73 and 74, for 58 and 59 read 75 and 76.
+Two lines with their columns, to copy the spacing from:
+.........1.........2.........3.........4.........5.........6.........7.........8
+     C     KEYFLD        CHAIN     SOMEFILE                           91
+     C                   READ      SOMEFILE                               90
