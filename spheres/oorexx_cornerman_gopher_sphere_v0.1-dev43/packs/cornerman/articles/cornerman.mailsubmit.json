@@ -1,0 +1,79 @@
+{
+ "authority": "project-artifact",
+ "id": "cornerman.mailsubmit",
+ "kind": "article",
+ "sphere": "cornerman",
+ "section": "operations",
+ "title": "Sign-in mail from a node: mail=SUBMIT, mailcheck and the test mailer (dev28)",
+ "summary": "Architecture Tom Dyer (22 Dec 2026: \"continue\" to mail=SUBMIT; the mail server is to run in an MI on london1). Code Claude (Fable 5.2). Autobuild run 20261222T202920Z-a09c6cdbe8c0-8a1714b8. Expectations sealed before code (REQ-00014047): SB01-SB14, OB01-OB04 (the test mailer, proposed by Claude; Tom may strike it) and PV07. WHY: sign-in is by a one-time link sent by mail, and until dev28 a node could not send it. CONFIG: mail=SUBMIT; submithost (the name in the server certificate); submitca (a PEM file, the only CA accepted); submitport (587); submitaddress; submithelo; submittimeout (15 s); smtpbridge. mail.key and mail.crt in secrets sign each mail (S/MIME). HOW: the mailer is CmRemoteMailer of dev18 (draft file, outbox record, request, reply: unchanged). CmSubmitCarrier in CornermanMailSmtp.cls is its carrier. It sends the draft with the SMTP Secure Stack client RxSockStartTlsSmtpRelayTransport (packages/oorexx_smtp_secure_stack_v0.1-dev7.8, ChatGPT; used, not changed). STARTTLS is required and the certificate is checked against submitca and submithost. STATES: 250 gives ACCEPTED. A final 5xx gives REFUSED. A 4xx, no listener, no STARTTLS or a bad certificate leaves the request QUEUED; a listening node tries again every mailretry seconds (30). A request older than 900 s is REFUSED MAIL_STALE. A draft whose SHA-256 differs from the request is REFUSED MAIL_DRAFT_MISMATCH. COMMAND: rexx cornerman.rex mailcheck --config FILE talks to the mail server up to the second EHLO and sends no mail; it prints mailcheck PASS protocol cipher (exit 0) or mailcheck FAIL CODE (exit 1). selftest checks the mail config and files only. TEST MAILER: mail=OUTBOX writes each mail to ROOT/testmail/NAME.txt (mode 600), keeps 20, sends nothing. It is for a node with no mail server yet and is not for real users. Switching it on is Tom's decision. LIMITS: no SMTP AUTH and no client certificate (the stack client has neither); the stack has no submission listener yet, so the tests use its SmtpWireServer; a send holds the service for one SMTP dialogue; the connect time limit was not measured against a silent network; after a tick sends a request again its new state is read at the next tick. DEFECT FOUND IN THE STACK (REQ-00014071 to ChatGPT, lane mail): when a client closes before the server has written its last bytes, SmtpWireServer with TLS writes to the closed socket for ever and serves no one else. The stack client closes right after QUIT. Cornerman therefore reads to the end of the stream (at most 2 s) before it closes (CmSubmitSocket). ALSO CHECKED ON dev27 (not a sealed test): the official MCP SDK client 1.32.3 connected to the listener, did discovery, registration, sign-in, consent, token exchange, tools/list, tools/call and refresh without a protocol fault.",
+ "invariants": [
+  "Mail is never sent in clear: without STARTTLS and a certificate from submitca for submithost, nothing is sent.",
+  "The carrier logs draft ID, request ID, state and code; never the address, the subject or the text.",
+  "CornermanMailSmtp.cls is loaded only for mail=SUBMIT and mailcheck.",
+  "mail=OUTBOX sends nothing to any network and is not for real users."
+ ],
+ "provenance": [
+  {
+   "artifact": "autobuild/receipts/20261222T202642Z-CLAUDE-cornerman-dev28-a140a2.json",
+   "sha256": "8f44f46cd4bf9c404f717b435ca0008e9a609223cbe1266e484814dc4494e965"
+  },
+  {
+   "artifact": "packages/oorexx_cornerman_v0.1-dev28/CornermanMailSmtp.cls",
+   "sha256": "aebe17686d16c47ba92e2ba1a166199af01ce65983809412254013cd8eb8f4e0"
+  },
+  {
+   "artifact": "packages/oorexx_cornerman_v0.1-dev28/CornermanMailSubmit.cls",
+   "sha256": "01bc85533838af693ecd752717f66726808aaa30034d187a63b1643898d72c80"
+  },
+  {
+   "artifact": "packages/oorexx_cornerman_v0.1-dev28/CornermanSelfTest.cls",
+   "sha256": "0589f9d36ed3e6e0292d8042ce4a006bf93f7edf9b68f17fdda607cadaeabe55"
+  },
+  {
+   "artifact": "packages/oorexx_cornerman_v0.1-dev28/CornermanListener.cls",
+   "sha256": "f4115840fe3eb63911a306cb61bda4cb7ca524870236a9c72e01221fcbc83e79"
+  },
+  {
+   "artifact": "packages/oorexx_cornerman_v0.1-dev28/cornerman.rex",
+   "sha256": "802f81c2ba1c1e9f657b4a272a9278d60486b64d1c3131c530dc5b251f45a50b"
+  },
+  {
+   "artifact": "packages/oorexx_cornerman_v0.1-dev28/tools/mi/MANIFEST.txt",
+   "sha256": "e72ee909ca505b8bcb4f07fcdb0a1975d4be012b43d7916714f3edb66fa34c87"
+  },
+  {
+   "artifact": "packages/oorexx_cornerman_v0.1-dev28/tests/mailsubmit/expected.txt",
+   "sha256": "40536b85a6efdebd48a71f60c121c5ec198659e8b3cdb55facd3391dd921fd2b"
+  },
+  {
+   "artifact": "packages/oorexx_cornerman_v0.1-dev28/tests/mailsubmit/outbox.txt",
+   "sha256": "663e930b5a00c0d63b022e17dec5a4036fd2c62c4d1e2828b6133889d453b26b"
+  },
+  {
+   "artifact": "packages/oorexx_cornerman_v0.1-dev28/tests/mailsubmit/versions.txt",
+   "sha256": "9d0812350f4d53007f758889047d1614c5c229e00188ba143900901ef9318d07"
+  },
+  {
+   "artifact": "packages/oorexx_cornerman_v0.1-dev28/tests/mailsubmit/SEAL.sha256",
+   "sha256": "a5d0cb12f3734bd96edc0b11169b96c8f4f7cb6fdcafe4fc75d73d99252a11c9"
+  },
+  {
+   "artifact": "packages/oorexx_cornerman_v0.1-dev28/tests/unit_mailsubmit.rex",
+   "sha256": "cc4e78eab52d6db49f3081e7b3d00b9d2d8113b72ba020fcd881a5f20235a999"
+  },
+  {
+   "artifact": "packages/oorexx_cornerman_v0.1-dev28/tests/mailsubmit_fixture.rex",
+   "sha256": "31e7ae9a77ab5cf72ea3ee64fdd6b92e37df01bed06e2185ec53644731a89f66"
+  },
+  {
+   "artifact": "packages/oorexx_cornerman_v0.1-dev28/README.md",
+   "sha256": "c0e46d62b676c4ee0a27b52fe6dbcfd3317be9de781ba68c5ed086c6e7cd95d9"
+  }
+ ],
+ "related": [
+  "cornerman.mi",
+  "cornerman.listener",
+  "cornerman.start",
+  "cornerman.next"
+ ]
+}
