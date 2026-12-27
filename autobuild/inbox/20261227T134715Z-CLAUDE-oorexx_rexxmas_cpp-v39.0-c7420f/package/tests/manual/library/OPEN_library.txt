@@ -1,0 +1,28 @@
+Forms of the standard library that were taken out of the probe lines of v38.5 and v38.6 because the interpreter refuses them by name.
+Each one is refused with a message; none gives a wrong answer.
+
+<span>        a std::span of a std::string
+<functional>  std::reference_wrapper, std::ref and std::cref kept in a container
+<iterator>    std::istream_iterator, std::make_reverse_iterator, std::make_move_iterator, std::iterator_traits
+<cmath>       std::div, std::fpclassify, std::scalbn, std::frexp, std::modf
+<string>      string::copy, string::capacity (its value is the library's own choice)
+<iomanip>     std::showpoint
+<istream>     gcount, tellg, seekg, unget, putback
+<ios>         setf and unsetf with a base
+<optional>    std::in_place
+<map>         extract (node handles)
+<forward_list> erase_after of a range, insert_after of more than one value
+<exception>   noexcept of a call into the library
+<algorithm>   std::minmax of two values that are gone after the statement, kept in a pair of values
+<algorithm>   std::sort by reverse iterators of a string
+<ranges>      std::ranges::subrange sr(a, b); as a declaration (auto sr = std::ranges::subrange(a, b); works)
+<ranges>      next, prev and advance of a subrange; auto [in, out] = std::ranges::copy(...)
+<ranges>      a member function of a library class as the function of a view: std::views::transform(&std::string::size)
+<ranges>      std::ranges::range_value_t and the other type aliases of <ranges>
+<ranges>      template <std::ranges::input_range R> f(R&&) and f(std::ranges::input_range auto&&): by value and by const reference they work
+<ranges>      begin(), end() and an algorithm on a view with a function that changes or prints something (a range-for over it works)
+<ranges>      std::views::split of what is no text; rbegin and rend of a view; std::views::reverse of a filter view with such a function
+<random>      std::random_device (other numbers at each run); the other distributions (poisson, binomial, discrete, exponential ...); seed_seq; uniform_real_distribution<float>; == of two engines; << and >> of an engine
+<functional>  hash<int>()(x) without std:: after using namespace std (with std:: it works)
+<istream>     after std::noskipws, a read of a number or a string that meets a blank
+<classes>     two classes of one name in two namespaces where one of the namespaces is inside another one, or where the class is reached by using namespace

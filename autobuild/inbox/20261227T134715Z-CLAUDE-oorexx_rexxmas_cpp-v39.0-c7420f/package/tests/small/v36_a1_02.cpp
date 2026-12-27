@@ -1,0 +1,1 @@
+int main(){ long double r=1; for(int i=2;i<=30;++i) r*=i; std::cout<<r<<' '<<std::fixed<<std::setprecision(3)<<r<<' '<<sizeof(long double)<<alignof(long double); printf(" %Lf %.20Lg %Le",r,1.0L/3,2.5L); std::cout<<' '<<std::to_string(1.5L)<<' '<<std::stold("2.5e10"); return 0; }

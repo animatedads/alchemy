@@ -1,0 +1,1 @@
+int main(){ std::mt19937 g(42); std::uniform_int_distribution<int> d(1,6); for (int i = 0; i < 12; ++i) std::cout<<d(g); std::vector<int> v{1,2,3,4,5,6,7}; std::shuffle(v.begin(), v.end(), g); for (int x : v) std::cout<<x; std::vector<int> w{1,2,3,4,5,6,7,8}; int& r = w[0]; std::shuffle(w.begin(), w.end(), g); for (int x : w) std::cout<<x; std::cout<<(r == w[0]); return 0; }

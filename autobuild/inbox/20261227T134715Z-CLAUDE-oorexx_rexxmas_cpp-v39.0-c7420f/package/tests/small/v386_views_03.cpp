@@ -1,0 +1,2 @@
+ template <typename R> int show(R r){ int t = 0; for (int x : r) t = t * 10 + x; return t; }
+int main(){ std::vector<int> v{5, 1, 4, 2, 3}; std::ranges::sort(v | std::views::drop(1)); for (int x : v) std::cout<<x; std::ranges::sort(v | std::views::take(3), std::greater{}); for (int x : v) std::cout<<x; auto ev = v | std::views::filter([](int x){ return x % 2 == 0; }); std::ranges::fill(ev, 0); for (int x : v) std::cout<<x; std::cout<<show(v | std::views::take(2))<<show(ev)<<show(std::views::iota(1, 4)); return 0; }
