@@ -1,0 +1,63 @@
+{
+ "authority": "project-artifact",
+ "id": "cornerman.userpages",
+ "kind": "article",
+ "sphere": "cornerman",
+ "section": "operations",
+ "title": "The person's own pages: /keys and /opinions, and what a real second opinion needs on a node (dev31)",
+ "summary": "Architecture Tom Dyer. Code Claude (Opus 5.6). Autobuild run 20261223T104713Z-9c784c686858-3c93b687. Expectations sealed before code (REQ-00014199): KP01-KP13, PV10. WHY: up to dev30 a live node had no page to enter a provider key and none to confirm a quote; both existed only as service calls that tests make. /keys: store, replace or remove a provider key with a cap for one call and a cap for a day; a stored key is never shown again and is not tried. /opinions: each second opinion that waits, with everything that will be sent, and a Confirm button; and the last 10. DOORS: KEYS.LIST, KEYS.STORE, KEYS.REMOVE and OPINION.PENDING are user-channel actions; store and remove need a one-use ticket; an MCP client cannot use them. With outside=LIVE opinion.prepare answers confirmAt, the address of the page. WHAT A REAL SECOND OPINION NEEDS ON A NODE: (1) outside=LIVE and outsideca; (2) the provider placed in the signed zone book, a line model=PROVIDERID COUNTRIES EVIDENCE in the node facts file, signed with tools/cornerman_books_node.rex, else opinion.send is refused ZONE_DENIED (DZ09); (3) the person's own key, stored on /keys. LIMITS: plain forms with no design (the Console is still to come); opinion.prepare does not warn that a provider is not placed; a key is sealed under vault.key, so it must be stored again when vault.key is replaced.",
+ "invariants": [
+  "A stored provider key is never shown, logged or audited.",
+  "A model cannot store a key or confirm a quote; only the signed-in person can, on this site.",
+  "The person sees the whole packet before it can leave."
+ ],
+ "provenance": [
+  {
+   "artifact": "autobuild/receipts/20261223T104429Z-CLAUDE-cornerman-dev31-2433df.json",
+   "sha256": "586b96884bffcd27a51d0d45f4ff30059778bd95302160d60d5d27e0b74a467d"
+  },
+  {
+   "artifact": "packages/oorexx_cornerman_v0.1-dev31/CornermanListener.cls",
+   "sha256": "693678de78a28b7c9e4ba3f650ca9a024eeac795b8847cae646da20eb528fe81"
+  },
+  {
+   "artifact": "packages/oorexx_cornerman_v0.1-dev31/CornermanService.cls",
+   "sha256": "56f1c1a906b99dd0515bef2276608dd7d5e00e0ca75d610beb83e360935254b6"
+  },
+  {
+   "artifact": "packages/oorexx_cornerman_v0.1-dev31/CornermanSurfaces.cls",
+   "sha256": "07845a32a08b5519d1b718d6f20eeecd6bf7f992b644a768a8d1022cff0c79f2"
+  },
+  {
+   "artifact": "packages/oorexx_cornerman_v0.1-dev31/CornermanAuthority.cls",
+   "sha256": "d68f379ad11aac0b6a595b7211987078f55ddc825e99d09dbfdb5d18246a9392"
+  },
+  {
+   "artifact": "packages/oorexx_cornerman_v0.1-dev31/SleeperHoldOpinion.cls",
+   "sha256": "13fd4d680d388a53b16fdb38c4854f181b7277a50b6b5023ee3caa2f90a9255b"
+  },
+  {
+   "artifact": "packages/oorexx_cornerman_v0.1-dev31/tests/userpages/expected.txt",
+   "sha256": "b62dbb2b9a0065f4bd19c12d3ae7753ddee74da56d1b7b8f905014ec38ebacc0"
+  },
+  {
+   "artifact": "packages/oorexx_cornerman_v0.1-dev31/tests/userpages/SEAL.sha256",
+   "sha256": "e1930f272de93d566435ca3c20b33f01bf6bbde6d392043006cc4e6ac972df24"
+  },
+  {
+   "artifact": "packages/oorexx_cornerman_v0.1-dev31/tests/unit_userpages.rex",
+   "sha256": "adc5bb7cf69a6dfd2e927fc154217e2adfc3cb122b83a15deb1540e43ac704f4"
+  },
+  {
+   "artifact": "packages/oorexx_cornerman_v0.1-dev31/README.md",
+   "sha256": "48b23e0f51a7edb48b3ec2611ba98e8b02080185bf6acb0779b3d03ab1b7dcf5"
+  }
+ ],
+ "related": [
+  "cornerman.outside",
+  "cornerman.listener",
+  "cornerman.mi",
+  "cornerman.start",
+  "cornerman.next"
+ ]
+}

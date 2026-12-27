@@ -1,0 +1,72 @@
+{
+ "authority": "project-artifact",
+ "id": "cornerman.listener",
+ "kind": "article",
+ "sphere": "cornerman",
+ "section": "architecture",
+ "title": "The HTTPS listener and typed plugin answers (dev25)",
+ "summary": "Architecture Tom Dyer; code Claude (Opus 5.6), 21 Dec 2026; Autobuild run 20261221T225535Z-1a37c8424f82-4c2cef51. Expectations sealed before code (REQ-00013745): HL01-HL14, LV01-LV06, TV01-TV02, PV03; the 417 earlier expectations still pass. Kit: oorexx_https_server_v0.4.5, supplied by Tom, used unchanged in place of v0.4.4. rexx cornerman.rex listen serves until rexx cornerman.rex unlisten. Config: listenport, tlscert, tlskey (required), listenaddress (127.0.0.1), listenworkers (16), listenhold (20 seconds), listenhosts, listenorigins, httpsbridge. It refuses a missing certificate or key and a key readable by group or others, and opens no socket. CmHttpDoor serves /mcp (the dev24 adapter), the OAuth metadata, /authorize, /authorize/continue, /token, /register, /signin, /signin/confirm, /health and the transfer routes. A first connection was tested whole over TLS: 401 challenge, metadata, registration, sign-in link, consent, token, tools/list. All service work runs on the activity that opened the service (CmServiceQueue): RexxSQL connections do not work from another activity (measured: rc -25, and no such table). The HTTPS server always sends a Content-Length, so subscriptions/listen is one finished event stream after a hold of up to listenhold seconds, or sooner when the catalogue changes; the bearer is checked again before the answer; at most half the workers may hold, one more gets 503. Forms are accepted only from the node's own pages; pages escape outside text, run no script and cannot be framed. A log line holds method, path and status; the server's access log is off because a target can hold a link, a code or a ticket. ooRexx defect found: SockGetHostByName crashes when several activities call it, and socket.cls calls it for every peer address (SIGSEGV in librxsock hostEntToStem on the Autobuild host; a reproducer of 16 activities crashes every time). CmPeerAddress~install avoids it for dotted addresses; any other threaded server on socket.cls is exposed (REQ-00013755). Typed answers (Teach findings 1 and 2, REQ-00013733): CmPluginSurface~ok carries the answer as JSON text, so a plugin may answer CmJsonNum, CmJsonBool, nested maps and arrays and more than 4096 values, up to 1 MiB; an answer that is not data is INTERNAL with the reason in the log only. Six mutations each failed their test. Limits: one job at a time enters the service, so a slow synchronous second opinion holds up the others; clients identified by a metadata URL are refused until ShOAuth~fetcher is wired; sign-in needs a sending mailer; until dev26 (cornerman.jsontext) json.cls misread \\\\uXXXX escapes of non-ASCII text, so the MCP door does too; no node runs the listener yet, and there is no live certificate.",
+ "invariants": [
+  "Only the activity that opened the service runs its work; workers queue and wait.",
+  "No request target, token, code, link, ticket or cookie is logged.",
+  "A held subscription is answered only after its bearer is checked again.",
+  "A form changes something only when it came from the node's own page.",
+  "The listener opens no socket without a certificate and a key that only its owner can read."
+ ],
+ "provenance": [
+  {
+   "artifact": "autobuild/receipts/20261221T225240Z-CLAUDE-cornerman-v0.1-dev25-b0bd20.json",
+   "sha256": "fd8e7d657c9d907e062b9704b6f5d154c72ace399d11dcad04c64322e58e0aac"
+  },
+  {
+   "artifact": "packages/oorexx_cornerman_v0.1-dev25/CornermanListener.cls",
+   "sha256": "14e16d7809b4eb9acc0b8cdcc1567e58ac2adbcd41d8bcd367c325bac934710e"
+  },
+  {
+   "artifact": "packages/oorexx_cornerman_v0.1-dev25/CornermanPlugins.cls",
+   "sha256": "8d961a98a462cfa8b64d6a419bcb13e296eab5eea7d9622390309d0efbaaf36b"
+  },
+  {
+   "artifact": "packages/oorexx_cornerman_v0.1-dev25/CornermanService.cls",
+   "sha256": "b27a445c9987336822d7f9aad6870b1d2d17d3b8d49035f447d89c39927a76c8"
+  },
+  {
+   "artifact": "packages/oorexx_cornerman_v0.1-dev25/CornermanMcp.cls",
+   "sha256": "4569522088e833b6c7f7057b4497cfec188f99fd6862e849e2aed98cbe5cda3f"
+  },
+  {
+   "artifact": "packages/oorexx_cornerman_v0.1-dev25/cornerman.rex",
+   "sha256": "11ee081a1cba0aa2332a085af3034a8913f9d7882ac8da322205dcea5313b19b"
+  },
+  {
+   "artifact": "packages/oorexx_cornerman_v0.1-dev25/tests/listener/expected.txt",
+   "sha256": "3742a520cd1905684d73924f9e43bba64e3236bd5a7507d190b581365a0d8214"
+  },
+  {
+   "artifact": "packages/oorexx_cornerman_v0.1-dev25/tests/listener/versions.txt",
+   "sha256": "f3a82926ffeb943c5ef297c972f9d8326d3ebe5f28821402f3b4ee8f7a58ff86"
+  },
+  {
+   "artifact": "packages/oorexx_cornerman_v0.1-dev25/tests/listener/SEAL.sha256",
+   "sha256": "46d458f26e72bc7c92638c1b061968eeb3e1bd90b9ebfabfb753b2346cd73d7e"
+  },
+  {
+   "artifact": "packages/oorexx_cornerman_v0.1-dev25/tests/unit_listener.rex",
+   "sha256": "97bf6c2062b6e683df8f635be3e3ba97b584dfdeccb9967c981114fa9a34683d"
+  },
+  {
+   "artifact": "packages/oorexx_cornerman_v0.1-dev25/tests/live_listener.sh",
+   "sha256": "f8ffb2b7ba9b72b6e9ed3860b1a5b992602bbb84eb36280f7d11e412bf4e4bfc"
+  },
+  {
+   "artifact": "packages/oorexx_cornerman_v0.1-dev25/README.md",
+   "sha256": "906c5ca92e5699a54d5a23682d24f46efc2a2a9719d7314d228bf3c4a6e80731"
+  }
+ ],
+ "related": [
+  "cornerman.mcp",
+  "cornerman.plugins",
+  "cornerman.start",
+  "cornerman.next"
+ ]
+}

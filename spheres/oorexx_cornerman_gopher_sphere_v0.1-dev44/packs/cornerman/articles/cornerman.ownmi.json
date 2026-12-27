@@ -1,0 +1,93 @@
+{
+ "authority": "project-artifact",
+ "id": "cornerman.ownmi",
+ "kind": "article",
+ "sphere": "cornerman",
+ "section": "operations",
+ "title": "Plugins in their own MI over Queue Fabric, and the mark for text written by strangers (dev38)",
+ "summary": "Architecture and decision Tom Dyer (24 Dec 2026: 13:04 it will need its own mi, for bench; 15:50 browser gets its own mi; 15:51 correct, on hostile text). Code Claude (Opus 5.6). Queue Fabric v0.9-dev15 by ChatGPT, not changed. Autobuild run 20261224T190832Z-e69ecf9cf71a-351b4cc0. Sealed before code in REQ-00015003 and REQ-00015099: OM01-OM11, OH01-OH08, OT01-OT03, SO02-SO04, UC01-UC06, PV17. FOR AN AUTHOR: placement OWN_MI in the manifest; the surface class is written as for the core and gives the same answers. context has pluginId, tenant, account, requestId, now, log, store, meter, record and limits. ask answers NONE OFF; uses, exports and asks are refused at admission. A call is at most the seconds of its link (default 60, most 300) and sends no progress. THE HOST: rexx tools/cornerman_plugin_host.rex --config FILE with id, manifest (sha256), plugins, dir, root, key, zone, listen, to, atonce, logs, cryptobridge, stopfile. It checks and guards the plugin as the core does, prints host READY, and ends when the stopfile appears. THE CORE: pluginlinks=FILE in the config with lines LINK id= to=IP:PORT listen=IP:PORT seconds= and LIMIT id= [tenant=] NAME=NUMBER; secrets/link-ID.key, 64 hex digits, the same file on both sides, made by the operator. Without a link the plugin is DEGRADED with the reason. THE CALL (cornerman.plugin.call/1): id, plugin, version, manifest hash, tool, method, zone, tenant, account, requestId, args, limits, seconds. No e-mail address, token, key or name of the calling program. THE ANSWER (cornerman.plugin.answer/1): id, state OK FAILED REFUSED, code, detail, value as JSON text, meters. WAITING: as for an LLM question (cornerman.questions): the pass is thrown away, a worker waits outside every lock, the same request runs again. A quarter of the workers may wait. ONCE: the id is made from the call; the host keeps each answer 15 minutes and gives it again; the same id with other content is refused. A program gets this with the same Idempotency-Key. SLOW OR DOWN: PLUGIN_UNAVAILABLE after the seconds of the link, or after about 8 seconds when the host is not there. A late answer is not charged. UNTRUSTED TEXT: content UNTRUSTED on a tool or a door; the core marks each answer itself, shows openWorldHint, and sends x-cornerman-content at a door. The mark informs a model and does not stop it from obeying; what acts still needs the person. FOUND: ooRexx SockGetHostByName is not safe from two activities at once and ends the process; CmPeerAddress (now in CornermanWire.cls) avoids it for IP addresses. Anyone who uses Queue Fabric sockets from several activities needs the same. An answer of 1 MiB is 16 MiB on the Queue Fabric wire, over its default frame of 8 MiB. LIMITS: TCP between two addresses; an MI without a service NIC needs XTP. Tested with two processes on 127.0.0.1 and not in an MI. A plugin event is in the journal of the host and not of the core.",
+ "invariants": [
+  "No code of a plugin in its own MI is loaded in the core.",
+  "No key, token or e-mail address goes to a plugin MI.",
+  "The same call is run once.",
+  "A plugin cannot remove the mark on text written by strangers."
+ ],
+ "provenance": [
+  {
+   "artifact": "autobuild/receipts/20261224T184824Z-CLAUDE-cornerman-dev38-r3-148884.json",
+   "sha256": "41ae3f3107eee30d8f85cc6f76dce562721535cb2fa4a8b5034018a7cec22f17"
+  },
+  {
+   "artifact": "packages/oorexx_cornerman_v0.1-dev38/CornermanRemote.cls",
+   "sha256": "6d7b1a3763e90c996415071bafac88e6b3d670ef167e7943baac5c07d8cb1dec"
+  },
+  {
+   "artifact": "packages/oorexx_cornerman_v0.1-dev38/CornermanHost.cls",
+   "sha256": "005b4e0e82f79714af77e10e0d74ff58fee98380081405bc903c5e337d7d1d7b"
+  },
+  {
+   "artifact": "packages/oorexx_cornerman_v0.1-dev38/CornermanWire.cls",
+   "sha256": "12f4d747cc3454cbd285176ea31ba0de1fbc561989e16488342c60818e1e92ac"
+  },
+  {
+   "artifact": "packages/oorexx_cornerman_v0.1-dev38/CornermanPlugins.cls",
+   "sha256": "a7881738369b0fa75934c74169b47cb8248682e761ce9ea96cb41957fcf68f88"
+  },
+  {
+   "artifact": "packages/oorexx_cornerman_v0.1-dev38/CornermanAsk.cls",
+   "sha256": "d8961eaf426008b5886336ae946e86b2ee45fd2228955108dbffa586baef5e99"
+  },
+  {
+   "artifact": "packages/oorexx_cornerman_v0.1-dev38/CornermanService.cls",
+   "sha256": "f24033f74771c6e3d1daf851bfc5bc484d0e57b6d8b0c304bbab6401ae1b4414"
+  },
+  {
+   "artifact": "packages/oorexx_cornerman_v0.1-dev38/SleeperHoldOpinion.cls",
+   "sha256": "1a6e09eb65d3f85bfe32ad0941d8871552d0a793fa5a3dfee9cf4dfd6a2b90b3"
+  },
+  {
+   "artifact": "packages/oorexx_cornerman_v0.1-dev38/tools/cornerman_plugin_host.rex",
+   "sha256": "47b134c3d67705ee5cc22007895404dff38ef9b3c6319fdc612bb48874a31e92"
+  },
+  {
+   "artifact": "packages/oorexx_cornerman_v0.1-dev38/tests/ownmi/expected.txt",
+   "sha256": "59b6604442d8900e886f8b62703f8fd194bcf5df712f91ee82ddb3c81fb63b0c"
+  },
+  {
+   "artifact": "packages/oorexx_cornerman_v0.1-dev38/tests/ownmi/addendum1.txt",
+   "sha256": "82ad06a324b6a47fdd251aa4b69df0ccd30dc9618161648bb2bc46e5fc254bfc"
+  },
+  {
+   "artifact": "packages/oorexx_cornerman_v0.1-dev38/tests/ownmi/SEAL.sha256",
+   "sha256": "b2db56903210945a85e44f99a27e0ce4b1d78c59001b303cf5e0bc7324192e29"
+  },
+  {
+   "artifact": "packages/oorexx_cornerman_v0.1-dev38/tests/unit_ownmi.rex",
+   "sha256": "7d50857127323f89ce870ec71bdbf3d6034a05b93dcf8d3d3644fb6683f5f31a"
+  },
+  {
+   "artifact": "packages/oorexx_cornerman_v0.1-dev38/tests/ownmi/fixtures/remo/RemoSurface.cls",
+   "sha256": "cf966586c3ad29724d3cf7e9b4eb2ee454131ce1a7fb41f7f697ee86b61bf41a"
+  },
+  {
+   "artifact": "packages/oorexx_cornerman_v0.1-dev38/tests/ownmi/fixtures/remo/cornerman.plugin.json",
+   "sha256": "9ac9d44eb504c21aa1e063478103b91438f601baff8e6a1679bc77ca576aa0f2"
+  },
+  {
+   "artifact": "packages/oorexx_cornerman_v0.1-dev38/tools/mi/MANIFEST.txt",
+   "sha256": "29a048b98724e35cb66d31781f9329b61cd043d1898aaf95eb9f19fadc58f861"
+  },
+  {
+   "artifact": "packages/oorexx_cornerman_v0.1-dev38/README.md",
+   "sha256": "65610dddc7e103ccad4e3d195dbb421dba0ed1bb90d039a882c79920293bb302"
+  }
+ ],
+ "related": [
+  "cornerman.connections",
+  "cornerman.questions",
+  "cornerman.plugins",
+  "cornerman.programs",
+  "cornerman.start",
+  "cornerman.next"
+ ]
+}
