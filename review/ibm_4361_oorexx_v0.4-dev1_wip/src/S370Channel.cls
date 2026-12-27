@@ -19,6 +19,8 @@
   devices=.directory~new; work=.directory~new; ready=.directory~new; log=.nil; counts=.directory~new; next=999999999999999999; self~hurry=.nil
 ::method pciTime; if self~hurry\==.nil then return 200; return 3000
 ::method attach; expose devices; use arg number,device; devices[number]=device; device~number=number; return device
+::method state; expose work ready next counts; d=.directory~new; d["work"]=work; d["ready"]=ready; d["counts"]=counts; return d
+::method restore; expose work ready next counts; use arg d; work=d["work"]; ready=d["ready"]; counts=d["counts"]; next=0; self~reckon
 ::method device; expose devices; use arg number; return devices[number]
 ::method numbers; expose devices; return devices~allIndexes~sort
 ::method busy                                              /* something will still happen without a person */
@@ -78,7 +80,9 @@
       self~addParts(parts,ccw~substr(2,3)~c2d,count,(flags%4)//2,(flags%16)//2,cpu)
     end
     reads=cmd//4=2 | cmd//16=4 | cmd//16=12; out=""
-    if \reads then do part over parts; out=out||cpu~peek(part[1],part[2]); end
+    key=p["key"]~c2d%16; shut=0
+    if \reads then do part over parts; x=cpu~channelFetch(part[1],part[2],key); if x==.nil then do; shut=1; leave; end; out=out||x; end
+    if shut then do; self~finish(n,p,0,"10"x,count,last+8,now); return; end
     a=dev~execute(cmd,out,total)
     if a=="WAIT" then do; p["at"]=at; work[n]=p; p["due"]=999999999999999999; if log\==.nil then log~io(n,cmd,out,"WAIT",at,ccw); return; end
     if log\==.nil then log~io(n,cmd,out,a,at,ccw)
@@ -86,9 +90,10 @@
     if reads then do
       pos=1; left=moved
       do part over parts while left>0
-        k=min(part[2],left); if \part[3] then cpu~load(part[1],data~substr(pos,k)); pos=pos+k; left=left-k
+        k=min(part[2],left); if \part[3] then if \cpu~channelStore(part[1],data~substr(pos,k),key) then do; shut=1; leave; end; pos=pos+k; left=left-k
       end
     end
+    if shut then do; self~finish(n,p,unit,"10"x,left,last+8,now); return; end
     left=moved; do word over words                         /* the command word the transfer has reached, and what is left of it */
       last=word[1]; rest=word[2]-left; if rest>=0 then leave; left=-rest
     end
@@ -197,6 +202,9 @@
 ::method init; self~online=.true; self~sense=copies("00"x,24)
 ::method begin                                             /* a new channel program starts */
 ::method delay; return 300
+::method state; d=.directory~new; d["online"]=self~online; d["sense"]=self~sense; return d
+::method restore; use arg d; self~online=d["online"]; self~sense=d["sense"]
+::method settled                                           /* after everything was restored */
 ::method ok; use arg n=0; return .array~of(12,"",n,.true)
 ::method check; use arg bytes; self~sense=bytes~left(24,"00"x); return .array~of(14,"",0,.true)
 ::method senseNow; s=self~sense; self~sense=copies("00"x,24); return .array~of(12,s,24)
@@ -252,6 +260,8 @@
     end
     otherwise return self~ok(count)
   end
+::method state; d=self~state:super; d["lines"]=self~lines; d["input"]=self~input; return d
+::method restore; use arg d; self~restore:super(d); self~lines=d["lines"]; self~input=d["input"]
 ::method reply; use arg s; self~input~queue(s~translate(.S370Text~ebcdic,xrange("00"x,"FF"x)))
 
 /* EBCDIC code page 037, as far as a console needs it */

@@ -2,16 +2,18 @@
    LOG gets progress and what the consoles say; TRACE every instruction with its registers, from address FROM on.
    Architecture: Tom Dyer. Code: Claude (Opus 5.6). */
 numeric digits 20
-parse arg conf folder unit limit logf tracef from hurry .
+parse arg conf folder unit limit logf tracef from hurry rest
+/* UNIT may be the name of a state file; then the machine goes on from there. At every 10 million instructions LOG.state is written. */
 replies=.array~new; r=.stream~new(conf".replies"); if r~query("exists")\=="" then do l over r~arrayin; if l~left(1)\="#" then if l\="" then replies~append(l); end
 log=.logfile~new(logf); m=.S370Machine~new; m~configure(conf,folder)
 do n over m~channels~numbers; d=m~channels~device(n); if d~isA(.S370Console) then d~listener=.speaker~new(log,n,d,replies); end
-if hurry\="" then m~channels~hurry=hurry; m~load(unit~right(4,0)); log~say("LOADED" unit "PSW" m~cpu~pswString~c2x)
+if hurry\="" then m~channels~hurry=hurry; if unit~length>4 then do; .S370State~load(m,unit); log~say("RESUMED" unit "AT" m~cpu~ic); end; else do; m~load(unit~right(4,0)); log~say("LOADED" unit "PSW" m~cpu~pswString~c2x); end
 tr=.nil; if tracef\="" then do; tr=.tracer~new(tracef,x2d(from)); m~cpu~trace=tr; end
-t=time("E"); done=0; step=1000000; if tr\==.nil then step=50000
+t=time("E"); done=m~cpu~ic; saved=done; limit=limit+done; step=1000000; if tr\==.nil then step=50000
 do while done<limit
   k=min(step,limit-done); why=m~run(k); done=m~cpu~ic
   log~say("AT" done "SECONDS" format(time("E"),,1) "PSW" m~cpu~pswString~c2x "CLOCK" format(m~cpu~now/10000000,,2) "SIO" m~channels~counts["SIO 0"])
+  if done-saved>=10000000 & why="LIMIT" then do; saved=done; call SysFileMove logf".state",logf".older"; .S370State~save(m,logf".state"); log~say("FROZEN AT" done); end
   if why="IDLE" | why="WAIT" | m~channels~work~items>0 then do                       /* is there something to answer? */
     do n over m~channels~numbers; d=m~channels~device(n); if d~isA(.S370Console) then if d~listener~answer(m) then why="LIMIT"; end
   end
@@ -46,4 +48,4 @@ if tr\==.nil then tr~close
   if k//2000=0 then do; f~charout(b~string); b~setBufferSize(0); end
 ::method interrupt; use arg kind,code,ia,cpu
 ::method close; expose f b; f~charout(b~string); f~close
-::requires "S370Machine.cls"
+::requires "S370State.cls"

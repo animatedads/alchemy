@@ -69,6 +69,31 @@
   expose mem
   use arg a,s
   mem~replaceAt(s,a+1,s~length); self~changed(a,s~length)
+::method channelStore                                       /* a channel stores: key check, reference and change bits; 0 when protected */
+  expose mem keys
+  use arg a,s,key
+  n=s~length; if n=0 then return 1
+  do b=a%2048+1 to (a+n-1)%2048+1; k=keys[b]; if key\=0 then if k%16\=key then return 0; keys[b]=k%8*8+6; end
+  mem~replaceAt(s,a+1,n); self~changed(a,n); return 1
+::method channelFetch                                       /* a channel fetches; .nil when protected */
+  expose mem keys
+  use arg a,n,key
+  if n=0 then return ""
+  do b=a%2048+1 to (a+n-1)%2048+1; k=keys[b]; if key\=0 then if (k%8)//2 then if k%16\=key then return .nil; if \((k%4)//2) then keys[b]=k+4; end
+  return mem~substr(a+1,n)
+::method state                                              /* everything that decides how the machine goes on, but storage */
+  expose r c f keys prefix smask pkey amwp cc pm ia ecm dat ic skew ctmr ctmrIc ckc itIc extpend tea todbase cpuid
+  d=.directory~new; d["r"]=r~section(1,16); d["c"]=c; d["f"]=.array~of(f[1],f[3],f[5],f[7]); d["extpend"]=extpend; k=.mutablebuffer~new; do i=1 to 8192; k~append(d2c(keys[i],1)); end; d["keys"]=k~string
+  do pair over .array~of("prefix" prefix,"smask" smask,"pkey" pkey,"amwp" amwp,"cc" cc,"pm" pm,"ia" ia,"ecm" ecm,"dat" dat,"ic" ic,"skew" skew,"ctmr" ctmr,"ctmrIc" ctmrIc,"ckc" ckc,"itIc" itIc,"todbase" todbase)
+    d[pair~word(1)]=pair~word(2); end
+  d["cpuid"]=cpuid; return d
+::method restore
+  expose r c f keys prefix smask pkey amwp cc pm ia ecm dat ic skew ctmr ctmrIc ckc itIc extpend tea todbase cpuid dc exd limit stop
+  use arg d
+  do i=1 to 16; r[i]=d["r"][i]+0; c[i]=d["c"][i]+0; end; do i=1 to 4; f[2*i-1]=d["f"][i]; end; do i=1 to 8192; keys[i]=d["keys"]~subchar(i)~c2d; end
+  extpend=.array~new; do x over d["extpend"]; extpend~append(x+0); end
+  prefix=d["prefix"]+0; smask=d["smask"]+0; pkey=d["pkey"]+0; amwp=d["amwp"]+0; cc=d["cc"]+0; pm=d["pm"]+0; ia=d["ia"]+0; ecm=d["ecm"]+0; dat=d["dat"]+0; ic=d["ic"]+0; skew=d["skew"]+0
+  ctmr=d["ctmr"]+0; ctmrIc=d["ctmrIc"]+0; ckc=d["ckc"]+0; itIc=d["itIc"]+0; todbase=d["todbase"]+0; cpuid=d["cpuid"]; dc~empty; exd~empty; limit=ic; stop=ic; self~flush
 ::method peek; expose mem; use arg a,n; return mem~substr(a+1,n)
 ::method pswString
   expose ecm smask pkey amwp cc pm ia il

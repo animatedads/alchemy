@@ -61,6 +61,16 @@
   self~init:super
   type=volume~type; cyl=0; head=0; pos=0; state="INDEX"; mask=0; xmark=0; found=0; sector=0; t=volume~track(0,0)
 ::method delay; return 2000
+::method state
+  expose volume type cyl head pos state mask xmark found sector
+  d=self~state:super; d["type"]=type; d["path"]=filespec("name",volume~path)
+  d["cyl"]=cyl; d["head"]=head; d["pos"]=pos; d["state"]=state; d["mask"]=mask; d["xmark"]=xmark; d["found"]=found; d["sector"]=sector; return d
+::method restore
+  expose volume type cyl head pos state mask xmark found sector
+  use arg d
+  self~restore:super(d); if d["type"]\==type | d["path"]\==filespec("name",volume~path) then raise syntax 40.900 array("another volume than the one frozen",self~number,d["path"],volume~path)
+  cyl=d["cyl"]+0; head=d["head"]+0; pos=d["pos"]+0; state=d["state"]; mask=d["mask"]+0; xmark=d["xmark"]+0; found=d["found"]+0; sector=d["sector"]+0
+::method settled; expose volume cyl head t; t=volume~track(cyl,head)
 ::method begin; expose mask xmark found; mask=0; xmark=0; found=0
 ::method place private                                     /* go to a track */
   expose volume cyl head pos state t
@@ -117,10 +127,10 @@
       if multi then if \self~advanceTrack then return self~failed
       pos=1; state="DATA"; x=t[1]; x=x[1]||x[2]||x[3]; return .array~of(12,x,x~length)
     end
-    when 18 then do; if \self~nextCount(multi,0) then return self~failed; x=t[pos][1]; return .array~of(12,x,8); end
+    when 18 then do; if \self~nextCount(multi,0) then return self~failed; x=self~countField; return .array~of(12,x,8); end
     when 49,81,113 then do                                                             /* SEARCH ID: equal, high, equal or high */
       if \self~nextCount(multi,1) then return self~failed
-      return self~compare(t[pos][1]~left(5),data,base%32,5)
+      return self~compare(self~countField~left(5),data,base%32,5)
     end
     when 41,73,105 then do                                                             /* SEARCH KEY */
       if state\=="COUNT" then if \self~nextCount(multi,0) then return self~failed
@@ -134,15 +144,15 @@
     when 6,2 then do                                                                   /* READ DATA, READ IPL */
       if cmd=2 then self~place(0,0)
       if state\=="COUNT" & state\=="KEY" then if \self~nextCount(multi,0) then return self~failed
-      state="DATA"; return self~given(t[pos][3])
+      state="DATA"; return self~given(self~whole)
     end
     when 14 then do                                                                    /* READ KEY AND DATA */
       if state\=="COUNT" then if \self~nextCount(multi,0) then return self~failed
-      state="DATA"; return self~given(t[pos][2]||t[pos][3],t[pos][3]~length)
+      state="DATA"; k=t[pos][2]; n=t[pos][3]~length; return self~given(k||self~whole,n)
     end
     when 30 then do                                                                    /* READ COUNT, KEY AND DATA */
       if \self~nextCount(multi,0) then return self~failed
-      state="DATA"; return self~given(t[pos][1]||t[pos][2]||t[pos][3],t[pos][3]~length)
+      state="DATA"; k=self~countField||t[pos][2]; n=t[pos][3]~length; return self~given(k||self~whole,n)
     end
     when 5,13 then do                                                                  /* WRITE DATA, WRITE KEY AND DATA */
       if multi then return self~check("80"x)
@@ -150,7 +160,10 @@
       if base=5 then if state\=="COUNT" & state\=="KEY" then return self~check("80"x)
       if base=13 then if state\=="COUNT" then return self~check("80"x)
       t=volume~update(cyl,head); x=t[pos]; k=0; if base=13 then do; k=x[2]~length; x[2]=data~left(min(k,data~length))~left(k,"00"x); end
-      n=x[3]~length; x[3]=data~substr(k+1)~left(n,"00"x)~left(n); state="DATA"
+      n=x[3]~length; x[3]=data~substr(k+1)~left(n,"00"x); state="DATA"
+      do while self~overflows                              /* the record goes on where the next track begins */
+        self~place(cyl,head+1); t=volume~update(cyl,head); pos=2; state="DATA"; x=t[2]; m=x[3]~length; x[3]=data~substr(k+n+1)~left(m,"00"x); n=n+m
+      end
       u=12; if n=0 then u=13; return .array~of(u,"",k+n)
     end
     when 29 then do                                                                    /* WRITE COUNT, KEY AND DATA */
@@ -169,6 +182,17 @@
     when 17 then do; t=volume~update(cyl,head); do while t~items>pos; t~delete(t~last); end; return self~ok(count); end      /* ERASE */
     otherwise do; .traceOutput~say("disk" self~number "command" d2x(cmd,2) "not known"); return self~check("80"x); end
   end
+/* track overflow: a set first bit in the count field says that the record goes on as record 1 of the next track */
+::method overflows private; expose t pos; return t[pos][1]~subchar(1)>>="80"x
+::method countField private; expose t pos; s=t[pos][1]; return s~overlay(bitand(s~subchar(1),"7F"x),1)
+::method whole private
+  expose volume t pos cyl head state
+  s=t[pos][3]
+  do while self~overflows
+    if head+1>=volume~heads then leave
+    self~place(cyl,head+1); pos=2; state="DATA"; if t~items<2 then leave; s=s||t[2][3]
+  end
+  return s
 ::method given private                                     /* a record without data is an end of file: unit exception */
   use arg s,n=(s~length); u=12; if n=0 then u=13; return .array~of(u,s,s~length)
 ::method compare private
