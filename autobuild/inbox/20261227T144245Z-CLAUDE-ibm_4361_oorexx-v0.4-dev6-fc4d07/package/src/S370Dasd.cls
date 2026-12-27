@@ -1,0 +1,227 @@
+/* S370Dasd.cls - count-key-data disks (3330, 3350, 3380, 3390) on CKD_C370 image files.
+   Architecture: Tom Dyer. Code: Claude (Opus 5.6), 27 December 2026. The rules for the end of a track and for the file mask
+   are those worked out in IBM370DASD.cls of Safety30 (code: ChatGPT).
+   The image file is never written: a changed track stays in the machine. */
+::options digits 20
+
+::class S370Volume public
+::attribute heads get
+::attribute cylinders get
+::attribute trackSize get
+::attribute changed get
+::attribute path get
+::constant module_version "0.4-dev6"
+::constant module_lastChanged "2026-12-27"
+::method init
+  expose file heads trackSize type cylinders l1 cache changed path plainEnd
+  use arg path
+  file=.stream~new(path); if file~open("read binary shared")\=="READY:" then raise syntax 40.900 array("cannot open volume" path)
+  h=file~charin(1,1024); if h~left(8)\=="CKD_C370" then raise syntax 40.900 array("not a CKD_C370 image" path)
+  heads=self~le(h,9); trackSize=self~le(h,13); type=h~subchar(17)~c2x; cylinders=self~le(h,553); plainEnd=h~subchar(557)~c2d; n=self~le(h,517)
+  l1=file~charin(1025,n*4); cache=.directory~new; changed=.directory~new
+::method type; expose type; return "33"type
+::method le private; use arg s,p; return s~substr(p,4)~reverse~c2d
+::method track                                             /* array of records: count, key, data; the first is record 0 */
+  expose heads cache changed
+  use arg c,h
+  n=c*heads+h; t=changed[n]; if t\==.nil then return t
+  t=cache[n]; if t\==.nil then return t
+  raw=self~read(n); t=.array~new; p=6
+  do while p+7<=raw~length
+    x=raw~substr(p,8); if x=="FFFFFFFFFFFFFFFF"x then leave
+    k=x~subchar(6)~c2d; d=x~right(2)~c2d; t~append(.array~of(x,raw~substr(p+8,k),raw~substr(p+8+k,d))); p=p+8+k+d
+  end
+  if cache~items>400 then cache=.directory~new
+  cache[n]=t; return t
+::method update                                            /* the caller is about to change this track */
+  expose heads changed
+  use arg c,h
+  n=c*heads+h; if changed[n]\==.nil then return changed[n]
+  t=.array~new; do x over self~track(c,h); t~append(x~copy); end; changed[n]=t; return t
+/* a track the image does not store has a form of its own: 0 record 0 and an end of file, 1 record 0 only, 2 twelve empty 4 KB records */
+::method unstored private
+  use arg h,form
+  id=h~right(4); s=h||id||"00000008"x||copies("00"x,8)
+  if form=0 then s=s||id||"01000000"x
+  if form=2 then do i=1 to 12; s=s||id||d2c(i,1)||"001000"x||copies("00"x,4096); end
+  return s||copies("FF"x,8)
+::method read private
+  expose file l1 heads plainEnd
+  use arg n
+  a=self~le(l1,(n%256)*4+1); h="00"x||d2c(n%heads,2)||d2c(n//heads,2)
+  if a=0 then return self~unstored(h,plainEnd)
+  e=file~charin(a+(n//256)*8+1,8); p=self~le(e,1); len=e~substr(5,2)~reverse~c2d
+  if p=0 | len<6 then return self~unstored(h,len)
+  s=file~charin(p+1,len); k=s~subchar(1)~c2d
+  if k=0 then return s
+  if k=1 then return "00"x||s~substr(2,4)||.MySQLDeflate~decompressZlib(s~substr(6))
+  raise syntax 40.900 array("this image packs tracks in a way that is not read here" k)
+
+::class S370Disk public subclass S370Device
+::attribute volume get
+::constant module_version "0.4-dev6"
+::constant module_lastChanged "2026-12-27"
+::method init
+  expose volume type cyl head pos state mask xmark found sector t
+  use arg volume,unit
+  self~init:super
+  type=volume~type; cyl=0; head=0; pos=0; state="INDEX"; mask=0; xmark=0; found=0; sector=0; t=volume~track(0,0)
+::method delay; return 2000
+::method state
+  expose volume type cyl head pos state mask xmark found sector
+  d=self~state:super; d["type"]=type; d["path"]=filespec("name",volume~path)
+  d["cyl"]=cyl; d["head"]=head; d["pos"]=pos; d["state"]=state; d["mask"]=mask; d["xmark"]=xmark; d["found"]=found; d["sector"]=sector; return d
+::method restore
+  expose volume type cyl head pos state mask xmark found sector
+  use arg d
+  self~restore:super(d); if d["type"]\==type | d["path"]\==filespec("name",volume~path) then raise syntax 40.900 array("another volume than the one frozen" self~number d["path"] volume~path)
+  cyl=d["cyl"]+0; head=d["head"]+0; pos=d["pos"]+0; state=d["state"]; mask=d["mask"]+0; xmark=d["xmark"]+0; found=d["found"]+0; sector=d["sector"]+0
+::method settled; expose volume cyl head t; t=volume~track(cyl,head)
+::method begin; expose mask xmark found; mask=0; xmark=0; found=0
+::method place private                                     /* go to a track */
+  expose volume cyl head pos state t
+  use arg cyl,head
+  t=volume~track(cyl,head); pos=0; state="INDEX"
+/* the next record's count field; .false and sense bytes set at the end */
+::method nextCount private
+  expose volume cyl head pos state t mask xmark
+  use arg multi,zero
+  do forever
+    pos=pos+1
+    if pos<=t~items then do; if pos=1 & \zero then iterate; state="COUNT"; return .true; end
+    if multi then do
+      if (mask%8)//4=3 then do; self~sense="0004"x~left(24,"00"x); return .false; end
+      if head+1>=volume~heads then do; self~sense="0020"x~left(24,"00"x); return .false; end
+      self~place(cyl,head+1); xmark=0
+    end
+    else do
+      if xmark then do; self~sense="0008"x~left(24,"00"x); return .false; end
+      xmark=1; pos=0
+    end
+  end
+::method failed private; return .array~of(14,"",0,.true)
+::method execute
+  expose volume type cyl head pos state t mask xmark found sector
+  use arg cmd,data,count
+  base=cmd; multi=0
+  select case cmd
+    when 3 then return self~ok(count)                                                  /* NOP */
+    when 4 then return self~senseNow
+    when 7,11,27 then do                                                               /* SEEK, SEEK CYLINDER, SEEK HEAD */
+      if data~length<6 then return self~check("80"x)
+      c=data~substr(3,2)~c2d; h=data~substr(5,2)~c2d; if cmd=27 then c=cyl
+      if data~left(2)\=="0000"x | c>=volume~cylinders | h>=volume~heads then return self~check("80"x)
+      self~place(c,h); xmark=0; return self~ok(6)
+    end
+    when 19 then do; self~place(0,0); return self~ok(count); end                       /* RECALIBRATE */
+    when 31 then do; mask=data~subchar(1)~c2d; return self~ok(1); end                  /* SET FILE MASK */
+    when 35 then do; sector=data~subchar(1)~c2d; return self~ok(1); end                /* SET SECTOR */
+    when 34 then return .array~of(12,d2c(sector,1),1)                                  /* READ SECTOR */
+    when 8 then nop
+    when 23 then return self~ok(count)                                                 /* RESTORE */
+    when 148,180 then return self~senseNow                                             /* RELEASE, RESERVE */
+    when 228 then return .array~of(12,self~identity,self~identity~length)              /* SENSE ID */
+    otherwise nop
+  end
+  if cmd>127 then do; multi=1; base=cmd-128; end
+  select case base
+    when 26 then do                                                                    /* READ HOME ADDRESS */
+      if multi then if \self~advanceTrack then return self~failed
+      pos=0; state="INDEX"; return .array~of(12,"00"x||d2c(cyl,2)||d2c(head,2),5)
+    end
+    when 22 then do                                                                    /* READ RECORD ZERO */
+      if multi then if \self~advanceTrack then return self~failed
+      pos=1; state="DATA"; x=t[1]; x=x[1]||x[2]||x[3]; return .array~of(12,x,x~length)
+    end
+    when 18 then do; if \self~nextCount(multi,0) then return self~failed; x=self~countField; return .array~of(12,x,8); end
+    when 49,81,113 then do                                                             /* SEARCH ID: equal, high, equal or high */
+      if \self~nextCount(multi,1) then return self~failed
+      return self~compare(self~countField~left(5),data,base%32,5)
+    end
+    when 41,73,105 then do                                                             /* SEARCH KEY */
+      if state\=="COUNT" then if \self~nextCount(multi,0) then return self~failed
+      state="KEY"; k=t[pos][2]; if k~length=0 then return self~ok(0)
+      return self~compare(k,data,base%32,k~length)
+    end
+    when 57 then do                                                                    /* SEARCH HOME ADDRESS */
+      if multi then if \self~advanceTrack then return self~failed
+      pos=0; state="INDEX"; return self~compare(d2c(cyl,2)||d2c(head,2),data,1,4)
+    end
+    when 6,2 then do                                                                   /* READ DATA, READ IPL */
+      if cmd=2 then self~place(0,0)
+      if state\=="COUNT" & state\=="KEY" then if \self~nextCount(multi,0) then return self~failed
+      state="DATA"; return self~given(self~whole)
+    end
+    when 14 then do                                                                    /* READ KEY AND DATA */
+      if state\=="COUNT" then if \self~nextCount(multi,0) then return self~failed
+      state="DATA"; k=t[pos][2]; n=t[pos][3]~length; return self~given(k||self~whole,n)
+    end
+    when 30 then do                                                                    /* READ COUNT, KEY AND DATA */
+      if \self~nextCount(multi,0) then return self~failed
+      state="DATA"; k=self~countField||t[pos][2]; n=t[pos][3]~length; return self~given(k||self~whole,n)
+    end
+    when 5,13 then do                                                                  /* WRITE DATA, WRITE KEY AND DATA */
+      if multi then return self~check("80"x)
+      if (mask%64)=1 then return self~check("0004"x)
+      if base=5 then if state\=="COUNT" & state\=="KEY" then return self~check("80"x)
+      if base=13 then if state\=="COUNT" then return self~check("80"x)
+      t=volume~update(cyl,head); x=t[pos]; k=0; if base=13 then do; k=x[2]~length; x[2]=data~left(min(k,data~length))~left(k,"00"x); end
+      n=x[3]~length; x[3]=data~substr(k+1)~left(n,"00"x); state="DATA"
+      do while self~overflows                              /* the record goes on where the next track begins */
+        self~place(cyl,head+1); t=volume~update(cyl,head); pos=2; state="DATA"; x=t[2]; m=x[3]~length; x[3]=data~substr(k+n+1)~left(m,"00"x); n=n+m
+      end
+      u=12; if n=0 then u=13; return .array~of(u,"",k+n)
+    end
+    when 29 then do                                                                    /* WRITE COUNT, KEY AND DATA */
+      if multi then return self~check("80"x)
+      if mask%64=1 | mask%64=0 & mask=0 & .false then return self~check("0004"x)
+      t=volume~update(cyl,head); h=data~left(8,"00"x); k=h~subchar(6)~c2d; n=h~right(2)~c2d
+      do while t~items>pos; t~delete(t~last); end
+      size=0; do x over t; size=size+40+x[2]~length+x[3]~length; end
+      if size+40+k+n>volume~trackSize then return self~check("0040"x)
+      t~append(.array~of(h,data~substr(9,k),data~substr(9+k,n))); pos=t~items; state="DATA"; return .array~of(12,"",8+k+n)
+    end
+    when 21 then do                                                                    /* WRITE RECORD ZERO */
+      t=volume~update(cyl,head); h=data~left(8,"00"x); k=h~subchar(6)~c2d; n=h~right(2)~c2d
+      t~empty; t~append(.array~of(h,data~substr(9,k),data~substr(9+k,n))); pos=1; state="DATA"; return .array~of(12,"",8+k+n)
+    end
+    when 17 then do; t=volume~update(cyl,head); do while t~items>pos; t~delete(t~last); end; return self~ok(count); end      /* ERASE */
+    otherwise do; .traceOutput~say("disk" self~number "command" d2x(cmd,2) "not known"); return self~check("80"x); end
+  end
+/* track overflow: a set first bit in the count field says that the record goes on as record 1 of the next track */
+::method overflows private; expose t pos; return t[pos][1]~subchar(1)>>="80"x
+::method countField private; expose t pos; s=t[pos][1]; return s~overlay(bitand(s~subchar(1),"7F"x),1)
+::method whole private
+  expose volume t pos cyl head state
+  s=t[pos][3]
+  do while self~overflows
+    if head+1>=volume~heads then leave
+    self~place(cyl,head+1); pos=2; state="DATA"; if t~items<2 then leave; s=s||t[2][3]
+  end
+  return s
+::method given private                                     /* a record without data is an end of file: unit exception */
+  use arg s,n=(s~length); u=12; if n=0 then u=13; return .array~of(u,s,s~length)
+::method compare private
+  use arg have,want,rule,n
+  want=want~left(min(n,want~length)); have=have~left(want~length)
+  select case rule
+    when 1 then hit=have==want
+    when 2 then hit=have>>want
+    otherwise hit=have>>=want
+  end
+  return .array~of(12+64*hit,"",n)
+::method advanceTrack private
+  expose volume cyl head mask
+  if (mask%8)//4=3 then do; self~sense="0004"x~left(24,"00"x); return .false; end
+  if head+1>=volume~heads then do; self~sense="0020"x~left(24,"00"x); return .false; end
+  self~place(cyl,head+1); return .true
+::method identity
+  expose type
+  select case type
+    when "3390" then return "FF399062339002"x
+    when "3380" then return "FF388005338002"x
+    when "3350" then return "FF383002335000"x
+    otherwise return "FF383002333001"x
+  end
+::requires "S370Channel.cls"
+::requires "MySQLDeflate.cls"
