@@ -1,0 +1,59 @@
+{
+ "kind": "article",
+ "id": "nd.testmailer",
+ "sphere": "rexxos-node-deploy",
+ "version": "0.1-dev36",
+ "section": "use",
+ "title": "A node's own configuration lines, and the test mailer on newyork1 (dev36)",
+ "summary": "Tom Dyer, 22 Dec 2026 21:47: \"lets set up a test mailer on newyork1 using our code first. That will let us isolate our issues.\" Cornerman signs a person in by a one-time link sent by e-mail. With mail=OUTBOX in its configuration, Cornerman dev28 (the Cornerman chat's test mailer) writes each sign-in mail to a file and sends nothing: folder testmail in the state root, which on the MU is /var/lib/rexxos-service/cornerman/state/testmail; folder mode 700, file mode 600, root only; a To line, a Subject line and the text with the link; the link works once, for 15 minutes; the newest 20 files are kept. The selftest prints \"selftest NOTE mail OUTBOX test mailer: mail is not sent\". It is for testing: whoever can read that folder can sign in as any address. That is root on the MU, who already holds the keys and the database. A test mail is the person's own: no order reads one, and a link is never pasted into a chat or a mailbox request. How a node gets such a line. The service definition (services/cornerman.service) sets no mail line: mail is a node's choice. sh service_layer.sh --conf KEY=VALUE (may repeat) adds a line to the service configuration for this node; a key the definition already sets is refused; the layer manifest records it (conf KEY=VALUE). The node file names the same lines in grid_service_conf. The grid step compares the two and stops when they differ, so a layer with a test mailer cannot go on a node whose file does not name it, and the reverse. LAYERS.txt of the release gets a service-conf line. ED209M: release ed209m-g9-2, layers cornerman-native cornerman-dev28, grid_service_conf=mail=OUTBOX, order G9.b (REQ-00014105) with the check order orders/G9_B.order. For real mail (mail=SUBMIT with submithost, submitport, submitca: Cornerman dev28) the same two places change, and the mail server MI on london1 must exist first. Tested in a booted MI on both share transports: POST /signin answered 200; the mail was a file on the MU share; its link opened the confirm page; confirming set a session cookie; a second use answered 400.",
+ "authority": "architecture Tom Dyer; coding and writing Claude (Fable 5.2), grid chat, lane rexxos-node-deploy; Cornerman dev28 and its test mailer by the Cornerman chat (Claude (Fable 5.2), lane sleeper-hold); node work run by CODEX-PC (GPT-6)",
+ "invariants": [
+  "A node's own configuration line is named in the node file AND built into the layer; the grid step stops when they differ",
+  "The service definition sets no mail line",
+  "No order reads a test mail; a sign-in link is the person's own",
+  "The test mailer is taken out before a real user"
+ ],
+ "procedure": [
+  "sh service_layer.sh --net 3 --node newyork1 --zone US --conf mail=OUTBOX build cornerman",
+  "sh deploy.sh ed209m --only=newshell,grid (plan: it names the line)",
+  "sh order_run.sh orders/G9_B.order",
+  "To sign in: ask at https://cornerman.rasenfalcon.com/signin, then on the MU as root read the newest file under /var/lib/rexxos-service/cornerman/state/testmail and open its link within 15 minutes"
+ ],
+ "provenance": [
+  {
+   "artifact": "packages/rexxos_node_deploy_v0.1-dev36/README.md",
+   "sha256": "924130ca2cd07a0b936b40cfc8dd0afa13c3212d2d334c3e6f759bd9d917c5ee",
+   "claim": "dev36: what the test mailer is, what changed, what was tested"
+  },
+  {
+   "artifact": "packages/rexxos_node_deploy_v0.1-dev36/tests/check.sh",
+   "sha256": "989424f0f05c3868c02d4746bf5682b60694ade8287b56d2091c94f9b4654156",
+   "claim": "the dev36 checks"
+  },
+  {
+   "artifact": "packages/rexxos_node_deploy_v0.1-dev36/evidence/g10/boot-service-testmail-9p.log",
+   "sha256": "bcde675c54349c55edbe7599e5f4799a035d1ddd42d4704490cdd41a2e714ec8",
+   "claim": "booted with the test mailer, shares over 9p: 34 PASS"
+  },
+  {
+   "artifact": "packages/rexxos_node_deploy_v0.1-dev36/evidence/g10/boot-service-testmail-virtiofs.log",
+   "sha256": "159080760d56c34c2b1ea3496a6e220ea25e11741dfa9d6845ba555add714174",
+   "claim": "booted with the test mailer, shares over virtiofs: 34 PASS"
+  },
+  {
+   "artifact": "packages/rexxos_node_deploy_v0.1-dev36/rexxos-node-deploy-0.1-dev36.tar.gz",
+   "sha256": "5a5d30240270784a7cc7437c6e5939ff4fabc2ee13f6f8c7439402cd6374ed5a",
+   "claim": "the bundle"
+  }
+ ],
+ "related": [
+  "nd.cornerman",
+  "nd.servicelayer",
+  "nd.g9",
+  "nd.orders"
+ ],
+ "qualification_boundaries": {
+  "status": "dev36 Autobuild PASS 20261222T221807Z-6cd516ba6908-6d92fce2",
+  "field": "tested in the grid chat workspace under QEMU TCG (no KVM there); order G9.b was sent to CODEX-PC on 22 Dec 2026 and had not reported when this sphere was written"
+ }
+}

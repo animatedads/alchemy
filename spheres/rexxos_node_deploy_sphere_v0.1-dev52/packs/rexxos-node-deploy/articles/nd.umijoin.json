@@ -1,0 +1,58 @@
+{
+ "kind": "article",
+ "id": "nd.umijoin",
+ "sphere": "rexxos-node-deploy",
+ "version": "0.1-dev52",
+ "section": "model",
+ "title": "A node joins xtpd for its \u00b5MIs (dev52)",
+ "summary": "On a node without /etc/xtpd/xtpd.conf the umi step makes the first join, when the owner has put /etc/xtpd/service.keys there with a key that one of the node's ways needs (umi.run.NODE or umi.run.SERVICE). It writes xtpd.conf, services.txt and peers.txt, listens for XTP on the address the node really has (from ip route get), takes the peers it needs from etc/grid.conf, and starts xtpd and the starter. Without a key nothing is joined and the step names the key. ed209b has a node file: xtpd and the starter only. ed209a has starter lines. Both serve ed209f, zones UKEU and TEST. INSTALL_UMI.md in the bundle is the install order; umi_key.sh makes the key on the owner's computer.",
+ "authority": "architecture Tom Dyer; coding and writing Claude (Opus 5.6), grid chat, lane rexxos-node-deploy; xtpd dev1 to dev3 and xtpd_edit.rex Claude (Opus 5.5); guest and Queue Fabric ChatGPT; QEMU and BIOS Muse",
+ "invariants": [
+  "The deployer makes, copies and shows no key; it looks for the name of a key only",
+  "The umi step runs only with --umi-starter",
+  "A joined node keeps its own service.keys: a new key is a line added by the owner, never a file put over it",
+  "The grid watcher is not started for a peer that xtpd does not know",
+  "Every node needs Tom's own yes; the install order approves nothing"
+ ],
+ "procedure": [
+  "Read INSTALL_UMI.md in the bundle",
+  "sh deploy.sh ed209b --only=xtpd,umi --umi-starter (a plan; nothing changes without --apply)",
+  "bash tests/qualify/umi-starter/join.sh BUNDLE (root, namespaces; never on a node)"
+ ],
+ "provenance": [
+  {
+   "artifact": "packages/rexxos_node_deploy_v0.1-dev52/README.md",
+   "sha256": "4abacdeb2fad4064cbefa98da28510bf0b4f84a9c0bd24a3f501d137637332ec",
+   "claim": "what is new"
+  },
+  {
+   "artifact": "packages/rexxos_node_deploy_v0.1-dev52/evidence/dev52/join.log",
+   "sha256": "6c4cdf49b2368e18200726adeb141601bd40a018f2cc523031e0edace2862dfd",
+   "claim": "the deployer's own files, run on two nodes"
+  },
+  {
+   "artifact": "packages/rexxos_node_deploy_v0.1-dev52/tests/check.sh",
+   "sha256": "1b368a89b56a326a6743e93bb420b1967d7f20c30911a3f5acd5669355757369",
+   "claim": "the dev52 checks"
+  },
+  {
+   "artifact": "packages/rexxos_node_orders_v0.1-dev6/x1/look.sh",
+   "sha256": "37073432eff2da61cf41384c117124e68bffe3b33f17201a352cef5857937313",
+   "claim": "the read-only check X1"
+  },
+  {
+   "artifact": "packages/rexxos_node_deploy_v0.1-dev52/rexxos-node-deploy-0.1-dev52.tar.gz",
+   "sha256": "e2c525ce53341f46fb19f1a4ac72aae5b889d523ee16e8e31f1c9efef136149b",
+   "claim": "the bundle"
+  }
+ ],
+ "related": [
+  "nd.umiwire",
+  "nd.umixtp",
+  "nd.umistarter"
+ ],
+ "qualification_boundaries": {
+  "status": "dev52 20261227T085700Z-fcc4f91402a1-8a99c1bb",
+  "field": "on no node; KVM, a real systemd, SELinux, the nodes' host firewalls and Oracle's security list for ed209f not tested; X1 (REQ-00015805) not answered yet"
+ }
+}
