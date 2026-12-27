@@ -77,3 +77,4 @@
   use arg s
   a=0; do i=1 to s~length by 6; a=(a*31+s~substr(i,6)~c2d)//999999999989; end; return a
 ::requires "S370Machine.cls"
+::requires "S370Dasd.cls"

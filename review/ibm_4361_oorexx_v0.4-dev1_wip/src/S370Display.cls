@@ -32,6 +32,7 @@
     otherwise return self~check("80"x)
   end
   answer=panel~write(w||data); self~connection~show(self,w||data)
+  if self~connection~answers then return .array~of(12,"",count)                        /* that terminal answers queries itself */
   if answer\=="" then do; pending=answer; aid=answer~left(1); self~signal; end         /* a query is answered at once, like a key */
   return .array~of(12,"",count)
 ::method entered                                           /* a terminal with its own model sends what was keyed */

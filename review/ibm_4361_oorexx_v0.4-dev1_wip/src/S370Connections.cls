@@ -16,6 +16,7 @@
 ::method init; expose devices rest; use arg rest,options; devices=.array~new
 ::method attach; expose devices; use arg device; devices~append(device); device~connection=self
 ::method present; return .true
+::method answers; return .false                            /* does the terminal answer queries itself? */
 ::method poll                                              /* called between stretches of work; answers whether something happened */
   return .false
 ::method sockets; return .array~new
@@ -104,6 +105,7 @@
     end
   end
   return .true
+::method answers; return .true
 ::method free                                              /* a display for a new client: the one asked for, or the first one not in use */
   expose clients
   use arg wanted
@@ -143,7 +145,7 @@
   expose machine device
   use arg b
   machine~feed(b); self~out(machine~drainOutbound)
-  do e over machine~drainEvents; if e~kind="RECORD" then if device\==.nil then device~entered(e~data); end
+  do e over machine~drainEvents; if e~eventType="RECORD" then if device\==.nil then device~entered(e~data); end
 ::method gone; expose device socket; device=.nil; socket~close
 ::requires "S370UnitRecord.cls"
 ::requires "S370Display.cls"
