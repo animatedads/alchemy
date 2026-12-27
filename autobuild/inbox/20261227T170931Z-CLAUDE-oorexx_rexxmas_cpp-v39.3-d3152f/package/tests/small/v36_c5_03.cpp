@@ -1,0 +1,1 @@
+int main(){ auto c=std::make_shared<int>(2); std::array<std::shared_ptr<int>,2> r{c,c}; std::cout<<c.use_count(); r.fill(nullptr); std::cout<<c.use_count(); r[0]=c; std::cout<<c.use_count(); auto z=r; std::cout<<c.use_count(); z=std::array<std::shared_ptr<int>,2>{}; std::cout<<c.use_count(); return 0; }

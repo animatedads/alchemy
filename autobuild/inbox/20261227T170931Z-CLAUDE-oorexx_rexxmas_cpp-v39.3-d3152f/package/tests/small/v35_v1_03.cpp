@@ -1,0 +1,2 @@
+ struct N{ int v; }; using E=std::variant<N,std::string>; std::ostream& operator<<(std::ostream& os,const E& e){ if(auto* n=std::get_if<N>(&e)) return os<<n->v; return os<<'"'<<std::get<1>(e)<<'"'; } std::ostream& operator<<(std::ostream& os,const std::optional<int>& e){ return os<<"opt"<<*e; }
+int main(){ E e=N{3}; std::cout<<e<<' '; e=std::string("q"); std::cout<<e; std::ostringstream o; o<<e; std::cout<<o.str(); std::optional<int> p=4; std::cout<<p; return 0; }

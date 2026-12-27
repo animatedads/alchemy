@@ -1,0 +1,1 @@
+int main(){ std::vector<int> v{1,2,3,4},w; std::transform(v.begin(),v.end(),std::back_inserter(w),[](int x){return x*x;}); std::cout<<w[3]; auto it=std::find_if(v.begin(),v.end(),[](int x){return x>2;}); std::cout<<*it; return 0; }
