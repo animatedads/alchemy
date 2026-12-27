@@ -1,0 +1,41 @@
+{
+ "kind": "article",
+ "id": "sd.screens",
+ "sphere": "screen-designer",
+ "version": "0.1-dev3",
+ "title": "A form is a screen",
+ "section": "screens",
+ "summary": "A dialog unit is a quarter of a character wide and an eighth high, so a form of 320 by 192 is a screen of 24 by 80, and 528 by 216 one of 27 by 132. Form to source writes the form into the record format of the same name; Source to form does the reverse. The display file is a project document NAME.dspf.",
+ "authority": "built and tested (architecture Tom Dyer; code Claude (Opus 5.6), who wrote this; 2026-12-27)",
+ "invariants": [
+  "The form carries places, widths and texts; edit codes, conditions, keywords and comments stay in the source, matched by name",
+  "Form to source moves controls to whole characters",
+  "A source with an ERROR is not written, and the source that was there is untouched",
+  "A field that wraps over two lines, or has no place, stays in the source and off the form",
+  "What DDS has and this does not model is refused with its line, never guessed",
+  "Location and length must end in their last column"
+ ],
+ "procedure": [
+  "New screen: type a name",
+  "Form to source: type the form's name",
+  "Set: 30A, 7 2 S, USAGE B, DSPATR(HI UL), EDTCDE(J), -EDTCDE",
+  "5250 check: the screen sent as a data stream and read back by the Terminal Machine",
+  "Try: NAME=Smith; LIMIT=500; F6"
+ ],
+ "provenance": [
+  {
+   "artifact": "packages/oorexx_screen_designer_v0.1-dev3/plugins/screens/ScreenForm.cls",
+   "sha256": "d82321378573e54ee1971e70240bb7844c691bdc841dc08fd13c8c9e4e1dfefc",
+   "claim": "the form and the record"
+  },
+  {
+   "artifact": "packages/oorexx_screen_designer_v0.1-dev3/plugins/screens/Dspf5250Target.cls",
+   "sha256": "5564fcd330d405e5d02d43d46973f245394130e79c6cb043372d9e3bd2d7b267",
+   "claim": "DDS and the 5250 stream"
+  }
+ ],
+ "qualification_boundaries": {
+  "status": "t01 72 checks, t03 42 checks, t05 27 checks, t02 1000 random screens, t04 2164 lines IBM's compiler accepted",
+  "field": "ooRexx 5.3.0 from the GitHub mirror; not opened in the running studio or page; no CRTDSPF and no CRTBNDRPG has been run on this package's output"
+ }
+}
