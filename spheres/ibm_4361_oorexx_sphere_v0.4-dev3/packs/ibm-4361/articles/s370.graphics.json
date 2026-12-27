@@ -1,0 +1,31 @@
+{
+ "kind": "article",
+ "id": "s370.graphics",
+ "sphere": "ibm-4361",
+ "version": "0.4-dev3",
+ "title": "Programmed symbols and the vector plane",
+ "section": "use",
+ "summary": "A 3279-S3G has six loadable symbol sets with three colour planes. A 3179-G or 3192-G has two, and a vector plane.",
+ "authority": "built and tested offline (architecture Tom Dyer; code and text Claude (Opus 5.6); 3270 panel model and Telnet framing ChatGPT; 2026-12-27)",
+ "invariants": [
+  "Programs choose by the query replies",
+  "Load PS format type 1 only",
+  "0 of 39,168 dots differ from the bitmap of the TK5 demo",
+  "The codes of the vector orders are those of GOCA and NOT checked against an IBM terminal manual"
+ ],
+ "procedure": [
+  ".S370PanelPicture~svg(panel) draws text, symbols and vectors",
+  "CTCA_DEMO=FOLDER sh run_tests.sh"
+ ],
+ "provenance": [
+  {
+   "artifact": "packages/ibm_4361_oorexx_v0.4-dev3/src/S370Graphics.cls",
+   "sha256": "3568ebf7c4dec9bd6c9ae83cc08caa9991687f3caa76fcd96f9f2eff50bce373",
+   "claim": "S370Graphics"
+  }
+ ],
+ "qualification_boundaries": {
+  "status": "690 frozen instruction cases, 0 differ; the TK5, SOS and witness runs were made on the author's machine and are not repeated by Autobuild",
+  "field": "ooRexx built from the GitHub mirror at 4b66b355; not run on r13196"
+ }
+}
