@@ -1,0 +1,548 @@
+diff -ruN a/examples/CHART/STOCKCHT.rpgle b/examples/CHART/STOCKCHT.rpgle
+--- a/examples/CHART/STOCKCHT.rpgle	1970-01-01 01:00:00.000000000 +0100
++++ b/examples/CHART/STOCKCHT.rpgle	2026-12-27 16:13:11.462554148 +0000
+@@ -0,0 +1,190 @@
++      * stockcht.rpgle - RPG IV: the value of each item in STOCK as a chart, with GDDM.
++      *   rexx as400.rex FOLDER attach examples/SHOP; ... attach examples/CHART SHOP; run "CALL SHOP/STOCKRUN"
++      * Architecture: Tom Dyer.  Code: Claude (Opus 5.6).
++     FSTOCK     IF   E           K DISK
++     D                 DS
++     D  N1                     1      4B 0
++     D  N2                     5      8B 0
++     D  KIND                   9     12B 0
++     D  KEY                   13     16B 0
++     D  CNT                   17     20B 0
++     D NAME            S              8
++     D SET             S              8
++     D X               S              7  2
++     D Y               S              7  2
++     D W               S              7  2
++     D H               S              7  2
++     D X2              S              7  2
++     D Y2              S              7  2
++     D TXT             S             32
++     D VAL             S              9  2 DIM(8)
++     D WHO             S              8    DIM(8)
++     D WH              S              3    DIM(8)
++     D I               S              3  0
++     D N               S              3  0
++     D TOP             S              9  2
++     C                   READ      STOCK                                  90
++     C                   DOW       *IN90 = *OFF AND N < 8
++     C                   EVAL      N = N + 1
++     C                   EVAL      VAL(N) = ONHAND * PRICE
++     C                   EVAL      WHO(N) = ITEM
++     C                   EVAL      WH(N) = WAREHOUSE
++     C                   IF        VAL(N) > TOP
++     C                   EVAL      TOP = VAL(N)
++     C                   ENDIF
++     C                   READ      STOCK                                  90
++     C                   ENDDO
++     C                   EVAL      NAME = 'FSINIT'
++     C                   EXSR      CALL0
++     C                   EVAL      SET = 'ADMUWCSP'
++     C                   EVAL      N2 = 65
++     C                   EXSR      LOADST
++     C                   EVAL      SET = 'ADMUWTRP'
++     C                   EVAL      N2 = 66
++     C                   EXSR      LOADST
++     C                   EVAL      NAME = 'GSWIN'
++     C                   EVAL      X = 0
++     C                   EVAL      X2 = 100
++     C                   EVAL      Y = 0
++     C                   EVAL      Y2 = 53
++     C                   CALL      'GDDM'
++     C                   PARM                    NAME
++     C                   PARM                    X
++     C                   PARM                    X2
++     C                   PARM                    Y
++     C                   PARM                    Y2
++     C                   EVAL      NAME = 'GSCM'
++     C                   EVAL      N1 = 3
++     C                   EXSR      CALL1
++     C                   EVAL      NAME = 'GSCS'
++     C                   EVAL      N1 = 65
++     C                   EXSR      CALL1
++     C                   EVAL      NAME = 'GSCOL'
++     C                   EVAL      N1 = 5
++     C                   EXSR      CALL1
++     C                   EVAL      NAME = 'GSCB'
++     C                   EVAL      X = 4.4
++     C                   EVAL      Y = 6.6
++     C                   EXSR      CALL2
++     C                   EVAL      X = 22
++     C                   EVAL      Y = 45
++     C                   EVAL      TXT = 'Value of the stock'
++     C                   EXSR      DRAWTX
++     C                   EVAL      NAME = 'GSCS'
++     C                   EVAL      N1 = 66
++     C                   EXSR      CALL1
++     C                   EVAL      NAME = 'GSCB'
++     C                   EVAL      X = 2.4
++     C                   EVAL      Y = 3.2
++     C                   EXSR      CALL2
++     C                   DO        N             I
++     C                   EVAL      H = VAL(I) / TOP * 30
++     C                   EVAL      X = 10 + (I - 1) * 22
++     C                   EVAL      Y = 9
++     C                   IF        WH(I) = 'GLA'
++     C                   EVAL      N1 = 4
++     C                   EVAL      N2 = 0
++     C                   ELSE
++     C                   EVAL      N1 = 6
++     C                   EVAL      N2 = 11
++     C                   ENDIF
++     C                   EVAL      W = 14
++     C                   EXSR      BAR
++     C                   EVAL      NAME = 'GSCOL'
++     C                   EVAL      N1 = 7
++     C                   EXSR      CALL1
++     C                   EVAL      X = 10 + (I - 1) * 22
++     C                   EVAL      Y = 4
++     C                   EVAL      TXT = WHO(I)
++     C                   EXSR      DRAWTX
++     C                   EVAL      X = 10 + (I - 1) * 22
++     C                   EVAL      Y = H + 10
++     C                   EVAL      TXT = %TRIM(%EDITC(VAL(I):'1'))
++     C                   EXSR      DRAWTX
++     C                   ENDDO
++     C                   EVAL      NAME = 'GSCOL'
++     C                   EVAL      N1 = 7
++     C                   EXSR      CALL1
++     C                   EVAL      NAME = 'GSMOVE'
++     C                   EVAL      X = 6
++     C                   EVAL      Y = 9
++     C                   EXSR      CALL2
++     C                   EVAL      NAME = 'GSLINE'
++     C                   EVAL      X = 97
++     C                   EVAL      Y = 9
++     C                   EXSR      CALL2
++     C                   EVAL      NAME = 'GSCM'
++     C                   EVAL      N1 = 0
++     C                   EXSR      CALL1
++     C                   EVAL      X = 6
++     C                   EVAL      Y = 0.5
++     C                   EVAL      TXT = 'F3=Exit'
++     C                   EXSR      DRAWTX
++     C                   EVAL      NAME = 'ASREAD'
++     C                   CALL      'GDDM'
++     C                   PARM                    NAME
++     C                   PARM                    KIND
++     C                   PARM                    KEY
++     C                   PARM                    CNT
++     C                   EVAL      NAME = 'FSTERM'
++     C                   EXSR      CALL0
++     C                   EVAL      *INLR = *ON
++     C     CALL0         BEGSR
++     C                   CALL      'GDDM'
++     C                   PARM                    NAME
++     C                   ENDSR
++     C     CALL1         BEGSR
++     C                   CALL      'GDDM'
++     C                   PARM                    NAME
++     C                   PARM                    N1
++     C                   ENDSR
++     C     CALL2         BEGSR
++     C                   CALL      'GDDM'
++     C                   PARM                    NAME
++     C                   PARM                    X
++     C                   PARM                    Y
++     C                   ENDSR
++     C     LOADST        BEGSR
++     C                   EVAL      NAME = 'GSLSS'
++     C                   EVAL      N1 = 2
++     C                   CALL      'GDDM'
++     C                   PARM                    NAME
++     C                   PARM                    N1
++     C                   PARM                    SET
++     C                   PARM                    N2
++     C                   ENDSR
++     C     DRAWTX        BEGSR
++     C                   EVAL      NAME = 'GSCHAR'
++     C                   EVAL      N1 = %LEN(%TRIMR(TXT))
++     C                   CALL      'GDDM'
++     C                   PARM                    NAME
++     C                   PARM                    X
++     C                   PARM                    Y
++     C                   PARM                    N1
++     C                   PARM                    TXT
++     C                   ENDSR
++     C     BAR           BEGSR
++     C                   EVAL      NAME = 'GSCOL'
++     C                   EXSR      CALL1
++     C                   EVAL      N1 = N2
++     C                   EVAL      NAME = 'GSPAT'
++     C                   EXSR      CALL1
++     C                   EVAL      NAME = 'GSAREA'
++     C                   EVAL      N1 = 1
++     C                   EXSR      CALL1
++     C                   EVAL      X2 = X
++     C                   EVAL      Y2 = Y
++     C                   EVAL      NAME = 'GSMOVE'
++     C                   EXSR      CALL2
++     C                   EVAL      NAME = 'GSLINE'
++     C                   EVAL      X = X2 + W
++     C                   EXSR      CALL2
++     C                   EVAL      NAME = 'GSLINE'
++     C                   EVAL      Y = Y2 + H
++     C                   EXSR      CALL2
++     C                   EVAL      NAME = 'GSLINE'
++     C                   EVAL      X = X2
++     C                   EXSR      CALL2
++     C                   EVAL      NAME = 'GSENDA'
++     C                   EXSR      CALL0
++     C                   ENDSR
+diff -ruN a/run_tests.sh b/run_tests.sh
+--- a/run_tests.sh	2026-12-27 16:13:11.459855500 +0000
++++ b/run_tests.sh	2026-12-27 16:13:11.462572248 +0000
+@@ -7,6 +7,7 @@
+ rexx tests/test_save.rex || bad=1
+ rexx tests/test_session.rex || bad=1
+ rexx tests/test_network.rex || bad=1
++rexx tests/test_graphics.rex || bad=1
+ rexx tests/test_ftp.rex || bad=1
+ rexx tests/test_mq.rex || bad=1
+ # the command itself, as README.md shows it
+diff -ruN a/src/As400Emulator.cls b/src/As400Emulator.cls
+--- a/src/As400Emulator.cls	2026-12-27 16:13:11.460086109 +0000
++++ b/src/As400Emulator.cls	2026-12-27 16:13:11.462818632 +0000
+@@ -209,9 +209,11 @@
+ ::method go
+   expose job machine status escape output results steps unit
+   if job~workstation \== .nil then machine~environment~workstation = job~workstation
++  if job~graphics \== .nil then machine~environment~graphics = job~graphics
+   if machine~status == "REFUSED" then ignore = machine~back    /* the refused step changed nothing: it is taken again */
+   how = machine~run(self~LIMIT); steps = machine~steps
+   if how == "REFUSED" & job~workstation \== .nil then if job~workstation~waiting \== .nil then do; status = "WAITING"; return self; end
++  if how == "REFUSED" & job~graphics \== .nil then if job~graphics~waiting then do; status = "WAITING"; return self; end      /* ASREAD */
+   status = "ENDED"
+   select
+     when how == "REFUSED" then escape = self~escapeOf(machine~fault)
+diff -ruN a/src/As400Graphics.cls b/src/As400Graphics.cls
+--- a/src/As400Graphics.cls	1970-01-01 01:00:00.000000000 +0100
++++ b/src/As400Graphics.cls	2026-12-27 16:13:11.462752759 +0000
+@@ -0,0 +1,40 @@
++/* As400Graphics.cls - the graphics of a job: CALL 'GDDM' goes to Gddm400 of the screen designer, and what that sends goes
++ * through here to the display.  Architecture: Tom Dyer.  Code: Claude (Opus 5.6), lane screen-designer.  The 5292 is the
++ * Terminal Machine's (ChatGPT and Claude).
++ * Everything is shown first on a 5292 of our own: what that refuses is not sent. */
++::requires "As400Core.cls"
++::requires "Gddm400.cls"
++
++::class As400GraphicsPort public inherit As400Module
++::attribute shown get                      /* is there a picture on the display? */
++::method init
++  expose terminal model own writes shown
++  use strict arg terminal
++  writes = .array~new; shown = .false; model = terminal~findClass("PresentationSpace5250")~new
++  own = terminal~findClass("Station5292")~new(terminal~findClass("DataStream5250Machine")~new(model, terminal~findClass("CodePage037")~new))
++::method routines                          /* for one program: GDDM as FSINIT expects it */
++  expose terminal
++  return .Gddm400~new(terminal, self)
++::method consume                           /* one write of the data stream -> "", or why the 5292 refuses it */
++  expose own writes shown
++  use strict arg s
++  graphic = s~left(2) == "0411"x & (s~substr(5, 1) == "FF"x | own~picture~graphics)
++  why = own~consume(s); if why \== "" then return why
++  if graphic then shown = .true
++  writes~append(.array~of(word("TEXT GRAPHIC", 1 + graphic), s))
++  return ""
++::method take                              /* .Array of .Array(TEXT or GRAPHIC, bytes), and they are gone from here */
++  expose writes
++  w = writes; writes = .array~new; return w
++::method dark                              /* before a screen of text comes: the picture goes */
++  expose terminal shown
++  if \shown then return
++  pen = terminal~findClass("Pen5292")~new; pen~background(0)~off
++  do s over pen~streams; why = self~consume(s); end
++  shown = .false
++::method lines                             /* the 24 lines of characters over the picture */
++  expose model
++  o = .array~new; do i = 1 to 24; o~append(model~readLinearText(i, 1, 80)); end; return o
++::method svg
++  expose own
++  return own~picture~svg(self~lines, 2, "#f2f7f3")~changeStr('height="576"', 'height="508" preserveAspectRatio="none"')      /* the screen is 1 by .529663 */
+diff -ruN a/src/As400Job.cls b/src/As400Job.cls
+--- a/src/As400Job.cls	2026-12-27 16:13:11.460176457 +0000
++++ b/src/As400Job.cls	2026-12-27 16:13:11.462847217 +0000
+@@ -17,6 +17,7 @@
+ ::attribute currentLibrary                 /* As400Library */
+ ::attribute temporary get                  /* QTEMP, this job's own */
+ ::attribute workstation                    /* with exchange(file, format, operation, out), or .nil */
++::attribute graphics                       /* for CALL 'GDDM': with call(name, values) and signature(name), or .nil: a display without graphics */
+ ::attribute date                           /* yymmdd */
+ ::attribute log get                        /* .Array of As400Message */
+ ::attribute commandText                       /* of a batch job: its command */
+@@ -33,7 +34,7 @@
+   expose system name number user kind temporary log userList run lines localData adopted overrides unchecked mqLink
+   use strict arg system, name, number, user, kind
+   mqLink = .nil; log = .array~new; userList = .array~new; run = .nil; lines = .array~new
+-  self~status = "ACTIVE"; self~workstation = .nil; self~date = date("S")~substr(3); self~commandText = ""; self~signedOff = .false; self~menu = user~initialMenu; self~goTo = .nil; self~workList = .nil; self~priority = 5; self~held = .false; self~asks = .false; self~inquiry = .nil
++  self~status = "ACTIVE"; self~workstation = .nil; self~graphics = .nil; self~date = date("S")~substr(3); self~commandText = ""; self~signedOff = .false; self~menu = user~initialMenu; self~goTo = .nil; self~workList = .nil; self~priority = 5; self~held = .false; self~asks = .false; self~inquiry = .nil
+   overrides = .directory~new; unchecked = .set~new
+   temporary = system~newTemporary(number)
+   l = system~library(user~currentLibrary); if l == .nil then l = system~library("QGPL")
+diff -ruN a/src/As400Session.cls b/src/As400Session.cls
+--- a/src/As400Session.cls	2026-12-27 16:13:11.460410115 +0000
++++ b/src/As400Session.cls	2026-12-27 16:13:11.462969338 +0000
+@@ -8,15 +8,18 @@
+ ::requires "As400System.cls"
+ ::requires "ScreenWorkstation.cls"
+ ::requires "Dspf5250Target.cls"
++::requires "As400Graphics.cls"
+ 
+ ::class As400Session public inherit As400Module
+ ::attribute job get                        /* .nil before the sign on */
+ ::attribute state get                      /* SIGNON COMMAND PROGRAM ENDED */
+ ::attribute system get
+ ::attribute authenticator                  /* of the host: check(user, password) -> .true or .false.  Without it no password is taken */
++::attribute graphical                      /* can the display show pictures?  Ours is a 5292 Model 2; a server sets what its terminal says */
++::attribute port get                       /* As400GraphicsPort */
+ ::constant FRAMES "SIGNON QDSIGNON MENU QMNFRAME WORK QWKFRAME SHOW QDSFRAME"
+ ::method init
+-  expose system device files target glass state job message format wrong
++  expose system device files target glass state job message format wrong port
+   use strict arg system, device = "DSP01"
+   terminal = screenTerminal("")
+   if terminal~isA(.String) then call as400Escape "ALC0009", "The 5250 is not here:" terminal
+@@ -24,7 +27,7 @@
+   do i = 2 to self~FRAMES~words by 2
+     n = self~FRAMES~word(i); s = .stream~new(filespec("location", .context~package~name)"../screens/"n".dspf"); files[n] = target~read(n, s~arrayIn); s~close
+   end
+-  glass = self~newGlass(terminal, target, files)
++  glass = self~newGlass(terminal, target, files); port = .As400GraphicsPort~new(terminal); self~graphical = .true
+   self~authenticator = .nil; state = "SIGNON"; self~fresh; self~showSignOn
+ ::method newGlass                          /* a server gives one that keeps its bytes */
+   use strict arg terminal, target, files
+@@ -32,6 +35,15 @@
+ ::method drawn
+   expose glass
+   return glass~drawn
++::method inPicture                         /* does a program wait at its picture (ASREAD)? */
++  expose job state
++  if state \== "PROGRAM" | job == .nil then return .false
++  if job~graphics == .nil then return .false
++  return job~graphics~waiting
++::method toSend                            /* for a terminal: .Array of .Array(TEXT, GRAPHIC or READ, bytes), in this order */
++  expose port
++  if self~inPicture then do; w = port~take; w~append(.array~of("READ", "04110008"x)); return w; end
++  port~dark; w = port~take; w~append(.array~of("READ", self~drawn)); return w
+ ::method fieldsShown                       /* place on the screen, 1 to 1920 -> name of the input field that stands there */
+   expose glass
+   out = .directory~new; r = glass~waiting; if r == .nil then return out
+@@ -49,7 +61,8 @@
+   expose lines title lists menu last keep
+   lines = .array~new; title = ""; lists = .array~new; menu = .nil; last = ""; keep = ""
+ ::method screen                            /* .Array of the 24 lines */
+-  expose glass target
++  expose glass target port
++  if self~inPicture then return port~lines
+   out = glass~screen; r = glass~waiting; if r == .nil then return out
+   do f over r~fields                       /* a field that is not to be displayed shows nothing, not even that something is in it */
+     if f~row > 0 then if f~hasWord("DSPATR", "ND") then out[f~row] = out[f~row]~overlay(copies("_", target~cells(f)), f~column)
+@@ -68,6 +81,10 @@
+   expose glass state job
+   use strict arg input
+   if state == "ENDED" then return "The session is over."
++  if self~inPicture then do                /* a picture has no fields: only the key counts */
++    why = job~graphics~answer(input~substr(input~lastPos(";") + 1)~strip); if why \== "" then return why
++    self~after(job~resume); return ""
++  end
+   why = glass~answer(input)
+   if state == "SIGNON" then do; h = glass~history; if h~items > 0 then if h[h~items][1] == "send" then h[h~items] = .array~of("send", "(sign on)"); end    /* a password is kept nowhere */
+   if why \== "" then return why
+@@ -125,7 +142,11 @@
+   self~showSignOn
+ ::method programs private                  /* display files of programs are shown on the same glass */
+   expose glass job files target
+-  job~workstation = .As400Glass~new(glass, job, files, target)
++  job~workstation = .As400Glass~new(glass, job, files, target); self~pictures
++::method pictures private                  /* each command begins with a GDDM of its own */
++  expose job port
++  ignore = port~take                       /* what nobody fetched: a session without a terminal */
++  job~graphics = .nil; if self~graphical then job~graphics = port~routines
+ ::method signOff private
+   expose job message
+   t = "Job" job "ended."; job~end; job = .nil; self~fresh; message = t; self~showSignOn
+@@ -169,6 +190,7 @@
+ ::method command private
+   expose job message title lines last keep menu lists shownCommand
+   use strict arg a
++  self~pictures
+   t = shownCommand; if a["CMDLINE"] \== .nil then t = a["CMDLINE"]~strip                    /* the same: a command that F9 brought back */
+   key = a["AID"]; message = ""
+   select case key
+diff -ruN a/src/As400Telnet.cls b/src/As400Telnet.cls
+--- a/src/As400Telnet.cls	2026-12-27 16:13:11.460492179 +0000
++++ b/src/As400Telnet.cls	2026-12-27 16:13:11.463001209 +0000
+@@ -74,11 +74,13 @@
+ ::attribute session
+ ::attribute machine get
+ ::attribute profile get
++::attribute queue                          /* writes that wait for their turn */
++::attribute awaits                         /* a graphic block is on its way: the terminal answers it with a key */
+ ::attribute unread                         /* bytes since the last whole record */
+ ::method init
+   expose machine profile
+   use strict arg socket, place, from
+-  self~init:super(socket, place, from); profile = .As400TelnetProfile~new; machine = .TelnetMachine~new(profile); self~session = .nil; self~unread = 0
++  self~init:super(socket, place, from); profile = .As400TelnetProfile~new; machine = .TelnetMachine~new(profile); self~session = .nil; self~unread = 0; self~queue = .array~new; self~awaits = .false
+ ::method greeting
+   return self~profile~opening
+ ::method job
+@@ -119,12 +121,26 @@
+   use strict arg p
+   system = self~system; taken = .set~new; do x over self~peers; taken~put(x~device); end
+   d = system~network~deviceFor(taken); if d == .nil then do; self~drop(p, "no device is varied on"); return; end
+-  p~device = d~name; p~session = .As400WireSession~new(system, d~name); p~session~authenticator = .As400Counting~new(self~authenticator, p)
++  p~device = d~name; p~session = .As400WireSession~new(system, d~name); p~session~graphical = p~profile~terminalType~left(10) == "IBM-5292-2"; p~session~authenticator = .As400Counting~new(self~authenticator, p)
+   self~show(p)
+ ::method show private                      /* the screen, and: tell me what changed */
+   use strict arg p
+-  r = .TN5250RecordCodec~encode(.TN5250Opcode~PUT_GET, p~session~drawn"04520008"x)
+-  if \p~write(.TN5250RecordCodec~telnetFrame(r~value)) then self~drop(p, "it does not read")
++  p~queue = p~session~toSend; self~next(p)
++/* Pictures go block by block: the host waits for the key of each one before it sends the next (IBM SA21-9247, 2-107).  Those keys are
++   Cmd-8 to Cmd-12 there, 6F and 38 to 3C; here they are taken as the codes that F8 to F12 have on this wire.  No real 5292 has shown it. */
++::method next private
++  use strict arg p
++  do while p~queue~items > 0
++    w = p~queue~delete(1); code = .TN5250Opcode~PUT_GET
++    select case w[1]
++      when "TEXT" then do; b = w[2]; code = .TN5250Opcode~OUTPUT_ONLY; end
++      when "GRAPHIC" then do; b = w[2]"04520000"x; p~awaits = .true; end
++      otherwise b = w[2]"04520008"x
++    end
++    r = .TN5250RecordCodec~encode(code, b)
++    if \p~write(.TN5250RecordCodec~telnetFrame(r~value)) then do; self~drop(p, "it does not read"); return; end
++    if p~awaits then return
++  end
+ ::method complain private                  /* the screen stays; line 24 says why, and the keyboard waits for Reset */
+   use strict arg p, why
+   r = .TN5250RecordCodec~encode(.TN5250Opcode~PUT_GET, "0421"x || "22"x || dspfToEbcdic(why~left(76)~strip) || "20"x || "04520008"x)
+@@ -134,6 +150,11 @@
+   system = self~system
+   r = .TN5250RecordCodec~decode(bytes); if \r~ok then do; self~drop(p, "its record is wrong:" r~code); return; end
+   body = r~value~payload; if body~length < 3 then return                         /* attention, system request: nothing here */
++  if p~awaits then do
++    p~awaits = .false; key = body~substr(3, 1)
++    if wordpos(key~c2x, "3C 39") = 0 then do; self~drop(p, "it refused a picture ("key~c2x")"); return; end
++    self~next(p); return
++  end
+   why = self~input(p~session, body); if p~session~state == "ENDED" then do; self~drop(p, "signed off"); return; end
+   j = p~session~job; d = system~qsys~find(p~device, "*DEVD"); if d \== .nil then if j == .nil then d~jobName = ""; else d~jobName = j~string
+   if p~misses >= 5 then do; self~drop(p, "five sign ons were refused"); return; end
+diff -ruN a/tests/test_graphics.rex b/tests/test_graphics.rex
+--- a/tests/test_graphics.rex	1970-01-01 01:00:00.000000000 +0100
++++ b/tests/test_graphics.rex	2026-12-27 16:13:11.463063891 +0000
+@@ -0,0 +1,110 @@
++/* test_graphics.rex - CALL 'GDDM' from an RPG IV program: at the session, and over telnet to a terminal that shows pictures.
++   What is compared is always a 5292 that got the bytes, never what the program meant.
++   Architecture: Tom Dyer.  Code: Claude (Opus 5.6), lane screen-designer. */
++.local~checks = 0; .local~bad = 0
++here = filespec("location", .context~package~name); root = SysTempFileName("/tmp/as400-gfx-??????")
++s = .As400System~new(root); j = s~newJob("H", "QSECOFR"); do f over .array~of("SHOP", "CHART"); do l over s~attach(j, here"../examples/"f, "SHOP"); call check "  " || l, l~pos("NOT created") = 0; end; end
++ignore = j~do("CHGCURLIB SHOP"); o = j~do("CALL STOCKRUN"); call check "the stock is filled", o~ok, o~text
++o = j~do("CALL STOCKCHT"); call check "a job without a display: GDDM is refused by name", \o~ok & o~text~pos("GDDM") > 0, o~text
++
++say "the session"
++t = .As400Session~new(s); why = t~send("USER=QSECOFR; ENTER"); call text "CHGCURLIB SHOP"
++call check "the menu", t~text~pos("Main Menu") > 0, t~text
++call text "CALL STOCKCHT"
++call check "the program waits at its picture", t~state == "PROGRAM" & t~inPicture, t~state t~text
++a = t~port~svg; if .syscargs~items > 0 then do; f = .stream~new(.syscargs[1]); f~open("write replace"); f~charOut(a); f~close; end
++call check "  with something on it", a~length > 5000, a~length
++bars = a
++why = t~send("NONSENSE"); call check "a key that there is not", why \== "" & t~inPicture, why
++why = t~send("F3"); call check "F3 ends the program, the menu is there", why == "" & t~state == "COMMAND" & t~text~pos("Main Menu") > 0, why t~state t~text
++call text "CALL STOCKCHT"; call check "a second time: the same picture", t~port~svg == bars; why = t~send("ENTER")
++t~graphical = .false; call text "CALL STOCKCHT"; call check "at a display without graphics it is refused by name", t~state == "COMMAND" & t~text~pos("GDDM") > 0, t~text
++
++say "telnet"
++do port = 23291 to 23330; s~network~server = .As400TelnetServer~new(s, .Doorman~new, port); o = j~do("STRTCPSVR"); if o~ok then leave; end
++call check "the server listens", o~ok, o~text; .local~srv = s~network~server
++c = .Caller~new(port, "IBM-5292-2"); c~pump; c~key("F1", 8, 52, "QSECOFR", 9, 52, "SESAME"); c~line("CHGCURLIB SHOP"); call check "a terminal IBM-5292-2 signs on", c~text~pos("Main Menu") > 0, c~text
++c~line("CALL STOCKCHT"); call check "the picture comes in blocks, each one after the key of the one before", c~blocks > 2 & c~ahead = 0, c~blocks c~ahead
++call check "  it is the session's picture, pel for pel", c~svg == bars, c~blocks c~text
++c~key("33"); call check "  F3: the menu, and no picture left", c~text~pos("Main Menu") > 0 & c~dark, c~text
++d = .Caller~new(port, "IBM-3179-2"); d~pump; d~key("F1", 8, 52, "QSECOFR", 9, 52, "SESAME"); d~line("CHGCURLIB SHOP"); d~line("CALL STOCKCHT")
++call check "a terminal IBM-3179-2 is sent no graphic block, and told why", d~blocks = 0 & d~text~pos("GDDM") > 0, d~blocks d~text
++e = .Caller~new(port, "IBM-5292-2"); e~key2 = "3A"x; e~pump; e~key("F1", 8, 52, "QSECOFR", 9, 52, "SESAME"); e~line("CHGCURLIB SHOP"); e~line("CALL STOCKCHT")
++call check "a terminal that stops a picture is let go; the others work", e~gone & c~line("DSPSYSVAL QCCSID")~pos("37") > 0, e~gone c~text
++ignore = j~do("ENDTCPSVR"); s~powerDown; address system "rm -rf '"root"'"
++say; say .checks "checks," .bad "failed"; exit .bad > 0
++
++text: procedure expose t; w = t~send("CMDLINE="arg(1)"; ENTER"); if w \== "" then say "FAILED to send" arg(1)":" w; return
++check: procedure
++  .local~checks = .checks + 1; if arg(2) then return
++  .local~bad = .bad + 1; say "FAILED" arg(1); if arg(3, "E") then say "       got:" arg(3)~left(2500)~strip
++  return
++::requires "As400Telnet.cls"
++::requires "Graphics5292.cls"
++::requires "TN5250Automation.cls"
++
++::class Doorman
++::method check
++  use strict arg user, password; return password == "SESAME"
++
++/* a terminal: telnet by hand, the records to a 5292 of its own */
++::class Caller
++::attribute gone
++::attribute blocks get                     /* graphic blocks that came */
++::attribute ahead get                      /* those that came while one waited for its key */
++::attribute key2                           /* what it answers to a block */
++::method init
++  expose socket kind have station model text blocks ahead gone key2
++  use strict arg port, kind
++  socket = .Socket~new; ignore = socket~connect(.InetAddress~new("127.0.0.1", port)); have = ""; blocks = 0; ahead = 0; gone = .false; key2 = "3C"x
++  model = .PresentationSpace5250~new
++  text = .DataStream5250Machine~new(model, .CodePage037~new); station = .Station5292~new(text)
++::method pump
++  expose socket kind have station text blocks ahead gone key2
++  idle = 0
++  do while idle < 4 & \gone
++    did = .As400Server~turn(.array~of(.srv), 0.01)
++    if socket~select(.array~of(socket), .array~new, .array~new, 0.02) < 1 then do; idle += did = 0; iterate; end
++    idle = 0; b = socket~recv(8192); if b == .nil | b == "" then do; gone = .true; leave; end
++    have = have || b; now = 0
++    do while have \== ""
++      if have~left(1) \== "FF"x then do
++        p = have~pos("FFEF"x); if p = 0 then leave
++        r = have~left(p - 1)~changeStr("FFFF"x, "FF"x); have = have~substr(p + 2); body = r~substr(7 + r~substr(7, 1)~c2d)
++        picture = body~left(2) == "0411"x & (body~substr(5, 1) == "FF"x | station~picture~graphics)
++        if body~right(4)~left(2) == "0452"x then body = body~left(body~length - 4); w = ""
++        if picture then w = station~consume(body); else do while body \== ""      /* the machine takes one command at a time */
++          a = text~consume(body); if a~ok then body = body~substr(a~value~consumedBytes + 1); else do; w = a~code; leave; end
++        end
++        if w \== "" then say "FAILED the 5292 refused:" w body~left(30)~c2x
++        if picture then do; blocks += 1; now += 1; if now > 1 then ahead += 1; self~record("0101"x || key2); end
++        iterate
++      end
++      if have~length < 3 then leave
++      c = have~substr(2, 1)~c2x; o = have~substr(3, 1)
++      if c == "FA" then do; p = have~pos("FFF0"x); if p = 0 then leave; have = have~substr(p + 2); self~send("FFFA1800"x || kind || "FFF0"x); iterate; end
++      have = have~substr(4); if c == "FD" then self~send("FFFB"x || o); if c == "FB" then self~send("FFFD"x || o)
++    end
++  end
++::method send
++  expose socket
++  ignore = socket~send(arg(1))
++::method record
++  self~send(.TelnetCodec~frameRecord(.TN5250RecordCodec~encode("00"x, arg(1))~value))
++::method key
++  b = "0101"x || arg(1)~x2c; do i = 2 to arg() by 3; b = b || "11"x || d2c(arg(i)) || d2c(arg(i + 1)) || dspfToEbcdic(arg(i + 2)); end
++  self~record(b); self~pump
++::method line
++  self~key("F1", 20, 7, arg(1)); return self~text
++::method text
++  expose model
++  t = ""; do i = 1 to 24; t = t || model~readLinearText(i, 1, 80)~translate(" ", "00"x)~strip("T") || "0A"x; end; return t
++::method lines
++  expose model
++  o = .array~new; do i = 1 to 24; o~append(model~readLinearText(i, 1, 80)); end; return o
++::method svg                               /* as As400GraphicsPort does it */
++  expose station
++  return station~picture~svg(self~lines, 2, "#f2f7f3")~changeStr('height="576"', 'height="508" preserveAspectRatio="none"')
++::method dark
++  expose station
++  return \station~picture~shown
