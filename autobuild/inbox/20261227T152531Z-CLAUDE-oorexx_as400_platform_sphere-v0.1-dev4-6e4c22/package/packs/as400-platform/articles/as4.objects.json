@@ -1,0 +1,34 @@
+{
+ "kind": "article",
+ "id": "as4.objects",
+ "sphere": "as400-platform",
+ "version": "0.1-dev4",
+ "title": "The object model",
+ "section": "architecture",
+ "summary": "A type is a class, so a data area cannot be called and a program cannot be read as a file. A library finds an object by type and name; a job finds it by its library list.",
+ "authority": "built and tested offline (architecture Tom Dyer; code Claude (Opus 5.6), who wrote this; 2026-12-27)",
+ "invariants": [
+  "Two objects of one name and different types can be in one library",
+  "A class must not have a method REQUEST: it hides ooRexx's own, and joining the object to a text then fails",
+  "A library's objects are written to objects.txt with an end line; a file without it is refused"
+ ],
+ "procedure": [
+  "A new type: a subclass of As400Object with the constant TYPE, methods state and restore, its name in As400System bring, and its commands"
+ ],
+ "provenance": [
+  {
+   "artifact": "packages/oorexx_as400_platform_v0.1-dev4/src/As400Core.cls",
+   "sha256": "f2993a41dbe3f17a8abc754828487119fcdae24982bcfa67c35449e9b95d91be",
+   "claim": "object, message, rights"
+  },
+  {
+   "artifact": "packages/oorexx_as400_platform_v0.1-dev4/src/As400Objects.cls",
+   "sha256": "399e72af7180e6f6398e500e271eb7090cf598b6e894a435fae676647dbc4315",
+   "claim": "the types"
+  }
+ ],
+ "qualification_boundaries": {
+  "status": "197 platform, 67 DDS, 83 save file, 103 session and 87 network checks pass",
+  "field": "ooRexx 5.3.0 built from the GitHub mirror head f6990ea; 0.1-dev1 to 0.1-dev3 also in Autobuild (r13762); not run on r13196, not compared with a real IBM i"
+ }
+}
