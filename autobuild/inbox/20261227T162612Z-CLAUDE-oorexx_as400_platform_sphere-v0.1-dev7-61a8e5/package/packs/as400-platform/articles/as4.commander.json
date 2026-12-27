@@ -1,0 +1,44 @@
+{
+ "kind": "article",
+ "id": "as4.commander",
+ "sphere": "as400-platform",
+ "version": "0.1-dev7",
+ "title": "Commands of the platform in programs",
+ "section": "architecture",
+ "summary": "CL programs use the platform's commands, RPG programs by QCMDEXC. The emulator (oorexx_asm_machine dev37) gives a command it does not know to As400Commander, which runs it in the job.",
+ "authority": "built and tested offline (architecture Tom Dyer; code Claude (Opus 5.6), who wrote this; 2026-12-27)",
+ "invariants": [
+  "A refusal is an escape message with its identifier; MONMSG takes it",
+  "A command that gives a value back calls job~giveBack(parameter, value); at a command line that is CPD0031",
+  "The line HOSTCMD is added to the source only when every word that the emulator does not know is a command of the platform, so a wrong name is refused when the program is made",
+  "SIGNOFF, GO, and CALL of a program by QCMDEXC are refused",
+  "A command does not see what the program changed since its CALL"
+ ],
+ "procedure": [
+  "RTVDTAARA DTAARA(NEXT) RTNVAR(&N)",
+  "GETMQMSG QNAME(ORDERS) MSG(&M)",
+  "MONMSG MSGID(AMQ2033)",
+  "A new command: a line in src/commands.txt and a method DO_NAME"
+ ],
+ "provenance": [
+  {
+   "artifact": "packages/oorexx_as400_platform_v0.1-dev7/src/As400Emulator.cls",
+   "sha256": "2fb63697dd4ec5a83ef7d2869918361629d54d7ca6da550c39c93cf8c2e937f5",
+   "claim": "As400Commander, forHost, as400ClVerbs"
+  },
+  {
+   "artifact": "packages/oorexx_as400_platform_v0.1-dev7/src/As400Job.cls",
+   "sha256": "844ac1dcba85b672e32a12876ce1f96b4eb9adf75e5eab9977a6c56c55b5413e",
+   "claim": "fromProgram, giveBack"
+  },
+  {
+   "artifact": "packages/oorexx_as400_platform_v0.1-dev7/tests/test_commander.rex",
+   "sha256": "720a4d74907c7c28010599976aedb8058fd93b1ede873288a702aa80128f0829",
+   "claim": "52 checks"
+  }
+ ],
+ "qualification_boundaries": {
+  "status": "197 platform, 67 DDS, 83 save file, 103 session, 87 network, 24 graphics, 105 FTP, 71 MQ, 92 lock and 52 commander checks pass; the estate's pitfall lint is clean",
+  "field": "ooRexx 5.3.0 built from the GitHub mirror head f6990ea; earlier versions also in Autobuild (r13762); not run on r13196, not compared with a real IBM i"
+ }
+}
