@@ -1,4 +1,4 @@
-# IBM 4361 ooRexx machine, v0.4-dev2
+# IBM 4361 ooRexx machine, v0.4-dev3
 
 Architecture: Tom Dyer. Code, tools and this file: Claude (Opus 5.6), 27 December 2026.
 The rules for disks and channel ends draw on Safety24 to Safety30, code: ChatGPT. The 3270 panel model, its data stream and the
@@ -53,6 +53,7 @@ Needs ooRexx 5.3, and on REXX_PATH `src`, `isa`, `msqlshim`, `oorexx_terminal_ma
 No guest software is here; TK5 comes from prince-webdesign.nl/tk5.
 
     rexx tools/boot.rex tools/tk5.conf VOLUMES 390 135000000 /tmp/mvs.log                    load, log, a state every 10 million instructions
+    rexx tools/live.rex tools/tk5.conf VOLUMES STATE SAVE                                   for people: TN3270 at port 3270, waits last as long as they say
     rexx tools/terminal.rex tools/tk5.conf VOLUMES STATE IBM-3278-2-E@00C0:3270 SCRIPT       work at a 3270 by a script
     rexx tools/operator.rex tools/tk5.conf VOLUMES STATE LOG 5000000 d t / d a,l             commands at the console
 
@@ -63,7 +64,7 @@ No guest software is here; TK5 comes from prince-webdesign.nl/tk5.
 - Control instructions in the problem state: 40, all as the witness. This test found that STCK was refused to ordinary programs.
 - TK5: path and all 16 registers equal to the witness for 249,539 steps; path equal for 264,969. After that the time of day differs and
   the console and the screens are the evidence.
-- TSO: HERC01 logged on at display 0C0 over TN3270, with the client of the Terminal Machine at the other end.
+- TSO: HERC01 logged on at display 0C0 over TN3270, with the client of the Terminal Machine at the other end. LISTDS answered at READY; a session was taken up again from a state file.
 - JES2: a deck put into the card folder was read by 000C, ran IEBGENER with return code 0 and came out on 000E with its banner page.
 - Graphics: the Sample Operating System of TK5's `ctca_demo` draws its logo with programmed symbols in three planes; 0 of 39,168 dots
   differ from the bitmap it was made from.

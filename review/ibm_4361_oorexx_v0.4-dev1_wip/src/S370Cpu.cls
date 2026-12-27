@@ -13,7 +13,7 @@
 ::attribute odd get                                       /* operation exceptions the guest has met: code and place */
 ::attribute ic
 ::attribute trace unguarded
-::constant module_version "0.4-dev2"
+::constant module_version "0.4-dev3"
 ::constant module_lastChanged "2026-12-27"
 
 ::attribute paced                                          /* waiting takes real time; otherwise the clock jumps to the next event */

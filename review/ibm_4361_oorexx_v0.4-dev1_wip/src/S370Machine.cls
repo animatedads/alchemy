@@ -6,7 +6,7 @@
 ::attribute channels get
 ::attribute connections
 ::attribute configuration
-::constant module_version "0.4-dev2"
+::constant module_version "0.4-dev3"
 ::constant module_lastChanged "2026-12-27"
 ::method init
   expose cpu channels
