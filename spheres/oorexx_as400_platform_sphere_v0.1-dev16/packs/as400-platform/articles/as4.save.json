@@ -1,0 +1,46 @@
+{
+ "kind": "article",
+ "id": "as4.save",
+ "sphere": "as400-platform",
+ "version": "0.1-dev16",
+ "title": "Save files: a library to another place or system",
+ "section": "architecture",
+ "summary": "SAVLIB and SAVOBJ write objects into a save file, RSTLIB and RSTOBJ make them again, here or on another system. The form is our own text. The sum in it finds damage, not forgery, so a restore trusts nothing that gives power.",
+ "authority": "built and tested offline (architecture Tom Dyer; code Claude (Opus 5.6), who wrote this; 2026-12-27)",
+ "invariants": [
+  "Owner: the saved one if the profile is here, else QDFTOWN; an object that is here keeps owner, authorities and list",
+  "Private authorities and profiles do not travel",
+  "A program adopts again only when who restores has *ALLOBJ and *SECADM",
+  "Only the classes named in As400Restore CLASSES are made from a save file",
+  "A file is refilled only with the same format; when a record is refused, the old records are back",
+  "IBM's .savf is refused"
+ ],
+ "procedure": [
+  "CRTSAVF QGPL/A",
+  "SAVLIB LIB(SHOP) SAVF(QGPL/A)",
+  "rexx as400.rex SYSTEM export QGPL/A FILE",
+  "rexx as400.rex OTHER attach FILE.as4sav SAVES",
+  "RSTLIB SAVLIB(SHOP) SAVF(SAVES/FILE)"
+ ],
+ "provenance": [
+  {
+   "artifact": "packages/oorexx_as400_platform_v0.1-dev16/src/As400Save.cls",
+   "sha256": "aefc06c90bb6e931057988e61e1d5daea57cba13f70b0521088481db3251d6f4",
+   "claim": "save file and restore"
+  },
+  {
+   "artifact": "packages/oorexx_as400_platform_v0.1-dev16/src/As400Commands.cls",
+   "sha256": "7d727db39883a4b537bce1317d783f47b80e7f4a624b922a6e5e11c25b13b152",
+   "claim": "the commands"
+  },
+  {
+   "artifact": "packages/oorexx_as400_platform_v0.1-dev16/tests/test_save.rex",
+   "sha256": "933247e477094fb30621e25ea48d05cfad9f0ee2026656556d122d448109ab35",
+   "claim": "83 checks"
+  }
+ ],
+ "qualification_boundaries": {
+  "status": "197 platform, 67 DDS, 223 logical file, 226 printer file, 92 text search, 53 3270, 83 save file, 104 session, 90 network, 5 limit, 24 graphics, 117 FTP, 71 MQ, 92 lock, 52 commander, 122 journal, 296 type and command, 73 LR off, 141 office and 155 cryptography checks pass; the estate's pitfall lint is clean",
+  "field": "ooRexx 5.3.0 built from the GitHub mirror head f6990ea; earlier versions also in Autobuild (r13762); not run on r13196, not compared with a real IBM i"
+ }
+}

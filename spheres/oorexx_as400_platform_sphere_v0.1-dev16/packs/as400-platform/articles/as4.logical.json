@@ -1,0 +1,48 @@
+{
+ "kind": "article",
+ "id": "as4.logical",
+ "sphere": "as400-platform",
+ "version": "0.1-dev16",
+ "title": "Logical files: join, several formats, keys, fields made of others",
+ "section": "architecture",
+ "summary": "Rules and test examples of IBM i 7.2 \"DDS for Physical and Logical files\"; tests/test_logical.rex names the page of each.",
+ "authority": "built and tested offline (architecture Tom Dyer; code Claude (Opus 5.6), who wrote this; 2026-12-27)",
+ "invariants": [
+  "A logical file has no records; join files and files with several formats are only for reading",
+  "A program can open one format only: ALC0063",
+  "The emulator knows only ascending keys: a program with K over DESCEND, LIFO, ABSVAL .. is refused when it is made",
+  "What does not fit another length or type is CPF5035, no wrong value",
+  "Select and omit need a key or DYNSLT",
+  "UNIQUE is looked after for SQL and every other way in: CPF5009"
+ ],
+ "procedure": [
+  "Write the member TYPE lf, attach the library, or CRTLF",
+  "DSPFD shows keys, files and joins; DSPPFM the records in their order; DSPDBR what is over a file"
+ ],
+ "provenance": [
+  {
+   "artifact": "packages/oorexx_as400_platform_v0.1-dev16/src/As400Logical.cls",
+   "sha256": "24e403a5015e3916f6fda37fd24e6479d0598f71094e8f5bc5fa0becb8e74ec5",
+   "claim": "the logical files"
+  },
+  {
+   "artifact": "packages/oorexx_as400_platform_v0.1-dev16/src/As400Dds.cls",
+   "sha256": "770d00d26b9426b99cb39ac5580c1e0e114dac17a34797bf5a4a85dd8fb49557",
+   "claim": "the referee"
+  },
+  {
+   "artifact": "packages/oorexx_as400_platform_v0.1-dev16/src/dds-keywords.txt",
+   "sha256": "b7f7d9bf958ba037ea0ef4ecd19906d0fb975d231201047c56c807e01d3b9acd",
+   "claim": "which keywords are modelled"
+  },
+  {
+   "artifact": "packages/oorexx_as400_platform_v0.1-dev16/tests/test_logical.rex",
+   "sha256": "4b8844fcd718e4ab5f24805da2bec5398ed2bd0ea8655e6e18c47391d82f1995",
+   "claim": "223 checks"
+  }
+ ],
+ "qualification_boundaries": {
+  "status": "197 platform, 67 DDS, 223 logical file, 226 printer file, 92 text search, 53 3270, 83 save file, 104 session, 90 network, 5 limit, 24 graphics, 117 FTP, 71 MQ, 92 lock, 52 commander, 122 journal, 296 type and command, 73 LR off, 141 office and 155 cryptography checks pass; the estate's pitfall lint is clean",
+  "field": "ooRexx 5.3.0 built from the GitHub mirror head f6990ea; earlier versions also in Autobuild (r13762); not run on r13196, not compared with a real IBM i"
+ }
+}
