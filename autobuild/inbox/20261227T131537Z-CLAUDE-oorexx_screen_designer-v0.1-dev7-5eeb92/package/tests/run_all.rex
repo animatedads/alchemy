@@ -1,0 +1,34 @@
+/* run_all.rex -- every suite, with a plugins folder made of the designer's index and these plugins.
+   Architecture: Tom Dyer.  Code: Claude (Opus 5.6).  Needs ESTATE_PACKAGES and the REXX_PATH of integration.json. */
+here = filespec("location", .context~package~name)
+estate = value("ESTATE_PACKAGES", , "ENVIRONMENT")
+if estate == "" then do; say "run_all: ESTATE_PACKAGES is not set"; exit 1; end
+tmp = value("TMPDIR", , "ENVIRONMENT"); if tmp == "" then tmp = "/tmp"
+dir = tmp"/screens-"random(1, 99999)
+call SysMkDir dir; call SysMkDir dir"/screens"; call SysMkDir dir"/rpg"
+do p over .array~of("screens", "rpg")
+  call SysFileTree here"../plugins/"p"/*", "f.", "FO"
+  do i = 1 to f.0; call SysFileCopy f.i, dir"/"p"/"filespec("name", f.i); end
+end
+out = .stream~new(dir"/index.txt"); out~open("write replace")
+do name over .array~of(estate"/oorexx_oodialog_designer_v0.84/plugins/index.txt", here"../plugins/screens/index-entry.txt", here"../plugins/rpg/index-entry.txt")
+  s = .stream~new(name); do l over s~arrayIn; out~lineOut(l); end; s~close; out~lineOut("")
+end
+out~close
+bad = 0
+address system "rexx" '"'here"t01_screens.rex"'"' dir; bad += (rc \= 0)
+address system "rexx" '"'here"t02_random.rex"'"' "300 7" estate"/oorexx_terminal_machine_v0.22-candidate24/src"; bad += (rc \= 0)
+address system "rexx" '"'here"t03_rpg.rex"'"' dir; bad += (rc \= 0)
+address system "rexx" '"'here"t04_columns.rex"'"' '"'here"../plugins/rpg"'"' estate"/oorexx_asm_machine_v0.1-dev30/examples"; bad += (rc \= 0)
+address system "rexx" '"'here"t05_workstation.rex"'"' dir estate"/oorexx_asm_machine_v0.1-dev32/src"; bad += (rc \= 0)
+address system "rexx" '"'here"t06_subfiles.rex"'"' dir; bad += (rc \= 0)
+address system "rexx" '"'here"t07_graphics.rex"'"' dir; bad += (rc \= 0)
+address system "rexx" '"'here"random5292.rex"'"' "300 9 | python3" '"'here"witness/g5292.py"'"' 300; bad += (rc \= 0)
+address system "rexx" '"'here"../examples/sales5292.rex"'"' dir"/sales.svg"; bad += (rc \= 0)
+address system "rexx" '"'here"t08_gddm.rex"'"' dir; bad += (rc \= 0)
+address system "rexx" '"'here"../examples/gddm400.rex"'"' dir"/gddm.svg"; bad += (rc \= 0)
+call SysFileTree dir"/*", "f.", "FSO"
+do i = 1 to f.0; call SysFileDelete f.i; end
+call SysRmDir dir"/screens"; call SysRmDir dir"/rpg"; call SysRmDir dir
+say "run_all:" word("PASS FAIL", 1 + (bad > 0))
+exit bad
