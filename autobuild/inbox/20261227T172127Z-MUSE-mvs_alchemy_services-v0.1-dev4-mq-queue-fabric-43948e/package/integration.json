@@ -1,0 +1,9 @@
+{
+  "schema": "alchemy.autobuild.integration/0.3",
+  "package": { "name": "mvs_alchemy_services", "version": "0.1-dev4-mq-queue-fabric", "kind": "oorexx" },
+  "tests": [
+    { "name": "static", "argv": ["sh", "-c", "grep -q 'CONNLP' mvs/asm/MASD75.asm && grep -q 'DS    0F' mvs/asm/MASLIVE.asm && test -s mq/mvs/MQ370.asm && test -s mq/host/MqGateway.cls && echo PASS mas static checks"], "timeout_seconds": 120 }
+  ],
+  "publish": { "tree": { "source": ".", "path": "packages/mvs_alchemy_services_v0.1-dev4-mq-queue-fabric" } },
+  "environment": { "set": { "ALCHEMY_REPO_ROOT": "${REPO_ROOT}" }, "prepend_path": [] }
+}
