@@ -1,4 +1,4 @@
-# IBM 4361 ooRexx machine, v0.4-dev10
+# IBM 4361 ooRexx machine, v0.4-dev11
 
 Architecture: Tom Dyer. Code, tools and this file: Claude (Opus 5.6), 27 December 2026.
 The rules for disks and channel ends draw on Safety24 to Safety30, code: ChatGPT. The 3270 panel model, its data stream and the
@@ -83,7 +83,7 @@ No guest software is here; TK5 comes from prince-webdesign.nl/tk5.
     rexx tools/boot.rex tools/tk5.conf VOLUMES 390 135000000 /tmp/mvs.log                    load, log, a state every 10 million instructions
     rexx tools/live.rex tools/tk5.conf VOLUMES STATE SAVE    for people: TN3270 at port 3270; a snapshot every 5 minutes
     rexx tools/terminal.rex tools/tk5.conf VOLUMES STATE IBM-3278-2-E@00C0:3270 SCRIPT       work at a 3270 by a script
-    rexx tools/learn.rex tools/tk5.conf VOLUMES STATE 3000000 tools/tk5.paths                learn; then  processor paths=tk5.paths  in the configuration
+    rexx tools/learn.rex tools/tk5.conf VOLUMES STATE 3000000 tools/tk5.paths                learn; then  processor paths=tk5.paths  in the configuration (little use since dev11)
     rexx tools/operator.rex tools/tk5.conf VOLUMES STATE LOG 5000000 d t / d a,l             commands at the console
 
 ## Services of this computer for MVS
@@ -131,7 +131,33 @@ and operating, by jumps. Three things came of it on 27 December 2026.
 |---|---|
 | RRB, SSK and their like forget the translations of one block, no longer all of them | 54,406 to 101,367 instructions a second, two runs side by side |
 | The heap of the interpreter is stretched once at the start (`S370Cpu~stretch`, `S370_ROOM`) | 134,794 to 335,571, one run alone. Collection of garbage had taken over 40 per cent of the time |
-| Stored operations (`S370Paths.cls`) | 1.2 to 1.3 times more, on work that was not in the learned stretch |
+| Stored operations (`S370Paths.cls`) | 1.2 to 1.3 times more at the time. Since v0.4-dev11 they gain nothing measurable: the loop itself has caught up |
+
+### What v0.4-dev11 changed, and what any ooRexx program can take from it
+
+The profiler said: 19 new objects, 7 array look-ups and 13 method calls for each guest instruction, and more than a third of the time in making and collecting objects.
+
+| Finding | Remedy |
+|---|---|
+| `c2d`, `x2d` and `+0` give a string of digits, not a whole number. Every sum with one is decimal arithmetic on strings and gives the next string | `S370Bytes~whole`, `S370Bytes~place`: whole numbers from the start |
+| `c2d` of a word 144 to 220 ns, `d2c` 280 to 310 ns | Tables of the values met (Tom Dyer's idea): bytes to number a `.Directory` with an UNKNOWN method that fills it, 54 ns; number to bytes a stem, as Tom proposed, faster than the directory in this direction |
+| TM and CLI: a function and two comparisons | The condition code of every byte in a table for each mask |
+| Finding the next instruction made four objects | An instruction knows the one behind it; an entry whose storage changed is labelled GONE |
+| Translating an address made six | The tables hold the difference between real and virtual. Stores look for code only in blocks that have some |
+| Masking interruptions off, or a new key, led to a full look for interruptions | Only when more is allowed than before |
+| Purging the translation tables made new ones: up to 1.2 ms | They are kept and cleared: 1.4 microseconds each |
+| `when x2d("0A")` is worked out anew at every pass | Constants |
+| Room in the heap | 10,000,000 objects if 6 GB are free (1.5 GB used), 5,000,000 at 3 GB, else 2,000,000; `S370_ROOM` sets it |
+
+| Work, without stored operations | dev10 | dev11 |
+|---|---|---|
+| Start page from HTTPD, 9,920,000 instructions, two runs each in turn | 39.4 and 49.0 s | 22.4 and 25.9 s |
+| The first 60,000,000 instructions of an IPL, side by side | 261 s | 190 s |
+| TSO up, 6,000,000 instructions | 268,000 a second | 359,000 to 431,000 |
+| HTTPD and FTPD waiting | 206,000 | 300,000 to 325,000 |
+| Settled | 244,000 | 364,000 to 380,000 |
+
+After each of the last four the whole states of dev10 and dev11 are equal byte for byte. This computer has two virtual cores at 2.1 GHz, and the same run differs by 10 to 25 per cent from one time to the next.
 
 - **Stored operations.** `tools/learn.rex` follows the guest, translates the paths it takes often to ooRexx and keeps the best 300 in a file.
   `processor paths=FILE` in the configuration uses them. The key of a path is its address and the bytes of its code; changed code is stepped.
@@ -174,6 +200,7 @@ come when they like, so a timeline takes them off. A database has pages of the g
 - JES2: a deck put into the card folder was read by 000C, ran IEBGENER with return code 0 and came out on 000E with its banner page.
 - 3172: ten channel programs gave the same status, residual count and answer as the LCS of the witness; one place differs, the LAN address,
   because the witness gives its own. Two MVS systems in two processes each printed the greeting of the other.
+- `tests/test_links.rex`: programs that change their own next instruction in four ways, a watcher who comes later, code beside data. Without the label GONE, or without forgetting the links when somebody watches, it fails.
 - Ping: MVS pinged the Linux kernel, 4 of 4 answered. Linux `ping` sent 17 to MVS, 12 of 56, 3 of 1472 and 2 of 1 byte, and all 17 were answered.
   A packet with a wrong checksum was dropped. On a settled system 60 more: median 32 ms, 19 to 241 ms, none lost.
   LANPING keeps itself in storage by a timer tick: MVS swaps out who waits long, then waits for the end of the open read, and STOP was not heard before the next packet.
@@ -192,7 +219,7 @@ come when they like, so a timeline takes them off. A database has pages of the g
 - The codes of the vector drawing orders are GOCA's and not yet checked against an IBM terminal manual. The size of the picture, 720 by 384,
   is IBM's (announcement letters 185-076 and 187-028, found by lane screen-designer).
 - Every display has 24 by 80 characters for programs that use the alternate size.
-- The handler for X'75' has to be put in after every IPL; it is not yet part of the start of TK5. HTTPD needs 35 to 70 seconds for its 9 KB start page: about 8 to 17 million instructions.
+- The handler for X'75' has to be put in after every IPL; it is not yet part of the start of TK5. HTTPD needs 22 to 26 seconds for its 9 KB start page: 9,920,000 instructions, because it sends the page in 527 pieces.
 - HTTPD, FTPD and RETR, STOR, LIST were tried. Lua, REXX and mvsMF behind HTTPD, and BREXX with sockets, were not, apart from mvsMF asking for a password. Datagrams (UDP) are refused.
 - Tapes have been compiled and not yet used by MVS. Lines answer only as if nobody calls.
 - Branches, BXH, BXLE and input-output instructions are tested by the guest, not one by one.

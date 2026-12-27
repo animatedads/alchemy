@@ -18,7 +18,7 @@
      end:   1 99  2 instructions  3 address  4 registers  5 storage  6 inputs of a longer one  7 condition code or -1  8 code blocks  */
 ::options digits 20
 ::class S370Learner public
-::constant module_version "0.4-dev10"
+::constant module_version "0.4-dev11"
 ::constant module_lastChanged "2026-12-27"
 ::attribute most                                           /* instructions in one behaviour */
 ::attribute few                                            /* fewer are not worth a jump */
@@ -60,8 +60,8 @@
   if on then n=n+1
 /* operating gets the starts that pay; to be called after learning, and again after more of it */
 ::method publish
-  expose starts published
-  published=0; keep=.array~new
+  expose starts published cpu
+  cpu~learnt=.true; published=0; keep=.array~new
   do d over starts; x=d[13]; if x[1]\==.nil then keep~append(d); if x[2]>1 then if x[3]/x[2]>=self~pays then do; d[12]=x[1]; published=published+1; iterate; end; d[12]=.nil; end
   starts=keep; return published
 ::method interrupt; expose on; use arg kind; if kind="PGM" then on=0                    /* the last instruction did not end as noted */

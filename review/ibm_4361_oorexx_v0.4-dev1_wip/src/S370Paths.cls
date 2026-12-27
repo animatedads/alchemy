@@ -12,7 +12,7 @@
    looks at it or the path is left. A path is not begun when an interruption or a timer may come before its end. */
 ::options digits 20
 ::class S370Paths public
-::constant module_version "0.4-dev10"
+::constant module_version "0.4-dev11"
 ::constant module_lastChanged "2026-12-27"
 ::attribute hot                                            /* so often a branch must have come here */
 ::attribute most                                           /* instructions in a path */
@@ -52,7 +52,7 @@
 ::method save
   expose table lines
   use arg path
-  call SysFileDelete path; o=.stream~new(path); o~open("write replace"); o~lineout("S370PATHS/1" .S370Cpu~behaviour)
+  call SysFileDelete path; o=.stream~new(path); o~open("write replace"); o~lineout("S370PATHS/2" .S370Cpu~behaviour)
   do s over table~allIndexes~sort; do x over table[s]; t="PATH" d2x(s,6) x[1] x[2]; do c over x[3]; t=t d2x(c[1],6)":"c[2]; end; o~lineout(t); end; end
   o~lineout("CODE"); do l over lines; o~lineout(l); end; o~close
 ::method load class
@@ -61,7 +61,7 @@
   me=self~new; code=.false; do l over s~arrayin
     if code then do; me~lines~append(l); iterate; end; if l=="CODE" then do; code=.true; iterate; end
     parse var l kind at label n rest
-    if kind="S370PATHS/1" then do; if at\=.S370Cpu~behaviour then raise syntax 40.900 array("these paths are for version" at); iterate; end
+    if kind="S370PATHS/1" then raise syntax 40.900 array("these paths are of an older version, learn them again:" path); if kind="S370PATHS/2" then do; if at\=.S370Cpu~behaviour then raise syntax 40.900 array("these paths are for version" at); iterate; end
     c=.array~new; do x over rest~makearray(" "); parse var x h ":" b; c~append(.array~of(x2d(h),b)); end
     h=x2d(at); if me~table[h]==.nil then me~table[h]=.array~new; me~table[h]~append(.array~of(label,n,c))
   end
@@ -122,7 +122,8 @@
   s=""; if x\=17 then s="r["||x"]"; if b\=17 then if s=="" then s="r["||b"]"; else s=s"+r["||b"]"; if s=="" then return disp//16777216; if disp\=0 then s=s"+"disp; return "("s")//16777216"
 ::method get private                                       /* n bytes from storage to w */
   use arg at,ea,l,to="w"
-  if l=1 then self~put("  ea="ea"; q=ft[ea%2048+1]; if q==.nil then" self~out(at)"; "to"=mem~substr(q+ea//2048,1)")
+  if l=1 then self~put("  ea="ea"; q=fd[ea%2048+1]; if q==.nil then" self~out(at)"; "to"=mem~subchar(ea+q)")
+  else if l=4 then self~put("  ea="ea"; q=fd[ea%2048+1]; if q==.nil then" self~out(at)"; if ea//4\=0 then" self~out(at)"; "to"=mem~substr(ea+q,4)")
   else self~put("  ea="ea"; o=ea//2048; q=ft[ea%2048+1]; if q==.nil | o>"2048-l "then" self~out(at)"; "to"=mem~substr(q+o,"l")")
 ::method set private                                       /* v to storage */
   use arg at,ea,l,after,v="v"
@@ -159,48 +160,48 @@
   select case op
     when "18" then do; self~put("  "R"=r["||b"]"); self~lose(a); end
     when "41" then do; self~put("  "R"="ea); self~lose(a); end
-    when "58" then do; self~get(ia,ea,4); self~put("  "R"=w~c2d"); self~lose(a); end
-    when "48" then do; self~get(ia,ea,2); self~put("  w=w~c2d; if w>32767 then w=w+4294901760; "R"=w"); self~lose(a); end
-    when "43" then do; self~get(ia,ea,1); self~put("  "R"="R"%256*256+w~c2d"); self~lose(a); end
-    when "50" then do; self~put("  v=d2c("R",4)"); self~set(ia,ea,4,nia); end
-    when "40" then do; self~put("  v=d2c("R",2)"); self~set(ia,ea,2,nia); end
-    when "42" then do; self~put("  v=d2c("R",1)"); self~set(ia,ea,1,nia); end
+    when "58" then do; self~get(ia,ea,4); self~put("  "R"=nm[w]"); self~lose(a); end
+    when "48" then do; self~get(ia,ea,2); self~put("  w=nm[w]; if w>32767 then w=w+4294901760; "R"=w"); self~lose(a); end
+    when "43" then do; self~get(ia,ea,1); self~put("  "R"="R"%256*256+nm[w]"); self~lose(a); end
+    when "50" then do; self~put("  v=cw["R"]"); self~set(ia,ea,4,nia); end
+    when "40" then do; self~put("  v=cw["R"]~right(2)"); self~set(ia,ea,2,nia); end
+    when "42" then do; self~put("  v=bc["R"//256+1]"); self~set(ia,ea,1,nia); end
     when "92" then self~set(ia,ea,1,nia,"'"d2x(d[8],2)"'x")
     when "12" then do; self~put("  "||x"=r["||b"]; "R"="||x); self~lose(a); self~cond(x"=0",x">2147483647","("||x">0 & "||x"<2147483648)",""); end
     when "10" then do; self~put("  "||x"=r["||b"]; if "||x"=2147483648 then" self~out(ia)"; if "||x">2147483647 then "||x"=4294967296-"||x"; "R"="||x); self~lose(a); self~cond(x"=0","","("||x">0 & "||x"<2147483648)",""); end
     when "11" then do; self~put("  "||x"=r["||b"]; if "||x">0 then if "||x"<2147483648 then "||x"=4294967296-"||x"; "R"="||x); self~lose(a); self~cond(x"=0",x">0","",""); end
     when "13" then do; self~put("  "||x"=r["||b"]; if "||x"=2147483648 then" self~out(ia)"; if "||x">0 then "||x"=4294967296-"||x"; "R"="||x); self~lose(a); self~cond(x"=0",x">2147483647","("||x">0 & "||x"<2147483648)",""); end
     when "1A","1B","5A","5B","4A","4B" then do                       /* signed; an overflow leaves before it */
-      if op>>"3F" then do; self~get(ia,ea,4-2*(op<<"50")); if op<<"50" then self~put("  y=w~c2d(2)"); else self~put("  y=w~c2d(4)"); end; else self~put("  y=r["||b"]; if y>2147483647 then y=y-4294967296")
+      if op>>"3F" then do; self~get(ia,ea,4-2*(op<<"50")); if op<<"50" then self~put("  y=hm[w]"); else self~put("  y=nm[w]; if y>2147483647 then y=y-4294967296"); end; else self~put("  y=r["||b"]; if y>2147483647 then y=y-4294967296")
       g="+"; if op~right(1)="B" then g="-"
       self~put("  "||x"="R"; if "||x">2147483647 then "||x"="||x"-4294967296; "||x"="||x||g"y; if "||x">2147483647 | "||x"<-2147483648 then" self~out(ia)"; if "||x"<0 then "R"="||x"+4294967296; else "R"="||x); self~lose(a); self~cond(x"=0",x"<0",x">0","")
     end
-    when "1E","5E" then do; if op="5E" then do; self~get(ia,ea,4); s="w~c2d"; end; else s="r["||b"]"
+    when "1E","5E" then do; if op="5E" then do; self~get(ia,ea,4); s="nm[w]"; end; else s="r["||b"]"
       self~put("  "||x"="R"+"s"; "y"=0; if "||x">4294967295 then do; "||x"="||x"-4294967296; "y"=1; end; "R"="||x); self~lose(a); self~cond("("||x"=0 & "y"=0)","("||x">0 & "y"=0)","("||x"=0 & "y"=1)","("||x">0 & "y"=1)"); end
-    when "1F","5F" then do; if op="5F" then do; self~get(ia,ea,4); s="w~c2d"; end; else s="r["||b"]"
+    when "1F","5F" then do; if op="5F" then do; self~get(ia,ea,4); s="nm[w]"; end; else s="r["||b"]"
       self~put("  "||x"="R"-"s"; "y"=1; if "||x"<0 then do; "||x"="||x"+4294967296; "y"=0; end; "R"="||x); self~lose(a); self~cond("",y"=0","("||x"=0 & "y"=1)","("||x">0 & "y"=1)"); end
-    when "19","59","49" then do; if op="19" then self~put("  "y"=r["||b"]; if "y">2147483647 then "y"="y"-4294967296"); else do; self~get(ia,ea,4-2*(op="49")); self~put("  "y"=w~c2d("4-2*(op="49")")"); end
+    when "19","59","49" then do; if op="19" then self~put("  "y"=r["||b"]; if "y">2147483647 then "y"="y"-4294967296"); else do; self~get(ia,ea,4-2*(op="49")); if op="49" then self~put("  "y"=hm[w]"); else self~put("  "y"=nm[w]; if "y">2147483647 then "y"="y"-4294967296"); end
       self~put("  "||x"="R"; if "||x">2147483647 then "||x"="||x"-4294967296"); self~cond(x"="y,x"<"y,x">"y,""); end
-    when "15","55" then do; if op="15" then self~put("  "y"=r["||b"]; "||x"="R); else do; self~get(ia,ea,4); self~put("  "y"=w~c2d; "||x"="R); end; self~cond(x"="y,x"<"y,x">"y,""); end
+    when "15","55" then do; if op="15" then self~put("  "y"=r["||b"]; "||x"="R); else do; self~get(ia,ea,4); self~put("  "y"=nm[w]; "||x"="R); end; self~cond(x"="y,x"<"y,x">"y,""); end
     when "14","16","17","54","56","57" then do
       f="bitand"; if op~right(1)="6" then f="bitor"; if op~right(1)="7" then f="bitxor"
       if op="17" & a=b then do; self~put("  "R"=0; "||x"=0"); self~lose(a); self~cond(x"=0","","",""); end
-      else do; if op<<"40" then s="d2c(r["||b"],4)"; else do; self~get(ia,ea,4); s="w"; end; self~put("  "||x"="f"(d2c("R",4),"s")~c2d; "R"="||x); self~lose(a); self~cond(x"=0",x">0","",""); end
+      else do; if op<<"40" then s="cw[r["||b"]]"; else do; self~get(ia,ea,4); s="w"; end; self~put("  "||x"=nm["f"(cw["R"],"s")]; "R"="||x); self~lose(a); self~cond(x"=0",x">0","",""); end
     end
-    when "4C" then do; self~get(ia,ea,2); self~put("  x="R"; if x>2147483647 then x=x-4294967296; x=(x*w~c2d(2))//4294967296; if x<0 then x=x+4294967296; "R"=x"); self~lose(a); end
+    when "4C" then do; self~get(ia,ea,2); self~put("  x="R"; if x>2147483647 then x=x-4294967296; x=(x*hm[w])//4294967296; if x<0 then x=x+4294967296; "R"=x"); self~lose(a); end
     when "88" then do; k=ea; self~put("  "R"="R"%(2**(("ea")//64))"); self~lose(a); end
     when "89" then do; self~put("  k=("ea")//64; if k>31 then "R"=0; else "R"=("R"*2**k)//4294967296"); self~lose(a); end
     when "8A" then do; self~put("  k=("ea")//64; "||x"="R"; if "||x">2147483647 then do; "||x"="||x"-4294967296; if k>31 then "||x"=-1; else "||x"=-((-"||x"-1)%(2**k))-1; "R"="||x"+4294967296; end; else do; if k>31 then "||x"=0; else "||x"="||x"%(2**k); "R"="||x"; end"); self~lose(a); self~cond(x"=0",x"<0",x">0",""); end
-    when "90" then do; k=(b-a+16)//16+1; s=""; i=a; do k; s=s"||d2c(r["i"],4)"; i=i+1; if i>16 then i=1; end; self~put("  v="s~substr(3)); self~set(ia,ea,k*4,nia); end
-    when "98" then do; k=(b-a+16)//16+1; self~get(ia,ea,k*4); s=" "; i=a; do j=0 to k-1; s=s "r["i"]=w~substr("j*4+1",4)~c2d;"; self~lose(i); i=i+1; if i>16 then i=1; end; self~put(s); end
+    when "90" then do; k=(b-a+16)//16+1; s=""; i=a; do k; s=s"||cw[r["i"]]"; i=i+1; if i>16 then i=1; end; self~put("  v="s~substr(3)); self~set(ia,ea,k*4,nia); end
+    when "98" then do; k=(b-a+16)//16+1; self~get(ia,ea,k*4); s=" "; i=a; do j=0 to k-1; s=s "r["i"]=nm[w~substr("j*4+1",4)];"; self~lose(i); i=i+1; if i>16 then i=1; end; self~put(s); end
     when "91" then do; self~get(ia,ea,1); m="'"d2x(d[8],2)"'x"; if d[8]=0 then do; self~put("  "||x"=0"); self~cond(x"=0","","",""); end; else do; self~put("  "||x"=bitand(w,"m")"); self~cond(x"=='00'x","("||x"\=='00'x & "||x"\=="m")","",x"=="m); end; end
     when "95" then do; self~get(ia,ea,1,x); m="'"d2x(d[8],2)"'x"; self~cond(x"=="m,x"<<"m,x">>"m,""); end
     when "94","96","97" then do; f="bitand"; if op="96" then f="bitor"; if op="97" then f="bitxor"
       self~get(ia,ea,1); self~put("  "||x"="f"(w,'"d2x(d[8],2)"'x); q=st[ea%2048+1]; if q==.nil then" self~out(ia)"; o=ea//2048"); self~cond(x"=='00'x",x"\=='00'x","",""); self~store(1,nia,x); end
     when "BF" then do; m=x2b(d2x(b-1,1)); k=m~countstr("1"); if k=0 then do; self~get(ia,ea,1); self~put("  "||x"=0"); self~cond(x"=0","","",""); end
-      else do; self~get(ia,ea,k,x); s=""; j=0; do i=1 to 4; if m~subchar(i) then do; j=j+1; s=s"||"||x"~subchar("j")"; end; else s=s"||v~subchar("i")"; end; self~put("  v=d2c("R",4); "R"=("s~substr(3)")~c2d"); self~lose(a)
+      else do; self~get(ia,ea,k,x); s=""; j=0; do i=1 to 4; if m~subchar(i) then do; j=j+1; s=s"||"||x"~subchar("j")"; end; else s=s"||v~subchar("i")"; end; self~put("  v=cw["R"]; "R"=nm["s~substr(3)"]"); self~lose(a)
         z="'"copies("00",k)"'x"; self~cond(x"=="z,x"~subchar(1)>>='80'x","("||x"~subchar(1)<<'80'x & "||x"\=="z")",""); end; end
-    when "BE" then do; m=x2b(d2x(b-1,1)); k=m~countstr("1"); if k>0 then do; s=""; do i=1 to 4; if m~subchar(i) then s=s"||z~subchar("i")"; end; self~put("  z=d2c("R",4); v="s~substr(3)); self~set(ia,ea,k,nia); end; end
+    when "BE" then do; m=x2b(d2x(b-1,1)); k=m~countstr("1"); if k>0 then do; s=""; do i=1 to 4; if m~subchar(i) then s=s"||z~subchar("i")"; end; self~put("  z=cw["R"]; v="s~substr(3)); self~set(ia,ea,k,nia); end; end
     when "D2" then do; l=d[8]; self~get(ia,eb,l,"v"); self~put("  eb=ea; ea="ea"; k=ea-eb; if k>0 then if k<"l "then" self~out(ia)); self~put("  o=ea//2048; q=st[ea%2048+1]; if q==.nil | o>"2048-l "then" self~out(ia)); self~store(l,nia,"v"); end
     when "D5" then do; l=d[8]; self~get(ia,ea,l,x); self~get(ia,eb,l,y); self~cond(x"=="y,x"<<"y,x">>"y,""); end
     when "D4","D6","D7" then do; l=d[8]; f="bitand"; if op="D6" then f="bitor"; if op="D7" then f="bitxor"

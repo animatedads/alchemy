@@ -6,26 +6,58 @@
    What it refuses: an instruction the architecture has and this file has not stops the machine by name (REFUSED). */
 ::options digits 20
 
+::method number; use arg w; n=0; do i=1 to w~length; n=n*256+.S370Bytes~place(w~subchar(i)); end; self[w]=n; return n
+::method verdict91; use arg w; x=bitand(w,self["MASK"]); if x=="00"x then cc=0; else if x==self["MASK"] then cc=3; else cc=1; self[w]=cc; return cc
+::method verdict95; use arg w; x=self["MASK"]; if w==x then cc=0; else if w<<x then cc=1; else cc=2; self[w]=cc; return cc
+::method half; use arg w; n=.S370Bytes~place(w~subchar(1))*256+.S370Bytes~place(w~subchar(2)); if n>32767 then n=n-65536; self[w]=n; return n
+::method word; use arg x; w=d2c(x,4); self[x]=w; return w
+::class S370Bytes
+::method activate class; expose all; all=xrange()
+::method whole class                                       /* the same number as a whole number: x2d, c2d and a file give strings of digits, and every sum with one gives another */
+  use arg x; x=x+0; if x~length>18 then return x; m=x~left(1)="-"; if m then x=x~substr(2); n=0; do i=1 to x~length; n=n*10+"0123456789"~pos(x~subchar(i))-1; end; if m then return 0-n; return n
+::method place class; expose all; use arg b; return all~pos(b)-1                                                 /* a whole number, which c2d does not give */
+
 ::class S370Cpu public
 ::attribute channels unguarded
-/* The interpreter collects its garbage whenever its heap is full, and walks over everything alive to do it. With a small heap that took over
-   40 per cent of the machine's time. A heap that was large once stays large, so make it large once: ROOM small objects, dropped at once.
-   Measured 27 December 2026 on a settled MVS: 0: 134,794 instructions a second and 157 MB; 1000000: 273,844 and 266 MB; 4000000: 335,571 and 707 MB.
-   S370_ROOM in the environment chooses another number, 0 for none. */
+/* The interpreter collects its garbage whenever its heap is full, and walks over everything alive to do it. A heap that was large once stays
+   large, so make it large once: ROOM small objects, dropped at once. Measured 27 December 2026, one page from HTTPD, 9,920,000 instructions:
+   300000: 65 s; 1000000: 47 s; 2000000: 41 s, 0.5 GB; 5000000: 30 s, 0.85 GB; 10000000: 24 s, 1.5 GB; 20000000: 27 s, 2.9 GB.
+   It takes 10000000 when this computer says that 6 GB are free, 5000000 at 3 GB, otherwise 2000000. S370_ROOM in the environment chooses another number, 0 for none. */
+::method fits class
+  s=.stream~new("/proc/meminfo"); if s~query("exists")=="" then return 2000000
+  free=0; do l over s~arrayin; if l~word(1)=="MemAvailable:" then free=l~word(2); end; s~close
+  if free>6000000 then return 10000000; if free>3000000 then return 5000000; return 2000000
 ::attribute room class
-::method activate class; self~room=2000000; x=value("S370_ROOM",,"ENVIRONMENT"); if x~datatype("W") then self~room=x
+::method activate class; self~tables; self~room=self~fits; x=value("S370_ROOM",,"ENVIRONMENT"); if x~datatype("W") then self~room=x
+/* c2d and d2c are slow, and what c2d gives is a string, so everything reckoned with it is slow too. The guest uses the same words again and again: these tables
+   keep the ones that were met, as whole numbers (Tom Dyer's idea to look conversions up). An index that is not there is worked out and kept.
+   Measured: a word to a number 54 ns in place of 144 to 220, a sum with it 37 in place of 110; a number to a word 58 in place of 307. */
+::attribute numbers class
+::attribute words class
+::attribute stem class
+::attribute halves class
+::attribute bytes class
+::attribute powers class
+::method verdicts class                                    /* what TM or CLI says to each byte, worked out when a byte is met */
+  expose known
+  use arg op,m; if \var("known") then known=.directory~new
+  t=known[op||m]; if t==.nil then do; t=.directory~new; t["MASK"]=m; t~setMethod("UNKNOWN",.methods["VERDICT"op]); known[op||m]=t; end; return t
+::method tables class
+  self~stem=.stem~new; self~stem[]=""; self~numbers=.directory~new; self~numbers~setMethod("UNKNOWN",.methods["NUMBER"]); self~words=.directory~new; self~words~setMethod("UNKNOWN",.methods["WORD"]); self~halves=.directory~new; self~halves~setMethod("UNKNOWN",.methods["HALF"])
+  b=.array~new; do i=0 to 255; b~append(d2c(i,1)); end; self~bytes=b; p=.array~new; x=1; do 33; p~append(x); x=x+x; end; self~powers=p
 ::method stretch class; expose done; if var("done") then return; done=1; n=self~room; if n<1 then return; a=.array~new(n); do i=1 to n; a[i]=i"."; end; drop a
 ::attribute limit
 ::attribute reason get
 ::attribute odd get                                       /* operation exceptions the guest has met: code and place */
 ::attribute ic
 ::attribute trace unguarded
-::constant module_version "0.4-dev10"
+::constant module_version "0.4-dev11"
 ::constant module_lastChanged "2026-12-27"
 ::constant behaviour "0.4-dev8"                            /* the version since which the same state goes on in the same way; stored paths and timelines are bound to it.
                                                               Raise it whenever a change to processor, channels or devices can change what the guest sees */
 
 ::attribute paths                                          /* stored operations, S370Paths.cls, or .nil */
+::attribute learnt                                         /* there are stored results, S370Jumps.cls */
 ::attribute jumping                                        /* jump over what was learned; .false steps everything */
 ::attribute jumps get
 ::attribute jumped get                                     /* instructions that were jumped over */
@@ -43,21 +75,21 @@
 
 ::method init
   expose mem r c f dc ft st ctxs ctxkey keys prefix cr0 dat ecm smask pkey amwp cc pm ia ic stop limit table refused exd -
-         waits todbase skew ctmr ctmrIc ckc itIc channels trace reason cpuid extpend odd pcode tea dv jumps jumped
+         waits todbase skew ctmr ctmrIc ckc itIc channels trace reason cpuid extpend odd pcode tea dv jumps jumped watched
   self~class~stretch
   use arg isaPath, cpuid="FD00061130330000"
-  mem=.mutablebuffer~new(copies("00"x,16777216)); keys=.array~new(8192); dc=.array~new(8193); dv=.array~new(8193); do i=1 to 8193; dv[i]=0; end; jumps=0; jumped=0; self~jumping=.true; self~paths=.nil
+  mem=.mutablebuffer~new(copies("00"x,16777216)); keys=.array~new(8192); dc=.array~new(8193); dv=.array~new(8193); do i=1 to 8193; dv[i]=0; end; jumps=0; jumped=0; self~jumping=.true; self~learnt=.false; watched=0; self~paths=.nil
   do i=1 to 8192; keys[i]=0; end
   cpuid=x2c(cpuid); channels=.nil; trace=.nil; reason=""; odd=.directory~new
   self~paced=.false; self~napFor=0; todbase=0; self~loadTable(isaPath); self~reset
 
 ::method reset
-  expose r c f ctxs ctxkey prefix dat ecm smask pkey amwp cc pm ia ic stop limit exd skew ctmr ctmrIc ckc itIc extpend tea rv
+  expose r c f ctxs ctxkey prefix dat ecm smask pkey amwp cc pm ia ic stop limit exd skew ctmr ctmrIc ckc itIc extpend tea rv rd
   r=.array~new(17); do i=1 to 17; r[i]=0; end           /* 17 is always 0: "no register" */
   c=.array~new(16); do i=1 to 16; c[i]=0; end; c[1]=224; c[3]=4294967295; c[15]=3254779904; c[16]=512
   f=.array~new(7); do i=1 to 7; f[i]=copies("00"x,8); end
   prefix=0; dat=0; ecm=0; smask=0; pkey=0; amwp=0; cc=0; pm=0; ia=0; ic=0; stop=0; limit=0; skew=0; ctmr=0; ctmrIc=0; tea=0
-  ckc=18446744073709551615; itIc=33333; extpend=.array~new; exd=.directory~new; ctxs=.directory~new; rv=.array~new(8193); ctxkey=""; self~setctx
+  ckc=18446744073709551615; itIc=33333; extpend=.array~new; exd=.directory~new; ctxs=.directory~new; rv=.array~new(8193); rd=.array~new(8193); ctxkey=""; self~setctx
 
 ::method loadTable private
   expose table refused
@@ -117,10 +149,10 @@
 ::method restore
   expose r c f keys prefix smask pkey amwp cc pm ia ecm dat ic skew ctmr ctmrIc ckc itIc extpend tea todbase cpuid dc exd limit stop
   use arg d
-  do i=1 to 16; r[i]=d["r"][i]+0; c[i]=d["c"][i]+0; end; do i=1 to 4; f[2*i-1]=d["f"][i]; end; do i=1 to 8192; keys[i]=d["keys"]~subchar(i)~c2d; end
+  w=.S370Bytes; do i=1 to 16; r[i]=w~whole(d["r"][i]); c[i]=w~whole(d["c"][i]); end; do i=1 to 4; f[2*i-1]=d["f"][i]; end; do i=1 to 8192; keys[i]=w~place(d["keys"]~subchar(i)); end
   extpend=.array~new; do x over d["extpend"]; extpend~append(x+0); end
-  prefix=d["prefix"]+0; smask=d["smask"]+0; pkey=d["pkey"]+0; amwp=d["amwp"]+0; cc=d["cc"]+0; pm=d["pm"]+0; ia=d["ia"]+0; ecm=d["ecm"]+0; dat=d["dat"]+0; ic=d["ic"]+0; skew=d["skew"]+0
-  ctmr=d["ctmr"]+0; ctmrIc=d["ctmrIc"]+0; ckc=d["ckc"]+0; itIc=d["itIc"]+0; todbase=d["todbase"]+0; cpuid=d["cpuid"]; dc~empty; exd~empty; limit=ic; stop=ic; self~flush
+  prefix=w~whole(d["prefix"]); smask=w~whole(d["smask"]); pkey=w~whole(d["pkey"]); amwp=w~whole(d["amwp"]); cc=w~whole(d["cc"]); pm=w~whole(d["pm"]); ia=w~whole(d["ia"]); ecm=w~whole(d["ecm"]); dat=w~whole(d["dat"]); ic=w~whole(d["ic"]); skew=w~whole(d["skew"])
+  ctmr=w~whole(d["ctmr"]); ctmrIc=w~whole(d["ctmrIc"]); ckc=w~whole(d["ckc"]); itIc=w~whole(d["itIc"]); todbase=w~whole(d["todbase"]); cpuid=d["cpuid"]; dc~empty; exd~empty; limit=ic; stop=ic; self~flush
 ::method peek; expose mem; use arg a,n; return mem~substr(a+1,n)
 ::method pswString
   expose ecm smask pkey amwp cc pm ia il
@@ -129,35 +161,44 @@
   return d2c(smask,1)||d2c(pkey*16+amwp,1)||d2c(code,2)||d2c(ilc*64+cc*16+pm,1)||d2c(at,3)
 ::method loadPsw
   expose ecm smask pkey amwp cc pm ia dat
-  use arg s
-  b=s~subchar(2)~c2d; smask=s~subchar(1)~c2d; pkey=b%16; amwp=b//16; ecm=amwp>7
+  use arg s; was=smask; mode=ecm
+  n=self~class~numbers; b=n[s~subchar(2)]; smask=n[s~subchar(1)]; pkey=b%16; amwp=b//16; ecm=amwp>7
   if ecm then do
-    x=s~subchar(3)~c2d; cc=(x%16)//4; pm=x//16; dat=(smask%4)//2
+    x=n[s~subchar(3)]; cc=(x%16)//4; pm=x//16; dat=(smask%4)//2
     bad=bitand(s~left(1),"B8"x)\=="00"x | x>63 | s~substr(4,2)\=="0000"x
   end
-  else do; x=s~subchar(5)~c2d; cc=(x%16)//4; pm=x//16; dat=0; bad=0; end
-  ia=s~right(3)~c2d
-  self~setctx
+  else do; x=n[s~subchar(5)]; cc=(x%16)//4; pm=x//16; dat=0; bad=0; end
+  ia=n[s~right(3)]
+  self~setctx(ecm=mode & amwp//4<2 & self~within(smask,was))
   return bad
-::method ilcOf; expose il; return il%2
 
 /* ---- address translation ---- */
 ::method setctx                                            /* choose the lookaside tables for this key and address space */
-  expose ctxs ctxkey ft st pkey dat c cvb stop ic
+  expose ctxs ctxkey ft st fd sd pkey dat c cva stop ic spare
+  use arg quiet=0
   if dat then k=c[2]"."c[1]%524288//64"."pkey; else k="R."pkey
-  stop=ic                                                  /* masks may have changed: look for interrupts */
+  if \quiet then stop=ic                                   /* more may be allowed than before: look for interrupts */
   if k==ctxkey then return
   ctxkey=k; t=ctxs[k]
-  if t==.nil then do; t=.array~of(.array~new(8193),.array~new(8193)); ctxs[k]=t; end
-  ft=t[1]; st=t[2]; cvb=-1
+  if t==.nil then do
+    t=.nil; if spare~isA(.array) then if spare~items>0 then do; t=spare~delete(spare~last); do x over t; x~empty; end; end
+    if t==.nil then t=.array~of(.array~new(8193),.array~new(8193),.array~new(8193),.array~new(8193)); ctxs[k]=t
+  end
+  ft=t[1]; st=t[2]; fd=t[3]; sd=t[4]; cva=99999999
 ::method uses private; expose rv; use arg b,t,i; x=rv[b]; if x==.nil then rv[b]=.array~of(t,i); else do; x~append(t); x~append(i); end       /* who has this block */
-::method forget                                            /* the key of one block has changed: only its entries go */
-  expose rv cvb
+::method hasCode private                                   /* from now on stores into this block have to look for code */
+  expose rd
   use arg b
-  x=rv[b]; if x\==.nil then do; do i=1 to x~items by 2; x[i]~remove(x[i+1]); end; rv~remove(b); end; cvb=-1
-::method flush
-  expose ctxs ctxkey rv
-  rv=.array~new(8193)
+  x=rd[b]; if x\==.nil then do; do i=1 to x~items by 2; x[i]~remove(x[i+1]); end; rd~remove(b); end
+::method forget                                            /* the key of one block has changed: only its entries go */
+  expose rv rd cva
+  use arg b
+  x=rd[b]; if x\==.nil then do; do i=1 to x~items by 2; x[i]~remove(x[i+1]); end; rd~remove(b); end
+  x=rv[b]; if x\==.nil then do; do i=1 to x~items by 2; x[i]~remove(x[i+1]); end; rv~remove(b); end; cva=99999999
+::method flush                                             /* the tables are kept and cleared: new ones cost up to a millisecond each time, and MVS purges often */
+  expose ctxs ctxkey rv rd spare
+  if rd~isA(.array) then do; rv~empty; rd~empty; end; else do; rv=.array~new(8193); rd=.array~new(8193); end
+  if \spare~isA(.array) then spare=.array~new; do t over ctxs~allItems; if spare~items<8 then spare~append(t); end
   ctxs=.directory~new; ctxkey=""; self~setctx
 ::method real                                              /* virtual to real; -1 and pcode when there is none */
   expose c pcode tea mem dat prefix
@@ -177,12 +218,12 @@
   sx=v%ss; tea=v; len=c[2]%16777216
   if sx%(1048576%ss)>len then do; pcode=16; return -1; end
   a=(c[2]//16777216)%64*64+sx*4
-  e=mem~substr(self~absolute(a)+1,4)~c2d
+  e=self~class~numbers[mem~substr(self~absolute(a)+1,4)]
   if e//2 then do; pcode=16; return -1; end
   px=(v//ss)%ps
   if px*16%(ss%ps)>e%268435456 then do; pcode=17; return -1; end
   a=(e//16777216)%8*8+px*2
-  p=mem~substr(self~absolute(a)+1,2)~c2d
+  p=self~class~numbers[mem~substr(self~absolute(a)+1,2)]
   if ps=4096 then do; if (p%8)//2 then do; pcode=17; return -1; end; if (p//8)%2\=0 then do; pcode=18; return -1; end; return p%16*4096+v//4096; end
   if (p%4)//2 then do; pcode=17; return -1; end
   return p%8*2048+v//2048
@@ -195,22 +236,23 @@
   if a%4096=prefix%4096 then return a//4096
   return a
 ::method fillFetch                                         /* .nil when the access is not allowed */
-  expose ft keys pkey pcode nullify
+  expose ft fd keys pkey pcode nullify
   use arg ea
   a=self~real(ea); if a<0 then do; nullify=(pcode=16|pcode=17); return .nil; end
   a=self~absolute(a); k=keys[a%2048+1]
   if pkey\=0 then if k%16\=pkey then if (k%8)//2 then do; pcode=4; nullify=0; return .nil; end
   if \((k%4)//2) then keys[a%2048+1]=k+4
-  p=a%2048*2048+1; ft[ea%2048+1]=p; self~uses(a%2048+1,ft,ea%2048+1)
+  p=a%2048*2048+1; ft[ea%2048+1]=p; self~uses(a%2048+1,ft,ea%2048+1); fd[ea%2048+1]=p-ea%2048*2048; self~uses(a%2048+1,fd,ea%2048+1)          /* fd: what to add to an address */
   return p
 ::method fillStore
-  expose st keys pkey pcode nullify
+  expose st sd dc rd keys pkey pcode nullify
   use arg ea
   a=self~real(ea); if a<0 then do; nullify=(pcode=16|pcode=17); return .nil; end
   a=self~absolute(a); k=keys[a%2048+1]
   if pkey\=0 then if k%16\=pkey then do; pcode=4; nullify=0; return .nil; end
   keys[a%2048+1]=k%8*8+6
   p=a%2048*2048+1; st[ea%2048+1]=p; self~uses(a%2048+1,st,ea%2048+1)
+  if dc[a%2048+1]==.nil then do; sd[ea%2048+1]=p-ea%2048*2048; x=rd[a%2048+1]; if x==.nil then rd[a%2048+1]=.array~of(sd,ea%2048+1); else do; x~append(sd); x~append(ea%2048+1); end; end                      /* sd: the same, but only where no code was met */
   return p
 ::method f                                                 /* fetch any length from any place, or .nil */
   expose ft mem
@@ -246,39 +288,56 @@
   do b=a%2048 to last%2048
     d=dc[b+1]; if d==.nil then iterate
     base=b*2048; lo=max(a-4,base)-base; hi=min(last,base+2047)-base
-    if hi-lo>400 then do; d~empty; dv[b+1]=dv[b+1]+1; end
-    else do h=lo%2+1 to hi%2+1; if d[h]\==.nil then do; d~remove(h); dv[b+1]=dv[b+1]+1; end; end
+    if hi-lo>400 then do; do x over d~allItems; x[1]="GONE"; end; d~empty; dv[b+1]=dv[b+1]+1; end
+    else do h=lo-lo//2+1 to hi+1 by 2; if d[h]\==.nil then do; d[h][1]="GONE"; d~remove(h); dv[b+1]=dv[b+1]+1; end; end
   end
 
 /* ---- decoding ---- */
-::method decode                                            /* the bytes of one instruction to an entry */
+::method decode                                            /* the bytes of one instruction to an entry; the second argument: it is the target of EXECUTE */
   expose table refused
-  use arg s
-  n=s~subchar(1)~c2d; t=table[n+1]; len=2; if n>63 then len=4; if n>191 then len=6
+  use arg s,plain=0
+  n=.S370Bytes~place(s~subchar(1)); t=table[n+1]; len=2; if n>63 then len=4; if n>191 then len=6
   if t==.nil then do
     if refused[n+1]\==.nil then return .array~of("REFUSE",refused[n+1],1,1,1,0,len,0,1,0,s~left(len))
     return .array~of("OPEX","",1,1,1,0,len,0,1,0,s~left(len))
   end
-  h=s~c2x; op="OP_"t[1]; r1=x2d(h~subchar(3))+1; r2=x2d(h~subchar(4))+1; bb=x2d(h~subchar(5))+1; if bb=1 then bb=17
-  dd=x2d(h~substr(6,3)); i2=x2d(h~substr(3,2))
+  h=s~c2x; op="OP_"t[1]; i2=.S370Bytes~place(s~subchar(2)); r1=i2%16+1; r2=i2//16+1; y=.S370Bytes~place(s~subchar(3)); bb=y%16+1; if bb=1 then bb=17
+  dd=y//16*256+.S370Bytes~place(s~subchar(4))
   if n>31 & n<64 | n>95 & n<128 then                       /* only registers 0, 2, 4 and 6 are floating point registers */
     if r1//2=0 | r1>7 | (n<64 & (r2//2=0 | r2>7)) then return .array~of("SPECX","",1,1,1,0,len,0,1,0,s~left(len))
   select case t[3]
-    when "RR" then return .array~of(op,op,r1,r2,17,0,2,i2,17,0,s~left(2))
+    when "RR" then do
+      pre=op; m=17; if plain then return .array~of(op,op,r1,r2,17,0,4,i2,17,0,s~left(2))
+      if n=7 then do; pre="R_X"; m=x2b(h~subchar(3)); if r1=1 | r2=1 then pre="R_0"; else if r1=16 then pre="R_F"; end
+      else if n=5 then do; if r2>1 then pre="F_05"; m=1073741826; end                   /* length code 1 in its place, and 2 to the next instruction */
+      else if n=24 | n=18 | n=31 | n=21 | (n=23 & r1=r2) then pre="F_"t[1]
+      return .array~of(pre,op,r1,r2,17,0,2,i2,m,0,s~left(2))
+    end
     when "RX" then do
-      x=r2; if x=1 then x=17
+      x=r2; if x=1 then x=17; m=17
       pre=op
       if t[4]="W" then pre="PRE_W"; if t[4]="H" then pre="PRE_H"; if t[4]="A" then pre="PRE_A"; if t[4]="D" then pre="PRE_D"
-      return .array~of(pre,op,r1,x,bb,dd,4,i2,17,0,s~left(4))
+      if n=67 then pre="PRE_1"; if \plain then do; if n=88 | n=80 | n=65 | n=66 | n=67 then pre="F_"t[1]; if n=71 then pre="C_"h~subchar(3); if n=69 then do; pre="F_45"; m=2147483652; end; end
+      return .array~of(pre,op,r1,x,bb,dd,4,i2,m,x\=17,s~left(4))
     end
     when "RS","SI","S" then do
       if n=178 then op="OP_B2"
-      return .array~of("PRE_B",op,r1,r2,bb,dd,4,i2,17,0,s~left(4))
+      pre="PRE_B"; m=17
+      select case n
+        when 145,149 then do; if plain then pre="PRE_1"; else pre="F_"t[1]; m=d2c(i2,1); if \plain then m=self~class~verdicts(t[1],m); end
+        when 148,150,151 then do; pre="PRE_1"; m=d2c(i2,1); end
+        when 146,172,173 then m=d2c(i2,1)
+        when 144,152 then m=(r2-r1+16)//16+1
+        when 189,190,191 then do; m=wordpos(r2-1,"1 3 7 15"); if m>0 then op="M_"t[1]; end
+        otherwise nop
+      end
+      return .array~of(pre,op,r1,r2,bb,dd,4,i2,m,0,s~left(4))
     end
     otherwise do
-      b2=x2d(h~subchar(9))+1; if b2=1 then b2=17
-      if t[3]="SP" then return .array~of(op,op,r1,r2,bb,dd,6,i2,b2,x2d(h~substr(10,3)),s)
-      return .array~of(op,op,r1,r2,bb,dd,6,i2+1,b2,x2d(h~substr(10,3)),s)
+      y=.S370Bytes~place(s~subchar(5)); b2=y%16+1; dy=y//16*256+.S370Bytes~place(s~subchar(6)); if b2=1 then b2=17
+      len=6; if plain then len=4
+      if t[3]="SP" then return .array~of(op,op,r1,r2,bb,dd,len,i2,b2,dy,s)
+      return .array~of(op,op,r1,r2,bb,dd,len,i2+1,b2,dy,s)
     end
   end
 
@@ -290,44 +349,57 @@
 /* ---- the machine runs ---- returns why it stopped: LIMIT WAIT REFUSED */
 ::method run
   expose mem r c f dc ft st ctxs keys prefix dat ecm smask pkey amwp cc pm ia ic stop limit exd skew ctmr ctmrIc ckc itIc -
-         extpend tea pcode nullify cvb il channels trace reason cpuid odd dv jumps jumped jumping paths
+         extpend tea pcode nullify cva il channels trace reason cpuid odd dv jumps jumped jumping paths learnt watched fd sd
   use arg count
-  limit=ic+count; stop=ic; cvb=-1; nullify=0; il=0
+  limit=ic+count; stop=ic; cva=99999999; nullify=0; il=""; was=watched; watched=trace\==.nil | (jumping & learnt); if watched & \was then dc~empty
+  nm=self~class~numbers; cw=self~class~words; hm=self~class~halves; bc=self~class~bytes; p2=self~class~powers; if nm~items>40000 then nm~empty; if cw~items>40000 then do; cw~empty; self~class~stem~empty; end; wd.=self~class~stem
   signal on syntax name BROKEN
   signal NEXT
 BROKEN:
   o=condition("O"); reason="SYNTAX" o~code o~message "line" o~position "at" d2x(ia,6) mem~substr(ia+1,6)~c2x; return "BROKEN"
 
+DONE: ia=nia
 NEXT:
   if ic>=stop then signal EVENT
 NEXT2:
-  if ia%2048\=cvb then do
-    ia=ia//16777216
-    if ia//2 then do; nia=ia; il=0; pcode=6; signal PGM; end
-    q=ft[ia%2048+1]
-    if q==.nil then do; q=self~fillFetch(ia); if q==.nil then do; nia=ia; il=2; signal PGM; end; end
-    cur=dc[q%2048+1]; if cur==.nil then do; cur=.array~new(1025); dc[q%2048+1]=cur; end
-    cvb=ia%2048; cbase=q
-  end
-  o=ia//2048
-  d=cur[o%2+1]
-  if d==.nil then do
-    if o//2 then do; nia=ia; il=0; pcode=6; signal PGM; end
-    if o<2043 then do
-      d=self~decode(mem~substr(cbase+o,6)); cur[o%2+1]=d
-      if paths\==.nil then do; x=paths~find(ia,mem,cbase); if x\==.nil then do; d[14]=dv[cbase%2048+1]; d[15]=d[1]; d[1]=x[1]; end; end       /* a stored operation begins here */
-    end
-    else do                                                /* it may run into the next block: not kept */
-      b=mem~substr(cbase+o,1)~c2d; n=2; if b>63 then n=4; if b>191 then n=6
-      h=self~f(ia,n); if h==.nil then do; nia=ia+n; il=n; signal PGM; end
-      d=self~decode(h~left(6,"00"x))
-    end
-  end
-  if o//2 then do; nia=ia; il=0; pcode=6; signal PGM; end
-  if trace\==.nil then trace~note(ia,d,r,self); else if d[12]\==.nil then if jumping then signal JUMP
+  o=ia-cva; if o>2048 then signal BLOCK; if o<1 then signal BLOCK
+  d=cur[o]; if d==.nil then signal FILL
+NEXT3: if watched then signal WATCH
 STEP:
-  ic=ic+1; il=d[7]; nia=ia+il
-  signal value d[1]
+  ic=ic+1; signal value d[1]
+/* An instruction knows the one behind it, d[17], when both lie in one block. The operations met most often go straight there: the line
+   "if ic>=stop ... signal value d[1]" stands at the end of each of them, because a SIGNAL more would cost as much as the operation itself.
+   An entry that storage has changed under gets the label GONE, so an old link does no harm. While somebody watches nothing is linked. */
+LINK:
+  if watched then signal NEXT2
+  o=ia-cva; if o>2048 then signal BLOCK; if o<1 then signal BLOCK
+  e=cur[o]; if e==.nil then signal FILL
+  d[17]=e; d=e; signal STEP
+GONE: ic=ic-1; signal NEXT2
+
+BLOCK:                                                     /* into another 2 KB */
+  ia=ia//16777216
+  if ia//2 then do; nia=ia; il=0; pcode=6; signal PGM; end
+  q=ft[ia%2048+1]
+  if q==.nil then do; q=self~fillFetch(ia); if q==.nil then do; nia=ia; il=2; signal PGM; end; end
+  cur=dc[q%2048+1]; if cur==.nil then do; cur=.array~new(2048); dc[q%2048+1]=cur; self~hasCode(q%2048+1); end
+  cva=ia%2048*2048-1; cbase=q; signal NEXT2
+FILL:                                                      /* not decoded yet; an odd address has no entry and comes here too */
+  if ia//2 then do; nia=ia; il=0; pcode=6; signal PGM; end
+  o=o-1
+  if o<2043 then do
+    d=self~decode(mem~substr(cbase+o,6)); cur[o+1]=d
+    if paths\==.nil then do; x=paths~find(ia,mem,cbase); if x\==.nil then do; d[14]=dv[cbase%2048+1]; d[15]=d[1]; d[1]=x[1]; end; end       /* a stored operation begins here */
+  end
+  else do                                                  /* it may run into the next block: not kept */
+    b=mem~substr(cbase+o,1)~c2d; n=2; if b>63 then n=4; if b>191 then n=6
+    h=self~f(ia,n); if h==.nil then do; nia=ia+n; il=n; signal PGM; end
+    d=self~decode(h~left(6,"00"x))
+  end
+  signal NEXT3
+WATCH:
+  if trace\==.nil then trace~note(ia,d,r,self); else if d[12]\==.nil then if jumping then signal JUMP
+  signal STEP
 
 /* a behaviour is known from here: walk its inputs, and when all are as they were, set the state it ended in (S370Jumps.cls) */
 JUMP:
@@ -350,18 +422,68 @@ JUMP:
   if best[7]>=0 then cc=best[7]; ia=best[3]; ic=ic+best[2]; jumps=jumps+1; jumped=jumped+best[2]; signal NEXT
 
 /* operand preparation */
-PRE_A: ea=(r[d[4]]+r[d[5]]+d[6])//16777216; signal value d[2]
-PRE_B: ea=(r[d[5]]+d[6])//16777216; signal value d[2]
+PRE_A: nia=ia+d[7]; if d[10] then ea=r[d[4]]+r[d[5]]+d[6]; else ea=r[d[5]]+d[6]; if ea>16777215 then ea=ea//16777216; signal value d[2]
+PRE_B: nia=ia+d[7]; ea=r[d[5]]+d[6]; if ea>16777215 then ea=ea//16777216; signal value d[2]
 PRE_W:
-  ea=(r[d[4]]+r[d[5]]+d[6])//16777216; o=ea//2048; q=ft[ea%2048+1]
-  if o<2045 then if q\==.nil then do; w=mem~substr(q+o,4); signal value d[2]; end
+  nia=ia+d[7]
+  if d[10] then ea=r[d[4]]+r[d[5]]+d[6]; else ea=r[d[5]]+d[6]
+  if ea>16777215 then ea=ea//16777216
+  if ea//4=0 then do; q=ft[ea%2048+1]; if q\==.nil then do; w=mem~substr(q+ea//2048,4); signal value d[2]; end; end
   w=self~f(ea,4); if w==.nil then signal PGM; signal value d[2]
-PRE_H:
-  ea=(r[d[4]]+r[d[5]]+d[6])//16777216; o=ea//2048; q=ft[ea%2048+1]
-  if o<2047 then if q\==.nil then do; w=mem~substr(q+o,2)~c2d(2); signal value d[2]; end
-  w=self~f(ea,2); if w==.nil then signal PGM; w=w~c2d(2); signal value d[2]
+PRE_H:                                                     /* w: the halfword as a signed number */
+  nia=ia+d[7]
+  if d[10] then ea=r[d[4]]+r[d[5]]+d[6]; else ea=r[d[5]]+d[6]
+  if ea>16777215 then ea=ea//16777216
+  if ea//2=0 then do; q=ft[ea%2048+1]; if q\==.nil then do; w=hm[mem~substr(q+ea//2048,2)]; signal value d[2]; end; end
+  w=self~f(ea,2); if w==.nil then signal PGM; w=hm[w]; signal value d[2]
 PRE_D:
+  nia=ia+d[7]
   ea=(r[d[4]]+r[d[5]]+d[6])//16777216; w=self~f(ea,8); if w==.nil then signal PGM; signal value d[2]
+PRE_1:                                                     /* w: one byte; m: the byte in the instruction */
+  nia=ia+d[7]
+  if d[10] then ea=r[d[4]]+r[d[5]]+d[6]; else ea=r[d[5]]+d[6]
+  if ea>16777215 then ea=ea//16777216
+  q=ft[ea%2048+1]; if q==.nil then do; w=self~f(ea,1); if w==.nil then signal PGM; signal value d[2]; end
+  w=mem~subchar(q+ea//2048); signal value d[2]
+/* the operations met most often have all in one place */
+F_58:
+  if d[10] then ea=r[d[4]]+r[d[5]]+d[6]; else ea=r[d[5]]+d[6]
+  if ea>16777215 then ea=ea//16777216
+  if ea//4=0 then do; q=fd[ea%2048+1]; if q\==.nil then do; r[d[3]]=nm[mem~substr(ea+q,4)]; ia=ia+4; if ic>=stop then signal EVENT; e=d[17]; if e==.nil then signal LINK; d=e; ic=ic+1; signal value d[1]; end; end
+  nia=ia+4; w=self~f(ea,4); if w==.nil then signal PGM; r[d[3]]=nm[w]; signal DONE
+F_41:
+  if d[10] then ea=r[d[4]]+r[d[5]]+d[6]; else ea=r[d[5]]+d[6]
+  if ea>16777215 then ea=ea//16777216
+  r[d[3]]=ea; ia=ia+4; if ic>=stop then signal EVENT; e=d[17]; if e==.nil then signal LINK; d=e; ic=ic+1; signal value d[1]
+F_50:
+  if d[10] then ea=r[d[4]]+r[d[5]]+d[6]; else ea=r[d[5]]+d[6]
+  if ea>16777215 then ea=ea//16777216
+  if ea//4=0 then do; q=sd[ea%2048+1]; if q\==.nil then do; x=r[d[3]]; v=wd.x; if v=="" then do; v=cw[x]; wd.x=v; end; mem~replaceAt(v,ea+q,4); ia=ia+4; if ic>=stop then signal EVENT; e=d[17]; if e==.nil then signal LINK; d=e; ic=ic+1; signal value d[1]; end; end
+  nia=ia+4; v=cw[r[d[3]]]; signal STORE
+F_42:
+  if d[10] then ea=r[d[4]]+r[d[5]]+d[6]; else ea=r[d[5]]+d[6]
+  if ea>16777215 then ea=ea//16777216
+  q=sd[ea%2048+1]; if q\==.nil then do; mem~replaceAt(bc[r[d[3]]//256+1],ea+q,1); ia=ia+4; if ic>=stop then signal EVENT; e=d[17]; if e==.nil then signal LINK; d=e; ic=ic+1; signal value d[1]; end
+  nia=ia+4; v=bc[r[d[3]]//256+1]; signal STORE
+F_43:
+  if d[10] then ea=r[d[4]]+r[d[5]]+d[6]; else ea=r[d[5]]+d[6]
+  if ea>16777215 then ea=ea//16777216
+  q=fd[ea%2048+1]; if q==.nil then do; nia=ia+4; w=self~f(ea,1); if w==.nil then signal PGM; end; else w=mem~subchar(ea+q)
+  x=r[d[3]]; if x>255 then r[d[3]]=x%256*256+nm[w]; else r[d[3]]=nm[w]
+  ia=ia+4; if ic>=stop then signal EVENT; e=d[17]; if e==.nil then signal LINK; d=e; ic=ic+1; signal value d[1]
+F_91: F_95:                                                /* d[9]: the condition code of every byte met, for this operation and mask */
+  ea=r[d[5]]+d[6]; if ea>16777215 then ea=ea//16777216
+  q=fd[ea%2048+1]; if q==.nil then do; nia=ia+4; w=self~f(ea,1); if w==.nil then signal PGM; cc=d[9][w]; end; else cc=d[9][mem~subchar(ea+q)]
+  ia=ia+4; if ic>=stop then signal EVENT; e=d[17]; if e==.nil then signal LINK; d=e; ic=ic+1; signal value d[1]
+F_05: x=d[9]+cc*268435456+ia; if pm\=0 then x=x+pm*16777216; ia=r[d[4]]; r[d[3]]=x; if ia>16777215 then ia=ia//16777216; signal NEXT
+F_45:
+  if d[10] then ea=r[d[4]]+r[d[5]]+d[6]; else ea=r[d[5]]+d[6]
+  x=d[9]+cc*268435456+ia; if pm\=0 then x=x+pm*16777216; r[d[3]]=x; ia=ea; if ia>16777215 then ia=ia//16777216; signal NEXT
+F_18: r[d[3]]=r[d[4]]; ia=ia+2; if ic>=stop then signal EVENT; e=d[17]; if e==.nil then signal LINK; d=e; ic=ic+1; signal value d[1]
+F_12: x=r[d[4]]; r[d[3]]=x; if x=0 then cc=0; else if x>2147483647 then cc=1; else cc=2; ia=ia+2; if ic>=stop then signal EVENT; e=d[17]; if e==.nil then signal LINK; d=e; ic=ic+1; signal value d[1]
+F_1F: x=r[d[3]]-r[d[4]]; if x<0 then do; x=x+4294967296; cc=1; end; else if x=0 then cc=2; else cc=3; r[d[3]]=x; ia=ia+2; if ic>=stop then signal EVENT; e=d[17]; if e==.nil then signal LINK; d=e; ic=ic+1; signal value d[1]
+F_17: r[d[3]]=0; cc=0; ia=ia+2; if ic>=stop then signal EVENT; e=d[17]; if e==.nil then signal LINK; d=e; ic=ic+1; signal value d[1]
+F_15: x=r[d[3]]; y=r[d[4]]; if x=y then cc=0; else if x<y then cc=1; else cc=2; ia=ia+2; if ic>=stop then signal EVENT; e=d[17]; if e==.nil then signal LINK; d=e; ic=ic+1; signal value d[1]
 /* the two ways out of a store: v goes to ea */
 STORE:
   o=ea//2048; q=st[ea%2048+1]; n=v~length
@@ -370,25 +492,43 @@ STORE:
     ia=nia; signal NEXT
   end
   if \self~s(ea,v) then signal PGM
-DONE: ia=nia; signal NEXT
+  signal DONE
 
-/* branches */
-OP_07:
-  if d[4]=1 then signal DONE
-  if bitand(d2c(d[3]-1,1),d2c(8%(2**cc),1))\=="00"x then do; ia=r[d[4]]//16777216; signal NEXT; end
-  ia=nia; signal NEXT
-OP_47:
-  if cc=0 then t=(d[3]-1)%8; else if cc=1 then t=(d[3]-1)%4//2; else if cc=2 then t=(d[3]-1)%2//2; else t=(d[3]-1)//2
-  if t then ia=(r[d[4]]+r[d[5]]+d[6])//16777216; else ia=nia
-  signal NEXT
-OP_05:
-  t=r[d[4]]//16777216; r[d[3]]=(il%2)*1073741824+cc*268435456+pm*16777216+nia
+/* branches. A decoded BC goes to the label of its mask */
+C_0: ia=ia+4; if ic>=stop then signal EVENT; e=d[17]; if e==.nil then signal LINK; d=e; ic=ic+1; signal value d[1]
+R_0: ia=ia+2; if ic>=stop then signal EVENT; e=d[17]; if e==.nil then signal LINK; d=e; ic=ic+1; signal value d[1]
+C_1: if cc=3 then signal TAKE; ia=ia+4; if ic>=stop then signal EVENT; e=d[17]; if e==.nil then signal LINK; d=e; ic=ic+1; signal value d[1]
+C_2: if cc=2 then signal TAKE; ia=ia+4; if ic>=stop then signal EVENT; e=d[17]; if e==.nil then signal LINK; d=e; ic=ic+1; signal value d[1]
+C_3: if cc>1 then signal TAKE; ia=ia+4; if ic>=stop then signal EVENT; e=d[17]; if e==.nil then signal LINK; d=e; ic=ic+1; signal value d[1]
+C_4: if cc=1 then signal TAKE; ia=ia+4; if ic>=stop then signal EVENT; e=d[17]; if e==.nil then signal LINK; d=e; ic=ic+1; signal value d[1]
+C_5: if cc//2 then signal TAKE; ia=ia+4; if ic>=stop then signal EVENT; e=d[17]; if e==.nil then signal LINK; d=e; ic=ic+1; signal value d[1]
+C_6: if cc=1 then signal TAKE; if cc=2 then signal TAKE; ia=ia+4; if ic>=stop then signal EVENT; e=d[17]; if e==.nil then signal LINK; d=e; ic=ic+1; signal value d[1]
+C_7: if cc>0 then signal TAKE; ia=ia+4; if ic>=stop then signal EVENT; e=d[17]; if e==.nil then signal LINK; d=e; ic=ic+1; signal value d[1]
+C_8: if cc=0 then signal TAKE; ia=ia+4; if ic>=stop then signal EVENT; e=d[17]; if e==.nil then signal LINK; d=e; ic=ic+1; signal value d[1]
+C_9: if cc=0 then signal TAKE; if cc=3 then signal TAKE; ia=ia+4; if ic>=stop then signal EVENT; e=d[17]; if e==.nil then signal LINK; d=e; ic=ic+1; signal value d[1]
+C_A: if cc//2=0 then signal TAKE; ia=ia+4; if ic>=stop then signal EVENT; e=d[17]; if e==.nil then signal LINK; d=e; ic=ic+1; signal value d[1]
+C_B: if cc\=1 then signal TAKE; ia=ia+4; if ic>=stop then signal EVENT; e=d[17]; if e==.nil then signal LINK; d=e; ic=ic+1; signal value d[1]
+C_C: if cc<2 then signal TAKE; ia=ia+4; if ic>=stop then signal EVENT; e=d[17]; if e==.nil then signal LINK; d=e; ic=ic+1; signal value d[1]
+C_D: if cc\=2 then signal TAKE; ia=ia+4; if ic>=stop then signal EVENT; e=d[17]; if e==.nil then signal LINK; d=e; ic=ic+1; signal value d[1]
+C_E: if cc\=3 then signal TAKE; ia=ia+4; if ic>=stop then signal EVENT; e=d[17]; if e==.nil then signal LINK; d=e; ic=ic+1; signal value d[1]
+C_F: TAKE:
+  if d[10] then ia=r[d[4]]+r[d[5]]+d[6]; else ia=r[d[5]]+d[6]
+  if ia>16777215 then ia=ia//16777216
+  if ic>=stop then signal EVENT; o=ia-cva; if o>2048 then signal BLOCK; if o<1 then signal BLOCK; d=cur[o]; if d==.nil then signal FILL; if watched then signal WATCH; ic=ic+1; signal value d[1]
+R_F: ia=r[d[4]]; if ia>16777215 then ia=ia//16777216; signal NEXT
+R_X: if d[9]~subchar(cc+1) then do; ia=r[d[4]]//16777216; signal NEXT; end; ia=ia+2; if ic>=stop then signal EVENT; e=d[17]; if e==.nil then signal LINK; d=e; ic=ic+1; signal value d[1]
+OP_47: OP_07:                                              /* only as the target of EXECUTE */
+  if d[2]=="OP_07" then do; ea=r[d[4]]//16777216; if d[4]=1 then do; nia=ia+d[7]; signal DONE; end; end
+  else ea=(r[d[4]]+r[d[5]]+d[6])//16777216
+  if x2b(d2x(d[3]-1,1))~subchar(cc+1) then do; ia=ea; signal NEXT; end; nia=ia+d[7]; signal DONE
+OP_05: nia=ia+d[7]
+  t=r[d[4]]//16777216; r[d[3]]=(d[7]%2)*1073741824+cc*268435456+pm*16777216+nia
   if d[4]\=1 then ia=t; else ia=nia
   signal NEXT
-OP_45: r[d[3]]=(il%2)*1073741824+cc*268435456+pm*16777216+nia; ia=ea; signal NEXT
-OP_0D: t=r[d[4]]//16777216; r[d[3]]=nia; if d[4]\=1 then ia=t; else ia=nia; signal NEXT
+OP_45: r[d[3]]=(d[7]%2)*1073741824+cc*268435456+pm*16777216+nia; ia=ea; signal NEXT
+OP_0D: nia=ia+d[7]; t=r[d[4]]//16777216; r[d[3]]=nia; if d[4]\=1 then ia=t; else ia=nia; signal NEXT
 OP_4D: r[d[3]]=nia; ia=ea; signal NEXT
-OP_06:
+OP_06: nia=ia+d[7]
   t=r[d[4]]//16777216; x=r[d[3]]-1; if x<0 then x=4294967295; r[d[3]]=x
   if x\=0 then if d[4]\=1 then do; ia=t; signal NEXT; end
   ia=nia; signal NEXT
@@ -402,30 +542,41 @@ OP_86: OP_87:
   if x<0 then x=x+4294967296; r[d[3]]=x; if t then ia=ea; else ia=nia; signal NEXT
 
 /* loads, stores */
-OP_18: r[d[3]]=r[d[4]]; ia=nia; signal NEXT
-OP_58: r[d[3]]=w~c2d; ia=nia; signal NEXT
+OP_58: r[d[3]]=nm[w]; signal DONE
+OP_41: r[d[3]]=ea; signal DONE
+OP_50: v=cw[r[d[3]]]; signal STORE
+OP_18: nia=ia+d[7]; r[d[3]]=r[d[4]]; ia=nia; signal NEXT
 OP_48: if w<0 then w=w+4294967296; r[d[3]]=w; ia=nia; signal NEXT
-OP_41: r[d[3]]=ea; ia=nia; signal NEXT
-OP_50: v=d2c(r[d[3]],4); signal STORE
-OP_40: v=d2c(r[d[3]],2); signal STORE
-OP_42: v=d2c(r[d[3]],1); signal STORE
-OP_43: w=self~f(ea,1); if w==.nil then signal PGM; r[d[3]]=r[d[3]]%256*256+w~c2d; signal DONE
-OP_92: v=d2c(d[8],1); signal STORE
-OP_12: x=r[d[4]]; r[d[3]]=x; if x=0 then cc=0; else if x>2147483647 then cc=1; else cc=2; signal DONE
-OP_10:
+OP_40: v=cw[r[d[3]]]~right(2); signal STORE
+OP_42: v=bc[r[d[3]]//256+1]; signal STORE
+OP_43: x=r[d[3]]; if x>255 then r[d[3]]=x%256*256+nm[w]; else r[d[3]]=nm[w]; ia=nia; signal NEXT
+OP_92: v=d[9]; signal STORE
+OP_12: nia=ia+d[7]; x=r[d[4]]; r[d[3]]=x; if x=0 then cc=0; else if x>2147483647 then cc=1; else cc=2; signal DONE
+OP_10: nia=ia+d[7]
   x=r[d[4]]; if x=2147483648 then do; r[d[3]]=x; cc=3; signal OVF; end
   if x>2147483647 then x=4294967296-x; r[d[3]]=x; cc=(x\=0)*2; signal DONE
-OP_11: x=r[d[4]]; if x\=0 then if x<2147483648 then x=4294967296-x; r[d[3]]=x; cc=(x\=0); signal DONE
-OP_13:
+OP_11: nia=ia+d[7]; x=r[d[4]]; if x\=0 then if x<2147483648 then x=4294967296-x; r[d[3]]=x; cc=(x\=0); signal DONE
+OP_13: nia=ia+d[7]
   x=r[d[4]]; if x=2147483648 then do; r[d[3]]=x; cc=3; signal OVF; end
   if x\=0 then x=4294967296-x; r[d[3]]=x; if x=0 then cc=0; else if x>2147483647 then cc=1; else cc=2; signal DONE
 OP_98:
-  n=(d[4]-d[3]+16)//16+1; w=self~f(ea,n*4); if w==.nil then signal PGM
-  k=d[3]; do i=1 to n*4 by 4; r[k]=w~substr(i,4)~c2d; k=k+1; if k>16 then k=1; end; signal DONE
+  k=d[3]; n=d[9]; q=ft[ea%2048+1]
+  if q\==.nil then do; x=q+ea//2048; if ea//2048+n*4<2049 then do; do n; r[k]=nm[mem~substr(x,4)]; x=x+4; k=k+1; if k>16 then k=1; end; signal DONE; end; end
+  w=self~f(ea,n*4); if w==.nil then signal PGM
+  do i=1 to n*4 by 4; r[k]=nm[w~substr(i,4)]; k=k+1; if k>16 then k=1; end; signal DONE
 OP_90:
-  n=(d[4]-d[3]+16)//16+1; v=""; k=d[3]; do n; v=v||d2c(r[k],4); k=k+1; if k>16 then k=1; end; signal STORE
+  v=""; k=d[3]; do d[9]; x=r[k]; w=wd.x; if w=="" then do; w=cw[x]; wd.x=w; end; v=v||w; k=k+1; if k>16 then k=1; end; signal STORE
+/* masks 1, 3, 7 and 15 name the last n bytes of the register: d[9] */
+M_BF:
+  n=d[9]; o=ea//2048; q=ft[ea%2048+1]; if q\==.nil & o+n<2049 then w=mem~substr(q+o,n); else do; w=self~f(ea,n); if w==.nil then signal PGM; end
+  x=nm[w]; if n=4 then r[d[3]]=x; else do; y=p2[n*8+1]; r[d[3]]=r[d[3]]%y*y+x; end
+  if x=0 then cc=0; else if x<p2[n*8] then cc=2; else cc=1; signal DONE
+M_BD:
+  n=d[9]; o=ea//2048; q=ft[ea%2048+1]; if q\==.nil & o+n<2049 then w=mem~substr(q+o,n); else do; w=self~f(ea,n); if w==.nil then signal PGM; end
+  y=nm[w]; x=r[d[3]]; if n<4 then x=x//p2[n*8+1]; if x=y then cc=0; else if x<y then cc=1; else cc=2; signal DONE
+M_BE: v=cw[r[d[3]]]; if d[9]<4 then v=v~right(d[9]); signal STORE
 OP_BF: OP_BE: OP_BD:
-  b=x2b(d2x(d[4]-1,1)); n=b~countstr("1"); x=d2c(r[d[3]],4)
+  b=x2b(d2x(d[4]-1,1)); n=b~countstr("1"); x=cw[r[d[3]]]
   if d[2]=="OP_BE" then do
     if n=0 then signal DONE; v=""; do i=1 to 4; if b~subchar(i) then v=v||x~subchar(i); end; signal STORE
   end
@@ -436,11 +587,11 @@ OP_BF: OP_BE: OP_BD:
     if v==w then cc=0; else if v<<w then cc=1; else cc=2; signal DONE
   end
   k=0; do i=1 to 4; if b~subchar(i) then do; k=k+1; x=x~overlay(w~subchar(k),i); end; end
-  r[d[3]]=x~c2d; if w==copies("00"x,n) then cc=0; else if w~subchar(1)>>="80"x then cc=1; else cc=2; signal DONE
+  r[d[3]]=nm[x]; if w==copies("00"x,n) then cc=0; else if w~subchar(1)>>="80"x then cc=1; else cc=2; signal DONE
 
 /* binary arithmetic */
-OP_1A: x=r[d[3]]; y=r[d[4]]; signal ADDXY
-OP_5A: x=r[d[3]]; y=w~c2d; signal ADDXY
+OP_1A: nia=ia+d[7]; x=r[d[3]]; y=r[d[4]]; signal ADDXY
+OP_5A: x=r[d[3]]; y=nm[w]; signal ADDXY
 OP_4A: x=r[d[3]]; y=w; if y<0 then y=y+4294967296
 ADDXY:
   if x>2147483647 then x=x-4294967296; if y>2147483647 then y=y-4294967296; x=x+y
@@ -450,32 +601,32 @@ SETX:
   if x=0 then do; cc=0; r[d[3]]=0; end; else if x<0 then do; cc=1; r[d[3]]=x+4294967296; end; else do; cc=2; r[d[3]]=x; end
   ia=nia; signal NEXT
 OVF: if pm>7 then do; pcode=8; signal PGM; end; signal DONE
-OP_1B: x=r[d[3]]; y=r[d[4]]; signal SUBXY
-OP_5B: x=r[d[3]]; y=w~c2d; signal SUBXY
+OP_1B: nia=ia+d[7]; x=r[d[3]]; y=r[d[4]]; signal SUBXY
+OP_5B: x=r[d[3]]; y=nm[w]; signal SUBXY
 OP_4B: x=r[d[3]]; y=w; if y<0 then y=y+4294967296
 SUBXY: if x>2147483647 then x=x-4294967296; if y>2147483647 then y=y-4294967296; x=x-y; signal SETX
-OP_1E: y=r[d[4]]; signal ADDL
-OP_5E: y=w~c2d
+OP_1E: nia=ia+d[7]; y=r[d[4]]; signal ADDL
+OP_5E: y=nm[w]
 ADDL: x=r[d[3]]+y; if x>4294967295 then do; x=x-4294967296; cc=2+(x\=0); end; else cc=(x\=0); r[d[3]]=x; signal DONE
-OP_1F: y=r[d[4]]; signal SUBL
-OP_5F: y=w~c2d
+OP_1F: nia=ia+d[7]; y=r[d[4]]; signal SUBL
+OP_5F: y=nm[w]
 SUBL: x=r[d[3]]-y; if x<0 then do; x=x+4294967296; cc=1; end; else cc=2+(x\=0); r[d[3]]=x; signal DONE
-OP_19: x=r[d[3]]; y=r[d[4]]; if y>2147483647 then y=y-4294967296; signal CMPXY
-OP_59: x=r[d[3]]; y=w~c2d(4); signal CMPXY
+OP_19: nia=ia+d[7]; x=r[d[3]]; y=r[d[4]]; if y>2147483647 then y=y-4294967296; signal CMPXY
+OP_59: x=r[d[3]]; y=nm[w]; if y>2147483647 then y=y-4294967296; signal CMPXY
 OP_49: x=r[d[3]]; y=w
 CMPXY: if x>2147483647 then x=x-4294967296; if x=y then cc=0; else if x<y then cc=1; else cc=2; ia=nia; signal NEXT
-OP_15: y=r[d[4]]; signal CMPL
-OP_55: y=w~c2d
+OP_15: nia=ia+d[7]; y=r[d[4]]; signal CMPL
+OP_55: y=nm[w]
 CMPL: x=r[d[3]]; if x=y then cc=0; else if x<y then cc=1; else cc=2; ia=nia; signal NEXT
-OP_1C: y=r[d[4]]; if y>2147483647 then y=y-4294967296; signal MULT
-OP_5C: y=w~c2d(4)
+OP_1C: nia=ia+d[7]; y=r[d[4]]; if y>2147483647 then y=y-4294967296; signal MULT
+OP_5C: y=nm[w]; if y>2147483647 then y=y-4294967296
 MULT:
   k=d[3]; if k//2=0 then do; pcode=6; signal PGM; end
   x=r[k+1]; if x>2147483647 then x=x-4294967296; x=x*y; if x<0 then x=x+18446744073709551616
   r[k]=x%4294967296; r[k+1]=x//4294967296; signal DONE
 OP_4C: x=r[d[3]]; if x>2147483647 then x=x-4294967296; x=(x*w)//4294967296; if x<0 then x=x+4294967296; r[d[3]]=x; signal DONE
-OP_1D: y=r[d[4]]; if y>2147483647 then y=y-4294967296; signal DIVD
-OP_5D: y=w~c2d(4)
+OP_1D: nia=ia+d[7]; y=r[d[4]]; if y>2147483647 then y=y-4294967296; signal DIVD
+OP_5D: y=nm[w]; if y>2147483647 then y=y-4294967296
 DIVD:
   k=d[3]; if k//2=0 then do; pcode=6; signal PGM; end
   x=r[k]*4294967296+r[k+1]; if x>9223372036854775807 then x=x-18446744073709551616
@@ -484,28 +635,28 @@ DIVD:
   if t<0 then t=t+4294967296; if z<0 then z=z+4294967296; r[k]=z; r[k+1]=t; signal DONE
 
 /* logic */
-OP_14: w=d2c(r[d[4]],4)
-OP_54: x=bitand(d2c(r[d[3]],4),w)~c2d; r[d[3]]=x; cc=(x\=0); signal DONE
-OP_16: w=d2c(r[d[4]],4)
-OP_56: x=bitor(d2c(r[d[3]],4),w)~c2d; r[d[3]]=x; cc=(x\=0); signal DONE
-OP_17: if d[3]=d[4] then do; r[d[3]]=0; cc=0; signal DONE; end; w=d2c(r[d[4]],4)
-OP_57: x=bitxor(d2c(r[d[3]],4),w)~c2d; r[d[3]]=x; cc=(x\=0); signal DONE
-OP_91:
-  w=self~f(ea,1); if w==.nil then signal PGM; m=d2c(d[8],1); x=bitand(w,m)
-  if x=="00"x then cc=0; else if x==m then cc=3; else cc=1; signal DONE
-OP_95: w=self~f(ea,1); if w==.nil then signal PGM; x=w~c2d; y=d[8]; if x=y then cc=0; else if x<y then cc=1; else cc=2; signal DONE
-OP_94: w=self~f(ea,1); if w==.nil then signal PGM; v=bitand(w,d2c(d[8],1)); signal SILOG
-OP_96: w=self~f(ea,1); if w==.nil then signal PGM; v=bitor(w,d2c(d[8],1)); signal SILOG
-OP_97: w=self~f(ea,1); if w==.nil then signal PGM; v=bitxor(w,d2c(d[8],1))
-SILOG: if \self~s(ea,v) then signal PGM; cc=(v\=="00"x); signal DONE
+OP_14: nia=ia+d[7]; w=cw[r[d[4]]]
+OP_54: x=nm[bitand(cw[r[d[3]]],w)]; r[d[3]]=x; cc=(x\=0); signal DONE
+OP_16: nia=ia+d[7]; w=cw[r[d[4]]]
+OP_56: x=nm[bitor(cw[r[d[3]]],w)]; r[d[3]]=x; cc=(x\=0); signal DONE
+OP_17: nia=ia+d[7]; if d[3]=d[4] then do; r[d[3]]=0; cc=0; signal DONE; end; w=cw[r[d[4]]]
+OP_57: x=nm[bitxor(cw[r[d[3]]],w)]; r[d[3]]=x; cc=(x\=0); signal DONE
+OP_91: x=bitand(w,d[9]); if x=="00"x then cc=0; else if x==d[9] then cc=3; else cc=1; ia=nia; signal NEXT
+OP_95: if w==d[9] then cc=0; else if w<<d[9] then cc=1; else cc=2; ia=nia; signal NEXT
+OP_94: v=bitand(w,d[9]); signal SILOG
+OP_96: v=bitor(w,d[9]); signal SILOG
+OP_97: v=bitxor(w,d[9])
+SILOG:
+  q=sd[ea%2048+1]; if q\==.nil then mem~replaceAt(v,ea+q,1); else if \self~s(ea,v) then signal PGM
+  cc=(v\=="00"x); ia=nia; signal NEXT
 OP_93: w=self~f(ea,1); if w==.nil then signal PGM; if \self~s(ea,"FF"x) then signal PGM; cc=(w>>="80"x); signal DONE
 
 /* shifts */
-OP_88: k=ea//64; r[d[3]]=r[d[3]]%(2**k); signal DONE
-OP_89: k=ea//64; if k>31 then r[d[3]]=0; else r[d[3]]=(r[d[3]]*2**k)//4294967296; signal DONE
+OP_88: k=ea//64; if k>31 then r[d[3]]=0; else r[d[3]]=r[d[3]]%p2[k+1]; signal DONE
+OP_89: k=ea//64; if k>31 then r[d[3]]=0; else r[d[3]]=r[d[3]]//p2[33-k]*p2[k+1]; signal DONE
 OP_8A:
   k=ea//64; x=r[d[3]]
-  if x>2147483647 then do; x=x-4294967296; if k>31 then x=-1; else x=-((-x-1)%(2**k))-1; end; else if k>31 then x=0; else x=x%(2**k)
+  if x>2147483647 then do; x=x-4294967296; if k>31 then x=-1; else x=-((-x-1)%p2[k+1])-1; end; else if k>31 then x=0; else x=x%p2[k+1]
   signal SETX
 OP_8B: k=ea//64; m=2147483648; x=r[d[3]]
   numeric digits 40                                        /* left, arithmetic: the sign stays, a lost bit is an overflow */
@@ -533,7 +684,7 @@ OP_8C: OP_8D: OP_8E: OP_8F:
   r[k]=x%4294967296; r[k+1]=x//4294967296; numeric digits 20; signal DONE
 
 /* storage to storage */
-OP_D2:
+OP_D2: nia=ia+d[7]
   n=d[8]; ea=(r[d[5]]+d[6])//16777216; eb=(r[d[9]]+d[10])//16777216
   o=eb//2048; q=ft[eb%2048+1]
   if q\==.nil then if o+n<2049 then do; v=mem~substr(q+o,n); signal MVC2; end
@@ -541,28 +692,31 @@ OP_D2:
 MVC2:
   k=ea-eb; if k>0 then if k<n then v=copies(v~left(k),n%k+1)~left(n)   /* it runs over its own result */
   signal STORE
-OP_D5:
+OP_D5: nia=ia+d[7]
   n=d[8]; ea=(r[d[5]]+d[6])//16777216; eb=(r[d[9]]+d[10])//16777216
-  v=self~f(ea,n); if v==.nil then signal PGM; w=self~f(eb,n); if w==.nil then signal PGM
+  q=ft[ea%2048+1]; if q\==.nil & ea//2048+n<2049 then v=mem~substr(q+ea//2048,n); else do; v=self~f(ea,n); if v==.nil then signal PGM; end
+  q=ft[eb%2048+1]; if q\==.nil & eb//2048+n<2049 then w=mem~substr(q+eb//2048,n); else do; w=self~f(eb,n); if w==.nil then signal PGM; end
   if v==w then cc=0; else if v<<w then cc=1; else cc=2; signal DONE
-OP_D4: OP_D6: OP_D7: OP_D1: OP_D3:
+OP_D4: OP_D6: OP_D7: OP_D1: OP_D3: nia=ia+d[7]
   n=d[8]; ea=(r[d[5]]+d[6])//16777216; eb=(r[d[9]]+d[10])//16777216
-  v=self~f(ea,n); if v==.nil then signal PGM; w=self~f(eb,n); if w==.nil then signal PGM
+  if ea=eb then if d[2]=="OP_D7" then do; v=copies("00"x,n); q=sd[ea%2048+1]; if q\==.nil & ea//2048+n<2049 then mem~replaceAt(v,ea+q,n); else if \self~s(ea,v) then signal PGM; cc=0; signal DONE; end        /* the usual way to clear */
+  q=ft[ea%2048+1]; if q\==.nil & ea//2048+n<2049 then v=mem~substr(q+ea//2048,n); else do; v=self~f(ea,n); if v==.nil then signal PGM; end
+  q=ft[eb%2048+1]; if q\==.nil & eb//2048+n<2049 then w=mem~substr(q+eb//2048,n); else do; w=self~f(eb,n); if w==.nil then signal PGM; end
   k=ea-eb; if k>0 & k<n then do                            /* byte after byte, where the operands overlap */
     all=w~left(k)||v; do i=1 to n; all=all~overlay(self~logic(d[2],v~subchar(i),all~subchar(i)),k+i); end; v=all~substr(k+1,n)
   end
   else v=self~logic(d[2],v,w)
-  if \self~s(ea,v) then signal PGM
+  q=sd[ea%2048+1]; if q\==.nil & ea//2048+n<2049 then mem~replaceAt(v,ea+q,n); else if \self~s(ea,v) then signal PGM
   if d[2]\=="OP_D1" then if d[2]\=="OP_D3" then cc=(v\==copies("00"x,n)); signal DONE
-OP_E8:
+OP_E8: nia=ia+d[7]
   n=d[8]; ea=(r[d[5]]+d[6])//16777216; eb=(r[d[9]]+d[10]-n+1+16777216)//16777216
   v=self~f(eb,n); if v==.nil then signal PGM; v=v~reverse; signal STORE
-OP_E5:                                                     /* TPROT, the only one of this family here */
+OP_E5: nia=ia+d[7];                                                     /* TPROT, the only one of this family here */
   if d[8]\=2 then do; d[2]="E5"d2x(d[8]-1,2); signal OPEX; end
   if amwp//2 then do; pcode=2; signal PGM; end
   ea=(r[d[5]]+d[6])//16777216; k=(r[d[9]]+d[10])%16//16; x=self~real(ea); if x<0 then do; cc=3; signal DONE; end
   z=keys[self~absolute(x)%2048+1]; if k=0 | z%16=k then cc=0; else cc=1+(z%8)//2; signal DONE
-OP_DC:
+OP_DC: nia=ia+d[7]
   n=d[8]; ea=(r[d[5]]+d[6])//16777216; eb=(r[d[9]]+d[10])//16777216
   v=self~f(ea,n); if v==.nil then signal PGM; w=self~f(eb,256); if w==.nil then signal PGM
   k=(eb-ea+16777216)//16777216; if k<n | k>16777216-256 then do   /* the table lies in what is being translated: byte after byte */
@@ -570,12 +724,12 @@ OP_DC:
     signal DONE
   end
   v=v~translate(w); signal STORE
-OP_DD:
+OP_DD: nia=ia+d[7]
   n=d[8]; ea=(r[d[5]]+d[6])//16777216; eb=(r[d[9]]+d[10])//16777216
   v=self~f(ea,n); if v==.nil then signal PGM; w=self~f(eb,256); if w==.nil then signal PGM
   k=v~translate(w)~verify("00"x); if k=0 then do; cc=0; signal DONE; end
   t=v~translate(w)~subchar(k)~c2d; r[2]=r[2]%16777216*16777216+(ea+k-1)//16777216; r[3]=r[3]%256*256+t; cc=1+(k=n); signal DONE
-OP_0E:
+OP_0E: nia=ia+d[7]
   a=d[3]; b=d[4]; if a//2=0 | b//2=0 then do; pcode=6; signal PGM; end
   x=r[a]//16777216; y=r[b]//16777216; n=r[a+1]//16777216; k=r[b+1]//16777216; t=d2c(r[b+1]%16777216,1)
   if n=k then z=0; else if n<k then z=1; else z=2
@@ -588,7 +742,7 @@ OP_0E:
     r[a]=x; r[b]=y; r[a+1]=r[a+1]%16777216*16777216+n; r[b+1]=r[b+1]%16777216*16777216+k
   end
   r[a]=x; r[b]=y; cc=z; signal DONE
-OP_0F:
+OP_0F: nia=ia+d[7]
   a=d[3]; b=d[4]; if a//2=0 | b//2=0 then do; pcode=6; signal PGM; end
   x=r[a]//16777216; y=r[b]//16777216; n=r[a+1]//16777216; k=r[b+1]//16777216; t=d2c(r[b+1]%16777216,1); cc=0
   do while n>0 | k>0
@@ -610,7 +764,7 @@ OP_4F:
   x=h+0; if s="B"|s="D" then x=-x
   if x>2147483647|x<-2147483648 then do; pcode=9; y=x//4294967296; if y<0 then y=y+4294967296; r[d[3]]=y; signal PGM; end
   if x<0 then x=x+4294967296; r[d[3]]=x; signal DONE
-OP_F0: OP_F1: OP_F2: OP_F3: OP_F8: OP_F9: OP_FA: OP_FB: OP_FC: OP_FD:
+OP_F0: OP_F1: OP_F2: OP_F3: OP_F8: OP_F9: OP_FA: OP_FB: OP_FC: OP_FD: nia=ia+d[7]
   n=d[3]; k=d[4]; ea=(r[d[5]]+d[6])//16777216; eb=(r[d[9]]+d[10])//16777216; op=d[2]
   if op=="OP_F0" then do; k=0; w=""; end
   else do; w=self~f(eb,k); if w==.nil then signal PGM; end
@@ -620,7 +774,7 @@ OP_F0: OP_F1: OP_F2: OP_F3: OP_F8: OP_F9: OP_FA: OP_FB: OP_FC: OP_FD:
   if t[1]\=="" then if \self~s(ea,t[1]) then signal PGM
   if t[2]>=0 then cc=t[2]
   if t[3]\=0 then do; pcode=t[3]; signal PGM; end; signal DONE
-OP_DE: OP_DF:
+OP_DE: OP_DF: nia=ia+d[7]
   n=d[8]; ea=(r[d[5]]+d[6])//16777216; eb=(r[d[9]]+d[10])//16777216
   v=self~f(ea,n); if v==.nil then signal PGM
   fill=v~subchar(1); sig=0; h=""; j=0; z=0; mark=0; bad=0
@@ -644,7 +798,7 @@ OP_DE: OP_DF:
   signal DONE
 
 /* floating point: hexadecimal, in S370Float.cls */
-OP_24: OP_25: OP_26: OP_27: OP_29: OP_2A: OP_2B: OP_2C: OP_2D: OP_2E: OP_2F: OP_34: OP_35: OP_36: OP_37: OP_39: OP_3A: OP_3B: OP_3C: OP_3D: OP_3E: OP_3F:
+OP_24: OP_25: OP_26: OP_27: OP_29: OP_2A: OP_2B: OP_2C: OP_2D: OP_2E: OP_2F: OP_34: OP_35: OP_36: OP_37: OP_39: OP_3A: OP_3B: OP_3C: OP_3D: OP_3E: OP_3F: nia=ia+d[7]
 OP_67: OP_69: OP_6A: OP_6B: OP_6C: OP_6D: OP_6E: OP_6F: OP_79: OP_7A: OP_7B: OP_7C: OP_7D: OP_7E: OP_7F:
   op=d[2]~right(2); if op<<"40" then do; k=d[4]; if k>7 | k//2=0 then do; pcode=6; signal PGM; end; w=f[k]; end; else k=1
   if d[3]>7 | d[3]//2=0 then do; pcode=6; signal PGM; end
@@ -654,35 +808,40 @@ OP_67: OP_69: OP_6A: OP_6B: OP_6C: OP_6D: OP_6E: OP_6F: OP_79: OP_7A: OP_7B: OP_
   t=.S370Float~do(op,f[d[3]]||a2,w||b,pm)                  /* bytes or "", condition code or -1, program code or 0 */
   if t[1]~length=16 then do; f[d[3]]=t[1]~left(8); f[d[3]+2]=t[1]~right(8); end; else if t[1]\=="" then f[d[3]]=t[1]||f[d[3]]~substr(t[1]~length+1)
   if t[2]>=0 then cc=t[2]; if t[3]\=0 then do; pcode=t[3]; signal PGM; end; signal DONE
-OP_28: f[d[3]]=f[d[4]]; signal DONE
-OP_38: f[d[3]]=f[d[4]]~left(4)||f[d[3]]~right(4); signal DONE
+OP_28: nia=ia+d[7]; f[d[3]]=f[d[4]]; signal DONE
+OP_38: nia=ia+d[7]; f[d[3]]=f[d[4]]~left(4)||f[d[3]]~right(4); signal DONE
 OP_68: f[d[3]]=w; signal DONE
 OP_78: f[d[3]]=w||f[d[3]]~right(4); signal DONE
 OP_60: v=f[d[3]]; signal STORE
 OP_70: v=f[d[3]]~left(4); signal STORE
-OP_20: OP_21: OP_22: OP_23: OP_30: OP_31: OP_32: OP_33:
+OP_20: OP_21: OP_22: OP_23: OP_30: OP_31: OP_32: OP_33: nia=ia+d[7]
   n=8; if d[2]~subchar(4)="3" then n=4; x=f[d[4]]~left(n); s=x~subchar(1)>>="80"x
   select case d[2]~right(1); when 0 then s=0; when 1 then s=1; when 2 then nop; otherwise s=\s; end
   h=bitand(x~subchar(1),"7F"x); if s then h=bitor(h,"80"x); x=x~overlay(h,1); f[d[3]]=x||f[d[3]]~substr(n+1)
   if x~substr(2)==copies("00"x,n-1) then cc=0; else cc=2-s; signal DONE
 
 /* control */
-OP_0A: r1=d2c(d[8],1); ia=nia
-  if ecm then mem~replaceAt("00"x||d2c(il,1)||"00"x||r1,self~absolute(136)+1,4)
-  self~swapPsw(32,96,d[8],nia,il%2); signal NEXT
-OP_04: x=r[d[3]]%16777216; cc=(x%16)//4; pm=x//16; signal DONE
+OP_0A: nia=ia+d[7]; r1=d2c(d[8],1); ia=nia
+  if ecm then mem~replaceAt("00"x||d2c(d[7],1)||"00"x||r1,self~absolute(136)+1,4)
+  self~swapPsw(32,96,d[8],nia,d[7]%2); signal NEXT
+OP_04: nia=ia+d[7]; x=r[d[3]]%16777216; cc=(x%16)//4; pm=x//16; signal DONE
 OP_44:
   if ea//2 then do; pcode=6; signal PGM; end
   w=self~f(ea,6); if w==.nil then do; w=self~f(ea,2); if w==.nil then signal PGM; if w~subchar(1)>>="40"x then signal PGM; w=w||"00000000"x; end
   if w~subchar(1)=="44"x then do; pcode=3; signal PGM; end
   if d[3]\=1 then w=w~overlay(bitor(w~subchar(2),d2c(r[d[3]],1)),2)
-  d=exd[w]; if d==.nil then do; d=self~decode(w); if exd~items>5000 then exd=.directory~new; exd[w]=d; end
+  d=exd[w]; if d==.nil then do; d=self~decode(w,1); if exd~items>5000 then exd=.directory~new; exd[w]=d; end
   signal value d[1]
-OP_80: OP_82: OP_AC: OP_AD: OP_08: OP_09: OP_B6: OP_B7: OP_B1: OP_AE: OP_9C: OP_9D: OP_9E: OP_9F: OP_B2:
+OP_AC: OP_AD:                                              /* STNSM, STOSM: masks off, masks on */
+  if amwp//2 then do; pcode=2; signal PGM; end
+  v=bc[smask+1]; q=sd[ea%2048+1]; if q\==.nil then mem~replaceAt(v,ea+q,1); else if \self~s(ea,v) then signal PGM
+  if d[2]=="OP_AC" then x=bitand(v,d[9]); else x=bitor(v,d[9]); if x==v then signal DONE
+  if self~newMask(nm[x]) then signal DONE; signal PGM
+OP_80: OP_82: OP_08: OP_09: OP_B6: OP_B7: OP_B1: OP_AE: OP_9C: OP_9D: OP_9E: OP_9F: OP_B2: nia=ia+d[7]
   if amwp//2 then if d[2]\=="OP_B2" | (d[8]\=5 & d[8]\=34) then do; pcode=2; signal PGM; end      /* STCK and IPM are for everybody */
   if d[2]=="OP_82" then do
     if ea//8\=0 then do; pcode=6; signal PGM; end
-    w=self~f(ea,8); if w==.nil then signal PGM
+    q=ft[ea%2048+1]; if q\==.nil then w=mem~substr(q+ea//2048,8); else do; w=self~f(ea,8); if w==.nil then signal PGM; end
     if self~loadPsw(w) then do; nia=ia; il=0; pcode=6; signal PGM; end
     signal NEXT
   end
@@ -692,32 +851,36 @@ OP_80: OP_82: OP_AC: OP_AD: OP_08: OP_09: OP_B6: OP_B7: OP_B1: OP_AE: OP_9C: OP_
   signal PGM
 OP_BA:
   if ea//4\=0 then do; pcode=6; signal PGM; end
-  w=self~f(ea,4); if w==.nil then signal PGM
-  if w~c2d=r[d[3]] then do; if \self~s(ea,d2c(r[d[4]],4)) then signal PGM; cc=0; end; else do; r[d[3]]=w~c2d; cc=1; end; signal DONE
+  q=ft[ea%2048+1]; if q\==.nil then w=mem~substr(q+ea//2048,4); else do; w=self~f(ea,4); if w==.nil then signal PGM; end
+  x=nm[w]; if x\=r[d[3]] then do; r[d[3]]=x; cc=1; signal DONE; end
+  q=sd[ea%2048+1]; if q\==.nil then mem~replaceAt(cw[r[d[4]]],ea+q,4); else if \self~s(ea,cw[r[d[4]]]) then signal PGM; cc=0; signal DONE
 OP_BB:
   if ea//8\=0 | d[3]//2=0 | d[4]//2=0 then do; pcode=6; signal PGM; end
-  w=self~f(ea,8); if w==.nil then signal PGM
-  if w==d2c(r[d[3]],4)||d2c(r[d[3]+1],4) then do; if \self~s(ea,d2c(r[d[4]],4)||d2c(r[d[4]+1],4)) then signal PGM; cc=0; end
-  else do; r[d[3]]=w~left(4)~c2d; r[d[3]+1]=w~right(4)~c2d; cc=1; end; signal DONE
+  q=ft[ea%2048+1]; if q\==.nil then w=mem~substr(q+ea//2048,8); else do; w=self~f(ea,8); if w==.nil then signal PGM; end
+  x=nm[w~left(4)]; y=nm[w~right(4)]; if x=r[d[3]] then if y=r[d[3]+1] then do
+    v=cw[r[d[4]]]||cw[r[d[4]+1]]; q=sd[ea%2048+1]; if q\==.nil then mem~replaceAt(v,ea+q,8); else if \self~s(ea,v) then signal PGM; cc=0; signal DONE
+  end
+  r[d[3]]=x; r[d[3]+1]=y; cc=1; signal DONE
 OP_AF:
   if d[8]>15 then do; pcode=6; signal PGM; end
   if \((c[9]%(2**(15-d[8])))//2) then signal DONE
   mem~replaceAt("00"x||d2c(d[8],1),self~absolute(148)+1,2); mem~replaceAt("00"x||d2c(ea,3),self~absolute(156)+1,4); pcode=64; signal PGM
 
 /* the ends that are not DONE */
-SPECX: pcode=6; signal PGM
-OPEX:
+SPECX: nia=ia+d[7]; pcode=6; signal PGM
+OPEX: nia=ia+d[7]
   k=d[11]~left(2)~c2x "at" d2x(ia,6); if odd[k]==.nil then odd[k]=1; else odd[k]=odd[k]+1; pcode=1; signal PGM
 REFUSE:
   ic=ic-1; reason=d[2] d[11]~c2x "at" d2x(ia,6); return "REFUSED"
 PGM:
+  if il=="" then il=d[7]
   if nullify then at=ia; else at=nia
   if ecm then do
     mem~replaceAt("00"x||d2c(il,1)||d2c(pcode,2),self~absolute(140)+1,4)
     if pcode>15 & pcode<19 then mem~replaceAt(d2c(tea,4),self~absolute(144)+1,4)
   end
   if trace\==.nil then trace~interrupt("PGM",pcode,ia,self)
-  self~swapPsw(40,104,pcode,at,il%2); nullify=0; signal NEXT
+  self~swapPsw(40,104,pcode,at,il%2); nullify=0; il=""; signal NEXT
 
 /* what the stored operations of S370Paths.cls share: B_FIRST and B_LATE have taken the count back, B_STEP has not */
 B_FIRST: B_LATE: ic=ic+1
@@ -789,15 +952,11 @@ EVENT:
   end
 /* privileged instructions: 1 done, 0 program interruption, 2 refused */
 ::method control
-  expose mem r c keys prefix ecm smask pkey amwp cc pm ic pcode tea ctmr ctmrIc ckc skew channels cpuid dat todbase nullify cvb
+  expose mem r c keys prefix ecm smask pkey amwp cc pm ic pcode tea ctmr ctmrIc ckc skew channels cpuid dat todbase nullify cva
   use arg d,ea,nia
   op=d[2]~right(2); a=d[3]; b=d[4]
   select case op
-    when "80" then do; w=self~f(ea,1); if w==.nil then return 0; return self~newMask(w~c2d); end
-    when "AC","AD" then do
-      if \self~s(ea,d2c(smask,1)) then return 0
-      if op="AC" then x=bitand(d2c(smask,1),d2c(d[8],1)); else x=bitor(d2c(smask,1),d2c(d[8],1)); return self~newMask(x~c2d)
-    end
+    when "80" then do; w=self~f(ea,1); if w==.nil then return 0; return self~newMask(self~class~numbers[w]); end
     when "08" then do
       if r[b]//16\=0 then do; pcode=6; return 0; end
       x=self~absolute(r[b]//16777216)%2048+1; keys[x]=(r[a]//256)%2*2; self~forget(x); return 1
@@ -809,7 +968,7 @@ EVENT:
     when "B7" then do
       if ea//4\=0 then do; pcode=6; return 0; end
       n=(b-a+16)//16+1; w=self~f(ea,n*4); if w==.nil then return 0
-      k=a; do i=1 to n*4 by 4; c[k]=w~substr(i,4)~c2d; k=k+1; if k>16 then k=1; end; self~setctx; return 1
+      k=a; do i=1 to n*4 by 4; c[k]=self~class~numbers[w~substr(i,4)]; k=k+1; if k>16 then k=1; end; self~setctx; return 1
     end
     when "B6" then do
       if ea//4\=0 then do; pcode=6; return 0; end
@@ -836,31 +995,32 @@ EVENT:
     when "9F" then do; cc=channels~testChannel(ea//65536); return 1; end
     otherwise nop
   end
+  /* the last byte of the code: B200 and so on, as a number */
+  if d[8]=10 then do; pkey=(ea//256)%16; self~setctx(1); return 1; end
   select case d[8]
-    when x2d("00"),x2d("01") then do; if ea=0 then cc=0; else cc=3; return 1; end       /* channel set 0 is ours */
-    when x2d("02") then return self~s(ea,cpuid)
-    when x2d("03") then do; x=channels~channelId((ea%256)//256); if x=="" then do; cc=3; return 1; end; mem~replaceAt(x,self~absolute(168)+1,4); cc=0; return 1; end
-    when x2d("04") then do; w=self~f(ea,8); if w==.nil then return 0; todbase=0; todbase=w~c2d-self~tod; cc=0; self~setctx; return 1; end
-    when x2d("05") then do; v=d2c(self~tod,8); if \self~s(ea,v) then return 0; cc=0; return 1; end
-    when x2d("06") then do; w=self~f(ea,8); if w==.nil then return 0; ckc=w~c2d; self~setctx; return 1; end
-    when x2d("07") then return self~s(ea,d2c(ckc,8))
-    when x2d("08") then do; w=self~f(ea,8); if w==.nil then return 0; ctmr=w~c2d(8); ctmrIc=ic+skew; self~setctx; return 1; end
-    when x2d("09") then return self~s(ea,d2c(self~cpuTimer,8))
-    when x2d("0A") then do; pkey=(ea//256)%16; self~setctx; return 1; end
-    when x2d("0B") then do; r[3]=r[3]%256*256+pkey*16; return 1; end
-    when x2d("0D") then do; self~flush; return 1; end
-    when x2d("10") then do; w=self~f(ea,4); if w==.nil then return 0; prefix=w~c2d//16777216%4096*4096; self~flush; return 1; end
-    when x2d("11") then return self~s(ea,d2c(prefix,4))
-    when x2d("12") then return self~s(ea,"0000"x)
-    when x2d("13") then do; x=self~absolute(ea)%2048+1; k=keys[x]; cc=(k%2)//4; keys[x]=k%8*8+(k%2//2)*2; self~forget(x); return 1; end
-    when x2d("29"),x2d("2A"),x2d("2B") then do             /* the extended key instructions: a block of 4096 bytes has both its keys treated alike */
+    when 0,1 then do; if ea=0 then cc=0; else cc=3; return 1; end       /* channel set 0 is ours */
+    when 2 then return self~s(ea,cpuid)
+    when 3 then do; x=channels~channelId((ea%256)//256); if x=="" then do; cc=3; return 1; end; mem~replaceAt(x,self~absolute(168)+1,4); cc=0; return 1; end
+    when 4 then do; w=self~f(ea,8); if w==.nil then return 0; todbase=0; todbase=w~c2d-self~tod; cc=0; self~setctx; return 1; end
+    when 5 then do; v=d2c(self~tod,8); if \self~s(ea,v) then return 0; cc=0; return 1; end
+    when 6 then do; w=self~f(ea,8); if w==.nil then return 0; ckc=w~c2d; self~setctx; return 1; end
+    when 7 then return self~s(ea,d2c(ckc,8))
+    when 8 then do; w=self~f(ea,8); if w==.nil then return 0; ctmr=w~c2d(8); ctmrIc=ic+skew; self~setctx; return 1; end
+    when 9 then return self~s(ea,d2c(self~cpuTimer,8))
+    when 11 then do; r[3]=r[3]%256*256+pkey*16; return 1; end
+    when 13 then do; self~flush; return 1; end
+    when 16 then do; w=self~f(ea,4); if w==.nil then return 0; prefix=self~class~numbers[w]//16777216%4096*4096; self~flush; return 1; end
+    when 17 then return self~s(ea,d2c(prefix,4))
+    when 18 then return self~s(ea,"0000"x)
+    when 19 then do; x=self~absolute(ea)%2048+1; k=keys[x]; cc=(k%2)//4; keys[x]=k%8*8+(k%2//2)*2; self~forget(x); return 1; end
+    when 41,42,43 then do             /* the extended key instructions: a block of 4096 bytes has both its keys treated alike */
       q=d[11]~subchar(4)~c2d; i=q%16+1; x=self~absolute((r[q//16+1]//16777216)%4096*4096)%2048+1; k=c2d(bitor(d2c(keys[x],1),d2c(keys[x+1],1)))
-      if d[8]=x2d("29") then do; r[i]=r[i]%256*256+k; return 1; end
-      if d[8]=x2d("2A") then do; cc=(k%2)//4; k=k%8*8+(k%2//2)*2; end; else k=(r[i]//256)%2*2
+      if d[8]=41 then do; r[i]=r[i]%256*256+k; return 1; end
+      if d[8]=42 then do; cc=(k%2)//4; k=k%8*8+(k%2//2)*2; end; else k=(r[i]//256)%2*2
       keys[x]=k; keys[x+1]=k; self~forget(x); self~forget(x+1); return 1
     end
-    when x2d("22") then do; k=d[11]~subchar(4)~c2d%16+1; r[k]=(cc*16+pm)*16777216+r[k]//16777216; return 1; end
-    when x2d("21") then do
+    when 34 then do; k=d[11]~subchar(4)~c2d%16+1; r[k]=(cc*16+pm)*16777216+r[k]//16777216; return 1; end
+    when 33 then do
       x=self~absolute((r[(d[11]~subchar(4)~c2d)%16+1]//16777216)%8*8+((r[d[11]~subchar(4)~c2d//16+1]//65536)%4096)*2)
       w=mem~substr(x+1,2)~c2d; if \((w%8)//2) then mem~replaceAt(d2c(w+8,2),x+1,2); self~flush; return 1
     end
@@ -873,15 +1033,16 @@ EVENT:
   a=(c[2]//16777216)%64*64+(v%ss)*4
   if (v%ss)%(1048576%ss)>c[2]%16777216 then return -1
   if pcode=16 then return a
-  e=mem~substr(self~absolute(a)+1,4)~c2d; px=(v//ss)%ps
+  e=self~class~numbers[mem~substr(self~absolute(a)+1,4)]; px=(v//ss)%ps
   if px*16%(ss%ps)>e%268435456 then return -1
   return (e//16777216)%8*8+px*2
 ::method external; expose extpend; use arg code; if \extpend~hasItem(code) then extpend~append(code); self~setctx
+::method within private; use arg v,w; if v=w then return 1; return bitand(self~class~bytes[v+1],bitxor(self~class~bytes[w+1],"FF"x))=="00"x        /* mask v allows nothing that w does not */
 ::method newMask private
   expose smask ecm dat pcode
   use arg v
   if ecm then do; if bitand(d2c(v,1),"B8"x)\=="00"x then do; smask=v; pcode=6; return 0; end; dat=(v%4)//2; end
-  smask=v; self~setctx; return 1
+  quiet=self~within(v,smask); smask=v; self~setctx(quiet); return 1
 
 ::method logic private
   use arg op,a,b
