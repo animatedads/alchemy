@@ -1,0 +1,36 @@
+{
+ "kind": "article",
+ "id": "sd.start",
+ "sphere": "screen-designer",
+ "version": "0.1-dev7",
+ "title": "What it is and how to put it in",
+ "section": "start",
+ "summary": "Two view plugins for the ooDialog Designer (v0.75 or later). plugins/screens: AS/400 display files drawn on the designer's own forms, written as DDS and read back, and tried on the estate's 5250. plugins/rpg: RPG III, RPG IV and CL edited by fields, checked, run, stepped and tested on oorexx_asm_machine. Both are data-driven views: no dialog code.",
+ "authority": "built and tested (architecture Tom Dyer; code Claude (Opus 5.6), who wrote this; 2026-12-27)",
+ "invariants": [
+  "The designer's files are not changed, except plugins/index.txt and the list in tools/plugins.rex",
+  "A plugin loads the estate packages it needs through oodEstateUse"
+ ],
+ "procedure": [
+  "Copy plugins/screens and plugins/rpg into the designer's plugins folder",
+  "Add both index-entry.txt files to the end of plugins/index.txt",
+  "Add \"screens\" and \"rpg\" to the list in the designer's tools/plugins.rex",
+  "rexx tests/run_all.rex with ESTATE_PACKAGES and the REXX_PATH of integration.json"
+ ],
+ "provenance": [
+  {
+   "artifact": "packages/oorexx_screen_designer_v0.1-dev7/README.md",
+   "sha256": "68e1aec9ed15c67604d35ba97d29a039aa41514e0b6823cbdac8bfe43c020043",
+   "claim": "use, tests, limits"
+  },
+  {
+   "artifact": "packages/oorexx_screen_designer_v0.1-dev7/integration.json",
+   "sha256": "78ee64a39977e4e4b57250efd9bed7c8faa58d7849ecbb141103f438b3144bee",
+   "claim": "the paths"
+  }
+ ],
+ "qualification_boundaries": {
+  "status": "t01 72 checks, t03 42 checks, t05 27 checks, t06 44 checks (lists, with a stand-in for the program), t07 40 checks and 300 random pictures against a second reader (5292 graphics), t08 54 checks (GDDM), t02 1000 random screens, t04 2164 lines IBM's compiler accepted",
+  "field": "ooRexx 5.3.0 from the GitHub mirror; not opened in the running studio or page; no CRTDSPF and no CRTBNDRPG has been run on this package's output"
+ }
+}
