@@ -1,0 +1,36 @@
+{
+ "kind": "article",
+ "id": "as4.start",
+ "sphere": "as400-platform",
+ "version": "0.1-dev9",
+ "title": "What it is and how to run it",
+ "section": "start",
+ "summary": "The AS/400 platform as ooRexx objects, clean room: typed objects in libraries, jobs, CL commands, the estate's Db2 personality as its database, its 5250, and programs in CL, RPG and Machine Interface on oorexx_asm_machine. It does not run IBM's operating system or compiled programs.",
+ "authority": "built and tested offline (architecture Tom Dyer; code Claude (Opus 5.6), who wrote this; 2026-12-27)",
+ "invariants": [
+  "Every refusal is a message with an identifier; ALC numbers are our own",
+  "The components under it are used as they are"
+ ],
+ "procedure": [
+  "rexx as400.rex /tmp/sys attach examples/SHOP",
+  "rexx as400.rex /tmp/sys run \"CHGCURLIB SHOP\" \"CALL STOCKRUN\" \"DSPSPLF 1\"",
+  "rexx as400.rex /tmp/sys screen",
+  "sh run_tests.sh"
+ ],
+ "provenance": [
+  {
+   "artifact": "packages/oorexx_as400_platform_v0.1-dev9/README.md",
+   "sha256": "52f11a389b2386370932bd62004ea46c9457806485d72e4fb3b1e0fc380fbed7",
+   "claim": "use, model, limits"
+  },
+  {
+   "artifact": "packages/oorexx_as400_platform_v0.1-dev9/as400.rex",
+   "sha256": "f8989f381bf03e6da58f0b81316f104a1e9ac72ac53fa710f3d3fc427dd2c0a0",
+   "claim": "the command"
+  }
+ ],
+ "qualification_boundaries": {
+  "status": "197 platform, 67 DDS, 83 save file, 103 session, 87 network, 24 graphics, 117 FTP, 71 MQ, 92 lock, 52 commander, 122 journal, 294 type and command and 73 LR off checks pass; the estate's pitfall lint is clean",
+  "field": "ooRexx 5.3.0 built from the GitHub mirror head f6990ea; earlier versions also in Autobuild (r13762); not run on r13196, not compared with a real IBM i"
+ }
+}

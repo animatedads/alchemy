@@ -1,0 +1,38 @@
+{
+ "kind": "article",
+ "id": "as4.security",
+ "sphere": "as400-platform",
+ "version": "0.1-dev9",
+ "title": "Who may do what",
+ "section": "architecture",
+ "summary": "Rights are sets. *ALLOBJ, owner, own entry, authorization list; the same for the group; *PUBLIC; the first found counts. Adopted authority is added last, without the owner's group and *PUBLIC.",
+ "authority": "built and tested offline (architecture Tom Dyer; code Claude (Opus 5.6), who wrote this; 2026-12-27)",
+ "invariants": [
+  "An own *EXCLUDE comes before the group",
+  "Nobody gives a right he has not",
+  "Only the owner, or *ALLOBJ with *SECADM, lets a program adopt",
+  "LMTCPB counts at the command line only",
+  "No passwords: the host says who somebody is"
+ ],
+ "procedure": [
+  "GRTOBJAUT OBJ(X) OBJTYPE(*FILE) USER(ANN) AUT(*USE)",
+  "GRTOBJAUT OBJ(X) OBJTYPE(*FILE) AUTL(STAFF)",
+  "CHGPGM PGM(X) USRPRF(*OWNER)"
+ ],
+ "provenance": [
+  {
+   "artifact": "packages/oorexx_as400_platform_v0.1-dev9/src/As400Objects.cls",
+   "sha256": "399e72af7180e6f6398e500e271eb7090cf598b6e894a435fae676647dbc4315",
+   "claim": "rightsTo and ownRights"
+  },
+  {
+   "artifact": "packages/oorexx_as400_platform_v0.1-dev9/src/As400Job.cls",
+   "sha256": "55f1e7768bd970281609be20fc74e983c7512cbddd4db91323b034fff0f6aa52",
+   "claim": "adoption"
+  }
+ ],
+ "qualification_boundaries": {
+  "status": "197 platform, 67 DDS, 83 save file, 103 session, 87 network, 24 graphics, 117 FTP, 71 MQ, 92 lock, 52 commander, 122 journal, 294 type and command and 73 LR off checks pass; the estate's pitfall lint is clean",
+  "field": "ooRexx 5.3.0 built from the GitHub mirror head f6990ea; earlier versions also in Autobuild (r13762); not run on r13196, not compared with a real IBM i"
+ }
+}
