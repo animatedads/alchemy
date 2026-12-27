@@ -1,0 +1,9 @@
+{
+  "schema": "alchemy.autobuild.integration/0.3",
+  "package": { "name": "mvs_db2_tk5", "version": "0.1", "kind": "oorexx" },
+  "tests": [
+    { "name": "static", "argv": ["sh", "-c", "test -s mvs/DB370.asm && test -s mvs/DB2CMD370.asm && test -s host/Db2Gateway.cls && grep -q 'DBTEST ALL PASS' evidence-dbtest.txt && echo PASS db2 static checks"], "timeout_seconds": 120 }
+  ],
+  "publish": { "tree": { "source": ".", "path": "packages/mvs_db2_tk5_v0.1" } },
+  "environment": { "set": { "ALCHEMY_REPO_ROOT": "${REPO_ROOT}" }, "prepend_path": [] }
+}

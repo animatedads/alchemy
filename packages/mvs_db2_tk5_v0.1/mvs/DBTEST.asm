@@ -1,0 +1,182 @@
+DBTEST   TITLE 'DB370 TEST - MVS 3.8 GETS ITS DB2'
+DBTEST   CSECT
+         STM   14,12,12(13)
+         LR    12,15
+         USING DBTEST,12,11
+         LA    11,1(,12)
+         LA    11,4095(,11)
+         ST    13,SAVE+4
+         LA    2,SAVE
+         ST    2,8(13)
+         LR    13,2
+         CALL  DBCONN,(LOC,SQLCA)
+         BAL   14,CHECK
+         WTO   'DBTEST PASS CONNECT TO ALCH'
+         LA    2,SQLDROP
+         LA    3,SQLDROPL
+         BAL   14,EXECSQL
+* drop may be -204 first time; that is named, not fatal
+         LA    2,SQLCREAT
+         LA    3,SQLCREAL
+         BAL   14,EXECSQL
+         BAL   14,CHECK
+         WTO   'DBTEST PASS CREATE TABLE'
+         LA    2,SQLINS1
+         LA    3,SQLINS1L
+         BAL   14,EXECSQL
+         BAL   14,CHECK
+         LA    2,SQLINS2
+         LA    3,SQLINS2L
+         BAL   14,EXECSQL
+         BAL   14,CHECK
+         LA    2,SQLINS3
+         LA    3,SQLINS3L
+         BAL   14,EXECSQL
+         BAL   14,CHECK
+         WTO   'DBTEST PASS INSERT X3'
+         LA    2,SQLSELW
+         LA    3,SQLSELWL
+         BAL   14,EXECSQL
+         BAL   14,CHECK
+         CLC   ROWBUF(24),EXPSELW
+         BNE   FAIL
+         WTO   'DBTEST PASS SELECT WHERE EXACT'
+* cursor over all rows
+         MVC   FUNC,=F'2'
+         LA    2,SQLSEL
+         ST    2,SQLPTR
+         LA    2,SQLSELL
+         ST    2,SQLLENP
+         CALL  DSNHLI,(FUNC,SQLCA,SQLPTR,SQLLENP,HANDLE,ROWBUF,ROWLEN)
+         BAL   14,CHECK
+         MVC   FUNC,=F'3'
+         CALL  DSNHLI,(FUNC,SQLCA,SQLPTR,SQLLENP,HANDLE,ROWBUF,ROWLEN)
+         BAL   14,CHECK
+         WTO   'DBTEST PASS CURSOR OPEN'
+         MVC   FUNC,=F'4'
+         CALL  DSNHLI,(FUNC,SQLCA,SQLPTR,SQLLENP,HANDLE,ROWBUF,ROWLEN)
+         BAL   14,CHECK
+         CLC   ROWBUF(12),EXPROW1
+         BNE   FAIL
+         CALL  DSNHLI,(FUNC,SQLCA,SQLPTR,SQLLENP,HANDLE,ROWBUF,ROWLEN)
+         BAL   14,CHECK
+         CLC   ROWBUF(11),EXPROW2
+         BNE   FAIL
+         CALL  DSNHLI,(FUNC,SQLCA,SQLPTR,SQLLENP,HANDLE,ROWBUF,ROWLEN)
+         BAL   14,CHECK
+         CLC   ROWBUF(11),EXPROW3
+         BNE   FAIL
+         WTO   'DBTEST PASS FETCH X3 EXACT'
+         CALL  DSNHLI,(FUNC,SQLCA,SQLPTR,SQLLENP,HANDLE,ROWBUF,ROWLEN)
+         CLC   SQLCODE,=F'100'
+         BNE   FAIL
+         WTO   'DBTEST PASS FETCH +100 NO DATA'
+         MVC   FUNC,=F'5'
+         CALL  DSNHLI,(FUNC,SQLCA,SQLPTR,SQLLENP,HANDLE,ROWBUF,ROWLEN)
+         BAL   14,CHECK
+         LA    2,SQLUPD
+         LA    3,SQLUPDL
+         BAL   14,EXECSQL
+         BAL   14,CHECK
+         CLC   SQLERRD3,=F'1'
+         BNE   FAIL
+         WTO   'DBTEST PASS UPDATE AFFECTED 1'
+         LA    2,SQLDEL
+         LA    3,SQLDELL
+         BAL   14,EXECSQL
+         BAL   14,CHECK
+         WTO   'DBTEST PASS DELETE'
+         LA    2,SQLBAD
+         LA    3,SQLBADL
+         BAL   14,EXECSQL
+         CLC   SQLCODE,=F'-204'
+         BNE   FAIL
+         CLC   SQLSTATE,=C'42704'
+         BNE   FAIL
+         WTO   'DBTEST PASS UNKNOWN TABLE -204 42704'
+         MVC   FUNC,=F'6'
+         CALL  DSNHLI,(FUNC,SQLCA,SQLPTR,SQLLENP,HANDLE,ROWBUF,ROWLEN)
+         BAL   14,CHECK
+         WTO   'DBTEST PASS COMMIT'
+         CALL  DBDISC,(SQLCA)
+         BAL   14,CHECK
+         WTO   'DBTEST ALL PASS'
+         SR    15,15
+         B     EXIT
+FAIL     WTO   'DBTEST FAIL'
+         LA    15,8
+EXIT     ST    15,FINALRC
+         L     15,FINALRC
+         L     13,4(13)
+         L     14,12(13)
+         LM    0,12,20(13)
+         BR    14
+CHECK    L     2,SQLCODE
+         LTR   2,2
+         BNZ   FAIL
+         BR    14
+* EXECSQL: R2=sql addr R3=len addr (fullword DC)
+EXECSQL  ST    14,ERET
+         ST    2,SQLPTR
+         ST    3,SQLLENP
+         MVC   FUNC,=F'1'
+         MVC   ROWBUF,BLANKS2
+         CALL  DSNHLI,(FUNC,SQLCA,SQLPTR,SQLLENP,HANDLE,ROWBUF,ROWLEN)
+         L     14,ERET
+         BR    14
+SAVE     DS    18F
+ERET     DS    F
+FINALRC  DC    F'8'
+LOC      DC    CL48'ALCH'
+FUNC     DC    F'0'
+HANDLE   DC    F'0'
+SQLPTR   DC    F'0'
+SQLLENP  DC    F'0'
+ROWLEN   DC    F'0'
+SQLCA    DS    0F
+SQLCAID  DS    CL8
+SQLCABC  DS    F
+SQLCODE  DS    F
+SQLERRML DS    H
+SQLERRM  DS    CL70
+SQLERRP  DS    CL8
+SQLERRD1 DS    F
+SQLERRD2 DS    F
+SQLERRD3 DS    F
+SQLERRD4 DS    F
+SQLERRD5 DS    F
+SQLERRD6 DS    F
+SQLWARN  DS    CL11
+SQLSTATE DS    CL5
+         DS    CL8
+BLANKS2  DC    16CL16' '
+ROWBUF   DS    CL256
+EXPSELW  DC    C'1|APPLES|10;3|PLUMS|7   '
+EXPROW1  DC    C'1|APPLES|10 '
+EXPROW2  DC    C'2|PEARS|5  '
+EXPROW3  DC    C'3|PLUMS|7  '
+SQLDROP  DC    C'DROP TABLE SHOP'
+SQLDROPL DC    F'15'
+SQLCREAT DC    C'CREATE TABLE SHOP (ID INTEGER NOT NULL,'
+         DC    C' NAME VARCHAR(20), QTY INTEGER,'
+         DC    C' PRIMARY KEY (ID))'
+SQLCREAL DC    F'88'
+SQLINS1  DC    C'INSERT INTO SHOP VALUES (1,''APPLES'',10)'
+SQLINS1L DC    F'39'
+SQLINS2  DC    C'INSERT INTO SHOP VALUES (2,''PEARS'',5)'
+SQLINS2L DC    F'37'
+SQLINS3  DC    C'INSERT INTO SHOP VALUES (3,''PLUMS'',7)'
+SQLINS3L DC    F'37'
+SQLSELW  DC    C'SELECT ID, NAME, QTY FROM SHOP'
+         DC    C' WHERE QTY > 6 ORDER BY ID'
+SQLSELWL DC    F'56'
+SQLSEL   DC    C'SELECT ID, NAME, QTY FROM SHOP ORDER BY ID'
+SQLSELL  DC    F'42'
+SQLUPD   DC    C'UPDATE SHOP SET QTY = 7 WHERE ID = 2'
+SQLUPDL  DC    F'36'
+SQLDEL   DC    C'DELETE FROM SHOP WHERE ID = 1'
+SQLDELL  DC    F'29'
+SQLBAD   DC    C'SELECT * FROM NOPE'
+SQLBADL  DC    F'18'
+         LTORG
+         END   DBTEST
