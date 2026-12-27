@@ -6,7 +6,7 @@
 numeric digits 20
 parse arg conf dir start terminal script keep .; parse var terminal type ":" port
 c=.S370Configuration~read(conf)~in(dir); m=c~build; op=.nil; if m~channels~device("0009")\==.nil then op=m~connection("0009"); if op\==.nil then op~listener=.typed~new
-if start~length>4 then .S370State~load(m,start)
+if start~length>4 then .S370State~load(m,start,"changed")
 t=.TN3270LiveSession~new(.TcpTerminalTransport~new("127.0.0.1",port),.TN3270Wire~new(,.TN3270TelnetProfile~new(type))); r=t~open; if \r~ok then do; say r~code r~detail; exit 1; end
 do 20; m~poll; t~pumpOnce(0.02); end; call show t      /* it is switched on */
 if start~length<=4 then m~load(start~right(4,0)); say "started at" m~cpu~ic; bad=0; most=60000000

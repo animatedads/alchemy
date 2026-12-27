@@ -4,7 +4,7 @@
    A record is  NAME LENGTH line-end BYTES line-end. */
 ::options digits 20
 ::class S370State public
-::constant module_version "0.4-dev5"
+::constant module_version "0.4-dev6"
 ::constant module_lastChanged "2026-12-27"
 ::method save class
   use arg machine,path
@@ -37,7 +37,7 @@
     end
   end
   do n over machine~channels~numbers; if seen[n]==.nil & changed=="" then raise syntax 40.900 array("this machine has a device the state has not" n); machine~channels~device(n)~settled; end
-  do n over gone~allIndexes; machine~channels~work~remove(n); end
+  do n over gone~allIndexes~sort; machine~channels~work~remove(n); say "pulled out since the machine was saved:" n; end; do n over machine~channels~numbers; if seen[n]==.nil then say "plugged in since the machine was saved:" n; end
   cpu~restore(image); return machine
 /* a directory of strings, numbers, arrays and queues of strings, and directories of such */
 ::method pack class

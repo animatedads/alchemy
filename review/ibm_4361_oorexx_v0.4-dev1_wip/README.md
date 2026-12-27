@@ -1,4 +1,4 @@
-# IBM 4361 ooRexx machine, v0.4-dev5
+# IBM 4361 ooRexx machine, v0.4-dev6
 
 Architecture: Tom Dyer. Code, tools and this file: Claude (Opus 5.6), 27 December 2026.
 The rules for disks and channel ends draw on Safety24 to Safety30, code: ChatGPT. The 3270 panel model, its data stream and the
