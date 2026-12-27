@@ -1,0 +1,24 @@
+oorexx_cornerman_task v0.1-dev2: a driver for a test, a platform for a step, and RPG as a testable job. Architecture: Tom Dyer.
+Expectations: Claude (Opus 5.6), Cornerman chat, 27 December 2026, before the code. Engine ChatGPT, bench dev7 Claude (Opus 5.6), RPG and CL
+Claude (Fable 5.2 and Opus 5.6): all used unchanged.
+
+THE DRIVER
+TD01 A test may have driver: source text, 1 to 3500 characters, that calls the program and shows what it did. It is sealed with the plan: one changed character gives another hash. /approvals shows it whole, before what it must print.
+TD02 For ibm-cl, ibm-rpg, ibm-rpgle and asm-ibm-mi the driver stands in front of the program, because the first program of a source runs. For c, cpp and objc it stands behind the program. For any other engine a plan with a driver is refused at task.propose, with the place.
+TD03 A line number in an answer is the line in the text that was handed in, or it says that it is a line of the driver. Where the bench gives a line of the translated program, no number is given.
+TD04 The agent cannot change a driver after the seal, and no tool takes one but task.propose. task.claim and task.show give it.
+
+THE PLATFORM
+TD05 A step in c or cpp may have platform: linux, ibmi, aix64 or aix32. It is sealed and shown, and the bench runs every test of the step as that platform. Another word, or another engine, is refused at task.propose.
+
+RPG AND CL
+TD06 For the IBM engines a program has failed when it ends with an error that the real machine gives too: a message that nobody took, a machine exception that the bench names (MCH), or a field used before it had a value. The answer has the message.
+TD07 What the bench's translator does not have, or does not take, is no verdict: nothing is written and the attempt goes on.
+
+WHAT WAS THERE
+TD08 A plan without driver and platform has the same hash as under v0.1-dev1, and a task sealed under dev1 goes on under dev2.
+TD09 TK01 to TK22 pass with core dev43 and bench dev7.
+
+THE PROOF
+TD10 With the real parts: a plan for an RPG IV program with CL drivers is proposed over MCP and sealed at /approvals. A program that has > where the rule says >= fails at the test on the limit. One that overflows its field fails with RPG0103. The sound one passes.
+TD11 The same for one C function with a driver that has main, once as linux and once as aix32, where sizeof(long) differs.
