@@ -1,0 +1,524 @@
+PASS fib.c RETURN 610
+PASS swap.c RETURN 21
+PASS signed_div.c RETURN -21
+PASS short_circuit.c RETURN 1
+PASS loop.c RETURN 55
+PASS shadow.c RETURN 2
+PASS assignment.c RETURN 44
+PASS divzero.c REFUSE UB_DIV_ZERO
+PASS null.c REFUSE UB_NULL
+PASS uninitialized.c REFUSE UB_UNINITIALIZED
+PASS dangling.c REFUSE UB_DANGLING
+PASS overflow.c REFUSE UB_OVERFLOW
+PASS remainder_overflow.c REFUSE UB_OVERFLOW
+PASS limit.c REFUSE LIMIT_STEPS
+PASS undefined_function.c REFUSE LINK
+PASS array_sum.c RETURN 14
+PASS array_alias.c RETURN 96
+PASS pointer_diff.c RETURN 31
+PASS array_oob.c REFUSE UB_BOUNDS
+PASS array_negative.c REFUSE UB_BOUNDS
+PASS array_dangling.c REFUSE UB_DANGLING
+PASS array_uninit.c REFUSE UB_UNINITIALIZED
+PASS pointer_excess.c REFUSE UB_BOUNDS
+PASS struct_member.c RETURN 36
+PASS struct_copy.c RETURN 38
+PASS nested_struct.c RETURN 10
+PASS struct_uninit.c REFUSE UB_UNINITIALIZED
+PASS struct_dangling.c REFUSE UB_DANGLING
+PASS loop_control.c RETURN 6
+PASS ternary.c RETURN 21
+PASS prototype.c RETURN 6
+PASS inc.c RETURN 57
+PASS pointer_null_equal.c RETURN 1
+PASS struct_pointer.c RETURN 59
+PASS linked_nodes.c RETURN 8
+PASS struct_array.c RETURN 7
+PASS struct_by_value.c RETURN 35
+PASS pointer_to_pointer.c RETURN 9
+PASS address_onepast.c RETURN 2
+PASS array_ptrs.c RETURN 6
+PASS macros.c RETURN 22
+PASS global_zero.c RETURN 1
+PASS global_mutation.c RETURN 77
+PASS global_pointer.c RETURN 7
+PASS static_count.c RETURN 34
+PASS static_pointer.c RETURN 9
+PASS static_array.c RETURN 2
+PASS typedef_enum.c RETURN 8
+PASS switch_fall.c RETURN 7
+PASS switch_default.c RETURN 7
+PASS switch_continue.c RETURN 5
+PASS uint_wrap.c RETURN 1
+PASS uint_mixed.c RETURN 1
+PASS wide_long.c RETURN 1
+PASS ulong_wrap.c RETURN 1
+PASS narrow_promote.c RETURN 10
+PASS signed_char.c RETURN 1
+PASS uint_to_int.c RETURN -1
+PASS long_uint.c RETURN 1
+PASS longlong_rank.c RETURN 1
+PASS bitwise.c RETURN 242
+PASS shift.c RETURN 2
+PASS signed_rshift.c RETURN -3
+PASS shift_bad.c REFUSE UB_SHIFT
+PASS shift_negative.c REFUSE UB_SHIFT
+PASS long_overflow.c REFUSE UB_OVERFLOW
+PASS long_div_overflow.c REFUSE UB_OVERFLOW
+PASS char_literals.c RETURN 27
+PASS octal_hex.c RETURN 24
+PASS sizeof_lp64.c RETURN 57
+PASS typed_ptr.c RETURN 7
+PASS line_refusal.c REFUSE UB_DIV_ZERO
+PASS heap_basic.c RETURN 8
+PASS calloc_zero.c RETURN 0
+PASS heap_realloc.c RETURN 7
+PASS heap_oob.c REFUSE UB_BOUNDS
+PASS heap_uaf.c REFUSE UB_DANGLING
+PASS heap_double_free.c REFUSE UB_DOUBLE_FREE
+PASS heap_invalid_free.c REFUSE UB_INVALID_FREE
+PASS heap_interior_free.c REFUSE UB_INVALID_FREE
+PASS heap_uninit.c REFUSE UB_UNINITIALIZED
+PASS copy_ok.c RETURN 98
+PASS copy_overlap.c REFUSE UB_OVERLAP
+PASS move_overlap.c RETURN 99
+PASS strcpy_overflow.c REFUSE UB_BOUNDS
+PASS strcat_ok.c RETURN 100
+PASS memset_ok.c RETURN 65
+PASS memset_overflow.c REFUSE UB_BOUNDS
+PASS unsequenced_post.c REFUSE UB_UNSEQUENCED
+PASS unsequenced_read.c REFUSE UB_UNSEQUENCED
+PASS unsequenced_args.c REFUSE UB_UNSEQUENCED
+PASS sequenced_logical.c RETURN 31
+PASS sequenced_calls.c RETURN 3
+PASS scalar_onepast.c RETURN 1
+PASS scalar_onepast_deref.c REFUSE UB_BOUNDS
+PASS heap_int.c RETURN 16
+PASS heap_uint_alias.c RETURN 1
+PASS heap_char_alias.c RETURN 1
+PASS heap_char_write.c RETURN 1
+PASS heap_alignment.c REFUSE UB_ALIGNMENT
+PASS heap_typed_oob.c REFUSE UB_BOUNDS
+PASS heap_uninit_int.c REFUSE UB_UNINITIALIZED
+PASS heap_effective.c REFUSE UB_EFFECTIVE_TYPE
+PASS heap_effective_rewrite.c RETURN 12
+PASS heap_ptr_difference.c RETURN 3
+PASS heap_ptr_array.c RETURN 10
+PASS heap_struct.c RETURN 12
+PASS heap_linked.c RETURN 8
+PASS heap_struct_array.c RETURN 9
+PASS heap_struct_copy.c RETURN 7
+PASS heap_typed_copy.c RETURN 1
+PASS heap_ptr_copy.c RETURN 7
+PASS heap_ptr_corruption.c REFUSE UB_POINTER_REPR
+PASS heap_realloc_typed.c RETURN 1
+PASS heap_realloc_pointer.c RETURN 9
+PASS heap_realloc_old_dangling.c REFUSE UB_DANGLING
+PASS heap_calloc_int.c RETURN 0
+PASS heap_void_roundtrip.c RETURN 3
+PASS multi_decl.c RETURN 53
+PASS multi_global.c RETURN 5
+PASS multi_for.c RETURN 8
+PASS comma_sequence.c RETURN 3
+PASS comma_return.c RETURN 9
+PASS matrix.c RETURN 32
+PASS matrix_zero.c RETURN 2
+PASS matrix_row_bound.c REFUSE UB_BOUNDS
+PASS matrix_uninitialized.c REFUSE UB_UNINITIALIZED
+PASS matrix_dangling.c REFUSE UB_DANGLING
+PASS struct_arrays.c RETURN 34
+PASS struct_array_copy.c RETURN 39
+PASS struct_array_bound.c REFUSE UB_BOUNDS
+PASS global_matrix.c RETURN 0
+PASS heap_pointer_rel.c RETURN 1
+PASS heap_ptr_byte_unchanged.c RETURN 7
+PASS macro_function.c RETURN 16
+PASS macro_nested.c RETURN 10
+PASS macro_zero_arg.c RETURN 7
+PASS macro_unsequenced.c REFUSE UB_UNSEQUENCED
+PASS macro_ifdef.c RETURN 7
+PASS macro_ifndef.c RETURN 6
+PASS macro_if.c RETURN 3
+PASS macro_defined.c RETURN 9
+PASS macro_nested_if.c RETURN 5
+PASS stack_bytes_read.c RETURN 1
+PASS stack_bytes_write.c RETURN 512
+PASS stack_bytes_partial.c REFUSE UB_UNINITIALIZED
+PASS stack_bytes_oob.c REFUSE UB_BOUNDS
+PASS stack_memcpy_int.c RETURN 1234
+PASS stack_memcpy_pointer.c RETURN 73
+PASS stack_memcpy_array.c RETURN 12
+PASS stack_memset_int.c RETURN 0
+PASS stack_heap_copy.c RETURN 123
+PASS stack_bytes_roundtrip.c RETURN 32
+PASS stack_bad_alias.c REFUSE UB_EFFECTIVE_TYPE
+PASS stack_byte_identity.c RETURN 1
+PASS fn_direct.c RETURN 10
+PASS fn_deref.c RETURN 5
+PASS fn_callback.c RETURN 10
+PASS fn_typedef.c RETURN 3
+PASS fn_table.c RETURN 12
+PASS fn_member.c RETURN 12
+PASS fn_return.c RETURN 18
+PASS fn_global.c RETURN 7
+PASS fn_equal.c RETURN 1
+PASS fn_null.c REFUSE UB_NULL_CALL
+PASS fn_uninit.c REFUSE UB_UNINITIALIZED
+PASS fn_signature.c REFUSE UB_CALL_TYPE
+PASS fn_explicit_cast.c RETURN 8
+PASS fn_incompatible.c REFUSE TYPE
+PASS fn_copy.c RETURN 8
+PASS fn_heap.c RETURN 8
+PASS fn_corruption.c REFUSE UB_POINTER_REPR
+PASS fn_shadow.c REFUSE TYPE
+PASS fn_arithmetic.c REFUSE TYPE
+PASS fn_sizeof.c RETURN 8
+PASS heap_member_array.c RETURN 14
+PASS heap_member_overflow.c REFUSE UB_BOUNDS
+PASS heap_member_underflow.c REFUSE UB_BOUNDS
+PASS heap_member_scalar_oob.c REFUSE UB_BOUNDS
+PASS heap_member_onepast.c RETURN 1
+PASS heap_member_diff.c REFUSE UB_POINTER
+PASS heap_member_char_oob.c REFUSE UB_BOUNDS
+PASS heap_member_void_bounds.c REFUSE UB_BOUNDS
+PASS heap_member_memcpy.c RETURN 6
+PASS heap_member_copy_oob.c REFUSE UB_BOUNDS
+PASS heap_member_matrix.c RETURN 13
+PASS heap_member_matrix_oob.c REFUSE UB_BOUNDS
+PASS heap_member_copy_struct.c RETURN 15
+PASS heap_member_dangling.c REFUSE UB_DANGLING
+PASS heap_member_free.c REFUSE UB_INVALID_FREE
+PASS heap_member_pointer_copy.c REFUSE UB_BOUNDS
+PASS aggregate_copy.c RETURN 11
+PASS aggregate_padding_copy.c RETURN 23
+PASS aggregate_memset.c RETURN 0
+PASS aggregate_member_bytes.c RETURN 11
+PASS aggregate_nested.c RETURN 8
+PASS aggregate_array.c RETURN 5
+PASS aggregate_stack_heap.c RETURN 10
+PASS aggregate_ptr.c RETURN 42
+PASS aggregate_partial.c REFUSE UB_UNINITIALIZED
+PASS aggregate_overlap.c REFUSE UB_OVERLAP
+PASS aggregate_memmove.c RETURN 3
+PASS aggregate_ptr_byte_corrupt.c REFUSE UB_POINTER_REPR
+PASS aggregate_bytes_oob.c REFUSE UB_BOUNDS
+PASS aggregate_padding_uninit.c REFUSE SEC_INDETERMINATE_PADDING
+PASS heap_padding_copy.c RETURN 11
+PASS copy_uninit_propagates.c REFUSE UB_UNINITIALIZED
+PASS copy_uninit_no_read.c RETURN 7
+PASS conditional_signed_unsigned.c RETURN 1
+PASS conditional_unselected_unsigned.c RETURN 1
+PASS conditional_ulong.c RETURN 1
+PASS conditional_overflow.c REFUSE UB_OVERFLOW
+PASS conditional_short_promotion.c RETURN 4
+PASS conditional_not_evaluated.c RETURN 7
+PASS conditional_unselected_fault.c RETURN 42
+PASS conditional_side_effect.c RETURN 241
+PASS conditional_function.c RETURN 1
+PASS conditional_nested.c RETURN 1
+PASS conditional_pointer_null.c RETURN 8
+PASS conditional_pointer_null_selected.c RETURN 1
+PASS conditional_void_pointer.c RETURN 9
+PASS conditional_callback.c RETURN 9
+PASS conditional_struct.c RETURN 4
+PASS sizeof_side_effect.c RETURN 41
+PASS sizeof_deref_null.c RETURN 4
+PASS sizeof_matrix_row.c RETURN 12
+PASS sizeof_array_type.c RETURN 24
+PASS sizeof_string.c RETURN 4
+PASS sizeof_function_result.c RETURN 8
+PASS fn_raw_array.c RETURN 16
+PASS fn_raw_array_member.c RETURN 5
+PASS fn_raw_array_param.c RETURN 5
+PASS fn_raw_array_sizeof.c RETURN 16
+PASS const_local.c RETURN 6
+PASS const_group.c RETURN 11
+PASS const_static.c RETURN 10
+PASS const_global.c RETURN 7
+PASS const_write.c REFUSE TYPE_CONST
+PASS const_increment.c REFUSE TYPE_CONST
+PASS const_address_unsupported.c REFUSE TYPE
+240 cases, 0 failures
+PASS RETURN 69 output hex 
+PASS RETURN 0 output hex 48656C6C6F20430A2D3320343239343936373239352032313437343833363438206666206F6B20252041
+PASS RETURN 3 output hex 616263
+PASS RETURN 3 output hex 
+PASS REFUSE UB_READONLY line 1
+PASS REFUSE UB_FORMAT line 2
+PASS REFUSE UB_BOUNDS line 2
+7 I/O witnesses, 0 failures
+PASS baseline completion
+PASS baseline 30
+PASS three recorded calls
+PASS pause before second fetch
+PASS only first call committed
+PAUSE 33 scope1:n=10; scope1:total=10; scope2:i=1; 
+PASS snapshot first total
+PASS step once
+PASS second call committed
+PASS rewind again
+PASS identical state on rewind
+PASS second call undone by replay
+PASS injected status handled in C
+PASS program handled failure path
+PASS no third call after error
+PASS second call outcome logged
+injected return -5; C returns -1
+PASS hard failure at API boundary
+PASS hard failure reason
+PASS hard failure ordinal
+PASS step fault
+PASS step fault reason
+PASS fault before second call
+PASS repeat after clearing fault
+PASS replay baseline restored
+DEBUG 23 assertions, 0 failures
+PASS baseline finishes
+PASS baseline result
+PASS two malloc attempts
+PASS before second malloc
+PASS only first allocation attempted
+PASS injected NULL handled
+PASS second allocation error path
+PASS failure logged
+PASS error path released first allocation
+PASS rewind before failed malloc
+PASS failure removed on rewind
+PASS replay repeats fault
+PASS clearing fault restores baseline
+PASS realloc baseline
+PASS failed realloc preserves old contents
+PASS old allocation free after failure
+PASS realloc failure logged
+PASS calloc baseline zero
+PASS calloc fault
+PASS calloc failure logged
+PASS calloc size overflow returns NULL
+PASS overflow distinct from injection
+22 allocation fault assertions, 0 failures
+PASS normal execution
+PASS return from written cell
+PASS set function write recorded
+PASS exact writer line
+PASS main read joined to writer ID
+PASS exact reader line
+WRITE event 4 set#2 line 2 scope1:x 1 -> 7
+READ event 6 main#1 line 7 scope1:x writer 4
+PASS rewind before reader
+PASS read event absent after rewind
+PASS rerun
+PASS stable replay event ID
+PASS use after free refused
+PASS use after free category
+PASS fault journal exists
+PASS fault links to freeing event
+PASS free line
+PASS fault line
+FREE event 6 main#1/builtin:free line 5 heap1
+FAULT event 9 main#1 line 6 heap1[0] UB_DANGLING: expired array previous 6
+PASS leak is not language UB
+PASS leak separately reported
+PASS optional fail-on-leak policy
+PASS security policy diagnostic
+PASS byte-level write finishes
+PASS byte-level write changes scalar
+PASS byte-specific writer captured
+PASS byte writer exact source line
+PASS scalar read joins changed byte to writer
+PASS scalar reader exact source line
+PASS scalar read also identifies unchanged byte
+PASS unchanged byte links initial writer
+BYTE WRITE event 4 patch#2 line 2 scope1:x.byte[1]
+BYTE READ event 7 main#1 line 7 writer 4
+PASS callback executes
+PASS callback result
+PASS indirect call event recorded
+PASS call identifies symbolic target
+PASS call identifies target read
+PASS linked event is pointer read
+PASS pointer read links writer
+PASS call target traces to setter invocation and line
+CALL event 6 &function:a read 5 writer 3 set#2 line 3
+36 provenance assertions, 0 failures
+PASS tainted copied buffer rejected
+PASS taint diagnostic
+PASS dummy never invoked
+PASS sink finding journaled
+PASS origin stdin preserved
+execute:arg1 stdin SEC_TAINT:command
+PASS constant string accepted
+PASS dummy result
+PASS dummy invoked once
+PASS tainted printf format rejected
+PASS format taint diagnostic
+PASS percent n security policy
+PASS explicit policy category
+PASS unbounded gets refused
+PASS gets policy
+PASS unregistered command refused
+PASS command policy
+PASS unbounded scanf refused
+PASS scanf policy
+18 taint/security assertions, 0 failures
+PASS original return
+PASS one structured snapshot per step
+PASS pause before return
+PASS detached typed variables
+PASS edit immediately visible at pause
+PASS one intervention event
+PASS prior writer link
+PASS ordinary memory journal names debugger
+PASS edited future return
+PASS detached original and edited records
+PASS edited boundary captured in structured trace
+PASS read links to debugger write
+PASS rewind before edit removes intervention
+PASS re-execution repeats edited future
+PASS rewind to edit boundary
+PASS two edits same boundary
+PASS remove second edit
+PASS first edit still active
+PASS remove original edit
+PASS baseline restored
+PASS pointer baseline
+PASS const cell read-only in UI
+PASS const edit refused
+PASS out of range edit refused
+PASS fabricated pointer refused
+PASS invalid plans do not mutate session
+PASS edited pointer null raises source UB
+PASS pointer baseline recovered
+PASS aggregate baseline
+PASS aggregate member identity
+PASS aggregate itself not assignable
+PASS aggregate element edited
+PASS caller/callee baseline
+PASS two frame identities
+PASS callee unchanged
+PASS caller edit used later
+PASS stale later edit refused on different prior state
+PASS clear stale branch restores baseline
+PASS explorer baseline
+PASS both baseline allocation coordinates visited
+PASS both error handlers executed
+PASS no leaked allocations on either path
+PASS actual injected ordinals observed
+PASS explorer restores baseline policy
+PASS exploration cap explicit
+PASS unchecked malloc detected
+PASS unchecked fault coordinate reached
+PASS recording budget refusal explicit
+PASS ready session has empty variable view
+Bench assertions complete, 0 failures
+PASS baseline value
+PASS recovery API not in baseline
+PASS two first-order branches and one reachable second-order
+PASS complete bounded search
+PASS first error reaches recovery
+PASS recovery captured
+PASS exact fault hit
+PASS fault provenance points to audit
+PASS partial output injected
+PASS dummy output writer in audit
+PASS second order error returns handler status
+PASS both injected failures reached
+PASS original run restored
+PASS stored timeline is replayable
+PASS rewind before second injected failure
+PASS step forward commits second injected failure
+PASS finish same branch
+PASS wrong line never silently retargeted
+PASS prior capture retained after editing plan copy
+PASS scenario cap explicit
+PASS cap restores baseline
+PASS recording budget explicit
+PASS allocation and dummy combinations
+PASS allocation fault opens recovery
+PASS allocation plus recovery fault
+PASS mixed fault provenance
+PASS allocation injection explicit
+PASS mixed search restores baseline
+PASS same-line alternative call sites never silently retarget
+Fault exploration tests complete
+PASS source result
+PASS all boundaries recorded
+PASS capture schema
+PASS capture recursively plain
+PASS plain recording reconstructs in a new object
+PASS every boundary matches legacy trace byte for byte
+PASS 200 random jump comparisons against unmodified KL10 journal
+PASS heap bytes and expired allocation retain writer provenance
+PASS heap absent before malloc
+PASS output reversible by length
+PASS inspection does not run source
+PASS stateless fault coordinate exported
+PASS incomplete step list refused
+PASS wrong engine version refused
+PASS malformed delta refused
+PASS plain capture roundtrip through text
+PASS cold freeze exact deterministic roundtrip
+PASS cold reopen without source execution
+PASS truncated digest refused
+PASS altered evidence refused
+PASS SHA-256 known vector
+PASS budget refusal explicit
+Journal checks complete
+PASS baseline fresh worker
+PASS allocation failure and dummy output across fresh worker
+PASS recovery coordinate exposed
+PASS two independent guarded faults
+PASS captures do not alias input
+RECIPE_FINGERPRINT f252264356bed3c901fd003e0f5c98b1499464aabf8e1aa33ee45c41606483c
+
+PASS fresh cold replay byte-for-byte identical
+PASS stale fault coordinate explicitly not reached
+PASS isolated stdin
+PASS found live variable edit boundary
+PASS guarded edit survives worker replacement
+PASS pause before intervention
+PASS stale edit refused
+PASS different executable version refused
+PASS unknown field refused
+PASS step budget cannot be raised
+PASS sparse rows refused
+PASS invalid dummy write refused
+PASS journal limit observable
+PASS early parse refusal captured
+PASS v0.9 evidence is readable
+Recipe checks complete
+PASS JSON session open
+PASS JSON source execution
+PASS JSON dynamic branching and nested recovery
+PASS JSON timeline lineage
+PASS JSON paged alternative fault history
+PASS JSON fault audit provenance
+PASS JSON select and rewind branch
+PASS JSON commit fault by stepping
+PASS JSON replayed branch result
+PASS JSON baseline preserved
+PASS JSON last writer identifies dummy API
+PASS JSON manual intervention over transport
+PASS JSON undo intervention
+PASS JSON bad request is recoverable
+PASS JSON byte-exact source and integer text
+PASS MCP initialize and exact string request id
+PASS MCP 13 advertised tools, notification has no response
+PASS MCP session open
+PASS MCP source execution
+PASS MCP dynamic branching and nested recovery
+PASS MCP timeline lineage
+PASS MCP paged alternative fault history
+PASS MCP fault audit provenance
+PASS MCP select and rewind branch
+PASS MCP commit fault by stepping
+PASS MCP replayed branch result
+PASS MCP baseline preserved
+PASS MCP last writer identifies dummy API
+PASS MCP manual intervention over transport
+PASS MCP undo intervention
+PASS MCP bad request is recoverable
+PASS MCP byte-exact source and integer text
+API 32 assertions, 0 failures
+STEPS 14415 RECORD_SECONDS 5.293964 ONE_BACK_SECONDS 0.000226 HALF_BACK_SECONDS 0.119841 REPLAY_SECONDS 6.716296 DELTA_BYTES 440511 WEIGHT 18023
+PASS journal one-step state matches actual replay
+PASS separate ooRexx processes with only CInterpreter.cls yield identical cold evidence
