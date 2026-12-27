@@ -17,13 +17,14 @@
 ::method init
   expose devices work ready log counts next
   devices=.directory~new; work=.directory~new; ready=.directory~new; log=.nil; counts=.directory~new; next=999999999999999999; self~hurry=.nil
+::method pciTime; if self~hurry\==.nil then return 200; return 3000
 ::method attach; expose devices; use arg number,device; devices[number]=device; device~number=number; return device
 ::method device; expose devices; use arg number; return devices[number]
 ::method numbers; expose devices; return devices~allIndexes~sort
 ::method busy                                              /* something will still happen without a person */
   expose work ready
   if ready~items>0 then return .true
-  do p over work~allItems; if p["csw"]\==.nil then return .true; end; return .false
+  do p over work~allItems; if p["due"]<999999999999999999 then return .true; end; return .false
 ::method nextDue; expose next; return next
 ::method note private
   expose counts
@@ -68,19 +69,19 @@
     end
     flags=ccw~subchar(5)~c2d; count=ccw~right(2)~c2d
     if count=0 then do; self~finish(n,p,0,"20"x,0,at+8,now); return; end
-    if (flags%8)//2 then p["pci"]=1
-    parts=.array~new; self~addParts(parts,ccw~substr(2,3)~c2d,count,(flags%4)//2,(flags%16)//2,cpu); last=at; total=count
+    pci=(flags%8)//2
+    parts=.array~new; self~addParts(parts,ccw~substr(2,3)~c2d,count,(flags%4)//2,(flags%16)//2,cpu); last=at; total=count; words=.array~of(.array~of(at,count))
     do while flags>127                                     /* data chaining */
       last=last+8; ccw=cpu~peek(cpu~absolute(last),8)
       if ccw~subchar(1)~c2d//16=8 then do; last=ccw~substr(2,3)~c2d-8; iterate; end
-      flags=ccw~subchar(5)~c2d; count=ccw~right(2)~c2d; total=total+count; if (flags%8)//2 then p["pci"]=1
+      flags=ccw~subchar(5)~c2d; count=ccw~right(2)~c2d; total=total+count; words~append(.array~of(last,count)); if (flags%8)//2 then pci=1
       self~addParts(parts,ccw~substr(2,3)~c2d,count,(flags%4)//2,(flags%16)//2,cpu)
     end
     reads=cmd//4=2 | cmd//16=4 | cmd//16=12; out=""
     if \reads then do part over parts; out=out||cpu~peek(part[1],part[2]); end
     a=dev~execute(cmd,out,total)
-    if a=="WAIT" then do; p["at"]=at; work[n]=p; p["due"]=999999999999999999; if log\==.nil then log~io(n,cmd,out,"WAIT"); return; end
-    if log\==.nil then log~io(n,cmd,out,a)
+    if a=="WAIT" then do; p["at"]=at; work[n]=p; p["due"]=999999999999999999; if log\==.nil then log~io(n,cmd,out,"WAIT",at,ccw); return; end
+    if log\==.nil then log~io(n,cmd,out,a,at,ccw)
     unit=a[1]; data=a[2]; used=a[3]; moved=min(used,total)
     if reads then do
       pos=1; left=moved
@@ -88,10 +89,18 @@
         k=min(part[2],left); if \part[3] then cpu~load(part[1],data~substr(pos,k)); pos=pos+k; left=left-k
       end
     end
-    rest=total-moved; rest=min(rest,count); chan=0
+    left=moved; do word over words                         /* the command word the transfer has reached, and what is left of it */
+      last=word[1]; rest=word[2]-left; if rest>=0 then leave; left=-rest
+    end
+    rest=max(rest,0); chan=0
     if used\=total then if (flags%32)//2=0 then if a[4]\==.true then chan=64          /* incorrect length, unless SLI or a control order */
-    if bitand(d2c(unit,1),"A3"x)\=="00"x & unit\=76 | chan\=0 then do; self~finish(n,p,unit,d2c(chan,1),rest,last+8,now); return; end
+    if bitand(d2c(unit,1),"A3"x)\=="00"x & unit\=76 | chan\=0 then do; if pci then p["pci"]=1; self~finish(n,p,unit,d2c(chan,1),rest,last+8,now); return; end
+    if pci & (flags%64)//2=0 then p["pci"]=1
     if (flags%64)//2=0 then do; self~finish(n,p,unit,d2c(chan,1),rest,last+8,now); return; end
+    if pci then do                                         /* tell the program now, and go on a little later: it may lengthen the chain */
+      self~pciStatus(n,p,last+8,rest); p["at"]=last+8; if unit=76 then p["at"]=last+16
+      p["due"]=now+self~pciTime; p["run"]=1; work[n]=p; self~reckon; return
+    end
     at=last+8; if unit=76 then at=at+8                     /* command chaining; status modifier skips one */
   end
 ::method addParts private                                  /* where the data lie: address, length, skip */
@@ -112,19 +121,29 @@
   if p["pci"] then chan=bitor(chan,"80"x)
   p["csw"]=p["key"]||d2c(at//16777216,3)||d2c(unit,1)||chan||d2c(rest,2); if self~hurry\==.nil then p["due"]=now+self~hurry; else p["due"]=now+devices[n]~delay; work[n]=p
   self~reckon
+::method pciStatus private
+  expose ready
+  use arg n,p,at,rest
+  if ready[n]==.nil then ready[n]=p["key"]||d2c(at,3)||"0080"x||d2c(rest,2)
 ::method reckon private
   expose work next
   next=999999999999999999; do p over work~allItems; next=min(next,p["due"]); end
 ::method advance                                           /* what is due becomes a pending interrupt */
   expose work ready next devices
-  use arg now
+  use arg now,cpu
   if now<next then return
-  do n over work~allIndexes; if work[n]["due"]<=now then do; ready[n]=work[n]["csw"]; work~remove(n); end; end
+  do n over work~allIndexes
+    p=work[n]; if p["due"]>now then iterate
+    work~remove(n)
+    if p["csw"]==.nil then do; self~drive(n,p,cpu,now); iterate; end          /* it paused after a PCI */
+    if ready[n]\==.nil then if ready[n]~subchar(6)>>="80"x then p["csw"]=p["csw"]~overlay(bitor(p["csw"]~subchar(6),"80"x),6)
+    ready[n]=p["csw"]
+  end
   self~reckon
 ::method resume                                            /* a person did something at device n */
   expose work
   use arg n,cpu
-  p=work[n]; if p\==.nil then if p["csw"]==.nil then do; work~remove(n); self~drive(n,p,cpu,cpu~now); return; end
+  p=work[n]; if p\==.nil then if p["due"]=999999999999999999 then do; work~remove(n); self~drive(n,p,cpu,cpu~now); return; end
   self~attention(n,cpu)
 ::method attention; expose ready; use arg n,cpu; if ready[n]==.nil then ready[n]="0000000080000000"x; cpu~setctx
 ::method pending                                           /* the device whose interrupt may come now, or -1 */
@@ -145,7 +164,7 @@
   use arg n,cpu,now,clear
   n=d2x(n,4)
   if devices[n]==.nil then return 3
-  self~advance(now)
+  self~advance(now,cpu)
   if ready[n]\==.nil then do; cpu~load(cpu~absolute(64),ready[n]); ready~remove(n); return 1; end
   if work[n]\==.nil then do; if clear=1 then do; work~remove(n); self~reckon; return 0; end; return 2; end
   if \devices[n]~online then return 3

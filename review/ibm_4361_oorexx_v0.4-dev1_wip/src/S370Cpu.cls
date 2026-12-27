@@ -638,7 +638,7 @@ EVENT:
   expose ic skew stop limit amwp smask ecm c channels extpend ctmr ctmrIc ckc itIc mem ia trace
   do forever
     now=ic+skew
-    channels~advance(now)
+    channels~advance(now,self)
     if now>=itIc then do                                   /* the interval timer at location 80, 300 times a second */
       n=(now-itIc)%33333+1; a=self~absolute(80); x=mem~substr(a+1,4)~c2d(4); y=x-256*n; if y<-2147483648 then y=y+4294967296
       mem~replaceAt(d2c(y,4),a+1,4); itIc=itIc+33333*n; if x>=0 & y<0 then if \extpend~hasItem(128) then extpend~append(128)
