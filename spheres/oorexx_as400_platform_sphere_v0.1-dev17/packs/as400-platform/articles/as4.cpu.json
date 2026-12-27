@@ -1,0 +1,29 @@
+{
+ "kind": "article",
+ "id": "as4.cpu",
+ "sphere": "as400-platform",
+ "version": "0.1-dev17",
+ "title": "How a program goes to the CPU emulator",
+ "section": "architecture",
+ "summary": "As400CallUnit finds every program and file that the source mentions and makes one source; As400Run puts the rows into the emulator's state (FILES, DBn, DBn.r) before the first instruction and takes the difference back at the end.",
+ "authority": "built and tested offline (architecture Tom Dyer; code Claude (Opus 5.6), who wrote this; 2026-12-27)",
+ "invariants": [
+  "The emulator is not changed",
+  "A program at a screen is a machine that stands still; no thread waits",
+  "An escape message of the program becomes the escape message of the CALL"
+ ],
+ "procedure": [
+  "attach a source: it is compiled, and refused with member and line"
+ ],
+ "provenance": [
+  {
+   "artifact": "packages/oorexx_as400_platform_v0.1-dev17/src/As400Emulator.cls",
+   "sha256": "f1f65bcb8de2033fe7d5c685f63b7c29e00570b318d6375505189918d825bd02",
+   "claim": "the bridge"
+  }
+ ],
+ "qualification_boundaries": {
+  "status": "197 platform, 67 DDS, 223 logical file, 226 printer file, 92 text search, 58 hardware, 53 3270, 83 save file, 104 session, 90 network, 5 limit, 24 graphics, 117 FTP, 71 MQ, 92 lock, 52 commander, 122 journal, 296 type and command, 73 LR off, 141 office and 155 cryptography checks pass; the estate's pitfall lint is clean",
+  "field": "ooRexx 5.3.0 built from the GitHub mirror head f6990ea; earlier versions also in Autobuild (r13762); not run on r13196, not compared with a real IBM i"
+ }
+}

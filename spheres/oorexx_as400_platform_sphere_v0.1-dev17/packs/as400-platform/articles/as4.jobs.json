@@ -1,0 +1,35 @@
+{
+ "kind": "article",
+ "id": "as4.jobs",
+ "sphere": "as400-platform",
+ "version": "0.1-dev17",
+ "title": "Jobs, batch, the operator",
+ "section": "architecture",
+ "summary": "SBMJOB copies library list, *LDA and date into a job on a queue; a subsystem takes it by priority. A batch program that fails asks on QSYS/QSYSOPR and keeps its place until SNDRPY C or D.",
+ "authority": "built and tested offline (architecture Tom Dyer; code Claude (Opus 5.6), who wrote this; 2026-12-27)",
+ "invariants": [
+  "One job at a time, so a run can be repeated",
+  "Overrides stay with the job that made them",
+  "Job logs and reports are spooled files in QGPL/QPRINT"
+ ],
+ "procedure": [
+  "SBMJOB CMD(CALL X) JOBPTY(1)",
+  "SNDRPY MSGNBR(1) RPY(D)"
+ ],
+ "provenance": [
+  {
+   "artifact": "packages/oorexx_as400_platform_v0.1-dev17/src/As400Job.cls",
+   "sha256": "3c903e25b41ec33fc3aa05f8c198421304a5626a80815ad98464b8e7f30c4681",
+   "claim": "the job"
+  },
+  {
+   "artifact": "packages/oorexx_as400_platform_v0.1-dev17/src/As400System.cls",
+   "sha256": "8820b7136b38a9c59a7a9032fce2bdff2afbd855b38ec141d96a6e53fe11d1a9",
+   "claim": "dispatch and reply"
+  }
+ ],
+ "qualification_boundaries": {
+  "status": "197 platform, 67 DDS, 223 logical file, 226 printer file, 92 text search, 58 hardware, 53 3270, 83 save file, 104 session, 90 network, 5 limit, 24 graphics, 117 FTP, 71 MQ, 92 lock, 52 commander, 122 journal, 296 type and command, 73 LR off, 141 office and 155 cryptography checks pass; the estate's pitfall lint is clean",
+  "field": "ooRexx 5.3.0 built from the GitHub mirror head f6990ea; earlier versions also in Autobuild (r13762); not run on r13196, not compared with a real IBM i"
+ }
+}
