@@ -1,0 +1,64 @@
+{
+ "authority": "project-artifact",
+ "id": "cornerman.plugins",
+ "kind": "article",
+ "sphere": "cornerman",
+ "section": "architecture",
+ "title": "Channel products as plugins: the core half for CORE_MI plugins (dev23)",
+ "summary": "Tom Dyer, 21 Dec 2026: a plugin architecture out of the box (design: sphere cornerman-plugins). dev23 (Claude (Opus 5.5); Autobuild run 20261221T161626Z-77b84508e0ff-fb39ff91) builds the core half for CORE_MI plugins, tested against PL01-PL10, PL12-PL15, PM01-PM04, PM08 and PM09 of the sealed v0.1 list (tests/plugins/expected.txt, REQ-00013633, REQ-00013667) and PV01 (versions, REQ-00013673); all 373 earlier expectations still pass. CornermanPlugins.cls: the manifest cornerman.plugin.json read and checked as data before any code (unknown fields refused; JSON Schema subset of scalar properties, any other keyword refuses the manifest); plugins.book in the secrets folder, signed with zone.key (CORNERMAN-PLUGIN-BOOK 1; PLUGIN id version manifest=<sha256> dir default; MAC); every file pinned by SHA-256; a plugin file holds directives only, because ooRexx runs a package prologue on load before a Security Manager can be attached; CmPluginGuard on its packages refuses COMMAND, external routines, run-time requires and .local/.environment lookups (not a sandbox: .Stream cannot be stopped; CORE_MI plugins are trusted code admitted by Tom's signature, OWN_MI is refused until it exists). Each tool is PLUGIN.<ID>.<VERB> on the MCP door, one PROTECTED method of a CmPluginSurface subclass, through the gateway, dispatcher, the policy built from the admitted manifests (CmAuthority~policyDigest) and the Security Manager; a locked probe package confirms direct calls are refused 98.948. CmPluginContext gives tenant, account, request id, clock, log, declared stores for this tenant only, meters and Record events into a per-tenant hash-chained journal, and declared capabilities. ShCornerman~mcpTools answers tools/list filtered by entitlement, company switch, role, node and client tool profile, as canonical JSON; mcpToolCall checks arguments against the schema before the plugin, answers errors as {code, plugin, retryable, detail, requestId} from the core's fixed list, and a ticketed action as NEEDS_WEB with the Console link. Switches: pluginSetState, companyPluginSet, pluginEntitle, setToolProfile, pluginExport (ZIP of UTF-8 JSON, RFC 3339 UTC), pluginErase. Not yet: plugin doors (PL11, the draft delta), the 2026-07-28 MCP adapter, the Console, OWN_MI and POOL, jobs, the operator's book sign plugins command, the HTTP listener. Estate defect reported (REQ-00013675): oorexx_archive ZipWriter dates every entry 1980-01-01.",
+ "invariants": [
+  "A plugin not in a verified plugins.book at its exact manifest SHA-256 never loads.",
+  "The manifest is checked before any plugin code runs; a plugin file with a prologue is refused.",
+  "Every plugin tool call goes through the same door and policy as the core tools; a direct call is refused.",
+  "A plugin never sees arguments that fail its schema, never names a tenant, never reaches another plugin's or tenant's store through its context.",
+  "Error codes come from the core's fixed list only."
+ ],
+ "provenance": [
+  {
+   "artifact": "autobuild/receipts/20261221T161333Z-CLAUDE-cornerman-dev23-plugins-470e51.json",
+   "sha256": "2a5a1d5fd51569011448794c478dc6966b32d65ca538c4d35cae48806af982ed"
+  },
+  {
+   "artifact": "packages/oorexx_cornerman_v0.1-dev23/CornermanPlugins.cls",
+   "sha256": "2039b8985cdf399f0b6cde34bd171aa5157d218958106a77dde0d1609db5d373"
+  },
+  {
+   "artifact": "packages/oorexx_cornerman_v0.1-dev23/CornermanPluginProbe.cls",
+   "sha256": "84a056440c7152002d862f5883bc399370d5c1017196f9537df634412f46f86d"
+  },
+  {
+   "artifact": "packages/oorexx_cornerman_v0.1-dev23/CornermanAuthority.cls",
+   "sha256": "dd758ccc8250d8bb0030dc602f43071a3ef43be4387f94611c01d9bb80335c3d"
+  },
+  {
+   "artifact": "packages/oorexx_cornerman_v0.1-dev23/CornermanService.cls",
+   "sha256": "c2bfc020525254ebb5002e993497efd4fef147d55b0ce82096e6fed79d201cf7"
+  },
+  {
+   "artifact": "packages/oorexx_cornerman_v0.1-dev23/tests/plugins/expected.txt",
+   "sha256": "78c7e588f537ae1d586d0a585c1e85cb2394ba6bfb0da3e0ebd5f600ba209c72"
+  },
+  {
+   "artifact": "packages/oorexx_cornerman_v0.1-dev23/tests/plugins/versions.txt",
+   "sha256": "0e30f0eda16d317d997584ef1185e9b6cfcf15d510835c60dc0bb83556409b9b"
+  },
+  {
+   "artifact": "packages/oorexx_cornerman_v0.1-dev23/tests/plugins/SEAL.sha256",
+   "sha256": "6e179e7ae297f798a8678c3550f719ca8891a2bca86a06f620f15645cbb02a27"
+  },
+  {
+   "artifact": "packages/oorexx_cornerman_v0.1-dev23/tests/unit_plugins.rex",
+   "sha256": "fe8a00546fcd3b0e8f4bda7cc4d244d75eb752e85bfbcbd4af2bd0c7657ada85"
+  },
+  {
+   "artifact": "packages/oorexx_cornerman_v0.1-dev23/README.md",
+   "sha256": "a57f663c33436cb9a424a6d1596d36bb78d1a6f9c33d399c6c954dee874cf7c4"
+  }
+ ],
+ "related": [
+  "cornerman.start",
+  "cornerman.doors",
+  "cornerman.secured",
+  "cornerman.next"
+ ]
+}
