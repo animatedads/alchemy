@@ -1,0 +1,80 @@
+{
+ "schema": "cornerman.plugin/1",
+ "id": "caller",
+ "version": "0.1",
+ "title": "Test plugin caller",
+ "summary": "uses the exports of branches (tests only)",
+ "credits": {
+  "architect": "Tom Dyer",
+  "coder": "Claude (Opus 5.6)",
+  "lane": "cornerman-teach"
+ },
+ "package": {
+  "files": [
+   {
+    "path": "CallerSurface.cls",
+    "sha256": "863a4256fcd4e482159684d0cdcc639125db7836fbef9014040f15f829209e46"
+   }
+  ],
+  "main": "CallerSurface.cls"
+ },
+ "surface": "CallerSurface",
+ "placement": "CORE_MI",
+ "requires": {
+  "core": ">=0.1-dev43",
+  "uses": [
+   "branches.book@1",
+   "branches.failed@1"
+  ]
+ },
+ "scopes": {
+  "caller.use": "USER"
+ },
+ "tools": [
+  {
+   "name": "caller.go",
+   "title": "go",
+   "description": "Test tool.",
+   "inputSchema": {
+    "type": "object",
+    "properties": {
+     "what": {
+      "type": "string"
+     },
+     "book": {
+      "type": "string"
+     },
+     "step": {
+      "type": "string"
+     },
+     "basis": {
+      "type": "string"
+     },
+     "text": {
+      "type": "string"
+     },
+     "source": {
+      "type": "string"
+     },
+     "expect": {
+      "type": "string"
+     },
+     "by": {
+      "type": "string"
+     }
+    },
+    "required": [
+     "what"
+    ],
+    "additionalProperties": false
+   },
+   "method": "toolGo",
+   "scope": "caller.use",
+   "effect": "WRITE",
+   "idempotent": false
+  }
+ ],
+ "data": {
+  "stores": []
+ }
+}
