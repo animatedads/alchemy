@@ -1,0 +1,53 @@
+{
+ "kind": "article",
+ "id": "sd.workstation",
+ "sphere": "screen-designer",
+ "version": "0.1-dev11",
+ "title": "A program at a drawn screen",
+ "section": "rpg",
+ "summary": "Since 0.1-dev3 an RPG III or RPG IV program works the display files of its project: EXFMT, WRITE and READ go to the Terminal Machine's 5250, and a person types. ScreenWorkstation has the one method the engine asks for, exchange(file, format, operation, out) (oorexx_asm_machine dev32, REQ-00015827). It needs no thread: with no answer there exchange refuses, the engine undoes the refused step, and the same step is taken again when the answer has come.",
+ "authority": "built and tested (architecture Tom Dyer; code Claude (Opus 5.6), who wrote this; 2026-12-27)",
+ "invariants": [
+  "A mistake at the keys is refused before the program knows of it, and nothing is typed",
+  "Enter and CF keys bring the typed fields, CA keys none",
+  "Writing a record clears the screen unless it has OVERLAY",
+  "Conditions of fields and keywords follow the indicators the program sent (ScreenTarget resolved)",
+  "Shift S and D: digits only, the decimal point implied; shift Y: the point is typed; shift N: letters are dropped",
+  "RPG III refuses a display file with names of more than 6 characters",
+  "In code: never name an argument or attribute result, and never write a literal next to a variable named x or b"
+ ],
+ "procedure": [
+  "Run: the program stops at EXFMT and the screen is shown",
+  "Send: NAME=Jones; LIMIT=2000; F6",
+  "Send: *END takes the workstation away (RPG1255)",
+  "Step back and forward go over a screen; Send needs the program at the screen",
+  "Test keep NAME writes the shows and send lines of the run",
+  "Try it with examples/MAINT.rpgle and examples/CUSTMNT.dspf"
+ ],
+ "provenance": [
+  {
+   "artifact": "packages/oorexx_screen_designer_v0.1-dev11/plugins/screens/ScreenWorkstation.cls",
+   "sha256": "0388751d16189545673de33874c9cc82abbc205e697d8d727374a5bd8bc09258",
+   "claim": "the workstation"
+  },
+  {
+   "artifact": "packages/oorexx_screen_designer_v0.1-dev11/tests/t05_workstation.rex",
+   "sha256": "d575524dadf1a02c1395ca9f2913fcfc50b3fd2bb2e9accecc0530121df551d9",
+   "claim": "27 checks"
+  },
+  {
+   "artifact": "packages/oorexx_screen_designer_v0.1-dev11/examples/MAINT.rpgle",
+   "sha256": "59ce14d315d06ff14aec871a463eb6d0b1e6b51cc2315f290650edb383a41d6b",
+   "claim": "RPG IV at a screen"
+  },
+  {
+   "artifact": "packages/oorexx_screen_designer_v0.1-dev11/examples/ASK.rpg",
+   "sha256": "045b2a4676ec936cc87dadab116fefeeb5baa8a4a6100741ba15b51b59e35dd5",
+   "claim": "RPG III at a screen"
+  }
+ ],
+ "qualification_boundaries": {
+  "status": "t01 72 checks, t03 42 checks, t05 27 checks, t06 44 checks (lists, with a stand-in for the program), t07 40 checks and 300 random pictures against a second reader (5292 graphics), t08 89 checks (GDDM), t10 20 checks (RPG programs at a list and a picture), t11 21 checks (BMS and the 3270), t02 1000 random screens, t04 2164 lines IBM's compiler accepted",
+  "field": "ooRexx 5.3.0 from the GitHub mirror; not opened in the running studio or page; no CRTDSPF and no CRTBNDRPG has been run on this package's output"
+ }
+}
