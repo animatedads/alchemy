@@ -1,0 +1,32 @@
+{
+ "kind": "article",
+ "id": "tx.arguments",
+ "sphere": "text-extender",
+ "version": "0.1-dev2",
+ "title": "The search language",
+ "section": "architecture",
+ "summary": "TextArgument reads a search argument into a tree of TextNode; find(index) gives document number to places. & binds before |; a comma and ! are |. NOT needs something beside it. PRECISE, STEMMED, SYNONYM and FUZZY FORM OF, SOUNDS LIKE, IS ABOUT, THESAURUS with EXPAND and TERM OF, IN SAME SENTENCE or PARAGRAPH AS. Fuzzy search asks for the same first letter, as the manual's example needs, not the three letters its rule names.",
+ "authority": "built and tested (architecture Tom Dyer; code Claude (Opus 5.6), who wrote this; 2026-12-27)",
+ "invariants": [
+  "Every kind of argument has a line in tests/cases.txt with the rows it must find"
+ ],
+ "procedure": [
+  "to add a kind: a branch in TextArgument~atom, a TextNode with find, a line in tests/cases.txt"
+ ],
+ "provenance": [
+  {
+   "artifact": "packages/oorexx_text_extender_v0.1-dev2/src/TextArgument.cls",
+   "sha256": "48e718c7c5bc8e93c6608e18173acba80c1bb3203c4fa6ba30352788c9877758",
+   "claim": "parser and tree"
+  },
+  {
+   "artifact": "packages/oorexx_text_extender_v0.1-dev2/tests/cases.txt",
+   "sha256": "d74c3c8045c7a8a40c8c4b7191373ea1fe4c795450dd9c095be82a539f054fb6",
+   "claim": "48 arguments with their rows"
+  }
+ ],
+ "qualification_boundaries": {
+  "status": "Autobuild PASS, run 20261227T215234Z-88dca594c05a-7b8cdca5: 64 word checks; 18 checks of the index on disk and a reload by another process; 48 search arguments and 15 statements through SQL, plain and with the Db2 personality",
+  "field": "ooRexx 5.3.0. Not compared with a real DB2 Text Extender: only its public manual was at hand"
+ }
+}
