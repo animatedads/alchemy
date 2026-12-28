@@ -1,0 +1,41 @@
+{
+ "kind": "article",
+ "id": "sd.studio",
+ "sphere": "screen-designer",
+ "version": "0.1-dev13",
+ "title": "The views in the running studio",
+ "section": "qualification",
+ "summary": "Three tests drive the studio of designer v0.84 with mouse and keyboard, on Qt6 and on the page (ooRexx/WASM in Chromium): a display file checked and put on a form, a BMS map set likewise, and an RPG IV program run, answered (NAME=Jones; F6 gives customer 1043) and left, then one that draws with GDDM. The RPG engine and the Terminal Machine run in the page itself.",
+ "authority": "built and tested (architecture Tom Dyer; code Claude (Opus 5.6), who wrote this; 2026-12-28)",
+ "invariants": [
+  "The designer package is not changed: prepare.rex makes a copy",
+  "A view does not set showDoc while the person still works in it: the studio leaves the view for the source tab, and Send is gone. Only a refusal opens the source",
+  "On the page the engine must be laid out, its ibm-mi.isa too; without that the view opens and says there is no engine",
+  "The detail box has a proportional font: columns of a screen do not stand under each other"
+ ],
+ "procedure": [
+  "rexx tests/ui/prepare.rex PACKAGES/oorexx_oodialog_designer_v0.84 COPY",
+  "rexx COPY/tools/dialogtests.rex COPY PACKAGES OODIALOG_WASM_DIR QT6_DIR both sd01_screens sd02_mvs sd03_rpg"
+ ],
+ "provenance": [
+  {
+   "artifact": "packages/oorexx_screen_designer_v0.1-dev13/tests/ui/README.md",
+   "sha256": "1075b4b0e2a4559f12afbbf38b0f2c690b3e190c848f05c932c0e7435b98f337",
+   "claim": "how to run them"
+  },
+  {
+   "artifact": "packages/oorexx_screen_designer_v0.1-dev13/tests/ui/prepare.rex",
+   "sha256": "88b784398a687d1f96949e733be6d8d076a37915cf6fdb84bb092fb523ee3b95",
+   "claim": "the copy"
+  },
+  {
+   "artifact": "packages/oorexx_screen_designer_v0.1-dev13/tests/ui/sd03_rpg.steps",
+   "sha256": "12dac068a11fb0c5cc8a6af8490f9397ddfe30d0777f6b4dcf4f6eac8da57cb7",
+   "claim": "the RPG session"
+  }
+ ],
+ "qualification_boundaries": {
+  "status": "t01 72 checks, t03 42 checks, t05 29 checks, t06 44 checks (lists, with a stand-in for the program), t07 40 checks and 300 random pictures against a second reader (5292 graphics), t08 89 checks (GDDM), t10 20 checks (RPG programs at a list and a picture), t11 26 checks (BMS and the 3270), t02 1000 random screens, t04 2164 lines IBM's compiler accepted",
+  "field": "ooRexx 5.3.0 from the GitHub mirror; not opened in the running studio or page; no CRTDSPF and no CRTBNDRPG has been run on this package's output"
+ }
+}
