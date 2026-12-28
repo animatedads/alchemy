@@ -1,0 +1,415 @@
+* FLYMAP - FlyLo BMS mapset, 24x80. Architecture: Tom Dyer.
+* Maps: signon menu flights search book manage cargo
+*       ops flight-maint passenger passenger-detail
+*       journal (12 maps).
+* PAXMAP rows 11-20 (PXL01-PXL10) show the PASSENGERS
+* group with child-adjacency flags; PAXDTL is the
+* pretty one-passenger detail screen (medical and
+* notes in full over two 62-char lines each: file
+* 80/96, screen 62+62, no truncation). MENMAP MNSEL
+* is the selection line. OPSMAP V (or S DEPARTED,
+* once) bumps volunteers first, then whole
+* unprotected groups; protected groups are never
+* bumped involuntarily. OPB01-OPB11 name each bumped
+* passenger with reason and GBP 350 UK261 (35000
+* minor) compensation, voucher for a volunteer.
+* Enter again on DEPARTED is idempotent: the standby
+* names are redisplayed, nobody is rebumped.
+* Assemble twice: SYSPARM=MAP (physical) and
+* SYSPARM=DSECT (symbolic copybook FLYMAP).
+FLYMAP   DFHMSD  TYPE=&SYSPARM,LANG=COBOL,MODE=INOUT,CTRL=(FREEKB,     X
+               FRSET),TIOAPFX=YES,STORAGE=AUTO
+SGNMAP   DFHMDI  SIZE=(24,80),LINE=1,COLUMN=1
+         DFHMDF  POS=(1,28),LENGTH=26,ATTRB=(ASKIP,PROT,BRT),          X
+               INITIAL='FlyLo Green Screen Sign-On'
+         DFHMDF  POS=(3,5),LENGTH=17,ATTRB=(ASKIP,PROT),               X
+               INITIAL='Company . . . . :'
+         DFHMDF  POS=(3,36),LENGTH=20,ATTRB=(ASKIP,PROT),              X
+               INITIAL='FLYLO / DRAX / ZORIN'
+         DFHMDF  POS=(4,5),LENGTH=17,ATTRB=(ASKIP,PROT),               X
+               INITIAL='Role  . . . . . :'
+         DFHMDF  POS=(4,36),LENGTH=24,ATTRB=(ASKIP,PROT),              X
+               INITIAL='AGENT/OPERATOR/FORWARDER'
+         DFHMDF  POS=(5,5),LENGTH=17,ATTRB=(ASKIP,PROT),               X
+               INITIAL='User ID . . . . :'
+         DFHMDF  POS=(7,5),LENGTH=32,ATTRB=(ASKIP,PROT),               X
+               INITIAL='FLYLO sells; DRAX runs ops/cargo'
+         DFHMDF  POS=(8,5),LENGTH=36,ATTRB=(ASKIP,PROT),               X
+               INITIAL='ZORIN books cargo, cannot operate it'
+         DFHMDF  POS=(9,5),LENGTH=35,ATTRB=(ASKIP,PROT),               X
+               INITIAL='Other company ruleset: DENY_COMPANY'
+SGCOMP   DFHMDF  POS=(3,25),LENGTH=8,ATTRB=(UNPROT,IC)
+SGROLE   DFHMDF  POS=(4,25),LENGTH=10,ATTRB=(UNPROT)
+SGUSER   DFHMDF  POS=(5,25),LENGTH=10,ATTRB=(UNPROT)
+SGMSG    DFHMDF  POS=(22,5),LENGTH=70,ATTRB=(ASKIP,PROT,BRT)
+         DFHMDF  POS=(24,5),LENGTH=32,ATTRB=(ASKIP,PROT),              X
+               INITIAL='F3=Exit  F12=Back  Enter=Process'
+MENMAP   DFHMDI  SIZE=(24,80),LINE=1,COLUMN=1
+         DFHMDF  POS=(1,33),LENGTH=15,ATTRB=(ASKIP,PROT,BRT),          X
+               INITIAL='FlyLo Main Menu'
+         DFHMDF  POS=(4,5),LENGTH=19,ATTRB=(ASKIP,PROT),               X
+               INITIAL='Select option . . :'
+         DFHMDF  POS=(6,7),LENGTH=10,ATTRB=(ASKIP,PROT),               X
+               INITIAL='1  Flights'
+         DFHMDF  POS=(7,7),LENGTH=26,ATTRB=(ASKIP,PROT),               X
+               INITIAL='2  Book (search then book)'
+         DFHMDF  POS=(8,7),LENGTH=43,ATTRB=(ASKIP,PROT),               X
+               INITIAL='3  Manage check-in/board/bag/seat/downgrade'
+         DFHMDF  POS=(9,7),LENGTH=27,ATTRB=(ASKIP,PROT),               X
+               INITIAL='4  Cargo quote/book/operate'
+         DFHMDF  POS=(10,7),LENGTH=38,ATTRB=(ASKIP,PROT),              X
+               INITIAL='5  Ops flight status / oversell (DRAX)'
+         DFHMDF  POS=(11,7),LENGTH=10,ATTRB=(ASKIP,PROT),              X
+               INITIAL='6  Journal'
+         DFHMDF  POS=(12,7),LENGTH=32,ATTRB=(ASKIP,PROT),              X
+               INITIAL='7  Flight maintenance add/remove'
+         DFHMDF  POS=(13,7),LENGTH=35,ATTRB=(ASKIP,PROT),              X
+               INITIAL='8  Passenger maintenance add/remove'
+MNHEAD   DFHMDF  POS=(2,5),LENGTH=70,ATTRB=(ASKIP,PROT)
+MNOPT    DFHMDF  POS=(4,25),LENGTH=2,ATTRB=(UNPROT,IC)
+MNSEL    DFHMDF  POS=(15,5),LENGTH=70,ATTRB=(ASKIP,PROT,BRT)
+MNMSG    DFHMDF  POS=(22,5),LENGTH=70,ATTRB=(ASKIP,PROT,BRT)
+         DFHMDF  POS=(24,5),LENGTH=32,ATTRB=(ASKIP,PROT),              X
+               INITIAL='F3=Exit  F12=Back  Enter=Process'
+FLSMAP   DFHMDI  SIZE=(24,80),LINE=1,COLUMN=1
+         DFHMDF  POS=(1,34),LENGTH=13,ATTRB=(ASKIP,PROT,BRT),          X
+               INITIAL='FlyLo Flights'
+FLL01    DFHMDF  POS=(4,2),LENGTH=76,ATTRB=(ASKIP,PROT)
+FLL02    DFHMDF  POS=(5,2),LENGTH=76,ATTRB=(ASKIP,PROT)
+FLL03    DFHMDF  POS=(6,2),LENGTH=76,ATTRB=(ASKIP,PROT)
+FLL04    DFHMDF  POS=(7,2),LENGTH=76,ATTRB=(ASKIP,PROT)
+FLL05    DFHMDF  POS=(8,2),LENGTH=76,ATTRB=(ASKIP,PROT)
+FLL06    DFHMDF  POS=(9,2),LENGTH=76,ATTRB=(ASKIP,PROT)
+FLL07    DFHMDF  POS=(10,2),LENGTH=76,ATTRB=(ASKIP,PROT)
+FLL08    DFHMDF  POS=(11,2),LENGTH=76,ATTRB=(ASKIP,PROT)
+FLL09    DFHMDF  POS=(12,2),LENGTH=76,ATTRB=(ASKIP,PROT)
+FLL10    DFHMDF  POS=(13,2),LENGTH=76,ATTRB=(ASKIP,PROT)
+FLL11    DFHMDF  POS=(14,2),LENGTH=76,ATTRB=(ASKIP,PROT)
+FLL12    DFHMDF  POS=(15,2),LENGTH=76,ATTRB=(ASKIP,PROT)
+FLMSG    DFHMDF  POS=(22,5),LENGTH=70,ATTRB=(ASKIP,PROT,BRT)
+         DFHMDF  POS=(24,5),LENGTH=43,ATTRB=(ASKIP,PROT),              X
+               INITIAL='F3=Exit F12=Back PF7/PF8=Page Enter=Refresh'
+SRCMAP   DFHMDI  SIZE=(24,80),LINE=1,COLUMN=1
+         DFHMDF  POS=(1,31),LENGTH=20,ATTRB=(ASKIP,PROT,BRT),          X
+               INITIAL='FlyLo Journey Search'
+         DFHMDF  POS=(3,5),LENGTH=18,ATTRB=(ASKIP,PROT),               X
+               INITIAL='From . . . . . . :'
+         DFHMDF  POS=(4,5),LENGTH=18,ATTRB=(ASKIP,PROT),               X
+               INITIAL='To . . . . . . . :'
+         DFHMDF  POS=(5,5),LENGTH=17,ATTRB=(ASKIP,PROT),               X
+               INITIAL='Ruleset . . . . :'
+         DFHMDF  POS=(5,42),LENGTH=25,ATTRB=(ASKIP,PROT),              X
+               INITIAL='FLYLO_VALUE / FLYLO_LIGHT'
+         DFHMDF  POS=(6,5),LENGTH=18,ATTRB=(ASKIP,PROT),               X
+               INITIAL='Passengers . . . :'
+         DFHMDF  POS=(8,5),LENGTH=37,ATTRB=(ASKIP,PROT),               X
+               INITIAL='SYD-LON VALUE 245000 AUD through fare'
+         DFHMDF  POS=(9,5),LENGTH=33,ATTRB=(ASKIP,PROT),               X
+               INITIAL='SYD-LON LIGHT: ZERO_THROUGH_FARES'
+         DFHMDF  POS=(10,5),LENGTH=43,ATTRB=(ASKIP,PROT),              X
+               INITIAL='Enter: offer.  Enter again unchanged: book.'
+SRFROM   DFHMDF  POS=(3,25),LENGTH=3,ATTRB=(UNPROT,IC)
+SRTO     DFHMDF  POS=(4,25),LENGTH=3,ATTRB=(UNPROT)
+SRRULE   DFHMDF  POS=(5,25),LENGTH=14,ATTRB=(UNPROT)
+SRPAX    DFHMDF  POS=(6,25),LENGTH=2,ATTRB=(UNPROT)
+SROFFER  DFHMDF  POS=(12,2),LENGTH=76,ATTRB=(ASKIP,PROT)
+SRMSG    DFHMDF  POS=(22,5),LENGTH=70,ATTRB=(ASKIP,PROT,BRT)
+         DFHMDF  POS=(24,5),LENGTH=32,ATTRB=(ASKIP,PROT),              X
+               INITIAL='F3=Exit  F12=Back  Enter=Process'
+BOKMAP   DFHMDI  SIZE=(24,80),LINE=1,COLUMN=1
+         DFHMDF  POS=(1,34),LENGTH=13,ATTRB=(ASKIP,PROT,BRT),          X
+               INITIAL='FlyLo Booking'
+         DFHMDF  POS=(5,5),LENGTH=18,ATTRB=(ASKIP,PROT),               X
+               INITIAL='Passenger name . :'
+         DFHMDF  POS=(6,5),LENGTH=19,ATTRB=(ASKIP,PROT),               X
+               INITIAL='Payment token . . :'
+         DFHMDF  POS=(7,5),LENGTH=19,ATTRB=(ASKIP,PROT),               X
+               INITIAL='Accept COC-2027.1 :'
+         DFHMDF  POS=(7,28),LENGTH=3,ATTRB=(ASKIP,PROT),INITIAL='Y/N'
+         DFHMDF  POS=(8,5),LENGTH=19,ATTRB=(ASKIP,PROT),               X
+               INITIAL='Confirm booking . :'
+         DFHMDF  POS=(8,28),LENGTH=3,ATTRB=(ASKIP,PROT),INITIAL='Y/N'
+         DFHMDF  POS=(9,5),LENGTH=19,ATTRB=(ASKIP,PROT),               X
+               INITIAL='Cabin F/Y . . . . :'
+         DFHMDF  POS=(9,28),LENGTH=24,ATTRB=(ASKIP,PROT),              X
+               INITIAL='F = 3x fare, first seats'
+         DFHMDF  POS=(11,5),LENGTH=39,ATTRB=(ASKIP,PROT),              X
+               INITIAL='Token is checked present, never stored.'
+BKOFFER  DFHMDF  POS=(3,2),LENGTH=76,ATTRB=(ASKIP,PROT)
+BKNAME   DFHMDF  POS=(5,25),LENGTH=30,ATTRB=(UNPROT,IC)
+BKTOKEN  DFHMDF  POS=(6,25),LENGTH=20,ATTRB=(UNPROT)
+BKACC    DFHMDF  POS=(7,25),LENGTH=1,ATTRB=(UNPROT)
+BKCONF   DFHMDF  POS=(8,25),LENGTH=1,ATTRB=(UNPROT)
+BKCAB    DFHMDF  POS=(9,25),LENGTH=1,ATTRB=(UNPROT)
+BKMSG    DFHMDF  POS=(22,5),LENGTH=70,ATTRB=(ASKIP,PROT,BRT)
+         DFHMDF  POS=(24,5),LENGTH=32,ATTRB=(ASKIP,PROT),              X
+               INITIAL='F3=Exit  F12=Back  Enter=Process'
+MNGMAP   DFHMDI  SIZE=(24,80),LINE=1,COLUMN=1
+         DFHMDF  POS=(1,31),LENGTH=20,ATTRB=(ASKIP,PROT,BRT),          X
+               INITIAL='FlyLo Manage Booking'
+         DFHMDF  POS=(3,5),LENGTH=19,ATTRB=(ASKIP,PROT),               X
+               INITIAL='PNR . . . . . . . :'
+         DFHMDF  POS=(4,5),LENGTH=18,ATTRB=(ASKIP,PROT),               X
+               INITIAL='Action . . . . . :'
+         DFHMDF  POS=(4,28),LENGTH=32,ATTRB=(ASKIP,PROT),              X
+               INITIAL='D C B G X W S R V=Volunteer'
+         DFHMDF  POS=(5,5),LENGTH=19,ATTRB=(ASKIP,PROT),               X
+               INITIAL='Bag weight grams  :'
+         DFHMDF  POS=(6,5),LENGTH=18,ATTRB=(ASKIP,PROT),               X
+               INITIAL='Waiver . . . . . :'
+         DFHMDF  POS=(6,42),LENGTH=14,ATTRB=(ASKIP,PROT),              X
+               INITIAL='FULLRACK_FIRST'
+         DFHMDF  POS=(7,5),LENGTH=18,ATTRB=(ASKIP,PROT),               X
+               INITIAL='Seat . . . . . . :'
+         DFHMDF  POS=(7,30),LENGTH=20,ATTRB=(ASKIP,PROT),              X
+               INITIAL='e.g. 12A (first leg)'
+MGPNR    DFHMDF  POS=(3,25),LENGTH=8,ATTRB=(UNPROT,IC)
+MGACT    DFHMDF  POS=(4,25),LENGTH=1,ATTRB=(UNPROT)
+MGBAGG   DFHMDF  POS=(5,25),LENGTH=5,ATTRB=(UNPROT)
+MGWAIV   DFHMDF  POS=(6,25),LENGTH=14,ATTRB=(UNPROT)
+MGSEAT   DFHMDF  POS=(7,25),LENGTH=4,ATTRB=(UNPROT)
+MGLINE   DFHMDF  POS=(9,2),LENGTH=76,ATTRB=(ASKIP,PROT)
+MGMSG    DFHMDF  POS=(22,5),LENGTH=70,ATTRB=(ASKIP,PROT,BRT)
+         DFHMDF  POS=(24,5),LENGTH=32,ATTRB=(ASKIP,PROT),              X
+               INITIAL='F3=Exit  F12=Back  Enter=Process'
+CGOMAP   DFHMDI  SIZE=(24,80),LINE=1,COLUMN=1
+         DFHMDF  POS=(1,35),LENGTH=11,ATTRB=(ASKIP,PROT,BRT),          X
+               INITIAL='FlyLo Cargo'
+         DFHMDF  POS=(3,5),LENGTH=18,ATTRB=(ASKIP,PROT),               X
+               INITIAL='Action . . . . . :'
+         DFHMDF  POS=(3,28),LENGTH=26,ATTRB=(ASKIP,PROT),              X
+               INITIAL='Q=Book O=Operate D=Display'
+         DFHMDF  POS=(4,5),LENGTH=19,ATTRB=(ASKIP,PROT),               X
+               INITIAL='AWB (operate) . . :'
+         DFHMDF  POS=(5,5),LENGTH=19,ATTRB=(ASKIP,PROT),               X
+               INITIAL='From / To . . . . :'
+         DFHMDF  POS=(6,5),LENGTH=18,ATTRB=(ASKIP,PROT),               X
+               INITIAL='L x W x H cm . . :'
+         DFHMDF  POS=(7,5),LENGTH=19,ATTRB=(ASKIP,PROT),               X
+               INITIAL='Gross grams . . . :'
+         DFHMDF  POS=(8,5),LENGTH=43,ATTRB=(ASKIP,PROT),               X
+               INITIAL='Volumetric divisor 6000; chargeable is max.'
+CGACT    DFHMDF  POS=(3,25),LENGTH=1,ATTRB=(UNPROT,IC)
+CGAWB    DFHMDF  POS=(4,25),LENGTH=10,ATTRB=(UNPROT)
+CGFROM   DFHMDF  POS=(5,25),LENGTH=3,ATTRB=(UNPROT)
+CGTO     DFHMDF  POS=(5,30),LENGTH=3,ATTRB=(UNPROT)
+CGLEN    DFHMDF  POS=(6,25),LENGTH=3,ATTRB=(UNPROT)
+CGWID    DFHMDF  POS=(6,30),LENGTH=3,ATTRB=(UNPROT)
+CGHGT    DFHMDF  POS=(6,36),LENGTH=3,ATTRB=(UNPROT)
+CGGROS   DFHMDF  POS=(7,25),LENGTH=9,ATTRB=(UNPROT)
+CGLINE   DFHMDF  POS=(10,2),LENGTH=76,ATTRB=(ASKIP,PROT)
+CGMSG    DFHMDF  POS=(22,5),LENGTH=70,ATTRB=(ASKIP,PROT,BRT)
+         DFHMDF  POS=(24,5),LENGTH=32,ATTRB=(ASKIP,PROT),              X
+               INITIAL='F3=Exit  F12=Back  Enter=Process'
+OPSMAP   DFHMDI  SIZE=(24,80),LINE=1,COLUMN=1
+         DFHMDF  POS=(1,33),LENGTH=16,ATTRB=(ASKIP,PROT,BRT),          X
+               INITIAL='FlyLo Operations'
+         DFHMDF  POS=(3,5),LENGTH=18,ATTRB=(ASKIP,PROT),               X
+               INITIAL='Flight . . . . . :'
+         DFHMDF  POS=(4,5),LENGTH=18,ATTRB=(ASKIP,PROT),               X
+               INITIAL='Action . . . . . :'
+         DFHMDF  POS=(4,28),LENGTH=29,ATTRB=(ASKIP,PROT),              X
+               INITIAL='S=Status V=Oversell D=Display'
+         DFHMDF  POS=(5,5),LENGTH=18,ATTRB=(ASKIP,PROT),               X
+               INITIAL='New status . . . :'
+         DFHMDF  POS=(5,38),LENGTH=25,ATTRB=(ASKIP,PROT),              X
+               INITIAL='ON_TIME DELAYED CANCELLED'
+         DFHMDF  POS=(6,38),LENGTH=25,ATTRB=(ASKIP,PROT),              X
+               INITIAL='DIVERTED DEPARTED ARRIVED'
+         DFHMDF  POS=(7,5),LENGTH=70,ATTRB=(ASKIP,PROT),               X
+               INITIAL='V or S DEPARTED: volunteers first, then groups.'
+         DFHMDF  POS=(8,5),LENGTH=70,ATTRB=(ASKIP,PROT),               X
+               INITIAL='Protected never involuntary: BUMP_BLOCKED.'
+         DFHMDF  POS=(10,5),LENGTH=70,ATTRB=(ASKIP,PROT),              X
+               INITIAL='GBP 350 UK261 (35000 minor) ea; names below.'
+OPFLT    DFHMDF  POS=(3,25),LENGTH=8,ATTRB=(UNPROT,IC)
+OPACT    DFHMDF  POS=(4,25),LENGTH=1,ATTRB=(UNPROT)
+OPSTAT   DFHMDF  POS=(5,25),LENGTH=10,ATTRB=(UNPROT)
+OPLINE   DFHMDF  POS=(9,2),LENGTH=76,ATTRB=(ASKIP,PROT)
+OPB01    DFHMDF  POS=(11,2),LENGTH=76,ATTRB=(ASKIP,PROT)
+OPB02    DFHMDF  POS=(12,2),LENGTH=76,ATTRB=(ASKIP,PROT)
+OPB03    DFHMDF  POS=(13,2),LENGTH=76,ATTRB=(ASKIP,PROT)
+OPB04    DFHMDF  POS=(14,2),LENGTH=76,ATTRB=(ASKIP,PROT)
+OPB05    DFHMDF  POS=(15,2),LENGTH=76,ATTRB=(ASKIP,PROT)
+OPB06    DFHMDF  POS=(16,2),LENGTH=76,ATTRB=(ASKIP,PROT)
+OPB07    DFHMDF  POS=(17,2),LENGTH=76,ATTRB=(ASKIP,PROT)
+OPB08    DFHMDF  POS=(18,2),LENGTH=76,ATTRB=(ASKIP,PROT)
+OPB09    DFHMDF  POS=(19,2),LENGTH=76,ATTRB=(ASKIP,PROT)
+OPB10    DFHMDF  POS=(20,2),LENGTH=76,ATTRB=(ASKIP,PROT)
+OPB11    DFHMDF  POS=(21,2),LENGTH=76,ATTRB=(ASKIP,PROT)
+OPMSG    DFHMDF  POS=(22,5),LENGTH=70,ATTRB=(ASKIP,PROT,BRT)
+         DFHMDF  POS=(24,5),LENGTH=32,ATTRB=(ASKIP,PROT),              X
+               INITIAL='F3=Exit  F12=Back  Enter=Process'
+FMTMAP   DFHMDI  SIZE=(24,80),LINE=1,COLUMN=1
+         DFHMDF  POS=(1,29),LENGTH=24,ATTRB=(ASKIP,PROT,BRT),          X
+               INITIAL='FlyLo Flight Maintenance'
+         DFHMDF  POS=(3,5),LENGTH=18,ATTRB=(ASKIP,PROT),               X
+               INITIAL='Action . . . . . :'
+         DFHMDF  POS=(3,28),LENGTH=24,ATTRB=(ASKIP,PROT),              X
+               INITIAL='A=Add R=Remove D=Display'
+         DFHMDF  POS=(4,5),LENGTH=18,ATTRB=(ASKIP,PROT),               X
+               INITIAL='Flight . . . . . :'
+         DFHMDF  POS=(5,5),LENGTH=19,ATTRB=(ASKIP,PROT),               X
+               INITIAL='From / To . . . . :'
+         DFHMDF  POS=(6,5),LENGTH=18,ATTRB=(ASKIP,PROT),               X
+               INITIAL='Dep / Arr HHMM . :'
+         DFHMDF  POS=(7,5),LENGTH=18,ATTRB=(ASKIP,PROT),               X
+               INITIAL='Fare minor . . . :'
+         DFHMDF  POS=(8,5),LENGTH=17,ATTRB=(ASKIP,PROT),               X
+               INITIAL='Capacity/Over/F :'
+         DFHMDF  POS=(9,5),LENGTH=18,ATTRB=(ASKIP,PROT),               X
+               INITIAL='Operator . . . . :'
+         DFHMDF  POS=(10,5),LENGTH=43,ATTRB=(ASKIP,PROT),              X
+               INITIAL='Add: sellable seats = capacity + overlimit.'
+FMACT    DFHMDF  POS=(3,25),LENGTH=1,ATTRB=(UNPROT,IC)
+FMFLT    DFHMDF  POS=(4,25),LENGTH=8,ATTRB=(UNPROT)
+FMFROM   DFHMDF  POS=(5,25),LENGTH=3,ATTRB=(UNPROT)
+FMTO     DFHMDF  POS=(5,30),LENGTH=3,ATTRB=(UNPROT)
+FMDEP    DFHMDF  POS=(6,25),LENGTH=4,ATTRB=(UNPROT)
+FMARR    DFHMDF  POS=(6,30),LENGTH=4,ATTRB=(UNPROT)
+FMFARE   DFHMDF  POS=(7,25),LENGTH=9,ATTRB=(UNPROT)
+FMCAP    DFHMDF  POS=(8,25),LENGTH=3,ATTRB=(UNPROT)
+FMOVER   DFHMDF  POS=(8,30),LENGTH=2,ATTRB=(UNPROT)
+FMFST    DFHMDF  POS=(8,36),LENGTH=2,ATTRB=(UNPROT)
+FMOPER   DFHMDF  POS=(9,25),LENGTH=8,ATTRB=(UNPROT)
+FMLINE   DFHMDF  POS=(12,2),LENGTH=76,ATTRB=(ASKIP,PROT)
+FMMSG    DFHMDF  POS=(22,5),LENGTH=70,ATTRB=(ASKIP,PROT,BRT)
+         DFHMDF  POS=(24,5),LENGTH=32,ATTRB=(ASKIP,PROT),              X
+               INITIAL='F3=Exit  F12=Back  Enter=Process'
+PAXMAP   DFHMDI  SIZE=(24,80),LINE=1,COLUMN=1
+         DFHMDF  POS=(1,27),LENGTH=27,ATTRB=(ASKIP,PROT,BRT),          X
+               INITIAL='FlyLo Passenger Maintenance'
+         DFHMDF  POS=(3,5),LENGTH=18,ATTRB=(ASKIP,PROT),               X
+               INITIAL='Action . . . . . :'
+         DFHMDF  POS=(3,28),LENGTH=24,ATTRB=(ASKIP,PROT),              X
+               INITIAL='A R D=Detail V=Volunteer'
+         DFHMDF  POS=(4,5),LENGTH=19,ATTRB=(ASKIP,PROT),               X
+               INITIAL='PNR/seat (R/D) . :'
+         DFHMDF  POS=(5,5),LENGTH=18,ATTRB=(ASKIP,PROT),               X
+               INITIAL='Flight (add) . . :'
+         DFHMDF  POS=(6,5),LENGTH=18,ATTRB=(ASKIP,PROT),               X
+               INITIAL='Passenger name . :'
+         DFHMDF  POS=(7,5),LENGTH=19,ATTRB=(ASKIP,PROT),               X
+               INITIAL='Cabin F/Y . . . . :'
+         DFHMDF  POS=(8,5),LENGTH=70,ATTRB=(ASKIP,PROT),               X
+               INITIAL='D: PNR=group+adjacency, seat+flight=detail.'
+         DFHMDF  POS=(9,5),LENGTH=70,ATTRB=(ASKIP,PROT),              X
+               INITIAL='V=volunteer. Protected: medical/child/priority'
+PXACT    DFHMDF  POS=(3,25),LENGTH=1,ATTRB=(UNPROT,IC)
+PXPNR    DFHMDF  POS=(4,25),LENGTH=8,ATTRB=(UNPROT)
+PXFLT    DFHMDF  POS=(5,25),LENGTH=8,ATTRB=(UNPROT)
+PXNAME   DFHMDF  POS=(6,25),LENGTH=30,ATTRB=(UNPROT)
+PXCAB    DFHMDF  POS=(7,25),LENGTH=1,ATTRB=(UNPROT)
+PXLINE   DFHMDF  POS=(10,2),LENGTH=76,ATTRB=(ASKIP,PROT)
+PXL01    DFHMDF  POS=(11,2),LENGTH=76,ATTRB=(ASKIP,PROT)
+PXL02    DFHMDF  POS=(12,2),LENGTH=76,ATTRB=(ASKIP,PROT)
+PXL03    DFHMDF  POS=(13,2),LENGTH=76,ATTRB=(ASKIP,PROT)
+PXL04    DFHMDF  POS=(14,2),LENGTH=76,ATTRB=(ASKIP,PROT)
+PXL05    DFHMDF  POS=(15,2),LENGTH=76,ATTRB=(ASKIP,PROT)
+PXL06    DFHMDF  POS=(16,2),LENGTH=76,ATTRB=(ASKIP,PROT)
+PXL07    DFHMDF  POS=(17,2),LENGTH=76,ATTRB=(ASKIP,PROT)
+PXL08    DFHMDF  POS=(18,2),LENGTH=76,ATTRB=(ASKIP,PROT)
+PXL09    DFHMDF  POS=(19,2),LENGTH=76,ATTRB=(ASKIP,PROT)
+PXL10    DFHMDF  POS=(20,2),LENGTH=76,ATTRB=(ASKIP,PROT)
+PXMSG    DFHMDF  POS=(22,5),LENGTH=70,ATTRB=(ASKIP,PROT,BRT)
+         DFHMDF  POS=(24,5),LENGTH=32,ATTRB=(ASKIP,PROT),              X
+               INITIAL='F3=Exit  F12=Back  Enter=Process'
+PAXDTL   DFHMDI  SIZE=(24,80),LINE=1,COLUMN=1
+         DFHMDF  POS=(1,30),LENGTH=22,ATTRB=(ASKIP,PROT,BRT),          X
+               INITIAL='FlyLo Passenger Detail'
+         DFHMDF  POS=(2,2),LENGTH=38,ATTRB=(ASKIP,PROT),               X
+               INITIAL='--------------------------------------'
+         DFHMDF  POS=(2,41),LENGTH=38,ATTRB=(ASKIP,PROT),              X
+               INITIAL='--------------------------------------'
+         DFHMDF  POS=(3,3),LENGTH=8,ATTRB=(ASKIP,PROT),                X
+               INITIAL='Flight :'
+PDFLT    DFHMDF  POS=(3,13),LENGTH=8,ATTRB=(ASKIP,PROT)
+         DFHMDF  POS=(3,23),LENGTH=7,ATTRB=(ASKIP,PROT),               X
+               INITIAL='Route :'
+PDROUTE  DFHMDF  POS=(3,32),LENGTH=8,ATTRB=(ASKIP,PROT)
+         DFHMDF  POS=(3,42),LENGTH=6,ATTRB=(ASKIP,PROT),               X
+               INITIAL='Seat :'
+PDSEAT   DFHMDF  POS=(3,50),LENGTH=4,ATTRB=(ASKIP,PROT)
+         DFHMDF  POS=(3,56),LENGTH=8,ATTRB=(ASKIP,PROT),               X
+               INITIAL='Status :'
+PDSTAT   DFHMDF  POS=(3,66),LENGTH=10,ATTRB=(ASKIP,PROT)
+         DFHMDF  POS=(4,3),LENGTH=5,ATTRB=(ASKIP,PROT),                X
+               INITIAL='PNR :'
+PDPNR    DFHMDF  POS=(4,13),LENGTH=8,ATTRB=(ASKIP,PROT)
+         DFHMDF  POS=(4,23),LENGTH=7,ATTRB=(ASKIP,PROT),               X
+               INITIAL='Group :'
+PDGRP    DFHMDF  POS=(4,32),LENGTH=32,ATTRB=(ASKIP,PROT)
+         DFHMDF  POS=(5,3),LENGTH=6,ATTRB=(ASKIP,PROT),                X
+               INITIAL='Name :'
+PDNAME   DFHMDF  POS=(5,13),LENGTH=32,ATTRB=(ASKIP,PROT)
+         DFHMDF  POS=(5,47),LENGTH=5,ATTRB=(ASKIP,PROT),               X
+               INITIAL='Age :'
+PDAGE    DFHMDF  POS=(5,54),LENGTH=3,ATTRB=(ASKIP,PROT)
+         DFHMDF  POS=(5,59),LENGTH=6,ATTRB=(ASKIP,PROT),               X
+               INITIAL='Prot :'
+PDPROT   DFHMDF  POS=(5,67),LENGTH=10,ATTRB=(ASKIP,PROT)
+         DFHMDF  POS=(6,3),LENGTH=6,ATTRB=(ASKIP,PROT),                X
+               INITIAL='Type :'
+PDGTYP   DFHMDF  POS=(6,13),LENGTH=32,ATTRB=(ASKIP,PROT)
+         DFHMDF  POS=(6,47),LENGTH=30,ATTRB=(ASKIP,PROT),              X
+               INITIAL='medical/child<12/priority'
+         DFHMDF  POS=(7,3),LENGTH=9,ATTRB=(ASKIP,PROT),                X
+               INITIAL='Dietary :'
+PDDIET   DFHMDF  POS=(7,14),LENGTH=62,ATTRB=(ASKIP,PROT)
+         DFHMDF  POS=(8,3),LENGTH=9,ATTRB=(ASKIP,PROT),                X
+               INITIAL='Medical :'
+PDMED1   DFHMDF  POS=(8,14),LENGTH=62,ATTRB=(ASKIP,PROT)
+         DFHMDF  POS=(9,3),LENGTH=9,ATTRB=(ASKIP,PROT),                X
+               INITIAL='Medical2:'
+PDMED2   DFHMDF  POS=(9,14),LENGTH=62,ATTRB=(ASKIP,PROT)
+         DFHMDF  POS=(10,3),LENGTH=7,ATTRB=(ASKIP,PROT),               X
+               INITIAL='Notes :'
+PDNOTE1  DFHMDF  POS=(10,14),LENGTH=62,ATTRB=(ASKIP,PROT)
+         DFHMDF  POS=(11,3),LENGTH=8,ATTRB=(ASKIP,PROT),               X
+               INITIAL='Notes2 :'
+PDNOTE2  DFHMDF  POS=(11,14),LENGTH=62,ATTRB=(ASKIP,PROT)
+         DFHMDF  POS=(12,3),LENGTH=10,ATTRB=(ASKIP,PROT),              X
+               INITIAL='Adjacency:'
+PDADJ    DFHMDF  POS=(12,15),LENGTH=62,ATTRB=(ASKIP,PROT)
+         DFHMDF  POS=(13,3),LENGTH=9,ATTRB=(ASKIP,PROT),               X
+               INITIAL='Standby :'
+PDSTBY   DFHMDF  POS=(13,14),LENGTH=62,ATTRB=(ASKIP,PROT)
+         DFHMDF  POS=(14,3),LENGTH=7,ATTRB=(ASKIP,PROT),               X
+               INITIAL='Cabin :'
+PDCAB    DFHMDF  POS=(14,14),LENGTH=62,ATTRB=(ASKIP,PROT)
+         DFHMDF  POS=(15,3),LENGTH=6,ATTRB=(ASKIP,PROT),               X
+               INITIAL='Bump :'
+PDBUMP   DFHMDF  POS=(15,14),LENGTH=62,ATTRB=(ASKIP,PROT)
+         DFHMDF  POS=(16,2),LENGTH=38,ATTRB=(ASKIP,PROT),              X
+               INITIAL='--------------------------------------'
+         DFHMDF  POS=(16,41),LENGTH=38,ATTRB=(ASKIP,PROT),             X
+               INITIAL='--------------------------------------'
+         DFHMDF  POS=(17,3),LENGTH=62,ATTRB=(ASKIP,PROT),              X
+               INITIAL='Enter or PF12: back. PF3: exit.'
+         DFHMDF  POS=(18,3),LENGTH=62,ATTRB=(ASKIP,PROT),              X
+               INITIAL='Child<12: adult 18+ beside, same PNR/row.'
+         DFHMDF  POS=(19,3),LENGTH=62,ATTRB=(ASKIP,PROT),              X
+               INITIAL='C and D are across the aisle: NOT adjacent.'
+PDMSG    DFHMDF  POS=(22,5),LENGTH=70,ATTRB=(ASKIP,PROT,BRT)
+         DFHMDF  POS=(24,5),LENGTH=32,ATTRB=(ASKIP,PROT),              X
+               INITIAL='F3=Exit  F12=Back  Enter=Back'
+JRNMAP   DFHMDI  SIZE=(24,80),LINE=1,COLUMN=1
+         DFHMDF  POS=(1,34),LENGTH=13,ATTRB=(ASKIP,PROT,BRT),          X
+               INITIAL='FlyLo Journal'
+JLL01    DFHMDF  POS=(4,2),LENGTH=76,ATTRB=(ASKIP,PROT)
+JLL02    DFHMDF  POS=(5,2),LENGTH=76,ATTRB=(ASKIP,PROT)
+JLL03    DFHMDF  POS=(6,2),LENGTH=76,ATTRB=(ASKIP,PROT)
+JLL04    DFHMDF  POS=(7,2),LENGTH=76,ATTRB=(ASKIP,PROT)
+JLL05    DFHMDF  POS=(8,2),LENGTH=76,ATTRB=(ASKIP,PROT)
+JLL06    DFHMDF  POS=(9,2),LENGTH=76,ATTRB=(ASKIP,PROT)
+JLL07    DFHMDF  POS=(10,2),LENGTH=76,ATTRB=(ASKIP,PROT)
+JLL08    DFHMDF  POS=(11,2),LENGTH=76,ATTRB=(ASKIP,PROT)
+JLL09    DFHMDF  POS=(12,2),LENGTH=76,ATTRB=(ASKIP,PROT)
+JLL10    DFHMDF  POS=(13,2),LENGTH=76,ATTRB=(ASKIP,PROT)
+JLL11    DFHMDF  POS=(14,2),LENGTH=76,ATTRB=(ASKIP,PROT)
+JLL12    DFHMDF  POS=(15,2),LENGTH=76,ATTRB=(ASKIP,PROT)
+JRMSG    DFHMDF  POS=(22,5),LENGTH=70,ATTRB=(ASKIP,PROT,BRT)
+         DFHMDF  POS=(24,5),LENGTH=43,ATTRB=(ASKIP,PROT),              X
+               INITIAL='F3=Exit F12=Back PF7/PF8=Page Enter=Refresh'
+         DFHMSD  TYPE=FINAL
+         END     

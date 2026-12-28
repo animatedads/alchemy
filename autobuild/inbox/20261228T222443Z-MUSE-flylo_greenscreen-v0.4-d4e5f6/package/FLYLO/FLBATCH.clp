@@ -1,0 +1,8 @@
+PGM
+/* HOSTCMD */
+/* FLBATCH - submit the FlyLo daily report to batch. */
+ADDLIBLE FLYLO
+MONMSG MSGID(CPF2103)
+SBMJOB CMD(CALL PGM(FLYLO/FLRPT)) JOB(FLYLO)
+SNDPGMMSG MSG('FlyLo report submitted as job FLYLO')
+ENDPGM

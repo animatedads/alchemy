@@ -1,0 +1,65 @@
+{
+  "schema": "alchemy.autobuild.integration/0.3",
+  "package": {
+    "name": "flylo_greenscreen",
+    "version": "0.4",
+    "kind": "oorexx"
+  },
+  "tests": [
+    {
+      "name": "flylo-os4",
+      "argv": [
+        "rexx",
+        "tests/test_flylo_os4.rex"
+      ],
+      "timeout_seconds": 1800
+    },
+    {
+      "name": "rpg-strict",
+      "argv": [
+        "python3",
+        "tools/check_rpg_strict.py"
+      ],
+      "timeout_seconds": 120
+    }
+  ],
+  "publish": {
+    "tree": {
+      "source": ".",
+      "path": "packages/flylo_greenscreen_v0.4"
+    }
+  },
+  "environment": {
+    "set": {
+      "ALCHEMY_REPO_ROOT": "${REPO_ROOT}",
+      "ESTATE_PACKAGES": "${REPO_ROOT}/packages"
+    },
+    "prepend_path": [],
+    "rexx_path": {
+      "mode": "prepend",
+      "entries": [
+        "${REPO_ROOT}/packages/oorexx_as400_platform_v0.1-dev33/src",
+        "${REPO_ROOT}/packages/nosqlserver_v0.94-dev1/src",
+        "${REPO_ROOT}/packages/alchemy_objects_v0.8/src",
+        "${REPO_ROOT}/packages/oorexx_crypto_v0.1/src",
+        "${REPO_ROOT}/packages/oorexx_asm_machine_v0.1-dev43/src",
+        "${REPO_ROOT}/packages/oorexx_screen_designer_v0.1-dev10/plugins/screens",
+        "${REPO_ROOT}/packages/oorexx_oodialog_designer_v0.84/src",
+        "${REPO_ROOT}/packages/oorexx_terminal_machine_v0.22-candidate27/src",
+        "${REPO_ROOT}/packages/oorexx_queue_fabric_v0.9-dev15/src",
+        "${REPO_ROOT}/packages/oorexx_foreign_runtime_v0.22.6/rexx",
+        "${REPO_ROOT}/packages/oorexx_text_extender_v0.1-dev1/src",
+        "${REPO_ROOT}/packages/oorexx_storage_fabric_v0.1-dev24-zoning2/src",
+        "${REPO_ROOT}/packages/oorexx_ldap_identity_v0.1-dev9",
+        "${REPO_ROOT}/packages/oorexx_cisco_switch_v3.3.1/src",
+        "${REPO_ROOT}/packages/oorexx_cloud_emulator_v1.2.0/src",
+        "${REPO_ROOT}/packages/oorexx_snmp_v0.1-dev2/src",
+        "${REPO_ROOT}/packages/oorexx_event_runtime_v0.1-dev1/src",
+        "${REPO_ROOT}/packages/oorexx_snmp_wire_v0.1-dev1/src",
+        "${REPO_ROOT}/packages/oorexx_imap_v0.1-dev23/src",
+        "${REPO_ROOT}/packages/oorexx_smtp_secure_stack_v0.1-dev9.2",
+        "${REPO_ROOT}/packages/oorexx_crypto_auth/src"
+      ]
+    }
+  }
+}

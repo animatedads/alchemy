@@ -1,0 +1,42 @@
+     A* FlyLo display file - 5250 DDS, 24x80. Architecture: Tom Dyer.
+     A                                      DSPSIZ(24 80 *DS3)
+     A          R SEARCH
+     A                                      CA03(03 'Exit')
+     A                                      CA12(12 'Cancel')
+     A                                  1 26'FlyLo Journey Search'
+     A                                      DSPATR(HI)
+     A                                  3  5'From . . . . . . :'
+     A            SRFROM         3A  B  3 24
+     A                                  4  5'To . . . . . . . :'
+     A            SRTO           3A  B  4 24
+     A                                  5  5'Ruleset . . . . :'
+     A            SRRULE        14A  B  5 24
+     A                                  5 42'FLYLO_VALUE / FLYLO_LIGHT'
+     A                                  6  5'Passengers . . . :'
+     A            SRPAX          2S 0B  6 24
+     A                                  8  5'SYD-LON VALUE 245000 AUD'
+     A                                  9  5'SYD-LON LIGHT: zero through fares'
+     A            SROFFER       76A  O 11  2
+     A            SRMSG         70A  O 22  5DSPATR(HI)
+     A                                 24  5'F3=Exit  F12=Cancel  Enter=Process'
+     A          R BOOK
+     A                                      CA03(03 'Exit')
+     A                                      CA12(12 'Cancel')
+     A                                  1 26'FlyLo Booking'
+     A                                      DSPATR(HI)
+     A            BKOFFER       76A  O  3  2
+     A                                  5  5'Passenger name . :'
+     A            BKNAME        30A  B  5 24
+     A                                  6  5'Payment token . . :'
+     A            BKTOKEN       20A  B  6 24
+     A                                  7  5'Accept COC-2027.1 :'
+     A            BKACC          1A  B  7 24
+     A                                  7 28'Y/N'
+     A                                  8  5'Confirm booking . :'
+     A            BKCONF         1A  B  8 24
+     A                                  8 28'Y/N'
+     A                                  9  5'Cabin F/Y . . . . :'
+     A            BKCLASS        1A  B  9 24
+     A                                  9 28'F = 3x fare, first seats'
+     A            BKMSG         70A  O 22  5DSPATR(HI)
+     A                                 24  5'F3=Exit  F12=Cancel  Enter=Process'
