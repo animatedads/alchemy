@@ -1,0 +1,116 @@
+{
+  "schema": "alchemy.autobuild.integration/0.3",
+  "package": {
+    "name": "nosqlserver",
+    "version": "0.94-dev9",
+    "kind": "oorexx"
+  },
+  "working_directory": ".",
+  "environment": {
+    "set": {
+      "LD_LIBRARY_PATH": "${REPO_ROOT}/packages/oorexx_foreign_runtime_v0.22.6/build:${REPO_ROOT}/packages/oorexx_crypto_v0.8.6/native:/usr/local/lib:/usr/lib"
+    },
+    "prepend_path": [],
+    "rexx_path": {
+      "mode": "replace",
+      "entries": [
+        "${PACKAGE_ROOT}/src",
+        "${REPO_ROOT}/packages/alchemy_objects_v0.8/src",
+        "${REPO_ROOT}/packages/oorexx_crypto_v0.8.6/src",
+        "${REPO_ROOT}/packages/runtime_reference_v0.4/src",
+        "${REPO_ROOT}/packages/oorexx_foreign_runtime_v0.22.6/rexx"
+      ],
+      "require_entries": true
+    },
+    "require_dirs": [],
+    "report": []
+  },
+  "tests": [
+    {
+      "name": "db2-personality-sqlite",
+      "argv": [
+        "sh",
+        "-c",
+        "d=$(mktemp -d) && make -C native OOREXX_PREFIX=/usr/local >/dev/null 2>&1; LD_LIBRARY_PATH=$PWD/native:$LD_LIBRARY_PATH rexx tests/v094_db2_personality_sqlite.rex create $d/t.sqlite && LD_LIBRARY_PATH=$PWD/native:$LD_LIBRARY_PATH rexx tests/v094_db2_personality_sqlite.rex reopen $d/t.sqlite"
+      ],
+      "timeout_seconds": 300
+    },
+    {
+      "name": "db2-personality-sqlite-atomic",
+      "argv": [
+        "sh",
+        "-c",
+        "d=$(mktemp -d)\nmake -C native OOREXX_PREFIX=/usr/local >/dev/null 2>&1\nexport LD_LIBRARY_PATH=$PWD/native:$LD_LIBRARY_PATH\nrexx tests/v094_db2_personality_sqlite_atomic.rex setup $d/t.sqlite || exit 1\nrexx tests/v094_db2_personality_sqlite_atomic.rex halfway $d/t.sqlite || exit 1\nrexx tests/v094_db2_personality_sqlite_atomic.rex child $d/t.sqlite 3000 $d/ready &\npid=$!\nfor i in $(seq 1 2000); do [ -f $d/t.sqlite-journal ] && break; kill -0 $pid 2>/dev/null || break; sleep 0.01; done\nkill -9 $pid 2>/dev/null\nwait $pid 2>/dev/null\nrexx tests/v094_db2_personality_sqlite_atomic.rex verify $d/t.sqlite 3000"
+      ],
+      "timeout_seconds": 300
+    },
+    {
+      "name": "literal-whitespace",
+      "argv": [
+        "sh",
+        "-c",
+        "d=$(mktemp -d) && make -C native OOREXX_PREFIX=/usr/local >/dev/null 2>&1; LD_LIBRARY_PATH=$PWD/native:$LD_LIBRARY_PATH rexx tests/v094_literal_whitespace.rex $d/t.sqlite"
+      ],
+      "timeout_seconds": 300
+    },
+    {
+      "name": "quoted-keywords",
+      "argv": [
+        "sh",
+        "-c",
+        "d=$(mktemp -d) && make -C native OOREXX_PREFIX=/usr/local >/dev/null 2>&1; LD_LIBRARY_PATH=$PWD/native:$LD_LIBRARY_PATH rexx tests/v094_quoted_keywords.rex $d/t.sqlite"
+      ],
+      "timeout_seconds": 300
+    },
+    {
+      "name": "not-in-3vl",
+      "argv": [
+        "sh",
+        "-c",
+        "d=$(mktemp -d) && make -C native OOREXX_PREFIX=/usr/local >/dev/null 2>&1; LD_LIBRARY_PATH=$PWD/native:$LD_LIBRARY_PATH rexx tests/v094_not_in_3vl.rex $d/t.sqlite"
+      ],
+      "timeout_seconds": 300
+    },
+    {
+      "name": "change-journal",
+      "argv": [
+        "sh",
+        "-c",
+        "d=$(mktemp -d) && make -C native OOREXX_PREFIX=/usr/local >/dev/null 2>&1; export LD_LIBRARY_PATH=$PWD/native:$LD_LIBRARY_PATH; rexx tests/v094_change_journal.rex main $d/t.sqlite && rexx tests/v094_change_journal.rex restart $d/t.sqlite && cp tests/fixtures/v074_sqlite_native_fixture.sqlite $d/f.sqlite && rexx tests/v094_change_journal.rex fixture $d/f.sqlite"
+      ],
+      "timeout_seconds": 300
+    },
+    {
+      "name": "function-registry",
+      "argv": [
+        "sh",
+        "-c",
+        "d=$(mktemp -d) && rexx tests/v094_sql_function_registry.rex $d"
+      ],
+      "timeout_seconds": 120
+    },
+    {
+      "name": "provider-rowids",
+      "argv": [
+        "sh",
+        "-c",
+        "d=$(mktemp -d) && make -C native OOREXX_PREFIX=/usr/local >/dev/null 2>&1; LD_LIBRARY_PATH=$PWD/native:$LD_LIBRARY_PATH rexx tests/v094_provider_rowids.rex $d/t.sqlite"
+      ],
+      "timeout_seconds": 120
+    },
+    {
+      "name": "smokes",
+      "argv": [
+        "sh",
+        "tests/run_autobuild_smokes.sh"
+      ],
+      "timeout_seconds": 1800
+    }
+  ],
+  "publish": {
+    "tree": {
+      "source": ".",
+      "path": "packages/nosqlserver_v0.94-dev9"
+    }
+  }
+}
