@@ -1,0 +1,383 @@
+/* AdController.cls - a virtual domain controller: a machine on the switch
+   with one copy of the domain.
+     53/udp        DNS: A and SRV records of the domain (estate DNS server)
+     88/tcp        logon                       our own simple form
+     135/tcp       where is the directory's port?          our own form
+     49667/tcp     replication, RID pools                  our own form
+     389/tcp       LDAP: the estate's real server, real LDAP bytes
+     9389/tcp      AD web services: where AD PowerShell goes. The same LDAP
+                   here, not Microsoft's SOAP
+   Architecture: Tom Dyer. Code: Claude (Opus 5.6), 28 Dec 2026. */
+::options digits 20
+
+::class AdController subclass TcpEndpoint public
+::constant module_version "0.1-dev2"
+::constant module_lastChanged "2026-12-28"
+::constant RPC_PORT 49667
+::attribute domain get
+::attribute net get
+::attribute running get
+::attribute waker                            /* asked before each piece of work; .nil: nobody */
+::attribute quarantined                      /* it was put back to an old copy, and a partner noticed */
+::attribute links get                        /* partner -> directory of the last results */
+::method init
+  expose domain net zone zoneUsn associations running links keyMark quarantined waker
+  use strict arg domain, mac, ip, vlan, gateway = "", mask = "255.255.255.0"
+  self~init:super(domain~dcName, mac, ip, vlan, "Windows Server", "Host")
+  net = .AdNet~new(self, ip, gateway, mask)
+  zone = .nil; zoneUsn = -1; associations = .set~new; running = .false; links = .directory~new
+  keyMark = 0; quarantined = .false; waker = .nil
+::method start
+  expose domain running
+  self~listen(389, .AdLdapPort~new(self, 389, .false))
+  self~listen(9389, .AdLdapPort~new(self, 9389, .true))
+  self~listen(88, .AdLinePort~new(self, "LOGON"))
+  self~listen(135, .AdLinePort~new(self, "MAP"))
+  self~listen(self~RPC_PORT, .AdLinePort~new(self, "REPLICA"))
+  running = .true
+/* the directory service stops; the machine, and its DNS, still run */
+::method stop
+  expose running
+  do port over .array~of(389, 9389, 88, 135, self~RPC_PORT); self~listen(port, .nil); end
+  self~hangUp
+  running = .false
+/* Each LDAP conversation is a thread of the real server that waits for
+   bytes. A program must end them, or it will not end itself. */
+::method hangUp
+  expose associations
+  do a over associations~makeArray; a~finish; end
+  associations = .set~new
+::method associate
+  expose associations
+  use strict arg a
+  associations~put(a)
+::method dissociate
+  expose associations
+  use strict arg a
+  a~finish
+  if associations~hasItem(a) then associations~remove(a)
+
+/* has it a copy of the domain? A new controller asks its founder first */
+::method awake
+  expose domain waker
+  if domain~top <> "" then return .true
+  if waker \== .nil then waker~wake
+  return domain~top <> ""
+
+/* ------------------------------------------------------------ DNS */
+::method receiveFrame
+  use arg frame
+  if self~variedOff then return "DROP endpoint-varied-off" self~name
+  if self~queueDepth > 200 then self~clearQueue
+  if frame["proto"] = "tcp", frame["payload"] = "tcp-syn", frame["dstIp"] = self~ipAddress, wordpos(frame["dstMac"]~upper, self~macAddress "FFFF.FFFF.FFFF") > 0 then do
+    /* the port test of the switch package's hosts: a word, not TCP */
+    word = "tcp-rst"; h = self~listeners[frame["dstPort"]]
+    if h \== .nil then word = "tcp-syn-ack"
+    return self~sendFrame(frame["srcMac"], "tcp", self~ipAddress, frame["srcIp"], frame["dstPort"], 64, "", word)
+  end
+  if frame["proto"] <> "udp" | frame["dstPort"] <> 53 | frame["dstIp"] <> self~ipAddress | wordpos(frame["dstMac"]~upper, self~macAddress "FFFF.FFFF.FFFF") = 0 then return self~receiveFrame:super(frame)
+  if \self~awake then return "DROP dns-not-ready" self~name
+  p = frame["payload"]
+  if p~left(10) = "dns-query:" then do     /* the token form of the switch package's hosts */
+    host = p~substr(11); ip = self~addressOf(host)
+    if ip = "" then word = "dns-nxdomain:" || host
+    else word = "dns-answer:" || host || ":" || ip
+    return self~sendFrame(frame["srcMac"], "udp", self~ipAddress, frame["srcIp"], 50000, 64, "", word)
+  end
+  dg = .UdpDatagram~decode(p)
+  if dg == .nil then return self~receiveFrame:super(frame)
+  reply = self~zone~answer(dg["data"])
+  if reply == .nil then return "DROP dns-not-a-query"
+  return self~sendFrame(frame["srcMac"], "udp", self~ipAddress, frame["srcIp"], dg["srcPort"], .UdpDatagram~frameSize(reply), "", .UdpDatagram~encode(53, reply))
+::method addressOf
+  expose domain
+  use strict arg host
+  host = host~strip("T", ".")~lower
+  if host = domain~dnsName then return self~ipAddress
+  suffix = "." || domain~dnsName
+  if host~right(suffix~length) <> suffix then return ""
+  id = domain~idBySam(host~left(host~length - suffix~length) || "$")
+  if id = "" then return ""
+  return domain~get(id, "ipAddress")
+/* the AD-integrated zone, from the computer accounts */
+::method zone
+  expose domain zone zoneUsn
+  if zoneUsn = domain~usn, zone \== .nil then return zone
+  top = domain~dnsName || "."; me = domain~dcName~lower || "." || top
+  rows = .array~new
+  rows~append(.DnsRdata~record(top, "SOA", 3600, .array~of(me, "hostmaster." || top, domain~usn, 900, 600, 86400, 3600)))
+  rows~append(.DnsRdata~record(top, "NS", 3600, .array~of(me)))
+  seen = .set~new
+  do e over domain~directory~entriesOfKind("PRINCIPAL")
+    id = e~entityId
+    if domain~kindOf(id) <> "COMPUTER" then iterate
+    ip = domain~get(id, "ipAddress"); host = e~loginName~strip("T", "$")~lower
+    if ip = "" | .DnsWire~encodeName(host || "." || top) == .nil then iterate
+    rows~append(.DnsRdata~record(host || "." || top, "A", 1200, .array~of(ip)))
+    if domain~get(id, "isdc") <> "TRUE" then iterate
+    names = .array~of("88 _kerberos._tcp.dc._msdcs", "389 _ldap._tcp.dc._msdcs", "389 _ldap._tcp", "88 _kerberos._tcp", "389 _ldap._tcp." || domain~get(id, "site") || "._sites.dc._msdcs")
+    if domain~policy("fsmoPdc")~caselessEquals(host) then names~append("389 _ldap._tcp.pdc._msdcs")
+    do n over names
+      parse var n port owner
+      rows~append(.DnsRdata~record(owner || "." || top, "SRV", 600, .array~of(0, 100, port, host || "." || top)))
+    end
+    if \seen~hasIndex(ip) then do; rows~append(.DnsRdata~record(top, "A", 600, .array~of(ip))); seen~put(ip); end
+  end
+  zone = .DnsSnapshot~new(top, rows); zoneUsn = domain~usn
+  return zone
+
+/* ------------------------------------------------------------ logon */
+::method answerLine
+  expose domain
+  use strict arg service, line
+  parse var line verb rest
+  if \self~awake then return .array~of("END NO NO-DC")
+  select
+    when service = "MAP" then return .array~of("END" self~RPC_PORT)
+    when service = "LOGON", verb = "AS" | verb = "PDC" then do
+      parse var rest hexName when proof
+      if abs(when - domain~time) > domain~ALLOWED_SKEW then return .array~of("END NO SKEW")
+      id = domain~idByLogon(x2c(hexName))
+      code = domain~check(id, proof, when)
+      if code = "52e", verb = "AS" then code = self~askPdc(rest)
+      if code <> "OK" then return .array~of("END NO" code)
+      if verb = "PDC" then return .array~of("END OK")
+      return .array~of("END OK" domain~issue(id))
+    end
+    when service = "REPLICA", verb = "PULL" then do
+      parse var rest since who itsUsn
+      /* we know changes of his that he does not know himself: USN rollback */
+      if domain~watermarks~hasIndex(who) then if domain~watermarks[who] > itsUsn then return .array~of("END ROLLBACK")
+      if self~quarantined then return .array~of("HIM", "END ROLLBACK")
+      out = domain~changesSince(since, who)
+      out~append("END" domain~usn)
+      return out
+    end
+    when service = "REPLICA", verb = "RIDS" then do
+      if \domain~policy("fsmoRid")~caselessEquals(domain~dcName) then return .array~of("END NO NOT-MASTER")
+      range = self~grant
+      return .array~of("END OK" range)
+    end
+    when service = "REPLICA", verb = "NOTIFY" then return .array~of("END" self~pull(rest))
+    otherwise return .array~of("END NO WHAT")
+  end
+/* a password that is wrong here may be right at the PDC emulator, which
+   hears of every change at once */
+::method askPdc private
+  expose domain net
+  use strict arg rest
+  pdc = domain~policy("fsmoPdc")
+  if pdc~caselessEquals(domain~dcName) then return "52e"
+  s = net~open(self~partnerIp(pdc), 88)
+  if s~isA(.String) then return "52e"
+  a = s~ask("PDC" rest); s~close
+  if a == .nil then return "52e"
+  parse value a[1] with . yes code
+  if yes <> "OK" then return "52e"
+  return "OK"
+
+/* ------------------------------------------------------------ partners */
+::method partnerIp
+  expose domain
+  use strict arg name
+  id = domain~idBySam(name || "$")
+  if id = "" then return ""
+  return domain~get(id, "ipAddress")
+::method partners
+  expose domain
+  out = .array~new
+  do e over domain~directory~entriesOfKind("PRINCIPAL")
+    if domain~get(e~entityId, "isdc") <> "TRUE" then iterate
+    n = e~loginName~strip("T", "$")
+    if \n~caselessEquals(domain~dcName) then out~append(n~upper)
+  end
+  return out~sort
+::method dial private
+  expose net
+  use strict arg ip
+  if ip = "" then return "NO-ROUTE"
+  s = net~open(ip, 135)
+  if s~isA(.String) then return s
+  a = s~ask("MAP"); s~close
+  if a == .nil then return "TIMEOUT"
+  return net~open(ip, a[1]~word(2))
+/* fetch what a partner has that we have not. Answers 0 or a Windows error
+   number: 1722 not reachable, 8456 refused because its past does not fit */
+::method pull
+  expose domain links quarantined
+  use strict arg partner, ip = ""
+  partner = partner~upper
+  if ip = "" then ip = self~partnerIp(partner)
+  if \links~hasIndex(partner) then do
+    links[partner] = .directory~new
+    links[partner]["failures"] = 0; links[partner]["success"] = ""; links[partner]["result"] = 0
+  end
+  l = links[partner]; l["attempt"] = domain~time
+  since = 0
+  if domain~watermarks~hasIndex(partner) then since = domain~watermarks[partner]
+  s = self~dial(ip); a = .nil
+  if \s~isA(.String) then do; a = s~ask("PULL" since domain~dcName domain~usn); s~close; end
+  if a == .nil then code = 1722
+  else do
+    parse value a[a~items] with . upTo
+    a~delete(a~items)
+    if upTo = "ROLLBACK" then do
+      code = 8456
+      if \self~asksRolledBack(partner, a) then quarantined = .true
+    end
+    else if upTo < since then code = 8456   /* the partner was put back to an old copy */
+    else do; domain~learn(partner, a, upTo); code = 0; end
+  end
+  l["result"] = code
+  if code = 0 then do; l["success"] = domain~time; l["failures"] = 0; end
+  else l["failures"] = l["failures"] + 1
+  return code
+/* "ROLLBACK" says that one of the two is out of date: which? */
+::method asksRolledBack private
+  use strict arg partner, answer
+  return answer~hasItem("HIM")
+/* account numbers come in blocks from one controller, the RID master */
+::method grant private
+  expose domain
+  top = domain~top; from = domain~get(top, "ridAvailable")
+  if from = "" then from = 1000 + domain~ridBlock
+  domain~store(top, "ridAvailable", from + domain~ridBlock)
+  return from (from + domain~ridBlock - 1)
+::method topUp
+  expose domain
+  if \self~running then return
+  if domain~ridEnd - domain~ridNext + 1 > domain~ridBlock / 2 then return
+  if domain~ridNext <= domain~ridEnd then return      /* the next block is asked for when this one ends */
+  master = domain~policy("fsmoRid")
+  if master~caselessEquals(domain~dcName) then range = self~grant
+  else do
+    s = self~dial(self~partnerIp(master))
+    if s~isA(.String) then return
+    a = s~ask("RIDS" domain~dcName); s~close
+    if a == .nil then return
+    parse value a[1] with . yes range
+    if yes <> "OK" then return
+  end
+  parse var range from to
+  domain~ridNext = from; domain~ridEnd = to
+/* after each piece of work: a new password is told to the PDC emulator */
+::method settle
+  expose domain keyMark
+  high = domain~keyUsn
+  if high <= keyMark then return
+  keyMark = high
+  pdc = domain~policy("fsmoPdc")
+  if pdc~caselessEquals(domain~dcName) then return
+  s = self~dial(self~partnerIp(pdc))
+  if s~isA(.String) then return
+  s~ask("NOTIFY" domain~dcName); s~close
+
+/* LDAP: the bytes that arrive are handed to a thread of the real server */
+::class AdLdapPort public
+::constant module_version "0.1-dev2"
+::constant module_lastChanged "2026-12-28"
+::method init
+  expose controller port conversation
+  use strict arg controller, port, sealed
+  conversation = .AdConversation~new(controller~domain, sealed)
+::method onConnect
+  expose controller port conversation
+  use arg conn
+  a = .AdAssociation~new
+  conn~appData["association"] = a
+  controller~associate(a)
+  .AdLdapServer~new(controller~domain, conversation, port, a)~serveClientAsync(a)
+::method onData
+  expose controller
+  use arg conn, data
+  /* talk to other controllers only from here: the server's thread must
+     never wait for the network that this thread is holding */
+  controller~topUp
+  out = conn~appData["association"]~exchange(data)
+  controller~settle
+  if out \== "" then conn~send(out)
+::method onPeerClose
+  use arg conn
+  self~onClose(conn, "closed")
+  conn~close
+::method onClose
+  expose controller
+  use arg conn, why
+  controller~dissociate(conn~appData["association"])
+
+/* the seam between the wire and the real server's thread. The two take
+   turns, so a run is the same every time */
+::class AdAssociation public
+::constant module_version "0.1-dev2"
+::constant module_lastChanged "2026-12-28"
+::method init
+  expose inbox outbox waiting over
+  inbox = ""; outbox = ""; waiting = .false; over = .false
+::method exchange
+  expose inbox outbox waiting over
+  use strict arg data
+  inbox = inbox || data; waiting = .false
+  guard on when waiting | over
+  out = outbox; outbox = ""
+  return out
+::method finish
+  expose over
+  over = .true
+/* until a whole request is here, or the conversation is over */
+::method awaitRequest
+  expose inbox waiting over
+  if \.AdStream~whole(inbox) then do
+    waiting = .true
+    guard on when .AdStream~whole(inbox) | over
+    waiting = .false
+  end
+::method ldapNativeHandle
+  return self
+::method ldapWaitReadable
+  expose inbox
+  use arg seconds
+  if .AdStream~whole(inbox) then return 1
+  return -1
+::method ldapRecv
+  expose inbox
+  use strict arg wanted
+  if inbox == "" then return .nil
+  part = inbox~left(min(wanted, inbox~length))
+  inbox = inbox~substr(part~length + 1)
+  return part
+::method ldapSend
+  expose outbox
+  use strict arg bytes
+  outbox = outbox || bytes
+  return bytes~length
+::method ldapClose
+  self~finish
+
+::class AdLinePort public
+::constant module_version "0.1-dev2"
+::constant module_lastChanged "2026-12-28"
+::method init
+  expose controller service
+  use strict arg controller, service
+::method onConnect
+  use arg conn
+  conn~appData["held"] = ""
+::method onData
+  expose controller service
+  use arg conn, data
+  held = conn~appData["held"] || data
+  do while held~pos("0a"x) > 0
+    parse var held line "0a"x held
+    out = .mutableBuffer~new
+    do row over controller~answerLine(service, line); out~append(row, "0a"x); end
+    conn~send(out~string)
+  end
+  conn~appData["held"] = held
+::method onPeerClose
+  use arg conn
+  conn~close
+
+::requires "AdPersonality.cls"
+::requires "AdNet.cls"
+::requires "DnsSnapshot.cls"
+::requires "DnsRdata.cls"

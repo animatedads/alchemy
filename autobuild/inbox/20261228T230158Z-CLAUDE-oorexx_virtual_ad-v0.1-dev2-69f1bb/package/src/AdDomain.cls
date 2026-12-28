@@ -1,0 +1,825 @@
+/* AdDomain.cls - one domain controller's copy of a virtual AD domain.
+   Architecture: Tom Dyer. Code: Claude (Opus 5.6), 28 Dec 2026.
+
+   The people, groups, computers and OUs are entities of the estate's real
+   IdentityDirectory (oorexx_ldap_identity, unmodified). The directory holds
+   what it has a place for: address (DN), login name, display name, state,
+   membership. AD's own facts (SID, password, lockout, description, ...) stand
+   beside it here, keyed by the same entity id, and never enter the core.
+
+   Every attribute also has a stamp: version, time, origin, local USN. Two
+   controllers that changed the same thing settle it as AD does: the higher
+   version wins, then the later time, then the origin. Members are stamped one
+   by one, so two additions to one group both survive.
+
+   A refusal is a DirectoryResult whose code begins with AD_ or LDAP_. */
+::options digits 20
+
+::class AdDomain public
+::constant module_version "0.1-dev2"
+::constant module_lastChanged "2026-12-28"
+::constant ALLOWED_SKEW 300                          /* Kerberos: five minutes */
+::attribute dnsName get
+::attribute netbios get
+::attribute baseDn get
+::attribute domainSid get
+::attribute dcName get
+::attribute directory get
+::attribute clock get
+::attribute skew                             /* this controller's clock error */
+::attribute usn get
+::attribute watermarks get                   /* partner -> the USN we have up to */
+::attribute ridNext
+::attribute ridEnd
+::attribute ridBlock
+::attribute generation get                   /* grows when the copy is replaced */
+
+::method init
+  expose dnsName netbios baseDn domainSid dcName directory clock skew usn facts stamps kinds watermarks ridNext ridEnd ridBlock serial generation anc ancUsn
+  use strict arg dnsName, dcName, clock
+  .AdCrypto~install
+  dnsName = dnsName~lower
+  dcName = dcName~upper
+  parse var dnsName first "."
+  netbios = first~upper~left(min(15, first~length))
+  baseDn = "DC=" || dnsName~changestr(".", ",DC=")
+  h = .DirectoryCanonical~hash("virtual-ad-sid:" || dnsName)
+  domainSid = "S-1-5-21-" || x2d(h~substr(1, 8)) || "-" || x2d(h~substr(9, 8)) || "-" || x2d(h~substr(17, 8))
+  skew = 0; ridBlock = 500; generation = 0
+  self~empty
+::method empty private
+  expose dcName directory usn facts stamps kinds watermarks ridNext ridEnd serial generation anc ancUsn
+  directory = .IdentityDirectory~new("virtual-ad-" || dcName)
+  facts = .directory~new; stamps = .directory~new; kinds = .directory~new
+  watermarks = .directory~new
+  usn = 0; serial = 0; ridNext = 0; ridEnd = -1; generation = generation + 1
+  anc = .directory~new; ancUsn = -1
+::method time
+  expose clock skew
+  return clock~now + skew
+
+/* ------------------------------------------------------------ the first day */
+/* what dcpromo leaves behind. Only the first controller founds a domain; the
+   others replicate it. */
+::method found
+  expose baseDn dnsName ridNext ridEnd ridBlock dcName
+  use strict arg adminPassword
+  ridNext = 1000; ridEnd = 1000 + ridBlock - 1
+  top = self~place("DOMAIN", "", baseDn, .array~of("name" word(dnsName~translate(" ", "."), 1)))
+  do pair over .array~of("lockoutThreshold 5", "lockoutMinutes 30", "minPwdLength 7", "maxPwdDays 42", -
+      "fsmoRid" dcName, "fsmoPdc" dcName)
+    parse var pair key value
+    self~store(top, key, value)
+  end
+  self~store(top, "krbtgtKey", .DirectoryCanonical~hash("krbtgt:" || dnsName || ":" || dcName))
+  do c over .array~of("Users", "Computers", "Builtin", "LostAndFound", "Deleted Objects")
+    self~place("CONTAINER", top, "CN=" || c, .array~new)
+  end
+  self~place("OU", top, "OU=Domain Controllers", .array~new)
+  users = self~idByDn("CN=Users," || baseDn); builtin = self~idByDn("CN=Builtin," || baseDn)
+  do g over .array~of("512 Domain Admins", "513 Domain Users", "515 Domain Computers", "516 Domain Controllers", "519 Enterprise Admins")
+    parse var g rid name
+    self~place("GROUP", users, "CN=" || name, .array~of("sAMAccountName" name, "rid" rid, "groupType -2147483646", "isCriticalSystemObject TRUE"))
+  end
+  self~place("GROUP", builtin, "CN=Administrators", .array~of("sAMAccountName Administrators", "rid 544", "groupType -2147483643", "isCriticalSystemObject TRUE"))
+  admin = self~place("USER", users, "CN=Administrator", .array~of("sAMAccountName Administrator", "rid 500", "isCriticalSystemObject TRUE"))
+  self~setKey(admin, adminPassword)
+  self~store(admin, "neverExpires", "TRUE")
+  self~store(admin, "enabled", "1")
+  self~link(self~idByDn("CN=Domain Admins,CN=Users," || baseDn), admin, "1")
+  self~link(self~idByDn("CN=Administrators,CN=Builtin," || baseDn), self~idByDn("CN=Domain Admins,CN=Users," || baseDn), "1")
+  return top
+
+/* ------------------------------------------------------------ reading */
+::method ids
+  expose directory
+  out = .array~new
+  do e over directory~allEntries; out~append(e~entityId); end
+  return out
+::method kindOf
+  expose kinds
+  use strict arg id
+  if kinds~hasIndex(id) then return kinds[id]
+  return ""
+::method exists
+  expose directory
+  use strict arg id
+  return directory~entryById(id) \== .nil
+::method dnOf
+  expose directory
+  use strict arg id
+  e = directory~entryById(id)
+  if e == .nil then return ""
+  return e~dn
+::method idByDn
+  expose directory
+  use strict arg dn
+  e = directory~entryByDn(dn)
+  if e \== .nil then return e~entityId
+  /* the same name written another way: spaces, escapes */
+  p = .LdapDn~parse(dn)
+  if \p~ok then return ""
+  e = directory~entryByDn(p~value~canonicalText)
+  if e == .nil then return ""
+  return e~entityId
+::method top
+  expose baseDn
+  return self~idByDn(baseDn)
+::method parentId
+  use strict arg id
+  if self~kindOf(id) = "DOMAIN" then return ""
+  p = .LdapDn~parse(self~dnOf(id))
+  if \p~ok then return ""
+  return self~idByDn(p~value~parentText)
+/* the values with a home in the core are read from the core */
+::method get
+  expose directory facts
+  use strict arg id, key
+  key = key~lower
+  e = directory~entryById(id)
+  if e \== .nil then select
+    when key = "place" then return self~parentId(id) .AdDomain~rdnOf(e~dn)
+    when key~left(7) = "member:" then return e~hasMember(key~substr(8))~string
+    when e~kind = "PRINCIPAL", key = "enabled" then return (e~state = "ACTIVE")~string
+    when e~kind = "PRINCIPAL", key = "samaccountname" then return e~loginName
+    when e~kind = "PRINCIPAL", key = "displayname" then return e~displayName
+    otherwise nop
+  end
+  if \facts~hasIndex(id) then return ""
+  v = facts[id]~at(key)
+  if v == .nil then return ""
+  return v
+::method factNames
+  expose facts
+  use strict arg id
+  if \facts~hasIndex(id) then return .array~new
+  return facts[id]~allIndexes~sort
+::method stampOf
+  expose stamps
+  use strict arg id, key
+  if \stamps~hasIndex(id) then return ""
+  s = stamps[id]~at(key~lower)
+  if s == .nil then return ""
+  return s
+::method rdnOf class
+  use strict arg dn
+  p = .LdapDn~parse(dn)
+  a = p~value~rdns[1]~avas[1]
+  return a~attributeType~upper || "=" || .LdapDn~escapeValue(a~value)
+::method nameOf
+  use strict arg id
+  if self~kindOf(id) = "DOMAIN" then return self~get(id, "name")
+  return .LdapDn~parse(self~dnOf(id))~value~rdns[1]~avas[1]~value
+::method policy
+  use strict arg key
+  return self~get(self~top, key)
+::method idBySam
+  expose directory facts
+  use strict arg sam
+  do e over directory~allEntries
+    if e~kind = "PRINCIPAL" then do
+      if e~loginName~caselessEquals(sam) then return e~entityId
+    end
+    else if e~kind = "GROUP" then if self~get(e~entityId, "samaccountname")~caselessEquals(sam) then return e~entityId
+  end
+  return ""
+/* DOMAIN\user, user@domain, a DN or a plain account name */
+::method idByLogon
+  expose netbios dnsName directory
+  use strict arg name
+  if name~pos("\") > 0 then do
+    parse var name dom "\" sam
+    if \dom~caselessEquals(netbios) then return ""
+    return self~idBySam(sam)
+  end
+  if name~pos("@") > 0 then do
+    do e over directory~entriesOfKind("PRINCIPAL")
+      if self~get(e~entityId, "userprincipalname")~caselessEquals(name) then return e~entityId
+    end
+    parse var name sam "@" dom
+    if dom~caselessEquals(dnsName) then return self~idBySam(sam)
+    return ""
+  end
+  if name~pos("=") > 0 then return self~idByDn(name)
+  return self~idBySam(name)
+::method sidOf
+  expose domainSid
+  use strict arg id
+  if self~kindOf(id) = "DOMAIN" then return domainSid
+  rid = self~get(id, "rid")
+  if rid = "" then return ""
+  if rid = 544 then return "S-1-5-32-544"
+  return domainSid || "-" || rid
+::method members
+  expose directory
+  use strict arg id
+  e = directory~entryById(id)
+  if e == .nil then return .array~new
+  if e~kind <> "GROUP" then return .array~new
+  out = .array~new
+  do m over e~memberIds; if self~exists(m) then out~append(m); end
+  return out
+/* direct groups, without the primary group, as memberOf shows them */
+::method parents
+  expose directory
+  use strict arg id
+  out = .array~new
+  do g over directory~entriesOfKind("GROUP")
+    if g~hasMember(id) then out~append(g~entityId)
+  end
+  return out
+/* every group above an account, through nesting; a loop does no harm */
+::method ancestors
+  expose anc ancUsn usn
+  use strict arg id
+  if ancUsn \= usn then do; anc = .directory~new; ancUsn = usn; end
+  if anc~hasIndex(id) then return anc[id]
+  seen = .directory~new
+  todo = self~parents(id)
+  primary = ""
+  if self~kindOf(id) = "USER" then primary = self~idBySam("Domain Users")
+  if self~kindOf(id) = "COMPUTER" then primary = self~idBySam("Domain Computers")
+  if primary <> "" then todo~append(primary)
+  do while todo~items > 0
+    g = todo[1]; todo~delete(1)
+    if seen~hasIndex(g) then iterate
+    seen[g] = 1
+    todo~appendAll(self~parents(g))
+  end
+  anc[id] = seen
+  return seen
+::method children
+  expose directory
+  use strict arg id
+  suffix = ("," || self~dnOf(id))~lower
+  out = .array~new
+  do e over directory~allEntries
+    if e~dn~lower~right(suffix~length) \== suffix then iterate
+    if self~parentId(e~entityId) = id then out~append(e~entityId)
+  end
+  return out
+
+/* ------------------------------------------------------------ writing */
+/* one attribute, with a new stamp made here */
+::method store
+  expose dcName
+  use strict arg id, key, value
+  old = self~stampOf(id, key)
+  version = 0
+  if old <> "" then version = old~word(1)
+  self~put(id, key, value, version + 1, self~time, dcName)
+/* one attribute, with the stamp given: ours, or a partner's */
+::method put
+  expose directory facts stamps usn
+  use strict arg id, key, value, version, when, origin
+  low = key~lower
+  usn = usn + 1
+  if \stamps~hasIndex(id) then stamps[id] = .directory~new
+  if \facts~hasIndex(id) then facts[id] = .directory~new
+  stamps[id][low] = version when origin usn
+  e = directory~entryById(id)
+  r = .nil
+  if e \== .nil then select
+    when low = "place" then do; self~moveTo(id, value); return; end
+    when low~left(7) = "member:" then do
+      if value = 1 then r = directory~addGroupMember(id, key~substr(8))
+      else r = directory~removeGroupMember(id, key~substr(8))
+    end
+    when e~kind = "PRINCIPAL", low = "enabled" then do
+      state = "DISABLED"; if value = 1 then state = "ACTIVE"
+      r = directory~updatePrincipal(id, .nil, .nil, state)
+    end
+    when e~kind = "PRINCIPAL", low = "samaccountname" then r = directory~updatePrincipal(id, .nil, value)
+    when e~kind = "PRINCIPAL", low = "displayname" then r = directory~updatePrincipal(id, value)
+    otherwise nop
+  end
+  if r \== .nil then do
+    /* a member that has not arrived yet, or is already gone: keep the fact */
+    if \r~ok then facts[id][low] = value
+    return
+  end
+  if value == "" then facts[id]~remove(low)
+  else facts[id][low] = value
+::method link
+  use strict arg groupId, memberId, on
+  self~store(groupId, "member:" || memberId, on)
+
+/* a new object; facts are "name value" lines. No rules are checked here */
+::method place
+  expose directory serial dcName clock kinds
+  use strict arg kind, parentId, rdn, lines
+  serial = serial + 1
+  h = .DirectoryCanonical~hash("virtual-ad-object:" || dcName || ":" || serial || ":" || clock~now || ":" || rdn)~lower
+  id = h~substr(1, 8)"-"h~substr(9, 4)"-4"h~substr(14, 3)"-a"h~substr(18, 3)"-"h~substr(21, 12)
+  dn = rdn
+  if parentId <> "" then dn = rdn || "," || self~dnOf(parentId)
+  self~create(id, kind, dn)
+  self~store(id, "kind", kind)
+  if parentId <> "" then self~store(id, "place", parentId rdn)
+  self~store(id, "whenCreated", self~time)
+  do line over lines
+    parse var line key value
+    self~store(id, key, value)
+  end
+  return id
+::method create private
+  expose directory kinds facts stamps
+  use strict arg id, kind, dn
+  name = .LdapDn~parse(dn)~value~rdns[1]~avas[1]~value
+  select
+    when kind = "USER" then r = directory~createPrincipal(id, dn, "PERSON", "", "")
+    when kind = "COMPUTER" then r = directory~createPrincipal(id, dn, "NODE", "", "")
+    when kind = "GROUP" then r = directory~createGroup(id, dn, name)
+    otherwise r = directory~createResource(id, dn, "AD_" || kind, "virtual-ad://" || id, name)
+  end
+  if \r~ok then raise syntax 93.900 array("virtual AD: the directory refused" dn":" r~code)
+  if kind = "USER" | kind = "COMPUTER" then directory~updatePrincipal(id, .nil, .nil, "DISABLED")
+  kinds[id] = kind
+  if \facts~hasIndex(id) then facts[id] = .directory~new
+  if \stamps~hasIndex(id) then stamps[id] = .directory~new
+/* a new address, and everything below goes with it */
+::method moveTo private
+  expose directory baseDn
+  use strict arg id, value
+  parse var value parentId rdn
+  parentDn = self~dnOf(parentId)
+  if parentDn = "" then parentDn = "CN=LostAndFound," || baseDn   /* its OU is gone */
+  old = self~dnOf(id)
+  new = rdn || "," || parentDn
+  if new == old then return
+  holder = self~idByDn(new)
+  if holder <> "", holder <> id then do
+    /* two controllers made the same name: AD marks the loser */
+    new = rdn || "\0ACNF:" || id || "," || parentDn
+  end
+  below = .array~new
+  do e over directory~allEntries
+    if e~dn~lower~right(old~length + 1) == ("," || old)~lower then below~append(e)
+  end
+  r = directory~renameEntity(id, new)
+  if \r~ok then raise syntax 93.900 array("virtual AD: the directory refused to move" old":" r~code)
+  do e over below
+    directory~renameEntity(e~entityId, e~dn~left(e~dn~length - old~length) || new)
+  end
+
+/* ------------------------------------------------------------ the rules */
+::method refuse private
+  use strict arg code, detail = ""
+  return .DirectoryResult~failure(code, detail)
+::method takeRid
+  expose ridNext ridEnd
+  if ridNext > ridEnd then return 0
+  ridNext = ridNext + 1
+  return ridNext - 1
+::method keyFor
+  expose dnsName
+  use strict arg password
+  return .AdDomain~keyOf(dnsName, password)
+::method keyOf class
+  use strict arg dnsName, password
+  return .DirectoryCanonical~hash("virtual-ad-key:" || dnsName~lower || ":" || password)
+/* the last USN at which a password was set here, not learnt from a partner */
+::method keyUsn
+  expose keyUsn
+  if \var("keyUsn") then return 0
+  return keyUsn
+::method setKey
+  expose keyUsn usn
+  use strict arg id, password
+  self~store(id, "key", self~keyFor(password))
+  self~store(id, "pwdLastSet", self~time)
+  keyUsn = usn
+::method passwordFits
+  use strict arg id, password, sam
+  if password~length < self~policy("minPwdLength") then return .false
+  if sam~length > 2, password~lower~pos(sam~lower) > 0 then return .false
+  sets = 0
+  if password~verify(xrange("a", "z"), "M") > 0 then sets = sets + 1
+  if password~verify(xrange("A", "Z"), "M") > 0 then sets = sets + 1
+  if password~verify(xrange("0", "9"), "M") > 0 then sets = sets + 1
+  if password~verify(xrange("a", "z") || xrange("A", "Z") || xrange("0", "9")) > 0 then sets = sets + 1
+  return sets >= 3
+/* a new user, computer, group, OU or container; attrs is a directory of
+   lower-case LDAP names. Answers the id */
+::method add
+  use strict arg kind, parentDn, name, attrs
+  parent = self~idByDn(parentDn)
+  if parent = "" then return self~refuse("LDAP_NO_SUCH_OBJECT", parentDn)
+  if wordpos(self~kindOf(parent), "DOMAIN OU CONTAINER") = 0 then return self~refuse("AD_NAMING_VIOLATION", parentDn)
+  prefix = "CN="; if kind = "OU" then prefix = "OU="
+  rdn = prefix || .LdapDn~escapeValue(name)
+  if self~idByDn(rdn || "," || self~dnOf(parent)) <> "" then return self~refuse("LDAP_ALREADY_EXISTS", rdn || "," || self~dnOf(parent))
+  account = wordpos(kind, "USER COMPUTER GROUP") > 0
+  password = ""; uac = ""
+  if account then do
+    sam = attrs~at("samaccountname")
+    if sam == .nil then sam = name
+    if kind = "COMPUTER", sam~right(1) <> "$" then sam = sam || "$"
+    if kind = "USER", sam~length > 20 then return self~refuse("LDAP_CONSTRAINT_VIOLATION", "sAMAccountName is longer than 20")
+    if sam~verify('"/\[]:;|=,+*?<>', "M") > 0 then return self~refuse("LDAP_CONSTRAINT_VIOLATION", "sAMAccountName has a character that is not allowed")
+    if self~idBySam(sam) <> "" then return self~refuse("AD_ACCOUNT_EXISTS", sam)
+    if attrs~hasIndex("userprincipalname") then if self~upnTaken(attrs["userprincipalname"], "") then return self~refuse("AD_UPN_NOT_UNIQUE", attrs["userprincipalname"])
+    if attrs~hasIndex("unicodepwd") then do
+      password = attrs["unicodepwd"]
+      if \self~passwordFits("", password, sam) then return self~refuse("AD_PASSWORD_RESTRICTION", sam)
+    end
+    if attrs~hasIndex("useraccountcontrol") then uac = attrs["useraccountcontrol"]
+    if kind = "USER", uac <> "", password = "" then if uac % 2 // 2 = 0 then return self~refuse("AD_PASSWORD_RESTRICTION", "an enabled account needs a password")
+    rid = self~takeRid
+    if rid = 0 then return self~refuse("AD_RID_POOL_EXHAUSTED", sam)
+  end
+  do key over attrs~allIndexes
+    if wordpos(key, "samaccountname unicodepwd useraccountcontrol member objectclass cn ou name protected") > 0 then iterate
+    if .AdSchema~writable~lower~wordpos(key) = 0 then return self~refuse("LDAP_UNDEFINED_ATTRIBUTE_TYPE", key)
+  end
+  id = self~place(kind, parent, rdn, .array~new)
+  if account then do
+    self~store(id, "sAMAccountName", sam); self~store(id, "rid", rid)
+    if kind = "GROUP", \attrs~hasIndex("grouptype") then self~store(id, "groupType", "-2147483646")
+  end
+  if attrs~hasIndex("protected") then self~store(id, "protected", attrs["protected"])
+  do key over attrs~allIndexes~sort
+    if wordpos(key, "samaccountname unicodepwd useraccountcontrol member objectclass cn ou name protected") > 0 then iterate
+    self~store(id, key, attrs[key])
+  end
+  if password <> "" then self~setKey(id, password)
+  if kind = "COMPUTER" then self~store(id, "enabled", "1")
+  if uac <> "" then self~setControl(id, uac)
+  return .DirectoryResult~success(id)
+::method upnTaken private
+  expose directory
+  use strict arg upn, butId
+  do e over directory~entriesOfKind("PRINCIPAL")
+    if e~entityId <> butId, self~get(e~entityId, "userprincipalname")~caselessEquals(upn) then return .true
+  end
+  return .false
+::method setControl private
+  use strict arg id, uac
+  on = 1; if uac % 2 // 2 = 1 then on = 0
+  if self~get(id, "enabled") <> on then self~store(id, "enabled", on)
+  never = ""; if uac % 65536 // 2 = 1 then never = "TRUE"
+  if self~get(id, "neverExpires") <> never then self~store(id, "neverExpires", never)
+::method control
+  use strict arg id
+  kind = self~kindOf(id)
+  v = 512
+  if kind = "COMPUTER" then do
+    v = 4096
+    if self~get(id, "isdc") = "TRUE" then v = 532480
+  end
+  if self~get(id, "enabled") <> 1 then v = v + 2
+  if self~get(id, "neverExpires") = "TRUE" then v = v + 65536
+  return v
+/* may this one be in that group? by the scopes in groupType */
+::method scopeOf
+  use strict arg id
+  t = self~get(id, "groupType")
+  if t < 0 then t = t + 4294967296
+  if t % 8 // 2 = 1 then return "Universal"
+  if t % 4 // 2 = 1 then return "DomainLocal"
+  return "Global"
+::method nestingFits
+  use strict arg groupId, memberId
+  if self~kindOf(memberId) <> "GROUP" then return .true
+  outer = self~scopeOf(groupId); inner = self~scopeOf(memberId)
+  if outer = "Global" then return inner = "Global"
+  if outer = "Universal" then return inner <> "DomainLocal"
+  return .true
+
+/* LDAP modify: all of it or none of it. mods holds LdapModification */
+::method modify
+  use strict arg id, mods
+  do pass = 1 to 2
+    do m over mods
+      r = self~modifyOne(id, m~attributeName~lower, m~operation, m~values, pass = 2)
+      if \r~ok then return r
+    end
+  end
+  return .DirectoryResult~success(id)
+::method modifyOne private
+  use strict arg id, key, op, values, doIt
+  kind = self~kindOf(id)
+  value = ""; if values~items > 0 then value = values[1]
+  if op = "DELETE" & key <> "member" then value = ""
+  if .AdSchema~writable~lower~wordpos(key) = 0, key <> "protected" then return self~refuse("LDAP_UNDEFINED_ATTRIBUTE_TYPE", key)
+  if key <> "member", values~items > 1 then return self~refuse("LDAP_SINGLE_VALUE_ATTRIBUTE", key)
+  select
+    when key = "member" then do
+      if kind <> "GROUP" then return self~refuse("LDAP_OBJECT_CLASS_VIOLATION", "member")
+      wanted = .array~new
+      do dn over values
+        m = self~idByDn(dn)
+        if m = "" then return self~refuse("LDAP_NO_SUCH_MEMBER", dn)
+        if wordpos(self~kindOf(m), "USER COMPUTER GROUP") = 0 then return self~refuse("LDAP_CONSTRAINT_VIOLATION", dn)
+        has = self~get(id, "member:" || m)
+        if op = "ADD" then if has = 1 then if \doIt then return self~refuse("AD_MEMBER_IN_GROUP", dn)
+        if op = "DELETE" then if has <> 1 then if \doIt then return self~refuse("AD_MEMBER_NOT_IN_GROUP", dn)
+        if op <> "DELETE" then if \self~nestingFits(id, m) then return self~refuse("AD_GROUP_NESTING", self~scopeOf(id) "group cannot hold a" self~scopeOf(m) "group")
+        wanted~append(m)
+      end
+      if \doIt then return .DirectoryResult~success(id)
+      if op = "REPLACE" | (op = "DELETE" & values~items = 0) then do m over self~members(id)
+        if \wanted~hasItem(m) then self~link(id, m, "0")
+      end
+      do m over wanted
+        on = 1; if op = "DELETE" then on = 0
+        if self~get(id, "member:" || m) <> on then self~link(id, m, on)
+      end
+    end
+    when key = "useraccountcontrol" then do
+      if \value~datatype("W") then return self~refuse("LDAP_INVALID_ATTRIBUTE_SYNTAX", value)
+      if kind = "USER", value % 2 // 2 = 0, self~get(id, "key") = "" then return self~refuse("AD_PASSWORD_RESTRICTION", "an enabled account needs a password")
+      if doIt then self~setControl(id, value)
+    end
+    when key = "unicodepwd" then do
+      if \self~passwordFits(id, value, self~get(id, "samaccountname")) then return self~refuse("AD_PASSWORD_RESTRICTION", self~nameOf(id))
+      if doIt then self~setKey(id, value)
+    end
+    when key = "pwdlastset" then do
+      if value <> 0 & value <> -1 then return self~refuse("LDAP_CONSTRAINT_VIOLATION", "pwdLastSet takes 0 or -1")
+      if doIt then do
+        if value = 0 then self~store(id, "pwdLastSet", 0)
+        else self~store(id, "pwdLastSet", self~time)
+      end
+    end
+    when key = "lockouttime" then do
+      if value <> 0 then return self~refuse("LDAP_CONSTRAINT_VIOLATION", "lockoutTime takes 0")
+      if doIt then do; self~store(id, "lockedAt", ""); self~store(id, "badCount", 0); end
+    end
+    when key = "samaccountname" then do
+      other = self~idBySam(value)
+      if value = "" | (other <> "" & other <> id) then return self~refuse("AD_ACCOUNT_EXISTS", value)
+      if doIt then self~store(id, key, value)
+    end
+    when key = "userprincipalname" then do
+      if value <> "" then if self~upnTaken(value, id) then return self~refuse("AD_UPN_NOT_UNIQUE", value)
+      if doIt then self~store(id, key, value)
+    end
+    when key = "accountexpires" then do
+      if \value~datatype("W") then return self~refuse("LDAP_INVALID_ATTRIBUTE_SYNTAX", value)
+      if doIt then self~store(id, key, value)
+    end
+    otherwise if doIt then self~store(id, key, value)
+  end
+  return .DirectoryResult~success(id)
+::method move
+  use strict arg id, newRdn, newParentDn
+  if self~kindOf(id) = "DOMAIN" | self~get(id, "iscriticalsystemobject") = "TRUE" & self~parentId(id) <> self~idByDn(newParentDn) then return self~refuse("AD_CRITICAL_OBJECT", self~dnOf(id))
+  parent = self~idByDn(newParentDn)
+  if parent = "" then return self~refuse("LDAP_NO_SUCH_OBJECT", newParentDn)
+  if self~get(id, "protected") = "TRUE", parent <> self~parentId(id) then return self~refuse("AD_ACCESS_DENIED", "protected from accidental deletion")
+  if wordpos(self~kindOf(parent), "DOMAIN OU CONTAINER") = 0 then return self~refuse("AD_NAMING_VIOLATION", newParentDn)
+  if (","self~dnOf(parent))~lower~right(self~dnOf(id)~length + 1) == (","self~dnOf(id))~lower then return self~refuse("AD_NAMING_VIOLATION", "an object cannot move below itself")
+  rdn = .AdDomain~rdnOf(newRdn)
+  other = self~idByDn(rdn || "," || self~dnOf(parent))
+  if other <> "", other <> id then return self~refuse("LDAP_ALREADY_EXISTS", self~dnOf(other))
+  self~store(id, "place", parent rdn)
+  return .DirectoryResult~success(id)
+::method delete
+  use strict arg id
+  if \self~exists(id) then return self~refuse("LDAP_NO_SUCH_OBJECT", id)
+  if self~kindOf(id) = "DOMAIN" | self~get(id, "iscriticalsystemobject") = "TRUE" then return self~refuse("AD_CRITICAL_OBJECT", self~dnOf(id))
+  if self~get(id, "protected") = "TRUE" then return self~refuse("AD_ACCESS_DENIED", "protected from accidental deletion")
+  if self~children(id)~items > 0 then return self~refuse("AD_NOT_ALLOWED_ON_NON_LEAF", self~dnOf(id))
+  self~store(id, "tombstone", self~dnOf(id))
+  self~bury(id)
+  return .DirectoryResult~success(id)
+/* the entity leaves the directory; its stamps stay, so that the deletion
+   can be told to the partners */
+::method bury private
+  expose directory facts usn ancUsn
+  use strict arg id
+  do g over self~parents(id); directory~removeGroupMember(g, id); end
+  directory~deleteEntity(id)
+  ancUsn = -1
+
+/* ------------------------------------------------------------ who are you */
+/* The part of a logon that the directory decides. proof is
+   hash(key || ":" || stamp). Answers OK, or a Windows sub-code:
+   525 no such user, 52e bad password, 533 disabled, 701 account expired,
+   532 password expired, 773 must change password, 775 locked out */
+::method check
+  use strict arg id, proof, stamp, count = .true
+  if id = "" then return "525"
+  now = self~time
+  locked = self~isLocked(id)
+  if locked then return "775"
+  key = self~get(id, "key")
+  if key = "" | .DirectoryCanonical~hash(key || ":" || stamp) \== proof then do
+    if count then self~badPassword(id)
+    return "52e"
+  end
+  if self~get(id, "enabled") <> 1 then return "533"
+  ends = self~get(id, "accountExpires")
+  if ends <> "", ends <> 0, ends <> .AdSchema~NEVER then if .AdClock~fromFileTime(ends) <= now then return "701"
+  if self~kindOf(id) = "USER" then do
+    set = self~get(id, "pwdLastSet")
+    if set = 0 then return "773"
+    if self~isPasswordOld(id) then return "532"
+  end
+  if self~get(id, "badCount") > 0 then self~store(id, "badCount", 0)
+  return "OK"
+::method isPasswordOld
+  use strict arg id
+  if self~get(id, "neverExpires") = "TRUE" then return .false
+  days = self~policy("maxPwdDays"); set = self~get(id, "pwdLastSet")
+  if days = 0 | set = "" | set = 0 then return .false
+  return set + days * 86400 < self~time
+::method isLocked
+  use strict arg id
+  at = self~get(id, "lockedAt")
+  if at = "" then return .false
+  return at + self~policy("lockoutMinutes") * 60 > self~time
+::method badPassword private
+  use strict arg id
+  limit = self~policy("lockoutThreshold")
+  n = self~get(id, "badCount"); if n = "" then n = 0
+  if self~get(id, "lockedAt") <> "" then do; self~store(id, "lockedAt", ""); n = 0; end
+  self~store(id, "badCount", n + 1)
+  if limit > 0, n + 1 >= limit then self~store(id, "lockedAt", self~time)
+
+/* A ticket names the groups as they were when it was issued. So a person who
+   has just been added to a group must log on again, as in real life. */
+::method issue
+  use strict arg id
+  groups = ""
+  do g over self~ancestors(id)~allIndexes~sort; groups = groups g; end
+  body = id self~time (self~time + 36000) groups~strip~translate(",", " ")
+  return body .DirectoryCanonical~hash(self~policy("krbtgtKey") || ":" || body)
+/* the body of a good ticket, or "" */
+::method accept
+  use strict arg ticket
+  parse var ticket id from until rest
+  k = ticket~lastPos(" ")
+  if k = 0 | \until~datatype("W") then return ""
+  body = ticket~left(k - 1)
+  if .DirectoryCanonical~hash(self~policy("krbtgtKey") || ":" || body) \== ticket~substr(k + 1) then return ""
+  if until < self~time | from > self~time + self~ALLOWED_SKEW then return ""
+  return body
+
+/* ------------------------------------------------------------ replication */
+/* what has changed here since a USN, as lines a partner can read:
+   id, key, version, time, origin, value in hex */
+::method changesSince
+  expose stamps usn
+  use strict arg since, asker = ""     /* what the asker made itself, it has */
+  rows = .array~new
+  do id over stamps~allIndexes
+    do key over stamps[id]~allIndexes
+      parse value stamps[id][key] with version when origin at
+      if at > since, origin <> asker then rows~append(at~right(12) id key version when origin c2x(self~get(id, key)))
+    end
+  end
+  out = .array~new
+  do row over rows~sort; out~append(row~substr(14)); end
+  return out
+/* take a partner's changes. Answers how many were news to us */
+::method learn
+  expose stamps usn kinds
+  use strict arg partner, lines, upTo
+  fresh = .array~new
+  do line over lines
+    parse var line id key version when origin hex
+    mine = self~stampOf(id, key)
+    if mine <> "" then do
+      parse var mine v w o .
+      if v > version then iterate
+      if v = version, w > when then iterate
+      if v = version, w = when, o >= origin then iterate
+    end
+    fresh~append(.array~of(id, key, version, when, origin, x2c(hex)))
+  end
+  /* objects first, then where they stand, then the rest, links last */
+  places = .directory~new; dead = .set~new
+  do f over fresh
+    if f[2] = "place" then places[f[1]] = f[6]
+    if f[2] = "tombstone" then dead~put(f[1])      /* made and deleted since we last asked */
+  end
+  do f over fresh
+    if f[2] = "kind", \self~exists(f[1]), self~stampOf(f[1], "tombstone") = "", \dead~hasIndex(f[1]) then self~adopt(f[1], f[6], places)
+  end
+  do pass over .array~of("place", "", "samaccountname", "member:", "tombstone")
+    do f over fresh
+      select
+        when f[2]~left(7) = "member:" then group = "member:"
+        when f[2] = "place" | f[2] = "tombstone" | f[2] = "samaccountname" then group = f[2]
+        otherwise group = ""
+      end
+      if group \== pass then iterate
+      if pass = "tombstone" then do
+        self~put(f[1], f[2], f[6], f[3], f[4], f[5])
+        if self~exists(f[1]) then do
+          /* made here below something deleted there: AD keeps the orphans */
+          do c over self~children(f[1]); self~store(c, "place", self~lost self~get(c, "place")~word(2)); end
+          self~bury(f[1])
+        end
+        iterate
+      end
+      if f[2] = "samaccountname" then do
+        other = self~idBySam(f[6])
+        if other <> "", other <> f[1] then do
+          /* one account name, two controllers: the later one keeps it */
+          self~put(f[1], f[2], f[6], f[3], f[4], f[5])
+          parse value self~stampOf(other, "samaccountname") with . w o .
+          loser = other
+          if w > f[4] | (w = f[4] & o > f[5]) then loser = f[1]
+          self~store(loser, "samaccountname", "$DUPLICATE-" || d2x(self~get(loser, "rid"))~lower)
+          iterate
+        end
+      end
+      self~put(f[1], f[2], f[6], f[3], f[4], f[5])
+    end
+  end
+  self~watermarks[partner] = upTo
+  return fresh~items
+::method lost private
+  expose baseDn
+  return self~idByDn("CN=LostAndFound," || baseDn)
+::method adopt private
+  expose baseDn
+  use strict arg id, kind, places
+  if self~exists(id) then return
+  if kind = "DOMAIN" then do; self~create(id, kind, baseDn); return; end
+  parse value places~at(id) with parentId rdn
+  if parentId <> "", \self~exists(parentId), places~hasIndex(parentId) then self~adopt(parentId, "OU", places)
+  parentDn = self~dnOf(parentId)
+  if parentDn = "" then parentDn = "CN=LostAndFound," || baseDn
+  dn = rdn || "," || parentDn
+  if self~idByDn(dn) <> "" then dn = rdn || "\0ACNF:" || id || "," || parentDn
+  self~create(id, kind, dn)
+
+/* ------------------------------------------------------------ rewind */
+::method freeze
+  expose dnsName dcName usn serial ridNext ridEnd ridBlock skew watermarks stamps kinds
+  out = .array~of("VIRTUAL-AD 1", "domain" dnsName, "dc" dcName, "count" usn serial ridNext ridEnd ridBlock skew)
+  do p over watermarks~allIndexes~sort; out~append("have" p watermarks[p]); end
+  /* parents before children, so that they can be built in this order */
+  living = .array~new
+  do id over self~ids; living~append(right(self~dnOf(id)~countStr(",") * 1, 4) id); end
+  do row over living~sort
+    id = row~word(2)
+    out~append("object" id self~kindOf(id) c2x(self~dnOf(id)))
+  end
+  do id over stamps~allIndexes~sort
+    do key over stamps[id]~allIndexes~sort
+      out~append("fact" id key stamps[id][key] c2x(self~get(id, key)))
+    end
+  end
+  return out~makeString("L", "0a"x)
+::method thaw
+  expose usn serial ridNext ridEnd ridBlock skew watermarks stamps kinds facts directory
+  use strict arg text
+  self~empty
+  held = .array~new
+  do line over text~makeArray("0a"x)
+    parse var line key rest
+    select
+      when key = "count" then do; parse var rest n1 n2 n3 n4 n5 n6; end
+      when key = "have" then do; parse var rest p n; watermarks[p] = n; end
+      when key = "object" then do
+        parse var rest id kind hex
+        self~create(id, kind, x2c(hex))
+      end
+      when key = "fact" then held~append(rest)
+      otherwise nop
+    end
+  end
+  do links = 0 to 1
+    do row over held
+      parse var row id key version when origin at hex
+      if (key~left(7) = "member:") <> links then iterate
+      if key <> "place" then self~put(id, key, x2c(hex), version, when, origin)
+      stamps[id][key] = version when origin at
+    end
+  end
+  usn = n1; serial = n2; ridNext = n3; ridEnd = n4; ridBlock = n5; skew = n6
+  self~forgetGroups
+::method forgetGroups private
+  expose ancUsn
+  ancUsn = -1
+/* all that it holds, for a judge to read: no password, no key made from one */
+::method inventory
+  expose usn kinds
+  out = .array~new
+  rows = .directory~new
+  do id over self~ids; rows[self~dnOf(id)] = id; end
+  do dn over rows~allIndexes~sort
+    id = rows[dn]; t = self~kindOf(id) dn
+    do key over self~factNames(id)
+      if wordpos(key, "key krbtgtkey kind samaccountname") > 0 | key~left(7) = "member:" then iterate
+      t = t || " |" key"="self~get(id, key)
+    end
+    if wordpos(self~kindOf(id), "USER COMPUTER GROUP") > 0 then t = t || " | account="self~get(id, "samaccountname")
+    if wordpos(self~kindOf(id), "USER COMPUTER") > 0 then t = t || " | enabled="self~get(id, "enabled")
+    names = .array~new; do m over self~members(id); names~append(self~dnOf(m)); end
+    if names~items > 0 then t = t || " | members="names~sort~makeString("L", "; ")
+    out~append(t)
+  end
+  return out~makeString("L", "0a"x)
+::method digest
+  return .DirectoryCanonical~hash(self~freeze)
+
+::requires "AdSchema.cls"
+::requires "AdCrypto.cls"
+::requires "src/LdapDirectoryPersonality.cls"
+::requires "src/IdentityDirectory.cls"
