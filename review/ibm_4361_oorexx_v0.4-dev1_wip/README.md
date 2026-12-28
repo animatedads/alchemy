@@ -1,4 +1,4 @@
-# IBM 4361 ooRexx machine, v0.4-dev12
+# IBM 4361 ooRexx machine, v0.4-dev13
 
 Architecture: Tom Dyer. Code, tools and this file: Claude (Opus 5.6), 27 December 2026.
 The rules for disks and channel ends draw on Safety24 to Safety30, code: ChatGPT. The 3270 panel model, its data stream and the
@@ -111,15 +111,23 @@ not either: it stays an operation exception. What answers it is a pair of things
   program may call. Everything else is refused with an error number. A socket belongs to the address space that made it. Names are not looked up.
 - **The program** (`guest/x75offl.asm`): stands in front of the program interruption handler of MVS. When the interruption is X'75' it asks the device and the program goes on;
   everything else goes to MVS as it was. It checks storage keys, and a page that is not there becomes an ordinary page fault. `PARM='ON,7C0'` puts it in, `PARM=OFF` takes it out.
-  It stays until the next IPL. It needs the SVC 244 of TK5 to be authorized, uses 8 KB of SQA and the storage locations C8 to D3.
+  It stays until the next IPL, where COMMND75 starts it again. It is authorized as a started task, elsewhere by the SVC 244 of TK5, uses 8 KB of SQA and the storage locations C8 to D3.
 
-No program is changed. To set it up once, with a file whose first two lines are your job card:
+No program is changed, and no member that TK5 brought. To set it up once, with a file whose first two lines are your job card:
 
-    python3 guest/mkx75.py JOBCARD > x75.jcl      put it into the card folder: it assembles, links into SYS2.LINKLIB, and puts it in
-    S HTTPD    S FTPD                             at the console
-    curl http://127.0.0.1:8080/
+    rexx guest/mkx75.rex JOBCARD x75.jcl          the job: SYS2.LINKLIB(X75OFFL), SYS1.PROCLIB(X75OFFL), SYS1.PARMLIB(COMMND75)
+    rexx tools/diskchanges.rex CONF VOLUMES BEFORE AFTER 390 x75.tracks
 
-After a later IPL a step with `PGM=X75OFFL,PARM='ON,7C0'` is enough. A machine frozen with the servers running takes them up again: they listen, and connections
+BEFORE and AFTER are saved machines, from before and after the job. The second line keeps the 11 tracks (86 KB) the job wrote on TK5RES, because the image files are never
+written. From then on the configuration says
+
+    disk 0390 volume=tk5res.390 changes=x75.tracks
+    console 0009 connect=operator:console.log replies=tools/tk5x75.conf.replies
+
+The replies answer IEA101A with `R 00,CMD=(00,75)`. COMMND75 starts X75OFFL, and TK5's own start script starts FTPD and HTTPD 5 seconds later. `S X75OFFL` works at any time.
+`changes=` serves for any library: each track carries a check of the image's track it was made on, and another volume or another TK5 is refused.
+
+A machine frozen with the servers running takes them up again: they listen, and connections
 of before are reported as reset. Without the device the programs end with 0C1, as they always did.
 
 ## Speed
@@ -200,6 +208,10 @@ come when they like, so a timeline takes them off. A database has pages of the g
 - JES2: a deck put into the card folder was read by 000C, ran IEBGENER with return code 0 and came out on 000E with its banner page.
 - 3172: ten channel programs gave the same status, residual count and answer as the LCS of the witness; one place differs, the LAN address,
   because the witness gives its own. Two MVS systems in two processes each printed the greeting of the other.
+- A cold IPL of TK5 with the 11 tracks, from the image files: X75OFFL started by COMMND75, FTPD and HTTPD ready at 10.00.51 without a hand on the console, the start page by curl, an FTP logon.
+- `tests/test_changes.rex`: tracks kept, laid over, forgotten; another volume, another content below, a damaged file and another file are refused.
+- The timeline (`S370Timeline.cls`) took what already stood in the printer files as printed by its own run and wrote it out again at every jump: the files of this computer grew to 2.9 GB. Since v0.4-dev13 only what the
+  run itself prints counts, `tests/test_timeline.rex` looks for it, and storage is compared in place in place of copying 16 MB at every point. Databases recorded before may still hold old printer text: record them again.
 - `tests/test_links.rex`: programs that change their own next instruction in four ways, a watcher who comes later, code beside data. Without the label GONE, or without forgetting the links when somebody watches, it fails.
 - Ping: MVS pinged the Linux kernel, 4 of 4 answered. Linux `ping` sent 17 to MVS, 12 of 56, 3 of 1472 and 2 of 1 byte, and all 17 were answered.
   A packet with a wrong checksum was dropped. On a settled system 60 more: median 32 ms, 19 to 241 ms, none lost.
@@ -219,7 +231,7 @@ come when they like, so a timeline takes them off. A database has pages of the g
 - The codes of the vector drawing orders are GOCA's and not yet checked against an IBM terminal manual. The size of the picture, 720 by 384,
   is IBM's (announcement letters 185-076 and 187-028, found by lane screen-designer).
 - Every display has 24 by 80 characters for programs that use the alternate size.
-- The handler for X'75' has to be put in after every IPL; it is not yet part of the start of TK5. HTTPD needs 22 to 26 seconds for its 9 KB start page: 9,920,000 instructions, because it sends the page in 527 pieces.
+- `changes=` is meant for libraries. Data sets that must fit together over several volumes, and page and spool volumes, are not for it. HTTPD needs 22 to 26 seconds for its 9 KB start page: 9,920,000 instructions, nearly all of it HTTPD's own work, sent in 527 pieces; the idle system would have used 4 per cent of them in that time.
 - HTTPD, FTPD and RETR, STOR, LIST were tried. Lua, REXX and mvsMF behind HTTPD, and BREXX with sockets, were not, apart from mvsMF asking for a password. Datagrams (UDP) are refused.
 - Tapes have been compiled and not yet used by MVS. Lines answer only as if nobody calls.
 - Branches, BXH, BXLE and input-output instructions are tested by the guest, not one by one.

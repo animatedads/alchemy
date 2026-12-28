@@ -1,7 +1,8 @@
 /* S370Dasd.cls - count-key-data disks (3330, 3350, 3380, 3390) on CKD_C370 image files.
    Architecture: Tom Dyer. Code: Claude (Opus 5.6), 27 December 2026. The rules for the end of a track and for the file mask
    are those worked out in IBM370DASD.cls of Safety30 (code: ChatGPT).
-   The image file is never written: a changed track stays in the machine. */
+   The image file is never written: a changed track stays in the machine. Tracks that shall be there at the next load as well go to a file of
+   their own, tools/diskchanges.rex, and   disk 0390 volume=... changes=FILE   lays them over the image. */
 ::options digits 20
 
 ::class S370Volume public
@@ -11,8 +12,8 @@
 ::attribute changed get
 ::attribute path get
 ::attribute touched                                        /* tracks written since somebody looked, S370Timeline.cls */
-::constant module_version "0.4-dev12"
-::constant module_lastChanged "2026-12-27"
+::constant module_version "0.4-dev13"
+::constant module_lastChanged "2026-12-28"
 ::method init
   expose file heads trackSize type cylinders l1 cache changed path plainEnd
   use arg path
@@ -21,6 +22,33 @@
   heads=self~le(h,9); trackSize=self~le(h,13); type=h~subchar(17)~c2x; cylinders=self~le(h,553); plainEnd=h~subchar(557)~c2d; n=self~le(h,517)
   l1=file~charin(1025,n*4); cache=.directory~new; changed=.directory~new; self~touched=.directory~new
 ::method type; expose type; return "33"type
+::method serial; do r over self~track(0,0); if r[3]~left(4)=="E5D6D3F1"x then return .S370Text~toAscii(r[3]~substr(5,6))~strip; end; return ""
+::method forget; expose changed; changed~empty             /* back to the image */
+/* The file:  IBM4361_TRACKS/1 LENGTH CRC SERIAL line-end, then for each track  NUMBER CRC-OF-THE-IMAGE'S-TRACK LENGTH line-end BYTES */
+::method keepTracks                                        /* the changed tracks, or only those that differ from BEFORE, the changed tracks of an earlier time */
+  expose changed heads
+  use arg to,before=(.directory~new)
+  b=.mutablebuffer~new; n=0
+  do t over changed~allIndexes~sort
+    s=self~class~packTrack(changed[t]); if before[t]\==.nil then if self~class~packTrack(before[t])==s then iterate
+    h=changed~remove(t); o=self~class~packTrack(self~track(t%heads,t//heads)); changed[t]=h; if o==s then iterate; b~append(t crc32(o) s~length||"0a"x||s); n=n+1
+  end
+  call SysFileDelete to; f=.stream~new(to); f~open("write replace"); f~charout("IBM4361_TRACKS/1" b~length crc32(b~string) self~serial||"0a"x); f~charout(b~string); f~close; return n
+::method lay                                               /* tracks from such a file over the image */
+  expose changed heads
+  use arg from
+  f=.stream~new(from); if f~open("read binary shared")\=="READY:" then raise syntax 40.900 array("cannot open the changed tracks" from); all=f~charin(1,f~chars); f~close
+  e=all~pos("0a"x); parse value all~left(e-1) with schema size sum name .; b=all~substr(e+1); if schema\=="IBM4361_TRACKS/1" then raise syntax 40.900 array("these are no changed tracks:" from)
+  if b~length\=size | crc32(b)\==sum then raise syntax 40.900 array("the changed tracks are damaged:" from); if name\==self~serial then raise syntax 40.900 array("changed tracks of volume" name "are not for" self~serial)
+  p=1; do while p<=b~length
+    e=b~pos("0a"x,p); parse value b~substr(p,e-p) with t was len .
+    if crc32(self~class~packTrack(self~track(t%heads,t//heads)))\==was then raise syntax 40.900 array("track" t "of" name "is not the one these changes were made on:" from)
+    changed[t]=self~class~unpackTrack(b~substr(e+1,len)); p=e+1+len
+  end
+::method packTrack class; use arg t; b=.mutablebuffer~new; do r over t; do i=1 to 3; b~append(r[i]~length||":"||r[i]); end; end; return b~string
+::method unpackTrack class
+  use arg s; t=.array~new; r=.array~new; p=1
+  do while p<=s~length; e=s~pos(":",p); n=s~substr(p,e-p); r~append(s~substr(e+1,n)); p=e+1+n; if r~items=3 then do; t~append(r); r=.array~new; end; end; return t
 ::method le private; use arg s,p; return s~substr(p,4)~reverse~c2d
 ::method track                                             /* array of records: count, key, data; the first is record 0 */
   expose heads cache changed
@@ -60,8 +88,8 @@
 
 ::class S370Disk public subclass S370Device
 ::attribute volume get
-::constant module_version "0.4-dev12"
-::constant module_lastChanged "2026-12-27"
+::constant module_version "0.4-dev13"
+::constant module_lastChanged "2026-12-28"
 ::method init
   expose volume type cyl head pos state mask xmark found sector t
   use arg volume,unit
@@ -224,6 +252,9 @@
     when "3350" then return "FF383002335000"x
     otherwise return "FF383002333001"x
   end
+::routine crc32 public
+  use arg s
+  a=0; do i=1 to s~length by 6; a=(a*31+s~substr(i,6)~c2d)//999999999989; end; return a
 ::requires "S370Channel.cls"
 ::requires "MySQLDeflate.cls"
 ::requires "S370Bytes.cls"

@@ -4,8 +4,8 @@
    A record is  NAME LENGTH line-end BYTES line-end. */
 ::options digits 20
 ::class S370State public
-::constant module_version "0.4-dev12"
-::constant module_lastChanged "2026-12-27"
+::constant module_version "0.4-dev13"
+::constant module_lastChanged "2026-12-28"
 ::method save class
   use arg machine,path
   b=.mutablebuffer~new; cpu=machine~cpu
@@ -23,6 +23,7 @@
   f=.stream~new(path); f~open("read binary"); all=f~charin(1,f~chars); f~close; e=all~pos("0a"x); parse value all~left(e-1) with schema size sum .
   if schema\=="IBM4361_STATE/3" then raise syntax 40.900 array("not a machine state" path)
   body=all~substr(e+1); drop all; if body~length\=size | crc32(body)\==sum then raise syntax 40.900 array("the machine state is damaged" path)
+  do n over machine~channels~numbers; d=machine~channels~device(n); if d~isA(.S370Disk) then d~volume~forget; end      /* all changed tracks are in the state */
   cpu=machine~cpu; cpu~reset; cpu~load(0,copies("00"x,16777216)); p=1; seen=.directory~new; gone=.directory~new
   do while p<=size
     e=body~pos("0a"x,p); parse value body~substr(p,e-p) with name len; s=body~substr(e+1,len); p=e+len+2
@@ -70,12 +71,9 @@
   end
   return d
 ::method unlist class private; use arg s,a; p=1; do while p<=s~length; e=s~pos(":",p); n=s~substr(p,e-p); a~append(s~substr(e+1,n)); p=e+1+n; end; return a
-::method packTrack class; use arg t; o=.array~new; do r over t; do i=1 to 3; o~append(r[i]); end; end; return self~list(o)
-::method unpackTrack class; use arg s; a=self~unlist(s,.array~new); t=.array~new; do i=1 to a~items by 3; t~append(.array~of(a[i],a[i+1],a[i+2])); end; return t
+::method packTrack class; use arg t; return .S370Volume~packTrack(t)
+::method unpackTrack class; use arg s; return .S370Volume~unpackTrack(s)
 ::method put class private; use arg b,name,s; b~append(name s~length||"0a"x); b~append(s); b~append("0a"x)
 /* a digest that shows damage; the estate's crypto package replaces it when the file leaves this machine */
-::routine crc32
-  use arg s
-  a=0; do i=1 to s~length by 6; a=(a*31+s~substr(i,6)~c2d)//999999999989; end; return a
 ::requires "S370Machine.cls"
 ::requires "S370Dasd.cls"

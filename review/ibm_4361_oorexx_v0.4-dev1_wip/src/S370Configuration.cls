@@ -18,8 +18,8 @@
    New kinds of device and connection join by S370Configuration~device(kind,class) and ~scheme(name,class). */
 ::options digits 20
 ::class S370Configuration public
-::constant module_version "0.4-dev12"
-::constant module_lastChanged "2026-12-27"
+::constant module_version "0.4-dev13"
+::constant module_lastChanged "2026-12-28"
 ::attribute name
 ::attribute processor get
 ::attribute folders get
@@ -117,7 +117,7 @@
   return o~makestring("L","0a"x)"0a"x
 ::method line private; use arg d,not; o=""; do k over d~allIndexes~sort; if k=not then iterate; v=d[k]; if v~pos(" ")>0 then v='"'v'"'; o=o k"="v; end; return o
 ::class S370DiskMaker public                               /* a disk needs its volume open */
-::method new class; use arg o; return .S370Disk~new(.S370Volume~new(o["configuration"]~path(o["volume"],"dasd")))
+::method new class; use arg o; v=.S370Volume~new(o["configuration"]~path(o["volume"],"dasd")); if o["changes"]\==.nil then v~lay(o["configuration"]~path(o["changes"])); return .S370Disk~new(v)
 ::requires "S370Machine.cls"
 ::requires "S370Dasd.cls"
 ::requires "S370Connections.cls"

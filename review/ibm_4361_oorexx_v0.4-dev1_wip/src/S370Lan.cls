@@ -10,7 +10,7 @@
    The layouts are published in lcs.h of the Linux kernel; no code of it is here. */
 ::options digits 20
 ::class S370Lan public subclass S370Device
-::constant module_version "0.4-dev12"
+::constant module_version "0.4-dev13"
 ::constant module_lastChanged "2026-12-27"
 ::attribute station get
 ::method init

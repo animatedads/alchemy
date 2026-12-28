@@ -13,8 +13,8 @@
    A run is always a whole number of STEP instructions after the last input, because the places where the machine looks outside depend on it. */
 ::options digits 20
 ::class S370Timeline public
-::constant module_version "0.4-dev12"
-::constant module_lastChanged "2026-12-27"
+::constant module_version "0.4-dev13"
+::constant module_lastChanged "2026-12-28"
 ::constant STEP 250000
 ::attribute machine get
 ::attribute every                                          /* a state is stored after so many steps, and at the end of each run */
@@ -35,7 +35,8 @@
     "CREATE TABLE IF NOT EXISTS part (point INTEGER, name TEXT, data BLOB, PRIMARY KEY(point,name)) WITHOUT ROWID", -
     "CREATE TABLE IF NOT EXISTS said (point INTEGER, seq INTEGER, whom TEXT, data BLOB, PRIMARY KEY(point,seq)) WITHOUT ROWID"); self~sql(s); end
   machine=c~build; clean=.true; do o over machine~connections; if o~isA(.S370OperatorConnection) then o~listener=self; end
-  key=self~hash(self~identity(c) start self~stamp(start)); begun=0; was=""; packed=.directory~new
+  do o over machine~connections; f=self~written(o); if f\=="" then do; n=.stream~new(f)~query("size"); if n="" then n=0; sizes[f]=n; end; end      /* what stood in the files before is not of this machine */
+  key=self~hash(self~identity(c) start self~stamp(start)); begun=0; was=.nil; packed=.directory~new
   r=self~sql("SELECT id,ic FROM point WHERE key=? ORDER BY ic LIMIT 1",.array~of(.array~of("CHAR",key)))
   if r~rowCount>0 & self~jumping then do; self~restore(r~rows[1]["ID"],0); begun=machine~cpu~ic; end
   else do; if start~length>4 then .S370State~load(machine,start); else machine~load(start~right(4,0)); begun=machine~cpu~ic; self~learn("LIMIT"); end
@@ -70,11 +71,11 @@
 ::method learn private
   expose machine db key point out was packed since clean
   use arg why
-  since=0; if \self~learning then return; self~files; cpu=machine~cpu; mem=cpu~memory~string
+  since=0; if \self~learning then return; self~files; cpu=machine~cpu
   r=self~sql("SELECT id FROM point WHERE key=? AND ic=?",.array~of(.array~of("CHAR",key),.array~of("INTEGER",cpu~ic))); if r~rowCount>0 then do; self~discard(r~rows[1]["ID"]); return; end
   self~sql("BEGIN"); self~sql("INSERT INTO point(parent,key,ic,why) VALUES(?,?,?,?)",.array~of(.array~of("INTEGER",point),.array~of("CHAR",key),.array~of("INTEGER",cpu~ic),.array~of("CHAR",why)))
-  id=self~sql("SELECT last_insert_rowid() AS id")~rows[1]["ID"]; zero=copies("00"x,2048)
-  do a=1 to 16777216 by 2048; s=mem~substr(a,2048); if was=="" then do; if s==zero then iterate; end; else if was~substr(a,2048)==s then iterate; self~part(id,"mem."||(a-1)%2048,s); end; was=mem
+  id=self~sql("SELECT last_insert_rowid() AS id")~rows[1]["ID"]
+  self~compare(id)
   self~part(id,"cpu",.S370State~pack(cpu~state)); self~part(id,"channels",.S370State~pack(machine~channels~state))
   do n over machine~channels~numbers
     d=machine~channels~device(n); s=.S370State~pack(d~state); if packed["d"n]\==s then do; self~part(id,"device."n,s); packed["d"n]=s; end
@@ -83,8 +84,14 @@
   i=0; do o over machine~connections; i=i+1; s=o~keep; if packed["c"i]\==s then do; self~part(id,"connection."i,s); packed["c"i]=s; end; end
   i=0; do x over out; i=i+1; self~sql("INSERT INTO said VALUES(?,?,?,?)",.array~of(.array~of("INTEGER",id),.array~of("INTEGER",i),.array~of("CHAR",x[1]),.array~of("BLOB",x[2]))); end; out~empty
   self~sql("COMMIT"); point=id; clean=.true
+/* the storage as it was at the point before, in blocks of 2 KB. They are compared in place, and only a changed one is copied: a copy of all 16 MB at every
+   point stays about until the interpreter collects, and the processor leaves little garbage now. */
+::method compare private
+  expose machine was
+  use arg id=""; mem=machine~cpu~memory; if was==.nil then do; zero=copies("00"x,2048); was=.array~new(8192); do i=1 to 8192; was[i]=zero; end; end
+  a=1; do i=1 to 8192; if \mem~match(a,was[i]) then do; was[i]=mem~substr(a,2048); if id\=="" then self~part(id,"mem."||(i-1),was[i]); end; a=a+2048; end
 ::method part private; use arg id,name,data; self~sql("INSERT INTO part VALUES(?,?,?)",.array~of(.array~of("INTEGER",id),.array~of("CHAR",name),.array~of("BLOB",data)))
-::method discard private; expose point out machine was packed clean; use arg id; clean=.true; point=id; out~empty; was=machine~cpu~memory~string; do n over machine~channels~numbers; d=machine~channels~device(n); if d~isA(.S370Disk) then d~volume~touched~empty; end
+::method discard private; expose point out machine was packed clean; use arg id; clean=.true; point=id; out~empty; self~compare; do n over machine~channels~numbers; d=machine~channels~device(n); if d~isA(.S370Disk) then d~volume~touched~empty; end
 /* ---- the jump: from a point on the same way only what changed since; from 0 everything ---- */
 ::method restore private
   expose machine point was packed
@@ -105,7 +112,7 @@
     end
   end
   do n over machine~channels~numbers; d=machine~channels~device(n); d~settled; if d~isA(.S370Disk) then d~volume~touched~empty; end
-  cpu~restore(image); was=cpu~memory~string; point=id
+  cpu~restore(image); self~compare; point=id
   r=self~sql(up||"SELECT said.whom AS whom, said.data AS data FROM up JOIN said ON said.point=up.id ORDER BY up.depth DESC, said.seq"); do x over r~rows; self~again(x["WHOM"],x["DATA"]); end
 /* ---- what the machine said ---- */
 ::method line; expose out; use arg s; out~append(.array~of("line",s)); if self~listener\==.nil then self~listener~line(s)
@@ -125,7 +132,7 @@
   use arg c
   t=.S370Cpu~behaviour; do k over c~processor~allIndexes~sort; if k\="paths" then t=t k"="c~processor[k]; end; t=t "absent" c~absent
   do n over c~entries~allIndexes~sort; e=c~entries[n]; t=t";" n; do k over e~allIndexes~sort; v=e[k]
-    select case k; when "connect" then v=v~makearray(":")[1]; when "replies" then v=self~stamp(c~path(v),1); when "volume" then v=v self~stamp(c~path(v,"dasd")); otherwise nop; end; t=t k"="v; end; end
+    select case k; when "connect" then v=v~makearray(":")[1]; when "replies" then v=self~stamp(c~path(v),1); when "changes" then v=self~stamp(c~path(v),1); when "volume" then v=v self~stamp(c~path(v,"dasd")); otherwise nop; end; t=t k"="v; end; end
   return t
 ::method stamp private                                     /* a file by its contents, or, when it is large, by size and date */
   use arg f,whole=0

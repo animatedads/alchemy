@@ -2,7 +2,7 @@
    Architecture: Tom Dyer. Code: Claude (Opus 5.6), 27 December 2026. */
 ::options digits 20
 ::class S370Bytes public
-::constant module_version "0.4-dev12"
+::constant module_version "0.4-dev13"
 ::constant module_lastChanged "2026-12-27"
 ::method activate class; expose all; all=xrange()
 ::method whole class                                       /* a string of digits, from x2d, c2d or a file, as a real whole number. Adding nothing to it does not do that: the result is a string again */
