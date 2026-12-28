@@ -1,0 +1,36 @@
+rexx: /opt/oorexx-5.3.0-beta-17d0d8c/bin/rexx
+REXX_PATH: /home/hc3/alchemy-autobuild/staging/run-zbukssqw/src:/opt/oorexx-5.3.0-beta-17d0d8c/bin:/home/hc3/alchemy-autobuild/staging/run-zbukssqw/src
+nosql-jdbc tests, work dir /tmp/tmp.YOkfscPyoj
+PASS acceptsURL nosql
+PASS acceptsURL rejects foreign
+PASS bad URL SQLSTATE 08001: 0 08001 not a jdbc:nosql: URL: jdbc:postgresql://localhost/x
+PASS unknown personality rejected
+engine: sqlite3 CLI fallback engine (sqlite3) over /tmp/tmp.YOkfscPyoj/db2.db - DB2 personality NOT running
+engineKind: fallback-sqlite3-cli
+warning: DB2 personality sources not found (set NOSQLSERVER_SRC or NOSQLSERVER_HOME, with estate dependency packages on REXX_PATH); using sqlite3 CLI fallback
+PASS db2 personality selected
+PASS engine kind named honestly
+PASS db2 default user
+PASS db2 default schema = user
+PASS db2 default catalog
+PASS autoCommit default on
+PASS db2 product name pretence
+PASS db2 product version pretence
+PASS db2 major/minor
+PASS driver name honest
+PASS jdbcCompliant honestly false
+PASS db2 stores upper case
+PASS db2 supports tx/batch
+PASS db2 getSchemas has rows (SYSIBM etc)
+PASS db2 DDL update count 0
+PASS prepared parameter count
+PASS prepared insert count 1
+PASS prepared insert with quote/comma/null
+PASS prepared batch counts
+PASS update count
+PASS delete no rows count 0
+PASS resultset column count
+PASS resultset column name
+PASS db2 column type name VARCHAR
+FAIL db2 column type code INTEGER
+FAIL db2 DECIMAL type name (personality reports DOUBLE)
