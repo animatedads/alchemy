@@ -1,0 +1,102 @@
+# oorexx_steel_cage_machines v0.1-dev1
+
+The virtual Linux and Windows machines of Steel Cage.
+
+Architecture: Tom Dyer. Code of this package: Claude (Fable 5.2), 28 December 2026.
+Code it stands on: the shells (bash, Linux, Mac, package lists: Claude (Opus 5.5);
+PowerShell and arrays: Claude (Fable 5.2); v0.23 and v0.24: Claude (Opus 5.6)),
+the switch, router and hosts (oorexx_cisco_switch: Muse). README written by Claude (Fable 5.2).
+Lane on Rasen Falcon: steel-cage-machines. Sphere: steel-cage-machines.
+
+## What it is
+
+A machine that a person or an LLM can use, and break, with nothing real behind it.
+One machine is two parts that existed before:
+
+- a world: `ShellWorld` (Linux, bash) or `WinPC` (Windows, PowerShell). It has the
+  file system, the environment, the services and the shell language.
+- a network card: a `VirtualHost` of oorexx_cisco_switch, plugged into the virtual switch.
+
+`src/CageMachine.cls` joins them. A network tool typed in the shell is answered by the
+card, and so by the switch, the router and everything behind it. A cut cable, a wrong
+VLAN or a stopped service changes what the shell prints and its exit status.
+
+## How to use it
+
+```rexx
+room = .MachineRoom~new
+m1 = room~linux(host1, "Debian 12 with bash.")          /* host1: a VirtualLinux on the switch */
+mw = room~windows(host2, "Windows Server 2022 with Windows PowerShell 5.1.")
+r = m1~run("ping -c 1 10.0.10.20 > /dev/null && echo up")    /* r~out, r~err, r~status */
+s = host1~bash("admin")                                  /* a session at a prompt */
+say s~prompt || "ssh admin@10.0.10.20"; say s~execute("ssh admin@10.0.10.20")
+say s~prompt                                             /* admin@lin2:~$ */
+::requires "CageMachine.cls"
+```
+
+The context words are the ones `ShellWorld~fromContext` and `WinPC~fromContext` read.
+`room~linux` and `room~windows` put a session class on the card with Muse's hook
+`host~setShellSessionClass`, so `host~bash(user)` and `host~powershell(user)` give a
+`CageSession`. Each line typed is in `host~shellJournal`, as before.
+
+## What works in v0.1-dev1
+
+Linux, on a machine with a card:
+- `ping`, `ip addr`, `ip route`, `ss`, `dig`, `host`, `nslookup`, `ifconfig`, `route -n`,
+  `hostname`, `curl` (http, port 80). Exit status as the real tool: ping 0, 1 or 2;
+  curl 0, 6, 7 or 22.
+- `ssh [-p port] [-l user] [user@]host [command]`. The connection is a TCP connection
+  attempt through the virtual network. No answer: "Connection timed out". The service is
+  stopped: "Connection refused". The user is unknown there: "Permission denied".
+  With a command, the command runs on the other machine and its status comes back.
+  Without one, the session goes to the other machine until `exit`.
+
+Windows:
+- `Test-NetConnection` gives an object: `(Test-NetConnection srv -Port 22).TcpTestSucceeded`.
+  `Resolve-DnsName` gives an object with `IPAddress`. `Get-NetIPAddress`, `Get-NetAdapter`,
+  `Get-NetRoute`, `ping`, `ipconfig`, `nslookup`, `hostname`. `$LASTEXITCODE` is set by the programs.
+- A session keeps its variables and functions from one line to the next (`shell~keep`).
+
+PowerShell modules (asked for by oorexx_virtual_ad, REQ-00016345):
+- `machine~powershell~addModule(module)`. The module answers `cmdlets`, `run(shell, name, b)`,
+  `display(shell, obj)` and `text(shell, obj)`; with programs also `natives` and
+  `runNative(shell, exe, words)`. `-WhatIf` reaches a module as `b["named"]["whatif"]`.
+  The network tools of a Windows machine are such a module (`WinNet`), so the hook is in use.
+
+## What is not modelled, and says so
+
+- Linux: every other form of the commands above (`ip link set`, `curl https://`, `wget`,
+  `ping -f`), and every tool the shells listed as not modelled before. Status 126,
+  "not modelled here; nothing was done". `traceroute` is not installed: 127.
+- Windows: `tracert`, `netsh`, `ssh`, `Enter-PSSession`, `Select-String`, `Format-Table`,
+  `Format-List`, the default display of `Select-Object` output. "is not modelled".
+- ssh: keys and passwords. A user that the other machine knows is let in.
+- ssh to a card that has no machine of the room, or to a Windows machine: said, 126.
+- The card carries the word tcp-syn, not bytes. A byte-carrying TCP endpoint
+  (Muse's `TcpEndpoint`) is the next step; LDAP, MySQL and DB2 clients need it.
+- The cloud command lines (`aws`, `az`, `gcloud`, `oci`, `ibmcloud`) on a machine, and a
+  started cloud instance as a machine: next step.
+- A clock that can be wrong: next step.
+
+## The shell files
+
+`src/Shell*.cls` and `src/Ps*.cls` are the files of oorexx_slam_decision v0.24, handed
+over in REQ-00016347. The changes are in `docs/changes_from_slam_decision_v0.24.diff`:
+`ShellWorld~net` and `WinPC~net` (`.nil`: no network, and all is as before), the door in
+`ShellCommands~run`, and in `PsShell` the modules, `keep` and `exitOf`. `module_version`
+of each class now answers this package's version.
+
+A world without a card answers as in v0.24. Checked by putting these files into a copy
+of oorexx_slam_decision v0.24 and running its own tests and questions:
+test_powershell 47, test_honest 332, test_arrays 20, test_distros 34, test_mac 35,
+test_shell, test_shell_options 88, and the 2,112 shell questions (B, D, S, fresh_B,
+fresh_D, fresh_S, mac_dev): all right, with and without SLAM_PKGDB.
+
+## Tests
+
+`./run_tests.sh` (needs ALCHEMY_REPO_ROOT): `tests/test_machines.rex`, 81 checks: two Linux
+machines and one Windows machine on a switch with two VLANs, a router and an internet.
+Boston Crab pitfall lint (P1 to P5): clean on the changed and new files.
+
+Run here on ooRexx 5.4.0 built from the GitHub mirror, not on 5.3.0 r13196. No CATCH or
+FINALLY is used. Autobuild is the judge.
