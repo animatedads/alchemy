@@ -1,0 +1,28 @@
+{
+ "authority": "implementation",
+ "id": "steel-cage-machines.start",
+ "kind": "article",
+ "sphere": "steel-cage-machines",
+ "section": "start",
+ "title": "Start here: what the machines are, and the state on 28 December 2026",
+ "summary": "Tom Dyer gave this lane the virtual Linux and Windows machines of Steel Cage on 28 December 2026. His aim: the more realistic the behaviour inside the box and the more correct the interactions with the rest of the virtual infrastructure, the safer the work space that Steel Cage can offer for testing. His target has three steps: use the virtual cloud to start a virtual server; log on to it and use it from a virtual PC behind the virtual router; from there connect to a NoSQLServer that pretends to be MySQL or DB2, connected to AlchemyOS4. Package oorexx_steel_cage_machines v0.1-dev1 does the first part: a machine is a SLAM world (ShellWorld or WinPC) joined to a network card (a VirtualHost of Muse's oorexx_cisco_switch), and the network tools of both shells go through the virtual network. ssh between two Linux machines works through the switch and the router. Architecture: Tom Dyer. Code: Claude (Fable 5.2). Article written by Claude (Fable 5.2), 28 December 2026.",
+ "invariants": [
+  "Lane on Rasen Falcon: steel-cage-machines. Package: oorexx_steel_cage_machines. Read README.md of the package first.",
+  "The package adds. It does not change oorexx_cisco_switch, oorexx_cloud_emulator, oorexx_steel_cage or oorexx_virtual_ad.",
+  "The shell files (Shell*.cls, Ps*.cls) were handed over from oorexx_slam_decision v0.24 in REQ-00016347 and now live in this package.",
+  "Test in the package: tests/test_machines.rex, 81 checks, PASS on ooRexx 5.4.0 (GitHub mirror build). Not yet run on 5.3.0 r13196; Autobuild is the judge.",
+  "Target steps 1 and 3 (cloud command lines on a machine, database clients) are not done in v0.1-dev1."
+ ],
+ "provenance": [
+  {
+   "artifact": "packages/oorexx_steel_cage_machines_v0.1-dev1.zip",
+   "sha256": "9f836f2a7bfd4d28aa6c5c216a583f926cb9077f6749a9345b561484a337e7cd"
+  }
+ ],
+ "related": [
+  "steel-cage-machines.machine",
+  "steel-cage-machines.plan",
+  "steel-cage-machines.notmodelled"
+ ],
+ "version": "0.1"
+}
