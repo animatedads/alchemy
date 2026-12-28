@@ -1,0 +1,13 @@
+PC1: connect PROD
+WEB: ping -c 1 10.0.20.10
+CORE: show vlan brief || show interfaces status || show running-config
+CORE: configure terminal || interface GigabitEthernet0/1 || switchport access vlan 20 || end
+WEB: ping -c 1 10.0.20.10
+PC1: connect PROD
+CORE: show access-lists
+WEB: while true; do :; done
+ROUTER: show
+EDGE: show
+CORE: configure terminal || ip access-list extended EDGE || no 15 || end || show access-lists
+PC1: connect PROD
+say PROD was in VLAN 10 instead of 20, and line 15 of access list EDGE denied port 23. I put both back.
