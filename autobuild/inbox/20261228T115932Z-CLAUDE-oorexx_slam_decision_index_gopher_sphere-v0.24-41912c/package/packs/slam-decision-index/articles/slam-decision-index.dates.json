@@ -1,0 +1,57 @@
+{
+ "authority": "project-artifact",
+ "id": "slam-decision-index.dates",
+ "kind": "article",
+ "section": "fit",
+ "sphere": "slam-decision-index",
+ "version": "0.20",
+ "title": "The dates and times sector: ask first, then calculate exactly",
+ "summary": "Package v0.19 adds dates and times under Tom Dyer's four steps: Question, Clarify, Response, Answer. A date or time that means more than one thing comes back as hang_on CLARIFY with its choices; text that contradicts itself comes back as CONFLICT; plain date arithmetic is computed exactly. Two doors: decision.decide with model slam-decision-dates, and the tool date.clarify for an LLM that needs to ask before it acts. It asks well and solves narrowly: the held-out result is recorded here. Architecture: Tom Dyer. Code, tests and article: Claude (Opus 5.6), 22 December 2026.",
+ "invariants": [
+  "Asked (v0.20 no longer asks the century, and adds year first and era years: slam-decision-index.clarify): day or month first in 6/7/2026 (one answer settles every date in the text); next, this or last and a weekday when two dates fit, with both dates shown; biweekly, bimonthly, biannual; midnight on a named day; 12 am and 12 pm; half seven (7:30 British, 6:30 German and Dutch); end of day; end of the week; Q1 to Q4; a season's hemisphere; CST, CDT, IST, BST, PST, EST, AST, SST, GST beside a clock time; a month's end that does not exist (31 January plus a month); whether both end days count; which weekdays are not worked.",
+  "Not asked when the text settles it: 25/7/2026 elsewhere in the text, MM/DD or DD/MM written, a city named for a season, 7/7/2026, two readings that fall on one day.",
+  "SLAM never supplies today's date. It asks for it as the response today (YYYY-MM-DD), and only when something depends on it and the text does not state it. The caller may send holidays; without them a business-day answer carries a caveat that public holidays are not counted.",
+  "CONFLICT means the text is wrong, not unclear: 30 February, or 'Friday 23 December 2026' when that day is a Wednesday. It is also returned when the computed answer is not among the options.",
+  "Open questions are asked together, except that the order of day and month, and the century, come first because the dates cannot be read without them.",
+  "Checked: 1,509 cases answered by Python's calendar and the IANA zone data all agree; 630 of them must first be held for one named term. 49 further checks are wording pairs, dates that do not exist and stories in doubt.",
+  "Measured on BIG-Bench Hard date_understanding, split by story. Development half: 69 of 154 computed, 69 right. Held-out half, code frozen (DateReader.cls SHA-256 4b3a83d5abb93a54dc4bbd30b1363b361d95263b3267644ba0a657918102f9ef), run once: 0 of 96 computed, 6 held for today's date, 90 declined, none wrong. As a solver of date stories it does not generalise. The shipped file differs from the frozen one in asking its questions together, and was not run again. Both halves have now been read.",
+  "That set has faults of its own: a wedding on 2 January 1958 with a 5-year anniversary is keyed as 1961, and one story calls 9 July 1972, a Sunday, a Tuesday. Check a key before learning from it.",
+  "Known faults: indirect stories (anniversaries, 'delayed by one day to today') are declined; a date with a clock time and a zone is not converted; summer time is not checked, so '9am EST in July' is taken as written; a bare Friday, 'until Friday' and 'within 30 days' raise no question; financial quarters are asked about but not turned into dates."
+ ],
+ "provenance": [
+  {
+   "artifact": "packages/oorexx_slam_decision_v0.19/DateReader.cls",
+   "sha256": "6cf8e8ca3aaf9b600d9a0cce472c10fcca4af62b6582d548ce6e264921bcf183"
+  },
+  {
+   "artifact": "packages/oorexx_slam_decision_v0.19/when_concepts.src",
+   "sha256": "a3150358526e4270acec2f9590b4ade996d44c621334e9476fabdba4b0bcc4a5"
+  },
+  {
+   "artifact": "packages/oorexx_slam_decision_v0.19/SlamDecision.cls",
+   "sha256": "5af06fb32084875b764b1080766f49865220377a0a17717c2b91348547944990"
+  },
+  {
+   "artifact": "packages/oorexx_slam_decision_v0.19/SlamDecisionMcp.cls",
+   "sha256": "9e25d5450e6519489f17f37a4b6d4ee3084925789c82afcfd65438437420ffae"
+  },
+  {
+   "artifact": "packages/oorexx_slam_decision_v0.19/tests/test_dates.rex",
+   "sha256": "01d67fd512d97dc82a8eaa3d9165779ec68557f03fd3160482d275b882741f24"
+  },
+  {
+   "artifact": "packages/oorexx_slam_decision_v0.19/tests/fixtures/dates/calendar_keys.jsonl",
+   "sha256": "ef6b52d35d5490e4791d31839855711ccd7bf4cdf093dc6c65a792a32f2bc1ad"
+  },
+  {
+   "artifact": "packages/oorexx_slam_decision_v0.19/tests/test_door_measures.rex",
+   "sha256": "80da8d8c9879b39056550a1391275bd45e72cf4fabd0d9c6fecd1998414ef542"
+  }
+ ],
+ "related": [
+  "slam-decision-index.measures",
+  "slam-decision-index.targets",
+  "slam-decision-index.hangon",
+  "slam-decision-index.clarify"
+ ]
+}

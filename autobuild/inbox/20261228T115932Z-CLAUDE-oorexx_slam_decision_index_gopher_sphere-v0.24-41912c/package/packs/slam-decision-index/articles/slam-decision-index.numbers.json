@@ -1,0 +1,84 @@
+{
+ "authority": "project-artifact",
+ "id": "slam-decision-index.numbers",
+ "kind": "article",
+ "section": "fit",
+ "sphere": "slam-decision-index",
+ "version": "0.21",
+ "title": "Numbers and names in the clarify tool, and the correction to computed",
+ "summary": "Package v0.21 corrects a fault in v0.18 to v0.20: the value the clarify tools returned as computed was wrong for 66 of the 181 development problems it was given for. Do not use computed from those versions. It also adds two kinds of question to the one tool: how a number is written (1.234, a billion, up by 2%, three times more than) and which of two people a bare name means, on Tom Dyer's rule about two Jacksons. Architecture: Tom Dyer. Code, tests and article: Claude (Opus 5.6), 22 December 2026.",
+ "invariants": [
+  "Correction. In v0.18 to v0.20 computed was documented as exact and was not. On 3,711 GSM8K development problems v0.20 gave 181 values, 115 right and 66 wrong: 57 from 'the units allow one value only', 5 from relations, 4 from the running balance.",
+  "Cause: a single value that fits the units shows nothing about whether the sentence was read. That method no longer fills computed; it only helps choose among options. Relations and the balance had passed over words they did not know ('in two years', 'one-fourth', 'gave him') and now refuse.",
+  "Measured against the published answers. v0.21 as shipped: 88 of 89 on the development rows, which it was tuned on; 14 of 15 on 762 held-out rows, code frozen, run once. Two earlier attempts on other held-out rows, each run once: 19 of 21 and 13 of 15. The second was run while a test was still failing, which wasted those rows. Both misses of the shipped code (train:6768, train:7457) are faults in the published answers. No training rows are left unread; the test file is sealed.",
+  "computed is given for about 2 problems in 100. Everywhere else it is empty. That is the intended behaviour: a value only when every statement was read.",
+  "Kind number, term 'number style': 1.234 or 1,234 is asked only where a comma may be the decimal sign (a place named, or a euro sign) and nothing in the text shows which. One answer settles the whole text. A money amount has two decimals, so EUR 1.234 is 1234; a price per litre may have three; 1.234 people is 1234.",
+  "Read without asking: 12,50,000, lakh, crore, k, bn, MM. M is a thousand only where MM is used for million in the same text. numbers gives the plain values, and the measures reader is handed the text with plain numbers.",
+  "Other number terms: billion (continental place, or British text of before 1974), percent change (a rate up 'by 2%': points or in proportion; 'from 5% to 7%, up 3%' is a CONFLICT), between ('pick a number between 1 and 10'), mb and gb (bytes, bits, millibars), mbtu.",
+  "Term 'times more': 'three times more than' is asked. Of 59 development problems that say it, most mean three times; three (train:282, 5285, 7072) mean four. Claude first reported that none did; that was wrong.",
+  "Kind name. Tom Dyer: \"black Jackson and white Jackson ... are different Jacksons. A reference to Jackson when you have more than one Jackson is ambiguous.\" Two people are told apart by contrary states, by forenames, by surnames after one forename, or by Mr and Mrs. A bare name used when only one of them had been mentioned is not asked. The same rule was sent to Boston Crab as a patch (REQ-00013993).",
+  "Checked: 2,099 written numbers valued by Python, 72 sentences, 40 cases through dispatch; 34 integration tests. Over-asking on the 3,711 problems: 41 questions, all 'times more'. Six wrong questions were found that way and fixed; five came from a curly apostrophe whose bytes include the one used to stand for the euro sign.",
+  "Lesson: a strict reader must be scored on every value it returns. Scored on the options it picked, a wrong value that matches no option is invisible. This had been written down in v0.18 and was then not applied to computed.",
+  "Known faults: forenames are a list; '1 234 567' with spaces is not read; 'up 200%' is not asked; a value asked for in a unit the text does not use is refused, not converted."
+ ],
+ "provenance": [
+  {
+   "artifact": "packages/oorexx_slam_decision_v0.21/NumberReader.cls",
+   "sha256": "7e2c4492b565c1e44f794a6c081e1ebacf6fb9c9de33dea222cc874f804632f8"
+  },
+  {
+   "artifact": "packages/oorexx_slam_decision_v0.21/number_words.src",
+   "sha256": "408b001f231ae6623d8428e4ca61cd47a98bc2c079c3b786bc42fb8e14749d07"
+  },
+  {
+   "artifact": "packages/oorexx_slam_decision_v0.21/NameReader.cls",
+   "sha256": "97e2c19aa2ec91947adc8e59b98126600cc3580b817ae8d754cfeda0a0fc5fe9"
+  },
+  {
+   "artifact": "packages/oorexx_slam_decision_v0.21/name_words.src",
+   "sha256": "a86853ee051a4d30271de08030c4954567a474b42a3ac7e3e38c4e117b73bac3"
+  },
+  {
+   "artifact": "packages/oorexx_slam_decision_v0.21/Clarifier.cls",
+   "sha256": "ce7f048040c92fc1fb30215c07701785c715b4042f34185dd4879269db1741e4"
+  },
+  {
+   "artifact": "packages/oorexx_slam_decision_v0.21/SlamDecisionMcp.cls",
+   "sha256": "26e5ebab86dfd9481ca3059fc2a9ea53fdb122461ca8bff4894d577598944b80"
+  },
+  {
+   "artifact": "packages/oorexx_slam_decision_v0.21/GsmRelate.cls",
+   "sha256": "5a0b4c89156e00d36d101763003406390d26b77df02bbe66910d404864aafa06"
+  },
+  {
+   "artifact": "packages/oorexx_slam_decision_v0.21/GsmLedger.cls",
+   "sha256": "bea14339e445bc5b8ae1875b6b3e6cd63b01aa111fd042962bea63f36bb6dae0"
+  },
+  {
+   "artifact": "packages/oorexx_slam_decision_v0.21/GsmTyped.cls",
+   "sha256": "8b35406bd6a2c98bba090cc92857bdb65375c9fc8c2a479caf5c2dc6120bef11"
+  },
+  {
+   "artifact": "packages/oorexx_slam_decision_v0.21/tests/test_numbers.rex",
+   "sha256": "72faa1c40f8cc2b496dba99456207d32d0a866bca1b3da9ec58a9fd3cf16a952"
+  },
+  {
+   "artifact": "packages/oorexx_slam_decision_v0.21/tests/test_clarify_all.rex",
+   "sha256": "ea70891d53a66555fe24bbec04ba26b419366c9aaa51d7a5acf767dfb314926a"
+  },
+  {
+   "artifact": "packages/oorexx_slam_decision_v0.21/tests/fixtures/numbers/number_keys.txt",
+   "sha256": "4902ff5e3c3bd1250bee1907b215761ada96602991b2ab1e2d67d5af8835b788"
+  },
+  {
+   "artifact": "packages/oorexx_slam_decision_v0.21/devtools/gsm_strict.rex",
+   "sha256": "61973a67894947a00b04ee5a9a20affc022709ce5e07a52f72fdc7dd253030e4"
+  }
+ ],
+ "related": [
+  "slam-decision-index.clarify",
+  "slam-decision-index.measures",
+  "slam-decision-index.targets",
+  "slam-decision-index.issues"
+ ]
+}
