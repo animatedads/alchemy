@@ -1,0 +1,33 @@
+{
+  "package": {
+    "kind": "oorexx",
+    "name": "mvs_json_boundary",
+    "version": "v0.1"
+  },
+  "publish": {
+    "tree": {
+      "source": ".",
+      "path": "packages/mvs_json_boundary_v0.1"
+    }
+  },
+  "schema": "alchemy.autobuild.integration/0.3",
+  "tests": [
+    {
+      "argv": [
+        "rexx",
+        "tests/run_tests.rex"
+      ],
+      "name": "boundary",
+      "timeout_seconds": 120
+    },
+    {
+      "argv": [
+        "rexx",
+        "tests/run_runtime_tests.rex"
+      ],
+      "name": "runtime-equivalence",
+      "timeout_seconds": 120
+    }
+  ],
+  "working_directory": "."
+}
