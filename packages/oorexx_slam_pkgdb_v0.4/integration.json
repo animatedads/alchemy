@@ -1,0 +1,75 @@
+{
+  "schema": "alchemy.autobuild.integration/0.3",
+  "package": {
+    "name": "oorexx_slam_pkgdb",
+    "version": "0.4",
+    "kind": "oorexx"
+  },
+  "working_directory": ".",
+  "environment": {
+    "set": {
+      "ALCHEMY_REPO_ROOT": "${REPO_ROOT}"
+    },
+    "prepend_path": [],
+    "rexx_path": {
+      "mode": "replace",
+      "entries": [
+        "${REPO_ROOT}/packages/oorexx_slam_decision_v0.23",
+        "${REPO_ROOT}/packages/oorexx_logging_v0.7/src",
+        "${REPO_ROOT}/packages/wire_ui_server_v0.17/src",
+        "${REPO_ROOT}/packages/oorexx_slam_bostoncrab_v0.59/tests",
+        "${REPO_ROOT}/packages/oorexx_units_v0.1-dev4/rexx",
+        "${REPO_ROOT}/packages/oorexx_maths_v0.21/rexx",
+        "${REPO_ROOT}/packages/oorexx_crypto_v0.8.6/src"
+      ],
+      "require_entries": true
+    },
+    "report": [
+      "ALCHEMY_REPO_ROOT"
+    ]
+  },
+  "tests": [
+    {
+      "name": "manifest",
+      "argv": [
+        "sha256sum",
+        "-c",
+        "--quiet",
+        "MANIFEST.sha256"
+      ],
+      "timeout_seconds": 60
+    },
+    {
+      "name": "catalogues",
+      "argv": [
+        "rexx",
+        "tests/check_catalogues.rex"
+      ],
+      "timeout_seconds": 300
+    },
+    {
+      "name": "distros",
+      "argv": [
+        "rexx",
+        "tests/with_engine.rex",
+        "test_distros"
+      ],
+      "timeout_seconds": 600
+    },
+    {
+      "name": "mac",
+      "argv": [
+        "rexx",
+        "tests/with_engine.rex",
+        "test_mac"
+      ],
+      "timeout_seconds": 600
+    }
+  ],
+  "publish": {
+    "tree": {
+      "source": ".",
+      "path": "packages/oorexx_slam_pkgdb_v0.4"
+    }
+  }
+}
