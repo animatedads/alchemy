@@ -1,0 +1,33 @@
+{
+ "package": {
+  "kind": "oorexx",
+  "name": "mvs_facades",
+  "version": "v0.2"
+ },
+ "publish": {
+  "tree": {
+   "source": ".",
+   "path": "packages/mvs_facades_v0.2"
+  }
+ },
+ "schema": "alchemy.autobuild.integration/0.3",
+ "tests": [
+  {
+   "name": "mvs-facades",
+   "argv": [
+    "sh",
+    "run_tests.sh"
+   ],
+   "timeout_seconds": 300
+  }
+ ],
+ "working_directory": ".",
+ "environment": {
+  "rexx_path": {
+   "mode": "prepend",
+   "entries": [
+    "${PACKAGE_ROOT}/src"
+   ]
+  }
+ }
+}
