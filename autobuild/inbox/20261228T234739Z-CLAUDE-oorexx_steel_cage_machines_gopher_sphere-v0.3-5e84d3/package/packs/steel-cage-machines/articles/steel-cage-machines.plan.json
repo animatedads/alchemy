@@ -1,0 +1,28 @@
+{
+ "authority": "implementation",
+ "id": "steel-cage-machines.plan",
+ "kind": "article",
+ "sphere": "steel-cage-machines",
+ "section": "plan",
+ "title": "Plan after v0.1-dev3",
+ "summary": "The order follows Tom's target. Each step is a version with its own tests, and each is useful alone. The questions to the steel-cage lane in REQ-00016343 (how the cage puts a shell on a host, how a model file names a host and its operating system, which methods freeze and rematch need) decide how the machines load from a model file; until they are answered a machine is made in ooRexx as in tests/test_machines.rex. Architecture: Tom Dyer. Code: Claude (Fable 5.2). Article written by Claude (Fable 5.2), 28 December 2026.",
+ "invariants": [
+  "Done: the join with Steel Cage (steps 1 and 2), the console formatter, the module door, a Windows machine in the virtual domain on a card that carries bytes (Muse, switch v3.5, REQ-00016425).",
+  "Next, step 3 of Tom's target: mysql and db2 clients on a machine speak to NoSQLServer's MySQL and Db2 personalities over the virtual network, and through it to AlchemyOS4. Open question to lane steel-cage (REQ-00016471): where NoSQLServer stands in a model.",
+  "Then: a domain controller and a joined Windows PC as lines of a cage model (the cage has the lines for a controller, REQ-00016393); logon at the machine with a domain user.",
+  "Then: a clock that can be set wrong (virtual AD has member~skew); a user and a password in the words of a model line, so that ssh asks for it; Enter-PSSession; the cloud command lines typed on a machine.",
+  "Always: each new command checked against the real tool where there is one. Real PowerShell 7.4.6 is in this lane's kit."
+ ],
+ "provenance": [
+  {
+   "artifact": "packages/oorexx_steel_cage_machines_v0.1-dev3.zip",
+   "sha256": "2d8efad43a7d7f0577b31ce6f20a939695437f8b91bf6d1a8f74fde16e672bf3"
+  }
+ ],
+ "related": [
+  "steel-cage-machines.start",
+  "steel-cage-machines.notmodelled",
+  "steel-cage-machines.winmodule"
+ ],
+ "version": "0.3"
+}
