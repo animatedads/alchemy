@@ -1,0 +1,27 @@
+{
+ "kind": "article",
+ "id": "cursed.findings",
+ "sphere": "cursed-network",
+ "version": "0.1-dev1",
+ "title": "What was found with it",
+ "section": "evidence",
+ "summary": "One fault in the S/370 emulator, repaired, and five observations on the switches.",
+ "authority": "built and tested offline (architecture Tom Dyer; code and text Claude (Opus 5.6); switches, DBTEST and DB2 gateway Muse; 2026-12-28)",
+ "invariants": [
+  "Observations are for the author of the switches; the lab works around them and says where"
+ ],
+ "procedure": [
+  "Read FINDINGS.md"
+ ],
+ "provenance": [
+  {
+   "artifact": "packages/oorexx_cursed_network_v0.1-dev1/FINDINGS.md",
+   "sha256": "5001956cf938fde9da651987493ce31bcfe7cedf84123d4843aad9afb37b98ee",
+   "claim": "findings"
+  }
+ ],
+ "qualification_boundaries": {
+  "status": "All curses run in the suite with a PC in place of MVS; the runs with MVS and DB2 were made on the author's machine, on switch v2.6, and are not repeated by Autobuild",
+  "field": "The behaviour is that of the emulated switches, not measured on Cisco hardware"
+ }
+}

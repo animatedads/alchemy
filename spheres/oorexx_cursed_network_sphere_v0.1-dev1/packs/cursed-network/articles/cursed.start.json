@@ -1,0 +1,30 @@
+{
+ "kind": "article",
+ "id": "cursed.start",
+ "sphere": "cursed-network",
+ "version": "0.1-dev1",
+ "title": "A company network that goes wrong on purpose",
+ "section": "start",
+ "summary": "Three Cisco switches of Muse in a ring, an S/370 with MVS on one, a PC on another, and twelve things people do to networks.",
+ "authority": "built and tested offline (architecture Tom Dyer; code and text Claude (Opus 5.6); switches, DBTEST and DB2 gateway Muse; 2026-12-28)",
+ "invariants": [
+  "The switches are used and not changed",
+  "Nothing leaves the process except to ports of 127.0.0.1 named in serve="
+ ],
+ "procedure": [
+  "ALCHEMY_REPO_ROOT=CLONE sh run_tests.sh",
+  "rexx tests/test_curses.rex old-switch",
+  "rexx tools/cursed_mvs.rex CONF VOLUMES STATE JOB [CURSE ...]"
+ ],
+ "provenance": [
+  {
+   "artifact": "packages/oorexx_cursed_network_v0.1-dev1/README.md",
+   "sha256": "a4ea4c4d48b16a1c5ed3d9eee591675d1fcfe4c963aff68944b40e6061eaa381",
+   "claim": "the network and the results"
+  }
+ ],
+ "qualification_boundaries": {
+  "status": "All curses run in the suite with a PC in place of MVS; the runs with MVS and DB2 were made on the author's machine, on switch v2.6, and are not repeated by Autobuild",
+  "field": "The behaviour is that of the emulated switches, not measured on Cisco hardware"
+ }
+}

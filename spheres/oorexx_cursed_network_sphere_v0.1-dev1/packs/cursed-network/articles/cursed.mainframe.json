@@ -1,0 +1,29 @@
+{
+ "kind": "article",
+ "id": "cursed.mainframe",
+ "sphere": "cursed-network",
+ "version": "0.1-dev1",
+ "title": "An S/370 on a Cisco switch",
+ "section": "use",
+ "summary": "The connection cisco:NAME plugs the IBM 3172 of ibm_4361_oorexx into a port of the lab.",
+ "authority": "built and tested offline (architecture Tom Dyer; code and text Claude (Opus 5.6); switches, DBTEST and DB2 gateway Muse; 2026-12-28)",
+ "invariants": [
+  "Register it first: .S370Configuration~scheme(\"cisco\",.CursedConnection)",
+  "ibm_4361_oorexx v0.4-dev14 or later: earlier ones end when a dead connection is given up"
+ ],
+ "procedure": [
+  "lan 0600-0601 type=3172 mac=02000611BB01 connect=cisco:MVS",
+  "with a database: gateway=10.43.61.1 serve=37075:127.0.0.1:37075"
+ ],
+ "provenance": [
+  {
+   "artifact": "packages/oorexx_cursed_network_v0.1-dev1/src/CursedLine.cls",
+   "sha256": "03d992b82a81e842c6521bf5938c011d82b76ffb8f28666b62c6ca955504900b",
+   "claim": "CursedLine"
+  }
+ ],
+ "qualification_boundaries": {
+  "status": "All curses run in the suite with a PC in place of MVS; the runs with MVS and DB2 were made on the author's machine, on switch v2.6, and are not repeated by Autobuild",
+  "field": "The behaviour is that of the emulated switches, not measured on Cisco hardware"
+ }
+}
