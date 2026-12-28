@@ -1,0 +1,34 @@
+     A* The frame of every menu.  The options are data: src/menus.txt.
+     A* Layout from Tom Dyer, drawn by Gemini.  Code: Claude (Opus 5.6).
+     A                                      DSPSIZ(24 80 *DS3)
+     A          R MENU
+     A                                      CA03(03 'Sign off')
+     A                                      CF04(04 'Prompt')
+     A                                      CF09(09 'Retrieve')
+     A                                      CA12(12 'Cancel')
+     A                                      CA16(16 'Main menu')
+     A            NAME          10A  O  1  2DSPATR(HI)
+     A            TITLE         40A  O  1 21DSPATR(HI)
+     A                                  2 62'System:'
+     A            SYSNAME        8A  O  2 72
+     A                                  3  2'Select one of the following:'
+     A            OPT01         75A  O  5  5
+     A            OPT02         75A  O  6  5
+     A            OPT03         75A  O  7  5
+     A            OPT04         75A  O  8  5
+     A            OPT05         75A  O  9  5
+     A            OPT06         75A  O 10  5
+     A            OPT07         75A  O 11  5
+     A            OPT08         75A  O 12  5
+     A            OPT09         75A  O 13  5
+     A            OPT10         75A  O 14  5
+     A            OPT11         75A  O 15  5
+     A            OPT12         75A  O 16  5
+     A            OPT13         75A  O 17  5
+     A                                 19  2'Selection or command'
+     A                                 20  2'===>'
+     A            CMDLINE      153A  B 20  7DSPATR(UL)
+     A                                      CHECK(LC)
+     A                                 22  2'F3=Sign off   F4=Prompt   F9=Ret-
+     A                                      rieve   F12=Cancel   F16=Main menu'
+     A            MSG           78A  O 24  2DSPATR(HI)
