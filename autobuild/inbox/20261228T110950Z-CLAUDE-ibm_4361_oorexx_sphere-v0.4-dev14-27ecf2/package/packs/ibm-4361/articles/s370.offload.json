@@ -1,0 +1,37 @@
+{
+ "kind": "article",
+ "id": "s370.offload",
+ "sphere": "ibm-4361",
+ "version": "0.4-dev14",
+ "title": "HTTPD and FTPD of TK5: a 3172 with Offload",
+ "section": "use",
+ "summary": "Programs for TK5 call TCP/IP with the private instruction 75 of Hercules. Here the instruction stays an operation exception; a small handler in MVS asks an IBM 3172 that runs TCP. No program is changed.",
+ "authority": "built and tested offline (architecture Tom Dyer; code and text Claude (Opus 5.6); 3270 panel model and Telnet framing ChatGPT; 2026-12-27)",
+ "invariants": [
+  "A port or address that is not named is refused; ports open on 127.0.0.1 only",
+  "A socket belongs to the address space that made it",
+  "COMMND75, chosen with R 00,CMD=(00,75) at IEA101A, starts the handler at every IPL; no member of TK5 is changed",
+  "Storage keys are checked and a missing page is an ordinary page fault",
+  "Servers go on listening after a freeze, connections are reset",
+  "UDP is refused and names are not looked up"
+ ],
+ "procedure": [
+  "offload 07C0 type=3172-3 connect=services: serve=8080,2121,22000-22200",
+  "rexx guest/mkx75.rex JOBCARD x75.jcl and read it in",
+  "keep what the job wrote: rexx tools/diskchanges.rex CONF VOLUMES BEFORE AFTER 390 x75.tracks, then disk 0390 volume=tk5res.390 changes=x75.tracks",
+  "S HTTPD and S FTPD at the console",
+  "curl http://127.0.0.1:8080/",
+  "rexx tests/test_offload.rex; rexx tests/test_x75.rex"
+ ],
+ "provenance": [
+  {
+   "artifact": "packages/ibm_4361_oorexx_v0.4-dev14/src/S370Offload.cls",
+   "sha256": "8cc9d6276c98889c5bda3cff6f9f6848eb74a29819a4d04a1d7bc78ed4a8456b",
+   "claim": "S370Offload"
+  }
+ ],
+ "qualification_boundaries": {
+  "status": "690 frozen instruction cases, 0 differ; the TK5, SOS and witness runs were made on the author's machine and are not repeated by Autobuild",
+  "field": "ooRexx built from the GitHub mirror at 4b66b355; not run on r13196"
+ }
+}
