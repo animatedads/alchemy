@@ -1,0 +1,38 @@
+{
+  "environment": {
+    "prepend_path": [],
+    "report": [],
+    "require_dirs": [],
+    "rexx_path": {
+      "entries": [
+        "${PACKAGE_ROOT}/src"
+      ],
+      "mode": "replace",
+      "require_entries": true
+    },
+    "set": {}
+  },
+  "package": {
+    "kind": "oorexx",
+    "name": "nosql_jdbc_bridge",
+    "version": "v0.1"
+  },
+  "publish": {
+    "tree": {
+      "source": ".",
+      "path": "packages/nosql_jdbc_bridge_v0.1"
+    }
+  },
+  "schema": "alchemy.autobuild.integration/0.3",
+  "tests": [
+    {
+      "argv": [
+        "sh",
+        "tests/run_tests.sh"
+      ],
+      "name": "nosql-jdbc-suite",
+      "timeout_seconds": 300
+    }
+  ],
+  "working_directory": "."
+}
