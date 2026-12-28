@@ -1,0 +1,5918 @@
+/* CiscoSwitch.cls - deterministic Cisco IOS-style switch emulator.
+   Architecture: Tom Dyer. Code: Muse, 28 Dec 2026.
+   Clean room: CLI shapes from general knowledge, no Cisco code or
+   manual text. The emulator holds state; unknown or ambiguous
+   commands are refused by name, never improvised. */
+
+::class CiscoSwitch public
+::method init
+  expose hostname secretHash vlans ifaces macs acls startupFile framesIn journal recording segments delivering connections tick delayed connectors cliSession users bannerMotd bannerLogin loginLocal -
+    bridgePriority bridgeMacExplicit stpVlanPriority stpState stpSignature stpTcCount bpduJournal bpduCount -
+    vtpDomain vtpMode vtpVersion vtpPasswordHash vtpRevision vtpEvents vtpCounters vtpConflictSig vtpPasswordSig vtpSyncSig -
+    loadBalance errRecoveryInterval controlSyncing captureSink -
+    defaultGateway startupText logBuffer vlanDat vlanDatOnly debugAll -
+    reloadAtTick domainLookup logSync ipRouting macFormat -
+    vtyAccessClass vtyTransport rsaKeys servicePwEnc enablePassword -
+    clockBase clockSetAtTick configRegister poeBudget flashImage -
+    stpMode arpEntries dhcpSnoop dhcpSnoopVlans dhcpBindings -
+    daiVlans spanSource spanDest spanSink cefEnabled cefTable -
+    timestampsVerbose vrfs igmpGroups igmpQuerierTick -
+    igmpSnooping mroutes mlsQos policyMaps policyCounters -
+    vtyRanges sessions nextSessionId configExclusive -
+    configLockSession maxVtySessions cmeModule aaaModule model webGuiModule
+  hostname = "Switch"; secretHash = ""; startupFile = ""; framesIn = 0
+  users = .directory~new; bannerMotd = ""; bannerLogin = ""; loginLocal = .false
+  journal = .array~new; recording = .true; segments = .directory~new; delivering = .false
+  connections = .directory~new; tick = 0; delayed = .array~new
+  connectors = .directory~new; cliSession = .nil
+  vlans = .directory~new; vlans[1] = "default"
+  macs = .directory~new; acls = .directory~new
+  bridgePriority = 32768; bridgeMacExplicit = ""
+  stpVlanPriority = .directory~new; stpState = .directory~new
+  stpSignature = ""; stpTcCount = 0; bpduJournal = .array~new; bpduCount = 0
+  vtpDomain = ""; vtpMode = "server"; vtpVersion = 2; vtpPasswordHash = ""
+  vtpRevision = 0; vtpEvents = .array~new; vtpConflictSig = ""; vtpPasswordSig = ""; vtpSyncSig = ""
+  vtpCounters = self~dirOf("sent",0,"received",0,"applied",0,"conflicts",0,"passwordMismatch",0)
+  loadBalance = "src-dst-mac"; errRecoveryInterval = 0; controlSyncing = .false; captureSink = .nil
+  defaultGateway = ""; startupText = ""; logBuffer = .array~new
+  vlanDat = .directory~new; vlanDatOnly = .directory~new
+  debugAll = .false; reloadAtTick = -1; domainLookup = .true
+  logSync = .false; ipRouting = .false; macFormat = "dot"
+  vtyAccessClass = ""; vtyTransport = "all"; rsaKeys = .false
+  servicePwEnc = .false; enablePassword = ""
+  clockBase = ""; clockSetAtTick = -1
+  configRegister = "0x2102"; poeBudget = 370
+  flashImage = "cisco-switch-emulator-v2.1.bin"
+  stpMode = "pvst"; arpEntries = .directory~new
+  dhcpSnoop = .false; dhcpSnoopVlans = .directory~new
+  dhcpBindings = .directory~new; daiVlans = .directory~new
+  spanSource = ""; spanDest = ""; spanSink = .nil
+  cefEnabled = .true; cefTable = ""
+  timestampsVerbose = .false
+  vrfs = .directory~new; igmpGroups = .directory~new
+  igmpQuerierTick = -9999; igmpSnooping = .true
+  mroutes = .directory~new; mlsQos = .false
+  policyMaps = .directory~new; policyCounters = .directory~new
+  vtyRanges = .directory~new
+  vtyRanges["0-4"] = self~dirOf("execTimeout",0,"transport","","accessClass","")
+  vtyRanges["5-15"] = self~dirOf("execTimeout",0,"transport","","accessClass","")
+  sessions = .array~new; nextSessionId = 1
+  configExclusive = .false; configLockSession = .nil
+  maxVtySessions = 16; cmeModule = .nil; aaaModule = .nil
+  model = "3560"; webGuiModule = .nil
+  ifaces = .array~new
+  do i = 1 to 24
+    ifaces[i] = self~newIface("GigabitEthernet0/"i, "Gi0/"i, "access", 1)
+  end
+  ifaces[25] = self~newIface("Vlan1", "Vl1", "svi", 1)
+  do f over ifaces; connections[f["name"]] = .NetworkConnection~new(f["name"], f["mode"]); end
+::method newIface
+  use arg name, short, mode, vlan
+  return self~dirOf("name",name, "short",short, "desc","", "mode",mode, -
+    "vlan",vlan, "trunk","all", "up",.true, "portfast",.false, -
+    "ip","", "mask","", "aclIn","", "aclOut","", -
+    "stpPortPriority",128, "stpCost",0, "bpduGuard",.false, "rootGuard",.false, -
+    "channelGroup",0, "channelMode","", "dtpNonegotiate",.false, -
+    "psEnabled",.false, "psMax",1, "psSticky",.false, -
+    "psViolation","shutdown", "psMacs",.directory~new, -
+    "psViolations",0, "errDisabled",.false, "errReason","", "errTick",-1, -
+    "nativeVlan",1, "duplex","auto", "speed","auto", -
+    "poeMode","auto", "poeWatts",0, "mtu",1500, -
+    "dhcpTrust",.false, "daiTrust",.false, -
+    "hsrpGroup",0, "hsrpVip","", "hsrpPriority",100, -
+    "hsrpPreempt",.false, "hsrpProto","hsrp", "vrf","", -
+    "stormLevel",0, "stormAction","", "stormCount",0, -
+    "servicePolicy","", "qosTrust","", "sfpMedia","", -
+    "voiceVlan",0, "cdpEnabled",.true)
+::method dirOf
+  d = .directory~new
+  do i = 1 to arg() by 2; d[arg(i)] = arg(i+1); end
+  return d
+::method hostname; expose hostname; return hostname
+::method name; expose hostname; return hostname
+::method setHostname; expose hostname; use arg hostname
+::method defaultGateway; expose defaultGateway; return defaultGateway
+::method setDefaultGateway; expose defaultGateway; use arg defaultGateway
+::method vlanDat; expose vlanDat; return vlanDat
+::method vlanDatOnly; expose vlanDatOnly; return vlanDatOnly
+::method debugAll; expose debugAll; return debugAll
+::method setDebugAll; expose debugAll; use arg debugAll
+::method reloadAtTick; expose reloadAtTick; return reloadAtTick
+::method setReloadAtTick; expose reloadAtTick; use arg reloadAtTick
+::method domainLookup; expose domainLookup; return domainLookup
+::method setDomainLookup; expose domainLookup; use arg domainLookup
+::method logSync; expose logSync; return logSync
+::method setLogSync; expose logSync; use arg logSync
+::method ipRouting; expose ipRouting; return ipRouting
+::method setIpRouting; expose ipRouting; use arg ipRouting
+::method macFormat; expose macFormat; return macFormat
+::method setMacFormat; expose macFormat; use arg macFormat
+::method vtyAccessClass; expose vtyAccessClass; return vtyAccessClass
+::method setVtyAccessClass; expose vtyAccessClass; use arg vtyAccessClass
+::method vtyTransport; expose vtyTransport; return vtyTransport
+::method setVtyTransport; expose vtyTransport; use arg vtyTransport
+::method rsaKeys; expose rsaKeys; return rsaKeys
+::method setRsaKeys; expose rsaKeys; use arg rsaKeys
+::method servicePwEnc; expose servicePwEnc; return servicePwEnc
+::method setServicePwEnc; expose servicePwEnc; use arg servicePwEnc
+::method enablePassword; expose enablePassword; return enablePassword
+::method setEnablePassword; expose enablePassword; use arg enablePassword
+::method clockBase; expose clockBase; return clockBase
+::method configRegister; expose configRegister; return configRegister
+::method setConfigRegister; expose configRegister; use arg configRegister
+::method stpMode; expose stpMode; return stpMode
+::method setStpMode; expose stpMode; use arg stpMode
+::method arpEntries; expose arpEntries; return arpEntries
+::method dhcpBindings; expose dhcpBindings; return dhcpBindings
+::method showArp
+  expose arpEntries
+  o = "Protocol  Address          Age (min)  Hardware Addr   Type   Interface"
+  do ip over arpEntries~allIndexes~sort
+    e = arpEntries[ip]
+    o = o || "0a"x || "Internet  "ip~left(17) "0" -
+      self~formatMac(e["mac"])~left(16) e["type"]~left(7) e["interface"]
+  end
+  if arpEntries~items = 0 then o = o || "0a"x || "% ARP table empty"
+  return o
+::method clearArp
+  expose arpEntries
+  kept = .directory~new
+  do ip over arpEntries~allIndexes
+    if arpEntries[ip]["type"] = "ARPA-static" then kept[ip] = arpEntries[ip]
+  end
+  n = arpEntries~items - kept~items
+  arpEntries = kept
+  return "ARP cache cleared ("n "dynamic entries; static retained)"
+::method showDhcpSnooping
+  expose dhcpSnoop dhcpSnoopVlans dhcpBindings ifaces
+  o = "DHCP snooping is" dhcpSnoop
+  o = o || "0a"x || "DHCP snooping is configured on following VLANs:"
+  vl = ""
+  do v over dhcpSnoopVlans~allIndexes~sort; vl = vl v; end
+  o = o vl
+  do f over ifaces
+    if f["dhcpTrust"] then o = o || "0a"x || f["name"] "trusted"
+  end
+  o = o || "0a"x || "Binding table:"
+  do mac over dhcpBindings~allIndexes~sort
+    b = dhcpBindings[mac]
+    o = o || "0a"x || mac b["ip"] "vlan" b["vlan"] b["interface"] b["type"]
+  end
+  return o
+::method showDai
+  expose daiVlans ifaces
+  o = "Dynamic ARP Inspection:"
+  vl = ""
+  do v over daiVlans~allIndexes~sort; vl = vl v; end
+  o = o || "0a"x || "DAI enabled on VLANs:" vl
+  do f over ifaces
+    if f["daiTrust"] then o = o || "0a"x || f["name"] "arp-inspection trusted"
+  end
+  return o
+::method showSpan
+  expose spanSource spanDest spanSink
+  if spanSource = "" then return "No monitor sessions configured"
+  o = "Session 1"
+  o = o || "0a"x || "  Source Ports: RX/TX" spanSource
+  o = o || "0a"x || "  Destination Ports:" spanDest -
+    "(normal traffic stopped on destination)"
+  if spanSink \= .nil then -
+    o = o || "0a"x || "  Mirrored capture file:" spanSink~file -
+      "frames" spanSink~count
+  return o
+::method showCef
+  expose cefEnabled cefTable
+  if \cefEnabled then return "% CEF is disabled (ip cef off); process switching"
+  current = self~showIpRoute
+  if cefTable = "" then cefTable = current
+  o = "CEF table (cached adjacency/FIB):" || "0a"x || cefTable
+  if cefTable \= current then -
+    o = o || "0a"x || "% CEF diverged from routing table (stale; clear ip cef to refresh)"
+  return o
+::method clearCef
+  expose cefTable
+  cefTable = self~showIpRoute
+  return "CEF table refreshed from routing table"
+::method setCefEnabled
+  expose cefEnabled cefTable; use arg cefEnabled
+  if cefEnabled then cefTable = self~showIpRoute
+  return cefEnabled
+::method cefEnabled; expose cefEnabled; return cefEnabled
+::method timestampsVerbose; expose timestampsVerbose; return timestampsVerbose
+::method setTimestampsVerbose
+  expose timestampsVerbose; use arg timestampsVerbose
+::method hsrpStateFor
+  use arg f
+  if f["hsrpGroup"] = 0 then return "disabled"
+  candidates = .array~of(.array~of(self, f))
+  pf = self~peerIfaceOf(f)
+  if pf \= .nil, pf["hsrpGroup"] = f["hsrpGroup"] then -
+    candidates~append(.array~of(self~peerSwitchOf(f), pf))
+  best = .nil; bestPri = -1
+  do c over candidates
+    cf = c[2]
+    if \cf["up"] | cf["errDisabled"] then iterate
+    conn = c[1]~connectorFor(cf["name"])
+    if conn \= .nil, conn~faultSummary~pos("link-down") > 0 then iterate
+    if cf["hsrpPriority"] > bestPri then do
+      bestPri = cf["hsrpPriority"]; best = c
+    end
+  end
+  if best = .nil then return "Init"
+  if best[2] == f then return "Active"
+  return "Standby"
+::method spanDestName; expose spanDest; return spanDest
+::method spanSourceName; expose spanSource; return spanSource
+::method setSpan
+  expose spanSource spanDest spanSink; use arg what, value
+  if what = "source" then spanSource = value
+  if what = "dest" then spanDest = value
+  if what = "file" then spanSink = .PcapCapture~new(value)
+  return "monitor session 1" what value
+::method stopSpan
+  expose spanSource spanDest spanSink
+  out = "Monitor session 1 removed"
+  if spanSink \= .nil then out = out";" spanSink~stop
+  spanSource = ""; spanDest = ""; spanSink = .nil
+  return out
+::method spanMirror
+  expose spanSource spanSink tick
+  use arg ing, decision, src, dst, vlan, proto, srcIp, dstIp, dstPort, size, payload
+  if spanSink = .nil | spanSource = "" then return ""
+  if ing["name"] = spanSource | self~decisionEgresses(decision, spanSource) then -
+    spanSink~recordEgress(tick, src, dst, vlan, proto, srcIp, dstIp, -
+      dstPort, size, payload, .false)
+  return ""
+::method learnArp
+  expose arpEntries; use arg ip, mac, ifName
+  if arpEntries~hasIndex(ip), arpEntries[ip]["type"] = "ARPA-static" then -
+    return ""
+  arpEntries[ip] = self~dirOf("mac",mac~upper,"type","ARPA","interface",ifName)
+  return ""
+::method addStaticArp
+  expose arpEntries; use arg ip, mac
+  arpEntries[ip] = self~dirOf("mac",mac~upper,"type","ARPA-static","interface","static")
+  return "static arp" ip mac~upper
+::method dhcpSnoopOn
+  expose dhcpSnoop dhcpSnoopVlans; use arg vlan
+  return dhcpSnoop & dhcpSnoopVlans~hasIndex(vlan)
+::method daiOn
+  expose daiVlans; use arg vlan
+  return daiVlans~hasIndex(vlan)
+::method learnDhcpBinding
+  expose dhcpBindings; use arg payload, dstMac, vlan, ifName
+  parse var payload . ":" offered ":" .
+  dhcpBindings[dstMac~upper] = self~dirOf("ip",offered,"vlan",vlan, -
+    "interface",ifName,"type","dhcp-snooping")
+  return ""
+::method addDhcpBinding
+  expose dhcpBindings; use arg mac, ip, vlan, ifName
+  dhcpBindings[mac~upper] = self~dirOf("ip",ip,"vlan",vlan, -
+    "interface",ifName,"type","static")
+  return "arp inspection binding" mac ip "vlan" vlan ifName
+::method arpBindingValid
+  expose dhcpBindings; use arg mac, ip, vlan
+  if \dhcpBindings~hasIndex(mac~upper) then return .false
+  b = dhcpBindings[mac~upper]
+  return b["ip"] = ip & b["vlan"] = vlan
+::method setDhcpSnoop
+  expose dhcpSnoop dhcpSnoopVlans; use arg on, vlan
+  if vlan = "" then dhcpSnoop = on
+  else if on then dhcpSnoopVlans[vlan] = 1
+  else if dhcpSnoopVlans~hasIndex(vlan) then dhcpSnoopVlans~remove(vlan)
+  return "dhcp snooping" on vlan
+::method setDai
+  expose daiVlans; use arg on, vlan
+  if on then daiVlans[vlan] = 1
+  else if daiVlans~hasIndex(vlan) then daiVlans~remove(vlan)
+  return "arp inspection" on vlan
+::method vrfs; expose vrfs; return vrfs
+::method addVrf
+  expose vrfs; use arg name
+  vrfs[name] = 1; return "ip vrf" name
+::method showIpRouteVrf
+  expose ifaces vrfs; use arg name
+  if \vrfs~hasIndex(name) then return "% VRF" name "not configured"
+  o = "Routing Table:" name
+  do f over ifaces
+    if f["vrf"] = name, f["ip"] \= "" then -
+      o = o || "0a"x || "C    "self~networkOf(f["ip"],f["mask"])"/"self~maskBitsOf(f["mask"]) "is directly connected," f["name"]
+  end
+  return o
+::method pingVrf
+  expose ifaces vrfs; use arg name, ip
+  if \vrfs~hasIndex(name) then return "% VRF" name "not configured"
+  do f over ifaces
+    if f["vrf"] = name, f["ip"] = ip then -
+      return "PING vrf" name ip "success (own SVI)"
+  end
+  return "PING vrf" name ip "failed (isolated: no route in VRF" name")"
+::method showIgmpGroups
+  expose igmpGroups igmpQuerierTick tick
+  o = "IGMP snooping groups (querier last tick" igmpQuerierTick "now" tick")"
+  do g over igmpGroups~allIndexes~sort
+    e = igmpGroups[g]
+    o = o || "0a"x || g "vlan" e["vlan"] "ports" e["ports"] "age-ticks" (tick-e["tick"])
+  end
+  if igmpGroups~items = 0 then o = o || "0a"x || "% no groups (multicast silently dies)"
+  return o
+::method showMroute
+  expose mroutes
+  o = "IP multicast routing table"
+  do g over mroutes~allIndexes~sort
+    o = o || "0a"x || "("mroutes[g]["src"]"," g") RPF interface" mroutes[g]["rpf"]
+  end
+  return o
+::method addMroute
+  expose mroutes; use arg group, src, rpf
+  mroutes[group] = self~dirOf("src",src,"rpf",rpf)
+  return "ip mroute" group src rpf
+::method setMlsQos; expose mlsQos; use arg mlsQos
+::method mlsQos; expose mlsQos; return mlsQos
+::method showMlsQos
+  expose mlsQos ifaces
+  o = "QoS is" mlsQos
+  do f over ifaces
+    if f["qosTrust"] \= "" then do
+      eff = f["qosTrust"]; if \mlsQos then eff = "untrusted (mls qos off: trust ignored)"
+      o = o || "0a"x || f["name"] "trust" f["qosTrust"] "effective" eff
+    end
+  end
+  return o
+::method addPolicyMap
+  expose policyMaps; use arg name
+  policyMaps[name] = 1; return "policy-map" name
+::method showPolicyMapInterface
+  expose policyCounters; use arg ifName
+  f = self~ifaceByName(ifName)
+  if f = .nil then return "% Invalid interface" ifName
+  n = 0
+  if policyCounters~hasIndex(f["name"]) then n = policyCounters[f["name"]]
+  return "Interface" f["name"] "service-policy input" f["servicePolicy"] -
+    "packets" n "bytes" (n*64)
+::method showInventory
+  expose ifaces connectors
+  o = "NAME: "Cisco switch emulator", DESCR: "deterministic""
+  do f over ifaces
+    media = f["sfpMedia"]
+    connMedia = ""
+    if connectors~hasIndex(f["name"]) then -
+      connMedia = connectors[f["name"]]~medium
+    if media \= "" | connMedia \= "" then do
+      o = o || "0a"x || "NAME:" f["name"] "SFP media" media "connector" connMedia
+      if media \= "", connMedia \= "", media \= connMedia then -
+        o = o "MISMATCH (SFP media does not match connector)"
+    end
+  end
+  return o
+::method registerSession
+  expose sessions nextSessionId; use arg sess
+  sess~setSessionId(nextSessionId); nextSessionId = nextSessionId + 1
+  sessions~append(sess)
+  return sess~sessionId
+::method sessions; expose sessions; return sessions
+::method vtyRanges; expose vtyRanges; return vtyRanges
+::method showSessions
+  expose sessions
+  o = "Sessions:"
+  do sess over sessions
+    o = o || "0a"x || sess~sessionId sess~username sess~mode -
+      "line" sess~lineName "suspended" sess~suspended -
+      "disconnected" sess~disconnected
+  end
+  return o
+::method igmpJoin
+  expose igmpGroups tick; use arg grp, vlan, ifName
+  ports = ifName
+  if igmpGroups~hasIndex(grp) then ports = igmpGroups[grp]["ports"] ifName
+  igmpGroups[grp] = self~dirOf("vlan",vlan,"ports",ports,"tick",tick)
+  return ""
+::method igmpQuerySeen
+  expose igmpQuerierTick tick; igmpQuerierTick = tick; return ""
+::method multicastVerdict
+  expose igmpGroups igmpQuerierTick tick mroutes; use arg group, ing
+  if mroutes~hasIndex(group) then do
+    if ing["name"] \= mroutes[group]["rpf"] then -
+      return "DROP mroute-rpf-fail" group "ingress" ing["name"] -
+        "expected RPF" mroutes[group]["rpf"]
+  end
+  if tick - igmpQuerierTick > 10 then -
+    return "DROP igmp-querier-aged-out" group "(silent multicast death)"
+  if \igmpGroups~hasIndex(group) then -
+    return "DROP igmp-no-group" group "no snooping members"
+  if tick - igmpGroups[group]["tick"] > 10 then -
+    return "DROP igmp-group-aged-out" group
+  return ""
+::method policyCount
+  expose policyCounters; use arg ifName
+  if policyCounters~hasIndex(ifName) then -
+    policyCounters[ifName] = policyCounters[ifName] + 1
+  else policyCounters[ifName] = 1
+  return ""
+::method setConfigExclusive
+  expose configExclusive; use arg configExclusive
+::method configExclusive; expose configExclusive; return configExclusive
+::method setMaxVtySessions
+  expose maxVtySessions; use arg maxVtySessions
+::method newVtySession
+  expose sessions maxVtySessions; use arg username
+  active = 0
+  do sess over sessions
+    if sess~lineName~left(3) = "vty", \sess~disconnected then -
+      active = active + 1
+  end
+  if active >= maxVtySessions then -
+    return "% Connection refused: VTY exhaustion (all" maxVtySessions "lines in use)"
+  sess = .CiscoSession~new(self)
+  sess~setLineName("vty"||active)
+  sess~setUsername(username)
+  sess~setPrivilege(15)
+  return sess
+::method showWho
+  expose sessions; use arg current
+  o = "Line       User       Host(s)              Idle    Location"
+  do sess over sessions
+    if sess~disconnected then iterate
+    mark = " "
+    if current \= .nil, sess == current then mark = "*"
+    o = o || "0a"x || mark sess~lineName~left(10) sess~username~left(11) -
+      "idle" sess~mode
+  end
+  return o
+::method clearLine
+  expose sessions configLockSession; use arg lineName
+  do sess over sessions
+    if sess~lineName = lineName, \sess~disconnected then do
+      sess~disconnectSession
+      if configLockSession == sess then configLockSession = .nil
+      return "Line" lineName "cleared; admin" sess~username "booted"
+    end
+  end
+  return "% No session on line" lineName
+::method acquireConfigLock
+  expose configExclusive configLockSession; use arg sess
+  if \configExclusive then return ""
+  if configLockSession = .nil | configLockSession == sess then do
+    configLockSession = sess; return ""
+  end
+  return "% Configuration locked by" configLockSession~username -
+    "on" configLockSession~lineName "(exclusive; clear line to recover)"
+::method releaseConfigLock
+  expose configLockSession; use arg sess
+  if configLockSession == sess then configLockSession = .nil
+  return ""
+::method showReload
+  expose reloadAtTick tick
+  if reloadAtTick < 0 then return "No reload scheduled"
+  return "Reload scheduled at tick" reloadAtTick "(in" (reloadAtTick-tick) "ticks)"
+::method registerCme
+  expose cmeModule; use arg cmeModule
+  return "CME module loaded" cmeModule~class
+::method cmeModule; expose cmeModule; return cmeModule
+::method registerAaa
+  expose aaaModule; use arg aaaModule
+  return "AAA module loaded" aaaModule~class
+::method aaaModule; expose aaaModule; return aaaModule
+::method setModel; expose model; use arg model
+::method model; expose model; return model
+::method poeVerdict
+  expose poeBudget ifaces; use arg f, watts
+  if f["poeMode"] = "never" then -
+    return "POWER_DENIED power inline never" f["name"]
+  used = 0
+  do g over ifaces; used = used + g["poeWatts"]; end
+  if used + watts > poeBudget then -
+    return "POWER_DENIED PoE budget" poeBudget "used" used "requested" watts
+  return "POWER_GRANTED" watts "W"
+::method modelGate
+  expose model; use arg pat
+  if model = "2960", pat = "ip routing" then -
+    return "% Wrong model: 2960 is L2 only, ip routing refused"
+  if model = "2960", pat~pos("telephony") > 0 then -
+    return "% Wrong model: 2960 no CME"
+  if model \= "9800", pat~pos("wireless") > 0 then -
+    return "% Wrong model:" model "no IOS XE wireless (9800 WLC only)"
+  if model = "5508", pat~left(5) = "show " then -
+    return "% Wrong model: AireOS 5508 non-IOS syntax (show wlan summary)"
+  return ""
+::method registerWebGui
+  expose webGuiModule; use arg webGuiModule
+  return "Web GUI stub loaded (no real server)"
+::method webGuiModule; expose webGuiModule; return webGuiModule
+::method applyGuiBlock
+  use arg block
+  sess = .CiscoSession~new(self)
+  sess~setLineName("gui"); sess~setPrivilege(15)
+  sess~exec("enable"); sess~exec("configure terminal")
+  do line over block~makeArray("0a"x)
+    if line~strip \= "" then sess~exec(line~strip)
+  end
+  sess~exec("end")
+  return "gui block applied"
+::method showStandby
+  expose ifaces hostname
+  o = "HSRP/VRRP standby brief on" hostname
+  found = .false
+  do f over ifaces
+    if f["hsrpGroup"] > 0 then do
+      found = .true
+      o = o || "0a"x || f["short"] "Grp" f["hsrpGroup"] -
+        "Pri" f["hsrpPriority"] "State" self~hsrpStateFor(f) -
+        "Active/Standby virtual" f["hsrpVip"] "("f["hsrpProto"]")"
+    end
+  end
+  if \found then o = o || "0a"x || "% No HSRP/VRRP groups configured"
+  return o
+::method poeBudget; expose poeBudget; return poeBudget
+::method setPoeBudget; expose poeBudget; use arg poeBudget
+::method showPowerInline
+  expose ifaces poeBudget connectors
+  used = 0; o = "Power inline budget" poeBudget "W"
+  lines = .array~new
+  do f over ifaces
+    if self~isLogical(f) | f["mode"] = "svi" then iterate
+    demand = f["poeWatts"]
+    if demand = 0 then iterate
+    if f["poeMode"] = "never" then do
+      lines~append(f["short"] "demand" demand "W denied power-inline-never")
+      iterate
+    end
+    if used + demand <= poeBudget then do
+      used = used + demand
+      lines~append(f["short"] "demand" demand "W granted")
+    end
+    else lines~append(f["short"] "demand" demand "W denied PoE-budget-exceeded")
+  end
+  o = o || "0a"x || "Used" used "W Remaining" (poeBudget - used) "W"
+  do l over lines; o = o || "0a"x || l; end
+  if lines~items = 0 then o = o || "0a"x || "No PoE demand configured"
+  return o
+::method showEnv
+  return "Environment:" || "0a"x || -
+    "  Temperature: 31C (normal)" || "0a"x || -
+    "  Fan 1: OK  Fan 2: OK" || "0a"x || -
+    "  Power supply 1: OK  PoE budget" self~poeBudget "W" || "0a"x || -
+    "  Voltage: 12.0V (normal)"
+::method showProcessesCpu
+  procs = .array~new
+  if self~debugAll then procs~append(.array~of("Debug", 85))
+  else procs~append(.array~of("Debug", 0))
+  procs~append(.array~of("BGP Router", 12))
+  procs~append(.array~of("OSPF Router", 7))
+  procs~append(.array~of("STP", 5))
+  procs~append(.array~of("VTP", 2))
+  procs~append(.array~of("CLI", 1))
+  do i = 1 to procs~items
+    do j = i + 1 to procs~items
+      if procs[j][2] > procs[i][2] then do
+        tmp = procs[i]; procs[i] = procs[j]; procs[j] = tmp
+      end
+    end
+  end
+  total = 0
+  do pr over procs; total = total + pr[2]; end
+  o = "CPU utilization deterministic total" total "% (sorted)"
+  do pr over procs
+    o = o || "0a"x || pr[1]~left(16) pr[2]"%"
+  end
+  return o
+::method showFlash
+  expose flashImage vlanDat startupText
+  o = "Directory of flash:/"
+  o = o || "0a"x || "  1  -rwx  4096  vlan.dat" -
+    " ("vlanDat~items "VLANs)"
+  if startupText \= "" then -
+    o = o || "0a"x || "  2  -rwx" startupText~length " config.text (startup-config)"
+  else o = o || "0a"x || "  2  ----  0  config.text absent (write erase)"
+  o = o || "0a"x || "  3  -rwx  1048576" flashImage
+  return o
+::method showBoot
+  expose flashImage configRegister
+  return "BOOT variable = flash:"flashImage || "0a"x || -
+    "Config register is" configRegister
+::method deleteFlashVlanDat
+  expose vlanDat vlanDatOnly
+  n = vlanDat~items
+  vlanDat = .directory~new; vlanDatOnly = .directory~new
+  self~logMsg("%SYS-5-FLASH: delete flash:vlan.dat ("n "VLANs; live VLANs remain until reload)")
+  return "Delete flash:vlan.dat [OK] ("n "VLANs removed from vlan.dat; live VLANs remain until reload)"
+::method archiveDifferences
+  running = self~runningConfig~makeArray("0a"x)
+  startup = self~startupConfigText
+  if startup~left(1) = "%" then return startup
+  startLines = startup~makeArray("0a"x)
+  o = "Archive config differences (startup -> running):"
+  diffs = 0
+  do l over startLines
+    found = .false
+    do r over running; if r = l then found = .true; end
+    if \found then do; o = o || "0a"x || "-" l; diffs = diffs + 1; end
+  end
+  do l over running
+    found = .false
+    do r over startLines; if r = l then found = .true; end
+    if \found then do; o = o || "0a"x || "+" l; diffs = diffs + 1; end
+  end
+  if diffs = 0 then o = o || "0a"x || "No differences"
+  return o
+::method tdrTest
+  use arg which
+  f = self~ifaceByName(which)
+  if f = .nil then return "% Invalid interface" which
+  conn = self~connectorFor(f["name"])
+  if conn = .nil then -
+    return "% TDR: no cable on" f["name"] "(notconnect)"
+  if conn~medium \= "copper" then -
+    return "% TDR only supported on copper;" f["name"] "medium is" conn~medium
+  fault = conn~faultSummary
+  if fault~pos("cable-break") > 0 then do
+    parse var fault . "cable-break(" dist ")"
+    return "TDR" f["name"] "Pair A Open distance" dist "m (cable break)" || -
+      "0a"x || "Pair B Normal"
+  end
+  if fault~pos("link-down") > 0 then -
+    return "TDR" f["name"] "Pair A Open distance 0 m (link-down fault)"
+  fname = f["name"]
+  parse var fname "GigabitEthernet0/" num
+  length = 10 + num * 2
+  return "TDR" f["name"] "Pair A Normal length" length "m" || -
+    "0a"x || "Pair B Normal length" length "m"
+::method setClock
+  expose clockBase clockSetAtTick tick; use arg clockBase
+  clockSetAtTick = tick
+  return "Clock set to" clockBase "(lost on reload; not in startup-config)"
+::method showClock
+  expose clockBase clockSetAtTick tick
+  if clockBase = "" then -
+    return "*00:00:"right(tick // 60,2,"0") "UTC tick" tick "(clock not set; deterministic epoch)"
+  return clockBase "+ tick" (tick - clockSetAtTick) "seconds (set at tick" clockSetAtTick")"
+::method effectiveDuplex
+  use arg f
+  if f["duplex"] \= "auto" then return f["duplex"]
+  pf = self~peerIfaceOf(f)
+  if pf = .nil then return "full"
+  psw = self~peerSwitchOf(f)
+  peerDuplex = pf["duplex"]
+  if peerDuplex = "full" then return "half"
+  if peerDuplex = "half" then return "half"
+  return "full"
+::method duplexMismatch
+  use arg f
+  pf = self~peerIfaceOf(f)
+  if pf = .nil then return .false
+  return self~effectiveDuplex(f) \= self~peerSwitchOf(f)~effectiveDuplex(pf)
+::method type7Encode
+  /* Cisco type 7 is reversible obfuscation, NOT a hash. Weak. */
+  use arg plain
+  key = "dsfd;kfoA,.iyewrkldJKDHSUB"
+  o = "01"
+  do i = 1 to plain~length
+    x = plain~substr(i,1)~c2d
+    k = key~substr((i // key~length) + 1, 1)~c2d
+    val = (x + k) // 256
+    o = o || right(val~d2x, 2, "0")
+  end
+  return o
+::method type7Decode
+  use arg coded
+  key = "dsfd;kfoA,.iyewrkldJKDHSUB"
+  o = ""; i = 3; n = 1
+  do while i < coded~length
+    v = coded~substr(i,2)~x2d
+    k = key~substr((n // key~length) + 1, 1)~c2d
+    o = o || ((v - k + 256) // 256)~d2c
+    i = i + 2; n = n + 1
+  end
+  return o
+::method formatMac
+  expose macFormat; use arg mac
+  if macFormat = "hyphen" then return mac~translate("-", ".")
+  return mac
+::method applyVlanDatabase
+  /* modal vlan database exit: pending id->name ("" = delete) */
+  expose vlans vlanDat vlanDatOnly vtpRevision
+  use arg pending
+  changed = 0
+  do id over pending~allIndexes
+    if pending[id] = "" then do
+      if vlans~hasIndex(id) then do; vlans~remove(id); changed = changed + 1; end
+      if vlanDat~hasIndex(id) then vlanDat~remove(id)
+      if vlanDatOnly~hasIndex(id) then vlanDatOnly~remove(id)
+    end
+    else do
+      if \vlans~hasIndex(id) | vlans[id] \= pending[id] then -
+        changed = changed + 1
+      vlans[id] = pending[id]
+      vlanDat[id] = pending[id]
+      vlanDatOnly[id] = 1
+    end
+  end
+  if changed > 0 then vtpRevision = vtpRevision + 1
+  self~logMsg("%SW_VLAN-6-VTP_DOMAIN_NAME_CHG: vlan.dat updated," changed "changes, revision" vtpRevision)
+  return "APPLY completed ("changed "VLAN changes in vlan.dat; not in running-config)"
+::method logMsg
+  expose logBuffer tick; use arg msg
+  stamp = "*tick" tick
+  if self~timestampsVerbose then -
+    stamp = "*Jan  1 00:00:"right(tick // 60,2,"0")"."right(tick * 7 // 1000,3,"0") "tick" tick
+  if self~clockBase \= "" then stamp = stamp self~showClock
+  logBuffer~append(stamp ":" msg)
+  do while logBuffer~items > 200; logBuffer~delete(1); end
+  return msg
+::method logBuffer; expose logBuffer; return logBuffer
+::method clearLog; expose logBuffer; logBuffer = .array~new; return "log cleared"
+::method showLogging
+  expose logBuffer
+  if logBuffer~items = 0 then return "Log Buffer (deterministic, tick timestamps): empty"
+  o = "Log Buffer (deterministic, tick timestamps):"
+  do e over logBuffer; o = o || "0a"x || e; end
+  return o
+::method startupConfigText
+  expose startupText startupFile
+  if startupText \= "" then return startupText
+  if startupFile \= "", stream(startupFile,"c","query exists") \= "" then do
+    st = .stream~new(startupFile); txt = st~charin(, st~chars); st~close
+    return txt~strip("T","0a"x)
+  end
+  return "% startup-config is not present (nvram empty; write memory to save)"
+::method hexOf; use arg t; return t~c2x
+::method unhexOf; use arg h; if h = "" then return ""; return h~x2c
+::method trunkSetOf
+  /* returns directory of vlan->1, or "all" */
+  use arg f
+  if f["trunk"] = "all" then return "all"
+  set = .directory~new
+  if f["trunk"] = "none" | f["trunk"] = "" then return set
+  do part over f["trunk"]~makeArray(",")
+    parse var part lo "-" hi
+    lo = lo~strip; hi = hi~strip
+    if hi = "" then set[lo] = 1
+    else do v = lo to hi; set[v] = 1; end
+  end
+  return set
+::method formatTrunkSet
+  use arg set
+  if set = "all" then return "all"
+  if set~items = 0 then return "none"
+  if set~items >= 4094 then return "all"
+  nums = self~sortedNums(set)
+  o = ""; start = nums[1]; prev = nums[1]
+  do i = 2 to nums~items
+    if nums[i] = prev + 1 then prev = nums[i]
+    else do
+      if start = prev then o = o","start; else o = o","start"-"prev
+      start = nums[i]; prev = nums[i]
+    end
+  end
+  if start = prev then o = o","start; else o = o","start"-"prev
+  return o~substr(2)
+::method parseVlanList
+  /* returns directory or error string starting % */
+  use arg spec
+  set = .directory~new
+  do part over spec~makeArray(",")
+    parse var part lo "-" hi
+    lo = lo~strip; hi = hi~strip
+    if \lo~datatype("W") | lo < 1 | lo > 4094 then -
+      return "% Invalid VLAN" lo "(1-4094)"
+    if hi = "" then set[lo] = 1
+    else do
+      if \hi~datatype("W") | hi < lo | hi > 4094 then -
+        return "% Invalid VLAN range" part
+      do v = lo to hi; set[v] = 1; end
+    end
+  end
+  return set
+::method applyTrunkAllowed
+  /* op replace|add|remove|except|none|all. Plain command replaces:
+     the classic trap. add/remove adjust. Returns "" or % error. */
+  use arg f, op, spec
+  if op = "all" then do; f["trunk"] = "all"; return ""; end
+  if op = "none" then do; f["trunk"] = "none"; return ""; end
+  parsed = self~parseVlanList(spec)
+  if parsed~isA(.string) then return parsed
+  if op = "replace" then do
+    f["trunk"] = self~formatTrunkSet(parsed); return ""
+  end
+  cur = self~trunkSetOf(f)
+  if cur = "all" then do
+    if op = "add" then return ""
+    cur = .directory~new
+    do v = 1 to 4094; cur[v] = 1; end
+  end
+  if op = "add" then do
+    do v over parsed~allIndexes; cur[v] = 1; end
+  end
+  else if op = "remove" then do
+    do v over parsed~allIndexes
+      if cur~hasIndex(v) then cur~remove(v)
+    end
+  end
+  else if op = "except" then do
+    keep = .directory~new
+    do v = 1 to 4094
+      if \parsed~hasIndex(v) then keep[v] = 1
+    end
+    cur = keep
+  end
+  else return "% Invalid trunk allowed operation" op
+  f["trunk"] = self~formatTrunkSet(cur)
+  return ""
+::method showIpRoute
+  expose ifaces defaultGateway ipRouting
+  o = "Codes: C - connected, L - local, S - static, O - OSPF, B - BGP, S* - candidate default"
+  if ipRouting, defaultGateway \= "" then -
+    o = o || "0a"x || "Gateway of last resort is not set (ip default-gateway" defaultGateway "ignored: ip routing enabled)"
+  else if defaultGateway \= "" then -
+    o = o || "0a"x || "Gateway of last resort is" defaultGateway "to network 0.0.0.0"
+  else o = o || "0a"x || "Gateway of last resort is not set"
+  do f over ifaces
+    if f["mode"] = "svi", f["ip"] \= "" then do
+      net = self~networkOf(f["ip"], f["mask"])
+      o = o || "0a"x || "C    "net"/"self~maskBitsOf(f["mask"]) "is directly connected," f["name"]
+      o = o || "0a"x || "L    "f["ip"]"/32 is directly connected," f["name"]
+    end
+  end
+  if defaultGateway \= "", \ipRouting then -
+    o = o || "0a"x || "S*   0.0.0.0/0 [1/0] via" defaultGateway
+  return o
+::method networkOf
+  use arg ip, mask
+  numeric digits 20
+  n = self~ipNum(ip); m = self~ipNum(mask)
+  net = n - n // (4294967296 - m)
+  return self~ipText(net)
+::method ipText
+  use arg n; numeric digits 20
+  a = n % 16777216; n = n // 16777216
+  b = n % 65536; n = n // 65536
+  c = n % 256; d = n // 256
+  return a || "." || b || "." || c || "." || d
+::method maskBitsOf
+  use arg mask
+  bits = 0
+  do octet over mask~makeArray(".")
+    v = octet
+    do while v > 0
+      if v // 2 = 1 then bits = bits + 1
+      v = v % 2
+    end
+  end
+  return bits
+::method showIpInterfaceBrief
+  expose ifaces
+  o = "Interface              IP-Address      OK? Method Status                Protocol"
+  do f over ifaces
+    ip = f["ip"]; if ip = "" then ip = "unassigned"
+    st = self~linkStateFor(f)
+    status = "up"; proto = "up"
+    if st = "disabled" then do; status = "administratively down"; proto = "down"; end
+    else if st = "notconnect" | st = "err-disabled" then do
+      status = "down"; proto = "down"
+    end
+    o = o || "0a"x || f["name"]~left(23) ip~left(16) "YES manual" -
+      status~left(22) proto
+  end
+  return o
+::method secretHash; expose secretHash; return secretHash
+::method setSecret
+  expose secretHash; use arg plain
+  secretHash = self~hash(plain)
+::method setSecretHash; expose secretHash; use arg secretHash
+::method checkSecret
+  expose secretHash enablePassword; use arg plain
+  if secretHash \= "" then return self~hash(plain) = secretHash
+  if enablePassword \= "", plain = enablePassword then return .true
+  if secretHash = "", enablePassword = "" then return .true
+  return .false
+::method enableGateSet
+  expose secretHash enablePassword
+  return secretHash \= "" | enablePassword \= ""
+::method hash
+  use arg s; numeric digits 20; h = 2166136261
+  do i = 1 to s~length
+    h = ((h + s~substr(i,1)~c2d) * 16777619) // 4294967296
+  end
+  return right(h~d2x, 8, "0")
+::method users; expose users; return users
+::method addUser
+  expose users; use arg name, priv, plain
+  users[name~lower] = self~dirOf("name",name,"priv",priv,"hash",self~hash(plain))
+::method addUserHash
+  expose users; use arg name, priv, hash
+  users[name~lower] = self~dirOf("name",name,"priv",priv,"hash",hash)
+::method removeUser
+  expose users; use arg name
+  if users~hasIndex(name~lower) then users~remove(name~lower)
+::method checkUser
+  /* returns privilege or -1 */
+  expose users; use arg name, plain
+  u = users[name~lower]
+  if u = .nil then return -1
+  if self~hash(plain) \= u["hash"] then return -1
+  return u["priv"]
+::method bannerMotd; expose bannerMotd; return bannerMotd
+::method setBannerMotd; expose bannerMotd; use arg bannerMotd
+::method bannerLogin; expose bannerLogin; return bannerLogin
+::method setBannerLogin; expose bannerLogin; use arg bannerLogin
+::method loginLocal; expose loginLocal; return loginLocal
+::method setLoginLocal; expose loginLocal; use arg loginLocal
+::method effectiveBanner
+  expose bannerMotd bannerLogin hostname loginLocal
+  o = ""
+  if bannerMotd \= "" then o = bannerMotd
+  else o = "*** Welcome to" hostname "***"
+  if bannerLogin \= "" then o = o || "0a"x || bannerLogin
+  else if loginLocal then o = o || "0a"x || "Authorized access only. Please log in."
+  return o
+::method vlans; expose vlans; return vlans
+::method ifaces; expose ifaces; return ifaces
+::method macs; expose macs; return macs
+::method acls; expose acls; return acls
+::method ifaceByName
+  expose ifaces vlans connections; use arg n
+  n = n~lower~space(0)
+  do f over ifaces
+    if f["name"]~lower = n | f["short"]~lower = n then return f
+    parse var n "gigabitethernet0/" num
+    if num~datatype("W"), num >= 1, num <= 24 then return ifaces[num]
+    parse var n "gi0/" num
+    if num~datatype("W"), num >= 1, num <= 24 then return ifaces[num]
+    parse var n "port-channel" num
+    if num~datatype("W") then do
+      do g over ifaces; if g["name"] = "Port-channel"num then return g; end
+      return .nil
+    end
+    parse var n "po" num
+    if num~datatype("W") then do
+      do g over ifaces; if g["name"] = "Port-channel"num then return g; end
+      return .nil
+    end
+    parse var n "vlan" num
+    if num~datatype("W") then do
+      /* SVI: create on demand for existing vlan */
+      do g over ifaces; if g["name"] = "Vlan"num then return g; end
+      if vlans~hasIndex(num) then do
+        svi = self~newIface("Vlan"num, "Vl"num, "svi", num)
+        ifaces~append(svi)
+        connections[svi["name"]] = .NetworkConnection~new(svi["name"], "svi")
+        return svi
+      end
+    end
+  end
+  return .nil
+::method trunkAllows
+  use arg f, vlan
+  if f["trunk"] = "all" then return .true
+  do v over f["trunk"]~makeArray(",")
+    if v~strip = vlan then return .true
+    parse var v lo "-" hi
+    if hi \= "", vlan >= lo, vlan <= hi then return .true
+  end
+  return .false
+::method aclCheck
+  /* returns .true permit, .false deny; counts hits */
+  expose acls; use arg aclName, proto, srcIp, dstIp, dstPort
+  if aclName = "" then return .true
+  acl = acls[aclName]; if acl = .nil then return .true
+  do rule over acl["rules"]
+    if self~ruleMatch(rule, proto, srcIp, dstIp, dstPort) then do
+      rule["hits"] = rule["hits"] + 1
+      return rule["action"] = "permit"
+    end
+  end
+  acl["implicit"] = acl["implicit"] + 1
+  return .false
+::method ruleMatch
+  use arg rule, proto, srcIp, dstIp, dstPort
+  if rule["proto"] \= "ip", rule["proto"] \= proto then return .false
+  if \self~addrMatch(rule["src"], srcIp) then return .false
+  if \self~addrMatch(rule["dst"], dstIp) then return .false
+  if rule["port"] \= "", rule["port"] \= dstPort then return .false
+  return .true
+::method addrMatch
+  use arg spec, ip
+  if spec = "any" | spec = "" then return .true
+  if spec~left(5) = "host " then return spec~substr(6) = ip
+  parse var spec net wild
+  if wild = "" then return spec = ip
+  /* wildcard mask match */
+  n = self~ipNum(net); w = self~ipNum(wild); a = self~ipNum(ip)
+  numeric digits 20; inv = 4294967295 - w; return (a // (inv+1)) = (n // (inv+1))
+::method ipNum
+  use arg ip; parse var ip a "." b "." c "." d
+  return ((a*256 + b)*256 + c)*256 + d
+
+/* ---- L2 control plane (v0.6): STP, EtherChannel/LACP, DTP/VTP,
+   port-security. Deterministic: same topology and config, same
+   root, roles, bundle members and VLAN database. Refusals named. */
+::method bridgePriority; expose bridgePriority; return bridgePriority
+::method setBridgePriority
+  expose bridgePriority; use arg p
+  if \p~datatype("W") | p < 0 | p > 61440 | p // 4096 \= 0 then -
+    return "% Invalid spanning-tree priority" p "(0-61440, multiple of 4096)"
+  bridgePriority = p; return ""
+::method bridgeMac
+  expose bridgeMacExplicit hostname
+  if bridgeMacExplicit \= "" then return bridgeMacExplicit
+  h = self~hash("bridge" hostname)
+  return "0200."h~left(4)"."h~right(4)
+::method bridgeMacExplicit; expose bridgeMacExplicit; return bridgeMacExplicit
+::method setBridgeMac
+  expose bridgeMacExplicit; use arg mac
+  mac = mac~upper~strip
+  if mac = "" then do; bridgeMacExplicit = ""; return ""; end
+  if mac~length \= 14 | mac~substr(5,1) \= "." | mac~substr(10,1) \= "." then -
+    return "% Invalid bridge-address" mac "(form AAAA.BBBB.CCCC)"
+  bridgeMacExplicit = mac; return ""
+::method stpPriorityFor
+  expose bridgePriority stpVlanPriority; use arg vlan
+  if stpVlanPriority~hasIndex(vlan) then return stpVlanPriority[vlan]
+  return bridgePriority
+::method setStpVlanPriority
+  expose stpVlanPriority; use arg vlan, p
+  if \vlan~datatype("W") | vlan < 1 | vlan > 4094 then -
+    return "% Invalid VLAN id" vlan
+  if \p~datatype("W") | p < 0 | p > 61440 | p // 4096 \= 0 then -
+    return "% Invalid spanning-tree priority" p "(0-61440, multiple of 4096)"
+  stpVlanPriority[vlan] = p; return ""
+::method stpVlanPriorities; expose stpVlanPriority; return stpVlanPriority
+::method bridgeKey
+  use arg vlan
+  return right(self~stpPriorityFor(vlan),5,"0") self~bridgeMac
+::method bridgeIdText
+  use arg vlan
+  return self~stpPriorityFor(vlan) self~bridgeMac
+::method sortedNums
+  use arg dir
+  a = .array~new
+  do k over dir~allIndexes; a~append(k); end
+  do i = 1 to a~items
+    do j = i + 1 to a~items
+      if a[j] + 0 < a[i] + 0 then do; t = a[i]; a[i] = a[j]; a[j] = t; end
+    end
+  end
+  return a
+::method portNumberOf
+  use arg f
+  nm = f["name"]
+  parse var nm "GigabitEthernet0/" n
+  if n~datatype("W") then return n
+  parse var nm "Port-channel" n
+  if n~datatype("W") then return 1000 + n
+  parse var nm "Vlan" n
+  if n~datatype("W") then return 2000 + n
+  return 9999
+::method portIdKey
+  use arg f
+  return right(f["stpPortPriority"],3,"0")"."right(self~portNumberOf(f),4,"0")
+::method isLogical
+  use arg f
+  return f["name"]~left(12) = "Port-channel"
+::method logicalIface
+  use arg group
+  return self~ifaceByName("Port-channel"group)
+::method ensurePortChannel
+  expose ifaces connections; use arg group, template
+  f = self~logicalIface(group)
+  if f \= .nil then return f
+  f = self~newIface("Port-channel"group, "Po"group, "trunk", 1)
+  f["channelGroup"] = group; f["channelMode"] = "logical"
+  if template \= .nil, template \= "" then do
+    if template["mode"] = "access" | template["mode"] = "trunk" then -
+      f["mode"] = template["mode"]
+    f["vlan"] = template["vlan"]; f["trunk"] = template["trunk"]
+    f["portfast"] = template["portfast"]
+  end
+  ifaces~append(f)
+  connections[f["name"]] = .NetworkConnection~new(f["name"], "port-channel")
+  return f
+::method peerIfaceOf
+  use arg f
+  conn = self~connectorFor(f["name"])
+  if conn = .nil then return .nil
+  peer = conn~peerOf(self, f["name"])
+  if peer = .nil then return .nil
+  if peer~kind \= "switch-port" then return .nil
+  return peer~switch~ifaceByName(peer~name)
+::method peerSwitchOf
+  use arg f
+  conn = self~connectorFor(f["name"])
+  if conn = .nil then return .nil
+  peer = conn~peerOf(self, f["name"])
+  if peer = .nil then return .nil
+  if peer~kind \= "switch-port" then return .nil
+  return peer~switch
+::method storedModeOf
+  /* mode as configured, resolving a bundled member to its logical */
+  use arg f
+  if self~isLogical(f) then return f["mode"]
+  if f["channelGroup"] > 0 then do
+    bs = self~bundleState(f["channelGroup"])
+    do m over bs["bundled"]
+      if m["name"] = f["name"] then return bs["logical"]["mode"]
+    end
+  end
+  return f["mode"]
+::method effectiveMode
+  /* DTP subset: dynamic desirable/auto negotiate with the peer.
+     Fixed access/trunk never negotiate. nonegotiate stops DTP. */
+  use arg f
+  mode = self~storedModeOf(f)
+  if mode = "access" | mode = "trunk" | mode = "svi" then return mode
+  if f["dtpNonegotiate"] then return "access"
+  peerMode = ""
+  if self~isLogical(f) then do
+    bs = self~bundleState(f["channelGroup"])
+    if bs["peerSwitch"] \= .nil then do
+      pf = bs["peerSwitch"]~logicalIface(f["channelGroup"])
+      if pf \= .nil then peerMode = pf["mode"]
+    end
+  end
+  else do
+    pf = self~peerIfaceOf(f)
+    if pf \= .nil then do
+      psw = self~peerSwitchOf(f)
+      peerMode = psw~storedModeOf(pf)
+      if pf["dtpNonegotiate"] then return "access"
+    end
+  end
+  if mode = "dynamic-desirable" then do
+    if peerMode = "trunk" | peerMode = "dynamic-desirable" | -
+       peerMode = "dynamic-auto" then return "trunk"
+    return "access"
+  end
+  if mode = "dynamic-auto" then do
+    if peerMode = "trunk" | peerMode = "dynamic-desirable" then return "trunk"
+    return "access"
+  end
+  return mode
+::method dtpText
+  use arg f
+  peerMode = "none"
+  pf = self~peerIfaceOf(f)
+  if pf \= .nil then peerMode = self~peerSwitchOf(f)~storedModeOf(pf)
+  return f["name"] "local" self~storedModeOf(f) "peer" peerMode -
+    "negotiated" self~effectiveMode(f) "nonegotiate" f["dtpNonegotiate"]
+::method channelMembers
+  expose ifaces; use arg group
+  out = .array~new
+  do f over ifaces
+    if \self~isLogical(f), f["channelGroup"] = group then out~append(f)
+  end
+  return out
+::method channelProtocol
+  use arg mode
+  select
+    when mode = "active" | mode = "passive" then return "lacp"
+    when mode = "desirable" | mode = "auto" then return "pagp"
+    when mode = "on" then return "static"
+    otherwise return ""
+  end
+::method channelCompatible
+  use arg a, b
+  pa = self~channelProtocol(a); pb = self~channelProtocol(b)
+  if pa = "" | pa \= pb then return .false
+  if pa = "static" then return .true
+  if a = "passive" & b = "passive" then return .false
+  if a = "auto" & b = "auto" then return .false
+  return .true
+::method bundleState
+  /* LACP/PAgP/static subset. A member bundles only with the same
+     peer switch, same channel-group at the far end, compatible
+     mode, link up, not err-disabled. Everything else is suspended
+     by name, never silently forwarded. */
+  use arg group
+  logical = self~ensurePortChannel(group, .nil)
+  members = self~channelMembers(group)
+  bundled = .array~new; suspended = .array~new
+  peerSwitch = .nil; protocol = ""
+  do f over members
+    reason = ""
+    conn = self~connectorFor(f["name"])
+    psw = self~peerSwitchOf(f); pf = self~peerIfaceOf(f)
+    if \f["up"] then reason = "shutdown"
+    else if f["errDisabled"] then reason = "err-disabled"
+    else if conn = .nil then reason = "no-connector"
+    else if psw = .nil then reason = "peer-not-switch"
+    else if pf["channelGroup"] \= group then reason = "peer-channel-group" pf["channelGroup"]
+    else if \self~channelCompatible(f["channelMode"], pf["channelMode"]) then -
+      reason = "mode-incompatible" f["channelMode"]"/"pf["channelMode"]
+    else if \self~linkUp(conn) then reason = "link-down"
+    else if peerSwitch \= .nil, psw \== peerSwitch then reason = "peer-switch-mismatch"
+    if reason = "" then do
+      if peerSwitch = .nil then peerSwitch = psw
+      protocol = self~channelProtocol(f["channelMode"])
+      bundled~append(f)
+    end
+    else suspended~append(f["name"]":"reason)
+  end
+  state = "down"
+  if bundled~items > 0 then state = "bundled"
+  else if members~items > 0 then state = "suspended"
+  return self~dirOf("group",group,"logical",logical,"members",members, -
+    "bundled",bundled,"suspended",suspended,"peerSwitch",peerSwitch, -
+    "protocol",protocol,"state",state)
+::method channelGroups
+  expose ifaces
+  groups = .directory~new
+  do f over ifaces
+    if f["channelGroup"] > 0 then groups[f["channelGroup"]] = 1
+  end
+  return self~sortedNums(groups)
+::method loadBalanceMode; expose loadBalance; return loadBalance
+::method setLoadBalance
+  expose loadBalance; use arg mode
+  mode = mode~lower
+  if mode \= "src-dst-mac" & mode \= "src-dst-ip" & -
+     mode \= "src-mac" & mode \= "dst-mac" & mode \= "src-ip" & mode \= "dst-ip" then -
+    return "% Invalid load-balance mode" mode
+  loadBalance = mode; return ""
+::method hashFlow
+  expose loadBalance
+  use arg src, dst, vlan, proto, srcIp, dstIp, dstPort
+  select
+    when loadBalance = "src-mac" then key = src
+    when loadBalance = "dst-mac" then key = dst
+    when loadBalance = "src-ip" then key = srcIp
+    when loadBalance = "dst-ip" then key = dstIp
+    when loadBalance = "src-dst-ip" then key = srcIp"|"dstIp"|"proto"|"dstPort
+    otherwise key = src"|"dst"|"vlan
+  end
+  numeric digits 20
+  return self~hash(key)~x2d // 1000003
+::method chooseChannelMember
+  use arg group, src, dst, vlan, proto, srcIp, dstIp, dstPort
+  bs = self~bundleState(group)
+  if bs["bundled"]~items = 0 then return .nil
+  idx = self~hashFlow(src,dst,vlan,proto,srcIp,dstIp,dstPort) // bs["bundled"]~items
+  return bs["bundled"][idx + 1]
+::method autoCost
+  use arg speed
+  select
+    when speed >= 10000 then return 2000
+    when speed >= 1000 then return 20000
+    when speed >= 100 then return 200000
+    otherwise return 2000000
+  end
+::method edgeCostFor
+  /* cost of receiving on local iface f over connector conn */
+  use arg f, conn
+  if f["stpCost"] > 0 then return f["stpCost"]
+  if self~isLogical(f) then do
+    bs = self~bundleState(f["channelGroup"])
+    speed = 0
+    do m over bs["bundled"]
+      mc = self~connectorFor(m["name"])
+      if mc \= .nil then speed = speed + mc~properties["speed"]
+    end
+    if speed = 0 then speed = 1000
+    return self~autoCost(speed)
+  end
+  if conn = .nil then return 20000
+  return self~autoCost(conn~properties["speed"])
+::method stpEdges
+  /* eligible switch-to-switch edges from this switch: physical
+     non-channel links plus one logical edge per bundled channel */
+  expose ifaces
+  edges = .array~new
+  do group over self~channelGroups
+    bs = self~bundleState(group)
+    if bs["bundled"]~items = 0 then iterate
+    psw = bs["peerSwitch"]
+    pf = psw~ensurePortChannel(group, bs["bundled"][1])
+    memberNames = ""
+    do m over bs["bundled"]; memberNames = memberNames m["name"]; end
+    edges~append(self~dirOf("local",bs["logical"],"localName",bs["logical"]["name"], -
+      "peerSwitch",psw,"peer",pf,"peerName",pf["name"], -
+      "connector",self~connectorFor(bs["bundled"][1]["name"]), -
+      "members",memberNames~strip,"group",group))
+  end
+  do f over ifaces
+    if self~isLogical(f) | f["mode"] = "svi" then iterate
+    if f["channelGroup"] > 0 then iterate
+    conn = self~connectorFor(f["name"])
+    if conn = .nil then iterate
+    psw = self~peerSwitchOf(f); pf = self~peerIfaceOf(f)
+    if psw = .nil | pf = .nil then iterate
+    if \f["up"] | f["errDisabled"] | \pf["up"] | pf["errDisabled"] then iterate
+    if \self~linkUp(conn) then iterate
+    if conn~faultSummary~pos("link-flap") > 0 then iterate
+    edges~append(self~dirOf("local",f,"localName",f["name"], -
+      "peerSwitch",psw,"peer",pf,"peerName",pf["name"], -
+      "connector",conn,"members",f["name"],"group",0))
+  end
+  return edges
+::method componentSwitches
+  nodes = .array~of(self); seen = .set~new; seen~put(self)
+  i = 1
+  do while i <= nodes~items
+    sw = nodes[i]; i = i + 1
+    do e over sw~stpEdges
+      if \seen~hasIndex(e["peerSwitch"]) then do
+        seen~put(e["peerSwitch"]); nodes~append(e["peerSwitch"])
+      end
+    end
+  end
+  return nodes
+::method edgeCarriesVlan
+  use arg sw, e, vlan
+  lm = sw~effectiveMode(e["local"]); pm = e["peerSwitch"]~effectiveMode(e["peer"])
+  lok = .false; pok = .false
+  if lm = "trunk" then lok = sw~trunkAllows(e["local"], vlan)
+  if lm = "access" then lok = (e["local"]["vlan"] = vlan)
+  if pm = "trunk" then pok = e["peerSwitch"]~trunkAllows(e["peer"], vlan)
+  if pm = "access" then pok = (e["peer"]["vlan"] = vlan)
+  return lok & pok
+::method flushDynamicMacs
+  expose macs
+  do m over macs~allIndexes
+    if \macs[m]["static"] then macs~remove(m)
+  end
+  return "dynamic MAC table flushed"
+::method bpduLog
+  expose bpduJournal bpduCount tick; use arg entry
+  bpduCount = bpduCount + 1
+  bpduJournal~append("tick" tick entry)
+  do while bpduJournal~items > 200; bpduJournal~delete(1); end
+::method bpduJournal; expose bpduJournal; return bpduJournal
+::method bpduCount; expose bpduCount; return bpduCount
+::method stpTcCount; expose stpTcCount; return stpTcCount
+::method stpState; expose stpState; return stpState
+::method noteTopologyChange
+  expose stpTcCount stpSignature; use arg reason
+  if stpSignature = "" then return self~stpConverge(reason)
+  stpTcCount = stpTcCount + 1
+  self~bpduLog("TCN topology-change" reason "tc" stpTcCount)
+  return self~stpConverge(reason)
+::method stpConverge
+  /* Per-VLAN PVST subset by simultaneous BPDU exchange rounds:
+     vector = (root BID, root path cost, sender BID, sender port,
+     local port), lexicographic. Roles from the same vectors.
+     Deterministic; BPDUs journalled on every switch in component. */
+  expose stpState stpSignature stpTcCount
+  use arg reason
+  nodes = self~componentSwitches
+  vlanSet = .directory~new
+  do sw over nodes
+    do v over sw~vlans~allIndexes; vlanSet[v] = 1; end
+  end
+  newStates = .array~new; tentative = .array~new
+  do ni = 1 to nodes~items
+    newStates[ni] = .directory~new; tentative[ni] = .array~new
+  end
+  sigParts = .array~new
+  do vlan over self~sortedNums(vlanSet)
+    vectors = .array~new
+    do ni = 1 to nodes~items
+      sw = nodes[ni]
+      vectors[ni] = self~dirOf("rootKey",sw~bridgeKey(vlan), -
+        "rootPri",sw~stpPriorityFor(vlan),"rootMac",sw~bridgeMac, -
+        "rootHost",sw~hostname,"cost",0,"rootPort","none", -
+        "senderKey",sw~bridgeKey(vlan),"senderPort","none")
+    end
+    do round = 1 to nodes~items + 2
+      offers = .array~new
+      do ni = 1 to nodes~items; offers[ni] = vectors[ni]; end
+      changed = .false
+      do ni = 1 to nodes~items
+        sw = nodes[ni]
+        do e over sw~stpEdges
+          if \sw~edgeCarriesVlan(sw, e, vlan) then iterate
+          pi = 0
+          do pj = 1 to nodes~items
+            if nodes[pj] == e["peerSwitch"] then pi = pj
+          end
+          if pi = 0 then iterate
+          pv = vectors[pi]
+          candCost = pv["cost"] + sw~edgeCostFor(e["local"], e["connector"])
+          candKey = pv["rootKey"] right(candCost,9,"0") -
+            e["peerSwitch"]~bridgeKey(vlan) e["peerSwitch"]~portIdKey(e["peer"]) -
+            sw~portIdKey(e["local"])
+          cur = offers[ni]
+          if cur["rootPort"] = "none" then -
+            curKey = cur["rootKey"] right(cur["cost"],9,"0") cur["senderKey"] "999.9999 999.9999"
+          else curKey = cur["rootKey"] right(cur["cost"],9,"0") -
+            cur["senderKey"] cur["senderPort"] -
+            sw~portIdKey(sw~ifaceByName(cur["rootPort"]))
+          tentative[ni]~append("BPDU rx" e["localName"] "vlan" vlan -
+            "round" round "root" pv["rootPri"] pv["rootMac"] pv["rootHost"] -
+            "cost" pv["cost"] "sender" e["peerSwitch"]~hostname e["peerName"])
+          if candKey < curKey then do
+            offers[ni] = self~dirOf("rootKey",pv["rootKey"], -
+              "rootPri",pv["rootPri"],"rootMac",pv["rootMac"], -
+              "rootHost",pv["rootHost"],"cost",candCost, -
+              "rootPort",e["localName"], -
+              "senderKey",e["peerSwitch"]~bridgeKey(vlan), -
+              "senderPort",e["peerSwitch"]~portIdKey(e["peer"]))
+            changed = .true
+          end
+        end
+      end
+      vectors = offers
+      if \changed then leave
+    end
+    do ni = 1 to nodes~items
+      sw = nodes[ni]; vec = vectors[ni]
+      roles = .directory~new
+      do f over sw~ifaces
+        if f["mode"] = "svi" then iterate
+        role = "designated"; state = "forwarding"; cost = sw~edgeCostFor(f, sw~connectorFor(f["name"]))
+        if \f["up"] then do; role = "disabled"; state = "disabled"; end
+        else if f["errDisabled"] then do; role = "err-disabled"; state = "blocking"; end
+        else if \sw~isLogical(f), f["channelGroup"] > 0 then do
+          bs = sw~bundleState(f["channelGroup"])
+          bundled = .false
+          do m over bs["bundled"]; if m["name"] = f["name"] then bundled = .true; end
+          if \bundled then do; role = "suspended"; state = "blocking"; end
+          else do; role = "member"; state = "forwarding"; end
+        end
+        else if sw~isLogical(f) then do
+          bs = sw~bundleState(f["channelGroup"])
+          if bs["bundled"]~items = 0 then do; role = "suspended"; state = "blocking"; end
+        end
+        roles[f["name"]] = self~dirOf("role",role,"state",state,"cost",cost, -
+          "designated",sw~bridgeIdText(vlan),"designatedPort",f["name"])
+      end
+      do e over sw~stpEdges
+        if \sw~edgeCarriesVlan(sw, e, vlan) then iterate
+        pi = 0
+        do pj = 1 to nodes~items
+          if nodes[pj] == e["peerSwitch"] then pi = pj
+        end
+        pv = vectors[pi]
+        localAdv = vec["rootKey"] right(vec["cost"],9,"0") -
+          sw~bridgeKey(vlan) sw~portIdKey(e["local"])
+        peerAdv = pv["rootKey"] right(pv["cost"],9,"0") -
+          e["peerSwitch"]~bridgeKey(vlan) e["peerSwitch"]~portIdKey(e["peer"])
+        if e["local"]["rootGuard"], pv["rootKey"] < sw~bridgeKey(vlan) then do
+          role = "root-inconsistent"; state = "blocking"
+        end
+        else if vec["rootPort"] = e["localName"] then do
+          role = "root"; state = "forwarding"
+        end
+        else if localAdv < peerAdv then do
+          role = "designated"; state = "forwarding"
+          if e["local"]["rootGuard"], pv["rootKey"] < sw~bridgeKey(vlan) then do
+            role = "root-inconsistent"; state = "blocking"
+          end
+        end
+        else do; role = "alternate"; state = "blocking"; end
+        roles[e["localName"]] = self~dirOf("role",role,"state",state, -
+          "cost",sw~edgeCostFor(e["local"], e["connector"]), -
+          "designated",e["peerSwitch"]~bridgeIdText(vlan), -
+          "designatedPort",e["peerName"])
+        if sw~isLogical(e["local"]) then do
+          bs = sw~bundleState(e["local"]["channelGroup"])
+          do m over bs["bundled"]
+            roles[m["name"]] = self~dirOf("role","member-"role,"state",state, -
+              "cost",sw~edgeCostFor(e["local"], e["connector"]), -
+              "designated",e["peerSwitch"]~bridgeIdText(vlan), -
+              "designatedPort",e["peerName"])
+          end
+        end
+      end
+      newStates[ni][vlan] = self~dirOf("rootPri",vec["rootPri"], -
+        "rootMac",vec["rootMac"],"rootHost",vec["rootHost"], -
+        "cost",vec["cost"],"rootPort",vec["rootPort"],"roles",roles)
+      part = sw~hostname sw~bridgeMac "vlan" vlan -
+        vec["rootPri"] vec["rootMac"] vec["cost"] vec["rootPort"]
+      /* signature covers root and switch-to-switch edge roles only:
+         an access/portfast port toggling is not a topology change
+         and must not flush the MAC table */
+      do e over sw~stpEdges
+        if sw~edgeCarriesVlan(sw, e, vlan) then -
+          part = part e["localName"] roles[e["localName"]]["role"] -
+            roles[e["localName"]]["state"]
+      end
+      sigParts~append(part)
+    end
+  end
+  sig = ""
+  do part over sigParts~sort; sig = sig "|" part; end
+  sig = sig~strip
+  /* structural change anywhere (root, root port, role state or
+     designated peer) fast-ages trunk-learned MACs component-wide;
+     cost-only changes keep the table */
+  structural = .false
+  do ni = 1 to nodes~items
+    sw = nodes[ni]
+    if sw~stpSignatureText = "" then iterate
+    do vlan over self~sortedNums(newStates[ni])
+      old = sw~stpState[vlan]; new = newStates[ni][vlan]
+      if old = .nil then iterate
+      if old["rootMac"] \= new["rootMac"] | old["rootPort"] \= new["rootPort"] then -
+        structural = .true
+      do pname over new["roles"]~allIndexes
+        oldRole = old["roles"][pname]
+        if oldRole \= .nil, -
+           (oldRole["state"] \= new["roles"][pname]["state"] | -
+            oldRole["designatedPort"] \= new["roles"][pname]["designatedPort"]) then -
+          structural = .true
+      end
+    end
+  end
+  do ni = 1 to nodes~items
+    sw = nodes[ni]
+    if sw~stpSignatureText \= sig then do
+      if sw~stpSignatureText \= "" then do
+        sw~noteStpTopologyChange(reason, sw~stpState, newStates[ni], structural)
+      end
+      do entry over tentative[ni]; sw~bpduLog(entry); end
+      sw~setStpState(newStates[ni], sig)
+    end
+  end
+  st = stpState[1]
+  if st = .nil then return "STP converged no-vlan"
+  return "STP converged root" st["rootHost"] st["rootPri"] st["rootMac"] -
+    "cost" st["cost"] "root-port" st["rootPort"]
+::method stpSignatureText; expose stpSignature; return stpSignature
+::method setStpState
+  expose stpState stpSignature; use arg stpState, stpSignature
+::method noteStpTopologyChange
+  /* Selective flush: MACs on ports whose STP state or root port
+     changed, or all dynamic MACs if the root itself changed.
+     A cost-only change (fibre swapped for copper) keeps the table. */
+  expose stpTcCount macs; use arg reason, oldState, newState, structural
+  stpTcCount = stpTcCount + 1
+  self~bpduLog("TCN topology-change" reason "tc" stpTcCount)
+  rootChanged = .false; changedPorts = .set~new
+  do vlan over self~sortedNums(newState)
+    old = oldState[vlan]; new = newState[vlan]
+    if old = .nil then iterate
+    if old["rootMac"] \= new["rootMac"] | old["rootPri"] \= new["rootPri"] then -
+      rootChanged = .true
+    if old["rootPort"] \= new["rootPort"] then do
+      changedPorts~put(old["rootPort"]); changedPorts~put(new["rootPort"])
+    end
+    do pname over new["roles"]~allIndexes
+      oldRole = old["roles"][pname]
+      if oldRole \= .nil, oldRole["state"] \= new["roles"][pname]["state"] then -
+        changedPorts~put(pname)
+      if oldRole \= .nil, -
+         (oldRole["designated"] \= new["roles"][pname]["designated"] | -
+          oldRole["designatedPort"] \= new["roles"][pname]["designatedPort"]) then -
+        changedPorts~put(pname)
+    end
+  end
+  if structural then do
+    do m over macs~allIndexes
+      if macs[m]["static"] then iterate
+      pf = self~ifaceByName(macs[m]["port"])
+      if pf \= .nil, (self~effectiveMode(pf) = "trunk" | self~isLogical(pf)) then -
+        macs~remove(m)
+      else if changedPorts~hasIndex(macs[m]["port"]) then macs~remove(m)
+    end
+  end
+  else do
+    do m over macs~allIndexes
+      if \macs[m]["static"], changedPorts~hasIndex(macs[m]["port"]) then -
+        macs~remove(m)
+    end
+  end
+::method flushMacsOnPort
+  expose macs; use arg portName
+  do m over macs~allIndexes
+    if \macs[m]["static"], macs[m]["port"] = portName then macs~remove(m)
+  end
+::method stpRoleFor
+  expose stpState; use arg f, vlan
+  st = stpState[vlan]
+  if st = .nil then return self~dirOf("role","designated","state","forwarding","cost",0)
+  r = st["roles"][f["name"]]
+  if r = .nil then return self~dirOf("role","designated","state","forwarding","cost",0)
+  return r
+::method controlSync
+  expose controlSyncing; use arg reason
+  if controlSyncing then return ""
+  controlSyncing = .true
+  self~vtpSync
+  out = self~stpConverge(reason)
+  controlSyncing = .false
+  return out
+
+/* ---- VTP ---- */
+::method vtpDomain; expose vtpDomain; return vtpDomain
+::method vtpMode; expose vtpMode; return vtpMode
+::method vtpVersion; expose vtpVersion; return vtpVersion
+::method vtpRevision; expose vtpRevision; return vtpRevision
+::method vtpPasswordHash; expose vtpPasswordHash; return vtpPasswordHash
+::method vtpEvents; expose vtpEvents; return vtpEvents
+::method vtpCounters; expose vtpCounters; return vtpCounters
+::method vlanDigest
+  expose vlans
+  s = ""
+  do v over self~sortedNums(vlans); s = s v"="vlans[v]";"; end
+  return self~hash(s)
+::method vtpLog
+  expose vtpEvents tick; use arg entry
+  vtpEvents~append("tick" tick entry)
+  do while vtpEvents~items > 100; vtpEvents~delete(1); end
+::method setVtpDomain
+  expose vtpDomain vtpRevision; use arg domain
+  domain = domain~strip
+  if domain = "" then return "% Invalid VTP domain"
+  if vtpDomain \= domain then do
+    vtpDomain = domain; vtpRevision = 0
+    self~vtpLog("VTP domain set" domain "revision reset 0")
+  end
+  return ""
+::method setVtpMode
+  expose vtpMode vtpRevision; use arg mode
+  mode = mode~lower
+  if mode \= "server" & mode \= "client" & mode \= "transparent" & mode \= "off" then -
+    return "% Invalid VTP mode" mode "(server|client|transparent|off)"
+  vtpMode = mode
+  if mode = "transparent" | mode = "off" then vtpRevision = 0
+  return ""
+::method setVtpVersion
+  expose vtpVersion; use arg v
+  if v \= 1 & v \= 2 then -
+    return "% VTP version" v "not implemented (subset: 1|2)"
+  vtpVersion = v; return ""
+::method setVtpPassword
+  expose vtpPasswordHash; use arg plain
+  if plain = "" then vtpPasswordHash = ""
+  else vtpPasswordHash = self~hash(plain)
+  return ""
+::method setVtpPasswordHash; expose vtpPasswordHash; use arg vtpPasswordHash
+::method setVtpRevision
+  expose vtpRevision; use arg rev
+  if \rev~datatype("W") | rev < 0 then return "% Invalid VTP revision" rev
+  vtpRevision = rev
+  self~vtpLog("VTP revision manually set" rev "(revision-trap risk)")
+  return ""
+::method createVlan
+  expose vlans vtpMode vtpRevision; use arg id, name
+  if \id~datatype("W") | id < 1 | id > 4094 then return "% Invalid VLAN id" id
+  if vtpMode = "client" then -
+    return "% VTP client mode: VLAN database is read-only (vlan" id "refused)"
+  if name = "" then name = "VLAN"id~right(4,"0")
+  if vlans~hasIndex(id), vlans[id] = name then return ""
+  vlans[id] = name
+  self~vlanDat[id] = name
+  if vtpMode = "server" then vtpRevision = vtpRevision + 1
+  return ""
+::method deleteVlan
+  expose vlans vtpMode vtpRevision; use arg id
+  if id = 1 then return "% Default VLAN 1 may not be deleted."
+  if vtpMode = "client" then -
+    return "% VTP client mode: VLAN database is read-only (no vlan" id "refused)"
+  if \vlans~hasIndex(id) then return "% VLAN" id "does not exist"
+  vlans~remove(id)
+  if self~vlanDat~hasIndex(id) then self~vlanDat~remove(id)
+  if self~vlanDatOnly~hasIndex(id) then self~vlanDatOnly~remove(id)
+  if vtpMode = "server" then vtpRevision = vtpRevision + 1
+  return ""
+::method renameVlan
+  expose vlans vtpMode vtpRevision; use arg id, name
+  if vtpMode = "client" then -
+    return "% VTP client mode: VLAN database is read-only (name refused)"
+  if \vlans~hasIndex(id) then return "% VLAN" id "does not exist"
+  if vlans[id] = name then return ""
+  vlans[id] = name
+  self~vlanDat[id] = name
+  if vtpMode = "server" then vtpRevision = vtpRevision + 1
+  return ""
+::method vtpSyncSigText; expose vtpSyncSig; return vtpSyncSig
+::method setVtpSyncSig; expose vtpSyncSig; use arg vtpSyncSig
+::method vtpSync
+  /* Advertisements over trunk edges. Higher revision wins, even
+     over a server: that is the revision trap, and it is named.
+     Transparent relays, off does not. Equal revision with a
+     different database is a conflict, never silently merged. */
+  expose vtpDomain vtpMode vtpRevision vlans vtpCounters vtpConflictSig vtpPasswordSig
+  if vtpDomain = "" then return "VTP no domain configured"
+  nodes = self~componentSwitches
+  sigParts = .array~new
+  do sw over nodes
+    part = sw~hostname sw~vtpDomain sw~vtpMode sw~vtpRevision -
+      sw~vlanDigest sw~vtpPasswordHash
+    do e over sw~stpEdges
+      part = part ">" e["localName"] e["peerSwitch"]~hostname e["peerName"] -
+        sw~effectiveMode(e["local"]) e["peerSwitch"]~effectiveMode(e["peer"])
+    end
+    sigParts~append(part)
+  end
+  sig = ""
+  do part over sigParts~sort; sig = sig "|" part; end
+  sig = sig~strip
+  if sig = self~vtpSyncSigText then return "VTP already synchronised revision" vtpRevision
+  adverts = .array~new
+  do ni = 1 to nodes~items
+    sw = nodes[ni]
+    if sw~vtpMode = "server" | sw~vtpMode = "client" then -
+      adverts[ni] = self~dirOf("origin",sw,"domain",sw~vtpDomain, -
+        "revision",sw~vtpRevision,"digest",sw~vlanDigest, -
+        "vlans",sw~vlans~copy,"passwordHash",sw~vtpPasswordHash)
+    else adverts[ni] = .nil
+  end
+  do round = 1 to nodes~items + 2
+    changed = .false
+    do ni = 1 to nodes~items
+      sw = nodes[ni]
+      if adverts[ni] = .nil then iterate
+      do e over sw~stpEdges
+        if sw~effectiveMode(e["local"]) \= "trunk" then iterate
+        if e["peerSwitch"]~effectiveMode(e["peer"]) \= "trunk" then iterate
+        if \sw~trunkAllows(e["local"],1) | -
+           \e["peerSwitch"]~trunkAllows(e["peer"],1) then iterate
+        pi = 0
+        do pj = 1 to nodes~items
+          if nodes[pj] == e["peerSwitch"] then pi = pj
+        end
+        peer = nodes[pi]; adv = adverts[ni]
+        sw~vtpCounters["sent"] = sw~vtpCounters["sent"] + 1
+        peer~vtpCounters["received"] = peer~vtpCounters["received"] + 1
+        if peer~vtpMode = "off" then iterate
+        if adv["domain"] \= peer~vtpDomain then iterate
+        if peer~vtpMode = "transparent" then do
+          if adverts[pi] = .nil then do
+            adverts[pi] = adv; changed = .true
+          end
+          else if adv["revision"] > adverts[pi]["revision"] then do
+            adverts[pi] = adv; changed = .true
+          end
+          iterate
+        end
+        if adv["passwordHash"] \= peer~vtpPasswordHash then do
+          psig = peer~hostname adv["origin"]~hostname adv["revision"]
+          if peer~vtpPasswordSigText \= psig then do
+            peer~setVtpPasswordSig(psig)
+            peer~vtpCounters["passwordMismatch"] = peer~vtpCounters["passwordMismatch"] + 1
+            peer~vtpLog("VTP advertisement refused: password mismatch from" -
+              adv["origin"]~hostname "revision" adv["revision"])
+          end
+          iterate
+        end
+        if adv["revision"] > peer~vtpRevision then do
+          wasMode = peer~vtpMode; oldRev = peer~vtpRevision
+          peer~applyVtpDatabase(adv["vlans"], adv["revision"])
+          peer~vtpCounters["applied"] = peer~vtpCounters["applied"] + 1
+          if wasMode = "server" then -
+            peer~vtpLog("VTP revision trap: server overwritten by" -
+              adv["origin"]~hostname "revision" adv["revision"] -
+              "over local" oldRev "; VLAN database replaced")
+          else peer~vtpLog("VTP learned revision" adv["revision"] -
+            "from" adv["origin"]~hostname)
+          adverts[pi] = adv; changed = .true
+        end
+        else if adv["revision"] = peer~vtpRevision, -
+                adv["digest"] \= peer~vlanDigest then do
+          csig = peer~hostname adv["origin"]~hostname adv["revision"] adv["digest"] peer~vlanDigest
+          if peer~vtpConflictSigText \= csig then do
+            peer~setVtpConflictSig(csig)
+            peer~vtpCounters["conflicts"] = peer~vtpCounters["conflicts"] + 1
+            peer~vtpLog("VTP conflict: equal revision" adv["revision"] -
+              "different VLAN database from" adv["origin"]~hostname -
+              "; not merged")
+          end
+        end
+      end
+    end
+    if \changed then leave
+  end
+  /* recompute signature after any application, stamp all nodes */
+  sigParts = .array~new
+  do sw over nodes
+    part = sw~hostname sw~vtpDomain sw~vtpMode sw~vtpRevision -
+      sw~vlanDigest sw~vtpPasswordHash
+    do e over sw~stpEdges
+      part = part ">" e["localName"] e["peerSwitch"]~hostname e["peerName"] -
+        sw~effectiveMode(e["local"]) e["peerSwitch"]~effectiveMode(e["peer"])
+    end
+    sigParts~append(part)
+  end
+  sig2 = ""
+  do part over sigParts~sort; sig2 = sig2 "|" part; end
+  sig2 = sig2~strip
+  do sw over nodes; sw~setVtpSyncSig(sig2); end
+  return "VTP synchronised domain" vtpDomain "revision" vtpRevision
+::method vtpConflictSigText; expose vtpConflictSig; return vtpConflictSig
+::method setVtpConflictSig; expose vtpConflictSig; use arg vtpConflictSig
+::method vtpPasswordSigText; expose vtpPasswordSig; return vtpPasswordSig
+::method setVtpPasswordSig; expose vtpPasswordSig; use arg vtpPasswordSig
+::method applyVtpDatabase
+  expose vlans vtpRevision; use arg newVlans, rev
+  vlans = newVlans~copy
+  if \vlans~hasIndex(1) then vlans[1] = "default"
+  vtpRevision = rev
+
+/* ---- port-security ---- */
+::method errRecoveryInterval; expose errRecoveryInterval; return errRecoveryInterval
+::method setErrRecoveryInterval
+  expose errRecoveryInterval; use arg n
+  if \n~datatype("W") | n < 0 | n > 86400 then -
+    return "% Invalid errdisable recovery interval" n
+  errRecoveryInterval = n; return ""
+::method psAddMac
+  use arg f, mac, type
+  mac = mac~upper
+  if f["psMacs"]~hasIndex(mac) then return ""
+  if f["psMacs"]~items >= f["psMax"] then -
+    return "% Port-security maximum" f["psMax"] "reached on" f["name"]
+  f["psMacs"][mac] = type
+  return ""
+::method psCheckIngress
+  /* returns "" to pass, or a DROP decision string */
+  expose tick; use arg f, src
+  if f["errDisabled"] then -
+    return "DROP err-disabled" f["name"] f["errReason"]
+  if \f["psEnabled"] then return ""
+  src = src~upper
+  if f["psMacs"]~hasIndex(src) then return ""
+  if f["psMacs"]~items < f["psMax"] then do
+    type = "dynamic"; if f["psSticky"] then type = "sticky"
+    f["psMacs"][src] = type
+    return ""
+  end
+  f["psViolations"] = f["psViolations"] + 1
+  if f["psViolation"] = "restrict" then -
+    return "DROP port-security-restrict" f["name"] "mac" src -
+      "violations" f["psViolations"]
+  f["errDisabled"] = .true; f["errReason"] = "psecure-violation"; f["errTick"] = tick
+  self~logMsg("%PM-4-ERR_DISABLE: psecure-violation error detected on" f["name"] "putting" f["name"] "in err-disable state")
+  self~flushMacsOnPort(f["name"])
+  self~noteTopologyChange("port-security err-disable" f["name"])
+  return "DROP port-security-shutdown err-disabled" f["name"] "mac" src -
+    "violations" f["psViolations"]
+::method clearErrDisabled
+  use arg f
+  if \f["errDisabled"] then return "% Interface" f["name"] "is not err-disabled"
+  f["errDisabled"] = .false; f["errReason"] = ""; f["errTick"] = -1
+  self~controlSync("errdisable recovery" f["name"])
+  return "Err-disabled cleared on" f["name"]
+::method clearPortSecurity
+  use arg f, kind
+  removed = 0
+  do mac over f["psMacs"]~allIndexes
+    if kind = "" | f["psMacs"][mac] = kind then do
+      f["psMacs"]~remove(mac); removed = removed + 1
+    end
+  end
+  return "Cleared" removed "secure MAC(s) on" f["name"]
+::method showSpanningTree
+  expose hostname stpState stpTcCount bpduJournal bpduCount ifaces
+  use arg detail, vlanFilter, ifaceFilter
+  self~controlSync("show spanning-tree")
+  o = "Spanning tree mode" self~stpMode "(per-VLAN, deterministic BPDU rounds)"
+  o = o || "0a"x || "STP summary: mode" self~stpMode -
+    "root bridge" hostname "blocked ports:" self~blockedPortsText
+  do vlan over self~sortedNums(stpState)
+    if vlanFilter \= "", vlan \= vlanFilter then iterate
+    st = stpState[vlan]
+    o = o || "0a"x || "VLAN"vlan~right(4,"0") -
+      "root ID priority" st["rootPri"] "address" st["rootMac"] -
+      "hostname" st["rootHost"]
+    o = o || "0a"x || "  Bridge ID priority" self~stpPriorityFor(vlan) -
+      "address" self~bridgeMac "hostname" hostname
+    o = o || "0a"x || "  Root port" st["rootPort"] "root path cost" st["cost"] -
+      "topology changes" stpTcCount "BPDUs journalled" bpduCount
+    do f over ifaces
+      if f["mode"] = "svi" then iterate
+      if ifaceFilter \= "" then do
+        wf = self~ifaceByName(ifaceFilter)
+        if wf = .nil then return "% Invalid interface" ifaceFilter
+        if f["name"] \= wf["name"] then iterate
+      end
+      r = self~stpRoleFor(f, vlan)
+      participates = .false
+      em = self~effectiveMode(f)
+      if em = "trunk", self~trunkAllows(f, vlan) then participates = .true
+      if em = "access", f["vlan"] = vlan then participates = .true
+      if self~isLogical(f), em = "trunk", self~trunkAllows(f, vlan) then participates = .true
+      if \detail, \participates then iterate
+      if detail, \participates, r["role"] = "designated" then iterate
+      roleText = r["role"]
+      if roleText = "root-inconsistent" then roleText = "BKN* root-inconsistent"
+      o = o || "0a"x || "  "f["short"]~left(10) roleText~left(24) -
+        r["state"]~left(12) "cost" r["cost"] "port-priority" f["stpPortPriority"] -
+        "designated" r["designated"] r["designatedPort"]
+      if f["portfast"] then o = o "portfast"
+      if f["errDisabled"] then o = o "err-disabled:"f["errReason"]
+    end
+  end
+  if detail then do
+    o = o || "0a"x || "BPDU journal (last" min(bpduJournal~items,20) "of" bpduCount"):"
+    start = max(1, bpduJournal~items - 19)
+    do i = start to bpduJournal~items
+      o = o || "0a"x || "  "bpduJournal[i]
+    end
+  end
+  return o
+::method blockedPortsText
+  expose ifaces stpState
+  self~controlSync("blockedports")
+  out = ""
+  do vlan over self~sortedNums(stpState)
+    do f over ifaces
+      r = self~stpRoleFor(f, vlan)
+      if r["state"] = "blocking" then -
+        out = out f["short"]"(vlan"vlan","r["role"]")"
+    end
+  end
+  if out = "" then return "none"
+  return out~strip
+::method showBlockedPorts
+  return "Blocked ports:" self~blockedPortsText
+::method showEtherchannel
+  use arg detail
+  self~controlSync("show etherchannel")
+  groups = self~channelGroups
+  if groups~items = 0 then return "No EtherChannel groups configured"
+  o = "Channel-group load-balance" self~loadBalanceMode
+  do group over groups
+    bs = self~bundleState(group)
+    peerHost = "none"
+    if bs["peerSwitch"] \= .nil then peerHost = bs["peerSwitch"]~hostname
+    o = o || "0a"x || "Group" group "Port-channel"group -
+      "protocol" bs["protocol"] "state" bs["state"] -
+      "bundled" bs["bundled"]~items"/"bs["members"]~items -
+      "peer" peerHost "mode" self~effectiveMode(bs["logical"])
+    o = o || "0a"x || "  Flags: P - bundled, I - individual, s - suspended, D - down"
+    do m over bs["members"]
+      st = "suspended"; flag = "s"
+      do b over bs["bundled"]
+        if b["name"] = m["name"] then do; st = "bundled"; flag = "P"; end
+      end
+      if \m["up"] | m["errDisabled"] then do; st = "down"; flag = "D"; end
+      else if flag = "s", self~linkStateFor(m) = "connected" then flag = "I"
+      c = self~connectionFor(m["name"])
+      o = o || "0a"x || "  "m["short"]"("flag")" st "mode" m["channelMode"] -
+        "in" c~inFrames "out" c~outFrames "dropped" c~dropped
+      if detail then do
+        pf = self~peerIfaceOf(m); psw = self~peerSwitchOf(m)
+        peerText = "none"
+        if pf \= .nil then peerText = psw~hostname pf["name"] "mode" pf["channelMode"] -
+          "channel-group" pf["channelGroup"]
+        o = o || "0a"x || "    peer" peerText "link" self~linkStateFor(m)
+      end
+    end
+    do sline over bs["suspended"]
+      o = o || "0a"x || "  suspended" sline
+    end
+  end
+  return o
+::method showLacpNeighbor
+  self~controlSync("show lacp neighbor")
+  o = ""; found = .false
+  do group over self~channelGroups
+    bs = self~bundleState(group)
+    if bs["protocol"] \= "lacp" then iterate
+    do m over bs["members"]
+      pf = self~peerIfaceOf(m); psw = self~peerSwitchOf(m)
+      if pf = .nil then iterate
+      found = .true
+      o = o || "0a"x || m["name"] "actor mode" m["channelMode"] -
+        "system" self~bridgeMac "partner" psw~hostname pf["name"] -
+        "mode" pf["channelMode"] "system" psw~bridgeMac -
+        "state" bs["state"]
+    end
+  end
+  if \found then return "No LACP neighbours (no lacp channel-group with peer)"
+  return o~strip("L","0a"x)
+::method showPortSecurity
+  expose ifaces; use arg which
+  o = "Port-security errdisable recovery interval" self~errRecoveryInterval
+  found = .false
+  do f over ifaces
+    if which \= "" then do
+      wf = self~ifaceByName(which)
+      if wf = .nil then return "% Invalid interface" which
+      if f["name"] \= wf["name"] then iterate
+    end
+    if \f["psEnabled"], \f["errDisabled"], which = "" then iterate
+    found = .true
+    o = o || "0a"x || f["name"] "enabled" f["psEnabled"] -
+      "maximum" f["psMax"] "secure" f["psMacs"]~items -
+      "sticky" f["psSticky"] "violation-mode" f["psViolation"] -
+      "violations" f["psViolations"] -
+      "err-disabled" f["errDisabled"] f["errReason"]
+    do mac over f["psMacs"]~allIndexes~sort
+      o = o || "0a"x || "  secure-mac" mac f["psMacs"][mac]
+    end
+  end
+  if \found then o = o || "0a"x || "No port-security configured"
+  return o
+::method showVtp
+  expose vtpDomain vtpMode vtpVersion vtpRevision vtpPasswordHash vlans vtpCounters vtpEvents
+  use arg countersOnly
+  self~controlSync("show vtp")
+  if countersOnly then do
+    o = "VTP counters sent" vtpCounters["sent"] "received" vtpCounters["received"] -
+      "applied" vtpCounters["applied"] "conflicts" vtpCounters["conflicts"] -
+      "password-mismatch" vtpCounters["passwordMismatch"]
+  end
+  else do
+    o = "VTP domain" vtpDomain "mode" vtpMode "version" vtpVersion -
+      "revision" vtpRevision "password-set" (vtpPasswordHash \= "") -
+      "vlan-digest" self~vlanDigest
+    if vtpDomain = "" then o = o || "0a"x || "% No VTP domain: advertisements not sent"
+    vlanList = ""
+    do v over self~sortedNums(vlans); vlanList = vlanList v":"vlans[v]; end
+    o = o || "0a"x || "VLANs" vlanList~strip
+    o = o || "0a"x || "Counters sent" vtpCounters["sent"] -
+      "received" vtpCounters["received"] "applied" vtpCounters["applied"] -
+      "conflicts" vtpCounters["conflicts"] -
+      "password-mismatch" vtpCounters["passwordMismatch"]
+  end
+  if vtpEvents~items > 0 then do
+    o = o || "0a"x || "VTP events:"
+    start = max(1, vtpEvents~items - 9)
+    do i = start to vtpEvents~items
+      o = o || "0a"x || "  "vtpEvents[i]
+    end
+  end
+  return o
+::method showDtp
+  expose ifaces; use arg which
+  o = ""
+  do f over ifaces
+    if f["mode"] = "svi" then iterate
+    if which \= "" then do
+      wf = self~ifaceByName(which)
+      if wf = .nil then return "% Invalid interface" which
+      if f["name"] \= wf["name"] then iterate
+    end
+    if which = "", f["mode"] \= "dynamic-auto", -
+       f["mode"] \= "dynamic-desirable", -
+       self~connectorFor(f["name"]) = .nil then iterate
+    o = o || "0a"x || self~dtpText(f)
+  end
+  if o = "" then return "No DTP negotiation (no dynamic ports or peers)"
+  return o~strip("L","0a"x)
+::method controlSerialise
+  expose stpState stpSignature stpTcCount bpduJournal bpduCount -
+    vtpEvents vtpCounters vtpConflictSig vtpPasswordSig vtpSyncSig ifaces
+  use arg includeJournal
+  o = .array~of("CONTROL 1", -
+    "STP-TC" stpTcCount "BPDUCOUNT" bpduCount, -
+    "STP-SIGNATURE" stpSignature)
+  do vlan over self~sortedNums(stpState)
+    st = stpState[vlan]
+    o~append("STP-VLAN" vlan st["rootPri"] st["rootMac"] st["rootHost"] -
+      st["cost"] st["rootPort"])
+    do pname over st["roles"]~allIndexes~sort
+      r = st["roles"][pname]
+      o~append("STP-ROLE" vlan pname r["role"] r["state"] r["cost"] -
+        r["designated"] r["designatedPort"])
+    end
+  end
+  if includeJournal then do
+    do e over bpduJournal; o~append("BPDU" e); end
+  end
+  o~append("VTP-COUNTERS" vtpCounters["sent"] vtpCounters["received"] -
+    vtpCounters["applied"] vtpCounters["conflicts"] vtpCounters["passwordMismatch"])
+  o~append("VTP-CONFLICT-SIG" vtpConflictSig)
+  o~append("VTP-PASSWORD-SIG" vtpPasswordSig)
+  o~append("VTP-SYNC-SIG" vtpSyncSig)
+  if includeJournal then do
+    do e over vtpEvents; o~append("VTP-EVENT" e); end
+  end
+  do f over ifaces
+    dyn = ""
+    do mac over f["psMacs"]~allIndexes~sort
+      if f["psMacs"][mac] = "dynamic" then dyn = dyn mac","
+    end
+    if f["psViolations"] > 0 | f["errDisabled"] | dyn \= "" then do
+      reason = f["errReason"]; if reason = "" then reason = "-"
+      o~append("PS" f["name"] f["psViolations"] f["errDisabled"] -
+        f["errTick"] reason dyn~strip("T",","))
+    end
+  end
+  o~append("END-CONTROL")
+  return o
+::method restoreControl
+  expose stpState stpSignature stpTcCount bpduJournal bpduCount -
+    vtpEvents vtpCounters vtpConflictSig vtpPasswordSig vtpSyncSig
+  use arg lines
+  stpState = .directory~new; bpduJournal = .array~new; vtpEvents = .array~new
+  do line over lines
+    parse var line key rest
+    select
+      when key = "STP-TC" then do
+        parse var rest stpTcCount . bpduCount
+      end
+      when key = "STP-SIGNATURE" then stpSignature = rest~strip
+      when key = "STP-VLAN" then do
+        parse var rest vlan rootPri rootMac rootHost cost rootPort
+        stpState[vlan] = self~dirOf("rootPri",rootPri,"rootMac",rootMac, -
+          "rootHost",rootHost,"cost",cost,"rootPort",rootPort, -
+          "roles",.directory~new)
+      end
+      when key = "STP-ROLE" then do
+        parse var rest vlan pname role state cost desPri desMac desPort
+        if stpState~hasIndex(vlan) then -
+          stpState[vlan]["roles"][pname] = self~dirOf("role",role, -
+            "state",state,"cost",cost,"designated",desPri desMac, -
+            "designatedPort",desPort)
+      end
+      when key = "BPDU" then bpduJournal~append(rest~strip)
+      when key = "VTP-COUNTERS" then do
+        parse var rest sent received applied conflicts pw
+        vtpCounters = self~dirOf("sent",sent,"received",received, -
+          "applied",applied,"conflicts",conflicts,"passwordMismatch",pw)
+      end
+      when key = "VTP-CONFLICT-SIG" then vtpConflictSig = rest~strip
+      when key = "VTP-PASSWORD-SIG" then vtpPasswordSig = rest~strip
+      when key = "VTP-SYNC-SIG" then vtpSyncSig = rest~strip
+      when key = "VTP-EVENT" then vtpEvents~append(rest~strip)
+      when key = "PS" then do
+        parse var rest pname violations errDisabled errTick errReason dyn
+        f = self~ifaceByName(pname)
+        if f \= .nil then do
+          f["psViolations"] = violations
+          f["errDisabled"] = errDisabled
+          f["errTick"] = errTick
+          f["errReason"] = errReason
+          if errReason = "-" then f["errReason"] = ""
+          do mac over dyn~strip~makeArray(",")
+            mac = mac~strip
+            if mac \= "" then f["psMacs"][mac] = "dynamic"
+          end
+        end
+      end
+      otherwise nop
+    end
+  end
+  return "control state restored"
+::method startCapture
+  expose captureSink; use arg file
+  if captureSink \= .nil then return "% Capture already running to" captureSink~file
+  captureSink = .PcapCapture~new(file)
+  self~record("CAPTURE-START" file)
+  return "Capture started to" file
+::method stopCapture
+  expose captureSink
+  if captureSink = .nil then return "% No capture running"
+  out = captureSink~stop
+  self~record("CAPTURE-STOP" captureSink~file captureSink~count)
+  captureSink = .nil
+  return out
+::method captureSink; expose captureSink; return captureSink
+::method captureEgress
+  expose captureSink tick
+  use arg decision, src, dst, vlan, proto, srcIp, dstIp, dstPort, size, payload
+  if captureSink = .nil then return ""
+  verb = decision~word(1)
+  if verb \= "FORWARD" & verb \= "FLOOD" then return ""
+  egressNames = .array~new
+  if verb = "FORWARD" then egressNames~append(decision~word(2))
+  else do
+    rest = decision~substr(7)
+    do w over rest~makeArray(" ")
+      if w = "vlan" then leave
+      token = w; parse var token token "(" .
+      if token~left(12) = "Port-channel" then parse var token token "/" .
+      if token \= "" then egressNames~append(token)
+    end
+  end
+  do nm over egressNames
+    f = self~ifaceByName(nm)
+    if f = .nil then iterate
+    tagged = (self~effectiveMode(f) = "trunk" & vlan > 0)
+    captureSink~recordEgress(tick, src, dst, vlan, proto, srcIp, dstIp, -
+      dstPort, size, payload, tagged)
+  end
+  return ""
+::method connections; expose connections; return connections
+::method connectionFor
+  expose connections connectors; use arg name
+  do pname over connectors~allIndexes
+    c = connectors[pname]
+    if c~name~lower = name~lower then return c
+  end
+  f = self~ifaceByName(name); if f = .nil then return .nil
+  return connections[f["name"]]
+::method connectors; expose connectors; return connectors
+::method connectorFor
+  expose connectors; use arg name
+  f = self~ifaceByName(name); if f = .nil then return .nil
+  if connectors~hasIndex(f["name"]) then return connectors[f["name"]]
+  return .nil
+::method registerConnector
+  expose connectors; use arg portName, conn
+  connectors[portName] = conn
+::method unregisterConnector
+  expose connectors; use arg portName
+  if connectors~hasIndex(portName) then connectors~remove(portName)
+::method port
+  /* Tom API: A~port(1) -> SwitchPort object */
+  use arg n
+  if \n~datatype("W") | n < 1 | n > 24 then -
+    raise syntax 93.900 array("% Invalid port" n)
+  return .SwitchPort~new(self, n)
+::method cli
+  /* A~cli(array) scripted -> array of outputs; login lines supplied
+     in the array when login local is configured, or second argument
+     "bypass-login" (named in output, never silent).
+     A~cli alone -> friendly login + stdin loop; logout/exit at user
+     level returns to login when login local, quit/EOF leaves. */
+  expose cliSession
+  use arg lines, opt
+  if cliSession = .nil then cliSession = .CiscoSession~new(self)
+  bypass = (opt~lower = "bypass-login")
+  if arg(1,"E") then do
+    outs = .array~new
+    banner = cliSession~beginCli(bypass)
+    if banner \= "" then outs~append(banner)
+    do line over lines
+      if cliSession~loginStage = "password" then -
+        outs~append("Password: ********")
+      else outs~append(cliSession~prompt line)
+      out = cliSession~exec(line)
+      if out \= "" then outs~append(out)
+      if cliSession~disconnected then leave
+    end
+    return outs
+  end
+  banner = cliSession~beginCli(bypass)
+  if banner \= "" then say banner
+  do forever
+    call charout , cliSession~prompt" "
+    if lines() = 0 then leave
+    line = linein()
+    if cliSession~loginStage = "", line~strip~lower = "quit" then leave
+    modeBefore = cliSession~mode
+    out = cliSession~exec(line)
+    if out \= "" then say out
+    if cliSession~disconnected then leave
+    if cliSession~justLoggedOut then do
+      cliSession~clearJustLoggedOut
+      if self~loginLocal then do
+        say self~effectiveBanner
+        iterate
+      end
+      leave
+    end
+    if cliSession~loginStage = "", line~strip~lower = "exit", -
+       modeBefore = "user", \self~loginLocal then leave
+  end
+  return ""
+::method tickNow; expose tick; return tick
+::method injectFault
+  expose tick
+  use arg connName, type, params
+  c = self~connectionFor(connName)
+  if c = .nil then return "% Unknown connection" connName
+  out = c~injectFault(type, params, tick)
+  if out~left(1) \= "%" then do
+    self~logMsg("%LINK-3-UPDOWN: Interface" connName "fault" type "injected")
+    self~controlSync("fault inject" type connName)
+  end
+  return out
+::method clearFault
+  expose tick
+  use arg connName, type
+  c = self~connectionFor(connName)
+  if c = .nil then return "% Unknown connection" connName
+  out = c~clearFault(type, tick)
+  if out~left(1) \= "%" then do
+    self~logMsg("%LINK-3-UPDOWN: Interface" connName "fault" type "cleared")
+    self~controlSync("fault clear" type connName)
+  end
+  return out
+::method forgetMac
+  /* endpoint varied off: learned entry ages out at once, relearn on vary on */
+  expose macs; use arg mac
+  mac = mac~upper
+  if macs~hasIndex(mac), \macs[mac]["static"] then macs~remove(mac)
+  return "forgot" mac
+::method linkStateFor
+  use arg f
+  if f["errDisabled"] then return "err-disabled"
+  if self~isLogical(f) then do
+    bs = self~bundleState(f["channelGroup"])
+    if bs["bundled"]~items > 0 then return "connected"
+    if bs["members"]~items > 0 then return "suspended"
+    return "notconnect"
+  end
+  if \f["up"] then return "disabled"
+  conn = self~connectorFor(f["name"])
+  if conn \= .nil then do
+    peer = conn~peerOf(self, f["name"])
+    if peer \= .nil, peer~kind = "endpoint", peer~variedOff then -
+      return "notconnect"
+    if conn~faultSummary~pos("link-down") > 0 then return "notconnect"
+    return "connected"
+  end
+  return "up"
+::method showUsers
+  expose users loginLocal
+  o = "Login: local" ; if \loginLocal then o = "Login: no login (default)"
+  if users~items = 0 then return o || "0a"x || "No local users configured"
+  do uname over users~allIndexes~sort
+    u = users[uname]
+    o = o || "0a"x || "username" u["name"] "privilege" u["priv"] "secret set (hashed)"
+  end
+  return o
+::method linkUp
+  /* connector present and not faulted down, both ports up */
+  use arg conn
+  if conn = .nil then return .false
+  ends = conn~ends
+  if ends[1] = .nil | ends[2] = .nil then return .false
+  if \ends[1]~up | \ends[2]~up then return .false
+  if ends[1]~kind = "endpoint", ends[1]~variedOff then return .false
+  if ends[2]~kind = "endpoint", ends[2]~variedOff then return .false
+  if conn~faultSummary~pos("link-down") > 0 then return .false
+  if conn~faultSummary~pos("stp-blocking") > 0 then return .false
+  /* err-disabled switch port drops the link at both ends */
+  do e over ends
+    if e~kind = "switch-port", e~iface["errDisabled"] then return .false
+  end
+  return .true
+::method stpEdgeForwarding
+  use arg localName, peerSw, peerName, vlan
+  lf = self~ifaceByName(localName); pf = peerSw~ifaceByName(peerName)
+  if lf = .nil | pf = .nil then return .false
+  if lf["channelGroup"] > 0, \self~isLogical(lf) then do
+    bs = self~bundleState(lf["channelGroup"]); bundled = .false
+    do m over bs["bundled"]; if m["name"] = localName then bundled = .true; end
+    if \bundled then return .false
+  end
+  if pf["channelGroup"] > 0, \peerSw~isLogical(pf) then do
+    bs = peerSw~bundleState(pf["channelGroup"]); bundled = .false
+    do m over bs["bundled"]; if m["name"] = peerName then bundled = .true; end
+    if \bundled then return .false
+  end
+  if self~stpRoleFor(lf, vlan)["state"] = "blocking" then return .false
+  if peerSw~stpRoleFor(pf, vlan)["state"] = "blocking" then return .false
+  return .true
+::method connectorForwarding
+  /* physical link up, bundled if channel member, and not STP
+     blocking in any VLAN the edge carries */
+  use arg localName, peerSw, peerName
+  lf = self~ifaceByName(localName); pf = peerSw~ifaceByName(peerName)
+  if lf = .nil then return .false
+  if pf = .nil then return .false
+  vlanSet = .directory~new
+  do v over self~vlans~allIndexes; vlanSet[v] = 1; end
+  do v over peerSw~vlans~allIndexes; vlanSet[v] = 1; end
+  do vlan over self~sortedNums(vlanSet)
+    lm = self~effectiveMode(lf); pm = peerSw~effectiveMode(pf)
+    carries = .true
+    if lm = "trunk", \self~trunkAllows(lf, vlan) then carries = .false
+    if lm = "access", lf["vlan"] \= vlan then carries = .false
+    if pm = "trunk", \peerSw~trunkAllows(pf, vlan) then carries = .false
+    if pm = "access", pf["vlan"] \= vlan then carries = .false
+    if carries, \self~stpEdgeForwarding(localName, peerSw, peerName, vlan) then -
+      return .false
+  end
+  return .true
+::method showLink
+  expose ifaces connectors connections tick
+  use arg which
+  o = ""
+  do f over ifaces
+    if which \= "" then do
+      wf = self~ifaceByName(which)
+      if wf = .nil then return "% Invalid interface" which
+      if f["name"] \= wf["name"] then iterate
+    end
+    conn = self~connectorFor(f["name"])
+    c = connections[f["name"]]
+    if conn = .nil, which = "", f["mode"] = "svi" then iterate
+    if o \= "" then o = o || "0a"x
+    o = o || f["name"] "is" self~linkStateFor(f) || -
+      ", line protocol is" self~linkStateFor(f)
+    if f["desc"] \= "" then o = o || "0a"x || "  Description:" f["desc"]
+    o = o || "0a"x || "  Mode" f["mode"] "vlan" f["vlan"] -
+      "trunk-allowed" f["trunk"] "portfast" f["portfast"]
+    if conn = .nil then do
+      o = o || "0a"x || "  Connector: none attached"
+      o = o || "0a"x || "  Speed 1000 Mb/s, duplex full, MTU 1500 bytes"
+    end
+    else do
+      p = conn~properties
+      peer = conn~peerOf(self, f["name"])
+      o = o || "0a"x || "  Connector:" conn~name "medium" conn~medium
+      if peer = .nil then o = o || "0a"x || "  Peer: none (stub, reconnect required)"
+      else if peer~kind = "endpoint" then -
+        o = o || "0a"x || "  Peer:" peer~name "endpoint" peer~macAddress -
+          peer~ipAddress "vlan" peer~vlan "platform" peer~platform -
+          "capabilities" peer~capabilities "linkState" peer~linkState -
+          "variedOff" peer~variedOff "queued" peer~queueDepth
+      else o = o || "0a"x || "  Peer:" peer~switch~hostname peer~name -
+        "linkState" peer~linkState
+      negSpeed = min(p["speed"], 1000)
+      duplex = "full"
+      if conn~faultSummary~pos("duplex-mismatch") > 0 then duplex = "full/half mismatch"
+      o = o || "0a"x || "  Negotiated speed" negSpeed "Mb/s, duplex" duplex || -
+        ", MTU" min(p["mtu"],1500) "bytes (medium" p["mtu"] || "), latency" -
+        p["latency"] "ticks, maxLength" p["maxLength"]
+      o = o || "0a"x || "  Connector faults:" conn~faultSummary -
+        "frames" conn~frames "dropped" conn~dropped "errors" conn~errors -
+        "last-flap-tick" conn~lastFlapTick
+    end
+    o = o || "0a"x || "  Counters in" c~inFrames "out" c~outFrames -
+      "dropped" c~dropped "errors" c~errors "collisions" c~collisions -
+      "last-flap-tick" c~lastFlapTick "tick" tick
+    o = o || "0a"x || "  Port faults:" c~faultSummary
+    self~controlSync("show link")
+    linkVlan = f["vlan"]
+    if self~effectiveMode(f) = "trunk" then linkVlan = 1
+    r = self~stpRoleFor(f, linkVlan)
+    o = o || "0a"x || "  STP role" r["role"] r["state"] "vlan" linkVlan -
+      "cost" r["cost"] "DTP" self~dtpText(f)
+    if f["channelGroup"] > 0 then do
+      bs = self~bundleState(f["channelGroup"])
+      o = o || "0a"x || "  EtherChannel group" f["channelGroup"] -
+        "mode" f["channelMode"] "protocol" bs["protocol"] -
+        "state" bs["state"] "bundled" bs["bundled"]~items"/"bs["members"]~items
+    end
+    if f["psEnabled"] | f["errDisabled"] then -
+      o = o || "0a"x || "  Port-security maximum" f["psMax"] -
+        "secure" f["psMacs"]~items "violation" f["psViolation"] -
+        "violations" f["psViolations"] "err-disabled" f["errDisabled"] f["errReason"]
+  end
+  if o = "" then return "% No links"
+  return o
+::method showCdp
+  expose ifaces connectors
+  use arg detail
+  o = ""; found = 0
+  do f over ifaces
+    conn = self~connectorFor(f["name"])
+    if conn = .nil then iterate
+    peer = conn~peerOf(self, f["name"])
+    if peer = .nil then do
+      o = o || "0a"x || "% No CDP neighbor on" f["name"] ": connector stub, peer missing"
+      iterate
+    end
+    if \self~linkUp(conn) then do
+      o = o || "0a"x || "% No CDP neighbor on" f["name"] -
+        ": link" self~linkStateFor(f) -
+        "faults" conn~faultSummary
+      iterate
+    end
+    found = found + 1
+    if peer~kind = "switch-port", self~effectiveMode(f) = "trunk", -
+       peer~switch~effectiveMode(peer~iface) = "trunk", -
+       f["nativeVlan"] \= peer~iface["nativeVlan"] then -
+      o = o || "0a"x || "%CDP-4-NATIVE_VLAN_MISMATCH: Native VLAN mismatch discovered on" -
+        f["name"] "("f["nativeVlan"]"), with" peer~switch~hostname -
+        peer~name "("peer~iface["nativeVlan"]"); untagged traffic crosses VLANs"
+    if detail then do
+      if peer~kind = "endpoint" then do
+        o = o || "0a"x || "Device ID:" peer~name
+        o = o || "0a"x || "  IP address:" peer~ipAddress
+        o = o || "0a"x || "  Platform:" peer~platform || -
+          ",  Capabilities:" peer~capabilities
+        o = o || "0a"x || "  Interface:" f["name"] -
+          ",  Port ID (outgoing port):" peer~name "endpoint" peer~macAddress
+      end
+      else do
+        o = o || "0a"x || "Device ID:" peer~switch~hostname
+        o = o || "0a"x || "  IP address:" peer~switch~sviIp
+        o = o || "0a"x || "  Platform: Cisco IOS emulator v0.5,  Capabilities: Switch IGMP"
+        o = o || "0a"x || "  Interface:" f["name"] ",  Port ID (outgoing port):" peer~name
+      end
+      o = o || "0a"x || "  Holdtime : 180 sec, medium" conn~medium -
+        "speed" min(conn~properties["speed"],1000) "duplex full"
+    end
+    else if peer~kind = "endpoint" then -
+      o = o || "0a"x || peer~name~left(16) f["short"]~left(12) -
+        "180        H       endpoint" peer~name
+    else o = o || "0a"x || peer~switch~hostname~left(16) f["short"]~left(12) -
+      "180        S I     emulator" peer~short
+  end
+  if found = 0 then do
+    if o = "" then return "% No CDP neighbors: no connector link up"
+    return "% No CDP neighbors" || o
+  end
+  if \detail then o = "Device ID        Local Intrfce  Holdtme  Capability  Platform  Port ID" || o
+  return o~strip("L","0a"x)
+::method sviIp
+  expose ifaces
+  do f over ifaces
+    if f["mode"] = "svi", f["ip"] \= "" then return f["ip"]
+  end
+  return "none"
+::method topologyPath
+  /* BFS over connector graph to switch owning targetIp.
+     Returns array: pathSwitches, totalLatency, or .nil */
+  use arg targetIp
+  if self~ownsIp(targetIp) then return .array~of(.array~of(self), 0)
+  visited = .set~new; visited~put(self)
+  queue = .array~of(.array~of(self, .array~of(self), 0))
+  do while queue~items > 0
+    item = queue[1]; queue~delete(1)
+    sw = item[1]; path = item[2]; lat = item[3]
+    do pname over sw~connectors~allIndexes~sort
+      conn = sw~connectors[pname]
+      if \sw~linkUp(conn) then iterate
+      peer = conn~peerOf(sw, pname)
+      if peer = .nil then iterate
+      if peer~kind = "endpoint" then iterate
+      psw = peer~switch
+      if \sw~connectorForwarding(pname, psw, peer~name) then iterate
+      if visited~hasIndex(psw) then iterate
+      visited~put(psw)
+      npath = path~copy; npath~append(psw)
+      nlat = lat + conn~properties["latency"] + 1
+      if psw~ownsIp(targetIp) then return .array~of(npath, nlat)
+      queue~append(.array~of(psw, npath, nlat))
+    end
+  end
+  return .nil
+::method endpointPath
+  /* BFS to an endpoint owning targetIp. Returns path, latency, endpoint, finalConnector */
+  use arg targetIp
+  visited = .set~new; visited~put(self)
+  queue = .array~of(.array~of(self, .array~of(self), 0))
+  do while queue~items > 0
+    item = queue[1]; queue~delete(1)
+    sw = item[1]; path = item[2]; lat = item[3]
+    do pname over sw~connectors~allIndexes~sort
+      conn = sw~connectors[pname]
+      if \sw~linkUp(conn) then iterate
+      peer = conn~peerOf(sw, pname)
+      if peer = .nil then iterate
+      nlat = lat + conn~properties["latency"] + 1
+      if peer~kind = "endpoint" then do
+        if peer~ipAddress = targetIp then -
+          return .array~of(path, nlat, peer, conn)
+        iterate
+      end
+      psw = peer~switch
+      if \sw~connectorForwarding(pname, psw, peer~name) then iterate
+      if visited~hasIndex(psw) then iterate
+      visited~put(psw)
+      npath = path~copy; npath~append(psw)
+      queue~append(.array~of(psw, npath, nlat))
+    end
+  end
+  return .nil
+::method ownsIp
+  expose ifaces; use arg ip
+  do f over ifaces
+    if f["mode"] = "svi", f["ip"] = ip, f["up"] then return .true
+  end
+  return .false
+::method ping
+  use arg ip
+  self~controlSync("ping")
+  o = "Type escape sequence to abort." || "0a"x || -
+    "Sending 5, 100-byte ICMP Echos to" ip ", timeout is 2 seconds:"
+  res = self~topologyPath(ip)
+  epRes = .nil
+  if res = .nil then do
+    epRes = self~endpointPath(ip)
+    if epRes \= .nil then res = .array~of(epRes[1], epRes[2])
+  end
+  if res = .nil then -
+    return o || "0a"x || "....." || "0a"x || -
+      "Success rate is 0 percent (0/5) % Destination unreachable" ip
+  path = res[1]; lat = res[2]
+  /* probe loss through connectors on path, deterministic */
+  replies = 0
+  do i = 1 to 5
+    ok = self~probePath(path)
+    if ok, epRes \= .nil then do
+      verdict = epRes[4]~traverse("probe", "0000.0000.0001", epRes[3]~macAddress, -
+        epRes[3]~vlan, 100, self~tickNow)
+      if verdict~word(1) = "DROP" then ok = .false
+    end
+    if ok then replies = replies + 1
+  end
+  marks = copies("!", replies) || copies(".", 5 - replies)
+  pct = replies * 20
+  return o || "0a"x || marks || "0a"x || -
+    "Success rate is" pct "percent ("replies"/5), round-trip ticks" (2*lat)
+::method probePath
+  use arg path
+  do i = 1 to path~items - 1
+    sw = path[i]
+    do pname over sw~connectors~allIndexes
+      conn = sw~connectors[pname]
+      peer = conn~peerOf(sw, pname)
+      if peer \= .nil, peer~kind \= "endpoint", peer~switch == path[i+1], -
+         sw~connectorForwarding(pname, peer~switch, peer~name) then do
+        verdict = conn~traverse("probe", "0000.0000.0001", "0000.0000.0002", 1, 100, sw~tickNow)
+        if verdict~word(1) = "DROP" then return .false
+        leave
+      end
+    end
+  end
+  return .true
+::method traceroute
+  use arg ip
+  self~controlSync("traceroute")
+  o = "Type escape sequence to abort." || "0a"x || -
+    "Tracing the route to" ip
+  res = self~topologyPath(ip)
+  epRes = .nil
+  if res = .nil then do
+    epRes = self~endpointPath(ip)
+    if epRes \= .nil then res = .array~of(epRes[1], epRes[2])
+  end
+  if res = .nil then -
+    return o || "0a"x || "  1  * * * % Destination unreachable" ip -
+      "(no up connector path)"
+  path = res[1]; lat = 0
+  do i = 2 to path~items
+    sw = path[i-1]
+    do pname over sw~connectors~allIndexes
+      conn = sw~connectors[pname]
+      peer = conn~peerOf(sw, pname)
+      if peer \= .nil, peer~kind \= "endpoint", peer~switch == path[i] then -
+        lat = lat + conn~properties["latency"] + 1
+    end
+    o = o || "0a"x || " " (i-1) " " path[i]~hostname "("path[i]~sviIp")" lat "ticks"
+  end
+  if epRes \= .nil then -
+    o = o || "0a"x || " " path~items " " epRes[3]~name "("ip") endpoint" -
+      epRes[3]~platform lat + epRes[4]~properties["latency"] + 1 "ticks"
+  else if path~items = 1 then o = o || "0a"x || "  1  local" ip "0 ticks"
+  return o
+::method testLink
+  expose connectors ifaces
+  use arg which
+  self~controlSync("test link")
+  o = ""
+  do f over ifaces
+    conn = self~connectorFor(f["name"])
+    if conn = .nil then iterate
+    if which \= "" then do
+      wf = self~ifaceByName(which)
+      if wf = .nil then return "% Invalid interface" which
+      if f["name"] \= wf["name"] then iterate
+    end
+    peer = conn~peerOf(self, f["name"])
+    if peer = .nil then do
+      o = o || "0a"x || "test link" f["name"] "FAIL peer-missing (stub)"
+      iterate
+    end
+    if \self~linkUp(conn) then do
+      o = o || "0a"x || "test link" f["name"] "->" peer~displayName -
+        "FAIL link" self~linkStateFor(f) "faults" conn~faultSummary
+      iterate
+    end
+    if peer~kind = "switch-port", -
+       \self~connectorForwarding(f["name"], peer~switch, peer~name) then do
+      o = o || "0a"x || "test link" f["name"] "->" peer~displayName -
+        "FAIL stp-blocking-or-etherchannel-suspended"
+      iterate
+    end
+    replies = 0
+    do i = 1 to 5
+      verdict = conn~traverse("probe", "0000.0000.0001", "0000.0000.0002", 1, 64, self~tickNow)
+      if verdict~word(1) \= "DROP" then replies = replies + 1
+    end
+    rtt = 2 * (conn~properties["latency"] + 1)
+    o = o || "0a"x || "test link" f["name"] "->" peer~displayName -
+      "medium" conn~medium "replies" replies"/5" -
+      "round-trip" rtt "ticks loss" (5-replies)
+  end
+  if o = "" then return "% No connector link to test"
+  return o~strip("L","0a"x)
+::method jsonEsc
+  use arg s
+  s = s~changeStr("\", "\\")
+  s = s~changeStr('"', '\"')
+  s = s~changeStr("0a"x, "\n")
+  return s
+::method showInternal
+  expose hostname vlans ifaces macs acls connections connectors journal tick delayed framesIn loginLocal users
+  o = .array~new
+  o~append("=== INTERNAL" hostname "tick" tick "digest" self~digest -
+    "stateDigest" self~stateDigest "===")
+  o~append("--- CONFIG ---"); o~append(self~runningConfig)
+  o~append("--- LOGIN ---")
+  o~append(self~showUsers)
+  o~append("banner motd:" self~effectiveBanner)
+  o~append("--- VLANS ---")
+  do v over vlans~allIndexes~sort; o~append("vlan" v vlans[v]); end
+  o~append("--- INTERFACES ---")
+  do f over ifaces
+    o~append(f["name"] f["mode"] "effective" self~effectiveMode(f) -
+      "vlan" f["vlan"] "trunk" f["trunk"] -
+      "up" f["up"] "errDisabled" f["errDisabled"] f["errReason"] -
+      "portfast" f["portfast"] "channel-group" f["channelGroup"] f["channelMode"] -
+      "port-security" f["psEnabled"] f["psMax"] f["psViolation"] -
+      "ip" f["ip"] f["mask"] -
+      "aclIn" f["aclIn"] "aclOut" f["aclOut"] "desc" f["desc"])
+  end
+  o~append("--- MAC TABLE ---")
+  do m over macs~allIndexes~sort
+    o~append(m macs[m]["port"] "vlan" macs[m]["vlan"] "static" macs[m]["static"])
+  end
+  o~append("--- ACL COUNTERS ---")
+  do name over acls~allIndexes~sort
+    acl = acls[name]
+    o~append("acl" name acl["kind"] "implicit-deny" acl["implicit"])
+    do r over acl["rules"]; o~append(" " r["text"] "hits" r["hits"]); end
+  end
+  o~append("--- CONNECTIONS AND FAULTS ---")
+  o~append(self~showConnections)
+  o~append(self~showFaults)
+  do name over connections~allIndexes~sort
+    c = connections[name]
+    o~append("conn" name "in" c~inFrames "out" c~outFrames "dropped" c~dropped -
+      "errors" c~errors "rng" c~rngState "last-flap-tick" c~lastFlapTick)
+  end
+  o~append("--- CONNECTORS ---")
+  if connectors~items = 0 then o~append("none")
+  do pname over connectors~allIndexes~sort
+    o~append(connectors[pname]~freezeLine(self, pname))
+  end
+  o~append("--- ENDPOINTS ---")
+  epFound = .false
+  do pname over connectors~allIndexes~sort
+    peer = connectors[pname]~peerOf(self, pname)
+    if peer \= .nil, peer~kind = "endpoint" then do
+      epFound = .true
+      o~append("endpoint" peer~name peer~macAddress peer~ipAddress -
+        "vlan" peer~vlan "platform" peer~platform -
+        "capabilities" peer~capabilities "variedOff" peer~variedOff -
+        "linkState" peer~linkState "queued" peer~queueDepth "on" pname)
+    end
+  end
+  if \epFound then o~append("none")
+  o~append("--- SPANNING TREE ---")
+  o~append(self~showSpanningTree(.true,"",""))
+  o~append("--- ETHERCHANNEL ---")
+  o~append(self~showEtherchannel(.true))
+  o~append(self~showLacpNeighbor)
+  o~append("--- PORT-SECURITY ---")
+  o~append(self~showPortSecurity(""))
+  o~append("--- VTP ---")
+  o~append(self~showVtp(.false))
+  o~append("--- DTP ---")
+  o~append(self~showDtp(""))
+  o~append("--- BUFFERS AND QUEUES ---")
+  o~append("delayed-frames" delayed~items "framesIn" framesIn)
+  do pname over connectors~allIndexes~sort
+    o~append("connector" connectors[pname]~name "pending" -
+      connectors[pname]~pendingCount)
+  end
+  o~append("--- JOURNAL ---")
+  o~append("journal-length" journal~items)
+  o~append("--- DIGESTS ---")
+  o~append("digest" self~digest "stateDigest" self~stateDigest "tick" tick)
+  return o~makeString("L")
+::method showInternalJson
+  expose hostname vlans ifaces macs acls connections connectors journal tick delayed framesIn loginLocal users
+  j = "{"
+  j = j || '"hostname":"'self~jsonEsc(hostname)'",'
+  j = j || '"tick":'tick',"framesIn":'framesIn','
+  j = j || '"digest":"'self~digest'","stateDigest":"'self~stateDigest'",'
+  j = j || '"loginLocal":'loginLocal',"journalLength":'journal~items','
+  j = j || '"delayedFrames":'delayed~items','
+  j = j || '"config":"'self~jsonEsc(self~runningConfig)'",'
+  j = j || '"users":['
+  first = .true
+  do uname over users~allIndexes~sort
+    u = users[uname]
+    if \first then j = j || ","
+    first = .false
+    j = j || '{"name":"'self~jsonEsc(u["name"])'","privilege":'u["priv"]',"secretSet":true}'
+  end
+  j = j || '],"vlans":['
+  first = .true
+  do v over vlans~allIndexes~sort
+    if \first then j = j || ","
+    first = .false
+    j = j || '{"id":'v',"name":"'self~jsonEsc(vlans[v])'"}'
+  end
+  j = j || '],"interfaces":['
+  first = .true
+  do f over ifaces
+    if \first then j = j || ","
+    first = .false
+    c = connections[f["name"]]
+    j = j || '{"name":"'f["name"]'","mode":"'f["mode"]'","vlan":'f["vlan"] -
+      ',"up":'f["up"]',"ip":"'f["ip"]'","in":'c~inFrames',"out":'c~outFrames -
+      ',"dropped":'c~dropped',"errors":'c~errors',"rng":'c~rngState -
+      ',"lastFlapTick":'c~lastFlapTick',"faults":"'self~jsonEsc(c~faultSummary)'"}'
+  end
+  j = j || '],"macs":['
+  first = .true
+  do m over macs~allIndexes~sort
+    if \first then j = j || ","
+    first = .false
+    j = j || '{"mac":"'m'","port":"'macs[m]["port"]'","vlan":'macs[m]["vlan"] -
+      ',"static":'macs[m]["static"]'}'
+  end
+  j = j || '],"acls":['
+  first = .true
+  do name over acls~allIndexes~sort
+    acl = acls[name]
+    if \first then j = j || ","
+    first = .false
+    j = j || '{"name":"'self~jsonEsc(name)'","kind":"'acl["kind"] -
+      '","implicitDeny":'acl["implicit"]',"rules":['
+    rfirst = .true
+    do r over acl["rules"]
+      if \rfirst then j = j || ","
+      rfirst = .false
+      j = j || '{"text":"'self~jsonEsc(r["text"])'","hits":'r["hits"]'}'
+    end
+    j = j || "]}"
+  end
+  j = j || '],"connectors":['
+  first = .true
+  do pname over connectors~allIndexes~sort
+    conn = connectors[pname]
+    peer = conn~peerOf(self, pname)
+    if \first then j = j || ","
+    first = .false
+    peerStr = "none"
+    if peer \= .nil, peer~kind = "endpoint" then peerStr = "endpoint:"peer~name
+    else if peer \= .nil then peerStr = peer~switch~hostname":"peer~name
+    j = j || '{"name":"'conn~name'","medium":"'conn~medium || -
+      '","localPort":"'pname'","peer":"'peerStr'","linkUp":'self~linkUp(conn) || -
+      ',"frames":'conn~frames',"dropped":'conn~dropped',"errors":'conn~errors || -
+      ',"pending":'conn~pendingCount',"faults":"'self~jsonEsc(conn~faultSummary)'"}'
+  end
+  j = j || '],"stp":{'
+  st1 = self~stpState[1]
+  if st1 = .nil then j = j || '"rootHost":"none","rootPriority":0,"rootMac":"","cost":0,"rootPort":"none"'
+  else j = j || '"rootHost":"'self~jsonEsc(st1["rootHost"])'","rootPriority":'st1["rootPri"] -
+    ',"rootMac":"'st1["rootMac"]'","cost":'st1["cost"]',"rootPort":"'st1["rootPort"]'"'
+  j = j || ',"bridgePriority":'self~bridgePriority',"bridgeMac":"'self~bridgeMac -
+    '","topologyChanges":'self~stpTcCount',"bpduJournalled":'self~bpduCount'},'
+  j = j || '"vtp":{"domain":"'self~jsonEsc(self~vtpDomain)'","mode":"'self~vtpMode -
+    '","version":'self~vtpVersion',"revision":'self~vtpRevision -
+    ',"vlanDigest":"'self~vlanDigest'"},'
+  j = j || '"etherchannels":['
+  first = .true
+  do group over self~channelGroups
+    bs = self~bundleState(group)
+    if \first then j = j || ","
+    first = .false
+    j = j || '{"group":'group',"protocol":"'bs["protocol"]'","state":"'bs["state"] -
+      '","bundled":'bs["bundled"]~items',"members":'bs["members"]~items'}'
+  end
+  j = j || '],"portSecurity":['
+  first = .true
+  do f over ifaces
+    if \f["psEnabled"], \f["errDisabled"] then iterate
+    if \first then j = j || ","
+    first = .false
+    j = j || '{"interface":"'f["name"]'","enabled":'f["psEnabled"] -
+      ',"maximum":'f["psMax"]',"secure":'f["psMacs"]~items -
+      ',"violations":'f["psViolations"]',"errDisabled":'f["errDisabled"]'}'
+  end
+  j = j || '],"endpoints":['
+  first = .true
+  do pname over connectors~allIndexes~sort
+    peer = connectors[pname]~peerOf(self, pname)
+    if peer = .nil then iterate
+    if peer~kind \= "endpoint" then iterate
+    if \first then j = j || ","
+    first = .false
+    j = j || '{"name":"'self~jsonEsc(peer~name)'","mac":"'peer~macAddress || -
+      '","ip":"'peer~ipAddress'","vlan":'peer~vlan || -
+      ',"platform":"'self~jsonEsc(peer~platform)'","capabilities":"' || -
+      self~jsonEsc(peer~capabilities)'","variedOff":'peer~variedOff || -
+      ',"linkState":"'peer~linkState'","queued":'peer~queueDepth || -
+      ',"port":"'pname'"}'
+  end
+  j = j || "]}"
+  return j
+::method showConnections
+  expose connections ifaces connectors
+  o = "Connection              Kind    Frames  Dropped  Faults"
+  do f over ifaces
+    c = connections[f["name"]]
+    o = o || "0a"x || f["name"]~left(24) f["mode"]~left(8) -
+      (""c~frames)~left(8) (""c~dropped)~left(9) c~faultSummary
+  end
+  do pname over connectors~allIndexes~sort
+    c = connectors[pname]
+    o = o || "0a"x || c~name~left(24) c~medium~left(8) -
+      (""c~frames)~left(8) (""c~dropped)~left(9) c~faultSummary
+  end
+  return o
+::method showFaults
+  expose connections ifaces connectors
+  o = ""
+  do f over ifaces
+    c = connections[f["name"]]
+    if c~faultSummary \= "none" then -
+      o = o || f["name"] c~faultSummary "dropped" c~dropped || "0a"x
+  end
+  do pname over connectors~allIndexes~sort
+    c = connectors[pname]
+    if c~faultSummary \= "none" then -
+      o = o || c~name c~faultSummary "dropped" c~dropped || "0a"x
+  end
+  if o = "" then return "No faults injected"
+  return o~strip("T","0a"x)
+::method advanceTick
+  /* deliver latency-queued frames whose time has come; journalled */
+  expose tick delayed recording connectors
+  self~record("TICK")
+  tick = tick + 1
+  out = .array~new; keep = .array~new
+  if self~errRecoveryInterval > 0 then do
+    do f over self~ifaces
+      if f["errDisabled"], tick - f["errTick"] >= self~errRecoveryInterval then do
+        f["errDisabled"] = .false; f["errReason"] = ""; f["errTick"] = -1
+        out~append("ERRDISABLE-RECOVERED" f["name"] "tick" tick)
+        self~controlSync("errdisable recovery" f["name"])
+      end
+    end
+  end
+  due = .array~new
+  do item over delayed
+    if item[1] <= tick then due~append(item)
+    else keep~append(item)
+  end
+  delayed = keep
+  do item over due
+    out~append(self~deliverDelayed(item))
+  end
+  do pname over connectors~allIndexes
+    delivered = connectors[pname]~advanceTick
+    if delivered \= "" then out~append(delivered)
+  end
+  if self~reloadAtTick >= 0, tick >= self~reloadAtTick then do
+    self~setReloadAtTick(-1)
+    out~append("RELOAD parachute fired at tick" tick)
+    out~append(self~reload(""))
+  end
+  return out
+::method deliverDelayed
+  use arg item
+  parse value item[2] with src dst inName vlan proto sip dip dport size payload
+  was = self~recording; self~recording = .false
+  d = self~injectFrameNow(src,dst,inName,vlan,proto,sip,dip,dport,size,"bypass-latency",payload)
+  self~recording = was
+  return "DELIVERED tick"self~tickNow d
+::method injectFrameRaw
+  /* arg: srcMac dstMac ingressName vlan(0=derive) proto srcIp dstIp dstPort
+     returns "DECISION egress... reason". STP roles, EtherChannel
+     bundling and port-security are enforced here, deterministically. */
+  expose macs ifaces vlans framesIn
+  use arg src, dst, inName, vlan, proto, srcIp, dstIp, dstPort, payload
+  if payload = .nil then payload = ""
+  framesIn = framesIn + 1
+  src = src~upper; dst = dst~upper
+  ing = self~ifaceByName(inName)
+  if ing = .nil then return "DROP unknown-ingress-port" inName
+  if ing["errDisabled"] then return "DROP err-disabled" ing["name"] ing["errReason"]
+  if \ing["up"] then return "DROP ingress-shutdown" ing["name"]
+  logical = ing; ingressName = ing["name"]
+  if ing["channelGroup"] > 0, \self~isLogical(ing) then do
+    bs = self~bundleState(ing["channelGroup"])
+    bundled = .false
+    do m over bs["bundled"]; if m["name"] = ing["name"] then bundled = .true; end
+    if \bundled then -
+      return "DROP etherchannel-suspended" ing["name"] -
+        "channel-group" ing["channelGroup"] bs["suspended"]~makeString("L",",")
+    logical = bs["logical"]; ingressName = logical["name"]
+  end
+  if self~isLogical(logical) then do
+    bs = self~bundleState(logical["channelGroup"])
+    if bs["bundled"]~items = 0 then -
+      return "DROP etherchannel-no-bundled-member" logical["name"]
+  end
+  emode = self~effectiveMode(logical)
+  if ing["name"] = self~spanDestName then -
+    return "DROP span-destination" ing["name"] "normal traffic stopped"
+  if proto = "arp", srcIp \= "" then -
+    self~learnArp(srcIp, src, ing["name"])
+  if payload~left(11) = "dhcp-offer:" | payload~left(9) = "dhcp-ack:" then do
+    if self~dhcpSnoopOn(vlan), \ing["dhcpTrust"] then do
+      self~logMsg("%DHCP_SNOOPING-5-DHCP_SNOOPING_DENY: server offer on untrusted" ing["name"])
+      return "DROP dhcp-snooping-untrusted-server" ing["name"] "vlan" vlan
+    end
+    if payload~left(9) = "dhcp-ack:" then -
+      self~learnDhcpBinding(payload, dst, vlan, ing["name"])
+  end
+  if proto = "arp", self~daiOn(vlan), \ing["daiTrust"] then do
+    if \self~arpBindingValid(src, srcIp, vlan) then do
+      self~logMsg("%SW_DAI-4-DHCP_SNOOPING_DENY: invalid ARP" srcIp src "on" ing["name"])
+      return "DROP dai-invalid-arp" ing["name"] srcIp src -
+        "(no DHCP snooping binding; static server disappears)"
+    end
+  end
+  if payload~left(10) = "igmp-join:" then do
+    parse var payload . ":" grp
+    self~igmpJoin(grp, vlan, ing["name"])
+  end
+  if payload = "igmp-query" then self~igmpQuerySeen
+  if ing["servicePolicy"] \= "" then self~policyCount(ing["name"])
+  if dstIp~left(4) = "239." | dstIp~left(4) = "224." then do
+    verdict = self~multicastVerdict(dstIp, ing)
+    if verdict \= "" then return verdict
+  end
+  if dst = "FFFF.FFFF.FFFF" | dst~upper = "FFFF.FFFF.FFFF" then do
+    if ing["stormLevel"] > 0 then do
+      ing["stormCount"] = ing["stormCount"] + 1
+      if ing["stormCount"] > ing["stormLevel"], -
+          ing["stormAction"] = "shutdown" then do
+        ing["errDisabled"] = .true; ing["errReason"] = "storm-control"
+        self~logMsg("%STORM_CONTROL-3-FILTERED: broadcast storm on" ing["name"] "err-disabled (action shutdown)")
+        return "DROP storm-control-shutdown" ing["name"] "err-disabled"
+      end
+    end
+  end
+  if emode = "routed" then -
+    return "DROP routed-port-no-switchport" ingressName
+  if vlan = 0 then do
+    if emode = "trunk" then vlan = 1; else vlan = logical["vlan"]
+  end
+  if \vlans~hasIndex(vlan) then return "DROP unknown-vlan" vlan
+  if emode = "access", logical["vlan"] \= vlan then -
+    return "DROP access-vlan-mismatch" ingressName "vlan" vlan
+  if emode = "trunk", \self~trunkAllows(logical, vlan) then -
+    return "DROP trunk-vlan-not-allowed" ingressName "vlan" vlan
+  if proto = "bpdu" then do
+    self~bpduLog("BPDU rx" ing["name"] "vlan" vlan "from" src)
+    if ing["portfast"], ing["bpduGuard"] then do
+      ing["errDisabled"] = .true; ing["errReason"] = "bpdu-guard"
+      ing["errTick"] = self~tickNow
+      self~logMsg("%PM-4-ERR_DISABLE: bpduguard error detected on" ing["name"] "putting" ing["name"] "in err-disable state")
+      self~flushMacsOnPort(ing["name"])
+      self~noteTopologyChange("bpdu-guard err-disable" ing["name"])
+      return "DROP bpdu-guard err-disabled" ing["name"]
+    end
+    r = self~stpRoleFor(logical, vlan)
+    return "BPDU received" ing["name"] "vlan" vlan "role" r["role"] r["state"]
+  end
+  r = self~stpRoleFor(logical, vlan)
+  if r["state"] = "blocking" then -
+    return "DROP stp-blocking" ingressName "role" r["role"] "vlan" vlan
+  if self~duplexMismatch(ing), self~effectiveDuplex(ing) = "half", -
+     self~framesIn > 0 then do
+    /* late collisions under load on the half-duplex fallback end:
+       deterministic every 3rd frame once load is present */
+    if self~framesIn // 3 = 0 then do
+      self~connectionFor(ing["name"])~noteCollision
+      self~logMsg("%LINK-4-ERROR: Late collision on" ing["name"] "(duplex mismatch: auto fell back to half vs hardcoded full)")
+      return "DROP late-collision" ing["name"] "duplex-mismatch half-fallback frame" self~framesIn
+    end
+  end
+  psIface = ing
+  if \ing["psEnabled"], logical["psEnabled"] then psIface = logical
+  psDrop = self~psCheckIngress(psIface, src)
+  if psDrop \= "" then return psDrop
+  if \self~aclCheck(ing["aclIn"], proto, srcIp, dstIp, dstPort) then -
+    return "DROP acl-in" ing["aclIn"] ing["name"]
+  if logical["name"] \= ing["name"], logical["aclIn"] \= ing["aclIn"], -
+     \self~aclCheck(logical["aclIn"], proto, srcIp, dstIp, dstPort) then -
+    return "DROP acl-in" logical["aclIn"] logical["name"]
+  do f over ifaces
+    if f["mode"] = "svi", f["vlan"] = vlan, f["aclIn"] \= "" then
+      if \self~aclCheck(f["aclIn"], proto, srcIp, dstIp, dstPort) then -
+        return "DROP acl-in-svi" f["aclIn"] f["name"]
+  end
+  if \macs~hasIndex(src) then -
+    macs[src] = self~dirOf("port",ingressName, "vlan",vlan, "static",.false)
+  else if \macs[src]["static"] then -
+    macs[src] = self~dirOf("port",ingressName, "vlan",vlan, "static",.false)
+  broadcast = (dst = "FFFF.FFFF.FFFF" | dst = "FF:FF:FF:FF:FF:FF")
+  if \broadcast, macs~hasIndex(dst) then do
+    e = macs[dst]
+    if e["vlan"] \= vlan then return "DROP mac-in-other-vlan" dst "vlan" e["vlan"]
+    eg = self~ifaceByName(e["port"])
+    if eg = .nil then return "DROP mac-port-missing" e["port"]
+    egLogical = eg; memberName = ""
+    if eg["channelGroup"] > 0, \self~isLogical(eg) then -
+      egLogical = self~ensurePortChannel(eg["channelGroup"], eg)
+    if egLogical["name"] = ingressName then return "DROP hairpin" egLogical["name"]
+    if egLogical["errDisabled"] then -
+      return "DROP err-disabled" egLogical["name"] egLogical["errReason"]
+    if \egLogical["up"] then return "DROP egress-shutdown" egLogical["name"]
+    egMode = self~effectiveMode(egLogical)
+    if egMode = "trunk", \self~trunkAllows(egLogical, vlan) then -
+      return "DROP egress-trunk-vlan-not-allowed" egLogical["name"] "vlan" vlan
+    if egMode = "access", egLogical["vlan"] \= vlan then -
+      return "DROP egress-access-vlan-mismatch" egLogical["name"] "vlan" vlan
+    er = self~stpRoleFor(egLogical, vlan)
+    if er["state"] = "blocking" then -
+      return "DROP stp-blocking" egLogical["name"] "role" er["role"] "vlan" vlan
+    if self~isLogical(egLogical) then do
+      member = self~chooseChannelMember(egLogical["channelGroup"], -
+        src, dst, vlan, proto, srcIp, dstIp, dstPort)
+      if member = .nil then -
+        return "DROP etherchannel-no-bundled-member" egLogical["name"]
+      memberName = member["name"]
+    end
+    if \self~aclCheck(egLogical["aclOut"], proto, srcIp, dstIp, dstPort) then -
+      return "DROP acl-out" egLogical["aclOut"] egLogical["name"]
+    if memberName \= "" then -
+      return "FORWARD" egLogical["name"] "member" memberName "vlan" vlan -
+        "known-unicast via-etherchannel load-balance" self~loadBalanceMode
+    return "FORWARD" egLogical["name"] "vlan" vlan "known-unicast"
+  end
+  out = ""; blocked = ""
+  do f over ifaces
+    if f["mode"] = "svi" then iterate
+    if f["name"] = ingressName | f["name"] = ing["name"] then iterate
+    if \self~isLogical(f), f["channelGroup"] > 0 then iterate
+    if self~isLogical(f), logical["name"] = f["name"] then iterate
+    if \f["up"] | f["errDisabled"] then iterate
+    fm = self~effectiveMode(f)
+    carries = .false
+    if fm = "access", f["vlan"] = vlan then carries = .true
+    if fm = "trunk", self~trunkAllows(f, vlan) then carries = .true
+    if \carries then iterate
+    fr = self~stpRoleFor(f, vlan)
+    if fr["state"] = "blocking" then do
+      blocked = blocked f["name"]":"fr["role"]
+      iterate
+    end
+    if self~isLogical(f) then do
+      member = self~chooseChannelMember(f["channelGroup"], -
+        src, dst, vlan, proto, srcIp, dstIp, dstPort)
+      if member = .nil then do
+        blocked = blocked f["name"]":no-bundled-member"
+        iterate
+      end
+      token = f["name"]"/"member["name"]
+      if fm = "trunk" then token = token"(tagged" vlan")"
+      out = out token
+    end
+    else if fm = "access" then out = out f["name"]
+    else out = out f["name"]"(tagged" vlan")"
+  end
+  kind = "unknown-unicast"; if broadcast then kind = "broadcast"
+  if out~strip = "" then -
+    return "DROP flood-no-forwarding-egress" "vlan" vlan kind -
+      "stp-blocked" blocked~strip
+  d = "FLOOD" out~strip "vlan" vlan kind
+  if blocked \= "" then d = d "stp-blocked" blocked~strip
+  return d
+::method journal; expose journal; return journal
+::method recording; expose recording; return recording
+::method "recording="; expose recording; use arg recording
+::method record
+  expose journal recording; use arg entry
+  if recording then journal~append(entry)
+::method injectFrame
+  expose tick delayed
+  use arg src, dst, inName, vlan, proto, srcIp, dstIp, dstPort, size, payload
+  if \size~datatype("W") then size = 64
+  if payload = .nil then payload = ""
+  self~record("FRAME" src dst inName vlan proto srcIp dstIp dstPort size)
+  tick = tick + 1
+  return self~injectFrameNow(src,dst,inName,vlan,proto,srcIp,dstIp,dstPort,size,.false,payload)
+::method decisionEgresses
+  /* token-exact egress match: Gi0/1 must not match inside Gi0/10,
+     and Port-channel1/Gi0/2 matches member Gi0/2 */
+  use arg decision, portName
+  part = decision
+  parse var part part " fault-dropped" .
+  parse var part part " stp-blocked" .
+  parse var part part " via-" .
+  do w over part~makeArray(" ")
+    token = w
+    parse var token token "(" .
+    if token = portName then return .true
+    if token~right(portName~length + 1) = "/"portName then return .true
+  end
+  return .false
+::method injectFrameNow
+  expose segments delivering tick delayed connectors
+  use arg src, dst, inName, vlan, proto, srcIp, dstIp, dstPort, size, bypass, payload
+  if \size~datatype("W") then size = 64
+  self~controlSync("frame")
+  ing = self~ifaceByName(inName)
+  if ing = .nil then return "DROP unknown-ingress-port" inName
+  if vlan = 0 then do
+    if self~effectiveMode(ing) \= "trunk" then vlan = ing["vlan"]
+    else vlan = ing["nativeVlan"]
+    if ing["channelGroup"] > 0, \self~isLogical(ing) then do
+      lf = self~logicalIface(ing["channelGroup"])
+      if lf \= .nil, self~effectiveMode(lf) \= "trunk" then vlan = lf["vlan"]
+    end
+  end
+  /* ingress through its NetworkConnection: faults live there */
+  conn = self~connectionFor(ing["name"])
+  verdict = conn~traverse("in", src, dst, vlan, size, tick, bypass)
+  parse var verdict action rest
+  if action = "DROP" then return "DROP" rest
+  if action = "DELAY" then do
+    parse var rest ticks
+    delayed~append(.array~of(tick + ticks, -
+      src dst inName vlan proto srcIp dstIp dstPort size payload))
+    return "DELAYED" ing["name"] "latency" ticks "ticks"
+  end
+  if action = "RETAG" then parse var rest vlan
+  if action = "SPOOF" then parse var rest src
+  decision = self~injectFrameRaw(src,dst,inName,vlan,proto,srcIp,dstIp,dstPort,payload)
+  self~spanMirror(ing, decision, src, dst, vlan, proto, srcIp, dstIp, dstPort, size, payload)
+  /* egress through each egress NetworkConnection */
+  decision = self~egressFaults(decision, src, dst, vlan, size)
+  self~captureEgress(decision, src, dst, vlan, proto, srcIp, dstIp, -
+    dstPort, size, payload)
+  /* egress to segments/connectors, never back out the arriving port;
+     endpoint-originated frames must egress other connectors */
+  do portName over segments~allIndexes
+    if portName = ing["name"] then iterate
+    egressPart = decision
+    parse var egressPart egressPart " fault-dropped" .
+    parse var egressPart egressPart " stp-blocked" .
+    parse var egressPart egressPart " via-" .
+    if decision~word(1) = "FORWARD" | decision~word(1) = "FLOOD", -
+       self~decisionEgresses(decision, portName) then do
+      seg = segments[portName]
+      delivering = .true
+      peer = seg~deliver(self, portName, src, dst, vlan, proto, srcIp, dstIp, dstPort)
+      delivering = .false
+      decision = decision "via-vnet:"seg~name "->" peer
+    end
+  end
+  do portName over connectors~allIndexes
+    if portName = ing["name"] then iterate
+    egressPart = decision
+    parse var egressPart egressPart " fault-dropped" .
+    parse var egressPart egressPart " stp-blocked" .
+    parse var egressPart egressPart " via-" .
+    if decision~word(1) = "FORWARD" | decision~word(1) = "FLOOD", -
+       self~decisionEgresses(decision, portName) then do
+      conn = connectors[portName]
+      egressVlan = vlan
+      egIface = self~ifaceByName(portName)
+      if egIface \= .nil, self~effectiveMode(egIface) = "trunk", -
+         egIface["nativeVlan"] = vlan then egressVlan = 0
+      peer = conn~deliver(self, portName, src, dst, egressVlan, proto, srcIp, dstIp, dstPort, size, payload)
+      decision = decision "via-connector:"conn~name"("conn~medium") ->" peer
+    end
+  end
+  return decision
+::method egressFaults
+  expose tick
+  use arg decision, src, dst, vlan, size
+  parse var decision verb rest
+  if verb = "FORWARD" then do
+    egName = rest~word(1)
+    names = .array~of(egName)
+    if rest~word(2) = "member" then names~append(rest~word(3))
+    do nm over names
+      c = self~connectionFor(nm)
+      if c \= .nil then do
+        verdict = c~traverse("out", src, dst, vlan, size, tick)
+        parse var verdict action r
+        if action = "DROP" then return "DROP" r
+        if action = "DELAY" then return decision "egress-latency" r
+      end
+    end
+    return decision
+  end
+  if verb = "FLOOD" then do
+    out = ""; dropped = ""
+    do w over rest~makeArray(" ")
+      if w = "vlan" then leave
+      port = w; parse var port port "(" .
+      names = .array~of(port)
+      if port~left(12) = "Port-channel" then do
+        parse var port logicalName "/" memberName
+        names = .array~of(logicalName, memberName)
+      end
+      dropReason = ""
+      do nm over names
+        c = self~connectionFor(nm)
+        if c \= .nil then do
+          verdict = c~traverse("out", src, dst, vlan, size, tick)
+          parse var verdict action r
+          if action = "DROP" then dropReason = r
+        end
+      end
+      if dropReason \= "" then dropped = dropped port":"dropReason
+      else out = out w
+    end
+    tail = rest~substr(rest~pos(" vlan "))
+    if out~strip = "" then return "DROP flood-all-egress-faulted" dropped~strip
+    d = "FLOOD" out~strip tail
+    if dropped \= "" then d = d "fault-dropped" dropped~strip
+    return d
+  end
+  return decision
+::method setDelivering; expose delivering; use arg delivering
+::method joinSegment
+  expose segments; use arg seg, portName
+  f = self~ifaceByName(portName)
+  segments[f["name"]] = seg
+  seg~join(self, f["name"])
+  return "joined" seg~name "on" f["name"]
+::method freeze
+  expose macs acls framesIn journal connections tick delayed connectors
+  o = .array~of("CISCO-SWITCH-STATE 2", self~runningConfig, "MACS")
+  do m over macs~allIndexes~sort
+    o~append(m macs[m]["port"] macs[m]["vlan"] macs[m]["static"])
+  end
+  o~append("COUNTERS" framesIn)
+  do name over acls~allIndexes~sort
+    acl = acls[name]; hits = ""
+    do r over acl["rules"]; hits = hits r["hits"]; end
+    o~append("ACLHITS" name acl["implicit"] hits~strip)
+  end
+  o~append("CONNECTIONS")
+  do name over connections~allIndexes~sort
+    o~append(connections[name]~serialise)
+  end
+  o~append("CONNECTORS")
+  do pname over connectors~allIndexes~sort
+    o~append(connectors[pname]~freezeLine(self, pname))
+  end
+  do line over self~controlSerialise(.true); o~append(line); end
+  o~append("TICKSTATE" tick delayed~items)
+  do item over delayed; o~append("DELAYED" item[1] item[2]); end
+  o~append("JOURNAL")
+  do e over journal; o~append(e); end
+  o~append("END-STATE")
+  if self~startupConfigText~left(1) \= "%" then -
+    o~append("STARTUPHEX" self~hexOf(self~startupConfigText))
+  if self~logBuffer~items > 0 then -
+    o~append("LOGHEX" self~hexOf(self~logBuffer~makeString("L")))
+  if self~vlanDat~items > 0 then do
+    datLines = .array~new
+    do v over self~vlanDat~allIndexes~sort
+      only = 0; if self~vlanDatOnly~hasIndex(v) then only = 1
+      datLines~append(v self~vlanDat[v] only)
+    end
+    o~append("VLANDATHEX" self~hexOf(datLines~makeString("L")))
+  end
+  if self~debugAll then o~append("DEBUGALL 1")
+  if self~macFormat \= "dot" then o~append("MACFORMAT" self~macFormat)
+  if self~clockBase \= "" then -
+    o~append("CLOCKHEX" self~hexOf(self~clockBase))
+  if self~configRegister \= "0x2102" then -
+    o~append("CONFIGREG" self~configRegister)
+  return o~makeString("L")
+::method thaw class
+  use arg text
+  sw = .CiscoSwitch~new
+  lines = text~makeArray("0a"x)
+  /* config between line2 and MACS */
+  cfg = ""; i = 2
+  do while lines[i] \= "MACS"; cfg = cfg || lines[i] || "0a"x; i = i + 1; end
+  tmp = "/tmp/cisco-thaw.cfg"
+  st = .stream~new(tmp); st~open("write replace"); st~lineout(cfg); st~close
+  sw~recording = .false; sw~reload(tmp); sw~recording = .true
+  i = i + 1
+  do while lines[i]~left(8) \= "COUNTERS"
+    ln = lines[i]; parse var ln m port vlan static
+    sw~macs[m] = sw~dirOf("port",port,"vlan",vlan,"static",static)
+    i = i + 1
+  end
+  ln = lines[i]; parse var ln . frames
+  sw~setFramesIn(frames); i = i + 1
+  do while lines[i] \= "JOURNAL", lines[i] \= "CONNECTIONS"
+    ln = lines[i]; parse var ln . name implicit hits
+    if sw~acls~hasIndex(name) then do
+      sw~acls[name]["implicit"] = implicit
+      do r over sw~acls[name]["rules"]
+        parse var hits h hits; r["hits"] = h
+      end
+    end
+    i = i + 1
+  end
+  if lines[i] = "CONNECTIONS" then do
+    i = i + 1
+    do while lines[i]~left(9) \= "TICKSTATE", lines[i] \= "CONNECTORS"
+      sw~restoreConnection(lines[i]); i = i + 1
+    end
+    if lines[i] = "CONNECTORS" then do
+      i = i + 1
+      do while lines[i]~left(9) \= "TICKSTATE", lines[i] \= "CONTROL 1"
+        sw~restoreConnector(lines[i]); i = i + 1
+      end
+    end
+    if lines[i] = "CONTROL 1" then do
+      controlLines = .array~new
+      do while lines[i] \= "END-CONTROL"
+        controlLines~append(lines[i]); i = i + 1
+      end
+      controlLines~append(lines[i]); i = i + 1
+      sw~restoreControl(controlLines)
+    end
+    ln = lines[i]; parse var ln . t n; sw~setTick(t); i = i + 1
+    do k = 1 to n
+      ln = lines[i]; parse var ln . when frame
+      sw~addDelayed(when, frame); i = i + 1
+    end
+  end
+  i = i + 1
+  do while lines[i] \= "END-STATE"
+    sw~journal~append(lines[i]); i = i + 1
+  end
+  sawStartup = .false; sawLog = .false
+  do j = i + 1 to lines~items
+    extraLine = lines[j]
+    parse var extraLine key hex
+    if key = "STARTUPHEX" then do
+      sawStartup = .true
+      sw~setStartupText(sw~unhexOf(hex~strip))
+    end
+    if key = "VLANDATHEX" then do
+      do e over sw~unhexOf(hex~strip)~makeArray("0a"x)
+        parse var e vid vname vonly
+        sw~vlanDat[vid] = vname
+        if vonly = 1 then sw~vlanDatOnly[vid] = 1
+        if \sw~vlans~hasIndex(vid) then sw~vlans[vid] = vname
+      end
+    end
+    if key = "DEBUGALL" then sw~setDebugAll(.true)
+    if key = "MACFORMAT" then sw~setMacFormat(hex~strip)
+    if key = "CLOCKHEX" then sw~setClock(sw~unhexOf(hex~strip))
+    if key = "CONFIGREG" then sw~setConfigRegister(hex~strip)
+    if key = "LOGHEX" then do
+      sawLog = .true
+      sw~clearLog
+      do e over sw~unhexOf(hex~strip)~makeArray("0a"x)
+        sw~logBuffer~append(e)
+      end
+    end
+  end
+  if \sawStartup then sw~setStartupText("")
+  if \sawLog then sw~clearLog
+  sw~setStartupFile("")
+  return sw
+::method setStartupText; expose startupText; use arg startupText
+::method setStartupFile; expose startupFile; use arg startupFile
+::method setFramesIn; expose framesIn; use arg framesIn
+::method framesIn; expose framesIn; return framesIn
+::method setTick; expose tick; use arg tick
+::method addDelayed
+  expose delayed; use arg when, frame
+  delayed~append(.array~of(when, frame))
+::method restoreConnection
+  expose connections; use arg line
+  parse var line . name rest
+  c = self~connectionFor(name)
+  if c = .nil then do
+    c = .NetworkConnection~new(name, "access"); connections[name] = c
+  end
+  c~restore(rest)
+::method restoreConnector
+  expose connectors; use arg line
+  parse var line . cname medium localPort peerHost peerPort rest
+  conn = .NetworkConnector~new
+  conn~restoreStub(cname, medium, self, localPort, peerHost, peerPort, rest)
+  connectors[localPort] = conn
+::method runningConfig
+  expose hostname secretHash vlans ifaces acls macs
+  o = .array~of("hostname" hostname, "!")
+  if self~servicePwEnc then o~append("service password-encryption")
+  if secretHash \= "" then do; o~append("enable secret 5" secretHash); o~append("!"); end
+  if self~enablePassword \= "" then do
+    if self~servicePwEnc then do
+      o~append("enable password 7" self~type7Encode(self~enablePassword))
+      o~append("! type 7 is reversible encoding, not a hash (weak)")
+    end
+    else o~append("enable password" self~enablePassword)
+    o~append("!")
+  end
+  if self~ipRouting then o~append("ip routing")
+  if self~stpMode \= "pvst" then o~append("spanning-tree mode" self~stpMode)
+  if self~timestampsVerbose then -
+    o~append("service timestamps log datetime msec")
+  if \self~cefEnabled then o~append("no ip cef")
+  if \self~domainLookup then o~append("no ip domain-lookup")
+  if self~rsaKeys then o~append("crypto key generate rsa")
+  if self~bannerMotd \= "" then do; o~append("banner motd" self~bannerMotd); o~append("!"); end
+  if self~bannerLogin \= "" then do; o~append("banner login" self~bannerLogin); o~append("!"); end
+  do uname over self~users~allIndexes~sort
+    u = self~users[uname]
+    o~append("username" u["name"] "privilege" u["priv"] "secret 5" u["hash"])
+  end
+  if self~users~items > 0 then o~append("!")
+  do v over vlans~allIndexes~sort
+    if v = 1 then iterate
+    if self~vlanDatOnly~hasIndex(v) then iterate
+    o~append("vlan" v); o~append(" name" vlans[v]); o~append("exit"); o~append("!")
+  end
+  do name over acls~allIndexes~sort
+    acl = acls[name]
+    o~append("ip access-list" acl["kind"] name)
+    do r over acl["rules"]; o~append(" "r["text"]); end
+    o~append("exit"); o~append("!")
+  end
+  if self~defaultGateway \= "" then -
+    o~append("ip default-gateway" self~defaultGateway)
+  if self~bridgePriority \= 32768 then -
+    o~append("spanning-tree priority" self~bridgePriority)
+  do v over self~sortedNums(self~stpVlanPriorities)
+    o~append("spanning-tree vlan" v "priority" self~stpVlanPriorities[v])
+  end
+  if self~bridgeMacExplicit \= "" then -
+    o~append("spanning-tree bridge-address" self~bridgeMacExplicit)
+  if self~vtpDomain \= "" then o~append("vtp domain" self~vtpDomain)
+  if self~vtpMode \= "server" then o~append("vtp mode" self~vtpMode)
+  if self~vtpVersion \= 2 then o~append("vtp version" self~vtpVersion)
+  if self~vtpPasswordHash \= "" then -
+    o~append("vtp password 5" self~vtpPasswordHash)
+  if self~vtpRevision \= 0 then o~append("vtp revision" self~vtpRevision)
+  if self~loadBalanceMode \= "src-dst-mac" then -
+    o~append("port-channel load-balance" self~loadBalanceMode)
+  if self~errRecoveryInterval > 0 then -
+    o~append("errdisable recovery cause psecure-violation interval" -
+      self~errRecoveryInterval)
+  if self~bridgePriority \= 32768 | self~vtpDomain \= "" then o~append("!")
+  do f over ifaces
+    o~append("interface" f["name"])
+    if f["desc"] \= "" then o~append(" description" f["desc"])
+    if f["mode"] = "svi" | f["mode"] = "routed" then do
+      if f["mode"] = "routed" then o~append(" no switchport")
+      if f["ip"] \= "" then o~append(" ip address" f["ip"] f["mask"])
+    end
+    else do
+      if f["mode"] = "dynamic-auto" then -
+        o~append(" switchport mode dynamic auto")
+      else if f["mode"] = "dynamic-desirable" then -
+        o~append(" switchport mode dynamic desirable")
+      else o~append(" switchport mode" f["mode"])
+      if f["mode"] = "access" | f["mode"]~left(7) = "dynamic" then -
+        o~append(" switchport access vlan" f["vlan"])
+      if (f["mode"] = "trunk" | f["mode"]~left(7) = "dynamic"), -
+         f["trunk"] \= "all" then -
+        o~append(" switchport trunk allowed vlan" f["trunk"])
+      if f["nativeVlan"] \= 1 then -
+        o~append(" switchport trunk native vlan" f["nativeVlan"])
+      if f["duplex"] \= "auto" then o~append(" duplex" f["duplex"])
+      if f["speed"] \= "auto" then o~append(" speed" f["speed"])
+      if f["poeWatts"] > 0 then -
+        o~append(" power inline consumption" f["poeWatts"])
+      if f["poeMode"] = "never" then o~append(" power inline never")
+      if f["mtu"] \= 1500 then o~append(" mtu" f["mtu"])
+      if f["dhcpTrust"] then o~append(" ip dhcp snooping trust")
+      if f["daiTrust"] then o~append(" ip arp inspection trust")
+      if f["hsrpGroup"] > 0 then do
+        o~append(" standby" f["hsrpGroup"] "ip" f["hsrpVip"])
+        o~append(" standby" f["hsrpGroup"] "priority" f["hsrpPriority"])
+        if f["hsrpPreempt"] then -
+          o~append(" standby" f["hsrpGroup"] "preempt")
+      end
+      if f["dtpNonegotiate"] then o~append(" switchport nonegotiate")
+      if f["portfast"] then o~append(" spanning-tree portfast")
+      if f["stpPortPriority"] \= 128 then -
+        o~append(" spanning-tree port-priority" f["stpPortPriority"])
+      if f["stpCost"] > 0 then o~append(" spanning-tree cost" f["stpCost"])
+      if f["bpduGuard"] then o~append(" spanning-tree bpduguard enable")
+      if f["rootGuard"] then o~append(" spanning-tree guard root")
+      if f["channelGroup"] > 0, \self~isLogical(f) then -
+        o~append(" channel-group" f["channelGroup"] "mode" f["channelMode"])
+      if f["psEnabled"] then do
+        o~append(" switchport port-security")
+        if f["psMax"] \= 1 then -
+          o~append(" switchport port-security maximum" f["psMax"])
+        if f["psViolation"] \= "shutdown" then -
+          o~append(" switchport port-security violation" f["psViolation"])
+        if f["psSticky"] then -
+          o~append(" switchport port-security mac-address sticky")
+        do mac over f["psMacs"]~allIndexes~sort
+          if f["psMacs"][mac] = "sticky" then -
+            o~append(" switchport port-security mac-address sticky" mac)
+          if f["psMacs"][mac] = "static" then -
+            o~append(" switchport port-security mac-address" mac)
+        end
+      end
+    end
+    if f["aclIn"] \= "" then o~append(" ip access-group" f["aclIn"] "in")
+    if f["aclOut"] \= "" then o~append(" ip access-group" f["aclOut"] "out")
+    if \f["up"] then o~append(" shutdown")
+    o~append("exit"); o~append("!")
+  end
+  do m over macs~allIndexes~sort
+    if macs[m]["static"] then -
+      o~append("mac address-table static" m "vlan" macs[m]["vlan"] "interface" macs[m]["port"])
+  end
+  if self~loginLocal | self~logSync then do
+    o~append("line console 0")
+    if self~loginLocal then o~append(" login local")
+    if self~logSync then o~append(" logging synchronous")
+    o~append("exit"); o~append("!")
+  end
+  if self~vtyAccessClass \= "" | self~vtyTransport \= "all" then do
+    o~append("line vty 0 4")
+    if self~vtyAccessClass \= "" then -
+      o~append(" access-class" self~vtyAccessClass "in")
+    if self~vtyTransport \= "all" then -
+      o~append(" transport input" self~vtyTransport)
+    o~append("exit"); o~append("!")
+  end
+  o~append("end")
+  return o~makeString("L")
+::method digest
+  return self~hash(self~runningConfig)
+::method stateDigest
+  expose macs connections tick connectors
+  s = self~runningConfig "tick" tick
+  do name over connections~allIndexes~sort
+    s = s connections[name]~serialise
+  end
+  do m over macs~allIndexes~sort
+    s = s m macs[m]["port"] macs[m]["vlan"] macs[m]["static"]
+  end
+  do pname over connectors~allIndexes~sort
+    s = s connectors[pname]~freezeLine(self, pname)
+  end
+  s = s self~controlSerialise(.false)~makeString("L")
+  s = s "startup" self~startupConfigText
+  do v over self~vlanDat~allIndexes~sort
+    s = s "vlandat" v self~vlanDat[v] self~vlanDatOnly~hasIndex(v)
+  end
+  s = s "debug" self~debugAll "macfmt" self~macFormat
+  return self~hash(s)
+::method writeMemory
+  expose startupFile startupText; use arg file
+  if file \= "" then startupFile = file
+  startupText = self~runningConfig
+  if startupFile \= "" then do
+    st = .stream~new(startupFile); st~open("write replace")
+    st~lineout(startupText); st~close
+  end
+  self~logMsg("%SYS-5-CONFIG_I: Configured from console (write memory)")
+  return "Building configuration... [OK]"
+::method eraseStartup
+  expose startupFile startupText; use arg file
+  if file \= "" then startupFile = file
+  startupText = ""
+  if startupFile \= "" then call SysFileDelete startupFile
+  return "Erasing the nvram filesystem will remove all configuration files! [OK]"
+::method resetConfig
+  /* factory defaults; connectors/segments/journal/tick/startup kept */
+  expose hostname secretHash vlans ifaces macs acls framesIn delayed -
+    users bannerMotd bannerLogin loginLocal bridgePriority -
+    bridgeMacExplicit stpVlanPriority stpState stpSignature stpTcCount -
+    bpduJournal bpduCount vtpDomain vtpMode vtpVersion vtpPasswordHash -
+    vtpRevision vtpEvents vtpCounters vtpConflictSig vtpPasswordSig -
+    vtpSyncSig loadBalance errRecoveryInterval connections -
+    defaultGateway captureSink debugAll reloadAtTick domainLookup -
+    logSync ipRouting vtyAccessClass vtyTransport rsaKeys -
+    servicePwEnc enablePassword vlanDat vlanDatOnly clockBase clockSetAtTick
+  hostname = "Switch"; secretHash = ""; framesIn = 0
+  users = .directory~new; bannerMotd = ""; bannerLogin = ""
+  loginLocal = .false; delayed = .array~new
+  vlans = .directory~new; vlans[1] = "default"
+  macs = .directory~new; acls = .directory~new
+  bridgePriority = 32768; bridgeMacExplicit = ""
+  stpVlanPriority = .directory~new; stpState = .directory~new
+  stpSignature = ""; stpTcCount = 0; bpduJournal = .array~new; bpduCount = 0
+  vtpDomain = ""; vtpMode = "server"; vtpVersion = 2; vtpPasswordHash = ""
+  vtpRevision = 0; vtpEvents = .array~new
+  vtpConflictSig = ""; vtpPasswordSig = ""; vtpSyncSig = ""
+  vtpCounters = self~dirOf("sent",0,"received",0,"applied",0,"conflicts",0,"passwordMismatch",0)
+  loadBalance = "src-dst-mac"; errRecoveryInterval = 0
+  defaultGateway = ""; captureSink = .nil
+  debugAll = .false; reloadAtTick = -1; domainLookup = .true
+  logSync = .false; ipRouting = .false
+  vtyAccessClass = ""; vtyTransport = "all"; rsaKeys = .false
+  servicePwEnc = .false; enablePassword = ""
+  clockBase = ""; clockSetAtTick = -1
+  do v over vlanDat~allIndexes
+    vlans[v] = vlanDat[v]
+  end
+  ifaces = .array~new; connections = .directory~new
+  do i = 1 to 24
+    ifaces[i] = self~newIface("GigabitEthernet0/"i, "Gi0/"i, "access", 1)
+  end
+  ifaces[25] = self~newIface("Vlan1", "Vl1", "svi", 1)
+  do f over ifaces
+    connections[f["name"]] = .NetworkConnection~new(f["name"], f["mode"])
+  end
+  return "factory defaults"
+::method applyConfigText
+  expose recording; use arg text, merge
+  wasRec = recording; recording = .false
+  sess = .CiscoSession~new(self); sess~mode = "enable"; sess~setPrivilege(15)
+  sess~exec("configure terminal")
+  do line over text~makeArray("0a"x)
+    line = line~strip
+    if line = "" | line = "!" | line = "end" then iterate
+    if line~left(16) = "enable secret 5 " then do
+      self~setSecretHash(line~word(4)); iterate
+    end
+    sess~exec(line)
+  end
+  recording = wasRec
+  self~controlSync("apply config")
+  if merge then return "Copy startup-config running-config: merged (existing config not in startup retained)"
+  return "Configure replace: running-config replaced by startup-config"
+::method reload
+  expose startupFile startupText recording logBuffer configRegister; use arg file
+  if file \= "" then do
+    startupFile = file
+    if stream(startupFile,"c","query exists") = "" then -
+      return "% No startup-config"
+    st = .stream~new(startupFile)
+    startupText = st~charin(, st~chars)~strip("T","0a"x); st~close
+  end
+  wasRec = recording; recording = .false
+  savedRegister = configRegister
+  self~resetConfig
+  configRegister = savedRegister
+  logBuffer = .array~new
+  if configRegister = "0x2142" then do
+    recording = wasRec
+    self~logMsg("%SYS-5-RELOAD: config-register 0x2142 skip startup-config; blank boot")
+    self~controlSync("reload 2142")
+    return "Reload complete (config-register 0x2142: startup-config skipped, blank boot)"
+  end
+  if startupText = "" then do
+    recording = wasRec
+    self~logMsg("%SYS-5-RELOAD: Reload requested (no startup-config; factory defaults)")
+    self~controlSync("reload factory")
+    return "Reload complete (no startup-config; factory defaults)"
+  end
+  sess = .CiscoSession~new(self); sess~mode = "enable"; sess~setPrivilege(15)
+  sess~exec("configure terminal")
+  do line over startupText~makeArray("0a"x)
+    line = line~strip
+    if line = "" | line = "!" | line = "end" then iterate
+    if line~left(16) = "enable secret 5 " then do
+      self~setSecretHash(line~word(4)); iterate
+    end
+    sess~exec(line)
+  end
+  recording = wasRec
+  self~logMsg("%SYS-5-RELOAD: Reload requested")
+  self~controlSync("reload")
+  return "Reload complete"
+
+/* CiscoSession.cls - IOS-style CLI session over CiscoSwitch.
+   Architecture: Tom Dyer. Code: Muse, 28 Dec 2026. */
+::class CiscoSession public
+::method init
+  expose sw mode curIf curIfs curVlan curAcl curLine pendingVlanDb termMonitor logCursor termLength loggedIn username privilege loginStage pendingUser attempts disconnected justLoggedOut noRecord sessionId lineName suspended lastTick
+  use arg sw; mode = "user"; curIf = .nil; curIfs = .array~new
+  curVlan = ""; curAcl = ""; curLine = "console"; pendingVlanDb = .directory~new
+  termMonitor = .false; logCursor = -1; termLength = 0
+  noRecord = .false
+  loggedIn = .false; username = ""; privilege = 1
+  loginStage = ""; pendingUser = ""; attempts = 0
+  disconnected = .false; justLoggedOut = .false
+  sessionId = 0; lineName = "console"; suspended = .false; lastTick = 0
+  sw~registerSession(self)
+::method loggedIn; expose loggedIn; return loggedIn
+::method sessionId; expose sessionId; return sessionId
+::method setSessionId; expose sessionId; use arg sessionId
+::method lineName; expose lineName; return lineName
+::method setLineName; expose lineName; use arg lineName
+::method suspended; expose suspended; return suspended
+::method suspendSession
+  expose suspended; suspended = .true
+  return "Session suspended (resume with resume)"
+::method resumeSession
+  expose suspended disconnected
+  if disconnected then return "% Session disconnected; cannot resume"
+  suspended = .false; return "Session resumed"
+::method disconnectSession
+  expose disconnected suspended
+  disconnected = .true; suspended = .false
+  return "Session disconnected"
+::method setLastTick; expose lastTick; use arg lastTick
+::method lastTick; expose lastTick; return lastTick
+::method username; expose username; return username
+::method setUsername; expose username; use arg username
+::method privilege; expose privilege; return privilege
+::method setPrivilege; expose privilege; use arg privilege
+::method loginStage; expose loginStage; return loginStage
+::method disconnected; expose disconnected; return disconnected
+::method justLoggedOut; expose justLoggedOut; return justLoggedOut
+::method clearJustLoggedOut; expose justLoggedOut; justLoggedOut = .false
+::method beginCli
+  /* returns banner to display, or bypass notice, or "" */
+  expose sw loggedIn privilege loginStage attempts disconnected mode username justLoggedOut
+  use arg bypass
+  justLoggedOut = .false; disconnected = .false
+  if bypass then do
+    loggedIn = .true; privilege = 15; loginStage = ""; disconnected = .false
+    return "% Login bypassed for scripted session (bypass-login)"
+  end
+  if sw~vtyTransport = "ssh", \sw~rsaKeys then do
+    disconnected = .true
+    return "% Connection refused: transport input ssh but RSA keys not generated (crypto key generate rsa required); VTY lockout"
+  end
+  if sw~vtyAccessClass \= "" then do
+    if \sw~aclCheck(sw~vtyAccessClass, "tcp", "0.0.0.0", "0.0.0.0", 23) then do
+      disconnected = .true
+      return "% Connection refused by access-class" sw~vtyAccessClass "in (implicit deny); VTY lockout"
+    end
+  end
+  if sw~loginLocal, \loggedIn then do
+    disconnected = .false; attempts = 0; loginStage = "username"
+    privilege = 1; mode = "user"; username = ""
+    return sw~effectiveBanner
+  end
+  return ""
+::method doLogout
+  expose sw loggedIn username privilege loginStage mode justLoggedOut attempts
+  loggedIn = .false; username = ""; privilege = 1; mode = "user"
+  attempts = 0; justLoggedOut = .true
+  if sw~loginLocal then loginStage = "username"
+  return "Logging out..."
+::method mode; expose mode; return mode
+::method "mode="; expose mode; use arg mode
+::method switch; expose sw; return sw
+::method curIfCount; expose curIfs; return curIfs~items
+::method setCurIf; expose curIf; use arg curIf
+::method prompt
+  expose sw mode loginStage
+  if loginStage = "username" then return "Username:"
+  if loginStage = "password" then return "Password:"
+  h = sw~hostname
+  select
+    when mode = "user" then return h">"
+    when mode = "enable" then return h"#"
+    when mode = "config" then return h"(config)#"
+    when mode = "config-if" then do
+      if self~curIfCount > 1 then return h"(config-if-range)#"
+      return h"(config-if)#"
+    end
+    when mode = "config-vlan" then return h"(config-vlan)#"
+    when mode = "config-line" then return h"(config-line)#"
+    when mode = "config-acl" then return h"(config-std-nacl)#"
+    when mode = "config-vlandb" then return h"(vlan)#"
+    otherwise return h"#"
+  end
+::method commands
+  expose mode
+  show = .array~of("show running-config","show startup-config", -
+    "show vlan brief","show interfaces status","show interfaces * detail", -
+    "show interfaces *","show mac address-table", -
+    "show spanning-tree","show spanning-tree summary", -
+    "show spanning-tree detail","show spanning-tree vlan *", -
+    "show spanning-tree interface *","show etherchannel", -
+    "show etherchannel summary","show etherchannel detail", -
+    "show lacp neighbor","show port-security", -
+    "show port-security interface *","show vtp","show vtp status", -
+    "show vtp counters","show dtp","show dtp interface *", -
+    "show version","show access-lists", -
+    "show faults","show connections","show link","show link *", -
+    "show connector","show connector *", -
+    "show cdp neighbors","show cdp neighbors detail", -
+    "show internal","show internal json","show tech-support", -
+    "show users","show privilege","show pcap *","show logging", -
+    "show logging buffered","show ip route","show ip interface brief", -
+    "show debugging","show vlan database","show clock", -
+    "show power inline","show env all","show processes cpu", -
+    "show processes cpu sorted","dir flash:","show boot", -
+    "show archive config differences", -
+    "show cable-diagnostics tdr interface *","show arp","show ip arp", -
+    "show spanning-tree blockedports","show ip dhcp snooping", -
+    "show ip arp inspection","show monitor","show ip cef", -
+    "show standby brief","show standby","show ip route vrf *", -
+    "show ip igmp snooping groups","show ip mroute", -
+    "show policy-map interface *","show mls qos", -
+    "show inventory","show sessions","show line","who", -
+    "show reload","show telephony-service","show ephone", -
+    "show aaa servers","show dot1x sessions")
+  select
+    when mode = "user" then return show~union(.array~of("enable","enable *", -
+      "configure terminal","ping *","traceroute *","test link","test link *", -
+      "logout","suspend","resume","exit","?"))
+    when mode = "enable" then return show~union(.array~of("disable", -
+      "fault inject * *","fault clear *","fault clear * *", -
+      "configure terminal","write","write memory","copy running-config startup-config", -
+      "erase startup-config","write erase","reload","reload in *", -
+      "reload cancel","debug all","undebug all","clock set *", -
+      "terminal monitor","no terminal monitor", -
+      "copy startup-config running-config","configure replace *", -
+      "delete flash:vlan.dat","terminal length *", -
+      "test cable-diagnostics tdr interface *","clear arp-cache", -
+      "clear ip cef","ping vrf * *","suspend","resume", -
+      "disconnect *","clear line vty *","clear line *", -
+      "ping *","traceroute *", -
+      "test link","test link *","clear errdisable interface *", -
+      "clear port-security sticky interface *", -
+      "clear port-security dynamic interface *", -
+      "clear spanning-tree topology-change", -
+      "replay pcap * interface *","replay pcap * interface * *", -
+      "show pcap *","capture start *","capture stop","logout","exit","?"))
+    when mode = "config" then return show~union(.array~of("hostname *", -
+      "no hostname","no enable secret","ip default-gateway *", -
+      "no ip default-gateway","no banner motd","no banner login", -
+      "interface range *","logging buffered *","no logging buffered", -
+      "vlan database","enable password *","enable password 7 *", -
+      "enable secret 5 *","no enable password", -
+      "service password-encryption","no service password-encryption", -
+      "ip routing","no ip routing","ip domain-lookup","no ip domain-lookup", -
+      "crypto key generate rsa","line vty 0 4","line vty * *", -
+      "train mac-format *","access-list * *","no access-list *", -
+      "config-register *","spanning-tree vlan * root primary", -
+      "spanning-tree vlan * root secondary", -
+      "ip dhcp snooping","no ip dhcp snooping", -
+      "ip dhcp snooping vlan *","ip arp inspection vlan *", -
+      "no ip arp inspection vlan *", -
+      "ip arp inspection binding * vlan * * interface *", -
+      "arp * * arpa","monitor session 1 source interface *", -
+      "monitor session 1 destination interface *", -
+      "monitor session 1 destination file *", -
+      "no monitor session 1","default interface *", -
+      "service timestamps log datetime msec", -
+      "no service timestamps log","ip cef","no ip cef","ip vrf *","mls qos","no mls qos","policy-map *","ip mroute * * *","ip igmp snooping","configuration mode exclusive","no configuration mode exclusive","telephony-service","ephone *","ephone-dn *","create cnf-files","tftp-server *","aaa new-model","no aaa new-model","radius-server host *","test aaa * * *","ip http server","no ip http server","ip http secure-server","ip http authentication *", -
+      "enable secret *","username * privilege * secret *", -
+      "username * privilege * secret 5 *","username * secret *", -
+      "username * secret 5 *","no username *", -
+      "banner motd *","banner login *","interface *","vlan *","no vlan *", -
+      "line console 0","ip access-list standard *", -
+      "ip access-list extended *","mac address-table static * vlan * interface *", -
+      "spanning-tree mode *","spanning-tree priority *", -
+      "spanning-tree vlan * priority *","spanning-tree bridge-address *", -
+      "vtp domain *","vtp mode *","vtp version *","vtp password *", -
+      "vtp password 5 *","vtp revision *", -
+      "port-channel load-balance *", -
+      "errdisable recovery cause psecure-violation interval *", -
+      "no errdisable recovery cause psecure-violation", -
+      "end","exit","?"))
+    when mode = "config-if" then return show~union(.array~of( -
+      "description *","no description","switchport mode access","switchport mode trunk", -
+      "no switchport mode","switchport access vlan *", -
+      "no switchport access vlan", -
+      "switchport trunk allowed vlan add *", -
+      "switchport trunk allowed vlan remove *", -
+      "switchport trunk allowed vlan except *", -
+      "switchport trunk allowed vlan none", -
+      "switchport trunk allowed vlan all", -
+      "switchport trunk allowed vlan *", -
+      "no switchport trunk allowed vlan","no ip address", -
+      "no ip access-group in","no ip access-group out", -
+      "no spanning-tree cost","no spanning-tree port-priority", -
+      "no switchport","switchport","switchport trunk native vlan *", -
+      "no switchport trunk native vlan","duplex *","speed *", -
+      "power inline auto","power inline never", -
+      "power inline consumption *","mtu *", -
+      "ip dhcp snooping trust","no ip dhcp snooping trust", -
+      "ip arp inspection trust","standby * ip *", -
+      "standby * priority *","standby * preempt", -
+      "vrrp * ip *","vrrp * priority *","ip vrf forwarding *", -
+      "no ip vrf forwarding","storm-control broadcast level * action shutdown", -
+      "service-policy input *","mls qos trust *","sfp media *", -
+      "switchport voice vlan *","no cdp enable","cdp enable", -
+      "shutdown","no shutdown","ip address * *","spanning-tree portfast", -
+      "no spanning-tree portfast","spanning-tree port-priority *", -
+      "spanning-tree cost *","spanning-tree bpduguard enable", -
+      "no spanning-tree bpduguard","spanning-tree guard root", -
+      "no spanning-tree guard","channel-group * mode *","no channel-group", -
+      "switchport mode dynamic auto","switchport mode dynamic desirable", -
+      "switchport nonegotiate","no switchport nonegotiate", -
+      "switchport port-security","no switchport port-security", -
+      "switchport port-security maximum *", -
+      "switchport port-security mac-address sticky", -
+      "switchport port-security mac-address sticky *", -
+      "switchport port-security mac-address *", -
+      "switchport port-security violation *", -
+      "ip access-group * in","ip access-group * out","end","exit","?"))
+    when mode = "config-vlan" then return show~union(.array~of("name *","no name","end","exit","?"))
+    when mode = "config-line" then return show~union(.array~of("logging synchronous", -
+      "no logging synchronous","exec-timeout * *","exec-timeout *","password *","login local","no login", -
+      "access-class * in","no access-class in","transport input *", -
+      "end","exit","?"))
+    when mode = "config-vlandb" then return show~union(.array~of( -
+      "vlan *","vlan * name *","no vlan *","exit","abort","apply","?"))
+    when mode = "config-acl" then return show~union(.array~of("permit *","deny *", -
+      "* permit *","* deny *","no *","end","exit","?"))
+    otherwise return .array~new
+  end
+::method match
+  /* returns matched pattern or "" ; sets ambiguous via return "AMBIG" */
+  use arg line
+  toks = line~makeArray(" ")~section(1) /* placeholder replaced below */
+  return ""
+::method exec
+  expose sw mode termMonitor logCursor termLength lastTick suspended disconnected lineName
+  use arg line
+  if suspended, line~strip~lower \= "resume" then -
+    return "% Session suspended (type resume)"
+  if line~strip~lower = "resume" then return self~resumeSession
+  timeout = 0
+  if sw~vtyRanges~hasIndex(lineName) then -
+    timeout = sw~vtyRanges[lineName]["execTimeout"]
+  if timeout > 0, sw~tickNow - lastTick > timeout, lastTick > 0 then do
+    disconnected = .true
+    return "% Exec-timeout" timeout "ticks idle; session disconnected"
+  end
+  lastTick = sw~tickNow
+  logBefore = sw~logBuffer~items
+  if logCursor < 0 then logCursor = logBefore
+  out = self~execCore(line)
+  if sw~debugAll, line~strip~lower \= "undebug all", -
+     line~strip~lower \= "debug all" then do
+    do i = 1 to 5; sw~advanceTick; end
+    out = out || "0a"x || "%DEBUG: debug all CPU pegged; CLI lag 5 ticks (tick" sw~tickNow")"
+    out = out~strip("L","0a"x)
+  end
+  if (sw~logSync | termMonitor), sw~logBuffer~items > logCursor then do
+    do i = logCursor + 1 to sw~logBuffer~items
+      out = out || "0a"x || sw~logBuffer[i]
+    end
+    out = out~strip("L","0a"x) || "0a"x || self~prompt
+  end
+  logCursor = sw~logBuffer~items
+  if termLength > 0 then do
+    lines = out~makeArray("0a"x)
+    if lines~items > termLength then do
+      paged = .array~new
+      do i = 1 to lines~items
+        paged~append(lines[i])
+        if i // termLength = 0, i < lines~items then -
+          paged~append("--More--")
+      end
+      out = paged~makeString("L")
+    end
+  end
+  return out
+::method execCore
+  expose sw mode curIf curIfs curVlan curAcl curLine pendingVlanDb loginStage pendingUser attempts loggedIn username privilege disconnected noRecord
+  use arg line
+  if disconnected then -
+    return "% Session disconnected (login failed); start a new cli"
+  if loginStage = "username" then do
+    pendingUser = line~strip
+    sw~record("LOGIN" pendingUser)
+    loginStage = "password"
+    return ""
+  end
+  if loginStage = "password" then do
+    sw~record("LOGIN-PASSWORD ********")
+    priv = sw~checkUser(pendingUser, line~strip)
+    if priv >= 0 then do
+      loggedIn = .true; username = pendingUser; privilege = priv
+      loginStage = ""; attempts = 0; mode = "user"
+      return "Welcome," username "(privilege" privilege")"
+    end
+    attempts = attempts + 1
+    if attempts >= 3 then do
+      loginStage = ""; disconnected = .true
+      return "% Login failed: 3 attempts, disconnecting"
+    end
+    loginStage = "username"
+    return "% Login failed, try again ("attempts" of 3)"
+  end
+  tabPos = line~pos("09"x)
+  if tabPos > 0 then do
+    if \noRecord then sw~record("CLI" line~left(tabPos - 1)"<TAB>")
+    return self~completeLine(line~left(tabPos - 1))
+  end
+  line = line~strip
+  if line = "" then return ""
+  if \noRecord then sw~record("CLI ["self~lineName":"self~username"]" line)
+  if line = "?" then return self~help
+  /* Ctrl-Z token: end from any config mode */
+  if line = "^Z" | line~lower = "ctrl-z" | line = "1a"x then do
+    if mode~left(6) = "config" then do
+      mode = "enable"; curIfs = .array~new; return ""
+    end
+    return "% Ctrl-Z only ends configuration mode (current" mode")"
+  end
+  /* ? at argument position */
+  if line~right(1) = "?" then return self~helpAt(line~left(line~length - 1)~strip)
+  /* output pipes on show/do */
+  pipePos = line~pos(" | ")
+  if pipePos > 0 then do
+    leftPart = line~left(pipePos - 1)~strip
+    rightPart = line~substr(pipePos + 3)~strip
+    if leftPart~word(1)~lower = "show" | leftPart~word(1)~lower = "do" | -
+       "show"~left(leftPart~word(1)~length) = leftPart~word(1)~lower then do
+      saveNoRecord = noRecord; noRecord = .true
+      out = self~execCore(leftPart)
+      noRecord = saveNoRecord
+      return self~applyPipe(out, rightPart)
+    end
+  end
+  /* do prefix in config modes: exec command, stay in config */
+  if line~word(1)~lower = "do" then do
+    if mode~left(6) \= "config" then -
+      return "% do is only valid in configuration mode (current" mode")"
+    rest = line~substr(3)~strip
+    if rest = "" then return "% Incomplete command: do <exec-command>"
+    saveMode = mode; saveIf = curIf; saveIfs = curIfs
+    saveVlan = curVlan; saveAcl = curAcl
+    mode = "enable"; noRecord = .true
+    out = self~execCore(rest)
+    noRecord = .false
+    mode = saveMode; curIf = saveIf; curIfs = saveIfs
+    curVlan = saveVlan; curAcl = saveAcl
+    return out
+  end
+  toks = .array~new
+  rest = line
+  do while rest \= ""
+    parse var rest w rest; toks~append(w); rest = rest~strip
+  end
+  /* find pattern matches: pattern words prefix-matched, * eats rest/one */
+  if toks~items = 1 then do
+    firsts = .set~new
+    do pat over self~commands
+      w = pat~word(1)
+      if w~left(toks[1]~length) = toks[1]~lower, w \= toks[1]~lower then firsts~put(w)
+    end
+    if firsts~items > 1 then return "% Ambiguous command:" line
+  end
+  hits = .array~new
+  do pat over self~commands
+    if self~patMatch(pat, toks) then hits~append(pat)
+  end
+  if hits~items = 0 then do
+    knownHeads = .array~of("show","interface","switchport","hostname", -
+      "vlan","ip","no","enable","configure","copy","reload","ping", -
+      "access-list","banner","line","spanning-tree","vtp","debug", -
+      "clock","terminal","transport","access-class","duplex","speed")
+    do h over knownHeads
+      if toks[1]~lower = h then -
+        return "% Invalid arguments for" h "command:" line "(wrong args; ? for syntax)"
+    end
+    if (mode = "enable" | mode = "user"), toks~items = 1, -
+       sw~domainLookup then do
+      do i = 1 to 30; sw~advanceTick; end
+      return "Translating" toks[1] "...domain server (255.255.255.255)" || -
+        "0a"x || "% Unknown command or computer name, or unable to find computer address" || -
+        "0a"x || "% ip domain-lookup freeze: 30 ticks (tick" sw~tickNow"); no ip domain-lookup to disable"
+    end
+    return "% Invalid input detected at '^' marker."
+  end
+  /* distinct command heads */
+  heads = .set~new
+  do p over hits; heads~put(p~word(1) p~word(2)); end
+  if hits~items > 1 then do
+    /* allow if one is exact full match */
+    exact = .array~new
+    do p over hits
+      if p~words = toks~items, p~pos("*") = 0 then exact~append(p)
+    end
+    if exact~items = 1 then hits = exact
+    else if self~uniqueBestPattern(hits) \= "" then -
+      hits = .array~of(self~uniqueBestPattern(hits))
+    else if heads~items > 1 then return "% Ambiguous command:" line
+    else do
+      /* same head, choose longest pattern */
+      best = hits[1]
+      do p over hits; if p~words > best~words then best = p; end
+      hits = .array~of(best)
+    end
+  end
+  pat = hits[1]
+  return self~dispatch(pat, toks, line)
+::method wordsOf
+  use arg line
+  toks = .array~new; rest = line~strip
+  do while rest \= ""
+    parse var rest w rest; toks~append(w); rest = rest~strip
+  end
+  return toks
+::method nextWords
+  /* candidate next words after prefixToks, filtered by partial */
+  expose mode
+  use arg prefixToks, partial
+  cands = .set~new
+  do pat over self~commands
+    pw = self~wordsOf(pat)
+    if pw~items <= prefixToks~items then iterate
+    ok = .true
+    do i = 1 to prefixToks~items
+      if pw[i] = "*" then iterate
+      if pw[i]~left(prefixToks[i]~length) \= prefixToks[i]~lower then ok = .false
+    end
+    if \ok then iterate
+    cand = pw[prefixToks~items + 1]
+    if cand = "*" then cand = "<argument>"
+    if cand~left(partial~length) = partial~lower then cands~put(cand)
+  end
+  return cands
+::method argHelp
+  use arg prefix
+  low = prefix~lower
+  select
+    when low = "interface" | low = "interface range" then -
+      return "GigabitEthernet0/1-24  Vlan<1-4094>  Port-channel<1-64>"
+    when low = "vlan" | low = "no vlan" then return "<1-4094>  VLAN id"
+    when low = "hostname" then return "WORD  This system's network name"
+    when low = "ip default-gateway" then return "A.B.C.D  IP address of default gateway"
+    when low = "switchport trunk allowed vlan" then -
+      return "add  remove  except  none  all  <vlan-list> (plain list replaces)"
+    when low = "switchport access vlan" then return "<1-4094>  VLAN id of the VLAN when this port is in access mode"
+    when low = "ping" | low = "traceroute" then return "WORD  Ping destination address or hostname"
+    when low = "description" then return "LINE  Up to 240 characters describing this interface"
+    otherwise return ""
+  end
+::method helpAt
+  use arg prefix
+  special = self~argHelp(prefix)
+  if special \= "" then return special
+  toks = self~wordsOf(prefix)
+  cands = self~nextWords(toks, "")
+  if cands~items = 0 then -
+    return "% Unrecognized command or no help available at" prefix "?"
+  o = ""
+  do c over cands~allIndexes~sort; o = o c || "0a"x; end
+  return o~strip("T","0a"x)
+::method completeLine
+  use arg prefix
+  if prefix = "" then return self~helpAt("")
+  endsSpace = (prefix~right(1) = " ")
+  toks = self~wordsOf(prefix)
+  if endsSpace then do
+    partial = ""; before = toks
+  end
+  else do
+    partial = toks[toks~items]
+    before = toks~section(1, toks~items - 1)
+    if toks~items = 1 then before = .array~new
+  end
+  cands = self~nextWords(before, partial)
+  if cands~items = 0 then -
+    return "% No completion for" prefix
+  if cands~items > 1 then do
+    list = ""
+    do c over cands~allIndexes~sort; list = list c; end
+    return "% Ambiguous completion:" list~strip
+  end
+  cand = cands~allIndexes[1]
+  if cand = "<argument>" then -
+    return "% Argument required after" prefix "(no completion)"
+  done = ""
+  do t over before; done = done t; end
+  return (done cand)~strip || " "
+::method applyPipe
+  use arg out, pipe
+  parse var pipe verb pat
+  verb = verb~lower; pat = pat~strip
+  if pat = "" then return "% Incomplete pipe:" pipe
+  lines = out~makeArray("0a"x)
+  kept = .array~new
+  select
+    when verb = "include" then do
+      do l over lines
+        if self~pipeMatch(l, pat) then kept~append(l)
+      end
+    end
+    when verb = "exclude" then do
+      do l over lines
+        if \self~pipeMatch(l, pat) then kept~append(l)
+      end
+    end
+    when verb = "begin" then do
+      started = .false
+      do l over lines
+        if \started, self~pipeMatch(l, pat) then started = .true
+        if started then kept~append(l)
+      end
+    end
+    when verb = "section" then do
+      inSection = .false
+      do l over lines
+        if l~left(1) \= " ", l \= "!" then -
+          inSection = self~pipeMatch(l, pat)
+        if inSection then kept~append(l)
+        if l = "!" then inSection = .false
+      end
+    end
+    otherwise return "% Invalid pipe" verb "(include|exclude|section|begin)"
+  end
+  return kept~makeString("L")
+::method pipeMatch
+  use arg line, pat
+  /* regex if it parses as one, else case-insensitive substring */
+  signal on syntax name pipeSub
+  rx = .RegularExpression~new(pat)
+  return rx~match(line) > 0
+pipeSub:
+  return line~lower~pos(pat~lower) > 0
+::method parseRange
+  /* Gi0/1-20 | GigabitEthernet0/1-3,Gi0/5 -> array of ifaces or % error */
+  expose sw
+  use arg spec
+  spec = spec~space(0)
+  out = .array~new
+  do part over spec~makeArray(",")
+    parse var part head "-" tail
+    if tail = "" then do
+      f = sw~ifaceByName(part)
+      if f = .nil then return "% Invalid interface range" part
+      out~append(f)
+    end
+    else do
+      parse var head "0/" lo
+      if lo = "" then parse var head "/" lo
+      hi = tail
+      if \lo~datatype("W") | \hi~datatype("W") | lo < 1 | hi > 24 | hi < lo then -
+        return "% Invalid interface range" part "(GigabitEthernet0/1-24, low-high)"
+      do n = lo to hi
+        out~append(sw~ifaceByName("GigabitEthernet0/"n))
+      end
+    end
+  end
+  if out~items = 0 then return "% Invalid interface range" spec
+  return out
+::method uniqueBestPattern
+  /* longest pattern by non-* words, if unique: interface range *
+     beats interface *; switchport trunk allowed vlan none beats * */
+  use arg hits
+  best = ""; bestScore = -1; tie = .false
+  do p over hits
+    score = 0
+    do w over self~wordsOf(p)
+      if w \= "*" then score = score + 1
+    end
+    if score > bestScore then do; best = p; bestScore = score; tie = .false; end
+    else if score = bestScore then tie = .true
+  end
+  if tie then return ""
+  return best
+::method patMatch
+  use arg pat, toks
+  pw = pat~makeArray(" ")
+  /* rebuild word array */
+  pw = .array~new; r = pat
+  do while r \= ""; parse var r w r; pw~append(w); r = r~strip; end
+  do i = 1 to pw~items
+    if pw[i] = "*" then do
+      if i = pw~items then return toks~items >= i
+      if toks~items < pw~items then return .false
+      iterate
+    end
+    if i > toks~items then return .false
+    if pw[i]~left(toks[i]~length) \= toks[i]~lower then return .false
+  end
+  if pw[pw~items] \= "*", toks~items > pw~items then return .false
+  return .true
+::method help
+  o = ""
+  do c over self~commands; o = o || c || "0a"x; end
+  return o~strip("T","0a"x)
+::method dispatch
+  expose sw mode curIf curIfs
+  use arg pat, toks, line
+  if mode = "config-if", curIfs~items > 1, pat~left(5) \= "show ", -
+     pat \= "end", pat \= "exit" then do
+    outs = .array~new
+    do f over curIfs
+      curIf = f
+      o = self~dispatchInner(pat, toks, line)
+      if o \= "" then outs~append(o)
+    end
+    curIf = curIfs[1]
+    out = outs~makeString("L")
+  end
+  else out = self~dispatchInner(pat, toks, line)
+  /* any config/fault/clear change reconverges STP and resyncs VTP;
+     signature checks make unchanged state a no-op */
+  if pat~left(5) \= "show ", pat \= "ping *", pat \= "traceroute *", -
+     pat \= "test link", pat \= "test link *" then -
+    sw~controlSync("cli" pat)
+  return out
+::method dispatchInner
+  expose sw mode curIf curIfs curVlan curAcl curLine pendingVlanDb termMonitor termLength privilege
+  use arg pat, toks, line
+  gate = sw~modelGate(pat)
+  if gate \= "" then return gate
+  select
+    when pat = "who" then return sw~showWho(self)
+    when pat~left(5) = "show " then return self~show(pat, toks)
+    when pat = "ping vrf * *" then return sw~pingVrf(toks[3], toks[4])
+    when pat = "ping *" then return sw~ping(toks[2])
+    when pat = "traceroute *" then return sw~traceroute(toks[2])
+    when pat = "test link" then return sw~testLink("")
+    when pat = "test link *" then return sw~testLink(toks[3])
+    when pat = "logout" then return self~doLogout
+    when pat = "enable" then do
+      if privilege >= 15 then do; mode = "enable"; return ""; end
+      if sw~enableGateSet then return "% Password required"
+      privilege = 15; mode = "enable"; return ""
+    end
+    when pat = "enable *" then do
+      if \sw~checkSecret(toks[2]) then return "% Bad secrets"
+      privilege = 15; mode = "enable"; return ""
+    end
+    when pat = "disable" then do; mode = "user"; return ""; end
+    when pat = "fault inject * *" then do
+      params = ""
+      do i = 5 to toks~items; params = params toks[i]; end
+      return sw~injectFault(toks[3], toks[4], params~strip)
+    end
+    when pat = "fault clear *" then return sw~clearFault(toks[3], "")
+    when pat = "fault clear * *" then return sw~clearFault(toks[3], toks[4])
+    when pat = "configure terminal" then do
+      if mode \= "enable" | privilege < 15 then -
+        return "% Privilege level 15 required for configure terminal (current" privilege")"
+      lockMsg = sw~acquireConfigLock(self)
+      if lockMsg \= "" then return lockMsg
+      mode = "config"; return "Enter configuration commands, one per line.  End with CNTL/Z."
+    end
+    when pat = "end" then do
+      mode = "enable"; curIfs = .array~new
+      sw~releaseConfigLock(self); return ""
+    end
+    when pat = "abort" then do
+      pendingVlanDb = .directory~new; mode = "config"
+      return "ABORT: vlan database changes discarded (vlan.dat unchanged)"
+    end
+    when pat = "apply" then do
+      out = sw~applyVlanDatabase(pendingVlanDb)
+      pendingVlanDb = .directory~new
+      return out
+    end
+    when pat = "exit" then do
+      curIfs = .array~new
+      if mode = "config-vlandb" then do
+        out = sw~applyVlanDatabase(pendingVlanDb)
+        pendingVlanDb = .directory~new; mode = "config"
+        return out
+      end
+      if mode = "config-if" | mode = "config-vlan" | mode = "config-line" | mode = "config-acl" then mode = "config"
+      else if mode = "config" then mode = "enable"
+      else if mode = "enable" then mode = "user"
+      return ""
+    end
+    when pat = "write" | pat = "write memory" | pat = "copy running-config startup-config" then -
+      return sw~writeMemory("")
+    when pat = "erase startup-config" then return sw~eraseStartup("")
+    when pat = "reload" then return sw~reload("")
+    when pat = "hostname *" then do
+      if toks~items > 2 then -
+        return "% Invalid hostname arguments:" line "(hostname <name>)"
+      sw~setHostname(toks[2]); return ""
+    end
+    when pat = "username * privilege * secret *" then do
+      if \toks[4]~datatype("W") | toks[4] < 0 | toks[4] > 15 then -
+        return "% Invalid privilege level" toks[4]
+      sw~addUser(toks[2], toks[4], toks[6]); return ""
+    end
+    when pat = "username * privilege * secret 5 *" then do
+      sw~addUserHash(toks[2], toks[4], toks[7]); return ""
+    end
+    when pat = "username * secret *" then do
+      sw~addUser(toks[2], 1, toks[4]); return ""
+    end
+    when pat = "username * secret 5 *" then do
+      sw~addUserHash(toks[2], 1, toks[5]); return ""
+    end
+    when pat = "no username *" then do; sw~removeUser(toks[3]); return ""; end
+    when pat = "banner motd *" | pat = "banner login *" then do
+      rest = line~substr(line~pos(toks[3]))
+      delim = rest~left(1)
+      if delim~datatype("A") then do
+        if pat = "banner motd *" then sw~setBannerMotd(rest)
+        else sw~setBannerLogin(rest)
+        return ""
+      end
+      closePos = rest~pos(delim, 2)
+      if closePos = 0 then -
+        return "% Banner delimiter" delim "not closed; banner not set"
+      bannerText = rest~substr(2, closePos - 2)
+      tail = rest~substr(closePos + 1)~strip
+      if pat = "banner motd *" then sw~setBannerMotd(bannerText)
+      else sw~setBannerLogin(bannerText)
+      if tail = "" then return ""
+      out = self~execCore(tail)
+      return "% Banner truncated at delimiter" delim "; executing rest:" tail || -
+        "0a"x || out
+    end
+    when pat = "login local" then do; sw~setLoginLocal(.true); return ""; end
+    when pat = "no login" then do; sw~setLoginLocal(.false); return ""; end
+    when pat = "enable secret *" then do; sw~setSecret(toks[3]); return ""; end
+    when pat = "interface *" then do
+      f = sw~ifaceByName(toks[2])
+      if f = .nil then do
+        nm = toks[2]~lower
+        parse var nm "port-channel" num
+        if num~datatype("W"), num >= 1, num <= 64 then -
+          f = sw~ensurePortChannel(num, .nil)
+      end
+      if f = .nil then return "% Invalid interface" toks[2]
+      curIf = f; curIfs = .array~of(f); mode = "config-if"; return ""
+    end
+    when pat = "interface range *" then do
+      spec = ""
+      do i = 3 to toks~items; spec = spec toks[i]; end
+      ifs = self~parseRange(spec)
+      if ifs~isA(.string) then return ifs
+      curIfs = ifs; curIf = ifs[1]; mode = "config-if"
+      return "Interface range" spec "("ifs~items "interfaces)"
+    end
+    when pat = "vlan * name *" then do
+      if mode \= "config-vlandb" then -
+        return "% vlan <id> name <name> is vlan database modal syntax"
+      if \toks[2]~datatype("W") | toks[2] < 1 | toks[2] > 4094 then -
+        return "% Invalid VLAN id" toks[2]
+      pendingVlanDb[toks[2]] = toks[4]; return ""
+    end
+    when pat = "vlan *" then do
+      if mode = "config-vlandb" then do
+        if \toks[2]~datatype("W") | toks[2] < 1 | toks[2] > 4094 then -
+          return "% Invalid VLAN id" toks[2]
+        pendingVlanDb[toks[2]] = "VLAN"toks[2]~right(4,"0")
+        return ""
+      end
+      err = sw~createVlan(toks[2], "")
+      if err \= "" then return err
+      curVlan = toks[2]; mode = "config-vlan"; return ""
+    end
+    when pat = "no vlan *" then do
+      if mode = "config-vlandb" then do
+        pendingVlanDb[toks[3]] = ""; return ""
+      end
+      return sw~deleteVlan(toks[3])
+    end
+    when pat = "line console 0" then do
+      curLine = "console"; mode = "config-line"; return ""
+    end
+    when pat = "line vty 0 4" | pat = "line vty * *" then do
+      curLine = toks[3]"-"toks[4]; mode = "config-line"
+      if \sw~vtyRanges~hasIndex(curLine) then -
+        sw~vtyRanges[curLine] = sw~dirOf("execTimeout",0,"transport","","accessClass","")
+      return ""
+    end
+    when pat = "vlan database" then do
+      pendingVlanDb = .directory~new; mode = "config-vlandb"
+      return "VLAN database modal (vlan.dat separate from running-config); exit applies, abort discards"
+    end
+    when pat = "ip access-list standard *" | pat = "ip access-list extended *" then do
+      kind = toks[3]~lower
+      if kind~left(1) = "s" then kind = "standard"; else kind = "extended"
+      name = toks[4]
+      if \sw~acls~hasIndex(name) then -
+        sw~acls[name] = sw~dirOf("kind",kind,"rules",.array~new,"implicit",0)
+      curAcl = name; mode = "config-acl"; return ""
+    end
+    when pat = "mac address-table static * vlan * interface *" then do
+      mac = toks[4]~upper; vlan = toks[6]; f = sw~ifaceByName(toks[8])
+      if f = .nil then return "% Invalid interface" toks[8]
+      sw~macs[mac] = sw~dirOf("port",f["name"],"vlan",vlan,"static",.true)
+      return ""
+    end
+    when pat = "name *" then return sw~renameVlan(curVlan, toks[2])
+    when pat = "description *" then do
+      curIf["desc"] = line~substr(line~pos(" ") + 1); return ""
+    end
+    when pat = "switchport mode access" then do; curIf["mode"] = "access"; return ""; end
+    when pat = "switchport mode trunk" then do; curIf["mode"] = "trunk"; return ""; end
+    when pat = "switchport access vlan *" then do
+      if \sw~vlans~hasIndex(toks[4]) then do
+        err = sw~createVlan(toks[4], "")
+        if err \= "" then return err
+      end
+      curIf["vlan"] = toks[4]; return ""
+    end
+    when pat = "switchport trunk allowed vlan *" then -
+      return sw~applyTrunkAllowed(curIf, "replace", toks[5])
+    when pat = "switchport trunk allowed vlan add *" then -
+      return sw~applyTrunkAllowed(curIf, "add", toks[6])
+    when pat = "switchport trunk allowed vlan remove *" then -
+      return sw~applyTrunkAllowed(curIf, "remove", toks[6])
+    when pat = "switchport trunk allowed vlan except *" then -
+      return sw~applyTrunkAllowed(curIf, "except", toks[6])
+    when pat = "switchport trunk allowed vlan none" then -
+      return sw~applyTrunkAllowed(curIf, "none", "")
+    when pat = "switchport trunk allowed vlan all" then -
+      return sw~applyTrunkAllowed(curIf, "all", "")
+    when pat = "no switchport trunk allowed vlan" then -
+      return sw~applyTrunkAllowed(curIf, "all", "")
+    when pat = "shutdown" then do
+      curIf["up"] = .false
+      sw~logMsg("%LINK-5-CHANGED: Interface" curIf["name"] "changed state to administratively down")
+      sw~logMsg("%LINEPROTO-5-UPDOWN: Line protocol on Interface" curIf["name"] "changed state to down")
+      return ""
+    end
+    when pat = "no shutdown" then do
+      curIf["up"] = .true
+      sw~logMsg("%LINK-3-UPDOWN: Interface" curIf["name"] "changed state to up")
+      sw~logMsg("%LINEPROTO-5-UPDOWN: Line protocol on Interface" curIf["name"] "changed state to up")
+      /* shutdown / no shutdown is the manual errdisable recovery */
+      if curIf["errDisabled"] then do
+        curIf["errDisabled"] = .false; curIf["errReason"] = ""; curIf["errTick"] = -1
+        return "Err-disabled cleared on" curIf["name"] "by no shutdown"
+      end
+      return ""
+    end
+    when pat = "ip address * *" then do
+      if toks[3]~countStr(".") \= 3 | toks[4]~countStr(".") \= 3 then -
+        return "% Invalid IP address/mask arguments:" toks[3] toks[4]
+      curIf["ip"] = toks[3]; curIf["mask"] = toks[4]; return ""
+    end
+    when pat = "spanning-tree portfast" then do; curIf["portfast"] = .true; return ""; end
+    when pat = "no spanning-tree portfast" then do; curIf["portfast"] = .false; return ""; end
+    when pat = "ip access-group * in" then do; curIf["aclIn"] = toks[3]; return ""; end
+    when pat = "ip access-group * out" then do; curIf["aclOut"] = toks[3]; return ""; end
+    when pat = "permit *" | pat = "deny *" | pat = "* permit *" | pat = "* deny *" then -
+      return self~aclRule(toks, line)
+    when pat = "logging synchronous" then do
+      if curLine = "console" then sw~setLogSync(.true)
+      return ""
+    end
+    when pat = "password *" then return ""
+    when pat = "spanning-tree mode *" then do
+      m = toks[3]~lower
+      if m = "pvst" | m = "rapid-pvst" then do
+        sw~setStpMode(m); return "Spanning tree mode" m
+      end
+      return "% Spanning-tree mode" m "not implemented (subset: pvst|rapid-pvst; mst refused)"
+    end
+    when pat = "spanning-tree priority *" then return sw~setBridgePriority(toks[3])
+    when pat = "spanning-tree vlan * priority *" then -
+      return sw~setStpVlanPriority(toks[3], toks[5])
+    when pat = "spanning-tree bridge-address *" then return sw~setBridgeMac(toks[3])
+    when pat = "vtp domain *" then return sw~setVtpDomain(toks[3])
+    when pat = "vtp mode *" then return sw~setVtpMode(toks[3])
+    when pat = "vtp version *" then return sw~setVtpVersion(toks[3])
+    when pat = "vtp password 5 *" then do; sw~setVtpPasswordHash(toks[4]); return ""; end
+    when pat = "vtp password *" then return sw~setVtpPassword(toks[3])
+    when pat = "vtp revision *" then return sw~setVtpRevision(toks[3])
+    when pat = "port-channel load-balance *" then return sw~setLoadBalance(toks[3])
+    when pat = "errdisable recovery cause psecure-violation interval *" then -
+      return sw~setErrRecoveryInterval(toks[6])
+    when pat = "no errdisable recovery cause psecure-violation" then -
+      return sw~setErrRecoveryInterval(0)
+    when pat = "switchport mode dynamic auto" then do
+      curIf["mode"] = "dynamic-auto"; return ""
+    end
+    when pat = "switchport mode dynamic desirable" then do
+      curIf["mode"] = "dynamic-desirable"; return ""
+    end
+    when pat = "switchport nonegotiate" then do
+      curIf["dtpNonegotiate"] = .true; return ""
+    end
+    when pat = "no switchport nonegotiate" then do
+      curIf["dtpNonegotiate"] = .false; return ""
+    end
+    when pat = "spanning-tree port-priority *" then do
+      if \toks[3]~datatype("W") | toks[3] < 0 | toks[3] > 240 | toks[3] // 16 \= 0 then -
+        return "% Invalid port-priority" toks[3] "(0-240, multiple of 16)"
+      curIf["stpPortPriority"] = toks[3]; return ""
+    end
+    when pat = "spanning-tree cost *" then do
+      if \toks[3]~datatype("W") | toks[3] < 1 then -
+        return "% Invalid spanning-tree cost" toks[3]
+      curIf["stpCost"] = toks[3]; return ""
+    end
+    when pat = "spanning-tree bpduguard enable" then do
+      curIf["bpduGuard"] = .true; return ""
+    end
+    when pat = "no spanning-tree bpduguard" then do
+      curIf["bpduGuard"] = .false; return ""
+    end
+    when pat = "spanning-tree guard root" then do
+      curIf["rootGuard"] = .true; return ""
+    end
+    when pat = "no spanning-tree guard" then do
+      curIf["rootGuard"] = .false; return ""
+    end
+    when pat = "channel-group * mode *" then do
+      grp = toks[2]; cmode = toks[4]~lower
+      if \grp~datatype("W") | grp < 1 | grp > 64 then -
+        return "% Invalid channel-group" grp
+      if cmode \= "active" & cmode \= "passive" & cmode \= "on" & -
+         cmode \= "desirable" & cmode \= "auto" then -
+        return "% Invalid channel mode" cmode "(active|passive|on|desirable|auto)"
+      if sw~isLogical(curIf) then -
+        return "% Channel-group is configured on member interfaces, not" curIf["name"]
+      curIf["channelGroup"] = grp; curIf["channelMode"] = cmode
+      logical = sw~ensurePortChannel(grp, curIf)
+      return "Port-channel"grp "created/updated; member" curIf["name"] -
+        "mode" cmode "protocol" sw~channelProtocol(cmode)
+    end
+    when pat = "no channel-group" then do
+      curIf["channelGroup"] = 0; curIf["channelMode"] = ""; return ""
+    end
+    when pat = "switchport port-security" then do
+      curIf["psEnabled"] = .true; return ""
+    end
+    when pat = "no switchport port-security" then do
+      curIf["psEnabled"] = .false; return ""
+    end
+    when pat = "switchport port-security maximum *" then do
+      if \toks[4]~datatype("W") | toks[4] < 1 | toks[4] > 132 then -
+        return "% Invalid port-security maximum" toks[4]
+      curIf["psMax"] = toks[4]; return ""
+    end
+    when pat = "switchport port-security mac-address sticky" then do
+      curIf["psSticky"] = .true; return ""
+    end
+    when pat = "switchport port-security mac-address sticky *" then do
+      curIf["psSticky"] = .true
+      return sw~psAddMac(curIf, toks[5], "sticky")
+    end
+    when pat = "switchport port-security mac-address *" then -
+      return sw~psAddMac(curIf, toks[5], "static")
+    when pat = "switchport port-security violation *" then do
+      v = toks[4]~lower
+      if v \= "restrict" & v \= "shutdown" & v \= "protect" then -
+        return "% Invalid violation mode" v "(restrict|shutdown|protect)"
+      if v = "protect" then v = "restrict"
+      curIf["psViolation"] = v; return ""
+    end
+    when pat = "clear errdisable interface *" then do
+      f = sw~ifaceByName(toks[4])
+      if f = .nil then return "% Invalid interface" toks[4]
+      return sw~clearErrDisabled(f)
+    end
+    when pat = "clear port-security sticky interface *" then do
+      f = sw~ifaceByName(toks[5])
+      if f = .nil then return "% Invalid interface" toks[5]
+      return sw~clearPortSecurity(f, "sticky")
+    end
+    when pat = "clear port-security dynamic interface *" then do
+      f = sw~ifaceByName(toks[5])
+      if f = .nil then return "% Invalid interface" toks[5]
+      return sw~clearPortSecurity(f, "dynamic")
+    end
+    when pat = "capture start *" then return sw~startCapture(toks[3])
+    when pat = "capture stop" then return sw~stopCapture
+    when pat = "replay pcap * interface *" | pat = "replay pcap * interface * *" then do
+      /* replay pcap <file> interface <port> [fast|recorded|10x] [filter <expr>] */
+      file = toks[3]; portName = toks[5]
+      f = sw~ifaceByName(portName)
+      if f = .nil then return "% Invalid interface" portName
+      fname = f["name"]
+      parse var fname "GigabitEthernet0/" pnum
+      if \pnum~datatype("W") then -
+        return "% Pcap replay interface must be a physical port" portName
+      opts = ""
+      do i = 6 to toks~items; opts = opts toks[i]; end
+      res = .Pcap~replay(file, sw~port(pnum), opts~strip)
+      if \res["ok"] then return res["error"]
+      o = res["summary"]
+      do dline over res["decisions"]
+        o = o || "0a"x || dline
+      end
+      return o
+    end
+    when pat = "clear spanning-tree topology-change" then do
+      sw~noteTopologyChange("manual clear")
+      return "Topology change noted; STP reconverged"
+    end
+    when pat = "no hostname" then do; sw~setHostname("Switch"); return ""; end
+    when pat = "no enable secret" then do; sw~setSecretHash(""); return ""; end
+    when pat = "ip default-gateway *" then do
+      sw~setDefaultGateway(toks[3]); return ""
+    end
+    when pat = "no ip default-gateway" then do
+      sw~setDefaultGateway(""); return ""
+    end
+    when pat = "no banner motd" then do; sw~setBannerMotd(""); return ""; end
+    when pat = "no banner login" then do; sw~setBannerLogin(""); return ""; end
+    when pat = "logging buffered *" then -
+      return "Logging buffered (deterministic tick buffer, size" toks[3]")"
+    when pat = "no logging buffered" then return "Logging buffered disabled (buffer retained)"
+    when pat = "no description" then do; curIf["desc"] = ""; return ""; end
+    when pat = "no switchport access vlan" then do
+      curIf["vlan"] = 1; return ""
+    end
+    when pat = "no switchport mode" then do
+      curIf["mode"] = "dynamic-auto"; return ""
+    end
+    when pat = "no ip address" then do
+      curIf["ip"] = ""; curIf["mask"] = ""; return ""
+    end
+    when pat = "no ip access-group in" then do; curIf["aclIn"] = ""; return ""; end
+    when pat = "no ip access-group out" then do; curIf["aclOut"] = ""; return ""; end
+    when pat = "no spanning-tree cost" then do; curIf["stpCost"] = 0; return ""; end
+    when pat = "no spanning-tree port-priority" then do
+      curIf["stpPortPriority"] = 128; return ""
+    end
+    when pat = "no name" then return sw~renameVlan(curVlan, "VLAN"curVlan~right(4,"0"))
+    when pat = "no logging synchronous" then do
+      sw~setLogSync(.false); return ""
+    end
+    when pat = "write erase" then return sw~eraseStartup("")
+    when pat = "debug all" then do
+      sw~setDebugAll(.true)
+      sw~logMsg("%SYS-5-DEBUG: debug all enabled (CPU pegged; CLI lag 5 ticks/command)")
+      return "All possible debugging has been turned on (CPU pegged; CLI lag 5 ticks/command; undebug all to stop)"
+    end
+    when pat = "undebug all" then do
+      sw~setDebugAll(.false); return "All possible debugging has been turned off"
+    end
+    when pat = "reload in *" then do
+      if \toks[3]~datatype("W") | toks[3] < 0 then -
+        return "% Invalid reload delay" toks[3] "(ticks)"
+      collision = ""
+      if sw~reloadAtTick >= 0 then -
+        collision = "% Reload collision: existing reload at tick" sw~reloadAtTick "replaced;"
+      sw~setReloadAtTick(sw~tickNow + toks[3])
+      return collision "Reload scheduled in" toks[3] "ticks at tick" sw~reloadAtTick "(parachute); reload cancel to abort"
+    end
+    when pat = "reload cancel" then do
+      if sw~reloadAtTick < 0 then return "% No reload scheduled"
+      sw~setReloadAtTick(-1); return "Reload cancelled (parachute disarmed)"
+    end
+    when pat = "enable password 7 *" then do
+      sw~setEnablePassword(sw~type7Decode(toks[4])); return ""
+    end
+    when pat = "enable password *" then do
+      sw~setEnablePassword(toks[3]); return ""
+    end
+    when pat = "no enable password" then do
+      sw~setEnablePassword(""); return ""
+    end
+    when pat = "enable secret 5 *" then do
+      sw~setSecretHash(toks[4]); return ""
+    end
+    when pat = "service password-encryption" then do
+      sw~setServicePwEnc(.true); return ""
+    end
+    when pat = "no service password-encryption" then do
+      sw~setServicePwEnc(.false); return ""
+    end
+    when pat = "ip routing" then do; sw~setIpRouting(.true); return ""; end
+    when pat = "no ip routing" then do; sw~setIpRouting(.false); return ""; end
+    when pat = "ip domain-lookup" then do
+      sw~setDomainLookup(.true); return ""
+    end
+    when pat = "no ip domain-lookup" then do
+      sw~setDomainLookup(.false); return ""
+    end
+    when pat = "crypto key generate rsa" then do
+      sw~setRsaKeys(.true)
+      return "The name for the keys will be:" sw~hostname || "0a"x || "% Generating RSA keys [OK]"
+    end
+    when pat = "train mac-format *" then do
+      f = toks[3]~lower
+      if f \= "hyphen" & f \= "dot" then -
+        return "% Invalid mac-format" f "(hyphen|dot; train setting)"
+      sw~setMacFormat(f)
+      return "MAC address-table format" f "(train setting)"
+    end
+    when pat = "access-class * in" then do
+      if curLine = "console" then -
+        return "% access-class applies to line vty (current line" curLine")"
+      sw~setVtyAccessClass(toks[2]); return ""
+    end
+    when pat = "no access-class in" then do
+      sw~setVtyAccessClass(""); return ""
+    end
+    when pat = "transport input *" then do
+      t = toks[3]~lower
+      if t \= "ssh" & t \= "telnet" & t \= "all" & t \= "none" then -
+        return "% Invalid transport input" t "(ssh|telnet|all|none)"
+      if curLine \= "console" then sw~setVtyTransport(t)
+      if t = "ssh", \sw~rsaKeys then -
+        return "% Warning: transport input ssh with no RSA keys generated; VTY will refuse connections (lockout)"
+      return ""
+    end
+    when pat = "no switchport" then do
+      curIf["mode"] = "routed"; curIf["vlan"] = 1; curIf["trunk"] = "all"
+      curIf["portfast"] = .false; curIf["psEnabled"] = .false
+      curIf["channelGroup"] = 0; curIf["channelMode"] = ""
+      curIf["dtpNonegotiate"] = .false
+      return "Interface" curIf["name"] "converted to routed port; L2 config wiped (access vlan/trunk/portfast/port-security/channel)"
+    end
+    when pat = "clock set *" then do
+      rest = line~substr(line~pos(toks[3]))
+      return sw~setClock(rest)
+    end
+    when pat = "terminal monitor" then do
+      termMonitor = .true
+      return "Terminal monitor on (console logs copied to this VTY session)"
+    end
+    when pat = "no terminal monitor" then do
+      termMonitor = .false; logCursor = -1; return "Terminal monitor off"
+    end
+    when pat = "copy startup-config running-config" then do
+      txt = sw~startupConfigText
+      if txt~left(1) = "%" then return txt
+      return sw~applyConfigText(txt, .true)
+    end
+    when pat = "configure replace *" then do
+      txt = sw~startupConfigText
+      if txt~left(1) = "%" then return txt
+      sw~resetConfig
+      return sw~applyConfigText(txt, .false)
+    end
+    when pat = "access-list * *" then do
+      num = toks[2]
+      if \num~datatype("W") then -
+        return "% Invalid numbered ACL" num "(1-199)"
+      kind = "extended"; if num < 100 then kind = "standard"
+      if \sw~acls~hasIndex(num) then -
+        sw~acls[num] = sw~dirOf("kind",kind,"rules",.array~new,"implicit",0)
+      saveAcl = curAcl; curAcl = num
+      ruleToks = toks~section(3)
+      ruleLine = ""
+      do t over ruleToks; ruleLine = ruleLine t; end
+      out = self~aclRule(ruleToks, ruleLine~strip)
+      curAcl = saveAcl
+      return out
+    end
+    when pat = "no access-list *" then do
+      num = toks[3]
+      if \sw~acls~hasIndex(num) then return "% Access list" num "does not exist"
+      n = sw~acls[num]["rules"]~items
+      sw~acls~remove(num)
+      return "Access list" num "deleted whole ("n "lines; numbered ACL has no per-line delete)"
+    end
+    when pat = "no *" then do
+      if mode = "config-acl" then do
+        acl = sw~acls[curAcl]
+        if toks[2]~datatype("W") then do
+          kept = .array~new; removed = 0
+          do r over acl["rules"]
+            if r["seq"] = toks[2] then removed = removed + 1
+            else kept~append(r)
+          end
+          if removed = 0 then -
+            return "% No sequence" toks[2] "in access list" curAcl
+          acl["rules"] = kept
+          return "Sequence" toks[2] "deleted from" curAcl "("kept~items "lines remain)"
+        end
+        return "% Invalid no form in ACL" curAcl ": no <sequence>"
+      end
+      return "% Invalid input detected at '^' marker."
+    end
+    when pat = "switchport trunk native vlan *" then do
+      if \toks[5]~datatype("W") | toks[5] < 1 | toks[5] > 4094 then -
+        return "% Invalid native VLAN" toks[5]
+      curIf["nativeVlan"] = toks[5]; return ""
+    end
+    when pat = "no switchport trunk native vlan" then do
+      curIf["nativeVlan"] = 1; return ""
+    end
+    when pat = "duplex *" then do
+      d = toks[2]~lower
+      if d \= "auto" & d \= "half" & d \= "full" then -
+        return "% Invalid duplex" d "(auto|half|full)"
+      curIf["duplex"] = d; return ""
+    end
+    when pat = "speed *" then do
+      curIf["speed"] = toks[2]~lower; return ""
+    end
+    when pat = "config-register *" then do
+      reg = toks[2]~lower
+      if reg \= "0x2102" & reg \= "0x2142" then -
+        return "% Invalid config-register" reg "(0x2102 normal, 0x2142 skip startup)"
+      sw~setConfigRegister(reg)
+      if reg = "0x2142" then -
+        return "% Warning: config-register 0x2142 skips startup-config on reload (blank boot)"
+      return ""
+    end
+    when pat = "delete flash:vlan.dat" then return sw~deleteFlashVlanDat
+    when pat = "dir flash:" then return sw~showFlash
+    when pat = "terminal length *" then do
+      if \toks[3]~datatype("W") then -
+        return "% Invalid terminal length" toks[3]
+      termLength = toks[3]
+      if termLength = 0 then return "Terminal length 0 (pagination disabled)"
+      return "Terminal length" termLength "(--More-- pagination)"
+    end
+    when pat = "test cable-diagnostics tdr interface *" then -
+      return sw~tdrTest(toks[5])
+    when pat = "power inline auto" then do
+      curIf["poeMode"] = "auto"; return ""
+    end
+    when pat = "power inline never" then do
+      curIf["poeMode"] = "never"; return ""
+    end
+    when pat = "power inline consumption *" then do
+      if \toks[4]~datatype("W") then -
+        return "% Invalid PoE consumption" toks[4] "(watts)"
+      curIf["poeWatts"] = toks[4]; return ""
+    end
+    when pat = "mtu *" then do
+      if \toks[2]~datatype("W") | toks[2] < 64 then -
+        return "% Invalid MTU" toks[2]
+      curIf["mtu"] = toks[2]; return ""
+    end
+    when pat = "spanning-tree vlan * root primary" then do
+      cur = sw~stpPriorityFor(toks[3])
+      newPri = 24576
+      if cur < 24576 then newPri = max(0, cur - 4096)
+      sw~setStpVlanPriority(toks[3], newPri)
+      return "VLAN" toks[3] "root primary priority" newPri -
+        "(relative: a lower existing priority elsewhere still wins)"
+    end
+    when pat = "spanning-tree vlan * root secondary" then do
+      sw~setStpVlanPriority(toks[3], 28672)
+      return "VLAN" toks[3] "root secondary priority 28672"
+    end
+    when pat = "clear arp-cache" then return sw~clearArp
+    when pat = "clear ip cef" then return sw~clearCef
+    when pat = "ip dhcp snooping" then return sw~setDhcpSnoop(.true, "")
+    when pat = "no ip dhcp snooping" then return sw~setDhcpSnoop(.false, "")
+    when pat = "ip dhcp snooping vlan *" then -
+      return sw~setDhcpSnoop(.true, toks[5])
+    when pat = "ip arp inspection vlan *" then -
+      return sw~setDai(.true, toks[5])
+    when pat = "no ip arp inspection vlan *" then -
+      return sw~setDai(.false, toks[6])
+    when pat = "ip arp inspection binding * vlan * * interface *" then -
+      return sw~addDhcpBinding(toks[5], toks[8], toks[7], toks[10])
+    when pat = "arp * * arpa" then return sw~addStaticArp(toks[2], toks[3])
+    when pat = "monitor session 1 source interface *" then do
+      f = sw~ifaceByName(toks[6])
+      if f = .nil then return "% Invalid interface" toks[6]
+      return sw~setSpan("source", f["name"])
+    end
+    when pat = "monitor session 1 destination interface *" then do
+      f = sw~ifaceByName(toks[6])
+      if f = .nil then return "% Invalid interface" toks[6]
+      return sw~setSpan("dest", f["name"]) -
+        "(destination stops normal traffic)"
+    end
+    when pat = "monitor session 1 destination file *" then -
+      return sw~setSpan("file", toks[6])
+    when pat = "no monitor session 1" then return sw~stopSpan
+    when pat = "default interface *" then do
+      f = sw~ifaceByName(toks[3])
+      if f = .nil then return "% Invalid interface" toks[3]
+      fresh = sw~newIface(f["name"], f["short"], "access", 1)
+      do k over fresh~allIndexes; f[k] = fresh[k]; end
+      return "Interface" f["name"] "set to default configuration (wiped)"
+    end
+    when pat = "service timestamps log datetime msec" then do
+      sw~setTimestampsVerbose(.true); return ""
+    end
+    when pat = "no service timestamps log" then do
+      sw~setTimestampsVerbose(.false); return ""
+    end
+    when pat = "ip cef" then do; sw~setCefEnabled(.true); return ""; end
+    when pat = "no ip cef" then do; sw~setCefEnabled(.false); return ""; end
+    when pat = "ip dhcp snooping trust" then do
+      curIf["dhcpTrust"] = .true; return ""
+    end
+    when pat = "no ip dhcp snooping trust" then do
+      curIf["dhcpTrust"] = .false; return ""
+    end
+    when pat = "ip arp inspection trust" then do
+      curIf["daiTrust"] = .true; return ""
+    end
+    when pat = "standby * ip *" | pat = "vrrp * ip *" then do
+      curIf["hsrpGroup"] = toks[2]; curIf["hsrpVip"] = toks[4]
+      curIf["hsrpProto"] = toks[1]~lower
+      return ""
+    end
+    when pat = "standby * priority *" | pat = "vrrp * priority *" then do
+      curIf["hsrpGroup"] = toks[2]; curIf["hsrpPriority"] = toks[4]
+      curIf["hsrpProto"] = toks[1]~lower
+      return ""
+    end
+    when pat = "standby * preempt" then do
+      curIf["hsrpPreempt"] = .true; return ""
+    end
+    when pat = "clear line vty *" then return sw~clearLine("vty"||toks[4])
+    when pat = "clear line *" then return sw~clearLine(toks[3])
+    when pat = "configuration mode exclusive" then do
+      sw~setConfigExclusive(.true)
+      sw~acquireConfigLock(self)
+      return "Configuration mode exclusive (first config session locks others)"
+    end
+    when pat = "no configuration mode exclusive" then do
+      sw~setConfigExclusive(.false); return ""
+    end
+    when pat = "suspend" then return self~suspendSession
+    when pat = "disconnect *" then do
+      do sess over sw~sessions
+        if sess~sessionId = toks[2] then return sess~disconnectSession
+      end
+      return "% No session" toks[2]
+    end
+    when pat = "ip vrf *" then return sw~addVrf(toks[3])
+    when pat = "mls qos" then do; sw~setMlsQos(.true); return "mls qos enabled (trust now effective)"; end
+    when pat = "no mls qos" then do; sw~setMlsQos(.false); return "mls qos disabled (interface trust ignored)"; end
+    when pat = "policy-map *" then return sw~addPolicyMap(toks[2])
+    when pat = "ip mroute * * *" then -
+      return sw~addMroute(toks[3], toks[4], toks[5])
+    when pat = "ip igmp snooping" then return "ip igmp snooping enabled"
+    when pat = "ip vrf forwarding *" then do
+      oldIp = curIf["ip"]
+      curIf["vrf"] = toks[4]; curIf["ip"] = ""; curIf["mask"] = ""
+      sw~addVrf(toks[4])
+      if oldIp \= "" then -
+        return "% Interface" curIf["name"] "IP address" oldIp -
+          "removed due to enabling VRF" toks[4] "(polite notice; re-enter ip address)"
+      return ""
+    end
+    when pat = "no ip vrf forwarding" then do
+      curIf["vrf"] = ""; return ""
+    end
+    when pat = "storm-control broadcast level * action shutdown" then do
+      curIf["stormLevel"] = toks[4]; curIf["stormAction"] = "shutdown"
+      return ""
+    end
+    when pat = "service-policy input *" then do
+      curIf["servicePolicy"] = toks[3]; sw~addPolicyMap(toks[3]); return ""
+    end
+    when pat = "mls qos trust *" then do
+      curIf["qosTrust"] = toks[4]
+      if \sw~mlsQos then -
+        return "% mls qos trust" toks[4] "configured but mls qos globally off (ignored)"
+      return ""
+    end
+    when pat = "sfp media *" then do
+      curIf["sfpMedia"] = toks[3]; return ""
+    end
+    when pat = "exec-timeout * *" | pat = "exec-timeout *" then do
+      secs = toks[2] * 60
+      if toks~items > 2 then secs = secs + toks[3]
+      rng = "0-4"
+      if curLine = "5-15" then rng = "5-15"
+      sw~vtyRanges[rng]["execTimeout"] = secs
+      return "exec-timeout" secs "ticks on line vty" rng
+    end
+    when pat = "switchport voice vlan *" then do
+      curIf["voiceVlan"] = toks[4]
+      return "Voice VLAN" toks[4] "mini-trunk (phone tagged, PC untagged data)"
+    end
+    when pat = "no cdp enable" then do
+      curIf["cdpEnabled"] = .false
+      return "% CDP disabled: phone will not learn voice VLAN"
+    end
+    when pat = "cdp enable" then do
+      curIf["cdpEnabled"] = .true; return ""
+    end
+    when pat = "telephony-service" | pat = "ephone *" | -
+         pat = "ephone-dn *" | pat = "create cnf-files" | -
+         pat = "tftp-server *" then do
+      if sw~cmeModule = .nil then -
+        return "% CME module not loaded (require Cme.cls, registerCme)"
+      return sw~cmeModule~handle(pat, toks, sw)
+    end
+    when pat = "aaa new-model" | pat = "no aaa new-model" | -
+         pat = "radius-server host *" | pat = "test aaa * * *" then do
+      if sw~aaaModule = .nil then -
+        return "% AAA module not loaded (require Aaa.cls, registerAaa)"
+      return sw~aaaModule~handle(pat, toks, sw)
+    end
+    when pat = "ip http server" | pat = "no ip http server" | -
+         pat = "ip http secure-server" | -
+         pat = "ip http authentication *" then do
+      if sw~webGuiModule = .nil then -
+        return "% Web GUI module not loaded (require WebGui.cls, registerWebGui; no real server)"
+      return sw~webGuiModule~handle(pat, toks, sw)
+    end
+    when pat = "switchport" then do
+      if curIf["mode"] = "routed" then do
+        curIf["mode"] = "access"; curIf["vlan"] = 1
+        return "Interface" curIf["name"] "converted to switchport access vlan 1"
+      end
+      return ""
+    end
+    otherwise return "% Invalid input detected at '^' marker."
+  end
+::method aclRule
+  expose sw curAcl
+  use arg toks, line
+  acl = sw~acls[curAcl]
+  seq = 0
+  if toks[1]~datatype("W") then do
+    seq = toks[1]
+    toks = toks~section(2)
+    parse var line . line
+    line = line~strip
+  end
+  action = toks[1]~lower
+  if acl["kind"] = "standard" then do
+    /* permit host A | permit A wild | permit any */
+    if toks[2]~lower~left(1) = "h" then src = "host" toks[3]
+    else if toks[2]~lower~left(1) = "a" then src = "any"
+    else src = toks[2] toks[3]
+    rule = sw~dirOf("action",action,"proto","ip","src",src,"dst","any", -
+      "port","","hits",0,"text",line,"seq",seq)
+  end
+  else do
+    /* permit tcp host A host B eq 80 | permit ip any any */
+    proto = toks[2]~lower; i = 3
+    parse value self~parseAddr(toks, i) with src i
+    parse value self~parseAddr(toks, i) with dst i
+    port = ""
+    if i <= toks~items, toks[i]~lower = "eq" then port = toks[i+1]
+    rule = sw~dirOf("action",action,"proto",proto,"src",src,"dst",dst, -
+      "port",port,"hits",0,"text",line,"seq",seq)
+  end
+  if seq = 0 then do
+    maxSeq = 0
+    do r over acl["rules"]
+      if r["seq"] > maxSeq then maxSeq = r["seq"]
+    end
+    rule["seq"] = maxSeq + 10
+  end
+  /* insert in sequence order */
+  inserted = .false; newRules = .array~new
+  do r over acl["rules"]
+    if \inserted, rule["seq"] < r["seq"] then do
+      newRules~append(rule); inserted = .true
+    end
+    newRules~append(r)
+  end
+  if \inserted then newRules~append(rule)
+  acl["rules"] = newRules
+  return ""
+::method parseAddr
+  use arg toks, i
+  w = toks[i]~lower
+  if w~left(1) = "h" then return "host" toks[i+1] i+2
+  if w~left(1) = "a" then return "any" i+1
+  return toks[i] toks[i+1] i+2
+::method show
+  expose sw privilege username
+  use arg pat, toks
+  select
+    when pat = "show link" then return sw~showLink("")
+    when pat = "show link *" then return sw~showLink(toks[3])
+    when pat = "show connector" then return sw~showLink("")
+    when pat = "show connector *" then return sw~showLink(toks[3])
+    when pat = "show cdp neighbors" then return sw~showCdp(.false)
+    when pat = "show cdp neighbors detail" then return sw~showCdp(.true)
+    when pat = "show internal" then return sw~showInternal
+    when pat = "show tech-support" then return sw~showInternal
+    when pat = "show internal json" then return sw~showInternalJson
+    when pat = "show users" then -
+      return sw~showUsers || "0a"x || sw~showWho(self)
+    when pat = "who" then return sw~showWho(self)
+    when pat = "show reload" then return sw~showReload
+    when pat = "show telephony-service" | pat = "show ephone" then do
+      if sw~cmeModule = .nil then -
+        return "% CME module not loaded (require Cme.cls, registerCme)"
+      return sw~cmeModule~showTelephony
+    end
+    when pat = "show aaa servers" | pat = "show dot1x sessions" then do
+      if sw~aaaModule = .nil then -
+        return "% AAA module not loaded (require Aaa.cls, registerAaa)"
+      return sw~aaaModule~showAaa
+    end
+    when pat = "show privilege" then -
+      return "Current privilege level is" privilege "user" username
+    when pat = "show interfaces * detail" then return sw~showLink(toks[3])
+    when pat = "show interfaces *" then return sw~showLink(toks[3])
+    when pat = "show spanning-tree" then return sw~showSpanningTree(.false,"","")
+    when pat = "show spanning-tree summary" then return sw~showSpanningTree(.false,"","")
+    when pat = "show spanning-tree detail" then return sw~showSpanningTree(.true,"","")
+    when pat = "show spanning-tree vlan *" then return sw~showSpanningTree(.true,toks[4],"")
+    when pat = "show spanning-tree interface *" then return sw~showSpanningTree(.true,"",toks[4])
+    when pat = "show etherchannel" then return sw~showEtherchannel(.false)
+    when pat = "show etherchannel summary" then return sw~showEtherchannel(.false)
+    when pat = "show etherchannel detail" then return sw~showEtherchannel(.true)
+    when pat = "show lacp neighbor" then return sw~showLacpNeighbor
+    when pat = "show port-security" then return sw~showPortSecurity("")
+    when pat = "show port-security interface *" then return sw~showPortSecurity(toks[4])
+    when pat = "show vtp" then return sw~showVtp(.false)
+    when pat = "show vtp status" then return sw~showVtp(.false)
+    when pat = "show vtp counters" then return sw~showVtp(.true)
+    when pat = "show dtp" then return sw~showDtp("")
+    when pat = "show dtp interface *" then return sw~showDtp(toks[4])
+    when pat = "show pcap *" then return .Pcap~show(toks[3])
+    when pat = "show faults" then return sw~showFaults
+    when pat = "show connections" then return sw~showConnections
+    when pat = "show running-config" then return sw~runningConfig
+    when pat = "show startup-config" then return sw~startupConfigText
+    when pat = "show logging" | pat = "show logging buffered" then -
+      return sw~showLogging
+    when pat = "show ip route vrf *" then return sw~showIpRouteVrf(toks[5])
+    when pat = "ping vrf * *" then return sw~pingVrf(toks[3], toks[4])
+    when pat = "show ip igmp snooping groups" then return sw~showIgmpGroups
+    when pat = "show ip mroute" then return sw~showMroute
+    when pat = "show policy-map interface *" then -
+      return sw~showPolicyMapInterface(toks[4])
+    when pat = "show mls qos" then return sw~showMlsQos
+    when pat = "show inventory" then return sw~showInventory
+    when pat = "show sessions" then return sw~showSessions
+    when pat = "show line" then do
+      o = ""
+      do r over sw~vtyRanges~allIndexes~sort
+        e = sw~vtyRanges[r]
+        o = o || "0a"x || "line vty" r "exec-timeout" e["execTimeout"] -
+          "transport" e["transport"] "access-class" e["accessClass"]
+      end
+      return o~strip("L","0a"x)
+    end
+    when pat = "show ip route" then return sw~showIpRoute
+    when pat = "show ip interface brief" then return sw~showIpInterfaceBrief
+    when pat = "show clock" then return sw~showClock
+    when pat = "show arp" | pat = "show ip arp" then return sw~showArp
+    when pat = "show spanning-tree blockedports" then -
+      return sw~showBlockedPorts
+    when pat = "show ip dhcp snooping" then return sw~showDhcpSnooping
+    when pat = "show ip arp inspection" then return sw~showDai
+    when pat = "show monitor" then return sw~showSpan
+    when pat = "show ip cef" then return sw~showCef
+    when pat = "show standby brief" | pat = "show standby" then -
+      return sw~showStandby
+    when pat = "show power inline" then return sw~showPowerInline
+    when pat = "show env all" then return sw~showEnv
+    when pat = "show processes cpu" | pat = "show processes cpu sorted" then -
+      return sw~showProcessesCpu
+    when pat = "dir flash:" then return sw~showFlash
+    when pat = "show boot" then return sw~showBoot
+    when pat = "show archive config differences" then -
+      return sw~archiveDifferences
+    when pat = "show cable-diagnostics tdr interface *" then -
+      return sw~tdrTest(toks[5])
+    when pat = "show debugging" then do
+      if sw~debugAll then return "debug all is on (CPU pegged; CLI lag 5 ticks/command)"
+      return "No debugging is enabled"
+    end
+    when pat = "show vlan database" then do
+      o = "vlan.dat (separate from running-config):"
+      if sw~vlanDat~items = 0 then return o "empty"
+      do v over sw~vlanDat~allIndexes~sort
+        o = o || "0a"x || "vlan" v "name" sw~vlanDat[v]
+        if sw~vlanDatOnly~hasIndex(v) then o = o " (vlan.dat only)"
+      end
+      return o
+    end
+    when pat = "show version" then return "Cisco IOS emulator v2.1 (ooRexx, clean room)" || "0a"x || -
+      sw~hostname "uptime deterministic, 24x GigabitEthernet, digest" sw~digest
+    when pat = "show vlan brief" then do
+      o = "VLAN Name                             Status    Ports"
+      do v over sw~vlans~allIndexes~sort
+        ports = ""
+        do f over sw~ifaces
+          if sw~effectiveMode(f) = "access", f["vlan"] = v then ports = ports f["short"]
+        end
+        o = o || "0a"x || v~left(5) sw~vlans[v]~left(32) "active   " ports~strip
+      end
+      return o
+    end
+    when pat = "show interfaces status" then do
+      o = "Port      Name               Status       Vlan       Duplex  Speed Type"
+      do f over sw~ifaces
+        st = sw~linkStateFor(f)
+        vl = f["vlan"]; if sw~effectiveMode(f) = "trunk" then vl = "trunk"
+        o = o || "0a"x || f["short"]~left(10) f["desc"]~left(19) st~left(13) -
+          (""vl)~left(11) sw~effectiveDuplex(f)~left(8) "1000  emulator"
+      end
+      return o
+    end
+    when pat = "show mac address-table" then do
+      o = "          Mac Address Table" || "0a"x || "Vlan    Mac Address       Type        Ports"
+      do m over sw~macs~allIndexes~sort
+        e = sw~macs[m]; ty = "DYNAMIC"; if e["static"] then ty = "STATIC"
+        o = o || "0a"x || e["vlan"]~left(8) sw~formatMac(m)~left(18) ty~left(12) e["port"]
+      end
+      return o
+    end
+    when pat = "show access-lists" then do
+      o = ""
+      do name over sw~acls~allIndexes~sort
+        acl = sw~acls[name]
+        o = o || acl["kind"] "IP access list" name || "0a"x
+        do r over acl["rules"]
+          o = o || "    "r["seq"] r["text"] "("r["hits"]" matches)" || "0a"x
+        end
+        o = o || "    implicit deny ("acl["implicit"]" matches)" || "0a"x
+      end
+      return o~strip("T","0a"x)
+    end
+    otherwise return "% Invalid input detected at '^' marker."
+  end
+
+
+::class NetworkConnection public
+/* Every link a frame crosses: access port, trunk to vnet segment,
+   SVI, peer link. Faults are injected here, deterministic, seeded,
+   journalled via CLI, frozen with the switch. */
+::method init
+  expose name kind faults frames dropped rng bcastWindow bcastCount lastTick collisions inFrames outFrames errors lastFlapTick
+  use arg name, kind
+  faults = .directory~new; frames = 0; dropped = 0
+  rng = 123456789; bcastWindow = -1; bcastCount = 0; lastTick = -1; collisions = 0
+  inFrames = 0; outFrames = 0; errors = 0; lastFlapTick = -1
+::method name; expose name; return name
+::method "name="; expose name; use arg name
+::method kind; expose kind; return kind
+::method frames; expose frames; return frames
+::method dropped; expose dropped; return dropped
+::method inFrames; expose inFrames; return inFrames
+::method outFrames; expose outFrames; return outFrames
+::method errors; expose errors; return errors
+::method collisions; expose collisions; return collisions
+::method rngState; expose rng; return rng
+::method lastFlapTick; expose lastFlapTick; return lastFlapTick
+::method noteFlap; expose lastFlapTick; use arg t; lastFlapTick = t
+::method faultTypes class
+  return .array~of("link-down","link-flap","loss","loss-every","latency", -
+    "corruption","corrupt-every","duplex-mismatch","mtu","storm-control", -
+    "wrong-vlan","mac-spoof","stp-blocking","cable-break")
+::method injectFault
+  expose faults rng name lastFlapTick
+  use arg type, params, atTick
+  type = type~lower
+  known = .false
+  do t over .NetworkConnection~faultTypes; if t = type then known = .true; end
+  if \known then return "% Unknown fault" type "on" name
+  /* validate params by type, refuse bad by name */
+  select
+    when type = "loss" | type = "corruption" then do
+      parse var params pct seed
+      if \pct~datatype("W") | pct < 0 | pct > 100 then -
+        return "% Invalid" type "percent" pct
+      if seed \= "" then do
+        if \seed~datatype("W") then return "% Invalid seed" seed
+        rng = seed
+      end
+    end
+    when type = "loss-every" | type = "corrupt-every" | type = "latency" | type = "mtu" | type = "storm-control" | type = "wrong-vlan" | type = "cable-break" then do
+      if \params~word(1)~datatype("W") then return "% Invalid" type "parameter" params
+    end
+    when type = "link-flap" then do
+      parse var params period down seed
+      if \period~datatype("W") | \down~datatype("W") | down >= period then -
+        return "% Invalid link-flap period/down" params
+      if seed \= "" then rng = seed
+    end
+    when type = "mac-spoof" then do
+      if params~word(1) = "" then return "% Invalid mac-spoof parameter"
+    end
+    otherwise nop
+  end
+  faults[type] = params
+  if type = "link-down" | type = "link-flap" then -
+    if atTick~datatype("W") then lastFlapTick = atTick
+  return "Fault" type "injected on" name params
+::method clearFault
+  expose faults name lastFlapTick; use arg type, atTick
+  if atTick~datatype("W") then lastFlapTick = atTick
+  if type = "" then do; faults = .directory~new; return "All faults cleared on" name; end
+  type = type~lower
+  if \faults~hasIndex(type) then return "% No fault" type "on" name
+  faults~remove(type)
+  return "Fault" type "cleared on" name
+::method faultSummary
+  expose faults
+  if faults~items = 0 then return "none"
+  o = ""
+  do t over faults~allIndexes~sort; o = o t"("faults[t]")"; end
+  return o~strip
+::method nextRand
+  expose rng; numeric digits 20
+  rng = (rng * 1103515245 + 12345) // 2147483648
+  return rng // 100
+::method traverse
+  /* returns PASS | DROP reason | DELAY ticks | RETAG vlan | SPOOF mac */
+  expose faults frames dropped name bcastWindow bcastCount lastTick collisions inFrames outFrames errors lastFlapTick
+  use arg dir, src, dst, vlan, size, tick, bypass
+  frames = frames + 1
+  if dir = "in" then inFrames = inFrames + 1
+  if dir = "out" then outFrames = outFrames + 1
+  if faults~hasIndex("link-down") then do
+    dropped = dropped + 1; lastFlapTick = tick
+    return "DROP fault-link-down" name
+  end
+  if faults~hasIndex("cable-break") then do
+    dropped = dropped + 1; lastFlapTick = tick
+    return "DROP fault-cable-break" name "distance" faults["cable-break"]~word(1) "m"
+  end
+  if faults~hasIndex("stp-blocking") then do
+    dropped = dropped + 1; return "DROP fault-stp-blocking" name
+  end
+  if faults~hasIndex("link-flap") then do
+    parse value faults["link-flap"] with period down .
+    phase = frames // period
+    if phase < down then do
+      dropped = dropped + 1; lastFlapTick = tick
+      return "DROP fault-link-flap" name "frame" frames
+    end
+  end
+  if faults~hasIndex("mtu"), size > faults["mtu"]~word(1) then do
+    dropped = dropped + 1
+    return "DROP fault-mtu-blackhole" name "size" size "mtu" faults["mtu"]~word(1)
+  end
+  if faults~hasIndex("storm-control"), -
+     dst = "FFFF.FFFF.FFFF" | dst = "FF:FF:FF:FF:FF:FF" then do
+    window = tick % 100
+    if window \= bcastWindow then do; bcastWindow = window; bcastCount = 0; end
+    bcastCount = bcastCount + 1
+    if bcastCount > faults["storm-control"]~word(1) then do
+      dropped = dropped + 1
+      return "DROP fault-storm-control" name "rate" faults["storm-control"]~word(1)
+    end
+  end
+  if dir = "in", faults~hasIndex("duplex-mismatch") then do
+    /* half-duplex end still transmitting for 2 ticks: frame arriving
+       in that window collides. Tick advances 1 per injected frame. */
+    if tick < lastTick + 2, lastTick > 0 then do
+      collisions = collisions + 1; dropped = dropped + 1; errors = errors + 1
+      return "DROP fault-duplex-collision" name "collisions" collisions
+    end
+  end
+  if dir = "in" then lastTick = tick
+  if faults~hasIndex("loss-every"), frames // faults["loss-every"]~word(1) = 0 then do
+    dropped = dropped + 1; return "DROP fault-loss" name "frame" frames
+  end
+  if faults~hasIndex("loss"), self~nextRand < faults["loss"]~word(1) then do
+    dropped = dropped + 1; return "DROP fault-loss" name "frame" frames
+  end
+  if faults~hasIndex("corrupt-every"), frames // faults["corrupt-every"]~word(1) = 0 then do
+    dropped = dropped + 1; errors = errors + 1
+    return "DROP fault-fcs-error" name "frame" frames
+  end
+  if faults~hasIndex("corruption"), self~nextRand < faults["corruption"]~word(1) then do
+    dropped = dropped + 1; errors = errors + 1
+    return "DROP fault-fcs-error" name "frame" frames
+  end
+  if dir = "in", bypass \= "bypass-latency", faults~hasIndex("latency") then -
+    return "DELAY" faults["latency"]~word(1)
+  if dir = "in", faults~hasIndex("wrong-vlan") then -
+    return "RETAG" faults["wrong-vlan"]~word(1)
+  if dir = "in", faults~hasIndex("mac-spoof") then -
+    return "SPOOF" faults["mac-spoof"]~word(1)~upper
+  return "PASS"
+::method incDropped
+  expose dropped; dropped = dropped + 1
+::method noteCollision
+  expose collisions dropped errors
+  collisions = collisions + 1; dropped = dropped + 1; errors = errors + 1
+::method serialise
+  expose name kind faults frames dropped rng collisions bcastWindow bcastCount lastTick inFrames outFrames errors lastFlapTick
+  o = "CONN" name kind frames dropped rng collisions bcastWindow bcastCount lastTick inFrames outFrames errors lastFlapTick
+  do t over faults~allIndexes~sort; o = o "|" t "=" faults[t]; end
+  return o
+::method restore
+  expose kind frames dropped rng collisions bcastWindow bcastCount lastTick faults inFrames outFrames errors lastFlapTick
+  use arg rest
+  parse var rest kind frames dropped rng collisions bcastWindow bcastCount lastTick inFrames outFrames errors lastFlapTick "|" faultStr
+  inFrames = inFrames~strip; outFrames = outFrames~strip
+  errors = errors~strip; lastFlapTick = lastFlapTick~strip
+  if inFrames = "" then inFrames = 0
+  if outFrames = "" then outFrames = 0
+  if errors = "" then errors = 0
+  if lastFlapTick = "" then lastFlapTick = -1
+  kind = kind~strip; frames = frames~strip; dropped = dropped~strip
+  rng = rng~strip; collisions = collisions~strip
+  bcastWindow = bcastWindow~strip; bcastCount = bcastCount~strip
+  lastTick = lastTick~strip
+  faults = .directory~new
+  do while faultStr \= ""
+    parse var faultStr item "|" faultStr
+    parse var item t "=" params
+    if t \= "" then faults[t~strip] = params~strip
+  end
+
+::class VnetSegment public
+::method init
+  expose name members
+  use arg name; members = .array~new
+::method name; expose name; return name
+::method join
+  expose members; use arg sw, port
+  members~append(.array~of(sw, port))
+::method deliver
+  expose members name
+  use arg fromSw, fromPort, src, dst, vlan, proto, srcIp, dstIp, dstPort
+  out = ""
+  do m over members
+    if m[1] == fromSw, m[2] = fromPort then iterate
+    /* peer receives on its trunk port; suppress its journal for transit */
+    was = m[1]~recording; m[1]~recording = .false
+    m[1]~setDelivering(.true)
+    d = m[1]~injectFrame(src, dst, m[2], vlan, proto, srcIp, dstIp, dstPort)
+    m[1]~setDelivering(.false)
+    m[1]~recording = was
+    out = out m[1]~hostname":"d
+  end
+  return out~strip
+::class CiscoStateStore public
+::method init
+  expose snaps
+  snaps = .directory~new
+::method snapshot
+  expose snaps; use arg sw
+  key = self~keyFor(sw~journal)
+  snaps[key] = sw~freeze
+  return key
+::method keyFor
+  use arg entries
+  h = "seed"
+  do e over entries; h = h "|" e; end
+  /* reuse switch hash via temp */
+  return .CiscoSwitch~new~hash(h) entries~items
+::method replay
+  /* entries: journal array. Returns "jumped N stepped M digest D switch" via array */
+  expose snaps; use arg entries
+  jumped = 0; sw = .nil
+  do n = entries~items to 1 by -1
+    prefix = entries~section(1, n)
+    key = self~keyFor(prefix)
+    if snaps~hasIndex(key) then do
+      sw = .CiscoSwitch~thaw(snaps[key]); jumped = n; leave
+    end
+  end
+  if sw = .nil then sw = .CiscoSwitch~new
+  sess = .CiscoSession~new(sw)
+  /* restore session mode by replaying mode-affecting CLI in prefix silently?
+     journal CLI replay from jumped point needs mode; derive from prefix */
+  do i = 1 to jumped
+    e = entries[i]
+    if e~left(4) = "CLI " then do
+      sw~recording = .false
+      /* only mode tracking: exec would duplicate config; use mode-only */
+      cmd = e~substr(5)
+      if cmd~left(1) = "[" then parse var cmd . "]" cmd
+      self~trackMode(sess, cmd~strip)
+      sw~recording = .true
+    end
+  end
+  stepped = 0
+  do i = jumped + 1 to entries~items
+    e = entries[i]; stepped = stepped + 1
+    if e~left(4) = "CLI " then do
+      cmd = e~substr(5)
+      if cmd~left(1) = "[" then parse var cmd . "]" cmd
+      sess~exec(cmd~strip)
+    end
+    else if e = "TICK" then sw~advanceTick
+    else if e~left(6) = "FRAME " then do
+      parse var e . src dst port vlan proto sip dip dport size
+      sw~injectFrame(src,dst,port,vlan,proto,sip,dip,dport,size)
+    end
+  end
+  return .array~of(jumped, stepped, sw~stateDigest, sw)
+::method trackMode
+  use arg sess, line
+  w = line~word(1)~lower
+  select
+    when w = "enable" then do; sess~mode = "enable"; sess~setPrivilege(15); end
+    when w = "configure" then sess~mode = "config"
+    when w = "interface" then do; sess~mode = "config-if"; sess~setCurIf(sess~switch~ifaceByName(line~word(2))); end
+    when w = "vlan" then sess~mode = "config-vlan"
+    when w = "line" then sess~mode = "config-line"
+    when w = "ip" then sess~mode = "config-acl"
+    when w = "end" then sess~mode = "enable"
+    when w = "exit" then do
+      if sess~mode = "config" then sess~mode = "enable"
+      else if sess~mode = "enable" then sess~mode = "user"
+      else sess~mode = "config"
+    end
+    otherwise nop
+  end
+
+::class SwitchPort public
+/* Tom API port object: A~port(1) */
+::method init
+  expose sw number
+  use arg sw, number
+::method switch; expose sw; return sw
+::method kind; return "switch-port"
+::method displayName
+  expose sw number; return sw~hostname "GigabitEthernet0/"number
+::method platform; return "Cisco IOS emulator v2.1"
+::method capabilities; return "Switch IGMP"
+::method ipAddress; expose sw; return sw~sviIp
+::method macAddress; return ""
+::method variedOff; return .false
+::method number; expose number; return number
+::method name; expose number; return "GigabitEthernet0/"number
+::method short; expose number; return "Gi0/"number
+::method iface
+  expose sw number
+  return sw~ifaceByName("GigabitEthernet0/"number)
+::method connection
+  expose sw number
+  return sw~connectionFor("GigabitEthernet0/"number)
+::method connector
+  expose sw number
+  return sw~connectorFor("GigabitEthernet0/"number)
+::method up
+  f = self~iface; return f["up"] & \f["errDisabled"]
+::method linkState
+  expose sw
+  return sw~linkStateFor(self~iface)
+::method injectFault
+  expose sw
+  use arg type, params
+  c = self~connector
+  if c \= .nil then return c~injectFault(type, params)
+  out = self~connection~injectFault(type, params)
+  if out~left(1) \= "%" then sw~controlSync("fault inject" type self~name)
+  return out
+::method clearFault
+  expose sw
+  use arg type
+  c = self~connector
+  if c \= .nil then return c~clearFault(type)
+  out = self~connection~clearFault(type)
+  if out~left(1) \= "%" then sw~controlSync("fault clear" type self~name)
+  return out
+::method injectFrame
+  expose sw number
+  use arg src, dst, vlan, proto, srcIp, dstIp, dstPort, size
+  if \vlan~datatype("W") then vlan = 0
+  if proto = "" then proto = "ip"
+  return sw~injectFrame(src, dst, "Gi0/"number, vlan, proto, srcIp, dstIp, dstPort, size)
+::method string
+  expose sw number
+  return sw~hostname || ":GigabitEthernet0/"number
+
+::class NetworkConnector public subclass NetworkConnection
+/* Tom API:
+     Bridge = .NetworkConnector~new
+     Bridge~connect(A~port(1), B~port(22), .NetworkConnector~fibre)
+   A connector is itself a NetworkConnection element: faults inject
+   on it, frames traverse it, link state shows at both ends. */
+::method fibre class; return "fibre"
+::method copper class; return "copper"
+::method dac class; return "dac"
+::method serial class; return "serial"
+::method wireless class; return "wireless"
+::method properties class
+  use arg medium
+  select
+    when medium = "fibre" then return self~propsOf("speed",10000,"mtu",9000,"latency",0,"maxLength","10000m")
+    when medium = "copper" then return self~propsOf("speed",1000,"mtu",1500,"latency",1,"maxLength","100m")
+    when medium = "dac" then return self~propsOf("speed",10000,"mtu",9000,"latency",0,"maxLength","5m")
+    when medium = "serial" then return self~propsOf("speed",2,"mtu",1500,"latency",4,"maxLength","15m")
+    when medium = "wireless" then return self~propsOf("speed",300,"mtu",1500,"latency",3,"maxLength","100m")
+    otherwise return .nil
+  end
+::method propsOf class
+  d = .directory~new
+  do i = 1 to arg() by 2; d[arg(i)] = arg(i+1); end
+  return d
+::method init
+  expose medium endA endB props pending ctick peerHost peerPort stub
+  use arg cname
+  if arg(1) = "" then cname = "bridge"
+  self~init:super(cname, "connector")
+  medium = ""; endA = .nil; endB = .nil; props = .nil
+  pending = .array~new; ctick = 0; peerHost = ""; peerPort = ""; stub = .false
+  .NetworkConnector~allConnectors~append(self)
+::method allConnectors class
+  if .local["CISCO_CONNECTORS"] = .nil then .local["CISCO_CONNECTORS"] = .array~new
+  return .local["CISCO_CONNECTORS"]
+::method medium; expose medium; return medium
+::method pendingCount; expose pending; return pending~items
+::method properties
+  expose props; return props
+::method setName
+  use arg newName; self~name = newName
+::method ends
+  expose endA endB; return .array~of(endA, endB)
+::method attachEnd
+  use arg end
+  if end~kind = "endpoint" then return end~attachConnector(self)
+  end~switch~registerConnector(end~name, self)
+  return "attached" end~string
+::method detachEnd
+  use arg end
+  if end = .nil then return "detached none"
+  if end~kind = "endpoint" then return end~detachConnector(self)
+  end~switch~unregisterConnector(end~name)
+  return "detached" end~string
+::method connect
+  /* ends are SwitchPort or NetworkEndpoint (duck-typed, see ADAPTER.md) */
+  expose medium endA endB props stub
+  use arg portA, portB, mediumArg
+  if endA \= .nil then return "% Connector already connected:" self~name
+  if portA = .nil | portB = .nil then return "% Invalid port or endpoint"
+  if \portA~hasMethod("connector") | \portB~hasMethod("connector") then -
+    return "% Invalid port or endpoint: connector method required"
+  if portA~connector \= .nil then -
+    return "% Port already connected" portA~string
+  if portB~connector \= .nil then -
+    return "% Port already connected" portB~string
+  if portA == portB then -
+    return "% Cannot connect a port to itself" portA~string
+  if portA~kind = "switch-port", portB~kind = "switch-port", -
+     portA~switch == portB~switch, portA~number = portB~number then -
+    return "% Cannot connect a port to itself" portA~string
+  if portA~kind = "switch-port", \portA~up then -
+    return "% Port is shutdown" portA~string
+  if portB~kind = "switch-port", \portB~up then -
+    return "% Port is shutdown" portB~string
+  medium = mediumArg~lower
+  props = .NetworkConnector~properties(medium)
+  if props = .nil then return "% Unknown connector medium" mediumArg
+  endA = portA; endB = portB; stub = .false
+  self~attachEnd(portA); self~attachEnd(portB)
+  self~notifySwitches("connect" self~name)
+  note = ""
+  if portA~kind = "endpoint", portA~variedOff then -
+    note = note "link varied-off at" portA~name
+  if portB~kind = "endpoint", portB~variedOff then -
+    note = note "link varied-off at" portB~name
+  return "Connected" portA~string "<-"medium"->" portB~string -
+    "speed" props["speed"] "mtu" props["mtu"] "latency" props["latency"] || note
+::method disconnect
+  expose endA endB medium
+  if endA = .nil then return "% Connector not connected:" self~name
+  oldA = endA; oldB = endB
+  self~detachEnd(endA); self~detachEnd(endB)
+  endA = .nil; endB = .nil; medium = ""
+  do e over .array~of(oldA, oldB)
+    if e \= .nil, e~kind = "switch-port" then -
+      e~switch~controlSync("disconnect" self~name)
+  end
+  return "Disconnected" self~name
+::method notifySwitches
+  expose endA endB; use arg reason
+  do e over .array~of(endA, endB)
+    if e \= .nil, e~kind = "switch-port" then do
+      e~switch~logMsg("%LINK-3-UPDOWN: Interface" e~name reason)
+      e~switch~controlSync(reason)
+    end
+  end
+  return ""
+::method injectFault
+  use arg type, params, atTick
+  out = self~injectFault:super(type, params, atTick)
+  if out~left(1) \= "%" then self~notifySwitches("fault inject" type self~name)
+  return out
+::method clearFault
+  use arg type, atTick
+  out = self~clearFault:super(type, atTick)
+  if out~left(1) \= "%" then self~notifySwitches("fault clear" type self~name)
+  return out
+::method peerOf
+  expose endA endB; use arg sw, portName
+  if endA \= .nil, endA~kind = "switch-port", -
+     endA~switch == sw, endA~name = portName then return endB
+  if endB \= .nil, endB~kind = "switch-port", -
+     endB~switch == sw, endB~name = portName then return endA
+  return .nil
+::method peerOfEnd
+  expose endA endB; use arg end
+  if endA == end then return endB
+  if endB == end then return endA
+  return .nil
+::method deliver
+  use arg fromSw, fromPort, src, dst, vlan, proto, srcIp, dstIp, dstPort, size, payload
+  fromEnd = .nil
+  ends = self~ends
+  do e over ends
+    if e \= .nil, e~kind = "switch-port", e~switch == fromSw, -
+       e~name = fromPort then fromEnd = e
+  end
+  if fromEnd = .nil then return "DROP connector-no-peer" fromPort
+  return self~deliverFromEnd(fromEnd, src, dst, vlan, proto, srcIp, dstIp, -
+    dstPort, size, payload)
+::method deliverFromEnd
+  expose props pending ctick stub
+  use arg fromEnd, src, dst, vlan, proto, srcIp, dstIp, dstPort, size, payload
+  if stub then return "DROP connector-peer-missing reconnect-required"
+  peer = self~peerOfEnd(fromEnd)
+  if peer = .nil then return "DROP connector-no-peer" fromEnd~string
+  if fromEnd~kind = "endpoint", fromEnd~variedOff then -
+    return "DROP endpoint-varied-off" fromEnd~name
+  if peer~kind = "endpoint", peer~variedOff then -
+    return "DROP endpoint-varied-off" peer~name
+  if \size~datatype("W") then size = 64
+  if size > props["mtu"] then do
+    self~incDropped
+    return "DROP connector-mtu" self~name "size" size "mtu" props["mtu"]
+  end
+  verdict = self~traverse("connector", src, dst, vlan, size, ctick)
+  parse var verdict action rest
+  if action = "DROP" then return "DROP" rest
+  if action = "RETAG" then parse var rest vlan
+  if action = "SPOOF" then parse var rest src
+  latency = props["latency"]
+  if action = "DELAY" then latency = latency + rest~word(1)
+  if latency > 0 then do
+    pending~append(.array~of(ctick + latency, peer, src, dst, vlan, proto, srcIp, dstIp, dstPort, size, payload))
+    return "DELAYED" self~name "latency" latency "ticks"
+  end
+  return self~deliverNow(peer, src, dst, vlan, proto, srcIp, dstIp, dstPort, size, payload)
+::method deliverNow
+  use arg peer, src, dst, vlan, proto, srcIp, dstIp, dstPort, size, payload
+  if peer~kind = "endpoint" then do
+    frame = .directory~new
+    frame["srcMac"] = src~upper; frame["dstMac"] = dst~upper
+    frame["vlan"] = vlan; frame["proto"] = proto
+    frame["srcIp"] = srcIp; frame["dstIp"] = dstIp
+    frame["dstPort"] = dstPort; frame["size"] = size
+    frame["payload"] = payload
+    return peer~name":"peer~receiveFrame(frame)
+  end
+  psw = peer~switch
+  was = psw~recording; psw~recording = .false
+  psw~setDelivering(.true)
+  d = psw~injectFrameNow(src, dst, peer~name, vlan, proto, srcIp, dstIp, dstPort, size, "", payload)
+  psw~setDelivering(.false)
+  psw~recording = was
+  return psw~hostname":"d
+::method advanceTick
+  expose pending ctick
+  ctick = ctick + 1
+  out = ""; keep = .array~new; due = .array~new
+  do item over pending
+    if item[1] <= ctick then due~append(item)
+    else keep~append(item)
+  end
+  pending = keep
+  do item over due
+    out = out self~deliverNow(item[2],item[3],item[4],item[5],item[6],item[7],item[8],item[9],item[10],item[11])
+  end
+  return out~strip
+::method freezeLine
+  expose medium endA endB stub peerHost peerPort
+  use arg sw, localPort
+  if stub then -
+    return "CONNECTOR" self~name medium localPort peerHost peerPort self~serialise
+  peer = self~peerOf(sw, localPort)
+  if peer = .nil then -
+    return "CONNECTOR" self~name medium localPort "none" "none" self~serialise
+  if peer~kind = "endpoint" then -
+    return "CONNECTOR" self~name medium localPort peer~name peer~name self~serialise
+  return "CONNECTOR" self~name medium localPort peer~switch~hostname peer~name self~serialise
+::method restoreStub
+  expose medium endA endB props stub peerHost peerPort
+  use arg cname, mediumArg, sw, localPort, peerHostArg, peerPortArg, rest
+  self~setName(cname)
+  medium = mediumArg; peerHost = peerHostArg; peerPort = peerPortArg
+  props = .NetworkConnector~properties(medium)
+  stub = .true
+  parse var localPort "GigabitEthernet0/" num
+  endA = sw~port(num); endB = .nil
+  /* rest is serialise output: CONN name kind frames... */
+  parse var rest . . connRest
+  self~restore(connRest)
+::method reconnect
+  /* complete a thawed stub with the real peer port */
+  expose endA endB stub peerPort
+  use arg peer
+  if \stub then return "% Connector already connected:" self~name
+  if peer~connector \= .nil then return "% Port already connected" peer~string
+  if peer~name \= peerPort then -
+    return "% Peer port mismatch expected" peerPort "got" peer~name
+  endB = peer; stub = .false
+  self~attachEnd(peer)
+  self~notifySwitches("reconnect" self~name)
+  return "Reconnected" self~name "to" peer~string
+::requires "Pcap.cls"

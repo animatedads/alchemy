@@ -1,0 +1,480 @@
+# Cisco switch emulator v2.1
+
+Architecture: Tom Dyer. Code: Muse, 28 Dec 2026. Clean room:
+IOS CLI shapes from general knowledge, no Cisco code or manual text.
+
+Why: a switch is exactly what an LLM must never improvise. The
+emulator holds state, decisions are deterministic, unknown or
+ambiguous commands are refused by name. Model follows AlchemyOS4
+(ooRexx objects emulating the whole system surface, checks counted)
+and the S/370 machine's network state features.
+
+## Surface
+Modes user/enable/config/config-if/config-vlan/config-line/config-acl,
+`?` help, unambiguous abbreviations, `% Invalid input` /
+`% Ambiguous command` refusals. Hostname, enable secret (hashed,
+never echoed in running-config), 24x GigabitEthernet + SVIs,
+description, access/trunk, access vlan, trunk allowed list,
+shutdown, SVI ip address, vlan name, spanning-tree portfast,
+static MAC entries. Show running-config, vlan brief, interfaces
+status, mac address-table, spanning-tree summary, version,
+access-lists.
+
+Forwarding: injectFrame(src,dst,port,vlan,proto,srcIp,dstIp,dstPort)
+returns FORWARD/FLOOD/DROP with reason. MAC learning, unknown
+unicast and broadcast flood within VLAN only, trunk allowed/prune,
+shutdown drop, hairpin, cross-VLAN drop. Standard/extended ACLs,
+first match, implicit deny, hit counters, in/out on interface/SVI.
+
+Persistence: write memory / copy running-config startup-config,
+reload exact, erase startup-config.
+
+## State features (S/370 style)
+- Journal: every CLI line and injected frame recorded; replaying a
+  journal on a fresh switch reproduces identical state digest.
+- Freeze/thaw: whole switch state serialised deterministically;
+  thaw then freeze is byte-identical.
+- State store: snapshots keyed by hash of journal prefix; replay
+  jumps to longest known prefix and steps only the remainder.
+- Vnet segments: named private networks; switches join via trunk
+  ports and exchange frames through the segment, not direct calls.
+
+## Run
+REXX_PATH=src rexx tools/switch.rex
+REXX_PATH=src rexx tests/run_tests.rex        (23 checks)
+REXX_PATH=src rexx tests/run_state_tests.rex  (9 checks)
+REXX_PATH=src rexx tests/run_fault_tests.rex  (34 checks)
+REXX_PATH=src rexx tests/run_api_tests.rex    (27 checks)
+REXX_PATH=src rexx tests/run_login_link_tests.rex (58 checks)
+REXX_PATH=src rexx tests/run_endpoint_tests.rex   (53 checks)
+REXX_PATH=src rexx tests/run_control_tests.rex    (81 checks)
+REXX_PATH=src rexx tests/run_pcap_tests.rex       (58 checks)
+REXX_PATH=src rexx tests/run_device_tests.rex     (37 checks)
+REXX_PATH=src rexx tests/run_cli_tests.rex        (56 checks)
+REXX_PATH=src rexx tests/run_footgun_tests.rex    (65 checks)
+REXX_PATH=src rexx tests/run_adversarial_tests.rex (53 checks)
+REXX_PATH=src rexx tests/run_bgp_tests.rex        (44 checks)
+REXX_PATH=src rexx tests/run_ops_tests.rex        (51 checks)
+REXX_PATH=src rexx demo_two_switches.rex
+REXX_PATH=src rexx demo_endpoints.rex
+REXX_PATH=src rexx demo_control_plane.rex
+REXX_PATH=src rexx demo_pcap.rex
+REXX_PATH=src rexx demo_network.rex
+REXX_PATH=src rexx demo_bgp.rex
+
+## Fault injection (v0.2)
+Every link a frame crosses -- access port, trunk to vnet segment,
+SVI, peer link -- is a NetworkConnection object; frames punch
+through its traverse() ingress and egress. Faults are deterministic,
+seeded, journalled as CLI, frozen/thawed with RNG state and counters,
+and included in state digest. Unknown fault/connection refused by name.
+
+CLI (enable mode): fault inject <connection> <type> [params],
+fault clear <connection> [type], show faults, show connections.
+Types: link-down, link-flap <period> <down> [seed], loss <pct> [seed],
+loss-every <n>, latency <ticks> (advanceTick delivers, order kept),
+corruption <pct> [seed] / corrupt-every <n> (FCS drop at receiver),
+duplex-mismatch (collision when frame arrives within 2 ticks of last),
+mtu <bytes> (oversize blackhole drop, named in decision),
+storm-control <rate> (broadcast cap per 100-tick window),
+wrong-vlan <vlan> (retag), mac-spoof <mac> (source rewrite, learning
+follows), stp-blocking. Frame size is injectFrame arg 9, default 64.
+
+Witnessed: each fault before/during/after clear, seeded loss pattern
+identical across runs, flap schedule + journal replay identical
+digest, freeze/thaw with active fault byte-identical, two-switch
+trunk link-down partitions then heals and relearns.
+Growth: v0.1 723 lines/32 checks, v0.2 1037 lines/66 checks,
+v0.3 1327 lines/93 checks, v0.4 1908 lines/151 checks,
+v0.5 2308 lines/204 checks, v0.6 3949 lines/285 checks, v0.7 4656 lines/343 checks,
+v0.8 5809 lines/380 checks, v0.9 6359 lines/436 checks, v1.0 6708 lines/501 checks, v1.1 6926 lines/554 checks, v1.2 7537 lines/598 checks, v1.3 7977 lines/649 checks, v1.4 8333 lines/675 checks, v1.5 8598 lines/695 checks, v1.6 8795 lines/711 checks, v1.7 8876 lines/724 checks, v1.8 9138 lines/740 checks, v1.9 9318 lines/757 checks, v2.0 9467 lines/771 checks, v2.1 9567 lines/783 checks (src/*.cls).
+
+## Tom API (v0.3)
+    A = .CiscoSwitch~new
+    B = .CiscoSwitch~new
+    Bridge = .NetworkConnector~new
+    Bridge~connect(A~port(1), B~port(22), .NetworkConnector~fibre)
+    A~cli
+    B~cli
+Port objects from switch~port(n): name, linkState, connector,
+injectFault/clearFault, injectFrame. Connector media class methods
+fibre/copper/dac/serial/wireless with named properties (speed, mtu,
+latency ticks, maxLength): fibre 10000/9000/0, copper 1000/1500/1,
+dac 10000/9000/0, serial 2/1500/4, wireless 300/1500/3.
+NetworkConnector is itself a NetworkConnection: Bridge~injectFault
+or CLI fault inject bridge link-down; link state notconnect at both
+ends. connect refuses double-connected ports, connector reuse,
+self-connect, shutdown ports and unknown media by name. Frames
+traverse connector, trunk VLAN tags preserved, peer forwarding
+decision returned. Medium MTU drops oversize by name; latency
+delivers on advanceTick.
+cli: A~cli(arrayOfLines) scripted, returns prompt+output array,
+session persists across calls; A~cli alone stdin loop with prompt
+per mode/hostname until exit/quit/EOF.
+Freeze includes connector (medium, local port, peer hostname/port,
+faults); thaw restores stub byte-identical, stub~reconnect(peerPort)
+completes it. Demo: demo_two_switches.rex.
+
+## Limits, named
+No routing beyond SVI, no real packets or sockets, no LLDP,
+no MST/RSTP timers (PVST convergence is synchronous BPDU rounds),
+ACL subset only, journal contains CLI lines as typed
+(including enable secret line: treat journals as sensitive),
+segment delivery is in-process; STP runs over connectors, vnet
+segments do not carry BPDUs. Fault model is
+frame-count/tick based, not wall-clock; latency queue is per-switch;
+ACL counter freeze not implemented (refused as unknown fault).
+
+## Friendly login, link, internal (v0.4)
+Interactive cli: banner motd/login (configurable, friendly default),
+Username:/Password: prompts when line console 0 has login local
+(default is no login, named in show users). Users:
+username X privilege 15 secret Y (hashed, never echoed; privilege
+1 default without privilege clause). Three failed attempts
+disconnect by name. Privilege 1 cannot configure terminal;
+enable with enable secret raises to 15. Logout/exit at user level
+returns to login interactively. Scripted cli(array) supplies login
+lines (password masked in echoed output) or second argument
+"bypass-login", named in output, never silent.
+See the link: show link / show connector / show interfaces Gi0/1
+detail (medium, peer switch/port, linkState both ends, negotiated
+speed/duplex/MTU, latency, faults, in/out/drop/error counters,
+last-flap-tick), show cdp neighbors [detail] (absent named when
+link down), ping and traceroute over SVI/connector topology,
+test link [port] probe with replies/round-trip ticks/loss.
+Determine all internal settings: show internal / show tech-support
+full deterministic dump (config, login/users hashed, VLANs,
+interfaces, MAC table, ACL counters, connections/faults/RNG,
+connectors, spanning-tree, buffers/queues, journal length,
+digests, tick); show internal json machine-readable variant.
+Secrets absent plaintext in both.
+
+## Endpoint adapter (v0.5)
+Neighbours plug in. NetworkEndpoint (src/NetworkEndpoint.cls) is a
+generic endpoint -- name, MAC, IP, VLAN, platform, capabilities --
+connectable via NetworkConnector to a switch port, or endpoint to
+endpoint. sendFrame/receiveFrame with a receive queue and NIC
+filtering, ICMP echo answered so ping works end to end, linkState,
+connector faults via the endpoint. varyOff/varyOn are VRYCFG
+*OFF/*ON: off drops the real port (linkState notconnect, CDP
+neighbour disappears, learned MAC ages out, frames refused/dropped
+by name), on restores and a gratuitous-ARP announce relearns the
+MAC. Switch ping/traceroute reach endpoint IPs; show link, CDP
+detail and show internal (text + JSON) name endpoint peers.
+ADAPTER.md is the exact duck-typed interface an AlchemyOS4 line
+description or S/370 3172 station implements/calls, with no
+dependency on switch internals. Demo: demo_endpoints.rex (OS4-like
+line + MVS-like station, ping, vary off partition, vary on heal).
+Endpoint freeze/thaw byte-identical incl queue and varied state;
+switch freeze names endpoint peers, thawed stub reconnects to the
+endpoint. Limits: in-process, payload single token, one
+connector/MAC/IP/VLAN per endpoint, no DHCP/ARP resolution beyond
+announce.
+
+## L2 control plane (v0.6)
+Deterministic cursed control plane, all reconverging on connect,
+disconnect, fault inject/clear, config change and VRYCFG vary:
+- STP (PVST subset): per-VLAN root election by priority then
+  bridge MAC (derived from hostname unless
+  `spanning-tree bridge-address` set), simultaneous BPDU exchange
+  rounds, root/designated/alternate-blocking roles, port-priority
+  and cost, root guard, BPDU guard err-disable on portfast ports,
+  topology-change count with selective MAC fast-aging, BPDU
+  journal. `show spanning-tree [detail|vlan N|interface X]`.
+  Blocking ports drop data frames by name; broadcast loops are
+  broken by the alternate port. Ping/test-link respect blocking.
+- EtherChannel: `channel-group N mode active|passive|on`
+  (LACP), `desirable|auto` (PAgP subset), logical Port-channel
+  interface, flow-hash member selection
+  (`port-channel load-balance`), member fault failover,
+  passive/passive suspended by name. `show etherchannel
+  [summary|detail]`, `show lacp neighbor`.
+- Port-security: maximum, sticky (learned MACs in running-config),
+  static secure MACs, violation restrict/shutdown, err-disable
+  with manual clear, shutdown/no-shutdown recovery, timed
+  `errdisable recovery cause psecure-violation interval`.
+  `show port-security [interface X]`.
+- DTP: `switchport mode dynamic auto|desirable`, nonegotiate,
+  negotiated mode drives forwarding/STP/VTP. `show dtp`.
+- VTP: domain/mode server|client|transparent|off, version 1|2
+  (3 refused by name), password, revision propagation over
+  trunks, transparent relay, client database read-only, equal-
+  revision conflict named, and the revision trap: a higher
+  revision overwrites even a server, named in `show vtp status`
+  events. `show vtp [status|counters]`.
+Control state (STP roles/BPDU journal, VTP counters/events,
+port-security dynamic MACs/violations/err-disable) is in freeze/
+thaw, state digest, show internal text and JSON.
+Demo: demo_control_plane.rex.
+
+## Pcap replay/capture (v0.7)
+Classic pcap only (src/Pcap.cls): both endians, micro/nano
+resolution, LINKTYPE_ETHERNET. Pcapng and other linktypes refused
+by name; truncated/corrupt records refused by name with file
+offset, no partial replay. Ethernet/VLAN (stacked tags)/IPv4/
+TCP/UDP/ICMP/ARP headers parsed deterministically; payloads are
+never executed, only length/hex carried.
+- `.Pcap~read(file)`, `.Pcap~write(file, frames, "little micro")`
+  (raw frames round-trip byte-identical), `.Pcap~show(file)`,
+  `.Pcap~buildFrame(spec)` with real IP/TCP/UDP/ICMP checksums.
+- `.Pcap~replay(file, switch~port(n)|endpoint, "fast|recorded|10x
+  filter <expr>")`: recorded relative ticks or fast, decisions
+  journalled on the switch, replay digest deterministic.
+- Filter subset: host, src/dst host, ether host, port, src/dst
+  port, vlan, proto, tcp/udp/icmp/arp/ip, broadcast, and/or/not
+  and parentheses. Unknown tokens refused by name.
+- Capture egress: `switch~startCapture(file)` /
+  `stopCapture`, CLI `capture start <file>` / `capture stop`;
+  trunk egress VLAN-tagged in the capture.
+- CLI: `show pcap <file>`, `replay pcap <file> interface Gi0/1
+  [fast|recorded|10x] [filter <expr>]`.
+Demo: demo_pcap.rex.
+
+## Internet + test devices (v0.8)
+src/NetworkDevices.cls (require it; it pulls in CiscoSwitch+Pcap):
+deterministic in-process devices speaking frame tokens through
+NetworkConnectors and switches. Services answer named tokens;
+unknown names/hosts/ports refused by name; no payload execution.
+Latency/loss are connector faults; device sends pump connector
+ticks deterministically (bounded) so copper latency elapses.
+- .TestHost(name,mac,ip,vlan): port, dhcp client, arp, ping,
+  dnsLookup, tcpConnect probe, httpGet token, ntp; answers ICMP/
+  ARP. Freeze/thaw byte-identical (connector reconnected by
+  topology, not frozen).
+- .TestServer(name,mac,ip,vlan): http pages, dns records, open
+  ports (7/53/80 default), echo/http/dns/ntp/icmp/arp services,
+  counters. Freeze/thaw.
+- .Internet(name): wan port, gateway 203.0.113.1, DNS
+  203.0.113.53, NTP 203.0.113.123, public hosts by name/IP
+  (addPublicHost), DHCP pool (setDhcpPool), NXDOMAIN / unknown
+  host / pool exhaustion / closed port refused by name.
+  Freeze/thaw incl pool and allocations.
+- .Router(name): addInterface returns DevicePort, static routes
+  (longest prefix, connected), NAT inside/outside with reverse
+  mappings, ACLs first-match with hit counters, DHCP relay.
+  .Firewall is Router with default policy deny (router permits).
+  No-route/ACL-deny/unknown-ARP named drops. Freeze/thaw.
+- .Network~new(name): add(device/switch), link(aPort,bPort,
+  medium) returns connector, topology, sendHttp(host,name,path),
+  captureStart/captureStop merges switch egress captures into one
+  pcap of the run (device-only links not captured, named limit),
+  freeze is a topology/journal manifest (device freeze separate).
+Demo: demo_network.rex -- OS4 endpoint + host + switch + router/
+NAT + internet: DHCP via relay, ARP/ping OS4, DNS+HTTP through
+NAT captured to pcap, NXDOMAIN named, VRYCFG off/on partition/heal.
+
+## CLI fidelity (v0.9)
+From Tom's IOS cheat sheet, each witnessed in run_cli_tests.rex:
+- `do <exec-command>` in any config mode, stays in config mode;
+  refused by name in exec mode.
+- Output pipes: `show ... | include|exclude|section|begin <pat>`
+  (regex if it parses, else substring; section = header plus its
+  indented body). Unknown pipe refused by name.
+- `interface range Gi0/1-20` (also comma lists): bulk config
+  applies to every member, prompt (config-if-range)#, invalid
+  ranges refused by name.
+- no-forms reverse config: no description, no switchport access
+  vlan (back to 1), no ip address, no hostname (back to Switch),
+  no enable secret, no banner motd/login, no ip default-gateway,
+  no switchport trunk allowed vlan (back to all), no ip
+  access-group in/out, no spanning-tree cost/port-priority, no name.
+- Trunk allowed trap exactly: plain `switchport trunk allowed
+  vlan 30` REPLACES the list; `add`/`remove`/`except`/`none`/`all`
+  adjust it. Bad VLANs refused by name.
+- `show startup-config` reads nvram (write memory saves in-memory
+  and to file if set; unsaved running changes diverge, witnessed).
+  Reload resets to factory then applies startup; no startup =
+  factory defaults, named.
+- `show logging buffered`: deterministic tick-timestamped log of
+  link up/down, shutdown, fault inject/clear, err-disable, reload,
+  write memory.
+- `ip default-gateway` + `show ip route` (connected C, candidate
+  default S*, gateway of last resort), `show ip int br` wording.
+- `end` and Ctrl-Z token (^Z / ctrl-z) leave config for enable.
+- Tab completion in scripted cli: unambiguous completes, ambiguous
+  refused by name with candidates. `?` at argument position lists
+  next words / argument shapes (interface, vlan, gateway, trunk
+  allowed options with the replace trap named).
+
+## Foot-gun fidelity (v1.0)
+Tom's darker side, each witnessed in run_footgun_tests.rex:
+trunk allowed plain list replaces; `vlan database` modal edits
+vlan.dat separate from running-config (exit applies, abort
+discards; vlan.dat survives write erase + reload); VTP higher
+revision overwrites; `no switchport` routed port wipes L2 config
+and drops L2 frames by name; `debug all` CPU pegs (CLI lag
+5 ticks/command) until `undebug all`, `show debugging`;
+`reload in N` parachute + `reload cancel`, unsaved config lost
+on reload; `write erase` vs `wr`; typo at exec with
+ip domain-lookup freezes 30 ticks translating, `no ip
+domain-lookup` invalid immediately; `logging synchronous`
+reprints log + prompt inline; `ip routing` ignores
+ip default-gateway (named in show ip route); MAC table hyphen
+vs dot by train setting (`train mac-format hyphen`); show ip
+int br wording; ACL implicit deny on `access-class` VTY lockout;
+`transport input ssh` before RSA keys lockout until
+`crypto key generate rsa`; `service password-encryption` type 7
+reversible weak (named in running-config, decode witnessed) vs
+enable secret type 5 hash.
+Torture test for LLMs: tools/torture.rex questions prints 15
+decision scenarios; score answers.txt (id=token lines) scores
+them against the witnessed key.
+
+## Adversarial batch 3 (v1.1)
+Witnessed in run_adversarial_tests.rex: portfast+BPDU-guard
+err-disable limbo, shutdown/no-shutdown and timed errdisable
+recovery; native VLAN mismatch untagged cross-VLAN delivery
+with %CDP-4-NATIVE_VLAN_MISMATCH; duplex auto vs hardcoded full
+falls back half with late collisions under load (logged);
+copy startup-config running-config merges vs configure replace
+replaces (vlan.dat VLANs survive both, trap); wrong-args refused
+per command by name; numbered ACL no access-list deletes whole
+list vs named ACL no <sequence> deletes one line; DTP dynamic
+desirable/auto accidental trunk; enable secret overrides enable
+password; banner delimiter truncation executing the rest;
+clock set lost on reboot, log timestamps use clock while set;
+terminal monitor copies console logs to VTY, off by default.
+
+## BGP deterministic (v1.2)
+On .Router (src/NetworkDevices.cls): router~bgpCli(arrayOfLines)
+with IOS shapes -- router bgp ASN, bgp router-id, neighbor
+remote-as/next-hop-self/soft-reconfiguration inbound/activate/
+route-map in|out/prefix-list in|out/shutdown, network mask,
+route-map permit/deny seq with match ip address prefix-list /
+match as-path and set local-preference/metric/weight,
+ip prefix-list seq permit/deny, no bgp default ipv4-unicast +
+address-family ipv4 neighbor activate.
+States Idle/Active (failing named: peer-not-found, peer-no-bgp,
+remote-as-mismatch, not reciprocally configured)/Established.
+network exact-match only, otherwise silent nothing. iBGP
+next-hop unchanged and unreachable unless next-hop-self.
+Route-map and prefix-list implicit deny. Accidental transit
+between two eBGP peers witnessed, stopped by prefix-list
+outbound or route-map inbound. clearBgp("*","hard"|"soft-in"|
+"soft-out"); soft-reconfiguration received-routes pre-policy,
+absent named without it. Address-family activate trap:
+Established but no routes until activated.
+showBgpSummary/Table/Advertised(peer)/Received(peer). Best path
+deterministic subset named: weight, local-pref, locally
+originated, AS-path length, origin, MED, eBGP>iBGP, oldest,
+router-id; unreachable next-hop loses. AS-loop rejected.
+Demo: demo_bgp.rex (switch + three routers, transit leak then
+prefix-list). Freeze/thaw includes BGP config.
+
+## OSPF and operations (v1.3)
+Router OSPF: ospfCli router ospf/router-id/network wildcard
+area/passive-interface default + no passive-interface/
+redistribute connected [subnets]. Adjacency Down (passive
+trap)/Init/ExStart (MTU mismatch stuck, named)/Full;
+redistribute without subnets classful only; router-id change
+pending until clearOspfProcess. showOspfNeighbor/Routes.
+Switch: show ip route codes C/L/S/O/B with local /32;
+etherchannel summary flags P/I/s/D; show power inline budget
+granted/denied (power inline consumption/never); show env all;
+show processes cpu sorted (debug all pegs top); TDR cable
+diagnostics copper only with distance to cable-break fault;
+dir flash:/show boot; delete flash:vlan.dat vs write erase
+leaving VLANs; config-register 0x2142 skip startup blank boot;
+show archive config differences; terminal length pagination
+--More--, length 0 disables.
+
+## STP/security/SPAN/HSRP (v1.4)
+STP mode pvst/rapid-pvst (mst refused named), summary with
+blocked ports, show spanning-tree blockedports, root primary
+relative priority trap (8192 -> 4096, not fixed 24576), guard
+root BKN* root-inconsistent drops data. ARP table learned,
+show ip arp, clear arp-cache (static retained). DHCP snooping:
+untrusted server offers dropped named, trusted uplink passes,
+bindings learned; DAI drops ARP without binding (static server
+disappears) until ip arp inspection binding added. Port-security
+sticky into running-config witnessed. SPAN monitor session
+source/destination: destination stops normal traffic, mirrored
+frames to pcap file. show ip cef cached table diverges from
+route after change until clear ip cef. default interface wipes.
+service timestamps log datetime msec verbose log stamps.
+HSRP/VRRP standby group priority election Active/Standby,
+failover when active shuts/faults. show standby brief.
+
+## VRF/multicast/QoS/VTY/inventory (v1.5)
+ip vrf + ip vrf forwarding wipes interface IP with polite
+notice; ping vrf/show ip route vrf isolation. IGMP snooping
+groups, querier aging silent multicast death, ip mroute RPF
+drops. storm-control broadcast level action shutdown
+err-disables. policy-map/service-policy counters, mls qos
+global off makes interface trust ignored, on makes effective.
+exec-timeout per VTY range, line vty 0-4 vs 5-15 split trap
+(show line), suspended sessions suspend/resume/disconnect,
+show inventory SFP media mismatch vs connector.
+
+## NAT/ACL Packet pipeline (v1.6)
+Tom glass-box design: Packet object with trace array, strict
+order ACL_IN pre-NAT, outside->inside NAT before routing,
+routing, inside->outside NAT after routing, ACL_OUT post-NAT,
+verdicts named per stage. NAT tuple recorded before srcIP
+rewrite (inside local preserved in PAT table). Trace exposed
+via packetTest and Router showInternal. Forgotten ip nat
+inside/outside does nothing named; missing overload first host
+grabs address, rest fail; PAT translations/statistics, clear
+translations kills sessions. Stateless ACL return blocked vs
+established permit; ZBFW zone-pair inspect + self-zone lockout;
+numbered ACL delete leaves empty list permitting all fail-open.
+
+## Multi-admin (v1.7)
+Concurrent VTY sessions (newVtySession) same running-config,
+no lock, last-writer-wins; show users/who asterisk own;
+clear line vty N boots admin; copy running startup persists
+other admin half-finished work; configuration mode exclusive
+lock, hung session blocks, clear line recovery; reload in
+collision named, show reload; VTY exhaustion refused.
+Journal records line+username+command (who typed what).
+
+## VoIP/CME overloadable (v1.8)
+CME is separate optional src/Cme.cls: TelephonyService, Ephone,
+EphoneDn, CnfFileGenerator, TftpServer, PhoneEndpoint. Core
+knows only registerCme hook; without module telephony commands
+refused module-not-loaded. Subclass/override registerPhone,
+generateCnf, assignDn, firmwareLoad (demo_cme.rex LabCme).
+Voice VLAN mini-trunk, CDP tells phone voice VLAN (no cdp ->
+data VLAN wrong DHCP no option150 Registering), DHCP option150,
+PoE POWER_DENIED budget/never, port-security max1 phone+PC
+err-disable, QoS DSCP EF counters, create cnf-files forgotten,
+ip source-address SVI down UNREGISTERED, max-ephones, auto
+assign CEO extension, TFTP brick bootloop, reload kills calls,
+dual-line hold/transfer.
+
+## AAA/RADIUS overloadable (v1.9)
+Separate optional src/Aaa.cls: AaaService + RadiusProvider
+endpoint via NetworkConnector to switch port. Core hook
+registerAaa; without module AAA commands refused named.
+aaa new-model lockout no local fallback dead server; fallback
+only unreachable not Access-Reject; deadtime+timeout hang
+ticks; source-interface NAS mismatch silent drop ping
+reachable; 802.1X/MAB sessions VLAN assignment; test aaa;
+show aaa servers ALIVE/DEAD; RADIUS priv-lvl av-pair; TACACS+
+per-command contrast/subset. Provider disconnect()/varyOff/
+cable pull, faults, reconnect heals, accidental disconnect
+during 802.1X named. Duplicate provider same IP/MAC/name:
+ARP flap, seeded answer race, wrong shared secret reject,
+flapping ALIVE/DEAD, duplicate detection named.
+
+## Model profiles + WiFi/WLC overloadable (v2.0)
+Switch models gate commands wrong-model named: 2960 L2
+(ip routing/CME refused), 3560/3750 L3, 9800 WLC IOS XE,
+AireOS 5508 non-IOS syntax. Separate optional src/Wifi.cls:
+Wlc9800, AireOs5508, AccessPoint endpoint, Wlan. CAPWAP join
+DHCP option43 hex/DNS discovery, UDP5246/7 blocked, cert/
+clock skew DTLS fail, FlexConnect trunk vs Local access
+mismatch full bars no traffic, WLAN/AP group invisible SSID,
+9800 tag soup missing tag broadcasts nothing, Auto-RF channel
+width interference throughput. Overload joinAp/assignWlan/
+rfPlan by subclassing.
+
+## Web GUI stub (v2.1)
+No actual web server. Optional src/WebGui.cls HttpRequest/
+WebGuiStub; core hook registerWebGui, module-not-loaded named.
+ip http server/secure-server, authentication local/aaa
+mismatch cannot login GUI, self-signed cert CPU spike ticks,
+GUI change ugly CLI block journalled as GUI session, Express
+Setup MODE wipe/10.0.0.1, CCP/SDM generated ACL names refuse
+hand-edited parse, ASDM preview commands, Java plugin 404
+while CLI says Enabled. HttpRequest returns status/body token.
