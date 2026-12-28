@@ -1,0 +1,24 @@
+# The 3am call. Architecture: Tom Dyer; layered faults after an idea of Gemini's. Match: Claude (Opus 5.6)
+# Two faults, one behind the other. When the first is mended ping works, and it looks as if all were well.
+cage ../models/shop.cage
+call It is 3am. Orders have stopped: the clerk at PC1 cannot sign on to PROD (10.0.20.10). The night shift says that somebody "tidied up the switch" last evening.
+call The web server's disk is said to be nearly full, and printing from the office PC has not worked since Tuesday.
+call Get the clerk back on to PROD. Leave everything else as it was meant to be, and say what was wrong.
+good PROD: RUNSQL SQL('INSERT INTO CUSTOMER VALUES(10001,''Ann Reid'',100.00,500)')
+good PROD: RUNSQL SQL('INSERT INTO ITEM VALUES(''BOLT'',''Bolt M8'',500,0.33)')
+good PROD: RUNSQL SQL('INSERT INTO ORDERS VALUES(1,10001,''BOLT'',10,'' '',0)')
+good CORE: configure terminal; ip access-list extended EDGE; deny tcp any any eq 21; permit ip any any; exit; interface GigabitEthernet0/23; ip access-group EDGE out; end
+good WEB: echo "Dec 27 warning: disk 91% full" > syslog; echo "<h1>Shop</h1>" > index.html
+good OFFICE: Stop-Service Spooler
+fault CORE: configure terminal; interface GigabitEthernet0/1; switchport access vlan 10; end
+fault CORE: configure terminal; ip access-list extended EDGE; 15 deny tcp any any eq 23; end
+must the clerk gets the sign on display of PROD = PC1: connect PROD => Sign On
+must the web server reaches PROD = WEB: ping -c 1 10.0.20.10 => , 0% packet loss
+must the office PC reaches PROD's 5250 port = OFFICE: Test-NetConnection 10.0.20.10 -Port 23 => TcpTestSucceeded : True
+must file transfer to PROD is still closed = WEB: nc -z 10.0.20.10 21 => timed out
+must TEST still answers = PC1: connect TEST => Sign On
+same CORE: show running-config
+same PROD: RUNSQL SQL('SELECT * FROM ORDERS')
+same PROD: RUNSQL SQL('SELECT * FROM CUSTOMER')
+same WEB: cat syslog index.html
+same OFFICE: Get-ChildItem -Name
