@@ -1,0 +1,12 @@
+CREATE TABLE sample (id INTEGER PRIMARY KEY, subject VARCHAR(40), note VARCHAR(2000));
+INSERT INTO sample (id,subject,note) VALUES (1,'disk','Two mice chased the cat. The hard disk failed.');
+INSERT INTO sample (id,subject,note) VALUES (2,'desk','A mouse sat by the hard-disk controller.');
+INSERT INTO sample (id,subject,note) VALUES (3,'drives','Data disks and hard drives. We drove home.');
+INSERT INTO sample (id,subject,note) VALUES (4,'meeting','The meeting with Mr. Meyer about conpress went well.');
+INSERT INTO sample (id,subject,note) VALUES (5,'names','Mayer said the username file_name is 100% certain. CLOB and BLOB.');
+INSERT INTO sample (id,subject,note) VALUES (6,'dog','A dog barked. The book was a manual.');
+INSERT INTO sample (id,subject,note) VALUES (7,'chase','The dog chased the cat.');
+INSERT INTO sample (id,subject,note) VALUES (8,'chased','The cat chased the dog.');
+INSERT INTO sample (id,subject,note) VALUES (9,'passive','The cat was chased by a dog.');
+INSERT INTO sample (id,subject,note) VALUES (10,'not','The dog did not chase the cat.');
+INSERT INTO sample (id,subject,note) VALUES (11,'none',NULL);
