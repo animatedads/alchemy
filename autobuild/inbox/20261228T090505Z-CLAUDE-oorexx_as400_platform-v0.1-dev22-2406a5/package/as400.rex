@@ -1,0 +1,74 @@
+/* as400.rex - the platform from a shell.  Architecture: Tom Dyer.  Code: Claude (Opus 5.6).
+ *   rexx as400.rex FOLDER                      commands from the keyboard, one a line (QSECOFR; --user NAME)
+ *   rexx as400.rex FOLDER run "COMMAND" ...    these commands
+ *   rexx as400.rex FOLDER attach PATH [LIB]    a source, or a folder of sources as a library: it goes to the CPU emulator
+ *   rexx as400.rex FOLDER source FILE LIB/SRCFILE    a file as a source member
+ *   rexx as400.rex FOLDER export LIB/SAVF FILE     a save file, to take to another system: attach FILE.as4sav there
+ *   rexx as400.rex FOLDER paper NUMBER FILE.svg [LIB/OUTQ]   a spooled file as a picture of its paper
+ *   AS400_SECONDS=5 AS400_STEPS=100000 before it: the most that one CALL may take
+ *   rexx as400.rex FOLDER serve [PORT [PORT]]  5250 terminals at 127.0.0.1:2323, and FTP at 127.0.0.1:2121
+ *   AS400_LDAP_URL=ldaps://HOST AS400_LDAP_USER='uid=&USER,ou=people,dc=..' before serve: a directory checks the passwords (README)
+ *   rexx as400.rex check FILE ...              the DDS referee: everything that is wrong in .pf .lf .dspf .prtf, by line and position
+ *   rexx as400.rex FOLDER screen               a 5250 session: type NAME=value; NAME=value; KEY
+ * FOLDER keeps the system; it is made when it is new. */
+args = .array~new; do x over .syscargs; args~append(x); end      /* as the shell parted them */
+user = "QSECOFR"; do i = args~items - 1 to 1 by -1; if args[i] == "--user" then do; user = args[i + 1]; args~delete(i + 1); args~delete(i); end; end
+if args~items = 0 then do; do i = 1 to 13; say sourceline(i); end; exit 2; end
+signal on syntax name failed
+if args[1] == "check" then do
+  bad = 0
+  do i = 2 to args~items
+    kind = pos(args[i]~lower~substr(args[i]~lastPos(".") + 1)~left(2), "pf lf ds pr"); kind = (kind + 2) % 3; if kind = 0 | \SysIsFile(args[i]) then do; say args[i] "is no file .pf, .lf .dspf or .prtf"; bad = 1; iterate; end
+    s = .stream~new(args[i]); r = .As400DdsReferee~new("PLDW"~substr(kind, 1), s~arrayIn); s~close
+    do x over r~problems; say args[i]":" x; end; if r~ok then say args[i]": no faults"; else bad = 1
+  end
+  exit bad
+end
+system = .As400System~new(args[1]); verb = "keys"; if args~items > 1 then verb = args[2]; bad = 0
+do x over .array~of("STEPS", "SECONDS"); v = value("AS400_" || x, , "ENVIRONMENT"); if v == "" then iterate                 /* the most one call may take */
+  if \v~datatype("W") | v < 1 then do; say "AS400_" || x "is a whole number from 1."; exit 2; end
+  if x == "STEPS" then system~callSteps = v; else system~callSeconds = v
+end
+if verb == "screen" then do
+  p = .context~package~loadPackage("As400Session.cls"); s = p~findClass("As400Session")~new(system)
+  do while s~state \== "ENDED"
+    say s~text; say "NAME=value; KEY (ENTER F3 PAGEDOWN), or a command alone:"; if lines() = 0 then leave
+    parse pull t; if s~state == "COMMAND" & t~pos("=") = 0 & wordPos(t~upper, "F3 F12 ENTER PAGEUP PAGEDOWN") = 0 & t \== "" then t = "CMDLINE="t
+    why = s~send(t); if s~state == "WAITS" then ignore = system~settle(s~job); if why \== "" then say "***" why; system~checkpoint
+  end
+  system~powerDown; exit 0
+end
+job = system~newJob("SHELL", user)
+if verb == "serve" then do
+  ports = .array~of(2323, 2121); do i = 1 to 2; if args~items > i + 1 then do; if \args[i + 2]~datatype("W") then do; say "The port is a number."; exit 2; end; ports[i] = args[i + 2] + 0; end; end
+  p = .context~package~loadPackage("As400Telnet.cls"); f = .context~package~loadPackage("As400Ftp.cls"); s = .context~package~loadPackage("As400Server.cls")
+  door = as400DoorOfHost(); if door == .nil then door = s~findClass("As400RunPassword")~new; net = system~network; wheel = s~findClass("As400Server")
+  net~server = p~findClass("As400TelnetServer")~new(system, door, ports[1]); net~server = f~findClass("As400FtpServer")~new(system, door, ports[2])
+  do n over net~servers; do l over net~startServer(n); say l; end; end
+  if door~isA(s~findClass("As400RunPassword")) then say "The password of this run, for every user:" door~text; else say "Passwords are checked by" door~string"; nobody else has one."; say "Telnet and FTP can be read on the way: from another machine come through ssh or XTP.  Ctrl-C ends the servers."
+  signal on halt name stop
+  do forever; all = .array~new; do n over net~servers; all~append(net~server(n)); end; done = wheel~turn(all, 1) + system~turn; do n over net~servers; net~server(n)~tick; end; if done > 0 then system~checkpoint; end
+end
+select case verb
+  when "keys" then do forever
+    call charOut , "> "; if lines() = 0 then leave
+    parse pull t; if wordPos(t~upper~strip, "EXIT SIGNOFF") > 0 then leave
+    o = settled(job, job~do(t)); if o~text \== "" then say o~text; system~checkpoint
+  end
+  when "run" then do i = 3 to args~items; o = settled(job, job~do(args[i])); if o~text \== "" then say o~text; if \o~ok then bad = 1; end
+  when "attach" then do; lib = ""; if args~items > 3 then lib = args[4]; do l over system~attach(job, args[3], lib); say l; if l~pos("is NOT created") > 0 then bad = 1; end; end
+  when "export" then say system~export(job, .As400Qualified~new(args[3]), args[4])
+  when "paper" then do; q = "QGPL/QPRINT"; if args~items > 4 then q = args[5]; q = .As400Qualified~new(q); o = job~locate(q~name, "*OUTQ", q~library, "*USE"); f = o~spooled(args[3]); if f == .nil then do; say "There is no spooled file" args[3] "in" o~qualified; bad = 1; end; else do; if SysIsFile(args[4]) then do; say args[4] "is there already."; bad = 1; end; else do; t = .stream~new(args[4]); t~charOut(as400PaperPicture(f)); t~close; say f~name "is drawn in" args[4]; end; end; end
+  when "source" then say system~attachSource(job, args[3], .As400Qualified~new(args[4]))
+  otherwise do; say "There is no" verb; bad = 2; end
+end
+system~powerDown; exit bad
+stop:
+  say "The servers end."; system~powerDown; exit 0
+failed:
+  if condition("O")~code == 4.1 then signal stop                              /* Ctrl-C inside of a method */
+  say as400Caught(condition("O"))~string; exit 1
+::routine settled                          /* a program that waits at a data queue: the system goes on until it is ready */
+  use strict arg job, o
+  if job~queueWait == .nil then return o; return job~system~settle(job)
+::requires "As400System.cls"
