@@ -1,0 +1,27 @@
+{
+ "kind": "article",
+ "id": "s370.guest",
+ "sphere": "ibm-4361",
+ "version": "0.4-dev15",
+ "title": "What MVS says of its devices",
+ "section": "use",
+ "summary": "S370Guest reads the unit control blocks of a running or saved MVS. Nothing is changed.",
+ "authority": "built and tested offline (architecture Tom Dyer; code and text Claude (Opus 5.6); 3270 panel model and Telnet framing ChatGPT; 2026-12-28)",
+ "invariants": [
+  "A device can be used only at an address MVS was generated for"
+ ],
+ "procedure": [
+  "rexx tools/devices.rex tools/tk5.conf VOLUMES STATE [all]"
+ ],
+ "provenance": [
+  {
+   "artifact": "packages/ibm_4361_oorexx_v0.4-dev15/src/S370Guest.cls",
+   "sha256": "99f19aac056cd94fd0a5b0881e743523bd5893ec38fe94fcf1fd9fa59865bc65",
+   "claim": "S370Guest"
+  }
+ ],
+ "qualification_boundaries": {
+  "status": "690 frozen instruction cases, 0 differ; the TK5, SOS and witness runs were made on the author's machine and are not repeated by Autobuild",
+  "field": "ooRexx built from the GitHub mirror at 4b66b355; not run on r13196"
+ }
+}

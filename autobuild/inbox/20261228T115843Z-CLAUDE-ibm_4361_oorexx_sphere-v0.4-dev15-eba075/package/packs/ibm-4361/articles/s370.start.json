@@ -1,0 +1,31 @@
+{
+ "kind": "article",
+ "id": "s370.start",
+ "sphere": "ibm-4361",
+ "version": "0.4-dev15",
+ "title": "What it is and how to start",
+ "section": "start",
+ "summary": "A System/370 in ooRexx that runs MVS 3.8j TK5 with JES2, VTAM and TSO. Not a Hercules port: Hercules is only the witness it is compared with.",
+ "authority": "built and tested offline (architecture Tom Dyer; code and text Claude (Opus 5.6); 3270 panel model and Telnet framing ChatGPT; 2026-12-28)",
+ "invariants": [
+  "The guest system is not in the package",
+  "Volumes are never written; changed tracks are in the machine and its state file"
+ ],
+ "procedure": [
+  "Set REXX_PATH as run_tests.sh does",
+  "rexx tools/boot.rex tools/tk5.conf VOLUMES 390 135000000 /tmp/mvs.log",
+  "rexx tools/live.rex tools/tk5.conf VOLUMES STATE SAVE",
+  "rexx tools/terminal.rex tools/tk5.conf VOLUMES STATE IBM-3278-2-E@00C0:3270 SCRIPT"
+ ],
+ "provenance": [
+  {
+   "artifact": "packages/ibm_4361_oorexx_v0.4-dev15/src/S370Machine.cls",
+   "sha256": "3ac5473ff77785bfe707b132e5fc41f74f2ab040754070ba04bb510f74a9f5b5",
+   "claim": "S370Machine"
+  }
+ ],
+ "qualification_boundaries": {
+  "status": "690 frozen instruction cases, 0 differ; the TK5, SOS and witness runs were made on the author's machine and are not repeated by Autobuild",
+  "field": "ooRexx built from the GitHub mirror at 4b66b355; not run on r13196"
+ }
+}
