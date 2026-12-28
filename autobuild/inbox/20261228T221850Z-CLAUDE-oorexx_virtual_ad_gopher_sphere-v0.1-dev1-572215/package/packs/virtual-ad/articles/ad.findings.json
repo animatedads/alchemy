@@ -1,0 +1,39 @@
+{
+ "kind": "article",
+ "id": "ad.findings",
+ "sphere": "virtual-ad",
+ "version": "0.1-dev1",
+ "title": "Limits, findings and evidence",
+ "section": "evidence",
+ "summary": "What is not modelled, and one fault found in the LDAP package.",
+ "authority": "built and tested offline (architecture Tom Dyer; code and text Claude (Opus 5.6); LDAP and DNS packages ChatGPT; switch Muse; PowerShell Claude (Fable 5.2); 2026-12-28)",
+ "invariants": [
+  "Not modelled: Kerberos, RPC and SOAP on the wire, Group Policy, trusts, more than one domain, delegated rights, AdminSDHolder, password history, the recycle bin",
+  "LdapSocketIO of oorexx_ldap_identity holds one lock for the whole process while a conversation waits: REQ-00016363. This package waits outside that class",
+  "A Windows parameter that is not modelled answers 'parameter cannot be found', which is not true of Windows"
+ ],
+ "procedure": [
+  "ALCHEMY_REPO_ROOT=CLONE sh run_tests.sh, with the rexx_path of integration.json"
+ ],
+ "provenance": [
+  {
+   "artifact": "packages/oorexx_virtual_ad_v0.1-dev1/tests/test_domain.rex",
+   "sha256": "d1903b15f9dcd32b420dac44c04bdac04f96b0768218993792b385a365d66de0",
+   "claim": "46 checks"
+  },
+  {
+   "artifact": "packages/oorexx_virtual_ad_v0.1-dev1/tests/test_network.rex",
+   "sha256": "dc29f9b65b3d07c40528333b05e44901831afaa257cc97f05b42eea7a1257f04",
+   "claim": "61 checks"
+  },
+  {
+   "artifact": "packages/oorexx_virtual_ad_v0.1-dev1/tests/test_cmdlets.rex",
+   "sha256": "2897758f04470af20e05e4da28c2c5f31eacc98c66d21a6ee8bfff9be529e14d",
+   "claim": "49 checks"
+  }
+ ],
+ "qualification_boundaries": {
+  "status": "Autobuild PASS 2026-12-28, run 20261228T221723Z-7507136d8a67-6613fd52: 156 checks. The same checks pass on ooRexx 5.4.0 built from GitHub",
+  "field": "Not compared with a Windows server. The behaviour and the messages are from general knowledge"
+ }
+}
