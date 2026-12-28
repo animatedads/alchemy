@@ -1,0 +1,11 @@
+TK5 Update 5 / Hercules witness, 28 Dec 2026 (run_cics.py, fresh store)
+LISTCAT LEVEL(KICKS) -> IDC3012I ENTRY KICKS. NOT FOUND
+LISTCAT LEVEL(HERC01.KICKS) -> IDC3012I ENTRY HERC01.KICKS. NOT FOUND
+COBCHK IKFCBL00 step executed COND CODE 0012 (compiler present, sample compile not clean - not claimed)
+CICSTEST PASS CONNECT / DEFINE CUSTFILE / WRITE / READ / REWRITE /
+  READ 9999 NOTFND / BROWSE ENDFILE / TSQ / TDQ / ROLLBACK DISCARDS /
+  DELETE SYNCPOINT DFHEI1
+CICSTEST ALL PASS (WTO, RUNTEST COND CODE 0000)
+CEMT370 in that run: CONNECT FAILED RESP 16 (region name CICS370 vs CICS)
+  - fixed in source after run, CEMT live rerun not yet witnessed.
+Host: ALL PASS 123 checks.

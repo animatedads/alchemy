@@ -1,0 +1,30 @@
+{
+  "schema": "alchemy.autobuild.integration/0.3",
+  "package": {
+    "name": "mvs_cics_tk5",
+    "version": "v0.1",
+    "kind": "oorexx"
+  },
+  "tests": [
+    {
+      "name": "host-suite",
+      "argv": [
+        "sh",
+        "run_tests.sh"
+      ],
+      "timeout_seconds": 300
+    }
+  ],
+  "publish": {
+    "tree": {
+      "source": ".",
+      "path": "packages/mvs_cics_tk5_v0.1"
+    }
+  },
+  "environment": {
+    "set": {
+      "ALCHEMY_REPO_ROOT": "${REPO_ROOT}"
+    },
+    "prepend_path": []
+  }
+}
