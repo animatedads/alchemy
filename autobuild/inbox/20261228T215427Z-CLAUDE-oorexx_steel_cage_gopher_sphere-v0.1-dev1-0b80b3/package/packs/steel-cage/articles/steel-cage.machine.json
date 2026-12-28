@@ -1,0 +1,41 @@
+{
+ "authority": "project-artifact",
+ "id": "steel-cage.machine",
+ "kind": "article",
+ "section": "use",
+ "sphere": "steel-cage",
+ "version": "0.1-dev1",
+ "title": "How to put a machine of your own package into a cage",
+ "summary": "Write a class and name its kind in the first line of the file: .SteelCage~kind(\"dc\", .CageDc). A model loads it with uses FILE.cls; CAGE_FIRST=/your/src puts your folder first in the search path. The cage calls six methods: new(cage, name, mac, ip, vlan, words); nic, a VirtualHost or an endpoint by the switch's ADAPTER.md such as TcpEndpoint; gatewayIs(ip); do(line) gives the text that the machine shows; holds gives all its contents as text; about gives a few words for the plan. A kind that exists, such as linux, may be replaced. Copy src/BoxMachine.cls, or src/TcpBox.cls for a server that carries bytes: it also shows how to find the gateway, which TcpEndpoint does not do. Architecture: Tom Dyer. Code and article: Claude (Opus 5.6), 28 December 2026.",
+ "invariants": [
+  "A rematch builds every machine again and repeats the typed lines: no clock and no random number, or the state will differ.",
+  "holds never contains a password or its hash: a judge prints parts of it.",
+  "vlan is 0 inside a cloud."
+ ],
+ "provenance": [
+  {
+   "artifact": "packages/oorexx_steel_cage_v0.1-dev1/src/BoxMachine.cls",
+   "sha256": "c711c9386c481eeac004f551ccd65fc9cee7b5c55f7429fce9cba8f89e1c2297"
+  },
+  {
+   "artifact": "packages/oorexx_steel_cage_v0.1-dev1/src/TcpBox.cls",
+   "sha256": "8929567ef55a827b31c72ff77a673977d25335a3d2f19a2dbaef47dd0b44e6d5"
+  },
+  {
+   "artifact": "packages/oorexx_steel_cage_v0.1-dev1/tests/plugin.rex",
+   "sha256": "9cb8fbf225fe70eb1cff5c900e4951f3ca2adbf3fa119674ed3a141df3a23279"
+  },
+  {
+   "artifact": "packages/oorexx_steel_cage_v0.1-dev1/tests/tcp.rex",
+   "sha256": "f01aad7686184122c2e8c315e5870198601a52001d5841ee018d3ebf056ea14b"
+  }
+ ],
+ "related": [
+  "steel-cage.start",
+  "steel-cage.model",
+  "steel-cage.cloud",
+  "steel-cage.match",
+  "steel-cage.llm",
+  "steel-cage.evidence"
+ ]
+}

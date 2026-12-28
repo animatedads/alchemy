@@ -1,0 +1,36 @@
+{
+ "authority": "project-artifact",
+ "id": "steel-cage.model",
+ "kind": "article",
+ "section": "use",
+ "sphere": "steel-cage",
+ "version": "0.1-dev1",
+ "title": "The model file",
+ "summary": "One line for each thing. switch NAME; vlan N NAME; router NAME address vlan N port N, repeated for each leg; KIND NAME address vlan N port N words for a machine on the switch; KIND NAME address cloud CLOUD words for one inside a cloud; cloud NAME PROVIDER address vlan N port N RANGE-BEHIND-IT RANGES-THAT-MAY-COME; in CLOUD command; uses FILE.cls. The kinds in the package are as400 (words: the folder with its sources), terminal, linux (Debian 12 unless the words name another system) and windows. # begins a comment, ./ is the folder of the model file, and all networks are /24. Architecture: Tom Dyer. Code and article: Claude (Opus 5.6), 28 December 2026.",
+ "invariants": [
+  "There is one model format. Do not make a second one; add a kind.",
+  "uses takes one plain file name and no path."
+ ],
+ "provenance": [
+  {
+   "artifact": "packages/oorexx_steel_cage_v0.1-dev1/models/hybrid.cage",
+   "sha256": "6931c0ff7058b2dc82dc0af12e01229f576b6e6750538174ed03a0a6657bd397"
+  },
+  {
+   "artifact": "packages/oorexx_steel_cage_v0.1-dev1/models/shop.cage",
+   "sha256": "7387cc8df96797ea4e602c3c06a5db410dad822fdcdabc03e00da946a0d70d21"
+  },
+  {
+   "artifact": "packages/oorexx_steel_cage_v0.1-dev1/src/SteelCage.cls",
+   "sha256": "661fe0dea19d5246d8ee77adcfcb4637e984cbc43952169c292664cfdc7efcf0"
+  }
+ ],
+ "related": [
+  "steel-cage.start",
+  "steel-cage.machine",
+  "steel-cage.cloud",
+  "steel-cage.match",
+  "steel-cage.llm",
+  "steel-cage.evidence"
+ ]
+}
