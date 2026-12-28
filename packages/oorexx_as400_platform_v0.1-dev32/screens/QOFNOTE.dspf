@@ -1,0 +1,56 @@
+     A* Send a note.
+     A* Layout from Tom Dyer, drawn by Gemini.  Code: Claude (Opus 5.6).
+     A                                      DSPSIZ(24 80 *DS3)
+     A          R NOTE
+     A                                      CA03(03 'Exit')
+     A                                      CF10(10 'Send')
+     A                                      CF06(06 'Keep')
+     A                                      CA12(12 'Cancel')
+     A            TITLE         50A  O  1 16DSPATR(HI)
+     A            SYSNAME        8A  O  1 72
+     A                                  3  2'To  . . . . . . . . . . :'
+     A            TOUSR         40A  B  3 30DSPATR(UL)
+     A                                      CHECK(LC)
+     A            TOADR          8A  B  3 72DSPATR(UL)
+     A                                  4  2'Copy to . . . . . . . . :'
+     A            CCUSR         40A  B  4 30DSPATR(UL)
+     A                                      CHECK(LC)
+     A            CCADR          8A  B  4 72DSPATR(UL)
+     A                                  5  2'Subject / Description . :'
+     A            SUBJ          50A  B  5 30DSPATR(UL)
+     A                                      CHECK(LC)
+     A                                  7  2'Personal  . . . . . . . :'
+     A            PERS           1A  B  7 30DSPATR(UL)
+     A                                  7 34'Y=Yes, N=No'
+     A                                  8  2'Priority  . . . . . . . :'
+     A            PRTY           1A  B  8 30DSPATR(UL)
+     A                                  8 34'Y=Yes, N=No'
+     A                                  9  2'Action required . . . . :'
+     A            ACTN           1A  B  9 30DSPATR(UL)
+     A                                  9 34'Y=Yes, N=No'
+     A                                 10  2'Confirmation of delivery:'
+     A            CNFD           1A  B 10 30DSPATR(UL)
+     A                                 10 34'Y=Yes, N=No'
+     A                                 12  2'Type note text below, press F10 to-
+     A                                       send.'
+     A            T01           78A  B 13  2DSPATR(UL)
+     A                                      CHECK(LC)
+     A            T02           78A  B 14  2DSPATR(UL)
+     A                                      CHECK(LC)
+     A            T03           78A  B 15  2DSPATR(UL)
+     A                                      CHECK(LC)
+     A            T04           78A  B 16  2DSPATR(UL)
+     A                                      CHECK(LC)
+     A            T05           78A  B 17  2DSPATR(UL)
+     A                                      CHECK(LC)
+     A            T06           78A  B 18  2DSPATR(UL)
+     A                                      CHECK(LC)
+     A            T07           78A  B 19  2DSPATR(UL)
+     A                                      CHECK(LC)
+     A            T08           78A  B 20  2DSPATR(UL)
+     A                                      CHECK(LC)
+     A            T09           78A  B 21  2DSPATR(UL)
+     A                                      CHECK(LC)
+     A                                 23  2'F3=Exit   F6=Keep as draft   F10=S-
+     A                                      end   F12=Cancel'
+     A            MSG           78A  O 24  2DSPATR(HI)
