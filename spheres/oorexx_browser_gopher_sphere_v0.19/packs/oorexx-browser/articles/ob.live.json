@@ -1,0 +1,59 @@
+{
+ "id": "ob.live",
+ "kind": "article",
+ "sphere": "oorexx-browser",
+ "section": "design",
+ "version": "0.19",
+ "title": "What live sites taught it",
+ "authority": "architecture and decisions Tom Dyer; JavaScript engine and first browser Muse (Meta Muse); separation, safeguards, MCP and plugin coded by Claude (Opus 5.6); written by Claude (Opus 5.6), lane cornerman-browser, 28 Dec 2026",
+ "summary": "dev22, from using sites instead of only opening them. CLASSES: an object of a class that extends another had none of the fields of the class above, and new.target, static blocks, private getters and the # names of an outer class were missing; now as the standard says. foo() { return foo() } called itself. MODULES: of the inline module scripts of a page only the first was run. SHOWN: form controls were lost when a style sheet made them blocks or parts of a flex row or grid, as Bootstrap does; declared shadow trees (template shadowrootmode) are drawn with their slots and styles, lit.dev 0 lines before and 162 now. dev21. SECURITY: JSON.parse gave a text that is no JSON to the JavaScript evaluator, and Response.json() did so with every text, so code in a site's data ran in the page. Muse's v3.0.21 has the fault too. src/JSJson.cls reads JSON strictly and runs nothing; use dev21 or later. SHOWN: a tag written over several lines had a wrong name and its link, picture or title was lost; www.github.com gave 92 lines before and 214 now, developer.mozilla.org 70 and 144. The parser knew ten names of characters, now all of the HTML standard. <div/> is an open div. SCRIPTS: a list that a script gets, as from querySelectorAll, had no forEach and no other array method. defer and module scripts run after the others, document.currentScript is the running script. ANSWER: page.status when the site answered with an error; one notice for many style sheets that fail alike.",
+ "invariants": [
+  "attachShadow and customElements by script are not there yet: a page that is made only of such elements, as archive.org, shows nothing.",
+  "One step takes at most ten seconds of the page's own time; timers due later wait for the next step.",
+  "More scripts really run now, so some pages take longer: GOV.UK's home page, all scripts on, 7 seconds before and 10 to 12 now. The profile relentless runs none."
+ ],
+ "provenance": [
+  {
+   "artifact": "packages/oorexx_browser_v0.1-dev22/oorexx_js_engine_v0.9-dev13/src/JSJson.cls",
+   "sha256": "50de29756c0b3fe50871e486b375a183e28143b14768eaa64cf1be6c80272627"
+  },
+  {
+   "artifact": "packages/oorexx_browser_v0.1-dev22/oorexx_web_browser_v0.1-dev16/src/HtmlEntities.cls",
+   "sha256": "dbe3472abd30d7ec0ea00485fac24ce61a1d87a85cd746650283e9ce3edd43a4"
+  },
+  {
+   "artifact": "packages/oorexx_browser_v0.1-dev22/oorexx_web_browser_v0.1-dev16/tests/test_parser.rex",
+   "sha256": "67c9ee85aea56668b1df9e5f4375aa5a083d0683af643888051b68f33fa190a9"
+  },
+  {
+   "artifact": "packages/oorexx_browser_v0.1-dev22/oorexx_js_engine_v0.9-dev13/tests/test_json.rex",
+   "sha256": "a720f0f6f6b912b5a2361c2d6e02d0d087eac86ffbe31ecf22154867a71fb2d3"
+  },
+  {
+   "artifact": "packages/oorexx_browser_v0.1-dev22/oorexx_js_engine_v0.9-dev13/tests/test_classes.rex",
+   "sha256": "72171fe63d242e4669c769b7e3ee4c577adbf1633632ed96c9e51b6077cdab68"
+  }
+ ],
+ "related": [
+  "ob.start",
+  "ob.packages",
+  "ob.api",
+  "ob.safeguards",
+  "ob.engine",
+  "ob.profiles",
+  "ob.prepared",
+  "ob.waiting",
+  "ob.searches",
+  "ob.kept",
+  "ob.speed",
+  "ob.name",
+  "ob.libraries",
+  "ob.threads",
+  "ob.cornerman",
+  "ob.ownmi",
+  "ob.umi",
+  "ob.large",
+  "ob.panel",
+  "ob.tests"
+ ]
+}
