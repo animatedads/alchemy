@@ -1,0 +1,36 @@
+{
+   "authority": "external-observation",
+   "id": "slam-decision-index.nemotron",
+   "invariants": [
+      "NVIDIA Nemotron 3.5 Decision (blog dated 15 December 2026, link from Tom Dyer): an open 8B decision model, NVIDIA's first. Weights on Hugging Face as nvidia/NVIDIA-Nemotron-3.5-Decision-8B-NVFP4 (recommended) and -BF16; served by vLLM, SGLang, llama.cpp, NIM and several clouds. Licence not stated on the page.",
+      "Inputs: a state (text or JSON), a question and options: a choice from a list, a yes or no, or a score on an ordered rubric. Output: a probability per option, no generated text.",
+      "Two modes: fast reads the state once and answers several questions in one pass; accurate reads the state together with each question.",
+      "No abstain or escalate output: the page leaves low-confidence routing (to a larger model or a person) to the application, using the probabilities.",
+      "The page's worked example is 'Is this ticket urgent?' on a checkout-error ticket: 0.98 yes, 0.02 no. It has no 'customer unhappy' example.",
+      "On the board (index.json of 2026-12-12) as Nemotron-3.5-Decision-8B, full fine-tune, 8.49B served parameters: Full 56.53, public raw 77.68; latency median 18.3 ms, p95 152.4 ms, mean 43.4 ms on one RTX PRO 6000.",
+      "Its per-benchmark public scores on the computable set: Home appliances 1.000, CLadder 0.9656, CRUXEval 0.8825, POP909 0.8115, ChessBench 0.2978.",
+      "Public to Full it falls 21.15 points (77.68 to 56.53): a higher public score than Jev 1.14 (69.98) but a lower Full score (Jev 60.24)."
+   ],
+   "kind": "article",
+   "provenance": [
+      {
+         "artifact": "https://developer.nvidia.com/blog/nvidia-nemotron-3-5-decision-brings-fast-accurate-decisions-to-ai-agents/",
+         "sha256": "5dfadb775ac02929c89f323e8a72d877f9314a0f0313a80b292166c6c4fcfcdb"
+      },
+      {
+         "artifact": "https://multimodalart-jev-decision-index.static.hf.space/data/index.json",
+         "sha256": "9bf45950a2e27902dfcbd4cbb0516bca7051477b1a75d55a7bb69612d662bed0"
+      }
+   ],
+   "related": [
+      "slam-decision-index.gap",
+      "slam-decision-index.computable",
+      "slam-decision-index.hangon",
+      "slam-decision-index.wire"
+   ],
+   "section": "target",
+   "sphere": "slam-decision-index",
+   "summary": "Nemotron 3.5 Decision is the reference Tom had in mind for triage on a 16 GB GPU: an 8B model that returns a probability per option and nothing else. It changes two things in this sphere. First, speed: at an 18.3 ms median it is about 45 times faster than Jev's 837 ms, so SLAM's case in triage is no GPU, an evidence trail per answer and an explicit HANG_ON, not raw speed. Second, the bar: it already scores 1.000 on Home appliances and 0.88 on CRUXEval, so 'beat Jev' is the wrong target there; the target is to match it on CPU and keep that score on reworded requests. It also supports this sphere's central reading: its public score (77.68) beats Jev's, its private Full score (56.53) does not. A 21-point fall at 8B says the public rows were learned better than the skill.",
+   "title": "NVIDIA Nemotron 3.5 Decision: the 8B GPU reference, and what it changes",
+   "version": "0.3"
+}
