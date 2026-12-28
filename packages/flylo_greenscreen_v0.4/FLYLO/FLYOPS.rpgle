@@ -1,0 +1,160 @@
+**FREE
+// FLYOPS - FlyLo RPG IV, called by CL driver FLYRUN. Tom Dyer.
+DCL-PI *N;
+  SESCOMP CHAR(8);
+  SESROLE CHAR(10);
+  SESRULE CHAR(14);
+  USERID CHAR(10);
+  ACTION PACKED(2:0);
+END-PI;
+DCL-F FLOPSDSP WORKSTN;
+DCL-F FLIGHTS USAGE(*INPUT:*UPDATE:*OUTPUT:*DELETE) KEYED;
+DCL-F BOOKINGS USAGE(*INPUT:*UPDATE:*OUTPUT:*DELETE) KEYED;
+DCL-F JOURNAL USAGE(*INPUT:*OUTPUT) KEYED;
+DCL-S N PACKED(5:0);
+DCL-S JEV CHAR(20);
+DCL-S JDET CHAR(50);
+DCL-S I PACKED(3:0);
+DCL-S CAND CHAR(8);
+DCL-S CANDFARE PACKED(9:0);
+DCL-S OLDSTAT CHAR(10);
+DCL-S EXCESS PACKED(5:0);
+DCL-S ONBOARD PACKED(5:0);
+DCL-S BUMPCOMP PACKED(9:0);
+
+EXSR OPSSCR;
+*INLR = *ON;
+RETURN;
+
+BEGSR OPSSCR;
+  DOW 1 = 1;
+  IF SESCOMP <> 'DRAX' OR SESROLE <> 'OPERATOR';
+    OPMSG = 'DENY_OPERATOR_AUTHORITY ops needs DRAX/OPERATOR';
+    EXFMT OPS;
+    LEAVE;
+  ENDIF;
+  EXFMT OPS;
+  IF *IN03 OR *IN12;
+    LEAVE;
+  ENDIF;
+  IF OPSTAT <> 'ON_TIME' AND OPSTAT <> 'DELAYED'
+     AND OPSTAT <> 'CANCELLED' AND OPSTAT <> 'DIVERTED'
+     AND OPSTAT <> 'DEPARTED' AND OPSTAT <> 'ARRIVED';
+    OPMSG = 'Status is ON_TIME DELAYED CANCELLED DIVERTED DEPARTED ARRIVED';
+    EXFMT OPS;
+    LEAVE;
+  ENDIF;
+  CHAIN OPFLT FLIGHTS;
+  IF NOT %FOUND(FLIGHTS);
+    OPMSG = 'Flight ' + %TRIM(OPFLT) + ' not in FLIGHTS';
+  ELSE;
+    OLDSTAT = STATUS;
+    STATUS = OPSTAT;
+    UPDATE FLIGHTR;
+    JEV = 'OPS';
+    JDET = %TRIM(OPFLT) + ' ' + %TRIM(OPSTAT);
+    EXSR JOURNALIT;
+    OPLINE = %TRIM(FLTNO) + ' ' + FROMC + '-' + TOC + ' '
+             + %TRIM(STATUS) + ' seats ' + %CHAR(SEATS);
+    OPMSG = 'Updated ' + %TRIM(OPFLT) + ' to ' + %TRIM(OPSTAT);
+    IF OPSTAT = 'DEPARTED' AND OLDSTAT = 'DEPARTED';
+      OPMSG = %TRIM(OPFLT) + ' already DEPARTED - no re-bump';
+    ELSEIF OPSTAT = 'DEPARTED';
+      // Bump bookings here; passengers in FLYBUMP, chained by
+      // FLYRUN via ACTION=10. DEPARTING, not DEPARTED, until
+      // FLYBUMP bumps passengers: menu 5 cannot strand them.
+      EXSR BUMPFLIGHT;
+      CHAIN OPFLT FLIGHTS;
+      STATUS = 'DEPARTING';
+      UPDATE FLIGHTR;
+      ACTION = 10;
+      OPMSG = 'DEPARTING ' + %TRIM(OPFLT) + ' bumped bookings '
+              + %CHAR(EXCESS) + ' - passenger bump next';
+    ENDIF;
+  ENDIF;
+  EXFMT OPS;
+  LEAVE;
+  ENDDO;
+ENDSR;
+
+BEGSR BUMPFLIGHT;
+  DOW 1 = 1;
+  // OPFLT departed: checked-in/boarded beyond CAPACITY are bumped.
+  // Rule: lowest fare first, then latest PNR; boarded never bumped.
+  // Compensation: fare refund + 60000 minor fixed, journalled.
+  CHAIN OPFLT FLIGHTS;
+  IF NOT %FOUND(FLIGHTS);
+    EXCESS = 0;
+    LEAVE;
+  ENDIF;
+  N = CAPACITY;
+  ONBOARD = 0;
+  CLOSE BOOKINGS;
+  OPEN BOOKINGS;
+  READ BOOKINGS;
+  DOW NOT %EOF(BOOKINGS);
+    IF FLTNO = OPFLT AND (CHECKED = 'Y' OR BOARDED = 'Y')
+       AND BSTATUS <> 'CANCELLED' AND BSTATUS <> 'BUMPED';
+      ONBOARD = ONBOARD + 1;
+    ENDIF;
+    READ BOOKINGS;
+  ENDDO;
+  EXCESS = ONBOARD - N;
+  IF EXCESS < 0;
+    EXCESS = 0;
+  ENDIF;
+  I = 0;
+  DOW I < EXCESS;
+    CAND = ' ';
+    CANDFARE = 999999999;
+    CLOSE BOOKINGS;
+    OPEN BOOKINGS;
+    READ BOOKINGS;
+    DOW NOT %EOF(BOOKINGS);
+      IF FLTNO = OPFLT AND CHECKED = 'Y' AND BOARDED <> 'Y'
+         AND BSTATUS <> 'CANCELLED' AND BSTATUS <> 'BUMPED';
+        IF FARE < CANDFARE OR (FARE = CANDFARE AND PNR > CAND);
+          CAND = PNR;
+          CANDFARE = FARE;
+        ENDIF;
+      ENDIF;
+      READ BOOKINGS;
+    ENDDO;
+    IF CAND = ' ';
+      EXCESS = I;
+      LEAVE;
+    ENDIF;
+    CHAIN CAND BOOKINGS;
+    BUMPCOMP = FARE + 60000;
+    COMP = COMP + BUMPCOMP;
+    BSTATUS = 'BUMPED';
+    SEATNO = ' ';
+    UPDATE BOOKR;
+    JEV = 'BUMP';
+    JDET = %TRIM(CAND) + ' ' + %TRIM(OPFLT) + ' comp '
+           + %CHAR(BUMPCOMP) + ' AUD lowest-fare/latest';
+    EXSR JOURNALIT;
+    I = I + 1;
+  ENDDO;
+  LEAVE;
+  ENDDO;
+ENDSR;
+
+BEGSR JOURNALIT;
+  DOW 1 = 1;
+  N = 0;
+  CLOSE JOURNAL;
+  OPEN JOURNAL;
+  READ JOURNAL;
+  DOW NOT %EOF(JOURNAL);
+    N = N + 1;
+    READ JOURNAL;
+  ENDDO;
+  JSEQ = N + 1;
+  JEVENT = JEV;
+  JDETAIL = JDET;
+  JUSER = USERID;
+  WRITE JRNLR;
+  LEAVE;
+  ENDDO;
+ENDSR;
