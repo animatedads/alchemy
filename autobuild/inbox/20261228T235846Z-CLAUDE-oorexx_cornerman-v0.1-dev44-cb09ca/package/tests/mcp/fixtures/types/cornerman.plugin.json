@@ -1,0 +1,59 @@
+{
+ "schema": "cornerman.plugin/1",
+ "id": "types",
+ "version": "0.1",
+ "title": "Test plugin types",
+ "summary": "dev24 test fixture types",
+ "credits": {
+  "architect": "Tom Dyer",
+  "coder": "Claude (Opus 5.5)",
+  "lane": "sleeper-hold"
+ },
+ "package": {
+  "files": [
+   {
+    "path": "TypesSurface.cls",
+    "sha256": "224f5f503c9c487f888e2549a1020bdc5be304ebc11dcffbea4006bde6b94c38"
+   }
+  ],
+  "main": "TypesSurface.cls"
+ },
+ "surface": "TypesSurface",
+ "placement": "CORE_MI",
+ "requires": {
+  "core": ">=0.1-dev23"
+ },
+ "scopes": {
+  "types.read": "READONLY"
+ },
+ "tools": [
+  {
+   "name": "types.show",
+   "title": "Show",
+   "description": "Answer the arguments given.",
+   "inputSchema": {
+    "type": "object",
+    "properties": {
+     "text": {
+      "type": "string"
+     },
+     "count": {
+      "type": "integer"
+     },
+     "ratio": {
+      "type": "number"
+     },
+     "flag": {
+      "type": "boolean"
+     }
+    },
+    "required": [],
+    "additionalProperties": false
+   },
+   "method": "SHOW",
+   "scope": "types.read",
+   "effect": "READ",
+   "idempotent": true
+  }
+ ]
+}

@@ -1,0 +1,8 @@
+Cornerman v0.1-dev28. A test mailer that writes mail to files (mail=OUTBOX).
+Architecture: Tom Dyer. Proposed and written by Claude (Fable 5.2), Cornerman chat, 22 Dec 2026, before the code.
+This part is my proposal, asked for by the grid chat (REQ-00014019 item 4). Tom may strike it: then OB01-OB04 and their code go.
+
+OB01 With mail=OUTBOX each mail is written as one file ROOT/testmail/NAME.txt, mode 600, in a directory of mode 700. The file holds the To line, the Subject line, an empty line and the text. Nothing is sent to any network. send answers .true.
+OB02 At start the mail log holds a WARNING line that says mail is written to files and is not sent. The status line holds "mail=OUTBOX".
+OB03 At most 20 files are kept. The oldest are removed first.
+OB04 selftest with mail=OUTBOX prints "selftest NOTE mail OUTBOX test mailer: mail is not sent".
