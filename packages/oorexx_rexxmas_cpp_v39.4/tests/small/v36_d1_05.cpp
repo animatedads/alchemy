@@ -1,0 +1,1 @@
+int main(){ char b[8]="ab"; std::map<std::string,int> m; m[b]=3; std::cout<<m["ab"]<<m.count(b); std::string s="xab"; std::cout<<s.find(b)<<std::string("q").append(b); s.insert(0,b); std::cout<<s<<s.compare(b); s.replace(0,1,b); std::cout<<s; return 0; }

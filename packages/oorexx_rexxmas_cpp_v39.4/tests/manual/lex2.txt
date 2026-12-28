@@ -1,0 +1,14 @@
+std::cout<<10u<<' '<<10ul<<' '<<10ll<<' '<<10ull<<' '<<sizeof(10z)<<sizeof(10uz)<<' '<<1e3<<' '<<1.5e-2f<<' '<<.5<<' '<<5.<<' '<<0x1p4<<' '<<0XFFu<<' '<<0B11<<' '<<1'0.5'5; ||| 
+std::cout<<"\x41\102\u0041\u00e9\u20ac\U0001F600"<<sizeof("\u00e9")<<'\u0041'; ||| 
+int a = 6; int b = a and 1; int c = a or 0; int d = not a; int e = a xor 3; int f = compl a; int g = a bitand 6; int h = a bitor 1; a and_eq 3; a or_eq 4; a xor_eq 1; std::cout<<b<<c<<d<<e<<f<<g<<h<<a<<(a not_eq 3); ||| 
+int x<:3:> = <% 1, 2, 3 %>; std::cout<<x<:1:>; std::vector<::std::string> v; std::cout<<v.size(); ||| 
+auto s = "abc"s; std::cout<<s.size()<<("a"s+"b").size(); ||| using namespace std::literals;
+auto v = "abc"sv; std::cout<<v.size()<<"ab\0cd"sv.size()<<"ab\0cd"s.size(); ||| using namespace std::literals;
+auto d = 5ms; auto h = 2h; auto m = 1.5min; auto u = 3us; auto n = 4ns; auto s = 6s; std::cout<<d.count()<<h.count()<<m.count()<<u.count()<<n.count()<<s.count(); ||| using namespace std::chrono_literals;
+auto c = 3.0i; auto d = 2i; auto f = 1.5if; std::cout<<c.imag()<<d.imag()<<f.imag()<<(1.0 + 2i).real(); ||| using namespace std::complex_literals;
+std::cout<<(3_km)<<(2.5_km); ||| constexpr long operator""_km(unsigned long long x){ return x*1000; } constexpr double operator""_km(long double x){ return x*1000; }
+std::cout<<"ab"_len<<'x'_c<<L'x'_w; ||| constexpr std::size_t operator""_len(const char*, std::size_t n){ return n; } constexpr int operator""_c(char c){ return c; } constexpr int operator""_w(wchar_t c){ return c+1; }
+std::cout<<123_raw<<0x1F_raw<<1.5_raw; ||| int operator""_raw(const char* s){ return std::strlen(s); }
+std::cout<<10_bin<<1'0_bin; ||| template<char... C> constexpr int operator""_bin(){ return sizeof...(C); }
+std::cout<<(std::string(__func__)=="main")<<f()<<S().g(); ||| const char* f(){ return __func__; } struct S{ std::string g(){ return __func__; } };
+std::cout<<"a" "b" "" "c"; std::cout<<"x" /* c */ "y" // d@@ "z"; ||| 

@@ -1,0 +1,2 @@
+ using namespace std;
+int main(){ for (const char* s : {"", "/", "a", "a/", "/a", "/a/b/", "a/b/c.txt", ".bashrc", "a/.b", "x..", "..", ".", "a/b.c.d", "//a//b", "a/./b/..", "../a", "/..", "a/../..", "a/b/../../c/", "./a", "a/."}) { std::filesystem::path p(s); cout<<p.filename().string()<<','<<p.stem().string()<<','<<p.extension().string()<<','<<p.parent_path().string()<<','<<p.lexically_normal().string()<<','<<p.relative_path().string()<<','<<p.has_filename()<<p.has_parent_path()<<';'; } return 0; }
