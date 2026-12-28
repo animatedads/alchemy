@@ -1,0 +1,39 @@
+{
+ "kind": "article",
+ "id": "ad.start",
+ "sphere": "virtual-ad",
+ "version": "0.1-dev1",
+ "title": "A virtual Active Directory on the virtual network",
+ "section": "start",
+ "summary": "The estate's real LDAP server behind an adapter that makes it answer as AD, on controllers that stand on Muse's switch. It shows what a change or a fault would do to a domain, and rewinds.",
+ "authority": "built and tested offline (architecture Tom Dyer; code and text Claude (Opus 5.6); LDAP and DNS packages ChatGPT; switch Muse; PowerShell Claude (Fable 5.2); 2026-12-28)",
+ "invariants": [
+  "The LDAP, DNS, switch and PowerShell packages are used and not changed",
+  "People, groups and membership are entities of IdentityDirectory; AD's own facts stand beside them and never enter the core",
+  "Use invented passwords only: nothing on the virtual wire is encrypted"
+ ],
+ "procedure": [
+  "Read README.md, then run demo_ad.rex with the environment of integration.json",
+  "lab = .AdLab~new(\"corp.example\")",
+  "dc1 = lab~firstController(\"DC1\", mac, ip, vlan, adminPassword, gateway)",
+  "pc = lab~member(aTcpEndpoint, \"dns1 dns2\", gateway)",
+  "say pc~join(\"corp.example\", \"Administrator\", adminPassword)~text",
+  "lab~close   (always, at the end: it ends the LDAP threads)"
+ ],
+ "provenance": [
+  {
+   "artifact": "packages/oorexx_virtual_ad_v0.1-dev1/README.md",
+   "sha256": "c75c88c4c308e4c804f85e13db75c67778a17748a7ca2461881330864d75c89c",
+   "claim": "files, use and limits"
+  },
+  {
+   "artifact": "packages/oorexx_virtual_ad_v0.1-dev1/demo_ad.rex",
+   "sha256": "3df91c9ceb93bebf624722b2e6fe8cb4c78a3ee7d33ee440c2097c03537a0691",
+   "claim": "three stories"
+  }
+ ],
+ "qualification_boundaries": {
+  "status": "Autobuild PASS 2026-12-28, run 20261228T221723Z-7507136d8a67-6613fd52: 156 checks. The same checks pass on ooRexx 5.4.0 built from GitHub",
+  "field": "Not compared with a Windows server. The behaviour and the messages are from general knowledge"
+ }
+}
