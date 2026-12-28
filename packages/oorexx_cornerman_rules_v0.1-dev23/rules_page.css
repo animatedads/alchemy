@@ -1,0 +1,48 @@
+/* rules_page.css: the page of the rules plugin. Architecture: Tom Dyer. Code: Claude (Opus 5.6), 2026-12-28. */
+:root{color-scheme:light dark;--paper:#fbfbf9;--ink:#1c2321;--soft:#56605c;--line:#c9cfca;--panel:#fff;--act:#0b5f4d;--on-act:#fff;--hole:#8a4b00;--hole-bg:#fff4e3;--bad:#a3201b;--good:#0b5f4d}
+@media (prefers-color-scheme:dark){:root{--paper:#141917;--ink:#e8ecea;--soft:#a5b0ab;--line:#3b4541;--panel:#1c2320;--act:#6fd0b6;--on-act:#0c1a16;--hole:#ffc073;--hole-bg:#33260f;--bad:#ff9d94;--good:#6fd0b6}}
+*{box-sizing:border-box}
+body{margin:0;background:var(--paper);color:var(--ink);font:16px/1.5 system-ui,sans-serif}
+main{max-width:52rem;margin:0 auto;padding:1.25rem 1rem 4rem}
+h1{font-size:1.5rem;line-height:1.25;margin:0 0 .25rem}
+h2{font-size:1.15rem;line-height:1.3;margin:1.75rem 0 .5rem}
+h3{font-size:1rem;margin:0}
+p{margin:.5rem 0;max-width:42rem}
+h1,h2,h3,p,li,dd,td,button,summary{overflow-wrap:anywhere}
+.soft{color:var(--soft)}
+code,.sentence{font-family:ui-monospace,Consolas,monospace;font-size:.92em}
+.sentence{display:block;white-space:pre-wrap;margin:.35rem 0}
+button,input,select,textarea{font:inherit;color:inherit}
+button{min-height:2.75rem;padding:.5rem 1rem;border:1px solid var(--act);border-radius:4px;background:transparent;color:var(--act);cursor:pointer;text-align:left}
+button.main{background:var(--act);color:var(--on-act)}
+button.link{border:0;padding:.5rem 0;text-decoration:underline;text-underline-offset:.2em}
+button:disabled{opacity:.55;cursor:default}
+:focus-visible{outline:3px solid var(--act);outline-offset:2px}
+input:not([type=checkbox]),select,textarea{width:100%;max-width:26rem;min-height:2.75rem;padding:.5rem .6rem;border:1px solid var(--soft);border-radius:4px;background:var(--panel)}
+input[type=checkbox]{width:1.25rem;height:1.25rem;flex:none;margin:.15rem 0 0}
+label{display:block;font-weight:600}
+.field{margin:1rem 0}
+.field .soft,.field .wrong{margin:.15rem 0;font-weight:400}
+.wrong{color:var(--bad)}
+[aria-invalid=true]{border-color:var(--bad)!important;border-width:2px!important}
+.tick{display:flex;gap:.6rem;align-items:flex-start;margin:1rem 0;font-weight:400;max-width:42rem}
+.row{display:flex;flex-wrap:wrap;gap:.6rem;margin:1rem 0}
+.list{list-style:none;margin:1rem 0;padding:0;border-top:1px solid var(--line)}
+.list>li{border-bottom:1px solid var(--line);padding:.9rem 0}
+.stages{display:flex;flex-wrap:wrap;gap:.25rem 1.5rem;margin:.35rem 0 0;padding:0}
+.stages div{display:flex;gap:.4rem}
+.stages dt{color:var(--soft)}
+.stages dd{margin:0}
+.tabs{display:flex;flex-wrap:wrap;gap:0 1.25rem;border-bottom:1px solid var(--line);margin:1rem 0 1.25rem}
+.tabs button{border:0;border-bottom:3px solid transparent;border-radius:0;padding:.5rem 0;color:var(--ink)}
+.tabs [aria-selected=true]{border-color:var(--act);font-weight:600}
+.hole{background:var(--hole-bg);border-radius:4px;padding:1rem;margin:0 0 1rem}
+.hole p:first-child{margin-top:0}.hole p:last-child{margin-bottom:0}
+.kind{color:var(--hole);font-weight:600}
+.choices{display:grid;gap:.5rem;margin:.5rem 0 1rem;max-width:42rem}
+.answer{border-top:1px solid var(--line);margin-top:1.5rem;padding-top:1rem}
+.answer .result{font-size:1.25rem;font-weight:600;margin:.25rem 0}
+.trouble{color:var(--bad)}
+.done{color:var(--good)}
+.rows{border:1px solid var(--line);border-radius:4px;padding:.25rem .75rem;margin:.5rem 0}
+#told{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%)}

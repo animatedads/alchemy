@@ -1,0 +1,13 @@
+oorexx_cornerman_rules v0.1-dev12 -- expectations, written before the code.
+Architecture: Tom Dyer. Text: Claude (Opus 5.6), 2026-12-24. DRAFT until Tom Dyer approves it.
+The lists of dev1 to dev11 stay in force (expected_dev1.txt to expected_dev11.txt). Core: oorexx_cornerman v0.1-dev37.
+
+WHY. The Teach chat (REQ-00015059): without a key cornerman_rules.py says "the answer cannot be read". The core refuses in words of
+its own, {"code", "detail"}, and the pasted code knew only those of this plugin. It is the first fault that every customer meets.
+
+RF01 No key and a wrong key: the pasted Python, JavaScript, PHP and ooRexx each stop, and what they print names CORNERMAN_KEY.
+RF02 Any other refusal of the core (an allowance that is used up, too many calls, an endpoint that is not there): each prints the core's or
+     the plugin's own detail.
+RF03 An answer that is no JSON, from a proxy for example: each stops and prints the HTTP status.
+RF04 No refusal prints the key. None is taken for a yes.
+RF05 Everything of dev11 in core dev37.
