@@ -1,0 +1,69 @@
+printf '%s' 'é' | wc -m
+LC_ALL=C.UTF-8; printf '%s' 'é' | wc -m
+export LC_ALL=C.UTF-8; printf 'éa\n' | wc -m; x='né'; echo ${#x}
+printf 'éa\n' | wc -cm
+printf 'éa\n' | LC_ALL=C.UTF-8 wc -m
+x='né'; echo ${#x}
+x=''; printf '%s' "${x-fallback}"
+ln -s nowhere d; test -L d; echo $?; test -e d; echo $?; test -f d; echo $?; [ -h d ] && echo link
+echo hi > a; ln -s a l; cat l; test -L l; echo $?; test -f l; echo $?; readlink l; [ -L a ]; echo $?
+echo hi > a; ln -s a l; echo more >> l; cat a; rm l; ls
+echo hi > a; ln -s a l; rm a; cat l; echo $?; ls
+ln -s new l; echo made > l; ls; cat new
+mkdir d; echo x > d/f; ln -s d l; cat l/f; ls l; rm l; ls d
+mkdir d; echo x > d/f; ln -s d l; find l; find . -type l; find d -type f
+ln -s a b; ln -s b a; cat a; echo $?; test -e a; echo $?; test -L a; echo $?
+echo hi > a; ln -s a l; ln -s a l; echo $?; ln -sf b l; readlink l
+echo hi > a; ln -s a l; cp l c; test -L c; echo $?; cp -P l p; test -L p; echo $?; mv l m; readlink m
+mkdir d; ln -s d l; mkdir l; echo $?; mkdir -p l; echo $?; rm -r l; ls
+echo hi > a; ln -s a l; stat -c '%F %s %a' l; stat -L -c '%F %s' l
+mkdir -p d/e; echo x > d/f; ln -s d/e l; cat l/../f; echo $?
+readlink nope; echo $?; echo a > a; readlink a; echo $?
+set -o pipefail; cat nofile 2>/dev/null | wc -l >/dev/null; echo $?
+cat nofile 2>/dev/null | wc -l >/dev/null; echo $?
+set -o pipefail; false | true; echo $?; set +o pipefail; false | true; echo $?
+set -o pipefail; true | false | true; echo $?; (exit 3) | (exit 4) | true; echo $?
+false | true | (exit 5); echo "${PIPESTATUS[0]} ${PIPESTATUS[1]} ${PIPESTATUS[2]}"
+false | true; echo "${PIPESTATUS[@]}"; echo "${PIPESTATUS[@]}"
+set -e; false; echo no
+set -e; false || echo saved; echo yes
+set -e; false && echo a; echo yes
+set -e; true && false; echo no
+set -e; if false; then echo a; fi; echo yes
+set -e; ! true; echo yes
+set -e; while false; do :; done; echo yes
+set -e; x=$(false); echo no
+set -e; echo $(false; echo in); echo yes
+set -e; (false; echo inner); echo outer
+set -e; (exit 3); echo no
+set -e; false | true; echo yes
+set -eo pipefail; false | true; echo no
+set -e; set +e; false; echo yes
+set -euo pipefail; x=1; echo $x; echo $y; echo no
+set -u; echo "${nope}"; echo no
+set -u; echo "${nope:-dflt}"; echo "${nope-}"; echo yes
+set -u; echo "$@"; echo ok
+set -u; echo $1; echo no
+touch a b; set -f; echo *; set +f; echo *
+exit 3; echo no
+echo a; exit; echo no
+false; exit
+(exit 7); echo $?
+x=$(echo a; exit 4); echo "$x $?"
+exit 256
+true; echo $?; x=$?; echo $x; false; rc=$?; echo $rc
+false; x=1; echo $?
+x=1; echo a | { x=2; cat; }; echo $x
+x=1; echo a | read x; echo $x
+bash -c 'exit 5'; echo $?
+set -e; bash -c 'false; echo child'; echo parent
+for i in 1 2 3; do if [ $i = 2 ]; then exit 9; fi; echo $i; done
+set -- a b; echo $#; set -e -- c; echo $#
+x=5; (x=6; echo $x); echo $x
+printf '%s' 'abc' | wc -w
+echo one two | wc -w -l
+set -e; f=$(cat nofile 2>/dev/null) || echo caught; echo yes
+set -e; [ 1 = 2 ]; echo no
+set -e; test -f nofile || true; echo yes
+{ echo a; exit 2; }; echo no
+echo $(exit 3); echo $?

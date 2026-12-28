@@ -1,0 +1,45 @@
+{"id": "J01", "in": "{\"a\": 1, \"b\": 2,}", "expect": "{\"a\":1,\"b\":2}", "hang_on": ""}
+{"id": "J02", "in": "[1, 2, 3,]", "expect": "[1,2,3]", "hang_on": ""}
+{"id": "J03", "in": "{'name': 'Ann', 'age': 30}", "expect": "{\"name\":\"Ann\",\"age\":30}", "hang_on": ""}
+{"id": "J04", "in": "{name: \"Ann\", age: 30}", "expect": "{\"name\":\"Ann\",\"age\":30}", "hang_on": ""}
+{"id": "J05", "in": "{\"ok\": True, \"v\": None, \"f\": False}", "expect": "{\"ok\":true,\"v\":null,\"f\":false}", "hang_on": ""}
+{"id": "J06", "in": "```json\n{\"a\": 1}\n```", "expect": "{\"a\":1}", "hang_on": ""}
+{"id": "J07", "in": "Here is the JSON you asked for:\n\n{\"a\": 1}\n\nLet me know if you need more.", "expect": "{\"a\":1}", "hang_on": ""}
+{"id": "J08", "in": "{\n  // the id\n  \"id\": 7, /* fixed */ \"n\": 2\n}", "expect": "{\"id\":7,\"n\":2}", "hang_on": ""}
+{"id": "J09", "in": "{\"a\": 1 \"b\": 2}", "expect": "{\"a\":1,\"b\":2}", "hang_on": ""}
+{"id": "J10", "in": "[1 2 3]", "expect": "[1,2,3]", "hang_on": ""}
+{"id": "J11", "in": "{\"quote\": \"he said \"hi\" to me\"}", "expect": "{\"quote\":\"he said \\\"hi\\\" to me\"}", "hang_on": ""}
+{"id": "J12", "in": "{\"text\": \"line one\nline two\"}", "expect": "{\"text\":\"line one\\nline two\"}", "hang_on": ""}
+{"id": "J13", "in": "{\"path\": \"C:\\Users\\ann\\docs\"}", "expect": "{\"path\":\"C:\\\\Users\\\\ann\\\\docs\"}", "hang_on": ""}
+{"id": "J14", "in": "{\"a\": [1, 2, {\"b\": 3", "expect": "{\"a\":[1,2,{\"b\":3}]}", "hang_on": "INCOMPLETE"}
+{"id": "J15", "in": "{\"a\": 1, \"b\": \"unfinished str", "expect": "{\"a\":1,\"b\":\"unfinished str\"}", "hang_on": "INCOMPLETE"}
+{"id": "J16", "in": "{\"a\": 1, \"b\":", "expect": "{\"a\":1}", "hang_on": "INCOMPLETE"}
+{"id": "J17", "in": "{\"a\": [1, 2}", "expect": "{\"a\":[1,2]}", "hang_on": ""}
+{"id": "J18", "in": "{\"a\": 1}}", "expect": "{\"a\":1}", "hang_on": ""}
+{"id": "J19", "in": "{\"x\": NaN, \"y\": Infinity}", "expect": "{\"x\":null,\"y\":null}", "hang_on": "AMBIGUOUS"}
+{"id": "J20", "in": "{\"x\": undefined}", "expect": "{\"x\":null}", "hang_on": "AMBIGUOUS"}
+{"id": "J21", "in": "{\"n\": 007}", "expect": "{\"n\":7}", "hang_on": "AMBIGUOUS"}
+{"id": "J22", "in": "{\"n\": +5, \"m\": .5, \"k\": 5., \"h\": 0x1F}", "expect": "{\"n\":5,\"m\":0.5,\"k\":5,\"h\":31}", "hang_on": ""}
+{"id": "J23", "in": "{\u201cname\u201d: \u201cAnn\u201d}", "expect": "{\"name\":\"Ann\"}", "hang_on": ""}
+{"id": "J24", "in": "{\"status\": ok}", "expect": "{\"status\":\"ok\"}", "hang_on": ""}
+{"id": "J25", "in": "{\"name\": John Smith, \"age\": 4}", "expect": "{\"name\":\"John Smith\",\"age\":4}", "hang_on": ""}
+{"id": "J26", "in": "{\"a\" = 1, \"b\" = 2}", "expect": "{\"a\":1,\"b\":2}", "hang_on": ""}
+{"id": "J27", "in": "{\"a\" 1}", "expect": "{\"a\":1}", "hang_on": ""}
+{"id": "J28", "in": "{\"a\": , \"b\": 2}", "expect": "{\"a\":null,\"b\":2}", "hang_on": "AMBIGUOUS"}
+{"id": "J29", "in": "[1,,2]", "expect": "[1,2]", "hang_on": "AMBIGUOUS"}
+{"id": "J30", "in": "{\"it\": 'don't stop'}", "expect": "{\"it\":\"don't stop\"}", "hang_on": ""}
+{"id": "J31", "in": "{\"a\": \"x\", \"b\": \"y\",\n}", "expect": "{\"a\":\"x\",\"b\":\"y\"}", "hang_on": ""}
+{"id": "J32", "in": "\ufeff{\"a\": 1}", "expect": "{\"a\":1}", "hang_on": ""}
+{"id": "J33", "in": "{\"a\":\u00a01}", "expect": "{\"a\":1}", "hang_on": ""}
+{"id": "J34", "in": "{\"items\": [{\"id\": 1}, {\"id\": 2},], \"count\": 2,}", "expect": "{\"items\":[{\"id\":1},{\"id\":2}],\"count\":2}", "hang_on": ""}
+{"id": "J35", "in": "{\"a\": 1}", "expect": "{\"a\":1}", "hang_on": ""}
+{"id": "J36", "in": "{\"esc\": \"tab\there\"}", "expect": "{\"esc\":\"tab\\there\"}", "hang_on": ""}
+{"id": "J37", "in": "{\"big\": 12345678901234567890}", "expect": "{\"big\":12345678901234567890}", "hang_on": ""}
+{"id": "J38", "in": "{\"msg\": \"say \\'hi\\'\"}", "expect": "{\"msg\":\"say 'hi'\"}", "hang_on": ""}
+{"id": "J39", "in": "{\"a\": TRUE, \"b\": NULL}", "expect": "{\"a\":true,\"b\":null}", "hang_on": ""}
+{"id": "J40", "in": "{\"user\": {\"name\": \"Ann\", \"tags\": [\"x\", \"y\"]", "expect": "{\"user\":{\"name\":\"Ann\",\"tags\":[\"x\",\"y\"]}}", "hang_on": "INCOMPLETE"}
+{"id": "J41", "in": "{\"a\": 1}\n{\"a\": 2}", "expect": "", "hang_on": "AMBIGUOUS"}
+{"id": "J42", "in": "The result: {\"score\": 0.9, \"label\": \"spam\"} as requested.", "expect": "{\"score\":0.9,\"label\":\"spam\"}", "hang_on": ""}
+{"id": "J43", "in": "```\n[\n  {\"k\": \"v\"},\n  {\"k\": \"w\"}\n]\n```", "expect": "[{\"k\":\"v\"},{\"k\":\"w\"}]", "hang_on": ""}
+{"id": "J44", "in": "{\"nested\": {\"deep\": [1, [2, [3]]]}}", "expect": "{\"nested\":{\"deep\":[1,[2,[3]]]}}", "hang_on": ""}
+{"id": "J45", "in": "{\"a\": 1,, \"b\": 2}", "expect": "{\"a\":1,\"b\":2}", "hang_on": ""}

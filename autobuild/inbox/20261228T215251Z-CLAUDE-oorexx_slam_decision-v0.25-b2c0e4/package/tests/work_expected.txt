@@ -1,0 +1,14 @@
+oorexx_slam_decision v0.25 -- expectations, written before the code. Rule: Tom Dyer, 23 December 2026, 12:33 (REQ-00014255).
+Architecture: Tom Dyer. Text: Claude (Opus 5.6), 2026-12-28.
+
+WC01 Every answer of the door has work: a flat object of counts and names. No WLU number, no price, no time, no random number.
+WC02 The same call gives the same work, in a new process too, and whether the state comes as an object or as JSON text with other spacing.
+WC03 decision.decide: operation, model, sector (which skill read the state, "none" when no skill did), bytes, questions, options, answered, outcome.
+WC04 repair.fix: operation, format, bytes, edits, checks (how often a compiler was asked; only where one is counted), outcome.
+WC05 clarify, measure.clarify, date.clarify: operation, bytes, asked (questions put back), settled (responses received), computed (0 or 1), outcome.
+WC06 outcome is DONE, or the hang_on code of the answer (REFUSED, OUTSIDE, CLARIFY ...). A refusal to answer is work and is counted.
+WC07 A call that is not carried out (bad argument, unknown model, too large, no caller) has no work, because nothing was read.
+WC08 No answer changes: without work, every answer is the same as in v0.24.
+CS01 Format csharp (also c# and cs) asks the C# checker where it can run. Where it cannot: layout only, warning CSHARP_NOT_CHECKED, hang_on
+     UNCHECKED, valid 0, and check gives a reason. The same rule as for Java.
+CS02 Java: the door uses oorexx_slam_java v0.1.2. "return a // b if b > 0 else 0" does not come back as "return a;".

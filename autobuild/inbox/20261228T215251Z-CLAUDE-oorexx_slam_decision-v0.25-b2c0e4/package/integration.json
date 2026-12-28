@@ -1,0 +1,347 @@
+{
+  "schema": "alchemy.autobuild.integration/0.3",
+  "package": {
+    "name": "oorexx_slam_decision",
+    "version": "0.25",
+    "kind": "oorexx"
+  },
+  "working_directory": ".",
+  "environment": {
+    "set": {
+      "ALCHEMY_REPO_ROOT": "${REPO_ROOT}",
+      "SLAM_PKGDB": "${REPO_ROOT}/packages/oorexx_slam_pkgdb_v0.4"
+    },
+    "prepend_path": [],
+    "rexx_path": {
+      "mode": "replace",
+      "entries": [
+        "${PACKAGE_ROOT}",
+        "${REPO_ROOT}/packages/oorexx_logging_v0.7/src",
+        "${REPO_ROOT}/packages/wire_ui_server_v0.17/src",
+        "${REPO_ROOT}/packages/oorexx_slam_bostoncrab_v0.59/tests",
+        "${REPO_ROOT}/packages/oorexx_units_v0.1-dev4/rexx",
+        "${REPO_ROOT}/packages/oorexx_maths_v0.21/rexx",
+        "${REPO_ROOT}/packages/oorexx_crypto_v0.8.6/src"
+      ],
+      "require_entries": true
+    },
+    "report": [
+      "ALCHEMY_REPO_ROOT"
+    ]
+  },
+  "tests": [
+    {
+      "name": "manifest",
+      "argv": [
+        "sha256sum",
+        "-c",
+        "--quiet",
+        "MANIFEST.sha256"
+      ],
+      "timeout_seconds": 60
+    },
+    {
+      "name": "module-version",
+      "argv": [
+        "rexx",
+        "tests/check_module_version.rex"
+      ],
+      "timeout_seconds": 60
+    },
+    {
+      "name": "rexx-pitfalls",
+      "argv": [
+        "rexx",
+        "tests/check_pitfalls.rex"
+      ],
+      "timeout_seconds": 120
+    },
+    {
+      "name": "broker",
+      "argv": [
+        "rexx",
+        "tests/test_broker.rex"
+      ],
+      "timeout_seconds": 120
+    },
+    {
+      "name": "home-appliances",
+      "argv": [
+        "rexx",
+        "tests/test_home.rex"
+      ],
+      "timeout_seconds": 300
+    },
+    {
+      "name": "tool-decisions",
+      "argv": [
+        "rexx",
+        "tests/test_tools.rex"
+      ],
+      "timeout_seconds": 300
+    },
+    {
+      "name": "cladder",
+      "argv": [
+        "rexx",
+        "tests/test_cladder.rex"
+      ],
+      "timeout_seconds": 300
+    },
+    {
+      "name": "python",
+      "argv": [
+        "rexx",
+        "tests/test_python.rex"
+      ],
+      "timeout_seconds": 300
+    },
+    {
+      "name": "chess",
+      "argv": [
+        "rexx",
+        "tests/test_chess.rex"
+      ],
+      "timeout_seconds": 600
+    },
+    {
+      "name": "home-more",
+      "argv": [
+        "rexx",
+        "tests/test_home_more.rex"
+      ],
+      "timeout_seconds": 300
+    },
+    {
+      "name": "eng",
+      "argv": [
+        "rexx",
+        "tests/test_eng.rex"
+      ],
+      "timeout_seconds": 120
+    },
+    {
+      "name": "shell",
+      "argv": [
+        "rexx",
+        "tests/test_shell.rex"
+      ],
+      "timeout_seconds": 600
+    },
+    {
+      "name": "mac",
+      "argv": [
+        "rexx",
+        "tests/test_mac.rex"
+      ],
+      "timeout_seconds": 600
+    },
+    {
+      "name": "arrays",
+      "argv": [
+        "rexx",
+        "tests/test_arrays.rex"
+      ],
+      "timeout_seconds": 120
+    },
+    {
+      "name": "door-java",
+      "argv": [
+        "rexx",
+        "tests/test_door_java.rex"
+      ],
+      "timeout_seconds": 120
+    },
+    {
+      "name": "shell-options",
+      "argv": [
+        "rexx",
+        "tests/test_shell_options.rex"
+      ],
+      "timeout_seconds": 120
+    },
+    {
+      "name": "powershell",
+      "argv": [
+        "rexx",
+        "tests/test_powershell.rex"
+      ],
+      "timeout_seconds": 300
+    },
+    {
+      "name": "route",
+      "argv": [
+        "rexx",
+        "tests/test_route.rex"
+      ],
+      "timeout_seconds": 120
+    },
+    {
+      "name": "workspec",
+      "argv": [
+        "rexx",
+        "tests/test_workspec.rex"
+      ],
+      "timeout_seconds": 120
+    },
+    {
+      "name": "repair-json",
+      "argv": [
+        "rexx",
+        "tests/test_repair_json.rex"
+      ],
+      "timeout_seconds": 120
+    },
+    {
+      "name": "repair-xml",
+      "argv": [
+        "rexx",
+        "tests/test_repair_xml.rex"
+      ],
+      "timeout_seconds": 120
+    },
+    {
+      "name": "repair-edi",
+      "argv": [
+        "rexx",
+        "tests/test_repair_edi.rex"
+      ],
+      "timeout_seconds": 120
+    },
+    {
+      "name": "repair-jcl",
+      "argv": [
+        "rexx",
+        "tests/test_repair_jcl.rex"
+      ],
+      "timeout_seconds": 600
+    },
+    {
+      "name": "jes-keys",
+      "argv": [
+        "rexx",
+        "tests/test_jes_keys.rex"
+      ],
+      "timeout_seconds": 600
+    },
+    {
+      "name": "repair-code",
+      "argv": [
+        "rexx",
+        "tests/test_repair_code.rex"
+      ],
+      "timeout_seconds": 120
+    },
+    {
+      "name": "distros",
+      "argv": [
+        "rexx",
+        "tests/test_distros.rex"
+      ],
+      "timeout_seconds": 300
+    },
+    {
+      "name": "work",
+      "argv": [
+        "rexx",
+        "tests/test_work.rex"
+      ],
+      "timeout_seconds": 300
+    },
+    {
+      "name": "honest",
+      "argv": [
+        "rexx",
+        "tests/test_honest.rex"
+      ],
+      "timeout_seconds": 300
+    },
+    {
+      "name": "honest-no-data",
+      "argv": [
+        "rexx",
+        "tests/test_honest.rex",
+        "none"
+      ],
+      "timeout_seconds": 120
+    },
+    {
+      "name": "gsm-units",
+      "argv": [
+        "rexx",
+        "tests/test_gsm_units.rex"
+      ],
+      "timeout_seconds": 60
+    },
+    {
+      "name": "gsm-clarify",
+      "argv": [
+        "rexx",
+        "tests/test_gsm_clarify.rex"
+      ],
+      "timeout_seconds": 180
+    },
+    {
+      "name": "gsm-relate",
+      "argv": [
+        "rexx",
+        "tests/test_gsm_relate.rex"
+      ],
+      "timeout_seconds": 180
+    },
+    {
+      "name": "door-measures",
+      "argv": [
+        "rexx",
+        "tests/test_door_measures.rex"
+      ],
+      "timeout_seconds": 180
+    },
+    {
+      "name": "dates",
+      "argv": [
+        "rexx",
+        "tests/test_dates.rex"
+      ],
+      "timeout_seconds": 180
+    },
+    {
+      "name": "senses",
+      "argv": [
+        "rexx",
+        "tests/test_senses.rex"
+      ],
+      "timeout_seconds": 180
+    },
+    {
+      "name": "numbers",
+      "argv": [
+        "rexx",
+        "tests/test_numbers.rex"
+      ],
+      "timeout_seconds": 180
+    },
+    {
+      "name": "compute",
+      "argv": [
+        "rexx",
+        "tests/test_compute.rex"
+      ],
+      "timeout_seconds": 180
+    },
+    {
+      "name": "clarify-all",
+      "argv": [
+        "rexx",
+        "tests/test_clarify_all.rex"
+      ],
+      "timeout_seconds": 180
+    }
+  ],
+  "publish": {
+    "tree": {
+      "source": ".",
+      "path": "packages/oorexx_slam_decision_v0.25"
+    }
+  }
+}

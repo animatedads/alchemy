@@ -1,0 +1,16 @@
+# The code each set was run on, once (sha256 of the file at the time of the run).
+# json_held1 (600): RepairJson.cls
+e728975bb90b615f7d3b28bc773c7e3cb5c165c455b635ac34c1df6cd5f890d4  RepairJson.cls
+# xml_held1 (360): RepairXml.cls
+80c7c01896f44c7406ad22b004f68d816a922fbabe7b1b8ab8d219adb4fbf244  RepairXml.cls
+# edi_held1 (360): RepairEdi.cls
+dfa9462bb8511ac04a13e0b69c4fc36532d680eaa7b08dbee49b63cf478d02ec  RepairEdi.cls
+# py_held1 (102) and js_held1 (80): RepairCode.cls
+f5cd4b3decd157682e88923b05b4b64afa2685846ed96fb250dff187f562a3d5  RepairCode.cls
+# py_held2 (120), after the header fix: RepairCode.cls
+858df54286b7665493fc1c0f59decf05ed08eb7095088276d7c106a5c76aa89f  RepairCode.cls
+# RepairEdi.cls and RepairCode.cls ship exactly as they ran (same sha256).
+# RepairJson.cls and RepairXml.cls differ: the shared RepairEdit class and the
+# line-end-aware blank test moved in after their runs. Every set was re-run on the shipped files from
+# the package: the counts are the same, except py_held1, which ran before the
+# header fix (84 right, 16 flagged, 2 wrong then; 79, 23, 0 on the shipped files).
