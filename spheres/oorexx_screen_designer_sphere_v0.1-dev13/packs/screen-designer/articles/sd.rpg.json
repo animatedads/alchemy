@@ -1,0 +1,44 @@
+{
+ "kind": "article",
+ "id": "sd.rpg",
+ "sphere": "screen-designer",
+ "version": "0.1-dev13",
+ "title": "RPG by its fields",
+ "section": "rpg",
+ "summary": "Members are project documents: .rpg (RPG III), .rpgle (RPG IV), .clp, and .pf for the DDS of a physical file. The Line button shows a line by its fields and changes them by name, each on its side of its columns, so nobody counts columns. The sheets are data in rpg-columns.txt. In the native studio the editor colours by column, completes operations only in the operation's columns, and marks what is in the wrong place.",
+ "authority": "built and tested (architecture Tom Dyer; code Claude (Opus 5.6), who wrote this; 2026-12-28)",
+ "invariants": [
+  "Single quotes in the input line are RPG's own and stay; double quotes hold a value with blanks",
+  "The operation is put first, because it says which sheet the line is on (C or CX)",
+  "A mark on a column never stops the typing; what a program means is the engine's to say",
+  "On the page the source is plain text: colours and completion need the studio's editor"
+ ],
+ "procedure": [
+  "Line: 12",
+  "Line: 12 OP=ADD LEN=7",
+  "Line: +12 C OP=MULT F1=HOURS F2=RATE",
+  "Line: 12 EXPR=\"N = N * 7\"",
+  "Line: -12"
+ ],
+ "provenance": [
+  {
+   "artifact": "packages/oorexx_screen_designer_v0.1-dev13/plugins/rpg/rpg-columns.txt",
+   "sha256": "3c072eb355bf148cb8aacf85a30e1981cb1f952477ae17f83cac6e5c9695f992",
+   "claim": "the sheets"
+  },
+  {
+   "artifact": "packages/oorexx_screen_designer_v0.1-dev13/plugins/rpg/RpgLanguage.cls",
+   "sha256": "d4e56c9230b66bd3ee39db23d49dde3a2f9f408c72ec136af88e905b7629f18c",
+   "claim": "the editor's language"
+  },
+  {
+   "artifact": "packages/oorexx_screen_designer_v0.1-dev13/plugins/rpg/RpgColumns.cls",
+   "sha256": "a904ca00c1ad7fb2438c3e15c0cb36a33f3d20a09e01d1558c81d736283ad258",
+   "claim": "fields into columns"
+  }
+ ],
+ "qualification_boundaries": {
+  "status": "t01 72 checks, t03 42 checks, t05 29 checks, t06 44 checks (lists, with a stand-in for the program), t07 40 checks and 300 random pictures against a second reader (5292 graphics), t08 89 checks (GDDM), t10 20 checks (RPG programs at a list and a picture), t11 26 checks (BMS and the 3270), t02 1000 random screens, t04 2164 lines IBM's compiler accepted",
+  "field": "ooRexx 5.3.0 from the GitHub mirror; not opened in the running studio or page; no CRTDSPF and no CRTBNDRPG has been run on this package's output"
+ }
+}
