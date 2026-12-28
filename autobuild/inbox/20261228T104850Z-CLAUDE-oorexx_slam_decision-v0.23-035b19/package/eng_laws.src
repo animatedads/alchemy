@@ -1,0 +1,73 @@
+# eng_laws.src -- law catalogue for SLAM's engineering sector (physics, materials, electronics).
+# Architecture: Tom Dyer. Coding: Claude (Opus 5.5), 2026-12-21.
+#
+# Two kinds of line.
+#
+# rel <id> | <variables> | <equation>
+#   A relation stored once and solved by SLAM for whichever variable the request asks.
+#   The equation is y = k * x^p * ... / z^q (one variable on the left; the right a product
+#   and quotient of numbers and variables, powers 1 or 2). Each variable it can be solved for
+#   becomes one law.
+#   Variables: name=unit:cue,cue[:ask=word+word+-word]
+#     unit   fixes the dimension
+#     cues   pick the right quantity when several have that dimension, and match a
+#            quantity the request says is not supplied
+#     ask    words that, in the ask clause, mean this variable is wanted; -word must
+#            not be there. A variable with no ask= is never solved for.
+#
+# <id> | <ask words> | <inputs> | <formula> | <result unit>
+#   A forward-only law, for formulas that are not a single product (sums, square roots).
+#   Ask words as above, space-separated; @word must appear somewhere in the request.
+#   Inputs: name=unit:cue,cue[:sym]; :sym marks inputs that may be swapped (R1, R2).
+#
+# Every result's dimension must equal its unit's dimension, or the law is refused.
+#
+# "## sector a b" puts the laws below it in sectors a and b (slam-decision-a, ...).
+#
+## sector electronics
+rel ohm         | V=V:voltage,across,at,supply:ask=voltage+-bottom+-secondary I=A:current,flows,carries,draws:ask=current+-magnetic R=Ohm:resistor,resistance,through:ask=resistance+-equivalent+-series+-thermal | V = I*R
+rel power.VI    | P=W:power,dissipated:ask=power+-thermal V=V:voltage,across I=A:current,carries | P = V*I
+rel power.VR    | P=W:power,dissipated:ask=power+-thermal V=V:voltage,across R=Ohm:resistor,resistance | P = V^2/R
+rel power.IR    | P=W:power,dissipated:ask=power+-thermal I=A:current,carries R=Ohm:resistor,resistance | P = I^2*R
+rel rc          | tau=s::ask=time+constant R=Ohm:r,resistance C=F:c,capacitance | tau = R*C
+rel cap.energy  | E=J:energy:ask=energy+-magnetic+-kinetic+-potential C=F:capacitor,capacitance V=V:charged,voltage,across | E = 1/2*C*V^2
+rel ind.energy  | E=J:energy:ask=magnetic+energy L=H:inductor,inductance I=A:carries,current | E = 1/2*L*I^2
+rel cap.X       | X=Ohm::ask=reactance C=F:c,capacitance f=Hz:frequency pi=1:pi | X = 1/2/pi/f/C
+rel ind.X       | X=Ohm::ask=reactance L=H:l,inductance f=Hz:frequency pi=1:pi | X = 2*pi*f*L
+rel transformer | Vs=V::ask=secondary+voltage Np=1:primary,turns Ns=1:secondary Vp=V:voltage | Vs = Vp*Ns/Np
+series.R        | equivalent resistance @series | R1=Ohm:resistance:sym R2=Ohm:resistance:sym | R1+R2 | Ohm
+parallel.R      | equivalent resistance @parallel | R1=Ohm:resistance:sym R2=Ohm:resistance:sym | R1*R2/(R1+R2) | Ohm
+divider.Vout    | voltage bottom | Vs=V:supply Rt=Ohm:top Rb=Ohm:bottom | Vs*Rb/(Rt+Rb) | V
+led.R           | series resistance @led | Vs=V:supply Vf=V:drop,forward I=A:current | (Vs-Vf)/I | Ohm
+rl.Z            | impedance | R=Ohm:r,resistance X=Ohm:reactance | sqrt(R^2+X^2) | Ohm
+## sector materials
+rel stress      | s=Pa::ask=normal+stress F=N:carries,force,load A=m2:over,area | s = F/A
+rel shear       | tau=Pa::ask=shear+stress F=N:shear,force A=m2:area | tau = F/A
+rel axial       | e=1::ask=strain+-volumetric dL=m:extends,extension,by L=m:length,original | e = dL/L
+rel hooke       | s=Pa:stress:ask=stress+-normal+-shear+-working+-yield E=Pa:e,modulus,young:ask=young+modulus e=1:strain:ask=strain+-volumetric | s = E*e
+rel extension   | dL=m::ask=extension F=N:force,axial L=m:length A=m2:area E=Pa:e,modulus,young | dL = F*L/A/E
+rel expansion   | dL=m::ask=length+increase a=1/K:coefficient,expansion L=m:length dT=K:warms,rises,heated,from | dL = a*L*dT
+rel density     | rho=kg/m3:density:ask=density m=kg:mass:ask=mass V=m3:volume | m = rho*V
+rel conduction  | Qr=W::ask=heat+flow+rate k=W/(m*K):k,conductivity A=m2:area dT=K:temperature,difference t=m:thickness | Qr = k*A*dT/t
+rel safety      | n=1::ask=factor+safety Sy=Pa:yield Sw=Pa:working | n = Sy/Sw
+rel volstrain   | ev=1::ask=volumetric+strain dV=m3:by,change,magnitude V=m3:from | ev = dV/V
+rel bulk        | f=1::ask=fractional+volume+decrease dp=Pa:pressure,increase K=Pa:bulk | f = dp/K
+rel thermal.R   | Rt=K/W::ask=thermal+resistance t=m:thickness A=m2:area k=W/(m*K):conductivity | Rt = t/k/A
+## sector materials physics
+rel heat        | Q=J:absorbs,heat,delivers:ask=heat+-flow+-rate+-specific+-power m=kg:mass c=J/(kg*K):specific:ask=specific+heat dT=K:warms,rises,heated,from | Q = m*c*dT
+## sector physics
+rel speed       | v=m/s::ask=speed d=m:travels,distance t=s:in,time | v = d/t
+rel wave        | v=m/s::ask=speed f=Hz:frequency l=m:wavelength | v = f*l
+rel accel       | a=m/s2::ask=acceleration dv=m/s:velocity,change t=s:over,time | a = dv/t
+rel newton      | F=N::ask=force m=kg:mass,body a=m/s2:accelerates,acceleration | F = m*a
+rel kinetic     | K=J::ask=kinetic+energy m=kg:mass,object,body v=m/s:moving,moves,speed,travelling | K = 1/2*m*v^2
+rel potential   | U=J::ask=potential+energy m=kg:load,mass,crate h=m:raised,lifted,through,height,by g=m/s2:g | U = m*g*h
+rel momentum    | p=kg*m/s::ask=momentum m=kg:mass,body v=m/s:travelling,speed,moving | p = m*v
+rel impulse     | J=N*s::ask=impulse F=N:force t=s:for,time | J = F*t
+rel work        | W=J::ask=work F=N:force,pulls,pushes d=m:over,distance,through,moved,by | W = F*d
+rel pressure    | p=Pa::ask=pressure+-gauge+-absolute F=N:force A=m2:over,area | p = F/A
+rel gauge       | p=Pa::ask=gauge+pressure h=m:depth rho=kg/m3:density g=m/s2:g | p = rho*g*h
+rel buoyancy    | Fb=N::ask=buoyancy V=m3:displaces,volume rho=kg/m3:density g=m/s2:g | Fb = rho*V*g
+rel gas         | p=Pa::ask=absolute+pressure n=mol:amount T=K:temperature R=J/(mol*K):r V=m3:volume | p = n*R*T/V
+rel period      | T=s::ask=period f=Hz:runs,frequency | T = 1/f
+rel heat.power  | P=W::ask=thermal+power Q=J:delivers,heat t=s:in,time | P = Q/t

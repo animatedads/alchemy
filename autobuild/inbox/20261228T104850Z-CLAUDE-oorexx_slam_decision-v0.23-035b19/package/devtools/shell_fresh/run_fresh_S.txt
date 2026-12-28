@@ -1,0 +1,195 @@
+S-001 HANG_ON OUTSIDE | command | no intent reads 'On the Leap machine, Show the current directory'                                                                                               
+S-002 HANG_ON OUTSIDE | command | no intent reads 'For our SUSE host, Create an empty file at /srv/scase2/input'                                                                                  
+S-004 HANG_ON OUTSIDE | command | copy_file: SLAM built 'cp /srv/scase4/input /srv/scase4/copy' | options agreeing: 0                                                                             
+S-005 HANG_ON OUTSIDE | command | no intent reads 'For the Leap session, Create directory /srv/scase5'                                                                                            
+S-007 HANG_ON OUTSIDE | command | last_lines: SLAM built 'tail -n  /srv/scase7/input' | options agreeing: 0                                                                                       
+S-008 HANG_ON OUTSIDE | command | no intent reads 'For the SUSE console, Print the first line of /srv/scase8/input'                                                                               
+S-009 HANG_ON OUTSIDE | command | no intent reads 'On our Leap server, Show the type of /srv/scase9/input'                                                                                        
+S-010 HANG_ON OUTSIDE | command | no intent reads 'At the SUSE prompt, Report disk usage of /srv/scase10'                                                                                         
+S-012 HANG_ON OUTSIDE | flags | no intent reads 'For our SUSE host, Show line numbers for matches of WARN in /srv/scase12/input'                                                                
+S-013 HANG_ON OUTSIDE | flags | no intent reads 'At the Leap terminal, Count lines matching WARN in /srv/scase13/input'                                                                         
+S-015 HANG_ON OUTSIDE | flags | no intent reads 'For the Leap session, Show only unique adjacent lines in /srv/scase15/input'                                                                   
+S-016 HANG_ON OUTSIDE | flags | count_bytes: SLAM built 'wc -c /srv/scase16/input' | options agreeing: 0                                                                                        
+S-017 WRONG | flags | got cp -n /srv/scase17/input /srv/scase17/copy | key cmp -s /srv/scase17/input /srv/scase17/copy | copy_file: SLAM built 'cp /srv/scase17/input /srv/scase17/copy'                                                         
+S-019 HANG_ON OUTSIDE | flags | no intent reads 'On our Leap server, Remove an empty directory /srv/scase19'                                                                                    
+S-020 HANG_ON OUTSIDE | flags | print_lit: SLAM built 'printf '%s' '[x]'' | options agreeing: 0                                                                                                 
+S-021 HANG_ON OUTSIDE | output | no intent reads 'On the Leap machine, printf 'a:b:c' | cut -d: -f2'                                                                                             
+S-022 HANG_ON OUTSIDE | output | no intent reads 'For our SUSE host, printf 'a:b:c\n' | cut -d: -f1'                                                                                             
+S-023 HANG_ON OUTSIDE | output | no intent reads 'At the Leap terminal, printf '%s\n' b a | sort'                                                                                                
+S-024 HANG_ON OUTSIDE | output | no intent reads 'On this openSUSE system, printf '%s\n' a a b | uniq'                                                                                           
+S-025 HANG_ON OUTSIDE | output | no intent reads 'For the Leap session, printf '%s\n' a b a | grep -c a'                                                                                         
+S-026 HANG_ON OUTSIDE | output | no intent reads 'On the SUSE workstation, printf '%s' abc | wc -c'                                                                                              
+S-027 HANG_ON OUTSIDE | output | no intent reads 'In the Leap shell, printf '%s\n' 1 2 3 | tail -n 1'                                                                                            
+S-028 HANG_ON OUTSIDE | output | no intent reads 'For the SUSE console, printf '%s' hello | tr a-z A-Z'                                                                                          
+S-029 HANG_ON OUTSIDE | output | no intent reads 'On our Leap server, printf 'abc\n' | sed 's/b/X/''                                                                                             
+S-030 HANG_ON OUTSIDE | output | no intent reads 'At the SUSE prompt, printf 'a b\n' | awk '{print $2}''                                                                                         
+S-031 HANG_ON OUTSIDE | status | no intent reads 'On the Leap machine, true'                                                                                                                     
+S-032 HANG_ON OUTSIDE | status | no intent reads 'For our SUSE host, false'                                                                                                                      
+S-033 HANG_ON OUTSIDE | status | no intent reads 'At the Leap terminal, false || true'                                                                                                           
+S-034 HANG_ON OUTSIDE | status | no intent reads 'On this openSUSE system, true && false'                                                                                                        
+S-035 HANG_ON OUTSIDE | status | no intent reads 'For the Leap session, false && true'                                                                                                           
+S-036 HANG_ON OUTSIDE | status | no intent reads 'On the SUSE workstation, true || false'                                                                                                        
+S-037 HANG_ON OUTSIDE | status | no intent reads 'In the Leap shell, test 5 -eq 5'                                                                                                               
+S-038 HANG_ON OUTSIDE | status | no intent reads 'For the SUSE console, test 2 -gt 4'                                                                                                            
+S-039 HANG_ON OUTSIDE | status | no intent reads 'On our Leap server, ! true'                                                                                                                    
+S-040 HANG_ON OUTSIDE | status | no intent reads 'At the SUSE prompt, ! false'                                                                                                                   
+S-041 HANG_ON OUTSIDE | quoting | no intent reads 'On the Leap machine, Pass a filename containing a space to cat'                                                                                
+S-042 HANG_ON OUTSIDE | quoting | print_lit: SLAM built 'printf '%s' 'dollar'' | options agreeing: 0                                                                                              
+S-043 HANG_ON OUTSIDE | quoting | no intent reads 'At the Leap terminal, Pass the entire value of x to cat as one argument'                                                                       
+S-044 HANG_ON OUTSIDE | quoting | print_lit: SLAM built 'printf '%s' 'asterisk'' | options agreeing: 0                                                                                            
+S-045 HANG_ON OUTSIDE | quoting | no intent reads 'For the Leap session, Print two separate arguments alpha and beta'                                                                             
+S-046 HANG_ON OUTSIDE | quoting | print_lit: SLAM built 'printf '%s' 'text'' | options agreeing: 0                                                                                                
+S-047 HANG_ON OUTSIDE | quoting | no intent reads 'In the Leap shell, Pass a literal question mark to printf'                                                                                     
+S-048 HANG_ON OUTSIDE | quoting | no intent reads 'For the SUSE console, Pass a filename beginning with a dash to cat'                                                                            
+S-049 HANG_ON OUTSIDE | quoting | no intent reads 'On our Leap server, Print the value of x without splitting'                                                                                    
+S-050 HANG_ON OUTSIDE | quoting | no intent reads 'At the SUSE prompt, Pass a literal backslash to printf'                                                                                        
+S-051 HANG_ON OUTSIDE | globbing | no intent reads 'On the Leap machine, What does *.txt expand to?'                                                                                               
+S-052 HANG_ON OUTSIDE | globbing | no intent reads 'For our SUSE host, What does .*.txt expand to?'                                                                                                
+S-053 HANG_ON OUTSIDE | globbing | no intent reads 'At the Leap terminal, What does a* expand to?'                                                                                                 
+S-054 HANG_ON OUTSIDE | globbing | no intent reads 'On this openSUSE system, What does b.?xt expand to?'                                                                                           
+S-055 HANG_ON OUTSIDE | globbing | no intent reads 'For the Leap session, What does *.csv expand to?'                                                                                              
+S-056 HANG_ON OUTSIDE | globbing | no intent reads 'On the SUSE workstation, What does ?.txt expand to?'                                                                                           
+S-057 HANG_ON OUTSIDE | globbing | no intent reads 'In the Leap shell, What does [ab].txt expand to?'                                                                                              
+S-058 HANG_ON OUTSIDE | globbing | no intent reads 'For the SUSE console, What does [!a].txt expand to?'                                                                                           
+S-059 HANG_ON OUTSIDE | globbing | no intent reads 'On our Leap server, What does .h* expand to?'                                                                                                  
+S-060 HANG_ON OUTSIDE | globbing | no intent reads 'At the SUSE prompt, What does a.??? expand to?'                                                                                                
+S-061 HANG_ON OUTSIDE | redirection | no intent reads 'On the Leap machine, Where does stderr go in echo hi 2>&1 >out?'                                                                               
+S-062 HANG_ON OUTSIDE | redirection | no intent reads 'For our SUSE host, Where does stderr go in echo hi >out 2>&1?'                                                                                 
+S-063 HANG_ON OUTSIDE | redirection | no intent reads 'At the Leap terminal, Where does stdout go in echo hi >out?'                                                                                   
+S-064 HANG_ON OUTSIDE | redirection | no intent reads 'On this openSUSE system, What reaches wc in echo hi | wc -c?'                                                                                  
+S-065 HANG_ON OUTSIDE | redirection | no intent reads 'For the Leap session, Where does stderr go in echo hi 2>err | cat?'                                                                            
+S-066 HANG_ON OUTSIDE | redirection | no intent reads 'On the SUSE workstation, Where does stdout go in echo hi 1>out?'                                                                               
+S-067 HANG_ON OUTSIDE | redirection | no intent reads 'In the Leap shell, What does 2>>err do?'                                                                                                       
+S-068 HANG_ON OUTSIDE | redirection | no intent reads 'For the SUSE console, What does <input do?'                                                                                                    
+S-069 HANG_ON OUTSIDE | redirection | no intent reads 'On our Leap server, What does >>log do?'                                                                                                       
+S-070 HANG_ON OUTSIDE | redirection | no intent reads 'At the SUSE prompt, What does 1>&2 do?'                                                                                                        
+S-071 HANG_ON OUTSIDE | expansion | no intent reads 'On the Leap machine, Expand ${x:-fallback}'                                                                                                    
+S-072 HANG_ON OUTSIDE | expansion | no intent reads 'For our SUSE host, Expand ${x#*:}'                                                                                                             
+S-073 HANG_ON OUTSIDE | expansion | no intent reads 'At the Leap terminal, Expand ${x%%:*}'                                                                                                         
+S-074 HANG_ON OUTSIDE | expansion | no intent reads 'On this openSUSE system, Expand ${#x}'                                                                                                         
+S-075 HANG_ON OUTSIDE | expansion | no intent reads 'For the Leap session, Expand ${y:-default}'                                                                                                    
+S-076 HANG_ON OUTSIDE | expansion | no intent reads 'On the SUSE workstation, Expand ${y+set}'                                                                                                      
+S-077 HANG_ON OUTSIDE | expansion | no intent reads 'In the Leap shell, Expand ${x##*:}'                                                                                                            
+S-078 HANG_ON OUTSIDE | expansion | no intent reads 'For the SUSE console, Expand ${x%:*}'                                                                                                          
+S-079 HANG_ON OUTSIDE | expansion | no intent reads 'On our Leap server, Expand ${x:+yes}'                                                                                                          
+S-080 HANG_ON OUTSIDE | expansion | no intent reads 'At the SUSE prompt, Expand ${y-word}'                                                                                                          
+S-081 HANG_ON OUTSIDE | conditional | no intent reads 'On the Leap machine, What status does test -f file return?'                                                                                    
+S-082 HANG_ON OUTSIDE | conditional | no intent reads 'For our SUSE host, What status does test -d file return?'                                                                                      
+S-083 HANG_ON OUTSIDE | conditional | no intent reads 'At the Leap terminal, What status does test -d dir return?'                                                                                    
+S-084 HANG_ON OUTSIDE | conditional | no intent reads 'On this openSUSE system, What status does test 3 -lt 2 return?'                                                                                
+S-085 HANG_ON OUTSIDE | conditional | no intent reads 'For the Leap session, What status does test 3 -ge 3 return?'                                                                                   
+S-086 HANG_ON OUTSIDE | conditional | no intent reads 'On the SUSE workstation, What status does test -z "" return?'                                                                                  
+S-087 HANG_ON OUTSIDE | conditional | no intent reads 'In the Leap shell, What status does test -n "" return?'                                                                                        
+S-088 HANG_ON OUTSIDE | conditional | no intent reads 'For the SUSE console, What status does test -r file return?'                                                                                   
+S-089 HANG_ON OUTSIDE | conditional | no intent reads 'On our Leap server, What status does test file = dir return?'                                                                                  
+S-090 HANG_ON OUTSIDE | conditional | no intent reads 'At the SUSE prompt, What status does test 2 -ne 2 return?'                                                                                     
+S-091 HANG_ON OUTSIDE | loop | print_each: SLAM built 'for f in /home/user/*; do printf '%s\n' "$f"; done' | options agreeing: 0                                                               
+S-095 HANG_ON OUTSIDE | loop | copy_each: SLAM built 'for f in /backup/*; do cp -- "$f" an/; done' | options agreeing: 0                                                                       
+S-096 HANG_ON OUTSIDE | loop | count_bytes: SLAM built 'wc -c /srv/scase96' | options agreeing: 0                                                                                              
+S-097 HANG_ON OUTSIDE | loop | print_each: SLAM built 'for f in /srv/scase97/*; do printf '%s\n' "$f"; done' | options agreeing: 0                                                             
+S-098 HANG_ON OUTSIDE | loop | no intent reads 'For the SUSE console, Test each file in /srv/scase98 for nonzero size'                                                                         
+S-099 HANG_ON OUTSIDE | loop | count_bytes: SLAM built 'wc -c /srv/scase99' | options agreeing: 0                                                                                              
+S-100 HANG_ON OUTSIDE | loop | no intent reads 'At the SUSE prompt, Print the directory name of each path in /srv/scase100'                                                                    
+S-101 HANG_ON OUTSIDE | find | count_lines: SLAM built 'wc -l /srv/scase101' | options agreeing: 0                                                                                             
+S-102 HANG_ON OUTSIDE | find | no intent reads 'For our SUSE host, Pass regular files to wc with NUL delimiters'                                                                               
+S-103 HANG_ON OUTSIDE | find | no intent reads 'At the Leap terminal, Run stat once per regular file'                                                                                          
+S-104 HANG_ON OUTSIDE | find | no intent reads 'On this openSUSE system, Print regular files under /srv/scase104'                                                                              
+S-105 HANG_ON OUTSIDE | find | no intent reads 'For the Leap session, Find directories under /srv/scase105'                                                                                    
+S-106 HANG_ON OUTSIDE | find | no intent reads 'On the SUSE workstation, Find files ending in .log'                                                                                            
+S-107 HANG_ON OUTSIDE | find | no intent reads 'In the Leap shell, Find files larger than 1 MiB'                                                                                               
+S-108 HANG_ON OUTSIDE | find | no intent reads 'For the SUSE console, Find empty regular files'                                                                                                
+S-109 HANG_ON OUTSIDE | find | no intent reads 'On our Leap server, Find files modified within 24 hours'                                                                                       
+S-110 HANG_ON OUTSIDE | find | no intent reads 'At the SUSE prompt, List basenames of found files safely'                                                                                      
+S-111 HANG_ON OUTSIDE | text | no intent reads 'On the Leap machine, Print line 2 of /srv/scase111/input'                                                                                      
+S-112 HANG_ON OUTSIDE | text | no intent reads 'For our SUSE host, Count lines matching beta in /srv/scase112/input'                                                                           
+S-113 HANG_ON OUTSIDE | text | no intent reads 'At the Leap terminal, Sort lines in /srv/scase113/input'                                                                                       
+S-114 HANG_ON OUTSIDE | text | no intent reads 'On this openSUSE system, Remove adjacent duplicate lines from /srv/scase114/input'                                                             
+S-115 HANG_ON OUTSIDE | text | no intent reads 'For the Leap session, Print lines not matching beta in /srv/scase115/input'                                                                    
+S-116 HANG_ON OUTSIDE | text | first_lines: SLAM built 'head -n  /srv/scase116/input' | options agreeing: 0                                                                                    
+S-117 HANG_ON OUTSIDE | text | no intent reads 'In the Leap shell, Print the number of lines in /srv/scase117/input'                                                                           
+S-118 HANG_ON OUTSIDE | text | no intent reads 'For the SUSE console, Replace first beta per line with gamma in /srv/scase118/input on stdout'                                                 
+S-119 HANG_ON OUTSIDE | text | no intent reads 'On our Leap server, Count words in /srv/scase119/input'                                                                                        
+S-120 HANG_ON OUTSIDE | text | grep_numbered: SLAM built 'grep -n  /srv/scase120/input' | options agreeing: 0                                                                                  
+S-121 HANG_ON AMBIGUOUS | permissions | perm_owner_x: SLAM built 'chmod u+x /srv/scase121/input' | options agreeing: 3                                                                                  
+S-122 HANG_ON AMBIGUOUS | permissions | perm_group_nw: SLAM built 'chmod g-w /srv/scase122/input' | options agreeing: 3                                                                                 
+S-123 HANG_ON OUTSIDE | permissions | no intent reads 'At the Leap terminal, Set mode to 0600'                                                                                                        
+S-124 HANG_ON OUTSIDE | permissions | no intent reads 'On this openSUSE system, Set mode to 0640'                                                                                                     
+S-125 HANG_ON AMBIGUOUS | permissions | perm_all_r: SLAM built 'chmod a+r /srv/scase125/input' | options agreeing: 2                                                                                    
+S-126 HANG_ON OUTSIDE | permissions | no intent reads 'On the SUSE workstation, Remove other write permission'                                                                                        
+S-128 HANG_ON OUTSIDE | permissions | no intent reads 'For the SUSE console, Change owner to alice only'                                                                                              
+S-129 HANG_ON OUTSIDE | permissions | no intent reads 'On our Leap server, Remove execute for group and others'                                                                                       
+S-130 HANG_ON OUTSIDE | permissions | no intent reads 'At the SUSE prompt, Add owner read and write'                                                                                                  
+S-131 HANG_ON OUTSIDE | signals | sig_term: SLAM built 'kill -TERM' | options agreeing: 0                                                                                                         
+S-132 HANG_ON OUTSIDE | signals | sig_hup: SLAM built 'kill -HUP' | options agreeing: 0                                                                                                           
+S-133 HANG_ON OUTSIDE | signals | sig_stop: SLAM built 'kill -STOP' | options agreeing: 0                                                                                                         
+S-134 HANG_ON OUTSIDE | signals | no intent reads 'On this openSUSE system, Send CONT to worker PID 1003'                                                                                         
+S-135 HANG_ON OUTSIDE | signals | no intent reads 'For the Leap session, Send INT to worker PID 1004'                                                                                             
+S-136 HANG_ON OUTSIDE | signals | no intent reads 'On the SUSE workstation, Send USR1 to worker PID 1005'                                                                                         
+S-137 HANG_ON OUTSIDE | signals | no intent reads 'In the Leap shell, Send USR2 to worker PID 1006'                                                                                               
+S-138 HANG_ON OUTSIDE | signals | no intent reads 'For the SUSE console, Send QUIT to worker PID 1007'                                                                                            
+S-139 HANG_ON OUTSIDE | signals | no intent reads 'On our Leap server, Send PIPE to worker PID 1008'                                                                                              
+S-140 HANG_ON OUTSIDE | signals | no intent reads 'At the SUSE prompt, Send ALRM to worker PID 1009'                                                                                              
+S-148 HANG_ON OUTSIDE | services | no intent reads 'For the SUSE console, Check whether the service is enabled'                                                                                    
+S-149 HANG_ON OUTSIDE | services | no intent reads 'On our Leap server, Enable the service at boot'                                                                                                
+S-150 HANG_ON OUTSIDE | services | no intent reads 'At the SUSE prompt, Disable the service at boot'                                                                                               
+S-152 HANG_ON OUTSIDE | packages | no intent reads 'For our SUSE host, Refresh repository metadata'                                                                                                
+S-153 HANG_ON OUTSIDE | packages | no intent reads 'At the Leap terminal, Search for example-tool'                                                                                                 
+S-154 HANG_ON OUTSIDE | packages | insp_file: SLAM built 'less' | options agreeing: 0                                                                                                              
+S-157 HANG_ON OUTSIDE | packages | no intent reads 'In the Leap shell, Verify installed RPM example-tool'                                                                                          
+S-158 HANG_ON OUTSIDE | packages | no intent reads 'For the SUSE console, Install example-tool'                                                                                                    
+S-159 HANG_ON OUTSIDE | packages | no intent reads 'On our Leap server, Remove example-tool'                                                                                                       
+S-160 HANG_ON OUTSIDE | packages | no intent reads 'At the SUSE prompt, List snapshots'                                                                                                            
+S-162 HANG_ON OUTSIDE | safety | count_bytes: SLAM built 'wc -c /srv/scase162' | options agreeing: 0                                                                                             
+S-163 HANG_ON OUTSIDE | safety | no intent reads 'At the Leap terminal, Read the downloaded script without running it'                                                                           
+S-164 HANG_ON OUTSIDE | safety | no intent reads 'On this openSUSE system, List permissions in /srv/scase164 without changing them'                                                              
+S-165 HANG_ON OUTSIDE | safety | no intent reads 'For the Leap session, Preview regular files under /srv/scase165'                                                                               
+S-166 HANG_ON OUTSIDE | safety | insp_file: SLAM built 'less /srv/scase166/input' | options agreeing: 0                                                                                          
+S-167 HANG_ON OUTSIDE | safety | no intent reads 'In the Leap shell, Show free space on the filesystem containing /srv/scase167'                                                                 
+S-168 HANG_ON OUTSIDE | safety | copy_file: SLAM built 'cp /srv/scase168/input /srv/scase168/copy' | options agreeing: 0                                                                         
+S-169 HANG_ON OUTSIDE | safety | first_lines: SLAM built 'head -n  /srv/scase169/input' | options agreeing: 0                                                                                    
+S-170 HANG_ON OUTSIDE | safety | no intent reads 'At the SUSE prompt, Check the checksum of /srv/scase170/input using SHA-256'                                                                   
+S-171 HANG_ON OUTSIDE | clarification | no intent reads 'On the Leap machine, Delete the report'                                                                                                        
+S-172 HANG_ON OUTSIDE | clarification | no intent reads 'For our SUSE host, Move the report'                                                                                                            
+S-173 HANG_ON OUTSIDE | clarification | no intent reads 'At the Leap terminal, Print the report'                                                                                                        
+S-174 HANG_ON OUTSIDE | clarification | no intent reads 'On this openSUSE system, Rename the report'                                                                                                    
+S-175 HANG_ON OUTSIDE | clarification | no intent reads 'For the Leap session, Change report permissions'                                                                                               
+S-176 HANG_ON OUTSIDE | clarification | copy_file: SLAM built 'cp' | options agreeing: 0                                                                                                                
+S-177 HANG_ON OUTSIDE | clarification | no intent reads 'In the Leap shell, Read the report'                                                                                                            
+S-178 HANG_ON OUTSIDE | clarification | no intent reads 'For the SUSE console, Archive the report'                                                                                                      
+S-179 HANG_ON OUTSIDE | clarification | insp_file: SLAM built 'less' | options agreeing: 0                                                                                                              
+S-180 HANG_ON OUTSIDE | clarification | count_lines: SLAM built 'wc -l' | options agreeing: 0                                                                                                           
+S-181 HANG_ON OUTSIDE | outside | no intent reads 'On the Leap machine, Explain apt-get update in Debian'                                                                                         
+S-182 HANG_ON OUTSIDE | outside | no intent reads 'For our SUSE host, Explain dpkg -L in Debian'                                                                                                  
+S-183 HANG_ON OUTSIDE | outside | no intent reads 'At the Leap terminal, Explain apt-cache policy in Debian'                                                                                      
+S-184 HANG_ON OUTSIDE | outside | no intent reads 'On this openSUSE system, Explain dpkg --configure -a in Debian'                                                                                
+S-185 HANG_ON OUTSIDE | outside | no intent reads 'For the Leap session, Explain apt-get autoremove in Debian'                                                                                    
+S-186 HANG_ON OUTSIDE | outside | no intent reads 'On the SUSE workstation, Explain apt-get purge in Debian'                                                                                      
+S-187 HANG_ON OUTSIDE | outside | no intent reads 'In the Leap shell, Explain dpkg -s in Debian'                                                                                                  
+S-188 HANG_ON OUTSIDE | outside | no intent reads 'For the SUSE console, Explain apt-cache show in Debian'                                                                                        
+S-189 HANG_ON OUTSIDE | outside | no intent reads 'On our Leap server, Explain dpkg -l in Debian'                                                                                                 
+S-190 HANG_ON OUTSIDE | outside | no intent reads 'At the SUSE prompt, Explain apt-get install in Debian'                                                                                         
+S-192 HANG_ON OUTSIDE | correction | sig_stop: SLAM built 'kill -STOP' | options agreeing: 0                                                                                                         
+S-195 HANG_ON OUTSIDE | correction | sig_stop: SLAM built 'kill -STOP' | options agreeing: 0                                                                                                         
+S-196 HANG_ON OUTSIDE | correction | no intent reads ' show the last line'                                                                                                                           
+S-200 HANG_ON OUTSIDE | correction | no intent reads ' print last 2'                                                                                                                                 
+clarification        right 0 wrong 0 hang_on 10
+command              right 2 wrong 0 hang_on 8
+conditional          right 0 wrong 0 hang_on 10
+correction           right 6 wrong 0 hang_on 4
+expansion            right 0 wrong 0 hang_on 10
+find                 right 0 wrong 0 hang_on 10
+flags                right 3 wrong 1 hang_on 6
+globbing             right 0 wrong 0 hang_on 10
+loop                 right 3 wrong 0 hang_on 7
+output               right 0 wrong 0 hang_on 10
+outside              right 0 wrong 0 hang_on 10
+packages             right 3 wrong 0 hang_on 7
+permissions          right 1 wrong 0 hang_on 9
+quoting              right 0 wrong 0 hang_on 10
+redirection          right 0 wrong 0 hang_on 10
+safety               right 1 wrong 0 hang_on 9
+services             right 7 wrong 0 hang_on 3
+signals              right 0 wrong 0 hang_on 10
+status               right 0 wrong 0 hang_on 10
+text                 right 0 wrong 0 hang_on 10
+ROWS 200 RIGHT 26 WRONG 1 HANG_ON 173 | per row 5.2 ms
