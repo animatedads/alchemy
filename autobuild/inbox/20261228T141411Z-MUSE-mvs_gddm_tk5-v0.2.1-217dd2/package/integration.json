@@ -1,0 +1,30 @@
+{
+  "schema": "alchemy.autobuild.integration/0.3",
+  "tests": [
+    {
+      "name": "suite",
+      "argv": [
+        "sh",
+        "run_tests.sh"
+      ],
+      "timeout_seconds": 120
+    }
+  ],
+  "environment": {
+    "set": {
+      "ALCHEMY_REPO_ROOT": "${REPO_ROOT}"
+    },
+    "prepend_path": []
+  },
+  "package": {
+    "name": "mvs_gddm_tk5",
+    "version": "v0.2.1",
+    "kind": "oorexx"
+  },
+  "publish": {
+    "tree": {
+      "source": ".",
+      "path": "packages/mvs_gddm_tk5_v0.2.1"
+    }
+  }
+}
