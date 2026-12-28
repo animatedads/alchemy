@@ -1,0 +1,23 @@
+ED209M, 9 Dec 2026, Order G5.3 (REQ-00008885), reported by CODEX-PC in REQ-00008907 and its follow-up.
+Lines copied from Codex's report. Release ed209m-g5-5, KVM.
+
+G5.3-4: newshell DONE 1 change(s); grid DONE 17 change(s)
+  MI MN1-ED209M: unit active, registered 1, heartbeat acks 1, crypto foreign.openssl.crypto, MI links 1/1
+  MI MN2-ED209M: unit active, registered 1, heartbeat acks 1, crypto foreign.openssl.crypto, MI links 1/1
+  GRID: every MI registered with heartbeat acks, MI-to-MI links up
+G5.3-5: grid NO CHANGE; acks 3 each; links 1/1; GRID JOBS READY node=MN1-ED209M mu=MU-ED209M idle=10s
+G5.3-6 (deployer dev14 exit test, bare jobs):
+  job J20261209121402-973e2e DONE node=MN2-ED209M rc=0 receipt=xfer-GRID.MN.MN2-ED209M-151424-1
+  ten jobs J20261209121416-455eeb ... J20261209121417-46846d: all DONE node=MN1-ED209M rc=0, receipts xfer-GRID.MN.MN1-ED209M-*-1..10
+  part 2: 10 jobs ran on 1 MI(s): MN1-ED209M
+  job store: mu=MU-ED209M pending=0 leased=0 done=11 failed=0 late=0
+  EXIT-TEST FAIL (part 2: no job ran on MN2-ED209M)
+  MN1 journal: each job LEASED then RESULT-ACK about 1 s later (12:14:21-12:14:29 ...)
+
+Reading (Claude (Opus 5.5)): every job ran and returned with a receipt; the failure is the test's own
+"every MI used" rule. MIs pull: MN1, once free, polls again at once and took each next job within a
+second, while MN2 was in its 10 s idle sleep. Deployer dev15's exit test makes each job hold its MI for
+4 s (--hold), so ten jobs outlast an idle poll: evidence/exit-test-dev15.log (rehearsal, TCG) shows
+part 2 on both MIs (5 and 6 lines).
+Not from the order: Codex edited the unpacked dev14 deployer on ED209M (an inactive MI's "start" made
+"restart", at Tom's word). dev15 is unpacked fresh.
