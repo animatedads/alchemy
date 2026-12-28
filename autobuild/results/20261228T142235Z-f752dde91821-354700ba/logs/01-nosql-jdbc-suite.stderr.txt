@@ -1,0 +1,6 @@
+    74 *-* raise syntax 98.900 additional (ex~getMessage, ex)
+  1199 *-*       call JdbcThrow ex
+  1228 *-* value = self~rawValue(indexOrLabel)
+    66 *-* kit~check(rs~next & rs~getInt(1) = 1 & rs~getString("NAME") = "APPLES" & rs~getInt("QTY") = 10, "row 1 by index and label")
+Error 98 running /home/hc3/alchemy-autobuild/staging/run-stlt29i2/src/Jdbc.cls line 74:  Execution error.
+Error 98.900:  SQL0901N  result set cursor is not on a row (call next first)  SQLSTATE=58004.
