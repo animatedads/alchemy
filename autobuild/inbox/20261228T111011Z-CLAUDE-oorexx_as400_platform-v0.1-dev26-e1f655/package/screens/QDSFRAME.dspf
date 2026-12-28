@@ -1,0 +1,25 @@
+     A* What a command shows: lines, in pages.
+     A* Layout from Tom Dyer, drawn by Gemini.  Code: Claude (Opus 5.6).
+     A                                      DSPSIZ(24 80 *DS3)
+     A          R LINES                     SFL
+     A            LINE          78A  O  3  2
+     A          R SHOW                      SFLCTL(LINES)
+     A                                      SFLSIZ(9999)
+     A                                      SFLPAG(16)
+     A                                      SFLDSP
+     A                                      SFLDSPCTL
+     A                                      SFLEND(*MORE)
+     A                                      CA03(03 'Sign off')
+     A                                      CF04(04 'Prompt')
+     A                                      CF09(09 'Retrieve')
+     A                                      CA12(12 'Cancel')
+     A                                      CA16(16 'Main menu')
+     A            TITLE         50A  O  1 16DSPATR(HI)
+     A            SYSNAME        8A  O  1 72
+     A                                 20  2'Command'
+     A                                 21  2'===>'
+     A            CMDLINE       74A  B 21  7DSPATR(UL)
+     A                                      CHECK(LC)
+     A                                 22  2'F3=Sign off   F4=Prompt   F9=Ret-
+     A                                      rieve   F12=Cancel   F16=Main menu'
+     A            MSG           78A  O 24  2DSPATR(HI)
