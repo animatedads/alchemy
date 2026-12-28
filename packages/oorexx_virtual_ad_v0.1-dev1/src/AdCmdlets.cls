@@ -1,0 +1,832 @@
+/* AdCmdlets.cls - the ActiveDirectory module for a virtual PowerShell.
+   Architecture: Tom Dyer. Code: Claude (Opus 5.6), 28 Dec 2026.
+
+   The shell belongs to the lane steel-cage-machines. This is a module for it:
+     module~cmdlets            name -> parameter list, as PsShell~cmdlets has it
+     module~refuses(name)      a real AD cmdlet that is not modelled
+     module~run(shell, name, b)      answers an array of values
+     module~display(shell, obj)      the default display, or .nil
+     module~text(shell, obj)         the object as a string, or .nil
+   Every cmdlet goes to a controller over the virtual network, port 9389, with
+   the ticket of the person who is logged on. What is not modelled says so and
+   does nothing. Messages are from general knowledge, not from a Windows run. */
+::options digits 20
+
+::class AdCmdlets public
+::constant module_version "0.1-dev1"
+::constant module_lastChanged "2026-12-28"
+::attribute client get
+::method init
+  expose client table props
+  use strict arg client
+  t = .directory~new
+  find = "identity filter ldapfilter searchbase searchscope properties server resultsetsize"
+  t["get-aduser"] = find; t["get-adgroup"] = find; t["get-adcomputer"] = find
+  t["get-adorganizationalunit"] = find; t["get-adobject"] = find
+  person = "samaccountname userprincipalname givenname surname displayname description department title company office emailaddress employeeid manager"
+  t["new-aduser"] = "name" person "path accountpassword enabled passwordneverexpires changepasswordatlogon server"
+  t["set-aduser"] = "identity" person "enabled passwordneverexpires changepasswordatlogon replace clear server"
+  t["new-adgroup"] = "name groupscope samaccountname groupcategory path description displayname server"
+  t["new-adcomputer"] = "name samaccountname path description enabled server"
+  t["new-adorganizationalunit"] = "name path description protectedfromaccidentaldeletion server"
+  t["set-adorganizationalunit"] = "identity description protectedfromaccidentaldeletion server"
+  t["set-adobject"] = "identity description protectedfromaccidentaldeletion replace clear server"
+  do n over .array~of("remove-aduser", "remove-adgroup", "remove-adcomputer", "enable-adaccount", "disable-adaccount", "unlock-adaccount")
+    t[n] = "identity server"
+  end
+  t["remove-adobject"] = "identity recursive! server"; t["remove-adorganizationalunit"] = "identity recursive! server"
+  t["set-adaccountpassword"] = "identity newpassword oldpassword reset! server"
+  t["add-adgroupmember"] = "identity members server"; t["remove-adgroupmember"] = "identity members server"
+  t["get-adgroupmember"] = "identity recursive! server"
+  t["get-adprincipalgroupmembership"] = "identity server"
+  t["move-adobject"] = "identity targetpath server"; t["rename-adobject"] = "identity newname server"
+  t["search-adaccount"] = "accountdisabled! lockedout! passwordneverexpires! usersonly! computersonly! searchbase server"
+  t["get-addomain"] = "identity server"; t["get-addomaincontroller"] = "identity filter discover! server"
+  t["convertto-securestring"] = "string asplaintext! force!"
+  t["test-computersecurechannel"] = "repair! server"
+  t["import-module"] = "name force!"
+  table = t
+  /* PowerShell's name -> LDAP's name */
+  props = .directory~new
+  do pair over ("Name name DistinguishedName distinguishedName ObjectGUID objectGUID SID objectSid SamAccountName sAMAccountName" -
+      "UserPrincipalName userPrincipalName GivenName givenName Surname sn DisplayName displayName Description description" -
+      "Department department Title title Company company Office physicalDeliveryOfficeName EmailAddress mail mail mail" -
+      "EmployeeID employeeID Manager manager MemberOf memberOf Members member member member ManagedBy managedBy" -
+      "DNSHostName dNSHostName OperatingSystem operatingSystem IPv4Address ipAddress City l PostalCode postalCode" -
+      "StreetAddress streetAddress BadLogonCount badPwdCount badPwdCount badPwdCount userAccountControl userAccountControl pwdLastSet pwdLastSet" -
+      "lockoutTime lockoutTime accountExpires accountExpires whenCreated whenCreated whenChanged whenChanged uSNChanged uSNChanged" -
+      "primaryGroupID primaryGroupID groupType groupType objectClass objectClass sn sn cn cn info info" -
+      "servicePrincipalName servicePrincipalName ServicePrincipalNames servicePrincipalName isCriticalSystemObject isCriticalSystemObject")~makeArray(" ")~makeString("L", " ")~makeArray("0a"x)
+    w = pair~makeArray(" ")
+    do i = 1 to w~items by 2; props[w[i]~lower] = .array~of(w[i], w[i + 1]); end
+  end
+  /* worked out from other attributes */
+  do pair over .array~of("Enabled userAccountControl", "PasswordNeverExpires userAccountControl", "LockedOut lockoutTime", "PasswordLastSet pwdLastSet", -
+      "Created whenCreated", "Modified whenChanged", "GroupScope groupType", "GroupCategory groupType", "ProtectedFromAccidentalDeletion protectedFromAccidentalDeletion")
+    parse var pair p l
+    props[p~lower] = .array~of(p, l)
+  end
+::method cmdlets
+  expose table
+  return table
+::method refuses
+  use strict arg name
+  verb = name~left(name~pos("-"))
+  noun = name~substr(name~pos("-") + 1)
+  return noun~left(2) = "ad" & wordpos(verb, "get- set- new- remove- add- move- sync- search- enable- disable- install- uninstall- restore- revoke- grant- clear- reset- test-") > 0
+
+/* ------------------------------------------------------------ the frame */
+::method run
+  expose client table
+  use strict arg shell, name, b
+  select
+    when name = "import-module" then do
+      what = shell~str(shell~p(b, "name", 1))
+      if what~caselessEquals("ActiveDirectory") then return .array~new
+      shell~nm("the module" what)
+    end
+    when name = "convertto-securestring" then do
+      if \shell~has(b, "asplaintext") then shell~nm("ConvertTo-SecureString without -AsPlainText")
+      o = .PsObj~new("securestring"); o~set("Hidden", shell~str(shell~p(b, "string", 1)))
+      return .array~of(o)
+    end
+    when name = "test-computersecurechannel" then do
+      if shell~has(b, "repair") then shell~nm("Test-ComputerSecureChannel -Repair")
+      return .array~of(psB(client~trusted = "OK"))
+    end
+    otherwise nop
+  end
+  server = ""; if b["named"]~hasIndex("server") then server = shell~str(b["named"]["server"])
+  link = client~directory(9389, server)
+  if link~isA(.String) then select
+    when link = "NOT-LOGGED-ON" | link = "TICKET-EXPIRED" then shell~perr("The server has rejected the client credentials.")
+    otherwise shell~perr("Unable to contact the server. This may be because this server does not exist, it is currently down, or it does not have the Active Directory Web Services running.")
+  end
+  answer = self~guarded(shell, link, name, b)
+  link~unbind
+  if answer~isA(.array) then return answer
+  /* the connection is closed; now the error may go its way */
+  raise syntax 93.900 array(answer~string)
+/* the cmdlet's array, or the text of the condition that it raised */
+::method guarded private
+  use strict arg shell, link, name, b
+  signal on syntax name stopped
+  return self~send("DO_" || name~changestr("-", "_")~upper, shell, link, b)
+stopped:
+  c = condition("O")
+  if c~hasIndex("ADDITIONAL") then if c["ADDITIONAL"]~items = 1 then do
+    text = c["ADDITIONAL"][1]~string
+    if wordpos(text~word(1)~left(6), "PSERR: virtua PSTHRO PSPARS") > 0 then return text
+  end
+  raise propagate
+::method base
+  expose client
+  return "DC=" || client~dnsName~changestr(".", ",DC=")
+
+/* ------------------------------------------------------------ from LDAP */
+::method sayError
+  use strict arg shell, b, r, what = ""
+  d = r~detail; c = r~code
+  select
+    when d~abbrev("AD_ACCOUNT_EXISTS") then m = "The specified account already exists"
+    when d~abbrev("AD_UPN_NOT_UNIQUE") then m = "The operation failed because UPN value provided for addition/modification is not unique forest-wide"
+    when d~abbrev("AD_PASSWORD_RESTRICTION") then m = "The password does not meet the length, complexity, or history requirement of the domain."
+    when d~abbrev("AD_MEMBER_IN_GROUP") then m = "The specified account name is already a member of the group"
+    when d~abbrev("AD_MEMBER_NOT_IN_GROUP") then m = "The specified account name is not a member of the group"
+    when d~abbrev("AD_GROUP_NESTING") then m = "A group of this scope cannot have that group as a member"
+    when d~abbrev("AD_ACCESS_DENIED") then m = "Access is denied"
+    when d~abbrev("AD_NOT_ALLOWED_ON_NON_LEAF") then m = "The directory service can perform the requested operation only on a leaf object"
+    when d~abbrev("AD_CRITICAL_OBJECT") then m = "Cannot perform this operation on built-in accounts"
+    when d~abbrev("AD_RID_POOL_EXHAUSTED") then m = "The directory service was unable to allocate a relative identifier."
+    when d~abbrev("LDAP_NO_SUCH_MEMBER") then m = "Cannot find an object with identity: '" || what || "'"
+    when c = "LDAP_RESULT_50" then m = "Insufficient access rights to perform the operation"
+    when c = "LDAP_RESULT_68" then m = "An attempt was made to add an object to the directory with a name that is already in use"
+    when c = "LDAP_RESULT_32" then m = "Directory object not found"
+    when c~pos("CLOSED") > 0 | c~pos("SEND") > 0 | c~pos("NOT_CONNECTED") > 0 then m = "Unable to contact the server. The connection was lost while the command ran; it may or may not have been carried out."
+    otherwise m = "The server is unwilling to process the request (" || c d || ")"
+  end
+  shell~cmdErr(b, m)
+/* one entry as a PowerShell object */
+::method shape private
+  expose props
+  use strict arg shell, e, type, more
+  a = e~attributes
+  select
+    when type = "aduser" then names = "DistinguishedName Enabled GivenName Name ObjectClass ObjectGUID SamAccountName SID Surname UserPrincipalName"
+    when type = "adcomputer" then names = "DistinguishedName DNSHostName Enabled Name ObjectClass ObjectGUID SamAccountName SID UserPrincipalName"
+    when type = "adgroup" then names = "DistinguishedName GroupCategory GroupScope Name ObjectClass ObjectGUID SamAccountName SID"
+    when type = "adou" then names = "City DistinguishedName ManagedBy Name ObjectClass ObjectGUID PostalCode StreetAddress"
+    when type = "adprincipal" then names = "DistinguishedName Name ObjectClass ObjectGUID SamAccountName SID"
+    otherwise names = "DistinguishedName Name ObjectClass ObjectGUID"
+  end
+  list = names~makeArray(" ")
+  if more~hasItem("*") then do
+    if type = "aduser" | type = "adcomputer" then list~appendAll(.array~of("LockedOut", "PasswordNeverExpires", "PasswordLastSet"))
+    list~append("ProtectedFromAccidentalDeletion")
+    do k over a~names
+      hit = .nil
+      do p over props~allIndexes~sort
+        if props[p][2]~caselessEquals(k), hit == .nil then if wordpos(props[p][1], "Enabled LockedOut PasswordNeverExpires PasswordLastSet Created Modified GroupScope GroupCategory") = 0 then hit = props[p][1]
+      end
+      if hit == .nil then hit = .AdSchema~spelled(k)
+      list~append(hit)
+    end
+  end
+  else list~appendAll(more)
+  o = .PsObj~new(type)
+  /* sorted, as Get-AD... shows them */
+  done = .directory~new
+  do n over list; done[n~lower] = n; end
+  do low over done~allIndexes~sort; o~set(done[low], self~value(a, done[low])); end
+  return o
+::method value private
+  expose props
+  use strict arg a, name
+  low = name~lower
+  ldap = name; if props~hasIndex(low) then ldap = props[low][2]
+  got = a~get(ldap)
+  uac = a~first("userAccountControl")
+  select
+    when low = "objectclass" then return got[got~items]
+    when low = "enabled" then do; if uac = "" then return .PsNull; return psB(uac % 2 // 2 = 0); end
+    when low = "passwordneverexpires" then do; if uac = "" then return .PsNull; return psB(uac % 65536 // 2 = 1); end
+    when low = "lockedout" then return psB(a~first("lockoutTime") <> "")
+    when low = "protectedfromaccidentaldeletion" then return psB(got~items > 0)
+    when low = "passwordlastset" then do
+      if got~items = 0 then return .PsNull
+      if got[1] = 0 then return .PsNull
+      return .AdClock~shown(.AdClock~fromFileTime(got[1]))
+    end
+    when wordpos(low, "created modified whencreated whenchanged") > 0 then do
+      parse value got[1] with y 5 m 7 d 9 hh 11 mm 13 ss 15 .
+      return d"/"m"/"y hh":"mm":"ss
+    end
+    when low = "groupscope" | low = "groupcategory" then do
+      if got~items = 0 then return .PsNull
+      g = got[1]; if g < 0 then g = g + 4294967296
+      if low = "groupcategory" then do; if g >= 2147483648 then return "Security"; return "Distribution"; end
+      if g % 8 // 2 = 1 then return "Universal"
+      if g % 4 // 2 = 1 then return "DomainLocal"
+      return "Global"
+    end
+    when wordpos(low, "memberof members member serviceprincipalnames") > 0 then return got
+    when got~items = 0 then return .PsNull
+    when wordpos(low, "badlogoncount badpwdcount useraccountcontrol primarygroupid usnchanged grouptype pwdlastset lockouttime accountexpires") > 0 then return .PsN~new(got[1])
+    otherwise return got[1]
+  end
+
+/* ------------------------------------------------------------ finding */
+::method esc
+  use strict arg text
+  return .LdapFilter~escapeAssertionValue(text)
+::method classFilter
+  use strict arg type
+  select
+    when type = "aduser" then return "(objectClass=user)(!(objectClass=computer))"
+    when type = "adcomputer" then return "(objectClass=computer)"
+    when type = "adgroup" then return "(objectClass=group)"
+    when type = "adou" then return "(objectClass=organizationalUnit)"
+    otherwise return "(objectClass=*)"
+  end
+/* the entry of one identity: DN, GUID, SID, account name, or an object */
+::method entryOf
+  expose client
+  use strict arg shell, link, who, type = "any"
+  if psKind(who) == "null" then shell~perr("Cannot validate argument on parameter 'Identity'. The argument is null. Provide a valid value for the argument, and then try running the command again.")
+  if psKind(who) == "obj" then do
+    if \who~has("DistinguishedName") then shell~perr("Cannot bind parameter 'Identity'. Cannot convert a" who~type "object to an AD object.")
+    who = who~get("DistinguishedName")
+  end
+  text = shell~str(who); v = self~esc(text)
+  f = "(distinguishedName=" || v || ")(objectGUID=" || v || ")(objectSid=" || v || ")"
+  if type <> "adou" then f = f || "(sAMAccountName=" || v || ")"
+  if type = "adcomputer" | type = "any" then f = f || "(sAMAccountName=" || v || "$)"
+  r = link~search(self~base, "SUB", "(&" || self~classFilter(type) || "(|" || f || "))")
+  if r~ok then if r~value~items = 1 then return r~value[1]
+  if \r~ok then if r~code~abbrev("LDAP_RESULT") = 0 then shell~perr("Unable to contact the server. The connection was lost.")
+  shell~perr("Cannot find an object with identity: '" || text || "' under: '" || self~base || "'.")
+::method wants private
+  expose props
+  use strict arg shell, b
+  out = .array~new
+  if \b["named"]~hasIndex("properties") then return out
+  do p over shell~enum(b["named"]["properties"])
+    n = shell~str(p)
+    if n <> "*" then do
+      if props~hasIndex(n~lower) then n = props[n~lower][1]
+      else if .AdSchema~writable~lower~wordpos(n~lower) = 0 then shell~perr("One or more properties are invalid." || "0a"x || "Parameter name:" n)
+    end
+    out~append(n)
+  end
+  return out
+::method find private
+  use strict arg shell, link, b, type
+  more = self~wants(shell, b); out = .array~new
+  who = b["named"]~at("identity"); how = .nil
+  if who == .nil, b["pos"]~items > 0 then who = b["pos"][1]
+  if b["named"]~hasIndex("filter") then how = self~filterText(shell, b["named"]["filter"])
+  if b["named"]~hasIndex("ldapfilter") then how = shell~str(b["named"]["ldapfilter"])
+  if how == .nil then do
+    list = .array~new
+    if who \== .nil then list~append(who)
+    else if b["input"] \== .nil then list = b["input"]
+    if list~items = 0, who == .nil, b["input"] == .nil then shell~perr("Cannot process command because of one or more missing mandatory parameters: Filter.")
+    do x over list; out~append(self~shape(shell, self~entryOf(shell, link, x, type), type, more)); end
+    return out
+  end
+  base = self~base; scope = "SUB"
+  if b["named"]~hasIndex("searchbase") then base = shell~str(b["named"]["searchbase"])
+  if b["named"]~hasIndex("searchscope") then do
+    s = shell~str(b["named"]["searchscope"])~lower
+    select
+      when s = "subtree" | s = "2" then nop
+      when s = "onelevel" | s = "1" then scope = "ONE"
+      when s = "base" | s = "0" then scope = "BASE"
+      otherwise shell~perr("Cannot bind parameter 'SearchScope'.")
+    end
+  end
+  r = link~search(base, scope, "(&" || self~classFilter(type) || how || ")")
+  if \r~ok then do
+    if r~code = "LDAP_RESULT_87" then shell~perr("The search filter cannot be recognized")
+    self~sayError(shell, b, r); return out
+  end
+  most = -1
+  if b["named"]~hasIndex("resultsetsize") then if psKind(b["named"]["resultsetsize"]) == "num" then most = b["named"]["resultsetsize"]~v
+  do e over r~value
+    if most >= 0, out~items >= most then leave
+    out~append(self~shape(shell, e, type, more))
+  end
+  return out
+::method DO_GET_ADUSER; use strict arg s, l, b; return self~find(s, l, b, "aduser")
+::method DO_GET_ADGROUP; use strict arg s, l, b; return self~find(s, l, b, "adgroup")
+::method DO_GET_ADCOMPUTER; use strict arg s, l, b; return self~find(s, l, b, "adcomputer")
+::method DO_GET_ADORGANIZATIONALUNIT; use strict arg s, l, b; return self~find(s, l, b, "adou")
+::method DO_GET_ADOBJECT; use strict arg s, l, b; return self~find(s, l, b, "adobject")
+
+/* ------------------------------------------------------------ -Filter */
+/* a string or a script block to an LDAP filter, by way of one token list:
+   id name | op name | val value | ( | ) */
+::method filterText private
+  use strict arg shell, f
+  if psKind(f) == "block" then do
+    toks = .array~new
+    self~blockTokens(shell, f~stmts, toks)
+  end
+  else do
+    if shell~str(f)~strip == "*" then return "(objectClass=*)"
+    toks = self~stringTokens(shell, shell~str(f))
+  end
+  st = .directory~new; st["t"] = toks; st["i"] = 1
+  out = self~orLevel(shell, st)
+  if st["i"] <= toks~items then self~badFilter(shell)
+  return out
+::method badFilter private
+  use strict arg shell
+  shell~perr("Error parsing query: the filter has a syntax error.")
+::method blockTokens private
+  use strict arg shell, stmts, toks
+  if stmts~items <> 1 then self~badFilter(shell)
+  if stmts[1][1] \== "pipe" then self~badFilter(shell)
+  e = stmts[1][2][1]
+  if e[1] == "expr" then do; self~nodeTokens(shell, e[2], toks); return; end
+  if e[2] == "*" then do; toks~append(.array~of("all")); return; end
+  toks~append(.array~of("id", e[2]))
+  expect = "op"
+  do a over e[3]
+    if a[1] == "par" then do
+      o = a[2]~lower; toks~append(.array~of("op", o))
+      if wordpos(o, "and or not") > 0 then expect = "id"
+      else expect = "val"
+      iterate
+    end
+    n = a[2]
+    if expect == "id" then do
+      if n[1] == "paren" then self~nodeTokens(shell, n, toks)
+      else toks~append(.array~of("id", n[2]))
+      expect = "op"
+    end
+    else do; toks~append(.array~of("val", shell~eval(n))); expect = "op"; end
+  end
+::method nodeTokens private
+  use strict arg shell, n, toks
+  select
+    when n[1] == "paren" then do
+      toks~append(.array~of("(")); self~blockTokens(shell, n[2], toks); toks~append(.array~of(")"))
+    end
+    when n[1] == "bin", n[2] == "and" | n[2] == "or" then do
+      self~nodeTokens(shell, n[3], toks); toks~append(.array~of("op", n[2])); self~nodeTokens(shell, n[4], toks)
+    end
+    when n[1] == "bin" then do
+      if n[3][1] \== "str" & n[3][1] \== "estr" then self~badFilter(shell)
+      toks~append(.array~of("id", shell~eval(n[3]))); toks~append(.array~of("op", n[2])); toks~append(.array~of("val", shell~eval(n[4])))
+    end
+    when n[1] == "un", n[2] == "not" then do; toks~append(.array~of("op", "not")); self~nodeTokens(shell, n[3], toks); end
+    otherwise self~badFilter(shell)
+  end
+::method stringTokens private
+  use strict arg shell, s
+  toks = .array~new; i = 1
+  do while i <= s~length
+    c = s~subChar(i)
+    select
+      when c == " " | c == "09"x | c == "0a"x | c == "0d"x then i = i + 1
+      when c == "(" | c == ")" then do; toks~append(.array~of(c)); i = i + 1; end
+      when c == "'" | c == '"' then do
+        k = s~pos(c, i + 1)
+        do while k > 0
+          if s~subChar(k + 1) \== c then leave
+          k = s~pos(c, k + 2)
+        end
+        if k = 0 then self~badFilter(shell)
+        toks~append(.array~of("val", s~substr(i + 1, k - i - 1)~changestr(c || c, c))); i = k + 1
+      end
+      otherwise do
+        k = s~verify(" ()'" || '"' || "090a0d"x, "M", i); if k = 0 then k = s~length + 1
+        w = s~substr(i, k - i); i = k
+        select
+          when w~left(1) == "-", .PsParser~isLetter(w~subChar(2)) then toks~append(.array~of("op", w~substr(2)~lower))
+          when w~left(1) == "$" then do
+            parse var w "$" v "." rest
+            x = shell~getVar(v)
+            do while rest <> ""; parse var rest m "." rest; x = shell~getMember(x, m); end
+            toks~append(.array~of("val", x))
+          end
+          when .PsParser~number(w) \== .nil then toks~append(.array~of("val", .PsParser~number(w)))
+          otherwise toks~append(.array~of("id", w))
+        end
+      end
+    end
+  end
+  return toks
+/* -and and -or side by side need brackets here: how AD ranks them was not
+   checked, so it is refused rather than guessed */
+::method orLevel private
+  use strict arg shell, st
+  parts = .array~of(self~unit(shell, st)); joined = ""
+  do forever
+    tk = st["t"]~at(st["i"])
+    if tk == .nil then leave
+    if tk[1] \== "op" then leave
+    if tk[2] \== "and" & tk[2] \== "or" then self~badFilter(shell)
+    if joined <> "", joined <> tk[2] then shell~nm("a -Filter with -and and -or together and no brackets")
+    joined = tk[2]; st["i"] = st["i"] + 1
+    parts~append(self~unit(shell, st))
+  end
+  if joined = "" then return parts[1]
+  sign = "&"; if joined = "or" then sign = "|"
+  return "(" || sign || parts~makeString("L", "") || ")"
+::method unit private
+  use strict arg shell, st
+  toks = st["t"]; i = st["i"]
+  if i > toks~items then self~badFilter(shell)
+  tk = toks[i]
+  if tk[1] == "all" then do; st["i"] = i + 1; return "(objectClass=*)"; end
+  if tk[1] == "op" then if tk[2] == "not" then do; st["i"] = i + 1; return "(!" || self~unit(shell, st) || ")"; end
+  if tk[1] == "(" then do
+    st["i"] = i + 1; out = self~orLevel(shell, st)
+    if st["i"] > toks~items then self~badFilter(shell)
+    if toks[st["i"]][1] \== ")" then self~badFilter(shell)
+    st["i"] = st["i"] + 1
+    return out
+  end
+  if tk[1] \== "id" | i + 2 > toks~items then self~badFilter(shell)
+  if toks[i + 1][1] \== "op" then self~badFilter(shell)
+  if toks[i + 2][1] \== "val" then shell~perr("Error parsing query: a value in a filter needs quotes.")
+  st["i"] = i + 3
+  return self~compareText(shell, tk[2], toks[i + 1][2], toks[i + 2][2])
+::method compareText private
+  expose props
+  use strict arg shell, prop, op, value
+  low = prop~lower; ldap = prop
+  if props~hasIndex(low) then ldap = props[low][2]
+  else if .AdSchema~writable~lower~wordpos(low) = 0 then shell~perr("Searching for the attribute '" || prop || "' is not possible: the attribute is not known.")
+  if op~left(1) == "i", wordpos(op~substr(2), "eq ne like notlike") > 0 then op = op~substr(2)
+  if low = "enabled" | low = "passwordneverexpires" then do
+    if op \== "eq" & op \== "ne" then self~badFilter(shell)
+    yes = psTruthy(value)
+    if psKind(value) == "str" then yes = value~caselessEquals("true")
+    if op == "ne" then yes = \yes
+    bit = 2; if low = "passwordneverexpires" then bit = 65536
+    f = "(userAccountControl:" || .AdSchema~BIT_AND || ":=" || bit || ")"
+    if (low = "enabled") = yes then return "(!" || f || ")"
+    return f
+  end
+  if wordpos(low, "lockedout passwordlastset created modified whencreated whenchanged groupscope groupcategory protectedfromaccidentaldeletion pwdlastset") > 0 then shell~nm("a -Filter on" prop)
+  if psKind(value) == "obj" then value = self~text(shell, value)
+  if value == .nil then shell~nm("this object in a -Filter")
+  text = shell~str(value); v = self~esc(text)
+  select
+    when op == "eq" then return "(" || ldap || "=" || v || ")"
+    when op == "ne" then return "(!(" || ldap || "=" || v || "))"
+    when op == "like" then return "(" || ldap || "=" || self~esc(text)~changestr("\2a", "*") || ")"
+    when op == "notlike" then return "(!(" || ldap || "=" || self~esc(text)~changestr("\2a", "*") || "))"
+    when op == "ge" then return "(" || ldap || ">=" || v || ")"
+    when op == "le" then return "(" || ldap || "<=" || v || ")"
+    when op == "gt" then return "(&(" || ldap || ">=" || v || ")(!(" || ldap || "=" || v || ")))"
+    when op == "lt" then return "(&(" || ldap || "<=" || v || ")(!(" || ldap || "=" || v || ")))"
+    when op == "recursivematch" then return "(" || ldap || ":" || .AdSchema~IN_CHAIN || ":=" || v || ")"
+    otherwise shell~nm("the -Filter operator -" || op)
+  end
+
+/* ------------------------------------------------------------ changing */
+/* -WhatIf: say it and do nothing. Remove-... asks first; a script cannot
+   answer, so it needs -Confirm:$false, as on a real machine */
+::method may private
+  use strict arg shell, b, verb, dn
+  if shell~has(b, "whatif") then do
+    shell~print('What if: Performing the operation "' || verb || '" on target "' || dn || '".')
+    return .false
+  end
+  if verb == "Remove" | shell~has(b, "confirm") then do
+    c = b["named"]~at("confirm")
+    ask = .true; if c \== .nil then ask = psTruthy(c)
+    if ask then shell~perr("Windows PowerShell is in NonInteractive mode. Read and Prompt functionality is not available. (This command asks for confirmation; -Confirm:$false answers it.)")
+  end
+  return .true
+::method targets private
+  use strict arg shell, link, b, type
+  who = shell~p(b, "identity", 1)
+  if who == .nil then do
+    if b["input"] == .nil then shell~perr("Cannot process command because of one or more missing mandatory parameters: Identity.")
+    list = b["input"]
+  end
+  else list = .array~of(who)
+  out = .array~new
+  do x over list; out~append(self~entryOf(shell, link, x, type)); end
+  return out
+::method mod private
+  use strict arg op, name, values
+  if \values~isA(.array) then values = .array~of(values)
+  return .LdapModification~new(op, name, values)
+::method apply private
+  use strict arg shell, link, b, dn, mods, what = ""
+  if mods~items = 0 then return .true
+  r = link~modify(dn, mods)
+  if \r~ok then self~sayError(shell, b, r, what)
+  return r~ok
+::method again private
+  use strict arg shell, link, b, dn, type
+  if \shell~has(b, "passthru") then return .array~new
+  return .array~of(self~shape(shell, self~entryOf(shell, link, dn, type), type, .array~new))
+/* the plain attributes among the arguments, as changes */
+::method plain private
+  expose props
+  use strict arg shell, link, b
+  mods = .array~new
+  do n over b["named"]~allIndexes~sort
+    if wordpos(n, "samaccountname userprincipalname givenname surname displayname description department title company office emailaddress employeeid manager") = 0 then iterate
+    v = b["named"][n]
+    if n = "manager", psKind(v) \== "null" then v = self~entryOf(shell, link, v)~dn
+    if psKind(v) == "null" | v == "" then mods~append(.LdapModification~new("REPLACE", props[n][2], .array~new))
+    else mods~append(self~mod("REPLACE", props[n][2], shell~str(v)))
+  end
+  if b["named"]~hasIndex("replace") then do
+    h = b["named"]["replace"]
+    do k over h~keys
+      if .AdSchema~writable~lower~wordpos(k~lower) = 0 | wordpos(k~lower, "member unicodepwd") > 0 then shell~perr("The specified directory service attribute or value does not exist" || "0a"x || "Parameter name:" k)
+      mods~append(self~mod("REPLACE", .AdSchema~spelled(k), shell~str(h~get(k))))
+    end
+  end
+  if b["named"]~hasIndex("clear") then do k over shell~enum(b["named"]["clear"])
+    mods~append(.LdapModification~new("REPLACE", .AdSchema~spelled(shell~str(k)), .array~new))
+  end
+  return mods
+/* the switches that live in userAccountControl and pwdLastSet */
+::method flags private
+  use strict arg shell, b, uac
+  mods = .array~new; new = uac
+  do pair over .array~of("enabled 2 0", "passwordneverexpires 65536 1")
+    parse var pair n bit sets
+    if \b["named"]~hasIndex(n) then iterate
+    want = psTruthy(b["named"][n]) = sets
+    has = new % bit // 2 = 1
+    if want, \has then new = new + bit
+    if \want, has then new = new - bit
+  end
+  if new <> uac then mods~append(self~mod("REPLACE", "userAccountControl", new))
+  if b["named"]~hasIndex("changepasswordatlogon") then do
+    v = -1; if psTruthy(b["named"]["changepasswordatlogon"]) then v = 0
+    mods~append(self~mod("REPLACE", "pwdLastSet", v))
+  end
+  return mods
+::method secret private
+  use strict arg shell, v
+  if psKind(v) \== "obj" then shell~perr("Cannot bind parameter 'AccountPassword'. Cannot convert the value of type ""System.String"" to type ""System.Security.SecureString"".")
+  if v~type \== "securestring" then shell~perr("Cannot bind parameter 'AccountPassword'. Cannot convert the value to type ""System.Security.SecureString"".")
+  return v~get("Hidden")
+::method make private
+  use strict arg shell, link, b, class, prefix, defaultPath, attrs
+  name = shell~p(b, "name", 1)
+  if name == .nil then shell~perr("Cannot process command because of one or more missing mandatory parameters: Name.")
+  name = shell~str(name); path = defaultPath
+  if b["named"]~hasIndex("path") then path = shell~str(b["named"]["path"])
+  dn = prefix || .LdapDn~escapeValue(name) || "," || path
+  if \self~may(shell, b, "New", dn) then return ""
+  a = .LdapAttributeSet~new; a~add("objectClass", class)
+  do m over self~plain(shell, link, b)
+    if m~values~items > 0 then a~put(m~attributeName, m~values[1])
+  end
+  do k over attrs~allIndexes; a~put(k, attrs[k]); end
+  r = link~add(.LdapEntry~new(dn, a))
+  if \r~ok then do; self~sayError(shell, b, r); return ""; end
+  return dn
+::method DO_NEW_ADUSER
+  use strict arg shell, link, b
+  secret = .nil
+  if b["named"]~hasIndex("accountpassword") then secret = self~secret(shell, b["named"]["accountpassword"])
+  dn = self~make(shell, link, b, "user", "CN=", "CN=Users," || self~base, .directory~new)
+  if dn == "" then return .array~new
+  /* The real cmdlet makes the account, then sets the password, then enables
+     it. If the password is refused, a disabled account is left behind. */
+  if secret \== .nil then if \self~apply(shell, link, b, dn, .array~of(self~mod("REPLACE", "unicodePwd", secret))) then return .array~new
+  if \self~apply(shell, link, b, dn, self~flags(shell, b, 514)) then return .array~new
+  return self~again(shell, link, b, dn, "aduser")
+::method DO_NEW_ADGROUP
+  use strict arg shell, link, b
+  scope = shell~p(b, "groupscope", 2)
+  if scope == .nil then shell~perr("Cannot process command because of one or more missing mandatory parameters: GroupScope.")
+  scope = shell~str(scope)~lower
+  select
+    when scope = "global" | scope = "1" then n = 2
+    when scope = "domainlocal" | scope = "0" then n = 4
+    when scope = "universal" | scope = "2" then n = 8
+    otherwise shell~perr("Cannot bind parameter 'GroupScope'.")
+  end
+  cat = "security"; if b["named"]~hasIndex("groupcategory") then cat = shell~str(b["named"]["groupcategory"])~lower
+  if cat = "security" | cat = "1" then n = n - 2147483648
+  x = .directory~new; x["groupType"] = n
+  dn = self~make(shell, link, b, "group", "CN=", "CN=Users," || self~base, x)
+  if dn == "" then return .array~new
+  return self~again(shell, link, b, dn, "adgroup")
+::method DO_NEW_ADCOMPUTER
+  use strict arg shell, link, b
+  dn = self~make(shell, link, b, "computer", "CN=", "CN=Computers," || self~base, .directory~new)
+  if dn == "" then return .array~new
+  if b["named"]~hasIndex("enabled") then self~apply(shell, link, b, dn, self~flags(shell, b, 4096))
+  return self~again(shell, link, b, dn, "adcomputer")
+::method DO_NEW_ADORGANIZATIONALUNIT
+  use strict arg shell, link, b
+  x = .directory~new; on = .true
+  if b["named"]~hasIndex("protectedfromaccidentaldeletion") then on = psTruthy(b["named"]["protectedfromaccidentaldeletion"])
+  if on then x["protectedFromAccidentalDeletion"] = "TRUE"
+  dn = self~make(shell, link, b, "organizationalUnit", "OU=", self~base, x)
+  if dn == "" then return .array~new
+  return self~again(shell, link, b, dn, "adou")
+::method change private
+  use strict arg shell, link, b, type
+  out = .array~new
+  do e over self~targets(shell, link, b, type)
+    if \self~may(shell, b, "Set", e~dn) then iterate
+    mods = self~plain(shell, link, b)
+    if e~attributes~has("userAccountControl") then mods~appendAll(self~flags(shell, b, e~attributes~first("userAccountControl")))
+    if b["named"]~hasIndex("protectedfromaccidentaldeletion") then do
+      if psTruthy(b["named"]["protectedfromaccidentaldeletion"]) then mods~append(self~mod("REPLACE", "protectedFromAccidentalDeletion", "TRUE"))
+      else mods~append(.LdapModification~new("REPLACE", "protectedFromAccidentalDeletion", .array~new))
+    end
+    if self~apply(shell, link, b, e~dn, mods) then out~appendAll(self~again(shell, link, b, e~dn, type))
+  end
+  return out
+::method DO_SET_ADUSER; use strict arg s, l, b; return self~change(s, l, b, "aduser")
+::method DO_SET_ADORGANIZATIONALUNIT; use strict arg s, l, b; return self~change(s, l, b, "adou")
+::method DO_SET_ADOBJECT; use strict arg s, l, b; return self~change(s, l, b, "adobject")
+::method switch private
+  use strict arg shell, link, b, on
+  do e over self~targets(shell, link, b, "any")
+    if \self~may(shell, b, "Set", e~dn) then iterate
+    uac = e~attributes~first("userAccountControl")
+    if uac = "" then shell~perr("Cannot find an object with identity: '" || e~dn || "' under: '" || self~base || "'.")
+    if (uac % 2 // 2 = 0) = on then iterate
+    if on then new = uac - 2
+    else new = uac + 2
+    self~apply(shell, link, b, e~dn, .array~of(self~mod("REPLACE", "userAccountControl", new)))
+  end
+  return .array~new
+::method DO_ENABLE_ADACCOUNT; use strict arg s, l, b; return self~switch(s, l, b, .true)
+::method DO_DISABLE_ADACCOUNT; use strict arg s, l, b; return self~switch(s, l, b, .false)
+::method DO_UNLOCK_ADACCOUNT
+  use strict arg shell, link, b
+  do e over self~targets(shell, link, b, "any")
+    if self~may(shell, b, "Set", e~dn) then self~apply(shell, link, b, e~dn, .array~of(self~mod("REPLACE", "lockoutTime", 0)))
+  end
+  return .array~new
+::method DO_SET_ADACCOUNTPASSWORD
+  use strict arg shell, link, b
+  if \shell~has(b, "reset") then shell~nm("Set-ADAccountPassword without -Reset")
+  if \b["named"]~hasIndex("newpassword") then shell~perr("Cannot process command because of one or more missing mandatory parameters: NewPassword.")
+  secret = self~secret(shell, b["named"]["newpassword"])
+  do e over self~targets(shell, link, b, "any")
+    if self~may(shell, b, "Set-ADAccountPassword", e~dn) then self~apply(shell, link, b, e~dn, .array~of(self~mod("REPLACE", "unicodePwd", secret)))
+  end
+  return .array~new
+
+/* ------------------------------------------------------------ groups */
+::method crew private
+  use strict arg shell, link, b, op, verb
+  g = shell~p(b, "identity", 1); m = shell~p(b, "members", 2)
+  if m == .nil, b["input"] \== .nil then m = b["input"]
+  if g == .nil | m == .nil then shell~perr("Cannot process command because of one or more missing mandatory parameters: Members.")
+  e = self~entryOf(shell, link, g, "adgroup")
+  dns = .array~new
+  do x over shell~enum(m); dns~append(self~entryOf(shell, link, x)~dn); end
+  if self~may(shell, b, verb, e~dn) then self~apply(shell, link, b, e~dn, .array~of(.LdapModification~new(op, "member", dns)))
+  return .array~new
+::method DO_ADD_ADGROUPMEMBER; use strict arg s, l, b; return self~crew(s, l, b, "ADD", "Set")
+::method DO_REMOVE_ADGROUPMEMBER
+  use strict arg s, l, b
+  if s~has(b, "whatif") then return self~crew(s, l, b, "DELETE", "Set")
+  return self~crew(s, l, b, "DELETE", "Remove")
+::method DO_GET_ADGROUPMEMBER
+  use strict arg shell, link, b
+  out = .array~new
+  do e over self~targets(shell, link, b, "adgroup")
+    dn = self~esc(e~dn); rid = e~attributes~first("objectSid"); rid = rid~substr(rid~lastPos("-") + 1)
+    f = "(memberOf=" || dn || ")"
+    if shell~has(b, "recursive") then f = "(&(memberOf:" || .AdSchema~IN_CHAIN || ":=" || dn || ")(!(objectClass=group)))"
+    r = link~search(self~base, "SUB", "(|" || f || "(primaryGroupID=" || rid || "))")
+    if \r~ok then do; self~sayError(shell, b, r); iterate; end
+    do m over r~value; out~append(self~shape(shell, m, "adprincipal", .array~new)); end
+  end
+  return out
+::method DO_GET_ADPRINCIPALGROUPMEMBERSHIP
+  use strict arg shell, link, b
+  out = .array~new
+  do e over self~targets(shell, link, b, "any")
+    f = "(member=" || self~esc(e~dn) || ")"
+    if e~attributes~has("primaryGroupID") then do
+      s = e~attributes~first("objectSid")
+      f = "(|" || f || "(objectSid=" || s~left(s~lastPos("-")) || e~attributes~first("primaryGroupID") || "))"
+    end
+    r = link~search(self~base, "SUB", "(&(objectClass=group)" || f || ")")
+    if \r~ok then do; self~sayError(shell, b, r); iterate; end
+    do m over r~value; out~append(self~shape(shell, m, "adgroup", .array~new)); end
+  end
+  return out
+
+/* ------------------------------------------------------------ removing */
+::method drop private
+  use strict arg shell, link, b, type
+  do e over self~targets(shell, link, b, type)
+    if \self~may(shell, b, "Remove", e~dn) then iterate
+    if shell~has(b, "recursive") then do
+      r = link~search(e~dn, "SUB")
+      if \r~ok then do; self~sayError(shell, b, r); iterate; end
+      /* the deepest first; one that is protected stops it there */
+      rows = .array~new
+      do x over r~value
+        if x~dn \== e~dn then rows~append(right(9999 - .LdapDn~parse(x~dn)~value~depth, 4, "0") x~dn)
+      end
+      halted = .false
+      do row over rows~sort while \halted
+        r = link~delete(row~substr(6))
+        if \r~ok then do; self~sayError(shell, b, r); halted = .true; end
+      end
+      if halted then iterate
+    end
+    r = link~delete(e~dn)
+    if \r~ok then self~sayError(shell, b, r)
+  end
+  return .array~new
+::method DO_REMOVE_ADUSER; use strict arg s, l, b; return self~drop(s, l, b, "aduser")
+::method DO_REMOVE_ADGROUP; use strict arg s, l, b; return self~drop(s, l, b, "adgroup")
+::method DO_REMOVE_ADCOMPUTER; use strict arg s, l, b; return self~drop(s, l, b, "adcomputer")
+::method DO_REMOVE_ADOBJECT; use strict arg s, l, b; return self~drop(s, l, b, "any")
+::method DO_REMOVE_ADORGANIZATIONALUNIT; use strict arg s, l, b; return self~drop(s, l, b, "adou")
+::method DO_MOVE_ADOBJECT
+  use strict arg shell, link, b
+  to = shell~p(b, "targetpath", 2)
+  if to == .nil then shell~perr("Cannot process command because of one or more missing mandatory parameters: TargetPath.")
+  if psKind(to) == "obj" then to = to~get("DistinguishedName")
+  do e over self~targets(shell, link, b, "any")
+    if \self~may(shell, b, "Move", e~dn) then iterate
+    r = link~modifyDn(e~dn, .AdDomain~rdnOf(e~dn), shell~str(to))
+    if \r~ok then self~sayError(shell, b, r)
+  end
+  return .array~new
+::method DO_RENAME_ADOBJECT
+  use strict arg shell, link, b
+  new = shell~p(b, "newname", 2)
+  if new == .nil then shell~perr("Cannot process command because of one or more missing mandatory parameters: NewName.")
+  do e over self~targets(shell, link, b, "any")
+    if \self~may(shell, b, "Rename", e~dn) then iterate
+    r = link~modifyDn(e~dn, .AdDomain~rdnOf(e~dn)~left(3) || .LdapDn~escapeValue(shell~str(new)), .LdapDn~parse(e~dn)~value~parentText)
+    if \r~ok then self~sayError(shell, b, r)
+  end
+  return .array~new
+
+/* ------------------------------------------------------------ the rest */
+::method DO_SEARCH_ADACCOUNT
+  use strict arg shell, link, b
+  f = ""
+  if shell~has(b, "accountdisabled") then f = "(userAccountControl:" || .AdSchema~BIT_AND || ":=2)"
+  if shell~has(b, "lockedout") then f = "(lockoutTime>=1)"
+  if shell~has(b, "passwordneverexpires") then f = "(userAccountControl:" || .AdSchema~BIT_AND || ":=65536)"
+  if f = "" then shell~perr("Parameter set cannot be resolved using the specified named parameters.")
+  c = "(objectClass=user)"
+  if shell~has(b, "usersonly") then c = self~classFilter("aduser")
+  if shell~has(b, "computersonly") then c = self~classFilter("adcomputer")
+  base = self~base; if b["named"]~hasIndex("searchbase") then base = shell~str(b["named"]["searchbase"])
+  r = link~search(base, "SUB", "(&" || c || f || ")"); out = .array~new
+  if \r~ok then do; self~sayError(shell, b, r); return out; end
+  do e over r~value; out~append(self~shape(shell, e, "aduser", .array~of("LockedOut", "PasswordNeverExpires"))); end
+  return out
+::method DO_GET_ADDOMAIN
+  expose client
+  use strict arg shell, link, b
+  if shell~p(b, "identity", 1) \== .nil then shell~nm("Get-ADDomain -Identity")
+  e = link~search(self~base, "BASE")~value[1]~attributes
+  o = .PsObj~new("addomain")
+  o~set("ChildDomains", .array~new); o~set("ComputersContainer", "CN=Computers," || self~base)
+  o~set("DistinguishedName", self~base); o~set("DNSRoot", client~dnsName); o~set("DomainSID", e~first("objectSid"))
+  o~set("Forest", client~dnsName); o~set("Name", e~first("name")); o~set("NetBIOSName", e~first("name")~upper)
+  o~set("UsersContainer", "CN=Users," || self~base)
+  return .array~of(o)
+::method DO_GET_ADDOMAINCONTROLLER
+  expose client
+  use strict arg shell, link, b
+  r = link~search(self~base, "SUB", "(userAccountControl:" || .AdSchema~BIT_AND || ":=8192)"); out = .array~new
+  if \r~ok then do; self~sayError(shell, b, r); return out; end
+  if b["named"]~hasIndex("filter") then if shell~str(b["named"]["filter"]) \== "*" then shell~nm("Get-ADDomainController -Filter with a condition")
+  want = shell~p(b, "identity", 1)
+  if want == .nil then want = client~controller~word(1)
+  want = shell~str(want)
+  do e over r~value
+    a = e~attributes
+    if \b["named"]~hasIndex("filter") then if \a~first("name")~caselessEquals(want) then iterate
+    o = .PsObj~new("addc")
+    o~set("ComputerObjectDN", e~dn); o~set("Domain", client~dnsName); o~set("Enabled", self~value(a, "Enabled"))
+    o~set("HostName", a~first("dNSHostName")); o~set("IPv4Address", a~first("ipAddress")); o~set("Name", a~first("name"))
+    out~append(o)
+  end
+  byName = .directory~new; do o over out; byName[o~get("Name")] = o; end
+  out = .array~new; do n over byName~allIndexes~sort; out~append(byName[n]); end
+  if out~items = 0 then shell~perr("Cannot find directory server with identity: '" || want || "'.")
+  return out
+
+/* ------------------------------------------------------------ to the eye */
+::method text
+  use strict arg shell, o
+  if o~type = "securestring" then return "System.Security.SecureString"
+  if o~type = "addc" then return o~get("Name")
+  if o~type~left(2) = "ad", o~has("DistinguishedName") then return o~get("DistinguishedName")
+  return .nil
+::method display
+  use strict arg shell, o
+  if o~type = "securestring" then return "System.Security.SecureString" || "0a"x
+  if o~type~left(2) <> "ad" then return .nil
+  wide = 0
+  do k over o~keys; wide = max(wide, k~length); end
+  out = "0a"x
+  do k over o~keys
+    v = o~get(k)
+    if psKind(v) == "arr" then do
+      t = .array~new; do x over v; t~append(shell~str(x)); end
+      v = "{" || t~makeString("L", ", ") || "}"
+    end
+    else v = shell~str(v)
+    out = out || (k~left(wide) ":" v)~strip("T") || "0a"x
+  end
+  return out || "0a"x
+
+::requires "AdClient.cls"
+::requires "AdDomain.cls"
+::requires "PsShell.cls"
