@@ -1,0 +1,35 @@
+{
+ "kind": "article",
+ "id": "s370.block",
+ "sphere": "ibm-4361",
+ "version": "0.4-dev16",
+ "title": "A block of instructions in one call",
+ "section": "use",
+ "summary": "Tom Dyer's design: an external function of ooRexx executes a whole block in the storage of the machine itself and returns in front of anything irregular. 8 to 12 million instructions a second instead of 0.3.",
+ "authority": "built and tested offline (architecture Tom Dyer; code and text Claude (Opus 5.6); 3270 panel model and Telnet framing ChatGPT; 2026-12-28)",
+ "invariants": [
+  "ooRexx stays the definition of the machine: interruptions are made there only",
+  "Count of instructions, clock and state are the same either way",
+  "With a trace set every instruction is stepped in ooRexx",
+  "Without the library everything is stepped, with the same result"
+ ],
+ "procedure": [
+  "sh native/build.sh FOLDER",
+  "export LD_LIBRARY_PATH=FOLDER:$LD_LIBRARY_PATH",
+  "processor engine=step in the configuration, or S370_BLOCKS=0, turns it off",
+  "cpu~aside=.directory~new counts what came back to ooRexx",
+  "rexx tests/test_block.rex CONF VOLUMES STATE 3000000",
+  "rexx tests/test_block_edges.rex 1500 7"
+ ],
+ "provenance": [
+  {
+   "artifact": "packages/ibm_4361_oorexx_v0.4-dev16/native/s370block.cpp",
+   "sha256": "721e297b2eb870d07450af5fd30c4639ae80987287c0a3065c308e9eca2e95f0",
+   "claim": "S370Block"
+  }
+ ],
+ "qualification_boundaries": {
+  "status": "690 frozen instruction cases, 0 differ; the TK5, SOS and witness runs were made on the author's machine and are not repeated by Autobuild",
+  "field": "ooRexx built from the GitHub mirror at 4b66b355; not run on r13196"
+ }
+}
