@@ -16,6 +16,9 @@ call check got==big,"what the service says comes in segments"
 s~send("lost"); do 20 until r\==.nil; call SysSleep 0.01; gw~poll; r=me~take; end; do 40 until x\==.nil; call SysSleep 0.1; gw~poll; x=me~take; end; call check x\==.nil & r\==.nil & me~data(x)=="lost" & gw~counts["again"]=1,"what is not acknowledged is sent again"
 me~ack=(me~ack+4)//4294967296; me~tcp(7,"11"x,""); r=me~take; call check me~ackOf(r)=1200 & s~recv(100)=="","the end of the program is the end for the service"
 s~close; do 20 until r\==.nil; call SysSleep 0.01; gw~poll; r=me~take; end; call check bitand(me~flags(r),"01"x)=="01"x,"and the other way"; me~ack=(me~ack+1)//4294967296; me~seq=1200; me~tcp(7,"10"x,""); call check gw~sockets~items=0,"then nothing is left open"
+/* the way back is dead: after ten times the connection is given up, and the station lives on */
+me~seq=5000; me~tcp(7,"02"x,""); r=me~take; me~seq=5001; me~ack=(me~seqOf(r)+1)//4294967296; me~tcp(7,"10"x,""); s=service~accept; gw~patience=20000; net~leave(me); s~send("hello?"); do 60 until gw~counts["given up"]=1; call SysSleep 0.03; gw~poll; end
+call check gw~counts["given up"]=1 & gw~sockets~items=0 & gw~counts["again"]=11,"a dead connection is given up"; call check gw~poll=.false,"and nobody asks about it any more"; s~close
 service~close; if bad then exit 1; say "PASS"; exit 0
 check: use arg ok,what; if \ok then do; say "FAIL:" what; bad=1; end; return
 ::options digits 20

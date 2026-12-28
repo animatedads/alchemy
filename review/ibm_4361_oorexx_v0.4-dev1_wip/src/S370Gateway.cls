@@ -7,18 +7,19 @@
    TCP here is a server only. RFC 791, 792, 793 and 826 say what the packets look like. */
 ::options digits 20
 ::class S370Gateway public
-::constant module_version "0.4-dev13"
-::constant module_lastChanged "2026-12-27"
+::constant module_version "0.4-dev14"
+::constant module_lastChanged "2026-12-28"
 ::constant SIZE 1460                                       /* bytes in a segment */
 ::constant ROOM 32768                                      /* the window that is offered: a service here takes everything at once */
 ::attribute mac get
 ::attribute segment
 ::attribute counts get
+::attribute patience                                       /* microseconds until something is sent again; ten times, then the connection is given up */
 ::method init
   expose ip mac ports ways counts id
   use arg address,serve=""
-  ip=self~class~address(address); mac="02"x||"61"x||ip; ports=.directory~new; ways=.directory~new; counts=.directory~new; id=0; self~segment=.nil
-  do k over .array~of("frames","wrong","connections","refused","in","out","again"); counts[k]=0; end
+  ip=self~class~address(address); mac="02"x||"61"x||ip; ports=.directory~new; ways=.directory~new; counts=.directory~new; id=0; self~patience=2000000; self~segment=.nil
+  do k over .array~of("frames","wrong","connections","refused","in","out","again","given up"); counts[k]=0; end
   do x over serve~makearray(","); parse var x p ":" h ":" q; if \p~datatype("W") | \q~datatype("W") | h="" then raise syntax 40.900 array("serve is PORT:HOST:PORT, not" x); ports[p]=.array~of(h,q); end
 ::method address class; use arg s; o=""; do 4; parse var s n "." s; if \n~datatype("W") then raise syntax 40.900 array("not an address" arg(1)); o=o||d2c(n,1); end; return o
 ::method sum class                                         /* the ones complement sum; 0 is right for a packet that has its checksum in it */
@@ -65,9 +66,11 @@
 ::method poll
   expose ways counts
   if ways~items=0 then return .false; some=.false; ask=.array~new; of=.directory~new
-  do key over ways~allIndexes; w=ways[key]
+  do key over ways~allIndexes; w=ways[key]; if w==.nil then iterate
+    if w~flying & time("F")-w~sentAt>self~patience then do; w~tries=w~tries+1; if w~tries>10 then do; counts["given up"]=counts["given up"]+1; self~reset(key); end; else do; counts["again"]=counts["again"]+1; self~again(w); end; some=.true; end
+  end
+  do w over ways~allItems                                  /* only now: a connection that was given up above has no socket any more, and asking the system about it ends the process */
     if w~myEnd==.false & w~open & w~waiting<w~window then do; ask~append(w~socket); of[w~socket~string]=w; end
-    if w~flying & time("F")-w~sentAt>2000000 then do; w~tries=w~tries+1; if w~tries>10 then self~reset(key); else do; counts["again"]=counts["again"]+1; self~again(w); end; some=.true; end
   end
   if ask~items=0 then return some; if ask[1]~select(ask,.array~new,.array~new,0)<1 then return some
   do x over ask; w=of[x~string]; if w==.nil then iterate

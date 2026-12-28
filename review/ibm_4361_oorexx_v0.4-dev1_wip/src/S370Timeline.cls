@@ -13,7 +13,7 @@
    A run is always a whole number of STEP instructions after the last input, because the places where the machine looks outside depend on it. */
 ::options digits 20
 ::class S370Timeline public
-::constant module_version "0.4-dev13"
+::constant module_version "0.4-dev14"
 ::constant module_lastChanged "2026-12-28"
 ::constant STEP 250000
 ::attribute machine get

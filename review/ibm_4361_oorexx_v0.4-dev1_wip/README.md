@@ -1,4 +1,4 @@
-# IBM 4361 ooRexx machine, v0.4-dev13
+# IBM 4361 ooRexx machine, v0.4-dev14
 
 Architecture: Tom Dyer. Code, tools and this file: Claude (Opus 5.6), 27 December 2026.
 The rules for disks and channel ends draw on Safety24 to Safety30, code: ChatGPT. The 3270 panel model, its data stream and the
@@ -209,6 +209,8 @@ come when they like, so a timeline takes them off. A database has pages of the g
 - 3172: ten channel programs gave the same status, residual count and answer as the LCS of the witness; one place differs, the LAN address,
   because the witness gives its own. Two MVS systems in two processes each printed the greeting of the other.
 - A cold IPL of TK5 with the 11 tracks, from the image files: X75OFFL started by COMMND75, FTPD and HTTPD ready at 10.00.51 without a hand on the console, the start page by curl, an FTP logon.
+- The gateway station gave up a dead connection after ten attempts, closed its socket and still asked the system about it, which ended the whole process ("bit out of range"). Found on 28 December 2026 by `oorexx_cursed_network`, when a
+  switch lost its VLAN in the middle of a DB2 transaction. `tests/test_gateway.rex` now has a way back that is dead; with the old order it ends the same way.
 - `tests/test_changes.rex`: tracks kept, laid over, forgotten; another volume, another content below, a damaged file and another file are refused.
 - The timeline (`S370Timeline.cls`) took what already stood in the printer files as printed by its own run and wrote it out again at every jump: the files of this computer grew to 2.9 GB. Since v0.4-dev13 only what the
   run itself prints counts, `tests/test_timeline.rex` looks for it, and storage is compared in place in place of copying 16 MB at every point. Databases recorded before may still hold old printer text: record them again.
