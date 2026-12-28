@@ -1,0 +1,45 @@
+{
+ "kind": "article",
+ "id": "asm.freefiles",
+ "sphere": "oorexx-asm-machine",
+ "version": "0.1-dev46",
+ "title": "ILE RPG, free form: DCL-F and the operations on files; and the old names of operations refused",
+ "section": "start",
+ "summary": "Since 0.1-dev42, ordered by Tom Dyer after the trial with Haiku and Sonnet in Cornerman on 27 December 2026 (REQ-00016107, REQ-00016113). A model writes free form first: DCL-F, READ, CHAIN, UPDATE with %EOF and %FOUND. That runs now. And ILE RPG is stricter where IBM's compiler is, because a pass here said too much.",
+ "authority": "built and tested offline (architecture Tom Dyer; code Claude (Opus 5.6) up to 0.1-dev18, and Claude (Fable 5.2) from 0.1-dev19, who wrote this; 2026-12-26; Machine Interface in the four releases 0.1-dev10, 0.1-dev11, 0.1-dev12 and 0.1-dev13 by Claude (Fable 5.2))",
+ "invariants": [
+  "DCL-F NAME for a file described outside of the program: DISK or WORKSTN, with (*EXT) or without; KEYED; USAGE(*INPUT : *OUTPUT : *UPDATE : *DELETE); USROPN; SFILE(record : field). Without USAGE a disk file is read, a display file is written and read",
+  "READ, READE, READP, CHAIN, SETLL, SETGT, WRITE, UPDATE, DELETE, OPEN, CLOSE. A key is one field or literal, or a list (A : B) of fields. (N) is taken on the operations that read and changes nothing: no record is locked here",
+  "%EOF, %FOUND and, behind SETLL, %EQUAL, with or without the name of a file",
+  "Refused by name: (E), %KDS, a literal or expression inside a key list, a data structure as the target of a read, UPDATE with %FIELDS, a file that the program describes, a printer file by DCL-F, RENAME, PREFIX, INFDS, EXTFILE, READPE",
+  "In ILE RPG the names of RPG III are refused, each with its new name: UPDAT DELET SETOF RETRN EXCPT REDPE UNLCK CHEKR BITOF DEFN LOKUP OCUR COMIT SELEC. RPG III keeps them",
+  "UPDATE and WRITE with the name of a file, for a file described outside of the program, are refused, and the refusal names the record format (IBM, ILE RPG Reference: a record format name is required). DELETE takes the file or the format",
+  "A program for ILE RPG that ran on 0.1-dev41 with an old name, or with UPDATE and the name of a file, is refused now: that is meant",
+  "The list of old names is from the two languages' lists of operations; it was not run against IBM's compiler",
+  "A defect of 0.1-dev41, found by the Cornerman chat's replay and mended here: an indicator in the wrong columns of a file operation, inside the result field, was passed over, so the program was made and its loop on the end of the file never ended. An operation on a file takes nothing in the result field now, and says where the indicators stand"
+ ],
+ "procedure": [
+  "rexx tests/test_rpg4_free_files.rex"
+ ],
+ "provenance": [
+  {
+   "artifact": "packages/oorexx_asm_machine_v0.1-dev46/src/IbmRpgFree.cls",
+   "sha256": "163230164aaff3d6dc14576f08c34bd0241049125b2464eef112ea27ba7e7002",
+   "claim": "RpgFreeForm: file, fileOperation, keyOf, pieces"
+  },
+  {
+   "artifact": "packages/oorexx_asm_machine_v0.1-dev46/src/IbmRpg.cls",
+   "sha256": "ba8ca83c042022ae3942c5e941d6ab8191da4c5a850591f084769a622ed8d6a2",
+   "claim": "RpgTranslator: specs4 (old names), writeFile, formatName, deleteRecord, position, answered, columns4"
+  },
+  {
+   "artifact": "packages/oorexx_asm_machine_v0.1-dev46/tests/test_rpg4_free_files.rex",
+   "sha256": "88013aabe47d276d32befd7794856995ec9c0fa5d0931a1cf99004c7db6c8e2c",
+   "claim": "39 checks"
+  }
+ ],
+ "qualification_boundaries": {
+  "status": "2293 suite checks pass; 0 unexplained differences from hardware, QEMU, SingleStepTests, uCsim or simavr; 63 of 63 compiled C runs agree",
+  "field": "ooRexx 5.3.0 from the GitHub mirror; dev1 to dev32 also in Autobuild; not run on r13196"
+ }
+}

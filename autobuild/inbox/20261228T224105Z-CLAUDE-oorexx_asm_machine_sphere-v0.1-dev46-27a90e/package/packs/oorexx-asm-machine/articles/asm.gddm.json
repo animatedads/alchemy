@@ -1,0 +1,58 @@
+{
+ "kind": "article",
+ "id": "asm.gddm",
+ "sphere": "oorexx-asm-machine",
+ "version": "0.1-dev46",
+ "title": "CALL 'GDDM' from RPG: graphics of the host",
+ "section": "start",
+ "summary": "Since 0.1-dev36, by the contract with the screen designer (REQ-00015947 on Rasen Falcon). An RPG program calls GDDM as IBM's GDDM Reference for the AS/400 (SC41-3718) has it. The pictures are not in this package: the host gives the job its graphics.",
+ "authority": "built and tested offline (architecture Tom Dyer; code Claude (Opus 5.6) up to 0.1-dev18, and Claude (Fable 5.2) from 0.1-dev19, who wrote this; 2026-12-26; Machine Interface in the four releases 0.1-dev10, 0.1-dev11, 0.1-dev12 and 0.1-dev13 by Claude (Fable 5.2))",
+ "invariants": [
+  "The program: CALL 'GDDM' with PARMs; the first is a character field of 8 with the name of the routine, the others are its parameters",
+  "An integer is 4 bytes binary (a subfield of a data structure with B, 0 decimal positions); a number is packed or zoned, 1 to 15 digits, 0 to 9 decimal positions; characters are a character field; an array is passed whole",
+  "GDDM is a program of the system here, as MIFILEIO is; the translator adds one parameter at the end, 256 characters: GDDM1 and a word for each parameter: C8, B4, P7.2, Z5.0, with *10 for an array of 10",
+  "machine~environment~graphics = object; signature(name) gives I F C, IA FA CA for arrays, O behind it for output; call(name, values) gets numbers as digits with point and minus sign, characters with their blanks, arrays as arrays, and gives the array back",
+  "The kinds are checked before the call and refused by name",
+  "A routine that waits for a key raises SYNTAX 93.900 with WAITING: the step is refused, nothing has changed; machine~back and a new step make the same call again",
+  "A refusal of the host with GDDM NAME: why in its text is a refusal of the step in those words",
+  "Without graphics the call is refused by name; there is no text form of a picture",
+  "Checked on the screen designer's Gddm400 and a 5292 of the Terminal Machine: the same picture, pel for pel, as direct calls give; the key comes back",
+  "Tested in RPG IV; RPG III goes through the same translator and is not tested; no real AS/400 has run it"
+ ],
+ "procedure": [
+  "rexx asm.rex mi examples/line.rpgle",
+  "m~environment~graphics=.Gddm400~new(machine, station)",
+  "SCREEN_DESIGNER=/path/to/oorexx_screen_designer sh run_tests.sh"
+ ],
+ "provenance": [
+  {
+   "artifact": "packages/oorexx_asm_machine_v0.1-dev46/src/IbmMi.cls",
+   "sha256": "0d6fedef9aaf224d012111c3f504f2f0b1d839ad9d8fe4324f78bf5cc6901ac8",
+   "claim": "MiCpu: graphicsCall; MiJob: the attribute graphics"
+  },
+  {
+   "artifact": "packages/oorexx_asm_machine_v0.1-dev46/src/IbmRpg.cls",
+   "sha256": "ba8ca83c042022ae3942c5e941d6ab8191da4c5a850591f084769a622ed8d6a2",
+   "claim": "RpgTranslator: doCall, the description .GDn"
+  },
+  {
+   "artifact": "packages/oorexx_asm_machine_v0.1-dev46/tests/test_gddm.rex",
+   "sha256": "fd72a1a148e8f2c78c4416dcb047f3899b0d50f07875accf6cdf313db28a896f",
+   "claim": "14 checks with a stand-in for the host"
+  },
+  {
+   "artifact": "packages/oorexx_asm_machine_v0.1-dev46/tests/witness/gddm_designer.rex",
+   "sha256": "cbaeab04b3f2b83fa7ad64bf96e35c6c063fb941288f9d935e0fca863dccddd6",
+   "claim": "the real Gddm400"
+  },
+  {
+   "artifact": "packages/oorexx_asm_machine_v0.1-dev46/examples/line.rpgle",
+   "sha256": "19e3444e7d7626b33ebf2992316a88a391031247de6fe7c63f2f4b0e6b5e5e08",
+   "claim": "a line and a key"
+  }
+ ],
+ "qualification_boundaries": {
+  "status": "2293 suite checks pass; 0 unexplained differences from hardware, QEMU, SingleStepTests, uCsim or simavr; 63 of 63 compiled C runs agree",
+  "field": "ooRexx 5.3.0 from the GitHub mirror; dev1 to dev32 also in Autobuild; not run on r13196"
+ }
+}
