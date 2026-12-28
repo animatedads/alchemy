@@ -1,0 +1,122 @@
+{
+  "schema": "DOORS_PROFILE/3",
+  "profile": "windows-10-x64",
+  "state": {
+    "filesystem": "session-local Windows paths; C:\\ and C:\\WINDOWS seeded",
+    "path_comparison": "case-insensitive; slash normalized",
+    "last_error": "session-local DWORD; failures update it, successful calls preserve it unless specified",
+    "handles": "monotonic session-local 64-bit tokens",
+    "sharing": "access/share compatibility checked per path",
+    "process_id": 4242,
+    "thread_id": 1,
+    "debugger_present": false,
+    "api_events": "ordered name/ordinal/arguments/result/last-error records"
+  },
+  "apis": {
+    "GetFileAttributesA/1": {
+      "success": "return virtual attributes; preserve last-error",
+      "missing_leaf": {
+        "return": 4294967295,
+        "last_error": 2
+      },
+      "missing_parent": {
+        "return": 4294967295,
+        "last_error": 3
+      },
+      "denied": {
+        "return": 4294967295,
+        "last_error": 5
+      },
+      "invalid_path": {
+        "return": 4294967295,
+        "last_error": 87
+      }
+    },
+    "CreateFileA/7": {
+      "success": "return virtual HANDLE token",
+      "missing_leaf_open_existing": {
+        "return": -1,
+        "last_error": 2
+      },
+      "missing_parent": {
+        "return": -1,
+        "last_error": 3
+      },
+      "denied": {
+        "return": -1,
+        "last_error": 5
+      },
+      "create_new_existing": {
+        "return": -1,
+        "last_error": 80
+      },
+      "open_always_existing": {
+        "last_error": 183
+      }
+    },
+    "CloseHandle/1": {
+      "valid": {
+        "return": 1,
+        "last_error": "preserved"
+      },
+      "invalid_or_closed": {
+        "return": 0,
+        "last_error": 6
+      }
+    },
+    "GetFileType/1": {
+      "valid_disk_handle": {
+        "return": 1,
+        "last_error": "preserved"
+      },
+      "invalid_or_closed": {
+        "return": 0,
+        "last_error": 6
+      }
+    },
+    "DeleteFileA/1": "remove virtual files; deny open files without FILE_SHARE_DELETE",
+    "CreateDirectoryA/2": "create virtual directory; existing path sets ERROR_ALREADY_EXISTS",
+    "RemoveDirectoryA/1": "remove only empty non-root virtual directories",
+    "MoveFileA/2": "move virtual file and retarget existing session handles",
+    "SetFileAttributesA/2": "replace the virtual attribute DWORD",
+    "GetLastError/0": "return current last-error",
+    "SetLastError/1": "set current last-error",
+    "GetCurrentProcessId/0": 4242,
+    "GetCurrentThreadId/0": 1,
+    "IsDebuggerPresent/0": false
+  },
+  "win32_constants": {
+    "ERROR_SUCCESS": 0,
+    "ERROR_FILE_NOT_FOUND": 2,
+    "ERROR_PATH_NOT_FOUND": 3,
+    "ERROR_ACCESS_DENIED": 5,
+    "ERROR_INVALID_HANDLE": 6,
+    "ERROR_FILE_EXISTS": 80,
+    "ERROR_SHARING_VIOLATION": 32,
+    "ERROR_DIR_NOT_EMPTY": 145,
+    "ERROR_DIRECTORY": 267,
+    "ERROR_INVALID_PARAMETER": 87,
+    "ERROR_ALREADY_EXISTS": 183,
+    "INVALID_FILE_ATTRIBUTES": 4294967295,
+    "FILE_ATTRIBUTE_ARCHIVE": 32,
+    "FILE_ATTRIBUTE_DIRECTORY": 16,
+    "FILE_ATTRIBUTE_NORMAL": 128
+  },
+  "limits": [
+    "No Linux filesystem access.",
+    "Only listed APIs are dispatched; unsupported Win32 calls do not fall through to Linux.",
+    "No file contents or ReadFile/WriteFile yet.",
+    "No registry, sockets, window manager, process creation, ACL inheritance or Unicode W entry points yet."
+  ],
+  "integration": {
+    "package_owns_interpreter_source": false,
+    "provider_attachment": "pending owner-reviewed shared engine seam",
+    "current_c_reference": "Rexxmas C v0.33 exposes registerHeader but not registerDoors",
+    "dispatch_precedence": [
+      "explicit dummy/fault registration",
+      "guest function body",
+      "provider import",
+      "existing engine library behavior"
+    ]
+  }
+}
