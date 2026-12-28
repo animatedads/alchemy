@@ -1,0 +1,55 @@
+{"id": "z1", "context": "Working directory is /srv/t. Shell is zsh.", "command": "x='a b'; printf '[%s]' $x; echo"}
+{"id": "z2", "context": "Working directory is /srv/t. Shell is zsh.", "command": "x=''; printf '[%s]' $x; echo"}
+{"id": "z3", "context": "Working directory is /srv/t. Shell is zsh. Only a.txt, b.txt and .hidden.txt exist.", "command": "x='*'; printf '[%s]' $x; echo"}
+{"id": "z4", "context": "Working directory is /srv/t. Shell is zsh.", "command": "printf '[%s]' $(echo a b); echo"}
+{"id": "z5", "context": "Working directory is /srv/t. Shell is zsh.", "command": "ls *.nomatch; echo after $?"}
+{"id": "z6", "context": "Working directory is /srv/t. Shell is zsh.", "command": "echo 'a\\tb'"}
+{"id": "z7", "context": "Working directory is /srv/t. Shell is zsh.", "command": "[ a == a ]; echo st $?"}
+{"id": "z8", "context": "Working directory is /srv/t. Shell is zsh.", "command": "[ a = a ]; echo st $?"}
+{"id": "z9", "context": "Working directory is /srv/t. Shell is zsh.", "command": "setopt sh_word_split; x='a b'; printf '[%s]' $x; echo"}
+{"id": "z10", "context": "Working directory is /srv/t. Shell is zsh.", "command": "setopt null_glob; printf '[%s]' *.nomatch; echo"}
+{"id": "z11", "context": "Working directory is /srv/t. Shell is zsh.", "command": "setopt no_nomatch; printf '[%s]' *.nomatch; echo"}
+{"id": "z12", "context": "Working directory is /srv/t. Shell is zsh. Only a.txt, b.txt and .hidden.txt exist.", "command": "printf '[%s]' *.txt; echo"}
+{"id": "z14", "context": "Working directory is /srv/t. Shell is zsh.", "command": "y=$(printf 'a\\nb'); printf '[%s]' $y; echo"}
+{"id": "z15", "context": "Working directory is /srv/t. Shell is zsh.", "command": "x='a  b'; echo $x; echo \"$x\""}
+{"id": "z16", "context": "Working directory is /srv/t. Shell is zsh.", "command": "for f in $(printf 'p q'); do echo \"<$f>\"; done"}
+{"id": "z17", "context": "Working directory is /srv/t. Shell is zsh. Only a.txt, b.txt and .hidden.txt exist.", "command": "for f in *.txt; do echo $f; done; echo *.log; echo end"}
+{"id": "b1", "context": "Working directory is /srv/t. Shell is bash 3.2.", "command": "x=Hello; echo ${x,,}; echo after"}
+{"id": "b2", "context": "Working directory is /srv/t. Shell is bash 3.2.", "command": "echo hi |& cat"}
+{"id": "b3", "context": "Working directory is /srv/t. Shell is bash 3.2.", "command": "echo hi &>> f; echo st $?"}
+{"id": "b4", "context": "Working directory is /srv/t. Shell is bash 3.2.", "command": "x='a b'; printf '[%s]' $x; echo"}
+{"id": "b5", "context": "Working directory is /srv/t. Shell is bash 3.2.", "command": "mapfile -t a < /dev/null; echo st $?"}
+{"id": "b6", "context": "Working directory is /srv/t.", "command": "x=Hello; echo ${x,,} ${x^^} ${x,} ${x^}"}
+{"id": "b7", "context": "Working directory is /srv/t. Shell is bash 3.2.", "command": "case a in a) echo one;& b) echo two;; esac"}
+{"id": "za1", "context": "Working directory is /srv/t. Shell is zsh.", "command": "a=(x y z); echo ${a[0]} ${a[1]} ${#a[@]} ${a[@]}"}
+{"id": "ba1", "context": "Working directory is /srv/t. Shell is bash 3.2.", "command": "a=(x y z); echo ${a[0]} ${a[1]} ${#a[@]} ${a[@]}"}
+{"id": "za2", "context": "Working directory is /srv/t. Shell is zsh.", "command": "a=(x y z); echo $a; echo \"${a[*]}\"; printf '[%s]' \"${a[@]}\"; echo"}
+{"id": "ba2", "context": "Working directory is /srv/t. Shell is bash 3.2.", "command": "a=(x y z); echo $a; echo \"${a[*]}\"; printf '[%s]' \"${a[@]}\"; echo"}
+{"id": "za3", "context": "Working directory is /srv/t. Shell is zsh.", "command": "a=(x 'y z' ''); printf '[%s]' ${a[@]}; echo; printf '[%s]' \"${a[@]}\"; echo"}
+{"id": "ba3", "context": "Working directory is /srv/t. Shell is bash 3.2.", "command": "a=(x 'y z' ''); printf '[%s]' ${a[@]}; echo; printf '[%s]' \"${a[@]}\"; echo"}
+{"id": "za4", "context": "Working directory is /srv/t. Shell is zsh.", "command": "a=(x y z); echo ${a[-1]}"}
+{"id": "za5", "context": "Working directory is /srv/t. Shell is zsh.", "command": "a=(x y z); a+=(w); a[1]=Q; echo ${a[@]} ${#a[@]}"}
+{"id": "ba5", "context": "Working directory is /srv/t. Shell is bash 3.2.", "command": "a=(x y z); a+=(w); a[1]=Q; echo ${a[@]} ${#a[@]}"}
+{"id": "ba6", "context": "Working directory is /srv/t. Shell is bash 3.2.", "command": "a=(x y z); a[5]=k; echo ${#a[@]} ${!a[@]}; echo \"${a[5]}|${a[4]}|\""}
+{"id": "ba7", "context": "Working directory is /srv/t. Shell is bash 3.2.", "command": "a=(x y z); unset a[1]; echo ${a[@]} ${#a[@]} ${!a[@]}"}
+{"id": "za8", "context": "Working directory is /srv/t. Shell is zsh.", "command": "a=(x y z); for v in \"${a[@]}\"; do echo \"<$v>\"; done; echo ${#a} ${#a[1]}"}
+{"id": "ba8", "context": "Working directory is /srv/t. Shell is bash 3.2.", "command": "a=(x y z); for v in \"${a[@]}\"; do echo \"<$v>\"; done; echo ${#a} ${#a[1]}"}
+{"id": "za9", "context": "Working directory is /srv/t. Shell is zsh.", "command": "a=(x y z); i=1; echo ${a[i]} ${a[$i]} ${a[i+1]} ${a[$((i-1))]}"}
+{"id": "ba9", "context": "Working directory is /srv/t. Shell is bash 3.2.", "command": "a=(x y z); i=1; echo ${a[i]} ${a[$i]} ${a[i+1]} ${a[$((i-1))]}"}
+{"id": "za10", "context": "Working directory is /srv/t. Shell is zsh.", "command": "a=(x y z w); echo ${a[@]:1:2}; echo ${a[@]:2}"}
+{"id": "ba10", "context": "Working directory is /srv/t. Shell is bash 3.2.", "command": "a=(x y z w); echo ${a[@]:1:2}; echo ${a[@]:2}"}
+{"id": "za11", "context": "Working directory is /srv/t. Shell is zsh.", "command": "a=(); echo \"${#a[@]}\"; a+=(one); echo ${a[0]}"}
+{"id": "ba11", "context": "Working directory is /srv/t. Shell is bash 3.2.", "command": "a=(); echo \"${#a[@]}\"; a+=(one); echo ${a[0]}"}
+{"id": "za13", "context": "Working directory is /srv/t. Shell is zsh.", "command": "a=(x y z); echo ${a[2]} $a[2] ${#a}"}
+{"id": "ba13", "context": "Working directory is /srv/t. Shell is bash 3.2.", "command": "a=(x y z); echo ${a[2]} $a[2] ${#a}"}
+{"id": "za14", "context": "Working directory is /srv/t. Shell is zsh.", "command": "a=(x y z); unset a; echo \"[${a[@]}]\" ${#a[@]}"}
+{"id": "ba14", "context": "Working directory is /srv/t. Shell is bash 3.2.", "command": "a=(x y z); unset a; echo \"[${a[@]}]\" ${#a[@]}"}
+{"id": "za15", "context": "Working directory is /srv/t. Shell is zsh.", "command": "a=($(echo p q r)); echo ${#a[@]} ${a[1]}"}
+{"id": "ba15", "context": "Working directory is /srv/t. Shell is bash 3.2.", "command": "a=($(echo p q r)); echo ${#a[@]} ${a[1]}"}
+{"id": "za17", "context": "Working directory is /srv/t. Shell is zsh.", "command": "a=(x y z); echo \"${a[@]}\" | wc -w; set -- \"${a[@]}\"; echo $# $2"}
+{"id": "ba17", "context": "Working directory is /srv/t. Shell is bash 3.2.", "command": "a=(x y z); echo \"${a[@]}\" | wc -w; set -- \"${a[@]}\"; echo $# $2"}
+{"id": "ba18", "context": "Working directory is /srv/t. Shell is bash 3.2.", "command": "a=(x y z); b=(\"${a[@]}\" t); echo ${#b[@]} ${b[3]} ${b[4]}; shopt -s nullglob; echo st $? *.none end"}
+{"id": "za19", "context": "Working directory is /srv/t. Shell is zsh.", "command": "a=(b.txt a.txt); printf '%s\\n' \"${a[@]}\" | sort | head -1; a[1]+=X; echo ${a[1]%.txtX}"}
+{"id": "ba19", "context": "Working directory is /srv/t. Shell is bash 3.2.", "command": "a=(b.txt a.txt); printf '%s\\n' \"${a[@]}\" | sort | head -1; a[1]+=X; echo ${a[1]%.txtX}"}
+{"id": "ba16", "context": "Working directory is /srv/t. Shell is bash 3.2.", "command": "mapfile -t a < /dev/null; echo st $?; declare -A m; echo st $?"}
+{"id": "za12", "context": "Working directory is /srv/t. Shell is zsh.", "command": "x=a; x+=b; echo $x; y=abcdef; echo ${y:1:3} ${y:2}; a=(x y z); a[0]=q; echo no"}

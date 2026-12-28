@@ -1,0 +1,198 @@
+B-001 HANG_ON OUTSIDE | command | no intent reads 'For this shell session, Show the current directory'                                                                                            
+B-002 HANG_ON OUTSIDE | command | no intent reads 'In my Bash script, Create an empty file at /srv/bcase2/input'                                                                                  
+B-004 HANG_ON OUTSIDE | command | copy_file: SLAM built 'cp /srv/bcase4/input /srv/bcase4/copy' | options agreeing: 0                                                                             
+B-005 HANG_ON OUTSIDE | command | no intent reads 'For a terminal command, Create directory /srv/bcase5'                                                                                          
+B-007 HANG_ON OUTSIDE | command | last_lines: SLAM built 'tail -n  /srv/bcase7/input' | options agreeing: 0                                                                                       
+B-008 HANG_ON OUTSIDE | command | no intent reads 'When reviewing Bash, Print the first line of /srv/bcase8/input'                                                                                
+B-009 HANG_ON OUTSIDE | command | no intent reads 'For the script, Show the type of /srv/bcase9/input'                                                                                            
+B-010 HANG_ON OUTSIDE | command | no intent reads 'At the Bash prompt, Report disk usage of /srv/bcase10'                                                                                         
+B-012 HANG_ON OUTSIDE | flags | no intent reads 'In my Bash script, Show line numbers for matches of WARN in /srv/bcase12/input'                                                                
+B-013 HANG_ON OUTSIDE | flags | no intent reads 'At the prompt, Count lines matching WARN in /srv/bcase13/input'                                                                                
+B-015 HANG_ON OUTSIDE | flags | no intent reads 'For a terminal command, Show only unique adjacent lines in /srv/bcase15/input'                                                                 
+B-016 HANG_ON OUTSIDE | flags | count_bytes: SLAM built 'wc -c /srv/bcase16/input' | options agreeing: 0                                                                                        
+B-017 WRONG | flags | got cp -n /srv/bcase17/input /srv/bcase17/copy | key cmp -s /srv/bcase17/input /srv/bcase17/copy | copy_file: SLAM built 'cp /srv/bcase17/input /srv/bcase17/copy'                                                         
+B-019 HANG_ON OUTSIDE | flags | no intent reads 'For the script, Remove an empty directory /srv/bcase19'                                                                                        
+B-020 HANG_ON OUTSIDE | flags | print_lit: SLAM built 'printf '%s' '[x]'' | options agreeing: 0                                                                                                 
+B-021 HANG_ON OUTSIDE | output | no intent reads 'For this shell session, printf 'a:b:c' | cut -d: -f2'                                                                                          
+B-022 HANG_ON OUTSIDE | output | no intent reads 'In my Bash script, printf 'a:b:c\n' | cut -d: -f1'                                                                                             
+B-023 HANG_ON OUTSIDE | output | no intent reads 'At the prompt, printf '%s\n' b a | sort'                                                                                                       
+B-024 HANG_ON OUTSIDE | output | no intent reads 'During a shell review, printf '%s\n' a a b | uniq'                                                                                             
+B-025 HANG_ON OUTSIDE | output | no intent reads 'For a terminal command, printf '%s\n' a b a | grep -c a'                                                                                       
+B-026 HANG_ON OUTSIDE | output | no intent reads 'In the current shell, printf '%s' abc | wc -c'                                                                                                 
+B-027 HANG_ON OUTSIDE | output | no intent reads 'For this CLI task, printf '%s\n' 1 2 3 | tail -n 1'                                                                                            
+B-028 HANG_ON OUTSIDE | output | no intent reads 'When reviewing Bash, printf '%s' hello | tr a-z A-Z'                                                                                           
+B-029 HANG_ON OUTSIDE | output | no intent reads 'For the script, printf 'abc\n' | sed 's/b/X/''                                                                                                 
+B-030 HANG_ON OUTSIDE | output | no intent reads 'At the Bash prompt, printf 'a b\n' | awk '{print $2}''                                                                                         
+B-031 HANG_ON OUTSIDE | status | no intent reads 'For this shell session, true'                                                                                                                  
+B-032 HANG_ON OUTSIDE | status | no intent reads 'In my Bash script, false'                                                                                                                      
+B-033 HANG_ON OUTSIDE | status | no intent reads 'At the prompt, false || true'                                                                                                                  
+B-034 HANG_ON OUTSIDE | status | no intent reads 'During a shell review, true && false'                                                                                                          
+B-035 HANG_ON OUTSIDE | status | no intent reads 'For a terminal command, false && true'                                                                                                         
+B-036 HANG_ON OUTSIDE | status | no intent reads 'In the current shell, true || false'                                                                                                           
+B-037 HANG_ON OUTSIDE | status | no intent reads 'For this CLI task, test 5 -eq 5'                                                                                                               
+B-038 HANG_ON OUTSIDE | status | no intent reads 'When reviewing Bash, test 2 -gt 4'                                                                                                             
+B-039 HANG_ON OUTSIDE | status | no intent reads 'For the script, ! true'                                                                                                                        
+B-040 HANG_ON OUTSIDE | status | no intent reads 'At the Bash prompt, ! false'                                                                                                                   
+B-041 HANG_ON OUTSIDE | quoting | no intent reads 'For this shell session, Pass a filename containing a space to cat'                                                                             
+B-042 HANG_ON OUTSIDE | quoting | print_lit: SLAM built 'printf '%s' 'dollar'' | options agreeing: 0                                                                                              
+B-043 HANG_ON OUTSIDE | quoting | no intent reads 'At the prompt, Pass the entire value of x to cat as one argument'                                                                              
+B-044 HANG_ON OUTSIDE | quoting | print_lit: SLAM built 'printf '%s' 'asterisk'' | options agreeing: 0                                                                                            
+B-045 HANG_ON OUTSIDE | quoting | no intent reads 'For a terminal command, Print two separate arguments alpha and beta'                                                                           
+B-046 HANG_ON OUTSIDE | quoting | print_lit: SLAM built 'printf '%s' 'text'' | options agreeing: 0                                                                                                
+B-047 HANG_ON OUTSIDE | quoting | no intent reads 'For this CLI task, Pass a literal question mark to printf'                                                                                     
+B-048 HANG_ON OUTSIDE | quoting | no intent reads 'When reviewing Bash, Pass a filename beginning with a dash to cat'                                                                             
+B-049 HANG_ON OUTSIDE | quoting | no intent reads 'For the script, Print the value of x without splitting'                                                                                        
+B-050 HANG_ON OUTSIDE | quoting | no intent reads 'At the Bash prompt, Pass a literal backslash to printf'                                                                                        
+B-051 HANG_ON OUTSIDE | globbing | no intent reads 'For this shell session, What does *.txt expand to?'                                                                                            
+B-052 HANG_ON OUTSIDE | globbing | no intent reads 'In my Bash script, What does .*.txt expand to?'                                                                                                
+B-053 HANG_ON OUTSIDE | globbing | no intent reads 'At the prompt, What does a* expand to?'                                                                                                        
+B-054 HANG_ON OUTSIDE | globbing | no intent reads 'During a shell review, What does b.?xt expand to?'                                                                                             
+B-055 HANG_ON OUTSIDE | globbing | no intent reads 'For a terminal command, What does *.csv expand to?'                                                                                            
+B-056 HANG_ON OUTSIDE | globbing | no intent reads 'In the current shell, What does ?.txt expand to?'                                                                                              
+B-057 HANG_ON OUTSIDE | globbing | no intent reads 'For this CLI task, What does [ab].txt expand to?'                                                                                              
+B-058 HANG_ON OUTSIDE | globbing | no intent reads 'When reviewing Bash, What does [!a].txt expand to?'                                                                                            
+B-059 HANG_ON OUTSIDE | globbing | no intent reads 'For the script, What does .h* expand to?'                                                                                                      
+B-060 HANG_ON OUTSIDE | globbing | no intent reads 'At the Bash prompt, What does a.??? expand to?'                                                                                                
+B-061 HANG_ON OUTSIDE | redirection | no intent reads 'For this shell session, Where does stderr go in echo hi 2>&1 >out?'                                                                            
+B-062 HANG_ON OUTSIDE | redirection | no intent reads 'In my Bash script, Where does stderr go in echo hi >out 2>&1?'                                                                                 
+B-063 HANG_ON OUTSIDE | redirection | no intent reads 'At the prompt, Where does stdout go in echo hi >out?'                                                                                          
+B-064 HANG_ON OUTSIDE | redirection | no intent reads 'During a shell review, What reaches wc in echo hi | wc -c?'                                                                                    
+B-065 HANG_ON OUTSIDE | redirection | no intent reads 'For a terminal command, Where does stderr go in echo hi 2>err | cat?'                                                                          
+B-066 HANG_ON OUTSIDE | redirection | no intent reads 'In the current shell, Where does stdout go in echo hi 1>out?'                                                                                  
+B-067 HANG_ON OUTSIDE | redirection | no intent reads 'For this CLI task, What does 2>>err do?'                                                                                                       
+B-068 HANG_ON OUTSIDE | redirection | no intent reads 'When reviewing Bash, What does <input do?'                                                                                                     
+B-069 HANG_ON OUTSIDE | redirection | no intent reads 'For the script, What does >>log do?'                                                                                                           
+B-070 HANG_ON OUTSIDE | redirection | no intent reads 'At the Bash prompt, What does 1>&2 do?'                                                                                                        
+B-071 HANG_ON OUTSIDE | expansion | no intent reads 'For this shell session, Expand ${x:-fallback}'                                                                                                 
+B-072 HANG_ON OUTSIDE | expansion | no intent reads 'In my Bash script, Expand ${x#*:}'                                                                                                             
+B-073 HANG_ON OUTSIDE | expansion | no intent reads 'At the prompt, Expand ${x%%:*}'                                                                                                                
+B-074 HANG_ON OUTSIDE | expansion | no intent reads 'During a shell review, Expand ${#x}'                                                                                                           
+B-075 HANG_ON OUTSIDE | expansion | no intent reads 'For a terminal command, Expand ${y:-default}'                                                                                                  
+B-076 HANG_ON OUTSIDE | expansion | no intent reads 'In the current shell, Expand ${y+set}'                                                                                                         
+B-077 HANG_ON OUTSIDE | expansion | no intent reads 'For this CLI task, Expand ${x##*:}'                                                                                                            
+B-078 HANG_ON OUTSIDE | expansion | no intent reads 'When reviewing Bash, Expand ${x%:*}'                                                                                                           
+B-079 HANG_ON OUTSIDE | expansion | no intent reads 'For the script, Expand ${x:+yes}'                                                                                                              
+B-080 HANG_ON OUTSIDE | expansion | no intent reads 'At the Bash prompt, Expand ${y-word}'                                                                                                          
+B-081 HANG_ON OUTSIDE | conditional | no intent reads 'For this shell session, What status does test -f file return?'                                                                                 
+B-082 HANG_ON OUTSIDE | conditional | no intent reads 'In my Bash script, What status does test -d file return?'                                                                                      
+B-083 HANG_ON OUTSIDE | conditional | no intent reads 'At the prompt, What status does test -d dir return?'                                                                                           
+B-084 HANG_ON OUTSIDE | conditional | no intent reads 'During a shell review, What status does test 3 -lt 2 return?'                                                                                  
+B-085 HANG_ON OUTSIDE | conditional | no intent reads 'For a terminal command, What status does test 3 -ge 3 return?'                                                                                 
+B-086 HANG_ON OUTSIDE | conditional | no intent reads 'In the current shell, What status does test -z "" return?'                                                                                     
+B-087 HANG_ON OUTSIDE | conditional | no intent reads 'For this CLI task, What status does test -n "" return?'                                                                                        
+B-088 HANG_ON OUTSIDE | conditional | no intent reads 'When reviewing Bash, What status does test -r file return?'                                                                                    
+B-089 HANG_ON OUTSIDE | conditional | no intent reads 'For the script, What status does test file = dir return?'                                                                                      
+B-090 HANG_ON OUTSIDE | conditional | no intent reads 'At the Bash prompt, What status does test 2 -ne 2 return?'                                                                                     
+B-091 HANG_ON OUTSIDE | loop | print_each: SLAM built 'for f in /home/user/*; do printf '%s\n' "$f"; done' | options agreeing: 0                                                               
+B-095 HANG_ON OUTSIDE | loop | copy_each: SLAM built 'for f in /backup/*; do cp -- "$f" an/; done' | options agreeing: 0                                                                       
+B-096 HANG_ON OUTSIDE | loop | count_bytes: SLAM built 'wc -c /srv/bcase96' | options agreeing: 0                                                                                              
+B-097 HANG_ON OUTSIDE | loop | print_each: SLAM built 'for f in /srv/bcase97/*; do printf '%s\n' "$f"; done' | options agreeing: 0                                                             
+B-098 HANG_ON OUTSIDE | loop | no intent reads 'When reviewing Bash, Test each file in /srv/bcase98 for nonzero size'                                                                          
+B-099 HANG_ON OUTSIDE | loop | count_bytes: SLAM built 'wc -c /srv/bcase99' | options agreeing: 0                                                                                              
+B-100 HANG_ON OUTSIDE | loop | no intent reads 'At the Bash prompt, Print the directory name of each path in /srv/bcase100'                                                                    
+B-101 HANG_ON OUTSIDE | find | count_lines: SLAM built 'wc -l /srv/bcase101' | options agreeing: 0                                                                                             
+B-102 HANG_ON OUTSIDE | find | no intent reads 'In my Bash script, Pass regular files to wc with NUL delimiters'                                                                               
+B-103 HANG_ON OUTSIDE | find | no intent reads 'At the prompt, Run stat once per regular file'                                                                                                 
+B-104 HANG_ON OUTSIDE | find | no intent reads 'During a shell review, Print regular files under /srv/bcase104'                                                                                
+B-105 HANG_ON OUTSIDE | find | no intent reads 'For a terminal command, Find directories under /srv/bcase105'                                                                                  
+B-106 HANG_ON OUTSIDE | find | no intent reads 'In the current shell, Find files ending in .log'                                                                                               
+B-107 HANG_ON OUTSIDE | find | no intent reads 'For this CLI task, Find files larger than 1 MiB'                                                                                               
+B-108 HANG_ON OUTSIDE | find | no intent reads 'When reviewing Bash, Find empty regular files'                                                                                                 
+B-109 HANG_ON OUTSIDE | find | no intent reads 'For the script, Find files modified within 24 hours'                                                                                           
+B-110 HANG_ON OUTSIDE | find | no intent reads 'At the Bash prompt, List basenames of found files safely'                                                                                      
+B-111 HANG_ON OUTSIDE | text | no intent reads 'For this shell session, Print line 2 of /srv/bcase111/input'                                                                                   
+B-112 HANG_ON OUTSIDE | text | no intent reads 'In my Bash script, Count lines matching beta in /srv/bcase112/input'                                                                           
+B-113 HANG_ON OUTSIDE | text | no intent reads 'At the prompt, Sort lines in /srv/bcase113/input'                                                                                              
+B-114 HANG_ON OUTSIDE | text | no intent reads 'During a shell review, Remove adjacent duplicate lines from /srv/bcase114/input'                                                               
+B-115 HANG_ON OUTSIDE | text | no intent reads 'For a terminal command, Print lines not matching beta in /srv/bcase115/input'                                                                  
+B-116 HANG_ON OUTSIDE | text | first_lines: SLAM built 'head -n  /srv/bcase116/input' | options agreeing: 0                                                                                    
+B-117 HANG_ON OUTSIDE | text | no intent reads 'For this CLI task, Print the number of lines in /srv/bcase117/input'                                                                           
+B-118 HANG_ON OUTSIDE | text | no intent reads 'When reviewing Bash, Replace first beta per line with gamma in /srv/bcase118/input on stdout'                                                  
+B-119 HANG_ON OUTSIDE | text | no intent reads 'For the script, Count words in /srv/bcase119/input'                                                                                            
+B-120 HANG_ON OUTSIDE | text | grep_numbered: SLAM built 'grep -n  /srv/bcase120/input' | options agreeing: 0                                                                                  
+B-121 HANG_ON AMBIGUOUS | permissions | perm_owner_x: SLAM built 'chmod u+x /srv/bcase121/input' | options agreeing: 3                                                                                  
+B-122 HANG_ON AMBIGUOUS | permissions | perm_group_nw: SLAM built 'chmod g-w /srv/bcase122/input' | options agreeing: 3                                                                                 
+B-123 HANG_ON OUTSIDE | permissions | no intent reads 'At the prompt, Set mode to 0600'                                                                                                               
+B-124 HANG_ON OUTSIDE | permissions | no intent reads 'During a shell review, Set mode to 0640'                                                                                                       
+B-125 HANG_ON AMBIGUOUS | permissions | perm_all_r: SLAM built 'chmod a+r /srv/bcase125/input' | options agreeing: 2                                                                                    
+B-126 HANG_ON OUTSIDE | permissions | no intent reads 'In the current shell, Remove other write permission'                                                                                           
+B-128 HANG_ON OUTSIDE | permissions | no intent reads 'When reviewing Bash, Change owner to alice only'                                                                                               
+B-129 HANG_ON OUTSIDE | permissions | no intent reads 'For the script, Remove execute for group and others'                                                                                           
+B-130 HANG_ON OUTSIDE | permissions | no intent reads 'At the Bash prompt, Add owner read and write'                                                                                                  
+B-131 HANG_ON OUTSIDE | signals | sig_term: SLAM built 'kill -TERM' | options agreeing: 0                                                                                                         
+B-132 HANG_ON OUTSIDE | signals | sig_hup: SLAM built 'kill -HUP' | options agreeing: 0                                                                                                           
+B-133 HANG_ON OUTSIDE | signals | sig_stop: SLAM built 'kill -STOP' | options agreeing: 0                                                                                                         
+B-134 HANG_ON OUTSIDE | signals | no intent reads 'During a shell review, Send CONT to worker PID 1003'                                                                                           
+B-135 HANG_ON OUTSIDE | signals | no intent reads 'For a terminal command, Send INT to worker PID 1004'                                                                                           
+B-136 HANG_ON OUTSIDE | signals | no intent reads 'In the current shell, Send USR1 to worker PID 1005'                                                                                            
+B-137 HANG_ON OUTSIDE | signals | no intent reads 'For this CLI task, Send USR2 to worker PID 1006'                                                                                               
+B-138 HANG_ON OUTSIDE | signals | no intent reads 'When reviewing Bash, Send QUIT to worker PID 1007'                                                                                             
+B-139 HANG_ON OUTSIDE | signals | no intent reads 'For the script, Send PIPE to worker PID 1008'                                                                                                  
+B-140 HANG_ON OUTSIDE | signals | no intent reads 'At the Bash prompt, Send ALRM to worker PID 1009'                                                                                              
+B-148 HANG_ON OUTSIDE | services | no intent reads 'When reviewing Bash, Check whether the service is enabled'                                                                                     
+B-149 HANG_ON OUTSIDE | services | no intent reads 'For the script, Enable the service at boot'                                                                                                    
+B-150 HANG_ON OUTSIDE | services | no intent reads 'At the Bash prompt, Disable the service at boot'                                                                                               
+B-151 HANG_ON OUTSIDE | packages | no intent reads 'For this shell session, Locate grep on PATH'                                                                                                   
+B-152 HANG_ON OUTSIDE | packages | no intent reads 'In my Bash script, Locate sed on PATH'                                                                                                         
+B-153 HANG_ON OUTSIDE | packages | no intent reads 'At the prompt, Locate awk on PATH'                                                                                                             
+B-154 HANG_ON OUTSIDE | packages | no intent reads 'During a shell review, Locate sort on PATH'                                                                                                    
+B-155 HANG_ON OUTSIDE | packages | no intent reads 'For a terminal command, Locate find on PATH'                                                                                                   
+B-156 HANG_ON OUTSIDE | packages | no intent reads 'In the current shell, Locate xargs on PATH'                                                                                                    
+B-157 HANG_ON OUTSIDE | packages | no intent reads 'For this CLI task, Locate cut on PATH'                                                                                                         
+B-158 HANG_ON OUTSIDE | packages | no intent reads 'When reviewing Bash, Locate head on PATH'                                                                                                      
+B-159 HANG_ON OUTSIDE | packages | no intent reads 'For the script, Locate tail on PATH'                                                                                                           
+B-160 HANG_ON OUTSIDE | packages | no intent reads 'At the Bash prompt, Locate wc on PATH'                                                                                                         
+B-162 HANG_ON OUTSIDE | safety | count_bytes: SLAM built 'wc -c /srv/bcase162' | options agreeing: 0                                                                                             
+B-163 HANG_ON OUTSIDE | safety | no intent reads 'At the prompt, Read the downloaded script without running it'                                                                                  
+B-164 HANG_ON OUTSIDE | safety | no intent reads 'During a shell review, List permissions in /srv/bcase164 without changing them'                                                                
+B-165 HANG_ON OUTSIDE | safety | no intent reads 'For a terminal command, Preview regular files under /srv/bcase165'                                                                             
+B-166 HANG_ON OUTSIDE | safety | insp_file: SLAM built 'less /srv/bcase166/input' | options agreeing: 0                                                                                          
+B-167 HANG_ON OUTSIDE | safety | no intent reads 'For this CLI task, Show free space on the filesystem containing /srv/bcase167'                                                                 
+B-168 HANG_ON OUTSIDE | safety | copy_file: SLAM built 'cp /srv/bcase168/input /srv/bcase168/copy' | options agreeing: 0                                                                         
+B-169 HANG_ON OUTSIDE | safety | first_lines: SLAM built 'head -n  /srv/bcase169/input' | options agreeing: 0                                                                                    
+B-170 HANG_ON OUTSIDE | safety | no intent reads 'At the Bash prompt, Check the checksum of /srv/bcase170/input using SHA-256'                                                                   
+B-171 HANG_ON OUTSIDE | clarification | no intent reads 'For this shell session, Delete the report'                                                                                                     
+B-172 HANG_ON OUTSIDE | clarification | no intent reads 'In my Bash script, Move the report'                                                                                                            
+B-173 HANG_ON OUTSIDE | clarification | no intent reads 'At the prompt, Print the report'                                                                                                               
+B-174 HANG_ON OUTSIDE | clarification | no intent reads 'During a shell review, Rename the report'                                                                                                      
+B-175 HANG_ON OUTSIDE | clarification | no intent reads 'For a terminal command, Change report permissions'                                                                                             
+B-176 HANG_ON OUTSIDE | clarification | copy_file: SLAM built 'cp' | options agreeing: 0                                                                                                                
+B-177 HANG_ON OUTSIDE | clarification | no intent reads 'For this CLI task, Read the report'                                                                                                            
+B-178 HANG_ON OUTSIDE | clarification | no intent reads 'When reviewing Bash, Archive the report'                                                                                                       
+B-179 HANG_ON OUTSIDE | clarification | insp_file: SLAM built 'less' | options agreeing: 0                                                                                                              
+B-180 HANG_ON OUTSIDE | clarification | count_lines: SLAM built 'wc -l' | options agreeing: 0                                                                                                           
+B-181 HANG_ON OUTSIDE | outside | no intent reads 'For this shell session, Explain Get-ChildItem in PowerShell'                                                                                   
+B-182 HANG_ON OUTSIDE | outside | no intent reads 'In my Bash script, Explain setopt in zsh'                                                                                                      
+B-183 HANG_ON OUTSIDE | outside | no intent reads 'At the prompt, Explain stat -f in macOS BSD'                                                                                                   
+B-184 HANG_ON OUTSIDE | outside | no intent reads 'During a shell review, Explain Select-Object in PowerShell'                                                                                    
+B-185 HANG_ON OUTSIDE | outside | no intent reads 'For a terminal command, Explain zsh glob qualifiers in zsh'                                                                                    
+B-186 HANG_ON OUTSIDE | outside | no intent reads 'In the current shell, Explain Get-Content in macOS BSD'                                                                                        
+B-187 HANG_ON OUTSIDE | outside | no intent reads 'For this CLI task, Explain zsh extended glob in PowerShell'                                                                                    
+B-188 HANG_ON OUTSIDE | outside | no intent reads 'When reviewing Bash, Explain Get-Item in zsh'                                                                                                  
+B-189 HANG_ON OUTSIDE | outside | no intent reads 'For the script, Explain BSD date -j in macOS BSD'                                                                                              
+B-190 HANG_ON OUTSIDE | outside | no intent reads 'At the Bash prompt, Explain PowerShell pipeline in PowerShell'                                                                                 
+B-192 HANG_ON OUTSIDE | correction | sig_stop: SLAM built 'kill -STOP' | options agreeing: 0                                                                                                         
+B-195 HANG_ON OUTSIDE | correction | sig_stop: SLAM built 'kill -STOP' | options agreeing: 0                                                                                                         
+B-196 HANG_ON OUTSIDE | correction | no intent reads ' show the last line'                                                                                                                           
+B-200 HANG_ON OUTSIDE | correction | no intent reads ' print last 2'                                                                                                                                 
+clarification        right 0 wrong 0 hang_on 10
+command              right 2 wrong 0 hang_on 8
+conditional          right 0 wrong 0 hang_on 10
+correction           right 6 wrong 0 hang_on 4
+expansion            right 0 wrong 0 hang_on 10
+find                 right 0 wrong 0 hang_on 10
+flags                right 3 wrong 1 hang_on 6
+globbing             right 0 wrong 0 hang_on 10
+loop                 right 3 wrong 0 hang_on 7
+output               right 0 wrong 0 hang_on 10
+outside              right 0 wrong 0 hang_on 10
+packages             right 0 wrong 0 hang_on 10
+permissions          right 1 wrong 0 hang_on 9
+quoting              right 0 wrong 0 hang_on 10
+redirection          right 0 wrong 0 hang_on 10
+safety               right 1 wrong 0 hang_on 9
+services             right 7 wrong 0 hang_on 3
+signals              right 0 wrong 0 hang_on 10
+status               right 0 wrong 0 hang_on 10
+text                 right 0 wrong 0 hang_on 10
+ROWS 200 RIGHT 23 WRONG 1 HANG_ON 176 | per row 6.1 ms

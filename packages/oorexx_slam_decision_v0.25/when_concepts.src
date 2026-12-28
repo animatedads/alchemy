@@ -1,0 +1,112 @@
+# when_concepts.src -- dates and times that mean more than one thing.
+# Architecture: Tom Dyer (Question, Clarify, Response, Answer).
+# Data: Claude (Opus 5.6), 22 December 2026.
+# phrase | kind | data
+#  which   asked wherever the phrase stands; data is key=text choices, ; between
+#  zone    asked where a clock time stands in the sentence; choices as above
+#  hemi    asked where the word is used as a season
+#  fixed   a zone with one meaning; data is minutes east of UTC
+#  =z:k    minutes east of UTC for the choice k of zone z
+#  south, north   places that settle the hemisphere
+biweekly|which|twice_a_week=twice a week;every_two_weeks=every two weeks
+bi-weekly|which|twice_a_week=twice a week;every_two_weeks=every two weeks
+bimonthly|which|twice_a_month=twice a month;every_two_months=every two months
+bi-monthly|which|twice_a_month=twice a month;every_two_months=every two months
+biannual|which|twice_a_year=twice a year;every_two_years=every two years
+biannually|which|twice_a_year=twice a year;every_two_years=every two years
+bi-annual|which|twice_a_year=twice a year;every_two_years=every two years
+end of day|which|close=when the office closes;midnight=midnight, the end of the date
+eod|which|close=when the office closes;midnight=midnight, the end of the date
+end of the week|which|friday=Friday;saturday=Saturday;sunday=Sunday
+end of week|which|friday=Friday;saturday=Saturday;sunday=Sunday
+end of next week|which|friday=Friday;saturday=Saturday;sunday=Sunday
+q1|which|calendar=calendar year (from 1 January);april=year from 1 April (UK government, India, Japan);july=year from 1 July (Australia);october=year from 1 October (US federal)
+q2|which|calendar=calendar year (from 1 January);april=year from 1 April (UK government, India, Japan);july=year from 1 July (Australia);october=year from 1 October (US federal)
+q3|which|calendar=calendar year (from 1 January);april=year from 1 April (UK government, India, Japan);july=year from 1 July (Australia);october=year from 1 October (US federal)
+q4|which|calendar=calendar year (from 1 January);april=year from 1 April (UK government, India, Japan);july=year from 1 July (Australia);october=year from 1 October (US federal)
+cst|zone|us_central=US Central Standard Time (UTC-6);china=China Standard Time (UTC+8);cuba=Cuba Standard Time (UTC-5)
+cdt|zone|us_central=US Central Daylight Time (UTC-5);cuba=Cuba Daylight Time (UTC-4)
+ist|zone|india=India Standard Time (UTC+5:30);israel=Israel Standard Time (UTC+2);ireland=Irish Standard Time, summer (UTC+1)
+bst|zone|british=British Summer Time (UTC+1);bangladesh=Bangladesh Standard Time (UTC+6)
+pst|zone|us_pacific=US Pacific Standard Time (UTC-8);philippine=Philippine Standard Time (UTC+8)
+est|zone|us_eastern=US Eastern Standard Time (UTC-5);australian=Australian Eastern Standard Time, properly AEST (UTC+10)
+ast|zone|atlantic=Atlantic Standard Time (UTC-4);arabia=Arabia Standard Time (UTC+3)
+sst|zone|samoa=Samoa Standard Time (UTC-11);singapore=Singapore Standard Time (UTC+8)
+gst|zone|gulf=Gulf Standard Time (UTC+4);south_georgia=South Georgia Time (UTC-2)
+=cst:us_central|offset|-360
+=cst:china|offset|480
+=cst:cuba|offset|-300
+=cdt:us_central|offset|-300
+=cdt:cuba|offset|-240
+=ist:india|offset|330
+=ist:israel|offset|120
+=ist:ireland|offset|60
+=bst:british|offset|60
+=bst:bangladesh|offset|360
+=pst:us_pacific|offset|-480
+=pst:philippine|offset|480
+=est:us_eastern|offset|-300
+=est:australian|offset|600
+=ast:atlantic|offset|-240
+=ast:arabia|offset|180
+=sst:samoa|offset|-660
+=sst:singapore|offset|480
+=gst:gulf|offset|240
+=gst:south_georgia|offset|-120
+utc|fixed|0
+gmt|fixed|0
+cet|fixed|60
+cest|fixed|120
+eet|fixed|120
+eest|fixed|180
+edt|fixed|-240
+mdt|fixed|-360
+pdt|fixed|-420
+jst|fixed|540
+kst|fixed|540
+hkt|fixed|480
+aest|fixed|600
+aedt|fixed|660
+acst|fixed|570
+awst|fixed|480
+nzst|fixed|720
+nzdt|fixed|780
+msk|fixed|180
+pkt|fixed|300
+summer|hemi|northern=northern hemisphere (June to August);southern=southern hemisphere (December to February)
+winter|hemi|northern=northern hemisphere (December to February);southern=southern hemisphere (June to August)
+spring|hemi|northern=northern hemisphere (March to May);southern=southern hemisphere (September to November)
+autumn|hemi|northern=northern hemisphere (September to November);southern=southern hemisphere (March to May)
+fall|hemi|northern=northern hemisphere (September to November);southern=southern hemisphere (March to May)
+australia|south|
+sydney|south|
+melbourne|south|
+adelaide|south|
+perth|south|
+zealand|south|
+auckland|south|
+argentina|south|
+africa|south|
+scotland|north|
+glasgow|north|
+paisley|north|
+london|north|
+england|north|
+britain|north|
+uk|north|
+ireland|north|
+canada|north|
+europe|north|
+germany|north|
+france|north|
+# Tom Dyer, 22 December 2026: "bi monthly is another good one" (written with a space).
+bi monthly|which|twice_a_month=twice a month;every_two_months=every two months
+bi weekly|which|twice_a_week=twice a week;every_two_weeks=every two weeks
+bi annual|which|twice_a_year=twice a year;every_two_years=every two years
+bi annually|which|twice_a_year=twice a year;every_two_years=every two years
+bi-annually|which|twice_a_year=twice a year;every_two_years=every two years
+# Tom Dyer, 22 December 2026: the military date-time group ("there is another
+# good one"). It is read by DateReader.cls and not asked about, except J (local
+# time) and a group with no month. He supplied the three written forms: with
+# seconds (DDHHMMSSZmmmYY), without (DDHHMMZmmmYY), and short (DDHHMMZ).
+zulu|fixed|0

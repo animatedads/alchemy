@@ -1,0 +1,45 @@
+# ps_intents.src -- what a PowerShell request asks for, as a construction SLAM can run.
+# Architecture: Tom Dyer. Coding: Claude (Fable 5.2), 2026-12-21.
+#
+# One intent per line: id | words | template
+#   words     groups that must all be in the request; a/b means any; -word must
+#             not be there; a word also matches its plural in s. A path or file
+#             name in the request is the word _path_.
+#   template  PowerShell that SLAM builds and runs on the virtual Windows PC.
+#             Slots: FILE FILE2 (paths, quoted), LEAF2 (the last part of the
+#             second path), DIR (the first directory named, else the current
+#             one), N (a number; 1 if none), ARG (quoted text in the request,
+#             else the word after the rule's keywords).
+#             A leading ! means the request changes the machine: options are
+#             compared by what they changed, not by what they printed.
+#   rule      ARG=after:k1,k2   the word after the last of those words
+# The first line whose words all match and whose construction agrees with an
+# option decides. No agreeing option: hang on, never a guess.
+count_lines   | count/number line _path_                         | (Get-Content FILE | Measure-Object -Line).Lines
+first_lines   | first line _path_                                | Get-Content FILE -TotalCount N
+last_lines    | last line _path_                                 | Get-Content FILE -Tail N
+sort_unique   | sort unique/distinct/duplicate/duplicates        | Get-Content FILE | Sort-Object -Unique
+sort_desc     | sort descending/reverse/reversed                 | Get-Content FILE | Sort-Object -Descending
+sort_lines    | sort -unique -descending                         | Get-Content FILE | Sort-Object
+grep_cs       | line containing/contain/matching/match case      | Get-Content FILE | Where-Object { $_ -cmatch 'ARG' } | ARG=after:containing,contain,matching,match
+grep_lines    | line containing/contain/matching/match -case     | Get-Content FILE | Where-Object { $_ -match 'ARG' } | ARG=after:containing,contain,matching,match
+count_files   | count/number file                                | (Get-ChildItem DIR -File).Count
+list_rec      | list/find/show file recursively/recursive/subdirectories/subfolders | Get-ChildItem DIR -Recurse -File -Name
+list_ext      | list/find/show file extension/ending             | Get-ChildItem DIR -Filter '*ARG' -Name | ARG=after:extension,in,with
+list_dirs     | list/show directories/folders/subdirectories -file | Get-ChildItem DIR -Directory -Name
+list_names    | list/show name/names/file -recursively -extension | Get-ChildItem DIR -Name
+exists        | check/test/whether exist                         | Test-Path FILE
+service_state | status/running/state service                     | (Get-Service ARG).Status | ARG=after:service
+make_dir      | create/make directory/folder                     | !New-Item -ItemType Directory -Path FILE | Out-Null
+make_file     | create/make file -directory -folder              | !New-Item -ItemType File -Path FILE | Out-Null
+delete_tree   | delete/remove directory/folder/recursively       | !Remove-Item FILE -Recurse
+delete        | delete/remove -directory -folder -recursively    | !Remove-Item FILE
+copy          | copy                                             | !Copy-Item FILE FILE2
+rename        | rename                                           | !Rename-Item FILE LEAF2
+move          | move                                             | !Move-Item FILE FILE2
+append        | append/add line/text                             | !Add-Content FILE 'ARG' | ARG=after:line,text
+overwrite     | write/overwrite/replace/set content/contents/text | !Set-Content FILE 'ARG' | ARG=after:with,text,to
+stop_service  | stop service                                     | !Stop-Service ARG | ARG=after:service
+restart_svc   | restart service                                  | !Restart-Service ARG | ARG=after:service
+start_service | start service -restart                           | !Start-Service ARG | ARG=after:service
+read_file     | show/print/display/read/output content/contents/file _path_ | Get-Content FILE

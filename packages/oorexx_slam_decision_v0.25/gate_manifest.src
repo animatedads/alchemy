@@ -1,0 +1,83 @@
+# gate_manifest.src -- what each model can take, and what each server serves.
+# Architecture: Tom Dyer.  Data entry: Claude (Opus 5.5), 2026-12-21.
+# Gate idea and failure map: Gemini.  Facts: each model's own card, pinned by hash.
+#
+# model <id> key=value ...    facts of the model, from its card. A fact the card
+#                             does not state is left out; the gate treats a
+#                             missing fact as "not shown", never as yes.
+# deploy <name> key=value ... what one server serves. context here is the
+#                             served window (max-model-len), which can be far
+#                             below the model's. images/videos: per prompt.
+#                             region: where it runs ("unknown" fails a zone).
+#
+# keys: provider in out tools structured reasoning context max_out lifecycle
+#       stability released source
+# reasoning: switch (can be turned off), always (cannot), yes (the page says it
+#       reasons and does not say whether it can be turned off), none.   |  model context images videos region auth stream
+#       search cost url
+
+model nemotron-3.5-lightning-30b-a3b provider=nvidia in=text out=text tools=yes structured=yes reasoning=switch context=1048576 lifecycle=ga stability=stable released=2026-08-11 source=hf:nvidia/NVIDIA-Nemotron-3.5-Lightning-30B-A3B-BF16/README.md@sha256:5d9d96d2f2b154d7
+model nemotron-3.5-super-vl-120b-a12b provider=nvidia in=text,image,video out=text tools=yes structured=yes reasoning=switch context=1048576 video_seconds=120 lifecycle=ga stability=stable released=2026-10-15 source=hf:nvidia/NVIDIA-Nemotron-3.5-Super-VL-120B-A12B-BF16/README.md@sha256:5314d0e464ebb95a
+model nemotron-3.5-decision-8b provider=nvidia in=text out=decision tools=no reasoning=none context=131072 lifecycle=ga stability=stable released=2026-12-15 source=hf:nvidia/NVIDIA-Nemotron-3.5-Decision-8B-BF16/README.md@sha256:9bf32b4b45927e3d
+
+# The servers below use the serve settings printed on the cards. Region is
+# unknown because the cookbook's servers are "your servers".
+deploy nvidia-lightning-1xh100 model=nemotron-3.5-lightning-30b-a3b context=262144 images=0 videos=0 region=unknown auth=bearer stream=yes search=no cost=1
+deploy nvidia-super-4xh100 model=nemotron-3.5-super-vl-120b-a12b context=1048576 images=1 videos=1 region=unknown auth=bearer stream=yes search=no cost=4
+deploy nvidia-decision-vllm model=nemotron-3.5-decision-8b context=32768 images=0 videos=0 region=unknown auth=bearer stream=no search=no cost=1
+
+# ---- BYOK providers (Cornerman users bring their own keys) ----
+# Facts from each model's own page, read by Claude (Opus 5.5) through the
+# fetch service. @date is the day the page copy was retrieved, which for
+# some pages is earlier than today (the service returned a stored copy).
+# A fact the page does not state is left out. Region: only where the page
+# lists regions; otherwise unknown, which fails a zone.
+
+# Anthropic: one comparison table; it writes "1M tokens" and "128K tokens".
+# Fable and Opus: "Adaptive (always on)"; Sonnet and Haiku: "Adaptive".
+# Tool use: "All current models support ... vision, and tool use".
+# Structured outputs: no per-model statement, left out.
+model claude-fable-5-2 provider=anthropic in=text,image out=text tools=yes reasoning=always context=1000000 max_out=128000 lifecycle=ga stability=stable source=https://platform.claude.com/docs/en/models/overview@2026-12-21
+model claude-opus-5-5 provider=anthropic in=text,image out=text tools=yes reasoning=always context=1000000 max_out=128000 lifecycle=ga stability=stable source=https://platform.claude.com/docs/en/models/overview@2026-12-21
+model claude-sonnet-5-5 provider=anthropic in=text,image out=text tools=yes reasoning=yes context=1000000 max_out=128000 lifecycle=ga stability=stable source=https://platform.claude.com/docs/en/models/overview@2026-12-21
+model claude-haiku-5-5 provider=anthropic in=text,image out=text tools=yes reasoning=yes context=1000000 max_out=128000 lifecycle=ga stability=stable source=https://platform.claude.com/docs/en/models/overview@2026-12-21
+
+# OpenAI: each model's page. astra and sol take no "none" effort (always);
+# terra and luna take "none" (switch). luna: function calling on Chat
+# Completions only with reasoning_effort none. Web search: Responses API.
+model gpt-6.3-astra provider=openai in=text,image,audio out=text tools=yes structured=yes reasoning=always context=1050000 max_out=128000 lifecycle=ga stability=stable source=https://developers.openai.com/api/docs/models/gpt-6.3-astra@2026-12-21
+model gpt-6.2-sol provider=openai in=text,image out=text tools=yes structured=yes reasoning=always context=1050000 max_out=128000 lifecycle=ga stability=stable source=https://developers.openai.com/api/docs/models/gpt-6.2-sol@2026-12-20
+model gpt-6.1-terra provider=openai in=text,image out=text tools=yes structured=yes reasoning=switch context=1050000 max_out=128000 lifecycle=ga stability=stable source=https://developers.openai.com/api/docs/models/gpt-6.1-terra@2026-12-19
+model gpt-6-luna provider=openai in=text,image out=text tools=yes structured=yes reasoning=switch context=1050000 max_out=128000 lifecycle=ga stability=stable source=https://developers.openai.com/api/docs/models/gpt-6-luna@2026-12-21
+
+# Google Gemini API: each model's page (copies of 2 November 2026).
+# gemini-4-argon: one 1,048,576-token window for input and output; it writes
+# 65,536 by default, up to 1,048,576 with long decode (the default is kept).
+# flash and pro-preview give an input limit of 1,048,576; the gate counts it
+# as the whole window, which can only refuse more, never less.
+model gemini-4-argon provider=google in=text,image,video,audio,document out=text tools=yes structured=yes reasoning=yes context=1048576 max_out=65536 lifecycle=ga stability=stable source=https://ai.google.dev/gemini-api/docs/models/gemini-4-argon@2026-11-02
+model gemini-3.8-flash provider=google in=text,image,video,audio,document out=text tools=yes structured=yes reasoning=yes context=1048576 max_out=65536 lifecycle=ga stability=stable source=https://ai.google.dev/gemini-api/docs/models/gemini-3.8-flash@2026-11-02
+model gemini-3.1-pro-preview provider=google in=text,image,video,audio,document out=text tools=yes structured=yes reasoning=yes context=1048576 max_out=65536 stability=preview source=https://ai.google.dev/gemini-api/docs/models/gemini-3.1-pro-preview@2026-11-02
+
+# xAI: the model's page. Max output not listed; search not mentioned.
+model grok-4.7 provider=xai in=text,image out=text tools=yes structured=yes reasoning=yes context=500000 lifecycle=ga stability=stable source=https://docs.grok.com/developers/models/grok-4.7@2026-12-21
+
+# The providers' public APIs: the served window is the model's. search=yes
+# only where the page lists web search or search grounding for the model.
+# xAI lists us-east-1, us-west-2 and us-central-1: all US, written "us".
+deploy anthropic-fable model=claude-fable-5-2 context=1000000 region=unknown auth=x-api-key stream=yes
+deploy anthropic-opus model=claude-opus-5-5 context=1000000 region=unknown auth=x-api-key stream=yes
+deploy anthropic-sonnet model=claude-sonnet-5-5 context=1000000 region=unknown auth=x-api-key stream=yes
+deploy anthropic-haiku model=claude-haiku-5-5 context=1000000 region=unknown auth=x-api-key stream=yes
+deploy openai-astra model=gpt-6.3-astra context=1050000 region=unknown auth=bearer stream=yes search=yes
+deploy openai-sol model=gpt-6.2-sol context=1050000 region=unknown auth=bearer stream=yes search=yes
+deploy openai-terra model=gpt-6.1-terra context=1050000 region=unknown auth=bearer stream=yes search=yes
+deploy openai-luna model=gpt-6-luna context=1050000 region=unknown auth=bearer stream=yes search=yes
+deploy google-argon model=gemini-4-argon context=1048576 region=unknown search=yes
+deploy google-flash model=gemini-3.8-flash context=1048576 region=unknown search=yes
+deploy google-pro-preview model=gemini-3.1-pro-preview context=1048576 region=unknown search=yes
+deploy xai-grok model=grok-4.7 context=500000 region=us auth=bearer
+
+# zone <name> regions=...   a region is in a zone when it is one of these or
+#                           starts with one of them and a hyphen (eu-west-2).
+zone ukeu regions=uk,gb,eu

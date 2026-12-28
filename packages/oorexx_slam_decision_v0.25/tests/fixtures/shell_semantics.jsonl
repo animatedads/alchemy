@@ -1,0 +1,68 @@
+{"id": "q1", "context": "Working directory is /srv/t. Variable x contains a b.", "command": "printf '[%s]\\n' $x"}
+{"id": "q2", "context": "Working directory is /srv/t. Variable x contains a b.", "command": "printf '[%s]\\n' \"$x\""}
+{"id": "q3", "context": "Working directory is /srv/t. Variable x contains a b.", "command": "printf '[%s]\\n' '$x'"}
+{"id": "q4", "context": "Working directory is /srv/t. Only a1.txt, b1.txt and .hidden1.txt exist.", "command": "printf '%s\\n' *.txt"}
+{"id": "q5", "context": "Working directory is /srv/t. Only a1.txt, b1.txt and .hidden1.txt exist.", "command": "printf '%s\\n' .*txt"}
+{"id": "q6", "context": "Working directory is /srv/t. Only a1.txt, b1.txt and .hidden1.txt exist.", "command": "printf '%s\\n' ?.txt"}
+{"id": "q7", "context": "Working directory is /srv/t. Only a1.txt, b1.txt and .hidden1.txt exist.", "command": "printf '%s\\n' *.log \"*.txt\" [ab]1.txt"}
+{"id": "q8", "context": "Working directory is /srv/t.", "command": "echo hi >/srv/t/out 2>&1; cat /srv/t/out"}
+{"id": "q9", "context": "Working directory is /srv/t.", "command": "ls /nonexistent 2>&1 >/srv/t/out | wc -l; wc -c </srv/t/out"}
+{"id": "q10", "context": "Working directory is /srv/t.", "command": "ls /nonexistent >/srv/t/out 2>&1; grep -c 'No such' /srv/t/out"}
+{"id": "q11", "context": "Working directory is /srv/t. /srv/t/r.txt contains lines 10, 9, -1, 9, b, a, each terminated by newline.", "command": "sort -n /srv/t/r.txt"}
+{"id": "q12", "context": "Working directory is /srv/t. /srv/t/r.txt contains lines 10, 9, -1, 9, b, a, each terminated by newline.", "command": "sort /srv/t/r.txt; sort -r /srv/t/r.txt | head -n 2; sort -u /srv/t/r.txt | wc -l"}
+{"id": "q13", "context": "Working directory is /srv/t. /srv/t/r.txt contains lines 10, 9, -1, 9, b, a, each terminated by newline.", "command": "uniq -c /srv/t/r.txt; tail -n +3 /srv/t/r.txt"}
+{"id": "q14", "context": "Working directory is /srv/t. /srv/t/r.txt contains lines 10, 9, -1, 9, b, a, each terminated by newline.", "command": "grep -n 9 /srv/t/r.txt; grep -F -- -1 /srv/t/r.txt; grep -v -c 9 /srv/t/r.txt"}
+{"id": "q15", "context": "Working directory is /srv/t. /srv/t/r.txt contains lines 10, 9, -1, 9, b, a, each terminated by newline.", "command": "wc -l /srv/t/r.txt; wc /srv/t/r.txt; wc -c < /srv/t/r.txt"}
+{"id": "q16", "context": "Working directory is /srv/t.", "command": "x=5; y=$(( x * 3 + 2 )); echo $y $(( 7 / 2 )) $(( -7 / 2 )) $(( -7 % 3 ))"}
+{"id": "q17", "context": "Working directory is /srv/t.", "command": "v=hello.tar.gz; echo ${v%.*} ${v%%.*} ${v#*.} ${v##*.} ${#v} ${v/l/L} ${v//l/L}"}
+{"id": "q18", "context": "Working directory is /srv/t.", "command": "unset z; echo \"[${z-unset}] [${z:-dflt}] [${z+set}]\"; z=; echo \"[${z-unset}] [${z:-dflt}] [${z+set}] [${z:+nonempty}]\""}
+{"id": "q19", "context": "Working directory is /srv/t.", "command": "true && echo a || echo b; false && echo c || echo d; ! true; echo $?"}
+{"id": "q20", "context": "Working directory is /srv/t.", "command": "test 3 -lt 10; echo $?; [ 3 \\< 10 ]; echo $?; [ abc = abc ]; echo $?; [ -z \"\" ]; echo $?; [ x -eq 1 ]; echo $?"}
+{"id": "q21", "context": "Working directory is /srv/t.", "command": "for i in 1 2 3; do printf '%s-' $i; done; echo"}
+{"id": "q22", "context": "Working directory is /srv/t. /srv/t contains only non-hidden regular files, including names with spaces.", "command": "for f in $(ls /srv/t); do printf '[%s]\\n' \"$f\"; done"}
+{"id": "q23", "context": "Working directory is /srv/t. /srv/t contains only non-hidden regular files, including names with spaces.", "command": "for f in /srv/t/*; do printf '[%s]\\n' \"$f\"; done"}
+{"id": "q24", "context": "Working directory is /srv/t. /srv/t contains regular files including names with spaces and newlines.", "command": "find /srv/t -type f | wc -l; find /srv/t -type f -print0 | xargs -0 -n1 printf '<%s>\\n' | wc -l"}
+{"id": "q25", "context": "Working directory is /srv/t. /srv/t contains regular files including names with spaces and newlines.", "command": "find /srv/t -type f | xargs printf '<%s>\\n' | sort"}
+{"id": "q26", "context": "Working directory is /srv/t. /srv/t contains regular files including names with spaces and newlines.", "command": "find /srv/t -type f -exec printf '(%s)\\n' {} + | wc -l; find /srv/t -name '*.txt' | sort"}
+{"id": "q27", "context": "Working directory is /srv/t.", "command": "printf '%s\\n' a b c | sed -n '2p'; printf '%s\\n' a b c | sed '1d'; printf '%s\\n' cat dog | sed 's/a/A/'"}
+{"id": "q28", "context": "Working directory is /srv/t.", "command": "printf 'a:b:c\\nd:e:f\\n' | cut -d: -f2; printf 'a:b:c\\n' | cut -d: -f1,3; printf 'abcdef\\n' | cut -c2-4"}
+{"id": "q29", "context": "Working directory is /srv/t.", "command": "printf 'a b\\nc d e\\n' | awk '{print $2}'; printf 'x\\ny\\n' | awk 'END {print NR}'; printf 'a,b\\n' | awk -F, '{print $2, NF}'"}
+{"id": "q30", "context": "Working directory is /srv/t.", "command": "echo -n hi; echo; printf '%5s|%-3s|%03d\\n' ab c 7; printf '%s %s\\n' a b c"}
+{"id": "q31", "context": "Working directory is /srv/t.", "command": "basename /a/b/c.txt; basename /a/b/c.txt .txt; dirname /a/b/c.txt; basename -a /x/y /z/w"}
+{"id": "q32", "context": "Working directory is /srv/t.", "command": "mkdir /srv/t/a/b 2>/dev/null; echo $?; mkdir -p /srv/t/a/b; echo $?; test -d /srv/t/a/b; echo $?"}
+{"id": "q33", "context": "Working directory is /srv/t. /srv/t/f has mode 0644, owner alice, group staff.", "command": "chmod u+x /srv/t/f; ls -l /srv/t/f | cut -c1-10; chmod g-r,o= /srv/t/f; ls -l /srv/t/f | cut -c1-10; chmod 600 /srv/t/f; ls -l /srv/t/f | cut -c1-10"}
+{"id": "q34", "context": "Working directory is /srv/t.", "command": "nosuchcmd 2>/dev/null; echo $?; echo hi | grep -q hi && echo found"}
+{"id": "q35", "context": "Working directory is /srv/t.", "command": "x='a  b'; echo $x; echo \"$x\"; set -- ; for a in \"$@\"; do echo arg; done; echo done"}
+{"id": "q36", "context": "Working directory is /srv/t.", "command": "printf '%s\\n' b a | sort | head -n 1; printf 'x\\n' | tr a-z A-Z; printf 'hello\\n' | tr -d l"}
+{"id": "q37", "context": "Working directory is /srv/t.", "command": "if [ -d /srv/t ]; then echo dir; else echo no; fi; while false; do echo never; done; echo end"}
+{"id": "q38", "context": "Working directory is /srv/t. /srv/t/r.txt contains lines a, b, each terminated by newline.", "command": "cp /srv/t/r.txt /srv/t/c.txt; mv /srv/t/c.txt /srv/t/d.txt; ls /srv/t; cat /srv/t/d.txt"}
+{"id": "q39", "context": "Working directory is /srv/t.", "command": "echo 'it''s'; echo \"a\\\"b\"; echo a\\ b; echo $((2**3))"}
+{"id": "q40", "context": "Working directory is /srv/t.", "command": "head -c 3 <<< 'abcdef' 2>/dev/null; echo; printf 'l1\\nl2\\nl3\\n' | head -2"}
+{"id": "q41", "context": "Working directory is /srv/t. /srv/t/input contains beta, alpha, beta, each on its own line.", "command": "stat -c '%s %a %A %F %n' input"}
+{"id": "q42", "context": "Working directory is /srv/t. /srv/t/input contains beta, alpha, beta, each on its own line.", "command": "uniq input; sort -u input; grep -c beta input"}
+{"id": "q43", "context": "Working directory is /srv/t.", "command": ": > e; printf 'x\\n' > s; find . -type f -empty; find . -type f -size -1M | sort; find . -type f -mtime -1 | sort"}
+{"id": "q44", "context": "Working directory is /srv/t. x is alpha:beta; y is unset.", "command": "printf '%s|' \"${x%%:*}\" \"${x#*:}\" \"${#x}\" \"${y:-default}\" \"${y+set}\""}
+{"id": "q45", "context": "Working directory is /srv/t.", "command": "! true; echo $?; ! false; echo $?"}
+{"id": "q46", "context": "Working directory is /srv/t.", "command": "printf 'old\\n' > err; { printf 'O\\n'; printf 'E\\n' >&2; } 2>>err; cat err"}
+{"id": "q47", "context": "Working directory is /srv/t. file is a readable regular file; dir is a directory.", "command": "test -f file; echo $?; test -d file; echo $?; test file = dir; echo $?; test -r file; echo $?"}
+{"id": "q48", "context": "Working directory is /srv/t. x contains a b; filenames are literal.", "command": "printf '[%s]' \"$x\" $x"}
+{"id": "q49", "context": "Working directory is /srv/t. /srv/t/input contains a:b, c:d, each on its own line.", "command": "cut -d: -f1 input; awk 'END {print NR}' input; wc -l < input"}
+{"id": "a1", "context": "Working directory is /srv/t.", "command": "a=(x y z); echo ${a[0]} ${a[1]} ${#a[@]} ${a[@]}"}
+{"id": "a2", "context": "Working directory is /srv/t.", "command": "a=(x y z); echo $a; echo \"${a[*]}\"; printf '[%s]' \"${a[@]}\"; echo"}
+{"id": "a3", "context": "Working directory is /srv/t.", "command": "a=(x 'y z' ''); printf '[%s]' ${a[@]}; echo; printf '[%s]' \"${a[@]}\"; echo"}
+{"id": "a4", "context": "Working directory is /srv/t.", "command": "a=(x y z); echo ${a[-1]}"}
+{"id": "a5", "context": "Working directory is /srv/t.", "command": "a=(x y z); a+=(w); a[1]=Q; echo ${a[@]} ${#a[@]}"}
+{"id": "a6", "context": "Working directory is /srv/t.", "command": "a=(x y z); a[5]=k; echo ${#a[@]} ${!a[@]}; echo \"${a[5]}|${a[4]}|\""}
+{"id": "a7", "context": "Working directory is /srv/t.", "command": "a=(x y z); unset a[1]; echo ${a[@]} ${#a[@]} ${!a[@]}"}
+{"id": "a8", "context": "Working directory is /srv/t.", "command": "a=(x y z); for v in \"${a[@]}\"; do echo \"<$v>\"; done; echo ${#a} ${#a[1]}"}
+{"id": "a9", "context": "Working directory is /srv/t.", "command": "a=(x y z); i=1; echo ${a[i]} ${a[$i]} ${a[i+1]} ${a[$((i-1))]}"}
+{"id": "a10", "context": "Working directory is /srv/t.", "command": "a=(x y z w); echo ${a[@]:1:2}; echo ${a[@]:2}"}
+{"id": "a11", "context": "Working directory is /srv/t.", "command": "a=(); echo \"${#a[@]}\"; a+=(one); echo ${a[0]}"}
+{"id": "a12", "context": "Working directory is /srv/t.", "command": "x=a; x+=b; echo $x; y=abcdef; echo ${y:1:3} ${y:2} ${y: -2} ${y:1:-1}"}
+{"id": "a13", "context": "Working directory is /srv/t.", "command": "a=(x y z); echo ${a[2]} $a[2] ${#a}"}
+{"id": "a14", "context": "Working directory is /srv/t.", "command": "a=(x y z); unset a; echo \"[${a[@]}]\" ${#a[@]}"}
+{"id": "a15", "context": "Working directory is /srv/t.", "command": "a=($(echo p q r)); echo ${#a[@]} ${a[1]}"}
+{"id": "a16", "context": "Working directory is /srv/t. /srv/t/lines contains l1, l2, each on its own line.", "command": "mapfile -t a < lines; echo ${#a[@]} \"${a[1]}\"; declare -a b; b[0]=h; echo ${b[0]}"}
+{"id": "a17", "context": "Working directory is /srv/t.", "command": "a=(x y z); echo \"${a[@]}\" | wc -w; set -- \"${a[@]}\"; echo $# $2"}
+{"id": "a18", "context": "Working directory is /srv/t.", "command": "a=(x y z); b=(\"${a[@]}\" t); echo ${#b[@]} ${b[3]} ${b[4]}; shopt -s nullglob; echo st $? *.none end"}
+{"id": "a19", "context": "Working directory is /srv/t.", "command": "a=(b.txt a.txt); printf '%s\\n' \"${a[@]}\" | sort | head -1; a[1]+=X; echo ${a[1]%.txtX}"}

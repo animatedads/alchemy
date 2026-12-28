@@ -1,0 +1,16 @@
+oorexx_slam_decision v0.24 -- expectations, written before the code. Request: REQ-00016237, Steel Cage.
+Architecture: Tom Dyer. Text: Claude (Opus 5.6), 2026-12-28.
+
+HO01 whoami gives the user; under sudo it gives root, and after that the user again, also when the command under sudo fails.
+HO02 which gives the path of a command that is there, and status 1 for one that is not: without a text on Debian, Ubuntu and macOS /bin/bash,
+     "which: no X in (PATH)" on openSUSE, Fedora and Arch, "X not found" in zsh. A shell builtin without a file of its own is not found; on Fedora
+     cd, type and others have a file.
+HO03 df and df -h show one disk with the columns, widths and rounding of GNU df. A path that is not there: status 1. Another option: not modelled.
+HO04 A command that a real system has and this one does not model (vi, ps, date, ping ...) says "not modelled here", status 126. The script goes on.
+     A name that no system has, and a tool of another distribution, stay "command not found", 127.
+HO05 command -v, type and which know the commands of HO04 that every Linux here has in /usr/bin (checked with the package lists).
+     For one that only some have, they say "not modelled here".
+HO06 Without package data every package manager says "no package data here", status 126, on stderr, and changes nothing. python3 --version and
+     gcc --version say so too. With package data nothing changes.
+HO07 Tools whose work is not modelled (ufw, nft, snapper, a python script ...) say so, status 126, and no longer repeat the command with status 0.
+HO08 The decision door gives no answer that rests on HO04, HO06 or HO07: it hangs on. All other decisions are as in v0.23.
