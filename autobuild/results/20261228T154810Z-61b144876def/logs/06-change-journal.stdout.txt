@@ -1,0 +1,64 @@
+PASS generation unknown table is nil
+PASS changedSince missing table SCAN: TABLE_NOT_FOUND
+PASS generation 0 after create
+PASS meta tables hidden from tableNames
+PASS meta tables hidden from readCatalog
+PASS generation advances per row
+PASS changedSince 0 exact: 1,2
+PASS entries exact
+PASS changedSince current empty OK
+PASS no baseline SCAN
+PASS baseline ahead SCAN
+PASS generation after update
+PASS changedSince update exact
+PASS generation after delete
+PASS changedSince delete exact
+OUTSIDE OK insert9
+PASS outside insert caught, generation 5
+PASS changedSince outside exact
+OUTSIDE OK rollback10
+PASS outside rollback leaves generation
+PASS outside rollback no journal
+PASS outside rollback row absent
+PASS queued commit: COMMITTED
+PASS generation after queued commit
+PASS changedSince queued exact: 11,9
+PASS queued rollback leaves generation
+PASS queued rollback row absent
+PASS halfway refused, state FAILED: FAILED
+PASS halfway leaves generation
+PASS halfway none applied
+PASS prune succeeds: SUCCESS 
+PASS pruned baseline SCAN: JOURNAL_TRIMMED
+PASS kept baseline still exact
+PASS prune keeping more is no-op
+PASS prune negative refused
+OUTSIDE OK legacy
+PASS legacy untracked generation nil
+PASS newly tracked SCAN: NEWLY_TRACKED
+PASS meta still hidden with two tables
+PASS legacy generation after engine insert
+PASS legacy changedSince exact
+OUTSIDE OK legacy4
+PASS legacy outside insert caught
+PASS legacy outside changedSince exact
+PASS dropped table generation nil
+PASS recreated generation 0
+PASS recreated changedSince exact, no stale history
+PASS reserved create refused
+PASS reserved ensure refused
+PASS ensure on tracked table is harmless
+ALL PASS main
+PASS restart generation persists
+PASS restart changedSince old baseline exact
+PASS restart trimmed baseline SCAN
+PASS restart legacy generation
+PASS restart rows exact: 2|PEARS|8;9|OUTSIDE|2;11|FIGS|3
+PASS restart meta hidden
+ALL PASS restart
+PASS fixture tables visible: 4
+PASS fixture table untracked, no install on read
+PASS without-rowid SCAN, not installed: WITHOUT_ROWID
+PASS without-rowid ensure refused
+PASS fixture bytes unchanged by open/read
+ALL PASS fixture
