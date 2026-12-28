@@ -1,0 +1,228 @@
+# gsm_concepts.src -- what words stand for numbers in word problems.
+# Architecture: Tom Dyer ("half a baker's dozen": a reader that does not know the
+# concept must ask, not calculate). Written by Claude (Fable 5.2), 2026-12-22.
+# phrase | kind | data.  kind count (a number of things; data is the number),
+# scale (multiplies the number before it), which and nonsi (see below; data is
+# key=text choices separated by ;). A possessive in front of a count word that is not
+# listed here ("a devil's dozen") is an unknown concept: SLAM asks what it is.
+dozen|count|12
+baker dozen|count|13
+million|scale|1000000
+billion|scale|1000000000
+# Units that are refused. Tom Dyer, 22 December 2026: "We are NOT supporting
+# questions which don't use proper reasonable SI values" and "Which mile, which
+# cup, which pint? How large is an ounce."
+# Tom Dyer, 22 December 2026: this class of question is served only as
+# Question, Clarify, Response, Answer.
+# kind which: the word names more than one unit; SLAM asks which.
+# kind nonsi: one definition, but not an SI unit; SLAM asks for it to be confirmed.
+# kind defined: Tom Dyer, 22 December 2026: "For foot, inch, yard we can treat as
+# defined and avoid clarification, unless we are clarifying it is (unit of
+# measurement)" and "Chain is defined." Used without a question when it follows
+# a number as a measure; otherwise SLAM asks whether it is a unit of measurement.
+cup|which|us_customary=US customary (236.6 ml);us_legal=US legal (240 ml);metric=metric (250 ml);imperial=imperial (284.1 ml);japanese=Japanese (200 ml);go=Japanese go (180.4 ml);thing=a cup as an object, not a measure
+pint|which|us_liquid=US liquid (473.2 ml);us_dry=US dry (550.6 ml);imperial=imperial (568.3 ml);metric=metric, as sold (500 ml);au=Australian outside South Australia (570 ml);sa=South Australian (425 ml)
+quart|which|us_liquid=US liquid (946.35 ml);us_dry=US dry (1.10 l);imperial=imperial (1.14 l)
+gallon|which|us_liquid=US liquid (3.79 l);us_dry=US dry (4.40 l);imperial=imperial (4.55 l)
+ton|which|short=US short (907.18 kg);long=imperial long (1016.05 kg);tonne=tonne (1000 kg)
+tablespoon|which|us=US (14.79 ml);metric=metric (15 ml);australian=Australian (20 ml);uk_old=old British (17.76 ml)
+teaspoon|which|us=US (4.929 ml);metric=metric (5 ml)
+barrel|which|oil=oil (159.0 l);us_beer=US beer (117.3 l);imperial=imperial (163.7 l)
+bushel|which|us=US (35.24 l);imperial=imperial (36.37 l)
+acre|defined|4046.8564224 square metres
+fahrenheit|nonsi|as_defined=a temperature scale
+mph|nonsi|as_defined=miles an hour
+foot|defined|0.3048 m
+feet|defined|0.3048 m
+inch|defined|0.0254 m
+yard|defined|0.9144 m
+chain|defined|20.1168 m
+fluid ounce|which|us=US (29.57 ml);imperial=imperial (28.41 ml)
+fl oz|which|us=US (29.57 ml);imperial=imperial (28.41 ml)
+# From the US customary / British imperial table Tom Dyer supplied, 22 December 2026.
+gill|which|us=US (118.29 ml);imperial=imperial (142.07 ml)
+peck|which|us=US (8.81 l);imperial=imperial (9.09 l)
+hundredweight|which|short=US short (45.36 kg);long=imperial long (50.80 kg)
+cwt|which|short=US short (45.36 kg);long=imperial long (50.80 kg)
+stone|defined|6.35029318 kg
+# Tom Dyer, 22 December 2026: "A quarter needs clarification to 1/4 or 25c or a
+# quarter-hundred-weight us/UK."
+quarter|which|fourth=one fourth (1/4);coin=a 25 cent coin;cwt_us=US quarter-hundredweight (25 lb, 11.34 kg);cwt_uk=imperial quarter-hundredweight (28 lb, 12.70 kg);ton_us=a quarter of a US short ton (500 lb);ton_uk=a quarter of an imperial long ton (560 lb);tonne=a quarter of a tonne (250 kg);stone=a quarter of a stone (3.5 lb);coin_object=a 25 cent coin as an object (5.670 g)
+# Tom Dyer, 22 December 2026: "Pound needs clarification as currency" and "Ounce
+# needs clarification for metal" ("My 90£ of LLM for starters").
+# kind metal: defined, no question, unless a precious metal is named in the
+# problem (kind metalword). A choice marked metal: is offered only then.
+pound|which|weight=a weight (avoirdupois, 0.45359237 kg);currency=money (pound sterling);metal:troy=a troy pound (0.3732417216 kg)
+lb|metal|avoirdupois=avoirdupois (0.45359237 kg);troy=troy (0.3732417216 kg)
+# Tom Dyer, 22 December 2026: "Ounces need to clarify if FL Oz and which one."
+ounce|which|weight=a weight (avoirdupois, 28.349523125 g);fluid_us=a US fluid ounce (29.57 ml);fluid_imperial=an imperial fluid ounce (28.41 ml);metal:troy=a troy ounce (31.1034768 g)
+oz|which|weight=a weight (avoirdupois, 28.349523125 g);fluid_us=a US fluid ounce (29.57 ml);fluid_imperial=an imperial fluid ounce (28.41 ml);metal:troy=a troy ounce (31.1034768 g)
+gold|metalword|
+silver|metalword|
+platinum|metalword|
+palladium|metalword|
+# Tom Dyer, 22 December 2026: "Mile needs clarification if it involves flight or
+# sea. Nm does not need clarification."
+# kind travel: defined, no question, unless flight or sea is named in the
+# problem (kind travelword). Without it a mile is the statute mile, 1609.344 m.
+mile|travel|statute=statute (1609.344 m);nautical=nautical (1852 m)
+nautical mile|defined|1852 m
+nm|defined|1852 m (nautical mile)
+flight|travelword|
+fly|travelword|
+flew|travelword|
+flies|travelword|
+flying|travelword|
+flown|travelword|
+plane|travelword|
+airplane|travelword|
+aeroplane|travelword|
+aircraft|travelword|
+jet|travelword|
+pilot|travelword|
+airport|travelword|
+airline|travelword|
+helicopter|travelword|
+ship|travelword|
+boat|travelword|
+sail|travelword|
+sailed|travelword|
+sailing|travelword|
+sailboat|travelword|
+sailor|travelword|
+sea|travelword|
+ocean|travelword|
+yacht|travelword|
+ferry|travelword|
+cruise|travelword|
+vessel|travelword|
+navy|travelword|
+submarine|travelword|
+knot|travelword|
+# Conversions between defined units, exact. Key: =unit or =unit:choice (the
+# choice is the response to the clarifying question). Value: factor and the SI
+# unit it is a multiple of. Used only when a problem mixes units of one kind.
+=kg|conv|1/1 kg
+=kilogram|conv|1/1 kg
+=g|conv|1/1000 kg
+=gram|conv|1/1000 kg
+=tonne|conv|1000/1 kg
+=lb|conv|45359237/100000000 kg
+=lb:avoirdupois|conv|45359237/100000000 kg
+=lb:troy|conv|3732417216/10000000000 kg
+=pound:weight|conv|45359237/100000000 kg
+=pound:troy|conv|3732417216/10000000000 kg
+=ounce:weight|conv|28349523125/1000000000000 kg
+=ounce:troy|conv|311034768/10000000000 kg
+=oz:weight|conv|28349523125/1000000000000 kg
+=oz:troy|conv|311034768/10000000000 kg
+=stone|conv|635029318/100000000 kg
+=ton:short|conv|90718474/100000 kg
+=ton:long|conv|10160469088/10000000 kg
+=ton:tonne|conv|1000/1 kg
+=m|conv|1/1 m
+=meter|conv|1/1 m
+=metre|conv|1/1 m
+=km|conv|1000/1 m
+=kilometer|conv|1000/1 m
+=kilometre|conv|1000/1 m
+=cm|conv|1/100 m
+=centimeter|conv|1/100 m
+=centimetre|conv|1/100 m
+=inch|conv|254/10000 m
+=foot|conv|3048/10000 m
+=feet|conv|3048/10000 m
+=yard|conv|9144/10000 m
+=chain|conv|201168/10000 m
+=mile|conv|1609344/1000 m
+=mile:statute|conv|1609344/1000 m
+=mile:nautical|conv|1852/1 m
+=nm|conv|1852/1 m
+# Tom Dyer's sentence, 22 December 2026: "I bought a 10-grain pearl and a
+# 10-grain gold nugget for a dram".
+grain|which|troy=a troy or avoirdupois grain (64.79891 mg);pearl=a pearl grain, a quarter of a carat (50 mg);metric=a metric grain (50 mg);thing=a grain of something, counted
+dram|which|avoirdupois=an avoirdupois dram (1.7718451953125 g);apothecary=an apothecaries' dram, 60 grains (3.8879346 g);fluid_us=a US fluid dram (3.6967 ml);fluid_imperial=an imperial fluid drachm (3.5516 ml);currency=money (Armenian dram);drink=a dram of spirits, a drink of no fixed size;equivalent=a dram equivalent on a shotshell: a velocity rating, not a weight of shot
+drachm|which|apothecary=an apothecaries' drachm, 60 grains (3.8879346 g);fluid_imperial=an imperial fluid drachm (3.5516 ml)
+carat|which|metric=a metric carat (200 mg);purity=a measure of gold purity (24ths), also spelt karat
+# Grain and dram in firearms use, from the note Tom Dyer supplied, 22 December
+# 2026: the grain is exact and the same in the US and UK (0.06479891 g; 437.5
+# to the avoirdupois ounce, 7000 to the pound). A shot size number (#6) differs
+# between the US and UK series, and "dram eq." is a velocity rating.
+=grain|conv|6479891/100000000000 kg
+=grain:troy|conv|6479891/100000000000 kg
+=grain:pearl|conv|5/100000 kg
+=grain:metric|conv|5/100000 kg
+=gr|conv|6479891/100000000000 kg
+=dram:avoirdupois|conv|17718451953125/10000000000000000 kg
+=dram:apothecary|conv|38879346/10000000000 kg
+=ounce|conv|28349523125/1000000000000 kg
+=pound|conv|45359237/100000000 kg
+# Places that say whose measure is meant (Tom Dyer, 22 December 2026: "I had a
+# pint in London, a pint in Adelaide, and a pint in new York"). Value: the tag
+# the place stands for. In South Australia a "pint" of beer is 425 ml.
+london|place|imperial
+england|place|imperial
+scotland|place|imperial
+glasgow|place|imperial
+edinburgh|place|imperial
+britain|place|imperial
+dublin|place|imperial
+sydney|place|au
+melbourne|place|au
+adelaide|place|sa
+new york|place|usbar
+boston|place|usbar
+chicago|place|usbar
+america|place|usbar
+=l|conv|1/1 l
+=liter|conv|1/1 l
+=litre|conv|1/1 l
+=ml|conv|1/1000 l
+=milliliter|conv|1/1000 l
+=millilitre|conv|1/1000 l
+=pint:imperial|conv|56826125/100000000 l
+=pint:us_liquid|conv|473176473/1000000000 l
+=pint:us_dry|conv|5506104713575/10000000000000 l
+=pint:metric|conv|1/2 l
+=pint:sa|conv|425/1000 l
+=quart:imperial|conv|11365225/10000000 l
+=quart:us_liquid|conv|946352946/1000000000 l
+=gallon:imperial|conv|454609/100000 l
+=gallon:us_liquid|conv|3785411784/1000000000 l
+=cup:us_customary|conv|2365882365/10000000000 l
+=cup:us_legal|conv|24/100 l
+=cup:metric|conv|25/100 l
+=cup:imperial|conv|284130625/1000000000 l
+=cup:japanese|conv|2/10 l
+=fluid ounce:us|conv|295735295625/10000000000000 l
+=fluid ounce:imperial|conv|284130625/10000000000 l
+=ounce:fluid_us|conv|295735295625/10000000000000 l
+=ounce:fluid_imperial|conv|284130625/10000000000 l
+# Tom Dyer, 22 December 2026: "An Adelaide pint is a short pint, whereas in the
+# rest of the country it is 570ml".
+brisbane|place|au
+perth|place|au
+australia|place|au
+=pint:au|conv|570/1000 l
+# Tom Dyer, 22 December 2026: "The pint was metricised". The Australian figures
+# are metric round numbers, not conversions: 570 ml stands for 20 imperial fl oz
+# (568.26 ml) and 425 ml for 15 imperial fl oz (426.20 ml).
+=tablespoon:us|conv|1478676478125/100000000000000 l
+=tablespoon:metric|conv|15/1000 l
+=tablespoon:australian|conv|20/1000 l
+=tablespoon:uk_old|conv|1775816/100000000 l
+=dram:fluid_us|conv|36966911953125/10000000000000000 l
+=dram:fluid_imperial|conv|35516328125/10000000000000 l
+# Tom Dyer's sentence, 22 December 2026: "I travelled 200m at 30mph before the
+# crash happened." In SI m is the metre and is not asked about. Beside miles or
+# mph it may be the mile of a British road sign, or minutes.
+# kind mixed: the first choice, no question, unless miles or mph are named.
+m|mixed|metre=metres (SI);mile=miles (1609.344 m);minute=minutes
+=m:metre|conv|1/1 m
+=m:mile|conv|1609344/1000 m
+=second|conv|1/1 s
+=sec|conv|1/1 s
+=minute|conv|60/1 s
+=min|conv|60/1 s
+=hour|conv|3600/1 s
+=hr|conv|3600/1 s

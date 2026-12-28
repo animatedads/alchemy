@@ -1,0 +1,26 @@
+{"id": "X01", "in": "<a><b>x</a>", "expect": "<a><b>x</b></a>", "hang_on": ""}
+{"id": "X02", "in": "<a>AT&T</a>", "expect": "<a>AT&amp;T</a>", "hang_on": ""}
+{"id": "X03", "in": "<a x=1/>", "expect": "<a x=\"1\"/>", "hang_on": ""}
+{"id": "X04", "in": "<a><b>", "expect": "<a><b></b></a>", "hang_on": "INCOMPLETE"}
+{"id": "X05", "in": "<a x=\"1\" x=\"2\"/>", "expect": "<a x=\"1\"/>", "hang_on": "AMBIGUOUS"}
+{"id": "X06", "in": "<a>1 < 2</a>", "expect": "<a>1 &lt; 2</a>", "hang_on": ""}
+{"id": "X07", "in": "<a>&nbsp;x</a>", "expect": "<a>&#160;x</a>", "hang_on": ""}
+{"id": "X08", "in": "<Item>x</item>", "expect": "<Item>x</Item>", "hang_on": ""}
+{"id": "X09", "in": "<a></b></a>", "expect": "<a></a>", "hang_on": ""}
+{"id": "X10", "in": "```xml\n<a>1</a>\n```", "expect": "<a>1</a>", "hang_on": ""}
+{"id": "X11", "in": "Here is the XML:\n<a>1</a>\nThanks!", "expect": "<a>1</a>", "hang_on": ""}
+{"id": "X12", "in": "<p>a<br>b</p>", "expect": "<p>a<br/>b</p>", "hang_on": ""}
+{"id": "X13", "in": "<a/><b/>", "expect": "<root><a/><b/></root>", "hang_on": "AMBIGUOUS"}
+{"id": "X14", "in": "  <?xml version=\"1.0\"?><a/>", "expect": "<?xml version=\"1.0\"?><a/>", "hang_on": ""}
+{"id": "X15", "in": "<a><!-- a -- b --></a>", "expect": "<a><!-- a - - b --></a>", "hang_on": ""}
+{"id": "X16", "in": "<input disabled>", "expect": "<input disabled=\"disabled\"/>", "hang_on": "AMBIGUOUS"}
+{"id": "X17", "in": "<a title=\"x < y\">t</a>", "expect": "<a title=\"x &lt; y\">t</a>", "hang_on": ""}
+{"id": "X18", "in": "<a>&foo;</a>", "expect": "<a>&amp;foo;</a>", "hang_on": "AMBIGUOUS"}
+{"id": "X19", "in": "<a>]]></a>", "expect": "<a>]]&gt;</a>", "hang_on": ""}
+{"id": "X20", "in": "<a>&#169; &amp; &lt;</a>", "expect": "<a>&#169; &amp; &lt;</a>", "hang_on": ""}
+{"id": "X21", "in": "<root><item id=\"1\">A</item><item id=\"2\">B</root>", "expect": "<root><item id=\"1\">A</item><item id=\"2\">B</item></root>", "hang_on": ""}
+{"id": "X22", "in": "<a b=q\"x/>", "expect": "<a b=\"q&quot;x\"/>", "hang_on": ""}
+{"id": "X23", "in": "<a><![CDATA[x < y]]></a>", "expect": "<a><![CDATA[x < y]]></a>", "hang_on": ""}
+{"id": "X24", "in": "<a><b x=\"1\">te", "expect": "<a><b x=\"1\">te</b></a>", "hang_on": "INCOMPLETE"}
+{"id": "X25", "in": "<a>1</a>\n</a>", "expect": "<a>1</a>\n", "hang_on": ""}
+{"id": "X26", "in": "<order>\n  <id>7</id>\n  <note>Fish & chips</note>\n  <total currency=GBP>12.50</total>\n</order>", "expect": "<order>\n  <id>7</id>\n  <note>Fish &amp; chips</note>\n  <total currency=\"GBP\">12.50</total>\n</order>", "hang_on": ""}

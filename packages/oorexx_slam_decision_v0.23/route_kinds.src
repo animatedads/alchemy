@@ -1,0 +1,59 @@
+# route_kinds.src -- kinds of request, bound to the words a request uses to ask
+# for one (ask) and the words a route's description uses to name it (name).
+# Architecture: Tom Dyer.  Catalogue: Claude (Opus 5.5), 2026-12-21.
+#
+# kind <id> rank=<n> [reasoning=yes]
+# ask  phrase; phrase; ...     read in the request's own words; quoted text
+#                              and pasted code are payload and are not read
+# name phrase; phrase; ...     read in a route's description
+# A phrase that starts with "-" may sit inside a word ("300-word").
+# rank: how much the kind asks of a model; a request showing several kinds
+# is the most demanding one. reasoning=yes: careful reasoning.
+
+kind smalltalk rank=1
+ask  hey; hi; hello; how's it going; how are you; good morning; good evening; thanks; thank you
+name small talk; chit-chat; chitchat; greetings; casual chat
+
+kind fact rank=2
+ask  capital of; what's the; what is the; who is; who was; who wrote; when did; when was; what year; how tall; how far is; where is
+name quick facts; facts; factual questions; lookups
+
+kind translate rank=3
+ask  translate; translation of; in spanish; in french; in german; in italian; in japanese; into spanish; into french; into german; into italian; into japanese; into english
+name translations; translation; translating
+
+kind rewrite rank=4
+ask  make this sound; rephrase; rewrite; reword; friendlier; more formal; less formal; shorten this; proofread; fix the grammar
+name short rewrites; rewrites; rewording; rephrasing; edits
+
+kind longwrite rank=5
+ask  write a; draft a; draft an; -word; essay; announcement; blog post; cover letter; story about; press release
+name longer writing; long-form writing; writing; drafting
+
+kind summary rank=6
+ask  summarize; summarise; summary of; main differences; key points; tl;dr
+name summaries; summarisation; summarization
+
+kind explain rank=7
+ask  explain; for a junior; what is the difference; how does; why does; walk me through
+name explanations; explaining
+
+kind codechange rank=8
+ask  add type hints; docstring; convert this; refactor; rename the; to pandas; port this; write a function; write a script; implement; add a test; add tests
+name routine code changes; code changes; coding
+
+kind math rank=9 reasoning=yes
+ask  solve; find all real; real x; equation; sqrt; integral; derivative; prove that; probability that
+name math; maths; mathematics; calculations
+
+kind puzzle rank=9 reasoning=yes
+ask  riddle; puzzle; brain teaser; every label is wrong; you may take one
+name logic puzzles; puzzles; riddles
+
+kind debug rank=9 reasoning=yes
+ask  fix it; fix this; is wrong; bug; hangs; hang; crash; crashes; error; exception; what could cause; doesn't work; not working; fails; failing; how do i find out
+name tricky debugging; debugging
+
+kind plan rank=9 reasoning=yes
+ask  plan how; plan a; plan the; plan for; migration plan; roadmap; step-by-step plan; downtime; rollout
+name multi-step plans; plans; planning
