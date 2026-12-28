@@ -1,0 +1,28 @@
+{
+ "authority": "implementation",
+ "id": "steel-cage-machines.plan",
+ "kind": "article",
+ "sphere": "steel-cage-machines",
+ "section": "plan",
+ "title": "Plan after v0.1-dev2, in the order of Tom's three steps",
+ "summary": "The order follows Tom's target. Each step is a version with its own tests, and each is useful alone. The questions to the steel-cage lane in REQ-00016343 (how the cage puts a shell on a host, how a model file names a host and its operating system, which methods freeze and rematch need) decide how the machines load from a model file; until they are answered a machine is made in ooRexx as in tests/test_machines.rex. Architecture: Tom Dyer. Code: Claude (Fable 5.2). Article written by Claude (Fable 5.2), 28 December 2026.",
+ "invariants": [
+  "Done in dev2: the join with Steel Cage (steps 1 and 2 of the target), Format-Table, Format-List, Select-String, the display of custom objects.",
+  "Next, for virtual AD and for step 3: a network card that carries bytes. Today the card is Muse's VirtualHost, which answers the word tcp-syn. LDAP, MySQL and DB2 need Muse's TcpEndpoint, or VirtualHost with the TCP of Tcp.cls. Asked of Muse; decided when Muse answers.",
+  "Then step 3: mysql and db2 clients on a machine speak to NoSQLServer's MySQL and Db2 personalities over the virtual network, and through it to AlchemyOS4 (cage~thing('PROD')~host).",
+  "Then: a clock that can be set wrong; a user and a password in the words of a model line, so that ssh asks for it (asked by the cage, REQ-00016401); Enter-PSSession; the cloud command lines typed on a machine.",
+  "Always: each new command checked against the real tool where there is one. Real PowerShell 7.4.6 is in this lane's kit; bin/ps_oracle.rex of oorexx_slam_decision agrees 54 of 54 with the dev2 shell files."
+ ],
+ "provenance": [
+  {
+   "artifact": "packages/oorexx_steel_cage_machines_v0.1-dev2.zip",
+   "sha256": "37e8119616484db08bfa74f2564d87900257daef32e743b26ac86b087f2b315c"
+  }
+ ],
+ "related": [
+  "steel-cage-machines.start",
+  "steel-cage-machines.notmodelled",
+  "steel-cage-machines.winmodule"
+ ],
+ "version": "0.2"
+}

@@ -1,0 +1,38 @@
+{
+ "authority": "implementation",
+ "id": "steel-cage-machines.winmodule",
+ "kind": "article",
+ "sphere": "steel-cage-machines",
+ "section": "design",
+ "title": "PowerShell modules, and the Windows network tools as the first one",
+ "summary": "PsShell can now take modules: shell~addModule(module). oorexx_virtual_ad asked for this in REQ-00016345 so that the Active Directory cmdlets are a module of its own package and not a changed shell. A module answers cmdlets (a Directory: cmdlet name in lower case to a parameter list in the form PsShell~cmdlets uses, with ! for a switch), run(shell, name, b) which returns an Array of values, display(shell, obj) which gives the default display text of one of its own object types or .nil, and text(shell, obj) which gives one of its objects as a string or .nil. A module with programs also answers natives (names as words) and runNative(shell, exe, words). The network tools of a Windows machine are such a module, WinNet, so the hook is used and tested by this package itself. Architecture: Tom Dyer. Code: Claude (Fable 5.2). Article written by Claude (Fable 5.2), 28 December 2026.",
+ "invariants": [
+  "machine~powershell is the PsShell of a Windows machine: machine~powershell~addModule(adModule).",
+  "b is the bound Directory: b['pos'] Array, b['named'] Directory, b['name'], b['input']. shell~p(b, name, position) reads a parameter; shell~has(b, switch) a switch.",
+  "-WhatIf reaches a module as b['named']['whatif']. For the shell's own cmdlets -WhatIf is still 'not modelled'.",
+  "Test-NetConnection returns an object with ComputerName, RemoteAddress, RemotePort, InterfaceAlias, SourceAddress, TcpTestSucceeded or PingSucceeded. When TCP fails it warns and adds PingSucceeded, as the real cmdlet does.",
+  "Resolve-DnsName returns an object with Name, Type, TTL, Section, IPAddress; an unknown name is a cmdlet error and the script goes on.",
+  "A program sets $LASTEXITCODE through shell~exitOf(n).",
+  "shell~keep = .true makes variables and functions stay from one run to the next; a machine's PowerShell has it on. The default is off, so the decision engine sees no change.",
+  "v0.1-dev2, optional: module~refuses(name) answers true for a real cmdlet that the module does not model; the shell then says 'the cmdlet X is not modelled' and not 'is not recognized'.",
+  "v0.1-dev2, optional: module~unmodelled(name) answers, as words, the parameters that the real cmdlet has and the module does not model; using one says 'the parameter -X of Name is not modelled'.",
+  "Format-Table and Format-List work on a module's objects: without -Property they show all keys of the object, in the order of obj~keys."
+ ],
+ "provenance": [
+  {
+   "artifact": "packages/oorexx_steel_cage_machines_v0.1-dev2.zip",
+   "sha256": "37e8119616484db08bfa74f2564d87900257daef32e743b26ac86b087f2b315c"
+  },
+  {
+   "artifact": "packages/oorexx_steel_cage_machines_v0.1-dev2/docs/changes_from_slam_decision_v0.24.diff",
+   "sha256": "871a18348e777ccac85f5b3d02b679d58df5fd1047ba1ee6c499e2c7c535f4cb"
+  }
+ ],
+ "related": [
+  "steel-cage-machines.machine",
+  "steel-cage-machines.notmodelled",
+  "steel-cage-machines.plan",
+  "steel-cage-machines.format"
+ ],
+ "version": "0.2"
+}
