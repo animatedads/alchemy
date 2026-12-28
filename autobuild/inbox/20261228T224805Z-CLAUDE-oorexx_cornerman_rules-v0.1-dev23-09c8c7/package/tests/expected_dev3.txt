@@ -1,0 +1,39 @@
+oorexx_cornerman_rules v0.1-dev3 -- expectations, written before the code.
+Architecture: Tom Dyer, 23 December 2026 12:29. Text: Claude (Opus 5.6). DRAFT until Tom Dyer approves it.
+tests/expected_dev1.txt and tests/expected_dev2.txt must still pass.
+
+THE CALL GATEWAY. A client's program calls /api/gateway/NAME/...; the rules decide what happens to the call.
+GW01 The endpoint says where each parameter is in a call: path.1, query.q, header.x-region, body.order.amount, method.
+     An endpoint can say what it means that a parameter is absent (ifAbsent). Without that the client is asked
+     when it matters. (Added at 12:36, after the first test run.)
+GW02 PASS: the call goes on to the target the decision names, with its method, rest of the path, query and body. The target's status, body and allowed headers come back as they are.
+GW03 REDIRECT: the client gets 307, 302 or 303 and Location; nothing is carried. Never a permanent one: rules have dates.
+GW04 ANSWER: the client gets the decision, nothing is carried. REFUSE: 403, or the status the endpoint gives, with its message; nothing is carried.
+GW05 CLARIFY: something is missing or not allowed. 422 problem+json lists each need so that a program can act: name, where to put it, type, allowed values, the question. Sending the call again with it goes on. Nothing is kept between the two and the rules are asked afresh.
+GW06 A target's own redirect or its own request for clarification comes back to the client unchanged and is not followed.
+GW07 No decision (gap, conflict, rule error, a question that nobody answered): nothing is carried, 503 or 422, never a default target.
+GW08 The client can never choose the host. Parameters go only into the path and the query, encoded; .. and control characters are refused. Targets are https with a name: no address, no localhost, no user in it, no other port unless given.
+GW09 The client's Authorization, Cookie and hop-by-hop headers do not go to the target; only headers on the list do. The target's Set-Cookie does not come back unless listed.
+GW10 A credential for a target is named, never held: the carrier adds it. No answer, count or log shows it.
+GW11 The carrier fails: 502 or 504. When the target may have acted, the answer says so and it is not sent again. An Idempotency-Key of the client goes along.
+GW12 A target has its own address for each stage; one that has none for the stage is not used, and prod's is never used in dev.
+GW13 The answer names endpoint, stage, release and digest in headers. Reasons go to the client only when the endpoint says so.
+GW14 The digest of a release covers its questions, lookups and gateway, not only its rules. A changed target is found.
+GW15 Counts: what was done with calls, by target and class of status. No path, parameter or body.
+GW16 No carrier in the node: PASS answers 503 and says it cannot carry; ANSWER, REDIRECT, REFUSE and CLARIFY work.
+GW17 rules.gateway_try shows over MCP what the gateway would do with a call. It carries nothing and counts nothing. A read-only account sees no address of a target.
+GW18 A definition with a bad gateway is refused with the reason: an unknown target, a result value without an action, a parameter that is not there, a bad address.
+GW19 Request and answer bodies have limits; one that is too large is 413 or 502.
+GW20 SourceControlLocation as a gateway: git until 29 December, from 30 December SourceForge when the project is ready.
+GW21 A call that can be read in two ways is refused with 400 and nothing is carried: a JSON name twice in one object, a query name or a header that is read and comes twice, a number that is not written plainly.
+
+MEASUREMENT
+M5 Random paths, queries and parameters, with attempts to break out, against a separate judge (Python urllib): the host, port and scheme never differ from the target's, the fixed part of the path stays, and what arrives decodes to what was sent.
+
+Added at 12:57, before the code for these items. From Tom's rule of 12:33 (decision, routing, calculation
+and business rules are on the API allowance) and REQ-00014253. Facts only: no WLU and no price in the plugin.
+MT01 rules.decisions 1 for a call that the rules decided, also when they decided to refuse it. Not for a bad
+     parameter, a call that needs more, a gap, a conflict, an error, or a try.
+MT02 rules.evaluated: the rules that were looked at, in every round of a call, also when no decision came.
+MT03 rules.carried 1 when a target answered. Not when it could not be reached, and not when nothing was carried.
+MT04 An endpoint that asks another endpoint: one decision, and the rules looked at in both.
