@@ -1,0 +1,117 @@
+1 compiles, and the pitfalls
+PASS no ooRexx pitfalls in 8 file(s)
+2 the lab
+healthy: 5 of 5 storms 0 | stp-blocking GigabitEthernet0/24 of SW3 (1)
+cable cut: 5 of 5 storms 0 | fault-link-down (1)
+mended: 5 of 5 storms 0 | 
+PASS
+3 every curse: before, cursed, taken back, repaired
+
+=== cut-cable === The cleaners cut the fibre between the office and the computer room.
+  before      works  10/10
+              lost: stp-blocking GigabitEthernet0/24 of SW3 (1)
+  cursed      works  10/10
+              lost: fault-link-down (1)
+  taken back  works  10/10
+
+=== bad-patch === Somebody makes the patch cables himself. Of a hundred frames, fifteen arrive damaged.
+  before      works  10/10
+              lost: stp-blocking GigabitEthernet0/24 of SW3 (1)
+  cursed      SICK   8/10 (5 small, 3 large)
+              lost: fault-fcs-error (2)
+  taken back  works  10/10
+
+=== allowed-vlan === Somebody adds VLAN 30 to the trunks of the computer room and leaves out the word 'add'.
+  before      works  10/10
+              lost: stp-blocking GigabitEthernet0/24 of SW3 (1)
+  cursed      DEAD   0/10
+              lost: trunk-vlan-not-allowed GigabitEthernet0/24 of SW1 (10), trunk-vlan-not-allowed GigabitEthernet0/23 of SW1 (10)
+  taken back  works  10/10
+
+=== native-vlan === The native VLAN of both trunks is 'tidied up', in the computer room only.
+  before      works  10/10
+              lost: stp-blocking GigabitEthernet0/24 of SW3 (1)
+  cursed      DEAD   0/10
+              lost: mac-in-other-vlan (10)
+  taken back  DEAD   0/10
+              lost: mac-in-other-vlan (10)
+  repaired    works  10/10
+              by: ports 2, 23 and 24 of SW1 off and on, so that the addresses are learned again
+
+=== duplex === The trunk ports of the computer room are nailed to full duplex, 'to be safe'. The other end still negotiates, and falls back to half.
+  before      works  10/10
+              lost: stp-blocking GigabitEthernet0/24 of SW3 (1)
+  cursed      SICK   7/10 (4 small, 3 large)
+              lost: late-collision GigabitEthernet0/23 of SW3 (3)
+  taken back  works  10/10
+
+=== small-mtu === A media converter with an MTU of 576 is put into the uplinks. Small packets pass, so everybody says the network is fine.
+  before      works  10/10
+              lost: stp-blocking GigabitEthernet0/24 of SW3 (1)
+  cursed      SICK   5/10 (5 small, 0 large)
+              lost: fault-mtu-blackhole (5)
+  taken back  works  10/10
+
+=== port-security === One LAN address allowed on the port of the mainframe. Then somebody tests the socket with a laptop, for one frame.
+  before      works  10/10
+              lost: stp-blocking GigabitEthernet0/24 of SW3 (1)
+  cursed      DEAD   0/10
+              lost: hairpin GigabitEthernet0/24 of SW2 (10)
+  taken back  DEAD   0/10
+              lost: hairpin GigabitEthernet0/24 of SW2 (10)
+  repaired    works  10/10
+              by: shutdown, no shutdown on the port
+              lost: hairpin GigabitEthernet0/24 of SW2 (1)
+
+=== twin-address === A new label printer has a fixed IP address: the one of the mainframe. It answers ping, too.
+  before      works  10/10
+              lost: stp-blocking GigabitEthernet0/24 of SW3 (1)
+  cursed      LIES   0/10, 10 answered by another machine
+              lost: stp-blocking GigabitEthernet0/24 of SW3 (10)
+  taken back  DEAD   0/10
+              lost: hairpin GigabitEthernet0/24 of SW1 (10)
+  repaired    works  10/10
+              by: arp -d on the PC
+              lost: stp-blocking GigabitEthernet0/24 of SW3 (1)
+
+=== twin-card === A test system is a copy of the mainframe, LAN address included. It says hello every now and then.
+  before      works  10/10
+              lost: stp-blocking GigabitEthernet0/24 of SW3 (1)
+  cursed      DEAD   0/10
+              lost: stp-blocking GigabitEthernet0/24 of SW3 (10)
+  taken back  DEAD   0/10
+              lost: stp-blocking GigabitEthernet0/24 of SW3 (10)
+  repaired    works  10/10
+              by: the trunks of SW1 off and on: the way to the copy was still in the tables, and the mainframe speaks only when it is asked
+              lost: stp-blocking GigabitEthernet0/24 of SW3 (1)
+
+=== desk-loop === A desk switch for ten pounds, and a cable left over. Both ends go into the wall. It eats BPDUs, so no spanning tree sees the loop.
+  before      works  10/10
+              lost: stp-blocking GigabitEthernet0/24 of SW3 (1)
+  cursed      DEAD   0/10, STORM
+              lost: stp-blocking GigabitEthernet0/24 of SW3 (730)
+  taken back  DEAD   0/10
+  repaired    works  10/10
+              by: the desk switch in the bin, ports 6 and 7 of SW3 off and on
+
+=== desk-loop-guarded === The same desk switch, but the ports of the office have storm control with action shutdown.
+  before      works  10/10
+              lost: stp-blocking GigabitEthernet0/24 of SW3 (1)
+  cursed      DEAD   0/10, STORM
+              lost: stp-blocking GigabitEthernet0/24 of SW3 (50), err-disabled GigabitEthernet0/6 of SW3 (9), storm-control-shutdown GigabitEthernet0/7 of SW3 (1), storm-control-shutdown GigabitEthernet0/6 of SW3 (1)
+  taken back  DEAD   0/10
+              lost: err-disabled GigabitEthernet0/6 of SW3 (10)
+  repaired    works  10/10
+              by: the desk switch in the bin, ports 6 and 7 of SW3 off and on
+
+=== old-switch === An old switch from the cupboard goes on the desk for more ports. Same VTP domain, no VLAN 10, and a higher revision number.
+  before      works  10/10
+              lost: stp-blocking GigabitEthernet0/24 of SW3 (1)
+  cursed      DEAD   0/10
+              lost: unknown-vlan (10)
+  taken back  DEAD   0/10
+              lost: unknown-vlan (10)
+  repaired    works  10/10
+              by: VLAN 10 made again on SW1; VTP carries it to the others
+PASS
+PASS
