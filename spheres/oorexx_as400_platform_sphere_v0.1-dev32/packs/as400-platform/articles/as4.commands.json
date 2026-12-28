@@ -1,0 +1,32 @@
+{
+ "kind": "article",
+ "id": "as4.commands",
+ "sphere": "as400-platform",
+ "version": "0.1-dev32",
+ "title": "Commands as data",
+ "section": "extension",
+ "summary": "src/commands.txt has a line for each command: name, text, parameters with kind and default. What it does is the method DO_ and the name in As400Commands.",
+ "authority": "built and tested offline (architecture Tom Dyer; code Claude (Opus 5.6), who wrote this; 2026-12-27)",
+ "invariants": [
+  "A + behind the name is ALWLMTUSR(*YES)"
+ ],
+ "procedure": [
+  "Add the line, add the method, add a check"
+ ],
+ "provenance": [
+  {
+   "artifact": "packages/oorexx_as400_platform_v0.1-dev32/src/commands.txt",
+   "sha256": "01f49f988b794182b646838390353c3a01f682c4e3838a3d8a930a6fbb248937",
+   "claim": "the parameters"
+  },
+  {
+   "artifact": "packages/oorexx_as400_platform_v0.1-dev32/src/As400Commands.cls",
+   "sha256": "2d034b456c96d2aafde1a1c5ac45aff9018adbe2d1ad1a0a078d3ddc1716ad5a",
+   "claim": "reading and doing"
+  }
+ ],
+ "qualification_boundaries": {
+  "status": "197 platform, 80 DDS, 69 SQL service, 55 host server, 233 logical file, 56 API and waiting job, 152 source member, 130 service account and directory, 54 switch and PING, 49 session over the switch, 77 cloud, 114 SNMP, 74 IMAP, 226 printer file, 92 text search, 60 hardware, 53 3270, 83 save file, 104 session, 90 network, 5 limit, 24 graphics, 117 FTP, 71 MQ, 92 lock, 52 commander, 122 journal, 582 type and command, 73 LR off, 141 office and 167 cryptography checks pass; the estate's pitfall lint is clean",
+  "field": "ooRexx 5.3.0 built from the GitHub mirror head f6990ea; earlier versions also in Autobuild (r13762); not run on r13196, not compared with a real IBM i"
+ }
+}
