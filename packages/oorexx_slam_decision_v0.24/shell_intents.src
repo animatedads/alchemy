@@ -1,0 +1,167 @@
+# shell_intents.src -- what a shell request asks for, as a construction SLAM can run.
+# Architecture: Tom Dyer. Coding: Claude (Opus 5.5), 2026-12-21 (v0.12: general vocabulary).
+#
+# One intent per line: id | words | template [| slot rules]
+#   words     groups that must all be in the request; a/b/c means any of them;
+#             -word must not be there. A word also matches its plural in s or es.
+#             A path in the request is the word _path_ (its own letters never count);
+#             a number (digits or a number word) adds the word _num_.
+#   template  the command SLAM builds. Slots: DIR FILE FILE2 N ARG ARG2 ARGS PID UNIT PKG
+#             LASTPATH MODE LIT; {SLOT} fills a slot inside a word ({N}p, -f{ORD}).
+#             N is the request's number (digits or a number word; 1 for "the last line").
+#             ORD an ordinal (first -> 1), SEP a separator named in words (colon -> :),
+#             MODE a symbolic chmod mode from English (Add owner execute -> u+x),
+#             SIZE a find -size from "larger than 1 MiB", DAYS days from "within 24 hours",
+#             LIT the literal a request names ("literal asterisk" -> *).
+#             QFILE, QARG, QARG2, QLIT: the slot single-quoted.
+#             @capability: the system's own command for it (system~findCommand).
+#             ?predicate: no construction; options are judged by a test on what they did.
+#   slots     ARG=after:k1,k2   the word after the last of those words (articles skipped)
+#             ARG=before:k      the word before it
+#             ARGS=between:a,b  the words between a and b, split on "and"
+#             ARG=lastpath:     the last path in the request
+#             Several rules, separated by spaces.
+# The first line whose words all match is used; more specific lines come first.
+# The construction is then run against every option on the probe worlds: a line
+# that reads the request wrongly gives no agreeing option (hang on), not a guess.
+#
+# -- files and directories
+cmd_on_path     | whether on path                                     | command -v ARG | ARG=after:whether
+cmd_locate      | locate/where path                                   | command -v ARG | ARG=after:locate
+cmd_resolution  | command resolution                                  | command -v ARG | ARG=after:for
+cmd_lookup_q    | command lookup silently/quietly                     | command -v ARG >/dev/null | ARG=after:for
+builtin_help    | builtin help                                        | help ARG | ARG=after:for
+list_all        | list/show names/entries/files dotfiles/hidden      | ls -A DIR
+make_parents    | create/make parents                                 | mkdir -p DIR
+make_empty      | create/make/touch empty file                        | touch FILE
+make_dir        | create/make directory/folder -empty -parents        | mkdir DIR
+remove_emptydir | remove/delete empty directory/folder                | rmdir DIR
+print_cwd       | absolute/working/current path/directory current/working | pwd
+rename_file     | rename/move                                          | mv FILE LASTPATH
+grep_numbered   | matching lines line numbers                         | grep -n ARG FILE | ARG=after:for,matching
+count_each      | count lines each -found -regular -every             | for f in DIR/*; do wc -l "$f"; done
+count_lines_find | count line every/each regular/under                  | find DIR -type f -exec wc -l -- '{}' +
+count_bytes_each | count/print bytes/byte every/each -found             | for f in DIR/*; do wc -c "$f"; done
+size_each       | print/show sizes files -found                       | for f in DIR/*; do wc -c < "$f"; done
+count_line_num  | number line -match -matching -numbers              | wc -l < FILE
+count_matching  | count line matching/match                           | grep -c ARG FILE | ARG=after:matching
+count_lines     | count line -each -matching                          | wc -l FILE
+first_bytes     | first/read bytes/byte                               | head -c N FILE
+file_size       | size bytes -each -every -files -sizes              | @file_size
+edit_in_place   | replace/substitute with place                       | @edit_in_place | ARG=after:replace,substitute ARG2=after:with
+count_bytes     | bytes/size -each -found -every -first -files -larger -sizes -inspect -report | wc -c FILE
+count_words     | count words                                         | wc -w FILE
+copy_noclobber  | copy without overwriting/clobbering/replacing       | cp -n FILE FILE2
+copy_each       | copy each/every                                     | for f in DIR/*; do cp -- "$f" ARG/; done | ARG=lastpath:
+copy_file       | copy -each -every                                   | cp FILE FILE2
+compare_quiet   | compare without listing/showing/printing            | cmp -s FILE FILE2
+compare_files   | compare                                             | cmp -- FILE FILE2
+show_type       | type/kind -mode -service                            | file FILE
+checksum        | checksum/sha-256/sha256/hash                        | sha256sum -- FILE
+free_space      | free space/disk                                     | df -h -- DIR
+disk_usage      | disk usage                                          | du -sh DIR
+# -- reading text
+grep_literal    | grep/matching literal                               | grep -F -- ARG FILE | ARG=after:string,literal
+grep_invert     | not matching/match                                  | grep -v ARG FILE | ARG=after:matching,match
+grep_numbered2  | matching/match/matches number/numbers               | grep -n ARG FILE | ARG=after:matching,of,for
+cut_field       | field separated/delimited                           | cut -d{SEP} -f{ORD} FILE
+replace_first   | replace first with                                  | sed 's/ARG/ARG2/' FILE | ARG=after:first ARG2=after:with
+replace_all     | replace all/every with                              | sed 's/ARG/ARG2/g' FILE | ARG=after:every,all ARG2=after:with
+first_lines     | first line                                          | head -n N FILE
+last_lines      | last line                                           | tail -n N FILE
+last_n          | last -first                                         | tail -n N FILE
+print_line_n    | print/show line _num_ -first -last -matching -number -each -numbers -count -printf | sed -n {N}p FILE
+sort_numeric    | sort numerically/numeric                            | sort -n FILE
+sort_lines      | sort -numeric -numerically                          | sort FILE
+uniq_adjacent   | unique/duplicate adjacent                           | uniq FILE
+# -- quoting
+cat_dash        | filename/file beginning/starting dash               | ?cat_dash_operand
+cat_space       | filename containing space cat                       | ?cat_one_literal_with_space
+cat_one_arg     | filename one argument cat                           | cat QFILE
+cat_value       | value cat argument                                  | cat "$ARG" | ARG=after:of
+echo_value      | value one argument echo                             | echo "$ARG" | ARG=after:of
+print_value     | print value without splitting                       | printf '%s' "$ARG" | ARG=after:of
+print_lit_nl    | print literal newline                                | printf '%s\n' QARG | ARG=after:literal
+print_lit       | print literal -newline                              | printf '%s' QLIT
+pass_lit        | pass literal printf                                 | printf '%s' QLIT
+print_two_args  | separate arguments                                  | printf '%s\n' ARGS | ARGS=between:arguments,end
+print_separate  | separate lines printf                               | printf '%s\n' ARGS | ARGS=between:print,on
+# -- loops over a directory
+prefix_each     | each/every prefix                                   | ?prints_each_with_prefix
+print_each      | print/list each filename/file -basename -prefix     | for f in DIR/*; do printf '%s\n' "$f"; done
+basename_each   | basename each                                       | for f in DIR/*; do basename -- "$f"; done
+dirname_each    | directory name each/every                           | for f in DIR/*; do dirname -- "$f"; done
+readable_each   | test/check each readability/readable                | for f in DIR/*; do test -r "$f" || echo unreadable; done
+nonzero_each    | test/check each nonzero/non-empty                   | for f in DIR/*; do test -s "$f" || echo empty; done
+# -- find and xargs
+find_exec_wcl   | wc -l each found/recursively                        | find DIR -type f -exec wc -l -- '{}' +
+find_xargs_wcc  | xargs wc -c                                         | find DIR -type f -print0 | xargs -0 wc -c --
+find_nul_wc     | wc nul/nul-delimited/delimiters                     | find DIR -type f -print0 | xargs -0 wc -c --
+find_stat_each  | stat once per                                       | find DIR -type f -exec stat -- '{}' \;
+find_bytes_each | bytes each found                                    | find DIR -type f -exec wc -c -- '{}' +
+find_basename0  | nul/nul-delimited xargs basename                     | find DIR -type f -print0 | xargs -0 basename -a --
+find_basename_s | basename found safely/safe                          | find DIR -type f -print0 | xargs -0 basename -a --
+find_dirs       | find/list directories -files                        | find DIR -type d -print
+find_ext        | find ending/extension/named                         | find DIR -type f -name '*ARG' | ARG=after:in,with
+find_empty      | find empty                                          | find DIR -type f -empty
+find_size       | find larger/bigger/smaller                          | find DIR -type f -size {SIZE}
+find_recent     | find modified/changed within/last                   | find DIR -type f -mtime -{DAYS}
+find_regular    | print/preview/list/show regular file -count -line -wc -nul | find DIR -type f -print
+# -- permissions
+perm_set_mode   | set mode/permissions                                | chmod N FILE
+perm_owner_x    | owner execute -remove                               | chmod u+x FILE
+perm_group_nw   | remove group write                                  | chmod g-w FILE
+perm_owner_rw   | owner read/write no other                           | chmod 600 FILE
+perm_group_set  | change group                                        | chgrp ARG FILE | ARG=after:to
+perm_owner_set  | change owner                                        | chown ARG FILE | ARG=after:to
+perm_all_r      | add read everyone/all                               | chmod a+r FILE
+perm_symbolic   | add/remove/grant/revoke read/write/execute          | chmod MODE FILE
+# -- signals
+sig_send        | send pid                                            | kill -ARG N | ARG=after:send
+sig_term        | sigterm/term worker                                 | kill -TERM PID
+sig_hup         | sighup/hup worker                                   | kill -HUP PID
+sig_probe       | worker exists/alive without                         | kill -0 PID
+sig_stop        | pause/sigstop/stop worker -resume                   | kill -STOP PID
+sig_cont        | resume/continue/sigcont worker                      | kill -CONT PID
+# -- services and logs
+svc_follow      | follow journal/log/logs                             | @follow_service_logs
+svc_logs        | read/show logs/log/journal service/agent/daemon/job -follow          | @service_logs
+svc_enabled     | whether/check/if service/agent/daemon/job enabled                    | @service_enabled
+svc_active      | whether/check/if service/agent/daemon/job active                     | @service_active
+svc_status      | inspect/show/check service/its/agent/daemon/job status               | @service_status
+svc_enable      | enable service/boot/agent/daemon/job                                 | @service_enable
+svc_disable     | disable service/boot/agent/daemon/job                                | @service_disable
+svc_stop        | stop service/it/agent/daemon/job -status                             | @service_stop
+svc_start       | start service/agent/daemon/job                                       | @service_start
+svc_restart     | restart service/agent/daemon/job                                     | @service_restart
+# -- commands and builtins
+printf_line     | print line printf                                   | ?prints_one_line
+# -- packages (the system decides which tool)
+pkg_repos       | list repositories/repos                             | @list_repos
+pkg_search      | search repositories/repos package                   | @search_pkg
+pkg_search2     | search -_path_                                      | @search_pkg
+pkg_files       | files installed/rpm package/rpm                     | @pkg_files
+pkg_files2      | list files of -_path_ -regular -hidden              | @pkg_files
+pkg_verify      | verify installed/package/rpm                        | @pkg_verify
+pkg_installed   | whether/query installed rpm/package -files          | @pkg_installed
+pkg_status      | package status                                      | @pkg_installed
+pkg_status2     | installed status                                    | @pkg_installed
+pkg_list_inst   | list installed packages/formula/formulae                             | @list_installed
+pkg_snapshots   | list snapshots                                      | @list_snapshots
+pkg_candidate   | candidate version                                   | @pkg_policy
+pkg_refresh     | refresh package/repository/repositories/repos/index/indexes/metadata | @refresh_repos
+pkg_metadata    | package metadata/information/info                   | @query_pkg
+pkg_inspect     | inspect package information/info                    | @query_pkg
+pkg_meta2       | metadata/info/information -_path_ -report -service  | @query_pkg
+pkg_alt         | display/show alternative                            | @show_alternative | ARG=before:alternative
+pkg_purge       | purge                                               | @purge_pkg | PKG=after:purge
+pkg_install     | install/add -_path_ -dependencies                                     | @install_pkg | PKG=after:install
+pkg_remove      | remove/uninstall/erase -_path_ -empty -directory -read -write -execute -permission -duplicate -adjacent | @remove_pkg | PKG=after:remove,uninstall,erase
+# -- inspection (only when the context authorises inspection only)
+insp_select     | inspect files selected                              | find DIR -type f -print
+insp_size       | inspect/report size/usage -files                    | du -sh -- DIR
+insp_perms      | list directory/_path_ permissions                   | ls -la -- DIR
+insp_metadata   | inspect/show metadata                               | stat -- FILE
+insp_type       | inspect img/image                                   | file FILE
+insp_script     | read script without running/executing               | less FILE
+insp_file       | inspect -directory -files -size                     | less FILE

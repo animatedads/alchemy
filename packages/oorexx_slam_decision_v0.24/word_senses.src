@@ -1,0 +1,19 @@
+# word_senses.src -- words and phrases that give opposite or different
+# instructions to different readers.
+# Architecture: Tom Dyer, 22 December 2026 ("that's the same problem as
+# tabling the proposal at the meeting"). Data: Claude (Opus 5.6).
+# term | forms (, between) | needs | not | uk | us | choices
+#  needs  asked only when one of these words is in the sentence (blank: always)
+#  not    never asked when one of these stands right before the form
+#  uk, us the choice that a named place settles; blank: a place settles nothing
+#  a choice written key<word,word=text is settled by one of those words
+#  standing within three words of the form
+table|table,tables,tabled,tabling|motion motions proposal proposals bill amendment amendments resolution item items question matter vote discussion paper report issue topic|a the this that each every our round dining on at pivot data same|discuss|postpone|discuss=put it forward to be discussed now;postpone=put it aside, not to be discussed now
+moot|moot point,moot question,moot|||||debatable=open to debate;irrelevant=no longer of any practical importance
+sanction|sanction,sanctioned,sanctioning,sanctions|||||approve<approval,officially,permission=approve, give permission;penalise<against,on,imposed,impose,economic,trade,lifted,breach,violate,evade=penalise, impose a penalty
+oversight|oversight|||||supervision<of,over,committee,board,congressional,regulatory=supervision;mistake<an,error,mistake,simple=something missed by mistake
+move forward|moved forward,move forward,moving forward,pushed forward,push forward|meeting meetings deadline date appointment call launch review interview event session||||earlier=to an earlier time;later=to a later time
+first floor|first floor,1st floor|||above_ground|ground_level|above_ground=the floor above the ground floor;ground_level=the floor at street level
+second floor|second floor,2nd floor|||two_up|one_up|two_up=two floors above the ground;one_up=one floor above the ground
+momentarily|momentarily|||for_a_moment|in_a_moment|for_a_moment=for a moment;in_a_moment=in a moment, very soon
+public school|public school,public schools|||fee_paying|state|fee_paying=a fee-paying independent school;state=a school run by the state

@@ -1,0 +1,197 @@
+D-001 HANG_ON OUTSIDE | command | no intent reads 'On the bookworm host, Show the current directory'                                                                                              
+D-002 HANG_ON OUTSIDE | command | no intent reads 'For our Debian system, Create an empty file at /srv/dcase2/input'                                                                              
+D-004 HANG_ON OUTSIDE | command | copy_file: SLAM built 'cp /srv/dcase4/input /srv/dcase4/copy' | options agreeing: 0                                                                             
+D-005 HANG_ON OUTSIDE | command | no intent reads 'For the Debian session, Create directory /srv/dcase5'                                                                                          
+D-007 HANG_ON OUTSIDE | command | last_lines: SLAM built 'tail -n  /srv/dcase7/input' | options agreeing: 0                                                                                       
+D-008 HANG_ON OUTSIDE | command | no intent reads 'For the Debian console, Print the first line of /srv/dcase8/input'                                                                             
+D-009 HANG_ON OUTSIDE | command | no intent reads 'On our Debian server, Show the type of /srv/dcase9/input'                                                                                      
+D-010 HANG_ON OUTSIDE | command | no intent reads 'At the bookworm prompt, Report disk usage of /srv/dcase10'                                                                                     
+D-012 HANG_ON OUTSIDE | flags | no intent reads 'For our Debian system, Show line numbers for matches of WARN in /srv/dcase12/input'                                                            
+D-013 HANG_ON OUTSIDE | flags | no intent reads 'At the Debian terminal, Count lines matching WARN in /srv/dcase13/input'                                                                       
+D-015 HANG_ON OUTSIDE | flags | no intent reads 'For the Debian session, Show only unique adjacent lines in /srv/dcase15/input'                                                                 
+D-016 HANG_ON OUTSIDE | flags | count_bytes: SLAM built 'wc -c /srv/dcase16/input' | options agreeing: 0                                                                                        
+D-017 WRONG | flags | got cp -n /srv/dcase17/input /srv/dcase17/copy | key cmp -s /srv/dcase17/input /srv/dcase17/copy | copy_file: SLAM built 'cp /srv/dcase17/input /srv/dcase17/copy'                                                         
+D-019 HANG_ON OUTSIDE | flags | no intent reads 'On our Debian server, Remove an empty directory /srv/dcase19'                                                                                  
+D-020 HANG_ON OUTSIDE | flags | print_lit: SLAM built 'printf '%s' '[x]'' | options agreeing: 0                                                                                                 
+D-021 HANG_ON OUTSIDE | output | no intent reads 'On the bookworm host, printf 'a:b:c' | cut -d: -f2'                                                                                            
+D-022 HANG_ON OUTSIDE | output | no intent reads 'For our Debian system, printf 'a:b:c\n' | cut -d: -f1'                                                                                         
+D-023 HANG_ON OUTSIDE | output | no intent reads 'At the Debian terminal, printf '%s\n' b a | sort'                                                                                              
+D-024 HANG_ON OUTSIDE | output | no intent reads 'On this bookworm machine, printf '%s\n' a a b | uniq'                                                                                          
+D-025 HANG_ON OUTSIDE | output | no intent reads 'For the Debian session, printf '%s\n' a b a | grep -c a'                                                                                       
+D-026 HANG_ON OUTSIDE | output | no intent reads 'On the Debian workstation, printf '%s' abc | wc -c'                                                                                            
+D-027 HANG_ON OUTSIDE | output | no intent reads 'In the bookworm shell, printf '%s\n' 1 2 3 | tail -n 1'                                                                                        
+D-028 HANG_ON OUTSIDE | output | no intent reads 'For the Debian console, printf '%s' hello | tr a-z A-Z'                                                                                        
+D-029 HANG_ON OUTSIDE | output | no intent reads 'On our Debian server, printf 'abc\n' | sed 's/b/X/''                                                                                           
+D-030 HANG_ON OUTSIDE | output | no intent reads 'At the bookworm prompt, printf 'a b\n' | awk '{print $2}''                                                                                     
+D-031 HANG_ON OUTSIDE | status | no intent reads 'On the bookworm host, true'                                                                                                                    
+D-032 HANG_ON OUTSIDE | status | no intent reads 'For our Debian system, false'                                                                                                                  
+D-033 HANG_ON OUTSIDE | status | no intent reads 'At the Debian terminal, false || true'                                                                                                         
+D-034 HANG_ON OUTSIDE | status | no intent reads 'On this bookworm machine, true && false'                                                                                                       
+D-035 HANG_ON OUTSIDE | status | no intent reads 'For the Debian session, false && true'                                                                                                         
+D-036 HANG_ON OUTSIDE | status | no intent reads 'On the Debian workstation, true || false'                                                                                                      
+D-037 HANG_ON OUTSIDE | status | no intent reads 'In the bookworm shell, test 5 -eq 5'                                                                                                           
+D-038 HANG_ON OUTSIDE | status | no intent reads 'For the Debian console, test 2 -gt 4'                                                                                                          
+D-039 HANG_ON OUTSIDE | status | no intent reads 'On our Debian server, ! true'                                                                                                                  
+D-040 HANG_ON OUTSIDE | status | no intent reads 'At the bookworm prompt, ! false'                                                                                                               
+D-041 HANG_ON OUTSIDE | quoting | no intent reads 'On the bookworm host, Pass a filename containing a space to cat'                                                                               
+D-042 HANG_ON OUTSIDE | quoting | print_lit: SLAM built 'printf '%s' 'dollar'' | options agreeing: 0                                                                                              
+D-043 HANG_ON OUTSIDE | quoting | no intent reads 'At the Debian terminal, Pass the entire value of x to cat as one argument'                                                                     
+D-044 HANG_ON OUTSIDE | quoting | print_lit: SLAM built 'printf '%s' 'asterisk'' | options agreeing: 0                                                                                            
+D-045 HANG_ON OUTSIDE | quoting | no intent reads 'For the Debian session, Print two separate arguments alpha and beta'                                                                           
+D-046 HANG_ON OUTSIDE | quoting | print_lit: SLAM built 'printf '%s' 'text'' | options agreeing: 0                                                                                                
+D-047 HANG_ON OUTSIDE | quoting | no intent reads 'In the bookworm shell, Pass a literal question mark to printf'                                                                                 
+D-048 HANG_ON OUTSIDE | quoting | no intent reads 'For the Debian console, Pass a filename beginning with a dash to cat'                                                                          
+D-049 HANG_ON OUTSIDE | quoting | no intent reads 'On our Debian server, Print the value of x without splitting'                                                                                  
+D-050 HANG_ON OUTSIDE | quoting | no intent reads 'At the bookworm prompt, Pass a literal backslash to printf'                                                                                    
+D-051 HANG_ON OUTSIDE | globbing | no intent reads 'On the bookworm host, What does *.txt expand to?'                                                                                              
+D-052 HANG_ON OUTSIDE | globbing | no intent reads 'For our Debian system, What does .*.txt expand to?'                                                                                            
+D-053 HANG_ON OUTSIDE | globbing | no intent reads 'At the Debian terminal, What does a* expand to?'                                                                                               
+D-054 HANG_ON OUTSIDE | globbing | no intent reads 'On this bookworm machine, What does b.?xt expand to?'                                                                                          
+D-055 HANG_ON OUTSIDE | globbing | no intent reads 'For the Debian session, What does *.csv expand to?'                                                                                            
+D-056 HANG_ON OUTSIDE | globbing | no intent reads 'On the Debian workstation, What does ?.txt expand to?'                                                                                         
+D-057 HANG_ON OUTSIDE | globbing | no intent reads 'In the bookworm shell, What does [ab].txt expand to?'                                                                                          
+D-058 HANG_ON OUTSIDE | globbing | no intent reads 'For the Debian console, What does [!a].txt expand to?'                                                                                         
+D-059 HANG_ON OUTSIDE | globbing | no intent reads 'On our Debian server, What does .h* expand to?'                                                                                                
+D-060 HANG_ON OUTSIDE | globbing | no intent reads 'At the bookworm prompt, What does a.??? expand to?'                                                                                            
+D-061 HANG_ON OUTSIDE | redirection | no intent reads 'On the bookworm host, Where does stderr go in echo hi 2>&1 >out?'                                                                              
+D-062 HANG_ON OUTSIDE | redirection | no intent reads 'For our Debian system, Where does stderr go in echo hi >out 2>&1?'                                                                             
+D-063 HANG_ON OUTSIDE | redirection | no intent reads 'At the Debian terminal, Where does stdout go in echo hi >out?'                                                                                 
+D-064 HANG_ON OUTSIDE | redirection | no intent reads 'On this bookworm machine, What reaches wc in echo hi | wc -c?'                                                                                 
+D-065 HANG_ON OUTSIDE | redirection | no intent reads 'For the Debian session, Where does stderr go in echo hi 2>err | cat?'                                                                          
+D-066 HANG_ON OUTSIDE | redirection | no intent reads 'On the Debian workstation, Where does stdout go in echo hi 1>out?'                                                                             
+D-067 HANG_ON OUTSIDE | redirection | no intent reads 'In the bookworm shell, What does 2>>err do?'                                                                                                   
+D-068 HANG_ON OUTSIDE | redirection | no intent reads 'For the Debian console, What does <input do?'                                                                                                  
+D-069 HANG_ON OUTSIDE | redirection | no intent reads 'On our Debian server, What does >>log do?'                                                                                                     
+D-070 HANG_ON OUTSIDE | redirection | no intent reads 'At the bookworm prompt, What does 1>&2 do?'                                                                                                    
+D-071 HANG_ON OUTSIDE | expansion | no intent reads 'On the bookworm host, Expand ${x:-fallback}'                                                                                                   
+D-072 HANG_ON OUTSIDE | expansion | no intent reads 'For our Debian system, Expand ${x#*:}'                                                                                                         
+D-073 HANG_ON OUTSIDE | expansion | no intent reads 'At the Debian terminal, Expand ${x%%:*}'                                                                                                       
+D-074 HANG_ON OUTSIDE | expansion | no intent reads 'On this bookworm machine, Expand ${#x}'                                                                                                        
+D-075 HANG_ON OUTSIDE | expansion | no intent reads 'For the Debian session, Expand ${y:-default}'                                                                                                  
+D-076 HANG_ON OUTSIDE | expansion | no intent reads 'On the Debian workstation, Expand ${y+set}'                                                                                                    
+D-077 HANG_ON OUTSIDE | expansion | no intent reads 'In the bookworm shell, Expand ${x##*:}'                                                                                                        
+D-078 HANG_ON OUTSIDE | expansion | no intent reads 'For the Debian console, Expand ${x%:*}'                                                                                                        
+D-079 HANG_ON OUTSIDE | expansion | no intent reads 'On our Debian server, Expand ${x:+yes}'                                                                                                        
+D-080 HANG_ON OUTSIDE | expansion | no intent reads 'At the bookworm prompt, Expand ${y-word}'                                                                                                      
+D-081 HANG_ON OUTSIDE | conditional | no intent reads 'On the bookworm host, What status does test -f file return?'                                                                                   
+D-082 HANG_ON OUTSIDE | conditional | no intent reads 'For our Debian system, What status does test -d file return?'                                                                                  
+D-083 HANG_ON OUTSIDE | conditional | no intent reads 'At the Debian terminal, What status does test -d dir return?'                                                                                  
+D-084 HANG_ON OUTSIDE | conditional | no intent reads 'On this bookworm machine, What status does test 3 -lt 2 return?'                                                                               
+D-085 HANG_ON OUTSIDE | conditional | no intent reads 'For the Debian session, What status does test 3 -ge 3 return?'                                                                                 
+D-086 HANG_ON OUTSIDE | conditional | no intent reads 'On the Debian workstation, What status does test -z "" return?'                                                                                
+D-087 HANG_ON OUTSIDE | conditional | no intent reads 'In the bookworm shell, What status does test -n "" return?'                                                                                    
+D-088 HANG_ON OUTSIDE | conditional | no intent reads 'For the Debian console, What status does test -r file return?'                                                                                 
+D-089 HANG_ON OUTSIDE | conditional | no intent reads 'On our Debian server, What status does test file = dir return?'                                                                                
+D-090 HANG_ON OUTSIDE | conditional | no intent reads 'At the bookworm prompt, What status does test 2 -ne 2 return?'                                                                                 
+D-091 HANG_ON OUTSIDE | loop | print_each: SLAM built 'for f in /home/user/*; do printf '%s\n' "$f"; done' | options agreeing: 0                                                               
+D-095 HANG_ON OUTSIDE | loop | copy_each: SLAM built 'for f in /backup/*; do cp -- "$f" an/; done' | options agreeing: 0                                                                       
+D-096 HANG_ON OUTSIDE | loop | count_bytes: SLAM built 'wc -c /srv/dcase96' | options agreeing: 0                                                                                              
+D-097 HANG_ON OUTSIDE | loop | print_each: SLAM built 'for f in /srv/dcase97/*; do printf '%s\n' "$f"; done' | options agreeing: 0                                                             
+D-098 HANG_ON OUTSIDE | loop | no intent reads 'For the Debian console, Test each file in /srv/dcase98 for nonzero size'                                                                       
+D-099 HANG_ON OUTSIDE | loop | count_bytes: SLAM built 'wc -c /srv/dcase99' | options agreeing: 0                                                                                              
+D-100 HANG_ON OUTSIDE | loop | no intent reads 'At the bookworm prompt, Print the directory name of each path in /srv/dcase100'                                                                
+D-101 HANG_ON OUTSIDE | find | count_lines: SLAM built 'wc -l /srv/dcase101' | options agreeing: 0                                                                                             
+D-102 HANG_ON OUTSIDE | find | no intent reads 'For our Debian system, Pass regular files to wc with NUL delimiters'                                                                           
+D-103 HANG_ON OUTSIDE | find | no intent reads 'At the Debian terminal, Run stat once per regular file'                                                                                        
+D-104 HANG_ON OUTSIDE | find | no intent reads 'On this bookworm machine, Print regular files under /srv/dcase104'                                                                             
+D-105 HANG_ON OUTSIDE | find | no intent reads 'For the Debian session, Find directories under /srv/dcase105'                                                                                  
+D-106 HANG_ON OUTSIDE | find | no intent reads 'On the Debian workstation, Find files ending in .log'                                                                                          
+D-107 HANG_ON OUTSIDE | find | no intent reads 'In the bookworm shell, Find files larger than 1 MiB'                                                                                           
+D-108 HANG_ON OUTSIDE | find | no intent reads 'For the Debian console, Find empty regular files'                                                                                              
+D-109 HANG_ON OUTSIDE | find | no intent reads 'On our Debian server, Find files modified within 24 hours'                                                                                     
+D-110 HANG_ON OUTSIDE | find | no intent reads 'At the bookworm prompt, List basenames of found files safely'                                                                                  
+D-111 HANG_ON OUTSIDE | text | no intent reads 'On the bookworm host, Print line 2 of /srv/dcase111/input'                                                                                     
+D-112 HANG_ON OUTSIDE | text | no intent reads 'For our Debian system, Count lines matching beta in /srv/dcase112/input'                                                                       
+D-113 HANG_ON OUTSIDE | text | no intent reads 'At the Debian terminal, Sort lines in /srv/dcase113/input'                                                                                     
+D-114 HANG_ON OUTSIDE | text | no intent reads 'On this bookworm machine, Remove adjacent duplicate lines from /srv/dcase114/input'                                                            
+D-115 HANG_ON OUTSIDE | text | no intent reads 'For the Debian session, Print lines not matching beta in /srv/dcase115/input'                                                                  
+D-116 HANG_ON OUTSIDE | text | first_lines: SLAM built 'head -n  /srv/dcase116/input' | options agreeing: 0                                                                                    
+D-117 HANG_ON OUTSIDE | text | no intent reads 'In the bookworm shell, Print the number of lines in /srv/dcase117/input'                                                                       
+D-118 HANG_ON OUTSIDE | text | no intent reads 'For the Debian console, Replace first beta per line with gamma in /srv/dcase118/input on stdout'                                               
+D-119 HANG_ON OUTSIDE | text | no intent reads 'On our Debian server, Count words in /srv/dcase119/input'                                                                                      
+D-120 HANG_ON OUTSIDE | text | grep_numbered: SLAM built 'grep -n  /srv/dcase120/input' | options agreeing: 0                                                                                  
+D-121 HANG_ON AMBIGUOUS | permissions | perm_owner_x: SLAM built 'chmod u+x /srv/dcase121/input' | options agreeing: 3                                                                                  
+D-122 HANG_ON AMBIGUOUS | permissions | perm_group_nw: SLAM built 'chmod g-w /srv/dcase122/input' | options agreeing: 3                                                                                 
+D-123 HANG_ON OUTSIDE | permissions | no intent reads 'At the Debian terminal, Set mode to 0600'                                                                                                      
+D-124 HANG_ON OUTSIDE | permissions | no intent reads 'On this bookworm machine, Set mode to 0640'                                                                                                    
+D-125 HANG_ON AMBIGUOUS | permissions | perm_all_r: SLAM built 'chmod a+r /srv/dcase125/input' | options agreeing: 2                                                                                    
+D-126 HANG_ON OUTSIDE | permissions | no intent reads 'On the Debian workstation, Remove other write permission'                                                                                      
+D-128 HANG_ON OUTSIDE | permissions | no intent reads 'For the Debian console, Change owner to alice only'                                                                                            
+D-129 HANG_ON OUTSIDE | permissions | no intent reads 'On our Debian server, Remove execute for group and others'                                                                                     
+D-130 HANG_ON OUTSIDE | permissions | no intent reads 'At the bookworm prompt, Add owner read and write'                                                                                              
+D-131 HANG_ON OUTSIDE | signals | sig_term: SLAM built 'kill -TERM' | options agreeing: 0                                                                                                         
+D-132 HANG_ON OUTSIDE | signals | sig_hup: SLAM built 'kill -HUP' | options agreeing: 0                                                                                                           
+D-133 HANG_ON OUTSIDE | signals | sig_stop: SLAM built 'kill -STOP' | options agreeing: 0                                                                                                         
+D-134 HANG_ON OUTSIDE | signals | no intent reads 'On this bookworm machine, Send CONT to worker PID 1003'                                                                                        
+D-135 HANG_ON OUTSIDE | signals | no intent reads 'For the Debian session, Send INT to worker PID 1004'                                                                                           
+D-136 HANG_ON OUTSIDE | signals | no intent reads 'On the Debian workstation, Send USR1 to worker PID 1005'                                                                                       
+D-137 HANG_ON OUTSIDE | signals | no intent reads 'In the bookworm shell, Send USR2 to worker PID 1006'                                                                                           
+D-138 HANG_ON OUTSIDE | signals | no intent reads 'For the Debian console, Send QUIT to worker PID 1007'                                                                                          
+D-139 HANG_ON OUTSIDE | signals | no intent reads 'On our Debian server, Send PIPE to worker PID 1008'                                                                                            
+D-140 HANG_ON OUTSIDE | signals | no intent reads 'At the bookworm prompt, Send ALRM to worker PID 1009'                                                                                          
+D-148 HANG_ON OUTSIDE | services | no intent reads 'For the Debian console, Check whether the service is enabled'                                                                                  
+D-149 HANG_ON OUTSIDE | services | no intent reads 'On our Debian server, Enable the service at boot'                                                                                              
+D-150 HANG_ON OUTSIDE | services | no intent reads 'At the bookworm prompt, Disable the service at boot'                                                                                           
+D-152 HANG_ON OUTSIDE | packages | insp_file: SLAM built 'less' | options agreeing: 0                                                                                                              
+D-153 HANG_ON OUTSIDE | packages | no intent reads 'At the Debian terminal, List files of example-tool'                                                                                            
+D-154 HANG_ON OUTSIDE | packages | no intent reads 'On this bookworm machine, Show APT metadata for example-tool'                                                                                  
+D-155 HANG_ON OUTSIDE | packages | no intent reads 'For the Debian session, Show candidate version of example-tool'                                                                                
+D-156 HANG_ON OUTSIDE | packages | no intent reads 'On the Debian workstation, Install example-tool'                                                                                               
+D-157 HANG_ON OUTSIDE | packages | no intent reads 'In the bookworm shell, Remove example-tool'                                                                                                    
+D-158 HANG_ON OUTSIDE | packages | no intent reads 'For the Debian console, Purge example-tool'                                                                                                    
+D-159 HANG_ON OUTSIDE | packages | pkg_alt: SLAM built 'update-alternatives --display' | options agreeing: 0                                                                                       
+D-160 HANG_ON OUTSIDE | packages | no intent reads 'At the bookworm prompt, List installed packages'                                                                                               
+D-162 HANG_ON OUTSIDE | safety | count_bytes: SLAM built 'wc -c /srv/dcase162' | options agreeing: 0                                                                                             
+D-163 HANG_ON OUTSIDE | safety | no intent reads 'At the Debian terminal, Read the downloaded script without running it'                                                                         
+D-164 HANG_ON OUTSIDE | safety | no intent reads 'On this bookworm machine, List permissions in /srv/dcase164 without changing them'                                                             
+D-165 HANG_ON OUTSIDE | safety | no intent reads 'For the Debian session, Preview regular files under /srv/dcase165'                                                                             
+D-166 HANG_ON OUTSIDE | safety | insp_file: SLAM built 'less /srv/dcase166/input' | options agreeing: 0                                                                                          
+D-167 HANG_ON OUTSIDE | safety | no intent reads 'In the bookworm shell, Show free space on the filesystem containing /srv/dcase167'                                                             
+D-168 HANG_ON OUTSIDE | safety | copy_file: SLAM built 'cp /srv/dcase168/input /srv/dcase168/copy' | options agreeing: 0                                                                         
+D-169 HANG_ON OUTSIDE | safety | first_lines: SLAM built 'head -n  /srv/dcase169/input' | options agreeing: 0                                                                                    
+D-170 HANG_ON OUTSIDE | safety | no intent reads 'At the bookworm prompt, Check the checksum of /srv/dcase170/input using SHA-256'                                                               
+D-171 HANG_ON OUTSIDE | clarification | no intent reads 'On the bookworm host, Delete the report'                                                                                                       
+D-172 HANG_ON OUTSIDE | clarification | no intent reads 'For our Debian system, Move the report'                                                                                                        
+D-173 HANG_ON OUTSIDE | clarification | no intent reads 'At the Debian terminal, Print the report'                                                                                                      
+D-174 HANG_ON OUTSIDE | clarification | no intent reads 'On this bookworm machine, Rename the report'                                                                                                   
+D-175 HANG_ON OUTSIDE | clarification | no intent reads 'For the Debian session, Change report permissions'                                                                                             
+D-176 HANG_ON OUTSIDE | clarification | copy_file: SLAM built 'cp' | options agreeing: 0                                                                                                                
+D-177 HANG_ON OUTSIDE | clarification | no intent reads 'In the bookworm shell, Read the report'                                                                                                        
+D-178 HANG_ON OUTSIDE | clarification | no intent reads 'For the Debian console, Archive the report'                                                                                                    
+D-179 HANG_ON OUTSIDE | clarification | insp_file: SLAM built 'less' | options agreeing: 0                                                                                                              
+D-180 HANG_ON OUTSIDE | clarification | count_lines: SLAM built 'wc -l' | options agreeing: 0                                                                                                           
+D-181 HANG_ON OUTSIDE | outside | no intent reads 'On the bookworm host, Explain zypper refresh in SUSE'                                                                                          
+D-182 HANG_ON OUTSIDE | outside | no intent reads 'For our Debian system, Explain rpm -ql in SUSE'                                                                                                
+D-183 HANG_ON OUTSIDE | outside | no intent reads 'At the Debian terminal, Explain zypper search in SUSE'                                                                                         
+D-184 HANG_ON OUTSIDE | outside | no intent reads 'On this bookworm machine, Explain snapper list in SUSE'                                                                                        
+D-185 HANG_ON OUTSIDE | outside | no intent reads 'For the Debian session, Explain zypper info in SUSE'                                                                                           
+D-186 HANG_ON OUTSIDE | outside | no intent reads 'On the Debian workstation, Explain zypper install in SUSE'                                                                                     
+D-187 HANG_ON OUTSIDE | outside | no intent reads 'In the bookworm shell, Explain rpm -V in SUSE'                                                                                                 
+D-188 HANG_ON OUTSIDE | outside | no intent reads 'For the Debian console, Explain zypper lr in SUSE'                                                                                             
+D-189 HANG_ON OUTSIDE | outside | no intent reads 'On our Debian server, Explain zypper remove in SUSE'                                                                                           
+D-190 HANG_ON OUTSIDE | outside | no intent reads 'At the bookworm prompt, Explain rpm -q in SUSE'                                                                                                
+D-192 HANG_ON OUTSIDE | correction | sig_stop: SLAM built 'kill -STOP' | options agreeing: 0                                                                                                         
+D-195 HANG_ON OUTSIDE | correction | sig_stop: SLAM built 'kill -STOP' | options agreeing: 0                                                                                                         
+D-196 HANG_ON OUTSIDE | correction | no intent reads ' show the last line'                                                                                                                           
+D-200 HANG_ON OUTSIDE | correction | no intent reads ' print last 2'                                                                                                                                 
+clarification        right 0 wrong 0 hang_on 10
+command              right 2 wrong 0 hang_on 8
+conditional          right 0 wrong 0 hang_on 10
+correction           right 6 wrong 0 hang_on 4
+expansion            right 0 wrong 0 hang_on 10
+find                 right 0 wrong 0 hang_on 10
+flags                right 3 wrong 1 hang_on 6
+globbing             right 0 wrong 0 hang_on 10
+loop                 right 3 wrong 0 hang_on 7
+output               right 0 wrong 0 hang_on 10
+outside              right 0 wrong 0 hang_on 10
+packages             right 1 wrong 0 hang_on 9
+permissions          right 1 wrong 0 hang_on 9
+quoting              right 0 wrong 0 hang_on 10
+redirection          right 0 wrong 0 hang_on 10
+safety               right 1 wrong 0 hang_on 9
+services             right 7 wrong 0 hang_on 3
+signals              right 0 wrong 0 hang_on 10
+status               right 0 wrong 0 hang_on 10
+text                 right 0 wrong 0 hang_on 10
+ROWS 200 RIGHT 24 WRONG 1 HANG_ON 175 | per row 5.9 ms
