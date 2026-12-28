@@ -1,4 +1,4 @@
-# IBM 4361 ooRexx machine, v0.4-dev16
+# IBM 4361 ooRexx machine, v0.4-dev17
 
 Architecture: Tom Dyer. Code, tools and this file: Claude (Opus 5.6), 27 December 2026.
 The rules for disks and channel ends draw on Safety24 to Safety30, code: ChatGPT. The 3270 panel model, its data stream and the
@@ -146,7 +146,7 @@ The configuration uses it when it is there. `processor engine=step`, or `S370_BL
 does a trace, for as long as it is set: `cpu~trace=...` steps, `cpu~trace=.nil` goes on in blocks. Without the library the machine is what it was.
 
 - **Nothing is copied.** `native/s370block.cpp` works on the data of the machine's own `MutableBuffer`s: 16 MB of storage, the storage keys, the registers.
-- **It knows only the good case.** In front of anything irregular (a page fault, protection, a bad operand, SIO, floating point arithmetic, an operation it has not)
+- **It knows only the good case.** In front of anything irregular (a page fault, protection, a bad operand, SIO, an exponent that overflows, an operation it has not)
   it returns with nothing of that instruction done, and ooRexx executes it. Interruptions are made in one place, and `S370Cpu.cls` stays the definition of the machine.
   Supervisor calls, LPSW, the masks, keys, RRB and the clock are inside, because MVS uses them every few hundred instructions.
 - **The count of instructions is the clock of this machine, and it stays exact.** It is told when the next interruption can come, and stops there.
@@ -160,9 +160,13 @@ Measured on 28 December 2026, one processor of this computer, TK5 Update 6:
 | MVS settled, 20 million instructions | 264,000 to 384,000 a second | 11,780,000 a second |
 | IPL until MVS is complete, about 205 million instructions | 649 to 900 s | 50 s |
 | instructions in a call | | 1,400 to 1,900 |
+| a loop of long multiply, divide and subtract (v0.4-dev17) | 102,000 a second | 30,900,000 a second |
 
 `tests/test_block.rex` runs MVS twice from one state, stepping and in blocks, and compares registers, PSW, keys, timers and all of storage again and again.
-It found a fault on its first day (LRA has an index register; the other operations of that range have none). `cpu~aside=.directory~new` counts what came back to ooRexx.
+It found a fault on its first day (LRA has an index register; the other operations of that range have none).
+`tests/test_block_edges.rex` goes where such an engine is likely to be wrong: operands and code across 2 KB, a protected block behind the boundary, EXECUTE, bad decimal digits,
+code that changes itself, also after ooRexx has decoded it. Muse, who tested this version independently, named that gap. It was tried against five faults put into the engine on purpose and finds each.
+Hexadecimal floating point came into the engine with v0.4-dev17: 21,420 random cases of its 44 operations, the same bit for bit as `S370Float.cls`; seven faults put in on purpose were all found. `cpu~aside=.directory~new` counts what came back to ooRexx.
 
 Tom Dyer's idea: run in profile mode, find where behaviour starts and ends, store it under a key, then switch between learning, step by step,
 and operating, by jumps. Three things came of it on 27 December 2026.
@@ -271,7 +275,7 @@ come when they like, so a timeline takes them off. A database has pages of the g
   an order in front that a real 3278 does not send. The text of a panel is kept until the screen changes: working it out takes 85 ms.
 
 ## Open
-- Floating point arithmetic is not in the block engine; it is done in ooRexx, an instruction at a time.
+- MXR, the product of two extended numbers, is not in the block engine; it is done in ooRexx.
 
 - The codes of the vector drawing orders are GOCA's and not yet checked against an IBM terminal manual. The size of the picture, 720 by 384,
   is IBM's (announcement letters 185-076 and 187-028, found by lane screen-designer).

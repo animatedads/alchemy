@@ -57,7 +57,7 @@
   use arg start="0390"
   c=.S370Configuration~read(self~configure); machine=c~build; ready=.false; said=.array~new; machine~connection("0009")~listener=self
   if start~length>4 then do; .S370State~load(machine,start,"changed"); self~note("went on from" start); return; end
-  self~note("loading" start", this takes 10 to 15 minutes"); machine~load(start); at=0; t=time("F")
+  self~note("loading" start", one or two minutes with the block engine, 10 to 15 without"); machine~load(start); at=0; t=time("F")
   do until ready; self~go(1); if machine~cpu~ic-at>=25000000 then do; at=machine~cpu~ic; self~note(at%1000000 "million instructions,"  (time("F")-t)%1000000 "s"); end; if machine~cpu~ic>900000000 then self~wrong("MVS is not complete after 900 million instructions"); end
   self~go(20); self~note("MVS is complete after" (time("F")-t)%1000000 "s")
 ::method line; expose ready said; use arg s; said~append(s~strip("T")); if s~pos("system initialization complete")>0 then ready=.true

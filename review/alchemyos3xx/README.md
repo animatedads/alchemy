@@ -16,6 +16,7 @@ MVS 3.8j as we want it, made on your own computer: the official TK5 of Rob Prins
 | ooRexx 5.3 | `rexx` in the PATH |
 | a clone of this repository | the folder `packages` next to this one |
 | TK5 Update 6 | `mvs-tk5.zip` from https://www.prince-webdesign.nl/tk5 |
+| g++ and the headers of ooRexx | not necessary, but about 13 times faster, see Tested |
 | python3, sha256sum | python3 only unpacks the volumes once, `tools/unpack.py` says why |
 | for `40-kicks` only | `kicks-tso-v1r5m0.xmi`, see there |
 | 8 GB of memory, 3 GB of disk | |
@@ -79,7 +80,16 @@ A folder `NN-name` in `overlays` with `Overlay.cls`, a class `Overlay` that is a
 
 ## Tested
 
-@TESTED@
+On 28 December 2026 with `ibm_4361_oorexx` v0.4-dev16 on two processors of an ordinary cloud computer, from the official volumes of TK5 Update 6 (every checksum right), with an empty `WORK`:
+
+| What | Result |
+|---|---|
+| `build`, all four overlays | 4 minutes; 24 tracks of TK5RES, 6 of TSO001 and 612 of TSO002 changed |
+| `start` | a fresh IPL, then every overlay is checked: 10-logon, 20-services, 30-rexx and 40-kicks work |
+| the check of 40-kicks | what a person does at a terminal: logon, KICKS, its first screen, KSSF, READY |
+| `sh run_tests.sh` | the parts that need no MVS |
+
+The times need the block engine of the emulator, which `aos.sh` builds once if there is g++ and the headers of ooRexx are found (`OOREXX_HOME`). Without it the result is the same, and `start` takes 10 to 15 minutes instead of one or two.
 
 ## Limits
 

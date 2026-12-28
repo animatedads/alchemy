@@ -107,6 +107,34 @@ struct Machine {
   static void pack(u8 *p,u32 n,u128 a,bool neg) { u32 l=neg?13:12; for(u32 i=n;i-->0;) { p[i]=(u8)((u32)(a%10)<<4|l); a/=10; l=(u32)(a%10); a/=10; } }
   static u128 ten(u32 n) { u128 t=1; while(n--) t*=10; return t; }
 
+  /* hexadecimal floating point, digit for digit as S370Float.cls; false where that has a program interruption, and then ooRexx does it */
+  struct Hex { bool s; int e; u128 x; };                   /* the fraction as a whole number of n hexadecimal digits */
+  static u128 dig(int n) { return (u128)1<<(4*n); }
+  Hex open(u64 a,u64 low,int n) { Hex h; h.s=a>>63; h.e=(int)(a>>56)&127; h.x=a&0xFFFFFFFFFFFFFFull; if(n==6) h.x>>=32; if(n==28) h.x=h.x<<56|(low&0xFFFFFFFFFFFFFFull); return h; }
+  void zero(u32 r1,int n) { newF=true; if(n==6) f[r1/2]=(u32)f[r1/2]; else f[r1/2]=0; if(n==28) f[r1/2+1]=0; }
+  bool pack(u32 r1,bool g,int e,u128 v,int n,int k) {      /* k: the condition code, or -1 */
+    if(e>127) return false; if(e<0) { if(pm&2) return false; if(k>=0) cc=0; zero(r1,n); return true; }
+    if(k>=0) cc=(u32)k; newF=true; u64 h=(u64)g<<63|(u64)e<<56;
+    if(n==6) f[r1/2]=h|(u64)v<<32|(u32)f[r1/2]; else if(n==14) f[r1/2]=h|(u64)v;
+    else { f[r1/2]=h|(u64)(v>>56); f[r1/2+1]=(u64)g<<63|(u64)((e+114)&127)<<56|((u64)v&0xFFFFFFFFFFFFFFull); } return true;
+  }
+  static u128 shift(u128 v,int d,int n) { if(d>n+2) d=n+2; return d>=32?0:v>>(4*d); }
+  bool fadd(u32 r1,Hex a,Hex b,bool minus,int n,bool normal,bool compare) {
+    if(minus) b.s=!b.s; int e=a.e; u128 v=a.x<<4, y=b.x<<4; if(e<b.e) { v=shift(v,b.e-e,n); e=b.e; } else if(b.e<e) y=shift(y,e-b.e,n);
+    s128 t=(a.s?-(s128)v:(s128)v)+(b.s?-(s128)y:(s128)y); bool g=t<0; u128 z=g?-t:t; int k=!z?0:2-g; if(compare) { cc=(u32)k; return true; }
+    if(z>=dig(n+1)) { z>>=4; e++; }
+    if(!z) { if(pm&1) return false; cc=0; zero(r1,n); return true; }
+    if(normal) while(z<dig(n)) { z<<=4; e--; }
+    return pack(r1,g,e,z>>4,n,k);
+  }
+  bool fmul(u32 r1,Hex a,Hex b,int n,int m) {
+    if(!a.x||!b.x) { zero(r1,m); return true; } int e=a.e+b.e-64; while(a.x<dig(n-1)) { a.x<<=4; e--; } while(b.x<dig(n-1)) { b.x<<=4; e--; }
+    u128 z=a.x*b.x; if(z<dig(2*n-1)) { z<<=4; e--; } if(2*n>m) z>>=4*(2*n-m); else z<<=4*(m-2*n); return pack(r1,a.s!=b.s,e,z,m,-1);
+  }
+  bool fdiv(u32 r1,Hex a,Hex b,int n) {
+    if(!b.x) return false; if(!a.x) { zero(r1,n); return true; } int e=a.e,g=b.e; while(a.x<dig(n-1)) { a.x<<=4; e--; } while(b.x<dig(n-1)) { b.x<<=4; g--; }
+    e=e-g+64; u128 z; if(a.x>=b.x) { z=(a.x<<(4*(n-1)))/b.x; e++; } else z=(a.x<<(4*n))/b.x; return pack(r1,a.s!=b.s,e,z,n,-1);
+  }
   bool one(const u8 *s,bool ex);
   void run(); bool nothingDue();
 };
@@ -271,6 +299,21 @@ bool Machine::one(const u8 *s,bool ex) {
   case 0x78: if(r1&9) NO; NEED(word(ea,w)); newF=true; f[r1/2]=(u64)w<<32|(u32)f[r1/2]; NEXT;
   case 0x60: { if(r1&9) NO; u8 b[8]; put8(b,f[r1/2]); NEED(store(ea,b,8)); NEXT; }
   case 0x70: if(r1&9) NO; { u8 b[4]; put4(b,(u32)(f[r1/2]>>32)); NEED(store(ea,b,4)); NEXT; }
+  /* floating point: what calculates. MXR (26) has a product of 224 bits and stays in ooRexx */
+  case 0x20: case 0x21: case 0x22: case 0x23: case 0x30: case 0x31: case 0x32: case 0x33: { if((r1|r2)&9) NO; u64 v=f[r2/2]; bool g=v>>63; switch(op&3) { case 0: g=false; break; case 1: g=true; break; case 3: g=!g; }
+    v=(v&~(1ull<<63))|(u64)g<<63; bool any=v&0xFFFFFFFFFFFFFFull; newF=true; if(op>=0x30) { any=v&0xFFFFFF00000000ull; v=(v&~0xFFFFFFFFull)|(u32)f[r1/2]; } f[r1/2]=v; cc=!any?0:2-g; NEXT; }
+  case 0x24: case 0x34: { if((r1|r2)&9) NO; int n=op==0x24?14:6; Hex h=open(f[r2/2],0,n); if(!h.x) { zero(r1,n); NEXT; } h.x<<=3; while(h.x<dig(n)) { h.x<<=4; h.e--; } NEED(pack(r1,h.s,h.e,h.x>>4,n,-1)); NEXT; }
+  case 0x25: { if((r1&9)||(r2&11)) NO; Hex h=open(f[r2/2],f[r2/2+1],28); h.x=(h.x+8*dig(13))>>56; if(h.x>=dig(14)) { h.x>>=4; h.e++; } NEED(pack(r1,h.s,h.e,h.x,14,-1)); NEXT; }
+  case 0x35: { if((r1|r2)&9) NO; Hex h=open(f[r2/2],0,14); h.x=(h.x+8*dig(7))>>32; if(h.x>=dig(6)) { h.x>>=4; h.e++; } NEED(pack(r1,h.s,h.e,h.x,6,-1)); NEXT; }
+  case 0x36: case 0x37: if((r1|r2)&11) NO; NEED(fadd(r1,open(f[r1/2],f[r1/2+1],28),open(f[r2/2],f[r2/2+1],28),op==0x37,28,true,false)); NEXT;
+  case 0x27: case 0x67: { if(r1&11) NO; u64 v; if(op==0x27) { if(r2&9) NO; v=f[r2/2]; } else { u8 b[8]; NEED(fetch(ea,8,b)); v=get8(b); } NEED(fmul(r1,open(f[r1/2],0,14),open(v,0,14),14,28)); NEXT; }
+  case 0x29: case 0x2A: case 0x2B: case 0x2C: case 0x2D: case 0x2E: case 0x2F: case 0x39: case 0x3A: case 0x3B: case 0x3C: case 0x3D: case 0x3E: case 0x3F:
+  case 0x69: case 0x6A: case 0x6B: case 0x6C: case 0x6D: case 0x6E: case 0x6F: case 0x79: case 0x7A: case 0x7B: case 0x7C: case 0x7D: case 0x7E: case 0x7F: {
+    if(r1&9) NO; int n=op&16?6:14; u64 v; if(op<64) { if(r2&9) NO; v=f[r2/2]; } else if(n==14) { u8 b[8]; NEED(fetch(ea,8,b)); v=get8(b); } else { NEED(word(ea,w)); v=(u64)w<<32; }
+    Hex a=open(f[r1/2],0,n), b=open(v,0,n);
+    switch(op&15) { case 9: NEED(fadd(r1,a,b,true,n,true,true)); break; case 10: case 11: NEED(fadd(r1,a,b,op&1,n,true,false)); break;
+      case 12: NEED(fmul(r1,a,b,n,14)); break; case 13: NEED(fdiv(r1,a,b,n)); break; default: NEED(fadd(r1,a,b,op&1,n,false,false)); }
+    NEXT; }
   /* control: only what brings no interruption by itself */
   case 0x04: cc=(r[r1]>>28)&3; pm=(r[r1]>>24)&15; NEXT;
   case 0x44: { if(ea&1) NO; u8 b[6]; if(!fetch(ea,6,b)) { NEED(fetch(ea,2,b)); if(b[0]>=0x40) NO; } if(b[0]==0x44) NO; if(r1) b[1]|=(u8)r[r1]; return one(b,true); }
