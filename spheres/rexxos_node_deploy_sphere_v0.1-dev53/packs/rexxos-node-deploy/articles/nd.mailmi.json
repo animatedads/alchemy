@@ -1,0 +1,60 @@
+{
+ "kind": "article",
+ "id": "nd.mailmi",
+ "sphere": "rexxos-node-deploy",
+ "version": "0.1-dev44",
+ "section": "model",
+ "title": "The mail server as a service MI: receives, sends, serves mailboxes (dev44)",
+ "summary": "services/mail.service: one MI, two programs on one store. oorexx_smtp_secure_stack v0.1-dev9.2 receives on 25, takes mail of our own people on 587 and takes it out to other servers (TCP 25); oorexx_imap v0.1-dev23 serves the mailboxes on 993. 1024 MB. Layers cornerman-native, libffi, mail-dev2. State is a rw share at /var/lib/mail; secrets a ro share at /etc/mail/secrets. Booted three times with scratch keys and a power cut, 118 checks on 9p and 118 on virtiofs. No node uses it yet. It replaces nd.smtpmi (dev41).",
+ "authority": "architecture Tom Dyer; programs ChatGPT to SMTP dev7.9 and IMAP dev19, Claude (Opus 5.6) after; service definition, test and writing Claude (Opus 5.6), grid chat, lanes rexxos-node-deploy and mail",
+ "invariants": [
+  "Do not deploy mail.service of dev43 or smtp-inbound of dev41: their gateways have faults that are mended in dev9.1 and dev9.2",
+  "secrets holds tls.crt, tls.key, mail-ca.pem, users, senders, dkim.key; all are Tom's files; no agent makes, copies or prints one",
+  "A forward of 25, 587 or 993 needs Tom's yes at that time",
+  "An MI without KVM, as on london1, is slow: 24 mails at once 49 s; an 8 MB mail about 50 s from the last answer to the client until it is out (build machine)",
+  "Outside servers are reached by IPv4 with TLS and a valid certificate only; not tried against real servers yet",
+  "No layer without libffi can check or make a signature"
+ ],
+ "procedure": [
+  "sh mi_build.sh build cornerman-native",
+  "sh mi_build.sh build libffi",
+  "sh service_layer.sh --alchemy DIR --net N --node NAME --zone ZZ --resolver IP build mail",
+  "tests/qualify/it_boot_mail.sh (root; its head lists the variables; GRID_SERVICE_SHARE_TRANSPORT=virtiofs for that transport)"
+ ],
+ "provenance": [
+  {
+   "artifact": "packages/rexxos_node_deploy_v0.1-dev44/README.md",
+   "sha256": "cbe6e126f6b6718f92a727a696202a0d3acba2f109972ffefadfc10add1a5024",
+   "claim": "what is new and what is not"
+  },
+  {
+   "artifact": "packages/rexxos_node_deploy_v0.1-dev44/evidence/mail-mi-dev44/boot-mail-9p.log",
+   "sha256": "6e2b52925d020b4f7105cafa30b73950e98afc3998ee8b60efcfefd5ae2ffa84",
+   "claim": "118 PASS on 9p"
+  },
+  {
+   "artifact": "packages/rexxos_node_deploy_v0.1-dev44/evidence/mail-mi-dev44/boot-mail-virtiofs.log",
+   "sha256": "fa00b1e96b57f5c9963cab728511e3b3f613b6ba5c24e237e7a3d063774f5758",
+   "claim": "118 PASS on virtiofs, the transport london1 has"
+  },
+  {
+   "artifact": "packages/rexxos_node_deploy_v0.1-dev44/tests/check.sh",
+   "sha256": "f40a524f9de478f92be329408e9f124c185312627440f2711029e983499b7500",
+   "claim": "the dev44 checks"
+  },
+  {
+   "artifact": "packages/rexxos_node_deploy_v0.1-dev44/rexxos-node-deploy-0.1-dev44.tar.gz",
+   "sha256": "936bdabd8f5025161b08bf0882b81e0f25b930a9fbb967690075af2699c967f7",
+   "claim": "the bundle"
+  }
+ ],
+ "related": [
+  "nd.servicemi",
+  "nd.smtpmi",
+  "nd.g10"
+ ],
+ "qualification_boundaries": {
+  "status": "dev44 20261224T095102Z-24b0aaf7f653-0b760f8c",
+  "field": "booted here under QEMU TCG with scratch keys; not on a node"
+ }
+}
