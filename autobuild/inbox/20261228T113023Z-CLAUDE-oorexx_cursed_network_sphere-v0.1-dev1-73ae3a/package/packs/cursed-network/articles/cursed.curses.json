@@ -1,0 +1,29 @@
+{
+ "kind": "article",
+ "id": "cursed.curses",
+ "sphere": "cursed-network",
+ "version": "0.1-dev1",
+ "title": "The curses",
+ "section": "use",
+ "summary": "Each curse has a story, brings itself, is taken back, and says what else was needed. Verdicts: works, SICK, DEAD, LIES (answered by another machine).",
+ "authority": "built and tested offline (architecture Tom Dyer; code and text Claude (Opus 5.6); switches, DBTEST and DB2 gateway Muse; 2026-12-28)",
+ "invariants": [
+  "before is always works",
+  "taken back is not the same as repaired: seven of the twelve stay DEAD after being taken back"
+ ],
+ "procedure": [
+  ".Curse~named(\"old-switch\")",
+  "subclass Curse with id, story, bring, sorry; during and repair if needed; add it to Curse~all"
+ ],
+ "provenance": [
+  {
+   "artifact": "packages/oorexx_cursed_network_v0.1-dev1/src/Curses.cls",
+   "sha256": "6dc54bfa89f4f2edeba563ce83d80fe316a003539878f85751e941c7e6f88593",
+   "claim": "Curse"
+  }
+ ],
+ "qualification_boundaries": {
+  "status": "All curses run in the suite with a PC in place of MVS; the runs with MVS and DB2 were made on the author's machine, on switch v2.6, and are not repeated by Autobuild",
+  "field": "The behaviour is that of the emulated switches, not measured on Cisco hardware"
+ }
+}

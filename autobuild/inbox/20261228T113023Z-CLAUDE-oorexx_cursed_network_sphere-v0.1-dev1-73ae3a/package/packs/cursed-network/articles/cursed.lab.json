@@ -1,0 +1,31 @@
+{
+ "kind": "article",
+ "id": "cursed.lab",
+ "sphere": "cursed-network",
+ "version": "0.1-dev1",
+ "title": "The lab by hand",
+ "section": "use",
+ "summary": "CursedLab builds the switches and cables, takes commands, and counts why frames were lost.",
+ "authority": "built and tested offline (architecture Tom Dyer; code and text Claude (Opus 5.6); switches, DBTEST and DB2 gateway Muse; 2026-12-28)",
+ "invariants": [
+  "Every cable is pumped, not only the own one",
+  "A pump ends after 12 rounds; storm counts how often that happened"
+ ],
+ "procedure": [
+  "lab=.CursedLab~new",
+  "lab~cli(\"SW1\",\"interface GigabitEthernet0/23\",\"shutdown\",\"exit\")",
+  "lab~show(\"SW1\",\"show spanning-tree\")",
+  "lab~reasons"
+ ],
+ "provenance": [
+  {
+   "artifact": "packages/oorexx_cursed_network_v0.1-dev1/src/CursedLab.cls",
+   "sha256": "7522347790281d307e185215c0b927ba449e40c8c1c29e2553a7bd79bca3bd4c",
+   "claim": "CursedLab"
+  }
+ ],
+ "qualification_boundaries": {
+  "status": "All curses run in the suite with a PC in place of MVS; the runs with MVS and DB2 were made on the author's machine, on switch v2.6, and are not repeated by Autobuild",
+  "field": "The behaviour is that of the emulated switches, not measured on Cisco hardware"
+ }
+}
