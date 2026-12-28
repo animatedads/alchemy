@@ -1,0 +1,32 @@
+{
+ "kind": "article",
+ "id": "s370.configuration",
+ "sphere": "ibm-4361",
+ "version": "0.4-dev14",
+ "title": "The configuration object",
+ "section": "use",
+ "summary": "S370Configuration says what a machine is made of and what each device is connected to. It builds the machine. As text it is one thing a line.",
+ "authority": "built and tested offline (architecture Tom Dyer; code and text Claude (Opus 5.6); 3270 panel model and Telnet framing ChatGPT; 2026-12-27)",
+ "invariants": [
+  "read(path) and asText give the same configuration",
+  "check lists what is wrong, build refuses it",
+  "advice lists what will surprise, for example a printer connected to nothing"
+ ],
+ "procedure": [
+  "c=.S370Configuration~new(\"TK5\")",
+  "c~add(\"display\",\"00C0-00C7\",\"model=3279-S3G connect=tn3270:3270\")",
+  "m=c~build; m~load(\"0390\"); m~run(1000000)",
+  "a new device: .S370Configuration~device(kind,class); a new connection: ~scheme(name,class)"
+ ],
+ "provenance": [
+  {
+   "artifact": "packages/ibm_4361_oorexx_v0.4-dev14/src/S370Configuration.cls",
+   "sha256": "7803c4335b81a26809be4c0d177ab3aad373376e959ea1cdd000b0cd1992815b",
+   "claim": "S370Configuration"
+  }
+ ],
+ "qualification_boundaries": {
+  "status": "690 frozen instruction cases, 0 differ; the TK5, SOS and witness runs were made on the author's machine and are not repeated by Autobuild",
+  "field": "ooRexx built from the GitHub mirror at 4b66b355; not run on r13196"
+ }
+}

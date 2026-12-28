@@ -1,0 +1,31 @@
+{
+ "kind": "article",
+ "id": "s370.panel",
+ "sphere": "ibm-4361",
+ "version": "0.4-dev14",
+ "title": "A 3270 is a panel",
+ "section": "use",
+ "summary": "The program writes a whole screen of fields, the person fills it in without the machine, one key sends the changed fields back.",
+ "authority": "built and tested offline (architecture Tom Dyer; code and text Claude (Opus 5.6); 3270 panel model and Telnet framing ChatGPT; 2026-12-27)",
+ "invariants": [
+  "The panel model is oorexx_terminal_machine, used and not changed",
+  "A terminal on TN3270 answers queries itself; a panel in this process answers for its model",
+  "The panel is in the state file, so a session goes on after thawing"
+ ],
+ "procedure": [
+  "p=m~channels~device(\"00C0\")~panel",
+  "p~rows; p~has(text); p~type(row,column,text); p~typeHere(text)",
+  "m~channels~device(\"00C0\")~press(\"ENTER\")"
+ ],
+ "provenance": [
+  {
+   "artifact": "packages/ibm_4361_oorexx_v0.4-dev14/src/S370Display.cls",
+   "sha256": "b4754b31c6b12d91b2e6cdd9a6a2ba957522649582fa6fee852d4737c3c6be12",
+   "claim": "S370Panel"
+  }
+ ],
+ "qualification_boundaries": {
+  "status": "690 frozen instruction cases, 0 differ; the TK5, SOS and witness runs were made on the author's machine and are not repeated by Autobuild",
+  "field": "ooRexx built from the GitHub mirror at 4b66b355; not run on r13196"
+ }
+}
