@@ -1,0 +1,46 @@
+{
+ "kind": "article",
+ "id": "as4.types",
+ "sphere": "as400-platform",
+ "version": "0.1-dev25",
+ "title": "The object types and commands of the machine",
+ "section": "architecture",
+ "summary": "All 102 external object types with their MI type and subtype and default library as data, and the commands that people know and that are not here, with the reason.",
+ "authority": "built and tested offline (architecture Tom Dyer; code Claude (Opus 5.6), who wrote this; 2026-12-27)",
+ "invariants": [
+  "The codes are IBM's (CL Concepts V5R3; NWSCFG and SQLXSR: IBM i 7.4)",
+  "The classes say which types live here, not the table",
+  "A known type that is not here is ALC0041, an unknown one CPD0084; a known command that is not here is ALC0040"
+ ],
+ "procedure": [
+  "DSPOBJTYP, DSPOBJTYP *HERE",
+  "To map into rexxos_micro_mi read src/object-types.txt: type | MI type and subtype | default library | text",
+  ".As400Types~code('*JRN') is 0901"
+ ],
+ "provenance": [
+  {
+   "artifact": "packages/oorexx_as400_platform_v0.1-dev25/src/object-types.txt",
+   "sha256": "2ed60e9d14c13b3544c5d6b893c0b95a282bb361282a562b7f2dc63b3b8d70a0",
+   "claim": "the table"
+  },
+  {
+   "artifact": "packages/oorexx_as400_platform_v0.1-dev25/src/other-commands.txt",
+   "sha256": "75771b4f2661ae889c6e84bbdd6f6eb8b279d2cf695a33bd67a3a00a9da61675",
+   "claim": "commands with their reason"
+  },
+  {
+   "artifact": "packages/oorexx_as400_platform_v0.1-dev25/src/As400Types.cls",
+   "sha256": "f7c7acfc40a1e09e6b465cb259e9313709eb77c57d3b3e60b0b29a41a6a16ab2",
+   "claim": "the reader"
+  },
+  {
+   "artifact": "packages/oorexx_as400_platform_v0.1-dev25/tests/test_everyday.rex",
+   "sha256": "e01a161aa4eb81945be62a9aa2cd14fc32b3e80fa37ab88eeec6e77eadb947a4",
+   "claim": "294 checks, with System Request"
+  }
+ ],
+ "qualification_boundaries": {
+  "status": "197 platform, 67 DDS, 233 logical file, 56 API and waiting job, 152 source member, 130 service account and directory, 54 switch and PING, 226 printer file, 92 text search, 60 hardware, 53 3270, 83 save file, 104 session, 90 network, 5 limit, 24 graphics, 117 FTP, 71 MQ, 92 lock, 52 commander, 122 journal, 582 type and command, 73 LR off, 141 office and 167 cryptography checks pass; the estate's pitfall lint is clean",
+  "field": "ooRexx 5.3.0 built from the GitHub mirror head f6990ea; earlier versions also in Autobuild (r13762); not run on r13196, not compared with a real IBM i"
+ }
+}
