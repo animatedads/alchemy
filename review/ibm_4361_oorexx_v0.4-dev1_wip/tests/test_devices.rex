@@ -32,13 +32,23 @@ call write dir"/p.deck",cards
 m=.S370Configuration~read(dir"/c.conf")~build; d=m~channels~device("00C0"); m~connection("00C0")~on=.true
 m~load("000C"); why=m~run(10000); call check why="IDLE" | why="WAIT","the program waits for a person ("why m~cpu~reason m~cpu~pswString~c2x")"
 call check d~panel~has("YOUR NAME"),"its panel is there"
-call check d~panel~typeHere("ANNA"),"the cursor is in the input field"; d~press("ENTER"); why=m~run(10000)
+call check d~panel~typeHere("ANNA"),"the cursor is in the input field"
+/* frozen with the panel switched on, half a line on the printer and a command typed ahead; thawed in another machine */
+m~connection("000E")~line("HALF A LINE"); old=m~connection("000E")~keep; .S370State~save(m,dir"/on.state"); m=.S370Configuration~read(dir"/c.conf")~build; d=m~channels~device("00C0"); before=d~connected
+.S370State~load(m,dir"/on.state"); call check \before & d~connected & m~connection("00C0")~on==.true & d~panel~has("ANNA"),"a panel that was on is on again, with what was typed"
+call check m~connection("000E")~keep==old & old~pos("HALF A LINE")>0,"half a printed line is kept"; m~connection("000E")~resume(""); d~press("ENTER"); why=m~run(10000)
 call check m~cpu~pswString~right(2)~c2x="0AAA","the program came to its end ("why m~cpu~reason m~cpu~pswString~c2x")"
 m~connection("000E")~page; call check read(dir"/out.txt")~pos("ANNA")>0,"what was typed is on the printer"
 /* programmed symbols: one symbol, 9 by 16, in plane 1 and plane 2 */
 p=d~panel; r=p~write("F3"x||"0005"x||"01FF02"x~left(3)); call check r~left(1)=="88"x & r~pos("8185"x)>0,"the 3279-S3G answers a query and names its symbol sets"
 f=x2c("0641"||"F0"||"41"||"02")||x2c("8001"||copies("80",15)||"FF"); r=p~write("F3"x||d2c(f~length+2,2)||f); g=p~graphics~symbolSet("F0"x)["41"][0]
 call check g[1]=="110000000" & g[16]=="111111111" & g[2]=="010000000","a symbol is unpacked to its dots"
+/* what disks say about themselves. The three answers of the witness, in the fields that are the same: device, class, size, track, formula, logs, record 0 */
+do x over .array~of("3390 1114 339002 2026045900 0FE000E5A205940222130906740459000F 2626 DFEE 00000459","3380 886 338002 200E037500 0FDE00BB600440012001EC00EC0375000F 0E0E BB74 00000375","3390 1113 339002 2026045900 0FE000E5A2059402221309067400000000 2626 DFEE 00000459","3390 3340 339002 20260D0B00 0FE000E5A205940222130906740D0B000F 2626 DFEE 00000D0B")
+  parse var x type cylinders unit class rest logs zero many; r=.S370Disk~new(.PaperVolume~new(type,cylinders))~execute(100,"",64); s=r[2]
+  call check r[1]=12 & s~length=64 & s~substr(4,3)~c2x==unit & s~substr(11,22)~c2x==class||rest & s~substr(41,2)~c2x==logs & s~substr(45,2)~c2x==zero & s~right(4)~c2x==many,"a" type "of" cylinders "cylinders describes itself:" s~c2x
+end
+r=.S370Disk~new(.PaperVolume~new("3350",560))~execute(100,"",64); call check r[1]=14,"a 3350 does not know that command"
 /* a terminal over TN3270, with the client of the Terminal Machine */
 port=random(20000,29999); c=.S370Configuration~new("NET"); c~add("display","00C0-00C1","model=3278-2 connect=tn3270:"port); m=c~build; t=.TN3270LiveSession~new(.TcpTerminalTransport~new("127.0.0.1",port),.TN3270Wire~new(,.TN3270TelnetProfile~new("IBM-3278-2-E@00C1"))); r=t~open
 do 40; m~poll; r=t~pumpOnce(0.02); end; call check t~wire~model~text(t~wire~stream~codepage)~pos("DISPLAY 00C1 IS CONNECTED")>0 & m~channels~device("00C1")~connected & \m~channels~device("00C0")~connected,"a terminal gets the display it asks for"
@@ -49,6 +59,15 @@ check: procedure expose bad; use arg ok,what; if ok then return; bad=bad+1; say 
 put: procedure; use arg s,at,b; return s~overlay(b,at+1)
 write: procedure; use arg f,s; o=.stream~new(f); o~open("write replace"); o~charout(s); o~close; return
 read: procedure; use arg f; o=.stream~new(f); o~open("read"); s=o~charin(1,o~chars); o~close; return s
+::class PaperVolume
+::attribute type
+::attribute cylinders
+::attribute path
+::method init; use arg t,c; self~type=t; self~cylinders=c; self~path="paper"
+::method heads; if self~type=3350 then return 30; return 15
+::method track; return .array~new
+::requires "S370State.cls"
+::requires "S370Dasd.cls"
 ::requires "S370Configuration.cls"
 ::requires "TN3270LiveSession.cls"
 ::requires "TerminalTransport.cls"

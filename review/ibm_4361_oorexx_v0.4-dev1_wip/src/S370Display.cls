@@ -8,8 +8,8 @@
    panel~type(row,column,text) and press("ENTER"). */
 ::options digits 20
 ::class S370Display public subclass S370Device
-::constant module_version "0.4-dev14"
-::constant module_lastChanged "2026-12-27"
+::constant module_version "0.4-dev15"
+::constant module_lastChanged "2026-12-28"
 ::attribute panel get
 ::attribute resumed private
 ::method init
@@ -103,7 +103,12 @@
   return answer
 ::method image                                             /* the characters, fields and cursor as one write; not the graphics */
   expose stream space
-  r=stream~buildReadBuffer("60"x); if \r~isA(.string) then r=r~value; return "F5C2"x||"114040"x||r~substr(4)||"11"x||.Address3270~encode(space~cursor)||"13"x
+  codes=.Address3270~sixBitTable; was=.array~new
+  do f over space~fields                                   /* the mark of a changed field is a bit of its attribute, but the stream keeps it apart: put it there for the image */
+    b=f~attribute~c2d//64; if b//2=(f~modified=1) then iterate; c=b-b//2+(f~modified=1); was~append(.array~of(f,f~attribute,f~modified)); f~setBasicAttribute(codes~subchar(c+1))
+  end
+  r=stream~buildReadBuffer("60"x); if \r~isA(.string) then r=r~value; do x over was; x[1]~setBasicAttribute(x[2]); x[1]~modified=x[3]; end
+  return "F5C2"x||"114040"x||r~substr(4)||"11"x||.Address3270~encode(space~cursor)||"13"x
 ::method readBuffer; expose stream; use arg aid; return stream~buildReadBuffer(aid)
 ::method readModified; expose stream; use arg aid,all; return stream~buildReadModified(aid,all)
 ::method take                                              /* bring this panel to what the terminal has */

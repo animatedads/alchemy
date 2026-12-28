@@ -5,7 +5,7 @@
 
 /* console typewriter 3215. Connection: line(text) for what it types; the person's side calls type(text) */
 ::class S370Console public subclass S370Device
-::constant module_version "0.4-dev14"
+::constant module_version "0.4-dev15"
 ::constant module_lastChanged "2026-12-27"
 ::attribute input get
 ::method init; expose input; use arg options; self~init:super; input=.queue~new

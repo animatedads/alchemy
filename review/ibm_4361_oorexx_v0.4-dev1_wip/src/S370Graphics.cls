@@ -4,7 +4,7 @@
    that book leaves them to the product manuals, so they are not yet checked against an IBM terminal or program. */
 ::options digits 20
 ::class S370Graphics public
-::constant module_version "0.4-dev14"
+::constant module_version "0.4-dev15"
 ::constant module_lastChanged "2026-12-27"
 ::attribute vectors get
 ::attribute cellHeight get

@@ -9,8 +9,8 @@
      tapes:FOLDER      a tape drive: mount(name) takes an AWSTAPE file from there */
 ::options digits 20
 ::class S370Connection public
-::constant module_version "0.4-dev14"
-::constant module_lastChanged "2026-12-27"
+::constant module_version "0.4-dev15"
+::constant module_lastChanged "2026-12-28"
 ::attribute devices get
 ::attribute rest get
 ::method init; expose devices rest; use arg rest,options; devices=.array~new
@@ -54,7 +54,7 @@
 ::method show
 ::method switchOn; self~on=.true; self~devices[1]~switchedOn
 ::method keep; return self~on
-::method resume; use arg s; self~on=s
+::method resume; use arg s; self~on=(s=1)
 ::method display; return self~devices[1]
 
 ::class S370SpoolConnection public subclass S370Connection

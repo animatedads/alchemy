@@ -1,10 +1,12 @@
-/* S370State.cls - the whole machine to a file and back: IBM4361_STATE/3.
+/* S370State.cls - the whole machine to a file and back: IBM4361_STATE/4. It reads IBM4361_STATE/3 as well.
    Architecture: Tom Dyer. Code: Claude (Opus 5.6), 27 December 2026. It follows IBM4361_STATE/2 (code: ChatGPT) and ASM_MACHINE_STATE/1:
    a contract with a version and a digest, not an object dump. Volumes are named, not copied; the tracks the guest has written are in it.
-   A record is  NAME LENGTH line-end BYTES line-end. */
+   A record is  NAME LENGTH line-end BYTES line-end.
+   /4 adds what the other side of a device must remember (connection.DEVICE): a panel that is switched on, half a printed line, commands typed ahead.
+   It is given back only to a connection of the same kind. In a state of /3 every panel is off: say switchOn, and its session goes on. */
 ::options digits 20
 ::class S370State public
-::constant module_version "0.4-dev14"
+::constant module_version "0.4-dev15"
 ::constant module_lastChanged "2026-12-28"
 ::method save class
   use arg machine,path
@@ -16,12 +18,13 @@
     d=machine~channels~device(n); self~put(b,"device."n,self~pack(d~state))
     if d~isA(.S370Disk) then do t over d~volume~changed~allIndexes~sort; self~put(b,"track."n"."t,self~packTrack(d~volume~changed[t])); end
   end
+  do c over machine~connections; k=c~keep; if k~string\=="" & c~devices~items>0 then self~put(b,"connection."c~devices[1]~number,c~class~id||"0a"x||k); end
   body=b~string; call SysFileDelete path; f=.stream~new(path); f~open("write replace")
-  f~charout("IBM4361_STATE/3" body~length crc32(body)||"0a"x); f~charout(body); f~close; return body~length
+  f~charout("IBM4361_STATE/4" body~length crc32(body)||"0a"x); f~charout(body); f~close; return body~length
 ::method load class                                        /* machine: configured with the same devices and volumes */
   use arg machine,path,changed=""                          /* "changed": devices may have been plugged in or pulled out since */
   f=.stream~new(path); f~open("read binary"); all=f~charin(1,f~chars); f~close; e=all~pos("0a"x); parse value all~left(e-1) with schema size sum .
-  if schema\=="IBM4361_STATE/3" then raise syntax 40.900 array("not a machine state" path)
+  if schema\=="IBM4361_STATE/3" & schema\=="IBM4361_STATE/4" then raise syntax 40.900 array("not a machine state" path)
   body=all~substr(e+1); drop all; if body~length\=size | crc32(body)\==sum then raise syntax 40.900 array("the machine state is damaged" path)
   do n over machine~channels~numbers; d=machine~channels~device(n); if d~isA(.S370Disk) then d~volume~forget; end      /* all changed tracks are in the state */
   cpu=machine~cpu; cpu~reset; cpu~load(0,copies("00"x,16777216)); p=1; seen=.directory~new; gone=.directory~new
@@ -34,6 +37,7 @@
       when "channels" then machine~channels~restore(self~unpack(s))
       when "device" then do; d=machine~channels~device(a); if d==.nil & changed\=="" then do; gone[a]=1; iterate; end; if d==.nil then raise syntax 40.900 array("the state has a device this machine has not" a); d~restore(self~unpack(s)); seen[a]=1; end
       when "track" then if gone[a]==.nil then machine~channels~device(a)~volume~changed[t]=self~unpackTrack(s)
+      when "connection" then do; c=.nil; d=machine~channels~device(a); if d\==.nil then c=d~connection; parse var s sort "0a"x rest; if c\==.nil then if c~class~id==sort then c~resume(rest); end
       otherwise raise syntax 40.900 array("unknown record in the machine state" name)
     end
   end

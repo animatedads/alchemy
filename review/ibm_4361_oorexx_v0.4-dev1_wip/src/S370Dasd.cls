@@ -12,7 +12,7 @@
 ::attribute changed get
 ::attribute path get
 ::attribute touched                                        /* tracks written since somebody looked, S370Timeline.cls */
-::constant module_version "0.4-dev14"
+::constant module_version "0.4-dev15"
 ::constant module_lastChanged "2026-12-28"
 ::method init
   expose file heads trackSize type cylinders l1 cache changed path plainEnd
@@ -88,7 +88,7 @@
 
 ::class S370Disk public subclass S370Device
 ::attribute volume get
-::constant module_version "0.4-dev14"
+::constant module_version "0.4-dev15"
 ::constant module_lastChanged "2026-12-28"
 ::method init
   expose volume type cyl head pos state mask xmark found sector t
@@ -150,6 +150,7 @@
     when 23 then return self~ok(count)                                                 /* RESTORE */
     when 148,180 then return self~senseNow                                             /* RELEASE, RESERVE */
     when 228 then return .array~of(12,self~identity,self~identity~length)              /* SENSE ID */
+    when 100 then do; r=self~characteristics; if r=="" then return self~check("80"x); return .array~of(12,r,64); end       /* READ DEVICE CHARACTERISTICS: 3380 and 3390, older disks refuse it */
     otherwise nop
   end
   if cmd>127 then do; multi=1; base=cmd-128; end
@@ -252,6 +253,19 @@
     when "3350" then return "FF383002335000"x
     otherwise return "FF383002333001"x
   end
+/* The 64 bytes: fields after IBM's RDCBK (z/VM control blocks). The control unit and device are those of SENSE ID; no feature is claimed that is not here,
+   where the witness names a 2107 with a cache. The track: 1499 cells of 32 bytes on a 3380, 1729 cells of 34 on a 3390, and the factors of their capacity formula.
+   Cylinders beyond the last model size are alternate ones. An answer needs no work on the track, so the position stays. */
+::method characteristics private
+  expose volume type
+  select case type
+    when "3390" then do; full=1113; class="2026"; track="E0 00E5A2 0594 02 2213090674"; logs="2626"; unit="0000 DFEE 0001 06"; end
+    when "3380" then do; full=885; class="200E"; track="DE 00BB60 0440 01 2001EC00EC"; logs="0E0E"; unit="0900 BB74 0001 00"; end
+    otherwise return ""
+  end
+  all=volume~cylinders; n=all; do k=1 while k*full<=all; n=k*full; end; first=0; spare=0; if all-n>2 then n=all; if all>n then do; first=n; spare=(all-n)*volume~heads; end
+  o=self~identity~substr(2)||"00000000"x||x2c(class)||d2c(n,2)||d2c(volume~heads,2)||x2c(track)||d2c(first,2)||d2c(spare,2)
+  o=o~left(40,"00"x)||x2c(logs)||x2c(unit); return o~left(60,"00"x)||d2c(n,4)
 ::routine crc32 public
   use arg s
   a=0; do i=1 to s~length by 6; a=(a*31+s~substr(i,6)~c2d)//999999999989; end; return a

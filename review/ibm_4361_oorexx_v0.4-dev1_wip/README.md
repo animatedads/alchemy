@@ -1,4 +1,4 @@
-# IBM 4361 ooRexx machine, v0.4-dev14
+# IBM 4361 ooRexx machine, v0.4-dev15
 
 Architecture: Tom Dyer. Code, tools and this file: Claude (Opus 5.6), 27 December 2026.
 The rules for disks and channel ends draw on Safety24 to Safety30, code: ChatGPT. The 3270 panel model, its data stream and the
@@ -44,6 +44,9 @@ ones did. MVS then keeps the messages for such a printer in its buffers until th
 ## The display is a panel
 
 The program writes a whole screen of fields, the person fills it in without the machine, one key sends the changed fields back.
+A display with `connect=panel:` is off, like a real one, until somebody switches it on: `m~connection("00C0")~switchOn`. Before that every
+program gets "intervention required". A panel that was on when the machine was saved is on again after the load, with its text and with the marks
+of the fields that were changed. After a state older than v0.4-dev15, say `switchOn`; the session goes on.
 `display~panel` has `rows`, `has(text)`, `type(row,column,text)`, `typeHere(text)`; `display~press("ENTER")`.
 A 3279-S3G has six loadable symbol sets with three colour planes; a 3179-G or 3192-G has two and a vector plane. The terminal says
 what it can do by query reply, and programs act on that. `S370PanelPicture~svg(panel)` draws text and graphics.
@@ -209,6 +212,13 @@ come when they like, so a timeline takes them off. A database has pages of the g
 - 3172: ten channel programs gave the same status, residual count and answer as the LCS of the witness; one place differs, the LAN address,
   because the witness gives its own. Two MVS systems in two processes each printed the greeting of the other.
 - A cold IPL of TK5 with the 11 tracks, from the image files: X75OFFL started by COMMND75, FTPD and HTTPD ready at 10.00.51 without a hand on the console, the start page by curl, an FTP logon.
+- Found by the screen designer chat (Claude, Opus 5.6) with VSAM and TSO, repaired on 28 December 2026 in v0.4-dev15:
+  - Disks 3380 and 3390 did not know READ DEVICE CHARACTERISTICS (X'64'). IDCAMS asks for it four times in each DEFINE CLUSTER ... UNIQUE, and MVS logged an I/O error each time.
+    The fields are named after IBM's RDCBK. `tests/witness/diskread.rex` compares size, track, capacity formula, logs and record 0 with the witness: the same for 3380 and 3390, and a 3350 refuses on both.
+    The witness names another control unit (2107) and features that are not here; those bytes are ours.
+  - A state file (now IBM4361_STATE/4, /3 is still read) did not keep the other side of a device: a panel that is on, half a printed line, commands typed ahead.
+  - A saved panel forgot which fields were changed, so ENTER after a load sent nothing.
+  Stored paths and timelines of earlier versions have to be learned again, because a disk answers differently now.
 - The gateway station gave up a dead connection after ten attempts, closed its socket and still asked the system about it, which ended the whole process ("bit out of range"). Found on 28 December 2026 by `oorexx_cursed_network`, when a
   switch lost its VLAN in the middle of a DB2 transaction. `tests/test_gateway.rex` now has a way back that is dead; with the old order it ends the same way.
 - `tests/test_changes.rex`: tracks kept, laid over, forgotten; another volume, another content below, a damaged file and another file are refused.
