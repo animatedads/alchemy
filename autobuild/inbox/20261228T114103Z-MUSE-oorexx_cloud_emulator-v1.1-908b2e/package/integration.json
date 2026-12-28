@@ -1,0 +1,35 @@
+{
+  "environment": {
+    "prepend_path": [],
+    "report": [],
+    "require_dirs": [],
+    "rexx_path": {
+      "entries": [
+        "${PACKAGE_ROOT}/src"
+      ],
+      "mode": "replace",
+      "require_entries": true
+    },
+    "set": {}
+  },
+  "package": {
+    "kind": "oorexx",
+    "name": "oorexx_cloud_emulator",
+    "version": "1.1"
+  },
+  "publish": {
+    "path": "packages/oorexx_cloud_emulator_v1.1"
+  },
+  "schema": "alchemy.autobuild.integration/0.3",
+  "tests": [
+    {
+      "argv": [
+        "rexx",
+        "tests/run_tests.rex"
+      ],
+      "name": "cloud-tests",
+      "timeout_seconds": 120
+    }
+  ],
+  "working_directory": "."
+}
