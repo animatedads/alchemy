@@ -1,0 +1,92 @@
+{
+ "authority": "project-artifact",
+ "id": "slam-decision-index.measures",
+ "kind": "article",
+ "section": "fit",
+ "sphere": "slam-decision-index",
+ "version": "0.21",
+ "title": "The measures sector: Question, Clarify, Response, Answer",
+ "summary": "Package v0.18 adds a sector for sentences and word problems that hold quantities. Its rule is Tom Dyer's: a quantity whose unit is not well defined is never guessed. SLAM answers with hang_on CLARIFY and a list of questions, each with its choices; the caller answers; only then is anything calculated. Two doors: decision.decide with model slam-decision-measures (options given), and measure.clarify (no options: for an LLM that needs to ask before it answers). The standing rules are recorded here in Tom Dyer's own words, with what was built for each and what was measured. Architecture: Tom Dyer. Code: Claude (Fable 5.2). Design proposals passed on by Tom Dyer: ChatGPT and Gemini. Article written by Claude (Fable 5.2), 22 December 2026.",
+ "invariants": [
+  "Correction, v0.21: computed as given by v0.18 to v0.20 must not be used (66 of 181 values wrong on the development rows). See slam-decision-index.numbers.",
+  "Standing rule 1, Tom Dyer, 22 December 2026: \"We are NOT supporting questions which don't use proper reasonable SI values.\"",
+  "Standing rule 2: \"Which mile, which cup, which pint? How large is an ounce.\"",
+  "Standing rule 3: \"We are only serving this class of questions if we deal with it with Question, Clarify, Response, Answer.\"",
+  "Standing rule 4: \"For foot, inch, yard we can treat as defined and avoid clarification, unless we are clarifying it is (unit of measurement).\" \"For cup we have a whole lot of options. Same as pint in fact. Oz and fl Oz are equally obscure. Chain is defined.\"",
+  "Standing rule 5: \"A quarter needs clarification to 1/4 or 25c or a quarter-hundred-weight us/UK.\"",
+  "Standing rule 6: \"Pound needs clarification as currency.\" \"Ounce needs clarification for metal.\" Standing rule 7: \"Ounces need to clarify if FL Oz and which one.\"",
+  "Standing rule 8: \"Mile needs clarification if it involves flight or sea. Nm does not need clarification.\"",
+  "Standing rule 9, exchange rates: \"We will have a fx endpoint I suspect.\" \"That part of the request will have to have a caveat as to be official rate from X on Y.\" SLAM never supplies a rate. It asks in a stated direction (\"1 GBP = how many EUR?\"), uses the figure exactly as given, and the answer carries the caveat \"rate from X on Y\", or says that no source or date was stated.",
+  "Standing rule 10: \"Also permit answering if the question were submitted with the units type clarified on first submission, only prompting for unclarified items.\" Responses may come with the first call; a unit the wording settles (\"imperial pints\", \"troy ounces\", \"weighs 3 pounds\", \"a pint in London\") is not asked about and is listed as settled \"(as written)\".",
+  "Standing rule 11: \"An Adelaide pint is a short pint, whereas in the rest of the country it is 570ml.\" \"The pint was metricised.\" The Australian figures are metric round numbers, not conversions: 570 ml and 425 ml.",
+  "Door 1: decision.decide, model slam-decision-measures. state: question (text) and, on a later call, responses (term to choice key). While a term is open: hang_on CLARIFY and clarify, an array of term, question, choices (key, text). A response that is not one of the choices is asked again. Door 2: measure.clarify with text and responses; out: hang_on, clarify, clarified, caveats, computed, computed_by.",
+  "hang_on codes of this sector: CLARIFY; CONFLICT (SLAM computed a value and it is not among the options offered); BELOW_THRESHOLD (found by search, not computed: a guess, marked as one); OUTSIDE.",
+  "The questions come in order, so that nothing is asked that the chosen reading does not need: first the units; then \"How much of what?\" when weight and money are both present and the question leaves it open; then only the exchange rates that reading needs.",
+  "All terms, choices, places, context words and conversion factors are data in gsm_concepts.src. Always asked: cup, pint, quart, gallon, ton, tablespoon, teaspoon, gill, peck, bushel, barrel, hundredweight, dram, grain, carat, ounce, pound, quarter. Asked only in context: mile (flight or sea named), m (miles or mph named), a troy choice (a precious metal named), foot/yard/chain/stone as unit or name (\"3 yard sales\"). Never asked: SI units, inch, acre, nautical mile, nm.",
+  "Each place a word stands is read by itself: \"a pint in London, a pint in Adelaide and a pint in New York\" is 568.26 + 425 + 473.18 ml = 1.47 litres with nothing asked. A rate the problem states (\"Each gallon has 10 cups\") is believed over the table.",
+  "The conversion table is checked against the units' own definitions (tests/test_gsm_units.rex, 28 relations: 2000 lb to the short ton, 7000 grains to the pound, 231 cubic inches to the US gallon). It was added after three factors were entered a thousand times out; a riddle caught them, not a check.",
+  "Three strict readers answer only when every number, and every word that calls for arithmetic, was used by a statement they understood: GsmRelate.cls (lines between things, left = k x right + c, with a group total), GsmLedger.cls (one running balance; \"of the remaining\" is of the balance as it then stands), and, up to v0.20, the units alone when they allow one value (from v0.21 that only helps choose among options). After them a search picks the value that is among the options; it is a guess and is marked BELOW_THRESHOLD.",
+  "Measured on GSM8K training problems, scored against the answer itself (the test file is sealed and unread). Relations reader: the figure of 81 of 81 on 3,711 development rows is withdrawn (it counted options picked, not values returned); 19 of 21 on 1,000 held-out rows with the code frozen (GsmRelate.cls SHA-256 7a050514e228b87d217778f0893e24af196f9b9c811c343281aa338a4097b723), run once. Whole reader on four options with units stated: 146 of 168 on rows worked on, 129 of 169 on rows not looked at.",
+  "Withdrawn: an earlier figure of 35 right and none wrong for the strict readers was scored against option lists, which hide most wrong values. Score against the answer itself.",
+  "Known faults: the search is fitted to its rows (87% against 76%); two names sharing a word are confused; an answer in two currencies kept apart cannot be returned; a cue in another sentence (\"Mum is Australian\") does not settle a unit; a figure on a sign is converted as a measurement; shot sizes, payload against pellet, and density (cups to grams) are not asked about; nm is the nautical mile as ruled, so a nanometre would be misread.",
+  "Boston Crab v0.67 reads counted holdings and transfers but none of the comparison sentences, and its vocabulary lacks word-problem nouns. Eleven requests are with its lane (REQ-00013853). Until it reads them, these readers work on tokens."
+ ],
+ "provenance": [
+  {
+   "artifact": "packages/oorexx_slam_decision_v0.18/GsmTyped.cls",
+   "sha256": "1c1b4183903ec8d640273e19db2ac82c35db3b119ceb4e771975b9faf93321cc"
+  },
+  {
+   "artifact": "packages/oorexx_slam_decision_v0.18/GsmRelate.cls",
+   "sha256": "7a050514e228b87d217778f0893e24af196f9b9c811c343281aa338a4097b723"
+  },
+  {
+   "artifact": "packages/oorexx_slam_decision_v0.18/GsmLedger.cls",
+   "sha256": "4ad8a9d8dc5dce9fdeaa1ded21a406c4f1e3a7be217a1ea09ea08c21ad2c09a0"
+  },
+  {
+   "artifact": "packages/oorexx_slam_decision_v0.18/gsm_concepts.src",
+   "sha256": "57dfffec3a157a90726a0fdcee9430ed2e577b9b68511319864de40438c24e4e"
+  },
+  {
+   "artifact": "packages/oorexx_slam_decision_v0.18/SlamDecision.cls",
+   "sha256": "3f44df2d6b98a7fbc64126501a937658f950a315c42a1774c822fe04c76cefd3"
+  },
+  {
+   "artifact": "packages/oorexx_slam_decision_v0.18/SlamDecisionMcp.cls",
+   "sha256": "909ace5cbb7104544df02f53f81525e8b161fbcacf10f5dd30c1eb7f7f340308"
+  },
+  {
+   "artifact": "packages/oorexx_slam_decision_v0.18/SlamSectors.cls",
+   "sha256": "9ce3186f841a1d64d38fb55811461e267b713274f68daab97a806bcaa0addbd2"
+  },
+  {
+   "artifact": "packages/oorexx_slam_decision_v0.18/tests/test_gsm_clarify.rex",
+   "sha256": "db17b298a1cf8307050a7589168d1c514b45f50106a49601ebe249025fe3600c"
+  },
+  {
+   "artifact": "packages/oorexx_slam_decision_v0.18/tests/test_gsm_relate.rex",
+   "sha256": "88ab2d7bb0595a00f0d702da02ce8632ab248842b115ed40d15f2e6f109269fd"
+  },
+  {
+   "artifact": "packages/oorexx_slam_decision_v0.18/tests/test_gsm_units.rex",
+   "sha256": "4755aca519d9af32e324b4cac1366aeebdaa98648836f1a3a06fa130d30fdad1"
+  },
+  {
+   "artifact": "packages/oorexx_slam_decision_v0.18/tests/test_door_measures.rex",
+   "sha256": "c269809d0bf3e90385a543e5b84f01c48f096e4c56861974bddedd910f1b0857"
+  },
+  {
+   "artifact": "packages/oorexx_slam_decision_v0.18/devtools/gsm_blockers.rex",
+   "sha256": "18cd926251ab05e3299dad89b877210222a030a716f9ed553bd902f8ce801e8c"
+  }
+ ],
+ "related": [
+  "slam-decision-index.hangon",
+  "slam-decision-index.sectors",
+  "slam-decision-index.protocol",
+  "slam-decision-index.issues",
+  "slam-decision-index.targets",
+  "slam-decision-index.numbers"
+ ]
+}
