@@ -1,4 +1,4 @@
-# IBM 4361 ooRexx machine, v0.4-dev15
+# IBM 4361 ooRexx machine, v0.4-dev16
 
 Architecture: Tom Dyer. Code, tools and this file: Claude (Opus 5.6), 27 December 2026.
 The rules for disks and channel ends draw on Safety24 to Safety30, code: ChatGPT. The 3270 panel model, its data stream and the
@@ -135,6 +135,35 @@ of before are reported as reset. Without the device the programs end with 0C1, a
 
 ## Speed
 
+### A block of instructions in one call (v0.4-dev16)
+
+Tom Dyer's design: take a block of instructions, give it to an external function of ooRexx that deals with all of it in one call, and come back.
+One steps when one wants to see under the hood, and has the performance when one does not.
+
+    sh native/build.sh FOLDER                  # needs g++ and the headers of ooRexx; then put FOLDER into LD_LIBRARY_PATH
+
+The configuration uses it when it is there. `processor engine=step`, or `S370_BLOCKS=0` in the environment, has every instruction done in ooRexx, and so
+does a trace, for as long as it is set: `cpu~trace=...` steps, `cpu~trace=.nil` goes on in blocks. Without the library the machine is what it was.
+
+- **Nothing is copied.** `native/s370block.cpp` works on the data of the machine's own `MutableBuffer`s: 16 MB of storage, the storage keys, the registers.
+- **It knows only the good case.** In front of anything irregular (a page fault, protection, a bad operand, SIO, floating point arithmetic, an operation it has not)
+  it returns with nothing of that instruction done, and ooRexx executes it. Interruptions are made in one place, and `S370Cpu.cls` stays the definition of the machine.
+  Supervisor calls, LPSW, the masks, keys, RRB and the clock are inside, because MVS uses them every few hundred instructions.
+- **The count of instructions is the clock of this machine, and it stays exact.** It is told when the next interruption can come, and stops there.
+  So a state saved with one engine goes on with the other, and `behaviour` has not changed.
+- **It is our own code**, 300 lines after the Principles of Operation. Nothing of Hercules is in it.
+
+Measured on 28 December 2026, one processor of this computer, TK5 Update 6:
+
+| | every instruction in ooRexx | in blocks |
+|---|---|---|
+| MVS settled, 20 million instructions | 264,000 to 384,000 a second | 11,780,000 a second |
+| IPL until MVS is complete, about 205 million instructions | 649 to 900 s | 50 s |
+| instructions in a call | | 1,400 to 1,900 |
+
+`tests/test_block.rex` runs MVS twice from one state, stepping and in blocks, and compares registers, PSW, keys, timers and all of storage again and again.
+It found a fault on its first day (LRA has an index register; the other operations of that range have none). `cpu~aside=.directory~new` counts what came back to ooRexx.
+
 Tom Dyer's idea: run in profile mode, find where behaviour starts and ends, store it under a key, then switch between learning, step by step,
 and operating, by jumps. Three things came of it on 27 December 2026.
 
@@ -238,7 +267,11 @@ come when they like, so a timeline takes them off. A database has pages of the g
 - A settled MVS: 314,000 instructions a second by steps, 372,000 to 414,000 with stored operations, on work after the stretch that was learned.
   dev7 did 70,300 and 74,100 on the same 2,000,000 instructions that dev8 with stored operations ran at 381,300 and 377,200: 5.3 times. At rest, by the clock on the wall, it takes 38 per cent of one processor core.
 
+- Found with KICKS on 28 December 2026, repaired in v0.4-dev16: on a screen without fields nothing could be typed (`type` answered .false), and what was there went out with
+  an order in front that a real 3278 does not send. The text of a panel is kept until the screen changes: working it out takes 85 ms.
+
 ## Open
+- Floating point arithmetic is not in the block engine; it is done in ooRexx, an instruction at a time.
 
 - The codes of the vector drawing orders are GOCA's and not yet checked against an IBM terminal manual. The size of the picture, 720 by 384,
   is IBM's (announcement letters 185-076 and 187-028, found by lane screen-designer).

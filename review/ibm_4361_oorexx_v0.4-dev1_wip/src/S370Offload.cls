@@ -14,7 +14,7 @@
    A socket belongs to its owner, an address space; nobody else can use its number. */
 ::options digits 20
 ::class S370Offload public subclass S370Device
-::constant module_version "0.4-dev15"
+::constant module_version "0.4-dev16"
 ::constant module_lastChanged "2026-12-27"
 ::constant MOST 4064                                       /* bytes with one request or answer */
 ::attribute counts get

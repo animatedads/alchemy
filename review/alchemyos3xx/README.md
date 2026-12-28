@@ -1,0 +1,88 @@
+# AlchemyOS3xx
+
+MVS 3.8j as we want it, made on your own computer: the official TK5 of Rob Prins, plus a series of overlays.
+
+- Architecture, name and the overlay idea: Tom Dyer.
+- Code and this text: Claude (Opus 5.6), 28 December 2026.
+- The machine: `ibm_4361_oorexx`, an S/370 in ooRexx, code Claude (Opus 5.6). Hercules is not needed.
+- Everything the overlays build on is the work of others, see `CREDITS.md`.
+
+**This folder has only our own scripts.** No volume, no track, no program of TK5, IBM, KICKS or anybody else is in it. You fetch those from their authors.
+
+## What you need
+
+| What | Where |
+|---|---|
+| ooRexx 5.3 | `rexx` in the PATH |
+| a clone of this repository | the folder `packages` next to this one |
+| TK5 Update 6 | `mvs-tk5.zip` from https://www.prince-webdesign.nl/tk5 |
+| python3, sha256sum | python3 only unpacks the volumes once, `tools/unpack.py` says why |
+| for `40-kicks` only | `kicks-tso-v1r5m0.xmi`, see there |
+| 8 GB of memory, 3 GB of disk | |
+
+## The commands
+
+```
+unzip mvs-tk5.zip -d TK5
+sh aos.sh check TK5/mvs-tk5/dasd WORK        are these the volumes as Rob Prins published them?
+sh aos.sh build TK5/mvs-tk5/dasd WORK        load MVS, apply the overlays, keep what they changed
+sh aos.sh start TK5/mvs-tk5/dasd WORK        a fresh start with the changes; every overlay is checked
+sh aos.sh verify TK5/mvs-tk5/dasd WORK       the same checks again, from the saved state, without a new start
+sh aos.sh serve TK5/mvs-tk5/dasd WORK        3270 terminals at 127.0.0.1:3270; go on from the saved state
+```
+
+`sh aos.sh list TK5/mvs-tk5/dasd WORK` shows the overlays. `build` takes names as well: `... WORK 10-logon 30-rexx`. If it stops, mend the cause and say `build` again; it goes on with the overlay that is missing.
+A new terminal is empty until its first key: press CLEAR.
+
+`WORK/jobcard.txt` must have your JOB statement, in one or two lines, with a user of your system:
+
+```
+//AOS JOB (1),'ALCHEMYOS',CLASS=A,MSGCLASS=A,MSGLEVEL=(1,1),
+//             USER=yours,PASSWORD=yours
+```
+
+TK5 comes with users and passwords that are in its manual. Change them before anybody else can reach the system. `WORK` holds your password in clear text, also in printouts and states: keep it to yourself.
+
+## The overlays
+
+| Overlay | What it does | What it writes |
+|---|---|---|
+| `10-logon` | the logon screen, from `screen.map` | SYS2.MACLIB(TK5MLOG), SYS1.VTAMLIB(ISTNSC00) |
+| `20-services` | HTTPD at 8080 and FTPD at 2121 come up at every start | SYS2.LINKLIB(X75OFFL), SYS1.PROCLIB(X75OFFL), SYS1.PARMLIB(COMMND75) |
+| `30-rexx` | proves BREXX/370 3.1.0, which TK5 Update 6 has, and adds our exec AOS: `RX AOS` | SYS2.EXEC(AOS) |
+| `40-kicks` | KICKS for TSO 1.5.0, EXEC CICS under TSO | HERC01.KICKSSYS.V1R5M0.*, HERC01.KICKS.V1R5M0.* on TSO002 |
+
+### 40-kicks
+
+KICKS is by Mike Noel. Its licence lets you use it free, and lets others pass it on only complete, without cost, and never as single parts in a public repository. So it is not here.
+Take the complete package `kicks-tso-v1r5m0.zip`, for example from https://github.com/moshix/kicks, **read `kicks-license.txt`**, and put `kicks-tso-v1r5m0.xmi` into `WORK`. The overlay checks its SHA-256 and does as jobs what the Installation Guide says for Turnkey MVS.
+Then, at TSO: `EXEC 'HERC01.KICKSSYS.V1R5M0.CLIST(KICKS)'`. PF1 is help, KSSF ends it.
+
+## How it works
+
+1. MVS runs on the volumes of TK5, which are never written: changed tracks stay in the machine.
+2. An overlay submits its jobs through the card reader.
+3. The tracks they wrote are kept in `WORK/layers`, one file for each volume. At every start they are laid over the volume; each track carries a sum of what must be below it.
+4. Delete `WORK/layers` and you have TK5 again.
+
+`WORK/layers` has pieces of TK5's own libraries, and of KICKS if you applied it. **Never publish `WORK`.** `.gitignore` leaves it out if it is in this folder and is called `work`.
+
+## An overlay of your own
+
+A folder `NN-name` in `overlays` with `Overlay.cls`, a class `Overlay` that is a subclass of `AosOverlay`:
+
+- `title`, and `needs` for overlays that must be there first
+- `run`: `self~build~submit(NAME,CARDS)` runs a job without your having to give its JOB statement, stops if a step ends above 0, and answers what it printed
+- `units`: the volumes whose changes are kept; 0390 if you say nothing
+- `configuration` and `replies`: more lines for the machine and for the console
+- `check`: on the freshly started system, `.true` if it works. `self~build~machine` is the machine, with its panels
+
+## Tested
+
+@TESTED@
+
+## Limits
+
+- Made and tested with TK5 Update 6 of 30 November 2026 only. Other volumes are reported by `check`; `build` goes on with a warning.
+- The console and TSO still say TK5. Only the logon screen says AlchemyOS3xx.
+- Overlays go on top of each other and cannot be taken out one by one: delete `layers` and `build.state`, and build again.

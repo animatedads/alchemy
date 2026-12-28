@@ -18,7 +18,7 @@
    New kinds of device and connection join by S370Configuration~device(kind,class) and ~scheme(name,class). */
 ::options digits 20
 ::class S370Configuration public
-::constant module_version "0.4-dev15"
+::constant module_version "0.4-dev16"
 ::constant module_lastChanged "2026-12-28"
 ::attribute name
 ::attribute processor get
@@ -88,6 +88,7 @@
     d=entries[n]; if d["kind"]="disk" then if d["volume"]==.nil then bad~append(n": a disk needs volume="); else if .stream~new(self~path(d["volume"],"dasd"))~query("exists")=="" then bad~append(n": no volume" d["volume"])
     if d["connect"]\==.nil then do; parse value d["connect"] with s ":"; if self~class~scheme(s)==.nil then bad~append(n": unknown connection" s); end
   end
+  if processor["engine"]\==.nil then if wordpos(processor["engine"],"step block")=0 then bad~append("processor: engine is step or block")
   return bad
 ::method advice                                            /* what will work but surprise: the machine is built all the same */
   expose entries
@@ -99,6 +100,7 @@
   bad=self~check; if bad~items>0 then raise syntax 40.900 array("the configuration cannot be built:" bad~makestring("L","; "))
   known=processor["paths"]; if known\==.nil then do; known=.S370Paths~load(self~path(known)); known~install; end        /* stored operations: before the processor is made */
   m=.S370Machine~new; m~configuration=self; if known\==.nil then m~cpu~paths=known; m~cpu~identify(x2c(processor["version"]processor["serial"]processor["model"]"0000")); if absent\="" then m~cpu~absent(absent)
+  if known==.nil & processor["engine"]\="step" & value("S370_BLOCKS",,"ENVIRONMENT")\=0 then m~cpu~useBlocks                /* blocks of instructions in one call, where native/ was built; engine=step or S370_BLOCKS=0: every one in ooRexx */
   do f over .array~of("operator","spool","cards","tapes"); if self~folders[f]\==.nil then call SysMkDir self~path(self~folders[f]); end
   open=.directory~new
   do n over entries~allIndexes~sort

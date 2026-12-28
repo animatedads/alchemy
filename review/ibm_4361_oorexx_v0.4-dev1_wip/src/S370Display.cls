@@ -8,7 +8,7 @@
    panel~type(row,column,text) and press("ENTER"). */
 ::options digits 20
 ::class S370Display public subclass S370Device
-::constant module_version "0.4-dev15"
+::constant module_version "0.4-dev16"
 ::constant module_lastChanged "2026-12-28"
 ::attribute panel get
 ::attribute resumed private
@@ -110,13 +110,18 @@
   r=stream~buildReadBuffer("60"x); if \r~isA(.string) then r=r~value; do x over was; x[1]~setBasicAttribute(x[2]); x[1]~modified=x[3]; end
   return "F5C2"x||"114040"x||r~substr(4)||"11"x||.Address3270~encode(space~cursor)||"13"x
 ::method readBuffer; expose stream; use arg aid; return stream~buildReadBuffer(aid)
-::method readModified; expose stream; use arg aid,all; return stream~buildReadModified(aid,all)
+::method readModified
+  expose stream space
+  use arg aid,all; r=stream~buildReadModified(aid,all)
+  if space~fields~items=0 then if r~length>6 then r=r~left(3)||r~substr(7)~changestr("00"x,"")          /* without fields there is no order in it, only the characters */
+  return r
 ::method take                                              /* bring this panel to what the terminal has */
   expose space generation
   use arg record
   if record~left(1)=="6D"x then do; self~blank; return; end
   if record~left(1)=="88"x | record~length<3 then return
   generation=generation+1; space~cursor=.Address3270~decode(record~substr(2,2)); p=4
+  if space~fields~items=0 & record~length>3 then if record~subchar(4)\=="11"x then do; do i=4 to record~length; space~putByte(i-4,record~subchar(i)); end; return; end      /* without fields: only characters */
   do while p<=record~length
     if record~subchar(p)\=="11"x then leave
     a=.Address3270~decode(record~substr(p+1,2)); e=record~pos("11"x,p+3); if e=0 then e=record~length+1; v=record~substr(p+3,e-p-3); p=e
@@ -127,12 +132,16 @@
 ::method type                                              /* into the input field at a place, or at the cursor */
   expose space generation
   use arg row,column,text
-  generation=generation+1; r=space~setInputTextAt(row,column,text,.CodePage3270Registry~forName("37")); if r~ok then space~cursor=space~linearAddress(row,column)+text~length
+  generation=generation+1
+  if space~fields~items=0 then do                          /* a screen without fields: one types anywhere */
+    b=.CodePage3270Registry~forName("37")~encode(text); at=space~linearAddress(row,column); do i=1 to b~length; space~putByte(at+i-1,b~subchar(i)); end; space~cursor=(at+b~length)//space~size; return .true
+  end
+  r=space~setInputTextAt(row,column,text,.CodePage3270Registry~forName("37")); if r~ok then space~cursor=space~linearAddress(row,column)+text~length
   return r~ok
 ::method typeHere; expose space; use arg text; return self~type(space~rowForAddress(space~cursor),space~columnForAddress(space~cursor),text)
 ::method rows                                              /* the screen as lines; what is not to be seen is blank */
-  expose space
-  t=space~text(.CodePage3270Registry~forName("37")); return t~translate(" ","00"x)~makearray("0a"x)
+  expose space generation text textOf                      /* working it out takes 85 ms, so it is kept until something changes the screen */
+  if \var("textOf") then textOf=-1; if textOf\=generation then do; text=space~text(.CodePage3270Registry~forName("37"))~translate(" ","00"x); textOf=generation; end; return text~makearray("0a"x)
 ::method has; use arg text; do l over self~rows; if l~pos(text)>0 then return .true; end; return .false
 ::requires "S370Channel.cls"
 ::requires "S370Graphics.cls"

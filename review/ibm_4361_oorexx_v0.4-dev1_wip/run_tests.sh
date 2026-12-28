@@ -5,6 +5,7 @@
 cd "$(dirname "$0")" || exit 2
 P=${ALCHEMY_REPO_ROOT:+$ALCHEMY_REPO_ROOT/packages}; P=${P:-$PWD/..}
 export REXX_PATH="$PWD/src:$PWD/isa:$P/msqlshim_v0.21.2/src:$P/oorexx_terminal_machine_v0.22-candidate23/src:$P/alchemy_objects_v0.8/src:$P/oorexx_crypto_v0.8.3/src:$REXX_PATH"
+export S370_BLOCKS=0                                      # the tests step; section 9 is the block engine
 W=$(mktemp -d); trap 'rm -rf "$W"' EXIT; bad=0
 echo "1 everything compiles"; for f in src/*.cls tools/*.rex tests/*.rex tests/witness/*.rex; do case $f in */S370Timeline.cls|*/timeline.rex|*/test_timeline.rex) rexxc "$f" -s >/dev/null 2>&1 || [ -z "$REXXSQL" ] || bad=1;; *) rexxc "$f" -s || bad=1;; esac; done
 echo "1b nothing is added to nothing"; rexx tests/check_plus_zero.rex src/*.cls tools/*.rex tests/*.rex tests/witness/*.rex guest/*.rex || bad=1
@@ -17,4 +18,9 @@ if [ -n "$CTCA_DEMO" ]; then echo "5 the 3270 graphics demo of TK5"; rexx tests/
 if [ -n "$TK5" ]; then echo "6 frozen and thawed"; rexx tests/test_state.rex tools/tk5.conf "$TK5" || bad=1; else echo "6 skipped: TK5 is not set"; fi
 if [ -n "$TK5" ] && [ -n "$TK5_STATE" ]; then echo "7 MVS by stored results and by stored operations against stepping"; rexx tests/test_jumps.rex tools/tk5.conf "$TK5" "$TK5_STATE" 1000000 500000 || bad=1; rexx tests/test_paths.rex tools/tk5.conf "$TK5" "$TK5_STATE" 1000000 1000000 || bad=1; else echo "7 skipped: TK5 and TK5_STATE are not set"; fi
 if [ -n "$TK5" ] && [ -n "$TK5_STATE" ] && [ -n "$REXXSQL" ]; then echo "8 a timeline in SQLite: learned, then jumped"; export LD_LIBRARY_PATH="$REXXSQL:$LD_LIBRARY_PATH" REXX_PATH="$REXX_PATH:$P/oorexx_rexxsql_backend_v0.1.1/src:$P/oorexx_native_database_backends_v0.3.2/src"; rexx tests/test_timeline.rex tools/tk5.conf "$TK5" "$TK5_STATE" 1000000 || bad=1; else echo "8 skipped: TK5, TK5_STATE and REXXSQL (folder of librexxsql.so) are not all set"; fi
+if command -v g++ >/dev/null && sh native/build.sh "$W/native"; then echo "9 the block engine: the same 690 cases, 160 random ones, and MVS, against stepping"; export LD_LIBRARY_PATH="$W/native:$LD_LIBRARY_PATH"
+  S370_BLOCKS=1 rexx tests/witness/runcases.rex tests/vectors/cases.in "$W/blocks" && cmp "$W/ours" "$W/blocks" && echo "PASS the same storage, bit for bit" || bad=1
+  for s in 21 22 23 24; do rexx tests/witness/makecases.rex "$W/in" 40 $s >/dev/null && rexx tests/witness/runcases.rex "$W/in" "$W/a" >/dev/null && S370_BLOCKS=1 rexx tests/witness/runcases.rex "$W/in" "$W/b" >/dev/null && cmp "$W/a" "$W/b" || { echo "FAIL seed $s"; bad=1; }; done
+  [ -n "$TK5" ] && [ -n "$TK5_STATE" ] && { rexx tests/test_block.rex tools/tk5.conf "$TK5" "$TK5_STATE" 3000000 || bad=1; }
+else echo "9 skipped: no g++, or no ooRexx headers"; fi
 [ $bad = 0 ] && echo "PASS" || echo "FAIL"; exit $bad

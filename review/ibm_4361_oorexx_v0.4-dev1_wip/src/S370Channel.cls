@@ -12,7 +12,7 @@
 ::attribute counts get
 ::attribute work get
 ::attribute hurry                                         /* instructions until a channel program ends, instead of the device's own time */
-::constant module_version "0.4-dev15"
+::constant module_version "0.4-dev16"
 ::constant module_lastChanged "2026-12-27"
 ::method init
   expose devices work ready log counts next
@@ -28,6 +28,7 @@
   if ready~items>0 then return .true
   do p over work~allItems; if p["due"]<999999999999999999 then return .true; end; return .false
 ::method nextDue; expose next; return next
+::method calm; expose ready; return ready~items=0                 /* no interruption waits here */
 ::method note private
   expose counts
   use arg k

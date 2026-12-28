@@ -49,6 +49,9 @@ do x over .array~of("3390 1114 339002 2026045900 0FE000E5A2059402221309067404590
   call check r[1]=12 & s~length=64 & s~substr(4,3)~c2x==unit & s~substr(11,22)~c2x==class||rest & s~substr(41,2)~c2x==logs & s~substr(45,2)~c2x==zero & s~right(4)~c2x==many,"a" type "of" cylinders "cylinders describes itself:" s~c2x
 end
 r=.S370Disk~new(.PaperVolume~new("3350",560))~execute(100,"",64); call check r[1]=14,"a 3350 does not know that command"
+/* a screen without fields: one types anywhere, and only the characters go out */
+p=.S370Panel~new("3278-2"); call check p~type(1,1,"KEBR"),"without fields one can type"; call check p~readModified("7D"x,0)~c2x=="7D40C4D2C5C2D9","no order in it:" p~readModified("7D"x,0)~c2x; call check p~has("KEBR"),"it is on the screen"
+q=.S370Panel~new("3278-2"); q~take("7D40C4D2C5C2D9"x); call check q~has("KEBR"),"and comes from a real terminal in the same way"; q~blank; call check \q~has("KEBR"),"the kept text goes with the screen"
 /* a terminal over TN3270, with the client of the Terminal Machine */
 port=random(20000,29999); c=.S370Configuration~new("NET"); c~add("display","00C0-00C1","model=3278-2 connect=tn3270:"port); m=c~build; t=.TN3270LiveSession~new(.TcpTerminalTransport~new("127.0.0.1",port),.TN3270Wire~new(,.TN3270TelnetProfile~new("IBM-3278-2-E@00C1"))); r=t~open
 do 40; m~poll; r=t~pumpOnce(0.02); end; call check t~wire~model~text(t~wire~stream~codepage)~pos("DISPLAY 00C1 IS CONNECTED")>0 & m~channels~device("00C1")~connected & \m~channels~device("00C0")~connected,"a terminal gets the display it asks for"

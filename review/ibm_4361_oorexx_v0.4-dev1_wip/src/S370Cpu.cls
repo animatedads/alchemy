@@ -36,6 +36,7 @@
   expose known
   use arg op,m; if \var("known") then known=.directory~new
   t=known[op||m]; if t==.nil then do; t=.directory~new; t["MASK"]=m; t~setMethod("UNKNOWN",.methods["VERDICT"op]); known[op||m]=t; end; return t
+::method nextEpoch class; expose epochs; if \var("epochs") then epochs=0; epochs=epochs+1; return epochs*1000000000000        /* no two machines ever share one */
 ::method tables class
   self~stem=.stem~new; self~stem[]=""; self~numbers=.directory~new; self~numbers~setMethod("UNKNOWN",.methods["NUMBER"]); self~words=.directory~new; self~words~setMethod("UNKNOWN",.methods["WORD"]); self~halves=.directory~new; self~halves~setMethod("UNKNOWN",.methods["HALF"])
   b=.array~new; do i=0 to 255; b~append(d2c(i,1)); end; self~bytes=b; p=.array~new; x=1; do 33; p~append(x); x=x+x; end; self~powers=p
@@ -45,7 +46,7 @@
 ::attribute odd get                                       /* operation exceptions the guest has met: code and place */
 ::attribute ic
 ::attribute trace unguarded
-::constant module_version "0.4-dev15"
+::constant module_version "0.4-dev16"
 ::constant module_lastChanged "2026-12-28"
 ::constant behaviour "0.4-dev15"                            /* the version since which the same state goes on in the same way; stored paths and timelines are bound to it.
                                                               Raise it whenever a change to processor, channels or devices can change what the guest sees */
@@ -56,6 +57,25 @@
 ::attribute jumps get
 ::attribute jumped get                                     /* instructions that were jumped over */
 ::attribute cc get
+/* The block engine: while nobody traces, a whole block of instructions is one call to an external function, and what it does not know is done here,
+   one instruction at a time. The state, the count of instructions and with it the clock are the same either way. */
+::attribute engine get                                     /* the external function, or .nil: every instruction is done in ooRexx */
+::attribute aside                                          /* a directory here counts the operations that came back to ooRexx; .nil counts nothing */
+::attribute calls get
+::method giveAway private                                  /* the registers into the buffer: 1 general, 2 all */
+  expose r c f regs
+  use arg n; cw=self~class~words; s=""; do i=1 to 16; s=s||cw[r[i]]; end; if n=1 then do; regs~replaceAt(s,1,64); return; end
+  do k=1 to 16; s=s||cw[c[k]]; end; regs~replaceAt(s||f[1]||f[3]||f[5]||f[7],1,160)
+::method takeBack private                                  /* and out of it; without an argument the engine is asked for them first */
+  expose r c f regs held engine mem keys known me
+  use arg all; if \arg(1,"E") then do; all=engine~call(mem,keys,known,regs,me "-1"); held=0; end
+  nm=self~class~numbers; if \held then do i=1 to 16; r[i]=nm[regs~substr(i*4-3,4)]; end
+  if all then do; do i=1 to 16; c[i]=nm[regs~substr(i*4+61,4)]; end; if \held then do i=1 to 4; f[2*i-1]=regs~substr(121+8*i,8); end; end
+::method useBlocks                                         /* 1 when the engine is there and used from now on */
+  expose engine
+  use arg on=1; engine=.nil; if \on then return 0
+  signal on any name NONE; h=.context~package~name; p=.package~new(h~left(h~length-length("S370Cpu.cls"))"S370Block.cls"); engine=p~findRoutine("S370BLOCK"); return 1
+NONE: engine=.nil; return 0
 ::attribute pm get
 ::attribute ia get
 ::method entry; expose ft; use arg i; return ft[i]
@@ -69,12 +89,12 @@
 
 ::method init
   expose mem r c f dc ft st ctxs ctxkey keys prefix cr0 dat ecm smask pkey amwp cc pm ia ic stop limit table refused exd -
-         waits todbase skew ctmr ctmrIc ckc itIc channels trace reason cpuid extpend odd pcode tea dv jumps jumped watched
-  self~class~stretch
+         waits todbase skew ctmr ctmrIc ckc itIc channels trace reason cpuid extpend odd pcode tea dv jumps jumped watched engine aside alone calls epoch me held known regs
+  self~class~stretch; engine=.nil; aside=.nil; alone=0; calls=0; epoch=self~class~nextEpoch; me=epoch; held=0; known=.mutablebuffer~new(copies("00"x,16384)); regs=.mutablebuffer~new(copies("00"x,160))
   use arg isaPath, cpuid="FD00061130330000"
-  mem=.mutablebuffer~new(copies("00"x,16777216)); keys=.array~new(8192); dc=.array~new(8193); dv=.array~new(8193); do i=1 to 8193; dv[i]=0; end; jumps=0; jumped=0; self~jumping=.true; self~learnt=.false; watched=0; self~paths=.nil
-  do i=1 to 8192; keys[i]=0; end
+  mem=.mutablebuffer~new(copies("00"x,16777216)); keys=.mutablebuffer~new(copies("00"x,8192)); dc=.array~new(8193); dv=.array~new(8193); do i=1 to 8193; dv[i]=0; end; jumps=0; jumped=0; self~jumping=.true; self~learnt=.false; watched=0; self~paths=.nil
   cpuid=x2c(cpuid); channels=.nil; trace=.nil; reason=""; odd=.directory~new
+  if value("S370_BLOCKS",,"ENVIRONMENT")=1 then self~useBlocks
   self~paced=.false; self~napFor=0; todbase=0; self~loadTable(isaPath); self~reset
 
 ::method reset
@@ -113,8 +133,8 @@
 ::method cr; expose c; use arg i; return c[i+1]
 ::method setCr; expose c; use arg i,v; c[i+1]=v; self~setctx
 ::method fpr; expose f; use arg i; return f[i+1]
-::method storageKey; expose keys; use arg a; return keys[a%2048+1]
-::method setStorageKey; expose keys; use arg a,v; keys[a%2048+1]=v; self~flush
+::method storageKey; expose keys; use arg a; return keys~subchar(a%2048+1)~c2d
+::method setStorageKey; expose keys; use arg a,v; keys~replaceAt(d2c(v,1),a%2048+1,1); self~flush
 ::method prefix; expose prefix; return prefix
 ::method waiting; expose amwp; return amwp//4>1
 ::method now; expose ic skew; return ic+skew
@@ -126,24 +146,24 @@
   expose mem keys
   use arg a,s,key
   n=s~length; if n=0 then return 1
-  do b=a%2048+1 to (a+n-1)%2048+1; k=keys[b]; if key\=0 then if k%16\=key then return 0; keys[b]=k%8*8+6; end
+  do b=a%2048+1 to (a+n-1)%2048+1; k=keys~subchar(b)~c2d; if key\=0 then if k%16\=key then return 0; keys~replaceAt(d2c(k%8*8+6,1),b,1); end
   mem~replaceAt(s,a+1,n); self~changed(a,n); return 1
 ::method channelFetch                                       /* a channel fetches; .nil when protected */
   expose mem keys
   use arg a,n,key
   if n=0 then return ""
-  do b=a%2048+1 to (a+n-1)%2048+1; k=keys[b]; if key\=0 then if (k%8)//2 then if k%16\=key then return .nil; if \((k%4)//2) then keys[b]=k+4; end
+  do b=a%2048+1 to (a+n-1)%2048+1; k=keys~subchar(b)~c2d; if key\=0 then if (k%8)//2 then if k%16\=key then return .nil; if \((k%4)//2) then keys~replaceAt(d2c(k+4,1),b,1); end
   return mem~substr(a+1,n)
 ::method state                                              /* everything that decides how the machine goes on, but storage */
   expose r c f keys prefix smask pkey amwp cc pm ia ecm dat ic skew ctmr ctmrIc ckc itIc extpend tea todbase cpuid
-  d=.directory~new; d["r"]=r~section(1,16); d["c"]=c; d["f"]=.array~of(f[1],f[3],f[5],f[7]); d["extpend"]=extpend; k=.mutablebuffer~new; do i=1 to 8192; k~append(d2c(keys[i],1)); end; d["keys"]=k~string
+  d=.directory~new; d["r"]=r~section(1,16); d["c"]=c; d["f"]=.array~of(f[1],f[3],f[5],f[7]); d["extpend"]=extpend; d["keys"]=keys~string
   do pair over .array~of("prefix" prefix,"smask" smask,"pkey" pkey,"amwp" amwp,"cc" cc,"pm" pm,"ia" ia,"ecm" ecm,"dat" dat,"ic" ic,"skew" skew,"ctmr" ctmr,"ctmrIc" ctmrIc,"ckc" ckc,"itIc" itIc,"todbase" todbase)
     d[pair~word(1)]=pair~word(2); end
   d["cpuid"]=cpuid; return d
 ::method restore
   expose r c f keys prefix smask pkey amwp cc pm ia ecm dat ic skew ctmr ctmrIc ckc itIc extpend tea todbase cpuid dc exd limit stop
   use arg d
-  w=.S370Bytes; do i=1 to 16; r[i]=w~whole(d["r"][i]); c[i]=w~whole(d["c"][i]); end; do i=1 to 4; f[2*i-1]=d["f"][i]; end; do i=1 to 8192; keys[i]=w~place(d["keys"]~subchar(i)); end
+  w=.S370Bytes; do i=1 to 16; r[i]=w~whole(d["r"][i]); c[i]=w~whole(d["c"][i]); end; do i=1 to 4; f[2*i-1]=d["f"][i]; end; keys~replaceAt(d["keys"],1,8192)
   extpend=.array~new; do x over d["extpend"]; extpend~append(w~whole(x)); end
   prefix=w~whole(d["prefix"]); smask=w~whole(d["smask"]); pkey=w~whole(d["pkey"]); amwp=w~whole(d["amwp"]); cc=w~whole(d["cc"]); pm=w~whole(d["pm"]); ia=w~whole(d["ia"]); ecm=w~whole(d["ecm"]); dat=w~whole(d["dat"]); ic=w~whole(d["ic"]); skew=w~whole(d["skew"])
   ctmr=w~whole(d["ctmr"]); ctmrIc=w~whole(d["ctmrIc"]); ckc=w~whole(d["ckc"]); itIc=w~whole(d["itIc"]); todbase=w~whole(d["todbase"]); cpuid=d["cpuid"]; dc~empty; exd~empty; limit=ic; stop=ic; self~flush
@@ -179,18 +199,19 @@
     if t==.nil then t=.array~of(.array~new(8193),.array~new(8193),.array~new(8193),.array~new(8193)); ctxs[k]=t
   end
   ft=t[1]; st=t[2]; fd=t[3]; sd=t[4]; cva=99999999
-::method uses private; expose rv; use arg b,t,i; x=rv[b]; if x==.nil then rv[b]=.array~of(t,i); else do; x~append(t); x~append(i); end       /* who has this block */
+::method uses private; expose rv known; use arg b,t,i; known~replaceAt("01"x,b,1); x=rv[b]; if x==.nil then rv[b]=.array~of(t,i); else do; x~append(t); x~append(i); end       /* who has this block */
 ::method hasCode private                                   /* from now on stores into this block have to look for code */
   expose rd
   use arg b
   x=rd[b]; if x\==.nil then do; do i=1 to x~items by 2; x[i]~remove(x[i+1]); end; rd~remove(b); end
 ::method forget                                            /* the key of one block has changed: only its entries go */
-  expose rv rd cva
-  use arg b
+  expose rv rd cva epoch known
+  use arg b,told=0; if \told then epoch=epoch+1; known~replaceAt("00"x,b,1)
   x=rd[b]; if x\==.nil then do; do i=1 to x~items by 2; x[i]~remove(x[i+1]); end; rd~remove(b); end
   x=rv[b]; if x\==.nil then do; do i=1 to x~items by 2; x[i]~remove(x[i+1]); end; rv~remove(b); end; cva=99999999
 ::method flush                                             /* the tables are kept and cleared: new ones cost up to a millisecond each time, and MVS purges often */
-  expose ctxs ctxkey rv rd spare
+  expose ctxs ctxkey rv rd spare epoch known
+  epoch=epoch+1; known~replaceAt(copies("00"x,8192),1,8192)
   if rd~isA(.array) then do; rv~empty; rd~empty; end; else do; rv=.array~new(8193); rd=.array~new(8193); end
   if \spare~isA(.array) then spare=.array~new; do t over ctxs~allItems; if spare~items<8 then spare~append(t); end
   ctxs=.directory~new; ctxkey=""; self~setctx
@@ -233,18 +254,18 @@
   expose ft fd keys pkey pcode nullify
   use arg ea
   a=self~real(ea); if a<0 then do; nullify=(pcode=16|pcode=17); return .nil; end
-  a=self~absolute(a); k=keys[a%2048+1]
+  a=self~absolute(a); k=keys~subchar(a%2048+1)~c2d
   if pkey\=0 then if k%16\=pkey then if (k%8)//2 then do; pcode=4; nullify=0; return .nil; end
-  if \((k%4)//2) then keys[a%2048+1]=k+4
+  if \((k%4)//2) then keys~replaceAt(d2c(k+4,1),a%2048+1,1)
   p=a%2048*2048+1; ft[ea%2048+1]=p; self~uses(a%2048+1,ft,ea%2048+1); fd[ea%2048+1]=p-ea%2048*2048; self~uses(a%2048+1,fd,ea%2048+1)          /* fd: what to add to an address */
   return p
 ::method fillStore
   expose st sd dc rd keys pkey pcode nullify
   use arg ea
   a=self~real(ea); if a<0 then do; nullify=(pcode=16|pcode=17); return .nil; end
-  a=self~absolute(a); k=keys[a%2048+1]
+  a=self~absolute(a); k=keys~subchar(a%2048+1)~c2d
   if pkey\=0 then if k%16\=pkey then do; pcode=4; nullify=0; return .nil; end
-  keys[a%2048+1]=k%8*8+6
+  keys~replaceAt(d2c(k%8*8+6,1),a%2048+1,1)
   p=a%2048*2048+1; st[ea%2048+1]=p; self~uses(a%2048+1,st,ea%2048+1)
   if dc[a%2048+1]==.nil then do; sd[ea%2048+1]=p-ea%2048*2048; x=rd[a%2048+1]; if x==.nil then rd[a%2048+1]=.array~of(sd,ea%2048+1); else do; x~append(sd); x~append(ea%2048+1); end; end                      /* sd: the same, but only where no code was met */
   return p
@@ -343,14 +364,14 @@
 /* ---- the machine runs ---- returns why it stopped: LIMIT WAIT REFUSED */
 ::method run
   expose mem r c f dc ft st ctxs keys prefix dat ecm smask pkey amwp cc pm ia ic stop limit exd skew ctmr ctmrIc ckc itIc -
-         extpend tea pcode nullify cva il channels trace reason cpuid odd dv jumps jumped jumping paths learnt watched fd sd
+         extpend tea pcode nullify cva il channels trace reason cpuid odd dv jumps jumped jumping paths learnt watched fd sd engine aside alone calls epoch todbase me held known regs
   use arg count
-  limit=ic+count; stop=ic; cva=99999999; nullify=0; il=""; was=watched; watched=trace\==.nil | (jumping & learnt); if watched & \was then dc~empty
+  limit=ic+count; stop=ic; cva=99999999; nullify=0; il=""; was=watched; watched=trace\==.nil | (jumping & learnt) | engine\==.nil; alone=0; held=0; load=2; if watched & \was then dc~empty
   nm=self~class~numbers; cw=self~class~words; hm=self~class~halves; bc=self~class~bytes; p2=self~class~powers; if nm~items>40000 then nm~empty; if cw~items>40000 then do; cw~empty; self~class~stem~empty; end; wd.=self~class~stem
   signal on syntax name BROKEN
   signal NEXT
 BROKEN:
-  o=condition("O"); reason="SYNTAX" o~code o~message "line" o~position "at" d2x(ia,6) mem~substr(ia+1,6)~c2x; return "BROKEN"
+  o=condition("O"); if held then self~takeBack; reason="SYNTAX" o~code o~message "line" o~position "at" d2x(ia,6) mem~substr(ia+1,6)~c2x; return "BROKEN"
 
 DONE: ia=nia
 NEXT:
@@ -376,7 +397,7 @@ BLOCK:                                                     /* into another 2 KB 
   if ia//2 then do; nia=ia; il=0; pcode=6; signal PGM; end
   q=ft[ia%2048+1]
   if q==.nil then do; q=self~fillFetch(ia); if q==.nil then do; nia=ia; il=2; signal PGM; end; end
-  cur=dc[q%2048+1]; if cur==.nil then do; cur=.array~new(2048); dc[q%2048+1]=cur; self~hasCode(q%2048+1); end
+  cur=dc[q%2048+1]; if cur==.nil then do; cur=.array~new(2048); dc[q%2048+1]=cur; known~replaceAt("01"x,q%2048+8193,1); self~hasCode(q%2048+1); end
   cva=ia%2048*2048-1; cbase=q; signal NEXT2
 FILL:                                                      /* not decoded yet; an odd address has no entry and comes here too */
   if ia//2 then do; nia=ia; il=0; pcode=6; signal PGM; end
@@ -392,8 +413,22 @@ FILL:                                                      /* not decoded yet; a
   end
   signal NEXT3
 WATCH:
+  if engine\==.nil then if trace==.nil | held then signal BLOCKS
   if trace\==.nil then trace~note(ia,d,r,self); else if d[12]\==.nil then if jumping then signal JUMP
   signal STEP
+
+/* a block of instructions in one call. It comes back in front of something that is not its business: that one instruction is done here */
+BLOCKS:
+  if alone then do; alone=0; load=1; x=d[2]; if x=="OP_44" | x=="OP_B7" | verify(x~subchar(4),"2367")=0 then load=2; if aside\==.nil then do; x=d[2]; if x=="" then x=d[1]; if x=="OP_B2" then x=x||d2x(d[8],2); if x=="OP_44" then x=x mem~substr(self~absolute(self~real((r[d[4]]*d[10]+r[d[5]]+d[6])//16777216))+1,1)~c2x; if aside[x]==.nil then aside[x]=0; aside[x]=aside[x]+1; end; signal STEP; end
+  if held then w=0; else do; w=load; self~giveAway(load); end
+  y=0; do x over extpend; if x=128 then y=y+1; else if x=64 then y=y+2; else y=y+4; end
+  w=engine~call(mem,keys,known,regs,me w ia ic stop limit cc pm pkey amwp smask ecm dat prefix epoch skew todbase ctmr ctmrIc ckc itIc channels~calm y channels~nextDue); calls=calls+1
+  parse var w ia ic stop cc pm x amwp smask ecm y held k "|" b "|" w; held=\held
+  if k | \held then self~takeBack(k)
+  if k | x\=pkey | y\=dat then do; pkey=x; dat=y; self~setctx(1); end
+  if w\="" then do x over w~makearray(" "); if x\=="" then self~forget(x,1); end
+  if b\="" then do x over b~makearray(" "); if x\=="" then self~changed(x*2048,2048); end
+  if ic>=stop then signal EVENT; alone=1; signal NEXT2
 
 /* a behaviour is known from here: walk its inputs, and when all are as they were, set the state it ended in (S370Jumps.cls) */
 JUMP:
@@ -709,7 +744,7 @@ OP_E5: nia=ia+d[7];                                                     /* TPROT
   if d[8]\=2 then do; d[2]="E5"d2x(d[8]-1,2); signal OPEX; end
   if amwp//2 then do; pcode=2; signal PGM; end
   ea=(r[d[5]]+d[6])//16777216; k=(r[d[9]]+d[10])%16//16; x=self~real(ea); if x<0 then do; cc=3; signal DONE; end
-  z=keys[self~absolute(x)%2048+1]; if k=0 | z%16=k then cc=0; else cc=1+(z%8)//2; signal DONE
+  z=keys~subchar(self~absolute(x)%2048+1)~c2d; if k=0 | z%16=k then cc=0; else cc=1+(z%8)//2; signal DONE
 OP_DC: nia=ia+d[7]
   n=d[8]; ea=(r[d[5]]+d[6])//16777216; eb=(r[d[9]]+d[10])//16777216
   v=self~f(ea,n); if v==.nil then signal PGM; w=self~f(eb,256); if w==.nil then signal PGM
@@ -881,8 +916,8 @@ B_FIRST: B_LATE: ic=ic+1
 B_STEP: signal value d[15]
 
 EVENT:
-  if ic>=limit then return "LIMIT"
-  t=self~event; if t\=="" then return t
+  if ic>=limit then do; if held then self~takeBack; return "LIMIT"; end
+  t=self~event; if t\=="" then do; if held then self~takeBack; return t; end
   signal NEXT2
 
 /* old PSW out, new PSW in */
@@ -953,11 +988,11 @@ EVENT:
     when "80" then do; w=self~f(ea,1); if w==.nil then return 0; return self~newMask(self~class~numbers[w]); end
     when "08" then do
       if r[b]//16\=0 then do; pcode=6; return 0; end
-      x=self~absolute(r[b]//16777216)%2048+1; keys[x]=(r[a]//256)%2*2; self~forget(x); return 1
+      x=self~absolute(r[b]//16777216)%2048+1; keys~replaceAt(d2c((r[a]//256)%2*2,1),x,1); self~forget(x); return 1
     end
     when "09" then do
       if r[b]//16\=0 then do; pcode=6; return 0; end
-      k=keys[self~absolute(r[b]//16777216)%2048+1]; if \ecm then k=k%8*8; r[a]=r[a]%256*256+k; return 1
+      k=keys~subchar(self~absolute(r[b]//16777216)%2048+1)~c2d; if \ecm then k=k%8*8; r[a]=r[a]%256*256+k; return 1
     end
     when "B7" then do
       if ea//4\=0 then do; pcode=6; return 0; end
@@ -1006,12 +1041,12 @@ EVENT:
     when 16 then do; w=self~f(ea,4); if w==.nil then return 0; prefix=self~class~numbers[w]//16777216%4096*4096; self~flush; return 1; end
     when 17 then return self~s(ea,d2c(prefix,4))
     when 18 then return self~s(ea,"0000"x)
-    when 19 then do; x=self~absolute(ea)%2048+1; k=keys[x]; cc=(k%2)//4; keys[x]=k%8*8+(k%2//2)*2; self~forget(x); return 1; end
+    when 19 then do; x=self~absolute(ea)%2048+1; k=keys~subchar(x)~c2d; cc=(k%2)//4; keys~replaceAt(d2c(k%8*8+(k%2//2)*2,1),x,1); self~forget(x); return 1; end
     when 41,42,43 then do             /* the extended key instructions: a block of 4096 bytes has both its keys treated alike */
-      q=d[11]~subchar(4)~c2d; i=q%16+1; x=self~absolute((r[q//16+1]//16777216)%4096*4096)%2048+1; k=c2d(bitor(d2c(keys[x],1),d2c(keys[x+1],1)))
+      q=d[11]~subchar(4)~c2d; i=q%16+1; x=self~absolute((r[q//16+1]//16777216)%4096*4096)%2048+1; k=c2d(bitor(keys~subchar(x),keys~subchar(x+1)))
       if d[8]=41 then do; r[i]=r[i]%256*256+k; return 1; end
       if d[8]=42 then do; cc=(k%2)//4; k=k%8*8+(k%2//2)*2; end; else k=(r[i]//256)%2*2
-      keys[x]=k; keys[x+1]=k; self~forget(x); self~forget(x+1); return 1
+      keys~replaceAt(d2c(k,1)~copies(2),x,2); self~forget(x); self~forget(x+1); return 1
     end
     when 34 then do; k=d[11]~subchar(4)~c2d%16+1; r[k]=(cc*16+pm)*16777216+r[k]//16777216; return 1; end
     when 33 then do
