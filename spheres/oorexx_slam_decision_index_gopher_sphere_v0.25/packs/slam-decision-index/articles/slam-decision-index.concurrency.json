@@ -1,0 +1,42 @@
+{
+   "authority": "project-artifact",
+   "id": "slam-decision-index.concurrency",
+   "kind": "article",
+   "section": "interfaces",
+   "sphere": "slam-decision-index",
+   "version": "0.3",
+   "title": "Concurrency: one MI per core, unguarded threads inside, measured",
+   "invariants": [
+      "Tom Dyer's design (21 December 2026): 200 to 500 SLAM agents resident on one box, each able to take a request at once, for the hardware price of one GPU; read-only work unguarded.",
+      "ooRexx runs one thread of Rexx code at a time per interpreter process: ActivityManager.hpp holds one currentActivity, and lockKernel must be held to run; the interpreter yields every 24 ms. UNGUARDED removes the per-object guard lock, not the kernel lock. NativeActivation.cpp releases access when it calls native code, so native work does overlap.",
+      "Measured (ooRexx 5.3.0, two cores): bench/unguarded_threads.rex, one thread 0.21 s, two unguarded threads in one process 0.48 s (worse than serial 0.41 s). Two separate processes ran side by side. bin/run_rows.rex on the 88 test rows: one process 0.74 s wall, two at once 0.82 s wall.",
+      "Layout that follows: one process (RexxOS MI) per core for CPU parallelism, each holding its own vocabulary; unguarded threads inside each MI for concurrency (many requests in flight). Resident size per MI is about 22 MB for the Home skill.",
+      "Arithmetic, not a measurement: 64 cores means 64 MIs, about 1.4 GB, and at 1.3 ms per row in decide about 49,000 rows a second of decide time if the CPU scales; JSON handling at the door has to be native for that to hold.",
+      "Fair comparison with a GPU model is decisions per second per unit of hardware cost at the same accuracy and the same concurrency; Nemotron's 18.3 ms is one request at a time, and a batched GPU serves many at once. That measurement has not been made."
+   ],
+   "provenance": [
+      {
+         "artifact": "github:ooRexx/ooRexx@25f727defddb99df84fe57b4ebae27cb6377733c/interpreter/concurrency/ActivityManager.hpp",
+         "sha256": "ed9823381ba53616d1ec9b7c75fe659384c7706a971315c03e678e98a559e7a9"
+      },
+      {
+         "artifact": "github:ooRexx/ooRexx@25f727defddb99df84fe57b4ebae27cb6377733c/interpreter/execution/NativeActivation.cpp",
+         "sha256": "6d419fd7882ec6b3139e41ff63ae72dc984f587f3dddd785597588883cc3c44d"
+      },
+      {
+         "artifact": "packages/oorexx_slam_decision_v0.1/bench/unguarded_threads.rex",
+         "sha256": "28bbcdefe4be9861ceb08c9d657287309f46be0d60edf92f5d55626c9bfda85c"
+      },
+      {
+         "artifact": "packages/oorexx_slam_decision_v0.1/README.md",
+         "sha256": "352288079d928ceedb2219eccf343287689b73f480b265575b7f5db74c907595"
+      }
+   ],
+   "related": [
+      "slam-decision-index.results",
+      "slam-decision-index.hangon",
+      "slam-decision-index.nemotron",
+      "slam-decision-index.wire"
+   ],
+   "summary": "Tom's 200 to 500 resident agents per box hold, with one correction learnt from the ooRexx source and a measurement: unguarded threads in one process give concurrency but not parallelism, because the interpreter has one kernel lock; two threads of read-only work took longer than serial. Parallelism comes from processes, which fits RexxOS MIs: one MI per core, unguarded threads inside. The Home skill is about 22 MB per MI and 1.3 ms per row of decide time on one thread, and two processes ran side by side on two cores. Whether that beats a batched GPU on cost per decision is the open measurement; it needs the same accuracy, the same concurrency and real hardware prices."
+}

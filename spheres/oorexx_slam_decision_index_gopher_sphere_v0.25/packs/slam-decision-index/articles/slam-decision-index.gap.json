@@ -1,0 +1,34 @@
+{
+   "authority": "analysis",
+   "id": "slam-decision-index.gap",
+   "invariants": [
+      "Public raw to Full, from the board data: 31B class 81 to 74; 0.8B class about 70 to 33-37 (PKU-KCL-Meteor-0.8B v1.5 69.71 to 36.88; Starlord 0.8B 71.51 to 33.41); 0.4B encoders about 64 to 31-34 (GLiDE 0.4B 63.66 to 33.59); 17M class 41-47 to 8-14 (Crivo-17M 41.31 to 11.65; Amber 17M 45.87 to 11.99).",
+      "Best Full score under 1B parameters on the board: 36.88 (PKU-KCL-Meteor-0.8B v1.5).",
+      "8B class (v0.2): Nemotron-3.5-Decision-8B 77.68 to 56.53, a 21-point fall; its public score beats Jev 1.14 (69.98) but its Full score does not (Jev 60.24).",
+      "Reading: the small models learned the public benchmarks, not the skill; their scores fall by half or more on private tests. Large models fall by about 7 points.",
+      "The kit's README says public and private results are expected to track each other, and a model whose public score sits far above its private ones gets a closer look.",
+      "A typed decision model can follow the option's name rather than the definition bound to it (arXiv 2609.26758, 'Type-Safe Is Not Error-Free'). SLAM binds each word to one concept defined from other concepts, so it should be immune to that failure by construction; this is the claim to test first."
+   ],
+   "kind": "article",
+   "provenance": [
+      {
+         "artifact": "https://multimodalart-jev-decision-index.static.hf.space/data/index.json",
+         "sha256": "9bf45950a2e27902dfcbd4cbb0516bca7051477b1a75d55a7bb69612d662bed0"
+      },
+      {
+         "artifact": "github:apolinario/decision-index@25c6ec7b6b5f44a216c63c3a700de3a9c6d6699d/README.md",
+         "sha256": "803bd1c33f408437b0d1ee5d8c810501a2ed2e617bf2606485cca845d3c580df"
+      }
+   ],
+   "related": [
+      "slam-decision-index.computable",
+      "slam-decision-index.nemotron",
+      "slam-decision-index.outside",
+      "slam-decision-index.board"
+   ],
+   "section": "fit",
+   "sphere": "slam-decision-index",
+   "summary": "The board's most useful fact for SLAM is the drop from public score to Full score by size class. 31B models lose about 7 points; 0.8B models lose half their score; 17M models keep only a quarter. Small models memorised the public rows. A computed answer (a rule applied, a program run, a probability calculated, a chord named from its notes) does not depend on having seen the row, so it should hold its score on private tests of the same skill and on new domains, which together are 100% of the Full score. That is the case for SLAM here: not more knowledge, but answers that survive rewording. The test of the case is a measured public score close to a measured private-style score on rows SLAM never saw (see slam-decision-index.qualification). PHIA: a SLAM plus a small fallback model beating the best sub-1B Full score of 36.88 is a realistic possibility; SLAM alone topping the board is highly unlikely, because about half the weight sits in knowledge and taste.",
+   "title": "The public-to-private gap, and why concept binding matters",
+   "version": "0.3"
+}

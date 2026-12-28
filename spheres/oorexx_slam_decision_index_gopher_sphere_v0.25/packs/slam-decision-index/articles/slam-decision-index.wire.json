@@ -1,0 +1,46 @@
+{
+   "authority": "external-contract",
+   "id": "slam-decision-index.wire",
+   "invariants": [
+      "Request: POST {base_url}/v1/systemone with {\"model\", \"state\", \"questions\"}; optional extra fields; bearer token from DECISION_INDEX_API_KEY.",
+      "state is a string or a JSON object and may be empty. questions maps a key to {\"type\": \"choice\", \"instructions\": string or object, \"criteria\": {option_key: description}} with 2 to 255 options, or {\"type\": \"noul\", ...} for a yes/no probability.",
+      "Response: {\"model\", \"answers\": {key: {\"type\": \"choice\", \"choice\": option_key, \"probabilities\": {option_key: p}}}, \"usage\": {\"input_tokens\": n}}; a noul answer is {\"type\": \"noul\", \"noul\": p_yes}. The server owns the answer format; evaluation_trace is dropped by the runner.",
+      "Option keys are opaque (for Home appliances they are k_ plus 8 hex digits, shuffled). The meaning is in the criteria text, never in the key; SLAM reads the description, binds it to concepts and decides.",
+      "HTTP 400, 413 or 422 whose body names a capacity marker (maximum context length, options per choice, context window) is recorded as unsupported, which scores as unanswered.",
+      "Estate standard first (slam.api): the SLAM decision engine is a broker on the dispatch(operation, args, actorId) contract, exposed as MCP tools through the estate MCP service. /v1/systemone is a second door onto the same broker, for the board's http engine; it is not a private protocol of ours.",
+      "Question types seen across engines (v0.2): Jev documents Choice, Score and Noul; Nemotron 3.5 Decision takes a choice from a list, a yes or no, or a score on an ordered rubric. The board's suite uses choice and noul. SLAM's broker supports all three; score is a choice over ordered options whose order is kept.",
+      "Nemotron's fast mode (state read once, several questions in one pass) and accurate mode (state read with each question) map onto SLAM directly: SLAM reads the state into concepts once and answers every question against that reading. Whether a question-directed second reading adds accuracy is to be measured, not assumed.",
+      "Decision engines write no text: the response's usage carries input_tokens only, and the answer is a key and probabilities.",
+      "API door decision (Tom Dyer, 21 December 2026): besides MCP and /v1/systemone, the engine will be offered through an LLM-style API front end, the way decision models such as Nemotron 3.5 Decision are offered (OpenRouter and similar), so existing tools can call it. The door names the engine as what it is (its own model id), never as an LLM."
+   ],
+   "kind": "article",
+   "provenance": [
+      {
+         "artifact": "github:apolinario/decision-index@25c6ec7b6b5f44a216c63c3a700de3a9c6d6699d/docs/format.md",
+         "sha256": "76c1d907c923c1a025b86f20b66ccff7de86142c7b239ca1c1fd9eab98a78449"
+      },
+      {
+         "artifact": "github:apolinario/decision-index@25c6ec7b6b5f44a216c63c3a700de3a9c6d6699d/docs/engines.md",
+         "sha256": "4b2c49af53575d2416fe620b62acaa70f86746d972a1d89f3b76216fbe3cc1a3"
+      },
+      {
+         "artifact": "https://developer.nvidia.com/blog/nvidia-nemotron-3-5-decision-brings-fast-accurate-decisions-to-ai-agents/",
+         "sha256": "5dfadb775ac02929c89f323e8a72d877f9314a0f0313a80b292166c6c4fcfcdb"
+      },
+      {
+         "artifact": "spheres/oorexx_slam_front_door_gopher_sphere_v0.3/packs/slam/articles/slam.api.json",
+         "sha256": "905e22545f995f76f3ca657e8c7a743d91023bcf26f50033334832046aaf5efb"
+      }
+   ],
+   "related": [
+      "slam-decision-index.hangon",
+      "slam-decision-index.entry",
+      "slam-decision-index.plan",
+      "slam-decision-index.concurrency"
+   ],
+   "section": "interfaces",
+   "sphere": "slam-decision-index",
+   "summary": "The board's kit speaks one wire format that suits SLAM well: /v1/systemone, a state and typed questions in, one choice and a probability per option out. It is the format the lab uses to run Jev itself and several reproductions (decider, xor, razorback), so a SLAM server on it is run exactly like them. SLAM's scored paths give the probabilities directly: the probability of an option is its path score normalised over the options, and the board measures calibration (ECE and Brier per area), so honest probabilities count. Per slam.api, the engine is built as a broker on the estate dispatch contract first, with MCP tools, and the systemone door sits on top; a SLAM returns structured evidence and flattens to the board's JSON as late as possible. A HANG_ON flag (slam-decision-index.hangon) travels in an extra field, which the board ignores and triage reads.",
+   "title": "Wire format: /v1/systemone, and the estate broker behind it",
+   "version": "0.3"
+}

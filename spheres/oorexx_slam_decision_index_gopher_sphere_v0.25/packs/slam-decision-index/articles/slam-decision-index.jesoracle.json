@@ -1,0 +1,59 @@
+{
+   "authority": "project-artifact",
+   "id": "slam-decision-index.jesoracle",
+   "kind": "article",
+   "section": "fit",
+   "sphere": "slam-decision-index",
+   "version": "0.16",
+   "title": "The JES2 oracle: a real mainframe judges the JCL checker",
+   "summary": "Tom Dyer allowed the MVS system to be fetched so that a real JES2 checks SLAM's JCL. JesOracle.cls and bin/jcl_oracle.rex (Claude, Opus 5.6) run MVS 3.8j, and the MVS 3.7 starter system, under the Hercules emulator, submit decks and read the listing. JES2 only checks SLAM; it never answers a question.",
+   "invariants": [
+      "Built from github.com/MVS-sysgen/sysgen commit 229f63d, steps 1 to 4, with Hercules SDL 4.9.1 (github.com/SDL-Hercules-390/hyperion commit e4b3c8b). devtools/jes_oracle holds the start script and configuration; the disks are not in the package.",
+      "How a deck is judged: two steps naming a program that does not exist go before its first step. MVS converts and interprets the whole job, the first abends (S806), the rest are flushed: nothing of the deck runs. Verdicts: ACCEPT, REJECT, MISREAD (accepted, and visibly read as something else), NO_JOB (no JOB card seen), LOST (no listing twice: no verdict).",
+      "Unseen score, checker frozen by hash, one random edit a deck (bin/jcl_fuzz.rex), answers from JES2 of MVS 3.8j, each set scored once. Set 1: 371 of 400 agree; 212 of 239 bad decks caught; 2 of 161 good decks refused. Set 2, after the fixes from set 1: 491 of 500; 280 of 288 caught; 1 of 212 refused. Both sets grow from the same four right decks (93 cards), so they do not cover all JCL.",
+      "Repairs: JES2 accepted 414 texts that SLAM repaired and refused 3.",
+      "Misread without any message: a blank or indented card becomes in-stream data (//SYSIN DD * GENERATED STATEMENT); a continuation past column 16 becomes a comment; the text after a stray blank is dropped. SLAM reports these as errors.",
+      "tests/test_jes_keys.rex holds 1,550 JES2 verdicts and needs no emulator: 1,489 agree, 61 differ and each carries its reason.",
+      "Known misses: a data set name that goes wrong only after a symbol is filled in; the values inside AMP=; a special character in a UNIT or SYSOUT name; an apostrophe in the middle of an unquoted value; a comma missing between PROC defaults.",
+      "JES2 4.1 of MVS 3.8j stops itself now and then under this load ($HASP095, code $Q02, invalid job queue type); the cause is not known. The oracle restarts it and judges the lost decks again. The MVS 3.7 starter's JES2 4.0 did not stop once in its last 1,900 or so jobs. Where both gave a verdict on the 900 random decks they differ on 3."
+   ],
+   "provenance": [
+      {
+         "artifact": "packages/oorexx_slam_decision_v0.16/RepairJcl.cls",
+         "sha256": "5c739d232ad58478e109274c680fc54490c2de85448bbbfd4675b42cca973e63"
+      },
+      {
+         "artifact": "packages/oorexx_slam_decision_v0.16/JesOracle.cls",
+         "sha256": "fa8e4cab334bddf1158d4e04713fa0d60dd821725d7e02e86dd117af6ed92621"
+      },
+      {
+         "artifact": "packages/oorexx_slam_decision_v0.16/JclFaults.cls",
+         "sha256": "432befa962ccf58835cb5aa55112e64647505465db15b31f04dc1e878c0b4e0c"
+      },
+      {
+         "artifact": "packages/oorexx_slam_decision_v0.16/bin/jcl_oracle.rex",
+         "sha256": "5607dfad401917bcde62aacc01360b86be42325cf4f57ab8ed37f65182d8c371"
+      },
+      {
+         "artifact": "packages/oorexx_slam_decision_v0.16/bin/jcl_fuzz.rex",
+         "sha256": "91909ee7a07310e07226305eb7107b353154be30e4d0f121aa914f44073e4e6d"
+      },
+      {
+         "artifact": "packages/oorexx_slam_decision_v0.16/bin/jcl_compare.rex",
+         "sha256": "8be66bb4ec098949a63f6fca6f23c3a7ba9b8e0ef4fbc62f249a5adc1c17530b"
+      },
+      {
+         "artifact": "packages/oorexx_slam_decision_v0.16/tests/test_jes_keys.rex",
+         "sha256": "4e50a9e2f5446936993c4c728082097c2fef85ceec64717500713bb7ef4c0cc7"
+      },
+      {
+         "artifact": "packages/oorexx_slam_decision_v0.16/tests/fixtures/repair/jes_keys.jsonl",
+         "sha256": "bc2a2780741a9b8b33f10bd19b57407c0934b222e1d99cbba9f8d0a34e668f96"
+      }
+   ],
+   "related": [
+      "slam-decision-index.jcl",
+      "slam-decision-index.results",
+      "slam-decision-index.issues"
+   ]
+}

@@ -1,0 +1,62 @@
+{
+   "authority": "project-artifact",
+   "id": "slam-decision-index.door",
+   "kind": "article",
+   "section": "interfaces",
+   "sphere": "slam-decision-index",
+   "version": "0.25",
+   "title": "The door: native JSON, keep-alive, TLS resumption; latency and cost",
+   "summary": "Network latency, not compute, dominates a SLAM decision: a decision takes a millisecond or a few, a TLS handshake hundreds. Tom Dyer's choice for the door is a native Rust HTTPS layer with a thin C++ binding into Rexx objects, checking the broker first, keeping connections alive and resuming TLS sessions. One MI per core. Architecture: Tom Dyer. Code: Claude (Opus 5.5) unless named. Article written by Claude (Opus 5.5), 21 December 2026.",
+   "invariants": [
+      "Door: native Rust HTTPS and JSON, thin C++ binding into Rexx objects; json.cls dominates runner wall time today.",
+      "hc3 (Tom's machine, powersave governor 400-4300 MHz, so timings are noisy): Home dev 80/80 and board 88/88 at 1.00-1.41 ms a row; Tools 500/500 three times; CLadder dev 913/1000 computed.",
+      "news-cy.com, served by an ooRexx HTTPS server on a small US box: about 70-80 ms to first byte after TLS; the handshake through a proxy 280-490 ms. Tom: 'fast enough to show decent behaviour'.",
+      "Cost per million decisions on a 20 GBP/month 2-core box at 50% load: Tool about 0.015 GBP, CLadder 0.04, Home 0.06; with native JSON about 0.004, 0.03 and 0.01. For comparison Tom listed Celeris at 14 USD per million and a standard LLM baseline at 1,530 USD per million.",
+      "No disguise as an LLM: standard API access, SLAM entered as what it is.",
+      "v0.25 work facts (code Claude, Opus 5.6; rule of Tom Dyer, 23 December 2026, REQ-00014255): every answer has work, a flat object: operation, bytes, outcome (DONE or the hang_on code). decision.decide adds model, sector, questions, options, answered. repair.fix adds format, edits and, where a compiler is counted, checks. The clarify tools add asked, settled, computed. No WLU number, price or time. The same call gives the same work. A call that is not carried out has none.",
+      "v0.25: 8,576 calls over all fixture sets, twice, were identical to the last character. devtools/door_dump.rex compares two versions in this way.",
+      "v0.25: the chess search stops after 10,240 positions and not after 0.6 seconds, so a busy machine gives the same move."
+   ],
+   "provenance": [
+      {
+         "artifact": "packages/oorexx_slam_decision_v0.2.zip",
+         "sha256": "fb89d4fdd86c94a6abab6c0997708ae1532e4fd2d54e36a3ff7ce924cd1e126a"
+      },
+      {
+         "artifact": "packages/oorexx_slam_decision_v0.3.zip",
+         "sha256": "605e798dc7e1492ad44719bcfcabfa848a058231e34bdc7527ca33b50841183c"
+      },
+      {
+         "artifact": "packages/oorexx_slam_decision_v0.25/SlamDecisionMcp.cls",
+         "sha256": "610fcda65ca01cfb3b0a421dec810351cfb7db9aec5473ea432db8eeb5c957fa"
+      },
+      {
+         "artifact": "packages/oorexx_slam_decision_v0.25/RepairSectors.cls",
+         "sha256": "78d045e4e21ef3f7b043e921ce5a0923f4e74318ad5cc3cd0e7b8b1d707eb6e1"
+      },
+      {
+         "artifact": "packages/oorexx_slam_decision_v0.25/ChessSkill.cls",
+         "sha256": "25e3faa9b5ca5b6ad41e07d241b99e2a091b674f31a1a93e38065930e83506ae"
+      },
+      {
+         "artifact": "packages/oorexx_slam_decision_v0.25/tests/test_work.rex",
+         "sha256": "47d443c8ae63ea6bed4b4bba896465f3b5e7c296b5b1d1b7ded2c2db4db8132e"
+      },
+      {
+         "artifact": "packages/oorexx_slam_decision_v0.25/tests/work_expected.txt",
+         "sha256": "542d7b72b0a1fe3fafaecbdb01d2685f5fe12d50e32a1eedfb8c953dbe12c48e"
+      },
+      {
+         "artifact": "packages/oorexx_slam_decision_v0.25/devtools/door_dump.rex",
+         "sha256": "bd1e1fd00dc10c18f2227405730dc79eb3440d6c72483f96c4a2e94b15fa0b95"
+      },
+      {
+         "artifact": "packages/oorexx_slam_decision_v0.25.zip",
+         "sha256": "c09f100c5dca926011a473aeffc382483e9906fe66bd733297e30989b60cc555"
+      }
+   ],
+   "related": [
+      "slam-decision-index.wire",
+      "slam-decision-index.concurrency"
+   ]
+}
