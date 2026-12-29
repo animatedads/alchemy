@@ -1,0 +1,34 @@
+; blink.avr - ATmega328P: timer 1 calls a handler every 1000 clocks; it turns the lamp on PB5 round and counts
+;   rexx asm.rex run examples/blink.avr
+        .def count=r20
+reset:  rjmp start
+        .vector TIMER1_COMPA
+        rjmp tick
+start:  ldi r16, lo8(RAMEND)
+        out SPL, r16
+        ldi r16, hi8(RAMEND)
+        out SPH, r16
+        clr count
+        sbi DDRB, 5
+        ldi r16, hi8(999)
+        sts OCR1AH, r16
+        ldi r16, lo8(999)
+        sts OCR1AL, r16
+        ldi r16, 1<<OCIE1A
+        sts TIMSK1, r16
+        ldi r16, (1<<WGM12)|_BV(CS10)
+        sts TCCR1B, r16
+        sei
+wait:   cpi count, 5
+        brne wait
+        cli
+stop:   rjmp stop
+tick:   push r16
+        in r16, SREG
+        push r16
+        sbi PINB, 5
+        inc count
+        pop r16
+        out SREG, r16
+        pop r16
+        reti
