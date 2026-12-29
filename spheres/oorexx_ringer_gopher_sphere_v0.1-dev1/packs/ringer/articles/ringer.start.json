@@ -1,0 +1,35 @@
+{
+ "authority": "project-artifact",
+ "id": "ringer.start",
+ "kind": "article",
+ "section": "start",
+ "sphere": "ringer",
+ "version": "0.1-dev1",
+ "title": "What Ringer is and how to start it",
+ "summary": "Ringer is packages/msqlshim_v0.22-dev3: programs written for MySQL talk to NoSQLServer over MySQL's own protocol. The product is called Ringer; the package, its classes and its paths keep the name msqlshim. Start: rexx mysql_wire_server.rex DATABASE_ROOT PORT HOST. It needs nosqlserver v0.94-dev13, alchemy_objects and oorexx_crypto on REXX_PATH; see run_tests.sh. One server for one DATABASE_ROOT. A clock object can take the place of the computer's (server~clock), for a sealed network that must repeat itself. Lane mysql-front. Architecture: Tom Dyer. Code and article: Claude (Opus 5.6), 29 December 2026.",
+ "invariants": [
+  "Bind it to 127.0.0.1 or to a sealed network: passwords are not checked and there is no TLS.",
+  "NoSQLServer is a package of its own and is not changed or copied here."
+ ],
+ "provenance": [
+  {
+   "artifact": "packages/msqlshim_v0.22-dev3/README.md",
+   "sha256": "5d9044c880ab9bf626c18a42d40b53f7659406a47b46438ac222dbe149c52b10"
+  },
+  {
+   "artifact": "packages/msqlshim_v0.22-dev3/mysql_wire_server.rex",
+   "sha256": "9a7ced2fe3fee6f5a2c836fe4df26938663d753cddc4a7460aab5d651c6d3259"
+  },
+  {
+   "artifact": "packages/msqlshim_v0.22-dev3/src/MySQLWireServer.cls",
+   "sha256": "353245657e4a6e30976e1045026d9fe7d52894f9adbab49c97d9fcea9aa22d30"
+  }
+ ],
+ "related": [
+  "ringer.move",
+  "ringer.sql",
+  "ringer.differs",
+  "ringer.judge",
+  "ringer.cage"
+ ]
+}
