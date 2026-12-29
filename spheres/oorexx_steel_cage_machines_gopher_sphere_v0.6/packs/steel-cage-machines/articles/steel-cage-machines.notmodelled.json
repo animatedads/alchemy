@@ -1,0 +1,27 @@
+{
+ "authority": "implementation",
+ "id": "steel-cage-machines.notmodelled",
+ "kind": "article",
+ "sphere": "steel-cage-machines",
+ "section": "limits",
+ "title": "What is not modelled, and how the machine says so",
+ "summary": "Tom's rule for the virtual shells stays: what the virtual computer does not model, it says. It never answers success where nothing happened, and it never answers 'command not found' for a command that a real system has. On Linux a refused command prints 'NAME: not modelled here; nothing was done: LINE' to stderr with status 126, adds a note to world~notes, and the script carries on. In PowerShell the shell raises 'virtual PowerShell: ... is not modelled'; CageMachine~run turns that into an error text with status 1, so a session at a prompt goes on, while a bare PsShell still raises, so the decision engine hangs on instead of guessing. Architecture: Tom Dyer. Code: Claude (Fable 5.2). Article written by Claude (Fable 5.2), 28 December 2026.",
+ "invariants": [
+  "Linux, not modelled in v0.1-dev1: other forms of the door's commands, wget, traceroute (not installed: 127), nc, scp, sftp, firewall tools (ufw, nft), and everything oorexx_slam_decision v0.24 listed.",
+  "Windows, not modelled: tracert, netsh, ssh, Enter-PSSession, Invoke-Command, Out-String, Select-String -Path, Format-Table -Wrap, a double in a table or list, objects of two shapes in one output.",
+  "The card carries the word tcp-syn and http on port 80, not bytes. LDAP, MySQL and DB2 conversations need Muse's TcpEndpoint.",
+  "Known gaps taken over with the shells (REQ-00016347): apt-get upgrade, autoremove and clean with package data and pip install in a virtual environment answer 0 and do nothing; which gives /usr/bin/nft on Debian (real: /usr/sbin/nft); a program a user puts into /usr/local/bin is not found."
+ ],
+ "provenance": [
+  {
+   "artifact": "packages/oorexx_steel_cage_machines_v0.1-dev6.zip",
+   "sha256": "74f0ad0ae68b1863f6ccd3cee7d12759f4a13390655f638c314c4f90c79c1a9b"
+  }
+ ],
+ "related": [
+  "steel-cage-machines.start",
+  "steel-cage-machines.plan",
+  "steel-cage-machines.decision"
+ ],
+ "version": "0.6"
+}

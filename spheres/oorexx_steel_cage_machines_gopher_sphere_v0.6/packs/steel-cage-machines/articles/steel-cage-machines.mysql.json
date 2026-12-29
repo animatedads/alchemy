@@ -1,0 +1,36 @@
+{
+ "authority": "implementation",
+ "id": "steel-cage-machines.mysql",
+ "kind": "article",
+ "sphere": "steel-cage-machines",
+ "section": "design",
+ "title": "Step 3, the MySQL half: the mysql command against NoSQLServer's own MySQL front, over the switch",
+ "summary": "Tom Dyer's third step is a connection from a virtual PC to a NoSQLServer that pretends to be MySQL or DB2. He ruled on 28 December 2026 that NoSQLServer provides its own fronts, so no database server is written for the cage. From v0.1-dev6 .MySqlFront~new(machine, folder) of src/CageMySql.cls puts msqlshim's MySQLWireServer, unchanged, on port 3306 of a machine's card, and the mysql command on a Linux machine or a Mac speaks the MySQL classic protocol to it through the virtual switch and router (class MySqlClient in src/CageSql.cls). An access list, a wrong VLAN, a cut cable or a stopped front is felt as a real client feels it. Architecture: Tom Dyer. Code: Claude (Fable 5.2); msqlshim and NoSQLServer are the estate's own and were not changed. Article written by Claude (Fable 5.2), 29 December 2026.",
+ "invariants": [
+  "The server end: msqlshim's serveClient reads what it calls a socket in a loop. It gets a CageSocket (send, recv, close) and runs on its own activity, waiting in recv. Its serve method, which opens a real socket, is never called.",
+  "One activity owns the switch: the one that typed the command. MySqlClient~packet calls room~pump, which puts what the servers wrote onto the switch (front~pump, host~tcpSendData), then host~advanceTick. A service joins the room with room~addService(service) and answers pump.",
+  "mysql -h HOST [-P port] [-u user] [-pPASSWORD] [-D db | db] [-N] [-t] [-B] -e 'statements', and the long forms --host= --port= --user= --database= --execute=. Statements are parted at ; outside quotes and sent one by one; the first error stops the run with status 1.",
+  "Output: as mysql prints when its output is not a terminal, columns parted by tabs with a header line; -N leaves the header out; -t gives the table with lines, numbers at the right.",
+  "Errors of the client: ERROR 2003 (HY000): Can't connect to MySQL server on 'h:3306' (111) for a closed port, (110) for no answer; ERROR 2005 (HY000): Unknown MySQL server host 'h' (-2). Errors of the server: ERROR code (state) at line 1: text.",
+  "Not modelled, said with status 126: mysql without -e, mysql without -h, TLS options, statements on standard input. AIX has no mysql: 'ksh: mysql:  not found.'. A Windows machine has none yet.",
+  "The password is not checked: msqlshim's front has no accounts and accepts the handshake; the client sends an empty answer. State this limit to a user of a cage.",
+  "The data are in a real folder given to MySqlFront: NoSQLServer's FileDatabaseEngine keeps them there. A new front on the same folder has the data.",
+  "A world without a card is as before: mysql is 'command not found', status 127. The decision engine sees no change, and no thread.",
+  "Found, NoSQLServer's own answer and not changed here: 'select 1' is refused with 'SELECT requires FROM'.",
+  "Checked: tests/test_mysql.rex, 35 checks, with oorexx_cisco_switch v3.5, msqlshim v0.21.2, nosqlserver v0.94-dev9. No real mysql client was compared; the texts of its errors are from general knowledge.",
+  "Not yet: the db2 client against AlchemyOS4's host servers (it is to use the takeover address of a two-node cluster); a model line for a database in a Steel Cage."
+ ],
+ "provenance": [
+  {
+   "artifact": "packages/oorexx_steel_cage_machines_v0.1-dev6.zip",
+   "sha256": "74f0ad0ae68b1863f6ccd3cee7d12759f4a13390655f638c314c4f90c79c1a9b"
+  }
+ ],
+ "related": [
+  "steel-cage-machines.plan",
+  "steel-cage-machines.linuxdoor",
+  "steel-cage-machines.notmodelled",
+  "steel-cage-machines.machine"
+ ],
+ "version": "0.6"
+}
