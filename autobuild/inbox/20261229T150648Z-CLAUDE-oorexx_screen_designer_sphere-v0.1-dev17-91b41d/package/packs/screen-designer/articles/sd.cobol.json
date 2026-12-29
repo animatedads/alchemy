@@ -1,0 +1,68 @@
+{
+ "kind": "article",
+ "id": "sd.cobol",
+ "sphere": "screen-designer",
+ "version": "0.1-dev17",
+ "title": "COBOL for both machines",
+ "section": "rpg",
+ "summary": "Since 0.1-dev14 .cbl is COBOL/400, checked, run and stepped by the compiler of AlchemyOS4 (IbmCobol.cls, oorexx_asm_machine dev49 or later), and .cob is ANS COBOL of 1968, compiled, linked and run by IBM's compiler of 1972 on MVS of AlchemyOS3xx. Punch makes a deck of either: JCL, or a job stream of OS/400.",
+ "authority": "built and tested (architecture Tom Dyer; code Claude (Opus 5.6), who wrote this; 2026-12-29)",
+ "invariants": [
+  "The two dialects are not one language: a .cob has no END-IF, EVALUATE or inline PERFORM",
+  "Which words are reserved in .cob was asked of the compiler itself: 303 of 429",
+  "Run of a .cob needs AOS_HOME, AOS_VOLUMES and AOS_WORK, and takes about 12 seconds; Punch needs nothing",
+  "Cards for the run stand in the source as comments: * and // for JCL, * and < for data",
+  "JCL ends at column 71, COBOL at 72",
+  "No display files for COBOL",
+  "A deck for AlchemyOS4 goes in with SBMDBJOB (oorexx_as400_platform dev44 or later); Os4Deck.rex of dev14 is gone",
+  "The setting os4.library becomes CURLIB; without it the programs land in QGPL",
+  "The job ends at the first error; QPJOBLOG says how many commands were not done",
+  "A source with // in places 1 and 2 gets its own ENDCHAR"
+ ],
+ "procedure": [
+  "View Programs (RPG, COBOL, CL): WAGES cob, New",
+  "Check: the compiler's messages with member and line",
+  "Run: what the step GO printed",
+  "Punch: WAGES.jcl in the project",
+  "In the folder of AlchemyOS4: rexx as400.rex SYS run \"CRTSRCPF QGPL/DECKS RCDLEN(112)\"",
+  "rexx as400.rex SYS source WAGES4.jobs QGPL/DECKS",
+  "rexx as400.rex SYS run \"SBMDBJOB QGPL/DECKS WAGES4\" \"WRKSPLF\"",
+  "rexx as400.rex SYS run \"DSPSPLF 1\""
+ ],
+ "provenance": [
+  {
+   "artifact": "packages/oorexx_screen_designer_v0.1-dev17/plugins/rpg/CobolLanguage.cls",
+   "sha256": "576ec1bdf8598705b2965b4c034122e4d20c6c73bbd52ae7a1497407fde0f184",
+   "claim": "the editor"
+  },
+  {
+   "artifact": "packages/oorexx_screen_designer_v0.1-dev17/plugins/rpg/Decks.cls",
+   "sha256": "8640790f1eef3f46995f88d9cf7f92774ef91f91e3d0127cca7162cfc0a9f653",
+   "claim": "the decks"
+  },
+  {
+   "artifact": "packages/oorexx_screen_designer_v0.1-dev17/plugins/rpg/Os3Engine.cls",
+   "sha256": "a75553ead21ac2d5bbca5ee36c40da8b345d1d40408f3d22cae202059744f2e8",
+   "claim": "MVS as an engine"
+  },
+  {
+   "artifact": "packages/oorexx_screen_designer_v0.1-dev17/examples/WAGES.cob",
+   "sha256": "8082b01ddda6becde1c958fcd7594f4b0834c8d54540d629b5cf2816ff88fc3a",
+   "claim": "a program with its cards"
+  },
+  {
+   "artifact": "packages/oorexx_screen_designer_v0.1-dev17/tests/t12_cobol.rex",
+   "sha256": "f2fa0d0a7124b66b1808f2842cb359c792ea72184a013c1921e7e1e14b61828e",
+   "claim": "the checks"
+  },
+  {
+   "artifact": "packages/oorexx_screen_designer_v0.1-dev17/tests/t13_os4deck.rex",
+   "sha256": "692d89b89106d99d7f79c16cac72f248bc24982893ee1daaca46f9225ae69123",
+   "claim": "the decks in AlchemyOS4"
+  }
+ ],
+ "qualification_boundaries": {
+  "status": "t01 72 checks, t03 42 checks, t05 29 checks, t06 44 checks (lists, with a stand-in for the program), t07 40 checks and 300 random pictures against a second reader (5292 graphics), t08 89 checks (GDDM), t10 20 checks (RPG programs at a list and a picture), t11 26 checks (BMS and the 3270), t02 1000 random screens, t04 2164 lines IBM's compiler accepted",
+  "field": "ooRexx 5.3.0 from the GitHub mirror; not opened in the running studio or page; no CRTDSPF and no CRTBNDRPG has been run on this package's output"
+ }
+}
