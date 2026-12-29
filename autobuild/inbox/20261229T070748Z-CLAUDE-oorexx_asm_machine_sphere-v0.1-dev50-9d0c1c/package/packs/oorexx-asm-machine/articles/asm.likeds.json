@@ -1,0 +1,45 @@
+{
+ "kind": "article",
+ "id": "asm.likeds",
+ "sphere": "oorexx-asm-machine",
+ "version": "0.1-dev50",
+ "title": "RPG IV: patterns, structures in structures, arrays as subfields",
+ "section": "start",
+ "summary": "Since 0.1-dev39. TEMPLATE makes a data structure a pattern. LIKEDS lays a structure, or a subfield of a qualified structure, out like another structure. DIM on a subfield is an array inside a structure.",
+ "authority": "built and tested offline (architecture Tom Dyer; code Claude (Opus 5.6) up to 0.1-dev18, and Claude (Fable 5.2) from 0.1-dev19, who wrote this; 2026-12-26; Machine Interface in the four releases 0.1-dev10, 0.1-dev11, 0.1-dev12 and 0.1-dev13 by Claude (Fable 5.2))",
+ "invariants": [
+  "TEMPLATE: the subfields of the pattern are no fields of the program",
+  "LIKEDS(name) on a data structure: the same subfields at the same places under its own name, as HOME.CITY; it is qualified and takes no subfields of its own; INZ(*LIKEDS) takes the first values",
+  "LIKEDS(name) on a subfield of a qualified structure: ORD.SHIP.CITY; the subfield is also a field of the whole length, so HOME = ORD.SHIP moves a structure",
+  "DIM(n) on a subfield: HOME.TAGS(2); the elements stand one behind the other",
+  "Fixed form and free form; OVERLAY in the pattern holds in every copy",
+  "Refused by name: an array of data structures (DIM on a structure, DIM with LIKEDS on a subfield), LIKEDS for a parameter, LIKE and CTDATA for a subfield",
+  "A limit: the pattern has storage of its own, and a use of its own subfields is not refused",
+  "OpenRPG against the lines of a real IBM i: 85 of 236 the same, 0 differ, 151 refused"
+ ],
+ "procedure": [
+  "rexx tests/test_likeds.rex",
+  "rexx tests/witness/openrpg.rex FOLDER test320"
+ ],
+ "provenance": [
+  {
+   "artifact": "packages/oorexx_asm_machine_v0.1-dev50/src/IbmRpg.cls",
+   "sha256": "d2d2ece6bc3471a55bde0fe99300194781ca769c8714556e04c325927514e3c5",
+   "claim": "RpgTranslator: specs4, patternOf, alike; RpgField: prefix, template"
+  },
+  {
+   "artifact": "packages/oorexx_asm_machine_v0.1-dev50/src/IbmRpgFree.cls",
+   "sha256": "f732e76ed3266be6ae426c46692e7246d15235053c3976fd59237f77dc9faebf",
+   "claim": "RpgFreeForm: field, LIKEDS for a subfield"
+  },
+  {
+   "artifact": "packages/oorexx_asm_machine_v0.1-dev50/tests/test_likeds.rex",
+   "sha256": "297d2dfacc03e5ce06f085197ac07dc41c8f00886e93769bebae9c34e84c2f29",
+   "claim": "17 checks"
+  }
+ ],
+ "qualification_boundaries": {
+  "status": "2293 suite checks pass; 0 unexplained differences from hardware, QEMU, SingleStepTests, uCsim or simavr; 63 of 63 compiled C runs agree",
+  "field": "ooRexx 5.3.0 from the GitHub mirror; dev1 to dev32 also in Autobuild; not run on r13196"
+ }
+}
