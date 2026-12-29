@@ -1,0 +1,14 @@
+# Measurements, v0.1-dev1
+
+Architecture: Tom Dyer. Test programs and text: Claude (Opus 5.6), 28 December 2026. Models: ChatGPT.
+
+- Final code, seeds 11, 12 and 13: 8,424 random questions against the separate judge, 0 wrong. A third of the questions of each run were spoilt on purpose: none stopped the program,
+  and no name or word that is not known was passed over in silence.
+- Real core dev43, over TLS and over MCP: 9 of 9. Slowest question 0.42 s inside the plugin, with the most rules (60) and as many missing facts; the examples take 0.07 s or less.
+- Found on the way in the models, all handled here and reported to their lanes: the order of the rules changed an answer of Legal Effect; a rule for a whole country
+  held in no part of it; Reputation Effect stopped with an error on a joke about a competitor without a norm.
+- Of the test suites of the models, run here on the current estate: reputation, interaction and intervention pass. Legal Effect stops where its test wants
+  Alchemy Objects 0.4.3 and finds 0.8.
+
+Not covered: real conversations or a real contract; how well an agent puts a conversation into the words; whether the thresholds of the models are right for any company;
+in the judge, audiences and rules that prevail (unit tests have a few cases of each). One author wrote the package and the judge.
