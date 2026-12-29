@@ -1,0 +1,25 @@
+{
+ "authority": "project-artifact",
+ "id": "cornerman-cases.work",
+ "kind": "article",
+ "section": "use",
+ "sphere": "cornerman-cases",
+ "version": "0.1-dev2",
+ "title": "Work on a case, and what a step answers",
+ "summary": "next says what can happen now for a role and what is missing. step answers MOVED, MISSING, OTHER_ROLE, NO_RULE or RESTRICTED; attach can answer FORBIDDEN. Architecture: Tom Dyer. Code and article: Claude (Opus 5.6), 29 December 2026. Model: ChatGPT.",
+ "invariants": [
+  "Send key with each write: a repeated call gives the first answer again. The last 50 of a case are kept.",
+  "ifState refuses a step when somebody else was faster.",
+  "Meter cases.decisions counts only MOVED, and FORBIDDEN by a rule. No charge for no decision (Tom Dyer, 29 December 2026)."
+ ],
+ "provenance": [
+  {
+   "artifact": "packages/oorexx_cornerman_cases_v0.1-dev2.zip",
+   "sha256": "abc713c05fc12515e138652cd1a091a014e7a720a973fe6de2dcf48dcd2f01a2"
+  }
+ ],
+ "related": [
+  "cornerman-cases.policy",
+  "cornerman-cases.people"
+ ]
+}
