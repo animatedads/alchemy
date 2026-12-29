@@ -1,0 +1,2 @@
+ 
+int main(){ int a; double d; char w[10]; char c; int n=std::sscanf("12 3.5 word x","%d %lf %s %c",&a,&d,w,&c); std::cout<<n<<a<<d<<w<<c; int h,m; std::cout<<sscanf("09:30","%d:%d",&h,&m)<<h<<m<<sscanf("9;1","%d:%d",&h,&m)<<h<<sscanf("","%d",&h)<<sscanf("ab","%d",&h); unsigned x; long l; sscanf("ff,-77","%x,%ld",&x,&l); std::cout<<x<<l; char s3[4]; sscanf("abcdef","%3s",s3); std::cout<<s3; return 0; }

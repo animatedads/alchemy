@@ -1,0 +1,1 @@
+struct Q{ std::vector<std::unique_ptr<int>> v; void back(std::unique_ptr<int> c){ v.push_back(std::move(c)); } std::unique_ptr<int> get(){ auto c=std::move(v.back()); v.pop_back(); return c; } }; int main(){ Q q; q.back(std::make_unique<int>(4)); auto x=q.get(); std::cout<<*x<<q.v.size(); q.back(std::move(x)); std::cout<<q.v.size()<<(x==nullptr); return 0; }

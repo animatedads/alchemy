@@ -1,0 +1,1 @@
+int main(){ std::cout<<std::labs(-5L)<<labs(-4L)<<std::llabs(-3LL)<<std::abs(-2L); std::vector<int> v{1,2,3}; std::cout<<std::transform_reduce(v.begin(),v.end(),0,std::plus<>(),[](int x){return x*x;})<<std::transform_reduce(v.begin(),v.end(),v.begin(),1)<<std::reduce(v.begin(),v.end())<<std::reduce(v.begin(),v.end(),4); return 0; }

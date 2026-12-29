@@ -1,0 +1,1 @@
+int main(){ std::vector<int> v{1,2,3,4,5}; std::ranges::subrange sr{v.begin(), v.begin() + 2}; std::cout << sr.size() << *sr.begin(); std::ranges::subrange all(v); std::cout << all.size() << std::ranges::distance(all); for (int& x : all) x *= 2; std::cout << v[4]; return 0; }
